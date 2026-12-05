@@ -6,13 +6,13 @@
 「AIっぽさをなくす 広げ」A〜I の会話は、この表で自分の画面の行を見て直す(絵があれば絵・無ければ字だけ。ui-rules スキル §0b・§3-5)。
 直したら `node tools/ui/ui-emoji-label-check.js --write` で一覧とこの表を作り直す(手で書き換えない)。
 
-いま **877 か所 / 103 画面**(決まった記号 ❤️🏋️📖🎯👣🛡️・▶◀ などは数えない)。
+いま **862 か所 / 103 画面**(決まった記号 ❤️🏋️📖🎯👣🛡️・▶◀ などは数えない)。
 
 ## 画面ごとの数(多い順)
 
 | 画面(部品) | 数 |
 | --- | --- |
-| 60-app.jsx | 134 |
+| 60-app.jsx | 124 |
 | 56-assistant-life-house.jsx | 51 |
 | 77-screen-rhythm-multi.jsx | 45 |
 | 22-enemy-and-bond-entries.jsx | 36 |
@@ -62,9 +62,7 @@
 | 56-assistant-life-partner.jsx | 4 |
 | 56-assistant-life-profile.jsx | 4 |
 | 56-monhero-success-cup.jsx | 4 |
-| 56-monhero-success-mm.jsx | 4 |
 | 56-monsuc-actfx.jsx | 4 |
-| 56-monsuc-dex.jsx | 4 |
 | 56-monsuc-issa.jsx | 4 |
 | 79-screen-raid-jack.jsx | 4 |
 | 79-screen-xmas-novel.jsx | 4 |
@@ -88,6 +86,7 @@
 | 56-assistant-life.jsx | 2 |
 | 56-monhero-success-store.jsx | 2 |
 | 56-monsuc-aidlook.jsx | 2 |
+| 56-monsuc-dex.jsx | 2 |
 | 56-monsuc-disciple.jsx | 2 |
 | 56-monsuc-teampick.jsx | 2 |
 | 62-screen-masu-temple.jsx | 2 |
@@ -103,6 +102,7 @@
 | 56-assistant-life-roomedit.jsx | 1 |
 | 56-assistant-life-success.jsx | 1 |
 | 56-monhero-success-arena.jsx | 1 |
+| 56-monhero-success-mm.jsx | 1 |
 | 56-monster-lab.jsx | 1 |
 | 56-monsuc-fuse.jsx | 1 |
 | 56-monsuc-itemfx.jsx | 1 |
@@ -120,7 +120,7 @@
 
 | 絵文字 | 数 |
 | --- | --- |
-| 🏆 | 44 |
+| 🏆 | 38 |
 | ⚔ | 34 |
 | 🔒 | 34 |
 | 💬 | 32 |
@@ -134,8 +134,8 @@
 | ⚡ | 14 |
 | 🛒 | 13 |
 | 🔥 | 12 |
-| 🌈 | 12 |
 | ✅ | 12 |
+| 🌈 | 11 |
 | 🌱 | 10 |
 | 🎓 | 10 |
 | 💤 | 10 |
@@ -179,106 +179,96 @@
 | 60-app.jsx | 20857 | 🌧️ | 🌧 | div |
 | 60-app.jsx | 21407 | 🏆 ランキングを見る（チャレンジモード） | 🏆 | button |
 | 60-app.jsx | 21514 | 🏆 | 🏆 | button |
-| 60-app.jsx | 21574 | 🏆 | 🏆 | button |
-| 60-app.jsx | 21620 | 🏆 | 🏆 | button |
-| 60-app.jsx | 21640 | 🔒 | 🔒 | div |
-| 60-app.jsx | 21642 | 🔒 未解放 | 🔒 | div |
-| 60-app.jsx | 21642 | 🔒 未解放 | 🔒 | div |
-| 60-app.jsx | 21642 | 🧪 DEBUG・一般公開前 | 🧪 | div |
-| 60-app.jsx | 21652 | 🏆 ランキング | 🏆 | button |
-| 60-app.jsx | 21653 | 🏆 記録 | 🏆 | button |
-| 60-app.jsx | 21654 | 🏆 ランキング | 🏆 | button |
-| 60-app.jsx | 21717 | 🔒 | 🔒 | button |
-| 60-app.jsx | 21736 | 🏅勇者の証 | 🏅 | div |
-| 60-app.jsx | 21740 | ⚠ | ⚠ | div |
-| 60-app.jsx | 21751 | 🏆 | 🏆 | button |
-| 60-app.jsx | 21868 | 🔒 | 🔒 | button |
-| 60-app.jsx | 21875 | 🔒 極限は | 🔒 | div |
-| 60-app.jsx | 21883 | 🔒 前の難易度クリアで解放 | 🔒 | div |
-| 60-app.jsx | 21884 | 🔒 前の難易度クリアで解放 | 🔒 | div |
-| 60-app.jsx | 21884 | 🔒 | 🔒 | div |
-| 60-app.jsx | 21885 | 🔒 同じ難易度クリアで解放 | 🔒 | div |
-| 60-app.jsx | 21890 | ✅ | ✅ | div |
-| 60-app.jsx | 21905 | ✅ 受取済み（初回のみ） | ✅ | div |
-| 60-app.jsx | 21905 | 🌈 | 🌈 | div |
-| 60-app.jsx | 21905 | 💎 ダイヤ： | 💎 | div |
-| 60-app.jsx | 21905 | 🏅勇者の証： | 🏅 | div |
-| 60-app.jsx | 21905 | 🎖️ 勇者の証片： | 🎖 | div |
-| 60-app.jsx | 21908 | 📋 全WAVE詳細 | 📋 | button |
-| 60-app.jsx | 21917 | 🏆 ランキング | 🏆 | button |
-| 60-app.jsx | 21920 | 🏆 種族の記録 | 🏆 | button |
-| 60-app.jsx | 22020 | ♨ | ♨ | div |
-| 60-app.jsx | 22020 | ♥ | ♥ | div |
-| 60-app.jsx | 22020 | 🐾 | 🐾 | div |
-| 60-app.jsx | 22020 | ♥ | ♥ | div |
-| 60-app.jsx | 22020 | 🐾 | 🐾 | div |
-| 60-app.jsx | 22020 | ♨ | ♨ | div |
-| 60-app.jsx | 22020 | ☀ | ☀ | div |
-| 60-app.jsx | 22020 | ✡ | ✡ | div |
-| 60-app.jsx | 22020 | ☠ | ☠ | div |
-| 60-app.jsx | 22369 | ✖ | ✖ | button |
-| 60-app.jsx | 22406 | ✖ | ✖ | button |
-| 60-app.jsx | 22870 | ⚙️ オプション | ⚙ | button |
-| 60-app.jsx | 22871 | 🎼 譜面制作 | 🎼 | div |
-| 60-app.jsx | 22871 | ⚙️ 設定・記録 | ⚙ | div |
-| 60-app.jsx | 22912 | 🎵 全解放の曲選びを開く | 🎵 | button |
-| 60-app.jsx | 22984 | 🛠 デバッグ最強モン | 🛠 | button |
-| 60-app.jsx | 23026 | 🆕 新モンスター確認 | 🆕 | button |
-| 60-app.jsx | 23027 | 🖌️ 染色マスク編集 | 🖌 | button |
-| 60-app.jsx | 23034 | 🎵 モンヒロビート デバッグ | 🎵 | button |
-| 60-app.jsx | 23037 | 🧰 データを用意する | 🧰 | button |
-| 60-app.jsx | 23049 | ⭐ 育成マークの見た目 | ⭐ | button |
-| 60-app.jsx | 23050 | 🎨 マスモン模様カスタムテスト | 🎨 | button |
-| 60-app.jsx | 23051 | 🙂 プロフィールの見た目 | 🙂 | button |
-| 60-app.jsx | 23055 | 🎼 モンヒロビート 体験版（正式導線） | 🎼 | button |
-| 60-app.jsx | 23062 | 🏆 イベント開催を再生（会話→告知） | 🏆 | button |
-| 60-app.jsx | 23073 | ⚔️ バトルモード | ⚔ | button |
-| 60-app.jsx | 23076 | 🔓 全て解放してバトル | 🔓 | button |
-| 60-app.jsx | 23077 | 🧬 種族チャレンジ進行確認 | 🧬 | button |
-| 60-app.jsx | 23080 | ⚔️ ダンジョンRPG戦闘テスト | ⚔ | button |
-| 60-app.jsx | 23101 | 💬 助手とおしゃべり(試す) | 💬 | button |
-| 60-app.jsx | 23105 | 🗨️ ふだんの吹き出しを作る(試す) | 🗨 | button |
-| 60-app.jsx | 23132 | 🎲 修行テスト | 🎲 | button |
-| 60-app.jsx | 23136 | 📥 事前ダウンロード： | 📥 | button |
-| 60-app.jsx | 23148 | 📈 バトルの性能計測： | 📈 | button |
-| 60-app.jsx | 23151 | 🃏 行動カードの絵(試作): | 🃏 | button |
-| 60-app.jsx | 23153 | ⚠️ 画面エラーの受け止めを試す | ⚠ | button |
-| 60-app.jsx | 23258 | ⚔️ 実戦フロー確認 | ⚔ | button |
-| 60-app.jsx | 23269 | ⚡ ガッツ回復：実行対象 | ⚡ | div |
-| 60-app.jsx | 23362 | ✅ 受取済み | ✅ | div |
-| 60-app.jsx | 24017 | 🎓 | 🎓 | div |
-| 60-app.jsx | 24188 | 🎓 | 🎓 | button |
-| 60-app.jsx | 24189 | 🎨 | 🎨 | button |
-| 60-app.jsx | 24436 | 🎨 カスタムカラー | 🎨 | div |
-| 60-app.jsx | 24531 | 🔒 | 🔒 | div |
-| 60-app.jsx | 24710 | 🔒 | 🔒 | div |
-| 60-app.jsx | 24755 | 🔒 | 🔒 | div |
-| 60-app.jsx | 24879 | ❓ | ❓ | button |
-| 60-app.jsx | 25077 | 🔒 | 🔒 | div |
-| 60-app.jsx | 25151 | 👗 | 👗 | button |
-| 60-app.jsx | 26155 | 🔑 全 | 🔑 | div |
-| 60-app.jsx | 26157 | 🌱 モンヒロサクセスへ | 🌱 | button |
-| 60-app.jsx | 26159 | 🎵 イベントの曲を遊ぶ | 🎵 | button |
-| 60-app.jsx | 26160 | 🏆 ランキングを見る | 🏆 | button |
-| 60-app.jsx | 26219 | 💖 | 💖 | div |
-| 60-app.jsx | 26580 | 📚 | 📚 | div |
-| 60-app.jsx | 26587 | 🆕 | 🆕 | div |
-| 60-app.jsx | 26664 | 🎓 クイックの案内をもう1度見る | 🎓 | div |
-| 60-app.jsx | 26664 | 🎓 AUTO設定の案内をもう1度見る | 🎓 | div |
-| 60-app.jsx | 26664 | 🎓 裏周回の案内をもう1度見る | 🎓 | div |
-| 60-app.jsx | 26671 | 🎓 初めの1戦(カードを出して勝つまで) | 🎓 | button |
-| 60-app.jsx | 26673 | 🎓 れんしゅうを最初から全部通す | 🎓 | button |
-| 60-app.jsx | 26687 | 💊 | 💊 | button |
-| 60-app.jsx | 26752 | ❓ | ❓ | div |
-| 60-app.jsx | 26856 | ✨ オリジナル強化に使った固有技P | ✨ | div |
-| 60-app.jsx | 26979 | 🔒未解放 | 🔒 | button |
-| 60-app.jsx | 27177 | ⚔ クイック周回ぶん | ⚔ | div |
-| 60-app.jsx | 27275 | 🔁 裏クイックの報酬を受け取っています… | 🔁 | div |
-| 60-app.jsx | 27285 | ⚡ | ⚡ | div |
-| 60-app.jsx | 27298 | ✨ | ✨ | div |
-| 60-app.jsx | 27317 | 🌟 | 🌟 | div |
-| 60-app.jsx | 27320 | ✨ | ✨ | div |
-| 60-app.jsx | 27343 | 🔒 | 🔒 | div |
+| 60-app.jsx | 21612 | 🏆 | 🏆 | button |
+| 60-app.jsx | 21632 | 🔒 | 🔒 | div |
+| 60-app.jsx | 21634 | 🔒 未解放 | 🔒 | div |
+| 60-app.jsx | 21634 | 🔒 未解放 | 🔒 | div |
+| 60-app.jsx | 21634 | 🧪 DEBUG・一般公開前 | 🧪 | div |
+| 60-app.jsx | 21645 | 🏆 記録 | 🏆 | button |
+| 60-app.jsx | 21709 | 🔒 | 🔒 | button |
+| 60-app.jsx | 21725 | 🏅勇者の証 | 🏅 | div |
+| 60-app.jsx | 21858 | 🔒 | 🔒 | button |
+| 60-app.jsx | 21865 | 🔒 極限は | 🔒 | div |
+| 60-app.jsx | 21873 | 🔒 前の難易度クリアで解放 | 🔒 | div |
+| 60-app.jsx | 21874 | 🔒 前の難易度クリアで解放 | 🔒 | div |
+| 60-app.jsx | 21874 | 🔒 | 🔒 | div |
+| 60-app.jsx | 21875 | 🔒 同じ難易度クリアで解放 | 🔒 | div |
+| 60-app.jsx | 21880 | ✅ | ✅ | div |
+| 60-app.jsx | 21895 | ✅ 受取済み（初回のみ） | ✅ | div |
+| 60-app.jsx | 21895 | 🏅勇者の証： | 🏅 | div |
+| 60-app.jsx | 21895 | 🎖️ 勇者の証片： | 🎖 | div |
+| 60-app.jsx | 22012 | ♨ | ♨ | div |
+| 60-app.jsx | 22012 | ♥ | ♥ | div |
+| 60-app.jsx | 22012 | 🐾 | 🐾 | div |
+| 60-app.jsx | 22012 | ♥ | ♥ | div |
+| 60-app.jsx | 22012 | 🐾 | 🐾 | div |
+| 60-app.jsx | 22012 | ♨ | ♨ | div |
+| 60-app.jsx | 22012 | ☀ | ☀ | div |
+| 60-app.jsx | 22012 | ✡ | ✡ | div |
+| 60-app.jsx | 22012 | ☠ | ☠ | div |
+| 60-app.jsx | 22361 | ✖ | ✖ | button |
+| 60-app.jsx | 22398 | ✖ | ✖ | button |
+| 60-app.jsx | 22862 | ⚙️ オプション | ⚙ | button |
+| 60-app.jsx | 22863 | 🎼 譜面制作 | 🎼 | div |
+| 60-app.jsx | 22863 | ⚙️ 設定・記録 | ⚙ | div |
+| 60-app.jsx | 22904 | 🎵 全解放の曲選びを開く | 🎵 | button |
+| 60-app.jsx | 22976 | 🛠 デバッグ最強モン | 🛠 | button |
+| 60-app.jsx | 23018 | 🆕 新モンスター確認 | 🆕 | button |
+| 60-app.jsx | 23019 | 🖌️ 染色マスク編集 | 🖌 | button |
+| 60-app.jsx | 23026 | 🎵 モンヒロビート デバッグ | 🎵 | button |
+| 60-app.jsx | 23029 | 🧰 データを用意する | 🧰 | button |
+| 60-app.jsx | 23041 | ⭐ 育成マークの見た目 | ⭐ | button |
+| 60-app.jsx | 23042 | 🎨 マスモン模様カスタムテスト | 🎨 | button |
+| 60-app.jsx | 23043 | 🙂 プロフィールの見た目 | 🙂 | button |
+| 60-app.jsx | 23047 | 🎼 モンヒロビート 体験版（正式導線） | 🎼 | button |
+| 60-app.jsx | 23054 | 🏆 イベント開催を再生（会話→告知） | 🏆 | button |
+| 60-app.jsx | 23065 | ⚔️ バトルモード | ⚔ | button |
+| 60-app.jsx | 23068 | 🔓 全て解放してバトル | 🔓 | button |
+| 60-app.jsx | 23069 | 🧬 種族チャレンジ進行確認 | 🧬 | button |
+| 60-app.jsx | 23072 | ⚔️ ダンジョンRPG戦闘テスト | ⚔ | button |
+| 60-app.jsx | 23093 | 💬 助手とおしゃべり(試す) | 💬 | button |
+| 60-app.jsx | 23097 | 🗨️ ふだんの吹き出しを作る(試す) | 🗨 | button |
+| 60-app.jsx | 23124 | 🎲 修行テスト | 🎲 | button |
+| 60-app.jsx | 23128 | 📥 事前ダウンロード： | 📥 | button |
+| 60-app.jsx | 23140 | 📈 バトルの性能計測： | 📈 | button |
+| 60-app.jsx | 23143 | 🃏 行動カードの絵(試作): | 🃏 | button |
+| 60-app.jsx | 23145 | ⚠️ 画面エラーの受け止めを試す | ⚠ | button |
+| 60-app.jsx | 23250 | ⚔️ 実戦フロー確認 | ⚔ | button |
+| 60-app.jsx | 23261 | ⚡ ガッツ回復：実行対象 | ⚡ | div |
+| 60-app.jsx | 23354 | ✅ 受取済み | ✅ | div |
+| 60-app.jsx | 24009 | 🎓 | 🎓 | div |
+| 60-app.jsx | 24180 | 🎓 | 🎓 | button |
+| 60-app.jsx | 24181 | 🎨 | 🎨 | button |
+| 60-app.jsx | 24428 | 🎨 カスタムカラー | 🎨 | div |
+| 60-app.jsx | 24523 | 🔒 | 🔒 | div |
+| 60-app.jsx | 24702 | 🔒 | 🔒 | div |
+| 60-app.jsx | 24747 | 🔒 | 🔒 | div |
+| 60-app.jsx | 24871 | ❓ | ❓ | button |
+| 60-app.jsx | 25069 | 🔒 | 🔒 | div |
+| 60-app.jsx | 25143 | 👗 | 👗 | button |
+| 60-app.jsx | 26147 | 🔑 全 | 🔑 | div |
+| 60-app.jsx | 26149 | 🌱 モンヒロサクセスへ | 🌱 | button |
+| 60-app.jsx | 26151 | 🎵 イベントの曲を遊ぶ | 🎵 | button |
+| 60-app.jsx | 26152 | 🏆 ランキングを見る | 🏆 | button |
+| 60-app.jsx | 26211 | 💖 | 💖 | div |
+| 60-app.jsx | 26572 | 📚 | 📚 | div |
+| 60-app.jsx | 26579 | 🆕 | 🆕 | div |
+| 60-app.jsx | 26656 | 🎓 クイックの案内をもう1度見る | 🎓 | div |
+| 60-app.jsx | 26656 | 🎓 AUTO設定の案内をもう1度見る | 🎓 | div |
+| 60-app.jsx | 26656 | 🎓 裏周回の案内をもう1度見る | 🎓 | div |
+| 60-app.jsx | 26663 | 🎓 初めの1戦(カードを出して勝つまで) | 🎓 | button |
+| 60-app.jsx | 26665 | 🎓 れんしゅうを最初から全部通す | 🎓 | button |
+| 60-app.jsx | 26679 | 💊 | 💊 | button |
+| 60-app.jsx | 26744 | ❓ | ❓ | div |
+| 60-app.jsx | 26848 | ✨ オリジナル強化に使った固有技P | ✨ | div |
+| 60-app.jsx | 26971 | 🔒未解放 | 🔒 | button |
+| 60-app.jsx | 27169 | ⚔ クイック周回ぶん | ⚔ | div |
+| 60-app.jsx | 27267 | 🔁 裏クイックの報酬を受け取っています… | 🔁 | div |
+| 60-app.jsx | 27277 | ⚡ | ⚡ | div |
+| 60-app.jsx | 27290 | ✨ | ✨ | div |
+| 60-app.jsx | 27309 | 🌟 | 🌟 | div |
+| 60-app.jsx | 27312 | ✨ | ✨ | div |
+| 60-app.jsx | 27335 | 🔒 | 🔒 | div |
 | 56-assistant-life-house.jsx | 523 | 💤 おやすみ中 | 💤 | button |
 | 56-assistant-life-house.jsx | 523 | 💤 | 💤 | button |
 | 56-assistant-life-house.jsx | 524 | 🎵Lv | 🎵 | button |
@@ -342,39 +332,39 @@
 | 77-screen-rhythm-multi.jsx | 2112 | 🙂 | 🙂 | button |
 | 77-screen-rhythm-multi.jsx | 2230 | 🏠 部屋を作る | 🏠 | button |
 | 77-screen-rhythm-multi.jsx | 2491 | 🤝 フレンド申請 | 🤝 | button |
-| 77-screen-rhythm-multi.jsx | 3594 | 💬 | 💬 | button |
-| 77-screen-rhythm-multi.jsx | 3594 | 😊 | 😊 | button |
-| 77-screen-rhythm-multi.jsx | 3594 | 😊 定型・スタンプ | 😊 | button |
-| 77-screen-rhythm-multi.jsx | 3594 | 💬 定型 | 💬 | button |
-| 77-screen-rhythm-multi.jsx | 3594 | 😊 スタンプ | 😊 | button |
-| 77-screen-rhythm-multi.jsx | 3963 | 🎵 マスモン・助手を呼ぶ | 🎵 | button |
-| 77-screen-rhythm-multi.jsx | 3963 | 🎵 マスモンを呼ぶ | 🎵 | button |
-| 77-screen-rhythm-multi.jsx | 4349 | 🎵 | 🎵 | button |
-| 77-screen-rhythm-multi.jsx | 4403 | 📊 | 📊 | button |
-| 77-screen-rhythm-multi.jsx | 4408 | ⚙ | ⚙ | button |
-| 77-screen-rhythm-multi.jsx | 4413 | 💬 | 💬 | button |
-| 77-screen-rhythm-multi.jsx | 4439 | 🏆 | 🏆 | button |
-| 77-screen-rhythm-multi.jsx | 4444 | 🏆 | 🏆 | button |
-| 77-screen-rhythm-multi.jsx | 4459 | 💬 | 💬 | button |
-| 77-screen-rhythm-multi.jsx | 4514 | 💌 | 💌 | button |
-| 77-screen-rhythm-multi.jsx | 4638 | 🎵 | 🎵 | button |
-| 77-screen-rhythm-multi.jsx | 4650 | 🎮 | 🎮 | button |
-| 77-screen-rhythm-multi.jsx | 4659 | 🔑 | 🔑 | button |
-| 77-screen-rhythm-multi.jsx | 4666 | 🏆 | 🏆 | button |
-| 77-screen-rhythm-multi.jsx | 4699 | 👾 | 👾 | button |
-| 77-screen-rhythm-multi.jsx | 4706 | 📜 | 📜 | button |
-| 77-screen-rhythm-multi.jsx | 4709 | 📈 | 📈 | button |
-| 77-screen-rhythm-multi.jsx | 4712 | ⚙️ | ⚙ | button |
-| 77-screen-rhythm-multi.jsx | 4767 | 🏠 | 🏠 | button |
-| 77-screen-rhythm-multi.jsx | 4769 | 🚪 | 🚪 | button |
-| 77-screen-rhythm-multi.jsx | 4774 | 🟢 | 🟢 | button |
-| 77-screen-rhythm-multi.jsx | 4777 | ⚡ | ⚡ | button |
-| 77-screen-rhythm-multi.jsx | 4888 | 👁 観戦を許さない | 👁 | button |
-| 77-screen-rhythm-multi.jsx | 4919 | 💌 フレンド一覧から呼ぶ | 💌 | button |
-| 77-screen-rhythm-multi.jsx | 5019 | 👑 MVP | 👑 | li |
-| 77-screen-rhythm-multi.jsx | 5082 | 📋 メンバーの成績 | 📋 | button |
-| 77-screen-rhythm-multi.jsx | 5240 | 🔒 | 🔒 | button |
-| 77-screen-rhythm-multi.jsx | 5298 | 🔀 おまかせ | 🔀 | button |
+| 77-screen-rhythm-multi.jsx | 3595 | 💬 | 💬 | button |
+| 77-screen-rhythm-multi.jsx | 3595 | 😊 | 😊 | button |
+| 77-screen-rhythm-multi.jsx | 3595 | 😊 定型・スタンプ | 😊 | button |
+| 77-screen-rhythm-multi.jsx | 3595 | 💬 定型 | 💬 | button |
+| 77-screen-rhythm-multi.jsx | 3595 | 😊 スタンプ | 😊 | button |
+| 77-screen-rhythm-multi.jsx | 3964 | 🎵 マスモン・助手を呼ぶ | 🎵 | button |
+| 77-screen-rhythm-multi.jsx | 3964 | 🎵 マスモンを呼ぶ | 🎵 | button |
+| 77-screen-rhythm-multi.jsx | 4350 | 🎵 | 🎵 | button |
+| 77-screen-rhythm-multi.jsx | 4404 | 📊 | 📊 | button |
+| 77-screen-rhythm-multi.jsx | 4409 | ⚙ | ⚙ | button |
+| 77-screen-rhythm-multi.jsx | 4414 | 💬 | 💬 | button |
+| 77-screen-rhythm-multi.jsx | 4440 | 🏆 | 🏆 | button |
+| 77-screen-rhythm-multi.jsx | 4445 | 🏆 | 🏆 | button |
+| 77-screen-rhythm-multi.jsx | 4460 | 💬 | 💬 | button |
+| 77-screen-rhythm-multi.jsx | 4515 | 💌 | 💌 | button |
+| 77-screen-rhythm-multi.jsx | 4639 | 🎵 | 🎵 | button |
+| 77-screen-rhythm-multi.jsx | 4651 | 🎮 | 🎮 | button |
+| 77-screen-rhythm-multi.jsx | 4660 | 🔑 | 🔑 | button |
+| 77-screen-rhythm-multi.jsx | 4667 | 🏆 | 🏆 | button |
+| 77-screen-rhythm-multi.jsx | 4700 | 👾 | 👾 | button |
+| 77-screen-rhythm-multi.jsx | 4707 | 📜 | 📜 | button |
+| 77-screen-rhythm-multi.jsx | 4710 | 📈 | 📈 | button |
+| 77-screen-rhythm-multi.jsx | 4713 | ⚙️ | ⚙ | button |
+| 77-screen-rhythm-multi.jsx | 4768 | 🏠 | 🏠 | button |
+| 77-screen-rhythm-multi.jsx | 4770 | 🚪 | 🚪 | button |
+| 77-screen-rhythm-multi.jsx | 4775 | 🟢 | 🟢 | button |
+| 77-screen-rhythm-multi.jsx | 4778 | ⚡ | ⚡ | button |
+| 77-screen-rhythm-multi.jsx | 4889 | 👁 観戦を許さない | 👁 | button |
+| 77-screen-rhythm-multi.jsx | 4920 | 💌 フレンド一覧から呼ぶ | 💌 | button |
+| 77-screen-rhythm-multi.jsx | 5020 | 👑 MVP | 👑 | li |
+| 77-screen-rhythm-multi.jsx | 5083 | 📋 メンバーの成績 | 📋 | button |
+| 77-screen-rhythm-multi.jsx | 5241 | 🔒 | 🔒 | button |
+| 77-screen-rhythm-multi.jsx | 5299 | 🔀 おまかせ | 🔀 | button |
 | 22-enemy-and-bond-entries.jsx | 470 | 🍪 クッキー | 🍪 | icon+label |
 | 22-enemy-and-bond-entries.jsx | 471 | 🎵 黒音符 | 🎵 | icon+label |
 | 22-enemy-and-bond-entries.jsx | 487 | 🍪 クッキー | 🍪 | icon+label |
@@ -914,18 +904,10 @@
 | 56-monhero-success-cup.jsx | 572 | 👑王者 | 👑 | div |
 | 56-monhero-success-cup.jsx | 593 | ⚔ 試合へ ▶ | ⚔ | button |
 | 56-monhero-success-cup.jsx | 696 | ⚔ 試合へ ▶ | ⚔ | button |
-| 56-monhero-success-mm.jsx | 298 | 🐾 | 🐾 | button |
-| 56-monhero-success-mm.jsx | 300 | 🧬 | 🧬 | button |
-| 56-monhero-success-mm.jsx | 303 | 💠 | 💠 | button |
-| 56-monhero-success-mm.jsx | 401 | ✏ | ✏ | button |
 | 56-monsuc-actfx.jsx | 86 | 💦 | 💦 | div |
 | 56-monsuc-actfx.jsx | 163 | ✨ | ✨ | div |
 | 56-monsuc-actfx.jsx | 170 | 👥 編成のおかげ | 👥 | div |
 | 56-monsuc-actfx.jsx | 175 | ✨ 技を覚える | ✨ | div |
-| 56-monsuc-dex.jsx | 181 | 📄 | 📄 | button |
-| 56-monsuc-dex.jsx | 184 | 🔒 | 🔒 | button |
-| 56-monsuc-dex.jsx | 203 | 📄 | 📄 | button |
-| 56-monsuc-dex.jsx | 203 | 🔒 | 🔒 | button |
 | 56-monsuc-issa.jsx | 26 | 🔎 ようす | 🔎 | label |
 | 56-monsuc-issa.jsx | 137 | ⭕ | ⭕ | button |
 | 56-monsuc-issa.jsx | 137 | ❌ | ❌ | button |
@@ -950,9 +932,9 @@
 | 98-card-deck-register.jsx | 517 | ✏️ | ✏ | button |
 | 98-card-deck-register.jsx | 538 | 🔒 | 🔒 | button |
 | 98-card-deck-register.jsx | 574 | 📋 おすすめの組み方・おまかせ | 📋 | button |
-| 30-rhythm-play.jsx | 1047 | 👍 | 👍 | button |
-| 30-rhythm-play.jsx | 1047 | 👎 | 👎 | button |
-| 30-rhythm-play.jsx | 3860 | 👆 押したのに反応しないことがあった | 👆 | button |
+| 30-rhythm-play.jsx | 1069 | 👍 | 👍 | button |
+| 30-rhythm-play.jsx | 1069 | 👎 | 👎 | button |
+| 30-rhythm-play.jsx | 3892 | 👆 押したのに反応しないことがあった | 👆 | button |
 | 56-assistant-life-friend-sent.jsx | 100 | 🚪 この家へ遊びに行く › | 🚪 | button |
 | 56-assistant-life-friend-sent.jsx | 139 | ✏️ 直す | ✏ | button |
 | 56-assistant-life-friend-sent.jsx | 140 | ✉️ 送る | ✉ | button |
@@ -988,6 +970,8 @@
 | 56-monhero-success-store.jsx | 808 | 🌱 モンヒロサクセス β(試す) | 🌱 | button |
 | 56-monsuc-aidlook.jsx | 157 | ✅ | ✅ | button |
 | 56-monsuc-aidlook.jsx | 157 | ⬜ | ⬜ | button |
+| 56-monsuc-dex.jsx | 183 | 🔒 | 🔒 | button |
+| 56-monsuc-dex.jsx | 202 | 🔒 | 🔒 | button |
 | 56-monsuc-disciple.jsx | 208 | ⭐ | ⭐ | button |
 | 56-monsuc-disciple.jsx | 237 | ⭐ | ⭐ | button |
 | 56-monsuc-teampick.jsx | 201 | 🤝 フレンド | 🤝 | button |
@@ -1010,6 +994,7 @@
 | 56-assistant-life-roomedit.jsx | 330 | 🎀 | 🎀 | button |
 | 56-assistant-life-success.jsx | 22 | 🌱 モンヒロサクセス(β) | 🌱 | label |
 | 56-monhero-success-arena.jsx | 77 | 🤖 | 🤖 | button |
+| 56-monhero-success-mm.jsx | 412 | ✏ | ✏ | button |
 | 56-monster-lab.jsx | 211 | 🔬 モンスター(試す) | 🔬 | button |
 | 56-monsuc-fuse.jsx | 252 | 🧬 合体する | 🧬 | button |
 | 56-monsuc-itemfx.jsx | 116 | ✨ | ✨ | div |
@@ -1021,4 +1006,4 @@
 | 80-screen-rhythm-buddy.jsx | 1182 | 👤 | 👤 | button |
 | 87-card-deck-edit.jsx | 234 | 💬 | 💬 | button |
 | 93-card-replay.jsx | 532 | 🙂 | 🙂 | button |
-| 99-card-tournament.jsx | 577 | 🏆 | 🏆 | button |
+| 99-card-tournament.jsx | 574 | 🏆 | 🏆 | button |

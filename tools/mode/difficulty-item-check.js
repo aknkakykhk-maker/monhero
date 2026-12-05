@@ -74,7 +74,7 @@ const check = (name, ok, detail = '') => { results.push({ name, ok }); console.l
   await page.getByText('BATTLE MODE').first().waitFor({ timeout: 20000 });
   await page.locator('article').filter({ hasText: 'チャレンジモード' }).first()
     .getByRole('button', { name: '難易度を選ぶ' }).dispatchEvent('click');
-  await page.getByText('BATTLE DIFFICULTY').first().waitFor({ timeout: 20000 });
+  await page.locator('[data-difficulty-card]').first().waitFor({ timeout: 20000 });
   const title = await bodyText();
   check('Grand Master が選べる', title.includes('Grand Master'));
   check('Hell が選べる', title.includes('Hell'));

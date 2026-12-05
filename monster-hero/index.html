@@ -40,7 +40,7 @@ window.addEventListener('unhandledrejection', function(ev){ window.__mhErr('[pro
 // ここでは各ファイルの実サイズを重みにして、実際に受け取ったバイト数で動かす。
 window.__mhBoot = (function () {
   // 起動時に読み込むファイルの実サイズ(バイト)。tools/build.js が実ファイルから書き込む
-  var SIZES = {"vendor/react.production.min.js":10751,"vendor/react-dom.production.min.js":131835,"data/images/images-ally.js":92225,"data/images/images-enemy.js":4003,"data/ally-monsters.js":60894,"data/lineages.js":26476,"data/breeder.js":161089,"data/enemy-monsters.js":7879,"data/skills.js":4375,"data/rhythm-mode.js":7886638,"data/rhythm-lane-svg.js":13321,"data/rhythm-geometry-calibration.js":15552,"data/rhythm-result-replay-remount.js":5743,"data/rhythm-event.js":110426,"data/changelog.js":2183176,"data/help.js":1102983,"data/rhythm-step3-release.js":8517,"data/assistants.js":2309888,"data/card-battle-cards.js":124624,"data/assistant-masmon-techs.js":113841,"data/assistant-life-rel-talks.js":225977,"data/success-sounds.js":19367,"tailwind.css":324654,"game-system.compiled.js":15887076,"data/images/title-screen-halloween.jpg":368790,"audio/bgm-title-theme.mp3":270378}; /* BOOT_SIZES */
+  var SIZES = {"vendor/react.production.min.js":10751,"vendor/react-dom.production.min.js":131835,"data/images/images-ally.js":92225,"data/images/images-enemy.js":4003,"data/ally-monsters.js":60894,"data/lineages.js":26476,"data/breeder.js":161089,"data/enemy-monsters.js":7879,"data/skills.js":4375,"data/rhythm-mode.js":7892390,"data/rhythm-lane-svg.js":13321,"data/rhythm-geometry-calibration.js":15552,"data/rhythm-result-replay-remount.js":5743,"data/rhythm-event.js":110426,"data/changelog.js":2195851,"data/help.js":1105369,"data/rhythm-step3-release.js":8517,"data/assistants.js":2309867,"data/card-battle-cards.js":124624,"data/assistant-masmon-techs.js":113841,"data/assistant-life-rel-talks.js":225977,"data/success-sounds.js":19367,"tailwind.css":321249,"game-system.compiled.js":15900342,"data/images/title-screen-halloween.jpg":368790,"audio/bgm-title-theme.mp3":270378}; /* BOOT_SIZES */
   var total = 0, k;
   for (k in SIZES) total += SIZES[k];
   var got = {};   // ファイルごとに「いま何バイト受け取ったか」
@@ -99,11 +99,11 @@ window.__mhBoot = (function () {
 })();
 // 本体JSのキャッシュキー。ここで一度だけ宣言し、下の読み込み処理でも同じ値を使う。
 // 先読みと <script> のURLがずれると、同じ2.7MBを2回取りに行くことになる
-var GAME_BUILD = 'f76bf81df518';
+var GAME_BUILD = '3339ab1b5d8e';
 window.__mhGameBuild = GAME_BUILD;
 // 画面に出す版の日時(BUILD_DATE)。本体の中に書くと、ビルドのたびに本体の中身(と GAME_BUILD)が変わり、
 // 事前ダウンロードにためた本体が使えなくなるので、ここから渡す。tools/stamp-version.js が version.json と同じ値を打つ
-window.__mhBuildDate = '2026-12-05 23:35';
+window.__mhBuildDate = '2026-12-06 01:15';
 // 起動でいちばん大きいのは本体JS(約2.7MB)。いちばん後ろで読むため、そこへ来ると
 // ゲージが止まって見えていた。先に取りはじめて、受け取ったバイト数をそのまま出す。
 // ここで取ったものはブラウザのキャッシュに載るので、下の <script> は取り直さない
@@ -152,7 +152,7 @@ window.__mhBoot.prefetch('game-system.compiled.js', 'game-system.compiled.js?v='
      作るのは tools/build-tailwind.js(node tools/build.js が中身の変化を見て必要なときだけ呼ぶ)。
      landscape: の差し替え(自前で画面を回したときにも効かせる)もそちらの設定へ移してある。
      ?v= は中身のハッシュ。tools/stamp-version.js が data/*.js と同じ仕組みで打つ。 -->
-<link rel="stylesheet" href="tailwind.css?v=9b364880a978" onload="__mhBoot.done('tailwind.css','見た目を読み込み中')" onerror="__mhBoot.fail('tailwind.css')">
+<link rel="stylesheet" href="tailwind.css?v=f502bd5fc74e" onload="__mhBoot.done('tailwind.css','見た目を読み込み中')" onerror="__mhBoot.fail('tailwind.css')">
 <style>
   html, body { margin:0; padding:0; background:#000; overscroll-behavior:none; -webkit-tap-highlight-color:transparent; height:100%; }
   /* ページそのものの拡大(2本指のピンチ・連続タップの拡大)を止める(2026-11-11 社長「たまにタップズレが起きる。モンビー中や、起動直後の更新情報を見るとき」)。
@@ -316,6 +316,8 @@ window.__mhBoot.prefetch('game-system.compiled.js', 'game-system.compiled.js?v='
      「線のアイコン + 題 + 説明 + ›」の同じ行を並べない: 場所の絵を大きく置き、入口はその場所の素材の板(石・木)にする。
      板は .mhg-plate と同じ作り(面・ふち・下のべた影。光らせない。押すと影のぶんだけ沈む) */
   .mhp-hero { position: relative; flex: 0 0 auto; box-sizing: border-box; height: clamp(150px, 40vh, 380px); overflow: hidden; border-radius: 16px; border: 2px solid #e9dfc3; background: #2b3a2c; box-shadow: 0 4px 0 #4f4630; margin-bottom: 12px; }
+  /* 入口の板が多い画面(M/B管理など): 絵は残りの高さを埋める(板が最初から全部見え、下も空かない)。一覧は flex-initial で中身の高さ */
+  .mhp-hero.short { flex: 1 1 0; height: auto; min-height: 140px; max-height: 40vh; }
   .mhp-hero > img { display: block; width: 100%; height: 100%; object-fit: cover; pointer-events: none; -webkit-user-drag: none; }
   .mhp-tile {
     --pt-face: #e9dfc3; --pt-edge: #fbf6e3; --pt-under: #75663f; --pt-ink: #2c2413; --pt-sub: #6b5b36; --pt-pic: #d2c49d;
@@ -330,6 +332,17 @@ window.__mhBoot.prefetch('game-system.compiled.js', 'game-system.compiled.js?v='
   .mhp-tile:focus-visible { outline: 2px solid var(--mh-gold-light, #f3d494); outline-offset: 2px; }
   .mhp-tile.wood { --pt-face: #d9a566; --pt-edge: #f3d3a4; --pt-under: #5d3713; --pt-ink: #2b1605; --pt-sub: #6a4318; --pt-pic: #c28a4a; }
   .mhp-tile.navy { --pt-face: #2b3157; --pt-edge: #5d669c; --pt-under: #10132a; --pt-ink: #ffffff; --pt-sub: #b9c3dc; --pt-pic: #1b2040; }
+  /* モンヒロバトルの入口の板(2026-12-05 r1205-045)。バトルのカードの板の色(橙・青・緑)を単色の面にした物。形は石の板と同じ */
+  .mhp-tile.ember { --pt-face: #f2995a; --pt-edge: #ffd2a8; --pt-under: #7a3412; --pt-ink: #2a0e02; --pt-sub: #6b2a0a; --pt-pic: #d9733a; }
+  .mhp-tile.sky { --pt-face: #7fb2f2; --pt-edge: #c6defe; --pt-under: #1e3a8a; --pt-ink: #0b1636; --pt-sub: #1e3a6e; --pt-pic: #5d93d8; }
+  .mhp-tile.leaf { --pt-face: #7fd6a2; --pt-edge: #c4f2d6; --pt-under: #14532d; --pt-ink: #052e16; --pt-sub: #165c34; --pt-pic: #5cbd84; }
+  .mhp-tile.is-soon { filter: grayscale(1); opacity: .6; }
+  .mhp-tile.mhbs-sys-tile { padding-right: 92px; }
+  .mhp-tile.mhbs-sys-tile.is-main { min-height: 88px; }
+  .mhp-tile.mhbs-sys-tile.is-sub { min-height: 52px; justify-content: flex-start; text-align: left; padding-left: 12px; }
+  .mhp-tile.mhbs-sys-tile.is-sub .mhp-tile-text { align-items: flex-start; flex: 1 1 auto; }
+  .mhp-tile.mhbs-sys-tile.is-sub .mhp-tile-text > small { font-size: 11px; }
+  @media (orientation: portrait) and (max-height: 600px) { .mhp-tile.mhbs-sys-tile.is-main { min-height: 72px; } .mhp-tile.mhbs-sys-tile.is-sub { min-height: 48px; } }
   .mhp-tile-text { display: flex; flex-direction: column; min-width: 0; flex: 1 1 auto; gap: 2px; }
   .mhp-tile-text > b { font-size: 13px; font-weight: 900; line-height: 1.3; white-space: nowrap; text-shadow: 0 1px 0 #ffffff80; }
   .mhp-tile.navy .mhp-tile-text > b { text-shadow: none; }
@@ -359,11 +372,12 @@ window.__mhBoot.prefetch('game-system.compiled.js', 'game-system.compiled.js?v='
   }
   /* 低い縦の画面(320×568 など): 絵を低くして、入口の板が最初から見えるようにする */
   @media (orientation: portrait) and (max-height: 640px) { .mhp-hero { height: clamp(140px, 29vh, 190px); margin-bottom: 8px; } }
+  @media (orientation: portrait) and (max-height: 640px) { .mhp-hero.short { height: auto; min-height: 96px; } }
   /* 横の低い画面(左 = 見出し・助手 / 右 = 一覧 の2列): 場所の絵は左の列の残りを埋める */
   @media (orientation: landscape) and (max-height: 600px) {
-    [data-mh-screen]:has(> .mh-scroll) > .mhp-hero { grid-row-end: -1; height: auto; min-height: 0; align-self: stretch; margin-bottom: 0; }
+    [data-mh-screen]:has(> .mh-scroll) > .mhp-hero { grid-row-end: -1; height: auto; min-height: 0; align-self: stretch; margin-bottom: 0; } [data-mh-screen]:has(> .mh-scroll) > .mhp-hero.short { max-height: none; }
   }
-  [data-mh-view-rotation="true"] [data-mh-screen]:has(> .mh-scroll) > .mhp-hero { grid-row-end: -1; height: auto; min-height: 0; align-self: stretch; margin-bottom: 0; }
+  [data-mh-view-rotation="true"] [data-mh-screen]:has(> .mh-scroll) > .mhp-hero { grid-row-end: -1; height: auto; min-height: 0; align-self: stretch; margin-bottom: 0; } [data-mh-screen]:has(> .mh-scroll) > .mhp-hero.short { max-height: none; }
   @media (prefers-reduced-motion: reduce) { .mhp-tile { transition: none; } }
   /* 見た目は小さいままで、押せる範囲だけを広げる(2026-10-05)。「詳細」の札(20px)や
      カード右上の i(28px)は、指では押しそこねる大きさだった。広げるのは上下左右 8px まで
@@ -1022,16 +1036,18 @@ window.__mhBoot.prefetch('game-system.compiled.js', 'game-system.compiled.js?v='
   [data-rhythm-detail-slim] [data-rhythm-song-stats] { padding: 3px 8px !important; border-radius: 8px; align-items: center; }
   [data-rhythm-detail-slim] [data-rhythm-song-stats] > div { display: flex; align-items: baseline; gap: 8px; }
   /* 見出しは消さずに数字の前へ小さく並べる(2026-11-29 API総点検 AT-2611E-001: 見出しを消していて、未プレイでは「— MAX COMBO — —」の線だけになり何の数字か分からなかった) */
-  [data-rhythm-detail-slim] [data-rhythm-song-stats] > div > small { display: block; flex: 0 0 auto; align-self: center; width: min-content; font-size: 8px; line-height: 1; letter-spacing: 0; white-space: normal; }
+  [data-rhythm-detail-slim] [data-rhythm-song-stats] > div > small { display: block; flex: 0 0 auto; align-self: center; font-size: 10px; line-height: 1; letter-spacing: 0; white-space: nowrap; }
   /* スコアは切らない(細い 320 幅で「998,…」になった)。入らないときは MAX COMBO の側を先に縮め、それでも入らなければ「MAX」を外す */
   [data-rhythm-detail-slim] [data-rhythm-song-stats] [data-rhythm-demo-best] { font-size: 16px !important; line-height: 1.25; padding: 0; flex: 0 0 auto; overflow: visible; text-overflow: clip; }
   [data-rhythm-detail-slim] [data-rhythm-song-stats] [data-rhythm-demo-combo] { display: block !important; flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
   @media (max-width: 359px) { [data-rhythm-detail-slim] [data-rhythm-song-stats] [data-rhythm-demo-combo] > span:first-child { display: none; } }
-  [data-rhythm-detail-slim] [data-rhythm-song-stats] [data-rhythm-demo-rank] { font-size: 8px; line-height: 1; letter-spacing: 0; }
+  [data-rhythm-detail-slim] [data-rhythm-song-stats] [data-rhythm-demo-rank] { font-size: 10px; line-height: 1; letter-spacing: 0; }
   [data-rhythm-detail-slim] [data-rhythm-song-stats] [data-rhythm-demo-rank] b { font-size: 18px; }
   [data-rhythm-detail-slim] [data-rhythm-song-version] { min-height: 30px; height: 30px; padding-top: 0; padding-bottom: 0; }
   [data-rhythm-detail-slim] [data-rhythm-difficulty-row] > button { height: 44px; }
   [data-rhythm-detail-slim] [data-rhythm-song-act] button { min-height: 50px; }
+  /* 決定・ランダム・買うを板(.mhg-plate)にした(2026-12-05 r1205-045)。板が持つ下の余白(影のぶん)で段が高くなり、横で難易度の札に重なったので、この段だけ余白を0に */
+  [data-rhythm-song-act] .mhg-plate { margin-bottom: 0; }
   /* モンヒロビートの曲えらび・横(🔄横も): 測って欄があふれる時の3段目(2026-11-24 r1119-161 社長「横画面まだかぶってるじゃん」)。
      版が3つある曲は曲名が2行・版の札と♡が折れ、iPhone の下の余白も足されて欄があふれ、下に貼り付けた決定の段が難易度の札の数字の段に重なっていた。
      札を詰めても(1)一言を出さなくても(2)入らないときは、曲名の下の「BPM・曲の長さ・ノーツ数」の行を畳み、行の間と決定の高さを少し詰める(3)。
@@ -2661,6 +2677,18 @@ window.__mhBoot.prefetch('game-system.compiled.js', 'game-system.compiled.js?v='
     animation:mhRhythmJudgmentSweep 2.2s linear infinite;
   }
   @keyframes mhRhythmJudgmentSweep{0%{background-position:100% 50%}100%{background-position:0% 50%}}
+  /* マルチの演奏中の札: 抜いた・抜かれた(2026-12-05 r1205-066 ④-4)。順位が変わった知らせのときだけ、行の上に光を1回重ねる。
+     動かすのは光の層の濃さだけ(影の大きさは変えない)。行の入れ替わりは位置だけを滑らせる */
+  [data-rhythm-multi-live-row]{transition:transform .32s cubic-bezier(.2,.8,.3,1)}
+  [data-rhythm-multi-live-row]::after{content:"";position:absolute;inset:-1px;border-radius:inherit;pointer-events:none;opacity:0}
+  [data-rhythm-multi-live-row][data-rhythm-multi-pass="up"]::after{background:linear-gradient(90deg,rgba(253,224,71,.85),rgba(253,224,71,.35) 60%,rgba(253,224,71,0));box-shadow:0 0 10px 1px rgba(253,224,71,.75);animation:mhMultiPass 1100ms ease-out 1}
+  [data-rhythm-multi-live-row][data-rhythm-multi-pass="over"]::after{background:linear-gradient(90deg,rgba(251,113,133,.7),rgba(251,113,133,.25) 60%,rgba(251,113,133,0));box-shadow:0 0 8px 1px rgba(251,113,133,.6);animation:mhMultiPass 1100ms ease-out 1}
+  [data-rhythm-multi-live-row][data-rhythm-multi-pass="down"]::after{background:rgba(251,113,133,.35);animation:mhMultiPass 800ms ease-out 1}
+  [data-rhythm-multi-live-row][data-rhythm-multi-pass="passed"]::after{background:rgba(2,6,23,.55);animation:mhMultiPass 800ms ease-out 1}
+  [data-rhythm-multi-live-row][data-rhythm-multi-pass="up"] [data-rhythm-multi-live-rank]{animation:mhMultiRankPop 600ms cubic-bezier(.2,.9,.3,1.3) 1}
+  @keyframes mhMultiPass{0%{opacity:0}12%{opacity:1}100%{opacity:0}}
+  @keyframes mhMultiRankPop{0%{transform:scale(1)}35%{transform:scale(1.6)}100%{transform:scale(1)}}
+  @media (prefers-reduced-motion:reduce){[data-rhythm-multi-live-row]{transition:none}[data-rhythm-multi-live-row]::after,[data-rhythm-multi-live-rank]{animation:none!important}}
   /* ぴったりのMARVELOUS(±20ms)。ここだけ虹で、字も大きく、流れも倍速。
      ★見た目だけ。判定の名前・スコア・コンボ・ライフ・判定数は変わらない */
   [data-rhythm-judgment-text][data-judgment="MARVELOUS"][data-judgment-precise="1"]{
@@ -2904,17 +2932,17 @@ window.__mhBoot.prefetch('game-system.compiled.js', 'game-system.compiled.js?v='
 <script src="data/breeder.js?v=a89f2825a74a" onload="__mhBoot.done('data/breeder.js','ブリーダーデータを読み込み中')" onerror="__mhBoot.fail('data/breeder.js')"></script>
 <script src="data/enemy-monsters.js?v=6811f59c3732" onload="__mhBoot.done('data/enemy-monsters.js','敵データを読み込み中')" onerror="__mhBoot.fail('data/enemy-monsters.js')"></script>
 <script src="data/skills.js?v=06be9af9b367" onload="__mhBoot.done('data/skills.js','技データを読み込み中')" onerror="__mhBoot.fail('data/skills.js')"></script>
-<script src="data/rhythm-mode.js?v=fa4d83d2d164" onload="__mhBoot.done('data/rhythm-mode.js','音ゲーデータを読み込み中')" onerror="__mhBoot.fail('data/rhythm-mode.js')"></script>
+<script src="data/rhythm-mode.js?v=f98aa3d83b72" onload="__mhBoot.done('data/rhythm-mode.js','音ゲーデータを読み込み中')" onerror="__mhBoot.fail('data/rhythm-mode.js')"></script>
 <script src="data/rhythm-lane-svg.js?v=2c49090a007d" onload="__mhBoot.done('data/rhythm-lane-svg.js','音ゲーレーンを読み込み中')" onerror="__mhBoot.fail('data/rhythm-lane-svg.js')"></script>
 <script src="data/rhythm-geometry-calibration.js?v=02534cca12f6" onload="__mhBoot.done('data/rhythm-geometry-calibration.js','音ゲー座標校正を読み込み中')" onerror="__mhBoot.fail('data/rhythm-geometry-calibration.js')"></script>
 <script src="data/rhythm-result-replay-remount.js?v=381554180360" onload="__mhBoot.done('data/rhythm-result-replay-remount.js','音ゲー再プレイ処理を読み込み中')" onerror="__mhBoot.fail('data/rhythm-result-replay-remount.js')"></script>
 <script src="data/rhythm-event.js?v=cab7dc3975c8" onload="__mhBoot.done('data/rhythm-event.js','週間ランキングを読み込み中')" onerror="__mhBoot.fail('data/rhythm-event.js')"></script>
-<script src="data/changelog.js?v=f90672d3f668" onload="__mhBoot.done('data/changelog.js','更新情報を読み込み中')" onerror="__mhBoot.fail('data/changelog.js')"></script>
-<script src="data/help.js?v=b01e1d74dcfa" onload="__mhBoot.done('data/help.js','ヘルプを読み込み中')" onerror="__mhBoot.fail('data/help.js')"></script>
+<script src="data/changelog.js?v=e962341084c8" onload="__mhBoot.done('data/changelog.js','更新情報を読み込み中')" onerror="__mhBoot.fail('data/changelog.js')"></script>
+<script src="data/help.js?v=ec062730b5fa" onload="__mhBoot.done('data/help.js','ヘルプを読み込み中')" onerror="__mhBoot.fail('data/help.js')"></script>
 <script data-mhsave-backup src="data/mhsave-backup.js?v=7845a4fd261f" onload="__mhBoot.done('data/mhsave-backup.js','バックアップ機能を読み込み中')" onerror="__mhBoot.fail('data/mhsave-backup.js')"></script>
 <script src="data/rhythm-step3-release.js?v=ae1d7f73f23a" onload="__mhBoot.done('data/rhythm-step3-release.js','音ゲー更新情報を読み込み中')" onerror="__mhBoot.fail('data/rhythm-step3-release.js')"></script>
 <!-- 助手はbreeder.jsの顔アイコンを画像に使うため、必ずその後に読み込む -->
-<script src="data/assistants.js?v=e13c25d55869" onload="__mhBoot.done('data/assistants.js','みゅあを呼んでいます')" onerror="__mhBoot.fail('data/assistants.js')"></script>
+<script src="data/assistants.js?v=2202ed7452d1" onload="__mhBoot.done('data/assistants.js','みゅあを呼んでいます')" onerror="__mhBoot.fail('data/assistants.js')"></script>
 <script src="data/card-battle-cards.js?v=a1453d49f17e" onload="__mhBoot.done('data/card-battle-cards.js','カードを読み込み中')" onerror="__mhBoot.fail('data/card-battle-cards.js')"></script>
 <script src="data/assistant-masmon-techs.js?v=353cf73676a6" onload="__mhBoot.done('data/assistant-masmon-techs.js','技のデータを読み込み中')" onerror="__mhBoot.fail('data/assistant-masmon-techs.js')"></script>
 <script src="data/assistant-life-rel-talks.js?v=cde51ded5428" onload="__mhBoot.done('data/assistant-life-rel-talks.js','助手たちの台本を読み込み中')" onerror="__mhBoot.fail('data/assistant-life-rel-talks.js')"></script>
