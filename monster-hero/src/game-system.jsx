@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: a0d77ff866205301
+// generated-sha256: 83c52d73f739f75e
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -94138,6 +94138,20 @@ const ASSISTANT_LIFE_MAP_ABOUT = Object.freeze({
   plaza: '広場を散歩している助手',
   clinic: '病院で診てもらっている助手。けがや病気が早く治ります',
 });
+// 場所の窓の頭の絵(HOME の看板の絵があるところだけ。町だけの場所は絵を作らず字だけ・r1205-045)
+const ASSISTANT_LIFE_MAP_PLACE_ART = Object.freeze({ home: 'images/home/facility-life.webp', studio: 'images/home/facility-beat.webp', cardroom: 'images/home/facility-card.webp', ranch: 'images/home/facility-management.webp', temple: 'images/home/facility-temple.webp', battle: 'images/home/facility-battle.webp', market: 'images/home/facility-market.webp' });
+// 窓の頭の1行: 説明の2文目(できること)だけ。「◯◯している助手。」は下の行で分かるので出さない
+const assistantLifeMapAboutShort = (place) => { const t = String(ASSISTANT_LIFE_MAP_ABOUT[place] || ''); const k = t.indexOf('。'); return k >= 0 ? t.slice(k + 1).replace(/。$/, '') : ''; };
+// 場所の窓の見た目(r1205-045 手本の部屋にならう): 頭の絵・人の行は札でなく区切り線・ボタンは板
+const ASSISTANT_LIFE_MAP_SHEET_CSS = `.alu-place-head{display:flex;align-items:center;gap:12px;min-height:72px;padding-right:48px}
+.alu-place-art{width:72px;height:72px;flex:none;border-radius:14px;object-fit:cover;border:2px solid #ffffff2e;box-shadow:0 3px 0 #0c1020}
+.alu-place-row{display:grid;grid-template-columns:44px minmax(0,1fr) auto;align-items:center;column-gap:10px;row-gap:6px;padding:10px 2px;border-top:1px solid #ffffff14}
+.alu-place-row.is-sel{background:#0ea5e91a;border-radius:12px;box-shadow:inset 0 0 0 2px #7dd3fc}
+.alu-place-row .acts{display:flex;gap:6px;align-items:center}
+.alu-place-row .acts .mhg-plate,.alu-place-row .wide-acts .mhg-plate{font-size:12.5px;padding:0 10px;letter-spacing:0}
+.alu-place-row .wide-acts{grid-column:1 / -1;display:grid;gap:6px}
+.alu-place-perk{display:flex;align-items:center;gap:10px;margin-top:10px;padding:8px 10px;border-radius:12px;background:#451a03cc;border:2px solid #fcd34d}
+.alu-place-perk .mhg-plate{font-size:13px;padding:0 14px}`;
 // HOME の札の名前(地図のシートに「HOME の◯◯の札」と出す)
 const ASSISTANT_LIFE_MAP_FAC_NAME = Object.freeze({ management: 'M/B管理', temple: '神殿', market: 'マーケット', battle: 'モンヒロバトル', life: '助手ライフ', rhythm: 'モンヒロビート', card: 'MFバトルカード' });
 const assistantLifeMapSpotWord = (place) => `${ASSISTANT_LIFE_PLACE_ICON[place] || '📍'} ${place === 'home' ? 'みんなの家' : assistantLifePlaceShow(place)}`;
@@ -94227,7 +94241,7 @@ function AssistantLifeMapViewRow({ id, place, town = false, w = null }) {
       </div>
     </div>);
 }
-function AssistantLifeMapRow({ id, place, town = false, life, selected = false, cheerMsg = null, setCheerMsg = () => {}, close = () => {}, onRoom = null, onBeat = null, onCard = null, noSuccess = false }) {
+function AssistantLifeMapRow({ id, place, town = false, life, selected = false, cheerMsg = null, setCheerMsg = () => {}, close = () => {}, onRoom = null, onBeat = null, onCard = null, noSuccess = false, plate = false, hereIds = null }) {
     const a = assistantById(id); if (!a) return null;
     const w = assistantLifeWhereOf(life, id); const d = w && ASSISTANT_LIFE_DOINGS[w.doing];
     const withNames = w && w.with && w.with.length ? `${w.with.map(assistantLifeName).join('・')}と` : 'ひとりで';
@@ -94242,6 +94256,43 @@ function AssistantLifeMapRow({ id, place, town = false, life, selected = false, 
     let si = null; if (place === 'battle' && !noSuccess) { try { si = typeof assistantLifeSuccessRowInfo === 'function' ? assistantLifeSuccessRowInfo(id) : null; } catch (_) { si = null; } }
     const successBtn = si && <button type="button" title={si.sub} data-assistant-life-map-act="monhero-success" onClick={() => { close(); try { assistantLifeSuccessOpen({ assistantId: id, from: 'place' }); } catch (_) {} }} className="w-full rounded-xl bg-gradient-to-r from-emerald-600 to-lime-600 min-h-[44px] px-2 py-1 text-[12px] font-black text-white active:scale-95"><span style={JA_LABEL_STYLE}>{jaWrap(si.label)}</span><span className="block text-[10px] font-bold text-emerald-50" style={JA_LABEL_STYLE}>{jaWrap(si.sub)}</span></button>;
     const tiLine = ti && (ti.today ? `🥋 今日の修行: ${ti.today.nick} ― ${ti.today.kindText || ti.today.kind}${ti.today.learned ? ` NEW 新しい技「${ti.today.learned}」を覚えた` : ''}${ti.today.main ? ` 技の熟練度 ${ti.today.main} +${ti.today.gain}` : ''}` : '🥋 今日はまだ修行していません');
+    // 町の場所の窓(plate・r1205-045): 札の羅列をやめ、顔 44px + 名前 + 板のボタンの行を区切り線で並べる。押した先・目印は下の旧の形と同じ
+    if (plate) {
+      const locked = typeof assistantLifePartnerOk === 'function' && !assistantLifePartnerOk(id);
+      let rinfo = null; if (place === 'ranch') { try { rinfo = typeof assistantMasmonRanchRowInfo === 'function' ? assistantMasmonRanchRowInfo(id) : null; } catch (_) { rinfo = null; } }
+      const P = ({ main = false, gain = '', children, style, ...rest }) => <PlateButton thin gain={gain} style={main ? { '--pl-edge': '#f9a8d4', '--pl-face': '#4a2340', '--pl-face2': '#3b1a33', ...(style || {}) } : style} {...rest}>{children}</PlateButton>; // 窓の主は「行く」の板1つ。行のボタンは薄い板(その場所でできる事だけ桃のふち)
+      const together = !!(w && w.with && w.with.length && hereIds && w.with.every(x => hereIds.includes(x))); // 一緒の相手が同じ窓に並んでいれば名前は省く(320 で3行に折れていた)
+      const doingLine = `${town ? `${assistantLifePlaceShow(place)}で ` : ''}${together ? '' : withNames}${d ? d.label : '過ごしている'}${w && w.reason === 'lonely' ? '(さみしそう)' : ''}`;
+      const trainLine = ti && (ti.today ? `今日の修行: ${ti.today.nick} ${ti.today.kindText || ti.today.kind}${ti.today.learned ? `・新しい技「${ti.today.learned}」` : ''}${ti.today.main ? `・${ti.today.main} 熟練 +${ti.today.gain}` : ''}` : '今日はまだ修行していません');
+      return (
+        <div key={id} className={`alu-place-row${selected ? ' is-sel' : ''}`} data-assistant-life-map-sheet-selected={selected ? '1' : undefined} data-assistant-life-map-sheet-who={id} data-assistant-life-map-sheet-at={place}>
+          <span style={locked ? { filter: 'grayscale(.55) brightness(.85)' } : undefined}><AssistantFace who={a} size={44} accent={a.accent}/></span>
+          <div className="min-w-0">
+            <p className="text-[13px] font-black leading-tight text-white" style={JA_WRAP_STYLE}>{a.name}{spent && <span className="ml-1.5 rounded bg-slate-200 px-1 text-[10px] font-black text-slate-900" data-assistant-life-map-sheet-spent>ごほうび済み</span>}</p>
+            <p className="mt-0.5 text-[11px] font-bold leading-snug text-slate-300" style={JA_WRAP_STYLE}>{jaWrap(doingLine)}</p>
+            {rinfo && <p className="text-[11px] font-bold leading-snug text-lime-200" style={JA_WRAP_STYLE} data-assistant-life-map-ranch-ask>{jaWrap(rinfo.used && rinfo.last && rinfo.last.rows[0] ? `${rinfo.last.nick} ${amgrStatName(rinfo.last.rows[0].k)} ${rinfo.last.rows[0].from} → ${rinfo.last.rows[0].to}` : `「${typeof assistantMasmonRanchAskText === 'function' ? assistantMasmonRanchAskText(id, rinfo.ask, rinfo.abs) : `${rinfo.ask.nick}の${rinfo.ask.stat}を鍛えたいな`}」`)}</p>}
+            {trainLine && <p className="text-[11px] font-bold leading-snug text-emerald-200" style={JA_WRAP_STYLE} data-assistant-life-map-train-line={id}>{jaWrap(trainLine)}</p>}
+            {spent && <p className="text-[11px] font-bold leading-snug text-amber-200" style={JA_WRAP_STYLE} data-assistant-life-map-sheet-next>{jaWrap(typeof cardLifeSpentText === 'function' ? cardLifeSpentText(spent) : 'ごほうびアップは次の時間帯から')}</p>}
+          </div>
+          <div className="acts">
+            {locked ? <P data-assistant-life-map-act="town" onClick={() => { close(); if (typeof assistantLifeShowTownPerson === 'function') assistantLifeShowTownPerson(id); }}>町の人</P> : (<>
+              {place === 'studio' && typeof onBeat === 'function' && typeof ASSISTANT_LIFE_LINKS !== 'undefined' && typeof ASSISTANT_LIFE_LINKS.beatInvite === 'function' && <P main data-assistant-life-map-act="beat" onClick={() => { close(); onBeat(id); }}>遊ぶ</P>}
+              {place === 'cardroom' && !spent && typeof onCard === 'function' && typeof ASSISTANT_LIFE_LINKS !== 'undefined' && typeof ASSISTANT_LIFE_LINKS.cardInvite === 'function' && <P main data-assistant-life-map-act="card" onClick={() => { close(); onCard(id); }}>対戦</P>}
+              {rinfo && typeof assistantMasmonRanchOpen === 'function' && <P main={!rinfo.used} disabled={rinfo.used} title={`${rinfo.ask.nick}の${rinfo.ask.stat}を鍛えたい`} data-assistant-life-map-act="ranch-ticket" onClick={() => { close(); try { assistantMasmonRanchOpen(id); } catch (_) {} }}>{rinfo.used ? 'チケット済み' : 'チケット'}</P>}
+              <P data-assistant-life-map-act="room" onClick={() => { if (typeof onRoom === 'function') onRoom(id); }}>部屋へ</P>
+            </>)}
+          </div>
+          {(ti || (bi && !locked)) && (
+            <div className="wide-acts" style={{ gridTemplateColumns: ti ? (bi ? '1fr 1fr 1fr' : '1fr 1fr') : '1fr' }} data-assistant-life-map-train-acts={ti ? id : undefined}>
+              {ti && <P data-assistant-life-map-act="train-watch" onClick={() => { try { assistantMasmonTrainWatchOpen(id); } catch (_) {} }}>修行を見る</P>}
+              {ti && <P data-assistant-life-map-act="cheer" disabled={!ti.canCheer} title={ti.why || ''} gain={`${ti.perDay - ti.left}/${ti.perDay}`} onClick={() => { let r = null; try { r = assistantMasmonCheer(id); } catch (_) { r = null; } setCheerMsg(r && r.ok ? { id, text: `${r.nick} ${r.tech} 熟練 +1・仲良し度 +${r.bond}` } : { id, text: (r && r.why) || ti.why || '' }); }}>応援</P>}
+              {bi && <P disabled={!!bi.disabled} title={bi.disabled ? (bi.why || '') : (bi.sub || '')} data-assistant-life-map-act="masmon-battle" onClick={() => { close(); try { assistantMasmonBattleOpen({ assistantId: id, from: 'place' }); } catch (_) {} }}>{String(bi.label || 'マスモンで対戦(β)').replace(/^[^\p{L}\p{N}]+\s*/u, '').replace(/^マスモンで対戦.*$/, '対戦(β)')}</P>}
+            </div>)}
+          {si && <div className="wide-acts"><P title={si.sub} data-assistant-life-map-act="monhero-success" onClick={() => { close(); try { assistantLifeSuccessOpen({ assistantId: id, from: 'place' }); } catch (_) {} }}>{String(si.label).replace(/^[^\p{L}\p{N}]+\s*/u, '')}</P></div>}
+          {ti && !ti.canCheer && ti.why && <p className="col-span-3 text-[11px] font-bold text-slate-400" data-assistant-life-map-cheer-why={id} style={JA_WRAP_STYLE}>{jaWrap(ti.why)}</p>}
+          {cheerMsg && cheerMsg.id === id && cheerMsg.text && <p className="col-span-3 rounded-lg bg-emerald-900/70 px-2 py-1 text-[11px] font-black text-emerald-100" data-assistant-life-map-cheer-msg={id} style={JA_WRAP_STYLE}>{jaWrap(cheerMsg.text)}</p>}
+        </div>);
+    }
     return (
       <div key={id} className={`mt-2 flex flex-wrap items-center gap-2 rounded-2xl border bg-slate-900/85 p-2 ${selected ? "border-sky-300 ring-2 ring-sky-300/70" : "border-white/10"}`} data-assistant-life-map-sheet-selected={selected ? "1" : undefined} data-assistant-life-map-sheet-who={id} data-assistant-life-map-sheet-at={place}>
         <span className="shrink-0" style={typeof assistantLifePartnerOk === 'function' && !assistantLifePartnerOk(id) ? { filter: 'grayscale(.55) brightness(.85)' } : undefined}><AssistantFace who={a} size={36} accent={a.accent}/></span>
@@ -94485,7 +94536,7 @@ function AssistantLifeTownMap({ life, ids, onPick, onView = null, onBeat = null,
     <AssistantLifeMapViewRow key={id} id={id} place={place} town={town} w={whereOf(id)}/>
   ) : (
     <AssistantLifeMapRow key={id} id={id} place={place} town={town} life={life} selected={initialAssistantId === id} cheerMsg={cheerMsg} setCheerMsg={setCheerMsg} close={() => setSheet(null)}
-      onRoom={(rid) => { if (typeof onView === 'function') onView(rid); else { setSheet(null); onPick(rid); } }} onBeat={onBeat} onCard={onCard}/>);
+      onRoom={(rid) => { if (typeof onView === 'function') onView(rid); else { setSheet(null); onPick(rid); } }} onBeat={onBeat} onCard={onCard} plate hereIds={town ? null : sheetWho}/>);
   return (
     <div ref={typedScrollRef} className={typedBox ? 'relative bg-[#0b1020]' : 'absolute inset-0 z-[4] overflow-y-auto overflow-x-hidden bg-[#0b1020]'} style={typedBox ? { height: typedBox.scrollH || typedBox.h, overflowY: typedBox.scrollH ? 'auto' : 'hidden', overflowX: typedBox.scrollX ? 'auto' : 'hidden', overscrollBehavior: 'contain' } : undefined} data-assistant-life-where data-assistant-life-map-art={art} data-assistant-life-map-typed={typedBox ? '1' : undefined}>
       {!ro && typeof AssistantMasmonRanchHost === 'function' && <AssistantMasmonRanchHost/>}
@@ -94494,7 +94545,8 @@ function AssistantLifeTownMap({ life, ids, onPick, onView = null, onBeat = null,
 .mhl-map-town>span{display:flex;align-items:center;gap:4px;white-space:nowrap;min-height:${home.h >= 700 ? 44 : home.h >= 600 ? 34 : 0}px;padding:4px ${home.h >= 600 ? 11 : 9}px;border:2px solid #ffe6a7a8;border-radius:12px;background:#10211df2;box-shadow:0 3px 10px #0009;font-size:12px;font-weight:900;line-height:1.15;text-shadow:0 2px 4px #000}
 .mhl-map-town[data-assistant-life-map-empty="1"]>span{opacity:.6;border-color:#94a3b8aa;background:#0f172ad9}
 .mhl-map-name{display:block;margin-top:-1px;white-space:nowrap;border-radius:7px;background:#0b1020e6;padding:0 4px;font-size:${typedBox || home.h >= 700 ? 11 : 10}px;font-weight:900;line-height:${small ? 13 : home.h >= 700 ? 15 : 14}px;color:#fff;box-shadow:0 1px 3px #0008}
-[data-assistant-life-map] .mh-home-facility:active>span,.mhl-map-town:active>span{transform:scale(.94)}`}</style>
+[data-assistant-life-map] .mh-home-facility:active>span,.mhl-map-town:active>span{transform:scale(.94)}
+${ASSISTANT_LIFE_MAP_SHEET_CSS}`}</style>
       {/* 地図の枠は少なくとも画面の高さ。HOME の場面が画面より低い端末(上下に帯がある iPhone など)で、
           下の一覧の見出しが地図の下にのぞいて切れて見えていた(2026-11-09 社長「画面バグってる」) */}
       <div className="relative" style={typedBox ? undefined : { minHeight: '100%' }} data-assistant-life-map-fill>
@@ -94535,22 +94587,23 @@ function AssistantLifeTownMap({ life, ids, onPick, onView = null, onBeat = null,
           <button type="button" aria-label="閉じる" className="absolute inset-0 bg-black/60" onClick={() => setSheet(null)}/>
           <div className="mhl-sheet" style={land ? { left: 'auto', width: '42%', top: 0, maxHeight: '100%', borderRadius: '22px 0 0 22px', borderTop: 0, borderLeft: '2px solid #f9a8d4', paddingTop: 10 } : undefined}>
             <button type="button" aria-label="閉じる" data-assistant-life-map-sheet-close data-mhl-sheet-close onClick={() => setSheet(null)} className="absolute right-2 top-2 z-[5] min-h-[44px] min-w-[44px] shrink-0 rounded-xl border border-white/20 bg-slate-800 text-[18px] font-black leading-none text-white active:scale-95">✕</button>{/* 窓は右上の ✕(総点検 V-2。前は下の大きい「閉じる」) */}
-            <p className="mhl-en">WHERE · {String(sheetPlace).toUpperCase()}</p>
-            <p className="text-[18px] font-black" data-assistant-life-map-sheet-title>{assistantLifeMapSpotWord(sheetPlace)}</p>
-            <p className="text-[10.5px] font-bold text-slate-300" style={JA_WRAP_STYLE} data-assistant-life-map-sheet-home>{jaWrap(assistantLifeMapTownOnlyNow().includes(sheetPlace) ? `町の場所。HOME では「🏡 助手ライフ」のボタンの下に顔が出ます` : `HOME の「${ASSISTANT_LIFE_MAP_FAC_NAME[fac]}」のボタン${sheetPlace === 'home' ? '(家と町にいる助手の顔もここ)' : ''}`)}</p>
-            <p className="mt-1 text-[11.5px] font-bold leading-snug text-slate-100" style={JA_WRAP_STYLE}>{sheetPlace === 'cardroom' && typeof CARD_LIFE_UP_LABEL !== 'undefined' ? <>{jaWrap('MFバトルカードの研究をしている助手。いる助手と対戦すると、')}<span className="whitespace-nowrap">ごほうび {CARD_LIFE_UP_LABEL}</span></> : jaWrap(ASSISTANT_LIFE_MAP_ABOUT[sheetPlace])}</p>
-            {!ro && typeof AssistantLifePlacePerk === 'function' && sheetWho.length > 0 && <AssistantLifePlacePerk life={life} ids={sheetWho} place={sheetPlace} land={land} onGo={onGo ? (fn) => { setSheet(null); onGo(fn); } : null}/>}
-            {sheetWho.length ? sheetWho.map(id => row(id, sheetPlace, false)) : <p className="mt-2 rounded-xl bg-slate-900/85 px-2 py-2 text-[12px] font-bold text-slate-300" data-assistant-life-map-sheet-none style={JA_WRAP_STYLE}>いまはだれもいません</p>}
+            {/* 窓の頭(r1205-045): 英字の飾り・「HOME の◯◯のボタン」の行をやめ、場所の絵(HOME の看板の絵がある場所だけ)+ 名前 + できることを1行 */}
+            <div className="alu-place-head" data-assistant-life-map-sheet-head>
+              {ASSISTANT_LIFE_MAP_PLACE_ART[sheetPlace] && <img className="alu-place-art" src={ASSISTANT_LIFE_MAP_PLACE_ART[sheetPlace]} alt="" data-assistant-life-map-sheet-art/>}
+              <div className="min-w-0 flex-1">
+                <p className="text-[18px] font-black leading-tight text-white" style={JA_WRAP_STYLE} data-assistant-life-map-sheet-title>{jaWrap(sheetPlace === 'home' ? 'みんなの家' : assistantLifePlaceShow(sheetPlace))}</p>
+                {(() => { const t = sheetPlace === 'cardroom' && typeof CARD_LIFE_UP_LABEL !== 'undefined' ? `いる助手と対戦で、ごほうび ${CARD_LIFE_UP_LABEL}` : assistantLifeMapAboutShort(sheetPlace); return t ? <p className="mt-0.5 text-[11px] font-bold leading-snug text-slate-300" style={JA_WRAP_STYLE} data-assistant-life-map-sheet-about>{jaWrap(t)}</p> : null; })()}
+                {sheetWho.length > 0 && <p className="mt-0.5 text-[11px] font-black text-pink-200" data-assistant-life-map-sheet-count>{sheetWho.length}人いる</p>}
+              </div>
+            </div>
+            {!ro && typeof AssistantLifePlacePerk === 'function' && sheetWho.length > 0 && <AssistantLifePlacePerk plate life={life} ids={sheetWho} place={sheetPlace} land={land} onGo={onGo ? (fn) => { setSheet(null); onGo(fn); } : null}/>}
+            {sheetWho.length ? sheetWho.map(id => row(id, sheetPlace, false)) : <p className="mt-3 border-t border-white/10 pt-3 text-[13px] font-bold text-slate-400" data-assistant-life-map-sheet-none style={JA_WRAP_STYLE}>いまはだれもいません</p>}
             {/* 行き先の予定(入口①。印 assistantLifePlan が偽・予定に入れられない場所・今日の移動が残っていないときは出さない) */}
             {!ro && typeof assistantLifePlanOn === 'function' && assistantLifePlanOn() && ASSISTANT_LIFE_PLAN_PLACES.includes(sheetPlace) && assistantLifePlanSlotsLeft().length > 0 && (
-              <button type="button" data-assistant-life-map-plan={sheetPlace} onClick={() => assistantLifePlanOpen({ place: sheetPlace })}
-                className="mt-2 flex min-h-[44px] w-full items-center gap-1.5 rounded-xl border border-dashed border-sky-300/80 bg-slate-900/85 px-2 text-left">
-                <span className="min-w-0 flex-1 text-[12px] font-black leading-snug text-white" style={JA_WRAP_STYLE}>{jaWrap(`📍 次の移動(${assistantLifeSlotOfAbs(assistantLifePlanSlotsLeft()[0]).from}時)で、ここへ来てもらう`)}<span className="block text-[10.5px] font-bold text-emerald-300">{jaWrap('助手を選ぶ → たいてい来てくれます')}</span></span>
-                <span className="shrink-0 rounded-xl bg-amber-400 px-2 py-1 text-[11.5px] font-black text-slate-900">選ぶ</span>
-              </button>)}
+              <div className="mt-3"><PlateButton thin wide data-assistant-life-map-plan={sheetPlace} gain="助手を選ぶ" onClick={() => assistantLifePlanOpen({ place: sheetPlace })}>{`${assistantLifeSlotOfAbs(assistantLifePlanSlotsLeft()[0]).from}時に、ここへ呼ぶ`}</PlateButton></div>)}
             {/* 家の札には、町の場所にいる助手も並べる(HOME の「助手ライフ」の札の下の顔と同じ顔ぶれになる) */}
             {sheetTown.length > 0 && (<>
-              <p className="mt-3 text-[11px] font-black text-amber-200" data-assistant-life-map-sheet-town style={JA_WRAP_STYLE}>{jaWrap('📍 町にいる助手(HOME ではこのボタンの下に顔が出ます)')}</p>
+              <p className="mt-3 text-[11px] font-black text-amber-200" data-assistant-life-map-sheet-town style={JA_WRAP_STYLE}>町にいる助手</p>
               {sheetTown.map(([id, p]) => row(id, p, true))}
             </>)}
           </div>
@@ -95527,10 +95580,20 @@ const assistantLifePerkRows = (life, ids, nameOf) => {
 // 場所の窓・施設にいる助手の部屋に出す「いま行くと得」の箱(2026-11-11 社長「場所ごとの効果もその場面でわかるように」・ミヤスサ点検 ①)
 //   文は家の帯と同じ assistantLifePerkRows の行の text をそのまま使う(二重に作らない)。行が無ければ何も出さない
 //   ids … その場所の窓ならその場所にいる全員、部屋ならその助手1人。onGo … 押すと行き先へ(助手ライフを閉じてから fn を呼ぶ)
-function AssistantLifePlacePerk({ life, ids, place, onGo = null, land = false }) {
+function AssistantLifePlacePerk({ life, ids, place, onGo = null, land = false, plate = false }) {
   let rows = [];
   try { rows = (typeof assistantLifePerkRows === 'function' ? assistantLifePerkRows(life, ids, (id) => (typeof assistantLifeName === 'function' ? assistantLifeName(id) : id)) : []).filter(r => r && r.place === place); } catch (_) { rows = []; }
   if (!rows.length) return null;
+  // 町の場所の窓(plate・r1205-045): 「✨」の見出しをやめ、得の1行 + 板の「行く」
+  if (plate) return (
+    <div data-assistant-life-place-perk={place}>
+      {rows.map(r => (
+        <div key={r.k} className="alu-place-perk" data-assistant-life-place-perk-row={r.k}>
+          {typeof isImageIconValue === 'function' && isImageIconValue(r.icon) ? <span aria-hidden="true" className="shrink-0">{cardIconNode(r.icon, 28)}</span> : null}
+          <p className="min-w-0 flex-1 text-[12.5px] font-black leading-snug text-amber-50" style={JA_WRAP_STYLE}>{jaWrap(String(r.text || '').replace(/。押すと[^。]*へ$/, '').replace(/\p{Extended_Pictographic}\uFE0F?\s*/gu, ''))}</p>
+          {typeof r.go === 'function' && typeof onGo === 'function' && <PlateButton data-assistant-life-place-perk-go={r.k} onClick={() => onGo(r.go)}>行く</PlateButton>}
+        </div>))}
+    </div>);
   return (
     <div className={`${land ? 'mt-1.5' : 'mt-2'} rounded-2xl border-2 border-amber-300 bg-amber-950/80 px-3 py-2`} data-assistant-life-place-perk={place}>
       <p className="text-[11px] font-black text-amber-300">✨ いま行くと得</p>
