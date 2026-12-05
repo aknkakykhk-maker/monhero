@@ -379,6 +379,17 @@ const SCENES = [
     await s.page.waitForTimeout(1500);
     return ok;
   } },
+  // モードえらびの「ランキング」から開く画面(下に 全国ランキング / マスモンランキング / ビートランク のタブ)。2026-12-05 社長の指摘で足した
+  ...['national', 'buddy', 'beatRank'].map((tab) => ({ id: `beat-rank-hub-${tab}`, area: 'モンヒロビート', name: `ランキング(下のタブ: ${tab})`, group: 'beat-extra', go: async (s) => {
+    if (!(await homeBtn('モンヒロビート')(s))) return false;
+    await s.dismissOverlays(6);
+    const ok = await s.page.evaluate(() => { const b = document.querySelector('[data-rhythm-mode-ranking]'); if (b) b.click(); return !!b; });
+    if (!ok) return false;
+    await s.page.waitForTimeout(1200);
+    await s.page.evaluate((t) => { const b = document.querySelector(`[data-rhythm-mode-ranking-tab="${t}"]`); if (b) b.click(); }, tab);
+    await s.page.waitForTimeout(1500);
+    return !!(await s.page.$('[data-rhythm-mode-ranking-tabs]'));
+  } })),
   { id: 'beat-result-close', area: 'モンヒロビート', name: '結果(ランクアップを閉じたあと)', group: 'beat-extra', go: async (s) => {
     const r = SCENES.find((x) => x.id === 'beat-result');
     if (!(await r.go(s))) return false;
