@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 80dc45e2ac7b2a85
+// source-sha256: b00ea260a698f5b9
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -7734,6 +7734,91 @@ const RHYTHM_FX_GROUP_ICONS = Object.freeze({
   note: '🎵',
   judge: '✨',
   combo: '🔥'
+});
+const RHYTHM_OPTION_HINTS = Object.freeze({
+  'ノーツの速さ': '流れる見た目の速さ。判定は同じ',
+  'タイミング調整': '叩いた時と判定のずれを直す',
+  'ノーツサイズ': '見た目の大きさだけ。判定は同じ',
+  '判定ラインの位置': '上げるほど指が届きやすい',
+  'ノーツの出る位置': '−で奥から、＋で手前から出る',
+  'レーンカバー': '奥を隠して見えはじめを手前へ',
+  '道の幅（横向き）': '細いほどスライドの距離が短い',
+  'アシストモード': 'フリックがタップで取れる・コンボを守る',
+  'ミラー譜面': '譜面を左右反対にする',
+  'ラッキーラッシュ': 'ゲージ満タンで抽選・おまけのビートP',
+  '叩いた場所に判定': '叩いた所にも小さく判定を出す',
+  'フルコンボ表示': 'フルコンボ中はコンボの上に出す',
+  '自己ベスト比': 'ベストより上か下かを数字で出す',
+  '演奏中は曲名を薄くする': '始まって4秒で左上を薄く',
+  'ホールド・スライドをなぞる光': '押している帯を光でなぞる',
+  '両サイドのマスモン｜濃さ': '見づらい・重いときは薄く',
+  '両サイドのマスモン｜動き': '演出量とは別に決まる',
+  'マスモン｜能力のカットイン': '能力が出たら絵が差し込まれる',
+  'タップ音のセット': '選ぶとその場で鳴る',
+  '判定で音を変える': 'うまく叩くほどきらめく音',
+  '空打ちの音': 'ノーツの無い所を叩いた音',
+  'ホールド・スライドの刻みの音': '刻みを通るたびに鳴る(既定0%)',
+  '見た目のおまかせ': '押すと見た目の設定がまとめて変わる',
+  '軽量モード': '演出量「最小」よりさらに止める',
+  '重いときは演出を自動で控えめに': 'カクつくと重い演出から下げる',
+  'ライブ背景': '派手なほど重い',
+  '道の演出': '道が曲に合わせて動く・少し重い',
+  '盛り上がりの光': 'サビで道の両側に光が流れる',
+  'ノーツの動き': 'フリック・スライドに動きを付ける',
+  'にじむ光': 'WebGL のときだけ効く・重め',
+  'モンスターノーツの演出': '取った時の光。下げるほど軽い',
+  '判定の演出': 'GREAT以上で文字の後ろに光',
+  '押したときの光': '演出量を下げても光だけ出せる',
+  'コンボの節目': '100コンボごとに光の輪',
+  '描く回数': '熱くなるときは「省電力」',
+  '画質': '熱くなるときは下げる',
+  '曲選びで試聴する': '曲を選ぶと曲が流れる',
+  'タップ時の振動': '叩くと端末がふるえる',
+  '演奏中は通知を出さない': '止められる範囲は端末による'
+});
+const RHYTHM_OPTION_CHOICE_HINTS = Object.freeze({
+  effectAmount: {
+    NORMAL: '1番派手。1番重い',
+    LOW: '文字の流れと光のにじみを止める',
+    LIGHT: '動き続ける物を止める(既定)',
+    MINIMAL: 'ほぼ止める。1番軽い'
+  },
+  frameRateMode: {
+    POWER_SAVE: '毎秒60回ほど。熱くなりにくく電池長持ち',
+    DEVICE: '画面の速さのまま。なめらかだが熱くなりやすい'
+  },
+  renderQuality: {
+    AUTO: '「高」で始め、詰まったら自動で下げる',
+    HIGH: '1番細かい(既定)',
+    STANDARD: '少し粗く描いて負担を減らす',
+    SAVE: 'さらに粗く。1番熱くなりにくい'
+  },
+  noteDrawMode: {
+    AUTO: 'GPU があれば WebGL、無ければ Canvas',
+    STANDARD: 'CPU で描く。どの端末でも同じ動き',
+    LIGHT: 'GPU で描く。光の輝き方が変わる'
+  },
+  stageEffect: {
+    LIVE: 'ライト・レーザー・ペンライト。1番重い',
+    VIVID: 'ジャケットを敷いて拍で光る',
+    CALM: 'ジャケットと拍の光だけ',
+    SIMPLE: 'これまでの見た目(既定)'
+  },
+  timingDisplay: {
+    STANDARD: '早い・遅いだけ',
+    MS: 'ずれをmsの数字でも出す',
+    METER: '数字＋判定ラインの上にメーター'
+  },
+  tapLight: {
+    AUTO: '演出量に合わせる',
+    ALWAYS: '軽量モードでもこの光だけ出す'
+  },
+  monsterNoteEffect: {
+    NORMAL: '画面全体が金色に光る',
+    LIGHT: '全画面の光をやめる(既定)',
+    OFF: '光と跳ねをふつうのノーツと同じに',
+    NONE: '絵も出さない。1番軽い'
+  }
 });
 const RHYTHM_FX_HELP = Object.freeze({
   stageBlur: 'ライブ背景に敷く曲のジャケットを、どれだけぼかすかです。既定は「おまかせ」（これまでどおり「強」）。\n「なし」はジャケットをくっきり出します。判定・スコアは変わりません。',
@@ -40921,11 +41006,11 @@ const RhythmOptions = ({
     fixPageOffset();
   };
   const label = 'text-[13px] font-bold';
-  const note = 'text-[10px] leading-relaxed text-slate-400';
-  const head = 'border-b border-cyan-400/30 pb-1.5 text-[15px] font-black text-cyan-200';
-  const favHead = 'flex items-center gap-1 text-[14px] font-black text-amber-200';
-  const favCard = wide ? 'rounded-xl border border-amber-300/40 bg-amber-950/25 p-1.5' : 'rounded-2xl border border-amber-300/50 bg-gradient-to-br from-amber-950/50 to-slate-900/85 p-4';
-  const card = wide ? '' : 'rounded-2xl border border-cyan-400/35 bg-slate-900/85 p-4 shadow-[0_0_18px_rgba(34,211,238,.08)]';
+  const note = 'text-[11px] leading-relaxed text-slate-400';
+  const head = 'text-[16px] font-black text-cyan-100';
+  const favHead = 'flex items-center gap-1 text-[16px] font-black text-amber-200';
+  const favCard = wide ? 'rounded-xl border border-amber-300/40 bg-slate-900/80 p-1.5' : 'rounded-2xl border-2 border-amber-300/60 bg-slate-900 px-3 pb-1 pt-3';
+  const card = wide ? '' : 'rounded-2xl border border-white/10 bg-slate-900/80 px-3 pb-1 pt-3';
   const row = 'grid grid-cols-[minmax(0,1fr)_auto] items-center gap-4 border-b border-white/10 py-3 last:border-b-0';
   const stepper = (key, min, max, step, {
     fine = step,
@@ -40949,7 +41034,7 @@ const RhythmOptions = ({
       "data-rhythm-option-nudge": `${key}${sign(amount)}`,
       disabled: amount < 0 ? value <= min : value >= max,
       onClick: () => nudge(amount),
-      className: `${wide ? 'min-h-[38px]' : 'min-h-[46px]'} rounded-xl border ${dim ? 'border-white/25 bg-slate-300 text-slate-900' : 'border-white/40 bg-slate-100 text-slate-900'} min-w-0 whitespace-nowrap px-0.5 text-[11px] font-black tabular-nums tracking-tight shadow-[0_2px_0_rgba(2,6,23,.55)] active:translate-y-[1px] active:shadow-none disabled:opacity-35`
+      className: `${wide ? 'min-h-[38px]' : 'min-h-[44px]'} rounded-xl border border-[#55618a] ${dim ? 'bg-[#222a44] text-slate-300' : 'bg-[#2a3350] text-slate-100'} min-w-0 whitespace-nowrap px-0.5 text-[13px] font-black tabular-nums tracking-tight shadow-[0_2px_0_#0c1020] active:translate-y-[2px] active:shadow-none disabled:opacity-35`
     }, sign(amount));
     return React.createElement("div", {
       "data-rhythm-option-stepper": key,
@@ -40958,15 +41043,15 @@ const RhythmOptions = ({
       "data-rhythm-option-stepper-label": key,
       className: "flex items-baseline justify-between gap-2 px-0.5 pb-0.5 leading-none"
     }, React.createElement("small", {
-      className: "min-w-0 text-[10px] font-black text-cyan-200",
+      className: "min-w-0 text-[11px] font-black text-slate-200",
       style: JA_WRAP_STYLE
     }, jaWrap(label)), React.createElement("small", {
-      className: "text-[10px] font-bold tabular-nums text-slate-400"
+      className: "shrink-0 text-[11px] font-bold tabular-nums text-slate-400"
     }, decimals > 0 ? min.toFixed(decimals) : min, "〜", decimals > 0 ? max.toFixed(decimals) : max, suffix)), React.createElement("div", {
       className: "grid grid-cols-[1fr_1fr_minmax(52px,1.3fr)_1fr_1fr] items-center gap-1"
     }, button(-coarse), button(-fine, true), React.createElement("output", {
       "aria-live": "polite",
-      className: `rounded-lg border-2 border-cyan-300/70 bg-white px-1 text-center font-black tabular-nums text-slate-900 whitespace-nowrap ${wide ? 'min-h-[38px] text-[13px] leading-[34px]' : 'min-h-[46px] text-[14px] leading-[42px]'}`
+      className: `rounded-lg border border-amber-300/50 bg-slate-950 px-1 text-center font-black tabular-nums text-amber-200 whitespace-nowrap ${wide ? 'min-h-[38px] text-[16px] leading-[36px]' : 'min-h-[44px] text-[20px] leading-[42px]'}`
     }, display), button(fine, true), button(coarse)), (!wide || slider) && React.createElement("input", {
       type: "range",
       "data-rhythm-option-slider": key,
@@ -40988,32 +41073,43 @@ const RhythmOptions = ({
       },
       className: "mh-rhythm-range h-3 w-full cursor-pointer appearance-none rounded-full border border-white/15 bg-slate-950",
       style: {
-        background: `linear-gradient(90deg,#d946ef 0%,#22d3ee ${percent}%,#020617 ${percent}%,#020617 100%)`
+        background: `linear-gradient(90deg,#fbbf24 0%,#fbbf24 ${percent}%,#1e2540 ${percent}%,#1e2540 100%)`
       }
     }));
   };
-  const toggle = key => React.createElement("div", {
-    "data-rhythm-option-onoff": key,
-    role: "radiogroup",
-    className: "flex items-center justify-center gap-2"
-  }, [[true, 'ON'], [false, 'OFF']].map(([flag, text]) => React.createElement("button", {
+  const lamp = (key, text, sub = '', alone = false) => React.createElement("button", {
     type: "button",
-    key: text,
-    role: "radio",
-    "aria-checked": draft[key] === flag,
-    "aria-label": text,
-    onClick: () => set(key, flag),
-    className: `flex flex-1 items-center justify-center gap-1.5 rounded-xl px-1 text-[12px] font-black ${wide ? 'min-h-[38px]' : 'min-h-[44px]'}`
+    "data-rhythm-option-onoff": key,
+    role: "switch",
+    "aria-checked": draft[key] === true,
+    "aria-pressed": draft[key] === true,
+    onClick: () => set(key, draft[key] !== true),
+    className: `mhg-tag lamp min-w-0 ${alone ? 'w-full' : 'flex-1'}`,
+    style: wide ? {
+      minHeight: 40
+    } : undefined
   }, React.createElement("span", {
-    "aria-hidden": "true",
-    className: `grid h-[18px] w-[18px] shrink-0 place-items-center rounded-full border-2 ${draft[key] === flag ? 'border-cyan-300 bg-cyan-500/20' : 'border-white/35'}`
-  }, draft[key] === flag && React.createElement("span", {
-    className: "h-[9px] w-[9px] rounded-full bg-cyan-300"
-  })), React.createElement("span", {
-    className: draft[key] === flag ? 'text-white' : 'text-slate-400'
-  }, text))));
+    className: "mhg-lamp-dot",
+    "aria-hidden": "true"
+  }), React.createElement("span", {
+    className: "mhg-tag-text"
+  }, React.createElement("b", {
+    "data-rhythm-option-title": true,
+    style: {
+      ...JA_WRAP_STYLE,
+      whiteSpace: 'normal'
+    }
+  }, typeof text === 'string' ? jaWrap(text) : text), sub ? React.createElement("small", {
+    style: {
+      ...JA_WRAP_STYLE,
+      whiteSpace: 'normal'
+    }
+  }, jaWrap(sub)) : null));
+  const toggle = (key, text = '出す') => lamp(key, text, '', true);
   const segments = (key, items, onPick = null) => React.createElement("div", {
-    className: `grid ${items.length === 4 && items.some(([, text]) => String(text).length >= 4) ? 'grid-cols-2 [&>button:nth-child(2n)]:border-r-0 [&>button:nth-child(-n+2)]:border-b [&>button:nth-child(-n+2)]:border-b-white/10' : items.length === 6 ? 'grid-cols-3 [&>button:nth-child(3n)]:border-r-0 [&>button:nth-child(-n+3)]:border-b [&>button:nth-child(-n+3)]:border-b-white/10' : items.length === 8 ? 'grid-cols-4 [&>button:nth-child(4n)]:border-r-0 [&>button:nth-child(-n+4)]:border-b [&>button:nth-child(-n+4)]:border-b-white/10' : items.length >= 5 ? 'grid-cols-5' : items.length >= 4 ? 'grid-cols-4' : items.length === 2 ? 'grid-cols-2' : 'grid-cols-3'} overflow-hidden rounded-xl border border-white/20`
+    "data-rhythm-option-segments": key
+  }, React.createElement("div", {
+    className: `grid ${items.length === 4 && items.some(([, text]) => String(text).length >= 4) ? 'grid-cols-2 [&>button:nth-child(2n)]:border-r-0 [&>button:nth-child(-n+2)]:border-b [&>button:nth-child(-n+2)]:border-b-white/10' : items.length === 6 ? 'grid-cols-3 [&>button:nth-child(3n)]:border-r-0 [&>button:nth-child(-n+3)]:border-b [&>button:nth-child(-n+3)]:border-b-white/10' : items.length === 8 ? 'grid-cols-4 [&>button:nth-child(4n)]:border-r-0 [&>button:nth-child(-n+4)]:border-b [&>button:nth-child(-n+4)]:border-b-white/10' : items.length >= 5 ? 'grid-cols-5' : items.length >= 4 ? 'grid-cols-4' : items.length === 2 ? 'grid-cols-2' : 'grid-cols-3'} overflow-hidden rounded-xl border border-[#55618a]`
   }, items.map(([id, text]) => React.createElement("button", {
     type: "button",
     key: id,
@@ -41023,10 +41119,14 @@ const RhythmOptions = ({
       set(key, id);
       if (onPick) onPick(id);
     },
-    className: `break-keep border-r border-white/10 ${items.length >= 5 ? 'px-0 tracking-tight' : 'px-1'} text-[10px] font-black last:border-r-0 ${wide ? 'min-h-[38px]' : 'min-h-[44px]'} ${draft[key] === id ? 'bg-cyan-600 text-white' : 'bg-slate-900 text-slate-300'}`
-  }, text)));
+    className: `break-keep border-r border-white/10 ${items.length >= 5 ? 'px-0 tracking-tight' : 'px-1'} text-[11px] font-black leading-tight last:border-r-0 ${wide ? 'min-h-[38px]' : 'min-h-[44px]'} ${draft[key] === id ? 'bg-[#151b30] text-[#fde047] shadow-[inset_0_0_0_2px_#fde047,inset_0_3px_0_rgba(0,0,0,.45)]' : 'bg-[#2a3350] text-slate-200'}`
+  }, text))), RHYTHM_OPTION_CHOICE_HINTS[key] && RHYTHM_OPTION_CHOICE_HINTS[key][draft[key]] && React.createElement("p", {
+    "data-rhythm-option-choice-hint": key,
+    className: "mt-1.5 text-[11px] font-bold leading-snug text-amber-100/90",
+    style: JA_WRAP_STYLE
+  }, jaWrap(RHYTHM_OPTION_CHOICE_HINTS[key][draft[key]])));
   const hellSegments = (name, items) => React.createElement("div", {
-    className: `grid ${items.length === 2 ? 'grid-cols-2' : 'grid-cols-3'} overflow-hidden rounded-xl border border-white/20`
+    className: `grid ${items.length === 2 ? 'grid-cols-2' : 'grid-cols-3'} overflow-hidden rounded-xl border border-[#55618a]`
   }, items.map(([id, text]) => React.createElement("button", {
     type: "button",
     key: id,
@@ -41039,27 +41139,60 @@ const RhythmOptions = ({
       }));
       setMessage('');
     },
-    className: `border-r border-white/10 px-1 text-[10px] font-black last:border-r-0 ${wide ? 'min-h-[38px]' : 'min-h-[44px]'} ${hellDraft[name] === id ? 'bg-cyan-600 text-white' : 'bg-slate-900 text-slate-300'}`
+    className: `border-r border-white/10 px-1 text-[11px] font-black leading-tight last:border-r-0 ${wide ? 'min-h-[38px]' : 'min-h-[44px]'} ${hellDraft[name] === id ? 'bg-[#151b30] text-[#fde047] shadow-[inset_0_0_0_2px_#fde047,inset_0_3px_0_rgba(0,0,0,.45)]' : 'bg-[#2a3350] text-slate-200'}`
   }, text)));
+  const [helpOpen, setHelpOpen] = useState('');
   const field = (title, control, description = null, {
     full = false,
-    wideFull = false
-  } = {}) => React.createElement("div", {
-    "data-rhythm-option-field": true,
-    className: `${full && !wide ? 'col-span-2' : ''}${wideFull && wide ? 'col-span-3' : ''} rounded-xl border border-cyan-400/20 bg-slate-950/55 ${wide ? 'p-1.5' : 'p-2.5'}`
-  }, React.createElement("p", {
-    className: `rounded-lg bg-cyan-700/70 px-2 text-center ${label} ${wide ? 'mb-1 py-0.5 text-[11px]' : 'mb-2 py-1'}`,
-    style: JA_WRAP_STYLE
-  }, typeof title === 'string' ? jaWrap(title) : title), control, description && !wide && React.createElement("details", {
-    "data-rhythm-option-help": true,
-    className: "mt-2"
-  }, React.createElement("summary", {
-    className: "min-h-[24px] cursor-pointer list-none text-[10px] font-black leading-[24px] text-cyan-300/90"
-  }, "▸ 詳しく"), React.createElement("p", {
-    className: `mt-1 ${note}`,
-    style: JA_WRAP_STYLE
-  }, typeof description === 'string' ? jaWrap(description) : description)));
-  const grid = `grid gap-2.5 ${wide ? 'grid-cols-3 items-start gap-2' : 'grid-cols-2'}`;
+    wideFull = false,
+    extra = null
+  } = {}) => {
+    const id = typeof title === 'string' ? title : String(description || '').slice(0, 32);
+    const hint = typeof title === 'string' ? RHYTHM_OPTION_HINTS[title] || '' : '';
+    const open = !!description && helpOpen === id;
+    const lampKey = control && control.props ? control.props['data-rhythm-option-onoff'] : null;
+    const helpChip = description ? React.createElement("button", {
+      type: "button",
+      "data-rhythm-option-help-open": true,
+      "aria-expanded": open,
+      "aria-label": `${typeof title === 'string' ? title : 'この項目'}の説明`,
+      onClick: () => setHelpOpen(cur => cur === id ? '' : id),
+      className: "mhg-chip shrink-0",
+      style: {
+        paddingLeft: 12,
+        paddingRight: 12
+      }
+    }, React.createElement("span", null, open ? '閉じる' : '?')) : null;
+    const help = open && React.createElement("div", {
+      "data-rhythm-option-help": true,
+      className: `mt-2 whitespace-pre-line rounded-lg bg-slate-950/80 p-2 ${note}`,
+      style: JA_WRAP_STYLE
+    }, typeof description === 'string' ? jaWrap(description) : description);
+    const box = `${wideFull && wide ? 'col-span-3 ' : ''}${wide ? 'rounded-xl border border-white/10 bg-slate-950/60 p-1.5' : 'py-3'}`;
+    if (lampKey) return React.createElement("div", {
+      "data-rhythm-option-field": true,
+      "data-rhythm-option-kind": "lamp",
+      className: box
+    }, React.createElement("div", {
+      className: "flex items-center gap-2"
+    }, lamp(lampKey, title, wide ? '' : hint), helpChip), extra, help);
+    return React.createElement("div", {
+      "data-rhythm-option-field": true,
+      className: box
+    }, React.createElement("div", {
+      className: `flex items-center gap-2 ${wide ? 'mb-1' : 'mb-2'}`
+    }, React.createElement("div", {
+      className: "min-w-0 flex-1"
+    }, React.createElement("p", {
+      "data-rhythm-option-title": true,
+      className: `font-black text-white ${wide ? 'text-[11px]' : label}`,
+      style: JA_WRAP_STYLE
+    }, typeof title === 'string' ? jaWrap(title) : title), hint && !wide && React.createElement("small", {
+      className: "block text-[11px] font-bold leading-snug text-slate-400",
+      style: JA_WRAP_STYLE
+    }, jaWrap(hint))), helpChip), control, extra, help);
+  };
+  const grid = wide ? 'grid grid-cols-3 items-start gap-2' : 'grid grid-cols-1 divide-y divide-white/10';
   const [fxGroup, setFxGroup] = useState(null);
   const fxGroupNow = fxGroup || 'stage';
   const fxGroupShown = id => !wide || fxGroupNow === id;
@@ -41068,15 +41201,15 @@ const RhythmOptions = ({
     const n = rhythmFxChangedCount(draft, RHYTHM_FX_ITEMS.filter(item => item.group === id).map(item => item.key));
     return n ? `${n}つ変更` : 'おまかせ';
   };
-  const fxGrid = `grid gap-2.5 ${wide ? 'grid-cols-2 items-start gap-2' : 'grid-cols-2'}`;
+  const fxGrid = wide ? 'grid grid-cols-2 items-start gap-2' : 'grid grid-cols-1 divide-y divide-white/10';
   const FX_WEIGHT = {
-    l: ['軽', 'bg-emerald-500/25 text-emerald-200'],
-    m: ['中', 'bg-amber-500/25 text-amber-200'],
-    h: ['重', 'bg-rose-500/25 text-rose-200']
+    l: ['軽', 'bg-emerald-900 text-emerald-200'],
+    m: ['中', 'bg-amber-900 text-amber-200'],
+    h: ['重', 'bg-rose-900 text-rose-200']
   };
   const fxPicked = key => draft.fx && draft.fx[key] || 'AUTO';
   const fxSegments = item => React.createElement("div", {
-    className: `grid ${item.options.length >= 5 ? 'grid-cols-5' : item.options.length === 4 ? 'grid-cols-4' : 'grid-cols-3'} overflow-hidden rounded-xl border border-white/20`
+    className: `grid ${item.options.length >= 5 ? 'grid-cols-5' : item.options.length === 4 ? 'grid-cols-4' : 'grid-cols-3'} overflow-hidden rounded-xl border border-[#55618a]`
   }, item.options.map(([id, text]) => React.createElement("button", {
     type: "button",
     key: id,
@@ -41092,17 +41225,17 @@ const RhythmOptions = ({
       }));
       setMessage('');
     },
-    className: `break-keep border-r border-white/10 ${item.options.length >= 5 ? 'px-0 tracking-tight' : 'px-1'} text-[10px] font-black last:border-r-0 ${wide ? 'min-h-[38px]' : 'min-h-[44px]'} ${fxPicked(item.key) === id ? id === 'AUTO' ? 'bg-slate-600 text-white' : 'bg-cyan-600 text-white' : 'bg-slate-900 text-slate-300'}`
+    className: `break-keep border-r border-white/10 ${item.options.length >= 5 ? 'px-0 tracking-tight' : 'px-1'} text-[11px] font-black leading-tight last:border-r-0 ${wide ? 'min-h-[38px]' : 'min-h-[44px]'} ${fxPicked(item.key) === id ? 'bg-[#151b30] text-[#fde047] shadow-[inset_0_0_0_2px_#fde047,inset_0_3px_0_rgba(0,0,0,.45)]' : 'bg-[#2a3350] text-slate-200'}`
   }, text)));
   const fxField = item => React.createElement("div", {
     key: item.key,
     "data-rhythm-fx-item": item.key,
-    className: `${item.options.length >= 4 ? 'col-span-2' : ''}`
+    className: `${item.options.length >= 4 && wide ? 'col-span-2' : ''}`
   }, field(React.createElement("span", {
     className: "inline-flex items-center gap-1.5"
   }, React.createElement("span", {
     "data-rhythm-fx-weight": item.weight,
-    className: `rounded px-1 text-[10px] font-black ${FX_WEIGHT[item.weight][1]}`
+    className: `rounded px-1 text-[11px] font-black ${FX_WEIGHT[item.weight][1]}`
   }, FX_WEIGHT[item.weight][0]), item.label), fxSegments(item), RHYTHM_FX_HELP[item.key]));
   const previewBgm = async () => {
     previewRef.current?.stop();
@@ -41178,21 +41311,15 @@ const RhythmOptions = ({
     size: 20
   }), React.createElement("span", {
     className: "whitespace-nowrap text-[11px] font-black"
-  }, "戻る")), React.createElement("div", {
-    className: wide ? 'flex items-baseline gap-2' : ''
-  }, React.createElement("small", {
-    className: "block text-[8px] font-black tracking-[0.2em] text-cyan-300"
-  }, "MONBEAT"), React.createElement("h2", {
-    className: `font-black ${wide ? 'text-[13px]' : 'text-base'}`
-  }, "⚙️ オプション")), onPreview && React.createElement("button", {
+  }, "戻る")), React.createElement("h2", {
+    className: `whitespace-nowrap font-black ${wide ? 'text-[16px]' : 'text-[20px]'}`
+  }, "オプション"), onPreview && React.createElement("button", {
     type: "button",
     "data-rhythm-option-preview-open": true,
     onClick: () => onPreview(draft),
     "aria-label": "いまの設定で演奏画面を見てみる",
-    className: `ml-auto flex shrink-0 flex-col items-center justify-center rounded-xl border border-cyan-300/70 bg-cyan-950/70 px-3 font-black text-cyan-50 active:scale-95 ${wide ? 'min-h-[38px] text-[12px]' : 'min-h-[44px] text-[13px]'}`
-  }, React.createElement("span", null, "▶ 見てみる"), !wide && React.createElement("small", {
-    className: "text-[10px] font-bold text-cyan-200/90"
-  }, "いまの設定で演奏画面"))), React.createElement("nav", {
+    className: "mhg-plate thin ml-auto shrink-0 whitespace-nowrap"
+  }, React.createElement("span", null, "見てみる ▶"))), React.createElement("nav", {
     "data-rhythm-options-tabs": true,
     className: `grid shrink-0 grid-cols-4 px-3 ${wide ? 'min-w-0 flex-1 gap-1.5 pb-0 pl-0 pr-3' : 'gap-2 pb-2'}`
   }, RHYTHM_OPTION_TABS.map(([id, text]) => React.createElement("button", {
@@ -41219,7 +41346,7 @@ const RhythmOptions = ({
     className: favCard
   }, !wide && React.createElement("h3", {
     className: favHead
-  }, "★ よく触る設定"), React.createElement("div", {
+  }, "よく触る設定"), React.createElement("div", {
     className: wide ? `mt-1 ${grid}` : `mt-3 ${grid}`
   }, field('ノーツの速さ', stepper('noteSpeed', RHYTHM_NOTE_SPEED_MIN, RHYTHM_NOTE_SPEED_MAX, RHYTHM_NOTE_SPEED_STEP, {
     fine: RHYTHM_NOTE_SPEED_STEP,
@@ -41235,8 +41362,8 @@ const RhythmOptions = ({
     type: "button",
     "data-rhythm-calibrator-open": true,
     onClick: goCalibrate,
-    className: "mt-2 min-h-[46px] w-full rounded-xl border border-cyan-300/60 bg-cyan-950/50 text-[12px] font-black text-cyan-100"
-  }, "🎯 実際の画面で合わせる"), calibrationResult && React.createElement("div", {
+    className: "mhg-plate thin wide mt-2"
+  }, React.createElement("span", null, "実際の画面で合わせる ▶")), calibrationResult && React.createElement("div", {
     "data-rhythm-calibrator-result": true,
     className: "mt-2 rounded-xl border border-amber-300/50 bg-amber-950/30 p-2 text-[11px] leading-relaxed text-amber-100"
   }, React.createElement("p", null, React.createElement("b", {
@@ -41262,7 +41389,7 @@ const RhythmOptions = ({
     className: card
   }, !wide && React.createElement("h3", {
     className: head
-  }, "◆ 見え方"), React.createElement("div", {
+  }, "見え方"), React.createElement("div", {
     className: wide ? `mt-1 ${grid}` : `mt-3 ${grid}`
   }, field('判定ラインの位置', (() => {
     const L = 1 - (Number(draft.judgmentLineHeight) || 0) / 100,
@@ -41346,8 +41473,8 @@ const RhythmOptions = ({
       type: "button",
       "data-rhythm-line-adjust-open": true,
       onClick: goLineAdjust,
-      className: "min-h-[46px] w-full rounded-xl border border-cyan-300/60 bg-cyan-950/50 text-[12px] font-black text-cyan-100"
-    }, "🎯 実際の画面で合わせる")), React.createElement("div", {
+      className: "mhg-plate thin wide"
+    }, React.createElement("span", null, "実際の画面で合わせる ▶"))), React.createElement("div", {
       "data-rhythm-line-position-steppers": true,
       className: wide ? 'grid grid-cols-2 gap-x-3 gap-y-2' : 'space-y-2'
     }, stepper('judgmentLineHeight', RHYTHM_JUDGMENT_LINE_HEIGHT_MIN, RHYTHM_JUDGMENT_LINE_HEIGHT_MAX, RHYTHM_JUDGMENT_LINE_HEIGHT_STEP, {
@@ -41435,7 +41562,7 @@ const RhythmOptions = ({
     className: card
   }, !wide && React.createElement("h3", {
     className: head
-  }, "◆ 遊び方"), React.createElement("div", {
+  }, "遊び方"), React.createElement("div", {
     className: wide ? `mt-1 ${grid}` : `mt-3 ${grid}`
   }, field('アシストモード', toggle('assistMode'), 'リズムゲームが苦手でも気軽に遊べるモードです（バンドリ！アワーノーツのアシストモードを見習いました）。既定はOFFです。ONにすると、フリックはタップするだけで取れ、ホールド・スライドの終わりのフリックも離すだけでよくなります。BAD・MISSでコンボが切れそうなときは「コンボガード」が代わりに受け止めます（最大3回ぶん。コンボをつなぐと少しずつたまり、崩れているときほど早くたまります）。そのかわりスコアは8割になり、FULL COMBO などの称号は付かず、自己ベスト・全国ランキング・ビートPには残りません。曲選びの「アシスト」でも切り替えられます。'), field('ミラー譜面', toggle('mirrorChart'), '譜面を左右反対にして遊びます（バンドリ！アワーノーツなどにある設定です）。既定はOFFです。同じ曲でも手の動きが変わるので、苦手な配置の練習や気分転換に使えます。判定・スコア・記録はふだんどおりです。曲選びの「ミラー」でも切り替えられます。'), field('ラッキーラッシュ', toggle('luckyRush'), 'うまく叩くと、経過時間の下の🍀ゲージがたまり、満タンで抽選します（バンドリ！アワーノーツの「LUCK撃奏」を見習いました）。当たると「LUCKY RUSH!!」になり、しばらくのあいだ画面のふちが金色に光って、ゲージが2倍の速さでたまり、次の抽選も当たりやすくなります。抽選のたびにラッキーptが入り、曲の終わりにおまけのビートPになります（1曲で最大10P。イベントを開いていない期間は1/5。アシストモードでは入りません）。スコア・判定・ランキングには関わりません。既定はONです。')))), tab === 'display' && React.createElement("div", {
     "data-rhythm-options-panel": "display",
@@ -41445,7 +41572,7 @@ const RhythmOptions = ({
     className: favCard
   }, !wide && React.createElement("h3", {
     className: favHead
-  }, "★ よく触る設定"), React.createElement("div", {
+  }, "よく触る設定"), React.createElement("div", {
     className: wide ? `mt-1 ${grid}` : `mt-3 ${grid}`
   }, field('判定文字表示', toggle('judgmentTextDisplay')), field('FAST / SLOW表示', toggle('fastSlowDisplay')), field('コンボ数', React.createElement(React.Fragment, null, toggle('comboDisplay'), draft.comboDisplay !== false && React.createElement(React.Fragment, null, React.createElement("div", {
     className: wide ? 'mt-1.5' : 'mt-2'
@@ -41470,7 +41597,7 @@ const RhythmOptions = ({
     className: card
   }, !wide && React.createElement("h3", {
     className: head
-  }, "◆ 判定の表示"), React.createElement("div", {
+  }, "判定の表示"), React.createElement("div", {
     className: wide ? `mt-1 ${grid}` : `mt-3 ${grid}`
   }, field('ずれの表示', segments('timingDisplay', RHYTHM_TIMING_DISPLAY_LABELS), '叩いたタイミングのずれの見せ方です。既定は「FAST/SLOW」です（osu!・Arcaea などにある表示です）。\n「FAST/SLOW」＝これまでどおり、早い・遅いだけを出します。\n「数字も」＝「FAST 23ms」のように、どれだけずれたかを数字でも出します。\n「メーターも」＝数字に加えて、判定ラインのすぐ上に「ずれメーター」を出します。真ん中の白い線がぴったりで、左が早い・右が遅いです。直近12回のずれが目盛りで並び、古いものほど薄くなります。帯の色は判定の色（金＝MARVELOUS・紫＝EXCELLENT・赤＝GREAT・緑＝GOOD・青＝BAD）です。\nFAST/SLOW表示をOFFにしているときは、数字も出ません。判定・スコアはどれでも変わりません。', {
     full: true
@@ -41479,7 +41606,7 @@ const RhythmOptions = ({
     className: card
   }, !wide && React.createElement("h3", {
     className: head
-  }, "◆ 画面の数字と表示"), React.createElement("div", {
+  }, "画面の数字と表示"), React.createElement("div", {
     className: wide ? `mt-1 ${grid}` : `mt-3 ${grid}`
   }, field('フルコンボ表示', toggle('comboStatusDisplay'), 'フルコンボ（BAD・MISSなし）が続いているあいだはコンボ数のすぐ上に「FULL COMBO」、全部MARVELOUSのあいだは「ALL MARVELOUS」を小さく出します（プロセカ・CHUNITHM などにある表示です）。途切れたら消えます。'), field('自己ベスト比', toggle('paceDisplay'), 'いまのペースが自己ベストより上か下かを、レーンの左のふちの経過時間の下に「ベスト比 +1,234」のように出します（beatmania IIDX のペースメーカーです）。自己ベストを「曲のここまでの割合」で割り戻した点との差で、上回っていれば緑、下回っていれば赤です。まだ記録が無い曲では出ません。'), field('ライフ表示の大きさ', stepper('lifeDisplaySize', RHYTHM_LIFE_SIZE_MIN, RHYTHM_LIFE_SIZE_MAX, RHYTHM_LIFE_SIZE_STEP, {
     fine: RHYTHM_LIFE_SIZE_STEP,
@@ -41498,7 +41625,7 @@ const RhythmOptions = ({
     className: card
   }, !wide && React.createElement("h3", {
     className: head
-  }, "◆ マスモン"), React.createElement("div", {
+  }, "マスモン"), React.createElement("div", {
     className: wide ? `mt-1 ${grid}` : `mt-3 ${grid}`
   }, field('両サイドのマスモン｜濃さ', segments('sideMonsterOpacity', RHYTHM_SIDE_MONSTER_OPACITY_LABELS), 'レーンの外側の空いたところへ、設定したマスモンが出て拍に合わせて跳ねます。ノーツが見づらいときや、端末が熱くなりやすいときは薄くするか止めてください。', {
     full: true
@@ -41516,12 +41643,26 @@ const RhythmOptions = ({
     className: favCard
   }, !wide && React.createElement("h3", {
     className: favHead
-  }, "★ よく触る設定"), React.createElement("div", {
+  }, "よく触る設定"), React.createElement("div", {
     className: wide ? `mt-1 ${grid}` : `mt-3 ${grid}`
   }, field('BGM音量', stepper('bgmVolume', 0, RHYTHM_VOLUME_MAX, 1, {
     fine: 1,
     coarse: 10
-  }), null, {
+  }), React.createElement("div", {
+    "data-rhythm-volume-help": true
+  }, React.createElement("p", {
+    style: JA_WRAP_STYLE,
+    className: `mt-1 ${note}`
+  }, jaWrap('この音量はメインゲームの音量設定と別に、モンヒロビートだけで使います。タイトル画面の全体ミュートのみ共通です。')), React.createElement("p", {
+    style: JA_WRAP_STYLE,
+    className: `mt-2 ${note}`
+  }, jaWrap('2026-09-12にタップ音を大きくしました（それまでの10倍）。以前に音量を合わせていた場合は、タップ音量を下げるかBGM音量を上げて合わせ直してください。')), React.createElement("p", {
+    style: JA_WRAP_STYLE,
+    className: `mt-2 ${note}`
+  }, "タップ音量は0〜", RHYTHM_NOTE_SE_VOLUME_MAX, "まで上げられます（", RHYTHM_VOLUME_MAX, jaWrap('より上は100上げるごとに2倍の大きさになり、割れないように大きい音だけ丸めて鳴らします）。')), React.createElement("p", {
+    style: JA_WRAP_STYLE,
+    className: `mt-2 ${note}`
+  }, "BGM音量は0〜", RHYTHM_VOLUME_MAX, jaWrap('まで上げられます。100はこれまでと同じ大きさです。100より上は端末の音量を上げても足りないときの逃げ道で、とくにBGM音量は上げすぎると曲の大きいところが割れて聞こえることがあります。'))), {
     full: true
   }), field('タップ音量', stepper('noteSeVolume', 0, RHYTHM_NOTE_SE_VOLUME_MAX, 1, {
     fine: 1,
@@ -41529,22 +41670,23 @@ const RhythmOptions = ({
   }), null, {
     full: true
   }), React.createElement("div", {
-    className: "grid gap-2"
+    "data-rhythm-volume-previews": true,
+    className: `grid grid-cols-2 gap-2 ${wide ? '' : 'py-3'}`
   }, React.createElement("button", {
     type: "button",
     onClick: previewBgm,
-    className: "min-h-[44px] rounded-xl bg-indigo-700 text-[12px] font-black"
-  }, "♪ BGM試聴"), React.createElement("button", {
+    className: "mhg-plate thin"
+  }, React.createElement("span", null, "BGMを試聴")), React.createElement("button", {
     type: "button",
     "data-rhythm-se-preview": "tap",
     onClick: () => RHYTHM_NOTE_SE_RUNTIME.preview(draft, 'tap'),
-    className: "min-h-[44px] rounded-xl bg-fuchsia-700 text-[12px] font-black"
-  }, "タップ音試聴")))), React.createElement("section", {
+    className: "mhg-plate thin"
+  }, React.createElement("span", null, "タップ音を試聴"))))), React.createElement("section", {
     "data-rhythm-options-group": "タップ音",
     className: card
   }, !wide && React.createElement("h3", {
     className: head
-  }, "◆ タップ音"), React.createElement("div", {
+  }, "タップ音"), React.createElement("div", {
     className: wide ? `mt-1 ${grid}` : `mt-3 ${grid}`
   }, field('タップ音', toggle('noteSeEnabled')), field('タップ音のセット', segments('noteSeType', RHYTHM_NOTE_SE_TYPES.map(item => [item.id, item.label]), id => RHYTHM_NOTE_SE_RUNTIME.preview({
     ...draft,
@@ -41557,7 +41699,7 @@ const RhythmOptions = ({
     className: card
   }, !wide && React.createElement("h3", {
     className: head
-  }, "◆ 音の種類別の大きさ"), React.createElement("div", {
+  }, "音の種類別の大きさ"), React.createElement("div", {
     className: wide ? `mt-1 ${grid}` : `mt-3 ${grid}`
   }, field('フリック音の大きさ', stepper('noteSeFlickVolume', 0, RHYTHM_NOTE_SE_PART_VOLUME_MAX, 1, {
     fine: 5,
@@ -41585,7 +41727,7 @@ const RhythmOptions = ({
     full: true
   }), React.createElement("div", {
     "data-rhythm-se-previews": true,
-    className: `grid grid-cols-2 gap-2 ${wide ? 'col-span-3' : 'col-span-2'}`
+    className: `grid grid-cols-2 gap-2 ${wide ? 'col-span-3' : 'py-3'}`
   }, React.createElement("button", {
     type: "button",
     "data-rhythm-se-preview": "flick",
@@ -41593,7 +41735,7 @@ const RhythmOptions = ({
       ...draft,
       noteSeEnabled: true
     }, 'flick'),
-    className: "min-h-[44px] rounded-xl border border-fuchsia-400/60 bg-fuchsia-950/60 text-[11px] font-black text-fuchsia-100"
+    className: "mhg-plate thin"
   }, "フリック音"), React.createElement("button", {
     type: "button",
     "data-rhythm-se-preview": "end",
@@ -41601,7 +41743,7 @@ const RhythmOptions = ({
       ...draft,
       noteSeEnabled: true
     }, 'end'),
-    className: "min-h-[44px] rounded-xl border border-fuchsia-400/60 bg-fuchsia-950/60 text-[11px] font-black text-fuchsia-100"
+    className: "mhg-plate thin"
   }, "ロングの終わり"), React.createElement("button", {
     type: "button",
     "data-rhythm-se-preview": "hold",
@@ -41609,7 +41751,7 @@ const RhythmOptions = ({
       ...draft,
       noteSeEnabled: true
     }, 'hold'),
-    className: "min-h-[44px] rounded-xl border border-fuchsia-400/60 bg-fuchsia-950/60 text-[11px] font-black text-fuchsia-100"
+    className: "mhg-plate thin"
   }, "押さえている間"), React.createElement("button", {
     type: "button",
     "data-rhythm-se-preview": "judge",
@@ -41622,26 +41764,7 @@ const RhythmOptions = ({
     className: "min-h-[44px] rounded-xl border border-fuchsia-400/60 bg-fuchsia-950/60 text-[11px] font-black leading-tight text-fuchsia-100"
   }, "判定の音", React.createElement("span", {
     className: "block text-[10px] text-fuchsia-300"
-  }, "良い順に3回"))))), React.createElement("section", {
-    className: card
-  }, React.createElement("details", {
-    "data-rhythm-option-help": true,
-    className: "mt-3"
-  }, React.createElement("summary", {
-    className: "min-h-[24px] cursor-pointer list-none text-[10px] font-black leading-[24px] text-cyan-300/90"
-  }, "▸ 音量について詳しく"), React.createElement("p", {
-    style: JA_WRAP_STYLE,
-    className: `mt-1 ${note}`
-  }, jaWrap('この音量はメインゲームの音量設定と別に、モンヒロビートだけで使います。タイトル画面の全体ミュートのみ共通です。')), React.createElement("p", {
-    style: JA_WRAP_STYLE,
-    className: `mt-2 ${note}`
-  }, jaWrap('2026-09-12にタップ音を大きくしました（それまでの10倍）。以前に音量を合わせていた場合は、タップ音量を下げるかBGM音量を上げて合わせ直してください。')), React.createElement("p", {
-    style: JA_WRAP_STYLE,
-    className: `mt-2 ${note}`
-  }, "タップ音量は0〜", RHYTHM_NOTE_SE_VOLUME_MAX, "まで上げられます（", RHYTHM_VOLUME_MAX, jaWrap('より上は100上げるごとに2倍の大きさになり、割れないように大きい音だけ丸めて鳴らします）。')), React.createElement("p", {
-    style: JA_WRAP_STYLE,
-    className: `mt-2 ${note}`
-  }, "BGM音量は0〜", RHYTHM_VOLUME_MAX, jaWrap('まで上げられます。100はこれまでと同じ大きさです。100より上は端末の音量を上げても足りないときの逃げ道で、とくにBGM音量は上げすぎると曲の大きいところが割れて聞こえることがあります。'))))), tab === 'system' && React.createElement("div", {
+  }, "良い順に3回")))))), tab === 'system' && React.createElement("div", {
     "data-rhythm-options-panel": "system",
     className: wide ? 'space-y-2' : 'space-y-4'
   }, React.createElement("section", {
@@ -41649,7 +41772,7 @@ const RhythmOptions = ({
     className: favCard
   }, !wide && React.createElement("h3", {
     className: favHead
-  }, "★ まとめて決める"), React.createElement("div", {
+  }, "まとめて決める"), React.createElement("div", {
     className: wide ? `mt-1 ${grid}` : `mt-3 ${grid}`
   }, field('見た目のおまかせ', React.createElement("div", {
     "data-rhythm-look-presets": true
@@ -41669,7 +41792,7 @@ const RhythmOptions = ({
         }));
         setMessage(`見た目を「${preset.label}」にしました（まだ保存していません）`);
       },
-      className: `overflow-hidden rounded-xl border-2 text-[11px] font-black leading-tight ${on ? 'border-cyan-300 bg-cyan-400 text-slate-950' : 'border-white/15 bg-slate-900 text-slate-200'}`
+      className: `overflow-hidden rounded-xl border-2 text-[11px] font-black leading-tight ${on ? 'border-[#fde047] bg-[#151b30] text-[#fde047]' : 'border-white/15 bg-slate-900 text-slate-200'}`
     }, !wide && React.createElement("img", {
       src: preset.image,
       alt: "",
@@ -41704,7 +41827,7 @@ const RhythmOptions = ({
     "aria-pressed": fxGroupNow === id,
     onClick: () => setFxGroup(id),
     className: `flex min-h-[44px] items-center gap-1 rounded-xl border px-2 text-left text-[12px] font-black ${fxGroupNow === id ? 'border-fuchsia-300 bg-slate-800 text-white' : 'border-white/10 bg-slate-900 text-slate-300'}`
-  }, React.createElement("span", null, RHYTHM_FX_GROUP_ICONS[id], " ", name), React.createElement("small", {
+  }, React.createElement("span", null, name), React.createElement("small", {
     className: "ml-auto text-[10px] font-bold text-slate-400"
   }, fxGroupSummary(id))))), React.createElement("div", {
     className: wide ? 'min-w-0 flex-1 space-y-2' : 'space-y-3'
@@ -41721,11 +41844,11 @@ const RhythmOptions = ({
   }, React.createElement("span", {
     "aria-hidden": "true",
     className: "text-cyan-300/80"
-  }, fxGroup === 'stage' ? '▼' : '▶'), "🌌 背景", React.createElement("span", {
+  }, fxGroup === 'stage' ? '▼' : '▶'), "背景", React.createElement("span", {
     "data-rhythm-fx-group-badge": true,
-    className: "rounded-full bg-fuchsia-500/25 px-2 py-0.5 text-[10px] font-black text-fuchsia-100"
+    className: "rounded-full bg-slate-700 px-2 py-0.5 text-[11px] font-black text-slate-100"
   }, fxGroupSummary('stage')), React.createElement("small", {
-    className: "ml-auto text-[10px] font-bold text-slate-400"
+    className: "ml-auto text-[11px] font-bold text-slate-400"
   }, fxGroupCount('stage'), "項目")), (wide || fxGroup === 'stage') && React.createElement("div", {
     className: wide ? `mt-1 ${fxGrid}` : `mt-3 ${fxGrid}`
   }, field('ライブ背景', segments('stageEffect', RHYTHM_STAGE_EFFECT_LABELS), '演奏中のレーンの後ろの演出です。既定は「シンプル」（これまでの見た目）です。判定・スコアはどれでも変わりません。\n「ライブ」＝「派手」に加えて、ライブ会場のようにします。サーチライトが曲の拍に合わせて明るくなり、レーザーが小節ごとに向きと色を変えて走り、道の両側には観客のペンライトが奥までずらりと並び、拍に合わせて揺れます。ペンライトの色もコンボが伸びるほど変わります。1番重い段なので、端末が熱くなるときは下げてください。絵を描くのが得意な専用の部分（GPU）が無い端末では「派手」と同じになります。\n「派手」＝曲のジャケットをぼかして背景に敷き、ノーツが判定ラインへ来るタイミングで背景が光ります。コンボが伸びるほど光の色が熱くなり（水色→桃→金→白金）、モンスターノーツでは金色に大きく光ります。左右からサーチライトが揺れ、光の粒が舞います。\n「控えめ」＝ジャケットの背景とタイミングの光だけにします（動き続けるサーチライトと光の粒は出しません）。\n「シンプル」＝これまでの見た目のままです。\n軽量モードのときは「シンプル」になります。演出量「最小」では、サーチライト・光の粒・レーザー・ペンライトは出しません。', {
@@ -41743,11 +41866,11 @@ const RhythmOptions = ({
   }, React.createElement("span", {
     "aria-hidden": "true",
     className: "text-cyan-300/80"
-  }, fxGroup === 'road' ? '▼' : '▶'), "🛣 道", React.createElement("span", {
+  }, fxGroup === 'road' ? '▼' : '▶'), "道", React.createElement("span", {
     "data-rhythm-fx-group-badge": true,
-    className: "rounded-full bg-fuchsia-500/25 px-2 py-0.5 text-[10px] font-black text-fuchsia-100"
+    className: "rounded-full bg-slate-700 px-2 py-0.5 text-[11px] font-black text-slate-100"
   }, fxGroupSummary('road')), React.createElement("small", {
-    className: "ml-auto text-[10px] font-bold text-slate-400"
+    className: "ml-auto text-[11px] font-bold text-slate-400"
   }, fxGroupCount('road'), "項目")), (wide || fxGroup === 'road') && React.createElement("div", {
     className: wide ? `mt-1 ${fxGrid}` : `mt-3 ${fxGrid}`
   }, field('道の演出', toggle('roadFx'), '演奏中の道(レーン)を、曲に合わせて動かします。既定は「OFF」です。判定・スコア・叩く位置は変わりません。\n曲の拍ごとに細い線が奥から流れてきて、小節の頭では明るい線になります。道の左右のふちが拍に合わせて光り、道の奥はもやに溶けて、その先の光が小節ごとに脈打ちます。\n少し重くなるので、端末が熱くなるときは OFF のままにしてください。演出量が「最小」のときと軽量モードでは出ません。\n変えた設定は、次に遊ぶ曲から使われます。'), field('盛り上がりの光', toggle('climaxFx'), 'サビなど曲が1番盛り上がるところに入ると、道の両側に光の筋が奥から流れてきます。既定は「OFF」です。判定・スコア・叩く位置は変わりません。\n盛り上がるところは曲ごとに決まっていて、そこを抜けると光はゆっくり消えます。曲の中でもとくに盛り上がるところほど光が濃くなります。\n演出量が「最小」のときと軽量モードでは出ません。'), RHYTHM_FX_ITEMS.filter(item => item.group === 'road').map(fxField))), fxGroupShown('note') && React.createElement("section", {
@@ -41763,11 +41886,11 @@ const RhythmOptions = ({
   }, React.createElement("span", {
     "aria-hidden": "true",
     className: "text-cyan-300/80"
-  }, fxGroup === 'note' ? '▼' : '▶'), "🎵 ノーツ", React.createElement("span", {
+  }, fxGroup === 'note' ? '▼' : '▶'), "ノーツ", React.createElement("span", {
     "data-rhythm-fx-group-badge": true,
-    className: "rounded-full bg-fuchsia-500/25 px-2 py-0.5 text-[10px] font-black text-fuchsia-100"
+    className: "rounded-full bg-slate-700 px-2 py-0.5 text-[11px] font-black text-slate-100"
   }, fxGroupSummary('note')), React.createElement("small", {
-    className: "ml-auto text-[10px] font-bold text-slate-400"
+    className: "ml-auto text-[11px] font-bold text-slate-400"
   }, fxGroupCount('note'), "項目")), (wide || fxGroup === 'note') && React.createElement("div", {
     className: wide ? `mt-1 ${fxGrid}` : `mt-3 ${fxGrid}`
   }, field('ノーツの色', segments('notePalette', RHYTHM_NOTE_PALETTE_CHOICES), 'ノーツの色の組み合わせです。既定は「標準」（これまでの色）です。判定・スコアは変わりません。\n「パステル」＝やわらかい色。「ネオン」＝くっきり光る色。「見分けやすい」＝色の見え方に左右されにくい組み合わせで、ノーツのまわりの光を出しません。\nTAP・HOLD・SLIDE・FLICK などの種類ごとに色が分かれているのは、どれを選んでも同じです。次に演奏を始めたときから変わります。', {
@@ -41805,11 +41928,11 @@ const RhythmOptions = ({
   }, React.createElement("span", {
     "aria-hidden": "true",
     className: "text-cyan-300/80"
-  }, fxGroup === 'judge' ? '▼' : '▶'), "✨ 判定", React.createElement("span", {
+  }, fxGroup === 'judge' ? '▼' : '▶'), "判定", React.createElement("span", {
     "data-rhythm-fx-group-badge": true,
-    className: "rounded-full bg-fuchsia-500/25 px-2 py-0.5 text-[10px] font-black text-fuchsia-100"
+    className: "rounded-full bg-slate-700 px-2 py-0.5 text-[11px] font-black text-slate-100"
   }, fxGroupSummary('judge')), React.createElement("small", {
-    className: "ml-auto text-[10px] font-bold text-slate-400"
+    className: "ml-auto text-[11px] font-bold text-slate-400"
   }, fxGroupCount('judge'), "項目")), (wide || fxGroup === 'judge') && React.createElement("div", {
     className: wide ? `mt-1 ${fxGrid}` : `mt-3 ${fxGrid}`
   }, field('判定の演出', toggle('judgmentFx'), 'GREAT 以上の判定のとき、判定の文字の後ろで光がはじけ、文字が大きく弾みます。既定は「OFF」です。判定・スコアは変わりません。\n光の色は判定の色（GREAT は赤、EXCELLENT は桃紫、MARVELOUS は金）で、ぴったりの MARVELOUS では虹色の光が走ります。\n判定のたびに動くので少し重くなります。演出量が「最小」のときと軽量モードでは出ません。'), field('押したときの光', segments('tapLight', RHYTHM_TAP_LIGHT_LABELS), 'ノーツを取った瞬間に判定ラインで弾ける光（TAP・フリックの炎・ホールドやスライドを押し切ったときの光）を、演出量とは別に決めます。既定は「おまかせ」です。判定・スコアは変わりません。\n「おまかせ」＝演出量に合わせます。演出量「最小」では、この光だけを出します。軽量モードでは出ません。\n「いつも出す」＝軽量モードでも、この光だけは出します。判定文字やコンボ数の弾み、画面のフラッシュ、両サイドのマスモンの跳ねなど、ほかの演出は止まったままです。モンスターノーツの光も、ふつうのノーツと同じ大きさになります。', {
@@ -41829,11 +41952,11 @@ const RhythmOptions = ({
   }, React.createElement("span", {
     "aria-hidden": "true",
     className: "text-cyan-300/80"
-  }, fxGroup === 'combo' ? '▼' : '▶'), "🔥 コンボ", React.createElement("span", {
+  }, fxGroup === 'combo' ? '▼' : '▶'), "コンボ", React.createElement("span", {
     "data-rhythm-fx-group-badge": true,
-    className: "rounded-full bg-fuchsia-500/25 px-2 py-0.5 text-[10px] font-black text-fuchsia-100"
+    className: "rounded-full bg-slate-700 px-2 py-0.5 text-[11px] font-black text-slate-100"
   }, fxGroupSummary('combo')), React.createElement("small", {
-    className: "ml-auto text-[10px] font-bold text-slate-400"
+    className: "ml-auto text-[11px] font-bold text-slate-400"
   }, fxGroupCount('combo'), "項目")), (wide || fxGroup === 'combo') && React.createElement("div", {
     className: wide ? `mt-1 ${fxGrid}` : `mt-3 ${fxGrid}`
   }, field('コンボの節目', toggle('comboMilestoneFx'), 'コンボが100のくぎりに届くたび（100・200・300…）、コンボ数のまわりに金の光の輪が広がります。既定は「OFF」です。判定・スコアは変わりません。\n「100 COMBO」の大きな数字は、この設定に関係なくこれまでどおり出ます。コンボ数を出さない設定のときは、光の輪も出ません。演出量が「最小」のときと軽量モードでは出ません。'), RHYTHM_FX_ITEMS.filter(item => item.group === 'combo').map(fxField))))), React.createElement("section", {
@@ -41841,7 +41964,7 @@ const RhythmOptions = ({
     className: card
   }, !wide && React.createElement("h3", {
     className: head
-  }, "◆ 端末"), React.createElement("div", {
+  }, "端末"), React.createElement("div", {
     className: wide ? `mt-1 ${grid}` : `mt-3 ${grid}`
   }, field('描く回数', segments('frameRateMode', RHYTHM_FRAME_RATE_LABELS), '演奏中に1秒あたり何回画面を描くかです。既定は「端末に合わせる」（これまでの動き）です。端末が熱くなるときは「省電力」を試してください。\n「省電力」＝120Hz以上のなめらかな画面の端末で、描く回数を毎秒60回ほどに抑えます。端末が熱くなりにくく、電池も長持ちします。ノーツの流れは60Hzの端末と同じなめらかさになります。\n「端末に合わせる」＝画面の速さのまま描きます（毎秒120回など）。いちばんなめらかですが、そのぶん熱くなりやすくなります。\n判定の正確さはどちらでも変わりません。60Hz・90Hzの画面の端末では、どちらを選んでも同じです。', {
     full: true
@@ -41853,29 +41976,21 @@ const RhythmOptions = ({
     className: card
   }, !wide && React.createElement("h3", {
     className: head
-  }, "◆ その他"), React.createElement("div", {
+  }, "その他"), React.createElement("div", {
     className: wide ? `mt-1 ${grid}` : `mt-3 ${grid}`
-  }, field('曲選びで試聴する', toggle('songPreviewEnabled')), field('タップ時の振動', React.createElement(React.Fragment, null, toggle('vibrationEnabled'), React.createElement("button", {
-    type: "button",
-    "data-rhythm-vibration-test": true,
-    disabled: !RHYTHM_HAPTICS.supported(),
-    onClick: () => RHYTHM_HAPTICS.tap(26),
-    className: "mt-1.5 min-h-[44px] w-full rounded-xl border border-white/20 bg-slate-900 px-3 text-[11px] font-black text-slate-200 disabled:opacity-40"
-  }, "試す")), !RHYTHM_HAPTICS.supported() ? 'この端末は振動に対応していないため、ONにしても振動しません（音とエフェクトはそのまま出ます）。' : null), field('演奏中は通知を出さない', toggle('quietDuringPlay')), field('みんなで対戦の演奏中に、みんなのスコアを出す', toggle('multiLiveBoard')), field('部屋のメンバーの吹き出しを出す', toggle('multiMemberBubble'), '切にしても、発言はチャットの欄で読めます。'))), React.createElement("section", {
-    className: card
-  }, React.createElement("details", {
-    "data-rhythm-option-help": true,
-    className: "mt-3"
-  }, React.createElement("summary", {
-    style: JA_WRAP_STYLE,
-    className: "min-h-[24px] cursor-pointer list-none text-[10px] font-black leading-[24px] text-cyan-300/90"
-  }, jaWrap('▸ この端末で通知をどこまで止められるか')), React.createElement("p", {
-    className: `mt-1 ${note}`
-  }, helpWrap(rhythmQuietModeSupportText()))), !RHYTHM_HAPTICS.supported() && React.createElement("p", {
+  }, field('曲選びで試聴する', toggle('songPreviewEnabled')), field('タップ時の振動', toggle('vibrationEnabled'), !RHYTHM_HAPTICS.supported() ? 'この端末は振動に対応していないため、入れても振動しません（音とエフェクトはそのまま出ます）。' : null, {
+    extra: React.createElement(React.Fragment, null, React.createElement("button", {
+      type: "button",
+      "data-rhythm-vibration-test": true,
+      disabled: !RHYTHM_HAPTICS.supported(),
+      onClick: () => RHYTHM_HAPTICS.tap(26),
+      className: "mhg-chip mt-2"
+    }, "振動を試す"))
+  }), field('演奏中は通知を出さない', toggle('quietDuringPlay'), React.createElement(React.Fragment, null, helpWrap(rhythmQuietModeSupportText()))), field('みんなで対戦の演奏中に、みんなのスコアを出す', toggle('multiLiveBoard')), field('部屋のメンバーの吹き出しを出す', toggle('multiMemberBubble'), '切にしても、発言はチャットの欄で読めます。'))), !RHYTHM_HAPTICS.supported() && React.createElement("p", {
     style: JA_WRAP_STYLE,
     "data-rhythm-vibration-unsupported": true,
-    className: "mt-2 text-[10px] font-bold leading-relaxed text-amber-200"
-  }, jaWrap('この端末は振動に対応していないため、ONにしても振動しません（音とエフェクトはそのまま出ます）。')))), !wide && React.createElement("p", {
+    className: `rounded-xl border border-amber-300/30 bg-amber-950/30 px-3 py-2 ${note} text-amber-200`
+  }, jaWrap('この端末は振動に対応していないため、入れても振動しません（音とエフェクトはそのまま出ます）。'))), !wide && React.createElement("p", {
     style: JA_WRAP_STYLE,
     className: "rounded-xl border border-cyan-400/25 bg-cyan-950/25 px-3 py-2 text-[10px] leading-relaxed text-cyan-100"
   }, jaWrap('判定を甘くする設定ではありません。端末ごとの見え方・音量・タイミングを調整する項目です。')))), React.createElement("footer", {
@@ -41884,22 +41999,29 @@ const RhythmOptions = ({
     style: {
       paddingBottom: 'calc(.5rem + var(--mh-sa-bottom))'
     }
-  }, message && React.createElement("p", {
+  }, message ? React.createElement("p", {
     role: "status",
     className: "mb-1 text-center text-[11px] font-black text-amber-300"
-  }, message), React.createElement("div", {
-    className: `mx-auto grid grid-cols-[.9fr_1.1fr] gap-3 ${wide ? 'max-w-[520px]' : ''}`
+  }, message) : dirty && React.createElement("p", {
+    "data-rhythm-options-unsaved": true,
+    style: JA_WRAP_STYLE,
+    className: "mb-1 text-center text-[11px] font-black text-amber-300"
+  }, jaWrap('変えた設定はまだ保存していません')), React.createElement("div", {
+    className: `mx-auto grid grid-cols-[.9fr_1.1fr] items-end gap-3 ${wide ? 'max-w-[520px]' : ''}`
   }, React.createElement("button", {
     type: "button",
     onClick: resetDraft,
-    className: `rounded-xl border border-white/20 bg-slate-800 px-2 text-[12px] font-black ${wide ? 'min-h-[42px]' : 'min-h-[52px]'}`
-  }, "最初の設定に戻す"), React.createElement("button", {
+    className: "mhg-plate thin"
+  }, React.createElement("span", null, "最初の設定に戻す")), React.createElement("button", {
     type: "button",
     onClick: saveDraft,
     "data-rhythm-options-save": true,
     "data-dirty": dirty ? 'true' : 'false',
-    className: `rounded-xl px-3 font-black ${wide ? 'min-h-[42px]' : 'min-h-[52px]'} ${dirty ? 'bg-amber-400 text-slate-950 shadow-[0_0_18px_rgba(251,191,36,.35)]' : 'bg-amber-600 text-slate-950'}`
-  }, dirty ? '変更を保存' : '保存'))), leaveAsk && React.createElement("div", {
+    className: `mhg-plate${dirty ? '' : ' thin'}`,
+    style: wide && dirty ? {
+      minHeight: 44
+    } : undefined
+  }, React.createElement("span", null, dirty ? '変更を保存' : '保存済み')))), leaveAsk && React.createElement("div", {
     "data-rhythm-options-leave": true,
     role: "dialog",
     "aria-modal": "true",
@@ -274254,6 +274376,80 @@ const MSX_R3_CSS = `
 .msx.s320 .r3-done-t .t{height:58px}.msx.s320 .r3-done-t .t b{font-size:19px}.msx.s320 .r3-done-t .t.gd b{font-size:24px}.msx.s320 .r3-done-t .t.gd .st{font-size:14px}.msx.s320 .r3-done-t .t.rk.w b{font-size:13px}
 .msx.s320 .v-ft.r3-done-ft button,.msx.s320 .v-ft.r3-done-ft button.go{font-size:12px}
 .msx.land .r3-done-band b{font-size:26px}.msx.land .r3-done-t .t{height:56px}.msx.land .r3-done-t .t b{font-size:19px}.msx.land .r3-done-t .t.gd b{font-size:24px}.msx.land .v-ft.r3-done-ft{height:44px}.msx.land .v-ft.r3-done-ft button,.msx.land .v-ft.r3-done-ft button.go{height:34px}
+/* アシスト能力を取る画面(2026-12-06 r1206-014 案A): 上にポイントの帯と取った物の枠 → 押した1つの大きな札 → 色つきの4つのタブ → 3列の升。
+   縦は1列に積み、升だけが送れる。横持ちは左にポイントと大きな札・右にタブと升 */
+.msx .r3 .ap{flex:1 1 0;min-height:0;display:flex;flex-direction:column;gap:6px;margin-top:6px}
+.msx .r3 .ap-l,.msx .r3 .ap-r{display:contents}
+.msx .ap-pt{flex:none;background:#1e1a36;border:1px solid #3b3566;border-radius:14px;padding:6px 10px 8px;display:flex;flex-direction:column;gap:5px}
+.msx .ap-pt .row{display:flex;align-items:center;gap:8px;min-width:0}
+.msx .ap-pt .lb{flex:none;font-size:11px;font-weight:900;color:#fde047}
+.msx .ap-pt .n{flex:none;font-size:24px;font-weight:900;line-height:1;font-variant-numeric:tabular-nums;white-space:nowrap}
+.msx .ap-pt .n small{font-size:11px;color:#cbd5e1}
+.msx .ap-pt .r{margin-left:auto;min-width:0;text-align:right;font-size:10px;font-weight:700;color:#cbd5e1;line-height:1.35;white-space:nowrap}
+.msx .ap-pt .stack{display:flex;height:8px;border-radius:4px;overflow:hidden;background:#3a3054}
+.msx .ap-pt .stack i{display:block;height:100%;flex:none;box-shadow:inset -2px 0 0 #1e1a36}
+.msx .ap-pt .slots{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:4px}
+.msx .ap-pt .slot{position:relative;height:32px;border-radius:8px;border:1px solid #3b3566;background:#151229;display:flex;align-items:center;justify-content:center;font-size:16px;line-height:1}
+.msx .ap-pt .slot.on{border-color:var(--c);background:var(--cd)}
+.msx .ap-pt .slot.sel{border:2px solid #fde047}
+.msx .ap-pt .slot i{position:absolute;right:2px;bottom:1px;font-style:normal;font-size:10px;font-weight:900;color:#fff;text-shadow:0 1px 0 #000,0 0 2px #000;line-height:1}
+.msx .ap-big{flex:none;position:relative;display:grid;grid-template-columns:48px minmax(0,1fr);gap:2px 10px;align-items:center;padding:8px 10px;border-radius:14px;border:2px solid var(--c);background:var(--cd)}
+.msx .ap-big.dim{opacity:.7}
+.msx .ap-big .ic{grid-row:span 2;width:48px;height:48px;border-radius:12px;background:#0e0b20;display:flex;align-items:center;justify-content:center;font-size:28px}
+.msx .ap-big .hd{display:flex;align-items:baseline;gap:8px;min-width:0}
+.msx .ap-big .nm{flex:0 1 auto;min-width:0;font-size:16px;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.msx .ap-big .hd small{flex:none;font-size:11px;font-weight:700;color:var(--c);white-space:nowrap}
+.msx .ap-big .ex{font-size:11px;font-weight:700;color:#e2e8f0;line-height:1.45;word-break:auto-phrase}
+.msx .ap-big .ctl{grid-column:1/-1;display:flex;align-items:center;gap:8px;margin-top:4px}
+.msx .ap-big .now{flex:none;min-width:72px;text-align:center;line-height:1}
+.msx .ap-big .now small{display:block;font-size:10px;font-weight:700;color:#cbd5e1;margin-bottom:2px}
+.msx .ap-big .now b{font-size:20px;font-weight:900;color:#fde047;font-variant-numeric:tabular-nums;white-space:nowrap}
+.msx .ap-big .gauge{flex:1 1 auto;min-width:0;height:14px;border-radius:7px;background:#0e0b20;position:relative;overflow:hidden;cursor:pointer}
+.msx .ap-big .gauge i{position:absolute;left:0;top:0;bottom:0;background:var(--c)}
+.msx .ap-big .gauge s{position:absolute;top:0;bottom:0;width:1px;background:rgba(15,10,30,.6)}
+.msx.msx .ap-big button.mhg-plate.ap-pm{flex:none;width:44px;min-height:44px;padding:0;font-size:22px;line-height:1}
+.msx.msx .ap-big button.mhg-plate.ap-pm:disabled{opacity:.5}
+.msx .ap-big .cost{grid-column:1/-1;display:flex;justify-content:space-between;gap:8px;font-size:11px;font-weight:700;color:#cbd5e1;white-space:nowrap}
+.msx .ap-big .cost b{color:#fde68a}
+.msx .ap-sure{flex:none;margin:0;text-align:center;color:#fca5a5}
+.msx .ap-tabs{flex:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:6px}
+.msx .r3 .ap-tabs button.ap-tab{position:relative;min-height:44px;border-radius:12px;border:1px solid #3b3566;background:#1e1a36;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.25;overflow:hidden;text-align:center;padding:4px 2px 2px}
+.msx .r3 .ap-tabs button.ap-tab::before{content:'';position:absolute;left:0;right:0;top:0;height:4px;background:var(--c)}
+.msx .r3 .ap-tabs button.ap-tab b{font-size:13px;font-weight:900;white-space:nowrap}
+.msx .r3 .ap-tabs button.ap-tab small{font-size:10px;font-weight:700;color:#cbd5e1;white-space:nowrap}
+.msx .r3 .ap-tabs button.ap-tab.on{border:2px solid #fde047;background:var(--cd)}
+.msx .ap-tiles{flex:1 1 0;min-height:0;overflow-y:auto;overflow-x:hidden;touch-action:pan-y;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:min-content;gap:6px;align-content:start;padding-bottom:4px}
+.msx .ap-sc{grid-column:1/-1;display:flex;align-items:center;gap:6px;font-size:11px;font-weight:700;color:#cbd5e1;margin-top:2px}
+.msx .ap-sc::after{content:'';flex:1;height:1px;background:#3b3566}
+.msx .r3 .ap-tiles button.ap-tile{position:relative;height:80px;border-radius:12px;border:1px solid #3b3566;background:#1e1a36;padding:7px 4px 4px;display:flex;flex-direction:column;align-items:center;gap:1px;text-align:center;overflow:hidden}
+.msx .r3 .ap-tiles button.ap-tile::before{content:'';position:absolute;left:0;right:0;top:0;height:3px;background:var(--c)}
+.msx .ap-tile .ic{height:24px;line-height:24px;font-size:20px;display:flex;align-items:center;justify-content:center}
+.msx .ap-tile .ic,.msx .ap-tile .nm,.msx .ap-tile .p{flex:none;max-width:100%}
+.msx .ap-tile .nm{display:block;font-size:11px;font-weight:900;line-height:1.25;height:2.5em;overflow:hidden;word-break:keep-all;overflow-wrap:normal}
+.msx .ap-tile .p{font-size:10px;font-weight:700;color:#cbd5e1;white-space:nowrap;line-height:1.3}
+.msx .ap-tile.got .p{color:#fde047;font-weight:900}
+.msx .r3 .ap-tiles button.ap-tile.got{border-color:var(--c)}
+.msx .r3 .ap-tiles button.ap-tile.on{border:2px solid #fde047;background:var(--cd);padding:6px 3px 3px}
+.msx .r3 .ap-tiles button.ap-tile.dim{opacity:.5}
+.msx .ap-tile .pip{position:absolute;right:4px;top:6px;min-width:20px;height:18px;border-radius:9px;background:var(--c);color:#1a0d02;font-style:normal;font-size:11px;font-weight:900;line-height:18px;padding:0 5px}
+.msx .ap-when{grid-column:1/-1;font-size:11px;font-weight:700;color:#cbd5e1;text-align:center;margin-top:2px}
+.msx .ap-when b{color:#fde68a}
+.msx .v-ft.ap-ft{height:auto;padding:8px 10px 6px;gap:6px;flex-wrap:nowrap}
+.msx.msx .v-ft.ap-ft>button.mhg-plate.thin{flex:.8 1 0;font-size:13px;min-height:44px;box-shadow:0 2px 0 var(--pl-under)}
+.msx.msx .v-ft.ap-ft>button.mhg-plate:not(.thin){flex:1.6 1 0}
+.msx.s320 .ap-pt{padding:5px 8px 6px;gap:4px}.msx.s320 .ap-pt .n{font-size:20px}.msx.s320 .ap-pt .slot{height:26px;font-size:14px}.msx.s320 .r3 .ap-tabs button.ap-tab b{letter-spacing:-.04em}.msx.s320 .r3 .ap-tabs button.ap-tab{min-height:44px;padding:4px 1px 2px}
+.msx.s320 .ap-big{grid-template-columns:40px minmax(0,1fr);padding:6px 8px;gap:2px 8px}.msx.s320 .ap-big .ic{width:40px;height:40px;font-size:24px}
+.msx.s320 .ap-big .ex{-webkit-line-clamp:6}.msx.s320 .ap-big .now small{display:none}.msx.s320 .ap-big .cost{display:none}.msx.s320 .ap-big .now{min-width:60px}
+.msx.s320 .r3 .ap-tabs{gap:4px}.msx.s320 .r3 .ap-tabs button.ap-tab b{font-size:11px}
+.msx.s320 .r3 .ap-tiles button.ap-tile{height:74px}.msx.s320 .ap-tile .ic{height:22px;line-height:22px;font-size:18px}
+.msx.land .v-body>.ap{grid-column:1/-1;grid-row:1/-1}
+.msx.land .r3 .ap{display:grid;grid-template-columns:minmax(0,44%) minmax(0,1fr);column-gap:8px;margin-top:4px}
+.msx.land .r3 .ap-l,.msx.land .r3 .ap-r{display:flex;flex-direction:column;gap:6px;min-height:0}
+.msx.land .r3 .ap-l{overflow-y:auto}
+
+.msx.land .r3 .ap-tiles{grid-template-columns:repeat(4,minmax(0,1fr))}
+.msx.land .r3 .ap-tiles button.ap-tile{height:76px}
+.msx.land .v-ft.ap-ft{padding:4px 10px 4px}.msx.msx.land .v-ft.ap-ft>button.mhg-plate{min-height:40px}
 `;
 const MSX_R3_GEAR = Object.freeze({
   debut: 5,
@@ -278290,6 +278486,7 @@ function MsxR3Retire({
   const [ptWarn, setPtWarn] = useState('');
   const [pick, setPick] = useState({});
   const [atab, setAtab] = useState(null);
+  const [asel, setAsel] = useState(null);
   const [fxDone, setFxDone] = useState(false);
   useSuccessScene('retire');
   const [sure, setSure] = useState(false);
@@ -279131,6 +279328,216 @@ function MsxR3Retire({
       }, "モンサクルームへ ▶"))
     });
   }
+  if (V3) {
+    const G = MSX_R3_AP_GROUPS;
+    const gOf = a => G.find(g => g.scenes.includes(a && a.scene)) || G[0];
+    const scIdx = k => {
+      const i = (AT.SCENES || []).findIndex(sc => sc.key === k);
+      return i < 0 ? 99 : i;
+    };
+    const scName = k => ((AT.SCENES || []).find(sc => sc.key === k) || {}).name || '';
+    const ids = Object.keys(A);
+    const groups = G.filter(g => ids.some(id => gOf(A[id]).key === g.key));
+    const gk = groups.some(g => g.key === atab) ? atab : groups[0] ? groups[0].key : G[0].key;
+    const gIds = ids.filter(id => gOf(A[id]).key === gk).map((id, i) => [id, i]).sort((x, y) => scIdx(A[x[0]].scene) - scIdx(A[y[0]].scene) || x[1] - y[1]).map(x => x[0]);
+    const gScenes = new Set(gIds.map(id => A[id].scene)).size;
+    const selId = asel && A[asel] ? asel : gIds.find(id => pick[id]) || gIds[0];
+    const sa = selId ? A[selId] : null;
+    const sg = sa ? gOf(sa) : G[0];
+    const sn = sa ? pick[selId] || 0 : 0;
+    const sdim = !!sa && !sn && kinds >= maxKinds;
+    const canUp = !!sa && sn < sa.max && left >= sa.pt && !sdim;
+    const picked = Object.entries(pick).filter(([id]) => A[id]);
+    const gStyle = g => ({
+      '--c': g.c,
+      '--cd': g.cd
+    });
+    const apBody = React.createElement("div", {
+      className: "ap",
+      "data-msx-r3-ap": true
+    }, React.createElement("div", {
+      className: "ap-l"
+    }, React.createElement("div", {
+      className: "ap-pt"
+    }, React.createElement("div", {
+      className: "row"
+    }, React.createElement("span", {
+      className: "lb"
+    }, "アシストポイント"), React.createElement("b", {
+      className: "n"
+    }, left, React.createElement("small", null, " / ", points)), React.createElement("span", {
+      className: "r"
+    }, "総合力 ", msxFmt(ev.power), " から", React.createElement("br", null), "あまりは なくなる")), React.createElement("div", {
+      className: "stack"
+    }, picked.map(([id, n]) => React.createElement("i", {
+      key: id,
+      style: {
+        width: `${Math.min(100, (A[id].cost[n - 1] || 0) / Math.max(1, points) * 100)}%`,
+        background: gOf(A[id]).c
+      }
+    }))), React.createElement("div", {
+      className: "slots",
+      "data-msx-r3-slots": true
+    }, Array.from({
+      length: maxKinds
+    }, (_, i) => {
+      const e = picked[i];
+      if (!e) return React.createElement("span", {
+        key: i,
+        className: "slot"
+      });
+      return React.createElement("span", {
+        key: i,
+        className: `slot on${e[0] === selId ? ' sel' : ''}`,
+        style: gStyle(gOf(A[e[0]])),
+        title: A[e[0]].name
+      }, cardIconNode(A[e[0]].icon, 18), React.createElement("i", null, e[1]));
+    }))), sa ? React.createElement("div", {
+      className: `ap-big${sn ? ' got' : ''}${sdim ? ' dim' : ''}`,
+      style: gStyle(sg),
+      "data-msx-r3-big": selId
+    }, React.createElement("span", {
+      className: "ic"
+    }, cardIconNode(sa.icon, 28)), React.createElement("div", {
+      className: "hd"
+    }, React.createElement("b", {
+      className: "nm"
+    }, sa.name), React.createElement("small", null, scName(sa.scene))), React.createElement("div", {
+      className: "ex"
+    }, sa.ex[Math.max(0, (sn || 1) - 1)]), React.createElement("div", {
+      className: "ctl"
+    }, React.createElement(PlateButton, {
+      thin: true,
+      className: "ap-pm",
+      disabled: !sn,
+      onClick: () => tap(selId, sn - 1),
+      "data-msx-r3-minus": selId,
+      "aria-label": "へらす"
+    }, "−"), React.createElement("div", {
+      className: "now"
+    }, React.createElement("small", null, "いま"), React.createElement("b", null, sn ? AT.valueText(selId, sn) : '—')), React.createElement("div", {
+      className: "gauge",
+      onClick: ev2 => {
+        const r = ev2.currentTarget.getBoundingClientRect();
+        const n = Math.max(1, Math.round((ev2.clientX - r.left) / Math.max(1, r.width) * sa.max));
+        tap(selId, n);
+      }
+    }, React.createElement("i", {
+      style: {
+        width: `${sn / sa.max * 100}%`
+      }
+    }), sa.max <= 25 ? Array.from({
+      length: sa.max - 1
+    }, (_, j) => React.createElement("s", {
+      key: j,
+      style: {
+        left: `${(j + 1) / sa.max * 100}%`
+      }
+    })) : null), React.createElement(PlateButton, {
+      tone: "orange",
+      className: "ap-pm",
+      disabled: !canUp,
+      onClick: () => tap(selId, sn + 1),
+      "data-msx-r3-plus": selId,
+      "aria-label": "ふやす"
+    }, "＋")), React.createElement("div", {
+      className: "cost"
+    }, React.createElement("span", null, "1目盛り ", React.createElement("b", null, sa.pt, "pt"), sa.max > 1 ? `・最大 ${AT.valueText(selId, sa.max)}` : ''), React.createElement("span", null, sdim ? `${maxKinds}種類まで` : React.createElement(React.Fragment, null, "使った ", React.createElement("b", null, sn ? sa.cost[sn - 1] : 0, "pt"))))) : null, res && res.full ? React.createElement("div", {
+      className: "v-card",
+      style: {
+        borderColor: '#f87171'
+      }
+    }, React.createElement("div", {
+      className: "sub"
+    }, React.createElement("b", {
+      style: {
+        color: '#fca5a5'
+      }
+    }, "マスモンボックスがいっぱい"), "(", res.box ? `${res.box.mons.length} / ${res.box.cap}体` : '', ")。お別れで1体あけてから、もう1度「これで決める」を押してください。育成はこのまま残しておきます"), React.createElement("button", {
+      type: "button",
+      className: "msx-btn sub",
+      onClick: () => setShowBox(true)
+    }, "マスモンボックスを見る")) : null, res && !res.ok && !res.full ? React.createElement("div", {
+      className: "msx-note"
+    }, "保存できませんでした。もう1度押してください", res.why === 'beat' || res.why === 'clear' ? '(マスモンボックスへの保存は済んでいます。二重には入りません)' : '') : null, sure ? React.createElement("div", {
+      className: "msx-note ap-sure",
+      "data-msx-r3-sure": true
+    }, "決めたあとは変えられない。もう1度押すと決まる") : null), React.createElement("div", {
+      className: "ap-r"
+    }, React.createElement("div", {
+      className: "ap-tabs",
+      "data-msx-r3-scenes": true
+    }, groups.map(g => {
+      const n = ids.filter(id => gOf(A[id]).key === g.key).length;
+      const k = picked.filter(([id]) => gOf(A[id]).key === g.key).length;
+      return React.createElement("button", {
+        type: "button",
+        key: g.key,
+        className: `ap-tab${g.key === gk ? ' on' : ''}`,
+        style: gStyle(g),
+        onClick: () => {
+          setAtab(g.key);
+          setAsel(null);
+        },
+        "data-msx-r3-scene": g.key
+      }, React.createElement("b", null, g.name), React.createElement("small", null, k ? `取った ${k}` : `${n}こ`));
+    })), React.createElement("div", {
+      className: "ap-tiles",
+      style: gStyle(G.find(g => g.key === gk) || G[0]),
+      "data-msx-r3-tiles": true
+    }, gIds.map((id, i) => {
+      const a = A[id];
+      const n = pick[id] || 0;
+      const head = gScenes > 1 && (i === 0 || A[gIds[i - 1]].scene !== a.scene);
+      return React.createElement(React.Fragment, {
+        key: id
+      }, head ? React.createElement("div", {
+        className: "ap-sc"
+      }, scName(a.scene)) : null, React.createElement("button", {
+        type: "button",
+        className: `ap-tile${id === selId ? ' on' : ''}${n ? ' got' : ''}${!n && kinds >= maxKinds ? ' dim' : ''}`,
+        onClick: () => setAsel(id),
+        "data-msx-r3-assist": id
+      }, React.createElement("span", {
+        className: "ic"
+      }, cardIconNode(a.icon, 22)), React.createElement("span", {
+        className: "nm"
+      }, msxR3ApName(a.name)), React.createElement("span", {
+        className: "p"
+      }, n ? AT.valueText(id, n) : `${a.pt}pt`), n ? React.createElement("i", {
+        className: "pip"
+      }, n) : null));
+    }), React.createElement("div", {
+      className: "ap-when",
+      "data-msx-r3-assist-when": true
+    }, "取ったアシストは、このモンスターを", React.createElement("b", null, "編成に入れた育成のあいだずっと"), "効く"))));
+    const apFoot = React.createElement("div", {
+      className: "v-ft ap-ft"
+    }, React.createElement(PlateButton, {
+      thin: true,
+      onClick: auto,
+      "data-msx-r3-auto": true
+    }, "おまかせ"), React.createElement(PlateButton, {
+      thin: true,
+      onClick: () => {
+        setPick({});
+        setSure(false);
+      }
+    }, "やり直す"), React.createElement(PlateButton, {
+      tone: "orange",
+      disabled: busy,
+      onClick: decide,
+      "data-msx-r3-decide": true
+    }, sure ? '本当に決める ▶' : 'これで決める ▶'));
+    return React.createElement(MsxR3Frame, {
+      run: run,
+      back: "戻る",
+      onBack: () => setStep('e1'),
+      right: "",
+      body: apBody,
+      foot: apFoot
+    });
+  }
   const body = React.createElement(React.Fragment, null, React.createElement("div", {
     className: "v-pt"
   }, React.createElement("div", {
@@ -279358,6 +279765,34 @@ function MsxR3({
   });
   return null;
 }
+const MSX_R3_AP_GROUPS = Object.freeze([{
+  key: 'train',
+  name: 'トレーニング',
+  scenes: ['train', 'stat', 'aid'],
+  c: '#fb923c',
+  cd: '#3d2410'
+}, {
+  key: 'team',
+  name: '編成',
+  scenes: ['team', 'start'],
+  c: '#f472b6',
+  cd: '#3d1530'
+}, {
+  key: 'care',
+  name: '体調・修行',
+  scenes: ['care', 'shugyo', 'event'],
+  c: '#34d399',
+  cd: '#0d3326'
+}, {
+  key: 'cup',
+  name: '大会',
+  scenes: ['cup', 'battle'],
+  c: '#60a5fa',
+  cd: '#122a4d'
+}]);
+const msxR3ApName = name => String(name || '').replace(/(アップ|ダウン|ボーナス)/g, '\u0001$1').replace(/(トレーニング)(?=.)/g, '$1\u0001').split('\u0001').filter(Boolean).reduce((acc, part, i) => i ? [...acc, React.createElement("wbr", {
+  key: i
+}), part] : [part], []);
 const MSX_OMA_KEYS6 = Object.freeze(['life', 'pow', 'wise', 'hit', 'eva', 'tough']);
 const MSX_OMA_CUP_KINDS = Object.freeze([Object.freeze({
   id: 'big',
