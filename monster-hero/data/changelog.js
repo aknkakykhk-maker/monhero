@@ -37,7 +37,7 @@ const CHANGELOG = [
   {
     date: "2026-12-06 22:19", type:'update', group:'rhythm', status:'new', helpId:'rhythm-options',
     title:'演奏画面を軽くし、オプションや曲えらびを見やすくしました',
-    seenAliases:['update-590qkq','update-xj0buk','update-1w61u6e','update-1sqqlrg','update-tta7ku','update-nyexze','update-s2gfs','update-s8ptfz'],
+    seenAliases:['update-590qkq','update-xj0buk','update-1w61u6e','update-1sqqlrg','update-tta7ku','update-nyexze','update-s2gfs','update-s8ptfz','update-1vqrgn9'],
     items:[
       '■モンヒロビートのオプションを見やすくしました',
       '項目が1列に並び、名前の下に「何が変わるか」の一言が出るようになりました。画質・描く回数などは、選んでいる物が何をするかも出ます。',
