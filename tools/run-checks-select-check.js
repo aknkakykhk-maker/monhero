@@ -119,14 +119,32 @@ ck('run-checks-deps.js を変えたら、この検査が選ばれる', own);
   const sp = rc.splitLocal(plan, { parallel: 4 });
   const both = new Set([...sp.local, ...sp.ci]);
   ck('分けた手元と CI を合わせると、選んだ検査がちょうど全部(減らしていない・重ならない)', both.size === plan.picked.length && plan.picked.every(c => both.has(c)) && sp.local.length + sp.ci.length === plan.picked.length);
-  const mustLocal = plan.picked.filter(c => ['required', 'always', 'self', 'force'].includes(plan.kind.get(c)) || rc.PROTECT_RE.test(c));
-  ck('必須・いつも回す・FORCE・保存/ランキング/譜面の錠は必ず手元', mustLocal.every(c => sp.local.includes(c)), mustLocal.filter(c => !sp.local.includes(c)).join(', '));
+  // 2026-12-06: どの parts でも当たる FORCE の決まりだけで選ばれたブラウザの検査(撮り比べ)は、変えた画面と結びつかないので CI へ
+  const broadForce = c => plan.kind.get(c) === 'force' && plan.forceBroad.has(c) && rc.opensBrowser(c) && !rc.PROTECT_RE.test(c);
+  const mustLocal = plan.picked.filter(c => (['required', 'always', 'self', 'force'].includes(plan.kind.get(c)) || rc.PROTECT_RE.test(c)) && !broadForce(c));
+  ck('必須・いつも回す・画面を絞った FORCE・保存/ランキング/譜面の錠は必ず手元', mustLocal.every(c => sp.local.includes(c)), mustLocal.filter(c => !sp.local.includes(c)).join(', '));
   ck('必須の4本(構文・見えない変数・字の{}・真っ白)は手元', ['check-syntax.js', 'undefined-reference-check.js', 'jsx-text-brace-check.js', 'render-error-check.js'].every(c => sp.local.includes(c)));
   ck('錠の検査の名前を見分ける(保存キー・公開中の譜面・ランキング)', ['boot/saved-value-lock-check.js', 'mode/rhythm-released-chart-lock-check.js', 'ranking/pending-resend-check.js'].every(c => rc.PROTECT_RE.test(c)));
   const full = rc.splitLocal(plan, { parallel: 4, localMin: 99999, localLimit: 99999 });
-  ck('時間と本数の枠を外せば全部手元になる', full.ci.length === 0);
+  ck('時間と本数の枠を外せば、変えた画面と結びつかない重い検査のほかは全部手元になる', full.ci.every(c => plan.kind.get(c) === 'token' || broadForce(c)), full.ci.filter(c => !(plan.kind.get(c) === 'token' || broadForce(c))).join(', '));
   const lines = rc.failLinesOf('OK: よい\n\x1b[31mNG: 悪い 3 件\x1b[0m\nNG: 悪い 3 件\n');
   ck('落ち方の控えの行を取り出す(色を外し、同じ行は1つ)', lines.length === 1 && lines[0] === 'NG: 悪い 3 件', JSON.stringify(lines));
+}
+
+// ⑧ ブラウザの検査は、変えた画面・部品と結びつくときだけ手元(2026-12-06 社長「最近検査にめちゃくちゃ時間掛かってるけど全部必要なやつ？」)。
+//   ・撮り比べ(どの parts でも当たる FORCE)は CI ・画面を絞った FORCE(モンヒロビートの四辺の帯)は手元
+//   ・ファイル名の語だけで当たったブラウザの検査は CI ・保存/ランキングの錠は語だけでも手元
+{
+  const rhythm = rc.planForChanges(['monster-hero/src/parts/29-rhythm-screens.jsx'], areas, false, 60, idx);
+  const sp = rc.splitLocal(rhythm, { parallel: 4 });
+  ck('撮り比べ(どの parts でも当たる FORCE)は CI へ', rhythm.picked.includes('browser/visual-compare-check.js') && sp.ci.includes('browser/visual-compare-check.js'));
+  ck('画面を絞った FORCE のブラウザの検査は手元(29-rhythm-screens → rhythm-edge-band)', sp.local.includes('ui/rhythm-edge-band-check.js'));
+  const tokenBrowser = rhythm.picked.filter(c => rhythm.kind.get(c) === 'token' && rc.opensBrowser(c) && !rc.PROTECT_RE.test(c));
+  ck('ファイル名の語だけで当たったブラウザの検査は CI へ', tokenBrowser.every(c => sp.ci.includes(c)), tokenBrowser.filter(c => !sp.ci.includes(c)).join(', '));
+  const fake = { picked: ['ranking/x-save-browser-check.js'], kind: new Map([['ranking/x-save-browser-check.js', 'token']]), readers: new Map(), rank: new Map([['ranking/x-save-browser-check.js', 1]]), forceBroad: new Set() };
+  ck('保存/ランキングの錠は、語だけで当たっても手元', rc.splitLocal(fake, { parallel: 4 }).local.includes('ranking/x-save-browser-check.js'));
+  ck('どの parts でも当たる決まりを見分ける(撮り比べは当たる・フルコンボの音は当たらない)',
+    rc.isBroadForceRule(rc.FORCE_CHECKS.find(r => r.checks.includes('browser/visual-compare-check.js'))) && !rc.isBroadForceRule(rc.FORCE_CHECKS.find(r => r.checks.includes('mode/rhythm-fullcombo-se-check.js'))));
 }
 
 console.log(failed ? `\nNG ${failed}件` : '\nすべて OK');

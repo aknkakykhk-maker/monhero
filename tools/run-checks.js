@@ -412,6 +412,7 @@ function planForChanges(files, areas, wide, limit, depIndex, hunks) {
   // 選ばれた理由の種類(2026-12-05 r1205-033: 手元で回すか CI に回すかを分けるのに使う)と、名指しで読まれたファイルの読み手の数
   const kind = new Map();
   const readers = new Map(); // 検査 -> 名指しで読むファイルのうち、読み手がいちばん少ない物の読み手の数(多いほど「広く読まれるファイル」)
+  const forcedSpecific = new Set(); // FORCE_CHECKS のうち、画面・部品を絞った決まり(どの parts でも当たる決まりではない)で選ばれた検査
   for (const f of files) {
     if (GENERATED_RE.test(f)) continue;
     // 検査スクリプト自身を直したときは、その検査を回す。
@@ -420,7 +421,8 @@ function planForChanges(files, areas, wide, limit, depIndex, hunks) {
     if (self && allChecks.includes(self[1])) { reasons.set(self[1], `この検査自体を変えた（${f}）`); rank.set(self[1], 0); must.add(self[1]); kind.set(self[1], 'self'); }
     for (const rule of FORCE_CHECKS) {
       if (!rule.re.test(f)) continue;
-      for (const c of rule.checks) { if (!reasons.has(c)) { reasons.set(c, `${rule.why}（${f}）`); rank.set(c, 0); } must.add(c); if (kind.get(c) !== 'self') kind.set(c, 'force'); }
+      const broad = isBroadForceRule(rule);
+      for (const c of rule.checks) { if (!reasons.has(c)) { reasons.set(c, `${rule.why}（${f}）`); rank.set(c, 0); } must.add(c); if (kind.get(c) !== 'self') kind.set(c, 'force'); if (!broad) forcedSpecific.add(c); }
     }
     const namedBy = [...((deps.named ? deps.named(f) : deps.direct.get(f)) || [])].filter(c => allChecks.includes(c));
     for (const c of namedBy) {
@@ -463,7 +465,21 @@ function planForChanges(files, areas, wide, limit, depIndex, hunks) {
   const room = wide ? rest.length : Math.max(0, limit - (core ? areas.get('required').length : 0));
   const picked = [...required, ...mustList, ...rest.slice(0, room)];
   for (const c of picked) identSkipped.delete(c);
-  return { picked, reasons, core, dropped: rest.length - Math.min(room, rest.length), identSkipped: identSkipped.size, kind, readers, rank };
+  const forceBroad = new Set([...kind].filter(([c, k]) => k === 'force' && !forcedSpecific.has(c)).map(([c]) => c));
+  return { picked, reasons, core, dropped: rest.length - Math.min(room, rest.length), identSkipped: identSkipped.size, kind, readers, rank, forceBroad };
+}
+
+// どの parts を変えても当たる FORCE_CHECKS の決まり(parts の半分より多くに当たる)か(2026-12-06)。
+// 例: 撮り比べ(visual-compare)は「直していない画面が変わっていないか」を見る物で、変えた画面とは結びつかない
+let PARTS_LIST = null;
+const BROAD_RULE_MEMO = new Map();
+function isBroadForceRule(rule) {
+  if (BROAD_RULE_MEMO.has(rule)) return BROAD_RULE_MEMO.get(rule);
+  if (!PARTS_LIST) { try { PARTS_LIST = fs.readdirSync(path.join(REPO_ROOT, 'monster-hero/src/parts')).filter(n => n.endsWith('.jsx')).map(n => `monster-hero/src/parts/${n}`); } catch { PARTS_LIST = []; } }
+  const hit = PARTS_LIST.filter(f => { rule.re.lastIndex = 0; return rule.re.test(f); }).length;
+  const broad = PARTS_LIST.length > 0 && hit > PARTS_LIST.length / 2;
+  BROAD_RULE_MEMO.set(rule, broad);
+  return broad;
 }
 
 // ==================== 手元で回す検査と CI に回す検査を分ける(2026-12-05 r1205-033) ====================
@@ -477,14 +493,15 @@ function planForChanges(files, areas, wide, limit, depIndex, hunks) {
 // --full を付けると今までどおり全部を手元で回す。
 const LOCAL_BUDGET_MIN = 14;   // 手元の見込みの上限(分)。時間の表(run-checks-times.json)は4組で同時に回したときの実測
 const LOCAL_LIMIT = 40;        // 手元に足す「近い検査」の本数の上限(必ず手元の物は数えない)
+const SLOW_TOKEN_SEC = 120;   // ファイル名の語だけで選ばれたとき、これより長い検査は CI へ(ブラウザの検査は長さによらず CI へ)
 const BROAD_READERS = 30;      // これより多くの検査に名指しで読まれるファイルは「広く読まれる」(更新履歴・ヘルプ・譜面のデータなど)
 // 保存データ・ランキング・譜面を守る検査。選ばれたら必ず手元で回す(⑦・錠)。「unlock(解放)」と、画面の収まりだけを見る物(landscape・fit など)は錠ではない
 const PROTECT_NAME_RE = /(save|storage|ranking|(?<!un)lock|backup|migrat|restore|mhsave|released|supabase|pending-resend|first-timer)/i;
 const PROTECT_LOOK_RE = /(landscape|-fit|layout|shot|wrap|scroll|-ui-)/i;
 const PROTECT_RE = { test: c => PROTECT_NAME_RE.test(c) && !PROTECT_LOOK_RE.test(c) };
+function opensBrowser(c) { const meta = scriptMeta(c); return !!(meta.needsPlaywright || meta.needsServer || meta.ownServer); }
 function checkCost(c, times) {
-  const meta = scriptMeta(c);
-  const browser = !!(meta.needsPlaywright || meta.needsServer || meta.ownServer);
+  const browser = opensBrowser(c);
   // 表に無いブラウザの検査は60秒と見る(30秒と見ていたら、実際は100〜370秒の物が多く、手元が見込みの3倍かかった・2026-12-05)
   const sec = Number.isFinite(times[c]) ? times[c] : (browser ? 60 : 2);
   return { sec, solo: !!(browser && TIMING_SENSITIVE_RE.test(c)) };
@@ -501,9 +518,17 @@ function splitLocal(plan, opts) {
   const parallel = Math.max(1, opts.parallel || 1);
   const budgetSec = (Number.isFinite(opts.localMin) ? opts.localMin : LOCAL_BUDGET_MIN) * 60;
   const limit = Number.isFinite(opts.localLimit) ? opts.localLimit : LOCAL_LIMIT;
-  const fixed = [], cand = [];
+  const fixed = [], cand = [], toCi = [];
   for (const c of picked) {
     const k = kind.get(c);
+    // ブラウザを開く検査のうち、変えた画面・部品と結びつかない物は CI へ(2026-12-06 社長「最近検査にめちゃくちゃ時間掛かってるけど全部必要なやつ？」)。
+    //   ・ファイル名の語が当たっただけ(token。「assistant」「card」「beat」などの語で、無関係な画面の検査まで選ばれていた)。
+    //     ブラウザを使わなくても SLOW_TOKEN_SEC 秒以上かかる物も同じ(「grow」の語で 8分の模擬戦の検査が選ばれていた)
+    //   ・どの parts を変えても当たる FORCE の決まりだけで選ばれた(撮り比べ 12分 など。直していない画面を見る物)
+    //   保存/ランキング/譜面の錠・必須・いつも回す・直した検査そのもの・画面を絞った FORCE・変えた行の名前を見る・名指しで読む検査は今までどおり手元。
+    //   CI の「広い検査」(--changed --full)は分けずに全部回すので、見張る物は減らない
+    const slow = opensBrowser(c) || (Number.isFinite(times[c]) && times[c] >= SLOW_TOKEN_SEC);
+    if (!PROTECT_RE.test(c) && slow && (k === 'token' || (k === 'force' && plan.forceBroad && plan.forceBroad.has(c)))) { toCi.push(c); continue; }
     if (['required', 'always', 'self', 'force'].includes(k) || PROTECT_RE.test(c)) fixed.push(c); else cand.push(c);
   }
   const score = c => {
@@ -516,7 +541,7 @@ function splitLocal(plan, opts) {
   };
   const cost = new Map(picked.map(c => [c, checkCost(c, times)]));
   cand.sort((a, b) => (score(a) - score(b)) || (cost.get(a).sec - cost.get(b).sec) || a.localeCompare(b));
-  const local = fixed.slice(), ci = [];
+  const local = fixed.slice(), ci = toCi.slice();
   const costs = fixed.map(c => cost.get(c));
   let added = 0;
   // 必ず手元の分が枠より長いとき(撮り比べは1本で12分)は、その長さまでほかの組の空きに近い検査を入れる(終わる時刻は延ばさない)
@@ -534,7 +559,7 @@ function printWhere(opts) {
   const w = opts.where;
   if (!w) return;
   if (!w.ci.length) { console.log(`\n回した場所: 選んだ ${w.local.length} 本を全部手元で回した${opts.full ? '(--full)' : ''}`); return; }
-  console.log(`\n回した場所: 手元 ${w.local.length} 本(必須・いつも回す・直した検査・保存/ランキング/譜面の錠 ${w.fixed} 本 + 変えた所に近い検査 ${w.local.length - w.fixed} 本・見込み ${Math.round(w.localSec / 60)}分) / GitHub の CI ${w.ci.length} 本(広く読まれるファイルを読む検査など)`);
+  console.log(`\n回した場所: 手元 ${w.local.length} 本(必須・いつも回す・直した検査・保存/ランキング/譜面の錠 ${w.fixed} 本 + 変えた所に近い検査 ${w.local.length - w.fixed} 本・見込み ${Math.round(w.localSec / 60)}分) / GitHub の CI ${w.ci.length} 本(広く読まれるファイルを読む検査・ファイル名の語だけで当たった重い検査・撮り比べなど)`);
   console.log(`  CI の分は PR の「広い検査」ジョブ(compiled-check.yml)が --changed --full で回す。手元で全部回すなら --full(見込み ${Math.round(w.fullSec / 60)}分)・CI の分の名前は --plan`);
 }
 
@@ -1164,5 +1189,5 @@ function printGate(opts) {
 }
 
 // 選び方を見張る検査(run-checks-select-check.js)から読み込めるようにする。直接打ったときだけ回す
-module.exports = { splitLocal, failLinesOf, PROTECT_RE, stampOnlyFiles, knownFailOf, normFailLine, readKnownFail, treeKey, changedHunks, planForChanges, planLanes, portsOf, scriptMeta, discoverAreas, FORCE_CHECKS, REQUIRED, GENERATED_RE, alwaysChecks };
+module.exports = { isBroadForceRule, opensBrowser, splitLocal, failLinesOf, PROTECT_RE, stampOnlyFiles, knownFailOf, normFailLine, readKnownFail, treeKey, changedHunks, planForChanges, planLanes, portsOf, scriptMeta, discoverAreas, FORCE_CHECKS, REQUIRED, GENERATED_RE, alwaysChecks };
 if (require.main === module) main().catch(e => { console.error('NG: run-checks 自体が失敗:', e && e.stack || e); process.exit(2); });
