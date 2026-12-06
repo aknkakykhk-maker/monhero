@@ -163,7 +163,7 @@ const makeLab = () => {
     };
   };
 
-  return { SUC, GAME, engine, condOf, runOne, teamOf, species, aids, strategies, teams: TEAMS.slice() };
+  return { SUC, GAME, engine, condOf, runOne, chooseAct, teamOf, species, aids, strategies, teams: TEAMS.slice() };
 };
 
 module.exports = { makeLab, STRATEGIES, TEAMS, K };
