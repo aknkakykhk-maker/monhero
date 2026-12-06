@@ -1303,10 +1303,45 @@ const EX_EFFECT_TONE = {
   debuff: 'bg-red-900/90 ring-red-300/80 text-red-50',
   stack: 'bg-violet-900/90 ring-violet-300/80 text-violet-50',
 };
-// compact … 新しい盤(横長の枠)。いままでのマーク×数と同じ所(絵の左下・幅40%まで)に、下から上へ積む
-const ExEffectChips = ({ items, max = 3, compact = false, className = '' }) => {
+// 新しい盤の短い札の字: 残りターンは敵の帯と同じ「2T」・溜まる物は「×3」「2/5」。名前は出さない(枠が狭く「トリ…」と切れて読めなかった。2026-12-06 社長「画面がみづらい」)
+const exEffectShortText = (e) => {
+  if (!e) return '';
+  const t = exEffectAmountText(e);
+  if (t === 'WAVE中') return '';   // このWAVEのあいだ続く物は、絵だけ(残りを数えない)
+  const m = /^あと(\d+)$/.exec(t);
+  return m ? `${m[1]}T` : t;
+};
+// compact … 新しい盤(横長の枠)。ライフの行のすぐ上(右の列)に、絵 + 残りだけの短い札を横1列で出す(モンスターの絵には重ねない)。
+//   fold … 置いたカードの札で場所が無いターンは、目印だけ残して画面には出さない(枠を押した詳細には出る)
+const ExEffectChips = ({ items, max = 3, compact = false, fold = false, className = '' }) => {
   const list = exEffectsShown(items);
   if (!list.length) return null;
+  if (compact) {
+    const tn = (e) => (Number.isFinite(Number(e.turnsLeft)) && e.turnsLeft !== null ? Number(e.turnsLeft) : null);
+    const cchip = (e, k, hide) => {
+      const txt = exEffectShortText(e), icon = exEffectIconOf(e);
+      return (
+        <span key={e.key} data-ex-effect={e.key} data-ex-effect-kind={e.kind} data-ex-effect-hidden={hide ? 'true' : undefined}
+          data-stack-count={e.kind === 'stack' && Number.isFinite(Number(e.count)) ? Math.floor(Number(e.count)) : undefined}
+          data-ex-turns={tn(e) != null ? tn(e) : undefined} data-ex-from-slot={Number.isInteger(e.fromSlot) ? e.fromSlot : undefined}
+          data-ex-last={tn(e) === 1 ? 'true' : undefined} aria-label={`${e.name}${exEffectAmountText(e, true) ? ` ${exEffectAmountText(e, true)}` : ''}`}
+          className={`${hide ? 'hidden' : 'flex'} h-[13px] shrink-0 items-center gap-px rounded px-[3px] text-[10px] font-black leading-none whitespace-nowrap tabular-nums ring-1 ${EX_EFFECT_TONE[e.kind] || EX_EFFECT_TONE.buff}${tn(e) === 1 ? ' ring-2 ring-amber-300' : ''}`}>
+          {icon ? <span className="shrink-0">{icon}</span> : null}
+          <span>{txt || (icon ? '' : [...String(e.name || '')].slice(0, 2).join(''))}</span>
+        </span>
+      );
+    };
+    const shownC = fold ? [] : list.slice(0, 2);
+    const restC = list.length - shownC.length;
+    const moreCls = 'h-[13px] shrink-0 items-center rounded bg-black/70 px-[3px] text-[10px] font-black leading-none text-slate-100 tabular-nums';
+    return (
+      <div data-ex-effect-chips={list.length} data-ex-effect-fold={fold ? 'true' : undefined} className={`pointer-events-none flex items-center gap-[2px] ${className}`}>
+        {shownC.map((e, k) => cchip(e, k, false))}
+        {!fold && restC > 0 && <span data-ex-effect-more className={`flex ${moreCls}`}>+{restC}</span>}
+        {list.slice(shownC.length).map((e) => cchip(e, -1, true))}
+      </div>
+    );
+  }
   // 新しい盤(横長の枠)は高さが足りないので2つまで(上の段の「狙」・予測ダメージに届かないように)。残りは「+N」を1つ目の横に添える
   const limit = compact ? Math.min(max, 2) : max;
   const shown = list.slice(0, limit);
@@ -2618,7 +2653,7 @@ function BattleScreen({
         {liteBattleView&&<div data-lite-eco-dimmer className="absolute inset-0 bg-black/20 pointer-events-none" style={{zIndex:89999}} aria-hidden="true"/>}
         <header data-battle-header className="h-[5%] min-h-[40px] shrink-0 bg-slate-900 px-1.5 flex items-center border-b border-white/5 z-[6500] overflow-hidden">
           <div className={`flex flex-1 min-w-0 items-center gap-0.5 overflow-hidden${battleTutorialSpotClass('waveInfo')}`}>{debugBattle&&<span className="text-[7px] font-black text-fuchsia-300 border border-fuchsia-500/40 rounded px-1 py-0.5 tracking-widest">DEBUG</span>}{!isRaidJackMode(runMode)&&<span className={`text-[10px] font-black bg-opacity-10 px-1 py-0.5 rounded border tracking-tight whitespace-nowrap ${difficulty==='Hard'?'text-red-400 bg-red-500 border-red-500':'text-indigo-400 bg-indigo-500 border-indigo-500'}`}>WAVE {wave}/10</span>}{/* 狭い幅ではモード名だけを縮め、ターン・スコアと右側の操作領域は動かさない。389以下は「…」で切らず「/」のあとで2行に(320 で「Beg…」。2026-10-27 ジン)。
-              WAVE を 10px にした(API 総点検③ r1123-006)ので、横の小さい画面(左の列が約330px)も同じく2行に */}<span className="min-w-0 overflow-hidden text-ellipsis text-[10px] font-black px-1 py-0.5 rounded border whitespace-nowrap max-[389px]:px-0.5 max-[389px]:tracking-[-0.04em] max-[389px]:whitespace-normal max-[389px]:leading-tight [@media(orientation:landscape)_and_(max-height:520px)_and_(max-width:700px)]:whitespace-normal [@media(orientation:landscape)_and_(max-height:520px)_and_(max-width:700px)]:leading-tight" style={{color:battleModeInfo(runMode).color,borderColor:`${battleModeInfo(runMode).color}66`,backgroundColor:'rgba(0,0,0,.35)'}}>{extremeRun?<><span className="whitespace-nowrap">極限チャレンジ</span> / <span className="whitespace-nowrap">{extremeDifficulty}</span></>:isRaidJackMode(runMode)?<><span className="whitespace-nowrap">{battleModeInfo(runMode).short}</span> / <span className="whitespace-nowrap">{enemy?.name||''}</span></>:<><span className="whitespace-nowrap">{battleModeInfo(runMode).short}</span> / <span className="whitespace-nowrap">{QUICK_DIFFICULTY_SETTINGS[safeDifficulty]?.label||safeDifficulty}</span></>}</span></div>
+              WAVE を 10px にした(API 総点検③ r1123-006)ので、横の小さい画面(左の列が約330px)も同じく2行に */}<span className="min-w-0 overflow-hidden text-ellipsis text-[10px] font-black px-1 py-0.5 rounded border whitespace-nowrap max-[389px]:px-0.5 max-[389px]:tracking-[-0.04em] max-[389px]:whitespace-normal max-[389px]:leading-tight [@media(orientation:landscape)_and_(max-height:520px)_and_(max-width:700px)]:whitespace-normal [@media(orientation:landscape)_and_(max-height:520px)_and_(max-width:700px)]:leading-tight" style={{color:battleModeInfo(runMode).color,borderColor:`${battleModeInfo(runMode).color}66`,backgroundColor:'rgba(0,0,0,.35)'}}>{extremeRun?<><span className="whitespace-nowrap">極限チャレンジ</span> / <span className="whitespace-nowrap">{extremeDifficulty}</span></>:isRaidJackMode(runMode)?<span className="whitespace-nowrap">{battleModeInfo(runMode).short}</span>:<><span className="whitespace-nowrap">{battleModeInfo(runMode).short}</span> / <span className="whitespace-nowrap">{QUICK_DIFFICULTY_SETTINGS[safeDifficulty]?.label||safeDifficulty}</span></>}</span></div>
           <div data-battle-metrics className="shrink-0 flex items-center gap-1 px-1 leading-none">
             <div data-battle-turn className="flex flex-col items-center justify-center whitespace-nowrap font-black text-blue-400"><span className="flex items-center gap-0.5 text-[10px] tracking-wide"><Timer size={7}/>TURN</span><span className="mt-0.5 text-[10px] font-mono">{turnCount}/20</span></div>
             {!isQuickMode(runMode)&&<div data-battle-score className="flex min-w-[64px] flex-col items-end justify-center whitespace-nowrap font-mono font-black text-amber-500"><span className="flex items-center gap-0.5 text-[10px] tracking-wide"><Award size={7}/>SCORE</span><span data-battle-score-value className="mt-0.5 text-[10px] tabular-nums">{score.toLocaleString()}</span></div>}
@@ -2697,11 +2732,11 @@ function BattleScreen({
         {(()=>{const rule=specialRuleDifficultyForRun(runMode,difficulty,extremeRunRef.current,extremeDifficulty);return [NIGHTMARE_SETTING.id,CHAOS_SETTING.id].includes(rule)&&<div data-extreme-battle-status={rule} className="shrink-0 grid grid-cols-4 items-center gap-1 border-b border-fuchsia-500/30 bg-purple-950/80 px-2 py-1 text-[10px] font-black leading-none text-purple-100"><span className="text-amber-300">{rule}</span>{extremeSpecialRuleLines(rule).map(([label,value])=><span key={label} className="text-center whitespace-nowrap">{label} {value}</span>)}</div>;})()}
         {enemy&&(
           <div data-enemy-bar className={`shrink-0 bg-slate-950/95 border-b border-red-900/40 px-4 py-1 z-[6400] shadow-[0_4px_12px_rgba(0,0,0,0.6)]${battleTutorialSpotClass('enemyBar')}`}>
-            <div className="flex justify-between items-center text-[11px] font-black italic uppercase tracking-tighter mb-0.5">
-              <span className={`flex min-w-0 flex-wrap items-center gap-x-1 gap-y-0.5 leading-none ${wave===10?'text-red-500 animate-pulse':'text-slate-200'}`}><Skull size={11} className="shrink-0"/>{/* 斜体の最後の字の傾きが truncate の枠で欠ける(「ディノ」の「ノ」)ので右に少し余白 */}<span className="max-w-[34vw] truncate pr-[3px]">{enemy.name}</span>{infernoShellView?.boss&&<span data-inferno-boss-name className="hidden shrink-0 rounded-full bg-gradient-to-r from-yellow-300 to-amber-500 px-1.5 py-[1px] text-[9px] font-black not-italic tracking-wider text-amber-950 shadow-[0_0_8px_#f59e0b] [@media(max-height:640px)]:inline [@media(orientation:landscape)_and_(max-height:520px)]:inline">BOSS</span>}<span className={`shrink-0 px-1.5 py-0.5 rounded-full text-[10px] text-white font-bold border ${RANGE_STYLES[enemyDist].bg} ${RANGE_STYLES[enemyDist].border}`}>{RANGE_LABELS[enemyDist]}</span>{Array.isArray(enemyDebuffs)&&enemyDebuffs.length>0&&<button type="button" data-enemy-debuffs={enemyDebuffs.length} aria-expanded={enemyDebuffOpen} aria-label={`敵の状態 ${enemyDebuffs.map(d=>`${d.label} ${d.value}`).join('、')}（押すと詳細）`} onClick={()=>setEnemyDebuffOpen(v=>!v)} className="mh-hit-expand relative shrink-0 inline-flex items-center gap-1 rounded-full border border-white/25 bg-black/60 px-1.5 py-0.5 text-[10px] not-italic font-black leading-none tracking-normal normal-case text-slate-100 active:scale-95">{enemyDebuffs.map(d=>(<span key={d.key} data-enemy-debuff={d.key} aria-label={`${d.label} ${d.value}`} className={`inline-flex items-center gap-px ${d.tone.split(' ')[0]}`}><span aria-hidden="true">{d.mark}</span>{d.short?<span className="font-mono">{d.short}</span>:null}</span>))}<span aria-hidden="true" className="text-slate-300">{enemyDebuffOpen?'▲':'▼'}</span></button>}</span>
+            <div className="flex justify-between items-center text-[13px] font-black italic uppercase tracking-tighter mb-0.5">
+              <span className={`flex min-w-0 flex-wrap items-center gap-x-1 gap-y-0.5 leading-none ${wave===10?'text-red-500 animate-pulse':'text-slate-200'}`}><Skull size={13} className="shrink-0"/>{/* 斜体の最後の字の傾きが truncate の枠で欠ける(「ディノ」の「ノ」)ので右に少し余白 */}<span className="max-w-[34vw] truncate pr-[3px]">{enemy.name}</span>{infernoShellView?.boss&&<span data-inferno-boss-name className="hidden shrink-0 rounded-full bg-gradient-to-r from-yellow-300 to-amber-500 px-1.5 py-[1px] text-[9px] font-black not-italic tracking-wider text-amber-950 shadow-[0_0_8px_#f59e0b] [@media(max-height:640px)]:inline [@media(orientation:landscape)_and_(max-height:520px)]:inline">BOSS</span>}<span className={`shrink-0 px-1.5 py-0.5 rounded-full text-[10px] text-white font-bold border ${RANGE_STYLES[enemyDist].bg} ${RANGE_STYLES[enemyDist].border}`}>{RANGE_LABELS[enemyDist]}</span>{Array.isArray(enemyDebuffs)&&enemyDebuffs.length>0&&<button type="button" data-enemy-debuffs={enemyDebuffs.length} aria-expanded={enemyDebuffOpen} aria-label={`敵の状態 ${enemyDebuffs.map(d=>`${d.label} ${d.value}`).join('、')}（押すと詳細）`} onClick={()=>setEnemyDebuffOpen(v=>!v)} className="mh-hit-expand relative shrink-0 inline-flex items-center gap-1 rounded-full border border-white/25 bg-black/60 px-1.5 py-0.5 text-[10px] not-italic font-black leading-none tracking-normal normal-case text-slate-100 active:scale-95">{enemyDebuffs.map(d=>(<span key={d.key} data-enemy-debuff={d.key} aria-label={`${d.label} ${d.value}`} className={`inline-flex items-center gap-px ${d.tone.split(' ')[0]}`}><span aria-hidden="true">{d.mark}</span>{d.short?<span className="font-mono">{d.short}</span>:null}</span>))}<span aria-hidden="true" className="text-slate-300">{enemyDebuffOpen?'▲':'▼'}</span></button>}</span>
               {/* ★敵に重なってかかっている状態(水牢・氷結・咆哮)を「マーク×数」で常に出す(2026-10-12 社長の依頼)。
                   敵の絵の隅は、技名の帯・次の行動の札と重なり、横持ちでは絵ごと隠れるので、どの画面でも見えるライフの帯の右端(数字の左)に置く */}
-              <span className="flex shrink-0 items-center gap-1"><BattleStackMarks counts={enemyStackCounts} side="enemy" className="mh-stack-marks-enemy"/><span className="text-red-500 flex items-center gap-1 font-mono drop-shadow-[0_1px_3px_rgba(0,0,0,1)]">{Math.max(0,enemy.hp).toLocaleString()} / {enemy.maxHp.toLocaleString()}</span></span>
+              <span className="flex shrink-0 items-center gap-1"><BattleStackMarks counts={enemyStackCounts} side="enemy" className="mh-stack-marks-enemy"/><span data-enemy-hp-text className="text-red-400 flex items-baseline font-mono tabular-nums drop-shadow-[0_1px_3px_rgba(0,0,0,1)]">{Math.max(0,enemy.hp).toLocaleString()}<span className={`whitespace-pre text-[10px] text-red-300/80${enemy.maxHp>=1000000?' max-[359px]:hidden':''}`}> / {enemy.maxHp.toLocaleString()}</span></span></span>
             </div>
             {/* 敵のライフ(2026-09-22 ユーザー指示「全体的に安っぽい作りをなんとかしたい」)。
                 ★細い線だったものを、ガラスの筒に色が入っているように見せる。
@@ -2723,14 +2758,15 @@ function BattleScreen({
                 </div>))}
               </div>
             )}
+            {(raidGrowth||raidXmasChain)&&(
+            <div data-raid-status-row className="mt-1 flex w-full min-w-0 items-stretch gap-1 not-italic normal-case tracking-normal">
             {raidGrowth&&(
-              <button type="button" data-raid-growth-chip onClick={()=>setRaidGrowthOpen(true)} aria-label="レイドバトルのターンごとの強化の内訳を開く"
-                className="mt-1 flex w-full min-w-0 items-center gap-1.5 max-[359px]:gap-1 overflow-hidden whitespace-nowrap rounded-md border border-emerald-400/40 bg-emerald-950/50 px-1.5 max-[359px]:px-1 py-0.5 text-[9px] max-[359px]:text-[8px] font-black leading-tight text-emerald-100 active:scale-[.99]">
-                <span className="shrink-0 text-emerald-300">⬆ 強化</span>
-                <span className="shrink-0">全ステ <b className="text-emerald-200">+{raidGrowth.statPct}%</b></span>
-                <span className="shrink-0 text-amber-200">技・アシカ {raidGrowth.levelUps}/{raidGrowth.levelUpMax}</span>
-                <span className="min-w-0 flex-1 truncate text-right text-slate-300">{raidGrowth.nextLevelUpTurn?`次の技強化 ${raidGrowth.nextLevelUpTurn}ターン目`:'技強化は出そろった'}</span>
-                <span className="shrink-0 text-slate-400">詳細›</span>
+              <button type="button" data-raid-growth-chip onClick={()=>setRaidGrowthOpen(true)} aria-label={`レイドバトルのターンごとの強化の内訳を開く。全ステータス +${raidGrowth.statPct}%、技・アシカ ${raidGrowth.levelUps}/${raidGrowth.levelUpMax}`}
+                className="flex min-h-[24px] min-w-0 flex-1 items-center gap-1.5 max-[359px]:gap-1 overflow-hidden whitespace-nowrap rounded-lg border border-emerald-400/50 bg-emerald-950/60 px-2 max-[359px]:px-1.5 text-[11px] max-[359px]:text-[10px] font-black leading-none text-emerald-100 active:translate-y-px">
+                <span className="shrink-0 text-emerald-300">強化</span>
+                <b className="shrink-0 text-[13px] max-[359px]:text-[11px] tabular-nums text-white">+{raidGrowth.statPct}%</b>
+                <span className="shrink-0 tabular-nums text-amber-200">技 {raidGrowth.levelUps}/{raidGrowth.levelUpMax}</span>
+                <ChevronRight size={12} className="ml-auto shrink-0 text-emerald-300/80" aria-hidden="true"/>
               </button>
             )}
             {/* 黒いサンタのレイドバトルの連携(r1129 レイド 追記3)。違う味方・違う種類の技でつなぐと1段上がり、与えるダメージが伸びる。
@@ -2738,14 +2774,15 @@ function BattleScreen({
             {raidXmasChain&&(
               <div key={`raid-xmas-chain-${raidXmasChain.pulse||0}`} data-raid-xmas-chain={raidXmasChain.stage} data-raid-xmas-chain-anim={raidXmasChain.pulse>0&&raidXmasChain.dir?raidXmasChain.dir:undefined}
                 aria-label={`連携 ${raidXmasChain.stage}段。与えるダメージ ${raidXmasChain.mult.toFixed(2)}倍`}
-                className={`relative mt-1 flex w-full min-w-0 items-center gap-1.5 max-[359px]:gap-1 overflow-hidden whitespace-nowrap rounded-md border px-1.5 max-[359px]:px-1 py-0.5 text-[9px] max-[359px]:text-[8px] font-black leading-tight not-italic normal-case tracking-normal ${raidXmasChain.stage>=raidXmasChain.max?'border-amber-300/70 bg-amber-950/60 text-amber-50':raidXmasChain.stage>0?'border-sky-300/60 bg-sky-950/60 text-sky-50':'border-white/15 bg-slate-950/50 text-slate-200'}`}>
+                className={`relative flex min-h-[24px] min-w-0 flex-1 items-center gap-1.5 max-[359px]:gap-1 overflow-hidden whitespace-nowrap rounded-lg border px-2 max-[359px]:px-1.5 text-[11px] max-[359px]:text-[10px] font-black leading-none ${raidXmasChain.stage>=raidXmasChain.max?'border-amber-300/70 bg-amber-950/60 text-amber-50':raidXmasChain.stage>0?'border-sky-300/60 bg-sky-950/60 text-sky-50':'border-white/20 bg-slate-950/60 text-slate-200'}`}>
                 <span aria-hidden="true" data-raid-xmas-chain-glow className="pointer-events-none absolute inset-0 opacity-0" style={{background:'linear-gradient(90deg,rgba(56,189,248,0),rgba(125,211,252,.55),rgba(56,189,248,0))'}}></span>
-                <span className="relative shrink-0 text-sky-300">🔗 連携</span>
-                <span className="relative shrink-0"><b className={raidXmasChain.stage>=raidXmasChain.max?'text-amber-200':'text-sky-100'}>{raidXmasChain.stage}</b>/{raidXmasChain.max}段</span>
-                <span className="relative flex shrink-0 items-center gap-px" aria-hidden="true">{Array.from({length:raidXmasChain.max},(_,i)=>(<i key={i} className={`block h-1.5 w-[3px] rounded-sm ${i<raidXmasChain.stage?(raidXmasChain.stage>=raidXmasChain.max?'bg-amber-300':'bg-sky-300'):'bg-white/15'}`}></i>))}</span>
-                <span className="relative shrink-0 text-amber-200">与ダメ ×{raidXmasChain.mult.toFixed(2)}</span>
-                <span className="relative min-w-0 flex-1 truncate text-right text-slate-300">違う味方・違う技でつなぐ</span>
+                <span className="relative shrink-0 text-sky-300">連携</span>
+                <span className="relative shrink-0 tabular-nums"><b className={`text-[13px] max-[359px]:text-[11px] ${raidXmasChain.stage>=raidXmasChain.max?'text-amber-200':'text-white'}`}>{raidXmasChain.stage}</b>/{raidXmasChain.max}段</span>
+                <span className="relative flex min-w-0 shrink items-center gap-px overflow-hidden max-[359px]:hidden" aria-hidden="true">{Array.from({length:raidXmasChain.max},(_,i)=>(<i key={i} className={`block h-2 w-[2px] shrink-0 rounded-sm ${i<raidXmasChain.stage?(raidXmasChain.stage>=raidXmasChain.max?'bg-amber-300':'bg-sky-300'):'bg-white/20'}`}></i>))}</span>
+                <span className="relative ml-auto shrink-0 tabular-nums text-amber-200">×{raidXmasChain.mult.toFixed(2)}</span>
               </div>
+            )}
+            </div>
             )}
           </div>
         )}
@@ -2767,6 +2804,7 @@ function BattleScreen({
                 <div className="rounded-lg bg-slate-900 px-2 py-1.5"><dt className="font-black text-sky-200">自動回復</dt><dd>1ターンごとに +1.5%。いまは<b className="text-white"> ライフ {raidGrowth.lifeRate}%・ガッツ {raidGrowth.gutsRate}%</b></dd></div>
                 <div className="rounded-lg bg-slate-900 px-2 py-1.5"><dt className="font-black text-amber-200">固有技・アシカ</dt><dd>{RAID_JACK_LEVEL_UP_TURNS.join('・')}ターン目に、編成全員の固有技が{RAID_JACK_UNIQUE_LEVEL_STEP}段階ずつアップ(アシカは{RAID_JACK_LEVEL_UP_TURNS.slice(0,RAID_JACK_TEACHING_MAX_LEVEL).join('・')}ターン目に1段階ずつ・最大{RAID_JACK_TEACHING_MAX_LEVEL}段階)。<b className="text-white"> {raidGrowth.levelUps}/{raidGrowth.levelUpMax}回</b>済み{raidGrowth.nextLevelUpTurn?`(次は${raidGrowth.nextLevelUpTurn}ターン目)`:'(これで最後)'}</dd></div>
                 <div className="rounded-lg bg-slate-900 px-2 py-1.5"><dt className="font-black text-rose-200">EXスキル</dt><dd>持っている味方ごとに2回まで</dd></div>
+                {raidXmasChain&&<div data-raid-growth-chain-note className="rounded-lg bg-slate-900 px-2 py-1.5"><dt className="font-black text-sky-200">連携</dt><dd>違う味方・違う種類の技でつなぐと1段アップ。いまは<b className="text-white"> {raidXmasChain.stage}/{raidXmasChain.max}段・与えるダメージ ×{raidXmasChain.mult.toFixed(2)}</b></dd></div>}
               </dl>
               <button type="button" data-raid-growth-close onClick={()=>setRaidGrowthOpen(false)} className="mt-2 min-h-[40px] w-full rounded-xl border border-white/20 bg-slate-800 text-[12px] font-black text-white active:scale-95">閉じる</button>
             </div>
@@ -2885,19 +2923,19 @@ function BattleScreen({
             const intentTitle=enemyIntent.type==='CHARGE'&&enemyIntent.category?enemyIntent.category:enemyIntent.label;
             return (
               <div data-enemy-intent
-                className={`absolute right-2 bottom-1 z-[45] w-[100px] rounded-xl border px-1.5 py-1 shadow-lg animate-pulse [@media(max-height:640px)]:grid [@media(max-height:640px)]:w-[112px] [@media(max-height:640px)]:grid-cols-[minmax(0,1fr)_auto] [@media(max-height:640px)]:items-center [@media(max-height:640px)]:gap-x-1 [@media(max-height:640px)]:py-0.5${battleTutorialSpotClass('enemyIntent')} ${focusedCard&&!tacticsNewLayout?'invisible':'visible'} ${tone}`}>
+                className={`absolute right-2 bottom-1 z-[45] w-[112px] rounded-xl border-2 px-2 py-1 shadow-lg [@media(max-height:640px)]:grid [@media(max-height:640px)]:w-[136px] [@media(max-height:640px)]:grid-cols-[minmax(0,1fr)_auto] [@media(max-height:640px)]:items-center [@media(max-height:640px)]:gap-x-1 [@media(max-height:640px)]:py-0.5${battleTutorialSpotClass('enemyIntent')} ${focusedCard&&!tacticsNewLayout?'invisible':'visible'} ${tone}`}>
                 {/* 背の低い画面(高さ640以下)は舞台が低いので、ダメージの数字を右の列へ移して3行ぶんの高さに収める(2026-10-20 改善部 M2) */}
                 {/* INFERNOで必殺技が連撃になっているとき、札の角に「×2連撃」の小さな印(何連撃かを札の名前には書かない決まりのまま、札の外側に出す) */}
                 {enemyIntent.type==='SPECIAL'&&infernoShellView?.total>0&&extremeLayerRushHits(infernoShellRule,wave,infernoShellView.broken)>1?<span data-inferno-rush-chip className="pointer-events-none absolute -left-2 -top-2.5 z-[2] whitespace-nowrap rounded-full border border-fuchsia-300 bg-purple-800 px-1.5 py-[1px] text-[10px] font-black leading-tight text-white shadow-[0_0_10px_#c026d3]">×{extremeLayerRushHits(infernoShellRule,wave,infernoShellView.broken)}連撃</span>:null}
-                <div className="text-[10px] font-black leading-tight opacity-80 [@media(max-height:640px)]:col-start-1">次の行動</div>
+                <div className="text-[10px] font-black leading-tight [@media(max-height:640px)]:col-start-1">次の行動</div>
                 {/* 背の低い画面は1行。「カボチャ…」と切らず、札の幅に合わせて字を縮める(2026-10-27 レイドの見回り) */}
-                <div className="mt-0.5 text-[11px] font-black leading-tight [@media(max-height:640px)]:col-start-1 [@media(max-height:640px)]:min-w-0 [@media(max-height:640px)]:overflow-hidden [@media(max-height:640px)]:whitespace-nowrap [@media(max-height:640px)]:[container-type:inline-size]"><span className="block [@media(max-height:640px)]:[font-size:var(--mh-intent-fit)]" style={{'--mh-intent-fit':`min(11px, calc(100cqw / ${[...String(intentTitle||'')].length+0.3}))`}}>{intentTitle}</span></div>
-                {aimedName?<div className="mt-0.5 truncate text-[10px] font-bold leading-tight opacity-90 [@media(max-height:640px)]:col-start-1">狙い {aimedName}</div>:null}
+                <div className="mt-0.5 text-[13px] [@media(max-height:640px)]:text-[11px] font-black leading-tight text-white [@media(max-height:640px)]:col-start-1 [@media(max-height:640px)]:min-w-0 [@media(max-height:640px)]:overflow-hidden [@media(max-height:640px)]:whitespace-nowrap [@media(max-height:640px)]:[container-type:inline-size]"><span className="block [@media(max-height:640px)]:[font-size:var(--mh-intent-fit)]" style={{'--mh-intent-fit':`min(11px, calc(100cqw / ${[...String(intentTitle||'')].length+0.3}))`}}>{intentTitle}</span></div>
+                {aimedName?<div className="mt-0.5 truncate text-[10px] font-bold leading-tight text-white/90 [@media(max-height:640px)]:col-start-1">狙い {aimedName}</div>:null}
                 {enemyIntent.type==='CONFUSED'?<div data-enemy-confused className="mt-0.5 text-[10px] font-bold leading-tight opacity-90">動けない・会心確定</div>:null}
                 {rawDmg>0&&showPlannedInBubble&&plannedText?(
                   <div className="mt-1 rounded bg-black/55 px-1 py-1 text-center leading-none [@media(max-height:640px)]:col-start-2 [@media(max-height:640px)]:row-span-3 [@media(max-height:640px)]:row-start-1 [@media(max-height:640px)]:mt-0">
-                    <div className="text-[12px] font-black tabular-nums">{plannedTotalText}</div>
-                    {plannedHit.parts.length>1?<div className="mt-0.5 text-[9px] font-bold tabular-nums text-white/80">{plannedText}</div>:null}
+                    <div className="text-[13px] font-black tabular-nums text-white">{plannedTotalText}</div>
+                    {plannedHit.parts.length>1?<div className="mt-0.5 text-[10px] font-bold tabular-nums text-white/80">{plannedText}</div>:null}
                   </div>
                 ):null}
                 {regenHeal>0?(
@@ -3319,8 +3357,8 @@ function BattleScreen({
                       {chips.map(c=>(<div key={c.key} className={`text-[11px] font-black bg-black/60 px-2 py-0.5 rounded border flex items-center gap-1 shadow-lg ${c.tone}${c.pulse?' animate-pulse':''}${c.glow?` ${c.glow}`:''}`}>{c.mark} {c.label}{c.value?` ${c.value}`:''}</div>))}
                     </div>
                   ):(
-                    <div data-battle-buff-icons className="flex-1 min-w-0 flex items-center gap-1 overflow-x-auto scrollbar-hide">
-                      {chips.map(c=>(<div key={c.key} aria-label={`${c.label}${c.value?` ${c.value}`:''}`} title={`${c.label}${c.value?` ${c.value}`:''}`} className={`shrink-0 text-[10px] font-black bg-black/60 px-1.5 py-0.5 rounded-full border flex items-center gap-0.5 leading-none ${c.tone}${c.pulse?' animate-pulse':''}${c.glow?` ${c.glow}`:''}`}>{c.mark}{c.short?<span>{c.short}</span>:null}</div>))}
+                    <div data-battle-buff-icons className="flex-1 min-w-0 flex items-center gap-1 overflow-x-auto scrollbar-hide" style={chips.length>4?{paddingRight:'14px',WebkitMaskImage:'linear-gradient(90deg,#000 calc(100% - 22px),transparent)',maskImage:'linear-gradient(90deg,#000 calc(100% - 22px),transparent)'}:undefined}>
+                      {chips.map(c=>(<div key={c.key} aria-label={`${c.label}${c.value?` ${c.value}`:''}`} title={`${c.label}${c.value?` ${c.value}`:''}`} className={`shrink-0 min-h-[22px] text-[11px] font-black bg-black/60 px-2 py-0.5 rounded-full border flex items-center gap-0.5 leading-none tabular-nums ${c.tone}${c.pulse?' animate-pulse':''}${c.glow?` ${c.glow}`:''}`}>{c.mark}{c.short?<span>{c.short}</span>:null}</div>))}
                     </div>
                   )}
                   <button type="button" data-battle-buff-toggle={buffDetail?'close':'open'} onClick={()=>setBuffDetail(v=>!v)}
@@ -3717,7 +3755,7 @@ function BattleScreen({
                   {tCopyOnMon&&copyDmgNow>0&&<span className="mt-px flex"><DamagePreviewChip dmg={copyDmgNow} data-ai-copy-damage-preview={copyDmgNow}/></span>}
                 </div>
               </>):null;
-              const hateFlame=Number.isInteger(hatePct)?<span data-tactics-hate={i} data-tactics-hate-pct={hatePct} title="狙われる確率" className={`ml-0.5 shrink-0 rounded px-[2px] py-px text-[8px] font-black leading-none tracking-tighter tabular-nums ${hatePct>=50?'bg-red-950/80 text-red-200':hatePct>=30?'bg-orange-950/70 text-orange-200':'bg-black/50 text-slate-300'}`}><span className="text-[6px] opacity-80">狙</span>{hatePct}%</span>:null;
+              const hateFlame=Number.isInteger(hatePct)?<span data-tactics-hate={i} data-tactics-hate-pct={hatePct} title="狙われる確率" className={`ml-0.5 shrink-0 rounded px-[3px] py-px text-[10px] font-black leading-none tracking-tighter tabular-nums ${hatePct>=50?'bg-red-950/85 text-red-100':hatePct>=30?'bg-orange-950/80 text-orange-100':'bg-black/60 text-slate-200'}`}><span className="mr-px">狙</span>{hatePct}%</span>:null;
               // パンドラの箱: 効いているあいだは、悪魔と天使の2体を1つの枠に並べて出す(ライフ・ガッツ・距離・狙われ方は1体のまま)。
               // 待機アニメ(MonsterIdleArt)は本体の絵のパーツ用なので、2体のときは通さない。カードを切る間は、そのカードの側(1枚目=悪魔・2枚目以降=天使)が前に出て、もう片方は暗くなる。染色は本体用なので2体には掛けない
               const pandoraForm = s && s.id === 'Pandora' ? (tacticsPandoraForms && tacticsPandoraForms[i]) : null;
@@ -3769,7 +3807,7 @@ function BattleScreen({
                   style={{'--ex-c1':battleCutinThemeOf(tacticsExCutin).c1,'--ex-c2':battleCutinThemeOf(tacticsExCutin).c2,...(tacticsExCutin.ms?{animationDuration:`${tacticsExCutin.ms}ms`}:{})}}><i/><i/></span>}
                 {/* ★貯まった数(クッキー・黒音符など)を「マーク×数」で常に出す(2026-10-12 社長の依頼)。タクティクスの枠は絵の左下、ほかのモードの縦長の枠は名前の帯のすぐ下(下の端は間合いの札がある) */}
                 {/* ★クラシックなど縦長の枠は、下の縦積みの欄(data-tactics-slot-marks)の先頭へ入れる(予測ダメージ・置いたカードと重ならない。2026-10-13) */}
-                {tacticsNewLayout&&slotExEffects&&<ExEffectChips items={slotExEffects} compact className="absolute left-[2px] bottom-[22px] z-[62] max-w-[calc(40%-2px)]"/>}
+                {tacticsNewLayout&&slotExEffects&&<ExEffectChips items={slotExEffects} compact fold={(slotAimHit||previewDmg>0||previewGuard>0)?slotAssignedCards.length>2:slotAssignedCards.length>4} className="absolute left-[40%] right-1 bottom-[36px] z-[62] justify-end overflow-hidden pl-1"/>}
                 {tacticsNewLayout&&!slotExEffects&&<BattleStackMarks counts={allyStackCounts[i]} side="ally" full={SWEET_STACK_MAX} className="mh-stack-marks-ally"/>}
                 {/* モンスターごとの演出(ゴーストの分身・スネグーラチカのプレゼント・剣士モッチーの型)。タクティクスの枠だけ・軽量表示では出さない */}
                 {tacticsNewLayout&&!ecoBattleView&&!liteBattleView&&typeof tacticsSlotCountersAt==='function'&&<BattleMonsterFx fx={debugStackMarks&&debugStackMarks.fx&&debugStackMarks.fx[i]?debugStackMarks.fx[i]:tacticsSlotCountersAt(i)} imgSrc={s?.imgUrl} monId={s?.id} stacks={allyStackCounts[i]} calm={battleFx.idleMotion==='OFF'}/>}
@@ -3798,7 +3836,7 @@ function BattleScreen({
                 {tacticsNewLayout&&(previewDmg>0||previewGuard>0||copySlotDmg>0||slotAimHit||hateFlame)&&(<div data-tactics-slot-top-row className="absolute left-1 right-1.5 top-[20px] z-[63] flex h-[13px] items-center gap-1 pointer-events-none">
                   {hateFlame}
                   {(previewDmg>0||previewGuard>0||copySlotDmg>0)&&<div data-tactics-image-previews className="flex shrink-0 items-center gap-0.5">{previewDmg>0&&<DamagePreviewChip dmg={previewDmg} pending={isPendingPreview} halved={isPendingHalved} data-tactics-damage-preview={previewDmg}/>}{copySlotDmg>0&&<DamagePreviewChip dmg={copySlotDmg} data-ai-copy-damage-preview={copySlotDmg}/>}{previewGuard>0&&<span data-tactics-guard-preview={previewGuard} className="rounded bg-emerald-600 px-1 py-0.5 text-[8px] font-black leading-none text-white shadow ring-1 ring-emerald-200">{isPendingGuardHalved?'½':''}守{previewGuard}</span>}</div>}
-                  <div className="flex min-w-0 flex-1 justify-end">{slotAimHit&&<span data-tactics-aimed-damage={slotAimHit.taken} data-tactics-aimed-parts={slotAimHit.parts.length>1?slotAimHit.parts.join('/'):undefined} className="inline-flex h-[13px] max-w-full min-w-0 items-center gap-0.5 overflow-hidden whitespace-nowrap rounded border border-red-300 bg-red-950 px-1 text-[9px] font-black leading-none text-red-100 shadow"><span className="shrink-0">🎯{slotAimHit.taken>0?`-${tacticsAimNum(slotAimHit.taken)}`:''}</span>{slotAimHit.parts.length>1?<span className="min-w-0 truncate text-[7px] font-bold text-red-200/85">{tacticsAimParts(slotAimHit.parts,tacticsAimNum(slotAimHit.taken))}</span>:null}</span>}</div>
+                  <div className="flex min-w-0 flex-1 justify-end">{slotAimHit&&<span data-tactics-aimed-damage={slotAimHit.taken} data-tactics-aimed-parts={slotAimHit.parts.length>1?slotAimHit.parts.join('/'):undefined} className="inline-flex h-[13px] max-w-full min-w-0 items-center gap-0.5 overflow-hidden whitespace-nowrap rounded border border-red-300 bg-red-950 px-1 text-[10px] font-black leading-none text-red-100 shadow"><span className="shrink-0">🎯{slotAimHit.taken>0?`-${tacticsAimNum(slotAimHit.taken)}`:''}</span>{slotAimHit.parts.length>1?<span className="min-w-0 truncate text-[7px] font-bold text-red-200/85">{tacticsAimParts(slotAimHit.parts,tacticsAimNum(slotAimHit.taken))}</span>:null}</span>}</div>
                 </div>)}
                 {copyChip}
                 {/* 効果の光。吹き出しが出るたびに key が変わるので、同じ効果が続いても毎回光り直す。
@@ -3870,7 +3908,7 @@ function BattleScreen({
                     「勇者モン選択時だけ効く特性」が効いているのか判断できないため */}
                 {/* 縁を回る光。回すのは中の大きな光の輪(transform)だけにして、塗りを毎コマ描き直さない(70-bootstrap の data-slot-ring) */}
                 {tacticsNewLayout&&<i aria-hidden="true" data-slot-ring/>}
-                <div data-slot-head={tacticsNewLayout?i:undefined} className={`${tacticsNewLayout?'col-span-2 row-start-1 h-[18px] justify-start gap-0.5 pr-1 backdrop-blur-sm':'h-[18px] justify-center'} shrink-0 flex items-center px-1 border-b z-20 ${isHeroSlotMon(s)?'bg-amber-400/10 border-amber-200/20':'bg-white/[.025] border-white/[.055]'}`}>{tacticsNewLayout&&<span className={`mr-1 shrink-0 rounded px-1 py-0.5 text-[8px] font-black leading-none ${RANGE_STYLES[i].labelBg}`}>{RANGE_LABELS[i]}</span>}{isHeroSlotMon(s)&&<Crown size={8} className="shrink-0 mr-0.5 text-amber-300"/>}<span className={`min-w-0 flex-1 overflow-hidden whitespace-nowrap font-black uppercase leading-none [container-type:inline-size] ${tacticsNewLayout?'':'text-center'} ${isHeroSlotMon(s)?'text-amber-100':'text-white'}`}><span className="block" style={{fontSize:`min(10px, calc(100cqw / ${[...String(s?.name||'---')].length+0.3}))`}}>{s?.name||'---'}</span></span>{hateFlame&&!tacticsNewLayout&&hateFlame}{assignedCount>0&&!tacticsNewLayout&&<span className="ml-1 text-[10px] font-black text-indigo-300">×{assignedCount}</span>}{slotBuffMarks.map(mark=>(<span key={mark.text} data-tactics-slot-buff={mark.text} className={`ml-1 shrink-0 text-[8px] font-black leading-none ${mark.cls}`}>{mark.text}</span>))}{tacticsNewLayout&&slotExInfo&&(<span data-slot-head-right className="ml-auto flex shrink-0 items-center gap-0.5 pl-0.5">{slotExInfo&&(<span data-tactics-ex-mark={i} data-tactics-ex-state={slotExInfo.badge.text} className={`max-w-[80px] truncate rounded px-1 py-0.5 text-[8px] font-black leading-none ${slotExInfo.badge.active?'bg-fuchsia-600 text-white ring-1 ring-fuchsia-200':'bg-black/70 text-fuchsia-200 ring-1 ring-fuchsia-400/60'}`}>EX{slotExInfo.badge.text!=='EX'?` ${slotExInfo.badge.text}`:(slotExInfo.badge.uses!=null?`×${slotExInfo.badge.uses}`:'')}</span>)}</span>)}</div>
+                <div data-slot-head={tacticsNewLayout?i:undefined} className={`${tacticsNewLayout?'col-span-2 row-start-1 h-[18px] justify-start gap-0.5 pr-1 backdrop-blur-sm':'h-[18px] justify-center'} shrink-0 flex items-center px-1 border-b z-20 ${isHeroSlotMon(s)?'bg-amber-400/10 border-amber-200/20':'bg-white/[.025] border-white/[.055]'}`}>{tacticsNewLayout&&<span className={`mr-1 shrink-0 rounded px-1 py-0.5 text-[10px] font-black leading-none ${RANGE_STYLES[i].labelBg}`}>{RANGE_LABELS[i]}</span>}{isHeroSlotMon(s)&&<Crown size={tacticsNewLayout?10:8} className="shrink-0 mr-0.5 text-amber-300"/>}<span className={`min-w-0 flex-1 overflow-hidden whitespace-nowrap font-black uppercase leading-none [container-type:inline-size] ${tacticsNewLayout?'':'text-center'} ${isHeroSlotMon(s)?'text-amber-100':'text-white'}`}><span className="block" style={{fontSize:`min(${tacticsNewLayout?12:10}px, calc(100cqw / ${[...String(s?.name||'---')].length+0.3}))`}}>{s?.name||'---'}</span></span>{hateFlame&&!tacticsNewLayout&&hateFlame}{assignedCount>0&&!tacticsNewLayout&&<span className="ml-1 text-[10px] font-black text-indigo-300">×{assignedCount}</span>}{slotBuffMarks.map(mark=>(<span key={mark.text} data-tactics-slot-buff={mark.text} className={`ml-1 shrink-0 ${tacticsNewLayout?'text-[10px]':'text-[8px]'} font-black leading-none ${mark.cls}`}>{mark.text}</span>))}{tacticsNewLayout&&slotExInfo&&(<span data-slot-head-right className="ml-auto flex shrink-0 items-center gap-0.5 pl-0.5">{slotExInfo&&(<span data-tactics-ex-mark={i} data-tactics-ex-state={slotExInfo.badge.text} className={`max-w-[84px] truncate rounded px-1 py-0.5 text-[10px] [@media(orientation:landscape)_and_(max-height:520px)]:px-0.5 [@media(orientation:landscape)_and_(max-height:520px)]:text-[9px] font-black leading-none ${slotExInfo.badge.active?'bg-fuchsia-600 text-white ring-1 ring-fuchsia-200':'bg-black/70 text-fuchsia-200 ring-1 ring-fuchsia-400/60'}`}>EX{slotExInfo.badge.text!=='EX'?` ${String(slotExInfo.badge.text).replace(/あと(\d+)ターン/,'あと$1')}`:(slotExInfo.badge.uses!=null?`×${slotExInfo.badge.uses}`:'')}</span>)}</span>)}</div>
                 {(()=>{const uOptions=getAvailableUniquesForSlot(s,ownedUniques,i); if(uOptions.length<2) return null; const curKey=activeSlotUniqueKey(slotUniqueChoice,i,s); const curIdx=Math.max(0,uOptions.findIndex(o=>o.key===curKey));
                   return(<div onPointerDown={e=>e.stopPropagation()} onClick={e=>{e.stopPropagation(); if(isBusy||autoBattleRef.current)return; cycleActiveUniqueForSlot(i);}} className={`${tacticsNewLayout?'absolute left-1 top-[20px]':'shrink-0'} z-20 flex items-center justify-center gap-0.5 bg-purple-700/90 border-b border-purple-300/50 py-0.5 active:scale-95${autoBattle?' opacity-40':''}`}>
                     <RefreshCcw size={7} className="text-white"/><span className="text-[10px] font-black text-white leading-none">固有技 {curIdx+1}/{uOptions.length}</span>
@@ -3912,7 +3950,7 @@ function BattleScreen({
                   {/* ★EXスキルの札も同じ縦積みの先頭に入れる。名前の行へ入れると名前が切れる
                       (2026-09-23 ユーザー指摘「名前が切れてる」)。二刀流／片手持ちのような「いまの状態」をここで出す */}
                   {(slotAssignedCards.length>0||previewDmg>0||previewGuard>0||slotAimHit||slotExInfo||(!tacticsNewLayout&&(slotExEffects?slotExEffects.length>0:battleStackMarkItems(allyStackCounts[i]).length>0)))&&(
-                    <div data-tactics-slot-marks className={`${tacticsNewLayout?`absolute left-full w-[150%] overflow-hidden items-stretch justify-start px-1.5 ${(slotAimHit||previewDmg>0||previewGuard>0)?'top-[15px] h-[calc(100%-46px)]':'top-px h-[calc(100%-31px)]'}`:'absolute top-0 left-0 right-0 items-center px-0.5'} flex flex-col gap-px z-[60] pointer-events-none`}>
+                    <div data-tactics-slot-marks className={`${tacticsNewLayout?`absolute left-full w-[150%] overflow-hidden items-stretch justify-start px-1.5 ${(slotAimHit||previewDmg>0||previewGuard>0)?(slotExEffects&&exEffectsShown(slotExEffects).length>0&&slotAssignedCards.length<=2?'top-[15px] h-[calc(100%-64px)]':'top-[15px] h-[calc(100%-49px)]'):(slotExEffects&&exEffectsShown(slotExEffects).length>0&&slotAssignedCards.length<=4?'top-px h-[calc(100%-49px)]':'top-px h-[calc(100%-34px)]')}`:'absolute top-0 left-0 right-0 items-center px-0.5'} flex flex-col gap-px z-[60] pointer-events-none`}>
                       {/* ★置いたカードは2列×3段(2026-09-24 ユーザー指示「ダメージ予測を1番上に置いて、その下に2列3段」
                           「カード×4とかは確かにいらない」)。ガードやアシストカードを足すと1体に5枚まで置けるので、
                           1枚1段ではライフ・ガッツの行まで届いていた。高さはライフの行の上までに切ってある。
@@ -4046,27 +4084,27 @@ function BattleScreen({
                       data-tactics-hp={`${tacticsUnit.hp}/${tacticsUnit.maxHp}`}
                       data-tactics-guts={`${tacticsUnit.guts}/${tacticsUnit.maxGuts}`}
                       data-tactics-downed={tacticsUnit.downed?'true':'false'}
-                      className={`${tacticsNewLayout?`absolute right-0 bottom-[3px] w-[60%] min-w-0 border-l flex flex-col justify-end py-px px-2 gap-0 backdrop-blur-sm`:'shrink-0 border-t px-1'} z-20 border-white/[.06] bg-[linear-gradient(90deg,rgba(8,15,31,.86),rgba(15,23,42,.72))]${battleTutorialSpotClass('tacticsParty')}`}>
+                      className={`${tacticsNewLayout?`absolute right-0 bottom-[3px] w-[60%] min-w-0 border-l flex flex-col justify-end py-px pl-1.5 pr-2 [@media(orientation:landscape)_and_(max-height:520px)]:pl-1 [@media(orientation:landscape)_and_(max-height:520px)]:pr-1.5 gap-0 backdrop-blur-sm`:'shrink-0 border-t px-1'} z-20 border-white/[.06] bg-[linear-gradient(90deg,rgba(8,15,31,.86),rgba(15,23,42,.72))]${battleTutorialSpotClass('tacticsParty')}`}>
                       {/* ★「♥ 500 /500」と左右へ散らしていたのを、ラベルと数値の2つにそろえた
                           (2026-09-22 ユーザー指摘「カードも距離枠も全て安っぽくない？」)。
                           読む順が「何の値か → いくつか」で固定され、4枚並べたときに縦がそろう */}
-                      <div className="flex h-[10px] items-center justify-between leading-none">
+                      <div className={`flex ${tacticsNewLayout?'h-[12px]':'h-[10px]'} items-center justify-between leading-none`}>
                         {/* ★ミルフィーシールド(ドリーミィのEX)の残りは、「ライフ」の文字の代わりに出す。ライフの数字の前に足すと、
                             狭い枠(375幅など)で行に入り切らず折り返して、下の GUTS の行に重なっていた(2026-11-01 タクティクスの点検) */}
                         {Array.isArray(tacticsShields)&&tacticsShields[i]>0
-                          ?<span data-tactics-shield={tacticsShields[i]} className="mr-1 shrink-0 whitespace-nowrap text-[9px] [@media(orientation:landscape)_and_(max-height:520px)]:text-[8px] font-black leading-none text-sky-200">🛡️{tacticsShields[i]}</span>
-                          :<span className="shrink-0 whitespace-nowrap text-[8px] [@media(orientation:landscape)_and_(max-height:520px)]:text-[7px] font-black tracking-wider [@media(orientation:landscape)_and_(max-height:520px)]:tracking-normal text-pink-300">ライフ</span>}
-                        <span className="whitespace-nowrap font-mono leading-none">
-                          <span className="text-[11px] font-black text-white">{tacticsUnit.hp}</span><span className={`text-[8px] [@media(orientation:landscape)_and_(max-height:520px)]:text-[7px] text-slate-400${Array.isArray(tacticsShields)&&tacticsShields[i]>0?' [@media(orientation:landscape)_and_(max-height:520px)]:hidden':''}`}>/{tacticsUnit.maxHp}</span></span>
+                          ?<span data-tactics-shield={tacticsShields[i]} className={`mr-1 shrink-0 whitespace-nowrap ${tacticsNewLayout?'text-[10px]':'text-[9px] [@media(orientation:landscape)_and_(max-height:520px)]:text-[8px]'} font-black leading-none text-sky-200`}>🛡️{tacticsShields[i]}</span>
+                          :<span className={`shrink-0 whitespace-nowrap ${tacticsNewLayout?'text-[10px]':'text-[8px] [@media(orientation:landscape)_and_(max-height:520px)]:text-[7px] tracking-wider [@media(orientation:landscape)_and_(max-height:520px)]:tracking-normal'} font-black text-pink-300`}>ライフ</span>}
+                        <span className={`whitespace-nowrap leading-none ${tacticsNewLayout?'tabular-nums':'font-mono'}`}>
+                          <span className={`${tacticsNewLayout?'text-[13px] [@media(orientation:landscape)_and_(max-height:520px)]:text-[11px]':'text-[11px]'} font-black text-white`}>{tacticsUnit.hp}</span><span data-tactics-hp-max className={`${tacticsNewLayout?`text-[10px] font-bold max-[359px]:sr-only [@media(orientation:landscape)_and_(max-height:520px)]:sr-only${String(tacticsUnit.hp).length+String(tacticsUnit.maxHp).length>8?' sr-only':''}`:'text-[8px] [@media(orientation:landscape)_and_(max-height:520px)]:text-[7px]'} text-slate-400${Array.isArray(tacticsShields)&&tacticsShields[i]>0?' [@media(orientation:landscape)_and_(max-height:520px)]:hidden':''}`}>/{tacticsUnit.maxHp}</span></span>
                       </div>
-                      <div className="relative h-[2px] overflow-hidden rounded-full bg-black/60" style={{boxShadow:'inset 0 1px 2px rgba(0,0,0,.9)'}}>
+                      <div className={`relative ${tacticsNewLayout?'h-[3px]':'h-[2px]'} overflow-hidden rounded-full bg-black/60`} style={{boxShadow:'inset 0 1px 2px rgba(0,0,0,.9)'}}>
                         <div data-tactics-hp-bar className={`h-full w-full origin-left transition-transform duration-1000 ${tacticsUnit.downed?'bg-gradient-to-r from-emerald-500 to-teal-300':'bg-gradient-to-r from-rose-500 to-pink-300'}`} style={{transform:`scaleX(${Math.min(100,Math.max(0,hpPct))/100})`,boxShadow:'0 0 6px rgba(244,114,182,.55)'}}></div>
                         {/* シールドの残りを、ライフの棒の上へ水色の帯で重ねる(最大ライフに対する割合) */}
                         {Array.isArray(tacticsShields)&&tacticsShields[i]>0&&tacticsUnit.maxHp>0&&<div data-tactics-shield-bar className="absolute inset-y-0 left-0 bg-sky-300/80" style={{width:`${Math.min(100,tacticsShields[i]/tacticsUnit.maxHp*100)}%`,boxShadow:'0 0 6px rgba(125,211,252,.8)'}}></div>}
                       </div>
-                      <div className="flex h-[10px] items-center justify-between leading-none">
-                        <span className="shrink-0 whitespace-nowrap text-[8px] [@media(orientation:landscape)_and_(max-height:520px)]:text-[7px] font-black tracking-wider [@media(orientation:landscape)_and_(max-height:520px)]:tracking-normal text-amber-300">GUTS</span>
-                        <span className="font-mono leading-none"><span className="text-[11px] font-black text-white">{tacticsUnit.guts}</span><span className="text-[8px] [@media(orientation:landscape)_and_(max-height:520px)]:text-[7px] text-slate-400">/{tacticsUnit.maxGuts}</span></span>
+                      <div className={`flex ${tacticsNewLayout?'h-[12px]':'h-[10px]'} items-center justify-between leading-none`}>
+                        <span className={`shrink-0 whitespace-nowrap ${tacticsNewLayout?'text-[10px]':'text-[8px] [@media(orientation:landscape)_and_(max-height:520px)]:text-[7px] tracking-wider [@media(orientation:landscape)_and_(max-height:520px)]:tracking-normal'} font-black text-amber-300`}>GUTS</span>
+                        <span className={`whitespace-nowrap leading-none ${tacticsNewLayout?'tabular-nums':'font-mono'}`}><span className={`${tacticsNewLayout?'text-[13px] [@media(orientation:landscape)_and_(max-height:520px)]:text-[11px]':'text-[11px]'} font-black text-white`}>{tacticsUnit.guts}</span><span data-tactics-guts-max className={`${tacticsNewLayout?`text-[10px] font-bold max-[359px]:sr-only [@media(orientation:landscape)_and_(max-height:520px)]:sr-only${String(tacticsUnit.guts).length+String(tacticsUnit.maxGuts).length>8?' sr-only':''}`:'text-[8px] [@media(orientation:landscape)_and_(max-height:520px)]:text-[7px]'} text-slate-400`}>/{tacticsUnit.maxGuts}</span></span>
                       </div>
                       <div className="h-[2px] overflow-hidden rounded-full bg-black/60" style={{boxShadow:'inset 0 1px 2px rgba(0,0,0,.9)'}}>
                         <div data-tactics-guts-bar className="h-full w-full origin-left bg-gradient-to-r from-amber-500 to-yellow-300 transition-transform duration-500" style={{transform:`scaleX(${Math.min(100,Math.max(0,gutsPct))/100})`,boxShadow:'0 0 6px rgba(251,191,36,.55)'}}></div>
@@ -4111,8 +4149,8 @@ function BattleScreen({
           <div className="text-[10px] font-black text-indigo-400 uppercase tracking-[0.08em] mb-1 flex justify-between px-2 items-center gap-1">
             {/* 勇者モンの特性で枚数が増えているときは、その分を王冠付きで出す。
                 「勇者モンに選んだときだけ効く特性」が今効いていることを確かめられるようにする */}
-            <span className={`flex-1 min-w-0 flex flex-wrap items-center gap-x-1 gap-y-0.5${battleTutorialSpotClass('cardCount')}`}>{/* 幅の狭い画面では「ACTION / CARDS」と2行にして、右の VIEW に重ねない(320 で重なっていた。2026-10-27 ジン) */}<span className="whitespace-nowrap max-[389px]:whitespace-normal max-[389px]:leading-tight">Action Cards</span> <span className="shrink-0 bg-white/10 text-white px-2 py-0.5 rounded-full font-mono">{Array.isArray(tacticsUnits)?actionUsed:selectedCards.length}/{cardLimit}</span>{heroCardBonus>0&&<span className="shrink-0 flex items-center gap-0.5 px-1.5 py-0.5 rounded-full bg-amber-500/20 border border-amber-300/40 text-amber-200 whitespace-nowrap"><Crown size={8}/>+{heroCardBonus}</span>}{kikiCardBonus>0&&<span className="shrink-0 px-1.5 py-0.5 rounded-full bg-violet-500/20 border border-violet-300/40 text-violet-200 whitespace-nowrap">応援+1</span>}{soulCoordinationCardBonus>0&&<span data-soul-coordination-bonus className="shrink-0 px-1.5 py-0.5 rounded-full bg-sky-500/20 border border-sky-300/40 text-sky-200 whitespace-nowrap">魂格+1</span>}</span>
-            <div className="flex items-center gap-0.5 shrink-0">
+            <span className={`flex-1 min-w-0 flex flex-wrap items-center gap-x-1 gap-y-0.5${battleTutorialSpotClass('cardCount')}`}>{/* 幅の狭い画面では「ACTION / CARDS」と2行にして、右の VIEW に重ねない(320 で重なっていた。2026-10-27 ジン) */}<span className="shrink-0 text-[11px] normal-case tracking-normal text-slate-300 max-[359px]:hidden">カード</span><span className="sr-only">Action Cards</span> <span data-battle-card-count className="shrink-0 rounded-lg bg-white/10 px-2 max-[359px]:px-1 py-0.5 text-[13px] max-[359px]:text-[11px] tabular-nums text-white">{Array.isArray(tacticsUnits)?actionUsed:selectedCards.length}/{cardLimit}</span>{heroCardBonus>0&&<span className="shrink-0 flex items-center gap-0.5 px-1.5 py-0.5 rounded-full bg-amber-500/20 border border-amber-300/40 text-amber-200 whitespace-nowrap"><Crown size={8}/>+{heroCardBonus}</span>}{kikiCardBonus>0&&<span className="shrink-0 px-1.5 py-0.5 rounded-full bg-violet-500/20 border border-violet-300/40 text-violet-200 whitespace-nowrap">応援+1</span>}{soulCoordinationCardBonus>0&&<span data-soul-coordination-bonus className="shrink-0 px-1.5 py-0.5 rounded-full bg-sky-500/20 border border-sky-300/40 text-sky-200 whitespace-nowrap">魂格+1</span>}</span>
+            <div className="flex items-center gap-1.5 max-[359px]:gap-0.5 shrink-0">
               <button data-battle-view-button onClick={()=>setShowDeckInfo(true)} className={`flex h-8 items-center gap-0.5 px-2 bg-white/[.035] rounded-[10px] border border-white/[.08] shadow-[inset_0_1px_0_rgba(255,255,255,.04)] active:scale-95${battleTutorialSpotClass('deckView')}`}><Layers size={9}/><span className="text-[10px]">VIEW</span></button>
               {/* 緊急回復(2026-09-22 ユーザー指示「緊急回復は手札側の効果だから位置を変えたい」)。
                   ★もとは敵の絵の左に置いていたが、あの列は「敵や自分を見る」入口を並べた場所。

@@ -131,10 +131,11 @@ const check = (name, ok, detail = '') => { console.log(`${ok ? 'OK' : 'NG'}: ${n
     // ターンごとの強化の表示(2026-10-04・ユーザー指示)。1ターン目は +0%、タップで内訳が開く
     await page.locator('[data-raid-growth-chip]').waitFor({ timeout: 30000 }).catch(() => {});
     const chipText = (await page.locator('[data-raid-growth-chip]').first().innerText().catch(() => '')).replace(/\s+/g, ' ');
-    check('A: 敵のライフの下に「強化」の行が出る(全ステ +0%・技・アシカ 0/4・次の技強化 3ターン目)', /全ステ\s*\+0%/.test(chipText) && /0\/4/.test(chipText) && /3ターン目/.test(chipText), chipText);
+    // 2026-12-06(r1206-022 社長「画面がみづらい」): 札は「強化 +0% 技 0/4」だけにし、次の技強化のターンは押した内訳で読む
+    check('A: 敵のライフの下に「強化」の札が出る(強化 +0%・技 0/4)', /強化\s*\+0%/.test(chipText) && /技\s*0\/4/.test(chipText), chipText);
     await page.locator('[data-raid-growth-chip]').first().click().catch(() => {});
     const detailText = await page.locator('[data-raid-growth-detail]').innerText().catch(() => '');
-    check('A: 強化の行をタップすると内訳(全ステータス・自動回復・固有技とアシカ・EXスキル)が開く', /全ステータス/.test(detailText) && /自動回復/.test(detailText) && /固有技・アシカ/.test(detailText) && /EXスキル/.test(detailText) && /2回まで/.test(detailText), detailText.slice(0, 80));
+    check('A: 強化の札をタップすると内訳(全ステータス・自動回復・固有技とアシカ・次は3ターン目・EXスキル)が開く', /全ステータス/.test(detailText) && /自動回復/.test(detailText) && /固有技・アシカ/.test(detailText) && /次は3ターン目/.test(detailText) && /EXスキル/.test(detailText) && /2回まで/.test(detailText), detailText.slice(0, 80));
     if (process.env.RAID_SHOT_DIR) await page.screenshot({ path: `${process.env.RAID_SHOT_DIR}/growth-detail.png` }).catch(() => {});
     await page.locator('[data-raid-growth-close]').click().catch(() => {});
     // 敵の名前は段階の名前、上部のバッジは「レイドバトル / 段階名」(チャレンジ・WAVE・Normal は出さない)
@@ -145,7 +146,8 @@ const check = (name, ok, detail = '') => { console.log(`${ok ? 'OK' : 'NG'}: ${n
       return /レイドバトル/.test(el.textContent) && /VS ジャック男爵/.test(el.textContent) && !/WAVE/.test(el.textContent);
     }));
     check('敵の名前が段階の名前(ジャック男爵)になる', /ジャック男爵/.test(bodyText), bodyText.replace(/\s+/g, ' ').slice(0, 160));
-    check('上部のバッジが「レイドバトル / ジャック男爵」になり、チャレンジ・WAVE は出ない', /レイドバトル\s*\/\s*ジャック男爵/.test(bodyText) && !/チャレンジ\s*\/\s*Normal/.test(bodyText) && !/WAVE\s*1\/10/.test(bodyText));
+    // 2026-12-06(r1206-022): 上部のバッジは「レイドバトル」だけ(敵の名前はすぐ下のライフの帯に出ているので言い直さない)
+    check('上部のバッジが「レイドバトル」になり、チャレンジ・WAVE は出ない', /レイドバトル/.test(await page.locator('[data-battle-header]').innerText()) && !/チャレンジ\s*\/\s*Normal/.test(bodyText) && !/WAVE\s*1\/10/.test(bodyText));
     // 味方のライフ・ガッツは全快からはじまる(GUTS の現在値と上限が同じ)
     const gutsPairs = [...bodyText.matchAll(/GUTS\s*(\d+)\s*\/\s*(\d+)/g)].map((m) => [Number(m[1]), Number(m[2])]);
     check('味方のガッツが全快からはじまる', gutsPairs.length > 0 && gutsPairs.every(([a, b]) => a === b && b > 0), JSON.stringify(gutsPairs));
