@@ -283,48 +283,62 @@ const CardDeckList = ({ db, collection, decks, onBack, onEdit, onPut, onRemove, 
   const [confirmDel, setConfirmDel] = useState(null);
   const col = collection || {};
   const full = decks.decks.length >= CARD_DECK_MAX;
-  const btn = 'mh-button min-h-[40px] rounded-xl text-[12px] font-black active:scale-[.98] disabled:opacity-40';
   const newDeck = () => { Audio_.fgSe.tap(); onEdit({ id: cardNewDeckId(decks.decks, Date.now()), name: `デッキ${decks.decks.length + 1}`, monsters: [], cards: [] }); };
   return (
     <div data-mh-screen data-card-deck-list className={SCREEN_SHELL_CLASS}>
       <ScreenHead title="デッキ編成" accent="text-amber-200" onBack={onBack}/>
       <div className={`${SCREEN_LIST_CLASS} space-y-2 pb-2`}>
-        <p data-card-deck-count={decks.decks.length} className="text-[11px] font-bold text-slate-400">{`デッキ ${decks.decks.length} / ${CARD_DECK_MAX}。★のデッキで対戦します(★のデッキは1番上に出ます)`}</p>
-        {/* ★(使っている)デッキはいちばん上に出す(20まで並ぶと、どれを使っているか探しにくい。2026-10-30)。保存の並びは変えない */}
+        <p data-card-deck-count={decks.decks.length} className="text-[11px] font-bold text-slate-400">{`デッキ ${decks.decks.length} / ${CARD_DECK_MAX}・使用中のデッキで対戦します`}</p>
+        {/* 2026-12-06 束5: 使っているデッキは1番上の大きな札(カードの絵が主役)。ほかのデッキは同じ形の札。
+            ★の字・色の違う小さなボタンの列をやめ、ボタンは薄い板にそろえた(押した先・保存の並びは変えていない) */}
         {[...decks.decks].sort((a, b) => (b.id === decks.active) - (a.id === decks.active)).map((d) => {
           const ready = cardDeckReady(db, d, col);
           const on = d.id === decks.active;
-          return (
-            <div key={d.id} data-card-deck-row={d.id} className={`${SCREEN_PANEL_CLASS} ${on ? 'border-amber-300/70' : ''}`}>
-              <div className="flex items-center gap-2">
-                <div className="flex shrink-0 gap-0.5">{[0, 1, 2].map((i) => { const m = cardMonsterOf(db, d.monsters[i]); return m ? <img key={i} src={CARD_IMG(m.img)} alt={m.name} className="h-[52px] w-[37px] rounded-[4px] object-cover"/> : <div key={i} className="h-[52px] w-[37px] rounded-[4px] border border-dashed border-white/25"/>; })}</div>
-                <div className="min-w-0 flex-1">
-                  <div className="text-[14px] font-black leading-tight text-white" style={JA_LABEL_STYLE}>{on ? '★ ' : ''}{jaWrap(d.name)}</div>
-                  <div className={`text-[11px] font-bold ${ready ? 'text-emerald-300' : 'text-amber-200'}`}>{d.cards.length}/{CARD_BATTLE_DECK_SIZE}枚・{ready ? '対戦に使えます' : 'まだ対戦に使えません'}</div>
-                  {cardDeckDeadCount(db, d) > 0 && <div data-card-deck-dead={d.id} className="text-[11px] font-bold text-amber-200">{`使えないカード ${cardDeckDeadCount(db, d)}枚`}</div>}
-                </div>
+          const dead = cardDeckDeadCount(db, d);
+          const del = <PlateButton thin data-card-deck-del={d.id} disabled={decks.decks.length <= 1} style={{ color: '#fecdd3' }} onClick={() => setConfirmDel(d)}>消す</PlateButton>;
+          const copy = <PlateButton thin data-card-deck-copy={d.id} disabled={full} onClick={() => { Audio_.fgSe.tap(); onPut({ ...d, id: cardNewDeckId(decks.decks, Date.now()), name: `${d.name}のコピー`.slice(0, 20), monsters: d.monsters.slice(), cards: d.cards.slice() }); }}>コピー</PlateButton>;
+          const edit = <PlateButton thin data-card-deck-open={d.id} onClick={() => { Audio_.fgSe.tap(); onEdit(d); }}>組む</PlateButton>;
+          const info = (
+            <div className="min-w-0 flex-1">
+              <div className={`${on ? 'text-[16px]' : 'text-[13px]'} font-black leading-tight text-white`} style={JA_LABEL_STYLE}>{jaWrap(d.name)}</div>
+              <div className={`text-[11px] font-bold ${ready ? 'text-emerald-300' : 'text-amber-200'}`}>{d.cards.length}/{CARD_BATTLE_DECK_SIZE}枚・{on ? (ready ? '対戦に使えます' : 'まだ対戦に使えません') : (ready ? '使えます' : 'まだ使えません')}</div>
+              {dead > 0 && <div data-card-deck-dead={d.id} className="text-[11px] font-bold text-amber-200">{`使えないカード ${dead}枚`}</div>}
+            </div>
+          );
+          if (on) return (
+            <div key={d.id} data-card-deck-row={d.id} className={`${SCREEN_PANEL_CLASS} !border-2 !border-[#fde047]`}>
+              <div className="flex items-start gap-2">
+                {info}
+                {/* 使っているデッキは押せないボタンに見えないよう、ボタンではなく印にする(2026-10-29 社長) */}
+                <span data-card-deck-using={d.id} className="shrink-0 rounded-full bg-[#fde047] px-2 py-0.5 text-[11px] font-black text-slate-950">使用中</span>
               </div>
-              <div className="mt-2 grid grid-cols-4 gap-1">
-                {/* 使っているデッキは押せないボタンに見えたので、ボタンではなく札にする(2026-10-29 社長) */}
-                {on ? <span data-card-deck-using={d.id} className="flex min-h-[40px] items-center justify-center rounded-xl bg-amber-300/15 text-[12px] font-black text-amber-200 ring-1 ring-inset ring-amber-300/60">★ 使用中</span>
-                  : <button type="button" data-card-deck-use={d.id} disabled={!ready} className={`${btn} border border-amber-300/50 bg-amber-900/40 text-amber-100`} onClick={() => { Audio_.fgSe.tap(); onActive(d.id); }}>使う</button>}
-                <button type="button" data-card-deck-open={d.id} className={`${btn} mh-button-primary`} onClick={() => { Audio_.fgSe.tap(); onEdit(d); }}>組む</button>
-                <button type="button" data-card-deck-copy={d.id} disabled={full} className={`${btn} border border-white/20 bg-slate-800`} onClick={() => { Audio_.fgSe.tap(); onPut({ ...d, id: cardNewDeckId(decks.decks, Date.now()), name: `${d.name}のコピー`.slice(0, 20), monsters: d.monsters.slice(), cards: d.cards.slice() }); }}>コピー</button>
-                <button type="button" data-card-deck-del={d.id} disabled={decks.decks.length <= 1} className={`${btn} border border-rose-300/40 bg-rose-950/50 text-rose-100`} onClick={() => setConfirmDel(d)}>消す</button>
+              <div className="mt-2 grid grid-cols-3 gap-2">{[0, 1, 2].map((i) => { const m = cardMonsterOf(db, d.monsters[i]); return m ? <img key={i} src={CARD_IMG(m.img)} alt={m.name} className="aspect-[5/7] w-full rounded-lg object-cover"/> : <div key={i} className="aspect-[5/7] w-full rounded-lg border border-white/15 bg-black/30"/>; })}</div>
+              <div className="mt-2 grid grid-cols-3 gap-2">{edit}{copy}{del}</div>
+            </div>
+          );
+          return (
+            <div key={d.id} data-card-deck-row={d.id} className={SCREEN_PANEL_CLASS}>
+              <div className="flex items-center gap-2">
+                <div className="flex shrink-0 gap-1">{[0, 1, 2].map((i) => { const m = cardMonsterOf(db, d.monsters[i]); return m ? <img key={i} src={CARD_IMG(m.img)} alt={m.name} className="h-[62px] w-[44px] rounded-md object-cover"/> : <div key={i} className="h-[62px] w-[44px] rounded-md border border-white/15 bg-black/30"/>; })}</div>
+                {info}
+              </div>
+              <div className="mt-2 grid grid-cols-4 gap-1.5">
+                <PlateButton thin data-card-deck-use={d.id} disabled={!ready} onClick={() => { Audio_.fgSe.tap(); onActive(d.id); }}>使う</PlateButton>
+                {edit}{copy}{del}
               </div>
             </div>
           );
         })}
         {/* あと何個作れるか(デッキが1つだと真ん中が大きく空いていた。2026-10-29 社長)。押すと新しいデッキを作る。
-            20まで増やしたので、空きは1つだけ出して、残りの数を書く(2026-10-30) */}
+            20まで増やしたので、空きは1つだけ出して、残りの数を書く(2026-10-30)。点線のふちはやめて暗い札に(束5) */}
         {Array.from({ length: Math.min(1, Math.max(0, CARD_DECK_MAX - decks.decks.length)) }, (_, i) => (
-          <button key={`slot${i}`} type="button" data-card-deck-slot={i} onClick={newDeck} className="mh-button flex min-h-[64px] w-full items-center justify-center gap-1.5 rounded-2xl border-2 border-dashed border-white/15 text-[13px] font-black text-slate-400 active:scale-[.99]">
-            <span className="text-[18px]">＋</span>{`新しいデッキを作る(あと${CARD_DECK_MAX - decks.decks.length}個作れます)`}
+          <button key={`slot${i}`} type="button" data-card-deck-slot={i} onClick={newDeck} className="mh-button flex min-h-[56px] w-full items-center justify-center gap-1.5 rounded-2xl border border-white/10 bg-black/30 text-[13px] font-black text-slate-400 active:translate-y-[2px]">
+            <span className="text-[16px]">＋</span>{`あと${CARD_DECK_MAX - decks.decks.length}個作れます`}
           </button>
         ))}
       </div>
       <div className={SCREEN_FOOTER_CLASS}>
-        <button type="button" data-card-deck-new disabled={full} className="mh-button mh-button-primary min-h-[52px] w-full rounded-2xl font-black active:scale-[.98] disabled:opacity-40" onClick={newDeck}>{full ? `デッキは${CARD_DECK_MAX}個までです` : '新しいデッキを作る'}</button>
+        <PlateButton wide data-card-deck-new disabled={full} onClick={newDeck}>{full ? `デッキは${CARD_DECK_MAX}個までです` : '新しいデッキを作る'}</PlateButton>
       </div>
       {confirmDel && <ConfirmSheet title={`「${confirmDel.name}」を消しますか？`} message="デッキだけを消します(カードは消えません)" confirmLabel="消す" danger onCancel={() => setConfirmDel(null)} onConfirm={() => { const id = confirmDel.id; setConfirmDel(null); onRemove(id); }}/>}
     </div>
