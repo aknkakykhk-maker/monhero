@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 15c3513739b374b1
+// source-sha256: aa1f6cdcded05abb
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -96406,14 +96406,54 @@ const EX_EFFECT_TONE = {
   debuff: 'bg-red-900/90 ring-red-300/80 text-red-50',
   stack: 'bg-violet-900/90 ring-violet-300/80 text-violet-50'
 };
+const exEffectShortText = e => {
+  if (!e) return '';
+  const t = exEffectAmountText(e);
+  if (t === 'WAVE中') return '';
+  const m = /^あと(\d+)$/.exec(t);
+  return m ? `${m[1]}T` : t;
+};
 const ExEffectChips = ({
   items,
   max = 3,
   compact = false,
+  fold = false,
   className = ''
 }) => {
   const list = exEffectsShown(items);
   if (!list.length) return null;
+  if (compact) {
+    const tn = e => Number.isFinite(Number(e.turnsLeft)) && e.turnsLeft !== null ? Number(e.turnsLeft) : null;
+    const cchip = (e, k, hide) => {
+      const txt = exEffectShortText(e),
+        icon = exEffectIconOf(e);
+      return React.createElement("span", {
+        key: e.key,
+        "data-ex-effect": e.key,
+        "data-ex-effect-kind": e.kind,
+        "data-ex-effect-hidden": hide ? 'true' : undefined,
+        "data-stack-count": e.kind === 'stack' && Number.isFinite(Number(e.count)) ? Math.floor(Number(e.count)) : undefined,
+        "data-ex-turns": tn(e) != null ? tn(e) : undefined,
+        "data-ex-from-slot": Number.isInteger(e.fromSlot) ? e.fromSlot : undefined,
+        "data-ex-last": tn(e) === 1 ? 'true' : undefined,
+        "aria-label": `${e.name}${exEffectAmountText(e, true) ? ` ${exEffectAmountText(e, true)}` : ''}`,
+        className: `${hide ? 'hidden' : 'flex'} h-[13px] shrink-0 items-center gap-px rounded px-[3px] text-[10px] font-black leading-none whitespace-nowrap tabular-nums ring-1 ${EX_EFFECT_TONE[e.kind] || EX_EFFECT_TONE.buff}${tn(e) === 1 ? ' ring-2 ring-amber-300' : ''}`
+      }, icon ? React.createElement("span", {
+        className: "shrink-0"
+      }, icon) : null, React.createElement("span", null, txt || (icon ? '' : [...String(e.name || '')].slice(0, 2).join(''))));
+    };
+    const shownC = fold ? [] : list.slice(0, 2);
+    const restC = list.length - shownC.length;
+    const moreCls = 'h-[13px] shrink-0 items-center rounded bg-black/70 px-[3px] text-[10px] font-black leading-none text-slate-100 tabular-nums';
+    return React.createElement("div", {
+      "data-ex-effect-chips": list.length,
+      "data-ex-effect-fold": fold ? 'true' : undefined,
+      className: `pointer-events-none flex items-center gap-[2px] ${className}`
+    }, shownC.map((e, k) => cchip(e, k, false)), !fold && restC > 0 && React.createElement("span", {
+      "data-ex-effect-more": true,
+      className: `flex ${moreCls}`
+    }, "+", restC), list.slice(shownC.length).map(e => cchip(e, -1, true)));
+  }
   const limit = compact ? Math.min(max, 2) : max;
   const shown = list.slice(0, limit);
   const more = list.length - shown.length;
@@ -98755,11 +98795,9 @@ function BattleScreen({
     className: "whitespace-nowrap"
   }, "極限チャレンジ"), " / ", React.createElement("span", {
     className: "whitespace-nowrap"
-  }, extremeDifficulty)) : isRaidJackMode(runMode) ? React.createElement(React.Fragment, null, React.createElement("span", {
+  }, extremeDifficulty)) : isRaidJackMode(runMode) ? React.createElement("span", {
     className: "whitespace-nowrap"
-  }, battleModeInfo(runMode).short), " / ", React.createElement("span", {
-    className: "whitespace-nowrap"
-  }, enemy?.name || '')) : React.createElement(React.Fragment, null, React.createElement("span", {
+  }, battleModeInfo(runMode).short) : React.createElement(React.Fragment, null, React.createElement("span", {
     className: "whitespace-nowrap"
   }, battleModeInfo(runMode).short), " / ", React.createElement("span", {
     className: "whitespace-nowrap"
@@ -98998,11 +99036,11 @@ function BattleScreen({
     "data-enemy-bar": true,
     className: `shrink-0 bg-slate-950/95 border-b border-red-900/40 px-4 py-1 z-[6400] shadow-[0_4px_12px_rgba(0,0,0,0.6)]${battleTutorialSpotClass('enemyBar')}`
   }, React.createElement("div", {
-    className: "flex justify-between items-center text-[11px] font-black italic uppercase tracking-tighter mb-0.5"
+    className: "flex justify-between items-center text-[13px] font-black italic uppercase tracking-tighter mb-0.5"
   }, React.createElement("span", {
     className: `flex min-w-0 flex-wrap items-center gap-x-1 gap-y-0.5 leading-none ${wave === 10 ? 'text-red-500 animate-pulse' : 'text-slate-200'}`
   }, React.createElement(Skull, {
-    size: 11,
+    size: 13,
     className: "shrink-0"
   }), React.createElement("span", {
     className: "max-w-[34vw] truncate pr-[3px]"
@@ -99037,8 +99075,11 @@ function BattleScreen({
     side: "enemy",
     className: "mh-stack-marks-enemy"
   }), React.createElement("span", {
-    className: "text-red-500 flex items-center gap-1 font-mono drop-shadow-[0_1px_3px_rgba(0,0,0,1)]"
-  }, Math.max(0, enemy.hp).toLocaleString(), " / ", enemy.maxHp.toLocaleString()))), React.createElement("div", {
+    "data-enemy-hp-text": true,
+    className: "text-red-400 flex items-baseline font-mono tabular-nums drop-shadow-[0_1px_3px_rgba(0,0,0,1)]"
+  }, Math.max(0, enemy.hp).toLocaleString(), React.createElement("span", {
+    className: `whitespace-pre text-[10px] text-red-300/80${enemy.maxHp >= 1000000 ? ' max-[359px]:hidden' : ''}`
+  }, " / ", enemy.maxHp.toLocaleString())))), React.createElement("div", {
     "data-enemy-hpbar": true,
     className: "relative h-[14px] overflow-hidden rounded-full border-2 border-white/25 bg-slate-950",
     style: {
@@ -99074,30 +99115,31 @@ function BattleScreen({
     className: "shrink-0 font-mono text-slate-100"
   }, d.value), d.note ? React.createElement("span", {
     className: "min-w-0 truncate text-[10px] font-bold text-slate-400"
-  }, d.note) : null))), raidGrowth && React.createElement("button", {
+  }, d.note) : null))), (raidGrowth || raidXmasChain) && React.createElement("div", {
+    "data-raid-status-row": true,
+    className: "mt-1 flex w-full min-w-0 items-stretch gap-1 not-italic normal-case tracking-normal"
+  }, raidGrowth && React.createElement("button", {
     type: "button",
     "data-raid-growth-chip": true,
     onClick: () => setRaidGrowthOpen(true),
-    "aria-label": "レイドバトルのターンごとの強化の内訳を開く",
-    className: "mt-1 flex w-full min-w-0 items-center gap-1.5 max-[359px]:gap-1 overflow-hidden whitespace-nowrap rounded-md border border-emerald-400/40 bg-emerald-950/50 px-1.5 max-[359px]:px-1 py-0.5 text-[9px] max-[359px]:text-[8px] font-black leading-tight text-emerald-100 active:scale-[.99]"
+    "aria-label": `レイドバトルのターンごとの強化の内訳を開く。全ステータス +${raidGrowth.statPct}%、技・アシカ ${raidGrowth.levelUps}/${raidGrowth.levelUpMax}`,
+    className: "flex min-h-[24px] min-w-0 flex-1 items-center gap-1.5 max-[359px]:gap-1 overflow-hidden whitespace-nowrap rounded-lg border border-emerald-400/50 bg-emerald-950/60 px-2 max-[359px]:px-1.5 text-[11px] max-[359px]:text-[10px] font-black leading-none text-emerald-100 active:translate-y-px"
   }, React.createElement("span", {
     className: "shrink-0 text-emerald-300"
-  }, "⬆ 強化"), React.createElement("span", {
-    className: "shrink-0"
-  }, "全ステ ", React.createElement("b", {
-    className: "text-emerald-200"
-  }, "+", raidGrowth.statPct, "%")), React.createElement("span", {
-    className: "shrink-0 text-amber-200"
-  }, "技・アシカ ", raidGrowth.levelUps, "/", raidGrowth.levelUpMax), React.createElement("span", {
-    className: "min-w-0 flex-1 truncate text-right text-slate-300"
-  }, raidGrowth.nextLevelUpTurn ? `次の技強化 ${raidGrowth.nextLevelUpTurn}ターン目` : '技強化は出そろった'), React.createElement("span", {
-    className: "shrink-0 text-slate-400"
-  }, "詳細›")), raidXmasChain && React.createElement("div", {
+  }, "強化"), React.createElement("b", {
+    className: "shrink-0 text-[13px] max-[359px]:text-[11px] tabular-nums text-white"
+  }, "+", raidGrowth.statPct, "%"), React.createElement("span", {
+    className: "shrink-0 tabular-nums text-amber-200"
+  }, "技 ", raidGrowth.levelUps, "/", raidGrowth.levelUpMax), React.createElement(ChevronRight, {
+    size: 12,
+    className: "ml-auto shrink-0 text-emerald-300/80",
+    "aria-hidden": "true"
+  })), raidXmasChain && React.createElement("div", {
     key: `raid-xmas-chain-${raidXmasChain.pulse || 0}`,
     "data-raid-xmas-chain": raidXmasChain.stage,
     "data-raid-xmas-chain-anim": raidXmasChain.pulse > 0 && raidXmasChain.dir ? raidXmasChain.dir : undefined,
     "aria-label": `連携 ${raidXmasChain.stage}段。与えるダメージ ${raidXmasChain.mult.toFixed(2)}倍`,
-    className: `relative mt-1 flex w-full min-w-0 items-center gap-1.5 max-[359px]:gap-1 overflow-hidden whitespace-nowrap rounded-md border px-1.5 max-[359px]:px-1 py-0.5 text-[9px] max-[359px]:text-[8px] font-black leading-tight not-italic normal-case tracking-normal ${raidXmasChain.stage >= raidXmasChain.max ? 'border-amber-300/70 bg-amber-950/60 text-amber-50' : raidXmasChain.stage > 0 ? 'border-sky-300/60 bg-sky-950/60 text-sky-50' : 'border-white/15 bg-slate-950/50 text-slate-200'}`
+    className: `relative flex min-h-[24px] min-w-0 flex-1 items-center gap-1.5 max-[359px]:gap-1 overflow-hidden whitespace-nowrap rounded-lg border px-2 max-[359px]:px-1.5 text-[11px] max-[359px]:text-[10px] font-black leading-none ${raidXmasChain.stage >= raidXmasChain.max ? 'border-amber-300/70 bg-amber-950/60 text-amber-50' : raidXmasChain.stage > 0 ? 'border-sky-300/60 bg-sky-950/60 text-sky-50' : 'border-white/20 bg-slate-950/60 text-slate-200'}`
   }, React.createElement("span", {
     "aria-hidden": "true",
     "data-raid-xmas-chain-glow": true,
@@ -99107,23 +99149,21 @@ function BattleScreen({
     }
   }), React.createElement("span", {
     className: "relative shrink-0 text-sky-300"
-  }, "🔗 連携"), React.createElement("span", {
-    className: "relative shrink-0"
+  }, "連携"), React.createElement("span", {
+    className: "relative shrink-0 tabular-nums"
   }, React.createElement("b", {
-    className: raidXmasChain.stage >= raidXmasChain.max ? 'text-amber-200' : 'text-sky-100'
+    className: `text-[13px] max-[359px]:text-[11px] ${raidXmasChain.stage >= raidXmasChain.max ? 'text-amber-200' : 'text-white'}`
   }, raidXmasChain.stage), "/", raidXmasChain.max, "段"), React.createElement("span", {
-    className: "relative flex shrink-0 items-center gap-px",
+    className: "relative flex min-w-0 shrink items-center gap-px overflow-hidden max-[359px]:hidden",
     "aria-hidden": "true"
   }, Array.from({
     length: raidXmasChain.max
   }, (_, i) => React.createElement("i", {
     key: i,
-    className: `block h-1.5 w-[3px] rounded-sm ${i < raidXmasChain.stage ? raidXmasChain.stage >= raidXmasChain.max ? 'bg-amber-300' : 'bg-sky-300' : 'bg-white/15'}`
+    className: `block h-2 w-[2px] shrink-0 rounded-sm ${i < raidXmasChain.stage ? raidXmasChain.stage >= raidXmasChain.max ? 'bg-amber-300' : 'bg-sky-300' : 'bg-white/20'}`
   }))), React.createElement("span", {
-    className: "relative shrink-0 text-amber-200"
-  }, "与ダメ ×", raidXmasChain.mult.toFixed(2)), React.createElement("span", {
-    className: "relative min-w-0 flex-1 truncate text-right text-slate-300"
-  }, "違う味方・違う技でつなぐ"))), raidGrowth && raidGrowthBanner && React.createElement("div", {
+    className: "relative ml-auto shrink-0 tabular-nums text-amber-200"
+  }, "×", raidXmasChain.mult.toFixed(2))))), raidGrowth && raidGrowthBanner && React.createElement("div", {
     key: raidGrowthBanner.key,
     "data-raid-growth-banner": true,
     "data-battle-float": true,
@@ -99183,7 +99223,14 @@ function BattleScreen({
     className: "rounded-lg bg-slate-900 px-2 py-1.5"
   }, React.createElement("dt", {
     className: "font-black text-rose-200"
-  }, "EXスキル"), React.createElement("dd", null, "持っている味方ごとに2回まで"))), React.createElement("button", {
+  }, "EXスキル"), React.createElement("dd", null, "持っている味方ごとに2回まで")), raidXmasChain && React.createElement("div", {
+    "data-raid-growth-chain-note": true,
+    className: "rounded-lg bg-slate-900 px-2 py-1.5"
+  }, React.createElement("dt", {
+    className: "font-black text-sky-200"
+  }, "連携"), React.createElement("dd", null, "違う味方・違う種類の技でつなぐと1段アップ。いまは", React.createElement("b", {
+    className: "text-white"
+  }, " ", raidXmasChain.stage, "/", raidXmasChain.max, "段・与えるダメージ ×", raidXmasChain.mult.toFixed(2))))), React.createElement("button", {
     type: "button",
     "data-raid-growth-close": true,
     onClick: () => setRaidGrowthOpen(false),
@@ -99304,30 +99351,30 @@ function BattleScreen({
     const intentTitle = enemyIntent.type === 'CHARGE' && enemyIntent.category ? enemyIntent.category : enemyIntent.label;
     return React.createElement("div", {
       "data-enemy-intent": true,
-      className: `absolute right-2 bottom-1 z-[45] w-[100px] rounded-xl border px-1.5 py-1 shadow-lg animate-pulse [@media(max-height:640px)]:grid [@media(max-height:640px)]:w-[112px] [@media(max-height:640px)]:grid-cols-[minmax(0,1fr)_auto] [@media(max-height:640px)]:items-center [@media(max-height:640px)]:gap-x-1 [@media(max-height:640px)]:py-0.5${battleTutorialSpotClass('enemyIntent')} ${focusedCard && !tacticsNewLayout ? 'invisible' : 'visible'} ${tone}`
+      className: `absolute right-2 bottom-1 z-[45] w-[112px] rounded-xl border-2 px-2 py-1 shadow-lg [@media(max-height:640px)]:grid [@media(max-height:640px)]:w-[136px] [@media(max-height:640px)]:grid-cols-[minmax(0,1fr)_auto] [@media(max-height:640px)]:items-center [@media(max-height:640px)]:gap-x-1 [@media(max-height:640px)]:py-0.5${battleTutorialSpotClass('enemyIntent')} ${focusedCard && !tacticsNewLayout ? 'invisible' : 'visible'} ${tone}`
     }, enemyIntent.type === 'SPECIAL' && infernoShellView?.total > 0 && extremeLayerRushHits(infernoShellRule, wave, infernoShellView.broken) > 1 ? React.createElement("span", {
       "data-inferno-rush-chip": true,
       className: "pointer-events-none absolute -left-2 -top-2.5 z-[2] whitespace-nowrap rounded-full border border-fuchsia-300 bg-purple-800 px-1.5 py-[1px] text-[10px] font-black leading-tight text-white shadow-[0_0_10px_#c026d3]"
     }, "×", extremeLayerRushHits(infernoShellRule, wave, infernoShellView.broken), "連撃") : null, React.createElement("div", {
-      className: "text-[10px] font-black leading-tight opacity-80 [@media(max-height:640px)]:col-start-1"
+      className: "text-[10px] font-black leading-tight [@media(max-height:640px)]:col-start-1"
     }, "次の行動"), React.createElement("div", {
-      className: "mt-0.5 text-[11px] font-black leading-tight [@media(max-height:640px)]:col-start-1 [@media(max-height:640px)]:min-w-0 [@media(max-height:640px)]:overflow-hidden [@media(max-height:640px)]:whitespace-nowrap [@media(max-height:640px)]:[container-type:inline-size]"
+      className: "mt-0.5 text-[13px] [@media(max-height:640px)]:text-[11px] font-black leading-tight text-white [@media(max-height:640px)]:col-start-1 [@media(max-height:640px)]:min-w-0 [@media(max-height:640px)]:overflow-hidden [@media(max-height:640px)]:whitespace-nowrap [@media(max-height:640px)]:[container-type:inline-size]"
     }, React.createElement("span", {
       className: "block [@media(max-height:640px)]:[font-size:var(--mh-intent-fit)]",
       style: {
         '--mh-intent-fit': `min(11px, calc(100cqw / ${[...String(intentTitle || '')].length + 0.3}))`
       }
     }, intentTitle)), aimedName ? React.createElement("div", {
-      className: "mt-0.5 truncate text-[10px] font-bold leading-tight opacity-90 [@media(max-height:640px)]:col-start-1"
+      className: "mt-0.5 truncate text-[10px] font-bold leading-tight text-white/90 [@media(max-height:640px)]:col-start-1"
     }, "狙い ", aimedName) : null, enemyIntent.type === 'CONFUSED' ? React.createElement("div", {
       "data-enemy-confused": true,
       className: "mt-0.5 text-[10px] font-bold leading-tight opacity-90"
     }, "動けない・会心確定") : null, rawDmg > 0 && showPlannedInBubble && plannedText ? React.createElement("div", {
       className: "mt-1 rounded bg-black/55 px-1 py-1 text-center leading-none [@media(max-height:640px)]:col-start-2 [@media(max-height:640px)]:row-span-3 [@media(max-height:640px)]:row-start-1 [@media(max-height:640px)]:mt-0"
     }, React.createElement("div", {
-      className: "text-[12px] font-black tabular-nums"
+      className: "text-[13px] font-black tabular-nums text-white"
     }, plannedTotalText), plannedHit.parts.length > 1 ? React.createElement("div", {
-      className: "mt-0.5 text-[9px] font-bold tabular-nums text-white/80"
+      className: "mt-0.5 text-[10px] font-bold tabular-nums text-white/80"
     }, plannedText) : null) : null, regenHeal > 0 ? React.createElement("div", {
       "data-enemy-regen-heal": regenHeal,
       className: "mt-1 rounded bg-black/55 px-1 py-1 text-center leading-none [@media(max-height:640px)]:col-start-2 [@media(max-height:640px)]:row-span-3 [@media(max-height:640px)]:row-start-1 [@media(max-height:640px)]:mt-0"
@@ -100011,12 +100058,17 @@ function BattleScreen({
       className: `text-[11px] font-black bg-black/60 px-2 py-0.5 rounded border flex items-center gap-1 shadow-lg ${c.tone}${c.pulse ? ' animate-pulse' : ''}${c.glow ? ` ${c.glow}` : ''}`
     }, c.mark, " ", c.label, c.value ? ` ${c.value}` : ''))) : React.createElement("div", {
       "data-battle-buff-icons": true,
-      className: "flex-1 min-w-0 flex items-center gap-1 overflow-x-auto scrollbar-hide"
+      className: "flex-1 min-w-0 flex items-center gap-1 overflow-x-auto scrollbar-hide",
+      style: chips.length > 4 ? {
+        paddingRight: '14px',
+        WebkitMaskImage: 'linear-gradient(90deg,#000 calc(100% - 22px),transparent)',
+        maskImage: 'linear-gradient(90deg,#000 calc(100% - 22px),transparent)'
+      } : undefined
     }, chips.map(c => React.createElement("div", {
       key: c.key,
       "aria-label": `${c.label}${c.value ? ` ${c.value}` : ''}`,
       title: `${c.label}${c.value ? ` ${c.value}` : ''}`,
-      className: `shrink-0 text-[10px] font-black bg-black/60 px-1.5 py-0.5 rounded-full border flex items-center gap-0.5 leading-none ${c.tone}${c.pulse ? ' animate-pulse' : ''}${c.glow ? ` ${c.glow}` : ''}`
+      className: `shrink-0 min-h-[22px] text-[11px] font-black bg-black/60 px-2 py-0.5 rounded-full border flex items-center gap-0.5 leading-none tabular-nums ${c.tone}${c.pulse ? ' animate-pulse' : ''}${c.glow ? ` ${c.glow}` : ''}`
     }, c.mark, c.short ? React.createElement("span", null, c.short) : null))), React.createElement("button", {
       type: "button",
       "data-battle-buff-toggle": buffDetail ? 'close' : 'open',
@@ -100533,9 +100585,9 @@ function BattleScreen({
       "data-tactics-hate": i,
       "data-tactics-hate-pct": hatePct,
       title: "狙われる確率",
-      className: `ml-0.5 shrink-0 rounded px-[2px] py-px text-[8px] font-black leading-none tracking-tighter tabular-nums ${hatePct >= 50 ? 'bg-red-950/80 text-red-200' : hatePct >= 30 ? 'bg-orange-950/70 text-orange-200' : 'bg-black/50 text-slate-300'}`
+      className: `ml-0.5 shrink-0 rounded px-[3px] py-px text-[10px] font-black leading-none tracking-tighter tabular-nums ${hatePct >= 50 ? 'bg-red-950/85 text-red-100' : hatePct >= 30 ? 'bg-orange-950/80 text-orange-100' : 'bg-black/60 text-slate-200'}`
     }, React.createElement("span", {
-      className: "text-[6px] opacity-80"
+      className: "mr-px"
     }, "狙"), hatePct, "%") : null;
     const pandoraForm = s && s.id === 'Pandora' ? tacticsPandoraForms && tacticsPandoraForms[i] : null;
     const pandoraArt = s && s.id === 'Pandora' && slotExInfo && slotExInfo.active && slotExInfo.def && slotExInfo.def.effect === 'pandoraBox' ? (() => {
@@ -100660,7 +100712,8 @@ function BattleScreen({
     }, React.createElement("i", null), React.createElement("i", null)), tacticsNewLayout && slotExEffects && React.createElement(ExEffectChips, {
       items: slotExEffects,
       compact: true,
-      className: "absolute left-[2px] bottom-[22px] z-[62] max-w-[calc(40%-2px)]"
+      fold: slotAimHit || previewDmg > 0 || previewGuard > 0 ? slotAssignedCards.length > 2 : slotAssignedCards.length > 4,
+      className: "absolute left-[40%] right-1 bottom-[36px] z-[62] justify-end overflow-hidden pl-1"
     }), tacticsNewLayout && !slotExEffects && React.createElement(BattleStackMarks, {
       counts: allyStackCounts[i],
       side: "ally",
@@ -100727,7 +100780,7 @@ function BattleScreen({
     }, slotAimHit && React.createElement("span", {
       "data-tactics-aimed-damage": slotAimHit.taken,
       "data-tactics-aimed-parts": slotAimHit.parts.length > 1 ? slotAimHit.parts.join('/') : undefined,
-      className: "inline-flex h-[13px] max-w-full min-w-0 items-center gap-0.5 overflow-hidden whitespace-nowrap rounded border border-red-300 bg-red-950 px-1 text-[9px] font-black leading-none text-red-100 shadow"
+      className: "inline-flex h-[13px] max-w-full min-w-0 items-center gap-0.5 overflow-hidden whitespace-nowrap rounded border border-red-300 bg-red-950 px-1 text-[10px] font-black leading-none text-red-100 shadow"
     }, React.createElement("span", {
       className: "shrink-0"
     }, "🎯", slotAimHit.taken > 0 ? `-${tacticsAimNum(slotAimHit.taken)}` : ''), slotAimHit.parts.length > 1 ? React.createElement("span", {
@@ -100833,31 +100886,31 @@ function BattleScreen({
       "data-slot-head": tacticsNewLayout ? i : undefined,
       className: `${tacticsNewLayout ? 'col-span-2 row-start-1 h-[18px] justify-start gap-0.5 pr-1 backdrop-blur-sm' : 'h-[18px] justify-center'} shrink-0 flex items-center px-1 border-b z-20 ${isHeroSlotMon(s) ? 'bg-amber-400/10 border-amber-200/20' : 'bg-white/[.025] border-white/[.055]'}`
     }, tacticsNewLayout && React.createElement("span", {
-      className: `mr-1 shrink-0 rounded px-1 py-0.5 text-[8px] font-black leading-none ${RANGE_STYLES[i].labelBg}`
+      className: `mr-1 shrink-0 rounded px-1 py-0.5 text-[10px] font-black leading-none ${RANGE_STYLES[i].labelBg}`
     }, RANGE_LABELS[i]), isHeroSlotMon(s) && React.createElement(Crown, {
-      size: 8,
+      size: tacticsNewLayout ? 10 : 8,
       className: "shrink-0 mr-0.5 text-amber-300"
     }), React.createElement("span", {
       className: `min-w-0 flex-1 overflow-hidden whitespace-nowrap font-black uppercase leading-none [container-type:inline-size] ${tacticsNewLayout ? '' : 'text-center'} ${isHeroSlotMon(s) ? 'text-amber-100' : 'text-white'}`
     }, React.createElement("span", {
       className: "block",
       style: {
-        fontSize: `min(10px, calc(100cqw / ${[...String(s?.name || '---')].length + 0.3}))`
+        fontSize: `min(${tacticsNewLayout ? 12 : 10}px, calc(100cqw / ${[...String(s?.name || '---')].length + 0.3}))`
       }
     }, s?.name || '---')), hateFlame && !tacticsNewLayout && hateFlame, assignedCount > 0 && !tacticsNewLayout && React.createElement("span", {
       className: "ml-1 text-[10px] font-black text-indigo-300"
     }, "×", assignedCount), slotBuffMarks.map(mark => React.createElement("span", {
       key: mark.text,
       "data-tactics-slot-buff": mark.text,
-      className: `ml-1 shrink-0 text-[8px] font-black leading-none ${mark.cls}`
+      className: `ml-1 shrink-0 ${tacticsNewLayout ? 'text-[10px]' : 'text-[8px]'} font-black leading-none ${mark.cls}`
     }, mark.text)), tacticsNewLayout && slotExInfo && React.createElement("span", {
       "data-slot-head-right": true,
       className: "ml-auto flex shrink-0 items-center gap-0.5 pl-0.5"
     }, slotExInfo && React.createElement("span", {
       "data-tactics-ex-mark": i,
       "data-tactics-ex-state": slotExInfo.badge.text,
-      className: `max-w-[80px] truncate rounded px-1 py-0.5 text-[8px] font-black leading-none ${slotExInfo.badge.active ? 'bg-fuchsia-600 text-white ring-1 ring-fuchsia-200' : 'bg-black/70 text-fuchsia-200 ring-1 ring-fuchsia-400/60'}`
-    }, "EX", slotExInfo.badge.text !== 'EX' ? ` ${slotExInfo.badge.text}` : slotExInfo.badge.uses != null ? `×${slotExInfo.badge.uses}` : ''))), (() => {
+      className: `max-w-[84px] truncate rounded px-1 py-0.5 text-[10px] [@media(orientation:landscape)_and_(max-height:520px)]:px-0.5 [@media(orientation:landscape)_and_(max-height:520px)]:text-[9px] font-black leading-none ${slotExInfo.badge.active ? 'bg-fuchsia-600 text-white ring-1 ring-fuchsia-200' : 'bg-black/70 text-fuchsia-200 ring-1 ring-fuchsia-400/60'}`
+    }, "EX", slotExInfo.badge.text !== 'EX' ? ` ${String(slotExInfo.badge.text).replace(/あと(\d+)ターン/, 'あと$1')}` : slotExInfo.badge.uses != null ? `×${slotExInfo.badge.uses}` : ''))), (() => {
       const uOptions = getAvailableUniquesForSlot(s, ownedUniques, i);
       if (uOptions.length < 2) return null;
       const curKey = activeSlotUniqueKey(slotUniqueChoice, i, s);
@@ -100920,7 +100973,7 @@ function BattleScreen({
       }, "🛡 ", slotRushGuard ? '連撃ガード' : '全体', " ", gv);
     })(), (slotAssignedCards.length > 0 || previewDmg > 0 || previewGuard > 0 || slotAimHit || slotExInfo || !tacticsNewLayout && (slotExEffects ? slotExEffects.length > 0 : battleStackMarkItems(allyStackCounts[i]).length > 0)) && React.createElement("div", {
       "data-tactics-slot-marks": true,
-      className: `${tacticsNewLayout ? `absolute left-full w-[150%] overflow-hidden items-stretch justify-start px-1.5 ${slotAimHit || previewDmg > 0 || previewGuard > 0 ? 'top-[15px] h-[calc(100%-46px)]' : 'top-px h-[calc(100%-31px)]'}` : 'absolute top-0 left-0 right-0 items-center px-0.5'} flex flex-col gap-px z-[60] pointer-events-none`
+      className: `${tacticsNewLayout ? `absolute left-full w-[150%] overflow-hidden items-stretch justify-start px-1.5 ${slotAimHit || previewDmg > 0 || previewGuard > 0 ? slotExEffects && exEffectsShown(slotExEffects).length > 0 && slotAssignedCards.length <= 2 ? 'top-[15px] h-[calc(100%-64px)]' : 'top-[15px] h-[calc(100%-49px)]' : slotExEffects && exEffectsShown(slotExEffects).length > 0 && slotAssignedCards.length <= 4 ? 'top-px h-[calc(100%-49px)]' : 'top-px h-[calc(100%-34px)]'}` : 'absolute top-0 left-0 right-0 items-center px-0.5'} flex flex-col gap-px z-[60] pointer-events-none`
     }, !tacticsNewLayout && slotExEffects && React.createElement(ExEffectChips, {
       items: slotExEffects.filter(e => e && e.key !== 'chip:autoHp' && e.key !== 'chip:autoGuts'),
       max: 2,
@@ -101168,22 +101221,23 @@ function BattleScreen({
         "data-tactics-hp": `${tacticsUnit.hp}/${tacticsUnit.maxHp}`,
         "data-tactics-guts": `${tacticsUnit.guts}/${tacticsUnit.maxGuts}`,
         "data-tactics-downed": tacticsUnit.downed ? 'true' : 'false',
-        className: `${tacticsNewLayout ? `absolute right-0 bottom-[3px] w-[60%] min-w-0 border-l flex flex-col justify-end py-px px-2 gap-0 backdrop-blur-sm` : 'shrink-0 border-t px-1'} z-20 border-white/[.06] bg-[linear-gradient(90deg,rgba(8,15,31,.86),rgba(15,23,42,.72))]${battleTutorialSpotClass('tacticsParty')}`
+        className: `${tacticsNewLayout ? `absolute right-0 bottom-[3px] w-[60%] min-w-0 border-l flex flex-col justify-end py-px pl-1.5 pr-2 [@media(orientation:landscape)_and_(max-height:520px)]:pl-1 [@media(orientation:landscape)_and_(max-height:520px)]:pr-1.5 gap-0 backdrop-blur-sm` : 'shrink-0 border-t px-1'} z-20 border-white/[.06] bg-[linear-gradient(90deg,rgba(8,15,31,.86),rgba(15,23,42,.72))]${battleTutorialSpotClass('tacticsParty')}`
       }, React.createElement("div", {
-        className: "flex h-[10px] items-center justify-between leading-none"
+        className: `flex ${tacticsNewLayout ? 'h-[12px]' : 'h-[10px]'} items-center justify-between leading-none`
       }, Array.isArray(tacticsShields) && tacticsShields[i] > 0 ? React.createElement("span", {
         "data-tactics-shield": tacticsShields[i],
-        className: "mr-1 shrink-0 whitespace-nowrap text-[9px] [@media(orientation:landscape)_and_(max-height:520px)]:text-[8px] font-black leading-none text-sky-200"
+        className: `mr-1 shrink-0 whitespace-nowrap ${tacticsNewLayout ? 'text-[10px]' : 'text-[9px] [@media(orientation:landscape)_and_(max-height:520px)]:text-[8px]'} font-black leading-none text-sky-200`
       }, "🛡️", tacticsShields[i]) : React.createElement("span", {
-        className: "shrink-0 whitespace-nowrap text-[8px] [@media(orientation:landscape)_and_(max-height:520px)]:text-[7px] font-black tracking-wider [@media(orientation:landscape)_and_(max-height:520px)]:tracking-normal text-pink-300"
+        className: `shrink-0 whitespace-nowrap ${tacticsNewLayout ? 'text-[10px]' : 'text-[8px] [@media(orientation:landscape)_and_(max-height:520px)]:text-[7px] tracking-wider [@media(orientation:landscape)_and_(max-height:520px)]:tracking-normal'} font-black text-pink-300`
       }, "ライフ"), React.createElement("span", {
-        className: "whitespace-nowrap font-mono leading-none"
+        className: `whitespace-nowrap leading-none ${tacticsNewLayout ? 'tabular-nums' : 'font-mono'}`
       }, React.createElement("span", {
-        className: "text-[11px] font-black text-white"
+        className: `${tacticsNewLayout ? 'text-[13px] [@media(orientation:landscape)_and_(max-height:520px)]:text-[11px]' : 'text-[11px]'} font-black text-white`
       }, tacticsUnit.hp), React.createElement("span", {
-        className: `text-[8px] [@media(orientation:landscape)_and_(max-height:520px)]:text-[7px] text-slate-400${Array.isArray(tacticsShields) && tacticsShields[i] > 0 ? ' [@media(orientation:landscape)_and_(max-height:520px)]:hidden' : ''}`
+        "data-tactics-hp-max": true,
+        className: `${tacticsNewLayout ? `text-[10px] font-bold max-[359px]:sr-only [@media(orientation:landscape)_and_(max-height:520px)]:sr-only${String(tacticsUnit.hp).length + String(tacticsUnit.maxHp).length > 8 ? ' sr-only' : ''}` : 'text-[8px] [@media(orientation:landscape)_and_(max-height:520px)]:text-[7px]'} text-slate-400${Array.isArray(tacticsShields) && tacticsShields[i] > 0 ? ' [@media(orientation:landscape)_and_(max-height:520px)]:hidden' : ''}`
       }, "/", tacticsUnit.maxHp))), React.createElement("div", {
-        className: "relative h-[2px] overflow-hidden rounded-full bg-black/60",
+        className: `relative ${tacticsNewLayout ? 'h-[3px]' : 'h-[2px]'} overflow-hidden rounded-full bg-black/60`,
         style: {
           boxShadow: 'inset 0 1px 2px rgba(0,0,0,.9)'
         }
@@ -101202,15 +101256,16 @@ function BattleScreen({
           boxShadow: '0 0 6px rgba(125,211,252,.8)'
         }
       })), React.createElement("div", {
-        className: "flex h-[10px] items-center justify-between leading-none"
+        className: `flex ${tacticsNewLayout ? 'h-[12px]' : 'h-[10px]'} items-center justify-between leading-none`
       }, React.createElement("span", {
-        className: "shrink-0 whitespace-nowrap text-[8px] [@media(orientation:landscape)_and_(max-height:520px)]:text-[7px] font-black tracking-wider [@media(orientation:landscape)_and_(max-height:520px)]:tracking-normal text-amber-300"
+        className: `shrink-0 whitespace-nowrap ${tacticsNewLayout ? 'text-[10px]' : 'text-[8px] [@media(orientation:landscape)_and_(max-height:520px)]:text-[7px] tracking-wider [@media(orientation:landscape)_and_(max-height:520px)]:tracking-normal'} font-black text-amber-300`
       }, "GUTS"), React.createElement("span", {
-        className: "font-mono leading-none"
+        className: `whitespace-nowrap leading-none ${tacticsNewLayout ? 'tabular-nums' : 'font-mono'}`
       }, React.createElement("span", {
-        className: "text-[11px] font-black text-white"
+        className: `${tacticsNewLayout ? 'text-[13px] [@media(orientation:landscape)_and_(max-height:520px)]:text-[11px]' : 'text-[11px]'} font-black text-white`
       }, tacticsUnit.guts), React.createElement("span", {
-        className: "text-[8px] [@media(orientation:landscape)_and_(max-height:520px)]:text-[7px] text-slate-400"
+        "data-tactics-guts-max": true,
+        className: `${tacticsNewLayout ? `text-[10px] font-bold max-[359px]:sr-only [@media(orientation:landscape)_and_(max-height:520px)]:sr-only${String(tacticsUnit.guts).length + String(tacticsUnit.maxGuts).length > 8 ? ' sr-only' : ''}` : 'text-[8px] [@media(orientation:landscape)_and_(max-height:520px)]:text-[7px]'} text-slate-400`
       }, "/", tacticsUnit.maxGuts))), React.createElement("div", {
         className: "h-[2px] overflow-hidden rounded-full bg-black/60",
         style: {
@@ -101281,9 +101336,12 @@ function BattleScreen({
   }, React.createElement("span", {
     className: `flex-1 min-w-0 flex flex-wrap items-center gap-x-1 gap-y-0.5${battleTutorialSpotClass('cardCount')}`
   }, React.createElement("span", {
-    className: "whitespace-nowrap max-[389px]:whitespace-normal max-[389px]:leading-tight"
+    className: "shrink-0 text-[11px] normal-case tracking-normal text-slate-300 max-[359px]:hidden"
+  }, "カード"), React.createElement("span", {
+    className: "sr-only"
   }, "Action Cards"), " ", React.createElement("span", {
-    className: "shrink-0 bg-white/10 text-white px-2 py-0.5 rounded-full font-mono"
+    "data-battle-card-count": true,
+    className: "shrink-0 rounded-lg bg-white/10 px-2 max-[359px]:px-1 py-0.5 text-[13px] max-[359px]:text-[11px] tabular-nums text-white"
   }, Array.isArray(tacticsUnits) ? actionUsed : selectedCards.length, "/", cardLimit), heroCardBonus > 0 && React.createElement("span", {
     className: "shrink-0 flex items-center gap-0.5 px-1.5 py-0.5 rounded-full bg-amber-500/20 border border-amber-300/40 text-amber-200 whitespace-nowrap"
   }, React.createElement(Crown, {
@@ -101294,7 +101352,7 @@ function BattleScreen({
     "data-soul-coordination-bonus": true,
     className: "shrink-0 px-1.5 py-0.5 rounded-full bg-sky-500/20 border border-sky-300/40 text-sky-200 whitespace-nowrap"
   }, "魂格+1")), React.createElement("div", {
-    className: "flex items-center gap-0.5 shrink-0"
+    className: "flex items-center gap-0.5 shrink-0 min-[360px]:gap-1.5"
   }, React.createElement("button", {
     "data-battle-view-button": true,
     onClick: () => setShowDeckInfo(true),
