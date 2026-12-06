@@ -21085,7 +21085,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
         {gameState==='TEMPLE'&&(()=>{
           // 神殿の入口(2026-12-05 r1205-045・AIっぽさをなくす手本)。前は「線のアイコン + 題 + 説明 + ›」の同じ行が8つ並ぶだけで、
           // 神殿らしい物が1つも無かった。神殿の絵を主役に置き、入口は石の板にして、形を3つに分けた:
-          // 生む(大きい板2枚・絵つき)→ 強さの階段(Lv上限が上がる順に3段)→ そのほか(小さい板3枚)。部品は 41-place-ui.jsx
+          // 生む(大きい板2枚・絵つき)→ 強さの段(Lv上限が上がる順に3枚・同じ高さ)→ そのほか(小さい板3枚)。部品は 41-place-ui.jsx
           const templeLink = (shape, pic, label, desc, onClick, rest = {}) => (
             <PlaceTile tone="stone" shape={shape} pic={pic} label={label} sub={desc} onClick={onClick} {...rest} className={`mh-temple-menu-card ${rest.className||''}`}/>
           );

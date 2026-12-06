@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 0b72f9e85452d50d
+// source-sha256: 93f07f570083b8ab
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -84450,6 +84450,7 @@ function MasuRegenerationDetailScreen({
   }, renderDetailSectionLabel('ベースモンの性能', '再生前の正式な基礎値です'), renderMonsterDetailInfo(selectedBase))), React.createElement("div", {
     className: `${SCREEN_FOOTER_CLASS} w-full max-w-md mx-auto space-y-2`
   }, React.createElement("section", {
+    "data-quick-avoid": true,
     className: "mhp-plate-row",
     "aria-label": "再生に必要な情報"
   }, React.createElement("span", null, "必要ダイヤ ", React.createElement("b", {
@@ -84919,6 +84920,7 @@ function MasuRebirthScreen({
   }, rebirthError), React.createElement("div", {
     className: `${SCREEN_FOOTER_CLASS} space-y-2`
   }, React.createElement("section", {
+    "data-quick-avoid": true,
     className: "mhp-plate-row",
     "aria-label": "限界突破に必要な物"
   }, React.createElement("span", null, "必要 ", React.createElement(Gem, {
@@ -85356,6 +85358,7 @@ function MasuReincarnateScreen({
   }, reincarnateError), React.createElement("div", {
     className: `${SCREEN_FOOTER_CLASS} space-y-2`
   }, React.createElement("section", {
+    "data-quick-avoid": true,
     className: "mhp-plate-row",
     "aria-label": "転生に必要なダイヤ"
   }, React.createElement("span", null, React.createElement("span", {
@@ -85511,6 +85514,7 @@ function MasuTranscendenceScreen({
   }, transcendError)), React.createElement("div", {
     className: `${SCREEN_FOOTER_CLASS} space-y-2`
   }, React.createElement("section", {
+    "data-quick-avoid": true,
     className: "mhp-plate-row",
     "aria-label": "超越に必要な物"
   }, React.createElement("span", null, "必要 ", React.createElement("span", {
@@ -85686,6 +85690,7 @@ function MasuSoulRankScreen({
   }, soulRankError)), React.createElement("div", {
     className: `${SCREEN_FOOTER_CLASS} space-y-2`
   }, React.createElement("section", {
+    "data-quick-avoid": true,
     className: "mhp-plate-row",
     "aria-label": "魂格進化に必要な物"
   }, React.createElement("span", null, "必要 Lv.", React.createElement("b", {
