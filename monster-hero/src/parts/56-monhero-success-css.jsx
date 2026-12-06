@@ -1744,5 +1744,19 @@ const MSX_CSS = `
 .msx.msx button.go:not(.mhg-plate):disabled,.msx.msx button.go.off:not(.mhg-plate),button.msx-btn.msx-btn.go:not(.mhg-plate):disabled{--pl-face:#333b50;--pl-face2:#2b3245;--pl-edge:#4c5670;--pl-under:#141927;--pl-ink:#cbd5e1;background:linear-gradient(180deg,var(--pl-face) 0 54%,var(--pl-face2) 54% 100%);color:var(--pl-ink);box-shadow:0 4px 0 var(--pl-under);opacity:1;cursor:default}
 .msx.msx button.go:not(.mhg-plate):disabled::before,.msx.msx button.go.off:not(.mhg-plate)::before,button.msx-btn.msx-btn.go:not(.mhg-plate):disabled::before{opacity:.1}
 @media (max-width:359px){.msx.msx button.go:not(.mhg-plate),button.msx-btn.msx-btn.go:not(.mhg-plate){padding:0 6px;font-size:13px}}
+/* 束8(r1206-011・ui-rules §3-2): 大会の「結果だけ見る / 試合へ」(桃→橙の丸い帯・黄の丸)と、負けたときの「砂時計でやり直す」(横のぼかしの札)を板に。
+   主(試合へ・時渡りの砂時計)は .go と同じ橙の厚い板、副(結果だけ見る・虹の砂時計・あきらめる)は薄い板。押すと沈む。字・押した先は変えない */
+.msc-btn.msc-btn.msc-btn{--pl-face:#fdba74;--pl-face2:#f97316;--pl-edge:#ffe3c2;--pl-under:#8a3206;--pl-ink:#3b1503;position:relative;border:2px solid var(--pl-edge);border-radius:12px;background:linear-gradient(180deg,var(--pl-face) 0 54%,var(--pl-face2) 54% 100%);color:var(--pl-ink);box-shadow:0 4px 0 var(--pl-under);margin-bottom:4px;min-height:48px}
+.msc-btn.msc-btn.msc-btn.y,.msc-btn.msc-btn.msc-btn.g{--pl-face:#2a3350;--pl-face2:#222a44;--pl-edge:#55618a;--pl-under:#0c1020;--pl-ink:#eef2ff;background:linear-gradient(180deg,var(--pl-face) 0 54%,var(--pl-face2) 54% 100%);color:var(--pl-ink);border-width:1px;box-shadow:0 2px 0 var(--pl-under);margin-bottom:2px}
+.msc-btn.msc-btn.msc-btn.y .msc-qsub{color:#cbd5e1}
+.msc-btn.msc-btn.msc-btn:enabled:active{transform:translateY(3px);box-shadow:0 1px 0 var(--pl-under)}
+.msc-btn.msc-btn.msc-btn.y:enabled:active,.msc-btn.msc-btn.msc-btn.g:enabled:active{transform:translateY(2px);box-shadow:0 0 0 var(--pl-under)}
+.msc-btn.msc-btn.msc-btn:disabled,.msc-btn.msc-btn.msc-btn.y:disabled{--pl-face:#333b50;--pl-face2:#2b3245;--pl-edge:#4c5670;--pl-under:#141927;--pl-ink:#cbd5e1;background:linear-gradient(180deg,var(--pl-face) 0 54%,var(--pl-face2) 54% 100%);color:var(--pl-ink);opacity:1;box-shadow:0 2px 0 var(--pl-under)}
+.msc-pick.msc-pick.msc-pick{position:relative;border:1px solid #55618a;background:linear-gradient(180deg,#2a3350 0 54%,#222a44 54% 100%);box-shadow:0 2px 0 #0c1020;margin-bottom:2px}
+.msc-pick.msc-pick.msc-pick.sand{border:2px solid #ffe3c2;background:linear-gradient(180deg,#fdba74 0 54%,#f97316 54% 100%);color:#3b1503;box-shadow:0 4px 0 #8a3206;margin-bottom:4px}
+.msc-pick.msc-pick.msc-pick.sand .n{background:rgba(59,21,3,.18)}
+.msc-pick.msc-pick.msc-pick:enabled:active{transform:translateY(2px);box-shadow:0 0 0 #0c1020}
+.msc-pick.msc-pick.msc-pick.sand:enabled:active{transform:translateY(3px);box-shadow:0 1px 0 #8a3206}
+.msc-pick.msc-pick.msc-pick:disabled{border:1px solid #4c5670;background:linear-gradient(180deg,#333b50 0 54%,#2b3245 54% 100%);color:#cbd5e1;box-shadow:0 2px 0 #141927}
 `;
 
