@@ -150,11 +150,12 @@ const CHANGELOG = [
   {
     date: "2026-12-06 09:46", type:'update', group:'ui', status:'new',
     title:'設定・ヘルプ・イベントなどの画面を見やすくしました',
-    seenAliases:['update-wk3kbs','update-17ct627','update-1byz3bz','update-1f8eamd','update-uexnp7','update-t196k4','update-i3p272','update-1ahy2yc','update-10huo18'],
+    seenAliases:['update-1qpwyra','update-wk3kbs','update-17ct627','update-1byz3bz','update-1f8eamd','update-uexnp7','update-t196k4','update-i3p272','update-1ahy2yc','update-10huo18'],
     items:[
       '■イベントとモンサクの画面を見やすくしました',
       '『聖夜の名探偵』の小さかった字を大きくし、「事件簿を開く」を押すと沈む板の形にしました。',
       'レイドの挑戦ボタンを、バトル・モンヒロビート・バトルカードの絵が付いた同じ形の板にそろえました。選んでいるボスは大きく出ます。',
+      'レイドの挑戦ボタンの絵が細く切れていたので、何で挑むのかひと目で分かる大きさで出すようにしました。',
       'レイドの報酬一覧にボスの絵を添え、ランキングの説明は「? 決まり」から読めるようにしました。',
       'モンサクの「試合へ」「合体する」「修行する」などのボタンを押すと沈む板にそろえ、ランキングの血統の一覧にモンスターの顔を添えました。',
       '■設定の切り替えが、ひと目で分かる形になりました',
