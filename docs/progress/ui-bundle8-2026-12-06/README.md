@@ -163,3 +163,25 @@ node tools/browser/visual-shoot.js --with-monsuc --only xmas-event,xmas-event-bo
 | 3 主ボタン1つ | ✓ 試合へ | ✓ 時渡りの砂時計 | ✓ 合体する |
 | 17 飾りの絵文字・グラデーション | ✓ ⚔⏩ をやめた | ✓ 虹のぼかしをやめた | ✓ 🧬 をやめた |
 | 19 板・押すと沈む | ✓ | ✓ | ✓ |
+
+## 5. モンサクの修行(一覧の 73)
+
+撮り方: `SHOT_DIR=<フォルダ> ONLY=Q1,Q4 SHOT_SIZES=base,s320 node tools/success/success-r3-shoot.js`。
+毎ターンの画面の主ボタンは広げ D(#9001)、試合の前の2つのボタンは上の 4 で直した。
+
+| | 390×844 | 320×568 |
+| --- | --- | --- |
+| 修行(技を選ぶ前) 前 | ![](shots/quest-before-390.webp) | ![](shots/quest-before-320.webp) |
+| 修行(技を選ぶ前) 後 | ![](shots/quest-after-390.webp) | ![](shots/quest-after-320.webp) |
+| 修行(技を1つ選んだ) 前 | ![](shots/quest-pick-before-390.webp) | ![](shots/quest-pick-before-320.webp) |
+| 修行(技を1つ選んだ) 後 | ![](shots/quest-pick-after-390.webp) | ![](shots/quest-pick-after-320.webp) |
+
+| 前(AIっぽい所) | 後 | 決まり |
+| --- | --- | --- |
+| 技の空き枠が黄の点線・2行の説明「+「3 覚えられる技」の緑の技を押して入れる」 | 暗い札の枠(ふち 1px)+ 1行「＋ 下の緑の技を押して入れる」 | §4・§0b-6 |
+| 下に赤い全幅の帯「📝 覚えたい技を枠に入れてください」(ボタンの字と同じこと) | 帯をやめた(覚えられる技が無いわけだけは帯に残す) | §3-6 |
+| 主ボタン「⚔ 修行する(🎫 3 → 2)」 | 「修行する」+ 修行チケットの絵 + 「3 → 2」 | §3-5 |
+| 「📈 上がる見込み」「📏 間合いの修行」・体力の帯の 💔 | 絵文字をやめた | §0b-5 |
+| 注 10.5px・枠の小さい字 9px | 11px・10px | §5 |
+
+- 変えていない物: 修行の中身・押した先(`data-msx-r3-shugyo`・`data-msx-r3-qslot`・`data-msx-r3-qhp`)・チケットの数・保存
