@@ -18,7 +18,9 @@ let failed = 0;
 const check = (name, ok, detail = '') => { console.log(`${ok ? 'OK' : 'NG'}: ${name}${detail ? ` — ${detail}` : ''}`); if (!ok) failed++; };
 
 const start = app.indexOf("{gameState==='DEBUG_SETTINGS'&&(");
-const end = app.indexOf("{gameState==='RAID_JACK'&&(", start);
+// 終端は、次の画面ブロック(同じ字下げ8の「{gameState===」の行頭)。RAID_JACK の書き方が変わっても読めるようにする
+const nextScreen = start >= 0 ? app.slice(start + 10).search(/\n {8}\{gameState===/) : -1;
+const end = nextScreen >= 0 ? start + 10 + nextScreen : -1;
 const menu = start >= 0 && end > start ? app.slice(start, end) : '';
 check('デバッグメニューの範囲を読めた', menu.length > 1000);
 
