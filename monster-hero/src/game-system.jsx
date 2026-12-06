@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: 1cae5e87ab018d50
+// generated-sha256: 51aa74128f40f5a9
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -532,6 +532,22 @@ const EVENT_REPLAY_RELEASE_FLAGS = Object.freeze({
   get raidXmas() { return typeof RELEASE_FLAGS !== 'undefined' && RELEASE_FLAGS.raidXmas === true; },
 });
 const eventReplayReleased = (event) => !event?.releaseFlag || EVENT_REPLAY_RELEASE_FLAGS[event.releaseFlag] === true;
+// 期間が終わったイベントのお話は、見ていなくても回想から誰でも読める(台帳 r1206-031 追記2・社長「終わったら誰でも」)。
+//   期間中は今までどおり、見た人だけ。ここで足すのは「読める」だけで、見た印(保存)は書き換えない・報酬もない・「見たお話 n/m」の数え方も変えない
+//   終わりの時刻は data/rhythm-event.js の各イベントの endAt と同じ(ジャック 11/1 4:00・クリスマス 12/31 4:00・交響祭 9/21 4:00・ゲリラ杯 9/14 5:00)
+const EVENT_REPLAY_END_AT = [
+  [/^raid_jack_/, '2026-11-01T04:00:00+09:00'],
+  [/^(xmas_story_|raid_xmas_)/, '2026-12-31T04:00:00+09:00'],
+  [/^symphony_2026_09_17/, '2026-09-21T04:00:00+09:00'],
+  [/^monbeat_cup_2026_09/, '2026-09-14T05:00:00+09:00'],
+];
+const eventReplayEnded = (event, now = Date.now()) => {
+  try {
+    const id = String(event?.id || '');
+    const hit = EVENT_REPLAY_END_AT.find(([re]) => re.test(id));
+    return !!hit && now >= Date.parse(hit[1]);
+  } catch (e) { return false; }
+};
 // 画面に並べるイベント回想。3か所(プロフィール・回想一覧・再生)が同じ並びを見るための唯一の入口
 // ★日付(date)の新しい順に並べる(2026-09-24・ユーザー指示「日付でも管理されるようにして」)。
 //   日付の無い・壊れた項目はいちばん下へ。同じ日時どうしは書いた順のまま(sort は安定)
@@ -44885,9 +44901,12 @@ const PlaceCard = ({ tone = 'stone', art = null, label, sub = null, className = 
 // 神殿の中の画面の頭に置く、神殿の絵の帯。plate を渡すと帯の下の端に石の札(所持・必要な物の1行)を敷く。
 // 横の低い画面では PlaceHero と同じく左の列を埋める
 const TEMPLE_SCENE_SRC = 'images/home/temple-scene.webp';
+// 祭壇だけの神殿の絵(神官・マスコットなし)。モンスターを絵の上に立たせる画面(選んだ後・儀式)はこちら。
+// 前は入口と同じ神官入りの絵で、モンスターの足元が祈る神官と重なっていた(2026-12-06 社長「背景これはあってる？」→「祭壇だけの背景に」・台帳 r1206-030 追記2)
+const TEMPLE_ALTAR_SRC = 'images/home/temple-altar.webp';
 // mon を渡すと、帯の左に選んだモンスターを立たせ、札は右へ寄せる(選んだ後の画面。低い画面では絵ごと外れて札だけになる)
 const TempleBand = ({ plate = null, mon = null }) => (
-  <PlaceHero src={TEMPLE_SCENE_SRC} pos="50% 45%" className={`band${mon ? ' has-mon' : ''} w-full max-w-md mx-auto`} data-temple-hero>
+  <PlaceHero src={mon ? TEMPLE_ALTAR_SRC : TEMPLE_SCENE_SRC} pos="50% 45%" className={`band${mon ? ' has-mon' : ''} w-full max-w-md mx-auto`} data-temple-hero>
     {mon ? <span className="mhp-band-mon" aria-hidden="true">{mon}</span> : null}
     {plate ? <div className="mhp-hero-plate">{plate}</div> : null}
   </PlaceHero>
@@ -44897,7 +44916,7 @@ const TempleBand = ({ plate = null, mon = null }) => (
 // tall / xl = 高い縦の画面だけ舞台を伸ばす(下の中身が短い画面で、空きを主役の大きさに変える)
 // pair = 2体を並べる(合体の確認)。<span className="main">…</span><span className="sub">…</span> を渡す
 const TempleStage = ({ mon = null, pair = null, plate = null, tall = false, xl = false, ...rest }) => (
-  <PlaceHero src={TEMPLE_SCENE_SRC} pos="50% 70%" className={`stage${xl ? ' xl' : tall ? ' tall' : ''} w-full max-w-md mx-auto`} data-temple-hero {...rest}>
+  <PlaceHero src={TEMPLE_ALTAR_SRC} pos="50% 70%" className={`stage${xl ? ' xl' : tall ? ' tall' : ''} w-full max-w-md mx-auto`} data-temple-hero {...rest}>
     {mon ? <span className="mhp-stage-mon" aria-hidden="true">{mon}</span> : null}
     {pair ? <span className="mhp-stage-mon pair" aria-hidden="true">{pair}</span> : null}
     {plate ? <div className="mhp-hero-plate">{plate}</div> : null}
@@ -51209,7 +51228,7 @@ const cost=regenerationUsed?REGENERATION_COST:0;const selectedBase=regenerationS
 return <div data-mh-screen className={SCREEN_SHELL_CLASS}>
   <ScreenHead title="再生詳細" accent="text-violet-300" onBack={onBackToBaseSelect} backLabel="ベースモン選択へ戻る" disabled={regenerationProcessing}/>
   <div className={`${SCREEN_LIST_CLASS} space-y-2 pb-3`}>
-    <PlaceHero src={TEMPLE_SCENE_SRC} pos="50% 70%" className="stage w-full max-w-md mx-auto" data-temple-hero>
+    <PlaceHero src={TEMPLE_ALTAR_SRC} pos="50% 70%" className="stage w-full max-w-md mx-auto" data-temple-hero>
       <img className="mhp-hero-mon" src={selectedBase.imgUrl||selectedBase.iconUrl} alt={selectedBase.name} draggable={false}/>
       <div className="mhp-hero-plate"><b>{selectedBase.name}</b></div>
     </PlaceHero>
@@ -162105,6 +162124,8 @@ function MonsterHeroGame() {
     symphonyEventSeen: Array.isArray(rhythmEventStorySeen) && rhythmEventStorySeen.includes(SYMPHONY_STORY_ID) };
   // alwaysUnlocked のイベントは、本編でまだ見ていなくても回想から見られる
   const isEventReplayUnlocked = (event) => !!(event && event.alwaysUnlocked) || !!EVENT_REPLAY_UNLOCK_FLAGS[event && event.unlockedKey];
+  // 回想を開ける(見た印がある、または期間が終わっている)。数え方(見たお話 n/m)は isEventReplayUnlocked のまま
+  const isEventReplayOpenable = (event) => isEventReplayUnlocked(event) || eventReplayEnded(event);
   // 助手を切り替える。仲良し度も呼び方も助手ごとに分けてあるので、切り替えても何も失われない
   const chooseAssistant = useCallback((id) => {
     const next = normalizeAssistantId(id);
@@ -177258,7 +177279,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
                       const area=activeGenre.id==='play'?eventReplayPlayAreaOf(event):null;
                       const prevArea=activeGenre.id==='play'&&index>0?eventReplayPlayAreaOf(activeGenre.events[index-1]):null;
                       const head=area&&(!prevArea||prevArea.id!==area.id)?<p key={`h-${event.id}`} data-event-replay-area={area.id} className="pt-1 text-[11px] font-black text-sky-200 [@media(max-height:500px)]:col-span-2">{area.label}</p>:null;
-                      const unlocked=isEventReplayUnlocked(event);
+                      const unlocked=isEventReplayOpenable(event);
                       const date=eventReplayDateText(event);
                       const info=EVENT_REPLAY_SONG_STORIES[event.id];
                       const song=activeGenre.id==='song'&&info&&typeof RHYTHM_SONGS!=='undefined'?RHYTHM_SONGS.find(x=>x&&x.songId===info.songId):null;
@@ -177306,7 +177327,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
                   <div className="shrink-0 mb-3 [@media(max-height:500px)]:mb-1.5" aria-hidden="true"/>
                   <div data-event-replay-episodes className="min-h-0 flex-1 overflow-y-auto mh-scroll space-y-2 mb-3 [@media(max-height:500px)]:grid [@media(max-height:500px)]:grid-cols-2 [@media(max-height:500px)]:gap-2 [@media(max-height:500px)]:space-y-0 [@media(max-height:500px)]:content-start [@media(max-height:500px)]:mb-2">
                     {activeGroup.events.map(event=>{
-                      const eventUnlocked=isEventReplayUnlocked(event);
+                      const eventUnlocked=isEventReplayOpenable(event);
                       if(!eventUnlocked){
                         return (
                           <div key={event.id} className="w-full min-h-[56px] rounded-2xl px-3 py-2.5 flex items-center gap-2.5 border border-white/10 bg-slate-950/60 opacity-60">
@@ -178666,7 +178687,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
               .sort((a,b)=>String(a.date||'').localeCompare(String(b.date||''))):[];
             const nextEv=parts.serial&&!parts.final?(series[series.findIndex(ev=>ev.id===event.id)+1]||null):null;
             const nextParts=nextEv?storyEpisodeTitleParts(nextEv.title):null;
-            const nextPlay=!!(nextEv&&!eventReplay.live&&!eventReplay.debug&&isEventReplayUnlocked(nextEv));
+            const nextPlay=!!(nextEv&&!eventReplay.live&&!eventReplay.debug&&isEventReplayOpenable(nextEv));
             // 次が「終章」で、結果で分かれる(終章が2つある)ときは、副題を出さない(どちらになるかを先に見せない)
             if(nextParts&&nextParts.final&&series.filter(ev=>storyEpisodeTitleParts(ev.title).final).length>1) nextParts.sub='';
             const nextAt=nextEv?storyJstMs(nextEv.date):NaN;

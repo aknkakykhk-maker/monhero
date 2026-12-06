@@ -39,7 +39,7 @@ const cost=regenerationUsed?REGENERATION_COST:0;const selectedBase=regenerationS
 return <div data-mh-screen className={SCREEN_SHELL_CLASS}>
   <ScreenHead title="再生詳細" accent="text-violet-300" onBack={onBackToBaseSelect} backLabel="ベースモン選択へ戻る" disabled={regenerationProcessing}/>
   <div className={`${SCREEN_LIST_CLASS} space-y-2 pb-3`}>
-    <PlaceHero src={TEMPLE_SCENE_SRC} pos="50% 70%" className="stage w-full max-w-md mx-auto" data-temple-hero>
+    <PlaceHero src={TEMPLE_ALTAR_SRC} pos="50% 70%" className="stage w-full max-w-md mx-auto" data-temple-hero>
       <img className="mhp-hero-mon" src={selectedBase.imgUrl||selectedBase.iconUrl} alt={selectedBase.name} draggable={false}/>
       <div className="mhp-hero-plate"><b>{selectedBase.name}</b></div>
     </PlaceHero>

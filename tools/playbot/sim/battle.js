@@ -436,7 +436,9 @@ function decideTurn(st) {
           if (gutsLeft(slot) < cost) continue;
           if (card.subType === 'stun_atsu') {
             const value = Math.floor(getDmg(st, card, slot, 0, 0, false, st.dist) * (halved ? 0.5 : 1));
-            atkOpts.push({ hi, card, slot, value, rank: value / Math.pow(Math.max(8, cost), 0.7) * 7, cost, stunCard: true });
+            let rank = value / Math.pow(Math.max(8, cost), 0.7) * 7;
+            if (typeof st.rankHook === 'function') rank = st.rankHook(st, { card, slot, value, cost, rank, stun: true }); // 比べる道具の口(下の攻撃カードと同じ)
+            atkOpts.push({ hi, card, slot, value, rank, cost, stunCard: true });
           }
           supOpts.push({ hi, card, slot, cost, halved });
           continue;
@@ -451,6 +453,8 @@ function decideTurn(st) {
           if (card.type === 'range_atk' && wantPull && card.rangeIdx === mainDist) rank *= 3;
           // best の使い方: 回避の EX が効いている子へ敵を引き寄せる・カウンターのハムに殴らせる
           if (hint.mustAttack != null && slot === hint.mustAttack) rank *= 4;
+          // 比べる道具の口(tools/battle/tactics-balance-compare.js): 攻撃カードの選び順だけ差し替える。渡さなければ今までどおり
+          if (typeof st.rankHook === 'function') rank = st.rankHook(st, { card, slot, value, cost, rank });
           atkOpts.push({ hi, card, slot, value, rank, cost });
         } else if (card.type === 'guard') {
           const g = G.GUARD_EVOLUTION[st.guardLevel];
@@ -1185,6 +1189,8 @@ function playTurn(st) {
     console.log(`W${st.wave} T${st.turn} 距離${st.dist} 予告${st.intent ? (st.intent.variant || st.intent.type) + ':' + (st.intent.value || '') + '→' + (st.intent.targetSlot ?? '') : '-'} 使う[${picks.map((p) => st.hand[p.hi].type + '@' + p.slot).join(',')}] 捨て${discards.length}${process.env.SIM_TRACE === '2' ? ` 手札[${st.hand.map((c) => `${c.type}@${c.ownerSlotIdx ?? '-'}`).join(',')}] 山${st.deck.length}/墓${st.graveyard.length}` : ''} 与${dealt} 敵${st.enemy.hp}/${st.enemy.maxHp} | ${u}`);
   }
   st.dealtTotal += dealt;
+  // 比べる道具の口: そのターンに使ったカード・手札・与ダメを知らせる(読むだけ)
+  if (typeof st.turnHook === 'function') st.turnHook(st, { hand: st.hand.slice(), picks: picks.map((p) => ({ slot: p.slot, card: st.hand[p.hi] })), discards: discards.length, dealt, emergency: !!emergencyBrink });
   if (st.enemy.hp <= 0) return 'clear';
   st.recentDealt = st.recentDealt ? st.recentDealt * 0.6 + dealt * 0.4 : dealt; // tactics.js 512 の数え方
   // 捨てる: 1枚につき、立っている子それぞれの最大ガッツの5%(60-app.jsx 12891)
@@ -1514,7 +1520,7 @@ function trainAfterWave(st, w) {
   }
 }
 
-function simulateRun({ heroId, allies = [], hate = true, difficulty = 'Hard', seed = 1, maxWave = 10, exMode = 'bot', assist = 'bot', assistPlay = 'bot', training = 'bot', exLog = false, distBonus = true, uniqueUp = true, emergency = 'auto', uniquePlan = 'bot', discardBlocked = true, revive = 'bot', aimHook = null, actHook = null, enemyAiHook = null, emergencyCfg = null, heroStyle = null }) {
+function simulateRun({ heroId, allies = [], hate = true, difficulty = 'Hard', seed = 1, maxWave = 10, exMode = 'bot', assist = 'bot', assistPlay = 'bot', training = 'bot', exLog = false, distBonus = true, uniqueUp = true, emergency = 'auto', uniquePlan = 'bot', discardBlocked = true, revive = 'bot', aimHook = null, actHook = null, enemyAiHook = null, emergencyCfg = null, heroStyle = null, rankHook = null, turnHook = null, dealHook = null }) {
   const rng = mulberry32(hashSeed(seed, heroId, difficulty, allies.join(',')));
   const hero = MON_BY_ID[heroId];
   if (!hero) throw new Error(`勇者モンが見つからない: ${heroId}`);
@@ -1522,7 +1528,7 @@ function simulateRun({ heroId, allies = [], hate = true, difficulty = 'Hard', se
   const st = {
     // ヘイト(ゲームと同じく既定で入)。hate:false で入れない(比べる用)。狙いを差し替える aimHook を渡したときは、その口に任せる
     hateOn: hate !== false && typeof aimHook !== 'function', hate: [0, 0, 0, 0], hatePending: [0, 0, 0, 0], hateDmgMark: [0, 0, 0, 0],
-    aimHook, actHook, enemyAiHook, rng, heroId, difficulty, exMode, maxWave, mons: [null, null, null, null], units: [null, null, null, null], trick: [{}, {}, {}, {}],
+    aimHook, actHook, enemyAiHook, rankHook, turnHook, dealHook, rng, heroId, difficulty, exMode, maxWave, mons: [null, null, null, null], units: [null, null, null, null], trick: [{}, {}, {}, {}],
     autoHp: 0.1, joinCatchUp: 1, powerStart: monsterPowerOf(hero), powerNow: monsterPowerOf(hero),
     dealtTotal: 0, taken: 0, recentDealt: 0, recentWave: 0, turnsTotal: 0, waveTurns: [],
     // ランのあいだ残るもの: EX の回数・permaBuffs・クッキー/黒音符・メロディ・ボゥの積み・運命のコイン/輪の積み
@@ -1572,6 +1578,8 @@ function simulateRun({ heroId, allies = [], hate = true, difficulty = 'Hard', se
     st.guardLevel = computeGuardLevel(G.tacticsMaxDef(st.units));
     const pool = buildDeck(st.mons, computeAtkTier(st.mons, st.dist, st.distBonus), st.guardLevel, rng, st.teachings, st.uniqueLv);
     st.hand = pool.slice(0, 5); st.deck = pool.slice(5); st.graveyard = [];
+    // 比べる道具の口: WAVE の始めの手札・山札を並べ替える(山札の中身は変えない)・WAVE 開始の状態を読む
+    if (typeof st.dealHook === 'function') { const re = st.dealHook(st, [...st.hand, ...st.deck]); if (Array.isArray(re) && re.length === pool.length) { st.hand = re.slice(0, 5); st.deck = re.slice(5); } }
     st.turn = 1;
     resetHate(st); // ヘイトは WAVE ごとに、その子のタイプで決まる値から(60-app.jsx の resetTacticsHate)
     st.intent = aim(st, nextAction(st, st.dist, null, { unannounced: true }));
