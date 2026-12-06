@@ -148,9 +148,9 @@ const CHANGELOG = [
   // 束1 ミッション・ギフトボックス・プロフィール・イベント回想の見た目(2026-12-06 台帳 r1206-004)。報酬・受け取り・保存は変えていない
   // 束8 イベント(聖夜の名探偵・レイド)とモンサクの奥の見た目(2026-12-06 台帳 r1206-011)。起動中の歩くモッチー(2026-12-06 16:40 社長)もここへ。同じ日の見た目の直しはこの1件にまとめる。物語・数字は変えていない
   {
-    date: "2026-12-06 16:48", seenAliases:['update-tr4i7j'], type:'update', group:'ui', status:'new',
+    date: "2026-12-06 16:48", type:'update', group:'ui', status:'new',
     title:'設定・ヘルプ・イベントなどの画面を見やすくしました',
-    seenAliases:['update-1qpwyra','update-wk3kbs','update-17ct627','update-1byz3bz','update-1f8eamd','update-uexnp7','update-t196k4','update-i3p272','update-1ahy2yc','update-10huo18'],
+    seenAliases:['update-tr4i7j','update-1qpwyra','update-wk3kbs','update-17ct627','update-1byz3bz','update-1f8eamd','update-uexnp7','update-t196k4','update-i3p272','update-1ahy2yc','update-10huo18'],
     items:[
       '■起動中のモッチーが歩くようになりました',
       'ゲームを開いたときの読み込みの画面で、モッチーが足を動かしてゲージの上を歩くようになりました。',
