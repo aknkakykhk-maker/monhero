@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>アシスト能力を取る画面の試作</title>
+<!-- 見た目だけの試作(r1206-014)。ゲームには入っていない。?v=A|B|C&s=<場面>&open=1 で切り替えて撮る -->
+<script src="assist-data.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:#0c0a1d;color:#fff;font-family:"Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif;font-weight:700;font-size:13px;line-height:1.5;-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+.app{height:100vh;display:flex;flex-direction:column;background:#141130}
+/* 見出し(今の MsxBand と同じ並び) */
+.hd{flex:none;display:flex;align-items:center;gap:8px;padding:8px 10px;background:#2a1d14;border-bottom:1px solid #4a3324}
+.hd .bk{height:36px;padding:0 12px;border-radius:12px;background:#3a2a1e;border:1px solid #6b4a33;font-size:13px}
+.hd .t{font-size:16px;font-weight:900;color:#fde68a}
+.body{flex:1 1 auto;min-height:0;overflow:hidden;display:flex;flex-direction:column;gap:8px;padding:8px 10px 0}
+.ft{flex:none;display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,.8fr) minmax(0,1.6fr);gap:8px;padding:10px 10px 14px;background:#141130;border-top:1px solid #2c2650}
+/* 板のボタン(PlateButton と同じ形: 面2色・ふち・下のべた影) */
+.pl{position:relative;min-height:48px;border-radius:12px;border:2px solid var(--e);background:linear-gradient(180deg,var(--f) 0 50%,var(--f2) 50% 100%);color:var(--k);font-size:16px;font-weight:900;box-shadow:0 4px 0 var(--u);white-space:nowrap;display:flex;align-items:center;justify-content:center}
+.pl::before{content:'';position:absolute;left:10px;right:10px;top:3px;height:2px;border-radius:2px;background:#fff;opacity:.5}
+.pl.or{--f:#fdba74;--f2:#f97316;--e:#ffe3c2;--u:#8a3206;--k:#3b1503}
+.pl.th{--f:#3a3258;--f2:#2e2748;--e:#5b5190;--u:#120e24;--k:#fff;border-width:1px;box-shadow:0 2px 0 var(--u);font-size:13px;min-height:44px}
+.pl.th::before{opacity:.16}
+.pl.sm{min-height:44px;width:44px;font-size:22px;padding:0}
+.pl.dis{--f:#333b50;--f2:#2b3245;--e:#4c5670;--u:#141927;--k:#9aa6bc}
+/* ポイントと取った物の升 */
+.pt{flex:none;background:#1e1a36;border:1px solid #3b3566;border-radius:14px;padding:8px 10px;display:flex;flex-direction:column;gap:6px}
+.pt .row{display:flex;align-items:baseline;gap:8px}
+.pt .lb{font-size:11px;color:#fde047}
+.pt .n{font-size:24px;font-weight:900;line-height:1;font-variant-numeric:tabular-nums}
+.pt .n small{font-size:11px;color:#cbd5e1;margin-left:2px}
+.pt .r{margin-left:auto;font-size:11px;color:#cbd5e1}
+.stack{display:flex;height:10px;border-radius:5px;overflow:hidden;background:#3a3054}
+.stack i{display:block;height:100%;border-right:2px solid #1e1a36}
+.slots{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:4px}
+.slot{height:32px;border-radius:8px;border:1px solid #3b3566;background:#151229;display:flex;align-items:center;justify-content:center;font-size:16px;position:relative}
+.slot.on{border-color:var(--c);background:#241f40}
+.slot.on::after{content:attr(data-n);position:absolute;right:1px;bottom:-1px;font-size:10px;font-weight:900;color:#fff;text-shadow:0 1px 0 #000}
+/* 種類の色(効く場面を4つにまとめた) */
+.g-tr{--c:#fb923c;--cd:#4a2a12}.g-tm{--c:#f472b6;--cd:#4a1834}.g-cr{--c:#34d399;--cd:#0f3b2c}.g-cp{--c:#60a5fa;--cd:#132f55}
+.gtabs{flex:none;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.gt{min-height:44px;border-radius:12px;border:1px solid #3b3566;background:#1e1a36;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:11px;line-height:1.25;position:relative;overflow:hidden}
+.gt::before{content:'';position:absolute;left:0;right:0;top:0;height:4px;background:var(--c)}
+.gt b{font-size:13px}
+.gt.on{border:2px solid #fde047;background:var(--cd)}
+.gt .k{color:#cbd5e1;font-size:10px}
+/* A: 升の札 */
+.big{flex:none;border-radius:14px;border:2px solid var(--c);background:var(--cd);padding:10px;display:grid;grid-template-columns:52px minmax(0,1fr);gap:4px 10px;align-items:center}
+.big .ic{grid-row:span 2;width:52px;height:52px;border-radius:12px;background:#0e0b20;display:flex;align-items:center;justify-content:center;font-size:30px}
+.big .nm{font-size:16px;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.big .wh{font-size:11px;color:#e2e8f0}
+.big .val{grid-column:1/-1;display:flex;align-items:center;gap:8px;margin-top:4px}
+.big .val .now{font-size:24px;font-weight:900;color:#fde047;font-variant-numeric:tabular-nums;min-width:84px;text-align:center}
+.big .val .now small{display:block;font-size:10px;color:#cbd5e1;line-height:1}
+.ga{flex:1 1 auto;height:14px;border-radius:7px;background:#0e0b20;position:relative;overflow:hidden}
+.ga i{position:absolute;left:0;top:0;bottom:0;background:var(--c,#f59e0b)}
+.ga s{position:absolute;top:0;bottom:0;width:1px;background:rgba(15,10,30,.6)}
+.big .cost{grid-column:1/-1;display:flex;justify-content:space-between;font-size:11px;color:#cbd5e1}
+.big .cost b{color:#fde68a}
+.tiles{flex:1 1 auto;min-height:0;overflow:hidden;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:84px;gap:6px;align-content:start;padding-bottom:6px}
+.s320 .tiles{grid-auto-rows:78px}
+.tile{position:relative;border-radius:12px;border:1px solid #3b3566;background:#1e1a36;padding:6px 4px 4px;display:flex;flex-direction:column;align-items:center;gap:2px;text-align:center;overflow:hidden}
+.tile::before{content:'';position:absolute;left:0;right:0;top:0;height:3px;background:var(--c)}
+.tile .ic{font-size:22px;line-height:28px;height:28px}
+.tile .nm{font-size:11px;line-height:1.25;height:2.5em;overflow:hidden;word-break:keep-all;overflow-wrap:anywhere}
+.tile .p{font-size:10px;color:#cbd5e1}
+.tile.on{border:2px solid #fde047;background:var(--cd)}
+.tile.got .pips{position:absolute;right:4px;top:6px;min-width:20px;height:18px;border-radius:9px;background:var(--c);color:#1a0d02;font-size:11px;font-weight:900;padding:0 5px;line-height:18px}
+/* B: おすすめ */
+.say{flex:none;display:flex;align-items:center;gap:8px}
+.say .fc{width:44px;height:44px;border-radius:50%;background:#3b2a52 center/cover no-repeat;border:2px solid #f9a8d4;flex:none}
+.say .bb{flex:1;background:#fff;color:#2a1a33;border-radius:12px;padding:6px 10px;font-size:13px;border:2px solid #f9a8d4}
+.rec{flex:none;border-radius:14px;border:1px solid #3b3566;background:#1e1a36;padding:10px;display:grid;grid-template-columns:48px minmax(0,1fr) auto;gap:2px 10px;align-items:center}
+.rec.got{border:2px solid #fde047;background:#2a2410}
+.rec .ic{grid-row:span 2;width:48px;height:48px;border-radius:12px;background:#0e0b20;display:flex;align-items:center;justify-content:center;font-size:26px}
+.rec .nm{font-size:16px;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rec .wh{font-size:11px;color:#cbd5e1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rec .v{grid-row:span 2;text-align:right;font-size:24px;font-weight:900;color:#fde047;line-height:1;font-variant-numeric:tabular-nums}
+.rec .v small{display:block;font-size:10px;color:#cbd5e1;margin-top:3px}
+.rec .ctl{grid-column:1/-1;display:flex;align-items:center;gap:8px;margin-top:6px}
+.rec .ctl .c{font-size:11px;color:#fde68a;min-width:56px;text-align:right}
+.more{flex:none}
+.list{flex:1 1 auto;min-height:0;overflow:hidden;display:flex;flex-direction:column;gap:4px}
+.li{flex:none;display:grid;grid-template-columns:28px minmax(0,1fr) auto 44px;gap:6px;align-items:center;min-height:44px;padding:0 6px;border-radius:12px;background:#1e1a36;border:1px solid #3b3566}
+.li .ic{font-size:18px;text-align:center}
+.li .nm{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.li .v{font-size:11px;color:#fde68a;white-space:nowrap}
+.li .pb{height:36px;width:44px;border-radius:10px;border:1px solid #5b5190;background:linear-gradient(180deg,#3a3258 0 50%,#2e2748 50%);box-shadow:0 2px 0 #120e24;font-size:18px;font-weight:900;display:flex;align-items:center;justify-content:center}
+.sec{flex:none;font-size:11px;color:#cbd5e1;display:flex;align-items:center;gap:6px}
+.sec::after{content:'';flex:1;height:1px;background:#3b3566}
+/* C: 数字で比べる行 */
+.rows{flex:1 1 auto;min-height:0;overflow:hidden;display:flex;flex-direction:column;gap:6px}
+.cr{flex:none;display:grid;grid-template-columns:72px minmax(0,1fr) 44px 44px;grid-template-rows:auto auto;gap:2px 6px;align-items:center;padding:6px 8px;border-radius:12px;background:#1e1a36;border:1px solid #3b3566;position:relative}
+.cr::before{content:'';position:absolute;left:0;top:8px;bottom:8px;width:3px;border-radius:2px;background:var(--c)}
+.cr.got{border:2px solid #fde047;background:#2a2410}
+.cr .num{grid-row:span 2;text-align:center;line-height:1}
+.cr .num b{display:block;font-size:20px;font-weight:900;color:#fde047;font-variant-numeric:tabular-nums;white-space:nowrap}
+.cr .num b.z{color:#64748b}
+.cr .num small{display:block;font-size:10px;color:#cbd5e1;margin-top:3px;white-space:nowrap}
+.cr .nm{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:flex;gap:4px;align-items:center}
+.cr .nm .ic{font-size:14px;flex:none}
+.cr .meta{display:flex;align-items:center;gap:6px;min-width:0}
+.cr .tag{flex:none;font-size:10px;padding:0 6px;border-radius:8px;background:var(--cd);color:#fff;border:1px solid var(--c);line-height:16px}
+.cr .meta .ga{height:8px}
+.cr .pt2{font-size:10px;color:#fde68a;white-space:nowrap}
+.cr .b{grid-row:span 2}
+.cr .b .pl{width:44px;min-height:40px;font-size:20px}
+.filt{flex:none;display:flex;gap:6px}
+.filt .gt{flex:1}
+.note{flex:none;font-size:11px;color:#cbd5e1;text-align:center}
+.gt b{white-space:nowrap}
+.s320 .gt b{font-size:11px}
+.tile .nm{word-break:keep-all;overflow-wrap:normal}
+.s320 .big{grid-template-columns:44px minmax(0,1fr);padding:8px}
+.s320 .big .ic{width:44px;height:44px;font-size:26px}
+.s320 .big .val .now{font-size:20px;min-width:64px}
+.s320 .big .cost{display:none}
+.s320 .rec{padding:6px 8px;grid-template-columns:40px minmax(0,1fr) auto}
+.s320 .rec .ic{width:40px;height:40px;font-size:22px}
+.s320 .rec .wh{display:none}
+.s320 .rec .ic{grid-row:span 1}.s320 .rec .v{grid-row:span 1;font-size:20px}
+.s320 .rec .ctl{margin-top:4px}
+.s320 .rec .ctl .c{display:none}
+.s320 .say .fc{width:32px;height:32px}.s320 .say .bb{padding:4px 8px}
+.cr{grid-template-columns:64px minmax(0,1fr) auto}
+.cr .bt{grid-row:span 2;display:flex;gap:4px}
+.cr .bt .pl{width:44px;min-height:40px;font-size:20px;padding:0}
+.s320 .cr{grid-template-columns:56px minmax(0,1fr) auto;padding:6px}
+.s320 .cr .bt .pl{width:40px}
+.cr .num b.z{font-size:13px;color:#94a3b8}
+.cr .num .k{display:block;font-size:10px;color:#94a3b8;margin-bottom:2px}
+.s320 .tiles{grid-auto-rows:84px}
+.s320 .tile .ic{font-size:20px;line-height:24px;height:24px}
+.rc{flex:none;display:grid;grid-template-columns:36px minmax(0,1fr) auto 44px 44px;gap:6px;align-items:center;padding:6px 8px;border-radius:14px;border:1px solid #3b3566;background:#1e1a36}
+.rc.got{border:2px solid #fde047;background:#2a2410}
+.rc .ic{font-size:22px;text-align:center}
+.rc .nm{font-size:13px;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rc .nm .ga{height:6px;margin-top:4px}
+.rc .v{font-size:16px;font-weight:900;color:#fde047;text-align:right;line-height:1.1}
+.rc .v small{display:block;font-size:10px;color:#cbd5e1}
+.rc .pl{width:44px;min-height:40px;font-size:20px;padding:0}
+.rc .v small{display:none}
+.rc{grid-template-columns:30px minmax(0,1fr) auto 40px 40px;gap:4px}
+.rc .pl{width:40px}
+</style></head><body>
+<div class="app" id="app"></div>
+<script>
+const Q=new URLSearchParams(location.search);const V=Q.get('v')||'A';const OPEN=Q.get('open')==='1';
+if(innerWidth<=330)document.documentElement.classList.add('s320');
+const D=window.AP_DATA;const L=D.list;const BY={};L.forEach(a=>BY[a.id]=a);
+const GROUP={train:'tr',stat:'tr',aid:'tr',team:'tm',start:'tm',care:'cr',shugyo:'cr',event:'cr',cup:'cp',battle:'cp'};
+const GN={tr:'トレーニング',tm:'編成・スタート',cr:'体調・修行',cp:'大会'};
+const GS={tr:'トレ中に効く',tm:'はじめから効く',cr:'休む・修行で',cp:'大会で効く'};
+const gOf=a=>GROUP[a.scene]||'tr';
+const POINTS=52;
+// 試作の取った状態: おまかせ(autoPick 52pt)の結果をそのまま使う
+const pick={};D.auto.forEach(p=>pick[p.id]=p.n);
+const costOf=(id,n)=>BY[id].pt*n;
+const used=Object.entries(pick).reduce((s,[id,n])=>s+costOf(id,n),0);
+const valAt=(a,n)=>{ // 目盛り n のときの値の書き方(1目盛りの値 × n。表の最大を超えない近い見積もり)
+  const m=a.v1.match(/^(.*?)([+−\-])?([0-9.]+)(.*)$/);if(!m)return a.v1;const mx=a.vmax.match(/([0-9.]+)/);const one=+m[3];const top=mx?+mx[1]:one*a.max;
+  const v=Math.min(top,Math.round(one*n*10)/10);return `${m[2]||''}${v}${m[4]}`;};
+const shortV=s=>s.replace(/^(確率|しにくさ)/,'');
+const esc=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+const head=`<div class="hd"><button class="bk">← 戻る</button><span class="t">アシスト能力を取る</span></div>`;
+const ptBox=()=>{const segs=Object.entries(pick).map(([id,n])=>`<i class="g-${gOf(BY[id])}" style="width:${costOf(id,n)/POINTS*100}%;background:var(--c)"></i>`).join('');
+  const sl=Array.from({length:8},(_,i)=>{const e=Object.entries(pick)[i];if(!e)return `<div class="slot"></div>`;const a=BY[e[0]];return `<div class="slot on g-${gOf(a)}" data-n="${e[1]}">${a.icon}</div>`;}).join('');
+  return `<div class="pt"><div class="row"><span class="lb">アシストポイント</span><span class="n">${POINTS-used}<small>/ ${POINTS}</small></span><span class="r">取った ${Object.keys(pick).length} / 8種類</span></div><div class="stack">${segs}</div><div class="slots">${sl}</div></div>`;};
+const foot=`<div class="ft"><button class="pl th">おまかせ</button><button class="pl th">やり直す</button><button class="pl or">これで決める ▶</button></div>`;
+const gtabs=(on)=>`<div class="gtabs">${['tr','tm','cr','cp'].map(g=>{const n=L.filter(a=>gOf(a)===g).length;const k=Object.keys(pick).filter(id=>gOf(BY[id])===g).length;return `<button class="gt g-${g}${g===on?' on':''}"><b>${GN[g].replace('・スタート','')}</b><span class="k">${k?`取った ${k}`:`${n}こ`}</span></button>`;}).join('')}</div>`;
+const gauge=(a,n)=>`<div class="ga"><i style="width:${n/a.max*100}%"></i>${a.max<=25?Array.from({length:a.max-1},(_,j)=>`<s style="left:${(j+1)/a.max*100}%"></s>`).join(''):''}</div>`;
+let html='';
+if(V==='A'){
+  const g=Q.get('g')||'tr';const sel=BY[Q.get('sel')||'sokoji'];const n=pick[sel.id]||0;
+  const tiles=L.filter(a=>gOf(a)===g).map(a=>{const got=pick[a.id];return `<div class="tile g-${g}${a.id===sel.id?' on':''}${got?' got':''}"><span class="ic">${a.icon}</span><span class="nm">${esc(a.name).replace(/(アップ|ダウン|・)/g,'<wbr>$1').replace(/(トレーニング)(?=.)/g,'$1<wbr>')}</span><span class="p">${a.pt}pt</span>${got?`<span class="pips">${got}</span>`:''}</div>`;}).join('');
+  html=head+`<div class="body">${ptBox()}${gtabs(g)}
+  <div class="big g-${gOf(sel)}"><div class="ic">${sel.icon}</div><div class="nm">${esc(sel.name)}</div><div class="wh">${esc(sel.when?sel.when+'で ':'')}${esc(sel.eff)}</div>
+   <div class="val"><button class="pl th sm">−</button><div class="now"><small>いま</small>${n?valAt(sel,n):'—'}</div>${gauge(sel,n)}<button class="pl or sm">＋</button></div>
+   <div class="cost"><span>1目盛り <b>${sel.pt}pt</b>・最大 ${sel.vmax}</span><span>使った <b>${costOf(sel.id,n)}pt</b></span></div></div>
+  <div class="tiles">${tiles}</div></div>`+foot;
+}else if(V==='B'){
+  const rec=['sokoji','kizuna','hirameki'].map(id=>BY[id]);
+  const S320=innerWidth<=330;const recH=S320?rec.map(a=>{const n=pick[a.id]||0;return `<div class="rc${n?' got':''}"><span class="ic">${a.icon}</span><div class="nm">${esc(a.name)}${gauge(a,n)}</div><div class="v">${n?shortV(valAt(a,n)):'—'}<small>最大 ${shortV(a.vmax)}</small></div><button class="pl th">−</button><button class="pl or">＋</button></div>`;}).join(''):rec.map(a=>{const n=pick[a.id]||0;return `<div class="rec${n?' got':''}"><div class="ic">${a.icon}</div><div class="nm">${esc(a.name)}</div><div class="v">${n?shortV(valAt(a,n)):'—'}<small>最大 ${shortV(a.vmax)}</small></div><div class="wh">${esc(a.when?a.when+'で ':'')}${esc(a.eff)}</div>
+   <div class="ctl"><button class="pl th sm">−</button>${gauge(a,n)}<button class="pl or sm">＋</button><span class="c">${n?`${costOf(a.id,n)}pt`:`1つ ${a.pt}pt`}</span></div></div>`;}).join('');
+  const others=L.filter(a=>!rec.includes(a)).sort((x,y)=>(pick[y.id]?1:0)-(pick[x.id]?1:0));
+  const lis=others.map(a=>{const n=pick[a.id]||0;return `<div class="li${n?' got':''}" style="${n?'border:2px solid #fde047;background:#2a2410':''}"><span class="ic">${a.icon}</span><span class="nm">${esc(a.name)}</span><span class="v">${n?valAt(a,n):`${a.pt}pt〜`}</span><span class="pb">＋</span></div>`;}).join('');
+  html=head+`<div class="body">${ptBox()}
+  <div class="say"><div class="fc" style="background-image:url(../../../../monster-hero/images/assistant/face/myua_happy.PNG)"></div><div class="bb">この子なら、この3つがおすすめ!</div></div>
+  ${OPEN?'':recH}
+  <button class="pl th more">${OPEN?'おすすめに戻る ▲':`ほかの能力を見る(${others.length}) ▼`}</button>
+  ${OPEN?`<div class="sec">効く場面の順・取った物が上</div><div class="list">${lis}</div>`:''}
+  </div>`+foot;
+}else{
+  const g=Q.get('g')||'tr';
+  const rows=L.filter(a=>gOf(a)===g).map(a=>{const n=pick[a.id]||0;return `<div class="cr g-${gOf(a)}${n?' got':''}"><div class="num">${n?`<b>${shortV(valAt(a,n))}</b><small>最大 ${shortV(a.vmax)}</small>`:`<span class="k">最大</span><b class="z">${shortV(a.vmax)}</b>`}</div>
+   <div class="nm"><span class="ic">${a.icon}</span>${esc(a.name)}</div><div class="bt">${n?'<button class="pl th">−</button>':''}<button class="pl or">＋</button></div>
+   <div class="meta">${gauge(a,n)}<span class="pt2">${n?`${costOf(a.id,n)}pt`:`1つ ${a.pt}pt`}</span></div></div>`;}).join('');
+  html=head+`<div class="body">${ptBox()}${gtabs(g)}<div class="rows">${rows}</div></div>`+foot;
+}
+document.getElementById('app').innerHTML=html;
+</script></body></html>
