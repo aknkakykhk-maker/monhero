@@ -5,7 +5,6 @@
 //  ② 札と同じ見出しにある題が、文字の途中で切れていない(scrollWidth > clientWidth にならない)
 //  ③ 札の中身が日本時間になっている。HOMEでは押すと24時間 / AM・PMをその場で切り替えられ、保存される
 // 配信 serve.py はこの検査が自分で立てる。SMOKE_URL で本番を見ることもできる
-const { eachPage } = require('../browser/each-page'); // 大きさ・場面ごとの回を同時に進める(待ちが重なるだけ。確かめる項目は同じ・2026-12-06 ブラウザ検査の見直し)
 const path = require('path');
 const { spawn } = require('child_process');
 const { chromium } = require('playwright');
@@ -60,7 +59,7 @@ const MEASURE = () => {
   await new Promise(r => setTimeout(r, server ? 1500 : 0));
   const browser = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium' });
   try {
-    await eachPage([['縦', { width: 390, height: 844 }, 0], ['横', { width: 844, height: 390 }, 0], ['🔄横', { width: 390, height: 844 }, 90]], async ([name, vp, rot]) => {
+    for (const [name, vp, rot] of [['縦', { width: 390, height: 844 }, 0], ['横', { width: 844, height: 390 }, 0], ['🔄横', { width: 390, height: 844 }, 90]]) {
       const page = await browser.newPage({ viewport: vp, isMobile: true, hasTouch: true });
       await page.addInitScript(SAVE);
       // 起動時のお話・告知を出さない(イベントのお話の窓が前に出て、HOME の時計やメニューを押せず時間切れになっていた・2026-11-28)
@@ -151,7 +150,7 @@ const MEASURE = () => {
         if (!(await look('プロフィール'))) ng(`${name} プロフィール: 時刻の札が無い`);
       }
       await page.close();
-    });
+    }
   } finally {
     await browser.close();
     if (server) server.kill();
