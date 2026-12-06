@@ -56,6 +56,9 @@ const TACTICS_SLOT_FX_STYLE = Object.freeze({
 // 吹き出しの色づけだけを借りる(大きさ・影・背景・揺れは出す場所の側で決める)。
 // ★addPopup の色指定は既存モードの「画面のまんなかに大きく出す」前提で text-4xl などが
 //   入っている。枠の中へそのまま入れると1つで枠が埋まるので、色と太さ以外は落とす
+// ダメージ・回復の数字の縁取り(2026-12-06 社長「ダメージ表記とか連撃とかもみづらいし裏に隠れたりしてる」)。
+//   それまでは黒いぼかしの影だけで、赤い数字がボスの赤い帽子や顔の上で沈んでいた。字のふちを濃い紺でくっきり囲む(ぼかしのフィルターより軽い)
+const BATTLE_NUM_EDGE = Object.freeze({ WebkitTextStroke: '.17em rgba(6,8,20,.96)', paintOrder: 'stroke fill', textShadow: '0 .06em 0 rgba(0,0,0,.55)' });
 const tacticsPopupTone = (color) => String(color || '').split(/\s+/)
   .filter(c => c && !/^(text-(xs|sm|base|lg|xl|\d+xl|\[[^\]]*\])|drop-shadow.*|animate-.*|bg-.*|p[xytblr]?-.*|italic)$/.test(c))
   .join(' ');
@@ -3209,6 +3212,9 @@ function BattleScreen({
               })()}
             </div>
             {getTurnBuff('stunEnemy',false)&&<div className="absolute inset-0 flex items-center justify-center text-3xl bg-indigo-500/20 rounded-full border-4 border-indigo-500 animate-pulse">💫</div>}
+          </div>
+          {/* 敵へのダメージの数字は、ボスの丸ではなく舞台の見えている範囲に置く(2026-12-06 社長「裏に隠れたりしてる」)。
+              背の低い画面はボスの丸が舞台より大きく、丸の中に置くと数字が下の強化の列・味方の盤の裏へ潜っていた */}
             {(() => {
     const enemyPopups=popups.filter(p=>p.side==='enemy'&&!p.fx);
     const enemyFxPopups=popups.filter(p=>p.side==='enemy'&&p.fx).slice(-3);
@@ -3222,13 +3228,17 @@ function BattleScreen({
     const popupCols=!liteBattleView&&hitPopups.length>=4?2:1;
     const popupRows=Math.ceil(hitPopups.length/popupCols)+(enemyPopups.length-hitPopups.length);
     const popupBaseRem=(c)=>/text-6xl/.test(c)?3.75:/text-5xl/.test(c)?3:/text-4xl/.test(c)?2.25:/text-3xl/.test(c)?1.875:/text-2xl/.test(c)?1.5:/text-xl/.test(c)?1.25:/text-lg/.test(c)?1.125:1;
-    const popupTop=popupRows>=2?22:4;
+    // 敵の技名の札(丸の上の真ん中)が出ているあいだは、効果の札も数字もその下から始める(重なって読めなかった)
+    const popupPad=enemyNoticeShown?30:4;
+    const popupTop=enemyFxPopups.length>0?16:popupRows>=2&&!enemyNoticeShown?22:4;
     const popupFit=(p)=>{
-      if(liteBattleView||popupRows<2) return {gridColumn:'1 / -1',justifySelf:'center'};
+      if(liteBattleView) return {gridColumn:'1 / -1',justifySelf:'center'};
+      if(popupRows<2) return {gridColumn:'1 / -1',justifySelf:'center',lineHeight:1.05,...BATTLE_NUM_EDGE,
+        fontSize:`min(${popupBaseRem(p.color)}rem, max(18px, calc((100cqh - ${enemyFxPopups.length*26+popupTop+popupPad+2}px) / 1.36)))`};
       const hi=hitPopups.indexOf(p);
       const firstRow=hi>=0&&Math.floor(hi/popupCols)===0;
-      const fit=`calc((100cqh - ${enemyFxPopups.length*26+popupTop+6}px) / ${(popupRows*1.36).toFixed(2)})`;
-      return {fontSize:`min(${popupBaseRem(p.color)}rem, ${fit})`,lineHeight:1.05,marginTop:firstRow?0:'.28em',
+      const fit=`calc((100cqh - ${enemyFxPopups.length*26+popupTop+popupPad+2}px) / ${(popupRows*1.36).toFixed(2)})`;
+      return {...BATTLE_NUM_EDGE,fontSize:`min(${popupBaseRem(p.color)}rem, ${fit})`,lineHeight:1.05,marginTop:firstRow?0:'.28em',
         ...(hi<0?{gridColumn:'1 / -1',justifySelf:'center'}:{justifySelf:popupCols===2?(hi%2===0?'end':'start'):'center'}),
         paddingLeft:popupCols===2?'.12em':undefined,paddingRight:popupCols===2?'.12em':undefined};
     };
@@ -3238,17 +3248,17 @@ function BattleScreen({
     return (<>
       {/* 手ごたえ(当たりの間・会心と撃破の見せ方)。数字の札とライフを読むだけ(24-battle-hit-feel.jsx)。★数字の札の div より前に置く(CSS が隣を見て数字の出方を変える) */}
       <BattleHitFeel popups={enemyPopups} enemyHp={enemy?.hp} speed={battleSpeed} stopOn={battleFx.hitStop!=='OFF'} shakeOn={!shakeOff} defeatOn={battleFx.defeatFx!=='OFF'} richOn={fxLoad==='RICH'||fxLoad==='STANDARD'} off={!!(liteBattleView||ecoBattleView)} />
-      <div data-enemy-popups className="absolute inset-0 z-50 pointer-events-none flex flex-col items-center justify-start pt-1 gap-0.5 [container-type:size]">
+      <div data-enemy-popups className="absolute inset-0 z-[6460] pointer-events-none flex flex-col items-center justify-start gap-0.5 [@media(max-height:640px)_and_(orientation:portrait)]:flex-row [@media(max-height:640px)_and_(orientation:portrait)]:items-start [@media(max-height:640px)_and_(orientation:portrait)]:justify-center [@media(max-height:640px)_and_(orientation:portrait)]:gap-1.5 [container-type:size]" style={{paddingTop:`${popupPad}px`}}>
         {enemyFxPopups.length>0&&<div data-enemy-fx-chips className="flex flex-col items-center gap-0.5 px-2">
           {enemyFxPopups.map(p=>(<div key={p.id} data-enemy-fx-chip data-feel-kind={battleFeelKindOf(p.text)} className={`max-w-full truncate rounded-full border border-white/25 bg-slate-950/85 px-2.5 py-0.5 text-[12px] font-black leading-tight shadow-[0_2px_8px_rgba(0,0,0,.7)] ${enemyFxChipTone(p.color)}`}>{p.text}</div>))}
         </div>}
-        <div data-enemy-popup-grid={popupCols} style={popupGridStyle}>
-          {enemyPopups.map((p,idx)=>(<div key={p.id} data-lite-damage={liteBattleView?'true':undefined} data-enemy-popup={idx} style={popupFit(p)} className={`text-center ${p.color} font-black whitespace-nowrap ${popupCols===2?'':'px-4'} ${liteBattleView?'rounded-lg border border-white/20 bg-slate-950/95 py-1 text-base':'drop-shadow-[0_0_15px_rgba(0,0,0,1)]'}`}>{p.text}</div>))}
+        {/* 背の低い縦の画面は舞台が数十pxしか無い。効果の札の下に数字を積むと札の裏へ潜るので、横に並べる */}
+        <div data-enemy-popup-grid={popupCols} className="[@media(max-height:640px)_and_(orientation:portrait)]:!pt-0" style={popupGridStyle}>
+          {enemyPopups.map((p,idx)=>(<div key={p.id} data-lite-damage={liteBattleView?'true':undefined} data-enemy-popup={idx} style={popupFit(p)} className={`text-center ${p.color} font-black whitespace-nowrap ${popupCols===2?'':'px-4'} ${liteBattleView?'rounded-lg border border-white/20 bg-slate-950/95 py-1 text-base':''}`}>{p.text}</div>))}
         </div>
       </div>
     </>);
   })()}
-          </div>
           {/* 技詳細パネルはmain外(画面直下)に移動して、ムー画像と同階層でz-index勝負させる */}
         </main>
         {/* 間合いバー(2026-09-22 ユーザー依頼「タクティクスバトルのUIレイアウトを良くしたい」)。
@@ -3357,10 +3367,12 @@ function BattleScreen({
                       {chips.map(c=>(<div key={c.key} className={`text-[11px] font-black bg-black/60 px-2 py-0.5 rounded border flex items-center gap-1 shadow-lg ${c.tone}${c.pulse?' animate-pulse':''}${c.glow?` ${c.glow}`:''}`}>{c.mark} {c.label}{c.value?` ${c.value}`:''}</div>))}
                     </div>
                   ):(
-                    <div data-battle-buff-icons className="flex-1 min-w-0 flex items-center gap-1 overflow-x-auto scrollbar-hide" style={chips.length>4?{paddingRight:'14px',WebkitMaskImage:'linear-gradient(90deg,#000 calc(100% - 22px),transparent)',maskImage:'linear-gradient(90deg,#000 calc(100% - 22px),transparent)'}:undefined}>
+                    <div data-battle-buff-icons className="flex-1 min-w-0 flex items-center gap-1 overflow-x-auto scrollbar-hide" style={chips.length>4?{paddingRight:'14px'}:undefined}>
                       {chips.map(c=>(<div key={c.key} aria-label={`${c.label}${c.value?` ${c.value}`:''}`} title={`${c.label}${c.value?` ${c.value}`:''}`} className={`shrink-0 min-h-[22px] text-[11px] font-black bg-black/60 px-2 py-0.5 rounded-full border flex items-center gap-0.5 leading-none tabular-nums ${c.tone}${c.pulse?' animate-pulse':''}${c.glow?` ${c.glow}`:''}`}>{c.mark}{c.short?<span>{c.short}</span>:null}</div>))}
                     </div>
                   )}
+                  {/* 札が多いときは右端を地の色でうすく覆って、続きがあると分かるようにする(マスクは使わない。重い) */}
+                  {!buffDetail&&chips.length>4&&<span aria-hidden="true" data-battle-buff-fade className="pointer-events-none relative z-[1] -ml-6 w-5 shrink-0 self-stretch" style={{background:'linear-gradient(90deg,rgba(2,6,23,0),rgb(2,6,23))'}}></span>}
                   <button type="button" data-battle-buff-toggle={buffDetail?'close':'open'} onClick={()=>setBuffDetail(v=>!v)}
                     aria-label={buffDetail?'強化の詳細を閉じる':`強化の詳細を見る（${chips.length}件）`}
                     className="mh-hit-expand relative shrink-0 min-h-[28px] px-2 rounded-full border border-white/25 bg-black/60 text-[11px] font-black leading-none text-slate-200 active:scale-90 flex items-center">
@@ -3509,7 +3521,7 @@ function BattleScreen({
               誰のものでもないもの(合計・回避の名乗り・AUTO停止など)は盤面の**上の縁**へ出す。
               上へ積むので、何個出ても盤面には降りてこない */}
           {tacticsNewLayout?(
-            <div data-tactics-board-popups className="absolute inset-x-0 bottom-full mb-[30px] flex flex-col items-center justify-end gap-0.5 pointer-events-none" style={{zIndex:200}}>
+            <div data-tactics-board-popups className="absolute inset-x-0 bottom-full mb-[38px] flex flex-col items-center justify-end gap-0.5 pointer-events-none" style={{zIndex:200}}>
               {/* 誰のものでもない知らせ(回避の名乗り・合計など)。上へ積むと2枚目が強化の札の列(♥20%・⚡15%・詳細)に重なっていた(2026-11-01 イルミネの回避)。
                   強化の札の列の上(盤面の上の縁から30px上)から上へ積む。横1列にすると左右の「ステータス」「次の行動」の札にかかるので縦のまま */}
               {popups.filter(p=>['hero','life','guts'].includes(p.side)&&!Number.isInteger(p.slot)).slice(-3).map((p)=>(<div key={p.id} data-feel-kind={battleFeelKindOf(p.text)} data-lite-damage={liteBattleView?'true':undefined}
@@ -3858,11 +3870,11 @@ function BattleScreen({
                 const slotFxEl=tacticsSlotFx&&tacticsSlotFx[i]&&(()=>{
                   const f=tacticsSlotFx[i];
                   const hitSpans=Array.isArray(f.hits)&&f.hits.length>1
-                    ? f.hits.map((value,hitIndex)=><span key={hitIndex} className={`${tacticsNewLayout?'text-[14px]':'text-[15px]'} font-black text-pink-400 leading-none drop-shadow-[0_0_6px_rgba(0,0,0,.95)]`}>-{value}</span>)
+                    ? f.hits.map((value,hitIndex)=><span key={hitIndex} style={BATTLE_NUM_EDGE} className={`${tacticsNewLayout?'text-[16px]':'text-[15px]'} font-black text-pink-300 leading-none tabular-nums`}>-{value}</span>)
                     : null;
                   return (<div data-tactics-slot-fx={i} className={`${tacticsNewLayout?'relative max-w-full':'absolute inset-x-0 top-1/2 -translate-y-1/2 z-[70]'} pointer-events-none flex flex-col items-center gap-0.5`}>
-                    {f.evade?<span className="text-[11px] font-black text-blue-300 drop-shadow-[0_0_6px_rgba(0,0,0,.9)]">回避！</span>
-                      :f.reflect?<span className="text-[11px] font-black text-purple-300 drop-shadow-[0_0_6px_rgba(0,0,0,.9)]">反射！</span>
+                    {f.evade?<span style={BATTLE_NUM_EDGE} className="text-[13px] font-black leading-none text-blue-300">回避！</span>
+                      :f.reflect?<span style={BATTLE_NUM_EDGE} className="text-[13px] font-black leading-none text-purple-300">反射！</span>
                       :<>
                         {f.guard&&<span className="text-[11px] font-black text-emerald-300 drop-shadow-[0_0_6px_rgba(0,0,0,.9)]">🛡</span>}
                         {/* ★連撃は1ヒットずつ並べる(60が3ヒットなら 20/20/20)。
@@ -3870,10 +3882,10 @@ function BattleScreen({
                         {/* 新しい盤面は横へ並べる(縦に積むと3ヒットでライフの行まで届く) */}
                         {hitSpans
                           ? (tacticsNewLayout?<span className="flex max-w-full flex-wrap items-center justify-center gap-x-1.5 gap-y-0.5">{hitSpans}</span>:hitSpans)
-                          : (f.dmg>0&&<span className="text-[17px] font-black text-pink-400 drop-shadow-[0_0_6px_rgba(0,0,0,.95)]">-{f.dmg}</span>)}
-                        {f.heal>0&&<span className="text-[11px] font-black text-emerald-300 drop-shadow-[0_0_6px_rgba(0,0,0,.9)]">💚 +{f.heal}</span>}
-                        {f.guts>0&&<span className="text-[10px] font-black text-amber-300 drop-shadow-[0_0_6px_rgba(0,0,0,.9)]">⚡ +{f.guts}</span>}
-                        {f.revive>0&&<span className="text-[12px] font-black text-teal-300 drop-shadow-[0_0_6px_rgba(0,0,0,.9)]">💤 +{f.revive}</span>}
+                          : (f.dmg>0&&<span style={BATTLE_NUM_EDGE} className="text-[20px] font-black leading-none text-pink-300 tabular-nums">-{f.dmg}</span>)}
+                        {f.heal>0&&<span style={BATTLE_NUM_EDGE} className="text-[13px] font-black leading-none text-emerald-300 tabular-nums">💚 +{f.heal}</span>}
+                        {f.guts>0&&<span style={BATTLE_NUM_EDGE} className="text-[13px] font-black leading-none text-amber-300 tabular-nums">⚡ +{f.guts}</span>}
+                        {f.revive>0&&<span style={BATTLE_NUM_EDGE} className="text-[13px] font-black leading-none text-teal-300 tabular-nums">💤 +{f.revive}</span>}
                       </>}
                   </div>);
                 })();
@@ -3883,7 +3895,7 @@ function BattleScreen({
                 // 吹き出しを最新の1つにする(3段にすると上が切れて読めなかった)。残りはログで読める
                 const ownPopups=popups.filter(p=>p.slot===i&&p.side!=='enemy').slice((skillHere||slotFxEl)?-1:-2);
                 if(!slotFxEl&&!skillHere&&!ownPopups.length) return null;
-                return (<div data-tactics-slot-popups={i} className="absolute inset-x-1 top-[20px] bottom-[34px] z-[70] pointer-events-none flex flex-col items-center justify-end gap-0.5 overflow-hidden">
+                return (<div data-tactics-slot-popups={i} className="absolute inset-x-1 top-[20px] bottom-[34px] z-[10000] pointer-events-none flex flex-col items-center justify-end gap-0.5 overflow-hidden">
                   {skillHere&&<div data-tactics-slot-skill={i} className={`max-w-full truncate rounded-lg border px-2 py-0.5 text-[11px] font-black leading-tight shadow-[0_2px_10px_rgba(0,0,0,.7)] ${skillHere.type==='unique'?'bg-purple-700 border-purple-200 text-white':skillHere.type==='special'?'bg-amber-600 border-amber-200 text-white':'bg-red-700 border-red-200 text-white'}`}
                     style={{animation:liteBattleView?undefined:'tacticsPopupRise 220ms ease-out'}}>{skillHere.name}</div>}
                   {slotFxEl}

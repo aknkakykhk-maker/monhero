@@ -17,6 +17,9 @@ const TAG = opt('--tag', 'after');
 const SIZES = opt('--sizes', '390x844,320x568,844x390').split(',').map((s) => s.split('x').map(Number));
 const TIER = opt('--tier', '3');
 const SECS = Number(opt('--secs', '14'));
+// --film: オートで進めながら、ダメージ・回復・連撃などの数字が出ている瞬間だけを続けて撮る(<出力>/film-<幅>x<高さ>-<tag>-NN.png・1倍の解像度)
+const FILM = args.includes('--film');
+const FILM_MAX = Number(opt('--frames', '14'));
 const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json', '.css': 'text/css', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.svg': 'image/svg+xml', '.mp3': 'audio/mpeg', '.ico': 'image/x-icon' };
 const serve = () => new Promise((resolve) => {
   const server = http.createServer((req, res) => {
@@ -76,6 +79,40 @@ const serve = () => new Promise((resolve) => {
       await page.locator('[data-battle-controls]').waitFor({ timeout: 30000 });
       await page.locator('[data-raid-xmas-chain]').waitFor({ timeout: 30000 });
       await page.waitForTimeout(1500);
+      if (FILM) {
+        await page.locator('[data-battle-auto-button]').first().dispatchEvent('click').catch(() => {});
+        let last = '', n = 0, hiddenTotal = 0; const t0 = Date.now();
+        while (n < FILM_MAX && Date.now() - t0 < SECS * 1000) {
+          const sig = await page.evaluate(() => [...document.querySelectorAll('[data-enemy-popup],[data-tactics-slot-fx] *,[data-tactics-slot-popups] > div,[data-tactics-board-popups] > div,[data-enemy-fx-chip]')]
+            .filter((el) => el.children.length === 0 && (el.textContent || '').trim()).map((el) => el.textContent.trim()).join('|'));
+          if (sig && sig !== last) {
+            last = sig; n += 1;
+            await page.screenshot({ path: path.join(OUT, `film-${w}x${h}-${TAG}-${String(n).padStart(2, '0')}.png`), scale: 'css' });
+            // 数字がほかの物の裏に隠れていないか: 数字の真ん中でいちばん手前にある物を調べる(数字は押せない作りなので、その間だけ押せるようにして測る)
+            const hidden = await page.evaluate(() => {
+              const out = [];
+              document.querySelectorAll('[data-enemy-popup],[data-tactics-slot-fx] span,[data-tactics-slot-popups] > div,[data-tactics-board-popups] > div,[data-enemy-fx-chip]').forEach((el) => {
+                if (el.children.length && !el.matches('[data-tactics-slot-popups] > div')) return;
+                const t = (el.textContent || '').trim(); if (!t) return;
+                const r = el.getBoundingClientRect(); if (!r.width || !r.height) return;
+                const chain = []; for (let x = el; x && x !== document.body; x = x.parentElement) { chain.push([x, x.style.pointerEvents]); x.style.pointerEvents = 'auto'; }
+                const pts = [[r.left + r.width / 2, r.top + r.height / 2], [r.left + 3, r.top + r.height / 2], [r.right - 3, r.top + r.height / 2]];
+                const cover = pts.map(([x, y]) => (x < 0 || y < 0 || x > innerWidth || y > innerHeight) ? '画面の外' : (() => { const top = document.elementFromPoint(x, y); return !top || el.contains(top) || top.contains(el) ? null : (top.getAttribute('aria-label') || [...top.attributes].filter((a) => a.name.startsWith('data-')).map((a) => a.name).join(',') || top.tagName + '.' + String(top.className).slice(0, 40)); })()).filter(Boolean);
+                chain.forEach(([x, v]) => { x.style.pointerEvents = v; });
+                if (cover.length) out.push(`「${t.slice(0, 12)}」← ${cover[0]}`);
+              });
+              return out;
+            });
+            console.log(`  ${n}: ${sig.slice(0, 90)}${hidden.length ? '  ★隠れ: ' + hidden.join(' / ').slice(0, 200) : ''}`);
+            hiddenTotal += hidden.length;
+          }
+          await page.waitForTimeout(120);
+        }
+        console.log(`${w}x${h} ${TAG}: 数字が出た場面 ${n} 枚 / 裏に隠れた数字 ${hiddenTotal} / エラー ${errors.length}${errors.length ? ' ' + errors[0].slice(0, 160) : ''}`);
+        if (errors.length) ng++;
+        await ctx.close();
+        continue;
+      }
       // オートで進めて、状態の印・強化・連携が付いた所で止める
       await page.locator('[data-battle-auto-button]').first().dispatchEvent('click').catch(() => {});
       await page.waitForTimeout(SECS * 1000);
