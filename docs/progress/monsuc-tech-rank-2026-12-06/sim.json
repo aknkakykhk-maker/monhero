@@ -1,0 +1,394 @@
+{
+ "base": {
+  "n": 527,
+  "byGrade": [
+   {
+    "g": "G",
+    "n": 12,
+    "min": 6,
+    "max": 7,
+    "width": 1,
+    "peak": 6,
+    "peakShare": 0.83,
+    "hit": 4.5,
+    "guts": 18.9,
+    "crit": 11,
+    "gd": 15.9,
+    "eff": 0.216,
+    "effSd": 0.1
+   },
+   {
+    "g": "F",
+    "n": 49,
+    "min": 8,
+    "max": 10,
+    "width": 2,
+    "peak": 8,
+    "peakShare": 0.78,
+    "hit": -4.1,
+    "guts": 17.3,
+    "crit": 8.1,
+    "gd": 10.4,
+    "eff": 0.239,
+    "effSd": 0.104
+   },
+   {
+    "g": "E",
+    "n": 54,
+    "min": 11,
+    "max": 14,
+    "width": 3,
+    "peak": 11,
+    "peakShare": 0.57,
+    "hit": -7.8,
+    "guts": 18.2,
+    "crit": 12,
+    "gd": 9.8,
+    "eff": 0.276,
+    "effSd": 0.108
+   },
+   {
+    "g": "D",
+    "n": 69,
+    "min": 16,
+    "max": 20,
+    "width": 4,
+    "peak": 16,
+    "peakShare": 0.62,
+    "hit": -5.5,
+    "guts": 22,
+    "crit": 14.1,
+    "gd": 9.5,
+    "eff": 0.354,
+    "effSd": 0.116
+   },
+   {
+    "g": "C",
+    "n": 83,
+    "min": 21,
+    "max": 25,
+    "width": 4,
+    "peak": 24,
+    "peakShare": 0.76,
+    "hit": -5.1,
+    "guts": 26.6,
+    "crit": 12.3,
+    "gd": 11.6,
+    "eff": 0.419,
+    "effSd": 0.158
+   },
+   {
+    "g": "B",
+    "n": 101,
+    "min": 26,
+    "max": 32,
+    "width": 6,
+    "peak": 30,
+    "peakShare": 0.39,
+    "hit": -5.3,
+    "guts": 30,
+    "crit": 13.5,
+    "gd": 12.9,
+    "eff": 0.449,
+    "effSd": 0.153
+   },
+   {
+    "g": "A",
+    "n": 78,
+    "min": 33,
+    "max": 38,
+    "width": 5,
+    "peak": 38,
+    "peakShare": 0.6,
+    "hit": 0.5,
+    "guts": 38,
+    "crit": 16.4,
+    "gd": 15.6,
+    "eff": 0.522,
+    "effSd": 0.108
+   },
+   {
+    "g": "S",
+    "n": 58,
+    "min": 39,
+    "max": 49,
+    "width": 10,
+    "peak": 49,
+    "peakShare": 0.41,
+    "hit": -0.2,
+    "guts": 41.6,
+    "crit": 17.4,
+    "gd": 13.4,
+    "eff": 0.583,
+    "effSd": 0.159
+   },
+   {
+    "g": "SS",
+    "n": 23,
+    "min": 51,
+    "max": 53,
+    "width": 2,
+    "peak": 51,
+    "peakShare": 0.65,
+    "hit": -4.5,
+    "guts": 46,
+    "crit": 19.8,
+    "gd": 13.2,
+    "eff": 0.545,
+    "effSd": 0.139
+   }
+  ],
+  "copies": 242,
+  "corr": {
+   "hitVsPower": 0.12,
+   "gutsVsPower": 0.83,
+   "critVsPower": 0.4,
+   "effVsPower": 0.61
+  },
+  "monsterShare": {
+   "power": 0.07,
+   "hit": 0.02,
+   "crit": 0.06,
+   "gd": 0.03,
+   "eff": 0.05
+  },
+  "effCvInGrade": 0.34,
+  "spreadInGrade": {
+   "hit": 9.3,
+   "crit": 5.2,
+   "gd": 7.6
+  }
+ },
+ "perMonsterSpan": {
+  "power": [
+   21.2,
+   34.8
+  ],
+  "hit": [
+   -7.5,
+   -1.9
+  ],
+  "crit": [
+   11.8,
+   17.6
+  ],
+  "gd": [
+   9.8,
+   14.4
+  ],
+  "eff": [
+   0.347,
+   0.491
+  ],
+  "wise": [
+   0.06,
+   0.94
+  ]
+ },
+ "plans": {
+  "ss": {
+   "label": "2-A SS の威力を 51〜66 に広げ、上げた分は命中で払う",
+   "battle": {
+    "win": 0.506,
+    "weakest": [
+     "Spooky 46%",
+     "Kyubi 47%",
+     "Plant 47%"
+    ],
+    "strongest": [
+     "Oboro 58%",
+     "Iblis 57%",
+     "Ghost 55%"
+    ]
+   },
+   "monsterShare": {
+    "power": 0.07,
+    "hit": 0.02,
+    "crit": 0.06,
+    "gd": 0.03,
+    "eff": 0.05
+   },
+   "spreadInGrade": {
+    "hit": 9,
+    "crit": 5.2,
+    "gd": 7.6
+   },
+   "effCvInGrade": 0.34,
+   "copies": 242,
+   "ss": {
+    "g": "SS",
+    "n": 23,
+    "min": 51,
+    "max": 66,
+    "width": 15,
+    "peak": 51,
+    "peakShare": 0.52,
+    "hit": -7.6,
+    "guts": 46,
+    "crit": 19.8,
+    "gd": 13.2,
+    "eff": 0.543,
+    "effSd": 0.14
+   },
+   "rankChanged": 0
+  },
+  "type": {
+   "label": "3-A 技の型(重撃・精密・会心・削り・省エネ)を伸ばす",
+   "battle": {
+    "win": 0.508,
+    "weakest": [
+     "Mocchi 46%",
+     "Oboro 46%",
+     "Dreamy 47%"
+    ],
+    "strongest": [
+     "Golem 54%",
+     "Spooky 54%",
+     "Suezo 54%"
+    ]
+   },
+   "monsterShare": {
+    "power": 0.06,
+    "hit": 0.01,
+    "crit": 0.03,
+    "gd": 0.03,
+    "eff": 0.05
+   },
+   "spreadInGrade": {
+    "hit": 11.7,
+    "crit": 7.1,
+    "gd": 9.1
+   },
+   "effCvInGrade": 0.36,
+   "copies": 237,
+   "ss": {
+    "g": "SS",
+    "n": 21,
+    "min": 51,
+    "max": 63,
+    "width": 12,
+    "peak": 58,
+    "peakShare": 0.29,
+    "hit": -7,
+    "guts": 44.5,
+    "crit": 17.9,
+    "gd": 11.3,
+    "eff": 0.567,
+    "effSd": 0.193
+   },
+   "types": {
+    "heavy": 113,
+    "sure": 111,
+    "crit": 105,
+    "drain": 81,
+    "eco": 117
+   },
+   "rankChanged": 0
+  },
+  "fav": {
+   "label": "3-B モンスターの得意な間合いの技 +12%・ほか −4%",
+   "battle": {
+    "win": 0.517,
+    "weakest": [
+     "Iblis 46%",
+     "Plant 47%",
+     "Spooky 48%"
+    ],
+    "strongest": [
+     "Pandora 58%",
+     "Undine 55%",
+     "Ghost 55%"
+    ]
+   },
+   "monsterShare": {
+    "power": 0.08,
+    "hit": 0.02,
+    "crit": 0.06,
+    "gd": 0.03,
+    "eff": 0.06
+   },
+   "spreadInGrade": {
+    "hit": 9.5,
+    "crit": 5.3,
+    "gd": 7.5
+   },
+   "effCvInGrade": 0.33,
+   "copies": 136,
+   "ss": {
+    "g": "SS",
+    "n": 28,
+    "min": 51,
+    "max": 59,
+    "width": 8,
+    "peak": 55,
+    "peakShare": 0.54,
+    "hit": -2,
+    "guts": 46.1,
+    "crit": 19,
+    "gd": 13.6,
+    "eff": 0.622,
+    "effSd": 0.133
+   },
+   "rankChanged": 0
+  },
+  "copy": {
+   "label": "3-C 写しの技にモンスターごとの味付け",
+   "battle": {
+    "win": 0.507,
+    "weakest": [
+     "Plant 42%",
+     "Ark 47%",
+     "Ham 48%"
+    ],
+    "strongest": [
+     "Spooky 55%",
+     "Kyubi 54%",
+     "Oboro 54%"
+    ]
+   },
+   "monsterShare": {
+    "power": 0.07,
+    "hit": 0.03,
+    "crit": 0.14,
+    "gd": 0.11,
+    "eff": 0.06
+   },
+   "spreadInGrade": {
+    "hit": 9.8,
+    "crit": 5.6,
+    "gd": 7.9
+   },
+   "effCvInGrade": 0.33,
+   "copies": 40,
+   "ss": {
+    "g": "SS",
+    "n": 15,
+    "min": 51,
+    "max": 53,
+    "width": 2,
+    "peak": 51,
+    "peakShare": 0.47,
+    "hit": -3.6,
+    "guts": 46.1,
+    "crit": 19.5,
+    "gd": 13.3,
+    "eff": 0.563,
+    "effSd": 0.149
+   },
+   "rankChanged": 0
+  }
+ },
+ "control": {
+  "win": 0.506,
+  "weakest": [
+   "Snegurochka 44%",
+   "Ark 45%",
+   "Ham 46%"
+  ],
+  "strongest": [
+   "Ghost 56%",
+   "Mia 55%",
+   "KenshiMocchi 54%"
+  ]
+ }
+}

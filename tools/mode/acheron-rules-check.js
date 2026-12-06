@@ -77,7 +77,9 @@ check('本体: 解放の連鎖(EREBUS → ACHERON → COCYTUS)と印の読み込
   &&source.includes("setting.id==='ACHERON'&&!acheronUnlocked?`${EREBUS_SETTING.label}クリアで解放`")&&source.includes('isAcheronUnlocked(erebusClearCount)')
   &&source.includes('isCocytusUnlocked(acheronClearCount, cocytusOpenKept, cocytusRecord)')&&source.includes('loadCocytusKept(COCYTUS_OPEN_KEPT_2ND_KEY, buildCocytusOpenKept2nd)'));
 check('見た目: カードの色・札・登場・蘇り',/\[data-underworld-card="ACHERON"\]/.test(source)&&source.includes("title: '🌊 ACHERON'")&&/ACHERON: Object\.freeze\(\{ glow:/.test(source)&&/ACHERON: Object\.freeze\(\{ icon: '🌊'/.test(source));
-check('ヘルプと更新履歴',help.includes("title:'ACHERONの記録と報酬'")&&help.includes('川のACHERON')&&changelog.includes("update_notice_acheron_v1"));
+// 2026-12-06 社長「なになにの次の難易度の追加ぐらいでいい」: ヘルプの ACHERON は短い1つの説明だけ。COCYTUS の強化はヘルプにも更新履歴にも書かない(まだ誰も後半へ行っていない)
+check('ヘルプと更新履歴',help.includes("title:'ACHERON', text:'EREBUSの次の難易度です。")&&help.includes('川のACHERON')&&changelog.includes("update_notice_acheron_v1")
+  &&!/WAVE3から/.test(help.slice(help.indexOf("title:'COCYTUSの記録と報酬'"),help.indexOf("title:'COCYTUS専用ルール「凍土の再起」'"))));
 check('助手のランキングの上限は22(本体とサーバ)',/const ASSISTANT_CHAT_RANKING_MAX = 22;/.test(source)
   &&/export const RANKING_PLAN_MAX = 22;/.test(fs.readFileSync(path.join(root,'supabase/functions/assistant-chat/ranking.js'),'utf8')));
 
