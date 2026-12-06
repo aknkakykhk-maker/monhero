@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: 71404f43950d8461
+// generated-sha256: 60bb0e60714dc18d
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -41794,7 +41794,7 @@ const RHYTHM_SONG_OWNED_KEY = 'mh_rhythm_owned_songs_v1';
 const RHYTHM_SONG_DEFAULT_PRICE = 500;
 // 有料の曲: { 曲の id: ビートP }。2026-11-26 クリスマスの3曲も有料(台帳 r1126-036・ショート版は全編といっしょに開く)。2026-11-14 の新曲3つから(departure!・RPG・Midnight Studio。LAMIA・サウダージ・メガロバニアは無料のまま)
 // Battle #5 は 2026-11-23 から止めていたが、11/28 10:00 に解禁(台帳 r1126-064)。公開曲の一覧と同じ変更で、値段(500)と組(short ver. は原曲と一緒に開く)を戻した
-const RHYTHM_SONG_PRICES = Object.freeze({ departure: 500, rpg: 500, midnight_studio: 500, hopes_and_dreams: 500, sparkling_pink_overture: 500, seasons_of_a_little_plaza: 500, eiyuu_no_akashi: 500, gourmet_race_64: 500, dr_wily_stage_1: 500, erfolg: 500, amakakeru_tsubasa: 500, beyond_the_same_sky: 500, desert_crown: 500, walkure: 500, battle_5: 500, kiss_mystery: 500, dear_santa: 500, winter_fall: 500, glass_crown: 500, three_y_three_s: 500, reason: 500, nnrt: 500, thunderbolt: 500, almagest: 500 });
+const RHYTHM_SONG_PRICES = Object.freeze({ departure: 500, rpg: 500, midnight_studio: 500, hopes_and_dreams: 500, sparkling_pink_overture: 500, seasons_of_a_little_plaza: 500, eiyuu_no_akashi: 500, gourmet_race_64: 500, dr_wily_stage_1: 500, erfolg: 500, amakakeru_tsubasa: 500, beyond_the_same_sky: 500, desert_crown: 500, walkure: 500, battle_5: 500, kiss_mystery: 500, dear_santa: 500, winter_fall: 500, glass_crown: 500, three_y_three_s: 500, reason: 500, nnrt: 500, thunderbolt: 500, almagest: 500, coconatsu: 500 });
 // 1曲の値段で、組の別の版(short ver.)もいっしょに遊べる(2026-11-14 社長「1曲500で両方ついてくる」)。{ 別の版の id: 買う曲の id }。
 // 保存するのは買った曲(全編)の id だけ。別の版は、全編を持っていれば開く(保存の形は変えない)
 // 2026-11-19 英雄の証も同じ形にそろえた(ミラクル☆ミルクティ版 → 戦闘版。交換所で2枚に分かれて出ていたのを1枚・500Pで両版に)
@@ -46450,15 +46450,35 @@ const QuickAnywhereFloat = ({ screen, children, style, ...rest }) => {
 // ここで受け止めて「ホームへ戻る / 読み込み直す」を出す。保存は操作ごとに済んでいるので進行は失われない。
 // 正常時は子をそのまま返すだけで、DOM も描画順も変えない。
 // 2段で使う: ルート直下(戻る先が無いので読み込み直しだけ)と、MonsterHeroGame の中(gameState を HOME へ戻せる)。
+// 壊れた部品の名前を、React の部品の並び(componentStack)の先頭から1つ取り出す(2026-12-06 r1206-026)。
+//   Chrome は「at 名前 (場所)」、Safari は「名前@場所」、古い形は「in 名前」。div などの小文字の部品は飛ばす。取れなければ空
+const mhErrorPartName = (componentStack) => {
+  try {
+    const lines = String(componentStack || '').split('\n').map((l) => l.trim()).filter(Boolean);
+    for (const line of lines) {
+      const name = line.replace(/^(at|in)\s+/, '').split(/[\s@(]/)[0];
+      if (/^[A-Z][A-Za-z0-9_$]*$/.test(name)) return name.slice(0, 40);
+    }
+  } catch (e) {}
+  return '';
+};
+// 起きた時刻(端末の時計で 月/日 時:分:秒)
+const mhErrorTimeText = (at) => {
+  try {
+    const d = new Date(at), p = (n) => String(n).padStart(2, '0');
+    return `${d.getMonth() + 1}/${d.getDate()} ${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}`;
+  } catch (e) { return ''; }
+};
 class MhErrorBoundary extends React.Component {
-  constructor(props) { super(props); this.state = { error: null, screen: props.screen }; }
-  static getDerivedStateFromError(error) { return { error: error || new Error('unknown') }; }
+  constructor(props) { super(props); this.state = { error: null, screen: props.screen, at: 0, part: '' }; }
+  static getDerivedStateFromError(error) { return { error: error || new Error('unknown'), at: Date.now() }; }
   static getDerivedStateFromProps(props, state) {
     // 画面(gameState)が変わったら、前の画面で起きたエラーは捨てて描き直す
-    if (props.screen !== state.screen) return { screen: props.screen, error: null };
+    if (props.screen !== state.screen) return { screen: props.screen, error: null, part: '' };
     return null;
   }
   componentDidCatch(error, info) {
+    try { const part = mhErrorPartName(info && info.componentStack); if (part) this.setState({ part }); } catch (e) {}
     try {
       const stack = info && info.componentStack ? info.componentStack.split('\n').filter(Boolean).slice(0, 3).join(' ') : '';
       window.__mhErr && window.__mhErr('[screen-error] ' + (this.props.screen || 'root') + ': ' + (error && error.message) + ' ' + stack);
@@ -46468,12 +46488,22 @@ class MhErrorBoundary extends React.Component {
   render() {
     if (!this.state.error) return this.props.children;
     const detail = String(this.state.error && (this.state.error.stack || this.state.error.message) || this.state.error);
-    const recover = () => { this.setState({ error: null }); try { this.props.onRecover && this.props.onRecover(); } catch (e) {} };
+    // 遊ぶ人がそのまま伝えられる短い3行(r1206-026)。たたまずに見出しの下へ出す。送信はしない
+    const message = String((this.state.error && this.state.error.message) || this.state.error || '').replace(/\s+/g, ' ').trim().slice(0, 80) || '(文面なし)';
+    const where = [this.props.screen || 'root', this.state.part].filter(Boolean).join(' / ');
+    const when = mhErrorTimeText(this.state.at || Date.now());
+    const recover = () => { this.setState({ error: null, part: '' }); try { this.props.onRecover && this.props.onRecover(); } catch (e) {} };
     const reload = () => { try { window.location.reload(); } catch (e) {} };
     return (
       <main data-screen-error className="h-full w-full bg-slate-950 text-white flex flex-col items-center justify-center gap-4 p-6 text-center" style={{minHeight:'var(--mh-vh)',boxSizing:'border-box'}}>
         <div style={{fontSize:'40px',lineHeight:1}}>⚠️</div>
         <h2 className="text-lg font-black">画面の表示でエラーが起きました</h2>
+        <div data-screen-error-summary className="w-full text-left rounded-xl border border-amber-300/40 bg-slate-900 px-3 py-2 text-[12px] leading-snug" style={{maxWidth:'22rem',boxSizing:'border-box',wordBreak:'break-all'}}>
+          <div><span className="font-black text-amber-200">エラー</span> <span data-screen-error-message className="text-white">{message}</span></div>
+          <div className="mt-1"><span className="font-black text-amber-200">場所</span> <span data-screen-error-where className="text-slate-100">{where}</span></div>
+          <div className="mt-1"><span className="font-black text-amber-200">時刻</span> <span data-screen-error-time className="text-slate-100 tabular-nums">{when}</span></div>
+          <div className="mt-2 text-[11px] font-black text-amber-100">この画面を撮って送ってください</div>
+        </div>
         <p className="text-sm text-slate-300" style={{maxWidth:'22rem'}}>進行データは操作のたびに保存されているので、失われていません。ホームへ戻るか、ゲームを読み込み直してください。</p>
         {this.props.onRecover && <button onClick={recover} className="w-full bg-emerald-600 text-white py-3 rounded-2xl font-black shadow-lg active:scale-95" style={{maxWidth:'20rem'}}>ホームへ戻る</button>}
         <button onClick={reload} className="w-full bg-slate-700 text-white py-3 rounded-2xl font-black shadow-lg active:scale-95" style={{maxWidth:'20rem'}}>ゲームを読み込み直す</button>
