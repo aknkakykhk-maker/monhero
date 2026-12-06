@@ -511,6 +511,16 @@
   "coconatsu/hard": "59d40bcd70adbcc3",
   "coconatsu/expert": "80795538b1a5d767",
   "coconatsu/master": "a26179e5461edd85",
+  "sweet_trap/easy": "79a9cd143183d039",
+  "sweet_trap/normal": "e8a25fcfab81ec6c",
+  "sweet_trap/hard": "ad932c9d09ed8111",
+  "sweet_trap/expert": "a3d617691c437332",
+  "sweet_trap/master": "52d2fc84ed50bc64",
+  "sweet_trap_short/easy": "c4fba7d5f2dd35db",
+  "sweet_trap_short/normal": "9c39ba0f04a23662",
+  "sweet_trap_short/hard": "e1cb64abf6401f72",
+  "sweet_trap_short/expert": "64022c7d9304abca",
+  "sweet_trap_short/master": "8d6227e406095000",
   "zenbu_hissatsuwaza/easy": "07f646677627ba53",
   "zenbu_hissatsuwaza/normal": "1d1fcd2a2e216f28",
   "zenbu_hissatsuwaza/hard": "1a984063bd072fb0",
@@ -628,6 +638,8 @@
   "thunderbolt/hell": "54a701515fc12099",
   "almagest/hell": "0132e625ec91f87f",
   "coconatsu/hell": "ef4af8f23c93b73b",
+  "sweet_trap/hell": "15229cce23529014",
+  "sweet_trap_short/hell": "2a2d8160be958509",
   "zenbu_hissatsuwaza/hell": "52af5d2cacf4545f",
   "megalovania_sans/hell": "b54acba215aae1da",
   "megalovania_smash/hell": "2ba3b2a5cd05b394"
@@ -1547,6 +1559,24 @@
     "coconatsu/expert",
     "coconatsu/master",
     "coconatsu/hell"
+   ]
+  },
+  {
+   "at": "2026-12-06 18:47",
+   "reason": "新曲 Sweet trap or spicy bullet を公開",
+   "changed": [
+    "sweet_trap/easy",
+    "sweet_trap/normal",
+    "sweet_trap/hard",
+    "sweet_trap/expert",
+    "sweet_trap/master",
+    "sweet_trap_short/easy",
+    "sweet_trap_short/normal",
+    "sweet_trap_short/hard",
+    "sweet_trap_short/expert",
+    "sweet_trap_short/master",
+    "sweet_trap/hell",
+    "sweet_trap_short/hell"
    ]
   }
  ]

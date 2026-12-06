@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1400" height="424" viewBox="0 0 1400 424" font-family="sans-serif">
 <rect width="100%" height="100%" fill="#0f172a"/>
-<text x="10" y="18" fill="#e2e8f0" font-size="13">sweet_trap_short HARD  331ノーツ Lv.16 毎秒3.08 最密4秒20</text>
+<text x="10" y="18" fill="#e2e8f0" font-size="13">sweet_trap_short HARD  317ノーツ Lv.15 毎秒2.95 最密4秒20</text>
 <text x="10" y="35" fill="#94a3b8" font-size="10">下→上へ進む・1本=8小節 / 青TAP 桃FLICK 緑HOLD 紫SLIDE 黄=空中 橙=モンスター / 左の灰=盛り上がり / 右の印: 赤 押せない・帯の中 / 橙 交差・太さの飛び / 紫 跳び / 緑 片手の続き / 黄 届きにくい</text>
 <rect x="10" y="354.99" width="2.3" height="42" fill="#64748b"/>
 <rect x="10" y="311.01" width="1.4" height="42" fill="#64748b"/>
@@ -49,15 +49,9 @@
 <rect x="49" y="132.2" width="33" height="3.6" rx="1" fill="#38bdf8"/>
 <rect x="70" y="121.2" width="26" height="3.6" rx="1" fill="#38bdf8"/>
 <rect x="70" y="115.7" width="33" height="3.6" rx="1" fill="#38bdf8"/>
-<rect x="56" y="112.9" width="26" height="3.6" rx="1" fill="#38bdf8"/>
-<rect x="63" y="104.7" width="33" height="3.6" rx="1" fill="#38bdf8"/>
 <rect x="49" y="99.2" width="33" height="3.6" rx="1" fill="#38bdf8"/>
-<rect x="42" y="93.7" width="26" height="3.6" rx="1" fill="#38bdf8"/>
 <rect x="49" y="88.2" width="33" height="3.6" rx="1" fill="#38bdf8"/>
-<rect x="42" y="82.7" width="26" height="3.6" rx="1" fill="#38bdf8"/>
 <rect x="21" y="77.2" width="33" height="3.6" rx="1" fill="#38bdf8"/>
-<rect x="35" y="71.7" width="33" height="3.6" rx="1" fill="#38bdf8"/>
-<rect x="21" y="60.7" width="33" height="3.6" rx="1" fill="#38bdf8"/>
 <rect x="35" y="55.2" width="33" height="3.6" rx="1" fill="#38bdf8"/>
 <rect x="49" y="49.7" width="33" height="3.6" rx="1" fill="#38bdf8"/>
 <text x="20" y="410" fill="#94a3b8" font-size="8">HARD</text>
@@ -90,15 +84,12 @@
 <rect x="173" y="396.2" width="33" height="3.6" rx="1" fill="#38bdf8"/>
 <rect x="187" y="385.2" width="33" height="3.6" rx="1" fill="#38bdf8"/>
 <rect x="173" y="379.7" width="33" height="3.6" rx="1" fill="#38bdf8"/>
-<rect x="159" y="374.2" width="33" height="3.6" rx="1" fill="#38bdf8"/>
 <rect x="159" y="363.2" width="33" height="3.6" rx="1" fill="#38bdf8"/>
 <rect x="187" y="352.2" width="33" height="3.6" rx="1" fill="#38bdf8"/>
 <rect x="173" y="341.2" width="33" height="3.6" rx="1" fill="#38bdf8"/>
 <rect x="201" y="330.2" width="33" height="3.6" rx="1" fill="#38bdf8"/>
 <rect x="208" y="319.2" width="33" height="3.6" rx="1" fill="#38bdf8"/>
-<rect x="173" y="308.2" width="26" height="3.6" rx="1" fill="#38bdf8"/>
 <rect x="222" y="308.2" width="19" height="3.6" rx="1" fill="#38bdf8"/>
-<rect x="187" y="297.2" width="33" height="3.6" rx="1" fill="#38bdf8"/>
 <rect x="173" y="291.7" width="33" height="3.6" rx="1" fill="#38bdf8"/>
 <rect x="159" y="286.2" width="33" height="3.6" rx="1" fill="#38bdf8"/>
 <polygon points="187,278.5 220,278.5 203.5,272.5" fill="#f472b6"/>
@@ -110,11 +101,9 @@
 <rect x="187" y="209.2" width="33" height="3.6" rx="1" fill="#38bdf8"/>
 <rect x="201" y="203.7" width="33" height="3.6" rx="1" fill="#38bdf8"/>
 <rect x="173" y="198.2" width="33" height="3.6" rx="1" fill="#38bdf8"/>
-<rect x="187" y="192.7" width="33" height="3.6" rx="1" fill="#38bdf8"/>
 <rect x="201" y="187.2" width="33" height="3.6" rx="1" fill="#38bdf8"/>
 <rect x="166" y="176.2" width="19" height="3.6" rx="1" fill="#38bdf8"/>
 <rect x="208" y="176.2" width="26" height="3.6" rx="1" fill="#38bdf8"/>
-<rect x="187" y="159.7" width="33" height="3.6" rx="1" fill="#38bdf8"/>
 <rect x="201" y="154.2" width="33" height="3.6" rx="1" fill="#38bdf8"/>
 <polygon points="208,146.5 241,146.5 224.5,140.5" fill="#f472b6"/>
 <rect x="208" y="132.2" width="33" height="3.6" rx="1" fill="#38bdf8"/>
@@ -122,7 +111,6 @@
 <rect x="173" y="115.7" width="33" height="3.6" rx="1" fill="#38bdf8"/>
 <rect x="159" y="99.2" width="33" height="3.6" rx="1" fill="#38bdf8"/>
 <rect x="159" y="88.2" width="54" height="3.6" rx="1" fill="#38bdf8"/>
-<rect x="159" y="71.7" width="26" height="3.6" rx="1" fill="#38bdf8"/>
 <rect x="208" y="71.7" width="19" height="3.6" rx="1" fill="#38bdf8"/>
 <rect x="173" y="66.2" width="33" height="3.6" rx="1" fill="#38bdf8"/>
 <rect x="187" y="55.2" width="33" height="3.6" rx="1" fill="#f97316"/>
@@ -176,9 +164,7 @@
 <rect x="325" y="187.2" width="33" height="3.6" rx="1" fill="#38bdf8"/>
 <rect x="339" y="176.2" width="33" height="3.6" rx="1" fill="#38bdf8"/>
 <rect x="346" y="165.2" width="33" height="3.6" rx="1" fill="#38bdf8"/>
-<rect x="325" y="159.7" width="33" height="3.6" rx="1" fill="#38bdf8"/>
 <rect x="346" y="154.2" width="33" height="3.6" rx="1" fill="#38bdf8"/>
-<rect x="325" y="148.7" width="33" height="3.6" rx="1" fill="#38bdf8"/>
 <rect x="304" y="143.2" width="19" height="3.6" rx="1" fill="#38bdf8"/>
 <rect x="346" y="143.2" width="26" height="3.6" rx="1" fill="#38bdf8"/>
 <rect x="318" y="132.2" width="54" height="3.6" rx="1" fill="#38bdf8"/>

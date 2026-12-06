@@ -597,14 +597,14 @@
   }
  },
  "level": 5,
- "noteCount": 816,
+ "noteCount": 802,
  "typeCounts": {
   "HOLD": 24,
-  "TAP": 764,
+  "TAP": 750,
   "FLICK": 24,
   "SLIDE": 4
  },
- "densityPerSecond": 3.24,
+ "densityPerSecond": 3.11,
  "shapes": [
   {
    "fromGrid": 0,
@@ -4714,26 +4714,6 @@
   },
   {
    "type": "TAP",
-   "grid": 103,
-   "lane": 2,
-   "subLane": 5,
-   "subLaneWidth": 4,
-   "sourceStrength": 0.14,
-   "sourcePeakOffsetMs": -24.84,
-   "sourceCharacter": "PUNCH"
-  },
-  {
-   "type": "TAP",
-   "grid": 106,
-   "lane": 3,
-   "subLane": 6,
-   "subLaneWidth": 5,
-   "sourceStrength": 0.21,
-   "sourcePeakOffsetMs": -1.54,
-   "sourceCharacter": "FULL"
-  },
-  {
-   "type": "TAP",
    "grid": 108,
    "lane": 2,
    "subLane": 4,
@@ -4741,16 +4721,6 @@
    "sourceStrength": 0.27,
    "sourcePeakOffsetMs": 13.99,
    "sourceCharacter": "FULL"
-  },
-  {
-   "type": "TAP",
-   "grid": 110,
-   "lane": 1,
-   "subLane": 3,
-   "subLaneWidth": 4,
-   "sourceStrength": 0.17,
-   "sourcePeakOffsetMs": 5.52,
-   "sourceCharacter": "PUNCH"
   },
   {
    "type": "TAP",
@@ -4764,42 +4734,12 @@
   },
   {
    "type": "TAP",
-   "grid": 114,
-   "lane": 1,
-   "subLane": 3,
-   "subLaneWidth": 4,
-   "sourceStrength": 0.18,
-   "sourcePeakOffsetMs": -3.42,
-   "sourceCharacter": "PUNCH"
-  },
-  {
-   "type": "TAP",
    "grid": 116,
    "lane": 0,
    "subLane": 0,
    "subLaneWidth": 5,
    "sourceStrength": 0.29,
    "sourcePeakOffsetMs": -3.89,
-   "sourceCharacter": "FULL"
-  },
-  {
-   "type": "TAP",
-   "grid": 118,
-   "lane": 1,
-   "subLane": 2,
-   "subLaneWidth": 5,
-   "sourceStrength": 0.22,
-   "sourcePeakOffsetMs": 3.64,
-   "sourceCharacter": "FULL"
-  },
-  {
-   "type": "TAP",
-   "grid": 122,
-   "lane": 0,
-   "subLane": 0,
-   "subLaneWidth": 5,
-   "sourceStrength": 0.28,
-   "sourcePeakOffsetMs": 2.69,
    "sourceCharacter": "FULL"
   },
   {
@@ -4850,16 +4790,6 @@
    "subLaneWidth": 5,
    "sourceStrength": 0.61,
    "sourcePeakOffsetMs": -0.13,
-   "sourceCharacter": "FULL"
-  },
-  {
-   "type": "TAP",
-   "grid": 136,
-   "lane": 0,
-   "subLane": 0,
-   "subLaneWidth": 5,
-   "sourceStrength": 0.14,
-   "sourcePeakOffsetMs": -8.6,
    "sourceCharacter": "FULL"
   },
   {
@@ -4915,16 +4845,6 @@
   {
    "type": "TAP",
    "grid": 160,
-   "lane": 1,
-   "subLane": 2,
-   "subLaneWidth": 4,
-   "sourceStrength": 0.66,
-   "sourcePeakOffsetMs": -6.25,
-   "sourceCharacter": "FULL"
-  },
-  {
-   "type": "TAP",
-   "grid": 160,
    "lane": 4,
    "subLane": 9,
    "subLaneWidth": 3,
@@ -4932,16 +4852,6 @@
    "sourcePeakOffsetMs": -6.25,
    "sourceCharacter": "FULL",
    "chord": true
-  },
-  {
-   "type": "TAP",
-   "grid": 164,
-   "lane": 2,
-   "subLane": 4,
-   "subLaneWidth": 5,
-   "sourceStrength": 0.34,
-   "sourcePeakOffsetMs": 0.81,
-   "sourceCharacter": "FULL"
   },
   {
    "type": "TAP",
@@ -5055,16 +4965,6 @@
   },
   {
    "type": "TAP",
-   "grid": 202,
-   "lane": 2,
-   "subLane": 4,
-   "subLaneWidth": 5,
-   "sourceStrength": 0.43,
-   "sourcePeakOffsetMs": 7.87,
-   "sourceCharacter": "FULL"
-  },
-  {
-   "type": "TAP",
    "grid": 204,
    "lane": 3,
    "subLane": 6,
@@ -5092,16 +4992,6 @@
    "subLaneWidth": 4,
    "sourceStrength": 0.66,
    "sourcePeakOffsetMs": -1.54,
-   "sourceCharacter": "FULL"
-  },
-  {
-   "type": "TAP",
-   "grid": 214,
-   "lane": 2,
-   "subLane": 4,
-   "subLaneWidth": 5,
-   "sourceStrength": 0.59,
-   "sourcePeakOffsetMs": -2.95,
    "sourceCharacter": "FULL"
   },
   {
@@ -5174,16 +5064,6 @@
    "sourcePeakOffsetMs": -1.07,
    "sourceCharacter": "FULL",
    "sectionAccent": true
-  },
-  {
-   "type": "TAP",
-   "grid": 246,
-   "lane": 0,
-   "subLane": 0,
-   "subLaneWidth": 4,
-   "sourceStrength": 1,
-   "sourcePeakOffsetMs": -2.48,
-   "sourceCharacter": "FULL"
   },
   {
    "type": "TAP",
@@ -5491,32 +5371,12 @@
   },
   {
    "type": "TAP",
-   "grid": 342,
-   "lane": 2,
-   "subLane": 4,
-   "subLaneWidth": 5,
-   "sourceStrength": 0.71,
-   "sourcePeakOffsetMs": -1.07,
-   "sourceCharacter": "FULL"
-  },
-  {
-   "type": "TAP",
    "grid": 344,
    "lane": 3,
    "subLane": 7,
    "subLaneWidth": 5,
    "sourceStrength": 0.66,
    "sourcePeakOffsetMs": -1.54,
-   "sourceCharacter": "FULL"
-  },
-  {
-   "type": "TAP",
-   "grid": 346,
-   "lane": 2,
-   "subLane": 4,
-   "subLaneWidth": 5,
-   "sourceStrength": 0.51,
-   "sourcePeakOffsetMs": -2.01,
    "sourceCharacter": "FULL"
   },
   {
