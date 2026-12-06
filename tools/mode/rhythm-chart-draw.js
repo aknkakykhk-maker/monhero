@@ -17,6 +17,7 @@
 //   patches   … [{diff, find, replace, why}] 生成のノーツ1つを書き換える(道具で直らない押さえ中の交差など)
 // 【守ること】消したノーツがモンスターノーツなら、その枠を区間の外のいちばん近いふつうのタップへ付け直す(各難易度4個のまま)。
 //   時刻は、形の頭に近い生成のノーツ(30ms以内)があれば、その時刻へ形ごとそろえる(テンポの揺れ Rev.21 で書いた時刻に合わせる)。
+//   作り直す順: パイプライン(--release)→ rhythm-hell-mix.js --write → これ(--write)→ rhythm-hell-sameplace-fix.js --write → rhythm-chart-level.js --write。
 //   書いたあとは rhythm-chart-review.js・rhythm-chart-hand-rules-check.js・rhythm-monster-four-check.js で確かめる。
 'use strict';
 const fs = require('fs');

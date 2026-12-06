@@ -8678,9 +8678,11 @@ songId `coconatsu`。元の音源(mp4)は `tools/art-sources/song-audio/coconats
 
 - **テンポ**: 174.94 BPM・4拍子・拍の頭 3492ms(頭に無音 +2000ms。音が0.1秒から鳴るので、最初のノーツを2秒より後にするため)。
   自動は 87.47 BPM(半分)で ±43ms 76%。174.94 は ±43ms 100%・±15ms 55%(174.9 は 48%・175.0 は 24%)
-- **歯ごたえ**: `challengeFactor:1`(自動のままだと Lv.8/9/16/26/26 で EXPERT と MASTER が同じ・EXPERT が帯の上寄り)。
-  「難しくしない」なので、`rhythm-chart-tune.js` で HARD 13・EXPERT 21・MASTER 27 を狙い、いちばん近かった 1 にした。
-  `sustainScale:{EXPERT:0.85}` は HELL の帯の割合を EXPERT 以上にするため(Thunderbolt・Almagest と同じ)
+- **歯ごたえ**: `challengeFactor:1.1`(自動のままだと Lv.8/9/16/26/26 で EXPERT と MASTER が同じになる)。
+  社長の補足(台帳 r1206-016 追記1)「難しくしないってのはボス曲みたいにしないってこと。既存曲の普通ぐらいでいい」で、普通の曲の帯の真ん中
+  (中央 EASY 8・NORMAL 9・HARD 15・EXPERT 24・MASTER 30)に合う 1.1 にした(1.0 は 7/9/12/20/25 で控えめ寄り)。
+  `sustainScale:{EXPERT:0.85}` は HELL の帯の割合を EXPERT 以上にするため(Thunderbolt・Almagest と同じ)。
+  HELL は強めの指定なしで Lv.41(普通の曲の HELL の帯)。`chartIntensityByDifficulty:{HELL:'mild'}` だと 59〜62 でボス曲並みになるので使わない
 - **形を描く所**(`tools/mode/rhythm-chart-draw.js` と `authoring/coconatsu-v3-draw.json`。パイプラインのあとに打つ): 0:14.5 ☆(スライド2本)・1:12.1 サビ頭の♡(スライド2本)・
   1:31.3「ナ」(点3つ+横いっぱいのタップ+短い長押し)・1:34.0「ツ」(曲がったスライド+点2つ)。全難易度(HELL も)同じ形。EASY・NORMAL は1.5倍の長さ。
   同時押し・大きな跳びで描いた形は Lv. を2〜4上げた(☆を点で描いたとき EASY 7→9)ので、スライドで描いて Lv. を変えないようにした

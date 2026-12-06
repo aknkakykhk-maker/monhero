@@ -27,7 +27,7 @@
  },
  "difficulties": {
   "EASY": {
-   "noteCount": 155,
+   "noteCount": 168,
    "fixCount": 0,
    "passes": 0,
    "before": {
@@ -36,8 +36,8 @@
     "reach": 0,
     "hardJumps": 0,
     "overSteps": 0,
-    "spread": 43,
-    "cost": 43
+    "spread": 47,
+    "cost": 47
    },
    "after": {
     "impossible": 0,
@@ -45,13 +45,13 @@
     "reach": 0,
     "hardJumps": 0,
     "overSteps": 0,
-    "spread": 43,
-    "cost": 43
+    "spread": 47,
+    "cost": 47
    },
    "fixes": []
   },
   "NORMAL": {
-   "noteCount": 179,
+   "noteCount": 192,
    "fixCount": 0,
    "passes": 0,
    "before": {
@@ -60,8 +60,8 @@
     "reach": 0,
     "hardJumps": 0,
     "overSteps": 0,
-    "spread": 44,
-    "cost": 44
+    "spread": 50,
+    "cost": 50
    },
    "after": {
     "impossible": 0,
@@ -69,13 +69,13 @@
     "reach": 0,
     "hardJumps": 0,
     "overSteps": 0,
-    "spread": 44,
-    "cost": 44
+    "spread": 50,
+    "cost": 50
    },
    "fixes": []
   },
   "HARD": {
-   "noteCount": 242,
+   "noteCount": 265,
    "fixCount": 0,
    "passes": 0,
    "before": {
@@ -84,8 +84,8 @@
     "reach": 0,
     "hardJumps": 0,
     "overSteps": 0,
-    "spread": 73,
-    "cost": 73
+    "spread": 85,
+    "cost": 85
    },
    "after": {
     "impossible": 0,
@@ -93,71 +93,70 @@
     "reach": 0,
     "hardJumps": 0,
     "overSteps": 0,
-    "spread": 73,
-    "cost": 73
+    "spread": 85,
+    "cost": 85
    },
    "fixes": []
   },
   "EXPERT": {
-   "noteCount": 289,
-   "fixCount": 1,
+   "noteCount": 328,
+   "fixCount": 4,
    "passes": 1,
    "before": {
     "impossible": 0,
-    "strained": 1,
+    "strained": 4,
     "reach": 0,
-    "hardJumps": 1,
+    "hardJumps": 2,
     "overSteps": 0,
-    "spread": 76,
-    "cost": 296
+    "spread": 87,
+    "cost": 727
    },
    "after": {
     "impossible": 0,
     "strained": 0,
     "reach": 0,
-    "hardJumps": 1,
+    "hardJumps": 2,
     "overSteps": 0,
-    "spread": 77,
-    "cost": 197
+    "spread": 88,
+    "cost": 328
    },
    "fixes": [
     {
-     "grid": 1050,
-     "bar": 65,
-     "timeMs": 93523,
+     "grid": 150,
+     "bar": 9,
+     "timeMs": 16354,
+     "type": "TAP",
+     "move": "サブレーン0→2",
+     "pass": 1,
+     "costBefore": 727,
+     "costAfter": 627,
+     "impossibleAfter": 0,
+     "strainedAfter": 3
+    },
+    {
+     "grid": 153,
+     "bar": 9,
+     "timeMs": 16611,
+     "type": "TAP",
+     "move": "サブレーン8→5",
+     "pass": 1,
+     "costBefore": 627,
+     "costAfter": 527,
+     "impossibleAfter": 0,
+     "strainedAfter": 2
+    },
+    {
+     "grid": 850,
+     "bar": 53,
+     "timeMs": 76374,
      "type": "TAP",
      "move": "サブレーン8→7",
      "pass": 1,
-     "costBefore": 296,
-     "costAfter": 197,
+     "costBefore": 527,
+     "costAfter": 428,
      "impossibleAfter": 0,
-     "strainedAfter": 0
-    }
-   ]
-  },
-  "MASTER": {
-   "noteCount": 335,
-   "fixCount": 3,
-   "passes": 1,
-   "before": {
-    "impossible": 0,
-    "strained": 3,
-    "reach": 0,
-    "hardJumps": 4,
-    "overSteps": 0,
-    "spread": 67,
-    "cost": 847
-   },
-   "after": {
-    "impossible": 0,
-    "strained": 0,
-    "reach": 0,
-    "hardJumps": 3,
-    "overSteps": 0,
-    "spread": 67,
-    "cost": 427
-   },
-   "fixes": [
+     "strainedAfter": 1
+    },
     {
      "grid": 928,
      "bar": 58,
@@ -165,20 +164,69 @@
      "type": "SLIDE",
      "move": "レーン2.0→1.5",
      "pass": 1,
-     "costBefore": 847,
-     "costAfter": 747,
+     "costBefore": 428,
+     "costAfter": 328,
+     "impossibleAfter": 0,
+     "strainedAfter": 0
+    }
+   ]
+  },
+  "MASTER": {
+   "noteCount": 371,
+   "fixCount": 4,
+   "passes": 1,
+   "before": {
+    "impossible": 0,
+    "strained": 4,
+    "reach": 0,
+    "hardJumps": 3,
+    "overSteps": 0,
+    "spread": 69,
+    "cost": 829
+   },
+   "after": {
+    "impossible": 0,
+    "strained": 0,
+    "reach": 0,
+    "hardJumps": 2,
+    "overSteps": 0,
+    "spread": 73,
+    "cost": 313
+   },
+   "fixes": [
+    {
+     "grid": 48,
+     "bar": 3,
+     "timeMs": 7608,
+     "type": "TAP",
+     "move": "サブレーン5→7",
+     "pass": 1,
+     "costBefore": 829,
+     "costAfter": 729,
+     "impossibleAfter": 0,
+     "strainedAfter": 3
+    },
+    {
+     "grid": 809,
+     "bar": 50,
+     "timeMs": 72859,
+     "type": "TAP",
+     "move": "サブレーン0→2",
+     "pass": 1,
+     "costBefore": 729,
+     "costAfter": 631,
      "impossibleAfter": 0,
      "strainedAfter": 2
     },
     {
-     "grid": 1041,
-     "bar": 65,
-     "timeMs": 92751,
+     "grid": 954,
+     "bar": 59,
+     "timeMs": 85291,
      "type": "TAP",
-     "move": "サブレーン5→4",
+     "move": "サブレーン5→6",
      "pass": 1,
-     "costBefore": 747,
-     "costAfter": 647,
+     "costBefore": 631,
+     "costAfter": 531,
      "impossibleAfter": 0,
      "strainedAfter": 1
     },
@@ -187,10 +235,10 @@
      "bar": 68,
      "timeMs": 97124,
      "type": "SLIDE",
-     "move": "レーン5.0→3.5",
+     "move": "レーン0.0→1.0",
      "pass": 1,
-     "costBefore": 647,
-     "costAfter": 427,
+     "costBefore": 531,
+     "costAfter": 313,
      "impossibleAfter": 0,
      "strainedAfter": 0
     }

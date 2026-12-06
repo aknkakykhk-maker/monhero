@@ -4023,14 +4023,14 @@
    "sideHeightSwitch": 0,
    "skyAfterGround": 0,
    "besideHeldBand": 0,
-   "fastSameSide": 5,
+   "fastSameSide": 7,
    "heldHandSwitch": 0
   },
   "coconatsu/MASTER": {
    "sideHeightSwitch": 0,
    "skyAfterGround": 0,
    "besideHeldBand": 0,
-   "fastSameSide": 7,
+   "fastSameSide": 17,
    "heldHandSwitch": 0
   }
  },
