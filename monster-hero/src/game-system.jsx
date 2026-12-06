@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: bb2852fe65bab3e5
+// generated-sha256: e4f8b6789d147f45
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -72608,7 +72608,7 @@ const XMAS_NOVEL_SCRIPT = {"v":1,"src":"docs/progress/event-xmas-2026/SCRIPT.md"
 {"id":"Q4a-ok[f_DET=3]","c":{"any":[{"all":[{"k":"f_DET","op":"=","v":3}]}]},"t":"line","w":"erubin","x":"帳面の12年前の夜も、鐘が早くて、裏口が閉まってた。……同じ場所で、同じ順番。黒いサンタは、12年前の夜を、なぞってるのかもしれない","e":"normal"},
 {"id":"Q4a-ok[f_DET=2]","c":{"any":[{"all":[{"k":"f_DET","op":"=","v":2}]}]},"t":"line","w":"kiki","x":"はい。もちまるさんの帳面でも、12年前、鐘は早く鳴って、裏口は閉まってまちた。あの夜と、数も順番も、同じでつ","e":"normal"},
 {"id":"Q4a-ok-2[f_DET=2]","c":{"any":[{"all":[{"k":"f_DET","op":"=","v":2}]}]},"t":"line","w":"kiki","x":"……黒いサンタは、12年前の夜を、もう1度、なぞってるのかもしれないでつ","e":"troubled"},
-{"id":"Q4a-ok[f_DET=1]","c":{"any":[{"all":[{"k":"f_DET","op":"=","v":1}]}]},"t":"line","w":"myua","x":"もちまるんの帳面！ もちまるん、うそは書けないもん。12年前も、鐘が早くて、裏口が閉まってた。……あの夜と、同じ。黒いサンタ、12年前の夜を、もう1回やろうとしてる……？","e":"normal"}]},"label":"推理の問い③","score":true,"pass":true,"answer":["12年前の帳面"],"k":"C4-5:Q4a","near":["早く鳴った鐘"]},
+{"id":"Q4a-ok[f_DET=1]","c":{"any":[{"all":[{"k":"f_DET","op":"=","v":1}]}]},"t":"line","w":"myua","x":"もちまるんの帳面！ もちまるん、うそは書けないもん。12年前も、鐘が早くて、裏口が閉まってた。……あの夜と、同じ。黒いサンタ、12年前の夜を、もう1回やろうとしてる……？","e":"normal"}]},"label":"推理の問い③","score":true,"pass":true,"narrow":["早く鳴った鐘","止まった懐中時計","12年前の帳面","ききのノート"],"answer":["12年前の帳面"],"k":"C4-5:Q4a","near":["早く鳴った鐘"]},
 {"id":"4-5-4","t":"line","w":"sorashido","x":"(メモ)12年前の鐘と、あの夜の鐘。……12年前、ここにいた人。オーナー。もちまるさん。白瀬さん。……それから","e":"normal","k":"C4-5:4-5-4"},
 {"id":"4-5-4c","t":"line","w":"shirase","x":"……ごめんなさい。少しだけ、1人にしてください。部屋の鍵は、かけますから","k":"C4-5:4-5-4c"},
 {"id":"4-5-4d","t":"line","w":"erubin","x":"白瀬さん……。何かあったら、すぐ呼んでね。俺、ここで起きてるから","e":"troubled","k":"C4-5:4-5-4d"},
@@ -72718,7 +72718,7 @@ const XMAS_NOVEL_SCRIPT = {"v":1,"src":"docs/progress/event-xmas-2026/SCRIPT.md"
 {"id":"Q5a-ok[f_DET=3]","c":{"any":[{"all":[{"k":"f_DET","op":"=","v":3}]}]},"t":"line","w":"erubin","x":"奥の1枚だけ、ふちがきれい。そこに何度も手をついて、立った人がいるんだ。……あの鏡が、扉だよ","e":"normal","to":"C5-4"},
 {"id":"Q5a-ok[f_DET=2]","c":{"any":[{"all":[{"k":"f_DET","op":"=","v":2}]}]},"t":"line","w":"kiki","x":"鏡のふち、数えまちた。ほこりが無いのは、奥の1枚だけでつ。……1枚だけ、何度も触られてまつ","e":"normal"},
 {"id":"Q5a-ok-2[f_DET=2]","c":{"any":[{"all":[{"k":"f_DET","op":"=","v":2}]}]},"t":"line","w":"kiki","x":"あれが、扉でつ！","e":"surprise","to":"C5-4"},
-{"id":"Q5a-ok[f_DET=1]","c":{"any":[{"all":[{"k":"f_DET","op":"=","v":1}]}]},"t":"line","w":"myua","x":"鏡！ 奥の1枚だけ、ふちにほこりがないの。誰かが、何回も触ってるってこと。……あれが、扉なんだ！","e":"normal","to":"C5-4"}]},"label":"推理の問い④","score":true,"pass":true,"answer":["ほこりのない鏡のふち"],"k":"C5-3:Q5a","near":["えるびんの写真"]}]},
+{"id":"Q5a-ok[f_DET=1]","c":{"any":[{"all":[{"k":"f_DET","op":"=","v":1}]}]},"t":"line","w":"myua","x":"鏡！ 奥の1枚だけ、ふちにほこりがないの。誰かが、何回も触ってるってこと。……あれが、扉なんだ！","e":"normal","to":"C5-4"}]},"label":"推理の問い④","score":true,"pass":true,"narrow":["えるびんの写真","ほこりのない鏡のふち","開かずの部屋の写真","閉まった裏口"],"answer":["ほこりのない鏡のふち"],"k":"C5-3:Q5a","near":["えるびんの写真"]}]},
 {"id":"C5-4","chapter":"C5","title":"鏡の向こう","cond":null,"bgm":"melo_sad_song_short","bg":"鏡の廊下(ろうそく)","next":"C5-5","rows":[{"id":"5-4-1","t":"band","x":"けれど、奥の1枚は、押しても、叩いても、びくともしない。開け方が分からないまま、みんなで夜通し、鏡の前を調べ続けた","k":"C5-4:5-4-1"},
 {"id":"5-4-1b","t":"band","x":"ろうそくの火に、並んだ鏡が揺れる。何十もの青白い顔が、鏡の中から、こちらを見返していた","k":"C5-4:5-4-1b"},
 {"id":"5-4-1c","t":"line","w":"momosuke","x":"……鏡、こわい。……鏡の中の、ももの後ろに、誰か立ってる気がする……","e":"crying","k":"C5-4:5-4-1c"},
@@ -80294,6 +80294,11 @@ html.mh-nv-open body > :not([data-xmas-novel-host]) *::before, html.mh-nv-open b
 .mh-nv-btn.tool { position: relative; flex-direction: column; gap: 1px; padding: 2px 5px; font-size: 10px; line-height: 1.05; white-space: nowrap; }
 .mh-nv-btn.tool .lbl { display: block; }
 .mh-nv-btn.tool .cnt { position: absolute; top: -5px; right: -5px; min-width: 18px; height: 18px; padding: 0 4px; border-radius: 9px; display: grid; place-items: center; font-size: 11px; color: #1a1205; background: #e8c46a; box-shadow: 0 1px 3px #000; }
+/* 突きつけの「今回の候補/全件」(r1206-019): 同じ幅の2つ。押している方が金。数は右に小さく */
+.mh-nv-present-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.mh-nv-present-tabs .mh-nv-btn { min-height: 40px; font-size: 13px; white-space: nowrap; }
+@media (max-height: 640px) { .mh-nv-present-tabs .mh-nv-btn { min-height: 34px; font-size: 12px; } .mh-nv-present-tabs { gap: 4px; } }
+.mh-nv-present-tabs .mh-nv-btn .n { margin-left: 6px; font-size: 11px; opacity: .8; font-variant-numeric: tabular-nums; }
 .mh-nv-btn:active { transform: scale(.95); }
 .mh-nv-btn.wide { min-height: 50px; width: 100%; font-size: 15px; border-radius: 12px; }
 .mh-nv-btn:disabled { opacity: .4; }
@@ -83407,6 +83412,7 @@ const XmasNovelScreen = ({ playerName: playerNameProp = '', onClose, script = nu
   const card = cards[0] || null;
   const setCard = (c) => setCards((list) => (c ? [...list, c] : []));
   const [sheet, setSheet] = useState(null); // 'book' / 'log' / 'menu' / { kind:'present'|'person'|'action', q }
+  const [presentAllQ, setPresentAllQ] = useState(null); // 突きつけで「全件」を見ている問いの id(問いが替われば「今回の候補」へ戻る・保存しない・r1206-019)
   const clockHereRef = useRef(false); // いま読んでいる所が、時計に意味がある所か(r1129・下の環境音の所で毎回入れる)
   // 選択肢・推理の問い・名指しを待っている間は、柱時計のチク・タクを小さく繰り返す。選ぶ・窓を閉じると止まる(社長「選択肢の待ち時間はチクタクって時計おとが流れる」・r1126-093 追記2)
   useEffect(() => {
@@ -84179,7 +84185,16 @@ const XmasNovelScreen = ({ playerName: playerNameProp = '', onClose, script = nu
       <button type="button" className="mh-nv-btn wide mh-nv-serif" data-xmas-novel-decide disabled={!picked} onClick={() => { if (picked) guardAnswer(q, picked.key); }}>決定</button>
     </div>
   );
-  const presentList = q && q.kind === 'present' ? xmasNovelPresentable(q, clues) : clues; // 候補を絞る問い(r1126-099 追記1)
+  // 候補を絞る問い(r1126-099 追記1)。はじめは「今回の候補」、切り替えると取った手がかりを全部(r1206-019)。
+  //   案内つきで選ぶ物が候補に無いときは、はじめから全件。正解の判定・成績・保存は変えない(見せる範囲だけ)
+  const presentNarrow = q && q.kind === 'present' ? xmasNovelPresentable(q, clues) : clues;
+  const presentCanSwitch = !!(q && q.kind === 'present' && presentNarrow.length < clues.length);
+  const presentAll = presentCanSwitch && (presentAllQ === q.id || (guidePick !== undefined && !presentNarrow.some((c) => String(c.n) === String(guidePick))));
+  const presentList = presentCanSwitch && !presentAll ? presentNarrow : clues;
+  const switchPresent = (all) => {
+    setPresentAllQ(all ? q.id : null);
+    if (!all && picked && !presentNarrow.some((c) => c.n === picked.key)) setPick(null); // 見えなくなった物は選び直し
+  };
   return (
     <div className="mh-nv" data-xmas-novel="read" data-xmas-novel-pov={povNow || undefined} data-scene={scene ? scene.id : ''} data-nv-pink={scene && scene.pink ? '' : undefined} data-nv-pinklook={scene && scene.pink && typeof XMAS_NOVEL_PINK_LOOK !== 'undefined' ? XMAS_NOVEL_PINK_LOOK : undefined} data-row={row ? row.id : ''} data-nv-night={ambBg && /夜|ろうそく|明け方|停電/.test(ambBg) ? '' : undefined}
       data-ax-tilt={vision.tilt || undefined} data-ax-last={axLast ? '' : undefined} data-ax-fadetext={axFadeText ? '' : undefined}>
@@ -84423,9 +84438,13 @@ const XmasNovelScreen = ({ playerName: playerNameProp = '', onClose, script = nu
               {q && <div data-xmas-novel-question={q.id} className="mh-nv-q mt-2 rounded-lg p-2 text-[13px] font-bold leading-relaxed" style={{ background: 'rgba(120,20,30,.35)', boxShadow: '0 0 0 1px rgba(232,120,120,.6)' }}>
                 {q.label && <div className="mh-nv-serif text-[11px] font-black text-rose-200">{q.label}</div>}
                 {xmasNovelWrap(xmasNovelFill(q.x, playerName))}
-                <div className="mt-1 text-[11px] text-rose-100">{presentList.length < clues.length ? `候補を${presentList.length}つに絞った。突きつける手がかりを1つ選ぼう` : '突きつける手がかりを1つ選ぼう'}</div>
+                <div className="mt-1 text-[11px] text-rose-100">{presentCanSwitch && !presentAll ? `候補を${presentList.length}つに絞った。突きつける手がかりを1つ選ぼう` : '突きつける手がかりを1つ選ぼう'}</div>
                 {q.pass && <div data-xmas-novel-pass className="mh-nv-plain mt-1 text-[11px] text-rose-200">外しても、仲間が拾って話は進む。一発で当てると成績に残る</div>}
                 {q.once && <div data-xmas-novel-once className="mh-nv-plain mt-1 text-[11px] font-bold text-rose-200">決定したら、やり直しはできません</div>}
+              </div>}
+              {presentCanSwitch && <div className="mh-nv-present-tabs mt-2" role="group" aria-label="出す手がかり" data-xmas-novel-present-tabs>
+                <button type="button" className="mh-nv-btn" data-xmas-novel-present-view="narrow" data-on={!presentAll ? '' : undefined} aria-pressed={!presentAll} onClick={() => switchPresent(false)}>今回の候補<span className="n">{presentNarrow.length}</span></button>
+                <button type="button" className="mh-nv-btn" data-xmas-novel-present-view="all" data-on={presentAll ? '' : undefined} aria-pressed={presentAll} onClick={() => switchPresent(true)}>全件<span className="n">{clues.length}</span></button>
               </div>}
               <div className="mh-nv-scroll mt-2 flex-1 space-y-2 pr-1">
                 {presentList.length ? presentList.map((c) => (
@@ -171851,7 +171870,8 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
   // 演奏中に更新を押したい場面も無いので、曲が終わって別の画面へ移ってから出す
   // (updateAvailable は残っているので、戻れば自動的に出る)。
   const updateNoticeMode = normalizeUpdateNoticeStyle(updateNoticeStyle);
-  const updateNoticeOnPlay = gameState === 'RHYTHM_PLAY';
+  // 事件簿(body に重ねて開く)を読んでいるあいだも同じく出さない。検知(updateAvailable)は続け、閉じたら従来の条件で出す(台帳 r1206-019)
+  const updateNoticeOnPlay = gameState === 'RHYTHM_PLAY' || xmasNovelOpen;
   const updateNoticeSmall = updateNoticeMode === 'MINI';
   // ためこんだ控えをその場で軽くして、書けるようになったか確かめる。
   // 開き直せば起動時にも同じ整理が走るが、遊んでいる途中でも直せるようにボタンから呼ぶ
