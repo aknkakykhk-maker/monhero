@@ -703,7 +703,7 @@ check('置けるかの判定も画面へ渡す', has('tacticsCanAssign={tacticsC
   //   いちばん知りたいのは「結局いくつ食らうか」なので、合計を先に読ませる
   check('狙われている枠にその子の予定ダメージを出す',
     hasScreen('data-tactics-aimed-damage={slotAimHit.taken}')
-      && hasScreen("<span>🎯{slotAimHit.taken>0?`-${slotAimHit.taken}`:''}</span>")
+      && hasScreen("<span>🎯{slotAimHit.taken>0?`-${slotAimHit.taken}`:slotAimHit.voidedBy?'無効':''}</span>")
       && hasScreen("{slotAimHit.parts.length>1&&<span className=\"text-[7px] font-bold text-red-200/90\">{slotAimHit.parts.join('・')}</span>}"));
   // ★枠の中に出すものは**1本の縦積み**に入れる(2026-09-23 ユーザー指摘「表示が被ってて見えない」)。
   //   それまでは札ごとに top-0 / top-[18px] / top-[21px] と上からの距離で避けていて、
@@ -722,7 +722,9 @@ check('置けるかの判定も画面へ渡す', has('tacticsCanAssign={tacticsC
   check('全体攻撃は札に1つの数字を出さない',
     // かばっているターンだけは受けるのが1体なので出してよい
     hasScreen('const showPlannedInBubble=coverActive||!enemyIntent.targetsAll;')
-      && hasScreen('{rawDmg>0&&showPlannedInBubble&&plannedText?('));
+      && hasScreen(':rawDmg>0&&showPlannedInBubble&&plannedText?(')
+      // あつの挑発系で止めたときだけは全員0なので札に出してよい。そのときも全体攻撃は数字を1つにまとめない(「0」だけ)
+      && hasScreen("{showPlannedInBubble?`${plannedHit.raw}→0`:'0'}"));
   // ★連撃だと予告の時点で分かる(2026-09-21 ユーザー指摘「敵の連撃技が連撃表示になってない」)
   // ★連撃だと予告の時点で分かる(2026-09-21 ユーザー指摘「敵の連撃技が連撃表示になってない」)。
   //   2026-09-22 から、何連撃かを出すのは**右上の吹き出し**(noticeLabel)だけにした
