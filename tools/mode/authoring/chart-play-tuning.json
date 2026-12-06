@@ -171,6 +171,25 @@
     "virtualSigmaScale": 2,
     "virtualMissScale": 0.95
    }
+  },
+  "45": {
+   "createdAt": "2026-12-07 05:53",
+   "basedOn": {
+    "charts": 523,
+    "plays": 2766
+   },
+   "reasons": [
+    "低音の遅れ: 10曲・12736件から、プレイヤーが聞いているのは解析の遅れの 0.48倍 → 0.45 を 0.45 へ",
+    "1本の線: 14932小節で、つまみ食いの多い小節はばらつきが -0.5ms 小さい → 動かさない",
+    "仮想プレイヤー: 90譜面で、実際のばらつきは見込みの 1.00倍・ミスは 0.78倍 → ばらつきの倍率 2→2・ミスの倍率 0.95→0.85"
+   ],
+   "values": {
+    "lowLagFactor": 0.45,
+    "lineBoost": 0,
+    "lineDemote": 0,
+    "virtualSigmaScale": 2,
+    "virtualMissScale": 0.85
+   }
   }
  },
  "note": "遊んだ記録から学ぶ調整値(rhythm-chart-play-tuning.js)。リビジョンごとに残す。rhythm-play-log.js --learn --write が書き足す。前のリビジョンは消さない"
