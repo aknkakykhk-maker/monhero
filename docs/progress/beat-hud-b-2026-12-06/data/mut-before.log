@@ -1,0 +1,65 @@
+いちばん密な30秒: 77.4〜107.4秒 175ノーツ
+演奏: sheriruth HELL ノーツ 624 / 描き方 webgl / ♪ LIVE START Sheriruth HELL Lv.50 タップでとばす G →F 0 BEST 0 HELL Lv.50 ♪ Sheriruth ♥
+  DOM の書き換え(10秒・601コマ): 合計 508回(0.8回/コマ・書き換えのあったコマ 17%) / React の描き直し 69回(6.9回/秒)
+       77 (0.13/コマ) b[combo,combo-pop] characterData
+       61 (0.10/コマ) i<hud @style
+       61 (0.10/コマ) b[score] characterData
+       38 (0.06/コマ) b[judgment-text,judgment-pop] @data-rhythm-judgment-pop
+       38 (0.06/コマ) b[combo,combo-pop] @data-rhythm-combo-pop
+       38 (0.06/コマ) i[luck-gauge] @style
+       32 (0.05/コマ) b[judgment-text,judgment-pop] @data-judgment
+       28 (0.05/コマ) small<play-area @class
+       28 (0.05/コマ) small<play-area characterData
+       27 (0.04/コマ) b[judgment-text,judgment-pop] childList
+       21 (0.03/コマ) b[judgment-text,judgment-pop] @data-judgment-precise
+       15 (0.02/コマ) i<song-clock @style
+       10 (0.02/コマ) div[play-area,judgment-snap] childList
+       10 (0.02/コマ) b[song-time] characterData
+        5 (0.01/コマ) b[judgment-text,judgment-pop] characterData
+        3 (0.00/コマ) b[luck-points] characterData
+        2 (0.00/コマ) b[combo,combo-pop] @data-combo-tier
+        2 (0.00/コマ) b[combo,combo-pop] @style
+        2 (0.00/コマ) div[combo-box] @data-combo-tier
+        2 (0.00/コマ) i[life-bar] @style
+        1 (0.00/コマ) div[life,life-hit] @data-rhythm-life-hit
+        1 (0.00/コマ) b[life-damage,life-damage-show] @data-rhythm-life-damage-show
+        1 (0.00/コマ) b[life-value] characterData
+        1 (0.00/コマ) b[combo] childList
+        1 (0.00/コマ) b[combo] characterData
+        1 (0.00/コマ) b[rank] characterData
+        1 (0.00/コマ) div<hud @class
+        1 (0.00/コマ) b[rank-next] characterData
+  88〜107秒 忙しさ1185ms GC59ms
+  組み込みの呼び出し元の上位(全区間の合計 ms):
+    59 (garbage collector) ← (なし)
+    38 bufferData ← issue@rm:96263 < flush@rm:96288 < fill@rm:96450
+    28 getBoundingClientRect ← rectOf@rm:1174 < areaRect@rm:4256 < evaluatePosition@rm:4444
+    25 bufferData ← issue@rm:96263 < flush@rm:96288 < stroke@rm:96456
+    25 bufferData ← issue@rm:96263 < flush@rm:96288 < drawImage@rm:96477
+    7 getBoundingClientRect ← rectOf@rm:1174 < areaRect@rm:4256
+    6 querySelector ← tick@rm:4626
+    4 querySelector ← scan@rm:99133
+    3 uniform4f ← applyState@rm:96236 < issue@rm:96263 < flush@rm:96288
+    2 setAttribute ← $d@react-dom.production.min.js:15 < Fi@react-dom.production.min.js:171 < Aa@react-dom.production.min.js:170
+    2 texImage2D ← textureOf@rm:96382 < drawImage@rm:96477 < drawOneHit@rm:98542
+    2 uniform4f ← u4n@rm:95968 < draw@rm:95990 < drawHead@rm:97038
+    2 bufferData ← issue@rm:96263 < flush@rm:96288 < fillRect@rm:96475
+    2 animate ← tick@compiled:50378
+    2 removeChild ← Di@react-dom.production.min.js:168 < Aa@react-dom.production.min.js:170 < Fi@react-dom.production.min.js:171
+    2 drawImage ← hitBeamSprite@rm:98264 < drawOneHit@rm:98542 < drawHits@rm:98740
+    1 bufferData ← issue@rm:96263 < flushPending@rm:96284 < flush@rm:96599
+    1 fillRect ← hitBeamSprite@rm:98264 < drawOneHit@rm:98542 < drawHits@rm:98740
+    1 texImage2D ← textureOf@rm:96382 < drawImage@rm:96477 < ring@rm:98319
+    1 getBoundingClientRect ← rectOf@rm:1174 < areaRect@rm:4256 < inputAreaRect@compiled:51958
+    1 bufferData ← _slide@rm:95774 < slide@rm:95765 < drawSlideGpu@rm:97980
+  描く命令: 2D 0.7回/コマ・WebGL 81.5回/コマ(1181コマ)
+sheriruth HELL CPU1倍 390x844 ノーツ624 描き方webgl
+  見た目の計算 スタイル9ms/秒・配置3ms/秒 / JS 56ms/秒 / メインスレッドの仕事 363ms/秒
+  1コマ: 1786コマ 平均16.8ms 95%16.7 99%16.8 最長233.3ms 33ms超1 50ms超1
+  密度上位(1秒7ノーツ以上)の33ms超の割合 0.0% / それ以外 0.1%
+  描いたノーツ 平均13.8/コマ 最大22 / 忙しさ 60ms/秒 GC 3.0ms/秒
+  ヒープ 163.1→189.0MB (最小161.8 最大190.3)
+  判定のずれ(絶対値) 平均9.5ms 95%18.4 最大181.5 MISS4 / 時計 止まり0.0% 最大飛び240.9ms
+  音を広げた回数(演奏中) 0 / その直後1秒の33ms超 0.0%(0コマ・最長0ms) / それ以外 0.1%
+  重い秒の上位: 87s(33超1・最長233・密度4・描17.4) 78s(33超0・最長17・密度4・描9.2) 79s(33超0・最長17・密度0・描12.4) 80s(33超0・最長17・密度8・描13.9) 81s(33超0・最長17・密度4・描12.6) 82s(33超0・最長17・密度5・描12.3) 83s(33超0・最長17・密度2・描11.5) 84s(33超0・最長17・密度6・描10)
+  自分の時間の上位: bufferData@:-1 92ms / (garbage collector)@:-1 59ms / getBoundingClientRect@:-1 36ms / ensure@rhythm-mode.js:96229 33ms / stroke@rhythm-mode.js:96455 33ms / unitCircle@rhythm-mode.js:96306 32ms / arcTo@rhythm-mode.js:96431 24ms / tick@game-system.compiled.js:50377 23ms

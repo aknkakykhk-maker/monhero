@@ -36,13 +36,14 @@ check('HUDはレイアウトの高さを取らない絶対配置で、台形の�
 // (% は親要素基準になり、入れ子だと意図した画面比にならない)。実際の当たりは
 // rhythm-hud-wedge-check.js が実ブラウザで測る。
 check('HUD本文の幅は演奏画面の幅基準(cqw)で、左右それぞれ上限を持つ',
-  game.includes('data-rhythm-hud-left className="min-w-0 max-w-[35cqw]')
+  game.includes('data-rhythm-hud-left className="min-w-0 max-w-[44cqw]')&&game.includes('data-rhythm-hud-row2 className="mt-1.5 flex min-w-0 max-w-[37cqw]')   // 2026-12-06 案B: 1段目(ランクの輪+点数)は 44cqw・2段目(難易度・Lv.・曲名)は 37cqw
   &&game.includes('data-rhythm-hud-right className="flex w-[33cqw] max-w-[33cqw]')
   &&/<main data-rhythm-tap-test className="[^"]*\[container-type:inline-size\]"/.test(game));
 // 曲名を truncate で切ると、実機で「あつ杯テー…」となって曲が分からなくなる
-check('曲名は truncate で切らずに折り返す',
-  /data-rhythm-hud-song className="(?![^"]*truncate)/.test(game)
-  &&/data-rhythm-hud-song[\s\S]{0,260}WebkitLineClamp/.test(game));
+// 2026-12-06 案B(台帳 r1205-070 追記3・社長の選択)で、演奏中の曲名は「難易度・Lv.」と同じ2段目の1行にした(入らない分は「…」)。
+// 曲名を全部見せるのは始まりの札とポーズの画面。聞くだけの画面(鑑賞)は今までどおり大きく出す(rhythm-listen-title-fit-check)
+check('演奏中の曲名は2段目の1行(難易度・Lv. と同じ行)',
+  /data-rhythm-hud-row2[\s\S]{0,700}data-rhythm-hud-song data-hud-song-dim=\{hudSongDim\?'1':undefined\} className="min-w-0 truncate /.test(game));
 check('HUDは触れず、ポーズだけがタップを受ける',
   /data-rhythm-pause aria-label="ポーズ" className="pointer-events-auto /.test(game));
 // Safe Areaは index.html の body が padding で確保済み(body{height:100dvh;box-sizing:border-box;
