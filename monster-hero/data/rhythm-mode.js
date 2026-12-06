@@ -2055,7 +2055,7 @@ const RHYTHM_INPUT_AGE_MAX_MS=80;
 const RHYTHM_INPUT_AGE_BASE_ALIGNED_MS=25;
 let rhythmInputAgeFloorMs=Infinity;
 // 【2026-11-14・同期の総点検 2本目(社長が案A を選んだ)】その端末の「ふだんの遅れ」。合図が起きてから処理されるまでの遅れ(80ms以下のもの)の、直近64回の中央値。
-// 本番の記録(iPhone 107曲・4台)で、80ms を超えて遅れて届いた入力の合図の時刻は古すぎて当てにならないと分かった(その入力で取れた単押し 751回が、
+// 本番の記録(iPhone・107の曲・4台)で、80ms を超えて遅れて届いた入力の合図の時刻は古すぎて当てにならないと分かった(その入力で取れた単押し 751回が、
 // ふだんより約49ms 早く判定されていた。合図の時刻まで戻すと100ms以上早く、戻さないと31〜43ms 遅い=本当の遅れは約30ms)。
 // 直し方 lateStampTypical を入れた端末(iPhone)では、そういう入力は合図の時刻を使わず、この値だけ戻す。まだ8回たまっていないあいだは 25ms、上限は 50ms
 const RHYTHM_INPUT_AGE_TYPICAL_MAX_MS=50,RHYTHM_INPUT_AGE_TYPICAL_DEFAULT_MS=25,RHYTHM_INPUT_AGE_TYPICAL_KEEP=64,RHYTHM_INPUT_AGE_TYPICAL_MIN_N=8;
