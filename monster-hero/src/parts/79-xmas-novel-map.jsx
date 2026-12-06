@@ -789,7 +789,7 @@ const XmasNovelMap = ({ script, save, route, playerName, onRedo, onGuide, onBack
       <style>{XMAS_NOVEL_MAP_CSS}</style>
       <div className="mh-nvm-head">
         <div className="mh-nvm-top">
-          <div className="mh-nvm-ttl"><h2 className="mh-nv-serif">見取り図</h2>
+          <div className="mh-nvm-ttl"><h2 className="mh-nv-serif">分岐図</h2>
             <div className="mh-nvm-ends" data-xmas-novel-map-count>綴じた結末 {seenCount}/{model.endTotal}</div>
             <button type="button" className="mh-nvm-help-btn" data-xmas-novel-map-help aria-label="印の意味" aria-expanded={help} onClick={() => setHelp((v) => !v)}>？</button>
             <button type="button" className="mh-nvm-x" data-xmas-novel-map-close aria-label="閉じる" onClick={onClose}>✕</button></div>
@@ -839,7 +839,7 @@ const XmasNovelMap = ({ script, save, route, playerName, onRedo, onGuide, onBack
             </ul>
             <button type="button" className="mh-nvm-btn" data-main="" data-xmas-novel-map-go onClick={() => { const c = pickedSnap; setPick(null); onRedo && onRedo(c); }}>ここから読み直す</button>
             <button type="button" className="mh-nvm-btn" data-sub="" onClick={() => setPick(null)}>やめる</button>
-            <div className="mt-2 text-[13px] font-bold leading-relaxed text-amber-100">いまの続きは残ります。地図の「読み直す前の続きへ戻る」で、いつでも戻れます。</div>
+            <div className="mt-2 text-[13px] font-bold leading-relaxed text-amber-100">いまの続きは残ります。分岐図の「読み直す前の続きへ戻る」で、いつでも戻れます。</div>
           </div>
         </div>
       )}

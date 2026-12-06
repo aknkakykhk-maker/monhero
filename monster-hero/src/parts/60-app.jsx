@@ -12846,7 +12846,8 @@ function MonsterHeroGame() {
   // 既存の村案内とは別に、バトルチュートリアルをまだ完了していない人へ一度だけ案内する。
   // 初回プロフィール設定や村案内と重ならないよう、それらが閉じたHOMEで判定する。
   useEffect(() => {
-    if (bootPhase !== 'GAME' || gameState !== 'HOME' || !dataLoaded || !onboarded || tutorialStep != null || battleTutorialGuideCheckedRef.current) return;
+    // 事件簿を開いているあいだは判定しない(出した印も付けない)。閉じて HOME にいれば、ここが走り直して判定する(台帳 r1206-018)
+    if (bootPhase !== 'GAME' || gameState !== 'HOME' || !dataLoaded || !onboarded || tutorialStep != null || xmasNovelOpen || battleTutorialGuideCheckedRef.current) return;
     battleTutorialGuideCheckedRef.current = true;
     let cancelled = false;
     (async () => {
@@ -12858,6 +12859,8 @@ function MonsterHeroGame() {
       // 村案内をまだ見ていない(これから流れる)ときは、案内の判定を先に延ばす。お話もその間は待つ(村案内のあと、ここへ戻って判定する)
       if (tourSeen !== true) { battleTutorialGuideCheckedRef.current = false; return; }
       if (cancelled || seen === true || shown === true) { setBattleGuideChecked(true); return; }
+      // 読み込みのあいだに事件簿が開いたら、印を付けずに閉じるまで待つ
+      if (typeof xmasNovelPresence !== 'undefined' && xmasNovelPresence.open) { battleTutorialGuideCheckedRef.current = false; return; }
       // 表示を決めた時点で記録し、「今は見ない」や再読込でも繰り返さない。
       await storeSet(BATTLE_TUTORIAL_GUIDE_SHOWN_KEY, true, false);
       // 案内を出すと決めたのと同じタイミングで「判定が終わった」にする(案内が先に出て、お話はそのあとになる)
@@ -12865,7 +12868,7 @@ function MonsterHeroGame() {
       setBattleGuideChecked(true);
     })();
     return () => { cancelled = true; };
-  }, [bootPhase, gameState, dataLoaded, onboarded, tutorialStep]);
+  }, [bootPhase, gameState, dataLoaded, onboarded, tutorialStep, xmasNovelOpen]);
 
   // ===== つづきのれんしゅうの誘い(2026-11-11 社長 1=A) =====
   // はじめの1戦を終えた人が、はじめての本番のバトル(れんしゅう・デバッグでない)を1回終えて HOME に戻ったとき、一度だけ誘う。
@@ -12875,7 +12878,7 @@ function MonsterHeroGame() {
     if (runStage === 'BATTLE' && !debugBattleRef.current && battleTutorialStep == null) realBattlePlayedRef.current = true;
   }, [runStage, battleTutorialStep]);
   useEffect(() => {
-    if (bootPhase !== 'GAME' || gameState !== 'HOME' || runStage !== null || !realBattlePlayedRef.current || tutorialStep != null || battleTutorialStep != null) return;
+    if (bootPhase !== 'GAME' || gameState !== 'HOME' || runStage !== null || !realBattlePlayedRef.current || tutorialStep != null || battleTutorialStep != null || xmasNovelOpen) return;
     realBattlePlayedRef.current = false;
     let cancelled = false;
     (async () => {
@@ -12892,7 +12895,7 @@ function MonsterHeroGame() {
       } catch {}
     })();
     return () => { cancelled = true; };
-  }, [bootPhase, gameState, runStage, tutorialStep, battleTutorialStep]);
+  }, [bootPhase, gameState, runStage, tutorialStep, battleTutorialStep, xmasNovelOpen]);
   // ===== 入口3画面の一言(2026-11-11 社長 2=A) =====
   // バトルの仕組み・モード・難易度をえらぶ画面を、ふだん(れんしゅう以外で)初めて開いたとき、一度だけ下に出す。
   // れんしゅうを全部見た人(seen)には出さない。出したら mh_battle_tutorial_first_v1.hints に書く(同じ画面で二度出さない)
@@ -12918,7 +12921,7 @@ function MonsterHeroGame() {
   useEffect(() => {
     if (bootPhase !== 'GAME' || gameState !== 'HOME' || !dataLoaded || !onboarded ||
         tutorialStep != null || updateGuideQueue.length > 0 || updateNoticeVisible || loginBonusPopup || levelCapCompensation || inheritedUniqueCompensation ||
-        dailyMasuAdvice || eventReplay || dailyMasuAdviceCheckedRef.current) return;
+        dailyMasuAdvice || eventReplay || xmasNovelOpen || dailyMasuAdviceCheckedRef.current) return;
     dailyMasuAdviceCheckedRef.current = true;
     let cancelled = false;
     (async () => {
@@ -12943,7 +12946,7 @@ function MonsterHeroGame() {
       if (!cancelled) setDailyMasuAdvice({ debugCount:null, eligible:true, shortcut: quickClearTotal >= DAILY_MASU_SHORTCUT_MIN_QUICK_CLEARS });
     })();
     return () => { cancelled = true; };
-  }, [bootPhase, gameState, dataLoaded, onboarded, tutorialStep, updateGuideQueue.length, updateNoticeVisible, loginBonusPopup, levelCapCompensation, inheritedUniqueCompensation, dailyMasuAdvice, eventReplay, masuMons.length]);
+  }, [bootPhase, gameState, dataLoaded, onboarded, tutorialStep, updateGuideQueue.length, updateNoticeVisible, loginBonusPopup, levelCapCompensation, inheritedUniqueCompensation, dailyMasuAdvice, eventReplay, xmasNovelOpen, masuMons.length]);
 
   // モンヒロバトルの入口で仕組みを選んだとき(2026-09-20 ユーザー指示)。
   // 中にモードが1つだけのもの(クイック)は、選んだらそのまま難易度選択へ進める
@@ -26181,7 +26184,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
         </div>);
       })()}
 
-      {dailyMasuAdvice&&(()=>{const who=activeAssistant;const lines=assistantSceneLinesFor(dailyMasuAdvice.shortcut===false?'dailyMasuAdviceBasic':'dailyMasuAdvice');const eligible=dailyMasuAdvice.eligible!==false;return(
+      {dailyMasuAdvice&&!xmasNovelOpen&&(()=>{const who=activeAssistant;const lines=assistantSceneLinesFor(dailyMasuAdvice.shortcut===false?'dailyMasuAdviceBasic':'dailyMasuAdvice');const eligible=dailyMasuAdvice.eligible!==false;return(
         <div className="fixed inset-0 flex items-end justify-center" style={{position:'fixed',inset:0,zIndex:75000,backgroundColor:'rgba(2,6,23,.94)'}} role="dialog" aria-modal="true" aria-label="みゅあのワンポイントアドバイス">
           <div className="w-full max-w-md rounded-t-3xl border-t-2 border-x-2 border-pink-400 bg-slate-950 p-4" style={{paddingBottom:'calc(1rem + env(safe-area-inset-bottom))'}}>
             {dailyMasuAdvice.debugCount!=null&&<div className="mb-2 rounded-lg bg-fuchsia-700 px-2 py-1 text-center text-[9px] font-black text-white">DEBUG・登録数{dailyMasuAdvice.debugCount}体を想定</div>}
@@ -26431,7 +26434,9 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
           </div>
         </div>
       )}
-      {tutorialStep!=null&&(()=>{
+      {/* 事件簿(body に重ねて開く・z-index 140)を開いているあいだは、初回案内を出さない(台帳 r1206-018)。
+          状態はそのまま持つので、閉じれば同じ頁から出る(既読・完了にはしない) */}
+      {tutorialStep!=null&&!xmasNovelOpen&&(()=>{
         const intro=tutorialKind==='intro';
         const battleMore=tutorialKind==='battleMore';
         // つづきの誘いは、はじめての案内と同じ見た目(スキップなし・次へ)で出す
