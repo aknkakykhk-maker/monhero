@@ -248,7 +248,7 @@ Tailwind のクラスで形を上書きしない(幅と並びだけ `style` / `c
 | `PlaceHero` | `.mhp-hero` | その場所の絵(見出しのすぐ下・一覧の外に置く) |
 | `PlaceTile` | `.mhp-tile`(素材 `.stone` `.wood` `.navy` / 形 `.big` `.step` `.small`) | 入口の板(面・ふち・下のべた影。押すと沈む。「›」なし) |
 | `PlaceRow` | `.mhp-row` | 板を横に並べる行(`cols` = 2〜4) |
-| `PlaceSteps` | `.mhp-steps` | 階段(中の `shape="step"` の板が左から順に高くなる。2〜4段) |
+| `PlaceSteps` | `.mhp-steps` | 強さの順の段(中の `shape="step"` の板を同じ高さ・上端そろえで並べる。2〜4個。高さを段々にしない=2026-12-06 社長「サイズなんでばらばらなの？」) |
 | `PlacePair` | `.mhp-pair` | 板の絵: 2つの顔を重ねる |
 
 ```jsx

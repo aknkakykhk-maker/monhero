@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: 0f769605375b0216
+// generated-sha256: 9ccf8244de9f89d9
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -44455,7 +44455,7 @@ const PlaceHero = ({ src, pos = '50% 40%', className = '', children = null, ...r
 
 // 入口の板。tone = その場所の素材('stone' 石・'wood' 木・'navy' 紺)。形は shape で3つ:
 //   'big'   … いちばん使う1〜2つ。左に絵(pic)・右に名前 16px と1行
-//   'step'  … 階段の1段(PlaceSteps の中に並べる。順に高くなる)
+//   'step'  … 強さの順の段(PlaceSteps の中に並べる。同じ段の板は同じ高さ・上端そろえ)
 //   'small' … 残り。名前 13px と1行(真ん中そろえ)
 // 「›」は付けない(板の厚みと、押すと沈むことで押せると分かる)。sub は1行・題の言い直しを書かない
 const PlaceTile = ({ tone = 'stone', shape = 'small', pic = null, label, sub = '', className = '', ...rest }) => (
@@ -44470,7 +44470,8 @@ const PlaceRow = ({ cols = 2, className = '', children, ...rest }) => (
   <div {...rest} className={`mhp-row${className ? ` ${className}` : ''}`} style={{ gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))` }}>{children}</div>
 );
 
-// 階段。中の shape="step" の板が左から順に高くなる(2〜4段)。順番に意味がある物(強くなる順など)だけに使う
+// 強さの順の段。中の shape="step" の板を同じ高さで横に並べる(2〜4個)。順番に意味がある物(強くなる順など)だけに使う。
+// 2026-12-06 社長「サイズなんでばらばらなの？」で、左から高くする階段の形はやめた
 const PlaceSteps = ({ className = '', children, ...rest }) => {
   const n = React.Children.count(children);
   return <div {...rest} className={`mhp-steps${className ? ` ${className}` : ''}`} style={{ gridTemplateColumns: `repeat(${n}, minmax(0, 1fr))` }}>{children}</div>;
@@ -173116,7 +173117,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
         {gameState==='TEMPLE'&&(()=>{
           // 神殿の入口(2026-12-05 r1205-045・AIっぽさをなくす手本)。前は「線のアイコン + 題 + 説明 + ›」の同じ行が8つ並ぶだけで、
           // 神殿らしい物が1つも無かった。神殿の絵を主役に置き、入口は石の板にして、形を3つに分けた:
-          // 生む(大きい板2枚・絵つき)→ 強さの階段(Lv上限が上がる順に3段)→ そのほか(小さい板3枚)。部品は 41-place-ui.jsx
+          // 生む(大きい板2枚・絵つき)→ 強さの段(Lv上限が上がる順に3枚・同じ高さ)→ そのほか(小さい板3枚)。部品は 41-place-ui.jsx
           const templeLink = (shape, pic, label, desc, onClick, rest = {}) => (
             <PlaceTile tone="stone" shape={shape} pic={pic} label={label} sub={desc} onClick={onClick} {...rest} className={`mh-temple-menu-card ${rest.className||''}`}/>
           );
