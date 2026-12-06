@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 114483fd33d6e36b
+// source-sha256: 24cf723eb55734eb
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -312137,7 +312137,7 @@ const CardShopPacks = ({
     "data-card-shop-tickets": true,
     className: "rounded-xl border border-amber-300/50 bg-amber-500/10 px-2.5 py-1.5 text-[12px] font-black text-amber-100",
     style: JA_WRAP_STYLE
-  }, jaWrap(`🎟️ カードパック券 ${tickets}枚。1枚で、どの弾も1パック開けられます(戦術カードのパックにも使えます)`)), CARD_PACKS.map(pack => React.createElement("div", {
+  }, jaWrap(`カードパック券 ${tickets}枚。1枚で、どの弾も1パック開けられます(戦術カードのパックにも使えます)`)), CARD_PACKS.map(pack => React.createElement("div", {
     key: pack.id,
     "data-card-shop-pack": pack.id,
     className: SCREEN_PANEL_CLASS,
@@ -312173,55 +312173,52 @@ const CardShopPacks = ({
     style: JA_WRAP_STYLE
   }, jaWrap(pack.tech ? `${pack.tech + pack.mon}枚入り(技など${pack.tech}枚・モンスター${pack.mon}枚)` : `${pack.mon}枚入り(3枚とも混血モンスター)`)), React.createElement("div", {
     className: "mt-1 flex gap-1.5"
-  }, React.createElement("button", {
-    type: "button",
+  }, React.createElement(ChipButton, {
     "data-card-shop-contents": pack.id,
     onClick: () => setSheet({
       kind: 'contents',
       pack
-    }),
-    className: "min-h-[30px] rounded-lg border border-sky-300/60 bg-sky-900/50 px-2 text-[11px] font-black text-sky-100 active:scale-95"
-  }, "中身を見る"), React.createElement("button", {
-    type: "button",
+    })
+  }, "中身を見る"), React.createElement(ChipButton, {
     "data-card-shop-rates": pack.id,
     onClick: () => setSheet({
       kind: 'rates',
       pack
-    }),
-    className: "min-h-[30px] rounded-lg border border-amber-300/60 bg-amber-900/40 px-2 text-[11px] font-black text-amber-100 active:scale-95"
+    })
   }, "提供割合")))), React.createElement("div", {
     className: `mt-2 grid gap-1.5 ${pack.bundle ? 'grid-cols-2' : 'grid-cols-1'}`
-  }, React.createElement("button", {
-    type: "button",
+  }, React.createElement(PlateButton, {
+    thin: !!pack.bundle,
+    wide: true,
     "data-card-shop-buy": `${pack.id}-1`,
     disabled: busy || point < pack.price,
     onClick: () => setConfirm({
       pack,
       count: 1
-    }),
-    className: "mh-button min-h-[44px] rounded-xl bg-orange-500 text-[13px] font-black text-white active:scale-[.98] disabled:opacity-40"
-  }, "1パック ", pack.price.toLocaleString()), pack.bundle && React.createElement("button", {
-    type: "button",
+    })
+  }, "1パック ", pack.price.toLocaleString()), pack.bundle && React.createElement(PlateButton, {
+    wide: true,
     "data-card-shop-buy": `${pack.id}-${pack.bundle.n}`,
     disabled: busy || point < pack.bundle.price,
     onClick: () => setConfirm({
       pack,
       count: pack.bundle.n
-    }),
-    className: "mh-button min-h-[44px] rounded-xl bg-orange-600 text-[13px] font-black text-white active:scale-[.98] disabled:opacity-40"
-  }, pack.bundle.n, "パック ", pack.bundle.price.toLocaleString(), React.createElement("span", {
-    className: "block text-[9px] font-bold"
-  }, "(", (pack.price * pack.bundle.n - pack.bundle.price).toLocaleString(), "おトク)")), tickets > 0 && React.createElement("button", {
-    type: "button",
+    })
+  }, pack.bundle.n, "パック ", pack.bundle.price.toLocaleString()), tickets > 0 && React.createElement(PlateButton, {
+    thin: true,
+    wide: true,
+    className: pack.bundle ? 'col-span-2' : '',
     "data-card-shop-ticket": pack.id,
     disabled: busy,
     onClick: () => setConfirm({
       pack,
       count: 1,
       ticket: true
-    }),
-    className: `mh-button min-h-[40px] rounded-xl border border-amber-300/70 bg-slate-900 text-[12px] font-black text-amber-100 active:scale-[.98] disabled:opacity-40 ${pack.bundle ? 'col-span-2' : ''}`
-  }, `カードパック券で1パック(残り${tickets}枚)`)))), sheet && sheet.kind === 'contents' && React.createElement(CardPackContents, {
+    })
+  }, `カードパック券で1パック(残り${tickets}枚)`)), pack.bundle && React.createElement("p", {
+    "data-card-shop-bundle-note": true,
+    className: "mt-1 text-right text-[11px] font-bold text-amber-200"
+  }, `${pack.bundle.n}パックは${(pack.price * pack.bundle.n - pack.bundle.price).toLocaleString()}ビートPおトク`))), sheet && sheet.kind === 'contents' && React.createElement(CardPackContents, {
     db: db,
     pack: sheet.pack,
     collection: collection,
@@ -312267,7 +312264,7 @@ const CardShopStarters = ({
   }, jaWrap(done)), React.createElement("p", {
     className: "text-[11px] font-bold text-slate-400",
     style: JA_WRAP_STYLE
-  }, jaWrap(`スターターキットは1つにつき1回、${price}ビートPで買えます。買うとデッキも1つ増えます。どのキットも中身を見られます。`)), kits.map(k => {
+  }, jaWrap('1つにつき1回・買うとデッキが1つ増えます')), kits.map(k => {
     const owned = !!(starter && starter.kit === k.id || shop && shop.starters && shop.starters[k.id]);
     return React.createElement("div", {
       key: k.id,
@@ -312297,17 +312294,17 @@ const CardShopStarters = ({
       className: "rounded-full bg-emerald-500 px-1.5 text-[10px] font-black text-slate-950"
     }, "持っています")), React.createElement("div", {
       className: "text-[11px] font-bold text-slate-300"
-    }, "モンスター3枚・カード", k.cards.length, "枚"), React.createElement("button", {
-      type: "button",
+    }, "モンスター3枚・カード", k.cards.length, "枚"), React.createElement(ChipButton, {
+      className: "mt-1",
       "data-card-shop-starter-contents": k.id,
-      onClick: () => setView(k),
-      className: "mt-1 min-h-[30px] rounded-lg border border-sky-300/60 bg-sky-900/50 px-2 text-[11px] font-black text-sky-100 active:scale-95"
-    }, "中身を見る"))), React.createElement("button", {
-      type: "button",
+      onClick: () => setView(k)
+    }, "中身を見る"))), React.createElement(PlateButton, {
+      wide: true,
+      thin: owned,
+      className: "mt-2",
       "data-card-shop-starter-buy": k.id,
       disabled: owned || busy || point < CARD_STARTER_SHOP_PRICE,
-      onClick: () => setConfirm(k),
-      className: "mh-button mt-2 min-h-[44px] w-full rounded-xl bg-orange-500 text-[13px] font-black text-white active:scale-[.98] disabled:opacity-40"
+      onClick: () => setConfirm(k)
     }, owned ? '持っています' : `${price}ビートP`));
   }), view && React.createElement(CardStarterContents, {
     db: db,
