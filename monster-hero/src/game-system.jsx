@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: 4784b25187abc689
+// generated-sha256: 51fece87e75d4798
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -7242,7 +7242,10 @@ const Audio_ = (() => {
   //   行き来するたびに捨てては解き直していた(Playwright で1往復あたり約227MB・2.3回)。iPhone ではこの解き直しのたびに
   //   百MB単位の山ができ、ページごと落とされていた。区切って鳴らせば持つのは20秒の区切り2〜3個(十数MB)だけ。
   //   モンヒロビートの演奏の判定(LONG_SONG_SEC)は変えない。中身は演奏の長い曲とは別に、新しい2曲まで持つ
-  const BGM_LONG_SEC = 200, BGM_LONG_KEEP = 2;
+  // ★2026-12-06 r1206-023 追記1(社長「絵は触らずに減らす」): 200秒 → 50秒。場面の曲のほとんど(60〜150秒・解くと1曲 20〜60MB)を
+  //   丸ごと広げず区切って鳴らす(持つのは20秒の区切り2〜3個)。50秒以下の短い曲(タイトル・勝ち負け・結果・トレーニング)は今までどおり丸ごと。
+  //   モンヒロビートの演奏・試聴は通らない道なので変わらない(判定のずれを出さない)
+  const BGM_LONG_SEC = 50, BGM_LONG_KEEP = 2;
   const bgmLongBytes = new Map();
   const rememberBgmLong = (entry) => {
     bgmLongBytes.delete(entry.url); bgmLongBytes.set(entry.url, entry);
@@ -7339,7 +7342,9 @@ const Audio_ = (() => {
       if (chunks.has(k)) return Promise.resolve(chunks.get(k));
       if (pending.has(k)) return pending.get(k);
       const [a, e] = byteRange(k);
-      const p = decode(ctx, bytes.slice(a, e).buffer).then((buffer) => {
+      // 解けなかったら(スマホのメモリ不足など)、使っていない曲を手放して1回だけ解き直す。丸ごと解く曲と同じ扱い(2026-12-06 r1206-023 追記1)。
+      //   解くと中身の ArrayBuffer は使えなくなるので、解き直すときは切り出し直す
+      const p = decode(ctx, bytes.slice(a, e).buffer).catch(() => { releaseIdleSongBuffers(); return decode(ctx, bytes.slice(a, e).buffer); }).then((buffer) => {
         stats.decoded++; decodedBytes += bufferBytes(buffer); decodedCount += 1;
         let startSec = theoryStart(k);
         // 前の区切りが手元にあれば、つなぎ目のまわりの波形を突き合わせて置き場所を確かめる
@@ -7379,7 +7384,7 @@ const Audio_ = (() => {
     stats.offsetMs = Math.round(C * 10000) / 10;
     // 曲の長さ: 最後の区切りを広げて測る(持ち続けない)
     let duration = meta ? meta.duration : head.duration;
-    if (!meta && count > 1) { const last = await decode(ctx, bytes.slice(...byteRange(count - 1)).buffer); stats.decoded++; duration = theoryStart(count - 1) + last.duration; }
+    if (!meta && count > 1) { const lastRange = byteRange(count - 1); const last = await decode(ctx, bytes.slice(...lastRange).buffer).catch(() => { releaseIdleSongBuffers(); return decode(ctx, bytes.slice(...lastRange).buffer); }); stats.decoded++; duration = theoryStart(count - 1) + last.duration; }
     if (!meta) entry.longMeta = { rate, C, aligned, probeCorr: stats.probeCorr, duration };
     let session = 0, live = [], timer = null, play = null;
     const chunkIndexAt = (s) => { let k = 0; while (k + 1 < count && s >= seamSec(k + 1)) k++; return k; };
