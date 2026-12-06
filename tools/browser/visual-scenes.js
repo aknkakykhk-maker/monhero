@@ -256,6 +256,8 @@ const monsucRank = (beta, after = []) => async (s) => {
   seedRanking(s);
   if (!(await monsucTile(/ランキング/)(s))) return false;
   if (beta === 1 && !(await tapAny(s, /^β1$/))) return false;
+  // 既定が β3 になった(偽の16行は β2 に入れる)ので、β2 は名指しで押す(束8 r1206-011 で直した)
+  if (beta === 2 && !(await tapAny(s, /^β2$/))) return false;
   await s.wait(1500);
   return via(after)(s);
 };
@@ -505,8 +507,8 @@ const SCENES = [
   { id: 'monsuc-dex', area: 'モンサク', group: 'monsuc', name: 'イベント図鑑(ホームから)', go: monsucTile(/イベント図鑑/) },
   { id: 'monsuc-rank-b2', area: 'モンサク', group: 'monsuc', name: 'ランキング β2(偽の16行)', go: monsucRank(2) },
   { id: 'monsuc-rank-b1', area: 'モンサク', group: 'monsuc', name: 'ランキング β1(偽の16行)', go: monsucRank(1) },
-  { id: 'monsuc-rank-lin', area: 'モンサク', group: 'monsuc', name: 'ランキングの血統を選ぶ', go: monsucRank(2, [/選ぶ/]) },
-  { id: 'monsuc-rank-detail', area: 'モンサク', group: 'monsuc', name: 'ランキングの1行を押した詳細', go: monsucRank(2, [/もちまる/]) },
+  { id: 'monsuc-rank-lin', area: 'モンサク', group: 'monsuc', name: 'ランキングの血統を選ぶ', go: async (s) => { if (!(await monsucRank(2)(s))) return false; await s.page.click('[data-monsuc-rank-lineage-open]', { timeout: 5000 }).catch(() => {}); await s.wait(800); return true; } },
+  { id: 'monsuc-rank-detail', area: 'モンサク', group: 'monsuc', name: 'ランキングの1行を押した詳細', go: async (s) => { if (!(await monsucRank(2)(s))) return false; await s.page.locator('.mhg-tap').filter({ hasText: 'もちまる' }).first().click({ timeout: 5000 }).catch(() => {}); await s.wait(1000); return true; } },
   { id: 'monsuc-help', area: 'モンサク', group: 'monsuc', name: 'ヘルプ「モンヒロサクセス」', go: monsucHelp(null) },
   { id: 'monsuc-help-start', area: 'モンサク', group: 'monsuc', name: 'ヘルプ「はじめに(遊びの流れ)」', go: monsucHelp(/はじめに/) },
   { id: 'monsuc-help-beta', area: 'モンサク', group: 'monsuc', name: 'ヘルプ「β版について」', go: monsucHelp(/β版について/) },
