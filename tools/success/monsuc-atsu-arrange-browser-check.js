@@ -64,7 +64,7 @@ const makeRun = async (aid) => {
       await page.goto(`http://localhost:${port}/monster-hero/index.html`, { waitUntil: 'load', timeout: 90000 });
       await page.waitForFunction(() => typeof MonheroSuccessScreen === 'function' && typeof msxLoad === 'function' && typeof MSX_AIDX_UI === 'object', undefined, { timeout: 90000 });
       const open = async (aid, look, opt = {}) => {
-        await page.evaluate(async ({ aid, mk, look, arrN }) => {
+        await page.evaluate(async ({ aid, mk, look, arrN, callName }) => {
           // eslint-disable-next-line no-new-func
           const make = new Function(`return (${mk})`)();
           if (window.__msxRoot) { window.__msxRoot.unmount(); window.__msxRoot = null; }
@@ -73,8 +73,8 @@ const makeRun = async (aid) => {
           const el = document.getElementById('msx-shot') || Object.assign(document.createElement('div'), { id: 'msx-shot' });
           document.body.appendChild(el);
           window.__msxRoot = ReactDOM.createRoot(el);
-          window.__msxRoot.render(React.createElement(MonheroSuccessScreen, { onClose() {}, callNameOf: () => 'けんささん', bondLvOf: () => 4, debug: true }));
-        }, { aid, mk: makeRun.toString(), look, arrN: opt.arrN });
+          window.__msxRoot.render(React.createElement(MonheroSuccessScreen, { onClose() {}, callNameOf: () => callName, bondLvOf: () => 4, debug: true }));
+        }, { aid, mk: makeRun.toString(), look, arrN: opt.arrN, callName: process.env.SHOT_CALLNAME || 'けんささん' }); // SHOT_CALLNAME … 紹介の絵を撮るときの呼び名(monsuc-aid-guide-shoot.js)
         await page.waitForSelector('[data-msx-view="home"]', { timeout: 30000 });
         const clickRe = (src) => page.evaluate((src) => { const r = new RegExp(src); const b = [...document.querySelectorAll('.msx button')].find((x) => r.test(x.innerText || '') && !x.disabled); if (b) b.click(); return !!b; }, src);
         await clickRe('続きから'); await page.waitForTimeout(700);
