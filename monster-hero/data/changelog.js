@@ -46,11 +46,11 @@ const CHANGELOG = [
   },
   // 新曲「Sweet trap or spicy bullet」(2026-12-06 社長・きゅうこ作の完全オリジナル曲。難易度は社長の選択「このまま」・Aメロは間引く。ビートP500)
   {
-    date: "2026-12-07 01:02", type:'content', group:'rhythm', status:'new',
+    date: "2026-12-07 01:02", seenAliases:['content-1a8s2r8'], type:'content', group:'rhythm', status:'new',
     title:'新曲「Sweet trap or spicy bullet」を追加しました',
     image:'images/song-art/sweet-trap.jpg?v=0eee957c9cd3',
     items:[
-      'モンヒロビートに、きゅうこさん作の完全オリジナル曲「Sweet trap or spicy bullet」を追加しました。原曲（4分17秒・BPM 170）と short ver.（1分51秒・BPM 170）の、2バージョンの曲組です。',
+      'モンヒロビートに、きゅうこさん作の完全オリジナル曲「Sweet trap or spicy bullet」を追加しました。原曲（4分18秒・BPM 170）と short ver.（1分51秒・BPM 170）の、2バージョンの曲組です。',
       '原曲のレベルは EASY Lv.8 ／ NORMAL Lv.10 ／ HARD Lv.14 ／ EXPERT Lv.23 ／ MASTER Lv.30 ／ HELL Lv.39 です。',
       '原曲のノーツ数は 492 ／ 573 ／ 802 ／ 904 ／ 1030 ／ 1030 です。',
       'short ver. のレベルは EASY Lv.8 ／ NORMAL Lv.10 ／ HARD Lv.15 ／ EXPERT Lv.22 ／ MASTER Lv.32 ／ HELL Lv.39 です。',
