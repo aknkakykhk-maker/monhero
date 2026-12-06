@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: ef4e163ad5a189b2
+// generated-sha256: e01791316135011f
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -84114,7 +84114,7 @@ const XmasNovelScreen = ({ playerName: playerNameProp = '', onClose, script = nu
                     { key: 'new', label: 'はじめから', attr: { 'data-xmas-novel-new': '' }, on: () => (save.cur ? setConfirmNew(true) : newGame()) },
                     { key: 'endings', label: '綴じた結末', spine: <XmasNovelSpine seen={seenCount} total={endingsAll.length} />, attr: { 'data-xmas-novel-endings': '' }, on: () => setMode('endings') },
                     // 見取り図(r1126-112 追記6): 見た所を押すと、そこから読み始められる。1度も読んでいなければ押せない
-                    typeof XmasNovelMap === 'function' ? { key: 'map', label: '見取り図', attr: { 'data-xmas-novel-map-open': '' }, off: !(save.read && save.read.length), offHint: '1度読むと開きます', on: () => setMode('map') } : null,
+                    typeof XmasNovelMap === 'function' ? { key: 'map', label: '分岐図', attr: { 'data-xmas-novel-map-open': '' }, off: !(save.read && save.read.length), offHint: '1度読むと開きます', on: () => setMode('map') } : null,
                     typeof XmasNovelProfile === 'function' ? { key: 'profile', label: '人物調書', attr: { 'data-xmas-novel-profile-open': '' }, on: () => setMode('profile') } : null,
                     // 館の間取り(r1202-018): ペンションの全体像。読んだ場面の所だけ描き足す。第1章のはじめを読むまで押せない
                     typeof XmasNovelFloor === 'function' ? { key: 'floor', label: '館の間取り', attr: { 'data-xmas-novel-floor-open': '' }, off: !xmasNovelFloorOpen(save), offHint: '読みはじめると開きます', on: () => setMode('floor') } : null,
@@ -84301,7 +84301,7 @@ const XmasNovelScreen = ({ playerName: playerNameProp = '', onClose, script = nu
           <XmasNovelIcon d={XMAS_NOVEL_ICONS.auto} /><span className="lbl">オート</span><span className="mh-nv-lamps" aria-hidden="true"><i className={autoLevel >= 1 ? 'on' : ''} /><i className={autoLevel >= 2 ? 'on' : ''} /></span>
         </button>
         <button type="button" className="mh-nv-btn tool" data-xmas-novel-skip data-on={skip ? '' : undefined} onClick={toggleSkip} aria-label="既読スキップ"><XmasNovelIcon d={XMAS_NOVEL_ICONS.skip} /><span className="lbl">スキップ</span><span className="mh-nv-lamps" aria-hidden="true"><i className={skip ? 'on' : ''} /></span></button>
-        <button type="button" className="mh-nv-btn tool" data-xmas-novel-open-map onClick={() => setSheet('map')} aria-label="地図"><XmasNovelIcon d={XMAS_NOVEL_ICONS.map} /><span className="lbl">地図</span></button>
+        <button type="button" className="mh-nv-btn tool" data-xmas-novel-open-map onClick={() => setSheet('map')} aria-label="分岐図"><XmasNovelIcon d={XMAS_NOVEL_ICONS.map} /><span className="lbl">分岐図</span></button>
         {volBtn}
       </div>
       {guide && <span data-xmas-novel-guide-on className="rounded px-1.5 text-[11px] font-black leading-[20px]" style={{ position: 'absolute', top: 'calc(var(--nv-art-top, 64px) + 2px)', right: 10, zIndex: 6, color: '#06231a', background: '#7fe0b8', pointerEvents: 'none' }}>{guide.replay ? '見返し中' : '案内つき'}</span>}
@@ -84314,7 +84314,7 @@ const XmasNovelScreen = ({ playerName: playerNameProp = '', onClose, script = nu
               <button type="button" className="mh-nv-btn wide" data-xmas-novel-guide-off-back onClick={() => setGuideOff(null)}>見返しに戻る</button>
             </>) : (<>
             <div className="mh-nv-serif mh-nv-gold mb-2 text-[16px] font-black">{xmasNovelWrap('この道は、案内から外れます')}</div>
-            <p className="mh-nv-plain mb-3 text-[12px] leading-relaxed text-slate-200">{xmasNovelWrap('選ぶと、ここから先の案内はなくなります。支払いずみの頁は、見取り図からまた案内つきで読み直せます。')}</p>
+            <p className="mh-nv-plain mb-3 text-[12px] leading-relaxed text-slate-200">{xmasNovelWrap('選ぶと、ここから先の案内はなくなります。支払いずみの頁は、分岐図からまた案内つきで読み直せます。')}</p>
             <button type="button" className="mh-nv-btn wide" data-xmas-novel-guide-off-go onClick={() => { const x = guideOff; setGuideOff(null); putGuide(null); answer(x.q, x.key); }}>それでも選ぶ</button>
             <button type="button" className="mh-nv-btn wide mt-2" data-xmas-novel-guide-off-back onClick={() => setGuideOff(null)}>案内の道に戻る</button>
             </>)}
@@ -84382,7 +84382,7 @@ const XmasNovelScreen = ({ playerName: playerNameProp = '', onClose, script = nu
                 ) : null; })}
                 {/* 真エンドを初めて見た時だけ、一言の予告(r1126-115 追記12②)。答えや仕掛けは書かない */}
                 {!card.replay && card.fresh && card.ending.id === 'END-G' && <div className="mh-nv-serif mh-nv-teaser mt-4 text-[13px]" data-xmas-novel-teaser style={JA_LABEL_STYLE}>{jaWrap('……もう一度読むと、あの夜が、違って見えるかもしれない')}</div>}
-                {!card.replay && card.ending.id === 'END-G' && xmasNovelChapters(S).some((c) => c.past) && <div className="mh-nv-serif mh-nv-gold mt-3 text-[13px] font-black" data-xmas-novel-past-open style={JA_LABEL_STYLE}>{jaWrap('過去編「12年前の聖夜」が、「見取り図」から読めるようになりました')}</div>}
+                {!card.replay && card.ending.id === 'END-G' && xmasNovelChapters(S).some((c) => c.past) && <div className="mh-nv-serif mh-nv-gold mt-3 text-[13px] font-black" data-xmas-novel-past-open style={JA_LABEL_STYLE}>{jaWrap('過去編「12年前の聖夜」が、「分岐図」から読めるようになりました')}</div>}
                 <div className="mt-5 space-y-2">
                   {card.retry && <button type="button" className="mh-nv-btn wide mh-nv-serif" data-xmas-novel-retry onClick={() => { setCard(null); start(saveRef.current.cur); }}>{card.ending && card.ending.kind === 'forced' ? '選択の直前からやり直す' : '選び直す'}</button>}
                   {card.replay
@@ -85623,7 +85623,7 @@ const XmasNovelMap = ({ script, save, route, playerName, onRedo, onGuide, onBack
       <style>{XMAS_NOVEL_MAP_CSS}</style>
       <div className="mh-nvm-head">
         <div className="mh-nvm-top">
-          <div className="mh-nvm-ttl"><h2 className="mh-nv-serif">見取り図</h2>
+          <div className="mh-nvm-ttl"><h2 className="mh-nv-serif">分岐図</h2>
             <div className="mh-nvm-ends" data-xmas-novel-map-count>綴じた結末 {seenCount}/{model.endTotal}</div>
             <button type="button" className="mh-nvm-help-btn" data-xmas-novel-map-help aria-label="印の意味" aria-expanded={help} onClick={() => setHelp((v) => !v)}>？</button>
             <button type="button" className="mh-nvm-x" data-xmas-novel-map-close aria-label="閉じる" onClick={onClose}>✕</button></div>
@@ -85673,7 +85673,7 @@ const XmasNovelMap = ({ script, save, route, playerName, onRedo, onGuide, onBack
             </ul>
             <button type="button" className="mh-nvm-btn" data-main="" data-xmas-novel-map-go onClick={() => { const c = pickedSnap; setPick(null); onRedo && onRedo(c); }}>ここから読み直す</button>
             <button type="button" className="mh-nvm-btn" data-sub="" onClick={() => setPick(null)}>やめる</button>
-            <div className="mt-2 text-[13px] font-bold leading-relaxed text-amber-100">いまの続きは残ります。地図の「読み直す前の続きへ戻る」で、いつでも戻れます。</div>
+            <div className="mt-2 text-[13px] font-bold leading-relaxed text-amber-100">いまの続きは残ります。分岐図の「読み直す前の続きへ戻る」で、いつでも戻れます。</div>
           </div>
         </div>
       )}
@@ -87183,7 +87183,7 @@ const XmasNovelEndShelf = ({ script, save, route, inRead, onBack, onReplay, onJu
                   {jump ? (
                     <div className="fork" data-xmas-novel-ending-fork>
                       <b>{xmasNovelWrap(xmasNovelEndsForkText(script, jump.node))}</b>
-                      <small>{xmasNovelWrap('この結末へ分かれる直前から読み直します。手がかり帳・登場人物パネルはその時のまま。いまの続きは残り、見取り図の「読み直す前の続きへ戻る」で戻れます')}</small>
+                      <small>{xmasNovelWrap('この結末へ分かれる直前から読み直します。手がかり帳・登場人物パネルはその時のまま。いまの続きは残り、分岐図の「読み直す前の続きへ戻る」で戻れます')}</small>
                     </div>
                   ) : (
                     <div className="fork"><small>{xmasNovelWrap('この結末へ分かれる所の記録が、まだありません。もう一度その分かれ道を通ると、ここから飛べるようになります')}</small></div>
@@ -87193,7 +87193,7 @@ const XmasNovelEndShelf = ({ script, save, route, inRead, onBack, onReplay, onJu
                   {/* 見返し(r1204-043): 分かれ道の少し手前から、その結末まで読み返す。続き・見取り図・綴じた結末の記録は変わらない */}
                   {canBranch && <button type="button" className="mh-nv-serif mh-nve-btn" data-sub="" data-xmas-novel-replay-branch={pick.e.id} onClick={() => { const id = pick.e.id; setPick(null); onReplay && onReplay(id, 'branch'); }}>分かれ道の手前から見返す</button>}
                   <button type="button" className="mh-nve-btn" data-sub="" data-xmas-novel-replay={pick.e.id} onClick={() => { const id = pick.e.id; setPick(null); onReplay && onReplay(id); }}>結末だけ見返す</button>
-                  {canBranch && <div className="fork" data-xmas-novel-replay-note><small>{xmasNovelWrap('見返しは読み返すだけです。この結末へ続く選択だけを選べます。続きの場所・見取り図・綴じた結末の記録は変わりません')}</small></div>}
+                  {canBranch && <div className="fork" data-xmas-novel-replay-note><small>{xmasNovelWrap('見返しは読み返すだけです。この結末へ続く選択だけを選べます。続きの場所・分岐図・綴じた結末の記録は変わりません')}</small></div>}
                   <button type="button" className="mh-nve-btn" data-lite="" onClick={() => setPick(null)}>やめる</button>
                 </>
               )}
@@ -117948,6 +117948,8 @@ const MSX_CSS = `
    欄が表より高いときは行ごと伸び、技の表は上にそろえたまま。窓の下の空きに回る(背の高い画面は下の段の枠の中で送る) */
 .msx-md-tw>.msx-md-td{contain:none;overflow:visible;align-self:start;min-height:100%}
 .msx-md-tw>.msx-md-td .msx-gd-note{white-space:nowrap}
+/* 幅320は欄が升目の下に積まれ、min-height:100%(=自分の高さ)が効かず技ごとに高さが変わった。一番長い技(約290)に収まる高さを下限にして、押し分けても欄の高さを変えない */
+@container (max-width: 359px){.msx-md-tw>.msx-md-td{min-height:300px}}
 @container (max-width: 359px){.msx-md-tcap{min-height:26px}.msx .msx-md-tcap .msx-md-legb{min-height:26px}.msx-md-tw .msx-md-tg{grid-template-columns:repeat(4,41px)}.msx .msx-md-tw .msx-md-tg .tc,.msx-md-tw .msx-md-tg .no{width:41px}}
 @container (min-height: 600px){
 .msx .msx-md .msx-dt-close{margin-top:6px;padding:7px}
@@ -140833,8 +140835,9 @@ const CardBattleScreen = ({ screen, onNavigate, onExit, exitLabel = '戻る', se
                 {save.record.beaten[x.id] && <span className="absolute right-1 top-1 rounded bg-amber-400 px-1 text-[10px] font-black text-slate-900">勝</span>}
                 {/* カード部屋にいる助手の印は左上の角(右上は「勝」の印の場所。名前には重ねない) */}
                 {lifeIds.includes(x.id) && (lifeSpent[x.id]
-                  ? <span data-card-foe-life-chip="spent" className="absolute left-0.5 top-0.5 rounded-full bg-slate-500 px-1 text-[9px] font-black leading-[14px] text-slate-100 shadow landscape:text-[8px] landscape:leading-[12px]">🃏済</span>
-                  : <span data-card-foe-life-chip className="absolute left-0.5 top-0.5 rounded-full bg-gradient-to-r from-amber-200 to-amber-400 px-1 text-[9px] font-black leading-[14px] text-slate-950 shadow landscape:text-[8px] landscape:leading-[12px]">🃏UP</span>)}
+                  // 2026-12-06 束5: 🃏 とグラデーションをやめ、単色の小さな印に(字は 10px が下限)
+                  ? <span data-card-foe-life-chip="spent" className="absolute left-0.5 top-0.5 rounded-full bg-slate-600 px-1.5 text-[10px] font-black leading-[16px] text-slate-100">済</span>
+                  : <span data-card-foe-life-chip className="absolute left-0.5 top-0.5 rounded-full bg-amber-300 px-1.5 text-[10px] font-black leading-[16px] text-slate-950">UP</span>)}
               </button>
             ))}
           </div>
@@ -140862,12 +140865,13 @@ const CardBattleScreen = ({ screen, onNavigate, onExit, exitLabel = '戻る', se
           </div>
           {debug && <p className="text-[11px] font-bold text-slate-400">(デバッグ: まだ開いていない強さも選べます。開いた印は勝ったときだけ付きます)</p>}
           {/* カード部屋の帯は強さのボタンの下(上に置くと、帯が3行になる 320×568 で強さのボタンが「対戦する」の帯に潜った。2026-11-08 ツナグ) */}
-          {lifeFoes.length > 0 && <div data-card-foe-life-band={lifeUpFoes.length ? 'up' : 'spent'} className={`rounded-xl border-2 px-2.5 py-1.5 text-[13px] font-black leading-snug ${lifeUpFoes.length ? 'border-amber-300 bg-amber-950/80 text-amber-200' : 'border-slate-500 bg-slate-800/90 text-slate-200'}`} style={JA_LABEL_STYLE}>
+          {/* 2026-12-06 束5: 🃏 と黄の太いふちの箱をやめ、ふつうの札に。顔の「UP」の印と同じ色で名前を出す */}
+          {lifeFoes.length > 0 && <div data-card-foe-life-band={lifeUpFoes.length ? 'up' : 'spent'} className="rounded-xl border border-white/15 bg-slate-900/80 px-2.5 py-1.5 text-[13px] font-black leading-snug text-slate-100" style={JA_LABEL_STYLE}>
             {lifeUpFoes.length > 0 && <>
-              <p>{jaWrap(`🃏 いまカード部屋にいる助手: ${lifeUpFoes.map((x) => x.name).join('・')}`)}</p>
-              <p className="text-[12px] text-white">{jaWrap(`この助手と対戦すると、ビートP・カードランクの経験値・クイック周回が ${CARD_LIFE_UP_LABEL}`)}</p>
+              <p><span className="mr-1 rounded-full bg-amber-300 px-1.5 text-[10px] text-slate-950">UP</span>{jaWrap(`いまカード部屋にいる助手: ${lifeUpFoes.map((x) => x.name).join('・')}`)}</p>
+              <p className="text-[11px] font-bold text-slate-300">{jaWrap(`対戦すると、ビートP・カードランクの経験値・クイック周回が ${CARD_LIFE_UP_LABEL}`)}</p>
             </>}
-            {lifeFoes.filter((x) => lifeSpent[x.id]).map((x) => <p key={x.id} data-card-foe-life-spent={x.id} className={`text-[12px] text-slate-300 ${lifeUpFoes.length ? 'mt-0.5' : ''}`}>{jaWrap(cardLifeSpentText(lifeSpent[x.id], x.name))}</p>)}
+            {lifeFoes.filter((x) => lifeSpent[x.id]).map((x) => <p key={x.id} data-card-foe-life-spent={x.id} className={`text-[11px] font-bold text-slate-400 ${lifeUpFoes.length ? 'mt-0.5' : ''}`}>{jaWrap(cardLifeSpentText(lifeSpent[x.id], x.name))}</p>)}
           </div>}
           {/* 横の画面は、紹介と型の欄を左右に並べる(縦に積むと強さのボタンが下へ出た。landscape-screens-check) */}
           <div className="space-y-2 landscape:grid landscape:grid-cols-2 landscape:items-stretch landscape:gap-2 landscape:space-y-0">
@@ -141692,48 +141696,62 @@ const CardDeckList = ({ db, collection, decks, onBack, onEdit, onPut, onRemove, 
   const [confirmDel, setConfirmDel] = useState(null);
   const col = collection || {};
   const full = decks.decks.length >= CARD_DECK_MAX;
-  const btn = 'mh-button min-h-[40px] rounded-xl text-[12px] font-black active:scale-[.98] disabled:opacity-40';
   const newDeck = () => { Audio_.fgSe.tap(); onEdit({ id: cardNewDeckId(decks.decks, Date.now()), name: `デッキ${decks.decks.length + 1}`, monsters: [], cards: [] }); };
   return (
     <div data-mh-screen data-card-deck-list className={SCREEN_SHELL_CLASS}>
       <ScreenHead title="デッキ編成" accent="text-amber-200" onBack={onBack}/>
       <div className={`${SCREEN_LIST_CLASS} space-y-2 pb-2`}>
-        <p data-card-deck-count={decks.decks.length} className="text-[11px] font-bold text-slate-400">{`デッキ ${decks.decks.length} / ${CARD_DECK_MAX}。★のデッキで対戦します(★のデッキは1番上に出ます)`}</p>
-        {/* ★(使っている)デッキはいちばん上に出す(20まで並ぶと、どれを使っているか探しにくい。2026-10-30)。保存の並びは変えない */}
+        <p data-card-deck-count={decks.decks.length} className="text-[11px] font-bold text-slate-400">{`デッキ ${decks.decks.length} / ${CARD_DECK_MAX}・使用中のデッキで対戦します`}</p>
+        {/* 2026-12-06 束5: 使っているデッキは1番上の大きな札(カードの絵が主役)。ほかのデッキは同じ形の札。
+            ★の字・色の違う小さなボタンの列をやめ、ボタンは薄い板にそろえた(押した先・保存の並びは変えていない) */}
         {[...decks.decks].sort((a, b) => (b.id === decks.active) - (a.id === decks.active)).map((d) => {
           const ready = cardDeckReady(db, d, col);
           const on = d.id === decks.active;
-          return (
-            <div key={d.id} data-card-deck-row={d.id} className={`${SCREEN_PANEL_CLASS} ${on ? 'border-amber-300/70' : ''}`}>
-              <div className="flex items-center gap-2">
-                <div className="flex shrink-0 gap-0.5">{[0, 1, 2].map((i) => { const m = cardMonsterOf(db, d.monsters[i]); return m ? <img key={i} src={CARD_IMG(m.img)} alt={m.name} className="h-[52px] w-[37px] rounded-[4px] object-cover"/> : <div key={i} className="h-[52px] w-[37px] rounded-[4px] border border-dashed border-white/25"/>; })}</div>
-                <div className="min-w-0 flex-1">
-                  <div className="text-[14px] font-black leading-tight text-white" style={JA_LABEL_STYLE}>{on ? '★ ' : ''}{jaWrap(d.name)}</div>
-                  <div className={`text-[11px] font-bold ${ready ? 'text-emerald-300' : 'text-amber-200'}`}>{d.cards.length}/{CARD_BATTLE_DECK_SIZE}枚・{ready ? '対戦に使えます' : 'まだ対戦に使えません'}</div>
-                  {cardDeckDeadCount(db, d) > 0 && <div data-card-deck-dead={d.id} className="text-[11px] font-bold text-amber-200">{`使えないカード ${cardDeckDeadCount(db, d)}枚`}</div>}
-                </div>
+          const dead = cardDeckDeadCount(db, d);
+          const del = <PlateButton thin data-card-deck-del={d.id} disabled={decks.decks.length <= 1} style={{ color: '#fecdd3' }} onClick={() => setConfirmDel(d)}>消す</PlateButton>;
+          const copy = <PlateButton thin data-card-deck-copy={d.id} disabled={full} onClick={() => { Audio_.fgSe.tap(); onPut({ ...d, id: cardNewDeckId(decks.decks, Date.now()), name: `${d.name}のコピー`.slice(0, 20), monsters: d.monsters.slice(), cards: d.cards.slice() }); }}>コピー</PlateButton>;
+          const edit = <PlateButton thin data-card-deck-open={d.id} onClick={() => { Audio_.fgSe.tap(); onEdit(d); }}>組む</PlateButton>;
+          const info = (
+            <div className="min-w-0 flex-1">
+              <div className={`${on ? 'text-[16px]' : 'text-[13px]'} font-black leading-tight text-white`} style={JA_LABEL_STYLE}>{jaWrap(d.name)}</div>
+              <div className={`text-[11px] font-bold ${ready ? 'text-emerald-300' : 'text-amber-200'}`}>{d.cards.length}/{CARD_BATTLE_DECK_SIZE}枚・{on ? (ready ? '対戦に使えます' : 'まだ対戦に使えません') : (ready ? '使えます' : 'まだ使えません')}</div>
+              {dead > 0 && <div data-card-deck-dead={d.id} className="text-[11px] font-bold text-amber-200">{`使えないカード ${dead}枚`}</div>}
+            </div>
+          );
+          if (on) return (
+            <div key={d.id} data-card-deck-row={d.id} className={`${SCREEN_PANEL_CLASS} !border-2 !border-[#fde047]`}>
+              <div className="flex items-start gap-2">
+                {info}
+                {/* 使っているデッキは押せないボタンに見えないよう、ボタンではなく印にする(2026-10-29 社長) */}
+                <span data-card-deck-using={d.id} className="shrink-0 rounded-full bg-[#fde047] px-2 py-0.5 text-[11px] font-black text-slate-950">使用中</span>
               </div>
-              <div className="mt-2 grid grid-cols-4 gap-1">
-                {/* 使っているデッキは押せないボタンに見えたので、ボタンではなく札にする(2026-10-29 社長) */}
-                {on ? <span data-card-deck-using={d.id} className="flex min-h-[40px] items-center justify-center rounded-xl bg-amber-300/15 text-[12px] font-black text-amber-200 ring-1 ring-inset ring-amber-300/60">★ 使用中</span>
-                  : <button type="button" data-card-deck-use={d.id} disabled={!ready} className={`${btn} border border-amber-300/50 bg-amber-900/40 text-amber-100`} onClick={() => { Audio_.fgSe.tap(); onActive(d.id); }}>使う</button>}
-                <button type="button" data-card-deck-open={d.id} className={`${btn} mh-button-primary`} onClick={() => { Audio_.fgSe.tap(); onEdit(d); }}>組む</button>
-                <button type="button" data-card-deck-copy={d.id} disabled={full} className={`${btn} border border-white/20 bg-slate-800`} onClick={() => { Audio_.fgSe.tap(); onPut({ ...d, id: cardNewDeckId(decks.decks, Date.now()), name: `${d.name}のコピー`.slice(0, 20), monsters: d.monsters.slice(), cards: d.cards.slice() }); }}>コピー</button>
-                <button type="button" data-card-deck-del={d.id} disabled={decks.decks.length <= 1} className={`${btn} border border-rose-300/40 bg-rose-950/50 text-rose-100`} onClick={() => setConfirmDel(d)}>消す</button>
+              <div className="mt-2 grid grid-cols-3 gap-2">{[0, 1, 2].map((i) => { const m = cardMonsterOf(db, d.monsters[i]); return m ? <img key={i} src={CARD_IMG(m.img)} alt={m.name} className="aspect-[5/7] w-full rounded-lg object-cover"/> : <div key={i} className="aspect-[5/7] w-full rounded-lg border border-white/15 bg-black/30"/>; })}</div>
+              <div className="mt-2 grid grid-cols-3 gap-2">{edit}{copy}{del}</div>
+            </div>
+          );
+          return (
+            <div key={d.id} data-card-deck-row={d.id} className={SCREEN_PANEL_CLASS}>
+              <div className="flex items-center gap-2">
+                <div className="flex shrink-0 gap-1">{[0, 1, 2].map((i) => { const m = cardMonsterOf(db, d.monsters[i]); return m ? <img key={i} src={CARD_IMG(m.img)} alt={m.name} className="h-[62px] w-[44px] rounded-md object-cover"/> : <div key={i} className="h-[62px] w-[44px] rounded-md border border-white/15 bg-black/30"/>; })}</div>
+                {info}
+              </div>
+              <div className="mt-2 grid grid-cols-4 gap-1.5">
+                <PlateButton thin data-card-deck-use={d.id} disabled={!ready} onClick={() => { Audio_.fgSe.tap(); onActive(d.id); }}>使う</PlateButton>
+                {edit}{copy}{del}
               </div>
             </div>
           );
         })}
         {/* あと何個作れるか(デッキが1つだと真ん中が大きく空いていた。2026-10-29 社長)。押すと新しいデッキを作る。
-            20まで増やしたので、空きは1つだけ出して、残りの数を書く(2026-10-30) */}
+            20まで増やしたので、空きは1つだけ出して、残りの数を書く(2026-10-30)。点線のふちはやめて暗い札に(束5) */}
         {Array.from({ length: Math.min(1, Math.max(0, CARD_DECK_MAX - decks.decks.length)) }, (_, i) => (
-          <button key={`slot${i}`} type="button" data-card-deck-slot={i} onClick={newDeck} className="mh-button flex min-h-[64px] w-full items-center justify-center gap-1.5 rounded-2xl border-2 border-dashed border-white/15 text-[13px] font-black text-slate-400 active:scale-[.99]">
-            <span className="text-[18px]">＋</span>{`新しいデッキを作る(あと${CARD_DECK_MAX - decks.decks.length}個作れます)`}
+          <button key={`slot${i}`} type="button" data-card-deck-slot={i} onClick={newDeck} className="mh-button flex min-h-[56px] w-full items-center justify-center gap-1.5 rounded-2xl border border-white/10 bg-black/30 text-[13px] font-black text-slate-400 active:translate-y-[2px]">
+            <span className="text-[16px]">＋</span>{`あと${CARD_DECK_MAX - decks.decks.length}個作れます`}
           </button>
         ))}
       </div>
       <div className={SCREEN_FOOTER_CLASS}>
-        <button type="button" data-card-deck-new disabled={full} className="mh-button mh-button-primary min-h-[52px] w-full rounded-2xl font-black active:scale-[.98] disabled:opacity-40" onClick={newDeck}>{full ? `デッキは${CARD_DECK_MAX}個までです` : '新しいデッキを作る'}</button>
+        <PlateButton wide data-card-deck-new disabled={full} onClick={newDeck}>{full ? `デッキは${CARD_DECK_MAX}個までです` : '新しいデッキを作る'}</PlateButton>
       </div>
       {confirmDel && <ConfirmSheet title={`「${confirmDel.name}」を消しますか？`} message="デッキだけを消します(カードは消えません)" confirmLabel="消す" danger onCancel={() => setConfirmDel(null)} onConfirm={() => { const id = confirmDel.id; setConfirmDel(null); onRemove(id); }}/>}
     </div>
@@ -143726,12 +143744,14 @@ const CardRecordScreen = ({ db = CARD_BATTLE_DATA, save, foes = [], levelLabel =
   const weekNow = cardWeekKeyJst(Date.now());
   const today = cardTodayJst();
   const dex = cardDexCounts(db, save.collection);
-  const small = 'mt-1 text-[10px] font-bold leading-snug text-slate-500';
+  // 2026-12-06 束5: 字の段を 11/13/20 に寄せた(10px・12px をやめた)。札の見出しは 11px の注・本文 13px
+  const small = 'mt-1 text-[11px] font-bold leading-snug text-slate-400';
+  const head = 'text-[11px] font-bold text-slate-400';
   const cell = (label, v, u, key) => (
-    <div key={key || label} className="min-w-0 rounded-xl bg-black/30 px-1 py-1.5"><small className="block text-[10px] font-bold text-slate-400" style={JA_LABEL_STYLE}>{jaWrap(label)}</small><b className="text-[16px] font-black text-amber-200">{v}</b><small className="text-[10px] font-bold text-slate-400">{u}</small></div>
+    <div key={key || label} className="min-w-0 rounded-xl bg-black/30 px-1 py-1.5"><small className="block text-[11px] font-bold text-slate-400" style={JA_LABEL_STYLE}>{jaWrap(label)}</small><b className="text-[20px] font-black text-amber-200 tabular-nums">{v}</b><small className="text-[11px] font-bold text-slate-400">{u}</small></div>
   );
   const row = (label, value, key) => (
-    <div key={key || label} className="flex items-start justify-between gap-2 border-t border-white/10 py-1 text-[12px] font-bold first:border-t-0"><span className="shrink-0 text-slate-300">{label}</span><span className="min-w-0 text-right text-slate-100" style={JA_WRAP_STYLE}>{value}</span></div>
+    <div key={key || label} className="flex items-start justify-between gap-2 border-t border-white/10 py-1.5 text-[13px] font-bold first:border-t-0"><span className="shrink-0 text-slate-300">{label}</span><span className="min-w-0 text-right text-slate-100" style={JA_WRAP_STYLE}>{value}</span></div>
   );
   const nameOf = (no) => ((cardOf(db, no) || cardMonsterOf(db, no) || {}).name) || no;
   const deckTop = Object.entries(d.decks).sort((a, b) => b[1].n - a[1].n)[0] || null;
@@ -143748,21 +143768,19 @@ const CardRecordScreen = ({ db = CARD_BATTLE_DATA, save, foes = [], levelLabel =
   return (
     <div data-mh-screen data-card-record-view className={SCREEN_SHELL_CLASS}>
       <ScreenHead title="記録" accent="text-amber-200" onBack={onBack} note="MFバトルカード"/>
-      <div role="tablist" aria-label="記録の種類" className="grid grid-cols-3 gap-1.5 pb-2">
+      {/* タブは ScreenTabs と同じ形(高さ 44px・選んだタブは単色の金。束5) */}
+      <div role="tablist" aria-label="記録の種類" className="grid shrink-0 grid-cols-3 gap-2 pb-2">
         {CARD_RECORD_TABS.map((t) => (
           <button key={t.id} type="button" role="tab" aria-selected={tab === t.id} data-card-record-tab={t.id} onClick={() => { Audio_.fgSe.tap(); setTab(t.id); }}
-            className={`min-h-[40px] rounded-xl border text-[12px] font-black ${tab === t.id ? 'border-amber-300 bg-amber-500/25 text-amber-50' : 'border-white/10 bg-slate-900/80 text-slate-300'}`}>{t.label}</button>
+            className={`mh-tab min-h-[44px] rounded-xl px-1 text-[13px] font-black ${tab === t.id ? '' : 'border border-white/10 bg-slate-900 text-slate-400'}`}
+            style={tab === t.id ? { background: SCREEN_TAB_ACTIVE_FALLBACK, color: 'var(--mh-on-gold, #211a0c)' } : undefined}>{t.label}</button>
         ))}
       </div>
       {/* 横画面だけ: 一覧の外(タブの下)は左の列に積まれる。左が見出しとタブだけで空かないよう、過去の対戦の入口と成績の要約を置く
           (2026-10-27 ツナグくんの見回り・部長ソランドくん OK)。縦では出さない(一覧の高さを減らさない。入口は一覧の先頭にある) */}
       <div data-card-record-side className="mb-2 hidden shrink-0 space-y-2 landscape:block">
         {onOpenReplays && (
-          <button type="button" data-card-replays-open-side onClick={() => { Audio_.fgSe.tap(); onOpenReplays(); }}
-            className="mh-button mh-button-secondary flex min-h-[44px] w-full items-center justify-between rounded-2xl border border-sky-300/40 bg-slate-800 px-3 text-left">
-            <span><b className="block text-[13px] font-black text-sky-100">▶ 過去の対戦</b><small className="block text-[10px] font-bold text-slate-400">遊んだ試合を、初めから見返せます</small></span>
-            <span className="text-[18px] text-slate-400">›</span>
-          </button>
+          <PlateButton thin wide data-card-replays-open-side onClick={() => { Audio_.fgSe.tap(); onOpenReplays(); }}>過去の対戦を見る</PlateButton>
         )}
         <div className={`${SCREEN_PANEL_CLASS} grid grid-cols-2 gap-1.5 text-center`}>
           {cell('フリー対戦', `${rec.cpu.win}勝 ${rec.cpu.lose + rec.cpu.surrender}敗`, '', 'side-cpu')}
@@ -143774,41 +143792,36 @@ const CardRecordScreen = ({ db = CARD_BATTLE_DATA, save, foes = [], levelLabel =
       <div className={`${SCREEN_LIST_CLASS} space-y-2 pb-4`}>
         {tab === 'all' && (<>
           {onOpenReplays && (
-            <button type="button" data-card-replays-open onClick={() => { Audio_.fgSe.tap(); onOpenReplays(); }}
-              className="mh-button mh-button-secondary flex min-h-[48px] w-full items-center justify-between rounded-2xl border border-sky-300/40 bg-slate-800 px-3 text-left landscape:hidden">
-              <span><b className="block text-[14px] font-black text-sky-100">▶ 過去の対戦</b><small className="block text-[11px] font-bold text-slate-400">遊んだ試合を、初めから見返せます</small></span>
-              <span className="text-[18px] text-slate-400">›</span>
-            </button>
+            <PlateButton thin wide data-card-replays-open className="landscape:hidden" onClick={() => { Audio_.fgSe.tap(); onOpenReplays(); }}>過去の対戦を見る</PlateButton>
           )}
           {/* 投了は負けに数える(カゲあつくんの確認)。保存の形(cpu.lose と cpu.surrender を別に持つ)はそのまま、見せるときに足す */}
           <div className={SCREEN_PANEL_CLASS}>
-            <div className="text-[12px] font-bold text-slate-400">フリー対戦</div>
-            <div data-card-record className="text-[16px] font-black text-white">{rec.cpu.win}勝 {rec.cpu.lose + rec.cpu.surrender}敗{rec.cpu.surrender ? `(うち投了${rec.cpu.surrender})` : ''}</div>
-            <table data-card-record-levels className="mt-2 w-full text-[12px] font-bold">
-              <thead><tr className="text-slate-400"><th className="py-1 text-left font-bold">難易度</th><th className="py-1 text-right font-bold">勝ち</th><th className="py-1 text-right font-bold">負け</th></tr></thead>
+            <div className={head}>フリー対戦</div>
+            <div data-card-record className="text-[20px] font-black text-white tabular-nums">{rec.cpu.win}勝 {rec.cpu.lose + rec.cpu.surrender}敗{rec.cpu.surrender ? `(うち投了${rec.cpu.surrender})` : ''}</div>
+            <table data-card-record-levels className="mt-2 w-full text-[13px] font-bold">
+              <thead><tr className="text-[11px] text-slate-400"><th className="py-1 text-left font-bold">難易度</th><th className="py-1 text-right font-bold">勝ち</th><th className="py-1 text-right font-bold">負け</th></tr></thead>
               <tbody>{CARD_LEVEL_ORDER.map((lv) => <tr key={lv} className="border-t border-white/10"><td className="py-1 text-slate-200">{levelLabel[lv] || lv}</td><td className="py-1 text-right text-amber-200">{rec.byLevel.win[lv]}</td><td className="py-1 text-right text-slate-300">{rec.byLevel.lose[lv]}</td></tr>)}</tbody>
             </table>
             {/* 難易度別は 2026-10-24 から数えている。それより前から遊んでいて、合計と合わない人にだけ断る(はじめての人には出さない) */}
             {CARD_LEVEL_ORDER.reduce((a, lv) => a + rec.byLevel.win[lv] + rec.byLevel.lose[lv], 0) !== rec.cpu.win + rec.cpu.lose + rec.cpu.surrender && <p data-card-record-levels-note className={small} style={JA_LABEL_STYLE}>{jaWrap('難易度別の数は、この表ができてからのぶんです')}</p>}
           </div>
           <div data-card-record-wins className={SCREEN_PANEL_CLASS}>
-            <div className="text-[12px] font-bold text-slate-400">勝ち方(フリー対戦)</div>
+            <div className={head}>勝ち方(フリー対戦)</div>
             <div className="mt-1 grid grid-cols-3 gap-1.5 text-center">
-              {cell('勝つまでの平均', winAvg === null ? '—' : winAvg, 'ターン')}
+              {cell('平均の勝ち', winAvg === null ? '—' : winAvg, 'ターン')}
               {cell('1番早い勝ち', d.wins.fastest || '—', d.wins.fastest ? 'ターン目' : '')}
               {cell('今日の勝ち', d.day.key === today ? d.day.win : 0, '勝')}
             </div>
-            <p className={small} style={JA_WRAP_STYLE}>{jaWrap('「ターン」は自分のターンの数です。この記録ができてからのぶんです')}</p>
+            <p className={small} style={JA_WRAP_STYLE}>{jaWrap('「ターン」は自分のターンの数です')}</p>
           </div>
           <div data-card-record-often className={SCREEN_PANEL_CLASS}>
-            <div className="text-[12px] font-bold text-slate-400">よく使う(フリー対戦)</div>
+            <div className={head}>よく使う(フリー対戦)</div>
             {row('デッキ', deckTop ? `${deckTop[1].name || 'デッキ'}(${deckTop[1].n}戦)` : 'まだありません', 'deck')}
             {row('モンスター', monTop.length ? monTop.map(([no, n]) => `${nameOf(no)}(${n}戦)`).join('・') : 'まだありません', 'mon')}
             {row('技', moveTop.length ? moveTop.map(([no, n]) => `${nameOf(no)}(${n}回)`).join('・') : 'まだありません', 'move')}
-            <p className={small} style={JA_WRAP_STYLE}>{jaWrap('この記録ができてからのぶんです')}</p>
           </div>
           <div className={SCREEN_PANEL_CLASS}>
-            <div className="text-[12px] font-bold text-slate-400">ランキングの記録</div>
+            <div className={head}>ランキングの記録</div>
             <div className="mt-1 grid grid-cols-3 gap-1.5 text-center">
               {cell('今週の勝ち', CARD_LEVEL_ORDER.reduce((a, lv) => a + (r.week.key === weekNow ? r.week.wins[lv] : 0), 0), '勝')}
               {cell('いまの連勝', r.streak.now, '連勝')}
@@ -143817,15 +143830,15 @@ const CardRecordScreen = ({ db = CARD_BATTLE_DATA, save, foes = [], levelLabel =
             <p className={small} style={JA_WRAP_STYLE}>{jaWrap('ランキングに数えるのは、フリー対戦の勝ちと連勝です')}</p>
           </div>
           <div data-card-record-other className={SCREEN_PANEL_CLASS}>
-            <div className="text-[12px] font-bold text-slate-400">ほか</div>
+            <div className={head}>ほか</div>
             {row('カード図鑑', `${dex.count} / ${dex.total} 種類`, 'dex')}
             {row('クイック周回(MFバトルカードから)', `${d.quick}周`, 'quick')}
-            <p className={small} style={JA_WRAP_STYLE}>{jaWrap('クイック周回の数は、この記録ができてからのぶんです')}</p>
+            <p className={small} style={JA_WRAP_STYLE}>{jaWrap('勝ち方・よく使う・クイック周回は、この記録ができてからのぶんです')}</p>
           </div>
         </>)}
         {tab === 'foe' && (
           <div data-card-record-foes className={SCREEN_PANEL_CLASS}>
-            <div className="text-[12px] font-bold text-slate-400">助手ごとの勝ち負け</div>
+            <div className={head}>助手ごとの勝ち負け</div>
             {foeList.map((a) => {
               const f = d.foes[a.id] || cardRecFoe(null);
               const played = f.win + f.lose + f.surrender;
@@ -143844,7 +143857,7 @@ const CardRecordScreen = ({ db = CARD_BATTLE_DATA, save, foes = [], levelLabel =
                       {row('いまの連勝', `${f.now}連勝`, 'now')}
                       {row('最高の連勝', `${f.best}連勝`, 'best')}
                       {row('1番早い勝ち', f.fastest ? `${f.fastest}ターン目` : '—', 'fast')}
-                      <div className="mt-1 text-[10px] font-bold text-slate-400">難易度ごとの勝ち</div>
+                      <div className="mt-1 text-[11px] font-bold text-slate-400">難易度ごとの勝ち</div>
                       <div className="mt-0.5 grid grid-cols-5 gap-1 text-center text-[10px] font-bold">
                         {CARD_LEVEL_ORDER.map((lv) => <div key={lv} className="min-w-0 rounded-md bg-black/30 py-0.5"><span className="block truncate text-slate-400">{levelLabel[lv] || lv}</span><b className="text-[12px] text-amber-200">{f.levels[lv]}</b></div>)}
                       </div>
@@ -143858,13 +143871,13 @@ const CardRecordScreen = ({ db = CARD_BATTLE_DATA, save, foes = [], levelLabel =
         )}
         {tab === 'multi' && (<>
           <div data-card-record-multi className={SCREEN_PANEL_CLASS}>
-            <div className="text-[12px] font-bold text-slate-400">マルチ対戦</div>
-            <div className="text-[16px] font-black text-white">{rec.pvp.win}勝 {rec.pvp.lose}敗</div>
+            <div className={head}>マルチ対戦</div>
+            <div className="text-[20px] font-black text-white tabular-nums">{rec.pvp.win}勝 {rec.pvp.lose}敗</div>
             {row('いまの強さ', !multi ? '読み込み中…' : Number.isFinite(multi.rating) ? `${multi.rating}${multi.place ? `(${multi.place.capped ? `${multi.place.n}位より下` : `${multi.place.n}位`})` : ''}` : pvpGames ? '—' : 'まだ対戦していません', 'rating')}
             {row('1番高かった強さ', d.pvpBest ? `${d.pvpBest}` : '—', 'best')}
           </div>
           <div data-card-record-trend className={SCREEN_PANEL_CLASS}>
-            <div className="text-[12px] font-bold text-slate-400">強さの移り(最近20戦)</div>
+            <div className={head}>強さの移り(最近20戦)</div>
             {chart.length ? (<>
               <div className="mt-1.5 flex h-[56px] items-end gap-[3px]" aria-label={`${chart[0].rating.before}から${chart[chart.length - 1].rating.after}`}>
                 {chart.map((h) => {
@@ -143873,17 +143886,14 @@ const CardRecordScreen = ({ db = CARD_BATTLE_DATA, save, foes = [], levelLabel =
                 })}
               </div>
               <p className="mt-1 text-[11px] font-bold text-slate-300">{chart[0].rating.before} → {chart[chart.length - 1].rating.after}</p>
-            </>) : <p className="mt-1 text-[12px] font-bold text-slate-400" style={JA_WRAP_STYLE}>{jaWrap(multi ? '強さの点数が分かる試合が、まだありません' : '読み込み中…')}</p>}
+            </>) : <p className="mt-1 text-[13px] font-bold text-slate-400" style={JA_WRAP_STYLE}>{jaWrap(multi ? '強さの点数が分かる試合が、まだありません' : '読み込み中…')}</p>}
           </div>
           <div data-card-record-recent className={SCREEN_PANEL_CLASS}>
-            <div className="text-[12px] font-bold text-slate-400">最近のマルチ</div>
+            <div className={head}>最近のマルチ</div>
             {hist.length ? hist.slice(0, 3).map((h) => row(h.foe.name, `${h.outcome === 'win' ? '勝ち' : '負け'}${h.rating ? ` ${h.rating.after - h.rating.before >= 0 ? '+' : '−'}${Math.abs(h.rating.after - h.rating.before)}` : ''}`, h.match))
-              : <p className="mt-1 text-[12px] font-bold text-slate-400">{multi ? 'まだありません' : '読み込み中…'}</p>}
+              : <p className="mt-1 text-[13px] font-bold text-slate-400">{multi ? 'まだありません' : '読み込み中…'}</p>}
             {onOpenPvpHistory && (
-              <button type="button" data-card-record-pvp-history onClick={() => { Audio_.fgSe.tap(); onOpenPvpHistory(); }}
-                className="mh-button mh-button-secondary mt-2 flex min-h-[44px] w-full items-center justify-between rounded-xl border border-white/15 bg-slate-800 px-3 text-left text-[13px] font-black text-slate-100">
-                <span>マルチの履歴(相手のデッキ)</span><span className="text-slate-400">›</span>
-              </button>
+              <PlateButton thin wide data-card-record-pvp-history className="mt-2" onClick={() => { Audio_.fgSe.tap(); onOpenPvpHistory(); }}>マルチの履歴(相手のデッキ)</PlateButton>
             )}
           </div>
         </>)}
@@ -164559,7 +164569,8 @@ function MonsterHeroGame() {
   // 既存の村案内とは別に、バトルチュートリアルをまだ完了していない人へ一度だけ案内する。
   // 初回プロフィール設定や村案内と重ならないよう、それらが閉じたHOMEで判定する。
   useEffect(() => {
-    if (bootPhase !== 'GAME' || gameState !== 'HOME' || !dataLoaded || !onboarded || tutorialStep != null || battleTutorialGuideCheckedRef.current) return;
+    // 事件簿を開いているあいだは判定しない(出した印も付けない)。閉じて HOME にいれば、ここが走り直して判定する(台帳 r1206-018)
+    if (bootPhase !== 'GAME' || gameState !== 'HOME' || !dataLoaded || !onboarded || tutorialStep != null || xmasNovelOpen || battleTutorialGuideCheckedRef.current) return;
     battleTutorialGuideCheckedRef.current = true;
     let cancelled = false;
     (async () => {
@@ -164571,6 +164582,8 @@ function MonsterHeroGame() {
       // 村案内をまだ見ていない(これから流れる)ときは、案内の判定を先に延ばす。お話もその間は待つ(村案内のあと、ここへ戻って判定する)
       if (tourSeen !== true) { battleTutorialGuideCheckedRef.current = false; return; }
       if (cancelled || seen === true || shown === true) { setBattleGuideChecked(true); return; }
+      // 読み込みのあいだに事件簿が開いたら、印を付けずに閉じるまで待つ
+      if (typeof xmasNovelPresence !== 'undefined' && xmasNovelPresence.open) { battleTutorialGuideCheckedRef.current = false; return; }
       // 表示を決めた時点で記録し、「今は見ない」や再読込でも繰り返さない。
       await storeSet(BATTLE_TUTORIAL_GUIDE_SHOWN_KEY, true, false);
       // 案内を出すと決めたのと同じタイミングで「判定が終わった」にする(案内が先に出て、お話はそのあとになる)
@@ -164578,7 +164591,7 @@ function MonsterHeroGame() {
       setBattleGuideChecked(true);
     })();
     return () => { cancelled = true; };
-  }, [bootPhase, gameState, dataLoaded, onboarded, tutorialStep]);
+  }, [bootPhase, gameState, dataLoaded, onboarded, tutorialStep, xmasNovelOpen]);
 
   // ===== つづきのれんしゅうの誘い(2026-11-11 社長 1=A) =====
   // はじめの1戦を終えた人が、はじめての本番のバトル(れんしゅう・デバッグでない)を1回終えて HOME に戻ったとき、一度だけ誘う。
@@ -164588,7 +164601,7 @@ function MonsterHeroGame() {
     if (runStage === 'BATTLE' && !debugBattleRef.current && battleTutorialStep == null) realBattlePlayedRef.current = true;
   }, [runStage, battleTutorialStep]);
   useEffect(() => {
-    if (bootPhase !== 'GAME' || gameState !== 'HOME' || runStage !== null || !realBattlePlayedRef.current || tutorialStep != null || battleTutorialStep != null) return;
+    if (bootPhase !== 'GAME' || gameState !== 'HOME' || runStage !== null || !realBattlePlayedRef.current || tutorialStep != null || battleTutorialStep != null || xmasNovelOpen) return;
     realBattlePlayedRef.current = false;
     let cancelled = false;
     (async () => {
@@ -164605,7 +164618,7 @@ function MonsterHeroGame() {
       } catch {}
     })();
     return () => { cancelled = true; };
-  }, [bootPhase, gameState, runStage, tutorialStep, battleTutorialStep]);
+  }, [bootPhase, gameState, runStage, tutorialStep, battleTutorialStep, xmasNovelOpen]);
   // ===== 入口3画面の一言(2026-11-11 社長 2=A) =====
   // バトルの仕組み・モード・難易度をえらぶ画面を、ふだん(れんしゅう以外で)初めて開いたとき、一度だけ下に出す。
   // れんしゅうを全部見た人(seen)には出さない。出したら mh_battle_tutorial_first_v1.hints に書く(同じ画面で二度出さない)
@@ -164631,7 +164644,7 @@ function MonsterHeroGame() {
   useEffect(() => {
     if (bootPhase !== 'GAME' || gameState !== 'HOME' || !dataLoaded || !onboarded ||
         tutorialStep != null || updateGuideQueue.length > 0 || updateNoticeVisible || loginBonusPopup || levelCapCompensation || inheritedUniqueCompensation ||
-        dailyMasuAdvice || eventReplay || dailyMasuAdviceCheckedRef.current) return;
+        dailyMasuAdvice || eventReplay || xmasNovelOpen || dailyMasuAdviceCheckedRef.current) return;
     dailyMasuAdviceCheckedRef.current = true;
     let cancelled = false;
     (async () => {
@@ -164656,7 +164669,7 @@ function MonsterHeroGame() {
       if (!cancelled) setDailyMasuAdvice({ debugCount:null, eligible:true, shortcut: quickClearTotal >= DAILY_MASU_SHORTCUT_MIN_QUICK_CLEARS });
     })();
     return () => { cancelled = true; };
-  }, [bootPhase, gameState, dataLoaded, onboarded, tutorialStep, updateGuideQueue.length, updateNoticeVisible, loginBonusPopup, levelCapCompensation, inheritedUniqueCompensation, dailyMasuAdvice, eventReplay, masuMons.length]);
+  }, [bootPhase, gameState, dataLoaded, onboarded, tutorialStep, updateGuideQueue.length, updateNoticeVisible, loginBonusPopup, levelCapCompensation, inheritedUniqueCompensation, dailyMasuAdvice, eventReplay, xmasNovelOpen, masuMons.length]);
 
   // モンヒロバトルの入口で仕組みを選んだとき(2026-09-20 ユーザー指示)。
   // 中にモードが1つだけのもの(クイック)は、選んだらそのまま難易度選択へ進める
@@ -177894,7 +177907,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
         </div>);
       })()}
 
-      {dailyMasuAdvice&&(()=>{const who=activeAssistant;const lines=assistantSceneLinesFor(dailyMasuAdvice.shortcut===false?'dailyMasuAdviceBasic':'dailyMasuAdvice');const eligible=dailyMasuAdvice.eligible!==false;return(
+      {dailyMasuAdvice&&(()=>{if(xmasNovelOpen)return null;/* 事件簿の上には出さない(r1206-018) */const who=activeAssistant;const lines=assistantSceneLinesFor(dailyMasuAdvice.shortcut===false?'dailyMasuAdviceBasic':'dailyMasuAdvice');const eligible=dailyMasuAdvice.eligible!==false;return(
         <div className="fixed inset-0 flex items-end justify-center" style={{position:'fixed',inset:0,zIndex:75000,backgroundColor:'rgba(2,6,23,.94)'}} role="dialog" aria-modal="true" aria-label="みゅあのワンポイントアドバイス">
           <div className="w-full max-w-md rounded-t-3xl border-t-2 border-x-2 border-pink-400 bg-slate-950 p-4" style={{paddingBottom:'calc(1rem + env(safe-area-inset-bottom))'}}>
             {dailyMasuAdvice.debugCount!=null&&<div className="mb-2 rounded-lg bg-fuchsia-700 px-2 py-1 text-center text-[9px] font-black text-white">DEBUG・登録数{dailyMasuAdvice.debugCount}体を想定</div>}
@@ -178144,7 +178157,9 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
           </div>
         </div>
       )}
-      {tutorialStep!=null&&(()=>{
+      {/* 事件簿(body に重ねて開く・z-index 140)を開いているあいだは、初回案内を出さない(台帳 r1206-018)。
+          状態はそのまま持つので、閉じれば同じ頁から出る(既読・完了にはしない) */}
+      {tutorialStep!=null&&!xmasNovelOpen&&(()=>{
         const intro=tutorialKind==='intro';
         const battleMore=tutorialKind==='battleMore';
         // つづきの誘いは、はじめての案内と同じ見た目(スキップなし・次へ)で出す
