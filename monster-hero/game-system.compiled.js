@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: c43261f2b9a1e607
+// source-sha256: e215fc829c97be67
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -135790,6 +135790,7 @@ const XMAS_NOVEL_SCRIPT = {
       },
       "label": "数えない・突きつけ",
       "pass": true,
+      "narrow": ["崖の上のリボン", "深い足跡", "崖の下の血", "閉まった裏口"],
       "answer": ["深い足跡"],
       "k": "C8-R:Q8r",
       "near": ["崖の上のリボン"]
@@ -139773,6 +139774,7 @@ const XMAS_NOVEL_SCRIPT = {
       },
       "label": "2回目・数えない・突きつけ",
       "pass": true,
+      "narrow": ["崖の上のリボン", "箱のない犠牲者", "鳴りやまないオルゴール", "帳面の最後の行"],
       "answer": ["帳面の最後の行"],
       "k": "C11-N:Q11b",
       "near": ["箱のない犠牲者"]
@@ -163339,6 +163341,7 @@ const XMAS_NOVEL_SCRIPT = {
         "*": "C7-HX"
       },
       "once": true,
+      "narrow": ["母の子守歌", "鳴りやまないオルゴール", "ねじ巻きの鼻歌", "開かずの部屋の写真"],
       "answer": ["ねじ巻きの鼻歌"],
       "c": {
         "any": [{
@@ -163524,6 +163527,7 @@ const XMAS_NOVEL_SCRIPT = {
         "*": "C7-HX"
       },
       "once": true,
+      "narrow": ["銀の音符の飾り", "かばんの黒い服", "崖の上のリボン", "取れた飾りの跡"],
       "answer": ["取れた飾りの跡"],
       "c": {
         "any": [{
@@ -164802,6 +164806,7 @@ const XMAS_NOVEL_SCRIPT = {
       },
       "label": "推理の問い・数えない",
       "first": "f_kg1",
+      "narrow": ["予告の手紙", "鏡の廊下への紙", "母の手紙", "白瀬の手紙"],
       "answer": ["母の手紙"],
       "k": "KG-6:QKG1"
     }, {
@@ -165125,6 +165130,7 @@ const XMAS_NOVEL_SCRIPT = {
       },
       "label": "推理の問い・数えない",
       "first": "f_kg2",
+      "narrow": ["早く鳴った鐘", "止まった懐中時計", "帳面の最後の行", "ききの最後の行"],
       "answer": ["止まった懐中時計"],
       "k": "KG-8:QKG2"
     }, {
@@ -165632,6 +165638,7 @@ const XMAS_NOVEL_SCRIPT = {
       },
       "label": "推理の問い・数えない",
       "first": "f_kg3",
+      "narrow": ["消えた箱", "二通目の招待状", "箱のない犠牲者", "予告の手紙"],
       "answer": ["箱のない犠牲者"],
       "k": "KG-10:QKG3"
     }, {
