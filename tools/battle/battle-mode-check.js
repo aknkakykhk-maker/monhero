@@ -464,7 +464,8 @@ check('勇者モン選択からの戻るは難易度の画面へ',
     && has('onClick={onBack}'));
 check('助手コメントは既存の共通UIを使う', has("<AssistantBubble key={battleMode} scene={quick?'battleQuick':'battleChallenge'}") && assistantsSrc.includes('battleChallenge:') && assistantsSrc.includes('battleQuick:'));
 check('挑戦を始めるときにモードを固定する', has('setDifficulty(key);setRunMode(battleMode);'));
-check('バトル中にモード名と難易度を出す', has('{battleModeInfo(runMode).short} / {QUICK_DIFFICULTY_SETTINGS[safeDifficulty]?.label||safeDifficulty}'));
+// 2026-12-06 束4: 320 幅で言葉の途中で折れないよう、モード名と難易度をそれぞれ折らない span に入れた
+check('バトル中にモード名と難易度を出す', has('<span className="whitespace-nowrap">{battleModeInfo(runMode).short}</span> / <span className="whitespace-nowrap">{QUICK_DIFFICULTY_SETTINGS[safeDifficulty]?.label||safeDifficulty}</span>'));
 check('ヘルプにバトルモードの説明がある', helpSrc.includes("id: 'battle-modes'") && helpSrc.includes('QUICK_GROWTH:') && helpSrc.includes('QUICK_JOIN:'));
 
 // --- ⑥ BGM ---
@@ -661,7 +662,7 @@ check('実際に開いて押せることを確かめる道具がある',
 check('プロの勇者モン選択はベースモンだけ',
   has("setMonSelection(pro?baseMons:getActiveMonsterList());setHeroPickTab(pro?'base':'roster');")
     && has("const savedRawList=pickMode==='hero'&&(heroPickTab==='base'||isProMode(runMode))?getUnlockedBaseMonsterList():monSelection;")
-    && has('{!isProMode(runMode)&&<div className="flex gap-1.5">'));
+    && has('{!isProMode(runMode)&&<ScreenTabs className="!mb-0" value={heroPickTab}'));
 check('プロの勇者モン選択に編成タブを出さない',
   has("isProMode(runMode)?'プロモードはベースモンだけ(育てたマスモンは連れていけません)'"));
 // 供モンの候補は「始める前に選んだ5体」からしか出さない

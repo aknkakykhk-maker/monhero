@@ -89,6 +89,16 @@ const RaidJackTierRewards = ({ kind, index, claimed, ev = RAID_EVENT_JACK }) => 
     </div>
   );
 };
+// レイドバトル / グランドスラムの切り替え(押し込む形・読み上げの役は tab)。レイド画面・報酬一覧・ランキングで同じ(束8 r1206-011・ui-rules §3-3)
+const RaidModeSwitch = ({ value, onChange }) => (
+  <div role="tablist" data-raid-mode-switch className="mhg-seg mb-2 shrink-0" style={{ display: 'grid', gridTemplateColumns: 'minmax(0,1fr) minmax(0,1fr)', width: '100%' }}>
+    {[{ id: 'a', label: 'レイドバトル' }, { id: 'b', label: 'グランドスラム' }].map((it) => (
+      <button key={it.id} type="button" role="tab" aria-selected={value === it.id} aria-pressed={value === it.id} onClick={() => onChange(it.id)}>{it.label}</button>
+    ))}
+  </div>
+);
+// 絞り込みの札の選んでいる見た目(押し込む切り替えと同じ: へこむ + 黄)。前は種類ごとに橙・紫で塗り分けていた
+const raidPickClass = (on) => `min-h-[44px] min-w-[44px] rounded-xl border px-2.5 ${on ? 'translate-y-[2px] border-[#fde047] bg-[#151b30] text-[#fde047] shadow-[inset_0_2px_0_#0008]' : 'border-[#55618a] bg-[#2a3350] text-[#b9c3dc] shadow-[0_2px_0_#0c1020] active:translate-y-[2px]'}`;
 // 報酬一覧(モード別・難易度別)。レイド画面の「報酬一覧」から開く
 const RaidJackRewardList = ({ onClose, claimed, initialTab = 'a', ev = RAID_EVENT_JACK, lockedOf = null }) => {
   const [tab, setTab] = useState(initialTab);
@@ -97,18 +107,22 @@ const RaidJackRewardList = ({ onClose, claimed, initialTab = 'a', ev = RAID_EVEN
     <div data-raid-jack-reward-list className="fixed inset-0 z-[32000] flex flex-col bg-slate-950 p-3" role="dialog" aria-modal="true" aria-label={`${ev.bossWord}の報酬一覧`}
       style={{ paddingTop: 'calc(0.75rem + env(safe-area-inset-top))', paddingBottom: 'calc(0.75rem + env(safe-area-inset-bottom))' }}>
       <div className="mb-2 flex shrink-0 items-center justify-between">
-        <div className="text-[14px] font-black text-orange-200">{cardIconNode(ev.icon, 16)} {ev.bossWord}の報酬一覧</div>
+        <div className="text-[16px] font-black text-orange-200">{ev.bossWord}の報酬一覧</div>
         <button type="button" data-raid-jack-reward-close onClick={onClose} aria-label="報酬一覧を閉じる" className="min-h-[44px] rounded-xl border border-white/20 bg-white/10 px-4 text-[11px] font-black text-white active:scale-95">閉じる</button>
       </div>
-      <ScreenTabs items={[{ id: 'a', label: 'レイドバトル' }, { id: 'b', label: 'グランドスラム' }]} value={tab} onChange={setTab} />
+      <RaidModeSwitch value={tab} onChange={setTab} />
       <div className="min-h-0 flex-1 space-y-2 overflow-y-auto">
         <div className="rounded-2xl border border-white/10 bg-black/30 p-3">
-          <div className="mb-1 text-[11px] font-black text-orange-200">参加賞(1回でも挑戦した全員・{tab === 'a' ? 'レイドバトル' : 'グランドスラム'}で1回)</div>
+          <div className="mb-1 text-[13px] font-black text-orange-200">参加賞<span className="ml-1 text-[11px] font-bold text-slate-300">1回でも挑戦した全員</span></div>
           <RaidJackRewardRow dataKey="participation" label="参加賞" reward={ev.rewards.participation} got={have.includes(raidJackClaimId(tab === 'a' ? 'part_a' : 'part_b'))} />
         </div>
         {ev.tiers(tab).map((t, i) => (
           <div key={t.id} data-raid-jack-reward-tier={t.id} className="rounded-2xl border border-white/10 bg-black/30 p-3">
-            <div className="mb-1 text-[12px] font-black text-white">{i + 1}. {raidTierNameOf(ev, tab, i, lockedOf)}</div>
+            {/* 字だけの表にしない: 段階の名前の横にボスの絵(まだ開いていない段階は影・束8 r1206-011・ui-rules §0b-10) */}
+            <div className="mb-1 flex items-center gap-2">
+              <img src={ev.bossImg()} alt="" className="h-10 w-11 shrink-0 object-contain" style={typeof lockedOf === 'function' && lockedOf(tab, i) ? { filter: 'brightness(0)', opacity: 0.5 } : (ev.aura ? { filter: raidJackAuraGlowFilter(i + 1, 0.4) } : undefined)} />
+              <span className="min-w-0 truncate text-[13px] font-black text-white">{i + 1}. {raidTierNameOf(ev, tab, i, lockedOf)}</span>
+            </div>
             <RaidJackTierRewards kind={tab} index={i} claimed={have} ev={ev} />
           </div>
         ))}
@@ -143,8 +157,8 @@ const RaidJackRankingRows = ({ rows, myId, renderPlace, renderIcon, cardClass, l
             className={`${typeof cardClass === 'function' ? cardClass(i) : 'rounded-xl border bg-slate-900 border-white/5'} flex min-w-0 items-center gap-1.5 px-2 py-1.5 ${mineRow ? 'ring-2 ring-orange-300/70' : ''}`}>
             {typeof renderPlace === 'function' ? renderPlace(i) : <span className="w-7 shrink-0 text-center text-[10px] font-black text-amber-200">{i + 1}</span>}
             {typeof renderIcon === 'function' && renderIcon(entry)}
-            <span className="min-w-0 flex-1 truncate text-[11px] font-black text-white">{entry.userName || '名無しのブリーダー'}{mineRow && <span className="ml-1 text-[8px] text-orange-200">(あなた)</span>}</span>
-            <b className="shrink-0 whitespace-nowrap text-[11px] font-black text-orange-200">{r.total.toLocaleString()}<small className="ml-0.5 text-[8px] text-slate-400">ダメージ</small></b>
+            <span className="min-w-0 flex-1 truncate text-[11px] font-black text-white">{entry.userName || '名無しのブリーダー'}{mineRow && <span className="ml-1 text-[10px] text-orange-200">(あなた)</span>}</span>
+            <b className="shrink-0 whitespace-nowrap text-[11px] font-black text-orange-200">{r.total.toLocaleString()}<small className="ml-0.5 text-[10px] text-slate-400">ダメージ</small></b>
           </li>
         );
       })}
@@ -186,6 +200,7 @@ const RaidJackRankingList = ({ onClose, eventId, initialTab = 'a', initialTier =
   const [ahead, setAhead] = useState(null);
   const [myMax, setMyMax] = useState(null);
   const [maxTier, setMaxTier] = useState(0);       // 最大ダメージの難易度(0=全難易度 / 1〜5)
+  const [showRule, setShowRule] = useState(false); // 「? 決まり」を開いているか
   const [src, setSrc] = useState('all');         // A の与ダメージの種類: 'all'(合計) / 'battle'(バトル) / 'rhythm'(モンヒロビート) / 'card'(バトルカード・クリスマスから)
   const useSrc = tab === 'a' && src !== 'all';
   const srcName = (ev.sources.find(([id]) => id === src) || [src, 'バトル'])[1];
@@ -240,24 +255,24 @@ const RaidJackRankingList = ({ onClose, eventId, initialTab = 'a', initialTier =
     <div data-raid-jack-ranking-list className="fixed inset-0 z-[32000] flex flex-col bg-slate-950 p-3" role="dialog" aria-modal="true" aria-label={`${ev.bossWord}のランキング`}
       style={{ paddingTop: 'calc(0.75rem + env(safe-area-inset-top))', paddingBottom: 'calc(0.75rem + env(safe-area-inset-bottom))' }}>
       <div className="mb-2 flex shrink-0 items-center justify-between">
-        <div className="text-[14px] font-black text-orange-200">🏆 {ev.bossWord}のランキング</div>
+        <div className="text-[16px] font-black text-orange-200">{ev.bossWord}のランキング</div>
         <button type="button" data-raid-jack-ranking-close onClick={onClose} aria-label="ランキングを閉じる" className="min-h-[44px] rounded-xl border border-white/20 bg-white/10 px-4 text-[11px] font-black text-white active:scale-95">閉じる</button>
       </div>
-      <ScreenTabs items={[{ id: 'a', label: 'レイドバトル' }, { id: 'b', label: 'グランドスラム' }]} value={tab} onChange={(next) => { setTab(next); setMaxTier(0); setSrc('all'); }} />
+      <RaidModeSwitch value={tab} onChange={(next) => { setTab(next); setMaxTier(0); setSrc('all'); }} />
       {/* 絞り込みの札は2段まで(320 で4段になり、ランキングが下の半分しか使えなかった。2026-10-27 ダメダシくん)。
           種類と遊び方を1段にまとめ、入りきらないぶんは横に送る */}
       <div className="mb-1.5 flex shrink-0 gap-1.5 overflow-x-auto mh-scroll whitespace-nowrap text-[10px] font-black [&>*]:shrink-0">
       <div data-raid-jack-ranking-kinds className="flex shrink-0 gap-1.5">
         <button type="button" data-raid-jack-ranking-kind="total" onClick={() => setMaxHit(false)}
-          className={`min-h-[44px] rounded-xl border px-2.5 active:scale-95 ${!maxHit ? 'border-orange-300 bg-orange-800 text-white' : 'border-white/10 bg-slate-900 text-slate-300'}`}>{tab === 'a' ? '貢献・累計' : '累計ダメージ'}</button>
+          className={raidPickClass(!maxHit)}>{tab === 'a' ? '貢献・累計' : '累計ダメージ'}</button>
         <button type="button" data-raid-jack-ranking-kind="max" onClick={() => setMaxHit(true)}
-          className={`min-h-[44px] rounded-xl border px-2.5 active:scale-95 ${maxHit ? 'border-orange-300 bg-orange-800 text-white' : 'border-white/10 bg-slate-900 text-slate-300'}`}>1戦の最大ダメージ</button>
+          className={raidPickClass(maxHit)}>1戦の最大ダメージ</button>
       </div>
       {tab === 'a' && (
         <div data-raid-jack-ranking-sources className="flex shrink-0 gap-1.5 border-l border-white/15 pl-1.5">
           {ev.sources.map(([id, label]) => (
             <button type="button" key={id} data-raid-jack-ranking-source={id} onClick={() => setSrc(id)}
-              className={`min-h-[44px] rounded-xl border px-2.5 active:scale-95 ${src === id ? 'border-fuchsia-300 bg-fuchsia-900 text-white' : 'border-white/10 bg-slate-900 text-slate-300'}`}>{label}</button>
+              className={raidPickClass(src === id)}>{label}</button>
           ))}
         </div>
       )}
@@ -266,7 +281,7 @@ const RaidJackRankingList = ({ onClose, eventId, initialTab = 'a', initialTier =
         <div data-raid-jack-ranking-max-tiers className="mb-2 flex shrink-0 gap-1.5 overflow-x-auto mh-scroll whitespace-nowrap text-[10px] font-black [&>*]:shrink-0">
           {[{ id: 'all', name: '全ての段階', n: 0 }, ...ev.tiers(tab).map((t, i) => ({ id: t.id, name: raidTierShortOf(ev, tab, i, lockedOf), n: i + 1 }))].map((t) => (
             <button type="button" key={t.id} data-raid-jack-ranking-max-tier={t.n} onClick={() => setMaxTier(t.n)}
-              className={`min-h-[44px] rounded-xl border px-2.5 active:scale-95 ${maxTier === t.n ? 'border-orange-300 bg-orange-800 text-white' : 'border-white/10 bg-slate-900 text-slate-300'}`}>{t.name}</button>
+              className={raidPickClass(maxTier === t.n)}>{t.name}</button>
           ))}
         </div>
       )}
@@ -274,25 +289,31 @@ const RaidJackRankingList = ({ onClose, eventId, initialTab = 'a', initialTier =
         <div data-raid-jack-ranking-tiers className="mb-2 flex shrink-0 gap-1.5 overflow-x-auto mh-scroll whitespace-nowrap text-[10px] font-black [&>*]:shrink-0">
           {ev.aTiers.map((t, i) => (
             <button type="button" key={t.id} data-raid-jack-ranking-tier={t.id} onClick={() => { touchedTier.current = true; setTierIdx(i); setAllMode(false); }}
-              className={`min-h-[44px] rounded-xl border px-2.5 active:scale-95 ${!useAll && tierIdx === i ? 'border-orange-300 bg-orange-800 text-white' : 'border-white/10 bg-slate-900 text-slate-300'}`}>{raidTierShortOf(ev, 'a', i, lockedOf)}{nowIdx === i && <span data-raid-jack-ranking-now className="ml-1 rounded-full bg-rose-500 px-1.5 py-0.5 text-[8px] leading-none text-white">いま</span>}</button>
+              className={raidPickClass(!useAll && tierIdx === i)}>{raidTierShortOf(ev, 'a', i, lockedOf)}{nowIdx === i && <span data-raid-jack-ranking-now className="ml-1 rounded-full bg-rose-500 px-1.5 py-0.5 text-[10px] leading-none text-white">いま</span>}</button>
           ))}
           <button type="button" data-raid-jack-ranking-all onClick={() => { touchedTier.current = true; setAllMode(true); }}
-            className={`min-h-[44px] rounded-xl border px-2.5 active:scale-95 ${useAll ? 'border-orange-300 bg-orange-800 text-white' : 'border-white/10 bg-slate-900 text-slate-300'}`}>累計ダメージ</button>
+            className={raidPickClass(useAll)}>累計ダメージ</button>
         </div>
       )}
-      <div className="min-h-0 flex-1 overflow-y-auto rounded-2xl border border-white/10 bg-black/30 p-3">
+      <div className="flex min-h-0 flex-1 flex-col overflow-y-auto rounded-2xl border border-white/10 bg-black/30 p-3">
         <div className="mb-1 flex items-baseline justify-between gap-2 text-[11px]">
           <span className="font-black text-orange-200">{title}</span>
           {myTotal > 0 && <span data-raid-jack-ranking-mine className="shrink-0 text-[10px] text-slate-200">あなた {myTotal.toLocaleString()}{ahead !== null ? `(${ahead + 1}位)` : ''}</span>}
         </div>
-        <div className="mb-2 text-[11px] leading-snug text-slate-300">{useSrc && maxHit ? `${src === 'rhythm' ? '1曲' : '1回の戦い'}で出した、1番大きいダメージで競います。難易度ごとにも見られます。順位報酬はありません。` : useSrc ? `${srcName}だけで与えたダメージで競います。順位報酬はありません(報酬は全体の貢献ランキングで決まります)。` : maxHit ? '1回の戦いで出した、1番大きいダメージで競います。難易度ごとにも見られます。順位報酬はありません。' : useAll ? '全段階へ与えたダメージの合計です。この順位に報酬はありません(報酬は段階ごとの貢献で決まります)。' : tab === 'a' ? `貢献は、その段階のボスへ与えたダメージの合計です。1〜5位に報酬があります。${ev.rankNote}(報酬一覧)。` : '1〜5位に報酬があります。期間の終わりに順位が決まります(報酬一覧)。'}</div>
+        {/* 説明は1行(報酬があるか)だけ。詳しい決まりは「? 決まり」で開く(3行の説明が一覧を押し下げていた・束8 r1206-011・ui-rules §0b-6) */}
+        <div className="mb-2 flex items-center justify-between gap-2">
+          <span className="min-w-0 truncate text-[11px] font-bold text-slate-300">{useSrc || maxHit || useAll ? '順位の報酬はありません' : '1〜5位に報酬があります'}</span>
+          <ChipButton data-raid-jack-ranking-rule onClick={() => setShowRule((v) => !v)} aria-expanded={showRule} icon={<GameIcon mark="?" size={16} />}>決まり</ChipButton>
+        </div>
+        {showRule && <div data-raid-jack-ranking-rule-text className="mb-2 rounded-xl border border-white/10 bg-slate-900/70 p-2 text-[11px] leading-snug text-slate-300">{useSrc && maxHit ? `${src === 'rhythm' ? '1曲' : '1回の戦い'}で出した、1番大きいダメージで競います。難易度ごとにも見られます。順位報酬はありません。` : useSrc ? `${srcName}だけで与えたダメージで競います。順位報酬はありません(報酬は全体の貢献ランキングで決まります)。` : maxHit ? '1回の戦いで出した、1番大きいダメージで競います。難易度ごとにも見られます。順位報酬はありません。' : useAll ? '全段階へ与えたダメージの合計です。この順位に報酬はありません(報酬は段階ごとの貢献で決まります)。' : tab === 'a' ? `貢献は、その段階のボスへ与えたダメージの合計です。1〜5位に報酬があります。${ev.rankNote}(報酬一覧)。` : '1〜5位に報酬があります。期間の終わりに順位が決まります(報酬一覧)。'}</div>}
         {rows === undefined && <div className="py-3 text-center text-[10px] text-slate-400">読み込み中…</div>}
         {rows === null && <div className="py-3 text-center text-[10px] text-slate-400">ランキングは準備中です</div>}
         {Array.isArray(rows) && rows.length === 0 && (
-          <div data-raid-ranking-empty className="flex min-h-[260px] flex-col items-center justify-center gap-2 px-2 text-center [@media(orientation:landscape)_and_(max-height:520px)]:min-h-[120px]">
-            <span className="text-[36px] leading-none opacity-70" aria-hidden="true">🏆</span>
+          <div data-raid-ranking-empty className="flex min-h-[260px] flex-1 flex-col items-center justify-center gap-2 px-2 text-center [@media(orientation:landscape)_and_(max-height:520px)]:min-h-[120px]">
+            <img src={ev.bossImg()} alt="" className="h-40 w-40 object-contain opacity-90 [@media(orientation:landscape)_and_(max-height:520px)]:h-16 [@media(orientation:landscape)_and_(max-height:520px)]:w-16" style={ev.aura ? { filter: raidJackAuraGlowFilter(1, 0.4) } : undefined} />
             <p className="text-[13px] font-black text-slate-200">まだ記録がありません</p>
-            <p className="text-[11px] font-bold leading-relaxed text-slate-300">挑戦してダメージを与えると、ここに名前が載ります。<br />1番乗りを目指そう！</p>
+            <p className="text-[11px] font-bold text-slate-300">挑戦すると、ここに名前が載ります</p>
+            <p className="-mt-1 text-[11px] font-bold text-slate-300">1番乗りを目指そう！</p>
           </div>
         )}
         <RaidJackRankingRows rows={rows} myId={myId} renderPlace={renderPlace} renderIcon={renderIcon} cardClass={cardClass} />
@@ -439,11 +460,7 @@ const RaidJackScreen = ({ ev = RAID_EVENT_JACK, ways = null, initialTier = 0, on
         </div>
       )}
       {/* レイドバトル / グランドスラムは押し込む切り替え(上のイベントのタブと同じ形を2段重ねない・束8 r1206-011・ui-rules §3-3)。読み上げの役は tab のまま */}
-      <div role="tablist" data-raid-mode-switch className="mhg-seg mb-2 shrink-0" style={{ display: 'grid', gridTemplateColumns: 'minmax(0,1fr) minmax(0,1fr)', width: '100%' }}>
-        {[{ id: 'a', label: 'レイドバトル' }, { id: 'b', label: 'グランドスラム' }].map((it) => (
-          <button key={it.id} type="button" role="tab" aria-selected={tab === it.id} aria-pressed={tab === it.id} onClick={() => setTab(it.id)}>{it.label}</button>
-        ))}
-      </div>
+      <RaidModeSwitch value={tab} onChange={setTab} />
       {compact ? (
         // 残り回数・1回追加・ランキング・報酬一覧を1段にまとめる(小さいボタン)
         <div data-raid-compact-bar className="mb-1.5 flex shrink-0 items-center gap-1.5 rounded-xl border border-white/10 bg-black/30 py-1 pl-2.5 pr-1 text-[10px] text-slate-100">
