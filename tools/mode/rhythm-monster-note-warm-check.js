@@ -34,9 +34,10 @@ check('演奏の前に、カットインの絵を読み解いておく(img.decod
 check('モンスターノーツの音に、聞こえない音量で通す道(silent)がある', /const playMonster=\(\{silent=false\}=\{\}\)=>\{/.test(mode) && /gain\.gain\.setValueAtTime\(silent\?0:\.0001,start\);\s*if\(!silent\)\{gain\.gain\.exponentialRampToValueAtTime/.test(mode));
 check('音の作り置き(prepare)で、モンスターノーツの音を聞こえない音量で1回通す', /setTimeout\(\(\)=>\{try\{playMonster\(\{silent:true\}\);\}catch\{\}\},120\);/.test(mode));
 const barAt = play.indexOf('data-rhythm-life-bar '), bar = barAt < 0 ? '' : play.slice(barAt, play.indexOf('}}/>', barAt));
-check('ライフの帯は幅を動かさず、切り抜き(clip-path)と色の大きさ(background-size)で長さを出す', !!bar && /width:'100%'/.test(bar) && /clipPath:`inset\(0 \$\{\(100-lifeRatio\*100\)\.toFixed\(1\)\}% 0 0 round 999px\)`/.test(bar) && /backgroundSize:`\$\{\(lifeRatio\*100\)\.toFixed\(1\)\}% 100%`/.test(bar), bar.slice(0, 80));
-check('ライフの帯の動きは140msのまま(幅の動きではない)', /'clip-path 140ms linear,background-size 140ms linear'/.test(bar) && !/width 140ms/.test(bar));
-check('ライフの帯の色はまとめ書き(background)にしない(色が変わると大きさが元へ戻るため)', /backgroundImage:lifeRatio>\.5\?/.test(bar) && !/[{,]background:/.test(bar));
+// 2026-12-06 案B(台帳 r1205-070 追記3): 帯の色は段ごとの単色になった(グラデーションと色の大きさ background-size は要らない)。長さは今までどおり切り抜きだけで出す
+check('ライフの帯は幅を動かさず、切り抜き(clip-path)で長さを出す', !!bar && /width:'100%'/.test(bar) && /clipPath:`inset\(0 \$\{\(100-lifeRatio\*100\)\.toFixed\(1\)\}% 0 0 round 999px\)`/.test(bar), bar.slice(0, 80));
+check('ライフの帯の動きは切り抜きの140msだけ(幅の動きではない)', /'clip-path 140ms linear'/.test(bar) && !/width 140ms/.test(bar));
+check('ライフの帯の色は段ごとの単色(backgroundColor)。まとめ書き(background)にしない', /backgroundColor:lifeRatio>\.5\?/.test(bar) && !/[{,]background:/.test(bar));
 const warmAt = play.indexOf('data-rhythm-ability-warm'), flashAt = play.indexOf('data-rhythm-ability-flash ');
 const warmTag = warmAt < 0 ? '' : play.slice(warmAt, play.indexOf('</div>', warmAt));
 const flashCls = flashAt < 0 ? '' : (play.slice(flashAt, flashAt + 400).match(/className="([^"]*)"/) || [])[1] || '';

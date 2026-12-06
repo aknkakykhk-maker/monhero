@@ -161,16 +161,17 @@ function MsxR3Shugyo({ run, setRun, v, ev, onBack, onPause }) {
     Object.entries(L.need || {}).forEach(([id, n]) => out.push({ k: `nd-${id}`, short: `${techName(id)} 熟練${n}で`, long: msxPh(`「${techName(id)}」の熟練が｜${n} 以上｜${(s0.techs || []).includes(id) ? `(いま ${(s0.mastery || {})[id] || 0})` : '(まだ覚えていない)'}`), ok: ((s0.mastery || {})[id] || 0) >= n }));
     return out;
   };
-  const grade = (k, v) => (typeof msaTechGrade === 'function' ? msaTechGrade(k, v) : '') || '−';
+  const grade = (k, v) => (typeof msaTechGradeTxt === 'function' ? msaTechGradeTxt(k, v) : typeof msaTechGrade === 'function' ? msaTechGrade(k, v) : '') || '−'; // ダメージは S− S S+ の形(r1206-017)
   // 技の詳しさの行(モンスター詳細の技の詳しさと同じ並び)。§3の詳しさ欄と、🔒の条件ポップアップで共用する
   const tdRows = (t) => (<>
     <span className="kv"><b>技種</b><span className="vv">{t.kind === 'wise' ? 'かしこさ' : 'ちから'}</span></span>
+    {typeof MsaHabit === 'function' && t.habit ? <span className="kv" data-msx-tech-habit><b>技の型</b><span className="vv"><MsaHabit habit={t.habit} long/></span></span> : null}
     <span className="kv"><b>消費ガッツ</b><span className="vv">{t.guts}</span></span>
-    <span className="kv"><b>ダメージ</b><span className="gd">{grade('power', t.power)}</span></span>
+    <span className="kv"><b>ダメージ</b><span className="gd">{grade('power', t.power)}{Number.isFinite(t.power) ? <small className="msx-md-pw">威力 {t.power}</small> : null}</span></span>
     <span className="kv"><b>命中率</b><span className="gd">{grade('hit', t.hit)}</span></span>
     <span className="kv"><b>ガッツダウン</b><span className="gd">{grade('gd', t.gd)}</span></span>
     <span className="kv"><b>クリティカル率</b><span className="gd">{grade('crit', t.crit)}</span></span>
-    <span className="kv msx-gd-note" data-msx-grade-note>{/* 評価の字の段(育-183・185) */}評価は G〜SS の9段(SS がいちばん高い)</span>
+    <span className="kv msx-gd-note" data-msx-grade-note>{/* 評価の字の段(育-183・185) */}評価は G〜SS の9段(SS がいちばん高い)。ダメージは段の中も −・+ で3つ</span>
     {typeof msxTechMoveTxt === 'function' && msxTechMoveTxt(t) ? <span className="kv"><b>使ったあと</b><span className="vv">{msxTechMoveTxt(t)}</span></span> : null}
     {(s0.techs || []).includes(t.id) && typeof msxMasteryOf === 'function' ? (() => { const m = msxMasteryOf(s0.mastery, t.id); const b = typeof msxMasteryBoost === 'function' ? msxMasteryBoost(SUC, t.id, m) : null; return (<><span className="kv"><b>熟練</b><span className="vv">{m}/100</span></span><span className="kv"><b>熟練の効き目</b><span className="vv">{b ? `威力+${b.pow}%・命中+${b.hit}%` : 'まだ無し'}</span></span></>); })() : null}
   </>);

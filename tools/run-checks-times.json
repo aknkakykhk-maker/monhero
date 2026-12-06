@@ -182,7 +182,7 @@
   "boot/browser-gesture-guard-check.js": 41.4,
   "boot/card-battle-intro-story-browser-check.js": 21.9,
   "boot/card-battle-intro-story-check.js": 0.1,
-  "boot/changelog-order-check.js": 600.1,
+  "boot/changelog-order-check.js": 0.5,
   "boot/code-prefetch-check.js": 50.1,
   "boot/count-input-check.js": 0.4,
   "boot/data-cache-key-check.js": 0.5,
@@ -973,6 +973,7 @@
   "ui/ui-kanji-check.js": 4,
   "undefined-reference-check.js": 15.2,
   "update-notice-check.js": 0.2,
-  "viewport-height-check.js": 0.4
+  "viewport-height-check.js": 0.4,
+  "mode/rhythm-perf-gate-scope-check.js": 43.5
  }
 }

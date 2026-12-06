@@ -137,6 +137,7 @@
   //   A=いまのまま(本番の技表で合計+10%の側が約75%勝つ)/B=差を半分に(約62%)/C=差を1.5倍に(約85%)
   const BALANCE = Object.freeze({ A: 1, B: 0.5, C: 1.5 });
   // 技の数字の幅(MF2 の技の幅。docs/spec/ASSISTANT_MASMON_BATTLE.md「MF との対応」)。外れた値は切る
+  const TECH_HABITS = Object.freeze(['heavy', 'sure', 'crit', 'drain', 'eco']); // 技の型(r1206-017・tools/assistant/techs2/tech-habit.js)
   const TECH_LIMITS = Object.freeze({ power: [1, 70], hit: [-25, 22], guts: [5, 60], crit: [0, 30], gd: [0, 45] });
 
   // ── 種(シード)から決まる乱数。文字列でも数でもよい ──
@@ -228,6 +229,8 @@
       start: !!(x.learn && x.learn.start),        // はじめから覚えている技(覚えた技の記録が無いときはこれだけ)
       // 技を使ったあとに移る間合い(資料の moveTo。0零〜3遠)。無い技は持たない(写しの形を今のままにする)
       ...(Number.isInteger(x.moveTo) && x.moveTo >= 0 && x.moveTo <= 3 ? { moveTo: x.moveTo } : {}),
+      // 技の型(r1206-017 技表の habit。画面の札の印だけに使う。計算は読まない)。無い技は持たない
+      ...(TECH_HABITS.includes(x.habit) ? { habit: x.habit } : {}),
     };
   };
   const buildCatalog = (src) => {
@@ -322,7 +325,7 @@
       return { key: t.id, name: t.name, kind: t.kind, dist: t.dist, power: b && b.pow ? t.power / 20 * (1 + b.pow) : t.power / 20,
         hit: t.hit / 100 + m / 100 * MASTERY_HIT_MAX + (b && b.hit ? b.hit : 0),
         guts: b && b.guts ? Math.round(t.guts * (1 - m / 100 * MASTERY_GUTS_CUT) * (1 - b.guts)) : Math.round(t.guts * (1 - m / 100 * MASTERY_GUTS_CUT)),
-        crit: t.crit / 100, gd: t.gd, big: t.power >= 30, base: { power: t.power, hit: t.hit, gd: t.gd, crit: t.crit }, ...(t.moveTo != null ? { moveTo: t.moveTo } : {}) };
+        crit: t.crit / 100, gd: t.gd, big: t.power >= 30, base: { power: t.power, hit: t.hit, gd: t.gd, crit: t.crit, ...(t.habit ? { habit: t.habit } : {}) }, ...(t.moveTo != null ? { moveTo: t.moveTo } : {}) };
     });
   };
 

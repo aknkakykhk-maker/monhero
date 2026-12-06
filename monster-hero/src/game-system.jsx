@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: 0f769605375b0216
+// generated-sha256: a8074ab89ce2690f
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -11352,6 +11352,9 @@ const FRIENDS_PUBLIC_RELEASE = true;
 // 開始を過ぎても更新履歴に出なかった(2026-10-05・ユーザー指摘「もう公開してるのに更新情報に出てない」)。
 // 開始日時はここにも置く(35-raid-jack.jsx の RAID_JACK_EVENT.startAt と同じ値。食い違いは tools/mode/raid-jack-check.js が見る)。
 const RAID_JACK_START_AT = '2026-10-05T04:00:00+09:00';
+// 終わりの日時(35-raid-jack.jsx の RAID_JACK_EVENT.endAt と同じ値)。RELEASE_FLAGS.raidJackLive(開催中だけ真)が見る。
+//   ヘルプの「カボチャの大王ジャック(イベント)」は終わったら出さない(r1206-031 終わったイベントの総点検。開催中の書き方のまま「まずはここから」に残っていた)
+const RAID_JACK_END_AT = '2026-11-01T04:00:00+09:00';
 // クリスマスイベントの衣装(みゅあのサンタ・2026-11-25 r1119-172)の売り出しの時刻。RELEASE_FLAGS.xmasCostume が見るたびに数え直す。
 //   data/breeder.js の ASSISTANT_COSTUME_XMAS_START_AT と同じ値(更新履歴・ヘルプの出し入れに使う。食い違いは tools/market/assistant-costume-check.js が見る)
 const XMAS_COSTUME_START_AT = '2026-11-28T10:00:00+09:00';
@@ -11538,7 +11541,7 @@ const RELEASE_FLAGS = { speciesChallenge: SPECIES_CHALLENGE_PUBLIC_RELEASE, tact
   tacticsExSkills: (TACTICS_MODE_PUBLIC_RELEASE || TACTICS_BETA_PRO_RELEASE) && TACTICS_EX_SKILLS_RELEASE, rhythmMode:RHYTHM_MODE_PUBLIC_RELEASE, get rhythmGrandOpen() { try { return RHYTHM_GRAND_OPEN_RELEASE === true && Date.now() >= Date.parse(RHYTHM_GRAND_OPEN_START_AT); } catch (e) { return false; } },
   // クリスマスイベントのモンヒロビート5倍(data/rhythm-event.js の xmas_2026・台帳 r1119-172 追記・追跡 r1125-044)の期間だけ真。
   // ヘルプの説明を開始の 11/30 0:00 まで出さず(イベントの開幕 11/28 10:00 より遅い・r1126-063)、12/31 4:00 に下げる。見るたびに数え直す(読み込み時に決めない)
-  get rhythmXmasBoost() { try { const c = typeof rhythmEventPointCampaignAt === 'function' ? rhythmEventPointCampaignAt(Date.now()) : null; return !!c && c.id === 'xmas_2026'; } catch (e) { return false; } }, rhythmGrandOpenTeaser:RHYTHM_GRAND_OPEN_TEASER_RELEASE, rhythmMulti:RHYTHM_MULTI_PUBLIC_RELEASE, friends:FRIENDS_PUBLIC_RELEASE, raidJackRhythm: RAID_JACK_RHYTHM_PUBLIC_RELEASE, get raidJack() { try { return RAID_JACK_PUBLIC_RELEASE === true && Date.now() >= Date.parse(RAID_JACK_START_AT); } catch (e) { return false; } }, get xmasBattleBonus() { try { return typeof xmasBattleBonusRateAt === 'function' && xmasBattleBonusRateAt(Date.now()) > 1; } catch (e) { return false; } }, get raidXmas() { try { return Date.now() >= Date.parse(RAID_XMAS_START_AT); } catch (e) { return false; } }, get xmasStoryPrologue() { try { return Date.now() >= Date.parse(XMAS_STORY_PROLOGUE_OPEN_AT); } catch (e) { return false; } }, get xmasCostume() { try { return Date.now() >= Date.parse(XMAS_COSTUME_START_AT); } catch (e) { return false; } }, get cardXmasBonus() { try { return typeof cardEventBonusOn === 'function' && cardEventBonusOn() === true; } catch (e) { return false; } }, quickRhythmLink:QUICK_RHYTHM_LINK_PUBLIC_RELEASE, rhythmCanvasNotes:RHYTHM_CANVAS_NOTES_PUBLIC_RELEASE, rhythmTotalRanking:RHYTHM_TOTAL_RANKING_PUBLIC_RELEASE, rhythmWeeklyRanking:RHYTHM_WEEKLY_RANKING_PUBLIC_RELEASE, rhythmEventPoints:RHYTHM_EVENT_POINTS_PUBLIC_RELEASE };
+  get rhythmXmasBoost() { try { const c = typeof rhythmEventPointCampaignAt === 'function' ? rhythmEventPointCampaignAt(Date.now()) : null; return !!c && c.id === 'xmas_2026'; } catch (e) { return false; } }, rhythmGrandOpenTeaser:RHYTHM_GRAND_OPEN_TEASER_RELEASE, rhythmMulti:RHYTHM_MULTI_PUBLIC_RELEASE, friends:FRIENDS_PUBLIC_RELEASE, raidJackRhythm: RAID_JACK_RHYTHM_PUBLIC_RELEASE, get raidJack() { try { return RAID_JACK_PUBLIC_RELEASE === true && Date.now() >= Date.parse(RAID_JACK_START_AT); } catch (e) { return false; } }, get raidJackLive() { try { return RAID_JACK_PUBLIC_RELEASE === true && Date.now() >= Date.parse(RAID_JACK_START_AT) && Date.now() < Date.parse(RAID_JACK_END_AT); } catch (e) { return false; } }, get xmasBattleBonus() { try { return typeof xmasBattleBonusRateAt === 'function' && xmasBattleBonusRateAt(Date.now()) > 1; } catch (e) { return false; } }, get raidXmas() { try { return Date.now() >= Date.parse(RAID_XMAS_START_AT); } catch (e) { return false; } }, get xmasStoryPrologue() { try { return Date.now() >= Date.parse(XMAS_STORY_PROLOGUE_OPEN_AT); } catch (e) { return false; } }, get xmasCostume() { try { return Date.now() >= Date.parse(XMAS_COSTUME_START_AT); } catch (e) { return false; } }, get cardXmasBonus() { try { return typeof cardEventBonusOn === 'function' && cardEventBonusOn() === true; } catch (e) { return false; } }, quickRhythmLink:QUICK_RHYTHM_LINK_PUBLIC_RELEASE, rhythmCanvasNotes:RHYTHM_CANVAS_NOTES_PUBLIC_RELEASE, rhythmTotalRanking:RHYTHM_TOTAL_RANKING_PUBLIC_RELEASE, rhythmWeeklyRanking:RHYTHM_WEEKLY_RANKING_PUBLIC_RELEASE, rhythmEventPoints:RHYTHM_EVENT_POINTS_PUBLIC_RELEASE };
 // releaseFlag = そのフラグが立つまで出さない。unreleasedFlag = そのフラグが立ったら出さない。
 // 逆向きの名札が要るのは「準備中です」の案内で、公開したあとも残っていると
 // 遊べているのに準備中の項目が並ぶ(ヘルプのモンヒロビートで実際にそうなっていた・2026-09-06)。
@@ -27498,6 +27501,331 @@ const RHYTHM_STAGE_CANVAS=(()=>{
   };
 })();
 
+// ===== 判定の字・FAST/SLOW・コンボの数を板へ描く(2026-12-06 社長の選択「案B」・台帳 r1205-070 追記3) =====
+// 資料: docs/progress/beat-hud-b-2026-12-06/README.md(止め絵の前後・動きの突き合わせ・重さの前後)。
+//
+// 判定の字・FAST/SLOW・コンボの数は押すたびに変わり、そのたびに DOM の字・印を書き換えて、見た目の計算・配置・塗り直しが起きていた
+// (Sheriruth HELL の密な所で10秒に約300回)。板の描き方が入のときは、これらをノーツと同じ板へ描く。
+// ・字の絵は演奏の前に1回だけ焼く(判定7種・コンボの数字 0〜9 を段ごとに)。毎コマ変えるのは置く位置・大きさ・濃さだけ
+// ・見た目は CSS をそのまま読んで焼く: 本物と同じ場所に見えない見本を置き、字の大きさ・字の間・色のグラデーション・ふち取り・影・弾みの動きを読む。
+//   だから演出量・軽量モード・設定(判定の字の大きさ・コンボの位置と大きさ・濃さ)ごとの違いも、前の描き方と同じになる
+// ・DOM の部品は消さない。字を書かない(判定の字)・同じ桁数の透明な字を置く(コンボの数。桁が変わったときだけ書く)だけにして、
+//   置き場所はその部品の箱から測る(変わったときだけ測る)。COMBO の字・段の帯・FULL COMBO の印・節目の輪は DOM のまま(段が変わったときだけ描き直す)
+// ・焼けなかったとき(字の幅が合わない・読めない CSS)・板が使えないときは、前の描き方(DOM)のまま。途中で板が使えなくなったら DOM へ戻す
+// 写した CSS の動き(index.html・data/rhythm-mode.js):
+//   判定の字の弾み … mhRhythmJudgmentPop(220ms ease-out: .72→1.16(45%)→1)/ 判定の演出が入: mhRhythmJudgmentPopVivid(300ms cubic-bezier(.2,.9,.3,1.2): .6・下6px→1.28・上2px(45%)→1)
+//   判定の字の大きさの切り替え … font-size .12s ease-out(前の字の大きさから。判定が空だった後は 26px から)
+//   コンボの弾み … mhRhythmComboPop(180ms ease-out: 段の倍率×1.34→×.97(55%)→×1)。押せている帯の刻み … Web Animations(1.28倍・明るさ1.9倍、少なめは1.12倍)
+//   コンボの段が変わったとき … 大きさ .18s cubic-bezier(.2,1.2,.4,1)・色 .18s ease。段5〜7の濃さの脈(mhRhythmComboGlow / Hot)
+//   ★金の流れ(mhRhythmJudgmentSweep)・虹の流れ(判定・500コンボ)は、弾みの印が付くと animation が弾みに置き換わって止まっている(前の描き方でも)。
+//     見本にも弾みの印を付けて読むので、板でも同じく止まった形になる。弾みが出ない設定で流れているときは、判定の字だけ 16 コマに焼いて流す
+const rhythmStageCssEase=text=>{
+  const t=String(String(text||'').split(/,(?![^(]*\))/)[0]||'').trim();   // 並び("ease-out, ease")の1つめ
+  if(t==='linear')return k=>k;
+  const named={ease:[.25,.1,.25,1],'ease-in':[.42,0,1,1],'ease-out':[0,0,.58,1],'ease-in-out':[.42,0,.58,1]};
+  if(named[t])return rhythmCubicBezier(...named[t]);
+  const m=/^cubic-bezier\(\s*([-\d.]+)\s*,\s*([-\d.]+)\s*,\s*([-\d.]+)\s*,\s*([-\d.]+)\s*\)/.exec(t);
+  return m?rhythmCubicBezier(+m[1],+m[2],+m[3],+m[4]):rhythmCubicBezier(.25,.1,.25,1);
+};
+// CSS の時間("0.12s, 0.3s" など)の1つめ・名前の並びから、その名前の時間を ms で
+const rhythmStageCssMs=(list,index=0)=>{const parts=String(list||'').split(',');const v=String(parts[Math.min(index,parts.length-1)]||'').trim();const n=parseFloat(v);return Number.isFinite(n)?(/ms$/.test(v)?n:n*1000):0;};
+const rhythmStageTransitionOf=(cs,prop)=>{
+  const props=String(cs.transitionProperty||'').split(',').map(s=>s.trim());let i=props.indexOf(prop);if(i<0)i=props.indexOf('all');if(i<0)return null;
+  const ms=rhythmStageCssMs(cs.transitionDuration,i);if(!(ms>0))return null;
+  return {ms,ease:rhythmStageCssEase(String(cs.transitionTimingFunction||'').split(/,(?![^(]*\))/)[i]||'ease')};
+};
+// 計算済みの linear-gradient(角度と色の並び)。読めなければ null
+const rhythmStageParseLinear=text=>{
+  const m=/^linear-gradient\((.*)\)$/.exec(String(text||'').trim());if(!m)return null;
+  const parts=[];let depth=0,cur='';for(const ch of m[1]){if(ch==='(')depth++;else if(ch===')')depth--;if(ch===','&&depth===0){parts.push(cur.trim());cur='';}else cur+=ch;}parts.push(cur.trim());
+  let angle=180;const head=parts[0];
+  if(/^-?[\d.]+deg$/.test(head)){angle=parseFloat(head);parts.shift();}
+  else if(/^to /.test(head)){const map={'to top':0,'to right':90,'to bottom':180,'to left':270};if(!(head in map))return null;angle=map[head];parts.shift();}
+  const stops=[];
+  for(const raw of parts){const c=/^(rgba?\([^)]*\)|#[0-9a-fA-F]{3,8}|transparent)\s*(-?[\d.]+%)?$/.exec(raw);if(!c)return null;stops.push({color:c[1],pos:c[2]?parseFloat(c[2])/100:null});}
+  if(stops.length<2)return null;
+  if(stops[0].pos===null)stops[0].pos=0;if(stops[stops.length-1].pos===null)stops[stops.length-1].pos=1;
+  for(let i=1;i<stops.length;i++){if(stops[i].pos!==null){stops[i].pos=Math.max(stops[i].pos,stops[i-1].pos);continue;}let j=i;while(stops[j].pos===null)j++;const a=stops[i-1].pos,b=stops[j].pos;for(let k=i;k<j;k++)stops[k].pos=a+(b-a)*(k-i+1)/(j-i+1);}
+  return {angle,stops};
+};
+// 計算済みの text-shadow("rgba(2, 6, 23, 0.95) 0px 3px 0px, ...")
+const rhythmStageParseTextShadows=text=>{
+  const t=String(text||'').trim();if(!t||t==='none')return [];
+  const out=[];for(const part of t.split(/,(?![^(]*\))/)){const color=(part.match(/rgba?\([^)]*\)|#[0-9a-fA-F]{3,8}/)||['rgb(0, 0, 0)'])[0];const nums=part.replace(color,'').match(/-?[\d.]+px/g)||[];out.push({color,x:parseFloat(nums[0])||0,y:parseFloat(nums[1])||0,blur:parseFloat(nums[2])||0});}
+  return out;
+};
+// 弾みの動きの決まり(CSS の @keyframes を写した表)。[位置, 倍率, 縦のずれ px]。区間ごとに animation-timing-function が掛かる(CSS の決まり)
+const RHYTHM_STAGE_POP_KEYS=Object.freeze({
+  mhRhythmJudgmentPop:[[0,.72,0],[.45,1.16,0],[1,1,0]],
+  mhRhythmJudgmentPopVivid:[[0,.6,6],[.45,1.28,-2],[1,1,0]],
+  mhRhythmComboPop:[[0,1.34,0],[.55,.97,0],[1,1,0]],
+});
+const rhythmStagePopAt=(spec,e)=>{
+  if(!spec||!Number.isFinite(e)||e>=spec.ms)return null;
+  // 押した瞬間は、そのコマの時刻より少し後(入力の処理の中)に印が付くので、e が負になることがある。そのときは動きの最初の形(CSS も始まる前は 0% の形)
+  const p=Math.max(0,e)/spec.ms,k=spec.keys;let i=0;while(i<k.length-2&&p>k[i+1][0])i++;
+  const a=k[i],b=k[i+1],local=b[0]>a[0]?spec.ease((p-a[0])/(b[0]-a[0])):1;
+  return {s:a[1]+(b[1]-a[1])*local,y:a[2]+(b[2]-a[2])*local};
+};
+const RHYTHM_STAGE_HUD=(()=>{
+  const nowMs=()=>typeof performance!=='undefined'&&performance.now?performance.now():0;
+  const SWEEPS={mhRhythmJudgmentSweep:[1,0],mhRhythmJudgmentRainbow:[0,2]},PULSE={mhRhythmComboGlow:.94,mhRhythmComboGlowHot:.96},FRAMES=16;
+  let active=false,gen=0,sp=null,onLost=null,dirty=true,lastRect=null,drawn=0,why='';   // why … 焼けなかった理由(調べる用)
+  const lane=()=>({el:null,key:'',fs:0,fsFrom:0,fsAt:-1e9,popAt:-1e9,small:'',smallKind:'',anchor:null});
+  const st={ground:lane(),sky:lane(),combo:{el:null,value:0,tier:0,prevTier:0,tierAt:-1e9,popAt:-1e9,tickAt:-1e9,tickWeak:false,anchor:null,digits:0}};
+  const canvasOf=(w,h)=>{const c=document.createElement('canvas');c.width=Math.max(1,Math.ceil(w));c.height=Math.max(1,Math.ceil(h));return c;};
+  const strip=name=>String(name||'').split(',')[0].trim().replace(/--b$/,'');
+  const fontOf=cs=>`${cs.fontStyle} ${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
+  const preload=c=>{try{if(typeof RHYTHM_CANVAS_RENDERER!=='undefined'&&RHYTHM_CANVAS_RENDERER.preloadImage)RHYTHM_CANVAS_RENDERER.preloadImage(c);}catch(e){}};
+  // 字を1字ずつ(字の間 ls)置く。x は字の並びの左、y は字の並びの基準線
+  // 字の位置は頭からの幅で決める(1字ずつ測ると字の詰め=カーニングが抜けて、画面の字と幅が合わない。rhythmBakeJudgmentHalos と同じ)
+  const runText=(g,text,x,y,ls)=>{for(let i=0;i<text.length;i++)g.fillText(text[i],x+g.measureText(text.slice(0,i)).width+ls*i,y);};
+  const runWidth=(g,text,ls)=>g.measureText(text).width+ls*text.length;
+  const metricsOf=(g,text)=>{const m=g.measureText(text);const a=Number.isFinite(m.fontBoundingBoxAscent)?m.fontBoundingBoxAscent:m.actualBoundingBoxAscent,d=Number.isFinite(m.fontBoundingBoxDescent)?m.fontBoundingBoxDescent:m.actualBoundingBoxDescent;return Number.isFinite(a)&&Number.isFinite(d)?{a,d}:null;};
+  // 影の重なり(filter の drop-shadow の並び)を、それまでの全部の影として下へ足す(rhythmBakeJudgmentHalos と同じ焼き方)
+  const dropShadows=(target,source,shadows,dpr)=>{
+    if(!shadows.length)return;
+    const W=target.width,H=target.height,acc=canvasOf(W,H),ag=acc.getContext('2d'),sh=canvasOf(W,H),sg=sh.getContext('2d'),far=W+H+1000;
+    ag.drawImage(source,0,0);
+    const halo=canvasOf(W,H),hg=halo.getContext('2d');
+    for(const s of shadows){sg.clearRect(0,0,W,H);sg.shadowColor=s.color;sg.shadowBlur=s.blur*2*dpr;sg.shadowOffsetX=s.x*dpr+far;sg.shadowOffsetY=s.y*dpr;sg.drawImage(acc,-far,0);
+      hg.globalCompositeOperation='destination-over';hg.drawImage(sh,0,0);ag.globalCompositeOperation='destination-over';ag.drawImage(sh,0,0);}
+    target.getContext('2d').drawImage(halo,0,0);
+  };
+  // 判定の字1種を焼く。見本 probe は本物と同じ場所・同じ幅に置いた見えない <b>
+  const bakeJudgment=(probe,text,dpr,judgePops)=>{
+    const cs=getComputedStyle(probe);const anim=strip(cs.animationName),animMs=rhythmStageCssMs(cs.animationDuration);
+    probe.style.animation='none';const cs2=getComputedStyle(probe);
+    const fs=parseFloat(cs2.fontSize)||26,ls=parseFloat(cs2.letterSpacing)||0,font=fontOf(cs2),shadows=rhythmParseDropShadows(cs2.filter);if(!shadows)return null;
+    const range=document.createRange();range.selectNodeContents(probe);const domW=range.getBoundingClientRect().width/(probe.getBoundingClientRect().width/Math.max(1,probe.offsetWidth)||1);
+    const g0=canvasOf(1,1).getContext('2d');g0.font=font;const mt=metricsOf(g0,text);const runW=runWidth(g0,text,ls);
+    if(!mt||!(Math.abs(runW-domW)<=2))return null;
+    const sigma=Math.sqrt(shadows.reduce((s,x)=>s+x.blur*x.blur,0)),off=shadows.reduce((m,x)=>Math.max(m,Math.abs(x.x),Math.abs(x.y)),0),margin=Math.ceil(2.5*sigma+off+2);
+    const cssW=runW+margin*2,cssH=fs+margin*2,W=Math.ceil(cssW*dpr),H=Math.ceil(cssH*dpr),base=margin+(fs-(mt.a+mt.d))/2+mt.a;
+    const glyph=canvasOf(W,H),gg=glyph.getContext('2d');gg.setTransform(dpr,0,0,dpr,0,0);gg.font=font;gg.fillStyle='#000';runText(gg,text,margin,base,ls);
+    const halo=canvasOf(W,H);dropShadows(halo,glyph,shadows,dpr);
+    // 字の色: 背景のグラデーションを字で切り抜いた物(background-clip:text)。背景の箱は <b> の箱(幅いっぱい・高さ=字の大きさ)
+    const lin=rhythmStageParseLinear(cs2.backgroundImage),bw=probe.offsetWidth||runW,bh=probe.offsetHeight||fs;
+    const size=String(cs2.backgroundSize||'').split(/\s+/),sizeX=/%$/.test(size[0])?parseFloat(size[0])/100*bw:/px$/.test(size[0])?parseFloat(size[0]):bw,sizeY=/%$/.test(size[1]||'')?parseFloat(size[1])/100*bh:bh;
+    const posX=String(cs2.backgroundPositionX||'0%').split(',')[0].trim(),pos0=/%$/.test(posX)?parseFloat(posX)/100:0;
+    const sweep=judgePops?null:(SWEEPS[anim]&&animMs>0?SWEEPS[anim]:null);
+    const textLeft=(bw-runW)/2;   // 字は箱の真ん中(text-align:center)
+    const frames=[];const count=sweep?FRAMES:1;
+    for(let f=0;f<count;f++){
+      const c=canvasOf(W,H),g=c.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);g.font=font;
+      if(lin){
+        const p=sweep?sweep[0]+(sweep[1]-sweep[0])*f/count:pos0,ox=(bw-sizeX)*p,a=lin.angle*Math.PI/180,dx=Math.sin(a),dy=-Math.cos(a),L=Math.abs(sizeX*dx)+Math.abs(sizeY*dy);
+        const cx=ox+sizeX/2-textLeft+margin,cy=sizeY/2+margin;
+        const grad=g.createLinearGradient(cx-dx*L/2,cy-dy*L/2,cx+dx*L/2,cy+dy*L/2);for(const s of lin.stops)grad.addColorStop(Math.max(0,Math.min(1,s.pos)),s.color);
+        g.save();g.beginPath();g.rect(ox-textLeft+margin,margin,sizeX,sizeY);g.clip();g.fillStyle=grad;runText(g,text,margin,base,ls);g.restore();
+      }else{g.fillStyle=cs2.color;runText(g,text,margin,base,ls);}
+      frames.push(c);
+    }
+    probe.style.animation='';
+    return {halo,frames,period:sweep?animMs:0,w:cssW,h:cssH,cx:margin+runW/2,cy:margin+fs/2,fs};
+  };
+  // コンボの数字 0〜9 を1枚に並べて焼く(段ごと)。slots があれば桁ごとに(グラデーションの段・虹は桁の位置で色が変わる)
+  const bakeDigits=(spec,dpr,slotXs)=>{
+    const {font,fs,adv,margin,fill,lin,bw,sizeX,pos0,stroke,strokeColor,shadows,drops,mt}=spec;
+    const rows=slotXs?slotXs.length:1,cw=adv+margin*2,ch=fs+margin*2,W=Math.ceil(cw*10*dpr),H=Math.ceil(ch*rows*dpr),base=margin+(fs-(mt.a+mt.d))/2+mt.a;
+    const out=canvasOf(W,H),og=out.getContext('2d');
+    const one=canvasOf(Math.ceil(cw*dpr),Math.ceil(ch*dpr)),g=one.getContext('2d'),tmp=canvasOf(one.width,one.height),tg=tmp.getContext('2d');
+    for(let r=0;r<rows;r++)for(let d=0;d<10;d++){
+      const ch_=String(d);g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,one.width,one.height);tg.setTransform(1,0,0,1,0,0);tg.clearRect(0,0,tmp.width,tmp.height);
+      tg.setTransform(dpr,0,0,dpr,0,0);tg.font=font;tg.textBaseline='alphabetic';const x=margin+(adv-tg.measureText(ch_).width)/2;   // 等幅の数字(tabular-nums)の箱の真ん中に置く
+      // 単色の字: paint-order:stroke fill(ふちの外側半分だけが見える)。グラデーションの字(background-clip:text・字の色は透明)は、背景の上にふちが丸ごと乗る
+      const strokeNow=()=>{if(stroke>0){tg.lineWidth=stroke;tg.lineJoin='round';tg.strokeStyle=strokeColor;tg.strokeText(ch_,x,base);}};
+      if(!lin)strokeNow();
+      if(lin){const sx=slotXs?slotXs[r]:0,ox=(bw-sizeX)*pos0,a=lin.angle*Math.PI/180,dx=Math.sin(a),L=Math.abs(sizeX*dx)+Math.abs(fs*Math.cos(a)),cx=ox+sizeX/2-sx+margin,cy=fs/2+margin;
+        const grad=tg.createLinearGradient(cx-dx*L/2,cy+Math.cos(a)*L/2,cx+dx*L/2,cy-Math.cos(a)*L/2);for(const s of lin.stops)grad.addColorStop(Math.max(0,Math.min(1,s.pos)),s.color);tg.fillStyle=grad;}
+      else tg.fillStyle=fill;
+      // グラデーションの字は、背景がふちの範囲まで敷かれる(background-clip:text の切り抜きはふち込み)。ふちの範囲にも同じ色を塗ってから、半透明の暗いふちを重ねる
+      if(lin&&stroke>0){tg.lineWidth=stroke;tg.lineJoin='round';tg.strokeStyle=tg.fillStyle;tg.strokeText(ch_,x,base);}
+      tg.fillText(ch_,x,base);
+      if(lin)strokeNow();
+      // text-shadow は字(ふち込み)の下へ
+      for(let i=shadows.length-1;i>=0;i--){const s=shadows[i];g.save();g.shadowColor=s.color;g.shadowBlur=s.blur*dpr;g.shadowOffsetX=s.x*dpr+10000;g.shadowOffsetY=s.y*dpr;g.drawImage(tmp,-10000,0);g.restore();}
+      g.drawImage(tmp,0,0);
+      if(drops&&drops.length){const keep=canvasOf(one.width,one.height);keep.getContext('2d').drawImage(one,0,0);g.clearRect(0,0,one.width,one.height);dropShadows(one,keep,drops,dpr);g.drawImage(keep,0,0);}
+      og.drawImage(one,Math.round(d*cw*dpr),Math.round(r*ch*dpr));
+    }
+    return {canvas:out,cw,ch,rows,dpr};
+  };
+  const comboSpecOf=(box,num,dpr)=>{
+    const bcs=getComputedStyle(box);const pulseName=strip(bcs.animationName),pulseMs=rhythmStageCssMs(bcs.animationDuration),pulseEase=rhythmStageCssEase(bcs.animationTimingFunction);
+    const cs=getComputedStyle(num);const popName=strip(cs.animationName),popMs=rhythmStageCssMs(cs.animationDuration),popEase=rhythmStageCssEase(cs.animationTimingFunction);
+    box.style.animation='none';num.style.animation='none';num.style.transition='none';
+    const b2=getComputedStyle(box),c2=getComputedStyle(num);
+    const fs=parseFloat(c2.fontSize)||40,font=fontOf(c2),g0=canvasOf(1,1).getContext('2d');g0.font=font;const mt=metricsOf(g0,'0123456789');if(!mt)return null;
+    const range=document.createRange();range.selectNodeContents(num);const k=num.getBoundingClientRect().width/Math.max(1,num.offsetWidth)||1,adv=range.getBoundingClientRect().width/k/10;
+    const tr=String(c2.transform||'none'),mm=/matrix\(\s*([-\d.e]+)/.exec(tr),scale=mm?parseFloat(mm[1]):1;
+    const org=String(c2.transformOrigin||'').split(/\s+/).map(parseFloat),bw0=num.offsetWidth||1,bh0=num.offsetHeight||fs;
+    const stroke=parseFloat(c2.webkitTextStrokeWidth||c2.getPropertyValue('-webkit-text-stroke-width'))||0,strokeColor=c2.webkitTextStrokeColor||c2.getPropertyValue('-webkit-text-stroke-color')||'rgba(0,0,0,0)';
+    const shadows=rhythmStageParseTextShadows(c2.textShadow),drops=rhythmParseDropShadows(c2.filter);if(!drops)return null;
+    const lin=rhythmStageParseLinear(c2.backgroundImage);const size=String(c2.backgroundSize||'').split(/\s+/);const posX=String(c2.backgroundPositionX||'0%').split(',')[0].trim();
+    const fill=lin?null:c2.color;
+    const off=Math.max(0,...shadows.map(s=>Math.abs(s.x)+Math.abs(s.y)+s.blur),...drops.map(s=>Math.abs(s.x)+Math.abs(s.y)+2.5*s.blur));
+    const spec={font,fs,adv,mt,margin:Math.ceil(off+stroke+2),fill,lin,sizePct:/%$/.test(size[0])?parseFloat(size[0])/100:1,pos0:/%$/.test(posX)?parseFloat(posX)/100:0,stroke,strokeColor,shadows,drops,
+      scale,raw:parseFloat(c2.getPropertyValue('--mh-combo-scale'))||1,ox:Number.isFinite(org[0])?org[0]/bw0:.5,oy:Number.isFinite(org[1])?org[1]/bh0:.5,
+      base:parseFloat(b2.opacity),pulse:PULSE[pulseName]&&pulseMs>0?{low:PULSE[pulseName],ms:pulseMs,ease:pulseEase}:null,
+      pop:RHYTHM_STAGE_POP_KEYS[popName]&&popMs>0?{keys:RHYTHM_STAGE_POP_KEYS[popName],ms:popMs,ease:popEase}:null,
+      tScale:rhythmStageTransitionOf(c2,'transform'),tColor:rhythmStageTransitionOf(c2,'color')};
+    if(!Number.isFinite(spec.base))spec.base=1;
+    box.style.animation='';num.style.animation='';num.style.transition='';
+    return spec;
+  };
+  // 演奏の前に焼く。opts: {area, display, judgmentClass, smallClassFast, smallClassSlow, judgePops, comboPops, combo:{pos,wide,size,opacity,scaleOf}, dpr, lost}
+  const prepare=async opts=>{
+    const my=++gen;deactivate();
+    try{if(document.fonts&&document.fonts.ready)await document.fonts.ready;}catch(e){}
+    if(my!==gen)return false;
+    const {area,display}=opts;if(!area||!display||!area.isConnected){why='no-area';return false;}
+    const dpr=Math.max(1,Math.min(Number(opts.dpr)||2,Number(window.devicePixelRatio)||1));
+    const made={judge:{},small:null,smallCache:new Map(),combo:{},dpr,judgePops:!!opts.judgePops};
+    const host=document.createElement('div');host.setAttribute('aria-hidden','true');host.style.cssText='position:absolute;left:0;right:0;bottom:0;visibility:hidden;pointer-events:none';display.appendChild(host);
+    try{
+      const mk=(judgment,precise,pop)=>{const b=document.createElement('b');b.className=opts.judgmentClass;b.setAttribute('data-rhythm-judgment-text','');b.dataset.judgment=judgment;b.dataset.judgmentPrecise=precise;if(pop)b.dataset.rhythmJudgmentPop='1';b.textContent=judgment;b.style.cssText='position:absolute;left:0;right:0;top:0;transition:none';host.appendChild(b);return b;};
+      const empty=mk('','',false);made.baseFs=parseFloat(getComputedStyle(empty).fontSize)||26;empty.remove();
+      for(const [judgment,precise] of RHYTHM_HALO_KEYS){
+        const probe=mk(judgment,precise,opts.judgePops);
+        const cs=getComputedStyle(probe);const popName=strip(cs.animationName),popMs=rhythmStageCssMs(cs.animationDuration),popEase=rhythmStageCssEase(cs.animationTimingFunction);
+        probe.style.transition='';const sizeT=rhythmStageTransitionOf(getComputedStyle(probe),'font-size');probe.style.transition='none';
+        const sprite=bakeJudgment(probe,judgment,dpr,opts.judgePops);probe.remove();
+        if(!sprite){why=`judge:${judgment}${precise}`;return false;}
+        sprite.pop=opts.judgePops&&RHYTHM_STAGE_POP_KEYS[popName]&&popMs>0?{keys:RHYTHM_STAGE_POP_KEYS[popName],ms:popMs,ease:popEase}:null;sprite.sizeT=sizeT;
+        made.judge[`${judgment}|${precise}`]=sprite;
+      }
+      // FAST/SLOW の字(text-xs・字の間 .24em・色はクラスの色)。中身(「FAST 12ms」など)は出たときに焼いて覚える
+      const sm=document.createElement('small');sm.className=opts.smallClassFast;sm.textContent='FAST';sm.style.cssText='position:absolute;left:0;right:0;top:0';host.appendChild(sm);
+      const scs=getComputedStyle(sm);made.small={font:fontOf(scs),fs:parseFloat(scs.fontSize)||12,ls:parseFloat(scs.letterSpacing)||0,lh:parseFloat(scs.lineHeight)||16,FAST:scs.color};
+      sm.className=opts.smallClassSlow;made.small.SLOW=getComputedStyle(sm).color;sm.remove();
+      // コンボ: 本物と同じ印・設定の見えない箱を、演奏エリアに置いて段ごとに読む
+      if(opts.combo){
+        const c=opts.combo;
+        for(let tier=0;tier<=7;tier++){   // 段0 … 10コンボ未満
+          const box=document.createElement('div');box.setAttribute('data-rhythm-combo-box','');box.dataset.comboTier=String(tier);box.dataset.comboPos=c.pos;box.dataset.comboWide=c.wide?'1':'';
+          box.className='pointer-events-none absolute z-[2] text-center';box.style.setProperty('--mh-combo-opacity',String(c.opacity));box.style.visibility='hidden';
+          const num=document.createElement('b');num.setAttribute('data-rhythm-combo','');num.dataset.comboTier=String(tier);if(opts.comboPops)num.dataset.rhythmComboPop='1';
+          num.className='block font-black leading-none tabular-nums text-white';num.style.setProperty('--mh-combo-scale',String(c.scaleOf(tier)));num.style.setProperty('--mh-combo-size',String(c.size));num.textContent='0123456789';
+          box.appendChild(num);area.appendChild(box);
+          let spec=null;try{spec=comboSpecOf(box,num,dpr);}finally{box.remove();}
+          if(!spec){why=`combo:${tier}`;return false;}
+          spec.atlas=spec.lin?null:bakeDigits(spec,dpr,null);spec.slotAtlas=null;
+          made.combo[tier]=spec;
+        }
+      }
+    }catch(e){why=`error:${e&&e.message}`;return false;}finally{host.remove();}
+    if(my!==gen)return false;
+    for(const s of Object.values(made.judge)){preload(s.halo);s.frames.forEach(preload);}
+    for(const s of Object.values(made.combo))if(s.atlas)preload(s.atlas.canvas);
+    sp=made;onLost=typeof opts.lost==='function'?opts.lost:null;active=true;dirty=true;lastRect=null;drawn=0;
+    return true;
+  };
+  const deactivate=()=>{active=false;sp=null;st.ground=lane();st.sky=lane();const el=st.combo.el;st.combo={el,value:0,tier:0,prevTier:0,tierAt:-1e9,popAt:-1e9,tickAt:-1e9,tickWeak:false,anchor:null,digits:0};};
+  const smallSprite=(text,kind)=>{
+    if(!sp||!sp.small||!text)return null;const key=`${kind}|${text}`;let s=sp.smallCache.get(key);if(s)return s;
+    const m=sp.small,g0=canvasOf(1,1).getContext('2d');g0.font=m.font;const mt=metricsOf(g0,text);if(!mt)return null;
+    const runW=runWidth(g0,text,m.ls),margin=2,W=Math.ceil((runW+margin*2)*sp.dpr),H=Math.ceil((m.lh+margin*2)*sp.dpr),c=canvasOf(W,H),g=c.getContext('2d');
+    g.setTransform(sp.dpr,0,0,sp.dpr,0,0);g.font=m.font;g.fillStyle=m[kind]||'#fff';runText(g,text,margin,margin+(m.lh-(mt.a+mt.d))/2+mt.a,m.ls);
+    s={canvas:c,w:runW+margin*2,h:m.lh+margin*2,cx:margin+runW/2,cy:margin+m.lh/2};
+    if(sp.smallCache.size>48)sp.smallCache.clear();sp.smallCache.set(key,s);preload(c);return s;
+  };
+  // 置き場所を測る(変わったときだけ)。rect は板(演奏エリア)の箱
+  const measure=rect=>{
+    const R=el=>RHYTHM_VIEW_ROTATION.rectOf(el);
+    for(const name of ['ground','sky']){const L=st[name];L.anchor=null;const el=L.el;if(!el||!el.isConnected)continue;
+      const display=el.parentElement,small=el.nextElementSibling;if(!display||!small)continue;
+      const d=R(display),t=R(el),s=R(small),k=display.offsetHeight>0?d.height/display.offsetHeight:1;
+      L.anchor={cx:d.left+d.width/2-rect.left,bottom:t.bottom-rect.top,k,sx:s.left+s.width/2-rect.left,sy:s.top+s.height/2-rect.top,alpha:Number(getComputedStyle(display).opacity)};
+      if(!Number.isFinite(L.anchor.alpha))L.anchor.alpha=1;}
+    const C=st.combo;C.anchor=null;
+    if(C.el&&C.el.isConnected&&C.value>0&&sp&&sp.combo[C.tier]){const r=R(C.el);C.anchor={left:r.left-rect.left,top:r.top-rect.top,w:r.width,h:r.height,center:C.el.closest('[data-rhythm-combo-box]')?.dataset.comboPos==='CENTER'};}
+    dirty=false;lastRect=rect;
+  };
+  // 段の虹・グラデーションの段は、桁の位置で色が変わるので、桁数が変わったときに焼く
+  const slotAtlas=(spec,digits,w)=>{
+    const key=`${digits}|${Math.round(w)}`;if(spec.slotAtlas&&spec.slotAtlas.key===key)return spec.slotAtlas;
+    const bw=w,sizeX=bw*spec.sizePct,left=(bw-digits*spec.adv)/2,slots=Array.from({length:digits},(_,i)=>left+i*spec.adv);
+    const a=bakeDigits({...spec,bw,sizeX},sp.dpr,slots);a.key=key;spec.slotAtlas=a;preload(a.canvas);return a;
+  };
+  const drawJudgment=(ctx,dpr,L,t)=>{
+    const A=L.anchor;if(!A||!L.key||!L.el||!L.el.isConnected)return;const s=sp.judge[L.key];if(!s)return;   // 部品が外れたら(空中の判定線が無くなったなど)描かない
+    let fs=s.fs;if(s.sizeT&&t-L.fsAt<s.sizeT.ms)fs=L.fsFrom+(s.fs-L.fsFrom)*s.sizeT.ease(Math.max(0,(t-L.fsAt)/s.sizeT.ms));
+    const pop=rhythmStagePopAt(s.pop,t-L.popAt)||{s:1,y:0};
+    const k=A.k,scale=k*(fs/s.fs)*pop.s,cx=A.cx,cy=A.bottom-k*fs/2+k*pop.y*pop.s;
+    ctx.globalAlpha=A.alpha;ctx.setTransform(dpr*scale,0,0,dpr*scale,dpr*cx,dpr*cy);
+    ctx.drawImage(s.halo,-s.cx,-s.cy,s.w,s.h);
+    const frame=s.period>0?s.frames[Math.floor(((t%s.period)+s.period)%s.period/s.period*s.frames.length)%s.frames.length]:s.frames[0];
+    ctx.drawImage(frame,-s.cx,-s.cy,s.w,s.h);drawn++;
+    if(L.small){const m=smallSprite(L.small,L.smallKind);if(m){ctx.setTransform(dpr*k,0,0,dpr*k,dpr*A.sx,dpr*A.sy);ctx.drawImage(m.canvas,-m.cx,-m.cy,m.w,m.h);}}
+  };
+  const drawCombo=(ctx,dpr,t)=>{
+    const C=st.combo,A=C.anchor;if(!A||!C.value)return;const spec=sp.combo[C.tier];if(!spec)return;
+    const text=String(C.value),n=text.length;
+    // 濃さ: 段の濃さ×設定(箱の opacity)。段5〜7は脈打つ
+    let alpha=spec.base;if(spec.pulse){const p=((t-C.tierAt)%spec.pulse.ms+spec.pulse.ms)%spec.pulse.ms/spec.pulse.ms,local=p<.5?p/.5:(1-p)/.5;alpha=spec.base*(spec.pulse.low+(1-spec.pulse.low)*spec.pulse.ease(local));}   // 0%・100% が低い濃さ、50% が段の濃さ
+    // 大きさ: 段が変わった直後の切り替え(transition) > 押せている帯の刻み(Web Animations) > 弾み(CSS animation) > 段の倍率
+    let scale=spec.scale;const prev=sp.combo[C.prevTier];
+    const tw=spec.tScale&&prev&&t-C.tierAt<spec.tScale.ms?spec.tScale:null;
+    let bright=0;
+    if(tw)scale=prev.scale+(spec.scale-prev.scale)*tw.ease(Math.max(0,(t-C.tierAt)/tw.ms));
+    else{const te=t-C.tickAt,tms=C.tickWeak?160:240;
+      if(te>-50&&te<tms){const p=rhythmStageEaseOut(Math.max(0,te)/tms),o=C.tickWeak?.25:.22,peak=C.tickWeak?1.12:1.28,u=p<o?p/o:(1-p)/(1-o);scale=1+(peak-1)*u;if(!C.tickWeak)bright=.9*u;}
+      else{const pop=rhythmStagePopAt(spec.pop,t-C.popAt);if(pop)scale=spec.raw*pop.s;}}
+    const ox=A.left+A.w*spec.ox,oy=A.top+A.h*spec.oy,cx=A.left+A.w/2,cy=A.top+A.h/2,runLeft=cx-n*spec.adv/2;
+    const paint=(sp2,a)=>{
+      const atlas=sp2.lin?slotAtlas(sp2,n,A.w):sp2.atlas;if(!atlas)return;
+      ctx.globalAlpha=Math.max(0,Math.min(1,a));ctx.setTransform(dpr*scale,0,0,dpr*scale,dpr*(ox-(ox-runLeft)*scale),dpr*(oy-(oy-cy)*scale));
+      for(let i=0;i<n;i++){const d=text.charCodeAt(i)-48;if(d<0||d>9)continue;const row=sp2.lin?i:0;
+        ctx.drawImage(atlas.canvas,Math.round(d*atlas.cw*atlas.dpr),Math.round(row*atlas.ch*atlas.dpr),Math.round(atlas.cw*atlas.dpr),Math.round(atlas.ch*atlas.dpr),i*sp2.adv-sp2.margin,-sp2.fs/2-sp2.margin,atlas.cw,atlas.ch);}
+    };
+    const cw=spec.tColor&&prev&&prev!==spec&&t-C.tierAt<spec.tColor.ms?spec.tColor.ease(Math.max(0,(t-C.tierAt)/spec.tColor.ms)):1;
+    if(cw<1)paint(prev,alpha*(1-cw));
+    paint(spec,alpha*cw);
+    if(bright>0){const keep=ctx.globalCompositeOperation;ctx.globalCompositeOperation='lighter';paint(spec,alpha*bright);ctx.globalCompositeOperation=keep;}
+    drawn++;
+  };
+  return {
+    get active(){return active;},
+    get drawn(){return drawn;},
+    prepare,
+    stop(){gen++;deactivate();onLost=null;},
+    dirty(){dirty=true;},
+    // 判定の字(sky … 空中の判定線の上の字)。judgment が空なら消す。small … FAST/SLOW の字(空なら出さない)・kind … 'FAST' / 'SLOW'
+    judgment(el,sky,judgment,precise,small,kind){
+      const L=sky?st.sky:st.ground;if(L.el!==el){L.el=el;dirty=true;}
+      const key=judgment?`${judgment}|${precise?'1':''}`:'';
+      if(key!==L.key){const t=nowMs(),prev=L.key&&sp?sp.judge[L.key]:null,next=key&&sp?sp.judge[key]:null;
+        // 大きさの切り替え: いま見えている大きさから(前が空なら判定の無いときの大きさから)
+        let cur=sp?sp.baseFs:26;if(prev){cur=prev.fs;if(prev.sizeT&&t-L.fsAt<prev.sizeT.ms)cur=L.fsFrom+(prev.fs-L.fsFrom)*prev.sizeT.ease(Math.max(0,(t-L.fsAt)/prev.sizeT.ms));}
+        if(next){L.fsFrom=cur;L.fsAt=t;}L.key=key;}
+      L.small=small||'';L.smallKind=kind||'';
+    },
+    pop(sky){(sky?st.sky:st.ground).popAt=nowMs();},
+    combo(el,value,tier){const C=st.combo;if(C.el!==el){C.el=el;dirty=true;}const v=Number(value)||0,n=v?String(v).length:0;if(n!==C.digits){C.digits=n;dirty=true;}C.value=v;
+      const tr=Number(tier)||0;if(tr!==C.tier){C.prevTier=C.tier;C.tier=tr;C.tierAt=nowMs();dirty=true;}},
+    comboPop(){st.combo.popAt=nowMs();},
+    tick(weak){const C=st.combo;C.tickAt=nowMs();C.tickWeak=!!weak;},
+    // layer: 'under' … ノーツより先(真ん中のコンボ。前の描き方でもノーツの下)/ 'over' … ノーツの後(判定の字・端のコンボ)
+    draw(frameNowMs,layer,rect){
+      if(!active||!sp||!rect)return;
+      if(typeof RHYTHM_STAGE_CANVAS!=='undefined'&&!RHYTHM_STAGE_CANVAS.on){const lost=onLost;deactivate();if(lost)try{lost();}catch(e){}return;}
+      const renderer=typeof RHYTHM_CANVAS_RENDERER!=='undefined'?RHYTHM_CANVAS_RENDERER:null,stage=renderer&&typeof renderer.stageCtx==='function'?renderer.stageCtx():null;
+      if(!stage||!stage.ctx)return;
+      if(dirty||rect!==lastRect)measure(rect);
+      const ctx=stage.ctx,dpr=stage.dpr,t=Math.max(Number(frameNowMs)||0,0);
+      ctx.save();
+      try{
+        const C=st.combo;
+        if(layer==='under'){if(C.anchor&&C.anchor.center)drawCombo(ctx,dpr,t);}
+        else{if(C.anchor&&!C.anchor.center)drawCombo(ctx,dpr,t);drawJudgment(ctx,dpr,st.ground,t);drawJudgment(ctx,dpr,st.sky,t);}
+      }finally{ctx.globalAlpha=1;ctx.restore();}
+    },
+    debug(){const cs=sp&&sp.combo[st.combo.tier];return {spec:cs?{stroke:cs.stroke,strokeColor:cs.strokeColor,lin:!!cs.lin,adv:cs.adv,scale:cs.scale,raw:cs.raw,ox:cs.ox,oy:cs.oy,margin:cs.margin,fs:cs.fs,base:cs.base,pop:!!cs.pop,pulse:!!cs.pulse}:null,active,why,drawn,ground:st.ground.key.split('|')[0],sky:st.sky.key.split('|')[0],combo:st.combo.value,tier:st.combo.tier,anchors:{ground:st.ground.anchor,sky:st.sky.anchor,combo:st.combo.anchor}};},
+  };
+})();
+if(typeof window!=='undefined')window.RHYTHM_STAGE_HUD_DEBUG=()=>RHYTHM_STAGE_HUD.debug();
+
 // ---- part: 30-rhythm-play.jsx ----
 // ============================================================================
 // 振動(ハプティクス)
@@ -28597,13 +28925,20 @@ const useRhythmHud=hud=>React.useSyncExternalStore(hud.subscribe,hud.get);
 const useRhythmHudPick=(hud,pick)=>React.useSyncExternalStore(hud.subscribe,()=>pick(hud.get()));
 // コンボの横の FC / AM の印に要るのは「BAD・MISS があるか」「EXCELLENT・GREAT・GOOD があるか」だけ
 const rhythmHudCountsState=c=>{if(!c)return '';if((Number(c.BAD)||0)+(Number(c.MISS)||0)>0)return 'broken';return (Number(c.EXCELLENT)||0)+(Number(c.GREAT)||0)+(Number(c.GOOD)||0)>0?'FC':'AM';};
-const RhythmHudScore=({hud,maxScore,bestScore,rankFx=true})=>{const score=useRhythmHudPick(hud,h=>h.score);
-  const rankNextId=rhythmNextRankId(score,maxScore);const rankNextLabel=rankNextId?`→${rankNextId}`:'★MAX';
+// 2026-12-06 社長の選択「案B」(台帳 r1205-070 追記3): 左上を2段にまとめる(ランクの輪+点数 / 難易度・Lv.・曲名)。
+// ランクの帯と「→F」・BEST は外した(ランクは輪の字で分かる・BEST は結果で見せる)。
+// 点数は押すたびに変わるので、コンボと同じく部品を描き直さずに字だけ直接書く(rhythmHudSetText)。React が描き直すのはランク・100万点の境目が変わったときだけ。
+// 字の影はにじむ影をやめ、下のべた影(塗り直しの軽い形)にした。maxScore・bestScore は呼ぶ側の形を変えないため受け取るだけ
+const rhythmHudScoreSize=big=>big?'clamp(18px,5.4cqw,22px)':'clamp(20px,6.2cqw,24px)';
+const RhythmHudScore=({hud,maxScore,bestScore,rankFx=true})=>{const rank=useRhythmHudPick(hud,h=>rhythmRankForScore(h.score)),big=useRhythmHudPick(hud,h=>h.score>=1000000);
   // S 以上のランクに上がった瞬間(2026-09-29・参考動画から)。ランクの丸が弾み、光の輪が広がって「S RANK!」が少しだけ出る。
   // 上がったときだけ(やり直しでスコアが0へ戻ったときは光らない)。Web Animations の transform と opacity だけ。
   // 演出量「最小」・軽量モードでは出さない(rankFx)。スコア・ランクの決め方には触らない
-  const rank=rhythmRankForScore(score);
-  const rankBadgeRef=useRef(null),rankRingRef=useRef(null),rankPopRef=useRef(null),rankSeenRef=useRef(rank);
+  const rankBadgeRef=useRef(null),rankRingRef=useRef(null),rankPopRef=useRef(null),rankSeenRef=useRef(rank),scoreRef=useRef(null);
+  const writeScore=useCallback(()=>{const el=scoreRef.current;if(!el)return;const text=Number(hud.get().score||0).toLocaleString();if(el._mhText!==text){rhythmHudSetText(el,text);el._mhText=text;}},[hud]);
+  const setScoreRef=useCallback(el=>{scoreRef.current=el;if(el)writeScore();},[writeScore]);
+  React.useLayoutEffect(()=>hud.subscribe(writeScore),[hud,writeScore]);
+  React.useLayoutEffect(()=>{writeScore();});
   useEffect(()=>{const prev=rankSeenRef.current;rankSeenRef.current=rank;if(!rankFx||prev===rank)return;
     const order=id=>RHYTHM_RANKS.findIndex(item=>item.id===id);if(!(order(rank)>=0&&order(rank)<order(prev)&&order(rank)<=order('S')))return;
     try{const badge=rankBadgeRef.current,ring=rankRingRef.current,pop=rankPopRef.current;
@@ -28611,28 +28946,32 @@ const RhythmHudScore=({hud,maxScore,bestScore,rankFx=true})=>{const score=useRhy
       if(ring&&typeof ring.animate==='function')ring.animate([{opacity:1,transform:'scale(.8)'},{opacity:0,transform:'scale(2.4)'}],{duration:760,easing:'ease-out'});
       if(pop&&typeof pop.animate==='function'){pop.textContent=`${rank} RANK!`;pop.animate([{opacity:0,transform:'translateY(4px) scale(.7)'},{opacity:1,transform:'translateY(0) scale(1.1)',offset:.18},{opacity:1,transform:'translateY(0) scale(1)',offset:.75},{opacity:0,transform:'translateY(-6px) scale(1)'}],{duration:1500,easing:'ease-out'});}
     }catch(_){}},[rank,rankFx]);
-  return <div className="flex items-center gap-1.5"><div ref={rankBadgeRef} className={`relative flex h-8 w-8 shrink-0 items-center justify-center rounded-full border-2 border-current bg-slate-950/85 landscape:h-7 landscape:w-7 ${RHYTHM_RANK_COLORS[rank]}`} style={{boxShadow:'0 0 8px rgba(103,232,249,.35)'}}><b data-rhythm-rank className="text-sm font-black leading-none" style={{textShadow:'0 1px 4px rgba(2,6,23,.92)'}}>{rank}</b>{rankFx&&<><i ref={rankRingRef} data-rhythm-rank-ring aria-hidden="true" style={{position:'absolute',inset:-3,borderRadius:'9999px',border:'2px solid currentColor',boxShadow:'0 0 12px currentColor',opacity:0,pointerEvents:'none'}}/><b ref={rankPopRef} data-rhythm-rank-pop aria-hidden="true" style={{position:'absolute',left:-2,top:'100%',marginTop:2,zIndex:2,whiteSpace:'nowrap',fontSize:11,fontWeight:900,fontStyle:'italic',lineHeight:1,padding:'2px 6px',borderRadius:9999,background:'rgba(2,6,23,.88)',boxShadow:'0 0 10px currentColor',textShadow:'0 0 6px currentColor',opacity:0,pointerEvents:'none'}}/></>}</div><div className="min-w-0 landscape:min-w-0"><div className="flex items-center gap-0.5 landscape:hidden"><div data-rhythm-rank-gauge className="relative h-1.5 w-14 overflow-hidden rounded-full border border-white/25 bg-slate-950/80"><i aria-hidden="true" className="absolute inset-y-0 left-0 rounded-full bg-gradient-to-r from-cyan-300 to-fuchsia-300" style={{width:`${rhythmRankProgress(score)}%`}}/></div><b data-rhythm-rank-next className="shrink-0 text-[9px] font-black leading-none text-slate-300">{rankNextLabel}</b></div>{/* スコアは100万点を超えると、320幅の左上(約74px)に「1,050,000」がぎりぎりなので少し小さく(2026-10-29)。このコメントを style の中に書くと、横向きHUDの検査が読み取れなくなる */}<b data-rhythm-score className="mt-0.5 block font-black leading-none tabular-nums landscape:mt-0" style={{fontSize:score>=1000000?'min(18px,4cqw)':'min(18px,4.6cqw)',textShadow:'0 1px 6px rgba(2,6,23,.96)'}}>{score.toLocaleString()}</b><small className="mt-0.5 block text-[9px] font-bold leading-none text-slate-300 landscape:hidden" style={{textShadow:'0 1px 4px rgba(2,6,23,.92)'}}>BEST {Number(bestScore||0).toLocaleString()}</small></div></div>;};
+  return <div className="flex items-center gap-1.5"><div ref={rankBadgeRef} data-rhythm-rank-badge className={`relative flex h-9 w-9 shrink-0 items-center justify-center rounded-full border-2 border-current bg-slate-950/85 landscape:h-8 landscape:w-8 ${RHYTHM_RANK_COLORS[rank]}`} style={{boxShadow:'0 2px 0 rgba(2,6,23,.9)'}}><b data-rhythm-rank className="text-base font-black leading-none">{rank}</b>{rankFx&&<><i ref={rankRingRef} data-rhythm-rank-ring aria-hidden="true" style={{position:'absolute',inset:-3,borderRadius:'9999px',border:'2px solid currentColor',boxShadow:'0 0 12px currentColor',opacity:0,pointerEvents:'none'}}/><b ref={rankPopRef} data-rhythm-rank-pop aria-hidden="true" style={{position:'absolute',left:-2,top:'100%',marginTop:2,zIndex:2,whiteSpace:'nowrap',fontSize:11,fontWeight:900,fontStyle:'italic',lineHeight:1,padding:'2px 6px',borderRadius:9999,background:'rgba(2,6,23,.88)',boxShadow:'0 0 10px currentColor',textShadow:'0 0 6px currentColor',opacity:0,pointerEvents:'none'}}/></>}</div>{/* 点数は100万点を超えると、320幅の左上に「1,050,000」がぎりぎりなので少し小さく(2026-10-29)。このコメントを style の中に書くと、横向きHUDの検査が読み取れなくなる */}<b ref={setScoreRef} data-rhythm-score className="block min-w-0 font-black leading-none tabular-nums" style={{fontSize:rhythmHudScoreSize(big),letterSpacing:'.01em',textShadow:'0 2px 0 rgba(2,6,23,.9)'}}/></div>;};
 // フルコンボ・オールマーベラスが続いているか(comboStatus)。AM=ここまで全部MARVELOUS / FC=ここまでBAD・MISSなし / 空=切れた。アシストモードでは出さない
 // 2026-11-28 台帳 r1128-071(社長「質を下げずに軽く」): コンボの数は押すたびに変わるので、部品を描き直さずに文字だけ直接書く。
 // React が描き直すのは、出す・出さない(0 になった)・段(tier)・FC/AM の印が変わったときだけ。出来上がる画面の中身は前と同じ
-const RhythmHudCombo=({hud,settings,assistOn,comboPosition,isLandscape,comboRef,comboRingRef})=>{const comboOn=useRhythmHudPick(hud,h=>h.combo>0),comboTier=useRhythmHudPick(hud,h=>h.combo>0?rhythmComboTier(h.combo):0),countsState=useRhythmHudPick(hud,h=>rhythmHudCountsState(h.counts));
+const RhythmHudCombo=({hud,settings,assistOn,comboPosition,isLandscape,comboRef,comboRingRef,stageOk=false})=>{const comboOn=useRhythmHudPick(hud,h=>h.combo>0),comboTier=useRhythmHudPick(hud,h=>h.combo>0?rhythmComboTier(h.combo):0),countsState=useRhythmHudPick(hud,h=>rhythmHudCountsState(h.counts));
   const numRef=useRef(null);
-  const writeNum=useCallback(()=>{const el=numRef.current;if(!el)return;const text=String(hud.get().combo);if(el._mhText!==text){rhythmHudSetText(el,text);el._mhText=text;}},[hud]);
-  const setNumRef=useCallback(el=>{numRef.current=el;if(typeof comboRef==='function')comboRef(el);else if(comboRef)comboRef.current=el;if(el)writeNum();},[comboRef,writeNum]);
+  // 板で描いているとき(RHYTHM_STAGE_HUD・2026-12-06 案B)は、同じ桁数の透明な字だけを置き(箱の大きさ・COMBO の字の位置を前と同じにするため)、桁が変わったときだけ書く
+  const writeNum=useCallback(()=>{const el=numRef.current;if(!el)return;const v=Number(hud.get().combo)||0,stage=stageOk&&RHYTHM_STAGE_HUD.active;
+    if(el._mhStage!==stage){if(stage)el.setAttribute('data-stage-hud','1');else el.removeAttribute('data-stage-hud');el._mhStage=stage;}
+    const text=stage?(v>0?'0'.repeat(String(v).length):''):String(v);if(el._mhText!==text){rhythmHudSetText(el,text);el._mhText=text;}
+    if(stage)RHYTHM_STAGE_HUD.combo(el,v,v>0?rhythmComboTier(v):0);},[hud,stageOk]);
+  const setNumRef=useCallback(el=>{numRef.current=el;if(typeof comboRef==='function')comboRef(el);else if(comboRef)comboRef.current=el;if(el)writeNum();else if(stageOk&&RHYTHM_STAGE_HUD.active)RHYTHM_STAGE_HUD.combo(null,0,0);},[comboRef,writeNum,stageOk]);
   React.useLayoutEffect(()=>hud.subscribe(writeNum),[hud,writeNum]);
-  React.useLayoutEffect(()=>{writeNum();});
+  React.useLayoutEffect(()=>{writeNum();if(stageOk)RHYTHM_STAGE_HUD.dirty();});
   if(settings.comboDisplay===false||!comboOn)return null;
   const comboStatus=settings.comboStatusDisplay===false||assistOn||!countsState||countsState==='broken'?'':countsState;
   return <div data-rhythm-combo-box data-combo-status={comboStatus} data-combo-tier={String(comboTier)} data-combo-pos={comboPosition} data-combo-wide={isLandscape?'1':''} aria-hidden="true" style={{'--mh-combo-opacity':rhythmFiniteInRange(settings.comboOpacity,RHYTHM_COMBO_OPACITY_MIN,RHYTHM_COMBO_OPACITY_MAX,100)/100}} className="pointer-events-none absolute z-[2] text-center"><b ref={setNumRef} data-rhythm-combo data-combo-tier={String(comboTier)} className="block font-black leading-none tabular-nums text-white" style={{'--mh-combo-scale':rhythmComboTierScale(comboTier),'--mh-combo-size':rhythmFiniteInRange(settings.comboSize,RHYTHM_COMBO_SIZE_MIN,RHYTHM_COMBO_SIZE_MAX,100)/100}}/>{settings.comboMilestoneFx===true&&<i ref={comboRingRef} data-rhythm-combo-ring aria-hidden="true"/>}<span data-rhythm-combo-label className="mt-1 block font-black leading-none tracking-[0.36em]">COMBO</span>{comboStatus&&<span data-rhythm-combo-status-mark={comboStatus} className="block font-black leading-none">{comboStatus==='AM'?'ALL MARVELOUS':'FULL COMBO'}</span>}</div>;};
 // ライフの数字とバー。演奏画面全体が知る必要があるのはライフの状態(rhythmLifeState)だけなので、数字はここだけが作り直す
 // 帯の長さは幅(width)ではなく、幅いっぱいの帯を右から切り抜いて(clip-path)出す(2026-10-13 社長報告「モンスターノーツのかくつき」・「元気」でライフが増えるとき)。
 // 幅を140msかけて動かすと、そのあいだ毎コマ画面の並べ直し(レイアウト)が起きる。切り抜きなら塗り直しだけで済む。
-// 色の段(グラデーション)は見えている長さに合わせて引く(background-size)ので、長さ・色・時間140ms・丸い端は前と同じ。MISS で減るときも同じ帯
+// 色は段ごとの単色(半分より上=青緑・4分の1より上=黄・それ以下=赤。2026-12-06 案B でグラデーションをやめた)。10等分の目盛りは index.html の帯の ::after。MISS で減るときも同じ帯
 const RhythmHudLife=({hud,settings,isLandscape,lifeBoxRef,lifeDamageRef})=>{const life=useRhythmHudPick(hud,h=>h.life);
   const lifeRatio=rhythmLifeRatio(life),lifeState=rhythmLifeState(life);
-  return <div ref={lifeBoxRef} data-rhythm-life data-life-state={lifeState} data-life-wide={isLandscape?'1':''} style={{'--mh-life-scale':rhythmFiniteInRange(settings.lifeDisplaySize,RHYTHM_LIFE_SIZE_MIN,RHYTHM_LIFE_SIZE_MAX,150)/100}} className="relative flex flex-nowrap items-center justify-end gap-x-1"><span aria-hidden="true" data-rhythm-life-heart className="leading-none text-rose-400" style={{textShadow:'0 1px 4px rgba(2,6,23,.92)'}}>{lifeState==='down'?'💔':'♥'}</span>{/* ★太さ・幅は「小さい端末(320px)でも台形の外の空きへ収まる」ところで止めてある。
+  return <div ref={lifeBoxRef} data-rhythm-life data-life-state={lifeState} data-life-wide={isLandscape?'1':''} style={{'--mh-life-scale':rhythmFiniteInRange(settings.lifeDisplaySize,RHYTHM_LIFE_SIZE_MIN,RHYTHM_LIFE_SIZE_MAX,150)/100}} className="relative flex flex-nowrap items-center justify-end gap-x-1"><span aria-hidden="true" data-rhythm-life-heart className="leading-none text-rose-400" style={{textShadow:'0 1px 0 rgba(2,6,23,.92)'}}>{lifeState==='down'?'💔':'♥'}</span>{/* ★太さ・幅は「小さい端末(320px)でも台形の外の空きへ収まる」ところで止めてある。
         これ以上太く・広くすると tools/mode/rhythm-hud-wedge-check.js が落ちる。
-        気づきやすさは大きさではなく、色・点滅・ひび割れ・減った量の数字で出す */}<div data-rhythm-life-track className="relative rounded-full border bg-slate-950/80"><i data-rhythm-life-bar aria-hidden="true" className="absolute inset-y-0 left-0 rounded-full" style={{width:'100%',backgroundImage:lifeRatio>.5?'linear-gradient(90deg,#34d399,#22d3ee)':lifeRatio>.25?'linear-gradient(90deg,#fbbf24,#fb923c)':'linear-gradient(90deg,#fb7185,#ef4444)',backgroundSize:`${(lifeRatio*100).toFixed(1)}% 100%`,backgroundRepeat:'no-repeat',clipPath:`inset(0 ${(100-lifeRatio*100).toFixed(1)}% 0 0 round 999px)`,transition:settings.lightweightMode?'none':'clip-path 140ms linear,background-size 140ms linear'}}/></div><b data-rhythm-life-value className="font-black leading-none tabular-nums text-slate-200" style={{textShadow:'0 1px 4px rgba(2,6,23,.92)'}}>{lifeState==='down'?'DOWN':life}</b>{/* 減った量(「-50」)を、減ったその場に一瞬だけ出す。中身はapplyJudgmentが直接書く */}<b ref={lifeDamageRef} data-rhythm-life-damage aria-hidden="true" className="pointer-events-none absolute right-0 top-full mt-0.5 text-[11px] font-black leading-none tabular-nums"/></div>;};
+        気づきやすさは大きさではなく、色・点滅・ひび割れ・減った量の数字で出す */}<div data-rhythm-life-track className="relative rounded-full border bg-slate-950/80"><i data-rhythm-life-bar aria-hidden="true" className="absolute inset-y-0 left-0 rounded-full" style={{width:'100%',backgroundColor:lifeRatio>.5?'#2dd4bf':lifeRatio>.25?'#fbbf24':'#f43f5e',clipPath:`inset(0 ${(100-lifeRatio*100).toFixed(1)}% 0 0 round 999px)`,transition:settings.lightweightMode?'none':'clip-path 140ms linear'}}/></div><b data-rhythm-life-value className="font-black leading-none tabular-nums text-slate-200" style={{textShadow:'0 2px 0 rgba(2,6,23,.9)'}}>{lifeState==='down'?'DOWN':life}</b>{/* 減った量(「-50」)を、減ったその場に一瞬だけ出す。中身はapplyJudgmentが直接書く */}<b ref={lifeDamageRef} data-rhythm-life-damage aria-hidden="true" className="pointer-events-none absolute right-0 top-full mt-0.5 text-[11px] font-black leading-none tabular-nums"/></div>;};
 // 判定の文字と FAST/SLOW(2026-11-28 台帳 r1128-071・社長「質を下げずに軽く」)。押すたびに変わるので、部品を描き直さずに直接書く。
 // React は要素を1回作るだけで、文字・印(data-judgment など)・FAST/SLOW の色の名前には触らない(触る所を分けて、食い違いを起こさない)。
 // 書く中身は前と同じ式(出来上がる画面の中身は同じ)。設定や状態(読み込み中など)が変わって React が描き直したあとも、同じ式で書き直す
@@ -28640,22 +28979,36 @@ const RhythmHudLife=({hud,settings,isLandscape,lifeBoxRef,lifeDamageRef})=>{cons
 // 空のときは React と同じく文字の要素を置かない
 const rhythmHudSetText=(el,text)=>{const t=String(text??'');const n=el.firstChild;if(!t){if(n)el.textContent='';return;}if(n&&n.nodeType===3&&!n.nextSibling){if(n.data!==t)n.data=t;return;}el.textContent=t;};
 const rhythmHudJudgmentFastSlowClass=(settings,fastSlow)=>`mt-1 block min-h-[16px] text-xs font-black tracking-[0.24em] ${!settings.fastSlowDisplay?'text-transparent':fastSlow==='FAST'?'text-cyan-300':fastSlow==='SLOW'?'text-fuchsia-300':'text-transparent'}`;
-const RhythmHudJudgment=({hud,settings,status,haloKeys,timingDisplay,judgmentTextRef,sky=false})=>{
-  const textRef=useRef(null),smallRef=useRef(null),propsRef=useRef(null);propsRef.current={settings,status,haloKeys,timingDisplay,sky};
+// stageOk … 板(RHYTHM_STAGE_HUD)で描いてよい部品か。演奏画面の判定の字だけ(マルチの観戦の札は今までどおり DOM)
+const RhythmHudJudgment=({hud,settings,status,haloKeys,timingDisplay,judgmentTextRef,sky=false,stageOk=false})=>{
+  const textRef=useRef(null),smallRef=useRef(null),propsRef=useRef(null);propsRef.current={settings,status,haloKeys,timingDisplay,sky,stageOk};
   const write=useCallback(()=>{const el=textRef.current,sm=smallRef.current,p=propsRef.current;if(!el||!sm||!p)return;const h=hud.get(),{settings,status,haloKeys,timingDisplay}=p;
     const last=p.sky?h.skyLast:h.last,lastPrecise=p.sky?h.skyLastPrecise:h.lastPrecise,fastSlow=p.sky?h.skyFastSlow:h.fastSlow,lastDeltaMs=p.sky?h.skyDeltaMs:h.lastDeltaMs;
     const judgment=last||'',precise=lastPrecise?'1':'',halo=haloKeys&&settings.judgmentTextDisplay&&last&&status!=='error'&&status!=='loading'&&haloKeys.has(`${last}|${lastPrecise?'1':''}`)?'1':null;
     const text=status==='error'?'音源を再生できません':status==='loading'?'LOADING…':settings.judgmentTextDisplay?last:'';
     const smallClass=rhythmHudJudgmentFastSlowClass(settings,fastSlow),smallText=settings.fastSlowDisplay?(fastSlow?(timingDisplay!=='STANDARD'&&typeof lastDeltaMs==='number'?`${fastSlow} ${Math.round(Math.abs(lastDeltaMs))}ms`:fastSlow):'—'):'—';
+    // 板で描いているとき(RHYTHM_STAGE_HUD・2026-12-06 案B)は、字も印も DOM へ書かない。置き場所を測るため、FAST/SLOW の行は透明な「—」のまま置いておく
+    const stage=p.stageOk&&RHYTHM_STAGE_HUD.active&&status!=='error'&&status!=='loading';
+    if(el._mhStage!==stage){if(stage)el.setAttribute('data-stage-hud','1');else el.removeAttribute('data-stage-hud');el._mhStage=stage;}
+    if(stage){
+      if(el._mhJudgment!==''){el.setAttribute('data-judgment','');el._mhJudgment='';}
+      if(el._mhPrecise!==''){el.setAttribute('data-judgment-precise','');el._mhPrecise='';}
+      if(el._mhHalo!==null){el.removeAttribute('data-halo');el._mhHalo=null;}
+      if(el._mhText!==''){rhythmHudSetText(el,'');el._mhText='';}
+      const still=rhythmHudJudgmentFastSlowClass(settings,'');if(sm._mhClass!==still){sm.className=still;sm._mhClass=still;}
+      if(sm._mhText!=='—'){rhythmHudSetText(sm,'—');sm._mhText='—';}
+      RHYTHM_STAGE_HUD.judgment(el,p.sky,settings.judgmentTextDisplay?judgment:'',precise,settings.fastSlowDisplay&&fastSlow?smallText:'',fastSlow);
+      return;
+    }
     if(el._mhJudgment!==judgment){el.setAttribute('data-judgment',judgment);el._mhJudgment=judgment;}
     if(el._mhPrecise!==precise){el.setAttribute('data-judgment-precise',precise);el._mhPrecise=precise;}
     if(el._mhHalo!==halo){if(halo)el.setAttribute('data-halo',halo);else el.removeAttribute('data-halo');el._mhHalo=halo;}
     if(el._mhText!==text){rhythmHudSetText(el,text);el._mhText=text;}
     if(sm._mhClass!==smallClass){sm.className=smallClass;sm._mhClass=smallClass;}
     if(sm._mhText!==smallText){rhythmHudSetText(sm,smallText);sm._mhText=smallText;}},[hud]);
-  const setTextRef=useCallback(el=>{textRef.current=el;if(typeof judgmentTextRef==='function')judgmentTextRef(el);else if(judgmentTextRef)judgmentTextRef.current=el;},[judgmentTextRef]);
+  const setTextRef=useCallback(el=>{textRef.current=el;if(typeof judgmentTextRef==='function')judgmentTextRef(el);else if(judgmentTextRef)judgmentTextRef.current=el;if(!el&&stageOk)RHYTHM_STAGE_HUD.judgment(null,sky,'','','','');},[judgmentTextRef,sky,stageOk]);
   React.useLayoutEffect(()=>hud.subscribe(write),[hud,write]);
-  React.useLayoutEffect(()=>{write();});
+  React.useLayoutEffect(()=>{write();if(stageOk)RHYTHM_STAGE_HUD.dirty();});
   return <><b ref={setTextRef} data-rhythm-judgment-text className="block text-[26px] font-black leading-none tracking-wide text-white"/><small ref={smallRef}/></>;};
 // 演出の自動調整で下げた段。アプリを開いているあいだだけ覚えておき、次の曲もこの段から始める(保存はしない)
 // ★オプションで見た目の設定を保存し直したら0へ戻す(rhythmResetAutoEffect)。戻さないと、「全部のせ」を選び直しても
@@ -29634,8 +29987,25 @@ const RhythmTapTest=({song,difficulty,settings:settingsIn,bestRecord,monsterEntr
   // 自前で画面を回しているあいだも「横向き」として扱う(端末は縦のままなので
   // matchMedia だけでは縦と答える)。orientationIsLandscape がその両方を見ている。
   const [isLandscape,setIsLandscape]=useState(()=>orientationIsLandscape());
+  // 判定の字・FAST/SLOW・コンボの数を板へ描く(30-rhythm-stage-canvas.jsx の RHYTHM_STAGE_HUD・2026-12-06 案B・台帳 r1205-070 追記3)。
+  // 板の描き方が入のときだけ。字の絵は、見た目に効く設定が変わるたびに焼き直す(焼いているあいだ・焼けなかったときは前の描き方=DOM)。
+  // stageHudOn … 板で描いているか。変わったら判定の字・コンボの部品が描き直され、DOM へ書く・書かないが切り替わる
+  const [stageHudOn,setStageHudOn]=useState(false);
+  const stageHudKey=stageCanvas?JSON.stringify([settings.effectAmount,settings.lightweightMode===true,settings.judgmentFx===true,rhythmFxAttrs(settings),comboPosition,settings.comboSize,settings.comboOpacity,isLandscape,renderQualityStill,!!skyChart]):'';
+  useEffect(()=>{
+    if(!stageHudKey)return undefined;
+    let cancelled=false;setStageHudOn(false);
+    const text=judgmentTextRef.current,area=playAreaRef.current;
+    if(!text||!area||!text.parentElement)return undefined;
+    const fx=settings,light=fx.lightweightMode===true||fx.effectAmount==='MINIMAL',onFast={...fx,fastSlowDisplay:true};
+    RHYTHM_STAGE_HUD.prepare({area,display:text.parentElement,judgmentClass:text.className,smallClassFast:rhythmHudJudgmentFastSlowClass(onFast,'FAST'),smallClassSlow:rhythmHudJudgmentFastSlowClass(onFast,'SLOW'),
+      judgePops:!light||rhythmFxPick(fx,'judgeFlow')==='ON',comboPops:!light||rhythmFxPick(fx,'comboBounce')==='ON',
+      combo:{pos:comboPosition,wide:isLandscape,size:rhythmFiniteInRange(fx.comboSize,RHYTHM_COMBO_SIZE_MIN,RHYTHM_COMBO_SIZE_MAX,100)/100,opacity:rhythmFiniteInRange(fx.comboOpacity,RHYTHM_COMBO_OPACITY_MIN,RHYTHM_COMBO_OPACITY_MAX,100)/100,scaleOf:rhythmComboTierScale},
+      dpr:noteCanvasMaxDprRef.current||2,lost:()=>{if(!cancelled)setStageHudOn(false);}})
+      .then(ok=>{if(!cancelled&&ok)setStageHudOn(true);}).catch(()=>{});
+    return()=>{cancelled=true;RHYTHM_STAGE_HUD.stop();};
+  },[stageHudKey]);
   // 縦持ちで曲名(版の名前を含む)が長い曲は、上の帯の曲名を字を小さくして5行まで出す(3行では「short ver.」が「short…」で切れていた。320幅は4行でも足りない・2026-10-27)
-  const hudSongLong=!isLandscape&&rhythmSongFullName(song).length>30;
   useEffect(()=>{
     if(typeof window==='undefined'||typeof window.matchMedia!=='function')return;
     const mql=window.matchMedia('(orientation: landscape)');
@@ -30006,14 +30376,14 @@ if(judgment!=='MISS'){
     // 判定文字を一度だけ弾ませる
     const skyHit=rhythmNoteIsSky(note);
     const judgmentText=skyHit?skyJudgmentTextRef.current:judgmentTextRef.current;
-    if(judgmentText)restarts.push({el:judgmentText,attr:'rhythmJudgmentPop'});
+    if(RHYTHM_STAGE_HUD.active)RHYTHM_STAGE_HUD.pop(skyHit);else if(judgmentText)restarts.push({el:judgmentText,attr:'rhythmJudgmentPop'});
     // 判定の演出(オプション「判定の演出」)。GREAT 以上のとき、文字の後ろで光をはじけさせる。
     // 色の印は React を通さずここで直接付ける(弾ませ直すのと同じ瞬間にそろえるため)
     const burst=skyHit?skyJudgmentBurstRef.current:judgmentBurstRef.current;
     if(burst&&settingsLiveRef.current.judgmentFx===true&&(judgment==='GREAT'||judgment==='EXCELLENT'||judgment==='MARVELOUS')){burst.dataset.judgment=judgment;burst.dataset.judgmentPrecise=preciseHit?'1':'';restarts.push({el:burst,attr:'rhythmBurst'});}
     // コンボ数も1つ増えるたびに弾ませる(プロセカのように数字が跳ねる)
     const comboText=comboRef.current;
-    if(comboText)restarts.push({el:comboText,attr:'rhythmComboPop'});
+    if(RHYTHM_STAGE_HUD.active)RHYTHM_STAGE_HUD.comboPop();else if(comboText)restarts.push({el:comboText,attr:'rhythmComboPop'});
     // ここで1回だけレイアウトを読む。集めた印をまとめて付け直す
     rhythmRestartAnimations(restarts);
   }else{
@@ -30030,8 +30400,8 @@ if(judgment!=='MISS'){
     const hitEffect=rhythmSpawnHitEffect(area,{centerRatio:span.center,widthRatio:span.width,judgment,monster:false,precise:preciseHit,defer:true,flick:flickHit,finish:rhythmNoteHasBody(note),sky:rhythmNoteSkyHeight(note)>0});
     if(hitEffect)extra.push(hitEffect);}
     if(monsterHit&&screenFlashRef.current&&rhythmFxPick(settings,'flash')==='ON')extra.push({el:screenFlashRef.current,attr:'rhythmFlash'});
-    if(rhythmFxPick(settings,'judgeFlow')==='ON'){const text=rhythmNoteIsSky(note)?skyJudgmentTextRef.current:judgmentTextRef.current;if(text)extra.push({el:text,attr:'rhythmJudgmentPop'});}
-    if(rhythmFxPick(settings,'comboBounce')==='ON'&&comboRef.current)extra.push({el:comboRef.current,attr:'rhythmComboPop'});
+    if(rhythmFxPick(settings,'judgeFlow')==='ON'){if(RHYTHM_STAGE_HUD.active)RHYTHM_STAGE_HUD.pop(rhythmNoteIsSky(note));else{const text=rhythmNoteIsSky(note)?skyJudgmentTextRef.current:judgmentTextRef.current;if(text)extra.push({el:text,attr:'rhythmJudgmentPop'});}}
+    if(rhythmFxPick(settings,'comboBounce')==='ON'){if(RHYTHM_STAGE_HUD.active)RHYTHM_STAGE_HUD.comboPop();else if(comboRef.current)extra.push({el:comboRef.current,attr:'rhythmComboPop'});}
     if(extra.length)rhythmRestartAnimations(extra);
   }
 }
@@ -30368,6 +30738,7 @@ const placeable=!!travel&&travel.ready!==false;
 const canvasReady=canvasNotes&&placeable&&RHYTHM_CANVAS_RENDERER.begin(travel.rect,{nowMs:frameNowMs,effect:settings.effectAmount,lightweight:settings.lightweightMode,maxDpr:noteCanvasMaxDprRef.current,sizeScale:settings.noteSize/100,bloom:settingsLiveRef.current.noteBloom===true,motion:settingsLiveRef.current.noteMotionFx===true,...rhythmFxRenderOptions(settings,settingsLiveRef.current)});
 // 試作「動く物を1枚の板へ描く」: 地上の押した光を、ノーツより先に同じ板へ描く(既定は切)
 if(canvasReady&&RHYTHM_STAGE_CANVAS.on)RHYTHM_STAGE_CANVAS.draw(frameNowMs,{glow:settings.laneGlow==='NONE'?0:settings.laneGlow==='LOW'?.35:1,lightweight:settings.lightweightMode===true,traceMask:holdTraceRef.current.g});
+if(canvasReady&&RHYTHM_STAGE_HUD.active)RHYTHM_STAGE_HUD.draw(frameNowMs,'under',travel.rect);
 // 空中のある譜面では、空中のノーツをこのフレームの最後(地上のノーツと、その上に重ね直す空中の面と線のあと)に回す(r1119-165)
 const skyCover=canvasReady?skyCoverRef.current:null,skyDefer=skyDeferRef.current;skyDefer.length=0;
 // 叩いたときの光(WebGL のときだけ canvas で描く)。光の層はノーツの下なので、ノーツより先に描く
@@ -30549,11 +30920,13 @@ for(let i=0;i<heldNotes.length;i++){const note=heldNotes[i],ticks=Number(note._r
   if(area&&RHYTHM_CANVAS_RENDERER.hitsFor(area)){const at=run.audio?.songTimeMs?.()??note.timeMs,lineY=RHYTHM_JUDGMENT_LINE_Y.ratio,span=slide?rhythmProjectSlideSpan(rhythmSlideExpectedLane(note,at),note,lineY,at):rhythmNoteVisualSpan(note,note.lane,lineY,at);
     RHYTHM_CANVAS_RENDERER.pushTick({center:span.center,width:span.width,color:slide?'#f0abfc':'#67e8f9',sky:rhythmNoteSkyHeight(note)>0});}
   const combo=comboRef.current;
-  if(combo&&typeof combo.animate==='function'){try{combo._rhythmTickAnim?.cancel?.();combo._rhythmTickAnim=combo.animate(weak?[{transform:'scale(1)'},{transform:'scale(1.12)',offset:.25},{transform:'scale(1)'}]:[{transform:'scale(1)',filter:'brightness(1)'},{transform:'scale(1.28)',filter:`brightness(1.9) drop-shadow(0 0 10px ${slide?'#f0abfc':'#67e8f9'})`,offset:.22},{transform:'scale(1)',filter:'brightness(1)'}],{duration:weak?160:240,easing:'ease-out'});}catch(_){}}
+  if(RHYTHM_STAGE_HUD.active)RHYTHM_STAGE_HUD.tick(weak);
+  else if(combo&&typeof combo.animate==='function'){try{combo._rhythmTickAnim?.cancel?.();combo._rhythmTickAnim=combo.animate(weak?[{transform:'scale(1)'},{transform:'scale(1.12)',offset:.25},{transform:'scale(1)'}]:[{transform:'scale(1)',filter:'brightness(1)'},{transform:'scale(1.28)',filter:`brightness(1.9) drop-shadow(0 0 10px ${slide?'#f0abfc':'#67e8f9'})`,offset:.22},{transform:'scale(1)',filter:'brightness(1)'}],{duration:weak?160:240,easing:'ease-out'});}catch(_){}}
 }
 run.notesReady=true;
 // 地上のノーツ → 空中の面と線(地上のノーツの上にだけ・地上を少し暗く) → 空中のノーツ(r1119-165)
 if(skyCover){RHYTHM_CANVAS_RENDERER.drawSkyCover(skyCover);for(let i=0;i<skyDefer.length;i++)paintCanvasNote(skyDefer[i]);skyDefer.length=0;}
+if(canvasReady&&RHYTHM_STAGE_HUD.active)RHYTHM_STAGE_HUD.draw(frameNowMs,'over',travel.rect);
 if(canvasNotes)RHYTHM_CANVAS_RENDERER.end();
 RHYTHM_PERF.notes(perfScanned,perfDrawn,scanFrom,run.notesAscending);
 // 押せている帯が変わったときだけ、道の光を付け直す(毎フレームは作り直さない)
@@ -31454,10 +31827,10 @@ current.missingHeld?.delete(inputKey);current.activeTouchInputs.delete(inputKey)
     {!isLandscape&&introHint&&<small data-rhythm-song-intro-wait={songIntro.skipped?'':undefined} style={{display:'block',marginTop:'10px',fontSize:'10px',fontWeight:700,color:songIntro.skipped?'#a5f3fc':'#94a3b8'}}>{introHint}</small>}
   </div>
 </div>;})()}{/* 上の帯は切り欠き(ノッチ・ダイナミックアイランド)の余白の内側へ置く(2026-11-29 API総点検 AT-2611E-006: 曲えらびは下げているのに、
-    演奏中の G・スコア・ライフ・一時停止は縦 y=10・横 x=12 のままで切り欠きに隠れていた)。absolute は親の padding を無視するので、ここで足す。🔄横では --mh-sa-* が0 */}<header data-rhythm-hud className="pointer-events-none absolute inset-x-0 top-0 z-30 flex items-start justify-between gap-2 px-3 pt-1.5" style={{paddingTop:'calc(0.375rem + var(--mh-sa-top, 0px))',paddingLeft:'calc(0.75rem + var(--mh-sa-left, 0px))',paddingRight:'calc(0.75rem + var(--mh-sa-right, 0px))'}}><div ref={hudLeftRef} data-rhythm-hud-left className="min-w-0 max-w-[35cqw] text-left landscape:max-w-[28cqw]" style={listenLook?(isLandscape?{maxWidth:'38cqw',width:'38cqw'}:{maxWidth:'calc(100cqw - 84px)',width:'calc(100cqw - 84px)'}):undefined}><div className="landscape:flex landscape:items-center landscape:gap-2"><RhythmHudScore hud={hudRef.current} maxScore={difficulty.maxScore} bestScore={bestRecord?.bestScore} rankFx={!settings.lightweightMode&&settings.effectAmount!=='MINIMAL'}/><div className="mt-1.5 flex max-w-[34cqw] flex-wrap items-center gap-1 landscape:mt-0 landscape:min-w-0 landscape:shrink"><span className={`shrink-0 rounded ${difficulty.id==='HELL'?'bg-red-900/90 text-red-200 ring-1 ring-red-500/70':'bg-fuchsia-700/85'} px-1.5 py-0.5 text-[9px] font-black leading-none`}>{difficulty.id}</span><small data-rhythm-mode-label className="text-[9px] font-bold leading-none tracking-[0.14em] text-cyan-300 landscape:hidden" style={{textShadow:'0 1px 4px rgba(2,6,23,.92)'}}>{calibrating?'タイミング合わせ':tutorial?'れんしゅう':debugPlay?debugChartLabel:`Lv.${chart.level}`}</small></div></div>{/* 曲名のとなり(レーンの外)に小さくジャケットを出す(2026-09-26・ユーザー指示「ジャケットは置くにもレーン外の曲名のあたりがいい」)。
-    絵が無い曲は出さない。動かないので毎フレームの仕事は増えない。縦向きは左上の表示が道にかからないよう、絵のぶん曲名の幅を縮める */}
-<div data-rhythm-hud-songline data-hud-song-dim={hudSongDim?'1':undefined} className="mt-1 flex items-center gap-1.5 landscape:mt-0.5 landscape:min-w-0">{hudArtSrc&&<img data-rhythm-hud-art src={hudArtSrc} alt="" aria-hidden="true" decoding="async" draggable={false} className={listenLook?"h-16 w-16 shrink-0 rounded-lg border border-white/30 object-cover landscape:h-14 landscape:w-14":"h-7 w-7 shrink-0 rounded-md border border-white/25 object-cover landscape:h-6 landscape:w-6"} style={{boxShadow:'0 1px 6px rgba(2,6,23,.8)'}}/>}{listenLook?<RhythmListenSongTitle song={song} difficulty={difficulty} isLandscape={isLandscape} mv={listenMv}/>:<div data-rhythm-hud-song className="min-w-0 max-w-[31cqw] text-[10px] font-black text-slate-100 landscape:max-w-none" style={{maxWidth:hudArtSrc&&!isLandscape?(listenLook?'calc(31cqw - 70px)':'calc(31cqw - 34px)'):undefined,display:'-webkit-box',WebkitLineClamp:isLandscape?'2':(hudSongLong?'5':'3'),WebkitBoxOrient:'vertical',overflow:'hidden',lineHeight:'1.25',textShadow:'0 1px 4px rgba(2,6,23,.92)',fontSize:hudSongLong?'9px':undefined}}>♪ {rhythmSongFullName(song)}</div>}</div></div><div data-rhythm-hud-right className="flex w-[33cqw] max-w-[33cqw] flex-col items-end gap-1.5">{/* ★縦持ちでも中身を右へそろえる(flex-col items-end)。ブロックのままだとポーズがライフの行の**左端**に並び、
-    ライフ表示を大きくして行が左へ伸びると、ポーズもいっしょにレーンの上へ出ていた(2026-09-24・ユーザーの実機の指摘) */}<div className="flex flex-col items-end landscape:flex-row landscape:items-center landscape:gap-2"><RhythmHudLife hud={hudRef.current} settings={settings} isLandscape={isLandscape} lifeBoxRef={lifeBoxRef} lifeDamageRef={lifeDamageRef}/><button data-rhythm-pause aria-label="ポーズ" className="pointer-events-auto mt-1 flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center rounded-full border border-white/20 bg-slate-900/90 text-2xl font-black text-white shadow-[0_0_12px_rgba(103,232,249,0.18)] landscape:mt-0" onClick={pause}>Ⅱ</button></div><b ref={abilityBadgeRef} data-rhythm-ability-badge hidden className="mt-1 block text-right text-[9px] font-black leading-none tracking-[0.06em] text-amber-200 landscape:inline-block landscape:mt-0.5" style={{textShadow:'0 1px 4px rgba(2,6,23,.92)'}}/></div></header>{listenMode?(listenBarHidden?<RhythmListenReveal onShow={()=>setListenBarHidden(false)} paused={view.status==='paused'}/>:<RhythmListenBar runRef={runRef} song={song} difficulty={difficulty} mv={listenMv} onSeek={listenSeek} onPause={pause} onClose={onExit} isLandscape={isLandscape} paused={view.status==='paused'} judgeOn={listenJudge} comboOn={listenCombo} onToggleJudge={toggleListenJudge} onToggleCombo={toggleListenCombo} onHide={()=>setListenBarHidden(true)}/>):lineAdjust&&<RhythmLineAdjustPanel adjust={lineAdjust} onBump={()=>setSkyLineTick(n=>n+1)} isLandscape={isLandscape}/>}{/* ===== 曲の進みぐあい・経過時間・自己ベスト比(2026-09-24) =====
+    演奏中の G・スコア・ライフ・一時停止は縦 y=10・横 x=12 のままで切り欠きに隠れていた)。absolute は親の padding を無視するので、ここで足す。🔄横では --mh-sa-* が0 */}<header data-rhythm-hud className="pointer-events-none absolute inset-x-0 top-0 z-30 flex items-start justify-between gap-2 px-3 pt-1.5" style={{paddingTop:'calc(0.375rem + var(--mh-sa-top, 0px))',paddingLeft:'calc(0.75rem + var(--mh-sa-left, 0px))',paddingRight:'calc(0.75rem + var(--mh-sa-right, 0px))'}}><div ref={hudLeftRef} data-rhythm-hud-left className="min-w-0 max-w-[44cqw] text-left landscape:max-w-[30cqw]" style={listenLook?(isLandscape?{maxWidth:'38cqw',width:'38cqw'}:{maxWidth:'calc(100cqw - 84px)',width:'calc(100cqw - 84px)'}):undefined}><div><RhythmHudScore hud={hudRef.current} maxScore={difficulty.maxScore} bestScore={bestRecord?.bestScore} rankFx={!settings.lightweightMode&&settings.effectAmount!=='MINIMAL'}/>{/* 2段目: 難易度・Lv.・曲名(1行)。2026-12-06 案B(台帳 r1205-070 追記3)で、ジャケットと複数行の曲名をやめてここへまとめた(ジャケットは始まりの札で見せる)。
+    字は11px(見た目の決まりの下限10px より上)。曲名は1行で、入らない分は「…」。幅の上限 37cqw は、この高さの道の台形にかからない幅(rhythm-hud-wedge-check が測る)。横持ちも点数の下の段に置き、左上の幅いっぱい(30cqw)を曲名に使う(点数の横に並べると曲名が2文字まで縮んでいた・ミハリの指摘 2026-12-06)。設定「演奏中は曲名を薄くする」は曲名だけを薄くする。タイミング合わせ(決まった練習の曲)では曲名を出さない(横向きで案内の札に重なるため) */}{!listenLook&&<div data-rhythm-hud-row2 className="mt-1.5 flex min-w-0 max-w-[37cqw] flex-nowrap items-center gap-1 landscape:mt-1 landscape:max-w-none"><span className={`shrink-0 rounded ${difficulty.id==='HELL'?'bg-red-900/90 text-red-200 ring-1 ring-red-500/70':'bg-fuchsia-700/85'} px-1.5 py-0.5 text-[10px] font-black leading-none`}>{difficulty.id}</span><small data-rhythm-mode-label className={`shrink-0 text-[11px] font-black leading-none tracking-[0.04em] text-cyan-200 ${calibrating?'landscape:hidden':''}`} style={{textShadow:'0 1px 0 rgba(2,6,23,.95)'}}>{calibrating?'タイミング合わせ':tutorial?'れんしゅう':debugPlay?debugChartLabel:`Lv.${chart.level}`}</small>{!calibrating&&<span data-rhythm-hud-songline data-rhythm-hud-song data-hud-song-dim={hudSongDim?'1':undefined} className="min-w-0 truncate text-[11px] font-black leading-none text-slate-100" style={{textShadow:'0 1px 0 rgba(2,6,23,.95)'}}>{rhythmSongFullName(song)}</span>}</div>}</div>{/* 聞くだけの画面は、曲名のとなりに大きくジャケットを出す(2026-09-26・ユーザー指示「ジャケットは置くにもレーン外の曲名のあたりがいい」)。演奏中の左上からはジャケットを外した(2026-12-06 案B) */}
+{listenLook&&<div data-rhythm-hud-songline data-hud-song-dim={hudSongDim?'1':undefined} className="mt-1 flex items-center gap-1.5 landscape:mt-0.5 landscape:min-w-0">{hudArtSrc&&<img data-rhythm-hud-art src={hudArtSrc} alt="" aria-hidden="true" decoding="async" draggable={false} className="h-16 w-16 shrink-0 rounded-lg border border-white/30 object-cover landscape:h-14 landscape:w-14" style={{boxShadow:'0 1px 6px rgba(2,6,23,.8)'}}/>}<RhythmListenSongTitle song={song} difficulty={difficulty} isLandscape={isLandscape} mv={listenMv}/></div>}</div><div data-rhythm-hud-right className="flex w-[33cqw] max-w-[33cqw] flex-col items-end gap-1.5">{/* ★縦持ちでも中身を右へそろえる(flex-col items-end)。ブロックのままだとポーズがライフの行の**左端**に並び、
+    ライフ表示を大きくして行が左へ伸びると、ポーズもいっしょにレーンの上へ出ていた(2026-09-24・ユーザーの実機の指摘) */}<div className="flex flex-col items-end landscape:flex-row landscape:items-center landscape:gap-2"><RhythmHudLife hud={hudRef.current} settings={settings} isLandscape={isLandscape} lifeBoxRef={lifeBoxRef} lifeDamageRef={lifeDamageRef}/><button data-rhythm-pause aria-label="ポーズ" className="pointer-events-auto mt-1 flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center rounded-full border border-white/30 bg-slate-900/90 text-2xl font-black text-white shadow-[0_3px_0_rgba(2,6,23,0.95)] landscape:mt-0" onClick={pause}>Ⅱ</button></div><b ref={abilityBadgeRef} data-rhythm-ability-badge hidden className="mt-1 block text-right text-[9px] font-black leading-none tracking-[0.06em] text-amber-200 landscape:inline-block landscape:mt-0.5" style={{textShadow:'0 1px 4px rgba(2,6,23,.92)'}}/></div></header>{listenMode?(listenBarHidden?<RhythmListenReveal onShow={()=>setListenBarHidden(false)} paused={view.status==='paused'}/>:<RhythmListenBar runRef={runRef} song={song} difficulty={difficulty} mv={listenMv} onSeek={listenSeek} onPause={pause} onClose={onExit} isLandscape={isLandscape} paused={view.status==='paused'} judgeOn={listenJudge} comboOn={listenCombo} onToggleJudge={toggleListenJudge} onToggleCombo={toggleListenCombo} onHide={()=>setListenBarHidden(true)}/>):lineAdjust&&<RhythmLineAdjustPanel adjust={lineAdjust} onBump={()=>setSkyLineTick(n=>n+1)} isLandscape={isLandscape}/>}{/* ===== 曲の進みぐあい・経過時間・自己ベスト比(2026-09-24) =====
     ★レーン(台形)の右のふちに寄せて置く。音ゲーは目線がレーンに集まるので、レーンから遠いほど読みにくい
       (ユーザー指摘「残り時間がちょっと目に入りづらい / レーンより遠くなればなるほど目線的にきつくなる」)。
       それまではHUDの右の列の右はしにあり、「🔄 横」で回した横画面では画面のいちばん端まで離れていた。
@@ -31469,11 +31842,11 @@ current.missingHeld?.delete(inputKey);current.activeTouchInputs.delete(inputKey)
     ★HUDの検査(rhythm-hud-wedge-check)が写すのは <header> の中だけなので、ここは外に置いて自分で位置を決める。
       中身(時間・自己ベスト比)は毎フレームの処理と判定の処理が ref から直接書く */}
 <div data-rhythm-song-clock data-clock-wide={isLandscape?'1':''} data-clock-side={clockOnLeft?'left':'right'} aria-hidden="true" className="pointer-events-none absolute z-30 flex flex-col items-start gap-1" style={clockOnLeft?(clockPlace?{left:`${clockPlace.left}px`,top:`${clockPlace.top}px`,width:`${clockPlace.width}px`}:{left:'12px',top:'110px',width:'100px',visibility:'hidden'}):{left:'calc(64.5% + 4px)',top:'46px',width:'max-content'}}>
-  <div className="flex w-full min-w-0 items-center gap-1.5"><div className="relative h-[5px] w-12 min-w-0 shrink overflow-hidden rounded-full border border-white/25 bg-slate-950/80"><i ref={songProgressRef} className="absolute inset-y-0 left-0 w-full rounded-full bg-gradient-to-r from-cyan-300 to-fuchsia-400" style={{transform:'scaleX(0)',transformOrigin:'left center'}}/></div><b ref={songTimeRef} data-rhythm-song-time className="shrink-0 text-[11px] font-black leading-none tabular-nums text-white" style={{textShadow:'0 1px 3px rgba(2,6,23,1),0 0 6px rgba(2,6,23,.9)'}}>0:00</b></div>
+  <div className="flex w-full min-w-0 items-center gap-1.5"><div className="relative h-[5px] w-12 min-w-0 shrink overflow-hidden rounded-full border border-white/25 bg-slate-950/80"><i ref={songProgressRef} className="absolute inset-y-0 left-0 w-full rounded-full bg-gradient-to-r from-cyan-300 to-fuchsia-400" style={{transform:'scaleX(0)',transformOrigin:'left center'}}/></div><b ref={songTimeRef} data-rhythm-song-time className="shrink-0 text-[13px] font-black leading-none tabular-nums text-white" style={{textShadow:'0 2px 0 rgba(2,6,23,.95)'}}>0:00</b></div>
   {/* アシストモード・ミラー譜面で遊んでいることを、演奏中もひと目で分かるようにする */}
   {(assistOn||mirrorOn)&&<span data-rhythm-play-mode className="flex gap-1 text-[9px] font-black leading-none">{assistOn&&<span className="rounded bg-emerald-600/80 px-1 py-0.5 text-white">ASSIST</span>}{mirrorOn&&<span className="rounded bg-sky-600/80 px-1 py-0.5 text-white">MIRROR</span>}</span>}
   {/* ラッキーゲージ。満タンで抽選(ラッキーラッシュ)。中身は判定のたびに applyJudgment が書く */}
-  {luckOn&&<div data-rhythm-luck data-rush={luckyRush?'1':'0'} className="flex items-center gap-1"><span className="text-[10px] leading-none">🍀</span><div className="relative h-[4px] w-10 overflow-hidden rounded-full border border-white/20 bg-slate-950/80"><i ref={luckGaugeRef} data-rhythm-luck-gauge className="absolute inset-y-0 left-0 w-full rounded-full" style={{transform:'scaleX(0)',transformOrigin:'left center'}}/></div><b ref={luckPointsRef} data-rhythm-luck-points className="text-[9px] font-black leading-none tabular-nums text-lime-200" style={{textShadow:'0 1px 3px rgba(2,6,23,1)'}}>0pt</b></div>}
+  {luckOn&&<div data-rhythm-luck data-rush={luckyRush?'1':'0'} className="flex items-center gap-1"><span className="text-[10px] leading-none">🍀</span><div className="relative h-[4px] w-10 overflow-hidden rounded-full border border-white/20 bg-slate-950/80"><i ref={luckGaugeRef} data-rhythm-luck-gauge className="absolute inset-y-0 left-0 w-full rounded-full" style={{transform:'scaleX(0)',transformOrigin:'left center'}}/></div><b ref={luckPointsRef} data-rhythm-luck-points className="text-[11px] font-black leading-none tabular-nums text-lime-200" style={{textShadow:'0 1px 0 rgba(2,6,23,1)'}}>0pt</b></div>}
   {/* 自己ベスト比。中身と色は判定のたびに applyJudgment が書く(前の記録が無ければ出さない) */}
   <b ref={paceRef} data-rhythm-pace hidden className="max-w-full truncate text-[10px] font-black leading-none tabular-nums text-slate-200" style={{textShadow:'0 1px 3px rgba(2,6,23,1),0 0 6px rgba(2,6,23,.9)'}}/>
 </div>{/* ===== ライフ0(DOWN)の強調(2026-09-12・ユーザー指示) ===== */}
@@ -31519,7 +31892,7 @@ current.missingHeld?.delete(inputKey);current.activeTouchInputs.delete(inputKey)
       少し透かす。コンボが0のあいだは出さない。
     ★大きさの上限が無くなったので、段(comboTier)でしっかり大きくできる
       (HUDに居たころは台形にかかるので1.13倍までしか上げられなかった)。 */}
-<RhythmHudCombo hud={hudRef.current} settings={settings} assistOn={assistOn} comboPosition={comboPosition} isLandscape={isLandscape} comboRef={comboRef} comboRingRef={comboRingRef}/>{/* 判定ラインはTailwindのクラスを使わず、位置・高さ・色をすべてここへ直接書く。
+<RhythmHudCombo stageOk hud={hudRef.current} settings={settings} assistOn={assistOn} comboPosition={comboPosition} isLandscape={isLandscape} comboRef={comboRef} comboRingRef={comboRingRef}/>{/* 判定ラインはTailwindのクラスを使わず、位置・高さ・色をすべてここへ直接書く。
     Tailwindは外部CDNのJITが後からCSSを作るため、間に合わないあいだ
     bottom-[12%] も h-[3px] も bg-gradient-to-r も効かず、
     「高さ0・背景なし＝見えない線」になる。実機で「演奏を始めたときに
@@ -31554,10 +31927,10 @@ current.missingHeld?.delete(inputKey);current.activeTouchInputs.delete(inputKey)
       判定ラインで弾ける光の単色は data/rhythm-mode.js の RHYTHM_JUDGMENT_COLORS が正本で、
       文字のグラデーションにも必ずその色を含める(rhythm-hit-effect-check.js が突き合わせる)。
       ここが渡すのは「どの判定か」「ぴったりか」の2つだけ。
-      text-[26px] と text-white は、判定がまだ無いとき(LOADING…など)の見た目 */}{settings.judgmentFx===true&&<i ref={judgmentBurstRef} data-rhythm-judgment-burst aria-hidden="true"/>}<RhythmHudJudgment hud={hudRef.current} settings={settings} status={view.status} haloKeys={haloKeys} timingDisplay={timingDisplay} judgmentTextRef={judgmentTextRef}/>{/* ずれメーター。判定文字のすぐ上へ置く(文字の位置は動かさない)。判定ラインのすぐ上は叩く指で隠れるため。
+      text-[26px] と text-white は、判定がまだ無いとき(LOADING…など)の見た目 */}{settings.judgmentFx===true&&<i ref={judgmentBurstRef} data-rhythm-judgment-burst aria-hidden="true"/>}<RhythmHudJudgment stageOk hud={hudRef.current} settings={settings} status={view.status} haloKeys={haloKeys} timingDisplay={timingDisplay} judgmentTextRef={judgmentTextRef}/>{/* ずれメーター。判定文字のすぐ上へ置く(文字の位置は動かさない)。判定ラインのすぐ上は叩く指で隠れるため。
     帯の色は判定窓(MARVELOUS 金・EXCELLENT 紫・GREAT 赤・GOOD 緑・BAD 青)で、真ん中がぴったり */}
 {timingDisplay==='METER'&&<div data-rhythm-timing-meter aria-hidden="true" className="absolute bottom-full left-1/2 mb-1.5 h-[10px] w-[160px] -translate-x-1/2" style={{'--meter-mar':`${(55/185*50).toFixed(2)}%`,'--meter-exc':`${(100/185*50).toFixed(2)}%`,'--meter-gre':`${(150/185*50).toFixed(2)}%`,'--meter-goo':`${(170/185*50).toFixed(2)}%`}}><i data-rhythm-timing-meter-band/><i data-rhythm-timing-meter-center/>{Array.from({length:12},(_,i)=><i key={i} ref={el=>{meterTicksRef.current[i]=el;}} data-rhythm-timing-meter-tick style={{opacity:0}}/>)}</div>}</div>{/* 判定の文字(空中)。空中のノーツの判定だけを、地上と同じ出し方で空中の判定線の38px上に出す(RHYTHM_HELL_SKY_TEXT が below(既定)のときは、空中の線のすぐ下・来るノーツに重ならない)(地上と同時に叩いたら、それぞれの位置に1つずつ)。
-    空中の判定線は地上の判定線から、道の高さの RHYTHM_SKY_LIFT.ratio ぶん上(横 39%・縦は設定の 16/25/39%) */}{skyChart&&<div data-rhythm-sky-judgment-display className="pointer-events-none absolute left-1/2 z-10 w-[88%] -translate-x-1/2 text-center" style={{...rhythmJudgeScaleStyle(settings),bottom:`calc(var(--mh-judgment-line-bottom,12%) + ${(RHYTHM_SKY_LIFT.ratio*100).toFixed(2)}% ${RHYTHM_HELL_SKY_TEXT.id==='below'?'- 64px':'+ 38px'})`}}>{settings.judgmentFx===true&&<i ref={skyJudgmentBurstRef} data-rhythm-judgment-burst aria-hidden="true"/>}<RhythmHudJudgment sky hud={hudRef.current} settings={settings} status="sky" haloKeys={haloKeys} timingDisplay={timingDisplay} judgmentTextRef={skyJudgmentTextRef}/></div>}{/* 能力が出たら、どのマスモンの何が出たかを短時間だけ見せる(§3.5) */}
+    空中の判定線は地上の判定線から、道の高さの RHYTHM_SKY_LIFT.ratio ぶん上(横 39%・縦は設定の 16/25/39%) */}{skyChart&&<div data-rhythm-sky-judgment-display className="pointer-events-none absolute left-1/2 z-10 w-[88%] -translate-x-1/2 text-center" style={{...rhythmJudgeScaleStyle(settings),bottom:`calc(var(--mh-judgment-line-bottom,12%) + ${(RHYTHM_SKY_LIFT.ratio*100).toFixed(2)}% ${RHYTHM_HELL_SKY_TEXT.id==='below'?'- 64px':'+ 38px'})`}}>{settings.judgmentFx===true&&<i ref={skyJudgmentBurstRef} data-rhythm-judgment-burst aria-hidden="true"/>}<RhythmHudJudgment sky stageOk hud={hudRef.current} settings={settings} status="sky" haloKeys={haloKeys} timingDisplay={timingDisplay} judgmentTextRef={skyJudgmentTextRef}/></div>}{/* 能力が出たら、どのマスモンの何が出たかを短時間だけ見せる(§3.5) */}
 {/* ラッキーラッシュ中は、プレイエリアのふちが金色に光る(ノーツより後ろ・入力に触らない) */}
 {luckyRush&&<div data-rhythm-lucky-rush aria-hidden="true"/>}
 {/* 演出を自動で控えめにしたお知らせ(設定「重いときは演出を自動で控えめに」)。2.5秒だけ出す */}
@@ -49445,15 +49818,15 @@ function RhythmSongSelectScreen({
       const beatPointEventEndText=beatPointEvent?rhythmEventJstText(beatPointEvent.displayEndAt?Date.parse(beatPointEvent.displayEndAt):Date.parse(beatPointEvent.endAt)-60000):'';
       // 横持ちの左の細い列(幅104px)へ入れる札。中身は縦持ちの帯と同じ
       const beatPointSideCard=beatPointCampaign
-        ?<div data-rhythm-beat-band-landscape data-rhythm-beat-point-campaign-side className="rounded-xl border border-amber-300/40 bg-amber-500/10 px-1.5 py-1 text-center text-[9px] font-black leading-tight text-amber-100">
+        ?<div data-rhythm-beat-band-landscape data-rhythm-beat-point-campaign-side className="rounded-xl border border-amber-300/40 bg-amber-500/10 px-1.5 py-1 text-left text-[10px] font-black leading-tight text-amber-100">
           <span className="block rounded-full bg-amber-400 px-1 text-[10px] leading-4 text-slate-950">ビートP ×{beatPointCampaign.boost}</span>
           <span className="mt-0.5 block">キャンペーン中</span>
           {Number(beatPointCampaign.loopBoost)>0&&<span className="block">周回 {beatPointCampaign.loopBoost}倍</span>}
           <span className="block text-amber-200/80">〜{rhythmEventJstText(Date.parse(beatPointCampaign.displayEndAt||beatPointCampaign.endAt))}</span>
         </div>
         :beatPointEvent
-          ?<div data-rhythm-beat-band-landscape data-rhythm-beat-point-active-side className="rounded-xl border border-violet-400/30 bg-violet-950/25 px-1.5 py-1 text-center text-[9px] font-black leading-tight text-violet-100">
-            <span style={JA_WRAP_STYLE} className="block">{jaWrap('ビートP獲得期間中')}</span>
+          ?<div data-rhythm-beat-band-landscape data-rhythm-beat-point-active-side className="rounded-xl border border-violet-400/30 bg-violet-950/25 px-1.5 py-1 text-left text-[10px] font-black leading-tight text-violet-100">
+            <span style={JA_WRAP_STYLE} className="block text-violet-50">{jaWrap('ビートP獲得期間中')}</span>
             {eventLoopCampaign&&<span className="block text-amber-200">周回 {eventLoopCampaign.loopBoost}倍</span>}
             <span data-rhythm-beat-point-event-end className="block text-violet-200/80">〜{beatPointEventEndText}</span>
             <span style={JA_WRAP_STYLE} className="mt-0.5 block text-violet-200/80">{beatPointTargetSong?jaWrap(`選択中のイベント対象曲は${rhythmEventTargetPointLabel(beatPointEvent)}`):jaWrap('公開曲なら獲得できます')}</span>
@@ -49513,7 +49886,7 @@ function RhythmSongSelectScreen({
           // ★案内は1行に畳んでおき、知りたい人だけ開く。3行の説明文が曲の一覧の上に
           //   いつも居座っていて、縦画面で見える曲がそのぶん減っていた。
           //   開け閉めはブラウザの <details> に任せる(状態を持たないので、どこへ置いても同じに動く)
-          : <details data-quick-run-start-hint className="group px-1 py-0.5 text-[9px] leading-relaxed text-slate-500">
+          : <details data-quick-run-start-hint className="group px-1 py-0.5 text-[10px] leading-relaxed text-slate-500">
               <summary className="flex min-h-[32px] cursor-pointer list-none items-center gap-1 font-black text-slate-400 [&::-webkit-details-marker]:hidden">
                 <span style={JA_WRAP_STYLE} className="min-w-0 flex-1 truncate">{jaWrap('裏でクイックの∞周回を回すには？')}</span>
                 <span aria-hidden="true" className="shrink-0 text-slate-500 group-open:rotate-180">▾</span>
@@ -49599,7 +49972,7 @@ function RhythmSongSelectScreen({
               上の帯にスペースができる」)。オプションは曲を選びながら速さなどを変えたいので、ここに残す */}
           <button data-rhythm-demo-options aria-label="オプション" title="オプション"
             onClick={onOpenOptions}
-            className={`flex min-h-[44px] min-w-[44px] shrink-0 flex-col items-center justify-center gap-0.5 rounded-xl border border-cyan-400/50 bg-cyan-950/40 px-1 leading-none text-cyan-100${spotClass('options')}`}><span className="text-[11px] font-black leading-none">設定</span></button>
+            className={`flex min-h-[44px] min-w-[44px] shrink-0 flex-col items-center justify-center gap-0.5 rounded-xl border border-white/15 bg-slate-900/80 px-1 leading-none text-slate-200${spotClass('options')}`}><span className="text-[11px] font-black leading-none">設定</span></button>
         </header>
         {/* デバッグの全解放のときだけ: 試作の枠だけに絞る切り替え(社長室「試作の切り替えを目立つ形で」)。曲の数も出す */}
         {debugAll&&(()=>{const protoCount=rhythmDebugSelectRowCount('proto'),allCount=rhythmDebugSelectRowCount('all');
@@ -49730,7 +50103,14 @@ function RhythmSongSelectScreen({
             <span className="flex min-w-0"><span className="min-w-0 truncate">{beatPointCampaign.name}</span><span className="shrink-0">{Number(beatPointCampaign.loopBoost)>0?`・周回 ${beatPointCampaign.loopBoost}倍`:'中'}</span></span>
             <span className="ml-auto shrink-0 text-amber-200/80">〜{rhythmEventJstText(Date.parse(beatPointCampaign.displayEndAt||beatPointCampaign.endAt))}</span>
           </div>}
-          {beatPointEvent&&<div style={JA_WRAP_STYLE} data-rhythm-beat-point-active data-target-song={beatPointTargetSong?'true':'false'} className="shrink-0 border-b border-violet-400/20 bg-violet-950/25 px-3 py-1 text-center text-[10px] font-black text-violet-100">🎟️ ビートP獲得期間中{beatPointTargetSong?jaWrap(`・選択中のイベント対象曲は${rhythmEventTargetPointLabel(beatPointEvent)}`):jaWrap('・公開曲なら獲得できます')}{eventLoopCampaign&&<span className="text-amber-200">{jaWrap(`・周回 ${eventLoopCampaign.loopBoost}倍`)}</span>}<span data-rhythm-beat-point-event-end className="inline-block whitespace-nowrap pl-1 text-violet-200/80">〜{beatPointEventEndText}</span></div>}
+          {/* 頭の🎟️と中央そろえの2行をやめ、キャンペーンの帯と同じ1行(札・中身・終わり)にした(見た目の決まり §0b-5・§7・2026-12-06 束6)。
+              狭い端末で縮めるのは中身の文だけ。札・周回の倍率・終わりの時刻は必ず見せる */}
+          {beatPointEvent&&<div data-rhythm-beat-point-active data-target-song={beatPointTargetSong?'true':'false'} aria-label="ビートP獲得期間中" className="shrink-0 flex items-center gap-2 whitespace-nowrap border-b border-violet-400/20 bg-violet-950/25 px-3 py-0.5 text-[10px] font-black leading-5 text-violet-100">
+            <span className="shrink-0 rounded-full bg-violet-300 px-2 text-[10px] font-black leading-4 text-slate-950">ビートP獲得中</span>
+            <span className="flex min-w-0">{beatPointTargetSong
+              ?<span className="min-w-0 truncate">対象曲は{Number(beatPointEvent.targetPointBoost)>0?Number(beatPointEvent.targetPointBoost):1.5}倍</span>
+              :<span className="min-w-0 truncate max-[359px]:hidden">公開曲で獲得</span>}{eventLoopCampaign&&<span className="shrink-0 text-amber-200"><span className={beatPointTargetSong?'':'max-[359px]:hidden'}>・</span>周回 {eventLoopCampaign.loopBoost}倍</span>}</span>
+            <span data-rhythm-beat-point-event-end className="ml-auto shrink-0 text-violet-200/80">〜{beatPointEventEndText}</span></div>}
         </div>}
         {/* 開催していないときの「ビートPはいつでも貯まります」の帯は外した(2026-09-26・ユーザー指示
             「ビートPがいつでももらえるはここに書く必要はない / この分でもスペース無駄にしてる」)。
@@ -50412,23 +50792,35 @@ function RhythmRankingScreen({
           </>)}
           {/* 「この曲」がどの曲かを出す(2026-10-07・ユーザー報告「トップのランキングから飛ぶと『この曲』の欄があるのに、どの曲か分からない」)。
               曲えらびを通らずに開いても、見ている曲(最後に選んでいた曲)が分かるようにする */}
-          {/* どの曲かは、曲のジャケットの帯で見せる(2026-12-05 r1205-045 見た目の決まり §0b-2・10。手本 monsuc-rank.md の頭の絵)。
-              絵の上の字は下の濃い帯に載せる。ジャケットが無い曲は帯だけ */}
-          {songTab&&song&&(()=>{const art=typeof rhythmSongArtSrc==='function'?rhythmSongArtSrc(song):'';
-            return <div data-rhythm-ranking-song-head className="relative mb-2 overflow-hidden rounded-2xl border border-white/15 bg-slate-900" style={{aspectRatio:'2.6/1',maxHeight:'22vh',width:'100%'}}>
-              {art&&<img src={art} alt="" draggable={false} decoding="async" className="absolute inset-0 h-full w-full object-cover" style={{objectPosition:'center 35%'}}/>}
-              <p data-rhythm-ranking-song className="absolute inset-x-0 bottom-0 truncate bg-slate-950/85 px-3 py-1.5 text-center text-[13px] font-black text-white">{rhythmSongFullName(song)||song.displayName}</p>
-            </div>;})()}
+          {/* どの曲かは、曲のジャケットで見せる(2026-12-05 r1205-045 見た目の決まり §0b-2・10)。
+              2026-12-06 社長「ランキング画面でジャケット出るの良いんだけどサイズ感悪いよ」: 幅いっぱいの横長に切り抜くと、縦では顔が切れ、
+              横持ちでは帯が画面を埋めて順位が見えなかった。ランキングが主役なので、ジャケットは小さめの正方形で左に置き、切り抜かない(object-contain)。
+              大きさは 縦=幅の約3割・横持ち=高さの約2割 の小さい方(320幅 約90px・390幅 約110px・横844 約86px)。右に曲名(2行まで)と作者の一行。
+              ジャケットが無い曲は同じ大きさの暗い升に音符の記号だけ(位置を変えない) */}
           {/* 難易度の切り替え(2026-10-13 社長「曲ごとの難易度別も表示させよう」)。既定は全難易度(いままでの表。その人のいちばん高いスコア1件で並べる。足し算ではないので「合算」と書かない・2026-10-13 社長)。
               並べるのは、その曲に譜面がある難易度だけ。HELL は公開の印が真のときだけ(rhythmScoredDifficultyIds) */}
-          {songTab&&song&&(()=>{const chartIds=rhythmDemoDifficulties(song,RHYTHM_PLAY_DIFFICULTIES).map(d=>d.id);
+          {/* (難易度の行は下の頭の格子の中に置く) */}
+          {songTab&&song&&(()=>{const diffRow=(()=>{const chartIds=rhythmDemoDifficulties(song,RHYTHM_PLAY_DIFFICULTIES).map(d=>d.id);
             const ids=['ALL',...rhythmScoredDifficultyIds().filter(id=>chartIds.includes(id))];const cur=rhythmRanking.difficultyId||'ALL';
             /* 7つ(全難易度+5難易度+HELL)まで、縦390幅でも切れずに並ぶよう等分する(2026-10-13 窓口「MASTER が途中で切れている」) */
-            return <div data-rhythm-ranking-diffs className="mb-2 flex gap-1">{ids.map(id=>(
+            return <div data-rhythm-ranking-diffs className="col-span-2 flex gap-1 [@media(orientation:landscape)_and_(max-height:520px)]:col-span-1 [@media(orientation:landscape)_and_(max-height:520px)]:col-start-2">{ids.map(id=>(
               <button key={id} type="button" data-rhythm-ranking-diff={id} aria-pressed={cur===id} onClick={()=>loadRhythmRanking(song,id)}
                 className={`min-h-[44px] min-w-0 flex-1 basis-0 rounded-lg border px-0.5 text-[10px] font-black leading-tight [container-type:inline-size] ${cur===id?'border-amber-200 bg-slate-800 text-amber-100 shadow-[inset_0_0_0_1px_#fde047]':'border-white/15 bg-slate-900/70 text-slate-300'}`}>
                 {/* 細い端末で「全難／易度」と折れていた。折れるなら「全／難易度」にする(2026-10-26)。名前の字は 10px のまま、札が細いときは字の幅だけ詰める(2026-12-05) */}
-                {id==='ALL'?<span className="break-keep">全<wbr/>難易度</span>:<span className={`inline-block whitespace-nowrap ${rhythmDifficultyTextColor(id)} [@container(max-width:44px)]:scale-x-[.8] [@container(max-width:36px)]:scale-x-[.66]`}>{RHYTHM_DEMO_DIFFICULTY_LABELS[id]?.name||id}</span>}</button>))}</div>;})()}
+                {id==='ALL'?<span className="break-keep">全<wbr/>難易度</span>:<span className={`inline-block whitespace-nowrap ${rhythmDifficultyTextColor(id)} [@container(max-width:44px)]:scale-x-[.8] [@container(max-width:36px)]:scale-x-[.66]`}>{RHYTHM_DEMO_DIFFICULTY_LABELS[id]?.name||id}</span>}</button>))}</div>;})();
+            const art=typeof rhythmSongArtSrc==='function'?rhythmSongArtSrc(song):'';const side='clamp(64px, min(28vw, 22vh), 120px)';
+            const credit=song.credit&&typeof song.credit.text==='string'?song.credit.text.trim():'';
+            return <div data-rhythm-ranking-song-head className="mb-2 grid items-center gap-x-3 gap-y-2 rounded-2xl border border-white/10 bg-slate-900/80 p-2" style={{gridTemplateColumns:`${side} minmax(0,1fr)`}}>
+              <div data-rhythm-ranking-song-art className="relative row-span-1 [@media(orientation:landscape)_and_(max-height:520px)]:row-span-2 overflow-hidden rounded-xl border border-white/15 bg-slate-950" style={{width:side,height:side}}>
+                {art?<img src={art} alt="" draggable={false} decoding="async" className="absolute inset-0 h-full w-full object-contain"/>
+                  :<span className="absolute inset-0 flex items-center justify-center text-[20px] font-black text-slate-500">♪</span>}
+              </div>
+              <div className="min-w-0 self-center [@media(orientation:landscape)_and_(max-height:520px)]:self-end">
+                <p data-rhythm-ranking-song className="text-[16px] font-black leading-snug text-white" style={{...JA_WRAP_STYLE,display:'-webkit-box',WebkitLineClamp:2,WebkitBoxOrient:'vertical',overflow:'hidden'}}>{jaWrap(rhythmSongFullName(song)||song.displayName)}</p>
+                {credit&&<p data-rhythm-ranking-song-credit className="mt-1 truncate text-[11px] font-bold text-slate-400">{credit}</p>}
+              </div>
+              {diffRow}
+            </div>;})()}
           {songTab&&rhythmRanking.status==='loading'&&<p data-rhythm-ranking-loading className="rounded-2xl border border-white/10 bg-slate-900/80 p-4 text-center text-xs text-slate-300">読み込み中…</p>}
           {songTab&&rhythmRanking.status==='error'&&<p data-rhythm-ranking-error className="rounded-2xl border border-rose-400/40 bg-rose-950/30 p-4 text-center text-xs text-rose-200" style={JA_WRAP_STYLE}>{jaWrap('読み込めませんでした。電波の良い場所で「更新」をお試しください。')}</p>}
           {songTab&&rhythmRanking.status==='ready'&&rhythmRanking.entries.length===0&&<div data-rhythm-ranking-empty className="flex flex-col items-center px-4 pb-6 pt-4 text-center">
@@ -66166,8 +66558,9 @@ function RhythmMultiScreenBody({ profile, songs, difficultiesOf, difficultyList,
   ) : null;
   const buddyCallButton = (extra = '') => (view && RHYTHM_MULTI.canSummon() && (masuMons.length > 0 || sessionAssistantsOn) ? (
     <button data-rhythm-buddy-open type="button" onClick={() => setBuddySheet('pick')}
-      className={`min-h-[44px] w-full rounded-xl bg-gradient-to-b from-lime-400 to-emerald-600 px-2 text-sm font-black text-slate-950 ${extra}`}>
-      {sessionAssistantsOn ? '🎵 マスモン・助手を呼ぶ' : '🎵 マスモンを呼ぶ'}<small className="block break-keep text-[9px] font-bold opacity-80">{sessionAssistantsOn ? 'マスモンや助手がCPUとして一緒に遊びます' : 'マスモンがCPUとして一緒に遊びます'}</small>
+      className={`mhg-plate thin wide ${extra}`}>
+      {/* グラデーション・🎵・ボタンの中の2行の説明をやめ、薄い板1行 + 注(見た目の決まり §3・2026-12-06 束6) */}
+      <span>{sessionAssistantsOn ? 'マスモン・助手を呼ぶ' : 'マスモンを呼ぶ'}</span><small className="mhg-gain">CPUで一緒に</small>
     </button>
   ) : null);
   const mine = view ? view.members.find((m) => m.id === view.selfId) : null;
@@ -66545,7 +66938,7 @@ function RhythmMultiScreenBody({ profile, songs, difficultiesOf, difficultyList,
   );
   const buddyHeaderButton = (extra = '') => (view && RHYTHM_MULTI.canSummon() && (masuMons.length > 0 || sessionAssistantsOn) ? (
     <button data-rhythm-buddy-open data-rhythm-buddy-header type="button" aria-label={sessionAssistantsOn ? 'マスモン・助手を呼ぶ' : 'マスモンを呼ぶ'} onClick={() => setBuddySheet('pick')}
-      className={`relative flex min-h-[44px] min-w-[52px] max-[480px]:min-w-[46px] max-[380px]:min-w-[42px] shrink-0 flex-col items-center justify-center rounded-xl border border-lime-300/70 bg-gradient-to-b from-lime-400 to-emerald-600 px-1.5 max-[480px]:px-1 leading-none text-slate-950 ${extra}`}>
+      className={`relative flex min-h-[44px] min-w-[52px] max-[480px]:min-w-[46px] max-[380px]:min-w-[42px] shrink-0 flex-col items-center justify-center rounded-xl border border-lime-200 bg-lime-500 px-1.5 max-[480px]:px-1 leading-none text-slate-950 ${extra}`}>
       {/* 2026-11-07 社長「表示を変えたい」: 文字は「呼ぶ」、絵はマスモンと助手の小さな顔を重ねる(どちらも呼べると分かるように) */}
       {(() => {
         const masu = (masuMons || [])[0] || null;
@@ -66570,7 +66963,7 @@ function RhythmMultiScreenBody({ profile, songs, difficultiesOf, difficultyList,
     <header className="z-10 flex shrink-0 flex-wrap items-center justify-end gap-2 max-[480px]:gap-1.5 border-b border-cyan-400/15 bg-slate-950/95 px-2 py-1" style={{ paddingTop: 'calc(0.25rem + var(--mh-sa-top))' }}>
       {/* opts.exitLabel: 曲えらびでは、左上が部屋から出る1つの出口(下の「ルームを出る」は外した・点検 N18)。「出る」と書いて、ほかのボタンと違う形にする */}
       {opts.exitLabel
-        ? <button data-rhythm-multi-back data-rhythm-multi-exit type="button" aria-label={opts.exitLabel} className="flex min-h-[44px] min-w-[44px] max-[380px]:min-w-[40px] shrink-0 flex-col items-center justify-center rounded-xl border border-rose-300/40 bg-rose-950/40 font-black leading-none text-rose-100" onClick={onBackClick}><span className="text-base">←</span><span className="mt-0.5 text-[9px]">出る</span></button>
+        ? <button data-rhythm-multi-back data-rhythm-multi-exit type="button" aria-label={opts.exitLabel} className="flex min-h-[44px] min-w-[44px] max-[380px]:min-w-[40px] shrink-0 flex-col items-center justify-center rounded-xl border border-rose-300/40 bg-rose-950/40 font-black leading-none text-rose-100" onClick={onBackClick}><span className="text-base">←</span><span className="mt-0.5 text-[11px]">出る</span></button>
         : <button data-rhythm-multi-back type="button" aria-label="戻る" className="min-h-[44px] min-w-[44px] max-[380px]:min-w-[36px] shrink-0 rounded-xl text-lg font-black text-slate-300" onClick={onBackClick}>←</button>}
       {/* 題字には最低の幅を残す。右のボタンが入りきらない細い画面では、ボタンのほうを2段目へ回す(「…」で切らない) */}
       <div className="min-w-[7.5rem] flex-1 leading-none">
@@ -66579,7 +66972,7 @@ function RhythmMultiScreenBody({ profile, songs, difficultiesOf, difficultyList,
         <small className="mt-0.5 block break-keep text-[10px] font-black leading-tight text-fuchsia-200"><span className="whitespace-nowrap">▶ {step}</span>{view ? <> <span className="whitespace-nowrap">・{view.mode === 'private' ? 'フレンド' : RHYTHM_MULTI_MODE_LABELS[view.mode]}{opts.noCode ? '' : ` ${view.code}`}</span></> : ''}</small>
         {/* 回数ボーナス(連続ボーナス)を部屋の中でも(2026-11-07 社長「回数ボーナスの表示がクリアにしか見れないから不便」)。
             同じメンバーで続けると、次の曲のごほうびが上がる。結果画面の「🔥 連続◯曲目」と同じ数え方 */}
-        {view && room && room.round && <small data-rhythm-multi-streak-next className="mt-0.5 inline-block whitespace-nowrap rounded-full bg-gradient-to-r from-orange-500 to-rose-500 px-1.5 text-[9px] font-black leading-4 text-white">🔥 {rhythmMultiStreakNextText(view.streak)}</small>}
+        {view && room && room.round && <small data-rhythm-multi-streak-next className="mt-0.5 inline-block whitespace-nowrap rounded-full bg-orange-600 px-1.5 text-[10px] font-black leading-4 text-white">{rhythmMultiStreakNextText(view.streak)}</small>}
       </div>
       {/* クイック∞周回を裏で回しているときの進み具合(曲えらびの帯と同じ中身)。対戦の待ち時間も周回は進む */}
       {quickRunInfo && <RhythmQuickRunPill info={quickRunInfo} onRestart={onRestartQuickRun} onResume={onResumeQuickRun} widthClass="max-w-[38%] max-[480px]:max-w-[24%]" />}
@@ -66606,19 +66999,21 @@ function RhythmMultiScreenBody({ profile, songs, difficultiesOf, difficultyList,
   // 設定の「みんなで対戦の演奏中に、みんなのスコアを出す」・難易度えらびの切り替えと同じ値
   const liveBoardButton = (extra = '') => onChangeMultiLiveBoard && (
     <button data-rhythm-multi-live-header type="button" aria-label="演奏中のみんなのスコア" aria-pressed={multiLiveBoard} onClick={() => onChangeMultiLiveBoard(!multiLiveBoard)}
-      className={`flex min-h-[44px] min-w-[44px] max-[380px]:min-w-[38px] shrink-0 flex-col items-center justify-center rounded-xl border leading-none ${multiLiveBoard ? 'border-cyan-300/80 bg-cyan-800/70 text-white' : 'border-slate-400/50 bg-slate-800/60 text-slate-400'} ${extra}`}>
-      <span aria-hidden="true" className="text-base leading-none">📊</span><b className="mt-0.5 text-[9px] font-black leading-none">{multiLiveBoard ? 'ON' : 'OFF'}</b>
+      className={`flex min-h-[44px] min-w-[44px] max-[380px]:min-w-[38px] shrink-0 flex-col items-center justify-center rounded-xl border leading-none ${multiLiveBoard ? 'translate-y-px border-amber-200 bg-slate-800 text-white' : 'border-white/15 bg-slate-900/80 text-slate-300'} ${extra}`}>
+      {/* 入/切は「ON/OFF」の字でなくランプで見せる(見た目の決まり §3-3・曲えらびのアシスト・ミラーと同じ玉。2026-12-06 束6) */}
+      <span aria-hidden="true" data-rhythm-multi-live-lamp={multiLiveBoard ? 'on' : 'off'} className={`block h-3 w-3 rounded-full ${multiLiveBoard ? 'bg-amber-300 shadow-[inset_0_0_0_1px_#a16207,0_0_6px_1px_rgba(253,224,71,.6)]' : 'bg-slate-950 shadow-[inset_0_0_0_2px_#55618a]'}`} /><b className="mt-1 whitespace-nowrap text-[11px] font-black leading-none">スコア</b>
     </button>
   );
   const optionsButton = (extra = '') => onOpenOptions && (
     <button data-rhythm-multi-options-open type="button" aria-label="オプション" onClick={() => { setChatOpen(false); onOpenOptions(); }}
-      className={`min-h-[44px] min-w-[44px] max-[380px]:min-w-[38px] shrink-0 rounded-xl border border-slate-400/50 bg-slate-800/60 text-lg ${extra}`}>⚙</button>
+      className={`min-h-[44px] min-w-[44px] max-[380px]:min-w-[38px] shrink-0 whitespace-nowrap rounded-xl border border-white/15 bg-slate-900/80 px-1 text-[11px] font-black leading-none text-slate-200 ${extra}`}>設定</button>
   );
   // 💬 ボタン。閉じているあいだに届いた発言の数を赤い丸で出す
   const chatButton = (extra = '') => (
     <button data-rhythm-multi-chat-open type="button" aria-label={chatUnread ? `チャット(未読${chatUnread}件)` : 'チャット'} onClick={() => setChatOpen((v) => !v)}
-      className={`relative min-h-[44px] min-w-[44px] max-[380px]:min-w-[38px] shrink-0 rounded-xl border border-cyan-400/50 bg-cyan-950/40 text-lg ${extra}`}>
-      💬
+      className={`relative min-h-[44px] min-w-[44px] max-[380px]:min-w-[38px] shrink-0 whitespace-nowrap rounded-xl border border-white/15 bg-slate-900/80 px-0.5 text-[10px] font-black leading-none tracking-tighter text-slate-200 max-[380px]:px-0 ${extra}`}>
+      {/* 記号だけ(💬)にしない(見た目の決まり §3-5・2026-12-06 束6)。未読は赤い丸 */}
+      チャット
       {chatUnread > 0 && <b data-rhythm-multi-chat-unread className="absolute -right-1.5 -top-1.5 min-w-[20px] rounded-full bg-rose-500 px-1 text-[11px] font-black leading-5 text-white">{chatUnread > 9 ? '9+' : chatUnread}</b>}
     </button>
   );
@@ -66643,12 +67038,12 @@ function RhythmMultiScreenBody({ profile, songs, difficultiesOf, difficultyList,
   // 字を添える(点検 N48: 🏆だけで何のボタンか分からなかった)。横(🔄横も)は🏆を小さくして高さ34pxに収める(高くなると下の育ちの欄が縮み、🔄横 375×667 で友情Lv の行が隠れた)
   const rankingButton = (extra = '') => rankingSupport && (
     <button data-rhythm-multi-ranking type="button" aria-label="全国ランキング" onClick={openRanking}
-      className={`flex min-h-[44px] min-w-[44px] max-[380px]:min-w-[38px] shrink-0 flex-col items-center justify-center rounded-xl border border-amber-400/50 bg-amber-950/40 px-1 leading-none ${extra}`}><span className="text-lg landscape:text-sm">🏆</span><span className="mt-0.5 whitespace-nowrap text-[9px] font-black text-amber-100 landscape:mt-0 landscape:text-[8px]">ランキング</span></button>
+      className={`flex min-h-[44px] min-w-[44px] max-[380px]:min-w-[38px] shrink-0 flex-col items-center justify-center rounded-xl border border-amber-400/50 bg-amber-950/40 px-1 leading-none ${extra}`}>{/* 狭い所に置く物なので、ソロの曲えらびの「順位」と同じ言葉(🏆 + 8px の字をやめた・2026-12-06 束6) */}<span className="whitespace-nowrap text-[11px] font-black text-amber-100">順位</span></button>
   );
   // 曲の側に置く 🏆 ランキング(字つき)。上の帯の 🏆 は外した
   const rankingWideButton = (extra = '') => rankingSupport && (
     <button data-rhythm-multi-ranking type="button" aria-label="全国ランキング" onClick={openRanking}
-      className={`flex min-h-[44px] items-center justify-center gap-1 rounded-xl border border-amber-400/50 bg-amber-950/40 px-1 text-[11px] font-black text-amber-100 landscape:min-h-[34px] ${extra}`}><span aria-hidden="true" className="text-base leading-none">🏆</span>ランキング</button>
+      className={`flex min-h-[44px] items-center justify-center gap-1 rounded-xl border border-amber-400/50 bg-amber-950/40 px-1 text-[11px] font-black text-amber-100 landscape:min-h-[34px] ${extra}`}>ランキング</button>
   );
   // ランキングは対戦の画面の上へ重ねる(画面を移すと、ライブ開始の合図を受ける側が外れて取り逃すため)
   const rankingLayer = rankingOpen && rankingSupport && view && (
@@ -66662,14 +67057,12 @@ function RhythmMultiScreenBody({ profile, songs, difficultiesOf, difficultyList,
     const last = !plain && chatList.length ? chatList[chatList.length - 1] : null;
     return (
       <button data-rhythm-multi-chat-open type="button" onClick={() => setChatOpen(true)} aria-label={chatUnread ? `チャット(未読${chatUnread}件)` : 'チャット'}
-        className={`relative flex min-h-[42px] w-[30%] max-w-[200px] shrink-0 items-center gap-1.5 rounded-2xl border border-cyan-400/50 bg-cyan-950/50 px-2 text-left landscape:w-[22%] landscape:max-w-[160px] ${extra}`}>
-        <span aria-hidden="true" className="text-xl leading-none">💬</span>
+        className={`relative flex min-h-[42px] w-[30%] max-w-[200px] shrink-0 items-center gap-1.5 rounded-xl border border-white/15 bg-slate-900/80 px-2 text-left landscape:w-[22%] landscape:max-w-[160px] ${extra}`}>
+        {/* 💬 の絵文字と「タップで開く」の字をやめた(見た目の決まり §0b-8・§3-5・2026-12-06 束6)。発言があるときは名前と最新の1行 */}
         <span className="min-w-0 flex-1 leading-tight">
-          <small className="block text-[9px] font-black text-cyan-200">{last ? last.name : 'チャット'}</small>
-          {/* 発言は1行に詰める。まだ発言が無いときの「タップで開く」は折り返す(幅30%の札で「タップで開…」と切れていた・2026-10-26) */}
           {last
-            ? <b data-rhythm-multi-chat-latest className="block truncate text-[12px] font-black text-white">{last.text}</b>
-            : <b data-rhythm-multi-chat-latest className="block text-[11px] font-black leading-tight text-white" ><span className="whitespace-nowrap">タップで</span><wbr /><span className="whitespace-nowrap">開く</span></b>}
+            ? <><small className="block truncate text-[10px] font-black text-cyan-200">{last.name}</small><b data-rhythm-multi-chat-latest className="block truncate text-[13px] font-black text-white">{last.text}</b></>
+            : <b data-rhythm-multi-chat-latest className="block whitespace-nowrap text-center text-[13px] font-black text-cyan-100">チャット</b>}
         </span>
         {chatUnread > 0 && <b data-rhythm-multi-chat-unread className="absolute -right-1.5 -top-1.5 min-w-[20px] rounded-full bg-rose-500 px-1 text-[11px] font-black leading-5 text-white">{chatUnread > 9 ? '9+' : chatUnread}</b>}
       </button>
@@ -66718,7 +67111,7 @@ function RhythmMultiScreenBody({ profile, songs, difficultiesOf, difficultyList,
   React.useEffect(() => { if (buddySheet) buddySheetWasOpen.current = true; else if (buddySheetWasOpen.current) { buddySheetWasOpen.current = false; setCallPreselect(''); } }, [buddySheet]);
   const inviteButton = (extra = '') => friendsOn && view && (
     <button data-rhythm-multi-invite-open type="button" aria-label="フレンド一覧から呼ぶ" onClick={openInviteSheet}
-      className={`min-h-[44px] min-w-[44px] max-[380px]:min-w-[38px] shrink-0 rounded-xl border border-pink-400/50 bg-pink-950/40 text-lg ${extra}`}>💌</button>
+      className={`min-h-[44px] min-w-[44px] max-[380px]:min-w-[38px] shrink-0 whitespace-nowrap rounded-xl border border-white/15 bg-slate-900/80 px-1 text-[11px] font-black leading-none text-slate-200 ${extra}`}>誘う</button>
   );
   const inviteSheetLayer = inviteSheet && friendsOn && view && (
     <div className="absolute inset-0 z-[80500]">
@@ -67068,7 +67461,7 @@ function RhythmMultiScreenBody({ profile, songs, difficultiesOf, difficultyList,
         {view && view.full
           ? <div className="min-h-0 flex-1 overflow-y-auto p-3"><section data-rhythm-multi-full className={card}>
             <p className="text-sm font-black text-rose-300">このルームは満員です(最大{RHYTHM_MULTI_ROOM_MAX}人)</p>
-            <button type="button" className={`${btn} mt-2 w-full bg-slate-700`} onClick={leaveRoom}>モード選びへ戻る</button>
+            <button type="button" className="mhg-plate thin wide mt-2" onClick={leaveRoom}>モード選びへ戻る</button>
           </section></div>
           : <>
             <RhythmMultiMemberCards onOpen={openBuddyInfo} bubbleOf={cardBubbleOf} members={members} hostId={view ? view.hostId : ''} selfId={view ? view.selfId : ''} resolveIconUrl={resolveIconUrl} size="tall"
@@ -67091,34 +67484,37 @@ function RhythmMultiScreenBody({ profile, songs, difficultiesOf, difficultyList,
                     <b data-rhythm-multi-room-code className="block text-2xl font-black leading-none tracking-[0.3em] text-cyan-200">{view.code}</b>
                     {view.status !== 'open' && <small className="block text-[9px] font-black text-amber-300">{view.status === 'connecting' ? 'ルームへつないでいます…' : 'つなぎ直しています…'}</small>}
                   </div>
-                  <button data-rhythm-multi-share type="button" className="min-h-[44px] shrink-0 rounded-xl bg-cyan-700 px-3 text-xs font-black" onClick={shareCode}>{copied ? 'コピーした!' : 'コードを送る'}</button>
+                  <button data-rhythm-multi-share type="button" className="mhg-plate thin shrink-0" onClick={shareCode}>{copied ? 'コピーした!' : 'コードを送る'}</button>
                 </div>}
+                {/* 観戦の入/切はランプ(見た目の決まり §3-3・2026-12-06 束6)。絵文字と言い直しの字をやめ、説明は2行目に1行 */}
                 {view && <button data-rhythm-multi-watch-allow type="button" aria-pressed={watchAllowUi} onClick={toggleWatchAllow}
-                  className={`mt-1.5 min-h-[40px] rounded-xl border px-3 text-[11px] font-black ${watchAllowUi ? 'border-amber-300/60 bg-amber-950/40 text-amber-100' : 'border-slate-600 bg-slate-800 text-slate-300'}`}>
-                  {watchAllowUi ? '👁 観戦を許す(演奏中、ほかの人が見られます)' : '👁 観戦を許さない'}</button>}
+                  className="mhg-tag lamp mt-1.5 w-full">
+                  <span className="mhg-lamp-dot" aria-hidden="true" />
+                  <span className="mhg-tag-text"><b>観戦を許す</b><small>演奏中、ほかの人が見られます</small></span></button>}
                 {/* 選曲の制限時間。部屋主が決める(ほかの人には、決まった時間だけ見せる)。2026-10-07・ユーザー指示 */}
                 {view && room && <div data-rhythm-multi-select-time-row className="mt-1.5 flex flex-wrap items-center gap-1.5">
                   <small className="shrink-0 text-[10px] font-black text-slate-400">選曲の制限時間</small>
                   {isHost
-                    ? RHYTHM_MULTI_SELECT_SEC_OPTIONS.map((sec) => (
+                    ? <div className="mhg-seg" role="group">{RHYTHM_MULTI_SELECT_SEC_OPTIONS.map((sec) => (
                       <button key={sec} type="button" data-rhythm-multi-select-sec={sec} aria-pressed={rhythmMultiNormalizeSelectSec(room.selectSec) === sec} onClick={() => RHYTHM_MULTI.setSelectSeconds(sec)}
-                        className={`min-h-[36px] min-w-[52px] rounded-lg border px-2 text-[11px] font-black max-[359px]:min-w-[44px] max-[359px]:px-1.5 ${rhythmMultiNormalizeSelectSec(room.selectSec) === sec ? 'border-amber-300 bg-amber-600/80 text-white' : 'border-white/15 bg-slate-900/80 text-slate-300'}`}>{rhythmMultiSelectSecLabel(sec)}</button>))
-                    : <b data-rhythm-multi-select-sec-view className="text-[11px] font-black text-amber-200">{rhythmMultiSelectSecLabel(rhythmMultiNormalizeSelectSec(room.selectSec))}<small className="ml-1 text-[9px] font-bold text-slate-400">(ホストが決めます)</small></b>}
+                        className="min-w-[52px] max-[359px]:min-w-[44px] max-[359px]:px-1.5">{rhythmMultiSelectSecLabel(sec)}</button>))}</div>
+                    : <b data-rhythm-multi-select-sec-view className="text-[11px] font-black text-amber-200">{rhythmMultiSelectSecLabel(rhythmMultiNormalizeSelectSec(room.selectSec))}<small className="ml-1 text-[10px] font-bold text-slate-400">(ホストが決めます)</small></b>}
                 </div>}
               </section>
               <div className="mt-2 space-y-2 landscape:mt-0">
                 {view && isHost && view.mode !== 'private' && (
                   <button data-rhythm-multi-confirm type="button" disabled={members.length < 2} onClick={() => RHYTHM_MULTI.confirmMembers()}
-                    className="min-h-[48px] w-full rounded-xl bg-fuchsia-700 px-2 text-sm font-black disabled:opacity-40">このメンバーで始める<small className="block text-[9px] font-bold opacity-80">待たずにメンバーを確定</small></button>
+                    className="mhg-plate wide">このメンバーで始める</button>
                 )}
                 {view && isHost && view.mode === 'private' && me && (
                   // 次に押す「メンバー確定」を全幅・いちばん大きく。「ルーム解放」はその下に小さく(2026-11-22 r1119-094・点検 N20「同じ半分幅」)
                   <div className="space-y-1.5">
                     <button data-rhythm-multi-confirm type="button" disabled={members.length < 2} onClick={() => RHYTHM_MULTI.confirmMembers()}
-                      className={`min-h-[52px] w-full rounded-xl bg-fuchsia-600 px-2 text-base font-black disabled:opacity-40 ${members.length >= 2 ? 'shadow-[0_0_14px_rgba(217,70,239,.45)]' : ''}`}>メンバー確定</button>
-                    <button data-rhythm-multi-open type="button" onClick={() => RHYTHM_MULTI.setOpen(!me.open)}
-                      className={`flex min-h-[40px] w-full items-center justify-center gap-2 rounded-xl px-2 text-xs font-black ${me.open ? 'bg-amber-600' : 'border border-white/15 bg-slate-800'}`}>
-                      {me.open ? 'ルーム解放中' : 'ルーム解放'}<small className="text-[10px] font-bold opacity-80">{me.open ? 'タップでやめる' : '知らない人も呼ぶ'}</small>
+                      className="mhg-plate wide">メンバー確定</button>
+                    <button data-rhythm-multi-open type="button" aria-pressed={!!me.open} onClick={() => RHYTHM_MULTI.setOpen(!me.open)}
+                      className="mhg-tag lamp w-full">
+                      <span className="mhg-lamp-dot" aria-hidden="true" />
+                      <span className="mhg-tag-text"><b>{me.open ? 'ルーム解放中' : 'ルーム解放'}</b><small>知らない人も入れます</small></span>
                     </button>
                   </div>
                 )}
@@ -67126,7 +67522,7 @@ function RhythmMultiScreenBody({ profile, songs, difficultiesOf, difficultyList,
               {/* 横・🔄横では、上の帯の 💌 と同じなので隠す(右の欄に「ルームを出る」を収めるため・2026-11-07 ミハリ B1) */}
               {friendsOn && view && (
                 <section data-rhythm-multi-friend-invite className={`${card} landscape:hidden`}>
-                  <button data-rhythm-multi-friend-invite-toggle type="button" className="min-h-[44px] w-full rounded-xl border border-pink-400/40 bg-pink-950/50 px-3 text-xs font-black text-pink-100" onClick={openInvitePanel}>{invitePanel ? 'フレンド一覧を閉じる' : '💌 フレンド一覧から呼ぶ'}</button>
+                  <button data-rhythm-multi-friend-invite-toggle type="button" className="mhg-plate thin wide" onClick={openInvitePanel}>{invitePanel ? 'フレンド一覧を閉じる' : 'フレンド一覧から呼ぶ'}</button>
                   {invitePanel && inviteListBody}
                 </section>
               )}
@@ -67137,8 +67533,8 @@ function RhythmMultiScreenBody({ profile, songs, difficultiesOf, difficultyList,
                 {/* 横・🔄横では、出る2つを横に並べて右の欄に収める(2026-11-07 ミハリ B1「開いたときは画面の外で、なでられると分からない」) */}
                 <div data-rhythm-multi-exit-row className="space-y-2 landscape:grid landscape:grid-cols-2 landscape:gap-2 landscape:space-y-0">
                 {view && rankingWideButton('w-full')}
-                {view && !publicRoom && !view.full && onStepAway && <button data-rhythm-multi-step-away type="button" className={`${btn} w-full bg-cyan-800 landscape:order-first landscape:col-span-2`} style={JA_WRAP_STYLE} onClick={onStepAway}>{jaWrap('部屋はそのままで、ほかの画面へ')}</button>}
-                <button data-rhythm-multi-leave type="button" className={`${btn} w-full bg-slate-700 ${!view ? 'landscape:col-span-2' : ''}`} onClick={leaveRoomAfterTap}>ルームを出る</button>
+                {view && !publicRoom && !view.full && onStepAway && <button data-rhythm-multi-step-away type="button" className="mhg-plate thin wide landscape:order-first landscape:col-span-2" style={JA_WRAP_STYLE} onClick={onStepAway}>{jaWrap('部屋はそのままで、ほかの画面へ')}</button>}
+                <button data-rhythm-multi-leave type="button" className={`mhg-plate thin wide ${!view ? 'landscape:col-span-2' : ''}`} onClick={leaveRoomAfterTap}>ルームを出る</button>
                 </div>
                 {message && <p className="text-[12px] font-black text-rose-300">{message}</p>}
               </div>
@@ -67289,9 +67685,9 @@ function RhythmMultiScreenBody({ profile, songs, difficultiesOf, difficultyList,
         </div>
         <div className="mt-auto flex shrink-0 gap-2 border-t border-white/10 bg-slate-950/90 px-3 pt-2 landscape:justify-end landscape:border-t-0 landscape:bg-transparent [@media(max-height:440px)]:pt-1 [[data-mh-view-rotation=true]_&]:pt-1" style={{ paddingBottom: 'calc(.4rem + var(--mh-sa-bottom))' }}>
           <button data-rhythm-multi-member-stats type="button" onClick={() => setStatsOpen(true)}
-            className="min-h-[46px] shrink-0 rounded-full border border-white/20 bg-slate-800/80 px-3 text-xs font-black text-slate-200 landscape:w-36 landscape:flex-none [@media(max-height:440px)]:min-h-[40px] [[data-mh-view-rotation=true]_&]:min-h-[40px]">📋 メンバーの成績</button>
+            className="mhg-plate thin short shrink-0 landscape:w-36 landscape:flex-none">メンバーの成績</button>
           <button data-rhythm-multi-result-next type="button" onClick={() => RHYTHM_MULTI.nextFromResult(room.round)}
-            className="min-h-[52px] flex-1 rounded-full bg-gradient-to-r from-teal-300 to-cyan-400 px-4 text-lg font-black text-slate-950 shadow-[0_0_14px_rgba(45,212,191,.4)] landscape:w-64 landscape:flex-none [@media(max-height:440px)]:min-h-[40px] [[data-mh-view-rotation=true]_&]:min-h-[40px]">{team.waiting ? (isHost ? '待たずに次の曲へ' : '次へ(ほかの人を待たない)') : '次へ'}</button>
+            className="mhg-plate short min-w-0 flex-1 landscape:w-64 landscape:flex-none">{team.waiting ? (isHost ? '待たずに次の曲へ' : '次へ(ほかの人を待たない)') : '次へ'}</button>
         </div>
         {/* 結果が出たら対戦の記録へ足す(自分が参加して、全員の結果がそろってから) */}
         {(() => {
@@ -67355,7 +67751,7 @@ function RhythmMultiScreenBody({ profile, songs, difficultiesOf, difficultyList,
         <div className="mt-auto flex shrink-0 flex-col gap-2 border-t border-white/10 bg-slate-950/90 p-2 landscape:flex-row landscape:items-center" style={{ paddingBottom: 'calc(.5rem + var(--mh-sa-bottom))' }}>
           <p className="min-w-0 flex-1 text-sm font-black text-amber-200">{phase === 'playing' ? 'いまライブ中です。次の曲から参加できます' : 'ホストが次へ進むのを待っています'}{drawnSong ? <small className="block truncate text-[11px] font-bold text-slate-300">{rhythmSongFullName(drawnSong)}</small> : null}</p>
           {rankingWideButton('landscape:w-36')}
-          <button data-rhythm-multi-leave type="button" className={`${btn} bg-slate-700 landscape:w-48`} onClick={leaveRoomAfterTap}>ルームを出る</button>
+          <button data-rhythm-multi-leave type="button" className="mhg-plate thin landscape:w-48" onClick={leaveRoomAfterTap}>ルームを出る</button>
         </div>
         {chatSheet}{inviteSheetLayer}{rankingLayer}{buddyInfoLayer}
         {countdownLayer}
@@ -67420,16 +67816,17 @@ function RhythmMultiScreenBody({ profile, songs, difficultiesOf, difficultyList,
                 {/* 演出の段階(2026-10-03・ユーザー指示「完全に軽くじゃないやつも切り替えられるように」)。
                     軽め・標準・華やか は見た目のおまかせを対戦のあいだだけ重ねる。いつもの は自分の設定のまま */}
                 {onChangeMultiLook && <div data-rhythm-multi-light-look role="group" aria-label="対戦の演出" className="mt-1 flex flex-wrap items-center gap-0.5">
-                  <small className="mr-0.5 shrink-0 text-[9px] font-black text-slate-400">演出</small>
+                  <small className="mr-0.5 shrink-0 text-[10px] font-black text-slate-400">演出</small>
                   {RHYTHM_MULTI_LOOK_CHOICES.map((c) => (
                     <button key={c.id} type="button" data-rhythm-multi-look={c.id} aria-pressed={multiLook === c.id} onClick={() => onChangeMultiLook(c.id)}
-                      className={`min-h-[26px] whitespace-nowrap rounded-full border px-1.5 text-[10px] font-black leading-none ${multiLook === c.id ? 'border-emerald-300 bg-emerald-600 text-white' : 'border-white/20 bg-slate-800 text-slate-300'}`}>{c.label}</button>
+                      className={`min-h-[26px] whitespace-nowrap rounded-full border px-1.5 text-[10px] font-black leading-none ${multiLook === c.id ? 'translate-y-px border-yellow-300 bg-slate-950 text-yellow-200' : 'border-white/20 bg-slate-800 text-slate-300'}`}>{c.label}</button>
                   ))}
                 </div>}
                 {/* 演奏中の札(ほかの人の順位・スコア・コンボ)の出し入れ(2026-11-11 社長「消せる・はじめは入」) */}
                 {onChangeMultiLiveBoard && <button type="button" data-rhythm-multi-live-toggle aria-pressed={multiLiveBoard} onClick={() => onChangeMultiLiveBoard(!multiLiveBoard)}
-                  className={`mt-1 flex min-h-[26px] items-center gap-1 whitespace-nowrap rounded-full border px-2 text-[10px] font-black leading-none ${multiLiveBoard ? 'border-cyan-300 bg-cyan-700 text-white' : 'border-white/20 bg-slate-800 text-slate-300'}`}>
-                  <span>演奏中のみんなのスコア</span><b>{multiLiveBoard ? 'ON' : 'OFF'}</b>
+                  className={`mt-1 flex min-h-[26px] items-center gap-1.5 whitespace-nowrap rounded-xl border px-2 text-[10px] font-black leading-none ${multiLiveBoard ? 'translate-y-px border-amber-200 bg-slate-800 text-white' : 'border-white/20 bg-slate-900/80 text-slate-300'}`}>
+                  {/* 「ON/OFF」の字でなくランプ(見た目の決まり §3-3・2026-12-06 束6) */}
+                  <span aria-hidden="true" className={`block h-2.5 w-2.5 shrink-0 rounded-full ${multiLiveBoard ? 'bg-amber-300 shadow-[inset_0_0_0_1px_#a16207,0_0_6px_1px_rgba(253,224,71,.6)]' : 'bg-slate-950 shadow-[inset_0_0_0_2px_#55618a]'}`} /><span>演奏中のみんなのスコア</span>
                 </button>}
               </div>
               {/* 🏆 は上の帯から曲の側へ移した(2026-11-14)。ライブする曲のランキング */}
@@ -67456,11 +67853,11 @@ function RhythmMultiScreenBody({ profile, songs, difficultiesOf, difficultyList,
           {/* 押す前は「準備完了」。押した後は、部屋主は「待たずに始める」(前の上の帯の「すぐ開始」)、ほかの人は押せない札で「✓ 準備OK」と出す(押せるのか分からなかった・N36) */}
           {iAmReady && isHost
             ? <button data-rhythm-multi-advance type="button" onClick={() => { if (onUserGesture) onUserGesture(); RHYTHM_MULTI.hostAdvance(); }}
-                className="min-h-[52px] rounded-xl bg-fuchsia-600 px-3 text-base font-black text-white shadow-[0_0_14px_rgba(217,70,239,.45)] landscape:w-[22%]">待たずに始める<small className="block text-[9px] font-bold opacity-90">✓ 準備OK・準備中の人もいまの難易度で</small></button>
+                className="mhg-plate px-2 landscape:w-[22%]">待たずに始める</button>
             : iAmReady
-              ? <p data-rhythm-multi-ready-done role="status" className="flex min-h-[52px] flex-col items-center justify-center rounded-xl border border-emerald-300/50 bg-emerald-950/60 px-3 text-center text-sm font-black text-emerald-200 landscape:w-[22%]">✓ 準備OK<small className="block text-[9px] font-bold text-emerald-100/80">ほかのメンバーを待っています</small></p>
+              ? <p data-rhythm-multi-ready-done role="status" className="flex min-h-[52px] flex-col items-center justify-center rounded-xl border border-emerald-300/50 bg-emerald-950/60 px-3 text-center text-sm font-black text-emerald-200 landscape:w-[22%]">✓ 準備OK<small className="block text-[11px] font-bold text-emerald-100/80">ほかのメンバーを待っています</small></p>
               : <button data-rhythm-multi-ready type="button" onClick={() => { if (onUserGesture) onUserGesture(); if (shownDiffId) RHYTHM_MULTI.setDiff(shownDiffId); RHYTHM_MULTI.ready(); }}
-                  className="min-h-[52px] rounded-xl bg-gradient-to-r from-teal-300 to-cyan-400 px-3 text-base font-black text-slate-950 landscape:w-[22%]">準備完了</button>}
+                  className="mhg-plate px-2 landscape:w-[22%]">準備完了</button>}
         </div>
         {chatSheet}{inviteSheetLayer}{rankingLayer}{buddyInfoLayer}
         {countdownLayer}
@@ -117492,6 +117889,7 @@ const MSX_CSS = `
 .msx .msx-apA{color:#fde047}.msx .msx-apB{color:#86efac}.msx .msx-apC{color:#e2e8f0}.msx .msx-apD{color:#fdba74}.msx .msx-apE{color:#fca5a5}
 .g.gapA{background:#facc15;color:#1f1300}.g.gapB{background:#22c55e;color:#04210f}.g.gapC{background:#e2e8f0;color:#0f172a}.g.gapD{background:#fb923c;color:#2a1000}.g.gapE{background:#f87171;color:#2a0606}
 .msx-md-kv{display:flex;gap:6px;align-items:baseline;font-size:12px;padding:2px 0;border-bottom:1px solid #1e293b}
+.msx-md-pw{margin-left:6px;font-size:10.5px;font-weight:700;color:#94a3b8;white-space:nowrap} /* r1206-017 ダメージの段の横の威力の数 */
 .msx-md-kv>b{flex:none;min-width:8.1em;white-space:nowrap;color:#f9a8d4;font-size:11.5px}.msx-md-kv>span{flex:1;min-width:0;overflow-wrap:anywhere}.msx-md-kv .gd{font-size:14px;font-weight:900;color:#fde047}
 /* ラベル列の幅: 最も長い「友情タッグの強さ」(8字)が収まる 8.1em に統一。6em のときは「クリティカル率」(7字)だけが列からはみ出し、その行の値だけ右にずれていた(2026-11-18 実機報告) */
 .msx-md-dex{font-size:11px;font-weight:500;line-height:1.6;margin-top:4px}
@@ -119251,7 +119649,7 @@ function MsxMonDetail({ species, name, art, st, apt, type, peak, grades, known, 
   const tgLines = [1, 2, 3, 4, 5];
   const [pickT, setPickT] = useState(() => { const ini = initialTech ? all.find((t) => t.id === initialTech) : null; return (ini || all.find(has) || all[0] || {}).id || null; }); // initialTech: 能力画面の技名から開いたとき、その技から見せる(Issue #6807 UI-4)
   const tech = all.find((t) => t.id === pickT) || list[0] || null;
-  const grade = (k, v) => (typeof msaTechGrade === 'function' ? msaTechGrade(k, v) : '') || '−';
+  const grade = (k, v) => (typeof msaTechGradeTxt === 'function' ? msaTechGradeTxt(k, v) : typeof msaTechGrade === 'function' ? msaTechGrade(k, v) : '') || '−'; // ダメージは S− S S+ の形(r1206-017)
   const msOf = (id) => (mastery && typeof mastery === 'object' ? msxMasteryOf(mastery, id) : null); // 熟練(渡されていなければ null = 出さない)
   // 上限は、育成のメイン画面の能力カード(MsxStRow)と同じ算出元: 芯の statCapOf に、育成開始時に決まる上限(s.cap)を
   // 呼ぶ側から cap で渡してもらう。渡されない画面(ボックス・ベースモン・ランキングなど)は、その子の育成ごとの上限が
@@ -119341,8 +119739,9 @@ function MsxMonDetail({ species, name, art, st, apt, type, peak, grades, known, 
                 {/* 選び替えは技名のすぐ下に置く(説明の列の下だと枠で切れて見えなかった。点検 2026-11 TP3) */}
                 {pick && tgAt(tech.rank, Math.min(...(tech.dist || [1]))).length > 1 ? <button type="button" className="msx-md-alt top" data-msx-alt-open onClick={() => setPickCell(`${tech.rank}-${Math.min(...(tech.dist || [1]))}`)}>⇄ 覚える技を選ぶ</button> : null}
                 <div className="msx-md-kv"><b>技種</b><span>{tech.kind === 'wise' ? 'かしこさ' : 'ちから'}</span></div>
+                {typeof MsaHabit === 'function' && tech.habit ? <div className="msx-md-kv" data-msx-tech-habit><b>技の型</b><span><MsaHabit habit={tech.habit} long/></span></div> : null}
                 <div className="msx-md-kv"><b>消費ガッツ</b><span>{tech.guts}</span></div>
-                <div className="msx-md-kv"><b>ダメージ</b><span className="gd">{grade('power', tech.power)}</span></div>
+                <div className="msx-md-kv"><b>ダメージ</b><span className="gd">{grade('power', tech.power)}{Number.isFinite(tech.power) ? <small className="msx-md-pw" data-msx-tech-power>威力 {tech.power}</small> : null}</span></div>
                 <div className="msx-md-kv"><b>命中率</b><span className="gd">{grade('hit', tech.hit)}</span></div>
                 <div className="msx-md-kv"><b>ガッツダウン</b><span className="gd">{grade('gd', tech.gd)}</span></div>
                 <div className="msx-md-kv"><b>クリティカル率</b><span className="gd">{grade('crit', tech.crit)}</span></div>
@@ -119366,7 +119765,7 @@ function MsxMonDetail({ species, name, art, st, apt, type, peak, grades, known, 
                 <button type="button" key={t.id} className={`msx-tpk${on ? ' on' : ''}`} data-msx-techpick-opt={t.id} onClick={() => { pick.onPick(pickCell, t.id); setPickT(t.id); setPickCell(null); }}>
                   <span className={`tc ${t.kind === 'wise' ? 'wise' : 'pow'}${has(t) ? ' got' : ' tg-not'}`} data-msx-techpick-icon><span className="ti" aria-hidden="true"><MsxSkillArt t={t} uid="p"/></span><span className={`tg-rk rk${Math.max(1, Math.min(5, Number(t.rank) || 1))}`} aria-hidden="true">{Math.max(1, Math.min(5, Number(t.rank) || 1))}</span></span>
                   <span className="tpb"><b>{msxTechNm(t.name)}</b><small>{t.kind === 'wise' ? 'かしこさ' : 'ちから'}・消費ガッツ {t.guts}</small>
-                    <small className="tp-nb" data-msx-techpick-grades><i>ダメージ {grade('power', t.power)}</i><i>命中率 {grade('hit', t.hit)}</i><i>ガッツダウン {grade('gd', t.gd)}</i><i>クリティカル率 {grade('crit', t.crit)}</i></small>{msxTechMoveTxt(t) ? <small className="tp-nb"><i>使ったあと {msxTechMoveTxt(t)}</i></small> : null}<small className="tp-nb">{how.startsWith('修行で覚える(') ? <><i>修行で覚える</i><i>{how.slice('修行で覚える'.length)}</i></> : <i>{how}</i>}</small></span>
+                    <small className="tp-nb" data-msx-techpick-grades>{typeof MsaHabit === 'function' && t.habit ? <MsaHabit habit={t.habit}/> : null}<i>ダメージ {grade('power', t.power)}</i><i>命中率 {grade('hit', t.hit)}</i><i>ガッツダウン {grade('gd', t.gd)}</i><i>クリティカル率 {grade('crit', t.crit)}</i></small>{msxTechMoveTxt(t) ? <small className="tp-nb"><i>使ったあと {msxTechMoveTxt(t)}</i></small> : null}<small className="tp-nb">{how.startsWith('修行で覚える(') ? <><i>修行で覚える</i><i>{how.slice('修行で覚える'.length)}</i></> : <i>{how}</i>}</small></span>
                   <span className="tpm">{on ? '✅ 選択中' : '選ぶ'}</span></button>); })}</div>
               {/* 技を押すとその場で決まって窓が閉じる。下は取り消しだと分かる「やめる」(r1119-033 窓-52) */}<button type="button" className="msx-dt-close" data-mh-back data-msx-techpick-close onClick={() => setPickCell(null)}>やめる</button>
             </div></div>); })() : null}
@@ -123788,16 +124187,17 @@ function MsxR3Shugyo({ run, setRun, v, ev, onBack, onPause }) {
     Object.entries(L.need || {}).forEach(([id, n]) => out.push({ k: `nd-${id}`, short: `${techName(id)} 熟練${n}で`, long: msxPh(`「${techName(id)}」の熟練が｜${n} 以上｜${(s0.techs || []).includes(id) ? `(いま ${(s0.mastery || {})[id] || 0})` : '(まだ覚えていない)'}`), ok: ((s0.mastery || {})[id] || 0) >= n }));
     return out;
   };
-  const grade = (k, v) => (typeof msaTechGrade === 'function' ? msaTechGrade(k, v) : '') || '−';
+  const grade = (k, v) => (typeof msaTechGradeTxt === 'function' ? msaTechGradeTxt(k, v) : typeof msaTechGrade === 'function' ? msaTechGrade(k, v) : '') || '−'; // ダメージは S− S S+ の形(r1206-017)
   // 技の詳しさの行(モンスター詳細の技の詳しさと同じ並び)。§3の詳しさ欄と、🔒の条件ポップアップで共用する
   const tdRows = (t) => (<>
     <span className="kv"><b>技種</b><span className="vv">{t.kind === 'wise' ? 'かしこさ' : 'ちから'}</span></span>
+    {typeof MsaHabit === 'function' && t.habit ? <span className="kv" data-msx-tech-habit><b>技の型</b><span className="vv"><MsaHabit habit={t.habit} long/></span></span> : null}
     <span className="kv"><b>消費ガッツ</b><span className="vv">{t.guts}</span></span>
-    <span className="kv"><b>ダメージ</b><span className="gd">{grade('power', t.power)}</span></span>
+    <span className="kv"><b>ダメージ</b><span className="gd">{grade('power', t.power)}{Number.isFinite(t.power) ? <small className="msx-md-pw">威力 {t.power}</small> : null}</span></span>
     <span className="kv"><b>命中率</b><span className="gd">{grade('hit', t.hit)}</span></span>
     <span className="kv"><b>ガッツダウン</b><span className="gd">{grade('gd', t.gd)}</span></span>
     <span className="kv"><b>クリティカル率</b><span className="gd">{grade('crit', t.crit)}</span></span>
-    <span className="kv msx-gd-note" data-msx-grade-note>{/* 評価の字の段(育-183・185) */}評価は G〜SS の9段(SS がいちばん高い)</span>
+    <span className="kv msx-gd-note" data-msx-grade-note>{/* 評価の字の段(育-183・185) */}評価は G〜SS の9段(SS がいちばん高い)。ダメージは段の中も −・+ で3つ</span>
     {typeof msxTechMoveTxt === 'function' && msxTechMoveTxt(t) ? <span className="kv"><b>使ったあと</b><span className="vv">{msxTechMoveTxt(t)}</span></span> : null}
     {(s0.techs || []).includes(t.id) && typeof msxMasteryOf === 'function' ? (() => { const m = msxMasteryOf(s0.mastery, t.id); const b = typeof msxMasteryBoost === 'function' ? msxMasteryBoost(SUC, t.id, m) : null; return (<><span className="kv"><b>熟練</b><span className="vv">{m}/100</span></span><span className="kv"><b>熟練の効き目</b><span className="vv">{b ? `威力+${b.pow}%・命中+${b.hit}%` : 'まだ無し'}</span></span></>); })() : null}
   </>);
@@ -126222,6 +126622,8 @@ const MSA_DC_CSS = `
 .msa-dc.a .msa-dc-l{display:block;white-space:normal;word-break:keep-all;overflow-wrap:anywhere;line-height:1.25;letter-spacing:-.01em;font-size:10px;color:#fde68a;font-weight:900}
 .msa-dc.a .msa-dc-l.g{font-size:9.5px;color:#cbd5e1;font-weight:800}
 .msa-dc.a .msa-dc-l.g b{color:#fff}
+.msa-dc.a .msa-dc-l.g .gi{font-style:normal;white-space:nowrap}
+.msa-sub{font-size:.72em;vertical-align:.45em;line-height:0;margin-left:1px;font-weight:900}
 .msa-dc.a .msa-dc-c.ng .msa-dc-l{color:#fca5a5}
 .msa-dc.a .msa-dc-c.far{opacity:.55}
 .msa-dc-c.use{background:#fde047;color:#422006;border-color:#fde047;opacity:1}
@@ -126250,6 +126652,11 @@ const MSA_DC_CSS = `
 .msa-tg-i.gSS b,.msa-dc-c small.dmg b.gSS{background:linear-gradient(90deg,#f472b6,#fde047,#4ade80,#60a5fa,#c084fc);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:0 0 6px #fde04755}
 .msa-tg-i.gS b,.msa-dc-c small.dmg b.gS{color:#fde047}.msa-tg-i.gA b,.msa-dc-c small.dmg b.gA{color:#fb923c}.msa-tg-i.gB b,.msa-dc-c small.dmg b.gB{color:#86efac}.msa-tg-i.gC b,.msa-dc-c small.dmg b.gC{color:#e2e8f0}
 .msa-dc-c small.dmg b{margin-left:2px}
+.msa-hb{display:inline-block;font-size:10px;font-weight:900;border-radius:5px;padding:0 5px;line-height:1.6;white-space:nowrap;background:#334155;color:#e2e8f0}
+.msa-dc.a .msa-dc-h .msa-hb{font-size:9px;padding:0 4px;line-height:1.5}
+.msa-hb small{font-size:10px;font-weight:700;margin-left:4px;opacity:.85}
+.msa-hb.h-heavy{background:#7f1d1d;color:#fecaca}.msa-hb.h-sure{background:#0c4a6e;color:#bae6fd}.msa-hb.h-crit{background:#713f12;color:#fde68a}
+.msa-hb.h-drain{background:#3b0764;color:#e9d5ff}.msa-hb.h-eco{background:#14532d;color:#bbf7d0}
 .msa-sh-rep{flex:none;border-radius:99px;border:1px solid #a78bfa;background:#1e1b4b;color:#ddd6fe;font-size:11px;padding:5px 9px;font-weight:900;font-family:inherit;white-space:nowrap}
 .msa-sh-rep.on{border-color:#fde047;background:#3b2f0b;color:#fde047}
 ${MSA_TN_CSS}
@@ -126267,13 +126674,36 @@ const msaTechGrade = (key, v) => {
   let i = 0; while (i < c.length && n >= c[i]) i++;
   return MSA_TECH_GRADES[i];
 };
+// 2026-12-06 r1206-017 社長「技ステの幅が段の中でも広い。A+ とか間の段も」→ 選択「間の段 S− S S+」: ダメージ(威力)だけ、段の中を3つに分ける。
+//   [段]: [この値より下は −, この値以上は +](威力の段 MSA_TECH_GRADE_CUTS.power の中。技表 第5版の値の並びから決めた)。命中などの段は今までどおり
+//   色(class の g〜)は段の字だけで決める(− + は字だけに付ける)
+const MSA_TECH_POWER_SUB = Object.freeze({ G: [6, 7], F: [9, 10], E: [12, 14], D: [17, 19], C: [22, 24], B: [28, 31], A: [35, 37], S: [43, 47], SS: [56, 62] });
+const msaTechPowerSub = (v) => {
+  const n = Number(v); const g = msaTechGrade('power', n); const c = MSA_TECH_POWER_SUB[g];
+  if (!c || !Number.isFinite(n)) return '';
+  return n < c[0] ? '−' : n >= c[1] ? '+' : '';
+};
+// 画面に出す字(ダメージだけ S− S S+ の形。ほかは段の字のまま)
+const msaTechGradeTxt = (key, v) => { const g = msaTechGrade(key, v); return key === 'power' && g && g !== '−' ? g + msaTechPowerSub(v) : g; };
+// 段の字に −/+ を小さく上付きで添える(値の無い「−」と見分ける・ミハリの気づき r1206-017)
+function MsaGradeTxt({ k, v }) {
+  const g = msaTechGrade(k, v); const sub = k === 'power' && g && g !== '−' ? msaTechPowerSub(v) : '';
+  return <>{g || '−'}{sub ? <sup className="msa-sub">{sub}</sup> : null}</>;
+}
+// 技の型(r1206-017 技表の habit。tools/assistant/techs2/tech-habit.js)。[札の字, 説明]
+const MSA_TECH_HABIT = Object.freeze({ heavy: ['重撃', '威力が高いぶん当たりにくい'], sure: ['精密', 'よく当たる'], crit: ['会心', 'クリティカルが出やすい'], drain: ['削り', '相手のガッツを大きく減らす'], eco: ['省エネ', '消費ガッツが軽い'] });
+function MsaHabit({ habit, long = false }) {
+  const h = MSA_TECH_HABIT[habit];
+  if (!h) return null;
+  return <span className={`msa-hb h-${habit}`} data-msa-habit={habit} title={h[1]}>{h[0]}{long ? <small>{h[1]}</small> : null}</span>;
+}
 const MSA_TECH_GRADE_ROWS = [['power', 'ダメージ'], ['hit', '命中'], ['gd', 'ガッツダウン'], ['crit', 'クリティカル']];
 function MsaTechGrades({ base }) {
   if (!base) return null;
   return (
-    <span className="msa-tg" data-msa-tg>{MSA_TECH_GRADE_ROWS.map(([k, label]) => {
+    <span className="msa-tg" data-msa-tg><MsaHabit habit={base.habit}/>{MSA_TECH_GRADE_ROWS.map(([k, label]) => {
       const g = msaTechGrade(k, base[k]);
-      return <span key={k} className={`msa-tg-i g${g === '−' ? 'x' : g}`}>{label}<b>{g || '−'}</b></span>;
+      return <span key={k} className={`msa-tg-i g${g === '−' ? 'x' : g}`}>{label}<b><MsaGradeTxt k={k} v={base[k]}/></b></span>;
     })}</span>
   );
 }
@@ -126307,10 +126737,10 @@ function MsaDistCards({ list, rep, dist = null, guts = null, hitAt = null, lastM
           return (
             <button key={d} type="button" className={cls} data-msa-dc-card={d} data-msa-dc-rep={t ? t.id : ''} disabled={!t || busy || !onOpen} onClick={() => { if (onOpen && t && !busy) onOpen(d); }}>
               {t ? <span className={`msa-dc-ic ${t.kind === 'wise' ? 'wise' : 'pow'}`} aria-hidden="true">{typeof MsxSkillArt === 'function' ? <MsxSkillArt t={t} uid={`dc${dataSide}${d}`}/> : null}<i className="k">{t.kind === 'wise' ? '📖' : '🏋️'}</i>{mvTo != null ? <i className={`mv ${kb ? 'kb' : ''}`} data-msa-dc-move={mvTo}>{kb ? '💨' : '↪'}{MSA_DC_DIST[mvTo]}</i> : null}</span> : null}
-              <span className="msa-dc-h">{MSA_DC_DIST[d]}{now ? <em>いま</em> : null}<i>{at.length ? `${at.length}技` : ''}</i></span>
+              <span className="msa-dc-h">{MSA_DC_DIST[d]}{now ? <em>いま</em> : null}{b && MSA_TECH_HABIT[b.habit] ? <span className={`msa-hb h-${b.habit}`} data-msa-dc-habit={b.habit}>{MSA_TECH_HABIT[b.habit][0]}</span> : null}<i>{at.length ? `${at.length}技` : ''}</i></span>
               {t ? <MsaTechName name={t.name}/> : <span className="msa-dc-none">使える技なし</span>}
               {t ? <span className="msa-dc-l" data-msa-dc-l1>{dist != null && !now ? (Array.isArray(t.dist) && t.dist.length === 1 ? `${MSA_DC_DIST[t.dist[0]]}でのみ届く` : `届く間合い: ${(Array.isArray(t.dist) ? t.dist : []).map((x) => MSA_DC_DIST[x]).join('・')}`) : `命中率${Number.isFinite(hp) ? Math.round(hp) : '—'}%・\u200b消ガ${t.guts}`}</span> : null}
-              {b ? <span className="msa-dc-l g" data-msa-dc-l2>ダメ<b>{msaTechGrade('power', b.power)}</b>・命<b>{msaTechGrade('hit', b.hit)}</b>・{'\u200b'}ガ<b>{msaTechGrade('gd', b.gd)}</b>・クリ<b>{msaTechGrade('crit', b.crit)}</b></span> : null}
+              {b ? <span className="msa-dc-l g" data-msa-dc-l2><i className="gi">ダメ<b><MsaGradeTxt k="power" v={b.power}/></b></i>・<i className="gi">命<b>{msaTechGrade('hit', b.hit)}</b></i>・<i className="gi">ガ<b>{msaTechGrade('gd', b.gd)}</b></i>・<i className="gi">クリ<b>{msaTechGrade('crit', b.crit)}</b></i></span> : null}
             </button>
           );
         }
@@ -126330,7 +126760,7 @@ function MsaDistCards({ list, rep, dist = null, guts = null, hitAt = null, lastM
               return <small className="p" data-msa-dc-hit={dir || undefined} title={dir ? 'ガッツが多いほど命中が上がります' : undefined}>{v != null ? `命中${v}%` : '命中 —'}{dir ? <span className={`hd ${dir}`}>{dir === "up" ? "▲" : "▼"}</span> : null}</small>;
             })() : null}
             {t && dataSide !== 'B' ? <small className="gu">ガッツ−{t.guts}</small> : null}
-            {t && t.base && dataSide !== 'B' ? (() => { const g = msaTechGrade('power', t.base.power); return <small className="dmg">ダメージ<b className={`g${g}`}>{g}</b></small>; })() : null}
+            {t && t.base && dataSide !== 'B' ? (() => { const g = msaTechGrade('power', t.base.power); return <small className="dmg">ダメージ<b className={`g${g}`}><MsaGradeTxt k="power" v={t.base.power}/></b></small>; })() : null}
           </button>
         );
       })}
@@ -126366,7 +126796,7 @@ function MsaTechSheet({ title, list, d = null, dist = null, rep = null, hitAt = 
                 onClick={() => { if (can) onUse(t); }}>
                 <MsaTechName name={t.name} icon={`${isRep ? '★ ' : ''}${msaKindIcon(t)}`}/>
                 <MsaTechGrades base={t.base}/>
-                <small className="p">{Number.isFinite(hp) ? `命中 ${Math.round(hp)}%` : '命中 —'}・ガッツ {t.guts}{!t.base && Number.isFinite(t.power) ? `・威力 ${Math.round(t.power)}` : ''}{onUse && useNote && !can ? useNote(t) : ''}</small>
+                <small className="p">{Number.isFinite(hp) ? `命中 ${Math.round(hp)}%` : '命中 —'}・ガッツ {t.guts}{t.base && Number.isFinite(t.base.power) ? `・威力 ${t.base.power}` : !t.base && Number.isFinite(t.power) ? `・威力 ${Math.round(t.power)}` : ''}{onUse && useNote && !can ? useNote(t) : ''}</small>
                 <small>届く {distOf(t)}{typeof msxTechMoveTxt === 'function' && msxTechMoveTxt(t) ? `・使ったあと ${msxTechMoveTxt(t)}` : ''}</small>
               </button>
               {onRep && d != null ? (isRep ? <span className="msa-sh-rep on" data-msa-rep-on={t.id}>★ 代表</span>
@@ -158442,9 +158872,10 @@ function MonsterHeroGame() {
       // クリスマスのレイド「もうひとつの聖夜」のお話(r1126-026・台本 docs/progress/event-xmas-2026/SCRIPT.md)。みんなに1回ずつ。
       //   導入=レイドの開始(RELEASE_FLAGS.raidXmas・11/28 10:00)のあと / 第1〜5話=段階を倒したあと / 終章=期間が終わったあと(煉獄まで倒せたかで2本の片方)。
       //   開始より前は RELEASE_FLAGS.raidXmas が偽なので並べない(見るたびに時刻で数え直す)。共有の合計は見回りのたびに取り直す(取れなければ今回は出さない)
+      //   ★導入はレイドの開催中だけ流す(r1206-031)。終わったあとに始めた人へ導入から順に流さない(段階・終章の話は導入を見た人だけ = 参加した人だけに届く)
       let raidXmasStoryId = null;
       if (RELEASE_FLAGS.raidXmas === true) {
-        if (notPlayedYet(RAID_XMAS_STORY_START_ID)) raidXmasStoryId = RAID_XMAS_STORY_START_ID;
+        if (notPlayedYet(RAID_XMAS_STORY_START_ID)) raidXmasStoryId = raidXmasWindowAt(Date.now()) === 'open' ? RAID_XMAS_STORY_START_ID : null;
         else if (Object.values(RAID_XMAS_STORY_AFTER_TIER).some(notPlayedYet) || (notPlayedYet(RAID_XMAS_ENDING_CLEARED_ID) && notPlayedYet(RAID_XMAS_ENDING_NOTCLEARED_ID))) {
           try {
             const xmasTotals = await raidXmasFetchTotals(RAID_XMAS_EVENT.id);
@@ -158453,11 +158884,17 @@ function MonsterHeroGame() {
         }
       }
       // ハロウィン・ナイトのお話。時刻が来ていて、まだ見ていない部のうち、いちばん古いもの
-      const halloweenStoryId = RELEASE_FLAGS.rhythmEventPoints === true
+      //   ★第1部はハロウィン・ナイトの期間中だけ流す(r1206-031 社長「過去のイベントとか発生したりしちゃってる？ジャックのとか」)。
+      //     終わったあとに始めた人へ第1部 → 第1.5部 → 遊び方 → 終章…と流れていた。第1部を見た人(参加した人)の続きは今までどおり
+      const halloweenStoryId = RELEASE_FLAGS.rhythmEventPoints === true && Date.now() < Date.parse(HALLOWEEN_NIGHT_END_AT)
         ? (halloweenNightStoryIdsAt(Date.now()).find(id => notPlayedYet(id)) || null) : null;
       // 「鍵の向こう側へ」の第2〜7話。時刻が来ていて、まだ見ていない話のうち、いちばん古いもの(第1話は開幕・第8話は閉幕のお話として流れる)
+      //   ★第2〜7話は、そのイベントの第1話を見た人(開催中に遊んでいた人)にだけ流す(r1206-031)。
+      //     第1話は開催中にしか流れないので、終わったあとに始めた人へ途中の話だけが続けて流れていた
+      const storySeriesOpened = (id) => (String(id).startsWith('pandora_wings_2026_') ? !notPlayedYet('pandora_wings_2026_ep1')
+        : String(id).startsWith('flower3_2026_') ? !notPlayedYet(FLOWER3_OPEN_STORY_ID) : true);
       const pandoraWingsStoryId = RELEASE_FLAGS.rhythmWeeklyRanking === true
-        ? ([...pandoraWingsStoryIdsAt(Date.now()), ...flower3StoryIdsAt(Date.now())].find(id => notPlayedYet(id)) || null) : null;
+        ? ([...pandoraWingsStoryIdsAt(Date.now()), ...flower3StoryIdsAt(Date.now())].find(id => notPlayedYet(id) && storySeriesOpened(id)) || null) : null;
       if (!liveEvent) {
         if (raidStartStoryReady) setRhythmEventStoryPending(prev => prev || RAID_JACK_STORY_START_ID);
         else if (raidHowtoReady) setRhythmEventStoryPending(prev => prev || RAID_JACK_HOWTO_STORY_ID);
@@ -172460,7 +172897,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
     <><main className={`mh-boot-screen mhb ${bootCalm?'is-calm':''} ${bootPhase==='LOADING'&&pct>=100?'is-full':''} ${bootPhase==='ENTRY_READY'?'is-ready':''} ${entryAnimating?'is-entering':''}`} style={{'--p':pct/100}}>
       <i className="mhb-sky" aria-hidden="true"></i><img className={`mhb-art ${bootArtOn?'is-on':''} ${bootArtInstant?'is-now':''}`} data-boot-bg src={titleArtSrc(titleArt, titleShape)} alt="" aria-hidden="true" onLoad={bootArtShown} onError={bootArtFailed}/><i className="mhb-veil" aria-hidden="true"></i>
       <div className="mhb-band"><div className="mhb-in">
-        <div className="mhb-lane"><div className="mhb-run"><span className="mhb-mon" data-boot-art role="img" aria-label="モッチー"><b className="mhb-walk" style={{backgroundImage:`url(${MOCCHI_WALK_SHEET})`}}></b><i></i></span></div><b className="mhb-flag"></b></div>
+        <div className="mhb-lane"><div className="mhb-run"><span className="mhb-mon" data-boot-art role="img" aria-label="モッチー"><b className="mhb-walk" style={{backgroundImage:`url(${MOCCHI_WALK_SHEET})`}}></b><img className="mhb-front" src={MOCCHI_IMG} alt=""/><i></i></span></div><b className="mhb-flag"></b></div>
         <div className="mhb-foot">{bootPhase==='LOADING'?<><div className="mhb-gauge" data-boot-gauge><span></span></div><div className="mhb-row"><p data-boot-label>{bootProgress.label}</p><strong data-boot-pct>{pct}%</strong></div></>:<><button type="button" className={`mhg-plate wide mhb-start ${entryAnimating?'is-down':''}`} aria-disabled={entryAnimating} onPointerDown={unlockBootSound}>TAP TO START</button></>}</div>
         <small className="mhb-ver">VERSION {BUILD_DATE}</small>
       </div></div><div className="mhb-flash"></div>
@@ -172590,8 +173027,12 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
     }
     setGameState('BATTLE_SCORE_RANKING');
   };
-  const openModeScoreRanking = (mode, diff, backTo) => {
+  const openModeScoreRanking = (mode, rawDiff, backTo) => {
     if (!modeHasRanking(mode)) return;
+    // ★タクティクス系のランキングには通常9段階＋極限5段階しか無い。モード選びのカードは
+    //   前に遊んだ難易度(極限チャレンジの GOD など)をそのまま渡してくるので、タクティクスに
+    //   無い難易度は Normal へ寄せる(2026-12-06 TacticsProBetaGOD で画面ごと落ちた)
+    const diff = scoreRankingViewDiffFor(mode, rawDiff);
     addAssistantBond('ranking');
     setScoreRankingMode(mode);
     setScoreRankingBack(backTo);
@@ -172599,6 +173040,17 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
     loadRankings(rankingDifficultyForMode(mode, diff));
     setGameState('BATTLE_SCORE_RANKING');
   };
+  // スコアランキングの難易度キー。極限の段階はチャレンジ系では Extreme* の行、タクティクス系では Tactics* の行を読む
+  const scoreRankingKeyFor = (mode, diff) => rankingDifficultyKey(isExtremeDifficultyId(diff) && !isTacticsMode(mode)
+    ? rankingDifficultyForMode(EXTREME_MODE.id, diff)
+    : rankingDifficultyForMode(mode, diff));
+  // 画面用。作れない難易度なら null(normalizeRankingDifficulty の例外を読む側で受け止める)
+  const scoreRankingKeyOrNull = (mode, diff) => {
+    if (isTacticsMode(mode) && !TACTICS_DIFFICULTY_IDS.includes(diff)) return null;
+    try { return scoreRankingKeyFor(mode, diff); } catch { return null; }
+  };
+  // ランキングを開くときの難易度。そのモードにランキングの無い難易度は Normal へ寄せる
+  const scoreRankingViewDiffFor = (mode, diff) => scoreRankingKeyOrNull(mode, diff) ? diff : BATTLE_DEFAULT_DIFFICULTY;
   // ===== ランキングの中身(3種類) =====
   // 既存のバトル画面(BATTLE_MENU)と、新しいバトルモード選択画面のどちらからも同じものを出す。
   // 画面が増えても表示の作りが枝分かれしないよう、一覧はここにしか書かない
@@ -172625,9 +173077,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
     // ★タクティクスバトルの極限は「そのモードの中の難易度」なので、Extreme* ではなく
     //   Tactics* の行を読む(2026-09-20)。ここを直さないと、タクティクスの極限を開いたときに
     //   極限チャレンジの記録が並んでしまう
-    const keyOf = (diff) => rankingDifficultyKey(isExtremeDifficultyId(diff) && !isTacticsMode(mode)
-      ? rankingDifficultyForMode(EXTREME_MODE.id, diff)
-      : rankingDifficultyForMode(mode, diff));
+    const keyOf = (diff) => scoreRankingKeyFor(mode, diff);
     // タブに並べる難易度。チャレンジは通常9段階＋極限の段階、極限の入口からは極限だけ、
     // それ以外(プロ)は通常9段階のまま
     const rankingTabs = isExtreme
@@ -172636,8 +173086,10 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
         ? TACTICS_DIFFICULTY_IDS.map(id => [id, DIFFICULTY_SETTINGS[id] || EXTREME_DIFFICULTIES.find(setting => setting.id === id) || EXTREME_SETTING])
         : [...Object.entries(DIFFICULTY_SETTINGS),
            ...(mode === BATTLE_MODE_CHALLENGE ? PUBLIC_EXTREME_DIFFICULTIES.map(setting => [setting.id, setting]) : [])];
-    const viewKey = keyOf(rankingViewDiff);
-    const rows = localRankings[viewKey] || [], status = rankingStatus(`score:${viewKey}`);
+    // 知らない難易度(タクティクスに GOD など)が来ても画面ごと落とさない。キーを作れないときは
+    // 取りにいかず、この中で「この難易度のランキングはありません」を出す(送信側の例外はそのまま)
+    const viewKey = scoreRankingKeyOrNull(mode, rankingViewDiff);
+    const rows = viewKey ? (localRankings[viewKey] || []) : [], status = rankingStatus(`score:${viewKey}`);
     return <>
       {/* 難易度のタブ。極限チャレンジをチャレンジへ入れ込んだので、チャレンジのランキングには
           通常9段階に続けて極限の段階も並べる(2026-09-19 ユーザー指示「16段階をまとめる」)。
@@ -172649,7 +173101,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
         const extremeTab=isExtremeDifficultyId(d);
         return <button key={d} onClick={()=>{setRankingViewDiff(d);loadRankings(keyOf(d));}} className={`px-3 min-h-[30px] rounded-full text-[9px] font-black shrink-0 active:scale-95 ${on?'ring-2 ring-white':'border border-white/10'}`} style={extremeTab?{backgroundColor:extremeDifficultyTheme(d).accent,color:'#0f172a'}:difficultyStyle(st,on)} data-underworld-rank={isUnderworldDifficultyId(d)?'1':undefined}>{isUnderworldDifficultyId(d)&&<span aria-hidden="true">🛡</span>}{st.label}</button>;
       })}</div>
-      <div className="flex-1 overflow-y-auto mh-scroll space-y-1.5">{status.refreshing&&<div className="text-center text-[9px] text-indigo-300">更新中…</div>}{status.error&&status.fetched&&<div className="text-center text-[9px] text-amber-300">{status.error}</div>}{rows.map(renderScoreRankingEntry)}{rows.length===0&&(status.loading?<div className="text-center text-slate-400 py-8">Loading...</div>:status.error&&!status.fetched?rankingRetryButton(()=>loadRankings(viewKey,false,true)):rankingEmptyText)}</div>
+      <div className="flex-1 overflow-y-auto mh-scroll space-y-1.5">{status.refreshing&&<div className="text-center text-[9px] text-indigo-300">更新中…</div>}{status.error&&status.fetched&&<div className="text-center text-[9px] text-amber-300">{status.error}</div>}{rows.map(renderScoreRankingEntry)}{!viewKey?<div data-score-ranking-unknown-diff><ScreenEmpty emoji="🏆" lines={['この難易度のランキングはありません','上の難易度を選んでください']}/></div>:rows.length===0&&(status.loading?<div className="text-center text-slate-400 py-8">Loading...</div>:status.error&&!status.fetched?rankingRetryButton(()=>loadRankings(viewKey,false,true)):rankingEmptyText)}</div>
     </>;
   };
   // 種族チャレンジの記録。一般公開まで全国ランキングへ送らないので、同じ画面の作り

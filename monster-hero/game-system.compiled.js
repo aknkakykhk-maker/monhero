@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: b00ea260a698f5b9
+// source-sha256: 0b72f9e85452d50d
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -17556,6 +17556,7 @@ const BATTLE_FX_RENEW_PUBLIC_RELEASE = false;
 const MONSUC_FX_RENEW_PUBLIC_RELEASE = true;
 const FRIENDS_PUBLIC_RELEASE = true;
 const RAID_JACK_START_AT = '2026-10-05T04:00:00+09:00';
+const RAID_JACK_END_AT = '2026-11-01T04:00:00+09:00';
 const XMAS_COSTUME_START_AT = '2026-11-28T10:00:00+09:00';
 const RAID_XMAS_START_AT = '2026-11-28T10:00:00+09:00';
 const BATTLE5_RELEASE_AT = '2026-11-28T10:00:00+09:00';
@@ -17648,6 +17649,13 @@ const RELEASE_FLAGS = {
   get raidJack() {
     try {
       return RAID_JACK_PUBLIC_RELEASE === true && Date.now() >= Date.parse(RAID_JACK_START_AT);
+    } catch (e) {
+      return false;
+    }
+  },
+  get raidJackLive() {
+    try {
+      return RAID_JACK_PUBLIC_RELEASE === true && Date.now() >= Date.parse(RAID_JACK_START_AT) && Date.now() < Date.parse(RAID_JACK_END_AT);
     } catch (e) {
       return false;
     }
@@ -45052,6 +45060,968 @@ const RHYTHM_STAGE_CANVAS = (() => {
     }
   };
 })();
+const rhythmStageCssEase = text => {
+  const t = String(String(text || '').split(/,(?![^(]*\))/)[0] || '').trim();
+  if (t === 'linear') return k => k;
+  const named = {
+    ease: [.25, .1, .25, 1],
+    'ease-in': [.42, 0, 1, 1],
+    'ease-out': [0, 0, .58, 1],
+    'ease-in-out': [.42, 0, .58, 1]
+  };
+  if (named[t]) return rhythmCubicBezier(...named[t]);
+  const m = /^cubic-bezier\(\s*([-\d.]+)\s*,\s*([-\d.]+)\s*,\s*([-\d.]+)\s*,\s*([-\d.]+)\s*\)/.exec(t);
+  return m ? rhythmCubicBezier(+m[1], +m[2], +m[3], +m[4]) : rhythmCubicBezier(.25, .1, .25, 1);
+};
+const rhythmStageCssMs = (list, index = 0) => {
+  const parts = String(list || '').split(',');
+  const v = String(parts[Math.min(index, parts.length - 1)] || '').trim();
+  const n = parseFloat(v);
+  return Number.isFinite(n) ? /ms$/.test(v) ? n : n * 1000 : 0;
+};
+const rhythmStageTransitionOf = (cs, prop) => {
+  const props = String(cs.transitionProperty || '').split(',').map(s => s.trim());
+  let i = props.indexOf(prop);
+  if (i < 0) i = props.indexOf('all');
+  if (i < 0) return null;
+  const ms = rhythmStageCssMs(cs.transitionDuration, i);
+  if (!(ms > 0)) return null;
+  return {
+    ms,
+    ease: rhythmStageCssEase(String(cs.transitionTimingFunction || '').split(/,(?![^(]*\))/)[i] || 'ease')
+  };
+};
+const rhythmStageParseLinear = text => {
+  const m = /^linear-gradient\((.*)\)$/.exec(String(text || '').trim());
+  if (!m) return null;
+  const parts = [];
+  let depth = 0,
+    cur = '';
+  for (const ch of m[1]) {
+    if (ch === '(') depth++;else if (ch === ')') depth--;
+    if (ch === ',' && depth === 0) {
+      parts.push(cur.trim());
+      cur = '';
+    } else cur += ch;
+  }
+  parts.push(cur.trim());
+  let angle = 180;
+  const head = parts[0];
+  if (/^-?[\d.]+deg$/.test(head)) {
+    angle = parseFloat(head);
+    parts.shift();
+  } else if (/^to /.test(head)) {
+    const map = {
+      'to top': 0,
+      'to right': 90,
+      'to bottom': 180,
+      'to left': 270
+    };
+    if (!(head in map)) return null;
+    angle = map[head];
+    parts.shift();
+  }
+  const stops = [];
+  for (const raw of parts) {
+    const c = /^(rgba?\([^)]*\)|#[0-9a-fA-F]{3,8}|transparent)\s*(-?[\d.]+%)?$/.exec(raw);
+    if (!c) return null;
+    stops.push({
+      color: c[1],
+      pos: c[2] ? parseFloat(c[2]) / 100 : null
+    });
+  }
+  if (stops.length < 2) return null;
+  if (stops[0].pos === null) stops[0].pos = 0;
+  if (stops[stops.length - 1].pos === null) stops[stops.length - 1].pos = 1;
+  for (let i = 1; i < stops.length; i++) {
+    if (stops[i].pos !== null) {
+      stops[i].pos = Math.max(stops[i].pos, stops[i - 1].pos);
+      continue;
+    }
+    let j = i;
+    while (stops[j].pos === null) j++;
+    const a = stops[i - 1].pos,
+      b = stops[j].pos;
+    for (let k = i; k < j; k++) stops[k].pos = a + (b - a) * (k - i + 1) / (j - i + 1);
+  }
+  return {
+    angle,
+    stops
+  };
+};
+const rhythmStageParseTextShadows = text => {
+  const t = String(text || '').trim();
+  if (!t || t === 'none') return [];
+  const out = [];
+  for (const part of t.split(/,(?![^(]*\))/)) {
+    const color = (part.match(/rgba?\([^)]*\)|#[0-9a-fA-F]{3,8}/) || ['rgb(0, 0, 0)'])[0];
+    const nums = part.replace(color, '').match(/-?[\d.]+px/g) || [];
+    out.push({
+      color,
+      x: parseFloat(nums[0]) || 0,
+      y: parseFloat(nums[1]) || 0,
+      blur: parseFloat(nums[2]) || 0
+    });
+  }
+  return out;
+};
+const RHYTHM_STAGE_POP_KEYS = Object.freeze({
+  mhRhythmJudgmentPop: [[0, .72, 0], [.45, 1.16, 0], [1, 1, 0]],
+  mhRhythmJudgmentPopVivid: [[0, .6, 6], [.45, 1.28, -2], [1, 1, 0]],
+  mhRhythmComboPop: [[0, 1.34, 0], [.55, .97, 0], [1, 1, 0]]
+});
+const rhythmStagePopAt = (spec, e) => {
+  if (!spec || !Number.isFinite(e) || e >= spec.ms) return null;
+  const p = Math.max(0, e) / spec.ms,
+    k = spec.keys;
+  let i = 0;
+  while (i < k.length - 2 && p > k[i + 1][0]) i++;
+  const a = k[i],
+    b = k[i + 1],
+    local = b[0] > a[0] ? spec.ease((p - a[0]) / (b[0] - a[0])) : 1;
+  return {
+    s: a[1] + (b[1] - a[1]) * local,
+    y: a[2] + (b[2] - a[2]) * local
+  };
+};
+const RHYTHM_STAGE_HUD = (() => {
+  const nowMs = () => typeof performance !== 'undefined' && performance.now ? performance.now() : 0;
+  const SWEEPS = {
+      mhRhythmJudgmentSweep: [1, 0],
+      mhRhythmJudgmentRainbow: [0, 2]
+    },
+    PULSE = {
+      mhRhythmComboGlow: .94,
+      mhRhythmComboGlowHot: .96
+    },
+    FRAMES = 16;
+  let active = false,
+    gen = 0,
+    sp = null,
+    onLost = null,
+    dirty = true,
+    lastRect = null,
+    drawn = 0,
+    why = '';
+  const lane = () => ({
+    el: null,
+    key: '',
+    fs: 0,
+    fsFrom: 0,
+    fsAt: -1e9,
+    popAt: -1e9,
+    small: '',
+    smallKind: '',
+    anchor: null
+  });
+  const st = {
+    ground: lane(),
+    sky: lane(),
+    combo: {
+      el: null,
+      value: 0,
+      tier: 0,
+      prevTier: 0,
+      tierAt: -1e9,
+      popAt: -1e9,
+      tickAt: -1e9,
+      tickWeak: false,
+      anchor: null,
+      digits: 0
+    }
+  };
+  const canvasOf = (w, h) => {
+    const c = document.createElement('canvas');
+    c.width = Math.max(1, Math.ceil(w));
+    c.height = Math.max(1, Math.ceil(h));
+    return c;
+  };
+  const strip = name => String(name || '').split(',')[0].trim().replace(/--b$/, '');
+  const fontOf = cs => `${cs.fontStyle} ${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
+  const preload = c => {
+    try {
+      if (typeof RHYTHM_CANVAS_RENDERER !== 'undefined' && RHYTHM_CANVAS_RENDERER.preloadImage) RHYTHM_CANVAS_RENDERER.preloadImage(c);
+    } catch (e) {}
+  };
+  const runText = (g, text, x, y, ls) => {
+    for (let i = 0; i < text.length; i++) g.fillText(text[i], x + g.measureText(text.slice(0, i)).width + ls * i, y);
+  };
+  const runWidth = (g, text, ls) => g.measureText(text).width + ls * text.length;
+  const metricsOf = (g, text) => {
+    const m = g.measureText(text);
+    const a = Number.isFinite(m.fontBoundingBoxAscent) ? m.fontBoundingBoxAscent : m.actualBoundingBoxAscent,
+      d = Number.isFinite(m.fontBoundingBoxDescent) ? m.fontBoundingBoxDescent : m.actualBoundingBoxDescent;
+    return Number.isFinite(a) && Number.isFinite(d) ? {
+      a,
+      d
+    } : null;
+  };
+  const dropShadows = (target, source, shadows, dpr) => {
+    if (!shadows.length) return;
+    const W = target.width,
+      H = target.height,
+      acc = canvasOf(W, H),
+      ag = acc.getContext('2d'),
+      sh = canvasOf(W, H),
+      sg = sh.getContext('2d'),
+      far = W + H + 1000;
+    ag.drawImage(source, 0, 0);
+    const halo = canvasOf(W, H),
+      hg = halo.getContext('2d');
+    for (const s of shadows) {
+      sg.clearRect(0, 0, W, H);
+      sg.shadowColor = s.color;
+      sg.shadowBlur = s.blur * 2 * dpr;
+      sg.shadowOffsetX = s.x * dpr + far;
+      sg.shadowOffsetY = s.y * dpr;
+      sg.drawImage(acc, -far, 0);
+      hg.globalCompositeOperation = 'destination-over';
+      hg.drawImage(sh, 0, 0);
+      ag.globalCompositeOperation = 'destination-over';
+      ag.drawImage(sh, 0, 0);
+    }
+    target.getContext('2d').drawImage(halo, 0, 0);
+  };
+  const bakeJudgment = (probe, text, dpr, judgePops) => {
+    const cs = getComputedStyle(probe);
+    const anim = strip(cs.animationName),
+      animMs = rhythmStageCssMs(cs.animationDuration);
+    probe.style.animation = 'none';
+    const cs2 = getComputedStyle(probe);
+    const fs = parseFloat(cs2.fontSize) || 26,
+      ls = parseFloat(cs2.letterSpacing) || 0,
+      font = fontOf(cs2),
+      shadows = rhythmParseDropShadows(cs2.filter);
+    if (!shadows) return null;
+    const range = document.createRange();
+    range.selectNodeContents(probe);
+    const domW = range.getBoundingClientRect().width / (probe.getBoundingClientRect().width / Math.max(1, probe.offsetWidth) || 1);
+    const g0 = canvasOf(1, 1).getContext('2d');
+    g0.font = font;
+    const mt = metricsOf(g0, text);
+    const runW = runWidth(g0, text, ls);
+    if (!mt || !(Math.abs(runW - domW) <= 2)) return null;
+    const sigma = Math.sqrt(shadows.reduce((s, x) => s + x.blur * x.blur, 0)),
+      off = shadows.reduce((m, x) => Math.max(m, Math.abs(x.x), Math.abs(x.y)), 0),
+      margin = Math.ceil(2.5 * sigma + off + 2);
+    const cssW = runW + margin * 2,
+      cssH = fs + margin * 2,
+      W = Math.ceil(cssW * dpr),
+      H = Math.ceil(cssH * dpr),
+      base = margin + (fs - (mt.a + mt.d)) / 2 + mt.a;
+    const glyph = canvasOf(W, H),
+      gg = glyph.getContext('2d');
+    gg.setTransform(dpr, 0, 0, dpr, 0, 0);
+    gg.font = font;
+    gg.fillStyle = '#000';
+    runText(gg, text, margin, base, ls);
+    const halo = canvasOf(W, H);
+    dropShadows(halo, glyph, shadows, dpr);
+    const lin = rhythmStageParseLinear(cs2.backgroundImage),
+      bw = probe.offsetWidth || runW,
+      bh = probe.offsetHeight || fs;
+    const size = String(cs2.backgroundSize || '').split(/\s+/),
+      sizeX = /%$/.test(size[0]) ? parseFloat(size[0]) / 100 * bw : /px$/.test(size[0]) ? parseFloat(size[0]) : bw,
+      sizeY = /%$/.test(size[1] || '') ? parseFloat(size[1]) / 100 * bh : bh;
+    const posX = String(cs2.backgroundPositionX || '0%').split(',')[0].trim(),
+      pos0 = /%$/.test(posX) ? parseFloat(posX) / 100 : 0;
+    const sweep = judgePops ? null : SWEEPS[anim] && animMs > 0 ? SWEEPS[anim] : null;
+    const textLeft = (bw - runW) / 2;
+    const frames = [];
+    const count = sweep ? FRAMES : 1;
+    for (let f = 0; f < count; f++) {
+      const c = canvasOf(W, H),
+        g = c.getContext('2d');
+      g.setTransform(dpr, 0, 0, dpr, 0, 0);
+      g.font = font;
+      if (lin) {
+        const p = sweep ? sweep[0] + (sweep[1] - sweep[0]) * f / count : pos0,
+          ox = (bw - sizeX) * p,
+          a = lin.angle * Math.PI / 180,
+          dx = Math.sin(a),
+          dy = -Math.cos(a),
+          L = Math.abs(sizeX * dx) + Math.abs(sizeY * dy);
+        const cx = ox + sizeX / 2 - textLeft + margin,
+          cy = sizeY / 2 + margin;
+        const grad = g.createLinearGradient(cx - dx * L / 2, cy - dy * L / 2, cx + dx * L / 2, cy + dy * L / 2);
+        for (const s of lin.stops) grad.addColorStop(Math.max(0, Math.min(1, s.pos)), s.color);
+        g.save();
+        g.beginPath();
+        g.rect(ox - textLeft + margin, margin, sizeX, sizeY);
+        g.clip();
+        g.fillStyle = grad;
+        runText(g, text, margin, base, ls);
+        g.restore();
+      } else {
+        g.fillStyle = cs2.color;
+        runText(g, text, margin, base, ls);
+      }
+      frames.push(c);
+    }
+    probe.style.animation = '';
+    return {
+      halo,
+      frames,
+      period: sweep ? animMs : 0,
+      w: cssW,
+      h: cssH,
+      cx: margin + runW / 2,
+      cy: margin + fs / 2,
+      fs
+    };
+  };
+  const bakeDigits = (spec, dpr, slotXs) => {
+    const {
+      font,
+      fs,
+      adv,
+      margin,
+      fill,
+      lin,
+      bw,
+      sizeX,
+      pos0,
+      stroke,
+      strokeColor,
+      shadows,
+      drops,
+      mt
+    } = spec;
+    const rows = slotXs ? slotXs.length : 1,
+      cw = adv + margin * 2,
+      ch = fs + margin * 2,
+      W = Math.ceil(cw * 10 * dpr),
+      H = Math.ceil(ch * rows * dpr),
+      base = margin + (fs - (mt.a + mt.d)) / 2 + mt.a;
+    const out = canvasOf(W, H),
+      og = out.getContext('2d');
+    const one = canvasOf(Math.ceil(cw * dpr), Math.ceil(ch * dpr)),
+      g = one.getContext('2d'),
+      tmp = canvasOf(one.width, one.height),
+      tg = tmp.getContext('2d');
+    for (let r = 0; r < rows; r++) for (let d = 0; d < 10; d++) {
+      const ch_ = String(d);
+      g.setTransform(1, 0, 0, 1, 0, 0);
+      g.clearRect(0, 0, one.width, one.height);
+      tg.setTransform(1, 0, 0, 1, 0, 0);
+      tg.clearRect(0, 0, tmp.width, tmp.height);
+      tg.setTransform(dpr, 0, 0, dpr, 0, 0);
+      tg.font = font;
+      tg.textBaseline = 'alphabetic';
+      const x = margin + (adv - tg.measureText(ch_).width) / 2;
+      const strokeNow = () => {
+        if (stroke > 0) {
+          tg.lineWidth = stroke;
+          tg.lineJoin = 'round';
+          tg.strokeStyle = strokeColor;
+          tg.strokeText(ch_, x, base);
+        }
+      };
+      if (!lin) strokeNow();
+      if (lin) {
+        const sx = slotXs ? slotXs[r] : 0,
+          ox = (bw - sizeX) * pos0,
+          a = lin.angle * Math.PI / 180,
+          dx = Math.sin(a),
+          L = Math.abs(sizeX * dx) + Math.abs(fs * Math.cos(a)),
+          cx = ox + sizeX / 2 - sx + margin,
+          cy = fs / 2 + margin;
+        const grad = tg.createLinearGradient(cx - dx * L / 2, cy + Math.cos(a) * L / 2, cx + dx * L / 2, cy - Math.cos(a) * L / 2);
+        for (const s of lin.stops) grad.addColorStop(Math.max(0, Math.min(1, s.pos)), s.color);
+        tg.fillStyle = grad;
+      } else tg.fillStyle = fill;
+      if (lin && stroke > 0) {
+        tg.lineWidth = stroke;
+        tg.lineJoin = 'round';
+        tg.strokeStyle = tg.fillStyle;
+        tg.strokeText(ch_, x, base);
+      }
+      tg.fillText(ch_, x, base);
+      if (lin) strokeNow();
+      for (let i = shadows.length - 1; i >= 0; i--) {
+        const s = shadows[i];
+        g.save();
+        g.shadowColor = s.color;
+        g.shadowBlur = s.blur * dpr;
+        g.shadowOffsetX = s.x * dpr + 10000;
+        g.shadowOffsetY = s.y * dpr;
+        g.drawImage(tmp, -10000, 0);
+        g.restore();
+      }
+      g.drawImage(tmp, 0, 0);
+      if (drops && drops.length) {
+        const keep = canvasOf(one.width, one.height);
+        keep.getContext('2d').drawImage(one, 0, 0);
+        g.clearRect(0, 0, one.width, one.height);
+        dropShadows(one, keep, drops, dpr);
+        g.drawImage(keep, 0, 0);
+      }
+      og.drawImage(one, Math.round(d * cw * dpr), Math.round(r * ch * dpr));
+    }
+    return {
+      canvas: out,
+      cw,
+      ch,
+      rows,
+      dpr
+    };
+  };
+  const comboSpecOf = (box, num, dpr) => {
+    const bcs = getComputedStyle(box);
+    const pulseName = strip(bcs.animationName),
+      pulseMs = rhythmStageCssMs(bcs.animationDuration),
+      pulseEase = rhythmStageCssEase(bcs.animationTimingFunction);
+    const cs = getComputedStyle(num);
+    const popName = strip(cs.animationName),
+      popMs = rhythmStageCssMs(cs.animationDuration),
+      popEase = rhythmStageCssEase(cs.animationTimingFunction);
+    box.style.animation = 'none';
+    num.style.animation = 'none';
+    num.style.transition = 'none';
+    const b2 = getComputedStyle(box),
+      c2 = getComputedStyle(num);
+    const fs = parseFloat(c2.fontSize) || 40,
+      font = fontOf(c2),
+      g0 = canvasOf(1, 1).getContext('2d');
+    g0.font = font;
+    const mt = metricsOf(g0, '0123456789');
+    if (!mt) return null;
+    const range = document.createRange();
+    range.selectNodeContents(num);
+    const k = num.getBoundingClientRect().width / Math.max(1, num.offsetWidth) || 1,
+      adv = range.getBoundingClientRect().width / k / 10;
+    const tr = String(c2.transform || 'none'),
+      mm = /matrix\(\s*([-\d.e]+)/.exec(tr),
+      scale = mm ? parseFloat(mm[1]) : 1;
+    const org = String(c2.transformOrigin || '').split(/\s+/).map(parseFloat),
+      bw0 = num.offsetWidth || 1,
+      bh0 = num.offsetHeight || fs;
+    const stroke = parseFloat(c2.webkitTextStrokeWidth || c2.getPropertyValue('-webkit-text-stroke-width')) || 0,
+      strokeColor = c2.webkitTextStrokeColor || c2.getPropertyValue('-webkit-text-stroke-color') || 'rgba(0,0,0,0)';
+    const shadows = rhythmStageParseTextShadows(c2.textShadow),
+      drops = rhythmParseDropShadows(c2.filter);
+    if (!drops) return null;
+    const lin = rhythmStageParseLinear(c2.backgroundImage);
+    const size = String(c2.backgroundSize || '').split(/\s+/);
+    const posX = String(c2.backgroundPositionX || '0%').split(',')[0].trim();
+    const fill = lin ? null : c2.color;
+    const off = Math.max(0, ...shadows.map(s => Math.abs(s.x) + Math.abs(s.y) + s.blur), ...drops.map(s => Math.abs(s.x) + Math.abs(s.y) + 2.5 * s.blur));
+    const spec = {
+      font,
+      fs,
+      adv,
+      mt,
+      margin: Math.ceil(off + stroke + 2),
+      fill,
+      lin,
+      sizePct: /%$/.test(size[0]) ? parseFloat(size[0]) / 100 : 1,
+      pos0: /%$/.test(posX) ? parseFloat(posX) / 100 : 0,
+      stroke,
+      strokeColor,
+      shadows,
+      drops,
+      scale,
+      raw: parseFloat(c2.getPropertyValue('--mh-combo-scale')) || 1,
+      ox: Number.isFinite(org[0]) ? org[0] / bw0 : .5,
+      oy: Number.isFinite(org[1]) ? org[1] / bh0 : .5,
+      base: parseFloat(b2.opacity),
+      pulse: PULSE[pulseName] && pulseMs > 0 ? {
+        low: PULSE[pulseName],
+        ms: pulseMs,
+        ease: pulseEase
+      } : null,
+      pop: RHYTHM_STAGE_POP_KEYS[popName] && popMs > 0 ? {
+        keys: RHYTHM_STAGE_POP_KEYS[popName],
+        ms: popMs,
+        ease: popEase
+      } : null,
+      tScale: rhythmStageTransitionOf(c2, 'transform'),
+      tColor: rhythmStageTransitionOf(c2, 'color')
+    };
+    if (!Number.isFinite(spec.base)) spec.base = 1;
+    box.style.animation = '';
+    num.style.animation = '';
+    num.style.transition = '';
+    return spec;
+  };
+  const prepare = async opts => {
+    const my = ++gen;
+    deactivate();
+    try {
+      if (document.fonts && document.fonts.ready) await document.fonts.ready;
+    } catch (e) {}
+    if (my !== gen) return false;
+    const {
+      area,
+      display
+    } = opts;
+    if (!area || !display || !area.isConnected) {
+      why = 'no-area';
+      return false;
+    }
+    const dpr = Math.max(1, Math.min(Number(opts.dpr) || 2, Number(window.devicePixelRatio) || 1));
+    const made = {
+      judge: {},
+      small: null,
+      smallCache: new Map(),
+      combo: {},
+      dpr,
+      judgePops: !!opts.judgePops
+    };
+    const host = document.createElement('div');
+    host.setAttribute('aria-hidden', 'true');
+    host.style.cssText = 'position:absolute;left:0;right:0;bottom:0;visibility:hidden;pointer-events:none';
+    display.appendChild(host);
+    try {
+      const mk = (judgment, precise, pop) => {
+        const b = document.createElement('b');
+        b.className = opts.judgmentClass;
+        b.setAttribute('data-rhythm-judgment-text', '');
+        b.dataset.judgment = judgment;
+        b.dataset.judgmentPrecise = precise;
+        if (pop) b.dataset.rhythmJudgmentPop = '1';
+        b.textContent = judgment;
+        b.style.cssText = 'position:absolute;left:0;right:0;top:0;transition:none';
+        host.appendChild(b);
+        return b;
+      };
+      const empty = mk('', '', false);
+      made.baseFs = parseFloat(getComputedStyle(empty).fontSize) || 26;
+      empty.remove();
+      for (const [judgment, precise] of RHYTHM_HALO_KEYS) {
+        const probe = mk(judgment, precise, opts.judgePops);
+        const cs = getComputedStyle(probe);
+        const popName = strip(cs.animationName),
+          popMs = rhythmStageCssMs(cs.animationDuration),
+          popEase = rhythmStageCssEase(cs.animationTimingFunction);
+        probe.style.transition = '';
+        const sizeT = rhythmStageTransitionOf(getComputedStyle(probe), 'font-size');
+        probe.style.transition = 'none';
+        const sprite = bakeJudgment(probe, judgment, dpr, opts.judgePops);
+        probe.remove();
+        if (!sprite) {
+          why = `judge:${judgment}${precise}`;
+          return false;
+        }
+        sprite.pop = opts.judgePops && RHYTHM_STAGE_POP_KEYS[popName] && popMs > 0 ? {
+          keys: RHYTHM_STAGE_POP_KEYS[popName],
+          ms: popMs,
+          ease: popEase
+        } : null;
+        sprite.sizeT = sizeT;
+        made.judge[`${judgment}|${precise}`] = sprite;
+      }
+      const sm = document.createElement('small');
+      sm.className = opts.smallClassFast;
+      sm.textContent = 'FAST';
+      sm.style.cssText = 'position:absolute;left:0;right:0;top:0';
+      host.appendChild(sm);
+      const scs = getComputedStyle(sm);
+      made.small = {
+        font: fontOf(scs),
+        fs: parseFloat(scs.fontSize) || 12,
+        ls: parseFloat(scs.letterSpacing) || 0,
+        lh: parseFloat(scs.lineHeight) || 16,
+        FAST: scs.color
+      };
+      sm.className = opts.smallClassSlow;
+      made.small.SLOW = getComputedStyle(sm).color;
+      sm.remove();
+      if (opts.combo) {
+        const c = opts.combo;
+        for (let tier = 0; tier <= 7; tier++) {
+          const box = document.createElement('div');
+          box.setAttribute('data-rhythm-combo-box', '');
+          box.dataset.comboTier = String(tier);
+          box.dataset.comboPos = c.pos;
+          box.dataset.comboWide = c.wide ? '1' : '';
+          box.className = 'pointer-events-none absolute z-[2] text-center';
+          box.style.setProperty('--mh-combo-opacity', String(c.opacity));
+          box.style.visibility = 'hidden';
+          const num = document.createElement('b');
+          num.setAttribute('data-rhythm-combo', '');
+          num.dataset.comboTier = String(tier);
+          if (opts.comboPops) num.dataset.rhythmComboPop = '1';
+          num.className = 'block font-black leading-none tabular-nums text-white';
+          num.style.setProperty('--mh-combo-scale', String(c.scaleOf(tier)));
+          num.style.setProperty('--mh-combo-size', String(c.size));
+          num.textContent = '0123456789';
+          box.appendChild(num);
+          area.appendChild(box);
+          let spec = null;
+          try {
+            spec = comboSpecOf(box, num, dpr);
+          } finally {
+            box.remove();
+          }
+          if (!spec) {
+            why = `combo:${tier}`;
+            return false;
+          }
+          spec.atlas = spec.lin ? null : bakeDigits(spec, dpr, null);
+          spec.slotAtlas = null;
+          made.combo[tier] = spec;
+        }
+      }
+    } catch (e) {
+      why = `error:${e && e.message}`;
+      return false;
+    } finally {
+      host.remove();
+    }
+    if (my !== gen) return false;
+    for (const s of Object.values(made.judge)) {
+      preload(s.halo);
+      s.frames.forEach(preload);
+    }
+    for (const s of Object.values(made.combo)) if (s.atlas) preload(s.atlas.canvas);
+    sp = made;
+    onLost = typeof opts.lost === 'function' ? opts.lost : null;
+    active = true;
+    dirty = true;
+    lastRect = null;
+    drawn = 0;
+    return true;
+  };
+  const deactivate = () => {
+    active = false;
+    sp = null;
+    st.ground = lane();
+    st.sky = lane();
+    const el = st.combo.el;
+    st.combo = {
+      el,
+      value: 0,
+      tier: 0,
+      prevTier: 0,
+      tierAt: -1e9,
+      popAt: -1e9,
+      tickAt: -1e9,
+      tickWeak: false,
+      anchor: null,
+      digits: 0
+    };
+  };
+  const smallSprite = (text, kind) => {
+    if (!sp || !sp.small || !text) return null;
+    const key = `${kind}|${text}`;
+    let s = sp.smallCache.get(key);
+    if (s) return s;
+    const m = sp.small,
+      g0 = canvasOf(1, 1).getContext('2d');
+    g0.font = m.font;
+    const mt = metricsOf(g0, text);
+    if (!mt) return null;
+    const runW = runWidth(g0, text, m.ls),
+      margin = 2,
+      W = Math.ceil((runW + margin * 2) * sp.dpr),
+      H = Math.ceil((m.lh + margin * 2) * sp.dpr),
+      c = canvasOf(W, H),
+      g = c.getContext('2d');
+    g.setTransform(sp.dpr, 0, 0, sp.dpr, 0, 0);
+    g.font = m.font;
+    g.fillStyle = m[kind] || '#fff';
+    runText(g, text, margin, margin + (m.lh - (mt.a + mt.d)) / 2 + mt.a, m.ls);
+    s = {
+      canvas: c,
+      w: runW + margin * 2,
+      h: m.lh + margin * 2,
+      cx: margin + runW / 2,
+      cy: margin + m.lh / 2
+    };
+    if (sp.smallCache.size > 48) sp.smallCache.clear();
+    sp.smallCache.set(key, s);
+    preload(c);
+    return s;
+  };
+  const measure = rect => {
+    const R = el => RHYTHM_VIEW_ROTATION.rectOf(el);
+    for (const name of ['ground', 'sky']) {
+      const L = st[name];
+      L.anchor = null;
+      const el = L.el;
+      if (!el || !el.isConnected) continue;
+      const display = el.parentElement,
+        small = el.nextElementSibling;
+      if (!display || !small) continue;
+      const d = R(display),
+        t = R(el),
+        s = R(small),
+        k = display.offsetHeight > 0 ? d.height / display.offsetHeight : 1;
+      L.anchor = {
+        cx: d.left + d.width / 2 - rect.left,
+        bottom: t.bottom - rect.top,
+        k,
+        sx: s.left + s.width / 2 - rect.left,
+        sy: s.top + s.height / 2 - rect.top,
+        alpha: Number(getComputedStyle(display).opacity)
+      };
+      if (!Number.isFinite(L.anchor.alpha)) L.anchor.alpha = 1;
+    }
+    const C = st.combo;
+    C.anchor = null;
+    if (C.el && C.el.isConnected && C.value > 0 && sp && sp.combo[C.tier]) {
+      const r = R(C.el);
+      C.anchor = {
+        left: r.left - rect.left,
+        top: r.top - rect.top,
+        w: r.width,
+        h: r.height,
+        center: C.el.closest('[data-rhythm-combo-box]')?.dataset.comboPos === 'CENTER'
+      };
+    }
+    dirty = false;
+    lastRect = rect;
+  };
+  const slotAtlas = (spec, digits, w) => {
+    const key = `${digits}|${Math.round(w)}`;
+    if (spec.slotAtlas && spec.slotAtlas.key === key) return spec.slotAtlas;
+    const bw = w,
+      sizeX = bw * spec.sizePct,
+      left = (bw - digits * spec.adv) / 2,
+      slots = Array.from({
+        length: digits
+      }, (_, i) => left + i * spec.adv);
+    const a = bakeDigits({
+      ...spec,
+      bw,
+      sizeX
+    }, sp.dpr, slots);
+    a.key = key;
+    spec.slotAtlas = a;
+    preload(a.canvas);
+    return a;
+  };
+  const drawJudgment = (ctx, dpr, L, t) => {
+    const A = L.anchor;
+    if (!A || !L.key || !L.el || !L.el.isConnected) return;
+    const s = sp.judge[L.key];
+    if (!s) return;
+    let fs = s.fs;
+    if (s.sizeT && t - L.fsAt < s.sizeT.ms) fs = L.fsFrom + (s.fs - L.fsFrom) * s.sizeT.ease(Math.max(0, (t - L.fsAt) / s.sizeT.ms));
+    const pop = rhythmStagePopAt(s.pop, t - L.popAt) || {
+      s: 1,
+      y: 0
+    };
+    const k = A.k,
+      scale = k * (fs / s.fs) * pop.s,
+      cx = A.cx,
+      cy = A.bottom - k * fs / 2 + k * pop.y * pop.s;
+    ctx.globalAlpha = A.alpha;
+    ctx.setTransform(dpr * scale, 0, 0, dpr * scale, dpr * cx, dpr * cy);
+    ctx.drawImage(s.halo, -s.cx, -s.cy, s.w, s.h);
+    const frame = s.period > 0 ? s.frames[Math.floor((t % s.period + s.period) % s.period / s.period * s.frames.length) % s.frames.length] : s.frames[0];
+    ctx.drawImage(frame, -s.cx, -s.cy, s.w, s.h);
+    drawn++;
+    if (L.small) {
+      const m = smallSprite(L.small, L.smallKind);
+      if (m) {
+        ctx.setTransform(dpr * k, 0, 0, dpr * k, dpr * A.sx, dpr * A.sy);
+        ctx.drawImage(m.canvas, -m.cx, -m.cy, m.w, m.h);
+      }
+    }
+  };
+  const drawCombo = (ctx, dpr, t) => {
+    const C = st.combo,
+      A = C.anchor;
+    if (!A || !C.value) return;
+    const spec = sp.combo[C.tier];
+    if (!spec) return;
+    const text = String(C.value),
+      n = text.length;
+    let alpha = spec.base;
+    if (spec.pulse) {
+      const p = ((t - C.tierAt) % spec.pulse.ms + spec.pulse.ms) % spec.pulse.ms / spec.pulse.ms,
+        local = p < .5 ? p / .5 : (1 - p) / .5;
+      alpha = spec.base * (spec.pulse.low + (1 - spec.pulse.low) * spec.pulse.ease(local));
+    }
+    let scale = spec.scale;
+    const prev = sp.combo[C.prevTier];
+    const tw = spec.tScale && prev && t - C.tierAt < spec.tScale.ms ? spec.tScale : null;
+    let bright = 0;
+    if (tw) scale = prev.scale + (spec.scale - prev.scale) * tw.ease(Math.max(0, (t - C.tierAt) / tw.ms));else {
+      const te = t - C.tickAt,
+        tms = C.tickWeak ? 160 : 240;
+      if (te > -50 && te < tms) {
+        const p = rhythmStageEaseOut(Math.max(0, te) / tms),
+          o = C.tickWeak ? .25 : .22,
+          peak = C.tickWeak ? 1.12 : 1.28,
+          u = p < o ? p / o : (1 - p) / (1 - o);
+        scale = 1 + (peak - 1) * u;
+        if (!C.tickWeak) bright = .9 * u;
+      } else {
+        const pop = rhythmStagePopAt(spec.pop, t - C.popAt);
+        if (pop) scale = spec.raw * pop.s;
+      }
+    }
+    const ox = A.left + A.w * spec.ox,
+      oy = A.top + A.h * spec.oy,
+      cx = A.left + A.w / 2,
+      cy = A.top + A.h / 2,
+      runLeft = cx - n * spec.adv / 2;
+    const paint = (sp2, a) => {
+      const atlas = sp2.lin ? slotAtlas(sp2, n, A.w) : sp2.atlas;
+      if (!atlas) return;
+      ctx.globalAlpha = Math.max(0, Math.min(1, a));
+      ctx.setTransform(dpr * scale, 0, 0, dpr * scale, dpr * (ox - (ox - runLeft) * scale), dpr * (oy - (oy - cy) * scale));
+      for (let i = 0; i < n; i++) {
+        const d = text.charCodeAt(i) - 48;
+        if (d < 0 || d > 9) continue;
+        const row = sp2.lin ? i : 0;
+        ctx.drawImage(atlas.canvas, Math.round(d * atlas.cw * atlas.dpr), Math.round(row * atlas.ch * atlas.dpr), Math.round(atlas.cw * atlas.dpr), Math.round(atlas.ch * atlas.dpr), i * sp2.adv - sp2.margin, -sp2.fs / 2 - sp2.margin, atlas.cw, atlas.ch);
+      }
+    };
+    const cw = spec.tColor && prev && prev !== spec && t - C.tierAt < spec.tColor.ms ? spec.tColor.ease(Math.max(0, (t - C.tierAt) / spec.tColor.ms)) : 1;
+    if (cw < 1) paint(prev, alpha * (1 - cw));
+    paint(spec, alpha * cw);
+    if (bright > 0) {
+      const keep = ctx.globalCompositeOperation;
+      ctx.globalCompositeOperation = 'lighter';
+      paint(spec, alpha * bright);
+      ctx.globalCompositeOperation = keep;
+    }
+    drawn++;
+  };
+  return {
+    get active() {
+      return active;
+    },
+    get drawn() {
+      return drawn;
+    },
+    prepare,
+    stop() {
+      gen++;
+      deactivate();
+      onLost = null;
+    },
+    dirty() {
+      dirty = true;
+    },
+    judgment(el, sky, judgment, precise, small, kind) {
+      const L = sky ? st.sky : st.ground;
+      if (L.el !== el) {
+        L.el = el;
+        dirty = true;
+      }
+      const key = judgment ? `${judgment}|${precise ? '1' : ''}` : '';
+      if (key !== L.key) {
+        const t = nowMs(),
+          prev = L.key && sp ? sp.judge[L.key] : null,
+          next = key && sp ? sp.judge[key] : null;
+        let cur = sp ? sp.baseFs : 26;
+        if (prev) {
+          cur = prev.fs;
+          if (prev.sizeT && t - L.fsAt < prev.sizeT.ms) cur = L.fsFrom + (prev.fs - L.fsFrom) * prev.sizeT.ease(Math.max(0, (t - L.fsAt) / prev.sizeT.ms));
+        }
+        if (next) {
+          L.fsFrom = cur;
+          L.fsAt = t;
+        }
+        L.key = key;
+      }
+      L.small = small || '';
+      L.smallKind = kind || '';
+    },
+    pop(sky) {
+      (sky ? st.sky : st.ground).popAt = nowMs();
+    },
+    combo(el, value, tier) {
+      const C = st.combo;
+      if (C.el !== el) {
+        C.el = el;
+        dirty = true;
+      }
+      const v = Number(value) || 0,
+        n = v ? String(v).length : 0;
+      if (n !== C.digits) {
+        C.digits = n;
+        dirty = true;
+      }
+      C.value = v;
+      const tr = Number(tier) || 0;
+      if (tr !== C.tier) {
+        C.prevTier = C.tier;
+        C.tier = tr;
+        C.tierAt = nowMs();
+        dirty = true;
+      }
+    },
+    comboPop() {
+      st.combo.popAt = nowMs();
+    },
+    tick(weak) {
+      const C = st.combo;
+      C.tickAt = nowMs();
+      C.tickWeak = !!weak;
+    },
+    draw(frameNowMs, layer, rect) {
+      if (!active || !sp || !rect) return;
+      if (typeof RHYTHM_STAGE_CANVAS !== 'undefined' && !RHYTHM_STAGE_CANVAS.on) {
+        const lost = onLost;
+        deactivate();
+        if (lost) try {
+          lost();
+        } catch (e) {}
+        return;
+      }
+      const renderer = typeof RHYTHM_CANVAS_RENDERER !== 'undefined' ? RHYTHM_CANVAS_RENDERER : null,
+        stage = renderer && typeof renderer.stageCtx === 'function' ? renderer.stageCtx() : null;
+      if (!stage || !stage.ctx) return;
+      if (dirty || rect !== lastRect) measure(rect);
+      const ctx = stage.ctx,
+        dpr = stage.dpr,
+        t = Math.max(Number(frameNowMs) || 0, 0);
+      ctx.save();
+      try {
+        const C = st.combo;
+        if (layer === 'under') {
+          if (C.anchor && C.anchor.center) drawCombo(ctx, dpr, t);
+        } else {
+          if (C.anchor && !C.anchor.center) drawCombo(ctx, dpr, t);
+          drawJudgment(ctx, dpr, st.ground, t);
+          drawJudgment(ctx, dpr, st.sky, t);
+        }
+      } finally {
+        ctx.globalAlpha = 1;
+        ctx.restore();
+      }
+    },
+    debug() {
+      const cs = sp && sp.combo[st.combo.tier];
+      return {
+        spec: cs ? {
+          stroke: cs.stroke,
+          strokeColor: cs.strokeColor,
+          lin: !!cs.lin,
+          adv: cs.adv,
+          scale: cs.scale,
+          raw: cs.raw,
+          ox: cs.ox,
+          oy: cs.oy,
+          margin: cs.margin,
+          fs: cs.fs,
+          base: cs.base,
+          pop: !!cs.pop,
+          pulse: !!cs.pulse
+        } : null,
+        active,
+        why,
+        drawn,
+        ground: st.ground.key.split('|')[0],
+        sky: st.sky.key.split('|')[0],
+        combo: st.combo.value,
+        tier: st.combo.tier,
+        anchors: {
+          ground: st.ground.anchor,
+          sky: st.sky.anchor,
+          combo: st.combo.anchor
+        }
+      };
+    }
+  };
+})();
+if (typeof window !== 'undefined') window.RHYTHM_STAGE_HUD_DEBUG = () => RHYTHM_STAGE_HUD.debug();
 const RHYTHM_HAPTICS = (() => {
   let holder = null,
     built = false,
@@ -47160,20 +48130,37 @@ const rhythmHudCountsState = c => {
   if ((Number(c.BAD) || 0) + (Number(c.MISS) || 0) > 0) return 'broken';
   return (Number(c.EXCELLENT) || 0) + (Number(c.GREAT) || 0) + (Number(c.GOOD) || 0) > 0 ? 'FC' : 'AM';
 };
+const rhythmHudScoreSize = big => big ? 'clamp(18px,5.4cqw,22px)' : 'clamp(20px,6.2cqw,24px)';
 const RhythmHudScore = ({
   hud,
   maxScore,
   bestScore,
   rankFx = true
 }) => {
-  const score = useRhythmHudPick(hud, h => h.score);
-  const rankNextId = rhythmNextRankId(score, maxScore);
-  const rankNextLabel = rankNextId ? `→${rankNextId}` : '★MAX';
-  const rank = rhythmRankForScore(score);
+  const rank = useRhythmHudPick(hud, h => rhythmRankForScore(h.score)),
+    big = useRhythmHudPick(hud, h => h.score >= 1000000);
   const rankBadgeRef = useRef(null),
     rankRingRef = useRef(null),
     rankPopRef = useRef(null),
-    rankSeenRef = useRef(rank);
+    rankSeenRef = useRef(rank),
+    scoreRef = useRef(null);
+  const writeScore = useCallback(() => {
+    const el = scoreRef.current;
+    if (!el) return;
+    const text = Number(hud.get().score || 0).toLocaleString();
+    if (el._mhText !== text) {
+      rhythmHudSetText(el, text);
+      el._mhText = text;
+    }
+  }, [hud]);
+  const setScoreRef = useCallback(el => {
+    scoreRef.current = el;
+    if (el) writeScore();
+  }, [writeScore]);
+  React.useLayoutEffect(() => hud.subscribe(writeScore), [hud, writeScore]);
+  React.useLayoutEffect(() => {
+    writeScore();
+  });
   useEffect(() => {
     const prev = rankSeenRef.current;
     rankSeenRef.current = rank;
@@ -47232,16 +48219,14 @@ const RhythmHudScore = ({
     className: "flex items-center gap-1.5"
   }, React.createElement("div", {
     ref: rankBadgeRef,
-    className: `relative flex h-8 w-8 shrink-0 items-center justify-center rounded-full border-2 border-current bg-slate-950/85 landscape:h-7 landscape:w-7 ${RHYTHM_RANK_COLORS[rank]}`,
+    "data-rhythm-rank-badge": true,
+    className: `relative flex h-9 w-9 shrink-0 items-center justify-center rounded-full border-2 border-current bg-slate-950/85 landscape:h-8 landscape:w-8 ${RHYTHM_RANK_COLORS[rank]}`,
     style: {
-      boxShadow: '0 0 8px rgba(103,232,249,.35)'
+      boxShadow: '0 2px 0 rgba(2,6,23,.9)'
     }
   }, React.createElement("b", {
     "data-rhythm-rank": true,
-    className: "text-sm font-black leading-none",
-    style: {
-      textShadow: '0 1px 4px rgba(2,6,23,.92)'
-    }
+    className: "text-base font-black leading-none"
   }, rank), rankFx && React.createElement(React.Fragment, null, React.createElement("i", {
     ref: rankRingRef,
     "data-rhythm-rank-ring": true,
@@ -47278,35 +48263,16 @@ const RhythmHudScore = ({
       opacity: 0,
       pointerEvents: 'none'
     }
-  }))), React.createElement("div", {
-    className: "min-w-0 landscape:min-w-0"
-  }, React.createElement("div", {
-    className: "flex items-center gap-0.5 landscape:hidden"
-  }, React.createElement("div", {
-    "data-rhythm-rank-gauge": true,
-    className: "relative h-1.5 w-14 overflow-hidden rounded-full border border-white/25 bg-slate-950/80"
-  }, React.createElement("i", {
-    "aria-hidden": "true",
-    className: "absolute inset-y-0 left-0 rounded-full bg-gradient-to-r from-cyan-300 to-fuchsia-300",
-    style: {
-      width: `${rhythmRankProgress(score)}%`
-    }
-  })), React.createElement("b", {
-    "data-rhythm-rank-next": true,
-    className: "shrink-0 text-[9px] font-black leading-none text-slate-300"
-  }, rankNextLabel)), React.createElement("b", {
+  }))), React.createElement("b", {
+    ref: setScoreRef,
     "data-rhythm-score": true,
-    className: "mt-0.5 block font-black leading-none tabular-nums landscape:mt-0",
+    className: "block min-w-0 font-black leading-none tabular-nums",
     style: {
-      fontSize: score >= 1000000 ? 'min(18px,4cqw)' : 'min(18px,4.6cqw)',
-      textShadow: '0 1px 6px rgba(2,6,23,.96)'
+      fontSize: rhythmHudScoreSize(big),
+      letterSpacing: '.01em',
+      textShadow: '0 2px 0 rgba(2,6,23,.9)'
     }
-  }, score.toLocaleString()), React.createElement("small", {
-    className: "mt-0.5 block text-[9px] font-bold leading-none text-slate-300 landscape:hidden",
-    style: {
-      textShadow: '0 1px 4px rgba(2,6,23,.92)'
-    }
-  }, "BEST ", Number(bestScore || 0).toLocaleString())));
+  }));
 };
 const RhythmHudCombo = ({
   hud,
@@ -47315,7 +48281,8 @@ const RhythmHudCombo = ({
   comboPosition,
   isLandscape,
   comboRef,
-  comboRingRef
+  comboRingRef,
+  stageOk = false
 }) => {
   const comboOn = useRhythmHudPick(hud, h => h.combo > 0),
     comboTier = useRhythmHudPick(hud, h => h.combo > 0 ? rhythmComboTier(h.combo) : 0),
@@ -47324,20 +48291,28 @@ const RhythmHudCombo = ({
   const writeNum = useCallback(() => {
     const el = numRef.current;
     if (!el) return;
-    const text = String(hud.get().combo);
+    const v = Number(hud.get().combo) || 0,
+      stage = stageOk && RHYTHM_STAGE_HUD.active;
+    if (el._mhStage !== stage) {
+      if (stage) el.setAttribute('data-stage-hud', '1');else el.removeAttribute('data-stage-hud');
+      el._mhStage = stage;
+    }
+    const text = stage ? v > 0 ? '0'.repeat(String(v).length) : '' : String(v);
     if (el._mhText !== text) {
       rhythmHudSetText(el, text);
       el._mhText = text;
     }
-  }, [hud]);
+    if (stage) RHYTHM_STAGE_HUD.combo(el, v, v > 0 ? rhythmComboTier(v) : 0);
+  }, [hud, stageOk]);
   const setNumRef = useCallback(el => {
     numRef.current = el;
     if (typeof comboRef === 'function') comboRef(el);else if (comboRef) comboRef.current = el;
-    if (el) writeNum();
-  }, [comboRef, writeNum]);
+    if (el) writeNum();else if (stageOk && RHYTHM_STAGE_HUD.active) RHYTHM_STAGE_HUD.combo(null, 0, 0);
+  }, [comboRef, writeNum, stageOk]);
   React.useLayoutEffect(() => hud.subscribe(writeNum), [hud, writeNum]);
   React.useLayoutEffect(() => {
     writeNum();
+    if (stageOk) RHYTHM_STAGE_HUD.dirty();
   });
   if (settings.comboDisplay === false || !comboOn) return null;
   const comboStatus = settings.comboStatusDisplay === false || assistOn || !countsState || countsState === 'broken' ? '' : countsState;
@@ -47397,7 +48372,7 @@ const RhythmHudLife = ({
     "data-rhythm-life-heart": true,
     className: "leading-none text-rose-400",
     style: {
-      textShadow: '0 1px 4px rgba(2,6,23,.92)'
+      textShadow: '0 1px 0 rgba(2,6,23,.92)'
     }
   }, lifeState === 'down' ? '💔' : '♥'), React.createElement("div", {
     "data-rhythm-life-track": true,
@@ -47408,17 +48383,15 @@ const RhythmHudLife = ({
     className: "absolute inset-y-0 left-0 rounded-full",
     style: {
       width: '100%',
-      backgroundImage: lifeRatio > .5 ? 'linear-gradient(90deg,#34d399,#22d3ee)' : lifeRatio > .25 ? 'linear-gradient(90deg,#fbbf24,#fb923c)' : 'linear-gradient(90deg,#fb7185,#ef4444)',
-      backgroundSize: `${(lifeRatio * 100).toFixed(1)}% 100%`,
-      backgroundRepeat: 'no-repeat',
+      backgroundColor: lifeRatio > .5 ? '#2dd4bf' : lifeRatio > .25 ? '#fbbf24' : '#f43f5e',
       clipPath: `inset(0 ${(100 - lifeRatio * 100).toFixed(1)}% 0 0 round 999px)`,
-      transition: settings.lightweightMode ? 'none' : 'clip-path 140ms linear,background-size 140ms linear'
+      transition: settings.lightweightMode ? 'none' : 'clip-path 140ms linear'
     }
   })), React.createElement("b", {
     "data-rhythm-life-value": true,
     className: "font-black leading-none tabular-nums text-slate-200",
     style: {
-      textShadow: '0 1px 4px rgba(2,6,23,.92)'
+      textShadow: '0 2px 0 rgba(2,6,23,.9)'
     }
   }, lifeState === 'down' ? 'DOWN' : life), React.createElement("b", {
     ref: lifeDamageRef,
@@ -47448,7 +48421,8 @@ const RhythmHudJudgment = ({
   haloKeys,
   timingDisplay,
   judgmentTextRef,
-  sky = false
+  sky = false,
+  stageOk = false
 }) => {
   const textRef = useRef(null),
     smallRef = useRef(null),
@@ -47458,7 +48432,8 @@ const RhythmHudJudgment = ({
     status,
     haloKeys,
     timingDisplay,
-    sky
+    sky,
+    stageOk
   };
   const write = useCallback(() => {
     const el = textRef.current,
@@ -47482,6 +48457,40 @@ const RhythmHudJudgment = ({
     const text = status === 'error' ? '音源を再生できません' : status === 'loading' ? 'LOADING…' : settings.judgmentTextDisplay ? last : '';
     const smallClass = rhythmHudJudgmentFastSlowClass(settings, fastSlow),
       smallText = settings.fastSlowDisplay ? fastSlow ? timingDisplay !== 'STANDARD' && typeof lastDeltaMs === 'number' ? `${fastSlow} ${Math.round(Math.abs(lastDeltaMs))}ms` : fastSlow : '—' : '—';
+    const stage = p.stageOk && RHYTHM_STAGE_HUD.active && status !== 'error' && status !== 'loading';
+    if (el._mhStage !== stage) {
+      if (stage) el.setAttribute('data-stage-hud', '1');else el.removeAttribute('data-stage-hud');
+      el._mhStage = stage;
+    }
+    if (stage) {
+      if (el._mhJudgment !== '') {
+        el.setAttribute('data-judgment', '');
+        el._mhJudgment = '';
+      }
+      if (el._mhPrecise !== '') {
+        el.setAttribute('data-judgment-precise', '');
+        el._mhPrecise = '';
+      }
+      if (el._mhHalo !== null) {
+        el.removeAttribute('data-halo');
+        el._mhHalo = null;
+      }
+      if (el._mhText !== '') {
+        rhythmHudSetText(el, '');
+        el._mhText = '';
+      }
+      const still = rhythmHudJudgmentFastSlowClass(settings, '');
+      if (sm._mhClass !== still) {
+        sm.className = still;
+        sm._mhClass = still;
+      }
+      if (sm._mhText !== '—') {
+        rhythmHudSetText(sm, '—');
+        sm._mhText = '—';
+      }
+      RHYTHM_STAGE_HUD.judgment(el, p.sky, settings.judgmentTextDisplay ? judgment : '', precise, settings.fastSlowDisplay && fastSlow ? smallText : '', fastSlow);
+      return;
+    }
     if (el._mhJudgment !== judgment) {
       el.setAttribute('data-judgment', judgment);
       el._mhJudgment = judgment;
@@ -47510,10 +48519,12 @@ const RhythmHudJudgment = ({
   const setTextRef = useCallback(el => {
     textRef.current = el;
     if (typeof judgmentTextRef === 'function') judgmentTextRef(el);else if (judgmentTextRef) judgmentTextRef.current = el;
-  }, [judgmentTextRef]);
+    if (!el && stageOk) RHYTHM_STAGE_HUD.judgment(null, sky, '', '', '', '');
+  }, [judgmentTextRef, sky, stageOk]);
   React.useLayoutEffect(() => hud.subscribe(write), [hud, write]);
   React.useLayoutEffect(() => {
     write();
+    if (stageOk) RHYTHM_STAGE_HUD.dirty();
   });
   return React.createElement(React.Fragment, null, React.createElement("b", {
     ref: setTextRef,
@@ -49396,7 +50407,48 @@ const RhythmTapTest = ({
   }, [stageGl, stageArtSrc, renderQualityStill, stageArtSize]);
   const comboPosition = RHYTHM_COMBO_POSITIONS.includes(settings.comboPosition) ? settings.comboPosition : 'CENTER';
   const [isLandscape, setIsLandscape] = useState(() => orientationIsLandscape());
-  const hudSongLong = !isLandscape && rhythmSongFullName(song).length > 30;
+  const [stageHudOn, setStageHudOn] = useState(false);
+  const stageHudKey = stageCanvas ? JSON.stringify([settings.effectAmount, settings.lightweightMode === true, settings.judgmentFx === true, rhythmFxAttrs(settings), comboPosition, settings.comboSize, settings.comboOpacity, isLandscape, renderQualityStill, !!skyChart]) : '';
+  useEffect(() => {
+    if (!stageHudKey) return undefined;
+    let cancelled = false;
+    setStageHudOn(false);
+    const text = judgmentTextRef.current,
+      area = playAreaRef.current;
+    if (!text || !area || !text.parentElement) return undefined;
+    const fx = settings,
+      light = fx.lightweightMode === true || fx.effectAmount === 'MINIMAL',
+      onFast = {
+        ...fx,
+        fastSlowDisplay: true
+      };
+    RHYTHM_STAGE_HUD.prepare({
+      area,
+      display: text.parentElement,
+      judgmentClass: text.className,
+      smallClassFast: rhythmHudJudgmentFastSlowClass(onFast, 'FAST'),
+      smallClassSlow: rhythmHudJudgmentFastSlowClass(onFast, 'SLOW'),
+      judgePops: !light || rhythmFxPick(fx, 'judgeFlow') === 'ON',
+      comboPops: !light || rhythmFxPick(fx, 'comboBounce') === 'ON',
+      combo: {
+        pos: comboPosition,
+        wide: isLandscape,
+        size: rhythmFiniteInRange(fx.comboSize, RHYTHM_COMBO_SIZE_MIN, RHYTHM_COMBO_SIZE_MAX, 100) / 100,
+        opacity: rhythmFiniteInRange(fx.comboOpacity, RHYTHM_COMBO_OPACITY_MIN, RHYTHM_COMBO_OPACITY_MAX, 100) / 100,
+        scaleOf: rhythmComboTierScale
+      },
+      dpr: noteCanvasMaxDprRef.current || 2,
+      lost: () => {
+        if (!cancelled) setStageHudOn(false);
+      }
+    }).then(ok => {
+      if (!cancelled && ok) setStageHudOn(true);
+    }).catch(() => {});
+    return () => {
+      cancelled = true;
+      RHYTHM_STAGE_HUD.stop();
+    };
+  }, [stageHudKey]);
   useEffect(() => {
     if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return;
     const mql = window.matchMedia('(orientation: landscape)');
@@ -49861,7 +50913,7 @@ const RhythmTapTest = ({
         }
         const skyHit = rhythmNoteIsSky(note);
         const judgmentText = skyHit ? skyJudgmentTextRef.current : judgmentTextRef.current;
-        if (judgmentText) restarts.push({
+        if (RHYTHM_STAGE_HUD.active) RHYTHM_STAGE_HUD.pop(skyHit);else if (judgmentText) restarts.push({
           el: judgmentText,
           attr: 'rhythmJudgmentPop'
         });
@@ -49875,7 +50927,7 @@ const RhythmTapTest = ({
           });
         }
         const comboText = comboRef.current;
-        if (comboText) restarts.push({
+        if (RHYTHM_STAGE_HUD.active) RHYTHM_STAGE_HUD.comboPop();else if (comboText) restarts.push({
           el: comboText,
           attr: 'rhythmComboPop'
         });
@@ -49906,16 +50958,20 @@ const RhythmTapTest = ({
           attr: 'rhythmFlash'
         });
         if (rhythmFxPick(settings, 'judgeFlow') === 'ON') {
-          const text = rhythmNoteIsSky(note) ? skyJudgmentTextRef.current : judgmentTextRef.current;
-          if (text) extra.push({
-            el: text,
-            attr: 'rhythmJudgmentPop'
+          if (RHYTHM_STAGE_HUD.active) RHYTHM_STAGE_HUD.pop(rhythmNoteIsSky(note));else {
+            const text = rhythmNoteIsSky(note) ? skyJudgmentTextRef.current : judgmentTextRef.current;
+            if (text) extra.push({
+              el: text,
+              attr: 'rhythmJudgmentPop'
+            });
+          }
+        }
+        if (rhythmFxPick(settings, 'comboBounce') === 'ON') {
+          if (RHYTHM_STAGE_HUD.active) RHYTHM_STAGE_HUD.comboPop();else if (comboRef.current) extra.push({
+            el: comboRef.current,
+            attr: 'rhythmComboPop'
           });
         }
-        if (rhythmFxPick(settings, 'comboBounce') === 'ON' && comboRef.current) extra.push({
-          el: comboRef.current,
-          attr: 'rhythmComboPop'
-        });
         if (extra.length) rhythmRestartAnimations(extra);
       }
     }
@@ -50690,6 +51746,7 @@ const RhythmTapTest = ({
         lightweight: settings.lightweightMode === true,
         traceMask: holdTraceRef.current.g
       });
+      if (canvasReady && RHYTHM_STAGE_HUD.active) RHYTHM_STAGE_HUD.draw(frameNowMs, 'under', travel.rect);
       const skyCover = canvasReady ? skyCoverRef.current : null,
         skyDefer = skyDeferRef.current;
       skyDefer.length = 0;
@@ -51062,7 +52119,7 @@ const RhythmTapTest = ({
           });
         }
         const combo = comboRef.current;
-        if (combo && typeof combo.animate === 'function') {
+        if (RHYTHM_STAGE_HUD.active) RHYTHM_STAGE_HUD.tick(weak);else if (combo && typeof combo.animate === 'function') {
           try {
             combo._rhythmTickAnim?.cancel?.();
             combo._rhythmTickAnim = combo.animate(weak ? [{
@@ -51095,6 +52152,7 @@ const RhythmTapTest = ({
         for (let i = 0; i < skyDefer.length; i++) paintCanvasNote(skyDefer[i]);
         skyDefer.length = 0;
       }
+      if (canvasReady && RHYTHM_STAGE_HUD.active) RHYTHM_STAGE_HUD.draw(frameNowMs, 'over', travel.rect);
       if (canvasNotes) RHYTHM_CANVAS_RENDERER.end();
       RHYTHM_PERF.notes(perfScanned, perfDrawn, scanFrom, run.notesAscending);
       if (settings.holdTrace === false) {
@@ -53565,7 +54623,7 @@ const RhythmTapTest = ({
   }, React.createElement("div", {
     ref: hudLeftRef,
     "data-rhythm-hud-left": true,
-    className: "min-w-0 max-w-[35cqw] text-left landscape:max-w-[28cqw]",
+    className: "min-w-0 max-w-[44cqw] text-left landscape:max-w-[30cqw]",
     style: listenLook ? isLandscape ? {
       maxWidth: '38cqw',
       width: '38cqw'
@@ -53573,24 +54631,31 @@ const RhythmTapTest = ({
       maxWidth: 'calc(100cqw - 84px)',
       width: 'calc(100cqw - 84px)'
     } : undefined
-  }, React.createElement("div", {
-    className: "landscape:flex landscape:items-center landscape:gap-2"
-  }, React.createElement(RhythmHudScore, {
+  }, React.createElement("div", null, React.createElement(RhythmHudScore, {
     hud: hudRef.current,
     maxScore: difficulty.maxScore,
     bestScore: bestRecord?.bestScore,
     rankFx: !settings.lightweightMode && settings.effectAmount !== 'MINIMAL'
-  }), React.createElement("div", {
-    className: "mt-1.5 flex max-w-[34cqw] flex-wrap items-center gap-1 landscape:mt-0 landscape:min-w-0 landscape:shrink"
+  }), !listenLook && React.createElement("div", {
+    "data-rhythm-hud-row2": true,
+    className: "mt-1.5 flex min-w-0 max-w-[37cqw] flex-nowrap items-center gap-1 landscape:mt-1 landscape:max-w-none"
   }, React.createElement("span", {
-    className: `shrink-0 rounded ${difficulty.id === 'HELL' ? 'bg-red-900/90 text-red-200 ring-1 ring-red-500/70' : 'bg-fuchsia-700/85'} px-1.5 py-0.5 text-[9px] font-black leading-none`
+    className: `shrink-0 rounded ${difficulty.id === 'HELL' ? 'bg-red-900/90 text-red-200 ring-1 ring-red-500/70' : 'bg-fuchsia-700/85'} px-1.5 py-0.5 text-[10px] font-black leading-none`
   }, difficulty.id), React.createElement("small", {
     "data-rhythm-mode-label": true,
-    className: "text-[9px] font-bold leading-none tracking-[0.14em] text-cyan-300 landscape:hidden",
+    className: `shrink-0 text-[11px] font-black leading-none tracking-[0.04em] text-cyan-200 ${calibrating ? 'landscape:hidden' : ''}`,
     style: {
-      textShadow: '0 1px 4px rgba(2,6,23,.92)'
+      textShadow: '0 1px 0 rgba(2,6,23,.95)'
     }
-  }, calibrating ? 'タイミング合わせ' : tutorial ? 'れんしゅう' : debugPlay ? debugChartLabel : `Lv.${chart.level}`))), React.createElement("div", {
+  }, calibrating ? 'タイミング合わせ' : tutorial ? 'れんしゅう' : debugPlay ? debugChartLabel : `Lv.${chart.level}`), !calibrating && React.createElement("span", {
+    "data-rhythm-hud-songline": true,
+    "data-rhythm-hud-song": true,
+    "data-hud-song-dim": hudSongDim ? '1' : undefined,
+    className: "min-w-0 truncate text-[11px] font-black leading-none text-slate-100",
+    style: {
+      textShadow: '0 1px 0 rgba(2,6,23,.95)'
+    }
+  }, rhythmSongFullName(song)))), listenLook && React.createElement("div", {
     "data-rhythm-hud-songline": true,
     "data-hud-song-dim": hudSongDim ? '1' : undefined,
     className: "mt-1 flex items-center gap-1.5 landscape:mt-0.5 landscape:min-w-0"
@@ -53601,29 +54666,16 @@ const RhythmTapTest = ({
     "aria-hidden": "true",
     decoding: "async",
     draggable: false,
-    className: listenLook ? "h-16 w-16 shrink-0 rounded-lg border border-white/30 object-cover landscape:h-14 landscape:w-14" : "h-7 w-7 shrink-0 rounded-md border border-white/25 object-cover landscape:h-6 landscape:w-6",
+    className: "h-16 w-16 shrink-0 rounded-lg border border-white/30 object-cover landscape:h-14 landscape:w-14",
     style: {
       boxShadow: '0 1px 6px rgba(2,6,23,.8)'
     }
-  }), listenLook ? React.createElement(RhythmListenSongTitle, {
+  }), React.createElement(RhythmListenSongTitle, {
     song: song,
     difficulty: difficulty,
     isLandscape: isLandscape,
     mv: listenMv
-  }) : React.createElement("div", {
-    "data-rhythm-hud-song": true,
-    className: "min-w-0 max-w-[31cqw] text-[10px] font-black text-slate-100 landscape:max-w-none",
-    style: {
-      maxWidth: hudArtSrc && !isLandscape ? listenLook ? 'calc(31cqw - 70px)' : 'calc(31cqw - 34px)' : undefined,
-      display: '-webkit-box',
-      WebkitLineClamp: isLandscape ? '2' : hudSongLong ? '5' : '3',
-      WebkitBoxOrient: 'vertical',
-      overflow: 'hidden',
-      lineHeight: '1.25',
-      textShadow: '0 1px 4px rgba(2,6,23,.92)',
-      fontSize: hudSongLong ? '9px' : undefined
-    }
-  }, "♪ ", rhythmSongFullName(song)))), React.createElement("div", {
+  }))), React.createElement("div", {
     "data-rhythm-hud-right": true,
     className: "flex w-[33cqw] max-w-[33cqw] flex-col items-end gap-1.5"
   }, React.createElement("div", {
@@ -53637,7 +54689,7 @@ const RhythmTapTest = ({
   }), React.createElement("button", {
     "data-rhythm-pause": true,
     "aria-label": "ポーズ",
-    className: "pointer-events-auto mt-1 flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center rounded-full border border-white/20 bg-slate-900/90 text-2xl font-black text-white shadow-[0_0_12px_rgba(103,232,249,0.18)] landscape:mt-0",
+    className: "pointer-events-auto mt-1 flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center rounded-full border border-white/30 bg-slate-900/90 text-2xl font-black text-white shadow-[0_3px_0_rgba(2,6,23,0.95)] landscape:mt-0",
     onClick: pause
   }, "Ⅱ")), React.createElement("b", {
     ref: abilityBadgeRef,
@@ -53703,9 +54755,9 @@ const RhythmTapTest = ({
   })), React.createElement("b", {
     ref: songTimeRef,
     "data-rhythm-song-time": true,
-    className: "shrink-0 text-[11px] font-black leading-none tabular-nums text-white",
+    className: "shrink-0 text-[13px] font-black leading-none tabular-nums text-white",
     style: {
-      textShadow: '0 1px 3px rgba(2,6,23,1),0 0 6px rgba(2,6,23,.9)'
+      textShadow: '0 2px 0 rgba(2,6,23,.95)'
     }
   }, "0:00")), (assistOn || mirrorOn) && React.createElement("span", {
     "data-rhythm-play-mode": true,
@@ -53733,9 +54785,9 @@ const RhythmTapTest = ({
   })), React.createElement("b", {
     ref: luckPointsRef,
     "data-rhythm-luck-points": true,
-    className: "text-[9px] font-black leading-none tabular-nums text-lime-200",
+    className: "text-[11px] font-black leading-none tabular-nums text-lime-200",
     style: {
-      textShadow: '0 1px 3px rgba(2,6,23,1)'
+      textShadow: '0 1px 0 rgba(2,6,23,1)'
     }
   }, "0pt")), React.createElement("b", {
     ref: paceRef,
@@ -53879,6 +54931,7 @@ const RhythmTapTest = ({
     "data-rhythm-screen-flash": true,
     "aria-hidden": "true"
   }), React.createElement(RhythmHudCombo, {
+    stageOk: true,
     hud: hudRef.current,
     settings: settings,
     assistOn: assistOn,
@@ -54034,6 +55087,7 @@ const RhythmTapTest = ({
     "data-rhythm-judgment-burst": true,
     "aria-hidden": "true"
   }), React.createElement(RhythmHudJudgment, {
+    stageOk: true,
     hud: hudRef.current,
     settings: settings,
     status: view.status,
@@ -54078,6 +55132,7 @@ const RhythmTapTest = ({
     "aria-hidden": "true"
   }), React.createElement(RhythmHudJudgment, {
     sky: true,
+    stageOk: true,
     hud: hudRef.current,
     settings: settings,
     status: "sky",
@@ -81467,7 +82522,7 @@ function RhythmSongSelectScreen({
   const beatPointSideCard = beatPointCampaign ? React.createElement("div", {
     "data-rhythm-beat-band-landscape": true,
     "data-rhythm-beat-point-campaign-side": true,
-    className: "rounded-xl border border-amber-300/40 bg-amber-500/10 px-1.5 py-1 text-center text-[9px] font-black leading-tight text-amber-100"
+    className: "rounded-xl border border-amber-300/40 bg-amber-500/10 px-1.5 py-1 text-left text-[10px] font-black leading-tight text-amber-100"
   }, React.createElement("span", {
     className: "block rounded-full bg-amber-400 px-1 text-[10px] leading-4 text-slate-950"
   }, "ビートP ×", beatPointCampaign.boost), React.createElement("span", {
@@ -81479,10 +82534,10 @@ function RhythmSongSelectScreen({
   }, "〜", rhythmEventJstText(Date.parse(beatPointCampaign.displayEndAt || beatPointCampaign.endAt)))) : beatPointEvent ? React.createElement("div", {
     "data-rhythm-beat-band-landscape": true,
     "data-rhythm-beat-point-active-side": true,
-    className: "rounded-xl border border-violet-400/30 bg-violet-950/25 px-1.5 py-1 text-center text-[9px] font-black leading-tight text-violet-100"
+    className: "rounded-xl border border-violet-400/30 bg-violet-950/25 px-1.5 py-1 text-left text-[10px] font-black leading-tight text-violet-100"
   }, React.createElement("span", {
     style: JA_WRAP_STYLE,
-    className: "block"
+    className: "block text-violet-50"
   }, jaWrap('ビートP獲得期間中')), eventLoopCampaign && React.createElement("span", {
     className: "block text-amber-200"
   }, "周回 ", eventLoopCampaign.loopBoost, "倍"), React.createElement("span", {
@@ -81535,7 +82590,7 @@ function RhythmSongSelectScreen({
     className: "flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-lg border border-fuchsia-400/40 px-2 text-[10px] font-black text-fuchsia-200 active:scale-[.98]"
   }, jaWrap('裏でクイックの∞周回を始める')) : React.createElement("details", {
     "data-quick-run-start-hint": true,
-    className: "group px-1 py-0.5 text-[9px] leading-relaxed text-slate-500"
+    className: "group px-1 py-0.5 text-[10px] leading-relaxed text-slate-500"
   }, React.createElement("summary", {
     className: "flex min-h-[32px] cursor-pointer list-none items-center gap-1 font-black text-slate-400 [&::-webkit-details-marker]:hidden"
   }, React.createElement("span", {
@@ -81628,7 +82683,7 @@ function RhythmSongSelectScreen({
     "aria-label": "オプション",
     title: "オプション",
     onClick: onOpenOptions,
-    className: `flex min-h-[44px] min-w-[44px] shrink-0 flex-col items-center justify-center gap-0.5 rounded-xl border border-cyan-400/50 bg-cyan-950/40 px-1 leading-none text-cyan-100${spotClass('options')}`
+    className: `flex min-h-[44px] min-w-[44px] shrink-0 flex-col items-center justify-center gap-0.5 rounded-xl border border-white/15 bg-slate-900/80 px-1 leading-none text-slate-200${spotClass('options')}`
   }, React.createElement("span", {
     className: "text-[11px] font-black leading-none"
   }, "設定"))), debugAll && (() => {
@@ -81832,15 +82887,25 @@ function RhythmSongSelectScreen({
   }, Number(beatPointCampaign.loopBoost) > 0 ? `・周回 ${beatPointCampaign.loopBoost}倍` : '中')), React.createElement("span", {
     className: "ml-auto shrink-0 text-amber-200/80"
   }, "〜", rhythmEventJstText(Date.parse(beatPointCampaign.displayEndAt || beatPointCampaign.endAt)))), beatPointEvent && React.createElement("div", {
-    style: JA_WRAP_STYLE,
     "data-rhythm-beat-point-active": true,
     "data-target-song": beatPointTargetSong ? 'true' : 'false',
-    className: "shrink-0 border-b border-violet-400/20 bg-violet-950/25 px-3 py-1 text-center text-[10px] font-black text-violet-100"
-  }, "🎟️ ビートP獲得期間中", beatPointTargetSong ? jaWrap(`・選択中のイベント対象曲は${rhythmEventTargetPointLabel(beatPointEvent)}`) : jaWrap('・公開曲なら獲得できます'), eventLoopCampaign && React.createElement("span", {
-    className: "text-amber-200"
-  }, jaWrap(`・周回 ${eventLoopCampaign.loopBoost}倍`)), React.createElement("span", {
+    "aria-label": "ビートP獲得期間中",
+    className: "shrink-0 flex items-center gap-2 whitespace-nowrap border-b border-violet-400/20 bg-violet-950/25 px-3 py-0.5 text-[10px] font-black leading-5 text-violet-100"
+  }, React.createElement("span", {
+    className: "shrink-0 rounded-full bg-violet-300 px-2 text-[10px] font-black leading-4 text-slate-950"
+  }, "ビートP獲得中"), React.createElement("span", {
+    className: "flex min-w-0"
+  }, beatPointTargetSong ? React.createElement("span", {
+    className: "min-w-0 truncate"
+  }, "対象曲は", Number(beatPointEvent.targetPointBoost) > 0 ? Number(beatPointEvent.targetPointBoost) : 1.5, "倍") : React.createElement("span", {
+    className: "min-w-0 truncate max-[359px]:hidden"
+  }, "公開曲で獲得"), eventLoopCampaign && React.createElement("span", {
+    className: "shrink-0 text-amber-200"
+  }, React.createElement("span", {
+    className: beatPointTargetSong ? '' : 'max-[359px]:hidden'
+  }, "・"), "周回 ", eventLoopCampaign.loopBoost, "倍")), React.createElement("span", {
     "data-rhythm-beat-point-event-end": true,
-    className: "inline-block whitespace-nowrap pl-1 text-violet-200/80"
+    className: "ml-auto shrink-0 text-violet-200/80"
   }, "〜", beatPointEventEndText))), selectNoticesOpen && rhythmSixLaneIntroVisible && React.createElement("div", {
     "data-rhythm-six-lane-intro": true,
     className: "shrink-0 border-b border-cyan-400/20 bg-slate-950/90 px-2 py-1"
@@ -82709,47 +83774,66 @@ function RhythmRankingScreen({
   }, eventBoard.entries.map((entry, index) => React.createElement("li", {
     key: `${entry.identityKey}-${index}`
   }, eventRow(entry, index + 1, !!eventBoard.self && entry.identityKey === eventBoard.self.identityKey))))))), songTab && song && (() => {
+    const diffRow = (() => {
+      const chartIds = rhythmDemoDifficulties(song, RHYTHM_PLAY_DIFFICULTIES).map(d => d.id);
+      const ids = ['ALL', ...rhythmScoredDifficultyIds().filter(id => chartIds.includes(id))];
+      const cur = rhythmRanking.difficultyId || 'ALL';
+      return React.createElement("div", {
+        "data-rhythm-ranking-diffs": true,
+        className: "col-span-2 flex gap-1 [@media(orientation:landscape)_and_(max-height:520px)]:col-span-1 [@media(orientation:landscape)_and_(max-height:520px)]:col-start-2"
+      }, ids.map(id => React.createElement("button", {
+        key: id,
+        type: "button",
+        "data-rhythm-ranking-diff": id,
+        "aria-pressed": cur === id,
+        onClick: () => loadRhythmRanking(song, id),
+        className: `min-h-[44px] min-w-0 flex-1 basis-0 rounded-lg border px-0.5 text-[10px] font-black leading-tight [container-type:inline-size] ${cur === id ? 'border-amber-200 bg-slate-800 text-amber-100 shadow-[inset_0_0_0_1px_#fde047]' : 'border-white/15 bg-slate-900/70 text-slate-300'}`
+      }, id === 'ALL' ? React.createElement("span", {
+        className: "break-keep"
+      }, "全", React.createElement("wbr", null), "難易度") : React.createElement("span", {
+        className: `inline-block whitespace-nowrap ${rhythmDifficultyTextColor(id)} [@container(max-width:44px)]:scale-x-[.8] [@container(max-width:36px)]:scale-x-[.66]`
+      }, RHYTHM_DEMO_DIFFICULTY_LABELS[id]?.name || id))));
+    })();
     const art = typeof rhythmSongArtSrc === 'function' ? rhythmSongArtSrc(song) : '';
+    const side = 'clamp(64px, min(28vw, 22vh), 120px)';
+    const credit = song.credit && typeof song.credit.text === 'string' ? song.credit.text.trim() : '';
     return React.createElement("div", {
       "data-rhythm-ranking-song-head": true,
-      className: "relative mb-2 overflow-hidden rounded-2xl border border-white/15 bg-slate-900",
+      className: "mb-2 grid items-center gap-x-3 gap-y-2 rounded-2xl border border-white/10 bg-slate-900/80 p-2",
       style: {
-        aspectRatio: '2.6/1',
-        maxHeight: '22vh',
-        width: '100%'
+        gridTemplateColumns: `${side} minmax(0,1fr)`
       }
-    }, art && React.createElement("img", {
+    }, React.createElement("div", {
+      "data-rhythm-ranking-song-art": true,
+      className: "relative row-span-1 [@media(orientation:landscape)_and_(max-height:520px)]:row-span-2 overflow-hidden rounded-xl border border-white/15 bg-slate-950",
+      style: {
+        width: side,
+        height: side
+      }
+    }, art ? React.createElement("img", {
       src: art,
       alt: "",
       draggable: false,
       decoding: "async",
-      className: "absolute inset-0 h-full w-full object-cover",
-      style: {
-        objectPosition: 'center 35%'
-      }
-    }), React.createElement("p", {
+      className: "absolute inset-0 h-full w-full object-contain"
+    }) : React.createElement("span", {
+      className: "absolute inset-0 flex items-center justify-center text-[20px] font-black text-slate-500"
+    }, "♪")), React.createElement("div", {
+      className: "min-w-0 self-center [@media(orientation:landscape)_and_(max-height:520px)]:self-end"
+    }, React.createElement("p", {
       "data-rhythm-ranking-song": true,
-      className: "absolute inset-x-0 bottom-0 truncate bg-slate-950/85 px-3 py-1.5 text-center text-[13px] font-black text-white"
-    }, rhythmSongFullName(song) || song.displayName));
-  })(), songTab && song && (() => {
-    const chartIds = rhythmDemoDifficulties(song, RHYTHM_PLAY_DIFFICULTIES).map(d => d.id);
-    const ids = ['ALL', ...rhythmScoredDifficultyIds().filter(id => chartIds.includes(id))];
-    const cur = rhythmRanking.difficultyId || 'ALL';
-    return React.createElement("div", {
-      "data-rhythm-ranking-diffs": true,
-      className: "mb-2 flex gap-1"
-    }, ids.map(id => React.createElement("button", {
-      key: id,
-      type: "button",
-      "data-rhythm-ranking-diff": id,
-      "aria-pressed": cur === id,
-      onClick: () => loadRhythmRanking(song, id),
-      className: `min-h-[44px] min-w-0 flex-1 basis-0 rounded-lg border px-0.5 text-[10px] font-black leading-tight [container-type:inline-size] ${cur === id ? 'border-amber-200 bg-slate-800 text-amber-100 shadow-[inset_0_0_0_1px_#fde047]' : 'border-white/15 bg-slate-900/70 text-slate-300'}`
-    }, id === 'ALL' ? React.createElement("span", {
-      className: "break-keep"
-    }, "全", React.createElement("wbr", null), "難易度") : React.createElement("span", {
-      className: `inline-block whitespace-nowrap ${rhythmDifficultyTextColor(id)} [@container(max-width:44px)]:scale-x-[.8] [@container(max-width:36px)]:scale-x-[.66]`
-    }, RHYTHM_DEMO_DIFFICULTY_LABELS[id]?.name || id))));
+      className: "text-[16px] font-black leading-snug text-white",
+      style: {
+        ...JA_WRAP_STYLE,
+        display: '-webkit-box',
+        WebkitLineClamp: 2,
+        WebkitBoxOrient: 'vertical',
+        overflow: 'hidden'
+      }
+    }, jaWrap(rhythmSongFullName(song) || song.displayName)), credit && React.createElement("p", {
+      "data-rhythm-ranking-song-credit": true,
+      className: "mt-1 truncate text-[11px] font-bold text-slate-400"
+    }, credit)), diffRow);
   })(), songTab && rhythmRanking.status === 'loading' && React.createElement("p", {
     "data-rhythm-ranking-loading": true,
     className: "rounded-2xl border border-white/10 bg-slate-900/80 p-4 text-center text-xs text-slate-300"
@@ -112140,10 +113224,10 @@ function RhythmMultiScreenBody({
     "data-rhythm-buddy-open": true,
     type: "button",
     onClick: () => setBuddySheet('pick'),
-    className: `min-h-[44px] w-full rounded-xl bg-gradient-to-b from-lime-400 to-emerald-600 px-2 text-sm font-black text-slate-950 ${extra}`
-  }, sessionAssistantsOn ? '🎵 マスモン・助手を呼ぶ' : '🎵 マスモンを呼ぶ', React.createElement("small", {
-    className: "block break-keep text-[9px] font-bold opacity-80"
-  }, sessionAssistantsOn ? 'マスモンや助手がCPUとして一緒に遊びます' : 'マスモンがCPUとして一緒に遊びます')) : null;
+    className: `mhg-plate thin wide ${extra}`
+  }, React.createElement("span", null, sessionAssistantsOn ? 'マスモン・助手を呼ぶ' : 'マスモンを呼ぶ'), React.createElement("small", {
+    className: "mhg-gain"
+  }, "CPUで一緒に")) : null;
   const mine = view ? view.members.find(m => m.id === view.selfId) : null;
   const [selSongId, setSelSongIdRaw] = React.useState(() => (mine && mine.pick && mine.pick !== RHYTHM_MULTI_OMAKASE ? mine.pick : '') || rhythmMultiLastSongId());
   const setSelSongId = id => {
@@ -112657,7 +113741,7 @@ function RhythmMultiScreenBody({
     type: "button",
     "aria-label": sessionAssistantsOn ? 'マスモン・助手を呼ぶ' : 'マスモンを呼ぶ',
     onClick: () => setBuddySheet('pick'),
-    className: `relative flex min-h-[44px] min-w-[52px] max-[480px]:min-w-[46px] max-[380px]:min-w-[42px] shrink-0 flex-col items-center justify-center rounded-xl border border-lime-300/70 bg-gradient-to-b from-lime-400 to-emerald-600 px-1.5 max-[480px]:px-1 leading-none text-slate-950 ${extra}`
+    className: `relative flex min-h-[44px] min-w-[52px] max-[480px]:min-w-[46px] max-[380px]:min-w-[42px] shrink-0 flex-col items-center justify-center rounded-xl border border-lime-200 bg-lime-500 px-1.5 max-[480px]:px-1 leading-none text-slate-950 ${extra}`
   }, (() => {
     const masu = (masuMons || [])[0] || null;
     const base = masu && typeof ALL_PLAYER_MONSTERS !== 'undefined' ? ALL_PLAYER_MONSTERS[masu.baseId] : null;
@@ -112707,7 +113791,7 @@ function RhythmMultiScreenBody({
   }, React.createElement("span", {
     className: "text-base"
   }, "←"), React.createElement("span", {
-    className: "mt-0.5 text-[9px]"
+    className: "mt-0.5 text-[11px]"
   }, "出る")) : React.createElement("button", {
     "data-rhythm-multi-back": true,
     type: "button",
@@ -112726,8 +113810,8 @@ function RhythmMultiScreenBody({
     className: "whitespace-nowrap"
   }, "・", view.mode === 'private' ? 'フレンド' : RHYTHM_MULTI_MODE_LABELS[view.mode], opts.noCode ? '' : ` ${view.code}`)) : ''), view && room && room.round && React.createElement("small", {
     "data-rhythm-multi-streak-next": true,
-    className: "mt-0.5 inline-block whitespace-nowrap rounded-full bg-gradient-to-r from-orange-500 to-rose-500 px-1.5 text-[9px] font-black leading-4 text-white"
-  }, "🔥 ", rhythmMultiStreakNextText(view.streak))), quickRunInfo && React.createElement(RhythmQuickRunPill, {
+    className: "mt-0.5 inline-block whitespace-nowrap rounded-full bg-orange-600 px-1.5 text-[10px] font-black leading-4 text-white"
+  }, rhythmMultiStreakNextText(view.streak))), quickRunInfo && React.createElement(RhythmQuickRunPill, {
     info: quickRunInfo,
     onRestart: onRestartQuickRun,
     onResume: onResumeQuickRun,
@@ -112750,13 +113834,14 @@ function RhythmMultiScreenBody({
     "aria-label": "演奏中のみんなのスコア",
     "aria-pressed": multiLiveBoard,
     onClick: () => onChangeMultiLiveBoard(!multiLiveBoard),
-    className: `flex min-h-[44px] min-w-[44px] max-[380px]:min-w-[38px] shrink-0 flex-col items-center justify-center rounded-xl border leading-none ${multiLiveBoard ? 'border-cyan-300/80 bg-cyan-800/70 text-white' : 'border-slate-400/50 bg-slate-800/60 text-slate-400'} ${extra}`
+    className: `flex min-h-[44px] min-w-[44px] max-[380px]:min-w-[38px] shrink-0 flex-col items-center justify-center rounded-xl border leading-none ${multiLiveBoard ? 'translate-y-px border-amber-200 bg-slate-800 text-white' : 'border-white/15 bg-slate-900/80 text-slate-300'} ${extra}`
   }, React.createElement("span", {
     "aria-hidden": "true",
-    className: "text-base leading-none"
-  }, "📊"), React.createElement("b", {
-    className: "mt-0.5 text-[9px] font-black leading-none"
-  }, multiLiveBoard ? 'ON' : 'OFF'));
+    "data-rhythm-multi-live-lamp": multiLiveBoard ? 'on' : 'off',
+    className: `block h-3 w-3 rounded-full ${multiLiveBoard ? 'bg-amber-300 shadow-[inset_0_0_0_1px_#a16207,0_0_6px_1px_rgba(253,224,71,.6)]' : 'bg-slate-950 shadow-[inset_0_0_0_2px_#55618a]'}`
+  }), React.createElement("b", {
+    className: "mt-1 whitespace-nowrap text-[11px] font-black leading-none"
+  }, "スコア"));
   const optionsButton = (extra = '') => onOpenOptions && React.createElement("button", {
     "data-rhythm-multi-options-open": true,
     type: "button",
@@ -112765,15 +113850,15 @@ function RhythmMultiScreenBody({
       setChatOpen(false);
       onOpenOptions();
     },
-    className: `min-h-[44px] min-w-[44px] max-[380px]:min-w-[38px] shrink-0 rounded-xl border border-slate-400/50 bg-slate-800/60 text-lg ${extra}`
-  }, "⚙");
+    className: `min-h-[44px] min-w-[44px] max-[380px]:min-w-[38px] shrink-0 whitespace-nowrap rounded-xl border border-white/15 bg-slate-900/80 px-1 text-[11px] font-black leading-none text-slate-200 ${extra}`
+  }, "設定");
   const chatButton = (extra = '') => React.createElement("button", {
     "data-rhythm-multi-chat-open": true,
     type: "button",
     "aria-label": chatUnread ? `チャット(未読${chatUnread}件)` : 'チャット',
     onClick: () => setChatOpen(v => !v),
-    className: `relative min-h-[44px] min-w-[44px] max-[380px]:min-w-[38px] shrink-0 rounded-xl border border-cyan-400/50 bg-cyan-950/40 text-lg ${extra}`
-  }, "💬", chatUnread > 0 && React.createElement("b", {
+    className: `relative min-h-[44px] min-w-[44px] max-[380px]:min-w-[38px] shrink-0 whitespace-nowrap rounded-xl border border-white/15 bg-slate-900/80 px-0.5 text-[10px] font-black leading-none tracking-tighter text-slate-200 max-[380px]:px-0 ${extra}`
+  }, "チャット", chatUnread > 0 && React.createElement("b", {
     "data-rhythm-multi-chat-unread": true,
     className: "absolute -right-1.5 -top-1.5 min-w-[20px] rounded-full bg-rose-500 px-1 text-[11px] font-black leading-5 text-white"
   }, chatUnread > 9 ? '9+' : chatUnread));
@@ -112798,20 +113883,15 @@ function RhythmMultiScreenBody({
     onClick: openRanking,
     className: `flex min-h-[44px] min-w-[44px] max-[380px]:min-w-[38px] shrink-0 flex-col items-center justify-center rounded-xl border border-amber-400/50 bg-amber-950/40 px-1 leading-none ${extra}`
   }, React.createElement("span", {
-    className: "text-lg landscape:text-sm"
-  }, "🏆"), React.createElement("span", {
-    className: "mt-0.5 whitespace-nowrap text-[9px] font-black text-amber-100 landscape:mt-0 landscape:text-[8px]"
-  }, "ランキング"));
+    className: "whitespace-nowrap text-[11px] font-black text-amber-100"
+  }, "順位"));
   const rankingWideButton = (extra = '') => rankingSupport && React.createElement("button", {
     "data-rhythm-multi-ranking": true,
     type: "button",
     "aria-label": "全国ランキング",
     onClick: openRanking,
     className: `flex min-h-[44px] items-center justify-center gap-1 rounded-xl border border-amber-400/50 bg-amber-950/40 px-1 text-[11px] font-black text-amber-100 landscape:min-h-[34px] ${extra}`
-  }, React.createElement("span", {
-    "aria-hidden": "true",
-    className: "text-base leading-none"
-  }, "🏆"), "ランキング");
+  }, "ランキング");
   const rankingLayer = rankingOpen && rankingSupport && view && React.createElement("div", {
     "data-rhythm-multi-ranking-layer": true,
     className: "absolute inset-0 z-[88000] flex min-h-0 flex-col bg-slate-950"
@@ -112823,25 +113903,18 @@ function RhythmMultiScreenBody({
       type: "button",
       onClick: () => setChatOpen(true),
       "aria-label": chatUnread ? `チャット(未読${chatUnread}件)` : 'チャット',
-      className: `relative flex min-h-[42px] w-[30%] max-w-[200px] shrink-0 items-center gap-1.5 rounded-2xl border border-cyan-400/50 bg-cyan-950/50 px-2 text-left landscape:w-[22%] landscape:max-w-[160px] ${extra}`
+      className: `relative flex min-h-[42px] w-[30%] max-w-[200px] shrink-0 items-center gap-1.5 rounded-xl border border-white/15 bg-slate-900/80 px-2 text-left landscape:w-[22%] landscape:max-w-[160px] ${extra}`
     }, React.createElement("span", {
-      "aria-hidden": "true",
-      className: "text-xl leading-none"
-    }, "💬"), React.createElement("span", {
       className: "min-w-0 flex-1 leading-tight"
-    }, React.createElement("small", {
-      className: "block text-[9px] font-black text-cyan-200"
-    }, last ? last.name : 'チャット'), last ? React.createElement("b", {
+    }, last ? React.createElement(React.Fragment, null, React.createElement("small", {
+      className: "block truncate text-[10px] font-black text-cyan-200"
+    }, last.name), React.createElement("b", {
       "data-rhythm-multi-chat-latest": true,
-      className: "block truncate text-[12px] font-black text-white"
-    }, last.text) : React.createElement("b", {
+      className: "block truncate text-[13px] font-black text-white"
+    }, last.text)) : React.createElement("b", {
       "data-rhythm-multi-chat-latest": true,
-      className: "block text-[11px] font-black leading-tight text-white"
-    }, React.createElement("span", {
-      className: "whitespace-nowrap"
-    }, "タップで"), React.createElement("wbr", null), React.createElement("span", {
-      className: "whitespace-nowrap"
-    }, "開く"))), chatUnread > 0 && React.createElement("b", {
+      className: "block whitespace-nowrap text-center text-[13px] font-black text-cyan-100"
+    }, "チャット")), chatUnread > 0 && React.createElement("b", {
       "data-rhythm-multi-chat-unread": true,
       className: "absolute -right-1.5 -top-1.5 min-w-[20px] rounded-full bg-rose-500 px-1 text-[11px] font-black leading-5 text-white"
     }, chatUnread > 9 ? '9+' : chatUnread));
@@ -112906,8 +113979,8 @@ function RhythmMultiScreenBody({
     type: "button",
     "aria-label": "フレンド一覧から呼ぶ",
     onClick: openInviteSheet,
-    className: `min-h-[44px] min-w-[44px] max-[380px]:min-w-[38px] shrink-0 rounded-xl border border-pink-400/50 bg-pink-950/40 text-lg ${extra}`
-  }, "💌");
+    className: `min-h-[44px] min-w-[44px] max-[380px]:min-w-[38px] shrink-0 whitespace-nowrap rounded-xl border border-white/15 bg-slate-900/80 px-1 text-[11px] font-black leading-none text-slate-200 ${extra}`
+  }, "誘う");
   const inviteSheetLayer = inviteSheet && friendsOn && view && React.createElement("div", {
     className: "absolute inset-0 z-[80500]"
   }, React.createElement("button", {
@@ -113732,7 +114805,7 @@ function RhythmMultiScreenBody({
       className: "text-sm font-black text-rose-300"
     }, "このルームは満員です(最大", RHYTHM_MULTI_ROOM_MAX, "人)"), React.createElement("button", {
       type: "button",
-      className: `${btn} mt-2 w-full bg-slate-700`,
+      className: "mhg-plate thin wide mt-2",
       onClick: leaveRoom
     }, "モード選びへ戻る"))) : React.createElement(React.Fragment, null, React.createElement(RhythmMultiMemberCards, {
       onOpen: openBuddyInfo,
@@ -113778,31 +114851,39 @@ function RhythmMultiScreenBody({
     }, view.status === 'connecting' ? 'ルームへつないでいます…' : 'つなぎ直しています…')), React.createElement("button", {
       "data-rhythm-multi-share": true,
       type: "button",
-      className: "min-h-[44px] shrink-0 rounded-xl bg-cyan-700 px-3 text-xs font-black",
+      className: "mhg-plate thin shrink-0",
       onClick: shareCode
     }, copied ? 'コピーした!' : 'コードを送る')), view && React.createElement("button", {
       "data-rhythm-multi-watch-allow": true,
       type: "button",
       "aria-pressed": watchAllowUi,
       onClick: toggleWatchAllow,
-      className: `mt-1.5 min-h-[40px] rounded-xl border px-3 text-[11px] font-black ${watchAllowUi ? 'border-amber-300/60 bg-amber-950/40 text-amber-100' : 'border-slate-600 bg-slate-800 text-slate-300'}`
-    }, watchAllowUi ? '👁 観戦を許す(演奏中、ほかの人が見られます)' : '👁 観戦を許さない'), view && room && React.createElement("div", {
+      className: "mhg-tag lamp mt-1.5 w-full"
+    }, React.createElement("span", {
+      className: "mhg-lamp-dot",
+      "aria-hidden": "true"
+    }), React.createElement("span", {
+      className: "mhg-tag-text"
+    }, React.createElement("b", null, "観戦を許す"), React.createElement("small", null, "演奏中、ほかの人が見られます"))), view && room && React.createElement("div", {
       "data-rhythm-multi-select-time-row": true,
       className: "mt-1.5 flex flex-wrap items-center gap-1.5"
     }, React.createElement("small", {
       className: "shrink-0 text-[10px] font-black text-slate-400"
-    }, "選曲の制限時間"), isHost ? RHYTHM_MULTI_SELECT_SEC_OPTIONS.map(sec => React.createElement("button", {
+    }, "選曲の制限時間"), isHost ? React.createElement("div", {
+      className: "mhg-seg",
+      role: "group"
+    }, RHYTHM_MULTI_SELECT_SEC_OPTIONS.map(sec => React.createElement("button", {
       key: sec,
       type: "button",
       "data-rhythm-multi-select-sec": sec,
       "aria-pressed": rhythmMultiNormalizeSelectSec(room.selectSec) === sec,
       onClick: () => RHYTHM_MULTI.setSelectSeconds(sec),
-      className: `min-h-[36px] min-w-[52px] rounded-lg border px-2 text-[11px] font-black max-[359px]:min-w-[44px] max-[359px]:px-1.5 ${rhythmMultiNormalizeSelectSec(room.selectSec) === sec ? 'border-amber-300 bg-amber-600/80 text-white' : 'border-white/15 bg-slate-900/80 text-slate-300'}`
-    }, rhythmMultiSelectSecLabel(sec))) : React.createElement("b", {
+      className: "min-w-[52px] max-[359px]:min-w-[44px] max-[359px]:px-1.5"
+    }, rhythmMultiSelectSecLabel(sec)))) : React.createElement("b", {
       "data-rhythm-multi-select-sec-view": true,
       className: "text-[11px] font-black text-amber-200"
     }, rhythmMultiSelectSecLabel(rhythmMultiNormalizeSelectSec(room.selectSec)), React.createElement("small", {
-      className: "ml-1 text-[9px] font-bold text-slate-400"
+      className: "ml-1 text-[10px] font-bold text-slate-400"
     }, "(ホストが決めます)")))), React.createElement("div", {
       className: "mt-2 space-y-2 landscape:mt-0"
     }, view && isHost && view.mode !== 'private' && React.createElement("button", {
@@ -113810,33 +114891,35 @@ function RhythmMultiScreenBody({
       type: "button",
       disabled: members.length < 2,
       onClick: () => RHYTHM_MULTI.confirmMembers(),
-      className: "min-h-[48px] w-full rounded-xl bg-fuchsia-700 px-2 text-sm font-black disabled:opacity-40"
-    }, "このメンバーで始める", React.createElement("small", {
-      className: "block text-[9px] font-bold opacity-80"
-    }, "待たずにメンバーを確定")), view && isHost && view.mode === 'private' && me && React.createElement("div", {
+      className: "mhg-plate wide"
+    }, "このメンバーで始める"), view && isHost && view.mode === 'private' && me && React.createElement("div", {
       className: "space-y-1.5"
     }, React.createElement("button", {
       "data-rhythm-multi-confirm": true,
       type: "button",
       disabled: members.length < 2,
       onClick: () => RHYTHM_MULTI.confirmMembers(),
-      className: `min-h-[52px] w-full rounded-xl bg-fuchsia-600 px-2 text-base font-black disabled:opacity-40 ${members.length >= 2 ? 'shadow-[0_0_14px_rgba(217,70,239,.45)]' : ''}`
+      className: "mhg-plate wide"
     }, "メンバー確定"), React.createElement("button", {
       "data-rhythm-multi-open": true,
       type: "button",
+      "aria-pressed": !!me.open,
       onClick: () => RHYTHM_MULTI.setOpen(!me.open),
-      className: `flex min-h-[40px] w-full items-center justify-center gap-2 rounded-xl px-2 text-xs font-black ${me.open ? 'bg-amber-600' : 'border border-white/15 bg-slate-800'}`
-    }, me.open ? 'ルーム解放中' : 'ルーム解放', React.createElement("small", {
-      className: "text-[10px] font-bold opacity-80"
-    }, me.open ? 'タップでやめる' : '知らない人も呼ぶ'))), friendsOn && view && React.createElement("section", {
+      className: "mhg-tag lamp w-full"
+    }, React.createElement("span", {
+      className: "mhg-lamp-dot",
+      "aria-hidden": "true"
+    }), React.createElement("span", {
+      className: "mhg-tag-text"
+    }, React.createElement("b", null, me.open ? 'ルーム解放中' : 'ルーム解放'), React.createElement("small", null, "知らない人も入れます")))), friendsOn && view && React.createElement("section", {
       "data-rhythm-multi-friend-invite": true,
       className: `${card} landscape:hidden`
     }, React.createElement("button", {
       "data-rhythm-multi-friend-invite-toggle": true,
       type: "button",
-      className: "min-h-[44px] w-full rounded-xl border border-pink-400/40 bg-pink-950/50 px-3 text-xs font-black text-pink-100",
+      className: "mhg-plate thin wide",
       onClick: openInvitePanel
-    }, invitePanel ? 'フレンド一覧を閉じる' : '💌 フレンド一覧から呼ぶ'), invitePanel && inviteListBody), buddyBumped && React.createElement("p", {
+    }, invitePanel ? 'フレンド一覧を閉じる' : 'フレンド一覧から呼ぶ'), invitePanel && inviteListBody), buddyBumped && React.createElement("p", {
       "data-rhythm-buddy-bumped": true,
       className: "text-[11px] font-black leading-snug text-amber-200"
     }, "人が入ってきたので、呼んだマスモンは席をゆずって帰りました(使った回数・券は戻りました)"), React.createElement("div", {
@@ -113847,13 +114930,13 @@ function RhythmMultiScreenBody({
     }, view && rankingWideButton('w-full'), view && !publicRoom && !view.full && onStepAway && React.createElement("button", {
       "data-rhythm-multi-step-away": true,
       type: "button",
-      className: `${btn} w-full bg-cyan-800 landscape:order-first landscape:col-span-2`,
+      className: "mhg-plate thin wide landscape:order-first landscape:col-span-2",
       style: JA_WRAP_STYLE,
       onClick: onStepAway
     }, jaWrap('部屋はそのままで、ほかの画面へ')), React.createElement("button", {
       "data-rhythm-multi-leave": true,
       type: "button",
-      className: `${btn} w-full bg-slate-700 ${!view ? 'landscape:col-span-2' : ''}`,
+      className: `mhg-plate thin wide ${!view ? 'landscape:col-span-2' : ''}`,
       onClick: leaveRoomAfterTap
     }, "ルームを出る")), message && React.createElement("p", {
       className: "text-[12px] font-black text-rose-300"
@@ -114095,12 +115178,12 @@ function RhythmMultiScreenBody({
       "data-rhythm-multi-member-stats": true,
       type: "button",
       onClick: () => setStatsOpen(true),
-      className: "min-h-[46px] shrink-0 rounded-full border border-white/20 bg-slate-800/80 px-3 text-xs font-black text-slate-200 landscape:w-36 landscape:flex-none [@media(max-height:440px)]:min-h-[40px] [[data-mh-view-rotation=true]_&]:min-h-[40px]"
-    }, "📋 メンバーの成績"), React.createElement("button", {
+      className: "mhg-plate thin short shrink-0 landscape:w-36 landscape:flex-none"
+    }, "メンバーの成績"), React.createElement("button", {
       "data-rhythm-multi-result-next": true,
       type: "button",
       onClick: () => RHYTHM_MULTI.nextFromResult(room.round),
-      className: "min-h-[52px] flex-1 rounded-full bg-gradient-to-r from-teal-300 to-cyan-400 px-4 text-lg font-black text-slate-950 shadow-[0_0_14px_rgba(45,212,191,.4)] landscape:w-64 landscape:flex-none [@media(max-height:440px)]:min-h-[40px] [[data-mh-view-rotation=true]_&]:min-h-[40px]"
+      className: "mhg-plate short min-w-0 flex-1 landscape:w-64 landscape:flex-none"
     }, team.waiting ? isHost ? '待たずに次の曲へ' : '次へ(ほかの人を待たない)' : '次へ')), (() => {
       const mine = team.rows.find(row => row.m.id === view.selfId);
       if (team.waiting || !mine || !mine.res) return null;
@@ -114236,7 +115319,7 @@ function RhythmMultiScreenBody({
     }, rhythmSongFullName(drawnSong)) : null), rankingWideButton('landscape:w-36'), React.createElement("button", {
       "data-rhythm-multi-leave": true,
       type: "button",
-      className: `${btn} bg-slate-700 landscape:w-48`,
+      className: "mhg-plate thin landscape:w-48",
       onClick: leaveRoomAfterTap
     }, "ルームを出る")), chatSheet, inviteSheetLayer, rankingLayer, buddyInfoLayer, countdownLayer);
   }
@@ -114356,21 +115439,24 @@ function RhythmMultiScreenBody({
       "aria-label": "対戦の演出",
       className: "mt-1 flex flex-wrap items-center gap-0.5"
     }, React.createElement("small", {
-      className: "mr-0.5 shrink-0 text-[9px] font-black text-slate-400"
+      className: "mr-0.5 shrink-0 text-[10px] font-black text-slate-400"
     }, "演出"), RHYTHM_MULTI_LOOK_CHOICES.map(c => React.createElement("button", {
       key: c.id,
       type: "button",
       "data-rhythm-multi-look": c.id,
       "aria-pressed": multiLook === c.id,
       onClick: () => onChangeMultiLook(c.id),
-      className: `min-h-[26px] whitespace-nowrap rounded-full border px-1.5 text-[10px] font-black leading-none ${multiLook === c.id ? 'border-emerald-300 bg-emerald-600 text-white' : 'border-white/20 bg-slate-800 text-slate-300'}`
+      className: `min-h-[26px] whitespace-nowrap rounded-full border px-1.5 text-[10px] font-black leading-none ${multiLook === c.id ? 'translate-y-px border-yellow-300 bg-slate-950 text-yellow-200' : 'border-white/20 bg-slate-800 text-slate-300'}`
     }, c.label))), onChangeMultiLiveBoard && React.createElement("button", {
       type: "button",
       "data-rhythm-multi-live-toggle": true,
       "aria-pressed": multiLiveBoard,
       onClick: () => onChangeMultiLiveBoard(!multiLiveBoard),
-      className: `mt-1 flex min-h-[26px] items-center gap-1 whitespace-nowrap rounded-full border px-2 text-[10px] font-black leading-none ${multiLiveBoard ? 'border-cyan-300 bg-cyan-700 text-white' : 'border-white/20 bg-slate-800 text-slate-300'}`
-    }, React.createElement("span", null, "演奏中のみんなのスコア"), React.createElement("b", null, multiLiveBoard ? 'ON' : 'OFF'))), React.createElement("div", {
+      className: `mt-1 flex min-h-[26px] items-center gap-1.5 whitespace-nowrap rounded-xl border px-2 text-[10px] font-black leading-none ${multiLiveBoard ? 'translate-y-px border-amber-200 bg-slate-800 text-white' : 'border-white/20 bg-slate-900/80 text-slate-300'}`
+    }, React.createElement("span", {
+      "aria-hidden": "true",
+      className: `block h-2.5 w-2.5 shrink-0 rounded-full ${multiLiveBoard ? 'bg-amber-300 shadow-[inset_0_0_0_1px_#a16207,0_0_6px_1px_rgba(253,224,71,.6)]' : 'bg-slate-950 shadow-[inset_0_0_0_2px_#55618a]'}`
+    }), React.createElement("span", null, "演奏中のみんなのスコア"))), React.createElement("div", {
       className: "shrink-0"
     }, rankingButton('landscape:min-h-[40px]'))), React.createElement("div", {
       "data-rhythm-multi-difficulties": drawnDiffs.length,
@@ -114407,15 +115493,13 @@ function RhythmMultiScreenBody({
         if (onUserGesture) onUserGesture();
         RHYTHM_MULTI.hostAdvance();
       },
-      className: "min-h-[52px] rounded-xl bg-fuchsia-600 px-3 text-base font-black text-white shadow-[0_0_14px_rgba(217,70,239,.45)] landscape:w-[22%]"
-    }, "待たずに始める", React.createElement("small", {
-      className: "block text-[9px] font-bold opacity-90"
-    }, "✓ 準備OK・準備中の人もいまの難易度で")) : iAmReady ? React.createElement("p", {
+      className: "mhg-plate px-2 landscape:w-[22%]"
+    }, "待たずに始める") : iAmReady ? React.createElement("p", {
       "data-rhythm-multi-ready-done": true,
       role: "status",
       className: "flex min-h-[52px] flex-col items-center justify-center rounded-xl border border-emerald-300/50 bg-emerald-950/60 px-3 text-center text-sm font-black text-emerald-200 landscape:w-[22%]"
     }, "✓ 準備OK", React.createElement("small", {
-      className: "block text-[9px] font-bold text-emerald-100/80"
+      className: "block text-[11px] font-bold text-emerald-100/80"
     }, "ほかのメンバーを待っています")) : React.createElement("button", {
       "data-rhythm-multi-ready": true,
       type: "button",
@@ -114424,7 +115508,7 @@ function RhythmMultiScreenBody({
         if (shownDiffId) RHYTHM_MULTI.setDiff(shownDiffId);
         RHYTHM_MULTI.ready();
       },
-      className: "min-h-[52px] rounded-xl bg-gradient-to-r from-teal-300 to-cyan-400 px-3 text-base font-black text-slate-950 landscape:w-[22%]"
+      className: "mhg-plate px-2 landscape:w-[22%]"
     }, "準備完了")), chatSheet, inviteSheetLayer, rankingLayer, buddyInfoLayer, countdownLayer);
   }
   const myPick = me && me.pickRound === room.round ? me.pick : '';
@@ -262796,6 +263880,7 @@ const MSX_CSS = `
 .msx .msx-apA{color:#fde047}.msx .msx-apB{color:#86efac}.msx .msx-apC{color:#e2e8f0}.msx .msx-apD{color:#fdba74}.msx .msx-apE{color:#fca5a5}
 .g.gapA{background:#facc15;color:#1f1300}.g.gapB{background:#22c55e;color:#04210f}.g.gapC{background:#e2e8f0;color:#0f172a}.g.gapD{background:#fb923c;color:#2a1000}.g.gapE{background:#f87171;color:#2a0606}
 .msx-md-kv{display:flex;gap:6px;align-items:baseline;font-size:12px;padding:2px 0;border-bottom:1px solid #1e293b}
+.msx-md-pw{margin-left:6px;font-size:10.5px;font-weight:700;color:#94a3b8;white-space:nowrap} /* r1206-017 ダメージの段の横の威力の数 */
 .msx-md-kv>b{flex:none;min-width:8.1em;white-space:nowrap;color:#f9a8d4;font-size:11.5px}.msx-md-kv>span{flex:1;min-width:0;overflow-wrap:anywhere}.msx-md-kv .gd{font-size:14px;font-weight:900;color:#fde047}
 /* ラベル列の幅: 最も長い「友情タッグの強さ」(8字)が収まる 8.1em に統一。6em のときは「クリティカル率」(7字)だけが列からはみ出し、その行の値だけ右にずれていた(2026-11-18 実機報告) */
 .msx-md-dex{font-size:11px;font-weight:500;line-height:1.6;margin-top:4px}
@@ -265718,7 +266803,7 @@ function MsxMonDetail({
     return (ini || all.find(has) || all[0] || {}).id || null;
   });
   const tech = all.find(t => t.id === pickT) || list[0] || null;
-  const grade = (k, v) => (typeof msaTechGrade === 'function' ? msaTechGrade(k, v) : '') || '−';
+  const grade = (k, v) => (typeof msaTechGradeTxt === 'function' ? msaTechGradeTxt(k, v) : typeof msaTechGrade === 'function' ? msaTechGrade(k, v) : '') || '−';
   const msOf = id => mastery && typeof mastery === 'object' ? msxMasteryOf(mastery, id) : null;
   const capBase = k => SUC && typeof SUC.statCapOf === 'function' ? SUC.statCapOf({
     cap
@@ -265995,13 +267080,22 @@ function MsxMonDetail({
       onClick: () => setPickCell(`${tech.rank}-${Math.min(...(tech.dist || [1]))}`)
     }, "⇄ 覚える技を選ぶ") : null, React.createElement("div", {
       className: "msx-md-kv"
-    }, React.createElement("b", null, "技種"), React.createElement("span", null, tech.kind === 'wise' ? 'かしこさ' : 'ちから')), React.createElement("div", {
+    }, React.createElement("b", null, "技種"), React.createElement("span", null, tech.kind === 'wise' ? 'かしこさ' : 'ちから')), typeof MsaHabit === 'function' && tech.habit ? React.createElement("div", {
+      className: "msx-md-kv",
+      "data-msx-tech-habit": true
+    }, React.createElement("b", null, "技の型"), React.createElement("span", null, React.createElement(MsaHabit, {
+      habit: tech.habit,
+      long: true
+    }))) : null, React.createElement("div", {
       className: "msx-md-kv"
     }, React.createElement("b", null, "消費ガッツ"), React.createElement("span", null, tech.guts)), React.createElement("div", {
       className: "msx-md-kv"
     }, React.createElement("b", null, "ダメージ"), React.createElement("span", {
       className: "gd"
-    }, grade('power', tech.power))), React.createElement("div", {
+    }, grade('power', tech.power), Number.isFinite(tech.power) ? React.createElement("small", {
+      className: "msx-md-pw",
+      "data-msx-tech-power": true
+    }, "威力 ", tech.power) : null)), React.createElement("div", {
       className: "msx-md-kv"
     }, React.createElement("b", null, "命中率"), React.createElement("span", {
       className: "gd"
@@ -266090,7 +267184,9 @@ function MsxMonDetail({
         }, React.createElement("b", null, msxTechNm(t.name)), React.createElement("small", null, t.kind === 'wise' ? 'かしこさ' : 'ちから', "・消費ガッツ ", t.guts), React.createElement("small", {
           className: "tp-nb",
           "data-msx-techpick-grades": true
-        }, React.createElement("i", null, "ダメージ ", grade('power', t.power)), React.createElement("i", null, "命中率 ", grade('hit', t.hit)), React.createElement("i", null, "ガッツダウン ", grade('gd', t.gd)), React.createElement("i", null, "クリティカル率 ", grade('crit', t.crit))), msxTechMoveTxt(t) ? React.createElement("small", {
+        }, typeof MsaHabit === 'function' && t.habit ? React.createElement(MsaHabit, {
+          habit: t.habit
+        }) : null, React.createElement("i", null, "ダメージ ", grade('power', t.power)), React.createElement("i", null, "命中率 ", grade('hit', t.hit)), React.createElement("i", null, "ガッツダウン ", grade('gd', t.gd)), React.createElement("i", null, "クリティカル率 ", grade('crit', t.crit))), msxTechMoveTxt(t) ? React.createElement("small", {
           className: "tp-nb"
         }, React.createElement("i", null, "使ったあと ", msxTechMoveTxt(t))) : null, React.createElement("small", {
           className: "tp-nb"
@@ -277915,12 +279011,20 @@ function MsxR3Shugyo({
     }));
     return out;
   };
-  const grade = (k, v) => (typeof msaTechGrade === 'function' ? msaTechGrade(k, v) : '') || '−';
+  const grade = (k, v) => (typeof msaTechGradeTxt === 'function' ? msaTechGradeTxt(k, v) : typeof msaTechGrade === 'function' ? msaTechGrade(k, v) : '') || '−';
   const tdRows = t => React.createElement(React.Fragment, null, React.createElement("span", {
     className: "kv"
   }, React.createElement("b", null, "技種"), React.createElement("span", {
     className: "vv"
-  }, t.kind === 'wise' ? 'かしこさ' : 'ちから')), React.createElement("span", {
+  }, t.kind === 'wise' ? 'かしこさ' : 'ちから')), typeof MsaHabit === 'function' && t.habit ? React.createElement("span", {
+    className: "kv",
+    "data-msx-tech-habit": true
+  }, React.createElement("b", null, "技の型"), React.createElement("span", {
+    className: "vv"
+  }, React.createElement(MsaHabit, {
+    habit: t.habit,
+    long: true
+  }))) : null, React.createElement("span", {
     className: "kv"
   }, React.createElement("b", null, "消費ガッツ"), React.createElement("span", {
     className: "vv"
@@ -277928,7 +279032,9 @@ function MsxR3Shugyo({
     className: "kv"
   }, React.createElement("b", null, "ダメージ"), React.createElement("span", {
     className: "gd"
-  }, grade('power', t.power))), React.createElement("span", {
+  }, grade('power', t.power), Number.isFinite(t.power) ? React.createElement("small", {
+    className: "msx-md-pw"
+  }, "威力 ", t.power) : null)), React.createElement("span", {
     className: "kv"
   }, React.createElement("b", null, "命中率"), React.createElement("span", {
     className: "gd"
@@ -277943,7 +279049,7 @@ function MsxR3Shugyo({
   }, grade('crit', t.crit))), React.createElement("span", {
     className: "kv msx-gd-note",
     "data-msx-grade-note": true
-  }, "評価は G〜SS の9段(SS がいちばん高い)"), typeof msxTechMoveTxt === 'function' && msxTechMoveTxt(t) ? React.createElement("span", {
+  }, "評価は G〜SS の9段(SS がいちばん高い)。ダメージは段の中も −・+ で3つ"), typeof msxTechMoveTxt === 'function' && msxTechMoveTxt(t) ? React.createElement("span", {
     className: "kv"
   }, React.createElement("b", null, "使ったあと"), React.createElement("span", {
     className: "vv"
@@ -283582,6 +284688,8 @@ const MSA_DC_CSS = `
 .msa-dc.a .msa-dc-l{display:block;white-space:normal;word-break:keep-all;overflow-wrap:anywhere;line-height:1.25;letter-spacing:-.01em;font-size:10px;color:#fde68a;font-weight:900}
 .msa-dc.a .msa-dc-l.g{font-size:9.5px;color:#cbd5e1;font-weight:800}
 .msa-dc.a .msa-dc-l.g b{color:#fff}
+.msa-dc.a .msa-dc-l.g .gi{font-style:normal;white-space:nowrap}
+.msa-sub{font-size:.72em;vertical-align:.45em;line-height:0;margin-left:1px;font-weight:900}
 .msa-dc.a .msa-dc-c.ng .msa-dc-l{color:#fca5a5}
 .msa-dc.a .msa-dc-c.far{opacity:.55}
 .msa-dc-c.use{background:#fde047;color:#422006;border-color:#fde047;opacity:1}
@@ -283610,6 +284718,11 @@ const MSA_DC_CSS = `
 .msa-tg-i.gSS b,.msa-dc-c small.dmg b.gSS{background:linear-gradient(90deg,#f472b6,#fde047,#4ade80,#60a5fa,#c084fc);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:0 0 6px #fde04755}
 .msa-tg-i.gS b,.msa-dc-c small.dmg b.gS{color:#fde047}.msa-tg-i.gA b,.msa-dc-c small.dmg b.gA{color:#fb923c}.msa-tg-i.gB b,.msa-dc-c small.dmg b.gB{color:#86efac}.msa-tg-i.gC b,.msa-dc-c small.dmg b.gC{color:#e2e8f0}
 .msa-dc-c small.dmg b{margin-left:2px}
+.msa-hb{display:inline-block;font-size:10px;font-weight:900;border-radius:5px;padding:0 5px;line-height:1.6;white-space:nowrap;background:#334155;color:#e2e8f0}
+.msa-dc.a .msa-dc-h .msa-hb{font-size:9px;padding:0 4px;line-height:1.5}
+.msa-hb small{font-size:10px;font-weight:700;margin-left:4px;opacity:.85}
+.msa-hb.h-heavy{background:#7f1d1d;color:#fecaca}.msa-hb.h-sure{background:#0c4a6e;color:#bae6fd}.msa-hb.h-crit{background:#713f12;color:#fde68a}
+.msa-hb.h-drain{background:#3b0764;color:#e9d5ff}.msa-hb.h-eco{background:#14532d;color:#bbf7d0}
 .msa-sh-rep{flex:none;border-radius:99px;border:1px solid #a78bfa;background:#1e1b4b;color:#ddd6fe;font-size:11px;padding:5px 9px;font-weight:900;font-family:inherit;white-space:nowrap}
 .msa-sh-rep.on{border-color:#fde047;background:#3b2f0b;color:#fde047}
 ${MSA_TN_CSS}
@@ -283630,6 +284743,57 @@ const msaTechGrade = (key, v) => {
   while (i < c.length && n >= c[i]) i++;
   return MSA_TECH_GRADES[i];
 };
+const MSA_TECH_POWER_SUB = Object.freeze({
+  G: [6, 7],
+  F: [9, 10],
+  E: [12, 14],
+  D: [17, 19],
+  C: [22, 24],
+  B: [28, 31],
+  A: [35, 37],
+  S: [43, 47],
+  SS: [56, 62]
+});
+const msaTechPowerSub = v => {
+  const n = Number(v);
+  const g = msaTechGrade('power', n);
+  const c = MSA_TECH_POWER_SUB[g];
+  if (!c || !Number.isFinite(n)) return '';
+  return n < c[0] ? '−' : n >= c[1] ? '+' : '';
+};
+const msaTechGradeTxt = (key, v) => {
+  const g = msaTechGrade(key, v);
+  return key === 'power' && g && g !== '−' ? g + msaTechPowerSub(v) : g;
+};
+function MsaGradeTxt({
+  k,
+  v
+}) {
+  const g = msaTechGrade(k, v);
+  const sub = k === 'power' && g && g !== '−' ? msaTechPowerSub(v) : '';
+  return React.createElement(React.Fragment, null, g || '−', sub ? React.createElement("sup", {
+    className: "msa-sub"
+  }, sub) : null);
+}
+const MSA_TECH_HABIT = Object.freeze({
+  heavy: ['重撃', '威力が高いぶん当たりにくい'],
+  sure: ['精密', 'よく当たる'],
+  crit: ['会心', 'クリティカルが出やすい'],
+  drain: ['削り', '相手のガッツを大きく減らす'],
+  eco: ['省エネ', '消費ガッツが軽い']
+});
+function MsaHabit({
+  habit,
+  long = false
+}) {
+  const h = MSA_TECH_HABIT[habit];
+  if (!h) return null;
+  return React.createElement("span", {
+    className: `msa-hb h-${habit}`,
+    "data-msa-habit": habit,
+    title: h[1]
+  }, h[0], long ? React.createElement("small", null, h[1]) : null);
+}
 const MSA_TECH_GRADE_ROWS = [['power', 'ダメージ'], ['hit', '命中'], ['gd', 'ガッツダウン'], ['crit', 'クリティカル']];
 function MsaTechGrades({
   base
@@ -283638,12 +284802,17 @@ function MsaTechGrades({
   return React.createElement("span", {
     className: "msa-tg",
     "data-msa-tg": true
-  }, MSA_TECH_GRADE_ROWS.map(([k, label]) => {
+  }, React.createElement(MsaHabit, {
+    habit: base.habit
+  }), MSA_TECH_GRADE_ROWS.map(([k, label]) => {
     const g = msaTechGrade(k, base[k]);
     return React.createElement("span", {
       key: k,
       className: `msa-tg-i g${g === '−' ? 'x' : g}`
-    }, label, React.createElement("b", null, g || '−'));
+    }, label, React.createElement("b", null, React.createElement(MsaGradeTxt, {
+      k: k,
+      v: base[k]
+    })));
   }));
 }
 const msaKindIcon = t => t && t.kind === 'pow' ? '🏋️' : '📖';
@@ -283708,7 +284877,10 @@ function MsaDistCards({
         "data-msa-dc-move": mvTo
       }, kb ? '💨' : '↪', MSA_DC_DIST[mvTo]) : null) : null, React.createElement("span", {
         className: "msa-dc-h"
-      }, MSA_DC_DIST[d], now ? React.createElement("em", null, "いま") : null, React.createElement("i", null, at.length ? `${at.length}技` : '')), t ? React.createElement(MsaTechName, {
+      }, MSA_DC_DIST[d], now ? React.createElement("em", null, "いま") : null, b && MSA_TECH_HABIT[b.habit] ? React.createElement("span", {
+        className: `msa-hb h-${b.habit}`,
+        "data-msa-dc-habit": b.habit
+      }, MSA_TECH_HABIT[b.habit][0]) : null, React.createElement("i", null, at.length ? `${at.length}技` : '')), t ? React.createElement(MsaTechName, {
         name: t.name
       }) : React.createElement("span", {
         className: "msa-dc-none"
@@ -283718,7 +284890,18 @@ function MsaDistCards({
       }, dist != null && !now ? Array.isArray(t.dist) && t.dist.length === 1 ? `${MSA_DC_DIST[t.dist[0]]}でのみ届く` : `届く間合い: ${(Array.isArray(t.dist) ? t.dist : []).map(x => MSA_DC_DIST[x]).join('・')}` : `命中率${Number.isFinite(hp) ? Math.round(hp) : '—'}%・\u200b消ガ${t.guts}`) : null, b ? React.createElement("span", {
         className: "msa-dc-l g",
         "data-msa-dc-l2": true
-      }, "ダメ", React.createElement("b", null, msaTechGrade('power', b.power)), "・命", React.createElement("b", null, msaTechGrade('hit', b.hit)), "・", '\u200b', "ガ", React.createElement("b", null, msaTechGrade('gd', b.gd)), "・クリ", React.createElement("b", null, msaTechGrade('crit', b.crit))) : null);
+      }, React.createElement("i", {
+        className: "gi"
+      }, "ダメ", React.createElement("b", null, React.createElement(MsaGradeTxt, {
+        k: "power",
+        v: b.power
+      }))), "・", React.createElement("i", {
+        className: "gi"
+      }, "命", React.createElement("b", null, msaTechGrade('hit', b.hit))), "・", React.createElement("i", {
+        className: "gi"
+      }, "ガ", React.createElement("b", null, msaTechGrade('gd', b.gd))), "・", React.createElement("i", {
+        className: "gi"
+      }, "クリ", React.createElement("b", null, msaTechGrade('crit', b.crit)))) : null);
     }
     const mvTo = t && Number.isInteger(t.moveTo) ? t.moveTo : null;
     const kb = mvTo != null && Array.isArray(t.dist) && t.dist.length && mvTo > Math.min(...t.dist);
@@ -283768,7 +284951,10 @@ function MsaDistCards({
         className: "dmg"
       }, "ダメージ", React.createElement("b", {
         className: `g${g}`
-      }, g));
+      }, React.createElement(MsaGradeTxt, {
+        k: "power",
+        v: t.base.power
+      })));
     })() : null);
   }));
 }
@@ -283836,7 +285022,7 @@ function MsaTechSheet({
       base: t.base
     }), React.createElement("small", {
       className: "p"
-    }, Number.isFinite(hp) ? `命中 ${Math.round(hp)}%` : '命中 —', "・ガッツ ", t.guts, !t.base && Number.isFinite(t.power) ? `・威力 ${Math.round(t.power)}` : '', onUse && useNote && !can ? useNote(t) : ''), React.createElement("small", null, "届く ", distOf(t), typeof msxTechMoveTxt === 'function' && msxTechMoveTxt(t) ? `・使ったあと ${msxTechMoveTxt(t)}` : '')), onRep && d != null ? isRep ? React.createElement("span", {
+    }, Number.isFinite(hp) ? `命中 ${Math.round(hp)}%` : '命中 —', "・ガッツ ", t.guts, t.base && Number.isFinite(t.base.power) ? `・威力 ${t.base.power}` : !t.base && Number.isFinite(t.power) ? `・威力 ${Math.round(t.power)}` : '', onUse && useNote && !can ? useNote(t) : ''), React.createElement("small", null, "届く ", distOf(t), typeof msxTechMoveTxt === 'function' && msxTechMoveTxt(t) ? `・使ったあと ${msxTechMoveTxt(t)}` : '')), onRep && d != null ? isRep ? React.createElement("span", {
       className: "msa-sh-rep on",
       "data-msa-rep-on": t.id
     }, "★ 代表") : React.createElement("button", {
@@ -336979,7 +338165,7 @@ function MonsterHeroGame() {
       }
       let raidXmasStoryId = null;
       if (RELEASE_FLAGS.raidXmas === true) {
-        if (notPlayedYet(RAID_XMAS_STORY_START_ID)) raidXmasStoryId = RAID_XMAS_STORY_START_ID;else if (Object.values(RAID_XMAS_STORY_AFTER_TIER).some(notPlayedYet) || notPlayedYet(RAID_XMAS_ENDING_CLEARED_ID) && notPlayedYet(RAID_XMAS_ENDING_NOTCLEARED_ID)) {
+        if (notPlayedYet(RAID_XMAS_STORY_START_ID)) raidXmasStoryId = raidXmasWindowAt(Date.now()) === 'open' ? RAID_XMAS_STORY_START_ID : null;else if (Object.values(RAID_XMAS_STORY_AFTER_TIER).some(notPlayedYet) || notPlayedYet(RAID_XMAS_ENDING_CLEARED_ID) && notPlayedYet(RAID_XMAS_ENDING_NOTCLEARED_ID)) {
           try {
             const xmasTotals = await raidXmasFetchTotals(RAID_XMAS_EVENT.id);
             raidXmasStoryId = raidXmasStoryCandidates(xmasTotals, Date.now()).find(id => notPlayedYet(id)) || null;
@@ -336988,8 +338174,9 @@ function MonsterHeroGame() {
           }
         }
       }
-      const halloweenStoryId = RELEASE_FLAGS.rhythmEventPoints === true ? halloweenNightStoryIdsAt(Date.now()).find(id => notPlayedYet(id)) || null : null;
-      const pandoraWingsStoryId = RELEASE_FLAGS.rhythmWeeklyRanking === true ? [...pandoraWingsStoryIdsAt(Date.now()), ...flower3StoryIdsAt(Date.now())].find(id => notPlayedYet(id)) || null : null;
+      const halloweenStoryId = RELEASE_FLAGS.rhythmEventPoints === true && Date.now() < Date.parse(HALLOWEEN_NIGHT_END_AT) ? halloweenNightStoryIdsAt(Date.now()).find(id => notPlayedYet(id)) || null : null;
+      const storySeriesOpened = id => String(id).startsWith('pandora_wings_2026_') ? !notPlayedYet('pandora_wings_2026_ep1') : String(id).startsWith('flower3_2026_') ? !notPlayedYet(FLOWER3_OPEN_STORY_ID) : true;
+      const pandoraWingsStoryId = RELEASE_FLAGS.rhythmWeeklyRanking === true ? [...pandoraWingsStoryIdsAt(Date.now()), ...flower3StoryIdsAt(Date.now())].find(id => notPlayedYet(id) && storySeriesOpened(id)) || null : null;
       if (!liveEvent) {
         if (raidStartStoryReady) setRhythmEventStoryPending(prev => prev || RAID_JACK_STORY_START_ID);else if (raidHowtoReady) setRhythmEventStoryPending(prev => prev || RAID_JACK_HOWTO_STORY_ID);else if (raidRhythmStoryReady) setRhythmEventStoryPending(prev => prev || RAID_JACK_RHYTHM_STORY_ID);else if (raidProgressStoryId) setRhythmEventStoryPending(prev => prev || raidProgressStoryId);else if (raidXmasStoryId) setRhythmEventStoryPending(prev => prev || raidXmasStoryId);else if (halloweenStoryId) setRhythmEventStoryPending(prev => prev || halloweenStoryId);else if (pandoraWingsStoryId) setRhythmEventStoryPending(prev => prev || pandoraWingsStoryId);else if (beatPointUpStoryReady) setRhythmEventStoryPending(prev => prev || BEAT_POINT_UP_STORY_ID);else if (multiFriendsStoryReady) setRhythmEventStoryPending(prev => prev || RHYTHM_MULTI_FRIENDS_STORY_ID);else if (masuCallStoryReady) setRhythmEventStoryPending(prev => prev || RHYTHM_MASU_CALL_STORY_ID);else if (beatPointStoryReady) setRhythmEventStoryPending(prev => prev || BEAT_POINT_ALWAYS_STORY_ID);else if (sixLaneStoryReady) setRhythmEventStoryPending(prev => prev || RHYTHM_SIX_LANE_STORY_ID);
         return;
@@ -355594,6 +356781,10 @@ function MonsterHeroGame() {
     style: {
       backgroundImage: `url(${MOCCHI_WALK_SHEET})`
     }
+  }), React.createElement("img", {
+    className: "mhb-front",
+    src: MOCCHI_IMG,
+    alt: ""
   }), React.createElement("i", null))), React.createElement("b", {
     className: "mhb-flag"
   })), React.createElement("div", {
@@ -355855,8 +357046,9 @@ function MonsterHeroGame() {
     }
     setGameState('BATTLE_SCORE_RANKING');
   };
-  const openModeScoreRanking = (mode, diff, backTo) => {
+  const openModeScoreRanking = (mode, rawDiff, backTo) => {
     if (!modeHasRanking(mode)) return;
+    const diff = scoreRankingViewDiffFor(mode, rawDiff);
     addAssistantBond('ranking');
     setScoreRankingMode(mode);
     setScoreRankingBack(backTo);
@@ -355864,6 +357056,16 @@ function MonsterHeroGame() {
     loadRankings(rankingDifficultyForMode(mode, diff));
     setGameState('BATTLE_SCORE_RANKING');
   };
+  const scoreRankingKeyFor = (mode, diff) => rankingDifficultyKey(isExtremeDifficultyId(diff) && !isTacticsMode(mode) ? rankingDifficultyForMode(EXTREME_MODE.id, diff) : rankingDifficultyForMode(mode, diff));
+  const scoreRankingKeyOrNull = (mode, diff) => {
+    if (isTacticsMode(mode) && !TACTICS_DIFFICULTY_IDS.includes(diff)) return null;
+    try {
+      return scoreRankingKeyFor(mode, diff);
+    } catch {
+      return null;
+    }
+  };
+  const scoreRankingViewDiffFor = (mode, diff) => scoreRankingKeyOrNull(mode, diff) ? diff : BATTLE_DEFAULT_DIFFICULTY;
   const rankingRetryButton = onRetry => React.createElement(ScreenEmpty, {
     emoji: "📡",
     lines: ['ランキングを読み込めませんでした', '通信を確かめて、もう1度読み込んでください'],
@@ -355895,10 +357097,10 @@ function MonsterHeroGame() {
   }, "モンヒロバトルを遊ぶと、ここに載ります"));
   const renderScoreRankingBody = (mode = BATTLE_MODE_CHALLENGE) => {
     const isExtreme = mode === EXTREME_MODE.id;
-    const keyOf = diff => rankingDifficultyKey(isExtremeDifficultyId(diff) && !isTacticsMode(mode) ? rankingDifficultyForMode(EXTREME_MODE.id, diff) : rankingDifficultyForMode(mode, diff));
+    const keyOf = diff => scoreRankingKeyFor(mode, diff);
     const rankingTabs = isExtreme ? PUBLIC_EXTREME_DIFFICULTIES.map(setting => [setting.id, setting]) : isTacticsMode(mode) ? TACTICS_DIFFICULTY_IDS.map(id => [id, DIFFICULTY_SETTINGS[id] || EXTREME_DIFFICULTIES.find(setting => setting.id === id) || EXTREME_SETTING]) : [...Object.entries(DIFFICULTY_SETTINGS), ...(mode === BATTLE_MODE_CHALLENGE ? PUBLIC_EXTREME_DIFFICULTIES.map(setting => [setting.id, setting]) : [])];
-    const viewKey = keyOf(rankingViewDiff);
-    const rows = localRankings[viewKey] || [],
+    const viewKey = scoreRankingKeyOrNull(mode, rankingViewDiff);
+    const rows = viewKey ? localRankings[viewKey] || [] : [],
       status = rankingStatus(`score:${viewKey}`);
     return React.createElement(React.Fragment, null, React.createElement("div", {
       "data-score-ranking-tabs": true,
@@ -355927,7 +357129,12 @@ function MonsterHeroGame() {
       className: "text-center text-[9px] text-indigo-300"
     }, "更新中…"), status.error && status.fetched && React.createElement("div", {
       className: "text-center text-[9px] text-amber-300"
-    }, status.error), rows.map(renderScoreRankingEntry), rows.length === 0 && (status.loading ? React.createElement("div", {
+    }, status.error), rows.map(renderScoreRankingEntry), !viewKey ? React.createElement("div", {
+      "data-score-ranking-unknown-diff": true
+    }, React.createElement(ScreenEmpty, {
+      emoji: "🏆",
+      lines: ['この難易度のランキングはありません', '上の難易度を選んでください']
+    })) : rows.length === 0 && (status.loading ? React.createElement("div", {
       className: "text-center text-slate-400 py-8"
     }, "Loading...") : status.error && !status.fetched ? rankingRetryButton(() => loadRankings(viewKey, false, true)) : rankingEmptyText)));
   };

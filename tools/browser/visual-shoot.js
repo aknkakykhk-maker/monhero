@@ -105,6 +105,18 @@ async function shootSize(size, server) {
       const v = land ? { top: '0px', bottom: '21px', left: '47px', right: '47px' } : { top: '47px', bottom: '34px', left: '0px', right: '0px' };
       Object.entries(v).forEach(([k, x]) => r.setProperty(`--mh-safe-${k}`, x)); }); }, size.w > size.h);
   }
+  // SHOT_RANK_ROWS=<数> … モンヒロビートの全国ランキング(この曲)に、にせの行をその数だけ返す(行の見え方を撮るため・2026-12-06)。
+  //   名前はボットの名前の番号違いだけ。本物のランキングへは行かない(page.route が手元で返す)
+  const rankRows = Math.max(0, Math.min(30, Number(process.env.SHOT_RANK_ROWS) || 0));
+  if (rankRows) {
+    await s.page.route(/supabase\.co\/rest\/v1\/rankings\?/, (route) => {
+      const u = decodeURIComponent(route.request().url());
+      const m = u.match(/difficulty=in\.\("([^"]+)"/);
+      if (!m || Number((u.match(/offset=(\d+)/) || [])[1] || 0) > 0) return route.fulfill({ status: 200, contentType: 'application/json', body: '[]' });
+      const rows = Array.from({ length: rankRows }, (_, i) => ({ user_name: `モンヒロくん${i + 1}`, score: 1000000 - i * 13579, level: 1, icon: null, difficulty: m[1], hero: null, party: null, created_at: '2026-12-06T00:00:00Z' }));
+      return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(rows) });
+    });
+  }
   const errs = [];
   s.page.on('pageerror', (e) => errs.push({ kind: 'JSエラー', text: String((e && e.message) || e) }));
   s.page.on('console', (m) => { if (m.type() === 'error' && !IGNORE_CONSOLE.test(m.text())) errs.push({ kind: 'コンソールエラー', text: m.text() }); });

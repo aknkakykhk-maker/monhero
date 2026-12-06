@@ -6389,9 +6389,10 @@ function MonsterHeroGame() {
       // クリスマスのレイド「もうひとつの聖夜」のお話(r1126-026・台本 docs/progress/event-xmas-2026/SCRIPT.md)。みんなに1回ずつ。
       //   導入=レイドの開始(RELEASE_FLAGS.raidXmas・11/28 10:00)のあと / 第1〜5話=段階を倒したあと / 終章=期間が終わったあと(煉獄まで倒せたかで2本の片方)。
       //   開始より前は RELEASE_FLAGS.raidXmas が偽なので並べない(見るたびに時刻で数え直す)。共有の合計は見回りのたびに取り直す(取れなければ今回は出さない)
+      //   ★導入はレイドの開催中だけ流す(r1206-031)。終わったあとに始めた人へ導入から順に流さない(段階・終章の話は導入を見た人だけ = 参加した人だけに届く)
       let raidXmasStoryId = null;
       if (RELEASE_FLAGS.raidXmas === true) {
-        if (notPlayedYet(RAID_XMAS_STORY_START_ID)) raidXmasStoryId = RAID_XMAS_STORY_START_ID;
+        if (notPlayedYet(RAID_XMAS_STORY_START_ID)) raidXmasStoryId = raidXmasWindowAt(Date.now()) === 'open' ? RAID_XMAS_STORY_START_ID : null;
         else if (Object.values(RAID_XMAS_STORY_AFTER_TIER).some(notPlayedYet) || (notPlayedYet(RAID_XMAS_ENDING_CLEARED_ID) && notPlayedYet(RAID_XMAS_ENDING_NOTCLEARED_ID))) {
           try {
             const xmasTotals = await raidXmasFetchTotals(RAID_XMAS_EVENT.id);
@@ -6400,11 +6401,17 @@ function MonsterHeroGame() {
         }
       }
       // ハロウィン・ナイトのお話。時刻が来ていて、まだ見ていない部のうち、いちばん古いもの
-      const halloweenStoryId = RELEASE_FLAGS.rhythmEventPoints === true
+      //   ★第1部はハロウィン・ナイトの期間中だけ流す(r1206-031 社長「過去のイベントとか発生したりしちゃってる？ジャックのとか」)。
+      //     終わったあとに始めた人へ第1部 → 第1.5部 → 遊び方 → 終章…と流れていた。第1部を見た人(参加した人)の続きは今までどおり
+      const halloweenStoryId = RELEASE_FLAGS.rhythmEventPoints === true && Date.now() < Date.parse(HALLOWEEN_NIGHT_END_AT)
         ? (halloweenNightStoryIdsAt(Date.now()).find(id => notPlayedYet(id)) || null) : null;
       // 「鍵の向こう側へ」の第2〜7話。時刻が来ていて、まだ見ていない話のうち、いちばん古いもの(第1話は開幕・第8話は閉幕のお話として流れる)
+      //   ★第2〜7話は、そのイベントの第1話を見た人(開催中に遊んでいた人)にだけ流す(r1206-031)。
+      //     第1話は開催中にしか流れないので、終わったあとに始めた人へ途中の話だけが続けて流れていた
+      const storySeriesOpened = (id) => (String(id).startsWith('pandora_wings_2026_') ? !notPlayedYet('pandora_wings_2026_ep1')
+        : String(id).startsWith('flower3_2026_') ? !notPlayedYet(FLOWER3_OPEN_STORY_ID) : true);
       const pandoraWingsStoryId = RELEASE_FLAGS.rhythmWeeklyRanking === true
-        ? ([...pandoraWingsStoryIdsAt(Date.now()), ...flower3StoryIdsAt(Date.now())].find(id => notPlayedYet(id)) || null) : null;
+        ? ([...pandoraWingsStoryIdsAt(Date.now()), ...flower3StoryIdsAt(Date.now())].find(id => notPlayedYet(id) && storySeriesOpened(id)) || null) : null;
       if (!liveEvent) {
         if (raidStartStoryReady) setRhythmEventStoryPending(prev => prev || RAID_JACK_STORY_START_ID);
         else if (raidHowtoReady) setRhythmEventStoryPending(prev => prev || RAID_JACK_HOWTO_STORY_ID);
@@ -20407,7 +20414,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
     <><main className={`mh-boot-screen mhb ${bootCalm?'is-calm':''} ${bootPhase==='LOADING'&&pct>=100?'is-full':''} ${bootPhase==='ENTRY_READY'?'is-ready':''} ${entryAnimating?'is-entering':''}`} style={{'--p':pct/100}}>
       <i className="mhb-sky" aria-hidden="true"></i><img className={`mhb-art ${bootArtOn?'is-on':''} ${bootArtInstant?'is-now':''}`} data-boot-bg src={titleArtSrc(titleArt, titleShape)} alt="" aria-hidden="true" onLoad={bootArtShown} onError={bootArtFailed}/><i className="mhb-veil" aria-hidden="true"></i>
       <div className="mhb-band"><div className="mhb-in">
-        <div className="mhb-lane"><div className="mhb-run"><span className="mhb-mon" data-boot-art role="img" aria-label="モッチー"><b className="mhb-walk" style={{backgroundImage:`url(${MOCCHI_WALK_SHEET})`}}></b><i></i></span></div><b className="mhb-flag"></b></div>
+        <div className="mhb-lane"><div className="mhb-run"><span className="mhb-mon" data-boot-art role="img" aria-label="モッチー"><b className="mhb-walk" style={{backgroundImage:`url(${MOCCHI_WALK_SHEET})`}}></b><img className="mhb-front" src={MOCCHI_IMG} alt=""/><i></i></span></div><b className="mhb-flag"></b></div>
         <div className="mhb-foot">{bootPhase==='LOADING'?<><div className="mhb-gauge" data-boot-gauge><span></span></div><div className="mhb-row"><p data-boot-label>{bootProgress.label}</p><strong data-boot-pct>{pct}%</strong></div></>:<><button type="button" className={`mhg-plate wide mhb-start ${entryAnimating?'is-down':''}`} aria-disabled={entryAnimating} onPointerDown={unlockBootSound}>TAP TO START</button></>}</div>
         <small className="mhb-ver">VERSION {BUILD_DATE}</small>
       </div></div><div className="mhb-flash"></div>
@@ -20537,8 +20544,12 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
     }
     setGameState('BATTLE_SCORE_RANKING');
   };
-  const openModeScoreRanking = (mode, diff, backTo) => {
+  const openModeScoreRanking = (mode, rawDiff, backTo) => {
     if (!modeHasRanking(mode)) return;
+    // ★タクティクス系のランキングには通常9段階＋極限5段階しか無い。モード選びのカードは
+    //   前に遊んだ難易度(極限チャレンジの GOD など)をそのまま渡してくるので、タクティクスに
+    //   無い難易度は Normal へ寄せる(2026-12-06 TacticsProBetaGOD で画面ごと落ちた)
+    const diff = scoreRankingViewDiffFor(mode, rawDiff);
     addAssistantBond('ranking');
     setScoreRankingMode(mode);
     setScoreRankingBack(backTo);
@@ -20546,6 +20557,17 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
     loadRankings(rankingDifficultyForMode(mode, diff));
     setGameState('BATTLE_SCORE_RANKING');
   };
+  // スコアランキングの難易度キー。極限の段階はチャレンジ系では Extreme* の行、タクティクス系では Tactics* の行を読む
+  const scoreRankingKeyFor = (mode, diff) => rankingDifficultyKey(isExtremeDifficultyId(diff) && !isTacticsMode(mode)
+    ? rankingDifficultyForMode(EXTREME_MODE.id, diff)
+    : rankingDifficultyForMode(mode, diff));
+  // 画面用。作れない難易度なら null(normalizeRankingDifficulty の例外を読む側で受け止める)
+  const scoreRankingKeyOrNull = (mode, diff) => {
+    if (isTacticsMode(mode) && !TACTICS_DIFFICULTY_IDS.includes(diff)) return null;
+    try { return scoreRankingKeyFor(mode, diff); } catch { return null; }
+  };
+  // ランキングを開くときの難易度。そのモードにランキングの無い難易度は Normal へ寄せる
+  const scoreRankingViewDiffFor = (mode, diff) => scoreRankingKeyOrNull(mode, diff) ? diff : BATTLE_DEFAULT_DIFFICULTY;
   // ===== ランキングの中身(3種類) =====
   // 既存のバトル画面(BATTLE_MENU)と、新しいバトルモード選択画面のどちらからも同じものを出す。
   // 画面が増えても表示の作りが枝分かれしないよう、一覧はここにしか書かない
@@ -20572,9 +20594,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
     // ★タクティクスバトルの極限は「そのモードの中の難易度」なので、Extreme* ではなく
     //   Tactics* の行を読む(2026-09-20)。ここを直さないと、タクティクスの極限を開いたときに
     //   極限チャレンジの記録が並んでしまう
-    const keyOf = (diff) => rankingDifficultyKey(isExtremeDifficultyId(diff) && !isTacticsMode(mode)
-      ? rankingDifficultyForMode(EXTREME_MODE.id, diff)
-      : rankingDifficultyForMode(mode, diff));
+    const keyOf = (diff) => scoreRankingKeyFor(mode, diff);
     // タブに並べる難易度。チャレンジは通常9段階＋極限の段階、極限の入口からは極限だけ、
     // それ以外(プロ)は通常9段階のまま
     const rankingTabs = isExtreme
@@ -20583,8 +20603,10 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
         ? TACTICS_DIFFICULTY_IDS.map(id => [id, DIFFICULTY_SETTINGS[id] || EXTREME_DIFFICULTIES.find(setting => setting.id === id) || EXTREME_SETTING])
         : [...Object.entries(DIFFICULTY_SETTINGS),
            ...(mode === BATTLE_MODE_CHALLENGE ? PUBLIC_EXTREME_DIFFICULTIES.map(setting => [setting.id, setting]) : [])];
-    const viewKey = keyOf(rankingViewDiff);
-    const rows = localRankings[viewKey] || [], status = rankingStatus(`score:${viewKey}`);
+    // 知らない難易度(タクティクスに GOD など)が来ても画面ごと落とさない。キーを作れないときは
+    // 取りにいかず、この中で「この難易度のランキングはありません」を出す(送信側の例外はそのまま)
+    const viewKey = scoreRankingKeyOrNull(mode, rankingViewDiff);
+    const rows = viewKey ? (localRankings[viewKey] || []) : [], status = rankingStatus(`score:${viewKey}`);
     return <>
       {/* 難易度のタブ。極限チャレンジをチャレンジへ入れ込んだので、チャレンジのランキングには
           通常9段階に続けて極限の段階も並べる(2026-09-19 ユーザー指示「16段階をまとめる」)。
@@ -20596,7 +20618,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
         const extremeTab=isExtremeDifficultyId(d);
         return <button key={d} onClick={()=>{setRankingViewDiff(d);loadRankings(keyOf(d));}} className={`px-3 min-h-[30px] rounded-full text-[9px] font-black shrink-0 active:scale-95 ${on?'ring-2 ring-white':'border border-white/10'}`} style={extremeTab?{backgroundColor:extremeDifficultyTheme(d).accent,color:'#0f172a'}:difficultyStyle(st,on)} data-underworld-rank={isUnderworldDifficultyId(d)?'1':undefined}>{isUnderworldDifficultyId(d)&&<span aria-hidden="true">🛡</span>}{st.label}</button>;
       })}</div>
-      <div className="flex-1 overflow-y-auto mh-scroll space-y-1.5">{status.refreshing&&<div className="text-center text-[9px] text-indigo-300">更新中…</div>}{status.error&&status.fetched&&<div className="text-center text-[9px] text-amber-300">{status.error}</div>}{rows.map(renderScoreRankingEntry)}{rows.length===0&&(status.loading?<div className="text-center text-slate-400 py-8">Loading...</div>:status.error&&!status.fetched?rankingRetryButton(()=>loadRankings(viewKey,false,true)):rankingEmptyText)}</div>
+      <div className="flex-1 overflow-y-auto mh-scroll space-y-1.5">{status.refreshing&&<div className="text-center text-[9px] text-indigo-300">更新中…</div>}{status.error&&status.fetched&&<div className="text-center text-[9px] text-amber-300">{status.error}</div>}{rows.map(renderScoreRankingEntry)}{!viewKey?<div data-score-ranking-unknown-diff><ScreenEmpty emoji="🏆" lines={['この難易度のランキングはありません','上の難易度を選んでください']}/></div>:rows.length===0&&(status.loading?<div className="text-center text-slate-400 py-8">Loading...</div>:status.error&&!status.fetched?rankingRetryButton(()=>loadRankings(viewKey,false,true)):rankingEmptyText)}</div>
     </>;
   };
   // 種族チャレンジの記録。一般公開まで全国ランキングへ送らないので、同じ画面の作り
