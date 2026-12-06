@@ -154,5 +154,21 @@ check('releaseFlagの付いた項目は公開まで隠す',
   has('const HELP_GUIDE = ') && has('.filter(releasedForPlayers)')
     && has('category.topics.filter(releasedForPlayers)'));
 
+// --- ⑥ モンサクの助手の「特別な力の使い方」の絵(r1206-027): 絵があり、撮ったあとに写る部品が変わったら知らせる ---
+//   絵そのものを今の画面と見比べるのは node tools/success/monsuc-aid-guide-shoot.js --check(ブラウザで撮るので、ここでは回さない)
+{
+  const manPath = path.join(root, 'tools/success/monsuc-aid-guide-shots.json');
+  const man = fs.existsSync(manPath) ? JSON.parse(fs.readFileSync(manPath, 'utf8')) : null;
+  const startSrc = fs.readFileSync(path.join(root, 'monster-hero/src/parts/56-monhero-success-start.jsx'), 'utf8');
+  const names = [...new Set([...`${startSrc}\n${helpSrc}`.matchAll(/images\/guide\/monsuc-aid-(?:mua|kiki|atsu)-(?:use|cut)-v\d+\.jpg/g)].map((m) => m[0]))];
+  const missing = names.filter((n) => !fs.existsSync(path.join(root, 'monster-hero', n)));
+  check('助手の特別な力の絵が3人×2枚そろい、ファイルがある', names.length === 6 && missing.length === 0, missing.join(', ') || `${names.length}枚`);
+  if (man && man.parts) {
+    const crypto = require('crypto');
+    const moved = Object.entries(man.parts).filter(([p, h0]) => !fs.existsSync(path.join(root, p)) || crypto.createHash('sha1').update(fs.readFileSync(path.join(root, p))).digest('hex').slice(0, 12) !== h0).map(([p]) => path.basename(p));
+    if (moved.length) console.log(`知らせ: 助手の特別な力の絵を撮ったあとに ${moved.join('・')} が変わりました。画面が変わったなら node tools/success/monsuc-aid-guide-shoot.js --check で見比べ、違えば撮り直す`);
+  }
+}
+
 console.log(failed ? `\n${failed}件のNGがあります` : '\nすべてOK');
 process.exit(failed ? 1 : 0);
