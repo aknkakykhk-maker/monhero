@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: e7320f4da9333258
+// source-sha256: 4c26ec386131948e
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -274369,6 +274369,80 @@ const MSX_R3_CSS = `
 .msx.s320 .r3-done-t .t{height:58px}.msx.s320 .r3-done-t .t b{font-size:19px}.msx.s320 .r3-done-t .t.gd b{font-size:24px}.msx.s320 .r3-done-t .t.gd .st{font-size:14px}.msx.s320 .r3-done-t .t.rk.w b{font-size:13px}
 .msx.s320 .v-ft.r3-done-ft button,.msx.s320 .v-ft.r3-done-ft button.go{font-size:12px}
 .msx.land .r3-done-band b{font-size:26px}.msx.land .r3-done-t .t{height:56px}.msx.land .r3-done-t .t b{font-size:19px}.msx.land .r3-done-t .t.gd b{font-size:24px}.msx.land .v-ft.r3-done-ft{height:44px}.msx.land .v-ft.r3-done-ft button,.msx.land .v-ft.r3-done-ft button.go{height:34px}
+/* アシスト能力を取る画面(2026-12-06 r1206-014 案A): 上にポイントの帯と取った物の枠 → 押した1つの大きな札 → 色つきの4つのタブ → 3列の升。
+   縦は1列に積み、升だけが送れる。横持ちは左にポイントと大きな札・右にタブと升 */
+.msx .r3 .ap{flex:1 1 0;min-height:0;display:flex;flex-direction:column;gap:6px;margin-top:6px}
+.msx .r3 .ap-l,.msx .r3 .ap-r{display:contents}
+.msx .ap-pt{flex:none;background:#1e1a36;border:1px solid #3b3566;border-radius:14px;padding:6px 10px 8px;display:flex;flex-direction:column;gap:5px}
+.msx .ap-pt .row{display:flex;align-items:center;gap:8px;min-width:0}
+.msx .ap-pt .lb{flex:none;font-size:11px;font-weight:900;color:#fde047}
+.msx .ap-pt .n{flex:none;font-size:24px;font-weight:900;line-height:1;font-variant-numeric:tabular-nums;white-space:nowrap}
+.msx .ap-pt .n small{font-size:11px;color:#cbd5e1}
+.msx .ap-pt .r{margin-left:auto;min-width:0;text-align:right;font-size:10px;font-weight:700;color:#cbd5e1;line-height:1.35;white-space:nowrap}
+.msx .ap-pt .stack{display:flex;height:8px;border-radius:4px;overflow:hidden;background:#3a3054}
+.msx .ap-pt .stack i{display:block;height:100%;flex:none;box-shadow:inset -2px 0 0 #1e1a36}
+.msx .ap-pt .slots{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:4px}
+.msx .ap-pt .slot{position:relative;height:32px;border-radius:8px;border:1px solid #3b3566;background:#151229;display:flex;align-items:center;justify-content:center;font-size:16px;line-height:1}
+.msx .ap-pt .slot.on{border-color:var(--c);background:var(--cd)}
+.msx .ap-pt .slot.sel{border:2px solid #fde047}
+.msx .ap-pt .slot i{position:absolute;right:2px;bottom:1px;font-style:normal;font-size:10px;font-weight:900;color:#fff;text-shadow:0 1px 0 #000,0 0 2px #000;line-height:1}
+.msx .ap-big{flex:none;position:relative;display:grid;grid-template-columns:48px minmax(0,1fr);gap:2px 10px;align-items:center;padding:8px 10px;border-radius:14px;border:2px solid var(--c);background:var(--cd)}
+.msx .ap-big.dim{opacity:.7}
+.msx .ap-big .ic{grid-row:span 2;width:48px;height:48px;border-radius:12px;background:#0e0b20;display:flex;align-items:center;justify-content:center;font-size:28px}
+.msx .ap-big .hd{display:flex;align-items:baseline;gap:8px;min-width:0}
+.msx .ap-big .nm{flex:0 1 auto;min-width:0;font-size:16px;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.msx .ap-big .hd small{flex:none;font-size:11px;font-weight:700;color:var(--c);white-space:nowrap}
+.msx .ap-big .ex{font-size:11px;font-weight:700;color:#e2e8f0;line-height:1.45;word-break:auto-phrase}
+.msx .ap-big .ctl{grid-column:1/-1;display:flex;align-items:center;gap:8px;margin-top:4px}
+.msx .ap-big .now{flex:none;min-width:72px;text-align:center;line-height:1}
+.msx .ap-big .now small{display:block;font-size:10px;font-weight:700;color:#cbd5e1;margin-bottom:2px}
+.msx .ap-big .now b{font-size:20px;font-weight:900;color:#fde047;font-variant-numeric:tabular-nums;white-space:nowrap}
+.msx .ap-big .gauge{flex:1 1 auto;min-width:0;height:14px;border-radius:7px;background:#0e0b20;position:relative;overflow:hidden;cursor:pointer}
+.msx .ap-big .gauge i{position:absolute;left:0;top:0;bottom:0;background:var(--c)}
+.msx .ap-big .gauge s{position:absolute;top:0;bottom:0;width:1px;background:rgba(15,10,30,.6)}
+.msx.msx .ap-big button.mhg-plate.ap-pm{flex:none;width:44px;min-height:44px;padding:0;font-size:22px;line-height:1}
+.msx.msx .ap-big button.mhg-plate.ap-pm:disabled{opacity:.5}
+.msx .ap-big .cost{grid-column:1/-1;display:flex;justify-content:space-between;gap:8px;font-size:11px;font-weight:700;color:#cbd5e1;white-space:nowrap}
+.msx .ap-big .cost b{color:#fde68a}
+.msx .ap-sure{flex:none;margin:0;text-align:center;color:#fca5a5}
+.msx .ap-tabs{flex:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:6px}
+.msx .r3 .ap-tabs button.ap-tab{position:relative;min-height:44px;border-radius:12px;border:1px solid #3b3566;background:#1e1a36;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.25;overflow:hidden;text-align:center;padding:4px 2px 2px}
+.msx .r3 .ap-tabs button.ap-tab::before{content:'';position:absolute;left:0;right:0;top:0;height:4px;background:var(--c)}
+.msx .r3 .ap-tabs button.ap-tab b{font-size:13px;font-weight:900;white-space:nowrap}
+.msx .r3 .ap-tabs button.ap-tab small{font-size:10px;font-weight:700;color:#cbd5e1;white-space:nowrap}
+.msx .r3 .ap-tabs button.ap-tab.on{border:2px solid #fde047;background:var(--cd)}
+.msx .ap-tiles{flex:1 1 0;min-height:0;overflow-y:auto;overflow-x:hidden;touch-action:pan-y;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:min-content;gap:6px;align-content:start;padding-bottom:4px}
+.msx .ap-sc{grid-column:1/-1;display:flex;align-items:center;gap:6px;font-size:11px;font-weight:700;color:#cbd5e1;margin-top:2px}
+.msx .ap-sc::after{content:'';flex:1;height:1px;background:#3b3566}
+.msx .r3 .ap-tiles button.ap-tile{position:relative;height:80px;border-radius:12px;border:1px solid #3b3566;background:#1e1a36;padding:7px 4px 4px;display:flex;flex-direction:column;align-items:center;gap:1px;text-align:center;overflow:hidden}
+.msx .r3 .ap-tiles button.ap-tile::before{content:'';position:absolute;left:0;right:0;top:0;height:3px;background:var(--c)}
+.msx .ap-tile .ic{height:24px;line-height:24px;font-size:20px;display:flex;align-items:center;justify-content:center}
+.msx .ap-tile .ic,.msx .ap-tile .nm,.msx .ap-tile .p{flex:none;max-width:100%}
+.msx .ap-tile .nm{display:block;font-size:11px;font-weight:900;line-height:1.25;height:2.5em;overflow:hidden;word-break:keep-all;overflow-wrap:normal}
+.msx .ap-tile .p{font-size:10px;font-weight:700;color:#cbd5e1;white-space:nowrap;line-height:1.3}
+.msx .ap-tile.got .p{color:#fde047;font-weight:900}
+.msx .r3 .ap-tiles button.ap-tile.got{border-color:var(--c)}
+.msx .r3 .ap-tiles button.ap-tile.on{border:2px solid #fde047;background:var(--cd);padding:6px 3px 3px}
+.msx .r3 .ap-tiles button.ap-tile.dim{opacity:.5}
+.msx .ap-tile .pip{position:absolute;right:4px;top:6px;min-width:20px;height:18px;border-radius:9px;background:var(--c);color:#1a0d02;font-style:normal;font-size:11px;font-weight:900;line-height:18px;padding:0 5px}
+.msx .ap-when{grid-column:1/-1;font-size:11px;font-weight:700;color:#cbd5e1;text-align:center;margin-top:2px}
+.msx .ap-when b{color:#fde68a}
+.msx .v-ft.ap-ft{height:auto;padding:8px 10px 6px;gap:6px;flex-wrap:nowrap}
+.msx.msx .v-ft.ap-ft>button.mhg-plate.thin{flex:.8 1 0;font-size:13px;min-height:44px;box-shadow:0 2px 0 var(--pl-under)}
+.msx.msx .v-ft.ap-ft>button.mhg-plate:not(.thin){flex:1.6 1 0}
+.msx.s320 .ap-pt{padding:5px 8px 6px;gap:4px}.msx.s320 .ap-pt .n{font-size:20px}.msx.s320 .ap-pt .slot{height:26px;font-size:14px}.msx.s320 .r3 .ap-tabs button.ap-tab b{letter-spacing:-.04em}.msx.s320 .r3 .ap-tabs button.ap-tab{min-height:44px;padding:4px 1px 2px}
+.msx.s320 .ap-big{grid-template-columns:40px minmax(0,1fr);padding:6px 8px;gap:2px 8px}.msx.s320 .ap-big .ic{width:40px;height:40px;font-size:24px}
+.msx.s320 .ap-big .ex{-webkit-line-clamp:6}.msx.s320 .ap-big .now small{display:none}.msx.s320 .ap-big .cost{display:none}.msx.s320 .ap-big .now{min-width:60px}
+.msx.s320 .r3 .ap-tabs{gap:4px}.msx.s320 .r3 .ap-tabs button.ap-tab b{font-size:11px}
+.msx.s320 .r3 .ap-tiles button.ap-tile{height:74px}.msx.s320 .ap-tile .ic{height:22px;line-height:22px;font-size:18px}
+.msx.land .v-body>.ap{grid-column:1/-1;grid-row:1/-1}
+.msx.land .r3 .ap{display:grid;grid-template-columns:minmax(0,44%) minmax(0,1fr);column-gap:8px;margin-top:4px}
+.msx.land .r3 .ap-l,.msx.land .r3 .ap-r{display:flex;flex-direction:column;gap:6px;min-height:0}
+.msx.land .r3 .ap-l{overflow-y:auto}
+
+.msx.land .r3 .ap-tiles{grid-template-columns:repeat(4,minmax(0,1fr))}
+.msx.land .r3 .ap-tiles button.ap-tile{height:76px}
+.msx.land .v-ft.ap-ft{padding:4px 10px 4px}.msx.msx.land .v-ft.ap-ft>button.mhg-plate{min-height:40px}
 `;
 const MSX_R3_GEAR = Object.freeze({
   debut: 5,
@@ -278405,6 +278479,7 @@ function MsxR3Retire({
   const [ptWarn, setPtWarn] = useState('');
   const [pick, setPick] = useState({});
   const [atab, setAtab] = useState(null);
+  const [asel, setAsel] = useState(null);
   const [fxDone, setFxDone] = useState(false);
   useSuccessScene('retire');
   const [sure, setSure] = useState(false);
@@ -279246,6 +279321,216 @@ function MsxR3Retire({
       }, "モンサクルームへ ▶"))
     });
   }
+  if (V3) {
+    const G = MSX_R3_AP_GROUPS;
+    const gOf = a => G.find(g => g.scenes.includes(a && a.scene)) || G[0];
+    const scIdx = k => {
+      const i = (AT.SCENES || []).findIndex(sc => sc.key === k);
+      return i < 0 ? 99 : i;
+    };
+    const scName = k => ((AT.SCENES || []).find(sc => sc.key === k) || {}).name || '';
+    const ids = Object.keys(A);
+    const groups = G.filter(g => ids.some(id => gOf(A[id]).key === g.key));
+    const gk = groups.some(g => g.key === atab) ? atab : groups[0] ? groups[0].key : G[0].key;
+    const gIds = ids.filter(id => gOf(A[id]).key === gk).map((id, i) => [id, i]).sort((x, y) => scIdx(A[x[0]].scene) - scIdx(A[y[0]].scene) || x[1] - y[1]).map(x => x[0]);
+    const gScenes = new Set(gIds.map(id => A[id].scene)).size;
+    const selId = asel && A[asel] ? asel : gIds.find(id => pick[id]) || gIds[0];
+    const sa = selId ? A[selId] : null;
+    const sg = sa ? gOf(sa) : G[0];
+    const sn = sa ? pick[selId] || 0 : 0;
+    const sdim = !!sa && !sn && kinds >= maxKinds;
+    const canUp = !!sa && sn < sa.max && left >= sa.pt && !sdim;
+    const picked = Object.entries(pick).filter(([id]) => A[id]);
+    const gStyle = g => ({
+      '--c': g.c,
+      '--cd': g.cd
+    });
+    const apBody = React.createElement("div", {
+      className: "ap",
+      "data-msx-r3-ap": true
+    }, React.createElement("div", {
+      className: "ap-l"
+    }, React.createElement("div", {
+      className: "ap-pt"
+    }, React.createElement("div", {
+      className: "row"
+    }, React.createElement("span", {
+      className: "lb"
+    }, "アシストポイント"), React.createElement("b", {
+      className: "n"
+    }, left, React.createElement("small", null, " / ", points)), React.createElement("span", {
+      className: "r"
+    }, "総合力 ", msxFmt(ev.power), " から", React.createElement("br", null), "あまりは なくなる")), React.createElement("div", {
+      className: "stack"
+    }, picked.map(([id, n]) => React.createElement("i", {
+      key: id,
+      style: {
+        width: `${Math.min(100, (A[id].cost[n - 1] || 0) / Math.max(1, points) * 100)}%`,
+        background: gOf(A[id]).c
+      }
+    }))), React.createElement("div", {
+      className: "slots",
+      "data-msx-r3-slots": true
+    }, Array.from({
+      length: maxKinds
+    }, (_, i) => {
+      const e = picked[i];
+      if (!e) return React.createElement("span", {
+        key: i,
+        className: "slot"
+      });
+      return React.createElement("span", {
+        key: i,
+        className: `slot on${e[0] === selId ? ' sel' : ''}`,
+        style: gStyle(gOf(A[e[0]])),
+        title: A[e[0]].name
+      }, cardIconNode(A[e[0]].icon, 18), React.createElement("i", null, e[1]));
+    }))), sa ? React.createElement("div", {
+      className: `ap-big${sn ? ' got' : ''}${sdim ? ' dim' : ''}`,
+      style: gStyle(sg),
+      "data-msx-r3-big": selId
+    }, React.createElement("span", {
+      className: "ic"
+    }, cardIconNode(sa.icon, 28)), React.createElement("div", {
+      className: "hd"
+    }, React.createElement("b", {
+      className: "nm"
+    }, sa.name), React.createElement("small", null, scName(sa.scene))), React.createElement("div", {
+      className: "ex"
+    }, sa.ex[Math.max(0, (sn || 1) - 1)]), React.createElement("div", {
+      className: "ctl"
+    }, React.createElement(PlateButton, {
+      thin: true,
+      className: "ap-pm",
+      disabled: !sn,
+      onClick: () => tap(selId, sn - 1),
+      "data-msx-r3-minus": selId,
+      "aria-label": "へらす"
+    }, "−"), React.createElement("div", {
+      className: "now"
+    }, React.createElement("small", null, "いま"), React.createElement("b", null, sn ? AT.valueText(selId, sn) : '—')), React.createElement("div", {
+      className: "gauge",
+      onClick: ev2 => {
+        const r = ev2.currentTarget.getBoundingClientRect();
+        const n = Math.max(1, Math.round((ev2.clientX - r.left) / Math.max(1, r.width) * sa.max));
+        tap(selId, n);
+      }
+    }, React.createElement("i", {
+      style: {
+        width: `${sn / sa.max * 100}%`
+      }
+    }), sa.max <= 25 ? Array.from({
+      length: sa.max - 1
+    }, (_, j) => React.createElement("s", {
+      key: j,
+      style: {
+        left: `${(j + 1) / sa.max * 100}%`
+      }
+    })) : null), React.createElement(PlateButton, {
+      tone: "orange",
+      className: "ap-pm",
+      disabled: !canUp,
+      onClick: () => tap(selId, sn + 1),
+      "data-msx-r3-plus": selId,
+      "aria-label": "ふやす"
+    }, "＋")), React.createElement("div", {
+      className: "cost"
+    }, React.createElement("span", null, "1目盛り ", React.createElement("b", null, sa.pt, "pt"), sa.max > 1 ? `・最大 ${AT.valueText(selId, sa.max)}` : ''), React.createElement("span", null, sdim ? `${maxKinds}種類まで` : React.createElement(React.Fragment, null, "使った ", React.createElement("b", null, sn ? sa.cost[sn - 1] : 0, "pt"))))) : null, res && res.full ? React.createElement("div", {
+      className: "v-card",
+      style: {
+        borderColor: '#f87171'
+      }
+    }, React.createElement("div", {
+      className: "sub"
+    }, React.createElement("b", {
+      style: {
+        color: '#fca5a5'
+      }
+    }, "マスモンボックスがいっぱい"), "(", res.box ? `${res.box.mons.length} / ${res.box.cap}体` : '', ")。お別れで1体あけてから、もう1度「これで決める」を押してください。育成はこのまま残しておきます"), React.createElement("button", {
+      type: "button",
+      className: "msx-btn sub",
+      onClick: () => setShowBox(true)
+    }, "マスモンボックスを見る")) : null, res && !res.ok && !res.full ? React.createElement("div", {
+      className: "msx-note"
+    }, "保存できませんでした。もう1度押してください", res.why === 'beat' || res.why === 'clear' ? '(マスモンボックスへの保存は済んでいます。二重には入りません)' : '') : null, sure ? React.createElement("div", {
+      className: "msx-note ap-sure",
+      "data-msx-r3-sure": true
+    }, "決めたあとは変えられない。もう1度押すと決まる") : null), React.createElement("div", {
+      className: "ap-r"
+    }, React.createElement("div", {
+      className: "ap-tabs",
+      "data-msx-r3-scenes": true
+    }, groups.map(g => {
+      const n = ids.filter(id => gOf(A[id]).key === g.key).length;
+      const k = picked.filter(([id]) => gOf(A[id]).key === g.key).length;
+      return React.createElement("button", {
+        type: "button",
+        key: g.key,
+        className: `ap-tab${g.key === gk ? ' on' : ''}`,
+        style: gStyle(g),
+        onClick: () => {
+          setAtab(g.key);
+          setAsel(null);
+        },
+        "data-msx-r3-scene": g.key
+      }, React.createElement("b", null, g.name), React.createElement("small", null, k ? `取った ${k}` : `${n}こ`));
+    })), React.createElement("div", {
+      className: "ap-tiles",
+      style: gStyle(G.find(g => g.key === gk) || G[0]),
+      "data-msx-r3-tiles": true
+    }, gIds.map((id, i) => {
+      const a = A[id];
+      const n = pick[id] || 0;
+      const head = gScenes > 1 && (i === 0 || A[gIds[i - 1]].scene !== a.scene);
+      return React.createElement(React.Fragment, {
+        key: id
+      }, head ? React.createElement("div", {
+        className: "ap-sc"
+      }, scName(a.scene)) : null, React.createElement("button", {
+        type: "button",
+        className: `ap-tile${id === selId ? ' on' : ''}${n ? ' got' : ''}${!n && kinds >= maxKinds ? ' dim' : ''}`,
+        onClick: () => setAsel(id),
+        "data-msx-r3-assist": id
+      }, React.createElement("span", {
+        className: "ic"
+      }, cardIconNode(a.icon, 22)), React.createElement("span", {
+        className: "nm"
+      }, msxR3ApName(a.name)), React.createElement("span", {
+        className: "p"
+      }, n ? AT.valueText(id, n) : `${a.pt}pt`), n ? React.createElement("i", {
+        className: "pip"
+      }, n) : null));
+    }), React.createElement("div", {
+      className: "ap-when",
+      "data-msx-r3-assist-when": true
+    }, "取ったアシストは、このモンスターを", React.createElement("b", null, "編成に入れた育成のあいだずっと"), "効く"))));
+    const apFoot = React.createElement("div", {
+      className: "v-ft ap-ft"
+    }, React.createElement(PlateButton, {
+      thin: true,
+      onClick: auto,
+      "data-msx-r3-auto": true
+    }, "おまかせ"), React.createElement(PlateButton, {
+      thin: true,
+      onClick: () => {
+        setPick({});
+        setSure(false);
+      }
+    }, "やり直す"), React.createElement(PlateButton, {
+      tone: "orange",
+      disabled: busy,
+      onClick: decide,
+      "data-msx-r3-decide": true
+    }, sure ? '本当に決める ▶' : 'これで決める ▶'));
+    return React.createElement(MsxR3Frame, {
+      run: run,
+      back: "戻る",
+      onBack: () => setStep('e1'),
+      right: "",
+      body: apBody,
+      foot: apFoot
+    });
+  }
   const body = React.createElement(React.Fragment, null, React.createElement("div", {
     className: "v-pt"
   }, React.createElement("div", {
@@ -279473,6 +279758,34 @@ function MsxR3({
   });
   return null;
 }
+const MSX_R3_AP_GROUPS = Object.freeze([{
+  key: 'train',
+  name: 'トレーニング',
+  scenes: ['train', 'stat', 'aid'],
+  c: '#fb923c',
+  cd: '#3d2410'
+}, {
+  key: 'team',
+  name: '編成',
+  scenes: ['team', 'start'],
+  c: '#f472b6',
+  cd: '#3d1530'
+}, {
+  key: 'care',
+  name: '体調・修行',
+  scenes: ['care', 'shugyo', 'event'],
+  c: '#34d399',
+  cd: '#0d3326'
+}, {
+  key: 'cup',
+  name: '大会',
+  scenes: ['cup', 'battle'],
+  c: '#60a5fa',
+  cd: '#122a4d'
+}]);
+const msxR3ApName = name => String(name || '').replace(/(アップ|ダウン|ボーナス)/g, '\u0001$1').replace(/(トレーニング)(?=.)/g, '$1\u0001').split('\u0001').filter(Boolean).reduce((acc, part, i) => i ? [...acc, React.createElement("wbr", {
+  key: i
+}), part] : [part], []);
 const MSX_OMA_KEYS6 = Object.freeze(['life', 'pow', 'wise', 'hit', 'eva', 'tough']);
 const MSX_OMA_CUP_KINDS = Object.freeze([Object.freeze({
   id: 'big',
