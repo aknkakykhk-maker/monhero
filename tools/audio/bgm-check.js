@@ -127,12 +127,17 @@ const clickByText = (page, text) => page.evaluate((t) => {
 
   // --- ① タイトルの既定BGM(Monster Hero -Another-)が実際に鳴り始める ---
   let log = await dump();
-  const title = started(log, MONSTER_HERO_ALT);
+  // 50秒より長い場面の曲は、丸ごと解かず約20秒ずつ区切って鳴らす(14-audio.jsx の BGM_LONG_SEC・2026-12-06 r1206-023 追記1)。
+  //   区切りの音源は解いた大きさが曲と違うのでファイル名が付かない。そのときは、鳴っている曲の口(__mhAudioDiagnose の playing)で曲を確かめる。
+  //   区切って鳴らす曲の輪(終わり→頭)は区切りを予約してつなぐので、音源1つの loop には出ない(輪の継ぎ目は long-bgm-chunk-check.js が録って確かめる)
+  const nowBgm = await page.evaluate(() => { try { return ((window.__mhAudioDiagnose && window.__mhAudioDiagnose().playing) || []).filter((p) => p.kind === 'bgm').map((p) => p.src); } catch (e) { return []; } });
+  const chunked = started(log, MONSTER_HERO_ALT).length === 0 && nowBgm.includes(MONSTER_HERO_ALT);
+  const title = chunked ? log.events.filter((e) => e.t === 'start' && /^bytes:/.test(String(e.url))) : started(log, MONSTER_HERO_ALT);
   check('タイトルで既定BGM(Monster Hero -Another-)が鳴り始める', title.length >= 1,
-    log.events.filter((e) => e.t === 'start').map((e) => e.url).join(',') || '再生開始なし');
+    (chunked ? '区切って鳴らしている・' : '') + (log.events.filter((e) => e.t === 'start').map((e) => e.url).join(',') || '再生開始なし'));
   check('AudioContextが動いた状態で鳴らしている', title.every((e) => e.ctxState === 'running'),
     title.map((e) => e.ctxState).join(',') || '—');
-  check('BGMはループ再生になっている', title.length >= 1 && title.every((e) => e.loop));
+  check('BGMはループ再生になっている', title.length >= 1 && (chunked || title.every((e) => e.loop)), chunked ? '区切って鳴らす曲(輪は区切りの予約でつなぐ)' : '');
   check('HTMLAudioElementを1つも作っていない', (await page.evaluate(() => document.querySelectorAll('audio').length)) === 0);
 
   // --- ② いちか4曲とパンドラ専用曲のdecodeAudioDataが成功する ---

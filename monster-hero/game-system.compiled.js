@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 4c26ec386131948e
+// source-sha256: b00ea260a698f5b9
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -9764,7 +9764,7 @@ const Audio_ = (() => {
     LONG_POST_FRAMES = 16,
     LONG_FADE_SEC = 0.02;
   const longSongBytes = new Map();
-  const BGM_LONG_SEC = 200,
+  const BGM_LONG_SEC = 50,
     BGM_LONG_KEEP = 2;
   const bgmLongBytes = new Map();
   const rememberBgmLong = entry => {
@@ -9979,7 +9979,10 @@ const Audio_ = (() => {
       if (chunks.has(k)) return Promise.resolve(chunks.get(k));
       if (pending.has(k)) return pending.get(k);
       const [a, e] = byteRange(k);
-      const p = decode(ctx, bytes.slice(a, e).buffer).then(buffer => {
+      const p = decode(ctx, bytes.slice(a, e).buffer).catch(() => {
+        releaseIdleSongBuffers();
+        return decode(ctx, bytes.slice(a, e).buffer);
+      }).then(buffer => {
         stats.decoded++;
         decodedBytes += bufferBytes(buffer);
         decodedCount += 1;
@@ -10047,7 +10050,11 @@ const Audio_ = (() => {
     stats.offsetMs = Math.round(C * 10000) / 10;
     let duration = meta ? meta.duration : head.duration;
     if (!meta && count > 1) {
-      const last = await decode(ctx, bytes.slice(...byteRange(count - 1)).buffer);
+      const lastRange = byteRange(count - 1);
+      const last = await decode(ctx, bytes.slice(...lastRange).buffer).catch(() => {
+        releaseIdleSongBuffers();
+        return decode(ctx, bytes.slice(...lastRange).buffer);
+      });
       stats.decoded++;
       duration = theoryStart(count - 1) + last.duration;
     }

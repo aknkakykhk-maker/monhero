@@ -36,13 +36,13 @@ const SEED = () => {
   s('mh_inherited_unique_level_compensation_v1', true); s('mh_inherited_unique_level_compensation_pending_v1', false);
   window.__mhSupabaseStubbed = true;
 };
-// メモリ不足のまね: 1MB を超える曲は、2回に1回(1回目)解きを失敗させる。window.__mhFailBig が真のときだけ
+// メモリ不足のまね: 200KB を超える音(丸ごとの曲・区切った曲のひと区切り)は、2回に1回(1回目)解きを失敗させる。window.__mhFailBig が真のときだけ
 const FAIL_BIG = () => {
   const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
   const orig = AC.prototype.decodeAudioData; const tried = new Set();
   AC.prototype.decodeAudioData = function (data, ok, ng) {
     const n = data && data.byteLength;
-    if (window.__mhFailBig && n > 1000000 && !tried.has(n)) {
+    if (window.__mhFailBig && n > 200000 && !tried.has(n)) {
       tried.add(n); window.__mhFailCount = (window.__mhFailCount || 0) + 1;
       const err = new DOMException('decode failed (test)', 'EncodingError'); setTimeout(() => { if (ng) ng(err); }, 5); return Promise.reject(err);
     }
