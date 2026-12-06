@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: c67311f3dfb6ef5c
+// source-sha256: dd25fe826ff02ef1
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -702,6 +702,16 @@ const EVENT_REPLAY_RELEASE_FLAGS = Object.freeze({
   }
 });
 const eventReplayReleased = event => !event?.releaseFlag || EVENT_REPLAY_RELEASE_FLAGS[event.releaseFlag] === true;
+const EVENT_REPLAY_END_AT = [[/^raid_jack_/, '2026-11-01T04:00:00+09:00'], [/^(xmas_story_|raid_xmas_)/, '2026-12-31T04:00:00+09:00'], [/^symphony_2026_09_17/, '2026-09-21T04:00:00+09:00'], [/^monbeat_cup_2026_09/, '2026-09-14T05:00:00+09:00']];
+const eventReplayEnded = (event, now = Date.now()) => {
+  try {
+    const id = String(event?.id || '');
+    const hit = EVENT_REPLAY_END_AT.find(([re]) => re.test(id));
+    return !!hit && now >= Date.parse(hit[1]);
+  } catch (e) {
+    return false;
+  }
+};
 const eventReplayDateMs = event => {
   const m = /^(\d{4})-(\d{2})-(\d{2})(?: (\d{2}):(\d{2}))?$/.exec(typeof event?.date === 'string' ? event.date : '');
   if (!m) return null;
@@ -17575,6 +17585,7 @@ const RAID_JACK_START_AT = '2026-10-05T04:00:00+09:00';
 const RAID_JACK_END_AT = '2026-11-01T04:00:00+09:00';
 const XMAS_COSTUME_START_AT = '2026-11-28T10:00:00+09:00';
 const RAID_XMAS_START_AT = '2026-11-28T10:00:00+09:00';
+const RAID_XMAS_END_AT = '2026-12-31T04:00:00+09:00';
 const BATTLE5_RELEASE_AT = '2026-11-28T10:00:00+09:00';
 const RAID_JACK_PUBLIC_RELEASE = true;
 const RAID_JACK_RHYTHM_PUBLIC_RELEASE = true;
@@ -17686,6 +17697,13 @@ const RELEASE_FLAGS = {
   get raidXmas() {
     try {
       return Date.now() >= Date.parse(RAID_XMAS_START_AT);
+    } catch (e) {
+      return false;
+    }
+  },
+  get xmasEnded() {
+    try {
+      return Date.now() >= Date.parse(RAID_XMAS_END_AT);
     } catch (e) {
       return false;
     }
@@ -74079,11 +74097,12 @@ const PlaceCard = ({
   className: "mhp-card-sub"
 }, sub) : null);
 const TEMPLE_SCENE_SRC = 'images/home/temple-scene.webp';
+const TEMPLE_ALTAR_SRC = 'images/home/temple-altar.webp';
 const TempleBand = ({
   plate = null,
   mon = null
 }) => React.createElement(PlaceHero, {
-  src: TEMPLE_SCENE_SRC,
+  src: mon ? TEMPLE_ALTAR_SRC : TEMPLE_SCENE_SRC,
   pos: "50% 45%",
   className: `band${mon ? ' has-mon' : ''} w-full max-w-md mx-auto`,
   "data-temple-hero": true
@@ -74101,7 +74120,7 @@ const TempleStage = ({
   xl = false,
   ...rest
 }) => React.createElement(PlaceHero, _extends({
-  src: TEMPLE_SCENE_SRC,
+  src: TEMPLE_ALTAR_SRC,
   pos: "50% 70%",
   className: `stage${xl ? ' xl' : tall ? ' tall' : ''} w-full max-w-md mx-auto`,
   "data-temple-hero": true
@@ -84459,7 +84478,7 @@ function MasuRegenerationDetailScreen({
   }), React.createElement("div", {
     className: `${SCREEN_LIST_CLASS} space-y-2 pb-3`
   }, React.createElement(PlaceHero, {
-    src: TEMPLE_SCENE_SRC,
+    src: TEMPLE_ALTAR_SRC,
     pos: "50% 70%",
     className: "stage w-full max-w-md mx-auto",
     "data-temple-hero": true
@@ -99964,6 +99983,14 @@ function BattleScreen({
     });
     return mult;
   };
+  const plannedVoidCard = () => {
+    for (const idx of selectedCards) {
+      const card = hand[idx];
+      if (card?.subType === 'stun_atsu') return card;
+    }
+    return null;
+  };
+  const plannedVoidShort = name => String(name || '').replace(/^あつの/, '') || '挑発';
   const plannedHitFor = slotIdx => {
     const none = {
       taken: 0,
@@ -99974,6 +100001,13 @@ function BattleScreen({
     const planIntent = Array.isArray(tacticsUnits) ? tacticsSweepIntent(enemyIntent, tacticsUnits, enemyDist) : enemyIntent;
     const raw = getIncomingDamageBeforeTurnReduction(planIntent, slotIdx);
     if (!(raw > 0)) return none;
+    const voidCard = plannedVoidCard();
+    if (voidCard) return {
+      taken: 0,
+      parts: [],
+      raw,
+      voidedBy: voidCard.name || voidCard.baseName || 'あつの挑発'
+    };
     let hits = enemyIntent.variant === 'rush' ? Math.max(1, Math.floor(Number(enemyIntent.hits) || 1)) : 1;
     let guard = 0,
       guardHits = 1;
@@ -100036,6 +100070,7 @@ function BattleScreen({
   const enemyNoticeCard = () => {
     const noticeTone = enemyIntent.type === 'SPECIAL' ? 'bg-fuchsia-600 border-fuchsia-200 text-white shadow-[0_0_14px_rgba(217,70,239,0.85)]' : enemyIntent.type === 'CHARGE' ? 'bg-amber-500 border-amber-100 text-black shadow-[0_0_14px_rgba(251,191,36,0.85)]' : enemyIntent.type === 'PIERCE_CHARGE' ? 'bg-rose-600 border-rose-200 text-white shadow-[0_0_14px_rgba(244,63,94,0.85)]' : enemyIntent.type === 'MOVE' ? 'bg-cyan-600 border-cyan-100 text-white shadow-[0_0_12px_rgba(6,182,212,0.7)]' : enemyIntent.type === 'ROAR' ? 'bg-orange-600 border-orange-100 text-white shadow-[0_0_14px_rgba(249,115,22,0.85)]' : enemyIntent.type === 'REGEN' ? 'bg-emerald-600 border-emerald-100 text-white shadow-[0_0_14px_rgba(16,185,129,0.85)]' : enemyIntent.type === 'WAIT' ? 'bg-slate-600 border-slate-200 text-white shadow-[0_2px_10px_rgba(0,0,0,0.9)]' : enemyIntent.type === 'CONFUSED' ? 'bg-violet-600 border-violet-100 text-white shadow-[0_0_14px_rgba(139,92,246,0.85)]' : 'bg-red-600 border-red-100 text-white shadow-[0_0_14px_rgba(239,68,68,0.85)]';
     const noticeAnim = enemyIntent.type === 'REGEN' ? 'noticeHeal 1400ms ease-in-out infinite' : enemyIntent.type === 'ROAR' ? 'noticeShout 900ms ease-in-out infinite' : enemyIntent.type === 'CHARGE' ? 'noticeCharge 1100ms ease-in-out infinite' : enemyIntent.type === 'MOVE' || enemyIntent.type === 'WAIT' ? 'noticeCalm 1600ms ease-in-out infinite' : 'noticeHit 800ms ease-in-out infinite';
+    const noticeVoid = enemyIntent.type !== 'WAIT' && enemyIntent.type !== 'CONFUSED' ? plannedVoidCard() : null;
     return React.createElement("div", {
       "data-enemy-notice": enemyIntent.notice,
       "data-enemy-notice-anim": noticeAnim.split(' ')[0],
@@ -100050,8 +100085,11 @@ function BattleScreen({
       },
       className: "leading-none shrink-0"
     }, cardIconNode(enemyIntent.icon, 12)), React.createElement("span", {
-      className: "truncate"
-    }, enemyIntent.notice, "！"));
+      className: `truncate${noticeVoid ? ' line-through decoration-2 [@media(max-height:640px)]:hidden' : ''}`
+    }, enemyIntent.notice, "！"), noticeVoid ? React.createElement("span", {
+      "data-enemy-notice-voided": true,
+      className: "shrink-0 rounded-full bg-sky-950 px-1 text-[10px] text-sky-200 no-underline"
+    }, plannedVoidShort(noticeVoid.name || noticeVoid.baseName || 'あつの挑発'), "で無効") : null);
   };
   return React.createElement("div", {
     className: "flex-1 flex flex-col h-full relative",
@@ -100092,7 +100130,7 @@ function BattleScreen({
     className: "h-[5%] min-h-[40px] shrink-0 bg-slate-900 px-1.5 flex items-center border-b border-white/5 z-[6500] overflow-hidden"
   }, React.createElement("div", {
     className: `flex flex-1 min-w-0 items-center gap-0.5 overflow-hidden${battleTutorialSpotClass('waveInfo')}`
-  }, debugBattle && React.createElement("span", {
+  }, debugBattle && !isRaidJackMode(runMode) && React.createElement("span", {
     className: "text-[7px] font-black text-fuchsia-300 border border-fuchsia-500/40 rounded px-1 py-0.5 tracking-widest"
   }, "DEBUG"), !isRaidJackMode(runMode) && React.createElement("span", {
     className: `text-[10px] font-black bg-opacity-10 px-1 py-0.5 rounded border tracking-tight whitespace-nowrap ${difficulty === 'Hard' ? 'text-red-400 bg-red-500 border-red-500' : 'text-indigo-400 bg-indigo-500 border-indigo-500'}`
@@ -100681,7 +100719,14 @@ function BattleScreen({
     }, "狙い ", aimedName) : null, enemyIntent.type === 'CONFUSED' ? React.createElement("div", {
       "data-enemy-confused": true,
       className: "mt-0.5 text-[10px] font-bold leading-tight opacity-90"
-    }, "動けない・会心確定") : null, rawDmg > 0 && showPlannedInBubble && plannedText ? React.createElement("div", {
+    }, "動けない・会心確定") : null, rawDmg > 0 && plannedHit.voidedBy ? React.createElement("div", {
+      "data-enemy-intent-voided": plannedHit.voidedBy,
+      className: "mt-1 rounded bg-black/55 px-1 py-1 text-center leading-none [@media(max-height:640px)]:col-start-2 [@media(max-height:640px)]:row-span-3 [@media(max-height:640px)]:row-start-1 [@media(max-height:640px)]:mt-0"
+    }, React.createElement("div", {
+      className: "text-[13px] font-black tabular-nums text-white"
+    }, showPlannedInBubble ? `${plannedHit.raw}→0` : '0'), React.createElement("div", {
+      className: "mt-0.5 truncate text-[10px] font-black text-sky-300"
+    }, plannedVoidShort(plannedHit.voidedBy), "で無効")) : rawDmg > 0 && showPlannedInBubble && plannedText ? React.createElement("div", {
       className: "mt-1 rounded bg-black/55 px-1 py-1 text-center leading-none [@media(max-height:640px)]:col-start-2 [@media(max-height:640px)]:row-span-3 [@media(max-height:640px)]:row-start-1 [@media(max-height:640px)]:mt-0"
     }, React.createElement("div", {
       className: "text-[13px] font-black tabular-nums text-white"
@@ -102113,7 +102158,7 @@ function BattleScreen({
       className: "inline-flex h-[13px] max-w-full min-w-0 items-center gap-0.5 overflow-hidden whitespace-nowrap rounded border border-red-300 bg-red-950 px-1 text-[10px] font-black leading-none text-red-100 shadow"
     }, React.createElement("span", {
       className: "shrink-0"
-    }, "🎯", slotAimHit.taken > 0 ? `-${tacticsAimNum(slotAimHit.taken)}` : ''), slotAimHit.parts.length > 1 ? React.createElement("span", {
+    }, "🎯", slotAimHit.taken > 0 ? `-${tacticsAimNum(slotAimHit.taken)}` : slotAimHit.voidedBy ? '無効' : ''), slotAimHit.parts.length > 1 ? React.createElement("span", {
       className: "min-w-0 truncate text-[7px] font-bold text-red-200/85"
     }, tacticsAimParts(slotAimHit.parts, tacticsAimNum(slotAimHit.taken))) : null))), copyChip, tacticsNewLayout && (() => {
       const last = popups.filter(p => p.slot === i && p.side !== 'enemy').slice(-1)[0];
@@ -102391,7 +102436,7 @@ function BattleScreen({
       "data-tactics-aimed-damage": slotAimHit.taken,
       "data-tactics-aimed-parts": slotAimHit.parts.length > 1 ? slotAimHit.parts.join('・') : undefined,
       className: "ml-auto flex flex-col items-center gap-0.5 rounded border border-red-300 bg-red-950 px-0.5 py-0.5 text-[8px] font-black leading-none text-red-100 shadow-[0_0_8px_rgba(239,68,68,.85)] animate-pulse"
-    }, React.createElement("span", null, "🎯", slotAimHit.taken > 0 ? `-${slotAimHit.taken}` : ''), slotAimHit.parts.length > 1 && React.createElement("span", {
+    }, React.createElement("span", null, "🎯", slotAimHit.taken > 0 ? `-${slotAimHit.taken}` : slotAimHit.voidedBy ? '無効' : ''), slotAimHit.parts.length > 1 && React.createElement("span", {
       className: "text-[7px] font-bold text-red-200/90"
     }, slotAimHit.parts.join('・'))))), !ecoBattleView && hasUniqueSet && React.createElement("div", {
       "data-decoration": true,
@@ -341462,6 +341507,7 @@ function MonsterHeroGame() {
     symphonyEventSeen: Array.isArray(rhythmEventStorySeen) && rhythmEventStorySeen.includes(SYMPHONY_STORY_ID)
   };
   const isEventReplayUnlocked = event => !!(event && event.alwaysUnlocked) || !!EVENT_REPLAY_UNLOCK_FLAGS[event && event.unlockedKey];
+  const isEventReplayOpenable = event => isEventReplayUnlocked(event) || eventReplayEnded(event);
   const chooseAssistant = useCallback(id => {
     const next = normalizeAssistantId(id);
     if (typeof assistantPeerGainSwitch === 'function') assistantPeerGainSwitch(selectedAssistantIdRef.current, next);
@@ -366793,7 +366839,7 @@ function MonsterHeroGame() {
           "data-event-replay-area": area.id,
           className: "pt-1 text-[11px] font-black text-sky-200 [@media(max-height:500px)]:col-span-2"
         }, area.label) : null;
-        const unlocked = isEventReplayUnlocked(event);
+        const unlocked = isEventReplayOpenable(event);
         const date = eventReplayDateText(event);
         const info = EVENT_REPLAY_SONG_STORIES[event.id];
         const song = activeGenre.id === 'song' && info && typeof RHYTHM_SONGS !== 'undefined' ? RHYTHM_SONGS.find(x => x && x.songId === info.songId) : null;
@@ -366903,7 +366949,7 @@ function MonsterHeroGame() {
         "data-event-replay-episodes": true,
         className: "min-h-0 flex-1 overflow-y-auto mh-scroll space-y-2 mb-3 [@media(max-height:500px)]:grid [@media(max-height:500px)]:grid-cols-2 [@media(max-height:500px)]:gap-2 [@media(max-height:500px)]:space-y-0 [@media(max-height:500px)]:content-start [@media(max-height:500px)]:mb-2"
       }, activeGroup.events.map(event => {
-        const eventUnlocked = isEventReplayUnlocked(event);
+        const eventUnlocked = isEventReplayOpenable(event);
         if (!eventUnlocked) {
           return React.createElement("div", {
             key: event.id,
@@ -369485,7 +369531,7 @@ function MonsterHeroGame() {
         const series = parts.serial ? allEv.filter(ev => ev.group === event.group && eventReplayReleased(ev) && storyEpisodeTitleParts(ev.title).serial && storyEpisodeTitleParts(ev.title).series === parts.series).sort((a, b) => String(a.date || '').localeCompare(String(b.date || ''))) : [];
         const nextEv = parts.serial && !parts.final ? series[series.findIndex(ev => ev.id === event.id) + 1] || null : null;
         const nextParts = nextEv ? storyEpisodeTitleParts(nextEv.title) : null;
-        const nextPlay = !!(nextEv && !eventReplay.live && !eventReplay.debug && isEventReplayUnlocked(nextEv));
+        const nextPlay = !!(nextEv && !eventReplay.live && !eventReplay.debug && isEventReplayOpenable(nextEv));
         if (nextParts && nextParts.final && series.filter(ev => storyEpisodeTitleParts(ev.title).final).length > 1) nextParts.sub = '';
         const nextAt = nextEv ? storyJstMs(nextEv.date) : NaN;
         const now = Date.now();

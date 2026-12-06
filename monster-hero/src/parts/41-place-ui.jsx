@@ -56,9 +56,12 @@ const PlaceCard = ({ tone = 'stone', art = null, label, sub = null, className = 
 // 神殿の中の画面の頭に置く、神殿の絵の帯。plate を渡すと帯の下の端に石の札(所持・必要な物の1行)を敷く。
 // 横の低い画面では PlaceHero と同じく左の列を埋める
 const TEMPLE_SCENE_SRC = 'images/home/temple-scene.webp';
+// 祭壇だけの神殿の絵(神官・マスコットなし)。モンスターを絵の上に立たせる画面(選んだ後・儀式)はこちら。
+// 前は入口と同じ神官入りの絵で、モンスターの足元が祈る神官と重なっていた(2026-12-06 社長「背景これはあってる？」→「祭壇だけの背景に」・台帳 r1206-030 追記2)
+const TEMPLE_ALTAR_SRC = 'images/home/temple-altar.webp';
 // mon を渡すと、帯の左に選んだモンスターを立たせ、札は右へ寄せる(選んだ後の画面。低い画面では絵ごと外れて札だけになる)
 const TempleBand = ({ plate = null, mon = null }) => (
-  <PlaceHero src={TEMPLE_SCENE_SRC} pos="50% 45%" className={`band${mon ? ' has-mon' : ''} w-full max-w-md mx-auto`} data-temple-hero>
+  <PlaceHero src={mon ? TEMPLE_ALTAR_SRC : TEMPLE_SCENE_SRC} pos="50% 45%" className={`band${mon ? ' has-mon' : ''} w-full max-w-md mx-auto`} data-temple-hero>
     {mon ? <span className="mhp-band-mon" aria-hidden="true">{mon}</span> : null}
     {plate ? <div className="mhp-hero-plate">{plate}</div> : null}
   </PlaceHero>
@@ -68,7 +71,7 @@ const TempleBand = ({ plate = null, mon = null }) => (
 // tall / xl = 高い縦の画面だけ舞台を伸ばす(下の中身が短い画面で、空きを主役の大きさに変える)
 // pair = 2体を並べる(合体の確認)。<span className="main">…</span><span className="sub">…</span> を渡す
 const TempleStage = ({ mon = null, pair = null, plate = null, tall = false, xl = false, ...rest }) => (
-  <PlaceHero src={TEMPLE_SCENE_SRC} pos="50% 70%" className={`stage${xl ? ' xl' : tall ? ' tall' : ''} w-full max-w-md mx-auto`} data-temple-hero {...rest}>
+  <PlaceHero src={TEMPLE_ALTAR_SRC} pos="50% 70%" className={`stage${xl ? ' xl' : tall ? ' tall' : ''} w-full max-w-md mx-auto`} data-temple-hero {...rest}>
     {mon ? <span className="mhp-stage-mon" aria-hidden="true">{mon}</span> : null}
     {pair ? <span className="mhp-stage-mon pair" aria-hidden="true">{pair}</span> : null}
     {plate ? <div className="mhp-hero-plate">{plate}</div> : null}

@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: 6fc26e31e8f67c71
+// generated-sha256: 1e312563b1ad6122
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -532,6 +532,22 @@ const EVENT_REPLAY_RELEASE_FLAGS = Object.freeze({
   get raidXmas() { return typeof RELEASE_FLAGS !== 'undefined' && RELEASE_FLAGS.raidXmas === true; },
 });
 const eventReplayReleased = (event) => !event?.releaseFlag || EVENT_REPLAY_RELEASE_FLAGS[event.releaseFlag] === true;
+// 期間が終わったイベントのお話は、見ていなくても回想から誰でも読める(台帳 r1206-031 追記2・社長「終わったら誰でも」)。
+//   期間中は今までどおり、見た人だけ。ここで足すのは「読める」だけで、見た印(保存)は書き換えない・報酬もない・「見たお話 n/m」の数え方も変えない
+//   終わりの時刻は data/rhythm-event.js の各イベントの endAt と同じ(ジャック 11/1 4:00・クリスマス 12/31 4:00・交響祭 9/21 4:00・ゲリラ杯 9/14 5:00)
+const EVENT_REPLAY_END_AT = [
+  [/^raid_jack_/, '2026-11-01T04:00:00+09:00'],
+  [/^(xmas_story_|raid_xmas_)/, '2026-12-31T04:00:00+09:00'],
+  [/^symphony_2026_09_17/, '2026-09-21T04:00:00+09:00'],
+  [/^monbeat_cup_2026_09/, '2026-09-14T05:00:00+09:00'],
+];
+const eventReplayEnded = (event, now = Date.now()) => {
+  try {
+    const id = String(event?.id || '');
+    const hit = EVENT_REPLAY_END_AT.find(([re]) => re.test(id));
+    return !!hit && now >= Date.parse(hit[1]);
+  } catch (e) { return false; }
+};
 // 画面に並べるイベント回想。3か所(プロフィール・回想一覧・再生)が同じ並びを見るための唯一の入口
 // ★日付(date)の新しい順に並べる(2026-09-24・ユーザー指示「日付でも管理されるようにして」)。
 //   日付の無い・壊れた項目はいちばん下へ。同じ日時どうしは書いた順のまま(sort は安定)
@@ -11366,6 +11382,8 @@ const XMAS_COSTUME_START_AT = '2026-11-28T10:00:00+09:00';
 // クリスマスのレイド(r1119-172)の開始時刻。35-raid-xmas.jsx の RAID_XMAS_EVENT.startAt と同じ値(食い違いは tools/battle/raid-xmas-check.js が見る)。
 //   RELEASE_FLAGS.raidXmas はこの時刻まで偽を返す(見るたびに数え直す)。入口・HOMEのボス・ヘルプ・更新履歴はこれを見る
 const RAID_XMAS_START_AT = '2026-11-28T10:00:00+09:00';
+// クリスマスイベントの終わり(12/31 3:59 まで・4:00 から終了)。RELEASE_FLAGS.xmasEnded が見る。ヘルプのクリスマスの説明は、この時刻から自動で隠す(本文は消さない・台帳 r1206-031 追記1)
+const RAID_XMAS_END_AT = '2026-12-31T04:00:00+09:00';
 // 新曲「Battle #5」の解禁の時刻(2026-11-27 社長の決定・台帳 r1126-064。クリスマスイベントの開幕と同じ)。RELEASE_FLAGS.battle5 が見る。
 // 曲の公開(data/rhythm-mode.js の RHYTHM_SONG_RELEASE_AT)・BGM の一覧(13-bgm の BGM_TRACK_LISTED_FROM)も同じ時刻
 const BATTLE5_RELEASE_AT = '2026-11-28T10:00:00+09:00';
@@ -11546,7 +11564,7 @@ const RELEASE_FLAGS = { speciesChallenge: SPECIES_CHALLENGE_PUBLIC_RELEASE, tact
   tacticsExSkills: (TACTICS_MODE_PUBLIC_RELEASE || TACTICS_BETA_PRO_RELEASE) && TACTICS_EX_SKILLS_RELEASE, rhythmMode:RHYTHM_MODE_PUBLIC_RELEASE, get rhythmGrandOpen() { try { return RHYTHM_GRAND_OPEN_RELEASE === true && Date.now() >= Date.parse(RHYTHM_GRAND_OPEN_START_AT); } catch (e) { return false; } },
   // クリスマスイベントのモンヒロビート5倍(data/rhythm-event.js の xmas_2026・台帳 r1119-172 追記・追跡 r1125-044)の期間だけ真。
   // ヘルプの説明を開始の 11/30 0:00 まで出さず(イベントの開幕 11/28 10:00 より遅い・r1126-063)、12/31 4:00 に下げる。見るたびに数え直す(読み込み時に決めない)
-  get rhythmXmasBoost() { try { const c = typeof rhythmEventPointCampaignAt === 'function' ? rhythmEventPointCampaignAt(Date.now()) : null; return !!c && c.id === 'xmas_2026'; } catch (e) { return false; } }, rhythmGrandOpenTeaser:RHYTHM_GRAND_OPEN_TEASER_RELEASE, rhythmMulti:RHYTHM_MULTI_PUBLIC_RELEASE, friends:FRIENDS_PUBLIC_RELEASE, raidJackRhythm: RAID_JACK_RHYTHM_PUBLIC_RELEASE, get raidJack() { try { return RAID_JACK_PUBLIC_RELEASE === true && Date.now() >= Date.parse(RAID_JACK_START_AT); } catch (e) { return false; } }, get raidJackLive() { try { return RAID_JACK_PUBLIC_RELEASE === true && Date.now() >= Date.parse(RAID_JACK_START_AT) && Date.now() < Date.parse(RAID_JACK_END_AT); } catch (e) { return false; } }, get xmasBattleBonus() { try { return typeof xmasBattleBonusRateAt === 'function' && xmasBattleBonusRateAt(Date.now()) > 1; } catch (e) { return false; } }, get raidXmas() { try { return Date.now() >= Date.parse(RAID_XMAS_START_AT); } catch (e) { return false; } }, get xmasStoryPrologue() { try { return Date.now() >= Date.parse(XMAS_STORY_PROLOGUE_OPEN_AT); } catch (e) { return false; } }, get xmasCostume() { try { return Date.now() >= Date.parse(XMAS_COSTUME_START_AT); } catch (e) { return false; } }, get cardXmasBonus() { try { return typeof cardEventBonusOn === 'function' && cardEventBonusOn() === true; } catch (e) { return false; } }, quickRhythmLink:QUICK_RHYTHM_LINK_PUBLIC_RELEASE, rhythmCanvasNotes:RHYTHM_CANVAS_NOTES_PUBLIC_RELEASE, rhythmTotalRanking:RHYTHM_TOTAL_RANKING_PUBLIC_RELEASE, rhythmWeeklyRanking:RHYTHM_WEEKLY_RANKING_PUBLIC_RELEASE, rhythmEventPoints:RHYTHM_EVENT_POINTS_PUBLIC_RELEASE };
+  get rhythmXmasBoost() { try { const c = typeof rhythmEventPointCampaignAt === 'function' ? rhythmEventPointCampaignAt(Date.now()) : null; return !!c && c.id === 'xmas_2026'; } catch (e) { return false; } }, rhythmGrandOpenTeaser:RHYTHM_GRAND_OPEN_TEASER_RELEASE, rhythmMulti:RHYTHM_MULTI_PUBLIC_RELEASE, friends:FRIENDS_PUBLIC_RELEASE, raidJackRhythm: RAID_JACK_RHYTHM_PUBLIC_RELEASE, get raidJack() { try { return RAID_JACK_PUBLIC_RELEASE === true && Date.now() >= Date.parse(RAID_JACK_START_AT); } catch (e) { return false; } }, get raidJackLive() { try { return RAID_JACK_PUBLIC_RELEASE === true && Date.now() >= Date.parse(RAID_JACK_START_AT) && Date.now() < Date.parse(RAID_JACK_END_AT); } catch (e) { return false; } }, get xmasBattleBonus() { try { return typeof xmasBattleBonusRateAt === 'function' && xmasBattleBonusRateAt(Date.now()) > 1; } catch (e) { return false; } }, get raidXmas() { try { return Date.now() >= Date.parse(RAID_XMAS_START_AT); } catch (e) { return false; } }, get xmasEnded() { try { return Date.now() >= Date.parse(RAID_XMAS_END_AT); } catch (e) { return false; } }, get xmasStoryPrologue() { try { return Date.now() >= Date.parse(XMAS_STORY_PROLOGUE_OPEN_AT); } catch (e) { return false; } }, get xmasCostume() { try { return Date.now() >= Date.parse(XMAS_COSTUME_START_AT); } catch (e) { return false; } }, get cardXmasBonus() { try { return typeof cardEventBonusOn === 'function' && cardEventBonusOn() === true; } catch (e) { return false; } }, quickRhythmLink:QUICK_RHYTHM_LINK_PUBLIC_RELEASE, rhythmCanvasNotes:RHYTHM_CANVAS_NOTES_PUBLIC_RELEASE, rhythmTotalRanking:RHYTHM_TOTAL_RANKING_PUBLIC_RELEASE, rhythmWeeklyRanking:RHYTHM_WEEKLY_RANKING_PUBLIC_RELEASE, rhythmEventPoints:RHYTHM_EVENT_POINTS_PUBLIC_RELEASE };
 // releaseFlag = そのフラグが立つまで出さない。unreleasedFlag = そのフラグが立ったら出さない。
 // 逆向きの名札が要るのは「準備中です」の案内で、公開したあとも残っていると
 // 遊べているのに準備中の項目が並ぶ(ヘルプのモンヒロビートで実際にそうなっていた・2026-09-06)。
@@ -44883,9 +44901,12 @@ const PlaceCard = ({ tone = 'stone', art = null, label, sub = null, className = 
 // 神殿の中の画面の頭に置く、神殿の絵の帯。plate を渡すと帯の下の端に石の札(所持・必要な物の1行)を敷く。
 // 横の低い画面では PlaceHero と同じく左の列を埋める
 const TEMPLE_SCENE_SRC = 'images/home/temple-scene.webp';
+// 祭壇だけの神殿の絵(神官・マスコットなし)。モンスターを絵の上に立たせる画面(選んだ後・儀式)はこちら。
+// 前は入口と同じ神官入りの絵で、モンスターの足元が祈る神官と重なっていた(2026-12-06 社長「背景これはあってる？」→「祭壇だけの背景に」・台帳 r1206-030 追記2)
+const TEMPLE_ALTAR_SRC = 'images/home/temple-altar.webp';
 // mon を渡すと、帯の左に選んだモンスターを立たせ、札は右へ寄せる(選んだ後の画面。低い画面では絵ごと外れて札だけになる)
 const TempleBand = ({ plate = null, mon = null }) => (
-  <PlaceHero src={TEMPLE_SCENE_SRC} pos="50% 45%" className={`band${mon ? ' has-mon' : ''} w-full max-w-md mx-auto`} data-temple-hero>
+  <PlaceHero src={mon ? TEMPLE_ALTAR_SRC : TEMPLE_SCENE_SRC} pos="50% 45%" className={`band${mon ? ' has-mon' : ''} w-full max-w-md mx-auto`} data-temple-hero>
     {mon ? <span className="mhp-band-mon" aria-hidden="true">{mon}</span> : null}
     {plate ? <div className="mhp-hero-plate">{plate}</div> : null}
   </PlaceHero>
@@ -44895,7 +44916,7 @@ const TempleBand = ({ plate = null, mon = null }) => (
 // tall / xl = 高い縦の画面だけ舞台を伸ばす(下の中身が短い画面で、空きを主役の大きさに変える)
 // pair = 2体を並べる(合体の確認)。<span className="main">…</span><span className="sub">…</span> を渡す
 const TempleStage = ({ mon = null, pair = null, plate = null, tall = false, xl = false, ...rest }) => (
-  <PlaceHero src={TEMPLE_SCENE_SRC} pos="50% 70%" className={`stage${xl ? ' xl' : tall ? ' tall' : ''} w-full max-w-md mx-auto`} data-temple-hero {...rest}>
+  <PlaceHero src={TEMPLE_ALTAR_SRC} pos="50% 70%" className={`stage${xl ? ' xl' : tall ? ' tall' : ''} w-full max-w-md mx-auto`} data-temple-hero {...rest}>
     {mon ? <span className="mhp-stage-mon" aria-hidden="true">{mon}</span> : null}
     {pair ? <span className="mhp-stage-mon pair" aria-hidden="true">{pair}</span> : null}
     {plate ? <div className="mhp-hero-plate">{plate}</div> : null}
@@ -51207,7 +51228,7 @@ const cost=regenerationUsed?REGENERATION_COST:0;const selectedBase=regenerationS
 return <div data-mh-screen className={SCREEN_SHELL_CLASS}>
   <ScreenHead title="再生詳細" accent="text-violet-300" onBack={onBackToBaseSelect} backLabel="ベースモン選択へ戻る" disabled={regenerationProcessing}/>
   <div className={`${SCREEN_LIST_CLASS} space-y-2 pb-3`}>
-    <PlaceHero src={TEMPLE_SCENE_SRC} pos="50% 70%" className="stage w-full max-w-md mx-auto" data-temple-hero>
+    <PlaceHero src={TEMPLE_ALTAR_SRC} pos="50% 70%" className="stage w-full max-w-md mx-auto" data-temple-hero>
       <img className="mhp-hero-mon" src={selectedBase.imgUrl||selectedBase.iconUrl} alt={selectedBase.name} draggable={false}/>
       <div className="mhp-hero-plate"><b>{selectedBase.name}</b></div>
     </PlaceHero>
@@ -58467,6 +58488,13 @@ function BattleScreen({
     });
     return mult;
   };
+  // あつの挑発系の札を選んでいるか(えるびんの見守りと同じく、選んだ時点で予告へ入れる)
+  const plannedVoidCard = () => {
+    for (const idx of selectedCards) { const card = hand[idx]; if (card?.subType === 'stun_atsu') return card; }
+    return null;
+  };
+  // 「あつの怒号」→「怒号」(予告の狭い札に入れる短い呼び名)
+  const plannedVoidShort = (name) => String(name || '').replace(/^あつの/, '') || '挑発';
   const plannedHitFor = (slotIdx) => {
     const none = { taken: 0, parts: [], raw: 0 };
     if (!enemyIntent) return none;
@@ -58475,6 +58503,10 @@ function BattleScreen({
     const planIntent = Array.isArray(tacticsUnits) ? tacticsSweepIntent(enemyIntent, tacticsUnits, enemyDist) : enemyIntent;
     const raw = getIncomingDamageBeforeTurnReduction(planIntent, slotIdx);
     if (!(raw > 0)) return none;
+    // あつの挑発・暴言・怒号(stun_atsu)を選んでいれば、敵の番は種類に関係なく(貫通撃・必殺技も)「無効化！」で止まる
+    //   (実処理 handleEnemyTurn の invincible の枝)。予告も0にして、止める札の名前を返す(2026-12-07 試遊の照合 r1207-002)
+    const voidCard = plannedVoidCard();
+    if (voidCard) return { taken: 0, parts: [], raw, voidedBy: voidCard.name || voidCard.baseName || 'あつの挑発' };
     let hits = enemyIntent.variant === 'rush' ? Math.max(1, Math.floor(Number(enemyIntent.hits) || 1)) : 1;
     let guard = 0, guardHits = 1;
     // ★タクティクスは枠ごと。構えていない子も、全体ガードなら丈夫さぶんが付く。
@@ -58554,6 +58586,8 @@ function BattleScreen({
       :enemyIntent.type==='CHARGE'?'noticeCharge 1100ms ease-in-out infinite'
       :(enemyIntent.type==='MOVE'||enemyIntent.type==='WAIT')?'noticeCalm 1600ms ease-in-out infinite'
       :'noticeHit 800ms ease-in-out infinite';
+    // あつの挑発系を選んでいれば、様子見・乱心以外の行動は止まる(実処理の invincible の枝)。札の字を消し線にして「怒号で無効」を添える
+    const noticeVoid=enemyIntent.type!=='WAIT'&&enemyIntent.type!=='CONFUSED'?plannedVoidCard():null;
     return (
       <div data-enemy-notice={enemyIntent.notice} data-enemy-notice-anim={noticeAnim.split(' ')[0]}
         className={`max-w-[170px] truncate rounded-2xl border-2 px-2 py-0.5 font-black leading-tight flex items-center gap-1 ${noticeTone}`}
@@ -58561,7 +58595,8 @@ function BattleScreen({
         {/* ★icon は必ず cardIconNode を通す。絵文字ならそのまま、画像なら <img> になる。
             素で置くと、あとで画像のアイコンを足したときに文字列がそのまま出る */}
         <span style={{fontSize:'12px'}} className="leading-none shrink-0">{cardIconNode(enemyIntent.icon,12)}</span>
-        <span className="truncate">{enemyIntent.notice}！</span>
+        <span className={`truncate${noticeVoid?' line-through decoration-2 [@media(max-height:640px)]:hidden':''}`}>{enemyIntent.notice}！</span>
+        {noticeVoid?<span data-enemy-notice-voided className="shrink-0 rounded-full bg-sky-950 px-1 text-[10px] text-sky-200 no-underline">{plannedVoidShort(noticeVoid.name||noticeVoid.baseName||'あつの挑発')}で無効</span>:null}
       </div>);
   };
   return (
@@ -58597,7 +58632,7 @@ function BattleScreen({
           ].join(',')}}/>
         {liteBattleView&&<div data-lite-eco-dimmer className="absolute inset-0 bg-black/20 pointer-events-none" style={{zIndex:89999}} aria-hidden="true"/>}
         <header data-battle-header className="h-[5%] min-h-[40px] shrink-0 bg-slate-900 px-1.5 flex items-center border-b border-white/5 z-[6500] overflow-hidden">
-          <div className={`flex flex-1 min-w-0 items-center gap-0.5 overflow-hidden${battleTutorialSpotClass('waveInfo')}`}>{debugBattle&&<span className="text-[7px] font-black text-fuchsia-300 border border-fuchsia-500/40 rounded px-1 py-0.5 tracking-widest">DEBUG</span>}{!isRaidJackMode(runMode)&&<span className={`text-[10px] font-black bg-opacity-10 px-1 py-0.5 rounded border tracking-tight whitespace-nowrap ${difficulty==='Hard'?'text-red-400 bg-red-500 border-red-500':'text-indigo-400 bg-indigo-500 border-indigo-500'}`}>WAVE {wave}/10</span>}{/* 狭い幅ではモード名だけを縮め、ターン・スコアと右側の操作領域は動かさない。389以下は「…」で切らず「/」のあとで2行に(320 で「Beg…」。2026-10-27 ジン)。
+          <div className={`flex flex-1 min-w-0 items-center gap-0.5 overflow-hidden${battleTutorialSpotClass('waveInfo')}`}>{debugBattle&&!isRaidJackMode(runMode)&&<span className="text-[7px] font-black text-fuchsia-300 border border-fuchsia-500/40 rounded px-1 py-0.5 tracking-widest">DEBUG</span>}{!isRaidJackMode(runMode)&&<span className={`text-[10px] font-black bg-opacity-10 px-1 py-0.5 rounded border tracking-tight whitespace-nowrap ${difficulty==='Hard'?'text-red-400 bg-red-500 border-red-500':'text-indigo-400 bg-indigo-500 border-indigo-500'}`}>WAVE {wave}/10</span>}{/* 狭い幅ではモード名だけを縮め、ターン・スコアと右側の操作領域は動かさない。389以下は「…」で切らず「/」のあとで2行に(320 で「Beg…」。2026-10-27 ジン)。
               WAVE を 10px にした(API 総点検③ r1123-006)ので、横の小さい画面(左の列が約330px)も同じく2行に */}<span className="min-w-0 overflow-hidden text-ellipsis text-[10px] font-black px-1 py-0.5 rounded border whitespace-nowrap max-[389px]:px-0.5 max-[389px]:tracking-[-0.04em] max-[389px]:whitespace-normal max-[389px]:leading-tight [@media(orientation:landscape)_and_(max-height:520px)_and_(max-width:700px)]:whitespace-normal [@media(orientation:landscape)_and_(max-height:520px)_and_(max-width:700px)]:leading-tight" style={{color:battleModeInfo(runMode).color,borderColor:`${battleModeInfo(runMode).color}66`,backgroundColor:'rgba(0,0,0,.35)'}}>{extremeRun?<><span className="whitespace-nowrap">極限チャレンジ</span> / <span className="whitespace-nowrap">{extremeDifficulty}</span></>:isRaidJackMode(runMode)?<span className="whitespace-nowrap">{battleModeInfo(runMode).short}</span>:<><span className="whitespace-nowrap">{battleModeInfo(runMode).short}</span> / <span className="whitespace-nowrap">{QUICK_DIFFICULTY_SETTINGS[safeDifficulty]?.label||safeDifficulty}</span></>}</span></div>
           <div data-battle-metrics className="shrink-0 flex items-center gap-1 px-1 leading-none">
             <div data-battle-turn className="flex flex-col items-center justify-center whitespace-nowrap font-black text-blue-400"><span className="flex items-center gap-0.5 text-[10px] tracking-wide"><Timer size={7}/>TURN</span><span className="mt-0.5 text-[10px] font-mono">{turnCount}/20</span></div>
@@ -58877,7 +58912,13 @@ function BattleScreen({
                 <div className="mt-0.5 text-[13px] [@media(max-height:640px)]:text-[11px] font-black leading-tight text-white [@media(max-height:640px)]:col-start-1 [@media(max-height:640px)]:min-w-0 [@media(max-height:640px)]:overflow-hidden [@media(max-height:640px)]:whitespace-nowrap [@media(max-height:640px)]:[container-type:inline-size]"><span className="block [@media(max-height:640px)]:[font-size:var(--mh-intent-fit)]" style={{'--mh-intent-fit':`min(11px, calc(100cqw / ${[...String(intentTitle||'')].length+0.3}))`}}>{intentTitle}</span></div>
                 {aimedName?<div className="mt-0.5 truncate text-[10px] font-bold leading-tight text-white/90 [@media(max-height:640px)]:col-start-1">狙い {aimedName}</div>:null}
                 {enemyIntent.type==='CONFUSED'?<div data-enemy-confused className="mt-0.5 text-[10px] font-bold leading-tight opacity-90">動けない・会心確定</div>:null}
-                {rawDmg>0&&showPlannedInBubble&&plannedText?(
+                {/* あつの挑発系を選んだ: 敵の番は止まるので「325→0」と止める札の名前(全体攻撃は全員0なので吹き出しに出してよい) */}
+                {rawDmg>0&&plannedHit.voidedBy?(
+                  <div data-enemy-intent-voided={plannedHit.voidedBy} className="mt-1 rounded bg-black/55 px-1 py-1 text-center leading-none [@media(max-height:640px)]:col-start-2 [@media(max-height:640px)]:row-span-3 [@media(max-height:640px)]:row-start-1 [@media(max-height:640px)]:mt-0">
+                    <div className="text-[13px] font-black tabular-nums text-white">{showPlannedInBubble?`${plannedHit.raw}→0`:'0'}</div>
+                    <div className="mt-0.5 truncate text-[10px] font-black text-sky-300">{plannedVoidShort(plannedHit.voidedBy)}で無効</div>
+                  </div>
+                ):rawDmg>0&&showPlannedInBubble&&plannedText?(
                   <div className="mt-1 rounded bg-black/55 px-1 py-1 text-center leading-none [@media(max-height:640px)]:col-start-2 [@media(max-height:640px)]:row-span-3 [@media(max-height:640px)]:row-start-1 [@media(max-height:640px)]:mt-0">
                     <div className="text-[13px] font-black tabular-nums text-white">{plannedTotalText}</div>
                     {plannedHit.parts.length>1?<div className="mt-0.5 text-[10px] font-bold tabular-nums text-white/80">{plannedText}</div>:null}
@@ -59790,7 +59831,7 @@ function BattleScreen({
                 {tacticsNewLayout&&(previewDmg>0||previewGuard>0||copySlotDmg>0||slotAimHit||hateFlame)&&(<div data-tactics-slot-top-row className="absolute left-1 right-1.5 top-[20px] z-[63] flex h-[13px] items-center gap-1 pointer-events-none">
                   {hateFlame}
                   {(previewDmg>0||previewGuard>0||copySlotDmg>0)&&<div data-tactics-image-previews className="flex shrink-0 items-center gap-0.5">{previewDmg>0&&<DamagePreviewChip dmg={previewDmg} pending={isPendingPreview} halved={isPendingHalved} data-tactics-damage-preview={previewDmg}/>}{copySlotDmg>0&&<DamagePreviewChip dmg={copySlotDmg} data-ai-copy-damage-preview={copySlotDmg}/>}{previewGuard>0&&<span data-tactics-guard-preview={previewGuard} className="rounded bg-emerald-600 px-1 py-0.5 text-[8px] font-black leading-none text-white shadow ring-1 ring-emerald-200">{isPendingGuardHalved?'½':''}守{previewGuard}</span>}</div>}
-                  <div className="flex min-w-0 flex-1 justify-end">{slotAimHit&&<span data-tactics-aimed-damage={slotAimHit.taken} data-tactics-aimed-parts={slotAimHit.parts.length>1?slotAimHit.parts.join('/'):undefined} className="inline-flex h-[13px] max-w-full min-w-0 items-center gap-0.5 overflow-hidden whitespace-nowrap rounded border border-red-300 bg-red-950 px-1 text-[10px] font-black leading-none text-red-100 shadow"><span className="shrink-0">🎯{slotAimHit.taken>0?`-${tacticsAimNum(slotAimHit.taken)}`:''}</span>{slotAimHit.parts.length>1?<span className="min-w-0 truncate text-[7px] font-bold text-red-200/85">{tacticsAimParts(slotAimHit.parts,tacticsAimNum(slotAimHit.taken))}</span>:null}</span>}</div>
+                  <div className="flex min-w-0 flex-1 justify-end">{slotAimHit&&<span data-tactics-aimed-damage={slotAimHit.taken} data-tactics-aimed-parts={slotAimHit.parts.length>1?slotAimHit.parts.join('/'):undefined} className="inline-flex h-[13px] max-w-full min-w-0 items-center gap-0.5 overflow-hidden whitespace-nowrap rounded border border-red-300 bg-red-950 px-1 text-[10px] font-black leading-none text-red-100 shadow"><span className="shrink-0">🎯{slotAimHit.taken>0?`-${tacticsAimNum(slotAimHit.taken)}`:slotAimHit.voidedBy?'無効':''}</span>{slotAimHit.parts.length>1?<span className="min-w-0 truncate text-[7px] font-bold text-red-200/85">{tacticsAimParts(slotAimHit.parts,tacticsAimNum(slotAimHit.taken))}</span>:null}</span>}</div>
                 </div>)}
                 {copyChip}
                 {/* 効果の光。吹き出しが出るたびに key が変わるので、同じ効果が続いても毎回光り直す。
@@ -59951,7 +59992,7 @@ function BattleScreen({
                             className="rounded bg-emerald-500 px-0.5 py-0.5 text-[8px] font-black leading-none text-black shadow ring-1 ring-emerald-100">{isPendingGuardHalved?'½':''}守{previewGuard}</div>)}
                           {previewDmg>0&&<DamagePreviewChip as="div" tight dmg={previewDmg} pending={isPendingPreview} halved={isPendingHalved} soulPct={previewSoulPct} data-tactics-damage-preview={previewDmg}/>}
                           {slotAimHit&&(<div data-tactics-aimed-damage={slotAimHit.taken} data-tactics-aimed-parts={slotAimHit.parts.length>1?slotAimHit.parts.join('・'):undefined}
-                            className="ml-auto flex flex-col items-center gap-0.5 rounded border border-red-300 bg-red-950 px-0.5 py-0.5 text-[8px] font-black leading-none text-red-100 shadow-[0_0_8px_rgba(239,68,68,.85)] animate-pulse"><span>🎯{slotAimHit.taken>0?`-${slotAimHit.taken}`:''}</span>{slotAimHit.parts.length>1&&<span className="text-[7px] font-bold text-red-200/90">{slotAimHit.parts.join('・')}</span>}</div>)}
+                            className="ml-auto flex flex-col items-center gap-0.5 rounded border border-red-300 bg-red-950 px-0.5 py-0.5 text-[8px] font-black leading-none text-red-100 shadow-[0_0_8px_rgba(239,68,68,.85)] animate-pulse"><span>🎯{slotAimHit.taken>0?`-${slotAimHit.taken}`:slotAimHit.voidedBy?'無効':''}</span>{slotAimHit.parts.length>1&&<span className="text-[7px] font-bold text-red-200/90">{slotAimHit.parts.join('・')}</span>}</div>)}
                         </div>
                       )}
                     </div>
@@ -162083,6 +162124,8 @@ function MonsterHeroGame() {
     symphonyEventSeen: Array.isArray(rhythmEventStorySeen) && rhythmEventStorySeen.includes(SYMPHONY_STORY_ID) };
   // alwaysUnlocked のイベントは、本編でまだ見ていなくても回想から見られる
   const isEventReplayUnlocked = (event) => !!(event && event.alwaysUnlocked) || !!EVENT_REPLAY_UNLOCK_FLAGS[event && event.unlockedKey];
+  // 回想を開ける(見た印がある、または期間が終わっている)。数え方(見たお話 n/m)は isEventReplayUnlocked のまま
+  const isEventReplayOpenable = (event) => isEventReplayUnlocked(event) || eventReplayEnded(event);
   // 助手を切り替える。仲良し度も呼び方も助手ごとに分けてあるので、切り替えても何も失われない
   const chooseAssistant = useCallback((id) => {
     const next = normalizeAssistantId(id);
@@ -177236,7 +177279,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
                       const area=activeGenre.id==='play'?eventReplayPlayAreaOf(event):null;
                       const prevArea=activeGenre.id==='play'&&index>0?eventReplayPlayAreaOf(activeGenre.events[index-1]):null;
                       const head=area&&(!prevArea||prevArea.id!==area.id)?<p key={`h-${event.id}`} data-event-replay-area={area.id} className="pt-1 text-[11px] font-black text-sky-200 [@media(max-height:500px)]:col-span-2">{area.label}</p>:null;
-                      const unlocked=isEventReplayUnlocked(event);
+                      const unlocked=isEventReplayOpenable(event);
                       const date=eventReplayDateText(event);
                       const info=EVENT_REPLAY_SONG_STORIES[event.id];
                       const song=activeGenre.id==='song'&&info&&typeof RHYTHM_SONGS!=='undefined'?RHYTHM_SONGS.find(x=>x&&x.songId===info.songId):null;
@@ -177284,7 +177327,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
                   <div className="shrink-0 mb-3 [@media(max-height:500px)]:mb-1.5" aria-hidden="true"/>
                   <div data-event-replay-episodes className="min-h-0 flex-1 overflow-y-auto mh-scroll space-y-2 mb-3 [@media(max-height:500px)]:grid [@media(max-height:500px)]:grid-cols-2 [@media(max-height:500px)]:gap-2 [@media(max-height:500px)]:space-y-0 [@media(max-height:500px)]:content-start [@media(max-height:500px)]:mb-2">
                     {activeGroup.events.map(event=>{
-                      const eventUnlocked=isEventReplayUnlocked(event);
+                      const eventUnlocked=isEventReplayOpenable(event);
                       if(!eventUnlocked){
                         return (
                           <div key={event.id} className="w-full min-h-[56px] rounded-2xl px-3 py-2.5 flex items-center gap-2.5 border border-white/10 bg-slate-950/60 opacity-60">
@@ -178644,7 +178687,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
               .sort((a,b)=>String(a.date||'').localeCompare(String(b.date||''))):[];
             const nextEv=parts.serial&&!parts.final?(series[series.findIndex(ev=>ev.id===event.id)+1]||null):null;
             const nextParts=nextEv?storyEpisodeTitleParts(nextEv.title):null;
-            const nextPlay=!!(nextEv&&!eventReplay.live&&!eventReplay.debug&&isEventReplayUnlocked(nextEv));
+            const nextPlay=!!(nextEv&&!eventReplay.live&&!eventReplay.debug&&isEventReplayOpenable(nextEv));
             // 次が「終章」で、結果で分かれる(終章が2つある)ときは、副題を出さない(どちらになるかを先に見せない)
             if(nextParts&&nextParts.final&&series.filter(ev=>storyEpisodeTitleParts(ev.title).final).length>1) nextParts.sub='';
             const nextAt=nextEv?storyJstMs(nextEv.date):NaN;
