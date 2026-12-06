@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: 1452bd6986c5180d
+// generated-sha256: 286bc4941358870a
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -115091,8 +115091,8 @@ function AssistantLifeVisitTyped({ life, tabs, tab = 'visit', onTab, onBack }) {
     if (typeof albEnabled === 'function' && albEnabled() && typeof albLoad === 'function') void albLoad();
     return () => { alive = false; };
   }, []);
-  const frame = (children, overlay = null) => (
-    <AluFrame title="フレンド" onBack={onBack} tab={tab} onTab={onTab} tabs={tabs} overlay={overlay} data-assistant-life-typed-visit="1">{children}</AluFrame>);
+  const frame = (children, overlay = null, scene = null) => (
+    <AluFrame title="フレンド" onBack={onBack} tab={tab} onTab={onTab} tabs={tabs} overlay={overlay} scene={scene} sceneFill={scene ? 0.3 : 0} data-assistant-life-typed-visit="1">{children}</AluFrame>);
   if (!alfEnabled() || !s.ready || s.mode === 'off') {
     return frame(<div className="alu-card alu-t" data-alf-page="off">{!alfEnabled() || s.mode === 'off' ? '🏘 フレンドの家との行き来は、いまお休み中です。' : '読み込み中…'}</div>);
   }
@@ -115121,86 +115121,112 @@ function AssistantLifeVisitTyped({ life, tabs, tab = 'visit', onTab, onBack }) {
   if (st.back && !st.back.seen) news.push({ k: 'back', pic: faces(st.back.ids.slice(0, 2), 30), text: `${st.back.ids.map(assistantLifeName).join('・')}が帰ってきた`, note: 'おみやげがあるかも', btn: 'おかえり', act: 'back', on: () => openScene('back') });
   else if (st.out) news.push({ k: 'out', pic: faces(st.out.ids.slice(0, 2), 30), text: `${st.out.ids.map(assistantLifeName).join('・')}が${st.out.name}さんの家へ`, note: '遊びに行っています', btn: '様子', act: 'out', on: () => openScene('out') });
   const nb = best && bondOf(best.id);
-  const goSub = !best ? null : nb && nb.next ? `🏠 おなじみ度 あとスタンプ${nb.next.need}個で Lv${nb.lv + 1}` : cameToday(best.id) ? '来てくれたお返しに' : `家に${homeN(best)}人`;
+  const goSub = !best ? '' : nb && nb.next ? `あと${nb.next.need}個でLv${nb.lv + 1}` : cameToday(best.id) ? 'お返しに' : `家に${homeN(best)}人`;
   const lookAll = houses.map(h => assistantLifeFriendCanLook(h.id));
   const goWhy = best ? '' : !houses.length ? 'フレンドが助手ライフを開くと、その人の家を訪ねられます' : lookAll.includes('max') ? '今日はもう3軒訪ねました' : '今日訪ねられる家は、もう全部訪ねました';
   const lastIn = notes.find(n => n.dir === 'in');
   const houseRow = (f) => {
     const can = assistantLifeFriendCanLook(f.id); const b = bondOf(f.id);
-    const sum = [`家に${homeN(f)}人`, f.house.ac1 ? `${ALF_ACT_ICON[f.house.ac1.k] || '✨'} ${f.house.ac1.x}` : ''].filter(Boolean).join(' · ');
+    // 行(束7・r1206-010): 「🚪 訪ねる」「⋯」の白い丸と「🏠 Lv」の札をやめ、顔 + 名前 + 薄い板の行を区切り線で。おなじみ度の Lv は2行目へ(名前が切れにくい)
+    const sum = [can === 'done' ? '今日は訪ねた' : `家に${homeN(f)}人`, b ? `おなじみLv${b.lv}` : ''].filter(Boolean).join('・');
     return (
-      <div key={f.id} data-alf-house={f.id}>
-        <AluRow pic={faces(alfHomeIds(f.house).slice(0, 3))}
-          text={<span className="alu-nw" style={{ display: 'flex', alignItems: 'center', gap: 4, overflow: 'hidden' }}><span style={{ overflow: 'hidden', textOverflow: 'ellipsis' }}>{f.name}さんの家</span>{b ? <span className="alu-chip" data-alb-chip={f.id}>🏠 Lv{b.lv}</span> : null}</span>}
-          note={nw(can === 'done' ? '今日は訪ねた' : sum)}
-          action={<span style={{ display: 'flex', gap: 4, flex: 'none' }}>
-            <AluBtn disabled={can === 'off'} data-alf-act="look" onClick={() => setVisit(f)}>🚪 訪ねる</AluBtn>
-            <AluBtn aria-label="その他" data-alf-act="menu" onClick={() => setMenu(menu === f.id ? null : f.id)} style={{ minWidth: 44, padding: '0 8px' }}>⋯</AluBtn>
-          </span>} />
-        {menu === f.id ? <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: 4 }}><AluBtn data-alf-act="mute" onClick={() => { assistantLifeFriendMute(f.id, true); setMenu(null); }}>来ないようにする</AluBtn></div> : null}
+      <div key={f.id} className="alu-fv-row" data-alf-house={f.id}>
+        {faces(alfHomeIds(f.house).slice(0, 3), 28)}
+        <div style={{ minWidth: 0 }}>
+          <div className="alu-t alu-nw" style={{ overflow: 'hidden', textOverflow: 'ellipsis' }}>{f.name}さん</div>
+          <div className="alu-n alu-nw" style={{ overflow: 'hidden', textOverflow: 'ellipsis' }}>{b ? <span data-alb-chip={f.id}>{sum}</span> : sum}{f.house.ac1 && can !== 'done' ? `・${f.house.ac1.x}` : ''}</div>
+        </div>
+        <span className="acts" style={{ display: 'flex', gap: 4 }}>
+          <PlateButton thin disabled={can === 'off'} data-alf-act="look" style={{ '--pl-edge': '#f9a8d4', '--pl-face': '#4a2340', '--pl-face2': '#3b1a33' }} onClick={() => setVisit(f)}>訪ねる</PlateButton>
+          <PlateButton thin aria-label="その他" data-alf-act="menu" className="fv-more" onClick={() => setMenu(menu === f.id ? null : f.id)}>その他</PlateButton>
+        </span>
+        {menu === f.id ? <div style={{ gridColumn: '1 / -1', display: 'flex', justifyContent: 'flex-end' }}><PlateButton thin data-alf-act="mute" onClick={() => { assistantLifeFriendMute(f.id, true); setMenu(null); }}>来ないようにする</PlateButton></div> : null}
       </div>);
   };
   const card = 'mt-1.5 rounded-2xl border border-amber-300/25 bg-slate-900/85 p-2';
   const sec = 'mt-3 inline-block rounded-full bg-slate-950/85 px-2.5 py-0.5 text-[12px] font-black text-amber-200 shadow';
   const sheetNode = sheet === 'notes' ? (
-    <AluSheet title="✉️ 置き手紙" gain="お礼を返すと、相手のお客さん帳に残る" onClose={() => setSheet(null)}>
+    <AluSheet title="置き手紙" gain="お礼を返すと、相手のお客さん帳に残る" onClose={() => setSheet(null)}>
       <div data-alf-notes><AlfNotesBody s={s} notes={notes} /></div>
     </AluSheet>)
     : sheet === 'guests' ? (
-      <AluSheet title="📖 お客さん帳(この7日)" gain="🏠 おなじみ度(来てくれた日にスタンプ1個)" onClose={() => setSheet(null)}>
+      <AluSheet title="お客さん帳(この7日)" gain="おなじみ度(来てくれた日にスタンプ1個)" onClose={() => setSheet(null)}>
         {typeof AlfGuestBook === 'function' ? <AlfGuestBook s={s} card={card} sec={sec} onVisit={(h) => { setSheet(null); setVisit(h); }} /> : null}
       </AluSheet>)
     : sheet === 'sent' ? (
-      <AluSheet title="📮 残した置き手紙" onClose={() => setSheet(null)}>
+      <AluSheet title="残した置き手紙" onClose={() => setSheet(null)}>
         {typeof AlfSentNotes === 'function' ? <AlfSentNotes s={s} card={card} sec={sec} onVisit={(h) => { setSheet(null); setVisit(h); }} /> : null}
       </AluSheet>)
     : sheet === 'fav' ? (
-      <AluSheet title="🏆 お気に入りの棚" gain="フレンドがあなたの家を訪ねたときに見せる物" onClose={() => setSheet(null)}>
+      <AluSheet title="お気に入りの棚" gain="フレンドがあなたの家を訪ねたときに見せる物" onClose={() => setSheet(null)}>
         {typeof AlfFavEditor === 'function' ? <AlfFavEditor s={s} card={card} sec={sec} /> : null}
       </AluSheet>)
     : sheet === 'settings' ? (
-      <AluSheet title="⚙️ 行き来の設定" onClose={() => setSheet(null)}>
+      <AluSheet title="行き来の設定" onClose={() => setSheet(null)}>
         <div data-alf-settings><AlfSettingsBody s={s} /></div>
       </AluSheet>)
     : sheet === 'help' ? (
-      <AluSheet title="🏘 フレンドの家との行き来" onClose={() => setSheet(null)}>
+      <AluSheet title="フレンドの家との行き来" onClose={() => setSheet(null)}>
         <div className="alu-t" data-alf-intro-text style={{ lineHeight: 1.6 }}>助手たちは、ときどき自分でフレンドの家へ遊びに行きます。フレンドの助手が遊びに来ることもあります。あなたも「🚪 訪ねる」でフレンドの家を見て回れます。</div>
         {bondOn ? <div className="alu-n" data-alf-bond-note style={{ marginTop: 6, lineHeight: 1.6 }}>🏠 おなじみ度は、その人との行き来の記録です。訪ねた家で「話す・部屋を見る・置き手紙」をそろえると、スタンプが1個たまります(1軒につき1日1個)。来てくれた日にも1個たまります。</div> : null}
       </AluSheet>)
     : null;
+  // 場面の絵(束7・r1206-010): 主役の無い画面だったので、訪ねる先の家を絵で見せる(助手ライフの看板の絵 + その家にいる助手の顔)。
+  //   部屋の手本と同じく残りの高さいっぱい(sceneFill)にして、下の空きを絵の大きさに変える。押せない(押すのは下の主ボタン)
+  const sceneHouse = best || houses[0] || null;
+  const sceneNode = (
+    <div data-alf-scene style={{ position: 'relative', width: '100%', height: '100%' }}>
+      <img src="images/home/facility-life.webp" alt="" draggable={false} style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', objectPosition: '50% 40%' }} />
+      {sceneHouse ? (
+        <div className="alf-scene-tag" style={{ position: 'absolute', left: 8, right: 8, bottom: 8, display: 'flex', alignItems: 'center', gap: 8, padding: '6px 10px', borderRadius: 12, background: '#151130e6', border: '1px solid #3b3566' }}>
+          {faces(alfHomeIds(sceneHouse.house).slice(0, 4), 32)}
+          <div style={{ minWidth: 0 }}><div className="alu-t alu-nw" style={{ overflow: 'hidden', textOverflow: 'ellipsis' }}>{sceneHouse.name}さんの家</div><div className="alu-n alu-nw">家に{homeN(sceneHouse)}人</div></div>
+        </div>) : null}
+    </div>);
   const overlay = (<>{sheetNode}<AlfSceneSheet scene={scene} onClose={() => setScene(null)} />{visit ? <AlfFriendHouseView friend={visit} onClose={() => setVisit(null)} /> : null}</>);
   return frame(<>
+    <style>{`.alu-fv-row{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;column-gap:10px;row-gap:6px;padding:8px 0;border-top:1px solid #ffffff14}
+.alu-fv-row .mhg-plate{min-width:64px;padding:0 10px;letter-spacing:0}
+.alu-fv-row .mhg-plate.fv-more{min-width:44px;padding:0 8px;font-size:11px}
+@media (max-width:360px){.alu-fv-row[data-alf-house]{grid-template-columns:auto minmax(0,1fr)}.alu-fv-row[data-alf-house] .acts{grid-column:1/-1;justify-content:flex-end}}
+.alu-fv-more{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.alu-fv-more .mhg-plate{padding:0 6px;letter-spacing:0;font-size:12.5px}
+@media (max-height:640px){.alf-scene-tag{display:none!important}}
+.alu-go-plate .alu-fv-name{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}`}</style>
     {news.length ? (
       <div className="alu-card" data-alf-now style={{ borderLeft: '3px solid #f9a8d4' }}>
-        {news.slice(0, 2).map(x => <div key={x.k} data-alf-now-item={x.act}><AluRow pic={x.pic} text={nw(x.text)} note={nw(x.note)} action={<AluBtn data-alf-act={x.act} onClick={x.on}>{x.btn}</AluBtn>} /></div>)}
+        {news.slice(0, 2).map(x => <div key={x.k} data-alf-now-item={x.act}><AluRow pic={x.pic} text={nw(x.text)} note={nw(x.note)}
+          action={<PlateButton thin data-alf-act={x.act} style={{ '--pl-edge': '#f9a8d4', '--pl-face': '#4a2340', '--pl-face2': '#3b1a33', minWidth: 72, padding: '0 10px' }} onClick={x.on}>{x.btn}</PlateButton>} /></div>)}
       </div>) : null}
-    <AluGo data-assistant-life-visit-go disabled={!best} onClick={() => best && setVisit(best)}>
-      {best ? <span style={{ display: 'block', minWidth: 0 }}>{nw(`🚪 ${best.name}さんの家を訪ねる`)}<span className="alu-t alu-nw" style={{ display: 'block', color: 'inherit' }}>{goSub}</span></span> : '🚪 訪ねる'}
-    </AluGo>
+    {/* 主ボタン(束7): 桃→橙の丸い帯 + 🚪🏠 をやめ、厚い桃の板1つ。おなじみ度は注で */}
+    <PlateButton tone="pink" wide className="alu-go-plate" style={{ flex: 'none' }} data-alu-go data-assistant-life-visit-go disabled={!best} gain={goSub} onClick={() => best && setVisit(best)}>
+      {best ? <span className="alu-fv-name" style={{ display: 'block' }}>{`${best.name}さんの家を訪ねる`}</span> : '訪ねる'}
+    </PlateButton>
     {goWhy ? <div className="alu-n" style={{ marginTop: -4 }} data-assistant-life-visit-why>{goWhy}</div> : null}
     <div className="alu-card" data-alf-houses>
       <div className="alu-h">フレンドの家</div>
       {houses.map(houseRow)}
-      {waiting.map(f => <div key={f.id} data-alf-house-waiting={f.id}><AluRow pic="🏚" text={nw(`${f.name}さんの家`)} note={nw(`${f.name}さんが助手ライフを開くと訪ねられます`)} /></div>)}
+      {waiting.map(f => <div key={f.id} className="alu-fv-row" style={{ gridTemplateColumns: 'minmax(0,1fr)' }} data-alf-house-waiting={f.id}><div style={{ minWidth: 0 }}><div className="alu-t">{nw(`${f.name}さん`)}</div><div className="alu-n" style={JA_WRAP_STYLE}>{jaWrap('助手ライフを開くと訪ねられます')}</div></div></div>)}
       {!houses.length && !waiting.length ? <div className="alu-n">フレンドができると、ここにその人の家が並びます。</div> : null}
       <div className="alu-n" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, marginTop: 4 }}>
-        <span className="alu-nw" style={{ overflow: 'hidden', textOverflow: 'ellipsis' }}>{bondOn ? '🏠 おなじみ度 = その人との行き来の記録' : '訪ねると、その家の助手と話せます'}</span>
-        <AluBtn aria-label="説明" data-assistant-life-visit-open="help" onClick={() => setSheet('help')} style={{ minWidth: 44, padding: '0 8px' }}>?</AluBtn>
+        <span className="alu-nw" style={{ overflow: 'hidden', textOverflow: 'ellipsis' }}>{bondOn ? 'おなじみ度は、その人との行き来の記録' : '訪ねると、その家の助手と話せます'}</span>
+        <PlateButton thin aria-label="説明" data-assistant-life-visit-open="help" onClick={() => setSheet('help')} style={{ minWidth: 44, padding: '0 8px', flex: 'none' }}>?</PlateButton>
       </div>
     </div>
+    {/* 置き手紙(束7): ✉️ の丸枠をやめ、字と薄い板だけ */}
     <div className="alu-card">
-      <AluRow pic="✉️" text={nw(`置き手紙 ${notes.length}通`)}
+      <AluRow text={nw(`置き手紙 ${notes.length}通`)}
         note={nw(lastIn ? `${lastIn.name}さん${lastIn.note && s.settings.noteShow && !s.settings.noteOff.includes(lastIn.who) ? `「${lastIn.note}」` : alfWordQuote(lastIn.word) || ''}` : 'まだ置き手紙はありません')}
-        action={<AluBtn data-assistant-life-visit-open="notes" onClick={() => setSheet('notes')}>読む</AluBtn>} />
+        action={<PlateButton thin data-assistant-life-visit-open="notes" style={{ minWidth: 64, padding: '0 10px', flex: 'none' }} onClick={() => setSheet('notes')}>読む</PlateButton>} />
     </div>
-    <div className="alu-card">
-      <div className="alu-h">もっと</div>
-      {bondOn && typeof AlfGuestBook === 'function' ? <AluRow pic="📖" text="お客さん帳(この7日)" note={nw('来てくれた人と、返しに行く')} action={<AluBtn data-assistant-life-visit-open="guests" onClick={() => setSheet('guests')}>開く</AluBtn>} /> : null}
-      {typeof AlfSentNotes === 'function' ? <AluRow pic="📮" text="残した置き手紙" note={nw('あなたが残した置き手紙とお礼')} action={<AluBtn data-assistant-life-visit-open="sent" onClick={() => setSheet('sent')}>開く</AluBtn>} /> : null}
-      {bondOn && typeof AlfFavEditor === 'function' ? <AluRow pic="🏆" text="お気に入りの棚" note={nw('訪ねてきたフレンドに見せる物')} action={<AluBtn data-assistant-life-visit-open="fav" onClick={() => setSheet('fav')}>選ぶ</AluBtn>} /> : null}
-      <AluRow pic="⚙️" text="行き来の設定" note={nw('家を見せる・助手が遊びに来る ほか')} action={<AluBtn data-assistant-life-visit-open="settings" onClick={() => setSheet('settings')}>開く</AluBtn>} />
+    {/* もっと(束7): 📖📮🏆⚙️ の丸枠 + 題 + 説明 + 白い丸の4行を、薄い板の2列に(マスモン・友情のタブと同じ形) */}
+    <div className="alu-fv-more">
+      {bondOn && typeof AlfGuestBook === 'function' ? <PlateButton thin data-assistant-life-visit-open="guests" onClick={() => setSheet('guests')}>お客さん帳</PlateButton> : null}
+      {typeof AlfSentNotes === 'function' ? <PlateButton thin data-assistant-life-visit-open="sent" onClick={() => setSheet('sent')}>残した置き手紙</PlateButton> : null}
+      {bondOn && typeof AlfFavEditor === 'function' ? <PlateButton thin data-assistant-life-visit-open="fav" onClick={() => setSheet('fav')}>お気に入りの棚</PlateButton> : null}
+      <PlateButton thin data-assistant-life-visit-open="settings" onClick={() => setSheet('settings')}>行き来の設定</PlateButton>
     </div>
-  </>, overlay);
+  </>, overlay, sceneNode);
 }
 // 部屋の札: フレンドの家へ行っている助手は「🏘 〇〇さんの家へ」(家の中の組からは外さない。様子の保存 mh_assistant_life_v1 は変えない)
 const assistantLifeFriendDecorateRooms = (rooms) => {

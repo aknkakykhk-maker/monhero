@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 808d9fca24fc6ca5
+// source-sha256: ad96dd716fe7c255
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -259007,13 +259007,15 @@ function AssistantLifeVisitTyped({
       alive = false;
     };
   }, []);
-  const frame = (children, overlay = null) => React.createElement(AluFrame, {
+  const frame = (children, overlay = null, scene = null) => React.createElement(AluFrame, {
     title: "フレンド",
     onBack: onBack,
     tab: tab,
     onTab: onTab,
     tabs: tabs,
     overlay: overlay,
+    scene: scene,
+    sceneFill: scene ? 0.3 : 0,
     "data-assistant-life-typed-visit": "1"
   }, children);
   if (!alfEnabled() || !s.ready || s.mode === 'off') {
@@ -259119,63 +259121,66 @@ function AssistantLifeVisitTyped({
     on: () => openScene('out')
   });
   const nb = best && bondOf(best.id);
-  const goSub = !best ? null : nb && nb.next ? `🏠 おなじみ度 あとスタンプ${nb.next.need}個で Lv${nb.lv + 1}` : cameToday(best.id) ? '来てくれたお返しに' : `家に${homeN(best)}人`;
+  const goSub = !best ? '' : nb && nb.next ? `あと${nb.next.need}個でLv${nb.lv + 1}` : cameToday(best.id) ? 'お返しに' : `家に${homeN(best)}人`;
   const lookAll = houses.map(h => assistantLifeFriendCanLook(h.id));
   const goWhy = best ? '' : !houses.length ? 'フレンドが助手ライフを開くと、その人の家を訪ねられます' : lookAll.includes('max') ? '今日はもう3軒訪ねました' : '今日訪ねられる家は、もう全部訪ねました';
   const lastIn = notes.find(n => n.dir === 'in');
   const houseRow = f => {
     const can = assistantLifeFriendCanLook(f.id);
     const b = bondOf(f.id);
-    const sum = [`家に${homeN(f)}人`, f.house.ac1 ? `${ALF_ACT_ICON[f.house.ac1.k] || '✨'} ${f.house.ac1.x}` : ''].filter(Boolean).join(' · ');
+    const sum = [can === 'done' ? '今日は訪ねた' : `家に${homeN(f)}人`, b ? `おなじみLv${b.lv}` : ''].filter(Boolean).join('・');
     return React.createElement("div", {
       key: f.id,
+      className: "alu-fv-row",
       "data-alf-house": f.id
-    }, React.createElement(AluRow, {
-      pic: faces(alfHomeIds(f.house).slice(0, 3)),
-      text: React.createElement("span", {
-        className: "alu-nw",
-        style: {
-          display: 'flex',
-          alignItems: 'center',
-          gap: 4,
-          overflow: 'hidden'
-        }
-      }, React.createElement("span", {
-        style: {
-          overflow: 'hidden',
-          textOverflow: 'ellipsis'
-        }
-      }, f.name, "さんの家"), b ? React.createElement("span", {
-        className: "alu-chip",
-        "data-alb-chip": f.id
-      }, "🏠 Lv", b.lv) : null),
-      note: nw(can === 'done' ? '今日は訪ねた' : sum),
-      action: React.createElement("span", {
-        style: {
-          display: 'flex',
-          gap: 4,
-          flex: 'none'
-        }
-      }, React.createElement(AluBtn, {
-        disabled: can === 'off',
-        "data-alf-act": "look",
-        onClick: () => setVisit(f)
-      }, "🚪 訪ねる"), React.createElement(AluBtn, {
-        "aria-label": "その他",
-        "data-alf-act": "menu",
-        onClick: () => setMenu(menu === f.id ? null : f.id),
-        style: {
-          minWidth: 44,
-          padding: '0 8px'
-        }
-      }, "⋯"))
-    }), menu === f.id ? React.createElement("div", {
+    }, faces(alfHomeIds(f.house).slice(0, 3), 28), React.createElement("div", {
+      style: {
+        minWidth: 0
+      }
+    }, React.createElement("div", {
+      className: "alu-t alu-nw",
+      style: {
+        overflow: 'hidden',
+        textOverflow: 'ellipsis'
+      }
+    }, f.name, "さん"), React.createElement("div", {
+      className: "alu-n alu-nw",
+      style: {
+        overflow: 'hidden',
+        textOverflow: 'ellipsis'
+      }
+    }, b ? React.createElement("span", {
+      "data-alb-chip": f.id
+    }, sum) : sum, f.house.ac1 && can !== 'done' ? `・${f.house.ac1.x}` : '')), React.createElement("span", {
+      className: "acts",
       style: {
         display: 'flex',
-        justifyContent: 'flex-end',
-        marginTop: 4
+        gap: 4
       }
-    }, React.createElement(AluBtn, {
+    }, React.createElement(PlateButton, {
+      thin: true,
+      disabled: can === 'off',
+      "data-alf-act": "look",
+      style: {
+        '--pl-edge': '#f9a8d4',
+        '--pl-face': '#4a2340',
+        '--pl-face2': '#3b1a33'
+      },
+      onClick: () => setVisit(f)
+    }, "訪ねる"), React.createElement(PlateButton, {
+      thin: true,
+      "aria-label": "その他",
+      "data-alf-act": "menu",
+      className: "fv-more",
+      onClick: () => setMenu(menu === f.id ? null : f.id)
+    }, "その他")), menu === f.id ? React.createElement("div", {
+      style: {
+        gridColumn: '1 / -1',
+        display: 'flex',
+        justifyContent: 'flex-end'
+      }
+    }, React.createElement(PlateButton, {
+      thin: true,
       "data-alf-act": "mute",
       onClick: () => {
         assistantLifeFriendMute(f.id, true);
@@ -259186,7 +259191,7 @@ function AssistantLifeVisitTyped({
   const card = 'mt-1.5 rounded-2xl border border-amber-300/25 bg-slate-900/85 p-2';
   const sec = 'mt-3 inline-block rounded-full bg-slate-950/85 px-2.5 py-0.5 text-[12px] font-black text-amber-200 shadow';
   const sheetNode = sheet === 'notes' ? React.createElement(AluSheet, {
-    title: "✉️ 置き手紙",
+    title: "置き手紙",
     gain: "お礼を返すと、相手のお客さん帳に残る",
     onClose: () => setSheet(null)
   }, React.createElement("div", {
@@ -259195,8 +259200,8 @@ function AssistantLifeVisitTyped({
     s: s,
     notes: notes
   }))) : sheet === 'guests' ? React.createElement(AluSheet, {
-    title: "📖 お客さん帳(この7日)",
-    gain: "🏠 おなじみ度(来てくれた日にスタンプ1個)",
+    title: "お客さん帳(この7日)",
+    gain: "おなじみ度(来てくれた日にスタンプ1個)",
     onClose: () => setSheet(null)
   }, typeof AlfGuestBook === 'function' ? React.createElement(AlfGuestBook, {
     s: s,
@@ -259207,7 +259212,7 @@ function AssistantLifeVisitTyped({
       setVisit(h);
     }
   }) : null) : sheet === 'sent' ? React.createElement(AluSheet, {
-    title: "📮 残した置き手紙",
+    title: "残した置き手紙",
     onClose: () => setSheet(null)
   }, typeof AlfSentNotes === 'function' ? React.createElement(AlfSentNotes, {
     s: s,
@@ -259218,7 +259223,7 @@ function AssistantLifeVisitTyped({
       setVisit(h);
     }
   }) : null) : sheet === 'fav' ? React.createElement(AluSheet, {
-    title: "🏆 お気に入りの棚",
+    title: "お気に入りの棚",
     gain: "フレンドがあなたの家を訪ねたときに見せる物",
     onClose: () => setSheet(null)
   }, typeof AlfFavEditor === 'function' ? React.createElement(AlfFavEditor, {
@@ -259226,14 +259231,14 @@ function AssistantLifeVisitTyped({
     card: card,
     sec: sec
   }) : null) : sheet === 'settings' ? React.createElement(AluSheet, {
-    title: "⚙️ 行き来の設定",
+    title: "行き来の設定",
     onClose: () => setSheet(null)
   }, React.createElement("div", {
     "data-alf-settings": true
   }, React.createElement(AlfSettingsBody, {
     s: s
   }))) : sheet === 'help' ? React.createElement(AluSheet, {
-    title: "🏘 フレンドの家との行き来",
+    title: "フレンドの家との行き来",
     onClose: () => setSheet(null)
   }, React.createElement("div", {
     className: "alu-t",
@@ -259249,6 +259254,54 @@ function AssistantLifeVisitTyped({
       lineHeight: 1.6
     }
   }, "🏠 おなじみ度は、その人との行き来の記録です。訪ねた家で「話す・部屋を見る・置き手紙」をそろえると、スタンプが1個たまります(1軒につき1日1個)。来てくれた日にも1個たまります。") : null) : null;
+  const sceneHouse = best || houses[0] || null;
+  const sceneNode = React.createElement("div", {
+    "data-alf-scene": true,
+    style: {
+      position: 'relative',
+      width: '100%',
+      height: '100%'
+    }
+  }, React.createElement("img", {
+    src: "images/home/facility-life.webp",
+    alt: "",
+    draggable: false,
+    style: {
+      position: 'absolute',
+      inset: 0,
+      width: '100%',
+      height: '100%',
+      objectFit: 'cover',
+      objectPosition: '50% 40%'
+    }
+  }), sceneHouse ? React.createElement("div", {
+    className: "alf-scene-tag",
+    style: {
+      position: 'absolute',
+      left: 8,
+      right: 8,
+      bottom: 8,
+      display: 'flex',
+      alignItems: 'center',
+      gap: 8,
+      padding: '6px 10px',
+      borderRadius: 12,
+      background: '#151130e6',
+      border: '1px solid #3b3566'
+    }
+  }, faces(alfHomeIds(sceneHouse.house).slice(0, 4), 32), React.createElement("div", {
+    style: {
+      minWidth: 0
+    }
+  }, React.createElement("div", {
+    className: "alu-t alu-nw",
+    style: {
+      overflow: 'hidden',
+      textOverflow: 'ellipsis'
+    }
+  }, sceneHouse.name, "さんの家"), React.createElement("div", {
+    className: "alu-n alu-nw"
+  }, "家に", homeN(sceneHouse), "人"))) : null);
   const overlay = React.createElement(React.Fragment, null, sheetNode, React.createElement(AlfSceneSheet, {
     scene: scene,
     onClose: () => setScene(null)
@@ -259256,7 +259309,14 @@ function AssistantLifeVisitTyped({
     friend: visit,
     onClose: () => setVisit(null)
   }) : null);
-  return frame(React.createElement(React.Fragment, null, news.length ? React.createElement("div", {
+  return frame(React.createElement(React.Fragment, null, React.createElement("style", null, `.alu-fv-row{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;column-gap:10px;row-gap:6px;padding:8px 0;border-top:1px solid #ffffff14}
+.alu-fv-row .mhg-plate{min-width:64px;padding:0 10px;letter-spacing:0}
+.alu-fv-row .mhg-plate.fv-more{min-width:44px;padding:0 8px;font-size:11px}
+@media (max-width:360px){.alu-fv-row[data-alf-house]{grid-template-columns:auto minmax(0,1fr)}.alu-fv-row[data-alf-house] .acts{grid-column:1/-1;justify-content:flex-end}}
+.alu-fv-more{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.alu-fv-more .mhg-plate{padding:0 6px;letter-spacing:0;font-size:12.5px}
+@media (max-height:640px){.alf-scene-tag{display:none!important}}
+.alu-go-plate .alu-fv-name{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}`), news.length ? React.createElement("div", {
     className: "alu-card",
     "data-alf-now": true,
     style: {
@@ -259269,26 +259329,36 @@ function AssistantLifeVisitTyped({
     pic: x.pic,
     text: nw(x.text),
     note: nw(x.note),
-    action: React.createElement(AluBtn, {
+    action: React.createElement(PlateButton, {
+      thin: true,
       "data-alf-act": x.act,
+      style: {
+        '--pl-edge': '#f9a8d4',
+        '--pl-face': '#4a2340',
+        '--pl-face2': '#3b1a33',
+        minWidth: 72,
+        padding: '0 10px'
+      },
       onClick: x.on
     }, x.btn)
-  })))) : null, React.createElement(AluGo, {
+  })))) : null, React.createElement(PlateButton, {
+    tone: "pink",
+    wide: true,
+    className: "alu-go-plate",
+    style: {
+      flex: 'none'
+    },
+    "data-alu-go": true,
     "data-assistant-life-visit-go": true,
     disabled: !best,
+    gain: goSub,
     onClick: () => best && setVisit(best)
   }, best ? React.createElement("span", {
+    className: "alu-fv-name",
     style: {
-      display: 'block',
-      minWidth: 0
+      display: 'block'
     }
-  }, nw(`🚪 ${best.name}さんの家を訪ねる`), React.createElement("span", {
-    className: "alu-t alu-nw",
-    style: {
-      display: 'block',
-      color: 'inherit'
-    }
-  }, goSub)) : '🚪 訪ねる'), goWhy ? React.createElement("div", {
+  }, `${best.name}さんの家を訪ねる`) : '訪ねる'), goWhy ? React.createElement("div", {
     className: "alu-n",
     style: {
       marginTop: -4
@@ -259301,12 +259371,21 @@ function AssistantLifeVisitTyped({
     className: "alu-h"
   }, "フレンドの家"), houses.map(houseRow), waiting.map(f => React.createElement("div", {
     key: f.id,
+    className: "alu-fv-row",
+    style: {
+      gridTemplateColumns: 'minmax(0,1fr)'
+    },
     "data-alf-house-waiting": f.id
-  }, React.createElement(AluRow, {
-    pic: "🏚",
-    text: nw(`${f.name}さんの家`),
-    note: nw(`${f.name}さんが助手ライフを開くと訪ねられます`)
-  }))), !houses.length && !waiting.length ? React.createElement("div", {
+  }, React.createElement("div", {
+    style: {
+      minWidth: 0
+    }
+  }, React.createElement("div", {
+    className: "alu-t"
+  }, nw(`${f.name}さん`)), React.createElement("div", {
+    className: "alu-n",
+    style: JA_WRAP_STYLE
+  }, jaWrap('助手ライフを開くと訪ねられます'))))), !houses.length && !waiting.length ? React.createElement("div", {
     className: "alu-n"
   }, "フレンドができると、ここにその人の家が並びます。") : null, React.createElement("div", {
     className: "alu-n",
@@ -259323,61 +259402,50 @@ function AssistantLifeVisitTyped({
       overflow: 'hidden',
       textOverflow: 'ellipsis'
     }
-  }, bondOn ? '🏠 おなじみ度 = その人との行き来の記録' : '訪ねると、その家の助手と話せます'), React.createElement(AluBtn, {
+  }, bondOn ? 'おなじみ度は、その人との行き来の記録' : '訪ねると、その家の助手と話せます'), React.createElement(PlateButton, {
+    thin: true,
     "aria-label": "説明",
     "data-assistant-life-visit-open": "help",
     onClick: () => setSheet('help'),
     style: {
       minWidth: 44,
-      padding: '0 8px'
+      padding: '0 8px',
+      flex: 'none'
     }
   }, "?"))), React.createElement("div", {
     className: "alu-card"
   }, React.createElement(AluRow, {
-    pic: "✉️",
     text: nw(`置き手紙 ${notes.length}通`),
     note: nw(lastIn ? `${lastIn.name}さん${lastIn.note && s.settings.noteShow && !s.settings.noteOff.includes(lastIn.who) ? `「${lastIn.note}」` : alfWordQuote(lastIn.word) || ''}` : 'まだ置き手紙はありません'),
-    action: React.createElement(AluBtn, {
+    action: React.createElement(PlateButton, {
+      thin: true,
       "data-assistant-life-visit-open": "notes",
+      style: {
+        minWidth: 64,
+        padding: '0 10px',
+        flex: 'none'
+      },
       onClick: () => setSheet('notes')
     }, "読む")
   })), React.createElement("div", {
-    className: "alu-card"
-  }, React.createElement("div", {
-    className: "alu-h"
-  }, "もっと"), bondOn && typeof AlfGuestBook === 'function' ? React.createElement(AluRow, {
-    pic: "📖",
-    text: "お客さん帳(この7日)",
-    note: nw('来てくれた人と、返しに行く'),
-    action: React.createElement(AluBtn, {
-      "data-assistant-life-visit-open": "guests",
-      onClick: () => setSheet('guests')
-    }, "開く")
-  }) : null, typeof AlfSentNotes === 'function' ? React.createElement(AluRow, {
-    pic: "📮",
-    text: "残した置き手紙",
-    note: nw('あなたが残した置き手紙とお礼'),
-    action: React.createElement(AluBtn, {
-      "data-assistant-life-visit-open": "sent",
-      onClick: () => setSheet('sent')
-    }, "開く")
-  }) : null, bondOn && typeof AlfFavEditor === 'function' ? React.createElement(AluRow, {
-    pic: "🏆",
-    text: "お気に入りの棚",
-    note: nw('訪ねてきたフレンドに見せる物'),
-    action: React.createElement(AluBtn, {
-      "data-assistant-life-visit-open": "fav",
-      onClick: () => setSheet('fav')
-    }, "選ぶ")
-  }) : null, React.createElement(AluRow, {
-    pic: "⚙️",
-    text: "行き来の設定",
-    note: nw('家を見せる・助手が遊びに来る ほか'),
-    action: React.createElement(AluBtn, {
-      "data-assistant-life-visit-open": "settings",
-      onClick: () => setSheet('settings')
-    }, "開く")
-  }))), overlay);
+    className: "alu-fv-more"
+  }, bondOn && typeof AlfGuestBook === 'function' ? React.createElement(PlateButton, {
+    thin: true,
+    "data-assistant-life-visit-open": "guests",
+    onClick: () => setSheet('guests')
+  }, "お客さん帳") : null, typeof AlfSentNotes === 'function' ? React.createElement(PlateButton, {
+    thin: true,
+    "data-assistant-life-visit-open": "sent",
+    onClick: () => setSheet('sent')
+  }, "残した置き手紙") : null, bondOn && typeof AlfFavEditor === 'function' ? React.createElement(PlateButton, {
+    thin: true,
+    "data-assistant-life-visit-open": "fav",
+    onClick: () => setSheet('fav')
+  }, "お気に入りの棚") : null, React.createElement(PlateButton, {
+    thin: true,
+    "data-assistant-life-visit-open": "settings",
+    onClick: () => setSheet('settings')
+  }, "行き来の設定"))), overlay, sceneNode);
 }
 const assistantLifeFriendDecorateRooms = rooms => {
   if (!alfEnabled() || !rooms) return rooms;
