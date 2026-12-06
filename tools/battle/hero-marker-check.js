@@ -32,7 +32,8 @@ check('名前ではなく種idで見分けている',
 
 // --- ② バトル画面の目印 ---
 check('モンスター枠に王冠を出す',
-  has('{isHeroSlotMon(s)&&<Crown size={8} className="shrink-0 mr-0.5 text-amber-300"/>}'));
+  // 2026-12-06(r1206-022 社長「画面がみづらい」): 新しい盤(2×2)は名前の字を 12px にしたので王冠も 10px。古い盤は 8px のまま
+  has('{isHeroSlotMon(s)&&<Crown size={tacticsNewLayout?10:8} className="shrink-0 mr-0.5 text-amber-300"/>}'));
 check('勇者モンの名前欄だけ色を変える',
   // 色合いは作り替えた(amber の薄い地)。勇者モンだけ amber の地と文字に切り替える形を見る
   /\$\{isHeroSlotMon\(s\)\?'bg-amber-[^']*':'[^']*'\}/.test(source)
