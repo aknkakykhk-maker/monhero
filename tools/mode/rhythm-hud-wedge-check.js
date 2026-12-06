@@ -120,8 +120,9 @@ const headerHtml=headerJsx
 check('HUDに未変換のJSX式が残っていない',!/\{|\}/.test(headerHtml),headerHtml.match(/\{[^"]{0,40}/)?.[0]||'');
 check('HUDの<header>自身に背景色・背景画像を持たせていない(台形の頂点を覆わないため)',
   !/<header[^>]*style="[^"]*background/.test(headerHtml));
-check('曲名は truncate(1行で…に切る)を使わない(実機で曲名が切れて読めなかったため)',
-  !/data-rhythm-hud-song[^>]*class="[^"]*truncate/.test(headerHtml)&&/data-rhythm-hud-song/.test(headerHtml));
+// 2026-12-06 案B(台帳 r1205-070 追記3・社長の選択): 曲名は2段目の1行(入らない分は「…」)。全部見せるのは始まりの札とポーズの画面
+check('曲名は2段目の1行(truncate)で、台形へはみ出さない',
+  /data-rhythm-hud-song[^>]*class="[^"]*truncate/.test(headerHtml));
 
 // ── 使われている utility を手書きCSSへ写す(知らないものは失敗させる) ───────────
 const PALETTE={
@@ -129,7 +130,7 @@ const PALETTE={
   'slate-100':'#f1f5f9','slate-900':'#0f172a','slate-950':'#020617','cyan-200':'#a5f3fc','cyan-300':'#67e8f9','emerald-200':'#a7f3d0',
   'fuchsia-200':'#f5d0fe','fuchsia-300':'#f0abfc','fuchsia-700':'#a21caf','amber-200':'#fde68a','rose-400':'#fb7185',
 };
-const SPACE={'0':'0px','0.5':'2px','1':'4px','1.5':'6px','2':'8px','2.5':'10px','3':'12px','6':'24px','7':'28px','8':'32px','12':'48px','14':'56px','16':'64px','20':'80px'};
+const SPACE={'0':'0px','0.5':'2px','1':'4px','1.5':'6px','2':'8px','2.5':'10px','3':'12px','6':'24px','7':'28px','8':'32px','9':'36px','12':'48px','14':'56px','16':'64px','20':'80px'};
 const STATIC={
   'absolute':'position:absolute','relative':'position:relative','block':'display:block','flex':'display:flex',
   'inline-block':'display:inline-block',

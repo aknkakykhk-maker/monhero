@@ -1,0 +1,29 @@
+いちばん密な30秒: 77.4〜107.4秒 175ノーツ
+演奏: sheriruth HELL ノーツ 624 / 描き方 webgl / ♪ LIVE START Sheriruth HELL Lv.50 タップでとばす G 0 HELL Lv.50 Sheriruth ♥ 1000 Ⅱ 0:00
+  長い仕事(50ms超・メインスレッド): 0回 合計0ms / いちばん重い中身ごとの回数: 
+  ブラウザの記録(25秒・実時間1秒あたりの ms・自分の時間):
+    [CrRendererMain] 合計329ms/秒: Commit 237.5 / FunctionCall 48.8 / v8.callFunction 12.7 / RunTask 10.7 / UpdateLayoutTree 5.9 / PrePaint 3.2 / Layout 2.3 / Layerize 1.9 / FireAnimationFrame 1.2
+    [VizCompositorThread] 合計156ms/秒: RunTask 156.3
+    [CrGpuMain] 合計125ms/秒: GPUTask 121.5 / RunTask 3.1
+    [Compositor] 合計19ms/秒: RunTask 19.3
+  104〜107秒 忙しさ260ms GC3ms
+  組み込みの呼び出し元の上位(全区間の合計 ms):
+    12 getBoundingClientRect ← rectOf@rm:1174 < areaRect@rm:4256 < evaluatePosition@rm:4444
+    6 bufferData ← issue@rm:96263 < flush@rm:96288 < stroke@rm:96456
+    5 querySelector ← tick@rm:4626
+    4 bufferData ← issue@rm:96263 < flush@rm:96288 < fill@rm:96450
+    3 getBoundingClientRect ← rectOf@rm:1174 < R@compiled:45558 < measure@compiled:45557
+    3 (garbage collector) ← (なし)
+    1 bufferData ← _slide@rm:95774 < slide@rm:95765 < drawSkyShadowGpu@rm:98039
+    1 bufferData ← issue@rm:96263 < flush@rm:96288 < drawImage@rm:96477
+  描く命令: 2D 0.0回/コマ・WebGL 93.1回/コマ(1789コマ)
+sheriruth HELL CPU1倍 390x844 ノーツ624 描き方webgl
+  見た目の計算 スタイル6ms/秒・配置2ms/秒 / JS 60ms/秒 / メインスレッドの仕事 342ms/秒
+  1コマ: 1786コマ 平均16.8ms 95%16.7 99%16.8 最長266.7ms 33ms超1 50ms超1
+  密度上位(1秒7ノーツ以上)の33ms超の割合 0.0% / それ以外 0.1%
+  描いたノーツ 平均13.8/コマ 最大22 / 忙しさ 79ms/秒 GC 1.0ms/秒
+  ヒープ 194.6→196.7MB (最小160.5 最大204.3)
+  判定のずれ(絶対値) 平均8.7ms 95%18.2 最大169.9 MISS4 / 時計 止まり0.0% 最大飛び269.9ms
+  音を広げた回数(演奏中) 0 / その直後1秒の33ms超 0.0%(0コマ・最長0ms) / それ以外 0.1%
+  重い秒の上位: 104s(33超1・最長267・密度3・描15.8) 98s(33超0・最長33・密度6・描17.6) 77s(33超0・最長17・密度7・描7.9) 78s(33超0・最長17・密度4・描9.2) 79s(33超0・最長17・密度0・描12.4) 80s(33超0・最長17・密度8・描13.9) 81s(33超0・最長17・密度4・描12.6) 82s(33超0・最長17・密度5・描12.3)
+  自分の時間の上位: getBoundingClientRect@:-1 16ms / bufferData@:-1 12ms / stroke@rhythm-mode.js:96455 9ms / ensure@rhythm-mode.js:96229 9ms / paintCanvasNote@game-system.compiled.js:51673 7ms / rhythmSlideSegmentStart@rhythm-mode.js:1431 5ms / unitCircle@rhythm-mode.js:96306 5ms / querySelector@:-1 5ms
