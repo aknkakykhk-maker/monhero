@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 2f4b445c5daeabfb
+// source-sha256: dd0aa3b5df934d88
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -211343,8 +211343,6 @@ function AssistantLifeScene({
   }, "← 戻る"), React.createElement("div", {
     className: "min-w-0 flex-1"
   }, React.createElement("p", {
-    className: "mhl-en"
-  }, scene.place && scene.place !== 'home' ? String(scene.place).toUpperCase() : 'ROOM'), React.createElement("p", {
     className: "flex items-center gap-1.5",
     "data-assistant-life-scene-title": true
   }, React.createElement("span", {
@@ -211361,18 +211359,12 @@ function AssistantLifeScene({
     className: "mt-1 w-fit rounded-full bg-slate-900/85 px-2.5 py-0.5 text-[12px] font-black text-white"
   }, scene.title), ids.length >= 3 && React.createElement("p", {
     "data-assistant-life-scene-group": true,
-    className: "mt-1 w-fit rounded-full px-2 py-0.5 text-[10px] font-black",
-    style: {
-      background: 'linear-gradient(90deg,#0ea5e9,#a855f7)'
-    }
-  }, "👥 ", ids.length, "人で ・ ", React.createElement(AssistantLifeNames, {
+    className: "mt-1 w-fit rounded-full border border-white/15 bg-slate-900/85 px-2.5 py-0.5 text-[11px] font-black text-white"
+  }, ids.length, "人で ・ ", React.createElement(AssistantLifeNames, {
     text: assistantLifeGroupNames(ids, 8)
   })), hint && ids.length === 2 && React.createElement("p", {
-    className: "mt-1 w-fit rounded-full px-2 py-0.5 text-[10px] font-black",
-    style: {
-      background: 'linear-gradient(90deg,#db2777,#a855f7)'
-    }
-  }, "🤝 ", ids.slice(0, 2).map(assistantLifeName).join('・'), " 友情Lv", hint.lv, stage ? ` ${assistantPeerStageName(stage)}` : '')), done && React.createElement("div", {
+    className: "mt-1 w-fit rounded-full border border-pink-300/40 bg-slate-900/85 px-2.5 py-0.5 text-[11px] font-black text-pink-100"
+  }, ids.slice(0, 2).map(assistantLifeName).join('・'), " 友情Lv", hint.lv, stage ? ` ${assistantPeerStageName(stage)}` : '')), done && React.createElement("div", {
     className: "absolute inset-x-3 flex flex-col gap-1.5",
     style: {
       bottom: 'calc(14px + env(safe-area-inset-bottom))'
