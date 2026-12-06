@@ -178,7 +178,7 @@ const CHANGELOG = [
   {
     date: "2026-12-06 08:05", type:'update', group:'cardBattle', status:'new',
     title:'ショップ・ルール・マルチ対戦などの画面を見やすくしました',
-    seenAliases:['update-usr0sv','update-wpudzd','update-agwnup','update-1j4qb8e'],
+    seenAliases:['update-usr0sv','update-wpudzd','update-agwnup','update-1j4qb8e','update-107y081'],
     items:[
       '■ショップのパックとスターターキットの売り場を見やすくしました',
       'パックの買うボタンを、押すと沈む板の形にしました。5パックのほうを目立たせ、おトクな数はボタンの下に出すようにしました。',
