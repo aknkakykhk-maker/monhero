@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 93298b78735e0ddb
+// source-sha256: 299ca890acf2572e
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -54506,11 +54506,11 @@ const RhythmTapTest = ({
     className: `shrink-0 rounded ${difficulty.id === 'HELL' ? 'bg-red-900/90 text-red-200 ring-1 ring-red-500/70' : 'bg-fuchsia-700/85'} px-1.5 py-0.5 text-[10px] font-black leading-none`
   }, difficulty.id), React.createElement("small", {
     "data-rhythm-mode-label": true,
-    className: "shrink-0 text-[11px] font-black leading-none tracking-[0.04em] text-cyan-200",
+    className: `shrink-0 text-[11px] font-black leading-none tracking-[0.04em] text-cyan-200 ${calibrating ? 'landscape:hidden' : ''}`,
     style: {
       textShadow: '0 1px 0 rgba(2,6,23,.95)'
     }
-  }, calibrating ? 'タイミング合わせ' : tutorial ? 'れんしゅう' : debugPlay ? debugChartLabel : `Lv.${chart.level}`), React.createElement("span", {
+  }, calibrating ? 'タイミング合わせ' : tutorial ? 'れんしゅう' : debugPlay ? debugChartLabel : `Lv.${chart.level}`), !calibrating && React.createElement("span", {
     "data-rhythm-hud-songline": true,
     "data-rhythm-hud-song": true,
     "data-hud-song-dim": hudSongDim ? '1' : undefined,
