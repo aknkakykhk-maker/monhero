@@ -72,7 +72,7 @@ const E = ctx.E;
   check('D 数えるのは 1.5倍で本当に増えた試合だけ(もらえる数が0の試合は数えない)', /const lifeEntry = lifeMult > 1 && reward\.lifeUp === true && Number\.isFinite\(game\.lifeSlot\) \? await cardLifeRewardEntry\(game\.who, game\.lifeSlot\) : null;/.test(s84));
   check('D 結果と同じ取引で書き、書けたら写しを差しかえる', /\.\.\.levelGain\.entries, \.\.\.\(lifeEntry \? \[lifeEntry\] : \[\]\)\]\);/.test(s84) && /if \(ok && lifeEntry\) CARD_LIFE_REWARD_MEM\.raw = lifeEntry\.next;/.test(s84));
   check('D 起動時に写しを読む(cardLifeSetApp)', /const cardLifeSetApp = \(app\) => \{[^}]*void cardLifeRewardLoad\(\);/.test(s84));
-  check('D 相手えらび: 使い切った助手は消さず「🃏済」・帯に言い方', /data-card-foe-life-chip="spent"[^>]*>🃏済</.test(s84) && /data-card-foe-life-spent=\{x\.id\}/.test(s84) && /cardLifeSpentText\(lifeSpent\[x\.id\], x\.name\)/.test(s84));
+  check('D 相手えらび: 使い切った助手は消さず「済」の印(2026-12-06 束5 で 🃏 を外した)・帯に言い方', /data-card-foe-life-chip="spent"[^>]*>済</.test(s84) && /data-card-foe-life-spent=\{x\.id\}/.test(s84) && /cardLifeSpentText\(lifeSpent\[x\.id\], x\.name\)/.test(s84));
   // E
   check('E 56 はカード部の口を typeof で確かめて読む', /const assistantLifeCardSpent = \(id\) => \{ try \{ return typeof cardLifeRewardSpent === 'function' \? cardLifeRewardSpent\(id\) : null; \} catch \{ return null; \} \};/.test(s56));
   // 2026-11-08 社長「HOMEも地図も出す」: 顔は外さず「済」の印(前の「外す」を改めた)。「UP」は使い切っていない助手がいるときだけ
