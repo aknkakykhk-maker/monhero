@@ -10,6 +10,7 @@
 //   ⑥ 思い出チェキを1人に贈ると、その助手の部屋にひとりのチェキ(❸A)。贈り物の好みは「14種類のうち ◯ 分かった」(❹A)
 //   ⑦ 道具タブに「💗 1人に贈る道具」・交換所の「アイテム」に1人用の4種類
 //   ⑧ ページのエラーが出ない
+const { eachPage } = require('../browser/each-page'); // 大きさ・場面ごとの回を同時に進める(待ちが重なるだけ。確かめる項目は同じ・2026-12-06 ブラウザ検査の見直し)
 const http = require('http'), path = require('path'), fs = require('fs');
 const root = path.resolve(__dirname, '..', '..'), PORT = 9243;
 const { quietBootSeed, updateNoticeSeed, oneTimeNoticeSeed } = require(path.resolve(__dirname, '..', 'boot/quiet-boot-seed'));
@@ -159,11 +160,11 @@ const cutProblems = (page, sel) => page.evaluate((s) => {
       await page.close();
     }
     // ③ 見た目(縦 390・横 844・🔄横 667)
-    for (const [w, h, tag, file] of [[390, 844, '縦 390', 'tate'], [844, 390, '横 844', 'yoko'], [667, 375, '🔄横 667', 'yoko667']]) {
+    await eachPage([[390, 844, '縦 390', 'tate'], [844, 390, '横 844', 'yoko'], [667, 375, '🔄横 667', 'yoko667']], async ([w, h, tag, file]) => {
       const page = await open(w, h, true);
       await openHouse(page);
       const id = await groupRoom(page);
-      if (!id) { check(`③ ${tag}: 一緒にいる組がいる`, false); await page.close(); continue; }
+      if (!id) { check(`③ ${tag}: 一緒にいる組がいる`, false); await page.close(); return; }
       await page.locator(`[data-assistant-life-room="${id}"]`).click(); await page.waitForTimeout(300);
       const actsOk = await page.evaluate(() => [...document.querySelectorAll('[data-assistant-life-room-acts] button')].every(b => { const r = b.getBoundingClientRect(); return b.scrollWidth <= b.clientWidth + 1 && r.right <= innerWidth + 1; }));
       check(`③ ${tag}: 部屋のシートのボタンの字が切れない`, actsOk);
@@ -175,7 +176,7 @@ const cutProblems = (page, sel) => page.evaluate((s) => {
       check(`③ ${tag}: 「贈る」がシートを送らずに押せる`, goInView);
       if (SHOTS) await page.screenshot({ path: path.join(shotDir, `${file}-2-sheet.png`) });
       await page.close();
-    }
+    });
     check('⑧ ページのエラーが出ない', errors.length === 0, errors.slice(0, 3).join(' / '));
   } catch (e) { console.log('NG: 途中で止まった —', e.message.split('\n').slice(0, 12).join(' ')); failed++; }
   await browser.close(); server.close();

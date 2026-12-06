@@ -6,6 +6,7 @@
 // 縦の画面はステージと窓のあいだ、横の低い画面は窓の左右の空きに出す。動き(前に出る・寄る・跳ねる)が終わったところで、
 // 2体の枠が窓と重ならないか・はみ出さないか・台本どおりの数と pose で出ているかを、縦390・844×390・667×375で見る。
 // 公開の印 assistantSorashido はページの中でだけ立てる(本体の印は偽のまま)。
+const { eachPage } = require('../browser/each-page'); // 大きさ・場面ごとの回を同時に進める(待ちが重なるだけ。確かめる項目は同じ・2026-12-06 ブラウザ検査の見直し)
 const http = require('http'), path = require('path'), fs = require('fs');
 const { eventStorySeed } = require('../boot/quiet-boot-seed'); // お話の既読は本体から読んだ共通の種で入れる(手で書き写さない)
 const root = path.resolve(__dirname, '..', '..'), PORT = 9214;
@@ -37,7 +38,7 @@ const seed = ({ storyIds }) => {
   await new Promise(r => server.listen(PORT, r));
   const browser = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium' });
   const only = [[390, 844], [844, 390], [667, 375]];
-  for (const [w, h] of only) {
+  await eachPage(only, async ([w, h]) => {
     const page = await browser.newPage({ viewport: { width: w, height: h } });
     const errors = []; page.on('pageerror', e => errors.push(String(e)));
     await page.addInitScript(() => { window.__mhSupabaseStubbed = true; });
@@ -108,7 +109,7 @@ const seed = ({ storyIds }) => {
     check(`${w}×${h}: 窓(セリフ・顔の列・ボタン)と重ならず、画面からはみ出さない`, shownLines > 0 && bad.length === 0, bad.slice(0, 3).join(' / '));
     check(`${w}×${h}: 例外が出ない`, errors.length === 0, errors.slice(0, 2).join(' / '));
     await page.close();
-  }
+  });
   await browser.close(); server.close();
   console.log(failed ? `\n${failed}件 NG` : '\nすべてOK');
   process.exit(failed ? 1 : 0);

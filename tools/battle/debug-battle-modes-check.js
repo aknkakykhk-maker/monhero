@@ -1,3 +1,4 @@
+const { eachPage } = require('../browser/each-page'); // 大きさ・場面ごとの回を同時に進める(待ちが重なるだけ。確かめる項目は同じ・2026-12-06 ブラウザ検査の見直し)
 const TOOLS_DIR = require('path').join(__dirname, '..'); // tools/ 直下。分類フォルダから見た1つ上
 // デバッグ戦で、各モード・各難易度・どの敵とでも戦えることを確かめる。
 // (2026-09-25 ユーザー指示「デバッグで各モード難易度でどの敵からも戦えるやつ作って」)
@@ -151,7 +152,7 @@ const SCENARIOS = [
       await page.close();
     }
     // ── 実際に戦い始める ──
-    for (const [mode, diff, enemyKey, enemyName] of SCENARIOS) {
+    await eachPage(SCENARIOS, async ([mode, diff, enemyKey, enemyName]) => {
       const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
       const errors = [];
       page.on('pageerror', (e) => errors.push(String(e)));
@@ -177,7 +178,7 @@ const SCENARIOS = [
       if (mode === 'tactics') check('タクティクスはタクティクスの盤面で戦う', state.tacticsBoard);
       if (mode === 'extreme' || diff === 'INFINITY') check(`${mode} / ${diff} は極限として始まる`, /INFINITY|NIGHTMARE|極限/.test(state.text), '');
       await page.close();
-    }
+    });
   } catch (e) {
     check('実ブラウザで最後まで確かめられた', false, String(e).slice(0, 200));
   } finally {

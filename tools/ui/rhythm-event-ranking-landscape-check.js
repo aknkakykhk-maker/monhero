@@ -4,6 +4,7 @@
 //   node tools/ui/rhythm-event-ranking-landscape-check.js
 //   ONLY=<姿勢> SHOT_DIR=<フォルダ> で1つだけ・止め絵つき
 // ランキングの取得は本番へ行かせず、空の返事で受ける(順位の行は出ないので、「記録はありません」の欄の位置で見る)。
+const { eachPage } = require('../browser/each-page'); // 大きさ・場面ごとの回を同時に進める(待ちが重なるだけ。確かめる項目は同じ・2026-12-06 ブラウザ検査の見直し)
 const fs = require('fs');
 const path = require('path');
 const http = require('http');
@@ -41,8 +42,8 @@ const allowOf = (rot, w, h, safe) => (rot ? { left: safe.top, top: 0, right: 0, 
   const browser = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium' });
   const errors = [];
   try {
-    for (const [name, w, h, rot, safeInset] of POSTURES) {
-      if (process.env.ONLY && process.env.ONLY !== name) continue;
+    await eachPage(POSTURES, async ([name, w, h, rot, safeInset]) => {
+      if (process.env.ONLY && process.env.ONLY !== name) return;
       const page = await browser.newPage({ viewport: { width: w, height: h } });
       const allow = allowOf(rot, w, h, safeInset);
       // 安全域は、ブラウザの本物の env(safe-area-inset-*) を差し替えて入れる(CDP の Emulation.setSafeAreaInsetsOverride)。
@@ -92,7 +93,7 @@ const allowOf = (rot, w, h, safe) => (rot ? { left: safe.top, top: 0, right: 0, 
       check(`${name}: ランキング(順位・記録なしの欄)が、最初の画面に見える(下のメニューより上に20px以上)`, m.bodyTop !== null && m.menuTop !== null && m.bodyTop <= m.menuTop - 20, JSON.stringify(m));
       if ((land && h < 520) || rot) check(`${name}: 今回/前回・イベント名・詳細が1行に並ぶ`, m.sameRow, JSON.stringify(m));
       await page.close();
-    }
+    });
     check('画面のエラーが無い', errors.length === 0, errors.slice(0, 3).join(' / '));
   } catch (e) { check('最後まで通る', false, String(e && e.message || e).slice(0, 300)); }
   finally { await browser.close(); server.close(); }

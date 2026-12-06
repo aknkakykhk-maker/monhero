@@ -8,6 +8,7 @@
 //   ・顔バッジは、その施設のボタンの右上にあり、ボタン・ほかの部品・画面の端に重ならない
 //   ・ドックのボタンどうし・みゅあの吹き出しとドックが重ならない。吹き出しの台詞が長いときも
 // 大きさ: 縦 390×844・390×664(iPhone の Safari)・375×667・320×568 / 横 844×390・667×375 / 🔄横(モンヒロビートで回してから戻る)390×844・375×667
+const { eachPage } = require('../browser/each-page'); // 大きさ・場面ごとの回を同時に進める(待ちが重なるだけ。確かめる項目は同じ・2026-12-06 ブラウザ検査の見直し)
 const http = require('http'), path = require('path'), fs = require('fs');
 const root = path.resolve(__dirname, '..', '..'), PORT = 9233;
 const { quietBootSeed, updateNoticeSeed, oneTimeNoticeSeed } = require(path.resolve(__dirname, '..', 'boot/quiet-boot-seed'));
@@ -45,7 +46,7 @@ const LONG = 'トーナメントでも総当たりでもいいし、来られな
   }
   const browser = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium' });
   try {
-    for (const v of VIEWS) {
+    await eachPage(VIEWS, async (v) => {
       const T = `[${v.name}] `;
       const page = await browser.newPage({ viewport: { width: v.w, height: v.h }, deviceScaleFactor: SHOTS ? 2 : 1 });
       const errors = []; page.on('pageerror', e => errors.push(String(e)));
@@ -83,7 +84,7 @@ const LONG = 'トーナメントでも総当たりでもいいし、来られな
       if (SHOTS) await page.screenshot({ path: path.join(shotDir, `home-faces-${v.id}-long.png`) });
       check(`${T}実行時エラーがない`, errors.length === 0, errors.slice(0, 2).join(' / '));
       await page.close();
-    }
+    });
   } finally {
     await browser.close();
     if (server) server.close();

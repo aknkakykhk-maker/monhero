@@ -11,6 +11,7 @@
 //   ④ フレンドの顔(部屋あり)は「入る」・(遊び中)はボタンなし
 //   ⑤ フリーマッチのシートの先頭に「🤝 フレンドがいます」(部屋あり=入る/いる=作って誘う)
 //   ⑥ だれもいなければ帯は出ない ⑦ 画面の外に出ない・画面のエラーが無い
+const { eachPage } = require('../browser/each-page'); // 大きさ・場面ごとの回を同時に進める(待ちが重なるだけ。確かめる項目は同じ・2026-12-06 ブラウザ検査の見直し)
 const fs = require('fs');
 const path = require('path');
 const http = require('http');
@@ -115,7 +116,7 @@ const json = (route, body) => route.fulfill({ status: 200, contentType: 'applica
   const tapFace = async (page, sel) => { await openList(page); await page.evaluate((q) => { const e = document.querySelector(q); e && e.click(); }, sel); };
   const closeList = (page) => page.evaluate(() => { const b = document.querySelector('[data-rhythm-beat-presence-list-close]'); b && b.click(); });
   try {
-    for (const [vp, name, rot] of [[{ width: 390, height: 844 }, 'tate', false], [{ width: 844, height: 390 }, 'yoko', false], [{ width: 390, height: 844 }, 'rot', true], [{ width: 320, height: 568 }, 'small', false]]) {
+    await eachPage([[{ width: 390, height: 844 }, 'tate', false], [{ width: 844, height: 390 }, 'yoko', false], [{ width: 390, height: 844 }, 'rot', true], [{ width: 320, height: 568 }, 'small', false]], async ([vp, name, rot]) => {
       const page = await open(vp);
       if (rot) { await page.evaluate(() => { try { RHYTHM_VIEW_ROTATION.set(90); } catch (e) {} }); await page.waitForTimeout(1200); }
       // 検査のあいだに助手ライフの様子が作り直されることがあるので、読む直前にもう一度合わせる
@@ -266,7 +267,7 @@ const json = (route, body) => route.fulfill({ status: 200, contentType: 'applica
         check('部屋を作って呼ぶ: フリーマッチの部屋に入り、呼ぶ窓が助手のタブで、その助手に印が付いて開く', called.multi && called.sheet, JSON.stringify(called).slice(0, 220));
       }
       await page.close();
-    }
+    });
     // だれもいないとき
     const page = await open({ width: 390, height: 844 }, { friends: false, assistants: false });
     check('だれもいなければ顔は出ない', await page.evaluate(() => !document.querySelector('[data-rhythm-beat-visitors]') && !document.querySelector('[data-rhythm-beat-presence]')), await page.evaluate(() => { const e = document.querySelector('[data-rhythm-beat-presence]'); return e ? e.innerText.replace(/\s+/g, ' ').slice(0, 120) + ' / ' + JSON.stringify((ASSISTANT_LIFE_STORE.state.life || {}).groups || []).slice(0, 200) : ''; }));

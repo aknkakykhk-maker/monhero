@@ -6,6 +6,7 @@
 // 吹き出しの字とお話の題・顔の列が重なって読めなかった(クラフトくん「遊ぶ人には見づらいので直したい」)。
 // ステージの出るお話(ハロウィン・ナイト第2部・きゅうこ登場・ソラシド登場)を全部めくり、
 // ステージが出ている行で、ステージと窓が重ならず、ボタンが画面の中にあるかを見る。縦390では、今までどおり重ならないことも見る。
+const { eachPage } = require('../browser/each-page'); // 大きさ・場面ごとの回を同時に進める(待ちが重なるだけ。確かめる項目は同じ・2026-12-06 ブラウザ検査の見直し)
 const http = require('http'), path = require('path'), fs = require('fs');
 const { eventStorySeed } = require('../boot/quiet-boot-seed'); // お話の既読は本体から読んだ共通の種で入れる(手で書き写さない)
 const root = path.resolve(__dirname, '..', '..'), PORT = 9215;
@@ -38,7 +39,7 @@ const seed = ({ storyIds }) => {
   const browser = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium' });
   const only = [[844, 390], [667, 375], [390, 844]];
   const STORIES = [{ name: 'ハロウィン・ナイト第2部', title: /第2部 ～吠えるカボチャ～/ }, { name: 'きゅうこ登場', title: /きゅうこ登場/ }, { name: 'ソラシド登場', title: /ソラシド登場/ }];
-  for (const [w, h] of only) for (const story of STORIES) {
+  await eachPage((only).flatMap((outerItem) => (STORIES).map((innerItem) => [outerItem, innerItem])), async ([[w, h], story]) => {
     const page = await browser.newPage({ viewport: { width: w, height: h } });
     const errors = []; page.on('pageerror', e => errors.push(String(e)));
     await page.addInitScript(() => { window.__mhSupabaseStubbed = true; });
@@ -92,7 +93,7 @@ const seed = ({ storyIds }) => {
     check(`${w}×${h} ${story.name}: 上のステージと窓が重ならず、ボタンが画面の中にある`, staged > 0 && bad.length === 0, bad.length ? `${bad.length}行: ${bad.slice(0, 3).join(' / ')}` : `ステージが出た ${staged}行`);
     check(`${w}×${h} ${story.name}: 例外が出ない`, errors.length === 0, errors.slice(0, 2).join(' / '));
     await page.close();
-  }
+  });
   await browser.close(); server.close();
   console.log(failed ? `\n${failed}件 NG` : '\nすべてOK');
   process.exit(failed ? 1 : 0);

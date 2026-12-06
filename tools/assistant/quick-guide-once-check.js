@@ -6,6 +6,7 @@ require('../shared-serve'); // :8899 が無ければ立てる(単独で回した
 //   QG_SHOT_DIR=<フォルダ> で止め絵(1回目・2回目)を残す
 //   node tools/assistant/quick-guide-once-check.js
 // 裏クイックをどこでも回す公開の印(17-release)
+const { eachPage } = require('../browser/each-page'); // 大きさ・場面ごとの回を同時に進める(待ちが重なるだけ。確かめる項目は同じ・2026-12-06 ブラウザ検査の見直し)
 const QUICK_ANYWHERE = /const QUICK_RUN_ANYWHERE_RELEASE = true;/.test(require('fs').readFileSync(require('path').join(__dirname, '..', '..', 'monster-hero/src/parts/17-release-changelog-login-missions.jsx'), 'utf8'));
 'use strict';
 const path = require('path');
@@ -18,7 +19,7 @@ const SHOT = process.env.QG_SHOT_DIR || '';
   try { ({ chromium } = require('playwright')); } catch { console.log('SKIP: playwright が入っていないので確認できません'); process.exit(0); }
   const { quietBootSeed, updateNoticeSeed } = require('../boot/quiet-boot-seed');
   const b = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium' });
-  for (const vp of [{ name: '縦', width: 390, height: 844 }, { name: '横', width: 844, height: 390 }, { name: '🔄横', width: 390, height: 844, rot: true }]) {
+  await eachPage([{ name: '縦', width: 390, height: 844 }, { name: '横', width: 844, height: 390 }, { name: '🔄横', width: 390, height: 844, rot: true }], async (vp) => {
     const page = await b.newPage({ viewport: { width: vp.width, height: vp.height }, deviceScaleFactor: SHOT ? 2 : 1 });
     const errors = [];
     page.on('pageerror', (e) => errors.push(e.message));
@@ -99,7 +100,7 @@ const SHOT = process.env.QG_SHOT_DIR || '';
     check(`${T}見た印(g3b${QUICK_ANYWHERE ? '' : '・g3c'})が保存されている`, (seen.seen || []).includes('g3b') && (QUICK_ANYWHERE || (seen.seen || []).includes('g3c')), JSON.stringify(seen));
     check(`${T}画面のエラーが無い`, errors.length === 0, errors.slice(0, 3).join(' / '));
     await page.close();
-  }
+  });
   await b.close();
   console.log(failed ? `\n${failed}件のNGがあります` : '\nすべてOK');
   process.exit(failed ? 1 : 0);

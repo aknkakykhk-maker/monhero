@@ -9,6 +9,7 @@
 //   ④ 寝ている・出かけている表示と台詞が合う: 寝ている助手は扉にしない(💤)/出かけている助手は札に「💢 ◯◯とけんか中」/部屋にいるのに扉の助手は顔を出さない
 //   ⑤ 朝・昼・夕・夜のどの背景でも、吹き出し・札の文字と地の色の差が十分(4.5:1 以上)
 //   ⑥ 取り持つと、その場で仲直り → 家に 🤝 の札・今日あったことに1件
+const { eachPage } = require('../browser/each-page'); // 大きさ・場面ごとの回を同時に進める(待ちが重なるだけ。確かめる項目は同じ・2026-12-06 ブラウザ検査の見直し)
 const http = require('http'), path = require('path'), fs = require('fs');
 const root = path.resolve(__dirname, '..', '..'), PORT = 9263;
 const { quietBootSeed, updateNoticeSeed, oneTimeNoticeSeed } = require(path.resolve(__dirname, '..', 'boot/quiet-boot-seed'));
@@ -116,8 +117,8 @@ const problems = (page) => page.evaluate(() => {
   await new Promise(r => server.listen(PORT, r));
   const browser = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium' });
   try {
-    for (const tm of TIMES) for (const v of VIEWS) {
-      if (!SHOTS && v.rot && tm.id !== 'night') continue; // 🔄横は夜だけ(止め絵を撮るときは全部)
+    await eachPage((TIMES).flatMap((outerItem) => (VIEWS).map((innerItem) => [outerItem, innerItem])), async ([tm, v]) => {
+      if (!SHOTS && v.rot && tm.id !== 'night') return; // 🔄横は夜だけ(止め絵を撮るときは全部)
       const T = `[${v.name}・${tm.name}] `;
       const page = await browser.newPage({ viewport: { width: v.w, height: v.h }, deviceScaleFactor: SHOTS ? 2 : 1 });
       const errors = []; page.on('pageerror', e => errors.push(String(e)));
@@ -197,7 +198,7 @@ const problems = (page) => page.evaluate(() => {
       if (SHOTS) await page.screenshot({ path: path.join(shotDir, `rel-4-living-${v.id}-${tm.id}.jpg`), type: 'jpeg', quality: 80 });
       check(`${T}画面のエラーが無い`, !errors.length, errors.slice(0, 2).join(' / '));
       await page.close();
-    }
+    });
   } finally { await browser.close(); server.close(); }
   console.log(failed ? `\nNG が ${failed} 件` : '\nすべてOK');
   process.exit(failed ? 1 : 0);

@@ -3,6 +3,7 @@
 //   node tools/assistant/assistant-life-home-faces-small-check.js
 //   ① 568×320・667×375・844×390・390×844・375×667: どの顔バッジも、ドックのボタンも画面の中(上下左右)
 //   ② 顔バッジがボタンや顔どうしに重ならない(life-browser-shared の homeFacesProblems=homeDockProblems の顔・バッジの項目)
+const { eachPage } = require('../browser/each-page'); // 大きさ・場面ごとの回を同時に進める(待ちが重なるだけ。確かめる項目は同じ・2026-12-06 ブラウザ検査の見直し)
 const http = require('http'), path = require('path'), fs = require('fs');
 const root = path.resolve(__dirname, '..', '..'), PORT = 9245;
 const { quietBootSeed, updateNoticeSeed, oneTimeNoticeSeed } = require(path.resolve(__dirname, '..', 'boot/quiet-boot-seed'));
@@ -21,7 +22,7 @@ const check = (name, ok, detail = '') => { console.log(`${ok ? 'OK' : 'NG'}: ${n
   const browser = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium' });
   const errors = [];
   try {
-    for (const [w, h] of [[568, 320], [667, 375], [844, 390], [390, 844], [375, 667]]) {
+    await eachPage([[568, 320], [667, 375], [844, 390], [390, 844], [375, 667]], async ([w, h]) => {
       const page = await browser.newPage({ viewport: { width: w, height: h } });
       page.on('pageerror', e => errors.push(`${w}x${h}: ${e}`));
       await page.addInitScript(() => { window.__mhSupabaseStubbed = true; });
@@ -38,7 +39,7 @@ const check = (name, ok, detail = '') => { console.log(`${ok ? 'OK' : 'NG'}: ${n
       const faceNg = (await homeFacesProblems(page)).filter(x => /^(life|rhythm|card|management|market)/.test(x) || /顔/.test(x) || /バッジ/.test(x));
       check(`② ${w}×${h}: 顔バッジがボタン・顔どうしに重ならない`, faceNg.length === 0, faceNg.join(' / '));
       await page.close();
-    }
+    });
     check('③ ページのエラーが出ない', errors.length === 0, errors.slice(0, 3).join(' / '));
   } finally { await browser.close(); server.close(); }
   console.log(failed ? `\n${failed}件のNGがあります` : '\nすべて OK');

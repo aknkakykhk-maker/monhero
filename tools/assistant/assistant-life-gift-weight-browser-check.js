@@ -8,6 +8,7 @@
 //   ④ 道具タブの「🛒 交換所で手に入れる」→ ビートP交換所の「アイテム」タブが開き、2人に贈る道具が並ぶ → 戻ると助手ライフの道具タブ
 //   ⑤ 家具のシートの「🛒 交換所の家具の棚へ」→「家具」タブ → 戻るとその助手の部屋と家具のシート
 //   ⑥ ページのエラーが出ない
+const { eachPage } = require('../browser/each-page'); // 大きさ・場面ごとの回を同時に進める(待ちが重なるだけ。確かめる項目は同じ・2026-12-06 ブラウザ検査の見直し)
 const http = require('http'), path = require('path'), fs = require('fs');
 const root = path.resolve(__dirname, '..', '..'), PORT = 9241;
 const { quietBootSeed, updateNoticeSeed, oneTimeNoticeSeed } = require(path.resolve(__dirname, '..', 'boot/quiet-boot-seed'));
@@ -66,7 +67,7 @@ const cutProblems = (page, sel) => page.evaluate((s) => {
   // HOME の助手どうしのおしゃべりの帯(タップで次へ・2026-11-08 社長)が出ていると押せないので、帯の「閉じる」を押してから押す
   const openHouse = async (page) => { for (let i = 0; i < 5; i++) { const pc = page.locator('[data-assistant-peer-close]'); if (await pc.count()) await pc.first().click({ timeout: 2000 }).catch(() => {}); try { await page.locator('[data-home-assistant-life]').click({ timeout: 4000 }); break; } catch (e) { if (i === 4) throw e; await page.waitForTimeout(800); } } await page.locator('[data-assistant-life-intro]').waitFor({ state: 'detached', timeout: 6000 }).catch(() => {}); await page.waitForTimeout(400); };
   try {
-    for (const [w, h, tag, file] of [[390, 844, '縦 390', 'tate'], [375, 667, '縦 375', 'tate375'], [844, 390, '横 844', 'yoko'], [667, 375, '🔄横 667', 'yoko667']]) {
+    await eachPage([[390, 844, '縦 390', 'tate'], [375, 667, '縦 375', 'tate375'], [844, 390, '横 844', 'yoko'], [667, 375, '🔄横 667', 'yoko667']], async ([w, h, tag, file]) => {
       const page = await open(w, h);
       await openHouse(page);
       // ① 道具タブ
@@ -136,7 +137,7 @@ const cutProblems = (page, sel) => page.evaluate((s) => {
         check(`⑤ ${tag}: 戻るとその助手の部屋と家具のシート`, (await page.locator('[data-assistant-life-furn-sheet="atsu"]').count()) === 1);
       }
       await page.close();
-    }
+    });
     check('⑥ ページのエラーが出ない', errors.length === 0, errors.slice(0, 3).join(' / '));
   } catch (e) { console.log('NG: 途中で止まった —', e.message.split('\n').slice(0, 9).join(' ')); failed++; }
   await browser.close(); server.close();
