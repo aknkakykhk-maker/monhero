@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: ba8b2bdc15f0050c
+// source-sha256: 33e1296cdd78c12b
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -74087,11 +74087,12 @@ const PlaceCard = ({
   className: "mhp-card-sub"
 }, sub) : null);
 const TEMPLE_SCENE_SRC = 'images/home/temple-scene.webp';
+const TEMPLE_ALTAR_SRC = 'images/home/temple-altar.webp';
 const TempleBand = ({
   plate = null,
   mon = null
 }) => React.createElement(PlaceHero, {
-  src: TEMPLE_SCENE_SRC,
+  src: mon ? TEMPLE_ALTAR_SRC : TEMPLE_SCENE_SRC,
   pos: "50% 45%",
   className: `band${mon ? ' has-mon' : ''} w-full max-w-md mx-auto`,
   "data-temple-hero": true
@@ -74109,7 +74110,7 @@ const TempleStage = ({
   xl = false,
   ...rest
 }) => React.createElement(PlaceHero, _extends({
-  src: TEMPLE_SCENE_SRC,
+  src: TEMPLE_ALTAR_SRC,
   pos: "50% 70%",
   className: `stage${xl ? ' xl' : tall ? ' tall' : ''} w-full max-w-md mx-auto`,
   "data-temple-hero": true
@@ -84467,7 +84468,7 @@ function MasuRegenerationDetailScreen({
   }), React.createElement("div", {
     className: `${SCREEN_LIST_CLASS} space-y-2 pb-3`
   }, React.createElement(PlaceHero, {
-    src: TEMPLE_SCENE_SRC,
+    src: TEMPLE_ALTAR_SRC,
     pos: "50% 70%",
     className: "stage w-full max-w-md mx-auto",
     "data-temple-hero": true
