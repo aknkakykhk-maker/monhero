@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 146a6054e7f89e03
+// source-sha256: 0b7ef429f375db8f
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -90867,13 +90867,15 @@ function ChampionScreen({
       });
     },
     disabled: resultActionPending,
-    className: "w-full max-w-xs bg-cyan-700 text-white py-3.5 rounded-2xl font-black shrink-0 mt-2 disabled:opacity-50 [@media(max-height:700px)]:py-2.5 [@media(orientation:landscape)_and_(max-height:520px)]:col-start-1"
-  }, "種族チャレンジ選択へ戻る"), React.createElement("button", {
+    className: "mhg-plate thin w-full max-w-xs shrink-0 mt-2 [@media(orientation:landscape)_and_(max-height:520px)]:col-start-1"
+  }, React.createElement("span", null, "種族チャレンジ選択へ戻る")), React.createElement("button", {
+    type: "button",
+    "data-result-home": true,
     onClick: () => runResultActionOnce(returnToHome),
     disabled: resultActionPending,
     "aria-busy": resultActionPending,
-    className: "w-full max-w-xs bg-white text-amber-900 py-4 rounded-3xl font-black text-xl uppercase shadow-2xl active:scale-95 transition-transform shrink-0 mt-2 disabled:opacity-50 disabled:cursor-not-allowed [@media(max-height:700px)]:py-2.5 [@media(max-height:700px)]:text-base [@media(max-height:700px)]:rounded-2xl [@media(orientation:landscape)_and_(max-height:520px)]:col-start-1"
-  }, resultActionPending ? '処理中…' : 'HOMEへ'));
+    className: "mhg-plate w-full max-w-xs shrink-0 mt-2 [@media(orientation:landscape)_and_(max-height:520px)]:col-start-1"
+  }, React.createElement("span", null, resultActionPending ? '処理中…' : 'HOMEへ')));
 }
 function GameOverScreen({
   finalRewardSummary,
@@ -90934,16 +90936,18 @@ function GameOverScreen({
   })))), React.createElement("div", {
     className: "mh-game-over-actions flex flex-col gap-3 w-full max-w-xs shrink-0 mt-2"
   }, React.createElement("button", {
+    type: "button",
+    "data-result-retry": true,
     onClick: () => runResultActionOnce(handleRetry),
     disabled: resultActionPending,
-    className: "w-full bg-red-600 text-white py-4 rounded-2xl font-black text-lg uppercase shadow-2xl flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
-  }, React.createElement(RotateCcw, {
-    size: 20
-  }), " ", resultActionPending ? '処理中…' : '再挑戦'), React.createElement("button", {
+    className: "mhg-plate w-full"
+  }, React.createElement("span", null, resultActionPending ? '処理中…' : '再挑戦')), React.createElement("button", {
+    type: "button",
+    "data-result-home": true,
     onClick: () => runResultActionOnce(returnToHome),
     disabled: resultActionPending,
-    className: "w-full bg-slate-800 text-slate-400 py-3 rounded-2xl font-black text-sm uppercase disabled:opacity-50 disabled:cursor-not-allowed"
-  }, "トップへ")));
+    className: "mhg-plate thin w-full"
+  }, React.createElement("span", null, "HOMEへ"))));
 }
 function GaveUpScreen({
   finalRewardSummary,
@@ -90999,16 +91003,18 @@ function GaveUpScreen({
   })))), React.createElement("div", {
     className: "mh-game-over-actions flex flex-col gap-3 w-full max-w-xs shrink-0 mt-2"
   }, React.createElement("button", {
+    type: "button",
+    "data-result-retry": true,
     onClick: () => runResultActionOnce(handleRetry),
     disabled: resultActionPending,
-    className: "w-full bg-red-600 text-white py-4 rounded-2xl font-black text-lg uppercase shadow-2xl flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
-  }, React.createElement(RotateCcw, {
-    size: 20
-  }), " ", resultActionPending ? '処理中…' : '再挑戦'), React.createElement("button", {
+    className: "mhg-plate w-full"
+  }, React.createElement("span", null, resultActionPending ? '処理中…' : '再挑戦')), React.createElement("button", {
+    type: "button",
+    "data-result-home": true,
     onClick: () => runResultActionOnce(returnToHome),
     disabled: resultActionPending,
-    className: "w-full bg-slate-800 text-slate-400 py-3 rounded-2xl font-black text-sm uppercase disabled:opacity-50 disabled:cursor-not-allowed"
-  }, "トップへ")));
+    className: "mhg-plate thin w-full"
+  }, React.createElement("span", null, "HOMEへ"))));
 }
 function MasuRegisterModal({
   mainHero,
