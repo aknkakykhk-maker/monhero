@@ -115,6 +115,10 @@ const SONGS={sheriruth:{marker:'sheriruth-v3',zero:711.6-2594.75,beat:324.342,le
   thunderbolt:{marker:'thunderbolt-v3',zero:280,beat:319.142,levelRe:/const thunderboltHellChart=rhythmScrollFxChart\(mhChart\((\d+),/,source:'audio',variant:0,hellDensity:0.9,crosses:'auto',crossUpper:'mover',crossDepth:-1,precision:true},
   almagest:{marker:'almagest-v3',zero:18.6,beat:337.025,levelRe:/const almagestHellChart=rhythmScrollFxChart\(mhChart\((\d+),/,source:'audio',variant:1,hellDensity:1.2,crosses:'auto',crossUpper:'mover',crossDepth:-1,precision:true},
   coconatsu:{marker:'coconatsu-v3',zero:3492,beat:342.9747,levelRe:/const coconatsuHellChart=rhythmScrollFxChart\(rhythmDecorChart\(mhChart\((\d+),/,source:'audio',variant:3,crosses:'auto',crossUpper:'mover',crossDepth:-1,precision:true},
+  // Sweet trap or spicy bullet(2026-12-06)。ショート版の音源は原曲の頭109秒をそのまま切ったものなので、ショート版の HELL(と地上の5難易度)は
+  //   原曲の譜面の 0〜109.367秒を写し、モンスターの枠だけ4個にそろえた。sweet_trap_short を --write で作り直すと原曲とずれるので、作り直すときは原曲から写し直す
+  sweet_trap:{marker:'sweet-trap-v3',zero:2072.6,beat:352.9412,levelRe:/const sweetTrapHellChart=mhChart\((\d+),/,source:'audio',variant:1,crosses:'auto',crossUpper:'mover',crossDepth:-1,precision:true},
+  sweet_trap_short:{marker:'sweet-trap-short-v3',zero:2072.6,beat:352.9412,levelRe:/const sweetTrapShortHellChart=mhChart\((\d+),/,source:'audio',variant:0,crosses:'auto',crossUpper:'mover',crossDepth:-1,precision:true},
   megalovania_sans:{marker:'megalovania-sans-v3',zero:200.5,beat:250,levelRe:/const megalovaniaSansHellChart=mhChart\((\d+),/,source:'audio',variant:0,crosses:'auto',crossUpper:'mover',crossDepth:-1,precision:true},
   megalovania_smash:{marker:'megalovania-smash-v3',zero:761,beat:375,levelRe:/const megalovaniaSmashHellChart=mhChart\((\d+),/,source:'audio',variant:0,crosses:'auto',crossUpper:'mover',crossDepth:-1,precision:true},
   evans:{marker:'evans-v3',zero:2135,beat:324.3682,levelRe:/const evansHellChart=mhChart\((\d+),/,source:'audio',variant:3,crosses:'auto',crossUpper:'mover',crossDepth:-1},
