@@ -204,7 +204,7 @@ const CHANGELOG = [
   {
     date: "2026-12-06 04:34", type:'update', group:'rhythm', status:'new', helpId:'rhythm-options',
     title:'演奏画面を軽くし、光や曲えらびを見やすくしました',
-    seenAliases:['update-590qkq','update-xj0buk','update-1w61u6e','update-1sqqlrg','update-tta7ku','update-nyexze'],
+    seenAliases:['update-590qkq','update-xj0buk','update-1w61u6e','update-1sqqlrg','update-tta7ku','update-nyexze','update-s2gfs'],
     items:[
       '■モンヒロビートの演奏画面を軽くしました',
       '道を押したときの光の描き方を変えて、指で押した瞬間の端末の仕事を減らしました。見た目はこれまでとほぼ同じです。',
