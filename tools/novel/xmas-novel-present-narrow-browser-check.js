@@ -4,7 +4,7 @@
 //
 // 社長が公開版で見つけた: 第五章の「推理の問い④」で手がかりが古い順に並び、正解の鏡の手がかりまでスクロールが要った。
 //
-// 見ること(第四章③ Q4a・第五章④ Q5a を、その問いの所から「つづきから」で開く。スマホ縦 390×844 と 320×568):
+// 見ること(第四章③ Q4a・第五章④ Q5a と、候補を足した第7章 Q7h・Q7k/第8章 Q8r/第9章 Q11b/過去編 QKG1〜3 を、その問いの所から「つづきから」で開く。スマホ縦 390×844 と 320×568):
 //   ・はじめは「今回の候補」で、候補だけ(正解と、もっともらしい別の候補を含む4つ)が出る
 //   ・「全件」に切り替えると、取った手がかりが全部出る。まだ取っていない手がかりは出ない
 //   ・「今回の候補」「全件」の字がボタンに収まる
@@ -27,14 +27,18 @@ vm.runInContext(`${fs.readFileSync(P('79-xmas-novel-script.jsx'), 'utf8')}\nthis
 const S = ctx.S;
 const at = (rowId) => { for (const s of S.scenes) { const i = (s.rows || []).findIndex((r) => r.id === rowId); if (i >= 0) return { s, i }; } throw new Error(rowId); };
 const readUpTo = (scene, idx) => S.scenes.slice(0, S.scenes.indexOf(scene) + 1).flatMap((s) => (s.rows || []).filter((r, j) => s !== scene || j < idx).map((r) => r.k)).filter(Boolean);
-// 本筋の場面の順(序章〜その章)で、問いの行より前に出る手がかりを集める(もしもの道 DK などは入れない)
+// 問いの行より前に手に入る手がかりを集める。本筋の場面(C0〜)のうち、その問いの章より前の章の物と、
+//   同じ章(過去編 KG などは同じ頭の場面)で問いより前に並ぶ物(もしもの道 DK などの別の編は入れない)。
+//   後半(C8 以降)・過去編(KG・第10章の閉じこもりの夜から分かれる)も見られるようにした(r1206-019 追記1)
+const chapNo = (s) => { const m = /^C(\d+)/.exec(s.chapter || ''); return m ? Number(m[1]) : (/^KG-/.test(s.id) ? 11 : -1); };
+const group = (s) => (/^KG-/.test(s.id) ? 'KG' : s.chapter);
 const cluesBefore = (scene, idx) => {
   const out = [];
-  const chapters = ['C0', 'C1', 'C2', 'C3', 'C4', 'C5', 'C6'];
-  const upto = chapters.indexOf(scene.chapter);
+  const upto = chapNo(scene);
   for (const s of S.scenes) {
-    if (chapters.indexOf(s.chapter) < 0 || chapters.indexOf(s.chapter) > upto || !/^C\d/.test(s.id)) continue;
-    if (s.chapter === scene.chapter && S.scenes.indexOf(s) > S.scenes.indexOf(scene)) continue;
+    const same = group(s) === group(scene);
+    if (same) { if (S.scenes.indexOf(s) > S.scenes.indexOf(scene)) continue; }
+    else if (!/^C\d/.test(s.id) || chapNo(s) < 0 || chapNo(s) >= upto) continue;
     (s.rows || []).forEach((r, j) => { if (s === scene && j >= idx) return; if (r.t === 'clue' && r.clue && !out.some((c) => c.n === r.clue)) out.push({ n: r.clue, d: r.x || '' }); });
   }
   return out;
@@ -52,11 +56,11 @@ const cluesBefore = (scene, idx) => {
   const browser = await playwright.chromium.launch({ executablePath: '/opt/pw-browsers/chromium' });
   const errors = [];
   try {
-    for (const qid of (process.env.QIDS || 'Q4a,Q5a').split(',')) {
+    for (const qid of (process.env.QIDS || 'Q4a,Q5a,Q7h,Q7k,Q8r,Q11b,QKG1,QKG2,QKG3').split(',')) {
       const { s, i } = at(qid);
       const q = s.rows[i];
       const clues = cluesBefore(s, i);
-      const cur = { scene: s.id, idx: i, flags: { f_A1: 1 }, clues, ans: {}, panel: {} };
+      const cur = { scene: s.id, idx: i, flags: { f_A1: 1, f_DET: 0, bm_snow: 1 }, clues, ans: {}, panel: {} };
       check(`${qid}: 台本に候補が4つあり、正解を含む`, Array.isArray(q.narrow) && q.narrow.length === 4 && q.answer.every((a) => q.narrow.includes(a)), JSON.stringify(q.narrow));
       for (const [w, h] of [[390, 844], [320, 568]]) {
         const page = await browser.newPage({ viewport: { width: w, height: h } });
