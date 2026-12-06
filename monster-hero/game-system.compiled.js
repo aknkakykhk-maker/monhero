@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 480f2fc54777d0e0
+// source-sha256: 36a21b98c655d5a3
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -101336,7 +101336,7 @@ function BattleScreen({
     "data-soul-coordination-bonus": true,
     className: "shrink-0 px-1.5 py-0.5 rounded-full bg-sky-500/20 border border-sky-300/40 text-sky-200 whitespace-nowrap"
   }, "魂格+1")), React.createElement("div", {
-    className: "flex items-center gap-1.5 max-[359px]:gap-0.5 shrink-0"
+    className: "flex items-center gap-0.5 shrink-0 min-[360px]:gap-1.5"
   }, React.createElement("button", {
     "data-battle-view-button": true,
     onClick: () => setShowDeckInfo(true),
