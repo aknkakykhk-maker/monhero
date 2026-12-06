@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: d99c5c95f46027a3
+// generated-sha256: 865fc65530a44908
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -122356,6 +122356,80 @@ const MSX_R3_CSS = `
 .msx.s320 .r3-done-t .t{height:58px}.msx.s320 .r3-done-t .t b{font-size:19px}.msx.s320 .r3-done-t .t.gd b{font-size:24px}.msx.s320 .r3-done-t .t.gd .st{font-size:14px}.msx.s320 .r3-done-t .t.rk.w b{font-size:13px}
 .msx.s320 .v-ft.r3-done-ft button,.msx.s320 .v-ft.r3-done-ft button.go{font-size:12px}
 .msx.land .r3-done-band b{font-size:26px}.msx.land .r3-done-t .t{height:56px}.msx.land .r3-done-t .t b{font-size:19px}.msx.land .r3-done-t .t.gd b{font-size:24px}.msx.land .v-ft.r3-done-ft{height:44px}.msx.land .v-ft.r3-done-ft button,.msx.land .v-ft.r3-done-ft button.go{height:34px}
+/* アシスト能力を取る画面(2026-12-06 r1206-014 案A): 上にポイントの帯と取った物の枠 → 押した1つの大きな札 → 色つきの4つのタブ → 3列の升。
+   縦は1列に積み、升だけが送れる。横持ちは左にポイントと大きな札・右にタブと升 */
+.msx .r3 .ap{flex:1 1 0;min-height:0;display:flex;flex-direction:column;gap:6px;margin-top:6px}
+.msx .r3 .ap-l,.msx .r3 .ap-r{display:contents}
+.msx .ap-pt{flex:none;background:#1e1a36;border:1px solid #3b3566;border-radius:14px;padding:6px 10px 8px;display:flex;flex-direction:column;gap:5px}
+.msx .ap-pt .row{display:flex;align-items:center;gap:8px;min-width:0}
+.msx .ap-pt .lb{flex:none;font-size:11px;font-weight:900;color:#fde047}
+.msx .ap-pt .n{flex:none;font-size:24px;font-weight:900;line-height:1;font-variant-numeric:tabular-nums;white-space:nowrap}
+.msx .ap-pt .n small{font-size:11px;color:#cbd5e1}
+.msx .ap-pt .r{margin-left:auto;min-width:0;text-align:right;font-size:10px;font-weight:700;color:#cbd5e1;line-height:1.35;white-space:nowrap}
+.msx .ap-pt .stack{display:flex;height:8px;border-radius:4px;overflow:hidden;background:#3a3054}
+.msx .ap-pt .stack i{display:block;height:100%;flex:none;box-shadow:inset -2px 0 0 #1e1a36}
+.msx .ap-pt .slots{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:4px}
+.msx .ap-pt .slot{position:relative;height:32px;border-radius:8px;border:1px solid #3b3566;background:#151229;display:flex;align-items:center;justify-content:center;font-size:16px;line-height:1}
+.msx .ap-pt .slot.on{border-color:var(--c);background:var(--cd)}
+.msx .ap-pt .slot.sel{border:2px solid #fde047}
+.msx .ap-pt .slot i{position:absolute;right:2px;bottom:1px;font-style:normal;font-size:10px;font-weight:900;color:#fff;text-shadow:0 1px 0 #000,0 0 2px #000;line-height:1}
+.msx .ap-big{flex:none;position:relative;display:grid;grid-template-columns:48px minmax(0,1fr);gap:2px 10px;align-items:center;padding:8px 10px;border-radius:14px;border:2px solid var(--c);background:var(--cd)}
+.msx .ap-big.dim{opacity:.7}
+.msx .ap-big .ic{grid-row:span 2;width:48px;height:48px;border-radius:12px;background:#0e0b20;display:flex;align-items:center;justify-content:center;font-size:28px}
+.msx .ap-big .hd{display:flex;align-items:baseline;gap:8px;min-width:0}
+.msx .ap-big .nm{flex:0 1 auto;min-width:0;font-size:16px;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.msx .ap-big .hd small{flex:none;font-size:11px;font-weight:700;color:var(--c);white-space:nowrap}
+.msx .ap-big .ex{font-size:11px;font-weight:700;color:#e2e8f0;line-height:1.45;word-break:auto-phrase}
+.msx .ap-big .ctl{grid-column:1/-1;display:flex;align-items:center;gap:8px;margin-top:4px}
+.msx .ap-big .now{flex:none;min-width:72px;text-align:center;line-height:1}
+.msx .ap-big .now small{display:block;font-size:10px;font-weight:700;color:#cbd5e1;margin-bottom:2px}
+.msx .ap-big .now b{font-size:20px;font-weight:900;color:#fde047;font-variant-numeric:tabular-nums;white-space:nowrap}
+.msx .ap-big .gauge{flex:1 1 auto;min-width:0;height:14px;border-radius:7px;background:#0e0b20;position:relative;overflow:hidden;cursor:pointer}
+.msx .ap-big .gauge i{position:absolute;left:0;top:0;bottom:0;background:var(--c)}
+.msx .ap-big .gauge s{position:absolute;top:0;bottom:0;width:1px;background:rgba(15,10,30,.6)}
+.msx.msx .ap-big button.mhg-plate.ap-pm{flex:none;width:44px;min-height:44px;padding:0;font-size:22px;line-height:1}
+.msx.msx .ap-big button.mhg-plate.ap-pm:disabled{opacity:.5}
+.msx .ap-big .cost{grid-column:1/-1;display:flex;justify-content:space-between;gap:8px;font-size:11px;font-weight:700;color:#cbd5e1;white-space:nowrap}
+.msx .ap-big .cost b{color:#fde68a}
+.msx .ap-sure{flex:none;margin:0;text-align:center;color:#fca5a5}
+.msx .ap-tabs{flex:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:6px}
+.msx .r3 .ap-tabs button.ap-tab{position:relative;min-height:44px;border-radius:12px;border:1px solid #3b3566;background:#1e1a36;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.25;overflow:hidden;text-align:center;padding:4px 2px 2px}
+.msx .r3 .ap-tabs button.ap-tab::before{content:'';position:absolute;left:0;right:0;top:0;height:4px;background:var(--c)}
+.msx .r3 .ap-tabs button.ap-tab b{font-size:13px;font-weight:900;white-space:nowrap}
+.msx .r3 .ap-tabs button.ap-tab small{font-size:10px;font-weight:700;color:#cbd5e1;white-space:nowrap}
+.msx .r3 .ap-tabs button.ap-tab.on{border:2px solid #fde047;background:var(--cd)}
+.msx .ap-tiles{flex:1 1 0;min-height:0;overflow-y:auto;overflow-x:hidden;touch-action:pan-y;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:min-content;gap:6px;align-content:start;padding-bottom:4px}
+.msx .ap-sc{grid-column:1/-1;display:flex;align-items:center;gap:6px;font-size:11px;font-weight:700;color:#cbd5e1;margin-top:2px}
+.msx .ap-sc::after{content:'';flex:1;height:1px;background:#3b3566}
+.msx .r3 .ap-tiles button.ap-tile{position:relative;height:80px;border-radius:12px;border:1px solid #3b3566;background:#1e1a36;padding:7px 4px 4px;display:flex;flex-direction:column;align-items:center;gap:1px;text-align:center;overflow:hidden}
+.msx .r3 .ap-tiles button.ap-tile::before{content:'';position:absolute;left:0;right:0;top:0;height:3px;background:var(--c)}
+.msx .ap-tile .ic{height:24px;line-height:24px;font-size:20px;display:flex;align-items:center;justify-content:center}
+.msx .ap-tile .ic,.msx .ap-tile .nm,.msx .ap-tile .p{flex:none;max-width:100%}
+.msx .ap-tile .nm{display:block;font-size:11px;font-weight:900;line-height:1.25;height:2.5em;overflow:hidden;word-break:keep-all;overflow-wrap:normal}
+.msx .ap-tile .p{font-size:10px;font-weight:700;color:#cbd5e1;white-space:nowrap;line-height:1.3}
+.msx .ap-tile.got .p{color:#fde047;font-weight:900}
+.msx .r3 .ap-tiles button.ap-tile.got{border-color:var(--c)}
+.msx .r3 .ap-tiles button.ap-tile.on{border:2px solid #fde047;background:var(--cd);padding:6px 3px 3px}
+.msx .r3 .ap-tiles button.ap-tile.dim{opacity:.5}
+.msx .ap-tile .pip{position:absolute;right:4px;top:6px;min-width:20px;height:18px;border-radius:9px;background:var(--c);color:#1a0d02;font-style:normal;font-size:11px;font-weight:900;line-height:18px;padding:0 5px}
+.msx .ap-when{grid-column:1/-1;font-size:11px;font-weight:700;color:#cbd5e1;text-align:center;margin-top:2px}
+.msx .ap-when b{color:#fde68a}
+.msx .v-ft.ap-ft{height:auto;padding:8px 10px 6px;gap:6px;flex-wrap:nowrap}
+.msx.msx .v-ft.ap-ft>button.mhg-plate.thin{flex:.8 1 0;font-size:13px;min-height:44px;box-shadow:0 2px 0 var(--pl-under)}
+.msx.msx .v-ft.ap-ft>button.mhg-plate:not(.thin){flex:1.6 1 0}
+.msx.s320 .ap-pt{padding:5px 8px 6px;gap:4px}.msx.s320 .ap-pt .n{font-size:20px}.msx.s320 .ap-pt .slot{height:26px;font-size:14px}.msx.s320 .r3 .ap-tabs button.ap-tab b{letter-spacing:-.04em}.msx.s320 .r3 .ap-tabs button.ap-tab{min-height:44px;padding:4px 1px 2px}
+.msx.s320 .ap-big{grid-template-columns:40px minmax(0,1fr);padding:6px 8px;gap:2px 8px}.msx.s320 .ap-big .ic{width:40px;height:40px;font-size:24px}
+.msx.s320 .ap-big .ex{-webkit-line-clamp:6}.msx.s320 .ap-big .now small{display:none}.msx.s320 .ap-big .cost{display:none}.msx.s320 .ap-big .now{min-width:60px}
+.msx.s320 .r3 .ap-tabs{gap:4px}.msx.s320 .r3 .ap-tabs button.ap-tab b{font-size:11px}
+.msx.s320 .r3 .ap-tiles button.ap-tile{height:74px}.msx.s320 .ap-tile .ic{height:22px;line-height:22px;font-size:18px}
+.msx.land .v-body>.ap{grid-column:1/-1;grid-row:1/-1}
+.msx.land .r3 .ap{display:grid;grid-template-columns:minmax(0,44%) minmax(0,1fr);column-gap:8px;margin-top:4px}
+.msx.land .r3 .ap-l,.msx.land .r3 .ap-r{display:flex;flex-direction:column;gap:6px;min-height:0}
+.msx.land .r3 .ap-l{overflow-y:auto}
+
+.msx.land .r3 .ap-tiles{grid-template-columns:repeat(4,minmax(0,1fr))}
+.msx.land .r3 .ap-tiles button.ap-tile{height:76px}
+.msx.land .v-ft.ap-ft{padding:4px 10px 4px}.msx.msx.land .v-ft.ap-ft>button.mhg-plate{min-height:40px}
 `;
 
 // ---- part: 56-monhero-success-r3-store.jsx ----
@@ -123838,6 +123912,7 @@ function MsxR3Retire({ run, setRun, onPause, debug, SUC }) {
   const [ptWarn, setPtWarn] = useState(''); // 刻み(使うポイントの合計)では足りないときの知らせ(Issue #6807 UI-1。育成中の能力画面と同じ)
   const [pick, setPick] = useState({}); // アシスト能力 { id: 段 }
   const [atab, setAtab] = useState(null); // アシストの場面のタブ(第2版・7つ)
+  const [asel, setAsel] = useState(null); // アシストの升で選んで、上の大きな札に出している1つ(r1206-014 案A)
   const [fxDone, setFxDone] = useState(false);
   useSuccessScene('retire');
   const [sure, setSure] = useState(false);
@@ -124089,6 +124164,75 @@ function MsxR3Retire({ run, setRun, onPause, debug, SUC }) {
     </>);
     return <MsxR3Frame run={run} back="" onBack={() => { setRun(null); onPause(); }} right={right} body={body} foot={<div className="v-ft r3-done-ft"><button type="button" onClick={() => setShowBox(true)} data-msx-r3-done-box>マスモンボックス</button><button type="button" className="go" onClick={() => { setRun(null); onPause(); }} data-msx-r3-home>モンサクルームへ ▶</button></div>}/>;
   }
+  // ---- 第3版の見た目(2026-12-06 r1206-014 社長「多すぎて分かりにくい」→ 案A): 色で分けた4つのタブ + 3列の升。押した1つを上の大きな札に出し、そこで −/＋。
+  //   上にポイントの帯(使った分を能力ごとの色で区切る)と取った物の枠(8種類)。取れる物・値段・上限・保存の形は今のまま(tap・auto・decide は同じ)
+  if (V3) {
+    const G = MSX_R3_AP_GROUPS;
+    const gOf = (a) => (G.find((g) => g.scenes.includes(a && a.scene)) || G[0]);
+    const scIdx = (k) => { const i = (AT.SCENES || []).findIndex((sc) => sc.key === k); return i < 0 ? 99 : i; };
+    const scName = (k) => ((AT.SCENES || []).find((sc) => sc.key === k) || {}).name || '';
+    const ids = Object.keys(A);
+    const groups = G.filter((g) => ids.some((id) => gOf(A[id]).key === g.key));
+    const gk = groups.some((g) => g.key === atab) ? atab : (groups[0] ? groups[0].key : G[0].key);
+    const gIds = ids.filter((id) => gOf(A[id]).key === gk).map((id, i) => [id, i]).sort((x, y) => (scIdx(A[x[0]].scene) - scIdx(A[y[0]].scene)) || (x[1] - y[1])).map((x) => x[0]);
+    const gScenes = new Set(gIds.map((id) => A[id].scene)).size;
+    const selId = asel && A[asel] ? asel : (gIds.find((id) => pick[id]) || gIds[0]);
+    const sa = selId ? A[selId] : null; const sg = sa ? gOf(sa) : G[0];
+    const sn = sa ? (pick[selId] || 0) : 0;
+    const sdim = !!sa && !sn && kinds >= maxKinds;
+    const canUp = !!sa && sn < sa.max && left >= sa.pt && !sdim;
+    const picked = Object.entries(pick).filter(([id]) => A[id]);
+    const gStyle = (g) => ({ '--c': g.c, '--cd': g.cd });
+    const apBody = (<div className="ap" data-msx-r3-ap>
+      <div className="ap-l">
+        <div className="ap-pt">
+          <div className="row"><span className="lb">アシストポイント</span><b className="n">{left}<small> / {points}</small></b><span className="r">総合力 {msxFmt(ev.power)} から<br/>あまりは なくなる</span></div>
+          <div className="stack">{picked.map(([id, n]) => <i key={id} style={{ width: `${Math.min(100, (A[id].cost[n - 1] || 0) / Math.max(1, points) * 100)}%`, background: gOf(A[id]).c }}/>)}</div>
+          <div className="slots" data-msx-r3-slots>{Array.from({ length: maxKinds }, (_, i) => {
+            const e = picked[i]; if (!e) return <span key={i} className="slot"/>;
+            return <span key={i} className={`slot on${e[0] === selId ? ' sel' : ''}`} style={gStyle(gOf(A[e[0]]))} title={A[e[0]].name}>{cardIconNode(A[e[0]].icon, 18)}<i>{e[1]}</i></span>;
+          })}</div>
+        </div>
+        {sa ? <div className={`ap-big${sn ? ' got' : ''}${sdim ? ' dim' : ''}`} style={gStyle(sg)} data-msx-r3-big={selId}>
+          <span className="ic">{cardIconNode(sa.icon, 28)}</span>
+          <div className="hd"><b className="nm">{sa.name}</b><small>{scName(sa.scene)}</small></div>
+          <div className="ex">{sa.ex[Math.max(0, (sn || 1) - 1)]}</div>
+          <div className="ctl">
+            <PlateButton thin className="ap-pm" disabled={!sn} onClick={() => tap(selId, sn - 1)} data-msx-r3-minus={selId} aria-label="へらす">−</PlateButton>
+            <div className="now"><small>いま</small><b>{sn ? AT.valueText(selId, sn) : '—'}</b></div>
+            <div className="gauge" onClick={(ev2) => { const r = ev2.currentTarget.getBoundingClientRect(); const n = Math.max(1, Math.round((ev2.clientX - r.left) / Math.max(1, r.width) * sa.max)); tap(selId, n); }}>
+              <i style={{ width: `${sn / sa.max * 100}%` }}/>{sa.max <= 25 ? Array.from({ length: sa.max - 1 }, (_, j) => <s key={j} style={{ left: `${(j + 1) / sa.max * 100}%` }}/>) : null}</div>
+            <PlateButton tone="orange" className="ap-pm" disabled={!canUp} onClick={() => tap(selId, sn + 1)} data-msx-r3-plus={selId} aria-label="ふやす">＋</PlateButton>
+          </div>
+          <div className="cost"><span>1目盛り <b>{sa.pt}pt</b>{sa.max > 1 ? `・最大 ${AT.valueText(selId, sa.max)}` : ''}</span><span>{sdim ? `${maxKinds}種類まで` : <>使った <b>{sn ? sa.cost[sn - 1] : 0}pt</b></>}</span></div>
+        </div> : null}
+        {res && res.full ? <div className="v-card" style={{ borderColor: '#f87171' }}><div className="sub"><b style={{ color: '#fca5a5' }}>マスモンボックスがいっぱい</b>({res.box ? `${res.box.mons.length} / ${res.box.cap}体` : ''})。お別れで1体あけてから、もう1度「これで決める」を押してください。育成はこのまま残しておきます</div>
+          <button type="button" className="msx-btn sub" onClick={() => setShowBox(true)}>マスモンボックスを見る</button></div> : null}
+        {res && !res.ok && !res.full ? <div className="msx-note">保存できませんでした。もう1度押してください{res.why === 'beat' || res.why === 'clear' ? '(マスモンボックスへの保存は済んでいます。二重には入りません)' : ''}</div> : null}
+        {sure ? <div className="msx-note ap-sure" data-msx-r3-sure>決めたあとは変えられない。もう1度押すと決まる</div> : null}
+      </div>
+      <div className="ap-r">
+        <div className="ap-tabs" data-msx-r3-scenes>{groups.map((g) => {
+          const n = ids.filter((id) => gOf(A[id]).key === g.key).length;
+          const k = picked.filter(([id]) => gOf(A[id]).key === g.key).length;
+          return <button type="button" key={g.key} className={`ap-tab${g.key === gk ? ' on' : ''}`} style={gStyle(g)} onClick={() => { setAtab(g.key); setAsel(null); }} data-msx-r3-scene={g.key}><b>{g.name}</b><small>{k ? `取った ${k}` : `${n}こ`}</small></button>;
+        })}</div>
+        <div className="ap-tiles" style={gStyle(G.find((g) => g.key === gk) || G[0])} data-msx-r3-tiles>
+          {gIds.map((id, i) => {
+            const a = A[id]; const n = pick[id] || 0; const head = gScenes > 1 && (i === 0 || A[gIds[i - 1]].scene !== a.scene);
+            return (<React.Fragment key={id}>{head ? <div className="ap-sc">{scName(a.scene)}</div> : null}
+              <button type="button" className={`ap-tile${id === selId ? ' on' : ''}${n ? ' got' : ''}${!n && kinds >= maxKinds ? ' dim' : ''}`} onClick={() => setAsel(id)} data-msx-r3-assist={id}>
+                <span className="ic">{cardIconNode(a.icon, 22)}</span><span className="nm">{msxR3ApName(a.name)}</span><span className="p">{n ? AT.valueText(id, n) : `${a.pt}pt`}</span>{n ? <i className="pip">{n}</i> : null}</button></React.Fragment>);
+          })}
+          {/* 効く長さ(育-195)。升の下の1行 */}
+          <div className="ap-when" data-msx-r3-assist-when>取ったアシストは、このモンスターを<b>編成に入れた育成のあいだずっと</b>効く</div>
+        </div>
+      </div>
+    </div>);
+    const apFoot = <div className="v-ft ap-ft"><PlateButton thin onClick={auto} data-msx-r3-auto>おまかせ</PlateButton><PlateButton thin onClick={() => { setPick({}); setSure(false); }}>やり直す</PlateButton>
+      <PlateButton tone="orange" disabled={busy} onClick={decide} data-msx-r3-decide>{sure ? '本当に決める ▶' : 'これで決める ▶'}</PlateButton></div>;
+    return <MsxR3Frame run={run} back="戻る" onBack={() => setStep('e1')} right="" body={apBody} foot={apFoot}/>;
+  }
   const body = (<>
     <div className="v-pt"><div className="n">アシストポイント<b>{left}<small style={{ fontSize: 11, color: '#cbd5e1' }}> / {points}</small></b></div>
       <div className="r">総合力 {msxFmt(ev.power)} から {points}ポイント<br/>あまりは なくなる<div className="bar p"><i style={{ width: `${Math.min(100, cost / Math.max(1, points) * 100)}%` }}/></div></div></div>
@@ -124138,6 +124282,17 @@ function MsxR3({ kind, run, setRun, v, ev, ctx, bondLv, debug, onBack, onPause, 
   if (kind === 'shugyo') return <MsxR3Shugyo run={run} setRun={setRun} v={v} ev={ev} onBack={onBack} onPause={onPause}/>;
   return null;
 }
+
+// ---- アシスト能力を取る画面の色の組と、升の名前の折れ所(2026-12-06 r1206-014 案A) ----
+// 効く場面(表の SCENES の10こ)を色つきの4つにまとめる。知らない場面はトレーニングへ
+const MSX_R3_AP_GROUPS = Object.freeze([
+  { key: 'train', name: 'トレーニング', scenes: ['train', 'stat', 'aid'], c: '#fb923c', cd: '#3d2410' },
+  { key: 'team', name: '編成', scenes: ['team', 'start'], c: '#f472b6', cd: '#3d1530' },
+  { key: 'care', name: '体調・修行', scenes: ['care', 'shugyo', 'event'], c: '#34d399', cd: '#0d3326' },
+  { key: 'cup', name: '大会', scenes: ['cup', 'battle'], c: '#60a5fa', cd: '#122a4d' },
+]);
+// 升の名前は「アップ」「ダウン」「ボーナス」の前と「トレーニング」の後ろでだけ折る(「アッ/プ」と言葉の途中で折れないように)
+const msxR3ApName = (name) => String(name || '').replace(/(アップ|ダウン|ボーナス)/g, '\u0001$1').replace(/(トレーニング)(?=.)/g, '$1\u0001').split('\u0001').filter(Boolean).reduce((acc, part, i) => (i ? [...acc, <wbr key={i}/>, part] : [part]), []);
 
 // ---- part: 56-monsuc-omakase-ai.jsx ----
 // ===== モンヒロサクセスの「おまかせ育成」の頭(AI)。2026-12-03 社長(追跡表 r1203-002) =====
