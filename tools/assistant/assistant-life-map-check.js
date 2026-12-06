@@ -16,6 +16,7 @@
 //      顔ぶれ: いつもの種・12か所に散らばる・8人とも家(5人からは重ねる)
 //   ⑧ ページのエラーが出ない
 //   ⑨ カード部屋の 1.5倍を使い切った助手も HOME と地図に出て「済」の印(2026-11-08 社長「HOMEも地図も出す」)
+const { eachPage } = require('../browser/each-page'); // 大きさ・場面ごとの回を同時に進める(待ちが重なるだけ。確かめる項目は同じ・2026-12-06 ブラウザ検査の見直し)
 const http = require('http'), path = require('path'), fs = require('fs');
 const root = path.resolve(__dirname, '..', '..'), PORT = 9247;
 const SHOTS = process.argv.includes('--shots');
@@ -91,7 +92,7 @@ const ALL_HOME = { groups: [], solo: Object.fromEntries(['mua', 'kiki', 'momosuk
   const hit = (a, b) => Math.min(a.right, b.right) - Math.max(a.left, b.left) > 1 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 1;
   const FAC_CLASS = { management: 'mh-home-facility management', temple: 'mh-home-facility temple', market: 'mh-home-facility market', battle: 'mh-home-facility battle', life: 'mh-home-facility life', rhythm: 'mh-home-facility rhythm', card: 'mh-home-card-battle' };
 
-  for (const v of SIZES.filter(x => !process.env.MAP_ONLY || process.env.MAP_ONLY.split(',').includes(x.id))) { // MAP_ONLY=t320,y568 で一部だけ
+  await eachPage(SIZES.filter(x => !process.env.MAP_ONLY || process.env.MAP_ONLY.split(',').includes(x.id)), async (v) => { // MAP_ONLY=t320,y568 で一部だけ
     const T = `[${v.name}] `;
     const page = await browser.newPage({ viewport: { width: v.w, height: v.h }, deviceScaleFactor: 1 });
     page.on('pageerror', e => errors.push(`${v.name}: ${e.message}`));
@@ -290,7 +291,7 @@ const ALL_HOME = { groups: [], solo: Object.fromEntries(['mua', 'kiki', 'momosuk
       await closeLife(page);
     }
     await page.close();
-  }
+  });
   check('⑧ ページのエラーが出ない', errors.length === 0, errors.slice(0, 3).join(' / '));
   await browser.close(); server.close();
   console.log(failed ? `\nNG ${failed}件` : '\nすべてOK');

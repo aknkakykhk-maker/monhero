@@ -9,6 +9,7 @@
 //   ② 「この曲で決定」の帯が、難易度の札(EASY〜HELL)に重ならない(縦・横・🔄横・小さい横)
 //   ③ 「この曲で決定」が画面(部屋の枠)の中に見えている
 
+const { eachPage } = require('../browser/each-page'); // 大きさ・場面ごとの回を同時に進める(待ちが重なるだけ。確かめる項目は同じ・2026-12-06 ブラウザ検査の見直し)
 const fs = require('fs');
 const path = require('path');
 const http = require('http');
@@ -97,8 +98,8 @@ const MEASURE = () => {
   const browser = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium' });
   const errors = [];
   try {
-    for (const [name, w, h, rot, safeInset] of POSTURES) {
-      if (process.env.ONLY && process.env.ONLY !== name) continue;
+    await eachPage(POSTURES, async ([name, w, h, rot, safeInset]) => {
+      if (process.env.ONLY && process.env.ONLY !== name) return;
       const page = await browser.newPage({ viewport: { width: w, height: h } });
       // 安全域は、ブラウザの本物の env(safe-area-inset-*) を差し替えて入れる(CDP の Emulation.setSafeAreaInsetsOverride)。
       //   画面の中には env() を直に書いた所と、index.html の --mh-safe-* 経由の所の両方があるので、本物の env() で測らないと、直に書いた所の帯は見えない
@@ -248,7 +249,7 @@ const MEASURE = () => {
         check(`${name}: 「この曲で決定」の下が欄の端から離れている(12px以上)`, actGap.below >= 12, JSON.stringify(actGap));
       }
       await page.close();
-    }
+    });
     check('画面のエラーが無い', errors.length === 0, errors.slice(0, 3).join(' / '));
   } catch (e) { check('最後まで通る', false, String(e && e.message || e).slice(0, 300)); }
   finally { await browser.close(); server.close(); }

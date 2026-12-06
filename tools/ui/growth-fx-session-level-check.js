@@ -9,6 +9,7 @@
 //   ① 中身: 何回に分けて届いても1枚。助手ごとに「Lv.7 → 18」の1行・上がった段の数(+11)・途中で開いたもの(Lv.10 好きな曲が見える など)を添える
 //   ② 多いとき: 行は4つまで(5人以上は3人+「ほか◯人」)
 //   ③ 画面: 見出し・説明・行が全部、画面の中に入る(縦・横・🔄横・タブレットの縦横)
+const { eachPage } = require('../browser/each-page'); // 大きさ・場面ごとの回を同時に進める(待ちが重なるだけ。確かめる項目は同じ・2026-12-06 ブラウザ検査の見直し)
 const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
@@ -63,7 +64,7 @@ check('開いたものが多いときは3つまで(ほか◯つ)', !!g6[0] && /�
   const browser = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium' });
   const errors = [];
   try {
-    for (const [w, h, rot, name] of [[390, 844, false, 'tate'], [844, 390, false, 'yoko'], [390, 844, true, 'rot'], [820, 1180, false, 'tablet-tate'], [1180, 820, false, 'tablet-yoko'], [360, 640, false, 'small']]) {
+    await eachPage([[390, 844, false, 'tate'], [844, 390, false, 'yoko'], [390, 844, true, 'rot'], [820, 1180, false, 'tablet-tate'], [1180, 820, false, 'tablet-yoko'], [360, 640, false, 'small']], async ([w, h, rot, name]) => {
       const page = await browser.newPage({ viewport: { width: w, height: h } });
       page.on('pageerror', (e) => errors.push(String(e && e.message || e)));
       await page.addInitScript(() => { const put = (k, v) => localStorage.setItem(k, JSON.stringify(v)); put('mh_breeder_name', 'けんさ'); put('mh_breeder_icon', 'Mocchi'); put('mh_onboarded', true); put('mh_tutorial_seen_v1', true); put('mh_battle_tutorial_seen_v1', true); put('mh_battle_tutorial_guide_shown_v1', true); put('mh_rhythm_tutorial_seen_v1', true); });
@@ -96,7 +97,7 @@ check('開いたものが多いときは3つまで(ほか◯つ)', !!g6[0] && /�
       check(`${name}: Lvの盾・見出し・説明・行が画面の中に入る`, m.ok, JSON.stringify({ vw: m.vw, vh: m.vh, emb: m.emb, ttl: m.ttl, sub: m.sub, ul: m.ul }));
       if (SHOT_DIR) { fs.mkdirSync(SHOT_DIR, { recursive: true }); await page.screenshot({ path: path.join(SHOT_DIR, `session-lv-${name}.png`) }); }
       await page.close();
-    }
+    });
     check('画面のエラーが無い', errors.length === 0, errors.slice(0, 3).join(' / '));
   } catch (e) { check('最後まで通る', false, String(e && e.message || e).slice(0, 300)); }
   finally { await browser.close(); server.close(); }

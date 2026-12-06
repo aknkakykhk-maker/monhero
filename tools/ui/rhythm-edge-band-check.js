@@ -12,6 +12,7 @@
 // 【測り方】本物のブラウザで、縦・ふつうの横・🔄横の3つの姿勢を、iPhone の大きさ(安全域あり)で開き、画面ごとに撮る。
 //   端から内側へ「線ぜんぶがほぼ同じ暗い一色の線」が何本続くかが、そのまま「絵の無い帯の幅」。🔄横は絵を元の向き(横長)に戻してから測る。決まりの幅は、わざと取る安全域だけ(下の ALLOW)+4px。
 //   画面: モードえらび・ソロの曲えらび・オプション・ランキング・マルチ(待ち・曲えらび・準備・演奏・結果)
+const { eachPage } = require('../browser/each-page'); // 大きさ・場面ごとの回を同時に進める(待ちが重なるだけ。確かめる項目は同じ・2026-12-06 ブラウザ検査の見直し)
 const fs = require('fs');
 const path = require('path');
 const http = require('http');
@@ -61,8 +62,8 @@ const bandsOf = async (buf, rot) => {
   const browser = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium' });
   const errors = [];
   try {
-    for (const [name, w, h, rot, safeInset] of POSTURES) {
-      if (process.env.ONLY && process.env.ONLY !== name) continue;
+    await eachPage(POSTURES, async ([name, w, h, rot, safeInset]) => {
+      if (process.env.ONLY && process.env.ONLY !== name) return;
       const page = await browser.newPage({ viewport: { width: w, height: h } });
       const allow = allowOf(rot, w, h, safeInset);
       // 安全域は、ブラウザの本物の env(safe-area-inset-*) を差し替えて入れる(CDP の Emulation.setSafeAreaInsetsOverride)。
@@ -178,7 +179,7 @@ const bandsOf = async (buf, rot) => {
       await page.waitForTimeout(3500);
       await shoot('マルチ・結果');
       await page.close();
-    }
+    });
     check('画面のエラーが無い', errors.length === 0, errors.slice(0, 3).join(' / '));
   } catch (e) { check('最後まで通る', false, String(e && e.message || e).slice(0, 300)); }
   finally { await browser.close(); server.close(); }

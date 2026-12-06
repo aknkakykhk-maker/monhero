@@ -5,6 +5,7 @@
 // 844×390 の横向きで、台詞が5行になると下のボタンが画面の外へ出て押せなかった(「物置の古い箱」の38番目。直す前は 65px はみ出した)。
 // お話の窓は共通の部品なので、いちばん長い台詞のある「物置の古い箱」を全部めくって、どの台詞でもボタンが画面の中にあり、
 // 押した所にボタン自身がある(背面へ抜けない)ことを見る。大きさは 844×390・667×375・縦の 390×844。
+const { eachPage } = require('../browser/each-page'); // 大きさ・場面ごとの回を同時に進める(待ちが重なるだけ。確かめる項目は同じ・2026-12-06 ブラウザ検査の見直し)
 const http = require('http'), path = require('path'), fs = require('fs');
 const { eventStorySeed } = require('../boot/quiet-boot-seed'); // お話の既読は本体から読んだ共通の種で入れる(手で書き写さない)
 const root = path.resolve(__dirname, '..', '..'), PORT = 9213;
@@ -34,7 +35,7 @@ const seed = ({ storyIds }) => {
   });
   await new Promise(r => server.listen(PORT, r));
   const browser = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium' });
-  for (const [w, h] of [[844, 390], [667, 375], [390, 844]]) {
+  await eachPage([[844, 390], [667, 375], [390, 844]], async ([w, h]) => {
     const page = await browser.newPage({ viewport: { width: w, height: h } });
     const errors = []; page.on('pageerror', e => errors.push(String(e)));
     await page.addInitScript(() => { window.__mhSupabaseStubbed = true; });
@@ -95,7 +96,7 @@ const seed = ({ storyIds }) => {
     check(`${w}×${h}: ボタンを押した所にボタン自身がある`, total > 0 && !miss, miss ? `${miss.counter}` : (at38 ? `38番目 ${at38.labels}` : ''));
     check(`${w}×${h}: 例外が出ない`, errors.length === 0, errors.slice(0, 2).join(' / '));
     await page.close();
-  }
+  });
   await browser.close(); server.close();
   console.log(failed ? `\n${failed}件 NG` : '\nすべてOK');
   process.exit(failed ? 1 : 0);

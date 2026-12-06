@@ -9,6 +9,7 @@ require('../shared-serve'); // :8899 が無ければ立てる(単独で回した
 //      → クイックの難易度えらびの案内 →「AUTO設定を見に行く」で AUTO設定 の案内。光らせた所が窓で隠れない
 // 使い方: node tools/build.js のあと、:8899 でリポジトリを配信して node tools/assistant/quick-guide-check.js
 'use strict';
+const { eachPage } = require('../browser/each-page'); // 大きさ・場面ごとの回を同時に進める(待ちが重なるだけ。確かめる項目は同じ・2026-12-06 ブラウザ検査の見直し)
 const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
@@ -153,7 +154,7 @@ const browser = async () => {
   if (!up) { check('実ブラウザの確認(:8899 の配信が要る。node tools/run-checks.js から回すと立ち上がる)', false, 'localhost:8899 に届きません'); return; }
   const { quietBootSeed, updateNoticeSeed } = require('../boot/quiet-boot-seed');
   const b = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium' });
-  for (const vp of [{ name: '縦', width: 390, height: 844 }, { name: '横', width: 844, height: 390 }]) {
+  await eachPage([{ name: '縦', width: 390, height: 844 }, { name: '横', width: 844, height: 390 }], async (vp) => {
     const page = await b.newPage({ viewport: { width: vp.width, height: vp.height } });
     const errors = [];
     page.on('pageerror', (e) => errors.push(e.message));
@@ -395,7 +396,7 @@ const browser = async () => {
     }
     check(`${T}画面のエラーが無い`, errors.length === 0, errors.slice(0, 3).join(' / '));
     await page.close();
-  }
+  });
   await b.close();
 };
 

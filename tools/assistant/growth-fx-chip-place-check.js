@@ -4,6 +4,7 @@
 //   札が画面の中に収まっていることも見る(🔄横で回した画面の外に置いていた)
 //   知らせは growthFxAssistantBond で3つ出し、置き直し(0.5秒・1.5秒)が済んでから、札の四角に重なる「押せるもの・字」を数える(絵はかかってよい)。
 //   どこにも空きが無いときは、かかる物がいちばん軽い所(絵の上)へ逃げる作り(growthFxChipSpotScore)。フレンドの家は assistant-life-friend-browser-check ⑥ が見る
+const { eachPage } = require('../browser/each-page'); // 大きさ・場面ごとの回を同時に進める(待ちが重なるだけ。確かめる項目は同じ・2026-12-06 ブラウザ検査の見直し)
 const http = require('http'), path = require('path'), fs = require('fs');
 const root = path.resolve(__dirname, '..', '..'), PORT = 9246;
 const { quietBootSeed, updateNoticeSeed, oneTimeNoticeSeed } = require(path.resolve(__dirname, '..', 'boot/quiet-boot-seed'));
@@ -56,7 +57,7 @@ const chipHits = (page) => page.evaluate(() => {
   const errors = [];
   const fire = async (page) => { await page.evaluate(() => { growthFxAssistantBond('mua', 100, 160); growthFxAssistantBond('kiki', 40, 50); growthFxAssistantBond('dra', 20, 30); }); await page.waitForTimeout(2200); }; // 置き直し(0.5・1.5秒と中身が増えたとき)が済むまで(知らせは約3秒で消える)
   try {
-    for (const [w, h, tag, rot] of [[390, 844, '縦', 0], [844, 390, '横', 0], [390, 844, '🔄横', 90]]) {
+    await eachPage([[390, 844, '縦', 0], [844, 390, '横', 0], [390, 844, '🔄横', 90]], async ([w, h, tag, rot]) => {
       const page = await browser.newPage({ viewport: { width: w, height: h } });
       page.on('pageerror', e => errors.push(`${w}x${h}: ${e}`));
       await page.addInitScript(() => { window.__mhSupabaseStubbed = true; });
@@ -77,13 +78,13 @@ const chipHits = (page) => page.evaluate(() => {
         await icon.click(); await page.waitForTimeout(500);
         await look(`助手ライフ(${t})`);
       }
-      if (rot) { await page.evaluate(() => RHYTHM_VIEW_ROTATION.set(0)); await page.close(); continue; }
+      if (rot) { await page.evaluate(() => RHYTHM_VIEW_ROTATION.set(0)); await page.close(); return; }
       await page.evaluate(() => { try { assistantLifeCloseScreen(); } catch {} }); await page.waitForTimeout(500);
       await page.locator('[data-home-fac="market"]').first().click({ timeout: 15000 }).catch(() => {}); await page.waitForTimeout(800);
       await page.getByRole('button', { name: /ビートP交換所/ }).first().click({ timeout: 8000 }).catch(() => {}); await page.waitForTimeout(600);
       await look('ビートP交換所');
       await page.close();
-    }
+    });
     check('ページのエラーが出ない', errors.length === 0, errors.slice(0, 3).join(' / '));
   } finally { await browser.close(); server.close(); }
   console.log(failed ? `\n${failed}件のNGがあります` : '\nすべて OK');

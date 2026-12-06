@@ -8,6 +8,7 @@
 //   ④ その部屋の「👀 見守る」でその掛け合いが流れる・見守る1回に数える・思い出アルバムに入る
 //   ⑤ 縦 390・横 844・🔄横 667 で、家具の吹き出しが部屋からはみ出さない・切れない
 //   ⑥ ページのエラーが出ない
+const { eachPage } = require('../browser/each-page'); // 大きさ・場面ごとの回を同時に進める(待ちが重なるだけ。確かめる項目は同じ・2026-12-06 ブラウザ検査の見直し)
 const http = require('http'), path = require('path'), fs = require('fs');
 const root = path.resolve(__dirname, '..', '..'), PORT = 9255;
 const { quietBootSeed, updateNoticeSeed, oneTimeNoticeSeed } = require(path.resolve(__dirname, '..', 'boot/quiet-boot-seed'));
@@ -90,7 +91,7 @@ const ROOM = {
       void albumBefore;
       await page.close();
     }
-    for (const [w, h, tag, file] of [[390, 844, '縦 390', 'tate'], [844, 390, '横 844', 'yoko'], [667, 375, '🔄横 667', 'yoko667']]) {
+    await eachPage([[390, 844, '縦 390', 'tate'], [844, 390, '横 844', 'yoko'], [667, 375, '🔄横 667', 'yoko667']], async ([w, h, tag, file]) => {
       const page = await open(w, h);
       const ng = await page.evaluate(() => {
         const out = [];
@@ -106,7 +107,7 @@ const ROOM = {
       check(`⑤ ${tag}: 家具の吹き出しが部屋からはみ出さない・切れない`, ng.length === 0, ng.join(' / '));
       if (SHOTS && w !== 390) await page.screenshot({ path: path.join(shotDir, `${file}-1-house.png`) });
       await page.close();
-    }
+    });
     check('⑥ ページのエラーが出ない', errors.length === 0, errors.slice(0, 3).join(' / '));
   } catch (e) { console.log('NG: 途中で止まった —', e.message.split('\n').slice(0, 3).join(' ')); failed++; }
   await browser.close(); server.close();
