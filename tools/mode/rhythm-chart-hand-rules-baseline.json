@@ -3997,6 +3997,41 @@
    "besideHeldBand": 0,
    "fastSameSide": 2,
    "heldHandSwitch": 0
+  },
+  "coconatsu/EASY": {
+   "sideHeightSwitch": 0,
+   "skyAfterGround": 0,
+   "besideHeldBand": 0,
+   "fastSameSide": 1,
+   "heldHandSwitch": 0
+  },
+  "coconatsu/NORMAL": {
+   "sideHeightSwitch": 0,
+   "skyAfterGround": 0,
+   "besideHeldBand": 0,
+   "fastSameSide": 1,
+   "heldHandSwitch": 0
+  },
+  "coconatsu/HARD": {
+   "sideHeightSwitch": 0,
+   "skyAfterGround": 0,
+   "besideHeldBand": 0,
+   "fastSameSide": 2,
+   "heldHandSwitch": 0
+  },
+  "coconatsu/EXPERT": {
+   "sideHeightSwitch": 0,
+   "skyAfterGround": 0,
+   "besideHeldBand": 0,
+   "fastSameSide": 5,
+   "heldHandSwitch": 0
+  },
+  "coconatsu/MASTER": {
+   "sideHeightSwitch": 0,
+   "skyAfterGround": 0,
+   "besideHeldBand": 0,
+   "fastSameSide": 7,
+   "heldHandSwitch": 0
   }
  },
  "history": [
@@ -4214,6 +4249,11 @@
    "at": "2026-12-04T18:45",
    "reason": "新曲 Thunderbolt・Almagest を足す(r1205-001)",
    "changed": 13
+  },
+  {
+   "at": "2026-12-06T02:01",
+   "reason": "新曲 ココ☆ナツ の行を足す(r1206-028)",
+   "changed": 5
   }
  ]
 }

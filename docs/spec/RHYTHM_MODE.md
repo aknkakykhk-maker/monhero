@@ -8670,3 +8670,19 @@ songId `light_player`・`light_player_short`・`tsuki_ga_michiru_mae_ni`・`tsuk
   MASTER は公開曲の最高(Reason 53)を超えない所まで
 - **HELL**: thunderbolt は variant 0・`hellDensity:0.9`(社長の選択・案B「格下のボスと分かる差」。量そのままだと Lv.69)。almagest は variant 1・`hellDensity:1.2`(1.4・1.5 や両手の小節 `phrases` を足しても同じ譜面で飽和していた)
 - **難易度(2026-12-05 社長「B」)**: Thunderbolt Lv.10/12/18/28/39・HELL 62、Almagest Lv.11/15/22/38/53・HELL 73。Almagest の HELL は量を増やしても 73 で頭打ち
+
+## 新曲 ココ☆ナツ(2026-12-06・無料の曲・台帳 r1206-028)
+
+社長「遊び心ある譜面で作って欲しい。音楽にあわせてテンポよく止まって動いてとか、ノーツで文字を書くとか」「ただこの曲は難しくするつもりないからそこも踏まえて」。
+songId `coconatsu`。元の音源(mp4)は `tools/art-sources/song-audio/coconatsu/`。作業の記録: `docs/progress/beat/coconatsu-2026-12-06/`
+
+- **テンポ**: 174.94 BPM・4拍子・拍の頭 3492ms(頭に無音 +2000ms。音が0.1秒から鳴るので、最初のノーツを2秒より後にするため)。
+  自動は 87.47 BPM(半分)で ±43ms 76%。174.94 は ±43ms 100%・±15ms 55%(174.9 は 48%・175.0 は 24%)
+- **歯ごたえ**: `challengeFactor:1`(自動のままだと Lv.8/9/16/26/26 で EXPERT と MASTER が同じ・EXPERT が帯の上寄り)。
+  「難しくしない」なので、`rhythm-chart-tune.js` で HARD 13・EXPERT 21・MASTER 27 を狙い、いちばん近かった 1 にした。
+  `sustainScale:{EXPERT:0.85}` は HELL の帯の割合を EXPERT 以上にするため(Thunderbolt・Almagest と同じ)
+- **形を描く所**(`tools/mode/rhythm-chart-draw.js` と `authoring/coconatsu-v3-draw.json`。パイプラインのあとに打つ): 0:14.5 ☆(スライド2本)・1:12.1 サビ頭の♡(スライド2本)・
+  1:31.3「ナ」(点3つ+横いっぱいのタップ+短い長押し)・1:34.0「ツ」(曲がったスライド+点2つ)。全難易度(HELL も)同じ形。EASY・NORMAL は1.5倍の長さ。
+  同時押し・大きな跳びで描いた形は Lv. を2〜4上げた(☆を点で描いたとき EASY 7→9)ので、スライドで描いて Lv. を変えないようにした
+- **流れの演出**(`COCONATSU_SCROLL_FX`): 音が一瞬抜ける拍に1拍だけ止まる(0:19.6・0:25.4・0:41.9・0:47.4・1:10.9)。止まる間と動き出してから0.25秒はノーツを置かない。
+  1:10.9 は止まっている間にサビ頭の♡が奥で待つ。サビの後半は1.2倍まで、だんだん速く→戻す。一気に来る(rush)は使わない

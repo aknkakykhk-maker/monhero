@@ -2420,6 +2420,24 @@
    "sustainScale": {
     "EXPERT": 0.85
    }
+  },
+  "coconatsu": {
+   "flowPlacement": true,
+   "audio": "monster-hero/audio/bgm-coconatsu.mp3",
+   "chartRevision": 44,
+   "audioSha256": "63ff958bcb289dec5e6cec3f2d8dfeb73d065ebd3fe5bff0d337b2d16c0bb9c5",
+   "durationMs": 99318,
+   "analyzedTiming": {
+    "bpm": 174.94,
+    "beatZeroMs": 3492,
+    "beatsPerBar": 4,
+    "subdivisionsPerBeat": 4,
+    "source": "command"
+   },
+   "challengeFactor": 1,
+   "sustainScale": {
+    "EXPERT": 0.85
+   }
   }
  }
 }

@@ -422,7 +422,11 @@
   "almagest/MASTER/landscape": 0,
   "almagest/MASTER/portrait": 0,
   "almagest/HELL/landscape": 0,
-  "almagest/HELL/portrait": 0
+  "almagest/HELL/portrait": 0,
+  "coconatsu/MASTER/landscape": 0,
+  "coconatsu/MASTER/portrait": 0,
+  "coconatsu/HELL/landscape": 0,
+  "coconatsu/HELL/portrait": 0
  },
  "history": [
   {
@@ -494,6 +498,11 @@
    "at": "2026-12-04T18:45",
    "reason": "新曲 Thunderbolt・Almagest を足す(r1205-001)",
    "changed": 8
+  },
+  {
+   "at": "2026-12-06T02:01",
+   "reason": "新曲 ココ☆ナツ の行を足す(r1206-028)",
+   "changed": 4
   }
  ]
 }
