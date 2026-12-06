@@ -390,7 +390,8 @@ check('プロの説明に編成の特殊制約が書いてある',
     && pointOf('pro', 'もらえる経験値とダイヤ').includes('ブリーダー経験値が1.5倍')
     && pointOf('pro', 'スコアと記録').includes('プロランキング')
     && pointOf('pro', '供モンの加入').includes('5体') && pointOf('pro', '供モンの加入').includes('3体'));
-check('説明の見出しにアイコンが付く', has('{mode.points.map(([icon,title,text])=>(') && has('{mode.label}とは？'));
+// 2026-12-06 束4: 項目の頭の絵文字はやめた(飾りの絵文字・ui-rules §0b-5)。見出しはモードの色の線で区切る
+check('説明の見出しは「とは？」で、項目に飾りの絵文字を出さない', has('{mode.points.map(([,title,text])=>(') && has('${mode.label}とは？'));
 check('モードを変えても選択中の難易度は変えない', !/setBattleMode\(mode\.id\);[^}]*setDifficulty/.test(source));
 check('横スライドの難易度選択を維持している', has('snap-x snap-mandatory') && has("touchAction:'pan-x pinch-zoom'") && has('前の難易度') && has('次の難易度'));
 check('難易度カードからWAVE1の敵情報を外した', !has('createBattleEnemy(1,key)') && !has('<small className="text-amber-300 font-black">WAVE 1</small>'));
@@ -463,7 +464,8 @@ check('勇者モン選択からの戻るは難易度の画面へ',
     && has('onClick={onBack}'));
 check('助手コメントは既存の共通UIを使う', has("<AssistantBubble key={battleMode} scene={quick?'battleQuick':'battleChallenge'}") && assistantsSrc.includes('battleChallenge:') && assistantsSrc.includes('battleQuick:'));
 check('挑戦を始めるときにモードを固定する', has('setDifficulty(key);setRunMode(battleMode);'));
-check('バトル中にモード名と難易度を出す', has('{battleModeInfo(runMode).short} / {QUICK_DIFFICULTY_SETTINGS[safeDifficulty]?.label||safeDifficulty}'));
+// 2026-12-06 束4: 320 幅で言葉の途中で折れないよう、モード名と難易度をそれぞれ折らない span に入れた
+check('バトル中にモード名と難易度を出す', has('<span className="whitespace-nowrap">{battleModeInfo(runMode).short}</span> / <span className="whitespace-nowrap">{QUICK_DIFFICULTY_SETTINGS[safeDifficulty]?.label||safeDifficulty}</span>'));
 check('ヘルプにバトルモードの説明がある', helpSrc.includes("id: 'battle-modes'") && helpSrc.includes('QUICK_GROWTH:') && helpSrc.includes('QUICK_JOIN:'));
 
 // --- ⑥ BGM ---
@@ -660,7 +662,7 @@ check('実際に開いて押せることを確かめる道具がある',
 check('プロの勇者モン選択はベースモンだけ',
   has("setMonSelection(pro?baseMons:getActiveMonsterList());setHeroPickTab(pro?'base':'roster');")
     && has("const savedRawList=pickMode==='hero'&&(heroPickTab==='base'||isProMode(runMode))?getUnlockedBaseMonsterList():monSelection;")
-    && has('{!isProMode(runMode)&&<div className="flex gap-1.5">'));
+    && has('{!isProMode(runMode)&&<ScreenTabs className="!mb-0" value={heroPickTab}'));
 check('プロの勇者モン選択に編成タブを出さない',
   has("isProMode(runMode)?'プロモードはベースモンだけ(育てたマスモンは連れていけません)'"));
 // 供モンの候補は「始める前に選んだ5体」からしか出さない

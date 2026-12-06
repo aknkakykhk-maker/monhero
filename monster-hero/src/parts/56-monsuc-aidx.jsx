@@ -308,7 +308,11 @@ function MsxAxCutin({ run, o, ctx, onDone }) {
   React.useEffect(() => { const id = setTimeout(finish, ms); return () => clearTimeout(id); }, []);
   const first = arrOnly ? Number(s.arrN) === 1 : !!(o && o.ax && o.ax.first);
   const kdMs = arrOnly ? (first && !short ? 600 : 300) : first && !short ? 900 : 450; // ききの溜めの長さ(CSS の --kd と同じ)・あつは1枚目の札を押す時
-  msxAxUseSound(short ? '' : arrOnly ? 'atsu' : aid === 'kiki' ? 'kiki' : first ? 'muaFirst' : 'mua', kdMs);
+  // 一新(56-monsuc-btfx.jsx・公開の印 MONSUC_FX_RENEW_PUBLIC_RELEASE)が出ているときは、絵文字のかわりにエフェクト・録音の音にする。あつの見せ場は今のまま
+  let sm0 = false; try { sm0 = typeof window !== 'undefined' && (window.innerWidth < 360 || window.innerHeight < 640); } catch (_) { sm0 = false; }
+  const rn = !arrOnly && typeof msbAxFx === 'function' ? msbAxFx(aid, { short, sm: sm0, kdMs: first && !short ? 900 : 450, first }) : null;
+  msxAxUseSound(short || rn ? '' : arrOnly ? 'atsu' : aid === 'kiki' ? 'kiki' : first ? 'muaFirst' : 'mua', kdMs);
+  if (typeof useMsbAxSound === 'function') useMsbAxSound(rn ? rn.sounds : null);
   // 小さい画面(幅360未満か高さ640未満)は字を小さく・吹き出しの行を減らす(320×568 で場面からはみ出していた)
   let sm = false; try { sm = typeof window !== 'undefined' && (window.innerWidth < 360 || window.innerHeight < 640); } catch (_) { sm = false; }
   const mul = o && o.ax && o.ax.mul ? o.ax.mul : aid === 'mua' ? 1.5 : 2.4;
@@ -318,15 +322,16 @@ function MsxAxCutin({ run, o, ctx, onDone }) {
   if (arrOnly) return <MsxAxAtsuCut s={s} o={o} ctx={ctx} first={first} short={short} sm={sm} kdMs={kdMs} finish={finish}/>;
   if (aid === 'kiki') {
     const kStyle = first && !short ? { '--kd': '.9s' } : undefined;
-    return (<div className={`msx-ax kiki${short ? ' short' : ''}${sm ? ' sm' : ''}`} onClick={finish} data-msx-ax-cut="kiki" style={kStyle}>
+    return (<div className={`msx-ax kiki${short ? ' short' : ''}${sm ? ' sm' : ''}${rn ? rn.cls : ''}`} onClick={finish} data-msx-ax-cut="kiki" style={kStyle}>
       <span className="bg"/>
       <div className="shk">
         <span className="aura" aria-hidden="true"/>
         {short ? null : n(sm ? 7 : 10).map((i) => <i key={i} className="emb" aria-hidden="true" style={{ left: `${4 + ((i * 23) % 52)}%`, '--ed': `${(i % 5) * 0.16}s`, '--ex': `${((i * 37) % 60) - 30}px` }}/>)}
         <span className="lines" aria-hidden="true"/><span className="burst" aria-hidden="true"/><span className="ring" aria-hidden="true"/>
         {body ? <div className="who"><img src={body} alt=""/></div> : null}
+        {rn ? rn.layer : null}
         <span className="flash" aria-hidden="true"/>
-        <div className="big">🔥 一撃入魂</div>
+        <div className="big">{rn ? '一撃入魂' : '🔥 一撃入魂'}</div>
       </div>
       <span className="dots" aria-hidden="true">……</span>
       <div className="bub">一撃だけ、でつ<small>上がる能力全ての伸び ×{mul}</small></div>
@@ -337,13 +342,14 @@ function MsxAxCutin({ run, o, ctx, onDone }) {
   // ✨★♥ の舞い: みゅあの胸のあたり(右寄り)から外へ広がる。数は小さい画面で減らす
   const tw = ['✨', '★', '✦', '♥', '✨', '★'];
   const twN = sm ? 10 : 16;
-  return (<div className={`msx-ax mua${short ? ' short' : ''}${sm ? ' sm' : ''}`} onClick={finish} data-msx-ax-cut="mua">
+  return (<div className={`msx-ax mua${short ? ' short' : ''}${sm ? ' sm' : ''}${rn ? rn.cls : ''}`} onClick={finish} data-msx-ax-cut="mua">
     <span className="bg"/>
     <span className="rays" aria-hidden="true"/>
-    <div className="band"><b>✨ キラキラ声援!</b></div>
+    <div className="band"><b>{rn ? 'キラキラ声援!' : '✨ キラキラ声援!'}</b>{rn ? <span className="sweep" aria-hidden="true"/> : null}</div>
     {body ? <div className="who"><img src={body} alt=""/></div> : null}
-    {short ? null : n(twN).map((i) => { const a = (i / twN) * Math.PI * 2; const r = 90 + (i % 3) * 40; return <i key={`t${i}`} className="tw" aria-hidden="true" style={{ left: '68%', top: '52%', fontSize: `${14 + (i % 4) * 5}px`, color: i % 6 === 3 ? '#fb7185' : undefined, '--tx': `${Math.round(Math.cos(a) * r)}px`, '--ty': `${Math.round(Math.sin(a) * r * 0.8)}px`, '--tl': `${0.3 + (i % 5) * 0.12}s`, '--td': `${0.8 + (i % 4) * 0.15}s` }}>{tw[i % tw.length]}</i>; })}
-    <span className={`prop${st === 'ep3b' ? ' glow' : ''}`} aria-hidden="true">{st === 'ep3b' ? '🧿' : '📣'}</span>
+    {rn ? rn.layer : null}
+    {short || rn ? null : n(twN).map((i) => { const a = (i / twN) * Math.PI * 2; const r = 90 + (i % 3) * 40; return <i key={`t${i}`} className="tw" aria-hidden="true" style={{ left: '68%', top: '52%', fontSize: `${14 + (i % 4) * 5}px`, color: i % 6 === 3 ? '#fb7185' : undefined, '--tx': `${Math.round(Math.cos(a) * r)}px`, '--ty': `${Math.round(Math.sin(a) * r * 0.8)}px`, '--tl': `${0.3 + (i % 5) * 0.12}s`, '--td': `${0.8 + (i % 4) * 0.15}s` }}>{tw[i % tw.length]}</i>; })}
+    {rn ? (st === 'ep3b' ? <span className="orb" aria-hidden="true"/> : null) : <span className={`prop${st === 'ep3b' ? ' glow' : ''}`} aria-hidden="true">{st === 'ep3b' ? '🧿' : '📣'}</span>}
     {short || st === 'ep3b' ? null : n(3).map((i) => <span key={`w${i}`} className="wave" aria-hidden="true" style={{ '--wd': `${0.4 + i * 0.22}s` }}/>)}
     <div className="bub">いっけぇー!<small>伸び ×{mul}・ストレスが増えない・失敗しにくい</small></div>
     {short ? null : n(sm ? 12 : 18).map((i) => <i key={i} className="cf" style={{ left: `${(i * 37) % 100}%`, background: cols[i % cols.length], animationDelay: `${(i % 7) * 0.08}s`, animationDuration: `${0.9 + (i % 5) * 0.15}s` }}/>)}

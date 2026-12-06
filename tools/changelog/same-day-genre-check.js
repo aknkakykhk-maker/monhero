@@ -1,0 +1,63 @@
+#!/usr/bin/env node
+// 同じ日・同じジャンルの更新履歴の項目が増えすぎていないかの見張り(2026-12-06 r1206-024)。
+//   社長「更新情報の数が多いから更新情報に出てる数字の数を減らすように似たジャンルはまとめたとこに書いたほうがいい」。
+//   未読の数字は項目1件ごとに1つ増える。同じ日・同じジャンルの「改善」(type:'update')が増えたら、
+//   新しく足すのではなく、その日のまとめた項目へ「■元の題」と箇条を足して1件にまとめる
+//   (.claude/skills/changelog-help-update/SKILL.md の「同じ日・同じジャンルは1件にまとめる」)。
+//   見るのは、前の版(origin/main との分かれ目)に無い項目がある日とジャンルだけ。出してある過去の日は見ない。
+//   数えないもの: 助手の告知付き(新曲・新難易度など大きい追加)・イベント・不具合(fix/issue)・dev・
+//   公開の印(releaseFlag)や helpId が違う物(まとめられない)
+// 使い方: node tools/changelog/same-day-genre-check.js [--base <ref>] [--max N(既定 2。長くなりすぎたときだけ2件に分けてよい)]
+'use strict';
+const fs = require('fs');
+const path = require('path');
+const vm = require('vm');
+const { execFileSync } = require('child_process');
+
+const ROOT = path.resolve(__dirname, '..', '..');
+const FILE = 'monster-hero/data/changelog.js';
+const PARTS = 'monster-hero/src/parts/17-release-changelog-login-missions.jsx';
+const args = process.argv.slice(2);
+const MAX = args.includes('--max') ? Number(args[args.indexOf('--max') + 1]) : 2;
+const tryGit = (...a) => { try { return execFileSync('git', a, { cwd: ROOT, maxBuffer: 1 << 28, stdio: ['ignore', 'pipe', 'ignore'] }).toString().trim(); } catch (e) { return null; } };
+const parse = (src) => { const c = vm.createContext({}); vm.runInContext(`${src}\nthis.C = CHANGELOG;`, c); return c.C.filter((e) => e && typeof e === 'object'); };
+
+// ジャンルの見当は画面と同じ(17-release-changelog-login-missions.jsx の CHANGELOG_GROUPS / changelogGroupIdOf)
+const partsSrc = fs.readFileSync(path.join(ROOT, PARTS), 'utf8');
+const gm = /const CHANGELOG_GROUPS = (Object\.freeze\(\[[\s\S]*?\n\]\));/.exec(partsSrc);
+if (!gm) { console.log('NG: CHANGELOG_GROUPS が読めない(この検査を直す)'); process.exit(1); }
+const GROUPS = vm.runInNewContext(gm[1]);
+const groupOf = (e) => {
+  if (e.type === 'event') return 'event';
+  const written = typeof e.group === 'string' ? e.group.trim() : '';
+  if (written && GROUPS.some((g) => g.id === written)) return written;
+  const hit = (t) => { const g = GROUPS.find((x) => x.match && x.match.test(t)); return g ? g.id : null; };
+  return hit(String(e.title || '')) || hit((Array.isArray(e.items) ? e.items.join(' ') : '').slice(0, 200)) || 'other';
+};
+const counted = (e) => e.type === 'update' && !e.assistantNotice && !e.dev && typeof e.date === 'string';
+const keyOf = (e) => `${e.date.slice(0, 10)} ${groupOf(e)} ${e.releaseFlag || '-'} ${e.helpId || '-'}`;
+
+let base = args.includes('--base') ? args[args.indexOf('--base') + 1] : null;
+if (!base) {
+  const head = tryGit('rev-parse', 'HEAD');
+  const mb = tryGit('merge-base', 'HEAD', 'origin/main');
+  base = mb && mb !== head ? mb : tryGit('rev-parse', 'HEAD^1');
+}
+const baseSrc = base ? tryGit('show', `${base}:${FILE}`) : null;
+const now = parse(fs.readFileSync(path.join(ROOT, FILE), 'utf8'));
+const sig = (e) => JSON.stringify([e.date, e.type, e.title, e.items]);
+const beforeSigs = new Set(baseSrc ? parse(baseSrc).map(sig) : []);
+const touched = new Set(now.filter((e) => counted(e) && !beforeSigs.has(sig(e))).map(keyOf));
+
+const byKey = new Map();
+now.filter(counted).forEach((e) => { const k = keyOf(e); if (touched.has(k)) byKey.set(k, [...(byKey.get(k) || []), e]); });
+const over = [...byKey].filter(([, list]) => list.length > MAX);
+if (!over.length) { console.log(`OK: 同じ日・同じジャンルの改善の項目は ${MAX} 件以内(足した・直した ${touched.size} か所)`); process.exit(0); }
+console.log(`NG: 同じ日・同じジャンルの改善の項目が ${MAX} 件を超えている(未読の数字が増える)。1件にまとめる:`);
+over.slice(0, 10).forEach(([k, list]) => {
+  const [day, g] = k.split(' ');
+  console.log(`  - ${day} ${g} ${list.length}件: ${list.map((e) => `「${String(e.title).slice(0, 24)}」`).join(' ')}`);
+});
+console.log('  直し方: その日のまとめた項目の items へ「■元の題」と箇条を足し、題を包む形(「〜を見やすくしました」など)にする。');
+console.log('          出してある項目をまとめるときは、元の項目の既読の印を seenAliases へ全部入れる(changelog-id-stable-check.js --fix)。');
+process.exit(1);

@@ -11,12 +11,14 @@
 | #9026 | 神殿の中の一覧7つ(再生のベースモン選び・合体・超越・魂格進化・お布施・転生・寄付): 神殿の絵の帯 `TempleBand` + 石の札・説明1行・札のふち `.mh-temple-card`・再生は `PlaceCard` |
 | #9032 | マーケットの中(ダイヤショップ4タブ・3つの交換所): `MarketBalanceBar` を市場の絵の帯 + 木の札・説明の帯を消す・買うボタンを板(`.mh-market-buybtn`)・320 のダイヤショップは1列・更新履歴1件 |
 | #9034 | 限界突破の一覧(gate が表示用の `normalizeMasuProgression` の行を拾い、ミハリ確認 → 窓口がマージ) |
+| #9048 | 限界突破・転生の固有技選択(神殿の舞台 `TempleStage`・費用は石の札1行・金の板・画面の名前「固有技を選ぶ」)・撮影の種 `SHOT_MASU=2` |
+| #9057 | 超越の儀式・魂格進化の儀(舞台 `tall`/`xl`・説明2行・赤い帯は注の1行) |
+| (この PR) | 合体の確認(舞台に主と副を並べる `TempleStage pair`・ランプ・金の板 + 薄い板) |
 | #9040 | 選んだ後の画面: 再生詳細(神殿の絵にモンスターを全身で立たせる `.stage`・費用の石の札 `.mhp-plate-row`・金の板)/ お布施の量・合体の副(`TempleBand mon=…`) |
 
 ## 残り(次にやる)
 
-- 限界突破・転生の「固有技選択」、超越の儀式、魂格進化の儀、合体の確認。同じ形(`TempleBand mon` か `.stage`・費用は `.mhp-plate-row`・決めるボタンは `PlateButton`)で直す
-- 撮るには条件を満たすマスモンが要る。`tools/browser/visual-shoot.js` の `SHOT_MASU=1` の種(8体・Lv上限30)に、上限まで届いた子と虹のプシュケー(`mh_owned_items` の `rainbow_psyche`)を足すと入れる
+- 台帳 r1206-003 の中の画面は全部済み。撮るのは `SHOT_MASU=2 node tools/browser/visual-shoot.js --only temple-rebirth-skill,temple-reincarnate-skill,temple-transcend-ritual,temple-soul-ritual,temple-fusion-confirm --sizes tate,tate-s`
 - 合体の副の石の札の文は `tools/masu/fusion-animation-browser-check.js` が「「主の名前」に絆経験値を渡す」を探している。言葉を変えるときは検査も見る
 
 ## 知っておくこと

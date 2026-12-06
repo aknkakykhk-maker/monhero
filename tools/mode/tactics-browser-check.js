@@ -141,12 +141,13 @@ const check = (name, ok, detail = '') => {
     check('入口のカードから詳しいルールを開ける',
       ruleText.includes('とは？') && ruleText.includes('ステータスの持ち方'), ruleText.slice(0, 60));
     await page.evaluate(() => {
-      const b = [...document.querySelectorAll('button')].find(x => (x.getAttribute('aria-label') || '') === '説明を閉じる');
+      const b = document.querySelector('[data-battle-rule-sheet] .mh-msheet-ft button') || [...document.querySelectorAll('button')].find(x => (x.getAttribute('aria-label') || '') === '説明を閉じる');
       if (b) b.click();
     });
     await page.waitForTimeout(600);
     check('詳しいルールを閉じると入口へ戻る',
-      await page.locator('[data-battle-system="systemTactics"]').count() > 0);
+      await page.locator('[data-battle-system="systemTactics"]').count() > 0
+        && await page.locator('[data-battle-rule-sheet]').count() === 0);
     await page.locator('[data-battle-system="systemTactics"]').dispatchEvent('click', {}, { timeout: 15000 });
     await page.locator('[data-battle-mode]').first().waitFor({ timeout: 15000 });
     const cardCount = await page.evaluate((label) =>
@@ -302,7 +303,7 @@ const check = (name, ok, detail = '') => {
     check('敵の行動が予告されている', intentText.length > 0, intentText || '吹き出しが見つからない');
     // 狙いの予告(2026-09-19・設計 §5.1)。ダメージのある行動には「誰を狙うか」が出る。
     // ためる・移動には狙いが無いので、予定ダメージが出ているときだけ見る
-    check('攻撃の予告には狙いが出る', !/予定:/.test(intentText) || /🎯/.test(intentText), intentText);
+    check('攻撃の予告には狙いが出る', !/予定:/.test(intentText) || /狙い /.test(intentText), intentText);
     // ★解析(SCAN)の中身はここでは見ない。
     //   このサンドボックスはTailwindへ出られず、解析ボタンを押しても画面が開かない。
     //   既存のチャレンジモードでも同じく開かないことを確かめてあるので、実装ではなく検査環境の都合。

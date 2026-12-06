@@ -97,6 +97,7 @@
   "changelog/new-monster-gallery-check.js",
   "changelog/pin-top-check.js",
   "changelog/player-words-check.js",
+  "changelog/same-day-genre-check.js",
   "changelog/song-art-notice-check.js",
   "changelog/song-numbers-check.js",
   "ui/ui-kanji-check.js",
