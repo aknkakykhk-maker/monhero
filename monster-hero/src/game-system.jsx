@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: b3959bb92d27513a
+// generated-sha256: f296ab06e20928cb
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -11658,6 +11658,9 @@ const CHANGELOG_ALL_IDS = new Set(CHANGELOG_ENTRIES.map(entry => entry.id));
 //   書き直す前に読んだ人の既読(mh_changelog_seen_ids_*)に前の印が残っていれば、今の印を読んだことにする。
 //   読み替えるだけで、保存のキー・形は変えない。既読が戻る方向だけ(読んだ物が NEW に戻らない)。
 //   これから書き直すときも、前の印をここへ足す(tools/changelog/changelog-id-stable-check.js が見張る・--fix で足せる)
+// 本文の行が「■」で始まるときは、まとめた項目の中の見出し(元の項目の題)。見出しの字を返す(ほかは null)
+//   (2026-12-06 r1206-024 社長「似たジャンルはまとめたとこに書いたほうがいい」。同じ日・同じジャンルの項目を1件にまとめ、元の題を見出しに残す)
+const changelogItemHeading = (x) => (typeof x === 'string' && x.charAt(0) === '■' && x.length > 1 ? x.slice(1) : null);
 const CHANGELOG_ID_OF_ALIAS = new Map();
 CHANGELOG_ENTRIES.forEach(entry => (Array.isArray(entry.seenAliases) ? entry.seenAliases : []).forEach(alias => {
   if (typeof alias === 'string' && alias && !CHANGELOG_ALL_IDS.has(alias) && !CHANGELOG_ID_OF_ALIAS.has(alias)) CHANGELOG_ID_OF_ALIAS.set(alias, entry.id);
@@ -95212,6 +95215,8 @@ const assistantLifeTownPerkText = (place) => {
   const card = typeof CARD_LIFE_UP_LABEL !== 'undefined' ? String(CARD_LIFE_UP_LABEL).replace(/倍$/, '') : '1.375';
   return `🎟 ${({ studio: '券なし', cardroom: `ごほうび×${card}`, market: '1割引き' })[place] || '券・割引'}`;
 };
+// 地図の下の一覧・主ボタンに添える字(束7・r1206-010: 絵文字を外し、何が多いかを言葉で)。地図の上の小さな印は前のまま
+const assistantLifeTownPerkWord = (place) => String(assistantLifeTownPerkText(place)).replace(/^💗\s*多め$/u, '仲良し度多め').replace(/^[^\p{L}\p{N}]+\s*/u, '');
 const ASSISTANT_LIFE_TOWN_SCROLL_H = 400; // 縦の地図の窓の高さの上限(案A: 中身の半分ほど。小さい画面は画面の高さの47%)
 
 function AssistantLifeTownTyped({ life, ids, tabs, tab = 'where', onTab, onBack, onRoom, onGo = null, onBeat = null, onCard = null, land = false, initialPlace = null, initialAssistantId = null, initialKey = 0 }) {
@@ -95234,13 +95239,16 @@ function AssistantLifeTownTyped({ life, ids, tabs, tab = 'where', onTab, onBack,
   const crowdTop = Object.keys(at).filter(p => p !== 'home').sort((a, b) => at[b].length - at[a].length)[0] || null;
   const focus = top ? top.place : crowdTop;
   const placeWord = (p) => (p === 'home' ? '助手の家' : assistantLifePlaceShow(p));
-  const chip = (p) => perks.some(r => r.place === p) ? <span className="alu-chip" data-assistant-life-town-perk-kind={assistantLifeTownPerkKind(p)} style={assistantLifeTownPerkKind(p) === 'h' ? { background: '#fbcfe8', borderColor: '#f472b6', color: '#831843' } : { background: '#fde68a', borderColor: '#f59e0b', color: '#78350f' }}>{assistantLifeTownPerkText(p)}</span> : null;
-  const face = (id) => (typeof AssistantFace === 'function' && assistantById(id) ? <AssistantFace who={assistantById(id)} size={44} /> : '🙂');
+  const chip = (p) => perks.some(r => r.place === p) ? <span className="alu-chip" data-assistant-life-town-perk-kind={assistantLifeTownPerkKind(p)} style={assistantLifeTownPerkKind(p) === 'h' ? { background: '#fbcfe8', borderColor: '#f472b6', color: '#831843' } : { background: '#fde68a', borderColor: '#f59e0b', color: '#78350f' }}>{assistantLifeTownPerkWord(p)}</span> : null;
+  const face = (id) => (typeof AssistantFace === 'function' && assistantById(id) ? <AssistantFace who={assistantById(id)} size={44} /> : null);
   const doingOf = (id) => { const w = whereOf(id); const d = w && typeof ASSISTANT_LIFE_DOINGS !== 'undefined' ? ASSISTANT_LIFE_DOINGS[w.doing] : null; return d ? d.label : ''; };
   const goTop = () => { if (top && top.go && onGo) onGo(top.go); else if (focus) openSheet(focus); };
-  // 主なボタンは2行(行き先 / 得)。幅320でも行き先の名前の途中で折れない
-  const mainLabel = top ? <span style={{ display: 'block' }}><span className="alu-nw">{ASSISTANT_LIFE_PLACE_ICON[top.place] || top.icon} {placeWord(top.place)}へ行く</span><span className="alu-t" style={{ display: 'block' }}>{assistantLifeTownPerkText(top.place)}</span></span>
-    : focus ? <>{ASSISTANT_LIFE_PLACE_ICON[focus] || '📍'} {placeWord(focus)}を見る</> : <>いま町にいる助手はいません</>;
+  // 主なボタン(束7): 桃→橙の丸い帯 + 絵文字をやめ、厚い桃の板1つ。得は字の後ろに注の大きさで
+  const mainLabel = top ? `${placeWord(top.place)}へ行く` : focus ? `${placeWord(focus)}を見る` : 'いま町にいる助手はいません';
+  const mainGain = top ? assistantLifeTownPerkWord(top.place) : '';
+  // ほかの場所の絵: HOME の看板の絵(町の場所の窓と同じ ASSISTANT_LIFE_MAP_PLACE_ART)。絵が無い場所は何も置かない
+  const art = (p) => (typeof ASSISTANT_LIFE_MAP_PLACE_ART !== 'undefined' && ASSISTANT_LIFE_MAP_PLACE_ART[p]
+    ? <img src={ASSISTANT_LIFE_MAP_PLACE_ART[p]} alt="" draggable={false} style={{ width: 44, height: 44, objectFit: 'cover', borderRadius: 10, display: 'block' }} /> : <span aria-hidden="true" />);
   const others = Object.keys(at).filter(p => p !== focus).sort((a, b) => (perks.findIndex(r => r.place === a) + 1 || 99) - (perks.findIndex(r => r.place === b) + 1 || 99) || at[b].length - at[a].length);
   const scene = (box) => {
     const homeNow = assistantLifeMapReadHome(); // HOME の大きさを読むだけ(保存値ではない)
@@ -95252,18 +95260,32 @@ function AssistantLifeTownTyped({ life, ids, tabs, tab = 'where', onTab, onBack,
   };
   return (
     <AluFrame title="町" onBack={onBack} tab={tab} onTab={onTab} tabs={tabs} scene={scene} data-assistant-life-typed-town="1">
-      <AluGo onClick={goTop} disabled={!focus} data-assistant-life-town-go={focus || ''}>{mainLabel}</AluGo>
+      <style>{`.alu-town-row{display:grid;grid-template-columns:44px minmax(0,1fr) auto;align-items:center;column-gap:10px;padding:8px 0;border-top:1px solid #ffffff14}
+.alu-town-row .mhg-plate{min-width:76px;padding:0 10px;letter-spacing:0}`}</style>
+      <PlateButton tone="pink" wide className="alu-go-plate" style={{ flex: 'none' }} data-alu-go onClick={goTop} disabled={!focus} gain={mainGain} data-assistant-life-town-go={focus || ''}>{mainLabel}</PlateButton>
+      {/* 行(束7): 札の中の白い丸ボタンの羅列をやめ、顔 44px + 名前 + 薄い板の行を区切り線で(町の場所の窓と同じ形) */}
       {focus ? (
         <div className="alu-card" data-assistant-life-town-here={focus}>
-          <div className="alu-h">{placeWord(focus)}にいる助手</div>
-          {(at[focus] || []).map(id => <AluRow key={id} pic={face(id)} text={nameOf(id)} note={doingOf(id)}
-            action={<AluBtn onClick={() => onRoom(id)} data-assistant-life-town-room={id}>部屋へ</AluBtn>} />)}
+          <div className="alu-h" style={{ marginBottom: 2 }}>{placeWord(focus)}にいる助手</div>
+          {(at[focus] || []).map(id => (
+            <div key={id} className="alu-town-row">
+              {face(id) || <span aria-hidden="true" />}
+              <div style={{ minWidth: 0 }}><div className="alu-t">{nameOf(id)}</div>{doingOf(id) ? <div className="alu-n">{doingOf(id)}</div> : null}</div>
+              <PlateButton thin onClick={() => onRoom(id)} data-assistant-life-town-room={id}>部屋へ</PlateButton>
+            </div>))}
         </div>) : null}
       {others.length ? (
         <div className="alu-card" data-assistant-life-town-others>
-          <div className="alu-h">ほかの場所</div>
-          {others.map(p => <AluRow key={p} pic={ASSISTANT_LIFE_PLACE_ICON[p] || '📍'} text={<>{placeWord(p)} {chip(p)}</>} note={(at[p] || []).map(nameOf).join('・')}
-            action={<AluBtn onClick={() => openSheet(p)} data-assistant-life-town-see={p}>見る</AluBtn>} />)}
+          <div className="alu-h" style={{ marginBottom: 2 }}>ほかの場所</div>
+          {others.map(p => (
+            <div key={p} className="alu-town-row">
+              {art(p)}
+              <div style={{ minWidth: 0 }}>
+                <div className="alu-t" style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 6 }}><span className="alu-nw">{placeWord(p)}</span>{chip(p)}</div>
+                <div className="alu-n" style={JA_WRAP_STYLE}>{(at[p] || []).map(nameOf).join('・')}</div>
+              </div>
+              <PlateButton thin onClick={() => openSheet(p)} data-assistant-life-town-see={p}>見る</PlateButton>
+            </div>))}
         </div>) : null}
     </AluFrame>);
 }
@@ -115072,8 +115094,8 @@ function AssistantLifeVisitTyped({ life, tabs, tab = 'visit', onTab, onBack }) {
     if (typeof albEnabled === 'function' && albEnabled() && typeof albLoad === 'function') void albLoad();
     return () => { alive = false; };
   }, []);
-  const frame = (children, overlay = null) => (
-    <AluFrame title="フレンド" onBack={onBack} tab={tab} onTab={onTab} tabs={tabs} overlay={overlay} data-assistant-life-typed-visit="1">{children}</AluFrame>);
+  const frame = (children, overlay = null, scene = null) => (
+    <AluFrame title="フレンド" onBack={onBack} tab={tab} onTab={onTab} tabs={tabs} overlay={overlay} scene={scene} sceneFill={scene ? 0.3 : 0} data-assistant-life-typed-visit="1">{children}</AluFrame>);
   if (!alfEnabled() || !s.ready || s.mode === 'off') {
     return frame(<div className="alu-card alu-t" data-alf-page="off">{!alfEnabled() || s.mode === 'off' ? '🏘 フレンドの家との行き来は、いまお休み中です。' : '読み込み中…'}</div>);
   }
@@ -115102,86 +115124,112 @@ function AssistantLifeVisitTyped({ life, tabs, tab = 'visit', onTab, onBack }) {
   if (st.back && !st.back.seen) news.push({ k: 'back', pic: faces(st.back.ids.slice(0, 2), 30), text: `${st.back.ids.map(assistantLifeName).join('・')}が帰ってきた`, note: 'おみやげがあるかも', btn: 'おかえり', act: 'back', on: () => openScene('back') });
   else if (st.out) news.push({ k: 'out', pic: faces(st.out.ids.slice(0, 2), 30), text: `${st.out.ids.map(assistantLifeName).join('・')}が${st.out.name}さんの家へ`, note: '遊びに行っています', btn: '様子', act: 'out', on: () => openScene('out') });
   const nb = best && bondOf(best.id);
-  const goSub = !best ? null : nb && nb.next ? `🏠 おなじみ度 あとスタンプ${nb.next.need}個で Lv${nb.lv + 1}` : cameToday(best.id) ? '来てくれたお返しに' : `家に${homeN(best)}人`;
+  const goSub = !best ? '' : nb && nb.next ? `あと${nb.next.need}個でLv${nb.lv + 1}` : cameToday(best.id) ? 'お返しに' : `家に${homeN(best)}人`;
   const lookAll = houses.map(h => assistantLifeFriendCanLook(h.id));
   const goWhy = best ? '' : !houses.length ? 'フレンドが助手ライフを開くと、その人の家を訪ねられます' : lookAll.includes('max') ? '今日はもう3軒訪ねました' : '今日訪ねられる家は、もう全部訪ねました';
   const lastIn = notes.find(n => n.dir === 'in');
   const houseRow = (f) => {
     const can = assistantLifeFriendCanLook(f.id); const b = bondOf(f.id);
-    const sum = [`家に${homeN(f)}人`, f.house.ac1 ? `${ALF_ACT_ICON[f.house.ac1.k] || '✨'} ${f.house.ac1.x}` : ''].filter(Boolean).join(' · ');
+    // 行(束7・r1206-010): 「🚪 訪ねる」「⋯」の白い丸と「🏠 Lv」の札をやめ、顔 + 名前 + 薄い板の行を区切り線で。おなじみ度の Lv は2行目へ(名前が切れにくい)
+    const sum = [can === 'done' ? '今日は訪ねた' : `家に${homeN(f)}人`, b ? `おなじみLv${b.lv}` : ''].filter(Boolean).join('・');
     return (
-      <div key={f.id} data-alf-house={f.id}>
-        <AluRow pic={faces(alfHomeIds(f.house).slice(0, 3))}
-          text={<span className="alu-nw" style={{ display: 'flex', alignItems: 'center', gap: 4, overflow: 'hidden' }}><span style={{ overflow: 'hidden', textOverflow: 'ellipsis' }}>{f.name}さんの家</span>{b ? <span className="alu-chip" data-alb-chip={f.id}>🏠 Lv{b.lv}</span> : null}</span>}
-          note={nw(can === 'done' ? '今日は訪ねた' : sum)}
-          action={<span style={{ display: 'flex', gap: 4, flex: 'none' }}>
-            <AluBtn disabled={can === 'off'} data-alf-act="look" onClick={() => setVisit(f)}>🚪 訪ねる</AluBtn>
-            <AluBtn aria-label="その他" data-alf-act="menu" onClick={() => setMenu(menu === f.id ? null : f.id)} style={{ minWidth: 44, padding: '0 8px' }}>⋯</AluBtn>
-          </span>} />
-        {menu === f.id ? <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: 4 }}><AluBtn data-alf-act="mute" onClick={() => { assistantLifeFriendMute(f.id, true); setMenu(null); }}>来ないようにする</AluBtn></div> : null}
+      <div key={f.id} className="alu-fv-row" data-alf-house={f.id}>
+        {faces(alfHomeIds(f.house).slice(0, 3), 28)}
+        <div style={{ minWidth: 0 }}>
+          <div className="alu-t alu-nw" style={{ overflow: 'hidden', textOverflow: 'ellipsis' }}>{f.name}さん</div>
+          <div className="alu-n alu-nw" style={{ overflow: 'hidden', textOverflow: 'ellipsis' }}>{b ? <span data-alb-chip={f.id}>{sum}</span> : sum}{f.house.ac1 && can !== 'done' ? `・${f.house.ac1.x}` : ''}</div>
+        </div>
+        <span className="acts" style={{ display: 'flex', gap: 4 }}>
+          <PlateButton thin disabled={can === 'off'} data-alf-act="look" style={{ '--pl-edge': '#f9a8d4', '--pl-face': '#4a2340', '--pl-face2': '#3b1a33' }} onClick={() => setVisit(f)}>訪ねる</PlateButton>
+          <PlateButton thin aria-label="その他" data-alf-act="menu" className="fv-more" onClick={() => setMenu(menu === f.id ? null : f.id)}>その他</PlateButton>
+        </span>
+        {menu === f.id ? <div style={{ gridColumn: '1 / -1', display: 'flex', justifyContent: 'flex-end' }}><PlateButton thin data-alf-act="mute" onClick={() => { assistantLifeFriendMute(f.id, true); setMenu(null); }}>来ないようにする</PlateButton></div> : null}
       </div>);
   };
   const card = 'mt-1.5 rounded-2xl border border-amber-300/25 bg-slate-900/85 p-2';
   const sec = 'mt-3 inline-block rounded-full bg-slate-950/85 px-2.5 py-0.5 text-[12px] font-black text-amber-200 shadow';
   const sheetNode = sheet === 'notes' ? (
-    <AluSheet title="✉️ 置き手紙" gain="お礼を返すと、相手のお客さん帳に残る" onClose={() => setSheet(null)}>
+    <AluSheet title="置き手紙" gain="お礼を返すと、相手のお客さん帳に残る" onClose={() => setSheet(null)}>
       <div data-alf-notes><AlfNotesBody s={s} notes={notes} /></div>
     </AluSheet>)
     : sheet === 'guests' ? (
-      <AluSheet title="📖 お客さん帳(この7日)" gain="🏠 おなじみ度(来てくれた日にスタンプ1個)" onClose={() => setSheet(null)}>
+      <AluSheet title="お客さん帳(この7日)" gain="おなじみ度(来てくれた日にスタンプ1個)" onClose={() => setSheet(null)}>
         {typeof AlfGuestBook === 'function' ? <AlfGuestBook s={s} card={card} sec={sec} onVisit={(h) => { setSheet(null); setVisit(h); }} /> : null}
       </AluSheet>)
     : sheet === 'sent' ? (
-      <AluSheet title="📮 残した置き手紙" onClose={() => setSheet(null)}>
+      <AluSheet title="残した置き手紙" onClose={() => setSheet(null)}>
         {typeof AlfSentNotes === 'function' ? <AlfSentNotes s={s} card={card} sec={sec} onVisit={(h) => { setSheet(null); setVisit(h); }} /> : null}
       </AluSheet>)
     : sheet === 'fav' ? (
-      <AluSheet title="🏆 お気に入りの棚" gain="フレンドがあなたの家を訪ねたときに見せる物" onClose={() => setSheet(null)}>
+      <AluSheet title="お気に入りの棚" gain="フレンドがあなたの家を訪ねたときに見せる物" onClose={() => setSheet(null)}>
         {typeof AlfFavEditor === 'function' ? <AlfFavEditor s={s} card={card} sec={sec} /> : null}
       </AluSheet>)
     : sheet === 'settings' ? (
-      <AluSheet title="⚙️ 行き来の設定" onClose={() => setSheet(null)}>
+      <AluSheet title="行き来の設定" onClose={() => setSheet(null)}>
         <div data-alf-settings><AlfSettingsBody s={s} /></div>
       </AluSheet>)
     : sheet === 'help' ? (
-      <AluSheet title="🏘 フレンドの家との行き来" onClose={() => setSheet(null)}>
+      <AluSheet title="フレンドの家との行き来" onClose={() => setSheet(null)}>
         <div className="alu-t" data-alf-intro-text style={{ lineHeight: 1.6 }}>助手たちは、ときどき自分でフレンドの家へ遊びに行きます。フレンドの助手が遊びに来ることもあります。あなたも「🚪 訪ねる」でフレンドの家を見て回れます。</div>
         {bondOn ? <div className="alu-n" data-alf-bond-note style={{ marginTop: 6, lineHeight: 1.6 }}>🏠 おなじみ度は、その人との行き来の記録です。訪ねた家で「話す・部屋を見る・置き手紙」をそろえると、スタンプが1個たまります(1軒につき1日1個)。来てくれた日にも1個たまります。</div> : null}
       </AluSheet>)
     : null;
+  // 場面の絵(束7・r1206-010): 主役の無い画面だったので、訪ねる先の家を絵で見せる(助手ライフの看板の絵 + その家にいる助手の顔)。
+  //   部屋の手本と同じく残りの高さいっぱい(sceneFill)にして、下の空きを絵の大きさに変える。押せない(押すのは下の主ボタン)
+  const sceneHouse = best || houses[0] || null;
+  const sceneNode = (
+    <div data-alf-scene style={{ position: 'relative', width: '100%', height: '100%' }}>
+      <img src="images/home/facility-life.webp" alt="" draggable={false} style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', objectPosition: '50% 40%' }} />
+      {sceneHouse ? (
+        <div className="alf-scene-tag" style={{ position: 'absolute', left: 8, right: 8, bottom: 8, display: 'flex', alignItems: 'center', gap: 8, padding: '6px 10px', borderRadius: 12, background: '#151130e6', border: '1px solid #3b3566' }}>
+          {faces(alfHomeIds(sceneHouse.house).slice(0, 4), 32)}
+          <div style={{ minWidth: 0 }}><div className="alu-t alu-nw" style={{ overflow: 'hidden', textOverflow: 'ellipsis' }}>{sceneHouse.name}さんの家</div><div className="alu-n alu-nw">家に{homeN(sceneHouse)}人</div></div>
+        </div>) : null}
+    </div>);
   const overlay = (<>{sheetNode}<AlfSceneSheet scene={scene} onClose={() => setScene(null)} />{visit ? <AlfFriendHouseView friend={visit} onClose={() => setVisit(null)} /> : null}</>);
   return frame(<>
+    <style>{`.alu-fv-row{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;column-gap:10px;row-gap:6px;padding:8px 0;border-top:1px solid #ffffff14}
+.alu-fv-row .mhg-plate{min-width:64px;padding:0 10px;letter-spacing:0}
+.alu-fv-row .mhg-plate.fv-more{min-width:44px;padding:0 8px;font-size:11px}
+@media (max-width:360px){.alu-fv-row[data-alf-house]{grid-template-columns:auto minmax(0,1fr)}.alu-fv-row[data-alf-house] .acts{grid-column:1/-1;justify-content:flex-end}}
+.alu-fv-more{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.alu-fv-more .mhg-plate{padding:0 6px;letter-spacing:0;font-size:12.5px}
+@media (max-height:640px){.alf-scene-tag{display:none!important}}
+.alu-go-plate .alu-fv-name{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}`}</style>
     {news.length ? (
       <div className="alu-card" data-alf-now style={{ borderLeft: '3px solid #f9a8d4' }}>
-        {news.slice(0, 2).map(x => <div key={x.k} data-alf-now-item={x.act}><AluRow pic={x.pic} text={nw(x.text)} note={nw(x.note)} action={<AluBtn data-alf-act={x.act} onClick={x.on}>{x.btn}</AluBtn>} /></div>)}
+        {news.slice(0, 2).map(x => <div key={x.k} data-alf-now-item={x.act}><AluRow pic={x.pic} text={nw(x.text)} note={nw(x.note)}
+          action={<PlateButton thin data-alf-act={x.act} style={{ '--pl-edge': '#f9a8d4', '--pl-face': '#4a2340', '--pl-face2': '#3b1a33', minWidth: 72, padding: '0 10px' }} onClick={x.on}>{x.btn}</PlateButton>} /></div>)}
       </div>) : null}
-    <AluGo data-assistant-life-visit-go disabled={!best} onClick={() => best && setVisit(best)}>
-      {best ? <span style={{ display: 'block', minWidth: 0 }}>{nw(`🚪 ${best.name}さんの家を訪ねる`)}<span className="alu-t alu-nw" style={{ display: 'block', color: 'inherit' }}>{goSub}</span></span> : '🚪 訪ねる'}
-    </AluGo>
+    {/* 主ボタン(束7): 桃→橙の丸い帯 + 🚪🏠 をやめ、厚い桃の板1つ。おなじみ度は注で */}
+    <PlateButton tone="pink" wide className="alu-go-plate" style={{ flex: 'none' }} data-alu-go data-assistant-life-visit-go disabled={!best} gain={goSub} onClick={() => best && setVisit(best)}>
+      {best ? <span className="alu-fv-name" style={{ display: 'block' }}>{`${best.name}さんの家を訪ねる`}</span> : '訪ねる'}
+    </PlateButton>
     {goWhy ? <div className="alu-n" style={{ marginTop: -4 }} data-assistant-life-visit-why>{goWhy}</div> : null}
     <div className="alu-card" data-alf-houses>
       <div className="alu-h">フレンドの家</div>
       {houses.map(houseRow)}
-      {waiting.map(f => <div key={f.id} data-alf-house-waiting={f.id}><AluRow pic="🏚" text={nw(`${f.name}さんの家`)} note={nw(`${f.name}さんが助手ライフを開くと訪ねられます`)} /></div>)}
+      {waiting.map(f => <div key={f.id} className="alu-fv-row" style={{ gridTemplateColumns: 'minmax(0,1fr)' }} data-alf-house-waiting={f.id}><div style={{ minWidth: 0 }}><div className="alu-t">{nw(`${f.name}さん`)}</div><div className="alu-n" style={JA_WRAP_STYLE}>{jaWrap('助手ライフを開くと訪ねられます')}</div></div></div>)}
       {!houses.length && !waiting.length ? <div className="alu-n">フレンドができると、ここにその人の家が並びます。</div> : null}
       <div className="alu-n" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, marginTop: 4 }}>
-        <span className="alu-nw" style={{ overflow: 'hidden', textOverflow: 'ellipsis' }}>{bondOn ? '🏠 おなじみ度 = その人との行き来の記録' : '訪ねると、その家の助手と話せます'}</span>
-        <AluBtn aria-label="説明" data-assistant-life-visit-open="help" onClick={() => setSheet('help')} style={{ minWidth: 44, padding: '0 8px' }}>?</AluBtn>
+        <span className="alu-nw" style={{ overflow: 'hidden', textOverflow: 'ellipsis' }}>{bondOn ? 'おなじみ度は、その人との行き来の記録' : '訪ねると、その家の助手と話せます'}</span>
+        <PlateButton thin aria-label="説明" data-assistant-life-visit-open="help" onClick={() => setSheet('help')} style={{ minWidth: 44, padding: '0 8px', flex: 'none' }}>?</PlateButton>
       </div>
     </div>
+    {/* 置き手紙(束7): ✉️ の丸枠をやめ、字と薄い板だけ */}
     <div className="alu-card">
-      <AluRow pic="✉️" text={nw(`置き手紙 ${notes.length}通`)}
+      <AluRow text={nw(`置き手紙 ${notes.length}通`)}
         note={nw(lastIn ? `${lastIn.name}さん${lastIn.note && s.settings.noteShow && !s.settings.noteOff.includes(lastIn.who) ? `「${lastIn.note}」` : alfWordQuote(lastIn.word) || ''}` : 'まだ置き手紙はありません')}
-        action={<AluBtn data-assistant-life-visit-open="notes" onClick={() => setSheet('notes')}>読む</AluBtn>} />
+        action={<PlateButton thin data-assistant-life-visit-open="notes" style={{ minWidth: 64, padding: '0 10px', flex: 'none' }} onClick={() => setSheet('notes')}>読む</PlateButton>} />
     </div>
-    <div className="alu-card">
-      <div className="alu-h">もっと</div>
-      {bondOn && typeof AlfGuestBook === 'function' ? <AluRow pic="📖" text="お客さん帳(この7日)" note={nw('来てくれた人と、返しに行く')} action={<AluBtn data-assistant-life-visit-open="guests" onClick={() => setSheet('guests')}>開く</AluBtn>} /> : null}
-      {typeof AlfSentNotes === 'function' ? <AluRow pic="📮" text="残した置き手紙" note={nw('あなたが残した置き手紙とお礼')} action={<AluBtn data-assistant-life-visit-open="sent" onClick={() => setSheet('sent')}>開く</AluBtn>} /> : null}
-      {bondOn && typeof AlfFavEditor === 'function' ? <AluRow pic="🏆" text="お気に入りの棚" note={nw('訪ねてきたフレンドに見せる物')} action={<AluBtn data-assistant-life-visit-open="fav" onClick={() => setSheet('fav')}>選ぶ</AluBtn>} /> : null}
-      <AluRow pic="⚙️" text="行き来の設定" note={nw('家を見せる・助手が遊びに来る ほか')} action={<AluBtn data-assistant-life-visit-open="settings" onClick={() => setSheet('settings')}>開く</AluBtn>} />
+    {/* もっと(束7): 📖📮🏆⚙️ の丸枠 + 題 + 説明 + 白い丸の4行を、薄い板の2列に(マスモン・友情のタブと同じ形) */}
+    <div className="alu-fv-more">
+      {bondOn && typeof AlfGuestBook === 'function' ? <PlateButton thin data-assistant-life-visit-open="guests" onClick={() => setSheet('guests')}>お客さん帳</PlateButton> : null}
+      {typeof AlfSentNotes === 'function' ? <PlateButton thin data-assistant-life-visit-open="sent" onClick={() => setSheet('sent')}>残した置き手紙</PlateButton> : null}
+      {bondOn && typeof AlfFavEditor === 'function' ? <PlateButton thin data-assistant-life-visit-open="fav" onClick={() => setSheet('fav')}>お気に入りの棚</PlateButton> : null}
+      <PlateButton thin data-assistant-life-visit-open="settings" onClick={() => setSheet('settings')}>行き来の設定</PlateButton>
     </div>
-  </>, overlay);
+  </>, overlay, sceneNode);
 }
 // 部屋の札: フレンドの家へ行っている助手は「🏘 〇〇さんの家へ」(家の中の組からは外さない。様子の保存 mh_assistant_life_v1 は変えない)
 const assistantLifeFriendDecorateRooms = (rooms) => {
@@ -121793,7 +121841,7 @@ const MSX_R3_CSS = `
 .msx .r3 .q-dest{display:grid;grid-template-columns:repeat(4,1fr);gap:5px}
 .msx .r3 .q-dest .r3-chip{justify-content:center;text-align:center;min-height:29px;padding:2px 10px}
 .msx .r3 .q-sec .v-stg{margin-top:5px}
-.msx .r3 .q-note{font-size:10.5px;color:#cbd5e1;font-weight:700;line-height:1.45;margin-top:4px}
+.msx .r3 .q-note{font-size:11px;color:#cbd5e1;font-weight:700;line-height:1.45;margin-top:4px}
 .msx .r3 .q-res{flex:none;display:grid;gap:4px;margin:4px 0}
 /* 「修行終わり!」の題字は木の背景に埋もれない(育-188): 暗い下地と濃いふちを敷く。傾きは小さく */
 .msx .r3 .v-stamp.ok.msx-qend{color:#fff;-webkit-text-stroke:2px #831843;paint-order:stroke fill;text-shadow:0 3px 0 #831843,0 0 10px rgba(0,0,0,.85);width:max-content;max-width:92%;margin:0 auto;padding:4px 16px 8px;border-radius:14px;background:rgba(2,6,23,.74);transform:rotate(-2deg)}
@@ -121810,10 +121858,10 @@ const MSX_R3_CSS = `
 .msx .v-ft button.go:disabled{opacity:1;color:#cbd5e1}
 .msx .r3 .q-note.y{color:#fde047}
 .msx .r3 .q-slots{display:grid;grid-template-columns:1fr 1fr;gap:6px}
-.msx .r3 .q-slot{min-height:56px;border-radius:12px;padding:5px 8px;border:2px dashed #ffffff40;font-size:11px;font-weight:800;color:#cbd5e1;display:flex;flex-direction:column;justify-content:center;gap:0;cursor:pointer}
-.msx .r3 .q-want.need .q-slot{border-color:#fde047;color:#fef9c3;background:#fde0470f}
+.msx .r3 .q-slot{min-height:56px;border-radius:12px;padding:5px 8px;border:1px solid #3b3566;background:#0f0c22;font-size:11px;font-weight:800;color:#cbd5e1;display:flex;flex-direction:column;justify-content:center;gap:0;cursor:pointer}
+.msx .r3 .q-want.need .q-slot{border-color:#fde04799;color:#fef9c3;background:#0f0c22}
 .msx .r3 .q-slot.on{border:2px solid #fde047;background:#fde04718;color:#fff}
-.msx .r3 .q-slot small{font-size:9px;color:#cbd5e1}
+.msx .r3 .q-slot small{font-size:10px;color:#cbd5e1}
 .msx .r3 .q-slot .n{font-size:13px;font-weight:900;line-height:1.2}
 .msx .r3 .q-slot .r{font-size:16px;font-weight:900;color:#fde047;line-height:1.1}
 .msx .r3 .q-slot ul{list-style:none;margin:0;padding:0;font-size:9px;line-height:1.25;color:#e2e8f0}
@@ -123496,7 +123544,7 @@ function MsxR3Shugyo({ run, setRun, v, ev, onBack, onPause }) {
   const noTechWhy = full || all.every((x) => (s0.techs || []).includes(x.id)) ? '覚えられる技がもうありません' : 'いま覚えられる技がありません(能力や熟練を上げると増える)';
   const say = msxPh(want.length >= 2 ? '「2つで｜超修行!｜2つとも｜覚えることも｜あるよ。｜能力の上がりも｜疲れも｜2回分だからね」' : want.length === 1 ? (superWhy ? `「この技で｜いこう!｜(${superWhy}から、｜技は｜1つだけ)」` : '「いいね!｜もう1つ選ぶと｜超修行に｜なるよ」') : (noTech ? '「いまは｜覚えられる技が｜ないみたい」' : '「まず｜覚えたい技を｜枠に入れてね。｜2つ入れると｜超修行!」'));
   const slot = (id) => {
-    if (!id) return <div className="q-slot msx-kp" data-msx-r3-qslot="0">{want.length ? (superWhy ? `超修行は できない(${superWhy})` : '+ もう1つ選ぶと 🔥超修行') : (noTech ? 'いま覚えられる技がない' : '+ 「3 覚えられる技」の緑の技を押して入れる')}</div>;
+    if (!id) return <div className="q-slot msx-kp" data-msx-r3-qslot="0">{want.length ? (superWhy ? `超修行は できない(${superWhy})` : '+ もう1つ選ぶと 🔥超修行') : (noTech ? 'いま覚えられる技がない' : '＋ 下の緑の技を押して入れる')}</div>;
     const t = all.find((x) => x.id === id) || {};
     // 覚える率が上がる条件(加点・満たした1つにつき +5%): いま選んでいる技の組み合わせで数える(選んだ技の段の合計)
     const bc = typeof SUC.techBoostConds === 'function' ? SUC.techBoostConds(s0, t, want) : [];
@@ -123525,7 +123573,7 @@ function MsxR3Shugyo({ run, setRun, v, ev, onBack, onPause }) {
       <div className="r3-bar q-dest">{courses.map((k) => <button type="button" key={k} className={`r3-chip ${k === course ? 'on' : ''}`} onClick={() => setCourse(k)} data-msx-r3-course={k}>{SH.courses[k].name}</button>)}</div>
       <div className="v-stg">{cur.stages.map((pair, i) => <React.Fragment key={i}><div><small>第{i + 1}段</small>{pair.map((k) => `${MSX_STAT_ICON[k]} ${MSX_STAT_NAME[k]}`).join(' & ')}</div><i>▶</i></React.Fragment>)}<div className="last"><small>さいごに</small>✨ 技を覚える</div></div>
       {pvRows.length ? <div className="q-pv" data-msx-r3-qpv>
-        <button type="button" className="q-pv-h q-tgl" onClick={() => setPvOpen(!pvOpen)} aria-expanded={pvOpen}>📈 上がる見込み{isSuper ? '（🔥超修行・2回分）' : ''}{pvOpen ? null : <span className="q-pv-sum">{pvTop.map(({ k, exp }) => `${MSX_STAT_NAME[k]} +${exp}`).join('・')}{pvRows.length > 2 ? ` ほか${pvRows.length - 2}つ` : ''}</span>}<span className="q-tgl-t">{pvOpen ? '閉じる ▴' : '開く ▾'}</span></button>
+        <button type="button" className="q-pv-h q-tgl" onClick={() => setPvOpen(!pvOpen)} aria-expanded={pvOpen}>上がる見込み{isSuper ? '（🔥超修行・2回分）' : ''}{pvOpen ? null : <span className="q-pv-sum">{pvTop.map(({ k, exp }) => `${MSX_STAT_NAME[k]} +${exp}`).join('・')}{pvRows.length > 2 ? ` ほか${pvRows.length - 2}つ` : ''}</span>}<span className="q-tgl-t">{pvOpen ? '閉じる ▴' : '開く ▾'}</span></button>
         {pvOpen ? <><div className="q-pv-grid">{pvRows.map(({ k, p, exp }) => (<div className="q-pv-c" key={k}>
           <div className="q-pv-r1"><span className="q-pv-k">{MSX_STAT_ICON[k]} {MSX_STAT_NAME[k]}</span><b className="q-pv-t">+{exp}</b></div>
           <div className="q-pv-r2">
@@ -123535,7 +123583,7 @@ function MsxR3Shugyo({ run, setRun, v, ev, onBack, onPause }) {
         </div>))}</div>
         {pvMul ? <div className="q-pv-mul msx-kp">{mulLine(pvMul, isSuper)}</div> : null}</> : null}
       </div> : null}
-      {SUC.DIST_UP && SUC.DIST_UP.course && Number.isInteger(SUC.DIST_UP.course[course]) ? <div className="q-note msx-kp" data-msx-r3-qapt>📏 「{MSX_R3_DIST[SUC.DIST_UP.course[course]]}」の間合いの修行。ときどき、その間合い適性が1段上がる{typeof SUC.aptUpRoom === 'function' && !SUC.aptUpRoom(s0, SUC.DIST_UP.course[course], 'quest') ? '(この育成では、もう上がらない)' : ''}</div> : null}
+      {SUC.DIST_UP && SUC.DIST_UP.course && Number.isInteger(SUC.DIST_UP.course[course]) ? <div className="q-note msx-kp" data-msx-r3-qapt>「{MSX_R3_DIST[SUC.DIST_UP.course[course]]}」の間合いの修行。ときどき、その間合い適性が1段上がる{typeof SUC.aptUpRoom === 'function' && !SUC.aptUpRoom(s0, SUC.DIST_UP.course[course], 'quest') ? '(この育成では、もう上がらない)' : ''}</div> : null}
     </div>
     <div className="q-sec q-list" data-msx-r3-techlist><h3><i>3</i>覚えられる技<span className="tk">タップで右に詳しさ・入れ替え</span></h3>
       {all.length ? <div className="q-twrap"><MsxTechGrid className="q" all={all} head={aptHead} cell={(alts, r, d, cellK) => {
@@ -123583,9 +123631,11 @@ function MsxR3Shugyo({ run, setRun, v, ev, onBack, onPause }) {
   const pickWhy = noTech ? noTechWhy : want.length ? '' : '覚えたい技を枠に入れてください';
   const foot = (<>
     {/* 「技を選ばなくても修行できます」は上の吹き出し「選ばなくても能力は上がるよ」と二重なのでやめた(2026-11-20 r1119-033 育-62・育-64) */}
-    {pickWhy ? <div className="q-hpng msx-kp" data-msx-r3-qpick>📝 {pickWhy}</div> : null}
-    {hpShort ? <div className="q-hpng msx-kp" data-msx-r3-qhp>💔 {isSuper ? '超修行' : '修行'}は体力を {hpOf(isSuper)} 使う。体力があと <b>{hpShort}</b> 足りない(休む・遊ぶで回復)</div> : null}
-    <div className="v-ft">{/* 戻るは左上の1つ(2026-11-20 r1119-013 ⑥ API 点検) */}<button type="button" className={`go${hpShort || pickWhy ? ' off' : ''}`} disabled={tickets <= 0 || hpShort > 0 || !!pickWhy} onClick={go} data-msx-r3-shugyo>{pickWhy ? (noTech ? '修行できない' : '技を枠に入れると修行できる') : hpShort ? `体力があと${hpShort}足りない` : <>{isSuper ? '🔥 超修行する' : '⚔ 修行する'}(🎫 {tickets} → {Math.max(0, tickets - (isSuper ? superTk : 1))})</>}</button></div></>);
+    {/* 「覚えたい技を枠に入れてください」は下のボタンの字「技を枠に入れると修行できる」と同じことなので、赤い全幅の帯では出さない。
+        覚えられる技が無いわけ(noTech)だけ帯に残す。頭の絵文字はやめた(束8 r1206-011・ui-rules §3-6・§0b-5) */}
+    {pickWhy && noTech ? <div className="q-hpng msx-kp" data-msx-r3-qpick>{pickWhy}</div> : null}
+    {hpShort ? <div className="q-hpng msx-kp" data-msx-r3-qhp>{isSuper ? '超修行' : '修行'}は体力を {hpOf(isSuper)} 使う。体力があと <b>{hpShort}</b> 足りない(休む・遊ぶで回復)</div> : null}
+    <div className="v-ft">{/* 戻るは左上の1つ(2026-11-20 r1119-013 ⑥ API 点検) */}<button type="button" className={`go${hpShort || pickWhy ? ' off' : ''}`} disabled={tickets <= 0 || hpShort > 0 || !!pickWhy} onClick={go} data-msx-r3-shugyo>{pickWhy ? (noTech ? '修行できない' : '技を枠に入れると修行できる') : hpShort ? `体力があと${hpShort}足りない` : <>{isSuper ? '超修行する' : '修行する'}<img src="images/success/items/training-ticket.png" alt="チケット" style={{ width: 20, height: 20, objectFit: 'contain', margin: '0 2px 0 6px' }}/>{tickets} → {Math.max(0, tickets - (isSuper ? superTk : 1))}</>}</button></div></>);
   return <MsxR3Frame run={run} onBack={onBack} body={body} foot={foot}/>;
 }
 
@@ -128980,18 +129030,22 @@ function MonsucRankLineageSheet({ lineages, tab, lineage, q, setQ, onPick, onClo
   const allShown = match(['全て', '全モンスター']);
   const shown = lineages.filter((l) => match([`${monsucRankLineageName(l)}系`, monsucRankLineageName(l)]));
   const allSel = tab === 'all';
-  return <PickerSheet title="血統を選ぶ" note="血統は 種類のまとまりです。選ぶと、その場で切り替わります" accent="border-amber-400"
+  // 同じ字だけの行が並ぶので、行の頭にその血統の顔(図鑑と同じ lineageIconUrl)を置く。説明は1行(束8 r1206-011・ui-rules §0b-1・6)
+  const iconOf = (l) => (typeof lineageIconUrl === 'function' && typeof MONSTER_LINEAGES !== 'undefined' && MONSTER_LINEAGES && MONSTER_LINEAGES[l] ? lineageIconUrl({ id: l, ...MONSTER_LINEAGES[l] }) : null);
+  return <PickerSheet title="血統を選ぶ" note="血統は 種類のまとまりです" accent="border-amber-400"
     search={q} onSearch={setQ} searchPlaceholder="血統を名前で探す" onClose={onClose} dataPicker="monsuc-rank-lineage">
     <div className="flex flex-col gap-1.5">
       {allShown && <button type="button" onClick={() => onPick(null)} aria-pressed={allSel}
-        className={`relative flex items-center gap-2 min-h-[48px] rounded-xl border px-3 text-left active:scale-95 ${allSel ? 'border-amber-400 bg-amber-950/60' : 'border-slate-700 bg-slate-950/40'}`}>
+        className={`relative flex items-center gap-2 min-h-[48px] rounded-xl px-3 text-left active:translate-y-[1px] ${allSel ? 'border-2 border-[#fde047] bg-amber-950/60' : 'border border-slate-700 bg-slate-950/40'}`}>
+        <span className="h-9 w-9 shrink-0" aria-hidden="true" />
         <span className="min-w-0 flex-1"><span className="block truncate text-[13px] font-black text-white">全て</span><span className="block text-[10px] font-bold text-slate-400">全モンスター</span></span>
         {allSel && <PickerCheckMark />}
       </button>}
       {shown.map((l) => {
         const sel = tab === 'lineage' && lineage === l;
         return <button key={l} type="button" onClick={() => onPick(l)} aria-pressed={sel}
-          className={`relative flex items-center gap-2 min-h-[48px] rounded-xl border px-3 text-left active:scale-95 ${sel ? 'border-amber-400 bg-amber-950/60' : 'border-slate-700 bg-slate-950/40'}`}>
+          className={`relative flex items-center gap-2 min-h-[48px] rounded-xl px-3 text-left active:translate-y-[1px] ${sel ? 'border-2 border-[#fde047] bg-amber-950/60' : 'border border-slate-700 bg-slate-950/40'}`}>
+          <span className="flex h-9 w-9 shrink-0 items-center justify-center">{iconOf(l) ? <img src={iconOf(l)} alt="" className="h-9 w-9 object-contain" loading="lazy" /> : null}</span>
           <span className="min-w-0 flex-1 truncate text-[13px] font-black text-white">{monsucRankLineageName(l)}系</span>
           {sel && <PickerCheckMark />}
         </button>;
@@ -142459,7 +142513,7 @@ const CardShopPacks = ({ db, point, busy, collection = null, onBuyPack }) => {
   useEffect(() => { if (typeof cardTacticsLoad === 'function') void cardTacticsLoad().then((d) => setTickets(d.tactics.tickets)).catch(() => {}); }, []);
   return (
     <div data-card-shop-packs className="space-y-2 pb-2">
-      {tickets > 0 && <p data-card-shop-tickets className="rounded-xl border border-amber-300/50 bg-amber-500/10 px-2.5 py-1.5 text-[12px] font-black text-amber-100" style={JA_WRAP_STYLE}>{jaWrap(`🎟️ カードパック券 ${tickets}枚。1枚で、どの弾も1パック開けられます(戦術カードのパックにも使えます)`)}</p>}
+      {tickets > 0 && <p data-card-shop-tickets className="rounded-xl border border-amber-300/50 bg-amber-500/10 px-2.5 py-1.5 text-[12px] font-black text-amber-100" style={JA_WRAP_STYLE}>{jaWrap(`カードパック券 ${tickets}枚。1枚で、どの弾も1パック開けられます(戦術カードのパックにも使えます)`)}</p>}
       {CARD_PACKS.map((pack) => (
         <div key={pack.id} data-card-shop-pack={pack.id} className={SCREEN_PANEL_CLASS} style={{ borderColor: `${pack.color}88` }}>
           <div className="flex items-center gap-2">
@@ -142479,16 +142533,17 @@ const CardShopPacks = ({ db, point, busy, collection = null, onBuyPack }) => {
               })()}
               <div className="text-[11px] font-bold text-slate-300" style={JA_WRAP_STYLE}>{jaWrap(pack.tech ? `${pack.tech + pack.mon}枚入り(技など${pack.tech}枚・モンスター${pack.mon}枚)` : `${pack.mon}枚入り(3枚とも混血モンスター)`)}</div>
               <div className="mt-1 flex gap-1.5">
-                <button type="button" data-card-shop-contents={pack.id} onClick={() => setSheet({ kind: 'contents', pack })} className="min-h-[30px] rounded-lg border border-sky-300/60 bg-sky-900/50 px-2 text-[11px] font-black text-sky-100 active:scale-95">中身を見る</button>
-                <button type="button" data-card-shop-rates={pack.id} onClick={() => setSheet({ kind: 'rates', pack })} className="min-h-[30px] rounded-lg border border-amber-300/60 bg-amber-900/40 px-2 text-[11px] font-black text-amber-100 active:scale-95">提供割合</button>
+                <ChipButton data-card-shop-contents={pack.id} onClick={() => setSheet({ kind: 'contents', pack })}>中身を見る</ChipButton>
+                <ChipButton data-card-shop-rates={pack.id} onClick={() => setSheet({ kind: 'rates', pack })}>提供割合</ChipButton>
               </div>
             </div>
           </div>
           <div className={`mt-2 grid gap-1.5 ${pack.bundle ? 'grid-cols-2' : 'grid-cols-1'}`}>
-            <button type="button" data-card-shop-buy={`${pack.id}-1`} disabled={busy || point < pack.price} onClick={() => setConfirm({ pack, count: 1 })} className="mh-button min-h-[44px] rounded-xl bg-orange-500 text-[13px] font-black text-white active:scale-[.98] disabled:opacity-40">1パック {pack.price.toLocaleString()}</button>
-            {pack.bundle && <button type="button" data-card-shop-buy={`${pack.id}-${pack.bundle.n}`} disabled={busy || point < pack.bundle.price} onClick={() => setConfirm({ pack, count: pack.bundle.n })} className="mh-button min-h-[44px] rounded-xl bg-orange-600 text-[13px] font-black text-white active:scale-[.98] disabled:opacity-40">{pack.bundle.n}パック {pack.bundle.price.toLocaleString()}<span className="block text-[9px] font-bold">({(pack.price * pack.bundle.n - pack.bundle.price).toLocaleString()}おトク)</span></button>}
-            {tickets > 0 && <button type="button" data-card-shop-ticket={pack.id} disabled={busy} onClick={() => setConfirm({ pack, count: 1, ticket: true })} className={`mh-button min-h-[40px] rounded-xl border border-amber-300/70 bg-slate-900 text-[12px] font-black text-amber-100 active:scale-[.98] disabled:opacity-40 ${pack.bundle ? 'col-span-2' : ''}`}>{`カードパック券で1パック(残り${tickets}枚)`}</button>}
+            <PlateButton thin={!!pack.bundle} wide data-card-shop-buy={`${pack.id}-1`} disabled={busy || point < pack.price} onClick={() => setConfirm({ pack, count: 1 })}>1パック {pack.price.toLocaleString()}</PlateButton>
+            {pack.bundle && <PlateButton wide data-card-shop-buy={`${pack.id}-${pack.bundle.n}`} disabled={busy || point < pack.bundle.price} onClick={() => setConfirm({ pack, count: pack.bundle.n })}>{pack.bundle.n}パック {pack.bundle.price.toLocaleString()}</PlateButton>}
+            {tickets > 0 && <PlateButton thin wide className={pack.bundle ? 'col-span-2' : ''} data-card-shop-ticket={pack.id} disabled={busy} onClick={() => setConfirm({ pack, count: 1, ticket: true })}>{`カードパック券で1パック(残り${tickets}枚)`}</PlateButton>}
           </div>
+          {pack.bundle && <p data-card-shop-bundle-note className="mt-1 text-right text-[11px] font-bold text-amber-200">{`${pack.bundle.n}パックは${(pack.price * pack.bundle.n - pack.bundle.price).toLocaleString()}ビートPおトク`}</p>}
         </div>
       ))}
       {sheet && sheet.kind === 'contents' && <CardPackContents db={db} pack={sheet.pack} collection={collection} onClose={() => setSheet(null)}/>}
@@ -142507,7 +142562,7 @@ const CardShopStarters = ({ db, point, busy, starter, shop, collection = null, o
   return (
     <div data-card-shop-starters className="space-y-2 pb-2">
       {done && <div data-card-shop-starter-done className="rounded-xl border border-emerald-400/40 bg-emerald-950/40 px-3 py-2 text-[12px] font-black text-emerald-200" style={JA_WRAP_STYLE}>{jaWrap(done)}</div>}
-      <p className="text-[11px] font-bold text-slate-400" style={JA_WRAP_STYLE}>{jaWrap(`スターターキットは1つにつき1回、${price}ビートPで買えます。買うとデッキも1つ増えます。どのキットも中身を見られます。`)}</p>
+      <p className="text-[11px] font-bold text-slate-400" style={JA_WRAP_STYLE}>{jaWrap('1つにつき1回・買うとデッキが1つ増えます')}</p>
       {kits.map((k) => {
         const owned = !!((starter && starter.kit === k.id) || (shop && shop.starters && shop.starters[k.id]));
         return (
@@ -142520,10 +142575,10 @@ const CardShopStarters = ({ db, point, busy, starter, shop, collection = null, o
                   {owned && <span data-card-shop-starter-owned-badge className="rounded-full bg-emerald-500 px-1.5 text-[10px] font-black text-slate-950">持っています</span>}
                 </div>
                 <div className="text-[11px] font-bold text-slate-300">モンスター3枚・カード{k.cards.length}枚</div>
-                <button type="button" data-card-shop-starter-contents={k.id} onClick={() => setView(k)} className="mt-1 min-h-[30px] rounded-lg border border-sky-300/60 bg-sky-900/50 px-2 text-[11px] font-black text-sky-100 active:scale-95">中身を見る</button>
+                <ChipButton className="mt-1" data-card-shop-starter-contents={k.id} onClick={() => setView(k)}>中身を見る</ChipButton>
               </div>
             </div>
-            <button type="button" data-card-shop-starter-buy={k.id} disabled={owned || busy || point < CARD_STARTER_SHOP_PRICE} onClick={() => setConfirm(k)} className="mh-button mt-2 min-h-[44px] w-full rounded-xl bg-orange-500 text-[13px] font-black text-white active:scale-[.98] disabled:opacity-40">{owned ? '持っています' : `${price}ビートP`}</button>
+            <PlateButton wide thin={owned} className="mt-2" data-card-shop-starter-buy={k.id} disabled={owned || busy || point < CARD_STARTER_SHOP_PRICE} onClick={() => setConfirm(k)}>{owned ? '持っています' : `${price}ビートP`}</PlateButton>
           </div>
         );
       })}
@@ -145072,6 +145127,22 @@ const CardPvpVoidDialog = ({ onExit }) => (
     </div>
   </div>
 );
+// 使うデッキのカード3枚(2026-12-06 束5: 入口・部屋の下が大きく空いていたので、カードの絵を主役にして埋める。見た目だけ)
+const CardPvpDeckStrip = ({ deck, label, rating = null, className = '' }) => {
+  if (!deck) return null;
+  return (
+    <div data-card-pvp-deck-strip className={`${SCREEN_PANEL_CLASS} ${className}`}>
+      <div className="flex items-baseline gap-2">
+        <p className="shrink-0 text-[11px] font-bold text-slate-400">{label}</p>
+        <p className="min-w-0 flex-1 truncate text-[13px] font-black text-white">{deck.name || 'デッキ'}</p>
+        {rating && <p className="shrink-0 text-[13px] font-black text-sky-200 tabular-nums">強さ {rating.rating}</p>}
+      </div>
+      <div className="mt-2 grid grid-cols-3 gap-2">
+        {(deck.monsters || []).map((no, i) => { const m = cardMonsterOf(CARD_BATTLE_DATA, no); return <img key={`${no}-${i}`} src={CARD_IMG(m ? m.img : no)} alt={m ? m.name : no} className="aspect-[5/7] w-full rounded-lg object-cover"/>; })}
+      </div>
+    </div>
+  );
+};
 const CardPvpLobby = ({ meIcon = null, meFrame = null, deck, deckIssues = [], onStart, onBack, onStepAway = null, onPickDeck = null, onReward, assistant = null, point = null, onAssistant = null, rankSend = false, onOpenReplay = null, replayHas = null }) => {
   const [room, setRoom] = useState(() => CARD_PVP.get());
   const [code, setCode] = useState('');
@@ -145340,8 +145411,9 @@ const CardPvpLobby = ({ meIcon = null, meFrame = null, deck, deckIssues = [], on
           {room.notice && <p data-card-pvp-notice-text className="rounded-xl border border-amber-300/40 bg-amber-500/10 p-2 text-[13px] font-bold text-amber-100" style={JA_WRAP_STYLE}>{jaWrap(room.notice)}</p>}
           {/* いま「だれとでも」で相手を待っている人(2026-10-27 社長「マルチで誰かが募集してたりしたらここで見れるようにして」案A)。
               合言葉の部屋・フレンドの部屋はこの一覧に流れない。押すと、その人の部屋に入って始まる(始まらなければ入口へ戻る) */}
-          <div data-card-pvp-seekers={seekerList.length} className="rounded-2xl border border-sky-300/40 bg-sky-500/10 p-2">
-            <p className="mb-1 px-1 text-[13px] font-black text-sky-100">{seekerList.length ? `いま相手を待っている人 ${seekerList.length}人` : 'いまは、待っている人はいません'}</p>
+          <div data-card-pvp-seekers={seekerList.length} className={SCREEN_PANEL_CLASS}>
+            <p className="text-[13px] font-black text-white">{seekerList.length ? `いま相手を待っている人 ${seekerList.length}人` : 'いまは、待っている人はいません'}</p>
+            {seekerList.length === 0 && <p className="mt-0.5 text-[11px] font-bold text-slate-400" style={JA_LABEL_STYLE}>{jaWrap('「だれとでも」で待つと、ここに名前が出ます')}</p>}
             {seekerList.length > 0 && (<>
               <ul className="space-y-1">
                 {seekerList.slice(0, 8).map((x) => (
@@ -145351,21 +145423,29 @@ const CardPvpLobby = ({ meIcon = null, meFrame = null, deck, deckIssues = [], on
                       <b className="block truncate text-[14px] font-black text-white">{x.name}</b>
                       <small className="block text-[11px] font-bold text-slate-400 tabular-nums">{x.rt !== null ? `強さ ${x.rt}・` : ''}待って {x.waitSec}秒</small>
                     </span>
-                    <button type="button" data-card-pvp-seeker-pick={x.id} disabled={!ready || !profileReady} className="mh-button mh-button-primary min-h-[40px] shrink-0 rounded-lg px-3 text-[12px] font-black disabled:opacity-50"
-                      onClick={() => { Audio_.fgSe.tap(); go({ kind: 'pick', code: x.code }); }}>対戦する</button>
+                    <PlateButton thin data-card-pvp-seeker-pick={x.id} disabled={!ready || !profileReady} className="shrink-0"
+                      onClick={() => { Audio_.fgSe.tap(); go({ kind: 'pick', code: x.code }); }}>対戦する</PlateButton>
                   </li>
                 ))}
               </ul>
               <p className="mt-1 px-1 text-[11px] font-bold text-slate-400" style={JA_WRAP_STYLE}>{jaWrap('押すと、その人の部屋に入って対戦が始まります')}</p>
             </>)}
           </div>
-          <button type="button" data-card-pvp-free disabled={!ready || !profileReady} className={`${btn} mh-button-primary`} onClick={() => { Audio_.fgSe.tap(); go({ kind: 'free' }); }}>だれとでも(自分も待つ)</button>
-          <button type="button" data-card-pvp-create disabled={!ready || !profileReady} className={`${btn} border border-sky-300/40 bg-slate-900 text-sky-100`} onClick={() => { Audio_.fgSe.tap(); go({ kind: 'create' }); }}>合言葉で部屋を作る</button>
-          {/* フレンドを招待(2026-10-26 社長「マルチ対戦でフレンド招待もいれて」): 相手を選ぶと部屋を作り、合言葉が出たところで招待を送る。相手が来たら始まる */}
-          <button type="button" data-card-pvp-invite-open disabled={!ready || !profileReady || !roster} className={`${btn} border border-emerald-300/40 bg-slate-900 text-emerald-100`}
-            onClick={() => { Audio_.fgSe.tap(); setInviteOpen((v) => !v); if (selfBid) void cardPvpRoster(selfBid).then((list) => setRoster(Array.isArray(list) ? list : [])); }}>{inviteOpen ? 'フレンドの招待を閉じる' : 'フレンドを招待'}</button>
+          {/* 主はだれとでもの1つ(厚い金の板)。ほかの4つは薄い板を2列に(2026-12-06 束5: 同じ形の全幅の帯が6本並んでいた)。開いている物は板がへこんだまま */}
+          <PlateButton wide data-card-pvp-free disabled={!ready || !profileReady} gain="自分も待つ" onClick={() => { Audio_.fgSe.tap(); go({ kind: 'free' }); }}>だれとでも</PlateButton>
+          <div className="grid grid-cols-2 gap-2">
+            <PlateButton thin data-card-pvp-create disabled={!ready || !profileReady} onClick={() => { Audio_.fgSe.tap(); go({ kind: 'create' }); }}>合言葉の部屋</PlateButton>
+            {/* フレンドを招待(2026-10-26 社長「マルチ対戦でフレンド招待もいれて」): 相手を選ぶと部屋を作り、合言葉が出たところで招待を送る。相手が来たら始まる */}
+            <PlateButton thin data-card-pvp-invite-open disabled={!ready || !profileReady || !roster} aria-pressed={inviteOpen} className={inviteOpen ? 'is-down' : ''}
+              onClick={() => { Audio_.fgSe.tap(); setInviteOpen((v) => !v); setWatchOpen(false); if (selfBid) void cardPvpRoster(selfBid).then((list) => setRoster(Array.isArray(list) ? list : [])); }}>フレンド招待</PlateButton>
+            {/* 観戦(2026-10-27 社長「マルチの観戦機能」→「だれの対戦でも見られる」)。フレンドの対戦を先に並べる。デッキが無くても見られる */}
+            <PlateButton thin data-card-watch-open aria-pressed={watchOpen} className={watchOpen ? 'is-down' : ''}
+              onClick={() => { Audio_.fgSe.tap(); setWatchOpen((v) => !v); setInviteOpen(false); if (selfBid) void cardPvpRoster(selfBid).then((list) => setRoster(Array.isArray(list) ? list : [])); }}>観戦する</PlateButton>
+            {/* マルチの履歴と相手のデッキ(92-card-pvp-history.jsx・2026-10-27 社長) */}
+            {typeof CardPvpHistory === 'function' && <PlateButton thin data-card-pvp-history-open onClick={() => { Audio_.fgSe.tap(); setHistoryOpen(true); }}>マルチの履歴</PlateButton>}
+          </div>
           {inviteOpen && roster && (
-            <div data-card-pvp-invite-pick className="rounded-2xl border border-emerald-300/40 bg-emerald-500/5 p-2">
+            <div data-card-pvp-invite-pick className={SCREEN_PANEL_CLASS}>
               {roster.length === 0
                 ? <p className="p-2 text-[13px] font-bold text-slate-300" style={JA_WRAP_STYLE}>{jaWrap('まだフレンドがいません。HOME左上のプロフィールの「フレンド」から、フレンドコードで申請できます')}</p>
                 : <ul data-card-pvp-roster className="max-h-[40vh] space-y-1 overflow-y-auto">
@@ -145373,12 +145453,12 @@ const CardPvpLobby = ({ meIcon = null, meFrame = null, deck, deckIssues = [], on
                     <li key={f.otherId} data-card-pvp-roster-row className="flex items-center gap-2 rounded-xl bg-black/30 px-2 py-1.5">
                       <span className="min-w-0 flex-1"><span className="block truncate text-[13px] font-bold text-white">{f.userName}</span>
                         {typeof FriendPresenceTag === 'function' && <FriendPresenceTag info={presence[f.otherId]}/>}</span>
-                      <button type="button" data-card-pvp-invite-to={f.otherId} disabled={!ready || !profileReady} className="mh-button mh-button-primary min-h-[40px] rounded-lg px-3 text-[12px] font-black disabled:opacity-50"
-                        onClick={() => { Audio_.fgSe.tap(); go({ kind: 'invite', to: f.otherId }); }}>招待する</button>
+                      <PlateButton thin data-card-pvp-invite-to={f.otherId} disabled={!ready || !profileReady} className="shrink-0"
+                        onClick={() => { Audio_.fgSe.tap(); go({ kind: 'invite', to: f.otherId }); }}>招待する</PlateButton>
                     </li>
                   ))}
                 </ul>}
-              <p className="mt-1 px-1 text-[11px] font-bold text-slate-400" style={JA_WRAP_STYLE}>{jaWrap('選ぶと部屋を作って招待を送ります。招待は3分のあいだ届きます')}</p>
+              <p className="mt-1 px-1 text-[11px] font-bold text-slate-400" style={JA_WRAP_STYLE}>{jaWrap('選ぶと部屋を作り、招待を3分届けます')}</p>
             </div>
           )}
           {invites.some((x) => !cardPvpInviteDismissed.has(cardPvpInviteKey(x))) && (
@@ -145395,21 +145475,18 @@ const CardPvpLobby = ({ meIcon = null, meFrame = null, deck, deckIssues = [], on
               ))}
             </div>
           )}
-          {/* 観戦(2026-10-27 社長「マルチの観戦機能」→「だれの対戦でも見られる」)。フレンドの対戦を先に並べる。デッキが無くても見られる */}
-          <button type="button" data-card-watch-open className={`${btn} border border-violet-300/40 bg-slate-900 text-violet-100`}
-            onClick={() => { Audio_.fgSe.tap(); setWatchOpen((v) => !v); if (selfBid) void cardPvpRoster(selfBid).then((list) => setRoster(Array.isArray(list) ? list : [])); }}>{watchOpen ? '観戦を閉じる' : 'マルチ対戦を観戦する'}</button>
           {watchOpen && <CardPvpWatchList roster={roster || []}/>}
-          <div className="rounded-2xl border border-white/10 bg-slate-900/80 p-3">
+          <div className={SCREEN_PANEL_CLASS}>
             <p className="mb-2 text-[13px] font-bold text-slate-300">フレンドの合言葉で入る</p>
             <div className="flex gap-2">
               <input data-card-pvp-code value={code} onChange={(e) => setCode(e.target.value.toUpperCase().slice(0, 4))} maxLength={4} inputMode="text" autoCapitalize="characters" placeholder="K7Q3"
                 className="min-h-[48px] w-0 flex-1 rounded-xl border border-white/20 bg-black/40 px-3 text-center text-[22px] font-black tracking-[.3em] text-white"/>
-              <button type="button" data-card-pvp-join disabled={!ready || !profileReady || !rhythmMultiNormalizeCode(code)} className="mh-button mh-button-primary min-h-[48px] rounded-xl px-4 font-black disabled:opacity-40"
-                onClick={() => { Audio_.fgSe.tap(); go({ kind: 'join', code }); }}>入る</button>
+              <PlateButton thin data-card-pvp-join disabled={!ready || !profileReady || !rhythmMultiNormalizeCode(code)} className="shrink-0" style={{ minHeight: 48 }}
+                onClick={() => { Audio_.fgSe.tap(); go({ kind: 'join', code }); }}>入る</PlateButton>
             </div>
           </div>
-          {/* マルチの履歴と相手のデッキ(92-card-pvp-history.jsx・2026-10-27 社長) */}
-          {typeof CardPvpHistory === 'function' && <button type="button" data-card-pvp-history-open className={`${btn} border border-white/15 bg-slate-900 text-slate-100`} onClick={() => { Audio_.fgSe.tap(); setHistoryOpen(true); }}>📜 マルチの履歴</button>}
+          {/* 縦画面だけ: 前に使ったデッキ(横画面は左の列に出している) */}
+          <CardPvpDeckStrip deck={deck} label="前に使ったデッキ" rating={myRating} className="landscape:hidden"/>
         </>)}
         {(room.phase === 'connecting' || room.phase === 'waiting') && room.mode === 'free' && (
           <div data-card-pvp-seek className="rounded-2xl border border-sky-300/40 bg-sky-500/10 p-4 text-center">
@@ -145420,22 +145497,26 @@ const CardPvpLobby = ({ meIcon = null, meFrame = null, deck, deckIssues = [], on
           </div>
         )}
         {(room.phase === 'connecting' || room.phase === 'waiting') && room.mode !== 'free' && (
-          <div className="rounded-2xl border border-sky-300/40 bg-sky-500/10 p-4 text-center">
-            <p className="text-[13px] font-bold text-sky-100">合言葉</p>
+          <>
+          <div className={`${SCREEN_PANEL_CLASS} text-center`}>
+            <p className="text-[11px] font-bold text-slate-400">合言葉</p>
             <p data-card-pvp-room className="my-1 text-[40px] font-black tracking-[.3em] text-white">{room.code}</p>
+            <p className="mb-2 text-[13px] font-bold text-slate-200" style={JA_LABEL_STYLE}>{room.phase === 'connecting' ? 'つないでいます…' : room.foe ? (room.foe.aw ? `${room.foe.name}さんが部屋に戻るのを待っています…` : `${room.foe.name}さんが来ました。始めます…`) : room.guest ? '部屋に入っています…' : 'この合言葉をフレンドに伝えて、待っています…'}</p>
             {room.phase === 'waiting' && !room.foe && !room.guest && (
-              <button type="button" data-card-pvp-share className={`${btn} mb-1 border border-sky-300/50 bg-sky-800 text-white`} onClick={() => { Audio_.fgSe.tap(); void shareRoomLink(); }}>{linkShared ? 'コピーした!' : 'リンクをフレンドに送る'}</button>
+              <PlateButton wide data-card-pvp-share onClick={() => { Audio_.fgSe.tap(); void shareRoomLink(); }}>{linkShared ? 'コピーした!' : 'リンクをフレンドに送る'}</PlateButton>
             )}
-            <p className="text-[13px] font-bold text-slate-200">{room.phase === 'connecting' ? 'つないでいます…' : room.foe ? (room.foe.aw ? `${room.foe.name}さんが部屋に戻るのを待っています…` : `${room.foe.name}さんが来ました。始めます…`) : room.guest ? '部屋に入っています…' : 'この合言葉をフレンドに伝えて、待っています…'}</p>
             {/* 自分の部屋は、開いたままほかの画面へ出られる(2026-10-30 ソランド・ビートの #4204 と同じ案A)。相手が来たら上の帯(CardMultiAwayBar)で知らせる */}
             {room.phase === 'waiting' && !room.foe && !room.guest && onStepAway && (<>
-              <p data-card-pvp-away-note className="mt-2 text-[11px] font-bold text-sky-100/80" style={JA_WRAP_STYLE}>{jaWrap('ほかの画面へ行っても、部屋はそのまま待てます。「部屋を出る」を押すと、送った招待は取り消されます')}</p>
-              <button type="button" data-card-pvp-step-away className={`${btn} mt-2 border border-cyan-300/40 bg-cyan-800 text-white`} style={JA_WRAP_STYLE} onClick={() => { Audio_.fgSe.tap(); CARD_WATCH.leave(); onStepAway(); }}>{jaWrap('部屋はそのままで、ほかの画面へ')}</button>
+              <div className="mt-2 grid grid-cols-2 gap-2">
+                <PlateButton thin data-card-pvp-step-away onClick={() => { Audio_.fgSe.tap(); CARD_WATCH.leave(); onStepAway(); }}>ほかの画面へ</PlateButton>
+                {roster && roster.length > 0 && <PlateButton thin data-card-pvp-invite aria-pressed={inviteOpen} className={inviteOpen ? 'is-down' : ''} onClick={() => { Audio_.fgSe.tap(); setInviteOpen((v) => !v); }}>フレンド招待</PlateButton>}
+              </div>
+              <p data-card-pvp-away-note className="mt-1 text-[11px] font-bold text-slate-400" style={JA_LABEL_STYLE}>{jaWrap('ほかの画面へ行っても、部屋は開いたままです')}</p>
             </>)}
             {/* フレンドから招待(区切り4): 承認済みのフレンドの名簿から選ぶ。フレンドがいない・表が無いときは出さない */}
             {room.phase === 'waiting' && !room.foe && roster && roster.length > 0 && (
-              <div className="mt-3 text-left">
-                <button type="button" data-card-pvp-invite className={`${btn} border border-emerald-300/40 bg-slate-900 text-emerald-100`} onClick={() => { Audio_.fgSe.tap(); setInviteOpen((v) => !v); }}>フレンドを招待する</button>
+              <div className="mt-2 text-left">
+                {!(!room.guest && onStepAway) && <PlateButton thin wide data-card-pvp-invite aria-pressed={inviteOpen} className={inviteOpen ? 'is-down' : ''} onClick={() => { Audio_.fgSe.tap(); setInviteOpen((v) => !v); }}>フレンド招待</PlateButton>}
                 {inviteOpen && (
                   <ul data-card-pvp-roster className="mt-2 max-h-[40vh] space-y-1 overflow-y-auto">
                     {/* 入口の名簿と同じく、相手の様子(ログイン中・いまの場所・最後に来た時刻)を出し、ログイン中の人を上に並べる(2026-10-30 ソランド) */}
@@ -145451,8 +145532,8 @@ const CardPvpLobby = ({ meIcon = null, meFrame = null, deck, deckIssues = [], on
                           return (<>
                             {label && <span data-card-pvp-invite-state={state} className={`shrink-0 text-[11px] font-bold tabular-nums ${state === 'live' ? 'text-emerald-200' : 'text-amber-200'}`}>{label}</span>}
                             {state !== 'live' && (
-                              <button type="button" data-card-pvp-invite-to={f.otherId} className="mh-button mh-button-primary min-h-[36px] rounded-lg px-3 text-[12px] font-black disabled:opacity-50"
-                                onClick={() => { Audio_.fgSe.tap(); void sendInvite(f.otherId, room.code); }}>{state ? 'もう1度' : '招待する'}</button>
+                              <PlateButton thin data-card-pvp-invite-to={f.otherId} className="shrink-0"
+                                onClick={() => { Audio_.fgSe.tap(); void sendInvite(f.otherId, room.code); }}>{state ? 'もう1度' : '招待する'}</PlateButton>
                             )}
                           </>);
                         })()}
@@ -145463,13 +145544,16 @@ const CardPvpLobby = ({ meIcon = null, meFrame = null, deck, deckIssues = [], on
               </div>
             )}
           </div>
+          {/* 下が大きく空いていたので、使うデッキのカードを出す(2026-12-06 束5) */}
+          <CardPvpDeckStrip deck={deck} label="使うデッキ"/>
+          </>
         )}
         {room.phase === 'error' && <p className="rounded-xl border border-rose-300/40 bg-rose-500/10 p-3 text-[13px] font-bold text-rose-100">{room.error}</p>}
         {room.broken && <p className="rounded-xl border border-rose-300/40 bg-rose-500/10 p-3 text-[13px] font-bold text-rose-100">{room.broken}</p>}
       </div>
       {room.phase !== 'idle' && (
         <div className={SCREEN_FOOTER_CLASS}>
-          <button type="button" data-card-pvp-leave className={`${btn} border border-white/15 bg-slate-900 text-slate-100`} onClick={() => { Audio_.fgSe.tap(); if (room.cup) { back(); return; } CARD_PVP.leave(); }}>部屋を出る</button>
+          <PlateButton thin wide data-card-pvp-leave onClick={() => { Audio_.fgSe.tap(); if (room.cup) { back(); return; } CARD_PVP.leave(); }}>部屋を出る</PlateButton>
         </div>
       )}
     </div>
@@ -171931,7 +172015,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
                         <figcaption style={{fontWeight:900,margin:'0 0 4px'}}>▶ 予告動画</figcaption>
                         <ChangelogVideo src={c.video} poster={typeof c.videoPoster==='string'?c.videoPoster:undefined}/>
                       </figure>}
-                      {/* 本文は文節の切れ目だけで折る(2026-11-27 r1126-078・社長「文字の崩れ」) */}{(c.items||[]).map((x,j)=><p key={j}>・{typeof x==='string'&&typeof XmasNovelWrap==='function'?<XmasNovelWrap text={x}/>:x}</p>)}
+                      {/* 本文は文節の切れ目だけで折る(2026-11-27 r1126-078・社長「文字の崩れ」) */}{/* 「■」で始まる行は、まとめた項目の中の見出し(元の項目の題)。・を付けず太字で出す(2026-12-06 r1206-024) */}{(c.items||[]).map((x,j)=>changelogItemHeading(x)?<p key={j} data-changelog-subhead style={{fontWeight:900,fontSize:'0.92em',color:'#fcd34d',margin:j?'10px 0 2px':'2px 0 2px'}}>{changelogItemHeading(x)}</p>:<p key={j}>・{typeof x==='string'&&typeof XmasNovelWrap==='function'?<XmasNovelWrap text={x}/>:x}</p>)}
                       {/* 本文の下に並べる見本の絵(2026-09-28・ユーザー提案「こんな感じに染色イメージを出したりしたらどう？」)。
                           gallery:[{ caption, image }] と書いたときだけ、見出しと絵を順に出す。
                           読めなかった絵は黙って消す(上の image と同じ)。助手の告知には出さない(告知は image の1枚だけ) */}

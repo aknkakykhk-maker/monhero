@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 4502f861d71f212c
+// source-sha256: 3033e3650eedb549
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -17737,6 +17737,7 @@ const changelogRowsOfTab = tab => {
   return _changelogRowsByTab.get(key);
 };
 const CHANGELOG_ALL_IDS = new Set(CHANGELOG_ENTRIES.map(entry => entry.id));
+const changelogItemHeading = x => typeof x === 'string' && x.charAt(0) === '■' && x.length > 1 ? x.slice(1) : null;
 const CHANGELOG_ID_OF_ALIAS = new Map();
 CHANGELOG_ENTRIES.forEach(entry => (Array.isArray(entry.seenAliases) ? entry.seenAliases : []).forEach(alias => {
   if (typeof alias === 'string' && alias && !CHANGELOG_ALL_IDS.has(alias) && !CHANGELOG_ID_OF_ALIAS.has(alias)) CHANGELOG_ID_OF_ALIAS.set(alias, entry.id);
@@ -216437,6 +216438,7 @@ const assistantLifeTownPerkText = place => {
     market: '1割引き'
   }[place] || '券・割引'}`;
 };
+const assistantLifeTownPerkWord = place => String(assistantLifeTownPerkText(place)).replace(/^💗\s*多め$/u, '仲良し度多め').replace(/^[^\p{L}\p{N}]+\s*/u, '');
 const ASSISTANT_LIFE_TOWN_SCROLL_H = 400;
 function AssistantLifeTownTyped({
   life,
@@ -216499,11 +216501,11 @@ function AssistantLifeTownTyped({
       borderColor: '#f59e0b',
       color: '#78350f'
     }
-  }, assistantLifeTownPerkText(p)) : null;
+  }, assistantLifeTownPerkWord(p)) : null;
   const face = id => typeof AssistantFace === 'function' && assistantById(id) ? React.createElement(AssistantFace, {
     who: assistantById(id),
     size: 44
-  }) : '🙂';
+  }) : null;
   const doingOf = id => {
     const w = whereOf(id);
     const d = w && typeof ASSISTANT_LIFE_DOINGS !== 'undefined' ? ASSISTANT_LIFE_DOINGS[w.doing] : null;
@@ -216512,18 +216514,22 @@ function AssistantLifeTownTyped({
   const goTop = () => {
     if (top && top.go && onGo) onGo(top.go);else if (focus) openSheet(focus);
   };
-  const mainLabel = top ? React.createElement("span", {
+  const mainLabel = top ? `${placeWord(top.place)}へ行く` : focus ? `${placeWord(focus)}を見る` : 'いま町にいる助手はいません';
+  const mainGain = top ? assistantLifeTownPerkWord(top.place) : '';
+  const art = p => typeof ASSISTANT_LIFE_MAP_PLACE_ART !== 'undefined' && ASSISTANT_LIFE_MAP_PLACE_ART[p] ? React.createElement("img", {
+    src: ASSISTANT_LIFE_MAP_PLACE_ART[p],
+    alt: "",
+    draggable: false,
     style: {
+      width: 44,
+      height: 44,
+      objectFit: 'cover',
+      borderRadius: 10,
       display: 'block'
     }
-  }, React.createElement("span", {
-    className: "alu-nw"
-  }, ASSISTANT_LIFE_PLACE_ICON[top.place] || top.icon, " ", placeWord(top.place), "へ行く"), React.createElement("span", {
-    className: "alu-t",
-    style: {
-      display: 'block'
-    }
-  }, assistantLifeTownPerkText(top.place))) : focus ? React.createElement(React.Fragment, null, ASSISTANT_LIFE_PLACE_ICON[focus] || '📍', " ", placeWord(focus), "を見る") : React.createElement(React.Fragment, null, "いま町にいる助手はいません");
+  }) : React.createElement("span", {
+    "aria-hidden": "true"
+  });
   const others = Object.keys(at).filter(p => p !== focus).sort((a, b) => (perks.findIndex(r => r.place === a) + 1 || 99) - (perks.findIndex(r => r.place === b) + 1 || 99) || at[b].length - at[a].length);
   const scene = box => {
     const homeNow = assistantLifeMapReadHome();
@@ -216567,39 +216573,77 @@ function AssistantLifeTownTyped({
     tabs: tabs,
     scene: scene,
     "data-assistant-life-typed-town": "1"
-  }, React.createElement(AluGo, {
+  }, React.createElement("style", null, `.alu-town-row{display:grid;grid-template-columns:44px minmax(0,1fr) auto;align-items:center;column-gap:10px;padding:8px 0;border-top:1px solid #ffffff14}
+.alu-town-row .mhg-plate{min-width:76px;padding:0 10px;letter-spacing:0}`), React.createElement(PlateButton, {
+    tone: "pink",
+    wide: true,
+    className: "alu-go-plate",
+    style: {
+      flex: 'none'
+    },
+    "data-alu-go": true,
     onClick: goTop,
     disabled: !focus,
+    gain: mainGain,
     "data-assistant-life-town-go": focus || ''
   }, mainLabel), focus ? React.createElement("div", {
     className: "alu-card",
     "data-assistant-life-town-here": focus
   }, React.createElement("div", {
-    className: "alu-h"
-  }, placeWord(focus), "にいる助手"), (at[focus] || []).map(id => React.createElement(AluRow, {
+    className: "alu-h",
+    style: {
+      marginBottom: 2
+    }
+  }, placeWord(focus), "にいる助手"), (at[focus] || []).map(id => React.createElement("div", {
     key: id,
-    pic: face(id),
-    text: nameOf(id),
-    note: doingOf(id),
-    action: React.createElement(AluBtn, {
-      onClick: () => onRoom(id),
-      "data-assistant-life-town-room": id
-    }, "部屋へ")
-  }))) : null, others.length ? React.createElement("div", {
+    className: "alu-town-row"
+  }, face(id) || React.createElement("span", {
+    "aria-hidden": "true"
+  }), React.createElement("div", {
+    style: {
+      minWidth: 0
+    }
+  }, React.createElement("div", {
+    className: "alu-t"
+  }, nameOf(id)), doingOf(id) ? React.createElement("div", {
+    className: "alu-n"
+  }, doingOf(id)) : null), React.createElement(PlateButton, {
+    thin: true,
+    onClick: () => onRoom(id),
+    "data-assistant-life-town-room": id
+  }, "部屋へ")))) : null, others.length ? React.createElement("div", {
     className: "alu-card",
     "data-assistant-life-town-others": true
   }, React.createElement("div", {
-    className: "alu-h"
-  }, "ほかの場所"), others.map(p => React.createElement(AluRow, {
+    className: "alu-h",
+    style: {
+      marginBottom: 2
+    }
+  }, "ほかの場所"), others.map(p => React.createElement("div", {
     key: p,
-    pic: ASSISTANT_LIFE_PLACE_ICON[p] || '📍',
-    text: React.createElement(React.Fragment, null, placeWord(p), " ", chip(p)),
-    note: (at[p] || []).map(nameOf).join('・'),
-    action: React.createElement(AluBtn, {
-      onClick: () => openSheet(p),
-      "data-assistant-life-town-see": p
-    }, "見る")
-  }))) : null);
+    className: "alu-town-row"
+  }, art(p), React.createElement("div", {
+    style: {
+      minWidth: 0
+    }
+  }, React.createElement("div", {
+    className: "alu-t",
+    style: {
+      display: 'flex',
+      flexWrap: 'wrap',
+      alignItems: 'center',
+      gap: 6
+    }
+  }, React.createElement("span", {
+    className: "alu-nw"
+  }, placeWord(p)), chip(p)), React.createElement("div", {
+    className: "alu-n",
+    style: JA_WRAP_STYLE
+  }, (at[p] || []).map(nameOf).join('・'))), React.createElement(PlateButton, {
+    thin: true,
+    onClick: () => openSheet(p),
+    "data-assistant-life-town-see": p
+  }, "見る")))) : null);
 }
 const ASSISTANT_LIFE_FIND_KEY = 'mh_msx_find_v1';
 const ASSISTANT_LIFE_FIND_DAILY = 2;
@@ -258970,13 +259014,15 @@ function AssistantLifeVisitTyped({
       alive = false;
     };
   }, []);
-  const frame = (children, overlay = null) => React.createElement(AluFrame, {
+  const frame = (children, overlay = null, scene = null) => React.createElement(AluFrame, {
     title: "フレンド",
     onBack: onBack,
     tab: tab,
     onTab: onTab,
     tabs: tabs,
     overlay: overlay,
+    scene: scene,
+    sceneFill: scene ? 0.3 : 0,
     "data-assistant-life-typed-visit": "1"
   }, children);
   if (!alfEnabled() || !s.ready || s.mode === 'off') {
@@ -259082,63 +259128,66 @@ function AssistantLifeVisitTyped({
     on: () => openScene('out')
   });
   const nb = best && bondOf(best.id);
-  const goSub = !best ? null : nb && nb.next ? `🏠 おなじみ度 あとスタンプ${nb.next.need}個で Lv${nb.lv + 1}` : cameToday(best.id) ? '来てくれたお返しに' : `家に${homeN(best)}人`;
+  const goSub = !best ? '' : nb && nb.next ? `あと${nb.next.need}個でLv${nb.lv + 1}` : cameToday(best.id) ? 'お返しに' : `家に${homeN(best)}人`;
   const lookAll = houses.map(h => assistantLifeFriendCanLook(h.id));
   const goWhy = best ? '' : !houses.length ? 'フレンドが助手ライフを開くと、その人の家を訪ねられます' : lookAll.includes('max') ? '今日はもう3軒訪ねました' : '今日訪ねられる家は、もう全部訪ねました';
   const lastIn = notes.find(n => n.dir === 'in');
   const houseRow = f => {
     const can = assistantLifeFriendCanLook(f.id);
     const b = bondOf(f.id);
-    const sum = [`家に${homeN(f)}人`, f.house.ac1 ? `${ALF_ACT_ICON[f.house.ac1.k] || '✨'} ${f.house.ac1.x}` : ''].filter(Boolean).join(' · ');
+    const sum = [can === 'done' ? '今日は訪ねた' : `家に${homeN(f)}人`, b ? `おなじみLv${b.lv}` : ''].filter(Boolean).join('・');
     return React.createElement("div", {
       key: f.id,
+      className: "alu-fv-row",
       "data-alf-house": f.id
-    }, React.createElement(AluRow, {
-      pic: faces(alfHomeIds(f.house).slice(0, 3)),
-      text: React.createElement("span", {
-        className: "alu-nw",
-        style: {
-          display: 'flex',
-          alignItems: 'center',
-          gap: 4,
-          overflow: 'hidden'
-        }
-      }, React.createElement("span", {
-        style: {
-          overflow: 'hidden',
-          textOverflow: 'ellipsis'
-        }
-      }, f.name, "さんの家"), b ? React.createElement("span", {
-        className: "alu-chip",
-        "data-alb-chip": f.id
-      }, "🏠 Lv", b.lv) : null),
-      note: nw(can === 'done' ? '今日は訪ねた' : sum),
-      action: React.createElement("span", {
-        style: {
-          display: 'flex',
-          gap: 4,
-          flex: 'none'
-        }
-      }, React.createElement(AluBtn, {
-        disabled: can === 'off',
-        "data-alf-act": "look",
-        onClick: () => setVisit(f)
-      }, "🚪 訪ねる"), React.createElement(AluBtn, {
-        "aria-label": "その他",
-        "data-alf-act": "menu",
-        onClick: () => setMenu(menu === f.id ? null : f.id),
-        style: {
-          minWidth: 44,
-          padding: '0 8px'
-        }
-      }, "⋯"))
-    }), menu === f.id ? React.createElement("div", {
+    }, faces(alfHomeIds(f.house).slice(0, 3), 28), React.createElement("div", {
+      style: {
+        minWidth: 0
+      }
+    }, React.createElement("div", {
+      className: "alu-t alu-nw",
+      style: {
+        overflow: 'hidden',
+        textOverflow: 'ellipsis'
+      }
+    }, f.name, "さん"), React.createElement("div", {
+      className: "alu-n alu-nw",
+      style: {
+        overflow: 'hidden',
+        textOverflow: 'ellipsis'
+      }
+    }, b ? React.createElement("span", {
+      "data-alb-chip": f.id
+    }, sum) : sum, f.house.ac1 && can !== 'done' ? `・${f.house.ac1.x}` : '')), React.createElement("span", {
+      className: "acts",
       style: {
         display: 'flex',
-        justifyContent: 'flex-end',
-        marginTop: 4
+        gap: 4
       }
-    }, React.createElement(AluBtn, {
+    }, React.createElement(PlateButton, {
+      thin: true,
+      disabled: can === 'off',
+      "data-alf-act": "look",
+      style: {
+        '--pl-edge': '#f9a8d4',
+        '--pl-face': '#4a2340',
+        '--pl-face2': '#3b1a33'
+      },
+      onClick: () => setVisit(f)
+    }, "訪ねる"), React.createElement(PlateButton, {
+      thin: true,
+      "aria-label": "その他",
+      "data-alf-act": "menu",
+      className: "fv-more",
+      onClick: () => setMenu(menu === f.id ? null : f.id)
+    }, "その他")), menu === f.id ? React.createElement("div", {
+      style: {
+        gridColumn: '1 / -1',
+        display: 'flex',
+        justifyContent: 'flex-end'
+      }
+    }, React.createElement(PlateButton, {
+      thin: true,
       "data-alf-act": "mute",
       onClick: () => {
         assistantLifeFriendMute(f.id, true);
@@ -259149,7 +259198,7 @@ function AssistantLifeVisitTyped({
   const card = 'mt-1.5 rounded-2xl border border-amber-300/25 bg-slate-900/85 p-2';
   const sec = 'mt-3 inline-block rounded-full bg-slate-950/85 px-2.5 py-0.5 text-[12px] font-black text-amber-200 shadow';
   const sheetNode = sheet === 'notes' ? React.createElement(AluSheet, {
-    title: "✉️ 置き手紙",
+    title: "置き手紙",
     gain: "お礼を返すと、相手のお客さん帳に残る",
     onClose: () => setSheet(null)
   }, React.createElement("div", {
@@ -259158,8 +259207,8 @@ function AssistantLifeVisitTyped({
     s: s,
     notes: notes
   }))) : sheet === 'guests' ? React.createElement(AluSheet, {
-    title: "📖 お客さん帳(この7日)",
-    gain: "🏠 おなじみ度(来てくれた日にスタンプ1個)",
+    title: "お客さん帳(この7日)",
+    gain: "おなじみ度(来てくれた日にスタンプ1個)",
     onClose: () => setSheet(null)
   }, typeof AlfGuestBook === 'function' ? React.createElement(AlfGuestBook, {
     s: s,
@@ -259170,7 +259219,7 @@ function AssistantLifeVisitTyped({
       setVisit(h);
     }
   }) : null) : sheet === 'sent' ? React.createElement(AluSheet, {
-    title: "📮 残した置き手紙",
+    title: "残した置き手紙",
     onClose: () => setSheet(null)
   }, typeof AlfSentNotes === 'function' ? React.createElement(AlfSentNotes, {
     s: s,
@@ -259181,7 +259230,7 @@ function AssistantLifeVisitTyped({
       setVisit(h);
     }
   }) : null) : sheet === 'fav' ? React.createElement(AluSheet, {
-    title: "🏆 お気に入りの棚",
+    title: "お気に入りの棚",
     gain: "フレンドがあなたの家を訪ねたときに見せる物",
     onClose: () => setSheet(null)
   }, typeof AlfFavEditor === 'function' ? React.createElement(AlfFavEditor, {
@@ -259189,14 +259238,14 @@ function AssistantLifeVisitTyped({
     card: card,
     sec: sec
   }) : null) : sheet === 'settings' ? React.createElement(AluSheet, {
-    title: "⚙️ 行き来の設定",
+    title: "行き来の設定",
     onClose: () => setSheet(null)
   }, React.createElement("div", {
     "data-alf-settings": true
   }, React.createElement(AlfSettingsBody, {
     s: s
   }))) : sheet === 'help' ? React.createElement(AluSheet, {
-    title: "🏘 フレンドの家との行き来",
+    title: "フレンドの家との行き来",
     onClose: () => setSheet(null)
   }, React.createElement("div", {
     className: "alu-t",
@@ -259212,6 +259261,54 @@ function AssistantLifeVisitTyped({
       lineHeight: 1.6
     }
   }, "🏠 おなじみ度は、その人との行き来の記録です。訪ねた家で「話す・部屋を見る・置き手紙」をそろえると、スタンプが1個たまります(1軒につき1日1個)。来てくれた日にも1個たまります。") : null) : null;
+  const sceneHouse = best || houses[0] || null;
+  const sceneNode = React.createElement("div", {
+    "data-alf-scene": true,
+    style: {
+      position: 'relative',
+      width: '100%',
+      height: '100%'
+    }
+  }, React.createElement("img", {
+    src: "images/home/facility-life.webp",
+    alt: "",
+    draggable: false,
+    style: {
+      position: 'absolute',
+      inset: 0,
+      width: '100%',
+      height: '100%',
+      objectFit: 'cover',
+      objectPosition: '50% 40%'
+    }
+  }), sceneHouse ? React.createElement("div", {
+    className: "alf-scene-tag",
+    style: {
+      position: 'absolute',
+      left: 8,
+      right: 8,
+      bottom: 8,
+      display: 'flex',
+      alignItems: 'center',
+      gap: 8,
+      padding: '6px 10px',
+      borderRadius: 12,
+      background: '#151130e6',
+      border: '1px solid #3b3566'
+    }
+  }, faces(alfHomeIds(sceneHouse.house).slice(0, 4), 32), React.createElement("div", {
+    style: {
+      minWidth: 0
+    }
+  }, React.createElement("div", {
+    className: "alu-t alu-nw",
+    style: {
+      overflow: 'hidden',
+      textOverflow: 'ellipsis'
+    }
+  }, sceneHouse.name, "さんの家"), React.createElement("div", {
+    className: "alu-n alu-nw"
+  }, "家に", homeN(sceneHouse), "人"))) : null);
   const overlay = React.createElement(React.Fragment, null, sheetNode, React.createElement(AlfSceneSheet, {
     scene: scene,
     onClose: () => setScene(null)
@@ -259219,7 +259316,14 @@ function AssistantLifeVisitTyped({
     friend: visit,
     onClose: () => setVisit(null)
   }) : null);
-  return frame(React.createElement(React.Fragment, null, news.length ? React.createElement("div", {
+  return frame(React.createElement(React.Fragment, null, React.createElement("style", null, `.alu-fv-row{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;column-gap:10px;row-gap:6px;padding:8px 0;border-top:1px solid #ffffff14}
+.alu-fv-row .mhg-plate{min-width:64px;padding:0 10px;letter-spacing:0}
+.alu-fv-row .mhg-plate.fv-more{min-width:44px;padding:0 8px;font-size:11px}
+@media (max-width:360px){.alu-fv-row[data-alf-house]{grid-template-columns:auto minmax(0,1fr)}.alu-fv-row[data-alf-house] .acts{grid-column:1/-1;justify-content:flex-end}}
+.alu-fv-more{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.alu-fv-more .mhg-plate{padding:0 6px;letter-spacing:0;font-size:12.5px}
+@media (max-height:640px){.alf-scene-tag{display:none!important}}
+.alu-go-plate .alu-fv-name{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}`), news.length ? React.createElement("div", {
     className: "alu-card",
     "data-alf-now": true,
     style: {
@@ -259232,26 +259336,36 @@ function AssistantLifeVisitTyped({
     pic: x.pic,
     text: nw(x.text),
     note: nw(x.note),
-    action: React.createElement(AluBtn, {
+    action: React.createElement(PlateButton, {
+      thin: true,
       "data-alf-act": x.act,
+      style: {
+        '--pl-edge': '#f9a8d4',
+        '--pl-face': '#4a2340',
+        '--pl-face2': '#3b1a33',
+        minWidth: 72,
+        padding: '0 10px'
+      },
       onClick: x.on
     }, x.btn)
-  })))) : null, React.createElement(AluGo, {
+  })))) : null, React.createElement(PlateButton, {
+    tone: "pink",
+    wide: true,
+    className: "alu-go-plate",
+    style: {
+      flex: 'none'
+    },
+    "data-alu-go": true,
     "data-assistant-life-visit-go": true,
     disabled: !best,
+    gain: goSub,
     onClick: () => best && setVisit(best)
   }, best ? React.createElement("span", {
+    className: "alu-fv-name",
     style: {
-      display: 'block',
-      minWidth: 0
+      display: 'block'
     }
-  }, nw(`🚪 ${best.name}さんの家を訪ねる`), React.createElement("span", {
-    className: "alu-t alu-nw",
-    style: {
-      display: 'block',
-      color: 'inherit'
-    }
-  }, goSub)) : '🚪 訪ねる'), goWhy ? React.createElement("div", {
+  }, `${best.name}さんの家を訪ねる`) : '訪ねる'), goWhy ? React.createElement("div", {
     className: "alu-n",
     style: {
       marginTop: -4
@@ -259264,12 +259378,21 @@ function AssistantLifeVisitTyped({
     className: "alu-h"
   }, "フレンドの家"), houses.map(houseRow), waiting.map(f => React.createElement("div", {
     key: f.id,
+    className: "alu-fv-row",
+    style: {
+      gridTemplateColumns: 'minmax(0,1fr)'
+    },
     "data-alf-house-waiting": f.id
-  }, React.createElement(AluRow, {
-    pic: "🏚",
-    text: nw(`${f.name}さんの家`),
-    note: nw(`${f.name}さんが助手ライフを開くと訪ねられます`)
-  }))), !houses.length && !waiting.length ? React.createElement("div", {
+  }, React.createElement("div", {
+    style: {
+      minWidth: 0
+    }
+  }, React.createElement("div", {
+    className: "alu-t"
+  }, nw(`${f.name}さん`)), React.createElement("div", {
+    className: "alu-n",
+    style: JA_WRAP_STYLE
+  }, jaWrap('助手ライフを開くと訪ねられます'))))), !houses.length && !waiting.length ? React.createElement("div", {
     className: "alu-n"
   }, "フレンドができると、ここにその人の家が並びます。") : null, React.createElement("div", {
     className: "alu-n",
@@ -259286,61 +259409,50 @@ function AssistantLifeVisitTyped({
       overflow: 'hidden',
       textOverflow: 'ellipsis'
     }
-  }, bondOn ? '🏠 おなじみ度 = その人との行き来の記録' : '訪ねると、その家の助手と話せます'), React.createElement(AluBtn, {
+  }, bondOn ? 'おなじみ度は、その人との行き来の記録' : '訪ねると、その家の助手と話せます'), React.createElement(PlateButton, {
+    thin: true,
     "aria-label": "説明",
     "data-assistant-life-visit-open": "help",
     onClick: () => setSheet('help'),
     style: {
       minWidth: 44,
-      padding: '0 8px'
+      padding: '0 8px',
+      flex: 'none'
     }
   }, "?"))), React.createElement("div", {
     className: "alu-card"
   }, React.createElement(AluRow, {
-    pic: "✉️",
     text: nw(`置き手紙 ${notes.length}通`),
     note: nw(lastIn ? `${lastIn.name}さん${lastIn.note && s.settings.noteShow && !s.settings.noteOff.includes(lastIn.who) ? `「${lastIn.note}」` : alfWordQuote(lastIn.word) || ''}` : 'まだ置き手紙はありません'),
-    action: React.createElement(AluBtn, {
+    action: React.createElement(PlateButton, {
+      thin: true,
       "data-assistant-life-visit-open": "notes",
+      style: {
+        minWidth: 64,
+        padding: '0 10px',
+        flex: 'none'
+      },
       onClick: () => setSheet('notes')
     }, "読む")
   })), React.createElement("div", {
-    className: "alu-card"
-  }, React.createElement("div", {
-    className: "alu-h"
-  }, "もっと"), bondOn && typeof AlfGuestBook === 'function' ? React.createElement(AluRow, {
-    pic: "📖",
-    text: "お客さん帳(この7日)",
-    note: nw('来てくれた人と、返しに行く'),
-    action: React.createElement(AluBtn, {
-      "data-assistant-life-visit-open": "guests",
-      onClick: () => setSheet('guests')
-    }, "開く")
-  }) : null, typeof AlfSentNotes === 'function' ? React.createElement(AluRow, {
-    pic: "📮",
-    text: "残した置き手紙",
-    note: nw('あなたが残した置き手紙とお礼'),
-    action: React.createElement(AluBtn, {
-      "data-assistant-life-visit-open": "sent",
-      onClick: () => setSheet('sent')
-    }, "開く")
-  }) : null, bondOn && typeof AlfFavEditor === 'function' ? React.createElement(AluRow, {
-    pic: "🏆",
-    text: "お気に入りの棚",
-    note: nw('訪ねてきたフレンドに見せる物'),
-    action: React.createElement(AluBtn, {
-      "data-assistant-life-visit-open": "fav",
-      onClick: () => setSheet('fav')
-    }, "選ぶ")
-  }) : null, React.createElement(AluRow, {
-    pic: "⚙️",
-    text: "行き来の設定",
-    note: nw('家を見せる・助手が遊びに来る ほか'),
-    action: React.createElement(AluBtn, {
-      "data-assistant-life-visit-open": "settings",
-      onClick: () => setSheet('settings')
-    }, "開く")
-  }))), overlay);
+    className: "alu-fv-more"
+  }, bondOn && typeof AlfGuestBook === 'function' ? React.createElement(PlateButton, {
+    thin: true,
+    "data-assistant-life-visit-open": "guests",
+    onClick: () => setSheet('guests')
+  }, "お客さん帳") : null, typeof AlfSentNotes === 'function' ? React.createElement(PlateButton, {
+    thin: true,
+    "data-assistant-life-visit-open": "sent",
+    onClick: () => setSheet('sent')
+  }, "残した置き手紙") : null, bondOn && typeof AlfFavEditor === 'function' ? React.createElement(PlateButton, {
+    thin: true,
+    "data-assistant-life-visit-open": "fav",
+    onClick: () => setSheet('fav')
+  }, "お気に入りの棚") : null, React.createElement(PlateButton, {
+    thin: true,
+    "data-assistant-life-visit-open": "settings",
+    onClick: () => setSheet('settings')
+  }, "行き来の設定"))), overlay, sceneNode);
 }
 const assistantLifeFriendDecorateRooms = rooms => {
   if (!alfEnabled() || !rooms) return rooms;
@@ -273530,7 +273642,7 @@ const MSX_R3_CSS = `
 .msx .r3 .q-dest{display:grid;grid-template-columns:repeat(4,1fr);gap:5px}
 .msx .r3 .q-dest .r3-chip{justify-content:center;text-align:center;min-height:29px;padding:2px 10px}
 .msx .r3 .q-sec .v-stg{margin-top:5px}
-.msx .r3 .q-note{font-size:10.5px;color:#cbd5e1;font-weight:700;line-height:1.45;margin-top:4px}
+.msx .r3 .q-note{font-size:11px;color:#cbd5e1;font-weight:700;line-height:1.45;margin-top:4px}
 .msx .r3 .q-res{flex:none;display:grid;gap:4px;margin:4px 0}
 /* 「修行終わり!」の題字は木の背景に埋もれない(育-188): 暗い下地と濃いふちを敷く。傾きは小さく */
 .msx .r3 .v-stamp.ok.msx-qend{color:#fff;-webkit-text-stroke:2px #831843;paint-order:stroke fill;text-shadow:0 3px 0 #831843,0 0 10px rgba(0,0,0,.85);width:max-content;max-width:92%;margin:0 auto;padding:4px 16px 8px;border-radius:14px;background:rgba(2,6,23,.74);transform:rotate(-2deg)}
@@ -273547,10 +273659,10 @@ const MSX_R3_CSS = `
 .msx .v-ft button.go:disabled{opacity:1;color:#cbd5e1}
 .msx .r3 .q-note.y{color:#fde047}
 .msx .r3 .q-slots{display:grid;grid-template-columns:1fr 1fr;gap:6px}
-.msx .r3 .q-slot{min-height:56px;border-radius:12px;padding:5px 8px;border:2px dashed #ffffff40;font-size:11px;font-weight:800;color:#cbd5e1;display:flex;flex-direction:column;justify-content:center;gap:0;cursor:pointer}
-.msx .r3 .q-want.need .q-slot{border-color:#fde047;color:#fef9c3;background:#fde0470f}
+.msx .r3 .q-slot{min-height:56px;border-radius:12px;padding:5px 8px;border:1px solid #3b3566;background:#0f0c22;font-size:11px;font-weight:800;color:#cbd5e1;display:flex;flex-direction:column;justify-content:center;gap:0;cursor:pointer}
+.msx .r3 .q-want.need .q-slot{border-color:#fde04799;color:#fef9c3;background:#0f0c22}
 .msx .r3 .q-slot.on{border:2px solid #fde047;background:#fde04718;color:#fff}
-.msx .r3 .q-slot small{font-size:9px;color:#cbd5e1}
+.msx .r3 .q-slot small{font-size:10px;color:#cbd5e1}
 .msx .r3 .q-slot .n{font-size:13px;font-weight:900;line-height:1.2}
 .msx .r3 .q-slot .r{font-size:16px;font-weight:900;color:#fde047;line-height:1.1}
 .msx .r3 .q-slot ul{list-style:none;margin:0;padding:0;font-size:9px;line-height:1.25;color:#e2e8f0}
@@ -277444,7 +277556,7 @@ function MsxR3Shugyo({
     if (!id) return React.createElement("div", {
       className: "q-slot msx-kp",
       "data-msx-r3-qslot": "0"
-    }, want.length ? superWhy ? `超修行は できない(${superWhy})` : '+ もう1つ選ぶと 🔥超修行' : noTech ? 'いま覚えられる技がない' : '+ 「3 覚えられる技」の緑の技を押して入れる');
+    }, want.length ? superWhy ? `超修行は できない(${superWhy})` : '+ もう1つ選ぶと 🔥超修行' : noTech ? 'いま覚えられる技がない' : '＋ 下の緑の技を押して入れる');
     const t = all.find(x => x.id === id) || {};
     const bc = typeof SUC.techBoostConds === 'function' ? SUC.techBoostConds(s0, t, want) : [];
     const rate = typeof SUC.techRate === 'function' ? SUC.techRate(s0, t, {
@@ -277550,7 +277662,7 @@ function MsxR3Shugyo({
     className: "q-pv-h q-tgl",
     onClick: () => setPvOpen(!pvOpen),
     "aria-expanded": pvOpen
-  }, "📈 上がる見込み", isSuper ? '（🔥超修行・2回分）' : '', pvOpen ? null : React.createElement("span", {
+  }, "上がる見込み", isSuper ? '（🔥超修行・2回分）' : '', pvOpen ? null : React.createElement("span", {
     className: "q-pv-sum"
   }, pvTop.map(({
     k,
@@ -277584,7 +277696,7 @@ function MsxR3Shugyo({
   }, mulLine(pvMul, isSuper)) : null) : null) : null, SUC.DIST_UP && SUC.DIST_UP.course && Number.isInteger(SUC.DIST_UP.course[course]) ? React.createElement("div", {
     className: "q-note msx-kp",
     "data-msx-r3-qapt": true
-  }, "📏 「", MSX_R3_DIST[SUC.DIST_UP.course[course]], "」の間合いの修行。ときどき、その間合い適性が1段上がる", typeof SUC.aptUpRoom === 'function' && !SUC.aptUpRoom(s0, SUC.DIST_UP.course[course], 'quest') ? '(この育成では、もう上がらない)' : '') : null), React.createElement("div", {
+  }, "「", MSX_R3_DIST[SUC.DIST_UP.course[course]], "」の間合いの修行。ときどき、その間合い適性が1段上がる", typeof SUC.aptUpRoom === 'function' && !SUC.aptUpRoom(s0, SUC.DIST_UP.course[course], 'quest') ? '(この育成では、もう上がらない)' : '') : null), React.createElement("div", {
     className: "q-sec q-list",
     "data-msx-r3-techlist": true
   }, React.createElement("h3", null, React.createElement("i", null, "3"), "覚えられる技", React.createElement("span", {
@@ -277708,13 +277820,13 @@ function MsxR3Shugyo({
   }, "ランクが高い技ほど覚えにくい。能力・忠誠度・人気がよく仕上がっているほど、行き先の旬の季節ほど覚えやすい。外した技は、その技だけ次から覚えやすくなる。", typeof msxBetaAidOk !== 'function' || msxBetaAidOk('dra') ? '助手がドラだと、さらに覚えやすい' : '')));
   const hpShort = shortOf(isSuper);
   const pickWhy = noTech ? noTechWhy : want.length ? '' : '覚えたい技を枠に入れてください';
-  const foot = React.createElement(React.Fragment, null, pickWhy ? React.createElement("div", {
+  const foot = React.createElement(React.Fragment, null, pickWhy && noTech ? React.createElement("div", {
     className: "q-hpng msx-kp",
     "data-msx-r3-qpick": true
-  }, "📝 ", pickWhy) : null, hpShort ? React.createElement("div", {
+  }, pickWhy) : null, hpShort ? React.createElement("div", {
     className: "q-hpng msx-kp",
     "data-msx-r3-qhp": true
-  }, "💔 ", isSuper ? '超修行' : '修行', "は体力を ", hpOf(isSuper), " 使う。体力があと ", React.createElement("b", null, hpShort), " 足りない(休む・遊ぶで回復)") : null, React.createElement("div", {
+  }, isSuper ? '超修行' : '修行', "は体力を ", hpOf(isSuper), " 使う。体力があと ", React.createElement("b", null, hpShort), " 足りない(休む・遊ぶで回復)") : null, React.createElement("div", {
     className: "v-ft"
   }, React.createElement("button", {
     type: "button",
@@ -277722,7 +277834,16 @@ function MsxR3Shugyo({
     disabled: tickets <= 0 || hpShort > 0 || !!pickWhy,
     onClick: go,
     "data-msx-r3-shugyo": true
-  }, pickWhy ? noTech ? '修行できない' : '技を枠に入れると修行できる' : hpShort ? `体力があと${hpShort}足りない` : React.createElement(React.Fragment, null, isSuper ? '🔥 超修行する' : '⚔ 修行する', "(🎫 ", tickets, " → ", Math.max(0, tickets - (isSuper ? superTk : 1)), ")"))));
+  }, pickWhy ? noTech ? '修行できない' : '技を枠に入れると修行できる' : hpShort ? `体力があと${hpShort}足りない` : React.createElement(React.Fragment, null, isSuper ? '超修行する' : '修行する', React.createElement("img", {
+    src: "images/success/items/training-ticket.png",
+    alt: "チケット",
+    style: {
+      width: 20,
+      height: 20,
+      objectFit: 'contain',
+      margin: '0 2px 0 6px'
+    }
+  }), tickets, " → ", Math.max(0, tickets - (isSuper ? superTk : 1))))));
   return React.createElement(MsxR3Frame, {
     run: run,
     onBack: onBack,
@@ -288314,9 +288435,13 @@ function MonsucRankLineageSheet({
   const allShown = match(['全て', '全モンスター']);
   const shown = lineages.filter(l => match([`${monsucRankLineageName(l)}系`, monsucRankLineageName(l)]));
   const allSel = tab === 'all';
+  const iconOf = l => typeof lineageIconUrl === 'function' && typeof MONSTER_LINEAGES !== 'undefined' && MONSTER_LINEAGES && MONSTER_LINEAGES[l] ? lineageIconUrl({
+    id: l,
+    ...MONSTER_LINEAGES[l]
+  }) : null;
   return React.createElement(PickerSheet, {
     title: "血統を選ぶ",
-    note: "血統は 種類のまとまりです。選ぶと、その場で切り替わります",
+    note: "血統は 種類のまとまりです",
     accent: "border-amber-400",
     search: q,
     onSearch: setQ,
@@ -288329,8 +288454,11 @@ function MonsucRankLineageSheet({
     type: "button",
     onClick: () => onPick(null),
     "aria-pressed": allSel,
-    className: `relative flex items-center gap-2 min-h-[48px] rounded-xl border px-3 text-left active:scale-95 ${allSel ? 'border-amber-400 bg-amber-950/60' : 'border-slate-700 bg-slate-950/40'}`
+    className: `relative flex items-center gap-2 min-h-[48px] rounded-xl px-3 text-left active:translate-y-[1px] ${allSel ? 'border-2 border-[#fde047] bg-amber-950/60' : 'border border-slate-700 bg-slate-950/40'}`
   }, React.createElement("span", {
+    className: "h-9 w-9 shrink-0",
+    "aria-hidden": "true"
+  }), React.createElement("span", {
     className: "min-w-0 flex-1"
   }, React.createElement("span", {
     className: "block truncate text-[13px] font-black text-white"
@@ -288343,8 +288471,15 @@ function MonsucRankLineageSheet({
       type: "button",
       onClick: () => onPick(l),
       "aria-pressed": sel,
-      className: `relative flex items-center gap-2 min-h-[48px] rounded-xl border px-3 text-left active:scale-95 ${sel ? 'border-amber-400 bg-amber-950/60' : 'border-slate-700 bg-slate-950/40'}`
+      className: `relative flex items-center gap-2 min-h-[48px] rounded-xl px-3 text-left active:translate-y-[1px] ${sel ? 'border-2 border-[#fde047] bg-amber-950/60' : 'border border-slate-700 bg-slate-950/40'}`
     }, React.createElement("span", {
+      className: "flex h-9 w-9 shrink-0 items-center justify-center"
+    }, iconOf(l) ? React.createElement("img", {
+      src: iconOf(l),
+      alt: "",
+      className: "h-9 w-9 object-contain",
+      loading: "lazy"
+    }) : null), React.createElement("span", {
       className: "min-w-0 flex-1 truncate text-[13px] font-black text-white"
     }, monsucRankLineageName(l), "系"), sel && React.createElement(PickerCheckMark, null));
   }), !allShown && shown.length === 0 && React.createElement("p", {
@@ -312143,7 +312278,7 @@ const CardShopPacks = ({
     "data-card-shop-tickets": true,
     className: "rounded-xl border border-amber-300/50 bg-amber-500/10 px-2.5 py-1.5 text-[12px] font-black text-amber-100",
     style: JA_WRAP_STYLE
-  }, jaWrap(`🎟️ カードパック券 ${tickets}枚。1枚で、どの弾も1パック開けられます(戦術カードのパックにも使えます)`)), CARD_PACKS.map(pack => React.createElement("div", {
+  }, jaWrap(`カードパック券 ${tickets}枚。1枚で、どの弾も1パック開けられます(戦術カードのパックにも使えます)`)), CARD_PACKS.map(pack => React.createElement("div", {
     key: pack.id,
     "data-card-shop-pack": pack.id,
     className: SCREEN_PANEL_CLASS,
@@ -312179,55 +312314,52 @@ const CardShopPacks = ({
     style: JA_WRAP_STYLE
   }, jaWrap(pack.tech ? `${pack.tech + pack.mon}枚入り(技など${pack.tech}枚・モンスター${pack.mon}枚)` : `${pack.mon}枚入り(3枚とも混血モンスター)`)), React.createElement("div", {
     className: "mt-1 flex gap-1.5"
-  }, React.createElement("button", {
-    type: "button",
+  }, React.createElement(ChipButton, {
     "data-card-shop-contents": pack.id,
     onClick: () => setSheet({
       kind: 'contents',
       pack
-    }),
-    className: "min-h-[30px] rounded-lg border border-sky-300/60 bg-sky-900/50 px-2 text-[11px] font-black text-sky-100 active:scale-95"
-  }, "中身を見る"), React.createElement("button", {
-    type: "button",
+    })
+  }, "中身を見る"), React.createElement(ChipButton, {
     "data-card-shop-rates": pack.id,
     onClick: () => setSheet({
       kind: 'rates',
       pack
-    }),
-    className: "min-h-[30px] rounded-lg border border-amber-300/60 bg-amber-900/40 px-2 text-[11px] font-black text-amber-100 active:scale-95"
+    })
   }, "提供割合")))), React.createElement("div", {
     className: `mt-2 grid gap-1.5 ${pack.bundle ? 'grid-cols-2' : 'grid-cols-1'}`
-  }, React.createElement("button", {
-    type: "button",
+  }, React.createElement(PlateButton, {
+    thin: !!pack.bundle,
+    wide: true,
     "data-card-shop-buy": `${pack.id}-1`,
     disabled: busy || point < pack.price,
     onClick: () => setConfirm({
       pack,
       count: 1
-    }),
-    className: "mh-button min-h-[44px] rounded-xl bg-orange-500 text-[13px] font-black text-white active:scale-[.98] disabled:opacity-40"
-  }, "1パック ", pack.price.toLocaleString()), pack.bundle && React.createElement("button", {
-    type: "button",
+    })
+  }, "1パック ", pack.price.toLocaleString()), pack.bundle && React.createElement(PlateButton, {
+    wide: true,
     "data-card-shop-buy": `${pack.id}-${pack.bundle.n}`,
     disabled: busy || point < pack.bundle.price,
     onClick: () => setConfirm({
       pack,
       count: pack.bundle.n
-    }),
-    className: "mh-button min-h-[44px] rounded-xl bg-orange-600 text-[13px] font-black text-white active:scale-[.98] disabled:opacity-40"
-  }, pack.bundle.n, "パック ", pack.bundle.price.toLocaleString(), React.createElement("span", {
-    className: "block text-[9px] font-bold"
-  }, "(", (pack.price * pack.bundle.n - pack.bundle.price).toLocaleString(), "おトク)")), tickets > 0 && React.createElement("button", {
-    type: "button",
+    })
+  }, pack.bundle.n, "パック ", pack.bundle.price.toLocaleString()), tickets > 0 && React.createElement(PlateButton, {
+    thin: true,
+    wide: true,
+    className: pack.bundle ? 'col-span-2' : '',
     "data-card-shop-ticket": pack.id,
     disabled: busy,
     onClick: () => setConfirm({
       pack,
       count: 1,
       ticket: true
-    }),
-    className: `mh-button min-h-[40px] rounded-xl border border-amber-300/70 bg-slate-900 text-[12px] font-black text-amber-100 active:scale-[.98] disabled:opacity-40 ${pack.bundle ? 'col-span-2' : ''}`
-  }, `カードパック券で1パック(残り${tickets}枚)`)))), sheet && sheet.kind === 'contents' && React.createElement(CardPackContents, {
+    })
+  }, `カードパック券で1パック(残り${tickets}枚)`)), pack.bundle && React.createElement("p", {
+    "data-card-shop-bundle-note": true,
+    className: "mt-1 text-right text-[11px] font-bold text-amber-200"
+  }, `${pack.bundle.n}パックは${(pack.price * pack.bundle.n - pack.bundle.price).toLocaleString()}ビートPおトク`))), sheet && sheet.kind === 'contents' && React.createElement(CardPackContents, {
     db: db,
     pack: sheet.pack,
     collection: collection,
@@ -312273,7 +312405,7 @@ const CardShopStarters = ({
   }, jaWrap(done)), React.createElement("p", {
     className: "text-[11px] font-bold text-slate-400",
     style: JA_WRAP_STYLE
-  }, jaWrap(`スターターキットは1つにつき1回、${price}ビートPで買えます。買うとデッキも1つ増えます。どのキットも中身を見られます。`)), kits.map(k => {
+  }, jaWrap('1つにつき1回・買うとデッキが1つ増えます')), kits.map(k => {
     const owned = !!(starter && starter.kit === k.id || shop && shop.starters && shop.starters[k.id]);
     return React.createElement("div", {
       key: k.id,
@@ -312303,17 +312435,17 @@ const CardShopStarters = ({
       className: "rounded-full bg-emerald-500 px-1.5 text-[10px] font-black text-slate-950"
     }, "持っています")), React.createElement("div", {
       className: "text-[11px] font-bold text-slate-300"
-    }, "モンスター3枚・カード", k.cards.length, "枚"), React.createElement("button", {
-      type: "button",
+    }, "モンスター3枚・カード", k.cards.length, "枚"), React.createElement(ChipButton, {
+      className: "mt-1",
       "data-card-shop-starter-contents": k.id,
-      onClick: () => setView(k),
-      className: "mt-1 min-h-[30px] rounded-lg border border-sky-300/60 bg-sky-900/50 px-2 text-[11px] font-black text-sky-100 active:scale-95"
-    }, "中身を見る"))), React.createElement("button", {
-      type: "button",
+      onClick: () => setView(k)
+    }, "中身を見る"))), React.createElement(PlateButton, {
+      wide: true,
+      thin: owned,
+      className: "mt-2",
       "data-card-shop-starter-buy": k.id,
       disabled: owned || busy || point < CARD_STARTER_SHOP_PRICE,
-      onClick: () => setConfirm(k),
-      className: "mh-button mt-2 min-h-[44px] w-full rounded-xl bg-orange-500 text-[13px] font-black text-white active:scale-[.98] disabled:opacity-40"
+      onClick: () => setConfirm(k)
     }, owned ? '持っています' : `${price}ビートP`));
   }), view && React.createElement(CardStarterContents, {
     db: db,
@@ -316791,6 +316923,36 @@ const CardPvpVoidDialog = ({
   },
   className: "mh-button mt-4 min-h-[52px] w-full rounded-2xl bg-amber-400 font-black text-slate-950 active:scale-[.98]"
 }, "試合を終える")));
+const CardPvpDeckStrip = ({
+  deck,
+  label,
+  rating = null,
+  className = ''
+}) => {
+  if (!deck) return null;
+  return React.createElement("div", {
+    "data-card-pvp-deck-strip": true,
+    className: `${SCREEN_PANEL_CLASS} ${className}`
+  }, React.createElement("div", {
+    className: "flex items-baseline gap-2"
+  }, React.createElement("p", {
+    className: "shrink-0 text-[11px] font-bold text-slate-400"
+  }, label), React.createElement("p", {
+    className: "min-w-0 flex-1 truncate text-[13px] font-black text-white"
+  }, deck.name || 'デッキ'), rating && React.createElement("p", {
+    className: "shrink-0 text-[13px] font-black text-sky-200 tabular-nums"
+  }, "強さ ", rating.rating)), React.createElement("div", {
+    className: "mt-2 grid grid-cols-3 gap-2"
+  }, (deck.monsters || []).map((no, i) => {
+    const m = cardMonsterOf(CARD_BATTLE_DATA, no);
+    return React.createElement("img", {
+      key: `${no}-${i}`,
+      src: CARD_IMG(m ? m.img : no),
+      alt: m ? m.name : no,
+      className: "aspect-[5/7] w-full rounded-lg object-cover"
+    });
+  })));
+};
 const CardPvpLobby = ({
   meIcon = null,
   meFrame = null,
@@ -317238,10 +317400,13 @@ const CardPvpLobby = ({
     style: JA_WRAP_STYLE
   }, jaWrap(room.notice)), React.createElement("div", {
     "data-card-pvp-seekers": seekerList.length,
-    className: "rounded-2xl border border-sky-300/40 bg-sky-500/10 p-2"
+    className: SCREEN_PANEL_CLASS
   }, React.createElement("p", {
-    className: "mb-1 px-1 text-[13px] font-black text-sky-100"
-  }, seekerList.length ? `いま相手を待っている人 ${seekerList.length}人` : 'いまは、待っている人はいません'), seekerList.length > 0 && React.createElement(React.Fragment, null, React.createElement("ul", {
+    className: "text-[13px] font-black text-white"
+  }, seekerList.length ? `いま相手を待っている人 ${seekerList.length}人` : 'いまは、待っている人はいません'), seekerList.length === 0 && React.createElement("p", {
+    className: "mt-0.5 text-[11px] font-bold text-slate-400",
+    style: JA_LABEL_STYLE
+  }, jaWrap('「だれとでも」で待つと、ここに名前が出ます')), seekerList.length > 0 && React.createElement(React.Fragment, null, React.createElement("ul", {
     className: "space-y-1"
   }, seekerList.slice(0, 8).map(x => React.createElement("li", {
     key: x.id,
@@ -317257,11 +317422,11 @@ const CardPvpLobby = ({
     className: "block truncate text-[14px] font-black text-white"
   }, x.name), React.createElement("small", {
     className: "block text-[11px] font-bold text-slate-400 tabular-nums"
-  }, x.rt !== null ? `強さ ${x.rt}・` : '', "待って ", x.waitSec, "秒")), React.createElement("button", {
-    type: "button",
+  }, x.rt !== null ? `強さ ${x.rt}・` : '', "待って ", x.waitSec, "秒")), React.createElement(PlateButton, {
+    thin: true,
     "data-card-pvp-seeker-pick": x.id,
     disabled: !ready || !profileReady,
-    className: "mh-button mh-button-primary min-h-[40px] shrink-0 rounded-lg px-3 text-[12px] font-black disabled:opacity-50",
+    className: "shrink-0",
     onClick: () => {
       Audio_.fgSe.tap();
       go({
@@ -317272,41 +317437,62 @@ const CardPvpLobby = ({
   }, "対戦する")))), React.createElement("p", {
     className: "mt-1 px-1 text-[11px] font-bold text-slate-400",
     style: JA_WRAP_STYLE
-  }, jaWrap('押すと、その人の部屋に入って対戦が始まります')))), React.createElement("button", {
-    type: "button",
+  }, jaWrap('押すと、その人の部屋に入って対戦が始まります')))), React.createElement(PlateButton, {
+    wide: true,
     "data-card-pvp-free": true,
     disabled: !ready || !profileReady,
-    className: `${btn} mh-button-primary`,
+    gain: "自分も待つ",
     onClick: () => {
       Audio_.fgSe.tap();
       go({
         kind: 'free'
       });
     }
-  }, "だれとでも(自分も待つ)"), React.createElement("button", {
-    type: "button",
+  }, "だれとでも"), React.createElement("div", {
+    className: "grid grid-cols-2 gap-2"
+  }, React.createElement(PlateButton, {
+    thin: true,
     "data-card-pvp-create": true,
     disabled: !ready || !profileReady,
-    className: `${btn} border border-sky-300/40 bg-slate-900 text-sky-100`,
     onClick: () => {
       Audio_.fgSe.tap();
       go({
         kind: 'create'
       });
     }
-  }, "合言葉で部屋を作る"), React.createElement("button", {
-    type: "button",
+  }, "合言葉の部屋"), React.createElement(PlateButton, {
+    thin: true,
     "data-card-pvp-invite-open": true,
     disabled: !ready || !profileReady || !roster,
-    className: `${btn} border border-emerald-300/40 bg-slate-900 text-emerald-100`,
+    "aria-pressed": inviteOpen,
+    className: inviteOpen ? 'is-down' : '',
     onClick: () => {
       Audio_.fgSe.tap();
       setInviteOpen(v => !v);
+      setWatchOpen(false);
       if (selfBid) void cardPvpRoster(selfBid).then(list => setRoster(Array.isArray(list) ? list : []));
     }
-  }, inviteOpen ? 'フレンドの招待を閉じる' : 'フレンドを招待'), inviteOpen && roster && React.createElement("div", {
+  }, "フレンド招待"), React.createElement(PlateButton, {
+    thin: true,
+    "data-card-watch-open": true,
+    "aria-pressed": watchOpen,
+    className: watchOpen ? 'is-down' : '',
+    onClick: () => {
+      Audio_.fgSe.tap();
+      setWatchOpen(v => !v);
+      setInviteOpen(false);
+      if (selfBid) void cardPvpRoster(selfBid).then(list => setRoster(Array.isArray(list) ? list : []));
+    }
+  }, "観戦する"), typeof CardPvpHistory === 'function' && React.createElement(PlateButton, {
+    thin: true,
+    "data-card-pvp-history-open": true,
+    onClick: () => {
+      Audio_.fgSe.tap();
+      setHistoryOpen(true);
+    }
+  }, "マルチの履歴")), inviteOpen && roster && React.createElement("div", {
     "data-card-pvp-invite-pick": true,
-    className: "rounded-2xl border border-emerald-300/40 bg-emerald-500/5 p-2"
+    className: SCREEN_PANEL_CLASS
   }, roster.length === 0 ? React.createElement("p", {
     className: "p-2 text-[13px] font-bold text-slate-300",
     style: JA_WRAP_STYLE
@@ -317323,11 +317509,11 @@ const CardPvpLobby = ({
     className: "block truncate text-[13px] font-bold text-white"
   }, f.userName), typeof FriendPresenceTag === 'function' && React.createElement(FriendPresenceTag, {
     info: presence[f.otherId]
-  })), React.createElement("button", {
-    type: "button",
+  })), React.createElement(PlateButton, {
+    thin: true,
     "data-card-pvp-invite-to": f.otherId,
     disabled: !ready || !profileReady,
-    className: "mh-button mh-button-primary min-h-[40px] rounded-lg px-3 text-[12px] font-black disabled:opacity-50",
+    className: "shrink-0",
     onClick: () => {
       Audio_.fgSe.tap();
       go({
@@ -317338,7 +317524,7 @@ const CardPvpLobby = ({
   }, "招待する")))), React.createElement("p", {
     className: "mt-1 px-1 text-[11px] font-bold text-slate-400",
     style: JA_WRAP_STYLE
-  }, jaWrap('選ぶと部屋を作って招待を送ります。招待は3分のあいだ届きます'))), invites.some(x => !cardPvpInviteDismissed.has(cardPvpInviteKey(x))) && React.createElement("div", {
+  }, jaWrap('選ぶと部屋を作り、招待を3分届けます'))), invites.some(x => !cardPvpInviteDismissed.has(cardPvpInviteKey(x))) && React.createElement("div", {
     "data-card-pvp-invites": true,
     className: "space-y-2 rounded-2xl border border-emerald-300/40 bg-emerald-500/10 p-3"
   }, invites.filter(x => !cardPvpInviteDismissed.has(cardPvpInviteKey(x))).slice(0, 3).map(x => React.createElement("div", {
@@ -317370,19 +317556,10 @@ const CardPvpLobby = ({
         via: cardPvpInviteKey(x)
       });
     }
-  }, "参加する")))), React.createElement("button", {
-    type: "button",
-    "data-card-watch-open": true,
-    className: `${btn} border border-violet-300/40 bg-slate-900 text-violet-100`,
-    onClick: () => {
-      Audio_.fgSe.tap();
-      setWatchOpen(v => !v);
-      if (selfBid) void cardPvpRoster(selfBid).then(list => setRoster(Array.isArray(list) ? list : []));
-    }
-  }, watchOpen ? '観戦を閉じる' : 'マルチ対戦を観戦する'), watchOpen && React.createElement(CardPvpWatchList, {
+  }, "参加する")))), watchOpen && React.createElement(CardPvpWatchList, {
     roster: roster || []
   }), React.createElement("div", {
-    className: "rounded-2xl border border-white/10 bg-slate-900/80 p-3"
+    className: SCREEN_PANEL_CLASS
   }, React.createElement("p", {
     className: "mb-2 text-[13px] font-bold text-slate-300"
   }, "フレンドの合言葉で入る"), React.createElement("div", {
@@ -317396,11 +317573,14 @@ const CardPvpLobby = ({
     autoCapitalize: "characters",
     placeholder: "K7Q3",
     className: "min-h-[48px] w-0 flex-1 rounded-xl border border-white/20 bg-black/40 px-3 text-center text-[22px] font-black tracking-[.3em] text-white"
-  }), React.createElement("button", {
-    type: "button",
+  }), React.createElement(PlateButton, {
+    thin: true,
     "data-card-pvp-join": true,
     disabled: !ready || !profileReady || !rhythmMultiNormalizeCode(code),
-    className: "mh-button mh-button-primary min-h-[48px] rounded-xl px-4 font-black disabled:opacity-40",
+    className: "shrink-0",
+    style: {
+      minHeight: 48
+    },
     onClick: () => {
       Audio_.fgSe.tap();
       go({
@@ -317408,15 +317588,12 @@ const CardPvpLobby = ({
         code
       });
     }
-  }, "入る"))), typeof CardPvpHistory === 'function' && React.createElement("button", {
-    type: "button",
-    "data-card-pvp-history-open": true,
-    className: `${btn} border border-white/15 bg-slate-900 text-slate-100`,
-    onClick: () => {
-      Audio_.fgSe.tap();
-      setHistoryOpen(true);
-    }
-  }, "📜 マルチの履歴")), (room.phase === 'connecting' || room.phase === 'waiting') && room.mode === 'free' && React.createElement("div", {
+  }, "入る"))), React.createElement(CardPvpDeckStrip, {
+    deck: deck,
+    label: "前に使ったデッキ",
+    rating: myRating,
+    className: "landscape:hidden"
+  })), (room.phase === 'connecting' || room.phase === 'waiting') && room.mode === 'free' && React.createElement("div", {
     "data-card-pvp-seek": true,
     className: "rounded-2xl border border-sky-300/40 bg-sky-500/10 p-4 text-center"
   }, React.createElement("p", {
@@ -317424,48 +317601,59 @@ const CardPvpLobby = ({
   }, room.foe ? `${room.foe.name}さんが見つかりました。始めます…` : '相手を探しています…'), React.createElement("p", {
     "data-card-pvp-waiting": Math.max(0, room.lobbyCount - 1),
     className: "mt-1 text-[13px] font-bold text-sky-100"
-  }, room.lobbyCount > 1 ? `あなたのほかに ${room.lobbyCount - 1}人が待っています` : 'いまは、ほかに待っている人はいません')), (room.phase === 'connecting' || room.phase === 'waiting') && room.mode !== 'free' && React.createElement("div", {
-    className: "rounded-2xl border border-sky-300/40 bg-sky-500/10 p-4 text-center"
+  }, room.lobbyCount > 1 ? `あなたのほかに ${room.lobbyCount - 1}人が待っています` : 'いまは、ほかに待っている人はいません')), (room.phase === 'connecting' || room.phase === 'waiting') && room.mode !== 'free' && React.createElement(React.Fragment, null, React.createElement("div", {
+    className: `${SCREEN_PANEL_CLASS} text-center`
   }, React.createElement("p", {
-    className: "text-[13px] font-bold text-sky-100"
+    className: "text-[11px] font-bold text-slate-400"
   }, "合言葉"), React.createElement("p", {
     "data-card-pvp-room": true,
     className: "my-1 text-[40px] font-black tracking-[.3em] text-white"
-  }, room.code), room.phase === 'waiting' && !room.foe && !room.guest && React.createElement("button", {
-    type: "button",
+  }, room.code), React.createElement("p", {
+    className: "mb-2 text-[13px] font-bold text-slate-200",
+    style: JA_LABEL_STYLE
+  }, room.phase === 'connecting' ? 'つないでいます…' : room.foe ? room.foe.aw ? `${room.foe.name}さんが部屋に戻るのを待っています…` : `${room.foe.name}さんが来ました。始めます…` : room.guest ? '部屋に入っています…' : 'この合言葉をフレンドに伝えて、待っています…'), room.phase === 'waiting' && !room.foe && !room.guest && React.createElement(PlateButton, {
+    wide: true,
     "data-card-pvp-share": true,
-    className: `${btn} mb-1 border border-sky-300/50 bg-sky-800 text-white`,
     onClick: () => {
       Audio_.fgSe.tap();
       void shareRoomLink();
     }
-  }, linkShared ? 'コピーした!' : 'リンクをフレンドに送る'), React.createElement("p", {
-    className: "text-[13px] font-bold text-slate-200"
-  }, room.phase === 'connecting' ? 'つないでいます…' : room.foe ? room.foe.aw ? `${room.foe.name}さんが部屋に戻るのを待っています…` : `${room.foe.name}さんが来ました。始めます…` : room.guest ? '部屋に入っています…' : 'この合言葉をフレンドに伝えて、待っています…'), room.phase === 'waiting' && !room.foe && !room.guest && onStepAway && React.createElement(React.Fragment, null, React.createElement("p", {
-    "data-card-pvp-away-note": true,
-    className: "mt-2 text-[11px] font-bold text-sky-100/80",
-    style: JA_WRAP_STYLE
-  }, jaWrap('ほかの画面へ行っても、部屋はそのまま待てます。「部屋を出る」を押すと、送った招待は取り消されます')), React.createElement("button", {
-    type: "button",
+  }, linkShared ? 'コピーした!' : 'リンクをフレンドに送る'), room.phase === 'waiting' && !room.foe && !room.guest && onStepAway && React.createElement(React.Fragment, null, React.createElement("div", {
+    className: "mt-2 grid grid-cols-2 gap-2"
+  }, React.createElement(PlateButton, {
+    thin: true,
     "data-card-pvp-step-away": true,
-    className: `${btn} mt-2 border border-cyan-300/40 bg-cyan-800 text-white`,
-    style: JA_WRAP_STYLE,
     onClick: () => {
       Audio_.fgSe.tap();
       CARD_WATCH.leave();
       onStepAway();
     }
-  }, jaWrap('部屋はそのままで、ほかの画面へ'))), room.phase === 'waiting' && !room.foe && roster && roster.length > 0 && React.createElement("div", {
-    className: "mt-3 text-left"
-  }, React.createElement("button", {
-    type: "button",
+  }, "ほかの画面へ"), roster && roster.length > 0 && React.createElement(PlateButton, {
+    thin: true,
     "data-card-pvp-invite": true,
-    className: `${btn} border border-emerald-300/40 bg-slate-900 text-emerald-100`,
+    "aria-pressed": inviteOpen,
+    className: inviteOpen ? 'is-down' : '',
     onClick: () => {
       Audio_.fgSe.tap();
       setInviteOpen(v => !v);
     }
-  }, "フレンドを招待する"), inviteOpen && React.createElement("ul", {
+  }, "フレンド招待")), React.createElement("p", {
+    "data-card-pvp-away-note": true,
+    className: "mt-1 text-[11px] font-bold text-slate-400",
+    style: JA_LABEL_STYLE
+  }, jaWrap('ほかの画面へ行っても、部屋は開いたままです'))), room.phase === 'waiting' && !room.foe && roster && roster.length > 0 && React.createElement("div", {
+    className: "mt-2 text-left"
+  }, !(!room.guest && onStepAway) && React.createElement(PlateButton, {
+    thin: true,
+    wide: true,
+    "data-card-pvp-invite": true,
+    "aria-pressed": inviteOpen,
+    className: inviteOpen ? 'is-down' : '',
+    onClick: () => {
+      Audio_.fgSe.tap();
+      setInviteOpen(v => !v);
+    }
+  }, "フレンド招待"), inviteOpen && React.createElement("ul", {
     "data-card-pvp-roster": true,
     className: "mt-2 max-h-[40vh] space-y-1 overflow-y-auto"
   }, (typeof friendsPresenceSort === 'function' ? friendsPresenceSort(roster.slice(0, 30), presence) : roster.slice(0, 30)).map(f => React.createElement("li", {
@@ -317485,25 +317673,28 @@ const CardPvpLobby = ({
     return React.createElement(React.Fragment, null, label && React.createElement("span", {
       "data-card-pvp-invite-state": state,
       className: `shrink-0 text-[11px] font-bold tabular-nums ${state === 'live' ? 'text-emerald-200' : 'text-amber-200'}`
-    }, label), state !== 'live' && React.createElement("button", {
-      type: "button",
+    }, label), state !== 'live' && React.createElement(PlateButton, {
+      thin: true,
       "data-card-pvp-invite-to": f.otherId,
-      className: "mh-button mh-button-primary min-h-[36px] rounded-lg px-3 text-[12px] font-black disabled:opacity-50",
+      className: "shrink-0",
       onClick: () => {
         Audio_.fgSe.tap();
         void sendInvite(f.otherId, room.code);
       }
     }, state ? 'もう1度' : '招待する'));
-  })()))))), room.phase === 'error' && React.createElement("p", {
+  })()))))), React.createElement(CardPvpDeckStrip, {
+    deck: deck,
+    label: "使うデッキ"
+  })), room.phase === 'error' && React.createElement("p", {
     className: "rounded-xl border border-rose-300/40 bg-rose-500/10 p-3 text-[13px] font-bold text-rose-100"
   }, room.error), room.broken && React.createElement("p", {
     className: "rounded-xl border border-rose-300/40 bg-rose-500/10 p-3 text-[13px] font-bold text-rose-100"
   }, room.broken)), room.phase !== 'idle' && React.createElement("div", {
     className: SCREEN_FOOTER_CLASS
-  }, React.createElement("button", {
-    type: "button",
+  }, React.createElement(PlateButton, {
+    thin: true,
+    wide: true,
     "data-card-pvp-leave": true,
-    className: `${btn} border border-white/15 bg-slate-900 text-slate-100`,
     onClick: () => {
       Audio_.fgSe.tap();
       if (room.cup) {
@@ -354121,7 +354312,16 @@ function MonsterHeroGame() {
       }, "▶ 予告動画"), React.createElement(ChangelogVideo, {
         src: c.video,
         poster: typeof c.videoPoster === 'string' ? c.videoPoster : undefined
-      })), (c.items || []).map((x, j) => React.createElement("p", {
+      })), (c.items || []).map((x, j) => changelogItemHeading(x) ? React.createElement("p", {
+        key: j,
+        "data-changelog-subhead": true,
+        style: {
+          fontWeight: 900,
+          fontSize: '0.92em',
+          color: '#fcd34d',
+          margin: j ? '10px 0 2px' : '2px 0 2px'
+        }
+      }, changelogItemHeading(x)) : React.createElement("p", {
         key: j
       }, "・", typeof x === 'string' && typeof XmasNovelWrap === 'function' ? React.createElement(XmasNovelWrap, {
         text: x

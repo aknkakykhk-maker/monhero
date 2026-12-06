@@ -375,6 +375,7 @@
   "card/card-week-switch-check.js": 0.1,
   "changelog/changelog-group-check.js": 16.2,
   "changelog/changelog-id-stable-check.js": 0.3,
+  "changelog/same-day-genre-check.js": 0.3,
   "changelog/collapsed-detail-check.js": 4.7,
   "changelog/dev-entry-check.js": 0.3,
   "changelog/event-tab-check.js": 34.6,

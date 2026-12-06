@@ -163,3 +163,46 @@ node tools/browser/visual-shoot.js --with-monsuc --only xmas-event,xmas-event-bo
 | 3 主ボタン1つ | ✓ 試合へ | ✓ 時渡りの砂時計 | ✓ 合体する |
 | 17 飾りの絵文字・グラデーション | ✓ ⚔⏩ をやめた | ✓ 虹のぼかしをやめた | ✓ 🧬 をやめた |
 | 19 板・押すと沈む | ✓ | ✓ | ✓ |
+
+## 5. モンサクの修行(一覧の 73)
+
+撮り方: `SHOT_DIR=<フォルダ> ONLY=Q1,Q4 SHOT_SIZES=base,s320 node tools/success/success-r3-shoot.js`。
+毎ターンの画面の主ボタンは広げ D(#9001)、試合の前の2つのボタンは上の 4 で直した。
+
+| | 390×844 | 320×568 |
+| --- | --- | --- |
+| 修行(技を選ぶ前) 前 | ![](shots/quest-before-390.webp) | ![](shots/quest-before-320.webp) |
+| 修行(技を選ぶ前) 後 | ![](shots/quest-after-390.webp) | ![](shots/quest-after-320.webp) |
+| 修行(技を1つ選んだ) 前 | ![](shots/quest-pick-before-390.webp) | ![](shots/quest-pick-before-320.webp) |
+| 修行(技を1つ選んだ) 後 | ![](shots/quest-pick-after-390.webp) | ![](shots/quest-pick-after-320.webp) |
+
+| 前(AIっぽい所) | 後 | 決まり |
+| --- | --- | --- |
+| 技の空き枠が黄の点線・2行の説明「+「3 覚えられる技」の緑の技を押して入れる」 | 暗い札の枠(ふち 1px)+ 1行「＋ 下の緑の技を押して入れる」 | §4・§0b-6 |
+| 下に赤い全幅の帯「📝 覚えたい技を枠に入れてください」(ボタンの字と同じこと) | 帯をやめた(覚えられる技が無いわけだけは帯に残す) | §3-6 |
+| 主ボタン「⚔ 修行する(🎫 3 → 2)」 | 「修行する」+ 修行チケットの絵 + 「3 → 2」 | §3-5 |
+| 「📈 上がる見込み」「📏 間合いの修行」・体力の帯の 💔 | 絵文字をやめた | §0b-5 |
+| 注 10.5px・枠の小さい字 9px | 11px・10px | §5 |
+
+- 変えていない物: 修行の中身・押した先(`data-msx-r3-shugyo`・`data-msx-r3-qslot`・`data-msx-r3-qhp`)・チケットの数・保存
+
+## 6. モンサクのランキングの血統選び・詳細(一覧の 75)
+
+撮り方: `node tools/browser/visual-shoot.js --with-monsuc --only monsuc-rank-lin,monsuc-rank-detail --sizes tate,tate-s --out <フォルダ>`。
+ランキングの既定が β3 になって偽の16行が出ず、撮影の場面が「開けなかった」になっていた → β2 を押してから開く手順に直した(`visual-scenes.js`)。
+ランキングの頭は手本(`monsuc-rank.md`)で直してある。
+
+| | 390×844 | 320×568 |
+| --- | --- | --- |
+| 血統を選ぶ 前 | ![](shots/rank-lineage-before-390.webp) | ![](shots/rank-lineage-before-320.webp) |
+| 血統を選ぶ 後 | ![](shots/rank-lineage-after-390.webp) | ![](shots/rank-lineage-after-320.webp) |
+| 1行を押した詳細(変えていない) | ![](shots/rank-detail-after-390.webp) | ![](shots/rank-detail-after-320.webp) |
+
+| 前(AIっぽい所) | 後 | 決まり |
+| --- | --- | --- |
+| 「○○系」の字だけの行が十数行並ぶ | 行の頭にその血統の顔(図鑑と同じ `lineageIconUrl`)。「全て」は同じ幅の空きで字の頭をそろえた | §0b-1・§7 |
+| 説明2行「…選ぶと、その場で切り替わります」(320 幅で「ま/す」と折れる) | 1行「血統は 種類のまとまりです」 | §0b-6・§9 |
+| 選んだ行が琥珀のふち 1px・押すと縮む | 黄のふち 2px(選択中の色)・押すと沈む | §6・§3-2 |
+
+- 変えていない物: 血統の並び・検索・押した先(`onPick`)・ランキングの中身
+- **残り(この束では触っていない)**: 1行を押した詳細は、マスモンの詳細と同じ共通の窓(`MonsucDetail` 系)。「基礎 / 特徴」のタブ・「ⓘ 技の見方」が 28px と低い・下に空きがある。窓の位置の検査(`monsuc-detail-shift-check.js`、いまは main でも1件落ちる)と一緒に、M/B管理の詳細を直す束3 と合わせて直すのがよい
