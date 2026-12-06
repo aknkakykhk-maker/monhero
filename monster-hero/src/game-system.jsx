@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: 83bb963208fe054f
+// generated-sha256: 17ab4369ffb520f5
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -139485,15 +139485,14 @@ const CardAutoRewardBar = ({ info, tickets, onAdd, note = '' }) => {
   return (
     <div data-card-auto-reward-bar={empty ? 'empty' : 'left'} className="mt-2">
       <div className="flex items-stretch gap-1.5">
-        <div data-card-auto-reward-left={info.left} className={`flex min-w-0 flex-1 flex-col justify-center rounded-xl border px-2 py-1 ${empty ? 'border-rose-300 bg-rose-950/70 shadow-[0_0_12px_rgba(251,113,133,.45)]' : 'border-white/15 bg-slate-900/70'}`}>
-          <small className={`block text-[10px] font-black leading-tight ${empty ? 'text-rose-200' : 'text-slate-400'}`}>🤖 オートのごほうび</small>
-          <b className={`block whitespace-nowrap font-black leading-tight tabular-nums ${empty ? 'text-[17px] text-white' : 'text-[14px] text-slate-200'}`}>残り {info.left}<span className="text-[11px] text-slate-400"> / {total}回</span></b>
+        {/* 2026-12-06 束5: 🤖🎫 と光るふちをやめた。残りが0のときは数字を赤に、券のボタンを主の板に(残りがあるときは薄い板) */}
+        <div data-card-auto-reward-left={info.left} className="flex min-w-0 flex-1 flex-col justify-center rounded-xl border border-white/15 bg-black/30 px-2 py-1">
+          <small className="block text-[11px] font-bold leading-tight text-slate-400">オートのごほうび</small>
+          <b className={`block whitespace-nowrap text-[16px] font-black leading-tight tabular-nums ${empty ? 'text-red-400' : 'text-white'}`}>残り {info.left}<span className="text-[11px] text-slate-400"> / {total}回</span></b>
         </div>
-        <button type="button" data-card-auto-ticket disabled={!!why} onClick={() => { Audio_.fgSe.tap(); if (typeof onAdd === 'function') onAdd(); }}
-          className={`flex min-h-[44px] shrink-0 flex-col items-center justify-center rounded-xl border px-2 text-[12px] font-black leading-tight active:scale-[.98] disabled:opacity-45 ${empty ? 'border-emerald-300 bg-emerald-900/80 text-emerald-100 shadow-[0_0_10px_rgba(52,211,153,.45)]' : 'border-emerald-300/60 bg-emerald-950/70 text-emerald-100'}`}>
-          <span className="whitespace-nowrap">🎫 セッション券で</span><span className="whitespace-nowrap">ふやす</span></button>
+        <PlateButton thin={!empty} data-card-auto-ticket disabled={!!why} className="shrink-0 fit" onClick={() => { Audio_.fgSe.tap(); if (typeof onAdd === 'function') onAdd(); }}>券でふやす</PlateButton>
       </div>
-      {why && <span data-card-auto-ticket-why className="mt-1 block text-right text-[10px] font-bold text-slate-400" style={JA_WRAP_STYLE}>{jaWrap(why)}</span>}
+      {why && <span data-card-auto-ticket-why className="mt-1 block text-[11px] font-bold text-slate-400" style={JA_WRAP_STYLE}>{jaWrap(why)}</span>}
       {note && <span data-card-auto-ticket-note className="mt-1 block text-[11px] font-black text-emerald-200" style={JA_WRAP_STYLE}>{jaWrap(note)}</span>}
     </div>
   );
@@ -140072,7 +140071,8 @@ const CardBattleScreen = ({ screen, onNavigate, onExit, exitLabel = '戻る', se
       if (game.raid) {
         const rc = game.raid.run;
         const res = cardRaidResultOf(st, game.raid.tier, outcome === 'win' ? 'win' : outcome === 'surrender' ? 'resign' : 'lose', CARD_CPU);
-        const done = { ...res, tierName: game.raid.tierName, bossName: game.raid.bossName, turns: cardOwnTurns(st, CARD_ME), sent: null, debug: !!(rc && rc.debug) };
+        const done = { ...res, tierName: game.raid.tierName, bossName: game.raid.bossName, turns: cardOwnTurns(st, CARD_ME), sent: null, debug: !!(rc && rc.debug),
+          bossMons: ((st && st.players && st.players[CARD_CPU] && st.players[CARD_CPU].mons) || []).map((m) => m.no) }; // bossMons … 結果の画面の絵だけに使う(保存しない・束5)
         setGame(null);
         setRaidDone(done);
         onBgm && onBgm(cardBgmOf(save.bgm.top));
@@ -140625,20 +140625,33 @@ const CardBattleScreen = ({ screen, onNavigate, onExit, exitLabel = '戻る', se
     return (
       <div data-mh-screen data-card-raid-result className={SCREEN_SHELL_CLASS}>
         <ScreenHead title="レイドバトルの結果" accent="text-red-200" onBack={sending ? null : close}/>
-        <div className={`${SCREEN_LIST_CLASS} space-y-2 pb-4`}>
-          <div className="rounded-2xl border-2 border-red-500/60 bg-slate-950/80 p-3 text-center">
-            <div className="text-[12px] font-bold text-slate-300">{r.bossName}{r.tierName ? `(${r.tierName})` : ''}</div>
-            <div className="mt-1 text-[14px] font-black text-white">{r.outcome === 'win' ? '勝ちました！' : r.outcome === 'resign' ? '投了しました' : '負けました'}</div>
-            <div className="mt-2 text-[12px] font-bold text-red-200">レイドへ与えたダメージ</div>
-            <div data-card-raid-damage className="text-[30px] font-black leading-tight text-amber-200">{r.damage.toLocaleString()}</div>
+        {/* 2026-12-06 束5(ui-rules §11): 勝ち負けは結果の帯・主役はレイドへ与えたダメージ(金のふちの見せ場の札)。
+            中は同じ大きさの升を3つ。下が大きく空いていたので、帯と札を大きくし、戻るは下の列の金の板に。数字・送る処理は変えていない */}
+        <div className={`${SCREEN_LIST_CLASS} space-y-3 pb-4`}>
+          <CardResultBanner title={r.outcome === 'win' ? '勝ちました！' : r.outcome === 'resign' ? '投了しました' : '負けました'} sub={r.outcome === 'win' ? 'YOU WIN' : r.outcome === 'resign' ? 'SURRENDER' : 'YOU LOSE'} tone={r.outcome === 'win' ? 'win' : 'lose'}/>
+          <div className="rounded-2xl border-2 border-[#fde047] bg-[#fde047]/10 p-4 text-center">
+            <div className="text-[13px] font-black text-white">{r.bossName}{r.tierName ? `(${r.tierName})` : ''}</div>
+            {/* 戦ったボスの3体のカード(下が大きく空いていたので、絵を主役に) */}
+            {Array.isArray(r.bossMons) && r.bossMons.length > 0 && (
+              <div data-card-raid-boss-cards className="mx-auto mt-2 grid max-w-[300px] grid-cols-3 gap-2">
+                {r.bossMons.slice(0, 3).map((no, i) => { const m = cardMonsterOf(db, no); return <img key={`${no}-${i}`} src={CARD_IMG(m ? m.img : no)} alt={m ? m.name : ''} className="aspect-[5/7] w-full rounded-lg object-cover"/>; })}
+              </div>
+            )}
+            <div className="mt-3 text-[11px] font-bold text-slate-300">レイドへ与えたダメージ</div>
+            <div data-card-raid-damage className="text-[40px] font-black leading-tight text-amber-200 tabular-nums">{r.damage.toLocaleString()}</div>
+            <div className="mt-3 grid grid-cols-3 gap-2">
+              {[['ダメージ', <b key="d" data-card-raid-dealt>{r.dealt} / {r.lifeMax}</b>], ['倒した数', `${r.kos}体`], ['自分の番', `${r.turns}回`]].map(([k, v]) => (
+                <div key={k} className="rounded-xl border border-white/15 bg-black/30 px-1 py-2">
+                  <div className="text-[11px] font-bold text-slate-400" style={JA_LABEL_STYLE}>{k}</div>
+                  <div className="mt-1 whitespace-nowrap text-[16px] font-black text-white tabular-nums">{v}</div>
+                </div>
+              ))}
+            </div>
           </div>
-          <div className="grid grid-cols-2 gap-1 rounded-2xl border border-white/10 bg-slate-900/70 p-3 text-[12px] font-bold text-slate-200">
-            <span>与えたダメージ</span><b data-card-raid-dealt className="text-right">{r.dealt} / {r.lifeMax}</b>
-            <span>倒したモンスター</span><b className="text-right">{r.kos}体</b>
-            <span>自分の番</span><b className="text-right">{r.turns}回</b>
-          </div>
-          <div data-card-raid-sent className="text-center text-[12px] font-bold text-slate-300">{sending ? 'レイドへ送っています…' : r.debug ? 'デバッグの試しなので、レイドへは送っていません' : r.sent && r.sent.ok ? 'レイドへ送りました' : '送れませんでした。通信のよい所でレイド画面を開き直してください'}</div>
-          <button type="button" data-card-raid-close disabled={sending} className="mh-button mh-button-primary min-h-[48px] w-full rounded-2xl text-[14px] font-black disabled:opacity-50" onClick={() => { Audio_.fgSe.tap(); close(); }}>レイドへ戻る</button>
+          <div data-card-raid-sent className="text-center text-[11px] font-bold text-slate-400" style={JA_LABEL_STYLE}>{jaWrap(sending ? 'レイドへ送っています…' : r.debug ? 'デバッグの試しなので、レイドへは送っていません' : r.sent && r.sent.ok ? 'レイドへ送りました' : '送れませんでした。通信のよい所でレイド画面を開き直してください')}</div>
+        </div>
+        <div className={SCREEN_FOOTER_CLASS}>
+          <PlateButton wide data-card-raid-close disabled={sending} onClick={() => { Audio_.fgSe.tap(); close(); }}>レイドへ戻る</PlateButton>
         </div>
       </div>
     );
@@ -140650,7 +140663,7 @@ const CardBattleScreen = ({ screen, onNavigate, onExit, exitLabel = '戻る', se
     // ほかのブリーダーの登録デッキと戦うとき(2026-10-31 テスターさんの要望)。借りたデッキでは戦わない(ごほうびの扱いを変えないため)
     const sharePick = !!(deckPick.pick && deckPick.pick.share);
     return <><CardDeckPick db={db} decks={save.decks} collection={save.collection}
-      note={toPvp ? 'マルチ対戦で使うデッキを選んでください。選んだデッキは次の対戦でも使います' : deckPick.next === 'raid' ? 'レイドのボスと戦うデッキを選んでください。選ぶと挑戦の回数を1回使います' : '使うデッキを選んでください。選んだデッキは次の対戦でも使います'}
+      note={deckPick.next === 'raid' ? 'レイドのボスと戦うと、挑戦の回数を1回使います' : '選んだデッキは次の対戦でも使います'}
       onBack={() => { const back = deckPick.back; const rc = deckPick.next === 'raid' ? deckPick.pick.raid : null; setDeckPick(null); if (rc) { setRaid(null); setView('top'); if (typeof rc.onClose === 'function') rc.onClose('back'); return; } if (toPvp && CARD_PVP_NEXT.take()) { setView('pvp'); return; } setView(toPvp ? 'mode' : back || 'foe'); }}
       allowRented={!toPvp && !sharePick && deckPick.next !== 'raid'} rentTab={shareForm && !toPvp && !sharePick && deckPick.next !== 'raid'}
       auto={sharePick && typeof cardTacticsAutoOf === 'function' ? { on: shareAuto, onChange: setShareAuto, left: autoLeft, info: autoInfo, quick: shareQuick, extraLeft: autoExtraLeft, tickets: Number.isInteger(sessionTickets) ? sessionTickets : null, ticketNote: autoTicketNote, onExtra: typeof onUseSessionTicket === 'function' && typeof cardAutoRewardAddExtra === 'function' ? () => { setAutoTicketNote(''); setAutoTicketAsk(true); } : null, onQuick: typeof cardShareAutoFinish === 'function' ? setShareQuick : null } : null}
@@ -140919,11 +140932,12 @@ const CardBattleScreen = ({ screen, onNavigate, onExit, exitLabel = '戻る', se
             <div className="text-[13px] font-black text-amber-200">もらったビートP: {r.total}{cardResultLifeUp(r) && <span data-card-result-life-plain className="ml-1 text-[11px] font-bold text-slate-300">(ふだん {cardResultPlain(r) + (r.bonus || 0)})</span>}</div>
             {/* カード部屋にいた助手と対戦した(助手ライフ・2026-11-07 社長)。1.5倍で増えたときだけ出す */}
             {/* イベント期間の倍(82-card-event-bonus.jsx)。倍が付いた試合だけ */}
-            {r.eventMult > 1 && <div data-card-result-event-bonus className="my-1.5 rounded-xl border-2 border-emerald-300 bg-emerald-950/80 px-2.5 py-1.5 text-[13px] font-black leading-snug text-emerald-100" style={JA_LABEL_STYLE}>
-              <p>{jaWrap(`🎄 ${CARD_EVENT_BONUS.name}のあいだは、ビートP・カードランクの経験値・クイック周回が ${CARD_EVENT_BONUS.label}`)}</p>
+            {/* 2026-12-06 束5: 🎄 と光る緑の箱をやめ、注の1行に(倍が付いたことは数字の下で分かる) */}
+            {r.eventMult > 1 && <div data-card-result-event-bonus className="mt-1 text-[11px] font-bold leading-snug text-emerald-200" style={JA_LABEL_STYLE}>
+              <p>{jaWrap(`${CARD_EVENT_BONUS.name}のあいだは、ビートP・カードランクの経験値・クイック周回が ${CARD_EVENT_BONUS.label}`)}</p>
             </div>}
-            {cardResultLifeUp(r) && result.lifeUp && <div data-card-result-life-up className="my-1.5 rounded-xl border-2 border-amber-300 bg-amber-950/80 px-2.5 py-1.5 text-[13px] font-black leading-snug text-amber-200" style={JA_LABEL_STYLE}>
-              <p>{jaWrap(`🃏 カード部屋の${a ? a.name : '助手'}と対戦しました`)}</p>
+            {cardResultLifeUp(r) && result.lifeUp && <div data-card-result-life-up className="mt-1 rounded-xl border border-white/15 bg-black/30 px-2.5 py-1.5 text-[13px] font-black leading-snug text-amber-200" style={JA_LABEL_STYLE}>
+              <p>{jaWrap(`カード部屋の${a ? a.name : '助手'}と対戦しました`)}</p>
               <p className="text-[12px] text-white">{jaWrap(`ビートP・カードランクの経験値・クイック周回 ${CARD_LIFE_UP_LABEL}${r.eventMult > 1 ? '' : `(${cardResultPlain(r)} → ${r.got})`}`)}</p>
             </div>}
             <div className="mt-1 text-[12px] font-bold text-slate-300">{cardBattleLevelLabel(result.level, result.share)}の{win ? '勝ち' : result.outcome === 'lose' ? '負け' : '投了'}: {cardResultCut(r) ? `${r.full} → ${cardResultPlain(r)}` : cardResultPlain(r)}</div>
@@ -140940,7 +140954,7 @@ const CardBattleScreen = ({ screen, onNavigate, onExit, exitLabel = '戻る', se
               </div>
             )}
             {result.auto && <div data-card-result-auto={result.auto.paid ? 'paid' : 'free'} className="mt-1 text-[12px] font-black text-sky-200" style={JA_LABEL_STYLE}>
-              {jaWrap(result.auto.paid ? '🤖 オートで挑みました(ごほうびは自分で戦うときの半分)' : '🤖 オートで挑みました(今日のごほうびは終わっていたので、ごほうびなし)')}</div>}
+              {jaWrap(result.auto.paid ? 'オートで挑みました(ごほうびは自分で戦うときの半分)' : 'オートで挑みました(今日のごほうびは終わっていたので、ごほうびなし)')}</div>}
             {/* オートのごほうびの残りの札と、その場でセッション券でふやすボタン(2026-11-07 社長「ここに残りのごほうび回数とこの場でセッション券で増やすボタンもほしい」)。
                 ふやしたら、下の「もう1度」でごほうびありの対戦ができる(ごほうびは対戦の終わりに残りを読み直して決める) */}
             {result.auto && !result.demo && typeof CardAutoRewardBar === 'function' && <CardAutoRewardBar info={autoInfo} tickets={Number.isInteger(sessionTickets) ? sessionTickets : 0}
@@ -140951,11 +140965,12 @@ const CardBattleScreen = ({ screen, onNavigate, onExit, exitLabel = '戻る', se
             {result.demo && <div className="mt-1 text-[11px] font-bold text-slate-400">(デバッグの見本です。何も保存していません)</div>}
           </div>
         </div>
+        {/* 2026-12-06 束5: 主は「もう1度」の金の板1つ。「この対戦を見る」「相手を選ぶ」は薄い板を上の段に並べる(前は主ボタンが2つに見えた) */}
         <div className={`${SCREEN_FOOTER_CLASS} grid grid-cols-2 gap-2`}>
-          {!result.replay && result.replayRec && <button type="button" data-card-result-replay="auto" className={`${btn} mh-button-secondary col-span-2 border border-sky-300/40 bg-slate-800`} onClick={() => { Audio_.fgSe.tap(); openReplayRec(result.replayRec, 'result'); }}>この対戦を見る</button>}
-          {result.replay && <button type="button" data-card-result-replay className={`${btn} mh-button-secondary col-span-2 border border-sky-300/40 bg-slate-800`} onClick={() => { Audio_.fgSe.tap(); void openReplay(result.replay, 'result'); }}>この対戦を見る</button>}
-          <button type="button" className={`${btn} mh-button-primary`} onClick={() => { if (result.share) { startBattle({ who: result.share.tactics.habit, level: result.level, share: result.share }, activeDeck, result.auto ? { auto: { tactics: result.auto.tactics, quick: !!result.auto.quick } } : {}); return; } const again = { who: result.who, level: result.level }; setFoe(again); setDeckPick({ next: 'cpu', pick: again }); setView('deckPick'); }}>もう1度</button>
-          <button type="button" className={`${btn} mh-button-secondary border border-white/20 bg-slate-800`} onClick={() => setView(result.share ? 'share' : 'foe')}>相手を選ぶ</button>
+          {!result.replay && result.replayRec && <PlateButton thin data-card-result-replay="auto" onClick={() => { Audio_.fgSe.tap(); openReplayRec(result.replayRec, 'result'); }}>この対戦を見る</PlateButton>}
+          {result.replay && <PlateButton thin data-card-result-replay onClick={() => { Audio_.fgSe.tap(); void openReplay(result.replay, 'result'); }}>この対戦を見る</PlateButton>}
+          <PlateButton thin className={(result.replay || result.replayRec) ? '' : 'col-span-2'} onClick={() => setView(result.share ? 'share' : 'foe')}>相手を選ぶ</PlateButton>
+          <PlateButton wide className="col-span-2" data-card-result-again onClick={() => { if (result.share) { startBattle({ who: result.share.tactics.habit, level: result.level, share: result.share }, activeDeck, result.auto ? { auto: { tactics: result.auto.tactics, quick: !!result.auto.quick } } : {}); return; } const again = { who: result.who, level: result.level }; setFoe(again); setDeckPick({ next: 'cpu', pick: again }); setView('deckPick'); }}>もう1度</PlateButton>
         </div>
         {autoTicketSheet}
       </div>
@@ -142805,24 +142820,18 @@ const CardDeckPick = ({ db, decks, collection, title = 'デッキを選ぶ', not
         )}
         {auto && tab === 'own' && (
           <div data-card-deck-pick-auto={auto.on ? 'auto' : 'hand'} className="space-y-1.5">
-            <div className="flex gap-1.5" role="radiogroup" aria-label="戦い方">
-              {[[false, '🖐 自分で操作'], [true, '🤖 オート(戦術カード)']].map(([v, label]) => (
-                <button key={String(v)} type="button" role="radio" aria-checked={auto.on === v} data-card-deck-pick-mode={v ? 'auto' : 'hand'}
-                  onClick={() => { Audio_.fgSe.tap(); auto.onChange(v); }}
-                  className={`min-h-[44px] flex-1 rounded-xl px-1 text-[13px] font-black ${auto.on === v ? 'bg-amber-400 text-slate-950' : 'bg-slate-800 text-slate-200'}`}>{label}</button>
-              ))}
-            </div>
+            {/* 戦い方は押し込む切り替え・結果だけ見るはランプ(2026-12-06 束5: 🖐🤖 入りの黄の切り替えと ✓ の箱をやめた。押した先は同じ) */}
+            <SegSwitch aria-label="戦い方" value={auto.on ? 'auto' : 'hand'} onChange={(id) => { Audio_.fgSe.tap(); auto.onChange(id === 'auto'); }}
+              items={[{ id: 'hand', label: '自分で操作', attrs: { 'data-card-deck-pick-mode': 'hand' } }, { id: 'auto', label: 'オート', attrs: { 'data-card-deck-pick-mode': 'auto' } }]} style={{ width: '100%' }}/>
             {auto.on && typeof auto.onQuick === 'function' && (
-              <button type="button" role="switch" aria-checked={!!auto.quick} data-card-deck-pick-quick={auto.quick ? 'on' : 'off'} onClick={() => { Audio_.fgSe.tap(); auto.onQuick(!auto.quick); }}
-                className={`flex min-h-[40px] w-full items-center gap-2 rounded-xl border px-2.5 text-left text-[12px] font-black ${auto.quick ? 'border-amber-300 bg-amber-950/40 text-amber-100' : 'border-slate-600 bg-slate-900 text-slate-200'}`}>
-                <span aria-hidden="true" className={`flex h-5 w-5 shrink-0 items-center justify-center rounded border ${auto.quick ? 'border-amber-300 bg-amber-400 text-slate-950' : 'border-slate-400'}`}>{auto.quick ? '✓' : ''}</span>
-                <span className="min-w-0 flex-1" style={JA_WRAP_STYLE}>{jaWrap('⏩ 結果だけ見る(対戦の画面を出さずに、一瞬で最後まで戦う)')}</span>
-              </button>
+              <LampToggle on={!!auto.quick} onChange={(v) => { Audio_.fgSe.tap(); auto.onQuick(v); }} data-card-deck-pick-quick={auto.quick ? 'on' : 'off'}
+                label="結果だけ見る" sub="対戦の画面を出さずに、すぐ終わる"/>
             )}
             {auto.on && <CardAutoIntro/>}
-            {auto.on && <p data-card-deck-pick-auto-note className="rounded-xl bg-slate-900/80 px-2.5 py-2 text-[11px] font-bold leading-snug text-slate-200" style={JA_WRAP_STYLE}>
-              {jaWrap('選んだデッキの戦術カードで、あなたの側も自動で戦います。試合の途中で「自分で」に切り替えられます')}
-              <span data-card-deck-pick-auto-left={auto.left === null ? '' : auto.left} className={`mt-1 block ${auto.left ? 'text-emerald-200' : 'text-amber-200'}`}>
+            {/* 説明は1行(戦術カードで戦う・途中で手に替えられる)。残りのごほうびは下の札に出ているので、ここは半分になることだけ */}
+            {auto.on && <p data-card-deck-pick-auto-note className="px-1 text-[11px] font-bold leading-snug text-slate-400" style={JA_LABEL_STYLE}>
+              {jaWrap('戦術カードで自動で戦います(途中で手に替えられます)')}
+              <span data-card-deck-pick-auto-left={auto.left === null ? '' : auto.left} className={`block ${auto.left ? 'text-slate-300' : 'text-amber-200'}`}>
                 {auto.left === null ? '' : auto.left > 0 ? `今日のごほうびはあと${auto.left}回(自分で戦うときの半分)` : '今日のごほうびは終わりました。ごほうびなしで遊べます'}</span>
             </p>}
             {/* オートのごほうびの残りの札と、セッション券でふやすボタン(84 の CardAutoRewardBar。結果の画面と同じ部品・2026-11-07 社長)。
@@ -142837,11 +142846,11 @@ const CardDeckPick = ({ db, decks, collection, title = 'デッキを選ぶ', not
           return (
             <button key={c.id} type="button" data-card-deck-pick-row={c.id} data-card-deck-pick-on={on ? '1' : undefined} disabled={!ok}
               onClick={() => { Audio_.fgSe.tap(); setSel(c.id); }}
-              className={`${SCREEN_PANEL_CLASS} flex w-full items-center gap-2 text-left active:scale-[.99] ${on ? '!border-amber-300 ring-2 ring-amber-300/70' : ''} ${ok ? '' : 'opacity-60'}`}>
-              <span className="flex shrink-0 gap-0.5">{[0, 1, 2].map((i) => { const m = cardMonsterOf(db, c.monsters[i]); return m ? <img key={i} src={CARD_IMG(m.img)} alt={m.name} className="h-[52px] w-[37px] rounded-[4px] object-cover"/> : <span key={i} className="block h-[52px] w-[37px] rounded-[4px] border border-dashed border-white/20"/>; })}</span>
+              className={`${SCREEN_PANEL_CLASS} flex w-full items-center gap-3 text-left active:translate-y-[2px] ${on ? '!border-2 !border-[#fde047]' : ''} ${ok ? '' : 'opacity-60'}`}>
+              <span className="flex shrink-0 gap-1">{[0, 1, 2].map((i) => { const m = cardMonsterOf(db, c.monsters[i]); return m ? <img key={i} src={CARD_IMG(m.img)} alt={m.name} className="h-[62px] w-[44px] rounded-md object-cover"/> : <span key={i} className="block h-[62px] w-[44px] rounded-md border border-white/15 bg-black/30"/>; })}</span>
               <span className="min-w-0 flex-1">
                 {c.kind === 'rent' && <span data-card-deck-pick-rent className="block text-[11px] font-black text-emerald-200">{`借りたデッキ(${c.owner || 'ブリーダー'}さんの)`}</span>}
-                <span className="block text-[14px] font-black leading-tight text-white" style={JA_LABEL_STYLE}>{on ? '★ ' : ''}{jaWrap(c.name)}</span>
+                <span className="block text-[13px] font-black leading-tight text-white" style={JA_LABEL_STYLE}>{jaWrap(c.name)}</span>
                 <span className={`block text-[11px] font-bold ${ok ? 'text-emerald-300' : 'text-amber-200'}`}>{`${c.count}/${CARD_BATTLE_DECK_SIZE}枚`}</span>
                 {!ok && <span data-card-deck-pick-why={c.id} className="block text-[11px] font-bold leading-snug text-amber-200" style={JA_WRAP_STYLE}>{c.why.join('・')}</span>}
               </span>
@@ -142881,8 +142890,7 @@ const CardDeckPick = ({ db, decks, collection, title = 'デッキを選ぶ', not
         {!first && tab === 'own' && <p data-card-deck-pick-none className="rounded-xl border border-amber-300/40 bg-amber-500/10 p-2 text-[13px] font-bold text-amber-100" style={JA_WRAP_STYLE}>対戦に使えるデッキがありません。デッキ編成で組んでください</p>}
       </div>
       <div className={SCREEN_FOOTER_CLASS}>
-        <button type="button" data-card-deck-pick-go disabled={!chosen || busy} onClick={() => { void go(); }}
-          className="mh-button mh-button-primary min-h-[52px] w-full rounded-2xl font-black active:scale-[.98] disabled:opacity-40">対戦へ</button>
+        <PlateButton wide data-card-deck-pick-go disabled={!chosen || busy} onClick={() => { void go(); }}>対戦へ ▶</PlateButton>
       </div>
     </div>
   );

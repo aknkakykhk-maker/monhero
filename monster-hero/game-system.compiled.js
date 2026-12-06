@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 4785885e6527cb74
+// source-sha256: abaff722d3fe8428
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -305745,29 +305745,25 @@ const CardAutoRewardBar = ({
     className: "flex items-stretch gap-1.5"
   }, React.createElement("div", {
     "data-card-auto-reward-left": info.left,
-    className: `flex min-w-0 flex-1 flex-col justify-center rounded-xl border px-2 py-1 ${empty ? 'border-rose-300 bg-rose-950/70 shadow-[0_0_12px_rgba(251,113,133,.45)]' : 'border-white/15 bg-slate-900/70'}`
+    className: "flex min-w-0 flex-1 flex-col justify-center rounded-xl border border-white/15 bg-black/30 px-2 py-1"
   }, React.createElement("small", {
-    className: `block text-[10px] font-black leading-tight ${empty ? 'text-rose-200' : 'text-slate-400'}`
-  }, "🤖 オートのごほうび"), React.createElement("b", {
-    className: `block whitespace-nowrap font-black leading-tight tabular-nums ${empty ? 'text-[17px] text-white' : 'text-[14px] text-slate-200'}`
+    className: "block text-[11px] font-bold leading-tight text-slate-400"
+  }, "オートのごほうび"), React.createElement("b", {
+    className: `block whitespace-nowrap text-[16px] font-black leading-tight tabular-nums ${empty ? 'text-red-400' : 'text-white'}`
   }, "残り ", info.left, React.createElement("span", {
     className: "text-[11px] text-slate-400"
-  }, " / ", total, "回"))), React.createElement("button", {
-    type: "button",
+  }, " / ", total, "回"))), React.createElement(PlateButton, {
+    thin: !empty,
     "data-card-auto-ticket": true,
     disabled: !!why,
+    className: "shrink-0 fit",
     onClick: () => {
       Audio_.fgSe.tap();
       if (typeof onAdd === 'function') onAdd();
-    },
-    className: `flex min-h-[44px] shrink-0 flex-col items-center justify-center rounded-xl border px-2 text-[12px] font-black leading-tight active:scale-[.98] disabled:opacity-45 ${empty ? 'border-emerald-300 bg-emerald-900/80 text-emerald-100 shadow-[0_0_10px_rgba(52,211,153,.45)]' : 'border-emerald-300/60 bg-emerald-950/70 text-emerald-100'}`
-  }, React.createElement("span", {
-    className: "whitespace-nowrap"
-  }, "🎫 セッション券で"), React.createElement("span", {
-    className: "whitespace-nowrap"
-  }, "ふやす"))), why && React.createElement("span", {
+    }
+  }, "券でふやす")), why && React.createElement("span", {
     "data-card-auto-ticket-why": true,
-    className: "mt-1 block text-right text-[10px] font-bold text-slate-400",
+    className: "mt-1 block text-[11px] font-bold text-slate-400",
     style: JA_WRAP_STYLE
   }, jaWrap(why)), note && React.createElement("span", {
     "data-card-auto-ticket-note": true,
@@ -306774,7 +306770,8 @@ const CardBattleScreen = ({
           bossName: game.raid.bossName,
           turns: cardOwnTurns(st, CARD_ME),
           sent: null,
-          debug: !!(rc && rc.debug)
+          debug: !!(rc && rc.debug),
+          bossMons: (st && st.players && st.players[CARD_CPU] && st.players[CARD_CPU].mons || []).map(m => m.no)
         };
         setGame(null);
         setRaidDone(done);
@@ -308081,35 +308078,54 @@ const CardBattleScreen = ({
       accent: "text-red-200",
       onBack: sending ? null : close
     }), React.createElement("div", {
-      className: `${SCREEN_LIST_CLASS} space-y-2 pb-4`
+      className: `${SCREEN_LIST_CLASS} space-y-3 pb-4`
+    }, React.createElement(CardResultBanner, {
+      title: r.outcome === 'win' ? '勝ちました！' : r.outcome === 'resign' ? '投了しました' : '負けました',
+      sub: r.outcome === 'win' ? 'YOU WIN' : r.outcome === 'resign' ? 'SURRENDER' : 'YOU LOSE',
+      tone: r.outcome === 'win' ? 'win' : 'lose'
+    }), React.createElement("div", {
+      className: "rounded-2xl border-2 border-[#fde047] bg-[#fde047]/10 p-4 text-center"
     }, React.createElement("div", {
-      className: "rounded-2xl border-2 border-red-500/60 bg-slate-950/80 p-3 text-center"
-    }, React.createElement("div", {
-      className: "text-[12px] font-bold text-slate-300"
-    }, r.bossName, r.tierName ? `(${r.tierName})` : ''), React.createElement("div", {
-      className: "mt-1 text-[14px] font-black text-white"
-    }, r.outcome === 'win' ? '勝ちました！' : r.outcome === 'resign' ? '投了しました' : '負けました'), React.createElement("div", {
-      className: "mt-2 text-[12px] font-bold text-red-200"
+      className: "text-[13px] font-black text-white"
+    }, r.bossName, r.tierName ? `(${r.tierName})` : ''), Array.isArray(r.bossMons) && r.bossMons.length > 0 && React.createElement("div", {
+      "data-card-raid-boss-cards": true,
+      className: "mx-auto mt-2 grid max-w-[300px] grid-cols-3 gap-2"
+    }, r.bossMons.slice(0, 3).map((no, i) => {
+      const m = cardMonsterOf(db, no);
+      return React.createElement("img", {
+        key: `${no}-${i}`,
+        src: CARD_IMG(m ? m.img : no),
+        alt: m ? m.name : '',
+        className: "aspect-[5/7] w-full rounded-lg object-cover"
+      });
+    })), React.createElement("div", {
+      className: "mt-3 text-[11px] font-bold text-slate-300"
     }, "レイドへ与えたダメージ"), React.createElement("div", {
       "data-card-raid-damage": true,
-      className: "text-[30px] font-black leading-tight text-amber-200"
-    }, r.damage.toLocaleString())), React.createElement("div", {
-      className: "grid grid-cols-2 gap-1 rounded-2xl border border-white/10 bg-slate-900/70 p-3 text-[12px] font-bold text-slate-200"
-    }, React.createElement("span", null, "与えたダメージ"), React.createElement("b", {
-      "data-card-raid-dealt": true,
-      className: "text-right"
-    }, r.dealt, " / ", r.lifeMax), React.createElement("span", null, "倒したモンスター"), React.createElement("b", {
-      className: "text-right"
-    }, r.kos, "体"), React.createElement("span", null, "自分の番"), React.createElement("b", {
-      className: "text-right"
-    }, r.turns, "回")), React.createElement("div", {
+      className: "text-[40px] font-black leading-tight text-amber-200 tabular-nums"
+    }, r.damage.toLocaleString()), React.createElement("div", {
+      className: "mt-3 grid grid-cols-3 gap-2"
+    }, [['ダメージ', React.createElement("b", {
+      key: "d",
+      "data-card-raid-dealt": true
+    }, r.dealt, " / ", r.lifeMax)], ['倒した数', `${r.kos}体`], ['自分の番', `${r.turns}回`]].map(([k, v]) => React.createElement("div", {
+      key: k,
+      className: "rounded-xl border border-white/15 bg-black/30 px-1 py-2"
+    }, React.createElement("div", {
+      className: "text-[11px] font-bold text-slate-400",
+      style: JA_LABEL_STYLE
+    }, k), React.createElement("div", {
+      className: "mt-1 whitespace-nowrap text-[16px] font-black text-white tabular-nums"
+    }, v))))), React.createElement("div", {
       "data-card-raid-sent": true,
-      className: "text-center text-[12px] font-bold text-slate-300"
-    }, sending ? 'レイドへ送っています…' : r.debug ? 'デバッグの試しなので、レイドへは送っていません' : r.sent && r.sent.ok ? 'レイドへ送りました' : '送れませんでした。通信のよい所でレイド画面を開き直してください'), React.createElement("button", {
-      type: "button",
+      className: "text-center text-[11px] font-bold text-slate-400",
+      style: JA_LABEL_STYLE
+    }, jaWrap(sending ? 'レイドへ送っています…' : r.debug ? 'デバッグの試しなので、レイドへは送っていません' : r.sent && r.sent.ok ? 'レイドへ送りました' : '送れませんでした。通信のよい所でレイド画面を開き直してください'))), React.createElement("div", {
+      className: SCREEN_FOOTER_CLASS
+    }, React.createElement(PlateButton, {
+      wide: true,
       "data-card-raid-close": true,
       disabled: sending,
-      className: "mh-button mh-button-primary min-h-[48px] w-full rounded-2xl text-[14px] font-black disabled:opacity-50",
       onClick: () => {
         Audio_.fgSe.tap();
         close();
@@ -308123,7 +308139,7 @@ const CardBattleScreen = ({
       db: db,
       decks: save.decks,
       collection: save.collection,
-      note: toPvp ? 'マルチ対戦で使うデッキを選んでください。選んだデッキは次の対戦でも使います' : deckPick.next === 'raid' ? 'レイドのボスと戦うデッキを選んでください。選ぶと挑戦の回数を1回使います' : '使うデッキを選んでください。選んだデッキは次の対戦でも使います',
+      note: deckPick.next === 'raid' ? 'レイドのボスと戦うと、挑戦の回数を1回使います' : '選んだデッキは次の対戦でも使います',
       onBack: () => {
         const back = deckPick.back;
         const rc = deckPick.next === 'raid' ? deckPick.pick.raid : null;
@@ -308765,13 +308781,13 @@ const CardBattleScreen = ({
       className: "ml-1 text-[11px] font-bold text-slate-300"
     }, "(ふだん ", cardResultPlain(r) + (r.bonus || 0), ")")), r.eventMult > 1 && React.createElement("div", {
       "data-card-result-event-bonus": true,
-      className: "my-1.5 rounded-xl border-2 border-emerald-300 bg-emerald-950/80 px-2.5 py-1.5 text-[13px] font-black leading-snug text-emerald-100",
+      className: "mt-1 text-[11px] font-bold leading-snug text-emerald-200",
       style: JA_LABEL_STYLE
-    }, React.createElement("p", null, jaWrap(`🎄 ${CARD_EVENT_BONUS.name}のあいだは、ビートP・カードランクの経験値・クイック周回が ${CARD_EVENT_BONUS.label}`))), cardResultLifeUp(r) && result.lifeUp && React.createElement("div", {
+    }, React.createElement("p", null, jaWrap(`${CARD_EVENT_BONUS.name}のあいだは、ビートP・カードランクの経験値・クイック周回が ${CARD_EVENT_BONUS.label}`))), cardResultLifeUp(r) && result.lifeUp && React.createElement("div", {
       "data-card-result-life-up": true,
-      className: "my-1.5 rounded-xl border-2 border-amber-300 bg-amber-950/80 px-2.5 py-1.5 text-[13px] font-black leading-snug text-amber-200",
+      className: "mt-1 rounded-xl border border-white/15 bg-black/30 px-2.5 py-1.5 text-[13px] font-black leading-snug text-amber-200",
       style: JA_LABEL_STYLE
-    }, React.createElement("p", null, jaWrap(`🃏 カード部屋の${a ? a.name : '助手'}と対戦しました`)), React.createElement("p", {
+    }, React.createElement("p", null, jaWrap(`カード部屋の${a ? a.name : '助手'}と対戦しました`)), React.createElement("p", {
       className: "text-[12px] text-white"
     }, jaWrap(`ビートP・カードランクの経験値・クイック周回 ${CARD_LIFE_UP_LABEL}${r.eventMult > 1 ? '' : `(${cardResultPlain(r)} → ${r.got})`}`))), React.createElement("div", {
       className: "mt-1 text-[12px] font-bold text-slate-300"
@@ -308799,7 +308815,7 @@ const CardBattleScreen = ({
       "data-card-result-auto": result.auto.paid ? 'paid' : 'free',
       className: "mt-1 text-[12px] font-black text-sky-200",
       style: JA_LABEL_STYLE
-    }, jaWrap(result.auto.paid ? '🤖 オートで挑みました(ごほうびは自分で戦うときの半分)' : '🤖 オートで挑みました(今日のごほうびは終わっていたので、ごほうびなし)')), result.auto && !result.demo && typeof CardAutoRewardBar === 'function' && React.createElement(CardAutoRewardBar, {
+    }, jaWrap(result.auto.paid ? 'オートで挑みました(ごほうびは自分で戦うときの半分)' : 'オートで挑みました(今日のごほうびは終わっていたので、ごほうびなし)')), result.auto && !result.demo && typeof CardAutoRewardBar === 'function' && React.createElement(CardAutoRewardBar, {
       info: autoInfo,
       tickets: Number.isInteger(sessionTickets) ? sessionTickets : 0,
       onAdd: typeof onUseSessionTicket === 'function' && typeof cardAutoRewardAddExtra === 'function' ? () => {
@@ -308818,25 +308834,28 @@ const CardBattleScreen = ({
       className: "mt-1 text-[11px] font-bold text-slate-400"
     }, "(デバッグの見本です。何も保存していません)"))), React.createElement("div", {
       className: `${SCREEN_FOOTER_CLASS} grid grid-cols-2 gap-2`
-    }, !result.replay && result.replayRec && React.createElement("button", {
-      type: "button",
+    }, !result.replay && result.replayRec && React.createElement(PlateButton, {
+      thin: true,
       "data-card-result-replay": "auto",
-      className: `${btn} mh-button-secondary col-span-2 border border-sky-300/40 bg-slate-800`,
       onClick: () => {
         Audio_.fgSe.tap();
         openReplayRec(result.replayRec, 'result');
       }
-    }, "この対戦を見る"), result.replay && React.createElement("button", {
-      type: "button",
+    }, "この対戦を見る"), result.replay && React.createElement(PlateButton, {
+      thin: true,
       "data-card-result-replay": true,
-      className: `${btn} mh-button-secondary col-span-2 border border-sky-300/40 bg-slate-800`,
       onClick: () => {
         Audio_.fgSe.tap();
         void openReplay(result.replay, 'result');
       }
-    }, "この対戦を見る"), React.createElement("button", {
-      type: "button",
-      className: `${btn} mh-button-primary`,
+    }, "この対戦を見る"), React.createElement(PlateButton, {
+      thin: true,
+      className: result.replay || result.replayRec ? '' : 'col-span-2',
+      onClick: () => setView(result.share ? 'share' : 'foe')
+    }, "相手を選ぶ"), React.createElement(PlateButton, {
+      wide: true,
+      className: "col-span-2",
+      "data-card-result-again": true,
       onClick: () => {
         if (result.share) {
           startBattle({
@@ -308862,11 +308881,7 @@ const CardBattleScreen = ({
         });
         setView('deckPick');
       }
-    }, "もう1度"), React.createElement("button", {
-      type: "button",
-      className: `${btn} mh-button-secondary border border-white/20 bg-slate-800`,
-      onClick: () => setView(result.share ? 'share' : 'foe')
-    }, "相手を選ぶ")), autoTicketSheet);
+    }, "もう1度")), autoTicketSheet);
   }
   if (view === 'replays') return React.createElement(CardReplayList, {
     onOpen: id => {
@@ -312740,44 +312755,45 @@ const CardDeckPick = ({
   }, label))), auto && tab === 'own' && React.createElement("div", {
     "data-card-deck-pick-auto": auto.on ? 'auto' : 'hand',
     className: "space-y-1.5"
-  }, React.createElement("div", {
-    className: "flex gap-1.5",
-    role: "radiogroup",
-    "aria-label": "戦い方"
-  }, [[false, '🖐 自分で操作'], [true, '🤖 オート(戦術カード)']].map(([v, label]) => React.createElement("button", {
-    key: String(v),
-    type: "button",
-    role: "radio",
-    "aria-checked": auto.on === v,
-    "data-card-deck-pick-mode": v ? 'auto' : 'hand',
-    onClick: () => {
+  }, React.createElement(SegSwitch, {
+    "aria-label": "戦い方",
+    value: auto.on ? 'auto' : 'hand',
+    onChange: id => {
       Audio_.fgSe.tap();
-      auto.onChange(v);
+      auto.onChange(id === 'auto');
     },
-    className: `min-h-[44px] flex-1 rounded-xl px-1 text-[13px] font-black ${auto.on === v ? 'bg-amber-400 text-slate-950' : 'bg-slate-800 text-slate-200'}`
-  }, label))), auto.on && typeof auto.onQuick === 'function' && React.createElement("button", {
-    type: "button",
-    role: "switch",
-    "aria-checked": !!auto.quick,
+    items: [{
+      id: 'hand',
+      label: '自分で操作',
+      attrs: {
+        'data-card-deck-pick-mode': 'hand'
+      }
+    }, {
+      id: 'auto',
+      label: 'オート',
+      attrs: {
+        'data-card-deck-pick-mode': 'auto'
+      }
+    }],
+    style: {
+      width: '100%'
+    }
+  }), auto.on && typeof auto.onQuick === 'function' && React.createElement(LampToggle, {
+    on: !!auto.quick,
+    onChange: v => {
+      Audio_.fgSe.tap();
+      auto.onQuick(v);
+    },
     "data-card-deck-pick-quick": auto.quick ? 'on' : 'off',
-    onClick: () => {
-      Audio_.fgSe.tap();
-      auto.onQuick(!auto.quick);
-    },
-    className: `flex min-h-[40px] w-full items-center gap-2 rounded-xl border px-2.5 text-left text-[12px] font-black ${auto.quick ? 'border-amber-300 bg-amber-950/40 text-amber-100' : 'border-slate-600 bg-slate-900 text-slate-200'}`
-  }, React.createElement("span", {
-    "aria-hidden": "true",
-    className: `flex h-5 w-5 shrink-0 items-center justify-center rounded border ${auto.quick ? 'border-amber-300 bg-amber-400 text-slate-950' : 'border-slate-400'}`
-  }, auto.quick ? '✓' : ''), React.createElement("span", {
-    className: "min-w-0 flex-1",
-    style: JA_WRAP_STYLE
-  }, jaWrap('⏩ 結果だけ見る(対戦の画面を出さずに、一瞬で最後まで戦う)'))), auto.on && React.createElement(CardAutoIntro, null), auto.on && React.createElement("p", {
+    label: "結果だけ見る",
+    sub: "対戦の画面を出さずに、すぐ終わる"
+  }), auto.on && React.createElement(CardAutoIntro, null), auto.on && React.createElement("p", {
     "data-card-deck-pick-auto-note": true,
-    className: "rounded-xl bg-slate-900/80 px-2.5 py-2 text-[11px] font-bold leading-snug text-slate-200",
-    style: JA_WRAP_STYLE
-  }, jaWrap('選んだデッキの戦術カードで、あなたの側も自動で戦います。試合の途中で「自分で」に切り替えられます'), React.createElement("span", {
+    className: "px-1 text-[11px] font-bold leading-snug text-slate-400",
+    style: JA_LABEL_STYLE
+  }, jaWrap('戦術カードで自動で戦います(途中で手に替えられます)'), React.createElement("span", {
     "data-card-deck-pick-auto-left": auto.left === null ? '' : auto.left,
-    className: `mt-1 block ${auto.left ? 'text-emerald-200' : 'text-amber-200'}`
+    className: `block ${auto.left ? 'text-slate-300' : 'text-amber-200'}`
   }, auto.left === null ? '' : auto.left > 0 ? `今日のごほうびはあと${auto.left}回(自分で戦うときの半分)` : '今日のごほうびは終わりました。ごほうびなしで遊べます')), auto.on && auto.info && typeof auto.onExtra === 'function' && typeof CardAutoRewardBar === 'function' && React.createElement(CardAutoRewardBar, {
     info: auto.info,
     tickets: auto.tickets,
@@ -312799,19 +312815,19 @@ const CardDeckPick = ({
         Audio_.fgSe.tap();
         setSel(c.id);
       },
-      className: `${SCREEN_PANEL_CLASS} flex w-full items-center gap-2 text-left active:scale-[.99] ${on ? '!border-amber-300 ring-2 ring-amber-300/70' : ''} ${ok ? '' : 'opacity-60'}`
+      className: `${SCREEN_PANEL_CLASS} flex w-full items-center gap-3 text-left active:translate-y-[2px] ${on ? '!border-2 !border-[#fde047]' : ''} ${ok ? '' : 'opacity-60'}`
     }, React.createElement("span", {
-      className: "flex shrink-0 gap-0.5"
+      className: "flex shrink-0 gap-1"
     }, [0, 1, 2].map(i => {
       const m = cardMonsterOf(db, c.monsters[i]);
       return m ? React.createElement("img", {
         key: i,
         src: CARD_IMG(m.img),
         alt: m.name,
-        className: "h-[52px] w-[37px] rounded-[4px] object-cover"
+        className: "h-[62px] w-[44px] rounded-md object-cover"
       }) : React.createElement("span", {
         key: i,
-        className: "block h-[52px] w-[37px] rounded-[4px] border border-dashed border-white/20"
+        className: "block h-[62px] w-[44px] rounded-md border border-white/15 bg-black/30"
       });
     })), React.createElement("span", {
       className: "min-w-0 flex-1"
@@ -312819,9 +312835,9 @@ const CardDeckPick = ({
       "data-card-deck-pick-rent": true,
       className: "block text-[11px] font-black text-emerald-200"
     }, `借りたデッキ(${c.owner || 'ブリーダー'}さんの)`), React.createElement("span", {
-      className: "block text-[14px] font-black leading-tight text-white",
+      className: "block text-[13px] font-black leading-tight text-white",
       style: JA_LABEL_STYLE
-    }, on ? '★ ' : '', jaWrap(c.name)), React.createElement("span", {
+    }, jaWrap(c.name)), React.createElement("span", {
       className: `block text-[11px] font-bold ${ok ? 'text-emerald-300' : 'text-amber-200'}`
     }, `${c.count}/${CARD_BATTLE_DECK_SIZE}枚`), !ok && React.createElement("span", {
       "data-card-deck-pick-why": c.id,
@@ -312896,15 +312912,14 @@ const CardDeckPick = ({
     style: JA_WRAP_STYLE
   }, "対戦に使えるデッキがありません。デッキ編成で組んでください")), React.createElement("div", {
     className: SCREEN_FOOTER_CLASS
-  }, React.createElement("button", {
-    type: "button",
+  }, React.createElement(PlateButton, {
+    wide: true,
     "data-card-deck-pick-go": true,
     disabled: !chosen || busy,
     onClick: () => {
       void go();
-    },
-    className: "mh-button mh-button-primary min-h-[52px] w-full rounded-2xl font-black active:scale-[.98] disabled:opacity-40"
-  }, "対戦へ")));
+    }
+  }, "対戦へ ▶")));
 };
 const CardAutoIntro = () => {
   const bond = typeof useAssistantBond === 'function' ? useAssistantBond() : null;
