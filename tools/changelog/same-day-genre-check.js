@@ -19,7 +19,8 @@ const FILE = 'monster-hero/data/changelog.js';
 const PARTS = 'monster-hero/src/parts/17-release-changelog-login-missions.jsx';
 const args = process.argv.slice(2);
 const MAX = args.includes('--max') ? Number(args[args.indexOf('--max') + 1]) : 2;
-const tryGit = (...a) => { try { return execFileSync('git', a, { cwd: ROOT, maxBuffer: 1 << 28, stdio: ['ignore', 'pipe', 'ignore'] }).toString().trim(); } catch (e) { return null; } };
+// 取り直し(fetch)が CI で止まり、検査ごと時間切れになったことがある(2026-12-06)。上限を付け、聞き返しもさせない
+const tryGit = (...a) => { try { return execFileSync('git', a, { cwd: ROOT, maxBuffer: 1 << 28, stdio: ['ignore', 'pipe', 'ignore'], timeout: a[0] === 'fetch' ? 15000 : 30000, env: { ...process.env, GIT_TERMINAL_PROMPT: '0' } }).toString().trim(); } catch (e) { return null; } };
 const parse = (src) => { const c = vm.createContext({}); vm.runInContext(`${src}\nthis.C = CHANGELOG;`, c); return c.C.filter((e) => e && typeof e === 'object'); };
 
 // ジャンルの見当は画面と同じ(17-release-changelog-login-missions.jsx の CHANGELOG_GROUPS / changelogGroupIdOf)
