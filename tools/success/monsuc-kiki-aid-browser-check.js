@@ -51,6 +51,11 @@ const shot = async (page, name) => { if (!SHOT_DIR) return; fs.mkdirSync(SHOT_DI
   await page.addInitScript(SEED);
   await page.addInitScript(quietBootSeed()); await page.addInitScript(updateNoticeSeed()); await page.addInitScript(eventStorySeed());
   await page.route(/^https?:\/\/(?!localhost)/, (r) => r.abort());
+  // β3 は公開済み(印 monsucBeta3 が真)。この検査が確かめるのは「公開の前・デバッグの切替で選べる」道なので、この読み込みだけ配信用JSの印を偽にする(ファイルは書き換えない)
+  await page.route(/game-system\.compiled\.js/, async (r) => {
+    const body = fs.readFileSync(path.join(__dirname, '..', '..', 'monster-hero', 'game-system.compiled.js'), 'utf8').replace('monsucBeta3: true', 'monsucBeta3: false');
+    await r.fulfill({ status: 200, contentType: 'text/javascript', body });
+  });
   await page.route('**/functions/v1/**', (r) => r.fulfill({ status: 503, contentType: 'application/json', body: '{}' }));
   await page.route('**/rest/v1/**', (r) => r.fulfill({ status: 200, contentType: 'application/json', body: '[]' }));
   await page.route('**/auth/v1/**', (r) => r.fulfill({ status: 200, contentType: 'application/json', body: '{}' }));
