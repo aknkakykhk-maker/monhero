@@ -97,6 +97,8 @@ const BGM_TRACKS = [
   // Thunderbolt・Almagest(2026-12-05 社長・台帳 r1205-001・ボス曲)。Thunderbolt は頭に1秒の無音を足した版・Almagest は元のまま。元の音源(mp3)は tools/art-sources/song-audio/<曲>/
   { id:'melo_thunderbolt', name:'Thunderbolt', creator:'オリジナル', src:'audio/bgm-thunderbolt.mp3', gain:1, loop:true },
   { id:'melo_almagest', name:'Almagest', creator:'オリジナル', src:'audio/bgm-almagest.mp3', gain:1, loop:true },
+  // ココ☆ナツ(2026-12-06 社長・台帳 r1206-028・無料の曲)。元の音源(mp4)は tools/art-sources/song-audio/coconatsu/
+  { id:'melo_coconatsu', name:'ココ☆ナツ', creator:'オリジナル', src:'audio/bgm-coconatsu.mp3', gain:1, loop:true },
   { id:'melo_emerald_rush', name:'Emerald Rush', creator:'オリジナル', src:'audio/bgm-emerald-rush.mp3', gain:1, loop:true },
   { id:'melo_wrath_of_the_thorn_king', name:'Wrath of the Thorn King「茨の王の怒り」', creator:'オリジナル', src:'audio/bgm-wrath-of-the-thorn-king.mp3', gain:1, loop:true },
   { id:'melo_monster', name:'Monster', creator:'オリジナル', src:'audio/bgm-monster.mp3', gain:1, loop:true },

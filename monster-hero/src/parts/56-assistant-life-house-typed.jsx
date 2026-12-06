@@ -153,6 +153,13 @@ const AssistantLifeRoomTypedRow = ({ k, icon, label, sub = '', go = '開く', ga
       action={<AluBtn onClick={off ? undefined : on} disabled={off} data-assistant-life-room-act={k} data-assistant-life-room-do={k}>{go}{gainText && !off ? <span className="gain">{gainText}</span> : null}</AluBtn>} />);
 };
 
+// 部屋の副ボタン(贈る・誘う・もっと見る)。板のボタンの部品(41-game-buttons.jsx)が無い版では、前の丸いボタンで出す。
+//   描画の中で作らない(2026-12-06 r1206-024 社長 iPhone「もっと見るが押せない」): 描画のたびに別の部品になってボタンが作り直され、
+//   指が触れている間に枠の大きさが変わる(Safari の下のバーの出入りなど)と、離したときの押した扱いが消えていた
+const AssistantLifeRoomTypedSub = ({ gain = '', children, ...rest }) => typeof PlateButton === 'function'
+  ? <PlateButton thin wide gain={gain} {...rest}>{children}</PlateButton>
+  : <AluBtn className="alu-btn quiet" style={{ width: '100%' }} {...rest}>{children}{gain ? <span className="gain">{gain}</span> : null}</AluBtn>;
+
 function AssistantLifeRoomTyped({ id, who, land = false, tabs, tab = 'house', onTab, onBack, scene, lv = null, sleeping = false, statusLine = '',
   talk, give, play = [], hot = null, follow = null, rel = null, more = [], details = null, moreOpen = false, onMore, overlay = null,
   result = null, onResultClose, nextAfter = null }) {
@@ -177,11 +184,6 @@ function AssistantLifeRoomTyped({ id, who, land = false, tabs, tab = 'house', on
       {statusLine ? <div className="alu-n" style={{ marginTop: 0, minHeight: 30, display: 'flex', flexWrap: 'wrap', alignItems: 'center', alignContent: 'center', gap: '0 12px' }} data-assistant-life-room-where>{String(statusLine).split(' · ').map(x => x.replace(/^[^\p{L}\p{N}(]+/u, '')).filter(Boolean).map((x, i) => <span key={i} className="alu-nw">{x}</span>)}</div> : null}
     </div>);
   const playable = play.filter(p => !p.disabled && typeof p.on === 'function');
-  // 板のボタンの部品(41-game-buttons.jsx)が無い版では、前の丸いボタンで出す
-  const plate = typeof PlateButton === 'function';
-  const Sub = ({ gain = '', children, ...rest }) => plate
-    ? <PlateButton thin wide gain={gain} {...rest}>{children}</PlateButton>
-    : <AluBtn className="alu-btn quiet" style={{ width: '100%' }} {...rest}>{children}{gain ? <span className="gain">{gain}</span> : null}</AluBtn>;
   let resultNode = null;
   if (result) {
     const now = typeof assistantLifeSceneSnap === 'function' ? assistantLifeSceneSnap(result.ids) : { peer: 0, me: null };
@@ -208,17 +210,17 @@ function AssistantLifeRoomTyped({ id, who, land = false, tabs, tab = 'house', on
       {rel}
       {follow}
       {/* ボタンは「板」(見た目の決まり §3・r1205-038): 主は厚い桃の板1つ、ほかは薄い板。絵文字は付けず、上がる物は字の後ろに小さく */}
-      {plate ? <PlateButton tone="pink" wide className="alu-go-plate" style={{ minHeight: 50, flex: 'none' }} gain={talk.disabled ? '' : '仲良し度+'} onClick={talk.on} disabled={!!talk.disabled} data-alu-go data-assistant-life-room-act="invite" data-assistant-life-room-do="invite">{talk.label}</PlateButton>
+      {typeof PlateButton === 'function' ? <PlateButton tone="pink" wide className="alu-go-plate" style={{ minHeight: 50, flex: 'none' }} gain={talk.disabled ? '' : '仲良し度+'} onClick={talk.on} disabled={!!talk.disabled} data-alu-go data-assistant-life-room-act="invite" data-assistant-life-room-do="invite">{talk.label}</PlateButton>
         : <AluGo onClick={talk.on} disabled={!!talk.disabled} data-assistant-life-room-act="invite" data-assistant-life-room-do="invite">{talk.label}{talk.disabled ? null : <span className="gain">仲良し度+</span>}</AluGo>}
       {talk.disabled && talk.why ? <div className="alu-n" style={{ marginTop: -4 }}>{talk.why}</div> : null}
       <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }} data-assistant-life-room-acts>
-        <Sub onClick={give.on} disabled={!!give.disabled} data-assistant-life-room-act={give.k} data-assistant-life-room-do={give.k} gain={give.disabled ? '' : '仲良し度+'}>贈る</Sub>
-        <Sub onClick={() => setPlayOpen(true)} disabled={!playable.length} data-assistant-life-room-act="play" data-assistant-life-room-do="play" gain={playable.length ? 'ごほうび' : ''}>誘う</Sub>
+        <AssistantLifeRoomTypedSub onClick={give.on} disabled={!!give.disabled} data-assistant-life-room-act={give.k} data-assistant-life-room-do={give.k} gain={give.disabled ? '' : '仲良し度+'}>贈る</AssistantLifeRoomTypedSub>
+        <AssistantLifeRoomTypedSub onClick={() => setPlayOpen(true)} disabled={!playable.length} data-assistant-life-room-act="play" data-assistant-life-room-do="play" gain={playable.length ? 'ごほうび' : ''}>誘う</AssistantLifeRoomTypedSub>
       </div>
       {give.disabled && give.why ? <div className="alu-n" style={{ marginTop: -4 }}>贈る: {give.why}</div> : null}
       {hot ? <div className="alu-card" data-assistant-life-room-hot>{hot}</div> : null}
       {/* 丸いボタンには短い言葉だけ(中身の一覧を詰めて両端が切れていた・§9)。開いたときだけ札で囲む */}
-      <div style={{ flex: 'none' }}><Sub onClick={toggleMore} aria-expanded={open} data-assistant-life-room-more>{open ? '閉じる ▲' : 'もっと見る ▼'}</Sub></div>
+      <div style={{ flex: 'none' }}><AssistantLifeRoomTypedSub onClick={toggleMore} aria-expanded={open} data-assistant-life-room-more>{open ? '閉じる ▲' : 'もっと見る ▼'}</AssistantLifeRoomTypedSub></div>
       {open ? <div className="alu-card" data-assistant-life-room-do-list><div data-assistant-life-room-more-list>{more.map(m => <AssistantLifeRoomTypedRow key={m.k} {...m} />)}{details}</div></div> : null}
     </AluFrame>);
 }

@@ -1571,7 +1571,8 @@ check('固有技の効果も枠の印に出る',
     /const tacticsNewLayout = Array\.isArray\(tacticsUnits\)[ ;&]/.test(battleScreen)
       && battleScreen.includes('data-tactics-debug-layout={tacticsNewLayout?\'2x2\':undefined}'));
   check('タクティクスのHP/GUTS帯を詰める',
-    battleScreen.includes('flex h-[10px] items-center justify-between leading-none')
+    // 2026-12-06(r1206-022 社長「画面がみづらい」): 新しい盤の行は 12px(数字 13px が読める高さ)・古い盤は 10px のまま。帯ぜんたいはライフの棒 3px + GUTS の棒 2px で 31px に収める
+    battleScreen.includes("flex ${tacticsNewLayout?'h-[12px]':'h-[10px]'} items-center justify-between leading-none")
       && battleScreen.includes('h-[2px] overflow-hidden rounded-full bg-black/60'));
   const appSource = fs.readFileSync(path.join(root, 'monster-hero/src/parts/60-app.jsx'), 'utf8');
   check('タクティクスのカード詳細は味方枠より上へ出す',

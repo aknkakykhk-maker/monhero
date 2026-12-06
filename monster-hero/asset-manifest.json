@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "id": "5ce552744486",
-  "packs": {"beat":{"bytes":369306559,"count":269},"battle":{"bytes":430864737,"count":2237},"card":{"bytes":38085297,"count":1046},"all":{"bytes":838256593,"count":3552},"core":{"bytes":31054791,"count":25}},
+  "id": "0edf6fcd89cd",
+  "packs": {"beat":{"bytes":371550751,"count":272},"battle":{"bytes":430864737,"count":2237},"card":{"bytes":38085297,"count":1046},"all":{"bytes":840500785,"count":3555},"core":{"bytes":31114840,"count":25}},
   "files": {
     "audio/bgm-4u-hitasura.mp3": {"v":"f4fb42472438","size":1446380,"pack":"beat"},
     "audio/bgm-against-my-own-shadow.mp3": {"v":"b43d691d4773","size":2833344,"pack":"beat"},
@@ -25,6 +25,7 @@
     "audio/bgm-clear-ichika.mp3": {"v":"cf8bc41a228c","size":1457964,"pack":"battle"},
     "audio/bgm-close-to-your-heart-alt.mp3": {"v":"86bbdc8872f1","size":1493725,"pack":"battle"},
     "audio/bgm-close-to-your-heart.mp3": {"v":"990493074a91","size":1442448,"pack":"beat"},
+    "audio/bgm-coconatsu.mp3": {"v":"63ff958bcb28","size":1589080,"pack":"beat"},
     "audio/bgm-crazy-party-night-full.mp3": {"v":"88a00b2a4fa0","size":2941920,"pack":"beat"},
     "audio/bgm-crazy-party-night.mp3": {"v":"45e7252c400e","size":1128384,"pack":"beat"},
     "audio/bgm-crossing-field.mp3": {"v":"1e2e7cc1d3d5","size":1070496,"pack":"beat"},
@@ -2868,6 +2869,7 @@
     "images/song-art-thumbs/big-bridge-no-shitou.jpg": {"v":"8bd7d0dac450","size":17338,"pack":"beat"},
     "images/song-art-thumbs/black-shout.jpg": {"v":"40179f8c7469","size":16093,"pack":"beat"},
     "images/song-art-thumbs/brand-new-sky.jpg": {"v":"52c86f8f2439","size":9475,"pack":"beat"},
+    "images/song-art-thumbs/coconatsu.jpg": {"v":"4de983508feb","size":15313,"pack":"beat"},
     "images/song-art-thumbs/crazy-party-night.jpg": {"v":"19ffa5a79678","size":20020,"pack":"beat"},
     "images/song-art-thumbs/crossing-field.jpg": {"v":"77544ea86659","size":15640,"pack":"beat"},
     "images/song-art-thumbs/dear-santa.jpg": {"v":"95729be60684","size":12644,"pack":"beat"},
@@ -2948,6 +2950,7 @@
     "images/song-art/big-bridge-no-shitou.jpg": {"v":"2a3180288c72","size":84106,"pack":"beat"},
     "images/song-art/black-shout.jpg": {"v":"2b22abc63755","size":80668,"pack":"beat"},
     "images/song-art/brand-new-sky.jpg": {"v":"884148fad43e","size":339588,"pack":"beat"},
+    "images/song-art/coconatsu.jpg": {"v":"16c0d28d702d","size":639799,"pack":"beat"},
     "images/song-art/crazy-party-night.jpg": {"v":"cc3f31ed7b0d","size":86588,"pack":"beat"},
     "images/song-art/crossing-field.jpg": {"v":"7062766e0099","size":75222,"pack":"beat"},
     "images/song-art/dear-santa.jpg": {"v":"a243e93b30d2","size":457145,"pack":"beat"},
@@ -3557,7 +3560,7 @@
     "images/ui/breakthrough-rainbow-star.PNG": {"v":"c0e9259703a7","size":199081,"pack":"battle"},
     "vendor/react.production.min.js": {"v":"18","size":10751,"pack":"core"},
     "vendor/react-dom.production.min.js": {"v":"18","size":131835,"pack":"core"},
-    "tailwind.css": {"v":"4d53f3a41e0e","size":320777,"pack":"core"},
+    "tailwind.css": {"v":"03d899f9e635","size":321878,"pack":"core"},
     "data/images/images-ally.js": {"v":"7fcc9331d4b6","size":92225,"pack":"core"},
     "data/images/images-enemy.js": {"v":"fc6148828d29","size":4003,"pack":"core"},
     "data/ally-monsters.js": {"v":"6737b7dced48","size":60894,"pack":"core"},
@@ -3565,13 +3568,13 @@
     "data/breeder.js": {"v":"a89f2825a74a","size":161089,"pack":"core"},
     "data/enemy-monsters.js": {"v":"6811f59c3732","size":7879,"pack":"core"},
     "data/skills.js": {"v":"06be9af9b367","size":4375,"pack":"core"},
-    "data/rhythm-mode.js": {"v":"edc65ec47a71","size":7892978,"pack":"core"},
+    "data/rhythm-mode.js": {"v":"74fd7fa3f1fb","size":7936610,"pack":"core"},
     "data/rhythm-lane-svg.js": {"v":"2c49090a007d","size":13321,"pack":"core"},
     "data/rhythm-geometry-calibration.js": {"v":"02534cca12f6","size":15552,"pack":"core"},
     "data/rhythm-result-replay-remount.js": {"v":"381554180360","size":5743,"pack":"core"},
     "data/rhythm-event.js": {"v":"cab7dc3975c8","size":110426,"pack":"core"},
-    "data/changelog.js": {"v":"9c7784c3dfde","size":2220793,"pack":"core"},
-    "data/help.js": {"v":"fb4b69fb4a9c","size":1108132,"pack":"core"},
+    "data/changelog.js": {"v":"5f9e1cd6a23b","size":2224703,"pack":"core"},
+    "data/help.js": {"v":"d721af4cc90c","size":1108234,"pack":"core"},
     "data/mhsave-backup.js": {"v":"7845a4fd261f","size":14703,"pack":"core"},
     "data/rhythm-step3-release.js": {"v":"ae1d7f73f23a","size":8517,"pack":"core"},
     "data/assistants.js": {"v":"ee1de2536a72","size":2363295,"pack":"core"},
@@ -3579,6 +3582,6 @@
     "data/assistant-masmon-techs.js": {"v":"353cf73676a6","size":113841,"pack":"core"},
     "data/assistant-life-rel-talks.js": {"v":"cde51ded5428","size":225977,"pack":"core"},
     "data/success-sounds.js": {"v":"9692dd51493a","size":19367,"pack":"core"},
-    "game-system.compiled.js": {"v":"5b0545a4faea","size":15997218,"pack":"core"}
+    "game-system.compiled.js": {"v":"925bdb0140c5","size":16008522,"pack":"core"}
   }
 }
