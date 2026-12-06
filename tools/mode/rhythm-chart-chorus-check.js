@@ -88,7 +88,10 @@ const C=require('./rhythm-chart-chorus.js');
   ok('R6 は既定で切(曲の一覧の energySpread か --energy-spread のときだけ)',/let ENERGY_SPREAD_ON=process\.argv\.includes\('--energy-spread'\)/.test(gen)&&/entry\.energySpread===true\|\|entry\.energySpread==='strong'/.test(gen));
   const registry=JSON.parse(read('authoring/rhythm-song-registry.json')).songs;
   const using=Object.keys(registry).filter(k=>registry[k].energySpread);
-  ok('R6 を書いた曲は、社長が決めるまで無い(書いたら、この行を決定の日付つきで直す)',using.length===0,using.join(','));
+  // 社長が R6 を使うと決めた曲だけ(2026-12-06 Sweet trap・台帳 r1206-025 追記3)。足すときは決定の日付と台帳の行を添える
+  const R6_DECIDED=new Set(['sweet_trap','sweet_trap_short']);
+  const undecided=using.filter(k=>!R6_DECIDED.has(k));
+  ok('R6 を書いた曲は、社長が決めた曲だけ(R6_DECIDED)',undecided.length===0,undecided.join(','));
 }
 
 // ⑤

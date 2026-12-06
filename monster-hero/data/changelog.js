@@ -34,6 +34,22 @@
 //   ・作っている途中の調整・内部の作り直し・見たこともない不具合の修正 → dev:true も付ける
 // 迷ったら「公開初日に遊ぶ人がこれを読んで意味が分かるか」で決める。
 const CHANGELOG = [
+  // 新曲「Sweet trap or spicy bullet」(2026-12-06 社長・きゅうこ作の完全オリジナル曲。難易度は社長の選択「このまま」・Aメロは間引く。ビートP500)
+  {
+    date: "2026-12-07 01:02", type:'content', group:'rhythm', status:'new',
+    title:'新曲「Sweet trap or spicy bullet」を追加しました',
+    image:'images/song-art/sweet-trap.jpg?v=0eee957c9cd3',
+    items:[
+      'モンヒロビートに、きゅうこさん作の完全オリジナル曲「Sweet trap or spicy bullet」を追加しました。原曲（4分17秒・BPM 170）と short ver.（1分51秒・BPM 170）の、2バージョンの曲組です。',
+      '原曲のレベルは EASY Lv.8 ／ NORMAL Lv.10 ／ HARD Lv.14 ／ EXPERT Lv.23 ／ MASTER Lv.30 ／ HELL Lv.39 です。',
+      '原曲のノーツ数は 492 ／ 573 ／ 802 ／ 904 ／ 1030 ／ 1030 です。',
+      'short ver. のレベルは EASY Lv.8 ／ NORMAL Lv.10 ／ HARD Lv.15 ／ EXPERT Lv.22 ／ MASTER Lv.32 ／ HELL Lv.39 です。',
+      'short ver. のノーツ数は 190 ／ 228 ／ 317 ／ 346 ／ 404 ／ 418 です。',
+      'サビに向けてだんだん盛り上がっていく譜面です。short ver. は原曲の前半と同じ譜面なので、short ver. で覚えた所は原曲でもそのまま活かせます。',
+      'この曲はビートP500で買えます。買うと原曲と short ver. の両方で遊べます。曲選びの「🔒 500P」か、ビートP交換所の「曲」から買えます。',
+    ],
+    assistantNotice:{ id:'update_notice_sweet_trap_v1', type:'content' },
+  },
   {
     date: "2026-12-07 00:08", type:'update', group:'success', status:'new',
     title:'技の評価が細かくなり、技ごとの癖が強くなりました',
