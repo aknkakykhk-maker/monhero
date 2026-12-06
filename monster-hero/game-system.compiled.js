@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 3eec2a4933b5499d
+// source-sha256: 55eb1b74795b3004
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -6438,6 +6438,20 @@ const BGM_TRACKS = [{
   gain: 1,
   loop: true
 }, {
+  id: 'melo_sweet_trap',
+  name: 'Sweet trap or spicy bullet',
+  creator: 'きゅうこ',
+  src: 'audio/bgm-sweet-trap.mp3',
+  gain: 1,
+  loop: true
+}, {
+  id: 'melo_sweet_trap_short',
+  name: 'Sweet trap or spicy bullet short ver.',
+  creator: 'きゅうこ',
+  src: 'audio/bgm-sweet-trap-short.mp3',
+  gain: 1,
+  loop: true
+}, {
   id: 'melo_emerald_rush',
   name: 'Emerald Rush',
   creator: 'オリジナル',
@@ -8878,6 +8892,8 @@ const Audio_ = (() => {
     "audio/bgm-six-eternel.mp3": "e26412179f3a",
     "audio/bgm-sparkling-pink-overture.mp3": "6e474b21b5d9",
     "audio/bgm-stay-with-me-short.mp3": "d836a069998d",
+    "audio/bgm-sweet-trap-short.mp3": "f5c6c2092219",
+    "audio/bgm-sweet-trap.mp3": "2cee023e3469",
     "audio/bgm-the-city-beneath-the-comets.mp3": "900fda0dc05e",
     "audio/bgm-three-y-three-s.mp3": "904d75645164",
     "audio/bgm-thunderbolt.mp3": "83edd9692808",
@@ -60367,6 +60383,7 @@ const RHYTHM_ASSIST_SESSION_SOLO_LINES = Object.freeze({
     'listen:saudade': [['excited', '2:44からいちばん強いところが続くの！ ずっとアガるよ♪']],
     'listen:seasons_of_a_little_plaza': [['excited', '1:47からのサビ、いちばん強いのが長く続くぢゃん！ テンション上がるよ♪']],
     'listen:sparkling_pink_overture': [['excited', '0:07からいちばん盛り上がるの！ ずっとキラキラなのー♪']],
+    'listen:sweet_trap': [['excited', '0:33でいきなりいちばん強いとこ来る！ 3:27からのラストもアガりっぱなしでまぢ最高ぢゃん♪']],
     'listen:three_y_three_s': [['excited', '0:36でいちばん強いとこ来る！ 0:46までずっとアガりっぱなしぢゃん♪']],
     'listen:thunderbolt': [['excited', '0:10でいきなりいちばん強いとこ来る！ 1:55のラストもアゲっぱなしぢゃん♪']],
     'listen:only_my_railgun': [['excited', '0:52からずっとサビで盛り上がるの、テンション上がるぢゃん♪']],
@@ -60476,6 +60493,7 @@ const RHYTHM_ASSIST_SESSION_SOLO_LINES = Object.freeze({
     'listen:saudade': [['normal', '0:46の静かなところ、すーっと入ってきてすてきでつ']],
     'listen:seasons_of_a_little_plaza': [['normal', '0:24の静かなところ、音がすっと引いて、とてもきれいです♪']],
     'listen:sparkling_pink_overture': [['normal', '1:12の静かなところ、ひと息ついてまた走り出す感じでつ']],
+    'listen:sweet_trap': [['normal', '1:24から静かになる所があって、そこから1:49へ少しずつ戻っていく流れがきれいです']],
     'listen:three_y_three_s': [['normal', '1:08からの静かな所、張りつめた空気がきれいです']],
     'listen:thunderbolt': [['normal', '1:07から静かな所が続いて、1:27から強めに戻ってきます。嵐の前の間がきれいです']],
     'listen:only_my_railgun': [['normal', '0:25のところで1度静かになるのが、きれいでつね']],
@@ -60585,6 +60603,7 @@ const RHYTHM_ASSIST_SESSION_SOLO_LINES = Object.freeze({
     'listen:saudade': [['excited', '1:00で強めに入って、2:44でいちばん強くなるよ♡']],
     'listen:seasons_of_a_little_plaza': [['excited', '1:31でいちばん強くなって、1:47からまたサビ！！ ももはここが大好き♡']],
     'listen:sparkling_pink_overture': [['excited', '0:11と0:33がいちばん強いよ♡ ずっと最高潮だよ♡']],
+    'listen:sweet_trap': [['excited', '3:00でまたいちばん強くなって、3:27からもう一回！ ももも最後まで全力だよ♡']],
     'listen:three_y_three_s': [['excited', '0:36も0:46もいちばん強い！ ももはここで一気にいくよ♡']],
     'listen:thunderbolt': [['excited', '0:10も1:55もいちばん強い！ ももはそこで全力でいくよ♡']],
     'listen:only_my_railgun': [['excited', 'サビは0:52から最後まで！！ ももが1番かわいく踊れるとこw']],
@@ -60694,6 +60713,7 @@ const RHYTHM_ASSIST_SESSION_SOLO_LINES = Object.freeze({
     'listen:saudade': [['happy', 'BPM120でちょうどいいぞ。強く打つ音が多くて元気が出るな']],
     'listen:seasons_of_a_little_plaza': [['happy', '0:00は静かでも0:47から強めになるぞ。旅立ちの合図みたいだな']],
     'listen:sparkling_pink_overture': [['happy', 'BPM212の全力ダッシュだな。2分ちょっとで駆け抜けるぞ']],
+    'listen:sweet_trap': [['normal', '4分18秒の長い道のりだ。いちばん強い山が何度も来る、息を整える所を覚えておけよ']],
     'listen:three_y_three_s': [['normal', '2分ちょっとの短い戦いだな。BPM191で一気に駆け抜けるからな']],
     'listen:thunderbolt': [['normal', '2分ちょっとの決戦だな。BPM188で強い打ちが続くから、手を止めるなよ']],
     'listen:only_my_railgun': [['happy', '出だしからいきなり強めでくるからな。最初から冒険が始まってる感じだ']],
@@ -60803,6 +60823,7 @@ const RHYTHM_ASSIST_SESSION_SOLO_LINES = Object.freeze({
     'listen:saudade': [['happy', '4:10で静かに終わるの、余韻があっていいよね笑']],
     'listen:seasons_of_a_little_plaza': [['happy', '2:26で静かに終わるの、締めがきれいだね笑']],
     'listen:sparkling_pink_overture': [['happy', '2分ちょっとなのに強い音が多いね笑 あっという間だよ']],
+    'listen:sweet_trap': [['happy', '3:54で静かになって終わるの、余韻があっていい締めだよね笑']],
     'listen:three_y_three_s': [['happy', '1:39から強めで押し切って、1:59で静かに締めるのいいよね笑']],
     'listen:thunderbolt': [['happy', '1:55からのいちばん強いとこで押し切って、2:00でスッと静かに終わるの、締めがかっこいいよね笑']],
     'listen:only_my_railgun': [['happy', '1:22からもう1回いちばん強くなって、そのまま締めるのが最高笑']],
@@ -60912,6 +60933,7 @@ const RHYTHM_ASSIST_SESSION_SOLO_LINES = Object.freeze({
     'listen:saudade': [['happy', '1:40で1回落として、2:04からまた上げるのがいいんだよね〜']],
     'listen:seasons_of_a_little_plaza': [['happy', '1:37で1度静かにしてから1:47のサビ、ためが効いてるんだよね〜']],
     'listen:sparkling_pink_overture': [['happy', '0:07〜1:02の長いサビが続くのがいいんだよね〜']],
+    'listen:sweet_trap': [['happy', '0:33で一回上げて、1:24で落として、3:00からまた上げる。山を何回も作る構成なんだよね〜']],
     'listen:three_y_three_s': [['happy', '1:08でいったん静かに落として、1:39でまた上げる。構成が効いてるんだよね〜']],
     'listen:thunderbolt': [['happy', '1:07で一回静かにして、1:27で強めに戻す。溜めの置き方がうまいんだよね〜']],
     'listen:only_my_railgun': [['normal', '強め→静か→サビ、の3段なんだよねぇ。短いのに組み立てがきれい']],
@@ -61021,6 +61043,7 @@ const RHYTHM_ASSIST_SESSION_SOLO_LINES = Object.freeze({
     'listen:saudade': [['normal', 'BPM120です。強く打つ音が48%・・・！ 力強いです']],
     'listen:seasons_of_a_little_plaza': [['normal', 'BPM170です。強い音36%に軽い音1%、芯のある音の配分です']],
     'listen:sparkling_pink_overture': [['normal', 'BPM212です。強く打つ音が51%・・・！ ぎっしり詰まった音です']],
+    'listen:sweet_trap': [['normal', 'BPM170、強い音26%・軽い音5%。強打の山を何度も越える配分だぜ・・・！']],
     'listen:three_y_three_s': [['normal', 'BPM191、強い音29%・軽い音3%。速さで押す配分だぜ・・・！']],
     'listen:thunderbolt': [['normal', 'BPM188、強い音41%・軽い音1%。ほぼ全部が強打の配分だぜ・・・！']],
     'listen:only_my_railgun': [['excited', 'BPM143で325ノーツ。1:30しかないのに、Lv.29は手ごわいですね・・・！']],
@@ -61130,6 +61153,7 @@ const RHYTHM_ASSIST_SESSION_SOLO_LINES = Object.freeze({
     'listen:saudade': [['normal', '1:40で少し静かになるから、ひと息つけるね']],
     'listen:seasons_of_a_little_plaza': [['normal', '0:00と0:24の静かな所は落ち着くね。息を整えてから行けるかな']],
     'listen:sparkling_pink_overture': [['normal', '1:12のところは静かだから、ちょっと息が整うね']],
+    'listen:sweet_trap': [['normal', '1:24から2:22までの静かめな所で指を休めて、3:00からの山に備えようかな']],
     'listen:three_y_three_s': [['normal', '1:08から1:34の静かな所でひと息。そこで指を整えようかな']],
     'listen:thunderbolt': [['normal', '1:07から1:27の静かな所でひと息。そこで指を整えて後半に備えようかな']],
     'listen:only_my_railgun': [['happy', '0:25からの静かな所で、ひと息つけるのがいいね']],
@@ -68872,7 +68896,8 @@ const RHYTHM_SONG_PRICES = Object.freeze({
   reason: 500,
   nnrt: 500,
   thunderbolt: 500,
-  almagest: 500
+  almagest: 500,
+  sweet_trap: 500
 });
 const RHYTHM_SONG_BUNDLE_OWNER = Object.freeze({
   departure_short: 'departure',
@@ -68890,7 +68915,8 @@ const RHYTHM_SONG_BUNDLE_OWNER = Object.freeze({
   dear_santa_short: 'dear_santa',
   winter_fall_short: 'winter_fall',
   glass_crown_short: 'glass_crown',
-  reason_short: 'reason'
+  reason_short: 'reason',
+  sweet_trap_short: 'sweet_trap'
 });
 const rhythmSongOwnerId = songId => {
   const id = String(songId || '');

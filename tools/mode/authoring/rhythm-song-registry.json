@@ -2438,6 +2438,36 @@
    "sustainScale": {
     "EXPERT": 0.85
    }
+  },
+  "sweet_trap": {
+   "flowPlacement": true,
+   "audio": "monster-hero/audio/bgm-sweet-trap.mp3",
+   "chartRevision": 44,
+   "audioSha256": "2cee023e34692e414bb740b0f62d28bdc805afdeb1443b0661f71afc217c524b",
+   "durationMs": 257646,
+   "analyzedTiming": {
+    "bpm": 170,
+    "beatZeroMs": 2072.6,
+    "beatsPerBar": 4,
+    "subdivisionsPerBeat": 4,
+    "source": "command"
+   },
+   "energySpread": "strong"
+  },
+  "sweet_trap_short": {
+   "flowPlacement": true,
+   "audio": "monster-hero/audio/bgm-sweet-trap-short.mp3",
+   "chartRevision": 44,
+   "audioSha256": "f5c6c20922197c9f7a0af2319f990309175d008c68a77d4ab2c5ec6e11d9461e",
+   "durationMs": 111438,
+   "analyzedTiming": {
+    "bpm": 170,
+    "beatZeroMs": 2072.6,
+    "beatsPerBar": 4,
+    "subdivisionsPerBeat": 4,
+    "source": "command"
+   },
+   "energySpread": "strong"
   }
  }
 }

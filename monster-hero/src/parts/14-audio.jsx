@@ -268,6 +268,8 @@ const Audio_ = (() => {
     "audio/bgm-six-eternel.mp3": "e26412179f3a",
     "audio/bgm-sparkling-pink-overture.mp3": "6e474b21b5d9",
     "audio/bgm-stay-with-me-short.mp3": "d836a069998d",
+    "audio/bgm-sweet-trap-short.mp3": "f5c6c2092219",
+    "audio/bgm-sweet-trap.mp3": "2cee023e3469",
     "audio/bgm-the-city-beneath-the-comets.mp3": "900fda0dc05e",
     "audio/bgm-three-y-three-s.mp3": "904d75645164",
     "audio/bgm-thunderbolt.mp3": "83edd9692808",

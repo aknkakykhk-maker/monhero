@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "id": "0b2a0cb94360",
-  "packs": {"beat":{"bytes":371550751,"count":272},"battle":{"bytes":430864737,"count":2237},"card":{"bytes":38085297,"count":1046},"all":{"bytes":840500785,"count":3555},"core":{"bytes":31078246,"count":25}},
+  "id": "9fdc6fd8af64",
+  "packs": {"beat":{"bytes":377967680,"count":276},"battle":{"bytes":430864737,"count":2237},"card":{"bytes":38085297,"count":1046},"all":{"bytes":846917714,"count":3559},"core":{"bytes":31221171,"count":25}},
   "files": {
     "audio/bgm-4u-hitasura.mp3": {"v":"f4fb42472438","size":1446380,"pack":"beat"},
     "audio/bgm-against-my-own-shadow.mp3": {"v":"b43d691d4773","size":2833344,"pack":"beat"},
@@ -131,6 +131,8 @@
     "audio/bgm-six-eternel.mp3": {"v":"e26412179f3a","size":3709152,"pack":"battle"},
     "audio/bgm-sparkling-pink-overture.mp3": {"v":"6e474b21b5d9","size":2986560,"pack":"beat"},
     "audio/bgm-stay-with-me-short.mp3": {"v":"d836a069998d","size":2825822,"pack":"beat"},
+    "audio/bgm-sweet-trap-short.mp3": {"v":"f5c6c2092219","size":1783013,"pack":"beat"},
+    "audio/bgm-sweet-trap.mp3": {"v":"2cee023e3469","size":4122331,"pack":"beat"},
     "audio/bgm-the-city-beneath-the-comets.mp3": {"v":"900fda0dc05e","size":1920240,"pack":"beat"},
     "audio/bgm-three-y-three-s.mp3": {"v":"904d75645164","size":3000384,"pack":"beat"},
     "audio/bgm-thunderbolt.mp3": {"v":"83edd9692808","size":4958040,"pack":"beat"},
@@ -2927,6 +2929,7 @@
     "images/song-art-thumbs/six-eternel.jpg": {"v":"049a787c176a","size":10391,"pack":"beat"},
     "images/song-art-thumbs/sparkling-pink-overture.jpg": {"v":"84d8d8dc37f1","size":15627,"pack":"beat"},
     "images/song-art-thumbs/stay-with-me.jpg": {"v":"46c3e650e86a","size":13748,"pack":"beat"},
+    "images/song-art-thumbs/sweet-trap.jpg": {"v":"142389e17a6a","size":11151,"pack":"beat"},
     "images/song-art-thumbs/the-city-beneath-the-comets.jpg": {"v":"e33fc55a91f9","size":12931,"pack":"beat"},
     "images/song-art-thumbs/three-y-three-s.jpg": {"v":"0b2a1cc19002","size":16082,"pack":"beat"},
     "images/song-art-thumbs/thunderbolt.jpg": {"v":"97494f4a808e","size":18612,"pack":"beat"},
@@ -3008,6 +3011,7 @@
     "images/song-art/six-eternel.jpg": {"v":"25486603b6de","size":44196,"pack":"beat"},
     "images/song-art/sparkling-pink-overture.jpg": {"v":"576a7a4f19e6","size":73524,"pack":"beat"},
     "images/song-art/stay-with-me.jpg": {"v":"0a8784f80cf1","size":80845,"pack":"beat"},
+    "images/song-art/sweet-trap.jpg": {"v":"0eee957c9cd3","size":500434,"pack":"beat"},
     "images/song-art/the-city-beneath-the-comets.jpg": {"v":"8fd08d30ea81","size":59752,"pack":"beat"},
     "images/song-art/three-y-three-s.jpg": {"v":"e96c2ac7e163","size":668737,"pack":"beat"},
     "images/song-art/thunderbolt.jpg": {"v":"4cb2348d659a","size":878904,"pack":"beat"},
@@ -3560,7 +3564,7 @@
     "images/ui/breakthrough-rainbow-star.PNG": {"v":"c0e9259703a7","size":199081,"pack":"battle"},
     "vendor/react.production.min.js": {"v":"18","size":10751,"pack":"core"},
     "vendor/react-dom.production.min.js": {"v":"18","size":131835,"pack":"core"},
-    "tailwind.css": {"v":"0e4dc37d1235","size":321882,"pack":"core"},
+    "tailwind.css": {"v":"3c84acb7d1ab","size":321882,"pack":"core"},
     "data/images/images-ally.js": {"v":"7fcc9331d4b6","size":92225,"pack":"core"},
     "data/images/images-enemy.js": {"v":"fc6148828d29","size":4003,"pack":"core"},
     "data/ally-monsters.js": {"v":"6737b7dced48","size":60894,"pack":"core"},
@@ -3568,7 +3572,7 @@
     "data/breeder.js": {"v":"a89f2825a74a","size":161089,"pack":"core"},
     "data/enemy-monsters.js": {"v":"6811f59c3732","size":7879,"pack":"core"},
     "data/skills.js": {"v":"06be9af9b367","size":4375,"pack":"core"},
-    "data/rhythm-mode.js": {"v":"74fd7fa3f1fb","size":7936610,"pack":"core"},
+    "data/rhythm-mode.js": {"v":"a52c1e7bef60","size":8077854,"pack":"core"},
     "data/rhythm-lane-svg.js": {"v":"2c49090a007d","size":13321,"pack":"core"},
     "data/rhythm-geometry-calibration.js": {"v":"02534cca12f6","size":15552,"pack":"core"},
     "data/rhythm-result-replay-remount.js": {"v":"381554180360","size":5743,"pack":"core"},
@@ -3582,6 +3586,6 @@
     "data/assistant-masmon-techs.js": {"v":"353cf73676a6","size":113841,"pack":"core"},
     "data/assistant-life-rel-talks.js": {"v":"cde51ded5428","size":225977,"pack":"core"},
     "data/success-sounds.js": {"v":"9692dd51493a","size":19367,"pack":"core"},
-    "game-system.compiled.js": {"v":"381b06ba8742","size":15972669,"pack":"core"}
+    "game-system.compiled.js": {"v":"ca4e02da1a30","size":15974350,"pack":"core"}
   }
 }
