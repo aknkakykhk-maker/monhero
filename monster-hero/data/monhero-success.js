@@ -166,7 +166,8 @@
     failHpFrom: 0.5,                             // 体力が上限のこの割合を下回ると失敗が増えはじめる
     failHpTop: 0.99,                             // 体力0のときに足される失敗の率(二乗で増える = どんどん上がる)。体力0で 99%(社長 2026-11-14「上がり幅を上げて、体力0で99%」)
     saboriGuse: 0.05,                            // ようす「サボりグセ」= 失敗率の下限 +5%(台帳 2026-11-12)
-    sab: [0.04, 0.08, 0.12],                     // サボり: 甘い・溺愛・超溺愛(普通〜厳しい側では起きない)
+    sab: [0.02, 0.04, 0.06],                     // サボり: 甘い・溺愛・超溺愛(普通〜厳しい側では起きない)。r1206-025 で半分に(前は 4/8/12%)
+    greatPol: [0.02, 0.04, 0.06],                // 大成功の上乗せ: 甘い・溺愛・超溺愛(甘い側の長所・r1206-025)
     sabAmaHi: 1.2,                               // 甘え度 40〜 で少し起きやすい
     failFearHi: 0.9,                             // 恐れ度 40〜 で失敗が少し減る
     failCap: 0.99,
@@ -1081,6 +1082,7 @@
     const sabRateOf = (s, card) => { const ev = evMod(s, 'sab'); const base = s.pol >= 0 ? ev : RATE.sab[-s.pol - 1] * (num(s.ama) >= 40 ? RATE.sabAmaHi : 1) + ev; return base * (1 - cutOf(s, card, 'miharu')); }; // ev = 出来事の 💤ねぼけ
     const greatRateOf = (s, card) => {
       let g = RATE.great + (loyalOf(s) >= 80 ? RATE.greatLoyal80 : 0) + (s.hirameki ? 0.10 : 0) + evMod(s, 'great');
+      if (num(s.pol) < 0) g += RATE.greatPol[clamp(-Math.round(num(s.pol)), 1, 3) - 1]; // 甘い側は大成功しやすい(r1206-025)
       if (card) g += withSum(s, card, 'hirameki') / 100;
       if (card) g += dscTech(s, 'hit') * DSC_TECH.hit.great; // あつの弟子の技「狙いすまし」 // 上限はアシストの表の CAP(いまは無し)
       if (card) {
