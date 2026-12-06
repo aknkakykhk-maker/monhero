@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 312809c24e1f5326
+// source-sha256: 894f40ed8ec68287
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -193529,7 +193529,7 @@ const XmasNovelScreen = ({
         on: () => setMode('endings')
       }, typeof XmasNovelMap === 'function' ? {
         key: 'map',
-        label: '見取り図',
+        label: '分岐図',
         attr: {
           'data-xmas-novel-map-open': ''
         },
@@ -194081,12 +194081,12 @@ const XmasNovelScreen = ({
     className: "mh-nv-btn tool",
     "data-xmas-novel-open-map": true,
     onClick: () => setSheet('map'),
-    "aria-label": "地図"
+    "aria-label": "分岐図"
   }, React.createElement(XmasNovelIcon, {
     d: XMAS_NOVEL_ICONS.map
   }), React.createElement("span", {
     className: "lbl"
-  }, "地図")), volBtn), guide && React.createElement("span", {
+  }, "分岐図")), volBtn), guide && React.createElement("span", {
     "data-xmas-novel-guide-on": true,
     className: "rounded px-1.5 text-[11px] font-black leading-[20px]",
     style: {
@@ -194121,7 +194121,7 @@ const XmasNovelScreen = ({
     className: "mh-nv-serif mh-nv-gold mb-2 text-[16px] font-black"
   }, xmasNovelWrap('この道は、案内から外れます')), React.createElement("p", {
     className: "mh-nv-plain mb-3 text-[12px] leading-relaxed text-slate-200"
-  }, xmasNovelWrap('選ぶと、ここから先の案内はなくなります。支払いずみの頁は、見取り図からまた案内つきで読み直せます。')), React.createElement("button", {
+  }, xmasNovelWrap('選ぶと、ここから先の案内はなくなります。支払いずみの頁は、分岐図からまた案内つきで読み直せます。')), React.createElement("button", {
     type: "button",
     className: "mh-nv-btn wide",
     "data-xmas-novel-guide-off-go": true,
@@ -194284,7 +194284,7 @@ const XmasNovelScreen = ({
       className: "mh-nv-serif mh-nv-gold mt-3 text-[13px] font-black",
       "data-xmas-novel-past-open": true,
       style: JA_LABEL_STYLE
-    }, jaWrap('過去編「12年前の聖夜」が、「見取り図」から読めるようになりました')), React.createElement("div", {
+    }, jaWrap('過去編「12年前の聖夜」が、「分岐図」から読めるようになりました')), React.createElement("div", {
       className: "mt-5 space-y-2"
     }, card.retry && React.createElement("button", {
       type: "button",
@@ -196523,7 +196523,7 @@ const XmasNovelMap = ({
     className: "mh-nvm-ttl"
   }, React.createElement("h2", {
     className: "mh-nv-serif"
-  }, "見取り図"), React.createElement("div", {
+  }, "分岐図"), React.createElement("div", {
     className: "mh-nvm-ends",
     "data-xmas-novel-map-count": true
   }, "綴じた結末 ", seenCount, "/", model.endTotal), React.createElement("button", {
@@ -196629,7 +196629,7 @@ const XmasNovelMap = ({
     onClick: () => setPick(null)
   }, "やめる"), React.createElement("div", {
     className: "mt-2 text-[13px] font-bold leading-relaxed text-amber-100"
-  }, "いまの続きは残ります。地図の「読み直す前の続きへ戻る」で、いつでも戻れます。"))));
+  }, "いまの続きは残ります。分岐図の「読み直す前の続きへ戻る」で、いつでも戻れます。"))));
 };
 const XMAS_NOVEL_GUIDE_KEY = 'mh_xmas_novel_guide_v1';
 const XMAS_NOVEL_GUIDE_PRICE = 5000;
@@ -198711,7 +198711,7 @@ const XmasNovelEndShelf = ({
   }, "閉じる")) : React.createElement(React.Fragment, null, splitBlock(pick.e.id), jump ? React.createElement("div", {
     className: "fork",
     "data-xmas-novel-ending-fork": true
-  }, React.createElement("b", null, xmasNovelWrap(xmasNovelEndsForkText(script, jump.node))), React.createElement("small", null, xmasNovelWrap('この結末へ分かれる直前から読み直します。手がかり帳・登場人物パネルはその時のまま。いまの続きは残り、見取り図の「読み直す前の続きへ戻る」で戻れます'))) : React.createElement("div", {
+  }, React.createElement("b", null, xmasNovelWrap(xmasNovelEndsForkText(script, jump.node))), React.createElement("small", null, xmasNovelWrap('この結末へ分かれる直前から読み直します。手がかり帳・登場人物パネルはその時のまま。いまの続きは残り、分岐図の「読み直す前の続きへ戻る」で戻れます'))) : React.createElement("div", {
     className: "fork"
   }, React.createElement("small", null, xmasNovelWrap('この結末へ分かれる所の記録が、まだありません。もう一度その分かれ道を通ると、ここから飛べるようになります'))), jump && React.createElement("button", {
     type: "button",
@@ -198751,7 +198751,7 @@ const XmasNovelEndShelf = ({
   }, "結末だけ見返す"), canBranch && React.createElement("div", {
     className: "fork",
     "data-xmas-novel-replay-note": true
-  }, React.createElement("small", null, xmasNovelWrap('見返しは読み返すだけです。この結末へ続く選択だけを選べます。続きの場所・見取り図・綴じた結末の記録は変わりません'))), React.createElement("button", {
+  }, React.createElement("small", null, xmasNovelWrap('見返しは読み返すだけです。この結末へ続く選択だけを選べます。続きの場所・分岐図・綴じた結末の記録は変わりません'))), React.createElement("button", {
     type: "button",
     className: "mh-nve-btn",
     "data-lite": "",
@@ -344453,7 +344453,7 @@ function MonsterHeroGame() {
     setGameState(assistantChosen ? 'PROFILE' : 'ASSISTANT_SELECT');
   }, [bootPhase, gameState, onboarded, onboardingPreview, assistantChosen]);
   useEffect(() => {
-    if (bootPhase !== 'GAME' || gameState !== 'HOME' || !dataLoaded || !onboarded || tutorialStep != null || battleTutorialGuideCheckedRef.current) return;
+    if (bootPhase !== 'GAME' || gameState !== 'HOME' || !dataLoaded || !onboarded || tutorialStep != null || xmasNovelOpen || battleTutorialGuideCheckedRef.current) return;
     battleTutorialGuideCheckedRef.current = true;
     let cancelled = false;
     (async () => {
@@ -344466,6 +344466,10 @@ function MonsterHeroGame() {
         setBattleGuideChecked(true);
         return;
       }
+      if (typeof xmasNovelPresence !== 'undefined' && xmasNovelPresence.open) {
+        battleTutorialGuideCheckedRef.current = false;
+        return;
+      }
       await storeSet(BATTLE_TUTORIAL_GUIDE_SHOWN_KEY, true, false);
       if (!cancelled) {
         setTutorialKind('battleGuide');
@@ -344476,13 +344480,13 @@ function MonsterHeroGame() {
     return () => {
       cancelled = true;
     };
-  }, [bootPhase, gameState, dataLoaded, onboarded, tutorialStep]);
+  }, [bootPhase, gameState, dataLoaded, onboarded, tutorialStep, xmasNovelOpen]);
   const realBattlePlayedRef = useRef(false);
   useEffect(() => {
     if (runStage === 'BATTLE' && !debugBattleRef.current && battleTutorialStep == null) realBattlePlayedRef.current = true;
   }, [runStage, battleTutorialStep]);
   useEffect(() => {
-    if (bootPhase !== 'GAME' || gameState !== 'HOME' || runStage !== null || !realBattlePlayedRef.current || tutorialStep != null || battleTutorialStep != null) return;
+    if (bootPhase !== 'GAME' || gameState !== 'HOME' || runStage !== null || !realBattlePlayedRef.current || tutorialStep != null || battleTutorialStep != null || xmasNovelOpen) return;
     realBattlePlayedRef.current = false;
     let cancelled = false;
     (async () => {
@@ -344504,7 +344508,7 @@ function MonsterHeroGame() {
     return () => {
       cancelled = true;
     };
-  }, [bootPhase, gameState, runStage, tutorialStep, battleTutorialStep]);
+  }, [bootPhase, gameState, runStage, tutorialStep, battleTutorialStep, xmasNovelOpen]);
   const [battleSelectHint, setBattleSelectHint] = useState(null);
   useEffect(() => {
     const key = gameState === 'BATTLE_SYSTEM_SELECT' ? 'system' : gameState === 'BATTLE_MODE_SELECT' ? 'mode' : gameState === 'BATTLE_DIFFICULTY_SELECT' ? 'difficulty' : null;
@@ -344534,7 +344538,7 @@ function MonsterHeroGame() {
     };
   }, [gameState, battleTutorialStep]);
   useEffect(() => {
-    if (bootPhase !== 'GAME' || gameState !== 'HOME' || !dataLoaded || !onboarded || tutorialStep != null || updateGuideQueue.length > 0 || updateNoticeVisible || loginBonusPopup || levelCapCompensation || inheritedUniqueCompensation || dailyMasuAdvice || eventReplay || dailyMasuAdviceCheckedRef.current) return;
+    if (bootPhase !== 'GAME' || gameState !== 'HOME' || !dataLoaded || !onboarded || tutorialStep != null || updateGuideQueue.length > 0 || updateNoticeVisible || loginBonusPopup || levelCapCompensation || inheritedUniqueCompensation || dailyMasuAdvice || eventReplay || xmasNovelOpen || dailyMasuAdviceCheckedRef.current) return;
     dailyMasuAdviceCheckedRef.current = true;
     let cancelled = false;
     (async () => {
@@ -344557,7 +344561,7 @@ function MonsterHeroGame() {
     return () => {
       cancelled = true;
     };
-  }, [bootPhase, gameState, dataLoaded, onboarded, tutorialStep, updateGuideQueue.length, updateNoticeVisible, loginBonusPopup, levelCapCompensation, inheritedUniqueCompensation, dailyMasuAdvice, eventReplay, masuMons.length]);
+  }, [bootPhase, gameState, dataLoaded, onboarded, tutorialStep, updateGuideQueue.length, updateNoticeVisible, loginBonusPopup, levelCapCompensation, inheritedUniqueCompensation, dailyMasuAdvice, eventReplay, xmasNovelOpen, masuMons.length]);
   const openBattleSystem = systemId => {
     const system = BATTLE_SYSTEMS.find(s => s.id === systemId) || BATTLE_SYSTEMS[0];
     if (battleSystemComingSoon(system.id, {
@@ -367749,6 +367753,7 @@ function MonsterHeroGame() {
         }, React.createElement("span", null, "閉じる"))));
       })());
     })(), dailyMasuAdvice && (() => {
+      if (xmasNovelOpen) return null;
       const who = activeAssistant;
       const lines = assistantSceneLinesFor(dailyMasuAdvice.shortcut === false ? 'dailyMasuAdviceBasic' : 'dailyMasuAdvice');
       const eligible = dailyMasuAdvice.eligible !== false;
@@ -368213,7 +368218,7 @@ function MonsterHeroGame() {
       style: {
         backgroundColor: activeAssistant.accent
       }
-    }, "分かった！"))), tutorialStep != null && (() => {
+    }, "分かった！"))), tutorialStep != null && !xmasNovelOpen && (() => {
       const intro = tutorialKind === 'intro';
       const battleMore = tutorialKind === 'battleMore';
       const battleGuide = tutorialKind === 'battleGuide';
