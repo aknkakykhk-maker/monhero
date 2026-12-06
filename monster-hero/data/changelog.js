@@ -34,6 +34,16 @@
 //   ・作っている途中の調整・内部の作り直し・見たこともない不具合の修正 → dev:true も付ける
 // 迷ったら「公開初日に遊ぶ人がこれを読んで意味が分かるか」で決める。
 const CHANGELOG = [
+  // 終わったイベントのお話を誰でも読めるようにした(2026-12-07 台帳 r1206-031 追記2・社長「終わったら誰でも」)
+  {
+    date: "2026-12-07 07:20", type:'update', group:'battle', status:'new',
+    title:'終わったイベントのお話を、見ていなくても読めるようになりました',
+    items:[
+      'プロフィールの「思い出」にあるイベント回想で、期間が終わったイベントのお話は、本編で見ていなくても読めるようになりました。',
+      '開催中のイベントのお話は、これまでどおり、見たあとから読めます。',
+      '「見たお話」の数は、本編で見た分だけです。',
+    ],
+  },
   // 神殿の儀式の画面の背景を祭壇だけの絵に(2026-12-06 社長「背景これはあってる？」→「祭壇だけの背景に」・台帳 r1206-030 追記2・追跡表 r1207-003)。数字・遊び方は変えていない
   {
     date: "2026-12-07 07:05", type:'update', group:'ui', status:'new',
@@ -46,11 +56,11 @@ const CHANGELOG = [
   },
   // 新曲「Sweet trap or spicy bullet」(2026-12-06 社長・きゅうこ作の完全オリジナル曲。難易度は社長の選択「このまま」・Aメロは間引く。ビートP500)
   {
-    date: "2026-12-07 01:02", type:'content', group:'rhythm', status:'new',
+    date: "2026-12-07 01:02", seenAliases:['content-1a8s2r8'], type:'content', group:'rhythm', status:'new',
     title:'新曲「Sweet trap or spicy bullet」を追加しました',
     image:'images/song-art/sweet-trap.jpg?v=0eee957c9cd3',
     items:[
-      'モンヒロビートに、きゅうこさん作の完全オリジナル曲「Sweet trap or spicy bullet」を追加しました。原曲（4分17秒・BPM 170）と short ver.（1分51秒・BPM 170）の、2バージョンの曲組です。',
+      'モンヒロビートに、きゅうこさん作の完全オリジナル曲「Sweet trap or spicy bullet」を追加しました。原曲（4分18秒・BPM 170）と short ver.（1分51秒・BPM 170）の、2バージョンの曲組です。',
       '原曲のレベルは EASY Lv.8 ／ NORMAL Lv.10 ／ HARD Lv.14 ／ EXPERT Lv.23 ／ MASTER Lv.30 ／ HELL Lv.39 です。',
       '原曲のノーツ数は 492 ／ 573 ／ 802 ／ 904 ／ 1030 ／ 1030 です。',
       'short ver. のレベルは EASY Lv.8 ／ NORMAL Lv.10 ／ HARD Lv.15 ／ EXPERT Lv.22 ／ MASTER Lv.32 ／ HELL Lv.39 です。',

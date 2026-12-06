@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 33e1296cdd78c12b
+// source-sha256: 3047f0e9e678afac
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -702,6 +702,16 @@ const EVENT_REPLAY_RELEASE_FLAGS = Object.freeze({
   }
 });
 const eventReplayReleased = event => !event?.releaseFlag || EVENT_REPLAY_RELEASE_FLAGS[event.releaseFlag] === true;
+const EVENT_REPLAY_END_AT = [[/^raid_jack_/, '2026-11-01T04:00:00+09:00'], [/^(xmas_story_|raid_xmas_)/, '2026-12-31T04:00:00+09:00'], [/^symphony_2026_09_17/, '2026-09-21T04:00:00+09:00'], [/^monbeat_cup_2026_09/, '2026-09-14T05:00:00+09:00']];
+const eventReplayEnded = (event, now = Date.now()) => {
+  try {
+    const id = String(event?.id || '');
+    const hit = EVENT_REPLAY_END_AT.find(([re]) => re.test(id));
+    return !!hit && now >= Date.parse(hit[1]);
+  } catch (e) {
+    return false;
+  }
+};
 const eventReplayDateMs = event => {
   const m = /^(\d{4})-(\d{2})-(\d{2})(?: (\d{2}):(\d{2}))?$/.exec(typeof event?.date === 'string' ? event.date : '');
   if (!m) return null;
@@ -341471,6 +341481,7 @@ function MonsterHeroGame() {
     symphonyEventSeen: Array.isArray(rhythmEventStorySeen) && rhythmEventStorySeen.includes(SYMPHONY_STORY_ID)
   };
   const isEventReplayUnlocked = event => !!(event && event.alwaysUnlocked) || !!EVENT_REPLAY_UNLOCK_FLAGS[event && event.unlockedKey];
+  const isEventReplayOpenable = event => isEventReplayUnlocked(event) || eventReplayEnded(event);
   const chooseAssistant = useCallback(id => {
     const next = normalizeAssistantId(id);
     if (typeof assistantPeerGainSwitch === 'function') assistantPeerGainSwitch(selectedAssistantIdRef.current, next);
@@ -366802,7 +366813,7 @@ function MonsterHeroGame() {
           "data-event-replay-area": area.id,
           className: "pt-1 text-[11px] font-black text-sky-200 [@media(max-height:500px)]:col-span-2"
         }, area.label) : null;
-        const unlocked = isEventReplayUnlocked(event);
+        const unlocked = isEventReplayOpenable(event);
         const date = eventReplayDateText(event);
         const info = EVENT_REPLAY_SONG_STORIES[event.id];
         const song = activeGenre.id === 'song' && info && typeof RHYTHM_SONGS !== 'undefined' ? RHYTHM_SONGS.find(x => x && x.songId === info.songId) : null;
@@ -366912,7 +366923,7 @@ function MonsterHeroGame() {
         "data-event-replay-episodes": true,
         className: "min-h-0 flex-1 overflow-y-auto mh-scroll space-y-2 mb-3 [@media(max-height:500px)]:grid [@media(max-height:500px)]:grid-cols-2 [@media(max-height:500px)]:gap-2 [@media(max-height:500px)]:space-y-0 [@media(max-height:500px)]:content-start [@media(max-height:500px)]:mb-2"
       }, activeGroup.events.map(event => {
-        const eventUnlocked = isEventReplayUnlocked(event);
+        const eventUnlocked = isEventReplayOpenable(event);
         if (!eventUnlocked) {
           return React.createElement("div", {
             key: event.id,
@@ -369494,7 +369505,7 @@ function MonsterHeroGame() {
         const series = parts.serial ? allEv.filter(ev => ev.group === event.group && eventReplayReleased(ev) && storyEpisodeTitleParts(ev.title).serial && storyEpisodeTitleParts(ev.title).series === parts.series).sort((a, b) => String(a.date || '').localeCompare(String(b.date || ''))) : [];
         const nextEv = parts.serial && !parts.final ? series[series.findIndex(ev => ev.id === event.id) + 1] || null : null;
         const nextParts = nextEv ? storyEpisodeTitleParts(nextEv.title) : null;
-        const nextPlay = !!(nextEv && !eventReplay.live && !eventReplay.debug && isEventReplayUnlocked(nextEv));
+        const nextPlay = !!(nextEv && !eventReplay.live && !eventReplay.debug && isEventReplayOpenable(nextEv));
         if (nextParts && nextParts.final && series.filter(ev => storyEpisodeTitleParts(ev.title).final).length > 1) nextParts.sub = '';
         const nextAt = nextEv ? storyJstMs(nextEv.date) : NaN;
         const now = Date.now();

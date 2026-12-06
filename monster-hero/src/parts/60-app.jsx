@@ -9586,6 +9586,8 @@ function MonsterHeroGame() {
     symphonyEventSeen: Array.isArray(rhythmEventStorySeen) && rhythmEventStorySeen.includes(SYMPHONY_STORY_ID) };
   // alwaysUnlocked のイベントは、本編でまだ見ていなくても回想から見られる
   const isEventReplayUnlocked = (event) => !!(event && event.alwaysUnlocked) || !!EVENT_REPLAY_UNLOCK_FLAGS[event && event.unlockedKey];
+  // 回想を開ける(見た印がある、または期間が終わっている)。数え方(見たお話 n/m)は isEventReplayUnlocked のまま
+  const isEventReplayOpenable = (event) => isEventReplayUnlocked(event) || eventReplayEnded(event);
   // 助手を切り替える。仲良し度も呼び方も助手ごとに分けてあるので、切り替えても何も失われない
   const chooseAssistant = useCallback((id) => {
     const next = normalizeAssistantId(id);
@@ -24739,7 +24741,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
                       const area=activeGenre.id==='play'?eventReplayPlayAreaOf(event):null;
                       const prevArea=activeGenre.id==='play'&&index>0?eventReplayPlayAreaOf(activeGenre.events[index-1]):null;
                       const head=area&&(!prevArea||prevArea.id!==area.id)?<p key={`h-${event.id}`} data-event-replay-area={area.id} className="pt-1 text-[11px] font-black text-sky-200 [@media(max-height:500px)]:col-span-2">{area.label}</p>:null;
-                      const unlocked=isEventReplayUnlocked(event);
+                      const unlocked=isEventReplayOpenable(event);
                       const date=eventReplayDateText(event);
                       const info=EVENT_REPLAY_SONG_STORIES[event.id];
                       const song=activeGenre.id==='song'&&info&&typeof RHYTHM_SONGS!=='undefined'?RHYTHM_SONGS.find(x=>x&&x.songId===info.songId):null;
@@ -24787,7 +24789,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
                   <div className="shrink-0 mb-3 [@media(max-height:500px)]:mb-1.5" aria-hidden="true"/>
                   <div data-event-replay-episodes className="min-h-0 flex-1 overflow-y-auto mh-scroll space-y-2 mb-3 [@media(max-height:500px)]:grid [@media(max-height:500px)]:grid-cols-2 [@media(max-height:500px)]:gap-2 [@media(max-height:500px)]:space-y-0 [@media(max-height:500px)]:content-start [@media(max-height:500px)]:mb-2">
                     {activeGroup.events.map(event=>{
-                      const eventUnlocked=isEventReplayUnlocked(event);
+                      const eventUnlocked=isEventReplayOpenable(event);
                       if(!eventUnlocked){
                         return (
                           <div key={event.id} className="w-full min-h-[56px] rounded-2xl px-3 py-2.5 flex items-center gap-2.5 border border-white/10 bg-slate-950/60 opacity-60">
@@ -26147,7 +26149,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
               .sort((a,b)=>String(a.date||'').localeCompare(String(b.date||''))):[];
             const nextEv=parts.serial&&!parts.final?(series[series.findIndex(ev=>ev.id===event.id)+1]||null):null;
             const nextParts=nextEv?storyEpisodeTitleParts(nextEv.title):null;
-            const nextPlay=!!(nextEv&&!eventReplay.live&&!eventReplay.debug&&isEventReplayUnlocked(nextEv));
+            const nextPlay=!!(nextEv&&!eventReplay.live&&!eventReplay.debug&&isEventReplayOpenable(nextEv));
             // 次が「終章」で、結果で分かれる(終章が2つある)ときは、副題を出さない(どちらになるかを先に見せない)
             if(nextParts&&nextParts.final&&series.filter(ev=>storyEpisodeTitleParts(ev.title).final).length>1) nextParts.sub='';
             const nextAt=nextEv?storyJstMs(nextEv.date):NaN;
