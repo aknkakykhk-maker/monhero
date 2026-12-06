@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: feab1e10c16e8c03
+// generated-sha256: b4f3b318fba17bfc
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -172984,8 +172984,12 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
     }
     setGameState('BATTLE_SCORE_RANKING');
   };
-  const openModeScoreRanking = (mode, diff, backTo) => {
+  const openModeScoreRanking = (mode, rawDiff, backTo) => {
     if (!modeHasRanking(mode)) return;
+    // ★タクティクス系のランキングには通常9段階＋極限5段階しか無い。モード選びのカードは
+    //   前に遊んだ難易度(極限チャレンジの GOD など)をそのまま渡してくるので、タクティクスに
+    //   無い難易度は Normal へ寄せる(2026-12-06 TacticsProBetaGOD で画面ごと落ちた)
+    const diff = scoreRankingViewDiffFor(mode, rawDiff);
     addAssistantBond('ranking');
     setScoreRankingMode(mode);
     setScoreRankingBack(backTo);
@@ -172993,6 +172997,17 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
     loadRankings(rankingDifficultyForMode(mode, diff));
     setGameState('BATTLE_SCORE_RANKING');
   };
+  // スコアランキングの難易度キー。極限の段階はチャレンジ系では Extreme* の行、タクティクス系では Tactics* の行を読む
+  const scoreRankingKeyFor = (mode, diff) => rankingDifficultyKey(isExtremeDifficultyId(diff) && !isTacticsMode(mode)
+    ? rankingDifficultyForMode(EXTREME_MODE.id, diff)
+    : rankingDifficultyForMode(mode, diff));
+  // 画面用。作れない難易度なら null(normalizeRankingDifficulty の例外を読む側で受け止める)
+  const scoreRankingKeyOrNull = (mode, diff) => {
+    if (isTacticsMode(mode) && !TACTICS_DIFFICULTY_IDS.includes(diff)) return null;
+    try { return scoreRankingKeyFor(mode, diff); } catch { return null; }
+  };
+  // ランキングを開くときの難易度。そのモードにランキングの無い難易度は Normal へ寄せる
+  const scoreRankingViewDiffFor = (mode, diff) => scoreRankingKeyOrNull(mode, diff) ? diff : BATTLE_DEFAULT_DIFFICULTY;
   // ===== ランキングの中身(3種類) =====
   // 既存のバトル画面(BATTLE_MENU)と、新しいバトルモード選択画面のどちらからも同じものを出す。
   // 画面が増えても表示の作りが枝分かれしないよう、一覧はここにしか書かない
@@ -173019,9 +173034,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
     // ★タクティクスバトルの極限は「そのモードの中の難易度」なので、Extreme* ではなく
     //   Tactics* の行を読む(2026-09-20)。ここを直さないと、タクティクスの極限を開いたときに
     //   極限チャレンジの記録が並んでしまう
-    const keyOf = (diff) => rankingDifficultyKey(isExtremeDifficultyId(diff) && !isTacticsMode(mode)
-      ? rankingDifficultyForMode(EXTREME_MODE.id, diff)
-      : rankingDifficultyForMode(mode, diff));
+    const keyOf = (diff) => scoreRankingKeyFor(mode, diff);
     // タブに並べる難易度。チャレンジは通常9段階＋極限の段階、極限の入口からは極限だけ、
     // それ以外(プロ)は通常9段階のまま
     const rankingTabs = isExtreme
@@ -173030,8 +173043,10 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
         ? TACTICS_DIFFICULTY_IDS.map(id => [id, DIFFICULTY_SETTINGS[id] || EXTREME_DIFFICULTIES.find(setting => setting.id === id) || EXTREME_SETTING])
         : [...Object.entries(DIFFICULTY_SETTINGS),
            ...(mode === BATTLE_MODE_CHALLENGE ? PUBLIC_EXTREME_DIFFICULTIES.map(setting => [setting.id, setting]) : [])];
-    const viewKey = keyOf(rankingViewDiff);
-    const rows = localRankings[viewKey] || [], status = rankingStatus(`score:${viewKey}`);
+    // 知らない難易度(タクティクスに GOD など)が来ても画面ごと落とさない。キーを作れないときは
+    // 取りにいかず、この中で「この難易度のランキングはありません」を出す(送信側の例外はそのまま)
+    const viewKey = scoreRankingKeyOrNull(mode, rankingViewDiff);
+    const rows = viewKey ? (localRankings[viewKey] || []) : [], status = rankingStatus(`score:${viewKey}`);
     return <>
       {/* 難易度のタブ。極限チャレンジをチャレンジへ入れ込んだので、チャレンジのランキングには
           通常9段階に続けて極限の段階も並べる(2026-09-19 ユーザー指示「16段階をまとめる」)。
@@ -173043,7 +173058,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
         const extremeTab=isExtremeDifficultyId(d);
         return <button key={d} onClick={()=>{setRankingViewDiff(d);loadRankings(keyOf(d));}} className={`px-3 min-h-[30px] rounded-full text-[9px] font-black shrink-0 active:scale-95 ${on?'ring-2 ring-white':'border border-white/10'}`} style={extremeTab?{backgroundColor:extremeDifficultyTheme(d).accent,color:'#0f172a'}:difficultyStyle(st,on)} data-underworld-rank={isUnderworldDifficultyId(d)?'1':undefined}>{isUnderworldDifficultyId(d)&&<span aria-hidden="true">🛡</span>}{st.label}</button>;
       })}</div>
-      <div className="flex-1 overflow-y-auto mh-scroll space-y-1.5">{status.refreshing&&<div className="text-center text-[9px] text-indigo-300">更新中…</div>}{status.error&&status.fetched&&<div className="text-center text-[9px] text-amber-300">{status.error}</div>}{rows.map(renderScoreRankingEntry)}{rows.length===0&&(status.loading?<div className="text-center text-slate-400 py-8">Loading...</div>:status.error&&!status.fetched?rankingRetryButton(()=>loadRankings(viewKey,false,true)):rankingEmptyText)}</div>
+      <div className="flex-1 overflow-y-auto mh-scroll space-y-1.5">{status.refreshing&&<div className="text-center text-[9px] text-indigo-300">更新中…</div>}{status.error&&status.fetched&&<div className="text-center text-[9px] text-amber-300">{status.error}</div>}{rows.map(renderScoreRankingEntry)}{!viewKey?<div data-score-ranking-unknown-diff><ScreenEmpty emoji="🏆" lines={['この難易度のランキングはありません','上の難易度を選んでください']}/></div>:rows.length===0&&(status.loading?<div className="text-center text-slate-400 py-8">Loading...</div>:status.error&&!status.fetched?rankingRetryButton(()=>loadRankings(viewKey,false,true)):rankingEmptyText)}</div>
     </>;
   };
   // 種族チャレンジの記録。一般公開まで全国ランキングへ送らないので、同じ画面の作り
