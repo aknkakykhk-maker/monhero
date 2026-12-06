@@ -11,6 +11,7 @@
 // ③ 長さ: 最短(RHYTHM_SONG_INTRO_MS)より早く閉じない。閉じてからカウントダウンが始まる
 // ④ 準備の待ち(rhythmSongIntroHold): 渡した Promise が済むまで閉じない。タップで飛ばしても、済むまでは閉じない。
 //    最長(RHYTHM_SONG_INTRO_MAX_MS)に達したら、済んでいなくても閉じる
+const { eachPage } = require('../browser/each-page'); // 大きさ・場面ごとの回を同時に進める(待ちが重なるだけ。確かめる項目は同じ・2026-12-06 ブラウザ検査の見直し)
 const http=require('http'),path=require('path'),fs=require('fs');
 const ROOT=path.resolve(__dirname,'..','..'),PORT=9047;
 let failed=0;
@@ -78,7 +79,7 @@ const serve=()=>new Promise(r=>{const s=http.createServer((req,res)=>{
     const consts=async(page)=>page.evaluate(()=>({min:RHYTHM_SONG_INTRO_MS,max:RHYTHM_SONG_INTRO_MAX_MS,close:RHYTHM_SONG_INTRO_CLOSE_MS}));
 
     // ②③ 並びと長さ
-    for(const [name,vp] of [['縦390×844',{width:390,height:844}],['縦360×640',{width:360,height:640}],['横844×390',{width:844,height:390}],['横640×360',{width:640,height:360}]]){
+    await eachPage([['縦390×844',{width:390,height:844}],['縦360×640',{width:360,height:640}],['横844×390',{width:844,height:390}],['横640×360',{width:640,height:360}]], async ([name,vp]) => {
       const page=await openPlay(vp);
       await page.waitForTimeout(900);
       const box=await page.evaluate(()=>{const q=s=>{const el=document.querySelector(s);if(!el)return null;const r=el.getBoundingClientRect();return {l:r.left,t:r.top,r:r.right,b:r.bottom};};
@@ -104,7 +105,7 @@ const serve=()=>new Promise(r=>{const s=http.createServer((req,res)=>{
         ok('閉じたあとカウントダウンが始まる',ms>0);
       }
       await page.close();
-    }
+    });
 
     // ④ 準備の待ち
     {

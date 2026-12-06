@@ -18,6 +18,7 @@
 //   ④ スライダーにフォーカスを残したまま、ページが状態表示の高さぶんずれても、「保存」を押せば0へ戻る
 //   ⑤ 実行時エラーが出ない
 'use strict';
+const { eachPage } = require('../browser/each-page'); // 大きさ・場面ごとの回を同時に進める(待ちが重なるだけ。確かめる項目は同じ・2026-12-06 ブラウザ検査の見直し)
 const http = require('http');
 const path = require('path');
 const fs = require('fs');
@@ -70,7 +71,7 @@ const VIEWS = [
   const browser = await playwright.chromium.launch({ executablePath: '/opt/pw-browsers/chromium' });
   let cases = 0;
   try {
-    for (const dev of DEVICES) for (const view of VIEWS) {
+    await eachPage((DEVICES).flatMap((outerItem) => (VIEWS).map((innerItem) => [outerItem, innerItem])), async ([dev, view]) => {
       const tag = `${dev.name}${view.name}`;
       // 端末を回す横は、安全域も左右へ回る(状態表示は左、ホームバーは下のまま小さく)
       const w = view.land ? dev.h : dev.w, h = view.land ? dev.w : dev.h;
@@ -92,7 +93,7 @@ const VIEWS = [
       await page.waitForTimeout(2500); for (let i = 0; i < 4 && await cp(); i++) await page.waitForTimeout(300);
       if (view.rot) { await page.evaluate((r) => RHYTHM_VIEW_ROTATION.set(r), view.rot); await page.waitForTimeout(800); }
       await page.evaluate(() => document.querySelector('[data-rhythm-mode-options]')?.click()); await page.waitForTimeout(1500);
-      if (!check(`[${tag}] オプションが開く`, await page.evaluate(() => !!document.querySelector('[data-rhythm-options]')))) { await page.close(); continue; }
+      if (!check(`[${tag}] オプションが開く`, await page.evaluate(() => !!document.querySelector('[data-rhythm-options]')))) { await page.close(); return; }
       const shot = async (name) => { if (SHOT_DIR) { fs.mkdirSync(SHOT_DIR, { recursive: true }); await page.screenshot({ path: path.join(SHOT_DIR, `${tag}-${name}.png`) }); } };
       const tabOf = (id) => page.evaluate((t) => { document.querySelector(`[data-rhythm-options-tab="${t}"]`)?.click(); }, id);
       // 判定ラインの位置(地上・空中)を端まで動かす。dir=-1 で下端、+1 で上端
@@ -174,7 +175,7 @@ const VIEWS = [
       // 判定ラインは下書きのまま戻しておく必要はない(この頁は捨てる)。実行時エラー
       check(`[${tag}] 実行時エラーが出ない`, fatal.length === 0, fatal.slice(0, 2).join(' | '));
       await page.close();
-    }
+    });
   } finally {
     await browser.close();
     server.close();

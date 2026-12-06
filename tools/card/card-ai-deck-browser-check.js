@@ -13,6 +13,7 @@
 //   ⑦ 選び口を開いても、隣の欄の立ち絵と吹き出しが画面に入る(横で下へ押し出された崩れ)
 //   ⑤ VS に自分の側(3体)も出て、画面に入っている(相手の側より遅れて出るので、出そろうまで待ってから撮る)
 //   ④ 実行時エラーが無い
+const { eachPage } = require('../browser/each-page'); // 大きさ・場面ごとの回を同時に進める(待ちが重なるだけ。確かめる項目は同じ・2026-12-06 ブラウザ検査の見直し)
 const http = require('http');
 const path = require('path');
 const fs = require('fs');
@@ -267,9 +268,9 @@ const run = async (browser, mode, scene, errors) => {
   const errors = [];
   const SCENES = [{ id: 'off', label: '印が偽', flag: false, ai: false }, { id: 'ai', label: 'AI あり', flag: true, ai: true }, { id: 'noai', label: 'AI なし', flag: true, ai: false }, { id: 'past', label: '昔のデッキ', flag: true, ai: false, past: true }, { id: 'wish', label: '提案', flag: true, ai: false, wish: true }];
   try {
-    for (const mode of MODES) for (const scene of SCENES) {
+    await eachPage((MODES).flatMap((outerItem) => (SCENES).map((innerItem) => [outerItem, innerItem])), async ([mode, scene]) => {
       try { await run(browser, mode, scene, errors); } catch (e) { check(`${mode.label}・${scene.label} 最後まで触れる`, false, String(e).slice(0, 300)); }
-    }
+    });
     check('④ 実行時エラーが無い', errors.length === 0, errors.slice(0, 3).join(' / '));
   } finally { await browser.close(); server.close(); }
   if (failed) { console.log(`助手の3つのデッキ(画面): NG ${failed}件`); process.exit(1); }

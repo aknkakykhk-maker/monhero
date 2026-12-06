@@ -10,6 +10,7 @@
 //   ・曲えらびで NORMAL を押すと "NORMAL" が保存され、開き直すと NORMAL で開く
 //   (デバッグの全解放の曲えらびは別の入れ物 rhythmDebugSelectDifficultyId を使い、この保存値へは書かない)
 //   ・関数だけの確かめ: normalizeRhythmLastDifficulty
+const { eachPage } = require('../browser/each-page'); // 大きさ・場面ごとの回を同時に進める(待ちが重なるだけ。確かめる項目は同じ・2026-12-06 ブラウザ検査の見直し)
 const http=require('http'),path=require('path'),fs=require('fs');
 const ROOT=path.resolve(__dirname,'..','..'),PORT=9068;
 let playwright;try{playwright=require('playwright');}catch{console.log('SKIP: playwright が入っていないので確認できません');process.exit(0);}
@@ -66,12 +67,12 @@ const selected=page=>page.evaluate(()=>{const b=document.querySelector('[data-rh
       check('開き直すと NORMAL で開く',await selected(page)==='NORMAL',await selected(page));
       await page.close();
     }
-    for(const [label,stored,want] of [['"HARD"','"HARD"','HARD'],['壊れた値','{broken','EASY'],['公開していない "HELL"','"HELL"','EASY'],['まだ解放していない "MASTER"','"MASTER"','EASY']]){
+    await eachPage([['"HARD"','"HARD"','HARD'],['壊れた値','{broken','EASY'],['公開していない "HELL"','"HELL"','EASY'],['まだ解放していない "MASTER"','"MASTER"','EASY']], async ([label,stored,want]) => {
       const page=await openSelect(browser,stored);
       const got=await selected(page);
       check(`保存値が ${label} のとき ${want} で開く`,got===want,got);
       await page.close();
-    }
+    });
   }finally{await browser.close();server.close();}
   console.log(failed?`\n${failed}件のNGがあります`:'\nすべてOK');
   process.exit(failed?1:0);
