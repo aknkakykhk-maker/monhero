@@ -83,13 +83,24 @@ try {
   const jst = sec => { const d = new Date(sec * 1000 + 9 * 3600 * 1000); const p = n => String(n).padStart(2, '0');
     return `${d.getUTCFullYear()}-${p(d.getUTCMonth() + 1)}-${p(d.getUTCDate())} ${p(d.getUTCHours())}:${p(d.getUTCMinutes())}`; };
   // 親の数も取る(%P)。マージコミットで初めて現れた項目は照合しない(下の理由)。
-  const log = execFileSync('git', ['log', '--reverse', '--format=%H %at %P',
+  // ★見る履歴は origin/main に無いコミットだけ(2026-12-06 社長「最近検査にめちゃくちゃ時間掛かってるけど全部必要なやつ？」)。
+  //   下で「origin/main にある項目は照合しない」ので、main の履歴は答えに効かない。なのに全履歴(数千コミット)の
+  //   2MB の差分を1つずつ git show していて、全部の履歴を取る CI(fetch-depth: 0)では 600 秒の上限で打ち切られていた。
+  //   origin/main が無いとき(取っていない環境)だけ、前と同じく全履歴を見る。
+  let range = [];
+  try { execFileSync('git', ['rev-parse', '--verify', '--quiet', 'origin/main^{commit}'], { cwd: root, stdio: 'ignore' }); range = ['origin/main..HEAD']; } catch {}
+  const log = execFileSync('git', ['log', '--reverse', '--format=%H %at %P', ...range,
     '--', 'monster-hero/data/changelog.js'], { cwd: root, encoding: 'utf8' }).trim().split('\n');
   // 浅い clone(サンドボックス・CI の fetch-depth)では、いちばん古いコミットがファイルの全行を「追加」した
   // 扱いになり、そこにある項目はすべてそのコミットの時刻と比べられて全件NGになる(2026-09-07・149件)。
-  // 浅い clone のときは、その境界のコミットで初めて現れた項目は照合しない(それより新しい項目は照合する)。
-  let boundary = null;
-  try { if (execFileSync('git', ['rev-parse', '--is-shallow-repository'], { cwd: root, encoding: 'utf8' }).trim() === 'true') boundary = (log[0] || '').split(' ')[0]; } catch {}
+  // 浅い clone のときは、その境界のコミット(.git/shallow に並ぶ物)で初めて現れた項目は照合しない(それより新しい項目は照合する)。
+  const boundary = new Set();
+  try {
+    if (execFileSync('git', ['rev-parse', '--is-shallow-repository'], { cwd: root, encoding: 'utf8' }).trim() === 'true') {
+      const shallowFile = path.resolve(root, execFileSync('git', ['rev-parse', '--git-path', 'shallow'], { cwd: root, encoding: 'utf8' }).trim());
+      for (const sha of fs.readFileSync(shallowFile, 'utf8').split('\n')) if (sha.trim()) boundary.add(sha.trim());
+    }
+  } catch {}
   const timeOf = new Map();
   for (const line of log) {
     if (!line.trim()) continue;
@@ -99,7 +110,7 @@ try {
     //   別セッションが 14:54 に書いた項目が、こちらのマージ 16:25 と比べられてNGになった)。
     //   マージで入ってきた項目は「こちらで書いたもの」ではないので照合しない。
     const merged = parents.length >= 2;
-    const when = (sha === boundary || merged) ? null : jst(Number(at));
+    const when = (boundary.has(sha) || merged) ? null : jst(Number(at));
     const diff = execFileSync('git', ['show', sha, '--format=', '-U0', '--', 'monster-hero/data/changelog.js'],
       { cwd: root, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
     for (const m2 of diff.matchAll(/^\+.*?title:'((?:[^'\\]|\\.)*)'/gm)) {

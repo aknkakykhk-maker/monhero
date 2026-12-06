@@ -12,8 +12,11 @@ node tools/mode/rhythm-perf-gate.js --songs sheriruth:HELL --runs 2   1曲だけ
 node tools/mode/rhythm-perf-gate.js --base <ref> --head <ref>         2つの版どうし(例: 前の版と今の main)
 ```
 
-- **`node tools/ctx.js ship` が自分で回す**: 演奏画面のファイル(`P/28・29・30・33-rhythm-*.jsx`・`D/rhythm-mode.js`・`index.html` の作り直しの番号以外の行)が
-  main から変わるときだけ。NG なら送る前に止まり、曲名と数字を出す。1時間ほどかかるので、**その ship は Bash の `run_in_background` で回す**
+- **`node tools/ctx.js ship` が自分で回す**: 演奏画面のファイル(`P/28・29・30・33-rhythm-*.jsx`・`D/rhythm-mode.js`・`index.html` の作り直しの番号以外の行)の
+  **プログラム**が main から変わるときだけ。譜面(ノーツの位置)・Lv.・曲の追加・助手の台詞の表だけの変更では回さない(2026-12-06 社長「最近検査にめちゃくちゃ時間掛かってるけど全部必要なやつ？」。
+  ココ☆ナツのレーン値だけの直しで1時間待った)。見分けは構文解析で最上位の文ごと(`tools/mode/lib/rhythm-play-code.js`): 関数・処理・最上位の呼び出しと、
+  プログラムから名前で使われる設定値(道幅・レーンの数・空の見た目など)が1文字でも変われば回す。解析できない・新しいファイルも回す。
+  曲の表(曲の一覧・Lv.・拍・サビなど)は `SONG_TABLES` に名前を挙げた物だけデータ扱い。見張り: `tools/mode/rhythm-perf-gate-scope-check.js`。NG なら送る前に止まり、曲名と数字を出す。1時間ほどかかるので、**その ship は Bash の `run_in_background` で回す**
   (終わると知らせが届く)。同じ差分で一度 OK が出ていれば、取り込み直しのあとに繰り返さない
 - 先に `node tools/build.js`(parts が配信用の JS より新しいと測らずに止まる)
 - 測っている間は、ほかの重い処理(検査・撮影)を同時に回さない(同じ版どうしでも +10〜22% の差が出て誤って止まった)。道具は1回ごとに機械の混み具合を見て、空くまで最大5分待つ
