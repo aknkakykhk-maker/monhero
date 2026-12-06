@@ -506,11 +506,11 @@
   "almagest/hard": "27e83a25ce95ea29",
   "almagest/expert": "41a012a089e76dc1",
   "almagest/master": "58444a626ff0c4b3",
-  "coconatsu/easy": "75a60c485943fc8a",
-  "coconatsu/normal": "9ef5bc22ae9aab0b",
-  "coconatsu/hard": "7c7965a0cc9756c3",
-  "coconatsu/expert": "ecb99d34d90fba43",
-  "coconatsu/master": "8d061dd9bbc2ac89",
+  "coconatsu/easy": "0aa4c479fa0a7be4",
+  "coconatsu/normal": "77e2195738e64597",
+  "coconatsu/hard": "8e2c33318b0d1133",
+  "coconatsu/expert": "deda41caacb99eaa",
+  "coconatsu/master": "dfc01e8477b53b87",
   "zenbu_hissatsuwaza/easy": "07f646677627ba53",
   "zenbu_hissatsuwaza/normal": "1d1fcd2a2e216f28",
   "zenbu_hissatsuwaza/hard": "1a984063bd072fb0",
@@ -627,7 +627,7 @@
   "nnrt/hell": "5446bdca1c24e527",
   "thunderbolt/hell": "54a701515fc12099",
   "almagest/hell": "0132e625ec91f87f",
-  "coconatsu/hell": "c6a57d01ee3f0bac",
+  "coconatsu/hell": "a55cd64f892be237",
   "zenbu_hissatsuwaza/hell": "52af5d2cacf4545f",
   "megalovania_sans/hell": "b54acba215aae1da",
   "megalovania_smash/hell": "2ba3b2a5cd05b394"
@@ -1516,6 +1516,18 @@
   {
    "at": "2026-12-06 11:46",
    "reason": "新曲 ココ☆ナツ を公開(台帳 r1206-016)",
+   "changed": [
+    "coconatsu/easy",
+    "coconatsu/normal",
+    "coconatsu/hard",
+    "coconatsu/expert",
+    "coconatsu/master",
+    "coconatsu/hell"
+   ]
+  },
+  {
+   "at": "2026-12-06 12:38",
+   "reason": "新曲 ココ☆ナツ を公開 台帳「2026-12-06 r1206-016 追記3 ビート部(ココ☆ナツの決定・社長の選択)」",
    "changed": [
     "coconatsu/easy",
     "coconatsu/normal",
