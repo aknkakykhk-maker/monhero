@@ -8671,20 +8671,24 @@ songId `light_player`・`light_player_short`・`tsuki_ga_michiru_mae_ni`・`tsuk
 - **HELL**: thunderbolt は variant 0・`hellDensity:0.9`(社長の選択・案B「格下のボスと分かる差」。量そのままだと Lv.69)。almagest は variant 1・`hellDensity:1.2`(1.4・1.5 や両手の小節 `phrases` を足しても同じ譜面で飽和していた)
 - **難易度(2026-12-05 社長「B」)**: Thunderbolt Lv.10/12/18/28/39・HELL 62、Almagest Lv.11/15/22/38/53・HELL 73。Almagest の HELL は量を増やしても 73 で頭打ち
 
-## 新曲 ココ☆ナツ(2026-12-06・無料の曲・台帳 r1206-028)
+## 新曲 ココ☆ナツ(2026-12-06・無料の曲・台帳 r1206-016)
 
 社長「遊び心ある譜面で作って欲しい。音楽にあわせてテンポよく止まって動いてとか、ノーツで文字を書くとか」「ただこの曲は難しくするつもりないからそこも踏まえて」。
-songId `coconatsu`。元の音源(mp4)は `tools/art-sources/song-audio/coconatsu/`。作業の記録: `docs/progress/beat/coconatsu-2026-12-06/`
+補足(追記1)「難しくしないってのはボス曲みたいにしないってこと。既存曲の普通ぐらいでいい」。答え(追記3)は難易度 challengeFactor 1.1・HELL は Lv.39 前後・飾りはスライドにつなげて一緒に判定。
+songId `coconatsu`。元の音源(mp4)は `tools/art-sources/song-audio/coconatsu/`。作業の記録と止め絵: `docs/progress/beat/coconatsu-2026-12-06/`
 
 - **テンポ**: 174.94 BPM・4拍子・拍の頭 3492ms(頭に無音 +2000ms。音が0.1秒から鳴るので、最初のノーツを2秒より後にするため)。
   自動は 87.47 BPM(半分)で ±43ms 76%。174.94 は ±43ms 100%・±15ms 55%(174.9 は 48%・175.0 は 24%)
-- **歯ごたえ**: `challengeFactor:1.1`(自動のままだと Lv.8/9/16/26/26 で EXPERT と MASTER が同じになる)。
-  社長の補足(台帳 r1206-016 追記1)「難しくしないってのはボス曲みたいにしないってこと。既存曲の普通ぐらいでいい」で、普通の曲の帯の真ん中
-  (中央 EASY 8・NORMAL 9・HARD 15・EXPERT 24・MASTER 30)に合う 1.1 にした(1.0 は 7/9/12/20/25 で控えめ寄り)。
+- **歯ごたえ**: `challengeFactor:1.1`(社長の選択)。Lv.8/10/13/24/29 で普通の曲の帯の真ん中(自動のままだと 8/9/16/26/26 で EXPERT と MASTER が同じ。1.0 は 7/9/12/20/25)。
   `sustainScale:{EXPERT:0.85}` は HELL の帯の割合を EXPERT 以上にするため(Thunderbolt・Almagest と同じ)。
-  HELL は強めの指定なしで Lv.41(普通の曲の HELL の帯)。`chartIntensityByDifficulty:{HELL:'mild'}` だと 59〜62 でボス曲並みになるので使わない
-- **形を描く所**(`tools/mode/rhythm-chart-draw.js` と `authoring/coconatsu-v3-draw.json`。パイプラインのあとに打つ): 0:14.5 ☆(スライド2本)・1:12.1 サビ頭の♡(スライド2本)・
-  1:31.3「ナ」(点3つ+横いっぱいのタップ+短い長押し)・1:34.0「ツ」(曲がったスライド+点2つ)。全難易度(HELL も)同じ形。EASY・NORMAL は1.5倍の長さ。
-  同時押し・大きな跳びで描いた形は Lv. を2〜4上げた(☆を点で描いたとき EASY 7→9)ので、スライドで描いて Lv. を変えないようにした
+  HELL は `rhythm-hell-mix.js` の variant 3・量そのままで Lv.40(社長「Lv.39 前後」。量 0.95 だと 38)。`chartIntensityByDifficulty:{HELL:'mild'}` は 59〜62 でボス曲並みになるので使わない
+- **形を描く所**(`tools/mode/rhythm-chart-draw.js` と `authoring/coconatsu-v3-draw.json`): 0:14.5 ☆・1:12.1 サビ頭の♡・1:31.3「ナ」・1:34.0「ツ」。全難易度(HELL も)同じ形で、EASY・NORMAL は1.5倍の長さ。
+  叩くのは形の骨になるスライド(☆♡は2本・ナツは1本)だけで、骨だけでは描けない所(♡の上のくぼみ・☆の足の間・ナの横棒・ツの点2つ)は**スライドに付けた飾りの線**(判定なし)で描く。
+  同時押し・大きな跳びで描いた形は Lv. を2〜4上げた(☆を点で描いたとき EASY 7→9)ので、スライドで描いて Lv. を変えないようにした。
+  作り直す順: パイプライン → `rhythm-hell-mix.js --write` → `rhythm-chart-draw.js --write` → `rhythm-hell-sameplace-fix.js --write` → `rhythm-chart-level.js --write`
+- **飾りの線**(新しい仕組み・`rhythmDecorChart`・表は `COCONATSU_DECOR`): 社長「押さないといかない感じに見えるから、どこかに繋げて一緒に判定がいい」。
+  飾りはスライドの体の一部として、スライドと同じ色を薄く塗るだけ(粒・縁の光なし)。判定・点数・コンボ・ランキング・判定の数・自動演奏はノーツしか見ないので数えない。
+  描くのは canvas の描き方(2D・WebGL とも同じ ctx)だけで、DOM の描き方では出さない。飾りの帯はスライドと同じ刻み方で、見えている飾り付きのスライドの分だけ毎コマ作る(1曲7本)。
+  書かない曲(既存の全曲)は何も変わらない。`tools/mode/rhythm-note-decor-check.js` が見張る
 - **流れの演出**(`COCONATSU_SCROLL_FX`): 音が一瞬抜ける拍に1拍だけ止まる(0:19.6・0:25.4・0:41.9・0:47.4・1:10.9)。止まる間と動き出してから0.25秒はノーツを置かない。
-  1:10.9 は止まっている間にサビ頭の♡が奥で待つ。サビの後半は1.2倍まで、だんだん速く→戻す。一気に来る(rush)は使わない
+  1:10.9 は止まっている間にサビ頭の♡が奥で待つ。サビの後半は1.2倍まで、だんだん速く→戻す。一気に来る(rush)は使わない(ボス曲ほど激しくしない)

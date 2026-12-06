@@ -506,6 +506,11 @@
   "almagest/hard": "27e83a25ce95ea29",
   "almagest/expert": "41a012a089e76dc1",
   "almagest/master": "58444a626ff0c4b3",
+  "coconatsu/easy": "75a60c485943fc8a",
+  "coconatsu/normal": "9ef5bc22ae9aab0b",
+  "coconatsu/hard": "7c7965a0cc9756c3",
+  "coconatsu/expert": "ecb99d34d90fba43",
+  "coconatsu/master": "8d061dd9bbc2ac89",
   "zenbu_hissatsuwaza/easy": "07f646677627ba53",
   "zenbu_hissatsuwaza/normal": "1d1fcd2a2e216f28",
   "zenbu_hissatsuwaza/hard": "1a984063bd072fb0",
@@ -622,6 +627,7 @@
   "nnrt/hell": "5446bdca1c24e527",
   "thunderbolt/hell": "54a701515fc12099",
   "almagest/hell": "0132e625ec91f87f",
+  "coconatsu/hell": "c6a57d01ee3f0bac",
   "zenbu_hissatsuwaza/hell": "52af5d2cacf4545f",
   "megalovania_sans/hell": "b54acba215aae1da",
   "megalovania_smash/hell": "2ba3b2a5cd05b394"
@@ -1505,6 +1511,18 @@
     "almagest/master",
     "thunderbolt/hell",
     "almagest/hell"
+   ]
+  },
+  {
+   "at": "2026-12-06 11:46",
+   "reason": "新曲 ココ☆ナツ を公開(台帳 r1206-016)",
+   "changed": [
+    "coconatsu/easy",
+    "coconatsu/normal",
+    "coconatsu/hard",
+    "coconatsu/expert",
+    "coconatsu/master",
+    "coconatsu/hell"
    ]
   }
  ]

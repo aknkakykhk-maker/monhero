@@ -14,6 +14,7 @@
 //     notes の1つ: {k:'t',r:目盛り,sub:サブレーン,w:幅} / {k:'h',r,sub,w,end:目盛り} / {k:'f',r,sub,w,dir}
 //                  {k:'s',r,end,pts:[[目盛り,レーン(左端),幅,曲線],…]}(曲線 1=in 2=out 3=inout 4=through)
 //     形の区間(at − 0.75目盛り 〜 最後 + 1目盛り)にあった生成のノーツは消す。
+//     スライド(k:'s')に decor:[[[目盛り,レーン,幅,曲線],…],…] を書くと、判定なしの飾りの線をそのスライドの体の一部として描く(時刻はスライドの間に収める)
 //   patches   … [{diff, find, replace, why}] 生成のノーツ1つを書き換える(道具で直らない押さえ中の交差など)
 // 【守ること】消したノーツがモンスターノーツなら、その枠を区間の外のいちばん近いふつうのタップへ付け直す(各難易度4個のまま)。
 //   時刻は、形の頭に近い生成のノーツ(30ms以内)があれば、その時刻へ形ごとそろえる(テンポの揺れ Rev.21 で書いた時刻に合わせる)。
@@ -65,17 +66,28 @@ const unitOf = diff => {
 };
 const round = v => Math.round(v);
 const fmtNum = v => (Math.round(v * 100) / 100).toString();
+const decorByDiff = {};
 const shapeTokens = (shape, diff, offset) => {
   const u = unitOf(diff), at = shape.at + offset;
   const T = r => round(at + r * u);
   const omit = new Set(((shape.omit || {})[diff]) || []);
   const out = [];
+  const pt = p => [T(p[0]), Number(fmtNum(p[1])), p[2]].concat(p[3] ? [p[3]] : []);
   for (const n of shape.notes) {
     if (n.id && omit.has(n.id)) continue;
     if (n.k === 't') out.push(`t(${T(n.r)},${n.sub},${n.w},0)`);
     else if (n.k === 'f') out.push(`f(${T(n.r)},${n.sub},${n.w},${n.dir || 0})`);
     else if (n.k === 'h') out.push(`h(${T(n.r)},${n.sub},${n.w},${T(n.end)})`);
-    else if (n.k === 's') out.push(`s(${T(n.r)},${T(n.end)},[${n.pts.map(p => `[${[T(p[0]), fmtNum(p[1]), p[2]].concat(p[3] ? [p[3]] : []).join(',')}]`).join(',')}])`);
+    else if (n.k === 's') {
+      out.push(`s(${T(n.r)},${T(n.end)},[${n.pts.map(p => `[${pt(p).join(',')}]`).join(',')}])`);
+      // 飾りの線(判定なし・このスライドの体の一部として描く。data/rhythm-mode.js の rhythmDecorChart)
+      if (Array.isArray(n.decor) && n.decor.length) {
+        const strokes = n.decor.map(st => st.map(pt));
+        const lo = T(n.r), hi = T(n.end);
+        for (const st of strokes) for (const q of st) if (q[0] < lo || q[0] > hi) { console.error(`${shape.name}: 飾りの時刻 ${q[0]} がスライド(${lo}〜${hi})の外です`); process.exit(1); }
+        (decorByDiff[diff] = decorByDiff[diff] || []).push({ at: lo, lane: Number(fmtNum(n.pts[0][1])), strokes });
+      }
+    }
   }
   return out;
 };
@@ -130,6 +142,18 @@ for (const diff of DIFFS) {
   for (let i = 0; i < notes.length; i += 4) lines.push('  ' + notes.slice(i, i + 4).map(n => n.tok).join(',') + ',');
   src = src.slice(0, a + open.length) + lines.join('\n') + '\n' + src.slice(b);
   report.push(`${diff.padEnd(6)} ${before} → ${notes.length}ノーツ(消した ${removed.length}・置いた ${add.length}・付け直したモンスター ${lostSlots.length})`);
+}
+// 飾りの表(<marker-decor> の内側)。難易度ごとに1行
+{
+  const open = `// <${marker}-decor>\n`, close = `// </${marker}-decor>`;
+  const a = src.indexOf(open), b = src.indexOf(close);
+  const has = Object.keys(decorByDiff).length > 0;
+  if (a < 0 || b < 0) { if (has) { console.error(`飾りの表のマーカー ${marker}-decor がありません(data/rhythm-mode.js へ足す)`); process.exit(1); } }
+  else {
+    const lines = DIFFS.filter(d => decorByDiff[d]).map(d => `  ${d}:${JSON.stringify(decorByDiff[d])},`);
+    src = src.slice(0, a + open.length) + (lines.length ? lines.join('\n') + '\n' : '') + src.slice(b);
+    report.push(`飾りの線: ${DIFFS.filter(d => decorByDiff[d]).map(d => `${d} ${decorByDiff[d].reduce((x, e) => x + e.strokes.length, 0)}本`).join('・') || 'なし'}`);
+  }
 }
 console.log(`形と空き: ${song}(${path.relative(ROOT, specPath)})`);
 for (const line of report) console.log('  ' + line);
