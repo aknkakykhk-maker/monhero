@@ -75,7 +75,8 @@ const seed = () => {
       await shot('1-options');
       // 表示タブでコンボ数を OFF にする(保存しない)
       await page.evaluate(() => [...document.querySelectorAll('[data-rhythm-options-tab]')].find(b => /表示/.test(b.innerText))?.click()); await page.waitForTimeout(400);
-      const comboOff = await page.evaluate(() => { const box = [...document.querySelectorAll('div')].find(d => d.children.length && /^コンボ数$/.test((d.firstElementChild && d.firstElementChild.innerText || '').trim())); const off = box && [...box.querySelectorAll('button,label,input')].find(b => /OFF/.test(b.innerText || b.value || b.getAttribute('aria-label') || '')); if (off) { off.click(); return true; } return false; });
+      // 2026-12-06 入/切はランプの札になった(灯っていれば入)。コンボ数の「出す」の札が灯っていれば押して消す
+      const comboOff = await page.evaluate(() => { const lamp = document.querySelector('[data-rhythm-option-onoff="comboDisplay"]'); if (!lamp) return false; if (lamp.getAttribute('aria-pressed') === 'true') lamp.click(); return true; });
       await page.waitForTimeout(300);
       const savedBefore = await page.evaluate(() => localStorage.getItem('mh_rhythm_settings_v1'));
       const bestBefore = await page.evaluate(() => localStorage.getItem('mh_rhythm_best_v1'));
@@ -90,11 +91,11 @@ const seed = () => {
       const back = await page.evaluate(() => ({ options: !!document.querySelector('[data-rhythm-options]'), saved: localStorage.getItem('mh_rhythm_settings_v1') }));
       check(`[${tag}] ④ 「設定へ戻る」でオプションへ戻り、保存はされていない`, back.options && back.saved === savedBefore, JSON.stringify({ options: back.options, same: back.saved === savedBefore }));
       await page.evaluate(() => [...document.querySelectorAll('[data-rhythm-options-tab]')].find(b => /表示/.test(b.innerText))?.click()); await page.waitForTimeout(300);
-      const stillOff = await page.evaluate(() => { const box = [...document.querySelectorAll('div')].find(d => d.children.length && /^コンボ数$/.test((d.firstElementChild && d.firstElementChild.innerText || '').trim())); if (!box) return null; const on = [...box.querySelectorAll('[aria-pressed="true"],[aria-checked="true"],input:checked')].map(x => (x.innerText || x.value || x.closest('label')?.innerText || '').trim()); return on.join(','); });
+      const stillOff = await page.evaluate(() => { const lamp = document.querySelector('[data-rhythm-option-onoff="comboDisplay"]'); return lamp ? (lamp.getAttribute('aria-pressed') === 'true' ? 'ON' : 'OFF') : null; });
       check(`[${tag}] ④ 戻ったあとも下書き(コンボ数 OFF)が残っている`, /OFF/.test(String(stillOff)), String(stillOff));
       await shot('3-back');
       // ③ の裏返し: 下書きでコンボ数を ON に戻して見本を出すと、コンボ数が出る(目印の取り違えで ③ が通っていないこと)
-      await page.evaluate(() => { const box = [...document.querySelectorAll('div')].find(d => d.children.length && /^コンボ数$/.test((d.firstElementChild && d.firstElementChild.innerText || '').trim())); const on = box && [...box.querySelectorAll('button,label,input')].find(b => /^ON$/.test((b.innerText || b.value || '').trim())); if (on) on.click(); });
+      await page.evaluate(() => { const lamp = document.querySelector('[data-rhythm-option-onoff="comboDisplay"]'); if (lamp && lamp.getAttribute('aria-pressed') !== 'true') lamp.click(); });
       await page.waitForTimeout(300);
       await page.evaluate(() => document.querySelector('[data-rhythm-option-preview-open]').click());
       await page.waitForSelector('[data-rhythm-play-area]', { timeout: 20000 }).catch(() => {});

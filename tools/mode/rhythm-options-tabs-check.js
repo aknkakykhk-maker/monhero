@@ -62,25 +62,34 @@ check('横向きでは見出しとタブを1行に並べる',
   && /data-rhythm-options-tabs className=\{`grid shrink-0 grid-cols-4 px-3 \$\{wide\?'min-w-0 flex-1/.test(options));
 check('横向きでは中身を3列に並べる',
   // 2026-11 に横の列を上そろえ(items-start)にした。3列のままであることを見る
-  /const grid=`grid gap-2\.5 \$\{wide\?'grid-cols-3(?: items-start)? gap-2':'grid-cols-2'\}`/.test(options));
+  // 2026-12-06 縦は1列の一覧(行の間に細い線)に替えた。横の3列は同じ
+  /const grid=wide\?'grid grid-cols-3 items-start gap-2':'grid grid-cols-1 divide-y divide-white\/10';/.test(options));
 // 横向きは高さが390pxしかない。高さを食うものは出さない・詰める
 check('横向きでは高さを食うものを省く(説明・スライダー・外枠・見出し)',
-  options.includes('{description&&!wide&&<details data-rhythm-option-help')
+  // 2026-12-06 説明は「?」で開く形になった。横は一言(hint)を出さない
+  options.includes("{hint&&!wide&&<small")
   // スライダーは横向きでは省く。判定ラインの位置の行だけは slider:true で横向きでも出す(2026-10-14 社長「−/+とスライダーの両方で」)
   && options.includes('{(!wide||slider)&&<input type="range" data-rhythm-option-slider={key}')
   && /const card=wide\?'':'rounded-2xl/.test(options)
-  && options.includes('{!wide&&<h3 className={head}>◆ 見え方</h3>}')
-  && options.includes('{!wide&&<h3 className={favHead}>★ よく触る設定</h3>}'));
-check('項目は枠に入れ、頭に帯のラベルを置く',
-  // 2026-11 に「横で3列ぶん広く取る」(wideFull)の指定が足された。枠と帯のラベルはそのまま
-  /const field=\(title,control,description=null,\{full=false(?:,wideFull=false)?\}=\{\}\)=>/.test(options)
+  && options.includes('{!wide&&<h3 className={head}>見え方</h3>}')
+  && options.includes('{!wide&&<h3 className={favHead}>よく触る設定</h3>}'));
+// 2026-12-06 社長「モンビーのオプション画面も正直みにくいしつかいづらい」で、1項目=帯つきの箱 → 行の一覧に替えた。
+// 行は「題(左)・?(右)・一言・操作」の順を1か所(field)で組む。入/切はランプの札(ON/OFF の字は書かない)
+check('項目は1か所(field)で、題・一言・操作の順に組む',
+  /const field=\(title,control,description=null,\{full=false(?:,wideFull=false)?(?:,extra=null)?\}=\{\}\)=>/.test(options)
   && options.includes('data-rhythm-option-field')
-  && options.includes('rounded-lg bg-cyan-700/70 px-2 text-center'));
-check('説明は畳んでおく(消してはいない)',
-  options.includes('<details data-rhythm-option-help')
-  && options.includes('▸ 詳しく')
-  // 2026-10-26: 説明は言葉の切れ目で折る(JA_WRAP_STYLE と jaWrap)形になった
-  && /<summary[^>]*>▸ 詳しく<\/summary>\s*\n\s*<p className=\{`mt-1 \$\{note\}`\}(?: style=\{JA_WRAP_STYLE\})?>\{(?:typeof description==='string'\?jaWrap\(description\):)?description\}<\/p>/.test(options));
+  && options.includes('data-rhythm-option-title')
+  && options.includes('RHYTHM_OPTION_HINTS[title]'));
+check('入/切はランプの札で、ON/OFF の字を書かない',
+  options.includes('className={`mhg-tag lamp') && options.includes('data-rhythm-option-onoff={key} role="switch"')
+  && !/\[\[true,'ON'\],\[false,'OFF'\]\]/.test(options));
+check('説明は「?」で開く(消してはいない)',
+  options.includes('data-rhythm-option-help-open aria-expanded={open}')
+  && options.includes('<div data-rhythm-option-help')
+  && /\{typeof description==='string'\?jaWrap\(description\):description\}/.test(options));
+check('選択肢は、選んでいる物が何をするかを1行で添える(重さに関わる物)',
+  options.includes('data-rhythm-option-choice-hint={key}')
+  && ['frameRateMode', 'renderQuality', 'noteDrawMode', 'effectAmount'].every(k => new RegExp(`RHYTHM_OPTION_CHOICE_HINTS = Object\\.freeze\\(\\{[\\s\\S]*?\\b${k}:\\{`).test(game)));
 
 // ---- 数値は粗く/細かくの4つ ----
 check('数値は粗く動かす／細かく動かすの4つのボタンで変えられる',

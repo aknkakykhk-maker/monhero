@@ -36,18 +36,19 @@ const options = grab('const RhythmOptions=({value,onSave,onBack,onCalibrate=null
 
 // ---- ゆとり ----
 check('オプションの本体が取り出せている', options.length > 0);
+// 2026-12-06 項目は札の中の行の一覧になった(社長「みにくいしつかいづらい」)。札の左右の余白と、行の上下の余白(py-3)で広さを見る
 check('カードの余白を広げてある(p-3のままにしていない)',
-  /const card=wide\?'':'rounded-2xl border border-cyan-400\/35 bg-slate-900\/85 p-4/.test(options));
+  /const card=wide\?'':'rounded-2xl [^']*px-3 [^']*pt-3/.test(options) && /wide\?'rounded-xl border border-white\/10 bg-slate-950\/60 p-1\.5':'py-3'/.test(options));
 check('項目どうしの間を広げてある', /const row='[^']*py-3/.test(options) && /const row='[^']*gap-4/.test(options));
 check('セクションどうしの間を広げてある', options.includes("wide?'space-y-2':'space-y-4'"));
 check('項目名が小さすぎない(13px以上)', /const label='text-\[13px\]/.test(options));
 check('説明文が9pxまで小さくなっていない',
-  /const note='text-\[10px\]/.test(options) && !/text-\[9px\]/.test(options));
-check('見出しが本文と同じ大きさになっていない', /const head='[^']*text-\[15px\]/.test(options));
+  /const note='text-\[1[01]px\]/.test(options) && !/text-\[9px\]/.test(options));
+check('見出しが本文と同じ大きさになっていない', /const head='[^']*text-\[1[56]px\]/.test(options));
 // 数値の項目は「見出し → 操作 → 説明」を必ず間を空けて並べる。
 // ここが1行に詰まると、どの説明がどの項目のものか分からなくなる
 // (wideFull … 横のときだけ行いっぱいに広げる指定・2026-11-07 判定ラインの位置の欄)
-check('項目の並べ方を1か所にまとめてある', /const field=\(title,control,description=null,\{full=false(?:,wideFull=false)?\}=\{\}\)=>/.test(options));
+check('項目の並べ方を1か所にまとめてある', /const field=\(title,control,description=null,\{full=false(?:,wideFull=false)?(?:,extra=null)?\}=\{\}\)=>/.test(options));
 
 // ---- タップ調整は「実際の演奏画面」で行う(2026-09-13・ユーザー指示) ----
 // 「今の仕様はみにくすぎるし実用性がない / 特に横画面は終わってる /
