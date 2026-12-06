@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: 83bb963208fe054f
+// generated-sha256: 1452bd6986c5180d
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -95212,6 +95212,8 @@ const assistantLifeTownPerkText = (place) => {
   const card = typeof CARD_LIFE_UP_LABEL !== 'undefined' ? String(CARD_LIFE_UP_LABEL).replace(/倍$/, '') : '1.375';
   return `🎟 ${({ studio: '券なし', cardroom: `ごほうび×${card}`, market: '1割引き' })[place] || '券・割引'}`;
 };
+// 地図の下の一覧・主ボタンに添える字(束7・r1206-010: 絵文字を外し、何が多いかを言葉で)。地図の上の小さな印は前のまま
+const assistantLifeTownPerkWord = (place) => String(assistantLifeTownPerkText(place)).replace(/^💗\s*多め$/u, '仲良し度多め').replace(/^[^\p{L}\p{N}]+\s*/u, '');
 const ASSISTANT_LIFE_TOWN_SCROLL_H = 400; // 縦の地図の窓の高さの上限(案A: 中身の半分ほど。小さい画面は画面の高さの47%)
 
 function AssistantLifeTownTyped({ life, ids, tabs, tab = 'where', onTab, onBack, onRoom, onGo = null, onBeat = null, onCard = null, land = false, initialPlace = null, initialAssistantId = null, initialKey = 0 }) {
@@ -95234,13 +95236,16 @@ function AssistantLifeTownTyped({ life, ids, tabs, tab = 'where', onTab, onBack,
   const crowdTop = Object.keys(at).filter(p => p !== 'home').sort((a, b) => at[b].length - at[a].length)[0] || null;
   const focus = top ? top.place : crowdTop;
   const placeWord = (p) => (p === 'home' ? '助手の家' : assistantLifePlaceShow(p));
-  const chip = (p) => perks.some(r => r.place === p) ? <span className="alu-chip" data-assistant-life-town-perk-kind={assistantLifeTownPerkKind(p)} style={assistantLifeTownPerkKind(p) === 'h' ? { background: '#fbcfe8', borderColor: '#f472b6', color: '#831843' } : { background: '#fde68a', borderColor: '#f59e0b', color: '#78350f' }}>{assistantLifeTownPerkText(p)}</span> : null;
-  const face = (id) => (typeof AssistantFace === 'function' && assistantById(id) ? <AssistantFace who={assistantById(id)} size={44} /> : '🙂');
+  const chip = (p) => perks.some(r => r.place === p) ? <span className="alu-chip" data-assistant-life-town-perk-kind={assistantLifeTownPerkKind(p)} style={assistantLifeTownPerkKind(p) === 'h' ? { background: '#fbcfe8', borderColor: '#f472b6', color: '#831843' } : { background: '#fde68a', borderColor: '#f59e0b', color: '#78350f' }}>{assistantLifeTownPerkWord(p)}</span> : null;
+  const face = (id) => (typeof AssistantFace === 'function' && assistantById(id) ? <AssistantFace who={assistantById(id)} size={44} /> : null);
   const doingOf = (id) => { const w = whereOf(id); const d = w && typeof ASSISTANT_LIFE_DOINGS !== 'undefined' ? ASSISTANT_LIFE_DOINGS[w.doing] : null; return d ? d.label : ''; };
   const goTop = () => { if (top && top.go && onGo) onGo(top.go); else if (focus) openSheet(focus); };
-  // 主なボタンは2行(行き先 / 得)。幅320でも行き先の名前の途中で折れない
-  const mainLabel = top ? <span style={{ display: 'block' }}><span className="alu-nw">{ASSISTANT_LIFE_PLACE_ICON[top.place] || top.icon} {placeWord(top.place)}へ行く</span><span className="alu-t" style={{ display: 'block' }}>{assistantLifeTownPerkText(top.place)}</span></span>
-    : focus ? <>{ASSISTANT_LIFE_PLACE_ICON[focus] || '📍'} {placeWord(focus)}を見る</> : <>いま町にいる助手はいません</>;
+  // 主なボタン(束7): 桃→橙の丸い帯 + 絵文字をやめ、厚い桃の板1つ。得は字の後ろに注の大きさで
+  const mainLabel = top ? `${placeWord(top.place)}へ行く` : focus ? `${placeWord(focus)}を見る` : 'いま町にいる助手はいません';
+  const mainGain = top ? assistantLifeTownPerkWord(top.place) : '';
+  // ほかの場所の絵: HOME の看板の絵(町の場所の窓と同じ ASSISTANT_LIFE_MAP_PLACE_ART)。絵が無い場所は何も置かない
+  const art = (p) => (typeof ASSISTANT_LIFE_MAP_PLACE_ART !== 'undefined' && ASSISTANT_LIFE_MAP_PLACE_ART[p]
+    ? <img src={ASSISTANT_LIFE_MAP_PLACE_ART[p]} alt="" draggable={false} style={{ width: 44, height: 44, objectFit: 'cover', borderRadius: 10, display: 'block' }} /> : <span aria-hidden="true" />);
   const others = Object.keys(at).filter(p => p !== focus).sort((a, b) => (perks.findIndex(r => r.place === a) + 1 || 99) - (perks.findIndex(r => r.place === b) + 1 || 99) || at[b].length - at[a].length);
   const scene = (box) => {
     const homeNow = assistantLifeMapReadHome(); // HOME の大きさを読むだけ(保存値ではない)
@@ -95252,18 +95257,32 @@ function AssistantLifeTownTyped({ life, ids, tabs, tab = 'where', onTab, onBack,
   };
   return (
     <AluFrame title="町" onBack={onBack} tab={tab} onTab={onTab} tabs={tabs} scene={scene} data-assistant-life-typed-town="1">
-      <AluGo onClick={goTop} disabled={!focus} data-assistant-life-town-go={focus || ''}>{mainLabel}</AluGo>
+      <style>{`.alu-town-row{display:grid;grid-template-columns:44px minmax(0,1fr) auto;align-items:center;column-gap:10px;padding:8px 0;border-top:1px solid #ffffff14}
+.alu-town-row .mhg-plate{min-width:76px;padding:0 10px;letter-spacing:0}`}</style>
+      <PlateButton tone="pink" wide className="alu-go-plate" style={{ flex: 'none' }} data-alu-go onClick={goTop} disabled={!focus} gain={mainGain} data-assistant-life-town-go={focus || ''}>{mainLabel}</PlateButton>
+      {/* 行(束7): 札の中の白い丸ボタンの羅列をやめ、顔 44px + 名前 + 薄い板の行を区切り線で(町の場所の窓と同じ形) */}
       {focus ? (
         <div className="alu-card" data-assistant-life-town-here={focus}>
-          <div className="alu-h">{placeWord(focus)}にいる助手</div>
-          {(at[focus] || []).map(id => <AluRow key={id} pic={face(id)} text={nameOf(id)} note={doingOf(id)}
-            action={<AluBtn onClick={() => onRoom(id)} data-assistant-life-town-room={id}>部屋へ</AluBtn>} />)}
+          <div className="alu-h" style={{ marginBottom: 2 }}>{placeWord(focus)}にいる助手</div>
+          {(at[focus] || []).map(id => (
+            <div key={id} className="alu-town-row">
+              {face(id) || <span aria-hidden="true" />}
+              <div style={{ minWidth: 0 }}><div className="alu-t">{nameOf(id)}</div>{doingOf(id) ? <div className="alu-n">{doingOf(id)}</div> : null}</div>
+              <PlateButton thin onClick={() => onRoom(id)} data-assistant-life-town-room={id}>部屋へ</PlateButton>
+            </div>))}
         </div>) : null}
       {others.length ? (
         <div className="alu-card" data-assistant-life-town-others>
-          <div className="alu-h">ほかの場所</div>
-          {others.map(p => <AluRow key={p} pic={ASSISTANT_LIFE_PLACE_ICON[p] || '📍'} text={<>{placeWord(p)} {chip(p)}</>} note={(at[p] || []).map(nameOf).join('・')}
-            action={<AluBtn onClick={() => openSheet(p)} data-assistant-life-town-see={p}>見る</AluBtn>} />)}
+          <div className="alu-h" style={{ marginBottom: 2 }}>ほかの場所</div>
+          {others.map(p => (
+            <div key={p} className="alu-town-row">
+              {art(p)}
+              <div style={{ minWidth: 0 }}>
+                <div className="alu-t" style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 6 }}><span className="alu-nw">{placeWord(p)}</span>{chip(p)}</div>
+                <div className="alu-n" style={JA_WRAP_STYLE}>{(at[p] || []).map(nameOf).join('・')}</div>
+              </div>
+              <PlateButton thin onClick={() => openSheet(p)} data-assistant-life-town-see={p}>見る</PlateButton>
+            </div>))}
         </div>) : null}
     </AluFrame>);
 }
