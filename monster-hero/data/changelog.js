@@ -87,7 +87,7 @@ const CHANGELOG = [
   // モンサクのバトルの演出と音の一新(2026-12-05 台帳 r1205-056。社長が動画 v2 で OK)
   // 大会の受付の見た目(2026-12-05 台帳 r1205-045)。出られる条件・賞金・賞品は変えていない
   {
-    date: "2026-12-06 08:51", type:'update', group:'success', status:'new', helpId:'success-cup',
+    date: "2026-12-06 08:51", seenAliases:['update-13cnqx7'], type:'update', group:'success', status:'new', helpId:'success-cup',
     title:'試合の技の演出と音が新しくなり、大会の受付も見やすくなりました',
     seenAliases:['update-185nfd4','update-1aog9fb'],
     items:[
