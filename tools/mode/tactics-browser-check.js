@@ -303,7 +303,7 @@ const check = (name, ok, detail = '') => {
     check('敵の行動が予告されている', intentText.length > 0, intentText || '吹き出しが見つからない');
     // 狙いの予告(2026-09-19・設計 §5.1)。ダメージのある行動には「誰を狙うか」が出る。
     // ためる・移動には狙いが無いので、予定ダメージが出ているときだけ見る
-    check('攻撃の予告には狙いが出る', !/予定:/.test(intentText) || /🎯/.test(intentText), intentText);
+    check('攻撃の予告には狙いが出る', !/予定:/.test(intentText) || /狙い /.test(intentText), intentText);
     // ★解析(SCAN)の中身はここでは見ない。
     //   このサンドボックスはTailwindへ出られず、解析ボタンを押しても画面が開かない。
     //   既存のチャレンジモードでも同じく開かないことを確かめてあるので、実装ではなく検査環境の都合。
