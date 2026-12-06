@@ -718,7 +718,7 @@ const XmasNovelEndShelf = ({ script, save, route, inRead, onBack, onReplay, onJu
                   {jump ? (
                     <div className="fork" data-xmas-novel-ending-fork>
                       <b>{xmasNovelWrap(xmasNovelEndsForkText(script, jump.node))}</b>
-                      <small>{xmasNovelWrap('この結末へ分かれる直前から読み直します。手がかり帳・登場人物パネルはその時のまま。いまの続きは残り、見取り図の「読み直す前の続きへ戻る」で戻れます')}</small>
+                      <small>{xmasNovelWrap('この結末へ分かれる直前から読み直します。手がかり帳・登場人物パネルはその時のまま。いまの続きは残り、分岐図の「読み直す前の続きへ戻る」で戻れます')}</small>
                     </div>
                   ) : (
                     <div className="fork"><small>{xmasNovelWrap('この結末へ分かれる所の記録が、まだありません。もう一度その分かれ道を通ると、ここから飛べるようになります')}</small></div>
@@ -728,7 +728,7 @@ const XmasNovelEndShelf = ({ script, save, route, inRead, onBack, onReplay, onJu
                   {/* 見返し(r1204-043): 分かれ道の少し手前から、その結末まで読み返す。続き・見取り図・綴じた結末の記録は変わらない */}
                   {canBranch && <button type="button" className="mh-nv-serif mh-nve-btn" data-sub="" data-xmas-novel-replay-branch={pick.e.id} onClick={() => { const id = pick.e.id; setPick(null); onReplay && onReplay(id, 'branch'); }}>分かれ道の手前から見返す</button>}
                   <button type="button" className="mh-nve-btn" data-sub="" data-xmas-novel-replay={pick.e.id} onClick={() => { const id = pick.e.id; setPick(null); onReplay && onReplay(id); }}>結末だけ見返す</button>
-                  {canBranch && <div className="fork" data-xmas-novel-replay-note><small>{xmasNovelWrap('見返しは読み返すだけです。この結末へ続く選択だけを選べます。続きの場所・見取り図・綴じた結末の記録は変わりません')}</small></div>}
+                  {canBranch && <div className="fork" data-xmas-novel-replay-note><small>{xmasNovelWrap('見返しは読み返すだけです。この結末へ続く選択だけを選べます。続きの場所・分岐図・綴じた結末の記録は変わりません')}</small></div>}
                   <button type="button" className="mh-nve-btn" data-lite="" onClick={() => setPick(null)}>やめる</button>
                 </>
               )}

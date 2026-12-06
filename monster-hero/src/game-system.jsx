@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: 222f4fd2d7d0c8da
+// generated-sha256: 558e8938a1e0e8df
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -54413,7 +54413,7 @@ function ChampionScreen({
 <div data-champion-screen className="fixed inset-0 flex flex-col items-center p-6 text-center [@media(orientation:landscape)_and_(max-height:520px)]:grid [@media(orientation:landscape)_and_(max-height:520px)]:grid-cols-2 [@media(orientation:landscape)_and_(max-height:520px)]:grid-rows-[1fr_auto_auto_auto_auto] [@media(orientation:landscape)_and_(max-height:520px)]:gap-x-4 [@media(orientation:landscape)_and_(max-height:520px)]:justify-items-center [@media(orientation:landscape)_and_(max-height:520px)]:content-stretch" style={{position:'fixed',inset:0,paddingTop:'max(24px, env(safe-area-inset-top))',paddingBottom:'max(24px, env(safe-area-inset-bottom))',zIndex:80000,background:'linear-gradient(to bottom right,#fbbf24,#78350f)'}}><EndConfetti/><div className="relative z-10 shrink-0 w-full flex flex-col items-center [@media(orientation:landscape)_and_(max-height:520px)]:col-start-1 [@media(orientation:landscape)_and_(max-height:520px)]:self-center"><Crown size={64} className="mh-end-crown text-white animate-bounce mb-3 [@media(max-height:700px)]:h-10 [@media(max-height:700px)]:w-10 [@media(max-height:700px)]:mb-1"/><h1 className="mh-end-title text-3xl font-black italic text-white uppercase [@media(max-height:700px)]:text-2xl">CHAMPION</h1>{!isQuickMode(runMode)&&<div className="mh-end-score w-full max-w-xs bg-black/40 border border-white/20 rounded-3xl p-6 mb-3 mt-3 shadow-2xl [@media(max-height:700px)]:p-2 [@media(max-height:700px)]:my-1.5 [@media(max-height:700px)]:rounded-2xl"><div className="text-5xl font-mono font-black text-white [@media(max-height:700px)]:text-3xl"><FitNumber finalText={Number(score).toLocaleString()}><TrainingCountUp from={0} to={score} delay={500} duration={1400} format={v=>v.toLocaleString()}/></FitNumber></div></div>}</div>{/* もらった物の一覧。背の低い画面では見出しと「HOMEへ」を小さくして、ここを広く取る。横向きの背の低い画面では右の列にまとめる
     (320 は2〜3行、844×390 は1行しか見えなかった。2026-10-27 ダメダシくん) */}
 <div data-champion-rewards className="relative z-10 flex-1 min-h-0 w-full flex flex-col items-center overflow-y-auto mh-scroll [@media(orientation:landscape)_and_(max-height:520px)]:col-start-2 [@media(orientation:landscape)_and_(max-height:520px)]:row-start-1 [@media(orientation:landscape)_and_(max-height:520px)]:row-span-5 [@media(orientation:landscape)_and_(max-height:520px)]:h-full"><div className="m-auto w-full flex flex-col items-center">{masuRegisterButtonNode()}{speciesChallengeClearCardNode()}{finalRewardSummary&&<RewardSummaryCard key={resultProcessing?'locked':'ready'} summary={finalRewardSummary} onPresentationComplete={resultProcessing?undefined:()=>setChampionPresentationComplete(true)}/>}{runHighlights.rankingFailed&&<RankingFailedNote/>}</div></div>{/* みゅあの吹き出しは一覧の外に置き、いつも見えるようにする(320 では一覧の下に隠れていた) */}<div data-champion-bubble className="relative z-10 w-full max-w-xs mx-auto mt-2 shrink-0 text-left [@media(orientation:landscape)_and_(max-height:520px)]:col-start-1"><AssistantBubble scene="resultWin" condition={runHighlights.firstWin?'firstWin':runHighlights.newRecord?'newRecord':runHighlights.firstClear?'firstClear':null} compact/></div>{isQuickMode(runMode)&&autoRepeat&&<div className="grid grid-cols-2 gap-2 w-full max-w-xs mt-2 [@media(orientation:landscape)_and_(max-height:520px)]:col-start-1"><button onClick={()=>setAutoRepeatEnabled(false)} className="min-h-[40px] rounded-xl bg-fuchsia-950/70 border border-fuchsia-300 text-fuchsia-100 text-xs font-black">∞周回 OFF</button><button onClick={()=>setAutoBattleEnabled(false)} className="min-h-[40px] rounded-xl bg-slate-900/70 border border-white/30 text-white text-xs font-black">AUTO OFF</button></div>}{/* 種族チャレンジは続けて別の種族・難易度へ挑みやすいよう、選択画面への導線を足す */}
-{speciesChallengeBattleRun&&<button data-species-champion-back onClick={()=>{const keepSaving=speciesChallengeSaveRunRef.current;const keepDebug=speciesChallengeFromDebugRef.current;const keepMode=speciesChallengeRunMode(speciesChallengeBattleRunRef.current);runResultActionOnce(()=>{returnToHome();openSpeciesChallengeSelection({saveProgress:keepSaving,fromDebug:keepDebug,mode:keepMode});});}} disabled={resultActionPending} className="w-full max-w-xs bg-cyan-700 text-white py-3.5 rounded-2xl font-black shrink-0 mt-2 disabled:opacity-50 [@media(max-height:700px)]:py-2.5 [@media(orientation:landscape)_and_(max-height:520px)]:col-start-1">種族チャレンジ選択へ戻る</button>}<button onClick={()=>runResultActionOnce(returnToHome)} disabled={resultActionPending} aria-busy={resultActionPending} className="w-full max-w-xs bg-white text-amber-900 py-4 rounded-3xl font-black text-xl uppercase shadow-2xl active:scale-95 transition-transform shrink-0 mt-2 disabled:opacity-50 disabled:cursor-not-allowed [@media(max-height:700px)]:py-2.5 [@media(max-height:700px)]:text-base [@media(max-height:700px)]:rounded-2xl [@media(orientation:landscape)_and_(max-height:520px)]:col-start-1">{resultActionPending?'処理中…':'HOMEへ'}</button></div>
+{speciesChallengeBattleRun&&<button data-species-champion-back onClick={()=>{const keepSaving=speciesChallengeSaveRunRef.current;const keepDebug=speciesChallengeFromDebugRef.current;const keepMode=speciesChallengeRunMode(speciesChallengeBattleRunRef.current);runResultActionOnce(()=>{returnToHome();openSpeciesChallengeSelection({saveProgress:keepSaving,fromDebug:keepDebug,mode:keepMode});});}} disabled={resultActionPending} className="mhg-plate thin w-full max-w-xs shrink-0 mt-2 [@media(orientation:landscape)_and_(max-height:520px)]:col-start-1"><span>種族チャレンジ選択へ戻る</span></button>}{/* 主ボタンは厚い金の板 .mhg-plate(白い丸い帯 + 大きな影をやめた・2026-12-06 束4 r1206-007)。検査がこの画面の関数だけを取り出して描くので、部品 PlateButton でなくクラスを直に書く */}<button type="button" data-result-home onClick={()=>runResultActionOnce(returnToHome)} disabled={resultActionPending} aria-busy={resultActionPending} className="mhg-plate w-full max-w-xs shrink-0 mt-2 [@media(orientation:landscape)_and_(max-height:520px)]:col-start-1"><span>{resultActionPending?'処理中…':'HOMEへ'}</span></button></div>
   );
 }
 
@@ -54424,7 +54424,7 @@ function GameOverScreen({
   // 一新の演出(24-battle-fx-renew.jsx)が入っているときは、開いたときに1回だけ下がる音
   React.useEffect(() => { if (typeof battleFxRenewUiSe === 'function') battleFxRenewUiSe('lose'); }, []);
   return (
-<div className="mh-game-over-screen fixed inset-0 flex flex-col items-center text-center" style={{position:'fixed',inset:0,zIndex:80000,backgroundColor:'rgba(0,0,0,0.97)'}}><span aria-hidden="true" className="mh-end-vignette"/><div className="mh-game-over-head relative z-10 shrink-0 flex flex-col items-center"><Skull size={48} className="mh-end-skull text-red-700 mb-3"/><h2 className="mh-end-title text-2xl font-black italic text-white uppercase">敗 北</h2>{!isQuickMode(runMode)&&<div className="mh-end-score bg-white/5 border border-white/10 rounded-2xl p-4 mb-3 mt-3 w-full max-w-xs"><div className="text-3xl font-mono font-black text-white"><FitNumber finalText={Number(score).toLocaleString()}><TrainingCountUp from={0} to={score} delay={500} duration={1000} format={v=>v.toLocaleString()}/></FitNumber></div></div>}</div><div className="flex-1 min-h-0 w-full flex flex-col items-center overflow-y-auto mh-scroll"><div className="m-auto w-full flex flex-col items-center">{masuRegisterButtonNode()}{finalRewardSummary&&<RewardSummaryCard summary={finalRewardSummary}/>}{runHighlights.rankingFailed&&<RankingFailedNote/>}<div className="w-full max-w-xs mx-auto mt-3 text-left"><AssistantBubble scene="resultLose" condition={runHighlights.firstLose?'firstLose':null} compact/></div></div></div><div className="mh-game-over-actions flex flex-col gap-3 w-full max-w-xs shrink-0 mt-2"><button onClick={()=>runResultActionOnce(handleRetry)} disabled={resultActionPending} className="w-full bg-red-600 text-white py-4 rounded-2xl font-black text-lg uppercase shadow-2xl flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"><RotateCcw size={20}/> {resultActionPending?'処理中…':'再挑戦'}</button><button onClick={()=>runResultActionOnce(returnToHome)} disabled={resultActionPending} className="w-full bg-slate-800 text-slate-400 py-3 rounded-2xl font-black text-sm uppercase disabled:opacity-50 disabled:cursor-not-allowed">トップへ</button></div></div>
+<div className="mh-game-over-screen fixed inset-0 flex flex-col items-center text-center" style={{position:'fixed',inset:0,zIndex:80000,backgroundColor:'rgba(0,0,0,0.97)'}}><span aria-hidden="true" className="mh-end-vignette"/><div className="mh-game-over-head relative z-10 shrink-0 flex flex-col items-center"><Skull size={48} className="mh-end-skull text-red-700 mb-3"/><h2 className="mh-end-title text-2xl font-black italic text-white uppercase">敗 北</h2>{!isQuickMode(runMode)&&<div className="mh-end-score bg-white/5 border border-white/10 rounded-2xl p-4 mb-3 mt-3 w-full max-w-xs"><div className="text-3xl font-mono font-black text-white"><FitNumber finalText={Number(score).toLocaleString()}><TrainingCountUp from={0} to={score} delay={500} duration={1000} format={v=>v.toLocaleString()}/></FitNumber></div></div>}</div><div className="flex-1 min-h-0 w-full flex flex-col items-center overflow-y-auto mh-scroll"><div className="m-auto w-full flex flex-col items-center">{masuRegisterButtonNode()}{finalRewardSummary&&<RewardSummaryCard summary={finalRewardSummary}/>}{runHighlights.rankingFailed&&<RankingFailedNote/>}<div className="w-full max-w-xs mx-auto mt-3 text-left"><AssistantBubble scene="resultLose" condition={runHighlights.firstLose?'firstLose':null} compact/></div></div></div><div className="mh-game-over-actions flex flex-col gap-3 w-full max-w-xs shrink-0 mt-2"><button type="button" data-result-retry onClick={()=>runResultActionOnce(handleRetry)} disabled={resultActionPending} className="mhg-plate w-full"><span>{resultActionPending?'処理中…':'再挑戦'}</span></button><button type="button" data-result-home onClick={()=>runResultActionOnce(returnToHome)} disabled={resultActionPending} className="mhg-plate thin w-full"><span>HOMEへ</span></button></div></div>
   );
 }
 
@@ -54435,7 +54435,7 @@ function GaveUpScreen({
   // 一新の演出(24-battle-fx-renew.jsx)が入っているときは、開いたときに1回だけ下がる音
   React.useEffect(() => { if (typeof battleFxRenewUiSe === 'function') battleFxRenewUiSe('lose'); }, []);
   return (
-<div className="mh-game-over-screen fixed inset-0 flex flex-col items-center text-center" style={{position:'fixed',inset:0,zIndex:80000,backgroundColor:'rgba(0,0,0,0.97)'}}><div className="mh-game-over-head shrink-0 flex flex-col items-center"><Flag size={48} className="mh-end-flag text-slate-400 mb-3"/><h2 className="mh-end-title text-2xl font-black italic text-white uppercase">リタイア</h2>{!isQuickMode(runMode)&&<div className="mh-end-score bg-white/5 border border-white/10 rounded-2xl p-4 mb-3 mt-3 w-full max-w-xs"><div className="text-3xl font-mono font-black text-white"><FitNumber finalText={Number(score).toLocaleString()}><TrainingCountUp from={0} to={score} delay={500} duration={1000} format={v=>v.toLocaleString()}/></FitNumber></div></div>}</div><div className="flex-1 min-h-0 w-full flex flex-col items-center overflow-y-auto mh-scroll"><div className="m-auto w-full flex flex-col items-center">{masuRegisterButtonNode()}{finalRewardSummary&&<RewardSummaryCard summary={finalRewardSummary}/>}<div className="w-full max-w-xs mx-auto mt-3 text-left"><AssistantBubble scene="resultRetire" compact/></div></div></div><div className="mh-game-over-actions flex flex-col gap-3 w-full max-w-xs shrink-0 mt-2"><button onClick={()=>runResultActionOnce(handleRetry)} disabled={resultActionPending} className="w-full bg-red-600 text-white py-4 rounded-2xl font-black text-lg uppercase shadow-2xl flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"><RotateCcw size={20}/> {resultActionPending?'処理中…':'再挑戦'}</button><button onClick={()=>runResultActionOnce(returnToHome)} disabled={resultActionPending} className="w-full bg-slate-800 text-slate-400 py-3 rounded-2xl font-black text-sm uppercase disabled:opacity-50 disabled:cursor-not-allowed">トップへ</button></div></div>
+<div className="mh-game-over-screen fixed inset-0 flex flex-col items-center text-center" style={{position:'fixed',inset:0,zIndex:80000,backgroundColor:'rgba(0,0,0,0.97)'}}><div className="mh-game-over-head shrink-0 flex flex-col items-center"><Flag size={48} className="mh-end-flag text-slate-400 mb-3"/><h2 className="mh-end-title text-2xl font-black italic text-white uppercase">リタイア</h2>{!isQuickMode(runMode)&&<div className="mh-end-score bg-white/5 border border-white/10 rounded-2xl p-4 mb-3 mt-3 w-full max-w-xs"><div className="text-3xl font-mono font-black text-white"><FitNumber finalText={Number(score).toLocaleString()}><TrainingCountUp from={0} to={score} delay={500} duration={1000} format={v=>v.toLocaleString()}/></FitNumber></div></div>}</div><div className="flex-1 min-h-0 w-full flex flex-col items-center overflow-y-auto mh-scroll"><div className="m-auto w-full flex flex-col items-center">{masuRegisterButtonNode()}{finalRewardSummary&&<RewardSummaryCard summary={finalRewardSummary}/>}<div className="w-full max-w-xs mx-auto mt-3 text-left"><AssistantBubble scene="resultRetire" compact/></div></div></div><div className="mh-game-over-actions flex flex-col gap-3 w-full max-w-xs shrink-0 mt-2"><button type="button" data-result-retry onClick={()=>runResultActionOnce(handleRetry)} disabled={resultActionPending} className="mhg-plate w-full"><span>{resultActionPending?'処理中…':'再挑戦'}</span></button><button type="button" data-result-home onClick={()=>runResultActionOnce(returnToHome)} disabled={resultActionPending} className="mhg-plate thin w-full"><span>HOMEへ</span></button></div></div>
   );
 }
 
@@ -72978,7 +72978,7 @@ const XMAS_NOVEL_SCRIPT = {"v":1,"src":"docs/progress/event-xmas-2026/SCRIPT.md"
 {"id":"Q4a-ok[f_DET=3]","c":{"any":[{"all":[{"k":"f_DET","op":"=","v":3}]}]},"t":"line","w":"erubin","x":"帳面の12年前の夜も、鐘が早くて、裏口が閉まってた。……同じ場所で、同じ順番。黒いサンタは、12年前の夜を、なぞってるのかもしれない","e":"normal"},
 {"id":"Q4a-ok[f_DET=2]","c":{"any":[{"all":[{"k":"f_DET","op":"=","v":2}]}]},"t":"line","w":"kiki","x":"はい。もちまるさんの帳面でも、12年前、鐘は早く鳴って、裏口は閉まってまちた。あの夜と、数も順番も、同じでつ","e":"normal"},
 {"id":"Q4a-ok-2[f_DET=2]","c":{"any":[{"all":[{"k":"f_DET","op":"=","v":2}]}]},"t":"line","w":"kiki","x":"……黒いサンタは、12年前の夜を、もう1度、なぞってるのかもしれないでつ","e":"troubled"},
-{"id":"Q4a-ok[f_DET=1]","c":{"any":[{"all":[{"k":"f_DET","op":"=","v":1}]}]},"t":"line","w":"myua","x":"もちまるんの帳面！ もちまるん、うそは書けないもん。12年前も、鐘が早くて、裏口が閉まってた。……あの夜と、同じ。黒いサンタ、12年前の夜を、もう1回やろうとしてる……？","e":"normal"}]},"label":"推理の問い③","score":true,"pass":true,"answer":["12年前の帳面"],"k":"C4-5:Q4a","near":["早く鳴った鐘"]},
+{"id":"Q4a-ok[f_DET=1]","c":{"any":[{"all":[{"k":"f_DET","op":"=","v":1}]}]},"t":"line","w":"myua","x":"もちまるんの帳面！ もちまるん、うそは書けないもん。12年前も、鐘が早くて、裏口が閉まってた。……あの夜と、同じ。黒いサンタ、12年前の夜を、もう1回やろうとしてる……？","e":"normal"}]},"label":"推理の問い③","score":true,"pass":true,"narrow":["早く鳴った鐘","止まった懐中時計","12年前の帳面","ききのノート"],"answer":["12年前の帳面"],"k":"C4-5:Q4a","near":["早く鳴った鐘"]},
 {"id":"4-5-4","t":"line","w":"sorashido","x":"(メモ)12年前の鐘と、あの夜の鐘。……12年前、ここにいた人。オーナー。もちまるさん。白瀬さん。……それから","e":"normal","k":"C4-5:4-5-4"},
 {"id":"4-5-4c","t":"line","w":"shirase","x":"……ごめんなさい。少しだけ、1人にしてください。部屋の鍵は、かけますから","k":"C4-5:4-5-4c"},
 {"id":"4-5-4d","t":"line","w":"erubin","x":"白瀬さん……。何かあったら、すぐ呼んでね。俺、ここで起きてるから","e":"troubled","k":"C4-5:4-5-4d"},
@@ -73088,7 +73088,7 @@ const XMAS_NOVEL_SCRIPT = {"v":1,"src":"docs/progress/event-xmas-2026/SCRIPT.md"
 {"id":"Q5a-ok[f_DET=3]","c":{"any":[{"all":[{"k":"f_DET","op":"=","v":3}]}]},"t":"line","w":"erubin","x":"奥の1枚だけ、ふちがきれい。そこに何度も手をついて、立った人がいるんだ。……あの鏡が、扉だよ","e":"normal","to":"C5-4"},
 {"id":"Q5a-ok[f_DET=2]","c":{"any":[{"all":[{"k":"f_DET","op":"=","v":2}]}]},"t":"line","w":"kiki","x":"鏡のふち、数えまちた。ほこりが無いのは、奥の1枚だけでつ。……1枚だけ、何度も触られてまつ","e":"normal"},
 {"id":"Q5a-ok-2[f_DET=2]","c":{"any":[{"all":[{"k":"f_DET","op":"=","v":2}]}]},"t":"line","w":"kiki","x":"あれが、扉でつ！","e":"surprise","to":"C5-4"},
-{"id":"Q5a-ok[f_DET=1]","c":{"any":[{"all":[{"k":"f_DET","op":"=","v":1}]}]},"t":"line","w":"myua","x":"鏡！ 奥の1枚だけ、ふちにほこりがないの。誰かが、何回も触ってるってこと。……あれが、扉なんだ！","e":"normal","to":"C5-4"}]},"label":"推理の問い④","score":true,"pass":true,"answer":["ほこりのない鏡のふち"],"k":"C5-3:Q5a","near":["えるびんの写真"]}]},
+{"id":"Q5a-ok[f_DET=1]","c":{"any":[{"all":[{"k":"f_DET","op":"=","v":1}]}]},"t":"line","w":"myua","x":"鏡！ 奥の1枚だけ、ふちにほこりがないの。誰かが、何回も触ってるってこと。……あれが、扉なんだ！","e":"normal","to":"C5-4"}]},"label":"推理の問い④","score":true,"pass":true,"narrow":["えるびんの写真","ほこりのない鏡のふち","開かずの部屋の写真","閉まった裏口"],"answer":["ほこりのない鏡のふち"],"k":"C5-3:Q5a","near":["えるびんの写真"]}]},
 {"id":"C5-4","chapter":"C5","title":"鏡の向こう","cond":null,"bgm":"melo_sad_song_short","bg":"鏡の廊下(ろうそく)","next":"C5-5","rows":[{"id":"5-4-1","t":"band","x":"けれど、奥の1枚は、押しても、叩いても、びくともしない。開け方が分からないまま、みんなで夜通し、鏡の前を調べ続けた","k":"C5-4:5-4-1"},
 {"id":"5-4-1b","t":"band","x":"ろうそくの火に、並んだ鏡が揺れる。何十もの青白い顔が、鏡の中から、こちらを見返していた","k":"C5-4:5-4-1b"},
 {"id":"5-4-1c","t":"line","w":"momosuke","x":"……鏡、こわい。……鏡の中の、ももの後ろに、誰か立ってる気がする……","e":"crying","k":"C5-4:5-4-1c"},
@@ -80664,6 +80664,11 @@ html.mh-nv-open body > :not([data-xmas-novel-host]) *::before, html.mh-nv-open b
 .mh-nv-btn.tool { position: relative; flex-direction: column; gap: 1px; padding: 2px 5px; font-size: 10px; line-height: 1.05; white-space: nowrap; }
 .mh-nv-btn.tool .lbl { display: block; }
 .mh-nv-btn.tool .cnt { position: absolute; top: -5px; right: -5px; min-width: 18px; height: 18px; padding: 0 4px; border-radius: 9px; display: grid; place-items: center; font-size: 11px; color: #1a1205; background: #e8c46a; box-shadow: 0 1px 3px #000; }
+/* 突きつけの「今回の候補/全件」(r1206-019): 同じ幅の2つ。押している方が金。数は右に小さく */
+.mh-nv-present-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.mh-nv-present-tabs .mh-nv-btn { min-height: 40px; font-size: 13px; white-space: nowrap; }
+@media (max-height: 640px) { .mh-nv-present-tabs .mh-nv-btn { min-height: 34px; font-size: 12px; } .mh-nv-present-tabs { gap: 4px; } }
+.mh-nv-present-tabs .mh-nv-btn .n { margin-left: 6px; font-size: 11px; opacity: .8; font-variant-numeric: tabular-nums; }
 .mh-nv-btn:active { transform: scale(.95); }
 .mh-nv-btn.wide { min-height: 50px; width: 100%; font-size: 15px; border-radius: 12px; }
 .mh-nv-btn:disabled { opacity: .4; }
@@ -83777,6 +83782,7 @@ const XmasNovelScreen = ({ playerName: playerNameProp = '', onClose, script = nu
   const card = cards[0] || null;
   const setCard = (c) => setCards((list) => (c ? [...list, c] : []));
   const [sheet, setSheet] = useState(null); // 'book' / 'log' / 'menu' / { kind:'present'|'person'|'action', q }
+  const [presentAllQ, setPresentAllQ] = useState(null); // 突きつけで「全件」を見ている問いの id(問いが替われば「今回の候補」へ戻る・保存しない・r1206-019)
   const clockHereRef = useRef(false); // いま読んでいる所が、時計に意味がある所か(r1129・下の環境音の所で毎回入れる)
   // 選択肢・推理の問い・名指しを待っている間は、柱時計のチク・タクを小さく繰り返す。選ぶ・窓を閉じると止まる(社長「選択肢の待ち時間はチクタクって時計おとが流れる」・r1126-093 追記2)
   useEffect(() => {
@@ -84473,7 +84479,7 @@ const XmasNovelScreen = ({ playerName: playerNameProp = '', onClose, script = nu
                     { key: 'new', label: 'はじめから', attr: { 'data-xmas-novel-new': '' }, on: () => (save.cur ? setConfirmNew(true) : newGame()) },
                     { key: 'endings', label: '綴じた結末', spine: <XmasNovelSpine seen={seenCount} total={endingsAll.length} />, attr: { 'data-xmas-novel-endings': '' }, on: () => setMode('endings') },
                     // 見取り図(r1126-112 追記6): 見た所を押すと、そこから読み始められる。1度も読んでいなければ押せない
-                    typeof XmasNovelMap === 'function' ? { key: 'map', label: '見取り図', attr: { 'data-xmas-novel-map-open': '' }, off: !(save.read && save.read.length), offHint: '1度読むと開きます', on: () => setMode('map') } : null,
+                    typeof XmasNovelMap === 'function' ? { key: 'map', label: '分岐図', attr: { 'data-xmas-novel-map-open': '' }, off: !(save.read && save.read.length), offHint: '1度読むと開きます', on: () => setMode('map') } : null,
                     typeof XmasNovelProfile === 'function' ? { key: 'profile', label: '人物調書', attr: { 'data-xmas-novel-profile-open': '' }, on: () => setMode('profile') } : null,
                     // 館の間取り(r1202-018): ペンションの全体像。読んだ場面の所だけ描き足す。第1章のはじめを読むまで押せない
                     typeof XmasNovelFloor === 'function' ? { key: 'floor', label: '館の間取り', attr: { 'data-xmas-novel-floor-open': '' }, off: !xmasNovelFloorOpen(save), offHint: '読みはじめると開きます', on: () => setMode('floor') } : null,
@@ -84549,7 +84555,16 @@ const XmasNovelScreen = ({ playerName: playerNameProp = '', onClose, script = nu
       <button type="button" className="mh-nv-btn wide mh-nv-serif" data-xmas-novel-decide disabled={!picked} onClick={() => { if (picked) guardAnswer(q, picked.key); }}>決定</button>
     </div>
   );
-  const presentList = q && q.kind === 'present' ? xmasNovelPresentable(q, clues) : clues; // 候補を絞る問い(r1126-099 追記1)
+  // 候補を絞る問い(r1126-099 追記1)。はじめは「今回の候補」、切り替えると取った手がかりを全部(r1206-019)。
+  //   案内つきで選ぶ物が候補に無いときは、はじめから全件。正解の判定・成績・保存は変えない(見せる範囲だけ)
+  const presentNarrow = q && q.kind === 'present' ? xmasNovelPresentable(q, clues) : clues;
+  const presentCanSwitch = !!(q && q.kind === 'present' && presentNarrow.length < clues.length);
+  const presentAll = presentCanSwitch && (presentAllQ === q.id || (guidePick !== undefined && !presentNarrow.some((c) => String(c.n) === String(guidePick))));
+  const presentList = presentCanSwitch && !presentAll ? presentNarrow : clues;
+  const switchPresent = (all) => {
+    setPresentAllQ(all ? q.id : null);
+    if (!all && picked && !presentNarrow.some((c) => c.n === picked.key)) setPick(null); // 見えなくなった物は選び直し
+  };
   return (
     <div className="mh-nv" data-xmas-novel="read" data-xmas-novel-pov={povNow || undefined} data-scene={scene ? scene.id : ''} data-nv-pink={scene && scene.pink ? '' : undefined} data-nv-pinklook={scene && scene.pink && typeof XMAS_NOVEL_PINK_LOOK !== 'undefined' ? XMAS_NOVEL_PINK_LOOK : undefined} data-row={row ? row.id : ''} data-nv-night={ambBg && /夜|ろうそく|明け方|停電/.test(ambBg) ? '' : undefined}
       data-ax-tilt={vision.tilt || undefined} data-ax-last={axLast ? '' : undefined} data-ax-fadetext={axFadeText ? '' : undefined}>
@@ -84660,7 +84675,7 @@ const XmasNovelScreen = ({ playerName: playerNameProp = '', onClose, script = nu
           <XmasNovelIcon d={XMAS_NOVEL_ICONS.auto} /><span className="lbl">オート</span><span className="mh-nv-lamps" aria-hidden="true"><i className={autoLevel >= 1 ? 'on' : ''} /><i className={autoLevel >= 2 ? 'on' : ''} /></span>
         </button>
         <button type="button" className="mh-nv-btn tool" data-xmas-novel-skip data-on={skip ? '' : undefined} onClick={toggleSkip} aria-label="既読スキップ"><XmasNovelIcon d={XMAS_NOVEL_ICONS.skip} /><span className="lbl">スキップ</span><span className="mh-nv-lamps" aria-hidden="true"><i className={skip ? 'on' : ''} /></span></button>
-        <button type="button" className="mh-nv-btn tool" data-xmas-novel-open-map onClick={() => setSheet('map')} aria-label="地図"><XmasNovelIcon d={XMAS_NOVEL_ICONS.map} /><span className="lbl">地図</span></button>
+        <button type="button" className="mh-nv-btn tool" data-xmas-novel-open-map onClick={() => setSheet('map')} aria-label="分岐図"><XmasNovelIcon d={XMAS_NOVEL_ICONS.map} /><span className="lbl">分岐図</span></button>
         {volBtn}
       </div>
       {guide && <span data-xmas-novel-guide-on className="rounded px-1.5 text-[11px] font-black leading-[20px]" style={{ position: 'absolute', top: 'calc(var(--nv-art-top, 64px) + 2px)', right: 10, zIndex: 6, color: '#06231a', background: '#7fe0b8', pointerEvents: 'none' }}>{guide.replay ? '見返し中' : '案内つき'}</span>}
@@ -84673,7 +84688,7 @@ const XmasNovelScreen = ({ playerName: playerNameProp = '', onClose, script = nu
               <button type="button" className="mh-nv-btn wide" data-xmas-novel-guide-off-back onClick={() => setGuideOff(null)}>見返しに戻る</button>
             </>) : (<>
             <div className="mh-nv-serif mh-nv-gold mb-2 text-[16px] font-black">{xmasNovelWrap('この道は、案内から外れます')}</div>
-            <p className="mh-nv-plain mb-3 text-[12px] leading-relaxed text-slate-200">{xmasNovelWrap('選ぶと、ここから先の案内はなくなります。支払いずみの頁は、見取り図からまた案内つきで読み直せます。')}</p>
+            <p className="mh-nv-plain mb-3 text-[12px] leading-relaxed text-slate-200">{xmasNovelWrap('選ぶと、ここから先の案内はなくなります。支払いずみの頁は、分岐図からまた案内つきで読み直せます。')}</p>
             <button type="button" className="mh-nv-btn wide" data-xmas-novel-guide-off-go onClick={() => { const x = guideOff; setGuideOff(null); putGuide(null); answer(x.q, x.key); }}>それでも選ぶ</button>
             <button type="button" className="mh-nv-btn wide mt-2" data-xmas-novel-guide-off-back onClick={() => setGuideOff(null)}>案内の道に戻る</button>
             </>)}
@@ -84741,7 +84756,7 @@ const XmasNovelScreen = ({ playerName: playerNameProp = '', onClose, script = nu
                 ) : null; })}
                 {/* 真エンドを初めて見た時だけ、一言の予告(r1126-115 追記12②)。答えや仕掛けは書かない */}
                 {!card.replay && card.fresh && card.ending.id === 'END-G' && <div className="mh-nv-serif mh-nv-teaser mt-4 text-[13px]" data-xmas-novel-teaser style={JA_LABEL_STYLE}>{jaWrap('……もう一度読むと、あの夜が、違って見えるかもしれない')}</div>}
-                {!card.replay && card.ending.id === 'END-G' && xmasNovelChapters(S).some((c) => c.past) && <div className="mh-nv-serif mh-nv-gold mt-3 text-[13px] font-black" data-xmas-novel-past-open style={JA_LABEL_STYLE}>{jaWrap('過去編「12年前の聖夜」が、「見取り図」から読めるようになりました')}</div>}
+                {!card.replay && card.ending.id === 'END-G' && xmasNovelChapters(S).some((c) => c.past) && <div className="mh-nv-serif mh-nv-gold mt-3 text-[13px] font-black" data-xmas-novel-past-open style={JA_LABEL_STYLE}>{jaWrap('過去編「12年前の聖夜」が、「分岐図」から読めるようになりました')}</div>}
                 <div className="mt-5 space-y-2">
                   {card.retry && <button type="button" className="mh-nv-btn wide mh-nv-serif" data-xmas-novel-retry onClick={() => { setCard(null); start(saveRef.current.cur); }}>{card.ending && card.ending.kind === 'forced' ? '選択の直前からやり直す' : '選び直す'}</button>}
                   {card.replay
@@ -84793,9 +84808,13 @@ const XmasNovelScreen = ({ playerName: playerNameProp = '', onClose, script = nu
               {q && <div data-xmas-novel-question={q.id} className="mh-nv-q mt-2 rounded-lg p-2 text-[13px] font-bold leading-relaxed" style={{ background: 'rgba(120,20,30,.35)', boxShadow: '0 0 0 1px rgba(232,120,120,.6)' }}>
                 {q.label && <div className="mh-nv-serif text-[11px] font-black text-rose-200">{q.label}</div>}
                 {xmasNovelWrap(xmasNovelFill(q.x, playerName))}
-                <div className="mt-1 text-[11px] text-rose-100">{presentList.length < clues.length ? `候補を${presentList.length}つに絞った。突きつける手がかりを1つ選ぼう` : '突きつける手がかりを1つ選ぼう'}</div>
+                <div className="mt-1 text-[11px] text-rose-100">{presentCanSwitch && !presentAll ? `候補を${presentList.length}つに絞った。突きつける手がかりを1つ選ぼう` : '突きつける手がかりを1つ選ぼう'}</div>
                 {q.pass && <div data-xmas-novel-pass className="mh-nv-plain mt-1 text-[11px] text-rose-200">外しても、仲間が拾って話は進む。一発で当てると成績に残る</div>}
                 {q.once && <div data-xmas-novel-once className="mh-nv-plain mt-1 text-[11px] font-bold text-rose-200">決定したら、やり直しはできません</div>}
+              </div>}
+              {presentCanSwitch && <div className="mh-nv-present-tabs mt-2" role="group" aria-label="出す手がかり" data-xmas-novel-present-tabs>
+                <button type="button" className="mh-nv-btn" data-xmas-novel-present-view="narrow" data-on={!presentAll ? '' : undefined} aria-pressed={!presentAll} onClick={() => switchPresent(false)}>今回の候補<span className="n">{presentNarrow.length}</span></button>
+                <button type="button" className="mh-nv-btn" data-xmas-novel-present-view="all" data-on={presentAll ? '' : undefined} aria-pressed={presentAll} onClick={() => switchPresent(true)}>全件<span className="n">{clues.length}</span></button>
               </div>}
               <div className="mh-nv-scroll mt-2 flex-1 space-y-2 pr-1">
                 {presentList.length ? presentList.map((c) => (
@@ -85982,7 +86001,7 @@ const XmasNovelMap = ({ script, save, route, playerName, onRedo, onGuide, onBack
       <style>{XMAS_NOVEL_MAP_CSS}</style>
       <div className="mh-nvm-head">
         <div className="mh-nvm-top">
-          <div className="mh-nvm-ttl"><h2 className="mh-nv-serif">見取り図</h2>
+          <div className="mh-nvm-ttl"><h2 className="mh-nv-serif">分岐図</h2>
             <div className="mh-nvm-ends" data-xmas-novel-map-count>綴じた結末 {seenCount}/{model.endTotal}</div>
             <button type="button" className="mh-nvm-help-btn" data-xmas-novel-map-help aria-label="印の意味" aria-expanded={help} onClick={() => setHelp((v) => !v)}>？</button>
             <button type="button" className="mh-nvm-x" data-xmas-novel-map-close aria-label="閉じる" onClick={onClose}>✕</button></div>
@@ -86032,7 +86051,7 @@ const XmasNovelMap = ({ script, save, route, playerName, onRedo, onGuide, onBack
             </ul>
             <button type="button" className="mh-nvm-btn" data-main="" data-xmas-novel-map-go onClick={() => { const c = pickedSnap; setPick(null); onRedo && onRedo(c); }}>ここから読み直す</button>
             <button type="button" className="mh-nvm-btn" data-sub="" onClick={() => setPick(null)}>やめる</button>
-            <div className="mt-2 text-[13px] font-bold leading-relaxed text-amber-100">いまの続きは残ります。地図の「読み直す前の続きへ戻る」で、いつでも戻れます。</div>
+            <div className="mt-2 text-[13px] font-bold leading-relaxed text-amber-100">いまの続きは残ります。分岐図の「読み直す前の続きへ戻る」で、いつでも戻れます。</div>
           </div>
         </div>
       )}
@@ -87542,7 +87561,7 @@ const XmasNovelEndShelf = ({ script, save, route, inRead, onBack, onReplay, onJu
                   {jump ? (
                     <div className="fork" data-xmas-novel-ending-fork>
                       <b>{xmasNovelWrap(xmasNovelEndsForkText(script, jump.node))}</b>
-                      <small>{xmasNovelWrap('この結末へ分かれる直前から読み直します。手がかり帳・登場人物パネルはその時のまま。いまの続きは残り、見取り図の「読み直す前の続きへ戻る」で戻れます')}</small>
+                      <small>{xmasNovelWrap('この結末へ分かれる直前から読み直します。手がかり帳・登場人物パネルはその時のまま。いまの続きは残り、分岐図の「読み直す前の続きへ戻る」で戻れます')}</small>
                     </div>
                   ) : (
                     <div className="fork"><small>{xmasNovelWrap('この結末へ分かれる所の記録が、まだありません。もう一度その分かれ道を通ると、ここから飛べるようになります')}</small></div>
@@ -87552,7 +87571,7 @@ const XmasNovelEndShelf = ({ script, save, route, inRead, onBack, onReplay, onJu
                   {/* 見返し(r1204-043): 分かれ道の少し手前から、その結末まで読み返す。続き・見取り図・綴じた結末の記録は変わらない */}
                   {canBranch && <button type="button" className="mh-nv-serif mh-nve-btn" data-sub="" data-xmas-novel-replay-branch={pick.e.id} onClick={() => { const id = pick.e.id; setPick(null); onReplay && onReplay(id, 'branch'); }}>分かれ道の手前から見返す</button>}
                   <button type="button" className="mh-nve-btn" data-sub="" data-xmas-novel-replay={pick.e.id} onClick={() => { const id = pick.e.id; setPick(null); onReplay && onReplay(id); }}>結末だけ見返す</button>
-                  {canBranch && <div className="fork" data-xmas-novel-replay-note><small>{xmasNovelWrap('見返しは読み返すだけです。この結末へ続く選択だけを選べます。続きの場所・見取り図・綴じた結末の記録は変わりません')}</small></div>}
+                  {canBranch && <div className="fork" data-xmas-novel-replay-note><small>{xmasNovelWrap('見返しは読み返すだけです。この結末へ続く選択だけを選べます。続きの場所・分岐図・綴じた結末の記録は変わりません')}</small></div>}
                   <button type="button" className="mh-nve-btn" data-lite="" onClick={() => setPick(null)}>やめる</button>
                 </>
               )}
@@ -93678,11 +93697,11 @@ function AssistantLifeScene({ scene, look, onClose, onGive, canGive, watchLeft =
       <div className="mhl-hdr absolute inset-x-0 top-0" style={{ paddingTop: 'calc(8px + env(safe-area-inset-top))' }}>
         <div className="flex items-start gap-2">
           <button type="button" data-assistant-life-scene-back onClick={() => { if (peer && peer.talking && typeof ASSISTANT_PEER_STORE !== 'undefined') ASSISTANT_PEER_STORE.set({ stopTalkAt: Date.now() }); onClose(); }} aria-label="戻る" className="min-h-[44px] shrink-0 whitespace-nowrap rounded-full bg-black/45 px-2.5 text-[12px] font-black text-slate-100">← 戻る</button>
-          <div className="min-w-0 flex-1"><p className="mhl-en">{scene.place && scene.place !== 'home' ? String(scene.place).toUpperCase() : 'ROOM'}</p>{/* アイコンは字の塗り(背景を字の形で切り抜く)の外に置く。中に入れると絵文字まで切り抜かれ、iPhone で白い四角になった(2026-11-08 社長) */}<p className="flex items-center gap-1.5" data-assistant-life-scene-title><span aria-hidden="true" data-assistant-life-scene-icon className="text-[19px] leading-none">{ASSISTANT_LIFE_PLACE_ICON[scene.place] || '🏡'}</span><span className="mhl-ti" style={{ fontSize: 19 }}>{placeName}</span></p></div>
+          <div className="min-w-0 flex-1">{/* 題の上の英字(CAFE など)は外した(束7・r1206-010・見た目の決まり §0b-7)。アイコンは字の塗り(背景を字の形で切り抜く)の外に置く。中に入れると絵文字まで切り抜かれ、iPhone で白い四角になった(2026-11-08 社長) */}<p className="flex items-center gap-1.5" data-assistant-life-scene-title><span aria-hidden="true" data-assistant-life-scene-icon className="text-[19px] leading-none">{ASSISTANT_LIFE_PLACE_ICON[scene.place] || '🏡'}</span><span className="mhl-ti" style={{ fontSize: 19 }}>{placeName}</span></p></div>
         </div>
         {scene.title && <p data-assistant-life-scene-rel-title className="mt-1 w-fit rounded-full bg-slate-900/85 px-2.5 py-0.5 text-[12px] font-black text-white">{scene.title}</p>}
-        {ids.length >= 3 && <p data-assistant-life-scene-group className="mt-1 w-fit rounded-full px-2 py-0.5 text-[10px] font-black" style={{ background: 'linear-gradient(90deg,#0ea5e9,#a855f7)' }}>👥 {ids.length}人で ・ <AssistantLifeNames text={assistantLifeGroupNames(ids, 8)}/></p>}
-        {hint && ids.length === 2 && <p className="mt-1 w-fit rounded-full px-2 py-0.5 text-[10px] font-black" style={{ background: 'linear-gradient(90deg,#db2777,#a855f7)' }}>🤝 {ids.slice(0, 2).map(assistantLifeName).join('・')} 友情Lv{hint.lv}{stage ? ` ${assistantPeerStageName(stage)}` : ''}</p>}
+        {ids.length >= 3 && <p data-assistant-life-scene-group className="mt-1 w-fit rounded-full border border-white/15 bg-slate-900/85 px-2.5 py-0.5 text-[11px] font-black text-white">{ids.length}人で ・ <AssistantLifeNames text={assistantLifeGroupNames(ids, 8)}/></p>}
+        {hint && ids.length === 2 && <p className="mt-1 w-fit rounded-full border border-pink-300/40 bg-slate-900/85 px-2.5 py-0.5 text-[11px] font-black text-pink-100">{ids.slice(0, 2).map(assistantLifeName).join('・')} 友情Lv{hint.lv}{stage ? ` ${assistantPeerStageName(stage)}` : ''}</p>}
       </div>
       {done && (
         <div className="absolute inset-x-3 flex flex-col gap-1.5" style={{ bottom: 'calc(14px + env(safe-area-inset-bottom))' }} data-assistant-life-scene-done>
@@ -115464,8 +115483,8 @@ function AssistantLifeVisitTyped({ life, tabs, tab = 'visit', onTab, onBack }) {
     if (typeof albEnabled === 'function' && albEnabled() && typeof albLoad === 'function') void albLoad();
     return () => { alive = false; };
   }, []);
-  const frame = (children, overlay = null) => (
-    <AluFrame title="フレンド" onBack={onBack} tab={tab} onTab={onTab} tabs={tabs} overlay={overlay} data-assistant-life-typed-visit="1">{children}</AluFrame>);
+  const frame = (children, overlay = null, scene = null) => (
+    <AluFrame title="フレンド" onBack={onBack} tab={tab} onTab={onTab} tabs={tabs} overlay={overlay} scene={scene} sceneFill={scene ? 0.3 : 0} data-assistant-life-typed-visit="1">{children}</AluFrame>);
   if (!alfEnabled() || !s.ready || s.mode === 'off') {
     return frame(<div className="alu-card alu-t" data-alf-page="off">{!alfEnabled() || s.mode === 'off' ? '🏘 フレンドの家との行き来は、いまお休み中です。' : '読み込み中…'}</div>);
   }
@@ -115494,86 +115513,112 @@ function AssistantLifeVisitTyped({ life, tabs, tab = 'visit', onTab, onBack }) {
   if (st.back && !st.back.seen) news.push({ k: 'back', pic: faces(st.back.ids.slice(0, 2), 30), text: `${st.back.ids.map(assistantLifeName).join('・')}が帰ってきた`, note: 'おみやげがあるかも', btn: 'おかえり', act: 'back', on: () => openScene('back') });
   else if (st.out) news.push({ k: 'out', pic: faces(st.out.ids.slice(0, 2), 30), text: `${st.out.ids.map(assistantLifeName).join('・')}が${st.out.name}さんの家へ`, note: '遊びに行っています', btn: '様子', act: 'out', on: () => openScene('out') });
   const nb = best && bondOf(best.id);
-  const goSub = !best ? null : nb && nb.next ? `🏠 おなじみ度 あとスタンプ${nb.next.need}個で Lv${nb.lv + 1}` : cameToday(best.id) ? '来てくれたお返しに' : `家に${homeN(best)}人`;
+  const goSub = !best ? '' : nb && nb.next ? `あと${nb.next.need}個でLv${nb.lv + 1}` : cameToday(best.id) ? 'お返しに' : `家に${homeN(best)}人`;
   const lookAll = houses.map(h => assistantLifeFriendCanLook(h.id));
   const goWhy = best ? '' : !houses.length ? 'フレンドが助手ライフを開くと、その人の家を訪ねられます' : lookAll.includes('max') ? '今日はもう3軒訪ねました' : '今日訪ねられる家は、もう全部訪ねました';
   const lastIn = notes.find(n => n.dir === 'in');
   const houseRow = (f) => {
     const can = assistantLifeFriendCanLook(f.id); const b = bondOf(f.id);
-    const sum = [`家に${homeN(f)}人`, f.house.ac1 ? `${ALF_ACT_ICON[f.house.ac1.k] || '✨'} ${f.house.ac1.x}` : ''].filter(Boolean).join(' · ');
+    // 行(束7・r1206-010): 「🚪 訪ねる」「⋯」の白い丸と「🏠 Lv」の札をやめ、顔 + 名前 + 薄い板の行を区切り線で。おなじみ度の Lv は2行目へ(名前が切れにくい)
+    const sum = [can === 'done' ? '今日は訪ねた' : `家に${homeN(f)}人`, b ? `おなじみLv${b.lv}` : ''].filter(Boolean).join('・');
     return (
-      <div key={f.id} data-alf-house={f.id}>
-        <AluRow pic={faces(alfHomeIds(f.house).slice(0, 3))}
-          text={<span className="alu-nw" style={{ display: 'flex', alignItems: 'center', gap: 4, overflow: 'hidden' }}><span style={{ overflow: 'hidden', textOverflow: 'ellipsis' }}>{f.name}さんの家</span>{b ? <span className="alu-chip" data-alb-chip={f.id}>🏠 Lv{b.lv}</span> : null}</span>}
-          note={nw(can === 'done' ? '今日は訪ねた' : sum)}
-          action={<span style={{ display: 'flex', gap: 4, flex: 'none' }}>
-            <AluBtn disabled={can === 'off'} data-alf-act="look" onClick={() => setVisit(f)}>🚪 訪ねる</AluBtn>
-            <AluBtn aria-label="その他" data-alf-act="menu" onClick={() => setMenu(menu === f.id ? null : f.id)} style={{ minWidth: 44, padding: '0 8px' }}>⋯</AluBtn>
-          </span>} />
-        {menu === f.id ? <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: 4 }}><AluBtn data-alf-act="mute" onClick={() => { assistantLifeFriendMute(f.id, true); setMenu(null); }}>来ないようにする</AluBtn></div> : null}
+      <div key={f.id} className="alu-fv-row" data-alf-house={f.id}>
+        {faces(alfHomeIds(f.house).slice(0, 3), 28)}
+        <div style={{ minWidth: 0 }}>
+          <div className="alu-t alu-nw" style={{ overflow: 'hidden', textOverflow: 'ellipsis' }}>{f.name}さん</div>
+          <div className="alu-n alu-nw" style={{ overflow: 'hidden', textOverflow: 'ellipsis' }}>{b ? <span data-alb-chip={f.id}>{sum}</span> : sum}{f.house.ac1 && can !== 'done' ? `・${f.house.ac1.x}` : ''}</div>
+        </div>
+        <span className="acts" style={{ display: 'flex', gap: 4 }}>
+          <PlateButton thin disabled={can === 'off'} data-alf-act="look" style={{ '--pl-edge': '#f9a8d4', '--pl-face': '#4a2340', '--pl-face2': '#3b1a33' }} onClick={() => setVisit(f)}>訪ねる</PlateButton>
+          <PlateButton thin aria-label="その他" data-alf-act="menu" className="fv-more" onClick={() => setMenu(menu === f.id ? null : f.id)}>その他</PlateButton>
+        </span>
+        {menu === f.id ? <div style={{ gridColumn: '1 / -1', display: 'flex', justifyContent: 'flex-end' }}><PlateButton thin data-alf-act="mute" onClick={() => { assistantLifeFriendMute(f.id, true); setMenu(null); }}>来ないようにする</PlateButton></div> : null}
       </div>);
   };
   const card = 'mt-1.5 rounded-2xl border border-amber-300/25 bg-slate-900/85 p-2';
   const sec = 'mt-3 inline-block rounded-full bg-slate-950/85 px-2.5 py-0.5 text-[12px] font-black text-amber-200 shadow';
   const sheetNode = sheet === 'notes' ? (
-    <AluSheet title="✉️ 置き手紙" gain="お礼を返すと、相手のお客さん帳に残る" onClose={() => setSheet(null)}>
+    <AluSheet title="置き手紙" gain="お礼を返すと、相手のお客さん帳に残る" onClose={() => setSheet(null)}>
       <div data-alf-notes><AlfNotesBody s={s} notes={notes} /></div>
     </AluSheet>)
     : sheet === 'guests' ? (
-      <AluSheet title="📖 お客さん帳(この7日)" gain="🏠 おなじみ度(来てくれた日にスタンプ1個)" onClose={() => setSheet(null)}>
+      <AluSheet title="お客さん帳(この7日)" gain="おなじみ度(来てくれた日にスタンプ1個)" onClose={() => setSheet(null)}>
         {typeof AlfGuestBook === 'function' ? <AlfGuestBook s={s} card={card} sec={sec} onVisit={(h) => { setSheet(null); setVisit(h); }} /> : null}
       </AluSheet>)
     : sheet === 'sent' ? (
-      <AluSheet title="📮 残した置き手紙" onClose={() => setSheet(null)}>
+      <AluSheet title="残した置き手紙" onClose={() => setSheet(null)}>
         {typeof AlfSentNotes === 'function' ? <AlfSentNotes s={s} card={card} sec={sec} onVisit={(h) => { setSheet(null); setVisit(h); }} /> : null}
       </AluSheet>)
     : sheet === 'fav' ? (
-      <AluSheet title="🏆 お気に入りの棚" gain="フレンドがあなたの家を訪ねたときに見せる物" onClose={() => setSheet(null)}>
+      <AluSheet title="お気に入りの棚" gain="フレンドがあなたの家を訪ねたときに見せる物" onClose={() => setSheet(null)}>
         {typeof AlfFavEditor === 'function' ? <AlfFavEditor s={s} card={card} sec={sec} /> : null}
       </AluSheet>)
     : sheet === 'settings' ? (
-      <AluSheet title="⚙️ 行き来の設定" onClose={() => setSheet(null)}>
+      <AluSheet title="行き来の設定" onClose={() => setSheet(null)}>
         <div data-alf-settings><AlfSettingsBody s={s} /></div>
       </AluSheet>)
     : sheet === 'help' ? (
-      <AluSheet title="🏘 フレンドの家との行き来" onClose={() => setSheet(null)}>
+      <AluSheet title="フレンドの家との行き来" onClose={() => setSheet(null)}>
         <div className="alu-t" data-alf-intro-text style={{ lineHeight: 1.6 }}>助手たちは、ときどき自分でフレンドの家へ遊びに行きます。フレンドの助手が遊びに来ることもあります。あなたも「🚪 訪ねる」でフレンドの家を見て回れます。</div>
         {bondOn ? <div className="alu-n" data-alf-bond-note style={{ marginTop: 6, lineHeight: 1.6 }}>🏠 おなじみ度は、その人との行き来の記録です。訪ねた家で「話す・部屋を見る・置き手紙」をそろえると、スタンプが1個たまります(1軒につき1日1個)。来てくれた日にも1個たまります。</div> : null}
       </AluSheet>)
     : null;
+  // 場面の絵(束7・r1206-010): 主役の無い画面だったので、訪ねる先の家を絵で見せる(助手ライフの看板の絵 + その家にいる助手の顔)。
+  //   部屋の手本と同じく残りの高さいっぱい(sceneFill)にして、下の空きを絵の大きさに変える。押せない(押すのは下の主ボタン)
+  const sceneHouse = best || houses[0] || null;
+  const sceneNode = (
+    <div data-alf-scene style={{ position: 'relative', width: '100%', height: '100%' }}>
+      <img src="images/home/facility-life.webp" alt="" draggable={false} style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', objectPosition: '50% 40%' }} />
+      {sceneHouse ? (
+        <div className="alf-scene-tag" style={{ position: 'absolute', left: 8, right: 8, bottom: 8, display: 'flex', alignItems: 'center', gap: 8, padding: '6px 10px', borderRadius: 12, background: '#151130e6', border: '1px solid #3b3566' }}>
+          {faces(alfHomeIds(sceneHouse.house).slice(0, 4), 32)}
+          <div style={{ minWidth: 0 }}><div className="alu-t alu-nw" style={{ overflow: 'hidden', textOverflow: 'ellipsis' }}>{sceneHouse.name}さんの家</div><div className="alu-n alu-nw">家に{homeN(sceneHouse)}人</div></div>
+        </div>) : null}
+    </div>);
   const overlay = (<>{sheetNode}<AlfSceneSheet scene={scene} onClose={() => setScene(null)} />{visit ? <AlfFriendHouseView friend={visit} onClose={() => setVisit(null)} /> : null}</>);
   return frame(<>
+    <style>{`.alu-fv-row{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;column-gap:10px;row-gap:6px;padding:8px 0;border-top:1px solid #ffffff14}
+.alu-fv-row .mhg-plate{min-width:64px;padding:0 10px;letter-spacing:0}
+.alu-fv-row .mhg-plate.fv-more{min-width:44px;padding:0 8px;font-size:11px}
+@media (max-width:360px){.alu-fv-row[data-alf-house]{grid-template-columns:auto minmax(0,1fr)}.alu-fv-row[data-alf-house] .acts{grid-column:1/-1;justify-content:flex-end}}
+.alu-fv-more{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.alu-fv-more .mhg-plate{padding:0 6px;letter-spacing:0;font-size:12.5px}
+@media (max-height:640px){.alf-scene-tag{display:none!important}}
+.alu-go-plate .alu-fv-name{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}`}</style>
     {news.length ? (
       <div className="alu-card" data-alf-now style={{ borderLeft: '3px solid #f9a8d4' }}>
-        {news.slice(0, 2).map(x => <div key={x.k} data-alf-now-item={x.act}><AluRow pic={x.pic} text={nw(x.text)} note={nw(x.note)} action={<AluBtn data-alf-act={x.act} onClick={x.on}>{x.btn}</AluBtn>} /></div>)}
+        {news.slice(0, 2).map(x => <div key={x.k} data-alf-now-item={x.act}><AluRow pic={x.pic} text={nw(x.text)} note={nw(x.note)}
+          action={<PlateButton thin data-alf-act={x.act} style={{ '--pl-edge': '#f9a8d4', '--pl-face': '#4a2340', '--pl-face2': '#3b1a33', minWidth: 72, padding: '0 10px' }} onClick={x.on}>{x.btn}</PlateButton>} /></div>)}
       </div>) : null}
-    <AluGo data-assistant-life-visit-go disabled={!best} onClick={() => best && setVisit(best)}>
-      {best ? <span style={{ display: 'block', minWidth: 0 }}>{nw(`🚪 ${best.name}さんの家を訪ねる`)}<span className="alu-t alu-nw" style={{ display: 'block', color: 'inherit' }}>{goSub}</span></span> : '🚪 訪ねる'}
-    </AluGo>
+    {/* 主ボタン(束7): 桃→橙の丸い帯 + 🚪🏠 をやめ、厚い桃の板1つ。おなじみ度は注で */}
+    <PlateButton tone="pink" wide className="alu-go-plate" style={{ flex: 'none' }} data-alu-go data-assistant-life-visit-go disabled={!best} gain={goSub} onClick={() => best && setVisit(best)}>
+      {best ? <span className="alu-fv-name" style={{ display: 'block' }}>{`${best.name}さんの家を訪ねる`}</span> : '訪ねる'}
+    </PlateButton>
     {goWhy ? <div className="alu-n" style={{ marginTop: -4 }} data-assistant-life-visit-why>{goWhy}</div> : null}
     <div className="alu-card" data-alf-houses>
       <div className="alu-h">フレンドの家</div>
       {houses.map(houseRow)}
-      {waiting.map(f => <div key={f.id} data-alf-house-waiting={f.id}><AluRow pic="🏚" text={nw(`${f.name}さんの家`)} note={nw(`${f.name}さんが助手ライフを開くと訪ねられます`)} /></div>)}
+      {waiting.map(f => <div key={f.id} className="alu-fv-row" style={{ gridTemplateColumns: 'minmax(0,1fr)' }} data-alf-house-waiting={f.id}><div style={{ minWidth: 0 }}><div className="alu-t">{nw(`${f.name}さん`)}</div><div className="alu-n" style={JA_WRAP_STYLE}>{jaWrap('助手ライフを開くと訪ねられます')}</div></div></div>)}
       {!houses.length && !waiting.length ? <div className="alu-n">フレンドができると、ここにその人の家が並びます。</div> : null}
       <div className="alu-n" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, marginTop: 4 }}>
-        <span className="alu-nw" style={{ overflow: 'hidden', textOverflow: 'ellipsis' }}>{bondOn ? '🏠 おなじみ度 = その人との行き来の記録' : '訪ねると、その家の助手と話せます'}</span>
-        <AluBtn aria-label="説明" data-assistant-life-visit-open="help" onClick={() => setSheet('help')} style={{ minWidth: 44, padding: '0 8px' }}>?</AluBtn>
+        <span className="alu-nw" style={{ overflow: 'hidden', textOverflow: 'ellipsis' }}>{bondOn ? 'おなじみ度は、その人との行き来の記録' : '訪ねると、その家の助手と話せます'}</span>
+        <PlateButton thin aria-label="説明" data-assistant-life-visit-open="help" onClick={() => setSheet('help')} style={{ minWidth: 44, padding: '0 8px', flex: 'none' }}>?</PlateButton>
       </div>
     </div>
+    {/* 置き手紙(束7): ✉️ の丸枠をやめ、字と薄い板だけ */}
     <div className="alu-card">
-      <AluRow pic="✉️" text={nw(`置き手紙 ${notes.length}通`)}
+      <AluRow text={nw(`置き手紙 ${notes.length}通`)}
         note={nw(lastIn ? `${lastIn.name}さん${lastIn.note && s.settings.noteShow && !s.settings.noteOff.includes(lastIn.who) ? `「${lastIn.note}」` : alfWordQuote(lastIn.word) || ''}` : 'まだ置き手紙はありません')}
-        action={<AluBtn data-assistant-life-visit-open="notes" onClick={() => setSheet('notes')}>読む</AluBtn>} />
+        action={<PlateButton thin data-assistant-life-visit-open="notes" style={{ minWidth: 64, padding: '0 10px', flex: 'none' }} onClick={() => setSheet('notes')}>読む</PlateButton>} />
     </div>
-    <div className="alu-card">
-      <div className="alu-h">もっと</div>
-      {bondOn && typeof AlfGuestBook === 'function' ? <AluRow pic="📖" text="お客さん帳(この7日)" note={nw('来てくれた人と、返しに行く')} action={<AluBtn data-assistant-life-visit-open="guests" onClick={() => setSheet('guests')}>開く</AluBtn>} /> : null}
-      {typeof AlfSentNotes === 'function' ? <AluRow pic="📮" text="残した置き手紙" note={nw('あなたが残した置き手紙とお礼')} action={<AluBtn data-assistant-life-visit-open="sent" onClick={() => setSheet('sent')}>開く</AluBtn>} /> : null}
-      {bondOn && typeof AlfFavEditor === 'function' ? <AluRow pic="🏆" text="お気に入りの棚" note={nw('訪ねてきたフレンドに見せる物')} action={<AluBtn data-assistant-life-visit-open="fav" onClick={() => setSheet('fav')}>選ぶ</AluBtn>} /> : null}
-      <AluRow pic="⚙️" text="行き来の設定" note={nw('家を見せる・助手が遊びに来る ほか')} action={<AluBtn data-assistant-life-visit-open="settings" onClick={() => setSheet('settings')}>開く</AluBtn>} />
+    {/* もっと(束7): 📖📮🏆⚙️ の丸枠 + 題 + 説明 + 白い丸の4行を、薄い板の2列に(マスモン・友情のタブと同じ形) */}
+    <div className="alu-fv-more">
+      {bondOn && typeof AlfGuestBook === 'function' ? <PlateButton thin data-assistant-life-visit-open="guests" onClick={() => setSheet('guests')}>お客さん帳</PlateButton> : null}
+      {typeof AlfSentNotes === 'function' ? <PlateButton thin data-assistant-life-visit-open="sent" onClick={() => setSheet('sent')}>残した置き手紙</PlateButton> : null}
+      {bondOn && typeof AlfFavEditor === 'function' ? <PlateButton thin data-assistant-life-visit-open="fav" onClick={() => setSheet('fav')}>お気に入りの棚</PlateButton> : null}
+      <PlateButton thin data-assistant-life-visit-open="settings" onClick={() => setSheet('settings')}>行き来の設定</PlateButton>
     </div>
-  </>, overlay);
+  </>, overlay, sceneNode);
 }
 // 部屋の札: フレンドの家へ行っている助手は「🏘 〇〇さんの家へ」(家の中の組からは外さない。様子の保存 mh_assistant_life_v1 は変えない)
 const assistantLifeFriendDecorateRooms = (rooms) => {
@@ -118281,6 +118326,8 @@ const MSX_CSS = `
    欄が表より高いときは行ごと伸び、技の表は上にそろえたまま。窓の下の空きに回る(背の高い画面は下の段の枠の中で送る) */
 .msx-md-tw>.msx-md-td{contain:none;overflow:visible;align-self:start;min-height:100%}
 .msx-md-tw>.msx-md-td .msx-gd-note{white-space:nowrap}
+/* 幅320は欄が升目の下に積まれ、min-height:100%(=自分の高さ)が効かず技ごとに高さが変わった。一番長い技(約290)に収まる高さを下限にして、押し分けても欄の高さを変えない */
+@container (max-width: 359px){.msx-md-tw>.msx-md-td{min-height:300px}}
 @container (max-width: 359px){.msx-md-tcap{min-height:26px}.msx .msx-md-tcap .msx-md-legb{min-height:26px}.msx-md-tw .msx-md-tg{grid-template-columns:repeat(4,41px)}.msx .msx-md-tw .msx-md-tg .tc,.msx-md-tw .msx-md-tg .no{width:41px}}
 @container (min-height: 600px){
 .msx .msx-md .msx-dt-close{margin-top:6px;padding:7px}
@@ -119629,7 +119676,7 @@ const MSX_AID_FEAT = Object.freeze({
       `声援のトレーニングは、伸びが${msxAidNum(A.gain, 1.5)}倍・ストレスが増えない・失敗しにくい`,
       '休む・遊ぶが無駄にならない。気持ちを整えてから、ここぞで使おう',
     ]; },
-    pics: [['images/guide/monsuc-b3-mua-btn2.jpg', 'トレーニングを選ぶ画面で声援の判子を押す'], ['images/guide/monsuc-b3-mua-cut2.jpg', '声援のトレーニング']],
+    pics: [['images/guide/monsuc-aid-mua-use-v3.jpg', 'トレーニングを選ぶ画面で声援の判子を押す'], ['images/guide/monsuc-aid-mua-cut-v3.jpg', '声援のトレーニング']],
   }),
   atsu: Object.freeze({
     short: (SUC) => `上がる能力を好きな3つに入れ替え(1育成で${msxArrMax(SUC)}回)`,
@@ -119640,7 +119687,7 @@ const MSX_AID_FEAT = Object.freeze({
       'モンスターがたくさん集まったトレーニングで使うと、大きな伸びを狙いの能力へまとめて回せる',
       'お話の3話で約束を選ぶと、最後の1回だけ、来ていない編成のモンスターを1人呼べる',
     ],
-    pics: [['images/guide/monsuc-b3-arr2.jpg', '上がる能力を選び直す']],
+    pics: [['images/guide/monsuc-aid-atsu-use-v3.jpg', 'あつ流アレンジの窓で、伸ばしたい能力を順に3つ押す'], ['images/guide/monsuc-aid-atsu-cut-v3.jpg', 'あつ流アレンジのトレーニング']],
   }),
   kiki: Object.freeze({
     short: (SUC) => `体力${msxAidNum(msxAidAx(SUC, 'kiki').hpNeed, 90)}以上のとき、そのトレーニングの伸びが大きく`,
@@ -119650,7 +119697,7 @@ const MSX_AID_FEAT = Object.freeze({
       '体力の最大を上げたモンスターほど、何度も使える。体力の減りを抑える・回復するアシスト効果も効く',
       '休んで体力をためてから一気に伸ばす、メリハリのある育て方',
     ]; },
-    pics: [['images/guide/monsuc-b3-kiki-btn2.jpg', 'トレーニングを選ぶ画面で入魂の判子を押す'], ['images/guide/monsuc-b3-kiki-cut2.jpg', '一撃入魂のトレーニング']],
+    pics: [['images/guide/monsuc-aid-kiki-use-v3.jpg', 'トレーニングを選ぶ画面で入魂の判子を押す'], ['images/guide/monsuc-aid-kiki-cut-v3.jpg', '一撃入魂のトレーニング']],
   }),
 });
 // 札: 押すと詳細ページ。特別な力が効かない育成(β3 の印が切)では、助手の効きを短く出す
@@ -139881,15 +139928,14 @@ const CardAutoRewardBar = ({ info, tickets, onAdd, note = '' }) => {
   return (
     <div data-card-auto-reward-bar={empty ? 'empty' : 'left'} className="mt-2">
       <div className="flex items-stretch gap-1.5">
-        <div data-card-auto-reward-left={info.left} className={`flex min-w-0 flex-1 flex-col justify-center rounded-xl border px-2 py-1 ${empty ? 'border-rose-300 bg-rose-950/70 shadow-[0_0_12px_rgba(251,113,133,.45)]' : 'border-white/15 bg-slate-900/70'}`}>
-          <small className={`block text-[10px] font-black leading-tight ${empty ? 'text-rose-200' : 'text-slate-400'}`}>🤖 オートのごほうび</small>
-          <b className={`block whitespace-nowrap font-black leading-tight tabular-nums ${empty ? 'text-[17px] text-white' : 'text-[14px] text-slate-200'}`}>残り {info.left}<span className="text-[11px] text-slate-400"> / {total}回</span></b>
+        {/* 2026-12-06 束5: 🤖🎫 と光るふちをやめた。残りが0のときは数字を赤に、券のボタンを主の板に(残りがあるときは薄い板) */}
+        <div data-card-auto-reward-left={info.left} className="flex min-w-0 flex-1 flex-col justify-center rounded-xl border border-white/15 bg-black/30 px-2 py-1">
+          <small className="block text-[11px] font-bold leading-tight text-slate-400">オートのごほうび</small>
+          <b className={`block whitespace-nowrap text-[16px] font-black leading-tight tabular-nums ${empty ? 'text-red-400' : 'text-white'}`}>残り {info.left}<span className="text-[11px] text-slate-400"> / {total}回</span></b>
         </div>
-        <button type="button" data-card-auto-ticket disabled={!!why} onClick={() => { Audio_.fgSe.tap(); if (typeof onAdd === 'function') onAdd(); }}
-          className={`flex min-h-[44px] shrink-0 flex-col items-center justify-center rounded-xl border px-2 text-[12px] font-black leading-tight active:scale-[.98] disabled:opacity-45 ${empty ? 'border-emerald-300 bg-emerald-900/80 text-emerald-100 shadow-[0_0_10px_rgba(52,211,153,.45)]' : 'border-emerald-300/60 bg-emerald-950/70 text-emerald-100'}`}>
-          <span className="whitespace-nowrap">🎫 セッション券で</span><span className="whitespace-nowrap">ふやす</span></button>
+        <PlateButton thin={!empty} data-card-auto-ticket disabled={!!why} className="shrink-0 fit" onClick={() => { Audio_.fgSe.tap(); if (typeof onAdd === 'function') onAdd(); }}>券でふやす</PlateButton>
       </div>
-      {why && <span data-card-auto-ticket-why className="mt-1 block text-right text-[10px] font-bold text-slate-400" style={JA_WRAP_STYLE}>{jaWrap(why)}</span>}
+      {why && <span data-card-auto-ticket-why className="mt-1 block text-[11px] font-bold text-slate-400" style={JA_WRAP_STYLE}>{jaWrap(why)}</span>}
       {note && <span data-card-auto-ticket-note className="mt-1 block text-[11px] font-black text-emerald-200" style={JA_WRAP_STYLE}>{jaWrap(note)}</span>}
     </div>
   );
@@ -140468,7 +140514,8 @@ const CardBattleScreen = ({ screen, onNavigate, onExit, exitLabel = '戻る', se
       if (game.raid) {
         const rc = game.raid.run;
         const res = cardRaidResultOf(st, game.raid.tier, outcome === 'win' ? 'win' : outcome === 'surrender' ? 'resign' : 'lose', CARD_CPU);
-        const done = { ...res, tierName: game.raid.tierName, bossName: game.raid.bossName, turns: cardOwnTurns(st, CARD_ME), sent: null, debug: !!(rc && rc.debug) };
+        const done = { ...res, tierName: game.raid.tierName, bossName: game.raid.bossName, turns: cardOwnTurns(st, CARD_ME), sent: null, debug: !!(rc && rc.debug),
+          bossMons: ((st && st.players && st.players[CARD_CPU] && st.players[CARD_CPU].mons) || []).map((m) => m.no) }; // bossMons … 結果の画面の絵だけに使う(保存しない・束5)
         setGame(null);
         setRaidDone(done);
         onBgm && onBgm(cardBgmOf(save.bgm.top));
@@ -141021,20 +141068,33 @@ const CardBattleScreen = ({ screen, onNavigate, onExit, exitLabel = '戻る', se
     return (
       <div data-mh-screen data-card-raid-result className={SCREEN_SHELL_CLASS}>
         <ScreenHead title="レイドバトルの結果" accent="text-red-200" onBack={sending ? null : close}/>
-        <div className={`${SCREEN_LIST_CLASS} space-y-2 pb-4`}>
-          <div className="rounded-2xl border-2 border-red-500/60 bg-slate-950/80 p-3 text-center">
-            <div className="text-[12px] font-bold text-slate-300">{r.bossName}{r.tierName ? `(${r.tierName})` : ''}</div>
-            <div className="mt-1 text-[14px] font-black text-white">{r.outcome === 'win' ? '勝ちました！' : r.outcome === 'resign' ? '投了しました' : '負けました'}</div>
-            <div className="mt-2 text-[12px] font-bold text-red-200">レイドへ与えたダメージ</div>
-            <div data-card-raid-damage className="text-[30px] font-black leading-tight text-amber-200">{r.damage.toLocaleString()}</div>
+        {/* 2026-12-06 束5(ui-rules §11): 勝ち負けは結果の帯・主役はレイドへ与えたダメージ(金のふちの見せ場の札)。
+            中は同じ大きさの升を3つ。下が大きく空いていたので、帯と札を大きくし、戻るは下の列の金の板に。数字・送る処理は変えていない */}
+        <div className={`${SCREEN_LIST_CLASS} space-y-3 pb-4`}>
+          <CardResultBanner title={r.outcome === 'win' ? '勝ちました！' : r.outcome === 'resign' ? '投了しました' : '負けました'} sub={r.outcome === 'win' ? 'YOU WIN' : r.outcome === 'resign' ? 'SURRENDER' : 'YOU LOSE'} tone={r.outcome === 'win' ? 'win' : 'lose'}/>
+          <div className="rounded-2xl border-2 border-[#fde047] bg-[#fde047]/10 p-4 text-center">
+            <div className="text-[13px] font-black text-white">{r.bossName}{r.tierName ? `(${r.tierName})` : ''}</div>
+            {/* 戦ったボスの3体のカード(下が大きく空いていたので、絵を主役に) */}
+            {Array.isArray(r.bossMons) && r.bossMons.length > 0 && (
+              <div data-card-raid-boss-cards className="mx-auto mt-2 grid max-w-[300px] grid-cols-3 gap-2">
+                {r.bossMons.slice(0, 3).map((no, i) => { const m = cardMonsterOf(db, no); return <img key={`${no}-${i}`} src={CARD_IMG(m ? m.img : no)} alt={m ? m.name : ''} className="aspect-[5/7] w-full rounded-lg object-cover"/>; })}
+              </div>
+            )}
+            <div className="mt-3 text-[11px] font-bold text-slate-300">レイドへ与えたダメージ</div>
+            <div data-card-raid-damage className="text-[40px] font-black leading-tight text-amber-200 tabular-nums">{r.damage.toLocaleString()}</div>
+            <div className="mt-3 grid grid-cols-3 gap-2">
+              {[['ダメージ', <b key="d" data-card-raid-dealt>{r.dealt} / {r.lifeMax}</b>], ['倒した数', `${r.kos}体`], ['自分の番', `${r.turns}回`]].map(([k, v]) => (
+                <div key={k} className="rounded-xl border border-white/15 bg-black/30 px-1 py-2">
+                  <div className="text-[11px] font-bold text-slate-400" style={JA_LABEL_STYLE}>{k}</div>
+                  <div className="mt-1 whitespace-nowrap text-[16px] font-black text-white tabular-nums">{v}</div>
+                </div>
+              ))}
+            </div>
           </div>
-          <div className="grid grid-cols-2 gap-1 rounded-2xl border border-white/10 bg-slate-900/70 p-3 text-[12px] font-bold text-slate-200">
-            <span>与えたダメージ</span><b data-card-raid-dealt className="text-right">{r.dealt} / {r.lifeMax}</b>
-            <span>倒したモンスター</span><b className="text-right">{r.kos}体</b>
-            <span>自分の番</span><b className="text-right">{r.turns}回</b>
-          </div>
-          <div data-card-raid-sent className="text-center text-[12px] font-bold text-slate-300">{sending ? 'レイドへ送っています…' : r.debug ? 'デバッグの試しなので、レイドへは送っていません' : r.sent && r.sent.ok ? 'レイドへ送りました' : '送れませんでした。通信のよい所でレイド画面を開き直してください'}</div>
-          <button type="button" data-card-raid-close disabled={sending} className="mh-button mh-button-primary min-h-[48px] w-full rounded-2xl text-[14px] font-black disabled:opacity-50" onClick={() => { Audio_.fgSe.tap(); close(); }}>レイドへ戻る</button>
+          <div data-card-raid-sent className="text-center text-[11px] font-bold text-slate-400" style={JA_LABEL_STYLE}>{jaWrap(sending ? 'レイドへ送っています…' : r.debug ? 'デバッグの試しなので、レイドへは送っていません' : r.sent && r.sent.ok ? 'レイドへ送りました' : '送れませんでした。通信のよい所でレイド画面を開き直してください')}</div>
+        </div>
+        <div className={SCREEN_FOOTER_CLASS}>
+          <PlateButton wide data-card-raid-close disabled={sending} onClick={() => { Audio_.fgSe.tap(); close(); }}>レイドへ戻る</PlateButton>
         </div>
       </div>
     );
@@ -141046,7 +141106,7 @@ const CardBattleScreen = ({ screen, onNavigate, onExit, exitLabel = '戻る', se
     // ほかのブリーダーの登録デッキと戦うとき(2026-10-31 テスターさんの要望)。借りたデッキでは戦わない(ごほうびの扱いを変えないため)
     const sharePick = !!(deckPick.pick && deckPick.pick.share);
     return <><CardDeckPick db={db} decks={save.decks} collection={save.collection}
-      note={toPvp ? 'マルチ対戦で使うデッキを選んでください。選んだデッキは次の対戦でも使います' : deckPick.next === 'raid' ? 'レイドのボスと戦うデッキを選んでください。選ぶと挑戦の回数を1回使います' : '使うデッキを選んでください。選んだデッキは次の対戦でも使います'}
+      note={deckPick.next === 'raid' ? 'レイドのボスと戦うと、挑戦の回数を1回使います' : '選んだデッキは次の対戦でも使います'}
       onBack={() => { const back = deckPick.back; const rc = deckPick.next === 'raid' ? deckPick.pick.raid : null; setDeckPick(null); if (rc) { setRaid(null); setView('top'); if (typeof rc.onClose === 'function') rc.onClose('back'); return; } if (toPvp && CARD_PVP_NEXT.take()) { setView('pvp'); return; } setView(toPvp ? 'mode' : back || 'foe'); }}
       allowRented={!toPvp && !sharePick && deckPick.next !== 'raid'} rentTab={shareForm && !toPvp && !sharePick && deckPick.next !== 'raid'}
       auto={sharePick && typeof cardTacticsAutoOf === 'function' ? { on: shareAuto, onChange: setShareAuto, left: autoLeft, info: autoInfo, quick: shareQuick, extraLeft: autoExtraLeft, tickets: Number.isInteger(sessionTickets) ? sessionTickets : null, ticketNote: autoTicketNote, onExtra: typeof onUseSessionTicket === 'function' && typeof cardAutoRewardAddExtra === 'function' ? () => { setAutoTicketNote(''); setAutoTicketAsk(true); } : null, onQuick: typeof cardShareAutoFinish === 'function' ? setShareQuick : null } : null}
@@ -141153,8 +141213,9 @@ const CardBattleScreen = ({ screen, onNavigate, onExit, exitLabel = '戻る', se
                 {save.record.beaten[x.id] && <span className="absolute right-1 top-1 rounded bg-amber-400 px-1 text-[10px] font-black text-slate-900">勝</span>}
                 {/* カード部屋にいる助手の印は左上の角(右上は「勝」の印の場所。名前には重ねない) */}
                 {lifeIds.includes(x.id) && (lifeSpent[x.id]
-                  ? <span data-card-foe-life-chip="spent" className="absolute left-0.5 top-0.5 rounded-full bg-slate-500 px-1 text-[9px] font-black leading-[14px] text-slate-100 shadow landscape:text-[8px] landscape:leading-[12px]">🃏済</span>
-                  : <span data-card-foe-life-chip className="absolute left-0.5 top-0.5 rounded-full bg-gradient-to-r from-amber-200 to-amber-400 px-1 text-[9px] font-black leading-[14px] text-slate-950 shadow landscape:text-[8px] landscape:leading-[12px]">🃏UP</span>)}
+                  // 2026-12-06 束5: 🃏 とグラデーションをやめ、単色の小さな印に(字は 10px が下限)
+                  ? <span data-card-foe-life-chip="spent" className="absolute left-0.5 top-0.5 rounded-full bg-slate-600 px-1.5 text-[10px] font-black leading-[16px] text-slate-100">済</span>
+                  : <span data-card-foe-life-chip className="absolute left-0.5 top-0.5 rounded-full bg-amber-300 px-1.5 text-[10px] font-black leading-[16px] text-slate-950">UP</span>)}
               </button>
             ))}
           </div>
@@ -141182,12 +141243,13 @@ const CardBattleScreen = ({ screen, onNavigate, onExit, exitLabel = '戻る', se
           </div>
           {debug && <p className="text-[11px] font-bold text-slate-400">(デバッグ: まだ開いていない強さも選べます。開いた印は勝ったときだけ付きます)</p>}
           {/* カード部屋の帯は強さのボタンの下(上に置くと、帯が3行になる 320×568 で強さのボタンが「対戦する」の帯に潜った。2026-11-08 ツナグ) */}
-          {lifeFoes.length > 0 && <div data-card-foe-life-band={lifeUpFoes.length ? 'up' : 'spent'} className={`rounded-xl border-2 px-2.5 py-1.5 text-[13px] font-black leading-snug ${lifeUpFoes.length ? 'border-amber-300 bg-amber-950/80 text-amber-200' : 'border-slate-500 bg-slate-800/90 text-slate-200'}`} style={JA_LABEL_STYLE}>
+          {/* 2026-12-06 束5: 🃏 と黄の太いふちの箱をやめ、ふつうの札に。顔の「UP」の印と同じ色で名前を出す */}
+          {lifeFoes.length > 0 && <div data-card-foe-life-band={lifeUpFoes.length ? 'up' : 'spent'} className="rounded-xl border border-white/15 bg-slate-900/80 px-2.5 py-1.5 text-[13px] font-black leading-snug text-slate-100" style={JA_LABEL_STYLE}>
             {lifeUpFoes.length > 0 && <>
-              <p>{jaWrap(`🃏 いまカード部屋にいる助手: ${lifeUpFoes.map((x) => x.name).join('・')}`)}</p>
-              <p className="text-[12px] text-white">{jaWrap(`この助手と対戦すると、ビートP・カードランクの経験値・クイック周回が ${CARD_LIFE_UP_LABEL}`)}</p>
+              <p><span className="mr-1 rounded-full bg-amber-300 px-1.5 text-[10px] text-slate-950">UP</span>{jaWrap(`いまカード部屋にいる助手: ${lifeUpFoes.map((x) => x.name).join('・')}`)}</p>
+              <p className="text-[11px] font-bold text-slate-300">{jaWrap(`対戦すると、ビートP・カードランクの経験値・クイック周回が ${CARD_LIFE_UP_LABEL}`)}</p>
             </>}
-            {lifeFoes.filter((x) => lifeSpent[x.id]).map((x) => <p key={x.id} data-card-foe-life-spent={x.id} className={`text-[12px] text-slate-300 ${lifeUpFoes.length ? 'mt-0.5' : ''}`}>{jaWrap(cardLifeSpentText(lifeSpent[x.id], x.name))}</p>)}
+            {lifeFoes.filter((x) => lifeSpent[x.id]).map((x) => <p key={x.id} data-card-foe-life-spent={x.id} className={`text-[11px] font-bold text-slate-400 ${lifeUpFoes.length ? 'mt-0.5' : ''}`}>{jaWrap(cardLifeSpentText(lifeSpent[x.id], x.name))}</p>)}
           </div>}
           {/* 横の画面は、紹介と型の欄を左右に並べる(縦に積むと強さのボタンが下へ出た。landscape-screens-check) */}
           <div className="space-y-2 landscape:grid landscape:grid-cols-2 landscape:items-stretch landscape:gap-2 landscape:space-y-0">
@@ -141315,11 +141377,12 @@ const CardBattleScreen = ({ screen, onNavigate, onExit, exitLabel = '戻る', se
             <div className="text-[13px] font-black text-amber-200">もらったビートP: {r.total}{cardResultLifeUp(r) && <span data-card-result-life-plain className="ml-1 text-[11px] font-bold text-slate-300">(ふだん {cardResultPlain(r) + (r.bonus || 0)})</span>}</div>
             {/* カード部屋にいた助手と対戦した(助手ライフ・2026-11-07 社長)。1.5倍で増えたときだけ出す */}
             {/* イベント期間の倍(82-card-event-bonus.jsx)。倍が付いた試合だけ */}
-            {r.eventMult > 1 && <div data-card-result-event-bonus className="my-1.5 rounded-xl border-2 border-emerald-300 bg-emerald-950/80 px-2.5 py-1.5 text-[13px] font-black leading-snug text-emerald-100" style={JA_LABEL_STYLE}>
-              <p>{jaWrap(`🎄 ${CARD_EVENT_BONUS.name}のあいだは、ビートP・カードランクの経験値・クイック周回が ${CARD_EVENT_BONUS.label}`)}</p>
+            {/* 2026-12-06 束5: 🎄 と光る緑の箱をやめ、注の1行に(倍が付いたことは数字の下で分かる) */}
+            {r.eventMult > 1 && <div data-card-result-event-bonus className="mt-1 text-[11px] font-bold leading-snug text-emerald-200" style={JA_LABEL_STYLE}>
+              <p>{jaWrap(`${CARD_EVENT_BONUS.name}のあいだは、ビートP・カードランクの経験値・クイック周回が ${CARD_EVENT_BONUS.label}`)}</p>
             </div>}
-            {cardResultLifeUp(r) && result.lifeUp && <div data-card-result-life-up className="my-1.5 rounded-xl border-2 border-amber-300 bg-amber-950/80 px-2.5 py-1.5 text-[13px] font-black leading-snug text-amber-200" style={JA_LABEL_STYLE}>
-              <p>{jaWrap(`🃏 カード部屋の${a ? a.name : '助手'}と対戦しました`)}</p>
+            {cardResultLifeUp(r) && result.lifeUp && <div data-card-result-life-up className="mt-1 rounded-xl border border-white/15 bg-black/30 px-2.5 py-1.5 text-[13px] font-black leading-snug text-amber-200" style={JA_LABEL_STYLE}>
+              <p>{jaWrap(`カード部屋の${a ? a.name : '助手'}と対戦しました`)}</p>
               <p className="text-[12px] text-white">{jaWrap(`ビートP・カードランクの経験値・クイック周回 ${CARD_LIFE_UP_LABEL}${r.eventMult > 1 ? '' : `(${cardResultPlain(r)} → ${r.got})`}`)}</p>
             </div>}
             <div className="mt-1 text-[12px] font-bold text-slate-300">{cardBattleLevelLabel(result.level, result.share)}の{win ? '勝ち' : result.outcome === 'lose' ? '負け' : '投了'}: {cardResultCut(r) ? `${r.full} → ${cardResultPlain(r)}` : cardResultPlain(r)}</div>
@@ -141336,7 +141399,7 @@ const CardBattleScreen = ({ screen, onNavigate, onExit, exitLabel = '戻る', se
               </div>
             )}
             {result.auto && <div data-card-result-auto={result.auto.paid ? 'paid' : 'free'} className="mt-1 text-[12px] font-black text-sky-200" style={JA_LABEL_STYLE}>
-              {jaWrap(result.auto.paid ? '🤖 オートで挑みました(ごほうびは自分で戦うときの半分)' : '🤖 オートで挑みました(今日のごほうびは終わっていたので、ごほうびなし)')}</div>}
+              {jaWrap(result.auto.paid ? 'オートで挑みました(ごほうびは自分で戦うときの半分)' : 'オートで挑みました(今日のごほうびは終わっていたので、ごほうびなし)')}</div>}
             {/* オートのごほうびの残りの札と、その場でセッション券でふやすボタン(2026-11-07 社長「ここに残りのごほうび回数とこの場でセッション券で増やすボタンもほしい」)。
                 ふやしたら、下の「もう1度」でごほうびありの対戦ができる(ごほうびは対戦の終わりに残りを読み直して決める) */}
             {result.auto && !result.demo && typeof CardAutoRewardBar === 'function' && <CardAutoRewardBar info={autoInfo} tickets={Number.isInteger(sessionTickets) ? sessionTickets : 0}
@@ -141347,11 +141410,12 @@ const CardBattleScreen = ({ screen, onNavigate, onExit, exitLabel = '戻る', se
             {result.demo && <div className="mt-1 text-[11px] font-bold text-slate-400">(デバッグの見本です。何も保存していません)</div>}
           </div>
         </div>
+        {/* 2026-12-06 束5: 主は「もう1度」の金の板1つ。「この対戦を見る」「相手を選ぶ」は薄い板を上の段に並べる(前は主ボタンが2つに見えた) */}
         <div className={`${SCREEN_FOOTER_CLASS} grid grid-cols-2 gap-2`}>
-          {!result.replay && result.replayRec && <button type="button" data-card-result-replay="auto" className={`${btn} mh-button-secondary col-span-2 border border-sky-300/40 bg-slate-800`} onClick={() => { Audio_.fgSe.tap(); openReplayRec(result.replayRec, 'result'); }}>この対戦を見る</button>}
-          {result.replay && <button type="button" data-card-result-replay className={`${btn} mh-button-secondary col-span-2 border border-sky-300/40 bg-slate-800`} onClick={() => { Audio_.fgSe.tap(); void openReplay(result.replay, 'result'); }}>この対戦を見る</button>}
-          <button type="button" className={`${btn} mh-button-primary`} onClick={() => { if (result.share) { startBattle({ who: result.share.tactics.habit, level: result.level, share: result.share }, activeDeck, result.auto ? { auto: { tactics: result.auto.tactics, quick: !!result.auto.quick } } : {}); return; } const again = { who: result.who, level: result.level }; setFoe(again); setDeckPick({ next: 'cpu', pick: again }); setView('deckPick'); }}>もう1度</button>
-          <button type="button" className={`${btn} mh-button-secondary border border-white/20 bg-slate-800`} onClick={() => setView(result.share ? 'share' : 'foe')}>相手を選ぶ</button>
+          {!result.replay && result.replayRec && <PlateButton thin data-card-result-replay="auto" onClick={() => { Audio_.fgSe.tap(); openReplayRec(result.replayRec, 'result'); }}>この対戦を見る</PlateButton>}
+          {result.replay && <PlateButton thin data-card-result-replay onClick={() => { Audio_.fgSe.tap(); void openReplay(result.replay, 'result'); }}>この対戦を見る</PlateButton>}
+          <PlateButton thin className={(result.replay || result.replayRec) ? '' : 'col-span-2'} onClick={() => setView(result.share ? 'share' : 'foe')}>相手を選ぶ</PlateButton>
+          <PlateButton wide className="col-span-2" data-card-result-again onClick={() => { if (result.share) { startBattle({ who: result.share.tactics.habit, level: result.level, share: result.share }, activeDeck, result.auto ? { auto: { tactics: result.auto.tactics, quick: !!result.auto.quick } } : {}); return; } const again = { who: result.who, level: result.level }; setFoe(again); setDeckPick({ next: 'cpu', pick: again }); setView('deckPick'); }}>もう1度</PlateButton>
         </div>
         {autoTicketSheet}
       </div>
@@ -142010,48 +142074,62 @@ const CardDeckList = ({ db, collection, decks, onBack, onEdit, onPut, onRemove, 
   const [confirmDel, setConfirmDel] = useState(null);
   const col = collection || {};
   const full = decks.decks.length >= CARD_DECK_MAX;
-  const btn = 'mh-button min-h-[40px] rounded-xl text-[12px] font-black active:scale-[.98] disabled:opacity-40';
   const newDeck = () => { Audio_.fgSe.tap(); onEdit({ id: cardNewDeckId(decks.decks, Date.now()), name: `デッキ${decks.decks.length + 1}`, monsters: [], cards: [] }); };
   return (
     <div data-mh-screen data-card-deck-list className={SCREEN_SHELL_CLASS}>
       <ScreenHead title="デッキ編成" accent="text-amber-200" onBack={onBack}/>
       <div className={`${SCREEN_LIST_CLASS} space-y-2 pb-2`}>
-        <p data-card-deck-count={decks.decks.length} className="text-[11px] font-bold text-slate-400">{`デッキ ${decks.decks.length} / ${CARD_DECK_MAX}。★のデッキで対戦します(★のデッキは1番上に出ます)`}</p>
-        {/* ★(使っている)デッキはいちばん上に出す(20まで並ぶと、どれを使っているか探しにくい。2026-10-30)。保存の並びは変えない */}
+        <p data-card-deck-count={decks.decks.length} className="text-[11px] font-bold text-slate-400">{`デッキ ${decks.decks.length} / ${CARD_DECK_MAX}・使用中のデッキで対戦します`}</p>
+        {/* 2026-12-06 束5: 使っているデッキは1番上の大きな札(カードの絵が主役)。ほかのデッキは同じ形の札。
+            ★の字・色の違う小さなボタンの列をやめ、ボタンは薄い板にそろえた(押した先・保存の並びは変えていない) */}
         {[...decks.decks].sort((a, b) => (b.id === decks.active) - (a.id === decks.active)).map((d) => {
           const ready = cardDeckReady(db, d, col);
           const on = d.id === decks.active;
-          return (
-            <div key={d.id} data-card-deck-row={d.id} className={`${SCREEN_PANEL_CLASS} ${on ? 'border-amber-300/70' : ''}`}>
-              <div className="flex items-center gap-2">
-                <div className="flex shrink-0 gap-0.5">{[0, 1, 2].map((i) => { const m = cardMonsterOf(db, d.monsters[i]); return m ? <img key={i} src={CARD_IMG(m.img)} alt={m.name} className="h-[52px] w-[37px] rounded-[4px] object-cover"/> : <div key={i} className="h-[52px] w-[37px] rounded-[4px] border border-dashed border-white/25"/>; })}</div>
-                <div className="min-w-0 flex-1">
-                  <div className="text-[14px] font-black leading-tight text-white" style={JA_LABEL_STYLE}>{on ? '★ ' : ''}{jaWrap(d.name)}</div>
-                  <div className={`text-[11px] font-bold ${ready ? 'text-emerald-300' : 'text-amber-200'}`}>{d.cards.length}/{CARD_BATTLE_DECK_SIZE}枚・{ready ? '対戦に使えます' : 'まだ対戦に使えません'}</div>
-                  {cardDeckDeadCount(db, d) > 0 && <div data-card-deck-dead={d.id} className="text-[11px] font-bold text-amber-200">{`使えないカード ${cardDeckDeadCount(db, d)}枚`}</div>}
-                </div>
+          const dead = cardDeckDeadCount(db, d);
+          const del = <PlateButton thin data-card-deck-del={d.id} disabled={decks.decks.length <= 1} style={{ color: '#fecdd3' }} onClick={() => setConfirmDel(d)}>消す</PlateButton>;
+          const copy = <PlateButton thin data-card-deck-copy={d.id} disabled={full} onClick={() => { Audio_.fgSe.tap(); onPut({ ...d, id: cardNewDeckId(decks.decks, Date.now()), name: `${d.name}のコピー`.slice(0, 20), monsters: d.monsters.slice(), cards: d.cards.slice() }); }}>コピー</PlateButton>;
+          const edit = <PlateButton thin data-card-deck-open={d.id} onClick={() => { Audio_.fgSe.tap(); onEdit(d); }}>組む</PlateButton>;
+          const info = (
+            <div className="min-w-0 flex-1">
+              <div className={`${on ? 'text-[16px]' : 'text-[13px]'} font-black leading-tight text-white`} style={JA_LABEL_STYLE}>{jaWrap(d.name)}</div>
+              <div className={`text-[11px] font-bold ${ready ? 'text-emerald-300' : 'text-amber-200'}`}>{d.cards.length}/{CARD_BATTLE_DECK_SIZE}枚・{on ? (ready ? '対戦に使えます' : 'まだ対戦に使えません') : (ready ? '使えます' : 'まだ使えません')}</div>
+              {dead > 0 && <div data-card-deck-dead={d.id} className="text-[11px] font-bold text-amber-200">{`使えないカード ${dead}枚`}</div>}
+            </div>
+          );
+          if (on) return (
+            <div key={d.id} data-card-deck-row={d.id} className={`${SCREEN_PANEL_CLASS} !border-2 !border-[#fde047]`}>
+              <div className="flex items-start gap-2">
+                {info}
+                {/* 使っているデッキは押せないボタンに見えないよう、ボタンではなく印にする(2026-10-29 社長) */}
+                <span data-card-deck-using={d.id} className="shrink-0 rounded-full bg-[#fde047] px-2 py-0.5 text-[11px] font-black text-slate-950">使用中</span>
               </div>
-              <div className="mt-2 grid grid-cols-4 gap-1">
-                {/* 使っているデッキは押せないボタンに見えたので、ボタンではなく札にする(2026-10-29 社長) */}
-                {on ? <span data-card-deck-using={d.id} className="flex min-h-[40px] items-center justify-center rounded-xl bg-amber-300/15 text-[12px] font-black text-amber-200 ring-1 ring-inset ring-amber-300/60">★ 使用中</span>
-                  : <button type="button" data-card-deck-use={d.id} disabled={!ready} className={`${btn} border border-amber-300/50 bg-amber-900/40 text-amber-100`} onClick={() => { Audio_.fgSe.tap(); onActive(d.id); }}>使う</button>}
-                <button type="button" data-card-deck-open={d.id} className={`${btn} mh-button-primary`} onClick={() => { Audio_.fgSe.tap(); onEdit(d); }}>組む</button>
-                <button type="button" data-card-deck-copy={d.id} disabled={full} className={`${btn} border border-white/20 bg-slate-800`} onClick={() => { Audio_.fgSe.tap(); onPut({ ...d, id: cardNewDeckId(decks.decks, Date.now()), name: `${d.name}のコピー`.slice(0, 20), monsters: d.monsters.slice(), cards: d.cards.slice() }); }}>コピー</button>
-                <button type="button" data-card-deck-del={d.id} disabled={decks.decks.length <= 1} className={`${btn} border border-rose-300/40 bg-rose-950/50 text-rose-100`} onClick={() => setConfirmDel(d)}>消す</button>
+              <div className="mt-2 grid grid-cols-3 gap-2">{[0, 1, 2].map((i) => { const m = cardMonsterOf(db, d.monsters[i]); return m ? <img key={i} src={CARD_IMG(m.img)} alt={m.name} className="aspect-[5/7] w-full rounded-lg object-cover"/> : <div key={i} className="aspect-[5/7] w-full rounded-lg border border-white/15 bg-black/30"/>; })}</div>
+              <div className="mt-2 grid grid-cols-3 gap-2">{edit}{copy}{del}</div>
+            </div>
+          );
+          return (
+            <div key={d.id} data-card-deck-row={d.id} className={SCREEN_PANEL_CLASS}>
+              <div className="flex items-center gap-2">
+                <div className="flex shrink-0 gap-1">{[0, 1, 2].map((i) => { const m = cardMonsterOf(db, d.monsters[i]); return m ? <img key={i} src={CARD_IMG(m.img)} alt={m.name} className="h-[62px] w-[44px] rounded-md object-cover"/> : <div key={i} className="h-[62px] w-[44px] rounded-md border border-white/15 bg-black/30"/>; })}</div>
+                {info}
+              </div>
+              <div className="mt-2 grid grid-cols-4 gap-1.5">
+                <PlateButton thin data-card-deck-use={d.id} disabled={!ready} onClick={() => { Audio_.fgSe.tap(); onActive(d.id); }}>使う</PlateButton>
+                {edit}{copy}{del}
               </div>
             </div>
           );
         })}
         {/* あと何個作れるか(デッキが1つだと真ん中が大きく空いていた。2026-10-29 社長)。押すと新しいデッキを作る。
-            20まで増やしたので、空きは1つだけ出して、残りの数を書く(2026-10-30) */}
+            20まで増やしたので、空きは1つだけ出して、残りの数を書く(2026-10-30)。点線のふちはやめて暗い札に(束5) */}
         {Array.from({ length: Math.min(1, Math.max(0, CARD_DECK_MAX - decks.decks.length)) }, (_, i) => (
-          <button key={`slot${i}`} type="button" data-card-deck-slot={i} onClick={newDeck} className="mh-button flex min-h-[64px] w-full items-center justify-center gap-1.5 rounded-2xl border-2 border-dashed border-white/15 text-[13px] font-black text-slate-400 active:scale-[.99]">
-            <span className="text-[18px]">＋</span>{`新しいデッキを作る(あと${CARD_DECK_MAX - decks.decks.length}個作れます)`}
+          <button key={`slot${i}`} type="button" data-card-deck-slot={i} onClick={newDeck} className="mh-button flex min-h-[56px] w-full items-center justify-center gap-1.5 rounded-2xl border border-white/10 bg-black/30 text-[13px] font-black text-slate-400 active:translate-y-[2px]">
+            <span className="text-[16px]">＋</span>{`あと${CARD_DECK_MAX - decks.decks.length}個作れます`}
           </button>
         ))}
       </div>
       <div className={SCREEN_FOOTER_CLASS}>
-        <button type="button" data-card-deck-new disabled={full} className="mh-button mh-button-primary min-h-[52px] w-full rounded-2xl font-black active:scale-[.98] disabled:opacity-40" onClick={newDeck}>{full ? `デッキは${CARD_DECK_MAX}個までです` : '新しいデッキを作る'}</button>
+        <PlateButton wide data-card-deck-new disabled={full} onClick={newDeck}>{full ? `デッキは${CARD_DECK_MAX}個までです` : '新しいデッキを作る'}</PlateButton>
       </div>
       {confirmDel && <ConfirmSheet title={`「${confirmDel.name}」を消しますか？`} message="デッキだけを消します(カードは消えません)" confirmLabel="消す" danger onCancel={() => setConfirmDel(null)} onConfirm={() => { const id = confirmDel.id; setConfirmDel(null); onRemove(id); }}/>}
     </div>
@@ -143201,24 +143279,18 @@ const CardDeckPick = ({ db, decks, collection, title = 'デッキを選ぶ', not
         )}
         {auto && tab === 'own' && (
           <div data-card-deck-pick-auto={auto.on ? 'auto' : 'hand'} className="space-y-1.5">
-            <div className="flex gap-1.5" role="radiogroup" aria-label="戦い方">
-              {[[false, '🖐 自分で操作'], [true, '🤖 オート(戦術カード)']].map(([v, label]) => (
-                <button key={String(v)} type="button" role="radio" aria-checked={auto.on === v} data-card-deck-pick-mode={v ? 'auto' : 'hand'}
-                  onClick={() => { Audio_.fgSe.tap(); auto.onChange(v); }}
-                  className={`min-h-[44px] flex-1 rounded-xl px-1 text-[13px] font-black ${auto.on === v ? 'bg-amber-400 text-slate-950' : 'bg-slate-800 text-slate-200'}`}>{label}</button>
-              ))}
-            </div>
+            {/* 戦い方は押し込む切り替え・結果だけ見るはランプ(2026-12-06 束5: 🖐🤖 入りの黄の切り替えと ✓ の箱をやめた。押した先は同じ) */}
+            <SegSwitch aria-label="戦い方" value={auto.on ? 'auto' : 'hand'} onChange={(id) => { Audio_.fgSe.tap(); auto.onChange(id === 'auto'); }}
+              items={[{ id: 'hand', label: '自分で操作', attrs: { 'data-card-deck-pick-mode': 'hand' } }, { id: 'auto', label: 'オート', attrs: { 'data-card-deck-pick-mode': 'auto' } }]} style={{ width: '100%' }}/>
             {auto.on && typeof auto.onQuick === 'function' && (
-              <button type="button" role="switch" aria-checked={!!auto.quick} data-card-deck-pick-quick={auto.quick ? 'on' : 'off'} onClick={() => { Audio_.fgSe.tap(); auto.onQuick(!auto.quick); }}
-                className={`flex min-h-[40px] w-full items-center gap-2 rounded-xl border px-2.5 text-left text-[12px] font-black ${auto.quick ? 'border-amber-300 bg-amber-950/40 text-amber-100' : 'border-slate-600 bg-slate-900 text-slate-200'}`}>
-                <span aria-hidden="true" className={`flex h-5 w-5 shrink-0 items-center justify-center rounded border ${auto.quick ? 'border-amber-300 bg-amber-400 text-slate-950' : 'border-slate-400'}`}>{auto.quick ? '✓' : ''}</span>
-                <span className="min-w-0 flex-1" style={JA_WRAP_STYLE}>{jaWrap('⏩ 結果だけ見る(対戦の画面を出さずに、一瞬で最後まで戦う)')}</span>
-              </button>
+              <LampToggle on={!!auto.quick} onChange={(v) => { Audio_.fgSe.tap(); auto.onQuick(v); }} data-card-deck-pick-quick={auto.quick ? 'on' : 'off'}
+                label="結果だけ見る" sub="対戦の画面を出さずに、すぐ終わる"/>
             )}
             {auto.on && <CardAutoIntro/>}
-            {auto.on && <p data-card-deck-pick-auto-note className="rounded-xl bg-slate-900/80 px-2.5 py-2 text-[11px] font-bold leading-snug text-slate-200" style={JA_WRAP_STYLE}>
-              {jaWrap('選んだデッキの戦術カードで、あなたの側も自動で戦います。試合の途中で「自分で」に切り替えられます')}
-              <span data-card-deck-pick-auto-left={auto.left === null ? '' : auto.left} className={`mt-1 block ${auto.left ? 'text-emerald-200' : 'text-amber-200'}`}>
+            {/* 説明は1行(戦術カードで戦う・途中で手に替えられる)。残りのごほうびは下の札に出ているので、ここは半分になることだけ */}
+            {auto.on && <p data-card-deck-pick-auto-note className="px-1 text-[11px] font-bold leading-snug text-slate-400" style={JA_LABEL_STYLE}>
+              {jaWrap('戦術カードで自動で戦います(途中で手に替えられます)')}
+              <span data-card-deck-pick-auto-left={auto.left === null ? '' : auto.left} className={`block ${auto.left ? 'text-slate-300' : 'text-amber-200'}`}>
                 {auto.left === null ? '' : auto.left > 0 ? `今日のごほうびはあと${auto.left}回(自分で戦うときの半分)` : '今日のごほうびは終わりました。ごほうびなしで遊べます'}</span>
             </p>}
             {/* オートのごほうびの残りの札と、セッション券でふやすボタン(84 の CardAutoRewardBar。結果の画面と同じ部品・2026-11-07 社長)。
@@ -143233,11 +143305,11 @@ const CardDeckPick = ({ db, decks, collection, title = 'デッキを選ぶ', not
           return (
             <button key={c.id} type="button" data-card-deck-pick-row={c.id} data-card-deck-pick-on={on ? '1' : undefined} disabled={!ok}
               onClick={() => { Audio_.fgSe.tap(); setSel(c.id); }}
-              className={`${SCREEN_PANEL_CLASS} flex w-full items-center gap-2 text-left active:scale-[.99] ${on ? '!border-amber-300 ring-2 ring-amber-300/70' : ''} ${ok ? '' : 'opacity-60'}`}>
-              <span className="flex shrink-0 gap-0.5">{[0, 1, 2].map((i) => { const m = cardMonsterOf(db, c.monsters[i]); return m ? <img key={i} src={CARD_IMG(m.img)} alt={m.name} className="h-[52px] w-[37px] rounded-[4px] object-cover"/> : <span key={i} className="block h-[52px] w-[37px] rounded-[4px] border border-dashed border-white/20"/>; })}</span>
+              className={`${SCREEN_PANEL_CLASS} flex w-full items-center gap-3 text-left active:translate-y-[2px] ${on ? '!border-2 !border-[#fde047]' : ''} ${ok ? '' : 'opacity-60'}`}>
+              <span className="flex shrink-0 gap-1">{[0, 1, 2].map((i) => { const m = cardMonsterOf(db, c.monsters[i]); return m ? <img key={i} src={CARD_IMG(m.img)} alt={m.name} className="h-[62px] w-[44px] rounded-md object-cover"/> : <span key={i} className="block h-[62px] w-[44px] rounded-md border border-white/15 bg-black/30"/>; })}</span>
               <span className="min-w-0 flex-1">
                 {c.kind === 'rent' && <span data-card-deck-pick-rent className="block text-[11px] font-black text-emerald-200">{`借りたデッキ(${c.owner || 'ブリーダー'}さんの)`}</span>}
-                <span className="block text-[14px] font-black leading-tight text-white" style={JA_LABEL_STYLE}>{on ? '★ ' : ''}{jaWrap(c.name)}</span>
+                <span className="block text-[13px] font-black leading-tight text-white" style={JA_LABEL_STYLE}>{jaWrap(c.name)}</span>
                 <span className={`block text-[11px] font-bold ${ok ? 'text-emerald-300' : 'text-amber-200'}`}>{`${c.count}/${CARD_BATTLE_DECK_SIZE}枚`}</span>
                 {!ok && <span data-card-deck-pick-why={c.id} className="block text-[11px] font-bold leading-snug text-amber-200" style={JA_WRAP_STYLE}>{c.why.join('・')}</span>}
               </span>
@@ -143277,8 +143349,7 @@ const CardDeckPick = ({ db, decks, collection, title = 'デッキを選ぶ', not
         {!first && tab === 'own' && <p data-card-deck-pick-none className="rounded-xl border border-amber-300/40 bg-amber-500/10 p-2 text-[13px] font-bold text-amber-100" style={JA_WRAP_STYLE}>対戦に使えるデッキがありません。デッキ編成で組んでください</p>}
       </div>
       <div className={SCREEN_FOOTER_CLASS}>
-        <button type="button" data-card-deck-pick-go disabled={!chosen || busy} onClick={() => { void go(); }}
-          className="mh-button mh-button-primary min-h-[52px] w-full rounded-2xl font-black active:scale-[.98] disabled:opacity-40">対戦へ</button>
+        <PlateButton wide data-card-deck-pick-go disabled={!chosen || busy} onClick={() => { void go(); }}>対戦へ ▶</PlateButton>
       </div>
     </div>
   );
@@ -144051,12 +144122,14 @@ const CardRecordScreen = ({ db = CARD_BATTLE_DATA, save, foes = [], levelLabel =
   const weekNow = cardWeekKeyJst(Date.now());
   const today = cardTodayJst();
   const dex = cardDexCounts(db, save.collection);
-  const small = 'mt-1 text-[10px] font-bold leading-snug text-slate-500';
+  // 2026-12-06 束5: 字の段を 11/13/20 に寄せた(10px・12px をやめた)。札の見出しは 11px の注・本文 13px
+  const small = 'mt-1 text-[11px] font-bold leading-snug text-slate-400';
+  const head = 'text-[11px] font-bold text-slate-400';
   const cell = (label, v, u, key) => (
-    <div key={key || label} className="min-w-0 rounded-xl bg-black/30 px-1 py-1.5"><small className="block text-[10px] font-bold text-slate-400" style={JA_LABEL_STYLE}>{jaWrap(label)}</small><b className="text-[16px] font-black text-amber-200">{v}</b><small className="text-[10px] font-bold text-slate-400">{u}</small></div>
+    <div key={key || label} className="min-w-0 rounded-xl bg-black/30 px-1 py-1.5"><small className="block text-[11px] font-bold text-slate-400" style={JA_LABEL_STYLE}>{jaWrap(label)}</small><b className="text-[20px] font-black text-amber-200 tabular-nums">{v}</b><small className="text-[11px] font-bold text-slate-400">{u}</small></div>
   );
   const row = (label, value, key) => (
-    <div key={key || label} className="flex items-start justify-between gap-2 border-t border-white/10 py-1 text-[12px] font-bold first:border-t-0"><span className="shrink-0 text-slate-300">{label}</span><span className="min-w-0 text-right text-slate-100" style={JA_WRAP_STYLE}>{value}</span></div>
+    <div key={key || label} className="flex items-start justify-between gap-2 border-t border-white/10 py-1.5 text-[13px] font-bold first:border-t-0"><span className="shrink-0 text-slate-300">{label}</span><span className="min-w-0 text-right text-slate-100" style={JA_WRAP_STYLE}>{value}</span></div>
   );
   const nameOf = (no) => ((cardOf(db, no) || cardMonsterOf(db, no) || {}).name) || no;
   const deckTop = Object.entries(d.decks).sort((a, b) => b[1].n - a[1].n)[0] || null;
@@ -144073,21 +144146,19 @@ const CardRecordScreen = ({ db = CARD_BATTLE_DATA, save, foes = [], levelLabel =
   return (
     <div data-mh-screen data-card-record-view className={SCREEN_SHELL_CLASS}>
       <ScreenHead title="記録" accent="text-amber-200" onBack={onBack} note="MFバトルカード"/>
-      <div role="tablist" aria-label="記録の種類" className="grid grid-cols-3 gap-1.5 pb-2">
+      {/* タブは ScreenTabs と同じ形(高さ 44px・選んだタブは単色の金。束5) */}
+      <div role="tablist" aria-label="記録の種類" className="grid shrink-0 grid-cols-3 gap-2 pb-2">
         {CARD_RECORD_TABS.map((t) => (
           <button key={t.id} type="button" role="tab" aria-selected={tab === t.id} data-card-record-tab={t.id} onClick={() => { Audio_.fgSe.tap(); setTab(t.id); }}
-            className={`min-h-[40px] rounded-xl border text-[12px] font-black ${tab === t.id ? 'border-amber-300 bg-amber-500/25 text-amber-50' : 'border-white/10 bg-slate-900/80 text-slate-300'}`}>{t.label}</button>
+            className={`mh-tab min-h-[44px] rounded-xl px-1 text-[13px] font-black ${tab === t.id ? '' : 'border border-white/10 bg-slate-900 text-slate-400'}`}
+            style={tab === t.id ? { background: SCREEN_TAB_ACTIVE_FALLBACK, color: 'var(--mh-on-gold, #211a0c)' } : undefined}>{t.label}</button>
         ))}
       </div>
       {/* 横画面だけ: 一覧の外(タブの下)は左の列に積まれる。左が見出しとタブだけで空かないよう、過去の対戦の入口と成績の要約を置く
           (2026-10-27 ツナグくんの見回り・部長ソランドくん OK)。縦では出さない(一覧の高さを減らさない。入口は一覧の先頭にある) */}
       <div data-card-record-side className="mb-2 hidden shrink-0 space-y-2 landscape:block">
         {onOpenReplays && (
-          <button type="button" data-card-replays-open-side onClick={() => { Audio_.fgSe.tap(); onOpenReplays(); }}
-            className="mh-button mh-button-secondary flex min-h-[44px] w-full items-center justify-between rounded-2xl border border-sky-300/40 bg-slate-800 px-3 text-left">
-            <span><b className="block text-[13px] font-black text-sky-100">▶ 過去の対戦</b><small className="block text-[10px] font-bold text-slate-400">遊んだ試合を、初めから見返せます</small></span>
-            <span className="text-[18px] text-slate-400">›</span>
-          </button>
+          <PlateButton thin wide data-card-replays-open-side onClick={() => { Audio_.fgSe.tap(); onOpenReplays(); }}>過去の対戦を見る</PlateButton>
         )}
         <div className={`${SCREEN_PANEL_CLASS} grid grid-cols-2 gap-1.5 text-center`}>
           {cell('フリー対戦', `${rec.cpu.win}勝 ${rec.cpu.lose + rec.cpu.surrender}敗`, '', 'side-cpu')}
@@ -144099,41 +144170,36 @@ const CardRecordScreen = ({ db = CARD_BATTLE_DATA, save, foes = [], levelLabel =
       <div className={`${SCREEN_LIST_CLASS} space-y-2 pb-4`}>
         {tab === 'all' && (<>
           {onOpenReplays && (
-            <button type="button" data-card-replays-open onClick={() => { Audio_.fgSe.tap(); onOpenReplays(); }}
-              className="mh-button mh-button-secondary flex min-h-[48px] w-full items-center justify-between rounded-2xl border border-sky-300/40 bg-slate-800 px-3 text-left landscape:hidden">
-              <span><b className="block text-[14px] font-black text-sky-100">▶ 過去の対戦</b><small className="block text-[11px] font-bold text-slate-400">遊んだ試合を、初めから見返せます</small></span>
-              <span className="text-[18px] text-slate-400">›</span>
-            </button>
+            <PlateButton thin wide data-card-replays-open className="landscape:hidden" onClick={() => { Audio_.fgSe.tap(); onOpenReplays(); }}>過去の対戦を見る</PlateButton>
           )}
           {/* 投了は負けに数える(カゲあつくんの確認)。保存の形(cpu.lose と cpu.surrender を別に持つ)はそのまま、見せるときに足す */}
           <div className={SCREEN_PANEL_CLASS}>
-            <div className="text-[12px] font-bold text-slate-400">フリー対戦</div>
-            <div data-card-record className="text-[16px] font-black text-white">{rec.cpu.win}勝 {rec.cpu.lose + rec.cpu.surrender}敗{rec.cpu.surrender ? `(うち投了${rec.cpu.surrender})` : ''}</div>
-            <table data-card-record-levels className="mt-2 w-full text-[12px] font-bold">
-              <thead><tr className="text-slate-400"><th className="py-1 text-left font-bold">難易度</th><th className="py-1 text-right font-bold">勝ち</th><th className="py-1 text-right font-bold">負け</th></tr></thead>
+            <div className={head}>フリー対戦</div>
+            <div data-card-record className="text-[20px] font-black text-white tabular-nums">{rec.cpu.win}勝 {rec.cpu.lose + rec.cpu.surrender}敗{rec.cpu.surrender ? `(うち投了${rec.cpu.surrender})` : ''}</div>
+            <table data-card-record-levels className="mt-2 w-full text-[13px] font-bold">
+              <thead><tr className="text-[11px] text-slate-400"><th className="py-1 text-left font-bold">難易度</th><th className="py-1 text-right font-bold">勝ち</th><th className="py-1 text-right font-bold">負け</th></tr></thead>
               <tbody>{CARD_LEVEL_ORDER.map((lv) => <tr key={lv} className="border-t border-white/10"><td className="py-1 text-slate-200">{levelLabel[lv] || lv}</td><td className="py-1 text-right text-amber-200">{rec.byLevel.win[lv]}</td><td className="py-1 text-right text-slate-300">{rec.byLevel.lose[lv]}</td></tr>)}</tbody>
             </table>
             {/* 難易度別は 2026-10-24 から数えている。それより前から遊んでいて、合計と合わない人にだけ断る(はじめての人には出さない) */}
             {CARD_LEVEL_ORDER.reduce((a, lv) => a + rec.byLevel.win[lv] + rec.byLevel.lose[lv], 0) !== rec.cpu.win + rec.cpu.lose + rec.cpu.surrender && <p data-card-record-levels-note className={small} style={JA_LABEL_STYLE}>{jaWrap('難易度別の数は、この表ができてからのぶんです')}</p>}
           </div>
           <div data-card-record-wins className={SCREEN_PANEL_CLASS}>
-            <div className="text-[12px] font-bold text-slate-400">勝ち方(フリー対戦)</div>
+            <div className={head}>勝ち方(フリー対戦)</div>
             <div className="mt-1 grid grid-cols-3 gap-1.5 text-center">
-              {cell('勝つまでの平均', winAvg === null ? '—' : winAvg, 'ターン')}
+              {cell('平均の勝ち', winAvg === null ? '—' : winAvg, 'ターン')}
               {cell('1番早い勝ち', d.wins.fastest || '—', d.wins.fastest ? 'ターン目' : '')}
               {cell('今日の勝ち', d.day.key === today ? d.day.win : 0, '勝')}
             </div>
-            <p className={small} style={JA_WRAP_STYLE}>{jaWrap('「ターン」は自分のターンの数です。この記録ができてからのぶんです')}</p>
+            <p className={small} style={JA_WRAP_STYLE}>{jaWrap('「ターン」は自分のターンの数です')}</p>
           </div>
           <div data-card-record-often className={SCREEN_PANEL_CLASS}>
-            <div className="text-[12px] font-bold text-slate-400">よく使う(フリー対戦)</div>
+            <div className={head}>よく使う(フリー対戦)</div>
             {row('デッキ', deckTop ? `${deckTop[1].name || 'デッキ'}(${deckTop[1].n}戦)` : 'まだありません', 'deck')}
             {row('モンスター', monTop.length ? monTop.map(([no, n]) => `${nameOf(no)}(${n}戦)`).join('・') : 'まだありません', 'mon')}
             {row('技', moveTop.length ? moveTop.map(([no, n]) => `${nameOf(no)}(${n}回)`).join('・') : 'まだありません', 'move')}
-            <p className={small} style={JA_WRAP_STYLE}>{jaWrap('この記録ができてからのぶんです')}</p>
           </div>
           <div className={SCREEN_PANEL_CLASS}>
-            <div className="text-[12px] font-bold text-slate-400">ランキングの記録</div>
+            <div className={head}>ランキングの記録</div>
             <div className="mt-1 grid grid-cols-3 gap-1.5 text-center">
               {cell('今週の勝ち', CARD_LEVEL_ORDER.reduce((a, lv) => a + (r.week.key === weekNow ? r.week.wins[lv] : 0), 0), '勝')}
               {cell('いまの連勝', r.streak.now, '連勝')}
@@ -144142,15 +144208,15 @@ const CardRecordScreen = ({ db = CARD_BATTLE_DATA, save, foes = [], levelLabel =
             <p className={small} style={JA_WRAP_STYLE}>{jaWrap('ランキングに数えるのは、フリー対戦の勝ちと連勝です')}</p>
           </div>
           <div data-card-record-other className={SCREEN_PANEL_CLASS}>
-            <div className="text-[12px] font-bold text-slate-400">ほか</div>
+            <div className={head}>ほか</div>
             {row('カード図鑑', `${dex.count} / ${dex.total} 種類`, 'dex')}
             {row('クイック周回(MFバトルカードから)', `${d.quick}周`, 'quick')}
-            <p className={small} style={JA_WRAP_STYLE}>{jaWrap('クイック周回の数は、この記録ができてからのぶんです')}</p>
+            <p className={small} style={JA_WRAP_STYLE}>{jaWrap('勝ち方・よく使う・クイック周回は、この記録ができてからのぶんです')}</p>
           </div>
         </>)}
         {tab === 'foe' && (
           <div data-card-record-foes className={SCREEN_PANEL_CLASS}>
-            <div className="text-[12px] font-bold text-slate-400">助手ごとの勝ち負け</div>
+            <div className={head}>助手ごとの勝ち負け</div>
             {foeList.map((a) => {
               const f = d.foes[a.id] || cardRecFoe(null);
               const played = f.win + f.lose + f.surrender;
@@ -144169,7 +144235,7 @@ const CardRecordScreen = ({ db = CARD_BATTLE_DATA, save, foes = [], levelLabel =
                       {row('いまの連勝', `${f.now}連勝`, 'now')}
                       {row('最高の連勝', `${f.best}連勝`, 'best')}
                       {row('1番早い勝ち', f.fastest ? `${f.fastest}ターン目` : '—', 'fast')}
-                      <div className="mt-1 text-[10px] font-bold text-slate-400">難易度ごとの勝ち</div>
+                      <div className="mt-1 text-[11px] font-bold text-slate-400">難易度ごとの勝ち</div>
                       <div className="mt-0.5 grid grid-cols-5 gap-1 text-center text-[10px] font-bold">
                         {CARD_LEVEL_ORDER.map((lv) => <div key={lv} className="min-w-0 rounded-md bg-black/30 py-0.5"><span className="block truncate text-slate-400">{levelLabel[lv] || lv}</span><b className="text-[12px] text-amber-200">{f.levels[lv]}</b></div>)}
                       </div>
@@ -144183,13 +144249,13 @@ const CardRecordScreen = ({ db = CARD_BATTLE_DATA, save, foes = [], levelLabel =
         )}
         {tab === 'multi' && (<>
           <div data-card-record-multi className={SCREEN_PANEL_CLASS}>
-            <div className="text-[12px] font-bold text-slate-400">マルチ対戦</div>
-            <div className="text-[16px] font-black text-white">{rec.pvp.win}勝 {rec.pvp.lose}敗</div>
+            <div className={head}>マルチ対戦</div>
+            <div className="text-[20px] font-black text-white tabular-nums">{rec.pvp.win}勝 {rec.pvp.lose}敗</div>
             {row('いまの強さ', !multi ? '読み込み中…' : Number.isFinite(multi.rating) ? `${multi.rating}${multi.place ? `(${multi.place.capped ? `${multi.place.n}位より下` : `${multi.place.n}位`})` : ''}` : pvpGames ? '—' : 'まだ対戦していません', 'rating')}
             {row('1番高かった強さ', d.pvpBest ? `${d.pvpBest}` : '—', 'best')}
           </div>
           <div data-card-record-trend className={SCREEN_PANEL_CLASS}>
-            <div className="text-[12px] font-bold text-slate-400">強さの移り(最近20戦)</div>
+            <div className={head}>強さの移り(最近20戦)</div>
             {chart.length ? (<>
               <div className="mt-1.5 flex h-[56px] items-end gap-[3px]" aria-label={`${chart[0].rating.before}から${chart[chart.length - 1].rating.after}`}>
                 {chart.map((h) => {
@@ -144198,17 +144264,14 @@ const CardRecordScreen = ({ db = CARD_BATTLE_DATA, save, foes = [], levelLabel =
                 })}
               </div>
               <p className="mt-1 text-[11px] font-bold text-slate-300">{chart[0].rating.before} → {chart[chart.length - 1].rating.after}</p>
-            </>) : <p className="mt-1 text-[12px] font-bold text-slate-400" style={JA_WRAP_STYLE}>{jaWrap(multi ? '強さの点数が分かる試合が、まだありません' : '読み込み中…')}</p>}
+            </>) : <p className="mt-1 text-[13px] font-bold text-slate-400" style={JA_WRAP_STYLE}>{jaWrap(multi ? '強さの点数が分かる試合が、まだありません' : '読み込み中…')}</p>}
           </div>
           <div data-card-record-recent className={SCREEN_PANEL_CLASS}>
-            <div className="text-[12px] font-bold text-slate-400">最近のマルチ</div>
+            <div className={head}>最近のマルチ</div>
             {hist.length ? hist.slice(0, 3).map((h) => row(h.foe.name, `${h.outcome === 'win' ? '勝ち' : '負け'}${h.rating ? ` ${h.rating.after - h.rating.before >= 0 ? '+' : '−'}${Math.abs(h.rating.after - h.rating.before)}` : ''}`, h.match))
-              : <p className="mt-1 text-[12px] font-bold text-slate-400">{multi ? 'まだありません' : '読み込み中…'}</p>}
+              : <p className="mt-1 text-[13px] font-bold text-slate-400">{multi ? 'まだありません' : '読み込み中…'}</p>}
             {onOpenPvpHistory && (
-              <button type="button" data-card-record-pvp-history onClick={() => { Audio_.fgSe.tap(); onOpenPvpHistory(); }}
-                className="mh-button mh-button-secondary mt-2 flex min-h-[44px] w-full items-center justify-between rounded-xl border border-white/15 bg-slate-800 px-3 text-left text-[13px] font-black text-slate-100">
-                <span>マルチの履歴(相手のデッキ)</span><span className="text-slate-400">›</span>
-              </button>
+              <PlateButton thin wide data-card-record-pvp-history className="mt-2" onClick={() => { Audio_.fgSe.tap(); onOpenPvpHistory(); }}>マルチの履歴(相手のデッキ)</PlateButton>
             )}
           </div>
         </>)}
@@ -164884,7 +164947,8 @@ function MonsterHeroGame() {
   // 既存の村案内とは別に、バトルチュートリアルをまだ完了していない人へ一度だけ案内する。
   // 初回プロフィール設定や村案内と重ならないよう、それらが閉じたHOMEで判定する。
   useEffect(() => {
-    if (bootPhase !== 'GAME' || gameState !== 'HOME' || !dataLoaded || !onboarded || tutorialStep != null || battleTutorialGuideCheckedRef.current) return;
+    // 事件簿を開いているあいだは判定しない(出した印も付けない)。閉じて HOME にいれば、ここが走り直して判定する(台帳 r1206-018)
+    if (bootPhase !== 'GAME' || gameState !== 'HOME' || !dataLoaded || !onboarded || tutorialStep != null || xmasNovelOpen || battleTutorialGuideCheckedRef.current) return;
     battleTutorialGuideCheckedRef.current = true;
     let cancelled = false;
     (async () => {
@@ -164896,6 +164960,8 @@ function MonsterHeroGame() {
       // 村案内をまだ見ていない(これから流れる)ときは、案内の判定を先に延ばす。お話もその間は待つ(村案内のあと、ここへ戻って判定する)
       if (tourSeen !== true) { battleTutorialGuideCheckedRef.current = false; return; }
       if (cancelled || seen === true || shown === true) { setBattleGuideChecked(true); return; }
+      // 読み込みのあいだに事件簿が開いたら、印を付けずに閉じるまで待つ
+      if (typeof xmasNovelPresence !== 'undefined' && xmasNovelPresence.open) { battleTutorialGuideCheckedRef.current = false; return; }
       // 表示を決めた時点で記録し、「今は見ない」や再読込でも繰り返さない。
       await storeSet(BATTLE_TUTORIAL_GUIDE_SHOWN_KEY, true, false);
       // 案内を出すと決めたのと同じタイミングで「判定が終わった」にする(案内が先に出て、お話はそのあとになる)
@@ -164903,7 +164969,7 @@ function MonsterHeroGame() {
       setBattleGuideChecked(true);
     })();
     return () => { cancelled = true; };
-  }, [bootPhase, gameState, dataLoaded, onboarded, tutorialStep]);
+  }, [bootPhase, gameState, dataLoaded, onboarded, tutorialStep, xmasNovelOpen]);
 
   // ===== つづきのれんしゅうの誘い(2026-11-11 社長 1=A) =====
   // はじめの1戦を終えた人が、はじめての本番のバトル(れんしゅう・デバッグでない)を1回終えて HOME に戻ったとき、一度だけ誘う。
@@ -164913,7 +164979,7 @@ function MonsterHeroGame() {
     if (runStage === 'BATTLE' && !debugBattleRef.current && battleTutorialStep == null) realBattlePlayedRef.current = true;
   }, [runStage, battleTutorialStep]);
   useEffect(() => {
-    if (bootPhase !== 'GAME' || gameState !== 'HOME' || runStage !== null || !realBattlePlayedRef.current || tutorialStep != null || battleTutorialStep != null) return;
+    if (bootPhase !== 'GAME' || gameState !== 'HOME' || runStage !== null || !realBattlePlayedRef.current || tutorialStep != null || battleTutorialStep != null || xmasNovelOpen) return;
     realBattlePlayedRef.current = false;
     let cancelled = false;
     (async () => {
@@ -164930,7 +164996,7 @@ function MonsterHeroGame() {
       } catch {}
     })();
     return () => { cancelled = true; };
-  }, [bootPhase, gameState, runStage, tutorialStep, battleTutorialStep]);
+  }, [bootPhase, gameState, runStage, tutorialStep, battleTutorialStep, xmasNovelOpen]);
   // ===== 入口3画面の一言(2026-11-11 社長 2=A) =====
   // バトルの仕組み・モード・難易度をえらぶ画面を、ふだん(れんしゅう以外で)初めて開いたとき、一度だけ下に出す。
   // れんしゅうを全部見た人(seen)には出さない。出したら mh_battle_tutorial_first_v1.hints に書く(同じ画面で二度出さない)
@@ -164956,7 +165022,7 @@ function MonsterHeroGame() {
   useEffect(() => {
     if (bootPhase !== 'GAME' || gameState !== 'HOME' || !dataLoaded || !onboarded ||
         tutorialStep != null || updateGuideQueue.length > 0 || updateNoticeVisible || loginBonusPopup || levelCapCompensation || inheritedUniqueCompensation ||
-        dailyMasuAdvice || eventReplay || dailyMasuAdviceCheckedRef.current) return;
+        dailyMasuAdvice || eventReplay || xmasNovelOpen || dailyMasuAdviceCheckedRef.current) return;
     dailyMasuAdviceCheckedRef.current = true;
     let cancelled = false;
     (async () => {
@@ -164981,7 +165047,7 @@ function MonsterHeroGame() {
       if (!cancelled) setDailyMasuAdvice({ debugCount:null, eligible:true, shortcut: quickClearTotal >= DAILY_MASU_SHORTCUT_MIN_QUICK_CLEARS });
     })();
     return () => { cancelled = true; };
-  }, [bootPhase, gameState, dataLoaded, onboarded, tutorialStep, updateGuideQueue.length, updateNoticeVisible, loginBonusPopup, levelCapCompensation, inheritedUniqueCompensation, dailyMasuAdvice, eventReplay, masuMons.length]);
+  }, [bootPhase, gameState, dataLoaded, onboarded, tutorialStep, updateGuideQueue.length, updateNoticeVisible, loginBonusPopup, levelCapCompensation, inheritedUniqueCompensation, dailyMasuAdvice, eventReplay, xmasNovelOpen, masuMons.length]);
 
   // モンヒロバトルの入口で仕組みを選んだとき(2026-09-20 ユーザー指示)。
   // 中にモードが1つだけのもの(クイック)は、選んだらそのまま難易度選択へ進める
@@ -172174,7 +172240,8 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
   // 演奏中に更新を押したい場面も無いので、曲が終わって別の画面へ移ってから出す
   // (updateAvailable は残っているので、戻れば自動的に出る)。
   const updateNoticeMode = normalizeUpdateNoticeStyle(updateNoticeStyle);
-  const updateNoticeOnPlay = gameState === 'RHYTHM_PLAY';
+  // 事件簿(body に重ねて開く)を読んでいるあいだも同じく出さない。検知(updateAvailable)は続け、閉じたら従来の条件で出す(台帳 r1206-019)
+  const updateNoticeOnPlay = gameState === 'RHYTHM_PLAY' || xmasNovelOpen;
   const updateNoticeSmall = updateNoticeMode === 'MINI';
   // ためこんだ控えをその場で軽くして、書けるようになったか確かめる。
   // 開き直せば起動時にも同じ整理が走るが、遊んでいる途中でも直せるようにボタンから呼ぶ
@@ -178219,7 +178286,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
         </div>);
       })()}
 
-      {dailyMasuAdvice&&(()=>{const who=activeAssistant;const lines=assistantSceneLinesFor(dailyMasuAdvice.shortcut===false?'dailyMasuAdviceBasic':'dailyMasuAdvice');const eligible=dailyMasuAdvice.eligible!==false;return(
+      {dailyMasuAdvice&&(()=>{if(xmasNovelOpen)return null;/* 事件簿の上には出さない(r1206-018) */const who=activeAssistant;const lines=assistantSceneLinesFor(dailyMasuAdvice.shortcut===false?'dailyMasuAdviceBasic':'dailyMasuAdvice');const eligible=dailyMasuAdvice.eligible!==false;return(
         <div className="fixed inset-0 flex items-end justify-center" style={{position:'fixed',inset:0,zIndex:75000,backgroundColor:'rgba(2,6,23,.94)'}} role="dialog" aria-modal="true" aria-label="みゅあのワンポイントアドバイス">
           <div className="w-full max-w-md rounded-t-3xl border-t-2 border-x-2 border-pink-400 bg-slate-950 p-4" style={{paddingBottom:'calc(1rem + env(safe-area-inset-bottom))'}}>
             {dailyMasuAdvice.debugCount!=null&&<div className="mb-2 rounded-lg bg-fuchsia-700 px-2 py-1 text-center text-[9px] font-black text-white">DEBUG・登録数{dailyMasuAdvice.debugCount}体を想定</div>}
@@ -178469,7 +178536,9 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
           </div>
         </div>
       )}
-      {tutorialStep!=null&&(()=>{
+      {/* 事件簿(body に重ねて開く・z-index 140)を開いているあいだは、初回案内を出さない(台帳 r1206-018)。
+          状態はそのまま持つので、閉じれば同じ頁から出る(既読・完了にはしない) */}
+      {tutorialStep!=null&&!xmasNovelOpen&&(()=>{
         const intro=tutorialKind==='intro';
         const battleMore=tutorialKind==='battleMore';
         // つづきの誘いは、はじめての案内と同じ見た目(スキップなし・次へ)で出す

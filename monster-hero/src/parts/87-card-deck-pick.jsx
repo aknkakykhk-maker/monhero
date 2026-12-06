@@ -80,24 +80,18 @@ const CardDeckPick = ({ db, decks, collection, title = 'デッキを選ぶ', not
         )}
         {auto && tab === 'own' && (
           <div data-card-deck-pick-auto={auto.on ? 'auto' : 'hand'} className="space-y-1.5">
-            <div className="flex gap-1.5" role="radiogroup" aria-label="戦い方">
-              {[[false, '🖐 自分で操作'], [true, '🤖 オート(戦術カード)']].map(([v, label]) => (
-                <button key={String(v)} type="button" role="radio" aria-checked={auto.on === v} data-card-deck-pick-mode={v ? 'auto' : 'hand'}
-                  onClick={() => { Audio_.fgSe.tap(); auto.onChange(v); }}
-                  className={`min-h-[44px] flex-1 rounded-xl px-1 text-[13px] font-black ${auto.on === v ? 'bg-amber-400 text-slate-950' : 'bg-slate-800 text-slate-200'}`}>{label}</button>
-              ))}
-            </div>
+            {/* 戦い方は押し込む切り替え・結果だけ見るはランプ(2026-12-06 束5: 🖐🤖 入りの黄の切り替えと ✓ の箱をやめた。押した先は同じ) */}
+            <SegSwitch aria-label="戦い方" value={auto.on ? 'auto' : 'hand'} onChange={(id) => { Audio_.fgSe.tap(); auto.onChange(id === 'auto'); }}
+              items={[{ id: 'hand', label: '自分で操作', attrs: { 'data-card-deck-pick-mode': 'hand' } }, { id: 'auto', label: 'オート', attrs: { 'data-card-deck-pick-mode': 'auto' } }]} style={{ width: '100%' }}/>
             {auto.on && typeof auto.onQuick === 'function' && (
-              <button type="button" role="switch" aria-checked={!!auto.quick} data-card-deck-pick-quick={auto.quick ? 'on' : 'off'} onClick={() => { Audio_.fgSe.tap(); auto.onQuick(!auto.quick); }}
-                className={`flex min-h-[40px] w-full items-center gap-2 rounded-xl border px-2.5 text-left text-[12px] font-black ${auto.quick ? 'border-amber-300 bg-amber-950/40 text-amber-100' : 'border-slate-600 bg-slate-900 text-slate-200'}`}>
-                <span aria-hidden="true" className={`flex h-5 w-5 shrink-0 items-center justify-center rounded border ${auto.quick ? 'border-amber-300 bg-amber-400 text-slate-950' : 'border-slate-400'}`}>{auto.quick ? '✓' : ''}</span>
-                <span className="min-w-0 flex-1" style={JA_WRAP_STYLE}>{jaWrap('⏩ 結果だけ見る(対戦の画面を出さずに、一瞬で最後まで戦う)')}</span>
-              </button>
+              <LampToggle on={!!auto.quick} onChange={(v) => { Audio_.fgSe.tap(); auto.onQuick(v); }} data-card-deck-pick-quick={auto.quick ? 'on' : 'off'}
+                label="結果だけ見る" sub="対戦の画面を出さずに、すぐ終わる"/>
             )}
             {auto.on && <CardAutoIntro/>}
-            {auto.on && <p data-card-deck-pick-auto-note className="rounded-xl bg-slate-900/80 px-2.5 py-2 text-[11px] font-bold leading-snug text-slate-200" style={JA_WRAP_STYLE}>
-              {jaWrap('選んだデッキの戦術カードで、あなたの側も自動で戦います。試合の途中で「自分で」に切り替えられます')}
-              <span data-card-deck-pick-auto-left={auto.left === null ? '' : auto.left} className={`mt-1 block ${auto.left ? 'text-emerald-200' : 'text-amber-200'}`}>
+            {/* 説明は1行(戦術カードで戦う・途中で手に替えられる)。残りのごほうびは下の札に出ているので、ここは半分になることだけ */}
+            {auto.on && <p data-card-deck-pick-auto-note className="px-1 text-[11px] font-bold leading-snug text-slate-400" style={JA_LABEL_STYLE}>
+              {jaWrap('戦術カードで自動で戦います(途中で手に替えられます)')}
+              <span data-card-deck-pick-auto-left={auto.left === null ? '' : auto.left} className={`block ${auto.left ? 'text-slate-300' : 'text-amber-200'}`}>
                 {auto.left === null ? '' : auto.left > 0 ? `今日のごほうびはあと${auto.left}回(自分で戦うときの半分)` : '今日のごほうびは終わりました。ごほうびなしで遊べます'}</span>
             </p>}
             {/* オートのごほうびの残りの札と、セッション券でふやすボタン(84 の CardAutoRewardBar。結果の画面と同じ部品・2026-11-07 社長)。
@@ -112,11 +106,11 @@ const CardDeckPick = ({ db, decks, collection, title = 'デッキを選ぶ', not
           return (
             <button key={c.id} type="button" data-card-deck-pick-row={c.id} data-card-deck-pick-on={on ? '1' : undefined} disabled={!ok}
               onClick={() => { Audio_.fgSe.tap(); setSel(c.id); }}
-              className={`${SCREEN_PANEL_CLASS} flex w-full items-center gap-2 text-left active:scale-[.99] ${on ? '!border-amber-300 ring-2 ring-amber-300/70' : ''} ${ok ? '' : 'opacity-60'}`}>
-              <span className="flex shrink-0 gap-0.5">{[0, 1, 2].map((i) => { const m = cardMonsterOf(db, c.monsters[i]); return m ? <img key={i} src={CARD_IMG(m.img)} alt={m.name} className="h-[52px] w-[37px] rounded-[4px] object-cover"/> : <span key={i} className="block h-[52px] w-[37px] rounded-[4px] border border-dashed border-white/20"/>; })}</span>
+              className={`${SCREEN_PANEL_CLASS} flex w-full items-center gap-3 text-left active:translate-y-[2px] ${on ? '!border-2 !border-[#fde047]' : ''} ${ok ? '' : 'opacity-60'}`}>
+              <span className="flex shrink-0 gap-1">{[0, 1, 2].map((i) => { const m = cardMonsterOf(db, c.monsters[i]); return m ? <img key={i} src={CARD_IMG(m.img)} alt={m.name} className="h-[62px] w-[44px] rounded-md object-cover"/> : <span key={i} className="block h-[62px] w-[44px] rounded-md border border-white/15 bg-black/30"/>; })}</span>
               <span className="min-w-0 flex-1">
                 {c.kind === 'rent' && <span data-card-deck-pick-rent className="block text-[11px] font-black text-emerald-200">{`借りたデッキ(${c.owner || 'ブリーダー'}さんの)`}</span>}
-                <span className="block text-[14px] font-black leading-tight text-white" style={JA_LABEL_STYLE}>{on ? '★ ' : ''}{jaWrap(c.name)}</span>
+                <span className="block text-[13px] font-black leading-tight text-white" style={JA_LABEL_STYLE}>{jaWrap(c.name)}</span>
                 <span className={`block text-[11px] font-bold ${ok ? 'text-emerald-300' : 'text-amber-200'}`}>{`${c.count}/${CARD_BATTLE_DECK_SIZE}枚`}</span>
                 {!ok && <span data-card-deck-pick-why={c.id} className="block text-[11px] font-bold leading-snug text-amber-200" style={JA_WRAP_STYLE}>{c.why.join('・')}</span>}
               </span>
@@ -156,8 +150,7 @@ const CardDeckPick = ({ db, decks, collection, title = 'デッキを選ぶ', not
         {!first && tab === 'own' && <p data-card-deck-pick-none className="rounded-xl border border-amber-300/40 bg-amber-500/10 p-2 text-[13px] font-bold text-amber-100" style={JA_WRAP_STYLE}>対戦に使えるデッキがありません。デッキ編成で組んでください</p>}
       </div>
       <div className={SCREEN_FOOTER_CLASS}>
-        <button type="button" data-card-deck-pick-go disabled={!chosen || busy} onClick={() => { void go(); }}
-          className="mh-button mh-button-primary min-h-[52px] w-full rounded-2xl font-black active:scale-[.98] disabled:opacity-40">対戦へ</button>
+        <PlateButton wide data-card-deck-pick-go disabled={!chosen || busy} onClick={() => { void go(); }}>対戦へ ▶</PlateButton>
       </div>
     </div>
   );
