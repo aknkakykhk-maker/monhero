@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: 915afcef061a9ead
+// generated-sha256: 25ab82a211a8ebe7
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -49818,15 +49818,15 @@ function RhythmSongSelectScreen({
       const beatPointEventEndText=beatPointEvent?rhythmEventJstText(beatPointEvent.displayEndAt?Date.parse(beatPointEvent.displayEndAt):Date.parse(beatPointEvent.endAt)-60000):'';
       // 横持ちの左の細い列(幅104px)へ入れる札。中身は縦持ちの帯と同じ
       const beatPointSideCard=beatPointCampaign
-        ?<div data-rhythm-beat-band-landscape data-rhythm-beat-point-campaign-side className="rounded-xl border border-amber-300/40 bg-amber-500/10 px-1.5 py-1 text-center text-[9px] font-black leading-tight text-amber-100">
+        ?<div data-rhythm-beat-band-landscape data-rhythm-beat-point-campaign-side className="rounded-xl border border-amber-300/40 bg-amber-500/10 px-1.5 py-1 text-left text-[10px] font-black leading-tight text-amber-100">
           <span className="block rounded-full bg-amber-400 px-1 text-[10px] leading-4 text-slate-950">ビートP ×{beatPointCampaign.boost}</span>
           <span className="mt-0.5 block">キャンペーン中</span>
           {Number(beatPointCampaign.loopBoost)>0&&<span className="block">周回 {beatPointCampaign.loopBoost}倍</span>}
           <span className="block text-amber-200/80">〜{rhythmEventJstText(Date.parse(beatPointCampaign.displayEndAt||beatPointCampaign.endAt))}</span>
         </div>
         :beatPointEvent
-          ?<div data-rhythm-beat-band-landscape data-rhythm-beat-point-active-side className="rounded-xl border border-violet-400/30 bg-violet-950/25 px-1.5 py-1 text-center text-[9px] font-black leading-tight text-violet-100">
-            <span style={JA_WRAP_STYLE} className="block">{jaWrap('ビートP獲得期間中')}</span>
+          ?<div data-rhythm-beat-band-landscape data-rhythm-beat-point-active-side className="rounded-xl border border-violet-400/30 bg-violet-950/25 px-1.5 py-1 text-left text-[10px] font-black leading-tight text-violet-100">
+            <span style={JA_WRAP_STYLE} className="block text-violet-50">{jaWrap('ビートP獲得期間中')}</span>
             {eventLoopCampaign&&<span className="block text-amber-200">周回 {eventLoopCampaign.loopBoost}倍</span>}
             <span data-rhythm-beat-point-event-end className="block text-violet-200/80">〜{beatPointEventEndText}</span>
             <span style={JA_WRAP_STYLE} className="mt-0.5 block text-violet-200/80">{beatPointTargetSong?jaWrap(`選択中のイベント対象曲は${rhythmEventTargetPointLabel(beatPointEvent)}`):jaWrap('公開曲なら獲得できます')}</span>
@@ -49886,7 +49886,7 @@ function RhythmSongSelectScreen({
           // ★案内は1行に畳んでおき、知りたい人だけ開く。3行の説明文が曲の一覧の上に
           //   いつも居座っていて、縦画面で見える曲がそのぶん減っていた。
           //   開け閉めはブラウザの <details> に任せる(状態を持たないので、どこへ置いても同じに動く)
-          : <details data-quick-run-start-hint className="group px-1 py-0.5 text-[9px] leading-relaxed text-slate-500">
+          : <details data-quick-run-start-hint className="group px-1 py-0.5 text-[10px] leading-relaxed text-slate-500">
               <summary className="flex min-h-[32px] cursor-pointer list-none items-center gap-1 font-black text-slate-400 [&::-webkit-details-marker]:hidden">
                 <span style={JA_WRAP_STYLE} className="min-w-0 flex-1 truncate">{jaWrap('裏でクイックの∞周回を回すには？')}</span>
                 <span aria-hidden="true" className="shrink-0 text-slate-500 group-open:rotate-180">▾</span>
@@ -49972,7 +49972,7 @@ function RhythmSongSelectScreen({
               上の帯にスペースができる」)。オプションは曲を選びながら速さなどを変えたいので、ここに残す */}
           <button data-rhythm-demo-options aria-label="オプション" title="オプション"
             onClick={onOpenOptions}
-            className={`flex min-h-[44px] min-w-[44px] shrink-0 flex-col items-center justify-center gap-0.5 rounded-xl border border-cyan-400/50 bg-cyan-950/40 px-1 leading-none text-cyan-100${spotClass('options')}`}><span className="text-[11px] font-black leading-none">設定</span></button>
+            className={`flex min-h-[44px] min-w-[44px] shrink-0 flex-col items-center justify-center gap-0.5 rounded-xl border border-white/15 bg-slate-900/80 px-1 leading-none text-slate-200${spotClass('options')}`}><span className="text-[11px] font-black leading-none">設定</span></button>
         </header>
         {/* デバッグの全解放のときだけ: 試作の枠だけに絞る切り替え(社長室「試作の切り替えを目立つ形で」)。曲の数も出す */}
         {debugAll&&(()=>{const protoCount=rhythmDebugSelectRowCount('proto'),allCount=rhythmDebugSelectRowCount('all');
@@ -50103,7 +50103,14 @@ function RhythmSongSelectScreen({
             <span className="flex min-w-0"><span className="min-w-0 truncate">{beatPointCampaign.name}</span><span className="shrink-0">{Number(beatPointCampaign.loopBoost)>0?`・周回 ${beatPointCampaign.loopBoost}倍`:'中'}</span></span>
             <span className="ml-auto shrink-0 text-amber-200/80">〜{rhythmEventJstText(Date.parse(beatPointCampaign.displayEndAt||beatPointCampaign.endAt))}</span>
           </div>}
-          {beatPointEvent&&<div style={JA_WRAP_STYLE} data-rhythm-beat-point-active data-target-song={beatPointTargetSong?'true':'false'} className="shrink-0 border-b border-violet-400/20 bg-violet-950/25 px-3 py-1 text-center text-[10px] font-black text-violet-100">🎟️ ビートP獲得期間中{beatPointTargetSong?jaWrap(`・選択中のイベント対象曲は${rhythmEventTargetPointLabel(beatPointEvent)}`):jaWrap('・公開曲なら獲得できます')}{eventLoopCampaign&&<span className="text-amber-200">{jaWrap(`・周回 ${eventLoopCampaign.loopBoost}倍`)}</span>}<span data-rhythm-beat-point-event-end className="inline-block whitespace-nowrap pl-1 text-violet-200/80">〜{beatPointEventEndText}</span></div>}
+          {/* 頭の🎟️と中央そろえの2行をやめ、キャンペーンの帯と同じ1行(札・中身・終わり)にした(見た目の決まり §0b-5・§7・2026-12-06 束6)。
+              狭い端末で縮めるのは中身の文だけ。札・周回の倍率・終わりの時刻は必ず見せる */}
+          {beatPointEvent&&<div data-rhythm-beat-point-active data-target-song={beatPointTargetSong?'true':'false'} aria-label="ビートP獲得期間中" className="shrink-0 flex items-center gap-2 whitespace-nowrap border-b border-violet-400/20 bg-violet-950/25 px-3 py-0.5 text-[10px] font-black leading-5 text-violet-100">
+            <span className="shrink-0 rounded-full bg-violet-300 px-2 text-[10px] font-black leading-4 text-slate-950">ビートP獲得中</span>
+            <span className="flex min-w-0">{beatPointTargetSong
+              ?<span className="min-w-0 truncate">対象曲は{Number(beatPointEvent.targetPointBoost)>0?Number(beatPointEvent.targetPointBoost):1.5}倍</span>
+              :<span className="min-w-0 truncate max-[359px]:hidden">公開曲で獲得</span>}{eventLoopCampaign&&<span className="shrink-0 text-amber-200"><span className={beatPointTargetSong?'':'max-[359px]:hidden'}>・</span>周回 {eventLoopCampaign.loopBoost}倍</span>}</span>
+            <span data-rhythm-beat-point-event-end className="ml-auto shrink-0 text-violet-200/80">〜{beatPointEventEndText}</span></div>}
         </div>}
         {/* 開催していないときの「ビートPはいつでも貯まります」の帯は外した(2026-09-26・ユーザー指示
             「ビートPがいつでももらえるはここに書く必要はない / この分でもスペース無駄にしてる」)。
@@ -66551,8 +66558,9 @@ function RhythmMultiScreenBody({ profile, songs, difficultiesOf, difficultyList,
   ) : null;
   const buddyCallButton = (extra = '') => (view && RHYTHM_MULTI.canSummon() && (masuMons.length > 0 || sessionAssistantsOn) ? (
     <button data-rhythm-buddy-open type="button" onClick={() => setBuddySheet('pick')}
-      className={`min-h-[44px] w-full rounded-xl bg-gradient-to-b from-lime-400 to-emerald-600 px-2 text-sm font-black text-slate-950 ${extra}`}>
-      {sessionAssistantsOn ? '🎵 マスモン・助手を呼ぶ' : '🎵 マスモンを呼ぶ'}<small className="block break-keep text-[9px] font-bold opacity-80">{sessionAssistantsOn ? 'マスモンや助手がCPUとして一緒に遊びます' : 'マスモンがCPUとして一緒に遊びます'}</small>
+      className={`mhg-plate thin wide ${extra}`}>
+      {/* グラデーション・🎵・ボタンの中の2行の説明をやめ、薄い板1行 + 注(見た目の決まり §3・2026-12-06 束6) */}
+      <span>{sessionAssistantsOn ? 'マスモン・助手を呼ぶ' : 'マスモンを呼ぶ'}</span><small className="mhg-gain">CPUで一緒に</small>
     </button>
   ) : null);
   const mine = view ? view.members.find((m) => m.id === view.selfId) : null;
@@ -66930,7 +66938,7 @@ function RhythmMultiScreenBody({ profile, songs, difficultiesOf, difficultyList,
   );
   const buddyHeaderButton = (extra = '') => (view && RHYTHM_MULTI.canSummon() && (masuMons.length > 0 || sessionAssistantsOn) ? (
     <button data-rhythm-buddy-open data-rhythm-buddy-header type="button" aria-label={sessionAssistantsOn ? 'マスモン・助手を呼ぶ' : 'マスモンを呼ぶ'} onClick={() => setBuddySheet('pick')}
-      className={`relative flex min-h-[44px] min-w-[52px] max-[480px]:min-w-[46px] max-[380px]:min-w-[42px] shrink-0 flex-col items-center justify-center rounded-xl border border-lime-300/70 bg-gradient-to-b from-lime-400 to-emerald-600 px-1.5 max-[480px]:px-1 leading-none text-slate-950 ${extra}`}>
+      className={`relative flex min-h-[44px] min-w-[52px] max-[480px]:min-w-[46px] max-[380px]:min-w-[42px] shrink-0 flex-col items-center justify-center rounded-xl border border-lime-200 bg-lime-500 px-1.5 max-[480px]:px-1 leading-none text-slate-950 ${extra}`}>
       {/* 2026-11-07 社長「表示を変えたい」: 文字は「呼ぶ」、絵はマスモンと助手の小さな顔を重ねる(どちらも呼べると分かるように) */}
       {(() => {
         const masu = (masuMons || [])[0] || null;
@@ -66955,7 +66963,7 @@ function RhythmMultiScreenBody({ profile, songs, difficultiesOf, difficultyList,
     <header className="z-10 flex shrink-0 flex-wrap items-center justify-end gap-2 max-[480px]:gap-1.5 border-b border-cyan-400/15 bg-slate-950/95 px-2 py-1" style={{ paddingTop: 'calc(0.25rem + var(--mh-sa-top))' }}>
       {/* opts.exitLabel: 曲えらびでは、左上が部屋から出る1つの出口(下の「ルームを出る」は外した・点検 N18)。「出る」と書いて、ほかのボタンと違う形にする */}
       {opts.exitLabel
-        ? <button data-rhythm-multi-back data-rhythm-multi-exit type="button" aria-label={opts.exitLabel} className="flex min-h-[44px] min-w-[44px] max-[380px]:min-w-[40px] shrink-0 flex-col items-center justify-center rounded-xl border border-rose-300/40 bg-rose-950/40 font-black leading-none text-rose-100" onClick={onBackClick}><span className="text-base">←</span><span className="mt-0.5 text-[9px]">出る</span></button>
+        ? <button data-rhythm-multi-back data-rhythm-multi-exit type="button" aria-label={opts.exitLabel} className="flex min-h-[44px] min-w-[44px] max-[380px]:min-w-[40px] shrink-0 flex-col items-center justify-center rounded-xl border border-rose-300/40 bg-rose-950/40 font-black leading-none text-rose-100" onClick={onBackClick}><span className="text-base">←</span><span className="mt-0.5 text-[11px]">出る</span></button>
         : <button data-rhythm-multi-back type="button" aria-label="戻る" className="min-h-[44px] min-w-[44px] max-[380px]:min-w-[36px] shrink-0 rounded-xl text-lg font-black text-slate-300" onClick={onBackClick}>←</button>}
       {/* 題字には最低の幅を残す。右のボタンが入りきらない細い画面では、ボタンのほうを2段目へ回す(「…」で切らない) */}
       <div className="min-w-[7.5rem] flex-1 leading-none">
@@ -66964,7 +66972,7 @@ function RhythmMultiScreenBody({ profile, songs, difficultiesOf, difficultyList,
         <small className="mt-0.5 block break-keep text-[10px] font-black leading-tight text-fuchsia-200"><span className="whitespace-nowrap">▶ {step}</span>{view ? <> <span className="whitespace-nowrap">・{view.mode === 'private' ? 'フレンド' : RHYTHM_MULTI_MODE_LABELS[view.mode]}{opts.noCode ? '' : ` ${view.code}`}</span></> : ''}</small>
         {/* 回数ボーナス(連続ボーナス)を部屋の中でも(2026-11-07 社長「回数ボーナスの表示がクリアにしか見れないから不便」)。
             同じメンバーで続けると、次の曲のごほうびが上がる。結果画面の「🔥 連続◯曲目」と同じ数え方 */}
-        {view && room && room.round && <small data-rhythm-multi-streak-next className="mt-0.5 inline-block whitespace-nowrap rounded-full bg-gradient-to-r from-orange-500 to-rose-500 px-1.5 text-[9px] font-black leading-4 text-white">🔥 {rhythmMultiStreakNextText(view.streak)}</small>}
+        {view && room && room.round && <small data-rhythm-multi-streak-next className="mt-0.5 inline-block whitespace-nowrap rounded-full bg-orange-600 px-1.5 text-[10px] font-black leading-4 text-white">{rhythmMultiStreakNextText(view.streak)}</small>}
       </div>
       {/* クイック∞周回を裏で回しているときの進み具合(曲えらびの帯と同じ中身)。対戦の待ち時間も周回は進む */}
       {quickRunInfo && <RhythmQuickRunPill info={quickRunInfo} onRestart={onRestartQuickRun} onResume={onResumeQuickRun} widthClass="max-w-[38%] max-[480px]:max-w-[24%]" />}
@@ -66991,19 +66999,21 @@ function RhythmMultiScreenBody({ profile, songs, difficultiesOf, difficultyList,
   // 設定の「みんなで対戦の演奏中に、みんなのスコアを出す」・難易度えらびの切り替えと同じ値
   const liveBoardButton = (extra = '') => onChangeMultiLiveBoard && (
     <button data-rhythm-multi-live-header type="button" aria-label="演奏中のみんなのスコア" aria-pressed={multiLiveBoard} onClick={() => onChangeMultiLiveBoard(!multiLiveBoard)}
-      className={`flex min-h-[44px] min-w-[44px] max-[380px]:min-w-[38px] shrink-0 flex-col items-center justify-center rounded-xl border leading-none ${multiLiveBoard ? 'border-cyan-300/80 bg-cyan-800/70 text-white' : 'border-slate-400/50 bg-slate-800/60 text-slate-400'} ${extra}`}>
-      <span aria-hidden="true" className="text-base leading-none">📊</span><b className="mt-0.5 text-[9px] font-black leading-none">{multiLiveBoard ? 'ON' : 'OFF'}</b>
+      className={`flex min-h-[44px] min-w-[44px] max-[380px]:min-w-[38px] shrink-0 flex-col items-center justify-center rounded-xl border leading-none ${multiLiveBoard ? 'translate-y-px border-amber-200 bg-slate-800 text-white' : 'border-white/15 bg-slate-900/80 text-slate-300'} ${extra}`}>
+      {/* 入/切は「ON/OFF」の字でなくランプで見せる(見た目の決まり §3-3・曲えらびのアシスト・ミラーと同じ玉。2026-12-06 束6) */}
+      <span aria-hidden="true" data-rhythm-multi-live-lamp={multiLiveBoard ? 'on' : 'off'} className={`block h-3 w-3 rounded-full ${multiLiveBoard ? 'bg-amber-300 shadow-[inset_0_0_0_1px_#a16207,0_0_6px_1px_rgba(253,224,71,.6)]' : 'bg-slate-950 shadow-[inset_0_0_0_2px_#55618a]'}`} /><b className="mt-1 whitespace-nowrap text-[11px] font-black leading-none">スコア</b>
     </button>
   );
   const optionsButton = (extra = '') => onOpenOptions && (
     <button data-rhythm-multi-options-open type="button" aria-label="オプション" onClick={() => { setChatOpen(false); onOpenOptions(); }}
-      className={`min-h-[44px] min-w-[44px] max-[380px]:min-w-[38px] shrink-0 rounded-xl border border-slate-400/50 bg-slate-800/60 text-lg ${extra}`}>⚙</button>
+      className={`min-h-[44px] min-w-[44px] max-[380px]:min-w-[38px] shrink-0 whitespace-nowrap rounded-xl border border-white/15 bg-slate-900/80 px-1 text-[11px] font-black leading-none text-slate-200 ${extra}`}>設定</button>
   );
   // 💬 ボタン。閉じているあいだに届いた発言の数を赤い丸で出す
   const chatButton = (extra = '') => (
     <button data-rhythm-multi-chat-open type="button" aria-label={chatUnread ? `チャット(未読${chatUnread}件)` : 'チャット'} onClick={() => setChatOpen((v) => !v)}
-      className={`relative min-h-[44px] min-w-[44px] max-[380px]:min-w-[38px] shrink-0 rounded-xl border border-cyan-400/50 bg-cyan-950/40 text-lg ${extra}`}>
-      💬
+      className={`relative min-h-[44px] min-w-[44px] max-[380px]:min-w-[38px] shrink-0 whitespace-nowrap rounded-xl border border-white/15 bg-slate-900/80 px-0.5 text-[10px] font-black leading-none tracking-tighter text-slate-200 max-[380px]:px-0 ${extra}`}>
+      {/* 記号だけ(💬)にしない(見た目の決まり §3-5・2026-12-06 束6)。未読は赤い丸 */}
+      チャット
       {chatUnread > 0 && <b data-rhythm-multi-chat-unread className="absolute -right-1.5 -top-1.5 min-w-[20px] rounded-full bg-rose-500 px-1 text-[11px] font-black leading-5 text-white">{chatUnread > 9 ? '9+' : chatUnread}</b>}
     </button>
   );
@@ -67028,12 +67038,12 @@ function RhythmMultiScreenBody({ profile, songs, difficultiesOf, difficultyList,
   // 字を添える(点検 N48: 🏆だけで何のボタンか分からなかった)。横(🔄横も)は🏆を小さくして高さ34pxに収める(高くなると下の育ちの欄が縮み、🔄横 375×667 で友情Lv の行が隠れた)
   const rankingButton = (extra = '') => rankingSupport && (
     <button data-rhythm-multi-ranking type="button" aria-label="全国ランキング" onClick={openRanking}
-      className={`flex min-h-[44px] min-w-[44px] max-[380px]:min-w-[38px] shrink-0 flex-col items-center justify-center rounded-xl border border-amber-400/50 bg-amber-950/40 px-1 leading-none ${extra}`}><span className="text-lg landscape:text-sm">🏆</span><span className="mt-0.5 whitespace-nowrap text-[9px] font-black text-amber-100 landscape:mt-0 landscape:text-[8px]">ランキング</span></button>
+      className={`flex min-h-[44px] min-w-[44px] max-[380px]:min-w-[38px] shrink-0 flex-col items-center justify-center rounded-xl border border-amber-400/50 bg-amber-950/40 px-1 leading-none ${extra}`}>{/* 狭い所に置く物なので、ソロの曲えらびの「順位」と同じ言葉(🏆 + 8px の字をやめた・2026-12-06 束6) */}<span className="whitespace-nowrap text-[11px] font-black text-amber-100">順位</span></button>
   );
   // 曲の側に置く 🏆 ランキング(字つき)。上の帯の 🏆 は外した
   const rankingWideButton = (extra = '') => rankingSupport && (
     <button data-rhythm-multi-ranking type="button" aria-label="全国ランキング" onClick={openRanking}
-      className={`flex min-h-[44px] items-center justify-center gap-1 rounded-xl border border-amber-400/50 bg-amber-950/40 px-1 text-[11px] font-black text-amber-100 landscape:min-h-[34px] ${extra}`}><span aria-hidden="true" className="text-base leading-none">🏆</span>ランキング</button>
+      className={`flex min-h-[44px] items-center justify-center gap-1 rounded-xl border border-amber-400/50 bg-amber-950/40 px-1 text-[11px] font-black text-amber-100 landscape:min-h-[34px] ${extra}`}>ランキング</button>
   );
   // ランキングは対戦の画面の上へ重ねる(画面を移すと、ライブ開始の合図を受ける側が外れて取り逃すため)
   const rankingLayer = rankingOpen && rankingSupport && view && (
@@ -67047,14 +67057,12 @@ function RhythmMultiScreenBody({ profile, songs, difficultiesOf, difficultyList,
     const last = !plain && chatList.length ? chatList[chatList.length - 1] : null;
     return (
       <button data-rhythm-multi-chat-open type="button" onClick={() => setChatOpen(true)} aria-label={chatUnread ? `チャット(未読${chatUnread}件)` : 'チャット'}
-        className={`relative flex min-h-[42px] w-[30%] max-w-[200px] shrink-0 items-center gap-1.5 rounded-2xl border border-cyan-400/50 bg-cyan-950/50 px-2 text-left landscape:w-[22%] landscape:max-w-[160px] ${extra}`}>
-        <span aria-hidden="true" className="text-xl leading-none">💬</span>
+        className={`relative flex min-h-[42px] w-[30%] max-w-[200px] shrink-0 items-center gap-1.5 rounded-xl border border-white/15 bg-slate-900/80 px-2 text-left landscape:w-[22%] landscape:max-w-[160px] ${extra}`}>
+        {/* 💬 の絵文字と「タップで開く」の字をやめた(見た目の決まり §0b-8・§3-5・2026-12-06 束6)。発言があるときは名前と最新の1行 */}
         <span className="min-w-0 flex-1 leading-tight">
-          <small className="block text-[9px] font-black text-cyan-200">{last ? last.name : 'チャット'}</small>
-          {/* 発言は1行に詰める。まだ発言が無いときの「タップで開く」は折り返す(幅30%の札で「タップで開…」と切れていた・2026-10-26) */}
           {last
-            ? <b data-rhythm-multi-chat-latest className="block truncate text-[12px] font-black text-white">{last.text}</b>
-            : <b data-rhythm-multi-chat-latest className="block text-[11px] font-black leading-tight text-white" ><span className="whitespace-nowrap">タップで</span><wbr /><span className="whitespace-nowrap">開く</span></b>}
+            ? <><small className="block truncate text-[10px] font-black text-cyan-200">{last.name}</small><b data-rhythm-multi-chat-latest className="block truncate text-[13px] font-black text-white">{last.text}</b></>
+            : <b data-rhythm-multi-chat-latest className="block whitespace-nowrap text-center text-[13px] font-black text-cyan-100">チャット</b>}
         </span>
         {chatUnread > 0 && <b data-rhythm-multi-chat-unread className="absolute -right-1.5 -top-1.5 min-w-[20px] rounded-full bg-rose-500 px-1 text-[11px] font-black leading-5 text-white">{chatUnread > 9 ? '9+' : chatUnread}</b>}
       </button>
@@ -67103,7 +67111,7 @@ function RhythmMultiScreenBody({ profile, songs, difficultiesOf, difficultyList,
   React.useEffect(() => { if (buddySheet) buddySheetWasOpen.current = true; else if (buddySheetWasOpen.current) { buddySheetWasOpen.current = false; setCallPreselect(''); } }, [buddySheet]);
   const inviteButton = (extra = '') => friendsOn && view && (
     <button data-rhythm-multi-invite-open type="button" aria-label="フレンド一覧から呼ぶ" onClick={openInviteSheet}
-      className={`min-h-[44px] min-w-[44px] max-[380px]:min-w-[38px] shrink-0 rounded-xl border border-pink-400/50 bg-pink-950/40 text-lg ${extra}`}>💌</button>
+      className={`min-h-[44px] min-w-[44px] max-[380px]:min-w-[38px] shrink-0 whitespace-nowrap rounded-xl border border-white/15 bg-slate-900/80 px-1 text-[11px] font-black leading-none text-slate-200 ${extra}`}>誘う</button>
   );
   const inviteSheetLayer = inviteSheet && friendsOn && view && (
     <div className="absolute inset-0 z-[80500]">
@@ -67453,7 +67461,7 @@ function RhythmMultiScreenBody({ profile, songs, difficultiesOf, difficultyList,
         {view && view.full
           ? <div className="min-h-0 flex-1 overflow-y-auto p-3"><section data-rhythm-multi-full className={card}>
             <p className="text-sm font-black text-rose-300">このルームは満員です(最大{RHYTHM_MULTI_ROOM_MAX}人)</p>
-            <button type="button" className={`${btn} mt-2 w-full bg-slate-700`} onClick={leaveRoom}>モード選びへ戻る</button>
+            <button type="button" className="mhg-plate thin wide mt-2" onClick={leaveRoom}>モード選びへ戻る</button>
           </section></div>
           : <>
             <RhythmMultiMemberCards onOpen={openBuddyInfo} bubbleOf={cardBubbleOf} members={members} hostId={view ? view.hostId : ''} selfId={view ? view.selfId : ''} resolveIconUrl={resolveIconUrl} size="tall"
@@ -67476,34 +67484,37 @@ function RhythmMultiScreenBody({ profile, songs, difficultiesOf, difficultyList,
                     <b data-rhythm-multi-room-code className="block text-2xl font-black leading-none tracking-[0.3em] text-cyan-200">{view.code}</b>
                     {view.status !== 'open' && <small className="block text-[9px] font-black text-amber-300">{view.status === 'connecting' ? 'ルームへつないでいます…' : 'つなぎ直しています…'}</small>}
                   </div>
-                  <button data-rhythm-multi-share type="button" className="min-h-[44px] shrink-0 rounded-xl bg-cyan-700 px-3 text-xs font-black" onClick={shareCode}>{copied ? 'コピーした!' : 'コードを送る'}</button>
+                  <button data-rhythm-multi-share type="button" className="mhg-plate thin shrink-0" onClick={shareCode}>{copied ? 'コピーした!' : 'コードを送る'}</button>
                 </div>}
+                {/* 観戦の入/切はランプ(見た目の決まり §3-3・2026-12-06 束6)。絵文字と言い直しの字をやめ、説明は2行目に1行 */}
                 {view && <button data-rhythm-multi-watch-allow type="button" aria-pressed={watchAllowUi} onClick={toggleWatchAllow}
-                  className={`mt-1.5 min-h-[40px] rounded-xl border px-3 text-[11px] font-black ${watchAllowUi ? 'border-amber-300/60 bg-amber-950/40 text-amber-100' : 'border-slate-600 bg-slate-800 text-slate-300'}`}>
-                  {watchAllowUi ? '👁 観戦を許す(演奏中、ほかの人が見られます)' : '👁 観戦を許さない'}</button>}
+                  className="mhg-tag lamp mt-1.5 w-full">
+                  <span className="mhg-lamp-dot" aria-hidden="true" />
+                  <span className="mhg-tag-text"><b>観戦を許す</b><small>演奏中、ほかの人が見られます</small></span></button>}
                 {/* 選曲の制限時間。部屋主が決める(ほかの人には、決まった時間だけ見せる)。2026-10-07・ユーザー指示 */}
                 {view && room && <div data-rhythm-multi-select-time-row className="mt-1.5 flex flex-wrap items-center gap-1.5">
                   <small className="shrink-0 text-[10px] font-black text-slate-400">選曲の制限時間</small>
                   {isHost
-                    ? RHYTHM_MULTI_SELECT_SEC_OPTIONS.map((sec) => (
+                    ? <div className="mhg-seg" role="group">{RHYTHM_MULTI_SELECT_SEC_OPTIONS.map((sec) => (
                       <button key={sec} type="button" data-rhythm-multi-select-sec={sec} aria-pressed={rhythmMultiNormalizeSelectSec(room.selectSec) === sec} onClick={() => RHYTHM_MULTI.setSelectSeconds(sec)}
-                        className={`min-h-[36px] min-w-[52px] rounded-lg border px-2 text-[11px] font-black max-[359px]:min-w-[44px] max-[359px]:px-1.5 ${rhythmMultiNormalizeSelectSec(room.selectSec) === sec ? 'border-amber-300 bg-amber-600/80 text-white' : 'border-white/15 bg-slate-900/80 text-slate-300'}`}>{rhythmMultiSelectSecLabel(sec)}</button>))
-                    : <b data-rhythm-multi-select-sec-view className="text-[11px] font-black text-amber-200">{rhythmMultiSelectSecLabel(rhythmMultiNormalizeSelectSec(room.selectSec))}<small className="ml-1 text-[9px] font-bold text-slate-400">(ホストが決めます)</small></b>}
+                        className="min-w-[52px] max-[359px]:min-w-[44px] max-[359px]:px-1.5">{rhythmMultiSelectSecLabel(sec)}</button>))}</div>
+                    : <b data-rhythm-multi-select-sec-view className="text-[11px] font-black text-amber-200">{rhythmMultiSelectSecLabel(rhythmMultiNormalizeSelectSec(room.selectSec))}<small className="ml-1 text-[10px] font-bold text-slate-400">(ホストが決めます)</small></b>}
                 </div>}
               </section>
               <div className="mt-2 space-y-2 landscape:mt-0">
                 {view && isHost && view.mode !== 'private' && (
                   <button data-rhythm-multi-confirm type="button" disabled={members.length < 2} onClick={() => RHYTHM_MULTI.confirmMembers()}
-                    className="min-h-[48px] w-full rounded-xl bg-fuchsia-700 px-2 text-sm font-black disabled:opacity-40">このメンバーで始める<small className="block text-[9px] font-bold opacity-80">待たずにメンバーを確定</small></button>
+                    className="mhg-plate wide">このメンバーで始める</button>
                 )}
                 {view && isHost && view.mode === 'private' && me && (
                   // 次に押す「メンバー確定」を全幅・いちばん大きく。「ルーム解放」はその下に小さく(2026-11-22 r1119-094・点検 N20「同じ半分幅」)
                   <div className="space-y-1.5">
                     <button data-rhythm-multi-confirm type="button" disabled={members.length < 2} onClick={() => RHYTHM_MULTI.confirmMembers()}
-                      className={`min-h-[52px] w-full rounded-xl bg-fuchsia-600 px-2 text-base font-black disabled:opacity-40 ${members.length >= 2 ? 'shadow-[0_0_14px_rgba(217,70,239,.45)]' : ''}`}>メンバー確定</button>
-                    <button data-rhythm-multi-open type="button" onClick={() => RHYTHM_MULTI.setOpen(!me.open)}
-                      className={`flex min-h-[40px] w-full items-center justify-center gap-2 rounded-xl px-2 text-xs font-black ${me.open ? 'bg-amber-600' : 'border border-white/15 bg-slate-800'}`}>
-                      {me.open ? 'ルーム解放中' : 'ルーム解放'}<small className="text-[10px] font-bold opacity-80">{me.open ? 'タップでやめる' : '知らない人も呼ぶ'}</small>
+                      className="mhg-plate wide">メンバー確定</button>
+                    <button data-rhythm-multi-open type="button" aria-pressed={!!me.open} onClick={() => RHYTHM_MULTI.setOpen(!me.open)}
+                      className="mhg-tag lamp w-full">
+                      <span className="mhg-lamp-dot" aria-hidden="true" />
+                      <span className="mhg-tag-text"><b>{me.open ? 'ルーム解放中' : 'ルーム解放'}</b><small>知らない人も入れます</small></span>
                     </button>
                   </div>
                 )}
@@ -67511,7 +67522,7 @@ function RhythmMultiScreenBody({ profile, songs, difficultiesOf, difficultyList,
               {/* 横・🔄横では、上の帯の 💌 と同じなので隠す(右の欄に「ルームを出る」を収めるため・2026-11-07 ミハリ B1) */}
               {friendsOn && view && (
                 <section data-rhythm-multi-friend-invite className={`${card} landscape:hidden`}>
-                  <button data-rhythm-multi-friend-invite-toggle type="button" className="min-h-[44px] w-full rounded-xl border border-pink-400/40 bg-pink-950/50 px-3 text-xs font-black text-pink-100" onClick={openInvitePanel}>{invitePanel ? 'フレンド一覧を閉じる' : '💌 フレンド一覧から呼ぶ'}</button>
+                  <button data-rhythm-multi-friend-invite-toggle type="button" className="mhg-plate thin wide" onClick={openInvitePanel}>{invitePanel ? 'フレンド一覧を閉じる' : 'フレンド一覧から呼ぶ'}</button>
                   {invitePanel && inviteListBody}
                 </section>
               )}
@@ -67522,8 +67533,8 @@ function RhythmMultiScreenBody({ profile, songs, difficultiesOf, difficultyList,
                 {/* 横・🔄横では、出る2つを横に並べて右の欄に収める(2026-11-07 ミハリ B1「開いたときは画面の外で、なでられると分からない」) */}
                 <div data-rhythm-multi-exit-row className="space-y-2 landscape:grid landscape:grid-cols-2 landscape:gap-2 landscape:space-y-0">
                 {view && rankingWideButton('w-full')}
-                {view && !publicRoom && !view.full && onStepAway && <button data-rhythm-multi-step-away type="button" className={`${btn} w-full bg-cyan-800 landscape:order-first landscape:col-span-2`} style={JA_WRAP_STYLE} onClick={onStepAway}>{jaWrap('部屋はそのままで、ほかの画面へ')}</button>}
-                <button data-rhythm-multi-leave type="button" className={`${btn} w-full bg-slate-700 ${!view ? 'landscape:col-span-2' : ''}`} onClick={leaveRoomAfterTap}>ルームを出る</button>
+                {view && !publicRoom && !view.full && onStepAway && <button data-rhythm-multi-step-away type="button" className="mhg-plate thin wide landscape:order-first landscape:col-span-2" style={JA_WRAP_STYLE} onClick={onStepAway}>{jaWrap('部屋はそのままで、ほかの画面へ')}</button>}
+                <button data-rhythm-multi-leave type="button" className={`mhg-plate thin wide ${!view ? 'landscape:col-span-2' : ''}`} onClick={leaveRoomAfterTap}>ルームを出る</button>
                 </div>
                 {message && <p className="text-[12px] font-black text-rose-300">{message}</p>}
               </div>
@@ -67674,9 +67685,9 @@ function RhythmMultiScreenBody({ profile, songs, difficultiesOf, difficultyList,
         </div>
         <div className="mt-auto flex shrink-0 gap-2 border-t border-white/10 bg-slate-950/90 px-3 pt-2 landscape:justify-end landscape:border-t-0 landscape:bg-transparent [@media(max-height:440px)]:pt-1 [[data-mh-view-rotation=true]_&]:pt-1" style={{ paddingBottom: 'calc(.4rem + var(--mh-sa-bottom))' }}>
           <button data-rhythm-multi-member-stats type="button" onClick={() => setStatsOpen(true)}
-            className="min-h-[46px] shrink-0 rounded-full border border-white/20 bg-slate-800/80 px-3 text-xs font-black text-slate-200 landscape:w-36 landscape:flex-none [@media(max-height:440px)]:min-h-[40px] [[data-mh-view-rotation=true]_&]:min-h-[40px]">📋 メンバーの成績</button>
+            className="mhg-plate thin short shrink-0 landscape:w-36 landscape:flex-none">メンバーの成績</button>
           <button data-rhythm-multi-result-next type="button" onClick={() => RHYTHM_MULTI.nextFromResult(room.round)}
-            className="min-h-[52px] flex-1 rounded-full bg-gradient-to-r from-teal-300 to-cyan-400 px-4 text-lg font-black text-slate-950 shadow-[0_0_14px_rgba(45,212,191,.4)] landscape:w-64 landscape:flex-none [@media(max-height:440px)]:min-h-[40px] [[data-mh-view-rotation=true]_&]:min-h-[40px]">{team.waiting ? (isHost ? '待たずに次の曲へ' : '次へ(ほかの人を待たない)') : '次へ'}</button>
+            className="mhg-plate short min-w-0 flex-1 landscape:w-64 landscape:flex-none">{team.waiting ? (isHost ? '待たずに次の曲へ' : '次へ(ほかの人を待たない)') : '次へ'}</button>
         </div>
         {/* 結果が出たら対戦の記録へ足す(自分が参加して、全員の結果がそろってから) */}
         {(() => {
@@ -67740,7 +67751,7 @@ function RhythmMultiScreenBody({ profile, songs, difficultiesOf, difficultyList,
         <div className="mt-auto flex shrink-0 flex-col gap-2 border-t border-white/10 bg-slate-950/90 p-2 landscape:flex-row landscape:items-center" style={{ paddingBottom: 'calc(.5rem + var(--mh-sa-bottom))' }}>
           <p className="min-w-0 flex-1 text-sm font-black text-amber-200">{phase === 'playing' ? 'いまライブ中です。次の曲から参加できます' : 'ホストが次へ進むのを待っています'}{drawnSong ? <small className="block truncate text-[11px] font-bold text-slate-300">{rhythmSongFullName(drawnSong)}</small> : null}</p>
           {rankingWideButton('landscape:w-36')}
-          <button data-rhythm-multi-leave type="button" className={`${btn} bg-slate-700 landscape:w-48`} onClick={leaveRoomAfterTap}>ルームを出る</button>
+          <button data-rhythm-multi-leave type="button" className="mhg-plate thin landscape:w-48" onClick={leaveRoomAfterTap}>ルームを出る</button>
         </div>
         {chatSheet}{inviteSheetLayer}{rankingLayer}{buddyInfoLayer}
         {countdownLayer}
@@ -67805,16 +67816,17 @@ function RhythmMultiScreenBody({ profile, songs, difficultiesOf, difficultyList,
                 {/* 演出の段階(2026-10-03・ユーザー指示「完全に軽くじゃないやつも切り替えられるように」)。
                     軽め・標準・華やか は見た目のおまかせを対戦のあいだだけ重ねる。いつもの は自分の設定のまま */}
                 {onChangeMultiLook && <div data-rhythm-multi-light-look role="group" aria-label="対戦の演出" className="mt-1 flex flex-wrap items-center gap-0.5">
-                  <small className="mr-0.5 shrink-0 text-[9px] font-black text-slate-400">演出</small>
+                  <small className="mr-0.5 shrink-0 text-[10px] font-black text-slate-400">演出</small>
                   {RHYTHM_MULTI_LOOK_CHOICES.map((c) => (
                     <button key={c.id} type="button" data-rhythm-multi-look={c.id} aria-pressed={multiLook === c.id} onClick={() => onChangeMultiLook(c.id)}
-                      className={`min-h-[26px] whitespace-nowrap rounded-full border px-1.5 text-[10px] font-black leading-none ${multiLook === c.id ? 'border-emerald-300 bg-emerald-600 text-white' : 'border-white/20 bg-slate-800 text-slate-300'}`}>{c.label}</button>
+                      className={`min-h-[26px] whitespace-nowrap rounded-full border px-1.5 text-[10px] font-black leading-none ${multiLook === c.id ? 'translate-y-px border-yellow-300 bg-slate-950 text-yellow-200' : 'border-white/20 bg-slate-800 text-slate-300'}`}>{c.label}</button>
                   ))}
                 </div>}
                 {/* 演奏中の札(ほかの人の順位・スコア・コンボ)の出し入れ(2026-11-11 社長「消せる・はじめは入」) */}
                 {onChangeMultiLiveBoard && <button type="button" data-rhythm-multi-live-toggle aria-pressed={multiLiveBoard} onClick={() => onChangeMultiLiveBoard(!multiLiveBoard)}
-                  className={`mt-1 flex min-h-[26px] items-center gap-1 whitespace-nowrap rounded-full border px-2 text-[10px] font-black leading-none ${multiLiveBoard ? 'border-cyan-300 bg-cyan-700 text-white' : 'border-white/20 bg-slate-800 text-slate-300'}`}>
-                  <span>演奏中のみんなのスコア</span><b>{multiLiveBoard ? 'ON' : 'OFF'}</b>
+                  className={`mt-1 flex min-h-[26px] items-center gap-1.5 whitespace-nowrap rounded-xl border px-2 text-[10px] font-black leading-none ${multiLiveBoard ? 'translate-y-px border-amber-200 bg-slate-800 text-white' : 'border-white/20 bg-slate-900/80 text-slate-300'}`}>
+                  {/* 「ON/OFF」の字でなくランプ(見た目の決まり §3-3・2026-12-06 束6) */}
+                  <span aria-hidden="true" className={`block h-2.5 w-2.5 shrink-0 rounded-full ${multiLiveBoard ? 'bg-amber-300 shadow-[inset_0_0_0_1px_#a16207,0_0_6px_1px_rgba(253,224,71,.6)]' : 'bg-slate-950 shadow-[inset_0_0_0_2px_#55618a]'}`} /><span>演奏中のみんなのスコア</span>
                 </button>}
               </div>
               {/* 🏆 は上の帯から曲の側へ移した(2026-11-14)。ライブする曲のランキング */}
@@ -67841,11 +67853,11 @@ function RhythmMultiScreenBody({ profile, songs, difficultiesOf, difficultyList,
           {/* 押す前は「準備完了」。押した後は、部屋主は「待たずに始める」(前の上の帯の「すぐ開始」)、ほかの人は押せない札で「✓ 準備OK」と出す(押せるのか分からなかった・N36) */}
           {iAmReady && isHost
             ? <button data-rhythm-multi-advance type="button" onClick={() => { if (onUserGesture) onUserGesture(); RHYTHM_MULTI.hostAdvance(); }}
-                className="min-h-[52px] rounded-xl bg-fuchsia-600 px-3 text-base font-black text-white shadow-[0_0_14px_rgba(217,70,239,.45)] landscape:w-[22%]">待たずに始める<small className="block text-[9px] font-bold opacity-90">✓ 準備OK・準備中の人もいまの難易度で</small></button>
+                className="mhg-plate px-2 landscape:w-[22%]">待たずに始める</button>
             : iAmReady
-              ? <p data-rhythm-multi-ready-done role="status" className="flex min-h-[52px] flex-col items-center justify-center rounded-xl border border-emerald-300/50 bg-emerald-950/60 px-3 text-center text-sm font-black text-emerald-200 landscape:w-[22%]">✓ 準備OK<small className="block text-[9px] font-bold text-emerald-100/80">ほかのメンバーを待っています</small></p>
+              ? <p data-rhythm-multi-ready-done role="status" className="flex min-h-[52px] flex-col items-center justify-center rounded-xl border border-emerald-300/50 bg-emerald-950/60 px-3 text-center text-sm font-black text-emerald-200 landscape:w-[22%]">✓ 準備OK<small className="block text-[11px] font-bold text-emerald-100/80">ほかのメンバーを待っています</small></p>
               : <button data-rhythm-multi-ready type="button" onClick={() => { if (onUserGesture) onUserGesture(); if (shownDiffId) RHYTHM_MULTI.setDiff(shownDiffId); RHYTHM_MULTI.ready(); }}
-                  className="min-h-[52px] rounded-xl bg-gradient-to-r from-teal-300 to-cyan-400 px-3 text-base font-black text-slate-950 landscape:w-[22%]">準備完了</button>}
+                  className="mhg-plate px-2 landscape:w-[22%]">準備完了</button>}
         </div>
         {chatSheet}{inviteSheetLayer}{rankingLayer}{buddyInfoLayer}
         {countdownLayer}
@@ -172982,8 +172994,12 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
     }
     setGameState('BATTLE_SCORE_RANKING');
   };
-  const openModeScoreRanking = (mode, diff, backTo) => {
+  const openModeScoreRanking = (mode, rawDiff, backTo) => {
     if (!modeHasRanking(mode)) return;
+    // ★タクティクス系のランキングには通常9段階＋極限5段階しか無い。モード選びのカードは
+    //   前に遊んだ難易度(極限チャレンジの GOD など)をそのまま渡してくるので、タクティクスに
+    //   無い難易度は Normal へ寄せる(2026-12-06 TacticsProBetaGOD で画面ごと落ちた)
+    const diff = scoreRankingViewDiffFor(mode, rawDiff);
     addAssistantBond('ranking');
     setScoreRankingMode(mode);
     setScoreRankingBack(backTo);
@@ -172991,6 +173007,17 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
     loadRankings(rankingDifficultyForMode(mode, diff));
     setGameState('BATTLE_SCORE_RANKING');
   };
+  // スコアランキングの難易度キー。極限の段階はチャレンジ系では Extreme* の行、タクティクス系では Tactics* の行を読む
+  const scoreRankingKeyFor = (mode, diff) => rankingDifficultyKey(isExtremeDifficultyId(diff) && !isTacticsMode(mode)
+    ? rankingDifficultyForMode(EXTREME_MODE.id, diff)
+    : rankingDifficultyForMode(mode, diff));
+  // 画面用。作れない難易度なら null(normalizeRankingDifficulty の例外を読む側で受け止める)
+  const scoreRankingKeyOrNull = (mode, diff) => {
+    if (isTacticsMode(mode) && !TACTICS_DIFFICULTY_IDS.includes(diff)) return null;
+    try { return scoreRankingKeyFor(mode, diff); } catch { return null; }
+  };
+  // ランキングを開くときの難易度。そのモードにランキングの無い難易度は Normal へ寄せる
+  const scoreRankingViewDiffFor = (mode, diff) => scoreRankingKeyOrNull(mode, diff) ? diff : BATTLE_DEFAULT_DIFFICULTY;
   // ===== ランキングの中身(3種類) =====
   // 既存のバトル画面(BATTLE_MENU)と、新しいバトルモード選択画面のどちらからも同じものを出す。
   // 画面が増えても表示の作りが枝分かれしないよう、一覧はここにしか書かない
@@ -173017,9 +173044,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
     // ★タクティクスバトルの極限は「そのモードの中の難易度」なので、Extreme* ではなく
     //   Tactics* の行を読む(2026-09-20)。ここを直さないと、タクティクスの極限を開いたときに
     //   極限チャレンジの記録が並んでしまう
-    const keyOf = (diff) => rankingDifficultyKey(isExtremeDifficultyId(diff) && !isTacticsMode(mode)
-      ? rankingDifficultyForMode(EXTREME_MODE.id, diff)
-      : rankingDifficultyForMode(mode, diff));
+    const keyOf = (diff) => scoreRankingKeyFor(mode, diff);
     // タブに並べる難易度。チャレンジは通常9段階＋極限の段階、極限の入口からは極限だけ、
     // それ以外(プロ)は通常9段階のまま
     const rankingTabs = isExtreme
@@ -173028,8 +173053,10 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
         ? TACTICS_DIFFICULTY_IDS.map(id => [id, DIFFICULTY_SETTINGS[id] || EXTREME_DIFFICULTIES.find(setting => setting.id === id) || EXTREME_SETTING])
         : [...Object.entries(DIFFICULTY_SETTINGS),
            ...(mode === BATTLE_MODE_CHALLENGE ? PUBLIC_EXTREME_DIFFICULTIES.map(setting => [setting.id, setting]) : [])];
-    const viewKey = keyOf(rankingViewDiff);
-    const rows = localRankings[viewKey] || [], status = rankingStatus(`score:${viewKey}`);
+    // 知らない難易度(タクティクスに GOD など)が来ても画面ごと落とさない。キーを作れないときは
+    // 取りにいかず、この中で「この難易度のランキングはありません」を出す(送信側の例外はそのまま)
+    const viewKey = scoreRankingKeyOrNull(mode, rankingViewDiff);
+    const rows = viewKey ? (localRankings[viewKey] || []) : [], status = rankingStatus(`score:${viewKey}`);
     return <>
       {/* 難易度のタブ。極限チャレンジをチャレンジへ入れ込んだので、チャレンジのランキングには
           通常9段階に続けて極限の段階も並べる(2026-09-19 ユーザー指示「16段階をまとめる」)。
@@ -173041,7 +173068,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
         const extremeTab=isExtremeDifficultyId(d);
         return <button key={d} onClick={()=>{setRankingViewDiff(d);loadRankings(keyOf(d));}} className={`px-3 min-h-[30px] rounded-full text-[9px] font-black shrink-0 active:scale-95 ${on?'ring-2 ring-white':'border border-white/10'}`} style={extremeTab?{backgroundColor:extremeDifficultyTheme(d).accent,color:'#0f172a'}:difficultyStyle(st,on)} data-underworld-rank={isUnderworldDifficultyId(d)?'1':undefined}>{isUnderworldDifficultyId(d)&&<span aria-hidden="true">🛡</span>}{st.label}</button>;
       })}</div>
-      <div className="flex-1 overflow-y-auto mh-scroll space-y-1.5">{status.refreshing&&<div className="text-center text-[9px] text-indigo-300">更新中…</div>}{status.error&&status.fetched&&<div className="text-center text-[9px] text-amber-300">{status.error}</div>}{rows.map(renderScoreRankingEntry)}{rows.length===0&&(status.loading?<div className="text-center text-slate-400 py-8">Loading...</div>:status.error&&!status.fetched?rankingRetryButton(()=>loadRankings(viewKey,false,true)):rankingEmptyText)}</div>
+      <div className="flex-1 overflow-y-auto mh-scroll space-y-1.5">{status.refreshing&&<div className="text-center text-[9px] text-indigo-300">更新中…</div>}{status.error&&status.fetched&&<div className="text-center text-[9px] text-amber-300">{status.error}</div>}{rows.map(renderScoreRankingEntry)}{!viewKey?<div data-score-ranking-unknown-diff><ScreenEmpty emoji="🏆" lines={['この難易度のランキングはありません','上の難易度を選んでください']}/></div>:rows.length===0&&(status.loading?<div className="text-center text-slate-400 py-8">Loading...</div>:status.error&&!status.fetched?rankingRetryButton(()=>loadRankings(viewKey,false,true)):rankingEmptyText)}</div>
     </>;
   };
   // 種族チャレンジの記録。一般公開まで全国ランキングへ送らないので、同じ画面の作り

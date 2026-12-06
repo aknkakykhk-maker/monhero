@@ -230,7 +230,13 @@ check('極限を選んだら極限ランとして始める',
     && has("setDifficulty(tacticsExtreme?'Normal':key);if(tacticsExtreme)setExtremeDifficulty(key);")
     && has('extremeRunRef.current=tacticsExtreme;'));
 check('ランキング画面もタクティクスの極限を Tactics* の行から読む',
-  has('const keyOf = (diff) => rankingDifficultyKey(isExtremeDifficultyId(diff) && !isTacticsMode(mode)'));
+  has('const scoreRankingKeyFor = (mode, diff) => rankingDifficultyKey(isExtremeDifficultyId(diff) && !isTacticsMode(mode)')
+    && has('const keyOf = (diff) => scoreRankingKeyFor(mode, diff);'));
+// タクティクスに無い難易度(GOD など)でランキングを開いても画面ごと落ちない(2026-12-06 TacticsProBetaGOD)
+check('タクティクスのランキングはタクティクスに無い難易度を Normal へ寄せ、読めないキーは画面の中で受け止める',
+  has('if (isTacticsMode(mode) && !TACTICS_DIFFICULTY_IDS.includes(diff)) return null;')
+    && has('const diff = scoreRankingViewDiffFor(mode, rawDiff);')
+    && has('const viewKey = scoreRankingKeyOrNull(mode, rankingViewDiff);'));
 // 解放はタクティクスの記録だけで決める。クラシックの進み具合を混ぜない
 // ★2026-09-21から、通常の9段階も Expert 以上は1つ前のクリアが要る
 //   (ユーザー指示「エキスパート以上は解放条件ありにしたい」。クラシックの5モードは据え置き)
