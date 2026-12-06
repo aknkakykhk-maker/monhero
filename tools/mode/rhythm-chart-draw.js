@@ -73,19 +73,22 @@ const shapeTokens = (shape, diff, offset) => {
   const omit = new Set(((shape.omit || {})[diff]) || []);
   const out = [];
   const pt = p => [T(p[0]), Number(fmtNum(p[1])), p[2]].concat(p[3] ? [p[3]] : []);
+  // スライドの始まりのレーンは0.5刻みにそろえる(押し始めの受け付け幅は0.5刻みにしか出ない。rhythm-slide-start-lane-check.js)
+  const half = v => Math.round(v * 2) / 2;
+  const startPt = p => { const q = pt(p); q[1] = half(q[1]); return q; };
   for (const n of shape.notes) {
     if (n.id && omit.has(n.id)) continue;
     if (n.k === 't') out.push(`t(${T(n.r)},${n.sub},${n.w},0)`);
     else if (n.k === 'f') out.push(`f(${T(n.r)},${n.sub},${n.w},${n.dir || 0})`);
     else if (n.k === 'h') out.push(`h(${T(n.r)},${n.sub},${n.w},${T(n.end)})`);
     else if (n.k === 's') {
-      out.push(`s(${T(n.r)},${T(n.end)},[${n.pts.map(p => `[${pt(p).join(',')}]`).join(',')}])`);
+      out.push(`s(${T(n.r)},${T(n.end)},[${n.pts.map((p, i) => `[${(i ? pt(p) : startPt(p)).join(',')}]`).join(',')}])`);
       // 飾りの線(判定なし・このスライドの体の一部として描く。data/rhythm-mode.js の rhythmDecorChart)
       if (Array.isArray(n.decor) && n.decor.length) {
         const strokes = n.decor.map(st => st.map(pt));
         const lo = T(n.r), hi = T(n.end);
         for (const st of strokes) for (const q of st) if (q[0] < lo || q[0] > hi) { console.error(`${shape.name}: 飾りの時刻 ${q[0]} がスライド(${lo}〜${hi})の外です`); process.exit(1); }
-        (decorByDiff[diff] = decorByDiff[diff] || []).push({ at: lo, lane: Number(fmtNum(n.pts[0][1])), strokes });
+        (decorByDiff[diff] = decorByDiff[diff] || []).push({ at: lo, lane: startPt(n.pts[0])[1], strokes });
       }
     }
   }
