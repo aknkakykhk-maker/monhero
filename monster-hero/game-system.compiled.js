@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 467dec3919a98e98
+// source-sha256: 17da2cf43da9caeb
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -54486,16 +54486,14 @@ const RhythmTapTest = ({
       maxWidth: 'calc(100cqw - 84px)',
       width: 'calc(100cqw - 84px)'
     } : undefined
-  }, React.createElement("div", {
-    className: "landscape:flex landscape:items-center landscape:gap-2"
-  }, React.createElement(RhythmHudScore, {
+  }, React.createElement("div", null, React.createElement(RhythmHudScore, {
     hud: hudRef.current,
     maxScore: difficulty.maxScore,
     bestScore: bestRecord?.bestScore,
     rankFx: !settings.lightweightMode && settings.effectAmount !== 'MINIMAL'
   }), !listenLook && React.createElement("div", {
     "data-rhythm-hud-row2": true,
-    className: "mt-1.5 flex min-w-0 max-w-[37cqw] flex-nowrap items-center gap-1 landscape:mt-0 landscape:max-w-none landscape:shrink"
+    className: "mt-1.5 flex min-w-0 max-w-[37cqw] flex-nowrap items-center gap-1 landscape:mt-1 landscape:max-w-none"
   }, React.createElement("span", {
     className: `shrink-0 rounded ${difficulty.id === 'HELL' ? 'bg-red-900/90 text-red-200 ring-1 ring-red-500/70' : 'bg-fuchsia-700/85'} px-1.5 py-0.5 text-[10px] font-black leading-none`
   }, difficulty.id), React.createElement("small", {

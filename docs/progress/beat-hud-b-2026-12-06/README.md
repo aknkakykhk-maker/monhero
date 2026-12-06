@@ -19,6 +19,8 @@
 | 前 | [`shots/before-tate.webp`](shots/before-tate.webp) | [`shots/before-s320.webp`](shots/before-s320.webp) |
 | 後 | [`shots/after-tate.webp`](shots/after-tate.webp) | [`shots/after-s320.webp`](shots/after-s320.webp) |
 
+横 844×390(ミハリの指摘で直した後): [`shots/after-yoko.webp`](shots/after-yoko.webp)。点数の横に2段目を並べると曲名が2文字まで縮んでいたので、横持ちも2段目を点数の下に置き、左上の幅いっぱい(30cqw)を曲名に使う形にした(縦は変えていない)。
+
 撮り方: [`tools/hud-shot.js`](tools/hud-shot.js)(判定の字が出た 60ms 後に毎コマの処理とタイマーを止め、すぐ撮る)。この環境(GPU なし)なので板は 2D で撮った(絵は同じ)。
 前後で叩いた時刻が少し違うので、点数・ライフ・FAST/SLOW の字は一致しない。空中の判定の字(上の MARVELOUS)は前の描き方でも出ている(空中の判定線の上の字)
 
