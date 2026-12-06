@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: d99c5c95f46027a3
+// generated-sha256: 899eb72d63bfd7d7
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -15648,7 +15648,7 @@ const MarketPurchaseSheet = ({ item, balance, stackable=false, countUnit='個', 
   </MarketModal>;
 };
 
-// 表示を待たせず、ブラウザキャッシュとデコードだけを少しずつ先へ進める画像キュー。
+// 表示を待たせず、ブラウザキャッシュ(と急ぎの絵のデコード)だけを少しずつ先へ進める画像キュー。
 // URLそのものをキーにして、Reactの再描画や複数の優先グループに同じ画像が含まれても1回だけ取得する。
 // 2026-12-05 r1205-010(社長「画面切り替わり後の画像系の表示が遅い」): 裏の先読みが回線を取り合い、
 //   開いた画面の絵が順番待ちになっていた(docs/progress/image-load-delay-2026-12-05)。
@@ -15705,8 +15705,11 @@ const imagePreloadQueue = (() => {
       pending.unshift(url);
       finish();
     }, 150);
+    // ★解く(decode)のは急ぎ(次に開く HOME の絵)だけ。裏の先読みは取るだけにして、画面に出すときに解く(2026-12-06 r1206-023 追記1)。
+    //   以前は全部を解いて画像のキャッシュに置いていたので、画面に出ないモンスターの絵まで持ち、HOME の時点で 160MB を超えていた
+    //   (docs/progress/memory-breakdown-2026-12-06)。取った絵は通信のキャッシュにあるので、出すときは回線を待たない
     image.onload = () => {
-      if (typeof image.decode === 'function') image.decode().catch(()=>{}).then(finish);
+      if (!low && typeof image.decode === 'function') image.decode().catch(()=>{}).then(finish);
       else finish();
     };
     image.onerror = finish;
