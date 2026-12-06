@@ -12,6 +12,7 @@
 //   ⑧ 8人の部屋に3つずつ置いても、家具が吹き出し・名札・Lv・顔・もとの家具に隠れない(重なるときは測って空いた所へずらす。出かけた札の後ろはよい)
 // ★2026-11-11 模様替え(公開の印 assistantLifeRoomEdit)が出てからは、自分の家は「好きな所にいくつでも」になった(確かめは assistant-life-roomedit-browser-check.js)。
 //   ここは「天井・壁・床に1つずつ」の置き方(フレンドの家の控えを描く道・印がオフのとき)を、印をオフにして確かめる
+const { eachPage } = require('../browser/each-page'); // 大きさ・場面ごとの回を同時に進める(待ちが重なるだけ。確かめる項目は同じ・2026-12-06 ブラウザ検査の見直し)
 const http = require('http'), path = require('path'), fs = require('fs');
 const root = path.resolve(__dirname, '..', '..'), PORT = 9233;
 const { quietBootSeed, updateNoticeSeed, oneTimeNoticeSeed } = require(path.resolve(__dirname, '..', 'boot/quiet-boot-seed'));
@@ -81,7 +82,7 @@ const check = (name, ok, detail = '') => { console.log(`${ok ? 'OK' : 'NG'}: ${n
       check('① 印が偽なら、部屋に「🪑 部屋の家具」が出ない', (await page.locator('[data-assistant-life-room-act="furn"]').count()) === 0);
       await page.close();
     }
-    for (const [w, h, tag] of [[390, 844, '縦 390'], [375, 667, '縦 375'], [844, 390, '横 844']]) {
+    await eachPage([[390, 844, '縦 390'], [375, 667, '縦 375'], [844, 390, '横 844']], async ([w, h, tag]) => {
       const page = await open(w, h, true);
       await openHouse(page);
       await openRoomFurn(page, 'atsu');
@@ -110,7 +111,7 @@ const check = (name, ok, detail = '') => { console.log(`${ok ? 'OK' : 'NG'}: ${n
       check(`⑤ ${tag}: 入れかえると、床はレコードプレーヤー・ソファは押し入れへ`, room2.atsu.put.floor === 'record' && room2.atsu.kept.includes('sofa'));
       if (SHOTS) await page.screenshot({ path: path.join(shotDir, `furn-${w}-3-sheet-after.png`) });
       await page.close();
-    }
+    });
     // ⑥ 交換所の「家具」タブ(縦 390・375・横 844)。タブが8つになっても名前が切れない・仲良し度の札が下の文字やボタンに重ならない(2026-11-08 窓口)
     for (const [w, h, tag] of [[390, 844, '縦 390'], [375, 667, '縦 375'], [844, 390, '横 844']]) {
       const page = await open(w, h, true);

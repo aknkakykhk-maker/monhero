@@ -12,6 +12,7 @@
 //   ④ 口: assistantLifeCardStyle・assistantLifeTasteOf が8人ぶん返る(印が偽なら null)
 //   ⑤ 部屋にいるマスモン: 札・顔・吹き出し・扉・名札に重ならない/部屋からはみ出さない/一緒に出かけたマスモンは部屋に出ない/歩く/動きを減らす設定では止まる
 //   ⑥ 画面のエラーが無い
+const { eachPage } = require('../browser/each-page'); // 大きさ・場面ごとの回を同時に進める(待ちが重なるだけ。確かめる項目は同じ・2026-12-06 ブラウザ検査の見直し)
 const http = require('http'), path = require('path'), fs = require('fs');
 const root = path.resolve(__dirname, '..', '..'), PORT = 9273;
 const { quietBootSeed, updateNoticeSeed, oneTimeNoticeSeed } = require(path.resolve(__dirname, '..', 'boot/quiet-boot-seed'));
@@ -60,7 +61,7 @@ const layoutProblems = (page) => page.evaluate(() => {
   await new Promise(r => server.listen(PORT, r));
   const browser = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium' });
   try {
-    for (const v of VIEWS) {
+    await eachPage(VIEWS, async (v) => {
       const T0 = `[${v.name}] `; const T = T0;
       const page = await browser.newPage({ viewport: { width: v.w, height: v.h }, deviceScaleFactor: SHOTS ? 2 : 1 });
       const errors = []; page.on('pageerror', e => errors.push(String(e)));
@@ -386,7 +387,7 @@ const layoutProblems = (page) => page.evaluate(() => {
       }
       check(`${T}画面のエラーが無い`, !errors.length, errors.slice(0, 2).join(' / '));
       await page.close();
-    }
+    });
   } finally { await browser.close(); server.close(); }
   console.log(failed ? `\nNG が ${failed} 件` : '\nすべてOK');
   process.exit(failed ? 1 : 0);

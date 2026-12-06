@@ -22,6 +22,7 @@
 //   わざと「…」にしている所(長い曲名など)は CLIP_ALLOW に書く。切れの数は BEAT_SCREEN_CLIP_LIMIT 以下
 //   node tools/boot/ja-wrap-beat-screen-check.js --list   # 切れた所も全部出す
 'use strict';
+const { eachPage } = require('../browser/each-page'); // 大きさ・場面ごとの回を同時に進める(待ちが重なるだけ。確かめる項目は同じ・2026-12-06 ブラウザ検査の見直し)
 const http = require('http'), path = require('path'), fs = require('fs');
 const ROOT = path.resolve(__dirname, '..', '..');
 // 配る口は空いている番号を使う(分けた検査を並べて回してもぶつからないように)
@@ -347,8 +348,11 @@ if (require.main === module) (async () => {
   const browser = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium' });
   const found = [];
   const clipped = [];
+  const parts = [];
   try {
-    for (const [W, H] of SIZES) {
+    await eachPage(SIZES, async ([W, H], partIndex) => {
+      // 回ごとに貯めて、終わってから元の順で足す(同時に進めても、出てくる順を変えない・2026-12-06)
+      const found = [], clipped = []; parts[partIndex] = { found, clipped };
       const page = await browser.newPage({ viewport: { width: W, height: H } });
       // ランキングは本番へ読みに行かない(読み込めないときの文を見る)。emptyDb の画面だけ、読み込みに空の一覧を返す
       let emptyDb = false;
@@ -401,8 +405,9 @@ if (require.main === module) (async () => {
         for (const x of wraps) found.push(`${name} ${W}×${H}: ${x}`);
         for (const [kind, t] of clips) clipped.push(`${name} ${W}×${H}: ${kind}「${t}」`);
       }
-    }
+    });
   } finally { await browser.close(); server.close(); }
+  for (const part of parts) if (part) { found.push(...part.found); clipped.push(...part.clipped); }
   const uniq = [...new Set(found)];
   if (LIST) for (const x of uniq) console.log('  ', x);
   check('モンヒロビートの画面で、言葉の途中で折れた所が上限(BEAT_SCREEN_WRAP_LIMIT)以下', uniq.length <= BEAT_SCREEN_WRAP_LIMIT,

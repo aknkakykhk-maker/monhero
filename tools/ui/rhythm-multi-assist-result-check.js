@@ -11,6 +11,7 @@
 //   ・下の助手の「経験値+◯・セッションLv.UP!」の札と、友情Lv の長い1行が画面の幅にぎりぎり
 //   ・曲えらびで、いちばん上の見出しの上に空きができ、全体が下へずれて難易度の数字の列と曲の一覧が端で切れる
 // 実際のブラウザで、Realtime を作り物にしてフリーマッチの部屋を作り、助手を4人呼んで1曲終えて確かめる
+const { eachPage } = require('../browser/each-page'); // 大きさ・場面ごとの回を同時に進める(待ちが重なるだけ。確かめる項目は同じ・2026-12-06 ブラウザ検査の見直し)
 const fs = require('fs');
 const path = require('path');
 const http = require('http');
@@ -124,8 +125,8 @@ const measureResult = (page) => page.evaluate(() => {
   const browser = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium' });
   const errors = [];
   try {
-    for (const [w, h, rot, name] of [[390, 664, true, 'rot-iphone'], [390, 844, true, 'rot'], [375, 667, true, 'rot-se'], [390, 844, false, 'tate'], [844, 390, false, 'yoko'], [320, 568, false, 'small'], [430, 932, false, 'tate430'], [390, 844, true, 'rot']].filter((x, i, a) => a.findIndex((y) => y[3] === x[3]) === i)) {
-      if (process.env.ONLY && process.env.ONLY !== name) continue;
+    await eachPage([[390, 664, true, 'rot-iphone'], [390, 844, true, 'rot'], [375, 667, true, 'rot-se'], [390, 844, false, 'tate'], [844, 390, false, 'yoko'], [320, 568, false, 'small'], [430, 932, false, 'tate430'], [390, 844, true, 'rot']].filter((x, i, a) => a.findIndex((y) => y[3] === x[3]) === i), async ([w, h, rot, name]) => {
+      if (process.env.ONLY && process.env.ONLY !== name) return;
       const page = await browser.newPage({ viewport: { width: w, height: h } });
       // iPhone の切り欠き(上 59px・ホームバー 34px)を入れて測る(env() は作れないので、index.html の --mh-safe-* で差し替える)
       //   端末を横に持ったとき(yoko)は、切り欠きが左右・ホームバーが下に来て、上は0(実機と同じ向きで入れる)
@@ -211,7 +212,7 @@ const measureResult = (page) => page.evaluate(() => {
       check(`${name}: 定型のあいさつが切れずに並び、🏆・チャットと重ならない`, res.stamps === '', res.stamps);
       check(`${name}: 助手の育ちの札・友情Lv の行がはみ出さず、下の「次へ」も画面の中`, res.growth === '', res.growth);
       await page.close();
-    }
+    });
     check('画面のエラーが無い', errors.length === 0, errors.slice(0, 3).join(' / '));
   } catch (e) { check('最後まで通る', false, String(e && e.message || e).slice(0, 300)); }
   finally { await browser.close(); server.close(); }

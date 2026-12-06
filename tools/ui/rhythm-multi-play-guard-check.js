@@ -9,6 +9,7 @@
 //   ② 止めたことが画面の記録(MH_SCREEN_TRAIL)に blk として残る
 //   ③ 本物のタップで「やめる」と、演奏が終わってマルチへ戻れる(守りが演奏の終わりの切り替えを止めない)
 //   ほかに、守りの条件そのもの(ひとり用・RHYTHM_ の画面へ・演奏中でないときは止めない)を確かめる
+const { eachPage } = require('../browser/each-page'); // 大きさ・場面ごとの回を同時に進める(待ちが重なるだけ。確かめる項目は同じ・2026-12-06 ブラウザ検査の見直し)
 const fs = require('fs');
 const path = require('path');
 const http = require('http');
@@ -97,8 +98,8 @@ const MEASURE = () => {
   const browser = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium' });
   const errors = [];
   try {
-    for (const [name, w, h, rot, safeInset] of POSTURES) {
-      if (process.env.ONLY && process.env.ONLY !== name) continue;
+    await eachPage(POSTURES, async ([name, w, h, rot, safeInset]) => {
+      if (process.env.ONLY && process.env.ONLY !== name) return;
       const page = await browser.newPage({ viewport: { width: w, height: h } });
       // 安全域は、ブラウザの本物の env(safe-area-inset-*) を差し替えて入れる(CDP の Emulation.setSafeAreaInsetsOverride)。
       //   画面の中には env() を直に書いた所と、index.html の --mh-safe-* 経由の所の両方があるので、本物の env() で測らないと、直に書いた所の帯は見えない
@@ -197,7 +198,7 @@ const MEASURE = () => {
       const exited = await page.evaluate(() => ({ play: !!document.querySelector('[data-rhythm-play-area]'), step: document.querySelector('[data-rhythm-multi]')?.getAttribute('data-rhythm-multi-step') || '' }));
       check(`${name}: 押して「やめる」と、演奏が終わってマルチへ戻る(守りが通す)`, !exited.play && !!exited.step, JSON.stringify(exited));
       await page.close();
-    }
+    });
     check('画面のエラーが無い', errors.length === 0, errors.slice(0, 3).join(' / '));
   } catch (e) { check('最後まで通る', false, String(e && e.message || e).slice(0, 300)); }
   finally { await browser.close(); server.close(); }

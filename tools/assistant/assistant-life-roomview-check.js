@@ -9,6 +9,7 @@
 //   ⑤ 札の段(縦): 6つが部屋の中に収まり、押すとそれぞれ動く(👀 で中身へ送る・🐾 でマスモン)
 //   ⑥ 大きさ: 縦 390×844・375×667・320×568 / 横 844×390・667×375 / タブレット 768×1024
 //   ⑦ ページのエラーが出ない
+const { eachPage } = require('../browser/each-page'); // 大きさ・場面ごとの回を同時に進める(待ちが重なるだけ。確かめる項目は同じ・2026-12-06 ブラウザ検査の見直し)
 const http = require('http'), path = require('path'), fs = require('fs');
 const root = path.resolve(__dirname, '..', '..'), PORT = 9249;
 const SHOTS = process.argv.includes('--shots');
@@ -42,7 +43,7 @@ const MIX = { groups: [{ ids: ['kiki', 'mua'], doing: 'snack', place: 'home' }, 
   const browser = await chromium.launch({ executablePath: fs.existsSync('/opt/pw-browsers/chromium') ? '/opt/pw-browsers/chromium' : undefined });
   const errors = [];
   const hit = (a, b) => Math.min(a.right, b.right) - Math.max(a.left, b.left) > 1 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 1;
-  for (const v of SIZES.filter(x => !process.env.RV_ONLY || process.env.RV_ONLY.split(',').includes(x.id))) {
+  await eachPage(SIZES.filter(x => !process.env.RV_ONLY || process.env.RV_ONLY.split(',').includes(x.id)), async (v) => {
     const T = `[${v.name}] `;
     const page = await browser.newPage({ viewport: { width: v.w, height: v.h }, deviceScaleFactor: 1 });
     page.on('pageerror', e => errors.push(`${v.name}: ${e.message}`));
@@ -117,7 +118,7 @@ const MIX = { groups: [{ ids: ['kiki', 'mua'], doing: 'snack', place: 'home' }, 
       if (id === 'atsu') check(`${T}「← 家へ」で家に戻る`, (await page.locator('[data-assistant-life-room-sheet]').count()) === 0);
     }
     await page.close();
-  }
+  });
   check('⑦ ページのエラーが出ない', errors.length === 0, errors.slice(0, 3).join(' / '));
   await browser.close(); server.close();
   console.log(failed ? `\nNG ${failed}件` : '\nすべてOK');

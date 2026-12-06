@@ -14,6 +14,7 @@
 //     空中のタップ・空中のスライドの説明(HELL の空中の案内)もここで出る(HELL を開けていなくても見られる)
 // 演奏の道の中(data-rhythm-play-area の中の字)は CLIP が数えない。ノーツの絵が動くため
 'use strict';
+const { eachPage } = require('../browser/each-page'); // 大きさ・場面ごとの回を同時に進める(待ちが重なるだけ。確かめる項目は同じ・2026-12-06 ブラウザ検査の見直し)
 const http = require('http'), path = require('path'), fs = require('fs');
 const { SCAN, CLIP, CLIP_ALLOW } = require('./ja-wrap-beat-screen-check.js');
 const ROOT = path.resolve(__dirname, '..', '..'), PORT = 8973;
@@ -41,8 +42,11 @@ const serve = () => new Promise((r) => { const s = http.createServer((req, res) 
   const browser = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium', args: ['--autoplay-policy=no-user-gesture-required'] });
   const found = [], clipped = [], seen = {};
   const allow = CLIP_ALLOW.map(([k, sel]) => [k, sel]);
+  const parts = [];
   try {
-    for (const [W, H] of SIZES) {
+    await eachPage(SIZES, async ([W, H], partIndex) => {
+      // 回ごとに貯めて、終わってから元の順で足す(同時に進めても、出てくる順を変えない・2026-12-06)
+      const found = [], clipped = []; parts[partIndex] = { found, clipped };
       const page = await browser.newPage({ viewport: { width: W, height: H } });
       await page.route(/supabase\.co/, (r) => r.abort());
       await page.addInitScript(() => {
@@ -127,8 +131,9 @@ const serve = () => new Promise((r) => { const s = http.createServer((req, res) 
         }
       } catch (e) { check(`練習の吹き出し ${W}×${H} を開けた`, false, e.message.split('\n')[0].slice(0, 140)); }
       await page.close();
-    }
+    });
   } finally { await browser.close(); server.close(); }
+  for (const part of parts) if (part) { found.push(...part.found); clipped.push(...part.clipped); }
   const want = [...PLAY_SONGS.flatMap(([, tag]) => [`曲名の帯${tag}`, `演奏中の上の帯${tag}`, `一時停止の窓${tag}`]), ...TUTORIAL_IDS.map((id) => `練習の吹き出し(${id})`)];
   const missing = want.filter((n) => seen[n] !== SIZES.length);
   check('演奏中の画面を、どの大きさでも全部数えた', !missing.length, missing.length ? `足りない: ${missing.join('・')}` : `${want.length}画面 × ${SIZES.length}大きさ`);

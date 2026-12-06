@@ -10,6 +10,7 @@
 // (押し下げの仕組みは撤去)。測るのは「吹き出しがドックにかからない」「ドックのボタンと顔バッジが重ならない」。
 //
 //   node tools/home-layout-check.js
+const { eachPage } = require('./browser/each-page'); // 大きさ・場面ごとの回を同時に進める(待ちが重なるだけ。確かめる項目は同じ・2026-12-06 ブラウザ検査の見直し)
 const fs = require('fs');
 const path = require('path');
 const { chromium } = require('playwright');
@@ -83,7 +84,7 @@ const dockShapeChecks = (label, cards) => {
       const u = decodeURIComponent(req.url.split('?')[0]); const f = path.join(root, u);
       if (!f.startsWith(root) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { res.writeHead(404); res.end(); return; }
       res.writeHead(200, { 'Content-Type': TYPES[path.extname(f)] || 'application/octet-stream' }); fs.createReadStream(f).pipe(res); }); sv.listen(PORT, () => r(sv)); });
-    for (const size of [{ name: '本物 320x568', width: 320, height: 568 }, { name: '本物 375x667(SE)', width: 375, height: 667 }, { name: '本物 390x844', width: 390, height: 844 }]) {
+    await eachPage([{ name: '本物 320x568', width: 320, height: 568 }, { name: '本物 375x667(SE)', width: 375, height: 667 }, { name: '本物 390x844', width: 390, height: 844 }], async (size) => {
       console.log(`--- ${size.name}`);
       const page = await browser.newPage({ viewport: { width: size.width, height: size.height }, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
       await page.addInitScript(() => { if (sessionStorage.getItem('s')) return; sessionStorage.setItem('s', '1'); const put = (k, v) => localStorage.setItem(k, JSON.stringify(v));
@@ -179,7 +180,7 @@ const dockShapeChecks = (label, cards) => {
       if (jack && jack.hidden) check('  (みゅあが長いとき)ジャックの吹き出しを出さないのは幅360未満だけ', size.width < 360, `幅${size.width}`);
       else sayJack(jack, '(みゅあが長いとき)');
       await page.close();
-    }
+    });
     // 背の低い横画面(568×320・640×360・667×375)で、HOME のドック・顔バッジが重ならず、画面の外へ出ない(2026-11-08 統括部長: 568×320 で
     // 「モンヒロバトル」と「ミッション」、吹き出しが長いと「M/B管理」と「鍵の向こう側へ」が重なった)。みゅあの台詞は長い文にして測る
     {

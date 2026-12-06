@@ -14,6 +14,7 @@
 //      その型・名前が VS・結果と同じ(ルールが先に決める cardAiDeckNextStyle。見せた型と戦う型がずれない)
 //   ⑨ 札のデッキの名前が途中で折れない(8人×3つの既定の名前と12字の名前を、200px の箱で。入らないときは見出しと名前の間で行が分かれる)
 //   ⑥ 実行時エラーが無い
+const { eachPage } = require('../browser/each-page'); // 大きさ・場面ごとの回を同時に進める(待ちが重なるだけ。確かめる項目は同じ・2026-12-06 ブラウザ検査の見直し)
 const fs = require('fs');
 const path = require('path');
 const http = require('http');
@@ -36,7 +37,7 @@ const ICON = '(⚔️|🛡️|⚖️|💖|⭐|🎭)';
   const server = await new Promise((res) => { const s = http.createServer((req, r) => { const f = path.join(ROOT, decodeURIComponent(req.url.split('?')[0]).replace(/^\/+/, '')); if (!f.startsWith(ROOT) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { r.writeHead(404); r.end(); return; } r.writeHead(200, { 'Content-Type': MIME[path.extname(f)] || 'application/octet-stream' }); fs.createReadStream(f).pipe(r); }); s.listen(PORT, () => res(s)); });
   const b = await pw.chromium.launch(fs.existsSync('/opt/pw-browsers/chromium') ? { executablePath: '/opt/pw-browsers/chromium' } : {});
   try {
-    for (const [view, vw, vh] of [['縦', 390, 844], ['横', 844, 390]]) {
+    await eachPage([['縦', 390, 844], ['横', 844, 390]], async ([view, vw, vh]) => {
       const land = vw > vh;
       const page = await b.newPage({ viewport: { width: vw, height: vh }, deviceScaleFactor: SHOT ? 2 : 1, serviceWorkers: 'block' });
       const errors = []; page.on('pageerror', (e) => errors.push(String(e).split('\n')[0]));
@@ -139,7 +140,7 @@ const ICON = '(⚔️|🛡️|⚖️|💖|⭐|🎭)';
       check(`⑨ ${view}: 札のデッキの名前が途中で折れない(既定の名前 ${fold.n - 2}個と12字の名前を、200px の箱で)`, fold.bad.length === 0 && fold.n >= 58, fold.bad.slice(0, 3).join(' / '));
       check(`⑥ ${view}: 実行時エラーが無い`, errors.length === 0, errors.slice(0, 2).join(' / '));
       await page.close();
-    }
+    });
     // ⑧ 実際の流れ(相手えらび → VS → 投了 → 結果)。印 cardGrowStyle はページの中でだけ立てる(本体の印は偽のまま)
     for (const [view, vw, vh] of [['縦', 390, 844], ['横', 844, 390]]) {
       const tag = vw > vh ? 'landscape' : 'portrait';

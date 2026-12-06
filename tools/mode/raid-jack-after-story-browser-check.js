@@ -11,6 +11,7 @@
 //   ② 解放なしの人には、あつが一度も出ない(名前・顔の列・セリフのどこにも)。差し替えの行が出る
 //   ③ 解放ありの人には、あつのセリフが出て、差し替えの行は出ない
 //   ④ 再生しても保存は何も変わらない(デバッグの一覧は見ただけにしない)・実行時エラーが無い
+const { eachPage } = require('../browser/each-page'); // 大きさ・場面ごとの回を同時に進める(待ちが重なるだけ。確かめる項目は同じ・2026-12-06 ブラウザ検査の見直し)
 const http = require('http'), path = require('path'), fs = require('fs');
 const { eventStorySeed } = require(path.resolve(__dirname, '..', 'boot/quiet-boot-seed'));
 const ROOT = path.resolve(__dirname, '..', '..');
@@ -37,7 +38,7 @@ const STORIES = [
   const server = await serve();
   const browser = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium' });
   try {
-    for (const atsu of ['with', 'without']) {
+    await eachPage(['with', 'without'], async (atsu) => {
       const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, deviceScaleFactor: 2 });
       const page = await ctx.newPage();
       const errors = [];
@@ -116,7 +117,7 @@ const STORIES = [
       const keysAfter = await page.evaluate(() => JSON.stringify(Object.fromEntries(Object.entries(localStorage).filter(([k]) => /story|seen|replay/i.test(k)))));
       check(`④ ${label}: 再生しても保存は変わらない・実行時エラーが無い`, keysBefore === keysAfter && errors.length === 0, errors.slice(0, 2).join(' / '));
       await ctx.close();
-    }
+    });
   } finally { await browser.close(); server.close(); }
   console.log(failed ? `\n${failed}件 NG` : '\nすべて OK');
   process.exit(failed ? 1 : 0);
