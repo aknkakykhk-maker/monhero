@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 3fc9d023d403f0a8
+// source-sha256: a4a2f643a3f2cd9e
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -17737,6 +17737,7 @@ const changelogRowsOfTab = tab => {
   return _changelogRowsByTab.get(key);
 };
 const CHANGELOG_ALL_IDS = new Set(CHANGELOG_ENTRIES.map(entry => entry.id));
+const changelogItemHeading = x => typeof x === 'string' && x.charAt(0) === '■' && x.length > 1 ? x.slice(1) : null;
 const CHANGELOG_ID_OF_ALIAS = new Map();
 CHANGELOG_ENTRIES.forEach(entry => (Array.isArray(entry.seenAliases) ? entry.seenAliases : []).forEach(alias => {
   if (typeof alias === 'string' && alias && !CHANGELOG_ALL_IDS.has(alias) && !CHANGELOG_ID_OF_ALIAS.has(alias)) CHANGELOG_ID_OF_ALIAS.set(alias, entry.id);
@@ -216431,6 +216432,7 @@ const assistantLifeTownPerkText = place => {
     market: '1割引き'
   }[place] || '券・割引'}`;
 };
+const assistantLifeTownPerkWord = place => String(assistantLifeTownPerkText(place)).replace(/^💗\s*多め$/u, '仲良し度多め').replace(/^[^\p{L}\p{N}]+\s*/u, '');
 const ASSISTANT_LIFE_TOWN_SCROLL_H = 400;
 function AssistantLifeTownTyped({
   life,
@@ -216493,11 +216495,11 @@ function AssistantLifeTownTyped({
       borderColor: '#f59e0b',
       color: '#78350f'
     }
-  }, assistantLifeTownPerkText(p)) : null;
+  }, assistantLifeTownPerkWord(p)) : null;
   const face = id => typeof AssistantFace === 'function' && assistantById(id) ? React.createElement(AssistantFace, {
     who: assistantById(id),
     size: 44
-  }) : '🙂';
+  }) : null;
   const doingOf = id => {
     const w = whereOf(id);
     const d = w && typeof ASSISTANT_LIFE_DOINGS !== 'undefined' ? ASSISTANT_LIFE_DOINGS[w.doing] : null;
@@ -216506,18 +216508,22 @@ function AssistantLifeTownTyped({
   const goTop = () => {
     if (top && top.go && onGo) onGo(top.go);else if (focus) openSheet(focus);
   };
-  const mainLabel = top ? React.createElement("span", {
+  const mainLabel = top ? `${placeWord(top.place)}へ行く` : focus ? `${placeWord(focus)}を見る` : 'いま町にいる助手はいません';
+  const mainGain = top ? assistantLifeTownPerkWord(top.place) : '';
+  const art = p => typeof ASSISTANT_LIFE_MAP_PLACE_ART !== 'undefined' && ASSISTANT_LIFE_MAP_PLACE_ART[p] ? React.createElement("img", {
+    src: ASSISTANT_LIFE_MAP_PLACE_ART[p],
+    alt: "",
+    draggable: false,
     style: {
+      width: 44,
+      height: 44,
+      objectFit: 'cover',
+      borderRadius: 10,
       display: 'block'
     }
-  }, React.createElement("span", {
-    className: "alu-nw"
-  }, ASSISTANT_LIFE_PLACE_ICON[top.place] || top.icon, " ", placeWord(top.place), "へ行く"), React.createElement("span", {
-    className: "alu-t",
-    style: {
-      display: 'block'
-    }
-  }, assistantLifeTownPerkText(top.place))) : focus ? React.createElement(React.Fragment, null, ASSISTANT_LIFE_PLACE_ICON[focus] || '📍', " ", placeWord(focus), "を見る") : React.createElement(React.Fragment, null, "いま町にいる助手はいません");
+  }) : React.createElement("span", {
+    "aria-hidden": "true"
+  });
   const others = Object.keys(at).filter(p => p !== focus).sort((a, b) => (perks.findIndex(r => r.place === a) + 1 || 99) - (perks.findIndex(r => r.place === b) + 1 || 99) || at[b].length - at[a].length);
   const scene = box => {
     const homeNow = assistantLifeMapReadHome();
@@ -216561,39 +216567,77 @@ function AssistantLifeTownTyped({
     tabs: tabs,
     scene: scene,
     "data-assistant-life-typed-town": "1"
-  }, React.createElement(AluGo, {
+  }, React.createElement("style", null, `.alu-town-row{display:grid;grid-template-columns:44px minmax(0,1fr) auto;align-items:center;column-gap:10px;padding:8px 0;border-top:1px solid #ffffff14}
+.alu-town-row .mhg-plate{min-width:76px;padding:0 10px;letter-spacing:0}`), React.createElement(PlateButton, {
+    tone: "pink",
+    wide: true,
+    className: "alu-go-plate",
+    style: {
+      flex: 'none'
+    },
+    "data-alu-go": true,
     onClick: goTop,
     disabled: !focus,
+    gain: mainGain,
     "data-assistant-life-town-go": focus || ''
   }, mainLabel), focus ? React.createElement("div", {
     className: "alu-card",
     "data-assistant-life-town-here": focus
   }, React.createElement("div", {
-    className: "alu-h"
-  }, placeWord(focus), "にいる助手"), (at[focus] || []).map(id => React.createElement(AluRow, {
+    className: "alu-h",
+    style: {
+      marginBottom: 2
+    }
+  }, placeWord(focus), "にいる助手"), (at[focus] || []).map(id => React.createElement("div", {
     key: id,
-    pic: face(id),
-    text: nameOf(id),
-    note: doingOf(id),
-    action: React.createElement(AluBtn, {
-      onClick: () => onRoom(id),
-      "data-assistant-life-town-room": id
-    }, "部屋へ")
-  }))) : null, others.length ? React.createElement("div", {
+    className: "alu-town-row"
+  }, face(id) || React.createElement("span", {
+    "aria-hidden": "true"
+  }), React.createElement("div", {
+    style: {
+      minWidth: 0
+    }
+  }, React.createElement("div", {
+    className: "alu-t"
+  }, nameOf(id)), doingOf(id) ? React.createElement("div", {
+    className: "alu-n"
+  }, doingOf(id)) : null), React.createElement(PlateButton, {
+    thin: true,
+    onClick: () => onRoom(id),
+    "data-assistant-life-town-room": id
+  }, "部屋へ")))) : null, others.length ? React.createElement("div", {
     className: "alu-card",
     "data-assistant-life-town-others": true
   }, React.createElement("div", {
-    className: "alu-h"
-  }, "ほかの場所"), others.map(p => React.createElement(AluRow, {
+    className: "alu-h",
+    style: {
+      marginBottom: 2
+    }
+  }, "ほかの場所"), others.map(p => React.createElement("div", {
     key: p,
-    pic: ASSISTANT_LIFE_PLACE_ICON[p] || '📍',
-    text: React.createElement(React.Fragment, null, placeWord(p), " ", chip(p)),
-    note: (at[p] || []).map(nameOf).join('・'),
-    action: React.createElement(AluBtn, {
-      onClick: () => openSheet(p),
-      "data-assistant-life-town-see": p
-    }, "見る")
-  }))) : null);
+    className: "alu-town-row"
+  }, art(p), React.createElement("div", {
+    style: {
+      minWidth: 0
+    }
+  }, React.createElement("div", {
+    className: "alu-t",
+    style: {
+      display: 'flex',
+      flexWrap: 'wrap',
+      alignItems: 'center',
+      gap: 6
+    }
+  }, React.createElement("span", {
+    className: "alu-nw"
+  }, placeWord(p)), chip(p)), React.createElement("div", {
+    className: "alu-n",
+    style: JA_WRAP_STYLE
+  }, (at[p] || []).map(nameOf).join('・'))), React.createElement(PlateButton, {
+    thin: true,
+    onClick: () => openSheet(p),
+    "data-assistant-life-town-see": p
+  }, "見る")))) : null);
 }
 const ASSISTANT_LIFE_FIND_KEY = 'mh_msx_find_v1';
 const ASSISTANT_LIFE_FIND_DAILY = 2;
@@ -288317,9 +288361,13 @@ function MonsucRankLineageSheet({
   const allShown = match(['全て', '全モンスター']);
   const shown = lineages.filter(l => match([`${monsucRankLineageName(l)}系`, monsucRankLineageName(l)]));
   const allSel = tab === 'all';
+  const iconOf = l => typeof lineageIconUrl === 'function' && typeof MONSTER_LINEAGES !== 'undefined' && MONSTER_LINEAGES && MONSTER_LINEAGES[l] ? lineageIconUrl({
+    id: l,
+    ...MONSTER_LINEAGES[l]
+  }) : null;
   return React.createElement(PickerSheet, {
     title: "血統を選ぶ",
-    note: "血統は 種類のまとまりです。選ぶと、その場で切り替わります",
+    note: "血統は 種類のまとまりです",
     accent: "border-amber-400",
     search: q,
     onSearch: setQ,
@@ -288332,8 +288380,11 @@ function MonsucRankLineageSheet({
     type: "button",
     onClick: () => onPick(null),
     "aria-pressed": allSel,
-    className: `relative flex items-center gap-2 min-h-[48px] rounded-xl border px-3 text-left active:scale-95 ${allSel ? 'border-amber-400 bg-amber-950/60' : 'border-slate-700 bg-slate-950/40'}`
+    className: `relative flex items-center gap-2 min-h-[48px] rounded-xl px-3 text-left active:translate-y-[1px] ${allSel ? 'border-2 border-[#fde047] bg-amber-950/60' : 'border border-slate-700 bg-slate-950/40'}`
   }, React.createElement("span", {
+    className: "h-9 w-9 shrink-0",
+    "aria-hidden": "true"
+  }), React.createElement("span", {
     className: "min-w-0 flex-1"
   }, React.createElement("span", {
     className: "block truncate text-[13px] font-black text-white"
@@ -288346,8 +288397,15 @@ function MonsucRankLineageSheet({
       type: "button",
       onClick: () => onPick(l),
       "aria-pressed": sel,
-      className: `relative flex items-center gap-2 min-h-[48px] rounded-xl border px-3 text-left active:scale-95 ${sel ? 'border-amber-400 bg-amber-950/60' : 'border-slate-700 bg-slate-950/40'}`
+      className: `relative flex items-center gap-2 min-h-[48px] rounded-xl px-3 text-left active:translate-y-[1px] ${sel ? 'border-2 border-[#fde047] bg-amber-950/60' : 'border border-slate-700 bg-slate-950/40'}`
     }, React.createElement("span", {
+      className: "flex h-9 w-9 shrink-0 items-center justify-center"
+    }, iconOf(l) ? React.createElement("img", {
+      src: iconOf(l),
+      alt: "",
+      className: "h-9 w-9 object-contain",
+      loading: "lazy"
+    }) : null), React.createElement("span", {
       className: "min-w-0 flex-1 truncate text-[13px] font-black text-white"
     }, monsucRankLineageName(l), "系"), sel && React.createElement(PickerCheckMark, null));
   }), !allShown && shown.length === 0 && React.createElement("p", {
@@ -354180,7 +354238,16 @@ function MonsterHeroGame() {
       }, "▶ 予告動画"), React.createElement(ChangelogVideo, {
         src: c.video,
         poster: typeof c.videoPoster === 'string' ? c.videoPoster : undefined
-      })), (c.items || []).map((x, j) => React.createElement("p", {
+      })), (c.items || []).map((x, j) => changelogItemHeading(x) ? React.createElement("p", {
+        key: j,
+        "data-changelog-subhead": true,
+        style: {
+          fontWeight: 900,
+          fontSize: '0.92em',
+          color: '#fcd34d',
+          margin: j ? '10px 0 2px' : '2px 0 2px'
+        }
+      }, changelogItemHeading(x)) : React.createElement("p", {
         key: j
       }, "・", typeof x === 'string' && typeof XmasNovelWrap === 'function' ? React.createElement(XmasNovelWrap, {
         text: x

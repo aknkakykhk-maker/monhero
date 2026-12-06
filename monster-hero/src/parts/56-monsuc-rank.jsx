@@ -537,18 +537,22 @@ function MonsucRankLineageSheet({ lineages, tab, lineage, q, setQ, onPick, onClo
   const allShown = match(['全て', '全モンスター']);
   const shown = lineages.filter((l) => match([`${monsucRankLineageName(l)}系`, monsucRankLineageName(l)]));
   const allSel = tab === 'all';
-  return <PickerSheet title="血統を選ぶ" note="血統は 種類のまとまりです。選ぶと、その場で切り替わります" accent="border-amber-400"
+  // 同じ字だけの行が並ぶので、行の頭にその血統の顔(図鑑と同じ lineageIconUrl)を置く。説明は1行(束8 r1206-011・ui-rules §0b-1・6)
+  const iconOf = (l) => (typeof lineageIconUrl === 'function' && typeof MONSTER_LINEAGES !== 'undefined' && MONSTER_LINEAGES && MONSTER_LINEAGES[l] ? lineageIconUrl({ id: l, ...MONSTER_LINEAGES[l] }) : null);
+  return <PickerSheet title="血統を選ぶ" note="血統は 種類のまとまりです" accent="border-amber-400"
     search={q} onSearch={setQ} searchPlaceholder="血統を名前で探す" onClose={onClose} dataPicker="monsuc-rank-lineage">
     <div className="flex flex-col gap-1.5">
       {allShown && <button type="button" onClick={() => onPick(null)} aria-pressed={allSel}
-        className={`relative flex items-center gap-2 min-h-[48px] rounded-xl border px-3 text-left active:scale-95 ${allSel ? 'border-amber-400 bg-amber-950/60' : 'border-slate-700 bg-slate-950/40'}`}>
+        className={`relative flex items-center gap-2 min-h-[48px] rounded-xl px-3 text-left active:translate-y-[1px] ${allSel ? 'border-2 border-[#fde047] bg-amber-950/60' : 'border border-slate-700 bg-slate-950/40'}`}>
+        <span className="h-9 w-9 shrink-0" aria-hidden="true" />
         <span className="min-w-0 flex-1"><span className="block truncate text-[13px] font-black text-white">全て</span><span className="block text-[10px] font-bold text-slate-400">全モンスター</span></span>
         {allSel && <PickerCheckMark />}
       </button>}
       {shown.map((l) => {
         const sel = tab === 'lineage' && lineage === l;
         return <button key={l} type="button" onClick={() => onPick(l)} aria-pressed={sel}
-          className={`relative flex items-center gap-2 min-h-[48px] rounded-xl border px-3 text-left active:scale-95 ${sel ? 'border-amber-400 bg-amber-950/60' : 'border-slate-700 bg-slate-950/40'}`}>
+          className={`relative flex items-center gap-2 min-h-[48px] rounded-xl px-3 text-left active:translate-y-[1px] ${sel ? 'border-2 border-[#fde047] bg-amber-950/60' : 'border border-slate-700 bg-slate-950/40'}`}>
+          <span className="flex h-9 w-9 shrink-0 items-center justify-center">{iconOf(l) ? <img src={iconOf(l)} alt="" className="h-9 w-9 object-contain" loading="lazy" /> : null}</span>
           <span className="min-w-0 flex-1 truncate text-[13px] font-black text-white">{monsucRankLineageName(l)}系</span>
           {sel && <PickerCheckMark />}
         </button>;
