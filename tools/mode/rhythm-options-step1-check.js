@@ -32,7 +32,8 @@ ok('数値5項目は粗細4つのボタンとスライダーで変えられる',
   &&game.includes('rhythmFiniteStep(source.noteSeVolume,0,RHYTHM_NOTE_SE_VOLUME_MAX,1')
   &&game.includes('data-rhythm-option-stepper={key}')
   // 押す場所は44px以上を保つ(字を詰めて入れる量を増やさない)
-  &&game.includes("${wide?'min-h-[38px]':'min-h-[46px]'} rounded-xl border ${dim?'border-white/25 bg-slate-300 text-slate-900':'border-white/40 bg-slate-100 text-slate-900'}")
+  // 2026-12-06 −/+ を暗い板にした(数字を真ん中に大きく出すため)。高さは縦 44px のまま
+  &&game.includes("${wide?'min-h-[38px]':'min-h-[44px]'} rounded-xl border border-[#55618a] ${dim?'bg-[#222a44] text-slate-300':'bg-[#2a3350] text-slate-100'}")
   &&game.includes('<input type="range" data-rhythm-option-slider={key}'));
 ok('4つのボタンは保存する刻みへ丸め、上下限で無効になる',
   game.includes('rhythmNudgeOptionValue(value,min,max,step,amount)')
@@ -56,10 +57,10 @@ ok('全項目の最小・最大clamp',stepCases.every(([,,min,max,step,,coarse])
 ok('現在量が溝の色で見えて、現在値も常時表示',
   game.includes('<input type="range" data-rhythm-option-slider={key}')
   &&game.includes('min={min} max={max} step={step} value={value}')
-  &&game.includes('linear-gradient(90deg,#d946ef 0%,#22d3ee ${percent}%')
+  &&game.includes('linear-gradient(90deg,#fbbf24 0%,#fbbf24 ${percent}%')
   &&game.includes('aria-label={`${key}を変える`}')
   &&game.includes('<output aria-live="polite"'));
-ok('変更時に保存ボタンを明示',game.includes("data-dirty={dirty?'true':'false'}")&&game.includes("dirty?'変更を保存':'保存'"));
+ok('変更時に保存ボタンを明示',game.includes("data-dirty={dirty?'true':'false'}")&&game.includes("dirty?'変更を保存':'保存済み'"));
 // 2026-09-27: 打鍵音の試聴が「タップ音/フリック音」を選べるようになり、preview(draft,'tap') と
 // 第2引数が付いた。データ側も preview を独立した関数にして return へ並べる形になった。意図は同じ。
 ok('試聴はボタンの直接イベントから既存音声経路を使う',game.includes('onClick={previewBgm}')&&game.includes("Audio_.startRhythmTrack('atsu_cup_theme',draft.bgmVolume)")&&/onClick=\{\(\)=>RHYTHM_NOTE_SE_RUNTIME\.preview\(draft(?:,'[a-z]+')?\)\}/.test(game)&&/const preview=\(previewSettings[^)]*\)=>\{/.test(data)&&/return \{[^}]*\bpreview\b/.test(data));
