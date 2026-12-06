@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 8a41836733cf7b0b
+// source-sha256: 3eec2a4933b5499d
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -76320,27 +76320,56 @@ const QuickAnywhereFloat = ({
     }
   }), children);
 };
+const mhErrorPartName = componentStack => {
+  try {
+    const lines = String(componentStack || '').split('\n').map(l => l.trim()).filter(Boolean);
+    for (const line of lines) {
+      const name = line.replace(/^(at|in)\s+/, '').split(/[\s@(]/)[0];
+      if (/^[A-Z][A-Za-z0-9_$]*$/.test(name)) return name.slice(0, 40);
+    }
+  } catch (e) {}
+  return '';
+};
+const mhErrorTimeText = at => {
+  try {
+    const d = new Date(at),
+      p = n => String(n).padStart(2, '0');
+    return `${d.getMonth() + 1}/${d.getDate()} ${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}`;
+  } catch (e) {
+    return '';
+  }
+};
 class MhErrorBoundary extends React.Component {
   constructor(props) {
     super(props);
     this.state = {
       error: null,
-      screen: props.screen
+      screen: props.screen,
+      at: 0,
+      part: ''
     };
   }
   static getDerivedStateFromError(error) {
     return {
-      error: error || new Error('unknown')
+      error: error || new Error('unknown'),
+      at: Date.now()
     };
   }
   static getDerivedStateFromProps(props, state) {
     if (props.screen !== state.screen) return {
       screen: props.screen,
-      error: null
+      error: null,
+      part: ''
     };
     return null;
   }
   componentDidCatch(error, info) {
+    try {
+      const part = mhErrorPartName(info && info.componentStack);
+      if (part) this.setState({
+        part
+      });
+    } catch (e) {}
     try {
       const stack = info && info.componentStack ? info.componentStack.split('\n').filter(Boolean).slice(0, 3).join(' ') : '';
       window.__mhErr && window.__mhErr('[screen-error] ' + (this.props.screen || 'root') + ': ' + (error && error.message) + ' ' + stack);
@@ -76350,9 +76379,13 @@ class MhErrorBoundary extends React.Component {
   render() {
     if (!this.state.error) return this.props.children;
     const detail = String(this.state.error && (this.state.error.stack || this.state.error.message) || this.state.error);
+    const message = String(this.state.error && this.state.error.message || this.state.error || '').replace(/\s+/g, ' ').trim().slice(0, 80) || '(文面なし)';
+    const where = [this.props.screen || 'root', this.state.part].filter(Boolean).join(' / ');
+    const when = mhErrorTimeText(this.state.at || Date.now());
     const recover = () => {
       this.setState({
-        error: null
+        error: null,
+        part: ''
       });
       try {
         this.props.onRecover && this.props.onRecover();
@@ -76377,7 +76410,36 @@ class MhErrorBoundary extends React.Component {
       }
     }, "⚠️"), React.createElement("h2", {
       className: "text-lg font-black"
-    }, "画面の表示でエラーが起きました"), React.createElement("p", {
+    }, "画面の表示でエラーが起きました"), React.createElement("div", {
+      "data-screen-error-summary": true,
+      className: "w-full text-left rounded-xl border border-amber-300/40 bg-slate-900 px-3 py-2 text-[12px] leading-snug",
+      style: {
+        maxWidth: '22rem',
+        boxSizing: 'border-box',
+        wordBreak: 'break-all'
+      }
+    }, React.createElement("div", null, React.createElement("span", {
+      className: "font-black text-amber-200"
+    }, "エラー"), " ", React.createElement("span", {
+      "data-screen-error-message": true,
+      className: "text-white"
+    }, message)), React.createElement("div", {
+      className: "mt-1"
+    }, React.createElement("span", {
+      className: "font-black text-amber-200"
+    }, "場所"), " ", React.createElement("span", {
+      "data-screen-error-where": true,
+      className: "text-slate-100"
+    }, where)), React.createElement("div", {
+      className: "mt-1"
+    }, React.createElement("span", {
+      className: "font-black text-amber-200"
+    }, "時刻"), " ", React.createElement("span", {
+      "data-screen-error-time": true,
+      className: "text-slate-100 tabular-nums"
+    }, when)), React.createElement("div", {
+      className: "mt-2 text-[11px] font-black text-amber-100"
+    }, "この画面を撮って送ってください")), React.createElement("p", {
       className: "text-sm text-slate-300",
       style: {
         maxWidth: '22rem'
