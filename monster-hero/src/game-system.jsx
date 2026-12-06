@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: b9ab5a9c70b700b9
+// generated-sha256: a13496349739cbd1
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -117937,6 +117937,8 @@ const MSX_CSS = `
    欄が表より高いときは行ごと伸び、技の表は上にそろえたまま。窓の下の空きに回る(背の高い画面は下の段の枠の中で送る) */
 .msx-md-tw>.msx-md-td{contain:none;overflow:visible;align-self:start;min-height:100%}
 .msx-md-tw>.msx-md-td .msx-gd-note{white-space:nowrap}
+/* 幅320は欄が升目の下に積まれ、min-height:100%(=自分の高さ)が効かず技ごとに高さが変わった。一番長い技(約290)に収まる高さを下限にして、押し分けても欄の高さを変えない */
+@container (max-width: 359px){.msx-md-tw>.msx-md-td{min-height:300px}}
 @container (max-width: 359px){.msx-md-tcap{min-height:26px}.msx .msx-md-tcap .msx-md-legb{min-height:26px}.msx-md-tw .msx-md-tg{grid-template-columns:repeat(4,41px)}.msx .msx-md-tw .msx-md-tg .tc,.msx-md-tw .msx-md-tg .no{width:41px}}
 @container (min-height: 600px){
 .msx .msx-md .msx-dt-close{margin-top:6px;padding:7px}
