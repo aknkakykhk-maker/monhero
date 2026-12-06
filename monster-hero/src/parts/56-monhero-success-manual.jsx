@@ -204,6 +204,11 @@ const MSA_DC_CSS = `
 .msa-tg-i.gSS b,.msa-dc-c small.dmg b.gSS{background:linear-gradient(90deg,#f472b6,#fde047,#4ade80,#60a5fa,#c084fc);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:0 0 6px #fde04755}
 .msa-tg-i.gS b,.msa-dc-c small.dmg b.gS{color:#fde047}.msa-tg-i.gA b,.msa-dc-c small.dmg b.gA{color:#fb923c}.msa-tg-i.gB b,.msa-dc-c small.dmg b.gB{color:#86efac}.msa-tg-i.gC b,.msa-dc-c small.dmg b.gC{color:#e2e8f0}
 .msa-dc-c small.dmg b{margin-left:2px}
+.msa-hb{display:inline-block;font-size:10px;font-weight:900;border-radius:5px;padding:0 5px;line-height:1.6;white-space:nowrap;background:#334155;color:#e2e8f0}
+.msa-dc.a .msa-dc-h .msa-hb{font-size:9px;padding:0 4px;line-height:1.5}
+.msa-hb small{font-size:10px;font-weight:700;margin-left:4px;opacity:.85}
+.msa-hb.h-heavy{background:#7f1d1d;color:#fecaca}.msa-hb.h-sure{background:#0c4a6e;color:#bae6fd}.msa-hb.h-crit{background:#713f12;color:#fde68a}
+.msa-hb.h-drain{background:#3b0764;color:#e9d5ff}.msa-hb.h-eco{background:#14532d;color:#bbf7d0}
 .msa-sh-rep{flex:none;border-radius:99px;border:1px solid #a78bfa;background:#1e1b4b;color:#ddd6fe;font-size:11px;padding:5px 9px;font-weight:900;font-family:inherit;white-space:nowrap}
 .msa-sh-rep.on{border-color:#fde047;background:#3b2f0b;color:#fde047}
 ${MSA_TN_CSS}
@@ -221,13 +226,31 @@ const msaTechGrade = (key, v) => {
   let i = 0; while (i < c.length && n >= c[i]) i++;
   return MSA_TECH_GRADES[i];
 };
+// 2026-12-06 r1206-017 社長「技ステの幅が段の中でも広い。A+ とか間の段も」→ 選択「間の段 S− S S+」: ダメージ(威力)だけ、段の中を3つに分ける。
+//   [段]: [この値より下は −, この値以上は +](威力の段 MSA_TECH_GRADE_CUTS.power の中。技表 第5版の値の並びから決めた)。命中などの段は今までどおり
+//   色(class の g〜)は段の字だけで決める(− + は字だけに付ける)
+const MSA_TECH_POWER_SUB = Object.freeze({ G: [6, 7], F: [9, 10], E: [12, 14], D: [17, 19], C: [22, 24], B: [28, 31], A: [35, 37], S: [43, 47], SS: [56, 62] });
+const msaTechPowerSub = (v) => {
+  const n = Number(v); const g = msaTechGrade('power', n); const c = MSA_TECH_POWER_SUB[g];
+  if (!c || !Number.isFinite(n)) return '';
+  return n < c[0] ? '−' : n >= c[1] ? '+' : '';
+};
+// 画面に出す字(ダメージだけ S− S S+ の形。ほかは段の字のまま)
+const msaTechGradeTxt = (key, v) => { const g = msaTechGrade(key, v); return key === 'power' && g && g !== '−' ? g + msaTechPowerSub(v) : g; };
+// 技の型(r1206-017 技表の habit。tools/assistant/techs2/tech-habit.js)。[札の字, 説明]
+const MSA_TECH_HABIT = Object.freeze({ heavy: ['重撃', '威力が高いぶん当たりにくい'], sure: ['精密', 'よく当たる'], crit: ['会心', 'クリティカルが出やすい'], drain: ['削り', '相手のガッツを大きく減らす'], eco: ['省エネ', '消費ガッツが軽い'] });
+function MsaHabit({ habit, long = false }) {
+  const h = MSA_TECH_HABIT[habit];
+  if (!h) return null;
+  return <span className={`msa-hb h-${habit}`} data-msa-habit={habit} title={h[1]}>{h[0]}{long ? <small>{h[1]}</small> : null}</span>;
+}
 const MSA_TECH_GRADE_ROWS = [['power', 'ダメージ'], ['hit', '命中'], ['gd', 'ガッツダウン'], ['crit', 'クリティカル']];
 function MsaTechGrades({ base }) {
   if (!base) return null;
   return (
-    <span className="msa-tg" data-msa-tg>{MSA_TECH_GRADE_ROWS.map(([k, label]) => {
+    <span className="msa-tg" data-msa-tg><MsaHabit habit={base.habit}/>{MSA_TECH_GRADE_ROWS.map(([k, label]) => {
       const g = msaTechGrade(k, base[k]);
-      return <span key={k} className={`msa-tg-i g${g === '−' ? 'x' : g}`}>{label}<b>{g || '−'}</b></span>;
+      return <span key={k} className={`msa-tg-i g${g === '−' ? 'x' : g}`}>{label}<b>{msaTechGradeTxt(k, base[k]) || '−'}</b></span>;
     })}</span>
   );
 }
@@ -261,10 +284,10 @@ function MsaDistCards({ list, rep, dist = null, guts = null, hitAt = null, lastM
           return (
             <button key={d} type="button" className={cls} data-msa-dc-card={d} data-msa-dc-rep={t ? t.id : ''} disabled={!t || busy || !onOpen} onClick={() => { if (onOpen && t && !busy) onOpen(d); }}>
               {t ? <span className={`msa-dc-ic ${t.kind === 'wise' ? 'wise' : 'pow'}`} aria-hidden="true">{typeof MsxSkillArt === 'function' ? <MsxSkillArt t={t} uid={`dc${dataSide}${d}`}/> : null}<i className="k">{t.kind === 'wise' ? '📖' : '🏋️'}</i>{mvTo != null ? <i className={`mv ${kb ? 'kb' : ''}`} data-msa-dc-move={mvTo}>{kb ? '💨' : '↪'}{MSA_DC_DIST[mvTo]}</i> : null}</span> : null}
-              <span className="msa-dc-h">{MSA_DC_DIST[d]}{now ? <em>いま</em> : null}<i>{at.length ? `${at.length}技` : ''}</i></span>
+              <span className="msa-dc-h">{MSA_DC_DIST[d]}{now ? <em>いま</em> : null}{b && MSA_TECH_HABIT[b.habit] ? <span className={`msa-hb h-${b.habit}`} data-msa-dc-habit={b.habit}>{MSA_TECH_HABIT[b.habit][0]}</span> : null}<i>{at.length ? `${at.length}技` : ''}</i></span>
               {t ? <MsaTechName name={t.name}/> : <span className="msa-dc-none">使える技なし</span>}
               {t ? <span className="msa-dc-l" data-msa-dc-l1>{dist != null && !now ? (Array.isArray(t.dist) && t.dist.length === 1 ? `${MSA_DC_DIST[t.dist[0]]}でのみ届く` : `届く間合い: ${(Array.isArray(t.dist) ? t.dist : []).map((x) => MSA_DC_DIST[x]).join('・')}`) : `命中率${Number.isFinite(hp) ? Math.round(hp) : '—'}%・\u200b消ガ${t.guts}`}</span> : null}
-              {b ? <span className="msa-dc-l g" data-msa-dc-l2>ダメ<b>{msaTechGrade('power', b.power)}</b>・命<b>{msaTechGrade('hit', b.hit)}</b>・{'\u200b'}ガ<b>{msaTechGrade('gd', b.gd)}</b>・クリ<b>{msaTechGrade('crit', b.crit)}</b></span> : null}
+              {b ? <span className="msa-dc-l g" data-msa-dc-l2>ダメ<b>{msaTechGradeTxt('power', b.power)}</b>・命<b>{msaTechGrade('hit', b.hit)}</b>・{'\u200b'}ガ<b>{msaTechGrade('gd', b.gd)}</b>・クリ<b>{msaTechGrade('crit', b.crit)}</b></span> : null}
             </button>
           );
         }
@@ -284,7 +307,7 @@ function MsaDistCards({ list, rep, dist = null, guts = null, hitAt = null, lastM
               return <small className="p" data-msa-dc-hit={dir || undefined} title={dir ? 'ガッツが多いほど命中が上がります' : undefined}>{v != null ? `命中${v}%` : '命中 —'}{dir ? <span className={`hd ${dir}`}>{dir === "up" ? "▲" : "▼"}</span> : null}</small>;
             })() : null}
             {t && dataSide !== 'B' ? <small className="gu">ガッツ−{t.guts}</small> : null}
-            {t && t.base && dataSide !== 'B' ? (() => { const g = msaTechGrade('power', t.base.power); return <small className="dmg">ダメージ<b className={`g${g}`}>{g}</b></small>; })() : null}
+            {t && t.base && dataSide !== 'B' ? (() => { const g = msaTechGrade('power', t.base.power); return <small className="dmg">ダメージ<b className={`g${g}`}>{msaTechGradeTxt('power', t.base.power)}</b></small>; })() : null}
           </button>
         );
       })}
@@ -320,7 +343,7 @@ function MsaTechSheet({ title, list, d = null, dist = null, rep = null, hitAt = 
                 onClick={() => { if (can) onUse(t); }}>
                 <MsaTechName name={t.name} icon={`${isRep ? '★ ' : ''}${msaKindIcon(t)}`}/>
                 <MsaTechGrades base={t.base}/>
-                <small className="p">{Number.isFinite(hp) ? `命中 ${Math.round(hp)}%` : '命中 —'}・ガッツ {t.guts}{!t.base && Number.isFinite(t.power) ? `・威力 ${Math.round(t.power)}` : ''}{onUse && useNote && !can ? useNote(t) : ''}</small>
+                <small className="p">{Number.isFinite(hp) ? `命中 ${Math.round(hp)}%` : '命中 —'}・ガッツ {t.guts}{t.base && Number.isFinite(t.base.power) ? `・威力 ${t.base.power}` : !t.base && Number.isFinite(t.power) ? `・威力 ${Math.round(t.power)}` : ''}{onUse && useNote && !can ? useNote(t) : ''}</small>
                 <small>届く {distOf(t)}{typeof msxTechMoveTxt === 'function' && msxTechMoveTxt(t) ? `・使ったあと ${msxTechMoveTxt(t)}` : ''}</small>
               </button>
               {onRep && d != null ? (isRep ? <span className="msa-sh-rep on" data-msa-rep-on={t.id}>★ 代表</span>

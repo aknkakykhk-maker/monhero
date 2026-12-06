@@ -5,7 +5,8 @@
 //         tools/assistant/techs2/tech-idmap.json    … 古い技 id(mocchi_01 など)→ 新しい技 id(sk-0402 など)の対応表(バトル部が案を作った)
 //   出力: monster-hero/data/assistant-masmon-techs.js(version 2)
 //         docs/progress/assistant-peer/masmon-train/techs-table.html(--shot で絵も撮る。見る用)
-//   ここで足すもの: 各技の rank(1〜5)と learn(覚え方)。数字(威力・命中など)はバトル部の表のまま、ここでは変えない
+//   ここで足すもの: 各技の rank(1〜5)と learn(覚え方)。数字(威力・命中など)はバトル部の表のまま。
+//   ただし最後に技の癖(tools/assistant/techs2/tech-habit.js・r1206-017)を掛ける: 技の型(habit)・写しの技の味付け・SS の幅。rank・learn は癖の前の数字で決める
 //   使い方: node tools/assistant/assistant-masmon-techs-build.js [--shot]
 //
 // ★技の rank(1〜5)が正本(この1か所)。助手の修行の「覚える段」とモンヒロサクセスの修行の覚える率(rank1=70/2=55/3=40/4=25/5=15%)が、
@@ -24,6 +25,7 @@ const root = path.resolve(__dirname, '..', '..');
 const SRC = path.join(__dirname, 'techs2');
 const draft = JSON.parse(fs.readFileSync(path.join(SRC, 'tuned-draft.json'), 'utf8'));
 const idmap = JSON.parse(fs.readFileSync(path.join(SRC, 'tech-idmap.json'), 'utf8'));
+const { applyHabit } = require(path.join(SRC, 'tech-habit.js'));
 
 // 資料の技ランク: skillId → rank(1〜5)
 const RES_DIR = path.join(root, 'docs/reference/line-mf/monster-skill-data/monster-skills-by-blood');
@@ -94,6 +96,18 @@ for (const [sp, list0] of Object.entries(draft.species)) {
   if (new Set(out.map((t) => t.id)).size !== out.length) problems.push(`${sp}: 技 id が重複`);
   species[sp] = out;
 }
+// 技の癖(r1206-017): rank・learn を決めたあとで、数字(威力・命中・消費ガッツ・会心・ガッツダウン)と型(habit)だけを差し替える
+{
+  const after = applyHabit(species);
+  for (const [sp, list] of Object.entries(species)) {
+    list.forEach((t, i) => {
+      const h = after[sp][i];
+      if (!h || h.id !== t.id) { problems.push(`${sp}: 癖の表の並びが合わない`); return; }
+      for (const k of ['power', 'hit', 'guts', 'crit', 'gd']) t[k] = h[k];
+      t.habit = h.habit;
+    });
+  }
+}
 // 対応表の確かめ: 対応先は同じ種類の新しい技にある
 const flatMap = {};
 for (const [sp, m] of Object.entries(idmap)) {
@@ -109,6 +123,7 @@ const out = `// 助手のマスモンの技表 第2版(2026-11-13・社長「技
 //   技 = { id(種の中で一意・変えない・sk-0000 の形), name, kind:'pow'(ちから技)|'wise'(かしこさ技), dist:[届く間合い 0零 1近 2中 3遠],
 //          power(20 ≒ 通常攻撃1回), hit(命中の補正 %), guts(消費ガッツ), crit(クリティカル %), gd(当たったら相手のガッツを減らす),
 //          moveTo(当たったあと間合いを動かす。あれば), rank(1〜5・覚えやすさの正本。モンサクの修行の覚える率もこれを読む),
+//          habit(技の型 heavy 重撃|sure 精密|crit 会心|drain 削り|eco 省エネ。r1206-017 tools/assistant/techs2/tech-habit.js),
 //          role(第1版の呼び方。rank から決めた light/mid/skill/heavy/big。古い読み方のため。新しい所は rank を読む),
 //          learn:{ start:true }(初めから) か { by:覚える修行の系統, st:{ 能力: 下限 }, need?:{ 技id: 熟練 } } }
 //   idmap … 第1版の技 id(mocchi_01 など)→ 第2版の技 id。保存データの読み替えに使う(canon)。古い id は消さずに読み替える
@@ -116,7 +131,7 @@ const out = `// 助手のマスモンの技表 第2版(2026-11-13・社長「技
 const ASSISTANT_MASMON_TECHS = (() => {
   const idmap = ${JSON.stringify(flatMap)};
   return Object.freeze({
-  version: 4, // 4 = r1115-146〜153 オリジナル5体の技をメイン血統の技の表と同じ並び・性能(主血統+2)に / 3 = r1115-099 でオリジナル5体の技の数値を直し・パンドラに8技(対戦の記録 tech_version で前後を見分ける)。形は第2版と同じ
+  version: 5, // 5 = r1206-017 技の癖(技の型・写しの技の味付け・SS の威力 51〜66。rank・learn は同じ) / 4 = r1115-146〜153 オリジナル5体の技をメイン血統の技の表と同じ並び・性能(主血統+2)に / 3 = r1115-099 でオリジナル5体の技の数値を直し・パンドラに8技(対戦の記録 tech_version で前後を見分ける)。形は第2版と同じ
   roles: { light: '小技', mid: '中技', skill: '得意技', heavy: '重い技', big: '大技' },
   rankRates: { 1: 70, 2: 55, 3: 40, 4: 25, 5: 15 },
   idmap: Object.freeze(idmap),

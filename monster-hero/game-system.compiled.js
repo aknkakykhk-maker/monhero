@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: ebba46754210b847
+// source-sha256: 0104eeb45726f0c3
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -262667,6 +262667,7 @@ const MSX_CSS = `
 .msx .msx-apA{color:#fde047}.msx .msx-apB{color:#86efac}.msx .msx-apC{color:#e2e8f0}.msx .msx-apD{color:#fdba74}.msx .msx-apE{color:#fca5a5}
 .g.gapA{background:#facc15;color:#1f1300}.g.gapB{background:#22c55e;color:#04210f}.g.gapC{background:#e2e8f0;color:#0f172a}.g.gapD{background:#fb923c;color:#2a1000}.g.gapE{background:#f87171;color:#2a0606}
 .msx-md-kv{display:flex;gap:6px;align-items:baseline;font-size:12px;padding:2px 0;border-bottom:1px solid #1e293b}
+.msx-md-pw{margin-left:6px;font-size:10.5px;font-weight:700;color:#94a3b8;white-space:nowrap} /* r1206-017 ダメージの段の横の威力の数 */
 .msx-md-kv>b{flex:none;min-width:8.1em;white-space:nowrap;color:#f9a8d4;font-size:11.5px}.msx-md-kv>span{flex:1;min-width:0;overflow-wrap:anywhere}.msx-md-kv .gd{font-size:14px;font-weight:900;color:#fde047}
 /* ラベル列の幅: 最も長い「友情タッグの強さ」(8字)が収まる 8.1em に統一。6em のときは「クリティカル率」(7字)だけが列からはみ出し、その行の値だけ右にずれていた(2026-11-18 実機報告) */
 .msx-md-dex{font-size:11px;font-weight:500;line-height:1.6;margin-top:4px}
@@ -265589,7 +265590,7 @@ function MsxMonDetail({
     return (ini || all.find(has) || all[0] || {}).id || null;
   });
   const tech = all.find(t => t.id === pickT) || list[0] || null;
-  const grade = (k, v) => (typeof msaTechGrade === 'function' ? msaTechGrade(k, v) : '') || '−';
+  const grade = (k, v) => (typeof msaTechGradeTxt === 'function' ? msaTechGradeTxt(k, v) : typeof msaTechGrade === 'function' ? msaTechGrade(k, v) : '') || '−';
   const msOf = id => mastery && typeof mastery === 'object' ? msxMasteryOf(mastery, id) : null;
   const capBase = k => SUC && typeof SUC.statCapOf === 'function' ? SUC.statCapOf({
     cap
@@ -265866,13 +265867,22 @@ function MsxMonDetail({
       onClick: () => setPickCell(`${tech.rank}-${Math.min(...(tech.dist || [1]))}`)
     }, "⇄ 覚える技を選ぶ") : null, React.createElement("div", {
       className: "msx-md-kv"
-    }, React.createElement("b", null, "技種"), React.createElement("span", null, tech.kind === 'wise' ? 'かしこさ' : 'ちから')), React.createElement("div", {
+    }, React.createElement("b", null, "技種"), React.createElement("span", null, tech.kind === 'wise' ? 'かしこさ' : 'ちから')), typeof MsaHabit === 'function' && tech.habit ? React.createElement("div", {
+      className: "msx-md-kv",
+      "data-msx-tech-habit": true
+    }, React.createElement("b", null, "技の型"), React.createElement("span", null, React.createElement(MsaHabit, {
+      habit: tech.habit,
+      long: true
+    }))) : null, React.createElement("div", {
       className: "msx-md-kv"
     }, React.createElement("b", null, "消費ガッツ"), React.createElement("span", null, tech.guts)), React.createElement("div", {
       className: "msx-md-kv"
     }, React.createElement("b", null, "ダメージ"), React.createElement("span", {
       className: "gd"
-    }, grade('power', tech.power))), React.createElement("div", {
+    }, grade('power', tech.power), Number.isFinite(tech.power) ? React.createElement("small", {
+      className: "msx-md-pw",
+      "data-msx-tech-power": true
+    }, "威力 ", tech.power) : null)), React.createElement("div", {
       className: "msx-md-kv"
     }, React.createElement("b", null, "命中率"), React.createElement("span", {
       className: "gd"
@@ -265961,7 +265971,9 @@ function MsxMonDetail({
         }, React.createElement("b", null, msxTechNm(t.name)), React.createElement("small", null, t.kind === 'wise' ? 'かしこさ' : 'ちから', "・消費ガッツ ", t.guts), React.createElement("small", {
           className: "tp-nb",
           "data-msx-techpick-grades": true
-        }, React.createElement("i", null, "ダメージ ", grade('power', t.power)), React.createElement("i", null, "命中率 ", grade('hit', t.hit)), React.createElement("i", null, "ガッツダウン ", grade('gd', t.gd)), React.createElement("i", null, "クリティカル率 ", grade('crit', t.crit))), msxTechMoveTxt(t) ? React.createElement("small", {
+        }, typeof MsaHabit === 'function' && t.habit ? React.createElement(MsaHabit, {
+          habit: t.habit
+        }) : null, React.createElement("i", null, "ダメージ ", grade('power', t.power)), React.createElement("i", null, "命中率 ", grade('hit', t.hit)), React.createElement("i", null, "ガッツダウン ", grade('gd', t.gd)), React.createElement("i", null, "クリティカル率 ", grade('crit', t.crit))), msxTechMoveTxt(t) ? React.createElement("small", {
           className: "tp-nb"
         }, React.createElement("i", null, "使ったあと ", msxTechMoveTxt(t))) : null, React.createElement("small", {
           className: "tp-nb"
@@ -277712,12 +277724,20 @@ function MsxR3Shugyo({
     }));
     return out;
   };
-  const grade = (k, v) => (typeof msaTechGrade === 'function' ? msaTechGrade(k, v) : '') || '−';
+  const grade = (k, v) => (typeof msaTechGradeTxt === 'function' ? msaTechGradeTxt(k, v) : typeof msaTechGrade === 'function' ? msaTechGrade(k, v) : '') || '−';
   const tdRows = t => React.createElement(React.Fragment, null, React.createElement("span", {
     className: "kv"
   }, React.createElement("b", null, "技種"), React.createElement("span", {
     className: "vv"
-  }, t.kind === 'wise' ? 'かしこさ' : 'ちから')), React.createElement("span", {
+  }, t.kind === 'wise' ? 'かしこさ' : 'ちから')), typeof MsaHabit === 'function' && t.habit ? React.createElement("span", {
+    className: "kv",
+    "data-msx-tech-habit": true
+  }, React.createElement("b", null, "技の型"), React.createElement("span", {
+    className: "vv"
+  }, React.createElement(MsaHabit, {
+    habit: t.habit,
+    long: true
+  }))) : null, React.createElement("span", {
     className: "kv"
   }, React.createElement("b", null, "消費ガッツ"), React.createElement("span", {
     className: "vv"
@@ -277725,7 +277745,9 @@ function MsxR3Shugyo({
     className: "kv"
   }, React.createElement("b", null, "ダメージ"), React.createElement("span", {
     className: "gd"
-  }, grade('power', t.power))), React.createElement("span", {
+  }, grade('power', t.power), Number.isFinite(t.power) ? React.createElement("small", {
+    className: "msx-md-pw"
+  }, "威力 ", t.power) : null)), React.createElement("span", {
     className: "kv"
   }, React.createElement("b", null, "命中率"), React.createElement("span", {
     className: "gd"
@@ -277740,7 +277762,7 @@ function MsxR3Shugyo({
   }, grade('crit', t.crit))), React.createElement("span", {
     className: "kv msx-gd-note",
     "data-msx-grade-note": true
-  }, "評価は G〜SS の9段(SS がいちばん高い)"), typeof msxTechMoveTxt === 'function' && msxTechMoveTxt(t) ? React.createElement("span", {
+  }, "評価は G〜SS の9段(SS がいちばん高い)。ダメージは段の中も −・+ で3つ"), typeof msxTechMoveTxt === 'function' && msxTechMoveTxt(t) ? React.createElement("span", {
     className: "kv"
   }, React.createElement("b", null, "使ったあと"), React.createElement("span", {
     className: "vv"
@@ -283168,6 +283190,11 @@ const MSA_DC_CSS = `
 .msa-tg-i.gSS b,.msa-dc-c small.dmg b.gSS{background:linear-gradient(90deg,#f472b6,#fde047,#4ade80,#60a5fa,#c084fc);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:0 0 6px #fde04755}
 .msa-tg-i.gS b,.msa-dc-c small.dmg b.gS{color:#fde047}.msa-tg-i.gA b,.msa-dc-c small.dmg b.gA{color:#fb923c}.msa-tg-i.gB b,.msa-dc-c small.dmg b.gB{color:#86efac}.msa-tg-i.gC b,.msa-dc-c small.dmg b.gC{color:#e2e8f0}
 .msa-dc-c small.dmg b{margin-left:2px}
+.msa-hb{display:inline-block;font-size:10px;font-weight:900;border-radius:5px;padding:0 5px;line-height:1.6;white-space:nowrap;background:#334155;color:#e2e8f0}
+.msa-dc.a .msa-dc-h .msa-hb{font-size:9px;padding:0 4px;line-height:1.5}
+.msa-hb small{font-size:10px;font-weight:700;margin-left:4px;opacity:.85}
+.msa-hb.h-heavy{background:#7f1d1d;color:#fecaca}.msa-hb.h-sure{background:#0c4a6e;color:#bae6fd}.msa-hb.h-crit{background:#713f12;color:#fde68a}
+.msa-hb.h-drain{background:#3b0764;color:#e9d5ff}.msa-hb.h-eco{background:#14532d;color:#bbf7d0}
 .msa-sh-rep{flex:none;border-radius:99px;border:1px solid #a78bfa;background:#1e1b4b;color:#ddd6fe;font-size:11px;padding:5px 9px;font-weight:900;font-family:inherit;white-space:nowrap}
 .msa-sh-rep.on{border-color:#fde047;background:#3b2f0b;color:#fde047}
 ${MSA_TN_CSS}
@@ -283188,6 +283215,47 @@ const msaTechGrade = (key, v) => {
   while (i < c.length && n >= c[i]) i++;
   return MSA_TECH_GRADES[i];
 };
+const MSA_TECH_POWER_SUB = Object.freeze({
+  G: [6, 7],
+  F: [9, 10],
+  E: [12, 14],
+  D: [17, 19],
+  C: [22, 24],
+  B: [28, 31],
+  A: [35, 37],
+  S: [43, 47],
+  SS: [56, 62]
+});
+const msaTechPowerSub = v => {
+  const n = Number(v);
+  const g = msaTechGrade('power', n);
+  const c = MSA_TECH_POWER_SUB[g];
+  if (!c || !Number.isFinite(n)) return '';
+  return n < c[0] ? '−' : n >= c[1] ? '+' : '';
+};
+const msaTechGradeTxt = (key, v) => {
+  const g = msaTechGrade(key, v);
+  return key === 'power' && g && g !== '−' ? g + msaTechPowerSub(v) : g;
+};
+const MSA_TECH_HABIT = Object.freeze({
+  heavy: ['重撃', '威力が高いぶん当たりにくい'],
+  sure: ['精密', 'よく当たる'],
+  crit: ['会心', 'クリティカルが出やすい'],
+  drain: ['削り', '相手のガッツを大きく減らす'],
+  eco: ['省エネ', '消費ガッツが軽い']
+});
+function MsaHabit({
+  habit,
+  long = false
+}) {
+  const h = MSA_TECH_HABIT[habit];
+  if (!h) return null;
+  return React.createElement("span", {
+    className: `msa-hb h-${habit}`,
+    "data-msa-habit": habit,
+    title: h[1]
+  }, h[0], long ? React.createElement("small", null, h[1]) : null);
+}
 const MSA_TECH_GRADE_ROWS = [['power', 'ダメージ'], ['hit', '命中'], ['gd', 'ガッツダウン'], ['crit', 'クリティカル']];
 function MsaTechGrades({
   base
@@ -283196,12 +283264,14 @@ function MsaTechGrades({
   return React.createElement("span", {
     className: "msa-tg",
     "data-msa-tg": true
-  }, MSA_TECH_GRADE_ROWS.map(([k, label]) => {
+  }, React.createElement(MsaHabit, {
+    habit: base.habit
+  }), MSA_TECH_GRADE_ROWS.map(([k, label]) => {
     const g = msaTechGrade(k, base[k]);
     return React.createElement("span", {
       key: k,
       className: `msa-tg-i g${g === '−' ? 'x' : g}`
-    }, label, React.createElement("b", null, g || '−'));
+    }, label, React.createElement("b", null, msaTechGradeTxt(k, base[k]) || '−'));
   }));
 }
 const msaKindIcon = t => t && t.kind === 'pow' ? '🏋️' : '📖';
@@ -283266,7 +283336,10 @@ function MsaDistCards({
         "data-msa-dc-move": mvTo
       }, kb ? '💨' : '↪', MSA_DC_DIST[mvTo]) : null) : null, React.createElement("span", {
         className: "msa-dc-h"
-      }, MSA_DC_DIST[d], now ? React.createElement("em", null, "いま") : null, React.createElement("i", null, at.length ? `${at.length}技` : '')), t ? React.createElement(MsaTechName, {
+      }, MSA_DC_DIST[d], now ? React.createElement("em", null, "いま") : null, b && MSA_TECH_HABIT[b.habit] ? React.createElement("span", {
+        className: `msa-hb h-${b.habit}`,
+        "data-msa-dc-habit": b.habit
+      }, MSA_TECH_HABIT[b.habit][0]) : null, React.createElement("i", null, at.length ? `${at.length}技` : '')), t ? React.createElement(MsaTechName, {
         name: t.name
       }) : React.createElement("span", {
         className: "msa-dc-none"
@@ -283276,7 +283349,7 @@ function MsaDistCards({
       }, dist != null && !now ? Array.isArray(t.dist) && t.dist.length === 1 ? `${MSA_DC_DIST[t.dist[0]]}でのみ届く` : `届く間合い: ${(Array.isArray(t.dist) ? t.dist : []).map(x => MSA_DC_DIST[x]).join('・')}` : `命中率${Number.isFinite(hp) ? Math.round(hp) : '—'}%・\u200b消ガ${t.guts}`) : null, b ? React.createElement("span", {
         className: "msa-dc-l g",
         "data-msa-dc-l2": true
-      }, "ダメ", React.createElement("b", null, msaTechGrade('power', b.power)), "・命", React.createElement("b", null, msaTechGrade('hit', b.hit)), "・", '\u200b', "ガ", React.createElement("b", null, msaTechGrade('gd', b.gd)), "・クリ", React.createElement("b", null, msaTechGrade('crit', b.crit))) : null);
+      }, "ダメ", React.createElement("b", null, msaTechGradeTxt('power', b.power)), "・命", React.createElement("b", null, msaTechGrade('hit', b.hit)), "・", '\u200b', "ガ", React.createElement("b", null, msaTechGrade('gd', b.gd)), "・クリ", React.createElement("b", null, msaTechGrade('crit', b.crit))) : null);
     }
     const mvTo = t && Number.isInteger(t.moveTo) ? t.moveTo : null;
     const kb = mvTo != null && Array.isArray(t.dist) && t.dist.length && mvTo > Math.min(...t.dist);
@@ -283326,7 +283399,7 @@ function MsaDistCards({
         className: "dmg"
       }, "ダメージ", React.createElement("b", {
         className: `g${g}`
-      }, g));
+      }, msaTechGradeTxt('power', t.base.power)));
     })() : null);
   }));
 }
@@ -283394,7 +283467,7 @@ function MsaTechSheet({
       base: t.base
     }), React.createElement("small", {
       className: "p"
-    }, Number.isFinite(hp) ? `命中 ${Math.round(hp)}%` : '命中 —', "・ガッツ ", t.guts, !t.base && Number.isFinite(t.power) ? `・威力 ${Math.round(t.power)}` : '', onUse && useNote && !can ? useNote(t) : ''), React.createElement("small", null, "届く ", distOf(t), typeof msxTechMoveTxt === 'function' && msxTechMoveTxt(t) ? `・使ったあと ${msxTechMoveTxt(t)}` : '')), onRep && d != null ? isRep ? React.createElement("span", {
+    }, Number.isFinite(hp) ? `命中 ${Math.round(hp)}%` : '命中 —', "・ガッツ ", t.guts, t.base && Number.isFinite(t.base.power) ? `・威力 ${t.base.power}` : !t.base && Number.isFinite(t.power) ? `・威力 ${Math.round(t.power)}` : '', onUse && useNote && !can ? useNote(t) : ''), React.createElement("small", null, "届く ", distOf(t), typeof msxTechMoveTxt === 'function' && msxTechMoveTxt(t) ? `・使ったあと ${msxTechMoveTxt(t)}` : '')), onRep && d != null ? isRep ? React.createElement("span", {
       className: "msa-sh-rep on",
       "data-msa-rep-on": t.id
     }, "★ 代表") : React.createElement("button", {
