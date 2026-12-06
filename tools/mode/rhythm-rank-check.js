@@ -101,7 +101,7 @@ const rankColorBlock=(game.match(/const RHYTHM_RANK_COLORS = Object\.freeze\(\{(
 check('ランク色マップを持つ',
   ['G','F','E','D','C','B','A','S','SS','M','MF'].every(rank=>new RegExp(`(^|[\\s,])${rank}:'text-[a-z]+-\\d{3}'`).test(rankColorBlock)));
 check('HUDのSCORE横にライブランクを表示',
-  game.includes('data-rhythm-rank')&&game.includes('RHYTHM_RANK_COLORS[rank]')&&game.includes('const rank=rhythmRankForScore(score);'));  // スコアの札の部品(RhythmHudScore)が hud のスコアから出す(2026-09-27)
+  game.includes('data-rhythm-rank')&&game.includes('RHYTHM_RANK_COLORS[rank]')&&/const rank=useRhythmHudPick\(hud,h=>rhythmRankForScore\(h\.score\)\)/.test(game));  // スコアの札の部品(RhythmHudScore)が hud のスコアから出す(2026-09-27)。2026-12-06 案B からランクが変わったときだけ描き直す
 check('リザルト画面にも大きくランクを表示',
   game.includes('data-rhythm-result-rank')&&game.includes('rank=rhythmRankForScore(view.score)'));
 check('ランクはスコアから毎回計算するだけで、保存形式(BEST)を増やしていない',
@@ -114,16 +114,12 @@ check('ランクはスコアから毎回計算するだけで、保存形式(BES
 check('保存キーを増やしていない(ランク判定自体は既存のBEST記録のまま)',
   game.includes("const RHYTHM_BEST_RECORDS_KEY = 'mh_rhythm_best_v1';"));
 
-// --- ランクゲージ(2026-09-04、ただ伸びるだけの帯だと「ゲージ」に見えないという指摘を反映) ---
-check('丸バッジ横のバーがランクゲージとして目盛りを持つ',
-  game.includes('data-rhythm-rank-gauge')&&indexHtml.includes('[data-rhythm-rank-gauge]{'));
-check('バーの伸び自体はrhythmRankProgressのまま(判定を増やしていない)',
-  /data-rhythm-rank-gauge[\s\S]{0,260}rhythmRankProgress\(score\)/.test(game));
-check('バーの横に次のランクを文字でも示す(rhythmNextRankIdを使う)',
-  game.includes('data-rhythm-rank-next')&&game.includes('const rankNextId=rhythmNextRankId(score,maxScore)')
-  &&game.includes("const rankNextLabel=rankNextId?`→${rankNextId}`:'★MAX';"));
-check('目盛りは見た目だけの背景画像で、判定・スコアには関与しない',
-  /\[data-rhythm-rank-gauge\]\{\s*background-image:/.test(indexHtml));
+// --- ランクゲージ(2026-09-04)は 2026-12-06 の案B(台帳 r1205-070 追記3・社長の選択)で演奏中の左上から外した ---
+// 左上は「ランクの輪+点数」の1段にまとめ、ランクは輪の字で分かる形。帯と「→F」を戻していないこと、輪の字がスコアから決まることを見る
+check('演奏中の左上にランクの帯・次のランクの字を置かない(案B)',
+  !game.includes('data-rhythm-rank-gauge')&&!game.includes('data-rhythm-rank-next'));
+check('ランクの輪の字はスコアから決める(rhythmRankForScore・判定を増やしていない)',
+  /const rank=useRhythmHudPick\(hud,h=>rhythmRankForScore\(h\.score\)\)/.test(game)&&/<b data-rhythm-rank className="[^"]*">\{rank\}<\/b>/.test(game));
 
 // --- 難易度の満点を超える次ランクを出さない(2026-09-04、Codexレビュー指摘の修正) ---
 check('画面側は難易度のmaxScoreも渡している(EASYで→Sのような届かない次ランクを出さないため)',

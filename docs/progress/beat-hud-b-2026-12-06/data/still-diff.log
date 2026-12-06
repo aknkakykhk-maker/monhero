@@ -1,0 +1,7 @@
+still-dom-BAD-7.png と still-canvas-BAD-7.png: 違う画素 0.110%(1442個) いちばん大きい差 224/255 平均の差 0.098/255
+still-dom-EXCELLENT-260.png と still-canvas-EXCELLENT-260.png: 違う画素 0.345%(4541個) いちばん大きい差 252/255 平均の差 0.278/255
+still-dom-GOOD-57.png と still-canvas-GOOD-57.png: 違う画素 0.241%(3171個) いちばん大きい差 244/255 平均の差 0.225/255
+still-dom-GREAT-131.png と still-canvas-GREAT-131.png: 違う画素 0.408%(5375個) いちばん大きい差 247/255 平均の差 0.504/255
+still-dom-MARVELOUS-420.png と still-canvas-MARVELOUS-420.png: 違う画素 0.351%(4624個) いちばん大きい差 255/255 平均の差 0.303/255
+still-dom-MARVELOUSP-1234.png と still-canvas-MARVELOUSP-1234.png: 違う画素 0.699%(9201個) いちばん大きい差 245/255 平均の差 0.571/255
+still-dom-MISS-1.png と still-canvas-MISS-1.png: 違う画素 0.125%(1647個) いちばん大きい差 224/255 平均の差 0.150/255

@@ -40,6 +40,12 @@ const rhythmHudHeaderJsx=(game,{landscape=false}={})=>{
     if(!body){missing.push(name);return tag;}
     return HUD_PARTS[name](body);
   })
+    // 聞くだけの画面(listenLook)の形は別の検査(rhythm-listen-*)が見る。ここは演奏中の形(listenLook=false)で写す(2026-12-06 案B)
+    .replace(/\sstyle=\{listenLook\?[^{}]*(?:\{[^{}]*\}[^{}]*)*\}/g,'')
+    .replace(/\{listenLook&&<div data-rhythm-hud-songline[\s\S]*?<RhythmListenSongTitle[^>]*\/><\/div>\}/g,'')
+    .replace(/ \$\{calibrating\?'landscape:hidden':''\}/g,'')   // タイミング合わせの横向きだけ肩書きを隠す。演奏の形(隠さない)で測る
+    .replace(/\{!calibrating&&(<span data-rhythm-hud-songline[\s\S]*?<\/span>)\}/g,'$1')   // 曲名はタイミング合わせ以外で出る。曲名の出る形で測る
+    .replace(/\{!listenLook&&(<div data-rhythm-hud-row2[\s\S]*?<\/span><\/div>)\}/g,'$1')
     .replace(/\{hudArtSrc&&(<img\b[^>]*\/>)\}/g,'$1')
     .replace(/\s(?:src=\{hudArtSrc\}|draggable=\{false\})/g,'')
     .replace(/maxWidth:hudArtSrc&&!isLandscape\?('[^']*'):undefined,?/g,(_,value)=>landscape?'':`maxWidth:${value},`);

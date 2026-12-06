@@ -1,0 +1,55 @@
+いちばん密な30秒: 77.4〜107.4秒 175ノーツ
+演奏: sheriruth HELL ノーツ 624 / 描き方 webgl / ♪ LIVE START Sheriruth HELL Lv.50 タップでとばす G 0 HELL Lv.50 Sheriruth ♥ 1000 Ⅱ 0:00
+  DOM の書き換え(10秒・601コマ): 合計 170回(0.3回/コマ・書き換えのあったコマ 14%) / React の描き直し 15回(1.5回/秒)
+       78 (0.13/コマ) b[score] characterData
+       38 (0.06/コマ) i[luck-gauge] @style
+       15 (0.02/コマ) i<song-clock @style
+       10 (0.02/コマ) div[play-area,judgment-snap] childList
+       10 (0.02/コマ) b[song-time] characterData
+        3 (0.00/コマ) b[luck-points] characterData
+        2 (0.00/コマ) b[combo] @data-combo-tier
+        2 (0.00/コマ) b[combo] @style
+        2 (0.00/コマ) div[combo-box] @data-combo-tier
+        2 (0.00/コマ) b[combo] childList
+        1 (0.00/コマ) div[life,life-hit] @data-rhythm-life-hit
+        1 (0.00/コマ) b[life-damage,life-damage-show] @data-rhythm-life-damage-show
+        1 (0.00/コマ) i[life-bar] @style
+        1 (0.00/コマ) b[life-value] characterData
+        1 (0.00/コマ) b[combo] @data-stage-hud
+        1 (0.00/コマ) b[combo] characterData
+        1 (0.00/コマ) b[rank] characterData
+        1 (0.00/コマ) div[rank-badge] @class
+  87〜108秒 忙しさ1424ms GC26ms
+  組み込みの呼び出し元の上位(全区間の合計 ms):
+    49 bufferData ← issue@rm:96263 < flush@rm:96288 < stroke@rm:96456
+    45 getBoundingClientRect ← rectOf@rm:1174 < areaRect@rm:4256 < evaluatePosition@rm:4444
+    39 bufferData ← issue@rm:96263 < flush@rm:96288 < fill@rm:96450
+    26 bufferData ← issue@rm:96263 < flush@rm:96288 < drawImage@rm:96477
+    26 (garbage collector) ← (なし)
+    21 getBoundingClientRect ← rectOf@rm:1174 < R@compiled:45558 < measure@compiled:45557
+    9 querySelector ← tick@rm:4626
+    7 getBoundingClientRect ← rectOf@rm:1174 < areaRect@rm:4256
+    5 bufferData ← issue@rm:96263 < flush@rm:96288 < fillRect@rm:96475
+    3 uniform4f ← u4n@rm:95968 < draw@rm:95990 < drawHead@rm:97038
+    3 uniform4f ← applyState@rm:96236 < issue@rm:96263 < flush@rm:96288
+    3 texImage2D ← textureOf@rm:96382 < drawImage@rm:96477 < drawOneHit@rm:98542
+    2 bufferData ← issue@rm:96263 < end@rm:99035 < tick@compiled:51417
+    1 bufferData ← issue@rm:96263 < flushPending@rm:96284 < flush@rm:96599
+    1 removeChild ← Di@react-dom.production.min.js:168 < Aa@react-dom.production.min.js:170 < Fi@react-dom.production.min.js:171
+    1 uniform4f ← u4f@rm:95762 < pass@rm:95834 < drawSlideGpu@rm:97980
+    1 drawImage ← hitBeamSprite@rm:98264 < drawOneHit@rm:98542 < drawHits@rm:98740
+    1 setAttribute ← $d@react-dom.production.min.js:15 < xk@react-dom.production.min.js:146 < Qi@react-dom.production.min.js:195
+    1 getBoundingClientRect ← rectOf@rm:1174 < areaRect@rm:4256 < inputAreaRect@compiled:52999
+    1 querySelectorAll ← bodyForIndex@rhythm-step3-release.js:22 < updateBody@rhythm-step3-release.js:28 < runtime.slideVisualLaneForIndex@rhythm-step3-release.js:49
+    1 querySelector ← areaRect@rm:4256 < evaluatePosition@rm:4444 < (無名)@rm:4631
+  描く命令: 2D 0.3回/コマ・WebGL 86.6回/コマ(1212コマ)
+sheriruth HELL CPU1倍 390x844 ノーツ624 描き方webgl
+  見た目の計算 スタイル8ms/秒・配置2ms/秒 / JS 69ms/秒 / メインスレッドの仕事 409ms/秒
+  1コマ: 1788コマ 平均16.8ms 95%16.7 99%16.8 最長216.7ms 33ms超1 50ms超1
+  密度上位(1秒7ノーツ以上)の33ms超の割合 0.0% / それ以外 0.1%
+  描いたノーツ 平均13.8/コマ 最大23 / 忙しさ 70ms/秒 GC 1.3ms/秒
+  ヒープ 180.4→181.6MB (最小161.6 最大195.5)
+  判定のずれ(絶対値) 平均10.0ms 95%19.0 最大178.6 MISS3 / 時計 止まり0.0% 最大飛び229.3ms
+  音を広げた回数(演奏中) 0 / その直後1秒の33ms超 0.0%(0コマ・最長0ms) / それ以外 0.1%
+  重い秒の上位: 87s(33超1・最長217・密度4・描17.2) 77s(33超0・最長17・密度7・描7.9) 78s(33超0・最長17・密度4・描9.2) 79s(33超0・最長17・密度0・描12.5) 80s(33超0・最長17・密度8・描13.9) 81s(33超0・最長17・密度4・描12.5) 82s(33超0・最長17・密度5・描12.3) 83s(33超0・最長17・密度2・描11.5)
+  自分の時間の上位: bufferData@:-1 122ms / getBoundingClientRect@:-1 74ms / unitCircle@rhythm-mode.js:96306 42ms / ensure@rhythm-mode.js:96229 41ms / tick@game-system.compiled.js:51416 34ms / stroke@rhythm-mode.js:96455 27ms / drawNote@rhythm-mode.js:98919 26ms / (garbage collector)@:-1 26ms
