@@ -9,6 +9,7 @@
 //   ② 難易度(EASY など)が出る(2026-10-29 から助手の名前の下。上の帯には出さない)
 //   ③ 「投了」「記録」が押せる大きさ(高さ28px以上)で、ほかの物の下に隠れていない
 //   ④ 実行時エラーが無い
+const { eachPage } = require('../browser/each-page'); // 大きさ・場面ごとの回を同時に進める(待ちが重なるだけ。確かめる項目は同じ・2026-12-06 ブラウザ検査の見直し)
 const http = require('http');
 const path = require('path');
 const fs = require('fs');
@@ -116,9 +117,9 @@ const handNames = (page) => page.locator('[data-card-hand-card]').evaluateAll((e
   const browser = await playwright.chromium.launch({ executablePath: '/opt/pw-browsers/chromium' });
   const errors = [];
   try {
-    for (const [w, h] of [[320, 640], [375, 667], [390, 844], [844, 390]]) {
+    await eachPage([[320, 640], [375, 667], [390, 844], [844, 390]], async ([w, h]) => {
       const page = await openBattle(browser, { sp: 'golem', hand: ['026', '100', '100', '100', '100'], discard: [], opp: ['100', '100', '100'], active: 1, viewport: { width: w, height: h } , mode: 'wait' }, errors).catch(async (e) => { errors.push(`${w}x${h} ${e.message.slice(0, 80)}`); return null; });
-      if (!page) continue;
+      if (!page) return;
       await page.waitForTimeout(400);
       const r = await page.evaluate(() => {
         const head = document.querySelector('[data-card-head]'); if (!head) return null;
@@ -140,7 +141,7 @@ const handNames = (page) => page.locator('[data-card-hand-card]').evaluateAll((e
       check(`② ${w}×${h}: 難易度が出る(助手の名前の下)`, r && /EASY|NORMAL|HARD|EXPERT|MASTER/.test(r.level), r && r.level);
       check(`③ ${w}×${h}: 「投了」「記録」が押せる大きさで隠れていない`, r && r.quit && r.log && r.quit.ok && r.log.ok && r.quit.h >= 28 && r.log.h >= 28, JSON.stringify(r && { quit: r.quit, log: r.log }));
       await page.close();
-    }
+    });
     check('④ 実行時エラーが無い', errors.length === 0, errors.slice(0, 2).join(' / '));
   } finally { await browser.close(); server.close(); }
   console.log(failed ? `\n${failed}件 NG` : '\nすべて OK');

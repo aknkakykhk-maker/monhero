@@ -10,6 +10,7 @@
 //   ③ 第4弾のパックの袋の絵が出る(社長の1枚の絵・#4405)・売り場の種族の名前にゴーストが入る(4種族)
 //   ④ 320×568 でも窓のボタンが画面の中
 //   ⑤ 実行時エラーが無い
+const { eachPage } = require('../browser/each-page'); // 大きさ・場面ごとの回を同時に進める(待ちが重なるだけ。確かめる項目は同じ・2026-12-06 ブラウザ検査の見直し)
 const http = require('http');
 const path = require('path');
 const fs = require('fs');
@@ -127,7 +128,7 @@ const skipSummary = async (page) => { await page.waitForTimeout(600); if (await 
     return ok;
   };
   try {
-    for (const vp of [{ width: 390, height: 844 }, { width: 320, height: 568 }]) {
+    await eachPage([{ width: 390, height: 844 }, { width: 320, height: 568 }], async (vp) => {
       // ① カード投げ
       const page = await openBattle(browser, { hand: ['169', '165', '166', '170', '176'], mode: 'attack', viewport: vp }, errors);
       await skipSummary(page);
@@ -153,7 +154,7 @@ const skipSummary = async (page) => { await page.waitForTimeout(600); if (await 
         check(`① ${vp.width}幅: 手札が2枚(5枚から技と捨てた2枚が減る)`, hand === 2, `${hand}枚`);
       }
       await page.close();
-      if (vp.width !== 390) continue;
+      if (vp.width !== 390) return;
       // ② のりうつる(自分の2体目が KO・ゴーストはライフ3)
       const p2 = await openBattle(browser, { hand: ['174', '165', '166'], ko: [1], ghostLife: 3, mode: 'attack', viewport: vp }, errors);
       await skipSummary(p2);
@@ -169,7 +170,7 @@ const skipSummary = async (page) => { await page.waitForTimeout(600); if (await 
       check('② のりうつる: KOされた味方をタップして使える(記録に「のりうつった」)', ok2);
       await shot(p2, 'ghost-possess-390');
       await p2.close();
-    }
+    });
     // ③ パックの絵(デバッグの見本)と売り場の種族の名前
     {
       const page = await openBattle(browser, { hand: ['165'], stopAtTop: true, viewport: { width: 390, height: 844 } }, errors);
