@@ -1,0 +1,260 @@
+{
+ "base": {
+  "n": 527,
+  "byGrade": [
+   {
+    "g": "G",
+    "n": 12,
+    "min": 6,
+    "max": 7,
+    "width": 1,
+    "peak": 6,
+    "peakShare": 0.83,
+    "hit": 4.5,
+    "guts": 18.9,
+    "crit": 11,
+    "gd": 15.9,
+    "eff": 0.216,
+    "effSd": 0.1
+   },
+   {
+    "g": "F",
+    "n": 49,
+    "min": 8,
+    "max": 10,
+    "width": 2,
+    "peak": 8,
+    "peakShare": 0.78,
+    "hit": -4.1,
+    "guts": 17.3,
+    "crit": 8.1,
+    "gd": 10.4,
+    "eff": 0.239,
+    "effSd": 0.104
+   },
+   {
+    "g": "E",
+    "n": 54,
+    "min": 11,
+    "max": 14,
+    "width": 3,
+    "peak": 11,
+    "peakShare": 0.57,
+    "hit": -7.8,
+    "guts": 18.2,
+    "crit": 12,
+    "gd": 9.8,
+    "eff": 0.276,
+    "effSd": 0.108
+   },
+   {
+    "g": "D",
+    "n": 69,
+    "min": 16,
+    "max": 20,
+    "width": 4,
+    "peak": 16,
+    "peakShare": 0.62,
+    "hit": -5.5,
+    "guts": 22,
+    "crit": 14.1,
+    "gd": 9.5,
+    "eff": 0.354,
+    "effSd": 0.116
+   },
+   {
+    "g": "C",
+    "n": 83,
+    "min": 21,
+    "max": 25,
+    "width": 4,
+    "peak": 24,
+    "peakShare": 0.76,
+    "hit": -5.1,
+    "guts": 26.6,
+    "crit": 12.3,
+    "gd": 11.6,
+    "eff": 0.419,
+    "effSd": 0.158
+   },
+   {
+    "g": "B",
+    "n": 101,
+    "min": 26,
+    "max": 32,
+    "width": 6,
+    "peak": 30,
+    "peakShare": 0.39,
+    "hit": -5.3,
+    "guts": 30,
+    "crit": 13.5,
+    "gd": 12.9,
+    "eff": 0.449,
+    "effSd": 0.153
+   },
+   {
+    "g": "A",
+    "n": 78,
+    "min": 33,
+    "max": 38,
+    "width": 5,
+    "peak": 38,
+    "peakShare": 0.6,
+    "hit": 0.5,
+    "guts": 38,
+    "crit": 16.4,
+    "gd": 15.6,
+    "eff": 0.522,
+    "effSd": 0.108
+   },
+   {
+    "g": "S",
+    "n": 58,
+    "min": 39,
+    "max": 49,
+    "width": 10,
+    "peak": 49,
+    "peakShare": 0.41,
+    "hit": -0.2,
+    "guts": 41.6,
+    "crit": 17.4,
+    "gd": 13.4,
+    "eff": 0.583,
+    "effSd": 0.159
+   },
+   {
+    "g": "SS",
+    "n": 23,
+    "min": 51,
+    "max": 53,
+    "width": 2,
+    "peak": 51,
+    "peakShare": 0.65,
+    "hit": -4.5,
+    "guts": 46,
+    "crit": 19.8,
+    "gd": 13.2,
+    "eff": 0.545,
+    "effSd": 0.139
+   }
+  ],
+  "copies": 242,
+  "corr": {
+   "hitVsPower": 0.12,
+   "gutsVsPower": 0.83,
+   "critVsPower": 0.4,
+   "effVsPower": 0.61
+  },
+  "monsterShare": {
+   "power": 0.07,
+   "hit": 0.02,
+   "crit": 0.06,
+   "gd": 0.03,
+   "eff": 0.05
+  },
+  "effCvInGrade": 0.34,
+  "spreadInGrade": {
+   "hit": 9.3,
+   "crit": 5.2,
+   "gd": 7.6
+  }
+ },
+ "perMonsterSpan": {
+  "power": [
+   21.2,
+   34.8
+  ],
+  "hit": [
+   -7.5,
+   -1.9
+  ],
+  "crit": [
+   11.8,
+   17.6
+  ],
+  "gd": [
+   9.8,
+   14.4
+  ],
+  "eff": [
+   0.347,
+   0.491
+  ],
+  "wise": [
+   0.06,
+   0.94
+  ]
+ },
+ "plans": {
+  "final": {
+   "label": "作った物(本番の技表 = ②A+③A+③C)",
+   "battle": {
+    "win": 0.498,
+    "weakest": [
+     "Undine 47%",
+     "Plant 48%",
+     "Illumine 48%",
+     "Golem 48%",
+     "Yggdrasil 48%"
+    ],
+    "strongest": [
+     "Iblis 54%",
+     "Ark 53%",
+     "Zan 53%"
+    ]
+   },
+   "monsterShare": {
+    "power": 0.07,
+    "hit": 0.03,
+    "crit": 0.08,
+    "gd": 0.06,
+    "eff": 0.05
+   },
+   "spreadInGrade": {
+    "hit": 11.7,
+    "crit": 7.1,
+    "gd": 9.6
+   },
+   "effCvInGrade": 0.34,
+   "copies": 38,
+   "ss": {
+    "g": "SS",
+    "n": 34,
+    "min": 51,
+    "max": 66,
+    "width": 15,
+    "peak": 58,
+    "peakShare": 0.21,
+    "hit": -7.4,
+    "guts": 44.3,
+    "crit": 20.3,
+    "gd": 12.8,
+    "eff": 0.571,
+    "effSd": 0.159
+   },
+   "types": {
+    "heavy": 113,
+    "sure": 111,
+    "crit": 105,
+    "drain": 81,
+    "eco": 117
+   },
+   "rankChanged": 0
+  }
+ },
+ "control": {
+  "win": 0.502,
+  "weakest": [
+   "Dreamy 46%",
+   "Ham 47%",
+   "Iblis 49%",
+   "Oboro 49%",
+   "Snegurochka 49%"
+  ],
+  "strongest": [
+   "Ghost 53%",
+   "Kuromy 53%",
+   "KenshiMocchi 53%"
+  ]
+ }
+}
