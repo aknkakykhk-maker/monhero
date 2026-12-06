@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 54bdf5a5bee8587b
+// source-sha256: a4a2f643a3f2cd9e
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -316849,6 +316849,36 @@ const CardPvpVoidDialog = ({
   },
   className: "mh-button mt-4 min-h-[52px] w-full rounded-2xl bg-amber-400 font-black text-slate-950 active:scale-[.98]"
 }, "試合を終える")));
+const CardPvpDeckStrip = ({
+  deck,
+  label,
+  rating = null,
+  className = ''
+}) => {
+  if (!deck) return null;
+  return React.createElement("div", {
+    "data-card-pvp-deck-strip": true,
+    className: `${SCREEN_PANEL_CLASS} ${className}`
+  }, React.createElement("div", {
+    className: "flex items-baseline gap-2"
+  }, React.createElement("p", {
+    className: "shrink-0 text-[11px] font-bold text-slate-400"
+  }, label), React.createElement("p", {
+    className: "min-w-0 flex-1 truncate text-[13px] font-black text-white"
+  }, deck.name || 'デッキ'), rating && React.createElement("p", {
+    className: "shrink-0 text-[13px] font-black text-sky-200 tabular-nums"
+  }, "強さ ", rating.rating)), React.createElement("div", {
+    className: "mt-2 grid grid-cols-3 gap-2"
+  }, (deck.monsters || []).map((no, i) => {
+    const m = cardMonsterOf(CARD_BATTLE_DATA, no);
+    return React.createElement("img", {
+      key: `${no}-${i}`,
+      src: CARD_IMG(m ? m.img : no),
+      alt: m ? m.name : no,
+      className: "aspect-[5/7] w-full rounded-lg object-cover"
+    });
+  })));
+};
 const CardPvpLobby = ({
   meIcon = null,
   meFrame = null,
@@ -317296,10 +317326,13 @@ const CardPvpLobby = ({
     style: JA_WRAP_STYLE
   }, jaWrap(room.notice)), React.createElement("div", {
     "data-card-pvp-seekers": seekerList.length,
-    className: "rounded-2xl border border-sky-300/40 bg-sky-500/10 p-2"
+    className: SCREEN_PANEL_CLASS
   }, React.createElement("p", {
-    className: "mb-1 px-1 text-[13px] font-black text-sky-100"
-  }, seekerList.length ? `いま相手を待っている人 ${seekerList.length}人` : 'いまは、待っている人はいません'), seekerList.length > 0 && React.createElement(React.Fragment, null, React.createElement("ul", {
+    className: "text-[13px] font-black text-white"
+  }, seekerList.length ? `いま相手を待っている人 ${seekerList.length}人` : 'いまは、待っている人はいません'), seekerList.length === 0 && React.createElement("p", {
+    className: "mt-0.5 text-[11px] font-bold text-slate-400",
+    style: JA_LABEL_STYLE
+  }, jaWrap('「だれとでも」で待つと、ここに名前が出ます')), seekerList.length > 0 && React.createElement(React.Fragment, null, React.createElement("ul", {
     className: "space-y-1"
   }, seekerList.slice(0, 8).map(x => React.createElement("li", {
     key: x.id,
@@ -317315,11 +317348,11 @@ const CardPvpLobby = ({
     className: "block truncate text-[14px] font-black text-white"
   }, x.name), React.createElement("small", {
     className: "block text-[11px] font-bold text-slate-400 tabular-nums"
-  }, x.rt !== null ? `強さ ${x.rt}・` : '', "待って ", x.waitSec, "秒")), React.createElement("button", {
-    type: "button",
+  }, x.rt !== null ? `強さ ${x.rt}・` : '', "待って ", x.waitSec, "秒")), React.createElement(PlateButton, {
+    thin: true,
     "data-card-pvp-seeker-pick": x.id,
     disabled: !ready || !profileReady,
-    className: "mh-button mh-button-primary min-h-[40px] shrink-0 rounded-lg px-3 text-[12px] font-black disabled:opacity-50",
+    className: "shrink-0",
     onClick: () => {
       Audio_.fgSe.tap();
       go({
@@ -317330,41 +317363,62 @@ const CardPvpLobby = ({
   }, "対戦する")))), React.createElement("p", {
     className: "mt-1 px-1 text-[11px] font-bold text-slate-400",
     style: JA_WRAP_STYLE
-  }, jaWrap('押すと、その人の部屋に入って対戦が始まります')))), React.createElement("button", {
-    type: "button",
+  }, jaWrap('押すと、その人の部屋に入って対戦が始まります')))), React.createElement(PlateButton, {
+    wide: true,
     "data-card-pvp-free": true,
     disabled: !ready || !profileReady,
-    className: `${btn} mh-button-primary`,
+    gain: "自分も待つ",
     onClick: () => {
       Audio_.fgSe.tap();
       go({
         kind: 'free'
       });
     }
-  }, "だれとでも(自分も待つ)"), React.createElement("button", {
-    type: "button",
+  }, "だれとでも"), React.createElement("div", {
+    className: "grid grid-cols-2 gap-2"
+  }, React.createElement(PlateButton, {
+    thin: true,
     "data-card-pvp-create": true,
     disabled: !ready || !profileReady,
-    className: `${btn} border border-sky-300/40 bg-slate-900 text-sky-100`,
     onClick: () => {
       Audio_.fgSe.tap();
       go({
         kind: 'create'
       });
     }
-  }, "合言葉で部屋を作る"), React.createElement("button", {
-    type: "button",
+  }, "合言葉の部屋"), React.createElement(PlateButton, {
+    thin: true,
     "data-card-pvp-invite-open": true,
     disabled: !ready || !profileReady || !roster,
-    className: `${btn} border border-emerald-300/40 bg-slate-900 text-emerald-100`,
+    "aria-pressed": inviteOpen,
+    className: inviteOpen ? 'is-down' : '',
     onClick: () => {
       Audio_.fgSe.tap();
       setInviteOpen(v => !v);
+      setWatchOpen(false);
       if (selfBid) void cardPvpRoster(selfBid).then(list => setRoster(Array.isArray(list) ? list : []));
     }
-  }, inviteOpen ? 'フレンドの招待を閉じる' : 'フレンドを招待'), inviteOpen && roster && React.createElement("div", {
+  }, "フレンド招待"), React.createElement(PlateButton, {
+    thin: true,
+    "data-card-watch-open": true,
+    "aria-pressed": watchOpen,
+    className: watchOpen ? 'is-down' : '',
+    onClick: () => {
+      Audio_.fgSe.tap();
+      setWatchOpen(v => !v);
+      setInviteOpen(false);
+      if (selfBid) void cardPvpRoster(selfBid).then(list => setRoster(Array.isArray(list) ? list : []));
+    }
+  }, "観戦する"), typeof CardPvpHistory === 'function' && React.createElement(PlateButton, {
+    thin: true,
+    "data-card-pvp-history-open": true,
+    onClick: () => {
+      Audio_.fgSe.tap();
+      setHistoryOpen(true);
+    }
+  }, "マルチの履歴")), inviteOpen && roster && React.createElement("div", {
     "data-card-pvp-invite-pick": true,
-    className: "rounded-2xl border border-emerald-300/40 bg-emerald-500/5 p-2"
+    className: SCREEN_PANEL_CLASS
   }, roster.length === 0 ? React.createElement("p", {
     className: "p-2 text-[13px] font-bold text-slate-300",
     style: JA_WRAP_STYLE
@@ -317381,11 +317435,11 @@ const CardPvpLobby = ({
     className: "block truncate text-[13px] font-bold text-white"
   }, f.userName), typeof FriendPresenceTag === 'function' && React.createElement(FriendPresenceTag, {
     info: presence[f.otherId]
-  })), React.createElement("button", {
-    type: "button",
+  })), React.createElement(PlateButton, {
+    thin: true,
     "data-card-pvp-invite-to": f.otherId,
     disabled: !ready || !profileReady,
-    className: "mh-button mh-button-primary min-h-[40px] rounded-lg px-3 text-[12px] font-black disabled:opacity-50",
+    className: "shrink-0",
     onClick: () => {
       Audio_.fgSe.tap();
       go({
@@ -317396,7 +317450,7 @@ const CardPvpLobby = ({
   }, "招待する")))), React.createElement("p", {
     className: "mt-1 px-1 text-[11px] font-bold text-slate-400",
     style: JA_WRAP_STYLE
-  }, jaWrap('選ぶと部屋を作って招待を送ります。招待は3分のあいだ届きます'))), invites.some(x => !cardPvpInviteDismissed.has(cardPvpInviteKey(x))) && React.createElement("div", {
+  }, jaWrap('選ぶと部屋を作り、招待を3分届けます'))), invites.some(x => !cardPvpInviteDismissed.has(cardPvpInviteKey(x))) && React.createElement("div", {
     "data-card-pvp-invites": true,
     className: "space-y-2 rounded-2xl border border-emerald-300/40 bg-emerald-500/10 p-3"
   }, invites.filter(x => !cardPvpInviteDismissed.has(cardPvpInviteKey(x))).slice(0, 3).map(x => React.createElement("div", {
@@ -317428,19 +317482,10 @@ const CardPvpLobby = ({
         via: cardPvpInviteKey(x)
       });
     }
-  }, "参加する")))), React.createElement("button", {
-    type: "button",
-    "data-card-watch-open": true,
-    className: `${btn} border border-violet-300/40 bg-slate-900 text-violet-100`,
-    onClick: () => {
-      Audio_.fgSe.tap();
-      setWatchOpen(v => !v);
-      if (selfBid) void cardPvpRoster(selfBid).then(list => setRoster(Array.isArray(list) ? list : []));
-    }
-  }, watchOpen ? '観戦を閉じる' : 'マルチ対戦を観戦する'), watchOpen && React.createElement(CardPvpWatchList, {
+  }, "参加する")))), watchOpen && React.createElement(CardPvpWatchList, {
     roster: roster || []
   }), React.createElement("div", {
-    className: "rounded-2xl border border-white/10 bg-slate-900/80 p-3"
+    className: SCREEN_PANEL_CLASS
   }, React.createElement("p", {
     className: "mb-2 text-[13px] font-bold text-slate-300"
   }, "フレンドの合言葉で入る"), React.createElement("div", {
@@ -317454,11 +317499,14 @@ const CardPvpLobby = ({
     autoCapitalize: "characters",
     placeholder: "K7Q3",
     className: "min-h-[48px] w-0 flex-1 rounded-xl border border-white/20 bg-black/40 px-3 text-center text-[22px] font-black tracking-[.3em] text-white"
-  }), React.createElement("button", {
-    type: "button",
+  }), React.createElement(PlateButton, {
+    thin: true,
     "data-card-pvp-join": true,
     disabled: !ready || !profileReady || !rhythmMultiNormalizeCode(code),
-    className: "mh-button mh-button-primary min-h-[48px] rounded-xl px-4 font-black disabled:opacity-40",
+    className: "shrink-0",
+    style: {
+      minHeight: 48
+    },
     onClick: () => {
       Audio_.fgSe.tap();
       go({
@@ -317466,15 +317514,12 @@ const CardPvpLobby = ({
         code
       });
     }
-  }, "入る"))), typeof CardPvpHistory === 'function' && React.createElement("button", {
-    type: "button",
-    "data-card-pvp-history-open": true,
-    className: `${btn} border border-white/15 bg-slate-900 text-slate-100`,
-    onClick: () => {
-      Audio_.fgSe.tap();
-      setHistoryOpen(true);
-    }
-  }, "📜 マルチの履歴")), (room.phase === 'connecting' || room.phase === 'waiting') && room.mode === 'free' && React.createElement("div", {
+  }, "入る"))), React.createElement(CardPvpDeckStrip, {
+    deck: deck,
+    label: "前に使ったデッキ",
+    rating: myRating,
+    className: "landscape:hidden"
+  })), (room.phase === 'connecting' || room.phase === 'waiting') && room.mode === 'free' && React.createElement("div", {
     "data-card-pvp-seek": true,
     className: "rounded-2xl border border-sky-300/40 bg-sky-500/10 p-4 text-center"
   }, React.createElement("p", {
@@ -317482,48 +317527,59 @@ const CardPvpLobby = ({
   }, room.foe ? `${room.foe.name}さんが見つかりました。始めます…` : '相手を探しています…'), React.createElement("p", {
     "data-card-pvp-waiting": Math.max(0, room.lobbyCount - 1),
     className: "mt-1 text-[13px] font-bold text-sky-100"
-  }, room.lobbyCount > 1 ? `あなたのほかに ${room.lobbyCount - 1}人が待っています` : 'いまは、ほかに待っている人はいません')), (room.phase === 'connecting' || room.phase === 'waiting') && room.mode !== 'free' && React.createElement("div", {
-    className: "rounded-2xl border border-sky-300/40 bg-sky-500/10 p-4 text-center"
+  }, room.lobbyCount > 1 ? `あなたのほかに ${room.lobbyCount - 1}人が待っています` : 'いまは、ほかに待っている人はいません')), (room.phase === 'connecting' || room.phase === 'waiting') && room.mode !== 'free' && React.createElement(React.Fragment, null, React.createElement("div", {
+    className: `${SCREEN_PANEL_CLASS} text-center`
   }, React.createElement("p", {
-    className: "text-[13px] font-bold text-sky-100"
+    className: "text-[11px] font-bold text-slate-400"
   }, "合言葉"), React.createElement("p", {
     "data-card-pvp-room": true,
     className: "my-1 text-[40px] font-black tracking-[.3em] text-white"
-  }, room.code), room.phase === 'waiting' && !room.foe && !room.guest && React.createElement("button", {
-    type: "button",
+  }, room.code), React.createElement("p", {
+    className: "mb-2 text-[13px] font-bold text-slate-200",
+    style: JA_LABEL_STYLE
+  }, room.phase === 'connecting' ? 'つないでいます…' : room.foe ? room.foe.aw ? `${room.foe.name}さんが部屋に戻るのを待っています…` : `${room.foe.name}さんが来ました。始めます…` : room.guest ? '部屋に入っています…' : 'この合言葉をフレンドに伝えて、待っています…'), room.phase === 'waiting' && !room.foe && !room.guest && React.createElement(PlateButton, {
+    wide: true,
     "data-card-pvp-share": true,
-    className: `${btn} mb-1 border border-sky-300/50 bg-sky-800 text-white`,
     onClick: () => {
       Audio_.fgSe.tap();
       void shareRoomLink();
     }
-  }, linkShared ? 'コピーした!' : 'リンクをフレンドに送る'), React.createElement("p", {
-    className: "text-[13px] font-bold text-slate-200"
-  }, room.phase === 'connecting' ? 'つないでいます…' : room.foe ? room.foe.aw ? `${room.foe.name}さんが部屋に戻るのを待っています…` : `${room.foe.name}さんが来ました。始めます…` : room.guest ? '部屋に入っています…' : 'この合言葉をフレンドに伝えて、待っています…'), room.phase === 'waiting' && !room.foe && !room.guest && onStepAway && React.createElement(React.Fragment, null, React.createElement("p", {
-    "data-card-pvp-away-note": true,
-    className: "mt-2 text-[11px] font-bold text-sky-100/80",
-    style: JA_WRAP_STYLE
-  }, jaWrap('ほかの画面へ行っても、部屋はそのまま待てます。「部屋を出る」を押すと、送った招待は取り消されます')), React.createElement("button", {
-    type: "button",
+  }, linkShared ? 'コピーした!' : 'リンクをフレンドに送る'), room.phase === 'waiting' && !room.foe && !room.guest && onStepAway && React.createElement(React.Fragment, null, React.createElement("div", {
+    className: "mt-2 grid grid-cols-2 gap-2"
+  }, React.createElement(PlateButton, {
+    thin: true,
     "data-card-pvp-step-away": true,
-    className: `${btn} mt-2 border border-cyan-300/40 bg-cyan-800 text-white`,
-    style: JA_WRAP_STYLE,
     onClick: () => {
       Audio_.fgSe.tap();
       CARD_WATCH.leave();
       onStepAway();
     }
-  }, jaWrap('部屋はそのままで、ほかの画面へ'))), room.phase === 'waiting' && !room.foe && roster && roster.length > 0 && React.createElement("div", {
-    className: "mt-3 text-left"
-  }, React.createElement("button", {
-    type: "button",
+  }, "ほかの画面へ"), roster && roster.length > 0 && React.createElement(PlateButton, {
+    thin: true,
     "data-card-pvp-invite": true,
-    className: `${btn} border border-emerald-300/40 bg-slate-900 text-emerald-100`,
+    "aria-pressed": inviteOpen,
+    className: inviteOpen ? 'is-down' : '',
     onClick: () => {
       Audio_.fgSe.tap();
       setInviteOpen(v => !v);
     }
-  }, "フレンドを招待する"), inviteOpen && React.createElement("ul", {
+  }, "フレンド招待")), React.createElement("p", {
+    "data-card-pvp-away-note": true,
+    className: "mt-1 text-[11px] font-bold text-slate-400",
+    style: JA_LABEL_STYLE
+  }, jaWrap('ほかの画面へ行っても、部屋は開いたままです'))), room.phase === 'waiting' && !room.foe && roster && roster.length > 0 && React.createElement("div", {
+    className: "mt-2 text-left"
+  }, !(!room.guest && onStepAway) && React.createElement(PlateButton, {
+    thin: true,
+    wide: true,
+    "data-card-pvp-invite": true,
+    "aria-pressed": inviteOpen,
+    className: inviteOpen ? 'is-down' : '',
+    onClick: () => {
+      Audio_.fgSe.tap();
+      setInviteOpen(v => !v);
+    }
+  }, "フレンド招待"), inviteOpen && React.createElement("ul", {
     "data-card-pvp-roster": true,
     className: "mt-2 max-h-[40vh] space-y-1 overflow-y-auto"
   }, (typeof friendsPresenceSort === 'function' ? friendsPresenceSort(roster.slice(0, 30), presence) : roster.slice(0, 30)).map(f => React.createElement("li", {
@@ -317543,25 +317599,28 @@ const CardPvpLobby = ({
     return React.createElement(React.Fragment, null, label && React.createElement("span", {
       "data-card-pvp-invite-state": state,
       className: `shrink-0 text-[11px] font-bold tabular-nums ${state === 'live' ? 'text-emerald-200' : 'text-amber-200'}`
-    }, label), state !== 'live' && React.createElement("button", {
-      type: "button",
+    }, label), state !== 'live' && React.createElement(PlateButton, {
+      thin: true,
       "data-card-pvp-invite-to": f.otherId,
-      className: "mh-button mh-button-primary min-h-[36px] rounded-lg px-3 text-[12px] font-black disabled:opacity-50",
+      className: "shrink-0",
       onClick: () => {
         Audio_.fgSe.tap();
         void sendInvite(f.otherId, room.code);
       }
     }, state ? 'もう1度' : '招待する'));
-  })()))))), room.phase === 'error' && React.createElement("p", {
+  })()))))), React.createElement(CardPvpDeckStrip, {
+    deck: deck,
+    label: "使うデッキ"
+  })), room.phase === 'error' && React.createElement("p", {
     className: "rounded-xl border border-rose-300/40 bg-rose-500/10 p-3 text-[13px] font-bold text-rose-100"
   }, room.error), room.broken && React.createElement("p", {
     className: "rounded-xl border border-rose-300/40 bg-rose-500/10 p-3 text-[13px] font-bold text-rose-100"
   }, room.broken)), room.phase !== 'idle' && React.createElement("div", {
     className: SCREEN_FOOTER_CLASS
-  }, React.createElement("button", {
-    type: "button",
+  }, React.createElement(PlateButton, {
+    thin: true,
+    wide: true,
     "data-card-pvp-leave": true,
-    className: `${btn} border border-white/15 bg-slate-900 text-slate-100`,
     onClick: () => {
       Audio_.fgSe.tap();
       if (room.cup) {
