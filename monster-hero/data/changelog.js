@@ -50,10 +50,15 @@ const CHANGELOG = [
     ],
   },
   {
-    date: "2026-12-06 22:19", type:'update', group:'rhythm', status:'new', helpId:'rhythm-options',
-    title:'演奏画面を軽くし、オプションや曲えらびを見やすくしました',
-    seenAliases:['update-590qkq','update-xj0buk','update-1w61u6e','update-1sqqlrg','update-tta7ku','update-nyexze','update-s2gfs','update-s8ptfz','update-1vqrgn9'],
+    date: "2026-12-06 22:55", type:'update', group:'rhythm', status:'new', helpId:'rhythm-options',
+    title:'演奏画面を軽くし、オプション・曲えらび・マルチを見やすくしました',
+    seenAliases:['update-590qkq','update-xj0buk','update-1w61u6e','update-1sqqlrg','update-tta7ku','update-nyexze','update-s2gfs','update-s8ptfz','update-1vqrgn9','update-1tvz4hu'],
     items:[
+      '■マルチの部屋と曲えらびの上のボタンを見やすくしました',
+      'マルチの上のボタンが、絵文字だけでなく「スコア」「設定」「誘う」「チャット」と字で分かるようになりました。',
+      '演奏中のみんなのスコアや観戦・ルーム解放は、入っているとボタンの玉が灯る形になりました。',
+      '「このメンバーで始める」「準備完了」「次へ」などは、押すと沈む金のボタンになりました。',
+      '曲えらびの上のビートP獲得期間の帯が1行にまとまり、小さい画面でも周回の倍率と終わりの時刻が見えるようになりました。',
       '■モンヒロビートのオプションを見やすくしました',
       '項目が1列に並び、名前の下に「何が変わるか」の一言が出るようになりました。画質・描く回数などは、選んでいる物が何をするかも出ます。',
       '入れる/切る項目は、項目そのものを押して切り替えます。ランプが灯っていれば入っています。詳しい説明は右の「?」で開きます。',
