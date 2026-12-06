@@ -89,7 +89,7 @@ check('極限チャレンジの入口から開いたときは極限だけ並べ�
 // ★ここを mode だけで決めると、チャレンジのまま極限タブを押したとき
 //   normalizeBattleDifficulty が GOD を Normal へ落とし、通常の記録を見せてしまう
 check('極限のタブは極限のランキングキーを引く',
-  has("const keyOf = (diff) => rankingDifficultyKey(isExtremeDifficultyId(diff)")
+  has("const scoreRankingKeyFor = (mode, diff) => rankingDifficultyKey(isExtremeDifficultyId(diff)")
     && has("? rankingDifficultyForMode(EXTREME_MODE.id, diff)"));
 check('タブの描画は1か所にまとめる', has('data-score-ranking-tabs'));
 check('極限のタブはその段階の色で出す', has('style={extremeTab?{background'));
