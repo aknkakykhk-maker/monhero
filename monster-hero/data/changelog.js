@@ -148,10 +148,13 @@ const CHANGELOG = [
   // 束1 ミッション・ギフトボックス・プロフィール・イベント回想の見た目(2026-12-06 台帳 r1206-004)。報酬・受け取り・保存は変えていない
   // 束8 イベント(聖夜の名探偵・レイド)とモンサクの奥の見た目(2026-12-06 台帳 r1206-011)。同じ日の見た目の直しはこの1件にまとめる。物語・数字は変えていない
   {
-    date: "2026-12-06 09:46", type:'update', group:'ui', status:'new',
+    date: "2026-12-06 16:45", type:'update', group:'ui', status:'new',
     title:'設定・ヘルプ・イベントなどの画面を見やすくしました',
-    seenAliases:['update-1qpwyra','update-wk3kbs','update-17ct627','update-1byz3bz','update-1f8eamd','update-uexnp7','update-t196k4','update-i3p272','update-1ahy2yc','update-10huo18'],
+    seenAliases:['update-tr4i7j','update-1qpwyra','update-wk3kbs','update-17ct627','update-1byz3bz','update-1f8eamd','update-uexnp7','update-t196k4','update-i3p272','update-1ahy2yc','update-10huo18'],
     items:[
+      '■画面にエラーが出たとき、伝えやすくなりました',
+      'エラーの画面で、エラーの文と起きた場所・時刻を、見出しのすぐ下に出すようにしました。',
+      'もし出たときは、その画面を撮って送ってもらえると、原因を早く探せます。',
       '■イベントとモンサクの画面を見やすくしました',
       '『聖夜の名探偵』の小さかった字を大きくし、「事件簿を開く」を押すと沈む板の形にしました。',
       'レイドの挑戦ボタンを、バトル・モンヒロビート・バトルカードの絵が付いた同じ形の板にそろえました。選んでいるボスは大きく出ます。',
