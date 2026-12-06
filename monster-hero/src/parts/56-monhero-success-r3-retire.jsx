@@ -78,6 +78,7 @@ function MsxR3Retire({ run, setRun, onPause, debug, SUC }) {
   const [ptWarn, setPtWarn] = useState(''); // 刻み(使うポイントの合計)では足りないときの知らせ(Issue #6807 UI-1。育成中の能力画面と同じ)
   const [pick, setPick] = useState({}); // アシスト能力 { id: 段 }
   const [atab, setAtab] = useState(null); // アシストの場面のタブ(第2版・7つ)
+  const [asel, setAsel] = useState(null); // アシストの升で選んで、上の大きな札に出している1つ(r1206-014 案A)
   const [fxDone, setFxDone] = useState(false);
   useSuccessScene('retire');
   const [sure, setSure] = useState(false);
@@ -329,6 +330,75 @@ function MsxR3Retire({ run, setRun, onPause, debug, SUC }) {
     </>);
     return <MsxR3Frame run={run} back="" onBack={() => { setRun(null); onPause(); }} right={right} body={body} foot={<div className="v-ft r3-done-ft"><button type="button" onClick={() => setShowBox(true)} data-msx-r3-done-box>マスモンボックス</button><button type="button" className="go" onClick={() => { setRun(null); onPause(); }} data-msx-r3-home>モンサクルームへ ▶</button></div>}/>;
   }
+  // ---- 第3版の見た目(2026-12-06 r1206-014 社長「多すぎて分かりにくい」→ 案A): 色で分けた4つのタブ + 3列の升。押した1つを上の大きな札に出し、そこで −/＋。
+  //   上にポイントの帯(使った分を能力ごとの色で区切る)と取った物の枠(8種類)。取れる物・値段・上限・保存の形は今のまま(tap・auto・decide は同じ)
+  if (V3) {
+    const G = MSX_R3_AP_GROUPS;
+    const gOf = (a) => (G.find((g) => g.scenes.includes(a && a.scene)) || G[0]);
+    const scIdx = (k) => { const i = (AT.SCENES || []).findIndex((sc) => sc.key === k); return i < 0 ? 99 : i; };
+    const scName = (k) => ((AT.SCENES || []).find((sc) => sc.key === k) || {}).name || '';
+    const ids = Object.keys(A);
+    const groups = G.filter((g) => ids.some((id) => gOf(A[id]).key === g.key));
+    const gk = groups.some((g) => g.key === atab) ? atab : (groups[0] ? groups[0].key : G[0].key);
+    const gIds = ids.filter((id) => gOf(A[id]).key === gk).map((id, i) => [id, i]).sort((x, y) => (scIdx(A[x[0]].scene) - scIdx(A[y[0]].scene)) || (x[1] - y[1])).map((x) => x[0]);
+    const gScenes = new Set(gIds.map((id) => A[id].scene)).size;
+    const selId = asel && A[asel] ? asel : (gIds.find((id) => pick[id]) || gIds[0]);
+    const sa = selId ? A[selId] : null; const sg = sa ? gOf(sa) : G[0];
+    const sn = sa ? (pick[selId] || 0) : 0;
+    const sdim = !!sa && !sn && kinds >= maxKinds;
+    const canUp = !!sa && sn < sa.max && left >= sa.pt && !sdim;
+    const picked = Object.entries(pick).filter(([id]) => A[id]);
+    const gStyle = (g) => ({ '--c': g.c, '--cd': g.cd });
+    const apBody = (<div className="ap" data-msx-r3-ap>
+      <div className="ap-l">
+        <div className="ap-pt">
+          <div className="row"><span className="lb">アシストポイント</span><b className="n">{left}<small> / {points}</small></b><span className="r">総合力 {msxFmt(ev.power)} から<br/>あまりは なくなる</span></div>
+          <div className="stack">{picked.map(([id, n]) => <i key={id} style={{ width: `${Math.min(100, (A[id].cost[n - 1] || 0) / Math.max(1, points) * 100)}%`, background: gOf(A[id]).c }}/>)}</div>
+          <div className="slots" data-msx-r3-slots>{Array.from({ length: maxKinds }, (_, i) => {
+            const e = picked[i]; if (!e) return <span key={i} className="slot"/>;
+            return <span key={i} className={`slot on${e[0] === selId ? ' sel' : ''}`} style={gStyle(gOf(A[e[0]]))} title={A[e[0]].name}>{cardIconNode(A[e[0]].icon, 18)}<i>{e[1]}</i></span>;
+          })}</div>
+        </div>
+        {sa ? <div className={`ap-big${sn ? ' got' : ''}${sdim ? ' dim' : ''}`} style={gStyle(sg)} data-msx-r3-big={selId}>
+          <span className="ic">{cardIconNode(sa.icon, 28)}</span>
+          <div className="hd"><b className="nm">{sa.name}</b><small>{scName(sa.scene)}</small></div>
+          <div className="ex">{sa.ex[Math.max(0, (sn || 1) - 1)]}</div>
+          <div className="ctl">
+            <PlateButton thin className="ap-pm" disabled={!sn} onClick={() => tap(selId, sn - 1)} data-msx-r3-minus={selId} aria-label="へらす">−</PlateButton>
+            <div className="now"><small>いま</small><b>{sn ? AT.valueText(selId, sn) : '—'}</b></div>
+            <div className="gauge" onClick={(ev2) => { const r = ev2.currentTarget.getBoundingClientRect(); const n = Math.max(1, Math.round((ev2.clientX - r.left) / Math.max(1, r.width) * sa.max)); tap(selId, n); }}>
+              <i style={{ width: `${sn / sa.max * 100}%` }}/>{sa.max <= 25 ? Array.from({ length: sa.max - 1 }, (_, j) => <s key={j} style={{ left: `${(j + 1) / sa.max * 100}%` }}/>) : null}</div>
+            <PlateButton tone="orange" className="ap-pm" disabled={!canUp} onClick={() => tap(selId, sn + 1)} data-msx-r3-plus={selId} aria-label="ふやす">＋</PlateButton>
+          </div>
+          <div className="cost"><span>1目盛り <b>{sa.pt}pt</b>{sa.max > 1 ? `・最大 ${AT.valueText(selId, sa.max)}` : ''}</span><span>{sdim ? `${maxKinds}種類まで` : <>使った <b>{sn ? sa.cost[sn - 1] : 0}pt</b></>}</span></div>
+        </div> : null}
+        {res && res.full ? <div className="v-card" style={{ borderColor: '#f87171' }}><div className="sub"><b style={{ color: '#fca5a5' }}>マスモンボックスがいっぱい</b>({res.box ? `${res.box.mons.length} / ${res.box.cap}体` : ''})。お別れで1体あけてから、もう1度「これで決める」を押してください。育成はこのまま残しておきます</div>
+          <button type="button" className="msx-btn sub" onClick={() => setShowBox(true)}>マスモンボックスを見る</button></div> : null}
+        {res && !res.ok && !res.full ? <div className="msx-note">保存できませんでした。もう1度押してください{res.why === 'beat' || res.why === 'clear' ? '(マスモンボックスへの保存は済んでいます。二重には入りません)' : ''}</div> : null}
+        {sure ? <div className="msx-note ap-sure" data-msx-r3-sure>決めたあとは変えられない。もう1度押すと決まる</div> : null}
+      </div>
+      <div className="ap-r">
+        <div className="ap-tabs" data-msx-r3-scenes>{groups.map((g) => {
+          const n = ids.filter((id) => gOf(A[id]).key === g.key).length;
+          const k = picked.filter(([id]) => gOf(A[id]).key === g.key).length;
+          return <button type="button" key={g.key} className={`ap-tab${g.key === gk ? ' on' : ''}`} style={gStyle(g)} onClick={() => { setAtab(g.key); setAsel(null); }} data-msx-r3-scene={g.key}><b>{g.name}</b><small>{k ? `取った ${k}` : `${n}こ`}</small></button>;
+        })}</div>
+        <div className="ap-tiles" style={gStyle(G.find((g) => g.key === gk) || G[0])} data-msx-r3-tiles>
+          {gIds.map((id, i) => {
+            const a = A[id]; const n = pick[id] || 0; const head = gScenes > 1 && (i === 0 || A[gIds[i - 1]].scene !== a.scene);
+            return (<React.Fragment key={id}>{head ? <div className="ap-sc">{scName(a.scene)}</div> : null}
+              <button type="button" className={`ap-tile${id === selId ? ' on' : ''}${n ? ' got' : ''}${!n && kinds >= maxKinds ? ' dim' : ''}`} onClick={() => setAsel(id)} data-msx-r3-assist={id}>
+                <span className="ic">{cardIconNode(a.icon, 22)}</span><span className="nm">{msxR3ApName(a.name)}</span><span className="p">{n ? AT.valueText(id, n) : `${a.pt}pt`}</span>{n ? <i className="pip">{n}</i> : null}</button></React.Fragment>);
+          })}
+          {/* 効く長さ(育-195)。升の下の1行 */}
+          <div className="ap-when" data-msx-r3-assist-when>取ったアシストは、このモンスターを<b>編成に入れた育成のあいだずっと</b>効く</div>
+        </div>
+      </div>
+    </div>);
+    const apFoot = <div className="v-ft ap-ft"><PlateButton thin onClick={auto} data-msx-r3-auto>おまかせ</PlateButton><PlateButton thin onClick={() => { setPick({}); setSure(false); }}>やり直す</PlateButton>
+      <PlateButton tone="orange" disabled={busy} onClick={decide} data-msx-r3-decide>{sure ? '本当に決める ▶' : 'これで決める ▶'}</PlateButton></div>;
+    return <MsxR3Frame run={run} back="戻る" onBack={() => setStep('e1')} right="" body={apBody} foot={apFoot}/>;
+  }
   const body = (<>
     <div className="v-pt"><div className="n">アシストポイント<b>{left}<small style={{ fontSize: 11, color: '#cbd5e1' }}> / {points}</small></b></div>
       <div className="r">総合力 {msxFmt(ev.power)} から {points}ポイント<br/>あまりは なくなる<div className="bar p"><i style={{ width: `${Math.min(100, cost / Math.max(1, points) * 100)}%` }}/></div></div></div>
@@ -378,3 +448,14 @@ function MsxR3({ kind, run, setRun, v, ev, ctx, bondLv, debug, onBack, onPause, 
   if (kind === 'shugyo') return <MsxR3Shugyo run={run} setRun={setRun} v={v} ev={ev} onBack={onBack} onPause={onPause}/>;
   return null;
 }
+
+// ---- アシスト能力を取る画面の色の組と、升の名前の折れ所(2026-12-06 r1206-014 案A) ----
+// 効く場面(表の SCENES の10こ)を色つきの4つにまとめる。知らない場面はトレーニングへ
+const MSX_R3_AP_GROUPS = Object.freeze([
+  { key: 'train', name: 'トレーニング', scenes: ['train', 'stat', 'aid'], c: '#fb923c', cd: '#3d2410' },
+  { key: 'team', name: '編成', scenes: ['team', 'start'], c: '#f472b6', cd: '#3d1530' },
+  { key: 'care', name: '体調・修行', scenes: ['care', 'shugyo', 'event'], c: '#34d399', cd: '#0d3326' },
+  { key: 'cup', name: '大会', scenes: ['cup', 'battle'], c: '#60a5fa', cd: '#122a4d' },
+]);
+// 升の名前は「アップ」「ダウン」「ボーナス」の前と「トレーニング」の後ろでだけ折る(「アッ/プ」と言葉の途中で折れないように)
+const msxR3ApName = (name) => String(name || '').replace(/(アップ|ダウン|ボーナス)/g, '\u0001$1').replace(/(トレーニング)(?=.)/g, '$1\u0001').split('\u0001').filter(Boolean).reduce((acc, part, i) => (i ? [...acc, <wbr key={i}/>, part] : [part]), []);
