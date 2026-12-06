@@ -732,12 +732,14 @@ const CardRecordScreen = ({ db = CARD_BATTLE_DATA, save, foes = [], levelLabel =
   const weekNow = cardWeekKeyJst(Date.now());
   const today = cardTodayJst();
   const dex = cardDexCounts(db, save.collection);
-  const small = 'mt-1 text-[10px] font-bold leading-snug text-slate-500';
+  // 2026-12-06 束5: 字の段を 11/13/20 に寄せた(10px・12px をやめた)。札の見出しは 11px の注・本文 13px
+  const small = 'mt-1 text-[11px] font-bold leading-snug text-slate-400';
+  const head = 'text-[11px] font-bold text-slate-400';
   const cell = (label, v, u, key) => (
-    <div key={key || label} className="min-w-0 rounded-xl bg-black/30 px-1 py-1.5"><small className="block text-[10px] font-bold text-slate-400" style={JA_LABEL_STYLE}>{jaWrap(label)}</small><b className="text-[16px] font-black text-amber-200">{v}</b><small className="text-[10px] font-bold text-slate-400">{u}</small></div>
+    <div key={key || label} className="min-w-0 rounded-xl bg-black/30 px-1 py-1.5"><small className="block text-[11px] font-bold text-slate-400" style={JA_LABEL_STYLE}>{jaWrap(label)}</small><b className="text-[20px] font-black text-amber-200 tabular-nums">{v}</b><small className="text-[11px] font-bold text-slate-400">{u}</small></div>
   );
   const row = (label, value, key) => (
-    <div key={key || label} className="flex items-start justify-between gap-2 border-t border-white/10 py-1 text-[12px] font-bold first:border-t-0"><span className="shrink-0 text-slate-300">{label}</span><span className="min-w-0 text-right text-slate-100" style={JA_WRAP_STYLE}>{value}</span></div>
+    <div key={key || label} className="flex items-start justify-between gap-2 border-t border-white/10 py-1.5 text-[13px] font-bold first:border-t-0"><span className="shrink-0 text-slate-300">{label}</span><span className="min-w-0 text-right text-slate-100" style={JA_WRAP_STYLE}>{value}</span></div>
   );
   const nameOf = (no) => ((cardOf(db, no) || cardMonsterOf(db, no) || {}).name) || no;
   const deckTop = Object.entries(d.decks).sort((a, b) => b[1].n - a[1].n)[0] || null;
@@ -754,21 +756,19 @@ const CardRecordScreen = ({ db = CARD_BATTLE_DATA, save, foes = [], levelLabel =
   return (
     <div data-mh-screen data-card-record-view className={SCREEN_SHELL_CLASS}>
       <ScreenHead title="記録" accent="text-amber-200" onBack={onBack} note="MFバトルカード"/>
-      <div role="tablist" aria-label="記録の種類" className="grid grid-cols-3 gap-1.5 pb-2">
+      {/* タブは ScreenTabs と同じ形(高さ 44px・選んだタブは単色の金。束5) */}
+      <div role="tablist" aria-label="記録の種類" className="grid shrink-0 grid-cols-3 gap-2 pb-2">
         {CARD_RECORD_TABS.map((t) => (
           <button key={t.id} type="button" role="tab" aria-selected={tab === t.id} data-card-record-tab={t.id} onClick={() => { Audio_.fgSe.tap(); setTab(t.id); }}
-            className={`min-h-[40px] rounded-xl border text-[12px] font-black ${tab === t.id ? 'border-amber-300 bg-amber-500/25 text-amber-50' : 'border-white/10 bg-slate-900/80 text-slate-300'}`}>{t.label}</button>
+            className={`mh-tab min-h-[44px] rounded-xl px-1 text-[13px] font-black ${tab === t.id ? '' : 'border border-white/10 bg-slate-900 text-slate-400'}`}
+            style={tab === t.id ? { background: SCREEN_TAB_ACTIVE_FALLBACK, color: 'var(--mh-on-gold, #211a0c)' } : undefined}>{t.label}</button>
         ))}
       </div>
       {/* 横画面だけ: 一覧の外(タブの下)は左の列に積まれる。左が見出しとタブだけで空かないよう、過去の対戦の入口と成績の要約を置く
           (2026-10-27 ツナグくんの見回り・部長ソランドくん OK)。縦では出さない(一覧の高さを減らさない。入口は一覧の先頭にある) */}
       <div data-card-record-side className="mb-2 hidden shrink-0 space-y-2 landscape:block">
         {onOpenReplays && (
-          <button type="button" data-card-replays-open-side onClick={() => { Audio_.fgSe.tap(); onOpenReplays(); }}
-            className="mh-button mh-button-secondary flex min-h-[44px] w-full items-center justify-between rounded-2xl border border-sky-300/40 bg-slate-800 px-3 text-left">
-            <span><b className="block text-[13px] font-black text-sky-100">▶ 過去の対戦</b><small className="block text-[10px] font-bold text-slate-400">遊んだ試合を、初めから見返せます</small></span>
-            <span className="text-[18px] text-slate-400">›</span>
-          </button>
+          <PlateButton thin wide data-card-replays-open-side onClick={() => { Audio_.fgSe.tap(); onOpenReplays(); }}>過去の対戦を見る</PlateButton>
         )}
         <div className={`${SCREEN_PANEL_CLASS} grid grid-cols-2 gap-1.5 text-center`}>
           {cell('フリー対戦', `${rec.cpu.win}勝 ${rec.cpu.lose + rec.cpu.surrender}敗`, '', 'side-cpu')}
@@ -780,41 +780,36 @@ const CardRecordScreen = ({ db = CARD_BATTLE_DATA, save, foes = [], levelLabel =
       <div className={`${SCREEN_LIST_CLASS} space-y-2 pb-4`}>
         {tab === 'all' && (<>
           {onOpenReplays && (
-            <button type="button" data-card-replays-open onClick={() => { Audio_.fgSe.tap(); onOpenReplays(); }}
-              className="mh-button mh-button-secondary flex min-h-[48px] w-full items-center justify-between rounded-2xl border border-sky-300/40 bg-slate-800 px-3 text-left landscape:hidden">
-              <span><b className="block text-[14px] font-black text-sky-100">▶ 過去の対戦</b><small className="block text-[11px] font-bold text-slate-400">遊んだ試合を、初めから見返せます</small></span>
-              <span className="text-[18px] text-slate-400">›</span>
-            </button>
+            <PlateButton thin wide data-card-replays-open className="landscape:hidden" onClick={() => { Audio_.fgSe.tap(); onOpenReplays(); }}>過去の対戦を見る</PlateButton>
           )}
           {/* 投了は負けに数える(カゲあつくんの確認)。保存の形(cpu.lose と cpu.surrender を別に持つ)はそのまま、見せるときに足す */}
           <div className={SCREEN_PANEL_CLASS}>
-            <div className="text-[12px] font-bold text-slate-400">フリー対戦</div>
-            <div data-card-record className="text-[16px] font-black text-white">{rec.cpu.win}勝 {rec.cpu.lose + rec.cpu.surrender}敗{rec.cpu.surrender ? `(うち投了${rec.cpu.surrender})` : ''}</div>
-            <table data-card-record-levels className="mt-2 w-full text-[12px] font-bold">
-              <thead><tr className="text-slate-400"><th className="py-1 text-left font-bold">難易度</th><th className="py-1 text-right font-bold">勝ち</th><th className="py-1 text-right font-bold">負け</th></tr></thead>
+            <div className={head}>フリー対戦</div>
+            <div data-card-record className="text-[20px] font-black text-white tabular-nums">{rec.cpu.win}勝 {rec.cpu.lose + rec.cpu.surrender}敗{rec.cpu.surrender ? `(うち投了${rec.cpu.surrender})` : ''}</div>
+            <table data-card-record-levels className="mt-2 w-full text-[13px] font-bold">
+              <thead><tr className="text-[11px] text-slate-400"><th className="py-1 text-left font-bold">難易度</th><th className="py-1 text-right font-bold">勝ち</th><th className="py-1 text-right font-bold">負け</th></tr></thead>
               <tbody>{CARD_LEVEL_ORDER.map((lv) => <tr key={lv} className="border-t border-white/10"><td className="py-1 text-slate-200">{levelLabel[lv] || lv}</td><td className="py-1 text-right text-amber-200">{rec.byLevel.win[lv]}</td><td className="py-1 text-right text-slate-300">{rec.byLevel.lose[lv]}</td></tr>)}</tbody>
             </table>
             {/* 難易度別は 2026-10-24 から数えている。それより前から遊んでいて、合計と合わない人にだけ断る(はじめての人には出さない) */}
             {CARD_LEVEL_ORDER.reduce((a, lv) => a + rec.byLevel.win[lv] + rec.byLevel.lose[lv], 0) !== rec.cpu.win + rec.cpu.lose + rec.cpu.surrender && <p data-card-record-levels-note className={small} style={JA_LABEL_STYLE}>{jaWrap('難易度別の数は、この表ができてからのぶんです')}</p>}
           </div>
           <div data-card-record-wins className={SCREEN_PANEL_CLASS}>
-            <div className="text-[12px] font-bold text-slate-400">勝ち方(フリー対戦)</div>
+            <div className={head}>勝ち方(フリー対戦)</div>
             <div className="mt-1 grid grid-cols-3 gap-1.5 text-center">
-              {cell('勝つまでの平均', winAvg === null ? '—' : winAvg, 'ターン')}
+              {cell('平均の勝ち', winAvg === null ? '—' : winAvg, 'ターン')}
               {cell('1番早い勝ち', d.wins.fastest || '—', d.wins.fastest ? 'ターン目' : '')}
               {cell('今日の勝ち', d.day.key === today ? d.day.win : 0, '勝')}
             </div>
-            <p className={small} style={JA_WRAP_STYLE}>{jaWrap('「ターン」は自分のターンの数です。この記録ができてからのぶんです')}</p>
+            <p className={small} style={JA_WRAP_STYLE}>{jaWrap('「ターン」は自分のターンの数です')}</p>
           </div>
           <div data-card-record-often className={SCREEN_PANEL_CLASS}>
-            <div className="text-[12px] font-bold text-slate-400">よく使う(フリー対戦)</div>
+            <div className={head}>よく使う(フリー対戦)</div>
             {row('デッキ', deckTop ? `${deckTop[1].name || 'デッキ'}(${deckTop[1].n}戦)` : 'まだありません', 'deck')}
             {row('モンスター', monTop.length ? monTop.map(([no, n]) => `${nameOf(no)}(${n}戦)`).join('・') : 'まだありません', 'mon')}
             {row('技', moveTop.length ? moveTop.map(([no, n]) => `${nameOf(no)}(${n}回)`).join('・') : 'まだありません', 'move')}
-            <p className={small} style={JA_WRAP_STYLE}>{jaWrap('この記録ができてからのぶんです')}</p>
           </div>
           <div className={SCREEN_PANEL_CLASS}>
-            <div className="text-[12px] font-bold text-slate-400">ランキングの記録</div>
+            <div className={head}>ランキングの記録</div>
             <div className="mt-1 grid grid-cols-3 gap-1.5 text-center">
               {cell('今週の勝ち', CARD_LEVEL_ORDER.reduce((a, lv) => a + (r.week.key === weekNow ? r.week.wins[lv] : 0), 0), '勝')}
               {cell('いまの連勝', r.streak.now, '連勝')}
@@ -823,15 +818,15 @@ const CardRecordScreen = ({ db = CARD_BATTLE_DATA, save, foes = [], levelLabel =
             <p className={small} style={JA_WRAP_STYLE}>{jaWrap('ランキングに数えるのは、フリー対戦の勝ちと連勝です')}</p>
           </div>
           <div data-card-record-other className={SCREEN_PANEL_CLASS}>
-            <div className="text-[12px] font-bold text-slate-400">ほか</div>
+            <div className={head}>ほか</div>
             {row('カード図鑑', `${dex.count} / ${dex.total} 種類`, 'dex')}
             {row('クイック周回(MFバトルカードから)', `${d.quick}周`, 'quick')}
-            <p className={small} style={JA_WRAP_STYLE}>{jaWrap('クイック周回の数は、この記録ができてからのぶんです')}</p>
+            <p className={small} style={JA_WRAP_STYLE}>{jaWrap('勝ち方・よく使う・クイック周回は、この記録ができてからのぶんです')}</p>
           </div>
         </>)}
         {tab === 'foe' && (
           <div data-card-record-foes className={SCREEN_PANEL_CLASS}>
-            <div className="text-[12px] font-bold text-slate-400">助手ごとの勝ち負け</div>
+            <div className={head}>助手ごとの勝ち負け</div>
             {foeList.map((a) => {
               const f = d.foes[a.id] || cardRecFoe(null);
               const played = f.win + f.lose + f.surrender;
@@ -850,7 +845,7 @@ const CardRecordScreen = ({ db = CARD_BATTLE_DATA, save, foes = [], levelLabel =
                       {row('いまの連勝', `${f.now}連勝`, 'now')}
                       {row('最高の連勝', `${f.best}連勝`, 'best')}
                       {row('1番早い勝ち', f.fastest ? `${f.fastest}ターン目` : '—', 'fast')}
-                      <div className="mt-1 text-[10px] font-bold text-slate-400">難易度ごとの勝ち</div>
+                      <div className="mt-1 text-[11px] font-bold text-slate-400">難易度ごとの勝ち</div>
                       <div className="mt-0.5 grid grid-cols-5 gap-1 text-center text-[10px] font-bold">
                         {CARD_LEVEL_ORDER.map((lv) => <div key={lv} className="min-w-0 rounded-md bg-black/30 py-0.5"><span className="block truncate text-slate-400">{levelLabel[lv] || lv}</span><b className="text-[12px] text-amber-200">{f.levels[lv]}</b></div>)}
                       </div>
@@ -864,13 +859,13 @@ const CardRecordScreen = ({ db = CARD_BATTLE_DATA, save, foes = [], levelLabel =
         )}
         {tab === 'multi' && (<>
           <div data-card-record-multi className={SCREEN_PANEL_CLASS}>
-            <div className="text-[12px] font-bold text-slate-400">マルチ対戦</div>
-            <div className="text-[16px] font-black text-white">{rec.pvp.win}勝 {rec.pvp.lose}敗</div>
+            <div className={head}>マルチ対戦</div>
+            <div className="text-[20px] font-black text-white tabular-nums">{rec.pvp.win}勝 {rec.pvp.lose}敗</div>
             {row('いまの強さ', !multi ? '読み込み中…' : Number.isFinite(multi.rating) ? `${multi.rating}${multi.place ? `(${multi.place.capped ? `${multi.place.n}位より下` : `${multi.place.n}位`})` : ''}` : pvpGames ? '—' : 'まだ対戦していません', 'rating')}
             {row('1番高かった強さ', d.pvpBest ? `${d.pvpBest}` : '—', 'best')}
           </div>
           <div data-card-record-trend className={SCREEN_PANEL_CLASS}>
-            <div className="text-[12px] font-bold text-slate-400">強さの移り(最近20戦)</div>
+            <div className={head}>強さの移り(最近20戦)</div>
             {chart.length ? (<>
               <div className="mt-1.5 flex h-[56px] items-end gap-[3px]" aria-label={`${chart[0].rating.before}から${chart[chart.length - 1].rating.after}`}>
                 {chart.map((h) => {
@@ -879,17 +874,14 @@ const CardRecordScreen = ({ db = CARD_BATTLE_DATA, save, foes = [], levelLabel =
                 })}
               </div>
               <p className="mt-1 text-[11px] font-bold text-slate-300">{chart[0].rating.before} → {chart[chart.length - 1].rating.after}</p>
-            </>) : <p className="mt-1 text-[12px] font-bold text-slate-400" style={JA_WRAP_STYLE}>{jaWrap(multi ? '強さの点数が分かる試合が、まだありません' : '読み込み中…')}</p>}
+            </>) : <p className="mt-1 text-[13px] font-bold text-slate-400" style={JA_WRAP_STYLE}>{jaWrap(multi ? '強さの点数が分かる試合が、まだありません' : '読み込み中…')}</p>}
           </div>
           <div data-card-record-recent className={SCREEN_PANEL_CLASS}>
-            <div className="text-[12px] font-bold text-slate-400">最近のマルチ</div>
+            <div className={head}>最近のマルチ</div>
             {hist.length ? hist.slice(0, 3).map((h) => row(h.foe.name, `${h.outcome === 'win' ? '勝ち' : '負け'}${h.rating ? ` ${h.rating.after - h.rating.before >= 0 ? '+' : '−'}${Math.abs(h.rating.after - h.rating.before)}` : ''}`, h.match))
-              : <p className="mt-1 text-[12px] font-bold text-slate-400">{multi ? 'まだありません' : '読み込み中…'}</p>}
+              : <p className="mt-1 text-[13px] font-bold text-slate-400">{multi ? 'まだありません' : '読み込み中…'}</p>}
             {onOpenPvpHistory && (
-              <button type="button" data-card-record-pvp-history onClick={() => { Audio_.fgSe.tap(); onOpenPvpHistory(); }}
-                className="mh-button mh-button-secondary mt-2 flex min-h-[44px] w-full items-center justify-between rounded-xl border border-white/15 bg-slate-800 px-3 text-left text-[13px] font-black text-slate-100">
-                <span>マルチの履歴(相手のデッキ)</span><span className="text-slate-400">›</span>
-              </button>
+              <PlateButton thin wide data-card-record-pvp-history className="mt-2" onClick={() => { Audio_.fgSe.tap(); onOpenPvpHistory(); }}>マルチの履歴(相手のデッキ)</PlateButton>
             )}
           </div>
         </>)}
