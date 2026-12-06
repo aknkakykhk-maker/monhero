@@ -37,7 +37,7 @@ const CHANGELOG = [
   {
     date: "2026-12-06 22:55", type:'update', group:'rhythm', status:'new', helpId:'rhythm-options',
     title:'演奏画面を軽くし、オプション・曲えらび・マルチを見やすくしました',
-    seenAliases:['update-590qkq','update-xj0buk','update-1w61u6e','update-1sqqlrg','update-tta7ku','update-nyexze','update-s2gfs','update-s8ptfz','update-1vqrgn9'],
+    seenAliases:['update-590qkq','update-xj0buk','update-1w61u6e','update-1sqqlrg','update-tta7ku','update-nyexze','update-s2gfs','update-s8ptfz','update-1vqrgn9','update-1tvz4hu'],
     items:[
       '■マルチの部屋と曲えらびの上のボタンを見やすくしました',
       'マルチの上のボタンが、絵文字だけでなく「スコア」「設定」「誘う」「チャット」と字で分かるようになりました。',
