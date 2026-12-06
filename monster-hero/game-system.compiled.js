@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 788b131eeb320c63
+// source-sha256: 281af98aedd91182
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -127322,6 +127322,7 @@ const XMAS_NOVEL_SCRIPT = {
       "label": "推理の問い③",
       "score": true,
       "pass": true,
+      "narrow": ["早く鳴った鐘", "止まった懐中時計", "12年前の帳面", "ききのノート"],
       "answer": ["12年前の帳面"],
       "k": "C4-5:Q4a",
       "near": ["早く鳴った鐘"]
@@ -128334,6 +128335,7 @@ const XMAS_NOVEL_SCRIPT = {
       "label": "推理の問い④",
       "score": true,
       "pass": true,
+      "narrow": ["えるびんの写真", "ほこりのない鏡のふち", "開かずの部屋の写真", "閉まった裏口"],
       "answer": ["ほこりのない鏡のふち"],
       "k": "C5-3:Q5a",
       "near": ["えるびんの写真"]
@@ -187087,6 +187089,11 @@ html.mh-nv-open body > :not([data-xmas-novel-host]) *::before, html.mh-nv-open b
 .mh-nv-btn.tool { position: relative; flex-direction: column; gap: 1px; padding: 2px 5px; font-size: 10px; line-height: 1.05; white-space: nowrap; }
 .mh-nv-btn.tool .lbl { display: block; }
 .mh-nv-btn.tool .cnt { position: absolute; top: -5px; right: -5px; min-width: 18px; height: 18px; padding: 0 4px; border-radius: 9px; display: grid; place-items: center; font-size: 11px; color: #1a1205; background: #e8c46a; box-shadow: 0 1px 3px #000; }
+/* 突きつけの「今回の候補/全件」(r1206-019): 同じ幅の2つ。押している方が金。数は右に小さく */
+.mh-nv-present-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.mh-nv-present-tabs .mh-nv-btn { min-height: 40px; font-size: 13px; white-space: nowrap; }
+@media (max-height: 640px) { .mh-nv-present-tabs .mh-nv-btn { min-height: 34px; font-size: 12px; } .mh-nv-present-tabs { gap: 4px; } }
+.mh-nv-present-tabs .mh-nv-btn .n { margin-left: 6px; font-size: 11px; opacity: .8; font-variant-numeric: tabular-nums; }
 .mh-nv-btn:active { transform: scale(.95); }
 .mh-nv-btn.wide { min-height: 50px; width: 100%; font-size: 15px; border-radius: 12px; }
 .mh-nv-btn:disabled { opacity: .4; }
@@ -192294,6 +192301,7 @@ const XmasNovelScreen = ({
   const card = cards[0] || null;
   const setCard = c => setCards(list => c ? [...list, c] : []);
   const [sheet, setSheet] = useState(null);
+  const [presentAllQ, setPresentAllQ] = useState(null);
   const clockHereRef = useRef(false);
   useEffect(() => {
     if (!sheet || typeof sheet !== 'object' || !sheet.q) return undefined;
@@ -193735,7 +193743,14 @@ const XmasNovelScreen = ({
       if (picked) guardAnswer(q, picked.key);
     }
   }, "決定"));
-  const presentList = q && q.kind === 'present' ? xmasNovelPresentable(q, clues) : clues;
+  const presentNarrow = q && q.kind === 'present' ? xmasNovelPresentable(q, clues) : clues;
+  const presentCanSwitch = !!(q && q.kind === 'present' && presentNarrow.length < clues.length);
+  const presentAll = presentCanSwitch && (presentAllQ === q.id || guidePick !== undefined && !presentNarrow.some(c => String(c.n) === String(guidePick)));
+  const presentList = presentCanSwitch && !presentAll ? presentNarrow : clues;
+  const switchPresent = all => {
+    setPresentAllQ(all ? q.id : null);
+    if (!all && picked && !presentNarrow.some(c => c.n === picked.key)) setPick(null);
+  };
   return React.createElement("div", {
     className: "mh-nv",
     "data-xmas-novel": "read",
@@ -194418,13 +194433,36 @@ const XmasNovelScreen = ({
     className: "mh-nv-serif text-[11px] font-black text-rose-200"
   }, q.label), xmasNovelWrap(xmasNovelFill(q.x, playerName)), React.createElement("div", {
     className: "mt-1 text-[11px] text-rose-100"
-  }, presentList.length < clues.length ? `候補を${presentList.length}つに絞った。突きつける手がかりを1つ選ぼう` : '突きつける手がかりを1つ選ぼう'), q.pass && React.createElement("div", {
+  }, presentCanSwitch && !presentAll ? `候補を${presentList.length}つに絞った。突きつける手がかりを1つ選ぼう` : '突きつける手がかりを1つ選ぼう'), q.pass && React.createElement("div", {
     "data-xmas-novel-pass": true,
     className: "mh-nv-plain mt-1 text-[11px] text-rose-200"
   }, "外しても、仲間が拾って話は進む。一発で当てると成績に残る"), q.once && React.createElement("div", {
     "data-xmas-novel-once": true,
     className: "mh-nv-plain mt-1 text-[11px] font-bold text-rose-200"
-  }, "決定したら、やり直しはできません")), React.createElement("div", {
+  }, "決定したら、やり直しはできません")), presentCanSwitch && React.createElement("div", {
+    className: "mh-nv-present-tabs mt-2",
+    role: "group",
+    "aria-label": "出す手がかり",
+    "data-xmas-novel-present-tabs": true
+  }, React.createElement("button", {
+    type: "button",
+    className: "mh-nv-btn",
+    "data-xmas-novel-present-view": "narrow",
+    "data-on": !presentAll ? '' : undefined,
+    "aria-pressed": !presentAll,
+    onClick: () => switchPresent(false)
+  }, "今回の候補", React.createElement("span", {
+    className: "n"
+  }, presentNarrow.length)), React.createElement("button", {
+    type: "button",
+    className: "mh-nv-btn",
+    "data-xmas-novel-present-view": "all",
+    "data-on": presentAll ? '' : undefined,
+    "aria-pressed": presentAll,
+    onClick: () => switchPresent(true)
+  }, "全件", React.createElement("span", {
+    className: "n"
+  }, clues.length))), React.createElement("div", {
     className: "mh-nv-scroll mt-2 flex-1 space-y-2 pr-1"
   }, presentList.length ? presentList.map(c => React.createElement("div", {
     key: c.n,
@@ -353904,7 +353942,7 @@ function MonsterHeroGame() {
   };
   const pct = Math.round(bootProgress.done / Math.max(1, bootProgress.total) * 100);
   const updateNoticeMode = normalizeUpdateNoticeStyle(updateNoticeStyle);
-  const updateNoticeOnPlay = gameState === 'RHYTHM_PLAY';
+  const updateNoticeOnPlay = gameState === 'RHYTHM_PLAY' || xmasNovelOpen;
   const updateNoticeSmall = updateNoticeMode === 'MINI';
   const compactStoredDataNow = async () => {
     try {
