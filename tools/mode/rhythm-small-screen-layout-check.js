@@ -9,6 +9,7 @@
 //   ・コンボの節目の輪が、ポーズボタンにかからない。
 //     「右上」と縦持ちの「おすすめ」は輪の上側を消している(中心から上へ「輪の幅の5%」より先は描かない)ので、
 //     その位置ではコンボの中心とボタンの下端の間がそれより広いことを見る。ほかの位置は輪の半径ぶん離れていること
+const { eachPage } = require('../browser/each-page'); // 大きさ・場面ごとの回を同時に進める(待ちが重なるだけ。確かめる項目は同じ・2026-12-06 ブラウザ検査の見直し)
 const path = require('path');
 const http = require('http');
 const fs = require('fs');
@@ -65,7 +66,7 @@ const seed = (lookIntroSeen) => {
   };
   try {
     // --- 曲えらび: 案内が出ていても「決定」が見える ---
-    for (const [w, h] of [[360, 640], [320, 568], [640, 360], [740, 360], [844, 390]]) {
+    await eachPage([[360, 640], [320, 568], [640, 360], [740, 360], [844, 390]], async ([w, h]) => {
       const { page } = await openSelect(w, h, false);
       // 縦が低い画面(高さ700以下)は、案内をはじめから畳む(2026-10-07・10-09 💬で助手のひとことと上の案内をまとめて畳む)。
       // 畳んでいることを確かめてから💬で開き、開いたときも「決定」が見えてかからないことを見る
@@ -89,9 +90,9 @@ const seed = (lookIntroSeen) => {
       check(`${w}x${h} 案内が「決定」にかからない`, !r.overlap);
       if (r.event) check(`${w}x${h} イベントの帯が「決定」にかからない(横持ちは左下へ浮かせる)`, !r.event.overlap && (h > w || r.event.floated), JSON.stringify(r.event));
       await page.close();
-    }
+    });
     // --- 演奏中: コンボの節目の輪とポーズボタン ---
-    for (const [w, h] of [[390, 844], [360, 640], [320, 568], [844, 390], [640, 360]]) {
+    await eachPage([[390, 844], [360, 640], [320, 568], [844, 390], [640, 360]], async ([w, h]) => {
       const { page } = await openSelect(w, h, true);
       for (let i = 0; i < 5; i++) { if (!(await page.evaluate(() => { const x = [...document.querySelectorAll('button')].find((b) => /^確認$|受け取る|閉じる|OK|閉じる/.test((b.innerText || '').trim())); if (!x) return false; x.click(); return true; }))) break; await page.waitForTimeout(300); }
       await page.evaluate(() => document.querySelector('[data-rhythm-demo-start]').click());
@@ -122,7 +123,7 @@ const seed = (lookIntroSeen) => {
       });
       rows.forEach((r) => check(`${w}x${h} コンボ位置「${r.pos}」の節目の輪がポーズボタンにかからない`, r.ok, r.detail));
       await page.close();
-    }
+    });
   } catch (e) {
     check('最後まで確かめられた', false, String(e).slice(0, 200));
   } finally {

@@ -20,6 +20,7 @@
 //   ⑭ ランキングの「マルチ」に、その人のアイコンが出る(切れた古い値も絵に)
 //   ⑬ 助手と対戦の結果の画面に「自分 vs 助手・勝ち負け」の1行(マルチの結果は card-pvp-browser-check)
 //   ⑪ 320・375・390・横844: 自分の帯に自分のアイコン(フレーム付き)と名前が出る・名前が切れない・手札にかからない
+const { eachPage } = require('../browser/each-page'); // 大きさ・場面ごとの回を同時に進める(待ちが重なるだけ。確かめる項目は同じ・2026-12-06 ブラウザ検査の見直し)
 const http = require('http');
 const path = require('path');
 const fs = require('fs');
@@ -167,7 +168,7 @@ const base = { sp: 'golem', hand: ['026', '100', '100', '100', '100'], discard: 
       check('① 横 844×390: 始まりのまとめが右の手札にかからず、左の盤の中に出る', r && r.sum[1] <= r.handLeft && r.sum[1] <= r.fieldRight + 1 && r.sum[3] <= r.bottom, JSON.stringify(r));
       await page.close();
     }
-    for (const [w, h] of [[320, 568], [390, 844]]) {
+    await eachPage([[320, 568], [390, 844]], async ([w, h]) => {
       // ② 番の帯のあいだ、記録の字が消えている
       const page = await openBattle(browser, { ...base, active: 1, mode: 'wait', viewport: { width: w, height: h } }, errors);
       // ② 帯を見張り、出ているあいだの後ろの記録の字の濃さを取る
@@ -210,9 +211,9 @@ const base = { sp: 'golem', hand: ['026', '100', '100', '100', '100'], discard: 
       await shot(page, `qa9-discard-names-${w}`);
       check(`④ ${w}×${h}: 捨て札の一覧の名前が切れずにカードの幅に収まる`, dn.length === DISCARD.length && dn.every((x) => !x.over && x.name.length >= 5), JSON.stringify(dn.filter((x) => x.over)));
       await page.close();
-    }
+    });
     // ⑧ 自分の番に手札の1枚目の技を使って、カードの大写しを出す。出ているあいだの後ろの記録の字の濃さを取る
-    for (const [w, h] of [[320, 568], [390, 844]]) {
+    await eachPage([[320, 568], [390, 844]], async ([w, h]) => {
       const page = await openBattle(browser, { ...base, active: 0, mode: 'attack', viewport: { width: w, height: h } }, errors);
       await page.waitForTimeout(600);
       if (await page.locator('[data-card-turn-summary]').count()) await page.locator('[data-card-turn-summary]').click().catch(() => {});
@@ -235,7 +236,7 @@ const base = { sp: 'golem', hand: ['026', '100', '100', '100', '100'], discard: 
         await page.waitForTimeout(100);
       }
       await page.close();
-    }
+    });
     // ⑤ オプション(320)
     {
       const page = await openBattle(browser, { ...base, stopAtTop: true, viewport: { width: 320, height: 568 } }, errors);
@@ -317,7 +318,7 @@ const base = { sp: 'golem', hand: ['026', '100', '100', '100', '100'], discard: 
       await page.close();
     }
     // ⑪ 自分の帯に、自分のアイコン(プロフィールのアイコン+フレーム)と名前が出る。名前は切れない・手札にかからない(2026-10-26 社長「バトル中とかに自分のアイコンとかも出るようにしたいね」)
-    for (const [w, h] of [[320, 568], [375, 667], [390, 844], [844, 390]]) {
+    await eachPage([[320, 568], [375, 667], [390, 844], [844, 390]], async ([w, h]) => {
       const page = await openBattle(browser, { ...base, active: 0, mode: 'attack', vs: true, viewport: { width: w, height: h } }, errors);
       await page.waitForTimeout(600);
       if (await page.locator('[data-card-turn-summary]').count()) await page.locator('[data-card-turn-summary]').click().catch(() => {});
@@ -332,10 +333,10 @@ const base = { sp: 'golem', hand: ['026', '100', '100', '100', '100'], discard: 
       await shot(page, `me-icon-${w}x${h}`);
       check(`⑪ ${w}×${h}: 自分の帯にアイコンと名前が出る・名前が切れない・手札にかからない`, r && r.icon && r.name === '検査ブリーダー' && !r.cut && !r.over && r.headH <= 32, JSON.stringify(r));
       await page.close();
-    }
+    });
     check('⑫ 対戦開始の画面(VS)の自分側に、自分のアイコンが出る(320・375・390・横844)', vsSeen.length === 4 && vsSeen.every((x) => x.endsWith(':true')), vsSeen.join(' / '));
     // ⑬ 助手と対戦の結果の画面に「自分のアイコン+名前 vs 助手の顔+名前・勝ち負け」の1行が出る(投了して見る)。320 と 390
-    for (const [w, h] of [[320, 568], [390, 844]]) {
+    await eachPage([[320, 568], [390, 844]], async ([w, h]) => {
       const page = await openBattle(browser, { ...base, active: 0, mode: 'attack', viewport: { width: w, height: h } }, errors);
       await page.waitForTimeout(400);
       await page.locator('[data-card-quit]').click();
@@ -347,7 +348,7 @@ const base = { sp: 'golem', hand: ['026', '100', '100', '100', '100'], discard: 
       await shot(page, `result-vs-${w}`);
       check(`⑬ ${w}×${h}: 助手と対戦の結果に「自分 vs 助手・勝ち負け」の1行(名前は切れない)`, r && r.icon && /検査ブリーダー/.test(r.text) && /ももすけ/.test(r.text) && /投了/.test(r.text) && !r.cut && r.right, JSON.stringify(r));
       await page.close();
-    }
+    });
     // ⑭ ランキングの「マルチ」の欄に、その人のアイコンが出る。表に残っている古い版の8文字で切れた値(本番の「sneguroc」「atsu_hap」)も絵にする
     {
       const page = await openBattle(browser, { ...base, stopAtTop: true, viewport: { width: 390, height: 844 } }, errors);

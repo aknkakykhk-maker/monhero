@@ -18,6 +18,7 @@
 //   ③' 帯がいちばん高いまま 320×568 にしても、強さのボタンが「対戦する」の帯に潜らない
 //   ⑨ 表示と保存が一致(③⑦⑧で、印が「済」の助手 = 保存で今の時間帯に1回使った助手)
 //   ⑩ 実行時エラーが無い
+const { eachPage } = require('../browser/each-page'); // 大きさ・場面ごとの回を同時に進める(待ちが重なるだけ。確かめる項目は同じ・2026-12-06 ブラウザ検査の見直し)
 const http = require('http');
 const path = require('path');
 const fs = require('fs');
@@ -324,9 +325,9 @@ const run = async (browser, mode, errors) => {
   const browser = await playwright.chromium.launch({ executablePath: '/opt/pw-browsers/chromium' });
   const errors = [];
   try {
-    for (const mode of MODES) {
+    await eachPage(MODES, async (mode) => {
       try { await run(browser, mode, errors); } catch (e) { check(`${mode.label} 最後まで触れる`, false, String(e).slice(0, 300)); }
-    }
+    });
     check('⑩ 実行時エラーが無い', errors.length === 0, errors.slice(0, 3).join(' / '));
   } finally { await browser.close(); server.close(); }
   if (failed) { console.log(`カード部屋の 1.375倍の回数(画面): NG ${failed}件`); process.exit(1); }

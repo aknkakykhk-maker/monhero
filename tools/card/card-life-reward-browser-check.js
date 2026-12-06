@@ -15,6 +15,7 @@
 //   ⑤ すぐ投了(もらえる数 0): 帯を出さない
 //   ⑥ カード部屋にだれもいないとき: 相手えらびに印も帯も出ない
 //   ⑦ 実行時エラーが無い
+const { eachPage } = require('../browser/each-page'); // 大きさ・場面ごとの回を同時に進める(待ちが重なるだけ。確かめる項目は同じ・2026-12-06 ブラウザ検査の見直し)
 const http = require('http');
 const path = require('path');
 const fs = require('fs');
@@ -266,9 +267,9 @@ const run = async (browser, mode, errors) => {
   const browser = await playwright.chromium.launch({ executablePath: '/opt/pw-browsers/chromium' });
   const errors = [];
   try {
-    for (const mode of MODES) {
+    await eachPage(MODES, async (mode) => {
       try { await run(browser, mode, errors); } catch (e) { check(`${mode.label} 最後まで触れる`, false, String(e).slice(0, 300)); }
-    }
+    });
     check('⑦ 実行時エラーが無い', errors.length === 0, errors.slice(0, 3).join(' / '));
   } finally { await browser.close(); server.close(); }
   if (failed) { console.log(`カード部屋の助手と対戦(画面): NG ${failed}件`); process.exit(1); }
