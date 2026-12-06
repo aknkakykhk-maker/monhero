@@ -167,6 +167,53 @@ const startBattle = async (s, system, mode = 'challenge') => {
   await s.dismissOverlays(6);
   return s.page.evaluate(() => !!document.querySelector('button[aria-label^="AUTO"]'));
 };
+// 対戦の終わりの画面を撮る(2026-12-06 束4)。AUTO・速さ×4で進める。
+//   until: 'wave' … 敵のライフが0になった瞬間に AUTO を切り、WAVE 1 のリザルトで止める(AUTO のままだとリザルトをすぐ進める)
+//          'reward' … そのあと「次へ」でトレーニング(強化を選ぶ画面)まで / 'champion' … AUTO のまま最後まで(最終リザルト)
+const DEBUG_SHOT = async (s) => { if (process.env.WIN_WAVE_DEBUG_SHOT) { try { await s.page.screenshot({ path: `${process.env.WIN_WAVE_DEBUG_SHOT}-${Date.now()}.png` }); } catch (e) {} } };
+const autoRun = (until) => async (s) => {
+  if (!(await startBattle(s, 'systemClassic'))) { await DEBUG_SHOT(s); return false; }
+  await s.page.evaluate((stopAtWave) => {
+    const sp = document.querySelector('[data-battle-controls] button');
+    for (let i = 0; i < 3 && sp && !sp.disabled; i++) sp.click();
+    const a = document.querySelector('button[aria-label^="AUTO"]');
+    if (a && !a.disabled) a.click();
+    if (stopAtWave) {
+      const t = setInterval(() => {
+        const bar = document.querySelector('[data-enemy-bar]');
+        if (!bar || !/(^|\s)0\s*\/\s*[\d,]+/.test(bar.textContent || '')) return;
+        const b = document.querySelector('button[aria-label^="AUTO"]');
+        if (b && b.getAttribute('aria-pressed') === 'true') b.click();
+        clearInterval(t);
+      }, 30);
+    }
+  }, until !== 'champion');
+  const mark = until === 'champion' ? '[data-champion-screen]' : '[data-wave-result]';
+  let ok = false;
+  for (let i = 0; i < 300 && !ok; i++) { ok = await s.page.evaluate((m) => !!document.querySelector(m), mark); if (!ok) await s.wait(1000); }
+  if (!ok) { await DEBUG_SHOT(s); return false; }
+  await s.wait(until === 'champion' ? 4000 : 1500);
+  if (until !== 'reward') return true;
+  await s.page.evaluate(() => { const b = [...document.querySelectorAll('[data-wave-result] button')].pop(); if (b && !b.disabled) b.click(); });
+  await s.wait(2000);
+  await s.dismissOverlays(4);
+  return true;
+};
+// あきらめる(設定の窓 → あきらめる → はい)。ゲームオーバーと同じ部品の画面
+const giveUp = async (s) => {
+  if (!(await startBattle(s, 'systemClassic'))) return false;
+  await s.page.evaluate(() => document.querySelector('[data-battle-menu-button]')?.click());
+  await s.wait(800);
+  const clickWord = (re) => s.page.evaluate((src) => { const r = new RegExp(src); const b = [...document.querySelectorAll('button')].reverse().find((x) => !x.disabled && x.getClientRects().length && r.test(x.innerText.replace(/\s+/g, ' ').trim())); if (b) b.click(); return !!b; }, re.source);
+  if (!(await clickWord(/あきらめる/))) { await DEBUG_SHOT(s); return false; }
+  await s.wait(800);
+  await DEBUG_SHOT(s);
+  await clickWord(/^(降参する|はい)$/);
+  await s.wait(2500);
+  const ok = await s.page.evaluate(() => !!document.querySelector('.mh-game-over-screen'));
+  if (!ok) await DEBUG_SHOT(s);
+  return ok;
+};
 // タクティクスプロの編成(上の枠へ入れる → 勇者モンを選ぶ → 置き場所・アシストカード)を、playbot の tactics.js と同じ順で押して対戦まで進む
 const startTactics = async (s) => {
   if (!(await battleSystem('systemTactics')(s)) || !(await pickMode('tacticsPro')(s)) || !(await pickDifficulty(s))) return false;
@@ -354,6 +401,10 @@ const SCENES = [
   { id: 'battle-ranking', area: 'カードバトル', name: 'ランキング', go: then(homeBtn('モンヒロバトル'), [/ランキング$/]) },
   { id: 'battle-hero', area: 'カードバトル', name: '勇者モンを選ぶ', go: heroSelect },
   { id: 'battle-play', area: 'カードバトル', name: 'クラシックの対戦中', go: (s) => startBattle(s, 'systemClassic') },
+  { id: 'battle-wave-result', area: 'カードバトル', name: 'WAVE のリザルト', group: 'battle-extra', go: autoRun('wave') },
+  { id: 'battle-reward-pick', area: 'カードバトル', name: 'WAVE のあとのトレーニング(強化を選ぶ)', group: 'battle-extra', go: autoRun('reward') },
+  { id: 'battle-champion', area: 'カードバトル', name: '最終リザルト(CHAMPION)', group: 'battle-extra', go: autoRun('champion') },
+  { id: 'battle-gave-up', area: 'カードバトル', name: 'あきらめたとき(ゲームオーバーと同じ部品)', group: 'battle-extra', go: giveUp },
   { id: 'battle-play-quick', area: 'カードバトル', name: 'クイックの対戦中', go: (s) => startBattle(s, 'systemQuick') },
   // ---- タクティクス ----
   { id: 'tactics-mode', area: 'タクティクス', name: 'タクティクス(モード選択)', go: battleSystem('systemTactics') },
