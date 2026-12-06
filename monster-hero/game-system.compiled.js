@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 4785885e6527cb74
+// source-sha256: 4dee1eee2280f7fb
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -17737,6 +17737,7 @@ const changelogRowsOfTab = tab => {
   return _changelogRowsByTab.get(key);
 };
 const CHANGELOG_ALL_IDS = new Set(CHANGELOG_ENTRIES.map(entry => entry.id));
+const changelogItemHeading = x => typeof x === 'string' && x.charAt(0) === '■' && x.length > 1 ? x.slice(1) : null;
 const CHANGELOG_ID_OF_ALIAS = new Map();
 CHANGELOG_ENTRIES.forEach(entry => (Array.isArray(entry.seenAliases) ? entry.seenAliases : []).forEach(alias => {
   if (typeof alias === 'string' && alias && !CHANGELOG_ALL_IDS.has(alias) && !CHANGELOG_ID_OF_ALIAS.has(alias)) CHANGELOG_ID_OF_ALIAS.set(alias, entry.id);
@@ -354121,7 +354122,16 @@ function MonsterHeroGame() {
       }, "▶ 予告動画"), React.createElement(ChangelogVideo, {
         src: c.video,
         poster: typeof c.videoPoster === 'string' ? c.videoPoster : undefined
-      })), (c.items || []).map((x, j) => React.createElement("p", {
+      })), (c.items || []).map((x, j) => changelogItemHeading(x) ? React.createElement("p", {
+        key: j,
+        "data-changelog-subhead": true,
+        style: {
+          fontWeight: 900,
+          fontSize: '0.92em',
+          color: '#fcd34d',
+          margin: j ? '10px 0 2px' : '2px 0 2px'
+        }
+      }, changelogItemHeading(x)) : React.createElement("p", {
         key: j
       }, "・", typeof x === 'string' && typeof XmasNovelWrap === 'function' ? React.createElement(XmasNovelWrap, {
         text: x
