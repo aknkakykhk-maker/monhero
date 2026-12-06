@@ -91,10 +91,13 @@ const run = async (browser, port, vw, vh, device) => {
     const box = document.querySelector('.v-aidbox'); if (!box) return null;
     const top = box.getBoundingClientRect().top - box.scrollTop;
     const at = (sel) => { const e = box.querySelector(sel); return e ? Math.round(e.getBoundingClientRect().top - top) : null; };
+    // 「助手の効き」の欄は助手ごとに字数が違う(あつは朝の積み重ね・あつ流の文が長い)ので、その高さの差は引いて、組み合わせの位置を比べる
+    const effEl = [...box.querySelectorAll(':scope > .v-kv')].find((k) => /^助手の効き/.test((k.innerText || '').trim()));
+    const effH = effEl ? Math.round(effEl.getBoundingClientRect().height) : 0;
     const heads = [...box.querySelectorAll(':scope > .v-kv > b, :scope > .v-kv .v-aidsum-h > b')].map((b) => b.innerText.trim());
     const tags = [...box.querySelectorAll('[data-msx-train-combo] .v-ctag')].map((t) => { const i = t.querySelector('.v-ci').getBoundingClientRect(); const n = t.querySelector('.v-cn').getBoundingClientRect(); return { d: Math.abs((i.top + i.height / 2) - (n.top + n.height / 2)), w: Math.round(t.getBoundingClientRect().width), x: Math.round(t.getBoundingClientRect().left) }; });
     const fs = (sel) => { const e = box.querySelector(sel); return e ? getComputedStyle(e).fontSize : null; };
-    return { scroll: box.scrollTop, sc: at('.v-sc-aid'), sum: at('.v-aidsum'), combo: at('[data-msx-train-combo]'), scH: Math.round(box.querySelector('.v-sc-aid').getBoundingClientRect().height), heads, iconGap: Math.max(...tags.map((t) => t.d)), cols: [0, 1, 2].map((c) => [...new Set(tags.filter((_, j) => j % 3 === c).map((t) => t.x))].length), font: [fs('.v-sclead'), fs('.v-kvsub'), fs('.v-aidv')].join('/') };
+    return { scroll: box.scrollTop, sc: at('.v-sc-aid'), sum: at('.v-aidsum'), combo: at('[data-msx-train-combo]') - effH, scH: Math.round(box.querySelector('.v-sc-aid').getBoundingClientRect().height), heads, iconGap: Math.max(...tags.map((t) => t.d)), cols: [0, 1, 2].map((c) => [...new Set(tags.filter((_, j) => j % 3 === c).map((t) => t.x))].length), font: [fs('.v-sclead'), fs('.v-kvsub'), fs('.v-aidv')].join('/') };
   });
   const got = {};
   for (const [id, name] of AIDS) {
