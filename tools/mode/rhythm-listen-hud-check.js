@@ -20,7 +20,8 @@ for (const sel of ['[data-rhythm-hud-right]', '[data-rhythm-pace]', '[data-rhyth
 ok(/\[data-rhythm-hud-left\]>:not\(\[data-rhythm-hud-songline\]\)\{display:none!important\}/.test(css), '左上はスコアの行を詰めて、曲名の行(ジャケット)だけ残す');
 ok(/settings\.comboDisplay===false/.test(src), 'コンボ数はふつうの設定(comboDisplay)で切れる');
 ok(/settings\.judgmentTextDisplay\?last:''/.test(src), '判定の文字はふつうの設定(judgmentTextDisplay)で切れる');
-ok(/data-rhythm-hud-art[^>]*className=\{listenLook\?"h-16 w-16[^"]*landscape:h-14 landscape:w-14"/.test(src), '鑑賞中はジャケットを大きくする(縦 64px・横 56px)');
+// 2026-12-06 案B(台帳 r1205-070 追記3): 演奏中の左上からジャケットを外し、ジャケットは聞くだけの画面(listenLook)のときだけ出す形になった
+ok(/\{listenLook&&<div data-rhythm-hud-songline[^>]*>\{hudArtSrc&&<img data-rhythm-hud-art[^>]*className="h-16 w-16[^"]*landscape:h-14 landscape:w-14"/.test(src), '鑑賞中はジャケットを大きくする(縦 64px・横 56px)');
 ok(/settings\.hudSongFade===false\|\|listenLook\)\{setHudSongDim\(false\)/.test(src), '鑑賞中は曲名とジャケットを薄くしない');
 // 鑑賞の画面の「判定・コンボ」入/切(2026-11-23 r1119-151 追記 社長「鑑賞の画面でワンタップで変えられるように」)
 ok(/const RHYTHM_LISTEN_HUD_KEY='mh_rhythm_listen_hud_v1';/.test(src), '入/切は新しいキー mh_rhythm_listen_hud_v1 に覚える');
