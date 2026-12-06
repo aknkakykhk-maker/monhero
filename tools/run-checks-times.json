@@ -969,7 +969,7 @@
   "ui/screen-parts-check.js": 0.3,
   "ui/story-zone-rotation-check.js": 21.7,
   "ui/time-of-day-check.js": 0.1,
-  "ui/time-of-day-clock-browser-check.js": 27,
+  "ui/time-of-day-clock-browser-check.js": 37,
   "ui/ui-kanji-check.js": 4,
   "undefined-reference-check.js": 15.2,
   "update-notice-check.js": 0.2,
