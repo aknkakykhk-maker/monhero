@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: 286bc4941358870a
+// generated-sha256: 9bac50ade9675961
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -11658,6 +11658,9 @@ const CHANGELOG_ALL_IDS = new Set(CHANGELOG_ENTRIES.map(entry => entry.id));
 //   書き直す前に読んだ人の既読(mh_changelog_seen_ids_*)に前の印が残っていれば、今の印を読んだことにする。
 //   読み替えるだけで、保存のキー・形は変えない。既読が戻る方向だけ(読んだ物が NEW に戻らない)。
 //   これから書き直すときも、前の印をここへ足す(tools/changelog/changelog-id-stable-check.js が見張る・--fix で足せる)
+// 本文の行が「■」で始まるときは、まとめた項目の中の見出し(元の項目の題)。見出しの字を返す(ほかは null)
+//   (2026-12-06 r1206-024 社長「似たジャンルはまとめたとこに書いたほうがいい」。同じ日・同じジャンルの項目を1件にまとめ、元の題を見出しに残す)
+const changelogItemHeading = (x) => (typeof x === 'string' && x.charAt(0) === '■' && x.length > 1 ? x.slice(1) : null);
 const CHANGELOG_ID_OF_ALIAS = new Map();
 CHANGELOG_ENTRIES.forEach(entry => (Array.isArray(entry.seenAliases) ? entry.seenAliases : []).forEach(alias => {
   if (typeof alias === 'string' && alias && !CHANGELOG_ALL_IDS.has(alias) && !CHANGELOG_ID_OF_ALIAS.has(alias)) CHANGELOG_ID_OF_ALIAS.set(alias, entry.id);
@@ -129027,18 +129030,22 @@ function MonsucRankLineageSheet({ lineages, tab, lineage, q, setQ, onPick, onClo
   const allShown = match(['全て', '全モンスター']);
   const shown = lineages.filter((l) => match([`${monsucRankLineageName(l)}系`, monsucRankLineageName(l)]));
   const allSel = tab === 'all';
-  return <PickerSheet title="血統を選ぶ" note="血統は 種類のまとまりです。選ぶと、その場で切り替わります" accent="border-amber-400"
+  // 同じ字だけの行が並ぶので、行の頭にその血統の顔(図鑑と同じ lineageIconUrl)を置く。説明は1行(束8 r1206-011・ui-rules §0b-1・6)
+  const iconOf = (l) => (typeof lineageIconUrl === 'function' && typeof MONSTER_LINEAGES !== 'undefined' && MONSTER_LINEAGES && MONSTER_LINEAGES[l] ? lineageIconUrl({ id: l, ...MONSTER_LINEAGES[l] }) : null);
+  return <PickerSheet title="血統を選ぶ" note="血統は 種類のまとまりです" accent="border-amber-400"
     search={q} onSearch={setQ} searchPlaceholder="血統を名前で探す" onClose={onClose} dataPicker="monsuc-rank-lineage">
     <div className="flex flex-col gap-1.5">
       {allShown && <button type="button" onClick={() => onPick(null)} aria-pressed={allSel}
-        className={`relative flex items-center gap-2 min-h-[48px] rounded-xl border px-3 text-left active:scale-95 ${allSel ? 'border-amber-400 bg-amber-950/60' : 'border-slate-700 bg-slate-950/40'}`}>
+        className={`relative flex items-center gap-2 min-h-[48px] rounded-xl px-3 text-left active:translate-y-[1px] ${allSel ? 'border-2 border-[#fde047] bg-amber-950/60' : 'border border-slate-700 bg-slate-950/40'}`}>
+        <span className="h-9 w-9 shrink-0" aria-hidden="true" />
         <span className="min-w-0 flex-1"><span className="block truncate text-[13px] font-black text-white">全て</span><span className="block text-[10px] font-bold text-slate-400">全モンスター</span></span>
         {allSel && <PickerCheckMark />}
       </button>}
       {shown.map((l) => {
         const sel = tab === 'lineage' && lineage === l;
         return <button key={l} type="button" onClick={() => onPick(l)} aria-pressed={sel}
-          className={`relative flex items-center gap-2 min-h-[48px] rounded-xl border px-3 text-left active:scale-95 ${sel ? 'border-amber-400 bg-amber-950/60' : 'border-slate-700 bg-slate-950/40'}`}>
+          className={`relative flex items-center gap-2 min-h-[48px] rounded-xl px-3 text-left active:translate-y-[1px] ${sel ? 'border-2 border-[#fde047] bg-amber-950/60' : 'border border-slate-700 bg-slate-950/40'}`}>
+          <span className="flex h-9 w-9 shrink-0 items-center justify-center">{iconOf(l) ? <img src={iconOf(l)} alt="" className="h-9 w-9 object-contain" loading="lazy" /> : null}</span>
           <span className="min-w-0 flex-1 truncate text-[13px] font-black text-white">{monsucRankLineageName(l)}系</span>
           {sel && <PickerCheckMark />}
         </button>;
@@ -145120,6 +145127,22 @@ const CardPvpVoidDialog = ({ onExit }) => (
     </div>
   </div>
 );
+// 使うデッキのカード3枚(2026-12-06 束5: 入口・部屋の下が大きく空いていたので、カードの絵を主役にして埋める。見た目だけ)
+const CardPvpDeckStrip = ({ deck, label, rating = null, className = '' }) => {
+  if (!deck) return null;
+  return (
+    <div data-card-pvp-deck-strip className={`${SCREEN_PANEL_CLASS} ${className}`}>
+      <div className="flex items-baseline gap-2">
+        <p className="shrink-0 text-[11px] font-bold text-slate-400">{label}</p>
+        <p className="min-w-0 flex-1 truncate text-[13px] font-black text-white">{deck.name || 'デッキ'}</p>
+        {rating && <p className="shrink-0 text-[13px] font-black text-sky-200 tabular-nums">強さ {rating.rating}</p>}
+      </div>
+      <div className="mt-2 grid grid-cols-3 gap-2">
+        {(deck.monsters || []).map((no, i) => { const m = cardMonsterOf(CARD_BATTLE_DATA, no); return <img key={`${no}-${i}`} src={CARD_IMG(m ? m.img : no)} alt={m ? m.name : no} className="aspect-[5/7] w-full rounded-lg object-cover"/>; })}
+      </div>
+    </div>
+  );
+};
 const CardPvpLobby = ({ meIcon = null, meFrame = null, deck, deckIssues = [], onStart, onBack, onStepAway = null, onPickDeck = null, onReward, assistant = null, point = null, onAssistant = null, rankSend = false, onOpenReplay = null, replayHas = null }) => {
   const [room, setRoom] = useState(() => CARD_PVP.get());
   const [code, setCode] = useState('');
@@ -145388,8 +145411,9 @@ const CardPvpLobby = ({ meIcon = null, meFrame = null, deck, deckIssues = [], on
           {room.notice && <p data-card-pvp-notice-text className="rounded-xl border border-amber-300/40 bg-amber-500/10 p-2 text-[13px] font-bold text-amber-100" style={JA_WRAP_STYLE}>{jaWrap(room.notice)}</p>}
           {/* いま「だれとでも」で相手を待っている人(2026-10-27 社長「マルチで誰かが募集してたりしたらここで見れるようにして」案A)。
               合言葉の部屋・フレンドの部屋はこの一覧に流れない。押すと、その人の部屋に入って始まる(始まらなければ入口へ戻る) */}
-          <div data-card-pvp-seekers={seekerList.length} className="rounded-2xl border border-sky-300/40 bg-sky-500/10 p-2">
-            <p className="mb-1 px-1 text-[13px] font-black text-sky-100">{seekerList.length ? `いま相手を待っている人 ${seekerList.length}人` : 'いまは、待っている人はいません'}</p>
+          <div data-card-pvp-seekers={seekerList.length} className={SCREEN_PANEL_CLASS}>
+            <p className="text-[13px] font-black text-white">{seekerList.length ? `いま相手を待っている人 ${seekerList.length}人` : 'いまは、待っている人はいません'}</p>
+            {seekerList.length === 0 && <p className="mt-0.5 text-[11px] font-bold text-slate-400" style={JA_LABEL_STYLE}>{jaWrap('「だれとでも」で待つと、ここに名前が出ます')}</p>}
             {seekerList.length > 0 && (<>
               <ul className="space-y-1">
                 {seekerList.slice(0, 8).map((x) => (
@@ -145399,21 +145423,29 @@ const CardPvpLobby = ({ meIcon = null, meFrame = null, deck, deckIssues = [], on
                       <b className="block truncate text-[14px] font-black text-white">{x.name}</b>
                       <small className="block text-[11px] font-bold text-slate-400 tabular-nums">{x.rt !== null ? `強さ ${x.rt}・` : ''}待って {x.waitSec}秒</small>
                     </span>
-                    <button type="button" data-card-pvp-seeker-pick={x.id} disabled={!ready || !profileReady} className="mh-button mh-button-primary min-h-[40px] shrink-0 rounded-lg px-3 text-[12px] font-black disabled:opacity-50"
-                      onClick={() => { Audio_.fgSe.tap(); go({ kind: 'pick', code: x.code }); }}>対戦する</button>
+                    <PlateButton thin data-card-pvp-seeker-pick={x.id} disabled={!ready || !profileReady} className="shrink-0"
+                      onClick={() => { Audio_.fgSe.tap(); go({ kind: 'pick', code: x.code }); }}>対戦する</PlateButton>
                   </li>
                 ))}
               </ul>
               <p className="mt-1 px-1 text-[11px] font-bold text-slate-400" style={JA_WRAP_STYLE}>{jaWrap('押すと、その人の部屋に入って対戦が始まります')}</p>
             </>)}
           </div>
-          <button type="button" data-card-pvp-free disabled={!ready || !profileReady} className={`${btn} mh-button-primary`} onClick={() => { Audio_.fgSe.tap(); go({ kind: 'free' }); }}>だれとでも(自分も待つ)</button>
-          <button type="button" data-card-pvp-create disabled={!ready || !profileReady} className={`${btn} border border-sky-300/40 bg-slate-900 text-sky-100`} onClick={() => { Audio_.fgSe.tap(); go({ kind: 'create' }); }}>合言葉で部屋を作る</button>
-          {/* フレンドを招待(2026-10-26 社長「マルチ対戦でフレンド招待もいれて」): 相手を選ぶと部屋を作り、合言葉が出たところで招待を送る。相手が来たら始まる */}
-          <button type="button" data-card-pvp-invite-open disabled={!ready || !profileReady || !roster} className={`${btn} border border-emerald-300/40 bg-slate-900 text-emerald-100`}
-            onClick={() => { Audio_.fgSe.tap(); setInviteOpen((v) => !v); if (selfBid) void cardPvpRoster(selfBid).then((list) => setRoster(Array.isArray(list) ? list : [])); }}>{inviteOpen ? 'フレンドの招待を閉じる' : 'フレンドを招待'}</button>
+          {/* 主はだれとでもの1つ(厚い金の板)。ほかの4つは薄い板を2列に(2026-12-06 束5: 同じ形の全幅の帯が6本並んでいた)。開いている物は板がへこんだまま */}
+          <PlateButton wide data-card-pvp-free disabled={!ready || !profileReady} gain="自分も待つ" onClick={() => { Audio_.fgSe.tap(); go({ kind: 'free' }); }}>だれとでも</PlateButton>
+          <div className="grid grid-cols-2 gap-2">
+            <PlateButton thin data-card-pvp-create disabled={!ready || !profileReady} onClick={() => { Audio_.fgSe.tap(); go({ kind: 'create' }); }}>合言葉の部屋</PlateButton>
+            {/* フレンドを招待(2026-10-26 社長「マルチ対戦でフレンド招待もいれて」): 相手を選ぶと部屋を作り、合言葉が出たところで招待を送る。相手が来たら始まる */}
+            <PlateButton thin data-card-pvp-invite-open disabled={!ready || !profileReady || !roster} aria-pressed={inviteOpen} className={inviteOpen ? 'is-down' : ''}
+              onClick={() => { Audio_.fgSe.tap(); setInviteOpen((v) => !v); setWatchOpen(false); if (selfBid) void cardPvpRoster(selfBid).then((list) => setRoster(Array.isArray(list) ? list : [])); }}>フレンド招待</PlateButton>
+            {/* 観戦(2026-10-27 社長「マルチの観戦機能」→「だれの対戦でも見られる」)。フレンドの対戦を先に並べる。デッキが無くても見られる */}
+            <PlateButton thin data-card-watch-open aria-pressed={watchOpen} className={watchOpen ? 'is-down' : ''}
+              onClick={() => { Audio_.fgSe.tap(); setWatchOpen((v) => !v); setInviteOpen(false); if (selfBid) void cardPvpRoster(selfBid).then((list) => setRoster(Array.isArray(list) ? list : [])); }}>観戦する</PlateButton>
+            {/* マルチの履歴と相手のデッキ(92-card-pvp-history.jsx・2026-10-27 社長) */}
+            {typeof CardPvpHistory === 'function' && <PlateButton thin data-card-pvp-history-open onClick={() => { Audio_.fgSe.tap(); setHistoryOpen(true); }}>マルチの履歴</PlateButton>}
+          </div>
           {inviteOpen && roster && (
-            <div data-card-pvp-invite-pick className="rounded-2xl border border-emerald-300/40 bg-emerald-500/5 p-2">
+            <div data-card-pvp-invite-pick className={SCREEN_PANEL_CLASS}>
               {roster.length === 0
                 ? <p className="p-2 text-[13px] font-bold text-slate-300" style={JA_WRAP_STYLE}>{jaWrap('まだフレンドがいません。HOME左上のプロフィールの「フレンド」から、フレンドコードで申請できます')}</p>
                 : <ul data-card-pvp-roster className="max-h-[40vh] space-y-1 overflow-y-auto">
@@ -145421,12 +145453,12 @@ const CardPvpLobby = ({ meIcon = null, meFrame = null, deck, deckIssues = [], on
                     <li key={f.otherId} data-card-pvp-roster-row className="flex items-center gap-2 rounded-xl bg-black/30 px-2 py-1.5">
                       <span className="min-w-0 flex-1"><span className="block truncate text-[13px] font-bold text-white">{f.userName}</span>
                         {typeof FriendPresenceTag === 'function' && <FriendPresenceTag info={presence[f.otherId]}/>}</span>
-                      <button type="button" data-card-pvp-invite-to={f.otherId} disabled={!ready || !profileReady} className="mh-button mh-button-primary min-h-[40px] rounded-lg px-3 text-[12px] font-black disabled:opacity-50"
-                        onClick={() => { Audio_.fgSe.tap(); go({ kind: 'invite', to: f.otherId }); }}>招待する</button>
+                      <PlateButton thin data-card-pvp-invite-to={f.otherId} disabled={!ready || !profileReady} className="shrink-0"
+                        onClick={() => { Audio_.fgSe.tap(); go({ kind: 'invite', to: f.otherId }); }}>招待する</PlateButton>
                     </li>
                   ))}
                 </ul>}
-              <p className="mt-1 px-1 text-[11px] font-bold text-slate-400" style={JA_WRAP_STYLE}>{jaWrap('選ぶと部屋を作って招待を送ります。招待は3分のあいだ届きます')}</p>
+              <p className="mt-1 px-1 text-[11px] font-bold text-slate-400" style={JA_WRAP_STYLE}>{jaWrap('選ぶと部屋を作り、招待を3分届けます')}</p>
             </div>
           )}
           {invites.some((x) => !cardPvpInviteDismissed.has(cardPvpInviteKey(x))) && (
@@ -145443,21 +145475,18 @@ const CardPvpLobby = ({ meIcon = null, meFrame = null, deck, deckIssues = [], on
               ))}
             </div>
           )}
-          {/* 観戦(2026-10-27 社長「マルチの観戦機能」→「だれの対戦でも見られる」)。フレンドの対戦を先に並べる。デッキが無くても見られる */}
-          <button type="button" data-card-watch-open className={`${btn} border border-violet-300/40 bg-slate-900 text-violet-100`}
-            onClick={() => { Audio_.fgSe.tap(); setWatchOpen((v) => !v); if (selfBid) void cardPvpRoster(selfBid).then((list) => setRoster(Array.isArray(list) ? list : [])); }}>{watchOpen ? '観戦を閉じる' : 'マルチ対戦を観戦する'}</button>
           {watchOpen && <CardPvpWatchList roster={roster || []}/>}
-          <div className="rounded-2xl border border-white/10 bg-slate-900/80 p-3">
+          <div className={SCREEN_PANEL_CLASS}>
             <p className="mb-2 text-[13px] font-bold text-slate-300">フレンドの合言葉で入る</p>
             <div className="flex gap-2">
               <input data-card-pvp-code value={code} onChange={(e) => setCode(e.target.value.toUpperCase().slice(0, 4))} maxLength={4} inputMode="text" autoCapitalize="characters" placeholder="K7Q3"
                 className="min-h-[48px] w-0 flex-1 rounded-xl border border-white/20 bg-black/40 px-3 text-center text-[22px] font-black tracking-[.3em] text-white"/>
-              <button type="button" data-card-pvp-join disabled={!ready || !profileReady || !rhythmMultiNormalizeCode(code)} className="mh-button mh-button-primary min-h-[48px] rounded-xl px-4 font-black disabled:opacity-40"
-                onClick={() => { Audio_.fgSe.tap(); go({ kind: 'join', code }); }}>入る</button>
+              <PlateButton thin data-card-pvp-join disabled={!ready || !profileReady || !rhythmMultiNormalizeCode(code)} className="shrink-0" style={{ minHeight: 48 }}
+                onClick={() => { Audio_.fgSe.tap(); go({ kind: 'join', code }); }}>入る</PlateButton>
             </div>
           </div>
-          {/* マルチの履歴と相手のデッキ(92-card-pvp-history.jsx・2026-10-27 社長) */}
-          {typeof CardPvpHistory === 'function' && <button type="button" data-card-pvp-history-open className={`${btn} border border-white/15 bg-slate-900 text-slate-100`} onClick={() => { Audio_.fgSe.tap(); setHistoryOpen(true); }}>📜 マルチの履歴</button>}
+          {/* 縦画面だけ: 前に使ったデッキ(横画面は左の列に出している) */}
+          <CardPvpDeckStrip deck={deck} label="前に使ったデッキ" rating={myRating} className="landscape:hidden"/>
         </>)}
         {(room.phase === 'connecting' || room.phase === 'waiting') && room.mode === 'free' && (
           <div data-card-pvp-seek className="rounded-2xl border border-sky-300/40 bg-sky-500/10 p-4 text-center">
@@ -145468,22 +145497,26 @@ const CardPvpLobby = ({ meIcon = null, meFrame = null, deck, deckIssues = [], on
           </div>
         )}
         {(room.phase === 'connecting' || room.phase === 'waiting') && room.mode !== 'free' && (
-          <div className="rounded-2xl border border-sky-300/40 bg-sky-500/10 p-4 text-center">
-            <p className="text-[13px] font-bold text-sky-100">合言葉</p>
+          <>
+          <div className={`${SCREEN_PANEL_CLASS} text-center`}>
+            <p className="text-[11px] font-bold text-slate-400">合言葉</p>
             <p data-card-pvp-room className="my-1 text-[40px] font-black tracking-[.3em] text-white">{room.code}</p>
+            <p className="mb-2 text-[13px] font-bold text-slate-200" style={JA_LABEL_STYLE}>{room.phase === 'connecting' ? 'つないでいます…' : room.foe ? (room.foe.aw ? `${room.foe.name}さんが部屋に戻るのを待っています…` : `${room.foe.name}さんが来ました。始めます…`) : room.guest ? '部屋に入っています…' : 'この合言葉をフレンドに伝えて、待っています…'}</p>
             {room.phase === 'waiting' && !room.foe && !room.guest && (
-              <button type="button" data-card-pvp-share className={`${btn} mb-1 border border-sky-300/50 bg-sky-800 text-white`} onClick={() => { Audio_.fgSe.tap(); void shareRoomLink(); }}>{linkShared ? 'コピーした!' : 'リンクをフレンドに送る'}</button>
+              <PlateButton wide data-card-pvp-share onClick={() => { Audio_.fgSe.tap(); void shareRoomLink(); }}>{linkShared ? 'コピーした!' : 'リンクをフレンドに送る'}</PlateButton>
             )}
-            <p className="text-[13px] font-bold text-slate-200">{room.phase === 'connecting' ? 'つないでいます…' : room.foe ? (room.foe.aw ? `${room.foe.name}さんが部屋に戻るのを待っています…` : `${room.foe.name}さんが来ました。始めます…`) : room.guest ? '部屋に入っています…' : 'この合言葉をフレンドに伝えて、待っています…'}</p>
             {/* 自分の部屋は、開いたままほかの画面へ出られる(2026-10-30 ソランド・ビートの #4204 と同じ案A)。相手が来たら上の帯(CardMultiAwayBar)で知らせる */}
             {room.phase === 'waiting' && !room.foe && !room.guest && onStepAway && (<>
-              <p data-card-pvp-away-note className="mt-2 text-[11px] font-bold text-sky-100/80" style={JA_WRAP_STYLE}>{jaWrap('ほかの画面へ行っても、部屋はそのまま待てます。「部屋を出る」を押すと、送った招待は取り消されます')}</p>
-              <button type="button" data-card-pvp-step-away className={`${btn} mt-2 border border-cyan-300/40 bg-cyan-800 text-white`} style={JA_WRAP_STYLE} onClick={() => { Audio_.fgSe.tap(); CARD_WATCH.leave(); onStepAway(); }}>{jaWrap('部屋はそのままで、ほかの画面へ')}</button>
+              <div className="mt-2 grid grid-cols-2 gap-2">
+                <PlateButton thin data-card-pvp-step-away onClick={() => { Audio_.fgSe.tap(); CARD_WATCH.leave(); onStepAway(); }}>ほかの画面へ</PlateButton>
+                {roster && roster.length > 0 && <PlateButton thin data-card-pvp-invite aria-pressed={inviteOpen} className={inviteOpen ? 'is-down' : ''} onClick={() => { Audio_.fgSe.tap(); setInviteOpen((v) => !v); }}>フレンド招待</PlateButton>}
+              </div>
+              <p data-card-pvp-away-note className="mt-1 text-[11px] font-bold text-slate-400" style={JA_LABEL_STYLE}>{jaWrap('ほかの画面へ行っても、部屋は開いたままです')}</p>
             </>)}
             {/* フレンドから招待(区切り4): 承認済みのフレンドの名簿から選ぶ。フレンドがいない・表が無いときは出さない */}
             {room.phase === 'waiting' && !room.foe && roster && roster.length > 0 && (
-              <div className="mt-3 text-left">
-                <button type="button" data-card-pvp-invite className={`${btn} border border-emerald-300/40 bg-slate-900 text-emerald-100`} onClick={() => { Audio_.fgSe.tap(); setInviteOpen((v) => !v); }}>フレンドを招待する</button>
+              <div className="mt-2 text-left">
+                {!(!room.guest && onStepAway) && <PlateButton thin wide data-card-pvp-invite aria-pressed={inviteOpen} className={inviteOpen ? 'is-down' : ''} onClick={() => { Audio_.fgSe.tap(); setInviteOpen((v) => !v); }}>フレンド招待</PlateButton>}
                 {inviteOpen && (
                   <ul data-card-pvp-roster className="mt-2 max-h-[40vh] space-y-1 overflow-y-auto">
                     {/* 入口の名簿と同じく、相手の様子(ログイン中・いまの場所・最後に来た時刻)を出し、ログイン中の人を上に並べる(2026-10-30 ソランド) */}
@@ -145499,8 +145532,8 @@ const CardPvpLobby = ({ meIcon = null, meFrame = null, deck, deckIssues = [], on
                           return (<>
                             {label && <span data-card-pvp-invite-state={state} className={`shrink-0 text-[11px] font-bold tabular-nums ${state === 'live' ? 'text-emerald-200' : 'text-amber-200'}`}>{label}</span>}
                             {state !== 'live' && (
-                              <button type="button" data-card-pvp-invite-to={f.otherId} className="mh-button mh-button-primary min-h-[36px] rounded-lg px-3 text-[12px] font-black disabled:opacity-50"
-                                onClick={() => { Audio_.fgSe.tap(); void sendInvite(f.otherId, room.code); }}>{state ? 'もう1度' : '招待する'}</button>
+                              <PlateButton thin data-card-pvp-invite-to={f.otherId} className="shrink-0"
+                                onClick={() => { Audio_.fgSe.tap(); void sendInvite(f.otherId, room.code); }}>{state ? 'もう1度' : '招待する'}</PlateButton>
                             )}
                           </>);
                         })()}
@@ -145511,13 +145544,16 @@ const CardPvpLobby = ({ meIcon = null, meFrame = null, deck, deckIssues = [], on
               </div>
             )}
           </div>
+          {/* 下が大きく空いていたので、使うデッキのカードを出す(2026-12-06 束5) */}
+          <CardPvpDeckStrip deck={deck} label="使うデッキ"/>
+          </>
         )}
         {room.phase === 'error' && <p className="rounded-xl border border-rose-300/40 bg-rose-500/10 p-3 text-[13px] font-bold text-rose-100">{room.error}</p>}
         {room.broken && <p className="rounded-xl border border-rose-300/40 bg-rose-500/10 p-3 text-[13px] font-bold text-rose-100">{room.broken}</p>}
       </div>
       {room.phase !== 'idle' && (
         <div className={SCREEN_FOOTER_CLASS}>
-          <button type="button" data-card-pvp-leave className={`${btn} border border-white/15 bg-slate-900 text-slate-100`} onClick={() => { Audio_.fgSe.tap(); if (room.cup) { back(); return; } CARD_PVP.leave(); }}>部屋を出る</button>
+          <PlateButton thin wide data-card-pvp-leave onClick={() => { Audio_.fgSe.tap(); if (room.cup) { back(); return; } CARD_PVP.leave(); }}>部屋を出る</PlateButton>
         </div>
       )}
     </div>
@@ -171979,7 +172015,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
                         <figcaption style={{fontWeight:900,margin:'0 0 4px'}}>▶ 予告動画</figcaption>
                         <ChangelogVideo src={c.video} poster={typeof c.videoPoster==='string'?c.videoPoster:undefined}/>
                       </figure>}
-                      {/* 本文は文節の切れ目だけで折る(2026-11-27 r1126-078・社長「文字の崩れ」) */}{(c.items||[]).map((x,j)=><p key={j}>・{typeof x==='string'&&typeof XmasNovelWrap==='function'?<XmasNovelWrap text={x}/>:x}</p>)}
+                      {/* 本文は文節の切れ目だけで折る(2026-11-27 r1126-078・社長「文字の崩れ」) */}{/* 「■」で始まる行は、まとめた項目の中の見出し(元の項目の題)。・を付けず太字で出す(2026-12-06 r1206-024) */}{(c.items||[]).map((x,j)=>changelogItemHeading(x)?<p key={j} data-changelog-subhead style={{fontWeight:900,fontSize:'0.92em',color:'#fcd34d',margin:j?'10px 0 2px':'2px 0 2px'}}>{changelogItemHeading(x)}</p>:<p key={j}>・{typeof x==='string'&&typeof XmasNovelWrap==='function'?<XmasNovelWrap text={x}/>:x}</p>)}
                       {/* 本文の下に並べる見本の絵(2026-09-28・ユーザー提案「こんな感じに染色イメージを出したりしたらどう？」)。
                           gallery:[{ caption, image }] と書いたときだけ、見出しと絵を順に出す。
                           読めなかった絵は黙って消す(上の image と同じ)。助手の告知には出さない(告知は image の1枚だけ) */}
