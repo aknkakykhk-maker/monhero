@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 97d9a076c0dd5f92
+// source-sha256: f7d94d8dd9757ab8
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -284670,6 +284670,8 @@ const MSA_DC_CSS = `
 .msa-dc.a .msa-dc-l{display:block;white-space:normal;word-break:keep-all;overflow-wrap:anywhere;line-height:1.25;letter-spacing:-.01em;font-size:10px;color:#fde68a;font-weight:900}
 .msa-dc.a .msa-dc-l.g{font-size:9.5px;color:#cbd5e1;font-weight:800}
 .msa-dc.a .msa-dc-l.g b{color:#fff}
+.msa-dc.a .msa-dc-l.g .gi{font-style:normal;white-space:nowrap}
+.msa-sub{font-size:.72em;vertical-align:.45em;line-height:0;margin-left:1px;font-weight:900}
 .msa-dc.a .msa-dc-c.ng .msa-dc-l{color:#fca5a5}
 .msa-dc.a .msa-dc-c.far{opacity:.55}
 .msa-dc-c.use{background:#fde047;color:#422006;border-color:#fde047;opacity:1}
@@ -284745,6 +284747,16 @@ const msaTechGradeTxt = (key, v) => {
   const g = msaTechGrade(key, v);
   return key === 'power' && g && g !== '−' ? g + msaTechPowerSub(v) : g;
 };
+function MsaGradeTxt({
+  k,
+  v
+}) {
+  const g = msaTechGrade(k, v);
+  const sub = k === 'power' && g && g !== '−' ? msaTechPowerSub(v) : '';
+  return React.createElement(React.Fragment, null, g || '−', sub ? React.createElement("sup", {
+    className: "msa-sub"
+  }, sub) : null);
+}
 const MSA_TECH_HABIT = Object.freeze({
   heavy: ['重撃', '威力が高いぶん当たりにくい'],
   sure: ['精密', 'よく当たる'],
@@ -284779,7 +284791,10 @@ function MsaTechGrades({
     return React.createElement("span", {
       key: k,
       className: `msa-tg-i g${g === '−' ? 'x' : g}`
-    }, label, React.createElement("b", null, msaTechGradeTxt(k, base[k]) || '−'));
+    }, label, React.createElement("b", null, React.createElement(MsaGradeTxt, {
+      k: k,
+      v: base[k]
+    })));
   }));
 }
 const msaKindIcon = t => t && t.kind === 'pow' ? '🏋️' : '📖';
@@ -284857,7 +284872,18 @@ function MsaDistCards({
       }, dist != null && !now ? Array.isArray(t.dist) && t.dist.length === 1 ? `${MSA_DC_DIST[t.dist[0]]}でのみ届く` : `届く間合い: ${(Array.isArray(t.dist) ? t.dist : []).map(x => MSA_DC_DIST[x]).join('・')}` : `命中率${Number.isFinite(hp) ? Math.round(hp) : '—'}%・\u200b消ガ${t.guts}`) : null, b ? React.createElement("span", {
         className: "msa-dc-l g",
         "data-msa-dc-l2": true
-      }, "ダメ", React.createElement("b", null, msaTechGradeTxt('power', b.power)), "・命", React.createElement("b", null, msaTechGrade('hit', b.hit)), "・", '\u200b', "ガ", React.createElement("b", null, msaTechGrade('gd', b.gd)), "・クリ", React.createElement("b", null, msaTechGrade('crit', b.crit))) : null);
+      }, React.createElement("i", {
+        className: "gi"
+      }, "ダメ", React.createElement("b", null, React.createElement(MsaGradeTxt, {
+        k: "power",
+        v: b.power
+      }))), "・", React.createElement("i", {
+        className: "gi"
+      }, "命", React.createElement("b", null, msaTechGrade('hit', b.hit))), "・", React.createElement("i", {
+        className: "gi"
+      }, "ガ", React.createElement("b", null, msaTechGrade('gd', b.gd))), "・", React.createElement("i", {
+        className: "gi"
+      }, "クリ", React.createElement("b", null, msaTechGrade('crit', b.crit)))) : null);
     }
     const mvTo = t && Number.isInteger(t.moveTo) ? t.moveTo : null;
     const kb = mvTo != null && Array.isArray(t.dist) && t.dist.length && mvTo > Math.min(...t.dist);
@@ -284907,7 +284933,10 @@ function MsaDistCards({
         className: "dmg"
       }, "ダメージ", React.createElement("b", {
         className: `g${g}`
-      }, msaTechGradeTxt('power', t.base.power)));
+      }, React.createElement(MsaGradeTxt, {
+        k: "power",
+        v: t.base.power
+      })));
     })() : null);
   }));
 }

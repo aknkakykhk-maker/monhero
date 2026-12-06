@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: 0d09ec4134e1d14a
+// generated-sha256: 4851ed0467eff7ef
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -126607,6 +126607,8 @@ const MSA_DC_CSS = `
 .msa-dc.a .msa-dc-l{display:block;white-space:normal;word-break:keep-all;overflow-wrap:anywhere;line-height:1.25;letter-spacing:-.01em;font-size:10px;color:#fde68a;font-weight:900}
 .msa-dc.a .msa-dc-l.g{font-size:9.5px;color:#cbd5e1;font-weight:800}
 .msa-dc.a .msa-dc-l.g b{color:#fff}
+.msa-dc.a .msa-dc-l.g .gi{font-style:normal;white-space:nowrap}
+.msa-sub{font-size:.72em;vertical-align:.45em;line-height:0;margin-left:1px;font-weight:900}
 .msa-dc.a .msa-dc-c.ng .msa-dc-l{color:#fca5a5}
 .msa-dc.a .msa-dc-c.far{opacity:.55}
 .msa-dc-c.use{background:#fde047;color:#422006;border-color:#fde047;opacity:1}
@@ -126668,6 +126670,11 @@ const msaTechPowerSub = (v) => {
 };
 // 画面に出す字(ダメージだけ S− S S+ の形。ほかは段の字のまま)
 const msaTechGradeTxt = (key, v) => { const g = msaTechGrade(key, v); return key === 'power' && g && g !== '−' ? g + msaTechPowerSub(v) : g; };
+// 段の字に −/+ を小さく上付きで添える(値の無い「−」と見分ける・ミハリの気づき r1206-017)
+function MsaGradeTxt({ k, v }) {
+  const g = msaTechGrade(k, v); const sub = k === 'power' && g && g !== '−' ? msaTechPowerSub(v) : '';
+  return <>{g || '−'}{sub ? <sup className="msa-sub">{sub}</sup> : null}</>;
+}
 // 技の型(r1206-017 技表の habit。tools/assistant/techs2/tech-habit.js)。[札の字, 説明]
 const MSA_TECH_HABIT = Object.freeze({ heavy: ['重撃', '威力が高いぶん当たりにくい'], sure: ['精密', 'よく当たる'], crit: ['会心', 'クリティカルが出やすい'], drain: ['削り', '相手のガッツを大きく減らす'], eco: ['省エネ', '消費ガッツが軽い'] });
 function MsaHabit({ habit, long = false }) {
@@ -126681,7 +126688,7 @@ function MsaTechGrades({ base }) {
   return (
     <span className="msa-tg" data-msa-tg><MsaHabit habit={base.habit}/>{MSA_TECH_GRADE_ROWS.map(([k, label]) => {
       const g = msaTechGrade(k, base[k]);
-      return <span key={k} className={`msa-tg-i g${g === '−' ? 'x' : g}`}>{label}<b>{msaTechGradeTxt(k, base[k]) || '−'}</b></span>;
+      return <span key={k} className={`msa-tg-i g${g === '−' ? 'x' : g}`}>{label}<b><MsaGradeTxt k={k} v={base[k]}/></b></span>;
     })}</span>
   );
 }
@@ -126718,7 +126725,7 @@ function MsaDistCards({ list, rep, dist = null, guts = null, hitAt = null, lastM
               <span className="msa-dc-h">{MSA_DC_DIST[d]}{now ? <em>いま</em> : null}{b && MSA_TECH_HABIT[b.habit] ? <span className={`msa-hb h-${b.habit}`} data-msa-dc-habit={b.habit}>{MSA_TECH_HABIT[b.habit][0]}</span> : null}<i>{at.length ? `${at.length}技` : ''}</i></span>
               {t ? <MsaTechName name={t.name}/> : <span className="msa-dc-none">使える技なし</span>}
               {t ? <span className="msa-dc-l" data-msa-dc-l1>{dist != null && !now ? (Array.isArray(t.dist) && t.dist.length === 1 ? `${MSA_DC_DIST[t.dist[0]]}でのみ届く` : `届く間合い: ${(Array.isArray(t.dist) ? t.dist : []).map((x) => MSA_DC_DIST[x]).join('・')}`) : `命中率${Number.isFinite(hp) ? Math.round(hp) : '—'}%・\u200b消ガ${t.guts}`}</span> : null}
-              {b ? <span className="msa-dc-l g" data-msa-dc-l2>ダメ<b>{msaTechGradeTxt('power', b.power)}</b>・命<b>{msaTechGrade('hit', b.hit)}</b>・{'\u200b'}ガ<b>{msaTechGrade('gd', b.gd)}</b>・クリ<b>{msaTechGrade('crit', b.crit)}</b></span> : null}
+              {b ? <span className="msa-dc-l g" data-msa-dc-l2><i className="gi">ダメ<b><MsaGradeTxt k="power" v={b.power}/></b></i>・<i className="gi">命<b>{msaTechGrade('hit', b.hit)}</b></i>・<i className="gi">ガ<b>{msaTechGrade('gd', b.gd)}</b></i>・<i className="gi">クリ<b>{msaTechGrade('crit', b.crit)}</b></i></span> : null}
             </button>
           );
         }
@@ -126738,7 +126745,7 @@ function MsaDistCards({ list, rep, dist = null, guts = null, hitAt = null, lastM
               return <small className="p" data-msa-dc-hit={dir || undefined} title={dir ? 'ガッツが多いほど命中が上がります' : undefined}>{v != null ? `命中${v}%` : '命中 —'}{dir ? <span className={`hd ${dir}`}>{dir === "up" ? "▲" : "▼"}</span> : null}</small>;
             })() : null}
             {t && dataSide !== 'B' ? <small className="gu">ガッツ−{t.guts}</small> : null}
-            {t && t.base && dataSide !== 'B' ? (() => { const g = msaTechGrade('power', t.base.power); return <small className="dmg">ダメージ<b className={`g${g}`}>{msaTechGradeTxt('power', t.base.power)}</b></small>; })() : null}
+            {t && t.base && dataSide !== 'B' ? (() => { const g = msaTechGrade('power', t.base.power); return <small className="dmg">ダメージ<b className={`g${g}`}><MsaGradeTxt k="power" v={t.base.power}/></b></small>; })() : null}
           </button>
         );
       })}
