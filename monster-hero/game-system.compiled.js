@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: ce40d018cd7383b8
+// source-sha256: 97d9a076c0dd5f92
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -356998,8 +356998,9 @@ function MonsterHeroGame() {
     }
     setGameState('BATTLE_SCORE_RANKING');
   };
-  const openModeScoreRanking = (mode, diff, backTo) => {
+  const openModeScoreRanking = (mode, rawDiff, backTo) => {
     if (!modeHasRanking(mode)) return;
+    const diff = scoreRankingViewDiffFor(mode, rawDiff);
     addAssistantBond('ranking');
     setScoreRankingMode(mode);
     setScoreRankingBack(backTo);
@@ -357007,6 +357008,16 @@ function MonsterHeroGame() {
     loadRankings(rankingDifficultyForMode(mode, diff));
     setGameState('BATTLE_SCORE_RANKING');
   };
+  const scoreRankingKeyFor = (mode, diff) => rankingDifficultyKey(isExtremeDifficultyId(diff) && !isTacticsMode(mode) ? rankingDifficultyForMode(EXTREME_MODE.id, diff) : rankingDifficultyForMode(mode, diff));
+  const scoreRankingKeyOrNull = (mode, diff) => {
+    if (isTacticsMode(mode) && !TACTICS_DIFFICULTY_IDS.includes(diff)) return null;
+    try {
+      return scoreRankingKeyFor(mode, diff);
+    } catch {
+      return null;
+    }
+  };
+  const scoreRankingViewDiffFor = (mode, diff) => scoreRankingKeyOrNull(mode, diff) ? diff : BATTLE_DEFAULT_DIFFICULTY;
   const rankingRetryButton = onRetry => React.createElement(ScreenEmpty, {
     emoji: "📡",
     lines: ['ランキングを読み込めませんでした', '通信を確かめて、もう1度読み込んでください'],
@@ -357038,10 +357049,10 @@ function MonsterHeroGame() {
   }, "モンヒロバトルを遊ぶと、ここに載ります"));
   const renderScoreRankingBody = (mode = BATTLE_MODE_CHALLENGE) => {
     const isExtreme = mode === EXTREME_MODE.id;
-    const keyOf = diff => rankingDifficultyKey(isExtremeDifficultyId(diff) && !isTacticsMode(mode) ? rankingDifficultyForMode(EXTREME_MODE.id, diff) : rankingDifficultyForMode(mode, diff));
+    const keyOf = diff => scoreRankingKeyFor(mode, diff);
     const rankingTabs = isExtreme ? PUBLIC_EXTREME_DIFFICULTIES.map(setting => [setting.id, setting]) : isTacticsMode(mode) ? TACTICS_DIFFICULTY_IDS.map(id => [id, DIFFICULTY_SETTINGS[id] || EXTREME_DIFFICULTIES.find(setting => setting.id === id) || EXTREME_SETTING]) : [...Object.entries(DIFFICULTY_SETTINGS), ...(mode === BATTLE_MODE_CHALLENGE ? PUBLIC_EXTREME_DIFFICULTIES.map(setting => [setting.id, setting]) : [])];
-    const viewKey = keyOf(rankingViewDiff);
-    const rows = localRankings[viewKey] || [],
+    const viewKey = scoreRankingKeyOrNull(mode, rankingViewDiff);
+    const rows = viewKey ? localRankings[viewKey] || [] : [],
       status = rankingStatus(`score:${viewKey}`);
     return React.createElement(React.Fragment, null, React.createElement("div", {
       "data-score-ranking-tabs": true,
@@ -357070,7 +357081,12 @@ function MonsterHeroGame() {
       className: "text-center text-[9px] text-indigo-300"
     }, "更新中…"), status.error && status.fetched && React.createElement("div", {
       className: "text-center text-[9px] text-amber-300"
-    }, status.error), rows.map(renderScoreRankingEntry), rows.length === 0 && (status.loading ? React.createElement("div", {
+    }, status.error), rows.map(renderScoreRankingEntry), !viewKey ? React.createElement("div", {
+      "data-score-ranking-unknown-diff": true
+    }, React.createElement(ScreenEmpty, {
+      emoji: "🏆",
+      lines: ['この難易度のランキングはありません', '上の難易度を選んでください']
+    })) : rows.length === 0 && (status.loading ? React.createElement("div", {
       className: "text-center text-slate-400 py-8"
     }, "Loading...") : status.error && !status.fetched ? rankingRetryButton(() => loadRankings(viewKey, false, true)) : rankingEmptyText)));
   };
