@@ -12,6 +12,7 @@
 //  8. あつの挑発だけ、距離撃のあとも動かす前の距離で計算していた。二刀流のくり返しと会心率アップも入っていなかった
 //  9. 氷海の支配者のガッツ回復が、距離撃で動かす前の距離で判定されていた
 // 10. 山札の混ぜ方にかたよりがあった
+// 11. あつの挑発系を選んでも、敵の予告のダメージが変わらなかった(実際は無効化で0)
 const fs = require('fs');
 const path = require('path');
 const source = fs.readFileSync(path.join(__dirname, '..', '..', 'monster-hero', 'src', 'game-system.jsx'), 'utf8');
@@ -63,6 +64,19 @@ const planned = cut('  const plannedLifeTreeMult = (slotIdx) => {', '  const pla
 check('受けるダメージ予測も掛け合わせ、えるびんの見守りを入れる', planned.includes("if (card?.subType === 'watch_erubin') {") && planned.includes('mult *= Math.max(0.1, 1 - conf.cut * cardEffectMultiplier(card, halved));')
   && planned.includes('mult *= lifeTreeGuardMult(cardEffectMultiplier(card, halved), card.monId);') && !/[^*]= lifeTreeGuardMult\(/.test(planned.replace(/mult \*= lifeTreeGuardMult/g, '')));
 check('実処理のえるびんの見守りと同じ式', source.includes('const takenMul=Math.max(0.1,1-conf.cut*effMul);'));
+// 11. あつの挑発系(stun_atsu)を選んだら、予告も0(実処理は敵の番を種類に関係なく「無効化！」で止める。2026-12-07 試遊の照合)
+const hitFor = cut('  const plannedHitFor = (slotIdx) => {', '  const plannedHitWithCover = (slotIdx) => {');
+const voidPick = cut('  const plannedVoidCard = () => {', '  const plannedHitFor = (slotIdx) => {');
+check('挑発を選んだら予告0: 予告はあつの挑発系を見て taken 0 と止める札の名前を返す', voidPick.includes("card?.subType === 'stun_atsu'")
+  && hitFor.indexOf('const voidCard = plannedVoidCard();') > hitFor.indexOf('if (!(raw > 0)) return none;')
+  && hitFor.indexOf('const voidCard = plannedVoidCard();') < hitFor.indexOf('resolveTacticsGuardedHit(')
+  && hitFor.includes('return { taken: 0, parts: [], raw, voidedBy:'));
+if (voidPick) {
+  const pick = Function('selectedCards', 'hand', `${voidPick}\nreturn plannedVoidCard();`);
+  check('挑発を選んだら予告0: 手札にあるだけでは止めない・選んだら止める', pick([], [{ subType: 'stun_atsu' }]) === null && pick([1], [{ type: 'atk' }, { subType: 'stun_atsu', name: 'あつの怒号' }])?.name === 'あつの怒号');
+}
+check('挑発を選んだら予告0: 実処理は無効化の枝で敵の番を止めたまま', source.includes("immediateInvincible=true; setImmediateTurnBuff('invincible',true);") && source.includes("} else if (getTurnBuff('invincible',false)||immediateEffects.invincible) {"));
+check('挑発を選んだら予告0: 予告の札・枠に「◯◯で無効」を出す', source.includes('data-enemy-intent-voided=') && source.includes('data-enemy-notice-voided') && (source.match(/slotAimHit\.voidedBy\?'無効'/g) || []).length === 2);
 
 // ---------- 4・9. ターンの終わり ----------
 console.log('4. 生命の源 / 9. 氷海の支配者');
