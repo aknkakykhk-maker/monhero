@@ -21,6 +21,13 @@ const check = (name, ok, detail = '') => { console.log(`${ok ? 'OK' : 'NG'}: ${n
   console.log(`${a && b && a[1] === b[1] ? 'OK' : 'NG'}: 開始日時が 17(RAID_JACK_START_AT)と 35(RAID_JACK_EVENT.startAt)で同じ — ${a && a[1]} / ${b && b[1]}`);
   if (!(a && b && a[1] === b[1])) process.exitCode = 1;
 }
+// 終わりの日時も2か所(17 の RAID_JACK_END_AT はヘルプの出し入れ raidJackLive が見る・r1206-031)
+{
+  const a = /RAID_JACK_END_AT = '([^']+)'/.exec(read('monster-hero/src/parts/17-release-changelog-login-missions.jsx'));
+  const b = /endAt: '([^']+)'/.exec(read('monster-hero/src/parts/35-raid-jack.jsx'));
+  console.log(`${a && b && a[1] === b[1] ? 'OK' : 'NG'}: 終わりの日時が 17(RAID_JACK_END_AT)と 35(RAID_JACK_EVENT.endAt)で同じ — ${a && a[1]} / ${b && b[1]}`);
+  if (!(a && b && a[1] === b[1])) process.exitCode = 1;
+}
 const src = read('monster-hero/src/parts/35-raid-jack.jsx');
 const ctx = { console, Object, Number, Math, Array, JSON, String, Boolean, Date, isNaN };
 vm.createContext(ctx);
@@ -232,7 +239,8 @@ const entry = changelog.slice(Math.max(0, jackAt - 200), jackAt + 2500);   // �
 check('更新履歴の項目は公開フラグ raidJack が立つまで出ない', /releaseFlag:'raidJack'/.test(entry) && /カボチャの大王ジャック/.test(entry));
 check('大きい追加なので助手の告知(content)が付く', /assistantNotice:\{ id:'update_notice_raid_jack_v1', type:'content', notifyFrom:'2026-10-05T04:00:00\+09:00'/.test(entry) && /visibleFrom:'2026-10-05T04:00:00\+09:00'/.test(entry));
 const help = read('monster-hero/data/help.js');
-check('ヘルプの項目は公開フラグが立つまで出ず、助手のひとことがある', /id: 'raid-jack'[^\n]*releaseFlag:'raidJack'/.test(help) && /id: 'raid-jack'[\s\S]{0,400}assistant:/.test(help));
+// 2026-12-06(r1206-031): 終わったら出さないよう、開催中だけ真の raidJackLive に替えた
+check('ヘルプの項目は開催中だけ出て(raidJackLive)、助手のひとことがある', /id: 'raid-jack'[^\n]*releaseFlag:'raidJackLive'/.test(help) && /id: 'raid-jack'[\s\S]{0,400}assistant:/.test(help));
 check('画面(RAID_JACK / PREP)はヘルプの項目につながる', /RAID_JACK: 'basics\/raid-jack'/.test(help) && /RAID_JACK_PREP: 'basics\/raid-jack'/.test(help));
 check('画面のなかの案内は新しい保存キー mh_raid_jack_guide_seen_v1 で、公開フラグ(または強制表示)でだけ出る', /mh_raid_jack_guide_seen_v1/.test(read('monster-hero/src/parts/60-app.jsx')) && /guideVisible=\{\(RELEASE_FLAGS\.raidJack===true\|\|raidJackDebugForce\)&&!raidJackGuideSeen\}/.test(read('monster-hero/src/parts/60-app.jsx')));
 
