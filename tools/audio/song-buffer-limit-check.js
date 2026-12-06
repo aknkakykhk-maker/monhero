@@ -90,7 +90,10 @@ check('直近何曲まで持つかを実装から読めた', KEEP >= 1, String(K
     const sceneAfter = await page.evaluate(() => Audio_.diagnose());
     check(`場面のBGMを8本続けて読んでも、持つのは ${KEEP} 本までしか持たない`, sceneAfter.songBufferCount <= KEEP,
       `持っている曲 ${sceneAfter.songBufferCount} / 解いた音 ${sceneBefore.bufferCount}→${sceneAfter.bufferCount}`);
-    check('場面のBGMを読んでも、解いた音の総数が増え続けない', sceneAfter.bufferCount <= sceneBefore.bufferCount + 1, `${sceneBefore.bufferCount}→${sceneAfter.bufferCount}`);
+    // 2026-12-06 r1206-023 追記1: 50秒より長い場面の曲は区切って鳴らす(丸ごと解かない)ようになり、丸ごと持つのは短い曲だけになった。
+    //   短い曲は小さいので大きさの上限(120MB)で押し出されず、本数の上限(KEEP)まで残る。総数は「前 + KEEP 本」まで、持っている音の大きさは増えないこと
+    check('場面のBGMを読んでも、解いた音の総数が増え続けない', sceneAfter.bufferCount <= sceneBefore.bufferCount + KEEP, `${sceneBefore.bufferCount}→${sceneAfter.bufferCount}(上限 +${KEEP})`);
+    check('場面のBGMを読んでも、持っている解いた音の大きさが 120MB を超えない', sceneAfter.keptAudioMB <= 120, `${sceneBefore.keptAudioMB}→${sceneAfter.keptAudioMB}MB`);
     // 捨てた場面のBGMも、もう一度読み直せる(音が出なくなったままにならない)
     const reload = await page.evaluate(async (key) => Audio_.prepareBGM(key, 20000), sceneIds[0]);
     check('捨てた場面のBGMも、読み直せる', reload === true);
