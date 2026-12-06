@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 7b3ee5594771cf14
+// source-sha256: 21c99d70582a24fb
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -118376,7 +118376,7 @@ const RAID_WAY_BUTTONS = Object.freeze({
     label: 'バトルで',
     data: 'data-raid-jack-challenge',
     img: 'images/home/facility-battle.webp',
-    pos: '50% 45%'
+    pos: '50% 30%'
   },
   rhythm: {
     label: 'モンヒロビートで',
@@ -118740,7 +118740,7 @@ const RaidJackScreen = ({
     className: `${SCREEN_FOOTER_CLASS} [@media(orientation:landscape)_and_(max-height:520px)]:sticky [@media(orientation:landscape)_and_(max-height:520px)]:bottom-0 [@media(orientation:landscape)_and_(max-height:520px)]:z-20 [@media(orientation:landscape)_and_(max-height:520px)]:-mx-4 [@media(orientation:landscape)_and_(max-height:520px)]:-mb-4 [@media(orientation:landscape)_and_(max-height:520px)]:px-4 [@media(orientation:landscape)_and_(max-height:520px)]:pb-3 [@media(orientation:landscape)_and_(max-height:520px)]:bg-slate-950 [@media(orientation:landscape)_and_(max-height:520px)]:shadow-[0_32px_0_0_#020617]`
   }, tab === 'a' && open && isOpenTier && !closedTier && remaining > 0 && Array.isArray(ways) && ways.length > 1 ? React.createElement(React.Fragment, null, React.createElement("div", {
     "data-raid-ways-note": true,
-    className: "mb-1 text-center text-[11px] font-bold leading-snug text-slate-200 [@media(orientation:landscape)_and_(max-height:520px)]:hidden"
+    className: "mb-1 text-center text-[11px] font-bold leading-snug text-slate-200 [@media(max-height:720px)]:hidden"
   }, "どれで挑んでも、今日の残り ", React.createElement("b", {
     className: "text-white"
   }, remaining), " 回から1回使います"), React.createElement("div", {
@@ -118766,7 +118766,7 @@ const RaidJackScreen = ({
       src: w.img,
       alt: "",
       draggable: false,
-      className: "block aspect-[4/3] w-full rounded-lg object-cover [@media(max-height:640px)]:aspect-[16/9] [@media(orientation:landscape)_and_(max-height:520px)]:hidden",
+      className: "block aspect-[4/3] w-full rounded-lg object-cover [@media(max-height:720px)]:aspect-[2/1] [@media(orientation:landscape)_and_(max-height:520px)]:hidden",
       style: {
         objectPosition: w.pos
       }

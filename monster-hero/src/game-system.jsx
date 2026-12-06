@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: d51c7bb06a25b2c8
+// generated-sha256: 9724b72b543446ef
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -69832,9 +69832,9 @@ const raidTierNameOf = (ev, kind, i, lockedOf) => (typeof lockedOf === 'function
 const raidTierShortOf = (ev, kind, i, lockedOf) => (typeof lockedOf === 'function' && lockedOf(kind, i) ? RAID_HIDDEN_TIER_NAME : raidEventTierShort(ev, ev.tiers(kind)[i]));
 // 色違い(橙・紫・青)のボタンを並べるのはやめ、同じ形の板に HOME の施設の絵を載せる(束8 r1206-011・ui-rules §3-1・§3-5)
 // 絵が細い帯(高さ20〜36px)に切り抜かれて何の絵か分からなかった(2026-12-06 社長「画像切れすぎてて何がなんだかわかんない」)。
-//   絵(正方形)を 4:3 で大きく出し(背の低い画面は 16:9 に詰めて下の帯を高くしすぎない)、顔とモンスターが入る位置(pos)で切る。3枚とも同じ大きさ
+//   絵(正方形)を 4:3 で大きく出し(背の低い画面(高さ720px以下)は 2:1 に詰め、案内の1行も隠して、ボスの札が3枚ぶん見える高さを残す)、顔とモンスターが入る位置(pos)で切る。3枚とも同じ大きさ
 const RAID_WAY_BUTTONS = Object.freeze({
-  battle: { label: 'バトルで', data: 'data-raid-jack-challenge', img: 'images/home/facility-battle.webp', pos: '50% 45%' },
+  battle: { label: 'バトルで', data: 'data-raid-jack-challenge', img: 'images/home/facility-battle.webp', pos: '50% 30%' },
   rhythm: { label: 'モンヒロビートで', data: 'data-raid-jack-challenge-rhythm', img: 'images/home/facility-beat.webp', pos: '45% 30%' },
   card: { label: 'バトルカードで', data: 'data-raid-challenge-card', img: 'images/home/facility-card.webp', pos: '50% 30%' },
 });
@@ -70084,14 +70084,14 @@ const RaidJackScreen = ({ ev = RAID_EVENT_JACK, ways = null, initialTier = 0, on
         {tab === 'a' && open && isOpenTier && !closedTier && remaining > 0 && Array.isArray(ways) && ways.length > 1 ? (
           <>
           {/* 挑み方がいくつあっても回数は共通(総点検 AT-2611E-399) */}
-          <div data-raid-ways-note className="mb-1 text-center text-[11px] font-bold leading-snug text-slate-200 [@media(orientation:landscape)_and_(max-height:520px)]:hidden">どれで挑んでも、今日の残り <b className="text-white">{remaining}</b> 回から1回使います</div>
+          <div data-raid-ways-note className="mb-1 text-center text-[11px] font-bold leading-snug text-slate-200 [@media(max-height:720px)]:hidden">どれで挑んでも、今日の残り <b className="text-white">{remaining}</b> 回から1回使います</div>
           <div data-raid-ways={ways.join(' ')} className={`grid ${compact ? 'gap-1.5' : 'gap-2'} ${ways.length >= 3 ? 'grid-cols-3' : 'grid-cols-2'}`}>
             {ways.map((way) => {
               const w = RAID_WAY_BUTTONS[way];
               return w ? (
                 <button type="button" key={way} {...{ [w.data]: true }} onClick={() => onChallenge(tab, current, way)} data-raid-way-plate={way}
                   className="mhg-plate thin" style={{ flexDirection: 'column', gap: 2, minHeight: 48, padding: '3px 3px 2px', minWidth: 0 }}>
-                  <img src={w.img} alt="" draggable={false} className="block aspect-[4/3] w-full rounded-lg object-cover [@media(max-height:640px)]:aspect-[16/9] [@media(orientation:landscape)_and_(max-height:520px)]:hidden" style={{ objectPosition: w.pos }} />
+                  <img src={w.img} alt="" draggable={false} className="block aspect-[4/3] w-full rounded-lg object-cover [@media(max-height:720px)]:aspect-[2/1] [@media(orientation:landscape)_and_(max-height:520px)]:hidden" style={{ objectPosition: w.pos }} />
                   <span className="block w-full whitespace-nowrap text-center text-[11px] font-black leading-tight tracking-tight max-[359px]:text-[10px] max-[359px]:tracking-tighter">{w.label}</span>
                 </button>
               ) : null;
