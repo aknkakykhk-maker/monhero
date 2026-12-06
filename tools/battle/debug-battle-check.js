@@ -36,7 +36,7 @@ const nextWave = section('const handleNextWave = async () => {', '\n  };');
 assert(nextWave.indexOf('debugBattleRef.current') < nextWave.indexOf('awardRunRewards'), 'debug victory must branch before reward processing');
 assert(/debugBattleRef\.current\s*=\s*false;[^\n]+setDebugBattle\(false\)/.test(source), 'normal battle entry must clear debug mode');
 assert(/debugBattleRef\.current = false;[\s\S]{0,120}debugResultRef\.current = false;/.test(source), 'leaving a debug battle must clear synchronous flags');
-assert(source.includes("debugBattle&&<span") && source.includes('>DEBUG</span>'), 'battle HUD must identify debug mode');
+assert(source.includes("debugBattle&&!isRaidJackMode(runMode)&&<span") /* レイドは debugBattle を立てるが札は出さない(2026-12-07 #9184) */ && source.includes('>DEBUG</span>'), 'battle HUD must identify debug mode');
 assert(source.includes('同じ条件でもう1度') /* 数は算用数字(r1126-080) */ && source.includes('デバッグ設定へ戻る') && source.includes('ヘルプへ戻る'), 'debug result actions must all be present');
 assert(source.includes('>💊</button>'), 'hidden help entry must use the pill emoji');
 assert(source.includes("name:'🛠 デバッグ最強モン'"), 'debug battle must provide the strongest runtime monster');
