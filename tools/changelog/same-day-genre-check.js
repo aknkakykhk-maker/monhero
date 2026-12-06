@@ -43,11 +43,26 @@ if (!base) {
   const mb = tryGit('merge-base', 'HEAD', 'origin/main');
   base = mb && mb !== head ? mb : tryGit('rev-parse', 'HEAD^1');
 }
-const baseSrc = base ? tryGit('show', `${base}:${FILE}`) : null;
+// CI(actions/checkout の fetch-depth: 1)では親コミットが手元に無く、前の版が読めない。
+//   読めないまま「全部が新しい」と数えると、出してある過去の日まで NG になる(2026-12-06 main の CI で実際に起きた)。
+//   まず1つだけ深く取り直し、それでも読めなければ「いちばん新しい日」の項目を足した物として見る。
+let baseSrc = base ? tryGit('show', `${base}:${FILE}`) : null;
+if (!baseSrc && !args.includes('--base') && tryGit('rev-parse', '--is-shallow-repository') === 'true') {
+  tryGit('fetch', '--quiet', '--deepen=1', 'origin');
+  base = tryGit('rev-parse', 'HEAD^1');
+  baseSrc = base ? tryGit('show', `${base}:${FILE}`) : null;
+}
 const now = parse(fs.readFileSync(path.join(ROOT, FILE), 'utf8'));
 const sig = (e) => JSON.stringify([e.date, e.type, e.title, e.items]);
-const beforeSigs = new Set(baseSrc ? parse(baseSrc).map(sig) : []);
-const touched = new Set(now.filter((e) => counted(e) && !beforeSigs.has(sig(e))).map(keyOf));
+let touched;
+if (baseSrc) {
+  const beforeSigs = new Set(parse(baseSrc).map(sig));
+  touched = new Set(now.filter((e) => counted(e) && !beforeSigs.has(sig(e))).map(keyOf));
+} else {
+  const newest = now.filter(counted).map((e) => e.date.slice(0, 10)).sort().pop();
+  touched = new Set(now.filter((e) => counted(e) && e.date.slice(0, 10) === newest).map(keyOf));
+  console.log(`(前の版が読めないので、いちばん新しい日 ${newest || '-'} の項目を見る)`);
+}
 
 const byKey = new Map();
 now.filter(counted).forEach((e) => { const k = keyOf(e); if (touched.has(k)) byKey.set(k, [...(byKey.get(k) || []), e]); });

@@ -154,7 +154,7 @@ const CHANGELOG = [
   {
     date: "2026-12-06 08:15", type:'update', group:'battle', status:'new',
     title:'バトルのモード選び・ルール・字を見やすくしました',
-    seenAliases:['update-1pa93f7','update-igr4o4','update-dxbocu','update-40r6an'],
+    seenAliases:['update-1pa93f7','update-igr4o4','update-dxbocu','update-40r6an','update-b03s81'],
     items:[
       '■バトル中の小さかった字を読みやすくしました',
       '手札のカードの技名が小さい画面でも縮みすぎないようにし、カードの種類や「技変更」の字も大きくしました。',
@@ -169,6 +169,8 @@ const CHANGELOG = [
       '■モードを選ぶ画面を見やすくしました',
       'モードの札で、自己ベストの数字を大きく出すようにしました。',
       '札とタブの飾りを減らし、字を読みやすくしました。',
+      '■バトルの終わりの画面のボタンを押しやすくしました',
+      'クリアやリタイアのあとの「再挑戦」「HOMEへ」を、押すと沈む板のボタンにしました。リタイア・ゲームオーバーのあとの「トップへ」は「HOMEへ」にそろえました。',
     ],
   },
   // ★まとめた項目(2026-12-06 r1206-024 社長「似たジャンルはまとめたとこに書いたほうがいい」)。同じ日・同じジャンルの 4 件を1件にした。元の題は「■」の行。元の既読の印は seenAliases
@@ -296,14 +298,10 @@ const CHANGELOG = [
   },
   // 2026-12-06 社長の決定(台帳 r1206-001 追記1): EREBUS と COCYTUS のあいだに ACHERON。中身は COCYTUS のまま WAVE1・2 のシールドだけ2枚
   {
-    date: "2026-12-06 01:09", type:'feature', title:'冥界チャレンジに、EREBUSとCOCYTUSのあいだの難易度 ACHERON を追加しました', status:'new', group:'battle',
+    date: "2026-12-06 01:09", type:'feature', title:'冥界チャレンジに、EREBUSの次の難易度 ACHERON を追加しました', idTitle:'冥界チャレンジに、EREBUSとCOCYTUSのあいだの難易度 ACHERON を追加しました', seenAliases:['feature-1h8ljj8'], status:'new', group:'battle',
     assistantNotice:{id:'update_notice_acheron_v1',type:'mode'},
     items:[
-      '冥界チャレンジの EREBUS と COCYTUS のあいだに、新しい難易度「ACHERON（アケロン）」が加わりました。EREBUSを1回以上クリアすると解放されます。',
-      '敵強度×500・スコア×20・経験値×155・ダイヤ×135、10WAVEクリアで虹のプシュケー242個です。勇者の証はクリアで5個、種族チャレンジのはじめてのクリアで超越の実が155個もらえます。',
-      '決まりはこれまでのCOCYTUSとほとんど同じで、WAVE1・2の敵がまとうシールドだけが2枚です。あわせてCOCYTUSは、WAVE3から先の敵が強くなりました。',
-      'これからは EREBUS → ACHERON → COCYTUS の順に解放されます。すでにCOCYTUSを解放している人は、これまでどおり遊べます（種族チャレンジも同じです）。',
-      'ACHERONの自己ベスト・クリア回数・全国ランキングは専用の枠に記録されます。クイックモードにACHERONはありません。',
+      'クラシックバトルのチャレンジモード(冥界)に、EREBUS の次の難易度「ACHERON」を追加しました。',
     ],
   },
   // 難易度を選ぶ画面の通常・極限・冥界のタブで位置がそろった(2026-12-06 社長「ここもタブ変えたら全体的な位置が変わる」・r1205-045)。押した先・数字は変えていない

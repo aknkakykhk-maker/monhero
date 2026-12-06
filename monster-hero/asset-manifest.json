@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "id": "51f383eebbd4",
-  "packs": {"beat":{"bytes":369306559,"count":269},"battle":{"bytes":430796966,"count":2236},"card":{"bytes":38085297,"count":1046},"all":{"bytes":838188822,"count":3551},"core":{"bytes":31014435,"count":25}},
+  "id": "b35ec7a450bb",
+  "packs": {"beat":{"bytes":369306559,"count":269},"battle":{"bytes":430864737,"count":2237},"card":{"bytes":38085297,"count":1046},"all":{"bytes":838256593,"count":3552},"core":{"bytes":31014816,"count":25}},
   "files": {
     "audio/bgm-4u-hitasura.mp3": {"v":"f4fb42472438","size":1446380,"pack":"beat"},
     "audio/bgm-against-my-own-shadow.mp3": {"v":"b43d691d4773","size":2833344,"pack":"beat"},
@@ -2439,12 +2439,13 @@
     "images/fx/raid/slash-violet.webp": {"v":"8fc6675beae8","size":34750,"pack":"battle"},
     "images/guide/home-screen-howto-add.jpg": {"v":"22d1b143081f","size":36305,"pack":"battle"},
     "images/guide/home-screen-howto-steps.jpg": {"v":"7451f9c02427","size":156271,"pack":"battle"},
+    "images/guide/monsuc-aid-atsu-cut-v3.jpg": {"v":"dcb1bba179b5","size":98241,"pack":"battle"},
+    "images/guide/monsuc-aid-atsu-use-v3.jpg": {"v":"57f46b6a0d82","size":47843,"pack":"battle"},
+    "images/guide/monsuc-aid-kiki-cut-v3.jpg": {"v":"849fa813387e","size":77561,"pack":"battle"},
+    "images/guide/monsuc-aid-kiki-use-v3.jpg": {"v":"e9ab153ace6c","size":66073,"pack":"battle"},
+    "images/guide/monsuc-aid-mua-cut-v3.jpg": {"v":"c22dca22bb05","size":88926,"pack":"battle"},
+    "images/guide/monsuc-aid-mua-use-v3.jpg": {"v":"a40c0d4dd4ec","size":66605,"pack":"battle"},
     "images/guide/monsuc-b3-aids.jpg": {"v":"cdc57a8af6e9","size":34749,"pack":"battle"},
-    "images/guide/monsuc-b3-arr2.jpg": {"v":"5c98a9f8e32a","size":50050,"pack":"battle"},
-    "images/guide/monsuc-b3-kiki-btn2.jpg": {"v":"27322727f30f","size":66255,"pack":"battle"},
-    "images/guide/monsuc-b3-kiki-cut2.jpg": {"v":"8c8ca2c0a291","size":93086,"pack":"battle"},
-    "images/guide/monsuc-b3-mua-btn2.jpg": {"v":"f7fcf85fd984","size":66885,"pack":"battle"},
-    "images/guide/monsuc-b3-mua-cut2.jpg": {"v":"ad6d5ffb0f06","size":101202,"pack":"battle"},
     "images/home/facility-battle.webp": {"v":"3ce66ea25da7","size":52702,"pack":"battle"},
     "images/home/facility-beat.webp": {"v":"56fcc49bafe3","size":39474,"pack":"battle"},
     "images/home/facility-card.webp": {"v":"a5c040c57a0d","size":43098,"pack":"battle"},
@@ -3556,7 +3557,7 @@
     "images/ui/breakthrough-rainbow-star.PNG": {"v":"c0e9259703a7","size":199081,"pack":"battle"},
     "vendor/react.production.min.js": {"v":"18","size":10751,"pack":"core"},
     "vendor/react-dom.production.min.js": {"v":"18","size":131835,"pack":"core"},
-    "tailwind.css": {"v":"8b5b5b9b13cd","size":321101,"pack":"core"},
+    "tailwind.css": {"v":"0576bbef3673","size":320936,"pack":"core"},
     "data/images/images-ally.js": {"v":"7fcc9331d4b6","size":92225,"pack":"core"},
     "data/images/images-enemy.js": {"v":"fc6148828d29","size":4003,"pack":"core"},
     "data/ally-monsters.js": {"v":"6737b7dced48","size":60894,"pack":"core"},
@@ -3569,8 +3570,8 @@
     "data/rhythm-geometry-calibration.js": {"v":"02534cca12f6","size":15552,"pack":"core"},
     "data/rhythm-result-replay-remount.js": {"v":"381554180360","size":5743,"pack":"core"},
     "data/rhythm-event.js": {"v":"cab7dc3975c8","size":110426,"pack":"core"},
-    "data/changelog.js": {"v":"889196554c80","size":2218578,"pack":"core"},
-    "data/help.js": {"v":"9425ad55cce2","size":1108588,"pack":"core"},
+    "data/changelog.js": {"v":"71a4fa8a0e8a","size":2218135,"pack":"core"},
+    "data/help.js": {"v":"65d2a1e0b7eb","size":1107857,"pack":"core"},
     "data/mhsave-backup.js": {"v":"7845a4fd261f","size":14703,"pack":"core"},
     "data/rhythm-step3-release.js": {"v":"ae1d7f73f23a","size":8517,"pack":"core"},
     "data/assistants.js": {"v":"ee1de2536a72","size":2363295,"pack":"core"},
@@ -3578,6 +3579,6 @@
     "data/assistant-masmon-techs.js": {"v":"353cf73676a6","size":113841,"pack":"core"},
     "data/assistant-life-rel-talks.js": {"v":"cde51ded5428","size":225977,"pack":"core"},
     "data/success-sounds.js": {"v":"9692dd51493a","size":19367,"pack":"core"},
-    "game-system.compiled.js": {"v":"0ca96c2946b1","size":15958297,"pack":"core"}
+    "game-system.compiled.js": {"v":"c1260c004898","size":15960017,"pack":"core"}
   }
 }

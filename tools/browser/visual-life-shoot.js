@@ -133,7 +133,9 @@ const measurePage = (rule) => {
     page.on('pageerror', e => log.errors.push(`${sizeId}${tag}: ${String(e.message || e).slice(0, 160)}`));
     await page.addInitScript(() => { window.__mhSupabaseStubbed = ['assistant_life_friend']; localStorage.setItem('mh_assistant_life_ui_v2', 'true'); window.__mhKeepRoomFold = true; });
     await page.addInitScript(quietBootSeed()); await page.addInitScript(updateNoticeSeed()); await page.addInitScript(oneTimeNoticeSeed());
-    await page.addInitScript(seed, { storyIds: STORY_IDS, introKeys: INTRO_KEYS, life: true, intro: first, bondAll: null });
+    // SHOT_PEER_BOND=<点> … 助手どうし28組の友情を全部この点に / SHOT_BOND=<点> … 8人の仲良し度をこの点に(高いLvの表示を見る・束7 2026-12-06)
+    await page.addInitScript(seed, { storyIds: STORY_IDS, introKeys: INTRO_KEYS, life: true, intro: first, bondAll: process.env.SHOT_PEER_BOND ? Number(process.env.SHOT_PEER_BOND) : null });
+    if (process.env.SHOT_BOND) await page.addInitScript((pts) => { if (localStorage.getItem('mh_check_bond_me') !== null) return; localStorage.setItem('mh_check_bond_me', '1'); for (const id of ['mua', 'kiki', 'momosuke', 'dra', 'atsu', 'kyuko', 'sorashido', 'erubin']) localStorage.setItem(id === 'mua' ? 'mh_assistant_bond_v1' : `mh_assistant_bond_${id}_v1`, JSON.stringify({ points: pts, day: null, daily: {}, dailyTotal: 0 })); }, Number(process.env.SHOT_BOND));
     await page.addInitScript(() => { const t = setInterval(() => { try { if (typeof RELEASE_FLAGS !== 'undefined') { RELEASE_FLAGS.assistantLifeFriend = true; RELEASE_FLAGS.assistantLifeFriendApi = true; clearInterval(t); } } catch {} }, 2); });
     if (first) await page.addInitScript(() => { if (localStorage.getItem('mh_walk_first') !== null) return; localStorage.setItem('mh_walk_first', '1'); localStorage.setItem('mh_assistant_peer_bond_v1', '{}'); localStorage.removeItem('mh_assistant_life_play_v1'); });
     await page.route(/supabase|functions\/v1/, route);
