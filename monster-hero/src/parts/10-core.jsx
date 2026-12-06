@@ -525,6 +525,22 @@ const EVENT_REPLAY_RELEASE_FLAGS = Object.freeze({
   get raidXmas() { return typeof RELEASE_FLAGS !== 'undefined' && RELEASE_FLAGS.raidXmas === true; },
 });
 const eventReplayReleased = (event) => !event?.releaseFlag || EVENT_REPLAY_RELEASE_FLAGS[event.releaseFlag] === true;
+// 期間が終わったイベントのお話は、見ていなくても回想から誰でも読める(台帳 r1206-031 追記2・社長「終わったら誰でも」)。
+//   期間中は今までどおり、見た人だけ。ここで足すのは「読める」だけで、見た印(保存)は書き換えない・報酬もない・「見たお話 n/m」の数え方も変えない
+//   終わりの時刻は data/rhythm-event.js の各イベントの endAt と同じ(ジャック 11/1 4:00・クリスマス 12/31 4:00・交響祭 9/21 4:00・ゲリラ杯 9/14 5:00)
+const EVENT_REPLAY_END_AT = [
+  [/^raid_jack_/, '2026-11-01T04:00:00+09:00'],
+  [/^(xmas_story_|raid_xmas_)/, '2026-12-31T04:00:00+09:00'],
+  [/^symphony_2026_09_17/, '2026-09-21T04:00:00+09:00'],
+  [/^monbeat_cup_2026_09/, '2026-09-14T05:00:00+09:00'],
+];
+const eventReplayEnded = (event, now = Date.now()) => {
+  try {
+    const id = String(event?.id || '');
+    const hit = EVENT_REPLAY_END_AT.find(([re]) => re.test(id));
+    return !!hit && now >= Date.parse(hit[1]);
+  } catch (e) { return false; }
+};
 // 画面に並べるイベント回想。3か所(プロフィール・回想一覧・再生)が同じ並びを見るための唯一の入口
 // ★日付(date)の新しい順に並べる(2026-09-24・ユーザー指示「日付でも管理されるようにして」)。
 //   日付の無い・壊れた項目はいちばん下へ。同じ日時どうしは書いた順のまま(sort は安定)
