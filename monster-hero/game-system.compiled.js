@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 454949e8cd48b1a0
+// source-sha256: 5a231061cac90f22
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -216427,6 +216427,7 @@ const assistantLifeTownPerkText = place => {
     market: '1割引き'
   }[place] || '券・割引'}`;
 };
+const assistantLifeTownPerkWord = place => String(assistantLifeTownPerkText(place)).replace(/^💗\s*多め$/u, '仲良し度多め').replace(/^[^\p{L}\p{N}]+\s*/u, '');
 const ASSISTANT_LIFE_TOWN_SCROLL_H = 400;
 function AssistantLifeTownTyped({
   life,
@@ -216489,11 +216490,11 @@ function AssistantLifeTownTyped({
       borderColor: '#f59e0b',
       color: '#78350f'
     }
-  }, assistantLifeTownPerkText(p)) : null;
+  }, assistantLifeTownPerkWord(p)) : null;
   const face = id => typeof AssistantFace === 'function' && assistantById(id) ? React.createElement(AssistantFace, {
     who: assistantById(id),
     size: 44
-  }) : '🙂';
+  }) : null;
   const doingOf = id => {
     const w = whereOf(id);
     const d = w && typeof ASSISTANT_LIFE_DOINGS !== 'undefined' ? ASSISTANT_LIFE_DOINGS[w.doing] : null;
@@ -216502,18 +216503,22 @@ function AssistantLifeTownTyped({
   const goTop = () => {
     if (top && top.go && onGo) onGo(top.go);else if (focus) openSheet(focus);
   };
-  const mainLabel = top ? React.createElement("span", {
+  const mainLabel = top ? `${placeWord(top.place)}へ行く` : focus ? `${placeWord(focus)}を見る` : 'いま町にいる助手はいません';
+  const mainGain = top ? assistantLifeTownPerkWord(top.place) : '';
+  const art = p => typeof ASSISTANT_LIFE_MAP_PLACE_ART !== 'undefined' && ASSISTANT_LIFE_MAP_PLACE_ART[p] ? React.createElement("img", {
+    src: ASSISTANT_LIFE_MAP_PLACE_ART[p],
+    alt: "",
+    draggable: false,
     style: {
+      width: 44,
+      height: 44,
+      objectFit: 'cover',
+      borderRadius: 10,
       display: 'block'
     }
-  }, React.createElement("span", {
-    className: "alu-nw"
-  }, ASSISTANT_LIFE_PLACE_ICON[top.place] || top.icon, " ", placeWord(top.place), "へ行く"), React.createElement("span", {
-    className: "alu-t",
-    style: {
-      display: 'block'
-    }
-  }, assistantLifeTownPerkText(top.place))) : focus ? React.createElement(React.Fragment, null, ASSISTANT_LIFE_PLACE_ICON[focus] || '📍', " ", placeWord(focus), "を見る") : React.createElement(React.Fragment, null, "いま町にいる助手はいません");
+  }) : React.createElement("span", {
+    "aria-hidden": "true"
+  });
   const others = Object.keys(at).filter(p => p !== focus).sort((a, b) => (perks.findIndex(r => r.place === a) + 1 || 99) - (perks.findIndex(r => r.place === b) + 1 || 99) || at[b].length - at[a].length);
   const scene = box => {
     const homeNow = assistantLifeMapReadHome();
@@ -216557,39 +216562,77 @@ function AssistantLifeTownTyped({
     tabs: tabs,
     scene: scene,
     "data-assistant-life-typed-town": "1"
-  }, React.createElement(AluGo, {
+  }, React.createElement("style", null, `.alu-town-row{display:grid;grid-template-columns:44px minmax(0,1fr) auto;align-items:center;column-gap:10px;padding:8px 0;border-top:1px solid #ffffff14}
+.alu-town-row .mhg-plate{min-width:76px;padding:0 10px;letter-spacing:0}`), React.createElement(PlateButton, {
+    tone: "pink",
+    wide: true,
+    className: "alu-go-plate",
+    style: {
+      flex: 'none'
+    },
+    "data-alu-go": true,
     onClick: goTop,
     disabled: !focus,
+    gain: mainGain,
     "data-assistant-life-town-go": focus || ''
   }, mainLabel), focus ? React.createElement("div", {
     className: "alu-card",
     "data-assistant-life-town-here": focus
   }, React.createElement("div", {
-    className: "alu-h"
-  }, placeWord(focus), "にいる助手"), (at[focus] || []).map(id => React.createElement(AluRow, {
+    className: "alu-h",
+    style: {
+      marginBottom: 2
+    }
+  }, placeWord(focus), "にいる助手"), (at[focus] || []).map(id => React.createElement("div", {
     key: id,
-    pic: face(id),
-    text: nameOf(id),
-    note: doingOf(id),
-    action: React.createElement(AluBtn, {
-      onClick: () => onRoom(id),
-      "data-assistant-life-town-room": id
-    }, "部屋へ")
-  }))) : null, others.length ? React.createElement("div", {
+    className: "alu-town-row"
+  }, face(id) || React.createElement("span", {
+    "aria-hidden": "true"
+  }), React.createElement("div", {
+    style: {
+      minWidth: 0
+    }
+  }, React.createElement("div", {
+    className: "alu-t"
+  }, nameOf(id)), doingOf(id) ? React.createElement("div", {
+    className: "alu-n"
+  }, doingOf(id)) : null), React.createElement(PlateButton, {
+    thin: true,
+    onClick: () => onRoom(id),
+    "data-assistant-life-town-room": id
+  }, "部屋へ")))) : null, others.length ? React.createElement("div", {
     className: "alu-card",
     "data-assistant-life-town-others": true
   }, React.createElement("div", {
-    className: "alu-h"
-  }, "ほかの場所"), others.map(p => React.createElement(AluRow, {
+    className: "alu-h",
+    style: {
+      marginBottom: 2
+    }
+  }, "ほかの場所"), others.map(p => React.createElement("div", {
     key: p,
-    pic: ASSISTANT_LIFE_PLACE_ICON[p] || '📍',
-    text: React.createElement(React.Fragment, null, placeWord(p), " ", chip(p)),
-    note: (at[p] || []).map(nameOf).join('・'),
-    action: React.createElement(AluBtn, {
-      onClick: () => openSheet(p),
-      "data-assistant-life-town-see": p
-    }, "見る")
-  }))) : null);
+    className: "alu-town-row"
+  }, art(p), React.createElement("div", {
+    style: {
+      minWidth: 0
+    }
+  }, React.createElement("div", {
+    className: "alu-t",
+    style: {
+      display: 'flex',
+      flexWrap: 'wrap',
+      alignItems: 'center',
+      gap: 6
+    }
+  }, React.createElement("span", {
+    className: "alu-nw"
+  }, placeWord(p)), chip(p)), React.createElement("div", {
+    className: "alu-n",
+    style: JA_WRAP_STYLE
+  }, (at[p] || []).map(nameOf).join('・'))), React.createElement(PlateButton, {
+    thin: true,
+    onClick: () => openSheet(p),
+    "data-assistant-life-town-see": p
+  }, "見る")))) : null);
 }
 const ASSISTANT_LIFE_FIND_KEY = 'mh_msx_find_v1';
 const ASSISTANT_LIFE_FIND_DAILY = 2;
