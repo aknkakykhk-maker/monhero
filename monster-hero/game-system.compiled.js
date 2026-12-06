@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: a1085044a940119f
+// source-sha256: 8a41836733cf7b0b
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -93590,6 +93590,11 @@ const TACTICS_SLOT_FX_STYLE = Object.freeze({
     edge: 'border-purple-300'
   }
 });
+const BATTLE_NUM_EDGE = Object.freeze({
+  WebkitTextStroke: '.17em rgba(6,8,20,.96)',
+  paintOrder: 'stroke fill',
+  textShadow: '0 .06em 0 rgba(0,0,0,.55)'
+});
 const tacticsPopupTone = color => String(color || '').split(/\s+/).filter(c => c && !/^(text-(xs|sm|base|lg|xl|\d+xl|\[[^\]]*\])|drop-shadow.*|animate-.*|bg-.*|p[xytblr]?-.*|italic)$/.test(c)).join(' ');
 const tacticsAimNum = (value, limit = 100000) => {
   const n = Math.max(0, Math.floor(Number(value) || 0));
@@ -99905,7 +99910,7 @@ function BattleScreen({
     }, "❗")));
   })()), getTurnBuff('stunEnemy', false) && React.createElement("div", {
     className: "absolute inset-0 flex items-center justify-center text-3xl bg-indigo-500/20 rounded-full border-4 border-indigo-500 animate-pulse"
-  }, "💫"), (() => {
+  }, "💫")), (() => {
     const enemyPopups = popups.filter(p => p.side === 'enemy' && !p.fx);
     const enemyFxPopups = popups.filter(p => p.side === 'enemy' && p.fx).slice(-3);
     const isSumPopup = p => /^合計/.test(String(p.text || ''));
@@ -99913,16 +99918,25 @@ function BattleScreen({
     const popupCols = !liteBattleView && hitPopups.length >= 4 ? 2 : 1;
     const popupRows = Math.ceil(hitPopups.length / popupCols) + (enemyPopups.length - hitPopups.length);
     const popupBaseRem = c => /text-6xl/.test(c) ? 3.75 : /text-5xl/.test(c) ? 3 : /text-4xl/.test(c) ? 2.25 : /text-3xl/.test(c) ? 1.875 : /text-2xl/.test(c) ? 1.5 : /text-xl/.test(c) ? 1.25 : /text-lg/.test(c) ? 1.125 : 1;
-    const popupTop = popupRows >= 2 ? 22 : 4;
+    const popupPad = enemyNoticeShown ? 30 : 4;
+    const popupTop = enemyFxPopups.length > 0 ? 16 : popupRows >= 2 && !enemyNoticeShown ? 22 : 4;
     const popupFit = p => {
-      if (liteBattleView || popupRows < 2) return {
+      if (liteBattleView) return {
         gridColumn: '1 / -1',
         justifySelf: 'center'
       };
+      if (popupRows < 2) return {
+        gridColumn: '1 / -1',
+        justifySelf: 'center',
+        lineHeight: 1.05,
+        ...BATTLE_NUM_EDGE,
+        fontSize: `min(${popupBaseRem(p.color)}rem, max(18px, calc((100cqh - ${enemyFxPopups.length * 26 + popupTop + popupPad + 2}px) / 1.36)))`
+      };
       const hi = hitPopups.indexOf(p);
       const firstRow = hi >= 0 && Math.floor(hi / popupCols) === 0;
-      const fit = `calc((100cqh - ${enemyFxPopups.length * 26 + popupTop + 6}px) / ${(popupRows * 1.36).toFixed(2)})`;
+      const fit = `calc((100cqh - ${enemyFxPopups.length * 26 + popupTop + popupPad + 2}px) / ${(popupRows * 1.36).toFixed(2)})`;
       return {
+        ...BATTLE_NUM_EDGE,
         fontSize: `min(${popupBaseRem(p.color)}rem, ${fit})`,
         lineHeight: 1.05,
         marginTop: firstRow ? 0 : '.28em',
@@ -99956,7 +99970,10 @@ function BattleScreen({
       off: !!(liteBattleView || ecoBattleView)
     }), React.createElement("div", {
       "data-enemy-popups": true,
-      className: "absolute inset-0 z-50 pointer-events-none flex flex-col items-center justify-start pt-1 gap-0.5 [container-type:size]"
+      className: "absolute inset-0 z-[6460] pointer-events-none flex flex-col items-center justify-start gap-0.5 [@media(max-height:640px)_and_(orientation:portrait)]:flex-row [@media(max-height:640px)_and_(orientation:portrait)]:items-start [@media(max-height:640px)_and_(orientation:portrait)]:justify-center [@media(max-height:640px)_and_(orientation:portrait)]:gap-1.5 [container-type:size]",
+      style: {
+        paddingTop: `${popupPad}px`
+      }
     }, enemyFxPopups.length > 0 && React.createElement("div", {
       "data-enemy-fx-chips": true,
       className: "flex flex-col items-center gap-0.5 px-2"
@@ -99967,15 +99984,16 @@ function BattleScreen({
       className: `max-w-full truncate rounded-full border border-white/25 bg-slate-950/85 px-2.5 py-0.5 text-[12px] font-black leading-tight shadow-[0_2px_8px_rgba(0,0,0,.7)] ${enemyFxChipTone(p.color)}`
     }, p.text))), React.createElement("div", {
       "data-enemy-popup-grid": popupCols,
+      className: "[@media(max-height:640px)_and_(orientation:portrait)]:!pt-0",
       style: popupGridStyle
     }, enemyPopups.map((p, idx) => React.createElement("div", {
       key: p.id,
       "data-lite-damage": liteBattleView ? 'true' : undefined,
       "data-enemy-popup": idx,
       style: popupFit(p),
-      className: `text-center ${p.color} font-black whitespace-nowrap ${popupCols === 2 ? '' : 'px-4'} ${liteBattleView ? 'rounded-lg border border-white/20 bg-slate-950/95 py-1 text-base' : 'drop-shadow-[0_0_15px_rgba(0,0,0,1)]'}`
+      className: `text-center ${p.color} font-black whitespace-nowrap ${popupCols === 2 ? '' : 'px-4'} ${liteBattleView ? 'rounded-lg border border-white/20 bg-slate-950/95 py-1 text-base' : ''}`
     }, p.text)))));
-  })())), !tacticsNewLayout && Array.isArray(tacticsUnits) && enemy && (() => {
+  })()), !tacticsNewLayout && Array.isArray(tacticsUnits) && enemy && (() => {
     const moveTo = enemyNextIntent && enemyNextIntent.type === 'MOVE' && Number.isFinite(enemyNextIntent.targetDist) ? enemyNextIntent.targetDist : null;
     const here = Number.isFinite(enemyDist) ? enemyDist : 0;
     return React.createElement("div", {
@@ -100060,16 +100078,21 @@ function BattleScreen({
       "data-battle-buff-icons": true,
       className: "flex-1 min-w-0 flex items-center gap-1 overflow-x-auto scrollbar-hide",
       style: chips.length > 4 ? {
-        paddingRight: '14px',
-        WebkitMaskImage: 'linear-gradient(90deg,#000 calc(100% - 22px),transparent)',
-        maskImage: 'linear-gradient(90deg,#000 calc(100% - 22px),transparent)'
+        paddingRight: '14px'
       } : undefined
     }, chips.map(c => React.createElement("div", {
       key: c.key,
       "aria-label": `${c.label}${c.value ? ` ${c.value}` : ''}`,
       title: `${c.label}${c.value ? ` ${c.value}` : ''}`,
       className: `shrink-0 min-h-[22px] text-[11px] font-black bg-black/60 px-2 py-0.5 rounded-full border flex items-center gap-0.5 leading-none tabular-nums ${c.tone}${c.pulse ? ' animate-pulse' : ''}${c.glow ? ` ${c.glow}` : ''}`
-    }, c.mark, c.short ? React.createElement("span", null, c.short) : null))), React.createElement("button", {
+    }, c.mark, c.short ? React.createElement("span", null, c.short) : null))), !buffDetail && chips.length > 4 && React.createElement("span", {
+      "aria-hidden": "true",
+      "data-battle-buff-fade": true,
+      className: "pointer-events-none relative z-[1] -ml-6 w-5 shrink-0 self-stretch",
+      style: {
+        background: 'linear-gradient(90deg,rgba(2,6,23,0),rgb(2,6,23))'
+      }
+    }), React.createElement("button", {
       type: "button",
       "data-battle-buff-toggle": buffDetail ? 'close' : 'open',
       onClick: () => setBuffDetail(v => !v),
@@ -100237,7 +100260,7 @@ function BattleScreen({
     }
   }, tacticsNewLayout ? React.createElement("div", {
     "data-tactics-board-popups": true,
-    className: "absolute inset-x-0 bottom-full mb-[30px] flex flex-col items-center justify-end gap-0.5 pointer-events-none",
+    className: "absolute inset-x-0 bottom-full mb-[38px] flex flex-col items-center justify-end gap-0.5 pointer-events-none",
     style: {
       zIndex: 200
     }
@@ -100807,27 +100830,34 @@ function BattleScreen({
         const f = tacticsSlotFx[i];
         const hitSpans = Array.isArray(f.hits) && f.hits.length > 1 ? f.hits.map((value, hitIndex) => React.createElement("span", {
           key: hitIndex,
-          className: `${tacticsNewLayout ? 'text-[14px]' : 'text-[15px]'} font-black text-pink-400 leading-none drop-shadow-[0_0_6px_rgba(0,0,0,.95)]`
+          style: BATTLE_NUM_EDGE,
+          className: `${tacticsNewLayout ? 'text-[16px]' : 'text-[15px]'} font-black text-pink-300 leading-none tabular-nums`
         }, "-", value)) : null;
         return React.createElement("div", {
           "data-tactics-slot-fx": i,
           className: `${tacticsNewLayout ? 'relative max-w-full' : 'absolute inset-x-0 top-1/2 -translate-y-1/2 z-[70]'} pointer-events-none flex flex-col items-center gap-0.5`
         }, f.evade ? React.createElement("span", {
-          className: "text-[11px] font-black text-blue-300 drop-shadow-[0_0_6px_rgba(0,0,0,.9)]"
+          style: BATTLE_NUM_EDGE,
+          className: "text-[13px] font-black leading-none text-blue-300"
         }, "回避！") : f.reflect ? React.createElement("span", {
-          className: "text-[11px] font-black text-purple-300 drop-shadow-[0_0_6px_rgba(0,0,0,.9)]"
+          style: BATTLE_NUM_EDGE,
+          className: "text-[13px] font-black leading-none text-purple-300"
         }, "反射！") : React.createElement(React.Fragment, null, f.guard && React.createElement("span", {
           className: "text-[11px] font-black text-emerald-300 drop-shadow-[0_0_6px_rgba(0,0,0,.9)]"
         }, "🛡"), hitSpans ? tacticsNewLayout ? React.createElement("span", {
           className: "flex max-w-full flex-wrap items-center justify-center gap-x-1.5 gap-y-0.5"
         }, hitSpans) : hitSpans : f.dmg > 0 && React.createElement("span", {
-          className: "text-[17px] font-black text-pink-400 drop-shadow-[0_0_6px_rgba(0,0,0,.95)]"
+          style: BATTLE_NUM_EDGE,
+          className: "text-[20px] font-black leading-none text-pink-300 tabular-nums"
         }, "-", f.dmg), f.heal > 0 && React.createElement("span", {
-          className: "text-[11px] font-black text-emerald-300 drop-shadow-[0_0_6px_rgba(0,0,0,.9)]"
+          style: BATTLE_NUM_EDGE,
+          className: "text-[13px] font-black leading-none text-emerald-300 tabular-nums"
         }, "💚 +", f.heal), f.guts > 0 && React.createElement("span", {
-          className: "text-[10px] font-black text-amber-300 drop-shadow-[0_0_6px_rgba(0,0,0,.9)]"
+          style: BATTLE_NUM_EDGE,
+          className: "text-[13px] font-black leading-none text-amber-300 tabular-nums"
         }, "⚡ +", f.guts), f.revive > 0 && React.createElement("span", {
-          className: "text-[12px] font-black text-teal-300 drop-shadow-[0_0_6px_rgba(0,0,0,.9)]"
+          style: BATTLE_NUM_EDGE,
+          className: "text-[13px] font-black leading-none text-teal-300 tabular-nums"
         }, "💤 +", f.revive)));
       })();
       if (!tacticsNewLayout) return slotFxEl;
@@ -100836,7 +100866,7 @@ function BattleScreen({
       if (!slotFxEl && !skillHere && !ownPopups.length) return null;
       return React.createElement("div", {
         "data-tactics-slot-popups": i,
-        className: "absolute inset-x-1 top-[20px] bottom-[34px] z-[70] pointer-events-none flex flex-col items-center justify-end gap-0.5 overflow-hidden"
+        className: "absolute inset-x-1 top-[20px] bottom-[34px] z-[10000] pointer-events-none flex flex-col items-center justify-end gap-0.5 overflow-hidden"
       }, skillHere && React.createElement("div", {
         "data-tactics-slot-skill": i,
         className: `max-w-full truncate rounded-lg border px-2 py-0.5 text-[11px] font-black leading-tight shadow-[0_2px_10px_rgba(0,0,0,.7)] ${skillHere.type === 'unique' ? 'bg-purple-700 border-purple-200 text-white' : skillHere.type === 'special' ? 'bg-amber-600 border-amber-200 text-white' : 'bg-red-700 border-red-200 text-white'}`,
