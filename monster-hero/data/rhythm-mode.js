@@ -98426,8 +98426,8 @@ const rhythmBuildCanvasRenderer=()=>{
     const scaleQ=q=>{if(sizeScale===1)return q;const [l0,r0]=sizeX(q.l0,q.r0),[l1,r1]=sizeX(q.l1,q.r1);return {l0,r0,y0:q.y0,l1,r1,y1:q.y1};};
     ctx.globalAlpha=opts.alpha*(opts.failed?.5:1);
     ctx.fillStyle=opts.failed?RHYTHM_FAILED_SLIDE_FILL:`rgba(${opts.slideRgb||RHYTHM_NOTE_COLORS.SLIDE.rgb},.42)`;
-    for(const raw of geo.decor){
-      const quads=raw.map(scaleQ);
+    for(const strip of geo.decor){
+      const quads=strip.map(scaleQ);
       ctx.beginPath();ctx.moveTo(quads[0].r0,quads[0].y0);
       quads.forEach(q=>ctx.lineTo(q.r1,q.y1));
       for(let index=quads.length-1;index>=0;index--)ctx.lineTo(quads[index].l1,quads[index].y1);
