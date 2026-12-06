@@ -16,6 +16,8 @@
 // 崩れていないかは tools/image-report.js で確認できる。
 // パスの綴り間違い・置き忘れは tools/image-asset-check.js が拾う。
 const MOCCHI_IMG = "images/monsters/mocchi.png?v=6313d2c2226d";
+// 起動の画面で足踏みするモッチー(4コマを横に並べた1枚・index.html の .mhb-walk)。2026-12-06 社長の歩く絵
+const MOCCHI_WALK_SHEET = "images/ui/boot-mocchi-walk.webp?v=eed6b8765eab";
 const MOCCHI_DYE_MASK = "images/monsters/mocchi-dye-mask.PNG?v=2e735893ce54";
 const HAM_IMG = "images/monsters/ham.png?v=106321d09a72";
 const TIGER_ROLLBACK_IMG = "images/monsters/tiger.png?v=38f7f50cd68b";

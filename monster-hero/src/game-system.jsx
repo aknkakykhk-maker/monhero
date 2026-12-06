@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: 975b253f9ff5c580
+// generated-sha256: 3da1ce8be4379936
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -15703,7 +15703,7 @@ const MarketPurchaseSheet = ({ item, balance, stackable=false, countUnit='個', 
   </MarketModal>;
 };
 
-// 表示を待たせず、ブラウザキャッシュとデコードだけを少しずつ先へ進める画像キュー。
+// 表示を待たせず、ブラウザキャッシュ(と急ぎの絵のデコード)だけを少しずつ先へ進める画像キュー。
 // URLそのものをキーにして、Reactの再描画や複数の優先グループに同じ画像が含まれても1回だけ取得する。
 // 2026-12-05 r1205-010(社長「画面切り替わり後の画像系の表示が遅い」): 裏の先読みが回線を取り合い、
 //   開いた画面の絵が順番待ちになっていた(docs/progress/image-load-delay-2026-12-05)。
@@ -15760,8 +15760,11 @@ const imagePreloadQueue = (() => {
       pending.unshift(url);
       finish();
     }, 150);
+    // ★解く(decode)のは急ぎ(次に開く HOME の絵)だけ。裏の先読みは取るだけにして、画面に出すときに解く(2026-12-06 r1206-023 追記1)。
+    //   以前は全部を解いて画像のキャッシュに置いていたので、画面に出ないモンスターの絵まで持ち、HOME の時点で 160MB を超えていた
+    //   (docs/progress/memory-breakdown-2026-12-06)。取った絵は通信のキャッシュにあるので、出すときは回線を待たない
     image.onload = () => {
-      if (typeof image.decode === 'function') image.decode().catch(()=>{}).then(finish);
+      if (!low && typeof image.decode === 'function') image.decode().catch(()=>{}).then(finish);
       else finish();
     };
     image.onerror = finish;
@@ -172297,7 +172300,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
     <><main className={`mh-boot-screen mhb ${bootCalm?'is-calm':''} ${bootPhase==='LOADING'&&pct>=100?'is-full':''} ${bootPhase==='ENTRY_READY'?'is-ready':''} ${entryAnimating?'is-entering':''}`} style={{'--p':pct/100}}>
       <i className="mhb-sky" aria-hidden="true"></i><img className={`mhb-art ${bootArtOn?'is-on':''} ${bootArtInstant?'is-now':''}`} data-boot-bg src={titleArtSrc(titleArt, titleShape)} alt="" aria-hidden="true" onLoad={bootArtShown} onError={bootArtFailed}/><i className="mhb-veil" aria-hidden="true"></i>
       <div className="mhb-band"><div className="mhb-in">
-        <div className="mhb-lane"><div className="mhb-run"><span className="mhb-mon" data-boot-art><img src={MOCCHI_IMG} alt="モッチー"/><i></i></span></div><b className="mhb-flag"></b></div>
+        <div className="mhb-lane"><div className="mhb-run"><span className="mhb-mon" data-boot-art role="img" aria-label="モッチー"><b className="mhb-walk" style={{backgroundImage:`url(${MOCCHI_WALK_SHEET})`}}></b><i></i></span></div><b className="mhb-flag"></b></div>
         <div className="mhb-foot">{bootPhase==='LOADING'?<><div className="mhb-gauge" data-boot-gauge><span></span></div><div className="mhb-row"><p data-boot-label>{bootProgress.label}</p><strong data-boot-pct>{pct}%</strong></div></>:<><button type="button" className={`mhg-plate wide mhb-start ${entryAnimating?'is-down':''}`} aria-disabled={entryAnimating} onPointerDown={unlockBootSound}>TAP TO START</button></>}</div>
         <small className="mhb-ver">VERSION {BUILD_DATE}</small>
       </div></div><div className="mhb-flash"></div>
