@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: ecfad06240c60db4
+// source-sha256: c43261f2b9a1e607
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -214006,6 +214006,22 @@ const AssistantLifeRoomTypedRow = ({
     }, gainText) : null)
   });
 };
+const AssistantLifeRoomTypedSub = ({
+  gain = '',
+  children,
+  ...rest
+}) => typeof PlateButton === 'function' ? React.createElement(PlateButton, _extends({
+  thin: true,
+  wide: true,
+  gain: gain
+}, rest), children) : React.createElement(AluBtn, _extends({
+  className: "alu-btn quiet",
+  style: {
+    width: '100%'
+  }
+}, rest), children, gain ? React.createElement("span", {
+  className: "gain"
+}, gain) : null);
 function AssistantLifeRoomTyped({
   id,
   who,
@@ -214089,23 +214105,6 @@ function AssistantLifeRoomTyped({
     className: "alu-nw"
   }, x))) : null);
   const playable = play.filter(p => !p.disabled && typeof p.on === 'function');
-  const plate = typeof PlateButton === 'function';
-  const Sub = ({
-    gain = '',
-    children,
-    ...rest
-  }) => plate ? React.createElement(PlateButton, _extends({
-    thin: true,
-    wide: true,
-    gain: gain
-  }, rest), children) : React.createElement(AluBtn, _extends({
-    className: "alu-btn quiet",
-    style: {
-      width: '100%'
-    }
-  }, rest), children, gain ? React.createElement("span", {
-    className: "gain"
-  }, gain) : null);
   let resultNode = null;
   if (result) {
     const now = typeof assistantLifeSceneSnap === 'function' ? assistantLifeSceneSnap(result.ids) : {
@@ -214185,7 +214184,7 @@ function AssistantLifeRoomTyped({
     sceneFill: 0.44,
     overlay: resultNode || playSheet || overlay,
     "data-assistant-life-typed-room": id
-  }, rel, follow, plate ? React.createElement(PlateButton, {
+  }, rel, follow, typeof PlateButton === 'function' ? React.createElement(PlateButton, {
     tone: "pink",
     wide: true,
     className: "alu-go-plate",
@@ -214218,13 +214217,13 @@ function AssistantLifeRoomTyped({
       gap: 8
     },
     "data-assistant-life-room-acts": true
-  }, React.createElement(Sub, {
+  }, React.createElement(AssistantLifeRoomTypedSub, {
     onClick: give.on,
     disabled: !!give.disabled,
     "data-assistant-life-room-act": give.k,
     "data-assistant-life-room-do": give.k,
     gain: give.disabled ? '' : '仲良し度+'
-  }, "贈る"), React.createElement(Sub, {
+  }, "贈る"), React.createElement(AssistantLifeRoomTypedSub, {
     onClick: () => setPlayOpen(true),
     disabled: !playable.length,
     "data-assistant-life-room-act": "play",
@@ -214242,7 +214241,7 @@ function AssistantLifeRoomTyped({
     style: {
       flex: 'none'
     }
-  }, React.createElement(Sub, {
+  }, React.createElement(AssistantLifeRoomTypedSub, {
     onClick: toggleMore,
     "aria-expanded": open,
     "data-assistant-life-room-more": true
@@ -215031,6 +215030,22 @@ function AssistantLifeMasmonTyped({
     }, more) : null;
   })()), overlay);
 }
+const AssistantLifeMapPlate = ({
+  main = false,
+  gain = '',
+  children,
+  style,
+  ...rest
+}) => React.createElement(PlateButton, _extends({
+  thin: true,
+  gain: gain,
+  style: main ? {
+    '--pl-edge': '#f9a8d4',
+    '--pl-face': '#4a2340',
+    '--pl-face2': '#3b1a33',
+    ...(style || {})
+  } : style
+}, rest), children);
 const ASSISTANT_LIFE_MAP_ORDER = Object.freeze(['ranch', 'temple', 'market', 'battle', 'home', 'studio', 'cardroom', 'hill', 'library', 'cafe', 'garden', 'plaza']);
 const ASSISTANT_LIFE_MAP_TOWN_ONLY = Object.freeze(['hill', 'library', 'cafe', 'garden', 'plaza']);
 const assistantLifeMapClinicOn = () => {
@@ -215409,22 +215424,6 @@ function AssistantLifeMapRow({
         rinfo = null;
       }
     }
-    const P = ({
-      main = false,
-      gain = '',
-      children,
-      style,
-      ...rest
-    }) => React.createElement(PlateButton, _extends({
-      thin: true,
-      gain: gain,
-      style: main ? {
-        '--pl-edge': '#f9a8d4',
-        '--pl-face': '#4a2340',
-        '--pl-face2': '#3b1a33',
-        ...(style || {})
-      } : style
-    }, rest), children);
     const together = !!(w && w.with && w.with.length && hereIds && w.with.every(x => hereIds.includes(x)));
     const doingLine = `${town ? `${assistantLifePlaceShow(place)}で ` : ''}${together ? '' : withNames}${d ? d.label : '過ごしている'}${w && w.reason === 'lonely' ? '(さみしそう)' : ''}`;
     const trainLine = ti && (ti.today ? `今日の修行: ${ti.today.nick} ${ti.today.kindText || ti.today.kind}${ti.today.learned ? `・新しい技「${ti.today.learned}」` : ''}${ti.today.main ? `・${ti.today.main} 熟練 +${ti.today.gain}` : ''}` : '今日はまだ修行していません');
@@ -215467,27 +215466,27 @@ function AssistantLifeMapRow({
       "data-assistant-life-map-sheet-next": true
     }, jaWrap(typeof cardLifeSpentText === 'function' ? cardLifeSpentText(spent) : 'ごほうびアップは次の時間帯から'))), React.createElement("div", {
       className: "acts"
-    }, locked ? React.createElement(P, {
+    }, locked ? React.createElement(AssistantLifeMapPlate, {
       "data-assistant-life-map-act": "town",
       onClick: () => {
         close();
         if (typeof assistantLifeShowTownPerson === 'function') assistantLifeShowTownPerson(id);
       }
-    }, "町の人") : React.createElement(React.Fragment, null, place === 'studio' && typeof onBeat === 'function' && typeof ASSISTANT_LIFE_LINKS !== 'undefined' && typeof ASSISTANT_LIFE_LINKS.beatInvite === 'function' && React.createElement(P, {
+    }, "町の人") : React.createElement(React.Fragment, null, place === 'studio' && typeof onBeat === 'function' && typeof ASSISTANT_LIFE_LINKS !== 'undefined' && typeof ASSISTANT_LIFE_LINKS.beatInvite === 'function' && React.createElement(AssistantLifeMapPlate, {
       main: true,
       "data-assistant-life-map-act": "beat",
       onClick: () => {
         close();
         onBeat(id);
       }
-    }, "遊ぶ"), place === 'cardroom' && !spent && typeof onCard === 'function' && typeof ASSISTANT_LIFE_LINKS !== 'undefined' && typeof ASSISTANT_LIFE_LINKS.cardInvite === 'function' && React.createElement(P, {
+    }, "遊ぶ"), place === 'cardroom' && !spent && typeof onCard === 'function' && typeof ASSISTANT_LIFE_LINKS !== 'undefined' && typeof ASSISTANT_LIFE_LINKS.cardInvite === 'function' && React.createElement(AssistantLifeMapPlate, {
       main: true,
       "data-assistant-life-map-act": "card",
       onClick: () => {
         close();
         onCard(id);
       }
-    }, "対戦"), rinfo && typeof assistantMasmonRanchOpen === 'function' && React.createElement(P, {
+    }, "対戦"), rinfo && typeof assistantMasmonRanchOpen === 'function' && React.createElement(AssistantLifeMapPlate, {
       main: !rinfo.used,
       disabled: rinfo.used,
       title: `${rinfo.ask.nick}の${rinfo.ask.stat}を鍛えたい`,
@@ -215498,7 +215497,7 @@ function AssistantLifeMapRow({
           assistantMasmonRanchOpen(id);
         } catch (_) {}
       }
-    }, rinfo.used ? 'チケット済み' : 'チケット'), React.createElement(P, {
+    }, rinfo.used ? 'チケット済み' : 'チケット'), React.createElement(AssistantLifeMapPlate, {
       "data-assistant-life-map-act": "room",
       onClick: () => {
         if (typeof onRoom === 'function') onRoom(id);
@@ -215509,14 +215508,14 @@ function AssistantLifeMapRow({
         gridTemplateColumns: ti ? bi ? '1fr 1fr 1fr' : '1fr 1fr' : '1fr'
       },
       "data-assistant-life-map-train-acts": ti ? id : undefined
-    }, ti && React.createElement(P, {
+    }, ti && React.createElement(AssistantLifeMapPlate, {
       "data-assistant-life-map-act": "train-watch",
       onClick: () => {
         try {
           assistantMasmonTrainWatchOpen(id);
         } catch (_) {}
       }
-    }, "修行を見る"), ti && React.createElement(P, {
+    }, "修行を見る"), ti && React.createElement(AssistantLifeMapPlate, {
       "data-assistant-life-map-act": "cheer",
       disabled: !ti.canCheer,
       title: ti.why || '',
@@ -215536,7 +215535,7 @@ function AssistantLifeMapRow({
           text: r && r.why || ti.why || ''
         });
       }
-    }, "応援"), bi && React.createElement(P, {
+    }, "応援"), bi && React.createElement(AssistantLifeMapPlate, {
       disabled: !!bi.disabled,
       title: bi.disabled ? bi.why || '' : bi.sub || '',
       "data-assistant-life-map-act": "masmon-battle",
@@ -215551,7 +215550,7 @@ function AssistantLifeMapRow({
       }
     }, String(bi.label || 'マスモンで対戦(β)').replace(/^[^\p{L}\p{N}]+\s*/u, '').replace(/^マスモンで対戦.*$/, '対戦(β)'))), si && React.createElement("div", {
       className: "wide-acts"
-    }, React.createElement(P, {
+    }, React.createElement(AssistantLifeMapPlate, {
       title: si.sub,
       "data-assistant-life-map-act": "monhero-success",
       onClick: () => {
