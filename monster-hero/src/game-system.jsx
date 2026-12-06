@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: 51aa74128f40f5a9
+// generated-sha256: 8a03f17a692ce8d6
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -157646,6 +157646,12 @@ function MonsterHeroGame() {
   //   鳴り出しが遅れる(2026-09-21・ユーザー報告「通常バトル曲のBGMの入りが遅い」)。
   //   クラシックのバトルテーマは0.5MBで気づかなかったが、タクティクスの通常戦は2.3MBある。
   const BGM_PRELOAD_BATTLE_STATES = ['BATTLE_MENU','BATTLE_MODE_SELECT','BATTLE_DIFFICULTY_SELECT','EXTREME_DIFFICULTY_SELECT','SPECIES_CHALLENGE_SELECT','SKIP_PICK','PICK_HERO','PICK_ALLY','PICK_SLOT','PICK_TEACHING','PICK_PRO_ALLIES','QUICK_GROWTH','QUICK_JOIN','REWARD_PICK','UPGRADE_SKILL','WAVE_RESULT'];
+  // ★戦闘のあいだ(戦闘と、その前後の選び画面)は、ログイン報酬・モンヒロビートのイベント報酬の窓を出さない
+  //   (2026-12-07 試遊の照合 r1207-002 ①-3: 起動直後にタクティクスへ入ると、通信の返事が戦闘中に届いて盤面に重なった)。
+  //   出さないだけで捨てない。中身(loginBonusPopup・rhythmEventRewardPrize)はそのまま残り、HOME やリザルトへ戻ったら出る。
+  //   受け取りの保存の順番は変えない(ログイン報酬は起動時に付与済み・イベント報酬は窓の「受け取る」で保存してから配る)
+  const POPUP_HOLD_BATTLE_STATES = ['SKIP_PICK','PICK_HERO','PICK_ALLY','PICK_SLOT','PICK_TEACHING','PICK_PRO_ALLIES','QUICK_GROWTH','QUICK_JOIN','REWARD_PICK','UPGRADE_SKILL','WAVE_RESULT','BATTLE'];
+  const holdPopupsInBattle = POPUP_HOLD_BATTLE_STATES.includes(gameState);
   // ===== 縦向きでしか作っていない画面 =====
   // 横画面での作りは、いまのところ3通りある。
   //   ① 一覧を持つ画面 … data-mh-screen の骨組みに乗っていて、
@@ -167628,7 +167634,12 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
       // 乱心で「意味不明」になったターン。敵は何もしない(行動しなかった扱い)
       addPopup('❓ 意味不明！ 敵は動けない','enemy','text-violet-300 font-black text-xl drop-shadow-md'); pushBattleLog('❓ 敵は乱心して、意味不明な動きをした','info'); await battleWait(1000);
     } else if (getTurnBuff('invincible',false)||immediateEffects.invincible) {
-      addPopup("無効化！",'hero','text-blue-400 font-black text-xl drop-shadow-md');
+      // ★止めたのは敵の行動なので、敵の足元(fx 札)へ「◯◯を無効化！(あつの怒号)」と出す。味方側へ出すと何が止まったか読めなかった
+      //   (2026-12-07 試遊の照合 r1207-002 ①-2)。札の名前が無い止め方(前のターンから残った無効)は今までどおり「無効化！」だけ
+      const voidBy=immediateEffects.invincibleBy;
+      const voidWhat=intent&&intent.label?`${intent.label}を`:'';
+      addPopup(voidBy?`${voidWhat}無効化！(${voidBy})`:"無効化！",'enemy','text-sky-300 font-black text-xl drop-shadow-md',
+        voidBy?`🛡 ${voidBy}で、敵の${intent&&intent.label?intent.label:'行動'}を無効化した`:undefined);
       setImmediateTurnBuff('invincible',false); await battleWait(1000);
     } else if (getTurnBuff('stunEnemy',false)||immediateEffects.stun) {
       addPopup("スタン！",'enemy','text-indigo-400 font-black text-xl drop-shadow-md');
@@ -168864,7 +168875,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
     }
     // ★自分が動いたら、前に出ていたぶんはその場で消す(時間切れを待たない)
     clearTacticsSlotFx();
-    let lastType='none', guardTypeInTurn='none', totalDmg=0, totalHeal=0, totalHealRate=0, localOryoAdd=0, localDmgModAdd=0, localGlobalComboAdd=0, attackCount=0, hasCrit=false, immediateInvincible=false, immediateStun=false, currentTurnGuardFlat=0, currentTurnGuardMult=0;
+    let lastType='none', guardTypeInTurn='none', totalDmg=0, totalHeal=0, totalHealRate=0, localOryoAdd=0, localDmgModAdd=0, localGlobalComboAdd=0, attackCount=0, hasCrit=false, immediateInvincible=false, immediateInvincibleBy=null, immediateStun=false, currentTurnGuardFlat=0, currentTurnGuardMult=0;
     // 大樹の加護の「このターンぶん」。既存5モードは全体、タクティクスは使った子の枠だけ
     let immediateTakenMult=1; const immediateTakenMultBySlot={};
     let boostEvadeThisTurn=0; const boostEvadeBySlot={};
@@ -168994,6 +169005,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
         else if (card.subType==='guts_buff') { const owned=ownedTeachings.find(ot=>ot.id===card.id); const tier=CADMIUM_TIERS[Math.min(owned?owned.evoLevel:0,CADMIUM_TIERS.length-1)]; addPopup(tier.gutsLimit>0?`⚡ ガッツ上限UP!`:`⚡ ガッツ回復UP!`,'guts','text-amber-400 font-black text-2xl drop-shadow-md'); if(tier.autoGuts>0) addPermaBuff('gutsRecoverPct',tier.autoGuts*effMul); if(tier.gutsLimit>0) addPermaBuff('muaGutsPct',tier.gutsLimit*effMul); if(tier.hpLimit>0) addPermaBuff('muaHpPct',tier.hpLimit*effMul); if(tier.autoHp>0){ addPermaBuff('autoHpRecovery',tier.autoHp*effMul); addPopup(`💚 再生強化`,'life','text-emerald-400 font-black text-xl drop-shadow-md'); } }
         else if (card.subType==='stun_atsu') {
           immediateInvincible=true; setImmediateTurnBuff('invincible',true);
+          immediateInvincibleBy=card.name||card.baseName||null; // 敵の足元の「◯◯を無効化！(あつの怒号)」に出す札の名前
           const stunMon=slots[slotIdx];
           // ★距離は、ほかの攻撃と同じく「その時点の距離」(先に距離撃を使っていれば動かしたあと)。渡していなかったころは、あつの挑発だけターンの始めの距離で計算していた(2026-11-11 バトルの監査)
           const d=Math.floor(Math.floor(getDmg(card,slotIdx,stunMon,localOryoAdd,localDmgModAdd,false,attackDistance)*effMul)*copyDmgScale);
@@ -169625,7 +169637,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
     const finalActionType=guardTypeInTurn!=='none'?guardTypeInTurn:lastType;
     const executedIntent=enemyIntent;
     // distLocked: このターン距離撃を撃ったか。敵の移動は距離撃で上書きされるため、行動しなかった扱いにする
-    await handleEnemyTurn(finalActionType,{invincible:immediateInvincible,stun:immediateStun,guardFlat:currentTurnGuardFlat,guardMult:currentTurnGuardMult,guardBySlot,distLocked:forcedMoveTarget!=null,forcedMoveTarget,iceLockRefreshed:activatedIceLockThisTurn,takenMult:immediateTakenMult,takenMultBySlot:immediateTakenMultBySlot,boostEvade:boostEvadeThisTurn,boostEvadeBySlot},executedIntent,hpBeforeEnemyAttack,enemyHpAfterOurAttacks);
+    await handleEnemyTurn(finalActionType,{invincible:immediateInvincible,invincibleBy:immediateInvincibleBy,stun:immediateStun,guardFlat:currentTurnGuardFlat,guardMult:currentTurnGuardMult,guardBySlot,distLocked:forcedMoveTarget!=null,forcedMoveTarget,iceLockRefreshed:activatedIceLockThisTurn,takenMult:immediateTakenMult,takenMultBySlot:immediateTakenMultBySlot,boostEvade:boostEvadeThisTurn,boostEvadeBySlot},executedIntent,hpBeforeEnemyAttack,enemyHpAfterOurAttacks);
     // きゅうこの譜面: 引き受けは使ったターンだけ。ダメージダウンは敵の番を1回過ぎるごとに1ターン減る(使ったターンも1と数える)
     kyukoRedirectRef.current=null;
     writePermaBuffs(p=>p.kyukoCutTurns>0?({...p,kyukoCutTurns:Math.max(0,p.kyukoCutTurns-1)}):p);
@@ -173466,7 +173478,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
             ギフトボックスへ移動するボタンなので、設定の途中で押せるとそこから抜けられてしまう。
             報酬はすでにギフトボックスへ配ってあるので、出すのを遅らせても何も失われない
             (設定を終えてHOMEへ着いた時点でそのまま出る。2026-09-12・ユーザー指摘) */}
-        {loginBonusPopup&&onboarded&&!onboardingPreview&&!loginBonusGuideBusy&&loginBonusGuideClear&&<div className="fixed inset-0 flex overflow-y-auto p-4" style={{zIndex:60000,backgroundColor:'rgba(2,6,23,.88)'}} role="dialog" aria-modal="true" aria-label="ログインボーナス"><div data-login-bonus-popup className="m-auto w-full max-w-sm rounded-[22px] border-2 border-amber-300 bg-slate-950 p-4 text-center shadow-2xl"><div className="-mx-4 -mt-4 mb-3 rounded-t-[20px] border-b border-amber-300/30 bg-[#2a1d08] px-4 py-3"><h2 className="text-[16px] font-black text-amber-100">ログインボーナス</h2><div className="mt-0.5 text-[20px] font-black tabular-nums text-[#fde047]">{loginBonusPopup.day}<small className="ml-0.5 text-[13px] text-amber-200">日目</small></div></div><div className="mb-3 space-y-1.5">{loginBonusPopup.rewards.map((reward,i)=>{const text=giftRewardText(reward);const cut=text.lastIndexOf(' ×');const name=cut>0?text.slice(0,cut):text;const amount=cut>0?text.slice(cut+1):'';return <div key={i} className="flex min-h-[44px] items-center justify-between gap-2 rounded-xl border border-white/10 bg-black/40 px-3 py-1.5"><span className="min-w-0 text-left text-[13px] font-black leading-tight text-white" style={JA_LABEL_STYLE}>{name}</span>{amount&&<b className="shrink-0 whitespace-nowrap text-[16px] font-black tabular-nums text-[#fde047]">{amount}</b>}</div>;})}</div>{renderLoginBonusList(loginBonusPopup.day)}<div className="mt-3 grid grid-cols-2 gap-2"><PlateButton thin wide onClick={()=>setLoginBonusPopup(null)}>閉じる</PlateButton><PlateButton wide onClick={()=>{setLoginBonusPopup(null);openGiftBox();}}>ギフトを確認</PlateButton></div></div></div>}
+        {loginBonusPopup&&onboarded&&!onboardingPreview&&!holdPopupsInBattle&&!loginBonusGuideBusy&&loginBonusGuideClear&&<div className="fixed inset-0 flex overflow-y-auto p-4" style={{zIndex:60000,backgroundColor:'rgba(2,6,23,.88)'}} role="dialog" aria-modal="true" aria-label="ログインボーナス"><div data-login-bonus-popup className="m-auto w-full max-w-sm rounded-[22px] border-2 border-amber-300 bg-slate-950 p-4 text-center shadow-2xl"><div className="-mx-4 -mt-4 mb-3 rounded-t-[20px] border-b border-amber-300/30 bg-[#2a1d08] px-4 py-3"><h2 className="text-[16px] font-black text-amber-100">ログインボーナス</h2><div className="mt-0.5 text-[20px] font-black tabular-nums text-[#fde047]">{loginBonusPopup.day}<small className="ml-0.5 text-[13px] text-amber-200">日目</small></div></div><div className="mb-3 space-y-1.5">{loginBonusPopup.rewards.map((reward,i)=>{const text=giftRewardText(reward);const cut=text.lastIndexOf(' ×');const name=cut>0?text.slice(0,cut):text;const amount=cut>0?text.slice(cut+1):'';return <div key={i} className="flex min-h-[44px] items-center justify-between gap-2 rounded-xl border border-white/10 bg-black/40 px-3 py-1.5"><span className="min-w-0 text-left text-[13px] font-black leading-tight text-white" style={JA_LABEL_STYLE}>{name}</span>{amount&&<b className="shrink-0 whitespace-nowrap text-[16px] font-black tabular-nums text-[#fde047]">{amount}</b>}</div>;})}</div>{renderLoginBonusList(loginBonusPopup.day)}<div className="mt-3 grid grid-cols-2 gap-2"><PlateButton thin wide onClick={()=>setLoginBonusPopup(null)}>閉じる</PlateButton><PlateButton wide onClick={()=>{setLoginBonusPopup(null);openGiftBox();}}>ギフトを確認</PlateButton></div></div></div>}
 
         {gameState==='MB_MANAGEMENT'&&(()=>{
           /* M/B管理の入口(2026-12-05 r1205-045・神殿の手本に当てはめた)。前は「線のアイコン + 題 + 説明 + ›」の同じ行が8つと、
@@ -173864,7 +173876,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
         )}
 
         {/* モンヒロビートのイベント報酬。入賞していた人にだけ、終了後の最初の起動で出す */}
-        {rhythmEventRewardPrize&&(
+        {rhythmEventRewardPrize&&!holdPopupsInBattle&&(
           <RhythmEventRewardModal
             claiming={rhythmEventRewardClaiming}
             onClaim={claimRhythmEventReward}

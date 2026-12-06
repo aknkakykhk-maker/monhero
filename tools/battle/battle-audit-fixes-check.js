@@ -13,6 +13,8 @@
 //  9. 氷海の支配者のガッツ回復が、距離撃で動かす前の距離で判定されていた
 // 10. 山札の混ぜ方にかたよりがあった
 // 11. あつの挑発系を選んでも、敵の予告のダメージが変わらなかった(実際は無効化で0)
+// 12. 「無効化！」が味方の側に出て、何を止めたか読めなかった
+// 13. 戦闘中にログイン報酬・イベント報酬の窓が盤面に重なった
 const fs = require('fs');
 const path = require('path');
 const source = fs.readFileSync(path.join(__dirname, '..', '..', 'monster-hero', 'src', 'game-system.jsx'), 'utf8');
@@ -77,6 +79,21 @@ if (voidPick) {
 }
 check('挑発を選んだら予告0: 実処理は無効化の枝で敵の番を止めたまま', source.includes("immediateInvincible=true; setImmediateTurnBuff('invincible',true);") && source.includes("} else if (getTurnBuff('invincible',false)||immediateEffects.invincible) {"));
 check('挑発を選んだら予告0: 予告の札・枠に「◯◯で無効」を出す', source.includes('data-enemy-intent-voided=') && source.includes('data-enemy-notice-voided') && (source.match(/slotAimHit\.voidedBy\?'無効'/g) || []).length === 2);
+
+// ---------- 12. 無効化の札は敵の足元に、何を止めたかの名前つきで ----------
+console.log('12. 無効化の札');
+check('あつの挑発系で止めたときは、敵の足元へ「◯◯を無効化！(札の名前)」とログ行', source.includes("immediateInvincibleBy=card.name||card.baseName||null;")
+  && source.includes('invincible:immediateInvincible,invincibleBy:immediateInvincibleBy,')
+  && source.includes("addPopup(voidBy?`${voidWhat}無効化！(${voidBy})`:\"無効化！\",'enemy',")
+  && !source.includes(`addPopup("無効化！",'hero'`));
+
+// ---------- 13. 戦闘中はログイン報酬・イベント報酬の窓を出さない ----------
+console.log('13. 戦闘中の窓');
+const holdLine = (source.match(/const POPUP_HOLD_BATTLE_STATES = \[[^\]]*\];/) || [''])[0];
+check('戦闘と前後の選び画面では窓を止め、HOME・リザルトでは止めない', holdLine.includes("'BATTLE'") && holdLine.includes("'PICK_HERO'") && holdLine.includes("'REWARD_PICK'") && holdLine.includes("'WAVE_RESULT'")
+  && !holdLine.includes("'HOME'") && !/RESULT'/.test(holdLine.replace("'WAVE_RESULT'", '')));
+check('ログイン報酬・イベント報酬の窓は、止めるあいだも中身を捨てない(描くかどうかだけを変える)', source.includes('{loginBonusPopup&&onboarded&&!onboardingPreview&&!holdPopupsInBattle&&')
+  && source.includes('{rhythmEventRewardPrize&&!holdPopupsInBattle&&(') && (source.match(/holdPopupsInBattle/g) || []).length === 3); // 決める1か所と、描く条件の2か所だけ(止めるあいだに中身を消す所を作らない)
 
 // ---------- 4・9. ターンの終わり ----------
 console.log('4. 生命の源 / 9. 氷海の支配者');

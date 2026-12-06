@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 28935a65faed5e45
+// source-sha256: 90dfeab59e766010
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -337147,6 +337147,8 @@ function MonsterHeroGame() {
   const MASU_ENHANCE_STATES = ['MASU_ENHANCE', 'MASU_TRANSCEND_ENHANCE', 'MASU_AUTO_ENHANCE', 'MASU_SOUL_TRAITS'];
   const RUN_PHASE_STATES = ['PICK_HERO', 'PICK_ALLY', 'PICK_SLOT', 'PICK_TEACHING', 'PICK_PRO_ALLIES', 'REWARD_PICK', 'UPGRADE_SKILL', 'WAVE_RESULT', 'CHAMPION', 'QUICK_GROWTH', 'QUICK_JOIN'];
   const BGM_PRELOAD_BATTLE_STATES = ['BATTLE_MENU', 'BATTLE_MODE_SELECT', 'BATTLE_DIFFICULTY_SELECT', 'EXTREME_DIFFICULTY_SELECT', 'SPECIES_CHALLENGE_SELECT', 'SKIP_PICK', 'PICK_HERO', 'PICK_ALLY', 'PICK_SLOT', 'PICK_TEACHING', 'PICK_PRO_ALLIES', 'QUICK_GROWTH', 'QUICK_JOIN', 'REWARD_PICK', 'UPGRADE_SKILL', 'WAVE_RESULT'];
+  const POPUP_HOLD_BATTLE_STATES = ['SKIP_PICK', 'PICK_HERO', 'PICK_ALLY', 'PICK_SLOT', 'PICK_TEACHING', 'PICK_PRO_ALLIES', 'QUICK_GROWTH', 'QUICK_JOIN', 'REWARD_PICK', 'UPGRADE_SKILL', 'WAVE_RESULT', 'BATTLE'];
+  const holdPopupsInBattle = POPUP_HOLD_BATTLE_STATES.includes(gameState);
   const PORTRAIT_ONLY_STATES = ['BATTLE', ...RUN_PHASE_STATES];
   const portraitOnlyScreen = PORTRAIT_ONLY_STATES.includes(gameState);
   const RUN_STAGE_SCREENS = [...RUN_PHASE_STATES, 'BATTLE'];
@@ -349122,7 +349124,9 @@ function MonsterHeroGame() {
       pushBattleLog('❓ 敵は乱心して、意味不明な動きをした', 'info');
       await battleWait(1000);
     } else if (getTurnBuff('invincible', false) || immediateEffects.invincible) {
-      addPopup("無効化！", 'hero', 'text-blue-400 font-black text-xl drop-shadow-md');
+      const voidBy = immediateEffects.invincibleBy;
+      const voidWhat = intent && intent.label ? `${intent.label}を` : '';
+      addPopup(voidBy ? `${voidWhat}無効化！(${voidBy})` : "無効化！", 'enemy', 'text-sky-300 font-black text-xl drop-shadow-md', voidBy ? `🛡 ${voidBy}で、敵の${intent && intent.label ? intent.label : '行動'}を無効化した` : undefined);
       setImmediateTurnBuff('invincible', false);
       await battleWait(1000);
     } else if (getTurnBuff('stunEnemy', false) || immediateEffects.stun) {
@@ -350537,6 +350541,7 @@ function MonsterHeroGame() {
       attackCount = 0,
       hasCrit = false,
       immediateInvincible = false,
+      immediateInvincibleBy = null,
       immediateStun = false,
       currentTurnGuardFlat = 0,
       currentTurnGuardMult = 0;
@@ -350706,6 +350711,7 @@ function MonsterHeroGame() {
         } else if (card.subType === 'stun_atsu') {
           immediateInvincible = true;
           setImmediateTurnBuff('invincible', true);
+          immediateInvincibleBy = card.name || card.baseName || null;
           const stunMon = slots[slotIdx];
           const d = Math.floor(Math.floor(getDmg(card, slotIdx, stunMon, localOryoAdd, localDmgModAdd, false, attackDistance) * effMul) * copyDmgScale);
           const soulAttack = soulTraitAttackProfile(stunMon?.masuId ? getMasuMon(stunMon.masuId) : null, card, slotIdx);
@@ -351653,6 +351659,7 @@ function MonsterHeroGame() {
     const executedIntent = enemyIntent;
     await handleEnemyTurn(finalActionType, {
       invincible: immediateInvincible,
+      invincibleBy: immediateInvincibleBy,
       stun: immediateStun,
       guardFlat: currentTurnGuardFlat,
       guardMult: currentTurnGuardMult,
@@ -358110,7 +358117,7 @@ function MonsterHeroGame() {
       className: "mt-3"
     }, React.createElement(ModalCloseButton, {
       onClick: () => setShowLoginBonusList(false)
-    })))), loginBonusPopup && onboarded && !onboardingPreview && !loginBonusGuideBusy && loginBonusGuideClear && React.createElement("div", {
+    })))), loginBonusPopup && onboarded && !onboardingPreview && !holdPopupsInBattle && !loginBonusGuideBusy && loginBonusGuideClear && React.createElement("div", {
       className: "fixed inset-0 flex overflow-y-auto p-4",
       style: {
         zIndex: 60000,
@@ -358849,7 +358856,7 @@ function MonsterHeroGame() {
       soulRankError: soulRankError,
       soulRankProcessingRef: soulRankProcessingRef,
       soulRankSelectedId: soulRankSelectedId
-    }), rhythmEventRewardPrize && React.createElement(RhythmEventRewardModal, {
+    }), rhythmEventRewardPrize && !holdPopupsInBattle && React.createElement(RhythmEventRewardModal, {
       claiming: rhythmEventRewardClaiming,
       onClaim: claimRhythmEventReward,
       prize: rhythmEventRewardPrize
