@@ -46,7 +46,7 @@ return <div data-mh-screen className={SCREEN_SHELL_CLASS}>
     <section className="space-y-2" aria-label={`${selectedBase.name}の基礎性能`}>{renderDetailSectionLabel('ベースモンの性能', '再生前の正式な基礎値です')}{renderMonsterDetailInfo(selectedBase)}</section>
   </div>
   <div className={`${SCREEN_FOOTER_CLASS} w-full max-w-md mx-auto space-y-2`}>
-    <section className="mhp-plate-row" aria-label="再生に必要な情報"><span>必要ダイヤ <b className={gold>=cost?'':'is-short'}>{cost===0?'初回無料':cost.toLocaleString()}</b></span><span>所持 <Gem size={12} aria-hidden="true"/><b>{gold.toLocaleString()}</b></span></section>
+    <section data-quick-avoid className="mhp-plate-row" aria-label="再生に必要な情報"><span>必要ダイヤ <b className={gold>=cost?'':'is-short'}>{cost===0?'初回無料':cost.toLocaleString()}</b></span><span>所持 <Gem size={12} aria-hidden="true"/><b>{gold.toLocaleString()}</b></span></section>
     <PlateButton wide disabled={gold<cost||regenerationProcessing} onClick={executeMasuRegeneration} className="w-full">{regenerationProcessing?'再生中…':gold<cost?'ダイヤが不足しています':`${selectedBase.name}を再生する`}</PlateButton>
   </div>
 </div>;
