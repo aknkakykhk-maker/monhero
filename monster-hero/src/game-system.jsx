@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: bfce72e6c2810b7b
+// generated-sha256: 7ab8235d54565a68
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -119256,7 +119256,7 @@ const MSX_AID_FEAT = Object.freeze({
       `声援のトレーニングは、伸びが${msxAidNum(A.gain, 1.5)}倍・ストレスが増えない・失敗しにくい`,
       '休む・遊ぶが無駄にならない。気持ちを整えてから、ここぞで使おう',
     ]; },
-    pics: [['images/guide/monsuc-b3-mua-btn2.jpg', 'トレーニングを選ぶ画面で声援の判子を押す'], ['images/guide/monsuc-b3-mua-cut2.jpg', '声援のトレーニング']],
+    pics: [['images/guide/monsuc-aid-mua-use-v3.jpg', 'トレーニングを選ぶ画面で声援の判子を押す'], ['images/guide/monsuc-aid-mua-cut-v3.jpg', '声援のトレーニング']],
   }),
   atsu: Object.freeze({
     short: (SUC) => `上がる能力を好きな3つに入れ替え(1育成で${msxArrMax(SUC)}回)`,
@@ -119267,7 +119267,7 @@ const MSX_AID_FEAT = Object.freeze({
       'モンスターがたくさん集まったトレーニングで使うと、大きな伸びを狙いの能力へまとめて回せる',
       'お話の3話で約束を選ぶと、最後の1回だけ、来ていない編成のモンスターを1人呼べる',
     ],
-    pics: [['images/guide/monsuc-b3-arr2.jpg', '上がる能力を選び直す']],
+    pics: [['images/guide/monsuc-aid-atsu-use-v3.jpg', 'あつ流アレンジの窓で、伸ばしたい能力を順に3つ押す'], ['images/guide/monsuc-aid-atsu-cut-v3.jpg', 'あつ流アレンジのトレーニング']],
   }),
   kiki: Object.freeze({
     short: (SUC) => `体力${msxAidNum(msxAidAx(SUC, 'kiki').hpNeed, 90)}以上のとき、そのトレーニングの伸びが大きく`,
@@ -119277,7 +119277,7 @@ const MSX_AID_FEAT = Object.freeze({
       '体力の最大を上げたモンスターほど、何度も使える。体力の減りを抑える・回復するアシスト効果も効く',
       '休んで体力をためてから一気に伸ばす、メリハリのある育て方',
     ]; },
-    pics: [['images/guide/monsuc-b3-kiki-btn2.jpg', 'トレーニングを選ぶ画面で入魂の判子を押す'], ['images/guide/monsuc-b3-kiki-cut2.jpg', '一撃入魂のトレーニング']],
+    pics: [['images/guide/monsuc-aid-kiki-use-v3.jpg', 'トレーニングを選ぶ画面で入魂の判子を押す'], ['images/guide/monsuc-aid-kiki-cut-v3.jpg', '一撃入魂のトレーニング']],
   }),
 });
 // 札: 押すと詳細ページ。特別な力が効かない育成(β3 の印が切)では、助手の効きを短く出す
