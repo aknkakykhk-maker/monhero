@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: 90f67258ebf3c788
+// generated-sha256: 975b253f9ff5c580
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -5815,14 +5815,14 @@ const RHYTHM_OPTION_HINTS = Object.freeze({
 });
 // 選んでいる選択肢が何をするかの一言(選択肢の下に1行)。重さに関わる物と、名前だけでは分からない物だけ
 const RHYTHM_OPTION_CHOICE_HINTS = Object.freeze({
-  effectAmount:{NORMAL:'いちばん派手。いちばん重い',LOW:'文字の流れと光のにじみを止める',LIGHT:'動き続ける物を止める(既定)',MINIMAL:'ほぼ止める。いちばん軽い'},
+  effectAmount:{NORMAL:'1番派手。1番重い',LOW:'文字の流れと光のにじみを止める',LIGHT:'動き続ける物を止める(既定)',MINIMAL:'ほぼ止める。1番軽い'},
   frameRateMode:{POWER_SAVE:'毎秒60回ほど。熱くなりにくく電池長持ち',DEVICE:'画面の速さのまま。なめらかだが熱くなりやすい'},
-  renderQuality:{AUTO:'「高」で始め、詰まったら自動で下げる',HIGH:'いちばん細かい(既定)',STANDARD:'少し粗く描いて負担を減らす',SAVE:'さらに粗く。いちばん熱くなりにくい'},
+  renderQuality:{AUTO:'「高」で始め、詰まったら自動で下げる',HIGH:'1番細かい(既定)',STANDARD:'少し粗く描いて負担を減らす',SAVE:'さらに粗く。1番熱くなりにくい'},
   noteDrawMode:{AUTO:'GPU があれば WebGL、無ければ Canvas',STANDARD:'CPU で描く。どの端末でも同じ動き',LIGHT:'GPU で描く。光の輝き方が変わる'},
-  stageEffect:{LIVE:'ライト・レーザー・ペンライト。いちばん重い',VIVID:'ジャケットを敷いて拍で光る',CALM:'ジャケットと拍の光だけ',SIMPLE:'これまでの見た目(既定)'},
+  stageEffect:{LIVE:'ライト・レーザー・ペンライト。1番重い',VIVID:'ジャケットを敷いて拍で光る',CALM:'ジャケットと拍の光だけ',SIMPLE:'これまでの見た目(既定)'},
   timingDisplay:{STANDARD:'早い・遅いだけ',MS:'ずれをmsの数字でも出す',METER:'数字＋判定ラインの上にメーター'},
   tapLight:{AUTO:'演出量に合わせる',ALWAYS:'軽量モードでもこの光だけ出す'},
-  monsterNoteEffect:{NORMAL:'画面全体が金色に光る',LIGHT:'全画面の光をやめる(既定)',OFF:'光と跳ねをふつうのノーツと同じに',NONE:'絵も出さない。いちばん軽い'},
+  monsterNoteEffect:{NORMAL:'画面全体が金色に光る',LIGHT:'全画面の光をやめる(既定)',OFF:'光と跳ねをふつうのノーツと同じに',NONE:'絵も出さない。1番軽い'},
 });
 const RHYTHM_FX_HELP = Object.freeze({
   stageBlur:'ライブ背景に敷く曲のジャケットを、どれだけぼかすかです。既定は「おまかせ」（これまでどおり「強」）。\n「なし」はジャケットをくっきり出します。判定・スコアは変わりません。',
@@ -25752,7 +25752,7 @@ const RhythmOptions=({value,onSave,onBack,onCalibrate=null,onLineAdjust=null,cal
     <footer data-rhythm-options-actions className={`z-20 shrink-0 border-t border-cyan-400/25 bg-slate-950/98 px-3 shadow-[0_-8px_24px_rgba(2,6,23,.72)] ${wide?'pt-1.5':'pt-2'}`} style={{paddingBottom:'calc(.5rem + var(--mh-sa-bottom))'}}>
       {/* 保存し忘れないように: 変えたら「まだ保存していません」の1行と、保存の厚い板。変えていないときは薄い板の「保存済み」 */}
       {message?<p role="status" className="mb-1 text-center text-[11px] font-black text-amber-300">{message}</p>
-        :dirty&&<p data-rhythm-options-unsaved className="mb-1 text-center text-[11px] font-black text-amber-300">変えた設定はまだ保存していません</p>}
+        :dirty&&<p data-rhythm-options-unsaved style={JA_WRAP_STYLE} className="mb-1 text-center text-[11px] font-black text-amber-300">{jaWrap('変えた設定はまだ保存していません')}</p>}
       {/* 横持ちでは中央寄せで細くする(横いっぱいのボタンは押しにくいだけで、場所も食う) */}
       <div className={`mx-auto grid grid-cols-[.9fr_1.1fr] items-end gap-3 ${wide?'max-w-[520px]':''}`}><button type="button" onClick={resetDraft} className="mhg-plate thin"><span>最初の設定に戻す</span></button><button type="button" onClick={saveDraft} data-rhythm-options-save data-dirty={dirty?'true':'false'} className={`mhg-plate${dirty?'':' thin'}`} style={wide&&dirty?{minHeight:44}:undefined}><span>{dirty?'変更を保存':'保存済み'}</span></button></div>
     </footer>

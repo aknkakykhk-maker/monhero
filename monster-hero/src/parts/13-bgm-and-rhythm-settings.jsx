@@ -955,14 +955,14 @@ const RHYTHM_OPTION_HINTS = Object.freeze({
 });
 // 選んでいる選択肢が何をするかの一言(選択肢の下に1行)。重さに関わる物と、名前だけでは分からない物だけ
 const RHYTHM_OPTION_CHOICE_HINTS = Object.freeze({
-  effectAmount:{NORMAL:'いちばん派手。いちばん重い',LOW:'文字の流れと光のにじみを止める',LIGHT:'動き続ける物を止める(既定)',MINIMAL:'ほぼ止める。いちばん軽い'},
+  effectAmount:{NORMAL:'1番派手。1番重い',LOW:'文字の流れと光のにじみを止める',LIGHT:'動き続ける物を止める(既定)',MINIMAL:'ほぼ止める。1番軽い'},
   frameRateMode:{POWER_SAVE:'毎秒60回ほど。熱くなりにくく電池長持ち',DEVICE:'画面の速さのまま。なめらかだが熱くなりやすい'},
-  renderQuality:{AUTO:'「高」で始め、詰まったら自動で下げる',HIGH:'いちばん細かい(既定)',STANDARD:'少し粗く描いて負担を減らす',SAVE:'さらに粗く。いちばん熱くなりにくい'},
+  renderQuality:{AUTO:'「高」で始め、詰まったら自動で下げる',HIGH:'1番細かい(既定)',STANDARD:'少し粗く描いて負担を減らす',SAVE:'さらに粗く。1番熱くなりにくい'},
   noteDrawMode:{AUTO:'GPU があれば WebGL、無ければ Canvas',STANDARD:'CPU で描く。どの端末でも同じ動き',LIGHT:'GPU で描く。光の輝き方が変わる'},
-  stageEffect:{LIVE:'ライト・レーザー・ペンライト。いちばん重い',VIVID:'ジャケットを敷いて拍で光る',CALM:'ジャケットと拍の光だけ',SIMPLE:'これまでの見た目(既定)'},
+  stageEffect:{LIVE:'ライト・レーザー・ペンライト。1番重い',VIVID:'ジャケットを敷いて拍で光る',CALM:'ジャケットと拍の光だけ',SIMPLE:'これまでの見た目(既定)'},
   timingDisplay:{STANDARD:'早い・遅いだけ',MS:'ずれをmsの数字でも出す',METER:'数字＋判定ラインの上にメーター'},
   tapLight:{AUTO:'演出量に合わせる',ALWAYS:'軽量モードでもこの光だけ出す'},
-  monsterNoteEffect:{NORMAL:'画面全体が金色に光る',LIGHT:'全画面の光をやめる(既定)',OFF:'光と跳ねをふつうのノーツと同じに',NONE:'絵も出さない。いちばん軽い'},
+  monsterNoteEffect:{NORMAL:'画面全体が金色に光る',LIGHT:'全画面の光をやめる(既定)',OFF:'光と跳ねをふつうのノーツと同じに',NONE:'絵も出さない。1番軽い'},
 });
 const RHYTHM_FX_HELP = Object.freeze({
   stageBlur:'ライブ背景に敷く曲のジャケットを、どれだけぼかすかです。既定は「おまかせ」（これまでどおり「強」）。\n「なし」はジャケットをくっきり出します。判定・スコアは変わりません。',

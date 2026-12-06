@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 96e540a7dd93769e
+// source-sha256: efe778d694754805
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -7778,10 +7778,10 @@ const RHYTHM_OPTION_HINTS = Object.freeze({
 });
 const RHYTHM_OPTION_CHOICE_HINTS = Object.freeze({
   effectAmount: {
-    NORMAL: 'いちばん派手。いちばん重い',
+    NORMAL: '1番派手。1番重い',
     LOW: '文字の流れと光のにじみを止める',
     LIGHT: '動き続ける物を止める(既定)',
-    MINIMAL: 'ほぼ止める。いちばん軽い'
+    MINIMAL: 'ほぼ止める。1番軽い'
   },
   frameRateMode: {
     POWER_SAVE: '毎秒60回ほど。熱くなりにくく電池長持ち',
@@ -7789,9 +7789,9 @@ const RHYTHM_OPTION_CHOICE_HINTS = Object.freeze({
   },
   renderQuality: {
     AUTO: '「高」で始め、詰まったら自動で下げる',
-    HIGH: 'いちばん細かい(既定)',
+    HIGH: '1番細かい(既定)',
     STANDARD: '少し粗く描いて負担を減らす',
-    SAVE: 'さらに粗く。いちばん熱くなりにくい'
+    SAVE: 'さらに粗く。1番熱くなりにくい'
   },
   noteDrawMode: {
     AUTO: 'GPU があれば WebGL、無ければ Canvas',
@@ -7799,7 +7799,7 @@ const RHYTHM_OPTION_CHOICE_HINTS = Object.freeze({
     LIGHT: 'GPU で描く。光の輝き方が変わる'
   },
   stageEffect: {
-    LIVE: 'ライト・レーザー・ペンライト。いちばん重い',
+    LIVE: 'ライト・レーザー・ペンライト。1番重い',
     VIVID: 'ジャケットを敷いて拍で光る',
     CALM: 'ジャケットと拍の光だけ',
     SIMPLE: 'これまでの見た目(既定)'
@@ -7817,7 +7817,7 @@ const RHYTHM_OPTION_CHOICE_HINTS = Object.freeze({
     NORMAL: '画面全体が金色に光る',
     LIGHT: '全画面の光をやめる(既定)',
     OFF: '光と跳ねをふつうのノーツと同じに',
-    NONE: '絵も出さない。いちばん軽い'
+    NONE: '絵も出さない。1番軽い'
   }
 });
 const RHYTHM_FX_HELP = Object.freeze({
@@ -41997,8 +41997,9 @@ const RhythmOptions = ({
     className: "mb-1 text-center text-[11px] font-black text-amber-300"
   }, message) : dirty && React.createElement("p", {
     "data-rhythm-options-unsaved": true,
+    style: JA_WRAP_STYLE,
     className: "mb-1 text-center text-[11px] font-black text-amber-300"
-  }, "変えた設定はまだ保存していません"), React.createElement("div", {
+  }, jaWrap('変えた設定はまだ保存していません')), React.createElement("div", {
     className: `mx-auto grid grid-cols-[.9fr_1.1fr] items-end gap-3 ${wide ? 'max-w-[520px]' : ''}`
   }, React.createElement("button", {
     type: "button",
