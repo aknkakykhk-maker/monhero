@@ -278,9 +278,9 @@ const CHANGELOG = [
   // 神殿の入口の強さの段のボタンをそろえた(2026-12-06 21:40 社長「サイズなんでばらばらなの？」)もここへ。
   // 同じ日の見た目の直し3件(マーケットの入口 00:32・ダイヤショップの板 01:57・中の画面 04:05)を1件にまとめた(2026-12-06 社長「更新履歴は項目の数を減らす」)
   {
-    date: "2026-12-06 21:53", seenAliases:['update-1hikxvo'], type:'update', group:'ui', status:'new',
+    date: "2026-12-06 21:53", type:'update', group:'ui', status:'new',
     title:'M/B管理・マーケット・神殿の画面を見やすくしました',
-    seenAliases:['update-vv2dlt','update-fu8mof','update-1wve4nb','update-1buh4bh','update-1g53ynr','update-v3wqzx','update-1l1tbp1','update-gibso1','update-oevgud'],
+    seenAliases:['update-1hikxvo','update-vv2dlt','update-fu8mof','update-1wve4nb','update-1buh4bh','update-1g53ynr','update-v3wqzx','update-1l1tbp1','update-gibso1','update-oevgud'],
     items:[
       '■神殿の入口のボタンの大きさをそろえました',
       '「限界突破」「超越」「魂格進化」のボタンが、高さも位置もばらばらだったのを、同じ大きさで横一列にそろえました。',
