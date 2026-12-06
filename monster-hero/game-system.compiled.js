@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 133a0f6a9d32823e
+// source-sha256: d9d477e29b67636e
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -82514,7 +82514,7 @@ function RhythmSongSelectScreen({
   const beatPointSideCard = beatPointCampaign ? React.createElement("div", {
     "data-rhythm-beat-band-landscape": true,
     "data-rhythm-beat-point-campaign-side": true,
-    className: "rounded-xl border border-amber-300/40 bg-amber-500/10 px-1.5 py-1 text-center text-[9px] font-black leading-tight text-amber-100"
+    className: "rounded-xl border border-amber-300/40 bg-amber-500/10 px-1.5 py-1 text-left text-[10px] font-black leading-tight text-amber-100"
   }, React.createElement("span", {
     className: "block rounded-full bg-amber-400 px-1 text-[10px] leading-4 text-slate-950"
   }, "ビートP ×", beatPointCampaign.boost), React.createElement("span", {
@@ -82526,10 +82526,10 @@ function RhythmSongSelectScreen({
   }, "〜", rhythmEventJstText(Date.parse(beatPointCampaign.displayEndAt || beatPointCampaign.endAt)))) : beatPointEvent ? React.createElement("div", {
     "data-rhythm-beat-band-landscape": true,
     "data-rhythm-beat-point-active-side": true,
-    className: "rounded-xl border border-violet-400/30 bg-violet-950/25 px-1.5 py-1 text-center text-[9px] font-black leading-tight text-violet-100"
+    className: "rounded-xl border border-violet-400/30 bg-violet-950/25 px-1.5 py-1 text-left text-[10px] font-black leading-tight text-violet-100"
   }, React.createElement("span", {
     style: JA_WRAP_STYLE,
-    className: "block"
+    className: "block text-violet-50"
   }, jaWrap('ビートP獲得期間中')), eventLoopCampaign && React.createElement("span", {
     className: "block text-amber-200"
   }, "周回 ", eventLoopCampaign.loopBoost, "倍"), React.createElement("span", {
@@ -82582,7 +82582,7 @@ function RhythmSongSelectScreen({
     className: "flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-lg border border-fuchsia-400/40 px-2 text-[10px] font-black text-fuchsia-200 active:scale-[.98]"
   }, jaWrap('裏でクイックの∞周回を始める')) : React.createElement("details", {
     "data-quick-run-start-hint": true,
-    className: "group px-1 py-0.5 text-[9px] leading-relaxed text-slate-500"
+    className: "group px-1 py-0.5 text-[10px] leading-relaxed text-slate-500"
   }, React.createElement("summary", {
     className: "flex min-h-[32px] cursor-pointer list-none items-center gap-1 font-black text-slate-400 [&::-webkit-details-marker]:hidden"
   }, React.createElement("span", {
@@ -82675,7 +82675,7 @@ function RhythmSongSelectScreen({
     "aria-label": "オプション",
     title: "オプション",
     onClick: onOpenOptions,
-    className: `flex min-h-[44px] min-w-[44px] shrink-0 flex-col items-center justify-center gap-0.5 rounded-xl border border-cyan-400/50 bg-cyan-950/40 px-1 leading-none text-cyan-100${spotClass('options')}`
+    className: `flex min-h-[44px] min-w-[44px] shrink-0 flex-col items-center justify-center gap-0.5 rounded-xl border border-white/15 bg-slate-900/80 px-1 leading-none text-slate-200${spotClass('options')}`
   }, React.createElement("span", {
     className: "text-[11px] font-black leading-none"
   }, "設定"))), debugAll && (() => {
@@ -82879,15 +82879,25 @@ function RhythmSongSelectScreen({
   }, Number(beatPointCampaign.loopBoost) > 0 ? `・周回 ${beatPointCampaign.loopBoost}倍` : '中')), React.createElement("span", {
     className: "ml-auto shrink-0 text-amber-200/80"
   }, "〜", rhythmEventJstText(Date.parse(beatPointCampaign.displayEndAt || beatPointCampaign.endAt)))), beatPointEvent && React.createElement("div", {
-    style: JA_WRAP_STYLE,
     "data-rhythm-beat-point-active": true,
     "data-target-song": beatPointTargetSong ? 'true' : 'false',
-    className: "shrink-0 border-b border-violet-400/20 bg-violet-950/25 px-3 py-1 text-center text-[10px] font-black text-violet-100"
-  }, "🎟️ ビートP獲得期間中", beatPointTargetSong ? jaWrap(`・選択中のイベント対象曲は${rhythmEventTargetPointLabel(beatPointEvent)}`) : jaWrap('・公開曲なら獲得できます'), eventLoopCampaign && React.createElement("span", {
-    className: "text-amber-200"
-  }, jaWrap(`・周回 ${eventLoopCampaign.loopBoost}倍`)), React.createElement("span", {
+    "aria-label": "ビートP獲得期間中",
+    className: "shrink-0 flex items-center gap-2 whitespace-nowrap border-b border-violet-400/20 bg-violet-950/25 px-3 py-0.5 text-[10px] font-black leading-5 text-violet-100"
+  }, React.createElement("span", {
+    className: "shrink-0 rounded-full bg-violet-300 px-2 text-[10px] font-black leading-4 text-slate-950"
+  }, "ビートP獲得中"), React.createElement("span", {
+    className: "flex min-w-0"
+  }, beatPointTargetSong ? React.createElement("span", {
+    className: "min-w-0 truncate"
+  }, "対象曲は", Number(beatPointEvent.targetPointBoost) > 0 ? Number(beatPointEvent.targetPointBoost) : 1.5, "倍") : React.createElement("span", {
+    className: "min-w-0 truncate max-[359px]:hidden"
+  }, "公開曲で獲得"), eventLoopCampaign && React.createElement("span", {
+    className: "shrink-0 text-amber-200"
+  }, React.createElement("span", {
+    className: beatPointTargetSong ? '' : 'max-[359px]:hidden'
+  }, "・"), "周回 ", eventLoopCampaign.loopBoost, "倍")), React.createElement("span", {
     "data-rhythm-beat-point-event-end": true,
-    className: "inline-block whitespace-nowrap pl-1 text-violet-200/80"
+    className: "ml-auto shrink-0 text-violet-200/80"
   }, "〜", beatPointEventEndText))), selectNoticesOpen && rhythmSixLaneIntroVisible && React.createElement("div", {
     "data-rhythm-six-lane-intro": true,
     className: "shrink-0 border-b border-cyan-400/20 bg-slate-950/90 px-2 py-1"
@@ -113206,10 +113216,10 @@ function RhythmMultiScreenBody({
     "data-rhythm-buddy-open": true,
     type: "button",
     onClick: () => setBuddySheet('pick'),
-    className: `min-h-[44px] w-full rounded-xl bg-gradient-to-b from-lime-400 to-emerald-600 px-2 text-sm font-black text-slate-950 ${extra}`
-  }, sessionAssistantsOn ? '🎵 マスモン・助手を呼ぶ' : '🎵 マスモンを呼ぶ', React.createElement("small", {
-    className: "block break-keep text-[9px] font-bold opacity-80"
-  }, sessionAssistantsOn ? 'マスモンや助手がCPUとして一緒に遊びます' : 'マスモンがCPUとして一緒に遊びます')) : null;
+    className: `mhg-plate thin wide ${extra}`
+  }, React.createElement("span", null, sessionAssistantsOn ? 'マスモン・助手を呼ぶ' : 'マスモンを呼ぶ'), React.createElement("small", {
+    className: "mhg-gain"
+  }, "CPUで一緒に")) : null;
   const mine = view ? view.members.find(m => m.id === view.selfId) : null;
   const [selSongId, setSelSongIdRaw] = React.useState(() => (mine && mine.pick && mine.pick !== RHYTHM_MULTI_OMAKASE ? mine.pick : '') || rhythmMultiLastSongId());
   const setSelSongId = id => {
@@ -113723,7 +113733,7 @@ function RhythmMultiScreenBody({
     type: "button",
     "aria-label": sessionAssistantsOn ? 'マスモン・助手を呼ぶ' : 'マスモンを呼ぶ',
     onClick: () => setBuddySheet('pick'),
-    className: `relative flex min-h-[44px] min-w-[52px] max-[480px]:min-w-[46px] max-[380px]:min-w-[42px] shrink-0 flex-col items-center justify-center rounded-xl border border-lime-300/70 bg-gradient-to-b from-lime-400 to-emerald-600 px-1.5 max-[480px]:px-1 leading-none text-slate-950 ${extra}`
+    className: `relative flex min-h-[44px] min-w-[52px] max-[480px]:min-w-[46px] max-[380px]:min-w-[42px] shrink-0 flex-col items-center justify-center rounded-xl border border-lime-200 bg-lime-500 px-1.5 max-[480px]:px-1 leading-none text-slate-950 ${extra}`
   }, (() => {
     const masu = (masuMons || [])[0] || null;
     const base = masu && typeof ALL_PLAYER_MONSTERS !== 'undefined' ? ALL_PLAYER_MONSTERS[masu.baseId] : null;
@@ -113773,7 +113783,7 @@ function RhythmMultiScreenBody({
   }, React.createElement("span", {
     className: "text-base"
   }, "←"), React.createElement("span", {
-    className: "mt-0.5 text-[9px]"
+    className: "mt-0.5 text-[11px]"
   }, "出る")) : React.createElement("button", {
     "data-rhythm-multi-back": true,
     type: "button",
@@ -113792,8 +113802,8 @@ function RhythmMultiScreenBody({
     className: "whitespace-nowrap"
   }, "・", view.mode === 'private' ? 'フレンド' : RHYTHM_MULTI_MODE_LABELS[view.mode], opts.noCode ? '' : ` ${view.code}`)) : ''), view && room && room.round && React.createElement("small", {
     "data-rhythm-multi-streak-next": true,
-    className: "mt-0.5 inline-block whitespace-nowrap rounded-full bg-gradient-to-r from-orange-500 to-rose-500 px-1.5 text-[9px] font-black leading-4 text-white"
-  }, "🔥 ", rhythmMultiStreakNextText(view.streak))), quickRunInfo && React.createElement(RhythmQuickRunPill, {
+    className: "mt-0.5 inline-block whitespace-nowrap rounded-full bg-orange-600 px-1.5 text-[10px] font-black leading-4 text-white"
+  }, rhythmMultiStreakNextText(view.streak))), quickRunInfo && React.createElement(RhythmQuickRunPill, {
     info: quickRunInfo,
     onRestart: onRestartQuickRun,
     onResume: onResumeQuickRun,
@@ -113816,13 +113826,14 @@ function RhythmMultiScreenBody({
     "aria-label": "演奏中のみんなのスコア",
     "aria-pressed": multiLiveBoard,
     onClick: () => onChangeMultiLiveBoard(!multiLiveBoard),
-    className: `flex min-h-[44px] min-w-[44px] max-[380px]:min-w-[38px] shrink-0 flex-col items-center justify-center rounded-xl border leading-none ${multiLiveBoard ? 'border-cyan-300/80 bg-cyan-800/70 text-white' : 'border-slate-400/50 bg-slate-800/60 text-slate-400'} ${extra}`
+    className: `flex min-h-[44px] min-w-[44px] max-[380px]:min-w-[38px] shrink-0 flex-col items-center justify-center rounded-xl border leading-none ${multiLiveBoard ? 'translate-y-px border-amber-200 bg-slate-800 text-white' : 'border-white/15 bg-slate-900/80 text-slate-300'} ${extra}`
   }, React.createElement("span", {
     "aria-hidden": "true",
-    className: "text-base leading-none"
-  }, "📊"), React.createElement("b", {
-    className: "mt-0.5 text-[9px] font-black leading-none"
-  }, multiLiveBoard ? 'ON' : 'OFF'));
+    "data-rhythm-multi-live-lamp": multiLiveBoard ? 'on' : 'off',
+    className: `block h-3 w-3 rounded-full ${multiLiveBoard ? 'bg-amber-300 shadow-[inset_0_0_0_1px_#a16207,0_0_6px_1px_rgba(253,224,71,.6)]' : 'bg-slate-950 shadow-[inset_0_0_0_2px_#55618a]'}`
+  }), React.createElement("b", {
+    className: "mt-1 whitespace-nowrap text-[11px] font-black leading-none"
+  }, "スコア"));
   const optionsButton = (extra = '') => onOpenOptions && React.createElement("button", {
     "data-rhythm-multi-options-open": true,
     type: "button",
@@ -113831,15 +113842,15 @@ function RhythmMultiScreenBody({
       setChatOpen(false);
       onOpenOptions();
     },
-    className: `min-h-[44px] min-w-[44px] max-[380px]:min-w-[38px] shrink-0 rounded-xl border border-slate-400/50 bg-slate-800/60 text-lg ${extra}`
-  }, "⚙");
+    className: `min-h-[44px] min-w-[44px] max-[380px]:min-w-[38px] shrink-0 whitespace-nowrap rounded-xl border border-white/15 bg-slate-900/80 px-1 text-[11px] font-black leading-none text-slate-200 ${extra}`
+  }, "設定");
   const chatButton = (extra = '') => React.createElement("button", {
     "data-rhythm-multi-chat-open": true,
     type: "button",
     "aria-label": chatUnread ? `チャット(未読${chatUnread}件)` : 'チャット',
     onClick: () => setChatOpen(v => !v),
-    className: `relative min-h-[44px] min-w-[44px] max-[380px]:min-w-[38px] shrink-0 rounded-xl border border-cyan-400/50 bg-cyan-950/40 text-lg ${extra}`
-  }, "💬", chatUnread > 0 && React.createElement("b", {
+    className: `relative min-h-[44px] min-w-[44px] max-[380px]:min-w-[38px] shrink-0 whitespace-nowrap rounded-xl border border-white/15 bg-slate-900/80 px-0.5 text-[10px] font-black leading-none tracking-tighter text-slate-200 max-[380px]:px-0 ${extra}`
+  }, "チャット", chatUnread > 0 && React.createElement("b", {
     "data-rhythm-multi-chat-unread": true,
     className: "absolute -right-1.5 -top-1.5 min-w-[20px] rounded-full bg-rose-500 px-1 text-[11px] font-black leading-5 text-white"
   }, chatUnread > 9 ? '9+' : chatUnread));
@@ -113864,20 +113875,15 @@ function RhythmMultiScreenBody({
     onClick: openRanking,
     className: `flex min-h-[44px] min-w-[44px] max-[380px]:min-w-[38px] shrink-0 flex-col items-center justify-center rounded-xl border border-amber-400/50 bg-amber-950/40 px-1 leading-none ${extra}`
   }, React.createElement("span", {
-    className: "text-lg landscape:text-sm"
-  }, "🏆"), React.createElement("span", {
-    className: "mt-0.5 whitespace-nowrap text-[9px] font-black text-amber-100 landscape:mt-0 landscape:text-[8px]"
-  }, "ランキング"));
+    className: "whitespace-nowrap text-[11px] font-black text-amber-100"
+  }, "順位"));
   const rankingWideButton = (extra = '') => rankingSupport && React.createElement("button", {
     "data-rhythm-multi-ranking": true,
     type: "button",
     "aria-label": "全国ランキング",
     onClick: openRanking,
     className: `flex min-h-[44px] items-center justify-center gap-1 rounded-xl border border-amber-400/50 bg-amber-950/40 px-1 text-[11px] font-black text-amber-100 landscape:min-h-[34px] ${extra}`
-  }, React.createElement("span", {
-    "aria-hidden": "true",
-    className: "text-base leading-none"
-  }, "🏆"), "ランキング");
+  }, "ランキング");
   const rankingLayer = rankingOpen && rankingSupport && view && React.createElement("div", {
     "data-rhythm-multi-ranking-layer": true,
     className: "absolute inset-0 z-[88000] flex min-h-0 flex-col bg-slate-950"
@@ -113889,25 +113895,18 @@ function RhythmMultiScreenBody({
       type: "button",
       onClick: () => setChatOpen(true),
       "aria-label": chatUnread ? `チャット(未読${chatUnread}件)` : 'チャット',
-      className: `relative flex min-h-[42px] w-[30%] max-w-[200px] shrink-0 items-center gap-1.5 rounded-2xl border border-cyan-400/50 bg-cyan-950/50 px-2 text-left landscape:w-[22%] landscape:max-w-[160px] ${extra}`
+      className: `relative flex min-h-[42px] w-[30%] max-w-[200px] shrink-0 items-center gap-1.5 rounded-xl border border-white/15 bg-slate-900/80 px-2 text-left landscape:w-[22%] landscape:max-w-[160px] ${extra}`
     }, React.createElement("span", {
-      "aria-hidden": "true",
-      className: "text-xl leading-none"
-    }, "💬"), React.createElement("span", {
       className: "min-w-0 flex-1 leading-tight"
-    }, React.createElement("small", {
-      className: "block text-[9px] font-black text-cyan-200"
-    }, last ? last.name : 'チャット'), last ? React.createElement("b", {
+    }, last ? React.createElement(React.Fragment, null, React.createElement("small", {
+      className: "block truncate text-[10px] font-black text-cyan-200"
+    }, last.name), React.createElement("b", {
       "data-rhythm-multi-chat-latest": true,
-      className: "block truncate text-[12px] font-black text-white"
-    }, last.text) : React.createElement("b", {
+      className: "block truncate text-[13px] font-black text-white"
+    }, last.text)) : React.createElement("b", {
       "data-rhythm-multi-chat-latest": true,
-      className: "block text-[11px] font-black leading-tight text-white"
-    }, React.createElement("span", {
-      className: "whitespace-nowrap"
-    }, "タップで"), React.createElement("wbr", null), React.createElement("span", {
-      className: "whitespace-nowrap"
-    }, "開く"))), chatUnread > 0 && React.createElement("b", {
+      className: "block whitespace-nowrap text-center text-[13px] font-black text-cyan-100"
+    }, "チャット")), chatUnread > 0 && React.createElement("b", {
       "data-rhythm-multi-chat-unread": true,
       className: "absolute -right-1.5 -top-1.5 min-w-[20px] rounded-full bg-rose-500 px-1 text-[11px] font-black leading-5 text-white"
     }, chatUnread > 9 ? '9+' : chatUnread));
@@ -113972,8 +113971,8 @@ function RhythmMultiScreenBody({
     type: "button",
     "aria-label": "フレンド一覧から呼ぶ",
     onClick: openInviteSheet,
-    className: `min-h-[44px] min-w-[44px] max-[380px]:min-w-[38px] shrink-0 rounded-xl border border-pink-400/50 bg-pink-950/40 text-lg ${extra}`
-  }, "💌");
+    className: `min-h-[44px] min-w-[44px] max-[380px]:min-w-[38px] shrink-0 whitespace-nowrap rounded-xl border border-white/15 bg-slate-900/80 px-1 text-[11px] font-black leading-none text-slate-200 ${extra}`
+  }, "誘う");
   const inviteSheetLayer = inviteSheet && friendsOn && view && React.createElement("div", {
     className: "absolute inset-0 z-[80500]"
   }, React.createElement("button", {
@@ -114798,7 +114797,7 @@ function RhythmMultiScreenBody({
       className: "text-sm font-black text-rose-300"
     }, "このルームは満員です(最大", RHYTHM_MULTI_ROOM_MAX, "人)"), React.createElement("button", {
       type: "button",
-      className: `${btn} mt-2 w-full bg-slate-700`,
+      className: "mhg-plate thin wide mt-2",
       onClick: leaveRoom
     }, "モード選びへ戻る"))) : React.createElement(React.Fragment, null, React.createElement(RhythmMultiMemberCards, {
       onOpen: openBuddyInfo,
@@ -114844,31 +114843,39 @@ function RhythmMultiScreenBody({
     }, view.status === 'connecting' ? 'ルームへつないでいます…' : 'つなぎ直しています…')), React.createElement("button", {
       "data-rhythm-multi-share": true,
       type: "button",
-      className: "min-h-[44px] shrink-0 rounded-xl bg-cyan-700 px-3 text-xs font-black",
+      className: "mhg-plate thin shrink-0",
       onClick: shareCode
     }, copied ? 'コピーした!' : 'コードを送る')), view && React.createElement("button", {
       "data-rhythm-multi-watch-allow": true,
       type: "button",
       "aria-pressed": watchAllowUi,
       onClick: toggleWatchAllow,
-      className: `mt-1.5 min-h-[40px] rounded-xl border px-3 text-[11px] font-black ${watchAllowUi ? 'border-amber-300/60 bg-amber-950/40 text-amber-100' : 'border-slate-600 bg-slate-800 text-slate-300'}`
-    }, watchAllowUi ? '👁 観戦を許す(演奏中、ほかの人が見られます)' : '👁 観戦を許さない'), view && room && React.createElement("div", {
+      className: "mhg-tag lamp mt-1.5 w-full"
+    }, React.createElement("span", {
+      className: "mhg-lamp-dot",
+      "aria-hidden": "true"
+    }), React.createElement("span", {
+      className: "mhg-tag-text"
+    }, React.createElement("b", null, "観戦を許す"), React.createElement("small", null, "演奏中、ほかの人が見られます"))), view && room && React.createElement("div", {
       "data-rhythm-multi-select-time-row": true,
       className: "mt-1.5 flex flex-wrap items-center gap-1.5"
     }, React.createElement("small", {
       className: "shrink-0 text-[10px] font-black text-slate-400"
-    }, "選曲の制限時間"), isHost ? RHYTHM_MULTI_SELECT_SEC_OPTIONS.map(sec => React.createElement("button", {
+    }, "選曲の制限時間"), isHost ? React.createElement("div", {
+      className: "mhg-seg",
+      role: "group"
+    }, RHYTHM_MULTI_SELECT_SEC_OPTIONS.map(sec => React.createElement("button", {
       key: sec,
       type: "button",
       "data-rhythm-multi-select-sec": sec,
       "aria-pressed": rhythmMultiNormalizeSelectSec(room.selectSec) === sec,
       onClick: () => RHYTHM_MULTI.setSelectSeconds(sec),
-      className: `min-h-[36px] min-w-[52px] rounded-lg border px-2 text-[11px] font-black max-[359px]:min-w-[44px] max-[359px]:px-1.5 ${rhythmMultiNormalizeSelectSec(room.selectSec) === sec ? 'border-amber-300 bg-amber-600/80 text-white' : 'border-white/15 bg-slate-900/80 text-slate-300'}`
-    }, rhythmMultiSelectSecLabel(sec))) : React.createElement("b", {
+      className: "min-w-[52px] max-[359px]:min-w-[44px] max-[359px]:px-1.5"
+    }, rhythmMultiSelectSecLabel(sec)))) : React.createElement("b", {
       "data-rhythm-multi-select-sec-view": true,
       className: "text-[11px] font-black text-amber-200"
     }, rhythmMultiSelectSecLabel(rhythmMultiNormalizeSelectSec(room.selectSec)), React.createElement("small", {
-      className: "ml-1 text-[9px] font-bold text-slate-400"
+      className: "ml-1 text-[10px] font-bold text-slate-400"
     }, "(ホストが決めます)")))), React.createElement("div", {
       className: "mt-2 space-y-2 landscape:mt-0"
     }, view && isHost && view.mode !== 'private' && React.createElement("button", {
@@ -114876,33 +114883,35 @@ function RhythmMultiScreenBody({
       type: "button",
       disabled: members.length < 2,
       onClick: () => RHYTHM_MULTI.confirmMembers(),
-      className: "min-h-[48px] w-full rounded-xl bg-fuchsia-700 px-2 text-sm font-black disabled:opacity-40"
-    }, "このメンバーで始める", React.createElement("small", {
-      className: "block text-[9px] font-bold opacity-80"
-    }, "待たずにメンバーを確定")), view && isHost && view.mode === 'private' && me && React.createElement("div", {
+      className: "mhg-plate wide"
+    }, "このメンバーで始める"), view && isHost && view.mode === 'private' && me && React.createElement("div", {
       className: "space-y-1.5"
     }, React.createElement("button", {
       "data-rhythm-multi-confirm": true,
       type: "button",
       disabled: members.length < 2,
       onClick: () => RHYTHM_MULTI.confirmMembers(),
-      className: `min-h-[52px] w-full rounded-xl bg-fuchsia-600 px-2 text-base font-black disabled:opacity-40 ${members.length >= 2 ? 'shadow-[0_0_14px_rgba(217,70,239,.45)]' : ''}`
+      className: "mhg-plate wide"
     }, "メンバー確定"), React.createElement("button", {
       "data-rhythm-multi-open": true,
       type: "button",
+      "aria-pressed": !!me.open,
       onClick: () => RHYTHM_MULTI.setOpen(!me.open),
-      className: `flex min-h-[40px] w-full items-center justify-center gap-2 rounded-xl px-2 text-xs font-black ${me.open ? 'bg-amber-600' : 'border border-white/15 bg-slate-800'}`
-    }, me.open ? 'ルーム解放中' : 'ルーム解放', React.createElement("small", {
-      className: "text-[10px] font-bold opacity-80"
-    }, me.open ? 'タップでやめる' : '知らない人も呼ぶ'))), friendsOn && view && React.createElement("section", {
+      className: "mhg-tag lamp w-full"
+    }, React.createElement("span", {
+      className: "mhg-lamp-dot",
+      "aria-hidden": "true"
+    }), React.createElement("span", {
+      className: "mhg-tag-text"
+    }, React.createElement("b", null, me.open ? 'ルーム解放中' : 'ルーム解放'), React.createElement("small", null, "知らない人も入れます")))), friendsOn && view && React.createElement("section", {
       "data-rhythm-multi-friend-invite": true,
       className: `${card} landscape:hidden`
     }, React.createElement("button", {
       "data-rhythm-multi-friend-invite-toggle": true,
       type: "button",
-      className: "min-h-[44px] w-full rounded-xl border border-pink-400/40 bg-pink-950/50 px-3 text-xs font-black text-pink-100",
+      className: "mhg-plate thin wide",
       onClick: openInvitePanel
-    }, invitePanel ? 'フレンド一覧を閉じる' : '💌 フレンド一覧から呼ぶ'), invitePanel && inviteListBody), buddyBumped && React.createElement("p", {
+    }, invitePanel ? 'フレンド一覧を閉じる' : 'フレンド一覧から呼ぶ'), invitePanel && inviteListBody), buddyBumped && React.createElement("p", {
       "data-rhythm-buddy-bumped": true,
       className: "text-[11px] font-black leading-snug text-amber-200"
     }, "人が入ってきたので、呼んだマスモンは席をゆずって帰りました(使った回数・券は戻りました)"), React.createElement("div", {
@@ -114913,13 +114922,13 @@ function RhythmMultiScreenBody({
     }, view && rankingWideButton('w-full'), view && !publicRoom && !view.full && onStepAway && React.createElement("button", {
       "data-rhythm-multi-step-away": true,
       type: "button",
-      className: `${btn} w-full bg-cyan-800 landscape:order-first landscape:col-span-2`,
+      className: "mhg-plate thin wide landscape:order-first landscape:col-span-2",
       style: JA_WRAP_STYLE,
       onClick: onStepAway
     }, jaWrap('部屋はそのままで、ほかの画面へ')), React.createElement("button", {
       "data-rhythm-multi-leave": true,
       type: "button",
-      className: `${btn} w-full bg-slate-700 ${!view ? 'landscape:col-span-2' : ''}`,
+      className: `mhg-plate thin wide ${!view ? 'landscape:col-span-2' : ''}`,
       onClick: leaveRoomAfterTap
     }, "ルームを出る")), message && React.createElement("p", {
       className: "text-[12px] font-black text-rose-300"
@@ -115161,12 +115170,12 @@ function RhythmMultiScreenBody({
       "data-rhythm-multi-member-stats": true,
       type: "button",
       onClick: () => setStatsOpen(true),
-      className: "min-h-[46px] shrink-0 rounded-full border border-white/20 bg-slate-800/80 px-3 text-xs font-black text-slate-200 landscape:w-36 landscape:flex-none [@media(max-height:440px)]:min-h-[40px] [[data-mh-view-rotation=true]_&]:min-h-[40px]"
-    }, "📋 メンバーの成績"), React.createElement("button", {
+      className: "mhg-plate thin short shrink-0 landscape:w-36 landscape:flex-none"
+    }, "メンバーの成績"), React.createElement("button", {
       "data-rhythm-multi-result-next": true,
       type: "button",
       onClick: () => RHYTHM_MULTI.nextFromResult(room.round),
-      className: "min-h-[52px] flex-1 rounded-full bg-gradient-to-r from-teal-300 to-cyan-400 px-4 text-lg font-black text-slate-950 shadow-[0_0_14px_rgba(45,212,191,.4)] landscape:w-64 landscape:flex-none [@media(max-height:440px)]:min-h-[40px] [[data-mh-view-rotation=true]_&]:min-h-[40px]"
+      className: "mhg-plate short min-w-0 flex-1 landscape:w-64 landscape:flex-none"
     }, team.waiting ? isHost ? '待たずに次の曲へ' : '次へ(ほかの人を待たない)' : '次へ')), (() => {
       const mine = team.rows.find(row => row.m.id === view.selfId);
       if (team.waiting || !mine || !mine.res) return null;
@@ -115302,7 +115311,7 @@ function RhythmMultiScreenBody({
     }, rhythmSongFullName(drawnSong)) : null), rankingWideButton('landscape:w-36'), React.createElement("button", {
       "data-rhythm-multi-leave": true,
       type: "button",
-      className: `${btn} bg-slate-700 landscape:w-48`,
+      className: "mhg-plate thin landscape:w-48",
       onClick: leaveRoomAfterTap
     }, "ルームを出る")), chatSheet, inviteSheetLayer, rankingLayer, buddyInfoLayer, countdownLayer);
   }
@@ -115422,21 +115431,24 @@ function RhythmMultiScreenBody({
       "aria-label": "対戦の演出",
       className: "mt-1 flex flex-wrap items-center gap-0.5"
     }, React.createElement("small", {
-      className: "mr-0.5 shrink-0 text-[9px] font-black text-slate-400"
+      className: "mr-0.5 shrink-0 text-[10px] font-black text-slate-400"
     }, "演出"), RHYTHM_MULTI_LOOK_CHOICES.map(c => React.createElement("button", {
       key: c.id,
       type: "button",
       "data-rhythm-multi-look": c.id,
       "aria-pressed": multiLook === c.id,
       onClick: () => onChangeMultiLook(c.id),
-      className: `min-h-[26px] whitespace-nowrap rounded-full border px-1.5 text-[10px] font-black leading-none ${multiLook === c.id ? 'border-emerald-300 bg-emerald-600 text-white' : 'border-white/20 bg-slate-800 text-slate-300'}`
+      className: `min-h-[26px] whitespace-nowrap rounded-full border px-1.5 text-[10px] font-black leading-none ${multiLook === c.id ? 'translate-y-px border-yellow-300 bg-slate-950 text-yellow-200' : 'border-white/20 bg-slate-800 text-slate-300'}`
     }, c.label))), onChangeMultiLiveBoard && React.createElement("button", {
       type: "button",
       "data-rhythm-multi-live-toggle": true,
       "aria-pressed": multiLiveBoard,
       onClick: () => onChangeMultiLiveBoard(!multiLiveBoard),
-      className: `mt-1 flex min-h-[26px] items-center gap-1 whitespace-nowrap rounded-full border px-2 text-[10px] font-black leading-none ${multiLiveBoard ? 'border-cyan-300 bg-cyan-700 text-white' : 'border-white/20 bg-slate-800 text-slate-300'}`
-    }, React.createElement("span", null, "演奏中のみんなのスコア"), React.createElement("b", null, multiLiveBoard ? 'ON' : 'OFF'))), React.createElement("div", {
+      className: `mt-1 flex min-h-[26px] items-center gap-1.5 whitespace-nowrap rounded-xl border px-2 text-[10px] font-black leading-none ${multiLiveBoard ? 'translate-y-px border-amber-200 bg-slate-800 text-white' : 'border-white/20 bg-slate-900/80 text-slate-300'}`
+    }, React.createElement("span", {
+      "aria-hidden": "true",
+      className: `block h-2.5 w-2.5 shrink-0 rounded-full ${multiLiveBoard ? 'bg-amber-300 shadow-[inset_0_0_0_1px_#a16207,0_0_6px_1px_rgba(253,224,71,.6)]' : 'bg-slate-950 shadow-[inset_0_0_0_2px_#55618a]'}`
+    }), React.createElement("span", null, "演奏中のみんなのスコア"))), React.createElement("div", {
       className: "shrink-0"
     }, rankingButton('landscape:min-h-[40px]'))), React.createElement("div", {
       "data-rhythm-multi-difficulties": drawnDiffs.length,
@@ -115473,15 +115485,13 @@ function RhythmMultiScreenBody({
         if (onUserGesture) onUserGesture();
         RHYTHM_MULTI.hostAdvance();
       },
-      className: "min-h-[52px] rounded-xl bg-fuchsia-600 px-3 text-base font-black text-white shadow-[0_0_14px_rgba(217,70,239,.45)] landscape:w-[22%]"
-    }, "待たずに始める", React.createElement("small", {
-      className: "block text-[9px] font-bold opacity-90"
-    }, "✓ 準備OK・準備中の人もいまの難易度で")) : iAmReady ? React.createElement("p", {
+      className: "mhg-plate px-2 landscape:w-[22%]"
+    }, "待たずに始める") : iAmReady ? React.createElement("p", {
       "data-rhythm-multi-ready-done": true,
       role: "status",
       className: "flex min-h-[52px] flex-col items-center justify-center rounded-xl border border-emerald-300/50 bg-emerald-950/60 px-3 text-center text-sm font-black text-emerald-200 landscape:w-[22%]"
     }, "✓ 準備OK", React.createElement("small", {
-      className: "block text-[9px] font-bold text-emerald-100/80"
+      className: "block text-[11px] font-bold text-emerald-100/80"
     }, "ほかのメンバーを待っています")) : React.createElement("button", {
       "data-rhythm-multi-ready": true,
       type: "button",
@@ -115490,7 +115500,7 @@ function RhythmMultiScreenBody({
         if (shownDiffId) RHYTHM_MULTI.setDiff(shownDiffId);
         RHYTHM_MULTI.ready();
       },
-      className: "min-h-[52px] rounded-xl bg-gradient-to-r from-teal-300 to-cyan-400 px-3 text-base font-black text-slate-950 landscape:w-[22%]"
+      className: "mhg-plate px-2 landscape:w-[22%]"
     }, "準備完了")), chatSheet, inviteSheetLayer, rankingLayer, buddyInfoLayer, countdownLayer);
   }
   const myPick = me && me.pickRound === room.round ? me.pick : '';
