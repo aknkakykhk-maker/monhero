@@ -15,6 +15,7 @@
 
 状態の印が付いたときの味方の札(タクティクス・印4つ + 予測ダメージ7けた・いちばん詰まる形): ![](tactics-390-marks-after.png)
 ほかの戦闘: クラシック ![](classic-390-after.png) / タクティクス ![](tactics-play-390-after.png)
+320 幅: クラシック ![](classic-320-after.png) / タクティクス ![](tactics-play-320-after.png)
 
 撮り直し: `node tools/battle/raid-battle-view-shoot.js docs/progress/battle-readable-2026-12-06 --tag after`
 
