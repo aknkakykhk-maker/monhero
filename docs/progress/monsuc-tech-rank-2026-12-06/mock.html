@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>技の評価 止め絵</title>
+<!-- r1206-017 技の評価と癖の止め絵(見た目だけの試作・ゲームには入っていない)。撮り直し: node tools/success/monsuc-tech-rank-shoot.js -->
+<style>
+:root{--bg:#141029;--card:#2b2650;--line:#4c4680;--tx:#fff;--sub:#cbd5e1;--mut:#94a3b8;--s:#fde047;--a:#fb923c;--b:#86efac;--c:#e2e8f0}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font-family:"Hiragino Sans","Noto Sans JP",sans-serif;font-weight:700}
+.f{width:390px;padding:16px 14px 18px;background:var(--bg)}
+.f+.f{margin-top:24px}
+h1{font-size:19px;margin:0 0 2px;font-weight:900}
+.lead{font-size:12px;color:var(--sub);margin:0 0 12px;line-height:1.5}
+.plan{background:#1e1a36;border:1px solid var(--line);border-radius:14px;padding:10px 10px 12px;margin-top:10px}
+.plan.rec{border-color:var(--s);box-shadow:0 0 0 1px #fde04733}
+.ph{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.tag{flex:none;font-size:13px;font-weight:900;width:26px;height:26px;border-radius:8px;display:grid;place-items:center;background:#0f172a;border:1px solid var(--line)}
+.rec .tag{background:var(--s);color:#422006;border-color:var(--s)}
+.ph b{font-size:14px}
+.ph small{margin-left:auto;font-size:10.5px;color:var(--s)}
+.row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+.c{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 9px}
+.c .n{font-size:13.5px;font-weight:900;white-space:nowrap}
+.c .k{font-size:10.5px;color:var(--sub);margin-top:1px}
+.c .g{margin-top:5px;font-size:11.5px;color:var(--sub);display:flex;flex-wrap:nowrap;white-space:nowrap;gap:0 5px;letter-spacing:-.02em}
+.c .g b{color:var(--c);font-weight:900;margin-left:2px}
+.gS{color:var(--s)!important}.gA{color:var(--a)!important}.gB{color:var(--b)!important}
+.gSS{background:linear-gradient(90deg,#f472b6,#fde047,#4ade80,#60a5fa,#c084fc);-webkit-background-clip:text;background-clip:text;color:transparent!important}
+.num{display:inline-block;font-size:11px;color:var(--s);background:#3b2f0b;border-radius:6px;padding:0 4px;margin-left:-2px}
+.big{font-size:20px;font-weight:900;line-height:1}
+.pm{font-size:13px;vertical-align:top}
+.gauge{display:inline-flex;gap:2px;margin-left:4px;vertical-align:middle}
+.gauge i{width:9px;height:9px;border-radius:2px;background:#3f3a6b}
+.gauge i.on{background:var(--s)}
+.note{font-size:11px;color:var(--mut);margin-top:6px;line-height:1.45}
+.cur{opacity:.9}
+.cur .c{border-style:dashed}
+/* 2 SS */
+.bars{display:flex;flex-direction:column;gap:5px}
+.bar{display:grid;grid-template-columns:118px 1fr 44px;align-items:center;gap:6px;font-size:11.5px}
+.bar .nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bar .tr{height:10px;background:#0f172a;border-radius:99px;position:relative;overflow:hidden}
+.bar .tr span{position:absolute;left:0;top:0;bottom:0;border-radius:99px;background:linear-gradient(90deg,#c084fc,#fde047)}
+.bar .v{text-align:right;font-size:11px;color:var(--sub)}
+.bar .v b{color:#fff}
+.fx{display:inline-block;font-size:10.5px;border-radius:6px;padding:1px 6px;margin-left:4px;background:#312e81;color:#ddd6fe;border:1px solid #6366f1;white-space:nowrap}
+.fx.r{background:#4c0519;color:#fecdd3;border-color:#f43f5e}
+.fx.g{background:#052e16;color:#bbf7d0;border-color:#22c55e}
+.fx.y{background:#3b2f0b;color:#fde68a;border-color:#eab308}
+/* 3 癖 */
+.type{display:inline-block;font-size:10.5px;font-weight:900;border-radius:6px;padding:1px 6px;margin-top:4px}
+.t-heavy{background:#7f1d1d;color:#fecaca}.t-sure{background:#0c4a6e;color:#bae6fd}.t-crit{background:#713f12;color:#fde68a}.t-drain{background:#3b0764;color:#e9d5ff}.t-eco{background:#14532d;color:#bbf7d0}
+.mon{display:flex;gap:8px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 10px}
+.mon .ic{width:56px;height:40px;border-radius:10px;background:#0f172a;display:grid;place-items:center;font-size:11px;color:var(--sub);flex:none;white-space:nowrap}
+.mon .dist{display:flex;gap:3px;margin-top:3px}
+.mon .dist i{font-style:normal;font-size:11px;border-radius:6px;padding:1px 6px;background:#0f172a;color:var(--mut)}
+.mon .dist i.fav{background:var(--s);color:#422006}
+.legend{display:flex;flex-wrap:wrap;gap:4px;margin-top:8px}
+</style></head><body>
+
+<!-- ① 数値を見やすく -->
+<section class="f" id="f1">
+  <h1>1 技の強さを見やすく</h1>
+  <p class="lead">モッチーの「枝垂ざくら」(威力43)と「もっさま」(威力49)は、今はどちらも同じ「ダメS」。</p>
+  <div class="plan cur"><div class="ph"><span class="tag">今</span><b>文字だけ(差が見えない)</b></div>
+    <div class="row">
+      <div class="c"><div class="n">枝垂ざくら</div><div class="k">📖 中</div><div class="g">ダメ<b class="gS">S</b>命<b class="gS">S</b>ガ<b>−</b>クリ<b class="gB">B</b></div></div>
+      <div class="c"><div class="n">もっさま</div><div class="k">🏋️ 近</div><div class="g">ダメ<b class="gS">S</b>命<b>D</b>ガ<b class="gB">B</b>クリ<b class="gB">B</b></div></div>
+    </div></div>
+  <div class="plan"><div class="ph"><span class="tag">A</span><b>威力の数字を添える</b></div>
+    <div class="row">
+      <div class="c"><div class="n">枝垂ざくら</div><div class="k">📖 中</div><div class="g">ダメ<b class="gS">S</b><span class="num">43</span>命<b class="gS">S</b>クリ<b class="gB">B</b></div></div>
+      <div class="c"><div class="n">もっさま</div><div class="k">🏋️ 近</div><div class="g">ダメ<b class="gS">S</b><span class="num">49</span>命<b>D</b>クリ<b class="gB">B</b></div></div>
+    </div><div class="note">いちばん正確。数字が増えて札が少しにぎやかになる</div></div>
+  <div class="plan rec"><div class="ph"><span class="tag">B</span><b>間の段(S− S S+)</b><small>おすすめ</small></div>
+    <div class="row">
+      <div class="c"><div class="n">枝垂ざくら</div><div class="k">📖 中</div><div class="g">ダメ<b class="gS">S</b>命<b class="gS">S</b>ガ<b>−</b>クリ<b class="gB">B</b></div></div>
+      <div class="c"><div class="n">もっさま</div><div class="k">🏋️ 近</div><div class="g">ダメ<b class="gS">S<span class="pm">+</span></b>命<b>D</b>ガ<b class="gB">B</b>クリ<b class="gB">B</b></div></div>
+    </div><div class="note">文字1つ増えるだけで札の形はそのまま。数字は押して開く一覧に出す</div></div>
+  <div class="plan"><div class="ph"><span class="tag">C</span><b>段の中の位置を目盛りで</b></div>
+    <div class="row">
+      <div class="c"><div class="n">枝垂ざくら</div><div class="k">📖 中</div><div class="g">ダメ<b class="gS">S</b><span class="gauge"><i class="on"></i><i class="on"></i><i></i><i></i><i></i></span></div></div>
+      <div class="c"><div class="n">もっさま</div><div class="k">🏋️ 近</div><div class="g">ダメ<b class="gS">S</b><span class="gauge"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i></span></div></div>
+    </div><div class="note">ひと目で分かるが、ダメージ以外の段(命中など)を並べる場所が減る</div></div>
+</section>
+
+<!-- ② SS に差を -->
+<section class="f" id="f2">
+  <h1>2 SS の中にも差を</h1>
+  <p class="lead">今の SS は 23 技すべて威力 51〜53。どれを撃っても同じに見える。</p>
+  <div class="plan cur"><div class="ph"><span class="tag">今</span><b>威力 51〜53(差 2)</b></div>
+    <div class="bars">
+      <div class="bar"><span class="nm">スターバースト…</span><span class="tr"><span style="width:73%"></span></span><span class="v"><b>51</b></span></div>
+      <div class="bar"><span class="nm">大キック</span><span class="tr"><span style="width:73%"></span></span><span class="v"><b>51</b></span></div>
+      <div class="bar"><span class="nm">黒桜吹雪</span><span class="tr"><span style="width:76%"></span></span><span class="v"><b>53</b></span></div>
+      <div class="bar"><span class="nm">掌打</span><span class="tr"><span style="width:73%"></span></span><span class="v"><b>51</b></span></div>
+    </div></div>
+  <div class="plan rec"><div class="ph"><span class="tag">A</span><b>威力を 51〜66 に広げ、命中で払う</b><small>おすすめ</small></div>
+    <div class="bars">
+      <div class="bar"><span class="nm">スターバースト…</span><span class="tr"><span style="width:94%"></span></span><span class="v"><b>66</b> 50%</span></div>
+      <div class="bar"><span class="nm">大キック</span><span class="tr"><span style="width:93%"></span></span><span class="v"><b>65</b> 47%</span></div>
+      <div class="bar"><span class="nm">黒桜吹雪</span><span class="tr"><span style="width:87%"></span></span><span class="v"><b>61</b> 35%</span></div>
+      <div class="bar"><span class="nm">掌打</span><span class="tr"><span style="width:77%"></span></span><span class="v"><b>54</b> 30%</span></div>
+    </div><div class="note">右の%は同じ強さの相手への当たる率。期待値はもとと同じ(試算の勝率 50.6%)。SS+ の段も使える</div></div>
+  <div class="plan"><div class="ph"><span class="tag">B</span><b>威力は同じ、SS だけの効果で差</b></div>
+    <div class="bars" style="gap:7px">
+      <div style="font-size:12.5px">スターバースト…<span class="fx y">3連撃</span></div>
+      <div style="font-size:12.5px">大キック<span class="fx r">ガード崩し</span></div>
+      <div style="font-size:12.5px">黒桜吹雪<span class="fx">ガッツ吸収</span></div>
+      <div style="font-size:12.5px">掌打<span class="fx g">必中</span></div>
+    </div><div class="note">派手で覚えやすいが、対戦の計算に新しい仕組みが4つ要る(作る量が多い)</div></div>
+</section>
+
+<!-- ③ 癖 -->
+<section class="f" id="f3">
+  <h1>3 技とモンスターの癖を強く</h1>
+  <p class="lead">今は「威力が上がると消費ガッツも上がる」だけで、強い技ほど命中も下がらない。同じ評価の技はだいたい同じ性格。</p>
+  <div class="plan rec"><div class="ph"><span class="tag">A</span><b>技の型をつけて伸ばす</b><small>おすすめ</small></div>
+    <div class="row">
+      <div class="c"><div class="n">超モッチ砲</div><div class="k">📖 遠</div><span class="type t-heavy">重撃</span><div class="g">ダメ<b class="gSS">SS</b>命<b>E</b>クリ<b class="gA">A</b></div></div>
+      <div class="c"><div class="n">もっさま</div><div class="k">🏋️ 近</div><span class="type t-drain">削り</span><div class="g">ダメ<b class="gS">S</b>命<b>C</b>ガ<b class="gS">S</b></div></div>
+      <div class="c"><div class="n">枝垂ざくら</div><div class="k">📖 中</div><span class="type t-sure">精密</span><div class="g">ダメ<b class="gA">A</b>命<b class="gSS">SS</b>クリ<b class="gB">B</b></div></div>
+      <div class="c"><div class="n">もっさまん</div><div class="k">🏋️ 近</div><span class="type t-crit">会心</span><div class="g">ダメ<b class="gS">S</b>命<b class="gB">B</b>クリ<b class="gSS">SS</b></div></div>
+    </div>
+    <div class="legend"><span class="type t-heavy">重撃 威力↑命中↓</span><span class="type t-sure">精密 命中↑威力↓</span><span class="type t-crit">会心 会心↑</span><span class="type t-drain">削り ガッツダウン↑</span><span class="type t-eco">省エネ 消費↓</span></div>
+    <div class="note">モッチーの技4つ。今の数字でいちばん飛び出している所を型にして伸ばし、代わりに威力で払う(試算 50.8%)</div></div>
+  <div class="plan"><div class="ph"><span class="tag">B</span><b>モンスターの得意な間合い</b></div>
+    <div class="mon"><div class="ic">ゴーレム</div><div><div style="font-size:13px">得意な間合いの技 威力+12%</div><div class="dist"><i class="fav">零</i><i>近</i><i>中</i><i>遠</i></div></div></div>
+    <div class="note">図鑑の間合いの適性がいちばん高い所の技を強くし、ほかを少し下げる(試算 51.7%)</div></div>
+  <div class="plan"><div class="ph"><span class="tag">C</span><b>同じ技にモンスターごとの味付け</b></div>
+    <div class="row">
+      <div class="c"><div class="n">アストラルレイ</div><div class="k">ピクシー</div><span class="type t-sure">精密寄り</span><div class="g">命<b>C</b>クリ<b class="gS">S</b></div></div>
+      <div class="c"><div class="n">アストラルレイ</div><div class="k">ミーア</div><span class="type t-crit">会心寄り</span><div class="g">命<b>D</b>クリ<b class="gSS">SS</b></div></div>
+    </div>
+    <div class="note">今は 527 技のうち 242 技が、別のモンスターと数字まで同じ写し(試算 50.7%)</div></div>
+</section>
+</body></html>
