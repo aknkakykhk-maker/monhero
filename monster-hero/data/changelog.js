@@ -37,7 +37,7 @@ const CHANGELOG = [
   {
     date: "2026-12-06 21:08", type:'update', group:'success', status:'new', helpId:'success-cup',
     title:'技の評価と癖が変わり、試合の演出や大会の画面も新しくなりました',
-    seenAliases:['update-185nfd4','update-1aog9fb','update-13cnqx7','update-14ma3vp'],
+    seenAliases:['update-185nfd4','update-1aog9fb','update-13cnqx7','update-14ma3vp','update-jdwent'],
     items:[
       '■技の評価が細かくなり、技ごとの癖が強くなりました',
       '技のダメージの評価に「S−」「S」「S+」のような段の中の差が付きました。技の詳しい欄では威力の数字も見られます。',
