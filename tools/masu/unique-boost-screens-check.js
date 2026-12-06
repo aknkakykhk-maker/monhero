@@ -13,6 +13,7 @@
 //   ⑤ 合体の確認: 副の技を選ぶ一覧(引き継がない・自前・前に引き継いだ技)が出て、選ぶと「Lv とオリジナル強化も一緒に引き継ぎます」
 //   どの画面も: 横にはみ出さない・ボタンや札の文字が切れていない(はみ出していない)・画面の外に出ていない・実行時エラーが出ない
 'use strict';
+const { eachPage } = require('../browser/each-page'); // 大きさ・場面ごとの回を同時に進める(待ちが重なるだけ。確かめる項目は同じ・2026-12-06 ブラウザ検査の見直し)
 const http = require('http');
 const path = require('path');
 const fs = require('fs');
@@ -58,7 +59,7 @@ const VIEWS = [
   let browser;
   try {
     browser = await playwright.chromium.launch({ executablePath: '/opt/pw-browsers/chromium' });
-    for (const vp of VIEWS) {
+    await eachPage(VIEWS, async (vp) => {
       const T = `[${vp.name}] `;
       const errors = [];
       const page = await browser.newPage({ viewport: { width: vp.w, height: vp.h }, deviceScaleFactor: SHOT ? 2 : 1 });
@@ -226,7 +227,7 @@ const VIEWS = [
       await fine('⑤ 合体の確認', '[data-fusion-inherit-pick]');
       check(`${T}実行時エラーが出ない`, errors.length === 0, errors.slice(0, 3).join(' / '));
       await page.close();
-    }
+    });
   } finally {
     if (browser) await browser.close();
     server.close();

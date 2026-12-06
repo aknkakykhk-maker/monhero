@@ -13,6 +13,7 @@
 //   ⑤ 残りがあるときは控えめ(left)だが、ボタンは押せる(2026-11-07 社長の答え B)。残り3で2枚 → 窓は「残り 5回になります」、確定で札も5・券は3→1・保存の extra は6
 //   ⑥ 窓・札・ボタンの字が画面からはみ出さない・切れない(縦 390×844・横 844×390・🔄横=縦の端末を縦横ボタンで回した横)
 //   ⑦ 実行時エラーが無い。サーバへは何も書かない
+const { eachPage } = require('../browser/each-page'); // 大きさ・場面ごとの回を同時に進める(待ちが重なるだけ。確かめる項目は同じ・2026-12-06 ブラウザ検査の見直し)
 const fs = require('fs');
 const path = require('path');
 const http = require('http');
@@ -33,8 +34,8 @@ const LABEL = { portrait: '縦', landscape: '横', rotated: '🔄横' };
   const b = await pw.chromium.launch(fs.existsSync('/opt/pw-browsers/chromium') ? { executablePath: '/opt/pw-browsers/chromium' } : {});
   const want = String(process.env.CARD_VIEWS || 'portrait,landscape,rotated').split(',');
   try {
-    for (const view of want) {
-      if (!VIEWS[view]) continue;
+    await eachPage(want, async (view) => {
+      if (!VIEWS[view]) return;
       const [vw, vh, rot] = VIEWS[view];
       const L = LABEL[view];
       const page = await b.newPage({ viewport: { width: vw, height: vh } });
@@ -191,7 +192,7 @@ const LABEL = { portrait: '縦', landscape: '横', rotated: '🔄横' };
       } finally {
         await page.close();
       }
-    }
+    });
   } finally {
     await b.close(); server.close();
   }

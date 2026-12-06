@@ -10,6 +10,7 @@
 //   ⑦ 🔄横(モンヒロビートの中で回す): 行き来の印・帯はモンヒロビートの中に出ない/戻ると HOME の印は器の外に正しく出る
 //   ⑧ 公開の印が偽なら、アイコン・印・通信が無い
 'use strict';
+const { eachPage } = require('../browser/each-page'); // 大きさ・場面ごとの回を同時に進める(待ちが重なるだけ。確かめる項目は同じ・2026-12-06 ブラウザ検査の見直し)
 const http = require('http'), path = require('path'), fs = require('fs');
 const root = path.resolve(__dirname, '..', '..'), PORT = 9241;
 const { quietBootSeed, updateNoticeSeed, oneTimeNoticeSeed } = require(path.resolve(__dirname, '..', 'boot/quiet-boot-seed'));
@@ -129,7 +130,7 @@ const badgeProblems = (page) => page.evaluate(() => {
   };
   const openHouse = async (page) => { await page.locator('[data-home-assistant-life]').click({ timeout: 20000 }).catch(() => {}); await page.locator('[data-assistant-life-screen]').waitFor({ timeout: 8000 }); await page.locator('[data-assistant-life-intro]').waitFor({ state: 'detached', timeout: 4000 }).catch(() => {}); };
   try {
-    for (const v of [{ id: 'tate', w: 390, h: 844 }, { id: 'yoko', w: 844, h: 390 }, { id: 'small', w: 375, h: 667 }]) {
+    await eachPage([{ id: 'tate', w: 390, h: 844 }, { id: 'yoko', w: 844, h: 390 }, { id: 'small', w: 375, h: 667 }], async (v) => {
       const { page, errors, posted, calls } = await open(v);
       await waitFaces(page);
       await page.locator('[data-alf-badge]').waitFor({ timeout: 8000 }).catch(() => {});
@@ -318,7 +319,7 @@ const badgeProblems = (page) => page.evaluate(() => {
       await shot(page, `${v.id}-8-sent-list`);
       check(`ページの中でエラーが出ない(${v.id})`, errors.length === 0, errors.slice(0, 2).join(' / '));
       await page.close();
-    }
+    });
     // ⑩ フレンドのプロフィールの「🏘 家へ遊びに行く」(2026-11-08 社長)
     for (const v of [{ id: 'tate', w: 390, h: 844 }, { id: 'yoko', w: 844, h: 390 }]) {
       const { page, errors } = await open(v);

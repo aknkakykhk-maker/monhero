@@ -13,6 +13,7 @@
 // リザルトは中の箱(data-rhythm-result-scroll)が動くので、箱を少しずつ下へ送りながら、見えている所を数える。
 // 上限は ja-wrap-beat-screen-check.js と同じ BEAT_SCREEN_WRAP_LIMIT・BEAT_SCREEN_CLIP_LIMIT、わざと切っている所も同じ CLIP_ALLOW
 'use strict';
+const { eachPage } = require('../browser/each-page'); // 大きさ・場面ごとの回を同時に進める(待ちが重なるだけ。確かめる項目は同じ・2026-12-06 ブラウザ検査の見直し)
 const http = require('http'), path = require('path'), fs = require('fs');
 const { SCAN, CLIP, CLIP_ALLOW } = require('./ja-wrap-beat-screen-check.js');
 const ROOT = path.resolve(__dirname, '..', '..'), PORT = 8972;
@@ -41,8 +42,11 @@ const serve = () => new Promise((r) => { const s = http.createServer((req, res) 
   const server = await serve();
   const browser = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium', args: ['--autoplay-policy=no-user-gesture-required'] });
   const found = [], clipped = [];
+  const parts = [];
   try {
-    for (const [songId, tag] of RESULT_SONGS) {
+    await eachPage(RESULT_SONGS, async ([songId, tag], partIndex) => {
+      // 回ごとに貯めて、終わってから元の順で足す(同時に進めても、出てくる順を変えない・2026-12-06)
+      const found = [], clipped = []; parts[partIndex] = { found, clipped };
       const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
       const errors = []; page.on('pageerror', (e) => errors.push(String(e).slice(0, 160)));
       // ランキングの送信は本番へ行かせない(空の返事で受ける)。ゲーム側の「自動操作では書き込まない」止めも外す(26-supabase.jsx)
@@ -100,8 +104,9 @@ const serve = () => new Promise((r) => { const s = http.createServer((req, res) 
         }
       }
       await page.close();
-    }
+    });
   } finally { await browser.close(); server.close(); }
+  for (const part of parts) if (part) { found.push(...part.found); clipped.push(...part.clipped); }
   const uniq = [...new Set(found)], clipUniq = [...new Set(clipped)];
   if (LIST) for (const x of [...uniq, ...clipUniq]) console.log('  ', x);
   check('リザルトで、言葉の途中で折れた所が上限(RESULT_WRAP_LIMIT)以下', uniq.length <= RESULT_WRAP_LIMIT,

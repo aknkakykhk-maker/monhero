@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: 63b3ddb54c6172da
+// generated-sha256: 6a2338cb44e4e814
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -117890,6 +117890,7 @@ const MSX_CSS = `
 .msx .msx-apA{color:#fde047}.msx .msx-apB{color:#86efac}.msx .msx-apC{color:#e2e8f0}.msx .msx-apD{color:#fdba74}.msx .msx-apE{color:#fca5a5}
 .g.gapA{background:#facc15;color:#1f1300}.g.gapB{background:#22c55e;color:#04210f}.g.gapC{background:#e2e8f0;color:#0f172a}.g.gapD{background:#fb923c;color:#2a1000}.g.gapE{background:#f87171;color:#2a0606}
 .msx-md-kv{display:flex;gap:6px;align-items:baseline;font-size:12px;padding:2px 0;border-bottom:1px solid #1e293b}
+.msx-md-pw{margin-left:6px;font-size:10.5px;font-weight:700;color:#94a3b8;white-space:nowrap} /* r1206-017 ダメージの段の横の威力の数 */
 .msx-md-kv>b{flex:none;min-width:8.1em;white-space:nowrap;color:#f9a8d4;font-size:11.5px}.msx-md-kv>span{flex:1;min-width:0;overflow-wrap:anywhere}.msx-md-kv .gd{font-size:14px;font-weight:900;color:#fde047}
 /* ラベル列の幅: 最も長い「友情タッグの強さ」(8字)が収まる 8.1em に統一。6em のときは「クリティカル率」(7字)だけが列からはみ出し、その行の値だけ右にずれていた(2026-11-18 実機報告) */
 .msx-md-dex{font-size:11px;font-weight:500;line-height:1.6;margin-top:4px}
@@ -119649,7 +119650,7 @@ function MsxMonDetail({ species, name, art, st, apt, type, peak, grades, known, 
   const tgLines = [1, 2, 3, 4, 5];
   const [pickT, setPickT] = useState(() => { const ini = initialTech ? all.find((t) => t.id === initialTech) : null; return (ini || all.find(has) || all[0] || {}).id || null; }); // initialTech: 能力画面の技名から開いたとき、その技から見せる(Issue #6807 UI-4)
   const tech = all.find((t) => t.id === pickT) || list[0] || null;
-  const grade = (k, v) => (typeof msaTechGrade === 'function' ? msaTechGrade(k, v) : '') || '−';
+  const grade = (k, v) => (typeof msaTechGradeTxt === 'function' ? msaTechGradeTxt(k, v) : typeof msaTechGrade === 'function' ? msaTechGrade(k, v) : '') || '−'; // ダメージは S− S S+ の形(r1206-017)
   const msOf = (id) => (mastery && typeof mastery === 'object' ? msxMasteryOf(mastery, id) : null); // 熟練(渡されていなければ null = 出さない)
   // 上限は、育成のメイン画面の能力カード(MsxStRow)と同じ算出元: 芯の statCapOf に、育成開始時に決まる上限(s.cap)を
   // 呼ぶ側から cap で渡してもらう。渡されない画面(ボックス・ベースモン・ランキングなど)は、その子の育成ごとの上限が
@@ -119739,8 +119740,9 @@ function MsxMonDetail({ species, name, art, st, apt, type, peak, grades, known, 
                 {/* 選び替えは技名のすぐ下に置く(説明の列の下だと枠で切れて見えなかった。点検 2026-11 TP3) */}
                 {pick && tgAt(tech.rank, Math.min(...(tech.dist || [1]))).length > 1 ? <button type="button" className="msx-md-alt top" data-msx-alt-open onClick={() => setPickCell(`${tech.rank}-${Math.min(...(tech.dist || [1]))}`)}>⇄ 覚える技を選ぶ</button> : null}
                 <div className="msx-md-kv"><b>技種</b><span>{tech.kind === 'wise' ? 'かしこさ' : 'ちから'}</span></div>
+                {typeof MsaHabit === 'function' && tech.habit ? <div className="msx-md-kv" data-msx-tech-habit><b>技の型</b><span><MsaHabit habit={tech.habit} long/></span></div> : null}
                 <div className="msx-md-kv"><b>消費ガッツ</b><span>{tech.guts}</span></div>
-                <div className="msx-md-kv"><b>ダメージ</b><span className="gd">{grade('power', tech.power)}</span></div>
+                <div className="msx-md-kv"><b>ダメージ</b><span className="gd">{grade('power', tech.power)}{Number.isFinite(tech.power) ? <small className="msx-md-pw" data-msx-tech-power>威力 {tech.power}</small> : null}</span></div>
                 <div className="msx-md-kv"><b>命中率</b><span className="gd">{grade('hit', tech.hit)}</span></div>
                 <div className="msx-md-kv"><b>ガッツダウン</b><span className="gd">{grade('gd', tech.gd)}</span></div>
                 <div className="msx-md-kv"><b>クリティカル率</b><span className="gd">{grade('crit', tech.crit)}</span></div>
@@ -119764,7 +119766,7 @@ function MsxMonDetail({ species, name, art, st, apt, type, peak, grades, known, 
                 <button type="button" key={t.id} className={`msx-tpk${on ? ' on' : ''}`} data-msx-techpick-opt={t.id} onClick={() => { pick.onPick(pickCell, t.id); setPickT(t.id); setPickCell(null); }}>
                   <span className={`tc ${t.kind === 'wise' ? 'wise' : 'pow'}${has(t) ? ' got' : ' tg-not'}`} data-msx-techpick-icon><span className="ti" aria-hidden="true"><MsxSkillArt t={t} uid="p"/></span><span className={`tg-rk rk${Math.max(1, Math.min(5, Number(t.rank) || 1))}`} aria-hidden="true">{Math.max(1, Math.min(5, Number(t.rank) || 1))}</span></span>
                   <span className="tpb"><b>{msxTechNm(t.name)}</b><small>{t.kind === 'wise' ? 'かしこさ' : 'ちから'}・消費ガッツ {t.guts}</small>
-                    <small className="tp-nb" data-msx-techpick-grades><i>ダメージ {grade('power', t.power)}</i><i>命中率 {grade('hit', t.hit)}</i><i>ガッツダウン {grade('gd', t.gd)}</i><i>クリティカル率 {grade('crit', t.crit)}</i></small>{msxTechMoveTxt(t) ? <small className="tp-nb"><i>使ったあと {msxTechMoveTxt(t)}</i></small> : null}<small className="tp-nb">{how.startsWith('修行で覚える(') ? <><i>修行で覚える</i><i>{how.slice('修行で覚える'.length)}</i></> : <i>{how}</i>}</small></span>
+                    <small className="tp-nb" data-msx-techpick-grades>{typeof MsaHabit === 'function' && t.habit ? <MsaHabit habit={t.habit}/> : null}<i>ダメージ {grade('power', t.power)}</i><i>命中率 {grade('hit', t.hit)}</i><i>ガッツダウン {grade('gd', t.gd)}</i><i>クリティカル率 {grade('crit', t.crit)}</i></small>{msxTechMoveTxt(t) ? <small className="tp-nb"><i>使ったあと {msxTechMoveTxt(t)}</i></small> : null}<small className="tp-nb">{how.startsWith('修行で覚える(') ? <><i>修行で覚える</i><i>{how.slice('修行で覚える'.length)}</i></> : <i>{how}</i>}</small></span>
                   <span className="tpm">{on ? '✅ 選択中' : '選ぶ'}</span></button>); })}</div>
               {/* 技を押すとその場で決まって窓が閉じる。下は取り消しだと分かる「やめる」(r1119-033 窓-52) */}<button type="button" className="msx-dt-close" data-mh-back data-msx-techpick-close onClick={() => setPickCell(null)}>やめる</button>
             </div></div>); })() : null}
@@ -124186,16 +124188,17 @@ function MsxR3Shugyo({ run, setRun, v, ev, onBack, onPause }) {
     Object.entries(L.need || {}).forEach(([id, n]) => out.push({ k: `nd-${id}`, short: `${techName(id)} 熟練${n}で`, long: msxPh(`「${techName(id)}」の熟練が｜${n} 以上｜${(s0.techs || []).includes(id) ? `(いま ${(s0.mastery || {})[id] || 0})` : '(まだ覚えていない)'}`), ok: ((s0.mastery || {})[id] || 0) >= n }));
     return out;
   };
-  const grade = (k, v) => (typeof msaTechGrade === 'function' ? msaTechGrade(k, v) : '') || '−';
+  const grade = (k, v) => (typeof msaTechGradeTxt === 'function' ? msaTechGradeTxt(k, v) : typeof msaTechGrade === 'function' ? msaTechGrade(k, v) : '') || '−'; // ダメージは S− S S+ の形(r1206-017)
   // 技の詳しさの行(モンスター詳細の技の詳しさと同じ並び)。§3の詳しさ欄と、🔒の条件ポップアップで共用する
   const tdRows = (t) => (<>
     <span className="kv"><b>技種</b><span className="vv">{t.kind === 'wise' ? 'かしこさ' : 'ちから'}</span></span>
+    {typeof MsaHabit === 'function' && t.habit ? <span className="kv" data-msx-tech-habit><b>技の型</b><span className="vv"><MsaHabit habit={t.habit} long/></span></span> : null}
     <span className="kv"><b>消費ガッツ</b><span className="vv">{t.guts}</span></span>
-    <span className="kv"><b>ダメージ</b><span className="gd">{grade('power', t.power)}</span></span>
+    <span className="kv"><b>ダメージ</b><span className="gd">{grade('power', t.power)}{Number.isFinite(t.power) ? <small className="msx-md-pw">威力 {t.power}</small> : null}</span></span>
     <span className="kv"><b>命中率</b><span className="gd">{grade('hit', t.hit)}</span></span>
     <span className="kv"><b>ガッツダウン</b><span className="gd">{grade('gd', t.gd)}</span></span>
     <span className="kv"><b>クリティカル率</b><span className="gd">{grade('crit', t.crit)}</span></span>
-    <span className="kv msx-gd-note" data-msx-grade-note>{/* 評価の字の段(育-183・185) */}評価は G〜SS の9段(SS がいちばん高い)</span>
+    <span className="kv msx-gd-note" data-msx-grade-note>{/* 評価の字の段(育-183・185) */}評価は G〜SS の9段(SS がいちばん高い)。ダメージは段の中も −・+ で3つ</span>
     {typeof msxTechMoveTxt === 'function' && msxTechMoveTxt(t) ? <span className="kv"><b>使ったあと</b><span className="vv">{msxTechMoveTxt(t)}</span></span> : null}
     {(s0.techs || []).includes(t.id) && typeof msxMasteryOf === 'function' ? (() => { const m = msxMasteryOf(s0.mastery, t.id); const b = typeof msxMasteryBoost === 'function' ? msxMasteryBoost(SUC, t.id, m) : null; return (<><span className="kv"><b>熟練</b><span className="vv">{m}/100</span></span><span className="kv"><b>熟練の効き目</b><span className="vv">{b ? `威力+${b.pow}%・命中+${b.hit}%` : 'まだ無し'}</span></span></>); })() : null}
   </>);
@@ -126620,6 +126623,8 @@ const MSA_DC_CSS = `
 .msa-dc.a .msa-dc-l{display:block;white-space:normal;word-break:keep-all;overflow-wrap:anywhere;line-height:1.25;letter-spacing:-.01em;font-size:10px;color:#fde68a;font-weight:900}
 .msa-dc.a .msa-dc-l.g{font-size:9.5px;color:#cbd5e1;font-weight:800}
 .msa-dc.a .msa-dc-l.g b{color:#fff}
+.msa-dc.a .msa-dc-l.g .gi{font-style:normal;white-space:nowrap}
+.msa-sub{font-size:.72em;vertical-align:.45em;line-height:0;margin-left:1px;font-weight:900}
 .msa-dc.a .msa-dc-c.ng .msa-dc-l{color:#fca5a5}
 .msa-dc.a .msa-dc-c.far{opacity:.55}
 .msa-dc-c.use{background:#fde047;color:#422006;border-color:#fde047;opacity:1}
@@ -126648,6 +126653,11 @@ const MSA_DC_CSS = `
 .msa-tg-i.gSS b,.msa-dc-c small.dmg b.gSS{background:linear-gradient(90deg,#f472b6,#fde047,#4ade80,#60a5fa,#c084fc);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:0 0 6px #fde04755}
 .msa-tg-i.gS b,.msa-dc-c small.dmg b.gS{color:#fde047}.msa-tg-i.gA b,.msa-dc-c small.dmg b.gA{color:#fb923c}.msa-tg-i.gB b,.msa-dc-c small.dmg b.gB{color:#86efac}.msa-tg-i.gC b,.msa-dc-c small.dmg b.gC{color:#e2e8f0}
 .msa-dc-c small.dmg b{margin-left:2px}
+.msa-hb{display:inline-block;font-size:10px;font-weight:900;border-radius:5px;padding:0 5px;line-height:1.6;white-space:nowrap;background:#334155;color:#e2e8f0}
+.msa-dc.a .msa-dc-h .msa-hb{font-size:9px;padding:0 4px;line-height:1.5}
+.msa-hb small{font-size:10px;font-weight:700;margin-left:4px;opacity:.85}
+.msa-hb.h-heavy{background:#7f1d1d;color:#fecaca}.msa-hb.h-sure{background:#0c4a6e;color:#bae6fd}.msa-hb.h-crit{background:#713f12;color:#fde68a}
+.msa-hb.h-drain{background:#3b0764;color:#e9d5ff}.msa-hb.h-eco{background:#14532d;color:#bbf7d0}
 .msa-sh-rep{flex:none;border-radius:99px;border:1px solid #a78bfa;background:#1e1b4b;color:#ddd6fe;font-size:11px;padding:5px 9px;font-weight:900;font-family:inherit;white-space:nowrap}
 .msa-sh-rep.on{border-color:#fde047;background:#3b2f0b;color:#fde047}
 ${MSA_TN_CSS}
@@ -126665,13 +126675,36 @@ const msaTechGrade = (key, v) => {
   let i = 0; while (i < c.length && n >= c[i]) i++;
   return MSA_TECH_GRADES[i];
 };
+// 2026-12-06 r1206-017 社長「技ステの幅が段の中でも広い。A+ とか間の段も」→ 選択「間の段 S− S S+」: ダメージ(威力)だけ、段の中を3つに分ける。
+//   [段]: [この値より下は −, この値以上は +](威力の段 MSA_TECH_GRADE_CUTS.power の中。技表 第5版の値の並びから決めた)。命中などの段は今までどおり
+//   色(class の g〜)は段の字だけで決める(− + は字だけに付ける)
+const MSA_TECH_POWER_SUB = Object.freeze({ G: [6, 7], F: [9, 10], E: [12, 14], D: [17, 19], C: [22, 24], B: [28, 31], A: [35, 37], S: [43, 47], SS: [56, 62] });
+const msaTechPowerSub = (v) => {
+  const n = Number(v); const g = msaTechGrade('power', n); const c = MSA_TECH_POWER_SUB[g];
+  if (!c || !Number.isFinite(n)) return '';
+  return n < c[0] ? '−' : n >= c[1] ? '+' : '';
+};
+// 画面に出す字(ダメージだけ S− S S+ の形。ほかは段の字のまま)
+const msaTechGradeTxt = (key, v) => { const g = msaTechGrade(key, v); return key === 'power' && g && g !== '−' ? g + msaTechPowerSub(v) : g; };
+// 段の字に −/+ を小さく上付きで添える(値の無い「−」と見分ける・ミハリの気づき r1206-017)
+function MsaGradeTxt({ k, v }) {
+  const g = msaTechGrade(k, v); const sub = k === 'power' && g && g !== '−' ? msaTechPowerSub(v) : '';
+  return <>{g || '−'}{sub ? <sup className="msa-sub">{sub}</sup> : null}</>;
+}
+// 技の型(r1206-017 技表の habit。tools/assistant/techs2/tech-habit.js)。[札の字, 説明]
+const MSA_TECH_HABIT = Object.freeze({ heavy: ['重撃', '威力が高いぶん当たりにくい'], sure: ['精密', 'よく当たる'], crit: ['会心', 'クリティカルが出やすい'], drain: ['削り', '相手のガッツを大きく減らす'], eco: ['省エネ', '消費ガッツが軽い'] });
+function MsaHabit({ habit, long = false }) {
+  const h = MSA_TECH_HABIT[habit];
+  if (!h) return null;
+  return <span className={`msa-hb h-${habit}`} data-msa-habit={habit} title={h[1]}>{h[0]}{long ? <small>{h[1]}</small> : null}</span>;
+}
 const MSA_TECH_GRADE_ROWS = [['power', 'ダメージ'], ['hit', '命中'], ['gd', 'ガッツダウン'], ['crit', 'クリティカル']];
 function MsaTechGrades({ base }) {
   if (!base) return null;
   return (
-    <span className="msa-tg" data-msa-tg>{MSA_TECH_GRADE_ROWS.map(([k, label]) => {
+    <span className="msa-tg" data-msa-tg><MsaHabit habit={base.habit}/>{MSA_TECH_GRADE_ROWS.map(([k, label]) => {
       const g = msaTechGrade(k, base[k]);
-      return <span key={k} className={`msa-tg-i g${g === '−' ? 'x' : g}`}>{label}<b>{g || '−'}</b></span>;
+      return <span key={k} className={`msa-tg-i g${g === '−' ? 'x' : g}`}>{label}<b><MsaGradeTxt k={k} v={base[k]}/></b></span>;
     })}</span>
   );
 }
@@ -126705,10 +126738,10 @@ function MsaDistCards({ list, rep, dist = null, guts = null, hitAt = null, lastM
           return (
             <button key={d} type="button" className={cls} data-msa-dc-card={d} data-msa-dc-rep={t ? t.id : ''} disabled={!t || busy || !onOpen} onClick={() => { if (onOpen && t && !busy) onOpen(d); }}>
               {t ? <span className={`msa-dc-ic ${t.kind === 'wise' ? 'wise' : 'pow'}`} aria-hidden="true">{typeof MsxSkillArt === 'function' ? <MsxSkillArt t={t} uid={`dc${dataSide}${d}`}/> : null}<i className="k">{t.kind === 'wise' ? '📖' : '🏋️'}</i>{mvTo != null ? <i className={`mv ${kb ? 'kb' : ''}`} data-msa-dc-move={mvTo}>{kb ? '💨' : '↪'}{MSA_DC_DIST[mvTo]}</i> : null}</span> : null}
-              <span className="msa-dc-h">{MSA_DC_DIST[d]}{now ? <em>いま</em> : null}<i>{at.length ? `${at.length}技` : ''}</i></span>
+              <span className="msa-dc-h">{MSA_DC_DIST[d]}{now ? <em>いま</em> : null}{b && MSA_TECH_HABIT[b.habit] ? <span className={`msa-hb h-${b.habit}`} data-msa-dc-habit={b.habit}>{MSA_TECH_HABIT[b.habit][0]}</span> : null}<i>{at.length ? `${at.length}技` : ''}</i></span>
               {t ? <MsaTechName name={t.name}/> : <span className="msa-dc-none">使える技なし</span>}
               {t ? <span className="msa-dc-l" data-msa-dc-l1>{dist != null && !now ? (Array.isArray(t.dist) && t.dist.length === 1 ? `${MSA_DC_DIST[t.dist[0]]}でのみ届く` : `届く間合い: ${(Array.isArray(t.dist) ? t.dist : []).map((x) => MSA_DC_DIST[x]).join('・')}`) : `命中率${Number.isFinite(hp) ? Math.round(hp) : '—'}%・\u200b消ガ${t.guts}`}</span> : null}
-              {b ? <span className="msa-dc-l g" data-msa-dc-l2>ダメ<b>{msaTechGrade('power', b.power)}</b>・命<b>{msaTechGrade('hit', b.hit)}</b>・{'\u200b'}ガ<b>{msaTechGrade('gd', b.gd)}</b>・クリ<b>{msaTechGrade('crit', b.crit)}</b></span> : null}
+              {b ? <span className="msa-dc-l g" data-msa-dc-l2><i className="gi">ダメ<b><MsaGradeTxt k="power" v={b.power}/></b></i>・<i className="gi">命<b>{msaTechGrade('hit', b.hit)}</b></i>・<i className="gi">ガ<b>{msaTechGrade('gd', b.gd)}</b></i>・<i className="gi">クリ<b>{msaTechGrade('crit', b.crit)}</b></i></span> : null}
             </button>
           );
         }
@@ -126728,7 +126761,7 @@ function MsaDistCards({ list, rep, dist = null, guts = null, hitAt = null, lastM
               return <small className="p" data-msa-dc-hit={dir || undefined} title={dir ? 'ガッツが多いほど命中が上がります' : undefined}>{v != null ? `命中${v}%` : '命中 —'}{dir ? <span className={`hd ${dir}`}>{dir === "up" ? "▲" : "▼"}</span> : null}</small>;
             })() : null}
             {t && dataSide !== 'B' ? <small className="gu">ガッツ−{t.guts}</small> : null}
-            {t && t.base && dataSide !== 'B' ? (() => { const g = msaTechGrade('power', t.base.power); return <small className="dmg">ダメージ<b className={`g${g}`}>{g}</b></small>; })() : null}
+            {t && t.base && dataSide !== 'B' ? (() => { const g = msaTechGrade('power', t.base.power); return <small className="dmg">ダメージ<b className={`g${g}`}><MsaGradeTxt k="power" v={t.base.power}/></b></small>; })() : null}
           </button>
         );
       })}
@@ -126764,7 +126797,7 @@ function MsaTechSheet({ title, list, d = null, dist = null, rep = null, hitAt = 
                 onClick={() => { if (can) onUse(t); }}>
                 <MsaTechName name={t.name} icon={`${isRep ? '★ ' : ''}${msaKindIcon(t)}`}/>
                 <MsaTechGrades base={t.base}/>
-                <small className="p">{Number.isFinite(hp) ? `命中 ${Math.round(hp)}%` : '命中 —'}・ガッツ {t.guts}{!t.base && Number.isFinite(t.power) ? `・威力 ${Math.round(t.power)}` : ''}{onUse && useNote && !can ? useNote(t) : ''}</small>
+                <small className="p">{Number.isFinite(hp) ? `命中 ${Math.round(hp)}%` : '命中 —'}・ガッツ {t.guts}{t.base && Number.isFinite(t.base.power) ? `・威力 ${t.base.power}` : !t.base && Number.isFinite(t.power) ? `・威力 ${Math.round(t.power)}` : ''}{onUse && useNote && !can ? useNote(t) : ''}</small>
                 <small>届く {distOf(t)}{typeof msxTechMoveTxt === 'function' && msxTechMoveTxt(t) ? `・使ったあと ${msxTechMoveTxt(t)}` : ''}</small>
               </button>
               {onRep && d != null ? (isRep ? <span className="msa-sh-rep on" data-msa-rep-on={t.id}>★ 代表</span>

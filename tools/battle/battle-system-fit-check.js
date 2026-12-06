@@ -1,3 +1,4 @@
+const { eachPage } = require('../browser/each-page'); // 大きさ・場面ごとの回を同時に進める(待ちが重なるだけ。確かめる項目は同じ・2026-12-06 ブラウザ検査の見直し)
 const TOOLS_DIR = require('path').join(__dirname, '..'); // tools/ 直下。分類フォルダから見た1つ上
 // バトルの入口(BATTLE_SYSTEM_SELECT)が、小さい端末でも1画面に収まることを実際に測る。
 //
@@ -52,7 +53,7 @@ const serve = () => new Promise((resolve) => {
   const server = await serve();
   const browser = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium', args: ['--no-sandbox'] });
   try {
-    for (const size of SIZES) {
+    await eachPage(SIZES, async (size) => {
       const page = await browser.newPage({ viewport: { width: size.w, height: size.h } });
       // このサンドボックスは外部CDNへ出られない。横幅に効くぶんだけ自前で足す
       await page.route('**/cdn.tailwindcss.com*', (r) => r.abort());
@@ -109,7 +110,7 @@ const serve = () => new Promise((resolve) => {
       // ★札の文字が札からあふれていないこと(タイトルとひとことが折り返しすぎると札が伸びられず切れる)
       check(`${size.name} で札の文字が札からあふれていない`, m.textOut === 0, `あふれた札 ${m.textOut}`);
       await page.close();
-    }
+    });
   } catch (e) {
     check('確認できました', false, e && e.message ? e.message : String(e));
   } finally {

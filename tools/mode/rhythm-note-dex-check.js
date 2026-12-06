@@ -10,6 +10,7 @@
 // ③ 実際のブラウザで、図鑑を開いて各ノーツを1回ずつ流す: 帯にノーツの名前が出る・判定が出る(叩かないので MISS)・
 //    空のノーツは空の道が出る・結果から図鑑へ戻る。縦390×844 と 横844×390 で一覧がはみ出さない
 'use strict';
+const { eachPage } = require('../browser/each-page'); // 大きさ・場面ごとの回を同時に進める(待ちが重なるだけ。確かめる項目は同じ・2026-12-06 ブラウザ検査の見直し)
 const http=require('http'),path=require('path'),fs=require('fs'),vm=require('vm');
 const ROOT=path.resolve(__dirname,'..','..'),PORT=9053;
 const SHOTS=process.argv.includes('--shots')?path.join(ROOT,'docs/playbot/reports/2026-10-21/note-dex'):null;
@@ -79,7 +80,7 @@ const serve=()=>new Promise(r=>{const s=http.createServer((req,res)=>{
       await page.evaluate(()=>document.querySelector('[data-rhythm-demo-note-dex]').click());
       await page.waitForSelector('[data-rhythm-note-dex-list]',{timeout:20000});
       return page;};
-    for(const [name,vp,file] of [['縦390×844',{width:390,height:844},'portrait-390.png'],['横844×390',{width:844,height:390},'landscape-844.png']]){
+    await eachPage([['縦390×844',{width:390,height:844},'portrait-390.png'],['横844×390',{width:844,height:390},'landscape-844.png']], async ([name,vp,file]) => {
       const page=await openDex(vp);
       const info=await page.evaluate(()=>{const items=[...document.querySelectorAll('[data-rhythm-note-dex-item]')];
         // 一覧の絵(開発部の RhythmNoteSwatch・演奏画面と同じ描き方)。canvas に何か描かれているか(透明でない点がある)
@@ -106,7 +107,7 @@ const serve=()=>new Promise(r=>{const s=http.createServer((req,res)=>{
           const e=dex.find(x=>x.id===id);
           ok(`${e.name}: 流れてきて判定が出て、終わると図鑑へ戻る`,title===e.name&&judged&&back,`帯「${title}」・判定 ${judged?'出た':'出ない'}・戻り ${back?'図鑑':'ほか'}`);
           if(id==='skyTap'||id==='skySlide')ok(`${e.name}: 空の道が出る(HELL を開けていなくても見られる)`,skyShown);}}
-      await page.close();}
+      await page.close();});
   }catch(e){console.log('NG: 実行できませんでした —',e.message);failed++;}
   finally{if(browser)await browser.close();server.close();}
   console.log(failed?`\n${failed}件 NG`:'\nすべてOK');

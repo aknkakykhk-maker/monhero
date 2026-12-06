@@ -5,6 +5,7 @@
 //   ② 実際の画面(縦 390×844・縦 375×667・横 844×390・タブレット 820×1180): 部屋のシート・家具のシート・
 //      マスモンのシート・今日あったことの一覧を開くと、閉じるボタンが画面の中に見えていて、押すと閉じる
 //   ③ ページのエラーが出ない
+const { eachPage } = require('../browser/each-page'); // 大きさ・場面ごとの回を同時に進める(待ちが重なるだけ。確かめる項目は同じ・2026-12-06 ブラウザ検査の見直し)
 const http = require('http'), path = require('path'), fs = require('fs');
 const root = path.resolve(__dirname, '..', '..'), PORT = 9243;
 let failed = 0;
@@ -84,7 +85,7 @@ const check = (name, ok, detail = '') => { console.log(`${ok ? 'OK' : 'NG'}: ${n
     return (await sheet.count()) ? '押しても閉じない' : '';
   };
   try {
-    for (const [w, h, tag] of [[390, 844, '縦 390'], [375, 667, '縦 375'], [844, 390, '横 844'], [820, 1180, 'タブレット 820']]) {
+    await eachPage([[390, 844, '縦 390'], [375, 667, '縦 375'], [844, 390, '横 844'], [820, 1180, 'タブレット 820']], async ([w, h, tag]) => {
       const page = await open(w, h);
       const room = async () => { await page.locator('[data-assistant-life-room="atsu"]').click(); await page.waitForTimeout(300); };
       await room();
@@ -104,7 +105,7 @@ const check = (name, ok, detail = '') => { console.log(`${ok ? 'OK' : 'NG'}: ${n
       const board = await closeOk(page, '[data-assistant-life-diary]', '[data-assistant-life-diary-close]');
       check(`② ${tag}: 今日あったことの一覧の「閉じる」が見えて、押すと閉じる`, board === '', board);
       await page.close();
-    }
+    });
     check('③ ページのエラーが出ない', errors.length === 0, errors.slice(0, 3).join(' / '));
   } finally { await browser.close(); server.close(); }
   console.log(failed ? `\n${failed}件のNGがあります` : '\nすべて OK');

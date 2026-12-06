@@ -17,7 +17,15 @@ const N = Number(argOf('--n', 600));
 const jsonOut = argOf('--json', '');
 
 const { engine, data } = load();
-const TABLE = data.ASSISTANT_MASMON_TECHS;
+// 2026-12-06 作ったあと: 本番の技表(data)は癖のあと。「今」= 癖の前は材料(tuned-draft.json)の数字で作り直す(rank・名前などは本番のまま)
+const BUILT = data.ASSISTANT_MASMON_TECHS;
+const DRAFT = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'assistant', 'techs2', 'tuned-draft.json'), 'utf8'));
+const TABLE = { version: BUILT.version, species: Object.fromEntries(Object.entries(BUILT.species).map(([sp, list]) => [sp, list.map((t) => {
+  const d = (DRAFT.species[sp] || []).find((x) => x.id === t.id) || t; const o = { ...t };
+  for (const k of ['power', 'hit', 'guts', 'crit', 'gd']) o[k] = d[k];
+  delete o.habit; return o;
+})])) };
+const ONLY = argOf('--only', ''); // 'final' … できた技表だけ戦わせる
 const CUTS = [8, 11, 16, 21, 26, 33, 39, 51]; // 画面の区切り(56-monhero-success-manual.jsx の MSA_TECH_GRADE_CUTS.power)
 const G = ['G', 'F', 'E', 'D', 'C', 'B', 'A', 'S', 'SS'];
 const gradeOf = (p) => { let i = 0; while (i < CUTS.length && p >= CUTS[i]) i++; return G[i]; };
@@ -125,6 +133,7 @@ const copyFlavor = (t, i, list, sig) => {
   return o;
 };
 const PLANS = {
+  final: { label: '作った物(本番の技表 = ②A+③A+③C)', fn: (t) => { const b = BUILT.species[t.sp].find((x) => x.id === t.id); return { ...b, sp: t.sp, type: b.habit }; } },
   ss: { label: '2-A SS の威力を 51〜66 に広げ、上げた分は命中で払う', fn: ssSpread },
   type: { label: '3-A 技の型(重撃・精密・会心・削り・省エネ)を伸ばす', fn: typeStretch },
   fav: { label: '3-B モンスターの得意な間合いの技 +12%・ほか −4%', fn: favStretch },
@@ -171,17 +180,18 @@ const battle = (planTable, tag) => {
     }
   }
   const sp = Object.entries(perSp).map(([k, [a, b]]) => [k, a / b]).sort((x, y) => x[1] - y[1]);
-  return { win: r3(w / games), weakest: sp.slice(0, 3).map(([k, v]) => `${k} ${Math.round(v * 100)}%`), strongest: sp.slice(-3).reverse().map(([k, v]) => `${k} ${Math.round(v * 100)}%`) };
+  return { win: r3(w / games), weakest: sp.slice(0, 5).map(([k, v]) => `${k} ${Math.round(v * 100)}%`), strongest: sp.slice(-3).reverse().map(([k, v]) => `${k} ${Math.round(v * 100)}%`) };
 };
 
 const res = { base, perMonsterSpan: { power: span('power'), hit: span('hit'), crit: span('crit'), gd: span('gd'), eff: span('eff'), wise: span('wise') }, plans: {} };
 const control = battle(makeTable((t) => t), 'control'); // 同じ技表どうし(50% になるはず。ずれは乱数の幅)
 res.control = control;
 for (const [k, p] of Object.entries(PLANS)) {
+  if (ONLY && k !== ONLY) continue;
   const tbl = makeTable(p.fn);
   const rows = Object.values(tbl).flat().map((t) => ({ ...t }));
   const s = summarize(rows);
-  const types = k === 'type' ? Object.fromEntries(Object.keys(TYPE_LABEL).map((ty) => [ty, rows.filter((t) => t.type === ty).length])) : undefined;
+  const types = k === 'type' || k === 'final' ? Object.fromEntries(Object.keys(TYPE_LABEL).map((ty) => [ty, rows.filter((t) => t.type === ty).length])) : undefined;
   res.plans[k] = { label: p.label, battle: battle(tbl, k), monsterShare: s.monsterShare, spreadInGrade: s.spreadInGrade, effCvInGrade: s.effCvInGrade, copies: s.copies, ss: s.byGrade.find((b) => b.g === 'SS'), types,
     rankChanged: rows.filter((t, i) => t.rank !== all[i].rank).length };
 }
@@ -197,6 +207,6 @@ console.log(`モンスターごとの平均の幅: ${JSON.stringify(res.perMonst
 console.log(`\n対照(同じ技表どうし) 勝率 ${Math.round(control.win * 1000) / 10}%`);
 for (const [k, p] of Object.entries(res.plans)) {
   console.log(`${p.label}: 案の子の勝率 ${Math.round(p.battle.win * 1000) / 10}%・モンスターで説明 ${JSON.stringify(p.monsterShare)}・評価の中の散らばり ${JSON.stringify(p.spreadInGrade)}・写し ${p.copies}・rank を変えた技 ${p.rankChanged}`);
-  console.log(`   弱くなる側 ${p.battle.weakest.join(' / ')}・強くなる側 ${p.battle.strongest.join(' / ')}${p.types ? `・型の数 ${JSON.stringify(p.types)}` : ''}${k === 'ss' ? `・SS ${p.ss.min}〜${p.ss.max}` : ''}`);
+  console.log(`   弱くなる側 ${p.battle.weakest.join(' / ')}・強くなる側 ${p.battle.strongest.join(' / ')}${p.types ? `・型の数 ${JSON.stringify(p.types)}` : ''}${k === 'ss' || k === 'final' ? `・SS ${p.ss.min}〜${p.ss.max}` : ''}`);
 }
 if (jsonOut) { fs.writeFileSync(path.resolve(jsonOut), JSON.stringify(res, null, 1)); console.log(`\nJSON: ${jsonOut}`); }

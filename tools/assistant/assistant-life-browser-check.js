@@ -21,6 +21,7 @@
 //   ⑯ 地図は HOME にそろえる → 2026-11-08 案A で HOME の画面そのものを地図にした。HOME と札が1対1かは assistant-life-map-check.js ②
 //   ⑰ 場面の立ち絵: 2人・3人・4人で頭の高さと大きさがそろう・見出しのアイコンが字の塗りの外に出る
 //   ⑦ 段階3: 見守ると組の中の人だけが話す様子の台本が流れる(穴が残らない)/ひとりの助手の「ようすを見る」で、その人のひとりごとが流れる
+const { eachPage } = require('../browser/each-page'); // 大きさ・場面ごとの回を同時に進める(待ちが重なるだけ。確かめる項目は同じ・2026-12-06 ブラウザ検査の見直し)
 const http = require('http'), path = require('path'), fs = require('fs');
 const root = path.resolve(__dirname, '..', '..'), PORT = 9231;
 const { quietBootSeed, updateNoticeSeed, oneTimeNoticeSeed } = require(path.resolve(__dirname, '..', 'boot/quiet-boot-seed'));
@@ -441,7 +442,7 @@ const overflowX = (page, sel) => page.evaluate((s) => { const el = document.quer
     await L.page.close();
     // ⑮ 読みやすさ(2026-11-08 社長「ここみづらい」: 朝の明るい背景に半透明の札・枠・説明が溶けていた)。
     //   朝・昼・夕・夜 × 縦・横で、居場所・友情・道具のタブの字が、濃い面の上にあり、面との明るさの差が足りているか(WCAG の比 4.5、太字14px以上は 3)
-    for (const [tod, hm] of [['朝', '07:52'], ['昼', '12:30'], ['夕', '17:30'], ['夜', '21:30']]) for (const [vw, vh] of [[390, 844], [844, 390]]) {
+    await eachPage(([['朝', '07:52'], ['昼', '12:30'], ['夕', '17:30'], ['夜', '21:30']]).flatMap((outerItem) => ([[390, 844], [844, 390]]).map((innerItem) => [outerItem, innerItem])), async ([[tod, hm], [vw, vh]]) => {
       const P = await open({ w: vw, h: vh, at: `2026-11-08T${hm}:00+09:00` });
       await P.page.clock.resume();
       await finishTalk(P.page); await openHouse(P.page);
@@ -474,7 +475,7 @@ const overflowX = (page, sel) => page.evaluate((s) => { const el = document.quer
       }
       check(`⑮ 助手ライフの居場所・友情・道具の字が、${tod}(${vw}×${vh})でも濃い面の上で読める`, ng.length === 0, [...new Set(ng)].slice(0, 4).join(' / '));
       await P.page.close();
-    }
+    });
 
     // ⑨ 友情Lv が上がった演出: みんなの友情Lv を Lv3 の手前(118)にして見守る → 上がると画面いっぱいの祝い(トーストは出さない)
     {

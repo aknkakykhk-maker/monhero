@@ -4,6 +4,7 @@
 //   ② 縦 390・縦 375・横 844・タブレット 820: 札が画面に収まり、題・時計・にぎわいの帯・ほかのボタンに重ならない・字が切れない
 //   ③ 押すと止める/始めるが呼ばれる
 //   見本の値は、ページの中で AssistantLifeQuickChip を包んで渡す(60-app の受け渡しが入ったあとも、この見張りは同じに動く)
+const { eachPage } = require('../browser/each-page'); // 大きさ・場面ごとの回を同時に進める(待ちが重なるだけ。確かめる項目は同じ・2026-12-06 ブラウザ検査の見直し)
 const http = require('http'), path = require('path'), fs = require('fs');
 const root = path.resolve(__dirname, '..', '..'), PORT = 9244;
 let failed = 0;
@@ -59,7 +60,7 @@ const check = (name, ok, detail = '') => { console.log(`${ok ? 'OK' : 'NG'}: ${n
     return (await sheet.count()) ? '押しても閉じない' : '';
   };
   try {
-    for (const [w, h, tag] of [[390, 844, '縦 390'], [375, 667, '縦 375'], [844, 390, '横 844'], [820, 1180, 'タブレット 820']]) {
+    await eachPage([[390, 844, '縦 390'], [375, 667, '縦 375'], [844, 390, '横 844'], [820, 1180, 'タブレット 820']], async ([w, h, tag]) => {
       const page = await open(w, h);
       for (const mode of ['live', 'start', 'none']) {
         await page.evaluate((mode) => {
@@ -87,7 +88,7 @@ const check = (name, ok, detail = '') => { console.log(`${ok ? 'OK' : 'NG'}: ${n
         check(`③ ${tag}(${mode}): 押すと${mode === 'live' ? '止める' : '始める'}が呼ばれる`, mode === 'live' ? q.stop === 1 : q.start === 1, JSON.stringify(q));
       }
       await page.close();
-    }
+    });
     check('④ ページのエラーが出ない', errors.length === 0, errors.slice(0, 3).join(' / '));
   } finally { await browser.close(); server.close(); }
   console.log(failed ? `\n${failed}件のNGがあります` : '\nすべて OK');

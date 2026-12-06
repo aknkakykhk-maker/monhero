@@ -9,6 +9,7 @@
 //   ① 下の欄を中で送りきったとき、「ルームを出る」が画面(アプリの枠)の中に入る
 //   ② 助手(CPU)の名前は1行で、札の幅からはみ出さない(「助手」の札は名前の上の行)
 // 実際のブラウザで、Realtime を作り物にして部屋を作り、助手を3人呼んで確かめる
+const { eachPage } = require('../browser/each-page'); // 大きさ・場面ごとの回を同時に進める(待ちが重なるだけ。確かめる項目は同じ・2026-12-06 ブラウザ検査の見直し)
 const fs = require('fs');
 const path = require('path');
 const http = require('http');
@@ -29,7 +30,7 @@ const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/cs
   const browser = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium' });
   const errors = [];
   try {
-    for (const [w, h, rot, name] of [[390, 844, false, 'tate'], [375, 667, false, 'se'], [320, 568, false, 'small'], [844, 390, false, 'yoko'], [390, 844, true, 'rot']]) {
+    await eachPage([[390, 844, false, 'tate'], [375, 667, false, 'se'], [320, 568, false, 'small'], [844, 390, false, 'yoko'], [390, 844, true, 'rot']], async ([w, h, rot, name]) => {
       const page = await browser.newPage({ viewport: { width: w, height: h } });
       page.on('pageerror', (e) => errors.push(String(e && e.message || e)));
       await page.addInitScript(() => { class FakeWS { constructor() { this.readyState = 0; setTimeout(() => { this.readyState = 1; this.onopen && this.onopen(); }, 30); } send(raw) { let m = null; try { m = JSON.parse(raw); } catch (_) { return; } if (m.event === 'phx_join') setTimeout(() => this.onmessage && this.onmessage({ data: JSON.stringify({ topic: m.topic, event: 'phx_reply', ref: '1', payload: { status: 'ok' } }) }), 20); } close() { this.readyState = 3; setTimeout(() => this.onclose && this.onclose(), 0); } } window.WebSocket = FakeWS; });
@@ -78,7 +79,7 @@ const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/cs
       check(`${name}: 助手の名前は1行で、札からはみ出さない`, m.names.length >= 3 && m.names.every((x) => x.lines <= 1 && !x.over), JSON.stringify(m.names));
       if (SHOT_DIR) { fs.mkdirSync(SHOT_DIR, { recursive: true }); await page.screenshot({ path: path.join(SHOT_DIR, `wait-${name}.png`) }); }
       await page.close();
-    }
+    });
     check('画面のエラーが無い', errors.length === 0, errors.slice(0, 3).join(' / '));
   } catch (e) { check('最後まで通る', false, String(e && e.message || e).slice(0, 300)); }
   finally { await browser.close(); server.close(); }

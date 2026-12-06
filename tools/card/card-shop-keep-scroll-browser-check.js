@@ -8,6 +8,7 @@
 //   ② スターターのタブで、いちばん下の持っていないスターターを買って戻ると、スターターのタブのまま、そのスターターが見えている
 //   ③ ふつうにマーケットを出て入り直したときは、いちばん上・最初のタブから(覚えた位置は1回だけ使う)
 //   ④ 実行時エラーが無い。本物へは何も送らない(Supabase は全部偽物)
+const { eachPage } = require('../browser/each-page'); // 大きさ・場面ごとの回を同時に進める(待ちが重なるだけ。確かめる項目は同じ・2026-12-06 ブラウザ検査の見直し)
 const http = require('http');
 const path = require('path');
 const fs = require('fs');
@@ -37,7 +38,7 @@ const check = (name, ok, detail = '') => { console.log(`${ok ? 'OK' : 'NG'}: ${n
   let browser;
   try {
     browser = await playwright.chromium.launch(fs.existsSync('/opt/pw-browsers/chromium') ? { executablePath: '/opt/pw-browsers/chromium' } : {});
-    for (const vp of [{ width: 390, height: 844, name: '縦' }, { width: 844, height: 390, name: '横' }]) {
+    await eachPage([{ width: 390, height: 844, name: '縦' }, { width: 844, height: 390, name: '横' }], async (vp) => {
     const ctx = await browser.newContext({ viewport: { width: vp.width, height: vp.height } });
     await ctx.route(/supabase\.co\//, (r) => r.fulfill({ status: r.request().method() === 'GET' ? 200 : 201, contentType: 'application/json', body: '[]' }));
     await ctx.addInitScript(() => {
@@ -144,7 +145,7 @@ const check = (name, ok, detail = '') => { console.log(`${ok ? 'OK' : 'NG'}: ${n
     check(`${vp.name}: ③ 出て入り直すと、いちばん上・パックのタブから`, p3.top === 0 && p3.tab === 'pack', JSON.stringify(p3));
     await page.close();
     await ctx.close();
-    }
+    });
     check('④ 実行時エラーが無い', errors.length === 0, errors.slice(0, 3).join(' / '));
   } catch (e) {
     check('検査が最後まで進む', false, e.message.slice(0, 400));

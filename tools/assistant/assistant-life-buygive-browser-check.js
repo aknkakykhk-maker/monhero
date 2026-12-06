@@ -14,6 +14,7 @@
 //   ⑩ 思い出アルバムの「2人にしてあげる」は「🎁 この2人に贈る」1つ。押すと贈る窓がその2人で開く(2026-11-11 社長 案6 A)
 //   ⑪ 縦 390・横 844・🔄横 667 で、贈るシートと確かめの窓の字が切れない・ボタンが押せる
 //   ⑫ ページのエラーが出ない
+const { eachPage } = require('../browser/each-page'); // 大きさ・場面ごとの回を同時に進める(待ちが重なるだけ。確かめる項目は同じ・2026-12-06 ブラウザ検査の見直し)
 const http = require('http'), path = require('path'), fs = require('fs');
 const root = path.resolve(__dirname, '..', '..'), PORT = 9247;
 const { quietBootSeed, updateNoticeSeed, oneTimeNoticeSeed } = require(path.resolve(__dirname, '..', 'boot/quiet-boot-seed'));
@@ -189,11 +190,11 @@ const pressable = (page, sel) => page.evaluate((s) => { const b = document.query
       await page.close();
     }
     // ⑪ 見た目(縦 390・横 844・🔄横 667)
-    for (const [w, h, tag, file] of [[390, 844, '縦 390', 'tate'], [844, 390, '横 844', 'yoko'], [667, 375, '🔄横 667', 'yoko667']]) {
+    await eachPage([[390, 844, '縦 390', 'tate'], [844, 390, '横 844', 'yoko'], [667, 375, '🔄横 667', 'yoko667']], async ([w, h, tag, file]) => {
       const page = await open(w, h);
       await openHouse(page);
       const id = await groupRoom(page);
-      if (!id) { check(`⑪ ${tag}: 一緒にいる組がいる`, false); await page.close(); continue; }
+      if (!id) { check(`⑪ ${tag}: 一緒にいる組がいる`, false); await page.close(); return; }
       await openPairSheet(page, id);
       await page.locator('[data-assistant-life-give-kind="onigiri"]').click(); await page.waitForTimeout(250);
       const cut = await cutProblems(page, '[data-assistant-life-give-sheet] > div');
@@ -206,7 +207,7 @@ const pressable = (page, sel) => page.evaluate((s) => { const b = document.query
       check(`⑪ ${tag}: 確かめの窓の「買って贈る」が押せる`, await pressable(page, '[data-assistant-life-buy-go]'));
       if (SHOTS && w !== 390) await page.screenshot({ path: path.join(shotDir, `${file}-2-confirm.png`) });
       await page.close();
-    }
+    });
     check('⑫ ページのエラーが出ない', errors.length === 0, errors.slice(0, 3).join(' / '));
   } catch (e) { console.log('NG: 途中で止まった —', e.message.split('\n').slice(0, 3).join(' ')); failed++; }
   await browser.close(); server.close();

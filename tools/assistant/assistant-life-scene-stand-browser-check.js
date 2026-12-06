@@ -10,6 +10,7 @@
 //   ⑤ 下の切れ目(顔の何個ぶんで切る所)がそろう(差 3px まで。社長「上下で切る位置決めれば」)
 //   ④ 頭のてっぺん(髪の上端・飾りは除く)の高さがそろい、目が場面の上から2割5分〜5割5分に来る(社長「画面の下に小さく固まり、上半分が空いている」)
 //   縦 390・横 844・🔄横 667・小さい縦 375×667 で、4組(みゅあ・ももすけ/きき・ドラ/あつ・ソラシド/きゅうこ・えるびん)
+const { eachPage } = require('../browser/each-page'); // 大きさ・場面ごとの回を同時に進める(待ちが重なるだけ。確かめる項目は同じ・2026-12-06 ブラウザ検査の見直し)
 const http = require('http'), path = require('path'), fs = require('fs');
 const root = path.resolve(__dirname, '..', '..'), PORT = 9259;
 const { quietBootSeed, updateNoticeSeed, oneTimeNoticeSeed } = require(path.resolve(__dirname, '..', 'boot/quiet-boot-seed'));
@@ -73,7 +74,7 @@ const PAIRS = [['mua', 'momosuke'], ['kiki', 'dra'], ['atsu', 'sorashido'], ['ky
   });
   const views = [[390, 844, '縦 390', 'tate'], [844, 390, '横 844', 'yoko'], [667, 375, '🔄横 667', 'yoko667'], [375, 667, '小さい縦 375', 'small']];
   try {
-    for (const [w, h, tag, file] of views) {
+    await eachPage(views, async ([w, h, tag, file]) => {
       const page = await open(w, h);
       for (const pair of PAIRS) {
         const host = await page.evaluate((ids) => assistantLifeHostOf(ids), pair);
@@ -101,7 +102,7 @@ const PAIRS = [['mua', 'momosuke'], ['kiki', 'dra'], ['atsu', 'sorashido'], ['ky
         await finishTalk(page); await page.locator('[data-assistant-life-scene-back]').click({ timeout: 3000 }).catch(() => {}); await page.waitForTimeout(350);
       }
       await page.close();
-    }
+    });
     check('ページのエラーが出ない', errors.length === 0, errors.slice(0, 3).join(' / '));
   } catch (e) { console.log('NG: 途中で止まった —', e.message.split('\n').slice(0, 3).join(' ')); failed++; }
   await browser.close(); server.close();
