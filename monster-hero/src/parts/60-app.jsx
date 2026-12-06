@@ -20139,7 +20139,8 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
   // 演奏中に更新を押したい場面も無いので、曲が終わって別の画面へ移ってから出す
   // (updateAvailable は残っているので、戻れば自動的に出る)。
   const updateNoticeMode = normalizeUpdateNoticeStyle(updateNoticeStyle);
-  const updateNoticeOnPlay = gameState === 'RHYTHM_PLAY';
+  // 事件簿(body に重ねて開く)を読んでいるあいだも同じく出さない。検知(updateAvailable)は続け、閉じたら従来の条件で出す(台帳 r1206-019)
+  const updateNoticeOnPlay = gameState === 'RHYTHM_PLAY' || xmasNovelOpen;
   const updateNoticeSmall = updateNoticeMode === 'MINI';
   // ためこんだ控えをその場で軽くして、書けるようになったか確かめる。
   // 開き直せば起動時にも同じ整理が走るが、遊んでいる途中でも直せるようにボタンから呼ぶ
