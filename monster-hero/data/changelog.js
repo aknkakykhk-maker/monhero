@@ -123,11 +123,11 @@ const CHANGELOG = [
   {
     date: "2026-12-06 16:48", type:'update', group:'ui', status:'new',
     title:'設定・ヘルプ・イベントなどの画面を見やすくしました',
-    seenAliases:['update-194jupl','update-tr4i7j','update-1qpwyra','update-wk3kbs','update-17ct627','update-1byz3bz','update-1f8eamd','update-uexnp7','update-t196k4','update-i3p272','update-1ahy2yc','update-10huo18'],
+    seenAliases:['update-1cd9ge2','update-194jupl','update-tr4i7j','update-1qpwyra','update-wk3kbs','update-17ct627','update-1byz3bz','update-1f8eamd','update-uexnp7','update-t196k4','update-i3p272','update-1ahy2yc','update-10huo18'],
     items:[
       '■起動中のモッチーが歩くようになりました',
       'ゲームを開いたときの読み込みの画面で、モッチーが足を動かしてゲージの上を歩くようになりました。',
-      '読み込みが終わると、これまでどおり跳ねてから真ん中へ来ます。',
+      '読み込みが終わると、いつもの正面のモッチーに戻って跳ね、真ん中へ来ます。',
       '■画面にエラーが出たとき、伝えやすくなりました',
       'エラーの画面で、エラーの文と起きた場所・時刻を、見出しのすぐ下に出すようにしました。',
       'もし出たときは、その画面を撮って送ってもらえると、原因を早く探せます。',
