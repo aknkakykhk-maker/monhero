@@ -235,7 +235,7 @@ const measurePage = (rule) => {
       for (const pl of ['cardroom', 'battle', 'cafe', 'library', 'clinic', 'temple', 'market', 'ranch', 'studio', 'plaza']) {
         await group(async () => { await tab('where'); await step(`30-town-${pl}`, () => click(`[data-assistant-life-map-place="${pl}"]`)); if (pl === 'battle') { await step('33-place-battle-scroll', () => scrollTopmost(1)); await step('34-watch-train', () => page.locator('button:visible').filter({ hasText: /修行を見る/ }).first().click({ timeout: 4000 })); } });
       }
-      await group(async () => { await step('30-town', () => tab('where')); await step('39-plan', () => page.locator('button:visible').filter({ hasText: /予定表/ }).first().click({ timeout: 4000 })); });
+      await group(async () => { await step('30-town', () => tab('where')); await step('31-town-end', () => page.evaluate(() => { const m = document.querySelector('[data-assistant-life-typed-town] .alu-main'); if (m) m.scrollTop = m.scrollHeight; })); await step('39-plan', () => page.locator('button:visible').filter({ hasText: /予定表/ }).first().click({ timeout: 4000 })); });
       await group(async () => {
         await step('40-kizuna', () => tab('friends'));
         await step('41-kizuna-mid', () => scrollAny(0.5));
