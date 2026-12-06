@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: e9131bdcbfd72ec1
+// source-sha256: 53c32b6ee6935b98
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -83756,47 +83756,66 @@ function RhythmRankingScreen({
   }, eventBoard.entries.map((entry, index) => React.createElement("li", {
     key: `${entry.identityKey}-${index}`
   }, eventRow(entry, index + 1, !!eventBoard.self && entry.identityKey === eventBoard.self.identityKey))))))), songTab && song && (() => {
+    const diffRow = (() => {
+      const chartIds = rhythmDemoDifficulties(song, RHYTHM_PLAY_DIFFICULTIES).map(d => d.id);
+      const ids = ['ALL', ...rhythmScoredDifficultyIds().filter(id => chartIds.includes(id))];
+      const cur = rhythmRanking.difficultyId || 'ALL';
+      return React.createElement("div", {
+        "data-rhythm-ranking-diffs": true,
+        className: "col-span-2 flex gap-1 [@media(orientation:landscape)_and_(max-height:520px)]:col-span-1 [@media(orientation:landscape)_and_(max-height:520px)]:col-start-2"
+      }, ids.map(id => React.createElement("button", {
+        key: id,
+        type: "button",
+        "data-rhythm-ranking-diff": id,
+        "aria-pressed": cur === id,
+        onClick: () => loadRhythmRanking(song, id),
+        className: `min-h-[44px] min-w-0 flex-1 basis-0 rounded-lg border px-0.5 text-[10px] font-black leading-tight [container-type:inline-size] ${cur === id ? 'border-amber-200 bg-slate-800 text-amber-100 shadow-[inset_0_0_0_1px_#fde047]' : 'border-white/15 bg-slate-900/70 text-slate-300'}`
+      }, id === 'ALL' ? React.createElement("span", {
+        className: "break-keep"
+      }, "全", React.createElement("wbr", null), "難易度") : React.createElement("span", {
+        className: `inline-block whitespace-nowrap ${rhythmDifficultyTextColor(id)} [@container(max-width:44px)]:scale-x-[.8] [@container(max-width:36px)]:scale-x-[.66]`
+      }, RHYTHM_DEMO_DIFFICULTY_LABELS[id]?.name || id))));
+    })();
     const art = typeof rhythmSongArtSrc === 'function' ? rhythmSongArtSrc(song) : '';
+    const side = 'clamp(64px, min(28vw, 22vh), 120px)';
+    const credit = song.credit && typeof song.credit.text === 'string' ? song.credit.text.trim() : '';
     return React.createElement("div", {
       "data-rhythm-ranking-song-head": true,
-      className: "relative mb-2 overflow-hidden rounded-2xl border border-white/15 bg-slate-900",
+      className: "mb-2 grid items-center gap-x-3 gap-y-2 rounded-2xl border border-white/10 bg-slate-900/80 p-2",
       style: {
-        aspectRatio: '2.6/1',
-        maxHeight: '22vh',
-        width: '100%'
+        gridTemplateColumns: `${side} minmax(0,1fr)`
       }
-    }, art && React.createElement("img", {
+    }, React.createElement("div", {
+      "data-rhythm-ranking-song-art": true,
+      className: "relative row-span-1 [@media(orientation:landscape)_and_(max-height:520px)]:row-span-2 overflow-hidden rounded-xl border border-white/15 bg-slate-950",
+      style: {
+        width: side,
+        height: side
+      }
+    }, art ? React.createElement("img", {
       src: art,
       alt: "",
       draggable: false,
       decoding: "async",
-      className: "absolute inset-0 h-full w-full object-cover",
-      style: {
-        objectPosition: 'center 35%'
-      }
-    }), React.createElement("p", {
+      className: "absolute inset-0 h-full w-full object-contain"
+    }) : React.createElement("span", {
+      className: "absolute inset-0 flex items-center justify-center text-[20px] font-black text-slate-500"
+    }, "♪")), React.createElement("div", {
+      className: "min-w-0 self-center [@media(orientation:landscape)_and_(max-height:520px)]:self-end"
+    }, React.createElement("p", {
       "data-rhythm-ranking-song": true,
-      className: "absolute inset-x-0 bottom-0 truncate bg-slate-950/85 px-3 py-1.5 text-center text-[13px] font-black text-white"
-    }, rhythmSongFullName(song) || song.displayName));
-  })(), songTab && song && (() => {
-    const chartIds = rhythmDemoDifficulties(song, RHYTHM_PLAY_DIFFICULTIES).map(d => d.id);
-    const ids = ['ALL', ...rhythmScoredDifficultyIds().filter(id => chartIds.includes(id))];
-    const cur = rhythmRanking.difficultyId || 'ALL';
-    return React.createElement("div", {
-      "data-rhythm-ranking-diffs": true,
-      className: "mb-2 flex gap-1"
-    }, ids.map(id => React.createElement("button", {
-      key: id,
-      type: "button",
-      "data-rhythm-ranking-diff": id,
-      "aria-pressed": cur === id,
-      onClick: () => loadRhythmRanking(song, id),
-      className: `min-h-[44px] min-w-0 flex-1 basis-0 rounded-lg border px-0.5 text-[10px] font-black leading-tight [container-type:inline-size] ${cur === id ? 'border-amber-200 bg-slate-800 text-amber-100 shadow-[inset_0_0_0_1px_#fde047]' : 'border-white/15 bg-slate-900/70 text-slate-300'}`
-    }, id === 'ALL' ? React.createElement("span", {
-      className: "break-keep"
-    }, "全", React.createElement("wbr", null), "難易度") : React.createElement("span", {
-      className: `inline-block whitespace-nowrap ${rhythmDifficultyTextColor(id)} [@container(max-width:44px)]:scale-x-[.8] [@container(max-width:36px)]:scale-x-[.66]`
-    }, RHYTHM_DEMO_DIFFICULTY_LABELS[id]?.name || id))));
+      className: "text-[16px] font-black leading-snug text-white",
+      style: {
+        ...JA_WRAP_STYLE,
+        display: '-webkit-box',
+        WebkitLineClamp: 2,
+        WebkitBoxOrient: 'vertical',
+        overflow: 'hidden'
+      }
+    }, jaWrap(rhythmSongFullName(song) || song.displayName)), credit && React.createElement("p", {
+      "data-rhythm-ranking-song-credit": true,
+      className: "mt-1 truncate text-[11px] font-bold text-slate-400"
+    }, credit)), diffRow);
   })(), songTab && rhythmRanking.status === 'loading' && React.createElement("p", {
     "data-rhythm-ranking-loading": true,
     className: "rounded-2xl border border-white/10 bg-slate-900/80 p-4 text-center text-xs text-slate-300"
@@ -356646,6 +356665,10 @@ function MonsterHeroGame() {
     style: {
       backgroundImage: `url(${MOCCHI_WALK_SHEET})`
     }
+  }), React.createElement("img", {
+    className: "mhb-front",
+    src: MOCCHI_IMG,
+    alt: ""
   }), React.createElement("i", null))), React.createElement("b", {
     className: "mhb-flag"
   })), React.createElement("div", {
