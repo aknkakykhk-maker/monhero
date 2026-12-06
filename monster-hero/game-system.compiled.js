@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 38d89cb964875596
+// source-sha256: 07b0f9cbbab0f8b8
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -24034,7 +24034,7 @@ const imagePreloadQueue = (() => {
       finish();
     }, 150);
     image.onload = () => {
-      if (typeof image.decode === 'function') image.decode().catch(() => {}).then(finish);else finish();
+      if (!low && typeof image.decode === 'function') image.decode().catch(() => {}).then(finish);else finish();
     };
     image.onerror = finish;
     image.src = url;
