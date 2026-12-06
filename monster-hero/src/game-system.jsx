@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: e4f8b6789d147f45
+// generated-sha256: 332225c98c546a8f
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -4957,6 +4957,8 @@ const BGM_TRACKS = [
   // Thunderbolt・Almagest(2026-12-05 社長・台帳 r1205-001・ボス曲)。Thunderbolt は頭に1秒の無音を足した版・Almagest は元のまま。元の音源(mp3)は tools/art-sources/song-audio/<曲>/
   { id:'melo_thunderbolt', name:'Thunderbolt', creator:'オリジナル', src:'audio/bgm-thunderbolt.mp3', gain:1, loop:true },
   { id:'melo_almagest', name:'Almagest', creator:'オリジナル', src:'audio/bgm-almagest.mp3', gain:1, loop:true },
+  // ココ☆ナツ(2026-12-06 社長・台帳 r1206-028・無料の曲)。元の音源(mp4)は tools/art-sources/song-audio/coconatsu/
+  { id:'melo_coconatsu', name:'ココ☆ナツ', creator:'オリジナル', src:'audio/bgm-coconatsu.mp3', gain:1, loop:true },
   { id:'melo_emerald_rush', name:'Emerald Rush', creator:'オリジナル', src:'audio/bgm-emerald-rush.mp3', gain:1, loop:true },
   { id:'melo_wrath_of_the_thorn_king', name:'Wrath of the Thorn King「茨の王の怒り」', creator:'オリジナル', src:'audio/bgm-wrath-of-the-thorn-king.mp3', gain:1, loop:true },
   { id:'melo_monster', name:'Monster', creator:'オリジナル', src:'audio/bgm-monster.mp3', gain:1, loop:true },
@@ -6571,6 +6573,7 @@ const Audio_ = (() => {
     "audio/bgm-clear-ichika.mp3": "cf8bc41a228c",
     "audio/bgm-close-to-your-heart-alt.mp3": "86bbdc8872f1",
     "audio/bgm-close-to-your-heart.mp3": "990493074a91",
+    "audio/bgm-coconatsu.mp3": "63ff958bcb28",
     "audio/bgm-crazy-party-night-full.mp3": "88a00b2a4fa0",
     "audio/bgm-crazy-party-night.mp3": "45e7252c400e",
     "audio/bgm-crossing-field.mp3": "1e2e7cc1d3d5",
@@ -36129,6 +36132,7 @@ const RHYTHM_ASSIST_SESSION_SOLO_LINES = Object.freeze({
     'listen:battle_5': [['excited', '3:12からいちばん強いの来るぢゃん！ そこから最後までアガりっぱなし♪']],
     'listen:beyond_the_same_sky': [['excited', '2:59からいちばん強い所が3回も来るの！ 最後まで走り切るぢゃん♪']],
     'listen:brand_new_sky': [['excited', '1:19からいちばん強いところ、みんなで一緒に跳んでほしいの！']],
+    'listen:coconatsu': [['excited', '1:12からいちばん強いとこ来る！ 最後の1:38までずっとアガりっぱなしでまぢ最高ぢゃん♪']],
     'listen:dear_santa': [['excited', '1:24でいちばん強いとこ来るの！ 後半は何回もアガるぢゃん♪']],
     'listen:departure': [['excited', '3:59からいちばん強くなるの！ ずっとアガるよ♪']],
     'listen:desert_crown': [['excited', '1:07からいちばん強いの！ 最後までずっと全開なのー♪']],
@@ -36237,6 +36241,7 @@ const RHYTHM_ASSIST_SESSION_SOLO_LINES = Object.freeze({
     'listen:battle_5': [['normal', '最初の19秒は静かで、音が少しずつ入ってくる所がきれいです♪']],
     'listen:beyond_the_same_sky': [['normal', '2:06でふっと静かになる所、空がひらけるみたいできれいです♪']],
     'listen:brand_new_sky': [['happy', 'BPM146で、ずっと前へ前へ走っていく感じでつ']],
+    'listen:coconatsu': [['normal', '0:19で一度静かになってから、少しずつ戻っていく流れがきれいです']],
     'listen:dear_santa': [['normal', '最初の静かな所から始まって、1:29でまたすっと引くのがきれいです♪']],
     'listen:departure': [['normal', '最初の静かなところ、そっと始まってきれいでつ']],
     'listen:desert_crown': [['normal', '頭の静かなところ、砂の上をゆっくり歩くみたいできれいでつ']],
@@ -36345,6 +36350,7 @@ const RHYTHM_ASSIST_SESSION_SOLO_LINES = Object.freeze({
     'listen:battle_5': [['excited', '1:04も2:53も強め！ 何度も盛り上がるの、ももは大好き♡']],
     'listen:beyond_the_same_sky': [['excited', '0:49から一気に強くなるの！ ももはここでもうわくわくしちゃう♡']],
     'listen:brand_new_sky': [['excited', '2:20でもう1回いちばん強くなるの、最後まで最高潮だよ♡']],
+    'listen:coconatsu': [['excited', '1:07から強くなって、1:12でいちばん強いとこ！ ももも全力で跳ねちゃうよ♡']],
     'listen:dear_santa': [['excited', '2:30も2:58も3:16もいちばん強い！ ももはこの勢いが大好き♡']],
     'listen:departure': [['excited', '4:36でもう1回いちばん強くなるの！！ 最高だよ♡']],
     'listen:desert_crown': [['excited', '1:07と2:02がいちばん強いよ♡ 後半はずっと最高潮だよ♡']],
@@ -36453,6 +36459,7 @@ const RHYTHM_ASSIST_SESSION_SOLO_LINES = Object.freeze({
     'listen:battle_5': [['normal', '4分12秒の長い戦いだな。BPM170で一気に駆け抜けるぞ']],
     'listen:beyond_the_same_sky': [['normal', 'BPM178で4分を超える長い曲だな。息の配分が大事だ']],
     'listen:brand_new_sky': [['happy', '強く打つ音が多いな。2分半、走り切るぞ']],
+    'listen:coconatsu': [['normal', '1分39秒の短い曲だ。だが1:12からのサビは最後まで休まず強いぞ、気を抜くなよ']],
     'listen:dear_santa': [['normal', 'BPM200で駆け抜けるからな。3分半の短い冒険だ']],
     'listen:departure': [['happy', 'BPM156で強い音がいっぱいだぞ。旅の出発みたいだな']],
     'listen:desert_crown': [['happy', 'BPM100でじっくり進む旅だな。2分半、砂漠を越えるぞ']],
@@ -36561,6 +36568,7 @@ const RHYTHM_ASSIST_SESSION_SOLO_LINES = Object.freeze({
     'listen:battle_5': [['happy', '4:00までいちばん強いまま押して、4:06で静かに締めるのいいよね笑']],
     'listen:beyond_the_same_sky': [['happy', '3:49から静かに降りていく終わり方、余韻が残っていいよね笑']],
     'listen:brand_new_sky': [['happy', '0:46で強めに上がってから、1:19で一気にひらける流れがいいね']],
+    'listen:coconatsu': [['happy', '0:03からいきなり強めで始まるの、つかみがいいよね笑']],
     'listen:dear_santa': [['happy', '3:16でいちばん強いところを決めて、最後に静かに締めるのいいよね笑']],
     'listen:departure': [['happy', '4:48でスッと静かに終わるの、きれいだよね笑']],
     'listen:desert_crown': [['happy', '2:02からもう1回いちばん強くなって、そのまま締めるのいいね']],
@@ -36669,6 +36677,7 @@ const RHYTHM_ASSIST_SESSION_SOLO_LINES = Object.freeze({
     'listen:battle_5': [['happy', '静かと強めを繰り返して、最後にいちばん強い所を持ってくる構成なんだよね〜']],
     'listen:beyond_the_same_sky': [['happy', '強めの山が何度も来て、2:59・3:20・3:43で頂点が続くんだよね〜。後半勝負だよ']],
     'listen:brand_new_sky': [['happy', '静か→ふつう→強め→いちばん強いって、きれいに上がっていく構成なんだよね〜']],
+    'listen:coconatsu': [['happy', '0:19で静かにして、1:07で上げて、1:12でいちばん強く。ためてから出す作りがうまいんだよね〜']],
     'listen:dear_santa': [['happy', '静かに始めて0:54から強めを重ねる。1:24の山からの落とし方が効いてるんだよね〜']],
     'listen:departure': [['happy', '1:51でいったん落として、2:04からまた上げるのがいいんだよね〜']],
     'listen:desert_crown': [['happy', '静か→ふつう→強めって少しずつ上がって、1:07で爆発する構成なんだよね〜']],
@@ -36777,6 +36786,7 @@ const RHYTHM_ASSIST_SESSION_SOLO_LINES = Object.freeze({
     'listen:battle_5': [['normal', 'BPM170で912ノーツ。強い音55%・軽い音5%、数字でも力押しだぜ・・・！']],
     'listen:beyond_the_same_sky': [['normal', 'BPM178で1060ノーツ、Lv.33。強い音41%・軽い音8%の、力強い配分です・・・！']],
     'listen:brand_new_sky': [['normal', 'BPM146です。強く打つ音が48%・・・！ 元気な音です']],
+    'listen:coconatsu': [['normal', 'BPM175、強い音40%・軽い音3%。ほとんど強打で押し切る配分だぜ・・・！']],
     'listen:dear_santa': [['normal', 'BPM200、強い音47%・軽い音6%。速くて強く打つ配分だぜ・・・！']],
     'listen:departure': [['normal', 'BPM156です。強く打つ音が45%・・・！ 力強いです']],
     'listen:desert_crown': [['normal', 'BPM100です。強く打つ音が40%・・・！ どっしりした音です']],
@@ -36885,6 +36895,7 @@ const RHYTHM_ASSIST_SESSION_SOLO_LINES = Object.freeze({
     'listen:battle_5': [['normal', '0:47の静かな所は落ち着くね。戦いの前のひと息って感じかな']],
     'listen:beyond_the_same_sky': [['normal', '2:06の静かな所でひと息つけるかな。そのあと後半の山に備えよう']],
     'listen:brand_new_sky': [['normal', '2:07で少し落ち着いてから最後に戻ってくるところ、ぐっとくるね']],
+    'listen:coconatsu': [['normal', '0:30から1:07までのふつうの所で指を慣らして、1:12のサビに備えようかな']],
     'listen:dear_santa': [['normal', '1:29の静かな所は落ち着くね。速い曲だし、そこで息を整えようかな']],
     'listen:departure': [['normal', '0:45の静かなところ、ひと息つけるね']],
     'listen:desert_crown': [['normal', '始まりの静かなところ、落ち着いて入っていけるね']],
@@ -73430,7 +73441,7 @@ const XMAS_NOVEL_SCRIPT = {"v":1,"src":"docs/progress/event-xmas-2026/SCRIPT.md"
 {"id":"8-R-11","t":"line","w":"erubin","x":"はしごの上の、黒いフードの人。……音符の飾りは、俺が倒れてた、すぐそばに落ちてた","e":"troubled","k":"C8-R:8-R-11"},
 {"id":"8-R-12","t":"line","w":"myua","x":"きゅきゅの部屋のオルゴール。銀の飾りの並びに、1か所だけ、すき間があったの。……あたし、見てた。見てたのに","e":"troubled","k":"C8-R:8-R-12"},
 {"id":"8-R-13","t":"line","w":"watson","x":"1つずつなら、偶然と言えるかもしれません。でも、全部が、同じ1人を指しています","e":"thinking","k":"C8-R:8-R-13"},
-{"id":"8-R-14","t":"line","w":"kyuko","x":"……崖の足あとは？ 俺、あそこで、ちゃんと——","e":"troubled","k":"C8-R:8-R-14"},{"t":"q","id":"Q8r","kind":"present","x":"崖のふちで途切れた足あと。きゅうこが崖から落ちずに、雪原の時と同じ手で戻ってきたと示す手がかりを、手がかり帳から1つ突きつけよう","replies":{"x1":[{"id":"Q8r-x1","t":"line","w":"kyuko","x":"……それが、何？ 俺が崖のふちまで行ったのは、みんな、足あとで見たでしょ","e":"normal"}],"near":[{"id":"Q8r-near","t":"line","w":"kyuko","x":"リボンなら、俺が落としたんだよ。……落ちた時に","e":"troubled"}],"ok":[{"id":"Q8r-ok","t":"line","w":"watson","x":"雪原の深い足跡と、同じ手です。同じ足跡を踏んで戻れば、足あとは崖のふちで途切れます。……そして、薪小屋の戸の前だけ、雪が踏み固められていました","e":"idea"}]},"label":"数えない・突きつけ","pass":true,"answer":["深い足跡"],"k":"C8-R:Q8r","near":["崖の上のリボン"]},
+{"id":"8-R-14","t":"line","w":"kyuko","x":"……崖の足あとは？ 俺、あそこで、ちゃんと——","e":"troubled","k":"C8-R:8-R-14"},{"t":"q","id":"Q8r","kind":"present","x":"崖のふちで途切れた足あと。きゅうこが崖から落ちずに、雪原の時と同じ手で戻ってきたと示す手がかりを、手がかり帳から1つ突きつけよう","replies":{"x1":[{"id":"Q8r-x1","t":"line","w":"kyuko","x":"……それが、何？ 俺が崖のふちまで行ったのは、みんな、足あとで見たでしょ","e":"normal"}],"near":[{"id":"Q8r-near","t":"line","w":"kyuko","x":"リボンなら、俺が落としたんだよ。……落ちた時に","e":"troubled"}],"ok":[{"id":"Q8r-ok","t":"line","w":"watson","x":"雪原の深い足跡と、同じ手です。同じ足跡を踏んで戻れば、足あとは崖のふちで途切れます。……そして、薪小屋の戸の前だけ、雪が踏み固められていました","e":"idea"}]},"label":"数えない・突きつけ","pass":true,"narrow":["崖の上のリボン","深い足跡","崖の下の血","閉まった裏口"],"answer":["深い足跡"],"k":"C8-R:Q8r","near":["崖の上のリボン"]},
 {"id":"8-R-16","t":"band","x":"きゅうこは、何か言いかけて、口を閉じた。……長い沈黙","hush":1,"wait":1200,"k":"C8-R:8-R-16"},
 {"id":"8-R-17","t":"line","w":"kyuko","x":"……あはは。全部、拾われちゃってたんだ","e":"normal","k":"C8-R:8-R-17"},
 {"id":"8-R-18","t":"band","x":"笑った声は、途中で、かすれて消えた","k":"C8-R:8-R-18"},
@@ -73870,7 +73881,7 @@ const XMAS_NOVEL_SCRIPT = {"v":1,"src":"docs/progress/event-xmas-2026/SCRIPT.md"
 {"id":"11-N-3","t":"band","x":"屋根裏。ろうそくの灯りの中に、黒いサンタが座りこんでいた。フードの下から、ローズ色の髪","k":"C11-N:11-N-3"},
 {"id":"11-N-20b","t":"line","w":"kyuko","x":"……何の話？ 俺、黒いサンタに追いかけられて、崖から逃げて……ずっと、ここに隠れてただけだよ","e":"troubled","k":"C11-N:11-N-20b"},
 {"id":"11-N-20c","t":"line","w":"kyuko","x":"服なら、ドラちゃんのかばんにも入ってたでしょ。……黒いサンタは、ほかにいるんだよ","e":"troubled","k":"C11-N:11-N-20c"},
-{"id":"11-N-20d","t":"line","w":"dra","x":"(リボンを握ったまま、きゅうこから目をそらす)","e":"troubled","k":"C11-N:11-N-20d"},{"t":"q","id":"Q11b","kind":"present","x":"きゅうこは「隠れていただけ」と言う。隠れていただけの人なら、近づかない所がある。それを示す手がかりを、手がかり帳から1つ突きつけよう","replies":{"x1":[{"id":"Q11b-x1","t":"line","w":"kyuko","x":"……それ、俺と関係ある？ 俺は、ずっと屋根裏にいたんだってば","e":"normal"}],"near":[{"id":"Q11b-near","t":"line","w":"kyuko","x":"もっちゃんのことは……俺、知らない。ほんとに、知らないよ","e":"troubled"}],"ok":[{"id":"Q11b-ok","t":"line","w":"watson","x":"もちまるさんの帳面の、最後の行です。『0時5分 ホール。柱時計の前に、誰か』。……隠れていただけの人が、その時刻に、柱時計の前で、何を？ それに、破られた21日のページ。あの羽目板の1行で困るのは、白瀬さんの夜に、壁の中にいた人だけです","e":"alert"}]},"label":"2回目・数えない・突きつけ","pass":true,"answer":["帳面の最後の行"],"k":"C11-N:Q11b","near":["箱のない犠牲者"]},
+{"id":"11-N-20d","t":"line","w":"dra","x":"(リボンを握ったまま、きゅうこから目をそらす)","e":"troubled","k":"C11-N:11-N-20d"},{"t":"q","id":"Q11b","kind":"present","x":"きゅうこは「隠れていただけ」と言う。隠れていただけの人なら、近づかない所がある。それを示す手がかりを、手がかり帳から1つ突きつけよう","replies":{"x1":[{"id":"Q11b-x1","t":"line","w":"kyuko","x":"……それ、俺と関係ある？ 俺は、ずっと屋根裏にいたんだってば","e":"normal"}],"near":[{"id":"Q11b-near","t":"line","w":"kyuko","x":"もっちゃんのことは……俺、知らない。ほんとに、知らないよ","e":"troubled"}],"ok":[{"id":"Q11b-ok","t":"line","w":"watson","x":"もちまるさんの帳面の、最後の行です。『0時5分 ホール。柱時計の前に、誰か』。……隠れていただけの人が、その時刻に、柱時計の前で、何を？ それに、破られた21日のページ。あの羽目板の1行で困るのは、白瀬さんの夜に、壁の中にいた人だけです","e":"alert"}]},"label":"2回目・数えない・突きつけ","pass":true,"narrow":["崖の上のリボン","箱のない犠牲者","鳴りやまないオルゴール","帳面の最後の行"],"answer":["帳面の最後の行"],"k":"C11-N:Q11b","near":["箱のない犠牲者"]},
 {"id":"11-N-19a","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":1}]}]},"t":"line","w":"atsu","x":"……あの柱時計。……今も、動いてる","e":"troubled","k":"C11-N:11-N-19a"},
 {"id":"11-N-19s","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":2}]}]},"t":"line","w":"sorashido","x":"……あの柱時計。……今も、動いています","e":"troubled","k":"C11-N:11-N-19s"},
 {"id":"11-N-20e","t":"band","x":"きゅうこの唇が、震えた。言い返す言葉を探すように、何度か、口が開いては閉じる","k":"C11-N:11-N-20e"},
@@ -76444,7 +76455,7 @@ const XMAS_NOVEL_SCRIPT = {"v":1,"src":"docs/progress/event-xmas-2026/SCRIPT.md"
 {"id":"6-K1-4","t":"line","w":"myua","x":"……きゅきゅが帰ってきたら、返すんだからね","e":"troubled","k":"C6-K1:6-K1-4"},
 {"id":"6-K1-5","t":"band","x":"誰も、それ以上は何も言わなかった。くるんだオルゴールは、もう、鳴らなかった","k":"C6-K1:6-K1-5"}],"jumpOnly":true},
 {"id":"C7-H","chapter":"C7","title":"鐘を早めた手","cond":null,"bgm":"melo_kiss_mystery","bg":"ペンションのホール","next":"C8-1","rows":[{"id":"7-H-1[f_DET=0]","c":{"any":[{"all":[{"k":"f_DET","op":"=","v":0}]}]},"t":"band","x":"動機は、繋がった。……けれど、まだ足りない。白瀬は、なぜ、自分から鏡の裏へ入ったのか。そして、いなくなったはずのきゅうこだと、なぜ言い切れるのか","k":"C7-H:7-H-1[f_DET=0]"},
-{"id":"7-H-1b[f_DET=0]","c":{"any":[{"all":[{"k":"f_DET","op":"=","v":0}]}]},"t":"line","w":"momosuke","x":"……あのね。ねじ巻きの夜の、暗がりの鼻歌。もも、ほんとは、ちょっとへんだと思ってたの。……ラジオのと、ちがった。ちっちゃい頃に聞いてた、オルゴールのほうと、おんなじだった","e":"troubled","k":"C7-H:7-H-1b[f_DET=0]"},{"t":"q","id":"Q7h","kind":"present","x":"白瀬が消える前の夜、部屋の壁の中から、あの子守歌の鼻歌が聞こえた。その歌を知っていた手を示す手がかりを、手がかり帳から1つ突きつけよう","replies":{"ok":[{"id":"Q7h-ok","t":"band","x":"突きつけたのは、【ねじ巻きの鼻歌】。……ねじを巻くドラのそばの暗がりで、誰も名乗らなかった鼻歌。ラジオのとはちがう、オルゴールのほうの子守歌。あの暗がりの毛布の中に、きゅうこもいた。白瀬を壁の中へ呼んだのも、きっと、その歌だった","to":"C7-H2"}]},"label":"1回目の推理 3段目・手口","group":"final","route":{"*":"C7-HX"},"once":true,"answer":["ねじ巻きの鼻歌"],"c":{"any":[{"all":[{"k":"f_DET","op":"=","v":0}]}]},"k":"C7-H:Q7h"}],"jumpOnly":true},
+{"id":"7-H-1b[f_DET=0]","c":{"any":[{"all":[{"k":"f_DET","op":"=","v":0}]}]},"t":"line","w":"momosuke","x":"……あのね。ねじ巻きの夜の、暗がりの鼻歌。もも、ほんとは、ちょっとへんだと思ってたの。……ラジオのと、ちがった。ちっちゃい頃に聞いてた、オルゴールのほうと、おんなじだった","e":"troubled","k":"C7-H:7-H-1b[f_DET=0]"},{"t":"q","id":"Q7h","kind":"present","x":"白瀬が消える前の夜、部屋の壁の中から、あの子守歌の鼻歌が聞こえた。その歌を知っていた手を示す手がかりを、手がかり帳から1つ突きつけよう","replies":{"ok":[{"id":"Q7h-ok","t":"band","x":"突きつけたのは、【ねじ巻きの鼻歌】。……ねじを巻くドラのそばの暗がりで、誰も名乗らなかった鼻歌。ラジオのとはちがう、オルゴールのほうの子守歌。あの暗がりの毛布の中に、きゅうこもいた。白瀬を壁の中へ呼んだのも、きっと、その歌だった","to":"C7-H2"}]},"label":"1回目の推理 3段目・手口","group":"final","route":{"*":"C7-HX"},"once":true,"narrow":["母の子守歌","鳴りやまないオルゴール","ねじ巻きの鼻歌","開かずの部屋の写真"],"answer":["ねじ巻きの鼻歌"],"c":{"any":[{"all":[{"k":"f_DET","op":"=","v":0}]}]},"k":"C7-H:Q7h"}],"jumpOnly":true},
 {"id":"C7-H2","chapter":"C7","title":"はしごの上の影","cond":null,"bgm":"melo_kiss_mystery","bg":"ペンションのホール","next":"C8-1","rows":[{"id":"7-H2-1[f_DET=0]","c":{"any":[{"all":[{"k":"f_DET","op":"=","v":0}]}]},"t":"line","w":"momosuke","x":"……もものとなりの毛布。……きゅうちゃん、だった。『ラジオのは、もっときらきらしてる』って、ちっちゃい声で……","e":"crying","k":"C7-H2:7-H2-1[f_DET=0]"},
 {"id":"7-H2-2[f_DET=0]","c":{"any":[{"all":[{"k":"f_DET","op":"=","v":0}]}]},"t":"band","x":"ホールの柱時計が、カチ、カチ、と鳴る。あの夜、その前で鼻歌を歌っていた子は、もう、ここには無い","se":"tick","seN":2,"k":"C7-H2:7-H2-2[f_DET=0]"},
 {"id":"7-H2-3[f_DET=0]","c":{"any":[{"all":[{"k":"f_DET","op":"=","v":0}]}]},"t":"line","w":"dra","x":"(リボンを握る手に、力がこもる)","e":"troubled","k":"C7-H2:7-H2-3[f_DET=0]"},
@@ -76452,7 +76463,7 @@ const XMAS_NOVEL_SCRIPT = {"v":1,"src":"docs/progress/event-xmas-2026/SCRIPT.md"
 {"id":"7-H2-4y[f_A1=2 かつ f_DET=0]","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":2},{"k":"f_DET","op":"=","v":0}]}]},"t":"line","w":"atsu","x":"……白瀬さん、壁の中の鼻歌を、確かめに行ったんだ。ききに、話してた。……分かってる。分かってるけど","e":"troubled","k":"C7-H2:7-H2-4y[f_A1=2 かつ f_DET=0]"},
 {"id":"7-H2-5[f_DET=0 かつ cl_預かったオルゴール=1]","c":{"any":[{"all":[{"k":"f_DET","op":"=","v":0},{"k":"cl_預かったオルゴール","op":"=","v":1}]}]},"t":"band","x":"預かっていたオルゴールを、テーブルに出す。みゅあのマフラーをほどくと、ランプの灯りの下で、縁の飾りが光った。銀の音符が、ぐるりと並んでいる。……1つ分だけ、ぽつんと空いた跡","k":"C7-H2:7-H2-5[f_DET=0 かつ cl_預かったオルゴール=1]"},
 {"id":"7-H2-6[f_DET=0 かつ cl_預かったオルゴール=1]","c":{"any":[{"all":[{"k":"f_DET","op":"=","v":0},{"k":"cl_預かったオルゴール","op":"=","v":1}]}]},"t":"clue","clue":"取れた飾りの跡","x":"きゅうこのオルゴールの、飾りが1つ取れた跡。銀の音符の形の、小さなくぼみ","k":"C7-H2:7-H2-6[f_DET=0 かつ cl_預かったオルゴール=1]"},
-{"id":"7-H2-7[f_DET=0 かつ cl_預かったオルゴール=1]","c":{"any":[{"all":[{"k":"f_DET","op":"=","v":0},{"k":"cl_預かったオルゴール","op":"=","v":1}]}]},"t":"line","w":"myua","x":"……これ。通り道で拾った、あの飾りと、同じ形……","e":"troubled","k":"C7-H2:7-H2-7[f_DET=0 かつ cl_預かったオルゴール=1]"},{"t":"q","id":"Q7k","kind":"present","x":"通り道のはしごの上にいた黒いサンタ。それが、いなくなったはずのきゅうこだと言い切れる決め手を、手がかり帳から1つ突きつけよう","replies":{"ok":[{"id":"Q7k-ok","t":"band","x":"突きつけたのは、【取れた飾りの跡】。……はしごの上で飾りを落としたのは、あのオルゴールの持ち主だった","to":"C8-1"}]},"label":"1回目の推理 4段目・決め手","group":"final","route":{"*":"C7-HX"},"once":true,"answer":["取れた飾りの跡"],"c":{"any":[{"all":[{"k":"f_DET","op":"=","v":0}]}]},"k":"C7-H2:Q7k"}],"jumpOnly":true},
+{"id":"7-H2-7[f_DET=0 かつ cl_預かったオルゴール=1]","c":{"any":[{"all":[{"k":"f_DET","op":"=","v":0},{"k":"cl_預かったオルゴール","op":"=","v":1}]}]},"t":"line","w":"myua","x":"……これ。通り道で拾った、あの飾りと、同じ形……","e":"troubled","k":"C7-H2:7-H2-7[f_DET=0 かつ cl_預かったオルゴール=1]"},{"t":"q","id":"Q7k","kind":"present","x":"通り道のはしごの上にいた黒いサンタ。それが、いなくなったはずのきゅうこだと言い切れる決め手を、手がかり帳から1つ突きつけよう","replies":{"ok":[{"id":"Q7k-ok","t":"band","x":"突きつけたのは、【取れた飾りの跡】。……はしごの上で飾りを落としたのは、あのオルゴールの持ち主だった","to":"C8-1"}]},"label":"1回目の推理 4段目・決め手","group":"final","route":{"*":"C7-HX"},"once":true,"narrow":["銀の音符の飾り","かばんの黒い服","崖の上のリボン","取れた飾りの跡"],"answer":["取れた飾りの跡"],"c":{"any":[{"all":[{"k":"f_DET","op":"=","v":0}]}]},"k":"C7-H2:Q7k"}],"jumpOnly":true},
 {"id":"C7-HX","chapter":"C7","title":"言い切れない","cond":null,"bgm":"melo_dullahan_clockwork","bg":"ペンションのホール","next":"C10-1","rows":[{"id":"7-HX-1","t":"band","x":"突きつけた手がかりに、誰も、頷かなかった","k":"C7-HX:7-HX-1"},
 {"id":"7-HX-2a","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":1}]}]},"t":"line","w":"sorashido","x":"……ほら。何も、言い切れないじゃないですか。きゅうこちゃんは、崖で消えたんです。もう、いないんです。いない人を犯人にするなんて、おかしいです","e":"angry","k":"C7-HX:7-HX-2a"},
 {"id":"7-HX-2b","t":"line","w":"myua","x":"……もう、やめてあげて。きゅきゅ、かわいそうぢゃん……","e":"crying","k":"C7-HX:7-HX-2b"},
@@ -76586,7 +76597,7 @@ const XMAS_NOVEL_SCRIPT = {"v":1,"src":"docs/progress/event-xmas-2026/SCRIPT.md"
 {"id":"KG-6-5","t":"line","w":"kyuko","x":"(心の中で)……誰が、こんなの、集めたんだ。……俺じゃない。俺は、ずっと、寝てた。……寝てた、はずだ","e":"troubled","k":"KG-6:KG-6-5"},
 {"id":"KG-6-6","t":"band","x":"机の上に、紙の束。宿のあちこちで見つかった紙と、同じ紙。書きかけの物も混ざっている","k":"KG-6:KG-6-6"},
 {"id":"KG-6-7","t":"band","x":"『鐘が鳴り終わったら、裏口のかんぬきを閉めてください』『楽譜を返す。鐘が鳴ったら、廊下に置いた物を持って、裏口へ』『カノンさんのことで。21時に、みんなの前で話す前に、鏡の廊下へ』","paper":{"k":"memo"},"k":"KG-6:KG-6-7"},
-{"id":"KG-6-8","t":"line","w":"kyuko","x":"(心の中で)……丸い字。やわらかい字。……この字、俺、知ってる","e":"troubled","k":"KG-6:KG-6-8"},{"t":"q","id":"QKG1","kind":"present","x":"この紙の字を、俺は知っている。……誰の字か、確かめられる物を、手がかり帳から1つ","replies":{"x1":[{"id":"QKG1-x1","t":"line","w":"kyuko","x":"(心の中で)……ちがう。もっと前から、ずっと持ってる物だ(もう1度選ぶ)","e":"troubled"}],"x2":[{"id":"QKG1-x2","t":"line","w":"kyuko","x":"(心の中で)……胸のポケット。12年前から、ずっと(もう1度選ぶ)","e":"troubled"}],"ok":[{"id":"QKG1-ok","t":"line","w":"kyuko","x":"(便箋を、紙の束の横に並べる)……同じ字だ。……お母さんの、字だ","e":"troubled"}]},"label":"推理の問い・数えない","first":"f_kg1","answer":["母の手紙"],"k":"KG-6:QKG1"},
+{"id":"KG-6-8","t":"line","w":"kyuko","x":"(心の中で)……丸い字。やわらかい字。……この字、俺、知ってる","e":"troubled","k":"KG-6:KG-6-8"},{"t":"q","id":"QKG1","kind":"present","x":"この紙の字を、俺は知っている。……誰の字か、確かめられる物を、手がかり帳から1つ","replies":{"x1":[{"id":"QKG1-x1","t":"line","w":"kyuko","x":"(心の中で)……ちがう。もっと前から、ずっと持ってる物だ(もう1度選ぶ)","e":"troubled"}],"x2":[{"id":"QKG1-x2","t":"line","w":"kyuko","x":"(心の中で)……胸のポケット。12年前から、ずっと(もう1度選ぶ)","e":"troubled"}],"ok":[{"id":"QKG1-ok","t":"line","w":"kyuko","x":"(便箋を、紙の束の横に並べる)……同じ字だ。……お母さんの、字だ","e":"troubled"}]},"label":"推理の問い・数えない","first":"f_kg1","narrow":["予告の手紙","鏡の廊下への紙","母の手紙","白瀬の手紙"],"answer":["母の手紙"],"k":"KG-6:QKG1"},
 {"id":"KG-6-9","t":"band","x":"便箋の『ね』の、くるんと丸めた最後の線。紙の束の『ね』も、同じ所で、同じように丸まっていた","k":"KG-6:KG-6-9"},
 {"id":"KG-6-10","t":"line","w":"kyuko","x":"(心の中で)……おっちゃんを呼び出したのも。白瀬さんに、かんぬきを閉めさせたのも。……お母さんだ","e":"troubled","k":"KG-6:KG-6-10"},
 {"id":"KG-6-11","t":"line","w":"kyuko","x":"……なんで。なんでだよ。お母さん、12年前に、死んだんだよ。雪の中で。……俺の薬を、もらいに行って。……そのお母さんが、なんで、こんなこと……！","e":"angry","k":"KG-6:KG-6-11"},
@@ -76608,7 +76619,7 @@ const XMAS_NOVEL_SCRIPT = {"v":1,"src":"docs/progress/event-xmas-2026/SCRIPT.md"
 {"id":"KG-8-4","t":"band","x":"すき間に目を当てる。文字盤の裏側の、歯車が見える。……その長い針が、ひとりでに、動いていた","k":"KG-8:KG-8-4"},
 {"id":"KG-8-5","t":"band","x":"ゆっくり。ゆっくり。誰も、ねじにも、扉にも、触れていない。長い針は、9と10のあいだで、ぴたりと止まった","k":"KG-8:KG-8-5"},
 {"id":"KG-8-6","t":"line","w":"kyuko","x":"(心の中で)……23時47分。……この時刻も、知ってる","e":"troubled","k":"KG-8:KG-8-6"},
-{"id":"KG-8-7","t":"band","x":"すき間の向こうのホール。テーブルの上に置かれた、黒羽の懐中時計。ガラスのひびの奥で、針が、同じ所を指している","k":"KG-8:KG-8-7"},{"t":"q","id":"QKG2","kind":"present","x":"柱時計は、何度戻しても、同じ時刻へ戻っていく。その時刻が、何の時刻か。手がかり帳から1つ","replies":{"x1":[{"id":"QKG2-x1","t":"line","w":"kyuko","x":"(心の中で)……ちがう。同じ時刻で止まった物が、もう1つ、あった(もう1度選ぶ)","e":"troubled"}],"x2":[{"id":"QKG2-x2","t":"line","w":"kyuko","x":"(心の中で)……おっちゃんの、時計だ(もう1度選ぶ)","e":"troubled"}],"ok":[{"id":"QKG2-ok","t":"line","w":"kyuko","x":"……黒羽のおっちゃんの時計も、23時47分で止まってた。12年前、お母さんが、裏口の外に出されたのと、同じ時刻","e":"troubled"}]},"label":"推理の問い・数えない","first":"f_kg2","answer":["止まった懐中時計"],"k":"KG-8:QKG2"},
+{"id":"KG-8-7","t":"band","x":"すき間の向こうのホール。テーブルの上に置かれた、黒羽の懐中時計。ガラスのひびの奥で、針が、同じ所を指している","k":"KG-8:KG-8-7"},{"t":"q","id":"QKG2","kind":"present","x":"柱時計は、何度戻しても、同じ時刻へ戻っていく。その時刻が、何の時刻か。手がかり帳から1つ","replies":{"x1":[{"id":"QKG2-x1","t":"line","w":"kyuko","x":"(心の中で)……ちがう。同じ時刻で止まった物が、もう1つ、あった(もう1度選ぶ)","e":"troubled"}],"x2":[{"id":"QKG2-x2","t":"line","w":"kyuko","x":"(心の中で)……おっちゃんの、時計だ(もう1度選ぶ)","e":"troubled"}],"ok":[{"id":"QKG2-ok","t":"line","w":"kyuko","x":"……黒羽のおっちゃんの時計も、23時47分で止まってた。12年前、お母さんが、裏口の外に出されたのと、同じ時刻","e":"troubled"}]},"label":"推理の問い・数えない","first":"f_kg2","narrow":["早く鳴った鐘","止まった懐中時計","帳面の最後の行","ききの最後の行"],"answer":["止まった懐中時計"],"k":"KG-8:QKG2"},
 {"id":"KG-8-8","t":"line","w":"kyuko","x":"(心の中で)……鐘を13分進めたのは、おっちゃん。かんぬきを閉めたのは、白瀬さん。……お母さんは、2人に、同じことを、もう一度させたんだ","e":"troubled","k":"KG-8:KG-8-8"},
 {"id":"KG-8-9","t":"line","w":"kyuko","x":"(心の中で)……同じ寒さを。同じ時刻に。……そんなの、お母さんじゃない。お母さんは、そんなこと、しない……！","e":"angry","k":"KG-8:KG-8-9"},
 {"id":"KG-8-D-0a[f_kg2=0 かつ f_kg1=1 かつ f_A1=1]","c":{"any":[{"all":[{"k":"f_kg2","op":"=","v":0},{"k":"f_kg1","op":"=","v":1},{"k":"f_A1","op":"=","v":1}]}]},"t":"band","x":"壁の向こうで、ガラスの割れる音。何かが、床を引きずられていく音。「だめ！ 手、離さないで！」——みゅあの叫び声。それきり、ソラシドの声はしなかった","tx":"fear","se":"F.glass-shatter","k":"KG-8:KG-8-D-0a[f_kg2=0 かつ f_kg1=1 かつ f_A1=1]"},
@@ -76635,7 +76646,7 @@ const XMAS_NOVEL_SCRIPT = {"v":1,"src":"docs/progress/event-xmas-2026/SCRIPT.md"
 {"id":"KG-10-3","t":"band","x":"暖炉のそばの椅子の上に、ききのノート。最初の頁から、名前と時刻を、指でたどる。誰が、いつ、どこで。もみの木の下の箱の数まで、ききの字で書いてある。最後の頁には、ききの字と、その下の丸い字","k":"KG-10:KG-10-3"},
 {"id":"KG-10-4","t":"line","w":"kyuko","x":"(心の中で)……おっちゃん。白瀬さん。えるニキ。ももすけ。もっちゃん。ききさん。イチーカさん。……それから","e":"troubled","k":"KG-10:KG-10-4"},
 {"id":"KG-10-5","t":"line","w":"kyuko","x":"(心の中で)最初は、扉を閉めた人だった。次は、閉める理由を作った人。それから、知ってたのに開けなかった人。扉の内側から、見てた人","e":"troubled","k":"KG-10:KG-10-5"},
-{"id":"KG-10-6","t":"line","w":"kyuko","x":"(心の中で)……イチーカさんは、開けようとしたのに。あつニキもばこちゃんも、12年前には、ここにいなかったのに。……なのに、なんで","e":"troubled","k":"KG-10:KG-10-6"},{"t":"q","id":"QKG3","kind":"present","x":"お母さんは、今、誰を狙っている？ それが分かる物を、手がかり帳から1つ","replies":{"x1":[{"id":"QKG3-x1","t":"line","w":"kyuko","x":"(心の中で)……ちがう。12年前と関係のある物じゃ、もう、説明がつかない(もう1度選ぶ)","e":"troubled"}],"x2":[{"id":"QKG3-x2","t":"line","w":"kyuko","x":"(心の中で)……もみの木の下。箱が、減らなかった朝があった(もう1度選ぶ)","e":"troubled"}],"ok":[{"id":"QKG3-ok","t":"line","w":"kyuko","x":"……もっちゃんが死んだ朝、箱は減らなかった。あの日から、お母さんの狙いは、箱の外へ出たんだ","e":"troubled"}]},"label":"推理の問い・数えない","first":"f_kg3","answer":["箱のない犠牲者"],"k":"KG-10:QKG3"},
+{"id":"KG-10-6","t":"line","w":"kyuko","x":"(心の中で)……イチーカさんは、開けようとしたのに。あつニキもばこちゃんも、12年前には、ここにいなかったのに。……なのに、なんで","e":"troubled","k":"KG-10:KG-10-6"},{"t":"q","id":"QKG3","kind":"present","x":"お母さんは、今、誰を狙っている？ それが分かる物を、手がかり帳から1つ","replies":{"x1":[{"id":"QKG3-x1","t":"line","w":"kyuko","x":"(心の中で)……ちがう。12年前と関係のある物じゃ、もう、説明がつかない(もう1度選ぶ)","e":"troubled"}],"x2":[{"id":"QKG3-x2","t":"line","w":"kyuko","x":"(心の中で)……もみの木の下。箱が、減らなかった朝があった(もう1度選ぶ)","e":"troubled"}],"ok":[{"id":"QKG3-ok","t":"line","w":"kyuko","x":"……もっちゃんが死んだ朝、箱は減らなかった。あの日から、お母さんの狙いは、箱の外へ出たんだ","e":"troubled"}]},"label":"推理の問い・数えない","first":"f_kg3","narrow":["消えた箱","二通目の招待状","箱のない犠牲者","予告の手紙"],"answer":["箱のない犠牲者"],"k":"KG-10:QKG3"},
 {"id":"KG-10-7","t":"line","w":"kyuko","x":"……もう、誰でもいいんだ。この家にいる人、全部。……お母さん、もう、誰が誰だか、分かってないんだ。……俺のことも、もう、分かんないのかな","e":"troubled","k":"KG-10:KG-10-7"},
 {"id":"KG-10-8","t":"band","x":"廊下の奥。裏口のほうから、とん、とん、と、扉を叩く音","se":"F.knock-wood-1","k":"KG-10:KG-10-8"},
 {"id":"KG-10-D-0a[f_kg3=0 かつ f_kg1=1 かつ f_kg2=1 かつ f_A1=1]","c":{"any":[{"all":[{"k":"f_kg3","op":"=","v":0},{"k":"f_kg1","op":"=","v":1},{"k":"f_kg2","op":"=","v":1},{"k":"f_A1","op":"=","v":1}]}]},"t":"band","x":"ホールの奥の暗がりで、ガラスの割れる音。何かが、床を引きずられていく音。「だめ！ 手、離さないで！」——みゅあの叫び声。それきり、ソラシドの声はしなかった","tx":"fear","se":"F.glass-shatter","k":"KG-10:KG-10-D-0a[f_kg3=0 かつ f_kg1=1 かつ f_kg2=1 かつ f_A1=1]"},
@@ -94325,6 +94336,13 @@ const AssistantLifeRoomTypedRow = ({ k, icon, label, sub = '', go = '開く', ga
       action={<AluBtn onClick={off ? undefined : on} disabled={off} data-assistant-life-room-act={k} data-assistant-life-room-do={k}>{go}{gainText && !off ? <span className="gain">{gainText}</span> : null}</AluBtn>} />);
 };
 
+// 部屋の副ボタン(贈る・誘う・もっと見る)。板のボタンの部品(41-game-buttons.jsx)が無い版では、前の丸いボタンで出す。
+//   描画の中で作らない(2026-12-06 r1206-024 社長 iPhone「もっと見るが押せない」): 描画のたびに別の部品になってボタンが作り直され、
+//   指が触れている間に枠の大きさが変わる(Safari の下のバーの出入りなど)と、離したときの押した扱いが消えていた
+const AssistantLifeRoomTypedSub = ({ gain = '', children, ...rest }) => typeof PlateButton === 'function'
+  ? <PlateButton thin wide gain={gain} {...rest}>{children}</PlateButton>
+  : <AluBtn className="alu-btn quiet" style={{ width: '100%' }} {...rest}>{children}{gain ? <span className="gain">{gain}</span> : null}</AluBtn>;
+
 function AssistantLifeRoomTyped({ id, who, land = false, tabs, tab = 'house', onTab, onBack, scene, lv = null, sleeping = false, statusLine = '',
   talk, give, play = [], hot = null, follow = null, rel = null, more = [], details = null, moreOpen = false, onMore, overlay = null,
   result = null, onResultClose, nextAfter = null }) {
@@ -94349,11 +94367,6 @@ function AssistantLifeRoomTyped({ id, who, land = false, tabs, tab = 'house', on
       {statusLine ? <div className="alu-n" style={{ marginTop: 0, minHeight: 30, display: 'flex', flexWrap: 'wrap', alignItems: 'center', alignContent: 'center', gap: '0 12px' }} data-assistant-life-room-where>{String(statusLine).split(' · ').map(x => x.replace(/^[^\p{L}\p{N}(]+/u, '')).filter(Boolean).map((x, i) => <span key={i} className="alu-nw">{x}</span>)}</div> : null}
     </div>);
   const playable = play.filter(p => !p.disabled && typeof p.on === 'function');
-  // 板のボタンの部品(41-game-buttons.jsx)が無い版では、前の丸いボタンで出す
-  const plate = typeof PlateButton === 'function';
-  const Sub = ({ gain = '', children, ...rest }) => plate
-    ? <PlateButton thin wide gain={gain} {...rest}>{children}</PlateButton>
-    : <AluBtn className="alu-btn quiet" style={{ width: '100%' }} {...rest}>{children}{gain ? <span className="gain">{gain}</span> : null}</AluBtn>;
   let resultNode = null;
   if (result) {
     const now = typeof assistantLifeSceneSnap === 'function' ? assistantLifeSceneSnap(result.ids) : { peer: 0, me: null };
@@ -94380,17 +94393,17 @@ function AssistantLifeRoomTyped({ id, who, land = false, tabs, tab = 'house', on
       {rel}
       {follow}
       {/* ボタンは「板」(見た目の決まり §3・r1205-038): 主は厚い桃の板1つ、ほかは薄い板。絵文字は付けず、上がる物は字の後ろに小さく */}
-      {plate ? <PlateButton tone="pink" wide className="alu-go-plate" style={{ minHeight: 50, flex: 'none' }} gain={talk.disabled ? '' : '仲良し度+'} onClick={talk.on} disabled={!!talk.disabled} data-alu-go data-assistant-life-room-act="invite" data-assistant-life-room-do="invite">{talk.label}</PlateButton>
+      {typeof PlateButton === 'function' ? <PlateButton tone="pink" wide className="alu-go-plate" style={{ minHeight: 50, flex: 'none' }} gain={talk.disabled ? '' : '仲良し度+'} onClick={talk.on} disabled={!!talk.disabled} data-alu-go data-assistant-life-room-act="invite" data-assistant-life-room-do="invite">{talk.label}</PlateButton>
         : <AluGo onClick={talk.on} disabled={!!talk.disabled} data-assistant-life-room-act="invite" data-assistant-life-room-do="invite">{talk.label}{talk.disabled ? null : <span className="gain">仲良し度+</span>}</AluGo>}
       {talk.disabled && talk.why ? <div className="alu-n" style={{ marginTop: -4 }}>{talk.why}</div> : null}
       <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }} data-assistant-life-room-acts>
-        <Sub onClick={give.on} disabled={!!give.disabled} data-assistant-life-room-act={give.k} data-assistant-life-room-do={give.k} gain={give.disabled ? '' : '仲良し度+'}>贈る</Sub>
-        <Sub onClick={() => setPlayOpen(true)} disabled={!playable.length} data-assistant-life-room-act="play" data-assistant-life-room-do="play" gain={playable.length ? 'ごほうび' : ''}>誘う</Sub>
+        <AssistantLifeRoomTypedSub onClick={give.on} disabled={!!give.disabled} data-assistant-life-room-act={give.k} data-assistant-life-room-do={give.k} gain={give.disabled ? '' : '仲良し度+'}>贈る</AssistantLifeRoomTypedSub>
+        <AssistantLifeRoomTypedSub onClick={() => setPlayOpen(true)} disabled={!playable.length} data-assistant-life-room-act="play" data-assistant-life-room-do="play" gain={playable.length ? 'ごほうび' : ''}>誘う</AssistantLifeRoomTypedSub>
       </div>
       {give.disabled && give.why ? <div className="alu-n" style={{ marginTop: -4 }}>贈る: {give.why}</div> : null}
       {hot ? <div className="alu-card" data-assistant-life-room-hot>{hot}</div> : null}
       {/* 丸いボタンには短い言葉だけ(中身の一覧を詰めて両端が切れていた・§9)。開いたときだけ札で囲む */}
-      <div style={{ flex: 'none' }}><Sub onClick={toggleMore} aria-expanded={open} data-assistant-life-room-more>{open ? '閉じる ▲' : 'もっと見る ▼'}</Sub></div>
+      <div style={{ flex: 'none' }}><AssistantLifeRoomTypedSub onClick={toggleMore} aria-expanded={open} data-assistant-life-room-more>{open ? '閉じる ▲' : 'もっと見る ▼'}</AssistantLifeRoomTypedSub></div>
       {open ? <div className="alu-card" data-assistant-life-room-do-list><div data-assistant-life-room-more-list>{more.map(m => <AssistantLifeRoomTypedRow key={m.k} {...m} />)}{details}</div></div> : null}
     </AluFrame>);
 }
@@ -94717,6 +94730,9 @@ function AssistantLifeMasmonTyped({ ids = [], tabs, tab = 'masmon', onTab, onBac
 // 何も保存しない
 
 // 場所ごとの HOME の施設(fac)。町だけの場所は HOME では「ライフ」のボタンの顔バッジに集まる(assistantLifeFacilityOf と同じ表)
+// 町の場所の窓の板のボタン。描画の中で作らない(2026-12-06 r1206-024: 描画のたびに別の部品になり、iPhone で押している間に作り直されると押した扱いが消える)。
+//   窓の主は「行く」の板1つ(main で桃のふち)。行のボタンは薄い板
+const AssistantLifeMapPlate = ({ main = false, gain = '', children, style, ...rest }) => <PlateButton thin gain={gain} style={main ? { '--pl-edge': '#f9a8d4', '--pl-face': '#4a2340', '--pl-face2': '#3b1a33', ...(style || {}) } : style} {...rest}>{children}</PlateButton>;
 const ASSISTANT_LIFE_MAP_ORDER = Object.freeze(['ranch', 'temple', 'market', 'battle', 'home', 'studio', 'cardroom', 'hill', 'library', 'cafe', 'garden', 'plaza']);
 const ASSISTANT_LIFE_MAP_TOWN_ONLY = Object.freeze(['hill', 'library', 'cafe', 'garden', 'plaza']);
 // 🏥 病院(56-assistant-life-body.jsx)は印 assistantLifeBody が真のときだけ地図に足す(偽のあいだは札も人もシートも出さない・ミハリ5)
@@ -94872,7 +94888,6 @@ function AssistantLifeMapRow({ id, place, town = false, life, selected = false, 
     if (plate) {
       const locked = typeof assistantLifePartnerOk === 'function' && !assistantLifePartnerOk(id);
       let rinfo = null; if (place === 'ranch') { try { rinfo = typeof assistantMasmonRanchRowInfo === 'function' ? assistantMasmonRanchRowInfo(id) : null; } catch (_) { rinfo = null; } }
-      const P = ({ main = false, gain = '', children, style, ...rest }) => <PlateButton thin gain={gain} style={main ? { '--pl-edge': '#f9a8d4', '--pl-face': '#4a2340', '--pl-face2': '#3b1a33', ...(style || {}) } : style} {...rest}>{children}</PlateButton>; // 窓の主は「行く」の板1つ。行のボタンは薄い板(その場所でできる事だけ桃のふち)
       const together = !!(w && w.with && w.with.length && hereIds && w.with.every(x => hereIds.includes(x))); // 一緒の相手が同じ窓に並んでいれば名前は省く(320 で3行に折れていた)
       const doingLine = `${town ? `${assistantLifePlaceShow(place)}で ` : ''}${together ? '' : withNames}${d ? d.label : '過ごしている'}${w && w.reason === 'lonely' ? '(さみしそう)' : ''}`;
       const trainLine = ti && (ti.today ? `今日の修行: ${ti.today.nick} ${ti.today.kindText || ti.today.kind}${ti.today.learned ? `・新しい技「${ti.today.learned}」` : ''}${ti.today.main ? `・${ti.today.main} 熟練 +${ti.today.gain}` : ''}` : '今日はまだ修行していません');
@@ -94887,20 +94902,20 @@ function AssistantLifeMapRow({ id, place, town = false, life, selected = false, 
             {spent && <p className="text-[11px] font-bold leading-snug text-amber-200" style={JA_WRAP_STYLE} data-assistant-life-map-sheet-next>{jaWrap(typeof cardLifeSpentText === 'function' ? cardLifeSpentText(spent) : 'ごほうびアップは次の時間帯から')}</p>}
           </div>
           <div className="acts">
-            {locked ? <P data-assistant-life-map-act="town" onClick={() => { close(); if (typeof assistantLifeShowTownPerson === 'function') assistantLifeShowTownPerson(id); }}>町の人</P> : (<>
-              {place === 'studio' && typeof onBeat === 'function' && typeof ASSISTANT_LIFE_LINKS !== 'undefined' && typeof ASSISTANT_LIFE_LINKS.beatInvite === 'function' && <P main data-assistant-life-map-act="beat" onClick={() => { close(); onBeat(id); }}>遊ぶ</P>}
-              {place === 'cardroom' && !spent && typeof onCard === 'function' && typeof ASSISTANT_LIFE_LINKS !== 'undefined' && typeof ASSISTANT_LIFE_LINKS.cardInvite === 'function' && <P main data-assistant-life-map-act="card" onClick={() => { close(); onCard(id); }}>対戦</P>}
-              {rinfo && typeof assistantMasmonRanchOpen === 'function' && <P main={!rinfo.used} disabled={rinfo.used} title={`${rinfo.ask.nick}の${rinfo.ask.stat}を鍛えたい`} data-assistant-life-map-act="ranch-ticket" onClick={() => { close(); try { assistantMasmonRanchOpen(id); } catch (_) {} }}>{rinfo.used ? 'チケット済み' : 'チケット'}</P>}
-              <P data-assistant-life-map-act="room" onClick={() => { if (typeof onRoom === 'function') onRoom(id); }}>部屋へ</P>
+            {locked ? <AssistantLifeMapPlate data-assistant-life-map-act="town" onClick={() => { close(); if (typeof assistantLifeShowTownPerson === 'function') assistantLifeShowTownPerson(id); }}>町の人</AssistantLifeMapPlate> : (<>
+              {place === 'studio' && typeof onBeat === 'function' && typeof ASSISTANT_LIFE_LINKS !== 'undefined' && typeof ASSISTANT_LIFE_LINKS.beatInvite === 'function' && <AssistantLifeMapPlate main data-assistant-life-map-act="beat" onClick={() => { close(); onBeat(id); }}>遊ぶ</AssistantLifeMapPlate>}
+              {place === 'cardroom' && !spent && typeof onCard === 'function' && typeof ASSISTANT_LIFE_LINKS !== 'undefined' && typeof ASSISTANT_LIFE_LINKS.cardInvite === 'function' && <AssistantLifeMapPlate main data-assistant-life-map-act="card" onClick={() => { close(); onCard(id); }}>対戦</AssistantLifeMapPlate>}
+              {rinfo && typeof assistantMasmonRanchOpen === 'function' && <AssistantLifeMapPlate main={!rinfo.used} disabled={rinfo.used} title={`${rinfo.ask.nick}の${rinfo.ask.stat}を鍛えたい`} data-assistant-life-map-act="ranch-ticket" onClick={() => { close(); try { assistantMasmonRanchOpen(id); } catch (_) {} }}>{rinfo.used ? 'チケット済み' : 'チケット'}</AssistantLifeMapPlate>}
+              <AssistantLifeMapPlate data-assistant-life-map-act="room" onClick={() => { if (typeof onRoom === 'function') onRoom(id); }}>部屋へ</AssistantLifeMapPlate>
             </>)}
           </div>
           {(ti || (bi && !locked)) && (
             <div className="wide-acts" style={{ gridTemplateColumns: ti ? (bi ? '1fr 1fr 1fr' : '1fr 1fr') : '1fr' }} data-assistant-life-map-train-acts={ti ? id : undefined}>
-              {ti && <P data-assistant-life-map-act="train-watch" onClick={() => { try { assistantMasmonTrainWatchOpen(id); } catch (_) {} }}>修行を見る</P>}
-              {ti && <P data-assistant-life-map-act="cheer" disabled={!ti.canCheer} title={ti.why || ''} gain={`${ti.perDay - ti.left}/${ti.perDay}`} onClick={() => { let r = null; try { r = assistantMasmonCheer(id); } catch (_) { r = null; } setCheerMsg(r && r.ok ? { id, text: `${r.nick} ${r.tech} 熟練 +1・仲良し度 +${r.bond}` } : { id, text: (r && r.why) || ti.why || '' }); }}>応援</P>}
-              {bi && <P disabled={!!bi.disabled} title={bi.disabled ? (bi.why || '') : (bi.sub || '')} data-assistant-life-map-act="masmon-battle" onClick={() => { close(); try { assistantMasmonBattleOpen({ assistantId: id, from: 'place' }); } catch (_) {} }}>{String(bi.label || 'マスモンで対戦(β)').replace(/^[^\p{L}\p{N}]+\s*/u, '').replace(/^マスモンで対戦.*$/, '対戦(β)')}</P>}
+              {ti && <AssistantLifeMapPlate data-assistant-life-map-act="train-watch" onClick={() => { try { assistantMasmonTrainWatchOpen(id); } catch (_) {} }}>修行を見る</AssistantLifeMapPlate>}
+              {ti && <AssistantLifeMapPlate data-assistant-life-map-act="cheer" disabled={!ti.canCheer} title={ti.why || ''} gain={`${ti.perDay - ti.left}/${ti.perDay}`} onClick={() => { let r = null; try { r = assistantMasmonCheer(id); } catch (_) { r = null; } setCheerMsg(r && r.ok ? { id, text: `${r.nick} ${r.tech} 熟練 +1・仲良し度 +${r.bond}` } : { id, text: (r && r.why) || ti.why || '' }); }}>応援</AssistantLifeMapPlate>}
+              {bi && <AssistantLifeMapPlate disabled={!!bi.disabled} title={bi.disabled ? (bi.why || '') : (bi.sub || '')} data-assistant-life-map-act="masmon-battle" onClick={() => { close(); try { assistantMasmonBattleOpen({ assistantId: id, from: 'place' }); } catch (_) {} }}>{String(bi.label || 'マスモンで対戦(β)').replace(/^[^\p{L}\p{N}]+\s*/u, '').replace(/^マスモンで対戦.*$/, '対戦(β)')}</AssistantLifeMapPlate>}
             </div>)}
-          {si && <div className="wide-acts"><P title={si.sub} data-assistant-life-map-act="monhero-success" onClick={() => { close(); try { assistantLifeSuccessOpen({ assistantId: id, from: 'place' }); } catch (_) {} }}>{String(si.label).replace(/^[^\p{L}\p{N}]+\s*/u, '')}</P></div>}
+          {si && <div className="wide-acts"><AssistantLifeMapPlate title={si.sub} data-assistant-life-map-act="monhero-success" onClick={() => { close(); try { assistantLifeSuccessOpen({ assistantId: id, from: 'place' }); } catch (_) {} }}>{String(si.label).replace(/^[^\p{L}\p{N}]+\s*/u, '')}</AssistantLifeMapPlate></div>}
           {ti && !ti.canCheer && ti.why && <p className="col-span-3 text-[11px] font-bold text-slate-400" data-assistant-life-map-cheer-why={id} style={JA_WRAP_STYLE}>{jaWrap(ti.why)}</p>}
           {cheerMsg && cheerMsg.id === id && cheerMsg.text && <p className="col-span-3 rounded-lg bg-emerald-900/70 px-2 py-1 text-[11px] font-black text-emerald-100" data-assistant-life-map-cheer-msg={id} style={JA_WRAP_STYLE}>{jaWrap(cheerMsg.text)}</p>}
         </div>);

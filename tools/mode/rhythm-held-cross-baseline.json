@@ -211,7 +211,9 @@
   "thunderbolt/MASTER": 0,
   "thunderbolt/HELL": 0,
   "almagest/MASTER": 0,
-  "almagest/HELL": 0
+  "almagest/HELL": 0,
+  "coconatsu/MASTER": 0,
+  "coconatsu/HELL": 0
  },
  "history": [
   {
@@ -283,6 +285,11 @@
    "at": "2026-12-04T18:45",
    "reason": "新曲 Thunderbolt・Almagest を足す(r1205-001)",
    "changed": 4
+  },
+  {
+   "at": "2026-12-06T02:01",
+   "reason": "新曲 ココ☆ナツ の行を足す(r1206-028)",
+   "changed": 2
   }
  ]
 }
