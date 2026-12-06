@@ -163,8 +163,11 @@ const slowClock = () => {
       for (let tries = 0; tries < 3 && r === 'notfound'; tries++) {
         r = await page.evaluate(([title, option]) => {
           const norm = (x) => String(x || '').replace(/[\s\u200b（）()]/g, '');
-          const field = [...document.querySelectorAll('[data-rhythm-option-field]')].find(f => { const p = f.querySelector('p'); return p && norm(p.textContent).endsWith(norm(title)); });
+          const field = [...document.querySelectorAll('[data-rhythm-option-field]')].find(f => { const p = f.querySelector('[data-rhythm-option-title]') || f.querySelector('p'); return p && norm(p.textContent).endsWith(norm(title)); });
           if (!field) return 'notfound';
+          // 入/切はランプの札(2026-12-06)。ON/OFF を選ぶときは、いまの状態と違えば札を押す
+          const lampBtn = field.querySelector('[data-rhythm-option-onoff]');
+          if (lampBtn && /^(ON|OFF)$/.test(option)) { if ((lampBtn.getAttribute('aria-pressed') === 'true') !== (option === 'ON')) { lampBtn.scrollIntoView({ block: 'center' }); lampBtn.click(); } return 'ok'; }
           const b = [...field.querySelectorAll('button')].find(x => norm(x.getAttribute('aria-label')) === norm(option) || norm(x.innerText) === norm(option));
           if (!b) return 'nobutton:' + [...field.querySelectorAll('button')].map(x => norm(x.innerText) || norm(x.getAttribute('aria-label'))).join('/');
           b.scrollIntoView({ block: 'center' }); b.click(); return 'ok';
