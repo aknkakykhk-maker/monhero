@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: 1452bd6986c5180d
+// generated-sha256: 972353621f0bb337
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -11658,6 +11658,9 @@ const CHANGELOG_ALL_IDS = new Set(CHANGELOG_ENTRIES.map(entry => entry.id));
 //   書き直す前に読んだ人の既読(mh_changelog_seen_ids_*)に前の印が残っていれば、今の印を読んだことにする。
 //   読み替えるだけで、保存のキー・形は変えない。既読が戻る方向だけ(読んだ物が NEW に戻らない)。
 //   これから書き直すときも、前の印をここへ足す(tools/changelog/changelog-id-stable-check.js が見張る・--fix で足せる)
+// 本文の行が「■」で始まるときは、まとめた項目の中の見出し(元の項目の題)。見出しの字を返す(ほかは null)
+//   (2026-12-06 r1206-024 社長「似たジャンルはまとめたとこに書いたほうがいい」。同じ日・同じジャンルの項目を1件にまとめ、元の題を見出しに残す)
+const changelogItemHeading = (x) => (typeof x === 'string' && x.charAt(0) === '■' && x.length > 1 ? x.slice(1) : null);
 const CHANGELOG_ID_OF_ALIAS = new Map();
 CHANGELOG_ENTRIES.forEach(entry => (Array.isArray(entry.seenAliases) ? entry.seenAliases : []).forEach(alias => {
   if (typeof alias === 'string' && alias && !CHANGELOG_ALL_IDS.has(alias) && !CHANGELOG_ID_OF_ALIAS.has(alias)) CHANGELOG_ID_OF_ALIAS.set(alias, entry.id);
@@ -129001,18 +129004,22 @@ function MonsucRankLineageSheet({ lineages, tab, lineage, q, setQ, onPick, onClo
   const allShown = match(['全て', '全モンスター']);
   const shown = lineages.filter((l) => match([`${monsucRankLineageName(l)}系`, monsucRankLineageName(l)]));
   const allSel = tab === 'all';
-  return <PickerSheet title="血統を選ぶ" note="血統は 種類のまとまりです。選ぶと、その場で切り替わります" accent="border-amber-400"
+  // 同じ字だけの行が並ぶので、行の頭にその血統の顔(図鑑と同じ lineageIconUrl)を置く。説明は1行(束8 r1206-011・ui-rules §0b-1・6)
+  const iconOf = (l) => (typeof lineageIconUrl === 'function' && typeof MONSTER_LINEAGES !== 'undefined' && MONSTER_LINEAGES && MONSTER_LINEAGES[l] ? lineageIconUrl({ id: l, ...MONSTER_LINEAGES[l] }) : null);
+  return <PickerSheet title="血統を選ぶ" note="血統は 種類のまとまりです" accent="border-amber-400"
     search={q} onSearch={setQ} searchPlaceholder="血統を名前で探す" onClose={onClose} dataPicker="monsuc-rank-lineage">
     <div className="flex flex-col gap-1.5">
       {allShown && <button type="button" onClick={() => onPick(null)} aria-pressed={allSel}
-        className={`relative flex items-center gap-2 min-h-[48px] rounded-xl border px-3 text-left active:scale-95 ${allSel ? 'border-amber-400 bg-amber-950/60' : 'border-slate-700 bg-slate-950/40'}`}>
+        className={`relative flex items-center gap-2 min-h-[48px] rounded-xl px-3 text-left active:translate-y-[1px] ${allSel ? 'border-2 border-[#fde047] bg-amber-950/60' : 'border border-slate-700 bg-slate-950/40'}`}>
+        <span className="h-9 w-9 shrink-0" aria-hidden="true" />
         <span className="min-w-0 flex-1"><span className="block truncate text-[13px] font-black text-white">全て</span><span className="block text-[10px] font-bold text-slate-400">全モンスター</span></span>
         {allSel && <PickerCheckMark />}
       </button>}
       {shown.map((l) => {
         const sel = tab === 'lineage' && lineage === l;
         return <button key={l} type="button" onClick={() => onPick(l)} aria-pressed={sel}
-          className={`relative flex items-center gap-2 min-h-[48px] rounded-xl border px-3 text-left active:scale-95 ${sel ? 'border-amber-400 bg-amber-950/60' : 'border-slate-700 bg-slate-950/40'}`}>
+          className={`relative flex items-center gap-2 min-h-[48px] rounded-xl px-3 text-left active:translate-y-[1px] ${sel ? 'border-2 border-[#fde047] bg-amber-950/60' : 'border border-slate-700 bg-slate-950/40'}`}>
+          <span className="flex h-9 w-9 shrink-0 items-center justify-center">{iconOf(l) ? <img src={iconOf(l)} alt="" className="h-9 w-9 object-contain" loading="lazy" /> : null}</span>
           <span className="min-w-0 flex-1 truncate text-[13px] font-black text-white">{monsucRankLineageName(l)}系</span>
           {sel && <PickerCheckMark />}
         </button>;
@@ -171953,7 +171960,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
                         <figcaption style={{fontWeight:900,margin:'0 0 4px'}}>▶ 予告動画</figcaption>
                         <ChangelogVideo src={c.video} poster={typeof c.videoPoster==='string'?c.videoPoster:undefined}/>
                       </figure>}
-                      {/* 本文は文節の切れ目だけで折る(2026-11-27 r1126-078・社長「文字の崩れ」) */}{(c.items||[]).map((x,j)=><p key={j}>・{typeof x==='string'&&typeof XmasNovelWrap==='function'?<XmasNovelWrap text={x}/>:x}</p>)}
+                      {/* 本文は文節の切れ目だけで折る(2026-11-27 r1126-078・社長「文字の崩れ」) */}{/* 「■」で始まる行は、まとめた項目の中の見出し(元の項目の題)。・を付けず太字で出す(2026-12-06 r1206-024) */}{(c.items||[]).map((x,j)=>changelogItemHeading(x)?<p key={j} data-changelog-subhead style={{fontWeight:900,fontSize:'0.92em',color:'#fcd34d',margin:j?'10px 0 2px':'2px 0 2px'}}>{changelogItemHeading(x)}</p>:<p key={j}>・{typeof x==='string'&&typeof XmasNovelWrap==='function'?<XmasNovelWrap text={x}/>:x}</p>)}
                       {/* 本文の下に並べる見本の絵(2026-09-28・ユーザー提案「こんな感じに染色イメージを出したりしたらどう？」)。
                           gallery:[{ caption, image }] と書いたときだけ、見出しと絵を順に出す。
                           読めなかった絵は黙って消す(上の image と同じ)。助手の告知には出さない(告知は image の1枚だけ) */}
