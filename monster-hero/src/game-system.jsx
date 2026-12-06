@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: 2e8c1841d6e3b86e
+// generated-sha256: 1cae5e87ab018d50
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -58469,6 +58469,13 @@ function BattleScreen({
     });
     return mult;
   };
+  // あつの挑発系の札を選んでいるか(えるびんの見守りと同じく、選んだ時点で予告へ入れる)
+  const plannedVoidCard = () => {
+    for (const idx of selectedCards) { const card = hand[idx]; if (card?.subType === 'stun_atsu') return card; }
+    return null;
+  };
+  // 「あつの怒号」→「怒号」(予告の狭い札に入れる短い呼び名)
+  const plannedVoidShort = (name) => String(name || '').replace(/^あつの/, '') || '挑発';
   const plannedHitFor = (slotIdx) => {
     const none = { taken: 0, parts: [], raw: 0 };
     if (!enemyIntent) return none;
@@ -58477,6 +58484,10 @@ function BattleScreen({
     const planIntent = Array.isArray(tacticsUnits) ? tacticsSweepIntent(enemyIntent, tacticsUnits, enemyDist) : enemyIntent;
     const raw = getIncomingDamageBeforeTurnReduction(planIntent, slotIdx);
     if (!(raw > 0)) return none;
+    // あつの挑発・暴言・怒号(stun_atsu)を選んでいれば、敵の番は種類に関係なく(貫通撃・必殺技も)「無効化！」で止まる
+    //   (実処理 handleEnemyTurn の invincible の枝)。予告も0にして、止める札の名前を返す(2026-12-07 試遊の照合 r1207-002)
+    const voidCard = plannedVoidCard();
+    if (voidCard) return { taken: 0, parts: [], raw, voidedBy: voidCard.name || voidCard.baseName || 'あつの挑発' };
     let hits = enemyIntent.variant === 'rush' ? Math.max(1, Math.floor(Number(enemyIntent.hits) || 1)) : 1;
     let guard = 0, guardHits = 1;
     // ★タクティクスは枠ごと。構えていない子も、全体ガードなら丈夫さぶんが付く。
@@ -58556,6 +58567,8 @@ function BattleScreen({
       :enemyIntent.type==='CHARGE'?'noticeCharge 1100ms ease-in-out infinite'
       :(enemyIntent.type==='MOVE'||enemyIntent.type==='WAIT')?'noticeCalm 1600ms ease-in-out infinite'
       :'noticeHit 800ms ease-in-out infinite';
+    // あつの挑発系を選んでいれば、様子見・乱心以外の行動は止まる(実処理の invincible の枝)。札の字を消し線にして「怒号で無効」を添える
+    const noticeVoid=enemyIntent.type!=='WAIT'&&enemyIntent.type!=='CONFUSED'?plannedVoidCard():null;
     return (
       <div data-enemy-notice={enemyIntent.notice} data-enemy-notice-anim={noticeAnim.split(' ')[0]}
         className={`max-w-[170px] truncate rounded-2xl border-2 px-2 py-0.5 font-black leading-tight flex items-center gap-1 ${noticeTone}`}
@@ -58563,7 +58576,8 @@ function BattleScreen({
         {/* ★icon は必ず cardIconNode を通す。絵文字ならそのまま、画像なら <img> になる。
             素で置くと、あとで画像のアイコンを足したときに文字列がそのまま出る */}
         <span style={{fontSize:'12px'}} className="leading-none shrink-0">{cardIconNode(enemyIntent.icon,12)}</span>
-        <span className="truncate">{enemyIntent.notice}！</span>
+        <span className={`truncate${noticeVoid?' line-through decoration-2 [@media(max-height:640px)]:hidden':''}`}>{enemyIntent.notice}！</span>
+        {noticeVoid?<span data-enemy-notice-voided className="shrink-0 rounded-full bg-sky-950 px-1 text-[10px] text-sky-200 no-underline">{plannedVoidShort(noticeVoid.name||noticeVoid.baseName||'あつの挑発')}で無効</span>:null}
       </div>);
   };
   return (
@@ -58879,7 +58893,13 @@ function BattleScreen({
                 <div className="mt-0.5 text-[13px] [@media(max-height:640px)]:text-[11px] font-black leading-tight text-white [@media(max-height:640px)]:col-start-1 [@media(max-height:640px)]:min-w-0 [@media(max-height:640px)]:overflow-hidden [@media(max-height:640px)]:whitespace-nowrap [@media(max-height:640px)]:[container-type:inline-size]"><span className="block [@media(max-height:640px)]:[font-size:var(--mh-intent-fit)]" style={{'--mh-intent-fit':`min(11px, calc(100cqw / ${[...String(intentTitle||'')].length+0.3}))`}}>{intentTitle}</span></div>
                 {aimedName?<div className="mt-0.5 truncate text-[10px] font-bold leading-tight text-white/90 [@media(max-height:640px)]:col-start-1">狙い {aimedName}</div>:null}
                 {enemyIntent.type==='CONFUSED'?<div data-enemy-confused className="mt-0.5 text-[10px] font-bold leading-tight opacity-90">動けない・会心確定</div>:null}
-                {rawDmg>0&&showPlannedInBubble&&plannedText?(
+                {/* あつの挑発系を選んだ: 敵の番は止まるので「325→0」と止める札の名前(全体攻撃は全員0なので吹き出しに出してよい) */}
+                {rawDmg>0&&plannedHit.voidedBy?(
+                  <div data-enemy-intent-voided={plannedHit.voidedBy} className="mt-1 rounded bg-black/55 px-1 py-1 text-center leading-none [@media(max-height:640px)]:col-start-2 [@media(max-height:640px)]:row-span-3 [@media(max-height:640px)]:row-start-1 [@media(max-height:640px)]:mt-0">
+                    <div className="text-[13px] font-black tabular-nums text-white">{showPlannedInBubble?`${plannedHit.raw}→0`:'0'}</div>
+                    <div className="mt-0.5 truncate text-[10px] font-black text-sky-300">{plannedVoidShort(plannedHit.voidedBy)}で無効</div>
+                  </div>
+                ):rawDmg>0&&showPlannedInBubble&&plannedText?(
                   <div className="mt-1 rounded bg-black/55 px-1 py-1 text-center leading-none [@media(max-height:640px)]:col-start-2 [@media(max-height:640px)]:row-span-3 [@media(max-height:640px)]:row-start-1 [@media(max-height:640px)]:mt-0">
                     <div className="text-[13px] font-black tabular-nums text-white">{plannedTotalText}</div>
                     {plannedHit.parts.length>1?<div className="mt-0.5 text-[10px] font-bold tabular-nums text-white/80">{plannedText}</div>:null}
@@ -59792,7 +59812,7 @@ function BattleScreen({
                 {tacticsNewLayout&&(previewDmg>0||previewGuard>0||copySlotDmg>0||slotAimHit||hateFlame)&&(<div data-tactics-slot-top-row className="absolute left-1 right-1.5 top-[20px] z-[63] flex h-[13px] items-center gap-1 pointer-events-none">
                   {hateFlame}
                   {(previewDmg>0||previewGuard>0||copySlotDmg>0)&&<div data-tactics-image-previews className="flex shrink-0 items-center gap-0.5">{previewDmg>0&&<DamagePreviewChip dmg={previewDmg} pending={isPendingPreview} halved={isPendingHalved} data-tactics-damage-preview={previewDmg}/>}{copySlotDmg>0&&<DamagePreviewChip dmg={copySlotDmg} data-ai-copy-damage-preview={copySlotDmg}/>}{previewGuard>0&&<span data-tactics-guard-preview={previewGuard} className="rounded bg-emerald-600 px-1 py-0.5 text-[8px] font-black leading-none text-white shadow ring-1 ring-emerald-200">{isPendingGuardHalved?'½':''}守{previewGuard}</span>}</div>}
-                  <div className="flex min-w-0 flex-1 justify-end">{slotAimHit&&<span data-tactics-aimed-damage={slotAimHit.taken} data-tactics-aimed-parts={slotAimHit.parts.length>1?slotAimHit.parts.join('/'):undefined} className="inline-flex h-[13px] max-w-full min-w-0 items-center gap-0.5 overflow-hidden whitespace-nowrap rounded border border-red-300 bg-red-950 px-1 text-[10px] font-black leading-none text-red-100 shadow"><span className="shrink-0">🎯{slotAimHit.taken>0?`-${tacticsAimNum(slotAimHit.taken)}`:''}</span>{slotAimHit.parts.length>1?<span className="min-w-0 truncate text-[7px] font-bold text-red-200/85">{tacticsAimParts(slotAimHit.parts,tacticsAimNum(slotAimHit.taken))}</span>:null}</span>}</div>
+                  <div className="flex min-w-0 flex-1 justify-end">{slotAimHit&&<span data-tactics-aimed-damage={slotAimHit.taken} data-tactics-aimed-parts={slotAimHit.parts.length>1?slotAimHit.parts.join('/'):undefined} className="inline-flex h-[13px] max-w-full min-w-0 items-center gap-0.5 overflow-hidden whitespace-nowrap rounded border border-red-300 bg-red-950 px-1 text-[10px] font-black leading-none text-red-100 shadow"><span className="shrink-0">🎯{slotAimHit.taken>0?`-${tacticsAimNum(slotAimHit.taken)}`:slotAimHit.voidedBy?'無効':''}</span>{slotAimHit.parts.length>1?<span className="min-w-0 truncate text-[7px] font-bold text-red-200/85">{tacticsAimParts(slotAimHit.parts,tacticsAimNum(slotAimHit.taken))}</span>:null}</span>}</div>
                 </div>)}
                 {copyChip}
                 {/* 効果の光。吹き出しが出るたびに key が変わるので、同じ効果が続いても毎回光り直す。
@@ -59953,7 +59973,7 @@ function BattleScreen({
                             className="rounded bg-emerald-500 px-0.5 py-0.5 text-[8px] font-black leading-none text-black shadow ring-1 ring-emerald-100">{isPendingGuardHalved?'½':''}守{previewGuard}</div>)}
                           {previewDmg>0&&<DamagePreviewChip as="div" tight dmg={previewDmg} pending={isPendingPreview} halved={isPendingHalved} soulPct={previewSoulPct} data-tactics-damage-preview={previewDmg}/>}
                           {slotAimHit&&(<div data-tactics-aimed-damage={slotAimHit.taken} data-tactics-aimed-parts={slotAimHit.parts.length>1?slotAimHit.parts.join('・'):undefined}
-                            className="ml-auto flex flex-col items-center gap-0.5 rounded border border-red-300 bg-red-950 px-0.5 py-0.5 text-[8px] font-black leading-none text-red-100 shadow-[0_0_8px_rgba(239,68,68,.85)] animate-pulse"><span>🎯{slotAimHit.taken>0?`-${slotAimHit.taken}`:''}</span>{slotAimHit.parts.length>1&&<span className="text-[7px] font-bold text-red-200/90">{slotAimHit.parts.join('・')}</span>}</div>)}
+                            className="ml-auto flex flex-col items-center gap-0.5 rounded border border-red-300 bg-red-950 px-0.5 py-0.5 text-[8px] font-black leading-none text-red-100 shadow-[0_0_8px_rgba(239,68,68,.85)] animate-pulse"><span>🎯{slotAimHit.taken>0?`-${slotAimHit.taken}`:slotAimHit.voidedBy?'無効':''}</span>{slotAimHit.parts.length>1&&<span className="text-[7px] font-bold text-red-200/90">{slotAimHit.parts.join('・')}</span>}</div>)}
                         </div>
                       )}
                     </div>
