@@ -43,7 +43,7 @@ const CHANGELOG = [
       'モンヒロビートに「ココ☆ナツ」（1分39秒・BPM 175）を追加しました。曲えらびからすぐ遊べます。',
       '音が一瞬止まる所でノーツも止まり、また動き出す、遊び心のある譜面です。スライドで描いた☆や♡、「ナツ」の文字も流れてきます。',
       'レベルは EASY Lv.8 ／ NORMAL Lv.10 ／ HARD Lv.13 ／ EXPERT Lv.24 ／ MASTER Lv.29 ／ HELL Lv.40 です。',
-      'ノーツ数は 157 ／ 178 ／ 251 ／ 312 ／ 348 ／ 412 です。',
+      'ノーツ数は 159 ／ 180 ／ 253 ／ 314 ／ 350 ／ 414 です。',
     ],
     assistantNotice:{ id:'update_notice_coconatsu_v1', type:'content' },
   },
