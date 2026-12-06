@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: ecfad06240c60db4
+// source-sha256: 7b3ee5594771cf14
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -118375,17 +118375,20 @@ const RAID_WAY_BUTTONS = Object.freeze({
   battle: {
     label: 'バトルで',
     data: 'data-raid-jack-challenge',
-    img: 'images/home/facility-battle.webp'
+    img: 'images/home/facility-battle.webp',
+    pos: '50% 45%'
   },
   rhythm: {
     label: 'モンヒロビートで',
     data: 'data-raid-jack-challenge-rhythm',
-    img: 'images/home/facility-beat.webp'
+    img: 'images/home/facility-beat.webp',
+    pos: '45% 30%'
   },
   card: {
     label: 'バトルカードで',
     data: 'data-raid-challenge-card',
-    img: 'images/home/facility-card.webp'
+    img: 'images/home/facility-card.webp',
+    pos: '50% 30%'
   }
 });
 const RaidJackScreen = ({
@@ -118755,17 +118758,17 @@ const RaidJackScreen = ({
       style: {
         flexDirection: 'column',
         gap: 2,
-        minHeight: compact ? 48 : 68,
-        padding: '3px 2px 2px',
+        minHeight: 48,
+        padding: '3px 3px 2px',
         minWidth: 0
       }
     }, React.createElement("img", {
       src: w.img,
       alt: "",
       draggable: false,
-      className: `w-full rounded-lg object-cover [@media(orientation:landscape)_and_(max-height:520px)]:hidden ${compact ? 'h-5' : 'h-9'}`,
+      className: "block aspect-[4/3] w-full rounded-lg object-cover [@media(max-height:640px)]:aspect-[16/9] [@media(orientation:landscape)_and_(max-height:520px)]:hidden",
       style: {
-        objectPosition: '50% 30%'
+        objectPosition: w.pos
       }
     }), React.createElement("span", {
       className: "block w-full whitespace-nowrap text-center text-[11px] font-black leading-tight tracking-tight max-[359px]:text-[10px] max-[359px]:tracking-tighter"
