@@ -95,7 +95,8 @@ check('スライダーは指で掴める大きさのつまみを持つ',(()=>{
   const size=Number((rhythm.match(/\.mh-rhythm-range::-webkit-slider-thumb\{[^}]*width:(\d+)px/)||[])[1]);
   return size>=24;
 })(),`${(rhythm.match(/\.mh-rhythm-range::-webkit-slider-thumb\{[^}]*width:(\d+)px/)||[])[1]}px`);
-check('いまの値までを色で塗り分ける',game.includes('linear-gradient(90deg,#d946ef 0%,#22d3ee ${percent}%'));
+// 2026-12-06 グラデーションをやめ、いまの値までを金の1色で塗る(見た目の決まり §0b-3)
+check('いまの値までを色で塗り分ける',game.includes('linear-gradient(90deg,#fbbf24 0%,#fbbf24 ${percent}%,#1e2540 ${percent}%'));
 // 音量・速度・サイズ・判定ずれのすべてがこの部品を通る
 const usesStepper=[...game.matchAll(/stepper\('([a-zA-Z]+)'/g)].map(m=>m[1]);
 check('音量・ノーツ速度・サイズ・判定ずれのすべてがスライダーになる',

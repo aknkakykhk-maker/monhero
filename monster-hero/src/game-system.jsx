@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: 10cd4631eb80f121
+// generated-sha256: fc1b3d914f474eeb
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -5772,6 +5772,61 @@ const RHYTHM_FX_ITEMS = Object.freeze([
 const RHYTHM_FX_KEYS = Object.freeze(RHYTHM_FX_ITEMS.map(item=>item.key));
 const RHYTHM_FX_GROUP_ICONS = Object.freeze({stage:'🌌',road:'🛣',note:'🎵',judge:'✨',combo:'🔥'});
 // オプションの「▸ 詳しく」の文。どの項目も「おまかせ」は上の「まとめて決める」(演出量・軽量モード)と、組の頭のスイッチどおり
+// オプションの項目名の下に出す一言(2026-12-06 社長「モンビーのオプション画面も正直みにくいしつかいづらい」)。
+// 長い説明は「?」で開く。ここは「選ぶのに要る一言」だけ(全角20字くらいまで・題の言い直しをしない)。
+// 名前が自分で分かる項目(判定文字表示など)には書かない。
+const RHYTHM_OPTION_HINTS = Object.freeze({
+  'ノーツの速さ':'流れる見た目の速さ。判定は同じ',
+  'タイミング調整':'叩いた時と判定のずれを直す',
+  'ノーツサイズ':'見た目の大きさだけ。判定は同じ',
+  '判定ラインの位置':'上げるほど指が届きやすい',
+  'ノーツの出る位置':'−で奥から、＋で手前から出る',
+  'レーンカバー':'奥を隠して見えはじめを手前へ',
+  '道の幅（横向き）':'細いほどスライドの距離が短い',
+  'アシストモード':'フリックがタップで取れる・コンボを守る',
+  'ミラー譜面':'譜面を左右反対にする',
+  'ラッキーラッシュ':'ゲージ満タンで抽選・おまけのビートP',
+  '叩いた場所に判定':'叩いた所にも小さく判定を出す',
+  'フルコンボ表示':'フルコンボ中はコンボの上に出す',
+  '自己ベスト比':'ベストより上か下かを数字で出す',
+  '演奏中は曲名を薄くする':'始まって4秒で左上を薄く',
+  'ホールド・スライドをなぞる光':'押している帯を光でなぞる',
+  '両サイドのマスモン｜濃さ':'見づらい・重いときは薄く',
+  '両サイドのマスモン｜動き':'演出量とは別に決まる',
+  'マスモン｜能力のカットイン':'能力が出たら絵が差し込まれる',
+  'タップ音のセット':'選ぶとその場で鳴る',
+  '判定で音を変える':'うまく叩くほどきらめく音',
+  '空打ちの音':'ノーツの無い所を叩いた音',
+  'ホールド・スライドの刻みの音':'刻みを通るたびに鳴る(既定0%)',
+  '見た目のおまかせ':'押すと見た目の設定がまとめて変わる',
+  '軽量モード':'演出量「最小」よりさらに止める',
+  '重いときは演出を自動で控えめに':'カクつくと重い演出から下げる',
+  'ライブ背景':'派手なほど重い',
+  '道の演出':'道が曲に合わせて動く・少し重い',
+  '盛り上がりの光':'サビで道の両側に光が流れる',
+  'ノーツの動き':'フリック・スライドに動きを付ける',
+  'にじむ光':'WebGL のときだけ効く・重め',
+  'モンスターノーツの演出':'取った時の光。下げるほど軽い',
+  '判定の演出':'GREAT以上で文字の後ろに光',
+  '押したときの光':'演出量を下げても光だけ出せる',
+  'コンボの節目':'100コンボごとに光の輪',
+  '描く回数':'熱くなるときは「省電力」',
+  '画質':'熱くなるときは下げる',
+  '曲選びで試聴する':'曲を選ぶと曲が流れる',
+  'タップ時の振動':'叩くと端末がふるえる',
+  '演奏中は通知を出さない':'止められる範囲は端末による',
+});
+// 選んでいる選択肢が何をするかの一言(選択肢の下に1行)。重さに関わる物と、名前だけでは分からない物だけ
+const RHYTHM_OPTION_CHOICE_HINTS = Object.freeze({
+  effectAmount:{NORMAL:'1番派手。1番重い',LOW:'文字の流れと光のにじみを止める',LIGHT:'動き続ける物を止める(既定)',MINIMAL:'ほぼ止める。1番軽い'},
+  frameRateMode:{POWER_SAVE:'毎秒60回ほど。熱くなりにくく電池長持ち',DEVICE:'画面の速さのまま。なめらかだが熱くなりやすい'},
+  renderQuality:{AUTO:'「高」で始め、詰まったら自動で下げる',HIGH:'1番細かい(既定)',STANDARD:'少し粗く描いて負担を減らす',SAVE:'さらに粗く。1番熱くなりにくい'},
+  noteDrawMode:{AUTO:'GPU があれば WebGL、無ければ Canvas',STANDARD:'CPU で描く。どの端末でも同じ動き',LIGHT:'GPU で描く。光の輝き方が変わる'},
+  stageEffect:{LIVE:'ライト・レーザー・ペンライト。1番重い',VIVID:'ジャケットを敷いて拍で光る',CALM:'ジャケットと拍の光だけ',SIMPLE:'これまでの見た目(既定)'},
+  timingDisplay:{STANDARD:'早い・遅いだけ',MS:'ずれをmsの数字でも出す',METER:'数字＋判定ラインの上にメーター'},
+  tapLight:{AUTO:'演出量に合わせる',ALWAYS:'軽量モードでもこの光だけ出す'},
+  monsterNoteEffect:{NORMAL:'画面全体が金色に光る',LIGHT:'全画面の光をやめる(既定)',OFF:'光と跳ねをふつうのノーツと同じに',NONE:'絵も出さない。1番軽い'},
+});
 const RHYTHM_FX_HELP = Object.freeze({
   stageBlur:'ライブ背景に敷く曲のジャケットを、どれだけぼかすかです。既定は「おまかせ」（これまでどおり「強」）。\n「なし」はジャケットをくっきり出します。判定・スコアは変わりません。',
   stageBright:'ライブ背景の明るさです。既定は「おまかせ」（これまでどおり100%）。ノーツが背景に紛れて見づらいときは下げてください。',
@@ -7247,7 +7302,10 @@ const Audio_ = (() => {
   //   行き来するたびに捨てては解き直していた(Playwright で1往復あたり約227MB・2.3回)。iPhone ではこの解き直しのたびに
   //   百MB単位の山ができ、ページごと落とされていた。区切って鳴らせば持つのは20秒の区切り2〜3個(十数MB)だけ。
   //   モンヒロビートの演奏の判定(LONG_SONG_SEC)は変えない。中身は演奏の長い曲とは別に、新しい2曲まで持つ
-  const BGM_LONG_SEC = 200, BGM_LONG_KEEP = 2;
+  // ★2026-12-06 r1206-023 追記1(社長「絵は触らずに減らす」): 200秒 → 50秒。場面の曲のほとんど(60〜150秒・解くと1曲 20〜60MB)を
+  //   丸ごと広げず区切って鳴らす(持つのは20秒の区切り2〜3個)。50秒以下の短い曲(タイトル・勝ち負け・結果・トレーニング)は今までどおり丸ごと。
+  //   モンヒロビートの演奏・試聴は通らない道なので変わらない(判定のずれを出さない)
+  const BGM_LONG_SEC = 50, BGM_LONG_KEEP = 2;
   const bgmLongBytes = new Map();
   const rememberBgmLong = (entry) => {
     bgmLongBytes.delete(entry.url); bgmLongBytes.set(entry.url, entry);
@@ -7344,7 +7402,9 @@ const Audio_ = (() => {
       if (chunks.has(k)) return Promise.resolve(chunks.get(k));
       if (pending.has(k)) return pending.get(k);
       const [a, e] = byteRange(k);
-      const p = decode(ctx, bytes.slice(a, e).buffer).then((buffer) => {
+      // 解けなかったら(スマホのメモリ不足など)、使っていない曲を手放して1回だけ解き直す。丸ごと解く曲と同じ扱い(2026-12-06 r1206-023 追記1)。
+      //   解くと中身の ArrayBuffer は使えなくなるので、解き直すときは切り出し直す
+      const p = decode(ctx, bytes.slice(a, e).buffer).catch(() => { releaseIdleSongBuffers(); return decode(ctx, bytes.slice(a, e).buffer); }).then((buffer) => {
         stats.decoded++; decodedBytes += bufferBytes(buffer); decodedCount += 1;
         let startSec = theoryStart(k);
         // 前の区切りが手元にあれば、つなぎ目のまわりの波形を突き合わせて置き場所を確かめる
@@ -7384,7 +7444,7 @@ const Audio_ = (() => {
     stats.offsetMs = Math.round(C * 10000) / 10;
     // 曲の長さ: 最後の区切りを広げて測る(持ち続けない)
     let duration = meta ? meta.duration : head.duration;
-    if (!meta && count > 1) { const last = await decode(ctx, bytes.slice(...byteRange(count - 1)).buffer); stats.decoded++; duration = theoryStart(count - 1) + last.duration; }
+    if (!meta && count > 1) { const lastRange = byteRange(count - 1); const last = await decode(ctx, bytes.slice(...lastRange).buffer).catch(() => { releaseIdleSongBuffers(); return decode(ctx, bytes.slice(...lastRange).buffer); }); stats.decoded++; duration = theoryStart(count - 1) + last.duration; }
     if (!meta) entry.longMeta = { rate, C, aligned, probeCorr: stats.probeCorr, duration };
     let session = 0, live = [], timer = null, play = null;
     const chunkIndexAt = (s) => { let k = 0; while (k + 1 < count && s >= seamSec(k + 1)) k++; return k; };
@@ -15653,7 +15713,7 @@ const MarketPurchaseSheet = ({ item, balance, stackable=false, countUnit='個', 
   </MarketModal>;
 };
 
-// 表示を待たせず、ブラウザキャッシュとデコードだけを少しずつ先へ進める画像キュー。
+// 表示を待たせず、ブラウザキャッシュ(と急ぎの絵のデコード)だけを少しずつ先へ進める画像キュー。
 // URLそのものをキーにして、Reactの再描画や複数の優先グループに同じ画像が含まれても1回だけ取得する。
 // 2026-12-05 r1205-010(社長「画面切り替わり後の画像系の表示が遅い」): 裏の先読みが回線を取り合い、
 //   開いた画面の絵が順番待ちになっていた(docs/progress/image-load-delay-2026-12-05)。
@@ -15710,8 +15770,11 @@ const imagePreloadQueue = (() => {
       pending.unshift(url);
       finish();
     }, 150);
+    // ★解く(decode)のは急ぎ(次に開く HOME の絵)だけ。裏の先読みは取るだけにして、画面に出すときに解く(2026-12-06 r1206-023 追記1)。
+    //   以前は全部を解いて画像のキャッシュに置いていたので、画面に出ないモンスターの絵まで持ち、HOME の時点で 160MB を超えていた
+    //   (docs/progress/memory-breakdown-2026-12-06)。取った絵は通信のキャッシュにあるので、出すときは回線を待たない
     image.onload = () => {
-      if (typeof image.decode === 'function') image.decode().catch(()=>{}).then(finish);
+      if (!low && typeof image.decode === 'function') image.decode().catch(()=>{}).then(finish);
       else finish();
     };
     image.onerror = finish;
@@ -25160,14 +25223,17 @@ const RhythmOptions=({value,onSave,onBack,onCalibrate=null,onLineAdjust=null,cal
   const fixPageOffset=()=>{try{if(typeof MH_PAGE_OFFSET_GUARD!=='undefined')MH_PAGE_OFFSET_GUARD.check();}catch(_){}};
   useEffect(()=>{fixPageOffset();},[]);
   const changeTab=id=>{setTab(id);try{scrollRef.current?.scrollTo({top:0});}catch(_){}fixPageOffset();};
+  // 2026-12-06 見やすく直した(社長「モンビーのオプション画面も正直みにくいしつかいづらい」)。
+  // 1項目=1つの帯つきの箱 → まとまりの札の中に行を並べる一覧(縦は1列)。題は左・右に「?」(長い説明はそこで開く)・題の下に選ぶのに要る一言。
+  // 入/切は行ごと押すランプ(灯ると入・ON/OFF の字は書かない)。数値は真ん中に大きな数字。選んでいる物は黄のふちでへこむ。
   const label='text-[13px] font-bold';
-  const note='text-[10px] leading-relaxed text-slate-400';
-  const head='border-b border-cyan-400/30 pb-1.5 text-[15px] font-black text-cyan-200';
+  const note='text-[11px] leading-relaxed text-slate-400';
+  const head='text-[16px] font-black text-cyan-100';
   // 見出しは縦向きだけ(横向きは高さが足りないので、前と同じく出さない)。各タブのいちばん上の「★ よく触る設定」の枠(2026-10-13)
-  const favHead='flex items-center gap-1 text-[14px] font-black text-amber-200';
-  const favCard=wide?'rounded-xl border border-amber-300/40 bg-amber-950/25 p-1.5':'rounded-2xl border border-amber-300/50 bg-gradient-to-br from-amber-950/50 to-slate-900/85 p-4';
+  const favHead='flex items-center gap-1 text-[16px] font-black text-amber-200';
+  const favCard=wide?'rounded-xl border border-amber-300/40 bg-slate-900/80 p-1.5':'rounded-2xl border-2 border-amber-300/60 bg-slate-900 px-3 pb-1 pt-3';
   // 横向きのときは外枠と見出しを省く(すぐ上のタブに同じ名前が出ている)。高さをそのぶん中身へ回す
-  const card=wide?'':'rounded-2xl border border-cyan-400/35 bg-slate-900/85 p-4 shadow-[0_0_18px_rgba(34,211,238,.08)]';
+  const card=wide?'':'rounded-2xl border border-white/10 bg-slate-900/80 px-3 pb-1 pt-3';
   const row='grid grid-cols-[minmax(0,1fr)_auto] items-center gap-4 border-b border-white/10 py-3 last:border-b-0';
   // 数値の項目。粗く動かす外側(coarse)と、細かく動かす内側(fine)を分ける。
   // 刻み(step)は保存する値の刻みそのもので、fine は必ずその倍数にする。
@@ -25184,16 +25250,16 @@ const RhythmOptions=({value,onSave,onBack,onCalibrate=null,onLineAdjust=null,cal
     const sign=amount=>`${amount>0?'+':''}${decimals>0?Number(amount).toFixed(decimals):amount}`;
     const button=(amount,dim)=><button type="button" aria-label={`${key}を${sign(amount)}`} data-rhythm-option-nudge={`${key}${sign(amount)}`}
       disabled={amount<0?value<=min:value>=max} onClick={()=>nudge(amount)}
-      className={`${wide?'min-h-[38px]':'min-h-[46px]'} rounded-xl border ${dim?'border-white/25 bg-slate-300 text-slate-900':'border-white/40 bg-slate-100 text-slate-900'} min-w-0 whitespace-nowrap px-0.5 text-[11px] font-black tabular-nums tracking-tight shadow-[0_2px_0_rgba(2,6,23,.55)] active:translate-y-[1px] active:shadow-none disabled:opacity-35`}>{sign(amount)}</button>;
+      className={`${wide?'min-h-[38px]':'min-h-[44px]'} rounded-xl border border-[#55618a] ${dim?'bg-[#222a44] text-slate-300':'bg-[#2a3350] text-slate-100'} min-w-0 whitespace-nowrap px-0.5 text-[13px] font-black tabular-nums tracking-tight shadow-[0_2px_0_#0c1020] active:translate-y-[2px] active:shadow-none disabled:opacity-35`}>{sign(amount)}</button>;
     return <div data-rhythm-option-stepper={key} className={wide?'':'space-y-1.5'}>
       {label&&<div data-rhythm-option-stepper-label={key} className="flex items-baseline justify-between gap-2 px-0.5 pb-0.5 leading-none">
         {/* 長い名前は言葉の切れ目で折る(2026-11-08 ミハリ S3「はみ出／し」) */}
-        <small className="min-w-0 text-[10px] font-black text-cyan-200" style={JA_WRAP_STYLE}>{jaWrap(label)}</small>
-        <small className="text-[10px] font-bold tabular-nums text-slate-400">{decimals>0?min.toFixed(decimals):min}〜{decimals>0?max.toFixed(decimals):max}{suffix}</small>
+        <small className="min-w-0 text-[11px] font-black text-slate-200" style={JA_WRAP_STYLE}>{jaWrap(label)}</small>
+        <small className="shrink-0 text-[11px] font-bold tabular-nums text-slate-400">{decimals>0?min.toFixed(decimals):min}〜{decimals>0?max.toFixed(decimals):max}{suffix}</small>
       </div>}
       <div className="grid grid-cols-[1fr_1fr_minmax(52px,1.3fr)_1fr_1fr] items-center gap-1">
         {button(-coarse)}{button(-fine,true)}
-        <output aria-live="polite" className={`rounded-lg border-2 border-cyan-300/70 bg-white px-1 text-center font-black tabular-nums text-slate-900 whitespace-nowrap ${wide?'min-h-[38px] text-[13px] leading-[34px]':'min-h-[46px] text-[14px] leading-[42px]'}`}>{display}</output>
+        <output aria-live="polite" className={`rounded-lg border border-amber-300/50 bg-slate-950 px-1 text-center font-black tabular-nums text-amber-200 whitespace-nowrap ${wide?'min-h-[38px] text-[16px] leading-[36px]':'min-h-[44px] text-[20px] leading-[42px]'}`}>{display}</output>
         {button(fine,true)}{button(coarse)}
       </div>
       {/* つまんで動かせるスライダーも残す。指で大きく動かすときはこちらのほうが速い。
@@ -25204,26 +25270,23 @@ const RhythmOptions=({value,onSave,onBack,onCalibrate=null,onLineAdjust=null,cal
         // 指を離したらフォーカスを外す。残ると iPhone のページのずれを戻す見張りが「入力中」と見て止まっていた(r1119-147)
         onPointerUp={e=>{try{e.currentTarget.blur();}catch(_){}}} onTouchEnd={e=>{try{e.currentTarget.blur();}catch(_){}}}
         className="mh-rhythm-range h-3 w-full cursor-pointer appearance-none rounded-full border border-white/15 bg-slate-950"
-        style={{background:`linear-gradient(90deg,#d946ef 0%,#22d3ee ${percent}%,#020617 ${percent}%,#020617 100%)`}}/>}
+        style={{background:`linear-gradient(90deg,#fbbf24 0%,#fbbf24 ${percent}%,#1e2540 ${percent}%,#1e2540 100%)`}}/>}
     </div>;
   };
-  // ON/OFFは押すたびに入れ替わるボタンではなく、**どちらが今の状態か**が一目で分かる2択にする
-  // ON/OFFは**丸いラジオ**にする(参考にした画面と同じ)。押すたびに入れ替わるボタンだと
-  // 「いまどちらか」が読み取りにくく、2つのボタンを並べる形だと枠の中で場所を取る。
-  const toggle=key=><div data-rhythm-option-onoff={key} role="radiogroup" className="flex items-center justify-center gap-2">
-    {[[true,'ON'],[false,'OFF']].map(([flag,text])=><button type="button" key={text} role="radio" aria-checked={draft[key]===flag} aria-label={text} onClick={()=>set(key,flag)}
-      className={`flex flex-1 items-center justify-center gap-1.5 rounded-xl px-1 text-[12px] font-black ${wide?'min-h-[38px]':'min-h-[44px]'}`}>
-      <span aria-hidden="true" className={`grid h-[18px] w-[18px] shrink-0 place-items-center rounded-full border-2 ${draft[key]===flag?'border-cyan-300 bg-cyan-500/20':'border-white/35'}`}>
-        {draft[key]===flag&&<span className="h-[9px] w-[9px] rounded-full bg-cyan-300"/>}
-      </span>
-      <span className={draft[key]===flag?'text-white':'text-slate-400'}>{text}</span>
-    </button>)}
-  </div>;
+  // 入/切はランプの札(2026-12-06)。札ごと押すと入れ替わり、入のときは玉が灯って札が押し込まれたままになる。
+  // 「ON」「OFF」の字は書かない(見た目の決まり §3-3)。text は札の字(項目の名前)・sub は2行目の一言
+  const lamp=(key,text,sub='',alone=false)=><button type="button" data-rhythm-option-onoff={key} role="switch" aria-checked={draft[key]===true} aria-pressed={draft[key]===true}
+    onClick={()=>set(key,draft[key]!==true)} className={`mhg-tag lamp min-w-0 ${alone?'w-full':'flex-1'}`} style={wide?{minHeight:40}:undefined}>
+    <span className="mhg-lamp-dot" aria-hidden="true"/>
+    <span className="mhg-tag-text"><b data-rhythm-option-title style={{...JA_WRAP_STYLE,whiteSpace:'normal'}}>{typeof text==='string'?jaWrap(text):text}</b>{sub?<small style={{...JA_WRAP_STYLE,whiteSpace:'normal'}}>{jaWrap(sub)}</small>:null}</span>
+  </button>;
+  // 欄の中で使うとき(コンボ数の「出す」など)。field に直に渡したときは、field が項目の名前を札の字にする
+  const toggle=(key,text='出す')=>lamp(key,text,'',true);
   // onPick … 選んだ直後に呼ぶ(タップ音の種類は、選んだその場で鳴らして聞き比べられるようにする)
   // 6つ(タップ音のセット)は3つずつ2段。5つ並べると1つだけ次の段へこぼれる
-  const segments=(key,items,onPick=null)=><div className={`grid ${items.length===4&&items.some(([,text])=>String(text).length>=4)?'grid-cols-2 [&>button:nth-child(2n)]:border-r-0 [&>button:nth-child(-n+2)]:border-b [&>button:nth-child(-n+2)]:border-b-white/10':items.length===6?'grid-cols-3 [&>button:nth-child(3n)]:border-r-0 [&>button:nth-child(-n+3)]:border-b [&>button:nth-child(-n+3)]:border-b-white/10':items.length===8?'grid-cols-4 [&>button:nth-child(4n)]:border-r-0 [&>button:nth-child(-n+4)]:border-b [&>button:nth-child(-n+4)]:border-b-white/10':items.length>=5?'grid-cols-5':items.length>=4?'grid-cols-4':items.length===2?'grid-cols-2':'grid-cols-3'} overflow-hidden rounded-xl border border-white/20`}>{items.map(([id,text])=><button type="button" key={id} data-rhythm-option-choice={`${key}:${id}`} aria-pressed={draft[key]===id} onClick={()=>{set(key,id);if(onPick)onPick(id);}} className={`break-keep border-r border-white/10 ${items.length>=5?'px-0 tracking-tight':'px-1'} text-[10px] font-black last:border-r-0 ${wide?'min-h-[38px]':'min-h-[44px]'} ${draft[key]===id?'bg-cyan-600 text-white':'bg-slate-900 text-slate-300'}`}>{text}</button>)}</div>;
+  const segments=(key,items,onPick=null)=><div data-rhythm-option-segments={key}><div className={`grid ${items.length===4&&items.some(([,text])=>String(text).length>=4)?'grid-cols-2 [&>button:nth-child(2n)]:border-r-0 [&>button:nth-child(-n+2)]:border-b [&>button:nth-child(-n+2)]:border-b-white/10':items.length===6?'grid-cols-3 [&>button:nth-child(3n)]:border-r-0 [&>button:nth-child(-n+3)]:border-b [&>button:nth-child(-n+3)]:border-b-white/10':items.length===8?'grid-cols-4 [&>button:nth-child(4n)]:border-r-0 [&>button:nth-child(-n+4)]:border-b [&>button:nth-child(-n+4)]:border-b-white/10':items.length>=5?'grid-cols-5':items.length>=4?'grid-cols-4':items.length===2?'grid-cols-2':'grid-cols-3'} overflow-hidden rounded-xl border border-[#55618a]`}>{items.map(([id,text])=><button type="button" key={id} data-rhythm-option-choice={`${key}:${id}`} aria-pressed={draft[key]===id} onClick={()=>{set(key,id);if(onPick)onPick(id);}} className={`break-keep border-r border-white/10 ${items.length>=5?'px-0 tracking-tight':'px-1'} text-[11px] font-black leading-tight last:border-r-0 ${wide?'min-h-[38px]':'min-h-[44px]'} ${draft[key]===id?'bg-[#151b30] text-[#fde047] shadow-[inset_0_0_0_2px_#fde047,inset_0_3px_0_rgba(0,0,0,.45)]':'bg-[#2a3350] text-slate-200'}`}>{text}</button>)}</div>{RHYTHM_OPTION_CHOICE_HINTS[key]&&RHYTHM_OPTION_CHOICE_HINTS[key][draft[key]]&&<p data-rhythm-option-choice-hint={key} className="mt-1.5 text-[11px] font-bold leading-snug text-amber-100/90" style={JA_WRAP_STYLE}>{jaWrap(RHYTHM_OPTION_CHOICE_HINTS[key][draft[key]])}</p>}</div>;
   // HELL の設定の選び方(segments と同じ見た目で、下書き hellDraft を書き換える)
-  const hellSegments=(name,items)=><div className={`grid ${items.length===2?'grid-cols-2':'grid-cols-3'} overflow-hidden rounded-xl border border-white/20`}>{items.map(([id,text])=><button type="button" key={id} data-rhythm-option-choice={`hell-${name}:${id}`} aria-pressed={hellDraft[name]===id} onClick={()=>{setHellDraft(cur=>({...cur,[name]:id}));setMessage('');}} className={`border-r border-white/10 px-1 text-[10px] font-black last:border-r-0 ${wide?'min-h-[38px]':'min-h-[44px]'} ${hellDraft[name]===id?'bg-cyan-600 text-white':'bg-slate-900 text-slate-300'}`}>{text}</button>)}</div>;
+  const hellSegments=(name,items)=><div className={`grid ${items.length===2?'grid-cols-2':'grid-cols-3'} overflow-hidden rounded-xl border border-[#55618a]`}>{items.map(([id,text])=><button type="button" key={id} data-rhythm-option-choice={`hell-${name}:${id}`} aria-pressed={hellDraft[name]===id} onClick={()=>{setHellDraft(cur=>({...cur,[name]:id}));setMessage('');}} className={`border-r border-white/10 px-1 text-[11px] font-black leading-tight last:border-r-0 ${wide?'min-h-[38px]':'min-h-[44px]'} ${hellDraft[name]===id?'bg-[#151b30] text-[#fde047] shadow-[inset_0_0_0_2px_#fde047,inset_0_3px_0_rgba(0,0,0,.45)]':'bg-[#2a3350] text-slate-200'}`}>{text}</button>)}</div>;
   // 1項目=1枠。頭に帯のラベルを置く(参考にした画面と同じ形)。
   // ★ここは項目の「入れ物」なので、余白・字の大きさは2026-09-05に広げたまま触らない。
   // ★数値のように横幅の要る項目は wide。縦持ち(2列)ではぶち抜き、
@@ -25233,17 +25296,34 @@ const RhythmOptions=({value,onSave,onBack,onCalibrate=null,onLineAdjust=null,cal
   // ★横向きは高さが足りないので、帯と余白を詰め、説明(▸ くわしく)は出さない。
   //   説明は縦向きで読めるので、消したわけではない。
   // wideFull … 横のときだけ行いっぱい(3列ぶん)に広げる(中身が縦に長い欄で、同じ行の欄が引き伸ばされて空の枠にならないように・2026-11-07)
-  const field=(title,control,description=null,{full=false,wideFull=false}={})=><div data-rhythm-option-field className={`${full&&!wide?'col-span-2':''}${wideFull&&wide?'col-span-3':''} rounded-xl border border-cyan-400/20 bg-slate-950/55 ${wide?'p-1.5':'p-2.5'}`}>
-    <p className={`rounded-lg bg-cyan-700/70 px-2 text-center ${label} ${wide?'mb-1 py-0.5 text-[11px]':'mb-2 py-1'}`} style={JA_WRAP_STYLE}>{typeof title==='string'?jaWrap(title):title}</p>
-    {control}
-    {description&&!wide&&<details data-rhythm-option-help className="mt-2">
-      <summary className="min-h-[24px] cursor-pointer list-none text-[10px] font-black leading-[24px] text-cyan-300/90">▸ 詳しく</summary>
-      <p className={`mt-1 ${note}`} style={JA_WRAP_STYLE}>{typeof description==='string'?jaWrap(description):description}</p>
-    </details>}
-  </div>;
+  // 項目の行。題(左)と「?」(右・長い説明を開く)、題の下に一言(RHYTHM_OPTION_HINTS)、その下に操作。
+  // 入/切だけの項目(control が toggle)は、行ごと押すランプの札にする(題を札の字に・一言を2行目に)。
+  // 縦は1列の一覧(行の間に細い線)。横は高さが足りないので、これまでどおり3列の小さな枠で一言は出さない。
+  // full … 前は縦2列で行いっぱいにする印だった。縦は1列になったので、いまは何もしない(呼ぶ側はそのまま)
+  // wideFull … 横のときだけ行いっぱい(3列ぶん)に広げる(中身が縦に長い欄で、同じ行の欄が引き伸ばされて空の枠にならないように・2026-11-07)
+  // extra … 操作の下に添える物(振動の「試す」など)
+  const [helpOpen,setHelpOpen]=useState('');
+  const field=(title,control,description=null,{full=false,wideFull=false,extra=null}={})=>{
+    const id=typeof title==='string'?title:String(description||'').slice(0,32);
+    const hint=typeof title==='string'?(RHYTHM_OPTION_HINTS[title]||''):'';
+    const open=!!description&&helpOpen===id;
+    const lampKey=control&&control.props?control.props['data-rhythm-option-onoff']:null;
+    const helpChip=description?<button type="button" data-rhythm-option-help-open aria-expanded={open} aria-label={`${typeof title==='string'?title:'この項目'}の説明`}
+      onClick={()=>setHelpOpen(cur=>cur===id?'':id)} className="mhg-chip shrink-0" style={{paddingLeft:12,paddingRight:12}}><span>{open?'閉じる':'?'}</span></button>:null;
+    const help=open&&<div data-rhythm-option-help className={`mt-2 whitespace-pre-line rounded-lg bg-slate-950/80 p-2 ${note}`} style={JA_WRAP_STYLE}>{typeof description==='string'?jaWrap(description):description}</div>;
+    const box=`${wideFull&&wide?'col-span-3 ':''}${wide?'rounded-xl border border-white/10 bg-slate-950/60 p-1.5':'py-3'}`;
+    if(lampKey)return <div data-rhythm-option-field data-rhythm-option-kind="lamp" className={box}>
+      <div className="flex items-center gap-2">{lamp(lampKey,title,wide?'':hint)}{helpChip}</div>{extra}{help}</div>;
+    return <div data-rhythm-option-field className={box}>
+      <div className={`flex items-center gap-2 ${wide?'mb-1':'mb-2'}`}>
+        <div className="min-w-0 flex-1"><p data-rhythm-option-title className={`font-black text-white ${wide?'text-[11px]':label}`} style={JA_WRAP_STYLE}>{typeof title==='string'?jaWrap(title):title}</p>
+          {hint&&!wide&&<small className="block text-[11px] font-bold leading-snug text-slate-400" style={JA_WRAP_STYLE}>{jaWrap(hint)}</small>}</div>
+        {helpChip}</div>
+      {control}{extra}{help}</div>;
+  };
   // 横向きは幅が広いので3列。縦向きは2列のまま(1列にすると1つずつしか見えない)
   // 横は上ぞろえ(items-start): 同じ行に中身の多い欄があると、ほかの欄が同じ高さまで引き伸ばされて空の枠になっていた(2026-11-07 社長「モンビーの画面ひどくなってる」)
-  const grid=`grid gap-2.5 ${wide?'grid-cols-3 items-start gap-2':'grid-cols-2'}`;
+  const grid=wide?'grid grid-cols-3 items-start gap-2':'grid grid-cols-1 divide-y divide-white/10';
   // 演出の組(背景・道・ノーツ・判定・コンボ)。縦は開いている組(null は全部閉じる)、横は右に出す組。設定ではないので保存しない
   const [fxGroup,setFxGroup]=useState(null);
   const fxGroupNow=fxGroup||'stage';
@@ -25251,13 +25331,13 @@ const RhythmOptions=({value,onSave,onBack,onCalibrate=null,onLineAdjust=null,cal
   const fxGroupCount=id=>RHYTHM_FX_ITEMS.filter(item=>item.group===id).length;
   const fxGroupSummary=id=>{const n=rhythmFxChangedCount(draft,RHYTHM_FX_ITEMS.filter(item=>item.group===id).map(item=>item.key));return n?`${n}つ変更`:'おまかせ';};
   // 横は2列。段の多い項目(4つ以上)は1列ぶち抜きにする(2026-11-01 社長「横で段の多い項目は1列」)
-  const fxGrid=`grid gap-2.5 ${wide?'grid-cols-2 items-start gap-2':'grid-cols-2'}`;
-  const FX_WEIGHT={l:['軽','bg-emerald-500/25 text-emerald-200'],m:['中','bg-amber-500/25 text-amber-200'],h:['重','bg-rose-500/25 text-rose-200']};
+  const fxGrid=wide?'grid grid-cols-2 items-start gap-2':'grid grid-cols-1 divide-y divide-white/10';
+  const FX_WEIGHT={l:['軽','bg-emerald-900 text-emerald-200'],m:['中','bg-amber-900 text-amber-200'],h:['重','bg-rose-900 text-rose-200']};
   const fxPicked=key=>(draft.fx&&draft.fx[key])||'AUTO';
-  const fxSegments=item=><div className={`grid ${item.options.length>=5?'grid-cols-5':item.options.length===4?'grid-cols-4':'grid-cols-3'} overflow-hidden rounded-xl border border-white/20`}>{item.options.map(([id,text])=><button type="button" key={id} data-rhythm-option-choice={`fx-${item.key}:${id}`} aria-pressed={fxPicked(item.key)===id}
+  const fxSegments=item=><div className={`grid ${item.options.length>=5?'grid-cols-5':item.options.length===4?'grid-cols-4':'grid-cols-3'} overflow-hidden rounded-xl border border-[#55618a]`}>{item.options.map(([id,text])=><button type="button" key={id} data-rhythm-option-choice={`fx-${item.key}:${id}`} aria-pressed={fxPicked(item.key)===id}
     onClick={()=>{setDraft(current=>normalizeRhythmSettings({...current,fx:{...(current.fx||{}),[item.key]:id}}));setMessage('');}}
-    className={`break-keep border-r border-white/10 ${item.options.length>=5?'px-0 tracking-tight':'px-1'} text-[10px] font-black last:border-r-0 ${wide?'min-h-[38px]':'min-h-[44px]'} ${fxPicked(item.key)===id?(id==='AUTO'?'bg-slate-600 text-white':'bg-cyan-600 text-white'):'bg-slate-900 text-slate-300'}`}>{text}</button>)}</div>;
-  const fxField=item=><div key={item.key} data-rhythm-fx-item={item.key} className={`${item.options.length>=4?'col-span-2':''}`}>{field(<span className="inline-flex items-center gap-1.5"><span data-rhythm-fx-weight={item.weight} className={`rounded px-1 text-[10px] font-black ${FX_WEIGHT[item.weight][1]}`}>{FX_WEIGHT[item.weight][0]}</span>{item.label}</span>,fxSegments(item),RHYTHM_FX_HELP[item.key])}</div>;
+    className={`break-keep border-r border-white/10 ${item.options.length>=5?'px-0 tracking-tight':'px-1'} text-[11px] font-black leading-tight last:border-r-0 ${wide?'min-h-[38px]':'min-h-[44px]'} ${fxPicked(item.key)===id?'bg-[#151b30] text-[#fde047] shadow-[inset_0_0_0_2px_#fde047,inset_0_3px_0_rgba(0,0,0,.45)]':'bg-[#2a3350] text-slate-200'}`}>{text}</button>)}</div>;
+  const fxField=item=><div key={item.key} data-rhythm-fx-item={item.key} className={`${item.options.length>=4&&wide?'col-span-2':''}`}>{field(<span className="inline-flex items-center gap-1.5"><span data-rhythm-fx-weight={item.weight} className={`rounded px-1 text-[11px] font-black ${FX_WEIGHT[item.weight][1]}`}>{FX_WEIGHT[item.weight][0]}</span>{item.label}</span>,fxSegments(item),RHYTHM_FX_HELP[item.key])}</div>;
   const previewBgm=async()=>{previewRef.current?.stop();previewRef.current=null;const audio=await Audio_.startRhythmTrack('atsu_cup_theme',draft.bgmVolume);previewRef.current=audio;if(!audio)setMessage('BGMを再生できませんでした');};
   const resetDraft=()=>{setDraft(normalizeRhythmSettings(DEFAULT_RHYTHM_SETTINGS));setHellDraft({hit:'far',text:'below',lane:RHYTHM_SKY_LANE_LOOK_DEFAULT});setMessage('画面上の値を戻しました（未保存）');};
   const saveDraft=async()=>{saveHell();const saved=await onSave(draft);setDraft(saved);setMessage('保存しました');fixPageOffset();};
@@ -25286,11 +25366,11 @@ const RhythmOptions=({value,onSave,onBack,onCalibrate=null,onLineAdjust=null,cal
         横持ちでは**1行へ並べる**。これだけで中身へ回せる高さが50pxほど増える。
         押す場所(戻る・タブ)は44pxのまま縮めない。 */}
     <div data-rhythm-options-bar className={`z-10 shrink-0 border-b border-cyan-400/15 bg-slate-950/95 ${wide?'flex items-center gap-3':''}`}>
-      <header className={`flex shrink-0 items-center gap-2 px-3 ${wide?'py-1':'py-2'}`}><button aria-label="戻る" onClick={requestBack} className="flex min-h-[44px] min-w-[44px] items-center gap-0.5 px-1 text-slate-300"><ArrowLeft size={20}/><span className="whitespace-nowrap text-[11px] font-black">戻る</span></button><div className={wide?'flex items-baseline gap-2':''}><small className="block text-[8px] font-black tracking-[0.2em] text-cyan-300">MONBEAT</small><h2 className={`font-black ${wide?'text-[13px]':'text-base'}`}>⚙️ オプション</h2></div>
+      <header className={`flex shrink-0 items-center gap-2 px-3 ${wide?'py-1':'py-2'}`}><button aria-label="戻る" onClick={requestBack} className="flex min-h-[44px] min-w-[44px] items-center gap-0.5 px-1 text-slate-300"><ArrowLeft size={20}/><span className="whitespace-nowrap text-[11px] font-black">戻る</span></button><h2 className={`whitespace-nowrap font-black ${wide?'text-[16px]':'text-[20px]'}`}>オプション</h2>
         {/* いまの設定(保存前)で演奏画面がどう見えるかを、本物の演奏画面の見本で見る(2026-11-11 社長「現在の設定での画面が分からないから見れるようにしたい」) */}
         {onPreview&&<button type="button" data-rhythm-option-preview-open onClick={()=>onPreview(draft)} aria-label="いまの設定で演奏画面を見てみる"
-          className={`ml-auto flex shrink-0 flex-col items-center justify-center rounded-xl border border-cyan-300/70 bg-cyan-950/70 px-3 font-black text-cyan-50 active:scale-95 ${wide?'min-h-[38px] text-[12px]':'min-h-[44px] text-[13px]'}`}>
-          <span>▶ 見てみる</span>{!wide&&<small className="text-[10px] font-bold text-cyan-200/90">いまの設定で演奏画面</small>}</button>}</header>
+          className="mhg-plate thin ml-auto shrink-0 whitespace-nowrap">
+          <span>見てみる ▶</span></button>}</header>
       {/* いま見ているタブだけ色を変え、下へ小さな三角を出して「ここの中身」と分かるようにする */}
       <nav data-rhythm-options-tabs className={`grid shrink-0 grid-cols-4 px-3 ${wide?'min-w-0 flex-1 gap-1.5 pb-0 pl-0 pr-3':'gap-2 pb-2'}`}>
         {RHYTHM_OPTION_TABS.map(([id,text])=><button type="button" key={id} data-rhythm-options-tab={id} aria-pressed={tab===id} onClick={()=>changeTab(id)}
@@ -25303,13 +25383,13 @@ const RhythmOptions=({value,onSave,onBack,onCalibrate=null,onLineAdjust=null,cal
       <div className={wide?'space-y-2':'space-y-4'}>
         {tab==='live'&&<div data-rhythm-options-panel="live" className={wide?'space-y-2':'space-y-4'}>
 <section data-rhythm-options-group="よく触る設定" className={favCard}>
-{!wide&&<h3 className={favHead}>★ よく触る設定</h3>}
+{!wide&&<h3 className={favHead}>よく触る設定</h3>}
 <div className={wide?`mt-1 ${grid}`:`mt-3 ${grid}`}>
 {field('ノーツの速さ',stepper('noteSpeed',RHYTHM_NOTE_SPEED_MIN,RHYTHM_NOTE_SPEED_MAX,RHYTHM_NOTE_SPEED_STEP,{fine:RHYTHM_NOTE_SPEED_STEP,coarse:1,decimals:1}),
               `1.0〜12.0を0.1刻みで調整できます。変わるのはノーツが流れてくる見た目の速さだけで、譜面のタイミング・判定窓・スコアは変わりません（現在 約${rhythmTravelMsForSpeed(draft.noteSpeed).toLocaleString()}ms）。`,{full:true})}
 {field('タイミング調整',<>
               {stepper('judgmentTimingOffsetMs',-RHYTHM_TIMING_OFFSET_MAX_MS,RHYTHM_TIMING_OFFSET_MAX_MS,RHYTHM_TIMING_OFFSET_STEP_MS,{fine:1,coarse:10,suffix:'ms'})}
-              {onCalibrate&&<button type="button" data-rhythm-calibrator-open onClick={goCalibrate} className="mt-2 min-h-[46px] w-full rounded-xl border border-cyan-300/60 bg-cyan-950/50 text-[12px] font-black text-cyan-100">🎯 実際の画面で合わせる</button>}
+              {onCalibrate&&<button type="button" data-rhythm-calibrator-open onClick={goCalibrate} className="mhg-plate thin wide mt-2"><span>実際の画面で合わせる ▶</span></button>}
               {/* 合わせ終わって戻ってきたときのお知らせ。値はもう入っているので、ここは報告だけ
                   (2026-09-13・ユーザー指摘「設定にもなってない」。決めるのは測り終わった画面) */}
               {calibrationResult&&<div data-rhythm-calibrator-result className="mt-2 rounded-xl border border-amber-300/50 bg-amber-950/30 p-2 text-[11px] leading-relaxed text-amber-100">
@@ -25323,7 +25403,7 @@ const RhythmOptions=({value,onSave,onBack,onCalibrate=null,onLineAdjust=null,cal
 </div>
 </section>
 <section data-rhythm-options-group="見え方" className={card}>
-{!wide&&<h3 className={head}>◆ 見え方</h3>}
+{!wide&&<h3 className={head}>見え方</h3>}
 <div className={wide?`mt-1 ${grid}`:`mt-3 ${grid}`}>
 {/* 判定ラインの高さ(2026-09-13・ユーザー依頼「タップする判定ラインの位置を
                 オプションでいじれるようにしたい / 下過ぎて使いづらいという声があり」)。
@@ -25354,7 +25434,7 @@ const RhythmOptions=({value,onSave,onBack,onCalibrate=null,onLineAdjust=null,cal
                   {skyOn&&<span><i className="mr-1 inline-block h-2 w-3 rounded-sm align-middle" style={{background:'rgba(244,114,182,.75)'}}/>空中を受け付ける範囲</span>}
                   {skyOn&&<span><i className="mr-1 inline-block h-2 w-3 rounded-sm align-middle" style={{background:'repeating-linear-gradient(135deg,rgba(244,114,182,.8) 0 3px,rgba(34,211,238,.8) 3px 6px)'}}/>両方(近いほうを取る)</span>}
                 </p>
-                {onLineAdjust&&<button type="button" data-rhythm-line-adjust-open onClick={goLineAdjust} className="min-h-[46px] w-full rounded-xl border border-cyan-300/60 bg-cyan-950/50 text-[12px] font-black text-cyan-100">🎯 実際の画面で合わせる</button>}
+                {onLineAdjust&&<button type="button" data-rhythm-line-adjust-open onClick={goLineAdjust} className="mhg-plate thin wide"><span>実際の画面で合わせる ▶</span></button>}
                 </div>
                 <div data-rhythm-line-position-steppers className={wide?'grid grid-cols-2 gap-x-3 gap-y-2':'space-y-2'}>
                 {stepper('judgmentLineHeight',RHYTHM_JUDGMENT_LINE_HEIGHT_MIN,RHYTHM_JUDGMENT_LINE_HEIGHT_MAX,RHYTHM_JUDGMENT_LINE_HEIGHT_STEP,{fine:RHYTHM_JUDGMENT_LINE_HEIGHT_STEP,coarse:RHYTHM_JUDGMENT_LINE_HEIGHT_STEP*4,suffix:'%',label:'地上の判定ライン(画面の下からの高さ)',slider:true})}
@@ -25384,7 +25464,7 @@ const RhythmOptions=({value,onSave,onBack,onCalibrate=null,onLineAdjust=null,cal
 </div>
 </section>
 <section data-rhythm-options-group="遊び方" className={card}>
-{!wide&&<h3 className={head}>◆ 遊び方</h3>}
+{!wide&&<h3 className={head}>遊び方</h3>}
 <div className={wide?`mt-1 ${grid}`:`mt-3 ${grid}`}>
 {/* ===== バンドリ！アワーノーツから取り入れた遊び方(2026-09-24) ===== */}
 {field('アシストモード',toggle('assistMode'),
@@ -25399,7 +25479,7 @@ const RhythmOptions=({value,onSave,onBack,onCalibrate=null,onLineAdjust=null,cal
 </div>}
 {tab==='display'&&<div data-rhythm-options-panel="display" className={wide?'space-y-2':'space-y-4'}>
 <section data-rhythm-options-group="よく触る設定" className={favCard}>
-{!wide&&<h3 className={favHead}>★ よく触る設定</h3>}
+{!wide&&<h3 className={favHead}>よく触る設定</h3>}
 <div className={wide?`mt-1 ${grid}`:`mt-3 ${grid}`}>
 {field('判定文字表示',toggle('judgmentTextDisplay'))}
 {field('FAST / SLOW表示',toggle('fastSlowDisplay'))}
@@ -25419,7 +25499,7 @@ const RhythmOptions=({value,onSave,onBack,onCalibrate=null,onLineAdjust=null,cal
 </div>
 </section>
 <section data-rhythm-options-group="判定の表示" className={card}>
-{!wide&&<h3 className={head}>◆ 判定の表示</h3>}
+{!wide&&<h3 className={head}>判定の表示</h3>}
 <div className={wide?`mt-1 ${grid}`:`mt-3 ${grid}`}>
 {/* ===== 他の音ゲーから取り入れた表示(2026-09-24・ユーザー指示「設定でいじれるように」) ===== */}
 {field('ずれの表示',segments('timingDisplay',RHYTHM_TIMING_DISPLAY_LABELS),
@@ -25432,7 +25512,7 @@ const RhythmOptions=({value,onSave,onBack,onCalibrate=null,onLineAdjust=null,cal
 </div>
 </section>
 <section data-rhythm-options-group="画面の数字と表示" className={card}>
-{!wide&&<h3 className={head}>◆ 画面の数字と表示</h3>}
+{!wide&&<h3 className={head}>画面の数字と表示</h3>}
 <div className={wide?`mt-1 ${grid}`:`mt-3 ${grid}`}>
 {field('フルコンボ表示',toggle('comboStatusDisplay'),
               'フルコンボ（BAD・MISSなし）が続いているあいだはコンボ数のすぐ上に「FULL COMBO」、全部MARVELOUSのあいだは「ALL MARVELOUS」を小さく出します（プロセカ・CHUNITHM などにある表示です）。途切れたら消えます。')}
@@ -25457,7 +25537,7 @@ const RhythmOptions=({value,onSave,onBack,onCalibrate=null,onLineAdjust=null,cal
 </div>
 </section>
 <section data-rhythm-options-group="マスモン" className={card}>
-{!wide&&<h3 className={head}>◆ マスモン</h3>}
+{!wide&&<h3 className={head}>マスモン</h3>}
 <div className={wide?`mt-1 ${grid}`:`mt-3 ${grid}`}>
 {field('両サイドのマスモン｜濃さ',segments('sideMonsterOpacity',RHYTHM_SIDE_MONSTER_OPACITY_LABELS),
               'レーンの外側の空いたところへ、設定したマスモンが出て拍に合わせて跳ねます。ノーツが見づらいときや、端末が熱くなりやすいときは薄くするか止めてください。',{full:true})}
@@ -25475,18 +25555,23 @@ const RhythmOptions=({value,onSave,onBack,onCalibrate=null,onLineAdjust=null,cal
 </div>}
         {tab==='volume'&&<div data-rhythm-options-panel="volume" className={wide?'space-y-2':'space-y-4'}>
 <section data-rhythm-options-group="よく触る設定" className={favCard}>
-{!wide&&<h3 className={favHead}>★ よく触る設定</h3>}
+{!wide&&<h3 className={favHead}>よく触る設定</h3>}
 <div className={wide?`mt-1 ${grid}`:`mt-3 ${grid}`}>
-{field('BGM音量',stepper('bgmVolume',0,RHYTHM_VOLUME_MAX,1,{fine:1,coarse:10}),null,{full:true})}
+{field('BGM音量',stepper('bgmVolume',0,RHYTHM_VOLUME_MAX,1,{fine:1,coarse:10}),<div data-rhythm-volume-help><p style={JA_WRAP_STYLE} className={`mt-1 ${note}`}>{jaWrap('この音量はメインゲームの音量設定と別に、モンヒロビートだけで使います。タイトル画面の全体ミュートのみ共通です。')}</p>
+            {/* タップ音を10倍にしたので、前に合わせていた人は必ず設定し直すことになる(2026-09-12) */}
+            <p style={JA_WRAP_STYLE} className={`mt-2 ${note}`}>{jaWrap('2026-09-12にタップ音を大きくしました（それまでの10倍）。以前に音量を合わせていた場合は、タップ音量を下げるかBGM音量を上げて合わせ直してください。')}</p>
+            {/* 上限を200まで開けた(2026-09-12・ユーザー指示)。100の意味は今までと同じ */}
+            <p style={JA_WRAP_STYLE} className={`mt-2 ${note}`}>タップ音量は0〜{RHYTHM_NOTE_SE_VOLUME_MAX}まで上げられます（{RHYTHM_VOLUME_MAX}{jaWrap('より上は100上げるごとに2倍の大きさになり、割れないように大きい音だけ丸めて鳴らします）。')}</p>
+            <p style={JA_WRAP_STYLE} className={`mt-2 ${note}`}>BGM音量は0〜{RHYTHM_VOLUME_MAX}{jaWrap('まで上げられます。100はこれまでと同じ大きさです。100より上は端末の音量を上げても足りないときの逃げ道で、とくにBGM音量は上げすぎると曲の大きいところが割れて聞こえることがあります。')}</p></div>,{full:true})}
 {field('タップ音量',stepper('noteSeVolume',0,RHYTHM_NOTE_SE_VOLUME_MAX,1,{fine:1,coarse:10}),null,{full:true})}
-<div className="grid gap-2">
-              <button type="button" onClick={previewBgm} className="min-h-[44px] rounded-xl bg-indigo-700 text-[12px] font-black">♪ BGM試聴</button>
-              <button type="button" data-rhythm-se-preview="tap" onClick={()=>RHYTHM_NOTE_SE_RUNTIME.preview(draft,'tap')} className="min-h-[44px] rounded-xl bg-fuchsia-700 text-[12px] font-black">タップ音試聴</button>
+<div data-rhythm-volume-previews className={`grid grid-cols-2 gap-2 ${wide?'':'py-3'}`}>
+              <button type="button" onClick={previewBgm} className="mhg-plate thin"><span>BGMを試聴</span></button>
+              <button type="button" data-rhythm-se-preview="tap" onClick={()=>RHYTHM_NOTE_SE_RUNTIME.preview(draft,'tap')} className="mhg-plate thin"><span>タップ音を試聴</span></button>
             </div>
 </div>
 </section>
 <section data-rhythm-options-group="タップ音" className={card}>
-{!wide&&<h3 className={head}>◆ タップ音</h3>}
+{!wide&&<h3 className={head}>タップ音</h3>}
 <div className={wide?`mt-1 ${grid}`:`mt-3 ${grid}`}>
 {field('タップ音',toggle('noteSeEnabled'))}
 {/* タップ音のセット(2026-09-26 に種類を選べるようにし、2026-09-27 にタップ・フリック・ロングの終わりの3つの音を持つセットにした。
@@ -25501,7 +25586,7 @@ const RhythmOptions=({value,onSave,onBack,onCalibrate=null,onLineAdjust=null,cal
 </div>
 </section>
 <section data-rhythm-options-group="音ごとの大きさ" className={card}>
-{!wide&&<h3 className={head}>◆ 音の種類別の大きさ</h3>}
+{!wide&&<h3 className={head}>音の種類別の大きさ</h3>}
 <div className={wide?`mt-1 ${grid}`:`mt-3 ${grid}`}>
 {field('フリック音の大きさ',stepper('noteSeFlickVolume',0,RHYTHM_NOTE_SE_PART_VOLUME_MAX,1,{fine:5,coarse:20,suffix:'%'}),
               'タップ音量に対する大きさです。フリックは触れた瞬間ではなく、払えたときに「シュッ」と鳴ります。0%で鳴らしません。',{full:true})}
@@ -25513,36 +25598,26 @@ const RhythmOptions=({value,onSave,onBack,onCalibrate=null,onLineAdjust=null,cal
 {field('ホールド・スライドの刻みの音',stepper('noteSeTickVolume',0,100,1,{fine:5,coarse:20,suffix:'%'}),
               'ホールド・スライドを押さえたまま「刻み」を通るたびに鳴る、短い「チリッ」という音の大きさです。タップ音量に対する大きさで、既定は0%(鳴らしません)。',{full:true})}
 {/* 音ごとの試聴。判定ごとは MARVELOUS → GREAT → GOOD の順に続けて鳴らす */}
-<div data-rhythm-se-previews className={`grid grid-cols-2 gap-2 ${wide?'col-span-3':'col-span-2'}`}>
-              <button type="button" data-rhythm-se-preview="flick" onClick={()=>RHYTHM_NOTE_SE_RUNTIME.preview({...draft,noteSeEnabled:true},'flick')} className="min-h-[44px] rounded-xl border border-fuchsia-400/60 bg-fuchsia-950/60 text-[11px] font-black text-fuchsia-100">フリック音</button>
-              <button type="button" data-rhythm-se-preview="end" onClick={()=>RHYTHM_NOTE_SE_RUNTIME.preview({...draft,noteSeEnabled:true},'end')} className="min-h-[44px] rounded-xl border border-fuchsia-400/60 bg-fuchsia-950/60 text-[11px] font-black text-fuchsia-100">ロングの終わり</button>
-              <button type="button" data-rhythm-se-preview="hold" onClick={()=>RHYTHM_NOTE_SE_RUNTIME.preview({...draft,noteSeEnabled:true},'hold')} className="min-h-[44px] rounded-xl border border-fuchsia-400/60 bg-fuchsia-950/60 text-[11px] font-black text-fuchsia-100">押さえている間</button>
+<div data-rhythm-se-previews className={`grid grid-cols-2 gap-2 ${wide?'col-span-3':'py-3'}`}>
+              <button type="button" data-rhythm-se-preview="flick" onClick={()=>RHYTHM_NOTE_SE_RUNTIME.preview({...draft,noteSeEnabled:true},'flick')} className="mhg-plate thin">フリック音</button>
+              <button type="button" data-rhythm-se-preview="end" onClick={()=>RHYTHM_NOTE_SE_RUNTIME.preview({...draft,noteSeEnabled:true},'end')} className="mhg-plate thin">ロングの終わり</button>
+              <button type="button" data-rhythm-se-preview="hold" onClick={()=>RHYTHM_NOTE_SE_RUNTIME.preview({...draft,noteSeEnabled:true},'hold')} className="mhg-plate thin">押さえている間</button>
               <button type="button" data-rhythm-se-preview="judge" onClick={()=>{['MARVELOUS','GREAT','GOOD'].forEach((id,i)=>setTimeout(()=>RHYTHM_NOTE_SE_RUNTIME.preview({...draft,noteSeEnabled:true},'tap',id),i*260));}} className="min-h-[44px] rounded-xl border border-fuchsia-400/60 bg-fuchsia-950/60 text-[11px] font-black leading-tight text-fuchsia-100">判定の音<span className="block text-[10px] text-fuchsia-300">良い順に3回</span></button>
             </div>
 </div>
 </section>
-<section className={card}>
-          <details data-rhythm-option-help className="mt-3">
-            <summary className="min-h-[24px] cursor-pointer list-none text-[10px] font-black leading-[24px] text-cyan-300/90">▸ 音量について詳しく</summary>
-            <p style={JA_WRAP_STYLE} className={`mt-1 ${note}`}>{jaWrap('この音量はメインゲームの音量設定と別に、モンヒロビートだけで使います。タイトル画面の全体ミュートのみ共通です。')}</p>
-            {/* タップ音を10倍にしたので、前に合わせていた人は必ず設定し直すことになる(2026-09-12) */}
-            <p style={JA_WRAP_STYLE} className={`mt-2 ${note}`}>{jaWrap('2026-09-12にタップ音を大きくしました（それまでの10倍）。以前に音量を合わせていた場合は、タップ音量を下げるかBGM音量を上げて合わせ直してください。')}</p>
-            {/* 上限を200まで開けた(2026-09-12・ユーザー指示)。100の意味は今までと同じ */}
-            <p style={JA_WRAP_STYLE} className={`mt-2 ${note}`}>タップ音量は0〜{RHYTHM_NOTE_SE_VOLUME_MAX}まで上げられます（{RHYTHM_VOLUME_MAX}{jaWrap('より上は100上げるごとに2倍の大きさになり、割れないように大きい音だけ丸めて鳴らします）。')}</p>
-            <p style={JA_WRAP_STYLE} className={`mt-2 ${note}`}>BGM音量は0〜{RHYTHM_VOLUME_MAX}{jaWrap('まで上げられます。100はこれまでと同じ大きさです。100より上は端末の音量を上げても足りないときの逃げ道で、とくにBGM音量は上げすぎると曲の大きいところが割れて聞こえることがあります。')}</p>
-          </details>
-        </section>
+
 </div>}
         {tab==='system'&&<div data-rhythm-options-panel="system" className={wide?'space-y-2':'space-y-4'}>
 <section data-rhythm-options-group="まとめて決める" className={favCard}>
-{!wide&&<h3 className={favHead}>★ まとめて決める</h3>}
+{!wide&&<h3 className={favHead}>まとめて決める</h3>}
 <div className={wide?`mt-1 ${grid}`:`mt-3 ${grid}`}>
 {/* 見た目のおまかせ(2026-09-27)。見た目の設定が増えたので、1回押せばまとめて切り替わるようにする。細かい調整はこの下でできる */}
 {field('見た目のおまかせ',<div data-rhythm-look-presets>
               {/* 見本の絵(その見た目で演奏しているところ)を押して選ぶ。押す前に見比べられる。横向きは高さが足りないので絵を出さない */}
               <div className="grid grid-cols-4 gap-1.5">{RHYTHM_LOOK_PRESETS.map(preset=>{const on=rhythmLookPresetOf(draft)===preset.id;return <button type="button" key={preset.id} data-rhythm-look-preset={preset.id} aria-pressed={on}
                 onClick={()=>{setDraft(current=>normalizeRhythmSettings({...current,...preset.values}));setMessage(`見た目を「${preset.label}」にしました（まだ保存していません）`);}}
-                className={`overflow-hidden rounded-xl border-2 text-[11px] font-black leading-tight ${on?'border-cyan-300 bg-cyan-400 text-slate-950':'border-white/15 bg-slate-900 text-slate-200'}`}>
+                className={`overflow-hidden rounded-xl border-2 text-[11px] font-black leading-tight ${on?'border-[#fde047] bg-[#151b30] text-[#fde047]':'border-white/15 bg-slate-900 text-slate-200'}`}>
                 {!wide&&<img src={preset.image} alt="" aria-hidden="true" loading="lazy" decoding="async" draggable={false} className="block aspect-[240/427] w-full object-cover"/>}
                 <span className={`block px-0.5 ${wide?'py-2.5':'py-1.5'}`}>{preset.label}</span></button>;})}</div>
               {!rhythmLookPresetOf(draft)&&<p style={JA_WRAP_STYLE} data-rhythm-look-custom className="mt-1.5 text-center text-[10px] font-bold text-cyan-100/80">{jaWrap('いまは自分で選んだ組み合わせです')}</p>}
@@ -25565,10 +25640,10 @@ const RhythmOptions=({value,onSave,onBack,onCalibrate=null,onLineAdjust=null,cal
 {/* 演出を組ごとに(2026-11-01 社長「演出量とか背景を別に細かく設定したい」)。組の頭にこれまでのスイッチ(土台)、その下に1つずつ選ぶ項目(fx)。
     縦は組の見出しを押して開く。横は左に組の一覧・右にその組の中身。1つずつ選ぶ項目は「おまかせ」が既定で、おまかせは上の「まとめて決める」と土台どおり */}
 <div data-rhythm-fx-groups className={wide?'flex gap-2':'space-y-3'}>
-{wide&&<div data-rhythm-fx-group-list className="flex w-[140px] shrink-0 flex-col gap-1.5">{RHYTHM_FX_GROUPS.map(([id,name])=><button type="button" key={id} data-rhythm-fx-group-tab={id} aria-pressed={fxGroupNow===id} onClick={()=>setFxGroup(id)} className={`flex min-h-[44px] items-center gap-1 rounded-xl border px-2 text-left text-[12px] font-black ${fxGroupNow===id?'border-fuchsia-300 bg-slate-800 text-white':'border-white/10 bg-slate-900 text-slate-300'}`}><span>{RHYTHM_FX_GROUP_ICONS[id]} {name}</span><small className="ml-auto text-[10px] font-bold text-slate-400">{fxGroupSummary(id)}</small></button>)}</div>}
+{wide&&<div data-rhythm-fx-group-list className="flex w-[140px] shrink-0 flex-col gap-1.5">{RHYTHM_FX_GROUPS.map(([id,name])=><button type="button" key={id} data-rhythm-fx-group-tab={id} aria-pressed={fxGroupNow===id} onClick={()=>setFxGroup(id)} className={`flex min-h-[44px] items-center gap-1 rounded-xl border px-2 text-left text-[12px] font-black ${fxGroupNow===id?'border-fuchsia-300 bg-slate-800 text-white':'border-white/10 bg-slate-900 text-slate-300'}`}><span>{name}</span><small className="ml-auto text-[10px] font-bold text-slate-400">{fxGroupSummary(id)}</small></button>)}</div>}
 <div className={wide?'min-w-0 flex-1 space-y-2':'space-y-3'}>
 {fxGroupShown('stage')&&<section data-rhythm-options-group="背景" data-rhythm-fx-group="stage" className={card}>
-{!wide&&<button type="button" data-rhythm-fx-group-head="stage" aria-expanded={fxGroup==='stage'} onClick={()=>setFxGroup(cur=>cur==='stage'?null:'stage')} className={`flex w-full items-center gap-2 text-left ${head}`}><span aria-hidden="true" className="text-cyan-300/80">{fxGroup==='stage'?'▼':'▶'}</span>🌌 背景<span data-rhythm-fx-group-badge className="rounded-full bg-fuchsia-500/25 px-2 py-0.5 text-[10px] font-black text-fuchsia-100">{fxGroupSummary('stage')}</span><small className="ml-auto text-[10px] font-bold text-slate-400">{fxGroupCount('stage')}項目</small></button>}
+{!wide&&<button type="button" data-rhythm-fx-group-head="stage" aria-expanded={fxGroup==='stage'} onClick={()=>setFxGroup(cur=>cur==='stage'?null:'stage')} className={`flex w-full items-center gap-2 text-left ${head}`}><span aria-hidden="true" className="text-cyan-300/80">{fxGroup==='stage'?'▼':'▶'}</span>背景<span data-rhythm-fx-group-badge className="rounded-full bg-slate-700 px-2 py-0.5 text-[11px] font-black text-slate-100">{fxGroupSummary('stage')}</span><small className="ml-auto text-[11px] font-bold text-slate-400">{fxGroupCount('stage')}項目</small></button>}
 {(wide||fxGroup==='stage')&&<div className={wide?`mt-1 ${fxGrid}`:`mt-3 ${fxGrid}`}>
 {/* 1秒に描く回数(2026-09-24)。既定は「端末に合わせる」(これまでの動き)。
                 120Hz以上の画面でだけ効く。60Hz・90Hzの画面ではどちらを選んでも同じ */}
@@ -25582,7 +25657,7 @@ const RhythmOptions=({value,onSave,onBack,onCalibrate=null,onLineAdjust=null,cal
 </div>}
 </section>}
 {fxGroupShown('road')&&<section data-rhythm-options-group="道" data-rhythm-fx-group="road" className={card}>
-{!wide&&<button type="button" data-rhythm-fx-group-head="road" aria-expanded={fxGroup==='road'} onClick={()=>setFxGroup(cur=>cur==='road'?null:'road')} className={`flex w-full items-center gap-2 text-left ${head}`}><span aria-hidden="true" className="text-cyan-300/80">{fxGroup==='road'?'▼':'▶'}</span>🛣 道<span data-rhythm-fx-group-badge className="rounded-full bg-fuchsia-500/25 px-2 py-0.5 text-[10px] font-black text-fuchsia-100">{fxGroupSummary('road')}</span><small className="ml-auto text-[10px] font-bold text-slate-400">{fxGroupCount('road')}項目</small></button>}
+{!wide&&<button type="button" data-rhythm-fx-group-head="road" aria-expanded={fxGroup==='road'} onClick={()=>setFxGroup(cur=>cur==='road'?null:'road')} className={`flex w-full items-center gap-2 text-left ${head}`}><span aria-hidden="true" className="text-cyan-300/80">{fxGroup==='road'?'▼':'▶'}</span>道<span data-rhythm-fx-group-badge className="rounded-full bg-slate-700 px-2 py-0.5 text-[11px] font-black text-slate-100">{fxGroupSummary('road')}</span><small className="ml-auto text-[11px] font-bold text-slate-400">{fxGroupCount('road')}項目</small></button>}
 {(wide||fxGroup==='road')&&<div className={wide?`mt-1 ${fxGrid}`:`mt-3 ${fxGrid}`}>
 {/* 道の演出(2026-09-26・ユーザー指示「重くなると思うから設定で切り替えられる前提で作って」)。既定は OFF */}
 {field('道の演出',toggle('roadFx'),
@@ -25594,7 +25669,7 @@ const RhythmOptions=({value,onSave,onBack,onCalibrate=null,onLineAdjust=null,cal
 </div>}
 </section>}
 {fxGroupShown('note')&&<section data-rhythm-options-group="ノーツ" data-rhythm-fx-group="note" className={card}>
-{!wide&&<button type="button" data-rhythm-fx-group-head="note" aria-expanded={fxGroup==='note'} onClick={()=>setFxGroup(cur=>cur==='note'?null:'note')} className={`flex w-full items-center gap-2 text-left ${head}`}><span aria-hidden="true" className="text-cyan-300/80">{fxGroup==='note'?'▼':'▶'}</span>🎵 ノーツ<span data-rhythm-fx-group-badge className="rounded-full bg-fuchsia-500/25 px-2 py-0.5 text-[10px] font-black text-fuchsia-100">{fxGroupSummary('note')}</span><small className="ml-auto text-[10px] font-bold text-slate-400">{fxGroupCount('note')}項目</small></button>}
+{!wide&&<button type="button" data-rhythm-fx-group-head="note" aria-expanded={fxGroup==='note'} onClick={()=>setFxGroup(cur=>cur==='note'?null:'note')} className={`flex w-full items-center gap-2 text-left ${head}`}><span aria-hidden="true" className="text-cyan-300/80">{fxGroup==='note'?'▼':'▶'}</span>ノーツ<span data-rhythm-fx-group-badge className="rounded-full bg-slate-700 px-2 py-0.5 text-[11px] font-black text-slate-100">{fxGroupSummary('note')}</span><small className="ml-auto text-[11px] font-bold text-slate-400">{fxGroupCount('note')}項目</small></button>}
 {(wide||fxGroup==='note')&&<div className={wide?`mt-1 ${fxGrid}`:`mt-3 ${fxGrid}`}>
 {/* ノーツの色の組(B5・2026-11-07 社長「4つとも入れる」)。種類ごとの色分けはそのままで、色味だけ替える */}
 {field('ノーツの色',segments('notePalette',RHYTHM_NOTE_PALETTE_CHOICES),
@@ -25621,7 +25696,7 @@ const RhythmOptions=({value,onSave,onBack,onCalibrate=null,onLineAdjust=null,cal
 </div>}
 </section>}
 {fxGroupShown('judge')&&<section data-rhythm-options-group="判定" data-rhythm-fx-group="judge" className={card}>
-{!wide&&<button type="button" data-rhythm-fx-group-head="judge" aria-expanded={fxGroup==='judge'} onClick={()=>setFxGroup(cur=>cur==='judge'?null:'judge')} className={`flex w-full items-center gap-2 text-left ${head}`}><span aria-hidden="true" className="text-cyan-300/80">{fxGroup==='judge'?'▼':'▶'}</span>✨ 判定<span data-rhythm-fx-group-badge className="rounded-full bg-fuchsia-500/25 px-2 py-0.5 text-[10px] font-black text-fuchsia-100">{fxGroupSummary('judge')}</span><small className="ml-auto text-[10px] font-bold text-slate-400">{fxGroupCount('judge')}項目</small></button>}
+{!wide&&<button type="button" data-rhythm-fx-group-head="judge" aria-expanded={fxGroup==='judge'} onClick={()=>setFxGroup(cur=>cur==='judge'?null:'judge')} className={`flex w-full items-center gap-2 text-left ${head}`}><span aria-hidden="true" className="text-cyan-300/80">{fxGroup==='judge'?'▼':'▶'}</span>判定<span data-rhythm-fx-group-badge className="rounded-full bg-slate-700 px-2 py-0.5 text-[11px] font-black text-slate-100">{fxGroupSummary('judge')}</span><small className="ml-auto text-[11px] font-bold text-slate-400">{fxGroupCount('judge')}項目</small></button>}
 {(wide||fxGroup==='judge')&&<div className={wide?`mt-1 ${fxGrid}`:`mt-3 ${fxGrid}`}>
 {/* 判定の演出・ノーツの動き・コンボの節目の演出(2026-09-27・ユーザー指示「全部やって」)。どれも既定は OFF */}
 {field('判定の演出',toggle('judgmentFx'),
@@ -25635,7 +25710,7 @@ const RhythmOptions=({value,onSave,onBack,onCalibrate=null,onLineAdjust=null,cal
 </div>}
 </section>}
 {fxGroupShown('combo')&&<section data-rhythm-options-group="コンボ" data-rhythm-fx-group="combo" className={card}>
-{!wide&&<button type="button" data-rhythm-fx-group-head="combo" aria-expanded={fxGroup==='combo'} onClick={()=>setFxGroup(cur=>cur==='combo'?null:'combo')} className={`flex w-full items-center gap-2 text-left ${head}`}><span aria-hidden="true" className="text-cyan-300/80">{fxGroup==='combo'?'▼':'▶'}</span>🔥 コンボ<span data-rhythm-fx-group-badge className="rounded-full bg-fuchsia-500/25 px-2 py-0.5 text-[10px] font-black text-fuchsia-100">{fxGroupSummary('combo')}</span><small className="ml-auto text-[10px] font-bold text-slate-400">{fxGroupCount('combo')}項目</small></button>}
+{!wide&&<button type="button" data-rhythm-fx-group-head="combo" aria-expanded={fxGroup==='combo'} onClick={()=>setFxGroup(cur=>cur==='combo'?null:'combo')} className={`flex w-full items-center gap-2 text-left ${head}`}><span aria-hidden="true" className="text-cyan-300/80">{fxGroup==='combo'?'▼':'▶'}</span>コンボ<span data-rhythm-fx-group-badge className="rounded-full bg-slate-700 px-2 py-0.5 text-[11px] font-black text-slate-100">{fxGroupSummary('combo')}</span><small className="ml-auto text-[11px] font-bold text-slate-400">{fxGroupCount('combo')}項目</small></button>}
 {(wide||fxGroup==='combo')&&<div className={wide?`mt-1 ${fxGrid}`:`mt-3 ${fxGrid}`}>
 {field('コンボの節目',toggle('comboMilestoneFx'),
               'コンボが100のくぎりに届くたび（100・200・300…）、コンボ数のまわりに金の光の輪が広がります。既定は「OFF」です。判定・スコアは変わりません。\n「100 COMBO」の大きな数字は、この設定に関係なくこれまでどおり出ます。コンボ数を出さない設定のときは、光の輪も出ません。演出量が「最小」のときと軽量モードでは出ません。')}
@@ -25645,7 +25720,7 @@ const RhythmOptions=({value,onSave,onBack,onCalibrate=null,onLineAdjust=null,cal
 </div>
 </div>
 <section data-rhythm-options-group="端末" className={card}>
-{!wide&&<h3 className={head}>◆ 端末</h3>}
+{!wide&&<h3 className={head}>端末</h3>}
 <div className={wide?`mt-1 ${grid}`:`mt-3 ${grid}`}>
 {field('描く回数',segments('frameRateMode',RHYTHM_FRAME_RATE_LABELS),
               '演奏中に1秒あたり何回画面を描くかです。既定は「端末に合わせる」（これまでの動き）です。端末が熱くなるときは「省電力」を試してください。\n「省電力」＝120Hz以上のなめらかな画面の端末で、描く回数を毎秒60回ほどに抑えます。端末が熱くなりにくく、電池も長持ちします。ノーツの流れは60Hzの端末と同じなめらかさになります。\n「端末に合わせる」＝画面の速さのまま描きます（毎秒120回など）。いちばんなめらかですが、そのぶん熱くなりやすくなります。\n判定の正確さはどちらでも変わりません。60Hz・90Hzの画面の端末では、どちらを選んでも同じです。',{full:true})}
@@ -25662,42 +25737,37 @@ const RhythmOptions=({value,onSave,onBack,onCalibrate=null,onLineAdjust=null,cal
 </div>
 </section>
 <section data-rhythm-options-group="その他" className={card}>
-{!wide&&<h3 className={head}>◆ その他</h3>}
+{!wide&&<h3 className={head}>その他</h3>}
 <div className={wide?`mt-1 ${grid}`:`mt-3 ${grid}`}>
 {field('曲選びで試聴する',toggle('songPreviewEnabled'))}
-{field('タップ時の振動',<>
-              {toggle('vibrationEnabled')}
+{field('タップ時の振動',toggle('vibrationEnabled'),!RHYTHM_HAPTICS.supported()?'この端末は振動に対応していないため、入れても振動しません（音とエフェクトはそのまま出ます）。':null,{extra:<>
               {/* この端末で振動できるかを出す。iPhoneのSafariには振動のしくみが無い時期が長く、
                   「設定はあるのに何も起きない」状態になっていたため(2026-09-05の指摘) */}
               <button type="button" data-rhythm-vibration-test disabled={!RHYTHM_HAPTICS.supported()}
                 onClick={()=>RHYTHM_HAPTICS.tap(26)}
-                className="mt-1.5 min-h-[44px] w-full rounded-xl border border-white/20 bg-slate-900 px-3 text-[11px] font-black text-slate-200 disabled:opacity-40">試す</button>
-            </>,!RHYTHM_HAPTICS.supported()?'この端末は振動に対応していないため、ONにしても振動しません（音とエフェクトはそのまま出ます）。':null)}
+                className="mhg-chip mt-2">振動を試す</button>
+            </>})}
 {/* 【2026-09-05・ユーザー相談】「演奏中のみ物理的に端末の通知を出さないようにすることは可能？
                 オプションでオンオフできて」。できる範囲は端末とブラウザで違うので、
                 何が起きるかを必ず添える(黙って効かないのがいちばん困る)。 */}
-{field('演奏中は通知を出さない',toggle('quietDuringPlay'))}
+{field('演奏中は通知を出さない',toggle('quietDuringPlay'),<>{helpWrap(rhythmQuietModeSupportText())}</>)}
 {/* みんなで対戦の演奏中に、ほかの人の順位・スコア・コンボの札を出すか(2026-11-11。部屋の上の帯の 📊 と同じ値) */}
 {field('みんなで対戦の演奏中に、みんなのスコアを出す',toggle('multiLiveBoard'))}
 {/* 部屋のメンバー札の上の吹き出し(2026-11-23 r1119-135)。切でもチャットの欄には残る */}
 {field('部屋のメンバーの吹き出しを出す',toggle('multiMemberBubble'),'切にしても、発言はチャットの欄で読めます。')}
 </div>
 </section>
-<section className={card}>
-          <details data-rhythm-option-help className="mt-3">
-            <summary style={JA_WRAP_STYLE} className="min-h-[24px] cursor-pointer list-none text-[10px] font-black leading-[24px] text-cyan-300/90">{jaWrap('▸ この端末で通知をどこまで止められるか')}</summary>
-            <p className={`mt-1 ${note}`}>{helpWrap(rhythmQuietModeSupportText())}</p>
-          </details>
-          {!RHYTHM_HAPTICS.supported()&&<p style={JA_WRAP_STYLE} data-rhythm-vibration-unsupported className="mt-2 text-[10px] font-bold leading-relaxed text-amber-200">{jaWrap('この端末は振動に対応していないため、ONにしても振動しません（音とエフェクトはそのまま出ます）。')}</p>}
-        </section>
+{!RHYTHM_HAPTICS.supported()&&<p style={JA_WRAP_STYLE} data-rhythm-vibration-unsupported className={`rounded-xl border border-amber-300/30 bg-amber-950/30 px-3 py-2 ${note} text-amber-200`}>{jaWrap('この端末は振動に対応していないため、入れても振動しません（音とエフェクトはそのまま出ます）。')}</p>}
 </div>}
         {!wide&&<p style={JA_WRAP_STYLE} className="rounded-xl border border-cyan-400/25 bg-cyan-950/25 px-3 py-2 text-[10px] leading-relaxed text-cyan-100">{jaWrap('判定を甘くする設定ではありません。端末ごとの見え方・音量・タイミングを調整する項目です。')}</p>}
       </div>
     </div>
     <footer data-rhythm-options-actions className={`z-20 shrink-0 border-t border-cyan-400/25 bg-slate-950/98 px-3 shadow-[0_-8px_24px_rgba(2,6,23,.72)] ${wide?'pt-1.5':'pt-2'}`} style={{paddingBottom:'calc(.5rem + var(--mh-sa-bottom))'}}>
-      {message&&<p role="status" className="mb-1 text-center text-[11px] font-black text-amber-300">{message}</p>}
+      {/* 保存し忘れないように: 変えたら「まだ保存していません」の1行と、保存の厚い板。変えていないときは薄い板の「保存済み」 */}
+      {message?<p role="status" className="mb-1 text-center text-[11px] font-black text-amber-300">{message}</p>
+        :dirty&&<p data-rhythm-options-unsaved style={JA_WRAP_STYLE} className="mb-1 text-center text-[11px] font-black text-amber-300">{jaWrap('変えた設定はまだ保存していません')}</p>}
       {/* 横持ちでは中央寄せで細くする(横いっぱいのボタンは押しにくいだけで、場所も食う) */}
-      <div className={`mx-auto grid grid-cols-[.9fr_1.1fr] gap-3 ${wide?'max-w-[520px]':''}`}><button type="button" onClick={resetDraft} className={`rounded-xl border border-white/20 bg-slate-800 px-2 text-[12px] font-black ${wide?'min-h-[42px]':'min-h-[52px]'}`}>最初の設定に戻す</button><button type="button" onClick={saveDraft} data-rhythm-options-save data-dirty={dirty?'true':'false'} className={`rounded-xl px-3 font-black ${wide?'min-h-[42px]':'min-h-[52px]'} ${dirty?'bg-amber-400 text-slate-950 shadow-[0_0_18px_rgba(251,191,36,.35)]':'bg-amber-600 text-slate-950'}`}>{dirty?'変更を保存':'保存'}</button></div>
+      <div className={`mx-auto grid grid-cols-[.9fr_1.1fr] items-end gap-3 ${wide?'max-w-[520px]':''}`}><button type="button" onClick={resetDraft} className="mhg-plate thin"><span>最初の設定に戻す</span></button><button type="button" onClick={saveDraft} data-rhythm-options-save data-dirty={dirty?'true':'false'} className={`mhg-plate${dirty?'':' thin'}`} style={wide&&dirty?{minHeight:44}:undefined}><span>{dirty?'変更を保存':'保存済み'}</span></button></div>
     </footer>
     {leaveAsk&&<div data-rhythm-options-leave role="dialog" aria-modal="true" aria-label="変更が保存されていません"
       className="fixed inset-0 z-[9000] flex items-center justify-center bg-slate-950/80 p-5" onClick={()=>setLeaveAsk(false)}>
@@ -27433,6 +27503,331 @@ const RHYTHM_STAGE_CANVAS=(()=>{
   };
 })();
 
+// ===== 判定の字・FAST/SLOW・コンボの数を板へ描く(2026-12-06 社長の選択「案B」・台帳 r1205-070 追記3) =====
+// 資料: docs/progress/beat-hud-b-2026-12-06/README.md(止め絵の前後・動きの突き合わせ・重さの前後)。
+//
+// 判定の字・FAST/SLOW・コンボの数は押すたびに変わり、そのたびに DOM の字・印を書き換えて、見た目の計算・配置・塗り直しが起きていた
+// (Sheriruth HELL の密な所で10秒に約300回)。板の描き方が入のときは、これらをノーツと同じ板へ描く。
+// ・字の絵は演奏の前に1回だけ焼く(判定7種・コンボの数字 0〜9 を段ごとに)。毎コマ変えるのは置く位置・大きさ・濃さだけ
+// ・見た目は CSS をそのまま読んで焼く: 本物と同じ場所に見えない見本を置き、字の大きさ・字の間・色のグラデーション・ふち取り・影・弾みの動きを読む。
+//   だから演出量・軽量モード・設定(判定の字の大きさ・コンボの位置と大きさ・濃さ)ごとの違いも、前の描き方と同じになる
+// ・DOM の部品は消さない。字を書かない(判定の字)・同じ桁数の透明な字を置く(コンボの数。桁が変わったときだけ書く)だけにして、
+//   置き場所はその部品の箱から測る(変わったときだけ測る)。COMBO の字・段の帯・FULL COMBO の印・節目の輪は DOM のまま(段が変わったときだけ描き直す)
+// ・焼けなかったとき(字の幅が合わない・読めない CSS)・板が使えないときは、前の描き方(DOM)のまま。途中で板が使えなくなったら DOM へ戻す
+// 写した CSS の動き(index.html・data/rhythm-mode.js):
+//   判定の字の弾み … mhRhythmJudgmentPop(220ms ease-out: .72→1.16(45%)→1)/ 判定の演出が入: mhRhythmJudgmentPopVivid(300ms cubic-bezier(.2,.9,.3,1.2): .6・下6px→1.28・上2px(45%)→1)
+//   判定の字の大きさの切り替え … font-size .12s ease-out(前の字の大きさから。判定が空だった後は 26px から)
+//   コンボの弾み … mhRhythmComboPop(180ms ease-out: 段の倍率×1.34→×.97(55%)→×1)。押せている帯の刻み … Web Animations(1.28倍・明るさ1.9倍、少なめは1.12倍)
+//   コンボの段が変わったとき … 大きさ .18s cubic-bezier(.2,1.2,.4,1)・色 .18s ease。段5〜7の濃さの脈(mhRhythmComboGlow / Hot)
+//   ★金の流れ(mhRhythmJudgmentSweep)・虹の流れ(判定・500コンボ)は、弾みの印が付くと animation が弾みに置き換わって止まっている(前の描き方でも)。
+//     見本にも弾みの印を付けて読むので、板でも同じく止まった形になる。弾みが出ない設定で流れているときは、判定の字だけ 16 コマに焼いて流す
+const rhythmStageCssEase=text=>{
+  const t=String(String(text||'').split(/,(?![^(]*\))/)[0]||'').trim();   // 並び("ease-out, ease")の1つめ
+  if(t==='linear')return k=>k;
+  const named={ease:[.25,.1,.25,1],'ease-in':[.42,0,1,1],'ease-out':[0,0,.58,1],'ease-in-out':[.42,0,.58,1]};
+  if(named[t])return rhythmCubicBezier(...named[t]);
+  const m=/^cubic-bezier\(\s*([-\d.]+)\s*,\s*([-\d.]+)\s*,\s*([-\d.]+)\s*,\s*([-\d.]+)\s*\)/.exec(t);
+  return m?rhythmCubicBezier(+m[1],+m[2],+m[3],+m[4]):rhythmCubicBezier(.25,.1,.25,1);
+};
+// CSS の時間("0.12s, 0.3s" など)の1つめ・名前の並びから、その名前の時間を ms で
+const rhythmStageCssMs=(list,index=0)=>{const parts=String(list||'').split(',');const v=String(parts[Math.min(index,parts.length-1)]||'').trim();const n=parseFloat(v);return Number.isFinite(n)?(/ms$/.test(v)?n:n*1000):0;};
+const rhythmStageTransitionOf=(cs,prop)=>{
+  const props=String(cs.transitionProperty||'').split(',').map(s=>s.trim());let i=props.indexOf(prop);if(i<0)i=props.indexOf('all');if(i<0)return null;
+  const ms=rhythmStageCssMs(cs.transitionDuration,i);if(!(ms>0))return null;
+  return {ms,ease:rhythmStageCssEase(String(cs.transitionTimingFunction||'').split(/,(?![^(]*\))/)[i]||'ease')};
+};
+// 計算済みの linear-gradient(角度と色の並び)。読めなければ null
+const rhythmStageParseLinear=text=>{
+  const m=/^linear-gradient\((.*)\)$/.exec(String(text||'').trim());if(!m)return null;
+  const parts=[];let depth=0,cur='';for(const ch of m[1]){if(ch==='(')depth++;else if(ch===')')depth--;if(ch===','&&depth===0){parts.push(cur.trim());cur='';}else cur+=ch;}parts.push(cur.trim());
+  let angle=180;const head=parts[0];
+  if(/^-?[\d.]+deg$/.test(head)){angle=parseFloat(head);parts.shift();}
+  else if(/^to /.test(head)){const map={'to top':0,'to right':90,'to bottom':180,'to left':270};if(!(head in map))return null;angle=map[head];parts.shift();}
+  const stops=[];
+  for(const raw of parts){const c=/^(rgba?\([^)]*\)|#[0-9a-fA-F]{3,8}|transparent)\s*(-?[\d.]+%)?$/.exec(raw);if(!c)return null;stops.push({color:c[1],pos:c[2]?parseFloat(c[2])/100:null});}
+  if(stops.length<2)return null;
+  if(stops[0].pos===null)stops[0].pos=0;if(stops[stops.length-1].pos===null)stops[stops.length-1].pos=1;
+  for(let i=1;i<stops.length;i++){if(stops[i].pos!==null){stops[i].pos=Math.max(stops[i].pos,stops[i-1].pos);continue;}let j=i;while(stops[j].pos===null)j++;const a=stops[i-1].pos,b=stops[j].pos;for(let k=i;k<j;k++)stops[k].pos=a+(b-a)*(k-i+1)/(j-i+1);}
+  return {angle,stops};
+};
+// 計算済みの text-shadow("rgba(2, 6, 23, 0.95) 0px 3px 0px, ...")
+const rhythmStageParseTextShadows=text=>{
+  const t=String(text||'').trim();if(!t||t==='none')return [];
+  const out=[];for(const part of t.split(/,(?![^(]*\))/)){const color=(part.match(/rgba?\([^)]*\)|#[0-9a-fA-F]{3,8}/)||['rgb(0, 0, 0)'])[0];const nums=part.replace(color,'').match(/-?[\d.]+px/g)||[];out.push({color,x:parseFloat(nums[0])||0,y:parseFloat(nums[1])||0,blur:parseFloat(nums[2])||0});}
+  return out;
+};
+// 弾みの動きの決まり(CSS の @keyframes を写した表)。[位置, 倍率, 縦のずれ px]。区間ごとに animation-timing-function が掛かる(CSS の決まり)
+const RHYTHM_STAGE_POP_KEYS=Object.freeze({
+  mhRhythmJudgmentPop:[[0,.72,0],[.45,1.16,0],[1,1,0]],
+  mhRhythmJudgmentPopVivid:[[0,.6,6],[.45,1.28,-2],[1,1,0]],
+  mhRhythmComboPop:[[0,1.34,0],[.55,.97,0],[1,1,0]],
+});
+const rhythmStagePopAt=(spec,e)=>{
+  if(!spec||!Number.isFinite(e)||e>=spec.ms)return null;
+  // 押した瞬間は、そのコマの時刻より少し後(入力の処理の中)に印が付くので、e が負になることがある。そのときは動きの最初の形(CSS も始まる前は 0% の形)
+  const p=Math.max(0,e)/spec.ms,k=spec.keys;let i=0;while(i<k.length-2&&p>k[i+1][0])i++;
+  const a=k[i],b=k[i+1],local=b[0]>a[0]?spec.ease((p-a[0])/(b[0]-a[0])):1;
+  return {s:a[1]+(b[1]-a[1])*local,y:a[2]+(b[2]-a[2])*local};
+};
+const RHYTHM_STAGE_HUD=(()=>{
+  const nowMs=()=>typeof performance!=='undefined'&&performance.now?performance.now():0;
+  const SWEEPS={mhRhythmJudgmentSweep:[1,0],mhRhythmJudgmentRainbow:[0,2]},PULSE={mhRhythmComboGlow:.94,mhRhythmComboGlowHot:.96},FRAMES=16;
+  let active=false,gen=0,sp=null,onLost=null,dirty=true,lastRect=null,drawn=0,why='';   // why … 焼けなかった理由(調べる用)
+  const lane=()=>({el:null,key:'',fs:0,fsFrom:0,fsAt:-1e9,popAt:-1e9,small:'',smallKind:'',anchor:null});
+  const st={ground:lane(),sky:lane(),combo:{el:null,value:0,tier:0,prevTier:0,tierAt:-1e9,popAt:-1e9,tickAt:-1e9,tickWeak:false,anchor:null,digits:0}};
+  const canvasOf=(w,h)=>{const c=document.createElement('canvas');c.width=Math.max(1,Math.ceil(w));c.height=Math.max(1,Math.ceil(h));return c;};
+  const strip=name=>String(name||'').split(',')[0].trim().replace(/--b$/,'');
+  const fontOf=cs=>`${cs.fontStyle} ${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
+  const preload=c=>{try{if(typeof RHYTHM_CANVAS_RENDERER!=='undefined'&&RHYTHM_CANVAS_RENDERER.preloadImage)RHYTHM_CANVAS_RENDERER.preloadImage(c);}catch(e){}};
+  // 字を1字ずつ(字の間 ls)置く。x は字の並びの左、y は字の並びの基準線
+  // 字の位置は頭からの幅で決める(1字ずつ測ると字の詰め=カーニングが抜けて、画面の字と幅が合わない。rhythmBakeJudgmentHalos と同じ)
+  const runText=(g,text,x,y,ls)=>{for(let i=0;i<text.length;i++)g.fillText(text[i],x+g.measureText(text.slice(0,i)).width+ls*i,y);};
+  const runWidth=(g,text,ls)=>g.measureText(text).width+ls*text.length;
+  const metricsOf=(g,text)=>{const m=g.measureText(text);const a=Number.isFinite(m.fontBoundingBoxAscent)?m.fontBoundingBoxAscent:m.actualBoundingBoxAscent,d=Number.isFinite(m.fontBoundingBoxDescent)?m.fontBoundingBoxDescent:m.actualBoundingBoxDescent;return Number.isFinite(a)&&Number.isFinite(d)?{a,d}:null;};
+  // 影の重なり(filter の drop-shadow の並び)を、それまでの全部の影として下へ足す(rhythmBakeJudgmentHalos と同じ焼き方)
+  const dropShadows=(target,source,shadows,dpr)=>{
+    if(!shadows.length)return;
+    const W=target.width,H=target.height,acc=canvasOf(W,H),ag=acc.getContext('2d'),sh=canvasOf(W,H),sg=sh.getContext('2d'),far=W+H+1000;
+    ag.drawImage(source,0,0);
+    const halo=canvasOf(W,H),hg=halo.getContext('2d');
+    for(const s of shadows){sg.clearRect(0,0,W,H);sg.shadowColor=s.color;sg.shadowBlur=s.blur*2*dpr;sg.shadowOffsetX=s.x*dpr+far;sg.shadowOffsetY=s.y*dpr;sg.drawImage(acc,-far,0);
+      hg.globalCompositeOperation='destination-over';hg.drawImage(sh,0,0);ag.globalCompositeOperation='destination-over';ag.drawImage(sh,0,0);}
+    target.getContext('2d').drawImage(halo,0,0);
+  };
+  // 判定の字1種を焼く。見本 probe は本物と同じ場所・同じ幅に置いた見えない <b>
+  const bakeJudgment=(probe,text,dpr,judgePops)=>{
+    const cs=getComputedStyle(probe);const anim=strip(cs.animationName),animMs=rhythmStageCssMs(cs.animationDuration);
+    probe.style.animation='none';const cs2=getComputedStyle(probe);
+    const fs=parseFloat(cs2.fontSize)||26,ls=parseFloat(cs2.letterSpacing)||0,font=fontOf(cs2),shadows=rhythmParseDropShadows(cs2.filter);if(!shadows)return null;
+    const range=document.createRange();range.selectNodeContents(probe);const domW=range.getBoundingClientRect().width/(probe.getBoundingClientRect().width/Math.max(1,probe.offsetWidth)||1);
+    const g0=canvasOf(1,1).getContext('2d');g0.font=font;const mt=metricsOf(g0,text);const runW=runWidth(g0,text,ls);
+    if(!mt||!(Math.abs(runW-domW)<=2))return null;
+    const sigma=Math.sqrt(shadows.reduce((s,x)=>s+x.blur*x.blur,0)),off=shadows.reduce((m,x)=>Math.max(m,Math.abs(x.x),Math.abs(x.y)),0),margin=Math.ceil(2.5*sigma+off+2);
+    const cssW=runW+margin*2,cssH=fs+margin*2,W=Math.ceil(cssW*dpr),H=Math.ceil(cssH*dpr),base=margin+(fs-(mt.a+mt.d))/2+mt.a;
+    const glyph=canvasOf(W,H),gg=glyph.getContext('2d');gg.setTransform(dpr,0,0,dpr,0,0);gg.font=font;gg.fillStyle='#000';runText(gg,text,margin,base,ls);
+    const halo=canvasOf(W,H);dropShadows(halo,glyph,shadows,dpr);
+    // 字の色: 背景のグラデーションを字で切り抜いた物(background-clip:text)。背景の箱は <b> の箱(幅いっぱい・高さ=字の大きさ)
+    const lin=rhythmStageParseLinear(cs2.backgroundImage),bw=probe.offsetWidth||runW,bh=probe.offsetHeight||fs;
+    const size=String(cs2.backgroundSize||'').split(/\s+/),sizeX=/%$/.test(size[0])?parseFloat(size[0])/100*bw:/px$/.test(size[0])?parseFloat(size[0]):bw,sizeY=/%$/.test(size[1]||'')?parseFloat(size[1])/100*bh:bh;
+    const posX=String(cs2.backgroundPositionX||'0%').split(',')[0].trim(),pos0=/%$/.test(posX)?parseFloat(posX)/100:0;
+    const sweep=judgePops?null:(SWEEPS[anim]&&animMs>0?SWEEPS[anim]:null);
+    const textLeft=(bw-runW)/2;   // 字は箱の真ん中(text-align:center)
+    const frames=[];const count=sweep?FRAMES:1;
+    for(let f=0;f<count;f++){
+      const c=canvasOf(W,H),g=c.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);g.font=font;
+      if(lin){
+        const p=sweep?sweep[0]+(sweep[1]-sweep[0])*f/count:pos0,ox=(bw-sizeX)*p,a=lin.angle*Math.PI/180,dx=Math.sin(a),dy=-Math.cos(a),L=Math.abs(sizeX*dx)+Math.abs(sizeY*dy);
+        const cx=ox+sizeX/2-textLeft+margin,cy=sizeY/2+margin;
+        const grad=g.createLinearGradient(cx-dx*L/2,cy-dy*L/2,cx+dx*L/2,cy+dy*L/2);for(const s of lin.stops)grad.addColorStop(Math.max(0,Math.min(1,s.pos)),s.color);
+        g.save();g.beginPath();g.rect(ox-textLeft+margin,margin,sizeX,sizeY);g.clip();g.fillStyle=grad;runText(g,text,margin,base,ls);g.restore();
+      }else{g.fillStyle=cs2.color;runText(g,text,margin,base,ls);}
+      frames.push(c);
+    }
+    probe.style.animation='';
+    return {halo,frames,period:sweep?animMs:0,w:cssW,h:cssH,cx:margin+runW/2,cy:margin+fs/2,fs};
+  };
+  // コンボの数字 0〜9 を1枚に並べて焼く(段ごと)。slots があれば桁ごとに(グラデーションの段・虹は桁の位置で色が変わる)
+  const bakeDigits=(spec,dpr,slotXs)=>{
+    const {font,fs,adv,margin,fill,lin,bw,sizeX,pos0,stroke,strokeColor,shadows,drops,mt}=spec;
+    const rows=slotXs?slotXs.length:1,cw=adv+margin*2,ch=fs+margin*2,W=Math.ceil(cw*10*dpr),H=Math.ceil(ch*rows*dpr),base=margin+(fs-(mt.a+mt.d))/2+mt.a;
+    const out=canvasOf(W,H),og=out.getContext('2d');
+    const one=canvasOf(Math.ceil(cw*dpr),Math.ceil(ch*dpr)),g=one.getContext('2d'),tmp=canvasOf(one.width,one.height),tg=tmp.getContext('2d');
+    for(let r=0;r<rows;r++)for(let d=0;d<10;d++){
+      const ch_=String(d);g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,one.width,one.height);tg.setTransform(1,0,0,1,0,0);tg.clearRect(0,0,tmp.width,tmp.height);
+      tg.setTransform(dpr,0,0,dpr,0,0);tg.font=font;tg.textBaseline='alphabetic';const x=margin+(adv-tg.measureText(ch_).width)/2;   // 等幅の数字(tabular-nums)の箱の真ん中に置く
+      // 単色の字: paint-order:stroke fill(ふちの外側半分だけが見える)。グラデーションの字(background-clip:text・字の色は透明)は、背景の上にふちが丸ごと乗る
+      const strokeNow=()=>{if(stroke>0){tg.lineWidth=stroke;tg.lineJoin='round';tg.strokeStyle=strokeColor;tg.strokeText(ch_,x,base);}};
+      if(!lin)strokeNow();
+      if(lin){const sx=slotXs?slotXs[r]:0,ox=(bw-sizeX)*pos0,a=lin.angle*Math.PI/180,dx=Math.sin(a),L=Math.abs(sizeX*dx)+Math.abs(fs*Math.cos(a)),cx=ox+sizeX/2-sx+margin,cy=fs/2+margin;
+        const grad=tg.createLinearGradient(cx-dx*L/2,cy+Math.cos(a)*L/2,cx+dx*L/2,cy-Math.cos(a)*L/2);for(const s of lin.stops)grad.addColorStop(Math.max(0,Math.min(1,s.pos)),s.color);tg.fillStyle=grad;}
+      else tg.fillStyle=fill;
+      // グラデーションの字は、背景がふちの範囲まで敷かれる(background-clip:text の切り抜きはふち込み)。ふちの範囲にも同じ色を塗ってから、半透明の暗いふちを重ねる
+      if(lin&&stroke>0){tg.lineWidth=stroke;tg.lineJoin='round';tg.strokeStyle=tg.fillStyle;tg.strokeText(ch_,x,base);}
+      tg.fillText(ch_,x,base);
+      if(lin)strokeNow();
+      // text-shadow は字(ふち込み)の下へ
+      for(let i=shadows.length-1;i>=0;i--){const s=shadows[i];g.save();g.shadowColor=s.color;g.shadowBlur=s.blur*dpr;g.shadowOffsetX=s.x*dpr+10000;g.shadowOffsetY=s.y*dpr;g.drawImage(tmp,-10000,0);g.restore();}
+      g.drawImage(tmp,0,0);
+      if(drops&&drops.length){const keep=canvasOf(one.width,one.height);keep.getContext('2d').drawImage(one,0,0);g.clearRect(0,0,one.width,one.height);dropShadows(one,keep,drops,dpr);g.drawImage(keep,0,0);}
+      og.drawImage(one,Math.round(d*cw*dpr),Math.round(r*ch*dpr));
+    }
+    return {canvas:out,cw,ch,rows,dpr};
+  };
+  const comboSpecOf=(box,num,dpr)=>{
+    const bcs=getComputedStyle(box);const pulseName=strip(bcs.animationName),pulseMs=rhythmStageCssMs(bcs.animationDuration),pulseEase=rhythmStageCssEase(bcs.animationTimingFunction);
+    const cs=getComputedStyle(num);const popName=strip(cs.animationName),popMs=rhythmStageCssMs(cs.animationDuration),popEase=rhythmStageCssEase(cs.animationTimingFunction);
+    box.style.animation='none';num.style.animation='none';num.style.transition='none';
+    const b2=getComputedStyle(box),c2=getComputedStyle(num);
+    const fs=parseFloat(c2.fontSize)||40,font=fontOf(c2),g0=canvasOf(1,1).getContext('2d');g0.font=font;const mt=metricsOf(g0,'0123456789');if(!mt)return null;
+    const range=document.createRange();range.selectNodeContents(num);const k=num.getBoundingClientRect().width/Math.max(1,num.offsetWidth)||1,adv=range.getBoundingClientRect().width/k/10;
+    const tr=String(c2.transform||'none'),mm=/matrix\(\s*([-\d.e]+)/.exec(tr),scale=mm?parseFloat(mm[1]):1;
+    const org=String(c2.transformOrigin||'').split(/\s+/).map(parseFloat),bw0=num.offsetWidth||1,bh0=num.offsetHeight||fs;
+    const stroke=parseFloat(c2.webkitTextStrokeWidth||c2.getPropertyValue('-webkit-text-stroke-width'))||0,strokeColor=c2.webkitTextStrokeColor||c2.getPropertyValue('-webkit-text-stroke-color')||'rgba(0,0,0,0)';
+    const shadows=rhythmStageParseTextShadows(c2.textShadow),drops=rhythmParseDropShadows(c2.filter);if(!drops)return null;
+    const lin=rhythmStageParseLinear(c2.backgroundImage);const size=String(c2.backgroundSize||'').split(/\s+/);const posX=String(c2.backgroundPositionX||'0%').split(',')[0].trim();
+    const fill=lin?null:c2.color;
+    const off=Math.max(0,...shadows.map(s=>Math.abs(s.x)+Math.abs(s.y)+s.blur),...drops.map(s=>Math.abs(s.x)+Math.abs(s.y)+2.5*s.blur));
+    const spec={font,fs,adv,mt,margin:Math.ceil(off+stroke+2),fill,lin,sizePct:/%$/.test(size[0])?parseFloat(size[0])/100:1,pos0:/%$/.test(posX)?parseFloat(posX)/100:0,stroke,strokeColor,shadows,drops,
+      scale,raw:parseFloat(c2.getPropertyValue('--mh-combo-scale'))||1,ox:Number.isFinite(org[0])?org[0]/bw0:.5,oy:Number.isFinite(org[1])?org[1]/bh0:.5,
+      base:parseFloat(b2.opacity),pulse:PULSE[pulseName]&&pulseMs>0?{low:PULSE[pulseName],ms:pulseMs,ease:pulseEase}:null,
+      pop:RHYTHM_STAGE_POP_KEYS[popName]&&popMs>0?{keys:RHYTHM_STAGE_POP_KEYS[popName],ms:popMs,ease:popEase}:null,
+      tScale:rhythmStageTransitionOf(c2,'transform'),tColor:rhythmStageTransitionOf(c2,'color')};
+    if(!Number.isFinite(spec.base))spec.base=1;
+    box.style.animation='';num.style.animation='';num.style.transition='';
+    return spec;
+  };
+  // 演奏の前に焼く。opts: {area, display, judgmentClass, smallClassFast, smallClassSlow, judgePops, comboPops, combo:{pos,wide,size,opacity,scaleOf}, dpr, lost}
+  const prepare=async opts=>{
+    const my=++gen;deactivate();
+    try{if(document.fonts&&document.fonts.ready)await document.fonts.ready;}catch(e){}
+    if(my!==gen)return false;
+    const {area,display}=opts;if(!area||!display||!area.isConnected){why='no-area';return false;}
+    const dpr=Math.max(1,Math.min(Number(opts.dpr)||2,Number(window.devicePixelRatio)||1));
+    const made={judge:{},small:null,smallCache:new Map(),combo:{},dpr,judgePops:!!opts.judgePops};
+    const host=document.createElement('div');host.setAttribute('aria-hidden','true');host.style.cssText='position:absolute;left:0;right:0;bottom:0;visibility:hidden;pointer-events:none';display.appendChild(host);
+    try{
+      const mk=(judgment,precise,pop)=>{const b=document.createElement('b');b.className=opts.judgmentClass;b.setAttribute('data-rhythm-judgment-text','');b.dataset.judgment=judgment;b.dataset.judgmentPrecise=precise;if(pop)b.dataset.rhythmJudgmentPop='1';b.textContent=judgment;b.style.cssText='position:absolute;left:0;right:0;top:0;transition:none';host.appendChild(b);return b;};
+      const empty=mk('','',false);made.baseFs=parseFloat(getComputedStyle(empty).fontSize)||26;empty.remove();
+      for(const [judgment,precise] of RHYTHM_HALO_KEYS){
+        const probe=mk(judgment,precise,opts.judgePops);
+        const cs=getComputedStyle(probe);const popName=strip(cs.animationName),popMs=rhythmStageCssMs(cs.animationDuration),popEase=rhythmStageCssEase(cs.animationTimingFunction);
+        probe.style.transition='';const sizeT=rhythmStageTransitionOf(getComputedStyle(probe),'font-size');probe.style.transition='none';
+        const sprite=bakeJudgment(probe,judgment,dpr,opts.judgePops);probe.remove();
+        if(!sprite){why=`judge:${judgment}${precise}`;return false;}
+        sprite.pop=opts.judgePops&&RHYTHM_STAGE_POP_KEYS[popName]&&popMs>0?{keys:RHYTHM_STAGE_POP_KEYS[popName],ms:popMs,ease:popEase}:null;sprite.sizeT=sizeT;
+        made.judge[`${judgment}|${precise}`]=sprite;
+      }
+      // FAST/SLOW の字(text-xs・字の間 .24em・色はクラスの色)。中身(「FAST 12ms」など)は出たときに焼いて覚える
+      const sm=document.createElement('small');sm.className=opts.smallClassFast;sm.textContent='FAST';sm.style.cssText='position:absolute;left:0;right:0;top:0';host.appendChild(sm);
+      const scs=getComputedStyle(sm);made.small={font:fontOf(scs),fs:parseFloat(scs.fontSize)||12,ls:parseFloat(scs.letterSpacing)||0,lh:parseFloat(scs.lineHeight)||16,FAST:scs.color};
+      sm.className=opts.smallClassSlow;made.small.SLOW=getComputedStyle(sm).color;sm.remove();
+      // コンボ: 本物と同じ印・設定の見えない箱を、演奏エリアに置いて段ごとに読む
+      if(opts.combo){
+        const c=opts.combo;
+        for(let tier=0;tier<=7;tier++){   // 段0 … 10コンボ未満
+          const box=document.createElement('div');box.setAttribute('data-rhythm-combo-box','');box.dataset.comboTier=String(tier);box.dataset.comboPos=c.pos;box.dataset.comboWide=c.wide?'1':'';
+          box.className='pointer-events-none absolute z-[2] text-center';box.style.setProperty('--mh-combo-opacity',String(c.opacity));box.style.visibility='hidden';
+          const num=document.createElement('b');num.setAttribute('data-rhythm-combo','');num.dataset.comboTier=String(tier);if(opts.comboPops)num.dataset.rhythmComboPop='1';
+          num.className='block font-black leading-none tabular-nums text-white';num.style.setProperty('--mh-combo-scale',String(c.scaleOf(tier)));num.style.setProperty('--mh-combo-size',String(c.size));num.textContent='0123456789';
+          box.appendChild(num);area.appendChild(box);
+          let spec=null;try{spec=comboSpecOf(box,num,dpr);}finally{box.remove();}
+          if(!spec){why=`combo:${tier}`;return false;}
+          spec.atlas=spec.lin?null:bakeDigits(spec,dpr,null);spec.slotAtlas=null;
+          made.combo[tier]=spec;
+        }
+      }
+    }catch(e){why=`error:${e&&e.message}`;return false;}finally{host.remove();}
+    if(my!==gen)return false;
+    for(const s of Object.values(made.judge)){preload(s.halo);s.frames.forEach(preload);}
+    for(const s of Object.values(made.combo))if(s.atlas)preload(s.atlas.canvas);
+    sp=made;onLost=typeof opts.lost==='function'?opts.lost:null;active=true;dirty=true;lastRect=null;drawn=0;
+    return true;
+  };
+  const deactivate=()=>{active=false;sp=null;st.ground=lane();st.sky=lane();const el=st.combo.el;st.combo={el,value:0,tier:0,prevTier:0,tierAt:-1e9,popAt:-1e9,tickAt:-1e9,tickWeak:false,anchor:null,digits:0};};
+  const smallSprite=(text,kind)=>{
+    if(!sp||!sp.small||!text)return null;const key=`${kind}|${text}`;let s=sp.smallCache.get(key);if(s)return s;
+    const m=sp.small,g0=canvasOf(1,1).getContext('2d');g0.font=m.font;const mt=metricsOf(g0,text);if(!mt)return null;
+    const runW=runWidth(g0,text,m.ls),margin=2,W=Math.ceil((runW+margin*2)*sp.dpr),H=Math.ceil((m.lh+margin*2)*sp.dpr),c=canvasOf(W,H),g=c.getContext('2d');
+    g.setTransform(sp.dpr,0,0,sp.dpr,0,0);g.font=m.font;g.fillStyle=m[kind]||'#fff';runText(g,text,margin,margin+(m.lh-(mt.a+mt.d))/2+mt.a,m.ls);
+    s={canvas:c,w:runW+margin*2,h:m.lh+margin*2,cx:margin+runW/2,cy:margin+m.lh/2};
+    if(sp.smallCache.size>48)sp.smallCache.clear();sp.smallCache.set(key,s);preload(c);return s;
+  };
+  // 置き場所を測る(変わったときだけ)。rect は板(演奏エリア)の箱
+  const measure=rect=>{
+    const R=el=>RHYTHM_VIEW_ROTATION.rectOf(el);
+    for(const name of ['ground','sky']){const L=st[name];L.anchor=null;const el=L.el;if(!el||!el.isConnected)continue;
+      const display=el.parentElement,small=el.nextElementSibling;if(!display||!small)continue;
+      const d=R(display),t=R(el),s=R(small),k=display.offsetHeight>0?d.height/display.offsetHeight:1;
+      L.anchor={cx:d.left+d.width/2-rect.left,bottom:t.bottom-rect.top,k,sx:s.left+s.width/2-rect.left,sy:s.top+s.height/2-rect.top,alpha:Number(getComputedStyle(display).opacity)};
+      if(!Number.isFinite(L.anchor.alpha))L.anchor.alpha=1;}
+    const C=st.combo;C.anchor=null;
+    if(C.el&&C.el.isConnected&&C.value>0&&sp&&sp.combo[C.tier]){const r=R(C.el);C.anchor={left:r.left-rect.left,top:r.top-rect.top,w:r.width,h:r.height,center:C.el.closest('[data-rhythm-combo-box]')?.dataset.comboPos==='CENTER'};}
+    dirty=false;lastRect=rect;
+  };
+  // 段の虹・グラデーションの段は、桁の位置で色が変わるので、桁数が変わったときに焼く
+  const slotAtlas=(spec,digits,w)=>{
+    const key=`${digits}|${Math.round(w)}`;if(spec.slotAtlas&&spec.slotAtlas.key===key)return spec.slotAtlas;
+    const bw=w,sizeX=bw*spec.sizePct,left=(bw-digits*spec.adv)/2,slots=Array.from({length:digits},(_,i)=>left+i*spec.adv);
+    const a=bakeDigits({...spec,bw,sizeX},sp.dpr,slots);a.key=key;spec.slotAtlas=a;preload(a.canvas);return a;
+  };
+  const drawJudgment=(ctx,dpr,L,t)=>{
+    const A=L.anchor;if(!A||!L.key||!L.el||!L.el.isConnected)return;const s=sp.judge[L.key];if(!s)return;   // 部品が外れたら(空中の判定線が無くなったなど)描かない
+    let fs=s.fs;if(s.sizeT&&t-L.fsAt<s.sizeT.ms)fs=L.fsFrom+(s.fs-L.fsFrom)*s.sizeT.ease(Math.max(0,(t-L.fsAt)/s.sizeT.ms));
+    const pop=rhythmStagePopAt(s.pop,t-L.popAt)||{s:1,y:0};
+    const k=A.k,scale=k*(fs/s.fs)*pop.s,cx=A.cx,cy=A.bottom-k*fs/2+k*pop.y*pop.s;
+    ctx.globalAlpha=A.alpha;ctx.setTransform(dpr*scale,0,0,dpr*scale,dpr*cx,dpr*cy);
+    ctx.drawImage(s.halo,-s.cx,-s.cy,s.w,s.h);
+    const frame=s.period>0?s.frames[Math.floor(((t%s.period)+s.period)%s.period/s.period*s.frames.length)%s.frames.length]:s.frames[0];
+    ctx.drawImage(frame,-s.cx,-s.cy,s.w,s.h);drawn++;
+    if(L.small){const m=smallSprite(L.small,L.smallKind);if(m){ctx.setTransform(dpr*k,0,0,dpr*k,dpr*A.sx,dpr*A.sy);ctx.drawImage(m.canvas,-m.cx,-m.cy,m.w,m.h);}}
+  };
+  const drawCombo=(ctx,dpr,t)=>{
+    const C=st.combo,A=C.anchor;if(!A||!C.value)return;const spec=sp.combo[C.tier];if(!spec)return;
+    const text=String(C.value),n=text.length;
+    // 濃さ: 段の濃さ×設定(箱の opacity)。段5〜7は脈打つ
+    let alpha=spec.base;if(spec.pulse){const p=((t-C.tierAt)%spec.pulse.ms+spec.pulse.ms)%spec.pulse.ms/spec.pulse.ms,local=p<.5?p/.5:(1-p)/.5;alpha=spec.base*(spec.pulse.low+(1-spec.pulse.low)*spec.pulse.ease(local));}   // 0%・100% が低い濃さ、50% が段の濃さ
+    // 大きさ: 段が変わった直後の切り替え(transition) > 押せている帯の刻み(Web Animations) > 弾み(CSS animation) > 段の倍率
+    let scale=spec.scale;const prev=sp.combo[C.prevTier];
+    const tw=spec.tScale&&prev&&t-C.tierAt<spec.tScale.ms?spec.tScale:null;
+    let bright=0;
+    if(tw)scale=prev.scale+(spec.scale-prev.scale)*tw.ease(Math.max(0,(t-C.tierAt)/tw.ms));
+    else{const te=t-C.tickAt,tms=C.tickWeak?160:240;
+      if(te>-50&&te<tms){const p=rhythmStageEaseOut(Math.max(0,te)/tms),o=C.tickWeak?.25:.22,peak=C.tickWeak?1.12:1.28,u=p<o?p/o:(1-p)/(1-o);scale=1+(peak-1)*u;if(!C.tickWeak)bright=.9*u;}
+      else{const pop=rhythmStagePopAt(spec.pop,t-C.popAt);if(pop)scale=spec.raw*pop.s;}}
+    const ox=A.left+A.w*spec.ox,oy=A.top+A.h*spec.oy,cx=A.left+A.w/2,cy=A.top+A.h/2,runLeft=cx-n*spec.adv/2;
+    const paint=(sp2,a)=>{
+      const atlas=sp2.lin?slotAtlas(sp2,n,A.w):sp2.atlas;if(!atlas)return;
+      ctx.globalAlpha=Math.max(0,Math.min(1,a));ctx.setTransform(dpr*scale,0,0,dpr*scale,dpr*(ox-(ox-runLeft)*scale),dpr*(oy-(oy-cy)*scale));
+      for(let i=0;i<n;i++){const d=text.charCodeAt(i)-48;if(d<0||d>9)continue;const row=sp2.lin?i:0;
+        ctx.drawImage(atlas.canvas,Math.round(d*atlas.cw*atlas.dpr),Math.round(row*atlas.ch*atlas.dpr),Math.round(atlas.cw*atlas.dpr),Math.round(atlas.ch*atlas.dpr),i*sp2.adv-sp2.margin,-sp2.fs/2-sp2.margin,atlas.cw,atlas.ch);}
+    };
+    const cw=spec.tColor&&prev&&prev!==spec&&t-C.tierAt<spec.tColor.ms?spec.tColor.ease(Math.max(0,(t-C.tierAt)/spec.tColor.ms)):1;
+    if(cw<1)paint(prev,alpha*(1-cw));
+    paint(spec,alpha*cw);
+    if(bright>0){const keep=ctx.globalCompositeOperation;ctx.globalCompositeOperation='lighter';paint(spec,alpha*bright);ctx.globalCompositeOperation=keep;}
+    drawn++;
+  };
+  return {
+    get active(){return active;},
+    get drawn(){return drawn;},
+    prepare,
+    stop(){gen++;deactivate();onLost=null;},
+    dirty(){dirty=true;},
+    // 判定の字(sky … 空中の判定線の上の字)。judgment が空なら消す。small … FAST/SLOW の字(空なら出さない)・kind … 'FAST' / 'SLOW'
+    judgment(el,sky,judgment,precise,small,kind){
+      const L=sky?st.sky:st.ground;if(L.el!==el){L.el=el;dirty=true;}
+      const key=judgment?`${judgment}|${precise?'1':''}`:'';
+      if(key!==L.key){const t=nowMs(),prev=L.key&&sp?sp.judge[L.key]:null,next=key&&sp?sp.judge[key]:null;
+        // 大きさの切り替え: いま見えている大きさから(前が空なら判定の無いときの大きさから)
+        let cur=sp?sp.baseFs:26;if(prev){cur=prev.fs;if(prev.sizeT&&t-L.fsAt<prev.sizeT.ms)cur=L.fsFrom+(prev.fs-L.fsFrom)*prev.sizeT.ease(Math.max(0,(t-L.fsAt)/prev.sizeT.ms));}
+        if(next){L.fsFrom=cur;L.fsAt=t;}L.key=key;}
+      L.small=small||'';L.smallKind=kind||'';
+    },
+    pop(sky){(sky?st.sky:st.ground).popAt=nowMs();},
+    combo(el,value,tier){const C=st.combo;if(C.el!==el){C.el=el;dirty=true;}const v=Number(value)||0,n=v?String(v).length:0;if(n!==C.digits){C.digits=n;dirty=true;}C.value=v;
+      const tr=Number(tier)||0;if(tr!==C.tier){C.prevTier=C.tier;C.tier=tr;C.tierAt=nowMs();dirty=true;}},
+    comboPop(){st.combo.popAt=nowMs();},
+    tick(weak){const C=st.combo;C.tickAt=nowMs();C.tickWeak=!!weak;},
+    // layer: 'under' … ノーツより先(真ん中のコンボ。前の描き方でもノーツの下)/ 'over' … ノーツの後(判定の字・端のコンボ)
+    draw(frameNowMs,layer,rect){
+      if(!active||!sp||!rect)return;
+      if(typeof RHYTHM_STAGE_CANVAS!=='undefined'&&!RHYTHM_STAGE_CANVAS.on){const lost=onLost;deactivate();if(lost)try{lost();}catch(e){}return;}
+      const renderer=typeof RHYTHM_CANVAS_RENDERER!=='undefined'?RHYTHM_CANVAS_RENDERER:null,stage=renderer&&typeof renderer.stageCtx==='function'?renderer.stageCtx():null;
+      if(!stage||!stage.ctx)return;
+      if(dirty||rect!==lastRect)measure(rect);
+      const ctx=stage.ctx,dpr=stage.dpr,t=Math.max(Number(frameNowMs)||0,0);
+      ctx.save();
+      try{
+        const C=st.combo;
+        if(layer==='under'){if(C.anchor&&C.anchor.center)drawCombo(ctx,dpr,t);}
+        else{if(C.anchor&&!C.anchor.center)drawCombo(ctx,dpr,t);drawJudgment(ctx,dpr,st.ground,t);drawJudgment(ctx,dpr,st.sky,t);}
+      }finally{ctx.globalAlpha=1;ctx.restore();}
+    },
+    debug(){const cs=sp&&sp.combo[st.combo.tier];return {spec:cs?{stroke:cs.stroke,strokeColor:cs.strokeColor,lin:!!cs.lin,adv:cs.adv,scale:cs.scale,raw:cs.raw,ox:cs.ox,oy:cs.oy,margin:cs.margin,fs:cs.fs,base:cs.base,pop:!!cs.pop,pulse:!!cs.pulse}:null,active,why,drawn,ground:st.ground.key.split('|')[0],sky:st.sky.key.split('|')[0],combo:st.combo.value,tier:st.combo.tier,anchors:{ground:st.ground.anchor,sky:st.sky.anchor,combo:st.combo.anchor}};},
+  };
+})();
+if(typeof window!=='undefined')window.RHYTHM_STAGE_HUD_DEBUG=()=>RHYTHM_STAGE_HUD.debug();
+
 // ---- part: 30-rhythm-play.jsx ----
 // ============================================================================
 // 振動(ハプティクス)
@@ -28532,13 +28927,20 @@ const useRhythmHud=hud=>React.useSyncExternalStore(hud.subscribe,hud.get);
 const useRhythmHudPick=(hud,pick)=>React.useSyncExternalStore(hud.subscribe,()=>pick(hud.get()));
 // コンボの横の FC / AM の印に要るのは「BAD・MISS があるか」「EXCELLENT・GREAT・GOOD があるか」だけ
 const rhythmHudCountsState=c=>{if(!c)return '';if((Number(c.BAD)||0)+(Number(c.MISS)||0)>0)return 'broken';return (Number(c.EXCELLENT)||0)+(Number(c.GREAT)||0)+(Number(c.GOOD)||0)>0?'FC':'AM';};
-const RhythmHudScore=({hud,maxScore,bestScore,rankFx=true})=>{const score=useRhythmHudPick(hud,h=>h.score);
-  const rankNextId=rhythmNextRankId(score,maxScore);const rankNextLabel=rankNextId?`→${rankNextId}`:'★MAX';
+// 2026-12-06 社長の選択「案B」(台帳 r1205-070 追記3): 左上を2段にまとめる(ランクの輪+点数 / 難易度・Lv.・曲名)。
+// ランクの帯と「→F」・BEST は外した(ランクは輪の字で分かる・BEST は結果で見せる)。
+// 点数は押すたびに変わるので、コンボと同じく部品を描き直さずに字だけ直接書く(rhythmHudSetText)。React が描き直すのはランク・100万点の境目が変わったときだけ。
+// 字の影はにじむ影をやめ、下のべた影(塗り直しの軽い形)にした。maxScore・bestScore は呼ぶ側の形を変えないため受け取るだけ
+const rhythmHudScoreSize=big=>big?'clamp(18px,5.4cqw,22px)':'clamp(20px,6.2cqw,24px)';
+const RhythmHudScore=({hud,maxScore,bestScore,rankFx=true})=>{const rank=useRhythmHudPick(hud,h=>rhythmRankForScore(h.score)),big=useRhythmHudPick(hud,h=>h.score>=1000000);
   // S 以上のランクに上がった瞬間(2026-09-29・参考動画から)。ランクの丸が弾み、光の輪が広がって「S RANK!」が少しだけ出る。
   // 上がったときだけ(やり直しでスコアが0へ戻ったときは光らない)。Web Animations の transform と opacity だけ。
   // 演出量「最小」・軽量モードでは出さない(rankFx)。スコア・ランクの決め方には触らない
-  const rank=rhythmRankForScore(score);
-  const rankBadgeRef=useRef(null),rankRingRef=useRef(null),rankPopRef=useRef(null),rankSeenRef=useRef(rank);
+  const rankBadgeRef=useRef(null),rankRingRef=useRef(null),rankPopRef=useRef(null),rankSeenRef=useRef(rank),scoreRef=useRef(null);
+  const writeScore=useCallback(()=>{const el=scoreRef.current;if(!el)return;const text=Number(hud.get().score||0).toLocaleString();if(el._mhText!==text){rhythmHudSetText(el,text);el._mhText=text;}},[hud]);
+  const setScoreRef=useCallback(el=>{scoreRef.current=el;if(el)writeScore();},[writeScore]);
+  React.useLayoutEffect(()=>hud.subscribe(writeScore),[hud,writeScore]);
+  React.useLayoutEffect(()=>{writeScore();});
   useEffect(()=>{const prev=rankSeenRef.current;rankSeenRef.current=rank;if(!rankFx||prev===rank)return;
     const order=id=>RHYTHM_RANKS.findIndex(item=>item.id===id);if(!(order(rank)>=0&&order(rank)<order(prev)&&order(rank)<=order('S')))return;
     try{const badge=rankBadgeRef.current,ring=rankRingRef.current,pop=rankPopRef.current;
@@ -28546,28 +28948,32 @@ const RhythmHudScore=({hud,maxScore,bestScore,rankFx=true})=>{const score=useRhy
       if(ring&&typeof ring.animate==='function')ring.animate([{opacity:1,transform:'scale(.8)'},{opacity:0,transform:'scale(2.4)'}],{duration:760,easing:'ease-out'});
       if(pop&&typeof pop.animate==='function'){pop.textContent=`${rank} RANK!`;pop.animate([{opacity:0,transform:'translateY(4px) scale(.7)'},{opacity:1,transform:'translateY(0) scale(1.1)',offset:.18},{opacity:1,transform:'translateY(0) scale(1)',offset:.75},{opacity:0,transform:'translateY(-6px) scale(1)'}],{duration:1500,easing:'ease-out'});}
     }catch(_){}},[rank,rankFx]);
-  return <div className="flex items-center gap-1.5"><div ref={rankBadgeRef} className={`relative flex h-8 w-8 shrink-0 items-center justify-center rounded-full border-2 border-current bg-slate-950/85 landscape:h-7 landscape:w-7 ${RHYTHM_RANK_COLORS[rank]}`} style={{boxShadow:'0 0 8px rgba(103,232,249,.35)'}}><b data-rhythm-rank className="text-sm font-black leading-none" style={{textShadow:'0 1px 4px rgba(2,6,23,.92)'}}>{rank}</b>{rankFx&&<><i ref={rankRingRef} data-rhythm-rank-ring aria-hidden="true" style={{position:'absolute',inset:-3,borderRadius:'9999px',border:'2px solid currentColor',boxShadow:'0 0 12px currentColor',opacity:0,pointerEvents:'none'}}/><b ref={rankPopRef} data-rhythm-rank-pop aria-hidden="true" style={{position:'absolute',left:-2,top:'100%',marginTop:2,zIndex:2,whiteSpace:'nowrap',fontSize:11,fontWeight:900,fontStyle:'italic',lineHeight:1,padding:'2px 6px',borderRadius:9999,background:'rgba(2,6,23,.88)',boxShadow:'0 0 10px currentColor',textShadow:'0 0 6px currentColor',opacity:0,pointerEvents:'none'}}/></>}</div><div className="min-w-0 landscape:min-w-0"><div className="flex items-center gap-0.5 landscape:hidden"><div data-rhythm-rank-gauge className="relative h-1.5 w-14 overflow-hidden rounded-full border border-white/25 bg-slate-950/80"><i aria-hidden="true" className="absolute inset-y-0 left-0 rounded-full bg-gradient-to-r from-cyan-300 to-fuchsia-300" style={{width:`${rhythmRankProgress(score)}%`}}/></div><b data-rhythm-rank-next className="shrink-0 text-[9px] font-black leading-none text-slate-300">{rankNextLabel}</b></div>{/* スコアは100万点を超えると、320幅の左上(約74px)に「1,050,000」がぎりぎりなので少し小さく(2026-10-29)。このコメントを style の中に書くと、横向きHUDの検査が読み取れなくなる */}<b data-rhythm-score className="mt-0.5 block font-black leading-none tabular-nums landscape:mt-0" style={{fontSize:score>=1000000?'min(18px,4cqw)':'min(18px,4.6cqw)',textShadow:'0 1px 6px rgba(2,6,23,.96)'}}>{score.toLocaleString()}</b><small className="mt-0.5 block text-[9px] font-bold leading-none text-slate-300 landscape:hidden" style={{textShadow:'0 1px 4px rgba(2,6,23,.92)'}}>BEST {Number(bestScore||0).toLocaleString()}</small></div></div>;};
+  return <div className="flex items-center gap-1.5"><div ref={rankBadgeRef} data-rhythm-rank-badge className={`relative flex h-9 w-9 shrink-0 items-center justify-center rounded-full border-2 border-current bg-slate-950/85 landscape:h-8 landscape:w-8 ${RHYTHM_RANK_COLORS[rank]}`} style={{boxShadow:'0 2px 0 rgba(2,6,23,.9)'}}><b data-rhythm-rank className="text-base font-black leading-none">{rank}</b>{rankFx&&<><i ref={rankRingRef} data-rhythm-rank-ring aria-hidden="true" style={{position:'absolute',inset:-3,borderRadius:'9999px',border:'2px solid currentColor',boxShadow:'0 0 12px currentColor',opacity:0,pointerEvents:'none'}}/><b ref={rankPopRef} data-rhythm-rank-pop aria-hidden="true" style={{position:'absolute',left:-2,top:'100%',marginTop:2,zIndex:2,whiteSpace:'nowrap',fontSize:11,fontWeight:900,fontStyle:'italic',lineHeight:1,padding:'2px 6px',borderRadius:9999,background:'rgba(2,6,23,.88)',boxShadow:'0 0 10px currentColor',textShadow:'0 0 6px currentColor',opacity:0,pointerEvents:'none'}}/></>}</div>{/* 点数は100万点を超えると、320幅の左上に「1,050,000」がぎりぎりなので少し小さく(2026-10-29)。このコメントを style の中に書くと、横向きHUDの検査が読み取れなくなる */}<b ref={setScoreRef} data-rhythm-score className="block min-w-0 font-black leading-none tabular-nums" style={{fontSize:rhythmHudScoreSize(big),letterSpacing:'.01em',textShadow:'0 2px 0 rgba(2,6,23,.9)'}}/></div>;};
 // フルコンボ・オールマーベラスが続いているか(comboStatus)。AM=ここまで全部MARVELOUS / FC=ここまでBAD・MISSなし / 空=切れた。アシストモードでは出さない
 // 2026-11-28 台帳 r1128-071(社長「質を下げずに軽く」): コンボの数は押すたびに変わるので、部品を描き直さずに文字だけ直接書く。
 // React が描き直すのは、出す・出さない(0 になった)・段(tier)・FC/AM の印が変わったときだけ。出来上がる画面の中身は前と同じ
-const RhythmHudCombo=({hud,settings,assistOn,comboPosition,isLandscape,comboRef,comboRingRef})=>{const comboOn=useRhythmHudPick(hud,h=>h.combo>0),comboTier=useRhythmHudPick(hud,h=>h.combo>0?rhythmComboTier(h.combo):0),countsState=useRhythmHudPick(hud,h=>rhythmHudCountsState(h.counts));
+const RhythmHudCombo=({hud,settings,assistOn,comboPosition,isLandscape,comboRef,comboRingRef,stageOk=false})=>{const comboOn=useRhythmHudPick(hud,h=>h.combo>0),comboTier=useRhythmHudPick(hud,h=>h.combo>0?rhythmComboTier(h.combo):0),countsState=useRhythmHudPick(hud,h=>rhythmHudCountsState(h.counts));
   const numRef=useRef(null);
-  const writeNum=useCallback(()=>{const el=numRef.current;if(!el)return;const text=String(hud.get().combo);if(el._mhText!==text){rhythmHudSetText(el,text);el._mhText=text;}},[hud]);
-  const setNumRef=useCallback(el=>{numRef.current=el;if(typeof comboRef==='function')comboRef(el);else if(comboRef)comboRef.current=el;if(el)writeNum();},[comboRef,writeNum]);
+  // 板で描いているとき(RHYTHM_STAGE_HUD・2026-12-06 案B)は、同じ桁数の透明な字だけを置き(箱の大きさ・COMBO の字の位置を前と同じにするため)、桁が変わったときだけ書く
+  const writeNum=useCallback(()=>{const el=numRef.current;if(!el)return;const v=Number(hud.get().combo)||0,stage=stageOk&&RHYTHM_STAGE_HUD.active;
+    if(el._mhStage!==stage){if(stage)el.setAttribute('data-stage-hud','1');else el.removeAttribute('data-stage-hud');el._mhStage=stage;}
+    const text=stage?(v>0?'0'.repeat(String(v).length):''):String(v);if(el._mhText!==text){rhythmHudSetText(el,text);el._mhText=text;}
+    if(stage)RHYTHM_STAGE_HUD.combo(el,v,v>0?rhythmComboTier(v):0);},[hud,stageOk]);
+  const setNumRef=useCallback(el=>{numRef.current=el;if(typeof comboRef==='function')comboRef(el);else if(comboRef)comboRef.current=el;if(el)writeNum();else if(stageOk&&RHYTHM_STAGE_HUD.active)RHYTHM_STAGE_HUD.combo(null,0,0);},[comboRef,writeNum,stageOk]);
   React.useLayoutEffect(()=>hud.subscribe(writeNum),[hud,writeNum]);
-  React.useLayoutEffect(()=>{writeNum();});
+  React.useLayoutEffect(()=>{writeNum();if(stageOk)RHYTHM_STAGE_HUD.dirty();});
   if(settings.comboDisplay===false||!comboOn)return null;
   const comboStatus=settings.comboStatusDisplay===false||assistOn||!countsState||countsState==='broken'?'':countsState;
   return <div data-rhythm-combo-box data-combo-status={comboStatus} data-combo-tier={String(comboTier)} data-combo-pos={comboPosition} data-combo-wide={isLandscape?'1':''} aria-hidden="true" style={{'--mh-combo-opacity':rhythmFiniteInRange(settings.comboOpacity,RHYTHM_COMBO_OPACITY_MIN,RHYTHM_COMBO_OPACITY_MAX,100)/100}} className="pointer-events-none absolute z-[2] text-center"><b ref={setNumRef} data-rhythm-combo data-combo-tier={String(comboTier)} className="block font-black leading-none tabular-nums text-white" style={{'--mh-combo-scale':rhythmComboTierScale(comboTier),'--mh-combo-size':rhythmFiniteInRange(settings.comboSize,RHYTHM_COMBO_SIZE_MIN,RHYTHM_COMBO_SIZE_MAX,100)/100}}/>{settings.comboMilestoneFx===true&&<i ref={comboRingRef} data-rhythm-combo-ring aria-hidden="true"/>}<span data-rhythm-combo-label className="mt-1 block font-black leading-none tracking-[0.36em]">COMBO</span>{comboStatus&&<span data-rhythm-combo-status-mark={comboStatus} className="block font-black leading-none">{comboStatus==='AM'?'ALL MARVELOUS':'FULL COMBO'}</span>}</div>;};
 // ライフの数字とバー。演奏画面全体が知る必要があるのはライフの状態(rhythmLifeState)だけなので、数字はここだけが作り直す
 // 帯の長さは幅(width)ではなく、幅いっぱいの帯を右から切り抜いて(clip-path)出す(2026-10-13 社長報告「モンスターノーツのかくつき」・「元気」でライフが増えるとき)。
 // 幅を140msかけて動かすと、そのあいだ毎コマ画面の並べ直し(レイアウト)が起きる。切り抜きなら塗り直しだけで済む。
-// 色の段(グラデーション)は見えている長さに合わせて引く(background-size)ので、長さ・色・時間140ms・丸い端は前と同じ。MISS で減るときも同じ帯
+// 色は段ごとの単色(半分より上=青緑・4分の1より上=黄・それ以下=赤。2026-12-06 案B でグラデーションをやめた)。10等分の目盛りは index.html の帯の ::after。MISS で減るときも同じ帯
 const RhythmHudLife=({hud,settings,isLandscape,lifeBoxRef,lifeDamageRef})=>{const life=useRhythmHudPick(hud,h=>h.life);
   const lifeRatio=rhythmLifeRatio(life),lifeState=rhythmLifeState(life);
-  return <div ref={lifeBoxRef} data-rhythm-life data-life-state={lifeState} data-life-wide={isLandscape?'1':''} style={{'--mh-life-scale':rhythmFiniteInRange(settings.lifeDisplaySize,RHYTHM_LIFE_SIZE_MIN,RHYTHM_LIFE_SIZE_MAX,150)/100}} className="relative flex flex-nowrap items-center justify-end gap-x-1"><span aria-hidden="true" data-rhythm-life-heart className="leading-none text-rose-400" style={{textShadow:'0 1px 4px rgba(2,6,23,.92)'}}>{lifeState==='down'?'💔':'♥'}</span>{/* ★太さ・幅は「小さい端末(320px)でも台形の外の空きへ収まる」ところで止めてある。
+  return <div ref={lifeBoxRef} data-rhythm-life data-life-state={lifeState} data-life-wide={isLandscape?'1':''} style={{'--mh-life-scale':rhythmFiniteInRange(settings.lifeDisplaySize,RHYTHM_LIFE_SIZE_MIN,RHYTHM_LIFE_SIZE_MAX,150)/100}} className="relative flex flex-nowrap items-center justify-end gap-x-1"><span aria-hidden="true" data-rhythm-life-heart className="leading-none text-rose-400" style={{textShadow:'0 1px 0 rgba(2,6,23,.92)'}}>{lifeState==='down'?'💔':'♥'}</span>{/* ★太さ・幅は「小さい端末(320px)でも台形の外の空きへ収まる」ところで止めてある。
         これ以上太く・広くすると tools/mode/rhythm-hud-wedge-check.js が落ちる。
-        気づきやすさは大きさではなく、色・点滅・ひび割れ・減った量の数字で出す */}<div data-rhythm-life-track className="relative rounded-full border bg-slate-950/80"><i data-rhythm-life-bar aria-hidden="true" className="absolute inset-y-0 left-0 rounded-full" style={{width:'100%',backgroundImage:lifeRatio>.5?'linear-gradient(90deg,#34d399,#22d3ee)':lifeRatio>.25?'linear-gradient(90deg,#fbbf24,#fb923c)':'linear-gradient(90deg,#fb7185,#ef4444)',backgroundSize:`${(lifeRatio*100).toFixed(1)}% 100%`,backgroundRepeat:'no-repeat',clipPath:`inset(0 ${(100-lifeRatio*100).toFixed(1)}% 0 0 round 999px)`,transition:settings.lightweightMode?'none':'clip-path 140ms linear,background-size 140ms linear'}}/></div><b data-rhythm-life-value className="font-black leading-none tabular-nums text-slate-200" style={{textShadow:'0 1px 4px rgba(2,6,23,.92)'}}>{lifeState==='down'?'DOWN':life}</b>{/* 減った量(「-50」)を、減ったその場に一瞬だけ出す。中身はapplyJudgmentが直接書く */}<b ref={lifeDamageRef} data-rhythm-life-damage aria-hidden="true" className="pointer-events-none absolute right-0 top-full mt-0.5 text-[11px] font-black leading-none tabular-nums"/></div>;};
+        気づきやすさは大きさではなく、色・点滅・ひび割れ・減った量の数字で出す */}<div data-rhythm-life-track className="relative rounded-full border bg-slate-950/80"><i data-rhythm-life-bar aria-hidden="true" className="absolute inset-y-0 left-0 rounded-full" style={{width:'100%',backgroundColor:lifeRatio>.5?'#2dd4bf':lifeRatio>.25?'#fbbf24':'#f43f5e',clipPath:`inset(0 ${(100-lifeRatio*100).toFixed(1)}% 0 0 round 999px)`,transition:settings.lightweightMode?'none':'clip-path 140ms linear'}}/></div><b data-rhythm-life-value className="font-black leading-none tabular-nums text-slate-200" style={{textShadow:'0 2px 0 rgba(2,6,23,.9)'}}>{lifeState==='down'?'DOWN':life}</b>{/* 減った量(「-50」)を、減ったその場に一瞬だけ出す。中身はapplyJudgmentが直接書く */}<b ref={lifeDamageRef} data-rhythm-life-damage aria-hidden="true" className="pointer-events-none absolute right-0 top-full mt-0.5 text-[11px] font-black leading-none tabular-nums"/></div>;};
 // 判定の文字と FAST/SLOW(2026-11-28 台帳 r1128-071・社長「質を下げずに軽く」)。押すたびに変わるので、部品を描き直さずに直接書く。
 // React は要素を1回作るだけで、文字・印(data-judgment など)・FAST/SLOW の色の名前には触らない(触る所を分けて、食い違いを起こさない)。
 // 書く中身は前と同じ式(出来上がる画面の中身は同じ)。設定や状態(読み込み中など)が変わって React が描き直したあとも、同じ式で書き直す
@@ -28575,22 +28981,36 @@ const RhythmHudLife=({hud,settings,isLandscape,lifeBoxRef,lifeDamageRef})=>{cons
 // 空のときは React と同じく文字の要素を置かない
 const rhythmHudSetText=(el,text)=>{const t=String(text??'');const n=el.firstChild;if(!t){if(n)el.textContent='';return;}if(n&&n.nodeType===3&&!n.nextSibling){if(n.data!==t)n.data=t;return;}el.textContent=t;};
 const rhythmHudJudgmentFastSlowClass=(settings,fastSlow)=>`mt-1 block min-h-[16px] text-xs font-black tracking-[0.24em] ${!settings.fastSlowDisplay?'text-transparent':fastSlow==='FAST'?'text-cyan-300':fastSlow==='SLOW'?'text-fuchsia-300':'text-transparent'}`;
-const RhythmHudJudgment=({hud,settings,status,haloKeys,timingDisplay,judgmentTextRef,sky=false})=>{
-  const textRef=useRef(null),smallRef=useRef(null),propsRef=useRef(null);propsRef.current={settings,status,haloKeys,timingDisplay,sky};
+// stageOk … 板(RHYTHM_STAGE_HUD)で描いてよい部品か。演奏画面の判定の字だけ(マルチの観戦の札は今までどおり DOM)
+const RhythmHudJudgment=({hud,settings,status,haloKeys,timingDisplay,judgmentTextRef,sky=false,stageOk=false})=>{
+  const textRef=useRef(null),smallRef=useRef(null),propsRef=useRef(null);propsRef.current={settings,status,haloKeys,timingDisplay,sky,stageOk};
   const write=useCallback(()=>{const el=textRef.current,sm=smallRef.current,p=propsRef.current;if(!el||!sm||!p)return;const h=hud.get(),{settings,status,haloKeys,timingDisplay}=p;
     const last=p.sky?h.skyLast:h.last,lastPrecise=p.sky?h.skyLastPrecise:h.lastPrecise,fastSlow=p.sky?h.skyFastSlow:h.fastSlow,lastDeltaMs=p.sky?h.skyDeltaMs:h.lastDeltaMs;
     const judgment=last||'',precise=lastPrecise?'1':'',halo=haloKeys&&settings.judgmentTextDisplay&&last&&status!=='error'&&status!=='loading'&&haloKeys.has(`${last}|${lastPrecise?'1':''}`)?'1':null;
     const text=status==='error'?'音源を再生できません':status==='loading'?'LOADING…':settings.judgmentTextDisplay?last:'';
     const smallClass=rhythmHudJudgmentFastSlowClass(settings,fastSlow),smallText=settings.fastSlowDisplay?(fastSlow?(timingDisplay!=='STANDARD'&&typeof lastDeltaMs==='number'?`${fastSlow} ${Math.round(Math.abs(lastDeltaMs))}ms`:fastSlow):'—'):'—';
+    // 板で描いているとき(RHYTHM_STAGE_HUD・2026-12-06 案B)は、字も印も DOM へ書かない。置き場所を測るため、FAST/SLOW の行は透明な「—」のまま置いておく
+    const stage=p.stageOk&&RHYTHM_STAGE_HUD.active&&status!=='error'&&status!=='loading';
+    if(el._mhStage!==stage){if(stage)el.setAttribute('data-stage-hud','1');else el.removeAttribute('data-stage-hud');el._mhStage=stage;}
+    if(stage){
+      if(el._mhJudgment!==''){el.setAttribute('data-judgment','');el._mhJudgment='';}
+      if(el._mhPrecise!==''){el.setAttribute('data-judgment-precise','');el._mhPrecise='';}
+      if(el._mhHalo!==null){el.removeAttribute('data-halo');el._mhHalo=null;}
+      if(el._mhText!==''){rhythmHudSetText(el,'');el._mhText='';}
+      const still=rhythmHudJudgmentFastSlowClass(settings,'');if(sm._mhClass!==still){sm.className=still;sm._mhClass=still;}
+      if(sm._mhText!=='—'){rhythmHudSetText(sm,'—');sm._mhText='—';}
+      RHYTHM_STAGE_HUD.judgment(el,p.sky,settings.judgmentTextDisplay?judgment:'',precise,settings.fastSlowDisplay&&fastSlow?smallText:'',fastSlow);
+      return;
+    }
     if(el._mhJudgment!==judgment){el.setAttribute('data-judgment',judgment);el._mhJudgment=judgment;}
     if(el._mhPrecise!==precise){el.setAttribute('data-judgment-precise',precise);el._mhPrecise=precise;}
     if(el._mhHalo!==halo){if(halo)el.setAttribute('data-halo',halo);else el.removeAttribute('data-halo');el._mhHalo=halo;}
     if(el._mhText!==text){rhythmHudSetText(el,text);el._mhText=text;}
     if(sm._mhClass!==smallClass){sm.className=smallClass;sm._mhClass=smallClass;}
     if(sm._mhText!==smallText){rhythmHudSetText(sm,smallText);sm._mhText=smallText;}},[hud]);
-  const setTextRef=useCallback(el=>{textRef.current=el;if(typeof judgmentTextRef==='function')judgmentTextRef(el);else if(judgmentTextRef)judgmentTextRef.current=el;},[judgmentTextRef]);
+  const setTextRef=useCallback(el=>{textRef.current=el;if(typeof judgmentTextRef==='function')judgmentTextRef(el);else if(judgmentTextRef)judgmentTextRef.current=el;if(!el&&stageOk)RHYTHM_STAGE_HUD.judgment(null,sky,'','','','');},[judgmentTextRef,sky,stageOk]);
   React.useLayoutEffect(()=>hud.subscribe(write),[hud,write]);
-  React.useLayoutEffect(()=>{write();});
+  React.useLayoutEffect(()=>{write();if(stageOk)RHYTHM_STAGE_HUD.dirty();});
   return <><b ref={setTextRef} data-rhythm-judgment-text className="block text-[26px] font-black leading-none tracking-wide text-white"/><small ref={smallRef}/></>;};
 // 演出の自動調整で下げた段。アプリを開いているあいだだけ覚えておき、次の曲もこの段から始める(保存はしない)
 // ★オプションで見た目の設定を保存し直したら0へ戻す(rhythmResetAutoEffect)。戻さないと、「全部のせ」を選び直しても
@@ -29569,8 +29989,25 @@ const RhythmTapTest=({song,difficulty,settings:settingsIn,bestRecord,monsterEntr
   // 自前で画面を回しているあいだも「横向き」として扱う(端末は縦のままなので
   // matchMedia だけでは縦と答える)。orientationIsLandscape がその両方を見ている。
   const [isLandscape,setIsLandscape]=useState(()=>orientationIsLandscape());
+  // 判定の字・FAST/SLOW・コンボの数を板へ描く(30-rhythm-stage-canvas.jsx の RHYTHM_STAGE_HUD・2026-12-06 案B・台帳 r1205-070 追記3)。
+  // 板の描き方が入のときだけ。字の絵は、見た目に効く設定が変わるたびに焼き直す(焼いているあいだ・焼けなかったときは前の描き方=DOM)。
+  // stageHudOn … 板で描いているか。変わったら判定の字・コンボの部品が描き直され、DOM へ書く・書かないが切り替わる
+  const [stageHudOn,setStageHudOn]=useState(false);
+  const stageHudKey=stageCanvas?JSON.stringify([settings.effectAmount,settings.lightweightMode===true,settings.judgmentFx===true,rhythmFxAttrs(settings),comboPosition,settings.comboSize,settings.comboOpacity,isLandscape,renderQualityStill,!!skyChart]):'';
+  useEffect(()=>{
+    if(!stageHudKey)return undefined;
+    let cancelled=false;setStageHudOn(false);
+    const text=judgmentTextRef.current,area=playAreaRef.current;
+    if(!text||!area||!text.parentElement)return undefined;
+    const fx=settings,light=fx.lightweightMode===true||fx.effectAmount==='MINIMAL',onFast={...fx,fastSlowDisplay:true};
+    RHYTHM_STAGE_HUD.prepare({area,display:text.parentElement,judgmentClass:text.className,smallClassFast:rhythmHudJudgmentFastSlowClass(onFast,'FAST'),smallClassSlow:rhythmHudJudgmentFastSlowClass(onFast,'SLOW'),
+      judgePops:!light||rhythmFxPick(fx,'judgeFlow')==='ON',comboPops:!light||rhythmFxPick(fx,'comboBounce')==='ON',
+      combo:{pos:comboPosition,wide:isLandscape,size:rhythmFiniteInRange(fx.comboSize,RHYTHM_COMBO_SIZE_MIN,RHYTHM_COMBO_SIZE_MAX,100)/100,opacity:rhythmFiniteInRange(fx.comboOpacity,RHYTHM_COMBO_OPACITY_MIN,RHYTHM_COMBO_OPACITY_MAX,100)/100,scaleOf:rhythmComboTierScale},
+      dpr:noteCanvasMaxDprRef.current||2,lost:()=>{if(!cancelled)setStageHudOn(false);}})
+      .then(ok=>{if(!cancelled&&ok)setStageHudOn(true);}).catch(()=>{});
+    return()=>{cancelled=true;RHYTHM_STAGE_HUD.stop();};
+  },[stageHudKey]);
   // 縦持ちで曲名(版の名前を含む)が長い曲は、上の帯の曲名を字を小さくして5行まで出す(3行では「short ver.」が「short…」で切れていた。320幅は4行でも足りない・2026-10-27)
-  const hudSongLong=!isLandscape&&rhythmSongFullName(song).length>30;
   useEffect(()=>{
     if(typeof window==='undefined'||typeof window.matchMedia!=='function')return;
     const mql=window.matchMedia('(orientation: landscape)');
@@ -29941,14 +30378,14 @@ if(judgment!=='MISS'){
     // 判定文字を一度だけ弾ませる
     const skyHit=rhythmNoteIsSky(note);
     const judgmentText=skyHit?skyJudgmentTextRef.current:judgmentTextRef.current;
-    if(judgmentText)restarts.push({el:judgmentText,attr:'rhythmJudgmentPop'});
+    if(RHYTHM_STAGE_HUD.active)RHYTHM_STAGE_HUD.pop(skyHit);else if(judgmentText)restarts.push({el:judgmentText,attr:'rhythmJudgmentPop'});
     // 判定の演出(オプション「判定の演出」)。GREAT 以上のとき、文字の後ろで光をはじけさせる。
     // 色の印は React を通さずここで直接付ける(弾ませ直すのと同じ瞬間にそろえるため)
     const burst=skyHit?skyJudgmentBurstRef.current:judgmentBurstRef.current;
     if(burst&&settingsLiveRef.current.judgmentFx===true&&(judgment==='GREAT'||judgment==='EXCELLENT'||judgment==='MARVELOUS')){burst.dataset.judgment=judgment;burst.dataset.judgmentPrecise=preciseHit?'1':'';restarts.push({el:burst,attr:'rhythmBurst'});}
     // コンボ数も1つ増えるたびに弾ませる(プロセカのように数字が跳ねる)
     const comboText=comboRef.current;
-    if(comboText)restarts.push({el:comboText,attr:'rhythmComboPop'});
+    if(RHYTHM_STAGE_HUD.active)RHYTHM_STAGE_HUD.comboPop();else if(comboText)restarts.push({el:comboText,attr:'rhythmComboPop'});
     // ここで1回だけレイアウトを読む。集めた印をまとめて付け直す
     rhythmRestartAnimations(restarts);
   }else{
@@ -29965,8 +30402,8 @@ if(judgment!=='MISS'){
     const hitEffect=rhythmSpawnHitEffect(area,{centerRatio:span.center,widthRatio:span.width,judgment,monster:false,precise:preciseHit,defer:true,flick:flickHit,finish:rhythmNoteHasBody(note),sky:rhythmNoteSkyHeight(note)>0});
     if(hitEffect)extra.push(hitEffect);}
     if(monsterHit&&screenFlashRef.current&&rhythmFxPick(settings,'flash')==='ON')extra.push({el:screenFlashRef.current,attr:'rhythmFlash'});
-    if(rhythmFxPick(settings,'judgeFlow')==='ON'){const text=rhythmNoteIsSky(note)?skyJudgmentTextRef.current:judgmentTextRef.current;if(text)extra.push({el:text,attr:'rhythmJudgmentPop'});}
-    if(rhythmFxPick(settings,'comboBounce')==='ON'&&comboRef.current)extra.push({el:comboRef.current,attr:'rhythmComboPop'});
+    if(rhythmFxPick(settings,'judgeFlow')==='ON'){if(RHYTHM_STAGE_HUD.active)RHYTHM_STAGE_HUD.pop(rhythmNoteIsSky(note));else{const text=rhythmNoteIsSky(note)?skyJudgmentTextRef.current:judgmentTextRef.current;if(text)extra.push({el:text,attr:'rhythmJudgmentPop'});}}
+    if(rhythmFxPick(settings,'comboBounce')==='ON'){if(RHYTHM_STAGE_HUD.active)RHYTHM_STAGE_HUD.comboPop();else if(comboRef.current)extra.push({el:comboRef.current,attr:'rhythmComboPop'});}
     if(extra.length)rhythmRestartAnimations(extra);
   }
 }
@@ -30303,6 +30740,7 @@ const placeable=!!travel&&travel.ready!==false;
 const canvasReady=canvasNotes&&placeable&&RHYTHM_CANVAS_RENDERER.begin(travel.rect,{nowMs:frameNowMs,effect:settings.effectAmount,lightweight:settings.lightweightMode,maxDpr:noteCanvasMaxDprRef.current,sizeScale:settings.noteSize/100,bloom:settingsLiveRef.current.noteBloom===true,motion:settingsLiveRef.current.noteMotionFx===true,...rhythmFxRenderOptions(settings,settingsLiveRef.current)});
 // 試作「動く物を1枚の板へ描く」: 地上の押した光を、ノーツより先に同じ板へ描く(既定は切)
 if(canvasReady&&RHYTHM_STAGE_CANVAS.on)RHYTHM_STAGE_CANVAS.draw(frameNowMs,{glow:settings.laneGlow==='NONE'?0:settings.laneGlow==='LOW'?.35:1,lightweight:settings.lightweightMode===true,traceMask:holdTraceRef.current.g});
+if(canvasReady&&RHYTHM_STAGE_HUD.active)RHYTHM_STAGE_HUD.draw(frameNowMs,'under',travel.rect);
 // 空中のある譜面では、空中のノーツをこのフレームの最後(地上のノーツと、その上に重ね直す空中の面と線のあと)に回す(r1119-165)
 const skyCover=canvasReady?skyCoverRef.current:null,skyDefer=skyDeferRef.current;skyDefer.length=0;
 // 叩いたときの光(WebGL のときだけ canvas で描く)。光の層はノーツの下なので、ノーツより先に描く
@@ -30484,11 +30922,13 @@ for(let i=0;i<heldNotes.length;i++){const note=heldNotes[i],ticks=Number(note._r
   if(area&&RHYTHM_CANVAS_RENDERER.hitsFor(area)){const at=run.audio?.songTimeMs?.()??note.timeMs,lineY=RHYTHM_JUDGMENT_LINE_Y.ratio,span=slide?rhythmProjectSlideSpan(rhythmSlideExpectedLane(note,at),note,lineY,at):rhythmNoteVisualSpan(note,note.lane,lineY,at);
     RHYTHM_CANVAS_RENDERER.pushTick({center:span.center,width:span.width,color:slide?'#f0abfc':'#67e8f9',sky:rhythmNoteSkyHeight(note)>0});}
   const combo=comboRef.current;
-  if(combo&&typeof combo.animate==='function'){try{combo._rhythmTickAnim?.cancel?.();combo._rhythmTickAnim=combo.animate(weak?[{transform:'scale(1)'},{transform:'scale(1.12)',offset:.25},{transform:'scale(1)'}]:[{transform:'scale(1)',filter:'brightness(1)'},{transform:'scale(1.28)',filter:`brightness(1.9) drop-shadow(0 0 10px ${slide?'#f0abfc':'#67e8f9'})`,offset:.22},{transform:'scale(1)',filter:'brightness(1)'}],{duration:weak?160:240,easing:'ease-out'});}catch(_){}}
+  if(RHYTHM_STAGE_HUD.active)RHYTHM_STAGE_HUD.tick(weak);
+  else if(combo&&typeof combo.animate==='function'){try{combo._rhythmTickAnim?.cancel?.();combo._rhythmTickAnim=combo.animate(weak?[{transform:'scale(1)'},{transform:'scale(1.12)',offset:.25},{transform:'scale(1)'}]:[{transform:'scale(1)',filter:'brightness(1)'},{transform:'scale(1.28)',filter:`brightness(1.9) drop-shadow(0 0 10px ${slide?'#f0abfc':'#67e8f9'})`,offset:.22},{transform:'scale(1)',filter:'brightness(1)'}],{duration:weak?160:240,easing:'ease-out'});}catch(_){}}
 }
 run.notesReady=true;
 // 地上のノーツ → 空中の面と線(地上のノーツの上にだけ・地上を少し暗く) → 空中のノーツ(r1119-165)
 if(skyCover){RHYTHM_CANVAS_RENDERER.drawSkyCover(skyCover);for(let i=0;i<skyDefer.length;i++)paintCanvasNote(skyDefer[i]);skyDefer.length=0;}
+if(canvasReady&&RHYTHM_STAGE_HUD.active)RHYTHM_STAGE_HUD.draw(frameNowMs,'over',travel.rect);
 if(canvasNotes)RHYTHM_CANVAS_RENDERER.end();
 RHYTHM_PERF.notes(perfScanned,perfDrawn,scanFrom,run.notesAscending);
 // 押せている帯が変わったときだけ、道の光を付け直す(毎フレームは作り直さない)
@@ -31389,10 +31829,10 @@ current.missingHeld?.delete(inputKey);current.activeTouchInputs.delete(inputKey)
     {!isLandscape&&introHint&&<small data-rhythm-song-intro-wait={songIntro.skipped?'':undefined} style={{display:'block',marginTop:'10px',fontSize:'10px',fontWeight:700,color:songIntro.skipped?'#a5f3fc':'#94a3b8'}}>{introHint}</small>}
   </div>
 </div>;})()}{/* 上の帯は切り欠き(ノッチ・ダイナミックアイランド)の余白の内側へ置く(2026-11-29 API総点検 AT-2611E-006: 曲えらびは下げているのに、
-    演奏中の G・スコア・ライフ・一時停止は縦 y=10・横 x=12 のままで切り欠きに隠れていた)。absolute は親の padding を無視するので、ここで足す。🔄横では --mh-sa-* が0 */}<header data-rhythm-hud className="pointer-events-none absolute inset-x-0 top-0 z-30 flex items-start justify-between gap-2 px-3 pt-1.5" style={{paddingTop:'calc(0.375rem + var(--mh-sa-top, 0px))',paddingLeft:'calc(0.75rem + var(--mh-sa-left, 0px))',paddingRight:'calc(0.75rem + var(--mh-sa-right, 0px))'}}><div ref={hudLeftRef} data-rhythm-hud-left className="min-w-0 max-w-[35cqw] text-left landscape:max-w-[28cqw]" style={listenLook?(isLandscape?{maxWidth:'38cqw',width:'38cqw'}:{maxWidth:'calc(100cqw - 84px)',width:'calc(100cqw - 84px)'}):undefined}><div className="landscape:flex landscape:items-center landscape:gap-2"><RhythmHudScore hud={hudRef.current} maxScore={difficulty.maxScore} bestScore={bestRecord?.bestScore} rankFx={!settings.lightweightMode&&settings.effectAmount!=='MINIMAL'}/><div className="mt-1.5 flex max-w-[34cqw] flex-wrap items-center gap-1 landscape:mt-0 landscape:min-w-0 landscape:shrink"><span className={`shrink-0 rounded ${difficulty.id==='HELL'?'bg-red-900/90 text-red-200 ring-1 ring-red-500/70':'bg-fuchsia-700/85'} px-1.5 py-0.5 text-[9px] font-black leading-none`}>{difficulty.id}</span><small data-rhythm-mode-label className="text-[9px] font-bold leading-none tracking-[0.14em] text-cyan-300 landscape:hidden" style={{textShadow:'0 1px 4px rgba(2,6,23,.92)'}}>{calibrating?'タイミング合わせ':tutorial?'れんしゅう':debugPlay?debugChartLabel:`Lv.${chart.level}`}</small></div></div>{/* 曲名のとなり(レーンの外)に小さくジャケットを出す(2026-09-26・ユーザー指示「ジャケットは置くにもレーン外の曲名のあたりがいい」)。
-    絵が無い曲は出さない。動かないので毎フレームの仕事は増えない。縦向きは左上の表示が道にかからないよう、絵のぶん曲名の幅を縮める */}
-<div data-rhythm-hud-songline data-hud-song-dim={hudSongDim?'1':undefined} className="mt-1 flex items-center gap-1.5 landscape:mt-0.5 landscape:min-w-0">{hudArtSrc&&<img data-rhythm-hud-art src={hudArtSrc} alt="" aria-hidden="true" decoding="async" draggable={false} className={listenLook?"h-16 w-16 shrink-0 rounded-lg border border-white/30 object-cover landscape:h-14 landscape:w-14":"h-7 w-7 shrink-0 rounded-md border border-white/25 object-cover landscape:h-6 landscape:w-6"} style={{boxShadow:'0 1px 6px rgba(2,6,23,.8)'}}/>}{listenLook?<RhythmListenSongTitle song={song} difficulty={difficulty} isLandscape={isLandscape} mv={listenMv}/>:<div data-rhythm-hud-song className="min-w-0 max-w-[31cqw] text-[10px] font-black text-slate-100 landscape:max-w-none" style={{maxWidth:hudArtSrc&&!isLandscape?(listenLook?'calc(31cqw - 70px)':'calc(31cqw - 34px)'):undefined,display:'-webkit-box',WebkitLineClamp:isLandscape?'2':(hudSongLong?'5':'3'),WebkitBoxOrient:'vertical',overflow:'hidden',lineHeight:'1.25',textShadow:'0 1px 4px rgba(2,6,23,.92)',fontSize:hudSongLong?'9px':undefined}}>♪ {rhythmSongFullName(song)}</div>}</div></div><div data-rhythm-hud-right className="flex w-[33cqw] max-w-[33cqw] flex-col items-end gap-1.5">{/* ★縦持ちでも中身を右へそろえる(flex-col items-end)。ブロックのままだとポーズがライフの行の**左端**に並び、
-    ライフ表示を大きくして行が左へ伸びると、ポーズもいっしょにレーンの上へ出ていた(2026-09-24・ユーザーの実機の指摘) */}<div className="flex flex-col items-end landscape:flex-row landscape:items-center landscape:gap-2"><RhythmHudLife hud={hudRef.current} settings={settings} isLandscape={isLandscape} lifeBoxRef={lifeBoxRef} lifeDamageRef={lifeDamageRef}/><button data-rhythm-pause aria-label="ポーズ" className="pointer-events-auto mt-1 flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center rounded-full border border-white/20 bg-slate-900/90 text-2xl font-black text-white shadow-[0_0_12px_rgba(103,232,249,0.18)] landscape:mt-0" onClick={pause}>Ⅱ</button></div><b ref={abilityBadgeRef} data-rhythm-ability-badge hidden className="mt-1 block text-right text-[9px] font-black leading-none tracking-[0.06em] text-amber-200 landscape:inline-block landscape:mt-0.5" style={{textShadow:'0 1px 4px rgba(2,6,23,.92)'}}/></div></header>{listenMode?(listenBarHidden?<RhythmListenReveal onShow={()=>setListenBarHidden(false)} paused={view.status==='paused'}/>:<RhythmListenBar runRef={runRef} song={song} difficulty={difficulty} mv={listenMv} onSeek={listenSeek} onPause={pause} onClose={onExit} isLandscape={isLandscape} paused={view.status==='paused'} judgeOn={listenJudge} comboOn={listenCombo} onToggleJudge={toggleListenJudge} onToggleCombo={toggleListenCombo} onHide={()=>setListenBarHidden(true)}/>):lineAdjust&&<RhythmLineAdjustPanel adjust={lineAdjust} onBump={()=>setSkyLineTick(n=>n+1)} isLandscape={isLandscape}/>}{/* ===== 曲の進みぐあい・経過時間・自己ベスト比(2026-09-24) =====
+    演奏中の G・スコア・ライフ・一時停止は縦 y=10・横 x=12 のままで切り欠きに隠れていた)。absolute は親の padding を無視するので、ここで足す。🔄横では --mh-sa-* が0 */}<header data-rhythm-hud className="pointer-events-none absolute inset-x-0 top-0 z-30 flex items-start justify-between gap-2 px-3 pt-1.5" style={{paddingTop:'calc(0.375rem + var(--mh-sa-top, 0px))',paddingLeft:'calc(0.75rem + var(--mh-sa-left, 0px))',paddingRight:'calc(0.75rem + var(--mh-sa-right, 0px))'}}><div ref={hudLeftRef} data-rhythm-hud-left className="min-w-0 max-w-[44cqw] text-left landscape:max-w-[30cqw]" style={listenLook?(isLandscape?{maxWidth:'38cqw',width:'38cqw'}:{maxWidth:'calc(100cqw - 84px)',width:'calc(100cqw - 84px)'}):undefined}><div><RhythmHudScore hud={hudRef.current} maxScore={difficulty.maxScore} bestScore={bestRecord?.bestScore} rankFx={!settings.lightweightMode&&settings.effectAmount!=='MINIMAL'}/>{/* 2段目: 難易度・Lv.・曲名(1行)。2026-12-06 案B(台帳 r1205-070 追記3)で、ジャケットと複数行の曲名をやめてここへまとめた(ジャケットは始まりの札で見せる)。
+    字は11px(見た目の決まりの下限10px より上)。曲名は1行で、入らない分は「…」。幅の上限 37cqw は、この高さの道の台形にかからない幅(rhythm-hud-wedge-check が測る)。横持ちも点数の下の段に置き、左上の幅いっぱい(30cqw)を曲名に使う(点数の横に並べると曲名が2文字まで縮んでいた・ミハリの指摘 2026-12-06)。設定「演奏中は曲名を薄くする」は曲名だけを薄くする。タイミング合わせ(決まった練習の曲)では曲名を出さない(横向きで案内の札に重なるため) */}{!listenLook&&<div data-rhythm-hud-row2 className="mt-1.5 flex min-w-0 max-w-[37cqw] flex-nowrap items-center gap-1 landscape:mt-1 landscape:max-w-none"><span className={`shrink-0 rounded ${difficulty.id==='HELL'?'bg-red-900/90 text-red-200 ring-1 ring-red-500/70':'bg-fuchsia-700/85'} px-1.5 py-0.5 text-[10px] font-black leading-none`}>{difficulty.id}</span><small data-rhythm-mode-label className={`shrink-0 text-[11px] font-black leading-none tracking-[0.04em] text-cyan-200 ${calibrating?'landscape:hidden':''}`} style={{textShadow:'0 1px 0 rgba(2,6,23,.95)'}}>{calibrating?'タイミング合わせ':tutorial?'れんしゅう':debugPlay?debugChartLabel:`Lv.${chart.level}`}</small>{!calibrating&&<span data-rhythm-hud-songline data-rhythm-hud-song data-hud-song-dim={hudSongDim?'1':undefined} className="min-w-0 truncate text-[11px] font-black leading-none text-slate-100" style={{textShadow:'0 1px 0 rgba(2,6,23,.95)'}}>{rhythmSongFullName(song)}</span>}</div>}</div>{/* 聞くだけの画面は、曲名のとなりに大きくジャケットを出す(2026-09-26・ユーザー指示「ジャケットは置くにもレーン外の曲名のあたりがいい」)。演奏中の左上からはジャケットを外した(2026-12-06 案B) */}
+{listenLook&&<div data-rhythm-hud-songline data-hud-song-dim={hudSongDim?'1':undefined} className="mt-1 flex items-center gap-1.5 landscape:mt-0.5 landscape:min-w-0">{hudArtSrc&&<img data-rhythm-hud-art src={hudArtSrc} alt="" aria-hidden="true" decoding="async" draggable={false} className="h-16 w-16 shrink-0 rounded-lg border border-white/30 object-cover landscape:h-14 landscape:w-14" style={{boxShadow:'0 1px 6px rgba(2,6,23,.8)'}}/>}<RhythmListenSongTitle song={song} difficulty={difficulty} isLandscape={isLandscape} mv={listenMv}/></div>}</div><div data-rhythm-hud-right className="flex w-[33cqw] max-w-[33cqw] flex-col items-end gap-1.5">{/* ★縦持ちでも中身を右へそろえる(flex-col items-end)。ブロックのままだとポーズがライフの行の**左端**に並び、
+    ライフ表示を大きくして行が左へ伸びると、ポーズもいっしょにレーンの上へ出ていた(2026-09-24・ユーザーの実機の指摘) */}<div className="flex flex-col items-end landscape:flex-row landscape:items-center landscape:gap-2"><RhythmHudLife hud={hudRef.current} settings={settings} isLandscape={isLandscape} lifeBoxRef={lifeBoxRef} lifeDamageRef={lifeDamageRef}/><button data-rhythm-pause aria-label="ポーズ" className="pointer-events-auto mt-1 flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center rounded-full border border-white/30 bg-slate-900/90 text-2xl font-black text-white shadow-[0_3px_0_rgba(2,6,23,0.95)] landscape:mt-0" onClick={pause}>Ⅱ</button></div><b ref={abilityBadgeRef} data-rhythm-ability-badge hidden className="mt-1 block text-right text-[9px] font-black leading-none tracking-[0.06em] text-amber-200 landscape:inline-block landscape:mt-0.5" style={{textShadow:'0 1px 4px rgba(2,6,23,.92)'}}/></div></header>{listenMode?(listenBarHidden?<RhythmListenReveal onShow={()=>setListenBarHidden(false)} paused={view.status==='paused'}/>:<RhythmListenBar runRef={runRef} song={song} difficulty={difficulty} mv={listenMv} onSeek={listenSeek} onPause={pause} onClose={onExit} isLandscape={isLandscape} paused={view.status==='paused'} judgeOn={listenJudge} comboOn={listenCombo} onToggleJudge={toggleListenJudge} onToggleCombo={toggleListenCombo} onHide={()=>setListenBarHidden(true)}/>):lineAdjust&&<RhythmLineAdjustPanel adjust={lineAdjust} onBump={()=>setSkyLineTick(n=>n+1)} isLandscape={isLandscape}/>}{/* ===== 曲の進みぐあい・経過時間・自己ベスト比(2026-09-24) =====
     ★レーン(台形)の右のふちに寄せて置く。音ゲーは目線がレーンに集まるので、レーンから遠いほど読みにくい
       (ユーザー指摘「残り時間がちょっと目に入りづらい / レーンより遠くなればなるほど目線的にきつくなる」)。
       それまではHUDの右の列の右はしにあり、「🔄 横」で回した横画面では画面のいちばん端まで離れていた。
@@ -31404,11 +31844,11 @@ current.missingHeld?.delete(inputKey);current.activeTouchInputs.delete(inputKey)
     ★HUDの検査(rhythm-hud-wedge-check)が写すのは <header> の中だけなので、ここは外に置いて自分で位置を決める。
       中身(時間・自己ベスト比)は毎フレームの処理と判定の処理が ref から直接書く */}
 <div data-rhythm-song-clock data-clock-wide={isLandscape?'1':''} data-clock-side={clockOnLeft?'left':'right'} aria-hidden="true" className="pointer-events-none absolute z-30 flex flex-col items-start gap-1" style={clockOnLeft?(clockPlace?{left:`${clockPlace.left}px`,top:`${clockPlace.top}px`,width:`${clockPlace.width}px`}:{left:'12px',top:'110px',width:'100px',visibility:'hidden'}):{left:'calc(64.5% + 4px)',top:'46px',width:'max-content'}}>
-  <div className="flex w-full min-w-0 items-center gap-1.5"><div className="relative h-[5px] w-12 min-w-0 shrink overflow-hidden rounded-full border border-white/25 bg-slate-950/80"><i ref={songProgressRef} className="absolute inset-y-0 left-0 w-full rounded-full bg-gradient-to-r from-cyan-300 to-fuchsia-400" style={{transform:'scaleX(0)',transformOrigin:'left center'}}/></div><b ref={songTimeRef} data-rhythm-song-time className="shrink-0 text-[11px] font-black leading-none tabular-nums text-white" style={{textShadow:'0 1px 3px rgba(2,6,23,1),0 0 6px rgba(2,6,23,.9)'}}>0:00</b></div>
+  <div className="flex w-full min-w-0 items-center gap-1.5"><div className="relative h-[5px] w-12 min-w-0 shrink overflow-hidden rounded-full border border-white/25 bg-slate-950/80"><i ref={songProgressRef} className="absolute inset-y-0 left-0 w-full rounded-full bg-gradient-to-r from-cyan-300 to-fuchsia-400" style={{transform:'scaleX(0)',transformOrigin:'left center'}}/></div><b ref={songTimeRef} data-rhythm-song-time className="shrink-0 text-[13px] font-black leading-none tabular-nums text-white" style={{textShadow:'0 2px 0 rgba(2,6,23,.95)'}}>0:00</b></div>
   {/* アシストモード・ミラー譜面で遊んでいることを、演奏中もひと目で分かるようにする */}
   {(assistOn||mirrorOn)&&<span data-rhythm-play-mode className="flex gap-1 text-[9px] font-black leading-none">{assistOn&&<span className="rounded bg-emerald-600/80 px-1 py-0.5 text-white">ASSIST</span>}{mirrorOn&&<span className="rounded bg-sky-600/80 px-1 py-0.5 text-white">MIRROR</span>}</span>}
   {/* ラッキーゲージ。満タンで抽選(ラッキーラッシュ)。中身は判定のたびに applyJudgment が書く */}
-  {luckOn&&<div data-rhythm-luck data-rush={luckyRush?'1':'0'} className="flex items-center gap-1"><span className="text-[10px] leading-none">🍀</span><div className="relative h-[4px] w-10 overflow-hidden rounded-full border border-white/20 bg-slate-950/80"><i ref={luckGaugeRef} data-rhythm-luck-gauge className="absolute inset-y-0 left-0 w-full rounded-full" style={{transform:'scaleX(0)',transformOrigin:'left center'}}/></div><b ref={luckPointsRef} data-rhythm-luck-points className="text-[9px] font-black leading-none tabular-nums text-lime-200" style={{textShadow:'0 1px 3px rgba(2,6,23,1)'}}>0pt</b></div>}
+  {luckOn&&<div data-rhythm-luck data-rush={luckyRush?'1':'0'} className="flex items-center gap-1"><span className="text-[10px] leading-none">🍀</span><div className="relative h-[4px] w-10 overflow-hidden rounded-full border border-white/20 bg-slate-950/80"><i ref={luckGaugeRef} data-rhythm-luck-gauge className="absolute inset-y-0 left-0 w-full rounded-full" style={{transform:'scaleX(0)',transformOrigin:'left center'}}/></div><b ref={luckPointsRef} data-rhythm-luck-points className="text-[11px] font-black leading-none tabular-nums text-lime-200" style={{textShadow:'0 1px 0 rgba(2,6,23,1)'}}>0pt</b></div>}
   {/* 自己ベスト比。中身と色は判定のたびに applyJudgment が書く(前の記録が無ければ出さない) */}
   <b ref={paceRef} data-rhythm-pace hidden className="max-w-full truncate text-[10px] font-black leading-none tabular-nums text-slate-200" style={{textShadow:'0 1px 3px rgba(2,6,23,1),0 0 6px rgba(2,6,23,.9)'}}/>
 </div>{/* ===== ライフ0(DOWN)の強調(2026-09-12・ユーザー指示) ===== */}
@@ -31454,7 +31894,7 @@ current.missingHeld?.delete(inputKey);current.activeTouchInputs.delete(inputKey)
       少し透かす。コンボが0のあいだは出さない。
     ★大きさの上限が無くなったので、段(comboTier)でしっかり大きくできる
       (HUDに居たころは台形にかかるので1.13倍までしか上げられなかった)。 */}
-<RhythmHudCombo hud={hudRef.current} settings={settings} assistOn={assistOn} comboPosition={comboPosition} isLandscape={isLandscape} comboRef={comboRef} comboRingRef={comboRingRef}/>{/* 判定ラインはTailwindのクラスを使わず、位置・高さ・色をすべてここへ直接書く。
+<RhythmHudCombo stageOk hud={hudRef.current} settings={settings} assistOn={assistOn} comboPosition={comboPosition} isLandscape={isLandscape} comboRef={comboRef} comboRingRef={comboRingRef}/>{/* 判定ラインはTailwindのクラスを使わず、位置・高さ・色をすべてここへ直接書く。
     Tailwindは外部CDNのJITが後からCSSを作るため、間に合わないあいだ
     bottom-[12%] も h-[3px] も bg-gradient-to-r も効かず、
     「高さ0・背景なし＝見えない線」になる。実機で「演奏を始めたときに
@@ -31489,10 +31929,10 @@ current.missingHeld?.delete(inputKey);current.activeTouchInputs.delete(inputKey)
       判定ラインで弾ける光の単色は data/rhythm-mode.js の RHYTHM_JUDGMENT_COLORS が正本で、
       文字のグラデーションにも必ずその色を含める(rhythm-hit-effect-check.js が突き合わせる)。
       ここが渡すのは「どの判定か」「ぴったりか」の2つだけ。
-      text-[26px] と text-white は、判定がまだ無いとき(LOADING…など)の見た目 */}{settings.judgmentFx===true&&<i ref={judgmentBurstRef} data-rhythm-judgment-burst aria-hidden="true"/>}<RhythmHudJudgment hud={hudRef.current} settings={settings} status={view.status} haloKeys={haloKeys} timingDisplay={timingDisplay} judgmentTextRef={judgmentTextRef}/>{/* ずれメーター。判定文字のすぐ上へ置く(文字の位置は動かさない)。判定ラインのすぐ上は叩く指で隠れるため。
+      text-[26px] と text-white は、判定がまだ無いとき(LOADING…など)の見た目 */}{settings.judgmentFx===true&&<i ref={judgmentBurstRef} data-rhythm-judgment-burst aria-hidden="true"/>}<RhythmHudJudgment stageOk hud={hudRef.current} settings={settings} status={view.status} haloKeys={haloKeys} timingDisplay={timingDisplay} judgmentTextRef={judgmentTextRef}/>{/* ずれメーター。判定文字のすぐ上へ置く(文字の位置は動かさない)。判定ラインのすぐ上は叩く指で隠れるため。
     帯の色は判定窓(MARVELOUS 金・EXCELLENT 紫・GREAT 赤・GOOD 緑・BAD 青)で、真ん中がぴったり */}
 {timingDisplay==='METER'&&<div data-rhythm-timing-meter aria-hidden="true" className="absolute bottom-full left-1/2 mb-1.5 h-[10px] w-[160px] -translate-x-1/2" style={{'--meter-mar':`${(55/185*50).toFixed(2)}%`,'--meter-exc':`${(100/185*50).toFixed(2)}%`,'--meter-gre':`${(150/185*50).toFixed(2)}%`,'--meter-goo':`${(170/185*50).toFixed(2)}%`}}><i data-rhythm-timing-meter-band/><i data-rhythm-timing-meter-center/>{Array.from({length:12},(_,i)=><i key={i} ref={el=>{meterTicksRef.current[i]=el;}} data-rhythm-timing-meter-tick style={{opacity:0}}/>)}</div>}</div>{/* 判定の文字(空中)。空中のノーツの判定だけを、地上と同じ出し方で空中の判定線の38px上に出す(RHYTHM_HELL_SKY_TEXT が below(既定)のときは、空中の線のすぐ下・来るノーツに重ならない)(地上と同時に叩いたら、それぞれの位置に1つずつ)。
-    空中の判定線は地上の判定線から、道の高さの RHYTHM_SKY_LIFT.ratio ぶん上(横 39%・縦は設定の 16/25/39%) */}{skyChart&&<div data-rhythm-sky-judgment-display className="pointer-events-none absolute left-1/2 z-10 w-[88%] -translate-x-1/2 text-center" style={{...rhythmJudgeScaleStyle(settings),bottom:`calc(var(--mh-judgment-line-bottom,12%) + ${(RHYTHM_SKY_LIFT.ratio*100).toFixed(2)}% ${RHYTHM_HELL_SKY_TEXT.id==='below'?'- 64px':'+ 38px'})`}}>{settings.judgmentFx===true&&<i ref={skyJudgmentBurstRef} data-rhythm-judgment-burst aria-hidden="true"/>}<RhythmHudJudgment sky hud={hudRef.current} settings={settings} status="sky" haloKeys={haloKeys} timingDisplay={timingDisplay} judgmentTextRef={skyJudgmentTextRef}/></div>}{/* 能力が出たら、どのマスモンの何が出たかを短時間だけ見せる(§3.5) */}
+    空中の判定線は地上の判定線から、道の高さの RHYTHM_SKY_LIFT.ratio ぶん上(横 39%・縦は設定の 16/25/39%) */}{skyChart&&<div data-rhythm-sky-judgment-display className="pointer-events-none absolute left-1/2 z-10 w-[88%] -translate-x-1/2 text-center" style={{...rhythmJudgeScaleStyle(settings),bottom:`calc(var(--mh-judgment-line-bottom,12%) + ${(RHYTHM_SKY_LIFT.ratio*100).toFixed(2)}% ${RHYTHM_HELL_SKY_TEXT.id==='below'?'- 64px':'+ 38px'})`}}>{settings.judgmentFx===true&&<i ref={skyJudgmentBurstRef} data-rhythm-judgment-burst aria-hidden="true"/>}<RhythmHudJudgment sky stageOk hud={hudRef.current} settings={settings} status="sky" haloKeys={haloKeys} timingDisplay={timingDisplay} judgmentTextRef={skyJudgmentTextRef}/></div>}{/* 能力が出たら、どのマスモンの何が出たかを短時間だけ見せる(§3.5) */}
 {/* ラッキーラッシュ中は、プレイエリアのふちが金色に光る(ノーツより後ろ・入力に触らない) */}
 {luckyRush&&<div data-rhythm-lucky-rush aria-hidden="true"/>}
 {/* 演出を自動で控えめにしたお知らせ(設定「重いときは演出を自動で控えめに」)。2.5秒だけ出す */}
@@ -50355,23 +50795,35 @@ function RhythmRankingScreen({
           </>)}
           {/* 「この曲」がどの曲かを出す(2026-10-07・ユーザー報告「トップのランキングから飛ぶと『この曲』の欄があるのに、どの曲か分からない」)。
               曲えらびを通らずに開いても、見ている曲(最後に選んでいた曲)が分かるようにする */}
-          {/* どの曲かは、曲のジャケットの帯で見せる(2026-12-05 r1205-045 見た目の決まり §0b-2・10。手本 monsuc-rank.md の頭の絵)。
-              絵の上の字は下の濃い帯に載せる。ジャケットが無い曲は帯だけ */}
-          {songTab&&song&&(()=>{const art=typeof rhythmSongArtSrc==='function'?rhythmSongArtSrc(song):'';
-            return <div data-rhythm-ranking-song-head className="relative mb-2 overflow-hidden rounded-2xl border border-white/15 bg-slate-900" style={{aspectRatio:'2.6/1',maxHeight:'22vh',width:'100%'}}>
-              {art&&<img src={art} alt="" draggable={false} decoding="async" className="absolute inset-0 h-full w-full object-cover" style={{objectPosition:'center 35%'}}/>}
-              <p data-rhythm-ranking-song className="absolute inset-x-0 bottom-0 truncate bg-slate-950/85 px-3 py-1.5 text-center text-[13px] font-black text-white">{rhythmSongFullName(song)||song.displayName}</p>
-            </div>;})()}
+          {/* どの曲かは、曲のジャケットで見せる(2026-12-05 r1205-045 見た目の決まり §0b-2・10)。
+              2026-12-06 社長「ランキング画面でジャケット出るの良いんだけどサイズ感悪いよ」: 幅いっぱいの横長に切り抜くと、縦では顔が切れ、
+              横持ちでは帯が画面を埋めて順位が見えなかった。ランキングが主役なので、ジャケットは小さめの正方形で左に置き、切り抜かない(object-contain)。
+              大きさは 縦=幅の約3割・横持ち=高さの約2割 の小さい方(320幅 約90px・390幅 約110px・横844 約86px)。右に曲名(2行まで)と作者の一行。
+              ジャケットが無い曲は同じ大きさの暗い升に音符の記号だけ(位置を変えない) */}
           {/* 難易度の切り替え(2026-10-13 社長「曲ごとの難易度別も表示させよう」)。既定は全難易度(いままでの表。その人のいちばん高いスコア1件で並べる。足し算ではないので「合算」と書かない・2026-10-13 社長)。
               並べるのは、その曲に譜面がある難易度だけ。HELL は公開の印が真のときだけ(rhythmScoredDifficultyIds) */}
-          {songTab&&song&&(()=>{const chartIds=rhythmDemoDifficulties(song,RHYTHM_PLAY_DIFFICULTIES).map(d=>d.id);
+          {/* (難易度の行は下の頭の格子の中に置く) */}
+          {songTab&&song&&(()=>{const diffRow=(()=>{const chartIds=rhythmDemoDifficulties(song,RHYTHM_PLAY_DIFFICULTIES).map(d=>d.id);
             const ids=['ALL',...rhythmScoredDifficultyIds().filter(id=>chartIds.includes(id))];const cur=rhythmRanking.difficultyId||'ALL';
             /* 7つ(全難易度+5難易度+HELL)まで、縦390幅でも切れずに並ぶよう等分する(2026-10-13 窓口「MASTER が途中で切れている」) */
-            return <div data-rhythm-ranking-diffs className="mb-2 flex gap-1">{ids.map(id=>(
+            return <div data-rhythm-ranking-diffs className="col-span-2 flex gap-1 [@media(orientation:landscape)_and_(max-height:520px)]:col-span-1 [@media(orientation:landscape)_and_(max-height:520px)]:col-start-2">{ids.map(id=>(
               <button key={id} type="button" data-rhythm-ranking-diff={id} aria-pressed={cur===id} onClick={()=>loadRhythmRanking(song,id)}
                 className={`min-h-[44px] min-w-0 flex-1 basis-0 rounded-lg border px-0.5 text-[10px] font-black leading-tight [container-type:inline-size] ${cur===id?'border-amber-200 bg-slate-800 text-amber-100 shadow-[inset_0_0_0_1px_#fde047]':'border-white/15 bg-slate-900/70 text-slate-300'}`}>
                 {/* 細い端末で「全難／易度」と折れていた。折れるなら「全／難易度」にする(2026-10-26)。名前の字は 10px のまま、札が細いときは字の幅だけ詰める(2026-12-05) */}
-                {id==='ALL'?<span className="break-keep">全<wbr/>難易度</span>:<span className={`inline-block whitespace-nowrap ${rhythmDifficultyTextColor(id)} [@container(max-width:44px)]:scale-x-[.8] [@container(max-width:36px)]:scale-x-[.66]`}>{RHYTHM_DEMO_DIFFICULTY_LABELS[id]?.name||id}</span>}</button>))}</div>;})()}
+                {id==='ALL'?<span className="break-keep">全<wbr/>難易度</span>:<span className={`inline-block whitespace-nowrap ${rhythmDifficultyTextColor(id)} [@container(max-width:44px)]:scale-x-[.8] [@container(max-width:36px)]:scale-x-[.66]`}>{RHYTHM_DEMO_DIFFICULTY_LABELS[id]?.name||id}</span>}</button>))}</div>;})();
+            const art=typeof rhythmSongArtSrc==='function'?rhythmSongArtSrc(song):'';const side='clamp(64px, min(28vw, 22vh), 120px)';
+            const credit=song.credit&&typeof song.credit.text==='string'?song.credit.text.trim():'';
+            return <div data-rhythm-ranking-song-head className="mb-2 grid items-center gap-x-3 gap-y-2 rounded-2xl border border-white/10 bg-slate-900/80 p-2" style={{gridTemplateColumns:`${side} minmax(0,1fr)`}}>
+              <div data-rhythm-ranking-song-art className="relative row-span-1 [@media(orientation:landscape)_and_(max-height:520px)]:row-span-2 overflow-hidden rounded-xl border border-white/15 bg-slate-950" style={{width:side,height:side}}>
+                {art?<img src={art} alt="" draggable={false} decoding="async" className="absolute inset-0 h-full w-full object-contain"/>
+                  :<span className="absolute inset-0 flex items-center justify-center text-[20px] font-black text-slate-500">♪</span>}
+              </div>
+              <div className="min-w-0 self-center [@media(orientation:landscape)_and_(max-height:520px)]:self-end">
+                <p data-rhythm-ranking-song className="text-[16px] font-black leading-snug text-white" style={{...JA_WRAP_STYLE,display:'-webkit-box',WebkitLineClamp:2,WebkitBoxOrient:'vertical',overflow:'hidden'}}>{jaWrap(rhythmSongFullName(song)||song.displayName)}</p>
+                {credit&&<p data-rhythm-ranking-song-credit className="mt-1 truncate text-[11px] font-bold text-slate-400">{credit}</p>}
+              </div>
+              {diffRow}
+            </div>;})()}
           {songTab&&rhythmRanking.status==='loading'&&<p data-rhythm-ranking-loading className="rounded-2xl border border-white/10 bg-slate-900/80 p-4 text-center text-xs text-slate-300">読み込み中…</p>}
           {songTab&&rhythmRanking.status==='error'&&<p data-rhythm-ranking-error className="rounded-2xl border border-rose-400/40 bg-rose-950/30 p-4 text-center text-xs text-rose-200" style={JA_WRAP_STYLE}>{jaWrap('読み込めませんでした。電波の良い場所で「更新」をお試しください。')}</p>}
           {songTab&&rhythmRanking.status==='ready'&&rhythmRanking.entries.length===0&&<div data-rhythm-ranking-empty className="flex flex-col items-center px-4 pb-6 pt-4 text-center">
@@ -122369,6 +122821,80 @@ const MSX_R3_CSS = `
 .msx.s320 .r3-done-t .t{height:58px}.msx.s320 .r3-done-t .t b{font-size:19px}.msx.s320 .r3-done-t .t.gd b{font-size:24px}.msx.s320 .r3-done-t .t.gd .st{font-size:14px}.msx.s320 .r3-done-t .t.rk.w b{font-size:13px}
 .msx.s320 .v-ft.r3-done-ft button,.msx.s320 .v-ft.r3-done-ft button.go{font-size:12px}
 .msx.land .r3-done-band b{font-size:26px}.msx.land .r3-done-t .t{height:56px}.msx.land .r3-done-t .t b{font-size:19px}.msx.land .r3-done-t .t.gd b{font-size:24px}.msx.land .v-ft.r3-done-ft{height:44px}.msx.land .v-ft.r3-done-ft button,.msx.land .v-ft.r3-done-ft button.go{height:34px}
+/* アシスト能力を取る画面(2026-12-06 r1206-014 案A): 上にポイントの帯と取った物の枠 → 押した1つの大きな札 → 色つきの4つのタブ → 3列の升。
+   縦は1列に積み、升だけが送れる。横持ちは左にポイントと大きな札・右にタブと升 */
+.msx .r3 .ap{flex:1 1 0;min-height:0;display:flex;flex-direction:column;gap:6px;margin-top:6px}
+.msx .r3 .ap-l,.msx .r3 .ap-r{display:contents}
+.msx .ap-pt{flex:none;background:#1e1a36;border:1px solid #3b3566;border-radius:14px;padding:6px 10px 8px;display:flex;flex-direction:column;gap:5px}
+.msx .ap-pt .row{display:flex;align-items:center;gap:8px;min-width:0}
+.msx .ap-pt .lb{flex:none;font-size:11px;font-weight:900;color:#fde047}
+.msx .ap-pt .n{flex:none;font-size:24px;font-weight:900;line-height:1;font-variant-numeric:tabular-nums;white-space:nowrap}
+.msx .ap-pt .n small{font-size:11px;color:#cbd5e1}
+.msx .ap-pt .r{margin-left:auto;min-width:0;text-align:right;font-size:10px;font-weight:700;color:#cbd5e1;line-height:1.35;white-space:nowrap}
+.msx .ap-pt .stack{display:flex;height:8px;border-radius:4px;overflow:hidden;background:#3a3054}
+.msx .ap-pt .stack i{display:block;height:100%;flex:none;box-shadow:inset -2px 0 0 #1e1a36}
+.msx .ap-pt .slots{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:4px}
+.msx .ap-pt .slot{position:relative;height:32px;border-radius:8px;border:1px solid #3b3566;background:#151229;display:flex;align-items:center;justify-content:center;font-size:16px;line-height:1}
+.msx .ap-pt .slot.on{border-color:var(--c);background:var(--cd)}
+.msx .ap-pt .slot.sel{border:2px solid #fde047}
+.msx .ap-pt .slot i{position:absolute;right:2px;bottom:1px;font-style:normal;font-size:10px;font-weight:900;color:#fff;text-shadow:0 1px 0 #000,0 0 2px #000;line-height:1}
+.msx .ap-big{flex:none;position:relative;display:grid;grid-template-columns:48px minmax(0,1fr);gap:2px 10px;align-items:center;padding:8px 10px;border-radius:14px;border:2px solid var(--c);background:var(--cd)}
+.msx .ap-big.dim{opacity:.7}
+.msx .ap-big .ic{grid-row:span 2;width:48px;height:48px;border-radius:12px;background:#0e0b20;display:flex;align-items:center;justify-content:center;font-size:28px}
+.msx .ap-big .hd{display:flex;align-items:baseline;gap:8px;min-width:0}
+.msx .ap-big .nm{flex:0 1 auto;min-width:0;font-size:16px;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.msx .ap-big .hd small{flex:none;font-size:11px;font-weight:700;color:var(--c);white-space:nowrap}
+.msx .ap-big .ex{font-size:11px;font-weight:700;color:#e2e8f0;line-height:1.45;word-break:auto-phrase}
+.msx .ap-big .ctl{grid-column:1/-1;display:flex;align-items:center;gap:8px;margin-top:4px}
+.msx .ap-big .now{flex:none;min-width:72px;text-align:center;line-height:1}
+.msx .ap-big .now small{display:block;font-size:10px;font-weight:700;color:#cbd5e1;margin-bottom:2px}
+.msx .ap-big .now b{font-size:20px;font-weight:900;color:#fde047;font-variant-numeric:tabular-nums;white-space:nowrap}
+.msx .ap-big .gauge{flex:1 1 auto;min-width:0;height:14px;border-radius:7px;background:#0e0b20;position:relative;overflow:hidden;cursor:pointer}
+.msx .ap-big .gauge i{position:absolute;left:0;top:0;bottom:0;background:var(--c)}
+.msx .ap-big .gauge s{position:absolute;top:0;bottom:0;width:1px;background:rgba(15,10,30,.6)}
+.msx.msx .ap-big button.mhg-plate.ap-pm{flex:none;width:44px;min-height:44px;padding:0;font-size:22px;line-height:1}
+.msx.msx .ap-big button.mhg-plate.ap-pm:disabled{opacity:.5}
+.msx .ap-big .cost{grid-column:1/-1;display:flex;justify-content:space-between;gap:8px;font-size:11px;font-weight:700;color:#cbd5e1;white-space:nowrap}
+.msx .ap-big .cost b{color:#fde68a}
+.msx .ap-sure{flex:none;margin:0;text-align:center;color:#fca5a5}
+.msx .ap-tabs{flex:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:6px}
+.msx .r3 .ap-tabs button.ap-tab{position:relative;min-height:44px;border-radius:12px;border:1px solid #3b3566;background:#1e1a36;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.25;overflow:hidden;text-align:center;padding:4px 2px 2px}
+.msx .r3 .ap-tabs button.ap-tab::before{content:'';position:absolute;left:0;right:0;top:0;height:4px;background:var(--c)}
+.msx .r3 .ap-tabs button.ap-tab b{font-size:13px;font-weight:900;white-space:nowrap}
+.msx .r3 .ap-tabs button.ap-tab small{font-size:10px;font-weight:700;color:#cbd5e1;white-space:nowrap}
+.msx .r3 .ap-tabs button.ap-tab.on{border:2px solid #fde047;background:var(--cd)}
+.msx .ap-tiles{flex:1 1 0;min-height:0;overflow-y:auto;overflow-x:hidden;touch-action:pan-y;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:min-content;gap:6px;align-content:start;padding-bottom:4px}
+.msx .ap-sc{grid-column:1/-1;display:flex;align-items:center;gap:6px;font-size:11px;font-weight:700;color:#cbd5e1;margin-top:2px}
+.msx .ap-sc::after{content:'';flex:1;height:1px;background:#3b3566}
+.msx .r3 .ap-tiles button.ap-tile{position:relative;height:80px;border-radius:12px;border:1px solid #3b3566;background:#1e1a36;padding:7px 4px 4px;display:flex;flex-direction:column;align-items:center;gap:1px;text-align:center;overflow:hidden}
+.msx .r3 .ap-tiles button.ap-tile::before{content:'';position:absolute;left:0;right:0;top:0;height:3px;background:var(--c)}
+.msx .ap-tile .ic{height:24px;line-height:24px;font-size:20px;display:flex;align-items:center;justify-content:center}
+.msx .ap-tile .ic,.msx .ap-tile .nm,.msx .ap-tile .p{flex:none;max-width:100%}
+.msx .ap-tile .nm{display:block;font-size:11px;font-weight:900;line-height:1.25;height:2.5em;overflow:hidden;word-break:keep-all;overflow-wrap:normal}
+.msx .ap-tile .p{font-size:10px;font-weight:700;color:#cbd5e1;white-space:nowrap;line-height:1.3}
+.msx .ap-tile.got .p{color:#fde047;font-weight:900}
+.msx .r3 .ap-tiles button.ap-tile.got{border-color:var(--c)}
+.msx .r3 .ap-tiles button.ap-tile.on{border:2px solid #fde047;background:var(--cd);padding:6px 3px 3px}
+.msx .r3 .ap-tiles button.ap-tile.dim{opacity:.5}
+.msx .ap-tile .pip{position:absolute;right:4px;top:6px;min-width:20px;height:18px;border-radius:9px;background:var(--c);color:#1a0d02;font-style:normal;font-size:11px;font-weight:900;line-height:18px;padding:0 5px}
+.msx .ap-when{grid-column:1/-1;font-size:11px;font-weight:700;color:#cbd5e1;text-align:center;margin-top:2px}
+.msx .ap-when b{color:#fde68a}
+.msx .v-ft.ap-ft{height:auto;padding:8px 10px 6px;gap:6px;flex-wrap:nowrap}
+.msx.msx .v-ft.ap-ft>button.mhg-plate.thin{flex:.8 1 0;font-size:13px;min-height:44px;box-shadow:0 2px 0 var(--pl-under)}
+.msx.msx .v-ft.ap-ft>button.mhg-plate:not(.thin){flex:1.6 1 0}
+.msx.s320 .ap-pt{padding:5px 8px 6px;gap:4px}.msx.s320 .ap-pt .n{font-size:20px}.msx.s320 .ap-pt .slot{height:26px;font-size:14px}.msx.s320 .r3 .ap-tabs button.ap-tab b{letter-spacing:-.04em}.msx.s320 .r3 .ap-tabs button.ap-tab{min-height:44px;padding:4px 1px 2px}
+.msx.s320 .ap-big{grid-template-columns:40px minmax(0,1fr);padding:6px 8px;gap:2px 8px}.msx.s320 .ap-big .ic{width:40px;height:40px;font-size:24px}
+.msx.s320 .ap-big .ex{-webkit-line-clamp:6}.msx.s320 .ap-big .now small{display:none}.msx.s320 .ap-big .cost{display:none}.msx.s320 .ap-big .now{min-width:60px}
+.msx.s320 .r3 .ap-tabs{gap:4px}.msx.s320 .r3 .ap-tabs button.ap-tab b{font-size:11px}
+.msx.s320 .r3 .ap-tiles button.ap-tile{height:74px}.msx.s320 .ap-tile .ic{height:22px;line-height:22px;font-size:18px}
+.msx.land .v-body>.ap{grid-column:1/-1;grid-row:1/-1}
+.msx.land .r3 .ap{display:grid;grid-template-columns:minmax(0,44%) minmax(0,1fr);column-gap:8px;margin-top:4px}
+.msx.land .r3 .ap-l,.msx.land .r3 .ap-r{display:flex;flex-direction:column;gap:6px;min-height:0}
+.msx.land .r3 .ap-l{overflow-y:auto}
+
+.msx.land .r3 .ap-tiles{grid-template-columns:repeat(4,minmax(0,1fr))}
+.msx.land .r3 .ap-tiles button.ap-tile{height:76px}
+.msx.land .v-ft.ap-ft{padding:4px 10px 4px}.msx.msx.land .v-ft.ap-ft>button.mhg-plate{min-height:40px}
 `;
 
 // ---- part: 56-monhero-success-r3-store.jsx ----
@@ -123851,6 +124377,7 @@ function MsxR3Retire({ run, setRun, onPause, debug, SUC }) {
   const [ptWarn, setPtWarn] = useState(''); // 刻み(使うポイントの合計)では足りないときの知らせ(Issue #6807 UI-1。育成中の能力画面と同じ)
   const [pick, setPick] = useState({}); // アシスト能力 { id: 段 }
   const [atab, setAtab] = useState(null); // アシストの場面のタブ(第2版・7つ)
+  const [asel, setAsel] = useState(null); // アシストの升で選んで、上の大きな札に出している1つ(r1206-014 案A)
   const [fxDone, setFxDone] = useState(false);
   useSuccessScene('retire');
   const [sure, setSure] = useState(false);
@@ -124102,6 +124629,75 @@ function MsxR3Retire({ run, setRun, onPause, debug, SUC }) {
     </>);
     return <MsxR3Frame run={run} back="" onBack={() => { setRun(null); onPause(); }} right={right} body={body} foot={<div className="v-ft r3-done-ft"><button type="button" onClick={() => setShowBox(true)} data-msx-r3-done-box>マスモンボックス</button><button type="button" className="go" onClick={() => { setRun(null); onPause(); }} data-msx-r3-home>モンサクルームへ ▶</button></div>}/>;
   }
+  // ---- 第3版の見た目(2026-12-06 r1206-014 社長「多すぎて分かりにくい」→ 案A): 色で分けた4つのタブ + 3列の升。押した1つを上の大きな札に出し、そこで −/＋。
+  //   上にポイントの帯(使った分を能力ごとの色で区切る)と取った物の枠(8種類)。取れる物・値段・上限・保存の形は今のまま(tap・auto・decide は同じ)
+  if (V3) {
+    const G = MSX_R3_AP_GROUPS;
+    const gOf = (a) => (G.find((g) => g.scenes.includes(a && a.scene)) || G[0]);
+    const scIdx = (k) => { const i = (AT.SCENES || []).findIndex((sc) => sc.key === k); return i < 0 ? 99 : i; };
+    const scName = (k) => ((AT.SCENES || []).find((sc) => sc.key === k) || {}).name || '';
+    const ids = Object.keys(A);
+    const groups = G.filter((g) => ids.some((id) => gOf(A[id]).key === g.key));
+    const gk = groups.some((g) => g.key === atab) ? atab : (groups[0] ? groups[0].key : G[0].key);
+    const gIds = ids.filter((id) => gOf(A[id]).key === gk).map((id, i) => [id, i]).sort((x, y) => (scIdx(A[x[0]].scene) - scIdx(A[y[0]].scene)) || (x[1] - y[1])).map((x) => x[0]);
+    const gScenes = new Set(gIds.map((id) => A[id].scene)).size;
+    const selId = asel && A[asel] ? asel : (gIds.find((id) => pick[id]) || gIds[0]);
+    const sa = selId ? A[selId] : null; const sg = sa ? gOf(sa) : G[0];
+    const sn = sa ? (pick[selId] || 0) : 0;
+    const sdim = !!sa && !sn && kinds >= maxKinds;
+    const canUp = !!sa && sn < sa.max && left >= sa.pt && !sdim;
+    const picked = Object.entries(pick).filter(([id]) => A[id]);
+    const gStyle = (g) => ({ '--c': g.c, '--cd': g.cd });
+    const apBody = (<div className="ap" data-msx-r3-ap>
+      <div className="ap-l">
+        <div className="ap-pt">
+          <div className="row"><span className="lb">アシストポイント</span><b className="n">{left}<small> / {points}</small></b><span className="r">総合力 {msxFmt(ev.power)} から<br/>あまりは なくなる</span></div>
+          <div className="stack">{picked.map(([id, n]) => <i key={id} style={{ width: `${Math.min(100, (A[id].cost[n - 1] || 0) / Math.max(1, points) * 100)}%`, background: gOf(A[id]).c }}/>)}</div>
+          <div className="slots" data-msx-r3-slots>{Array.from({ length: maxKinds }, (_, i) => {
+            const e = picked[i]; if (!e) return <span key={i} className="slot"/>;
+            return <span key={i} className={`slot on${e[0] === selId ? ' sel' : ''}`} style={gStyle(gOf(A[e[0]]))} title={A[e[0]].name}>{cardIconNode(A[e[0]].icon, 18)}<i>{e[1]}</i></span>;
+          })}</div>
+        </div>
+        {sa ? <div className={`ap-big${sn ? ' got' : ''}${sdim ? ' dim' : ''}`} style={gStyle(sg)} data-msx-r3-big={selId}>
+          <span className="ic">{cardIconNode(sa.icon, 28)}</span>
+          <div className="hd"><b className="nm">{sa.name}</b><small>{scName(sa.scene)}</small></div>
+          <div className="ex">{sa.ex[Math.max(0, (sn || 1) - 1)]}</div>
+          <div className="ctl">
+            <PlateButton thin className="ap-pm" disabled={!sn} onClick={() => tap(selId, sn - 1)} data-msx-r3-minus={selId} aria-label="へらす">−</PlateButton>
+            <div className="now"><small>いま</small><b>{sn ? AT.valueText(selId, sn) : '—'}</b></div>
+            <div className="gauge" onClick={(ev2) => { const r = ev2.currentTarget.getBoundingClientRect(); const n = Math.max(1, Math.round((ev2.clientX - r.left) / Math.max(1, r.width) * sa.max)); tap(selId, n); }}>
+              <i style={{ width: `${sn / sa.max * 100}%` }}/>{sa.max <= 25 ? Array.from({ length: sa.max - 1 }, (_, j) => <s key={j} style={{ left: `${(j + 1) / sa.max * 100}%` }}/>) : null}</div>
+            <PlateButton tone="orange" className="ap-pm" disabled={!canUp} onClick={() => tap(selId, sn + 1)} data-msx-r3-plus={selId} aria-label="ふやす">＋</PlateButton>
+          </div>
+          <div className="cost"><span>1目盛り <b>{sa.pt}pt</b>{sa.max > 1 ? `・最大 ${AT.valueText(selId, sa.max)}` : ''}</span><span>{sdim ? `${maxKinds}種類まで` : <>使った <b>{sn ? sa.cost[sn - 1] : 0}pt</b></>}</span></div>
+        </div> : null}
+        {res && res.full ? <div className="v-card" style={{ borderColor: '#f87171' }}><div className="sub"><b style={{ color: '#fca5a5' }}>マスモンボックスがいっぱい</b>({res.box ? `${res.box.mons.length} / ${res.box.cap}体` : ''})。お別れで1体あけてから、もう1度「これで決める」を押してください。育成はこのまま残しておきます</div>
+          <button type="button" className="msx-btn sub" onClick={() => setShowBox(true)}>マスモンボックスを見る</button></div> : null}
+        {res && !res.ok && !res.full ? <div className="msx-note">保存できませんでした。もう1度押してください{res.why === 'beat' || res.why === 'clear' ? '(マスモンボックスへの保存は済んでいます。二重には入りません)' : ''}</div> : null}
+        {sure ? <div className="msx-note ap-sure" data-msx-r3-sure>決めたあとは変えられない。もう1度押すと決まる</div> : null}
+      </div>
+      <div className="ap-r">
+        <div className="ap-tabs" data-msx-r3-scenes>{groups.map((g) => {
+          const n = ids.filter((id) => gOf(A[id]).key === g.key).length;
+          const k = picked.filter(([id]) => gOf(A[id]).key === g.key).length;
+          return <button type="button" key={g.key} className={`ap-tab${g.key === gk ? ' on' : ''}`} style={gStyle(g)} onClick={() => { setAtab(g.key); setAsel(null); }} data-msx-r3-scene={g.key}><b>{g.name}</b><small>{k ? `取った ${k}` : `${n}こ`}</small></button>;
+        })}</div>
+        <div className="ap-tiles" style={gStyle(G.find((g) => g.key === gk) || G[0])} data-msx-r3-tiles>
+          {gIds.map((id, i) => {
+            const a = A[id]; const n = pick[id] || 0; const head = gScenes > 1 && (i === 0 || A[gIds[i - 1]].scene !== a.scene);
+            return (<React.Fragment key={id}>{head ? <div className="ap-sc">{scName(a.scene)}</div> : null}
+              <button type="button" className={`ap-tile${id === selId ? ' on' : ''}${n ? ' got' : ''}${!n && kinds >= maxKinds ? ' dim' : ''}`} onClick={() => setAsel(id)} data-msx-r3-assist={id}>
+                <span className="ic">{cardIconNode(a.icon, 22)}</span><span className="nm">{msxR3ApName(a.name)}</span><span className="p">{n ? AT.valueText(id, n) : `${a.pt}pt`}</span>{n ? <i className="pip">{n}</i> : null}</button></React.Fragment>);
+          })}
+          {/* 効く長さ(育-195)。升の下の1行 */}
+          <div className="ap-when" data-msx-r3-assist-when>取ったアシストは、このモンスターを<b>編成に入れた育成のあいだずっと</b>効く</div>
+        </div>
+      </div>
+    </div>);
+    const apFoot = <div className="v-ft ap-ft"><PlateButton thin onClick={auto} data-msx-r3-auto>おまかせ</PlateButton><PlateButton thin onClick={() => { setPick({}); setSure(false); }}>やり直す</PlateButton>
+      <PlateButton tone="orange" disabled={busy} onClick={decide} data-msx-r3-decide>{sure ? '本当に決める ▶' : 'これで決める ▶'}</PlateButton></div>;
+    return <MsxR3Frame run={run} back="戻る" onBack={() => setStep('e1')} right="" body={apBody} foot={apFoot}/>;
+  }
   const body = (<>
     <div className="v-pt"><div className="n">アシストポイント<b>{left}<small style={{ fontSize: 11, color: '#cbd5e1' }}> / {points}</small></b></div>
       <div className="r">総合力 {msxFmt(ev.power)} から {points}ポイント<br/>あまりは なくなる<div className="bar p"><i style={{ width: `${Math.min(100, cost / Math.max(1, points) * 100)}%` }}/></div></div></div>
@@ -124151,6 +124747,17 @@ function MsxR3({ kind, run, setRun, v, ev, ctx, bondLv, debug, onBack, onPause, 
   if (kind === 'shugyo') return <MsxR3Shugyo run={run} setRun={setRun} v={v} ev={ev} onBack={onBack} onPause={onPause}/>;
   return null;
 }
+
+// ---- アシスト能力を取る画面の色の組と、升の名前の折れ所(2026-12-06 r1206-014 案A) ----
+// 効く場面(表の SCENES の10こ)を色つきの4つにまとめる。知らない場面はトレーニングへ
+const MSX_R3_AP_GROUPS = Object.freeze([
+  { key: 'train', name: 'トレーニング', scenes: ['train', 'stat', 'aid'], c: '#fb923c', cd: '#3d2410' },
+  { key: 'team', name: '編成', scenes: ['team', 'start'], c: '#f472b6', cd: '#3d1530' },
+  { key: 'care', name: '体調・修行', scenes: ['care', 'shugyo', 'event'], c: '#34d399', cd: '#0d3326' },
+  { key: 'cup', name: '大会', scenes: ['cup', 'battle'], c: '#60a5fa', cd: '#122a4d' },
+]);
+// 升の名前は「アップ」「ダウン」「ボーナス」の前と「トレーニング」の後ろでだけ折る(「アッ/プ」と言葉の途中で折れないように)
+const msxR3ApName = (name) => String(name || '').replace(/(アップ|ダウン|ボーナス)/g, '\u0001$1').replace(/(トレーニング)(?=.)/g, '$1\u0001').split('\u0001').filter(Boolean).reduce((acc, part, i) => (i ? [...acc, <wbr key={i}/>, part] : [part]), []);
 
 // ---- part: 56-monsuc-omakase-ai.jsx ----
 // ===== モンヒロサクセスの「おまかせ育成」の頭(AI)。2026-12-03 社長(追跡表 r1203-002) =====
@@ -172248,7 +172855,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
     <><main className={`mh-boot-screen mhb ${bootCalm?'is-calm':''} ${bootPhase==='LOADING'&&pct>=100?'is-full':''} ${bootPhase==='ENTRY_READY'?'is-ready':''} ${entryAnimating?'is-entering':''}`} style={{'--p':pct/100}}>
       <i className="mhb-sky" aria-hidden="true"></i><img className={`mhb-art ${bootArtOn?'is-on':''} ${bootArtInstant?'is-now':''}`} data-boot-bg src={titleArtSrc(titleArt, titleShape)} alt="" aria-hidden="true" onLoad={bootArtShown} onError={bootArtFailed}/><i className="mhb-veil" aria-hidden="true"></i>
       <div className="mhb-band"><div className="mhb-in">
-        <div className="mhb-lane"><div className="mhb-run"><span className="mhb-mon" data-boot-art><img src={MOCCHI_IMG} alt="モッチー"/><i></i></span></div><b className="mhb-flag"></b></div>
+        <div className="mhb-lane"><div className="mhb-run"><span className="mhb-mon" data-boot-art role="img" aria-label="モッチー"><b className="mhb-walk" style={{backgroundImage:`url(${MOCCHI_WALK_SHEET})`}}></b><i></i></span></div><b className="mhb-flag"></b></div>
         <div className="mhb-foot">{bootPhase==='LOADING'?<><div className="mhb-gauge" data-boot-gauge><span></span></div><div className="mhb-row"><p data-boot-label>{bootProgress.label}</p><strong data-boot-pct>{pct}%</strong></div></>:<><button type="button" className={`mhg-plate wide mhb-start ${entryAnimating?'is-down':''}`} aria-disabled={entryAnimating} onPointerDown={unlockBootSound}>TAP TO START</button></>}</div>
         <small className="mhb-ver">VERSION {BUILD_DATE}</small>
       </div></div><div className="mhb-flash"></div>
