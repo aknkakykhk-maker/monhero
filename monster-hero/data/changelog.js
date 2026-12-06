@@ -293,7 +293,7 @@ const CHANGELOG = [
   },
   // 2026-12-06 社長の決定(台帳 r1206-001 追記1): EREBUS と COCYTUS のあいだに ACHERON。中身は COCYTUS のまま WAVE1・2 のシールドだけ2枚
   {
-    date: "2026-12-06 01:09", seenAliases:['feature-1h8ljj8'], type:'feature', title:'冥界チャレンジに、EREBUSの次の難易度 ACHERON を追加しました', status:'new', group:'battle',
+    date: "2026-12-06 01:09", type:'feature', title:'冥界チャレンジに、EREBUSの次の難易度 ACHERON を追加しました', idTitle:'冥界チャレンジに、EREBUSとCOCYTUSのあいだの難易度 ACHERON を追加しました', seenAliases:['feature-1h8ljj8'], status:'new', group:'battle',
     assistantNotice:{id:'update_notice_acheron_v1',type:'mode'},
     items:[
       'クラシックバトルのチャレンジモード(冥界)に、EREBUS の次の難易度「ACHERON」を追加しました。',
