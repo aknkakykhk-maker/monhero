@@ -7,7 +7,8 @@
 //
 // 使い方(先に node tools/build.js。手元の版は作業ツリーのままを測る):
 //   node tools/mode/rhythm-perf-gate.js                         … origin/main と手元を、決まった6曲で比べる(各2回ずつ交互)
-//   node tools/mode/rhythm-perf-gate.js --changed               … 演奏画面のファイルが変わっていなければ「対象外」で終わる(ship が使う)
+//   node tools/mode/rhythm-perf-gate.js --changed               … 演奏画面のプログラムが変わっていなければ「対象外」で終わる(ship が使う)
+//                                                                 譜面・曲の表・台詞だけの変更は数えない(見分け方 tools/mode/lib/rhythm-play-code.js)
 //   node tools/mode/rhythm-perf-gate.js --base <ref> --head <ref> … 2つの版どうしを比べる(例: --base 60617a283^ --head origin/main)
 //   --songs sheriruth:HELL,nnrt:HELL   曲の組を変える(試し) / --runs N 回数(既定2) / --json <file> 結果を書く
 //   --burn <ms>   比べる先だけ毎コマその ms だけ重くする(道具が「本当に重くなった物」を捕まえるかの試し)
@@ -79,11 +80,31 @@ const gitBuf = (...a) => spawnSync('git', a, { cwd: ROOT, maxBuffer: 1 << 30 });
 function playChanges(base) {
   const names = git('diff', '--name-only', base, '--').out.split('\n').filter(Boolean)
     .concat(git('ls-files', '--others', '--exclude-standard').out.split('\n').filter(Boolean));
-  return [...new Set(names)].filter(isPlayFile).filter(f => {
+  const files = [...new Set(names)].filter(isPlayFile).filter(f => {
     if (f !== 'monster-hero/index.html') return true;
     const d = git('diff', '-U0', base, '--', f).out.split('\n').filter(l => /^[+-][^+-]/.test(l));
     return d.some(l => !/[?&]v=[0-9a-f]+|var SIZES = |GAME_BUILD = |__mhBuildDate = /.test(l));
   });
+  return dropDataOnly(base, files);
+}
+
+// 譜面・曲の表・台詞だけの変更(プログラムの文が1つも変わらない)は数えない(2026-12-06。見分け方は tools/mode/lib/rhythm-play-code.js)
+//   DATA_ONLY_LOG に何を外したかを残す(--changed・ship の表示用)
+const DATA_ONLY_LOG = [];
+function dropDataOnly(base, files) {
+  const code = files.filter(f => /\.jsx?$/.test(f));
+  if (!code.length) return files;
+  const read = (f) => { try { return fs.readFileSync(path.join(ROOT, f), 'utf8'); } catch { return null; } };
+  const show = (f) => { const r = gitBuf('show', `${base}:${f}`); return r.status === 0 ? r.stdout.toString('utf8') : null; };
+  // プログラムから名前で使われているかは、演奏画面以外の parts の本文も数える(設定値をほかの画面が使っていれば設定値として扱う)
+  const partsDir = path.join(ROOT, 'monster-hero/src/parts');
+  const others = fs.existsSync(partsDir) ? fs.readdirSync(partsDir).map(n => `monster-hero/src/parts/${n}`).filter(f => /\.jsx$/.test(f) && !isPlayFile(f)).map(read).filter(Boolean) : [];
+  let res;
+  try { res = require('./lib/rhythm-play-code').classify(code.map(f => ({ file: f, base: show(f), head: read(f) })), others); }
+  catch (e) { return files; }                                           // 見分けられないときは回す側
+  DATA_ONLY_LOG.length = 0;
+  for (const [f, r] of res) if (!r.program) DATA_ONLY_LOG.push(f);
+  return files.filter(f => !res.has(f) || res.get(f).program);
 }
 
 // ref の版を、作業ツリーとの違いだけ取り出して置く。返すのは { dir, missing:Set }(ref に無いファイルは 404)
@@ -254,7 +275,7 @@ async function main() {
   const songs = (arg('songs', '') ? arg('songs').split(',') : DEFAULT_SONGS).map(s => { const [id, d] = s.split(':'); return { song: id, diff: d || 'HELL' }; });
   if (flag('changed') && !head) {
     const ch = playChanges(base);
-    if (!ch.length) { console.log(`演奏の重さの比べ: 対象外(${base} から演奏画面のファイルの変更なし)`); return 0; }
+    if (!ch.length) { console.log(`演奏の重さの比べ: 対象外(${base} から演奏画面のプログラムの変更なし${DATA_ONLY_LOG.length ? `・データだけの変更: ${DATA_ONLY_LOG.join(' ')}` : ''})`); return 0; }
     console.log(`演奏の重さの比べ: 演奏画面のファイルの変更あり(${ch.slice(0, 5).join(' ')}${ch.length > 5 ? ` ほか${ch.length - 5}` : ''})`);
   }
   if (!head && !flag('no-build-check')) {
@@ -296,5 +317,5 @@ async function main() {
   return ng.length ? 1 : 0;
 }
 
-module.exports = { playChanges, isPlayFile, PLAY_FILES, DEFAULT_SONGS };
+module.exports = { playChanges, isPlayFile, PLAY_FILES, DEFAULT_SONGS, DATA_ONLY_LOG };
 if (require.main === module) main().then(c => process.exit(c), e => { console.error(`✗ 演奏の重さの比べ: 測れませんでした — ${e && e.message || e}`); process.exit(2); });
