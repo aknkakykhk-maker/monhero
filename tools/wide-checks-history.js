@@ -1,0 +1,70 @@
+// CI の広い検査のまとめの段(compiled-check.yml の wide-checks)で、照らし合わせる結果を取り寄せる(2026-12-08 r1207-012 追記3)。
+//
+//   node tools/wide-checks-history.js <出力 history.json>
+//
+// 取り寄せる物(どちらも Actions の成果物。GH_TOKEN と actions: read の権限で読む):
+//   ・夜の全検査(nightly-checks)のいちばん新しい結果 → main で落ちている物(「元から」)を毎回それで決める
+//   ・ここ 24 時間のほかの PR の広い検査(wide-checks)の結果 → 何本もの PR で落ちる物(「不安定」)を見分ける
+// 分け方そのものは wide-checks-merge.js(--history)。ここは取り寄せるだけ。
+// 取り寄せに失敗しても終わりのコードは 0(検査の結果は今までどおりに数える。分けられないだけ)。
+'use strict';
+const fs = require('fs');
+const os = require('os');
+const path = require('path');
+const { spawnSync } = require('child_process');
+
+const REPO = process.env.GITHUB_REPOSITORY || 'aknkakykhk-maker/monhero';
+const BRANCH = process.env.GITHUB_HEAD_REF || '';
+const RECENT_HOURS = 24;
+const RECENT_MAX = 40;
+
+function api(p) {
+  const r = spawnSync('gh', ['api', p], { encoding: 'utf8', maxBuffer: 1 << 26, timeout: 60000 });
+  if (r.status !== 0) throw new Error(`gh api ${p}: ${(r.stderr || '').trim().slice(0, 200)}`);
+  return JSON.parse(r.stdout);
+}
+// 成果物(zip)を取り寄せて、中の json を1つ読む
+function readArtifactJson(id, tmp) {
+  const zip = path.join(tmp, `${id}.zip`), dir = path.join(tmp, String(id));
+  const r = spawnSync('gh', ['api', `repos/${REPO}/actions/artifacts/${id}/zip`], { maxBuffer: 1 << 28, timeout: 120000 });
+  if (r.status !== 0) throw new Error(`成果物 ${id} を取れない: ${String(r.stderr || '').trim().slice(0, 200)}`);
+  fs.writeFileSync(zip, r.stdout);
+  fs.mkdirSync(dir, { recursive: true });
+  const u = spawnSync('unzip', ['-oq', zip, '-d', dir], { encoding: 'utf8' });
+  if (u.status !== 0) throw new Error(`成果物 ${id} を開けない`);
+  const f = fs.readdirSync(dir).find(x => x.endsWith('.json'));
+  if (!f) throw new Error(`成果物 ${id} に json が無い`);
+  return JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8'));
+}
+const artifacts = (name) => (api(`repos/${REPO}/actions/artifacts?name=${name}&per_page=100`).artifacts || []).filter(a => !a.expired);
+
+function main() {
+  const out = process.argv[2];
+  if (!out) { console.error('使い方: node tools/wide-checks-history.js <出力 history.json>'); process.exit(2); }
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'wide-history-'));
+  const history = { at: new Date().toISOString(), branch: BRANCH, nightly: null, recent: [] };
+  try {
+    const n = artifacts('nightly-checks').filter(a => a.workflow_run && a.workflow_run.head_branch === 'main').sort((a, b) => b.created_at.localeCompare(a.created_at))[0];
+    if (n) {
+      const j = readArtifactJson(n.id, tmp);
+      history.nightly = { at: j.at || n.created_at, onMain: j.onMain === true, results: (j.results || []).map(r => ({ command: r.command, status: r.status, failLines: r.failLines, output: r.output })) };
+    }
+  } catch (e) { console.log(`(夜の全検査の結果を取れなかった: ${e.message})`); }
+  try {
+    const since = Date.now() - RECENT_HOURS * 3600e3;
+    const list = artifacts('wide-checks')
+      .filter(a => a.workflow_run && a.workflow_run.head_branch && a.workflow_run.head_branch !== BRANCH && a.workflow_run.head_branch !== 'main' && Date.parse(a.created_at) >= since)
+      .sort((a, b) => b.created_at.localeCompare(a.created_at)).slice(0, RECENT_MAX);
+    for (const a of list) {
+      try {
+        const j = readArtifactJson(a.id, tmp);
+        const ng = (j.results || []).filter(r => ['NG', 'TIMEOUT'].includes(r.status) && !r.knownFail && !r.mainFail).map(r => r.command);
+        history.recent.push({ branch: a.workflow_run.head_branch, at: a.created_at, ng });
+      } catch (e) { console.log(`(${a.workflow_run.head_branch} の結果を取れなかった: ${e.message})`); }
+    }
+  } catch (e) { console.log(`(ほかの PR の結果を取れなかった: ${e.message})`); }
+  fs.writeFileSync(out, JSON.stringify(history));
+  try { fs.rmSync(tmp, { recursive: true, force: true }); } catch (e) { /* 片付けの失敗は気にしない */ }
+  console.log(`照らし合わせの材料: 夜の全検査 ${history.nightly ? history.nightly.at : 'なし'} / ほかの PR ${history.recent.length} 回(${RECENT_HOURS} 時間・この枝 ${BRANCH || '(不明)'} は除く)`);
+}
+if (require.main === module) main();

@@ -5,10 +5,11 @@
 // ③ 台がずれて重い物が偏っていない(最長の台が全体の 1/n の2倍を超えない・1本が重すぎるときを除く)
 // ④ まとめる道具が、漏れ・重複・台の欠け・失敗を NG にし、全部揃って通ったら通す
 // ⑤ compiled-check.yml の広い検査が --shard を使い、まとめの仕事(wide-checks)を持つ・on: の条件は変えていない
+// ⑥ 変更と関係のない失敗を分ける(r1207-012 追記3): 夜の全検査で同じ落ち方 → 元から / ほかの PR 3 本以上 → 不安定 / それ以外は新しく落ちた
 const fs = require('fs');
 const path = require('path');
 const rc = require('./run-checks');
-const { merge } = require('./wide-checks-merge');
+const { merge, classify } = require('./wide-checks-merge');
 let failed = 0;
 const ck = (name, ok, detail) => { console.log(`${ok ? 'OK' : 'NG'}: ${name}${ok || !detail ? '' : `\n    ${detail}`}`); if (!ok) failed++; };
 
@@ -50,11 +51,29 @@ for (const n of [1, 2, 3, 4, 5, 8]) {
   const half = mk(2, ['b-check.js', 'd-check.js']); half.results.pop();
   ck('まとめ: 割り当てたのに回していない → 問題', merge([good[0], half], 2).problems.some(p => /d-check.js を回していない/.test(p)));
 }
+// ⑥ 元から・不安定の分け方
+{
+  const now = Date.parse('2026-12-08T12:00:00Z');
+  const ng = (command, line) => ({ command, status: 'NG', output: `NG: ${line} 3件` });
+  const nightly = { at: '2026-12-08T03:00:00Z', onMain: true, results: [ng('a-check.js', '壊れた'), { command: 't-check.js', status: 'TIMEOUT' }] };
+  const recent = ['x', 'y', 'z'].map(b => ({ branch: b, at: '2026-12-08T10:00:00Z', ng: ['f-check.js', 'g-check.js'] })).concat([{ branch: 'old', at: '2026-12-06T00:00:00Z', ng: ['h-check.js'] }]);
+  const c1 = classify([ng('a-check.js', '壊れた'), { command: 't-check.js', status: 'TIMEOUT' }], { nightly, recent: [] }, now);
+  ck('分け方: 夜の全検査と同じ落ち方・同じ時間切れ → 元から', c1.mainFail.length === 2 && c1.fresh.length === 0);
+  ck('分け方: 夜の全検査と違う落ち方 → 新しく落ちた', classify([ng('a-check.js', 'ほかの所')], { nightly, recent: [] }, now).fresh.length === 1);
+  ck('分け方: 古い夜の結果(36 時間より前)は使わない', classify([ng('a-check.js', '壊れた')], { nightly: { ...nightly, at: '2026-12-06T00:00:00Z' }, recent: [] }, now).fresh.length === 1);
+  ck('分け方: main で回していない夜の結果は使わない', classify([ng('a-check.js', '壊れた')], { nightly: { ...nightly, onMain: false }, recent: [] }, now).fresh.length === 1);
+  const c2 = classify([ng('f-check.js', 'x')], { recent, branch: 'me' }, now);
+  ck('分け方: ほかの PR 3 本以上で落ちた → 不安定', c2.flaky.length === 1 && c2.flaky[0].flakyBranches === 3);
+  ck('分け方: 自分の枝は数えない(2 本だけ → 新しく落ちた)', classify([ng('g-check.js', 'x')], { recent, branch: 'z' }, now).fresh.length === 1);
+  ck('分け方: 24 時間より前の PR は数えない', classify([ng('h-check.js', 'x')], { recent: recent.concat([{ branch: 'old2', at: '2026-12-06T00:00:00Z', ng: ['h-check.js'] }, { branch: 'old3', at: '2026-12-06T00:00:00Z', ng: ['h-check.js'] }]) }, now).fresh.length === 1);
+  ck('分け方: 材料が無ければ今までどおり全部数える', classify([ng('a-check.js', '壊れた')], null, now).fresh.length === 1);
+}
 // ⑤ ワークフロー
 {
   const y = fs.readFileSync(path.join(__dirname, '..', '.github/workflows/compiled-check.yml'), 'utf8');
   ck('compiled-check.yml: 広い検査が --shard で台に分かれる', /run-checks\.js --changed --full --fresh[^\n]*--shard/.test(y) && /matrix:/.test(y));
   ck('compiled-check.yml: まとめの仕事 wide-checks が wide-checks-merge.js を回す', /wide-checks:[\s\S]*wide-checks-merge\.js/.test(y));
+  ck('compiled-check.yml: まとめの仕事が夜の全検査・ほかの PR の結果と照らし合わせる(r1207-012 追記3)', /wide-checks-history\.js history\.json[\s\S]*wide-checks-merge\.js shard-results wide-checks\.json 4 --history history\.json/.test(y) && /actions: read/.test(y));
 }
 console.log(failed ? `\nNG ${failed} 件` : '\nOK');
 process.exit(failed ? 1 : 0);

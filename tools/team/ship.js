@@ -214,6 +214,10 @@ function main() {
     return;
   }
 
+  // gate が「要る」変更(保存データ・報酬・ランキング・新機能)は、PR の広い検査(wide-checks)が通るまでマージしない
+  // (2026-12-08 r1207-012 追記3 社長の選択「案2」)。文言・見た目・データだけの変更(gate が要らない)は今までどおり待たない
+  if (needKensa || postKensa) waitWideChecks(slug, n);
+
   // 追跡表を 完了 に(同じ PR に入れる)
   if (o.val['--done']) {
     const r = node('tools/team/requests.js', ['set', o.val['--done'], '完了', '--pr', String(n)]);
@@ -255,6 +259,35 @@ function main() {
   say(`\n公開: PR #${n}「${cut(o.title, 60)}」${o.val['--done'] ? `・追跡表 ${o.val['--done']} 完了` : ''}\n本番: https://aknkakykhk-maker.github.io/monhero/ (反映まで数分)`);
 }
 
+// PR の広い検査(compiled-check.yml の wide-checks)の結果を待つ。裏で回す前提(長いと1時間ほど)。
+// 通ったら戻る。落ちた・時間切れなら PR を開いたまま止まる(マージしない)。新しく送って古い回が打ち切られたら、今の版の回を待ち直す
+const WIDE_WAIT_MIN = 150;
+function wideChecksVerdict(runs) {
+  // check-runs の並び → 'wait' | 'ok' | { ng: 結論, url }
+  const r = (runs || []).filter(x => x && x.name === 'wide-checks').sort((a, b) => String(b.started_at || '').localeCompare(String(a.started_at || '')))[0];
+  if (!r || r.status !== 'completed') return 'wait';
+  if (r.conclusion === 'success') return 'ok';
+  if (r.conclusion === 'cancelled') return 'wait';
+  return { ng: r.conclusion || '不明', url: r.html_url || '' };
+}
+function waitWideChecks(slug, n) {
+  say(`③' 広い検査(wide-checks)を待つ: gate が要る変更なので、通るまでマージしない(最大 ${WIDE_WAIT_MIN} 分)`);
+  const until = Date.now() + WIDE_WAIT_MIN * 60000;
+  let last = '';
+  while (Date.now() < until) {
+    const pr = gh([`repos/${slug}/pulls/${n}`]).json || {};
+    const sha = pr.head && pr.head.sha;
+    if (sha) {
+      const v = wideChecksVerdict((gh([`repos/${slug}/commits/${sha}/check-runs?check_name=wide-checks&per_page=20`]).json || {}).check_runs);
+      if (v === 'ok') { say(`  広い検査: 通った(${sha.slice(0, 8)})`); return; }
+      if (v !== 'wait') stop(`広い検査(wide-checks)が通りません(${v.ng})。PR #${n} は開いたまま・マージしていません。\n  ${v.url}\n→ 落ちた検査を直してコミットし、もう一度 ship(「新しく落ちた」だけが数えられる。元から落ちる・不安定な物は数えない)`);
+      if (last !== sha) { say(`  待っています(${sha.slice(0, 8)}・30秒ごとに見る)`); last = sha; }
+    }
+    sleep(30);
+  }
+  stop(`広い検査(wide-checks)が ${WIDE_WAIT_MIN} 分で終わりません。PR #${n} は開いたまま・マージしていません。数分おいて同じ命令をもう一度`);
+}
+
 // 本番の公開(main の Actions)が終わるまで待つ。裏で回す前提(終わると会話に知らせが届く)
 function waitDeploy(slug, sha, minutes) {
   if (!sha) { say('  ※マージの版が分からないので、公開の待ちは省きます'); return; }
@@ -278,4 +311,4 @@ if (require.main === module) {
     throw e;
   }
 }
-module.exports = { parse, badAddedLines, ledgerTitle, refusalKind, isLedgerFile, statusFiles };
+module.exports = { parse, badAddedLines, ledgerTitle, refusalKind, isLedgerFile, statusFiles, wideChecksVerdict };
