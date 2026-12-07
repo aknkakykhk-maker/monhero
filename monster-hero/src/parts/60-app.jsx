@@ -5642,6 +5642,11 @@ function MonsterHeroGame() {
   const TACTICS_EX_INTRO_KEY = 'mh_tactics_ex_intro_seen_v1';
   const [tacticsExIntroSeen, setTacticsExIntroSeen] = useState(true);
   const dismissTacticsExIntro = () => { setTacticsExIntroSeen(true); storeSet(TACTICS_EX_INTRO_KEY, true, false); };
+  // EXスキルが使えるようになった最初の1回だけ、その距離枠に「タップでEXスキル」と出す(2026-12-07 r1207-008 ②-6)。新しいキー・true だけを書く。
+  //   出した時点で見た印にする(読み込みは true のときだけ見たとみなす。壊れた値・無い値は「まだ」)
+  const TACTICS_EX_TAP_HINT_KEY = 'mh_tactics_ex_tap_hint_seen_v1';
+  const [tacticsExTapHintSeen, setTacticsExTapHintSeen] = useState(true);
+  const markTacticsExTapHintSeen = () => { setTacticsExTapHintSeen(true); storeSet(TACTICS_EX_TAP_HINT_KEY, true, false); };
   // ---- 曲えらびでの「今週の対象曲」案内(docs/spec/RHYTHM_RANKING.md §10.2) ----
   // ヘルプと更新履歴は探しに行った人しか読まない。週間ランキングは
   // 「開いて初めて気づく」仕組みなので、曲えらびでも1度だけみゅあが伝える(CLAUDE.md ⑤)。
@@ -7627,6 +7632,7 @@ function MonsterHeroGame() {
       setAutoEnhanceIntroSeen(await storeGet(AUTO_ENHANCE_INTRO_KEY, false, false) === true);
       setOfferingIntroSeen(await storeGet(OFFERING_INTRO_KEY, false, false) === true);
       setTacticsExIntroSeen(await storeGet(TACTICS_EX_INTRO_KEY, false, false) === true);
+      setTacticsExTapHintSeen(await storeGet(TACTICS_EX_TAP_HINT_KEY, false, false) === true);
       // イベントの会話ストーリーを見たかどうか。流すかどうかの判定は、
       // wasOnboarded が決まったあと(きき・ももすけの会話と同じところ)で行う
       {
@@ -25334,7 +25340,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
             getWaveBuff={getWaveBuff} guardCardWeight={guardCardWeight} guardFx={guardFx} guardImpact={guardImpact} guardLevel={guardLevel}
             guardValueOf={guardValueOf} tacticsSlotGuardValue={tacticsSlotGuardValue}
             tacticsExInfo={tacticsExInfo} activateTacticsEx={activateTacticsEx} tacticsExCutin={tacticsExCutin} hamCounterFx={hamCounterFx} skipHamCounterFx={skipHamCounterFx}
-            tacticsExIntroVisible={tacticsExIntroVisible} dismissTacticsExIntro={dismissTacticsExIntro} tacticsPandoraForms={tacticsPandoraForms} trickStartView={trickStartView} kyubiOrihimeStackMarks={kyubiOrihimeStackMarks} tacticsShields={isTacticsMode(runMode)&&tacticsExEnabled?[0,1,2,3].map(i=>tacticsExShieldAt(tacticsExState,i,tacticsExNow)):null} sweetStackView={sweetStackView} bowStackView={bowStackView} fateWheelView={fateWheelView} enemyConfuseTurns={enemyConfuseTurns} luckBanners={luckBanners}
+            tacticsExIntroVisible={tacticsExIntroVisible} dismissTacticsExIntro={dismissTacticsExIntro} tacticsExTapHintOn={RELEASE_FLAGS.tacticsExSkills===true&&!tacticsExTapHintSeen&&!tacticsExIntroVisible&&isTacticsMode(runMode)&&!battleTutorial} markTacticsExTapHintSeen={markTacticsExTapHintSeen} tacticsPandoraForms={tacticsPandoraForms} trickStartView={trickStartView} kyubiOrihimeStackMarks={kyubiOrihimeStackMarks} tacticsShields={isTacticsMode(runMode)&&tacticsExEnabled?[0,1,2,3].map(i=>tacticsExShieldAt(tacticsExState,i,tacticsExNow)):null} sweetStackView={sweetStackView} bowStackView={bowStackView} fateWheelView={fateWheelView} enemyConfuseTurns={enemyConfuseTurns} luckBanners={luckBanners}
             raidXmasChain={raidXmasIsChainEnemy(enemy)?{ stage:raidXmasChainStageOf(raidXmasChain), max:RAID_XMAS_CHAIN.max, mult:raidXmasBattleDamageMult(enemy,raidXmasChain), tierMult:raidXmasBattleTierMult(enemy), pulse:raidXmasChain.pulse||0, dir:raidXmasChain.change?.dir||null }:null}
             tacticsExTurnUsed={tacticsExTurnUsed} passTacticsTurn={passTacticsTurn} tacticsHate={tacticsHate} tacticsHateOn={tacticsHateOnFor(runMode)} aiCopy={EVENT_REPLAY_RELEASE_FLAGS.assistantSorashido?aiCopy:null} aiCopyPreviewDmg={EVENT_REPLAY_RELEASE_FLAGS.assistantSorashido?aiCopyPredictedDmg(aiCopy):0} aiCopyHitting={!!(attackAnim&&aiCopyHitRef.current&&!isTacticsMode(runMode))} tacticsCoverSlot={tacticsExEnabled?tacticsExCoverSlot(tacticsExState,tacticsUnits,tacticsExNow):null}
             guts={guts} hand={hand} heroCardBonus={heroCardBonus} heroDist={heroDist}
@@ -27347,7 +27353,7 @@ const rankingSoulSpentPoints = Number.isFinite(Number(masu.soulSpentPointsSnapsh
         return <PhaseBanner phase={phaseId} enabled={battleFxEffective.phaseBanner!=='OFF'&&(inPlan||atRunStart||(gameState==='QUICK_JOIN'&&!!enemy))}/>;})()}
       {isRaidJackMode(runMode)
         ?<RaidJackIntro enabled={battleFxEffective.waveIntro!=='OFF'&&gameState==='BATTLE'&&!!enemy} enemyName={enemy?.name} title={battleModeInfo(runMode).short} tier={enemy?.raidJackPumpkin?1:(Number(String(enemy?.raidJackTier||'').slice(1))||1)} friendly={enemy?.raidJackPumpkin===true}/>
-        :<WaveIntro enabled={battleFxEffective.waveIntro!=='OFF'&&gameState==='BATTLE'&&!!enemy} wave={wave} enemyName={enemy?.name} title={''}/>}
+        :<WaveIntro enabled={(battleFxEffective.waveIntro==='ON'||(battleFxEffective.waveIntro==='BOSS'&&wave>=10))&&gameState==='BATTLE'&&!!enemy} wave={wave} enemyName={enemy?.name} title={''}/>}
       <EnemyDefeatFx fx={gameState==='BATTLE'?defeatFx:null}/>
       {renderQuickAnywhereStrip()}
       {quickAnywhereSettling && isXmasQuietScreen(gameState) && <div data-quick-anywhere-settling="quiet" aria-hidden="true" className="fixed inset-0 z-[96]" onClickCapture={(e) => { e.stopPropagation(); e.preventDefault(); }}/>}
