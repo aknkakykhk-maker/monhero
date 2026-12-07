@@ -34,6 +34,20 @@
 //   ・作っている途中の調整・内部の作り直し・見たこともない不具合の修正 → dev:true も付ける
 // 迷ったら「公開初日に遊ぶ人がこれを読んで意味が分かるか」で決める。
 const CHANGELOG = [
+  // 新曲「ネジは1本」(2026-12-07 社長 r1207-007・イッサ博士の曲・ストーリー付き。難易度は社長「返事待たずに決めて進めていいよ」で自動のまま。ビートP500)
+  {
+    date: "2026-12-07 13:14", type:'content', group:'rhythm', status:'new',
+    title:'新曲「ネジは1本」を追加しました',
+    image:'images/song-art/neji-wa-ippon.jpg?v=636c487a5eb7',
+    items:[
+      'モンヒロビートに、イッサ博士の曲「ネジは1本」（2分23秒・BPM 149）を追加しました。',
+      'レベルは EASY Lv.7 ／ NORMAL Lv.9 ／ HARD Lv.15 ／ EXPERT Lv.21 ／ MASTER Lv.31 ／ HELL Lv.42 です。',
+      'ノーツ数は 222 ／ 258 ／ 355 ／ 432 ／ 496 ／ 535 です。',
+      '曲と一緒に、ドラが招かれたイッサ博士の発表会のお話「自動アンコール発表会 ～ネジは1本～」が届きます。見たあとはプロフィールのイベント回想から読み返せます。',
+      'この曲はビートP500で買えます。曲選びの「🔒 500P」か、ビートP交換所の「曲」から買えます。',
+    ],
+    assistantNotice:{ id:'update_notice_neji_wa_ippon_v1', type:'content' },
+  },
   {
     date: "2026-12-07 12:38", seenAliases:['update-rtn2kb','update-a5j486','update-1x2yb60'], type:'update', group:'battle', title:'バトルの技の演出と音を新しくし、画面を見やすくしました', status:'new', helpId:'tactics-battle',
     items:[
