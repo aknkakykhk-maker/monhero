@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: fbf40eef9238f4b7
+// generated-sha256: 776575ef0348fe80
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -7255,6 +7255,8 @@ const Audio_ = (() => {
     try {
       // 長い曲は丸ごと広げず、区切って広げて輪にして流す(startBgmLong と同じ。2026-11-23 r1119-134)
       let buffer = null, longEntry = longSongBytes.get(track.src) || null;
+      // 手元に無い曲を広げる前に、使っていない曲の音を手放す(startRhythmTrack と同じ・2026-12-08 r1207-008)。曲えらびで次々に試聴しても音の記憶がふくらまない
+      if (!longEntry && !buffers.has(track.src) && !loadingBuffers.has(track.src)) releaseIdleSongBuffers();
       if (!longEntry) { try { buffer = await loadBuffer(track.src); rememberSongBuffer(track.src); } catch (e) { if (!e || !e.longEntry) throw e; longEntry = e.longEntry; } }
       if (request !== previewRequest || previewKey !== track.id || !enabled || pageHidden || bgmVolumePct <= 0) return false;
       const ctx = await ensureAudioCtxRunning(); if (!ctx) return false;
@@ -7605,6 +7607,11 @@ const Audio_ = (() => {
         catch(e){if(!e||!e.longEntry)throw e;dctx=getAudioCtx();if(!dctx)return null;long=await openLongSong(dctx,e.longEntry);}
       }
       else{
+        // ★新しい曲を広げる前に、いま使っていない曲の音を手放す(2026-12-08 r1207-008 ビート部)。
+        //   前に遊んだ曲の音を上限(SONG_BUFFER_MAX_BYTES 120MB)まで持ったまま次の曲を広げると、演奏中の音の記憶が
+        //   1曲ぶん以上ふくらむ(曲を続けて遊んだあと HOME でも 190→300MB)。Android の弱い端末で曲を続けて遊ぶとタブが落ちた。
+        //   同じ曲をもう一度・試聴した曲をそのまま遊ぶときは上の道(手元の音を使う)を通るので、ここへは来ない。いまの場面の曲・鳴っている音は残す
+        releaseIdleSongBuffers();
         const entry=await fetchSongBytes(track.src);dctx=getAudioCtx();
         if(!dctx)return null;
         if(entry.long)long=await openLongSong(dctx,entry);
