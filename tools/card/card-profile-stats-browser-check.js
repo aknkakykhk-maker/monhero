@@ -78,6 +78,9 @@ const boot = async (browser, w, h, fresh, errors) => {
 };
 const openProfile = async (page) => {
   await page.evaluate(() => document.querySelector('.mh-home-player')?.click());
+  // 2026-12-06: プロフィールはページ分けになり、戦績は「記録」のページ(扉 [data-profile-door=records])
+  await page.waitForSelector('[data-profile-top]', { timeout: 15000 });
+  await page.evaluate(() => document.querySelector('[data-profile-door="records"]')?.click());
   await page.waitForSelector('[data-profile-battle-records]', { timeout: 15000 });
   await page.waitForTimeout(1200);
 };
