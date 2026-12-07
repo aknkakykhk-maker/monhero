@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: b100ad577e808ad1
+// generated-sha256: d07675394b82c362
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -56021,6 +56021,9 @@ const TACTICS_SLOT_FX_STYLE = Object.freeze({
 //   入っている。枠の中へそのまま入れると1つで枠が埋まるので、色と太さ以外は落とす
 // ダメージ・回復の数字の縁取り(2026-12-06 社長「ダメージ表記とか連撃とかもみづらいし裏に隠れたりしてる」)。
 //   それまでは黒いぼかしの影だけで、赤い数字がボスの赤い帽子や顔の上で沈んでいた。字のふちを濃い紺でくっきり囲む(ぼかしのフィルターより軽い)
+// 新画面(2×2)の敵の絵の大きさ。舞台(data-battle-stage・[container-type:size])の高さから、丸枠の余白とふち(約32px)を引いた大きさまで縮む。
+// 2026-12-07 r1207-002 追記4: 320×568 で絵の下半分が舞台の外へ切れていた(顔や姿が途中で切れないように)。上限・下限はこれまでの大きさ
+const TACTICS_ENEMY_ART_FIT = Object.freeze({ width:'clamp(44px,min(16dvh,calc(100cqh - 32px)),142px)', height:'clamp(41px,min(15dvh,calc((100cqh - 32px) * .935)),132px)' });
 const BATTLE_NUM_EDGE = Object.freeze({ WebkitTextStroke: '.17em rgba(6,8,20,.96)', paintOrder: 'stroke fill', textShadow: '0 .06em 0 rgba(0,0,0,.55)' });
 const tacticsPopupTone = (color) => String(color || '').split(/\s+/)
   .filter(c => c && !/^(text-(xs|sm|base|lg|xl|\d+xl|\[[^\]]*\])|drop-shadow.*|animate-.*|bg-.*|p[xytblr]?-.*|italic)$/.test(c))
@@ -58599,6 +58602,131 @@ function BattleScreen({
         {noticeVoid?<span data-enemy-notice-voided className="shrink-0 rounded-full bg-sky-950 px-1 text-[10px] text-sky-200 no-underline">{plannedVoidShort(noticeVoid.name||noticeVoid.baseName||'あつの挑発')}で無効</span>:null}
       </div>);
   };
+  // 敵の次の行動の中身(狙い・見込みのダメージ・色)。旧画面の右下の札と、新画面の敵のライフの下の帯で同じ数え方を使う
+  const enemyIntentModel = () => {
+    // ためる・待機・移動はダメージが無いので「予測」を出さない。
+    // 出すと必ず0になり、ガードを構える判断の邪魔になる
+    // 新モードは「狙われた子の丈夫さ」で受け、「その子が構えたガード」だけが効く。
+    // ★targetSlot が無いモードでは今までどおりパーティの値で出る
+    const aimedSlot=coverActive?tacticsCoverSlot:kyukoAimMoved?rawAimedSlots[0]:(Number.isInteger(enemyIntent.targetSlot)?enemyIntent.targetSlot:null);
+    const rawDmg=getIncomingDamageBeforeTurnReduction(enemyIntent,aimedSlot);
+    // ★数え方は plannedDamageFor に1か所だけ置く(枠ごとの表示と同じ関数を通す)。
+    //   2か所に書くと、ガードの数え方を直したときに片方だけ古くなる
+    const plannedHit=plannedHitWithCover(aimedSlot);
+    const plannedDmg=plannedHit.taken;
+    // 連撃は「129・130」と1発ずつ。1発の技は今までどおり数字ひとつ
+    const plannedText=plannedHit.parts.join('・');
+    // ★連撃は1発ずつ並べると合計がどこにも出ない(2026-09-22 ユーザー指摘「連撃ダメージで
+    //   合計ダメージと軽減後の合計ダメージがないといくつくらうかわからない」)。
+    //   ガードやターン軽減が効いていれば「軽減前→軽減後」で、効き目もそのまま読める
+    const plannedTotalText=plannedHit.raw>plannedDmg?`${plannedHit.raw}→${plannedDmg}`:`${plannedDmg}`;
+    // ★全体攻撃は受ける量が1体ずつ違う。1つの数字にまとめると、
+    //   どの子がどれだけ減るのか分からなくなるので、吹き出しには出さず枠ごとに出す
+    // かばっているターンは受けるのが1体だけなので、全体攻撃でも吹き出しに出せる
+    const showPlannedInBubble=coverActive||!enemyIntent.targetsAll;
+    // ★再生も「いくつ戻るか」を数字で出す(2026-09-22 ユーザー指示「敵の回復時で
+    //   いくつ回復するかも数値を予測で出してほしい」)。ダメージだけ数字が出て、
+    //   回復は「回復」としか出ないので、あと何ターンで削り切れるかが読めなかった。
+    //   数えるのは tacticsRegenHealAmount ひとつだけ。実際に回復する量と同じ式を通す
+    //   (満タンで頭打ちになるぶんは敵のライフしだいなので、ここは振り込む量を出す)
+    const regenHeal=enemyIntent.type==='REGEN'?tacticsRegenHealAmount(enemy?.maxHp):0;
+    const tone=enemyIntent.type==='SPECIAL'?'bg-fuchsia-950 border-fuchsia-500 text-fuchsia-300'
+      :enemyIntent.type==='CHARGE'?'bg-amber-950 border-amber-500 text-amber-400'
+      :enemyIntent.type==='PIERCE_CHARGE'?'bg-rose-950 border-rose-500 text-rose-300'
+      :enemyIntent.type==='MOVE'?'bg-cyan-950 border-cyan-500/60 text-cyan-300'
+      // ★再生だけは赤にしない。こちらが減るのではなく敵が戻る数字なので、
+      //   右上の吹き出し(noticeHeal)と同じ緑にそろえて取り違えを防ぐ
+      :enemyIntent.type==='REGEN'?'bg-emerald-950 border-emerald-500/60 text-emerald-300'
+      :enemyIntent.type==='CONFUSED'?'bg-violet-950 border-violet-400/70 text-violet-200'
+      :'bg-red-950 border-red-600/50 text-red-400';
+    // 敵の絵のすぐ下へ置く(2026-09-18・ユーザー依頼)。mt-auto で下端へ押しやっていたため、
+    // 絵と「次に何をしてくるか」のあいだに200pxほどの空きができ、視線が大きく動いていた。
+    // 余りの高さは、この下のバフ帯の mt-auto がまとめて吸う。
+    // ★ためるだけは、敵ごとの技名を持たないので label が「必殺技の準備をしている」という
+    //   説明文になり、右上の吹き出しの「必殺技準備」を長く言い直しただけになっていた
+    //   (2026-09-22 ユーザー指摘「他のにならってやると攻撃予測のとこをためるにして
+    //   吹き出しを必殺技準備が正解なはず」)。ほかの行動にならって短い呼び名にそろえる。
+    // ★貫通の構えは敵ごとに「◯◯の構え」という名前が付くので、label のままにする。
+    // ★何連撃かはここへ書かない。右上の吹き出しが「3連撃！」と出す側で、
+    //   両方に書くと同じことを2回言ううえ、札の幅(100px)で名前が2行に折り返す
+    const intentTitle=enemyIntent.type==='CHARGE'&&enemyIntent.category?enemyIntent.category:enemyIntent.label;
+    return { aimedSlot, rawDmg, plannedHit, plannedDmg, plannedText, plannedTotalText, showPlannedInBubble, regenHeal, tone, intentTitle };
+  };
+  // ★新画面(2×2)の予告は、敵のライフのすぐ下の1本の帯にまとめる(2026-12-07 台帳 r1207-002 追記4・あつの要望「スマホで画面全体が見づらい」)。
+  //   読む順に「何をしてくる(種類の札)→技の名前→だれに→いくつ減る」を横1行に並べる。旧画面の右下の札と、敵の絵の右上の「通常攻撃！」の札は
+  //   新画面では出さない(320 幅で予告の札と重なっていた。敵のまわりは演出だけにする)。
+  //   ★高さはいつも同じ(敵の番のあいだも空の帯を残す)。出たり消えたりすると、下の舞台と敵の絵の大きさが毎ターン動く
+  const ENEMY_STRIP_CHIP = { SPECIAL:'bg-fuchsia-600 text-white', CHARGE:'bg-amber-500 text-black', PIERCE_CHARGE:'bg-rose-600 text-white',
+    MOVE:'bg-cyan-600 text-white', ROAR:'bg-orange-600 text-white', REGEN:'bg-emerald-600 text-white', WAIT:'bg-slate-600 text-white',
+    CONFUSED:'bg-violet-600 text-white' };
+  const renderEnemyIntentStrip = () => {
+    const live = !!(enemy&&enemyIntent&&!isBusy&&!enemyDefeating);
+    if(!live) return <div data-enemy-intent-strip="idle" aria-hidden="true" className="mt-0.5 h-[26px]"/>;
+    const { rawDmg, plannedHit, plannedText, plannedTotalText, showPlannedInBubble, regenHeal, tone, intentTitle } = enemyIntentModel();
+    const noticeVoid = enemyIntent.notice&&enemyIntent.type!=='WAIT'&&enemyIntent.type!=='CONFUSED'?plannedVoidCard():null;
+    const chipTone = ENEMY_STRIP_CHIP[enemyIntent.type]||'bg-red-600 text-white';
+    const targetText = enemyIntent.targetsAll&&!coverActive?'全員':(aimedName||null);
+    const showNum = rawDmg>0&&(plannedHit.voidedBy||(showPlannedInBubble&&plannedText));
+    return (
+      <div data-enemy-intent data-enemy-intent-strip={enemyIntent.type||'ATTACK'}
+        className={`mt-0.5 flex h-[26px] items-center gap-1 rounded-lg border px-1 not-italic normal-case tracking-normal ${tone}${battleTutorialSpotClass('enemyIntent')}`}>
+        {enemyIntent.notice?(
+          <span data-enemy-notice={enemyIntent.notice} className={`flex h-[20px] shrink-0 items-center gap-0.5 rounded-md px-1.5 text-[11px] font-black leading-none ${chipTone}`}>
+            <span className="leading-none">{cardIconNode(enemyIntent.icon,12)}</span>
+            <span className={`whitespace-nowrap${noticeVoid?' line-through decoration-2':''}`}>{enemyIntent.notice}</span>
+          </span>
+        ):null}
+        {enemyIntent.type==='SPECIAL'&&infernoShellView?.total>0&&extremeLayerRushHits(infernoShellRule,wave,infernoShellView.broken)>1?<span data-inferno-rush-chip className="shrink-0 rounded bg-fuchsia-950 px-1 text-[10px] font-black text-fuchsia-200">×{extremeLayerRushHits(infernoShellRule,wave,infernoShellView.broken)}連撃</span>:null}
+        <span className="min-w-0 shrink truncate text-[13px] font-black leading-none text-white">{intentTitle}</span>
+        {targetText?<span data-enemy-intent-target className="min-w-0 shrink-[2] truncate text-[11px] font-black leading-none text-white/90">→ {targetText}</span>:null}
+        {enemyIntent.type==='CONFUSED'?<span data-enemy-confused className="min-w-0 truncate text-[10px] font-bold leading-none opacity-90">動けない・会心確定</span>:null}
+        <span className="ml-auto flex shrink-0 items-baseline gap-1 leading-none">
+          {showNum&&plannedHit.voidedBy?(<>
+            <b data-enemy-intent-voided={plannedHit.voidedBy} className="text-[16px] font-black tabular-nums text-white">{showPlannedInBubble?`${plannedHit.raw}→0`:'0'}</b>
+            <span className="text-[10px] font-black text-sky-300">{plannedVoidShort(plannedHit.voidedBy)}で無効</span>
+          </>):showNum?(<>
+            {plannedHit.parts.length>1?<span className="text-[10px] font-bold tabular-nums text-white/75 max-[389px]:hidden">{plannedText}</span>:null}
+            <b className="text-[16px] font-black tabular-nums text-white">{plannedTotalText}</b>
+          </>):null}
+          {regenHeal>0?<b data-enemy-regen-heal={regenHeal} className="text-[13px] font-black tabular-nums text-emerald-300">+{regenHeal}<span className="ml-0.5 text-[10px]">回復</span></b>:null}
+        </span>
+      </div>
+    );
+  };
+  const renderEnemyIntentBox = () => {
+    const { rawDmg, plannedHit, plannedText, plannedTotalText, showPlannedInBubble, regenHeal, tone, intentTitle } = enemyIntentModel();
+    return (
+      <div data-enemy-intent
+        className={`absolute right-2 bottom-1 z-[45] w-[112px] rounded-xl border-2 px-2 py-1 shadow-lg [@media(max-height:640px)]:grid [@media(max-height:640px)]:w-[136px] [@media(max-height:640px)]:grid-cols-[minmax(0,1fr)_auto] [@media(max-height:640px)]:items-center [@media(max-height:640px)]:gap-x-1 [@media(max-height:640px)]:py-0.5${battleTutorialSpotClass('enemyIntent')} ${focusedCard&&!tacticsNewLayout?'invisible':'visible'} ${tone}`}>
+        {/* 背の低い画面(高さ640以下)は舞台が低いので、ダメージの数字を右の列へ移して3行ぶんの高さに収める(2026-10-20 改善部 M2) */}
+        {/* INFERNOで必殺技が連撃になっているとき、札の角に「×2連撃」の小さな印(何連撃かを札の名前には書かない決まりのまま、札の外側に出す) */}
+        {enemyIntent.type==='SPECIAL'&&infernoShellView?.total>0&&extremeLayerRushHits(infernoShellRule,wave,infernoShellView.broken)>1?<span data-inferno-rush-chip className="pointer-events-none absolute -left-2 -top-2.5 z-[2] whitespace-nowrap rounded-full border border-fuchsia-300 bg-purple-800 px-1.5 py-[1px] text-[10px] font-black leading-tight text-white shadow-[0_0_10px_#c026d3]">×{extremeLayerRushHits(infernoShellRule,wave,infernoShellView.broken)}連撃</span>:null}
+        <div className="text-[10px] font-black leading-tight [@media(max-height:640px)]:col-start-1">次の行動</div>
+        {/* 背の低い画面は1行。「カボチャ…」と切らず、札の幅に合わせて字を縮める(2026-10-27 レイドの見回り) */}
+        <div className="mt-0.5 text-[13px] [@media(max-height:640px)]:text-[11px] font-black leading-tight text-white [@media(max-height:640px)]:col-start-1 [@media(max-height:640px)]:min-w-0 [@media(max-height:640px)]:overflow-hidden [@media(max-height:640px)]:whitespace-nowrap [@media(max-height:640px)]:[container-type:inline-size]"><span className="block [@media(max-height:640px)]:[font-size:var(--mh-intent-fit)]" style={{'--mh-intent-fit':`min(11px, calc(100cqw / ${[...String(intentTitle||'')].length+0.3}))`}}>{intentTitle}</span></div>
+        {aimedName?<div className="mt-0.5 truncate text-[10px] font-bold leading-tight text-white/90 [@media(max-height:640px)]:col-start-1">狙い {aimedName}</div>:null}
+        {enemyIntent.type==='CONFUSED'?<div data-enemy-confused className="mt-0.5 text-[10px] font-bold leading-tight opacity-90">動けない・会心確定</div>:null}
+        {/* あつの挑発系を選んだ: 敵の番は止まるので「325→0」と止める札の名前(全体攻撃は全員0なので吹き出しに出してよい) */}
+        {rawDmg>0&&plannedHit.voidedBy?(
+          <div data-enemy-intent-voided={plannedHit.voidedBy} className="mt-1 rounded bg-black/55 px-1 py-1 text-center leading-none [@media(max-height:640px)]:col-start-2 [@media(max-height:640px)]:row-span-3 [@media(max-height:640px)]:row-start-1 [@media(max-height:640px)]:mt-0">
+            <div className="text-[13px] font-black tabular-nums text-white">{showPlannedInBubble?`${plannedHit.raw}→0`:'0'}</div>
+            <div className="mt-0.5 truncate text-[10px] font-black text-sky-300">{plannedVoidShort(plannedHit.voidedBy)}で無効</div>
+          </div>
+        ):rawDmg>0&&showPlannedInBubble&&plannedText?(
+          <div className="mt-1 rounded bg-black/55 px-1 py-1 text-center leading-none [@media(max-height:640px)]:col-start-2 [@media(max-height:640px)]:row-span-3 [@media(max-height:640px)]:row-start-1 [@media(max-height:640px)]:mt-0">
+            <div className="text-[13px] font-black tabular-nums text-white">{plannedTotalText}</div>
+            {plannedHit.parts.length>1?<div className="mt-0.5 text-[10px] font-bold tabular-nums text-white/80">{plannedText}</div>:null}
+          </div>
+        ):null}
+        {regenHeal>0?(
+          <div data-enemy-regen-heal={regenHeal} className="mt-1 rounded bg-black/55 px-1 py-1 text-center leading-none [@media(max-height:640px)]:col-start-2 [@media(max-height:640px)]:row-span-3 [@media(max-height:640px)]:row-start-1 [@media(max-height:640px)]:mt-0">
+            <div className="text-[12px] font-black tabular-nums text-emerald-300">+{regenHeal}</div>
+            <div className="mt-0.5 text-[9px] font-bold leading-none text-emerald-200/80">敵が回復</div>
+          </div>
+        ):null}
+      </div>
+    );
+  };
   return (
 
       <div className="flex-1 flex flex-col h-full relative" data-battle-speed={battleSpeed} data-fx-load={fxLoad} data-enemy-down={enemyDefeating?'true':undefined} data-eco-view={ultraBattleView?'ultra':liteBattleView?'lite':'off'} data-tactics-look={tacticsNewLayout?((liteBattleView||ecoBattleView||idleMotionOff)?'calm':'rich'):undefined} data-fx-rest={tacticsNewLayout&&fxRestEnabled&&fxRest?'true':undefined} data-fx-level={tacticsNewLayout?fxLoad:undefined} data-moo-front={tacticsNewLayout&&enemyIsMoo&&!enemyAttackAnim?'true':undefined} data-fx-auto={autoLoadOn?'watch':undefined}>
@@ -58729,6 +58857,7 @@ function BattleScreen({
               <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-1/2" style={{background:'linear-gradient(180deg,rgba(255,255,255,.30),rgba(255,255,255,0))'}}></div>
             </div>
             {shellGaugeView?.total>0&&<InfernoShieldCompact view={shellGaugeView} rule={infernoShellRule}/>}
+            {tacticsNewLayout&&renderEnemyIntentStrip()}
             {/* 敵にかかっているデバフの詳細(2026-10-06 ユーザー指示「全部ウンディーネの絶氷の位置にまとめて、簡易表示して押したら詳細が見える」)。
                 名前の横の簡易表示を押したときだけ開く。デバフが無くなったら、開いたままでも何も出さない */}
             {enemyDebuffOpen&&Array.isArray(enemyDebuffs)&&enemyDebuffs.length>0&&(
@@ -58794,7 +58923,7 @@ function BattleScreen({
             強化の札が増えて舞台が絵より低くなったときは、safe が上そろえへ戻してくれる
             (中央のままだと上へスクロールできず、頭の「!」や技名が読めなくなる)。
             safe を知らないブラウザは宣言ごと捨てるので、クラスの justify-start が残る */}
-        <main data-battle-stage className="flex-1 relative flex flex-col items-center justify-start pt-3 [@media(orientation:landscape)_and_(max-height:520px)]:pt-0.5 pb-1 px-2 overflow-x-visible overflow-y-auto min-h-0" style={{justifyContent:'safe center',...(enemyImageOnlyAttack?{overflow:'visible',zIndex:70}:{})}}>
+        <main data-battle-stage className={`flex-1 relative flex flex-col items-center justify-start${tacticsNewLayout?' [container-type:size] pt-1':' pt-3'} [@media(orientation:landscape)_and_(max-height:520px)]:pt-0.5 pb-1 px-2 overflow-x-visible overflow-y-auto min-h-0`} style={{justifyContent:'safe center',...(enemyImageOnlyAttack?{overflow:'visible',zIndex:70}:{})}}>
           {/* 敵のまわりのボタンは左の1列にまとめる(2026-09-22 ユーザー指示
               「敵周りのボタンを整理したほうがいい。添付イメージ画像のように左にきれいに並べるなど」)。
               ★もとは左(ステータス・緊急)と右(解析・ログ・魂格効果)に分かれていて、敵の絵を両側から
@@ -58854,87 +58983,13 @@ function BattleScreen({
                 外へ押し出されて消える(2026-09-18 に出した不具合)。絶対位置なら押し出されない。
               ★data-enemy-intent は検査の手がかり。どの行動が予告されているかは抽選なので、
                 画面の文字から探すと「今回はためるだった」で落ちる */}
-          {enemy&&enemyIntent&&!isBusy&&(()=>{
-            // ためる・待機・移動はダメージが無いので「予測」を出さない。
-            // 出すと必ず0になり、ガードを構える判断の邪魔になる
-            // 新モードは「狙われた子の丈夫さ」で受け、「その子が構えたガード」だけが効く。
-            // ★targetSlot が無いモードでは今までどおりパーティの値で出る
-            const aimedSlot=coverActive?tacticsCoverSlot:kyukoAimMoved?rawAimedSlots[0]:(Number.isInteger(enemyIntent.targetSlot)?enemyIntent.targetSlot:null);
-            const rawDmg=getIncomingDamageBeforeTurnReduction(enemyIntent,aimedSlot);
-            // ★数え方は plannedDamageFor に1か所だけ置く(枠ごとの表示と同じ関数を通す)。
-            //   2か所に書くと、ガードの数え方を直したときに片方だけ古くなる
-            const plannedHit=plannedHitWithCover(aimedSlot);
-            const plannedDmg=plannedHit.taken;
-            // 連撃は「129・130」と1発ずつ。1発の技は今までどおり数字ひとつ
-            const plannedText=plannedHit.parts.join('・');
-            // ★連撃は1発ずつ並べると合計がどこにも出ない(2026-09-22 ユーザー指摘「連撃ダメージで
-            //   合計ダメージと軽減後の合計ダメージがないといくつくらうかわからない」)。
-            //   ガードやターン軽減が効いていれば「軽減前→軽減後」で、効き目もそのまま読める
-            const plannedTotalText=plannedHit.raw>plannedDmg?`${plannedHit.raw}→${plannedDmg}`:`${plannedDmg}`;
-            // ★全体攻撃は受ける量が1体ずつ違う。1つの数字にまとめると、
-            //   どの子がどれだけ減るのか分からなくなるので、吹き出しには出さず枠ごとに出す
-            // かばっているターンは受けるのが1体だけなので、全体攻撃でも吹き出しに出せる
-            const showPlannedInBubble=coverActive||!enemyIntent.targetsAll;
-            // ★再生も「いくつ戻るか」を数字で出す(2026-09-22 ユーザー指示「敵の回復時で
-            //   いくつ回復するかも数値を予測で出してほしい」)。ダメージだけ数字が出て、
-            //   回復は「回復」としか出ないので、あと何ターンで削り切れるかが読めなかった。
-            //   数えるのは tacticsRegenHealAmount ひとつだけ。実際に回復する量と同じ式を通す
-            //   (満タンで頭打ちになるぶんは敵のライフしだいなので、ここは振り込む量を出す)
-            const regenHeal=enemyIntent.type==='REGEN'?tacticsRegenHealAmount(enemy?.maxHp):0;
-            const tone=enemyIntent.type==='SPECIAL'?'bg-fuchsia-950 border-fuchsia-500 text-fuchsia-300'
-              :enemyIntent.type==='CHARGE'?'bg-amber-950 border-amber-500 text-amber-400'
-              :enemyIntent.type==='PIERCE_CHARGE'?'bg-rose-950 border-rose-500 text-rose-300'
-              :enemyIntent.type==='MOVE'?'bg-cyan-950 border-cyan-500/60 text-cyan-300'
-              // ★再生だけは赤にしない。こちらが減るのではなく敵が戻る数字なので、
-              //   右上の吹き出し(noticeHeal)と同じ緑にそろえて取り違えを防ぐ
-              :enemyIntent.type==='REGEN'?'bg-emerald-950 border-emerald-500/60 text-emerald-300'
-              :enemyIntent.type==='CONFUSED'?'bg-violet-950 border-violet-400/70 text-violet-200'
-              :'bg-red-950 border-red-600/50 text-red-400';
-            // 敵の絵のすぐ下へ置く(2026-09-18・ユーザー依頼)。mt-auto で下端へ押しやっていたため、
-            // 絵と「次に何をしてくるか」のあいだに200pxほどの空きができ、視線が大きく動いていた。
-            // 余りの高さは、この下のバフ帯の mt-auto がまとめて吸う。
-            // ★ためるだけは、敵ごとの技名を持たないので label が「必殺技の準備をしている」という
-            //   説明文になり、右上の吹き出しの「必殺技準備」を長く言い直しただけになっていた
-            //   (2026-09-22 ユーザー指摘「他のにならってやると攻撃予測のとこをためるにして
-            //   吹き出しを必殺技準備が正解なはず」)。ほかの行動にならって短い呼び名にそろえる。
-            // ★貫通の構えは敵ごとに「◯◯の構え」という名前が付くので、label のままにする。
-            // ★何連撃かはここへ書かない。右上の吹き出しが「3連撃！」と出す側で、
-            //   両方に書くと同じことを2回言ううえ、札の幅(100px)で名前が2行に折り返す
-            const intentTitle=enemyIntent.type==='CHARGE'&&enemyIntent.category?enemyIntent.category:enemyIntent.label;
-            return (
-              <div data-enemy-intent
-                className={`absolute right-2 bottom-1 z-[45] w-[112px] rounded-xl border-2 px-2 py-1 shadow-lg [@media(max-height:640px)]:grid [@media(max-height:640px)]:w-[136px] [@media(max-height:640px)]:grid-cols-[minmax(0,1fr)_auto] [@media(max-height:640px)]:items-center [@media(max-height:640px)]:gap-x-1 [@media(max-height:640px)]:py-0.5${battleTutorialSpotClass('enemyIntent')} ${focusedCard&&!tacticsNewLayout?'invisible':'visible'} ${tone}`}>
-                {/* 背の低い画面(高さ640以下)は舞台が低いので、ダメージの数字を右の列へ移して3行ぶんの高さに収める(2026-10-20 改善部 M2) */}
-                {/* INFERNOで必殺技が連撃になっているとき、札の角に「×2連撃」の小さな印(何連撃かを札の名前には書かない決まりのまま、札の外側に出す) */}
-                {enemyIntent.type==='SPECIAL'&&infernoShellView?.total>0&&extremeLayerRushHits(infernoShellRule,wave,infernoShellView.broken)>1?<span data-inferno-rush-chip className="pointer-events-none absolute -left-2 -top-2.5 z-[2] whitespace-nowrap rounded-full border border-fuchsia-300 bg-purple-800 px-1.5 py-[1px] text-[10px] font-black leading-tight text-white shadow-[0_0_10px_#c026d3]">×{extremeLayerRushHits(infernoShellRule,wave,infernoShellView.broken)}連撃</span>:null}
-                <div className="text-[10px] font-black leading-tight [@media(max-height:640px)]:col-start-1">次の行動</div>
-                {/* 背の低い画面は1行。「カボチャ…」と切らず、札の幅に合わせて字を縮める(2026-10-27 レイドの見回り) */}
-                <div className="mt-0.5 text-[13px] [@media(max-height:640px)]:text-[11px] font-black leading-tight text-white [@media(max-height:640px)]:col-start-1 [@media(max-height:640px)]:min-w-0 [@media(max-height:640px)]:overflow-hidden [@media(max-height:640px)]:whitespace-nowrap [@media(max-height:640px)]:[container-type:inline-size]"><span className="block [@media(max-height:640px)]:[font-size:var(--mh-intent-fit)]" style={{'--mh-intent-fit':`min(11px, calc(100cqw / ${[...String(intentTitle||'')].length+0.3}))`}}>{intentTitle}</span></div>
-                {aimedName?<div className="mt-0.5 truncate text-[10px] font-bold leading-tight text-white/90 [@media(max-height:640px)]:col-start-1">狙い {aimedName}</div>:null}
-                {enemyIntent.type==='CONFUSED'?<div data-enemy-confused className="mt-0.5 text-[10px] font-bold leading-tight opacity-90">動けない・会心確定</div>:null}
-                {/* あつの挑発系を選んだ: 敵の番は止まるので「325→0」と止める札の名前(全体攻撃は全員0なので吹き出しに出してよい) */}
-                {rawDmg>0&&plannedHit.voidedBy?(
-                  <div data-enemy-intent-voided={plannedHit.voidedBy} className="mt-1 rounded bg-black/55 px-1 py-1 text-center leading-none [@media(max-height:640px)]:col-start-2 [@media(max-height:640px)]:row-span-3 [@media(max-height:640px)]:row-start-1 [@media(max-height:640px)]:mt-0">
-                    <div className="text-[13px] font-black tabular-nums text-white">{showPlannedInBubble?`${plannedHit.raw}→0`:'0'}</div>
-                    <div className="mt-0.5 truncate text-[10px] font-black text-sky-300">{plannedVoidShort(plannedHit.voidedBy)}で無効</div>
-                  </div>
-                ):rawDmg>0&&showPlannedInBubble&&plannedText?(
-                  <div className="mt-1 rounded bg-black/55 px-1 py-1 text-center leading-none [@media(max-height:640px)]:col-start-2 [@media(max-height:640px)]:row-span-3 [@media(max-height:640px)]:row-start-1 [@media(max-height:640px)]:mt-0">
-                    <div className="text-[13px] font-black tabular-nums text-white">{plannedTotalText}</div>
-                    {plannedHit.parts.length>1?<div className="mt-0.5 text-[10px] font-bold tabular-nums text-white/80">{plannedText}</div>:null}
-                  </div>
-                ):null}
-                {regenHeal>0?(
-                  <div data-enemy-regen-heal={regenHeal} className="mt-1 rounded bg-black/55 px-1 py-1 text-center leading-none [@media(max-height:640px)]:col-start-2 [@media(max-height:640px)]:row-span-3 [@media(max-height:640px)]:row-start-1 [@media(max-height:640px)]:mt-0">
-                    <div className="text-[12px] font-black tabular-nums text-emerald-300">+{regenHeal}</div>
-                    <div className="mt-0.5 text-[9px] font-bold leading-none text-emerald-200/80">敵が回復</div>
-                  </div>
-                ):null}
-              </div>
-            );
-          })()}
+          {enemy&&enemyIntent&&!isBusy&&!tacticsNewLayout&&renderEnemyIntentBox()}
+          {/* 新画面: 次のターンに動く先(旧画面では敵の右に浮かせていた「このあと◯距離へ動きそう」)。予告の札をやめて空いた舞台の右下へ */}
+          {tacticsNewLayout&&enemy&&enemyNextIntent&&!isBusy&&!enemyAttackFx&&!enemyDefeating&&enemyNextIntent.type==='MOVE'&&Number.isFinite(enemyNextIntent.targetDist)&&(
+            <div data-enemy-intent-move={enemyNextIntent.targetDist} className="pointer-events-none absolute right-2 bottom-1 z-[45] max-w-[40%] truncate rounded-lg border border-cyan-400/50 bg-cyan-950/85 px-1.5 py-0.5 text-[11px] font-black leading-tight text-cyan-200">🏃このあと{RANGE_LABELS[enemyNextIntent.targetDist]}距離へ</div>
+          )}
           {turnCount===1&&battleSoulMasus.some(m=>normalizeSoulRankStage(m.soulRankStage)>0)&&!isBusy&&<div data-soul-battle-start-summary className="absolute left-1/2 top-2 -translate-x-1/2 z-10 max-w-[62%] truncate rounded-full border border-sky-400/30 bg-sky-950/75 px-2 py-1 text-[10px] font-black text-sky-100 pointer-events-none">魂格効果 発動中{Math.round(soulBattleParty.damageReduction*10)/10>0?` ・鉄壁${(Math.round(soulBattleParty.damageReduction*10)/10)}%`:''}{unifiedSpecialDefense.rate>0?` ・特殊防御${(Math.round(unifiedSpecialDefense.rate*10)/10)}%`:''}{battleIntimidate>0?` ・威圧${(Math.round(battleIntimidate*10)/10)}%`:''}{soulCoordinationCardBonus>0?' ・カード+1':''}</div>}
-          <div className="mt-1 [@media(orientation:landscape)_and_(max-height:520px)]:mt-0 relative flex flex-col items-center">
+          <div className={`${tacticsNewLayout?'mt-0':'mt-1'} [@media(orientation:landscape)_and_(max-height:520px)]:mt-0 relative flex flex-col items-center`}>
             {/* ★body の直下へ出す(ReactDOM.createPortal)。画面の揺れ(screenShake)は transform で作ってあり、
                 transform の掛かった要素の中の position:fixed は、揺れているあいだだけ基準がその要素へ切り替わる。
                 そのため敵の攻撃が当たった瞬間に技名の札が飛ぶように「ずれ」ていた(2026-09-24 ユーザー指摘
@@ -58996,7 +59051,7 @@ function BattleScreen({
             {/* ★敵の解析・ステータス・ログなどを上に開いているあいだは出さない(body の直下へ出すので、
                 開いた画面の上に重なって残っていた。2026-10-26 ダメダシの見回り クラシック#2) */}
             {/* ★敵を倒したあと(結果の画面へ移るまで)も出さない。WAVE の合間に残って列の外へ出ていた(2026-10-27 セコンドくんの見回り) */}
-            {enemy&&enemyNextIntent&&!isBusy&&!enemyAttackFx&&!battleOverlayOpen&&!enemyDefeating&&enemyNextIntent.type==='MOVE'&&ReactDOM.createPortal(
+            {!tacticsNewLayout&&enemy&&enemyNextIntent&&!isBusy&&!enemyAttackFx&&!battleOverlayOpen&&!enemyDefeating&&enemyNextIntent.type==='MOVE'&&ReactDOM.createPortal(
               // 画面ではなく遊ぶ列(最大600px)の右端に寄せる。left:50%から
               // 「列の半分ぶん右へ、自分の幅だけ左へ」動かすと、広い画面でも列の中に収まる
               // ★技名の札と同じ理由で body の直下へ出す(揺れの間に位置が飛ばないように)
@@ -59056,7 +59111,7 @@ function BattleScreen({
                 (2026-09-22 ユーザー指摘「吹き出しが裏に回ってる」。同じ原因で3回目)。
                 必殺技の警告・移動の予告と同じこの階層＝丸枠の外なら前面に出る。
                 寄せ先は画面の右端ではなく遊ぶ列(最大600px)の右端にして、広い画面でも列に収める */}
-            {enemyNoticeShown&&isMooBoss(enemy?.id)&&(
+            {enemyNoticeShown&&!tacticsNewLayout&&isMooBoss(enemy?.id)&&(
               <div data-enemy-notice-moo data-battle-float-right="76" className="fixed left-1/2 pointer-events-none"
                 style={{top:'max(112px,16dvh)',transform:'translateX(calc(min(50vw, 300px) - 100% - 76px))',zIndex:focusedCard?5:40}}>
                 {enemyNoticeCard()}
@@ -59081,7 +59136,7 @@ function BattleScreen({
               {/* data-em-fx-el: カワズモー以外の敵の技の飾り。::before が形(data-em-fx)、::after が絵文字(--em-e) */}
               {emSet&&!enemyIsMoo&&<i aria-hidden="true" data-em-fx-el style={emFxStyle}>{renewEnemyFx&&emSpec&&emSpec[2]&&!liteBattleView&&<BattleFxRenewEmojiBurst key={`${enemySkillNow}-${enemyAttackAnim?1:0}`} emoji={emSpec[2]}/>}</i>}
               {!ecoBattleView&&<div aria-hidden="true" data-enemy-shadow className="pointer-events-none absolute left-1/2 z-0 -translate-x-1/2" style={{bottom:'11%',width:'64%',height:'13%',borderRadius:'50%',background:'radial-gradient(50% 50% at 50% 50%, rgba(0,0,0,.62) 0%, rgba(0,0,0,.28) 52%, rgba(0,0,0,0) 76%)'}}></div>}
-              {enemy?.imgUrl?(isMooBoss(enemy?.id)?<div style={{width:'clamp(92px,16dvh,142px)',height:'clamp(86px,15dvh,132px)'}}/>:<span className={extremeRun?(extremeDifficulty===NIGHTMARE_SETTING.id?'mh-nightmare-enemy-aura-shell':'mh-extreme-enemy-aura-shell'):''} style={{display:'inline-flex',alignItems:'center',justifyContent:'center',width:'clamp(92px,16dvh,142px)',height:'clamp(86px,15dvh,132px)'}}>{enemyMotion&&<i aria-hidden="true" data-enemy-glow/>}<img src={enemy.imgUrl} alt={enemy?.name} className={`relative z-[1] w-full h-full object-contain drop-shadow-[0_10px_20px_rgba(0,0,0,0.5)]${extremeRun?(extremeDifficulty===NIGHTMARE_SETTING.id?' mh-nightmare-enemy-image':' mh-extreme-enemy-image'):''}`}/>{enemyFlashNode}</span>):(<span className={extremeRun?(extremeDifficulty===NIGHTMARE_SETTING.id?'mh-nightmare-enemy-aura-shell':'mh-extreme-enemy-aura-shell'):''}><div style={{fontSize:'clamp(58px,10.5dvh,96px)',lineHeight:1}} className={`relative z-[1] drop-shadow-[0_10px_20px_rgba(0,0,0,0.5)]${extremeRun?(extremeDifficulty===NIGHTMARE_SETTING.id?' mh-nightmare-enemy-image':' mh-extreme-enemy-image'):''}`}>{enemy?.emoji}</div></span>)}
+              {enemy?.imgUrl?(isMooBoss(enemy?.id)?<div style={{width:'clamp(92px,16dvh,142px)',height:'clamp(86px,15dvh,132px)'}}/>:<span data-enemy-art-box className={extremeRun?(extremeDifficulty===NIGHTMARE_SETTING.id?'mh-nightmare-enemy-aura-shell':'mh-extreme-enemy-aura-shell'):''} style={{display:'inline-flex',alignItems:'center',justifyContent:'center',...(tacticsNewLayout?TACTICS_ENEMY_ART_FIT:{width:'clamp(92px,16dvh,142px)',height:'clamp(86px,15dvh,132px)'})}}>{enemyMotion&&<i aria-hidden="true" data-enemy-glow/>}<img src={enemy.imgUrl} alt={enemy?.name} className={`relative z-[1] w-full h-full object-contain drop-shadow-[0_10px_20px_rgba(0,0,0,0.5)]${extremeRun?(extremeDifficulty===NIGHTMARE_SETTING.id?' mh-nightmare-enemy-image':' mh-extreme-enemy-image'):''}`}/>{enemyFlashNode}</span>):(<span className={extremeRun?(extremeDifficulty===NIGHTMARE_SETTING.id?'mh-nightmare-enemy-aura-shell':'mh-extreme-enemy-aura-shell'):''}><div style={{fontSize:'clamp(58px,10.5dvh,96px)',lineHeight:1}} className={`relative z-[1] drop-shadow-[0_10px_20px_rgba(0,0,0,0.5)]${extremeRun?(extremeDifficulty===NIGHTMARE_SETTING.id?' mh-nightmare-enemy-image':' mh-extreme-enemy-image'):''}`}>{enemy?.emoji}</div></span>)}
               {/* 味方の攻撃が敵に当たった瞬間の着弾(体当たり・突進・ザン/エイキの斬撃)。攻撃中だけ出る */}
               {!ecoBattleView&&attackAnim&&<AttackTargetFx anim={attackAnim} attackerId={slots[attackAnim.slotIndex]?.id}/>}
               {/* 一新した技の絵(24-battle-fx-renew.jsx)。画面の軽さが「軽め」「最軽量」のときは出さない(今までの演出のまま) */}
@@ -59139,7 +59194,7 @@ function BattleScreen({
                   付いているので、名前だけでは連撃なのか回復なのか覚えられない。
                   予告が出ているあいだずっと見えるようにする(❗はこの札に置き換える)。
                   ★ムーだけはここへ置けない(丸枠の外へ出してある。少し上の data-enemy-notice-moo) */}
-              {enemyNoticeShown&&!isMooBoss(enemy?.id)&&(
+              {enemyNoticeShown&&!tacticsNewLayout&&!isMooBoss(enemy?.id)&&(
                 <div className="absolute inset-0 pointer-events-none z-[9000]">
                   <div className="absolute -top-3 -right-2">{enemyNoticeCard()}</div>
                 </div>
@@ -59335,7 +59390,7 @@ function BattleScreen({
             if(!chips.length) return null;
             return (
               <div data-battle-buffs={chips.length} data-battle-buffs-mode={buffDetail?'detail':'icon'}
-                className={`shrink-0 w-full max-w-[360px] mx-auto px-2 bg-slate-950 relative z-[40] flex flex-col justify-center pt-1 pb-0.5 ${focusedCard&&!tacticsNewLayout?'invisible':'visible'}`}>
+                className={`shrink-0 w-full max-w-[360px] mx-auto px-2 bg-slate-950 relative z-[40] flex flex-col justify-center ${tacticsNewLayout?'py-0.5':'pt-1 pb-0.5'} ${focusedCard&&!tacticsNewLayout?'invisible':'visible'}`}>
                 {/* 「詳細」を開いたときに伸びてよいのは**3段まで**(2026-09-22 ユーザー指示
                     「最大3列ぐらいまで伸びてあとはスクロールでみれるようにして」)。
                     ★札は23px、2段目からの行送りは26px。3段 = 23 + 26×2 = 75px。
@@ -59496,6 +59551,16 @@ function BattleScreen({
             (2026-09-24 ユーザー指摘「スネグーラチカも消えてる・ほかもあやしい」)。
             攻撃モーションは枠の外へ飛び出して敵まで届くので、z-10 のままだとライフの帯や強化の札の
             裏を通り、パンドラの分身・突進する子・斬り込む子がその間だけ隠れていた */}
+        {/* ★新画面(2×2)の助手の案内は、盤の上の縁から上へ1行で重ねる(2026-12-07 r1207-002 追記4「助手の通常コメントは盤面(とくに下段2枠)を隠さず、長文は開いて読む形」)。
+              盤の下側に重ねていたので、下の段の2体のライフ・ガッツが読めなかった。1行の吹き出し(oneLine)にして、全文は吹き出しを押すと開く窓で読む。
+              高さ 0 の段にして、敵の舞台・盤・手札の高さは動かさない。押せる物は避ける: 背の低い画面は強化の札のアイコンの上(右の「詳細」は空ける)、
+              ふつうの画面は舞台の下の端(左下の「ステータス」は空ける) */}
+        {tacticsExIntroVisible&&tacticsNewLayout&&<div data-tactics-ex-intro="one-line" className="relative z-[70] h-0 shrink-0">
+          <div className="absolute left-1 right-[78px] bottom-1 [@media(min-height:641px)]:left-[76px] [@media(min-height:641px)]:right-1 [@media(min-height:641px)]:bottom-[38px] flex items-center gap-1 rounded-xl border border-fuchsia-400/40 bg-slate-950/95 py-0.5 pl-1 pr-0.5 shadow-[0_4px_12px_rgba(0,0,0,.6)]">
+            <div className="min-w-0 flex-1"><AssistantBubble scene="tacticsExIntro" compact oneLine faceSize={32} collapseKey={null}/></div>
+            <button type="button" onClick={dismissTacticsExIntro} aria-label="この案内を閉じる" className="min-h-[44px] min-w-[44px] shrink-0 rounded-lg text-[16px] text-slate-400 font-black">×</button>
+          </div>
+        </div>}
         <div data-tactics-board-band className="shrink-0 py-1.5 px-2 border-y border-white/10 flex flex-col items-center justify-center gap-1 z-10 relative" style={{backgroundImage:'linear-gradient(180deg, rgba(14,19,38,.97) 0%, rgba(8,11,22,.98) 100%)',...((tacticsNewLayout&&popups.some(p=>['hero','life','guts'].includes(p.side)&&!Number.isInteger(p.slot)))?{zIndex:60}:(attackAnim&&!ecoBattleView)?{zIndex:6450}:{})}}>
           {/* ★新しい盤面(2×2)では、ここ(盤面のまんなか)へ出すと4枠の境目に乗り、
               どの子のライフも読めなくなっていた(2026-09-23 ユーザー指示「敵への効果は敵の辺り、
@@ -59535,7 +59600,7 @@ function BattleScreen({
                 ライフ・ガッツをラベル付きで整列させたとき(2026-09-22)に実際はみ出した */}
           {/* AIコピーは4枠の並びに足さない(敵の段の小窓 AiCopyFloat)。4枠の並びはコピーの有無で変わらない */}
           <div className="contents">
-          <div data-tactics-debug-layout={tacticsNewLayout?'2x2':undefined} className={`grid ${tacticsNewLayout?'grid-cols-2 grid-rows-2 gap-1.5':'grid-cols-4 gap-2'} w-full relative shrink-0${battleTutorialSpotClass('battleSlots')}`} style={{height:tacticsNewLayout?'clamp(196px,23dvh,214px)':'clamp(152px,18dvh,168px)'}}>
+          <div data-tactics-debug-layout={tacticsNewLayout?'2x2':undefined} className={`grid ${tacticsNewLayout?'grid-cols-2 grid-rows-2 gap-1.5':'grid-cols-4 gap-2'} w-full relative shrink-0${battleTutorialSpotClass('battleSlots')}`} style={{height:tacticsNewLayout?'clamp(168px,max(23dvh,calc(110px + 10.2dvh)),214px)':'clamp(152px,18dvh,168px)'}}>
             {slots.map((s,i)=>{
               // Count how many cards already assigned to this slot
               const assignedCount=Object.values(cardAssignments).filter(v=>v===i).length;
@@ -59770,7 +59835,7 @@ function BattleScreen({
                 };
                 return <span data-pandora-pair className="relative inline-block" style={{ width: ph, height: ph }}>{fig(PANDORA_DEVIL_IMG, 'devil', 0)}{fig(PANDORA_ANGEL_IMG, 'angel', ph - pw)}</span>;
               })() : null;
-              return(<button key={i} data-slot-index={i} data-slot-assignable={pendingCard!=null&&canAssign?'true':undefined} data-tactics-ex-on={slotExInfo&&slotExInfo.active&&slotExInfo.def?(slotExInfo.def.effect||'default'):undefined} data-tactics-aimed={slotAimed?'true':undefined} data-distance-broken={distanceBroken?'true':undefined} data-distance-break-level={distanceBroken?distanceBreakLevel:undefined} aria-label={`${RANGE_LABELS[i]}距離${distanceBroken?`（BREAK Lv${distanceBreakLevel}・与ダメージ${distanceBreakPercent}%）`:''}`} onClick={()=>{
+              return(<button key={i} data-slot-index={i} data-slot-assignable={pendingCard!=null&&canAssign?'true':undefined} data-slot-aimed={tacticsNewLayout&&slotAimed&&s&&!isBusy?'true':undefined} data-slot-empty={tacticsNewLayout&&!s?'true':undefined} data-tactics-ex-on={slotExInfo&&slotExInfo.active&&slotExInfo.def?(slotExInfo.def.effect||'default'):undefined} data-tactics-aimed={slotAimed?'true':undefined} data-distance-broken={distanceBroken?'true':undefined} data-distance-break-level={distanceBroken?distanceBreakLevel:undefined} aria-label={`${RANGE_LABELS[i]}距離${distanceBroken?`（BREAK Lv${distanceBreakLevel}・与ダメージ${distanceBreakPercent}%）`:''}`} onClick={()=>{
                 if(isBusy||autoBattleRef.current)return;
                 if(pendingCard!=null && canAssign){
                   setCardAssignments(p=>({...p,[pendingCard]:i}));
@@ -60120,7 +60185,7 @@ function BattleScreen({
             ★縦が短い画面(640px以下)では、案内を盤の下側に重ねて出す。段として場所を取ると、縮められるのが敵の段だけなので
               320×568 で敵の絵が 16px までつぶれていた(2026-10-26 ダメダシの見回り タクティクス#1)。
               みゅあの説明が盤にかかるのは社長の決めごと(コメントはカードなどにかぶらせてよい)。下のモンビーの案内も同じ */}
-        {tacticsExIntroVisible&&<div data-tactics-ex-intro className="relative shrink-0 border-t border-fuchsia-400/30 bg-slate-950/95 px-2 py-1 [@media(max-height:640px)]:h-0 [@media(max-height:640px)]:p-0 [@media(max-height:640px)]:border-t-0">
+        {tacticsExIntroVisible&&!tacticsNewLayout&&<div data-tactics-ex-intro className="relative shrink-0 border-t border-fuchsia-400/30 bg-slate-950/95 px-2 py-1 [@media(max-height:640px)]:h-0 [@media(max-height:640px)]:p-0 [@media(max-height:640px)]:border-t-0">
           <div className="flex items-start gap-1 [@media(max-height:640px)]:absolute [@media(max-height:640px)]:inset-x-0 [@media(max-height:640px)]:bottom-0 [@media(max-height:640px)]:z-30 [@media(max-height:640px)]:border-t [@media(max-height:640px)]:border-fuchsia-400/30 [@media(max-height:640px)]:bg-slate-950/95 [@media(max-height:640px)]:px-2 [@media(max-height:640px)]:py-1">
             <div className="min-w-0 flex-1"><AssistantBubble scene="tacticsExIntro" compact/></div>
             <button type="button" onClick={dismissTacticsExIntro} aria-label="この案内を閉じる" className="min-h-[44px] min-w-[44px] shrink-0 rounded-lg text-slate-400 font-black">×</button>
@@ -60138,7 +60203,7 @@ function BattleScreen({
             板が1枚手前にあるように見せる。塗りだけなので描き直しは起きない
             高さ 800px 前後(PC)では 23dvh だと札の中身が枠より約8px高く、「⇄技変更」の箱が下で切れていた。
             24.5dvh・上限 200px にして札に中身が全部入るようにする(API 総点検③ r1119-118) */}
-        <div data-battle-hand className="shrink-0 p-1 flex flex-col relative border-t border-white/[.08] backdrop-blur-sm" style={{height:'clamp(172px,24.5dvh,200px)',
+        <div data-battle-hand className="shrink-0 p-1 flex flex-col relative border-t border-white/[.08] backdrop-blur-sm" style={{height:tacticsNewLayout?'clamp(160px,24.5dvh,200px)':'clamp(172px,24.5dvh,200px)',
           backgroundImage:'linear-gradient(180deg, rgba(20,29,52,.94) 0%, rgba(12,18,34,.97) 52%, rgba(7,11,22,.99) 100%)',
           boxShadow:'inset 0 1px 0 rgba(255,255,255,.07), 0 -10px 28px rgba(0,0,0,.16)'}}>
           <div className="text-[10px] font-black text-indigo-400 uppercase tracking-[0.08em] mb-1 flex justify-between px-2 items-center gap-1">
@@ -182706,6 +182771,23 @@ const createAnimationStyle = () => {
       background: radial-gradient(1.5px 1.5px at 14% 30%, rgba(var(--mh-rc2),.95), transparent 70%), radial-gradient(1.5px 1.5px at 52% 70%, rgba(var(--mh-rc2),.85), transparent 70%),
         radial-gradient(1px 1px at 78% 40%, #fff, transparent 70%), radial-gradient(1px 1px at 36% 18%, #fff, transparent 70%); }
     [data-tactics-look="rich"] [data-slot-index]:not([data-distance-broken])::after { animation: mhTwinkle 2.6s ease-in-out infinite; }
+    /* ★普段の枠は静かにする(2026-12-07 台帳 r1207-002 追記4「空き枠や普段の枠の光を抑え、狙われている味方と今選べる枠だけ目立たせる」)。
+         4枠ぜんぶが距離色の明るい縁・外へのにじみ・光の筋・光の粒で光っていて、敵に狙われたモンスターとカードを置ける枠が埋もれていた。
+         普段: 距離色の細い縁(半分の濃さ)だけ。狙われた枠(data-slot-aimed): 赤い縁と赤いにじみ。置ける枠(data-slot-assignable): 今までどおりの黄の輪と光。
+         距離の色(零赤・近黄・中緑・遠青)は縁と頭の帯に残す(意味のある色は消さない) */
+    [data-tactics-look] [data-slot-index]:not([data-distance-broken]):not([data-slot-aimed]):not([data-slot-assignable]) {
+      background: var(--mh-pat),
+        linear-gradient(170deg, rgba(16,18,34,.95), rgba(5,6,14,.98)) padding-box,
+        linear-gradient(rgba(var(--mh-rc),.5), rgba(var(--mh-rc),.38)) border-box !important; }
+    [data-tactics-look] [data-slot-index]:not([data-distance-broken]):not([data-slot-aimed]):not([data-slot-assignable])::before { box-shadow: none; }
+    [data-tactics-look] [data-slot-index]:not([data-slot-aimed]):not([data-slot-assignable])::after { animation: none !important; opacity: .3; }
+    [data-tactics-look] [data-slot-index]:not([data-slot-aimed]):not([data-slot-assignable]) > [data-slot-ring] { display: none; }
+    [data-tactics-look] [data-slot-empty] [data-slot-head] { opacity: .55; }
+    [data-tactics-look] [data-slot-aimed]:not([data-distance-broken]):not([data-slot-assignable]) {
+      background: var(--mh-pat),
+        linear-gradient(170deg, rgba(34,12,18,.95), rgba(10,4,8,.98)) padding-box,
+        linear-gradient(rgba(248,113,113,1), rgba(220,38,38,.9)) border-box !important; }
+    [data-tactics-look] [data-slot-aimed]:not([data-distance-broken])::before { box-shadow: 0 0 14px rgba(239,68,68,.65), inset 0 0 16px rgba(239,68,68,.22); }
     [data-tactics-look] [data-slot-head] { background: linear-gradient(90deg, rgba(var(--mh-rc),.7), rgba(var(--mh-rc),.16) 65%, transparent) !important;
       border-bottom-color: rgba(var(--mh-rc2),.5) !important; }
     [data-tactics-look] [data-slot-head] span { text-shadow: 0 1px 3px rgba(0,0,0,.9); }

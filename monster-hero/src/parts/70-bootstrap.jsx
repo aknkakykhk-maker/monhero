@@ -2736,6 +2736,23 @@ const createAnimationStyle = () => {
       background: radial-gradient(1.5px 1.5px at 14% 30%, rgba(var(--mh-rc2),.95), transparent 70%), radial-gradient(1.5px 1.5px at 52% 70%, rgba(var(--mh-rc2),.85), transparent 70%),
         radial-gradient(1px 1px at 78% 40%, #fff, transparent 70%), radial-gradient(1px 1px at 36% 18%, #fff, transparent 70%); }
     [data-tactics-look="rich"] [data-slot-index]:not([data-distance-broken])::after { animation: mhTwinkle 2.6s ease-in-out infinite; }
+    /* ★普段の枠は静かにする(2026-12-07 台帳 r1207-002 追記4「空き枠や普段の枠の光を抑え、狙われている味方と今選べる枠だけ目立たせる」)。
+         4枠ぜんぶが距離色の明るい縁・外へのにじみ・光の筋・光の粒で光っていて、敵に狙われたモンスターとカードを置ける枠が埋もれていた。
+         普段: 距離色の細い縁(半分の濃さ)だけ。狙われた枠(data-slot-aimed): 赤い縁と赤いにじみ。置ける枠(data-slot-assignable): 今までどおりの黄の輪と光。
+         距離の色(零赤・近黄・中緑・遠青)は縁と頭の帯に残す(意味のある色は消さない) */
+    [data-tactics-look] [data-slot-index]:not([data-distance-broken]):not([data-slot-aimed]):not([data-slot-assignable]) {
+      background: var(--mh-pat),
+        linear-gradient(170deg, rgba(16,18,34,.95), rgba(5,6,14,.98)) padding-box,
+        linear-gradient(rgba(var(--mh-rc),.5), rgba(var(--mh-rc),.38)) border-box !important; }
+    [data-tactics-look] [data-slot-index]:not([data-distance-broken]):not([data-slot-aimed]):not([data-slot-assignable])::before { box-shadow: none; }
+    [data-tactics-look] [data-slot-index]:not([data-slot-aimed]):not([data-slot-assignable])::after { animation: none !important; opacity: .3; }
+    [data-tactics-look] [data-slot-index]:not([data-slot-aimed]):not([data-slot-assignable]) > [data-slot-ring] { display: none; }
+    [data-tactics-look] [data-slot-empty] [data-slot-head] { opacity: .55; }
+    [data-tactics-look] [data-slot-aimed]:not([data-distance-broken]):not([data-slot-assignable]) {
+      background: var(--mh-pat),
+        linear-gradient(170deg, rgba(34,12,18,.95), rgba(10,4,8,.98)) padding-box,
+        linear-gradient(rgba(248,113,113,1), rgba(220,38,38,.9)) border-box !important; }
+    [data-tactics-look] [data-slot-aimed]:not([data-distance-broken])::before { box-shadow: 0 0 14px rgba(239,68,68,.65), inset 0 0 16px rgba(239,68,68,.22); }
     [data-tactics-look] [data-slot-head] { background: linear-gradient(90deg, rgba(var(--mh-rc),.7), rgba(var(--mh-rc),.16) 65%, transparent) !important;
       border-bottom-color: rgba(var(--mh-rc2),.5) !important; }
     [data-tactics-look] [data-slot-head] span { text-shadow: 0 1px 3px rgba(0,0,0,.9); }

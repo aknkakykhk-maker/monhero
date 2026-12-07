@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: fd0037d655a4e61c
+// source-sha256: f96b277b601b8ed9
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -94916,6 +94916,10 @@ const TACTICS_SLOT_FX_STYLE = Object.freeze({
     edge: 'border-purple-300'
   }
 });
+const TACTICS_ENEMY_ART_FIT = Object.freeze({
+  width: 'clamp(44px,min(16dvh,calc(100cqh - 32px)),142px)',
+  height: 'clamp(41px,min(15dvh,calc((100cqh - 32px) * .935)),132px)'
+});
 const BATTLE_NUM_EDGE = Object.freeze({
   WebkitTextStroke: '.17em rgba(6,8,20,.96)',
   paintOrder: 'stroke fill',
@@ -100091,6 +100095,154 @@ function BattleScreen({
       className: "shrink-0 rounded-full bg-sky-950 px-1 text-[10px] text-sky-200 no-underline"
     }, plannedVoidShort(noticeVoid.name || noticeVoid.baseName || 'あつの挑発'), "で無効") : null);
   };
+  const enemyIntentModel = () => {
+    const aimedSlot = coverActive ? tacticsCoverSlot : kyukoAimMoved ? rawAimedSlots[0] : Number.isInteger(enemyIntent.targetSlot) ? enemyIntent.targetSlot : null;
+    const rawDmg = getIncomingDamageBeforeTurnReduction(enemyIntent, aimedSlot);
+    const plannedHit = plannedHitWithCover(aimedSlot);
+    const plannedDmg = plannedHit.taken;
+    const plannedText = plannedHit.parts.join('・');
+    const plannedTotalText = plannedHit.raw > plannedDmg ? `${plannedHit.raw}→${plannedDmg}` : `${plannedDmg}`;
+    const showPlannedInBubble = coverActive || !enemyIntent.targetsAll;
+    const regenHeal = enemyIntent.type === 'REGEN' ? tacticsRegenHealAmount(enemy?.maxHp) : 0;
+    const tone = enemyIntent.type === 'SPECIAL' ? 'bg-fuchsia-950 border-fuchsia-500 text-fuchsia-300' : enemyIntent.type === 'CHARGE' ? 'bg-amber-950 border-amber-500 text-amber-400' : enemyIntent.type === 'PIERCE_CHARGE' ? 'bg-rose-950 border-rose-500 text-rose-300' : enemyIntent.type === 'MOVE' ? 'bg-cyan-950 border-cyan-500/60 text-cyan-300' : enemyIntent.type === 'REGEN' ? 'bg-emerald-950 border-emerald-500/60 text-emerald-300' : enemyIntent.type === 'CONFUSED' ? 'bg-violet-950 border-violet-400/70 text-violet-200' : 'bg-red-950 border-red-600/50 text-red-400';
+    const intentTitle = enemyIntent.type === 'CHARGE' && enemyIntent.category ? enemyIntent.category : enemyIntent.label;
+    return {
+      aimedSlot,
+      rawDmg,
+      plannedHit,
+      plannedDmg,
+      plannedText,
+      plannedTotalText,
+      showPlannedInBubble,
+      regenHeal,
+      tone,
+      intentTitle
+    };
+  };
+  const ENEMY_STRIP_CHIP = {
+    SPECIAL: 'bg-fuchsia-600 text-white',
+    CHARGE: 'bg-amber-500 text-black',
+    PIERCE_CHARGE: 'bg-rose-600 text-white',
+    MOVE: 'bg-cyan-600 text-white',
+    ROAR: 'bg-orange-600 text-white',
+    REGEN: 'bg-emerald-600 text-white',
+    WAIT: 'bg-slate-600 text-white',
+    CONFUSED: 'bg-violet-600 text-white'
+  };
+  const renderEnemyIntentStrip = () => {
+    const live = !!(enemy && enemyIntent && !isBusy && !enemyDefeating);
+    if (!live) return React.createElement("div", {
+      "data-enemy-intent-strip": "idle",
+      "aria-hidden": "true",
+      className: "mt-0.5 h-[26px]"
+    });
+    const {
+      rawDmg,
+      plannedHit,
+      plannedText,
+      plannedTotalText,
+      showPlannedInBubble,
+      regenHeal,
+      tone,
+      intentTitle
+    } = enemyIntentModel();
+    const noticeVoid = enemyIntent.notice && enemyIntent.type !== 'WAIT' && enemyIntent.type !== 'CONFUSED' ? plannedVoidCard() : null;
+    const chipTone = ENEMY_STRIP_CHIP[enemyIntent.type] || 'bg-red-600 text-white';
+    const targetText = enemyIntent.targetsAll && !coverActive ? '全員' : aimedName || null;
+    const showNum = rawDmg > 0 && (plannedHit.voidedBy || showPlannedInBubble && plannedText);
+    return React.createElement("div", {
+      "data-enemy-intent": true,
+      "data-enemy-intent-strip": enemyIntent.type || 'ATTACK',
+      className: `mt-0.5 flex h-[26px] items-center gap-1 rounded-lg border px-1 not-italic normal-case tracking-normal ${tone}${battleTutorialSpotClass('enemyIntent')}`
+    }, enemyIntent.notice ? React.createElement("span", {
+      "data-enemy-notice": enemyIntent.notice,
+      className: `flex h-[20px] shrink-0 items-center gap-0.5 rounded-md px-1.5 text-[11px] font-black leading-none ${chipTone}`
+    }, React.createElement("span", {
+      className: "leading-none"
+    }, cardIconNode(enemyIntent.icon, 12)), React.createElement("span", {
+      className: `whitespace-nowrap${noticeVoid ? ' line-through decoration-2' : ''}`
+    }, enemyIntent.notice)) : null, enemyIntent.type === 'SPECIAL' && infernoShellView?.total > 0 && extremeLayerRushHits(infernoShellRule, wave, infernoShellView.broken) > 1 ? React.createElement("span", {
+      "data-inferno-rush-chip": true,
+      className: "shrink-0 rounded bg-fuchsia-950 px-1 text-[10px] font-black text-fuchsia-200"
+    }, "×", extremeLayerRushHits(infernoShellRule, wave, infernoShellView.broken), "連撃") : null, React.createElement("span", {
+      className: "min-w-0 shrink truncate text-[13px] font-black leading-none text-white"
+    }, intentTitle), targetText ? React.createElement("span", {
+      "data-enemy-intent-target": true,
+      className: "min-w-0 shrink-[2] truncate text-[11px] font-black leading-none text-white/90"
+    }, "→ ", targetText) : null, enemyIntent.type === 'CONFUSED' ? React.createElement("span", {
+      "data-enemy-confused": true,
+      className: "min-w-0 truncate text-[10px] font-bold leading-none opacity-90"
+    }, "動けない・会心確定") : null, React.createElement("span", {
+      className: "ml-auto flex shrink-0 items-baseline gap-1 leading-none"
+    }, showNum && plannedHit.voidedBy ? React.createElement(React.Fragment, null, React.createElement("b", {
+      "data-enemy-intent-voided": plannedHit.voidedBy,
+      className: "text-[16px] font-black tabular-nums text-white"
+    }, showPlannedInBubble ? `${plannedHit.raw}→0` : '0'), React.createElement("span", {
+      className: "text-[10px] font-black text-sky-300"
+    }, plannedVoidShort(plannedHit.voidedBy), "で無効")) : showNum ? React.createElement(React.Fragment, null, plannedHit.parts.length > 1 ? React.createElement("span", {
+      className: "text-[10px] font-bold tabular-nums text-white/75 max-[389px]:hidden"
+    }, plannedText) : null, React.createElement("b", {
+      className: "text-[16px] font-black tabular-nums text-white"
+    }, plannedTotalText)) : null, regenHeal > 0 ? React.createElement("b", {
+      "data-enemy-regen-heal": regenHeal,
+      className: "text-[13px] font-black tabular-nums text-emerald-300"
+    }, "+", regenHeal, React.createElement("span", {
+      className: "ml-0.5 text-[10px]"
+    }, "回復")) : null));
+  };
+  const renderEnemyIntentBox = () => {
+    const {
+      rawDmg,
+      plannedHit,
+      plannedText,
+      plannedTotalText,
+      showPlannedInBubble,
+      regenHeal,
+      tone,
+      intentTitle
+    } = enemyIntentModel();
+    return React.createElement("div", {
+      "data-enemy-intent": true,
+      className: `absolute right-2 bottom-1 z-[45] w-[112px] rounded-xl border-2 px-2 py-1 shadow-lg [@media(max-height:640px)]:grid [@media(max-height:640px)]:w-[136px] [@media(max-height:640px)]:grid-cols-[minmax(0,1fr)_auto] [@media(max-height:640px)]:items-center [@media(max-height:640px)]:gap-x-1 [@media(max-height:640px)]:py-0.5${battleTutorialSpotClass('enemyIntent')} ${focusedCard && !tacticsNewLayout ? 'invisible' : 'visible'} ${tone}`
+    }, enemyIntent.type === 'SPECIAL' && infernoShellView?.total > 0 && extremeLayerRushHits(infernoShellRule, wave, infernoShellView.broken) > 1 ? React.createElement("span", {
+      "data-inferno-rush-chip": true,
+      className: "pointer-events-none absolute -left-2 -top-2.5 z-[2] whitespace-nowrap rounded-full border border-fuchsia-300 bg-purple-800 px-1.5 py-[1px] text-[10px] font-black leading-tight text-white shadow-[0_0_10px_#c026d3]"
+    }, "×", extremeLayerRushHits(infernoShellRule, wave, infernoShellView.broken), "連撃") : null, React.createElement("div", {
+      className: "text-[10px] font-black leading-tight [@media(max-height:640px)]:col-start-1"
+    }, "次の行動"), React.createElement("div", {
+      className: "mt-0.5 text-[13px] [@media(max-height:640px)]:text-[11px] font-black leading-tight text-white [@media(max-height:640px)]:col-start-1 [@media(max-height:640px)]:min-w-0 [@media(max-height:640px)]:overflow-hidden [@media(max-height:640px)]:whitespace-nowrap [@media(max-height:640px)]:[container-type:inline-size]"
+    }, React.createElement("span", {
+      className: "block [@media(max-height:640px)]:[font-size:var(--mh-intent-fit)]",
+      style: {
+        '--mh-intent-fit': `min(11px, calc(100cqw / ${[...String(intentTitle || '')].length + 0.3}))`
+      }
+    }, intentTitle)), aimedName ? React.createElement("div", {
+      className: "mt-0.5 truncate text-[10px] font-bold leading-tight text-white/90 [@media(max-height:640px)]:col-start-1"
+    }, "狙い ", aimedName) : null, enemyIntent.type === 'CONFUSED' ? React.createElement("div", {
+      "data-enemy-confused": true,
+      className: "mt-0.5 text-[10px] font-bold leading-tight opacity-90"
+    }, "動けない・会心確定") : null, rawDmg > 0 && plannedHit.voidedBy ? React.createElement("div", {
+      "data-enemy-intent-voided": plannedHit.voidedBy,
+      className: "mt-1 rounded bg-black/55 px-1 py-1 text-center leading-none [@media(max-height:640px)]:col-start-2 [@media(max-height:640px)]:row-span-3 [@media(max-height:640px)]:row-start-1 [@media(max-height:640px)]:mt-0"
+    }, React.createElement("div", {
+      className: "text-[13px] font-black tabular-nums text-white"
+    }, showPlannedInBubble ? `${plannedHit.raw}→0` : '0'), React.createElement("div", {
+      className: "mt-0.5 truncate text-[10px] font-black text-sky-300"
+    }, plannedVoidShort(plannedHit.voidedBy), "で無効")) : rawDmg > 0 && showPlannedInBubble && plannedText ? React.createElement("div", {
+      className: "mt-1 rounded bg-black/55 px-1 py-1 text-center leading-none [@media(max-height:640px)]:col-start-2 [@media(max-height:640px)]:row-span-3 [@media(max-height:640px)]:row-start-1 [@media(max-height:640px)]:mt-0"
+    }, React.createElement("div", {
+      className: "text-[13px] font-black tabular-nums text-white"
+    }, plannedTotalText), plannedHit.parts.length > 1 ? React.createElement("div", {
+      className: "mt-0.5 text-[10px] font-bold tabular-nums text-white/80"
+    }, plannedText) : null) : null, regenHeal > 0 ? React.createElement("div", {
+      "data-enemy-regen-heal": regenHeal,
+      className: "mt-1 rounded bg-black/55 px-1 py-1 text-center leading-none [@media(max-height:640px)]:col-start-2 [@media(max-height:640px)]:row-span-3 [@media(max-height:640px)]:row-start-1 [@media(max-height:640px)]:mt-0"
+    }, React.createElement("div", {
+      className: "text-[12px] font-black tabular-nums text-emerald-300"
+    }, "+", regenHeal), React.createElement("div", {
+      className: "mt-0.5 text-[9px] font-bold leading-none text-emerald-200/80"
+    }, "敵が回復")) : null);
+  };
   return React.createElement("div", {
     className: "flex-1 flex flex-col h-full relative",
     "data-battle-speed": battleSpeed,
@@ -100451,7 +100603,7 @@ function BattleScreen({
   })), shellGaugeView?.total > 0 && React.createElement(InfernoShieldCompact, {
     view: shellGaugeView,
     rule: infernoShellRule
-  }), enemyDebuffOpen && Array.isArray(enemyDebuffs) && enemyDebuffs.length > 0 && React.createElement("div", {
+  }), tacticsNewLayout && renderEnemyIntentStrip(), enemyDebuffOpen && Array.isArray(enemyDebuffs) && enemyDebuffs.length > 0 && React.createElement("div", {
     "data-enemy-debuff-detail": true,
     className: "mt-1 flex flex-col gap-0.5 rounded-lg border border-white/15 bg-black/60 px-2 py-1 not-italic normal-case tracking-normal"
   }, enemyDebuffs.map(d => React.createElement("div", {
@@ -100587,7 +100739,7 @@ function BattleScreen({
     className: "mt-2 min-h-[40px] w-full rounded-xl border border-white/20 bg-slate-800 text-[12px] font-black text-white active:scale-95"
   }, "閉じる"))), React.createElement("main", {
     "data-battle-stage": true,
-    className: "flex-1 relative flex flex-col items-center justify-start pt-3 [@media(orientation:landscape)_and_(max-height:520px)]:pt-0.5 pb-1 px-2 overflow-x-visible overflow-y-auto min-h-0",
+    className: `flex-1 relative flex flex-col items-center justify-start${tacticsNewLayout ? ' [container-type:size] pt-1' : ' pt-3'} [@media(orientation:landscape)_and_(max-height:520px)]:pt-0.5 pb-1 px-2 overflow-x-visible overflow-y-auto min-h-0`,
     style: {
       justifyContent: 'safe center',
       ...(enemyImageOnlyAttack ? {
@@ -100688,63 +100840,14 @@ function BattleScreen({
     className: "text-sky-300"
   }), React.createElement("span", {
     className: "text-[10px] font-black leading-none text-white [@media(max-height:640px)]:sr-only"
-  }, "魂格効果")), enemy && enemyIntent && !isBusy && (() => {
-    const aimedSlot = coverActive ? tacticsCoverSlot : kyukoAimMoved ? rawAimedSlots[0] : Number.isInteger(enemyIntent.targetSlot) ? enemyIntent.targetSlot : null;
-    const rawDmg = getIncomingDamageBeforeTurnReduction(enemyIntent, aimedSlot);
-    const plannedHit = plannedHitWithCover(aimedSlot);
-    const plannedDmg = plannedHit.taken;
-    const plannedText = plannedHit.parts.join('・');
-    const plannedTotalText = plannedHit.raw > plannedDmg ? `${plannedHit.raw}→${plannedDmg}` : `${plannedDmg}`;
-    const showPlannedInBubble = coverActive || !enemyIntent.targetsAll;
-    const regenHeal = enemyIntent.type === 'REGEN' ? tacticsRegenHealAmount(enemy?.maxHp) : 0;
-    const tone = enemyIntent.type === 'SPECIAL' ? 'bg-fuchsia-950 border-fuchsia-500 text-fuchsia-300' : enemyIntent.type === 'CHARGE' ? 'bg-amber-950 border-amber-500 text-amber-400' : enemyIntent.type === 'PIERCE_CHARGE' ? 'bg-rose-950 border-rose-500 text-rose-300' : enemyIntent.type === 'MOVE' ? 'bg-cyan-950 border-cyan-500/60 text-cyan-300' : enemyIntent.type === 'REGEN' ? 'bg-emerald-950 border-emerald-500/60 text-emerald-300' : enemyIntent.type === 'CONFUSED' ? 'bg-violet-950 border-violet-400/70 text-violet-200' : 'bg-red-950 border-red-600/50 text-red-400';
-    const intentTitle = enemyIntent.type === 'CHARGE' && enemyIntent.category ? enemyIntent.category : enemyIntent.label;
-    return React.createElement("div", {
-      "data-enemy-intent": true,
-      className: `absolute right-2 bottom-1 z-[45] w-[112px] rounded-xl border-2 px-2 py-1 shadow-lg [@media(max-height:640px)]:grid [@media(max-height:640px)]:w-[136px] [@media(max-height:640px)]:grid-cols-[minmax(0,1fr)_auto] [@media(max-height:640px)]:items-center [@media(max-height:640px)]:gap-x-1 [@media(max-height:640px)]:py-0.5${battleTutorialSpotClass('enemyIntent')} ${focusedCard && !tacticsNewLayout ? 'invisible' : 'visible'} ${tone}`
-    }, enemyIntent.type === 'SPECIAL' && infernoShellView?.total > 0 && extremeLayerRushHits(infernoShellRule, wave, infernoShellView.broken) > 1 ? React.createElement("span", {
-      "data-inferno-rush-chip": true,
-      className: "pointer-events-none absolute -left-2 -top-2.5 z-[2] whitespace-nowrap rounded-full border border-fuchsia-300 bg-purple-800 px-1.5 py-[1px] text-[10px] font-black leading-tight text-white shadow-[0_0_10px_#c026d3]"
-    }, "×", extremeLayerRushHits(infernoShellRule, wave, infernoShellView.broken), "連撃") : null, React.createElement("div", {
-      className: "text-[10px] font-black leading-tight [@media(max-height:640px)]:col-start-1"
-    }, "次の行動"), React.createElement("div", {
-      className: "mt-0.5 text-[13px] [@media(max-height:640px)]:text-[11px] font-black leading-tight text-white [@media(max-height:640px)]:col-start-1 [@media(max-height:640px)]:min-w-0 [@media(max-height:640px)]:overflow-hidden [@media(max-height:640px)]:whitespace-nowrap [@media(max-height:640px)]:[container-type:inline-size]"
-    }, React.createElement("span", {
-      className: "block [@media(max-height:640px)]:[font-size:var(--mh-intent-fit)]",
-      style: {
-        '--mh-intent-fit': `min(11px, calc(100cqw / ${[...String(intentTitle || '')].length + 0.3}))`
-      }
-    }, intentTitle)), aimedName ? React.createElement("div", {
-      className: "mt-0.5 truncate text-[10px] font-bold leading-tight text-white/90 [@media(max-height:640px)]:col-start-1"
-    }, "狙い ", aimedName) : null, enemyIntent.type === 'CONFUSED' ? React.createElement("div", {
-      "data-enemy-confused": true,
-      className: "mt-0.5 text-[10px] font-bold leading-tight opacity-90"
-    }, "動けない・会心確定") : null, rawDmg > 0 && plannedHit.voidedBy ? React.createElement("div", {
-      "data-enemy-intent-voided": plannedHit.voidedBy,
-      className: "mt-1 rounded bg-black/55 px-1 py-1 text-center leading-none [@media(max-height:640px)]:col-start-2 [@media(max-height:640px)]:row-span-3 [@media(max-height:640px)]:row-start-1 [@media(max-height:640px)]:mt-0"
-    }, React.createElement("div", {
-      className: "text-[13px] font-black tabular-nums text-white"
-    }, showPlannedInBubble ? `${plannedHit.raw}→0` : '0'), React.createElement("div", {
-      className: "mt-0.5 truncate text-[10px] font-black text-sky-300"
-    }, plannedVoidShort(plannedHit.voidedBy), "で無効")) : rawDmg > 0 && showPlannedInBubble && plannedText ? React.createElement("div", {
-      className: "mt-1 rounded bg-black/55 px-1 py-1 text-center leading-none [@media(max-height:640px)]:col-start-2 [@media(max-height:640px)]:row-span-3 [@media(max-height:640px)]:row-start-1 [@media(max-height:640px)]:mt-0"
-    }, React.createElement("div", {
-      className: "text-[13px] font-black tabular-nums text-white"
-    }, plannedTotalText), plannedHit.parts.length > 1 ? React.createElement("div", {
-      className: "mt-0.5 text-[10px] font-bold tabular-nums text-white/80"
-    }, plannedText) : null) : null, regenHeal > 0 ? React.createElement("div", {
-      "data-enemy-regen-heal": regenHeal,
-      className: "mt-1 rounded bg-black/55 px-1 py-1 text-center leading-none [@media(max-height:640px)]:col-start-2 [@media(max-height:640px)]:row-span-3 [@media(max-height:640px)]:row-start-1 [@media(max-height:640px)]:mt-0"
-    }, React.createElement("div", {
-      className: "text-[12px] font-black tabular-nums text-emerald-300"
-    }, "+", regenHeal), React.createElement("div", {
-      className: "mt-0.5 text-[9px] font-bold leading-none text-emerald-200/80"
-    }, "敵が回復")) : null);
-  })(), turnCount === 1 && battleSoulMasus.some(m => normalizeSoulRankStage(m.soulRankStage) > 0) && !isBusy && React.createElement("div", {
+  }, "魂格効果")), enemy && enemyIntent && !isBusy && !tacticsNewLayout && renderEnemyIntentBox(), tacticsNewLayout && enemy && enemyNextIntent && !isBusy && !enemyAttackFx && !enemyDefeating && enemyNextIntent.type === 'MOVE' && Number.isFinite(enemyNextIntent.targetDist) && React.createElement("div", {
+    "data-enemy-intent-move": enemyNextIntent.targetDist,
+    className: "pointer-events-none absolute right-2 bottom-1 z-[45] max-w-[40%] truncate rounded-lg border border-cyan-400/50 bg-cyan-950/85 px-1.5 py-0.5 text-[11px] font-black leading-tight text-cyan-200"
+  }, "🏃このあと", RANGE_LABELS[enemyNextIntent.targetDist], "距離へ"), turnCount === 1 && battleSoulMasus.some(m => normalizeSoulRankStage(m.soulRankStage) > 0) && !isBusy && React.createElement("div", {
     "data-soul-battle-start-summary": true,
     className: "absolute left-1/2 top-2 -translate-x-1/2 z-10 max-w-[62%] truncate rounded-full border border-sky-400/30 bg-sky-950/75 px-2 py-1 text-[10px] font-black text-sky-100 pointer-events-none"
   }, "魂格効果 発動中", Math.round(soulBattleParty.damageReduction * 10) / 10 > 0 ? ` ・鉄壁${Math.round(soulBattleParty.damageReduction * 10) / 10}%` : '', unifiedSpecialDefense.rate > 0 ? ` ・特殊防御${Math.round(unifiedSpecialDefense.rate * 10) / 10}%` : '', battleIntimidate > 0 ? ` ・威圧${Math.round(battleIntimidate * 10) / 10}%` : '', soulCoordinationCardBonus > 0 ? ' ・カード+1' : ''), React.createElement("div", {
-    className: "mt-1 [@media(orientation:landscape)_and_(max-height:520px)]:mt-0 relative flex flex-col items-center"
+    className: `${tacticsNewLayout ? 'mt-0' : 'mt-1'} [@media(orientation:landscape)_and_(max-height:520px)]:mt-0 relative flex flex-col items-center`
   }, React.createElement(BossMovieLayer, {
     shake: battleFx.shake !== 'OFF'
   }), enemyMotion && React.createElement(TacticsEnemyStageFx, {
@@ -100824,7 +100927,7 @@ function BattleScreen({
     className: "text-5xl drop-shadow-[0_0_20px_rgba(244,63,94,1)]"
   }, "⚔️"), React.createElement("div", {
     className: "px-3 py-1 rounded-lg bg-gradient-to-r from-rose-900 via-rose-600 to-rose-900 border-2 border-rose-200 text-sm font-black text-white tracking-[0.2em] shadow-[0_0_20px_rgba(244,63,94,0.9)]"
-  }, "貫 通 技 準 備")), enemy && enemyNextIntent && !isBusy && !enemyAttackFx && !battleOverlayOpen && !enemyDefeating && enemyNextIntent.type === 'MOVE' && ReactDOM.createPortal(React.createElement("div", {
+  }, "貫 通 技 準 備")), !tacticsNewLayout && enemy && enemyNextIntent && !isBusy && !enemyAttackFx && !battleOverlayOpen && !enemyDefeating && enemyNextIntent.type === 'MOVE' && ReactDOM.createPortal(React.createElement("div", {
     "data-battle-float-right": "8",
     className: "fixed left-1/2 pointer-events-none",
     style: {
@@ -100931,7 +101034,7 @@ function BattleScreen({
     style: {
       animation: 'auraRing 650ms ease-out 120ms infinite'
     }
-  }))), enemyNoticeShown && isMooBoss(enemy?.id) && React.createElement("div", {
+  }))), enemyNoticeShown && !tacticsNewLayout && isMooBoss(enemy?.id) && React.createElement("div", {
     "data-enemy-notice-moo": true,
     "data-battle-float-right": "76",
     className: "fixed left-1/2 pointer-events-none",
@@ -101014,13 +101117,16 @@ function BattleScreen({
       height: 'clamp(86px,15dvh,132px)'
     }
   }) : React.createElement("span", {
+    "data-enemy-art-box": true,
     className: extremeRun ? extremeDifficulty === NIGHTMARE_SETTING.id ? 'mh-nightmare-enemy-aura-shell' : 'mh-extreme-enemy-aura-shell' : '',
     style: {
       display: 'inline-flex',
       alignItems: 'center',
       justifyContent: 'center',
-      width: 'clamp(92px,16dvh,142px)',
-      height: 'clamp(86px,15dvh,132px)'
+      ...(tacticsNewLayout ? TACTICS_ENEMY_ART_FIT : {
+        width: 'clamp(92px,16dvh,142px)',
+        height: 'clamp(86px,15dvh,132px)'
+      })
     }
   }, enemyMotion && React.createElement("i", {
     "aria-hidden": "true",
@@ -101158,7 +101264,7 @@ function BattleScreen({
     style: {
       animation: 'idleExclaim 1100ms ease-in-out infinite'
     }
-  }, "❗")), enemyNoticeShown && !isMooBoss(enemy?.id) && React.createElement("div", {
+  }, "❗")), enemyNoticeShown && !tacticsNewLayout && !isMooBoss(enemy?.id) && React.createElement("div", {
     className: "absolute inset-0 pointer-events-none z-[9000]"
   }, React.createElement("div", {
     className: "absolute -top-3 -right-2"
@@ -101414,7 +101520,7 @@ function BattleScreen({
     return React.createElement("div", {
       "data-battle-buffs": chips.length,
       "data-battle-buffs-mode": buffDetail ? 'detail' : 'icon',
-      className: `shrink-0 w-full max-w-[360px] mx-auto px-2 bg-slate-950 relative z-[40] flex flex-col justify-center pt-1 pb-0.5 ${focusedCard && !tacticsNewLayout ? 'invisible' : 'visible'}`
+      className: `shrink-0 w-full max-w-[360px] mx-auto px-2 bg-slate-950 relative z-[40] flex flex-col justify-center ${tacticsNewLayout ? 'py-0.5' : 'pt-1 pb-0.5'} ${focusedCard && !tacticsNewLayout ? 'invisible' : 'visible'}`
     }, React.createElement("div", {
       className: `flex items-start gap-1 ${focusedCard && tacticsNewLayout ? 'invisible' : 'visible'}`
     }, buffDetail ? React.createElement("div", {
@@ -101599,7 +101705,25 @@ function BattleScreen({
         }, committedGuard)))
       );
     })());
-  })(), React.createElement("div", {
+  })(), tacticsExIntroVisible && tacticsNewLayout && React.createElement("div", {
+    "data-tactics-ex-intro": "one-line",
+    className: "relative z-[70] h-0 shrink-0"
+  }, React.createElement("div", {
+    className: "absolute left-1 right-[78px] bottom-1 [@media(min-height:641px)]:left-[76px] [@media(min-height:641px)]:right-1 [@media(min-height:641px)]:bottom-[38px] flex items-center gap-1 rounded-xl border border-fuchsia-400/40 bg-slate-950/95 py-0.5 pl-1 pr-0.5 shadow-[0_4px_12px_rgba(0,0,0,.6)]"
+  }, React.createElement("div", {
+    className: "min-w-0 flex-1"
+  }, React.createElement(AssistantBubble, {
+    scene: "tacticsExIntro",
+    compact: true,
+    oneLine: true,
+    faceSize: 32,
+    collapseKey: null
+  })), React.createElement("button", {
+    type: "button",
+    onClick: dismissTacticsExIntro,
+    "aria-label": "この案内を閉じる",
+    className: "min-h-[44px] min-w-[44px] shrink-0 rounded-lg text-[16px] text-slate-400 font-black"
+  }, "×"))), React.createElement("div", {
     "data-tactics-board-band": true,
     className: "shrink-0 py-1.5 px-2 border-y border-white/10 flex flex-col items-center justify-center gap-1 z-10 relative",
     style: {
@@ -101718,7 +101842,7 @@ function BattleScreen({
     "data-tactics-debug-layout": tacticsNewLayout ? '2x2' : undefined,
     className: `grid ${tacticsNewLayout ? 'grid-cols-2 grid-rows-2 gap-1.5' : 'grid-cols-4 gap-2'} w-full relative shrink-0${battleTutorialSpotClass('battleSlots')}`,
     style: {
-      height: tacticsNewLayout ? 'clamp(196px,23dvh,214px)' : 'clamp(152px,18dvh,168px)'
+      height: tacticsNewLayout ? 'clamp(168px,max(23dvh,calc(110px + 10.2dvh)),214px)' : 'clamp(152px,18dvh,168px)'
     }
   }, slots.map((s, i) => {
     const assignedCount = Object.values(cardAssignments).filter(v => v === i).length;
@@ -102025,6 +102149,8 @@ function BattleScreen({
       key: i,
       "data-slot-index": i,
       "data-slot-assignable": pendingCard != null && canAssign ? 'true' : undefined,
+      "data-slot-aimed": tacticsNewLayout && slotAimed && s && !isBusy ? 'true' : undefined,
+      "data-slot-empty": tacticsNewLayout && !s ? 'true' : undefined,
       "data-tactics-ex-on": slotExInfo && slotExInfo.active && slotExInfo.def ? slotExInfo.def.effect || 'default' : undefined,
       "data-tactics-aimed": slotAimed ? 'true' : undefined,
       "data-distance-broken": distanceBroken ? 'true' : undefined,
@@ -102675,7 +102801,7 @@ function BattleScreen({
     guts: aiCopy.guts,
     maxGuts: aiCopy.maxGuts,
     onClose: () => setCopyHandOpen(false)
-  }), document.body))), tacticsExIntroVisible && React.createElement("div", {
+  }), document.body))), tacticsExIntroVisible && !tacticsNewLayout && React.createElement("div", {
     "data-tactics-ex-intro": true,
     className: "relative shrink-0 border-t border-fuchsia-400/30 bg-slate-950/95 px-2 py-1 [@media(max-height:640px)]:h-0 [@media(max-height:640px)]:p-0 [@media(max-height:640px)]:border-t-0"
   }, React.createElement("div", {
@@ -102709,7 +102835,7 @@ function BattleScreen({
     "data-battle-hand": true,
     className: "shrink-0 p-1 flex flex-col relative border-t border-white/[.08] backdrop-blur-sm",
     style: {
-      height: 'clamp(172px,24.5dvh,200px)',
+      height: tacticsNewLayout ? 'clamp(160px,24.5dvh,200px)' : 'clamp(172px,24.5dvh,200px)',
       backgroundImage: 'linear-gradient(180deg, rgba(20,29,52,.94) 0%, rgba(12,18,34,.97) 52%, rgba(7,11,22,.99) 100%)',
       boxShadow: 'inset 0 1px 0 rgba(255,255,255,.07), 0 -10px 28px rgba(0,0,0,.16)'
     }
@@ -374956,6 +375082,23 @@ const createAnimationStyle = () => {
       background: radial-gradient(1.5px 1.5px at 14% 30%, rgba(var(--mh-rc2),.95), transparent 70%), radial-gradient(1.5px 1.5px at 52% 70%, rgba(var(--mh-rc2),.85), transparent 70%),
         radial-gradient(1px 1px at 78% 40%, #fff, transparent 70%), radial-gradient(1px 1px at 36% 18%, #fff, transparent 70%); }
     [data-tactics-look="rich"] [data-slot-index]:not([data-distance-broken])::after { animation: mhTwinkle 2.6s ease-in-out infinite; }
+    /* ★普段の枠は静かにする(2026-12-07 台帳 r1207-002 追記4「空き枠や普段の枠の光を抑え、狙われている味方と今選べる枠だけ目立たせる」)。
+         4枠ぜんぶが距離色の明るい縁・外へのにじみ・光の筋・光の粒で光っていて、敵に狙われたモンスターとカードを置ける枠が埋もれていた。
+         普段: 距離色の細い縁(半分の濃さ)だけ。狙われた枠(data-slot-aimed): 赤い縁と赤いにじみ。置ける枠(data-slot-assignable): 今までどおりの黄の輪と光。
+         距離の色(零赤・近黄・中緑・遠青)は縁と頭の帯に残す(意味のある色は消さない) */
+    [data-tactics-look] [data-slot-index]:not([data-distance-broken]):not([data-slot-aimed]):not([data-slot-assignable]) {
+      background: var(--mh-pat),
+        linear-gradient(170deg, rgba(16,18,34,.95), rgba(5,6,14,.98)) padding-box,
+        linear-gradient(rgba(var(--mh-rc),.5), rgba(var(--mh-rc),.38)) border-box !important; }
+    [data-tactics-look] [data-slot-index]:not([data-distance-broken]):not([data-slot-aimed]):not([data-slot-assignable])::before { box-shadow: none; }
+    [data-tactics-look] [data-slot-index]:not([data-slot-aimed]):not([data-slot-assignable])::after { animation: none !important; opacity: .3; }
+    [data-tactics-look] [data-slot-index]:not([data-slot-aimed]):not([data-slot-assignable]) > [data-slot-ring] { display: none; }
+    [data-tactics-look] [data-slot-empty] [data-slot-head] { opacity: .55; }
+    [data-tactics-look] [data-slot-aimed]:not([data-distance-broken]):not([data-slot-assignable]) {
+      background: var(--mh-pat),
+        linear-gradient(170deg, rgba(34,12,18,.95), rgba(10,4,8,.98)) padding-box,
+        linear-gradient(rgba(248,113,113,1), rgba(220,38,38,.9)) border-box !important; }
+    [data-tactics-look] [data-slot-aimed]:not([data-distance-broken])::before { box-shadow: 0 0 14px rgba(239,68,68,.65), inset 0 0 16px rgba(239,68,68,.22); }
     [data-tactics-look] [data-slot-head] { background: linear-gradient(90deg, rgba(var(--mh-rc),.7), rgba(var(--mh-rc),.16) 65%, transparent) !important;
       border-bottom-color: rgba(var(--mh-rc2),.5) !important; }
     [data-tactics-look] [data-slot-head] span { text-shadow: 0 1px 3px rgba(0,0,0,.9); }
