@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: 390083baa19f0e9b
+// generated-sha256: d86ded3abb519b72
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -20858,7 +20858,7 @@ const BATTLE_FX_RENEW_ELEM = Object.freeze({
   slash:  { s:'slash-cyan', rot:39, hit:['blade1', 0], hit2:'blade2', charge:'swing', tone:'hue-rotate(140deg)' },
   dark:   { s:'smoke-dark', hit:['darkHit', 0], charge:'magicCast', tone:'hue-rotate(225deg) brightness(.75) saturate(1.4)' },
   ice:    { s:'ice-glow', hit:['iceHit', 0], charge:'magicCast', tone:'hue-rotate(150deg) saturate(.8) brightness(1.15)' },
-  water:  { s:'water-splash', hit:['waterHit', 0], charge:'magicCast', tone:'hue-rotate(170deg) saturate(1.3)' },
+  water:  { s:'water-splash', y:-0.22, hit:['waterHit', 0], charge:'magicCast', tone:'hue-rotate(170deg) saturate(1.3)' },
   plant:  { s:'leaf-green', hit:['plantHit', 0], charge:'magicCast', tone:'hue-rotate(65deg) saturate(1.2)' },
   holy:   { s:'holy-glow', hit:['holyHit', 0], charge:'magicCast', tone:'brightness(1.15)' },
 });
@@ -20882,15 +20882,18 @@ const battleFxRenewElemSpec = (elem, mode) => {
   if (mode === 'charge') return { fx: [{ s: 'spark-rise', on: 'slot', at: 0, dur: 650, size: 1.5, y: -0.1, loop: true, tone: e.tone }], se: [[e.charge || 'magicCast', 20]] };
   const big = mode === 'unique';
   const rot = e.rot || 0;
-  const fx = [{ s: e.s, on: 'enemy', at: ['hit', -10], dur: big ? 400 : 300, size: big ? 1.55 : 1.15, rot }];
+  const y = e.y || 0;
+  const fx = [{ s: e.s, on: 'enemy', at: ['hit', -10], dur: big ? 400 : 300, size: big ? 1.55 : 1.15, y, rot }];
   // 2回当たる技(hit2 がある技)は2つ目を少しずらして小さく。必殺技はさらに少し遅れてもう1つ(1技3枚まで)
-  fx.push({ s: e.s, on: 'enemy', at: ['hit2', -10], dur: 280, size: 1.0, x: 0.16, y: -0.1, rot: rot + 30 });
-  if (big) fx.push({ s: e.s, on: 'enemy', at: ['hit', 130], dur: 320, size: 1.05, x: -0.18, y: 0.08, rot: rot - 25 });
+  fx.push({ s: e.s, on: 'enemy', at: ['hit2', -10], dur: 280, size: 1.0, x: 0.16, y: y - 0.1, rot: rot + 30 });
+  if (big) fx.push({ s: e.s, on: 'enemy', at: ['hit', 130], dur: 320, size: 1.05, x: -0.18, y: y + 0.08, rot: rot - 25 });
   const se = [];
   if (e.cast) se.push([e.cast, 0]);
   se.push([big && e.big ? e.big : e.hit[0], ['hit', e.hit[1]]]);
   if (e.hit2) se.push([e.hit2, ['hit2', 0]]);
-  return { fx, se, hide: BATTLE_FX_RENEW_ELEM_HIDE + (big ? ',.uex-impact,.spm__finish,.spm__shock' : '') };
+  // 必殺技は、共通の衝撃の輪・締めの光の線(どの技も同じ)と光の柱・地割れ(光の技の使い回し)だけ隠す。
+  //   型ごとの締めの絵(氷の柱・炎の柱・雷など。uex-impact の中の SpecialFinish)は属性に合っているので残す
+  return { fx, se, hide: BATTLE_FX_RENEW_ELEM_HIDE + (big ? ',.spm__finish:not(.uex-impact .spm__finish),.spm__shock,.uex-pillar,.uex-crack' : '') };
 };
 // 型の無い種族の動き(stomp など)は当たる時刻を持たないので、動きの長さの半ばを当たる時刻にする
 const battleFxRenewHitOfTheme = (theme) => {

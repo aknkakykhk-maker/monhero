@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: e4949681dba540ce
+// source-sha256: 779efe4ee8d2a8f5
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -35454,6 +35454,7 @@ const BATTLE_FX_RENEW_ELEM = Object.freeze({
   },
   water: {
     s: 'water-splash',
+    y: -0.22,
     hit: ['waterHit', 0],
     charge: 'magicCast',
     tone: 'hue-rotate(170deg) saturate(1.3)'
@@ -35498,12 +35499,14 @@ const battleFxRenewElemSpec = (elem, mode) => {
   };
   const big = mode === 'unique';
   const rot = e.rot || 0;
+  const y = e.y || 0;
   const fx = [{
     s: e.s,
     on: 'enemy',
     at: ['hit', -10],
     dur: big ? 400 : 300,
     size: big ? 1.55 : 1.15,
+    y,
     rot
   }];
   fx.push({
@@ -35513,7 +35516,7 @@ const battleFxRenewElemSpec = (elem, mode) => {
     dur: 280,
     size: 1.0,
     x: 0.16,
-    y: -0.1,
+    y: y - 0.1,
     rot: rot + 30
   });
   if (big) fx.push({
@@ -35523,7 +35526,7 @@ const battleFxRenewElemSpec = (elem, mode) => {
     dur: 320,
     size: 1.05,
     x: -0.18,
-    y: 0.08,
+    y: y + 0.08,
     rot: rot - 25
   });
   const se = [];
@@ -35533,7 +35536,7 @@ const battleFxRenewElemSpec = (elem, mode) => {
   return {
     fx,
     se,
-    hide: BATTLE_FX_RENEW_ELEM_HIDE + (big ? ',.uex-impact,.spm__finish,.spm__shock' : '')
+    hide: BATTLE_FX_RENEW_ELEM_HIDE + (big ? ',.spm__finish:not(.uex-impact .spm__finish),.spm__shock,.uex-pillar,.uex-crack' : '')
   };
 };
 const battleFxRenewHitOfTheme = theme => {
