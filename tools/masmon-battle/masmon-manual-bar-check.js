@@ -108,5 +108,37 @@ check('④ 芯が無い・古いときは null', msxManualOpen(null, input(0, 1)
 const busyHtml = RDS.renderToStaticMarkup(React.createElement(MsxManualBar, { opt: msxManualOpen(engine, input(1, 1)).pending(), onPick: () => {}, busy: true }));
 check('② 相手の手を見せている間(busy)は手のボタンも札も押せない', buttons(busyHtml).filter(b => !b.all).every(b => b.disabled));
 
+// 移動攻撃(r1207-003 A): moveAttack の試合では、隣の間合いの一覧から押して使える(押せるかは芯の moveAtk の ok と同じ)。2つ離れた間合いは見るだけのまま
+{
+  let adjN = 0, adjOk = 0, farN2 = 0, farOk2 = 0, picked = 0, pickOk = 0, headN = 0;
+  for (let i = 0; i < 20; i++) {
+    const m = msxManualOpen(engine, { ...input(500 + i, 1), moveAttack: true });
+    const o = m && m.pending();
+    if (!o || o.kind !== 'act' || !Array.isArray(o.moveAtk)) continue;
+    if (/隣の枠は移動攻撃/.test(bar(o))) headN++;
+    for (const step of [-1, 1]) {
+      const d = o.dist + step; if (d < 0 || d > 3) continue;
+      let got = null;
+      const html = RDS.renderToStaticMarkup(React.createElement(MsxManualBar, { opt: o, onPick: (c) => { got = c; }, onAuto: () => {}, busy: false, sheetInit: d }));
+      const rows = buttons(html).filter(b => b.row);
+      if (!rows.length) continue;
+      adjN++;
+      if (/移動攻撃:/.test(html) && rows.every(b => b.tech && b.disabled === !(o.moveAtk.find(x => x.step === step && x.key === b.tech) || {}).ok)) adjOk++;
+      const okRow = o.moveAtk.find(x => x.step === step && x.ok);
+      if (okRow && !picked) { picked++; const r = m.choose({ type: 'moveAtk', step, key: okRow.key }); if (r && r.ok && m.log.some(e => e.why === 'moveAtk')) pickOk++; }
+    }
+    for (const d of [0, 1, 2, 3]) {
+      if (Math.abs(d - o.dist) < 2) continue;
+      const rows = buttons(bar(o, { sheetInit: d })).filter(b => b.row);
+      if (!rows.length) continue;
+      farN2++; if (rows.every(b => b.disabled && !b.tech)) farOk2++;
+    }
+  }
+  check('移動攻撃: 見出しに「隣の枠は移動攻撃」が出る', headN > 0, `${headN}`);
+  check('移動攻撃: 隣の間合いの一覧は押して使え、押せる/押せないが芯の moveAtk と同じ', adjN > 0 && adjOk === adjN, `${adjOk}/${adjN}`);
+  check('移動攻撃: 2つ離れた間合いの一覧は見るだけのまま', farN2 > 0 && farOk2 === farN2, `${farOk2}/${farN2}`);
+  check('移動攻撃: 選んだ手を芯が受け取る', picked > 0 && pickOk === picked, `${pickOk}/${picked}`);
+}
+
 console.log(ng ? `\n${ng} 件 NG` : '\nすべて OK');
 process.exit(ng ? 1 : 0);
