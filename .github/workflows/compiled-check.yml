@@ -4,6 +4,11 @@ on:
   pull_request:
   push:
     branches: [main]
+  # 夜の検査(2026-12-07 r1207-012 社長「最近いくら何でも遅すぎる」)。毎晩 2:17(日本時間)に main で
+  # 全部の検査(nightly-checks)と演奏の重さの比べ(nightly-perf)を回す。公開のときに1時間待たせていた比べをここへ移した。
+  # 落ちたら次の朝 node tools/ctx.js brief の「夜の検査」に出る。起動条件をあとで書き換えて使わない(AGENTS.md)。
+  schedule:
+    - cron: '17 17 * * *'
 
 permissions:
   contents: read
@@ -21,6 +26,7 @@ concurrency:
 
 jobs:
   build:
+    if: github.event_name != 'schedule'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -233,6 +239,114 @@ jobs:
         with:
           name: wide-checks
           path: wide-checks.json
+          if-no-files-found: ignore
+          retention-days: 14
+
+  # ---- 夜の検査(schedule のときだけ) ------------------------------------------------------------
+  # 全部の検査を4台に分けて回す(選び方は --area all。元から落ちる検査は控えと同じ落ち方なら数えない)。
+  nightly-checks-shard:
+    if: github.event_name == 'schedule'
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: tools/package-lock.json
+      - name: Install tool dependencies with the browser
+        working-directory: tools
+        run: |
+          npm ci --no-audit --no-fund
+          npx playwright install --with-deps chromium
+          sudo mkdir -p /opt/pw-browsers
+          sudo ln -sf "$(node -e "console.log(require('playwright').chromium.executablePath())")" /opt/pw-browsers/chromium
+          sudo apt-get install -y --no-install-recommends fonts-ipafont-gothic fonts-wqy-zenhei >/dev/null
+      - name: Run this shard of all checks
+        run: node tools/run-checks.js --area all --fresh --parallel 2 --shard ${{ matrix.shard }}/4 --json wide-checks-shard-${{ matrix.shard }}.json
+      - name: Keep the shard results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: nightly-checks-shard-${{ matrix.shard }}
+          path: wide-checks-shard-${{ matrix.shard }}.json
+          if-no-files-found: ignore
+          retention-days: 14
+
+  # 台ごとの結果を1つにまとめる(NG があればこの仕事が落ちる → 朝の brief に出る)
+  nightly-checks:
+    if: always() && github.event_name == 'schedule'
+    needs: nightly-checks-shard
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Collect the shard results
+        uses: actions/download-artifact@v4
+        with:
+          pattern: nightly-checks-shard-*
+          path: shard-results
+          merge-multiple: true
+        continue-on-error: true
+      - name: Merge and verify
+        run: node tools/wide-checks-merge.js shard-results nightly-checks.json 4
+      - name: Keep the results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: nightly-checks
+          path: nightly-checks.json
+          if-no-files-found: ignore
+          retention-days: 14
+
+  # 演奏の重さの比べ(tools/mode/rhythm-perf-gate.js・docs/rules/RHYTHM_PERF_GATE.md)。前は ship が公開の前に1時間かけて回していた。
+  # 「24時間前の main」と「今の main」で、演奏画面のプログラムが変わっていたときだけ比べる。ほかの重い仕事と同じ台で回さない(数がぶれる)。
+  nightly-perf:
+    if: github.event_name == 'schedule'
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: tools/package-lock.json
+      - name: Install tool dependencies with the browser
+        working-directory: tools
+        run: |
+          npm ci --no-audit --no-fund
+          npx playwright install --with-deps chromium
+          sudo mkdir -p /opt/pw-browsers
+          sudo ln -sf "$(node -e "console.log(require('playwright').chromium.executablePath())")" /opt/pw-browsers/chromium
+          sudo apt-get install -y --no-install-recommends fonts-ipafont-gothic fonts-wqy-zenhei >/dev/null
+      - name: Compare play-screen weight with main 24 hours ago
+        shell: bash
+        run: |
+          BASE="$(git rev-list -1 --before='24 hours ago' HEAD)"
+          [ -n "$BASE" ] || { echo "24時間前の main が見つからない: 比べは省きます"; exit 0; }
+          if ! node -e "process.exit(require('./tools/mode/rhythm-perf-gate').playChanges(process.argv[1]).length ? 0 : 3)" "$BASE"; then
+            echo "演奏の重さの比べ: 対象外(24時間で演奏画面のプログラムの変更なし・$BASE から)"; exit 0
+          fi
+          echo "比べる元: $(git log -1 --format='%h %cd %s' --date=iso "$BASE")"
+          git log --oneline "$BASE"..HEAD -- monster-hero/src/parts monster-hero/data/rhythm-mode.js monster-hero/index.html | head -30
+          node tools/mode/rhythm-perf-gate.js --base "$BASE" --json nightly-perf.json
+      - name: Keep the results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: nightly-perf
+          path: nightly-perf.json
           if-no-files-found: ignore
           retention-days: 14
 
