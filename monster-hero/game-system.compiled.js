@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 2c412a39012aecbf
+// source-sha256: 5db5d72dcbd5a2e9
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -35390,6 +35390,7 @@ const battleFxRenewPreload = () => {
     if (typeof Audio_ !== 'undefined' && Audio_.preloadSE) Audio_.preloadSE(src);
   });
 };
+const btfxStripEnd = n => `${Math.round(n / Math.max(1, n - 1) * 10000) / 100}%`;
 const BattleFxRenewSprite = ({
   k,
   x,
@@ -35420,11 +35421,10 @@ const BattleFxRenewSprite = ({
       animationDelay: `${Math.round(delay)}ms`,
       animationDuration: `${Math.round(dur)}ms`
     }
-  }, React.createElement("img", {
-    src: sh.src,
-    alt: "",
-    draggable: false,
+  }, React.createElement("b", {
     style: {
+      backgroundImage: `url("${sh.src}")`,
+      '--btfx-end': btfxStripEnd(sh.n),
       animationDelay: `${Math.round(delay)}ms`,
       animationDuration: `${Math.round(frameMs)}ms`
     }
@@ -35433,9 +35433,9 @@ const BattleFxRenewSprite = ({
 const BATTLE_FX_RENEW_CSS = `
 [data-btfx]{position:absolute;display:block;overflow:hidden;opacity:0;pointer-events:none;contain:layout paint;transform:rotate(var(--btfx-rot,0deg));animation-name:btfxShow;animation-timing-function:linear;animation-fill-mode:forwards}
 [data-btfx-loop]{animation-name:btfxShowLoop}
-[data-btfx]>img{display:block;height:100%;width:calc(100% * var(--btfx-n));max-width:none;will-change:transform;animation-name:btfxStep;animation-timing-function:steps(var(--btfx-n));animation-fill-mode:both}
-[data-btfx-loop]>img{animation-iteration-count:infinite}
-@keyframes btfxStep{from{transform:translateX(0)}to{transform:translateX(-100%)}}
+[data-btfx]>b{display:block;width:100%;height:100%;background-repeat:no-repeat;background-size:calc(100% * var(--btfx-n)) 100%;background-position:0 0;animation-name:btfxStep;animation-timing-function:steps(var(--btfx-n));animation-fill-mode:both}
+[data-btfx-loop]>b{animation-iteration-count:infinite}
+@keyframes btfxStep{from{background-position:0 0}to{background-position:var(--btfx-end) 0}}
 @keyframes btfxShow{0%,88%{opacity:1}100%{opacity:0}}
 @keyframes btfxShowLoop{0%{opacity:0}12%,85%{opacity:1}100%{opacity:0}}
 @media (prefers-reduced-motion: reduce){[data-btfx]{display:none}}`;
@@ -35611,13 +35611,11 @@ const BattleFxRenewGlyph = ({
       verticalAlign: 'middle',
       width: `${scale}em`,
       height: `${scale * sh.h / sh.w}em`,
-      '--btfx-n': sh.n
+      '--btfx-n': sh.n,
+      backgroundImage: `url("${sh.src}")`,
+      '--btfx-end': btfxStripEnd(sh.n)
     }
-  }, React.createElement("style", null, '[data-btfx-glyph]>img{display:block;height:100%;width:calc(100% * var(--btfx-n));max-width:none;animation:btfxGlyph 640ms steps(var(--btfx-n)) infinite}@keyframes btfxGlyph{from{transform:translateX(0)}to{transform:translateX(-100%)}}@media (prefers-reduced-motion: reduce){[data-btfx-glyph]>img{animation:none}}'), React.createElement("img", {
-    src: sh.src,
-    alt: "",
-    draggable: false
-  }));
+  }, React.createElement("style", null, '[data-btfx-glyph]{background-repeat:no-repeat;background-size:calc(100% * var(--btfx-n)) 100%;background-position:0 0;animation:btfxGlyph 640ms steps(var(--btfx-n)) infinite}@keyframes btfxGlyph{from{background-position:0 0}to{background-position:var(--btfx-end) 0}}@media (prefers-reduced-motion: reduce){[data-btfx-glyph]{animation:none}}'));
 };
 const BattleFxRenewEmojiBurst = ({
   emoji
@@ -96807,11 +96805,10 @@ const RaidFxSprite = ({
       animationDelay: `${Math.round(delay)}ms`,
       animationDuration: `${Math.round(dur)}ms`
     }
-  }, React.createElement("img", {
-    src: sh.src,
-    alt: "",
-    draggable: false,
+  }, React.createElement("b", {
     style: {
+      backgroundImage: `url("${sh.src}")`,
+      '--rfx-end': `${Math.round(sh.n / Math.max(1, sh.n - 1) * 10000) / 100}%`,
       animationDelay: `${Math.round(delay)}ms`,
       animationDuration: `${Math.round(frameMs)}ms`
     }
@@ -96820,9 +96817,9 @@ const RaidFxSprite = ({
 const RAID_FX_CSS = `
 [data-rfx]{position:absolute;display:block;overflow:hidden;opacity:0;pointer-events:none;contain:layout paint;transform:rotate(var(--rfx-rot,0deg));animation-name:rfxShow;animation-timing-function:linear;animation-fill-mode:forwards}
 [data-rfx-loop]{animation-name:rfxShowLoop}
-[data-rfx]>img{display:block;height:100%;width:calc(100% * var(--rfx-n));max-width:none;will-change:transform;animation-name:rfxStep;animation-timing-function:steps(var(--rfx-n));animation-fill-mode:both}
-[data-rfx-loop]>img{animation-iteration-count:infinite}
-@keyframes rfxStep{from{transform:translateX(0)}to{transform:translateX(-100%)}}
+[data-rfx]>b{display:block;width:100%;height:100%;background-repeat:no-repeat;background-size:calc(100% * var(--rfx-n)) 100%;background-position:0 0;animation-name:rfxStep;animation-timing-function:steps(var(--rfx-n));animation-fill-mode:both}
+[data-rfx-loop]>b{animation-iteration-count:infinite}
+@keyframes rfxStep{from{background-position:0 0}to{background-position:var(--rfx-end) 0}}
 @keyframes rfxShow{0%,92%{opacity:1}100%{opacity:0}}
 @keyframes rfxShowLoop{0%{opacity:0}15%,80%{opacity:1}100%{opacity:0}}
 @media (prefers-reduced-motion: reduce){[data-rfx]{display:none}}`;
