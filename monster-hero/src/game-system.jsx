@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: a165dcc18e0c09bc
+// generated-sha256: 948ce671271a8f72
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -111070,7 +111070,7 @@ const MSX_EV_TITLE = Object.freeze({
   'ev.body.injury': 'けがの手前', 'ev.body.runaway': '元気がない', 'ev.body.healed': '治った', 'ev.body.home': '帰ってきた',
   'ev.season.jan1': '初もうで', 'ev.season.jan2': '書きぞめ', 'ev.season.jan3': '新年の願い事', 'ev.season.apr1': 'お花見', 'ev.season.apr2': '春の町', 'ev.season.apr3': '1年前の写真',
   'ev.season.aug1': '夏祭りの金魚すくい', 'ev.season.aug2': '夏祭りの力くらべ', 'ev.season.aug3': '花火', 'ev.season.oct1': 'ハロウィンの仮装', 'ev.season.oct2': 'ハロウィンのお菓子', 'ev.season.oct3': 'ハロウィンのきもだめし',
-  'ev.season.dec1': '大そうじ', 'ev.season.dec2': '1年のふりかえり', 'ev.season.dec3': '最後の年に向けて', 'ev.season.xmas1': 'クリスマスの飾りつけ', 'ev.season.xmas2': 'サンタのお手伝い', 'ev.season.xmas3': 'みんなのクリスマスパーティー', 'ev.season.finaljan': '最後のお正月', 'ev.season.finalapr': '最後のお花見',
+  'ev.season.dec1': '大そうじ', 'ev.season.dec2': '1年のふりかえり', 'ev.season.dec3': '最後の年に向けて', 'ev.season.xmas1': 'クリスマスの飾りつけ', 'ev.season.xmas2': 'サンタのお手伝い', 'ev.season.xmas3': 'みんなのクリスマスパーティー', 'ev.season.pfeb1': 'はじめてのチョコ作り', 'ev.season.pfeb2': 'チョコのおすそわけ', 'ev.season.pfeb3': 'モンスターからのチョコ', 'ev.season.pjul1': '七夕の短冊', 'ev.season.pjul2': '天の川の星さがし', 'ev.season.pjul3': '笹舟流し', 'ev.season.poct1': 'かぼちゃのお菓子作り', 'ev.season.poct2': 'ハロウィンのかくれんぼ', 'ev.season.poct3': 'お菓子の宝さがし', 'ev.season.pdec1': 'はじめての雪あそび', 'ev.season.pdec2': 'プレゼント選び', 'ev.season.pdec3': '広場のスケートリンク', 'ev.season.finaljan': '最後のお正月', 'ev.season.finalapr': '最後のお花見',
   'ev.cup.eve': '大会の前の晩', 'ev.cup.interview': '取材', 'ev.cup.after': '負けたあと',
   issa: 'イッサ博士があらわれた', 'aw.awake': '覚醒', 'aw.super': '超覚醒',
 });
@@ -122199,7 +122199,7 @@ function MsxPlay({ run, setRun, onPause, onQuit, callNameOf, bondLvOf, debug, on
   const afterAct = (r0) => {
     // あつの弟子のイベント(r1205-043・56-monsuc-disciple.jsx)。選ぶまでここに来る。選ばずに進めたときは芯の endTurn が おまかせで決める
     if (r0.s && r0.s.dsEv && typeof MsxDscEvent === 'function' && typeof SUC.dscChoose === 'function') { setRun({ ...r0, phase: 'dsev' }); return; }
-    if (SUC.events && r0.s.last && r0.s.last.kind === 'train') {
+    if (SUC.events && r0.s.last && (r0.s.last.kind === 'train' || r0.s.last.kind === 'play')) { // 遊んだあとは、決まった月の出来事だけ(r1207-046)
       const o = SUC.events.open(r0.s, 'after');
       if (o.out && o.out.ev) { setRun({ ...r0, s: o.state, phase: 'event', out: { ev: o.out.ev, slot: 'after' } }); return; }
       r0 = { ...r0, s: o.state };
@@ -125483,6 +125483,7 @@ const msxOmaPlay = (SUC, s0, o) => {
     if (a.kind === 'train' && x.out && x.out.result === 'great') scenes.push({ k: 'great', turn: s.turn, stat: a.stat });
     if (a.kind === 'retry') { const y = SUC.endTurn(s); if (!y || !y.state) break; s = y.state; continue; }
     noteTechs();
+    if (s.last && s.last.kind === 'play') ev('after'); // 決まった月に遊んだあとの出来事(r1207-046)
     if (s.last && (s.last.kind === 'train' || s.last.kind === 'shugyo')) {
       const need = typeof SUC.reactOf === 'function' ? SUC.reactOf(s) : true;
       const y = SUC.react(s, need ? 'praise' : null); if (ok(y)) s = y.state;

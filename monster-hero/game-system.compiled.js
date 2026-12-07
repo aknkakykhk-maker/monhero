@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 66d24456f7ba456b
+// source-sha256: bce88e827f9d5a1d
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -251002,6 +251002,18 @@ const MSX_EV_TITLE = Object.freeze({
   'ev.season.xmas1': 'クリスマスの飾りつけ',
   'ev.season.xmas2': 'サンタのお手伝い',
   'ev.season.xmas3': 'みんなのクリスマスパーティー',
+  'ev.season.pfeb1': 'はじめてのチョコ作り',
+  'ev.season.pfeb2': 'チョコのおすそわけ',
+  'ev.season.pfeb3': 'モンスターからのチョコ',
+  'ev.season.pjul1': '七夕の短冊',
+  'ev.season.pjul2': '天の川の星さがし',
+  'ev.season.pjul3': '笹舟流し',
+  'ev.season.poct1': 'かぼちゃのお菓子作り',
+  'ev.season.poct2': 'ハロウィンのかくれんぼ',
+  'ev.season.poct3': 'お菓子の宝さがし',
+  'ev.season.pdec1': 'はじめての雪あそび',
+  'ev.season.pdec2': 'プレゼント選び',
+  'ev.season.pdec3': '広場のスケートリンク',
   'ev.season.finaljan': '最後のお正月',
   'ev.season.finalapr': '最後のお花見',
   'ev.cup.eve': '大会の前の晩',
@@ -273075,7 +273087,7 @@ function MsxPlay({
       });
       return;
     }
-    if (SUC.events && r0.s.last && r0.s.last.kind === 'train') {
+    if (SUC.events && r0.s.last && (r0.s.last.kind === 'train' || r0.s.last.kind === 'play')) {
       const o = SUC.events.open(r0.s, 'after');
       if (o.out && o.out.ev) {
         setRun({
@@ -282233,6 +282245,7 @@ const msxOmaPlay = (SUC, s0, o) => {
       continue;
     }
     noteTechs();
+    if (s.last && s.last.kind === 'play') ev('after');
     if (s.last && (s.last.kind === 'train' || s.last.kind === 'shugyo')) {
       const need = typeof SUC.reactOf === 'function' ? SUC.reactOf(s) : true;
       const y = SUC.react(s, need ? 'praise' : null);
