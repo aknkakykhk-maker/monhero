@@ -46,7 +46,7 @@ check('画面の作戦の名前は、計算の表にあるものだけ', ['attac
 check('入れ物は 60-app に1つ・デバッグの入口は1つ', app.split('<AssistantMasmonBattleHost/>').length === 2 && app.split('data-debug-masmon-battle-beta').length === 2);
 const clog = read('monster-hero/data/changelog.js'), help = read('monster-hero/data/help.js');
 check('公開の印が真なら、更新履歴とヘルプが同じ印で載っている(偽なら載せない)', /assistantMasmonBattleBeta: true/.test(flags)
-  ? /releaseFlag:'assistantMasmonBattleBeta'/.test(clog) && /releaseFlag:'assistantMasmonBattleBeta', title:'⚔ マスモンで対戦\(β\)'/.test(help) && (!/assistantMasmonBattlePvp: true/.test(flags) || /releaseFlag:'assistantMasmonBattlePvp'/.test(help))
+  ? /releaseFlag:'assistantMasmonBattleBeta'/.test(clog) && /releaseFlag:'assistantMasmonBattleBeta', title:'⚔ モンサクバトル\(マスモンで対戦・β\)'/.test(help) && (!/assistantMasmonBattlePvp: true/.test(flags) || /releaseFlag:'assistantMasmonBattlePvp'/.test(help))
   : !/マスモンで対戦/.test(clog) && !/マスモンで対戦/.test(help));
 
 console.log('\n--- ② 実ブラウザ ---');
