@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: e42bb84c86b8b0e5
+// generated-sha256: cc78d5d4613b5ce6
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -6794,18 +6794,24 @@ const Audio_ = (() => {
     "audio/se-bt-blade-3.mp3": "391510f19a72",
     "audio/se-bt-card-pick.mp3": "0430ecc6a8e0",
     "audio/se-bt-card-play.mp3": "048c7759e14c",
+    "audio/se-bt-dark-hit.mp3": "e178e64e7628",
     "audio/se-bt-elec-charge.mp3": "6fa9e08ca759",
+    "audio/se-bt-fire-big.mp3": "e9bc313fea2d",
     "audio/se-bt-fire-cast.mp3": "cd93a7217155",
     "audio/se-bt-fire-hit.mp3": "6d3207260486",
     "audio/se-bt-guard.mp3": "4974ffcaffb4",
+    "audio/se-bt-holy-hit.mp3": "116d7a9da6ac",
+    "audio/se-bt-ice-hit.mp3": "9632f3afc64e",
     "audio/se-bt-jab.mp3": "9fcad22b6e85",
     "audio/se-bt-ko.mp3": "6ced2b52421f",
     "audio/se-bt-lose.mp3": "6dc96144e777",
     "audio/se-bt-magic-cast.mp3": "0d6f9290459c",
     "audio/se-bt-magic-hit.mp3": "723033baf76a",
+    "audio/se-bt-plant-hit.mp3": "58ecbb318b0d",
     "audio/se-bt-punch.mp3": "1665e058142a",
     "audio/se-bt-swing.mp3": "02acee26e429",
     "audio/se-bt-thunder.mp3": "7c223cf459bd",
+    "audio/se-bt-water-hit.mp3": "93c70c5f077d",
     "audio/se-ms-big-boom.mp3": "b212bf5b3a7e",
     "audio/se-ms-big-rise.mp3": "4d1f4de5bc34",
     "audio/se-ms-cheer.mp3": "674795f6861d",
@@ -11362,6 +11368,9 @@ const RHYTHM_MULTI_PUBLIC_RELEASE = true;
 // モンヒロバトルの技の演出の一新(24-battle-fx-renew.jsx・台帳 r1205-056)。コマ送りの絵と録音の効果音。
 //   false のあいだは今までの演出と合成音のまま(本番は変わらない)。ミハリの確認のあとで true にする
 const BATTLE_FX_RENEW_PUBLIC_RELEASE = true;
+// モンヒロバトルの技の演出の一新を全部の技へ広げる(24-battle-fx-renew.jsx の属性ごとの絵と音・台帳 r1205-056 追記7)。
+//   false のあいだは、一新した5つの技のほかは今までの演出と合成音のまま。社長の動画の確認とミハリの確認のあとで true にする
+const BATTLE_FX_RENEW_ALL_PUBLIC_RELEASE = false;
 // モンサクのバトルの演出と音の一新(56-monsuc-btfx.jsx・台帳 r1205-056)。技ごとの当たり・弱めた光・設定に従う揺れ・声援と一撃入魂のカットイン。
 //   2026-12-05 社長が動画(v2)で OK(問い1 A・問い2 B)→ ミハリの確認のあとで true
 const MONSUC_FX_RENEW_PUBLIC_RELEASE = true;
@@ -20783,6 +20792,10 @@ const BATTLE_FX_RENEW_SHEETS = Object.freeze({
   'thunder-ball': { src: 'images/fx/battle/thunder-ball.webp', n: 20, w: 104, h: 120 },
   'water-splash': { src: 'images/fx/battle/water-splash.webp', n: 16, w: 112, h: 112 },
   'smoke-dark':   { src: 'images/fx/battle/smoke-dark.webp', n: 19, w: 112, h: 112 },
+  // 全部の技へ広げる(ステップ3・属性ごと)
+  'ice-glow':     { src: 'images/fx/battle/ice-glow.webp', n: 10, w: 112, h: 112 },
+  'holy-glow':    { src: 'images/fx/battle/holy-glow.webp', n: 10, w: 112, h: 112 },
+  'leaf-green':   { src: 'images/fx/battle/leaf-green.webp', n: 10, w: 112, h: 112 },
 });
 const BATTLE_FX_RENEW_SE = Object.freeze({
   jab: 'audio/se-bt-jab.mp3', punch: 'audio/se-bt-punch.mp3', swing: 'audio/se-bt-swing.mp3',
@@ -20793,6 +20806,9 @@ const BATTLE_FX_RENEW_SE = Object.freeze({
   // 勝ち負け・操作音(battleFxRenewUiSe)
   ko: 'audio/se-bt-ko.mp3', lose: 'audio/se-bt-lose.mp3',
   cardPick: 'audio/se-bt-card-pick.mp3', cardPlay: 'audio/se-bt-card-play.mp3', guard: 'audio/se-bt-guard.mp3',
+  // 全部の技へ広げる(ステップ3・属性ごとの当たり)
+  fireBig: 'audio/se-bt-fire-big.mp3', darkHit: 'audio/se-bt-dark-hit.mp3', iceHit: 'audio/se-bt-ice-hit.mp3',
+  waterHit: 'audio/se-bt-water-hit.mp3', plantHit: 'audio/se-bt-plant-hit.mp3', holyHit: 'audio/se-bt-holy-hit.mp3',
 });
 // 技ごとの組み立て。fx: s = 絵・on = 'enemy'(敵の丸枠の中心)/ 'slot'(使う子の枠)・at = 出す時刻・dur = 見せる長さ(ms)・
 //   size = 敵の丸枠(slot なら枠)の幅に対する倍率・x/y = ずれ(倍率と同じ単位)・rot = 回す角度・loop = コマを回し続ける(溜め)
@@ -20826,6 +20842,73 @@ const BATTLE_FX_RENEW_TIGER_THUNDER = Object.freeze(['Tiger-u0', 'Tiger-u2', 'Ti
 //   返す値: { kind, hit, hit2 }(hit/hit2 は技ごとの動きの当たる時刻 ms。種族の動き・ザンは null)
 //   attackerId: 攻撃する子の種族 / skillName: 技の名前(固有技の溜めは attackAnim に名前が無いので、呼ぶ側が渡す)
 // 公開の印(17 の BATTLE_FX_RENEW_PUBLIC_RELEASE)が切のあいだは出さない。動画を撮る道具だけ window.__mhBattleFxRenewPreview で見られる
+// ==== 全部の技へ広げる(ステップ3・台帳 r1205-056 追記7・社長「公開してから全技へ」) ====
+// 上の5つのほかの技は、技の属性ごとに1つずつ決めた絵と音にする(打撃・炎・雷・魔法・斬撃・闇・氷・水・草・光)。
+//   属性は技ごとの動き(SkillFxMotion)の着弾の型(form ← 技の色 c。24-battle-fx の SKM_FORM_OF_COLOR)、型の無い種族の動きは下の表で決める。
+//   通常の技: 当たりの絵1つ(2回当たる技は2つ)。必殺技: 大きな当たり+少し遅れてもう1つ、溜めは足下に属性の色の光が立ちのぼる。
+//   今までの使い回しの光の玉・輪・敵に重ねる絵(雷・爆発など)・必殺技の締めの線は、この技のあいだ隠す。飛んでいく物(弾・ハートなど)は残す
+//   公開の印は BATTLE_FX_RENEW_ALL_PUBLIC_RELEASE(17)。切のあいだは撮る道具だけ window.__mhBattleFxRenewAllPreview で見られる
+const BATTLE_FX_RENEW_ELEM_OF_FORM = Object.freeze({ burst:'strike', rubble:'strike', none:'strike', fire:'fire', bolt:'bolt', psy:'magic', bloom:'magic',
+  slash:'slash', rend:'slash', void:'dark', ice:'ice', water:'water', thorn:'plant', light:'holy' });
+// 型(form)を持たない種族の動き・ユグドラシル種の通常の技
+const BATTLE_FX_RENEW_ELEM_OF_THEME = Object.freeze({ stomp:'strike', rocks:'strike', crush:'strike', claw:'slash', beam:'holy', magic:'magic', petals:'magic', vine:'plant',
+  ygHeadbutt:'strike', ygAirDive:'strike', ygGreenLight:'plant', ygTongue:'strike', ygRoll:'strike', ygMoonDrop:'magic', ygCandy:'magic', ygStrawberry:'fire',
+  ygCakeCut:'slash', ygShadow:'dark' });
+// 必殺技の溜めで、技の型が引けない子(見せ場の動き atkMotion で撃つ子)の属性
+const BATTLE_FX_RENEW_ELEM_OF_MOTION = Object.freeze({ pandoraDualThunder:'bolt', arkHolyRain:'holy', miaSongNotes:'magic', floatStab:'dark', waterBurst:'water',
+  zanCombo:'slash', eikiSakuraCombo:'magic', kenshiTwinBlade:'slash' });
+// 属性ごとの絵と音。s: 当たりの絵 / cast: 撃つときの音 / hit: 当たる音(ずらす ms)/ big: 必殺技の当たる音 / hit2: 2回目の当たりの音 / charge: 溜めの音 /
+//   tone: 溜めの光(金の電気 spark-rise)の色を回す CSS の filter
+const BATTLE_FX_RENEW_ELEM = Object.freeze({
+  strike: { s:'toon-star', hit:['punch', 0], charge:'swing', tone:'hue-rotate(-25deg) saturate(1.3)' },
+  fire:   { s:'flame-swirl', cast:'fireCast', hit:['fireHit', 0], big:'fireBig', charge:'fireCast', tone:'hue-rotate(-35deg) saturate(1.6)' },
+  bolt:   { s:'thunder-ball', hit:['thunder', -20], charge:'elecCharge', tone:'' },
+  magic:  { s:'sparkle-pink', cast:'magicCast', hit:['magicHit', 0], charge:'magicCast', tone:'hue-rotate(265deg) saturate(1.3)' },
+  slash:  { s:'slash-cyan', rot:39, hit:['blade1', 0], hit2:'blade2', charge:'swing', tone:'hue-rotate(140deg)' },
+  dark:   { s:'smoke-dark', hit:['darkHit', 0], charge:'magicCast', tone:'hue-rotate(225deg) brightness(.75) saturate(1.4)' },
+  ice:    { s:'ice-glow', hit:['iceHit', 0], charge:'magicCast', tone:'hue-rotate(150deg) saturate(.8) brightness(1.15)' },
+  water:  { s:'water-splash', y:-0.22, hit:['waterHit', 0], charge:'magicCast', tone:'hue-rotate(170deg) saturate(1.3)' },
+  plant:  { s:'leaf-green', hit:['plantHit', 0], charge:'magicCast', tone:'hue-rotate(65deg) saturate(1.2)' },
+  holy:   { s:'holy-glow', hit:['holyHit', 0], charge:'magicCast', tone:'brightness(1.15)' },
+});
+const BATTLE_FX_RENEW_ELEM_HIDE = '.thm-atk__core,.thm-atk__ring,.skfx-over';
+const battleFxRenewAllOn = () => (typeof BATTLE_FX_RENEW_ALL_PUBLIC_RELEASE !== 'undefined' && BATTLE_FX_RENEW_ALL_PUBLIC_RELEASE === true)
+  || (typeof window !== 'undefined' && window.__mhBattleFxRenewAllPreview === true);
+// 技の型(theme)から属性を返す
+//   殴る・蹴る・回る・投げる体の動き(body)で、色が属性を持たない技(桃・モッチー・桜・白・金・岩・宇宙・念)と青い技は打撃、斬る動きは斬撃にする
+//   (例: モッチーの体当たりは c:'mocchi' で型が bloom = 魔法の光の粒に、ライガーの体当たりは青で水しぶきになってしまう。青はその子の色のことが多い)
+const BATTLE_FX_RENEW_PHYS_BODY = Object.freeze(['bash', 'jump', 'roll', 'jab', 'kick', 'flip', 'dash', 'gallop', 'lick', 'spin', 'toss']);
+const BATTLE_FX_RENEW_PLAIN_FORM = Object.freeze(['bloom', 'psy', 'light', 'rubble', 'burst', 'none']);
+const battleFxRenewElemOf = (theme) => {
+  const sp = theme && typeof skillFxSpecOf === 'function' ? skillFxSpecOf(theme) : null;
+  if (sp && sp.form && BATTLE_FX_RENEW_PHYS_BODY.includes(sp.body) && (BATTLE_FX_RENEW_PLAIN_FORM.includes(sp.form) || sp.form === 'water')) return 'strike';
+  if (sp && sp.form && sp.body === 'slash' && BATTLE_FX_RENEW_PLAIN_FORM.includes(sp.form)) return 'slash';
+  return (sp && sp.form && BATTLE_FX_RENEW_ELEM_OF_FORM[sp.form]) || BATTLE_FX_RENEW_ELEM_OF_THEME[theme] || 'strike';
+};
+// 属性の組み立てを作る(mode: 'normal' 通常の技 / 'unique' 必殺技の当たり / 'charge' 必殺技の溜め)。形は BATTLE_FX_RENEW の1件と同じ
+const battleFxRenewElemSpec = (elem, mode) => {
+  const e = BATTLE_FX_RENEW_ELEM[elem] || BATTLE_FX_RENEW_ELEM.strike;
+  if (mode === 'charge') return { fx: [{ s: 'spark-rise', on: 'slot', at: 0, dur: 650, size: 1.5, y: -0.1, loop: true, tone: e.tone }], se: [[e.charge || 'magicCast', 20]] };
+  const big = mode === 'unique';
+  const rot = e.rot || 0;
+  const y = e.y || 0;
+  const fx = [{ s: e.s, on: 'enemy', at: ['hit', -10], dur: big ? 400 : 300, size: big ? 1.55 : 1.15, y, rot }];
+  // 2回当たる技(hit2 がある技)は2つ目を少しずらして小さく。必殺技はさらに少し遅れてもう1つ(1技3枚まで)
+  fx.push({ s: e.s, on: 'enemy', at: ['hit2', -10], dur: 280, size: 1.0, x: 0.16, y: y - 0.1, rot: rot + 30 });
+  if (big) fx.push({ s: e.s, on: 'enemy', at: ['hit', 130], dur: 320, size: 1.05, x: -0.18, y: y + 0.08, rot: rot - 25 });
+  const se = [];
+  if (e.cast) se.push([e.cast, 0]);
+  se.push([big && e.big ? e.big : e.hit[0], ['hit', e.hit[1]]]);
+  if (e.hit2) se.push([e.hit2, ['hit2', 0]]);
+  // 必殺技は、共通の衝撃の輪・締めの光の線(どの技も同じ)と光の柱・地割れ(光の技の使い回し)だけ隠す。
+  //   型ごとの締めの絵(氷の柱・炎の柱・雷など。uex-impact の中の SpecialFinish)は属性に合っているので残す
+  return { fx, se, hide: BATTLE_FX_RENEW_ELEM_HIDE + (big ? ',.spm__finish:not(.uex-impact .spm__finish),.spm__shock,.uex-pillar,.uex-crack' : '') };
+};
+// 型の無い種族の動き(stomp など)は当たる時刻を持たないので、動きの長さの半ばを当たる時刻にする
+const battleFxRenewHitOfTheme = (theme) => {
+  const ms = typeof THEMED_ATTACK_MS !== 'undefined' && THEMED_ATTACK_MS[theme] ? THEMED_ATTACK_MS[theme] : 450;
+  return Math.round(ms * 0.45);
+};
 const battleFxRenewOn = () => (typeof BATTLE_FX_RENEW_PUBLIC_RELEASE !== 'undefined' && BATTLE_FX_RENEW_PUBLIC_RELEASE === true)
   || (typeof window !== 'undefined' && window.__mhBattleFxRenewPreview === true);
 const battleFxRenewKindOf = (anim, attackerId, skillName = null) => {
@@ -20835,17 +20918,34 @@ const battleFxRenewKindOf = (anim, attackerId, skillName = null) => {
     const sp = theme && typeof skillFxSpecOf === 'function' ? skillFxSpecOf(theme) : null;
     return { kind, hit: sp && Number.isFinite(sp.hit) ? sp.hit : null, hit2: sp && Number.isFinite(sp.hit2) ? sp.hit2 : null };
   };
+  // 属性の組み立て(全部の技へ広げた分)。spec を持たせて返す
+  const all = battleFxRenewAllOn();
+  const elemOut = (elem, mode, theme = null) => {
+    const o = out(`${mode}:${elem}`, theme);
+    if (mode !== 'charge' && o.hit == null) o.hit = battleFxRenewHitOfTheme(theme);
+    return { ...o, elem, spec: battleFxRenewElemSpec(elem, mode) };
+  };
   if (anim.charge === true) {
-    if (attackerId !== 'Tiger' || typeof skillAttackThemeOf !== 'function') return null;
-    return BATTLE_FX_RENEW_TIGER_THUNDER.includes(skillAttackThemeOf(attackerId, name, true)) ? out('tigerCharge') : null;
+    const t = typeof skillAttackThemeOf === 'function' ? skillAttackThemeOf(attackerId, name, true) : null;
+    if (attackerId === 'Tiger' && BATTLE_FX_RENEW_TIGER_THUNDER.includes(t)) return out('tigerCharge');
+    if (!all) return null;
+    const mon = typeof ALL_PLAYER_MONSTERS !== 'undefined' ? ALL_PLAYER_MONSTERS[attackerId] : null;
+    const elem = t ? battleFxRenewElemOf(t) : (BATTLE_FX_RENEW_ELEM_OF_MOTION[mon && mon.atkMotion] || 'strike');
+    return elemOut(elem, 'charge');
   }
   if (anim.zanCombo) return !anim.sakura && anim.charge !== false ? out('zan') : null;
   const theme = typeof themedAttackKindOf === 'function' ? themedAttackKindOf(anim, attackerId) : null;
   if (!theme) return null;
-  if (anim.charge === false) return BATTLE_FX_RENEW_TIGER_THUNDER.includes(theme) ? out('tigerThunder', theme) : null;
+  if (anim.charge === false) {
+    if (BATTLE_FX_RENEW_TIGER_THUNDER.includes(theme)) return out('tigerThunder', theme);
+    return all ? elemOut(battleFxRenewElemOf(theme), 'unique', theme) : null;
+  }
   if (theme === 'Pixie-n7') return out('pixieKiss', theme);
-  return theme === 'punch' || theme === 'fire' ? out(theme) : null;
+  if (theme === 'punch' || theme === 'fire') return out(theme);
+  return all ? elemOut(battleFxRenewElemOf(theme), 'normal', theme) : null;
 };
+// info(battleFxRenewKindOf の返す値)の組み立て
+const battleFxRenewSpecOf = (info) => (info ? (info.spec || BATTLE_FX_RENEW[info.kind] || null) : null);
 // at の書き方(数字 / ['hit', ずらす] / ['hit2', ずらす])を ms へ直す。当たる時刻が分からなければ null(出さない)
 const battleFxRenewAt = (at, info) => {
   if (Number.isFinite(at)) return at;
@@ -20855,7 +20955,7 @@ const battleFxRenewAt = (at, info) => {
 };
 // 一新した技の音を鳴らす(info は battleFxRenewKindOf の返す値)。鳴らしたら true(呼ぶ側は今までの合成音を鳴らさない)。msOf は戦闘の速さで縮める関数(60-app の battleMs)
 const battleFxRenewPlaySe = (info, msOf) => {
-  const spec = info && info.kind ? BATTLE_FX_RENEW[info.kind] : null;
+  const spec = battleFxRenewSpecOf(info);
   if (!spec || !spec.se || typeof Audio_ === 'undefined' || !Audio_.playSeFile) return false;
   const ms = typeof msOf === 'function' ? msOf : (v) => v;
   spec.se.forEach(([k, at]) => {
@@ -20878,14 +20978,14 @@ const battleFxRenewPreload = () => {
   Object.values(BATTLE_FX_RENEW_SE).forEach((src) => { if (typeof Audio_ !== 'undefined' && Audio_.preloadSE) Audio_.preloadSE(src); });
 };
 // 1つの絵(コマ送り)。外の枠が見える時間と位置、中の帯が横へコマを送る
-const BattleFxRenewSprite = ({ k, x, y, size, delay, dur, loop, rot }) => {
+const BattleFxRenewSprite = ({ k, x, y, size, delay, dur, loop, rot, tone }) => {
   const sh = BATTLE_FX_RENEW_SHEETS[k];
   if (!sh) return null;
   const w = Math.round(size), h = Math.round(size * sh.h / sh.w);
   const frameMs = loop ? Math.max(320, sh.n * 55) : dur;
   return (
     <i data-btfx={k} data-btfx-loop={loop ? 'true' : undefined} style={{ left: Math.round(x), top: Math.round(y), width: w, height: h, marginLeft: -Math.round(w / 2), marginTop: -Math.round(h / 2),
-      '--btfx-n': sh.n, '--btfx-rot': `${rot || 0}deg`, animationDelay: `${Math.round(delay)}ms`, animationDuration: `${Math.round(dur)}ms` }}>
+      '--btfx-n': sh.n, '--btfx-rot': `${rot || 0}deg`, ...(tone ? { filter: tone } : {}), animationDelay: `${Math.round(delay)}ms`, animationDuration: `${Math.round(dur)}ms` }}>
       <img src={sh.src} alt="" draggable={false} style={{ animationDelay: `${Math.round(delay)}ms`, animationDuration: `${Math.round(frameMs)}ms` }}/>
     </i>
   );
@@ -20915,7 +21015,8 @@ const BattleFxRenewLayer = ({ anim, attackerId, skillName = null, speed = 1, off
     setGeo({ enemy, slot: box(slotEl) });
   }, [kind, anim]);
   if (!kind || !geo) return null;
-  const spec = BATTLE_FX_RENEW[kind];
+  const spec = battleFxRenewSpecOf(info);
+  if (!spec) return null;
   const sp = Number(speed);
   const scale = 1 / (Number.isFinite(sp) && sp > 0 ? sp : 1);
   const out = [];
@@ -20925,7 +21026,7 @@ const BattleFxRenewLayer = ({ anim, attackerId, skillName = null, speed = 1, off
     if (!base || at == null) return;
     const unit = p.on === 'slot' ? Math.max(48, Math.min(base.w, 120)) : Math.max(90, Math.min(base.w, 170));
     out.push(<BattleFxRenewSprite key={`${kind}-${i}`} k={p.s} x={base.x + (p.x || 0) * unit} y={base.y + (p.y || 0) * unit} size={unit * (p.size || 1)}
-      delay={at * scale} dur={Math.max(120, p.dur * scale)} loop={!!p.loop} rot={p.rot}/>);
+      delay={at * scale} dur={Math.max(120, p.dur * scale)} loop={!!p.loop} rot={p.rot} tone={p.tone}/>);
   });
   return ReactDOM.createPortal(
     <div data-battle-fx-renew={kind} aria-hidden="true" className="fixed inset-0 pointer-events-none overflow-hidden" style={{ zIndex: 9600 }}>
