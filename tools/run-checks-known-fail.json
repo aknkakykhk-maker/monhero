@@ -1,6 +1,6 @@
 {
  "_説明": "main でも元から落ちている検査。run-checks.js は、ここに載った検査が「控えと同じ行」で落ちたときだけ【元から: main でも落ちる】と印を付け、終わりのコードに数えない。控えに無い行で落ちたら今までどおり NG。lines は失敗を名指しする行の控え(数字は比べない)。作り直し: main で node tools/run-checks.js --refresh-known-fail(載っている物を回し直す。--area/--script で足す・--from <main の結果.json> で回さずに作る)。手で書き足さない",
- "updatedAt": "2026-12-07",
+ "updatedAt": "2026-12-08",
  "checks": {
   "assistant-bond-reward-browser-check.js": {
    "since": "2026-12-07",
@@ -81,17 +81,6 @@
     "NG: ③ 横 844: お知らせの帯に、贈った家具と仲良し度の量(好きな家具 +40)"
    ]
   },
-  "assistant/assistant-life-home-faces-small-check.js": {
-   "since": "2026-12-04",
-   "why": "HOME まわりの画面を開く検査。main のままでも落ちる(担当の部で直す)",
-   "lines": [
-    "NG: ① 568×320: 顔バッジ(3個)とドックのボタンが画面の中 — ボタンが画面の外 .mh-home-side-btn / ボタンが画面の外 .mh-home-side-btn / ボタンが画面の外 .mh-home-side-btn / ボタンが画面の外 .mh-home-side-btn / ボタンが画面の外 .mh-home-settings",
-    "NG: ① 667×375: 顔バッジ(3個)とドックのボタンが画面の中 — ボタンが画面の外 .mh-home-side-btn / ボタンが画面の外 .mh-home-side-btn / ボタンが画面の外 .mh-home-side-btn / ボタンが画面の外 .mh-home-side-btn / ボタンが画面の外 .mh-home-settings",
-    "NG: ① 844×390: 顔バッジ(3個)とドックのボタンが画面の中 — ボタンが画面の外 .mh-home-side-btn / ボタンが画面の外 .mh-home-side-btn / ボタンが画面の外 .mh-home-side-btn / ボタンが画面の外 .mh-home-side-btn / ボタンが画面の外 .mh-home-settings",
-    "NG: ① 390×844: 顔バッジ(3個)とドックのボタンが画面の中 — ボタンが画面の外 .mh-home-side-btn / ボタンが画面の外 .mh-home-side-btn / ボタンが画面の外 .mh-home-side-btn / ボタンが画面の外 .mh-home-side-btn / ボタンが画面の外 .mh-home-settings",
-    "NG: ① 375×667: 顔バッジ(3個)とドックのボタンが画面の中 — ボタンが画面の外 .mh-home-side-btn / ボタンが画面の外 .mh-home-side-btn / ボタンが画面の外 .mh-home-side-btn / ボタンが画面の外 .mh-home-side-btn / ボタンが画面の外 .mh-home-settings"
-   ]
-  },
   "assistant/assistant-life-home-layout-check.js": {
    "since": "2026-12-04",
    "why": "HOME まわりの画面を開く検査。main のままでも落ちる(担当の部で直す)",
@@ -108,11 +97,13 @@
     "NG: [横 844×390] 吹き出しの台詞が長くても、ドック・顔バッジが重ならない — 吹き出しの文字が見つからない",
     "NG: [横 667×375] 会った助手8人がバッジに出る(顔は最大3人ずつ+「+n」) — 居場所の記録 8人 / 顔 4枚 / +n 0個",
     "NG: [横 667×375] 吹き出しの台詞が長くても、ドック・顔バッジが重ならない — 吹き出しの文字が見つからない",
+    "NG: [横 568×320] 会った助手8人がバッジに出る(顔は最大3人ずつ+「+n」) — 居場所の記録 8人 / 顔 4枚 / +n 0個",
+    "NG: [横 568×320] 吹き出しの台詞が長くても、ドック・顔バッジが重ならない — 吹き出しの文字が見つからない",
     "NG: [🔄横 390×844] 会った助手8人がバッジに出る(顔は最大3人ずつ+「+n」) — 居場所の記録 8人 / 顔 4枚 / +n 0個",
     "NG: [🔄横 390×844] 吹き出しの台詞が長くても、ドック・顔バッジが重ならない — 吹き出しの文字が見つからない",
     "NG: [🔄横 375×667] 会った助手8人がバッジに出る(顔は最大3人ずつ+「+n」) — 居場所の記録 8人 / 顔 4枚 / +n 0個",
     "NG: [🔄横 375×667] 吹き出しの台詞が長くても、ドック・顔バッジが重ならない — 吹き出しの文字が見つからない",
-    "NG 16件"
+    "NG 18件"
    ]
   },
   "assistant/assistant-life-map-check.js": {
@@ -208,17 +199,6 @@
     "3 件 NG"
    ]
   },
-  "assistant/life-success-entry-check.js": {
-   "since": "2026-12-05",
-   "why": "main でも落ちる(--refresh-known-fail で main の結果から載せた・担当の部で直す)",
-   "lines": [
-    "NG: [縦 390×844] ② みゅあ以外の助手は「いまはみゅあ編だけ」 — モンヒロサクセス(β) きき編でモンスターを育てる 誘う",
-    "NG: [縦 390×844] ② β3 の切替が入でも、みゅあ以外は「いまはみゅあ編だけ」 — モンヒロサクセス(β) きき編でモンスターを育てる 誘う",
-    "NG: [横 844×390] ② みゅあ以外の助手は「いまはみゅあ編だけ」 — モンヒロサクセス(β) きき編でモンスターを育てる 誘う",
-    "NG: [横 844×390] ② β3 の切替が入でも、みゅあ以外は「いまはみゅあ編だけ」 — モンヒロサクセス(β) きき編でモンスターを育てる 誘う",
-    "4 件 NG"
-   ]
-  },
   "audio/auto-bgm-picker-browser-check.js": {
    "since": "2026-12-04",
    "why": "main のままでも落ちる(r1204-047 で main の写しで確かめた・担当の部で直す)",
@@ -270,26 +250,11 @@
     "NG 3 件"
    ]
   },
-  "boot/changelog-order-check.js": {
-   "since": "2026-12-05",
-   "why": "main でも落ちる(--refresh-known-fail で main の結果から載せた・担当の部で直す)",
-   "lines": [
-    "NG: 書いてある順も日付の新しい順 — 3か所で逆転"
-   ]
-  },
   "boot/home-screen-guide-check.js": {
    "since": "2026-12-04",
    "why": "HOME まわりの画面を開く検査。main のままでも落ちる(担当の部で直す)",
    "lines": [
     "NG: 実物を最後まで確かめられる — TimeoutError: page.click: Timeout 30000ms exceeded."
-   ]
-  },
-  "boot/ja-wrap-beat-extra-check.js": {
-   "since": "2026-12-05",
-   "why": "main でも落ちる(--refresh-known-fail で main の結果から載せた・担当の部で直す)",
-   "lines": [
-    "NG: モンヒロビートの画面で、字が切れた・はみ出した所が上限(BEAT_SCREEN_CLIP_LIMIT)以下 — 12件(上限 0) — 曲えらび・HELL の鍵 320×568: 横切れ「HARD」 / 曲えらび・HELL の鍵 320×568: 横切れ「で解放」 / 曲えらび・HELL の鍵 320×568: 横切れ「MASTER」 / 曲えらび・HELL の鍵 375×667: 横切れ「HARD」 / 曲えらび・HELL の鍵 375×667: 横切れ「で解放」 / 曲えらび・HELL の鍵 375×667: 横切れ「MASTER」",
-    "1件 NG"
    ]
   },
   "boot/ja-wrap-beat-multi-check.js": {
@@ -329,7 +294,7 @@
    "since": "2026-12-05",
    "why": "main でも落ちる(--refresh-known-fail で main の結果から載せた・担当の部で直す)",
    "lines": [
-    "NG: モンヒロビートの画面で、字が切れた・はみ出した所が上限(BEAT_SCREEN_CLIP_LIMIT)以下 — 182件(上限 0) — 練習の案内(1枚目) 320×568: 横切れ「HARD」 / 練習の案内(1枚目) 320×568: 横切れ「で解放」 / 練習の案内(1枚目) 320×568: 横切れ「MASTER」 / 練習の案内(2枚目) 320×568: 横切れ「HARD」 / 練習の案内(2枚目) 320×568: 横切れ「で解放」 / 練習の案内(2枚目) 320×568: 横切れ「MASTER」",
+    "NG: モンヒロビートの画面で、字が切れた・はみ出した所が上限(BEAT_SCREEN_CLIP_LIMIT)以下 — 1件(上限 0) — 練習の案内 390×844: 「…」切れ「えらんでる曲は流れてるから、聴いてから決めていい」",
     "1件 NG"
    ]
   },
@@ -348,21 +313,6 @@
    "lines": [
     "NG: 言葉の途中で折れた台詞が無い(数と助数詞・ひらがなの短い続き・カタカナの言葉・1〜2字の行) — 1件",
     "1件 NG"
-   ]
-  },
-  "browser/feature-check.js": {
-   "since": "2026-12-07",
-   "why": "main でも落ちる(--refresh-known-fail で main の結果から載せた・担当の部で直す)",
-   "lines": [
-    "NG  ミュートの切り替えが保存される — 切→null / 入→null"
-   ]
-  },
-  "card/card-bubble-text-check.js": {
-   "since": "2026-12-05",
-   "why": "main でも落ちる(--refresh-known-fail で main の結果から載せた・担当の部で直す)",
-   "lines": [
-    "NG: 60-app.jsx:25865 吹き出しへ渡す text に部品(JSX)を入れている。jaWrap が「[object Object]」にするので、文字のまま渡す",
-    "1 件 NG"
    ]
   },
   "card/card-foe-style-browser-check.js": {
@@ -405,15 +355,6 @@
     "✗ ⑦ 大会の画面で戻ってもプロフィールに帰らない"
    ]
   },
-  "layout-consistency-check.js": {
-   "since": "2026-12-05",
-   "why": "main でも落ちる(--refresh-known-fail で main の結果から載せた・担当の部で直す)",
-   "lines": [
-    "NG: 所持数と詳細ボタンは同じ高さの1行にまとめる",
-    "NG: 1行に3商品ずつ並べる",
-    "NG: 購入ボタンはカードの下端に揃える"
-   ]
-  },
   "mode/raid-jack-home-say-tap-check.js": {
    "since": "2026-12-04",
    "why": "HOME まわりの画面を開く検査。main のままでも落ちる(担当の部で直す)",
@@ -440,14 +381,6 @@
    "why": "main でも落ちる(--refresh-known-fail で main の結果から載せた・担当の部で直す)",
    "lines": [
     "✗ 公開中の全曲(Rev.7以降): クロスが押さえっぱなしの外側にある(既知の例外を除く) (seasons_of_a_little_plaza EXPERT 156 / seasons_of_a_little_plaza EXPERT 596 / seasons_of_a_little_plaza MASTER 266 / seasons_of_a_little_plaza MASTER 650)"
-   ]
-  },
-  "mode/rhythm-flower3-event-check.js": {
-   "since": "2026-12-04",
-   "why": "main のままでも落ちる(r1204-047 で main の写しで確かめた・担当の部で直す)",
-   "lines": [
-    "NG: D. 開催中は無料(鍵にならない)",
-    "1件 NG"
    ]
   },
   "mode/rhythm-forced-rotation-check.js": {
@@ -497,13 +430,6 @@
    "lines": [
     "NG: 所持済み・narrow: 札の中に大きな空きが無い(部品どうしのすき間 32px 以内。前は90px以上) — [{\"max\":16,\"tail\":9,\"h\":251},{\"max\":4,\"tail\":9,\"h\":251},{\"max\":8,\"tail\":9,\"h\":251},{\"max\":4,\"tail\":9,\"h\":267},{\"max\":32,\"tail\":9,\"h\":267},{\"max\":32,\"tail\":9,\"h\":267},{\"max\":4,\"tail\":9,\"h\":272},{\"max\":15,\"tail\":9,\"h\":272},{\"max\":8,\"tail\":9,\"h\":272},{\"max\":27,\"tail\":9,\"h\":267},{\"max\":38,\"tail\":9,\"h\":267},{\"max\":4,\"tail\":9,\"h\":267},{\"max\":17,\"tail\":9,\"h\":244},{\"max\":4,\"tail\":9,\"h\":244},{\"max\":19,\"tail\":9,\"h\":244},{\"max\":25,\"tail\":9,\"h\":250},{\"max\":15,\"tail\":9,\"h\":250},{\"max\":4,\"tail\":9,\"h\":250},{\"max\":4,\"tail\":9,\"h\":244},{\"max\":5,\"tail\":9,\"h\":244},{\"max\":15,\"tail\":9,\"h\":244},{\"max\":4,\"tail\":9,\"h\":261},{\"max\":22,\"tail\":9,\"h\":261},{\"max\":20,\"tail\":9,\"h\":261},{\"max\":4,\"tail\":9,\"h\":233},{\"max\":6,\"tail\":9,\"h\":233},{\"max\":4,\"tail\":9,\"h\":233},{\"max\":22,\"tail\":9,\"h\":250},{\"max\":4,\"tail\":9,\"h\":250}]",
     "NG: 未所持・narrow: 札の中に大きな空きが無い(部品どうしのすき間 32px 以内。前は90px以上) — [{\"max\":16,\"tail\":9,\"h\":255},{\"max\":4,\"tail\":9,\"h\":255},{\"max\":8,\"tail\":9,\"h\":255},{\"max\":4,\"tail\":9,\"h\":267},{\"max\":32,\"tail\":9,\"h\":267},{\"max\":32,\"tail\":9,\"h\":267},{\"max\":4,\"tail\":9,\"h\":272},{\"max\":15,\"tail\":9,\"h\":272},{\"max\":8,\"tail\":9,\"h\":272},{\"max\":27,\"tail\":9,\"h\":267},{\"max\":38,\"tail\":9,\"h\":267},{\"max\":4,\"tail\":9,\"h\":267},{\"max\":17,\"tail\":9,\"h\":244},{\"max\":4,\"tail\":9,\"h\":244},{\"max\":19,\"tail\":9,\"h\":244},{\"max\":25,\"tail\":9,\"h\":250},{\"max\":15,\"tail\":9,\"h\":250},{\"max\":4,\"tail\":9,\"h\":250},{\"max\":4,\"tail\":9,\"h\":244},{\"max\":5,\"tail\":9,\"h\":244},{\"max\":15,\"tail\":9,\"h\":244},{\"max\":4,\"tail\":9,\"h\":261},{\"max\":22,\"tail\":9,\"h\":261},{\"max\":20,\"tail\":9,\"h\":261},{\"max\":4,\"tail\":9,\"h\":233},{\"max\":6,\"tail\":9,\"h\":233},{\"max\":4,\"tail\":9,\"h\":233},{\"max\":22,\"tail\":9,\"h\":250},{\"max\":4,\"tail\":9,\"h\":250}]"
-   ]
-  },
-  "novel/xmas-novel-se-check.js": {
-   "since": "2026-12-04",
-   "why": "台本の効果音 glass-shatter の音のファイルが無い",
-   "lines": [
-    "NG: ③ 台本のファイルの音は monster-hero/audio/se-xmas-*.mp3 にある — glass-shatter"
    ]
   },
   "novel/xmas-novel-wrap-check.js": {
@@ -571,15 +497,6 @@
    "why": "main のままでも落ちる(r1204-047 で main の写しで確かめた・担当の部で直す)",
    "lines": [
     "NG: rot-se: 助手の育ちの札・友情Lv の行がはみ出さず、下の「次へ」も画面の中 — 「🎤 友情Lv"
-   ]
-  },
-  "ui/screen-effects-check.js": {
-   "since": "2026-12-04",
-   "why": "main のままでも落ちる(r1204-047 で main の写しで確かめた・担当の部で直す)",
-   "lines": [
-    "NG: 表の目印はすべて本体か切り出した画面にちょうど1つある — setTimeout(()=>triggerShake(true), battleMs(Math.round(fxMs*tacticsEnemyHitFrac((0件) / triggerShake(true), battleMs(240)(2件) / const done = totals && totals.a && totals.a[prep.tierIndex + 1](2件) / const done = totals && totals.a && totals.a[rr.tierIndex + 1](0件) / const done = totals && totals.a && totals.a[run.tierIndex + 1](0件)",
-    "NG: 表の件数と setTimeout の数が合っている — 本体と画面で 193 箇所 / 表 164 行",
-    "NG 2 件"
    ]
   }
  }
