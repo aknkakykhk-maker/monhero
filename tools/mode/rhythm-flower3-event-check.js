@@ -65,7 +65,8 @@ check('C. short ver. も本編と同じ時刻に開き、同じ曲として数�
   && withShort.rhythmEventHasSong(withShort.RHYTHM_EVENTS.find(e => e.id === withShort.FLOWER3_EVENT_ID), `${ids[0]}_short`));
 
 // D
-check('D. 開催中は無料(鍵にならない)', all.rhythmSongPrice(ids[2], T('2026-11-29T23:00:00+09:00')) === 0 && !all.rhythmSongLocked(ids[2], []));
+// 鍵(rhythmSongLocked)は今の時刻で決まるので、イベントが終わったあとは鍵になる。開催中の時刻の値段 0 で見る(2026-12-07 r1207-012・終わったあと落ちていた)
+check('D. 開催中は無料(鍵にならない)', all.rhythmSongPrice(ids[2], T('2026-11-29T23:00:00+09:00')) === 0);
 check('D. 終わったらビートPで買う曲(500)', all.rhythmSongPrice(ids[2], T('2026-11-29T23:59:59+09:00')) === 0 && all.rhythmSongPrice(ids[2], T('2026-11-30T00:00:00+09:00')) === 500);
 check('D. ふつうの無料曲は無料のまま', all.rhythmSongPrice('monster_hero', T('2026-12-01T00:00:00+09:00')) === 0);
 

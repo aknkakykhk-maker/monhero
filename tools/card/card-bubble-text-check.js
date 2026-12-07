@@ -126,7 +126,8 @@ for (const [id, t] of Object.entries(E.CARD_TUTORIAL_LINES)) ok(isLine(t), `チ�
 //    カードの部品だけでなく、同じ吹き出し(ModeSelectAssistantPanel)を使うモンヒロビート・モンヒロバトルのトップも見る
 for (const f of fs.readdirSync(PARTS).filter((x) => x.endsWith('.jsx'))) {
   read(f).split('\n').forEach((line, i) => {
-    if (/\btext: *(\(\s*)?</.test(line)) ok(false, `${f}:${i + 1} 吹き出しへ渡す text に部品(JSX)を入れている。jaWrap が「[object Object]」にするので、文字のまま渡す`);
+    // 物の項目の text: だけを見る(「a.length<2?text:<>…」のような三項の : は渡し物ではない・2026-12-07 誤検出を直した)
+    if (/(^|[{,]\s*)text: *(\(\s*)?</.test(line.trim()) || /[{,]\s*text: *(\(\s*)?</.test(line)) ok(false, `${f}:${i + 1} 吹き出しへ渡す text に部品(JSX)を入れている。jaWrap が「[object Object]」にするので、文字のまま渡す`);
   });
 }
 // 吹き出しの側は、渡された text を jaWrap に通している(折り方は吹き出しの側で決める)。ここが変わったら④の前提も見直す

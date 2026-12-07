@@ -378,6 +378,16 @@ if (require.main === module) (async () => {
       };
       const pick = ONLY ? [...SCREENS, ...SCREENS_EXTRA].filter(([nm]) => ONLY.test(nm))
         : PART === 'all' ? [...SCREENS, ...SCREENS_EXTRA] : PART === 'extra' ? SCREENS_EXTRA : PART === 'base' ? SCREENS : [];
+      // 曲えらびそのものの切れは base(「曲えらび」)が数える。extra・tutorial は曲えらびの上に開く画面なので、
+      //   背景の曲えらびに元からある切れを数え直さない(2026-12-07 r1207-012: 同じ「HARD」の切れを3本が数え、案内は14枚ぶん重ねて182件にしていた)
+      const bg = new Set();
+      if (!ONLY && (PART === 'extra' || PART === 'tutorial')) {
+        try {
+          await toModeSelect(false);
+          await page.locator('button:visible', { hasText: 'ソロライブ' }).first().click({ timeout: 8000 }); await page.waitForTimeout(2000);
+          for (const [kind, t] of await page.evaluate(CLIP, CLIP_ALLOW.map(([k, sel]) => [k, sel]))) bg.add(`${kind}「${t}」`);
+        } catch (e) { /* 背景を数えられなくても、画面ごとの数えはそのまま */ }
+      }
       for (const [name, steps, opts = {}] of pick) {
         emptyDb = !!opts.emptyDb;
         try {
@@ -395,7 +405,7 @@ if (require.main === module) (async () => {
           }
           await page.waitForTimeout(800);
           for (const x of await page.evaluate(SCAN)) found.push(`${name} ${W}×${H}: ${x}`);
-          for (const [kind, t] of await page.evaluate(CLIP, CLIP_ALLOW.map(([k, sel]) => [k, sel]))) clipped.push(`${name} ${W}×${H}: ${kind}「${t}」`);
+          for (const [kind, t] of await page.evaluate(CLIP, CLIP_ALLOW.map(([k, sel]) => [k, sel]))) if (!bg.has(`${kind}「${t}」`)) clipped.push(`${name} ${W}×${H}: ${kind}「${t}」`);
         } catch (e) { check(`${name} ${W}×${H} を開けた`, false, e.message.split('\n')[0].slice(0, 120)); }
       }
       await page.close();
@@ -403,7 +413,8 @@ if (require.main === module) (async () => {
       for (const [name, wraps, clips] of [...((ONLY ? ONLY.test('練習の案内') : (PART === 'tutorial' || PART === 'all')) ? await runTutorial(browser, W, H) : []), ...((ONLY ? ONLY.test('マルチ') : (PART === 'multi' || PART === 'all')) ? await runMultiRetry(browser, W, H) : [])]) {
         if (name.endsWith('(途中で止まった)') || (wraps[0] || '').startsWith('(')) { check(`${name} ${W}×${H} を開けた`, false, wraps[0] || ''); continue; }
         for (const x of wraps) found.push(`${name} ${W}×${H}: ${x}`);
-        for (const [kind, t] of clips) clipped.push(`${name} ${W}×${H}: ${kind}「${t}」`);
+        // 案内は1枚ずつ送るので、同じ切れが何枚にも出る。枚の番号を外して1つに数える
+        for (const [kind, t] of clips) if (!bg.has(`${kind}「${t}」`)) clipped.push(`${name.replace(/\(\d+枚目\)/, '')} ${W}×${H}: ${kind}「${t}」`);
       }
     });
   } finally { await browser.close(); server.close(); }

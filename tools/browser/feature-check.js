@@ -193,7 +193,8 @@ const check = (name, ok, detail = '') => { results.push({ name, ok, detail }); c
     const beforeVols = await vols();
     const muteBtn = page.locator('button').filter({ has: page.locator('text=🔇') }).first();
     const clickMute = () => page.evaluate(() => {
-      const b = [...document.querySelectorAll('button')].find(x => /🔇|🔊/.test(x.textContent || ''));
+      // 2026-12 から音量設定の「音を出す」の切り替え(LampToggle・data-audio-mute-lamp)。前は 🔇/🔊 のボタン(r1207-012 で今の形へ)
+      const b = document.querySelector('[data-audio-mute-lamp]') || [...document.querySelectorAll('button')].find(x => /🔇|🔊/.test(x.textContent || ''));
       if (!b) return false; b.click(); return true;
     });
     const hasMute = await clickMute();
