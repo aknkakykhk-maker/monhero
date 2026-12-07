@@ -504,7 +504,7 @@ const msxRivalFaceOf = (rivals, opp) => {
   const cand = Array.isArray(rivals) ? rivals.find((r) => r && ((opp.rivalId && r.id === opp.rivalId) || (!opp.rivalId && r.name === opp.name))) : null;
   return cand || { kind: opp.rivalKind || null, id: opp.rivalId || null };
 };
-// サンタ服の立ち絵(季節の行事のクリスマス・r1207-046)。絵はクリスマスイベントの物をそのまま(images/assistant/stand-santa/)。
+// サンタ服の立ち絵(季節の行事のクリスマス・r1207-046)。絵はクリスマスイベントの物をそのまま(立ち絵の置き場は assistantStandArt が決める)。
 //   サンタ服があるのはこの表の助手だけ(社長「あつとソラシドはサンタ服ないよ」: 2人の santa フォルダの絵は探偵の衣装)。表に無い助手・絵の無い表情は、いつもの絵で出す。
 //   表は data/breeder.js のクリスマスの衣装(名前「クリスマス」)と、tools/success/monsuc-xmas-season-check.js が突き合わせる
 const MSX_SANTA_ART_AIDS = Object.freeze(['mua', 'kiki', 'momosuke', 'erubin', 'kyuko', 'dra']);
