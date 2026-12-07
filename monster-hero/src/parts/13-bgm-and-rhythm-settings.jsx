@@ -102,6 +102,8 @@ const BGM_TRACKS = [
   // Sweet trap or spicy bullet(2026-12-06 社長・きゅうこ作の完全オリジナル曲・ビートP500)。元の音源(m4a)とジャケットは tools/art-sources/song-audio/sweet_trap/
   { id:'melo_sweet_trap', name:'Sweet trap or spicy bullet', creator:'きゅうこ', src:'audio/bgm-sweet-trap.mp3', gain:1, loop:true },
   { id:'melo_sweet_trap_short', name:'Sweet trap or spicy bullet short ver.', creator:'きゅうこ', src:'audio/bgm-sweet-trap-short.mp3', gain:1, loop:true },
+  // ネジは1本(2026-12-07 社長・イッサ博士の新曲・ビートP500)。元の音源(mp3)は tools/art-sources/song-audio/neji_wa_ippon/
+  { id:'melo_neji_wa_ippon', name:'ネジは1本', creator:'イッサ博士', src:'audio/bgm-neji-wa-ippon.mp3', gain:1, loop:true },
   { id:'melo_emerald_rush', name:'Emerald Rush', creator:'オリジナル', src:'audio/bgm-emerald-rush.mp3', gain:1, loop:true },
   { id:'melo_wrath_of_the_thorn_king', name:'Wrath of the Thorn King「茨の王の怒り」', creator:'オリジナル', src:'audio/bgm-wrath-of-the-thorn-king.mp3', gain:1, loop:true },
   { id:'melo_monster', name:'Monster', creator:'オリジナル', src:'audio/bgm-monster.mp3', gain:1, loop:true },
