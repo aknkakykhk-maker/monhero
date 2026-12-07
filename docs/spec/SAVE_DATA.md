@@ -319,7 +319,7 @@
 | `mh_battle_speed_v1` | string | バトル速度(`normalizeBattleSpeed` で既定へ) |
 | `mh_battle_screen_style_v1` | string / `'TACTICS_NEW'` | タクティクス画面の表示設定（`TACTICS_OLD` / `TACTICS_NEW`）。未保存・旧`CLASSIC`値・不正値は新タクティクスUIへ正規化。通常のクラシックバトルには影響しない |
 | `mh_dex_idle_motion_v1` | boolean / `true` | モンスター図鑑の立ち絵を動かすか(図鑑のページの「動きを止める／動かす」)。無い・`false` 以外は動かす。見た目だけ |
-| `mh_battle_fx_v1` | object / `{idleMotion:'ON', shake:'ON', autoLoad:'OFF'}`(`autoLoad` の既定は 2026-10-01 に ON→OFF。以前 ON で保存していた人は一度きりの移行で OFF にし、済みの印は `mh_battle_fx_autoload_default_off_v1`) | バトル設定の「待機中の動き」「画面の揺れ」(`normalizeBattleFxSettings` で既定へ。項目が無い・不正値は `'ON'`)。見た目だけで戦闘には影響しない |
+| `mh_battle_fx_v1` | object / `{idleMotion:'ON', shake:'ON', autoLoad:'OFF'}`(`autoLoad` の既定は 2026-10-01 に ON→OFF。以前 ON で保存していた人は一度きりの移行で OFF にし、済みの印は `mh_battle_fx_autoload_default_off_v1`) | バトル設定の「待機中の動き」「画面の揺れ」(`normalizeBattleFxSettings` で既定へ。項目が無い・不正値は `'ON'`)。見た目だけで戦闘には影響しない。`waveIntro` は `'ON'`/`'BOSS'`(最後のWAVEだけ・2026-12-07 足した)/`'OFF'`、読めない値は `'ON'` |
 | `mh_login_bonus` | object / `LOGIN_BONUS_DEFAULT` | ログインボーナスの受取状況(期間キーと日数) |
 | `mh_playtime_v1` | object | プレイ時間の累計と日別(`normalizePlaytime`) |
 | `mhdev_playtime_device_v1` | object | **端末ごと**のプレイ時間(`normalizePlaytimeDevice`)。`deviceId`・`baseMs`(この仕組みが入った時点でその端末が持っていた時間)・`ownMs`(そのあとこの端末で遊んだぶん)・`since`。**わざと `mh_` で始めていない**: データ引き継ぎは `mh_` のキーだけを写すので、別の端末へコピーされない(コピーされると2台で二重に数える)。2026-10-06 |
@@ -438,6 +438,7 @@
 | `mh_monster_type_proto_v1` | `'on'` / 未設定 | デバッグの「🧪 確認待ちの試作」の「モンスターのタイプ表記(試作)」(2026-10-17)。`'on'` = 図鑑・図鑑の詳細・パーティ選びにタイプの印を出す(表は `MONSTER_TYPES` / `MONSTER_TYPE_OF`)。未設定 = 出さない。タイプはタクティクスのヘイトの増え方にだけ効き、印の入/切とは関係なくヘイトの試作が入なら使われる。**2026-10-18 に公開してからは読まない**(公開の印 `RELEASE_FLAGS.tacticsHate` で全員に出る)。キーは消さず残す |
 | `mh_sky_reach_adapt_proto` | `'1'` / `'0'` / 未設定 | HELL の空中の受け付けの下の境目を、その人の構えに合わせて下げる(案A・2026-10-12・テンポくん)。**未設定なら入**(2026-10-12 社長の決定で既定を入に)。`'0'` は切(固定の境目)を選んだ人。デバッグの切り替えで書く。前は切を選ぶとキーを消していたので、その人も未設定=入になる |
 | `mh_tactics_ex_intro_seen_v1` | `true` / 未設定 | タクティクスで「距離枠をタップするとEXが開く」を一度だけ伝える案内を見たか(公開フラグ `tacticsExSkills` と同じで出し入れ) |
+| `mh_tactics_ex_tap_hint_seen_v1` | `true` / 未設定 | タクティクスで、EXスキルが初めて使えるようになった距離枠に「枠をタップでEXスキル」を出したか(出した時点で `true`。true 以外は「まだ」。公開フラグ `tacticsExSkills` と同じで出し入れ・2026-12-07 r1207-008 ②-6) |
 | `mh_profile_frame_v1` | string / `'none'` | 選んでいるプロフィールフレームのid(`data/breeder.js` の `PROFILE_FRAMES`)。ブリーダーアイコン(`mh_breeder_icon`)とは**独立した設定**で、アイコン側のキーは触らない。読み込みは必ず `normalizeProfileFrameId` を通し、値が無い・壊れている・知らないid・未公開(`released:false`)のidはすべて `'none'`(フレームなし)へ倒す |
 | `mh_quick_rhythm_intro_seen_v1` | boolean / `false` | クイック∞周回とモンビーの連携の案内(バトル画面)を見たか |
 | `mh_quick_rhythm_bg_seen_v1` | boolean / `false` | 裏で周回したままモンビーを開いたときの案内を見たか |

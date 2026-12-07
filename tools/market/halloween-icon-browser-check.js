@@ -30,7 +30,7 @@ const seed = ({ conditions }) => {
   const d = new Date(); const pad = (n) => String(n).padStart(2, '0');
   put('mh_daily_masu_advice_date_v1', `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`);
   put('mh_breeder_points', 5);
-  put('mh_rhythm_event_points_v1', 2500);
+  put('mh_rhythm_event_points_v1', 2500); put('mh_sorashido_gift_v1', { at: '2026-10-28T00:00:00.000Z', beatPoints: 10000 }); // ソラシドのおみやげ(10,000P)を届け済みにして、ビートPの初期値を保つ
   put('mh_gold', 300000);
 };
 
@@ -73,6 +73,11 @@ const seed = ({ conditions }) => {
       });
       await page.waitForTimeout(closed ? 500 : 900);
       quiet = closed ? 0 : quiet + 1;
+    }
+    // 起動の窓の最後のボタンが、ギフトボックスなどへ進めてしまうことがある。HOME でなければ「ホームへ戻る」で戻る
+    for (let i = 0; i < 4 && !(await page.locator('button[aria-label="マーケット"]').count()); i++) {
+      await page.evaluate(() => [...document.querySelectorAll('button')].find(x => /^(ホーム|HOME)へ戻る$/i.test(x.getAttribute('aria-label') || '') || /^(ホーム|HOME)へ戻る$/i.test((x.innerText || '').trim()))?.click());
+      await page.waitForTimeout(700);
     }
     await page.waitForFunction(() => !!document.querySelector('button[aria-label="マーケット"]'), { timeout: 30000 });
     return { page, ctx };
