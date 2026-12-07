@@ -35,6 +35,14 @@
 // 迷ったら「公開初日に遊ぶ人がこれを読んで意味が分かるか」で決める。
 const CHANGELOG = [
   {
+    date: "2026-12-07 17:51", type:'update', group:'rhythm', title:'「ネジは1本」のお話で、イッサ博士の全身が見えるようになりました', status:'new',
+    items:[
+      '時計塔の場面では、イッサ博士が画面の右に大きな立ち絵で立つようになりました。話している間は明るく、ほかの人が話す間は少し暗くなります。',
+      'ドラがメロソを「メロちゃん」と呼ぶようになりました。',
+      'イベント回想の「曲のお話」から読み返したときも同じように見えます。',
+    ],
+  },
+  {
     date: "2026-12-07 16:15", seenAliases:['update-rtn2kb','update-a5j486','update-1x2yb60','update-1lale7a'], type:'update', group:'battle', title:'バトルの技の演出と音を新しくし、画面を見やすくしました', status:'new', helpId:'tactics-battle',
     items:[
       '■技の演出と音',
