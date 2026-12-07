@@ -185,23 +185,37 @@ jobs:
       matrix:
         shard: [1, 2, 3, 4]
     steps:
+      # 取ってくる段が毎回 5〜13 分かかっていた(全部の枝の、全部の履歴の中身)。2026-12-08 r1207-012 追記3 社長の選択で短くする:
+      # 履歴(コミットと木)は今までどおり全部取り、ファイルの中身(blob)は使うときだけ取る(git log・古い版を読む検査もそのまま動く)
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
+          filter: blob:none
       - uses: actions/setup-node@v4
         with:
           node-version: 22
           cache: npm
           cache-dependency-path: tools/package-lock.json
+      # ブラウザと、それを動かす部品(apt)を残しておく(無いと取り寄せに 8〜12 分かかっていた・r1207-012 追記3)
+      - name: Restore the browser and its system packages
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cache/ms-playwright
+            ~/apt-debs
+          key: pw-apt-${{ runner.os }}-${{ hashFiles('tools/package-lock.json') }}
+          restore-keys: pw-apt-${{ runner.os }}-
       - name: Install tool dependencies with the browser
         working-directory: tools
         run: |
           npm ci --no-audit --no-fund
+          if ls ~/apt-debs/*.deb >/dev/null 2>&1; then sudo cp ~/apt-debs/*.deb /var/cache/apt/archives/; fi
           npx playwright install --with-deps chromium
           # 検査の多く(540本あまり)はブラウザを /opt/pw-browsers/chromium で開く(開発の箱の置き場所)。CI でも同じ場所に結ぶ
           sudo mkdir -p /opt/pw-browsers
           sudo ln -sf "$(node -e "console.log(require('playwright').chromium.executablePath())")" /opt/pw-browsers/chromium
           sudo apt-get install -y --no-install-recommends fonts-ipafont-gothic fonts-wqy-zenhei >/dev/null
+          mkdir -p ~/apt-debs && cp /var/cache/apt/archives/*.deb ~/apt-debs/ 2>/dev/null || true
       - name: Run this shard of the checks the change selects
         run: node tools/run-checks.js --changed --full --fresh --base "${{ github.event.pull_request.base.sha }}" --shard ${{ matrix.shard }}/4 --json wide-checks-shard-${{ matrix.shard }}.json
       - name: Keep the shard results
@@ -219,6 +233,10 @@ jobs:
     needs: wide-checks-shard
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    # 夜の全検査・ほかの PR の結果(Actions の成果物)を読むため actions: read を足す(r1207-012 追記3)
+    permissions:
+      contents: read
+      actions: read
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -231,8 +249,15 @@ jobs:
           path: shard-results
           merge-multiple: true
         continue-on-error: true
+      # 変更と関係のない失敗を分ける材料(r1207-012 追記3 社長の選択「1-A+1-B」): 夜の全検査(main)の結果と、ここ24時間のほかの PR の結果。
+      # 夜の全検査と同じ落ち方 → 元から(毎朝作り直す一覧の代わり)/ ほかの PR 3本以上でも落ちた → 不安定。どちらも数えない。取れなくても今までどおり数える
+      - name: Fetch nightly and recent results to compare
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node tools/wide-checks-history.js history.json
+        continue-on-error: true
       - name: Merge and verify
-        run: node tools/wide-checks-merge.js shard-results wide-checks.json 4
+        run: node tools/wide-checks-merge.js shard-results wide-checks.json 4 --history history.json
       - name: Keep the results
         if: always()
         uses: actions/upload-artifact@v4

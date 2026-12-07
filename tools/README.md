@@ -96,6 +96,7 @@ node tools/build.js --check
 | `node run-checks.js --changed` | **変更したファイルから、要る検査だけを選んで回す。** `--plan` で選んだ検査と理由だけ出す。上限は既定60本で(名指しで読む検査は上限の外)、切ったぶんは本数を必ず出す(`--limit` / `--wide` で広げる)。 |
 | `run-checks-deps.js` | `--changed` の索引(2026-11-11)。検査のソースから「何を読むか」を決める。名指しで読む検査は上限の外で必ず選ぶ。選んだ検査はふつう組に分けて同時に回す(`--serial` で1本ずつ) |
 | `wide-checks-merge.js` | CI の広い検査を4台に分けて回した結果(`run-checks.js --shard i/4 --json`)を1つの `wide-checks.json` にまとめ、台の欠け・漏れ・重複・失敗を NG にする(2026-12-07 r1207-018)。 |
+| `wide-checks-history.js` | CI の広い検査のまとめの段で、夜の全検査(main)の結果と、ここ24時間のほかの PR の結果を取り寄せる(`wide-checks-merge.js --history` が「元から」「不安定」を分ける材料)。取れなくても今までどおり数える(r1207-012 追記3) |
 | `wide-checks-shard-check.js` | 広い検査を台に分けても、全台の和が選んだ全部と同じ(漏れ・重複なし)・分け方が毎回同じ・まとめの道具とワークフローが噛み合うことを見張る検査。 |
 | `node run-checks-select-check.js` | `--changed` の選び方の見張り(名指しで読む検査の漏れ・どの領域にも入らない検査・一覧に書いた検査の在り無し) |
 | `shared-serve.js` | 実ブラウザの検査の先頭で require する。:8899 の配信が無ければ立て、終わったら止める(単独で回したとき。run-checks の中では何もしない) |
