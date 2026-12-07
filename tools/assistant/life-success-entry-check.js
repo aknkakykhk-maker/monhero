@@ -4,7 +4,7 @@
 // 見るもの
 //   ① 印 monheroSuccess が偽のあいだは、部屋にも地図にも入口が出ない
 //   ② 印を真にすると(ページの中でだけ)、部屋の「誘う」(型に載せた部屋・段8。前の部屋では「できること」)に「モンヒロサクセス(β)」。
-//      みゅあは「みゅあ編で」、ほかの助手は「いまはみゅあ編だけ」。モンサクβ3 の試しの切替(mh_monsuc_dbg_kiki_v1)が入でも、
+//      みゅあは「みゅあ編で」、ききは「きき編で」(β3 の公開から)。モンサクβ3 の試しの切替(mh_monsuc_dbg_kiki_v1)が入でも、
 //      助手ライフの入口の文は変わらない(β3 で選べる助手が増えるのはモンサクのデバッグの入口だけ・2026-12-04)
 //   ③ 押すとモンヒロサクセスの画面が助手ライフの上(最前面)に出て、始める画面ではみゅあが選ばれている
 //   ④ 地図のモンヒロバトルにいる助手の札に入口が出る
@@ -66,7 +66,8 @@ const VIEWS = [{ id: 'tate', name: '縦 390×844', w: 390, h: 844 }, { id: 'yoko
     await page.evaluate(() => { RELEASE_FLAGS.monheroSuccess = true; });
     await openRoom(page, 'kiki');
     const kiki = await rowText(page);
-    check(`${T}② みゅあ以外の助手は「いまはみゅあ編だけ」`, !!kiki && kiki.includes('モンヒロサクセス(β)') && kiki.includes('いまはみゅあ編だけ'), String(kiki));
+    // β3(あつ編・きき編)の公開で、ききの部屋も「きき編で」になった(2026-12-07 r1207-012 で期待を今の形へ。前は「いまはみゅあ編だけ」)
+    check(`${T}② ききの部屋は「きき編で」`, !!kiki && kiki.includes('モンヒロサクセス(β)') && kiki.includes('きき編で'), String(kiki));
     await openRoom(page, 'mua');
     const mua = await rowText(page);
     check(`${T}② みゅあは「みゅあ編で」`, !!mua && mua.includes('みゅあ編で'), String(mua));
@@ -74,7 +75,7 @@ const VIEWS = [{ id: 'tate', name: '縦 390×844', w: 390, h: 844 }, { id: 'yoko
     await page.evaluate(() => localStorage.setItem('mh_monsuc_dbg_kiki_v1', '1'));
     await openRoom(page, 'kiki');
     const kiki3 = await rowText(page);
-    check(`${T}② β3 の切替が入でも、みゅあ以外は「いまはみゅあ編だけ」`, !!kiki3 && kiki3.includes('いまはみゅあ編だけ'), String(kiki3));
+    check(`${T}② β3 の試しの切替が入でも、入口の文は同じ`, !!kiki3 && kiki3 === kiki, String(kiki3));
     await page.evaluate(() => localStorage.removeItem('mh_monsuc_dbg_kiki_v1'));
     await openRoom(page, 'mua');
     await openPlay(page);

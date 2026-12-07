@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: ddc8e78669b12e03
+// source-sha256: 40e62f4707c29b6c
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -9162,6 +9162,7 @@ const Audio_ = (() => {
     "audio/se-xmas-door-slam-far.mp3": "8fa2274b94ed",
     "audio/se-xmas-fall-heavy.mp3": "12b9e9b365ad",
     "audio/se-xmas-glass-break.mp3": "0ed694ed6846",
+    "audio/se-xmas-glass-shatter.mp3": "d134f2d454c6",
     "audio/se-xmas-gust.mp3": "35524a0cb585",
     "audio/se-xmas-heartbeat-slow.mp3": "3c94c9fc8353",
     "audio/se-xmas-knock-heavy-1.mp3": "a1a1915c80f5",
