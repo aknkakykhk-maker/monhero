@@ -237,7 +237,7 @@ const runOnce = async (playwright, on, variant = '') => {
   if (args.includes('--peak')) {
     for (let n = 0; n < 3; n++) {
       const sel = on ? '[data-btfx]' : '[data-battle-fx-renew],.spm__flash,[data-skill-fx]';
-      const hit = await page.waitForSelector(sel, { timeout: 30000 }).then(() => true).catch(() => false);
+      const hit = await page.locator(sel).first().waitFor({ timeout: 30000 }).then(() => true).catch(() => false);
       if (!hit) break;
       await page.waitForTimeout(on ? 60 : 200);
       rows.push({ label: `技の瞬間${n + 1}`, ...(await infraDump(browser)) });

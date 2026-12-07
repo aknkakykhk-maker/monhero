@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: a165dcc18e0c09bc
+// generated-sha256: fbf40eef9238f4b7
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -31525,8 +31525,12 @@ scheduleTick();};
   // 曲の再生位置とノーツの一覧を外から読めるようにするだけで、ゲームの動きは何も変わらない
   // (押すのはボットの側で、ふつうの指と同じ pointerdown を演奏エリアへ送る)。
   // 26-supabase.jsx の window.__mhTestHooks と同じ置き場所を使う
+  // ★出るときは、置いた読み取り口を全部外す(2026-12-08 r1207-008 ビート部)。rhythmTickCounts だけ外し忘れていて、
+  //   window からこの関数 → glowNodesRef → 演奏画面の部品(約440個と canvas)が、HOME へ戻っても持たれ続けていた。
+  //   自分が置いた物のときだけ外す(次の演奏画面が先に置き直していたら触らない)
   useEffect(()=>{
-    try{if(typeof window!=='undefined')window.__mhTestHooks={...(window.__mhTestHooks||{}),
+    let mine=null;
+    try{if(typeof window!=='undefined'){mine={
       // 演奏前の準備の結果(読むだけ・bot の前後比べ用): したか・かかった時間・READY の前に待った時間
       rhythmPrepare:()=>{const p=prepareRef.current;return {on:prepareOn,ms:p?p.ms:null,waitMs:p?p.waitMs:null,done:p?!!p.done:null};},
       rhythmSongMs:()=>{const run=runRef.current;return run&&!run.finished&&!run.paused?Number(run.audio.songTimeMs())||0:null;},
@@ -31535,8 +31539,10 @@ scheduleTick();};
       rhythmNoteResults:()=>{const run=runRef.current;return run?run.notes.map(note=>({index:note.index,done:!!note.done,judgment:note._rhythmFinalJudgment??null,deltaMs:Number.isFinite(note._rhythmDeltaMs)?note._rhythmDeltaMs:null,holdJudgment:note.holdJudgment??null,holdDeltaMs:Number.isFinite(note.holdDeltaMs)?note.holdDeltaMs:null,endTimeMs:Number.isFinite(note.endTimeMs)?note.endTimeMs:null,releaseTargetMs:Number.isFinite(note._rhythmReleaseTargetMs)?note._rhythmReleaseTargetMs:null,endFlick:note.endFlick===true,releaseDone:note._rhythmReleaseDone===true,releaseJudgment:note._rhythmReleaseJudgment??null,releaseDeltaMs:Number.isFinite(note._rhythmReleaseDeltaMs)?note._rhythmReleaseDeltaMs:null})):null;},
       rhythmTickCounts:()=>{const run=runRef.current;return run?{rules:!!run.tickRules,just:run.tickJust||0,miss:run.tickMiss||0,total:run.tickTotal??rhythmComboTickTotal(run.notes),combo:run.combo,maxCombo:run.maxCombo,score:run.score}:null;},
       rhythmNotes:()=>{const run=runRef.current;return run?run.notes.map(note=>({index:note.index,type:note.type,ticks:Number(note._rhythmTicks)||0,timeMs:note.timeMs,skyHeight:rhythmNoteSkyHeight(note),endTimeMs:note.endTimeMs,lane:note.lane,subLane:note.subLane,subLaneWidth:note.subLaneWidth,slidePoints:Array.isArray(note.slidePoints)?note.slidePoints.map(pt=>({timeMs:pt.timeMs,lane:pt.lane})):null,done:!!note.done})):null;},
-    };}catch(_){}
-    return()=>{try{if(window.__mhTestHooks){delete window.__mhTestHooks.rhythmSongMs;delete window.__mhTestHooks.rhythmPrepare;delete window.__mhTestHooks.rhythmNotes;delete window.__mhTestHooks.rhythmNoteResults;}}catch(_){}};
+    };window.__mhTestHooks={...(window.__mhTestHooks||{}),...mine};}}catch(_){}
+    return()=>{try{const hooks=window.__mhTestHooks;if(hooks&&mine)for(const key of Object.keys(mine))if(hooks[key]===mine[key])delete hooks[key];}catch(_){}
+      // 指の光の部品の覚えも手放す(data/rhythm-mode.js の RHYTHM_TOUCH_SPAN_RUNTIME。上の読み取り口と同じく演奏画面を持ち続けていた)
+      try{if(typeof RHYTHM_TOUCH_SPAN_RUNTIME!=='undefined'&&RHYTHM_TOUCH_SPAN_RUNTIME.releaseScreen)RHYTHM_TOUCH_SPAN_RUNTIME.releaseScreen();}catch(_){}};
   },[]);
   // 自動の手には譜面のノーツそのものを渡す(2026-11-23 r1119-145)。読み取り口 rhythmNotes の控えには払う向き(flickDir)・終点フリック・
   // スライドの点の空中の高さが無く、左右のフリック(ダブルフリック)を上へ払い、空中スライドを地上で押して MISS になっていた(音も鳴らなかった)

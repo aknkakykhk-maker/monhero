@@ -4969,6 +4969,9 @@ const RHYTHM_TOUCH_SPAN_RUNTIME=(()=>{
     }
   };
   const clear=()=>{touchStates.clear();physicalTargetTimes.clear();applyTouchSpanGlow();};
+  // 演奏画面を出るときに呼ぶ(2026-12-08 r1207-008 ビート部)。覚えた光の部品(glowNodes)が、HOME へ戻っても
+  // 前の演奏画面を丸ごと(約440個と canvas)持ち続けていた。手放して、次の演奏画面で引き直す
+  const releaseScreen=()=>{touchStates.clear();physicalTargetTimes.clear();glowNodes=null;};
   // 1回の物理接触から出す接触幅用の疑似TAPは、中心入力が取ったノーツと同じ時刻だけを補う。
   // 中心に対象が無い場合は最初の疑似TAPが時刻を決め、同じ接触の残りもそこへ束ねる。
   // これで同時押し・幅広ノーツは維持しつつ、88ms先など別時刻のTAPを先食いしない。
@@ -5058,7 +5061,7 @@ const RHYTHM_TOUCH_SPAN_RUNTIME=(()=>{
     document.addEventListener('touchcancel',finish,{capture:true,passive:true});
     document.addEventListener('click',event=>{if(event.target?.closest?.('[data-rhythm-pause],[data-rhythm-pause-menu] button'))clear();},true);
   }
-  return {contactsForTouch,isSyntheticTapKey:key=>syntheticTapKeys.has(String(key)),recordPhysicalTarget,syntheticTargetTime,claimSyntheticTarget,clear,_touchStates:touchStates,_syntheticTapKeys:syntheticTapKeys,_syntheticTapSources:syntheticTapSources,_physicalTargetTimes:physicalTargetTimes,_stabilizedMoveTouch:stabilizedMoveTouch,_radiusExpansionAccepted:radiusExpansionAccepted};
+  return {contactsForTouch,isSyntheticTapKey:key=>syntheticTapKeys.has(String(key)),recordPhysicalTarget,syntheticTargetTime,claimSyntheticTarget,clear,releaseScreen,_touchStates:touchStates,_syntheticTapKeys:syntheticTapKeys,_syntheticTapSources:syntheticTapSources,_physicalTargetTimes:physicalTargetTimes,_stabilizedMoveTouch:stabilizedMoveTouch,_radiusExpansionAccepted:radiusExpansionAccepted};
 })();
 
 // 入力候補は判定時刻±RHYTHM_INPUT_MATCH_WINDOW_ms(=いちばん外側の判定窓)だけ見ればよい。以前は1入力ごとに全ノーツを
