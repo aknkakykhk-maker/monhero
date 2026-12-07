@@ -529,12 +529,44 @@ const eventReplayReleased = (event) => !event?.releaseFlag || EVENT_REPLAY_RELEA
 // 期間が終わったイベントのお話は、見ていなくても回想から誰でも読める(台帳 r1206-031 追記2・社長「終わったら誰でも」)。
 //   期間中は今までどおり、見た人だけ。ここで足すのは「読める」だけで、見た印(保存)は書き換えない・報酬もない・「見たお話 n/m」の数え方も変えない
 //   終わりの時刻は data/rhythm-event.js の各イベントの endAt と同じ(ジャック 11/1 4:00・クリスマス 12/31 4:00・交響祭 9/21 4:00・ゲリラ杯 9/14 5:00)
-const EVENT_REPLAY_END_AT = [
-  [/^raid_jack_/, '2026-11-01T04:00:00+09:00'],
-  [/^(xmas_story_|raid_xmas_)/, '2026-12-31T04:00:00+09:00'],
-  [/^symphony_2026_09_17/, '2026-09-21T04:00:00+09:00'],
-  [/^monbeat_cup_2026_09/, '2026-09-14T05:00:00+09:00'],
-];
+// ★期間の決まったイベントのお話の「終わり」は、下の EVENT_STORY_PERIODS の1か所にまとめる(台帳 r1206-031 追記・社長 12/7「古いイベントなんだからどことか関係なくない？」)。
+//   story … そのイベントのお話の id(EVENT_REPLAYS・mh_rhythm_event_story_v1 の id)/ endAt … 終わりの時刻(data/rhythm-event.js・35-raid-*.jsx の endAt と同じ)
+//   closing … 終わったあとに流すために作ったお話(閉幕・終章)。終わってから2週間(報酬の受取期限と同じ幅)だけ自動で流す
+//   replayAll … 終わったら回想から誰でも読める(追記2)。書いていないイベントは今までどおり見た人だけ
+//   食い違いは tools/battle/ended-event-check.js が見る
+const EVENT_STORY_CLOSING_GRACE_MS = 14 * 24 * 60 * 60 * 1000;
+const EVENT_STORY_PERIODS = Object.freeze([
+  Object.freeze({ id:'halloween_night_2026', name:'ハロウィン・ナイト／カボチャの大王ジャック', story:/^(halloween_night_2026_|raid_jack_)/, endAt:'2026-11-01T04:00:00+09:00',
+    closing:Object.freeze(['raid_jack_ending_cleared', 'raid_jack_ending_notcleared']), replayAll:true }),
+  Object.freeze({ id:'xmas_2026', name:'聖夜の名探偵', story:/^(xmas_story_|raid_xmas_)/, endAt:'2026-12-31T04:00:00+09:00',
+    closing:Object.freeze(['raid_xmas_ending_cleared', 'raid_xmas_ending_notcleared']), replayAll:true }),
+  Object.freeze({ id:'symphony_2026_09_17', name:'異世界交響祭', story:/^symphony_2026_09_17/, endAt:'2026-09-21T04:00:00+09:00',
+    closing:Object.freeze(['symphony_2026_09_17_thanks']), replayAll:true }),
+  Object.freeze({ id:'weekend_2026_09_11', name:'モンヒロビート杯', story:/^monbeat_cup_2026_09/, endAt:'2026-09-14T05:00:00+09:00',
+    closing:Object.freeze(['monbeat_cup_2026_09_thanks']), replayAll:true }),
+  Object.freeze({ id:'pandora_wings_2026_11_02', name:'鍵の向こう側へ', story:/^pandora_wings_2026_/, endAt:'2026-11-09T04:00:00+09:00',
+    closing:Object.freeze(['pandora_wings_2026_ep8']) }),
+  Object.freeze({ id:'flower3_2026_11_23', name:'咲かせて！ハナウタ・ノート', story:/^flower3_2026_/, endAt:'2026-11-30T00:00:00+09:00',
+    closing:Object.freeze(['flower3_2026_ep8']) }),
+]);
+const eventStoryPeriodOf = (id) => {
+  const s = String(id || '');
+  return EVENT_STORY_PERIODS.find(p => p.story.test(s)) || null;
+};
+// このお話を、いま HOME などで**自動で**流してよいか(回想から自分で読むのは別・eventReplayEnded)。
+//   期間の決まったイベントのお話は、終わったら流さない(見た人・参加した人でも同じ。見た印は読むだけ)。閉幕・終章だけは終わってから2週間。
+//   イベントに属さないお話は true(ほかの条件で決める)。見るたびに数え直す(CLAUDE.md ⑥-4)
+const eventStoryAutoPlayOpen = (id, now = Date.now()) => {
+  try {
+    const period = eventStoryPeriodOf(id);
+    if (!period) return true;
+    const end = Date.parse(period.endAt);
+    if (!Number.isFinite(end) || !Number.isFinite(now)) return false;
+    if (now < end) return true;
+    return period.closing.includes(String(id)) && now < end + EVENT_STORY_CLOSING_GRACE_MS;
+  } catch (e) { return false; }
+};
+const EVENT_REPLAY_END_AT = EVENT_STORY_PERIODS.filter(p => p.replayAll).map(p => [p.story, p.endAt]);
 const eventReplayEnded = (event, now = Date.now()) => {
   try {
     const id = String(event?.id || '');

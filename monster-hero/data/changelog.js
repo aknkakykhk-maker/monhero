@@ -35,6 +35,14 @@
 // 迷ったら「公開初日に遊ぶ人がこれを読んで意味が分かるか」で決める。
 const CHANGELOG = [
   {
+    date: "2026-12-07 22:35", type:'fix', group:'other', title:'終わったイベントのお話や案内が出なくなりました', status:'new',
+    items:[
+      'ハロウィン・ナイトやカボチャの大王ジャックなど、終わったイベントのお話が、HOMEで流れることがありました。終わったイベントのお話は、流れなくなりました。',
+      '終わったイベントのお話は、これまでどおりイベント回想から読めます。',
+      '終わったハロウィン・ナイトのことを話す助手の案内やヘルプの説明も、出なくなりました。',
+    ],
+  },
+  {
     date: "2026-12-07 21:56", seenAliases:['update-rtn2kb','update-a5j486','update-1x2yb60','update-1lale7a','update-1tftf6e'], type:'update', group:'battle', title:'バトルの技の演出と音を新しくし、画面を見やすく軽くしました', idTitle:'バトルの技の演出と音を新しくし、画面を見やすくしました', status:'new', helpId:'tactics-battle',
     items:[
       '■画面を軽く',
@@ -11191,7 +11199,7 @@ const CHANGELOG = [
     // 土台は #2090。最初の服がハロウィン・ナイトの衣装(3着)。ここから着替えがプレイヤーに見えるので更新履歴とヘルプに載せる
     date: "2026-10-04 08:00", type:'market', group:'rhythm', title:'助手の着替えができるようになりました（最初の服はハロウィンの衣装）', status:'new',
     visibleFrom:'2026-10-04T08:00:00+09:00',
-    assistantNotice: { id:'update_notice_assistant_costume_v1', type:'market', notifyFrom:'2026-10-04T08:00:00+09:00', destination:'PROFILE', buttonLabel:'プロフィールを見る' },
+    assistantNotice: { id:'update_notice_assistant_costume_v1', type:'market', notifyFrom:'2026-10-04T08:00:00+09:00', notifyUntil:'2026-11-01T04:00:00+09:00', destination:'PROFILE', buttonLabel:'プロフィールを見る' },
     items:[
       'プロフィールに「着替え」を追加しました。持っている服を選ぶと、助手の吹き出しの顔と立ち絵が、その服に変わります。',
       '最初の服は、ハロウィン・ナイトの衣装です。みゅあは魔女、ききはうさ耳のパーカー、ももは小悪魔のコスプレです。',
