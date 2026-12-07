@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: b6b8363183a173cf
+// source-sha256: 85e9ea03266db713
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -9702,6 +9702,7 @@ const Audio_ = (() => {
     try {
       let buffer = null,
         longEntry = longSongBytes.get(track.src) || null;
+      if (!longEntry && !buffers.has(track.src) && !loadingBuffers.has(track.src)) releaseIdleSongBuffers();
       if (!longEntry) {
         try {
           buffer = await loadBuffer(track.src);
@@ -10380,6 +10381,7 @@ const Audio_ = (() => {
           long = await openLongSong(dctx, e.longEntry);
         }
       } else {
+        releaseIdleSongBuffers();
         const entry = await fetchSongBytes(track.src);
         dctx = getAudioCtx();
         if (!dctx) return null;
@@ -53328,80 +53330,85 @@ const RhythmTapTest = ({
     scheduleTick();
   };
   useEffect(() => {
+    let mine = null;
     try {
-      if (typeof window !== 'undefined') window.__mhTestHooks = {
-        ...(window.__mhTestHooks || {}),
-        rhythmPrepare: () => {
-          const p = prepareRef.current;
-          return {
-            on: prepareOn,
-            ms: p ? p.ms : null,
-            waitMs: p ? p.waitMs : null,
-            done: p ? !!p.done : null
-          };
-        },
-        rhythmSongMs: () => {
-          const run = runRef.current;
-          return run && !run.finished && !run.paused ? Number(run.audio.songTimeMs()) || 0 : null;
-        },
-        rhythmNoteResults: () => {
-          const run = runRef.current;
-          return run ? run.notes.map(note => ({
-            index: note.index,
-            done: !!note.done,
-            judgment: note._rhythmFinalJudgment ?? null,
-            deltaMs: Number.isFinite(note._rhythmDeltaMs) ? note._rhythmDeltaMs : null,
-            holdJudgment: note.holdJudgment ?? null,
-            holdDeltaMs: Number.isFinite(note.holdDeltaMs) ? note.holdDeltaMs : null,
-            endTimeMs: Number.isFinite(note.endTimeMs) ? note.endTimeMs : null,
-            releaseTargetMs: Number.isFinite(note._rhythmReleaseTargetMs) ? note._rhythmReleaseTargetMs : null,
-            endFlick: note.endFlick === true,
-            releaseDone: note._rhythmReleaseDone === true,
-            releaseJudgment: note._rhythmReleaseJudgment ?? null,
-            releaseDeltaMs: Number.isFinite(note._rhythmReleaseDeltaMs) ? note._rhythmReleaseDeltaMs : null
-          })) : null;
-        },
-        rhythmTickCounts: () => {
-          const run = runRef.current;
-          return run ? {
-            rules: !!run.tickRules,
-            just: run.tickJust || 0,
-            miss: run.tickMiss || 0,
-            total: run.tickTotal ?? rhythmComboTickTotal(run.notes),
-            combo: run.combo,
-            maxCombo: run.maxCombo,
-            score: run.score
-          } : null;
-        },
-        rhythmNotes: () => {
-          const run = runRef.current;
-          return run ? run.notes.map(note => ({
-            index: note.index,
-            type: note.type,
-            ticks: Number(note._rhythmTicks) || 0,
-            timeMs: note.timeMs,
-            skyHeight: rhythmNoteSkyHeight(note),
-            endTimeMs: note.endTimeMs,
-            lane: note.lane,
-            subLane: note.subLane,
-            subLaneWidth: note.subLaneWidth,
-            slidePoints: Array.isArray(note.slidePoints) ? note.slidePoints.map(pt => ({
-              timeMs: pt.timeMs,
-              lane: pt.lane
-            })) : null,
-            done: !!note.done
-          })) : null;
-        }
-      };
+      if (typeof window !== 'undefined') {
+        mine = {
+          rhythmPrepare: () => {
+            const p = prepareRef.current;
+            return {
+              on: prepareOn,
+              ms: p ? p.ms : null,
+              waitMs: p ? p.waitMs : null,
+              done: p ? !!p.done : null
+            };
+          },
+          rhythmSongMs: () => {
+            const run = runRef.current;
+            return run && !run.finished && !run.paused ? Number(run.audio.songTimeMs()) || 0 : null;
+          },
+          rhythmNoteResults: () => {
+            const run = runRef.current;
+            return run ? run.notes.map(note => ({
+              index: note.index,
+              done: !!note.done,
+              judgment: note._rhythmFinalJudgment ?? null,
+              deltaMs: Number.isFinite(note._rhythmDeltaMs) ? note._rhythmDeltaMs : null,
+              holdJudgment: note.holdJudgment ?? null,
+              holdDeltaMs: Number.isFinite(note.holdDeltaMs) ? note.holdDeltaMs : null,
+              endTimeMs: Number.isFinite(note.endTimeMs) ? note.endTimeMs : null,
+              releaseTargetMs: Number.isFinite(note._rhythmReleaseTargetMs) ? note._rhythmReleaseTargetMs : null,
+              endFlick: note.endFlick === true,
+              releaseDone: note._rhythmReleaseDone === true,
+              releaseJudgment: note._rhythmReleaseJudgment ?? null,
+              releaseDeltaMs: Number.isFinite(note._rhythmReleaseDeltaMs) ? note._rhythmReleaseDeltaMs : null
+            })) : null;
+          },
+          rhythmTickCounts: () => {
+            const run = runRef.current;
+            return run ? {
+              rules: !!run.tickRules,
+              just: run.tickJust || 0,
+              miss: run.tickMiss || 0,
+              total: run.tickTotal ?? rhythmComboTickTotal(run.notes),
+              combo: run.combo,
+              maxCombo: run.maxCombo,
+              score: run.score
+            } : null;
+          },
+          rhythmNotes: () => {
+            const run = runRef.current;
+            return run ? run.notes.map(note => ({
+              index: note.index,
+              type: note.type,
+              ticks: Number(note._rhythmTicks) || 0,
+              timeMs: note.timeMs,
+              skyHeight: rhythmNoteSkyHeight(note),
+              endTimeMs: note.endTimeMs,
+              lane: note.lane,
+              subLane: note.subLane,
+              subLaneWidth: note.subLaneWidth,
+              slidePoints: Array.isArray(note.slidePoints) ? note.slidePoints.map(pt => ({
+                timeMs: pt.timeMs,
+                lane: pt.lane
+              })) : null,
+              done: !!note.done
+            })) : null;
+          }
+        };
+        window.__mhTestHooks = {
+          ...(window.__mhTestHooks || {}),
+          ...mine
+        };
+      }
     } catch (_) {}
     return () => {
       try {
-        if (window.__mhTestHooks) {
-          delete window.__mhTestHooks.rhythmSongMs;
-          delete window.__mhTestHooks.rhythmPrepare;
-          delete window.__mhTestHooks.rhythmNotes;
-          delete window.__mhTestHooks.rhythmNoteResults;
-        }
+        const hooks = window.__mhTestHooks;
+        if (hooks && mine) for (const key of Object.keys(mine)) if (hooks[key] === mine[key]) delete hooks[key];
+      } catch (_) {}
+      try {
+        if (typeof RHYTHM_TOUCH_SPAN_RUNTIME !== 'undefined' && RHYTHM_TOUCH_SPAN_RUNTIME.releaseScreen) RHYTHM_TOUCH_SPAN_RUNTIME.releaseScreen();
       } catch (_) {}
     };
   }, []);

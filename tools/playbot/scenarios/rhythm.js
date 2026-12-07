@@ -214,16 +214,23 @@ function installPlayer({ sigma, missRate, seed, human = true, persona = '', inpu
   // (real は上で作る)
   // ゲームが付けた判定(holdJudgment・_rhythmFinalJudgment)は、ゲームの中のノーツ本体にしか無い(rhythmNotes は写しを返す)。
   // 絵を描くときに渡されるノーツ本体を、番号(index)で控えておく。読むだけで、ゲームの判定には触れない(tools/mode/rhythm-robot-play.js と同じ控え方)
+  // ★演奏が終わったら(演奏エリアが消えたら)、下の見張りのタイマーと drawNote の控えを外す(2026-12-08 ビート部)。
+  //   外さないと、曲を続けて流す測定で、曲ごとにタイマーと控えが重なり、前の演奏画面(演奏エリアとノーツ)を持ち続ける。
+  //   「1曲ごとに DOM が約370ずつ増える」と見えたのはこれだった(ゲームの側ではない)
+  let undoDraw = null, watchTimer = null;
+  const unhook = () => { if (watchTimer) { clearInterval(watchTimer); watchTimer = null; } if (undoDraw) { try { undoDraw(); } catch { /* 外せなくても続ける */ } undoDraw = null; } };
   try {
     const renderer = typeof RHYTHM_CANVAS_RENDERER !== 'undefined' ? RHYTHM_CANVAS_RENDERER : null;
     if (renderer && typeof renderer.drawNote === 'function') {
-      const draw = renderer.drawNote.bind(renderer);
-      renderer.drawNote = (note, geo, opts) => { if (note && Number.isFinite(note.index) && !real.has(note.index)) real.set(note.index, note); return draw(note, geo, opts); };
+      const before = renderer.drawNote, draw = before.bind(renderer);
+      const mine = (note, geo, opts) => { if (note && Number.isFinite(note.index) && !real.has(note.index)) real.set(note.index, note); return draw(note, geo, opts); };
+      renderer.drawNote = mine;
+      undoDraw = () => { if (renderer.drawNote === mine) renderer.drawNote = before; };
     }
   } catch { /* 控えられなければ、見張りは働かない(演奏はできる) */ }
   stats.watching = 0;
   // ノーツの種類ごとの数とMISS(ボットが押したかどうかによらず、ゲームが付けた最終の判定で数える)。どの種類で取りこぼしているかを見るため
-  setInterval(() => {
+  watchTimer = setInterval(() => {
     stats.watching = real.size;
     const by = {};
     real.forEach((g) => {
@@ -236,7 +243,7 @@ function installPlayer({ sigma, missRate, seed, human = true, persona = '', inpu
   }, 1000);
   const tick = () => {
     const now = hooks.rhythmSongMs ? hooks.rhythmSongMs() : null;
-    if (now === null) { if (!document.querySelector('[data-rhythm-play-area]')) { stats.done = true; return; } requestAnimationFrame(tick); return; }
+    if (now === null) { if (!document.querySelector('[data-rhythm-play-area]')) { stats.done = true; unhook(); return; } requestAnimationFrame(tick); return; }
     if (lastTickNow !== null && now - lastTickNow >= BOT_STALL_MS) { stallTimes.push(now); diag.botStalls = (diag.botStalls || 0) + 1; }
     lastTickNow = now;
     while (i < plan.length && plan[i].at <= now) {
