@@ -79,6 +79,17 @@ const ok = (cond, msg) => { console.log(`${cond ? 'OK' : 'NG'}: ${msg}`); if (!c
       ok(!errors.length, `①② 実行時エラーなし${errors.length ? `(${errors[0].slice(0, 120)})` : ''}`);
       await ctx.close();
     }
+    // ⑥ バトル以外(モンヒロビート)の画面でも、いまの画面を書く(どの画面で落ちたか分かる)
+    {
+      const { ctx, page, errors, toHome } = await boot(null);
+      await toHome();
+      await page.getByRole('button', { name: /モンヒロビート/ }).first().dispatchEvent('click').catch(() => {});
+      await page.waitForTimeout(4000);
+      const w = await page.evaluate(() => JSON.parse(localStorage.getItem('mh_crash_watch_v1') || 'null'));
+      ok(w && /^RHYTHM/.test(w.screen) && w.open === true, `⑥ モンヒロビートの画面でも今の画面を書く(${w && w.screen})`);
+      ok(!errors.length, '⑥ 実行時エラーなし');
+      await ctx.close();
+    }
     // ③
     {
       const { ctx, page, errors, toHome } = await boot({ v: 1, open: false, screen: 'BATTLE', mode: 'raidJackA', since: now - 600000, beat: now - 60000 });
