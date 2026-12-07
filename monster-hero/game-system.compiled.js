@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: b16484eb26649530
+// source-sha256: e94da422e0ad6e8b
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -406,7 +406,7 @@ const normalizeBattleFxSettings = value => {
     autoLoad: v.autoLoad === 'ON' ? 'ON' : 'OFF',
     specialMovie: v.specialMovie === 'OFF' ? 'OFF' : 'ON',
     phaseBanner: v.phaseBanner === 'OFF' ? 'OFF' : 'ON',
-    waveIntro: v.waveIntro === 'OFF' ? 'OFF' : 'ON',
+    waveIntro: ['ON', 'BOSS', 'OFF'].includes(v.waveIntro) ? v.waveIntro : 'ON',
     defeatFx: v.defeatFx === 'OFF' ? 'OFF' : 'ON',
     resultFx: ['FULL', 'SHORT', 'OFF'].includes(v.resultFx) ? v.resultFx : 'FULL',
     countUp: v.countUp === 'OFF' ? 'OFF' : 'ON',
@@ -529,11 +529,15 @@ const BATTLE_FX_SETTING_ITEMS = Object.freeze([{
 }, {
   key: 'waveIntro',
   title: 'WAVEのはじまりの演出',
-  desc: 'バトルが始まるたびに、画面の真ん中へ「WAVE ○」と相手の名前を出します。最後のWAVEは「FINAL BOSS」です。操作は止まりません。',
+  desc: 'バトルが始まるたびに、画面の真ん中へ「WAVE ○」と相手の名前を出します。最後のWAVEは「FINAL BOSS」です。「ボスだけ」にすると最後のWAVEだけ出します。操作は止まりません。',
   options: [{
     id: 'ON',
     label: '出す',
     note: 'WAVEと相手を見せる'
+  }, {
+    id: 'BOSS',
+    label: 'ボスだけ',
+    note: '最後のWAVEだけ'
   }, {
     id: 'OFF',
     label: '出さない',
@@ -99365,6 +99369,8 @@ function BattleScreen({
   aiCopyHitting = false,
   tacticsExIntroVisible,
   dismissTacticsExIntro,
+  tacticsExTapHintOn = false,
+  markTacticsExTapHintSeen = null,
   tacticsPandoraForms,
   trickStartView,
   kyubiOrihimeStackMarks,
@@ -99689,6 +99695,20 @@ function BattleScreen({
   const [unitDetail, setUnitDetail] = useState(null);
   const exPanel = exPanelSlot != null && tacticsExInfo ? tacticsExInfo(exPanelSlot) : null;
   const tacticsNewLayout = Array.isArray(tacticsUnits) && normalizeBattleScreenStyle(battleScreenStyle) === 'TACTICS_NEW';
+  const [exTapHint, setExTapHint] = useState(null);
+  const exTapCandidate = tacticsNewLayout && tacticsExTapHintOn && !isBusy && !autoBattle && typeof tacticsExInfo === 'function' ? [0, 1, 2, 3].find(i => {
+    const x = slots[i] ? tacticsExInfo(i) : null;
+    return !!(x && x.check && x.check.ok);
+  }) : undefined;
+  useEffect(() => {
+    if (exTapCandidate === undefined || exTapHint) return;
+    setExTapHint({
+      slot: exTapCandidate,
+      turn: turnCount
+    });
+    if (typeof markTacticsExTapHintSeen === 'function') markTacticsExTapHintSeen();
+  }, [exTapCandidate]);
+  const exTapHintSlot = exTapHint && exTapHint.turn === turnCount && !isBusy ? exTapHint.slot : null;
   const [copyHandOpen, setCopyHandOpen] = useState(false);
   const [copyGhost, setCopyGhost] = useState(null);
   const copyPrevRef = useRef(null);
@@ -102515,7 +102535,10 @@ function BattleScreen({
     }, "⚠"))), tacticsNewLayout && React.createElement("i", {
       "aria-hidden": "true",
       "data-slot-ring": true
-    }), React.createElement("div", {
+    }), exTapHintSlot === i && React.createElement("span", {
+      "data-tactics-ex-tap-hint": i,
+      className: "pointer-events-none absolute left-1 right-1 top-[21px] z-[66] rounded-lg border border-fuchsia-300 bg-fuchsia-950/95 px-1 py-0.5 text-center text-[11px] font-black leading-tight text-fuchsia-100 shadow-[0_2px_8px_rgba(0,0,0,.7)]"
+    }, "枠をタップでEXスキル"), React.createElement("div", {
       "data-slot-head": tacticsNewLayout ? i : undefined,
       className: `${tacticsNewLayout ? 'col-span-2 row-start-1 h-[18px] justify-start gap-0.5 pr-1 backdrop-blur-sm' : 'h-[18px] justify-center'} shrink-0 flex items-center px-1 border-b z-20 ${isHeroSlotMon(s) ? 'bg-amber-400/10 border-amber-200/20' : 'bg-white/[.025] border-white/[.055]'}`
     }, tacticsNewLayout && React.createElement("span", {
@@ -102542,7 +102565,7 @@ function BattleScreen({
     }, slotExInfo && React.createElement("span", {
       "data-tactics-ex-mark": i,
       "data-tactics-ex-state": slotExInfo.badge.text,
-      className: `max-w-[84px] truncate rounded px-1 py-0.5 text-[10px] [@media(orientation:landscape)_and_(max-height:520px)]:px-0.5 [@media(orientation:landscape)_and_(max-height:520px)]:text-[9px] font-black leading-none ${slotExInfo.badge.active ? 'bg-fuchsia-600 text-white ring-1 ring-fuchsia-200' : 'bg-black/70 text-fuchsia-200 ring-1 ring-fuchsia-400/60'}`
+      className: `max-w-[84px] truncate rounded px-1 py-0.5 text-[11px] [@media(orientation:landscape)_and_(max-height:520px)]:px-0.5 [@media(orientation:landscape)_and_(max-height:520px)]:text-[9px] font-black leading-none ${slotExInfo.badge.active ? 'bg-fuchsia-600 text-white ring-1 ring-fuchsia-200' : 'bg-black/70 text-fuchsia-200 ring-1 ring-fuchsia-400/60'}`
     }, "EX", slotExInfo.badge.text !== 'EX' ? ` ${String(slotExInfo.badge.text).replace(/あと(\d+)ターン/, 'あと$1')}` : slotExInfo.badge.uses != null ? `×${slotExInfo.badge.uses}` : ''))), (() => {
       const uOptions = getAvailableUniquesForSlot(s, ownedUniques, i);
       if (uOptions.length < 2) return null;
@@ -337824,6 +337847,12 @@ function MonsterHeroGame() {
     setTacticsExIntroSeen(true);
     storeSet(TACTICS_EX_INTRO_KEY, true, false);
   };
+  const TACTICS_EX_TAP_HINT_KEY = 'mh_tactics_ex_tap_hint_seen_v1';
+  const [tacticsExTapHintSeen, setTacticsExTapHintSeen] = useState(true);
+  const markTacticsExTapHintSeen = () => {
+    setTacticsExTapHintSeen(true);
+    storeSet(TACTICS_EX_TAP_HINT_KEY, true, false);
+  };
   const RHYTHM_EVENT_NOTICE_KEY = 'mh_rhythm_event_notice_v1';
   const [rhythmEventNoticeSeen, setRhythmEventNoticeSeen] = useState(null);
   const rhythmEventReleased = RELEASE_FLAGS.rhythmWeeklyRanking === true;
@@ -339689,6 +339718,7 @@ function MonsterHeroGame() {
       setAutoEnhanceIntroSeen((await storeGet(AUTO_ENHANCE_INTRO_KEY, false, false)) === true);
       setOfferingIntroSeen((await storeGet(OFFERING_INTRO_KEY, false, false)) === true);
       setTacticsExIntroSeen((await storeGet(TACTICS_EX_INTRO_KEY, false, false)) === true);
+      setTacticsExTapHintSeen((await storeGet(TACTICS_EX_TAP_HINT_KEY, false, false)) === true);
       {
         const seenStories = normalizeRhythmEventRewardClaims(await storeGet(RHYTHM_EVENT_STORY_KEY, [], false));
         rhythmEventStorySeenRef.current = seenStories;
@@ -368267,6 +368297,8 @@ function MonsterHeroGame() {
       skipHamCounterFx: skipHamCounterFx,
       tacticsExIntroVisible: tacticsExIntroVisible,
       dismissTacticsExIntro: dismissTacticsExIntro,
+      tacticsExTapHintOn: RELEASE_FLAGS.tacticsExSkills === true && !tacticsExTapHintSeen && !tacticsExIntroVisible && isTacticsMode(runMode) && !battleTutorial,
+      markTacticsExTapHintSeen: markTacticsExTapHintSeen,
       tacticsPandoraForms: tacticsPandoraForms,
       trickStartView: trickStartView,
       kyubiOrihimeStackMarks: kyubiOrihimeStackMarks,
@@ -372231,7 +372263,7 @@ function MonsterHeroGame() {
       tier: enemy?.raidJackPumpkin ? 1 : Number(String(enemy?.raidJackTier || '').slice(1)) || 1,
       friendly: enemy?.raidJackPumpkin === true
     }) : React.createElement(WaveIntro, {
-      enabled: battleFxEffective.waveIntro !== 'OFF' && gameState === 'BATTLE' && !!enemy,
+      enabled: (battleFxEffective.waveIntro === 'ON' || battleFxEffective.waveIntro === 'BOSS' && wave >= 10) && gameState === 'BATTLE' && !!enemy,
       wave: wave,
       enemyName: enemy?.name,
       title: ''

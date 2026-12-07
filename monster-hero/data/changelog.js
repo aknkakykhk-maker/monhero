@@ -35,6 +35,13 @@
 // 迷ったら「公開初日に遊ぶ人がこれを読んで意味が分かるか」で決める。
 const CHANGELOG = [
   {
+    date: "2026-12-07 11:19", type:'update', group:'battle', title:'WAVEの演出を「ボスだけ」にできるようになりました', status:'new',
+    items:[
+      'バトル設定の「WAVEのはじまりの演出」に「ボスだけ」を足しました。ふだんのWAVEは出さず、最後のWAVEの「FINAL BOSS」だけ出します。',
+      'タクティクスバトルで、EXスキルが初めて使えるようになったとき、その距離枠に「枠をタップでEXスキル」と1回だけ出るようにしました。距離枠の「EX」の印も少し大きくしました。',
+    ],
+  },
+  {
     date: "2026-12-07 10:27", seenAliases:['update-1o4yx6h'], type:'update', group:'success', status:'new',
     title:'技の評価が細かくなり、試合の相手が逃げ続けなくなりました',
     items:[
