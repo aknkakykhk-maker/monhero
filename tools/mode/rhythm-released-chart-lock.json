@@ -645,7 +645,7 @@
   "coconatsu/hell": "ef4af8f23c93b73b",
   "sweet_trap/hell": "15229cce23529014",
   "sweet_trap_short/hell": "2a2d8160be958509",
-  "neji_wa_ippon/hell": "9653bc594203b536",
+  "neji_wa_ippon/hell": "ece4e411bebc50ff",
   "zenbu_hissatsuwaza/hell": "52af5d2cacf4545f",
   "megalovania_sans/hell": "b54acba215aae1da",
   "megalovania_smash/hell": "2ba3b2a5cd05b394"
@@ -1594,6 +1594,13 @@
     "neji_wa_ippon/hard",
     "neji_wa_ippon/expert",
     "neji_wa_ippon/master",
+    "neji_wa_ippon/hell"
+   ]
+  },
+  {
+   "at": "2026-12-07 13:49",
+   "reason": "新曲 ネジは1本 の HELL のスライドの始まりを0.5刻みへ 台帳「r1207-007 ビート部(新曲 ネジは1本」",
+   "changed": [
     "neji_wa_ippon/hell"
    ]
   }

@@ -581,7 +581,7 @@ const EVENT_REPLAY_GROUPS = Object.freeze([
   // ききが初めて作った曲のお話(2026-11-15 社長 r1115-102。新曲 Sparkling Pink Overture と一緒に出る)
   // あつとみゅあの歌のお話(2026-11-22 社長 r1119-076。新曲 Beyond the Same Sky と一緒に出る)
   // イッサ博士の歌のお話(2026-12-07 社長 r1207-007。新曲「ネジは1本」と一緒に出る)
-  { id:'issa_song', genre:'song', emoji:'🔩', label:'イッサ博士の歌', note:'時計塔の自動アンコール発表会のお話', color:'#e2e8f0' },
+  { id:'issa_song', genre:'song', label:'イッサ博士の歌', note:'時計塔の自動アンコール発表会のお話', color:'#e2e8f0' },
   { id:'wof_song', genre:'song', emoji:'🌌', label:'あつとみゅあの歌', note:'W.o.F のころの思い出の歌のお話', color:'#a78bfa' },
   // えるびんの歌のお話(2026-11-21 社長 r1119-079。新曲 Desert Crown と一緒に出る)
   { id:'erubin_song', genre:'song', emoji:'🏜️', label:'えるびんの歌', note:'えるびんが初めて作った曲のお話', color:'#d6b47a' },

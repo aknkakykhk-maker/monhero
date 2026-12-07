@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 2775634f2f4310ba
+// source-sha256: e1370b0ed33f4642
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -753,7 +753,6 @@ const EVENT_REPLAY_GROUPS = Object.freeze([{
 }, {
   id: 'issa_song',
   genre: 'song',
-  emoji: '🔩',
   label: 'イッサ博士の歌',
   note: '時計塔の自動アンコール発表会のお話',
   color: '#e2e8f0'
