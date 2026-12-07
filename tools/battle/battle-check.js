@@ -98,6 +98,9 @@ const check = (name, ok, detail = '') => { results.push({ name, ok }); console.l
         const dialog = document.querySelector('[role="dialog"]');
         if (dialog) {
           const inner = [...dialog.querySelectorAll('button')];
+          // ★ログインボーナスは「閉じる / ギフトを確認」の2択。最後のボタンを押すとギフトボックスへ移ってしまうので、閉じる側を先に探す
+          const closer = inner.find((x) => /^(閉じる|今は見ない|スキップ|分かった！?)$/.test((x.innerText || '').trim()));
+          if (closer) { closer.click(); return true; }
           if (inner.length) { inner[inner.length - 1].click(); return true; }
           dialog.click(); return true;
         }
@@ -120,7 +123,7 @@ const check = (name, ok, detail = '') => { results.push({ name, ok }); console.l
   // --- ランを開始して、近距離にマスモンを配置する ---
   // ★「召喚開始」でいきなり始まる作りは無くなり、
   //   HOME →「バトル」→ モード選択 → 難易度 → 勇者モン → 距離、の順になった
-  await clickText('^モンヒロバトル$'); await page.waitForTimeout(1600); await dismissOverlays();
+  await clickText('^モンヒロバトル( 挑戦)?$'); await page.waitForTimeout(1600); await dismissOverlays();
   // ★2026-09-20 にモード選択の1つ上へ「どのバトルで遊ぶか」の画面が増えた。
   //   HOME → 入口(クラシック) → モード選択 と1段ずつ降りる
   await page.evaluate(() => document.querySelector('[data-battle-system="systemClassic"]')?.click());

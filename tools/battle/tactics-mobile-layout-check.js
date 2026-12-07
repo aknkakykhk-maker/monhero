@@ -3,11 +3,13 @@
 //   node tools/battle/tactics-mobile-layout-check.js [--shots <フォルダ>]
 //
 // 場面: (a) 味方4体 + 手札5枚 + 敵の連撃の予告 / (b) 札を1枚選んだ直後 / (c) 助手の案内(EXの初回案内)が出ているあいだ
+//       (e) 札を置いて合計DMG の内訳を開いたところ / (d) 全員のガッツが少ない(使えない札に「ゴーレム ⚡35不足」の帯)
 //   WAVE 1 は勇者モン1体なので、開いたあとに画面の状態(React の state)だけを差し替えて4体・連撃の予告にする。ゲームのコードは変えない。
 // 測ること(どれか1つでも外れたら NG):
 //   ① 敵の絵(data-enemy-art-box)が舞台(data-battle-stage)の中に収まる(上下が切れない)
 //   ② 予告の帯(data-enemy-intent)が画面の中・1行。技名・狙い・数字が帯の外へ出ない。数字は省略されない
 //   ③ 4体の枠の名前・ライフ・ガッツが枠の中。下の段の2枠が、助手の吹き出しや他の物に隠れない
+//   ⑤ 手札の技名は帯の中で10px以上・2行まで(3行目は省略)。消費ガッツの丸札が読める大きさ(11px)
 //   ④ 手札の札と行動確定(data-battle-action)が画面の中。押せる物どうしが重ならない(ログ・ステータス・解析・強化の詳細・山札・緊急・AUTO・確定・札・案内の×。
 //      絵の札は見た目だけ拡大しているので札がからむ所は 8px まで見逃す)
 // 止め絵: --shots を付けると <フォルダ>/tactics-<幅>-<場面>.png に撮る
@@ -46,6 +48,26 @@ const stage4 = () => {
   unitsH.queue.dispatch(units);
   intentH.queue.dispatch({ ...intentH.memoizedState, type: 'ATTACK', variant: 'rush', hits: 3, notice: '3連撃', label: '連続はり手', targetSlot: 1 });
   return null;
+};
+
+// (d) 用: 全員のガッツを少なくして、使えない札の帯(「ゴーレム ⚡35不足」)を出す
+const lowGuts = () => {
+  const rootEl = document.getElementById('root');
+  const key = Object.keys(rootEl).find((k) => k.startsWith('__reactContainer'));
+  const seen = new Set(); const stack = [rootEl[key]];
+  while (stack.length) {
+    const f = stack.pop(); if (!f || seen.has(f)) continue; seen.add(f);
+    if (typeof f.type === 'function' && f.memoizedState) { let hk = f.memoizedState; let i = 0; while (hk && i < 3000) {
+      const v = hk.memoizedState;
+      if (hk.queue && hk.queue.dispatch && Array.isArray(v) && v.length === 4 && v[0] && 'maxGuts' in v[0] && 'hp' in v[0]) {
+        const next = v.map((u, k) => (u ? { ...u, guts: 4 + k * 3 } : u));
+        // 札が使えるかは参照(tacticsUnitsRef)の値で決まるので、同じ配列を指している参照も差し替える
+        let r = f.memoizedState; let j = 0; while (r && j < 3000) { const m = r.memoizedState; if (m && typeof m === 'object' && !Array.isArray(m) && Array.isArray(m.current) && m.current.length === 4 && m.current[0] && typeof m.current[0] === 'object' && 'maxGuts' in m.current[0]) m.current = next; r = r.next; j++; }
+        hk.queue.dispatch(next); return null; }
+      hk = hk.next; i++; } }
+    if (f.child) stack.push(f.child); if (f.sibling) stack.push(f.sibling);
+  }
+  return '味方の state が見つからない';
 };
 
 const measure = () => {
@@ -87,6 +109,13 @@ const measure = () => {
     const slack = (a.el.hasAttribute('data-hand-card') || b.el.hasAttribute('data-hand-card')) ? 8 : 2;
     if (ox > slack && oy > slack) bad(`押せる物が重なる: 「${a.name}」と「${b.name}」(${Math.round(ox)}×${Math.round(oy)}px)`);
   }
+  hand.forEach((el, i) => {
+    const nm = el.querySelector('[data-card-name-band]'); if (!nm) { bad(`札${i}の技名の帯が無い`); return; }
+    const fs = parseFloat(getComputedStyle(nm).fontSize); if (fs < 10) bad(`札${i}の技名が ${fs}px`);
+    if (nm.getBoundingClientRect().height > 12 * 2 * 1.15 + 4) bad(`札${i}の技名が3行以上`);
+    const gem = el.querySelector('[data-card-gem]'); if (gem && parseFloat(getComputedStyle(gem).fontSize) < 11) bad(`札${i}の消費ガッツが小さい`);
+  });
+  for (const b of document.querySelectorAll('[data-tactics-card-block]')) { if (vis(b) && parseFloat(getComputedStyle(b).fontSize) < 10) bad('使えない札の帯の字が 10px 未満'); }
   out.stageH = stage ? Math.round(R(stage).h) : 0; out.artH = art ? Math.round(R(art).h) : 0;
   return out;
 };
@@ -107,10 +136,29 @@ const measure = () => {
       const scenes = [];
       const intro = await page.locator('[data-tactics-ex-intro]').count();
       if (intro) scenes.push('c');
-      for (const sc of ['c', 'a', 'b']) {
+      for (const sc of ['c', 'a', 'b', 'e', 'd']) {
         if (sc === 'c' && !intro) { console.log(`--: ${w}×${h} (c) 助手の案内が出ていない(初回だけの案内)`); continue; }
         if (sc === 'a' && intro) { await page.locator('[aria-label="この案内を閉じる"]').first().click().catch(() => {}); await page.waitForTimeout(400); }
         if (sc === 'b') { await page.locator('[data-hand-card="0"]').click({ force: true }).catch(() => {}); await page.waitForTimeout(600); }
+        if (sc === 'e') {
+          // (b) で選んだ札を置ける枠へ置き、合計DMG を押して内訳を開く
+          // 攻撃の札を選び直す(手札は抽選なので、(b) の札が守りのこともある)
+          const firstAtk = await page.evaluate(() => /^(atk|range_atk|unique)$/.test(document.querySelector('[data-hand-card="0"]')?.getAttribute('data-card-type') || ''));
+          if (!firstAtk) {
+            await page.locator('[data-hand-card="0"]').click({ force: true }).catch(() => {}); await page.waitForTimeout(900);
+            await page.locator('[data-hand-card][data-card-usable="true"]:is([data-card-type="atk"],[data-card-type="range_atk"],[data-card-type="unique"])').first().click({ force: true }).catch(() => {}); await page.waitForTimeout(600);
+          }
+          await page.locator('[data-slot-assignable="true"]').first().click({ force: true }).catch(() => {}); await page.waitForTimeout(600);
+          await page.locator('[data-battle-total-toggle]').first().click({ force: true }).catch(() => {}); await page.waitForTimeout(400);
+          const rows = await page.evaluate(() => { const d = document.querySelector('[data-battle-total-detail]'); if (!d) return null; const r = d.getBoundingClientRect(); return { n: d.querySelectorAll('[data-battle-total-row]').length, inView: r.top >= 0 && r.left >= 0 && r.right <= innerWidth && r.bottom <= innerHeight }; });
+          check(`${w}×${h} (e) 合計DMG を押すと、置いた順の内訳が画面の中に開く`, !!rows && rows.n >= 1 && rows.inView, JSON.stringify(rows));
+        }
+        if (sc === 'd') {
+          await page.locator('[data-hand-card="0"]').click({ force: true }).catch(() => {}); await page.waitForTimeout(300);
+          const why2 = await page.evaluate(lowGuts); await page.waitForTimeout(600);
+          const bands = await page.evaluate(() => [...document.querySelectorAll('[data-tactics-card-block]')].map((el) => el.textContent.trim()));
+          check(`${w}×${h} (d) 使えない札に「だれが・あといくつ」の帯が出る`, !why2 && bands.some((t) => /⚡\d+不足|ダウン/.test(t)), why2 || bands.join(' / '));
+        }
         if (shotDir) await page.screenshot({ path: path.join(shotDir, `tactics-${w}-${sc}.png`) });
         const m = await page.evaluate(measure);
         check(`${w}×${h} (${sc}) 重なり・見切れなし(舞台${m.stageH}px・敵の絵${m.artH}px・予告「${m.intent || ''}」)`, m.problems.length === 0, m.problems.slice(0, 6).join(' / '));

@@ -64,6 +64,8 @@ const check = (name, ok, detail = '') => { console.log(`${ok ? 'OK' : 'NG'}: ${n
       localStorage.setItem('mh_battle_tutorial_guide_shown_v1', JSON.stringify(true));
       localStorage.setItem('mh_inherited_unique_level_compensation_v1', JSON.stringify(true));
       localStorage.setItem('mh_inherited_unique_level_compensation_pending_v1', JSON.stringify(false));
+      // 端末の識別子(ふつうの端末には最初からある)。無いと起動直後に何件もの処理が同時に作ろうとして取り合い、報酬の確認が取りやめになる
+      localStorage.setItem('mh_breeder_id_v1', JSON.stringify('rj-revoke-0001'));
       localStorage.setItem('mh_unlocked_monsters', JSON.stringify(['Mocchi', 'Mitarashi', 'Pixie', 'Mia', 'Pandora', 'Suezo']));
       // B(マスモン)用。1体目は攻撃力を大きく伸ばした個体(初級ジャックのライフ70,000を短いターンで削りきれる)
       localStorage.setItem('mh_masu_mons', JSON.stringify([
@@ -109,8 +111,9 @@ const check = (name, ok, detail = '') => { console.log(`${ok ? 'OK' : 'NG'}: ${n
     await page.getByRole('button', { name: 'TAP TO START' }).click({ timeout: 60000 });
     await page.getByRole('button', { name: 'トップ画面へ進む' }).click({ timeout: 30000 });
     await page.getByRole('button', { name: 'モンヒロバトル' }).waitFor({ timeout: 30000 });
-    for (let i = 0; i < 6; i++) {
-      const btn = page.getByRole('button', { name: /受け取る|閉じる|(?:始|はじ)める|OK/ }).first();
+    // お知らせは何枚も続く(ログインボーナス → 新曲などの更新のお知らせ …)。「ギフトを確認」は押さず(ギフトボックスへ移る)、閉じる側だけ押す
+    for (let i = 0; i < 14; i++) {
+      const btn = page.getByRole('button', { name: /^(受け取る|閉じる|あとで読む|今は見ない|スキップ|分かった！?|(?:始|はじ)める|OK)$/ }).first();
       if (await btn.count() === 0 || !(await btn.isVisible().catch(() => false))) break;
       await btn.dispatchEvent('click').catch(() => {});
       await page.waitForTimeout(250);

@@ -77,30 +77,37 @@ const serve = () => new Promise(resolve => {
     await page.waitForFunction(() => !!document.querySelector('main.mh-home-scene'), { timeout: 40000 });
     await dismiss();
     await page.evaluate(() => document.querySelector('.mh-home-player')?.click());
-    await page.waitForSelector('[data-profile-battle-records]', { timeout: 15000 });
+    await page.waitForSelector('[data-profile-top]', { timeout: 15000 });
     await dismiss();
     await page.waitForTimeout(500);
+    // 2026-12-06 束1: プロフィールは「トップ」「記録」「助手」「見た目」の別ページになった(扉 [data-profile-door] で開く・戻るは「プロフィールへ戻る」)
+    const goTop = async () => { await page.evaluate(() => { if (!document.querySelector('[data-profile-top]')) document.querySelector('button[aria-label="プロフィールへ戻る"]')?.click(); }); await page.waitForSelector('[data-profile-top]', { timeout: 5000 }); };
+    const goDoor = async (id) => { await goTop(); await page.evaluate((d) => document.querySelector(`[data-profile-door="${d}"]`)?.click(), id); await page.waitForSelector(`[data-profile-page="${id}"]`, { timeout: 5000 }); await page.waitForTimeout(300); };
 
-    // ① プロフィール
-    const layout = await page.evaluate(() => {
+    // ① プロフィール(トップ・記録・見た目の3ページ)
+    const snap = () => page.evaluate(() => {
       const q = (s) => document.querySelector(s);
       const pos = (s) => { const e = q(s); return e ? e.getBoundingClientRect().top : null; };
       const records = q('[data-profile-battle-records]');
       // 2026-10-29 案B: モードは1行ずつ(左端が全部そろう=1列)
       const modeLefts = records ? [...records.querySelectorAll('[data-profile-mode]')].map(b => Math.round(b.getBoundingClientRect().left)) : [];
-      const cols = modeLefts.length ? new Set(modeLefts).size : 0;
       return {
         card: !!q('[data-profile-card]'), tiles: [...document.querySelectorAll('[data-profile-settings] > button')].length,
         icon: !!q('[data-profile-tile=icon]'), frame: !!q('[data-profile-tile=frame]'), message: !!q('[data-profile-message]'), fav: !!q('[data-profile-favorite-masu]'),
-        stats: !!q('[data-profile-stats]'), links: !!q('[data-profile-links]'), friends: !!q('[data-profile-friends]'),
-        friendsTop: pos('[data-profile-friends]'), recordsTop: pos('[data-profile-battle-records]'), vh: window.innerHeight,
-        cols, overflowX: document.documentElement.scrollWidth > window.innerWidth + 1,
+        stats: !!q('[data-profile-stats]'), friends: !!q('[data-profile-friends]'), friendsTop: pos('[data-profile-friends]'), vh: window.innerHeight,
+        records: !!records, cols: modeLefts.length ? new Set(modeLefts).size : 0, overflowX: document.documentElement.scrollWidth > window.innerWidth + 1,
         frameText: (q('[data-profile-tile=frame]') || {}).textContent || '', playtime: !!q('[data-profile-playtime]'),
       };
     });
-    ok('プロフィールに名刺・設定タイル4つ・持ちもの・入口が並ぶ', layout.card && layout.tiles >= 4 && layout.icon && layout.frame && layout.message && layout.fav && layout.stats && layout.links, JSON.stringify(layout));
-    ok('フレンドの入口は、開いてすぐ見える位置(画面の中)で、バトル記録より前にある', layout.friends && layout.friendsTop < layout.vh && layout.friendsTop < layout.recordsTop, `${layout.friendsTop} / ${layout.recordsTop} / ${layout.vh}`);
-    ok('バトル記録はモードごとに1行ずつ並ぶ(2026-10-29 案B)', layout.cols === 1, `${layout.cols}列`);
+    const layoutTop = await snap();
+    await goDoor('looks');
+    const layoutLooks = await snap();
+    await goDoor('records');
+    const layoutRec = await snap();
+    const layout = { ...layoutTop, tiles: layoutLooks.tiles, icon: layoutLooks.icon, frame: layoutLooks.frame, frameText: layoutLooks.frameText, cols: layoutRec.cols, playtime: layoutRec.playtime, records: layoutRec.records, overflowX: layoutTop.overflowX || layoutLooks.overflowX || layoutRec.overflowX };
+    ok('プロフィールのトップに名刺・ひとこと・好きなモンスター・持ちもの・入口が並び、見た目のページに設定タイルが並ぶ', layout.card && layout.tiles >= 2 && layout.icon && layout.frame && layout.message && layout.fav && layout.stats, JSON.stringify(layout));
+    ok('フレンドの入口は、開いてすぐ見える位置(画面の中)にある', layout.friends && layout.friendsTop < layout.vh, `${layout.friendsTop} / ${layout.vh}`);
+    ok('バトル記録はモードごとに1行ずつ並ぶ(2026-10-29 案B)', layout.records && layout.cols === 1, `${layout.cols}列`);
     // 2026-10-05 から「フレーム」の見出しの下に名前だけを出す(「フレーム：」の重複をやめ、検査は data-profile-tile で探す)
     ok('フレームのタイルに、いまのフレーム名が出る', /フレーム/.test(layout.frameText) && /フレームなし/.test(layout.frameText), layout.frameText);
     ok('プレイ時間のくわしい記録(今日・遊んだ日・数え始めた日)は残っている', layout.playtime);
@@ -113,7 +120,8 @@ const serve = () => new Promise(resolve => {
     ok('実績の見出しが言葉の途中で折り返されない(オールエクセレント・オールマーベラスなど)', achSelf.heads && achSelf.heads.length === 7 && achSelf.heads.every(h => !h.wrapped), JSON.stringify(achSelf.heads));
     ok('モンヒロビートの実績が出る(EASY の行に クリア・FC・AE・AM が 1/◯)', achSelf.panel && achSelf.row && /EASY( 1\/\d+){4}/.test(achSelf.text) && !achSelf.overflow, achSelf.text);
 
-    // ② アイコン選択
+    // ② アイコン選択(見た目のページ)
+    await goDoor('looks');
     await page.evaluate(() => document.querySelector('[data-profile-tile=icon]').click());
     await page.waitForSelector('[data-picker-sheet=icon]', { timeout: 5000 });
     const ic = await page.evaluate(() => {
@@ -183,7 +191,8 @@ const serve = () => new Promise(resolve => {
     await page.waitForTimeout(400);
     ok('フレームを閉じたら、プロフィールのタイルが「ゴールド」になる', (await page.evaluate(() => document.querySelector('[data-profile-tile=frame]').textContent)).includes('ゴールド'));
 
-    // ④ 好きなモンスター
+    // ④ 好きなモンスター(トップ)
+    await goTop();
     await page.evaluate(() => document.querySelector('[data-profile-favorite-masu]').click());
     await page.waitForSelector('[data-picker-sheet=favorite]', { timeout: 5000 });
     const fv = await page.evaluate(() => {
