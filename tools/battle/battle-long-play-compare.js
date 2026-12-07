@@ -107,7 +107,7 @@ const sample = async (page, cdp) => {
   }).catch(() => ({}));
   const infra = BROWSER ? await infraDump(BROWSER).catch(() => ({})) : {};
   return { cc: infra.cc, img: infra['cc/image_memory'], pa: infra.partition_alloc, rss: infra['(rss)'], heap: Math.round((m.JSHeapUsedSize || 0) / 1048576), nodes: dc.nodes || m.Nodes, listeners: dc.jsEventListeners || m.JSEventListeners,
-    docs: dc.documents, script: m.ScriptDuration || 0, task: m.TaskDuration || 0, ...inPage };
+    docs: dc.documents, script: m.ScriptDuration || 0, task: m.TaskDuration || 0, layoutD: m.LayoutDuration || 0, styleD: m.RecalcStyleDuration || 0, ...inPage };
 };
 
 let BROWSER = null;
@@ -215,7 +215,7 @@ const runOnce = async (playwright, mode) => {
         await page.waitForTimeout(600);
         await page.locator('[role=dialog] button').filter({ hasText: /閉じる|×/ }).first().dispatchEvent('click').catch(() => {});
       }
-      await page.waitForTimeout(450);
+      await page.waitForTimeout(Number(opt('--pace', '450')));
     } else {
       await page.waitForTimeout(1000);
     }
@@ -225,8 +225,27 @@ const runOnce = async (playwright, mode) => {
       const s = await sample(page, cdp);
       const busy = Math.round(((s.script + s.task) - lastScript) / (sec - lastT) * 100);
       lastScript = s.script + s.task; lastT = sec;
-      rows.push({ t: Math.round(sec), busy, fights, taps, ...s });
+      const prev = rows[rows.length - 1];
+      const pct = (k) => Math.round((s[k] - prev[k]) / (sec - (prev.t || 0)) * 100);
+      rows.push({ t: Math.round(sec), busy, fights, taps, split: `JS ${pct('script')}%・形 ${pct('layoutD')}%・見た目 ${pct('styleD')}%`, ...s });
     }
+  }
+  if (args.includes('--anims')) {
+    const list = await page.evaluate(() => {
+      const COMP = new Set(['transform', 'opacity', 'translate', 'scale', 'rotate', 'offset', 'computedOffset', 'easing', 'composite']);
+      const out = {};
+      for (const a of document.getAnimations()) {
+        if (a.playState !== 'running') continue;
+        const el = a.effect && a.effect.target; const kf = a.effect && a.effect.getKeyframes ? a.effect.getKeyframes() : [];
+        const props = [...new Set(kf.flatMap((k) => Object.keys(k)))].filter((k) => !COMP.has(k));
+        const tag = el ? (el.tagName.toLowerCase() + [...el.attributes].filter((x) => x.name.startsWith('data-') || x.name === 'class').map((x) => x.name === 'class' ? '.' + String(x.value).split(/\s+/).filter((c) => /mh-|anim|shine|glow|pulse/.test(c)).slice(0, 3).join('.') : `[${x.name}]`).join('').slice(0, 90)) : '?';
+        const k = `${a.animationName || a.id || 'anim'} {${props.join(',') || '合成だけ'}} ${tag}`;
+        out[k] = (out[k] || 0) + 1;
+      }
+      return Object.entries(out).sort((x, y) => y[1] - x[1]);
+    }).catch((e) => [[String(e), 0]]);
+    console.log('  動き続けているアニメーション(合成だけで済まない物が見た目の計算し直しを起こす):');
+    for (const [k, n] of list.slice(0, 40)) console.log(`    ${n}× ${k}`);
   }
   if (opt('--shot', '')) await page.screenshot({ path: `${opt('--shot', '')}-${mode}.png` }).catch(() => {});
   const out = { mode, home, rows, endPeak, fights, ended, errors: errors.slice(0, 3) };
@@ -247,7 +266,7 @@ const runOnce = async (playwright, mode) => {
       let prevRaf = r.rows[0].raf, prevT = 0;
       for (const x of r.rows) {
         const rafPs = x.t > prevT ? Math.round((x.raf - prevRaf) / (x.t - prevT)) : 0; prevRaf = x.raf; prevT = x.t;
-        console.log(`  ${String(x.t).padStart(4)}秒 ${x.turn ? `[${x.turn.replace(/\s+/g, '')}] ` : ''}cc ${x.cc} (絵 ${x.img}) / 音など ${x.pa} / JS ${x.heap}MB / DOM ${x.nodes} / 監視 ${x.listeners} / interval ${x.iv} / timeout ${x.to} / observer ${x.obs} / img ${x.imgs} / rAF ${rafPs}/秒 / 音の部品 ${x.audioNodes} / 忙しさ ${x.busy == null ? '-' : x.busy + '%'}${x.fights > 1 ? ` / ${x.fights}戦目` : ''}${mode === 'manual' ? ` / 操作 ${x.taps}` : ''}`);
+        console.log(`  ${String(x.t).padStart(4)}秒 ${x.turn ? `[${x.turn.replace(/\s+/g, '')}] ` : ''}cc ${x.cc} (絵 ${x.img}) / 音など ${x.pa} / JS ${x.heap}MB / DOM ${x.nodes} / 監視 ${x.listeners} / interval ${x.iv} / timeout ${x.to} / observer ${x.obs} / img ${x.imgs} / rAF ${rafPs}/秒 / 音の部品 ${x.audioNodes} / 忙しさ ${x.busy == null ? '-' : x.busy + '%'}${x.split ? `(${x.split})` : ''}${x.fights > 1 ? ` / ${x.fights}戦目` : ''}${mode === 'manual' ? ` / 操作 ${x.taps}` : ''}`);
       }
       const last = r.rows[r.rows.length - 1];
       if (last) console.log(`  生きている interval の多い所: ${JSON.stringify(last.ivTop)}\n  生きている timeout の多い所: ${JSON.stringify(last.toTop)}`);
