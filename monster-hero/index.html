@@ -103,7 +103,7 @@ var GAME_BUILD = '2a9ee934a2b6';
 window.__mhGameBuild = GAME_BUILD;
 // 画面に出す版の日時(BUILD_DATE)。本体の中に書くと、ビルドのたびに本体の中身(と GAME_BUILD)が変わり、
 // 事前ダウンロードにためた本体が使えなくなるので、ここから渡す。tools/stamp-version.js が version.json と同じ値を打つ
-window.__mhBuildDate = '2026-12-08 06:46';
+window.__mhBuildDate = '2026-12-08 07:15';
 // 起動でいちばん大きいのは本体JS(約2.7MB)。いちばん後ろで読むため、そこへ来ると
 // ゲージが止まって見えていた。先に取りはじめて、受け取ったバイト数をそのまま出す。
 // ここで取ったものはブラウザのキャッシュに載るので、下の <script> は取り直さない
@@ -728,7 +728,9 @@ window.__mhBoot.prefetch('game-system.compiled.js', 'game-system.compiled.js?v='
      バトルの仕組み選び・クラシックのモード選び・対戦中・ヘルプ・曲えらびの押す物が、左右の切り欠きに25〜39px入っていた)。
      縦・PC・🔄横は --mh-sa-left/right が 0 なので今までどおり。対戦中の背景の絵だけは切り欠きの下まで敷いたままにする */
   @media (orientation: landscape) {
-    [data-battle-system-select], [data-rhythm-demo-home], [data-rhythm-debug-select], [data-mh-help], [data-battle-speed] { padding-left: var(--mh-sa-left, 0px); padding-right: var(--mh-sa-right, 0px); }
+    [data-battle-system-select], [data-rhythm-demo-home], [data-rhythm-debug-select], [data-battle-speed] { padding-left: var(--mh-sa-left, 0px); padding-right: var(--mh-sa-right, 0px); }
+    /* ヘルプは上の帯の地を端まで敷いたまま、中身だけ寄せる(本文は前から切り欠きを避けている) */
+    [data-mh-help] > header { padding-left: calc(.75rem + var(--mh-sa-left, 0px)); padding-right: calc(.75rem + var(--mh-sa-right, 0px)); }
     .mhbs-screen.mhbs-screen { padding-left: max(1rem, var(--mh-sa-left, 0px)); padding-right: max(1rem, var(--mh-sa-right, 0px)); }
     /* 見出しの帯(BattleScreenHead・-mx-4 で端まで敷く)は端まで敷いたまま、戻るなどの中身だけ切り欠きの内側へ */
     .mhbs-screen.mhbs-screen > header { margin-left: calc(-1 * max(1rem, var(--mh-sa-left, 0px))); margin-right: calc(-1 * max(1rem, var(--mh-sa-right, 0px))); padding-left: calc(.5rem + var(--mh-sa-left, 0px)); padding-right: calc(.5rem + var(--mh-sa-right, 0px)); }
