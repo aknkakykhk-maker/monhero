@@ -43,6 +43,16 @@ const CHANGELOG = [
     ],
   },
   {
+    date: "2026-12-07 16:51", type:'update', group:'battle', status:'new',
+    title:'ゲームが途中で終わったとき、次に知らせるようになりました', helpId:'battle-modes',
+    items:[
+      '遊んでいる途中でゲームが閉じてしまったときは、次にHOMEを開いたとき「前回のプレイが途中で終わりました」と一度だけ知らせます。',
+      'どの画面の途中だったか・何時ごろか・遊んでいた時間が出ます。何度も起きるときは、その画面を撮って知らせてもらえると直す手がかりになります。',
+      'スマホのメモリが足りなくなると起きやすいので、ほかのアプリを閉じてから遊ぶと起きにくくなります。',
+      '記録は端末の中だけに残り、どこへも送りません。',
+    ],
+  },
+  {
     date: "2026-12-07 16:15", seenAliases:['update-rtn2kb','update-a5j486','update-1x2yb60','update-1lale7a'], type:'update', group:'battle', title:'バトルの技の演出と音を新しくし、画面を見やすくしました', status:'new', helpId:'tactics-battle',
     items:[
       '■技の演出と音',

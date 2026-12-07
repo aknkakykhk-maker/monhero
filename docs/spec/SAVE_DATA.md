@@ -40,6 +40,8 @@
 | `mh_home_assistant_comment_v1` | boolean / `true` | HOMEの助手コメント(吹き出しと「💬 おしゃべり」ボタン)の入/切。無い・壊れているときは「入」(今の見た目が既定) |
 | `mh_screen_theme_v1` | object / 全部 `'auto'` | 画面テーマ。`{ menu, market, temple, battle, rhythm }` に `'auto'`/`'halloween'`/`'classic'`。`normalizeScreenTheme` で知らない項目・不正な値は `'auto'` に補う(docs/spec/SCREEN_THEME.md) |
 | `mh_time_of_day_v1` | object / `{ mood:'on', clock:'on', format:'24h' }` | 時間帯で変わる雰囲気、いまの時刻の札の入/切、時刻の表示形式(2026-11-07・2026-11-09・44-time-of-day.jsx)。`{ mood:'on'|'off', clock:'on'|'off', format:'24h'|'12h' }`。`format:'12h'` は `AM 9:05` / `PM 6:32` の形。読みは `normalizeTimeOfDaySettings` を通し、無い・壊れている・旧データは従来どおり mood/clock='on'・format='24h' に補う。見た目だけで、ほかの値には関わらない |
+| `mh_crash_watch_v1` | object / `null` | 落ちたときの記録(24-crash-watch.jsx・2026-12-07)の「いまの様子」1つ `{ v:1, open, screen, mode, since, beat, mem }`。前に出ている間は15秒ごとに上書きし、裏へ回る・閉じると `open:false`。起動時に `open:true` のまま(beat が6時間以内)なら前回は落ちたと見て `mh_crash_log_v1` へ足す。壊れた値は `null` 扱い。既存のキーには書かない・通信しない |
+| `mh_crash_log_v1` | array / `[]` | 落ちた記録の一覧(新しい順・最大5件) `{ at, screen, mode, playedSec, mem, device, seen }`。HOME で `seen:false` の物を一度だけ知らせ、閉じると `seen:true`(記録は残す)。読み込みは `crashLogNormalize` で型を確かめ、配列でなければ `[]` |
 | `mh_battle_perf_v1` | boolean / false | バトルの性能計測のON/OFF(デバッグ限定)。`BATTLE_PERF` が持つ |
 | `mh_debug_battle_card_art_v1` | `'1'` / 未設定 | 行動カードの絵(試作)を出す切り替え(デバッグ限定・2026-10-15)。`BATTLE_CARD_ART_DEBUG` が持つ。公開の印 `battleCardArt` が真なら、未設定でも絵を出す |
 | `mh_battle_card_look_v1` | `'art'` / `'classic'` / 未設定 | 行動カードの見た目(設定 → バトル設定。2026-10-16)。`'classic'` で前のカード、それ以外・未設定・壊れた値は新しいカードの絵(既定)。`BATTLE_CARD_LOOK`(71-screen-battle.jsx)が `normalizeBattleCardLook` を通して読む |
