@@ -220,6 +220,9 @@ const RELEASE_FLAGS = { speciesChallenge: SPECIES_CHALLENGE_PUBLIC_RELEASE, tact
   //   ヘルプの「助手ごとの特別な力」(success-aid-skills)と β3 公開のお知らせもこの印で出る。公開の前に始めた途中の育成は最後まで今までどおり。
   //   サーバの SQL(supabase/migrations/202612040002_monsuc_rank_beta3.sql)を流してから公開する
   monsucBeta3: true, // 2026-12-04 β3 公開(r1204-044・社長「すぐ公開の準備を始める」)
+  // モンサク・助手対戦の移動攻撃(r1207-003 A・1手で「1歩動いてから技」)。偽のあいだは、デバッグ設定の入口からモンヒロサクセスを開いたときだけ使える
+  //   (56-monhero-success-cup.jsx の monsucMoveAtkOn)。更新履歴・ヘルプの説明もこの印で出る。ミハリの確認のあと窓口が真にする
+  monsucMoveAttack: false,
   // MFバトルカードの助手のおしゃべり(AI)(2026-10-25 社長が3つとも選んだ)。中継役 card-assistant-talk を窓口が出して、社長が「公開」と言ったら真にする。
   //   偽のあいだは、デバッグ端末だけが呼べる(83-card-battle-talk-ai.jsx の cardTalkOpen)。オプションの入/切もデバッグ端末だけに出る
   cardAssistantTalk: true, // 2026-10-26 社長「公開する」
