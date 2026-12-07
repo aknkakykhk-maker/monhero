@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: bae73559a12f616e
+// generated-sha256: b2f815a0c09903c0
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -56049,9 +56049,9 @@ const TACTICS_SLOT_FX_STYLE = Object.freeze({
 const TACTICS_ENEMY_ART_FIT = Object.freeze({ width:'clamp(44px,min(16dvh,calc(100cqh - 32px)),142px)', height:'clamp(41px,min(15dvh,calc((100cqh - 32px) * .935)),132px)' });
 // 新画面の盤(2×2)と手札の帯の高さ。縦 640px 以下の画面だけ前より低くし(盤 196→168・手札 172→160)、舞台と敵の絵の場所を作る。
 // それより高い画面は前とまったく同じ(clamp(196px,23dvh,214px) と clamp(172px,24.5dvh,200px))。
-// ★段差は calc((100dvh - 640px) * 99) で作る(641px 以上で上の値に張り付く)。前は縦 690px でも盤が 16px 低くなり、枠の中の印と予測ダメージが重なった(stack-marks-overlap-browser-check)
-const TACTICS_BOARD_H = 'max(clamp(168px,calc((100dvh - 640px) * 99 + 168px),196px),min(23dvh,214px))';
-const TACTICS_HAND_H = 'max(clamp(160px,calc((100dvh - 640px) * 99 + 160px),172px),min(24.5dvh,200px))';
+// ★段差は calc((画面の高さ - 640px) * 99) で作る(高さは --mh-vh)(641px 以上で上の値に張り付く)。前は縦 690px でも盤が 16px 低くなり、枠の中の印と予測ダメージが重なった(stack-marks-overlap-browser-check)
+const TACTICS_BOARD_H = 'max(clamp(168px,calc((var(--mh-vh) - 640px) * 99 + 168px),196px),min(23dvh,214px))';
+const TACTICS_HAND_H = 'max(clamp(160px,calc((var(--mh-vh) - 640px) * 99 + 160px),172px),min(24.5dvh,200px))';
 const BATTLE_NUM_EDGE = Object.freeze({ WebkitTextStroke: '.17em rgba(6,8,20,.96)', paintOrder: 'stroke fill', textShadow: '0 .06em 0 rgba(0,0,0,.55)' });
 const tacticsPopupTone = (color) => String(color || '').split(/\s+/)
   .filter(c => c && !/^(text-(xs|sm|base|lg|xl|\d+xl|\[[^\]]*\])|drop-shadow.*|animate-.*|bg-.*|p[xytblr]?-.*|italic)$/.test(c))
