@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 722ec63a68310492
+// source-sha256: b16484eb26649530
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -91480,7 +91480,8 @@ function WaveResultScreen({
   runMode,
   scoreMultiplier,
   slots,
-  waveResult
+  waveResult,
+  tacticsUnits = null
 }) {
   return (React.createElement("div", {
       style: {
@@ -91517,7 +91518,40 @@ function WaveResultScreen({
       className: "text-[10px] font-black text-amber-200"
     }, "累計：", React.createElement("b", {
       className: "font-mono text-sm text-white"
-    }, waveResult.totalTurnCount), "ターン")), isQuickMode(runMode) && specialRuleDifficultyForRun(runMode, difficulty, extremeRun, extremeDifficulty) === ULTIMATE_SETTING.id && (() => {
+    }, waveResult.totalTurnCount), "ターン")), Array.isArray(tacticsUnits) && tacticsUnits.some(Boolean) && React.createElement("div", {
+      "data-wave-result-guts": true,
+      className: "rounded-xl border border-amber-400/25 bg-black/30 px-2 py-1"
+    }, React.createElement("div", {
+      className: "text-left text-[10px] font-black text-amber-200"
+    }, "次のWAVEへ持ち越すガッツ"), React.createElement("div", {
+      className: "mt-0.5 grid grid-cols-4 gap-1"
+    }, tacticsUnits.map((u, i) => {
+      const mon = slots[i];
+      if (!u || !mon) return React.createElement("div", {
+        key: i,
+        className: "h-[36px] rounded-lg bg-black/20"
+      });
+      const pct = u.maxGuts > 0 ? u.guts / u.maxGuts : 0;
+      return React.createElement("div", {
+        key: i,
+        "data-wave-result-guts-slot": i,
+        className: "flex h-[36px] min-w-0 items-center gap-1 rounded-lg bg-black/40 px-1"
+      }, mon.imgUrl ? React.createElement("img", {
+        src: mon.imgUrl,
+        alt: "",
+        className: "h-6 w-6 shrink-0 object-contain"
+      }) : React.createElement("span", {
+        className: "w-6 shrink-0 text-center text-[13px]"
+      }, mon.emoji), React.createElement("span", {
+        className: "flex min-w-0 flex-col items-start leading-none"
+      }, u.downed ? React.createElement("span", {
+        className: "text-[11px] font-black text-slate-400"
+      }, "ダウン") : React.createElement("b", {
+        className: `font-mono text-[13px] tabular-nums ${pct < 0.3 ? 'text-red-300' : 'text-amber-300'}`
+      }, "⚡", u.guts), React.createElement("span", {
+        className: "mt-0.5 font-mono text-[10px] text-slate-400"
+      }, "/", u.maxGuts)));
+    }))), isQuickMode(runMode) && specialRuleDifficultyForRun(runMode, difficulty, extremeRun, extremeDifficulty) === ULTIMATE_SETTING.id && (() => {
       const normalRate = quickGrowthRateForRun(runMode, 'Normal', waveResult.turn);
       const effectiveRate = quickGrowthRateForRun(runMode, difficulty, waveResult.turn);
       return React.createElement("div", {
@@ -99352,6 +99386,7 @@ function BattleScreen({
   raidXmasChain = null
 }) {
   const [buffDetail, setBuffDetail] = useState(false);
+  const [totalDetailOpen, setTotalDetailOpen] = useState(false);
   const battleBuffChips = () => {
     const chips = [];
     const chip = (key, mark, label, value, tone, opts) => {
@@ -100306,16 +100341,24 @@ function BattleScreen({
   }, QUICK_DIFFICULTY_SETTINGS[safeDifficulty]?.label || safeDifficulty)))), React.createElement("div", {
     "data-battle-metrics": true,
     className: "shrink-0 flex items-center gap-1 px-1 leading-none"
-  }, React.createElement("div", {
-    "data-battle-turn": true,
-    className: "flex flex-col items-center justify-center whitespace-nowrap font-black text-blue-400"
-  }, React.createElement("span", {
-    className: "flex items-center gap-0.5 text-[10px] tracking-wide"
-  }, React.createElement(Timer, {
-    size: 7
-  }), "TURN"), React.createElement("span", {
-    className: "mt-0.5 text-[10px] font-mono"
-  }, turnCount, "/20")), !isQuickMode(runMode) && React.createElement("div", {
+  }, (() => {
+    const turnsLeft = Array.isArray(tacticsUnits) ? Math.max(0, 20 - turnCount + 1) : 99;
+    const late = turnsLeft <= 3;
+    return React.createElement("div", {
+      "data-battle-turn": true,
+      "data-battle-turn-left": late ? turnsLeft : undefined,
+      className: `flex flex-col items-center justify-center whitespace-nowrap font-black ${late ? 'text-red-400' : 'text-blue-400'}`
+    }, React.createElement("span", {
+      className: "flex items-center gap-0.5 text-[10px] tracking-wide"
+    }, late ? React.createElement("b", {
+      "data-battle-turn-late": true,
+      className: "rounded bg-red-600 px-1 text-[10px] leading-[12px] text-white"
+    }, "あと", turnsLeft) : React.createElement(React.Fragment, null, React.createElement(Timer, {
+      size: 7
+    }), "TURN")), React.createElement("span", {
+      className: "mt-0.5 text-[10px] font-mono"
+    }, turnCount, "/20"));
+  })(), !isQuickMode(runMode) && React.createElement("div", {
     "data-battle-score": true,
     className: "flex min-w-[64px] flex-col items-end justify-center whitespace-nowrap font-mono font-black text-amber-500"
   }, React.createElement("span", {
@@ -101452,7 +101495,50 @@ function BattleScreen({
       style: popupFit(p),
       className: `text-center ${p.color} font-black whitespace-nowrap ${popupCols === 2 ? '' : 'px-4'} ${liteBattleView ? 'rounded-lg border border-white/20 bg-slate-950/95 py-1 text-base' : ''}`
     }, p.text)))));
-  })()), !tacticsNewLayout && Array.isArray(tacticsUnits) && enemy && (() => {
+  })()), tacticsNewLayout && Array.isArray(tacticsUnits) && enemy && (() => {
+    const moveTo = enemyNextIntent && enemyNextIntent.type === 'MOVE' && Number.isFinite(enemyNextIntent.targetDist) ? enemyNextIntent.targetDist : null;
+    const here = Number.isFinite(enemyDist) ? enemyDist : 0;
+    return React.createElement("div", {
+      "data-tactics-range-lane": here,
+      "data-tactics-range-move": moveTo != null && moveTo !== here ? String(moveTo) : undefined,
+      className: `relative z-[39] mx-auto hidden h-[22px] w-full max-w-[360px] shrink-0 px-3 [@media(min-height:641px)]:block ${focusedCard ? 'invisible' : 'visible'}`
+    }, React.createElement("div", {
+      "aria-hidden": "true",
+      className: "pointer-events-none absolute top-1/2 h-[2px] -translate-y-1/2 rounded-full opacity-70",
+      style: {
+        left: 'calc(12px + 12.5%)',
+        right: 'calc(12px + 12.5%)',
+        background: 'linear-gradient(to right,#ef4444,#eab308,#10b981,#3b82f6)'
+      }
+    }), React.createElement("div", {
+      className: "relative grid h-full grid-cols-4"
+    }, [0, 1, 2, 3].map(i => {
+      const unit = tacticsUnits[i];
+      const there = !!unit && !unit.downed;
+      const isHere = here === i;
+      const isMove = moveTo === i && !isHere;
+      return React.createElement("div", {
+        key: i,
+        "data-tactics-range-cell": i,
+        "data-tactics-range-enemy": isHere ? 'true' : undefined,
+        "data-tactics-range-ally": there ? 'true' : undefined,
+        className: "relative flex items-center justify-center"
+      }, isHere ? React.createElement("span", {
+        className: "flex h-[20px] items-center gap-0.5 rounded-full border border-red-400 bg-black/85 pl-0.5 pr-1.5"
+      }, enemy.imgUrl ? React.createElement("img", {
+        src: enemy.imgUrl,
+        alt: "",
+        className: "h-4 w-4 object-contain"
+      }) : React.createElement(Skull, {
+        size: 11,
+        className: "text-red-300"
+      }), React.createElement("span", {
+        className: `rounded px-1 text-[10px] font-black leading-[14px] text-white ${RANGE_STYLES[i].labelBg}`
+      }, RANGE_LABELS[i])) : React.createElement("span", {
+        className: `rounded px-1.5 text-[10px] font-black leading-[16px] ${isMove ? 'border border-dashed border-cyan-300 bg-black/70 text-cyan-200' : there ? `${RANGE_STYLES[i].labelBg} text-white` : 'bg-slate-900 text-slate-500'}`
+      }, isMove ? `→${RANGE_LABELS[i]}` : RANGE_LABELS[i]));
+    })));
+  })(), !tacticsNewLayout && Array.isArray(tacticsUnits) && enemy && (() => {
     const moveTo = enemyNextIntent && enemyNextIntent.type === 'MOVE' && Number.isFinite(enemyNextIntent.targetDist) ? enemyNextIntent.targetDist : null;
     const here = Number.isFinite(enemyDist) ? enemyDist : 0;
     return React.createElement("div", {
@@ -101565,6 +101651,7 @@ function BattleScreen({
       let guardFlat = 0;
       let guardMult = 0;
       const guardBySlot = {};
+      const totalRows = [];
       const committedCounter = makeCardHalveCounter();
       selectedCards.forEach(idx => {
         if (idx === pendingIdx) return;
@@ -101578,7 +101665,14 @@ function BattleScreen({
         };
         if (slotIdx != null && isAttackCard(card)) {
           const baseDmg = getDmg(card, slotIdx, slots[slotIdx], b.oryo, b.dmgMod, halved, b.dist);
-          committedTotal += getAttackPredictedDmg(card, slots[slotIdx], baseDmg, b.combo, slotIdx, halved);
+          const rowDmg = getAttackPredictedDmg(card, slotIdx != null ? slots[slotIdx] : null, baseDmg, b.combo, slotIdx, halved);
+          committedTotal += rowDmg;
+          totalRows.push({
+            idx,
+            slotIdx,
+            name: card.name,
+            dmg: rowDmg
+          });
         }
         const gw = guardCardWeight(card);
         if (gw > 0) {
@@ -101662,9 +101756,36 @@ function BattleScreen({
       return (React.createElement("div", {
           "data-battle-total-preview": true,
           "data-tactics-preview-band": tacticsNewLayout ? 'buff-overlay' : undefined,
-          className: `${tacticsNewLayout ? 'absolute left-1/2 top-0 z-[65] w-max max-w-[78%] -translate-x-1/2 -translate-y-full pb-1' : 'mt-1 w-full'} flex ${tacticsNewLayout ? 'flex-col' : 'flex-wrap'} items-center justify-center gap-x-2 gap-y-0.5 pointer-events-none`
-        }, showDmg && React.createElement("div", {
-          className: `flex items-center gap-1.5 px-2 py-0.5 rounded-full border shadow-lg ${showProjected ? 'bg-yellow-950/90 border-yellow-500/70' : 'bg-red-950/90 border-red-500/50'} backdrop-blur-sm`
+          className: `${tacticsNewLayout ? 'absolute left-1/2 top-0 [@media(min-height:641px)]:top-[-22px] z-[65] w-max max-w-[78%] -translate-x-1/2 -translate-y-full pb-1' : 'mt-1 w-full'} flex ${tacticsNewLayout ? 'flex-col' : 'flex-wrap'} items-center justify-center gap-x-2 gap-y-0.5 pointer-events-none`
+        }, showDmg && tacticsNewLayout && totalDetailOpen && totalRows.length > 0 && React.createElement("div", {
+          "data-battle-total-detail": true,
+          className: "pointer-events-auto mb-1 min-w-[180px] rounded-xl border border-red-500/50 bg-slate-950/95 px-2 py-1 text-left shadow-lg"
+        }, totalRows.map((r, k) => {
+          const mon = slots[r.slotIdx];
+          return React.createElement("div", {
+            key: r.idx,
+            "data-battle-total-row": r.slotIdx,
+            className: "flex h-[22px] items-center gap-1 text-[11px] font-black leading-none"
+          }, React.createElement("span", {
+            className: "w-4 shrink-0 text-center text-[10px] text-slate-400"
+          }, k + 1), mon && mon.imgUrl ? React.createElement("img", {
+            src: mon.imgUrl,
+            alt: "",
+            className: "h-5 w-5 shrink-0 object-contain"
+          }) : React.createElement("span", {
+            className: "w-5 shrink-0"
+          }), React.createElement("span", {
+            className: "min-w-0 flex-1 truncate text-slate-100"
+          }, r.name), React.createElement("b", {
+            className: "shrink-0 font-mono tabular-nums text-red-300"
+          }, r.dmg));
+        })), showDmg && React.createElement("div", {
+          role: tacticsNewLayout && totalRows.length > 0 ? 'button' : undefined,
+          tabIndex: tacticsNewLayout && totalRows.length > 0 ? 0 : undefined,
+          "data-battle-total-toggle": tacticsNewLayout && totalRows.length > 0 ? totalDetailOpen ? 'close' : 'open' : undefined,
+          "aria-label": tacticsNewLayout && totalRows.length > 0 ? totalDetailOpen ? '合計ダメージの内訳を閉じる' : '合計ダメージの内訳を見る' : undefined,
+          onClick: tacticsNewLayout && totalRows.length > 0 ? () => setTotalDetailOpen(v => !v) : undefined,
+          className: `flex items-center gap-1.5 px-2 py-0.5 rounded-full border shadow-lg ${tacticsNewLayout && totalRows.length > 0 ? 'pointer-events-auto cursor-pointer min-h-[28px] active:translate-y-px' : ''} ${showProjected ? 'bg-yellow-950/90 border-yellow-500/70' : 'bg-red-950/90 border-red-500/50'} backdrop-blur-sm`
         }, React.createElement(Sword, {
           size: 11,
           className: showProjected ? 'text-yellow-400' : 'text-red-400'
@@ -101683,7 +101804,10 @@ function BattleScreen({
           className: "text-yellow-300 drop-shadow-[0_0_6px_rgba(250,204,21,0.6)]"
         }, projectedTotal)) : React.createElement("span", {
           className: "text-[11px] font-black font-mono text-red-300 drop-shadow-[0_0_6px_rgba(248,113,113,0.5)]"
-        }, committedTotal)), showGuard && React.createElement("div", {
+        }, committedTotal), tacticsNewLayout && totalRows.length > 0 && React.createElement("span", {
+          "aria-hidden": "true",
+          className: "text-[10px] leading-none text-slate-300"
+        }, totalDetailOpen ? '▲' : '▼')), showGuard && React.createElement("div", {
           className: `flex items-center gap-1.5 px-2 py-0.5 rounded-full border shadow-lg ${showGuardProjected ? 'bg-yellow-950/90 border-yellow-500/70' : 'bg-emerald-950/90 border-emerald-500/50'} backdrop-blur-sm`
         }, React.createElement(Shield, {
           size: 11,
@@ -370529,7 +370653,8 @@ function MonsterHeroGame() {
       runMode: runMode,
       scoreMultiplier: scoreMultiplier,
       slots: slots,
-      waveResult: waveResult
+      waveResult: waveResult,
+      tacticsUnits: isTacticsMode(runMode) && Array.isArray(tacticsUnits) ? tacticsUnits : null
     }), gameState === 'REWARD_PICK' && React.createElement(RewardPickScreen, {
       atk: atk,
       battleTutorialSpotClass: battleTutorialSpotClass,

@@ -26582,6 +26582,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
           distAptPct={distAptPct} extremeDifficulty={extremeDifficulty} extremeRun={extremeRun}
           handleNextWave={handleNextWave} runFinalizing={runFinalizing} runMode={runMode}
           scoreMultiplier={scoreMultiplier} slots={slots} waveResult={waveResult}
+          tacticsUnits={isTacticsMode(runMode)&&Array.isArray(tacticsUnits)?tacticsUnits:null}
         />
       )}
 
