@@ -91,7 +91,7 @@ function UpgradeSkillScreen({
 
 function WaveResultScreen({
   battleTutorialSpotClass, difficulty, distAptPct, extremeDifficulty, extremeRun,
-  handleNextWave, runFinalizing, runMode, scoreMultiplier, slots, waveResult,
+  handleNextWave, runFinalizing, runMode, scoreMultiplier, slots, waveResult, tacticsUnits = null,
 }) {
   return (
 
@@ -116,6 +116,25 @@ function WaveResultScreen({
           <span className="text-[10px] font-black text-indigo-200">今回：<b className="font-mono text-sm text-white">{waveResult.turn}</b>ターン</span>
           <span className="text-[10px] font-black text-amber-200">累計：<b className="font-mono text-sm text-white">{waveResult.totalTurnCount}</b>ターン</span>
         </div>
+        {/* タクティクスは WAVE をまたいでもガッツが全回復しない。次の WAVE へ持ち越すガッツを1体ずつ見せる(2026-12-07 r1207-008 ②-7)。
+            大技で早く終わらせるか、軽い技で残すかを、次の WAVE の前に確かめられるようにする */}
+        {Array.isArray(tacticsUnits)&&tacticsUnits.some(Boolean)&&(
+          <div data-wave-result-guts className="rounded-xl border border-amber-400/25 bg-black/30 px-2 py-1">
+            <div className="text-left text-[10px] font-black text-amber-200">次のWAVEへ持ち越すガッツ</div>
+            <div className="mt-0.5 grid grid-cols-4 gap-1">
+              {tacticsUnits.map((u,i)=>{const mon=slots[i]; if(!u||!mon) return <div key={i} className="h-[36px] rounded-lg bg-black/20"/>;
+                const pct=u.maxGuts>0?u.guts/u.maxGuts:0;
+                return <div key={i} data-wave-result-guts-slot={i} className="flex h-[36px] min-w-0 items-center gap-1 rounded-lg bg-black/40 px-1">
+                  {mon.imgUrl?<img src={mon.imgUrl} alt="" className="h-6 w-6 shrink-0 object-contain"/>:<span className="w-6 shrink-0 text-center text-[13px]">{mon.emoji}</span>}
+                  <span className="flex min-w-0 flex-col items-start leading-none">
+                    {u.downed?<span className="text-[11px] font-black text-slate-400">ダウン</span>
+                      :<b className={`font-mono text-[13px] tabular-nums ${pct<0.3?'text-red-300':'text-amber-300'}`}>⚡{u.guts}</b>}
+                    <span className="mt-0.5 font-mono text-[10px] text-slate-400">/{u.maxGuts}</span>
+                  </span>
+                </div>;})}
+            </div>
+          </div>
+        )}
         {isQuickMode(runMode)&&specialRuleDifficultyForRun(runMode,difficulty,extremeRun,extremeDifficulty)===ULTIMATE_SETTING.id&&(()=>{
           const normalRate=quickGrowthRateForRun(runMode,'Normal',waveResult.turn);
           const effectiveRate=quickGrowthRateForRun(runMode,difficulty,waveResult.turn);
