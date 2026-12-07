@@ -167,10 +167,17 @@ jobs:
   # 選ばれる数百本)はここで回す。--full は手元で分けずに、選んだ検査を全部回す(検査は減らしていない・回す場所を分けただけ)。
   # 元から落ちる検査(tools/run-checks-known-fail.json)は手元と同じく、控えと同じ落ち方なら数えない。
   # 公開(build・deploy)とは別のジョブで、PR のときだけ回す(main への push では回さない)。
-  wide-checks:
+  # 2026-12-07 r1207-018 社長「300分の検査ってどうなの？項目ごとにわけれないの？」: 選んだ検査を4台に分けて同時に回す。
+  #   選び方(--changed の選択・元から落ちる一覧・gate)は変えない。各台は同じ選び方をして、重さ(tools/run-checks-times.json)で分けた自分の分だけ回す(--shard i/4)。
+  #   台ごとの結果は wide-checks-merge.js が1つの wide-checks.json に合わせ、漏れ・重複・台の欠けを確かめる(下の wide-checks ジョブ)。
+  wide-checks-shard:
     if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
     timeout-minutes: 150
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4]
     steps:
       - uses: actions/checkout@v4
         with:
@@ -189,8 +196,37 @@ jobs:
           sudo mkdir -p /opt/pw-browsers
           sudo ln -sf "$(node -e "console.log(require('playwright').chromium.executablePath())")" /opt/pw-browsers/chromium
           sudo apt-get install -y --no-install-recommends fonts-ipafont-gothic fonts-wqy-zenhei >/dev/null
-      - name: Run every check the change selects
-        run: node tools/run-checks.js --changed --full --fresh --base "${{ github.event.pull_request.base.sha }}" --json wide-checks.json
+      - name: Run this shard of the checks the change selects
+        run: node tools/run-checks.js --changed --full --fresh --base "${{ github.event.pull_request.base.sha }}" --shard ${{ matrix.shard }}/4 --json wide-checks-shard-${{ matrix.shard }}.json
+      - name: Keep the shard results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: wide-checks-shard-${{ matrix.shard }}
+          path: wide-checks-shard-${{ matrix.shard }}.json
+          if-no-files-found: ignore
+          retention-days: 14
+
+  # 台ごとの結果を1つにまとめる。落ちたとき(どの検査が落ちたか)の見え方は今と同じ。この仕事の名前 wide-checks は今までどおり
+  wide-checks:
+    if: always() && github.event_name == 'pull_request'
+    needs: wide-checks-shard
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Collect the shard results
+        uses: actions/download-artifact@v4
+        with:
+          pattern: wide-checks-shard-*
+          path: shard-results
+          merge-multiple: true
+        continue-on-error: true
+      - name: Merge and verify
+        run: node tools/wide-checks-merge.js shard-results wide-checks.json 4
       - name: Keep the results
         if: always()
         uses: actions/upload-artifact@v4
