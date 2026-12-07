@@ -3418,6 +3418,21 @@ const createAnimationStyle = () => {
     [data-mh-view-rotation="true"] [data-event-story][data-story-zones] [data-story-monster][data-story-monster] { height: min(70%, calc(((var(--mh-vw, 100vw) - 28rem) / 2 - 30px) / 1.14), 176px); aspect-ratio: auto; overflow: visible; }
     [data-mh-view-rotation="true"] [data-event-story][data-story-zones] [data-story-monster^="Erubin"] img { object-fit: contain; object-position: 50% 50%; }
     [data-mh-view-rotation="true"] [data-event-story][data-story-zones] [data-story-stage][data-story-stage] { top: calc(env(safe-area-inset-top) + 6px) !important; }
+    /* 全身の絵を右の列に背丈いっぱいで立たせる話し手(data-story-figure-side・ネジは1本のイッサ博士・r1207-033 社長「アイコンで全身はほぼ見えないから画面に出して」)。
+       縦: 上の端から 36px 〜 窓の 8px 上の背丈いっぱい。列の幅は絵の幅(背丈×0.339。絵は 305×900)で、30vw・150px まで。絵は加工せず object-contain で足元をそろえる。
+       場面の説明の札は列のぶん左へ寄せる(60-app.jsx の storyFigSideW も同じ式で折る)。3つのゾーンのお話の規則(top 150px)より強くするため [data-event-story] から書く。
+       横の低い画面・🔄横: 窓(28rem)の右の空きに、空きの幅まで。札は寄せない */
+    [data-event-story] { --story-fig-side-w: min(30vw, 150px, calc((var(--mh-vh, 100vh) - var(--story-sheet-h, 50vh) - 44px) * .339)); }
+    [data-event-story] [data-story-figures][data-story-figure-side][data-story-figure-side][data-story-figure-side] { top: calc(env(safe-area-inset-top) + 36px) !important; bottom: calc(var(--story-sheet-h, 50vh) + 8px) !important; left: auto; right: 8px; width: var(--story-fig-side-w); padding: 0; gap: 0; align-items: stretch; justify-content: center; }
+    [data-event-story] [data-story-figures][data-story-figure-side] [data-story-monster][data-story-monster] { height: 100%; width: 100%; aspect-ratio: auto; }
+    [data-story-figures][data-story-figure-side] img { object-position: 50% 100%; }
+    [data-story-banner][data-story-banner-side="right"] { left: calc(50% - (var(--story-fig-side-w) + 8px) / 2) !important; width: calc(100% - 32px - var(--story-fig-side-w) - 8px) !important; }
+    @media (orientation: landscape) and (max-height: 500px) {
+      [data-event-story] [data-story-figures][data-story-figure-side][data-story-figure-side][data-story-figure-side] { top: calc(env(safe-area-inset-top) + 8px) !important; bottom: calc(env(safe-area-inset-bottom) + 8px) !important; width: min(calc((100vw - 28rem) / 2 - 16px), 150px); }
+      [data-story-banner][data-story-banner-side="right"] { left: 50% !important; width: calc(100% - 32px) !important; }
+    }
+    [data-mh-view-rotation="true"] [data-event-story] [data-story-figures][data-story-figure-side][data-story-figure-side][data-story-figure-side] { top: calc(env(safe-area-inset-top) + 8px) !important; bottom: calc(env(safe-area-inset-bottom) + 8px) !important; width: min(calc((var(--mh-vw, 100vw) - 28rem) / 2 - 16px), 150px); }
+    [data-mh-view-rotation="true"] [data-story-banner][data-story-banner-side="right"] { left: 50% !important; width: calc(100% - 32px) !important; }
     [data-mh-view-rotation="true"] [data-event-story][data-story-zones] [data-story-guest-bubble][data-story-guest-bubble] { height: 84px; overflow: hidden; }
     [data-mh-view-rotation="true"] [data-event-story][data-story-zones] [data-story-sheet][data-story-sheet] { height: calc(var(--mh-vh) - 96px - env(safe-area-inset-top)) !important; max-height: none !important; justify-content: flex-end; }
     [data-mh-view-rotation="true"] [data-event-story][data-story-zones] [data-story-line-box][data-story-line-box] { height: 120px; flex-shrink: 0; overflow: hidden; }
