@@ -286,7 +286,7 @@ const check = (name, ok, detail = '') => {
     check('予告に狙われている子が出る', /狙い /.test(intentNow), intentNow.slice(0, 60));
 
     // --- ⑧ やめると始めた場所へ帰り、既読は書き換わらない ---
-    await page.locator('button').filter({ hasText: /^やめる$/ }).first().dispatchEvent('click');
+    await page.locator('button').filter({ hasText: /^(チュートリアルを)?やめる$/ }).first().dispatchEvent('click');
     await page.getByText('DEBUG MENU').first().waitFor({ timeout: 15000 });
     check('やめると始めた場所(デバッグ設定)へ帰る', true);
     const seen = await page.evaluate(() => localStorage.getItem('mh_battle_tutorial_seen_v1'));
