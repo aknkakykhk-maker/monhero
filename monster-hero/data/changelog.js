@@ -65,6 +65,22 @@ const CHANGELOG = [
     ],
   },
   {
+    date: "2026-12-07 22:35", type:'fix', group:'other', title:'終わったイベントのお話や案内が出なくなりました', status:'new',
+    items:[
+      'ハロウィン・ナイトやカボチャの大王ジャックなど、終わったイベントのお話が、HOMEで流れることがありました。終わったイベントのお話は、流れなくなりました。',
+      '終わったイベントのお話は、これまでどおりイベント回想から読めます。',
+      '終わったハロウィン・ナイトのことを話す助手の案内やヘルプの説明も、出なくなりました。',
+    ],
+  },
+  {
+    date: "2026-12-07 21:32", type:'update', group:'rhythm', title:'横画面の全国ランキングが見やすくなりました', status:'new',
+    items:[
+      'モンヒロビートの全国ランキングを横画面で開いたとき、順位の一覧が広くなり、一度に見られる人数が増えました。',
+      '曲のジャケットは曲名の横に小さく出し、難易度のボタンは曲名の横に1列で並ぶようにしました。',
+      '縦画面の見た目と、順位・スコアの中身は今までどおりです。',
+    ],
+  },
+  {
     date: "2026-12-07 20:14", seenAliases:['update-ww5otv'], type:'update', group:'rhythm', title:'「ネジは1本」の歌詞カードと、お話のイッサ博士が見られるようになりました', status:'new',
     items:[
       '■歌詞カードが見られるようになりました',
@@ -11192,7 +11208,7 @@ const CHANGELOG = [
     // 土台は #2090。最初の服がハロウィン・ナイトの衣装(3着)。ここから着替えがプレイヤーに見えるので更新履歴とヘルプに載せる
     date: "2026-10-04 08:00", type:'market', group:'rhythm', title:'助手の着替えができるようになりました（最初の服はハロウィンの衣装）', status:'new',
     visibleFrom:'2026-10-04T08:00:00+09:00',
-    assistantNotice: { id:'update_notice_assistant_costume_v1', type:'market', notifyFrom:'2026-10-04T08:00:00+09:00', destination:'PROFILE', buttonLabel:'プロフィールを見る' },
+    assistantNotice: { id:'update_notice_assistant_costume_v1', type:'market', notifyFrom:'2026-10-04T08:00:00+09:00', notifyUntil:'2026-11-01T04:00:00+09:00', destination:'PROFILE', buttonLabel:'プロフィールを見る' },
     items:[
       'プロフィールに「着替え」を追加しました。持っている服を選ぶと、助手の吹き出しの顔と立ち絵が、その服に変わります。',
       '最初の服は、ハロウィン・ナイトの衣装です。みゅあは魔女、ききはうさ耳のパーカー、ももは小悪魔のコスプレです。',

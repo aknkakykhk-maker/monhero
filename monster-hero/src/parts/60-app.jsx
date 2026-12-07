@@ -6057,6 +6057,9 @@ function MonsterHeroGame() {
     if (dailyMasuAdvice) return;
     const storyId = rhythmEventStoryPending;
     setRhythmEventStoryPending(null);
+    // ★終わったイベントのお話は、どこから並んでも流さない(並べた時刻と流す時刻のあいだに終わった場合も・10-core の eventStoryAutoPlayOpen)。
+    //   見た印は付けない(読むだけ)。回想からは今までどおり読める(r1206-031 追記・社長 12/7「古いイベントなんだからどことか関係なくない？」)
+    if (!eventStoryAutoPlayOpen(storyId, Date.now())) return;
     storyShownThisHomeRef.current = true;
     // ★流し始めたことを覚えておく(2026-09-14・ユーザー指摘「閉幕イベントが2回連続で流れた」)。
     //   「見た」の記録が付くのは**会話を最後まで見たとき**なので、読んでいる最中は
@@ -6158,7 +6161,7 @@ function MonsterHeroGame() {
     if (!RAID_JACK_ENDING_REPLAY_READY || RELEASE_FLAGS.raidJack !== true) return;
     if (!raidJackEndingReplayLoaded || raidJackEndingReplayDone) return;
     const replayId = raidJackEndingReplayIdFor(rhythmEventStorySeen);
-    if (!replayId) return;
+    if (!replayId || !eventStoryAutoPlayOpen(replayId, Date.now())) return;
     if (!(bootPhase === 'GAME' && gameState === 'HOME') || eventReplay || rhythmEventStoryPending || rhythmHellGuide) return;
     if (rhythmEventStoryStartedRef.current.includes(`${replayId}#replay`)) return;
     rhythmEventStoryStartedRef.current = [...rhythmEventStoryStartedRef.current, `${replayId}#replay`];
@@ -6366,11 +6369,15 @@ function MonsterHeroGame() {
       const notPlayedYet = (storyId) =>
         !normalizeRhythmEventRewardClaims(rhythmEventStorySeenRef.current).includes(storyId)
         && !rhythmEventStoryStartedRef.current.includes(storyId);
+      // まだ見ていなくて、いま自動で流してよい(終わったイベントのお話ではない)。
+      //   ★「見たか」を調べる所(!notPlayedYet)には使わない。並べる所だけ(r1206-031 追記)。
+      //   第1部を見た参加者にも、終わったハロウィン・ジャックの続き・終章が今も流れていた
+      const playableNow = (storyId) => notPlayedYet(storyId) && eventStoryAutoPlayOpen(storyId, Date.now());
       // ★終わった直後の回を**新しいほうから全部**見て、まだ見ていない閉幕の会話を1本流す。
       //   単数の rhythmLimitedEventJustEnded だと、受取期限(2週間)が重なっているあいだ
       //   前の回が返り続け、新しい回の閉幕の会話が何日も出てこない(2026-09-20)
       const endedThanksId = rhythmLimitedEventsJustEnded(Date.now())
-        .map(rhythmEventThanksStoryIdFor).find(id => id && notPlayedYet(id)) || null;
+        .map(rhythmEventThanksStoryIdFor).find(id => id && playableNow(id)) || null;
       if (endedThanksId) setRhythmEventStoryPending(prev => prev || endedThanksId);
       const liveEvent = rhythmLimitedEventAt(Date.now());
       // ビートPの知らせ。イベントの会話が先に並んでいれば、そちらが終わったあとの見回りで並ぶ
@@ -6388,22 +6395,22 @@ function MonsterHeroGame() {
       // レイドの遊び方。第1部を見終えていて、まだ見ていなければ、ほかの部より先に続けて流す
       // 順番は 第1部 → 第1.5部(ふくれあがる影) → 遊び方。遊び方は、第1.5部を見終えてから流す(2026-10-04・ユーザー指示)
       const raidStartStoryReady = RELEASE_FLAGS.raidJack === true && RELEASE_FLAGS.rhythmEventPoints === true
-        && !notPlayedYet(RAID_JACK_HOWTO_AFTER_STORY_ID) && notPlayedYet(RAID_JACK_STORY_START_ID);
+        && !notPlayedYet(RAID_JACK_HOWTO_AFTER_STORY_ID) && playableNow(RAID_JACK_STORY_START_ID);
       const raidHowtoReady = RELEASE_FLAGS.raidJack === true && RELEASE_FLAGS.rhythmEventPoints === true
-        && !notPlayedYet(RAID_JACK_STORY_START_ID) && notPlayedYet(RAID_JACK_HOWTO_STORY_ID);
+        && !notPlayedYet(RAID_JACK_STORY_START_ID) && playableNow(RAID_JACK_HOWTO_STORY_ID);
       // モンヒロビート挑戦のサブストーリー。公開されていて、遊び方のお話まで見終えていれば、まだ見ていない人に1度だけ流す
       const raidRhythmStoryReady = RELEASE_FLAGS.raidJackRhythm === true && RELEASE_FLAGS.raidJack === true && RELEASE_FLAGS.rhythmEventPoints === true
-        && !notPlayedYet(RAID_JACK_HOWTO_STORY_ID) && notPlayedYet(RAID_JACK_RHYTHM_STORY_ID);
+        && !notPlayedYet(RAID_JACK_HOWTO_STORY_ID) && playableNow(RAID_JACK_RHYTHM_STORY_ID);
       // 段階を倒したあと(第2〜6部)と、期間が終わったあと(終章)。みんなに1回ずつ。
       // 順番は 第1部 → 第1.5部 → 遊び方 → 第2部… 。共有の合計は1分おきの見回りのたびに取り直す(取れなければ今回は出さない)
       let raidProgressStoryId = null;
       if (RELEASE_FLAGS.raidJack === true && RELEASE_FLAGS.rhythmEventPoints === true
         && !notPlayedYet(RAID_JACK_HOWTO_STORY_ID) && !notPlayedYet(RAID_JACK_STORY_START_ID)
         // 全部見終えていれば、共有の合計を取りにいかない
-        && (Object.values(RAID_JACK_STORY_AFTER_TIER).some(notPlayedYet) || (notPlayedYet(RAID_JACK_ENDING_CLEARED_ID) && notPlayedYet(RAID_JACK_ENDING_NOTCLEARED_ID)))) {
+        && (Object.values(RAID_JACK_STORY_AFTER_TIER).some(playableNow) || (playableNow(RAID_JACK_ENDING_CLEARED_ID) && playableNow(RAID_JACK_ENDING_NOTCLEARED_ID)))) {
         try {
           const raidTotals = await Promise.race([sbFetchRaidJackTierTotals(RAID_JACK_EVENT.id), new Promise(resolve => setTimeout(() => resolve(null), 4000))]);
-          raidProgressStoryId = raidJackStoryCandidates(raidTotals, Date.now()).find(id => notPlayedYet(id)) || null;
+          raidProgressStoryId = raidJackStoryCandidates(raidTotals, Date.now()).find(id => playableNow(id)) || null;
         } catch (e) { raidProgressStoryId = null; }
       }
       // クリスマスのレイド「もうひとつの聖夜」のお話(r1126-026・台本 docs/progress/event-xmas-2026/SCRIPT.md)。みんなに1回ずつ。
@@ -6412,11 +6419,11 @@ function MonsterHeroGame() {
       //   ★導入はレイドの開催中だけ流す(r1206-031)。終わったあとに始めた人へ導入から順に流さない(段階・終章の話は導入を見た人だけ = 参加した人だけに届く)
       let raidXmasStoryId = null;
       if (RELEASE_FLAGS.raidXmas === true) {
-        if (notPlayedYet(RAID_XMAS_STORY_START_ID)) raidXmasStoryId = raidXmasWindowAt(Date.now()) === 'open' ? RAID_XMAS_STORY_START_ID : null;
-        else if (Object.values(RAID_XMAS_STORY_AFTER_TIER).some(notPlayedYet) || (notPlayedYet(RAID_XMAS_ENDING_CLEARED_ID) && notPlayedYet(RAID_XMAS_ENDING_NOTCLEARED_ID))) {
+        if (notPlayedYet(RAID_XMAS_STORY_START_ID)) raidXmasStoryId = raidXmasWindowAt(Date.now()) === 'open' && playableNow(RAID_XMAS_STORY_START_ID) ? RAID_XMAS_STORY_START_ID : null;
+        else if (Object.values(RAID_XMAS_STORY_AFTER_TIER).some(playableNow) || (playableNow(RAID_XMAS_ENDING_CLEARED_ID) && playableNow(RAID_XMAS_ENDING_NOTCLEARED_ID))) {
           try {
             const xmasTotals = await raidXmasFetchTotals(RAID_XMAS_EVENT.id);
-            raidXmasStoryId = raidXmasStoryCandidates(xmasTotals, Date.now()).find(id => notPlayedYet(id)) || null;
+            raidXmasStoryId = raidXmasStoryCandidates(xmasTotals, Date.now()).find(id => playableNow(id)) || null;
           } catch (e) { raidXmasStoryId = null; }
         }
       }
@@ -6424,14 +6431,14 @@ function MonsterHeroGame() {
       //   ★第1部はハロウィン・ナイトの期間中だけ流す(r1206-031 社長「過去のイベントとか発生したりしちゃってる？ジャックのとか」)。
       //     終わったあとに始めた人へ第1部 → 第1.5部 → 遊び方 → 終章…と流れていた。第1部を見た人(参加した人)の続きは今までどおり
       const halloweenStoryId = RELEASE_FLAGS.rhythmEventPoints === true && Date.now() < Date.parse(HALLOWEEN_NIGHT_END_AT)
-        ? (halloweenNightStoryIdsAt(Date.now()).find(id => notPlayedYet(id)) || null) : null;
+        ? (halloweenNightStoryIdsAt(Date.now()).find(id => playableNow(id)) || null) : null;
       // 「鍵の向こう側へ」の第2〜7話。時刻が来ていて、まだ見ていない話のうち、いちばん古いもの(第1話は開幕・第8話は閉幕のお話として流れる)
       //   ★第2〜7話は、そのイベントの第1話を見た人(開催中に遊んでいた人)にだけ流す(r1206-031)。
       //     第1話は開催中にしか流れないので、終わったあとに始めた人へ途中の話だけが続けて流れていた
       const storySeriesOpened = (id) => (String(id).startsWith('pandora_wings_2026_') ? !notPlayedYet('pandora_wings_2026_ep1')
         : String(id).startsWith('flower3_2026_') ? !notPlayedYet(FLOWER3_OPEN_STORY_ID) : true);
       const pandoraWingsStoryId = RELEASE_FLAGS.rhythmWeeklyRanking === true
-        ? ([...pandoraWingsStoryIdsAt(Date.now()), ...flower3StoryIdsAt(Date.now())].find(id => notPlayedYet(id) && storySeriesOpened(id)) || null) : null;
+        ? ([...pandoraWingsStoryIdsAt(Date.now()), ...flower3StoryIdsAt(Date.now())].find(id => playableNow(id) && storySeriesOpened(id)) || null) : null;
       if (!liveEvent) {
         if (raidStartStoryReady) setRhythmEventStoryPending(prev => prev || RAID_JACK_STORY_START_ID);
         else if (raidHowtoReady) setRhythmEventStoryPending(prev => prev || RAID_JACK_HOWTO_STORY_ID);
@@ -6449,7 +6456,7 @@ function MonsterHeroGame() {
       }
       // ① 会話。まだ見ていなければ、HOMEに着いたところで流す
       const liveStoryId = rhythmEventStoryIdFor(liveEvent);
-      if (liveStoryId && notPlayedYet(liveStoryId)) {
+      if (liveStoryId && playableNow(liveStoryId)) {
         setRhythmEventStoryPending(prev => prev || liveStoryId);
       }
       else if (raidStartStoryReady) setRhythmEventStoryPending(prev => prev || RAID_JACK_STORY_START_ID);

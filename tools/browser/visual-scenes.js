@@ -483,6 +483,24 @@ const SCENES = [
     await s.page.waitForTimeout(1500);
     return ok;
   } },
+  // 🔄横(縦の端末で絵だけ回す)の全国ランキング(2026-12-07 社長の iPhone 横の写真「ジャケットでランキングの枠が少なすぎて見づらい」)。
+  // 縦の大きさ(tate=回すと 844×390・tate-s=回すと 568×320)で撮る
+  { id: 'beat-ranking-rot', area: 'モンヒロビート', name: 'この曲の全国ランキング(🔄横)', group: 'beat-extra', go: async (s) => {
+    const r = SCENES.find((x) => x.id === 'beat-songs-rot');
+    if (!(await r.go(s))) return false;
+    await s.page.evaluate(() => { const row = document.querySelector('[data-rhythm-song-row]'); if (row) row.click(); });
+    await s.page.waitForTimeout(800);
+    const ok = await s.page.evaluate(() => { const b = document.querySelector('[data-rhythm-demo-ranking]'); if (b) b.click(); return !!b; });
+    await s.page.waitForTimeout(1500);
+    return ok && !!(await s.page.$('[data-rhythm-ranking]'));
+  } },
+  { id: 'beat-ranking-rot-weekly', area: 'モンヒロビート', name: '全国ランキングの週間(🔄横)', group: 'beat-extra', go: async (s) => {
+    const r = SCENES.find((x) => x.id === 'beat-ranking-rot');
+    if (!(await r.go(s))) return false;
+    await s.page.evaluate(() => { const b = document.querySelector('[data-rhythm-ranking-tab="weekly"]'); if (b) b.click(); });
+    await s.page.waitForTimeout(1500);
+    return true;
+  } },
   // モードえらびの「ランキング」から開く画面(下に 全国ランキング / マスモンランキング / ビートランク のタブ)。2026-12-05 社長の指摘で足した
   ...['national', 'buddy', 'beatRank'].map((tab) => ({ id: `beat-rank-hub-${tab}`, area: 'モンヒロビート', name: `ランキング(下のタブ: ${tab})`, group: 'beat-extra', go: async (s) => {
     if (!(await homeBtn('モンヒロビート')(s))) return false;

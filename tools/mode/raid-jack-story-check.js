@@ -88,9 +88,9 @@ check('段階を倒したあとの話は a1→第2部 … a5→第6部', /a1: 'r
 
 // ⑥ 流す順番: 第1部 → 第1.5部 → 遊び方(2026-10-04・ユーザー指示「第1.5部を先に流して、そのあと遊び方を続ける」)
 check('第1.5部は、第1部を見終えていて、まだ見ていないときに並べる(公開フラグ・ビートPの公開が前提)',
-  /const raidStartStoryReady = RELEASE_FLAGS\.raidJack === true && RELEASE_FLAGS\.rhythmEventPoints === true\s*&& !notPlayedYet\(RAID_JACK_HOWTO_AFTER_STORY_ID\) && notPlayedYet\(RAID_JACK_STORY_START_ID\);/.test(app));
+  /const raidStartStoryReady = RELEASE_FLAGS\.raidJack === true && RELEASE_FLAGS\.rhythmEventPoints === true\s*&& !notPlayedYet\(RAID_JACK_HOWTO_AFTER_STORY_ID\) && playableNow\(RAID_JACK_STORY_START_ID\);/.test(app));
 check('遊び方は、第1.5部を見終えてから並べる(第1部を見終えただけでは出ない)',
-  /const raidHowtoReady = RELEASE_FLAGS\.raidJack === true && RELEASE_FLAGS\.rhythmEventPoints === true\s*&& !notPlayedYet\(RAID_JACK_STORY_START_ID\) && notPlayedYet\(RAID_JACK_HOWTO_STORY_ID\);/.test(app));
+  /const raidHowtoReady = RELEASE_FLAGS\.raidJack === true && RELEASE_FLAGS\.rhythmEventPoints === true\s*&& !notPlayedYet\(RAID_JACK_STORY_START_ID\) && playableNow\(RAID_JACK_HOWTO_STORY_ID\);/.test(app));
 check('HOMEの見回りは、第1.5部を遊び方より先に並べる(2か所とも)',
   (app.match(/raidStartStoryReady\) setRhythmEventStoryPending\(prev => prev \|\| RAID_JACK_STORY_START_ID\);\s*\n\s*else if \(raidHowtoReady\)/g) || []).length === 2);
 check('本編で第1部を見終えたら第1.5部へ、第1.5部を見終えたら遊び方へ、続けて流す(公開前・回想からのときは流さない)',
