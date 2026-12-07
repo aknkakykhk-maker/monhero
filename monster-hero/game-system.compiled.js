@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: ddc8e78669b12e03
+// source-sha256: 66d24456f7ba456b
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -9162,6 +9162,7 @@ const Audio_ = (() => {
     "audio/se-xmas-door-slam-far.mp3": "8fa2274b94ed",
     "audio/se-xmas-fall-heavy.mp3": "12b9e9b365ad",
     "audio/se-xmas-glass-break.mp3": "0ed694ed6846",
+    "audio/se-xmas-glass-shatter.mp3": "d134f2d454c6",
     "audio/se-xmas-gust.mp3": "35524a0cb585",
     "audio/se-xmas-heartbeat-slow.mp3": "3c94c9fc8353",
     "audio/se-xmas-knock-heavy-1.mp3": "a1a1915c80f5",
@@ -250998,6 +250999,9 @@ const MSX_EV_TITLE = Object.freeze({
   'ev.season.dec1': '大そうじ',
   'ev.season.dec2': '1年のふりかえり',
   'ev.season.dec3': '最後の年に向けて',
+  'ev.season.xmas1': 'クリスマスの飾りつけ',
+  'ev.season.xmas2': 'サンタのお手伝い',
+  'ev.season.xmas3': 'みんなのクリスマスパーティー',
   'ev.season.finaljan': '最後のお正月',
   'ev.season.finalapr': '最後のお花見',
   'ev.cup.eve': '大会の前の晩',
@@ -266168,7 +266172,21 @@ const msxTech2Backup = async (run, box) => {
     return false;
   }
 };
+const MSX_STORY_SEEN_KEY = 'mh_rhythm_event_story_v1';
+let msxMetAidsNow = [];
+const msxMetAidsRead = async () => {
+  try {
+    const raw = await storeGet(MSX_STORY_SEEN_KEY, [], false);
+    const seen = typeof normalizeRhythmEventRewardClaims === 'function' ? normalizeRhythmEventRewardClaims(raw) : Array.isArray(raw) ? raw.filter(x => typeof x === 'string') : [];
+    const momo = typeof MOMOSUKE_INTRO_SEEN_KEY !== 'undefined' ? (await storeGet(MOMOSUKE_INTRO_SEEN_KEY, false, false)) === true : false;
+    msxMetAidsNow = typeof assistantsUnlockedFrom === 'function' ? assistantsUnlockedFrom(seen).map(w => w && w.id).filter(id => typeof id === 'string' && (id !== 'momosuke' || momo)) : [];
+  } catch (_) {
+    msxMetAidsNow = [];
+  }
+  return msxMetAidsNow;
+};
 const msxReadAll = async SUC => {
+  msxMetAidsRead();
   const [run0, box, meta, unlocked, assistRaw, runOver] = await Promise.all([storeGet(MSX_KEYS.run, null), storeGet(MSX_KEYS.box, null), storeGet(MSX_KEYS.meta, null), storeGet('mh_unlocked_monsters', null), storeGet(MSX_ASSIST_KEY, null).catch(() => null), storeGet(MSX_RUN_OVER_KEY, null).catch(() => null)]);
   const run = msxRunOverMerge(run0, runOver);
   await msxTech2Backup(run, box);
@@ -266457,6 +266475,13 @@ const msxRivalFaceOf = (rivals, opp) => {
     kind: opp.rivalKind || null,
     id: opp.rivalId || null
   };
+};
+const MSX_SANTA_ART_AIDS = Object.freeze(['mua', 'kiki', 'momosuke', 'erubin', 'kyuko', 'dra']);
+const msxSantaBody = (aid, ex = 'happy') => {
+  if (!MSX_SANTA_ART_AIDS.includes(aid)) return msxBody(aid, ex);
+  const w = msxWho(aid);
+  const a = w && typeof assistantStandArt === 'function' ? assistantStandArt(w, ex, 'santa') : null;
+  return a || msxBody(aid, ex);
 };
 const msxBody = (aid, ex = 'happy') => {
   const w = msxWho(aid);
@@ -275706,6 +275731,25 @@ const MSX_LOOK = Object.freeze({
   even: '🤔 五分五分',
   risky: '😰 ちょっとあぶない'
 });
+const msxEvGuests = (s, evId, met) => {
+  const calls = typeof ASSISTANT_PEER_CALLS !== 'undefined' && ASSISTANT_PEER_CALLS ? ASSISTANT_PEER_CALLS : {};
+  const h = t => {
+    let x = 2166136261;
+    for (let i = 0; i < t.length; i++) {
+      x ^= t.charCodeAt(i);
+      x = Math.imul(x, 16777619);
+    }
+    return x >>> 0;
+  };
+  return (Array.isArray(met) ? met : []).filter((id, i, a) => typeof id === 'string' && id !== s.aid && a.indexOf(id) === i && calls[id] && calls[id][s.aid]).map(id => ({
+    id,
+    k: h(`${s.id}|${evId}|${id}`)
+  })).sort((a, b) => a.k - b.k || (a.id < b.id ? -1 : 1)).slice(0, 2).map(x => x.id);
+};
+const msxPeerCall = (from, to) => {
+  const t = typeof ASSISTANT_PEER_CALLS !== 'undefined' && ASSISTANT_PEER_CALLS && ASSISTANT_PEER_CALLS[from] ? ASSISTANT_PEER_CALLS[from][to] : '';
+  return typeof t === 'string' ? t.replace(/[(（].*$/, '').trim() : '';
+};
 function MsxEvent({
   run,
   setRun,
@@ -275747,7 +275791,7 @@ function MsxEvent({
       return null;
     }
   };
-  const main = evOf(scene) || {
+  const main0 = evOf(scene) || {
     lines: [],
     choices: [],
     after: [],
@@ -275755,6 +275799,28 @@ function MsxEvent({
     label: ''
   };
   const picked = o.picked || null;
+  const guests = !isStory && view && view.party ? msxEvGuests(s, view.id, typeof msxMetAidsNow !== 'undefined' ? msxMetAidsNow : []) : [];
+  const guestLines = guests.map(g => {
+    try {
+      return se && typeof se.say === 'function' ? se.say(`${view.id}.guest`, {
+        ...c2,
+        bond: undefined,
+        peer: msxPeerCall(g, s.aid)
+      }, {
+        who: g
+      }) : null;
+    } catch (e) {
+      return null;
+    }
+  }).filter(Boolean);
+  const partyNarr = guestLines.length ? (evOf(`${view.id}.party`) || {
+    lines: []
+  }).lines.filter(l => l.who === 'narr') : [];
+  const main = guestLines.length && partyNarr.length ? {
+    ...main0,
+    lines: [...partyNarr, ...guestLines, ...main0.lines.filter(l => l.who !== 'narr')]
+  } : main0;
+  const santa = !isStory && !!view && /^ev\.season\.xmas[123]$/.test(view.id);
   const choices = isStory ? main.choices.length ? main.choices : [{
     c: 'a',
     t: 'いっしょにがんばる'
@@ -275827,7 +275893,8 @@ function MsxEvent({
     const d = s.stats[k] - picked.before[k];
     if (d) ups[k] = d;
   });
-  const afterLines = picked ? picked.scenes.flatMap(sc => (evOf(sc) || {
+  const afterScenes = picked ? guestLines.length && view && view.id === 'ev.season.xmas3' ? [`${view.id}.partyres`, ...picked.scenes] : picked.scenes : [];
+  const afterLines = picked ? afterScenes.flatMap(sc => (evOf(sc) || {
     lines: []
   }).lines.concat((evOf(sc) || {
     after: []
@@ -275894,6 +275961,19 @@ function MsxEvent({
       bottom: '30%',
       height: '36%'
     }
+  }) : santa ? React.createElement("img", {
+    src: typeof msxSantaBody === 'function' ? msxSantaBody(s.aid, 'happy') : msxBody(s.aid, 'happy'),
+    alt: "",
+    "data-msx-ev-santa": typeof MSX_SANTA_ART_AIDS !== 'undefined' && MSX_SANTA_ART_AIDS.includes(s.aid) ? 'santa' : 'normal',
+    style: {
+      position: 'absolute',
+      right: '-3%',
+      bottom: '17%',
+      height: '88%',
+      width: '56%',
+      objectFit: 'contain',
+      objectPosition: 'right bottom'
+    }
   }) : isStory || isUniq || view && view.id === 'ev.self.anniv' ? React.createElement("img", {
     src: msxBody(s.aid, 'happy'),
     alt: "",
@@ -275934,9 +276014,11 @@ function MsxEvent({
       kind: k,
       title: head
     });
-  })(), React.createElement("div", {
+  })(), React.createElement("div", _extends({
     className: "v-talk"
-  }, shown.length ? shown.map((l, i) => React.createElement("div", {
+  }, guestLines.length ? {
+    'data-msx-ev-guests': guests.join(' ')
+  } : {}), shown.length ? shown.map((l, i) => React.createElement("div", {
     key: i
   }, who(l) ? React.createElement("span", {
     className: "who"

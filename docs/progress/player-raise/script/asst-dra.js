@@ -219,6 +219,12 @@ const MONSUC_SCRIPT_DRA = Object.freeze([
   { id:'ev.season.dec1.dra1', who:'dra', e:'normal', t:'大そうじか。高いところは{mon}に頼むわ。おでは膝が' },
   { id:'ev.season.dec2.dra1', who:'dra', e:'happy', t:'いい1年だったな。来年もよろしく頼むよ' },
   { id:'ev.season.dec3.dra1', who:'dra', e:'excited', t:'来年で最後か。教えたこと、全部出し切ろう' },
+  // 12月 クリスマス・3度目は助手共通(r1207-046)
+  { id:'ev.season.xmas1.dra1', who:'dra', e:'happy', t:'おでもサンタの帽子、かぶってみた。えへへ' },
+  { id:'ev.season.xmas2.dra1', who:'dra', e:'excited', t:'プレゼント配りか。おで、力仕事なら任せろ' },
+  { id:'ev.season.xmas3.dra1', who:'dra', e:'happy', t:'あったかいな。……メリークリスマス、えへへ' },
+  { id:'ev.season.xmas3.guest.dra1', who:'dra', e:'happy', t:'{peer}、おでも来たぞ。えへへ' },
+  { id:'ev.season.oct3.guest.dra1', who:'dra', e:'troubled', t:'{peer}、おでの後ろにいろ。……えへへ、おでもちょっとこわい' },
   { id:'ev.season.finaljan.dra1', who:'dra', e:'normal', t:'神頼みはここまでだ。あとは自分たちでつかむだけだよ' },
   { id:'ev.season.finalapr.dra1', who:'dra', e:'happy', t:'いい顔になったな、{mon}。……しめくくりといくか' },
   { id:'ev.small.omikuji.great.dra1', who:'dra', e:'excited', t:'大吉か。今年はもらったな' },

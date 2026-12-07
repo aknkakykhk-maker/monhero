@@ -35,6 +35,21 @@
 // 迷ったら「公開初日に遊ぶ人がこれを読んで意味が分かるか」で決める。
 const CHANGELOG = [
   {
+    date: "2026-12-08 00:42", type:'update', group:'success', title:'モンサクの季節の行事にクリスマスが加わりました', status:'new', helpId:'success-dex',
+    items:[
+      '育成の中の暦の12月に、「クリスマスの飾りつけ」「サンタのお手伝い」「みんなのクリスマスパーティー」が起きるようになりました。',
+      'クリスマスの行事では、サンタ服を持っている助手がサンタ服で登場します。',
+      '3度目のクリスマスとハロウィンには、ほかの助手も遊びに来ます。',
+      '現実の日付とは関係なく、育成の中の暦で起きます。',
+    ],
+  },
+  {
+    date: "2026-12-08 00:35", type:'fix', group:'battle', title:'事件簿で、鳴っていなかった効果音が鳴るようになりました', status:'new',
+    items:[
+      '事件簿の一部の場面で、効果音が鳴っていなかったのを直しました。',
+    ],
+  },
+  {
     date: "2026-12-07 23:15", seenAliases:['update-rtn2kb','update-a5j486','update-1x2yb60','update-1lale7a','update-1tftf6e','update-vbnrdl'], type:'update', group:'battle', title:'バトルの技の演出と音を新しくし、画面を見やすく軽くしました', idTitle:'バトルの技の演出と音を新しくし、画面を見やすくしました', status:'new', helpId:'tactics-battle',
     items:[
       '■画面を軽く',

@@ -63,6 +63,11 @@
   const SEASON_MONTHS = [1, 4, 8, 10, 12];
   const SEASON_KEY = { 1: 'jan', 4: 'apr', 8: 'aug', 10: 'oct', 12: 'dec' };
   const ANNIV_TURN = 13; // 育成の記念日のターン(ジュニア期8月)
+  // 12月が選ばれた年に、「年の瀬」(dec1〜3)の代わりに「クリスマス」(xmas1〜3)を出す率(r1207-046 案A)。育成と年ごとに決まった乱数で決める(保存は増やさない)。
+  //   ゲームの中の暦で決まる(現実の日付では変わらない)。1年に出る季節の行事の数(SEASON_PER_YEAR)は変えない
+  const XMAS_RATE = 0.5;
+  // ほかの助手が顔を出す「助手共通」の出来事(3度目のクリスマス・ハロウィン)。だれが来るかは画面が決める(56-monhero-success-main.jsx の msxEvGuests)
+  const PARTY_IDS = Object.freeze(['ev.season.xmas3', 'ev.season.oct3']);
   const SEASON_PER_YEAR = 2; // 1年に2つ(EVENTS §0・§5 の「約15回」に収めるため。§5 の表の3つより1つ少ない)。どの2つかは育成ごとに決まった乱数で選ぶ(くり返し遊んでも同じにならない)
 
   // ---- 出来事の表 ----
@@ -149,6 +154,10 @@
     { id: 'ev.season.dec1', kind: 'season', slot: 'fixed', ch: { a: { fx: [['st', 'life', S], ['hp', -10]] }, b: { fx: [['hp', 10]] } } },
     { id: 'ev.season.dec2', kind: 'season', slot: 'fixed', ch: { a: { fx: [['loy', 6]] }, b: { fx: [['buff', 'yaruki']] } } },
     { id: 'ev.season.dec3', kind: 'season', slot: 'fixed', ch: { fx: [['buff', 'yaruki']] } },
+    // クリスマス(r1207-046・社長「モンサクでハロウィンとかクリスマスイベントいいね」)。12月に「年の瀬」の代わりに出る(XMAS_RATE)。効き目の大きさは同じ年のハロウィンとそろえた
+    { id: 'ev.season.xmas1', kind: 'season', slot: 'fixed', ch: { a: { fx: [['pop', 6]] }, b: { fx: [['pop', 3], ['loy', 3]] } } },
+    { id: 'ev.season.xmas2', kind: 'season', slot: 'fixed', ch: { a: { fx: [['fame', 800], ['hp', -10]] }, b: { fx: [['fame', 320]] } } },
+    { id: 'ev.season.xmas3', kind: 'season', slot: 'fixed', ch: { fx: [['buff', 'gokigen']] } },
     { id: 'ev.season.finaljan', kind: 'season', slot: 'fixed', ch: { fx: [['loy', 6], ['str', -10]] } },
     { id: 'ev.season.finalapr', kind: 'season', slot: 'fixed', ch: { fx: [['loy', 3], ['str', -20]] } },
 
@@ -259,6 +268,8 @@
       for (let i = m.length - 1; i > 0; i--) { const j = Math.floor(rng() * (i + 1)); [m[i], m[j]] = [m[j], m[i]]; }
       return m.slice(0, SEASON_PER_YEAR).sort((a, b) => a - b);
     };
+    // その年の12月が「クリスマス」か(育成と年ごとに決まる)
+    const xmasYear = (s, pkey) => rngOf(s.id, 'xmas', pkey)() < XMAS_RATE;
     // 決まって起きるもの(ターンのはじめ)。前のターンにほかが出て見送ったものは、次の月まで待つ
     const fixedDue = (s) => {
       const ev = evOf(s); const p = periodOf(s.turn); const mo = monthOf(s.turn);
@@ -268,7 +279,7 @@
       if (p.key === 'final') { for (const [m, id] of [[1, 'ev.season.finaljan'], [4, 'ev.season.finalapr']]) if (mo >= m && mo <= m + 2 && !seen(id)) return BYX[id]; return null; }
       // 季節の行事は、その月と次の月に出す。お話やほかの決まった出来事に押し出されたときだけ、もう1か月待つ(ミハリ #6869 の残り: oct3 が消えた)
       const y = yearOf(s); if (!y) return null;
-      for (const m of seasonsOf(s, p.key)) { const id = `ev.season.${SEASON_KEY[m]}${y}`; if (mo >= m && mo <= m + 2 && !seen(id) && BYX[id]) return BYX[id]; }
+      for (const m of seasonsOf(s, p.key)) { const id = `ev.season.${m === 12 && xmasYear(s, p.key) ? 'xmas' : SEASON_KEY[m]}${y}`; if (mo >= m && mo <= m + 2 && !seen(id) && BYX[id]) return BYX[id]; }
       return null;
     };
 
@@ -293,6 +304,7 @@
       if (cast && Number.isInteger(cast.cheer2)) { view.cheer2 = cast.cheer2; view.cheer2Name = s.team[cast.cheer2] && s.team[cast.cheer2].name; }
       if (e.kind === 'uniq') { view.aid = e.aid; view.title = e.title || ''; } // 固有イベント(助手1人分のストーリー)
       if (e.id === 'ev.self.favtrain') view.train = favCand(s);
+      if (PARTY_IDS.includes(e.id)) view.party = true; // ほかの助手が顔を出す(画面が会っている助手から選ぶ)
       if (e.id === 'ev.team.kin' || e.id === 'ev.daily.find') view.item = giftOf(s, e.id === 'ev.team.kin' ? 'kin' : 'find', cast ? cast.cheer : null);
       if (e.id === 'ev.goal.done' || e.id === 'ev.goal.miss') view.goal = o && o.goal;
       if (e.id === 'ev.cup.eve') { const p = periodOf(s.turn); view.cup = p.key === 'final' ? 'summit' : (FORCED[p.key] && FORCED[p.key].name) || null; }
@@ -480,7 +492,7 @@
     };
     const buffs = (s) => (s && s.ev && Array.isArray(s.ev.buff) ? s.ev.buff.filter(b => BUFFS[b.k]).map(b => ({ k: b.k, icon: BUFFS[b.k].icon, name: BUFFS[b.k].name, text: BUFFS[b.k].text, long: BUFFS[b.k].long, good: BUFFS[b.k].good !== false, left: b.k === 'hirameki' ? null : b.left, with: b.with })) : []);
 
-    return Object.freeze({ VERSION, LIST: EVENTS, BY_ID: BYX, UNIQ, BUFFS, EFFECT, RATE, OMIKUJI, GOAL_LINE, GOAL_REWARD, norm, due: peekDue, open, pick, mod, tick, buffs, STAT_TARGETS, lookOf });
+    return Object.freeze({ VERSION, LIST: EVENTS, BY_ID: BYX, UNIQ, BUFFS, EFFECT, RATE, OMIKUJI, GOAL_LINE, GOAL_REWARD, XMAS_RATE, PARTY_IDS, xmasYear, norm, due: peekDue, open, pick, mod, tick, buffs, STAT_TARGETS, lookOf });
   };
 
   const api = Object.freeze({ VERSION, LIST: EVENTS, BY_ID, BUFFS, RATE, SLOTS, create });

@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: fe7dc042b744ba94
+// generated-sha256: a165dcc18e0c09bc
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -6885,6 +6885,7 @@ const Audio_ = (() => {
     "audio/se-xmas-door-slam-far.mp3": "8fa2274b94ed",
     "audio/se-xmas-fall-heavy.mp3": "12b9e9b365ad",
     "audio/se-xmas-glass-break.mp3": "0ed694ed6846",
+    "audio/se-xmas-glass-shatter.mp3": "d134f2d454c6",
     "audio/se-xmas-gust.mp3": "35524a0cb585",
     "audio/se-xmas-heartbeat-slow.mp3": "3c94c9fc8353",
     "audio/se-xmas-knock-heavy-1.mp3": "a1a1915c80f5",
@@ -111069,7 +111070,7 @@ const MSX_EV_TITLE = Object.freeze({
   'ev.body.injury': 'けがの手前', 'ev.body.runaway': '元気がない', 'ev.body.healed': '治った', 'ev.body.home': '帰ってきた',
   'ev.season.jan1': '初もうで', 'ev.season.jan2': '書きぞめ', 'ev.season.jan3': '新年の願い事', 'ev.season.apr1': 'お花見', 'ev.season.apr2': '春の町', 'ev.season.apr3': '1年前の写真',
   'ev.season.aug1': '夏祭りの金魚すくい', 'ev.season.aug2': '夏祭りの力くらべ', 'ev.season.aug3': '花火', 'ev.season.oct1': 'ハロウィンの仮装', 'ev.season.oct2': 'ハロウィンのお菓子', 'ev.season.oct3': 'ハロウィンのきもだめし',
-  'ev.season.dec1': '大そうじ', 'ev.season.dec2': '1年のふりかえり', 'ev.season.dec3': '最後の年に向けて', 'ev.season.finaljan': '最後のお正月', 'ev.season.finalapr': '最後のお花見',
+  'ev.season.dec1': '大そうじ', 'ev.season.dec2': '1年のふりかえり', 'ev.season.dec3': '最後の年に向けて', 'ev.season.xmas1': 'クリスマスの飾りつけ', 'ev.season.xmas2': 'サンタのお手伝い', 'ev.season.xmas3': 'みんなのクリスマスパーティー', 'ev.season.finaljan': '最後のお正月', 'ev.season.finalapr': '最後のお花見',
   'ev.cup.eve': '大会の前の晩', 'ev.cup.interview': '取材', 'ev.cup.after': '負けたあと',
   issa: 'イッサ博士があらわれた', 'aw.awake': '覚醒', 'aw.super': '超覚醒',
 });
@@ -119450,7 +119451,21 @@ const msxTech2Backup = async (run, box) => {
     return true;
   } catch (e) { return false; }
 };
+// 遊んでいる人が会っている助手(季節の行事の「助手共通」に顔を出す子・r1207-046)。お話の見た印を読むだけ(書かない・新しいキーは作らない)。
+//   本編の判定(60-app.jsx の metIds)と同じ: 解放の条件(assistantsUnlockedFrom)を満たし、ももすけは初めの会話を見ていること。読めなければだれも来ない
+const MSX_STORY_SEEN_KEY = 'mh_rhythm_event_story_v1'; // 60-app.jsx の RHYTHM_EVENT_STORY_KEY と同じキー
+let msxMetAidsNow = [];
+const msxMetAidsRead = async () => {
+  try {
+    const raw = await storeGet(MSX_STORY_SEEN_KEY, [], false);
+    const seen = typeof normalizeRhythmEventRewardClaims === 'function' ? normalizeRhythmEventRewardClaims(raw) : (Array.isArray(raw) ? raw.filter((x) => typeof x === 'string') : []);
+    const momo = typeof MOMOSUKE_INTRO_SEEN_KEY !== 'undefined' ? (await storeGet(MOMOSUKE_INTRO_SEEN_KEY, false, false)) === true : false;
+    msxMetAidsNow = typeof assistantsUnlockedFrom === 'function' ? assistantsUnlockedFrom(seen).map((w) => w && w.id).filter((id) => typeof id === 'string' && (id !== 'momosuke' || momo)) : [];
+  } catch (_) { msxMetAidsNow = []; }
+  return msxMetAidsNow;
+};
 const msxReadAll = async (SUC) => {
+  msxMetAidsRead();
   const [run0, box, meta, unlocked, assistRaw, runOver] = await Promise.all([
     storeGet(MSX_KEYS.run, null), storeGet(MSX_KEYS.box, null), storeGet(MSX_KEYS.meta, null), storeGet('mh_unlocked_monsters', null), storeGet(MSX_ASSIST_KEY, null).catch(() => null),
     storeGet(MSX_RUN_OVER_KEY, null).catch(() => null),
@@ -119618,6 +119633,11 @@ const msxRivalFaceOf = (rivals, opp) => {
   const cand = Array.isArray(rivals) ? rivals.find((r) => r && ((opp.rivalId && r.id === opp.rivalId) || (!opp.rivalId && r.name === opp.name))) : null;
   return cand || { kind: opp.rivalKind || null, id: opp.rivalId || null };
 };
+// サンタ服の立ち絵(季節の行事のクリスマス・r1207-046)。絵はクリスマスイベントの物をそのまま(立ち絵の置き場は assistantStandArt が決める)。
+//   サンタ服があるのはこの表の助手だけ(社長「あつとソラシドはサンタ服ないよ」: 2人の santa フォルダの絵は探偵の衣装)。表に無い助手・絵の無い表情は、いつもの絵で出す。
+//   表は data/breeder.js のクリスマスの衣装(名前「クリスマス」)と、tools/success/monsuc-xmas-season-check.js が突き合わせる
+const MSX_SANTA_ART_AIDS = Object.freeze(['mua', 'kiki', 'momosuke', 'erubin', 'kyuko', 'dra']);
+const msxSantaBody = (aid, ex = 'happy') => { if (!MSX_SANTA_ART_AIDS.includes(aid)) return msxBody(aid, ex); const w = msxWho(aid); const a = w && typeof assistantStandArt === 'function' ? assistantStandArt(w, ex, 'santa') : null; return a || msxBody(aid, ex); };
 const msxBody = (aid, ex = 'happy') => { const w = msxWho(aid); return w && typeof assistantFullImage === 'function' ? (msxWearPick(aid, ex, (e) => assistantFullImage(w, e)) || msxFace(aid, ex)) : msxFace(aid, ex); };
 const msxAidName = (aid) => { const w = msxWho(aid); return w ? w.name : aid; };
 // 育てた子の「シナリオ・助手」(2026-12-04 社長「育成後のマスモンとかのデータに、どのシナリオでどの助手でやったかも出して。ランキングからも見れるように」)。
@@ -122878,6 +122898,16 @@ function MsxStats({ run, setRun, v, ev, onClose, onOpenTech = null }) {
 // ---- 出来事の画面(見本 v3-K の K4 の形)。ランダムイベント(芯の SUC.events)と助手の連続イベント(芯の storyStep)の両方をここで出す ----
 //   台詞は台本エンジンの event(場面)。選ぶ前に閉じても、芯が出来事を覚えている(s.ev.pend)ので同じ物がもう一度出る
 const MSX_LOOK = Object.freeze({ safe: '', good: '🙂 いけそう', even: '🤔 五分五分', risky: '😰 ちょっとあぶない' });
+// 季節の行事の「助手共通」(r1207-046・社長「ストーリーに他助手も登場する助手共通いべとかもいれてもよさそう」): 3度目のクリスマス・ハロウィン(芯の view.party)に、
+//   会っている助手(msxMetAidsNow)から、育成中の助手を除いて2人まで顔を出す。だれが来るかは育成と出来事ごとに決まる(開き直しても同じ・保存は増やさない)
+const msxEvGuests = (s, evId, met) => {
+  const calls = typeof ASSISTANT_PEER_CALLS !== 'undefined' && ASSISTANT_PEER_CALLS ? ASSISTANT_PEER_CALLS : {};
+  const h = (t) => { let x = 2166136261; for (let i = 0; i < t.length; i++) { x ^= t.charCodeAt(i); x = Math.imul(x, 16777619); } return x >>> 0; };
+  return (Array.isArray(met) ? met : []).filter((id, i, a) => typeof id === 'string' && id !== s.aid && a.indexOf(id) === i && calls[id] && calls[id][s.aid])
+    .map((id) => ({ id, k: h(`${s.id}|${evId}|${id}`) })).sort((a, b) => a.k - b.k || (a.id < b.id ? -1 : 1)).slice(0, 2).map((x) => x.id);
+};
+// 来た子から育成中の助手への呼び方(助手どうしの呼び方の表・「もも(好意が暴走すると…)」のような書き足しは外す)
+const msxPeerCall = (from, to) => { const t = typeof ASSISTANT_PEER_CALLS !== 'undefined' && ASSISTANT_PEER_CALLS && ASSISTANT_PEER_CALLS[from] ? ASSISTANT_PEER_CALLS[from][to] : ''; return typeof t === 'string' ? t.replace(/[(（].*$/, '').trim() : ''; };
 function MsxEvent({ run, setRun, v, ev, ctx, bondLv, onDone }) {
   const { SUC } = msxSuc;
   const s = run.s;
@@ -122896,8 +122926,14 @@ function MsxEvent({ run, setRun, v, ev, ctx, bondLv, onDone }) {
   const gotGift = giftItem && s.ev && s.ev.flags && s.ev.flags[`gift_${view.id === 'ev.team.kin' ? 'kin' : 'find'}`] === s.turn;
   const c2 = { ...ctx, bond: bondLv, cheer: view && view.cheerName, cheer2: view && view.cheer2Name, train: view && view.train ? MSX_STAT_NAME[view.train] : undefined, item: giftItem ? giftItem.name : undefined };
   const evOf = (sc) => { try { return se && typeof se.event === 'function' && sc ? se.event(sc, c2) : null; } catch (e) { return null; } };
-  const main = evOf(scene) || { lines: [], choices: [], after: [], head: null, label: '' };
+  const main0 = evOf(scene) || { lines: [], choices: [], after: [], head: null, label: '' };
   const picked = o.picked || null;
+  // 助手共通: 来た子がいれば、地の文を「みんなが来た」版に替え、来た子のひとことを育成中の助手の前に入れる(4行に収まる: 地の文・来た子2人・育成中の助手)
+  const guests = !isStory && view && view.party ? msxEvGuests(s, view.id, typeof msxMetAidsNow !== 'undefined' ? msxMetAidsNow : []) : [];
+  const guestLines = guests.map((g) => { try { return se && typeof se.say === 'function' ? se.say(`${view.id}.guest`, { ...c2, bond: undefined, peer: msxPeerCall(g, s.aid) }, { who: g }) : null; } catch (e) { return null; } }).filter(Boolean);
+  const partyNarr = guestLines.length ? ((evOf(`${view.id}.party`) || { lines: [] }).lines.filter((l) => l.who === 'narr')) : [];
+  const main = guestLines.length && partyNarr.length ? { ...main0, lines: [...partyNarr, ...guestLines, ...main0.lines.filter((l) => l.who !== 'narr')] } : main0;
+  const santa = !isStory && !!view && /^ev\.season\.xmas[123]$/.test(view.id); // クリスマスは助手が出る(サンタ服のある助手はサンタ服・無い助手はいつもの絵。msxSantaBody)
   const choices = isStory ? (main.choices.length ? main.choices : [{ c: 'a', t: 'いっしょにがんばる' }, { c: 'b', t: 'ゆっくりいこう' }])
     : (view && view.choices ? view.choices.map((ch) => ({ ...ch, t: (main.choices.find((x) => x.c === ch.c) || {}).t || ch.c })) : []);
   const choose = (c) => {
@@ -122912,7 +122948,8 @@ function MsxEvent({ run, setRun, v, ev, ctx, bondLv, onDone }) {
     setRun({ ...run, s: r.state, out: { ...o, picked: { scenes: [r.out.next || (view && view.id ? `${view.id}.res` : null), r.out.scene].filter(Boolean), before: s.stats, hp0: s.hp, st0: s.stress, ...gfxSnap(s), res: r.out.res, delta: r.out.delta || null, apt: r.out.delta && r.out.delta.apt ? r.out.delta.apt : null } } });
   };
   const ups = {}; if (picked && picked.before) MSX_STATS.forEach((k) => { const d = s.stats[k] - picked.before[k]; if (d) ups[k] = d; });
-  const afterLines = picked ? picked.scenes.flatMap((sc) => (evOf(sc) || { lines: [] }).lines.concat((evOf(sc) || { after: [] }).after)) : [];
+  const afterScenes = picked ? (guestLines.length && view && view.id === 'ev.season.xmas3' ? [`${view.id}.partyres`, ...picked.scenes] : picked.scenes) : [];
+  const afterLines = picked ? afterScenes.flatMap((sc) => (evOf(sc) || { lines: [] }).lines.concat((evOf(sc) || { after: [] }).after)) : [];
   const shown = (picked && (afterLines.length || !(view && view.watch)) ? afterLines : main.lines).slice(0, 4); // 見るだけの出来事(拾い物など)は、結果のあとも台詞を残す
   const head = isStory ? `${msxAidName(s.aid)}のお話 ${o.ep === 'special' ? '特別な1話' : `第${o.ep}話`}` : isUniq ? `${msxAidName(s.aid)}の${view.title ? `「${view.title}」` : 'お話'}` : view && view.id === 'ev.self.anniv' ? '初めての育成記念日' : (view && view.head) || main.label || '育成イベント';
   const cheerIdx = view && Number.isInteger(view.cheer) ? view.cheer : null;
@@ -122924,6 +122961,7 @@ function MsxEvent({ run, setRun, v, ev, ctx, bondLv, onDone }) {
       <div className="gr" style={{ left: '30%', bottom: 'calc(30% - 5px)' }}/>
       <MsxMonArt run={run} className="mon" style={{ left: '30%', bottom: '30%', height: '17%' }} live/>
       {cheerIdx != null && s.team[cheerIdx] ? (Array.isArray(s.team[cheerIdx].colors) && s.team[cheerIdx].colors.some(Boolean) && typeof DyedMonsterImage === 'function' ? <DyedMonsterImage baseId={s.team[cheerIdx].species} src={msxMonImg(s.team[cheerIdx].species)} masuColors={s.team[cheerIdx].colors} alt="" draggable={false} className="mon" style={{ left: '70%', bottom: '30%', height: '36%' }}/> : <img className="mon" src={msxMonImg(s.team[cheerIdx].species)} alt="" style={{ left: '70%', bottom: '30%', height: '36%' }}/>)
+        : santa ? <img src={typeof msxSantaBody === 'function' ? msxSantaBody(s.aid, 'happy') : msxBody(s.aid, 'happy')} alt="" data-msx-ev-santa={typeof MSX_SANTA_ART_AIDS !== 'undefined' && MSX_SANTA_ART_AIDS.includes(s.aid) ? 'santa' : 'normal'} style={{ position: 'absolute', right: '-3%', bottom: '17%', height: '88%', width: '56%', objectFit: 'contain', objectPosition: 'right bottom' }}/>
         : isStory || isUniq || (view && view.id === 'ev.self.anniv') ? <img src={msxBody(s.aid, 'happy')} alt="" style={{ position: 'absolute', right: '-3%', bottom: '17%', height: '88%', width: '56%', objectFit: 'contain', objectPosition: 'right bottom' }}/> : null}
       {isStory && !picked ? <div className="msx-ev-tc" aria-hidden="true" data-msx-ev-title><small>{msxAidName(s.aid)}のお話</small><b>{o.ep === 'special' ? '特別な1話' : `第${o.ep}話`}</b></div> : null}
       {view && view.id === 'ev.self.peakin' && !picked ? <div className="msx-peak-card msx-pop" data-msx-peak-start>🔥 ピークが始まった!</div> : null}
@@ -122935,7 +122973,7 @@ function MsxEvent({ run, setRun, v, ev, ctx, bondLv, onDone }) {
         const k = view && view.kind === 'team' ? 'team' : view && view.kind === 'cup' ? 'cup' : 'ikusei';
         return <MsxEvHead kind={k} title={head}/>;
       })()}
-      <div className="v-talk">{shown.length ? shown.map((l, i) => <div key={i}>{who(l) ? <span className="who">{who(l)}</span> : null}{who(l) ? `「${l.t}」` : l.t}</div>) : <div>{picked ? '…' : 'なにか起きそうだ…'}</div>}</div>
+      <div className="v-talk" {...(guestLines.length ? { 'data-msx-ev-guests': guests.join(' ') } : {})}>{shown.length ? shown.map((l, i) => <div key={i}>{who(l) ? <span className="who">{who(l)}</span> : null}{who(l) ? `「${l.t}」` : l.t}</div>) : <div>{picked ? '…' : 'なにか起きそうだ…'}</div>}</div>
     </div>
     {picked ? (<>
       {Object.keys(ups).length ? <MsxStRow who={s} stats={s.stats} ups={ups}/> : null}

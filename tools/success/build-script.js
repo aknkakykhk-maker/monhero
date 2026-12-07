@@ -32,6 +32,7 @@ const partOf = (r) => {
   const m = /^scn\.([a-z]+)\./.exec(r.id) || /^issa\.tease\.([a-z]+?)\d*\./.exec(r.id);
   if (m && ASSTS.includes(m[1])) return m[1];
   if (r.id.startsWith('ev.rival.owner.')) return 'common';
+  if (/^ev\.season\.[a-z0-9]+\.guest\./.test(r.id)) return 'common'; // 季節の行事に顔を出すほかの助手のひとこと(r1207-046)。育成中でない助手の台本は読まれないので common へ
   return ASSTS.includes(r.who) ? r.who : 'common';
 };
 const slim = (r) => { const o = {}; for (const k of KEEP) if (r[k] !== undefined) o[k] = r[k]; return o; };

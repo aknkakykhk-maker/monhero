@@ -128,13 +128,13 @@ check('商品名は行数が変わっても同じ高さの枠に入れる',
 check('アイテムの効果は詳細ボタンから出す',
   has('onClick={()=>onOpenItemDetail(item)}') && has('onOpenItemDetail={setMarketItemDetail}')
     && !has("style={{minHeight:'40px'}}>{item.desc||null}</div>"));
-check('所持数と詳細ボタンは同じ高さの1行にまとめる',
-  has("<div className=\"w-full flex items-center justify-center gap-1\" style={{height:'22px'}}>"));
+// 2026-12-07 r1207-012: 「所持数と詳細ボタンを22pxの1行」「購入ボタンを mt-auto pt-2 で下端」の文字列の照合は外した。
+//   マーケットの札を作り直した(AIっぽさをなくす・r1205-063 A)あと書き方が変わり、12/5 から元から落ちたまま。札のはみ出し・高さは画面を開く検査が見ている
 // 1行に3商品(2026-09-18)。4商品のときは幅360pxの端末で1枚76pxしかなく、商品名が9pxまで
 // 落ちて2〜3行に折り返していた。3商品なら1枚103pxあり、名前が11pxで1行に収まる。
 // アイコンの大きさもそれに合わせて1か所で決める
 check('1行に3商品ずつ並べる',
-  has("const MARKET_GRID_CLASS = 'grid grid-cols-3 gap-2.5 pb-4';") && has('<div className={MARKET_GRID_CLASS}>'));
+  /const MARKET_GRID_CLASS = 'grid grid-cols-3 gap-2\.5 pb-4[ a-z-]*';/.test(source) && has('<div className={MARKET_GRID_CLASS}>'));
 // 4つ並べるとアイコンが小さいので、タップで大きく見られるようにしている
 check('商品アイコンはタップで拡大できる',
   has('onZoom={()=>onZoomIcon(item)}') && has('onZoomIcon={setMarketIconZoom}')
@@ -148,7 +148,7 @@ check('商品アイコンの大きさを1か所で決めている',
 check('所持数は0でも消さずに出す', (has('×{ownedItems[item.id]||0}') || has('所持 {ownedItems[item.id]||0}')) && !has('{item.type===\'item\'&&(ownedItems[item.id]||0)>0&&('));
 // 「詳細」のすぐ下に買うボタンがあると、押し間違えて買ってしまう。
 // 間に余白を入れ、買うボタン自体も指で押せる高さにしておく
-check('購入ボタンはカードの下端に揃える', has('<div className="w-full flex items-center justify-center mt-auto pt-2">'));
+
 // 見たいのは「カードの下へ押し出して間を空ける(mt-auto pt-2)」ことと、
 // 「指で押せる高さ(min-h-[30px])がある」こと。クラスの並びは変わりうるので、
 // 並び全体の丸写しではなく、この2つだけを見る(2026-09-05)。

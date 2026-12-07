@@ -25,6 +25,8 @@ const VIEWS = [
   { id: 'p320x568', name: '縦 320×568', w: 320, h: 568 },
   { id: 'l844x390', name: '横 844×390', w: 844, h: 390 },
   { id: 'l667x375', name: '横 667×375', w: 667, h: 375 },
+  // 小さい横(本番の 568×320 で顔が画面の下で切れた・2026-11-08)。前は assistant-life-home-faces-small-check.js が同じ見張りを別に回していた(2026-12-07 r1207-012 でここへまとめた)
+  { id: 'l568x320', name: '横 568×320', w: 568, h: 320 },
   { id: 'r390x844', name: '🔄横 390×844', w: 390, h: 844, rot: true },
   { id: 'r375x667', name: '🔄横 375×667', w: 375, h: 667, rot: true },
 ];
@@ -76,6 +78,12 @@ const LONG = 'トーナメントでも総当たりでもいいし、来られな
       const extra = await page.locator('[data-assistant-life-home-faces-extra]').count();
       check(`${T}会った助手8人がバッジに出る(顔は最大3人ずつ+「+n」)`, idsN === 8 && n === 7 && extra === 1, `居場所の記録 ${idsN}人 / 顔 ${n}枚 / +n ${extra}個`);
       { const ng = await homeFacesProblems(page); check(`${T}顔バッジはボタンの右上にあり、ボタン・画面の端に重ならない/ドックのボタンどうしも重ならない`, ng.length === 0, ng.slice(0, 6).join(' / ')); }
+      // 顔バッジとドックのボタンが画面の中(上下左右)。前は assistant-life-home-faces-small-check.js(5つの大きさ)が見ていた
+      { const out = await page.evaluate(() => { const ng = [];
+          for (const f of document.querySelectorAll('[data-assistant-life-home-faces]')) { const r = f.getBoundingClientRect(); if (!r.width) continue; if (r.top < -10 || r.left < -10 || r.bottom > innerHeight + 1 || r.right > innerWidth + 10) ng.push(`顔バッジが画面の外 ${f.getAttribute('data-assistant-life-home-faces')}`); }
+          for (const sel of ['[data-home-fac]', '[data-home-monhero-success]', '.mh-home-dock', '.mh-home-side-btn', '.mh-home-event-banner', '.mh-home-tour-banner', '.mh-home-settings']) for (const e of document.querySelectorAll(sel)) { if (!e.offsetParent || e.closest('.mh-home-menu:not(.is-open)')) continue; /* 閉じたメニュー(☰)の中のボタンは画面の外に引っ込むのが正しい */ const r = e.getBoundingClientRect(); if (!r.width) continue; if (r.top < -1 || r.left < -1 || r.bottom > innerHeight + 1 || r.right > innerWidth + 1) ng.push(`ボタンが画面の外 ${sel}`); }
+          return ng; });
+        check(`${T}顔バッジとドックのボタンが画面の中`, out.length === 0, [...new Set(out)].join(' / ')); }
       if (SHOTS) await page.screenshot({ path: path.join(shotDir, `home-faces-${v.id}.png`) });
       // 吹き出しを長くする
       const grew = await page.evaluate((t) => { const el = document.querySelector('.mh-home-assistant [data-bubble-text]'); if (!el) return false; el.textContent = t; window.dispatchEvent(new Event('resize')); return true; }, LONG);
