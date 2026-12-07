@@ -28,8 +28,8 @@ const RHYTHM_MULTI_PUBLIC_RELEASE = true;
 //   false のあいだは今までの演出と合成音のまま(本番は変わらない)。ミハリの確認のあとで true にする
 const BATTLE_FX_RENEW_PUBLIC_RELEASE = true;
 // モンヒロバトルの技の演出の一新を全部の技へ広げる(24-battle-fx-renew.jsx の属性ごとの絵と音・台帳 r1205-056 追記7)。
-//   false のあいだは、一新した5つの技のほかは今までの演出と合成音のまま。社長の動画の確認とミハリの確認のあとで true にする
-const BATTLE_FX_RENEW_ALL_PUBLIC_RELEASE = false;
+//   false のあいだは、一新した5つの技のほかは今までの演出と合成音のまま。2026-12-07 社長が動画を見て「このまま公開」(追記8)→ true
+const BATTLE_FX_RENEW_ALL_PUBLIC_RELEASE = true;
 // モンサクのバトルの演出と音の一新(56-monsuc-btfx.jsx・台帳 r1205-056)。技ごとの当たり・弱めた光・設定に従う揺れ・声援と一撃入魂のカットイン。
 //   2026-12-05 社長が動画(v2)で OK(問い1 A・問い2 B)→ ミハリの確認のあとで true
 const MONSUC_FX_RENEW_PUBLIC_RELEASE = true;
