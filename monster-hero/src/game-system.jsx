@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: 948ce671271a8f72
+// generated-sha256: 9e7ed1c0744ca80a
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -111070,7 +111070,7 @@ const MSX_EV_TITLE = Object.freeze({
   'ev.body.injury': 'けがの手前', 'ev.body.runaway': '元気がない', 'ev.body.healed': '治った', 'ev.body.home': '帰ってきた',
   'ev.season.jan1': '初もうで', 'ev.season.jan2': '書きぞめ', 'ev.season.jan3': '新年の願い事', 'ev.season.apr1': 'お花見', 'ev.season.apr2': '春の町', 'ev.season.apr3': '1年前の写真',
   'ev.season.aug1': '夏祭りの金魚すくい', 'ev.season.aug2': '夏祭りの力くらべ', 'ev.season.aug3': '花火', 'ev.season.oct1': 'ハロウィンの仮装', 'ev.season.oct2': 'ハロウィンのお菓子', 'ev.season.oct3': 'ハロウィンのきもだめし',
-  'ev.season.dec1': '大そうじ', 'ev.season.dec2': '1年のふりかえり', 'ev.season.dec3': '最後の年に向けて', 'ev.season.xmas1': 'クリスマスの飾りつけ', 'ev.season.xmas2': 'サンタのお手伝い', 'ev.season.xmas3': 'みんなのクリスマスパーティー', 'ev.season.pfeb1': 'はじめてのチョコ作り', 'ev.season.pfeb2': 'チョコのおすそわけ', 'ev.season.pfeb3': 'モンスターからのチョコ', 'ev.season.pjul1': '七夕の短冊', 'ev.season.pjul2': '天の川の星さがし', 'ev.season.pjul3': '笹舟流し', 'ev.season.poct1': 'かぼちゃのお菓子作り', 'ev.season.poct2': 'ハロウィンのかくれんぼ', 'ev.season.poct3': 'お菓子の宝さがし', 'ev.season.pdec1': 'はじめての雪あそび', 'ev.season.pdec2': 'プレゼント選び', 'ev.season.pdec3': '広場のスケートリンク', 'ev.season.finaljan': '最後のお正月', 'ev.season.finalapr': '最後のお花見',
+  'ev.season.dec1': '大そうじ', 'ev.season.dec2': '1年のふりかえり', 'ev.season.dec3': '最後の年に向けて', 'ev.season.xmas1': 'クリスマスの飾りつけ', 'ev.season.xmas2': 'サンタのお手伝い', 'ev.season.xmas3': 'みんなのクリスマスパーティー', 'ev.season.pfeb1': '初めてのチョコ作り', 'ev.season.pfeb2': 'チョコのおすそわけ', 'ev.season.pfeb3': 'モンスターからのチョコ', 'ev.season.pjul1': '七夕の短冊', 'ev.season.pjul2': '天の川の星さがし', 'ev.season.pjul3': '笹舟流し', 'ev.season.poct1': 'かぼちゃのお菓子作り', 'ev.season.poct2': 'ハロウィンのかくれんぼ', 'ev.season.poct3': 'お菓子の宝さがし', 'ev.season.pdec1': '初めての雪あそび', 'ev.season.pdec2': 'プレゼント選び', 'ev.season.pdec3': '広場のスケートリンク', 'ev.season.finaljan': '最後のお正月', 'ev.season.finalapr': '最後のお花見',
   'ev.cup.eve': '大会の前の晩', 'ev.cup.interview': '取材', 'ev.cup.after': '負けたあと',
   issa: 'イッサ博士があらわれた', 'aw.awake': '覚醒', 'aw.super': '超覚醒',
 });
