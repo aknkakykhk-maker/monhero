@@ -5,6 +5,8 @@
 //   ジャックの戦い(data-raid-fight-start)はクリスマスより前から同じ形であるので、前と後で同じ戦いを比べられる。
 //   測る物: JS の山(GC 後)・cc/image(絵)・partition_alloc(音など)・Renderer の RSS・DOM の数・イベントの監視の数
 //   node tools/battle/memory-bisect-compare.js --rev <コミット>[,<コミット>...] [--cpu 4] [--fights 2] [--fight-secs 150] [--beat-secs 60] [--repeat 1] [--json <出力>] [--home-only]
+//   ★部品を待つときは page.waitForSelector を使わない(返す「部品の握り」が画面を持ち続け、HOME へ戻っても DOM・監視が残って見える。
+//     2026-12-08 ビート部: 「ビートを出ても DOM 約8,500・監視 約850 が残る」はこれの見かけだった)。locator(...).waitFor() で待つ
 //   --rev . は今の作業ツリー。合格・不合格の検査ではなく、数字を出す道具。通信は全部差し替える(本物へ書かない)
 'use strict';
 const http = require('http'), path = require('path'), fs = require('fs');
@@ -207,14 +209,14 @@ const runOnce = async (playwright, rev) => {
   // モンヒロビート: ソロライブで今の曲を1曲(BEAT_SECS 秒でやめる)
   try {
     await page.evaluate(() => document.querySelector('[data-home-fac="rhythm"]')?.click());
-    await page.waitForSelector('[data-rhythm-mode-select]', { timeout: 30000 }); await page.waitForTimeout(800); await closeAll();
+    await page.locator('[data-rhythm-mode-select]').first().waitFor({ timeout: 30000 }); await page.waitForTimeout(800); await closeAll();
     await clickText('ソロライブ');
-    await page.waitForSelector('[data-rhythm-demo-start]', { timeout: 30000 }); await page.waitForTimeout(800); await closeAll();
+    await page.locator('[data-rhythm-demo-start]').first().waitFor({ timeout: 30000 }); await page.waitForTimeout(800); await closeAll();
     await page.evaluate(() => document.querySelector('[data-rhythm-event-notice-close]')?.click());
     await page.waitForTimeout(1500);
     await mark('ビートの曲選び');
     await page.evaluate(() => document.querySelector('[data-rhythm-demo-start]').click());
-    await page.waitForSelector('[data-rhythm-song-intro]', { timeout: 30000 });
+    await page.locator('[data-rhythm-song-intro]').first().waitFor({ timeout: 30000 });
     const b0 = Date.now(); let half = false;
     while ((Date.now() - b0) / 1000 < BEAT_SECS) {
       if (!half && (Date.now() - b0) / 1000 > BEAT_SECS / 2) { half = true; const a = rows[rows.length - 1]; const s = await mark('ビート演奏中'); s.busy = null; void a; }
@@ -223,7 +225,7 @@ const runOnce = async (playwright, rev) => {
     await mark('ビート演奏の終わり');
     for (let i = 0; i < 5; i++) {
       await page.evaluate(() => document.querySelector('[data-rhythm-pause]')?.click());
-      if (await page.waitForSelector('[data-rhythm-pause-menu]', { timeout: 1500 }).then(() => true).catch(() => false)) break;
+      if (await page.locator('[data-rhythm-pause-menu]').first().waitFor({ timeout: 1500 }).then(() => true).catch(() => false)) break;
     }
     await page.evaluate(() => document.querySelector('[data-rhythm-pause-exit]')?.click());
     await page.waitForTimeout(2000); await closeAll();
