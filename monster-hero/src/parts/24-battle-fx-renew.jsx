@@ -202,6 +202,10 @@ const battleFxRenewPreload = () => {
   Object.values(BATTLE_FX_RENEW_SE).forEach((src) => { if (typeof Audio_ !== 'undefined' && Audio_.preloadSE) Audio_.preloadSE(src); });
 };
 // 1つの絵(コマ送り)。外の枠が見える時間と位置、中の帯が横へコマを送る
+//   ★帯は「枠の大きさの背景」にして背景の位置でコマを送る(r1207-028 レイドで落ちる)。前は帯の絵を枠の n 倍の幅に広げて transform で送っていたので、
+//     1枚出すたびに帯全体(雷で 幅5000px×高300px・端末の点で 3倍)の描画の層ができ、iPhone の Safari は動く層を丸ごと描いて持つため1枚で数十MBになっていた。
+//     見た目(コマの絵・速さ・大きさ)は同じ。層は枠の大きさだけになる
+const btfxStripEnd = (n) => `${Math.round((n / Math.max(1, n - 1)) * 10000) / 100}%`;
 const BattleFxRenewSprite = ({ k, x, y, size, delay, dur, loop, rot, tone }) => {
   const sh = BATTLE_FX_RENEW_SHEETS[k];
   if (!sh) return null;
@@ -210,7 +214,7 @@ const BattleFxRenewSprite = ({ k, x, y, size, delay, dur, loop, rot, tone }) => 
   return (
     <i data-btfx={k} data-btfx-loop={loop ? 'true' : undefined} style={{ left: Math.round(x), top: Math.round(y), width: w, height: h, marginLeft: -Math.round(w / 2), marginTop: -Math.round(h / 2),
       '--btfx-n': sh.n, '--btfx-rot': `${rot || 0}deg`, ...(tone ? { filter: tone } : {}), animationDelay: `${Math.round(delay)}ms`, animationDuration: `${Math.round(dur)}ms` }}>
-      <img src={sh.src} alt="" draggable={false} style={{ animationDelay: `${Math.round(delay)}ms`, animationDuration: `${Math.round(frameMs)}ms` }}/>
+      <b style={{ backgroundImage: `url("${sh.src}")`, '--btfx-end': btfxStripEnd(sh.n), animationDelay: `${Math.round(delay)}ms`, animationDuration: `${Math.round(frameMs)}ms` }}/>
     </i>
   );
 };
@@ -218,9 +222,9 @@ const BattleFxRenewSprite = ({ k, x, y, size, delay, dur, loop, rot, tone }) => 
 const BATTLE_FX_RENEW_CSS = `
 [data-btfx]{position:absolute;display:block;overflow:hidden;opacity:0;pointer-events:none;contain:layout paint;transform:rotate(var(--btfx-rot,0deg));animation-name:btfxShow;animation-timing-function:linear;animation-fill-mode:forwards}
 [data-btfx-loop]{animation-name:btfxShowLoop}
-[data-btfx]>img{display:block;height:100%;width:calc(100% * var(--btfx-n));max-width:none;will-change:transform;animation-name:btfxStep;animation-timing-function:steps(var(--btfx-n));animation-fill-mode:both}
-[data-btfx-loop]>img{animation-iteration-count:infinite}
-@keyframes btfxStep{from{transform:translateX(0)}to{transform:translateX(-100%)}}
+[data-btfx]>b{display:block;width:100%;height:100%;background-repeat:no-repeat;background-size:calc(100% * var(--btfx-n)) 100%;background-position:0 0;animation-name:btfxStep;animation-timing-function:steps(var(--btfx-n));animation-fill-mode:both}
+[data-btfx-loop]>b{animation-iteration-count:infinite}
+@keyframes btfxStep{from{background-position:0 0}to{background-position:var(--btfx-end) 0}}
 @keyframes btfxShow{0%,88%{opacity:1}100%{opacity:0}}
 @keyframes btfxShowLoop{0%{opacity:0}12%,85%{opacity:1}100%{opacity:0}}
 @media (prefers-reduced-motion: reduce){[data-btfx]{display:none}}`;
@@ -315,9 +319,9 @@ const BattleFxRenewGlyph = ({ emoji, scale = 1.8 }) => {
   const sh = BATTLE_FX_RENEW_SHEETS[battleFxRenewEmojiSheet(emoji)];
   if (!sh) return null;
   return (
-    <span data-btfx-glyph="" aria-hidden="true" style={{ display: 'inline-block', position: 'relative', overflow: 'hidden', verticalAlign: 'middle', width: `${scale}em`, height: `${scale * sh.h / sh.w}em`, '--btfx-n': sh.n }}>
-      <style>{'[data-btfx-glyph]>img{display:block;height:100%;width:calc(100% * var(--btfx-n));max-width:none;animation:btfxGlyph 640ms steps(var(--btfx-n)) infinite}@keyframes btfxGlyph{from{transform:translateX(0)}to{transform:translateX(-100%)}}@media (prefers-reduced-motion: reduce){[data-btfx-glyph]>img{animation:none}}'}</style>
-      <img src={sh.src} alt="" draggable={false}/>
+    <span data-btfx-glyph="" aria-hidden="true" style={{ display: 'inline-block', position: 'relative', overflow: 'hidden', verticalAlign: 'middle', width: `${scale}em`, height: `${scale * sh.h / sh.w}em`, '--btfx-n': sh.n,
+      backgroundImage: `url("${sh.src}")`, '--btfx-end': btfxStripEnd(sh.n) }}>
+      <style>{'[data-btfx-glyph]{background-repeat:no-repeat;background-size:calc(100% * var(--btfx-n)) 100%;background-position:0 0;animation:btfxGlyph 640ms steps(var(--btfx-n)) infinite}@keyframes btfxGlyph{from{background-position:0 0}to{background-position:var(--btfx-end) 0}}@media (prefers-reduced-motion: reduce){[data-btfx-glyph]{animation:none}}'}</style>
     </span>
   );
 };

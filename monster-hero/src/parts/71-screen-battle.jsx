@@ -818,6 +818,8 @@ const raidFxFrac = (at, hit) => {
   return Math.max(0, b + (Number.isFinite(add) ? add : 0));
 };
 // 1つの絵(コマ送り)。外の枠が見える時間と位置、中の帯が横へコマを送る
+//   ★帯は「枠の大きさの背景」にして背景の位置でコマを送る(r1207-028 レイドで落ちる・24 の BattleFxRenewSprite と同じ直し)。
+//     前は帯を枠の n 倍の幅に広げて transform で送っていたので、闇のオーラ1枚で 幅4000px 超の描画の層ができていた。見た目は同じ
 const RaidFxSprite = ({ k, x, y, size, delay, dur, loop, rot }) => {
   const sh = RAID_FX_SHEETS[k];
   if (!sh) return null;
@@ -826,18 +828,18 @@ const RaidFxSprite = ({ k, x, y, size, delay, dur, loop, rot }) => {
   return (
     <i data-rfx={k} data-rfx-loop={loop ? 'true' : undefined} style={{ left: Math.round(x), top: Math.round(y), width: w, height: h, marginLeft: -Math.round(w / 2), marginTop: -Math.round(h / 2),
       '--rfx-n': sh.n, '--rfx-rot': `${rot || 0}deg`, animationDelay: `${Math.round(delay)}ms`, animationDuration: `${Math.round(dur)}ms` }}>
-      <img src={sh.src} alt="" draggable={false} style={{ animationDelay: `${Math.round(delay)}ms`, animationDuration: `${Math.round(frameMs)}ms` }}/>
+      <b style={{ backgroundImage: `url("${sh.src}")`, '--rfx-end': `${Math.round((sh.n / Math.max(1, sh.n - 1)) * 10000) / 100}%`, animationDelay: `${Math.round(delay)}ms`, animationDuration: `${Math.round(frameMs)}ms` }}/>
     </i>
   );
 };
 // 見た目(この部品だけが使う。70-bootstrap の共通の CSS には足さない)。
-//   外の枠: 出る時刻まで透明 → 出ている間だけ見える(最後に少し消えていく)。中の帯: steps() で横へコマを送る(transform だけ)
+//   外の枠: 出る時刻まで透明 → 出ている間だけ見える(最後に少し消えていく)。中の帯: steps() で背景の位置を横へ送る(層は枠の大きさだけ)
 const RAID_FX_CSS = `
 [data-rfx]{position:absolute;display:block;overflow:hidden;opacity:0;pointer-events:none;contain:layout paint;transform:rotate(var(--rfx-rot,0deg));animation-name:rfxShow;animation-timing-function:linear;animation-fill-mode:forwards}
 [data-rfx-loop]{animation-name:rfxShowLoop}
-[data-rfx]>img{display:block;height:100%;width:calc(100% * var(--rfx-n));max-width:none;will-change:transform;animation-name:rfxStep;animation-timing-function:steps(var(--rfx-n));animation-fill-mode:both}
-[data-rfx-loop]>img{animation-iteration-count:infinite}
-@keyframes rfxStep{from{transform:translateX(0)}to{transform:translateX(-100%)}}
+[data-rfx]>b{display:block;width:100%;height:100%;background-repeat:no-repeat;background-size:calc(100% * var(--rfx-n)) 100%;background-position:0 0;animation-name:rfxStep;animation-timing-function:steps(var(--rfx-n));animation-fill-mode:both}
+[data-rfx-loop]>b{animation-iteration-count:infinite}
+@keyframes rfxStep{from{background-position:0 0}to{background-position:var(--rfx-end) 0}}
 @keyframes rfxShow{0%,92%{opacity:1}100%{opacity:0}}
 @keyframes rfxShowLoop{0%{opacity:0}15%,80%{opacity:1}100%{opacity:0}}
 @media (prefers-reduced-motion: reduce){[data-rfx]{display:none}}`;

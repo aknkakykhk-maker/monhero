@@ -35,7 +35,7 @@
 // 迷ったら「公開初日に遊ぶ人がこれを読んで意味が分かるか」で決める。
 const CHANGELOG = [
   {
-    date: "2026-12-07 15:46", seenAliases:['update-rtn2kb','update-a5j486','update-1x2yb60','update-1lale7a'], type:'update', group:'battle', title:'バトルの技の演出と音を新しくし、画面を見やすくしました', status:'new', helpId:'tactics-battle',
+    date: "2026-12-07 16:15", seenAliases:['update-rtn2kb','update-a5j486','update-1x2yb60','update-1lale7a'], type:'update', group:'battle', title:'バトルの技の演出と音を新しくし、画面を見やすくしました', status:'new', helpId:'tactics-battle',
     items:[
       '■技の演出と音',
       'すべての技で、当たったときの光とはじけ方を、打撃・炎・雷・魔法・斬撃・闇・氷・水・草・光の属性ごとの形にし、音も新しくしました。',
@@ -74,6 +74,14 @@ const CHANGELOG = [
       'この曲はビートP500で買えます。曲選びの「🔒 500P」か、ビートP交換所の「曲」から買えます。',
     ],
     assistantNotice:{ id:'update_notice_neji_wa_ippon_v1', type:'content' },
+  },
+  {
+    date: "2026-12-07 15:50", type:'fix', group:'battle', title:'レイドの戦いで、ゲームが落ちにくくなりました', status:'new',
+    items:[
+      'レイドの戦いの途中で、ゲームが落ちて最初の画面に戻ることがありました。',
+      '技のエフェクトを出すときに使うメモリを減らしました。エフェクトの見た目は変わりません。',
+      '黒いサンタの技のエフェクトと、モンヒロバトルの技の新しいエフェクトの両方が軽くなっています。',
+    ],
   },
   {
     date: "2026-12-07 12:10", type:'update', group:'success', status:'new', releaseFlag:'monsucMoveAttack', helpId:'success-cup',
