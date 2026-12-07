@@ -60,25 +60,30 @@ const TrainingCountUp = ({to,format}) => <>{format?format(to):to}</>;
 const isQuickMode = () => QUICK;
 const battleTutorialSpotClass = () => '';
 const handleNextWave = () => {};
-function Screen({ waveResult, slots, distAptPct, runMode, extremeRun, extremeDifficulty, difficulty, scoreMultiplier, runFinalizing }) {
+// tacticsUnits: タクティクスの「次のWAVEへ持ち越すガッツ」の欄(2026-12-07 r1207-008 で画面に足された)。
+//   ここに無いと切り出した画面が ReferenceError で描けず、全部の大きさで「画面を描ける」が落ちていた(2026-12 月次点検 H3)
+function Screen({ waveResult, slots, distAptPct, runMode, extremeRun, extremeDifficulty, difficulty, scoreMultiplier, runFinalizing, tacticsUnits = null }) {
   return (
 ${block}
   );
 }
 const SLOTS = [{emoji:'a'},{emoji:'b'},{emoji:'c'},{emoji:'d'}];
+// 持ち越しガッツの欄(タクティクスのときだけ出る)。高さを足す側なので「最も多いとき」に入れる
+const TACTICS_UNITS = [{guts:120,maxGuts:300},{guts:20,maxGuts:300},{guts:0,maxGuts:300,downed:true},{guts:300,maxGuts:300}];
 // 内訳がいちばん多くなる状態(距離別4種・ULTIMATE警告・自動回復補正・全WAVE累計・スコア内訳)
 const FULL = { wave:9, turn:18, totalTurnCount:142, pendingUltimateDistanceBreak:true,
   totalDamage:1234567, totalAllDamage:98765432,
   distDamage:[123456,234567,345678,456789], totalDistDamage:[1234567,2345678,3456789,4567890],
   gainedDistBonus:[0.125,0.238,0.341,0.452], newDistBonus:[1.234,2.345,3.456,4.567],
-  recoveryDelta:12.5, totalRecoveryDelta:45.5, waveMult:4.5, turnMult:2.25, remainingTurns:12,
+  // 自動回復率は割合(0.05 = +5%)。ゲームは baseRecoveryDelta(補正前)も必ず入れる。無いと「通常 NaN%」と出る
+  baseRecoveryDelta:0.05, recoveryDelta:0.025, totalRecoveryDelta:0.455, waveMult:4.5, turnMult:2.25, remainingTurns:12,
   roundScore:12345678, totalScore:987654321 };
 // 内訳がいちばん少ない状態(WAVE1)
 const MIN = { wave:1, turn:5, totalTurnCount:5, totalDamage:1200, totalAllDamage:null, distDamage:null,
   recoveryDelta:null, totalRecoveryDelta:null, waveMult:1, turnMult:1, remainingTurns:3,
   roundScore:1200, totalScore:1200 };
 const CASES = {
-  full: { waveResult:FULL, slots:SLOTS, distAptPct:[0.15,0.25,0.35,0.45], runMode:'challenge', extremeRun:true,  extremeDifficulty:'ULTIMATE', difficulty:'Legend', scoreMultiplier:12, runFinalizing:false },
+  full: { waveResult:FULL, slots:SLOTS, distAptPct:[0.15,0.25,0.35,0.45], runMode:'challenge', extremeRun:true,  extremeDifficulty:'ULTIMATE', difficulty:'Legend', scoreMultiplier:12, runFinalizing:false, tacticsUnits:TACTICS_UNITS },
   min:  { waveResult:MIN,  slots:SLOTS, distAptPct:[0,0,0,0],             runMode:'challenge', extremeRun:false, extremeDifficulty:null,       difficulty:'Normal', scoreMultiplier:1,  runFinalizing:false },
 };
 const which = new URLSearchParams(location.search).get('c') || 'full';
