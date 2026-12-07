@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 9b3b1745520414ff
+// source-sha256: 16f5c0345319a8dd
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -17647,6 +17647,7 @@ const RELEASE_FLAGS = {
   monheroSuccess: true,
   monsucStoryEp1: true,
   monsucBeta3: true,
+  monsucMoveAttack: false,
   cardAssistantTalk: true,
   missionDailyLine: true,
   cardGrowStyle: true,
@@ -101665,7 +101666,7 @@ function BattleScreen({
         };
         if (slotIdx != null && isAttackCard(card)) {
           const baseDmg = getDmg(card, slotIdx, slots[slotIdx], b.oryo, b.dmgMod, halved, b.dist);
-          const rowDmg = getAttackPredictedDmg(card, slotIdx != null ? slots[slotIdx] : null, baseDmg, b.combo, slotIdx, halved);
+          const rowDmg = getAttackPredictedDmg(card, slots[slotIdx], baseDmg, b.combo, slotIdx, halved);
           committedTotal += rowDmg;
           totalRows.push({
             idx,
@@ -238535,7 +238536,8 @@ const ambbMatchOpts = set => {
       roundLimit: set.rounds
     } : {}),
     balance: set.balance,
-    cpuFocus: true
+    cpuFocus: true,
+    ...(typeof monsucMoveAtkRule === 'function' ? monsucMoveAtkRule() : {})
   };
 };
 const ambbSetDiff = set => Object.keys(AMBB_SET_DEF).filter(k => k !== 'fx' && k !== 'ctl' && set[k] !== AMBB_SET_DEF[k]).length;
@@ -240086,7 +240088,9 @@ function AssistantMasmonBattleBeta({
     const lineOf = x => {
       if (!x || !x.side) return '';
       const n = who(x.side, x.i);
-      if (x.ev === 'tech') return x.hit ? `${n}の ${x.name}${x.crit ? ' 会心!' : ''} → ${x.dmg}${x.guarded ? '(ガード)' : ''}` : `${n}の ${x.name} … はずれ`;
+      if (x.ev === 'tech' && x.why === 'moveAtk' && x.whiff) return `${n}の ${x.name} … 間合いがずれて 空振り`;
+      if (x.ev === 'tech') return x.hit ? `${n}の ${x.why === 'moveAtk' ? '移動攻撃 ' : ''}${x.name}${x.crit ? ' 会心!' : ''} → ${x.dmg}${x.guarded ? '(ガード)' : ''}` : `${n}の ${x.name} … はずれ`;
+      if (x.ev === 'move' && x.why === 'moveAtk') return `${n}の 移動攻撃! ${AMBW_DIST[x.to]}距離へ つめて ${x.name || '技'}(相手の次の手のあと)`;
       if (x.ev === 'move' && x.why === 'blown') return `${n}は 吹き飛ばされて 遠距離へ`;
       if (x.ev === 'blow') return `${n}の 吹き飛ばし(相手の次の手のあと 遠へ)`;
       if (x.ev === 'move' && x.why === 'techMove' && typeof msaTechMoveSay === 'function') return msaTechMoveSay(x, n, msaTechMoveName(log, x), `${AMBW_DIST[x.to]}距離`);
@@ -241360,9 +241364,9 @@ const monsucLossWhy = (log, meName) => {
   for (const e of log) {
     if (!e || !e.ev) continue;
     if (e.side === 'A') {
-      if (e.ev === 'tech' || e.ev === 'guard' || e.ev === 'charge' || e.ev === 'blow' || e.ev === 'move' && e.why !== 'techMove' && e.why !== 'blown') acts++;
+      if (e.ev === 'tech' || e.ev === 'guard' || e.ev === 'charge' || e.ev === 'blow' || e.ev === 'move' && e.why !== 'techMove' && e.why !== 'blown' && e.why !== 'moveAtk') acts++;
       if (e.ev === 'charge' && e.why === 'sulk') sulk++;
-      if (e.ev === 'move' && e.why !== 'techMove' && e.why !== 'blown' && Number.isInteger(e.to) && Number.isInteger(e.step) && !reach(e.i || 0, e.to - e.step)) stuck++;
+      if (e.ev === 'move' && e.why !== 'techMove' && e.why !== 'blown' && e.why !== 'moveAtk' && Number.isInteger(e.to) && Number.isInteger(e.step) && !reach(e.i || 0, e.to - e.step)) stuck++;
       if (e.ev === 'tech') {
         tries++;
         if (e.hit) hits++;
@@ -241632,6 +241636,10 @@ const MONSUC_MATCH_RULE = Object.freeze({
   antiStall: true,
   cpuFocus: true
 });
+const monsucMoveAtkOn = () => typeof RELEASE_FLAGS !== 'undefined' && !!RELEASE_FLAGS && RELEASE_FLAGS.monsucMoveAttack === true || typeof msxDebugOpened !== 'undefined' && msxDebugOpened === true;
+const monsucMoveAtkRule = () => monsucMoveAtkOn() ? {
+  moveAttack: true
+} : {};
 const monsucCupMatch = (engine, catalog, suc, s, me, info0) => {
   const info = info0 || monsucCupInfo(suc, s, me);
   const {
@@ -241640,6 +241648,7 @@ const monsucCupMatch = (engine, catalog, suc, s, me, info0) => {
   } = monsucTeams(catalog, suc, s, info);
   const r = engine.simulate({
     ...MONSUC_MATCH_RULE,
+    ...monsucMoveAtkRule(),
     seed: info.seed,
     catalog,
     teamA,
@@ -242958,6 +242967,7 @@ function MonsucCupShowInner({
       const m = monsucCupMatch(engine, catalog, suc, s, me, info);
       const input = autoOnly ? null : {
         ...MONSUC_MATCH_RULE,
+        ...monsucMoveAtkRule(),
         seed: m.seed,
         catalog,
         teamA: m.teamA,
@@ -276097,6 +276107,7 @@ const msxR3Fight = (engine, SUC, run) => {
   const seed = `${s.id}:${s.turn}:${b.kind}:${b.retry || 0}:${b.round || 0}:0:${b.again || 0}`;
   const input = {
     ...MONSUC_MATCH_RULE,
+    ...(typeof monsucMoveAtkRule === 'function' ? monsucMoveAtkRule() : {}),
     seed,
     catalog: cat,
     teamA,
@@ -285317,7 +285328,9 @@ function MsaTechSheet({
   onRep = null,
   hintId = null,
   onClose,
-  host = ''
+  host = '',
+  noteText = null,
+  gutsOf = null
 }) {
   useEffect(() => {
     if (typeof msaFitTechNames === 'function') msaFitTechNames();
@@ -285326,7 +285339,7 @@ function MsaTechSheet({
   const repId = d == null ? null : ids[d];
   const rows = d == null ? (Array.isArray(list) ? list.slice() : []).sort((a, b) => dist != null ? (b.dist.includes(dist) ? 1 : 0) - (a.dist.includes(dist) ? 1 : 0) : 0) : msaSheetOrder(list, d, repId);
   const distOf = t => Array.isArray(t.dist) ? t.dist.map(x => MSA_DC_DIST[x]).join('・') : '';
-  const note = d == null ? dist != null ? `いまの間合い: ${MSA_DC_DIST[dist]}・届く技を先に並べています` : 'このモンスターの技' : onUse ? '1番上が代表の技。押した技を使います' : `1番上が代表の技${dist != null && d !== dist ? `(いまの間合いは ${MSA_DC_DIST[dist]})` : ''}`;
+  const note = noteText ? noteText : d == null ? dist != null ? `いまの間合い: ${MSA_DC_DIST[dist]}・届く技を先に並べています` : 'このモンスターの技' : onUse ? '1番上が代表の技。押した技を使います' : `1番上が代表の技${dist != null && d !== dist ? `(いまの間合いは ${MSA_DC_DIST[dist]})` : ''}`;
   const sheetNode = React.createElement("div", {
     className: "msa-sh",
     "data-msa-sheet": d == null ? 'all' : d,
@@ -285368,7 +285381,7 @@ function MsaTechSheet({
       base: t.base
     }), React.createElement("small", {
       className: "p"
-    }, Number.isFinite(hp) ? `命中 ${Math.round(hp)}%` : '命中 —', "・ガッツ ", t.guts, t.base && Number.isFinite(t.base.power) ? `・威力 ${t.base.power}` : !t.base && Number.isFinite(t.power) ? `・威力 ${Math.round(t.power)}` : '', onUse && useNote && !can ? useNote(t) : ''), React.createElement("small", null, "届く ", distOf(t), typeof msxTechMoveTxt === 'function' && msxTechMoveTxt(t) ? `・使ったあと ${msxTechMoveTxt(t)}` : '')), onRep && d != null ? isRep ? React.createElement("span", {
+    }, Number.isFinite(hp) ? `命中 ${Math.round(hp)}%` : '命中 —', "・ガッツ ", gutsOf ? gutsOf(t) : t.guts, t.base && Number.isFinite(t.base.power) ? `・威力 ${t.base.power}` : !t.base && Number.isFinite(t.power) ? `・威力 ${Math.round(t.power)}` : '', onUse && useNote && !can ? useNote(t) : ''), React.createElement("small", null, "届く ", distOf(t), typeof msxTechMoveTxt === 'function' && msxTechMoveTxt(t) ? `・使ったあと ${msxTechMoveTxt(t)}` : '')), onRep && d != null ? isRep ? React.createElement("span", {
       className: "msa-sh-rep on",
       "data-msa-rep-on": t.id
     }, "★ 代表") : React.createElement("button", {
@@ -285482,6 +285495,9 @@ function MsxManualBar({
   const sheetOn = sheet != null && (sheet === 'all' || msaTechsAt(items, sheet).length > 0);
   const sd = sheet === 'all' ? null : sheet;
   const useHere = !busy && (sd == null || sd === opt.dist);
+  const maStep = !busy && sd != null && Array.isArray(opt.moveAtk) && Math.abs(sd - opt.dist) === 1 ? sd - opt.dist : 0;
+  const maOf = t => maStep ? opt.moveAtk.find(x => x.step === maStep && x.key === t.id) || null : null;
+  const maPct = v => Math.round((Number(v) || 0) * 100);
   return React.createElement("div", {
     className: `msxm${busy ? ' busy' : ''}${look === 'c' ? ' c' : ''}`,
     "data-msxm": "act"
@@ -285511,7 +285527,7 @@ function MsxManualBar({
       fontWeight: 400,
       color: '#cbd5e1'
     }
-  }, "命中はガッツで上下(▲▼)")) : `⚔ 攻撃${reachN ? '(技のカードを押して選ぶ)' : '(この間合いの技なし)'}`), items.length ? React.createElement("button", {
+  }, Array.isArray(opt.moveAtk) ? '隣の間合いの枠は移動攻撃' : '命中はガッツで上下(▲▼)')) : `⚔ 攻撃${reachN ? '(技のカードを押して選ぶ)' : '(この間合いの技なし)'}${Array.isArray(opt.moveAtk) ? '・隣の枠は移動攻撃' : ''}`), items.length ? React.createElement("button", {
     type: "button",
     className: "msxm-all",
     "data-msxm-all": true,
@@ -285533,7 +285549,6 @@ function MsxManualBar({
     d: sd,
     dist: opt.dist,
     rep: ids,
-    hitAt: hitAt,
     hintId: hintId,
     onUse: useHere ? t => {
       setSheet(null);
@@ -285541,9 +285556,28 @@ function MsxManualBar({
         type: 'tech',
         key: t.id
       });
+    } : maStep ? t => {
+      setSheet(null);
+      go({
+        type: 'moveAtk',
+        step: maStep,
+        key: t.id
+      });
     } : null,
-    usable: t => t.ok,
-    useNote: t => !t.reach ? '(いまは届かない)' : `(あと${t.need})`,
+    usable: maStep ? t => !!(maOf(t) && maOf(t).ok) : t => t.ok,
+    useNote: maStep ? t => {
+      const m = maOf(t);
+      return !m ? '' : m.need > 0 ? `(あと${m.need})` : '(相手の手のあと)';
+    } : t => !t.reach ? '(いまは届かない)' : `(あと${t.need})`,
+    hitAt: maStep ? (t, dd) => {
+      const m = maOf(t);
+      return m ? m.p : hitAt(t, dd);
+    } : hitAt,
+    gutsOf: maStep ? t => {
+      const m = maOf(t);
+      return m ? `移動${m.moveGuts}＋技${m.techGuts}` : t.guts;
+    } : null,
+    noteText: maStep ? `移動攻撃: ${MSX_MANUAL_DIST[sd]}へ動いてから撃つ(威力${maPct(opt.moveAtkPow)}%・命中−${maPct(opt.moveAtkHit)})` : null,
     onRep: onRep && sd != null ? (d, id) => onRep(d, id) : null,
     onClose: () => setSheet(null),
     host: "manual"
@@ -287812,8 +287846,11 @@ const msaTechMoveName = (log, e) => {
 const msaTechMoveSay = (e, n, tech, distName) => e.step > 0 ? `${n}の ${tech || '技'}で 相手は ${distName}へ飛ばされた` : `${n}は ${tech || '技'}の勢いで ${distName}へ移った`;
 const msaSay = (e, nm, log = null) => {
   if (!e) return '';
-  if (e.ev === 'tech') return e.hit ? `${nm(e.side, e.i)}の ${e.name}!${e.crit ? ' 会心の一撃!' : e.guarded ? ' …ガードされた' : ''}` : `${nm(e.side, e.i)}の ${e.name} … よけられた`;
+  if (e.ev === 'tech' && e.why === 'moveAtk' && e.whiff) return `${nm(e.side, e.i)}の ${e.name} … 間合いがずれて 空振り`;
+  if (e.ev === 'tech' && e.why === 'moveAtk' && e.switched) return e.hit ? `${nm(e.side, e.i)}の 移動攻撃は ${e.name}に切り替え!${e.crit ? ' 会心の一撃!' : e.guarded ? ' …ガードされた' : ''}` : `${nm(e.side, e.i)}の 移動攻撃は ${e.name}に切り替え … よけられた`;
+  if (e.ev === 'tech') return e.hit ? `${nm(e.side, e.i)}の ${e.why === 'moveAtk' ? '移動攻撃 ' : ''}${e.name}!${e.crit ? ' 会心の一撃!' : e.guarded ? ' …ガードされた' : ''}` : `${nm(e.side, e.i)}の ${e.name} … よけられた`;
   if (e.ev === 'move' && e.why === 'blown') return `${nm(e.side, e.i)}は 吹き飛ばされて 遠の間合いへ!`;
+  if (e.ev === 'move' && e.why === 'moveAtk') return `${nm(e.side, e.i)}の 移動攻撃! ${AMBW_DIST[e.to] || ''}の間合いへ つめた(${e.name || '技'}は 相手の次の手のあと)`;
   if (e.ev === 'move' && e.why === 'techMove') return msaTechMoveSay(e, nm(e.side, e.i), msaTechMoveName(log, e), `${AMBW_DIST[e.to] || ''}の間合い`);
   if (e.ev === 'move') return `${nm(e.side, e.i)}が ${AMBW_DIST[e.to] || ''}の間合いへ`;
   if (e.ev === 'blow') return `${nm(e.side, e.i)}の 吹き飛ばし! ${nm(e.side === 'A' ? 'B' : 'A')}は 次の手のあと 遠へ飛ばされる`;

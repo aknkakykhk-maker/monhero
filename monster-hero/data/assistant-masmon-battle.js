@@ -113,8 +113,22 @@
   // 相手(CPU)の動き方の直し(モンサク・助手対戦の端末の試合だけ・入力 cpuFocus:true のときだけ。2026-12-07 r1207-003 D):
   //   「こちらの技が届かない間合いへ逃げる → こちらが詰める → また逃げる」の繰り返しを止める。
   //   ① 自分の技がいまの間合いで撃てるなら、移動(ふきとばし)を選ばない ② 自分の技が届くようにならない移動(逃げるだけの移動)を選ばない
-  //   ③ 続けての移動は CPU_MOVE_MAX 回まで。渡さない試合(フレンド対戦のサーバ・見返し)は今までと同じ(指紋も変わらない)
+  //   ③ 移動は、どちらかの技が出るまでに CPU_MOVE_MAX 回まで(ためる・ガードを挟んでも数え続ける。届く間合いが重ならない2体の「自分の届く方へ」の動き合いも止まる)。渡さない試合(フレンド対戦のサーバ・見返し)は今までと同じ(指紋も変わらない)
   const CPU_MOVE_MAX = 2;
+  // 移動攻撃(モンサク・助手対戦の端末の試合だけ・入力 moveAttack:true のときだけ。2026-12-07 r1207-003 A):
+  //   1手で「1歩動いてから技」。払うガッツは移動の分(続けて動くほど上がる分)＋技の分。動くのはその手番、技が出るのは相手が次の手を打ったあと
+  //   (相手が動いて間合いがずれたら、ずれた先の間合いに届く技へ自動で切り替える。届く技が無ければ空振り。払ったガッツは戻らない)。
+  //   威力 ×MOVE_ATK_POW・命中 −MOVE_ATK_HIT(当たる率から引く)。渡さない試合(フレンド対戦のサーバ・見返し)は今までと同じ(指紋も変わらない)
+  const MOVE_ATK_POW = 0.9;
+  const MOVE_ATK_HIT = 0.05;
+  // 切り替える先の技: ずれた先の間合いに届く技のうち、払った技のガッツ以下で一番威力の大きい技(同じなら先に覚えた方)
+  const moveAtkSwitch = (u, key, paid, dist) => {
+    const own = u.moves.find(m => m.key === key);
+    if (own && inRange(own, dist)) return own;
+    let best = null;
+    for (const m of u.moves) if (inRange(m, dist) && m.guts <= paid && (!best || m.power > best.power)) best = m;
+    return best;
+  };
   const CHARGE_TOTAL = 16;
   const chargeAddOf = (u) => Math.max(0, CHARGE_TOTAL - (u && u.regen > 0 ? u.regen : 0));
   const ROUND_PER_UNIT = 30;
@@ -506,7 +520,7 @@
     // cpuFocus(r1207-003 D): 撃てる技があるか・続けて何回動いたか
     const focus = !!ctx.cpuFocus;
     const canFireNow = focus && u.moves.some(mv => inRange(mv, dist));   // 届く技があれば(ガッツが足りなければためる)動かない
-    const moveCapped = focus && (u.moveStreak || 0) >= CPU_MOVE_MAX;
+    const moveCapped = focus && (u.mvNoTech || 0) >= CPU_MOVE_MAX;
 
     // 技
     let bestTech = 0;
@@ -545,6 +559,29 @@
       if (toReach) score += 20;
       if (yieldNow) score -= STALL_PAIN;
       cands.push({ type: 'move', step, score, why: toReach ? 'reach' : (gain > 0 ? 'better' : 'safer') });
+    }
+    // 移動攻撃(moveAttack のときだけ): 1歩動いて、相手の次の手のあとに撃つ。相手が動くかもしれないので見込みは 7 割
+    if (ctx.moveAttack && !canFireNow && !(st.mAtk && st.mAtk.by === side) && u.guts >= mCost) {
+      for (const step of [-1, 1]) {
+        const nd = dist + step;
+        if (nd < 0 || nd > 3) continue;
+        for (const mv of u.moves) {
+          if (!inRange(mv, nd) || u.guts < mCost + mv.guts) continue;
+          const g = u.guts - mCost;
+          const p0 = hitChance(u, f, mv, g, nd);
+          const e = expected(u, f, mv, nd, false, g) * MOVE_ATK_POW * Math.max(0, p0 - MOVE_ATK_HIT) / Math.max(0.01, p0);
+          // 相手が1歩動いても撃てるか(ずれた先で切り替わる技があるか)。撃てない間合いが多いほど空振りしやすいので割り引く
+          const near = [nd - 1, nd, nd + 1].filter(x => x >= 0 && x <= 3);
+          const cover = near.filter(x => moveAtkSwitch(u, mv.key, mv.guts, x)).length / near.length;
+          let score = Math.min(e, f.hp) / f.maxHp * 100 * sty.aggr * 0.7 * (0.3 + 0.7 * cover);
+          score -= Math.max(0, mv.guts - u.regen) * 0.12 * sty.thrift * (1 - Math.min(1, danger));
+          score -= costPain;
+          const risk = bestThreat(f, u, nd, foeNextGuts) - threatNow;
+          score -= risk / u.maxHp * 100 * sty.caution * (0.5 + 0.5 * skill) * 0.5;
+          if (!reachHere) score += 6;
+          cands.push({ type: 'moveAtk', step, key: mv.key, score, why: 'moveAtk' });
+        }
+      }
     }
     // ふきとばし(零距離だけ): 相手が1手打ったあとに遠へ。遠の方が自分に得(自分の遠の技が強い・相手の零の技が怖い)なら選ぶ
     if (dist === 0 && canMove && !(st.blow && st.blow.by === side)) {
@@ -747,7 +784,7 @@
     //   版10から gutsPlan で効くのは regen だけ(move・charge は無視。移動・ガードの上乗せは無く、ためた番の合計は CHARGE_TOTAL=r1115-110・133)
     const regenMul = gp && gp.regen !== undefined ? mulOf(gp.regen) : REGEN_MUL;
     for (const side of ['A', 'B']) for (const x of state.teams[side].units) x.regen = regenEff(x.regen, regenMul);
-    const ctx = { state, rng, trace: !!inp.trace, lastCands: null, buffs, noSwap: !!(rules && rules.noSwap), antiStall: inp.antiStall === true, cpuFocus: inp.cpuFocus === true };
+    const ctx = { state, rng, trace: !!inp.trace, lastCands: null, buffs, noSwap: !!(rules && rules.noSwap), antiStall: inp.antiStall === true, cpuFocus: inp.cpuFocus === true, moveAttack: inp.moveAttack === true };
     if (ctx.antiStall) state.stall = { A: 0, B: 0, by: null, breaks: 0 };   // 間合いの取り合いを数える(技が出ないまま動いた回数)
     const log = [];
     const alive = (side) => state.teams[side].units.some(x => x.hp > 0);
@@ -821,6 +858,15 @@
           const from = state.dist; state.dist = mv.moveTo;
           push({ ev: 'move', side, i: me.active, why: 'techMove', step: mv.moveTo > from ? 1 : -1, to: state.dist, guts: u.guts, byTech: mv.key });
         }
+      } else if (c.type === 'moveAtk') {
+        // 移動攻撃: いま1歩動き、技は相手の次の手のあとに出る(下の fireMoveAtk)
+        const mv = u.moves.find(m => m.key === c.key);
+        const cost = moveCostOf(u);
+        u.guts = Math.max(0, u.guts - cost - mv.guts);
+        tally[side].guts += mv.guts;
+        state.dist = clamp(state.dist + c.step, 0, 3);
+        state.mAtk = { by: side, i: me.active, key: mv.key, paid: mv.guts };
+        push({ ev: 'move', side, i: me.active, why: 'moveAtk', step: c.step, to: state.dist, guts: u.guts, cost, byTech: mv.key, name: mv.name });
       } else if (c.type === 'move') {
         const cost = moveCostOf(u);
         u.guts = Math.max(0, u.guts - cost);
@@ -850,15 +896,23 @@
       }
       u.swapCooldown = Math.max(0, u.swapCooldown - 1);
       u.moveStreak = c.type === 'move' || c.type === 'blow' ? u.moveStreak + 1 : 0;
+      if (c.type === 'move' || c.type === 'blow') u.mvNoTech = (u.mvNoTech || 0) + 1;   // 技が出るまでの移動の数(cpuFocus の上限に使う)
+      else if (c.type === 'tech') techFired();
       if (stl) {
-        if (c.type === 'tech') { if (stl.by) stl.breaks++; stl.A = 0; stl.B = 0; stl.by = null; }
+        if (c.type === 'tech' || c.type === 'moveAtk') { if (stl.by) stl.breaks++; stl.A = 0; stl.B = 0; stl.by = null; }
         else if (c.type === 'move' || c.type === 'blow') stl[side]++;
       }
-      if (c.type === 'move' || c.type === 'blow') u.moveLv++;
+      if (c.type === 'move' || c.type === 'blow' || c.type === 'moveAtk') u.moveLv++;
       else if (c.type !== 'swap') u.moveLv = Math.max(0, u.moveLv - 1);
       else u.moveLv = 0;                               // 引っ込んだ子は戻ると0から
-      // 倒れた → 次を出す / 全滅なら決着
+      yield* koCheck(side);
+    }
+    // 倒れた → 次を出す / 全滅なら決着(side … 撃った側)
+    function* koCheck(side) {
+      const foeSide = side === 'A' ? 'B' : 'A';
+      const f = unitOf(foeSide);
       if (f.hp <= 0) {
+        if (state.mAtk && state.mAtk.by === foeSide) state.mAtk = null;   // 倒れた子の移動攻撃は消える
         push({ ev: 'ko', side: foeSide, i: state.teams[foeSide].active, name: f.name });
         if (!alive(foeSide)) { winner = side; reason = 'wipe'; return; }
         const next = ctl[foeSide] ? (yield { kind: 'enter', side: foeSide }).to : chooseReplacement(ctx, foeSide);
@@ -870,6 +924,51 @@
         n.moveLv = 0;
         push({ ev: 'enter', side: foeSide, i: next, name: n.name, guts: n.guts });
       }
+    }
+
+    // どちらかの技が出たら、両方の「技が出るまでの移動の数」を0に戻す
+    const techFired = () => { for (const sd of ['A', 'B']) unitOf(sd).mvNoTech = 0; };
+    // 移動攻撃の技を出す(相手が次の手を打ったあと・撃つ側にまた手番が来たときはその前に)
+    function* fireMoveAtk() {
+      const ma = state.mAtk;
+      state.mAtk = null;
+      if (!ma || winner) return;
+      const side = ma.by, foeSide = side === 'A' ? 'B' : 'A';
+      const me = state.teams[side];
+      if (me.active !== ma.i) return;
+      const u = unitOf(side), f = unitOf(foeSide);
+      if (u.hp <= 0 || f.hp <= 0) return;
+      const decl = u.moves.find(m => m.key === ma.key);
+      const mv = moveAtkSwitch(u, ma.key, ma.paid, state.dist);
+      if (!mv) {
+        push({ ev: 'tech', side, i: me.active, ti: state.teams[foeSide].active, p: 0, why: 'moveAtk', move: ma.key, name: decl ? decl.name : '', kind: decl ? decl.kind : 'pow',
+          hit: false, crit: false, dmg: 0, guarded: false, guts: u.guts, foeHp: f.hp, gd: 0, foeGuts: f.guts, whiff: true });
+        return;
+      }
+      techFired();
+      const g0 = Math.min(GUTS_MAX, u.guts + ma.paid);   // ふつうの技と同じく、技の分を払う前のガッツで当たり・重さを決める
+      const p = Math.max(HIT_MIN, buffedHit(hitChance(u, f, mv, g0, state.dist), buffs[side], buffs[foeSide], !usedFirst[side]) - MOVE_ATK_HIT);
+      usedFirst[side] = true;
+      const hit = rng() < p;
+      let dmg = 0, crit = false;
+      if (hit) {
+        const cr = critWithPop(mv.crit, u.pop || 0);
+        crit = rng() < (buffs[side] && buffs[side].crit ? Math.min(1, cr + buffs[side].crit) : cr);
+        const swing = 0.9 + rng() * 0.2;
+        dmg = rawDamage(u, f, mv, state.dist, g0) * MOVE_ATK_POW * swing * (crit ? CRIT_MULT : 1) * (f.guarding ? 1 - guardCut(f) : 1);
+        dmg = Math.max(1, Math.round(dmg));
+        tally[side].dmg += Math.min(dmg, f.hp);
+        f.hp = Math.max(0, f.hp - dmg);
+      }
+      const gd = hit && mv.gd > 0 ? Math.min(mv.gd, f.guts) : 0;
+      f.guts -= gd;
+      push({ ev: 'tech', side, i: me.active, ti: state.teams[foeSide].active, p: Math.round(p * 1000) / 10, why: 'moveAtk', move: mv.key, name: mv.name, kind: mv.kind, hit, crit, dmg,
+        guarded: !!(hit && f.guarding), guts: u.guts, foeHp: f.hp, gd, foeGuts: f.guts, ...(mv.key !== ma.key ? { switched: ma.key } : {}) });
+      if (mv.moveTo != null && mv.moveTo !== state.dist && f.hp > 0) {
+        const from = state.dist; state.dist = mv.moveTo;
+        push({ ev: 'move', side, i: me.active, why: 'techMove', step: mv.moveTo > from ? 1 : -1, to: state.dist, guts: u.guts, byTech: mv.key });
+      }
+      yield* koCheck(side);
     }
 
     while (!winner && state.round < roundLimit) {
@@ -885,7 +984,9 @@
       const order = sa >= sb ? ['A', 'B'] : ['B', 'A'];
       for (const side of order) {
         if (winner) break;
+        if (state.mAtk && state.mAtk.by === side) { yield* fireMoveAtk(); if (winner) break; }
         yield* act(side);
+        if (state.mAtk && state.mAtk.by !== side && !winner) yield* fireMoveAtk();
         // ふきとばし: 撃たれた側(いま動いた側)の1手のあとに遠へ。撃った子がその1手で倒れていたら消える
         const bl = state.blow;
         if (bl && bl.by !== side && !winner) {
@@ -985,7 +1086,7 @@
   //   m.log(伸びていく記録)・m.view()(場の様子)・m.choices()(選んだ手の列)・m.result()(決着したら simulate と同じ形)
   //   m.auto(side) … その側をここからオートにする(列に { type:'auto' } が残る)
   //   見返し・中断の続き: replay(同じ入力, 手の列) で全く同じ所まで進む
-  const PLAYER_ACTS = ['tech', 'move', 'guard', 'charge', 'swap', 'blow'];
+  const PLAYER_ACTS = ['tech', 'move', 'guard', 'charge', 'swap', 'blow', 'moveAtk'];
   const createMatch = (input) => {
     const inp = input && typeof input === 'object' ? input : {};
     const catalog = catalogOf(inp);
@@ -1006,7 +1107,7 @@
     // AI ならこの手番に何を選ぶか(おすすめの印。試合の乱数は引かない)
     const hintOf = (side) => {
       try {
-        const c = chooseAction({ state: st, rng: makeRng(`hint:${st.round}:${flow.log.length}`), trace: false, lastCands: null, noSwap: flow.ctx.noSwap, antiStall: flow.ctx.antiStall, cpuFocus: flow.ctx.cpuFocus }, side);
+        const c = chooseAction({ state: st, rng: makeRng(`hint:${st.round}:${flow.log.length}`), trace: false, lastCands: null, noSwap: flow.ctx.noSwap, antiStall: flow.ctx.antiStall, cpuFocus: flow.ctx.cpuFocus, moveAttack: flow.ctx.moveAttack }, side);
         return c ? { type: c.type, key: c.key, step: c.step, to: c.to } : null;
       } catch (_) { return null; }
     };
@@ -1034,10 +1135,21 @@
       const move = [-1, 1].map(step => ({ type: 'move', step, to: d + step, guts: mCost, ok: d + step >= 0 && d + step <= 3 && u.guts >= mCost }));
       const blowWait = !!(st.blow && st.blow.by === side);
       const blow = { type: 'blow', guts: mCost, near: d === 0, wait: blowWait, ok: d === 0 && u.guts >= mCost && !blowWait };
+      // 移動攻撃(moveAttack の試合だけ): 隣の間合いに届く技を、1歩動いてから撃つ。guts … 移動の分＋技の分/p・power … 移動攻撃の命中%・威力(記録・指紋には入らない)
+      const maWait = !!(st.mAtk && st.mAtk.by === side);
+      const moveAtk = flow.ctx.moveAttack ? [-1, 1].flatMap(step => {
+        const nd = d + step;
+        if (nd < 0 || nd > 3) return [];
+        return u.moves.filter(mv => inRange(mv, nd)).map(mv => {
+          const p = Math.max(HIT_MIN, buffedHit(hitChance(u, f, mv, Math.max(0, u.guts - mCost), nd), flow.buffs[side], flow.buffs[foeOf(side)], first) - MOVE_ATK_HIT);
+          return { type: 'moveAtk', step, to: nd, key: mv.key, name: mv.name, guts: mCost + mv.guts, moveGuts: mCost, techGuts: mv.guts,
+            ok: !maWait && u.guts >= mCost + mv.guts, need: Math.max(0, mCost + mv.guts - u.guts), p: Math.round(p * 1000) / 10, power: Math.round(mv.power * 20 * MOVE_ATK_POW * 10) / 10 };
+        });
+      }) : null;
       const swap = me.units.map((x, i) => ({ type: 'swap', to: i, name: x.name, hp: x.hp, maxHp: x.maxHp,
         ok: i !== me.active && x.hp > 0 && u.swapCooldown <= 0 && !flow.ctx.noSwap })).filter(x => x.to !== me.active);
       return { kind: 'act', side, round: st.round, dist: d, guts: u.guts, hp: u.hp, maxHp: u.maxHp,
-        tech, guard: { type: 'guard', ok: true }, move, blow, moveCost: mCost, moveLv: u.moveLv,
+        tech, guard: { type: 'guard', ok: true }, move, blow, moveCost: mCost, moveLv: u.moveLv, ...(moveAtk ? { moveAtk, moveAtkPow: MOVE_ATK_POW, moveAtkHit: MOVE_ATK_HIT } : {}),
         blowed: st.blow ? { by: st.blow.by } : null,
         // charge の add/after/regen は表示用(ためるボタンの「+○(今→実行後)」。記録・指紋には入らない。Issue #6807 B-1: 合計16の内訳を分けて出す)
         charge: { type: 'charge', ok: u.guts < GUTS_MAX, add: Math.max(0, Math.min(GUTS_MAX, u.guts + chargeAddOf(u)) - u.guts), after: Math.min(GUTS_MAX, u.guts + chargeAddOf(u)), regen: u.regen, total: CHARGE_TOTAL }, swap,
@@ -1051,6 +1163,7 @@
       if (c.type === 'tech') return o.tech.some(x => x.ok && x.key === c.key);
       if (c.type === 'move') return o.move.some(x => x.ok && x.step === c.step);
       if (c.type === 'blow') return o.blow.ok;
+      if (c.type === 'moveAtk') return !!o.moveAtk && o.moveAtk.some(x => x.ok && x.step === c.step && x.key === c.key);
       if (c.type === 'guard') return true;
       if (c.type === 'charge') return o.charge.ok;
       return o.swap.some(x => x.ok && x.to === c.to);
@@ -1059,6 +1172,7 @@
       const o = { type: c.type };
       if (c.type === 'tech') o.key = String(c.key);
       if (c.type === 'move') o.step = c.step;
+      if (c.type === 'moveAtk') { o.step = c.step; o.key = String(c.key); }
       if (c.type === 'swap' || c.type === 'enter') o.to = c.to;
       return o;
     };
@@ -1129,7 +1243,7 @@
   const api = Object.freeze({
     // 芯が持っている口の印(呼ぶ側が古い芯を見分ける。モンサクは techBoost があるときだけ渡す)
     FEATURES: Object.freeze({ techBoost: true, moveGuts: true, blow: true, techFrom: true }), // techFrom: 種の表に無い技を元の種で引く(モンサク「受け継ぐもの」β3 の試し)
-    VERSION, VERSION_PLAIN, STAT_KEYS, STAT_MAX, STAT_MAX_RULE, DIST_NAMES, TEAM_MAX, GUTS_MAX, GUTS_REGEN_MIN, GUTS_REGEN_MAX, GUTS_REGEN_GRADES, GUTS_REGEN_GRADES_UP, SPECIES_TRAITS, MOVE_SPEED_FIRST, MOVE_SPEED_TAKEN, APT_UP_LIMITS, SIZE_SMALL_EVADE, APT_DMG, APT_DEF, APT_HIT, APT_EVA, APT_ABOVE_A, SIZE_LARGE_CUT, GUTS_CHARGE, GUTS_MOVE, MOVE_COST_STEP, moveCostOf, REGEN_MUL, ROUND_PER_UNIT, regenEff, CHARGE_TOTAL, chargeAddOf, REGEN_DMG_SWING, ROUND_LIMIT, STYLES, TECH_LIMITS,
+    VERSION, VERSION_PLAIN, MOVE_ATTACK: Object.freeze({ pow: MOVE_ATK_POW, hit: MOVE_ATK_HIT }), STAT_KEYS, STAT_MAX, STAT_MAX_RULE, DIST_NAMES, TEAM_MAX, GUTS_MAX, GUTS_REGEN_MIN, GUTS_REGEN_MAX, GUTS_REGEN_GRADES, GUTS_REGEN_GRADES_UP, SPECIES_TRAITS, MOVE_SPEED_FIRST, MOVE_SPEED_TAKEN, APT_UP_LIMITS, SIZE_SMALL_EVADE, APT_DMG, APT_DEF, APT_HIT, APT_EVA, APT_ABOVE_A, SIZE_LARGE_CUT, GUTS_CHARGE, GUTS_MOVE, MOVE_COST_STEP, moveCostOf, REGEN_MUL, ROUND_PER_UNIT, regenEff, CHARGE_TOTAL, chargeAddOf, REGEN_DMG_SWING, ROUND_LIMIT, STYLES, TECH_LIMITS,
     HIT_STAT_A, HIT_STAT_C, HIT_GUTS, HIT_TECH_STEP, HIT_MIN, HIT_MAX, DMG_ALL, techHitPreview,
     MASTERY_HIT_MAX, MASTERY_GUTS_CUT, MASTERY_GUARD_ADD, TECH_BOOST_LIMITS, BALANCE, PLANS, SWAP_PACES, STYLE_RANGE,
     LV_MAX, BUFF_LIMITS, RULE_LIMITS, unitTraits, normTechBoost, buildCatalog, simulate, hitPreviewer, createMatch, replay, firstAction, unitFromGrow, makeRng, hashSeed,

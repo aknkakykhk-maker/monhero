@@ -3510,7 +3510,7 @@ function BattleScreen({
               const card=hand[idx]; const slotIdx=cardAssignments[idx];
               const halved=committedCounter.take(card,slotIdx!=null?slotIdx:null);
               const b=boosts.perCard[idx]||{oryo:0,dmgMod:0,combo:0};
-              if(slotIdx!=null&&isAttackCard(card)){const baseDmg=getDmg(card,slotIdx,slots[slotIdx],b.oryo,b.dmgMod,halved,b.dist); const rowDmg=getAttackPredictedDmg(card,slotIdx!=null?slots[slotIdx]:null,baseDmg,b.combo,slotIdx,halved); committedTotal+=rowDmg; totalRows.push({idx,slotIdx,name:card.name,dmg:rowDmg});}
+              if(slotIdx!=null&&isAttackCard(card)){const baseDmg=getDmg(card,slotIdx,slots[slotIdx],b.oryo,b.dmgMod,halved,b.dist); const rowDmg=getAttackPredictedDmg(card,slots[slotIdx],baseDmg,b.combo,slotIdx,halved); committedTotal+=rowDmg; totalRows.push({idx,slotIdx,name:card.name,dmg:rowDmg});}
               const gw=guardCardWeight(card);
               if(gw>0){ const e=cardEffectMultiplier(card,halved);
                 const gf=GUARD_EVOLUTION[guardLevel].flat*gw*e, gm=GUARD_EVOLUTION[guardLevel].mult*gw*e;
