@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: 7474c65db3ef5eb1
+// generated-sha256: 3e261dc245edd94d
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -183738,7 +183738,7 @@ const createAnimationStyle = () => {
        縦: 上の端から 36px 〜 窓の 8px 上の背丈いっぱい。列の幅は絵の幅(背丈×0.339。絵は 305×900)で、30vw・150px まで。絵は加工せず object-contain で足元をそろえる。
        場面の説明の札は列のぶん左へ寄せる(60-app.jsx の storyFigSideW も同じ式で折る)。3つのゾーンのお話の規則(top 150px)より強くするため [data-event-story] から書く。
        横の低い画面・🔄横: 窓(28rem)の右の空きに、空きの幅まで。札は寄せない */
-    [data-event-story] { --story-fig-side-w: min(30vw, 150px, calc((var(--mh-vh, 100vh) - var(--story-sheet-h, 50vh) - 44px) * .339)); }
+    [data-event-story] { --story-fig-side-w: min(30vw, 150px, calc((var(--mh-vh) - var(--story-sheet-h, 50vh) - 44px) * .339)); }
     [data-event-story] [data-story-figures][data-story-figure-side][data-story-figure-side][data-story-figure-side] { top: calc(env(safe-area-inset-top) + 36px) !important; bottom: calc(var(--story-sheet-h, 50vh) + 8px) !important; left: auto; right: 8px; width: var(--story-fig-side-w); padding: 0; gap: 0; align-items: stretch; justify-content: center; }
     [data-event-story] [data-story-figures][data-story-figure-side] [data-story-monster][data-story-monster] { height: 100%; width: 100%; aspect-ratio: auto; }
     [data-story-figures][data-story-figure-side] img { object-position: 50% 100%; }
