@@ -14371,7 +14371,7 @@ const ASSISTANT_BATTLE_TUTORIAL_BODY = [
   { id:'actionTalk',   at:'BATTLE',        e:'happy',   title:'ACTIONで実行', t:'カードを選んだら、右下の「ACTION」を押すとその1ターンぶんが実行されるよ♪', spot:'action', wait:'next' },
   { id:'limitTalk',    at:'BATTLE',        e:'normal',  title:'使える枚数', t:'1ターンに出せる枚数はここ。勇者モンの特性で増えることもあるんだ♪', spot:'cardCount', wait:'next' },
   { id:'cardOrder',    at:'BATTLE',        e:'surprise',title:'2枚目からは半減', t:'同じターンに攻撃やガードを重ねると2枚目から効果が半分。アシストカードは半減しないよ。', spot:'cards', wait:'next' },
-  { id:'deckTalk',     at:'BATTLE',        e:'happy',   title:'山札のこと', t:'「VIEW」で山札と使い終わったカードを確認できるよ。無くなったら混ぜ直すの。', spot:'deckView', wait:'next' },
+  { id:'deckTalk',     at:'BATTLE',        e:'happy',   title:'山札のこと', t:'「山札」のボタンで山札と使い終わったカードを確認できるよ。無くなったら混ぜ直すの。', spot:'deckView', wait:'next' },
   // ① 敵の攻撃予告 → ガードで受ける
   { id:'intentTalk',   at:'BATTLE',        e:'surprise',title:'敵の攻撃予告！', t:'敵の下に次の行動と予測ダメージが出てるよ。今ターンは殴ってくる！', spot:'enemyIntent', wait:'next' },
   { id:'guardTalk',    at:'BATTLE',        e:'normal',  title:'ガードで受けよう', t:'ガードカードを選んで、ACTIONを押してみて。ダメージがぐっと減るよ！', spot:['cards','action'], wait:'next' },
@@ -14541,7 +14541,7 @@ const ASSISTANT_BATTLE_TUTORIAL_TACTICS_BODY = [
   { id:'tActionTalk',  at:'BATTLE',        e:'happy',   title:'ACTIONで実行', t:'カードと使うモンスターが決まったら、右下の「ACTION」でその1ターンぶんが進むよ♪', spot:'action', wait:'next' },
   { id:'tLimitTalk',   at:'BATTLE',        e:'normal',  title:'使える枚数', t:'1ターンに出せる枚数はここ。勇者モンの特性で増えることもあるんだ♪', spot:'cardCount', wait:'next' },
   { id:'tCardOrder',   at:'BATTLE',        e:'surprise',title:'2枚目からは半減', t:'同じターンに攻撃やガードを重ねると2枚目から効果が半分。アシストカードは半減しないよ。', spot:'cards', wait:'next' },
-  { id:'tDeckTalk',    at:'BATTLE',        e:'happy',   title:'山札のこと', t:'「VIEW」で山札と使い終わったカードを確認できるよ。無くなったら混ぜ直すの。', spot:'deckView', wait:'next' },
+  { id:'tDeckTalk',    at:'BATTLE',        e:'happy',   title:'山札のこと', t:'「山札」のボタンで山札と使い終わったカードを確認できるよ。無くなったら混ぜ直すの。', spot:'deckView', wait:'next' },
   // ① 敵の攻撃予告(狙い付き) → ガードで受ける
   { id:'tIntentTalk',  at:'BATTLE',        e:'surprise',title:'敵の攻撃予告！', t:'敵の下に次の行動と予測ダメージ、それに狙われているモンスターまで出てるよ！', spot:'enemyIntent', wait:'next' },
   { id:'tGuardTalk',   at:'BATTLE',        e:'normal',  title:'ガードで受けよう', t:'ガードカードを選んで、受けるモンスターの枠をタップ → ACTION。ダメージがぐっと減るよ！', spot:['cards','action'], wait:'next' },
