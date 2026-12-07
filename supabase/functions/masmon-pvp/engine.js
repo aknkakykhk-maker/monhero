@@ -114,6 +114,11 @@ const __mod = { exports: {} };
   //   (1回目は先に気づいた側・2回目はもう片方)。渡さない試合(助手マスモン・フレンド対戦のサーバ)は今までと同じ
   const STALL_MOVES = 2;
   const STALL_PAIN = 60;
+  // 相手(CPU)の動き方の直し(モンサク・助手対戦の端末の試合だけ・入力 cpuFocus:true のときだけ。2026-12-07 r1207-003 D):
+  //   「こちらの技が届かない間合いへ逃げる → こちらが詰める → また逃げる」の繰り返しを止める。
+  //   ① 自分の技がいまの間合いで撃てるなら、移動(ふきとばし)を選ばない ② 自分の技が届くようにならない移動(逃げるだけの移動)を選ばない
+  //   ③ 続けての移動は CPU_MOVE_MAX 回まで。渡さない試合(フレンド対戦のサーバ・見返し)は今までと同じ(指紋も変わらない)
+  const CPU_MOVE_MAX = 2;
   const CHARGE_TOTAL = 16;
   const chargeAddOf = (u) => Math.max(0, CHARGE_TOTAL - (u && u.regen > 0 ? u.regen : 0));
   const ROUND_PER_UNIT = 30;
@@ -502,6 +507,10 @@ const __mod = { exports: {} };
     // 間合いの取り合いで、この側が動くのをやめる番か(antiStall のときだけ)
     const stl = st.stall;
     const yieldNow = !!(ctx.antiStall && stl && stl.by && side === (stl.breaks % 2 === 0 ? stl.by : (stl.by === 'A' ? 'B' : 'A')));
+    // cpuFocus(r1207-003 D): 撃てる技があるか・続けて何回動いたか
+    const focus = !!ctx.cpuFocus;
+    const canFireNow = focus && u.moves.some(mv => inRange(mv, dist));   // 届く技があれば(ガッツが足りなければためる)動かない
+    const moveCapped = focus && (u.moveStreak || 0) >= CPU_MOVE_MAX;
 
     // 技
     let bestTech = 0;
@@ -523,7 +532,7 @@ const __mod = { exports: {} };
     //   移動はガッツを払う(払う量は続けて動くほど上がる)。払えなければ候補に入れない。払った分は撃てる技が減る損として見る
     const reachHere = u.moves.some(mv => inRange(mv, dist));
     const mCost = moveCostOf(u);
-    const canMove = u.guts >= mCost;
+    const canMove = u.guts >= mCost && !canFireNow && !moveCapped;
     const gutsAfterMove = Math.max(0, Math.min(GUTS_MAX, u.guts - mCost + u.regen));
     const costPain = mCost * 0.12 * sty.thrift * (1 - Math.min(1, danger) * 0.5) + (mCost > MOVE_COST_STEP ? (mCost - MOVE_COST_STEP) * 0.25 : 0);
     for (const step of [-1, 1]) {
@@ -536,6 +545,7 @@ const __mod = { exports: {} };
       score -= bestTech * 0.7 + 2 + costPain;   // 続けて動くほど払う量が上がって損(行ったり来たりを防ぐ)
       // どの技も届かない距離にいるなら、届く方へ
       const toReach = !reachHere && u.moves.some(mv => inRange(mv, nd));
+      if (focus && !toReach && !(gain > 0)) continue;   // 自分の技が届くようにならない移動(逃げるだけ)は選ばない
       if (toReach) score += 20;
       if (yieldNow) score -= STALL_PAIN;
       cands.push({ type: 'move', step, score, why: toReach ? 'reach' : (gain > 0 ? 'better' : 'safer') });
@@ -547,10 +557,12 @@ const __mod = { exports: {} };
       let score = (gain / f.maxHp * 100 * sty.aggr - risk / u.maxHp * 100 * sty.caution * (0.5 + 0.5 * skill)) * 0.9 * sty.mobility;
       score -= bestTech * 0.7 + 2 + costPain;
       const toReach = !reachHere && u.moves.some(mv => inRange(mv, 3));
+      if (focus && !toReach && !(gain > 0)) { /* 逃げるだけのふきとばしは選ばない */ } else {
       if (toReach) score += 20;
       if (st.blow) score -= 30;                                  // 相手のふきとばしが待っている(どのみち遠になる)
       if (yieldNow) score -= STALL_PAIN;
       cands.push({ type: 'blow', score, why: toReach ? 'reach' : (gain > 0 ? 'better' : 'safer') });
+      }
     }
     // ガード(相手が撃ってこなければ無駄になるので、見込みは 6 割)
     if (threatNow > 0) {
@@ -739,7 +751,7 @@ const __mod = { exports: {} };
     //   版10から gutsPlan で効くのは regen だけ(move・charge は無視。移動・ガードの上乗せは無く、ためた番の合計は CHARGE_TOTAL=r1115-110・133)
     const regenMul = gp && gp.regen !== undefined ? mulOf(gp.regen) : REGEN_MUL;
     for (const side of ['A', 'B']) for (const x of state.teams[side].units) x.regen = regenEff(x.regen, regenMul);
-    const ctx = { state, rng, trace: !!inp.trace, lastCands: null, buffs, noSwap: !!(rules && rules.noSwap), antiStall: inp.antiStall === true };
+    const ctx = { state, rng, trace: !!inp.trace, lastCands: null, buffs, noSwap: !!(rules && rules.noSwap), antiStall: inp.antiStall === true, cpuFocus: inp.cpuFocus === true };
     if (ctx.antiStall) state.stall = { A: 0, B: 0, by: null, breaks: 0 };   // 間合いの取り合いを数える(技が出ないまま動いた回数)
     const log = [];
     const alive = (side) => state.teams[side].units.some(x => x.hp > 0);
@@ -998,7 +1010,7 @@ const __mod = { exports: {} };
     // AI ならこの手番に何を選ぶか(おすすめの印。試合の乱数は引かない)
     const hintOf = (side) => {
       try {
-        const c = chooseAction({ state: st, rng: makeRng(`hint:${st.round}:${flow.log.length}`), trace: false, lastCands: null, noSwap: flow.ctx.noSwap, antiStall: flow.ctx.antiStall }, side);
+        const c = chooseAction({ state: st, rng: makeRng(`hint:${st.round}:${flow.log.length}`), trace: false, lastCands: null, noSwap: flow.ctx.noSwap, antiStall: flow.ctx.antiStall, cpuFocus: flow.ctx.cpuFocus }, side);
         return c ? { type: c.type, key: c.key, step: c.step, to: c.to } : null;
       } catch (_) { return null; }
     };
