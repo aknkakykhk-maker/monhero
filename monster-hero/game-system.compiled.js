@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: f96b277b601b8ed9
+// source-sha256: fdc98a999e14566e
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -238392,7 +238392,8 @@ const ambbMatchOpts = set => {
     ...(set.rounds !== 'auto' && Number.isFinite(set.rounds) ? {
       roundLimit: set.rounds
     } : {}),
-    balance: set.balance
+    balance: set.balance,
+    cpuFocus: true
   };
 };
 const ambbSetDiff = set => Object.keys(AMBB_SET_DEF).filter(k => k !== 'fx' && k !== 'ctl' && set[k] !== AMBB_SET_DEF[k]).length;
@@ -241486,7 +241487,8 @@ const monsucTeams = (catalog, suc, s, info) => {
 const MONSUC_MATCH_RULE = Object.freeze({
   statMax: 99999,
   judgeTie: 'B',
-  antiStall: true
+  antiStall: true,
+  cpuFocus: true
 });
 const monsucCupMatch = (engine, catalog, suc, s, me, info0) => {
   const info = info0 || monsucCupInfo(suc, s, me);
