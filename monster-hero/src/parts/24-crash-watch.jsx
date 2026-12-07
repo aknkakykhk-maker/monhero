@@ -70,7 +70,9 @@ const CRASH_WATCH = (() => {
   if (typeof window !== 'undefined') {
     window.addEventListener('pagehide', () => { state.open = false; save(); });
     window.addEventListener('pageshow', () => { state.open = visible(); save(); });
-    setInterval(() => { if (!state.open) return; state.mem = crashWatchMem(); save(); }, CRASH_WATCH_BEAT_MS);
+    const beat = setInterval(() => { if (!state.open) return; state.mem = crashWatchMem(); save(); }, CRASH_WATCH_BEAT_MS);
+    // 検査の中(node)では、この繰り返しがプロセスを抜けさせないので unref する(10-core.jsx と同じ扱い)
+    if (beat && typeof beat.unref === 'function') beat.unref();
   }
   return {
     // いまの画面を書く(App が画面の変わるたびに呼ぶ)

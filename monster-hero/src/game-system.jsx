@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: c293d876a3026aa5
+// generated-sha256: 89a94407e28d5f20
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -21223,7 +21223,9 @@ const CRASH_WATCH = (() => {
   if (typeof window !== 'undefined') {
     window.addEventListener('pagehide', () => { state.open = false; save(); });
     window.addEventListener('pageshow', () => { state.open = visible(); save(); });
-    setInterval(() => { if (!state.open) return; state.mem = crashWatchMem(); save(); }, CRASH_WATCH_BEAT_MS);
+    const beat = setInterval(() => { if (!state.open) return; state.mem = crashWatchMem(); save(); }, CRASH_WATCH_BEAT_MS);
+    // 検査の中(node)では、この繰り返しがプロセスを抜けさせないので unref する(10-core.jsx と同じ扱い)
+    if (beat && typeof beat.unref === 'function') beat.unref();
   }
   return {
     // いまの画面を書く(App が画面の変わるたびに呼ぶ)
