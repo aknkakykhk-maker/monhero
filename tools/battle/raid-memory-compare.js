@@ -131,12 +131,22 @@ const runOnce = async (playwright, on, variant = '') => {
   const rows = [];
   rows.push({ label: 'HOME', ...(await infraDump(browser)) });
   const enterDebugAndFight = async () => {
-    for (let i = 0; i < 12; i++) {
+    // 前の戦いの結果の窓(data-raid-jack-result)が出ていれば、その中の「戻る」を押す(裏に戦いの画面が残っているので、ほかのボタンより先に)
+    for (let i = 0; i < 4; i++) {
+      const res = page.locator('[data-raid-jack-result] button').filter({ hasText: /戻る|HOME|閉じる/ }).first();
+      if (!(await res.isVisible().catch(() => false))) break;
+      await res.dispatchEvent('click').catch(() => {});
+      await page.waitForTimeout(1200);
+    }
+    // 結果の「戻る」でレイドのデバッグ画面へ戻っていれば、HOME へ回らずそこから次の戦いを始める(「戻る」を押し続けるとほかのデバッグ画面へ行く)
+    const onRaidDebug = await page.locator('[data-raid-fight-tier]').first().isVisible().catch(() => false);
+    for (let i = 0; i < 12 && !onRaidDebug; i++) {
       if (await page.getByRole('button', { name: 'モンヒロバトル' }).first().isVisible().catch(() => false)) break;
       const btn = page.getByRole('button', { name: /HOME|ホーム|もどる|戻る|閉じる|あとで|OK|とじる/ }).first();
       if (await btn.isVisible().catch(() => false)) await btn.dispatchEvent('click').catch(() => {});
       await page.waitForTimeout(700);
     }
+    if (!onRaidDebug) {
     await page.getByRole('button', { name: '設定' }).first().dispatchEvent('click');
     await page.getByRole('button', { name: 'ヘルプ' }).first().waitFor({ timeout: 20000 });
     await page.getByRole('button', { name: 'ヘルプ' }).first().dispatchEvent('click');
@@ -146,6 +156,7 @@ const runOnce = async (playwright, on, variant = '') => {
     await page.locator('summary').filter({ hasText: '⚔️ バトル' }).first().dispatchEvent('click');
     await page.locator('[data-debug-raid-jack]').dispatchEvent('click');
     await page.locator('[data-raid-jack-debug]').waitFor({ timeout: 20000 });
+    }
     await page.locator('[data-raid-fight-tier]').selectOption(TIER);
     await page.locator('[data-raid-xmas-fight-start]').dispatchEvent('click');
     await page.locator('[data-battle-controls]').waitFor({ timeout: 30000 });
@@ -197,6 +208,8 @@ const runOnce = async (playwright, on, variant = '') => {
       const sec = Math.round((Date.now() - t0) / 1000);
       const inBattle = await page.locator('[data-battle-controls]').count().catch(() => 0);
       if (!inBattle) break;
+      // 勝ち負けが決まると結果の窓が上に出る(戦いの画面は裏に残る)ので、それで終わりと見る
+      if (await page.locator('[data-raid-jack-result]').first().isVisible().catch(() => false)) break;
       if (sec >= next) {
         next += EVERY;
         const d = await infraDump(browser);
