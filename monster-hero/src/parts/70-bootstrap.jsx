@@ -2735,7 +2735,10 @@ const createAnimationStyle = () => {
     [data-tactics-look] [data-slot-index]:not([data-distance-broken])::after { content: ''; position: absolute; inset: 3px; border-radius: 13px; pointer-events: none;
       background: radial-gradient(1.5px 1.5px at 14% 30%, rgba(var(--mh-rc2),.95), transparent 70%), radial-gradient(1.5px 1.5px at 52% 70%, rgba(var(--mh-rc2),.85), transparent 70%),
         radial-gradient(1px 1px at 78% 40%, #fff, transparent 70%), radial-gradient(1px 1px at 36% 18%, #fff, transparent 70%); }
-    [data-tactics-look="rich"] [data-slot-index]:not([data-distance-broken])::after { animation: mhTwinkle 2.6s ease-in-out infinite; }
+    /* ★置ける枠の光は「光の筋(mhShine)」と「足元の輪(mhCircle)」の2本だけにする(2026-12-07 r1207-028 社長の選択 案2「置き場の光をまとめる」)。
+         前は同じ枠で 枠全体の点滅(animate-pulse)・光の粒(mhTwinkle)・光の筋・足元の輪 の4本が止まらずに動き、4枠で16本。
+         何もしていないバトル画面の忙しさ(CPU 4分の1)の約3分の1がここだった。光の粒は止めた絵(濃さ .9)で残す */
+    [data-tactics-look="rich"] [data-slot-index]:not([data-distance-broken])::after { opacity: .9; }
     /* ★普段の枠は静かにする(2026-12-07 台帳 r1207-002 追記4「空き枠や普段の枠の光を抑え、狙われている味方と今選べる枠だけ目立たせる」)。
          4枠ぜんぶが距離色の明るい縁・外へのにじみ・光の筋・光の粒で光っていて、敵に狙われたモンスターとカードを置ける枠が埋もれていた。
          普段: 距離色の細い縁(半分の濃さ)だけ。狙われた枠(data-slot-aimed): 赤い縁と赤いにじみ。置ける枠(data-slot-assignable): 今までどおりの黄の輪と光。

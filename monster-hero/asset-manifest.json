@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "id": "facaa86ac892",
-  "packs": {"beat":{"bytes":381906353,"count":279},"battle":{"bytes":431726696,"count":2248},"card":{"bytes":38085297,"count":1046},"all":{"bytes":851718346,"count":3573},"core":{"bytes":31422046,"count":25}},
+  "id": "01af22baa4ab",
+  "packs": {"beat":{"bytes":381906353,"count":279},"battle":{"bytes":432130940,"count":2249},"card":{"bytes":38085297,"count":1046},"all":{"bytes":852122590,"count":3574},"core":{"bytes":31433252,"count":25}},
   "files": {
     "audio/bgm-4u-hitasura.mp3": {"v":"f4fb42472438","size":1446380,"pack":"beat"},
     "audio/bgm-against-my-own-shadow.mp3": {"v":"b43d691d4773","size":2833344,"pack":"beat"},
@@ -3037,6 +3037,7 @@
     "images/song-art/zenbu-hissatsuwaza.jpg": {"v":"2c04543878e2","size":601437,"pack":"beat"},
     "images/song-lyrics/battle_5-1.jpg": {"v":"5cb3f982a55b","size":254091,"pack":"battle"},
     "images/song-lyrics/kimimachi_loop-1.jpg": {"v":"5f6b4846afa3","size":579326,"pack":"battle"},
+    "images/song-lyrics/neji_wa_ippon-1.jpg": {"v":"29bd9f4a8bd0","size":404244,"pack":"battle"},
     "images/song-lyrics/rebellion-1.jpg": {"v":"91279274a51d","size":409595,"pack":"battle"},
     "images/song-lyrics/stay_with_me-1.jpg": {"v":"0a877cbeae9b","size":217724,"pack":"battle"},
     "images/story-bg/dark_void.jpg": {"v":"6c4987dd8307","size":29612,"pack":"battle"},
@@ -3578,7 +3579,7 @@
     "images/ui/breakthrough-rainbow-star.PNG": {"v":"c0e9259703a7","size":199081,"pack":"battle"},
     "vendor/react.production.min.js": {"v":"18","size":10751,"pack":"core"},
     "vendor/react-dom.production.min.js": {"v":"18","size":131835,"pack":"core"},
-    "tailwind.css": {"v":"95273919752d","size":320543,"pack":"core"},
+    "tailwind.css": {"v":"b7157de051df","size":320543,"pack":"core"},
     "data/images/images-ally.js": {"v":"10e3bb794ee5","size":92440,"pack":"core"},
     "data/images/images-enemy.js": {"v":"fc6148828d29","size":4003,"pack":"core"},
     "data/ally-monsters.js": {"v":"6737b7dced48","size":60894,"pack":"core"},
@@ -3586,13 +3587,13 @@
     "data/breeder.js": {"v":"a89f2825a74a","size":161089,"pack":"core"},
     "data/enemy-monsters.js": {"v":"6811f59c3732","size":7879,"pack":"core"},
     "data/skills.js": {"v":"06be9af9b367","size":4375,"pack":"core"},
-    "data/rhythm-mode.js": {"v":"56eafe04259f","size":8126786,"pack":"core"},
+    "data/rhythm-mode.js": {"v":"f37cdfb326e4","size":8126977,"pack":"core"},
     "data/rhythm-lane-svg.js": {"v":"2c49090a007d","size":13321,"pack":"core"},
     "data/rhythm-geometry-calibration.js": {"v":"02534cca12f6","size":15552,"pack":"core"},
     "data/rhythm-result-replay-remount.js": {"v":"381554180360","size":5743,"pack":"core"},
     "data/rhythm-event.js": {"v":"cab7dc3975c8","size":110426,"pack":"core"},
-    "data/changelog.js": {"v":"176cdf3c42b7","size":2243703,"pack":"core"},
-    "data/help.js": {"v":"8b0827bc5fb3","size":1114971,"pack":"core"},
+    "data/changelog.js": {"v":"43b265bf8310","size":2245267,"pack":"core"},
+    "data/help.js": {"v":"0628486dcecf","size":1115703,"pack":"core"},
     "data/mhsave-backup.js": {"v":"7845a4fd261f","size":14703,"pack":"core"},
     "data/rhythm-step3-release.js": {"v":"ae1d7f73f23a","size":8517,"pack":"core"},
     "data/assistants.js": {"v":"1e325f78f360","size":2372835,"pack":"core"},
@@ -3600,6 +3601,6 @@
     "data/assistant-masmon-techs.js": {"v":"843f84ba9d92","size":122170,"pack":"core"},
     "data/assistant-life-rel-talks.js": {"v":"cde51ded5428","size":225977,"pack":"core"},
     "data/success-sounds.js": {"v":"9692dd51493a","size":19367,"pack":"core"},
-    "game-system.compiled.js": {"v":"2d49a5d22188","size":16083066,"pack":"core"}
+    "game-system.compiled.js": {"v":"63bb79ee8b25","size":16091785,"pack":"core"}
   }
 }
