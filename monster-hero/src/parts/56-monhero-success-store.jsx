@@ -322,7 +322,21 @@ const msxTech2Backup = async (run, box) => {
     return true;
   } catch (e) { return false; }
 };
+// 遊んでいる人が会っている助手(季節の行事の「助手共通」に顔を出す子・r1207-046)。お話の見た印を読むだけ(書かない・新しいキーは作らない)。
+//   本編の判定(60-app.jsx の metIds)と同じ: 解放の条件(assistantsUnlockedFrom)を満たし、ももすけは初めの会話を見ていること。読めなければだれも来ない
+const MSX_STORY_SEEN_KEY = 'mh_rhythm_event_story_v1'; // 60-app.jsx の RHYTHM_EVENT_STORY_KEY と同じキー
+let msxMetAidsNow = [];
+const msxMetAidsRead = async () => {
+  try {
+    const raw = await storeGet(MSX_STORY_SEEN_KEY, [], false);
+    const seen = typeof normalizeRhythmEventRewardClaims === 'function' ? normalizeRhythmEventRewardClaims(raw) : (Array.isArray(raw) ? raw.filter((x) => typeof x === 'string') : []);
+    const momo = typeof MOMOSUKE_INTRO_SEEN_KEY !== 'undefined' ? (await storeGet(MOMOSUKE_INTRO_SEEN_KEY, false, false)) === true : false;
+    msxMetAidsNow = typeof assistantsUnlockedFrom === 'function' ? assistantsUnlockedFrom(seen).map((w) => w && w.id).filter((id) => typeof id === 'string' && (id !== 'momosuke' || momo)) : [];
+  } catch (_) { msxMetAidsNow = []; }
+  return msxMetAidsNow;
+};
 const msxReadAll = async (SUC) => {
+  msxMetAidsRead();
   const [run0, box, meta, unlocked, assistRaw, runOver] = await Promise.all([
     storeGet(MSX_KEYS.run, null), storeGet(MSX_KEYS.box, null), storeGet(MSX_KEYS.meta, null), storeGet('mh_unlocked_monsters', null), storeGet(MSX_ASSIST_KEY, null).catch(() => null),
     storeGet(MSX_RUN_OVER_KEY, null).catch(() => null),
@@ -490,6 +504,8 @@ const msxRivalFaceOf = (rivals, opp) => {
   const cand = Array.isArray(rivals) ? rivals.find((r) => r && ((opp.rivalId && r.id === opp.rivalId) || (!opp.rivalId && r.name === opp.name))) : null;
   return cand || { kind: opp.rivalKind || null, id: opp.rivalId || null };
 };
+// サンタ服の立ち絵(季節の行事のクリスマス・r1207-046)。絵はクリスマスイベントの物をそのまま(images/assistant/stand-santa/)。無ければいつもの絵
+const msxSantaBody = (aid, ex = 'happy') => { const w = msxWho(aid); const a = w && typeof assistantStandArt === 'function' ? assistantStandArt(w, ex, 'santa') : null; return a || msxBody(aid, ex); };
 const msxBody = (aid, ex = 'happy') => { const w = msxWho(aid); return w && typeof assistantFullImage === 'function' ? (msxWearPick(aid, ex, (e) => assistantFullImage(w, e)) || msxFace(aid, ex)) : msxFace(aid, ex); };
 const msxAidName = (aid) => { const w = msxWho(aid); return w ? w.name : aid; };
 // 育てた子の「シナリオ・助手」(2026-12-04 社長「育成後のマスモンとかのデータに、どのシナリオでどの助手でやったかも出して。ランキングからも見れるように」)。

@@ -216,6 +216,12 @@ const MONSUC_SCRIPT_MOMOSUKE = Object.freeze([
   { id:'ev.season.dec1.momosuke1', who:'momosuke', e:'normal', t:'大そうじ〜。ももは見てるだけでいい？ w' },
   { id:'ev.season.dec2.momosuke1', who:'momosuke', e:'happy', t:'いい1年だったね♡ 来年もよろしく' },
   { id:'ev.season.dec3.momosuke1', who:'momosuke', e:'excited', t:'来年で最後！！ 全部出し切ろ' },
+  // 12月 クリスマス・3度目は助手共通(r1207-046)
+  { id:'ev.season.xmas1.momosuke1', who:'momosuke', e:'excited', t:'サンタもも、かわいくない？ 飾りつけしよ w' },
+  { id:'ev.season.xmas2.momosuke1', who:'momosuke', e:'excited', t:'サンタのお手伝い！ ももが一番配る w' },
+  { id:'ev.season.xmas3.momosuke1', who:'momosuke', e:'happy', t:'メリクリ！ ケーキ、ももが切っていい？ w' },
+  { id:'ev.season.xmas3.guest.momosuke1', who:'momosuke', e:'excited', t:'{peer}！ プレゼント交換しよ w' },
+  { id:'ev.season.oct3.guest.momosuke1', who:'momosuke', e:'troubled', t:'こ、こわくないし！ {peer}が先に行ってよ w' },
   { id:'ev.season.finaljan.momosuke1', who:'momosuke', e:'normal', t:'神頼みはここまで。あとは自分たちでつかむの' },
   { id:'ev.season.finalapr.momosuke1', who:'momosuke', e:'happy', t:'いい顔になったね、{mon}♡ しめくくりいこ' },
   { id:'ev.small.omikuji.great.momosuke1', who:'momosuke', e:'excited', t:'大吉！！ 今年はもらったじゃん♡' },

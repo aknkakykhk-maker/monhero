@@ -219,6 +219,12 @@ const MONSUC_SCRIPT_KYUKO = Object.freeze([
   { id:'ev.season.dec1.kyuko1', who:'kyuko', e:'normal', t:'大そうじかぁ。ほどほどでいいと思う笑' },
   { id:'ev.season.dec2.kyuko1', who:'kyuko', e:'happy', t:'いい1年だったね。来年もよろしくぅ' },
   { id:'ev.season.dec3.kyuko1', who:'kyuko', e:'excited', t:'来年で最後だね。計画、ちゃんと組んどくよw' },
+  // 12月 クリスマス・3度目は助手共通(r1207-046)
+  { id:'ev.season.xmas1.kyuko1', who:'kyuko', e:'wink', t:'サンタ服も、俺が着ると似合っちゃうよねw' },
+  { id:'ev.season.xmas2.kyuko1', who:'kyuko', e:'normal', t:'配る順番を組めば、効率いいよぉ笑' },
+  { id:'ev.season.xmas3.kyuko1', who:'kyuko', e:'happy', t:'メリークリスマス。……たまには、こういうのもいいねw' },
+  { id:'ev.season.xmas3.guest.kyuko1', who:'kyuko', e:'happy', t:'{peer}、来ちゃったw いい部屋だねぇ' },
+  { id:'ev.season.oct3.guest.kyuko1', who:'kyuko', e:'wink', t:'{peer}、今の声、俺じゃないよぉw' },
   { id:'ev.season.finaljan.kyuko1', who:'kyuko', e:'normal', t:'神頼みはここまで。あとは計算と勘でつかむだけ笑' },
   { id:'ev.season.finalapr.kyuko1', who:'kyuko', e:'happy', t:'いい顔になったね、{mon}。しめくくりいこっかぁ' },
   { id:'ev.small.omikuji.great.kyuko1', who:'kyuko', e:'excited', t:'大吉！ 引き強いねぇ🤣' },

@@ -9,6 +9,7 @@
 - `monsuc-rank-shot.js` … 総合力ランキング画面の止め絵と safe-area の効き。Supabase は空で返して空の状態を見て、`--mh-sa-top` 模擬で戻るボタンが時計帯を避けるか測る。`SHOT_DIR=<フォルダ>` で止め絵の置き場所
 - `msx-glyph-probe.js` … ボタンの字の真ん中ずれを DOM 矩形と画素の2方式で測り、`padding-left` の候補を比べて直す量を決める(`--scene s0 / birth`)
 - `monhero-success-events-check.js` … ランダムイベント(`monster-hero/data/monhero-success-events.js`)の表の形・台本との突き合わせ・決まった乱数・1回の育成の回数。試算は `success-sim.js --no-events` で出来事なしと比べられる
+- `monsuc-xmas-season-check.js` … 季節の行事のクリスマス(12月に年の瀬と半々・ゲームの中の暦だけで決まる)と、3度目のクリスマス・ハロウィンに顔を出すほかの助手(来る子の数・呼び方)を見る(r1207-046)
 - `monsuc-event-result-check.js` … 育成イベントで選んだあとに結果(動いた数字の札)が出るか。全部の出来事・選択肢を芯に通し、何も動かない選択肢は一覧の物だけ
 - `success-act-crew-shoot.js` … トレーニングの演出に、いっしょにいた編成の子(友情タッグは金色)と助手が出るか。`SHOT_DIR=` で止め絵
 - `monsuc-fuse-check.js` … 合体(56-monsuc-fuse.jsx)の保存の順番・失敗で何も消えない・二重押し / `monsuc-fuse-browser-check.js [--shots]` … 合体の画面を本物のゲームで(止め絵 docs/progress/player-raise/shots/fuse-*.png)
