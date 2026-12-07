@@ -11566,7 +11566,8 @@ const STORY_GUEST_SPEAKERS = [
   { id: 'pandora_shadow', name: '？？？', role: 'ゲスト', emoji: '🗝️', accent: '#6b21a8', image: (typeof PANDORA_SHADOW_IMG !== 'undefined' ? PANDORA_SHADOW_IMG : null), imageFit: 'contain', expressions: [], defaultExpression: 'normal' },
   // クリスマスのイベント「聖夜の名探偵」(2026-11-28 序章から・台帳 r1126-013)のワトソンくん(台本の初めの名前はルーペ)。ソラシドのノートパソコンの AI。顔は出さず、名前と台詞だけ(noFace)
   // イッサ博士の歌のお話「自動アンコール発表会 ～ネジは1本～」(2026-12-07 r1207-007)のイッサ博士。顔の枠にはモンサクの全身の絵(images/success/issa-hakase.png・加工なし)を切らずに収める
-  { id: 'issa', name: 'イッサ博士', role: 'ゲスト', speakBottom: true, emoji: '🔩', accent: '#e2e8f0', image: 'images/success/issa-hakase.png', imageFit: 'contain', expressions: [], defaultExpression: 'normal' },
+  //   storyFigure + storyFigureSide:'right' … 同じ絵を、場面の右の列に背丈いっぱいの立ち絵でも出す(r1207-033 社長「アイコンで全身はほぼ見えないから画面に出して」。60-app.jsx の storyFigSide)
+  { id: 'issa', name: 'イッサ博士', role: 'ゲスト', speakBottom: true, emoji: '🔩', accent: '#e2e8f0', image: 'images/success/issa-hakase.png', imageFit: 'contain', storyFigure: 'images/success/issa-hakase.png', storyFigureSide: 'right', expressions: [], defaultExpression: 'normal' },
   { id: 'watson', name: 'ワトソンくん', role: 'ゲスト', emoji: '💻', accent: '#67e8f9', image: null, noFace: true, expressions: [], defaultExpression: 'normal' },
   // クリスマスのレイド「もうひとつの聖夜」(RAID_XMAS_STORY_*・r1126-026)の話し手。表情の絵は1枚(expressions は空)。
   //   speakBottom: 上の段(ボスの舞台)ではなく、助手と同じ下の欄で話す(ゲストが話す間、下に前の人の台詞が残って、だれが話しているか分かりにくかった・2026-11-26 窓口)
@@ -13332,7 +13333,7 @@ const DESERT_CROWN_STORY_CALLS = { mua: 'るびちん／ひめちん', kiki: '�
 // 新曲「ネジは1本」は、イッサ博士(モンサクの時計塔の白衣の青年)が作って歌った曲という設定。土台は裏ジャケットの歌詞カード「イッサ博士の自動アンコール発表会」。
 // 台本の説明は docs/progress/beat/neji-wa-ippon-2026-12-07/story-script.md。博士はゲストの話し手 issa(STORY_GUEST_SPEAKERS・モンサクの全身の絵)。
 // メロソ(ジャケット右の緑の四角い子)はまだキャラとして入っていない(社長「メロソはまだキャラとして実装してないからうまく作って」)ので、しゃべらせず、
-// しぐさは場面の文(fxText)とほかの人の台詞で見せる。博士だけが「メッくん」と呼ぶ(歌詞の「メッくん」)。お披露目の行から曲をこの曲(melo_neji_wa_ippon)へ替える
+// しぐさは場面の文(fxText)とほかの人の台詞で見せる。博士だけが「メッくん」と呼ぶ(歌詞の「メッくん」)。ドラは「メロちゃん」・ももは「メロぱんまん」と呼ぶ(r1207-009 追記1)。場面の文は名前のまま「メロソ」。お披露目の行から曲をこの曲(melo_neji_wa_ippon)へ替える
 const NEJI_WA_IPPON_STORY = [
   // ---- 夕方の広場: 招待状 ----
   { bg:'monhero_plaza_evening', who:'dra', e:'surprise', fxText:'ドラが、ネジの絵の付いた封筒をひらいている', holdMs:2500, t:'……おで宛てに、招待状が来たんだよ' },
@@ -13342,11 +13343,11 @@ const NEJI_WA_IPPON_STORY = [
   { who:'dra',      e:'happy',    t:'前に膝を見てもらったんだよ。のびのび装置に入ったら、ちょっとだけのびた。……どこがとは言わないけどな、えへへ' },
   { who:'momosuke', e:'angry',    t:'膝って言ったじゃん！！' },
   { who:'kiki',     e:'normal',   t:'席がふたつ、ということは……もうひとりは、どなたでしょう' },
-  { who:'dra',      e:'normal',   t:'メロソだな。メロンパンみたいな、緑の四角いやつ。博士の古い友だちで、博士だけは「メッくん」って呼んでる' },
+  { who:'dra',      e:'normal',   t:'メロちゃんだな。メロソっていう、メロンパンみたいな緑の四角いやつ。博士の古い友だちで、博士だけは「メッくん」って呼んでる' },
   { who:'mua',      e:'wink',     t:'感想、あとで聞かせてね♪' },
   // ---- 夜の時計塔: 発表会 ----
   { bg:'monhero_night', who:'issa', fxText:'針の止まった時計塔。机の上に、ランプが3つ並んだ木の箱', holdMs:2500, t:'やっほー！ ドラちゃん、来てくれたんだね！' },
-  { who:'dra',      e:'normal',   t:'招待状もらったからな。……で、客はおでとメロソだけか' },
+  { who:'dra',      e:'normal',   t:'招待状もらったからな。……で、客はおでとメロちゃんだけか' },
   { who:'issa',     t:'へーきへーき！ 折りたたみ椅子もちょうどふたつ！ ドラちゃんはそこ、特等席ね。メッくんはそっち！' },
   { who:'dra',      e:'surprise', fxText:'メロソが、もうひとつの椅子にちょこんと座る。頭の双葉が揺れている', holdMs:2000, t:'博士、その箱はなんだよ。ランプがぴかぴかしてるけど' },
   { who:'issa',     t:'よくぞ聞いてくれました！ 「自動アンコール装置」！ 拍手が少しもなくても、アンコールだけは自動で鳴るの！' },
@@ -13382,7 +13383,7 @@ const NEJI_WA_IPPON_STORY = [
   { who:'dra',      e:'normal',   t:'HELL もあるからな。博士いわく「へーきへーき、たぶん！」だってさ' },
   { who:'mua',      e:'happy',    t:'あたしも行く！ 机、叩きに行こ♪' },
 ];
-const NEJI_WA_IPPON_STORY_CALLS = { dra: '博士／メロソ', momosuke: 'ドラちゃん', mua: 'ドラちゃん' };
+const NEJI_WA_IPPON_STORY_CALLS = { dra: '博士／メロちゃん', momosuke: 'ドラちゃん', mua: 'ドラちゃん' };
 // ---- クリスマスのイベント「聖夜の名探偵」序章 ～届いたゲーム～(2026-11-27 13:00 から・台帳 r1126-012/013・r1126-022 追記7 で書き直し) ----
 // 台本は docs/progress/event-xmas-2026/SCRIPT.md の「## 序章」(台詞は台本のまま)。読む所はイベントページの「物語」タブ(79-screen-xmas-event.jsx)。
 //   外側(助手たち本人。広場で謎のゲームソフトが届く)→ 題字の大きな帯(bandBig)→ ゲームの中(frame:'game' で背景を古いゲームの画面のわくに入れる)。

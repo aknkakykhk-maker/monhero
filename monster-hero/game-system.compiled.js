@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: ba657c17818e2a67
+// source-sha256: 7487834a0c5dc585
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -17609,7 +17609,7 @@ const QUICK_RHYTHM_LINK_PUBLIC_RELEASE = true;
 const RHYTHM_CANVAS_NOTES_PUBLIC_RELEASE = true;
 const RHYTHM_MULTI_PUBLIC_RELEASE = true;
 const BATTLE_FX_RENEW_PUBLIC_RELEASE = true;
-const BATTLE_FX_RENEW_ALL_PUBLIC_RELEASE = false;
+const BATTLE_FX_RENEW_ALL_PUBLIC_RELEASE = true;
 const MONSUC_FX_RENEW_PUBLIC_RELEASE = true;
 const FRIENDS_PUBLIC_RELEASE = true;
 const RAID_JACK_START_AT = '2026-10-05T04:00:00+09:00';
@@ -369684,6 +369684,7 @@ function MonsterHeroGame() {
           }
         }
       }
+      const storyFigSide = storyFigures.length === 1 ? (assistantById(storyFigures[0].id) || {}).storyFigureSide || null : null;
       const fxColors = {
         fall: '255,214,150',
         split: '233,213,255',
@@ -369702,6 +369703,12 @@ function MonsterHeroGame() {
         key: i
       }, i > 0 && React.createElement("br", null), bubbleWrap(x))) : bubbleWrap(text);
       const storyLand = typeof window !== 'undefined' && window.innerWidth > window.innerHeight && window.innerHeight <= 500;
+      const storyFigSideW = (() => {
+        if (!storyFigSide || storyLand || typeof window === 'undefined') return 0;
+        const rootEl = document.querySelector('[data-event-story]');
+        const sh = parseFloat(rootEl ? rootEl.style.getPropertyValue('--story-sheet-h') : '') || window.innerHeight * 0.5;
+        return Math.max(0, Math.min(window.innerWidth * 0.3, 150, (window.innerHeight - sh - 44) * 0.339)) + 12;
+      })();
       const storyBoxW = typeof window !== 'undefined' ? Math.min(window.innerWidth, 448) : 390;
       const storyCplBottom = Math.max(8, Math.floor((storyBoxW - 64 - (storyZones ? storyLand ? 62 : 100 : 0)) / 13) - (storyZones ? 4 : 2));
       const storyCplBubble = Math.max(6, storyLand ? Math.floor((storyBoxW - 118) / 12) - 3 : Math.floor((storyBoxW - 156) / 14) - 4);
@@ -370060,6 +370067,7 @@ function MonsterHeroGame() {
       })), storyFigures.length > 0 && React.createElement("div", {
         "data-story-monsters": storyFigures.length,
         "data-story-figures": "",
+        "data-story-figure-side": storyFigSide || undefined,
         "aria-hidden": "true",
         className: "pointer-events-none",
         style: {
@@ -370115,6 +370123,7 @@ function MonsterHeroGame() {
         key: `banner${step}-${eventReplay.opened ? 1 : 0}`,
         "data-story-banner": true,
         "data-story-banner-big": line.bandBig ? '' : undefined,
+        "data-story-banner-side": storyFigSide && !line.bandBig ? storyFigSide : undefined,
         className: `text-center font-black ${line.bandBig ? 'px-5 py-5 text-[24px] leading-snug' : 'px-4 py-2.5 text-[17px]'}`,
         style: {
           position: 'absolute',
@@ -370136,7 +370145,7 @@ function MonsterHeroGame() {
             boxShadow: '0 0 0 2px rgba(107,18,24,.9), 0 0 28px rgba(240,201,108,.55), 0 6px 22px rgba(0,0,0,.6)'
           } : {})
         }
-      }, storyCenter(line.fxText, storyBoxW - (line.bandBig ? 80 : 64), line.bandBig ? 24 : 17))), React.createElement("div", {
+      }, storyCenter(line.fxText, storyBoxW - (line.bandBig ? 80 : 64) - (line.bandBig ? 0 : storyFigSideW), line.bandBig ? 24 : 17))), React.createElement("div", {
         ref: storyMeasureRef('--story-sheet-h', 'height'),
         onClick: next,
         "data-story-sheet": true,
@@ -376513,6 +376522,21 @@ const createAnimationStyle = () => {
     [data-mh-view-rotation="true"] [data-event-story][data-story-zones] [data-story-monster][data-story-monster] { height: min(70%, calc(((var(--mh-vw, 100vw) - 28rem) / 2 - 30px) / 1.14), 176px); aspect-ratio: auto; overflow: visible; }
     [data-mh-view-rotation="true"] [data-event-story][data-story-zones] [data-story-monster^="Erubin"] img { object-fit: contain; object-position: 50% 50%; }
     [data-mh-view-rotation="true"] [data-event-story][data-story-zones] [data-story-stage][data-story-stage] { top: calc(env(safe-area-inset-top) + 6px) !important; }
+    /* 全身の絵を右の列に背丈いっぱいで立たせる話し手(data-story-figure-side・ネジは1本のイッサ博士・r1207-033 社長「アイコンで全身はほぼ見えないから画面に出して」)。
+       縦: 上の端から 36px 〜 窓の 8px 上の背丈いっぱい。列の幅は絵の幅(背丈×0.339。絵は 305×900)で、30vw・150px まで。絵は加工せず object-contain で足元をそろえる。
+       場面の説明の札は列のぶん左へ寄せる(60-app.jsx の storyFigSideW も同じ式で折る)。3つのゾーンのお話の規則(top 150px)より強くするため [data-event-story] から書く。
+       横の低い画面・🔄横: 窓(28rem)の右の空きに、空きの幅まで。札は寄せない */
+    [data-event-story] { --story-fig-side-w: min(30vw, 150px, calc((var(--mh-vh) - var(--story-sheet-h, 50vh) - 44px) * .339)); }
+    [data-event-story] [data-story-figures][data-story-figure-side][data-story-figure-side][data-story-figure-side] { top: calc(env(safe-area-inset-top) + 36px) !important; bottom: calc(var(--story-sheet-h, 50vh) + 8px) !important; left: auto; right: 8px; width: var(--story-fig-side-w); padding: 0; gap: 0; align-items: stretch; justify-content: center; }
+    [data-event-story] [data-story-figures][data-story-figure-side] [data-story-monster][data-story-monster] { height: 100%; width: 100%; aspect-ratio: auto; }
+    [data-story-figures][data-story-figure-side] img { object-position: 50% 100%; }
+    [data-story-banner][data-story-banner-side="right"] { left: calc(50% - (var(--story-fig-side-w) + 8px) / 2) !important; width: calc(100% - 32px - var(--story-fig-side-w) - 8px) !important; }
+    @media (orientation: landscape) and (max-height: 500px) {
+      [data-event-story] [data-story-figures][data-story-figure-side][data-story-figure-side][data-story-figure-side] { top: calc(env(safe-area-inset-top) + 8px) !important; bottom: calc(env(safe-area-inset-bottom) + 8px) !important; width: min(calc((100vw - 28rem) / 2 - 16px), 150px); }
+      [data-story-banner][data-story-banner-side="right"] { left: 50% !important; width: calc(100% - 32px) !important; }
+    }
+    [data-mh-view-rotation="true"] [data-event-story] [data-story-figures][data-story-figure-side][data-story-figure-side][data-story-figure-side] { top: calc(env(safe-area-inset-top) + 8px) !important; bottom: calc(env(safe-area-inset-bottom) + 8px) !important; width: min(calc((var(--mh-vw, 100vw) - 28rem) / 2 - 16px), 150px); }
+    [data-mh-view-rotation="true"] [data-story-banner][data-story-banner-side="right"] { left: 50% !important; width: calc(100% - 32px) !important; }
     [data-mh-view-rotation="true"] [data-event-story][data-story-zones] [data-story-guest-bubble][data-story-guest-bubble] { height: 84px; overflow: hidden; }
     [data-mh-view-rotation="true"] [data-event-story][data-story-zones] [data-story-sheet][data-story-sheet] { height: calc(var(--mh-vh) - 96px - env(safe-area-inset-top)) !important; max-height: none !important; justify-content: flex-end; }
     [data-mh-view-rotation="true"] [data-event-story][data-story-zones] [data-story-line-box][data-story-line-box] { height: 120px; flex-shrink: 0; overflow: hidden; }

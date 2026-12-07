@@ -24,6 +24,9 @@ const ONLY = opt('--only', '');
 const VARIANTS = opt('--variants', '').split(',').filter(Boolean);
 const GS = args.includes('--gs');
 const FIGHTS = Math.max(1, Number(opt('--fights', '1')) || 1);
+// --all: 比べる印を「全部の技へ広げた分」BATTLE_FX_RENEW_ALL_PUBLIC_RELEASE にする(一新の印はそのまま入れておく)。
+//   入れた回は読み込み時に true へ、切った回は false へ差し替える(r1207-014 公開の前に測る)
+const ALL_FLAG = args.includes('--all');
 const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json', '.css': 'text/css', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.svg': 'image/svg+xml', '.mp3': 'audio/mpeg', '.ico': 'image/x-icon' };
 const serve = () => new Promise((resolve) => {
   const server = http.createServer((req, res) => {
@@ -97,7 +100,8 @@ const runOnce = async (playwright, on, variant = '') => {
   });
   await page.addInitScript(eventStorySeed());
   const rewrites = [];
-  if (!on) rewrites.push([/BATTLE_FX_RENEW_PUBLIC_RELEASE\s*=\s*true/, 'BATTLE_FX_RENEW_PUBLIC_RELEASE = false']);
+  if (ALL_FLAG) rewrites.push(on ? [/BATTLE_FX_RENEW_ALL_PUBLIC_RELEASE\s*=\s*(true|false)/, 'BATTLE_FX_RENEW_ALL_PUBLIC_RELEASE = true'] : [/BATTLE_FX_RENEW_ALL_PUBLIC_RELEASE\s*=\s*(true|false)/, 'BATTLE_FX_RENEW_ALL_PUBLIC_RELEASE = false']);
+  else if (!on) rewrites.push([/BATTLE_FX_RENEW_PUBLIC_RELEASE\s*=\s*true/, 'BATTLE_FX_RENEW_PUBLIC_RELEASE = false']);
   if (variant === 'r9133' || variant === 'rboth') rewrites.push(["if (!low && typeof image.decode === 'function')", "if (typeof image.decode === 'function')"]);
   if (variant === 'r9137' || variant === 'rboth') rewrites.push(['BGM_LONG_SEC = 50', 'BGM_LONG_SEC = 200']);
   // グランドスラム(B)の黒いサンタ: デバッグの「黒いサンタの段階で戦う」を B で始める(測るときだけ)
@@ -127,7 +131,8 @@ const runOnce = async (playwright, on, variant = '') => {
     await btn.dispatchEvent('click').catch(() => {});
     await page.waitForTimeout(250);
   }
-  const flag = await page.evaluate(() => (typeof BATTLE_FX_RENEW_PUBLIC_RELEASE !== 'undefined' ? BATTLE_FX_RENEW_PUBLIC_RELEASE : 'なし'));
+  const flag = await page.evaluate((all) => (all ? (typeof BATTLE_FX_RENEW_ALL_PUBLIC_RELEASE !== 'undefined' ? `全技 ${BATTLE_FX_RENEW_ALL_PUBLIC_RELEASE}` : 'なし')
+    : (typeof BATTLE_FX_RENEW_PUBLIC_RELEASE !== 'undefined' ? BATTLE_FX_RENEW_PUBLIC_RELEASE : 'なし')), ALL_FLAG);
   const rows = [];
   rows.push({ label: 'HOME', ...(await infraDump(browser)) });
   const enterDebugAndFight = async () => {
