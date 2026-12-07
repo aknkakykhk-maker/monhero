@@ -35,6 +35,14 @@
 // 迷ったら「公開初日に遊ぶ人がこれを読んで意味が分かるか」で決める。
 const CHANGELOG = [
   {
+    date: "2026-12-07 15:50", type:'fix', group:'battle', title:'レイドの戦いで、ゲームが落ちにくくなりました', status:'new',
+    items:[
+      'レイドの戦いの途中で、ゲームが落ちて最初の画面に戻ることがありました。',
+      '技のエフェクトを出すときに使うメモリを減らしました。エフェクトの見た目は変わりません。',
+      '黒いサンタの技のエフェクトと、モンヒロバトルの技の新しいエフェクトの両方が軽くなっています。',
+    ],
+  },
+  {
     date: "2026-12-07 12:38", seenAliases:['update-rtn2kb','update-a5j486','update-1x2yb60'], type:'update', group:'battle', title:'バトルの技の演出と音を新しくし、画面を見やすくしました', status:'new', helpId:'tactics-battle',
     items:[
       '■技の演出と音',
