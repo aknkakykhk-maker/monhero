@@ -55,6 +55,28 @@
 社長の決め(r1205-057「演出の絵に絵文字を使わない(モンヒロバトルの一新でも同じ)」)に合わせるなら、印を入れる前にこれらもエフェクトに替えるのがよさそう。
 ただし `71-screen-battle.jsx` は別の会話がタクティクスの戦闘画面の整理を進めているので、今回は触っていない。
 
+## v2: 残っていた絵文字もエフェクトに(社長「絵文字も替えてから」・r1205-056 追記5)
+
+上の「見つけたこと」で挙げた所を、一新と同じ作りに替えて撮り直した(公開の印は切のまま。印が切の今の本番は変わらない)。
+置き場は [`v2/`](v2/)。まず [`v2/video/all-compare.mp4`](v2/video/all-compare.mp4)(7場面を「前 → 後」で続けた1本)。
+
+| 場面 | 動画(前 → 後) | 止め絵 | 前 → 後 |
+| --- | --- | --- | --- |
+| 敵の必殺技(撃つとき)の光の輪 | [21](v2/video/21-common-special-charge-compare.mp4) | [21](v2/still/21-common-special-charge.jpg) | 大きな 🔥 → 渦を巻く炎のエフェクト / 回る ⚡ → 金の光の筋 |
+| 敵の必殺技の予告 | [22](v2/video/22-common-special-warn-compare.mp4) | [22](v2/still/22-common-special-warn.jpg) | 回る ⚡ → 桃紫の光の筋 |
+| 敵の通常攻撃の予告 | [23](v2/video/23-common-normal-warn-compare.mp4) | [23](v2/still/23-common-normal-warn.jpg) | ⚡ → 赤い光の筋 / ❗ → 縁取りした太い「!」の字 |
+| 敵の通常攻撃 | [24](v2/video/24-common-normal-hit-compare.mp4) | [24](v2/still/24-common-normal-hit.jpg) | ❗ → 縁取りした「!」 |
+| 敵の移動 | [25](v2/video/25-common-move-compare.mp4) | [25](v2/still/25-common-move.jpg) | 💨 → 水色の風の刃のエフェクト / 🏃 → 出さない(水色の輪だけ) |
+| 敵がためている | [26](v2/video/26-common-charge-compare.mp4) | [26](v2/still/26-common-charge.jpg) | ✨ → 金の光の粒が集まる |
+| ムー(カードバトルのラスボス)の攻撃 | [27](v2/video/27-common-moo-compare.mp4) | [27](v2/still/27-common-moo.jpg) | ⚡ → 薄紫の光の筋 |
+| 本物のタクティクスプロ(オート・約74秒) | [左右に並べた1本](v2/video/20-live-tactics-side-by-side.mp4)・[前](v2/video/20-live-tactics-before.mp4)・[後](v2/video/20-live-tactics-after.mp4) | [1](v2/still/20-live-1.jpg) [2](v2/still/20-live-2.jpg) [3](v2/still/20-live-3.jpg) [4](v2/still/20-live-4.jpg) | 44秒(コイノボリの必殺技)の 🔥⚡ が炎の渦に替わった |
+
+- 21〜27 は、71 の敵の丸枠の共通の演出を同じ組み(字の大きさ・動き・色)で台へ写して出した(部品に分かれていないため)。絵文字の所は本番と同じく印で替わる部品を使っている
+- 光の筋・粒・「!」は絵を使わない CSS の光(軽い)。炎・風はステップ2のエフェクトの絵(1枚ずつ)
+- 音はこの組みでは変えていない(前と後で同じ)
+- 替えていない物: 敵の技名の札の頭の小さな記号(🔥 キングウェーブ など。予告の文字の一部)・気絶の 💫(状態の印)。演出ではなく札や印なので、そのまま
+- ゲームの変更は `24-battle-fx-renew.jsx`(部品を足した)と `71-screen-battle.jsx`(絵文字の所11か所だけ、印が入っているときに部品へ替える)
+
 ## 検査(印を入れた状態)
 
 印を `true` にしてビルドし直して回した(回したあと `false` へ戻した。コミットには入れていない)。

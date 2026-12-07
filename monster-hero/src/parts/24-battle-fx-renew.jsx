@@ -253,3 +253,27 @@ const BattleFxRenewEnemyHit = ({ emoji, slots, ms, hit }) => {
     </>
   );
 };
+
+// ==== 敵の共通の演出に残っていた絵文字 → エフェクト(r1205-056 追記5・社長「絵文字も替えてから」) ====
+// 71 の敵の丸枠の共通の演出(必殺技の溜めの ⚡ の輪・移動の 💨・通常攻撃と予告の ❗・必殺技の予告の回る ⚡・ためるの ✨・ムーの共通の ⚡)を、
+// 公開の印が入っているときだけ絵文字のかわりにこれで出す。外側の要素(置き場所・明滅・回転の動き)はそのままで、中身だけ替える。
+//   大きさは外側の字の大きさ(text-2xl など)に合わせて em で決める。絵を使わない CSS の光なので軽い(同時にいくつ出しても描き直しは少ない)
+const BATTLE_FX_RENEW_MARK_CSS = `[data-btfx-spark]{display:inline-block;width:.2em;height:.95em;border-radius:.1em;vertical-align:middle;transform:rotate(var(--btfx-tilt,16deg));
+background:linear-gradient(180deg,#fff 0%,var(--btfx-c,#fde68a) 45%,rgba(255,255,255,0) 100%);box-shadow:0 0 .25em var(--btfx-c,#fde68a),0 0 .6em var(--btfx-c,#fde68a)}
+[data-btfx-spark="dot"]{width:.42em;height:.42em;border-radius:50%;background:radial-gradient(circle,#fff 0%,var(--btfx-c,#fde68a) 55%,rgba(255,255,255,0) 100%)}
+[data-btfx-mark]{display:inline-block;font-family:system-ui,sans-serif;font-weight:900;font-style:italic;line-height:1;color:#fde047;-webkit-text-stroke:.06em #7c2d12;
+text-shadow:0 0 .18em rgba(251,191,36,.95),0 .06em 0 #7c2d12;vertical-align:middle}`;
+// 光の筋(雷・火花のかわり)。kind="dot" で丸い光の粒(✨のかわり)。color は光の色
+const BattleFxRenewSpark = ({ color = '#fde68a', kind = null, tilt = 16 }) => (
+  <>
+    <style>{BATTLE_FX_RENEW_MARK_CSS}</style>
+    <span data-btfx-spark={kind || ''} aria-hidden="true" style={{ '--btfx-c': color, '--btfx-tilt': `${tilt}deg` }}/>
+  </>
+);
+// 「!」の印(❗のかわり)。絵文字ではなく、太い斜めの字に縁と光を付ける
+const BattleFxRenewMark = () => (
+  <>
+    <style>{BATTLE_FX_RENEW_MARK_CSS}</style>
+    <span data-btfx-mark="" aria-hidden="true">!</span>
+  </>
+);
