@@ -103,7 +103,7 @@ var GAME_BUILD = '2a9ee934a2b6';
 window.__mhGameBuild = GAME_BUILD;
 // 画面に出す版の日時(BUILD_DATE)。本体の中に書くと、ビルドのたびに本体の中身(と GAME_BUILD)が変わり、
 // 事前ダウンロードにためた本体が使えなくなるので、ここから渡す。tools/stamp-version.js が version.json と同じ値を打つ
-window.__mhBuildDate = '2026-12-08 06:35';
+window.__mhBuildDate = '2026-12-08 06:38';
 // 起動でいちばん大きいのは本体JS(約2.7MB)。いちばん後ろで読むため、そこへ来ると
 // ゲージが止まって見えていた。先に取りはじめて、受け取ったバイト数をそのまま出す。
 // ここで取ったものはブラウザのキャッシュに載るので、下の <script> は取り直さない
@@ -724,6 +724,14 @@ window.__mhBoot.prefetch('game-system.compiled.js', 'game-system.compiled.js?v='
      横の2列の左の列(下のグリッド)は、余白が増えた分だけ幅を足して、今までの幅を保つ。
      縦・PC・🔄横(--mh-sa-* が0)は今までどおり16px。.p-4 と同じ強さなので二重に書いて勝たせる */
   .mh-screen-shell.mh-screen-shell { padding-left: max(1rem, var(--mh-sa-left, 0px)); padding-right: max(1rem, var(--mh-sa-right, 0px)); }
+  /* 全画面の根(管理系の殻を使わない画面)も、横持ちでは左右の切り欠きの分だけ内側へ寄せる(2026-12-08 月例点検 H2:
+     バトルの仕組み選び・クラシックのモード選び・対戦中・ヘルプ・曲えらびの押す物が、左右の切り欠きに25〜39px入っていた)。
+     縦・PC・🔄横は --mh-sa-left/right が 0 なので今までどおり。対戦中の背景の絵だけは切り欠きの下まで敷いたままにする */
+  @media (orientation: landscape) {
+    [data-battle-system-select], [data-rhythm-demo-home], [data-rhythm-debug-select], [data-mh-help], [data-battle-speed] { padding-left: var(--mh-sa-left, 0px); padding-right: var(--mh-sa-right, 0px); }
+    .mhbs-screen.mhbs-screen { padding-left: max(1rem, var(--mh-sa-left, 0px)); padding-right: max(1rem, var(--mh-sa-right, 0px)); }
+    [data-battle-speed] > [data-battle-stage-bg] { margin-left: calc(-1 * var(--mh-sa-left, 0px)); margin-right: calc(-1 * var(--mh-sa-right, 0px)); }
+  }
   /* HOME(.mh-home-scene)も、横持ちのスマホ(丈600px以下)では左右の切り欠きの分だけ部品を内側へ寄せる(2026-11-22 r1119-080 切り欠き点検)。
      背景の絵は全面のまま。上の帯・右の丸ボタンの列・下の施設カード・みゅあの吹き出し・期間ものの札が、切り欠きの下に30〜45px入っていた。
      並べ方は変えず、左右の余白に --mh-sa-left / --mh-sa-right を足すだけ(縦・PC・🔄横は 0 なので今までどおり) */
