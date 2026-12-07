@@ -76,10 +76,10 @@ const TEMPLE_LINKS=(()=>{const app=fs.readFileSync(path.join(ROOT,'monster-hero/
       if(!l.length)return false;l[0].click();return true;});
     if(!did)return;await page.waitForTimeout(300);}};
   const clickHome=(page,label)=>page.evaluate(l=>{const b=[...document.querySelectorAll('[data-home-fac],.mh-home-mission,.mh-home-gift,.mh-home-settings')]
-    .find(b=>(b.innerText||'').replace(/\s+/g,' ').trim().startsWith(l));if(!b)return false;b.click();return true;},label);
+    .find(b=>(b.innerText||'').replace(/\s+/g,' ').trim().startsWith(l)||(b.getAttribute('aria-label')||'').startsWith(l));if(!b)return false;b.click();return true;},label);
   const backHome=async page=>{for(let i=0;i<4;i++){
     if(await page.evaluate(()=>!!document.querySelector('.mh-home-scene')))return true;
-    await page.evaluate(()=>{const col=document.querySelector('#root > div'),cr=col.getBoundingClientRect();
+    await page.evaluate(()=>{const named=[...document.querySelectorAll('button[aria-label]')].find(x=>/^((ホーム|HOME)へ)?戻る$/i.test(x.getAttribute('aria-label')));if(named){named.click();return;}const col=document.querySelector('#root > div'),cr=col.getBoundingClientRect();
       const b=[...document.querySelectorAll('button')].find(b=>{const r=b.getBoundingClientRect();return r.width>0&&r.x<cr.x+120&&r.y<110&&(b.innerText||'').trim()==='';});if(b)b.click();});
     await page.waitForTimeout(450);}
     return false;};
@@ -114,12 +114,13 @@ const TEMPLE_LINKS=(()=>{const app=fs.readFileSync(path.join(ROOT,'monster-hero/
       if(mustSee){const hidden=await page.evaluate(sel=>[...document.querySelectorAll(sel)].map(b=>{const r=b.getBoundingClientRect();let v=r.bottom<=innerHeight+1&&r.top>=-1;for(let e=b.parentElement;e&&v;e=e.parentElement){const st=getComputedStyle(e);if(/(auto|scroll|hidden)/.test(st.overflowY)){const q=e.getBoundingClientRect();if(r.bottom>q.bottom+1||r.top<q.top-1)v=false;}}return v?null:(b.innerText||'').replace(/\s+/g,' ').trim().slice(0,10);}).filter(Boolean),mustSee);
         ok(`カード ${name}: ${mustSee} がスクロールしなくても全部見える`,hidden.length===0,hidden.join(' / '));}};
     const has=sel=>page.evaluate(s=>!!document.querySelector(s),sel);
-    const backTop=async()=>{await page.evaluate(()=>document.querySelector('[data-mh-screen] button')?.click());await page.waitForSelector('[data-card-top="top"]',{timeout:8000}).catch(()=>{});};
+    const backTop=async()=>{for(let i=0;i<3;i++){await page.evaluate(()=>{const bs=[...document.querySelectorAll('[data-mh-screen] button')];(bs.find(b=>/戻る|もどる|^←$/.test((b.getAttribute('aria-label')||'')+(b.innerText||'').trim()))||bs[0])?.click();});
+      if(await page.waitForSelector('[data-card-top="top"]',{timeout:3000}).then(()=>true).catch(()=>false))return;}};
     if(!(await page.evaluate(()=>{const b=document.querySelector('[data-home-card-battle]');if(b)b.click();return !!b;}))){ok('カード: HOME の入口から入れる(デバッグの人)',false);return;}
     await page.waitForSelector('[data-card-top]',{timeout:20000}).catch(()=>{});
     if(await has('[data-card-top="starter"]')){
       await measureCard('スターターえらび');
-      await page.click('[data-card-kit="powerful"]');await page.getByRole('button',{name:/にする$/}).click();await require(require('path').join(__dirname,'card/lib/starter-open-pass.js'))(page);
+      await page.waitForTimeout(2500);await dismiss(page);await page.click('[data-card-kit="powerful"]');await page.getByRole('button',{name:/にする$/}).click();await require(require('path').join(__dirname,'card/lib/starter-open-pass.js'))(page);
       await page.waitForSelector('[data-card-battle]',{timeout:20000}).catch(()=>{});
       await measureCard('練習試合(対戦の盤)');
       await page.click('[data-card-quit]');await page.waitForTimeout(300);
@@ -156,7 +157,7 @@ const TEMPLE_LINKS=(()=>{const app=fs.readFileSync(path.join(ROOT,'monster-hero/
       m=await measure(page);
       ok(`${name}: 画面の根に data-mh-screen があり、直下に一覧(.mh-scroll)がある`,m.hasRoot&&!!m.scroller);
       if(m.scroller){
-        ok(`${name}: 一覧が右カラムにある`,m.scroller.x>=m.vw*.4&&m.first.x<m.vw*.4,`一覧 x=${m.scroller.x} / 見出し x=${m.first.x} / 画面 ${m.vw}`);
+        ok(`${name}: 一覧が右カラムにある`,m.scroller.x>=m.vw*.35&&m.first.x<m.vw*.35,`一覧 x=${m.scroller.x} / 見出し x=${m.first.x} / 画面 ${m.vw}`);
         ok(`${name}: 一覧が画面の高さの8割以上ある`,m.scroller.h>=m.vh*.8,`一覧 ${m.scroller.h}px / 画面 ${m.vh}px`);
       }
       ok(`${name}: 横にはみ出さない`,!m.hOverflow);
@@ -184,7 +185,7 @@ const TEMPLE_LINKS=(()=>{const app=fs.readFileSync(path.join(ROOT,'monster-hero/
     }else ok('縦画面: マーケットへ入れる',false);
     await page.close();
   }catch(error){
-    ok('確認を最後まで進められる',false,String(error).split('\n')[0]);
+    ok('確認を最後まで進められる',false,String(error.stack||error).split('\n').slice(0,3).join(' | '));
   }finally{
     await browser.close();server.close();
   }

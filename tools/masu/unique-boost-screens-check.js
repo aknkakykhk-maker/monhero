@@ -108,7 +108,9 @@ const VIEWS = [
           const cs = getComputedStyle(el);
           if (cs.textOverflow === 'ellipsis' || el.classList.contains('truncate')) return; // 「…」で切る約束の所は除く
           if (!(el.innerText || '').trim()) return; // 文字の無いアイコンだけのボタン(押しやすさのため当たり判定を広げてある mh-hit-expand など)は文字切れの対象外
-          if (el.scrollWidth > el.clientWidth + 2 && cs.overflowX !== 'auto' && cs.overflowX !== 'scroll' && el.clientWidth > 0) bad.push(`${(el.innerText || '').trim().slice(0, 16) || el.outerHTML.slice(0, 160)}(${el.scrollWidth}>${el.clientWidth})`);
+          // mh-hit-expand は押せる範囲を疑似要素で広げるだけ(scrollWidth が字より大きく出る)。字は、中の字の幅で測る
+          const textW = el.classList.contains('mh-hit-expand') ? (() => { const r = document.createRange(); r.selectNodeContents(el); return Math.ceil(r.getBoundingClientRect().width); })() : el.scrollWidth;
+          if (textW > el.clientWidth + 2 && cs.overflowX !== 'auto' && cs.overflowX !== 'scroll' && el.clientWidth > 0) bad.push(`${(el.innerText || '').trim().slice(0, 16) || el.outerHTML.slice(0, 160)}(${el.scrollWidth}>${el.clientWidth})`);
         });
         const overX = document.documentElement.scrollWidth - document.documentElement.clientWidth;
         return { found: true, bad: bad.slice(0, 4), overX };
@@ -209,7 +211,7 @@ const VIEWS = [
         const b = [...document.querySelectorAll('button')].find((n) => n.offsetParent && (rx.test((n.innerText || '').replace(/\s+/g, ' ')) || rx.test(((n.innerText || '').split('\n')[0] || '').trim()) || rx.test(n.getAttribute('aria-label') || '')));
         if (b) b.click(); return !!b;
       }, re.source);
-      for (let i = 0; i < 10 && !(await home.isVisible().catch(() => false)); i++) { await page.evaluate(() => { const b = [...document.querySelectorAll('button')].find((x) => x.offsetParent && /HOME|ホーム|戻る/.test((x.getAttribute('aria-label') || '') + (x.innerText || ''))); if (b) b.click(); }); await page.waitForTimeout(500); }
+      for (let i = 0; i < 10 && !(await home.isVisible().catch(() => false)); i++) { await page.evaluate(() => { const b = [...document.querySelectorAll('button')].find((x) => x.offsetParent && /HOME|ホーム|戻る|M\/B管理/.test((x.getAttribute('aria-label') || '') + (x.innerText || ''))); if (b) b.click(); }); await page.waitForTimeout(500); }
       const steps = [];
       for (const re of [/神殿/, /^合体$/, /検査ゴーレム/, /検査ピクシー/, /副1体で確認へ/]) { steps.push(await clickButton(re)); await page.waitForTimeout(500); }
       await page.locator('[data-fusion-inherit-pick]').first().waitFor({ timeout: 15000 }).catch(() => {});

@@ -168,7 +168,7 @@ const seed = () => {
     await page.waitForTimeout(2000);
     check('ギフトを受け取ると、ダイヤが増える', (await read('mh_gold')) - goldGift === 777);
     check('ギフトでも「手に入れたもの」の窓が出る', await page.locator('[data-reward-receipt]').count() === 1
-      && (await page.locator('[data-reward-receipt-row]').allInnerTexts()).some((t) => /ダイヤ ×777/.test(t)));
+      && (await page.locator('[data-reward-receipt-row]').allInnerTexts()).some((t) => /ダイヤ\s*×\s*777/.test(t)));
 
     check('画面でエラーが出ていない', errors.length === 0, errors.join(' / ').slice(0, 200));
   } catch (e) {
