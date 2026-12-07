@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: a3903bdda9db4041
+// generated-sha256: fe7dc042b744ba94
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -59513,8 +59513,11 @@ function BattleScreen({
               {/* ラスボス・ムー: 丸枠内は台座オーラのみ（本体は枠外に巨大表示） */}
               {!ecoBattleView&&isMooBoss(enemy?.id)&&(
                 <div className="absolute inset-0 pointer-events-none flex items-center justify-center overflow-visible" style={{zIndex:1}}>
-                  <div className="absolute -inset-8 rounded-full" style={{background:'radial-gradient(circle, rgba(168,85,247,0.45) 0%, rgba(139,0,139,0.32) 45%, rgba(0,0,0,0) 72%)', animation:'auraPulse 1500ms ease-in-out infinite'}}></div>
-                  <div className="absolute -inset-3 rounded-full border-2 border-purple-500/60" style={{animation:'idleAuraPulse 1700ms ease-in-out infinite'}}></div>
+                  {/* ★光と輪を1つの箱でゆっくり脈動させる(2本→1本・r1207-028 案1) */}
+                  <div className="absolute inset-0 flex items-center justify-center overflow-visible" style={{animation:'auraPulse 2400ms ease-in-out infinite'}}>
+                    <div className="absolute -inset-8 rounded-full" style={{background:'radial-gradient(circle, rgba(168,85,247,0.45) 0%, rgba(139,0,139,0.32) 45%, rgba(0,0,0,0) 72%)'}}></div>
+                    <div className="absolute -inset-3 rounded-full border-2 border-purple-500/60"></div>
+                  </div>
                 </div>
               )}
               {/* Move: dash effect with motion marks */}
@@ -59589,24 +59592,29 @@ function BattleScreen({
                       <div className="absolute -inset-8 rounded-full border-4 border-fuchsia-400/80" style={{animation:'specialShockwave 1400ms ease-out infinite'}}></div>
                       <div className="absolute -inset-8 rounded-full border-4 border-purple-300/70" style={{animation:'specialShockwave 1400ms ease-out 466ms infinite'}}></div>
                       <div className="absolute -inset-8 rounded-full border-4 border-amber-300/60" style={{animation:'specialShockwave 1400ms ease-out 933ms infinite'}}></div>
-                      {/* 内側の脈動オーラ */}
-                      <div className="absolute -inset-10 rounded-full" style={{background:'radial-gradient(circle, rgba(217,70,239,0.6) 0%, rgba(168,85,247,0.45) 38%, rgba(251,191,36,0.3) 62%, rgba(0,0,0,0) 82%)', animation:'specialWarnFlash 600ms ease-in-out infinite'}}></div>
-                      <div className="absolute -inset-3 rounded-full border-[3px] border-fuchsia-300" style={{animation:'specialWarnFlash 600ms ease-in-out infinite', boxShadow:'0 0 30px rgba(217,70,239,0.9), inset 0 0 30px rgba(217,70,239,0.7)'}}></div>
-                      {/* 回転する危険スパーク */}
+                      {/* 内側の脈動オーラと危険スパーク。★2枚の光と12の火花を1つの箱に入れ、箱ごと明滅させる(止まらない動きを14本→1本・r1207-028 案1) */}
+                      <div data-enemy-warn-pulse className="absolute inset-0 flex items-center justify-center overflow-visible" style={{animation:'specialWarnFlash 600ms ease-in-out infinite'}}>
+                      <div className="absolute -inset-10 rounded-full" style={{background:'radial-gradient(circle, rgba(217,70,239,0.6) 0%, rgba(168,85,247,0.45) 38%, rgba(251,191,36,0.3) 62%, rgba(0,0,0,0) 82%)'}}></div>
+                      <div className="absolute -inset-3 rounded-full border-[3px] border-fuchsia-300" style={{boxShadow:'0 0 30px rgba(217,70,239,0.9), inset 0 0 30px rgba(217,70,239,0.7)'}}></div>
                       {[0,30,60,90,120,150,180,210,240,270,300,330].map(deg=>(
-                        <div key={deg} className="absolute text-2xl drop-shadow-[0_0_12px_rgba(217,70,239,1)]" style={{transform:`rotate(${deg}deg) translateY(clamp(-100px, -13dvh, -64px))`, animation:'idleSpark 600ms ease-in-out infinite', animationDelay:`${deg*1.5}ms`}}>{renewEnemyFx?<BattleFxRenewSpark color="#f0abfc" tilt={deg%60?-18:18}/>:'⚡'}</div>
+                        <div key={deg} className="absolute text-2xl drop-shadow-[0_0_12px_rgba(217,70,239,1)]" style={{transform:`rotate(${deg}deg) translateY(clamp(-100px, -13dvh, -64px))`, opacity:deg%60?0.5:0.95}}>{renewEnemyFx?<BattleFxRenewSpark color="#f0abfc" tilt={deg%60?-18:18}/>:'⚡'}</div>
                       ))}
+                      </div>
                       {/* 必殺技バナーは敵コンテナ直下(fixed)に移動済み */}
                     </>
                   ) : (
                     <>
-                      {/* 通常技: 赤系のシンプルな警告 */}
-                      <div className="absolute -inset-10 rounded-full" style={{background:'radial-gradient(circle, rgba(239,68,68,0.45) 0%, rgba(220,38,38,0.32) 42%, rgba(0,0,0,0) 75%)', animation:'idleAuraPulse 1100ms ease-in-out infinite'}}></div>
-                      <div className="absolute -inset-4 rounded-full border-2 border-red-500/90" style={{animation:'idleAuraPulse 1100ms ease-in-out infinite'}}></div>
-                      <div className="absolute -inset-7 rounded-full border-2 border-orange-500/60" style={{animation:'idleAuraPulse 1300ms ease-in-out 120ms infinite'}}></div>
+                      {/* 通常技: 赤系のシンプルな警告。
+                          ★光・2本の輪・8つの火花を1つの箱に入れ、箱ごと脈動させる(止まらない動きを12本→1本・r1207-028 案1「敵の周りを減らす」)。
+                            プレイヤーが考えているあいだずっと出ているので、ばらばらに動かすと画面が休まらない */}
+                      <div data-enemy-warn-pulse className="absolute inset-0 flex items-center justify-center overflow-visible" style={{animation:'idleAuraPulse 1100ms ease-in-out infinite'}}>
+                      <div className="absolute -inset-10 rounded-full" style={{background:'radial-gradient(circle, rgba(239,68,68,0.45) 0%, rgba(220,38,38,0.32) 42%, rgba(0,0,0,0) 75%)'}}></div>
+                      <div className="absolute -inset-4 rounded-full border-2 border-red-500/90"></div>
+                      <div className="absolute -inset-7 rounded-full border-2 border-orange-500/60"></div>
                       {[0,45,90,135,180,225,270,315].map(deg=>(
-                        <div key={deg} className="absolute text-2xl drop-shadow-[0_0_8px_rgba(239,68,68,1)]" style={{transform:`rotate(${deg}deg) translateY(clamp(-96px, -12dvh, -60px))`, animation:'idleSpark 900ms ease-in-out infinite', animationDelay:`${deg*2}ms`}}>{renewEnemyFx?<BattleFxRenewSpark color="#fca5a5" tilt={deg%90?-18:18}/>:'⚡'}</div>
+                        <div key={deg} className="absolute text-2xl drop-shadow-[0_0_8px_rgba(239,68,68,1)]" style={{transform:`rotate(${deg}deg) translateY(clamp(-96px, -12dvh, -60px))`, opacity:deg%90?0.45:0.9}}>{renewEnemyFx?<BattleFxRenewSpark color="#fca5a5" tilt={deg%90?-18:18}/>:'⚡'}</div>
                       ))}
+                      </div>
                       <div className="absolute -top-3 text-3xl drop-shadow-[0_0_12px_rgba(239,68,68,1)]" style={{animation:'idleExclaim 900ms ease-in-out infinite'}}>{renewEnemyFx?<BattleFxRenewMark/>:'❗'}</div>
                     </>
                   )}
@@ -183322,7 +183330,8 @@ const createAnimationStyle = () => {
     /* ==== 敵のまわりも同じ飾りにそろえる(2026-09-24 ユーザー指示「同じように敵領域にあるボタンや表示関係も見た目よくして」)。
        金の細い縁取り・ガラスの照り・距離の色の光、を枠やカードと共通の言葉で使う。
        ★ボタンの役割の色(青=勇者・赤=敵・琥珀=記録)は残す。縁取りと照りを重ねるだけ ==== */
-    @keyframes mhBarShine { 0%, 65% { transform: translateX(-120%); } 100% { transform: translateX(420%); } }
+    /* HPバーの光は8秒に1回(流れる速さは前と同じ1.4秒・止まっている間を長くした r1207-028 案1) */
+    @keyframes mhBarShine { 0%, 82.5% { transform: translateX(-120%); } 100% { transform: translateX(420%); } }
     @keyframes mhRuneSpin { to { transform: rotate(360deg); } }
     [data-tactics-look] [data-battle-header] { background: linear-gradient(180deg, #161c38, #0a0e1f) !important; border-bottom: 1px solid rgba(243,210,122,.5) !important;
       box-shadow: 0 2px 12px rgba(0,0,0,.6), inset 0 -1px 0 rgba(255,230,160,.12); }
@@ -183331,7 +183340,7 @@ const createAnimationStyle = () => {
       box-shadow: 0 0 0 1px rgba(40,26,6,.9), 0 0 10px rgba(239,68,68,.35), inset 0 2px 6px rgba(0,0,0,.85) !important; }
     [data-tactics-look] [data-enemy-hpbar]::after { content: ''; position: absolute; top: 0; bottom: 0; left: 0; width: 22%; pointer-events: none;
       background: linear-gradient(90deg, transparent, rgba(255,255,255,.45), transparent); transform: translateX(-120%); }
-    [data-tactics-look="rich"] [data-enemy-hpbar]::after { animation: mhBarShine 4s ease-in-out infinite; }
+    [data-tactics-look="rich"] [data-enemy-hpbar]::after { animation: mhBarShine 8s ease-in-out infinite; }
     /* 舞台の四隅のボタンと、手札の上の操作ボタン */
     [data-tactics-look] [data-battle-log-button], [data-tactics-look] button[aria-label="敵を解析する"], [data-tactics-look] button[aria-label="勇者モンのステータス"],
     [data-tactics-look] [data-battle-view-button], [data-tactics-look] button[aria-label="緊急回復"], [data-tactics-look] button[aria-label^="AUTO"] {
@@ -184376,11 +184385,10 @@ const createAnimationStyle = () => {
     /* 待機中の光(もとは待機の動きの中の filter)。ドクドクの脈・ニャルラトホテプのうごめき・覚醒ムーの吠える瞬間に合わせて灯す */
     @keyframes emGlowIdlePulse { 0%, 34%, 100% { opacity: 0; } 20% { opacity: .6; } }
     @keyframes emGlowIdleWrithe { 0%, 20%, 60%, 100% { opacity: 0; } 40% { opacity: .45; } 80% { opacity: .6; } }
-    @keyframes mooGlowIdle { 0%, 60%, 86%, 100% { opacity: 0; } 68%, 76% { opacity: .9; } }
     @keyframes mooFlashIdle { 0%, 60%, 86%, 100% { opacity: 0; } 68%, 76% { opacity: .8; } }
     [data-tactics-look="rich"] [data-em-idle="pulse"]:not([data-enemy-attack]):not([data-enemy-hurt]):not([data-enemy-skill]) > span > [data-enemy-glow] { animation: emGlowIdlePulse 2.6s ease-in-out infinite; }
     [data-tactics-look="rich"] [data-em-idle="writhe"]:not([data-enemy-attack]):not([data-enemy-hurt]):not([data-enemy-skill]) > span > [data-enemy-glow] { animation: emGlowIdleWrithe 5s ease-in-out infinite; }
-    [data-tactics-look="rich"] [data-moo-stage]:not([data-enemy-skill]):not([data-enemy-hurt]) > [data-moo-body] > [data-enemy-glow] { --em-glow: 220,38,38; animation: mooGlowIdle 4.2s ease-in-out infinite; }
+    [data-tactics-look="rich"] [data-moo-stage]:not([data-enemy-skill]):not([data-enemy-hurt]) > [data-moo-body] > [data-enemy-glow] { --em-glow: 220,38,38; }
     /* カワズモーは技ごとに光の色を変える(はり手・連続はり手=赤 / かわずつき=緑 / 上手投げ・構え=紅 / 大回転落とし・準備・大投げたまや=金) */
     [data-enemy-motion="kawazumo"]:is([data-enemy-skill="normal"], [data-enemy-skill="rush"]) { --em-glow: 239,68,68; }
     [data-enemy-motion="kawazumo"]:is([data-enemy-skill="pierce"], [data-enemy-skill="pierceCharge"]) { --em-glow: 244,63,94; }
@@ -184620,12 +184628,12 @@ const createAnimationStyle = () => {
       76% { transform: translate(3px, -6px) scale(1.1, 1.04); }
       86% { transform: translateY(-4px) scale(1.02); }
     }
-    @keyframes mooIdleSmoke { 0% { opacity: 0; transform: translateY(20%) scale(.9); } 30% { opacity: .85; } 100% { opacity: 0; transform: translateY(-18%) scale(1.15); } }
     @keyframes mooIdleEye { 0%, 55%, 100% { opacity: .35; transform: scale(.8); } 68%, 80% { opacity: 1; transform: scale(1.3); } }
     [data-tactics-look="rich"] [data-moo-stage]:not([data-enemy-skill]):not([data-enemy-hurt]) > [data-moo-body] { animation: mooIdleMenace 4.2s ease-in-out infinite; }
     [data-tactics-look="rich"] [data-moo-stage]::before { content: ''; position: absolute; inset: 8% 14% 10%; border-radius: 50%; pointer-events: none; z-index: 0; opacity: 0;
       background: radial-gradient(18% 26% at 30% 70%, rgba(40,0,60,.8), transparent 70%), radial-gradient(20% 30% at 70% 65%, rgba(60,0,40,.8), transparent 70%),
-        radial-gradient(30% 34% at 50% 40%, rgba(88,28,135,.6), transparent 70%); animation: mooIdleSmoke 3.2s ease-out infinite; }
+        radial-gradient(30% 34% at 50% 40%, rgba(88,28,135,.6), transparent 70%); opacity: .55; }
+    /* ★黒い気(mooIdleSmoke)は動かさず、止めた絵で残す(r1207-028 案1「敵の周りを減らす」・止まらない動き4本→2本)。体の赤い光(mooGlowIdle)も止め、目の光(mooIdleEye)に任せる */
     [data-tactics-look="rich"] [data-moo-stage]::after { content: ''; position: absolute; left: 50%; top: 31%; width: 22%; height: 7%; margin-left: -11%; pointer-events: none; z-index: 2;
       background: radial-gradient(closest-side at 32% 50%, rgba(255,60,60,.95), transparent), radial-gradient(closest-side at 68% 50%, rgba(255,60,60,.95), transparent);
       animation: mooIdleEye 4.2s ease-in-out infinite; }
