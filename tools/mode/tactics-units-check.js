@@ -1606,7 +1606,7 @@ check('固有技の効果も枠の印に出る',
   check('カード詳細中も合計予測をバフ帯上へ残す',
     battleScreen.includes("focusedCard&&!tacticsNewLayout?'invisible':'visible'")
       && battleScreen.includes("focusedCard&&tacticsNewLayout?'invisible':'visible'")
-      && battleScreen.includes("absolute left-1/2 top-0 z-[65] w-max max-w-[78%] -translate-x-1/2 -translate-y-full pb-1"));
+      && battleScreen.includes("absolute left-1/2 top-0 [@media(min-height:641px)]:top-[-22px] z-[65] w-max max-w-[78%] -translate-x-1/2 -translate-y-full pb-1"));  // 縦に長い画面は距離レーン(22px)の上へ(2026-12-07 r1207-008 ②-2)
   check('タクティクス合計DMGと軽減を縦積みにする',
     battleScreen.includes("flex ${tacticsNewLayout?'flex-col':'flex-wrap'} items-center justify-center"));
   check('選択済みカードの文字を暗くしすぎない',

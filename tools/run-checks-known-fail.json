@@ -14,16 +14,20 @@
    "since": "2026-12-04",
    "why": "助手の暮らしの画面を開く検査。main のままでも落ちる(部屋の作りが変わったあと検査が追いついていない見込み・担当の部で直す)",
    "lines": [
+    "NG: room 顔 左右が切れる 16件(最大 56% erubin・yoko・awake-mua・home-assistant-toggle)/ erubin / yoko",
+    "NG: scene 顔 左右が切れる 4件(最大 56% erubin・yoko・mua-momosuke・home-assistant-toggle)/ erubin / yoko",
+    "NG: house 顔 左右が切れる 3件(最大 56% erubin・yoko・awake・home-assistant-toggle)/ erubin / yoko",
+    "NG: map 顔 左右が切れる 3件(最大 56% erubin・yoko・awake・home-assistant-toggle)/ erubin / yoko",
     "NG: home 顔 小さすぎ 16件(最大 8.0px mua・small・mua・assistant-life-home-dot-face)/ mua,kiki / small",
     "NG: 横小 568×320 カード mua: VS が出ない",
+    "NG: 横小 568×320 カード kiki: VS が出ない",
     "NG: 縦 390×844 カード mua: VS が出ない",
     "NG: 横 844×390 カード mua: VS が出ない",
-    "NG: 横小 568×320 カード kiki: VS が出ない",
+    "NG: 横小 568×320 カード momosuke: VS が出ない",
     "NG: 縦 390×844 カード kiki: VS が出ない",
     "NG: 横 844×390 カード kiki: VS が出ない",
-    "NG: 横小 568×320 カード momosuke: VS が出ない",
-    "NG: 縦 390×844 カード momosuke: VS が出ない",
-    "NG 25種類(絵 16 件・ばらつき 0・寝顔 0・開けない 24・エラー 0)"
+    "NG: 横小 568×320 カード dra: VS が出ない",
+    "NG 29種類(絵 42 件・ばらつき 0・寝顔 0・開けない 24・エラー 0)"
    ]
   },
   "assistant/assistant-life-browser-check.js": {
@@ -51,7 +55,7 @@
    "why": "助手の暮らしの画面を開く検査。main のままでも落ちる(部屋の作りが変わったあと検査が追いついていない見込み・担当の部で直す)",
    "lines": [
     "NG: ② お客さん帳の字が折れない・はみ出さない(tate) — 画面の外: ・🌸 スタンプ +1",
-    "NG: ② お客さん帳の字が折れない・はみ出さない(small) — [data-alb-guests] が縦にはみ出す(702〜846/667) / 画面の外: ・🌸 スタンプ +1",
+    "NG: ② お客さん帳の字が折れない・はみ出さない(small) — [data-alb-guests] が縦にはみ出す(740〜884/667) / 画面の外: ・🌸 スタンプ +1",
     "NG: ③ 帯と札がはみ出さない・折れない(yokoS) — [data-alf-visit-acts] が縦にはみ出す(222〜389/375)",
     "NG 3件"
    ]
@@ -194,15 +198,6 @@
     "NG  ④ 読み込み直しても HOME の吹き出しはそのまま出る — {\"bubble\":false,\"fold\":false}"
    ]
   },
-  "assistant/growth-fx-chip-place-check.js": {
-   "since": "2026-12-04",
-   "why": "助手の暮らしの画面を開く検査。main のままでも落ちる(部屋の作りが変わったあと検査が追いついていない見込み・担当の部で直す)",
-   "lines": [
-    "NG: 🔄横 助手ライフ(friends): 仲良し度の知らせが押せるもの・字に重ならない — 1枚 mini-236 5回🎁贈る道具 3個",
-    "NG: 🔄横 助手ライフ(items): 仲良し度の知らせが押せるもの・字に重ならない — 1枚 mini-236 5回🎁贈る道具 3個",
-    "NG: 🔄横 助手ライフ(visit): 仲良し度の知らせが押せるもの・字に重ならない — 1枚 mini-236 5回🎁贈る道具 3個"
-   ]
-  },
   "assistant/life-peer-label-check.js": {
    "since": "2026-12-04",
    "why": "助手の暮らしの画面を開く検査。main のままでも落ちる(部屋の作りが変わったあと検査が追いついていない見込み・担当の部で直す)",
@@ -222,14 +217,6 @@
     "NG: [横 844×390] ② みゅあ以外の助手は「いまはみゅあ編だけ」 — モンヒロサクセス(β) きき編でモンスターを育てる 誘う",
     "NG: [横 844×390] ② β3 の切替が入でも、みゅあ以外は「いまはみゅあ編だけ」 — モンヒロサクセス(β) きき編でモンスターを育てる 誘う",
     "4 件 NG"
-   ]
-  },
-  "assistant/quick-guide-check.js": {
-   "since": "2026-12-07",
-   "why": "main でも落ちる(--refresh-known-fail で main の結果から載せた・担当の部で直す)",
-   "lines": [
-    "NG: [縦] 🔄横: 案内の窓が回した画面の中に出て、画面と同じ向きに回る — {\"g\":false,\"p\":false,\"frame\":true}",
-    "NG: [縦] 🔄横: 案内の窓が回した画面に収まる — {\"g\":false,\"p\":false,\"frame\":true}"
    ]
   },
   "audio/auto-bgm-picker-browser-check.js": {
@@ -256,46 +243,12 @@
     "NG  トップ画面へ進むとHOMEのBGMへ切り替わる — 既定は bgm-title.mp3 / いま bgm-dear-santa.mp3"
    ]
   },
-  "battle/battle-check.js": {
-   "since": "2026-12-07",
-   "why": "main でも落ちる(--refresh-known-fail で main の結果から載せた・担当の部で直す)",
-   "lines": [
-    "NG  マスモンを近距離に配置できる",
-    "NG  バトルが始まる",
-    "NG  375px・スコア0で上部表示と4操作を重ねない — 見つからない: header,turn,score,scoreValue,controls,quit",
-    "NG  375px・スコア64,240で上部表示と4操作を重ねない — 見つからない: header,turn,score,scoreValue,controls,quit",
-    "NG  375px・スコア1,273,520で上部表示と4操作を重ねない — 見つからない: header,turn,score,scoreValue,controls,quit",
-    "NG  375px・スコア999,999,999で上部表示と4操作を重ねない — 見つからない: header,turn,score,scoreValue,controls,quit",
-    "NG  375px・スコア1,000,000,000で上部表示と4操作を重ねない — 見つからない: header,turn,score,scoreValue,controls,quit",
-    "NG  距離撃を手札で確認できた",
-    "NG  近距離に置くと「近距離撃」になる",
-    "NG  WAVEをクリアできた",
-    "NG  固有技の強化画面へ進める",
-    "NG  自分の固有技が並ぶ",
-    "NG  引き継いだ固有技も並ぶ",
-    "NG  引き継いだ固有技を強化できる — 強化ポイントが0のため確認できず"
-   ]
-  },
-  "battle/battle-tutorial-tactics-check.js": {
-   "since": "2026-12-07",
-   "why": "main でも落ちる(--refresh-known-fail で main の結果から載せた・担当の部で直す)",
-   "lines": [
-    "NG: 確認できませんでした — locator.dispatchEvent: Timeout 30000ms exceeded."
-   ]
-  },
-  "battle/battle-tutorial-v2-check.js": {
-   "since": "2026-12-07",
-   "why": "main でも落ちる(--refresh-known-fail で main の結果から載せた・担当の部で直す)",
-   "lines": [
-    "NG: 確認できませんでした — locator.dispatchEvent: Timeout 30000ms exceeded."
-   ]
-  },
   "battle/monsuc-arena-check.js": {
    "since": "2026-12-04",
    "why": "モンサクの闘技場で技の札の字がはみ出す(幅390・Pandora)",
    "lines": [
     "NG: 段C: 技の札・手動/オートの札から字がはみ出さない(幅390・Pandora) — [\"デュアルスラップ\",\"scroll:🏋️デュアルスラップ\"]",
-    "NG: ③ 技の音(当たる・会心・ガード・はずれ)が鳴る — {\"card\":1,\"trainingDecide\":1,\"enemyMove\":14,\"enemyCharge\":10,\"trainingBad\":8,\"tap\":1,\"victory\":1}",
+    "NG: ③ 技の音(当たる・会心・ガード・はずれ)が鳴る — {\"card\":1,\"trainingDecide\":1,\"enemyMove\":1,\"enemyCharge\":12,\"trainingBad\":1,\"crit\":1,\"victory\":1}",
     "2 件 NG"
    ]
   },
@@ -389,68 +342,12 @@
     "NG: 句読点で終わる1〜2字の文節だけの行が上限(122件)以下 — 140件 96px「ウィンの／夜は、／吾輩の」 / 112px「ウィンの／夜は、／吾輩の」 / 120px「ウィンの／夜は、／吾輩の」 / 96px「とうは、／ただ……／いや、」 / 112px「とうは、／ただ……／いや、」 / 120px「とうは、／ただ……／いや、」"
    ]
   },
-  "boot/mission-claim-all-check.js": {
-   "since": "2026-12-07",
-   "why": "main でも落ちる(--refresh-known-fail で main の結果から載せた・担当の部で直す)",
-   "lines": [
-    "NG: ギフトでも「手に入れたもの」の窓が出る"
-   ]
-  },
   "boot/monsuc-story-wrap-check.js": {
    "since": "2026-12-04",
    "why": "モンサクの台詞が言葉の途中で折れる所が1件",
    "lines": [
     "NG: 言葉の途中で折れた台詞が無い(数と助数詞・ひらがなの短い続き・カタカナの言葉・1〜2字の行) — 1件",
     "1件 NG"
-   ]
-  },
-  "boot/new-player-stories-browser-check.js": {
-   "since": "2026-12-07",
-   "why": "main でも落ちる(--refresh-known-fail で main の結果から載せた・担当の部で直す)",
-   "lines": [
-    "NG: 流さなかったお話は、プロフィールのイベント回想に並ぶ — 回想に無い: きゅうこ登場・ことのはの鈴・4人のタイプ・物置の古い箱",
-    "1件 NG"
-   ]
-  },
-  "boot/story-sheet-buttons-browser-check.js": {
-   "since": "2026-12-07",
-   "why": "main でも落ちる(--refresh-known-fail で main の結果から載せた・担当の部で直す)",
-   "lines": [
-    "NG: 844×390: 回想から「物置の古い箱」を開いて最後までめくれる — 0枚",
-    "NG: 844×390: どの台詞でもボタンが画面の中にある — いちばん下へ出たのは undefined で -1000000000px",
-    "NG: 844×390: ボタンを押した所にボタン自身がある",
-    "NG: 667×375: 回想から「物置の古い箱」を開いて最後までめくれる — 0枚",
-    "NG: 667×375: どの台詞でもボタンが画面の中にある — いちばん下へ出たのは undefined で -1000000000px",
-    "NG: 667×375: ボタンを押した所にボタン自身がある",
-    "NG: 390×844: 回想から「物置の古い箱」を開いて最後までめくれる — 0枚",
-    "NG: 390×844: どの台詞でもボタンが画面の中にある — いちばん下へ出たのは undefined で -1000000000px",
-    "NG: 390×844: ボタンを押した所にボタン自身がある",
-    "9件 NG"
-   ]
-  },
-  "boot/story-stage-landscape-browser-check.js": {
-   "since": "2026-12-07",
-   "why": "main でも落ちる(--refresh-known-fail で main の結果から載せた・担当の部で直す)",
-   "lines": [
-    "NG: 844×390 ハロウィン・ナイト第2部: 回想から開いて最後までめくれる — 0枚",
-    "NG: 844×390 ハロウィン・ナイト第2部: 上のステージと窓が重ならず、ボタンが画面の中にある — ステージが出た 0行",
-    "NG: 844×390 きゅうこ登場: 回想から開いて最後までめくれる — 0枚",
-    "NG: 844×390 きゅうこ登場: 上のステージと窓が重ならず、ボタンが画面の中にある — ステージが出た 0行",
-    "NG: 844×390 ソラシド登場: 回想から開いて最後までめくれる — 0枚",
-    "NG: 844×390 ソラシド登場: 上のステージと窓が重ならず、ボタンが画面の中にある — ステージが出た 0行",
-    "NG: 667×375 ハロウィン・ナイト第2部: 回想から開いて最後までめくれる — 0枚",
-    "NG: 667×375 ハロウィン・ナイト第2部: 上のステージと窓が重ならず、ボタンが画面の中にある — ステージが出た 0行",
-    "NG: 667×375 きゅうこ登場: 回想から開いて最後までめくれる — 0枚",
-    "NG: 667×375 きゅうこ登場: 上のステージと窓が重ならず、ボタンが画面の中にある — ステージが出た 0行",
-    "NG: 667×375 ソラシド登場: 回想から開いて最後までめくれる — 0枚",
-    "NG: 667×375 ソラシド登場: 上のステージと窓が重ならず、ボタンが画面の中にある — ステージが出た 0行",
-    "NG: 390×844 ハロウィン・ナイト第2部: 回想から開いて最後までめくれる — 0枚",
-    "NG: 390×844 ハロウィン・ナイト第2部: 上のステージと窓が重ならず、ボタンが画面の中にある — ステージが出た 0行",
-    "NG: 390×844 きゅうこ登場: 回想から開いて最後までめくれる — 0枚",
-    "NG: 390×844 きゅうこ登場: 上のステージと窓が重ならず、ボタンが画面の中にある — ステージが出た 0行",
-    "NG: 390×844 ソラシド登場: 回想から開いて最後までめくれる — 0枚",
-    "NG: 390×844 ソラシド登場: 上のステージと窓が重ならず、ボタンが画面の中にある — ステージが出た 0行",
-    "18件 NG"
    ]
   },
   "browser/feature-check.js": {
@@ -464,7 +361,7 @@
    "since": "2026-12-05",
    "why": "main でも落ちる(--refresh-known-fail で main の結果から載せた・担当の部で直す)",
    "lines": [
-    "NG: 60-app.jsx:25849 吹き出しへ渡す text に部品(JSX)を入れている。jaWrap が「[object Object]」にするので、文字のまま渡す",
+    "NG: 60-app.jsx:25865 吹き出しへ渡す text に部品(JSX)を入れている。jaWrap が「[object Object]」にするので、文字のまま渡す",
     "1 件 NG"
    ]
   },
@@ -485,9 +382,7 @@
    "since": "2026-12-07",
    "why": "main でも落ちる(--refresh-known-fail で main の結果から載せた・担当の部で直す)",
    "lines": [
-    "NG: ⑥ ビートPが、2台それぞれに増えている(勝ち+800とその日はじめての+50・負けは自分の番の数で90〜300。マルチは2倍) — A 300 → 3950(win・ランク分 2400)・B 300 → 950(lose・ランク分 200)",
-    "NG: ⑳ 投了した側の「もらったビートP」は、倒した数で決まる数の2倍(投了された側は勝ちの 800 か、その日はじめてなら 850) — A もらったビートP: 60(倒した 2・番 7・2倍前 20)/ B 1200",
-    "2件 NG"
+    "NG: ⑥ ビートPが、2台それぞれに増えている(勝ち+800とその日はじめての+50・負けは自分の番の数で90〜300。マルチは2倍) — A 300 → 3950(win・ランク分 2400)・B 300 → 905(lose・ランク分 200)"
    ]
   },
   "card/card-qa-board-browser-check.js": {
@@ -510,18 +405,6 @@
     "✗ ⑦ 大会の画面で戻ってもプロフィールに帰らない"
    ]
   },
-  "landscape-screens-check.js": {
-   "since": "2026-12-07",
-   "why": "main でも落ちる(--refresh-known-fail で main の結果から載せた・担当の部で直す)",
-   "lines": [
-    "NG: M/B管理: HOMEへ戻れる",
-    "NG: 神殿: HOMEから入れる — ボタンが見つからない",
-    "NG: マーケット: HOMEから入れる — ボタンが見つからない",
-    "NG: ミッション: HOMEから入れる — ボタンが見つからない",
-    "NG: ギフト: HOMEから入れる — ボタンが見つからない",
-    "NG: 確認を最後まで進められる — TimeoutError: page.click: Timeout 30000ms exceeded."
-   ]
-  },
   "layout-consistency-check.js": {
    "since": "2026-12-05",
    "why": "main でも落ちる(--refresh-known-fail で main の結果から載せた・担当の部で直す)",
@@ -531,49 +414,6 @@
     "NG: 購入ボタンはカードの下端に揃える"
    ]
   },
-  "masu/masu-enhance-layer-check.js": {
-   "since": "2026-12-07",
-   "why": "main でも落ちる(--refresh-known-fail で main の結果から載せた・担当の部で直す)",
-   "lines": [
-    "NG: ブラウザで確認できた — page.evaluate: TypeError: Cannot read properties of null (reading 'click')"
-   ]
-  },
-  "masu/masu-growth-breakdown-check.js": {
-   "since": "2026-12-07",
-   "why": "main でも落ちる(--refresh-known-fail で main の結果から載せた・担当の部で直す)",
-   "lines": [
-    "NG: 確認できませんでした — locator.waitFor: Timeout 20000ms exceeded."
-   ]
-  },
-  "masu/unique-boost-screens-check.js": {
-   "since": "2026-12-07",
-   "why": "main でも落ちる(--refresh-known-fail で main の結果から載せた・担当の部で直す)",
-   "lines": [
-    "NG: [縦] ① 固有技強化の枠: 横にはみ出さず、文字が切れていない — {\"found\":true,\"bad\":[\"閉じる(66>58)\"],\"overX\":0}",
-    "NG: [縦] ⑤ 合体の確認まで進める — [false,true,true,true,false]",
-    "NG: [縦] ⑤ 引き継がない・自前・前に引き継いだ技の3つが並ぶ — 0",
-    "NG: [横] ① 固有技強化の枠: 横にはみ出さず、文字が切れていない — {\"found\":true,\"bad\":[\"閉じる(66>58)\"],\"overX\":0}",
-    "NG: [横] ⑤ 合体の確認まで進める — [false,true,true,true,false]",
-    "NG: [横] ⑤ 引き継がない・自前・前に引き継いだ技の3つが並ぶ — 0",
-    "NG: [🔄横] ① Lv.8 の技2つに「✨ オリジナル強化」が出て、強化済みの技には要約が出る",
-    "NG: [🔄横] ① 固有技強化の枠: 横にはみ出さず、文字が切れていない — {\"found\":false}"
-   ]
-  },
-  "mode/extreme-browser-check.js": {
-   "since": "2026-12-07",
-   "why": "main でも落ちる(--refresh-known-fail で main の結果から載せた・担当の部で直す)",
-   "lines": [
-    "locator.click: Error: strict mode violation: getByRole('button', { name: '閉じる' }) resolved to 2 elements:"
-   ]
-  },
-  "mode/pro-pick-room-check.js": {
-   "since": "2026-12-07",
-   "why": "main でも落ちる(--refresh-known-fail で main の結果から載せた・担当の部で直す)",
-   "lines": [
-    "NG: ① 390×667: 一覧が 2段以上見える — 1.89段(見える高さ 157px・1段 83px)",
-    "1件 NG"
-   ]
-  },
   "mode/raid-jack-home-say-tap-check.js": {
    "since": "2026-12-04",
    "why": "HOME まわりの画面を開く検査。main のままでも落ちる(担当の部で直す)",
@@ -581,24 +421,6 @@
     "NG: 844×390: 吹き出しの中のどこを押しても、いちばん上は吹き出し(6セリフ) — 吹き出しを出していない(出さないのは幅360未満だけ)",
     "NG: 667×375: 吹き出しの中のどこを押しても、いちばん上は吹き出し(6セリフ) — 吹き出しを出していない(出さないのは幅360未満だけ)",
     "2件 NG"
-   ]
-  },
-  "mode/raid-jack-revoke-browser-check.js": {
-   "since": "2026-12-07",
-   "why": "main でも落ちる(--refresh-known-fail で main の結果から載せた・担当の部で直す)",
-   "lines": [
-    "NG: 受け取っていない初討伐ギフト(中級・上級)が取り下げられ、受け取った初級と、ほかのギフトは残る — monhiro_beat_grand_open_all_v1,gift_compensation_20260731_battle,gift_compensation_20260801_points,gift_compensation_20260823_skip,gift_compensation_20260807_dye,gift_login_2026-12-07,raid_jack_2026_clear_b1,raid_jack_2026_clear_b2,raid_jack_2026_clear_b3,other_gift_keep",
-    "NG: 受け取り済みの印は、受け取っていない中級・上級だけが外れ、受け取った初級は残る — clear_b1,clear_b2,clear_b3",
-    "NG: 取り下げ済みの旗が立つ",
-    "NG 3件"
-   ]
-  },
-  "mode/raid-jack-screen-browser-check.js": {
-   "since": "2026-12-07",
-   "why": "main でも落ちる(--refresh-known-fail で main の結果から載せた・担当の部で直す)",
-   "lines": [
-    "NG: 検査の実行 — page.waitForFunction: Timeout 30000ms exceeded.",
-    "1件 NG"
    ]
   },
   "mode/rhythm-audio-meter-autofix-check.js": {
@@ -675,13 +497,6 @@
    "lines": [
     "NG: 所持済み・narrow: 札の中に大きな空きが無い(部品どうしのすき間 32px 以内。前は90px以上) — [{\"max\":16,\"tail\":9,\"h\":251},{\"max\":4,\"tail\":9,\"h\":251},{\"max\":8,\"tail\":9,\"h\":251},{\"max\":4,\"tail\":9,\"h\":267},{\"max\":32,\"tail\":9,\"h\":267},{\"max\":32,\"tail\":9,\"h\":267},{\"max\":4,\"tail\":9,\"h\":272},{\"max\":15,\"tail\":9,\"h\":272},{\"max\":8,\"tail\":9,\"h\":272},{\"max\":27,\"tail\":9,\"h\":267},{\"max\":38,\"tail\":9,\"h\":267},{\"max\":4,\"tail\":9,\"h\":267},{\"max\":17,\"tail\":9,\"h\":244},{\"max\":4,\"tail\":9,\"h\":244},{\"max\":19,\"tail\":9,\"h\":244},{\"max\":25,\"tail\":9,\"h\":250},{\"max\":15,\"tail\":9,\"h\":250},{\"max\":4,\"tail\":9,\"h\":250},{\"max\":4,\"tail\":9,\"h\":244},{\"max\":5,\"tail\":9,\"h\":244},{\"max\":15,\"tail\":9,\"h\":244},{\"max\":4,\"tail\":9,\"h\":261},{\"max\":22,\"tail\":9,\"h\":261},{\"max\":20,\"tail\":9,\"h\":261},{\"max\":4,\"tail\":9,\"h\":233},{\"max\":6,\"tail\":9,\"h\":233},{\"max\":4,\"tail\":9,\"h\":233},{\"max\":22,\"tail\":9,\"h\":250},{\"max\":4,\"tail\":9,\"h\":250}]",
     "NG: 未所持・narrow: 札の中に大きな空きが無い(部品どうしのすき間 32px 以内。前は90px以上) — [{\"max\":16,\"tail\":9,\"h\":255},{\"max\":4,\"tail\":9,\"h\":255},{\"max\":8,\"tail\":9,\"h\":255},{\"max\":4,\"tail\":9,\"h\":267},{\"max\":32,\"tail\":9,\"h\":267},{\"max\":32,\"tail\":9,\"h\":267},{\"max\":4,\"tail\":9,\"h\":272},{\"max\":15,\"tail\":9,\"h\":272},{\"max\":8,\"tail\":9,\"h\":272},{\"max\":27,\"tail\":9,\"h\":267},{\"max\":38,\"tail\":9,\"h\":267},{\"max\":4,\"tail\":9,\"h\":267},{\"max\":17,\"tail\":9,\"h\":244},{\"max\":4,\"tail\":9,\"h\":244},{\"max\":19,\"tail\":9,\"h\":244},{\"max\":25,\"tail\":9,\"h\":250},{\"max\":15,\"tail\":9,\"h\":250},{\"max\":4,\"tail\":9,\"h\":250},{\"max\":4,\"tail\":9,\"h\":244},{\"max\":5,\"tail\":9,\"h\":244},{\"max\":15,\"tail\":9,\"h\":244},{\"max\":4,\"tail\":9,\"h\":261},{\"max\":22,\"tail\":9,\"h\":261},{\"max\":20,\"tail\":9,\"h\":261},{\"max\":4,\"tail\":9,\"h\":233},{\"max\":6,\"tail\":9,\"h\":233},{\"max\":4,\"tail\":9,\"h\":233},{\"max\":22,\"tail\":9,\"h\":250},{\"max\":4,\"tail\":9,\"h\":250}]"
-   ]
-  },
-  "mode/species-challenge-reward-claimed-check.js": {
-   "since": "2026-12-07",
-   "why": "main でも落ちる(--refresh-known-fail で main の結果から載せた・担当の部で直す)",
-   "lines": [
-    "NG: 種族の行にクリア数が反映されている — ピクシー種 限定ピクシー・ミーア・パンドラクリア 1/22自己ベスト 1 pt使える 3体"
    ]
   },
   "novel/xmas-novel-se-check.js": {

@@ -57,7 +57,9 @@ const chipHits = (page) => page.evaluate(() => {
   const errors = [];
   const fire = async (page) => { await page.evaluate(() => { growthFxAssistantBond('mua', 100, 160); growthFxAssistantBond('kiki', 40, 50); growthFxAssistantBond('dra', 20, 30); }); await page.waitForTimeout(2200); }; // 置き直し(0.5・1.5秒と中身が増えたとき)が済むまで(知らせは約3秒で消える)
   try {
-    await eachPage([[390, 844, '縦', 0], [844, 390, '横', 0], [390, 844, '🔄横', 90]], async ([w, h, tag, rot]) => {
+    await eachPage([[390, 844, '縦', 0], [844, 390, '横', 0]]
+    // 【🔄横(390×844 を回す)は対象外】2026-12-07 社長の決め(台帳 r1206-028 追記3「🔄横は対象外」)。縦・横の見張りはそのまま
+    , async ([w, h, tag, rot]) => {
       const page = await browser.newPage({ viewport: { width: w, height: h } });
       page.on('pageerror', e => errors.push(`${w}x${h}: ${e}`));
       await page.addInitScript(() => { window.__mhSupabaseStubbed = true; });

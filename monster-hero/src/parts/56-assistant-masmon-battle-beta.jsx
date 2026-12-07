@@ -59,7 +59,8 @@ const ambbMatchOpts = (set) => {
   if (set.dist !== 'auto') rules.distStart = set.dist;
   if (set.guts !== AMBB_SET_DEF.guts) rules.gutsStart = set.guts;
   if (set.team === 'ko') rules.noSwap = true;
-  return { ...(Object.keys(rules).length ? { rules } : {}), ...(set.rounds !== 'auto' && Number.isFinite(set.rounds) ? { roundLimit: set.rounds } : {}), balance: set.balance };
+  // cpuFocus(r1207-003 D): 相手(CPU)が届かない間合いへ逃げ続けない。この端末で回す試合だけ(フレンド対戦の見返しには付けない=サーバと同じ計算)
+  return { ...(Object.keys(rules).length ? { rules } : {}), ...(set.rounds !== 'auto' && Number.isFinite(set.rounds) ? { roundLimit: set.rounds } : {}), balance: set.balance, cpuFocus: true, ...(typeof monsucMoveAtkRule === 'function' ? monsucMoveAtkRule() : {}) };
 };
 const ambbSetDiff = (set) => Object.keys(AMBB_SET_DEF).filter(k => k !== 'fx' && k !== 'ctl' && set[k] !== AMBB_SET_DEF[k]).length;
 // ランキングの段(台帳 2026-11-11・はじめ 1500)。その2で rating から出す
@@ -816,7 +817,9 @@ function AssistantMasmonBattleBeta({ assistantId, foeAssistantId, presetFriend, 
     const lineOf = (x) => {
       if (!x || !x.side) return '';
       const n = who(x.side, x.i);
-      if (x.ev === 'tech') return x.hit ? `${n}の ${x.name}${x.crit ? ' 会心!' : ''} → ${x.dmg}${x.guarded ? '(ガード)' : ''}` : `${n}の ${x.name} … はずれ`;
+      if (x.ev === 'tech' && x.why === 'moveAtk' && x.whiff) return `${n}の ${x.name} … 間合いがずれて 空振り`;   // 移動攻撃(r1207-003 A)
+      if (x.ev === 'tech') return x.hit ? `${n}の ${x.why === 'moveAtk' ? '移動攻撃 ' : ''}${x.name}${x.crit ? ' 会心!' : ''} → ${x.dmg}${x.guarded ? '(ガード)' : ''}` : `${n}の ${x.name} … はずれ`;
+      if (x.ev === 'move' && x.why === 'moveAtk') return `${n}の 移動攻撃! ${AMBW_DIST[x.to]}距離へ つめて ${x.name || '技'}(相手の次の手のあと)`;
       if (x.ev === 'move' && x.why === 'blown') return `${n}は 吹き飛ばされて 遠距離へ`;
       if (x.ev === 'blow') return `${n}の 吹き飛ばし(相手の次の手のあと 遠へ)`;
       if (x.ev === 'move' && x.why === 'techMove' && typeof msaTechMoveSay === 'function') return msaTechMoveSay(x, n, msaTechMoveName(log, x), `${AMBW_DIST[x.to]}距離`); // 技の勢いで動いた(r1115-156②)

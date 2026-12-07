@@ -36,6 +36,10 @@ const SHEETS = [
   // 敵の技の絵文字のかわり(ステップ2・社長「敵の技の絵文字をエフェクトに」)
   { id: 'water-splash', note: '水色のしぶきがはじける(水の技)', grid: { file: 'opengameart/animated-particle-effects-2/teleporter_hit.png', cols: 8, rows: 8 }, frames: [0, 3, 6, 9, 12, 15, 18, 21, 24, 27, 30, 33, 36, 39, 42, 45], cell: 112, alpha: 1.4 },
   { id: 'smoke-dark', note: '紫がかった黒い煙(闇・お化けの技)', seq: { pattern: 'opengameart/2d-spell-effects/smoke_black_1_19_%d.png', from: 1, to: 19, step: 1 }, cell: 112, fill: { r: 150, g: 90, b: 220 }, alpha: 1.1 },
+  // 全技へ広げる(ステップ3・社長「公開してから全技へ」・属性ごとに1つ)
+  { id: 'ice-glow', note: '水色の光がはじける(氷の技)', seq: { pattern: 'opengameart/5x-special-effects-2d/light_glow_%02d.png', from: 1, to: 10, step: 1 }, cell: 112 },
+  { id: 'holy-glow', note: '金の光がはじける(光の技。地割れの使い回しの代わり)', seq: { pattern: 'opengameart/5x-special-effects-2d/light_glow_%02d.png', from: 1, to: 10, step: 1 }, cell: 112, tint: { r: 255, g: 226, b: 120 }, alpha: 1.1 },
+  { id: 'leaf-green', note: '緑の葉の輪が広がる(草・ガスの技)', seq: { pattern: 'opengameart/5x-special-effects-2d/green_effect_%02d.png', from: 1, to: 10, step: 1 }, cell: 112, alpha: 1.3 },
 ];
 
 // ---- 音 ---- src: 素材(se-library 内)・at/dur: 切り出し(秒)・fadeIn/fadeOut(秒)・lufs: 目標(既定 -18)・peak: ピークの上限(既定 -1 dB。操作音は小さめ)・pitch: 半音
@@ -58,6 +62,13 @@ const SOUNDS = [
   { id: 'card-play', note: 'カードを出す', src: 'opengameart/card-game-sounds/playcard.wav', peak: -7 },
   { id: 'guard', note: '盾で受ける', src: 'opengameart/10-impactshield-blocks/impact.2.ogg', dur: 0.45, fadeOut: 0.15 },
   { id: 'thunder', note: '雷が落ちる', src: 'opengameart/electricity-game-sound-pack/hit.ogg', dur: 0.95, fadeOut: 0.4 },
+  // 全技へ広げる(ステップ3・属性ごとの当たりの音)
+  { id: 'fire-big', note: '大きな炎(炎の必殺技)', src: 'opengameart/80-cc0-rpg-sfx/spell_fire_03.ogg', dur: 1.0, fadeOut: 0.4 },
+  { id: 'dark-hit', note: '闇が広がる(低くした呪文の音)', src: 'opengameart/80-cc0-rpg-sfx/spell_02.ogg', pitch: -4 },
+  { id: 'ice-hit', note: '氷が砕ける', src: 'opengameart/75-cc0-breaking-falling-hit-sfx/bfh1_glass_breaking_01.ogg', dur: 0.7, fadeOut: 0.3 },
+  { id: 'water-hit', note: '水がはじける', src: 'opengameart/40-cc0-water-splash-slime-sfx/splash_01.ogg' },
+  { id: 'plant-hit', note: '草・ガスがまとわりつく', src: 'opengameart/40-cc0-water-splash-slime-sfx/slime_03.ogg' },
+  { id: 'holy-hit', note: '光が満ちる', src: 'opengameart/cure-magic/Cure1.ogg', dur: 1.0, fadeOut: 0.4 },
 ];
 
 const args = process.argv.slice(2);

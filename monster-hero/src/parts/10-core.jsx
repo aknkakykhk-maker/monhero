@@ -314,7 +314,8 @@ const normalizeBattleFxSettings = (value) => {
     // バトルの合間・始まり・終わりの演出(2026-10-01 ユーザー指示「設定で色々変えられるようにして」)。
     // ★足す前に保存した人(項目が無い)は、すべて既定(出す)で始まる。見た目だけに効き、戦闘の計算・進行・ランキングには触れない
     phaseBanner: v.phaseBanner === 'OFF' ? 'OFF' : 'ON',
-    waveIntro: v.waveIntro === 'OFF' ? 'OFF' : 'ON',
+    // BOSS … 最後のWAVE(FINAL BOSS)だけ出す(2026-12-07 r1207-008 ②-10)。読めない値は ON(出す)に戻る
+    waveIntro: ['ON', 'BOSS', 'OFF'].includes(v.waveIntro) ? v.waveIntro : 'ON',
     defeatFx: v.defeatFx === 'OFF' ? 'OFF' : 'ON',
     // 成長・合流・アシストカードの結果の演出。FULL=ふつう / SHORT=短め(半分の長さ) / OFF=出さない
     resultFx: ['FULL', 'SHORT', 'OFF'].includes(v.resultFx) ? v.resultFx : 'FULL',
@@ -357,8 +358,8 @@ const BATTLE_FX_SETTING_ITEMS = Object.freeze([
     desc:'WAVEのあとの強化の画面や、ラン開始時の勇者モン選び・配置・アシストカードへ切り替わるとき、画面の真ん中を横切る帯を出します。操作は止まりません。',
     options:[{ id:'ON', label:'出す', note:'何の画面か知らせる' }, { id:'OFF', label:'出さない', note:'すぐ画面だけ出す' }] },
   { key:'waveIntro', title:'WAVEのはじまりの演出',
-    desc:'バトルが始まるたびに、画面の真ん中へ「WAVE ○」と相手の名前を出します。最後のWAVEは「FINAL BOSS」です。操作は止まりません。',
-    options:[{ id:'ON', label:'出す', note:'WAVEと相手を見せる' }, { id:'OFF', label:'出さない', note:'すぐバトルへ' }] },
+    desc:'バトルが始まるたびに、画面の真ん中へ「WAVE ○」と相手の名前を出します。最後のWAVEは「FINAL BOSS」です。「ボスだけ」にすると最後のWAVEだけ出します。操作は止まりません。',
+    options:[{ id:'ON', label:'出す', note:'WAVEと相手を見せる' }, { id:'BOSS', label:'ボスだけ', note:'最後のWAVEだけ' }, { id:'OFF', label:'出さない', note:'すぐバトルへ' }] },
   { key:'defeatFx', title:'敵を倒したときの演出',
     desc:'敵を倒した瞬間に、白い閃光とともに敵が消え、そのあとに「VICTORY!」を出してからWAVEリザルトへ進みます。出さないときは、すぐリザルトへ進みます。',
     options:[{ id:'ON', label:'出す', note:'VICTORY!を見せる' }, { id:'OFF', label:'出さない', note:'すぐリザルトへ' }] },
@@ -580,6 +581,8 @@ const EVENT_REPLAY_GROUPS = Object.freeze([
   { id:'monsuc', genre:'play', emoji:'🌱', label:'モンヒロサクセス', note:'新しい育成場のお話', color:'#4ade80' },
   // ききが初めて作った曲のお話(2026-11-15 社長 r1115-102。新曲 Sparkling Pink Overture と一緒に出る)
   // あつとみゅあの歌のお話(2026-11-22 社長 r1119-076。新曲 Beyond the Same Sky と一緒に出る)
+  // イッサ博士の歌のお話(2026-12-07 社長 r1207-007。新曲「ネジは1本」と一緒に出る)
+  { id:'issa_song', genre:'song', label:'イッサ博士の歌', note:'時計塔の自動アンコール発表会のお話', color:'#e2e8f0' },
   { id:'wof_song', genre:'song', emoji:'🌌', label:'あつとみゅあの歌', note:'W.o.F のころの思い出の歌のお話', color:'#a78bfa' },
   // えるびんの歌のお話(2026-11-21 社長 r1119-079。新曲 Desert Crown と一緒に出る)
   { id:'erubin_song', genre:'song', emoji:'🏜️', label:'えるびんの歌', note:'えるびんが初めて作った曲のお話', color:'#d6b47a' },
@@ -628,6 +631,7 @@ const EVENT_REPLAY_SONG_STORIES = Object.freeze({
   sparkling_pink_kiki_story:{ songId:'sparkling_pink_overture', who:['kiki'] },
   desert_crown_story:{ songId:'desert_crown', who:['erubin'] },
   beyond_same_sky_story:{ songId:'beyond_the_same_sky', who:['atsu','mua'] },
+  neji_wa_ippon_story:{ songId:'neji_wa_ippon', who:['dra'] },
 });
 // 遊びの案内の見出し(話の id の頭で決める。知らない物は「そのほか」)
 const EVENT_REPLAY_PLAY_AREAS = Object.freeze([

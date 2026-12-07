@@ -148,7 +148,7 @@ const fullScreenLayers = () => [...document.querySelectorAll('body *')].filter((
       && await page.locator('[data-direct-point-input="transcend-stat"]').count() === 4);
     // 超越の実の本番UI。種族別と虹を明示選択し、1／10／MAXを同じ個体へ使う
     check('超越の実の入口がある', await page.evaluate(() => !!document.querySelector('[data-transcend-fruit-open]')));
-    await page.evaluate(() => document.querySelector('[data-transcend-fruit-open]').click());
+    await page.waitForSelector('[data-transcend-fruit-open]', { timeout: 10000 }); await page.evaluate(() => document.querySelector('[data-transcend-fruit-open]')?.click());
     await page.waitForTimeout(500);
     check('超越の実シートだけが開く', await page.evaluate(() => !!document.querySelector('[data-transcend-fruit-sheet]') && !document.querySelector('[data-transcend-exchange-sheet]')));
     check('実を選ぶまで使用数を出さない', await page.evaluate(() => !document.querySelector('[data-transcend-fruit-amount]')));
@@ -187,7 +187,7 @@ const fullScreenLayers = () => [...document.querySelectorAll('body *')].filter((
     const rainbowMax = await page.evaluate(() => ({ points:JSON.parse(localStorage.getItem('mh_masu_mons'))[0].transcendPoints, rainbow:JSON.parse(localStorage.getItem('mh_owned_items')).transcend_fruit_rainbow, transcended:JSON.parse(localStorage.getItem('mh_masu_mons'))[0].transcended===true, levelCap:JSON.parse(localStorage.getItem('mh_masu_mons'))[0].levelCap }));
     check('虹のMAXも全消費して同数加算', rainbowMax.rainbow===0 && rainbowMax.points===fruitMax.points+fruitMax.rainbow);
     check('未超越・低Lvの正式超越状態とLv上限を変えない', !rainbowMax.transcended && rainbowMax.levelCap===30);
-    await page.evaluate(() => document.querySelector('[data-transcend-fruit-sheet] button[aria-label="閉じる"]').click());
+    await page.evaluate(() => [...document.querySelectorAll('[data-transcend-fruit-sheet] button')].find(b => b.getAttribute('aria-label') === '閉じる' || (b.innerText || '').trim() === '閉じる').click());
     await page.waitForTimeout(500);
     check('実を使い切ると入口を隠す', await page.evaluate(() => !document.querySelector('[data-transcend-fruit-open]')));
 
