@@ -115,7 +115,7 @@ const MSX_EV_TITLE = Object.freeze({
   'ev.body.injury': 'けがの手前', 'ev.body.runaway': '元気がない', 'ev.body.healed': '治った', 'ev.body.home': '帰ってきた',
   'ev.season.jan1': '初もうで', 'ev.season.jan2': '書きぞめ', 'ev.season.jan3': '新年の願い事', 'ev.season.apr1': 'お花見', 'ev.season.apr2': '春の町', 'ev.season.apr3': '1年前の写真',
   'ev.season.aug1': '夏祭りの金魚すくい', 'ev.season.aug2': '夏祭りの力くらべ', 'ev.season.aug3': '花火', 'ev.season.oct1': 'ハロウィンの仮装', 'ev.season.oct2': 'ハロウィンのお菓子', 'ev.season.oct3': 'ハロウィンのきもだめし',
-  'ev.season.dec1': '大そうじ', 'ev.season.dec2': '1年のふりかえり', 'ev.season.dec3': '最後の年に向けて', 'ev.season.finaljan': '最後のお正月', 'ev.season.finalapr': '最後のお花見',
+  'ev.season.dec1': '大そうじ', 'ev.season.dec2': '1年のふりかえり', 'ev.season.dec3': '最後の年に向けて', 'ev.season.xmas1': 'クリスマスの飾りつけ', 'ev.season.xmas2': 'サンタのお手伝い', 'ev.season.xmas3': 'みんなのクリスマスパーティー', 'ev.season.finaljan': '最後のお正月', 'ev.season.finalapr': '最後のお花見',
   'ev.cup.eve': '大会の前の晩', 'ev.cup.interview': '取材', 'ev.cup.after': '負けたあと',
   issa: 'イッサ博士があらわれた', 'aw.awake': '覚醒', 'aw.super': '超覚醒',
 });

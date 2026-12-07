@@ -216,6 +216,12 @@ const MONSUC_SCRIPT_KIKI = Object.freeze([
   { id:'ev.season.dec1.kiki1', who:'kiki', e:'normal', t:'大そうじでつね。高いところは、私がやりまつ' },
   { id:'ev.season.dec2.kiki1', who:'kiki', e:'happy', t:'いい1年でした。来年もよろしくお願いしまつ' },
   { id:'ev.season.dec3.kiki1', who:'kiki', e:'excited', t:'来年で最後でつね。全部、出し切りましょ' },
+  // 12月 クリスマス・3度目は助手共通(r1207-046)
+  { id:'ev.season.xmas1.kiki1', who:'kiki', e:'happy', t:'サンタさんの服でつ。飾りつけ、がんばりましょ♪♪' },
+  { id:'ev.season.xmas2.kiki1', who:'kiki', e:'happy', t:'プレゼント配りでつか。子どもたち、よろこびまつね♪♪' },
+  { id:'ev.season.xmas3.kiki1', who:'kiki', e:'happy', t:'メリークリスマスでつ。今夜はゆっくりしましょ♪♪' },
+  { id:'ev.season.xmas3.guest.kiki1', who:'kiki', e:'happy', t:'{peer}、おじゃましまつ。プレゼント、持ってきたでつ♪♪' },
+  { id:'ev.season.oct3.guest.kiki1', who:'kiki', e:'troubled', t:'{peer}、うしろ……いま、なにかいたでつ……🎃' },
   { id:'ev.season.finaljan.kiki1', who:'kiki', e:'normal', t:'お願いはここまででつ。あとは、自分たちで押し切りまつ' },
   { id:'ev.season.finalapr.kiki1', who:'kiki', e:'happy', t:'いい顔になりましたね、{mon}。……しめくくりでつ' },
   { id:'ev.small.omikuji.great.kiki1', who:'kiki', e:'excited', t:'大吉でつ♪♪ 今年は押し切れそうでつね' },
