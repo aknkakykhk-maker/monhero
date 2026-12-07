@@ -56,7 +56,7 @@ const seed = ({ storyIds }) => {
     for (let i = 0; i < 10; i++) { const c = await page.evaluate(() => { const b = [...document.querySelectorAll('button')].find(x => x.offsetParent && /^(受け取る|閉じる|OK|(?:分|わ)かった！?)$/.test((x.innerText || '').trim())); if (b) { b.click(); return true; } return false; }); if (!c) break; await page.waitForTimeout(400); }
     await page.evaluate(() => document.querySelector('.mh-home-player')?.click());
     await page.waitForTimeout(1200);
-    await page.evaluate(() => [...document.querySelectorAll('button')].find(b => /イベント回想/.test(b.textContent || ''))?.click());
+    await page.evaluate(() => [...document.querySelectorAll('button')].find((b) => /イベント回想|^思い出/.test((b.textContent || '').trim()))?.click());
     await page.waitForTimeout(800);
     const groups = await page.evaluate(() => [...document.querySelectorAll('[data-event-replay-group]')].map(b => b.getAttribute('data-event-replay-group')));
     let opened = false;
