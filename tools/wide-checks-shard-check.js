@@ -1,0 +1,60 @@
+// 広い検査の「台に分ける」仕組みを見張る(2026-12-07 r1207-018)。
+//   node tools/wide-checks-shard-check.js
+// ① --shard 1/n .. n/n の割り当ての和が、選んだ全部と同じ(漏れ・重複なし)。台数をいろいろ変えても同じ
+// ② 分け方は何度呼んでも同じ(台ごとに別の機械で呼んでも食い違わない)
+// ③ 台がずれて重い物が偏っていない(最長の台が全体の 1/n の2倍を超えない・1本が重すぎるときを除く)
+// ④ まとめる道具が、漏れ・重複・台の欠け・失敗を NG にし、全部揃って通ったら通す
+// ⑤ compiled-check.yml の広い検査が --shard を使い、まとめの仕事(wide-checks)を持つ・on: の条件は変えていない
+const fs = require('fs');
+const path = require('path');
+const rc = require('./run-checks');
+const { merge } = require('./wide-checks-merge');
+let failed = 0;
+const ck = (name, ok, detail) => { console.log(`${ok ? 'OK' : 'NG'}: ${name}${ok || !detail ? '' : `\n    ${detail}`}`); if (!ok) failed++; };
+
+const areas = rc.discoverAreas();
+const all = [];
+for (const [, list] of areas) for (const c of list) if (!all.includes(c)) all.push(c);
+const sample = all.filter((_, i) => i % 2 === 0); // 偶数番目だけ(広い選び方の見本)
+const times = JSON.parse(fs.readFileSync(path.join(__dirname, 'run-checks-times.json'), 'utf8')).times || {};
+
+for (const n of [1, 2, 3, 4, 5, 8]) {
+  const a = rc.shardPlan(sample, n), b = rc.shardPlan(sample, n);
+  const flat = [].concat(...a.map(s => s.commands));
+  const dup = flat.filter((c, i) => flat.indexOf(c) !== i);
+  const miss = sample.filter(c => !flat.includes(c));
+  ck(`${n}台に分けた和 = 選んだ ${sample.length} 本(漏れ ${miss.length}・重複 ${dup.length})`, a.length === n && !dup.length && !miss.length && flat.length === sample.length, `${miss.slice(0, 3)} ${dup.slice(0, 3)}`);
+  ck(`${n}台: 何度呼んでも同じ分け方`, JSON.stringify(a.map(s => s.commands)) === JSON.stringify(b.map(s => s.commands)));
+}
+{
+  const n = 4, sh = rc.shardPlan(sample, n);
+  const sec = c => (Number.isFinite(times[c]) ? times[c] : (rc.opensBrowser(c) ? 60 : 2));
+  const sums = sh.map(s => s.commands.reduce((a, c) => a + sec(c), 0));
+  const tot = sums.reduce((a, b) => a + b, 0), biggest = Math.max(...sample.map(sec));
+  ck(`4台の重さが偏らない(最長 ${Math.round(Math.max(...sums))}秒・全体の1/4 は ${Math.round(tot / 4)}秒)`, Math.max(...sums) <= Math.max(tot / 4 * 2, biggest * 1.5 + tot / 4), sums.join(' '));
+}
+// ④ まとめる道具
+{
+  const planned = ['a-check.js', 'b-check.js', 'c-check.js', 'd-check.js'];
+  const mk = (i, assigned, over = {}) => ({ areas: [], totalSec: 10, onMain: false, shard: { index: i, total: 2, planned, assigned }, results: assigned.map(c => ({ command: c, status: 'OK', sec: 1 })), ...over });
+  const good = [mk(1, ['a-check.js', 'c-check.js']), mk(2, ['b-check.js', 'd-check.js'])];
+  const r = merge(good, 2);
+  ck('まとめ: 揃って通れば問題なし・結果は4本', !r.problems.length && !r.bad.length && r.merged.results.length === 4, r.problems.join(' / '));
+  ck('まとめ: 1台の結果が無い → 問題', merge([good[0]], 2).problems.some(p => /2\/2 台目の結果が無い/.test(p)));
+  ck('まとめ: 漏れ → 問題', merge([mk(1, ['a-check.js']), good[1]], 2).problems.some(p => /漏れ: c-check/.test(p)));
+  ck('まとめ: 重複 → 問題', merge([mk(1, ['a-check.js', 'b-check.js', 'c-check.js']), good[1]], 2).problems.some(p => /重複: b-check/.test(p)));
+  const failing = mk(2, ['b-check.js', 'd-check.js']); failing.results[0].status = 'NG';
+  ck('まとめ: 失敗は bad に数える', merge([good[0], failing], 2).bad.length === 1);
+  failing.results[0].knownFail = true;
+  ck('まとめ: 元から落ちる印の付いた失敗は数えない', merge([good[0], failing], 2).bad.length === 0);
+  const half = mk(2, ['b-check.js', 'd-check.js']); half.results.pop();
+  ck('まとめ: 割り当てたのに回していない → 問題', merge([good[0], half], 2).problems.some(p => /d-check.js を回していない/.test(p)));
+}
+// ⑤ ワークフロー
+{
+  const y = fs.readFileSync(path.join(__dirname, '..', '.github/workflows/compiled-check.yml'), 'utf8');
+  ck('compiled-check.yml: 広い検査が --shard で台に分かれる', /run-checks\.js --changed --full --fresh[^\n]*--shard/.test(y) && /matrix:/.test(y));
+  ck('compiled-check.yml: まとめの仕事 wide-checks が wide-checks-merge.js を回す', /wide-checks:[\s\S]*wide-checks-merge\.js/.test(y));
+}
+console.log(failed ? `\nNG ${failed} 件` : '\nOK');
+process.exit(failed ? 1 : 0);
