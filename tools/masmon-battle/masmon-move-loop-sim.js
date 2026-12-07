@@ -29,11 +29,13 @@ const exchanges = (log) => {
 };
 
 const BASE = { statMax: 99999, judgeTie: 'B', antiStall: true };   // モンサクの試合の決まり(MONSUC_MATCH_RULE)
+// 技の数: モンサクの大会の相手は種の技の先頭から2〜数個(monsucTeams)。育てる側も覚えた技だけ。ここでは両方とも先頭から2〜6個
+const cutTechs = (u, rng) => { const n = 2 + Math.floor(rng() * 5); u.techs = u.techs.slice(0, n); return u; };
 const mkTeams = (rng, size) => {
   const A = [], B = [];
   for (let k = 0; k < size; k++) {
-    const a = makeUnit(engine, catalog, rng, { species: ids[Math.floor(rng() * ids.length)] });
-    const b = makeUnit(engine, catalog, rng, { species: ids[Math.floor(rng() * ids.length)] });
+    const a = cutTechs(makeUnit(engine, catalog, rng, { species: ids[Math.floor(rng() * ids.length)] }), rng);
+    const b = cutTechs(makeUnit(engine, catalog, rng, { species: ids[Math.floor(rng() * ids.length)] }), rng);
     b.stats = { ...a.stats }; b.lv = a.lv; A.push(a); B.push(b);
   }
   return { teamA: { assistantId: 'atsu', tactics: 50, members: A }, teamB: { assistantId: 'atsu', tactics: 50, members: B } };
@@ -52,7 +54,7 @@ const chase = (inp, useMoveAtk) => {
     if (want !== o.dist) {
       const step = want > o.dist ? 1 : -1;
       if (useMoveAtk && o.moveAtk) {
-        const ma = o.moveAtk.filter(x => x.ok && x.step === step).sort((x, y) => y.power - x.power)[0];
+        const ma = o.moveAtk.filter(x => x.ok && x.step === step).sort((x, y) => y.p * y.power - x.p * x.power)[0];
         if (ma) { c = ma; mAtk++; }
       }
       if (!c && want === 3 && o.blow && o.blow.ok) c = { type: 'blow' };
@@ -92,8 +94,9 @@ const run = (label, size, mode, extra, useMoveAtk) => {
     + (maN ? `・移動攻撃 ${(maN / n).toFixed(2)} 回(当たり ${pc(maHit / maN)}・空振り ${pc(maWhiff / maN)})` : ''));
 };
 
-console.log(`戦数 ${N}・同じ能力の編成どうし(種はばらばら)・戦術経験50・モンサクの試合の決まり`);
+console.log(`戦数 ${N}・同じ能力の編成どうし(種はばらばら)・戦術経験50・技は種の先頭から2〜6個・モンサクの試合の決まり`);
 const MA = engine.MOVE_ATTACK ? { moveAttack: true } : null;
+if (MA) console.log(`移動攻撃: 威力 ×${engine.MOVE_ATTACK.pow}・命中 −${Math.round(engine.MOVE_ATTACK.hit * 100)}%`);
 for (const [size, nm] of [[1, 'モンサク(1体)'], [3, '助手対戦(3体)']]) {
   run(`${nm}・人が詰める・直す前`, size, 'chase', {}, false);
   run(`${nm}・人が詰める・CPU の直し(D)`, size, 'chase', { cpuFocus: true }, false);
