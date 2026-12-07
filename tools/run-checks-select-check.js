@@ -147,5 +147,14 @@ ck('run-checks-deps.js を変えたら、この検査が選ばれる', own);
     rc.isBroadForceRule(rc.FORCE_CHECKS.find(r => r.checks.includes('browser/visual-compare-check.js'))) && !rc.isBroadForceRule(rc.FORCE_CHECKS.find(r => r.checks.includes('mode/rhythm-fullcombo-se-check.js'))));
 }
 
+// 重い検査(実測 60 秒超)は公開では回さず夜だけ(2026-12-08 r1207-012 追記3 案3)。残す物は重くても公開で回す
+{
+  const t = { 'x/heavy-browser-check.js': 300, 'x/light-check.js': 10, 'ranking/x-save-browser-check.js': 300, 'x/self-heavy-check.js': 300, 'check-syntax.js': 300 };
+  const kind = new Map([['x/self-heavy-check.js', 'self']]);
+  const out = rc.nightlyOnly(Object.keys(t), kind, t);
+  ck('重い検査は夜だけ(60 秒超・残す物でない)', out.length === 1 && out[0] === 'x/heavy-browser-check.js', out.join(' / '));
+  ck('必須・保存/ランキング・直したその検査・時間の分からない検査は外さない', rc.nightlyOnly(['check-syntax.js', 'ranking/x-save-browser-check.js', 'x/self-heavy-check.js', 'x/unknown-check.js'], kind, t).length === 0);
+}
+
 console.log(failed ? `\nNG ${failed}件` : '\nすべて OK');
 process.exit(failed ? 1 : 0);

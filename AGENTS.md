@@ -33,7 +33,7 @@ ChatGPT・Codex・Claude Code のどれで作業しても、ここは同じ手�
 
 - 置いてよいのは次の2つだけとする。
   - `.github/workflows/compiled-check.yml` … PRとmainのCI・GitHub Pages公開。**検査を減らさない**
-    毎晩の検査(`schedule`・全部の検査 `nightly-checks` と演奏の重さの比べ `nightly-perf`)もここで回す(2026-12-07 r1207-012)。結果は朝の `node tools/ctx.js brief` に出る
+    毎晩の検査(`schedule`・全部の検査 `nightly-checks` と演奏の重さの比べ `nightly-perf`)もここで回す(2026-12-07 r1207-012)。定時が動かなかったときは常設の手で起こす入口(`workflow_dispatch`・`node tools/ctx.js nightly --start`)で起こす(2026-12-08 r1207-012 追記3。動くのは夜の検査の仕事だけ)。結果は朝の `node tools/ctx.js brief` に出る
   - `.github/workflows/build-and-check.yml` … 手元にNode環境が無いときにビルドと検査を回す手動実行(`workflow_dispatch`)
 - **変更のたびに新しいymlを作らない。** 「1回だけパッチを当てる」ための使い捨てワークフロー
   (`*-once.yml` / `_tmp_*.yml` / `apply-*.yml` など)を追加しない。

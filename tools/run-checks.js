@@ -396,6 +396,15 @@ function checkTokens(command) {
 
 // 変更から「通す検査の並び」を作る。
 // 語が当たる検査が多いほど、その語は大まかだということなので、当たりの少ない語から順に並べる。
+// 重い検査(実測 60 秒超)は、公開(--changed)では回さず夜の全検査(--area all)だけで回す(2026-12-08 r1207-012 追記3 社長の選択「案3」)。
+// 時間の表(run-checks-times.json)で 104 本・全体の 68%。消さない(夜には全部回る)。--with-heavy で公開のときも回す。
+// 残す物(重くても公開のときに回す): 必須・いつも回す短い検査・保存データとランキングの検査(PROTECT_RE)・直したその検査自身
+const NIGHTLY_ONLY_SEC = 60;
+function nightlyOnly(picked, kind, times) {
+  const required = new Set(REQUIRED.map(c => c.replace(/ --check$/, '')));
+  const always = new Set(alwaysChecks());
+  return picked.filter(c => Number.isFinite(times[c]) && times[c] > NIGHTLY_ONLY_SEC && !required.has(c) && !always.has(c) && !PROTECT_RE.test(c) && !(kind && kind.get(c) === 'self'));
+}
 // 上限で切ったぶんは必ず本数を出す（黙って減らすと「全部通した」と読めてしまう）。
 function planForChanges(files, areas, wide, limit, depIndex, hunks) {
   const core = files.some(f => !GENERATED_RE.test(f) && CORE_RE.test(f));
@@ -575,6 +584,7 @@ function parseArgs(argv) {
     else if (a === '--measure-always') opts.measureAlways = true;
     else if (a === '--wide') opts.wide = true;
     else if (a === '--full') opts.full = true;
+    else if (a === '--with-heavy') opts.withHeavy = true;
     else if (a === '--shard') { const m = /^(\d+)\/(\d+)$/.exec(String(argv[++i] || '')); if (!m || +m[1] < 1 || +m[1] > +m[2]) { console.error('NG: --shard は「何台目/台数」(例 --shard 2/4)'); process.exit(2); } opts.shard = { index: +m[1], total: +m[2] }; }
     else if (a === '--local-min') opts.localMin = Number(argv[++i]);
     else if (a === '--local-limit') opts.localLimit = Number(argv[++i]);
@@ -1065,6 +1075,8 @@ async function main() {
     const stamps = stampOnlyFiles(rawFiles, opts.base);
     const files = rawFiles.filter(f => !stamps.has(f));
     const plan = planForChanges(files, areas, opts.wide, opts.limit, null, opts.wholeFile ? null : changedHunks(files, opts.base));
+    const heavy = opts.withHeavy ? [] : nightlyOnly(plan.picked, plan.kind, readTimes());
+    if (heavy.length) { const hs = new Set(heavy); plan.picked = plan.picked.filter(c => !hs.has(c)); }
     const { reasons, core, dropped, identSkipped } = plan;
     const src = files.filter(f => !GENERATED_RE.test(f));
     if (!opts.parallel && !opts.serial) opts.parallel = Math.max(1, Math.min(4, require('os').cpus().length));
@@ -1076,6 +1088,7 @@ async function main() {
     const picked = opts.shard ? shardPlan(planned, opts.shard.total)[opts.shard.index - 1].commands : planned;
     if (opts.shard) { opts.shardInfo = { index: opts.shard.index, total: opts.shard.total, planned, assigned: picked }; console.log(`分担: ${opts.shard.index}/${opts.shard.total} 台目 → 選んだ ${planned.length} 本のうち ${picked.length} 本`); }
     console.log(`変更 ${src.length} 件（ほかに生成物 ${files.length - src.length + stamps.size} 件）→ 検査 ${plan.picked.length} 本${split && split.ci.length ? `(手元 ${picked.length} 本・GitHub の CI ${split.ci.length} 本)` : ''}`);
+    if (heavy.length) console.log(`  ※ 重い検査(実測 ${NIGHTLY_ONLY_SEC} 秒超)${heavy.length} 本は公開のときは回さず、夜の全検査で回す(公開のときも回すなら --with-heavy): ${heavy.slice(0, 8).join(' / ')}${heavy.length > 8 ? ` ほか ${heavy.length - 8} 本` : ''}`);
     for (const f of src.slice(0, 15)) console.log(`  変更: ${f}`);
     if (src.length > 15) console.log(`  … ほか ${src.length - 15} 件`);
     if (!picked.length && opts.shardInfo) {
@@ -1223,5 +1236,5 @@ function printGate(opts) {
 }
 
 // 選び方を見張る検査(run-checks-select-check.js)から読み込めるようにする。直接打ったときだけ回す
-module.exports = { shardPlan, isBroadForceRule, opensBrowser, splitLocal, failLinesOf, PROTECT_RE, stampOnlyFiles, knownFailOf, normFailLine, readKnownFail, treeKey, changedHunks, planForChanges, planLanes, portsOf, scriptMeta, discoverAreas, FORCE_CHECKS, REQUIRED, GENERATED_RE, alwaysChecks };
+module.exports = { nightlyOnly, NIGHTLY_ONLY_SEC, shardPlan, isBroadForceRule, opensBrowser, splitLocal, failLinesOf, PROTECT_RE, stampOnlyFiles, knownFailOf, normFailLine, readKnownFail, treeKey, changedHunks, planForChanges, planLanes, portsOf, scriptMeta, discoverAreas, FORCE_CHECKS, REQUIRED, GENERATED_RE, alwaysChecks };
 if (require.main === module) main().catch(e => { console.error('NG: run-checks 自体が失敗:', e && e.stack || e); process.exit(2); });

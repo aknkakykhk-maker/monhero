@@ -24,6 +24,7 @@
 //   node tools/ctx.js dept [部]              … 部署別の手引き（受け持つファイル・入口の関数・検査・決まり）
 //   node tools/ctx.js decisions <部>         … 社長の決めごと台帳から、進め方と自分の部に関わる行だけ
 //   node tools/ctx.js gate                   … いまの変更にミハリ(検査部)の確認が要るかを判定
+//   node tools/ctx.js nightly [--start]      … 夜の検査の様子 / 手で起こす(定時が動かなかった朝に)
 //   node tools/ctx.js handoff <部> [--write] … 会話を替えるときの引き継ぎメモの下書き
 //   node tools/ctx.js still <絵…> [--screen 語] … 窓口の止め絵の点検（空きの帯を測る・拡大の切り出し・参考と台帳の行）
 //   node tools/ctx.js asked <語>             … 社長に聞く前に、その語の決めごとを台帳から引く（もう決まっていれば聞かない）
@@ -565,10 +566,11 @@ function cmdDiff(argv, opts) {
 }
 
 // 夜の検査(compiled-check.yml の schedule・2026-12-07 r1207-012)の前の晩の結果を1〜3行で。落ちていたら朝に気づけるように
-function nightlyLine() {
+function nightlyLine(verbose) {
   const api = (p) => { const r = spawnSync('gh', ['api', p], { cwd: ROOT, encoding: 'utf8', timeout: 15000 }); try { return r.status === 0 ? JSON.parse(r.stdout) : null; } catch (e) { return null; } };
-  const run = ((api('repos/aknkakykhk-maker/monhero/actions/workflows/compiled-check.yml/runs?event=schedule&per_page=1') || {}).workflow_runs || [])[0];
-  if (!run) return;
+  // 定時(schedule)と手で起こした回(workflow_dispatch・r1207-012 追記3)の新しい方
+  const run = ['schedule', 'workflow_dispatch'].map(ev => ((api(`repos/aknkakykhk-maker/monhero/actions/workflows/compiled-check.yml/runs?event=${ev}&per_page=1`) || {}).workflow_runs || [])[0]).filter(Boolean).sort((a, b) => b.created_at.localeCompare(a.created_at))[0];
+  if (!run) { if (verbose) console.log('\n夜の検査: まだ1回も動いていない(手で起こすなら node tools/ctx.js nightly --start)'); return; }
   const at = new Date(Date.parse(run.created_at) + 9 * 3600e3).toISOString().slice(5, 16).replace('T', ' ');
   if (run.status !== 'completed') { console.log(`\n夜の検査(${at}): まだ回っている`); return; }
   const jobs = ((api(`repos/aknkakykhk-maker/monhero/actions/runs/${run.id}/jobs?per_page=20`) || {}).jobs || []).filter(j => /^nightly-(checks|perf)$/.test(j.name));
@@ -576,6 +578,18 @@ function nightlyLine() {
   const ng = jobs.filter(j => j.conclusion !== 'success' && j.conclusion !== 'skipped');
   console.log(`\n夜の検査(${at}): ${jobs.map(j => `${name[j.name]} ${j.conclusion === 'success' ? 'OK' : j.conclusion === 'skipped' ? '省略' : 'NG'}`).join(' / ') || run.conclusion}`);
   if (ng.length) console.log(`  ⚠ 落ちた: ${run.html_url}  (結果の json は Artifacts の nightly-checks / nightly-perf。担当の部へ知らせる)`);
+}
+
+// 夜の検査の様子 / 手で起こす(--start。compiled-check.yml の workflow_dispatch・2026-12-08 r1207-012 追記3 社長の選択「3-B」)
+// 定時(2:17)が GitHub に落とされたとき、窓口が朝に起こす。動くのは夜の検査の仕事だけ(公開は動かない)
+function cmdNightly(argv) {
+  if (argv.includes('--start')) {
+    const r = spawnSync('gh', ['api', '-X', 'POST', 'repos/aknkakykhk-maker/monhero/actions/workflows/compiled-check.yml/dispatches', '-f', 'ref=main'], { cwd: ROOT, encoding: 'utf8', timeout: 30000 });
+    if (r.status !== 0) { console.log(`NG: 夜の検査を起こせません: ${(r.stderr || r.stdout || '').trim().slice(0, 200)}`); process.exitCode = 1; return; }
+    console.log('夜の検査を起こしました(main・全部の検査を4台 + 演奏の重さの比べ)。1〜3時間ほど。様子は node tools/ctx.js nightly');
+    return;
+  }
+  nightlyLine(true);
 }
 
 function cmdBrief(argv, opts) {
@@ -636,6 +650,7 @@ function main() {
   switch (sub) {
     case undefined: case '--help': case '-h': case 'help': return usage();
     case 'brief': return cmdBrief(rest, opts);
+    case 'nightly': return cmdNightly(rest);
     case 'find': case 'text': return cmdWhere(sub, rest, opts);
     case 'read': return cmdRead(rest, opts);
     case 'refs': return cmdRefs(rest, opts);
