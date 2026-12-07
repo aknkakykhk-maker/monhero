@@ -35,6 +35,13 @@
 // 迷ったら「公開初日に遊ぶ人がこれを読んで意味が分かるか」で決める。
 const CHANGELOG = [
   {
+    date: "2026-12-07 10:58", type:'update', group:'success', status:'new', title:'モンサクの中の戦いを「モンサクバトル」と呼ぶようにしました', helpId:'success-cup',
+    items:[
+      '間合い(零・近・中・遠)で戦う、大会の試合・助手のマスモン対戦・フレンド対戦を「モンサクバトル」と呼ぶようにしました。カードで戦う「モンヒロバトル」と見分けやすくなります。',
+      'ヘルプの説明の言い方もそろえました。',
+    ],
+  },
+  {
     date: "2026-12-07 10:45", type:'update', group:'success', status:'new', releaseFlag:'monsucMoveAttack',
     title:'試合で「移動攻撃」が使えるようになりました',
     items:[
@@ -60,8 +67,13 @@ const CHANGELOG = [
     ],
   },
   {
-    date: "2026-12-07 10:22", seenAliases:['update-rtn2kb'], type:'update', group:'battle', title:'タクティクスバトルの画面を、スマホで見やすくしました', status:'new', helpId:'tactics-battle',
+    date: "2026-12-07 11:05", seenAliases:['update-rtn2kb','update-a5j486'], type:'update', group:'battle', title:'タクティクスバトルの画面を、スマホで見やすくしました', status:'new', helpId:'tactics-battle',
     items:[
+      '■数字の見方',
+      '「合計DMG」を押すと、置いた順に「どのモンスターの技でいくつ」の内訳が開きます。',
+      '残り3ターンになると、上の「TURN」が赤い「あと3」に変わります。',
+      'WAVEのリザルトに、次のWAVEへ持ち越すガッツを1体ずつ出します。',
+      '縦に長い画面では、敵の下に零・近・中・遠の細い距離のレーンが出て、敵のいる間合いと次に動く先が分かります。',
       '■手札',
       '技の名前を無地の帯に白い字で出し、長い名前も小さくせず2行までで読めるようにしました。消費ガッツの数字も大きくしました。',
       'ガッツが足りない・倒れているなどで使えない札には「ゴーレム ⚡35不足」「ゴーレム ダウン」のように、だれが・あといくつかを出します。',

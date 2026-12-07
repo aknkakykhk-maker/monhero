@@ -49,6 +49,9 @@ const URL = process.env.SMOKE_URL || 'http://localhost:8899/monster-hero/index.h
         const dialog = document.querySelector('[role="dialog"]');
         if (dialog) {
           const inner = [...dialog.querySelectorAll('button')];
+          // ★ログインボーナスは「閉じる / ギフトを確認」の2択。最後を押すとギフトボックスへ移るので、閉じる側を先に探す
+          const closer = inner.find((x) => /^(閉じる|今は見ない|スキップ|分かった！?)$/.test((x.innerText || '').trim()));
+          if (closer) { closer.click(); return true; }
           if (inner.length) { inner[inner.length - 1].click(); return true; }
           dialog.click(); return true;
         }

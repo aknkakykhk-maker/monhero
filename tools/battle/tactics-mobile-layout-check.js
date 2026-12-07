@@ -3,7 +3,7 @@
 //   node tools/battle/tactics-mobile-layout-check.js [--shots <フォルダ>]
 //
 // 場面: (a) 味方4体 + 手札5枚 + 敵の連撃の予告 / (b) 札を1枚選んだ直後 / (c) 助手の案内(EXの初回案内)が出ているあいだ
-//       (d) 全員のガッツが少ない(使えない札に「ゴーレム ⚡35不足」の帯)
+//       (e) 札を置いて合計DMG の内訳を開いたところ / (d) 全員のガッツが少ない(使えない札に「ゴーレム ⚡35不足」の帯)
 //   WAVE 1 は勇者モン1体なので、開いたあとに画面の状態(React の state)だけを差し替えて4体・連撃の予告にする。ゲームのコードは変えない。
 // 測ること(どれか1つでも外れたら NG):
 //   ① 敵の絵(data-enemy-art-box)が舞台(data-battle-stage)の中に収まる(上下が切れない)
@@ -136,10 +136,23 @@ const measure = () => {
       const scenes = [];
       const intro = await page.locator('[data-tactics-ex-intro]').count();
       if (intro) scenes.push('c');
-      for (const sc of ['c', 'a', 'b', 'd']) {
+      for (const sc of ['c', 'a', 'b', 'e', 'd']) {
         if (sc === 'c' && !intro) { console.log(`--: ${w}×${h} (c) 助手の案内が出ていない(初回だけの案内)`); continue; }
         if (sc === 'a' && intro) { await page.locator('[aria-label="この案内を閉じる"]').first().click().catch(() => {}); await page.waitForTimeout(400); }
         if (sc === 'b') { await page.locator('[data-hand-card="0"]').click({ force: true }).catch(() => {}); await page.waitForTimeout(600); }
+        if (sc === 'e') {
+          // (b) で選んだ札を置ける枠へ置き、合計DMG を押して内訳を開く
+          // 攻撃の札を選び直す(手札は抽選なので、(b) の札が守りのこともある)
+          const firstAtk = await page.evaluate(() => /^(atk|range_atk|unique)$/.test(document.querySelector('[data-hand-card="0"]')?.getAttribute('data-card-type') || ''));
+          if (!firstAtk) {
+            await page.locator('[data-hand-card="0"]').click({ force: true }).catch(() => {}); await page.waitForTimeout(900);
+            await page.locator('[data-hand-card][data-card-usable="true"]:is([data-card-type="atk"],[data-card-type="range_atk"],[data-card-type="unique"])').first().click({ force: true }).catch(() => {}); await page.waitForTimeout(600);
+          }
+          await page.locator('[data-slot-assignable="true"]').first().click({ force: true }).catch(() => {}); await page.waitForTimeout(600);
+          await page.locator('[data-battle-total-toggle]').first().click({ force: true }).catch(() => {}); await page.waitForTimeout(400);
+          const rows = await page.evaluate(() => { const d = document.querySelector('[data-battle-total-detail]'); if (!d) return null; const r = d.getBoundingClientRect(); return { n: d.querySelectorAll('[data-battle-total-row]').length, inView: r.top >= 0 && r.left >= 0 && r.right <= innerWidth && r.bottom <= innerHeight }; });
+          check(`${w}×${h} (e) 合計DMG を押すと、置いた順の内訳が画面の中に開く`, !!rows && rows.n >= 1 && rows.inView, JSON.stringify(rows));
+        }
         if (sc === 'd') {
           await page.locator('[data-hand-card="0"]').click({ force: true }).catch(() => {}); await page.waitForTimeout(300);
           const why2 = await page.evaluate(lowGuts); await page.waitForTimeout(600);

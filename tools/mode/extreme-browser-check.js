@@ -191,7 +191,8 @@ const extremeTabInfo = () => {
     waveOneDetailHp = Number(String((waves[0] || '').match(/(?:HP|ライフ) ([\d,]+)/)?.[1] || '').replace(/,/g, '')) || 0;
     check('全WAVE詳細のWAVE1に敵の能力が出る', waveOneDetailHp > 0, waves[0]);
     check('デュラハン・ムーとボス表示がある', waves.some(w => w.includes('デュラハン')) && waves.at(-1)?.includes('ムー') && waves.at(-1)?.includes('BOSS'), waves.slice(-2).join(' / '));
-    await page.getByRole('button', { name:'閉じる' }).click();
+    // 窓の右上の×(aria-label=閉じる)と下の「閉じる」札の2つが出るので、下の札を押す
+    await page.locator('button[data-mh-back]', { hasText:'閉じる' }).click();
     check('NIGHTMARE以降の詳細ボタンは無効', await page.evaluate(() => [...document.querySelectorAll('[data-extreme-difficulties] article')].slice(1).every(card => [...card.querySelectorAll('button')].find(b => b.textContent.includes('まだ見られません'))?.disabled)));
 
     // 難易度カードからもランキングを開ける
