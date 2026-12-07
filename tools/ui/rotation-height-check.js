@@ -35,7 +35,6 @@ const REVIEWED = {
   '56-assistant-life-masmon-sleep.jsx|92dvh|2': 'outside 冬眠中の助手のマスモンどうしの合体の窓(助手ライフの育成ノートだけ。モンヒロビートの外)',
   '56-assistant-life-masmon-ranch.jsx|92dvh|1': 'outside M/B管理で助手のマスモンにチケットを使う窓(助手ライフの地図と M/B管理の画面だけ。モンヒロビートの外)',
   '56-screen-profile.jsx|58vh|1': 'outside プロフィールの仲良し度のごほうびの一覧(gameState が PROFILE のときだけ。モンヒロビートの外)',
-  '60-app.jsx|86vh|1': 'outside バトルのモードの説明(バトルのモードえらび)',
   '60-app.jsx|75vh|1': 'outside バトルの技えらび',
   '84-screen-card-battle.jsx|60vh|1': 'outside MFバトルカード',
   '84-screen-card-battle.jsx|55vh|1': 'outside MFバトルカード',
@@ -50,6 +49,7 @@ const REVIEWED = {
   '56-monsuc-buff.jsx|portal|1': 'outside モンヒロサクセスの毎ターンの画面で、ひとときの状態のラベルを押したときの小さな説明の窓(育成の画面でしか開かない・高さ約220pxで横持ち390pxに収まる・モンヒロビートの中では開かない・2026-11-20 r1119-029)',
   '44-time-of-day.jsx|portal|1': 'outside HOME の時刻の札を押したときの小さな窓(HOME でしか開かない・高さ約150pxで横持ち390pxに収まる)',
   '24-battle-fx.jsx|portal|1': 'outside バトルの演出',
+  '24-battle-fx-renew.jsx|portal|1': 'outside モンヒロバトルの技の絵を重ねる層(押せない・窓ではない・画面いっぱいの透明な層に絵を置くだけ)',
   '44-time-of-day.jsx|portal|1': 'outside HOME の時計の表示形式のシート(TimeOfDayClock の home 付きは 69-screen-home.jsx だけ。HOME で開く物で、モンヒロビートの中では開かない・2026-11-11 開発部が確かめた)',
   // 保存できない知らせ・新しい版の知らせ(どの画面でも出す)は、rotationAwarePortalTarget() で回した器へ出すので、ここには出てこない(2026-11-07)
   '60-app.jsx|portal|1': 'outside 「ゲームをやめる」の確認(バトルのメニューからだけ開く。71-screen-battle.jsx の data-battle-quit)',
