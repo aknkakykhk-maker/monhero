@@ -12,7 +12,7 @@
 //   node tools/run-checks.js --measure-always       … いつも回す短い検査の一覧を測り直して書き直す(ブラウザを使わず1秒未満で通るもの)
 //   オプション: --limit N(選ぶ上限。既定60・2026-11-11 に40から。名指しで読む検査はこの外) --wide(当たった領域を丸ごと) --base <ref>(そのrefとの差も見る)
 //   オプション: --skip-file <ファイル>(1行1検査。# で始まる行は無視。その検査を回さない)
-//   オプション: --no-server(実ブラウザ検査用の配信を起動しない) --timeout <秒> --json <出力先>
+//   オプション: --no-server(実ブラウザ検査用の配信を起動しない) --timeout <秒> --json <出力先> --shard <何台目/台数>(選んだ検査を台数に分けて、その1台分だけ回す。CI の広い検査が使う)
 //   オプション: --whole-file(変えた行ではなく、変えたファイル全体で選ぶ) --fresh(前回この中身で通った検査も回し直す) --resume(--area でも続きから)
 //   2026-12-05 r1205-033: --changed は手元で約15分の分(必須・いつも回す・直した検査・FORCE・保存/ランキング/譜面の錠・変えた所に近い検査)だけ回し、
 //     残りは PR の CI「広い検査」(compiled-check.yml の wide-checks)が --changed --full で全部回す。
@@ -143,6 +143,7 @@ const FORCE_CHECKS = [
   { re: /^monster-hero\/src\/parts\/(30-rhythm-play|77-screen-rhythm-multi|43-player-rank-ui|14-audio)\.jsx$|^tools\/mode\/rhythm-scene-se-check\.js$/, checks: ['mode/rhythm-scene-se-check.js'], why: 'モンヒロビートの場面の音(3・2・1・新記録・入室・MVP・数え上げ)が何回・いつ鳴るか' },
   // 選び方そのもの(2026-11-11)。選び方を直したら、名指しで読む検査が漏れていないか・どの領域にも入らない検査が無いかを確かめる
   { re: /^tools\/run-checks(-deps)?\.js$|^tools\/run-checks-(always|known-fail)\.json$/, checks: ['run-checks-select-check.js'], why: '--changed の選び方(漏れ・どこにも入らない検査)' },
+  { re: /^tools\/(run-checks|wide-checks-merge|wide-checks-shard-check)\.js$|^\.github\/workflows\/compiled-check\.yml$/, checks: ['wide-checks-shard-check.js'], why: '広い検査を台に分けても漏れ・重複が無い(--shard・まとめの道具・ワークフロー)' },
   // モンヒロビートの重さ(2026-11-21 r1119-058 社長「モンビーは重さチェックもちゃんとしたほうがいい」)。本物の演奏画面を CPU を遅くして測り、origin/main より止まりが増えたら NG
   { re: /^monster-hero\/src\/parts\/(28-rhythm-shared|30-rhythm-play)\.jsx$|^monster-hero\/data\/rhythm-mode\.js$|^tools\/mode\/rhythm-stall-check\.js$/, checks: ['mode/rhythm-stall-check.js'], why: 'モンヒロビートの演奏画面の止まり(50ms 超のコマ)が origin/main より増えていないか' },
   { re: /^monster-hero\/src\/parts\/(34-friends-api|60-app)\.jsx$|^tools\/friends\/friend-publish-song-quiet-check\.js$/, checks: ['friends/friend-publish-song-quiet-check.js'], why: '曲が鳴っているあいだ、フレンドの知らせを走らせないか(r1119-057)' },
@@ -573,6 +574,7 @@ function parseArgs(argv) {
     else if (a === '--measure-always') opts.measureAlways = true;
     else if (a === '--wide') opts.wide = true;
     else if (a === '--full') opts.full = true;
+    else if (a === '--shard') { const m = /^(\d+)\/(\d+)$/.exec(String(argv[++i] || '')); if (!m || +m[1] < 1 || +m[1] > +m[2]) { console.error('NG: --shard は「何台目/台数」(例 --shard 2/4)'); process.exit(2); } opts.shard = { index: +m[1], total: +m[2] }; }
     else if (a === '--local-min') opts.localMin = Number(argv[++i]);
     else if (a === '--local-limit') opts.localLimit = Number(argv[++i]);
     else if (a === '--refresh-known-fail') opts.refreshKnownFail = true;
@@ -922,6 +924,21 @@ function planLanes(commands, n) {
   const solo = metas.filter(m => m.solo).map(m => m.c);
   return { lanes: lanes.filter(l => l.commands.length), solo, soloSec: metas.filter(m => m.solo).reduce((a, m) => a + m.sec, 0) };
 }
+// 選んだ検査を n 台に分ける(2026-12-07 r1207-018)。同じ入力なら必ず同じ分け方(台ごとに別々に呼んでも漏れ・重複が出ない)。
+// 同じポートを使う検査は同じ台へ(planLanes の組と同じ)。重い物から空いている台へ(LPT)。1本ずつ回す検査(solo)も台に割り振る
+function shardPlan(commands, n) {
+  const { lanes, solo } = planLanes(commands, n);
+  const times = readTimes();
+  const shards = Array.from({ length: n }, (_, i) => ({ commands: i < lanes.length ? lanes[i].commands.slice() : [], sec: i < lanes.length ? lanes[i].sec : 0 }));
+  const secOf = c => (Number.isFinite(times[c]) ? times[c] : (opensBrowser(c) ? 60 : 2));
+  for (const c of solo.slice().sort((a, b) => (secOf(b) - secOf(a)) || a.localeCompare(b))) {
+    const sh = shards.reduce((min, x) => (x.sec < min.sec ? x : min), shards[0]);
+    sh.commands.push(c); sh.sec += secOf(c);
+  }
+  const order = new Map(commands.map((c, i) => [c, i]));
+  shards.forEach(sh => sh.commands.sort((a, b) => order.get(a) - order.get(b)));
+  return shards;
+}
 async function runParallel(commands, opts, wanted) {
   const { lanes, solo, soloSec } = planLanes(commands, opts.parallel);
   if (opts.plan) {
@@ -1053,10 +1070,18 @@ async function main() {
     // 手元と CI に分ける(2026-12-05 r1205-033)。--full なら全部手元
     const split = opts.full ? null : splitLocal(plan, opts);
     opts.where = split ? split : { local: plan.picked, ci: [], fixed: plan.picked.length };
-    const picked = opts.where.local;
+    const planned = opts.where.local;
+    // --shard i/n: 選んだ検査を n 台に分けた i 台目だけ回す(選び方そのものは変えない・全台の和 = 選んだ全部)
+    const picked = opts.shard ? shardPlan(planned, opts.shard.total)[opts.shard.index - 1].commands : planned;
+    if (opts.shard) { opts.shardInfo = { index: opts.shard.index, total: opts.shard.total, planned, assigned: picked }; console.log(`分担: ${opts.shard.index}/${opts.shard.total} 台目 → 選んだ ${planned.length} 本のうち ${picked.length} 本`); }
     console.log(`変更 ${src.length} 件（ほかに生成物 ${files.length - src.length + stamps.size} 件）→ 検査 ${plan.picked.length} 本${split && split.ci.length ? `(手元 ${picked.length} 本・GitHub の CI ${split.ci.length} 本)` : ''}`);
     for (const f of src.slice(0, 15)) console.log(`  変更: ${f}`);
     if (src.length > 15) console.log(`  … ほか ${src.length - 15} 件`);
+    if (!picked.length && opts.shardInfo) {
+      console.log(`この台(${opts.shard.index}/${opts.shard.total})に割り当てた検査はありません。`);
+      if (opts.json) fs.writeFileSync(opts.json, JSON.stringify({ at: new Date().toISOString(), areas: [], totalSec: 0, shard: opts.shardInfo, results: [] }, null, 2));
+      process.exit(0);
+    }
     if (!picked.length) {
       console.log('該当する検査はありません。広げるなら --changed --wide か --area <名前>（--list で一覧）。');
       process.exit(0);
@@ -1173,7 +1198,7 @@ async function main() {
   }
   if (bad.length > 5) console.log(`\n… ほか ${bad.length - 5} 本が失敗しています（1本ずつ見るなら  node tools/run-checks.js --script <名前>）`);
   if (opts.json) {
-    fs.writeFileSync(opts.json, JSON.stringify({ at: new Date().toISOString(), areas: wanted, totalSec, ...(opts.lane ? {} : { onMain: opts.onMain }), results: results.map(r => ({ command: r.command, status: r.status, sec: Math.round(r.sec * 10) / 10, ...(r.knownFail ? { knownFail: true } : {}), ...(r.reused ? { reused: true } : {}), ...(['OK', 'SKIP'].includes(r.status) ? {} : { output: String(r.output || '').slice(-6000), failLines: failLinesOf(r.output) }), needsServer: r.needsServer, needsPlaywright: r.needsPlaywright, tail: r.status === 'OK' ? undefined : r.output.trim().split('\n').slice(-8) })) }, null, 2));
+    fs.writeFileSync(opts.json, JSON.stringify({ at: new Date().toISOString(), areas: wanted, totalSec, ...(opts.lane ? {} : { onMain: opts.onMain }), ...(opts.shardInfo ? { shard: opts.shardInfo } : {}), results: results.map(r => ({ command: r.command, status: r.status, sec: Math.round(r.sec * 10) / 10, ...(r.knownFail ? { knownFail: true } : {}), ...(r.reused ? { reused: true } : {}), ...(['OK', 'SKIP'].includes(r.status) ? {} : { output: String(r.output || '').slice(-6000), failLines: failLinesOf(r.output) }), needsServer: r.needsServer, needsPlaywright: r.needsPlaywright, tail: r.status === 'OK' ? undefined : r.output.trim().split('\n').slice(-8) })) }, null, 2));
     console.log(`\n結果を書き出した: ${opts.json}`);
   }
   // 確認の段数(2026-11-11): ミハリ(検査部)の確認が要る変更かを、変えたファイルと差分から出す。
@@ -1189,5 +1214,5 @@ function printGate(opts) {
 }
 
 // 選び方を見張る検査(run-checks-select-check.js)から読み込めるようにする。直接打ったときだけ回す
-module.exports = { isBroadForceRule, opensBrowser, splitLocal, failLinesOf, PROTECT_RE, stampOnlyFiles, knownFailOf, normFailLine, readKnownFail, treeKey, changedHunks, planForChanges, planLanes, portsOf, scriptMeta, discoverAreas, FORCE_CHECKS, REQUIRED, GENERATED_RE, alwaysChecks };
+module.exports = { shardPlan, isBroadForceRule, opensBrowser, splitLocal, failLinesOf, PROTECT_RE, stampOnlyFiles, knownFailOf, normFailLine, readKnownFail, treeKey, changedHunks, planForChanges, planLanes, portsOf, scriptMeta, discoverAreas, FORCE_CHECKS, REQUIRED, GENERATED_RE, alwaysChecks };
 if (require.main === module) main().catch(e => { console.error('NG: run-checks 自体が失敗:', e && e.stack || e); process.exit(2); });

@@ -109,7 +109,11 @@ const check = (name, ok, detail = '') => {
       await page.locator('[data-battle-tutorial-launch-first]').count() === 1
         && await page.locator('[data-battle-tutorial-launch-more]').count() === 1
         && await page.locator('[data-battle-tutorial-launch-all]').count() === 1);
-    await page.getByRole('button', { name: '項目一覧' }).first().dispatchEvent('click');
+    // ★2026-11-19 からヘルプの戻るは「← 戻る」にそろい(本文→章→目次)、目次の左上は「閉じる」。目次(「閉じる」)まで戻る(💊はヘルプの下の帯にある)
+    for (let i = 0; i < 4 && await page.locator('[data-mh-help-back]').filter({ hasText: '戻る' }).count() > 0; i++) {
+      await page.locator('[data-mh-help-back]').first().dispatchEvent('click');
+      await page.waitForTimeout(250);
+    }
     await page.locator('button', { hasText: /^💊$/ }).dispatchEvent('click', {}, { timeout: 15000 });
     // DEBUG MENU は節ごとに畳んであるアコーディオン。「⚔️ バトル」→「📖 チュートリアルと旧画面」の順に開く
     await page.getByText('DEBUG MENU').first().waitFor({ timeout: 20000 });
@@ -285,7 +289,7 @@ const check = (name, ok, detail = '') => {
       JSON.stringify(doSpots));
 
     // --- ⑦ やめると始めた場所へ帰り、既読は書き換わらない ---
-    await page.locator('button').filter({ hasText: /^やめる$/ }).first().dispatchEvent('click');
+    await page.locator('button').filter({ hasText: /^(チュートリアルを)?やめる$/ }).first().dispatchEvent('click');
     // 帰ってきた DEBUG MENU は前回の開き閉じを覚えている。入口があることを開いた状態で確かめる
     await page.getByText('DEBUG MENU').first().waitFor({ timeout: 15000 });
     await openDebugTutorialFold();

@@ -42,6 +42,13 @@ const CHANGELOG = [
     ],
   },
   {
+    date: "2026-12-07 10:58", type:'update', group:'success', status:'new', title:'モンサクの中の戦いを「モンサクバトル」と呼ぶようにしました', helpId:'success-cup',
+    items:[
+      '間合い(零・近・中・遠)で戦う、大会の試合・助手のマスモン対戦・フレンド対戦を「モンサクバトル」と呼ぶようにしました。カードで戦う「モンヒロバトル」と見分けやすくなります。',
+      'ヘルプの説明の言い方もそろえました。',
+    ],
+  },
+  {
     date: "2026-12-07 10:27", seenAliases:['update-1o4yx6h'], type:'update', group:'success', status:'new',
     title:'技の評価が細かくなり、試合の相手が逃げ続けなくなりました',
     items:[
