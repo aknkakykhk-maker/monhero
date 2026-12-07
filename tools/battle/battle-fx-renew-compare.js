@@ -16,11 +16,15 @@ const { execFileSync } = require('child_process');
 const { audioTapInit, syncTaps } = require('./lib/audio-tap');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const OUT = path.join(ROOT, 'docs/progress/battle-fx-renew-2026-12-07');
+// --tag v2 … OUT/v2/ へ出す(前の撮り比べを上書きしない) / --only 21,22 … 台の場面を id の頭で絞る
+const optVal = (k) => { const i = process.argv.indexOf(k); return i >= 0 ? process.argv[i + 1] : null; };
+const TAG = optVal('--tag');
+const ONLY = (optVal('--only') || '').split(',').filter(Boolean);
+const OUT = path.join(ROOT, 'docs/progress/battle-fx-renew-2026-12-07', TAG || '');
 const VOUT = path.join(OUT, 'video'), SOUT = path.join(OUT, 'still');
 const PORT = 8974;
 const argv = process.argv.slice(2);
-const PARTS = argv.filter((a) => !a.startsWith('--'));
+const PARTS = argv.filter((a, i) => !a.startsWith('--') && !['--tag', '--only'].includes(argv[i - 1]));
 const DO_STAGE = !PARTS.length || PARTS.includes('stage');
 const DO_LIVE = !PARTS.length || PARTS.includes('live');
 const VW = 390, VH = 844;
@@ -157,9 +161,20 @@ const STAGE = [
   { id: '11-win-ko', label: '勝ち: 敵を倒した瞬間 → VICTORY! とジングル', type: 'ko' },
   { id: '12-lose', label: '負け・リタイア: 結果の画面に入るときの音', type: 'lose' },
   { id: '13-ui-sounds', label: '操作音: カードを選ぶ → カードを出す → ガード', type: 'ui' },
+  // 敵の丸枠の共通の演出(71 の BattleScreen の中にある。部品に分かれていないので、同じ組み(字の大きさ・動き・絵文字の所)を台へ写して出す。
+  //   絵文字の所は本番と同じく battleFxRenewOn() で BattleFxRenewSpark / Glyph / Mark に替わる)
+  { id: '21-common-special-charge', label: '敵の必殺技(撃つとき)の光の輪(前は炎と雷の絵文字)', type: 'common', block: 'special', ms: 1500 },
+  { id: '22-common-special-warn', label: '敵の必殺技の予告(前は回る雷の絵文字)', type: 'common', block: 'warnSpecial', ms: 1500 },
+  { id: '23-common-normal-warn', label: '敵の通常攻撃の予告(前は雷とびっくりの絵文字)', type: 'common', block: 'warnNormal', ms: 1500 },
+  { id: '24-common-normal-hit', label: '敵の通常攻撃(前はびっくりの絵文字)', type: 'common', block: 'normal', ms: 900 },
+  { id: '25-common-move', label: '敵の移動(前は風と走る人の絵文字)', type: 'common', block: 'move', ms: 900 },
+  { id: '26-common-charge', label: '敵がためている(前はきらきらの絵文字)', type: 'common', block: 'charge', ms: 1500 },
+  { id: '27-common-moo', label: 'ムー(カードバトルのラスボス)の攻撃(前は雷の絵文字)', type: 'common', block: 'moo', ms: 1300 },
 ];
 
+const STAGE_RUN = () => (ONLY.length ? STAGE.filter((sc) => ONLY.some((o) => sc.id.startsWith(o))) : STAGE.filter((sc) => sc.type !== 'common' || TAG));
 async function runStage(playwright, tmp, tone, after) {
+  const STAGE = STAGE_RUN();
   const { browser, ctx, page, errors } = await launch(playwright, tmp, tone, after, {
     fn: () => { try { localStorage.setItem('mh_se_volume', '100'); localStorage.setItem('mh_bgm_volume', '60'); } catch (e) {} }, arg: null });
   let webm, events, markAt, taps;
@@ -219,7 +234,50 @@ async function runStage(playwright, tmp, tone, after) {
           anim && slotSkill.type === 'unique' ? h(SpecialMoveFx, { slotSkill, attackAnim: anim, mon: ALL_PLAYER_MONSTERS[sc.mon], ownerId: sc.mon }) : null,
           efx ? h(TacticsEnemyStageFx, { fx: efx, motion: sc.motion, isMoo: false, enemyId: sc.enemy, skillLabel: null }) : null,
           ko ? h(EnemyDefeatFx, { fx: { name: 'ナーガ', boss: false, key: extra.key || 1 } }) : null,
+          sc.type === 'common' && phase ? window.__cmpCommon(sc.block, E) : null,
           caption(extra.caption));
+      };
+      // 71 の敵の丸枠の共通の演出を同じ組みで写したもの(字の大きさ・動き・絵文字の所)。r = 本番と同じく印で替わる
+      window.__cmpCommon = (block, E) => {
+        const on = battleFxRenewOn();
+        const d = (cls, style, child) => h('div', { className: cls, style }, child);
+        const degs12 = [0, 30, 60, 90, 120, 150, 180, 210, 240, 270, 300, 330];
+        const wrap = (cls, kids) => h('div', { style: { position: 'absolute', left: E.x - E.d / 2, top: E.y - E.d / 2, width: E.d, height: E.d, zIndex: 40 } },
+          h('div', { className: cls }, ...kids));
+        if (block === 'special') return wrap('absolute inset-0 pointer-events-none flex items-center justify-center overflow-visible', [
+          d('absolute -inset-10 rounded-full', { background: 'radial-gradient(circle, rgba(251,191,36,0.55) 0%, rgba(239,68,68,0.45) 40%, rgba(168,85,247,0.25) 60%, rgba(0,0,0,0) 75%)', animation: 'auraPulse 600ms ease-out infinite' }),
+          d('absolute -inset-3 rounded-full border-4 border-amber-300', { animation: 'auraRing 600ms ease-out infinite' }),
+          d('absolute -inset-8 rounded-full border-2 border-red-500/70', { animation: 'auraRing 700ms ease-out 120ms infinite' }),
+          ...degs12.map((deg) => d('absolute text-3xl', { transform: `rotate(${deg}deg) translateY(clamp(-100px, -13dvh, -64px))`, animation: 'sparkFlicker 300ms ease-in-out infinite', animationDelay: `${deg}ms` }, on ? h(BattleFxRenewSpark, { color: '#fbbf24', tilt: deg % 60 ? -18 : 18 }) : '⚡')),
+          d('absolute text-7xl drop-shadow-[0_0_24px_rgba(251,191,36,1)]', { animation: 'specialThrob 500ms ease-in-out infinite' }, on ? h(BattleFxRenewGlyph, { emoji: '🔥', scale: 1.5 }) : '🔥'),
+          d('absolute inset-0 rounded-full', { animation: 'specialFlash 600ms ease-out infinite', background: 'radial-gradient(circle, rgba(255,255,255,0.4) 0%, rgba(255,255,255,0) 60%)' })]);
+        if (block === 'warnSpecial') return wrap('absolute inset-0 pointer-events-none flex items-center justify-center overflow-visible', [
+          d('absolute -inset-8 rounded-full border-4 border-fuchsia-400/80', { animation: 'specialShockwave 1400ms ease-out infinite' }),
+          d('absolute -inset-10 rounded-full', { background: 'radial-gradient(circle, rgba(217,70,239,0.6) 0%, rgba(168,85,247,0.45) 38%, rgba(251,191,36,0.3) 62%, rgba(0,0,0,0) 82%)', animation: 'specialWarnFlash 600ms ease-in-out infinite' }),
+          ...degs12.map((deg) => d('absolute text-2xl drop-shadow-[0_0_12px_rgba(217,70,239,1)]', { transform: `rotate(${deg}deg) translateY(clamp(-100px, -13dvh, -64px))`, animation: 'idleSpark 600ms ease-in-out infinite', animationDelay: `${deg * 1.5}ms` }, on ? h(BattleFxRenewSpark, { color: '#f0abfc', tilt: deg % 60 ? -18 : 18 }) : '⚡'))]);
+        if (block === 'warnNormal') return wrap('absolute inset-0 pointer-events-none flex items-center justify-center overflow-visible', [
+          d('absolute -inset-10 rounded-full', { background: 'radial-gradient(circle, rgba(239,68,68,0.45) 0%, rgba(220,38,38,0.32) 42%, rgba(0,0,0,0) 75%)', animation: 'idleAuraPulse 1100ms ease-in-out infinite' }),
+          d('absolute -inset-4 rounded-full border-2 border-red-500/90', { animation: 'idleAuraPulse 1100ms ease-in-out infinite' }),
+          ...[0, 45, 90, 135, 180, 225, 270, 315].map((deg) => d('absolute text-2xl drop-shadow-[0_0_8px_rgba(239,68,68,1)]', { transform: `rotate(${deg}deg) translateY(clamp(-96px, -12dvh, -60px))`, animation: 'idleSpark 900ms ease-in-out infinite', animationDelay: `${deg * 2}ms` }, on ? h(BattleFxRenewSpark, { color: '#fca5a5', tilt: deg % 90 ? -18 : 18 }) : '⚡')),
+          d('absolute -top-3 text-3xl drop-shadow-[0_0_12px_rgba(239,68,68,1)]', { animation: 'idleExclaim 900ms ease-in-out infinite' }, on ? h(BattleFxRenewMark) : '❗')]);
+        if (block === 'normal') return wrap('absolute inset-0 pointer-events-none flex items-center justify-center', [
+          d('absolute -top-3 -right-2 text-5xl font-black text-yellow-300 drop-shadow-[0_2px_8px_rgba(0,0,0,0.9)]', { animation: 'exclaimPop 500ms cubic-bezier(.2,1.4,.4,1) forwards' }, on ? h(BattleFxRenewMark) : '❗'),
+          d('absolute inset-0 rounded-full border-4 border-yellow-300/80', { animation: 'shockRing 500ms ease-out forwards' })]);
+        if (block === 'move') return wrap('absolute inset-0 pointer-events-none flex items-center justify-center overflow-visible', [
+          d('absolute -inset-2 rounded-full border-4 border-cyan-300/80', { animation: 'shockRing 600ms ease-out forwards' }),
+          d('absolute -inset-5 rounded-full border-2 border-sky-400/50', { animation: 'shockRing 600ms ease-out 100ms forwards' }),
+          d('absolute text-5xl drop-shadow-[0_0_14px_rgba(34,211,238,1)]', { animation: 'moveDash 700ms ease-in-out forwards' }, on ? h(BattleFxRenewGlyph, { emoji: '💨', scale: 1.6 }) : '💨'),
+          on ? null : d('absolute -top-3 text-4xl font-black text-cyan-200 drop-shadow-[0_2px_8px_rgba(0,0,0,0.9)]', { animation: 'exclaimPop 600ms cubic-bezier(.2,1.4,.4,1) forwards' }, '🏃')]);
+        if (block === 'charge') return wrap('absolute inset-0 pointer-events-none flex items-center justify-center overflow-visible', [
+          d('absolute -inset-6 rounded-full', { background: 'radial-gradient(circle, rgba(251,191,36,0.45) 0%, rgba(251,191,36,0.2) 45%, rgba(0,0,0,0) 70%)', animation: 'auraPulse 700ms ease-out infinite' }),
+          ...[0, 1, 2, 3, 4, 5, 6, 7].map((k) => d('absolute text-2xl', { '--deg': `${k * 45}deg`, animation: `chargeGather 900ms ease-in ${k * 70}ms infinite` }, on ? h(BattleFxRenewSpark, { color: '#fde68a', kind: 'dot' }) : '✨')),
+          d('absolute inset-0 rounded-full border-4 border-amber-300/80', { animation: 'auraRing 700ms ease-out infinite' })]);
+        if (block === 'moo') return h('div', { className: 'fixed inset-0 pointer-events-none flex items-center justify-center overflow-hidden', style: { zIndex: 25 } },
+          d('absolute inset-0', { background: 'radial-gradient(circle at 50% 34%, rgba(168,85,247,0.55) 0%, rgba(239,68,68,0.4) 30%, rgba(251,191,36,0.25) 48%, rgba(0,0,0,0) 70%)', animation: 'auraPulse 450ms ease-out infinite' }),
+          h('div', { className: 'absolute', style: { top: '34%', left: '50%', transform: 'translate(-50%,-50%)', width: 'min(120vw,640px)', height: 'min(120vw,640px)' } },
+            ...degs12.map((deg) => d('absolute left-1/2 top-1/2 text-5xl', { transform: `translate(-50%,-50%) rotate(${deg}deg) translateY(-42vw)`, animation: 'sparkFlicker 240ms ease-in-out infinite', animationDelay: `${deg}ms` }, on ? h(BattleFxRenewSpark, { color: '#e9d5ff', tilt: deg % 60 ? -18 : 18 }) : '⚡')),
+            d('absolute inset-0 rounded-full border-4 border-purple-300/80', { animation: 'auraRing 500ms ease-out infinite' })));
+        return null;
       };
       window.__cmpNow = () => performance.timeOrigin + performance.now();
       window.__cmpShow = (sc, phase, extra) => { window.__cmpRoot.render(window.__cmpStage(sc, phase, extra)); return window.__cmpNow(); };
@@ -271,6 +329,16 @@ async function runStage(playwright, tmp, tone, after) {
         }, sc);
         await page.waitForTimeout(sc.ms + 400);
         total = sc.ms + 400;
+      } else if (sc.type === 'common') {
+        // 音は本番と同じ(この組みの音は一新で変えていないので前と後で同じ)
+        at = await page.evaluate((s) => {
+          const t = window.__cmpShow(s, 'go');
+          if (s.block === 'special') Audio_.se.enemySpecial(); else if (s.block === 'normal') Audio_.se.enemyAttack();
+          else if (s.block === 'move') Audio_.se.enemyMove(); else if (s.block === 'charge') Audio_.se.enemyCharge(); else if (s.block === 'moo') Audio_.se.enemyAttack();
+          return t;
+        }, sc);
+        await page.waitForTimeout(sc.ms);
+        total = sc.ms;
       } else if (sc.type === 'ko') {
         // 本番(60-app の倒したとき): 撃破の演出 → 一新の砕ける音(後だけ)→ 勝ちのジングル。敵の丸枠は消える
         at = await page.evaluate(() => {
