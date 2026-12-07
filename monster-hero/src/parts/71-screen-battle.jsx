@@ -3206,8 +3206,11 @@ function BattleScreen({
               {/* ラスボス・ムー: 丸枠内は台座オーラのみ（本体は枠外に巨大表示） */}
               {!ecoBattleView&&isMooBoss(enemy?.id)&&(
                 <div className="absolute inset-0 pointer-events-none flex items-center justify-center overflow-visible" style={{zIndex:1}}>
-                  <div className="absolute -inset-8 rounded-full" style={{background:'radial-gradient(circle, rgba(168,85,247,0.45) 0%, rgba(139,0,139,0.32) 45%, rgba(0,0,0,0) 72%)', animation:'auraPulse 1500ms ease-in-out infinite'}}></div>
-                  <div className="absolute -inset-3 rounded-full border-2 border-purple-500/60" style={{animation:'idleAuraPulse 1700ms ease-in-out infinite'}}></div>
+                  {/* ★光と輪を1つの箱でゆっくり脈動させる(2本→1本・r1207-028 案1) */}
+                  <div className="absolute inset-0 flex items-center justify-center overflow-visible" style={{animation:'auraPulse 2400ms ease-in-out infinite'}}>
+                    <div className="absolute -inset-8 rounded-full" style={{background:'radial-gradient(circle, rgba(168,85,247,0.45) 0%, rgba(139,0,139,0.32) 45%, rgba(0,0,0,0) 72%)'}}></div>
+                    <div className="absolute -inset-3 rounded-full border-2 border-purple-500/60"></div>
+                  </div>
                 </div>
               )}
               {/* Move: dash effect with motion marks */}
@@ -3282,24 +3285,29 @@ function BattleScreen({
                       <div className="absolute -inset-8 rounded-full border-4 border-fuchsia-400/80" style={{animation:'specialShockwave 1400ms ease-out infinite'}}></div>
                       <div className="absolute -inset-8 rounded-full border-4 border-purple-300/70" style={{animation:'specialShockwave 1400ms ease-out 466ms infinite'}}></div>
                       <div className="absolute -inset-8 rounded-full border-4 border-amber-300/60" style={{animation:'specialShockwave 1400ms ease-out 933ms infinite'}}></div>
-                      {/* 内側の脈動オーラ */}
-                      <div className="absolute -inset-10 rounded-full" style={{background:'radial-gradient(circle, rgba(217,70,239,0.6) 0%, rgba(168,85,247,0.45) 38%, rgba(251,191,36,0.3) 62%, rgba(0,0,0,0) 82%)', animation:'specialWarnFlash 600ms ease-in-out infinite'}}></div>
-                      <div className="absolute -inset-3 rounded-full border-[3px] border-fuchsia-300" style={{animation:'specialWarnFlash 600ms ease-in-out infinite', boxShadow:'0 0 30px rgba(217,70,239,0.9), inset 0 0 30px rgba(217,70,239,0.7)'}}></div>
-                      {/* 回転する危険スパーク */}
+                      {/* 内側の脈動オーラと危険スパーク。★2枚の光と12の火花を1つの箱に入れ、箱ごと明滅させる(止まらない動きを14本→1本・r1207-028 案1) */}
+                      <div data-enemy-warn-pulse className="absolute inset-0 flex items-center justify-center overflow-visible" style={{animation:'specialWarnFlash 600ms ease-in-out infinite'}}>
+                      <div className="absolute -inset-10 rounded-full" style={{background:'radial-gradient(circle, rgba(217,70,239,0.6) 0%, rgba(168,85,247,0.45) 38%, rgba(251,191,36,0.3) 62%, rgba(0,0,0,0) 82%)'}}></div>
+                      <div className="absolute -inset-3 rounded-full border-[3px] border-fuchsia-300" style={{boxShadow:'0 0 30px rgba(217,70,239,0.9), inset 0 0 30px rgba(217,70,239,0.7)'}}></div>
                       {[0,30,60,90,120,150,180,210,240,270,300,330].map(deg=>(
-                        <div key={deg} className="absolute text-2xl drop-shadow-[0_0_12px_rgba(217,70,239,1)]" style={{transform:`rotate(${deg}deg) translateY(clamp(-100px, -13dvh, -64px))`, animation:'idleSpark 600ms ease-in-out infinite', animationDelay:`${deg*1.5}ms`}}>{renewEnemyFx?<BattleFxRenewSpark color="#f0abfc" tilt={deg%60?-18:18}/>:'⚡'}</div>
+                        <div key={deg} className="absolute text-2xl drop-shadow-[0_0_12px_rgba(217,70,239,1)]" style={{transform:`rotate(${deg}deg) translateY(clamp(-100px, -13dvh, -64px))`, opacity:deg%60?0.5:0.95}}>{renewEnemyFx?<BattleFxRenewSpark color="#f0abfc" tilt={deg%60?-18:18}/>:'⚡'}</div>
                       ))}
+                      </div>
                       {/* 必殺技バナーは敵コンテナ直下(fixed)に移動済み */}
                     </>
                   ) : (
                     <>
-                      {/* 通常技: 赤系のシンプルな警告 */}
-                      <div className="absolute -inset-10 rounded-full" style={{background:'radial-gradient(circle, rgba(239,68,68,0.45) 0%, rgba(220,38,38,0.32) 42%, rgba(0,0,0,0) 75%)', animation:'idleAuraPulse 1100ms ease-in-out infinite'}}></div>
-                      <div className="absolute -inset-4 rounded-full border-2 border-red-500/90" style={{animation:'idleAuraPulse 1100ms ease-in-out infinite'}}></div>
-                      <div className="absolute -inset-7 rounded-full border-2 border-orange-500/60" style={{animation:'idleAuraPulse 1300ms ease-in-out 120ms infinite'}}></div>
+                      {/* 通常技: 赤系のシンプルな警告。
+                          ★光・2本の輪・8つの火花を1つの箱に入れ、箱ごと脈動させる(止まらない動きを12本→1本・r1207-028 案1「敵の周りを減らす」)。
+                            プレイヤーが考えているあいだずっと出ているので、ばらばらに動かすと画面が休まらない */}
+                      <div data-enemy-warn-pulse className="absolute inset-0 flex items-center justify-center overflow-visible" style={{animation:'idleAuraPulse 1100ms ease-in-out infinite'}}>
+                      <div className="absolute -inset-10 rounded-full" style={{background:'radial-gradient(circle, rgba(239,68,68,0.45) 0%, rgba(220,38,38,0.32) 42%, rgba(0,0,0,0) 75%)'}}></div>
+                      <div className="absolute -inset-4 rounded-full border-2 border-red-500/90"></div>
+                      <div className="absolute -inset-7 rounded-full border-2 border-orange-500/60"></div>
                       {[0,45,90,135,180,225,270,315].map(deg=>(
-                        <div key={deg} className="absolute text-2xl drop-shadow-[0_0_8px_rgba(239,68,68,1)]" style={{transform:`rotate(${deg}deg) translateY(clamp(-96px, -12dvh, -60px))`, animation:'idleSpark 900ms ease-in-out infinite', animationDelay:`${deg*2}ms`}}>{renewEnemyFx?<BattleFxRenewSpark color="#fca5a5" tilt={deg%90?-18:18}/>:'⚡'}</div>
+                        <div key={deg} className="absolute text-2xl drop-shadow-[0_0_8px_rgba(239,68,68,1)]" style={{transform:`rotate(${deg}deg) translateY(clamp(-96px, -12dvh, -60px))`, opacity:deg%90?0.45:0.9}}>{renewEnemyFx?<BattleFxRenewSpark color="#fca5a5" tilt={deg%90?-18:18}/>:'⚡'}</div>
                       ))}
+                      </div>
                       <div className="absolute -top-3 text-3xl drop-shadow-[0_0_12px_rgba(239,68,68,1)]" style={{animation:'idleExclaim 900ms ease-in-out infinite'}}>{renewEnemyFx?<BattleFxRenewMark/>:'❗'}</div>
                     </>
                   )}
