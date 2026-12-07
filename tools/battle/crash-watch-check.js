@@ -1,0 +1,100 @@
+#!/usr/bin/env node
+// 落ちたときの記録(24-crash-watch.jsx・r1207-028)を実際のブラウザで確かめる。
+//   ① 前回が「開いている」のまま残っていたら(=前に出たまま終わった)、HOME で一度だけ知らせる(レイドバトルの戦いの途中と出る)
+//   ② 閉じたら記録に「知らせた」の印が付き、読み込み直しても二度は出ない(記録そのものは残す)
+//   ③ 前回がふつうに離れた(open:false)なら知らせない
+//   ④ 保存値が壊れていても(JSON でない・形が違う)画面は落ちず、知らせも出ない
+//   ⑤ 既存のキーを書き換えない(このしくみが書くのは mh_crash_watch_v1・mh_crash_log_v1 だけ)
+//   node tools/battle/crash-watch-check.js   最後の行に OK/NG
+'use strict';
+const http = require('http'), path = require('path'), fs = require('fs');
+const ROOT = path.resolve(__dirname, '..', '..');
+const PORT = 8945;
+const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json', '.css': 'text/css', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.svg': 'image/svg+xml', '.mp3': 'audio/mpeg' };
+const serve = () => new Promise((r) => { const s = http.createServer((req, res) => {
+  const f = path.join(ROOT, decodeURIComponent(req.url.split('?')[0]));
+  if (!f.startsWith(ROOT) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { res.writeHead(404); res.end(); return; }
+  res.writeHead(200, { 'Content-Type': TYPES[path.extname(f)] || 'application/octet-stream' }); fs.createReadStream(f).pipe(res); }); s.listen(PORT, () => r(s)); });
+
+let ng = 0;
+const ok = (cond, msg) => { console.log(`${cond ? 'OK' : 'NG'}: ${msg}`); if (!cond) ng++; };
+
+(async () => {
+  let chromium;
+  try { ({ chromium } = require('playwright')); } catch (e) { console.log('SKIP: playwright が無い'); process.exit(0); }
+  const server = await serve();
+  const browser = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium' });
+  // seed: 最初の読み込みのときだけ入れる保存値(mh_crash_watch_v1 の中身。null なら入れない・文字列ならそのまま)
+  const boot = async (seed) => {
+    const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1, isMobile: true, hasTouch: true });
+    const page = await ctx.newPage();
+    const errors = [];
+    page.on('pageerror', (e) => errors.push(String(e)));
+    await page.addInitScript((seed) => {
+      if (sessionStorage.getItem('__seeded')) return;
+      sessionStorage.setItem('__seeded', '1');
+      const put = (k, v) => localStorage.setItem(k, JSON.stringify(v));
+      put('mh_breeder_name', '検査ブリーダー'); put('mh_breeder_icon', '🐣'); put('mh_onboarded', true); put('mh_tutorial_seen_v1', true);
+      put('mh_battle_tutorial_seen_v1', true); put('mh_battle_tutorial_guide_shown_v1', true);
+      put('mh_inherited_unique_level_compensation_v1', true); put('mh_inherited_unique_level_compensation_pending_v1', false);
+      localStorage.setItem('mh_crash_check_marker', 'keep');
+      if (seed != null) localStorage.setItem('mh_crash_watch_v1', typeof seed === 'string' ? seed : JSON.stringify(seed));
+      window.__mhSupabaseStubbed = true;
+    }, seed);
+    await page.route('**/functions/v1/**', (route) => route.fulfill({ status: 503, contentType: 'application/json', body: '{}' }));
+    await page.route('**/rest/v1/**', (route) => route.fulfill({ status: route.request().method() === 'POST' ? 201 : 200, contentType: 'application/json', body: '[]' }));
+    const toHome = async () => {
+      await page.goto(`http://localhost:${PORT}/monster-hero/index.html`, { waitUntil: 'domcontentloaded' });
+      await page.getByRole('button', { name: 'TAP TO START' }).click({ timeout: 60000 });
+      await page.getByRole('button', { name: 'トップ画面へ進む' }).click({ timeout: 30000 });
+      await page.getByRole('button', { name: 'モンヒロバトル' }).first().waitFor({ timeout: 30000 });
+      await page.waitForTimeout(2500);
+    };
+    return { ctx, page, errors, toHome };
+  };
+  const now = Date.now();
+  try {
+    // ①②
+    {
+      const { ctx, page, errors, toHome } = await boot({ v: 1, open: true, screen: 'BATTLE', mode: 'raidJackA', since: now - 9 * 60000, beat: now - 60000, mem: 412 });
+      await toHome();
+      const n = page.locator('[data-crash-notice]');
+      ok(await n.count() === 1, '① 前回が開いたまま終わっていたら、HOME で知らせが出る');
+      const text = (await n.textContent().catch(() => '')) || '';
+      ok(/レイドバトルの戦いの途中/.test(text), `① 知らせにどの画面の途中だったかが出る(${text.slice(0, 40)}…)`);
+      ok(/約9分/.test(text) && /412MB/.test(text), '① 遊んでいた時間とメモリが出る');
+      const log = await page.evaluate(() => JSON.parse(localStorage.getItem('mh_crash_log_v1') || '[]'));
+      ok(Array.isArray(log) && log.length === 1 && log[0].screen === 'BATTLE' && log[0].seen === false, '① 記録(mh_crash_log_v1)に1件足し、まだ知らせていない印');
+      await page.locator('[data-crash-notice-close]').click();
+      await page.waitForTimeout(300);
+      const log2 = await page.evaluate(() => JSON.parse(localStorage.getItem('mh_crash_log_v1') || '[]'));
+      ok(log2.length === 1 && log2[0].seen === true, '② 閉じたら「知らせた」の印が付き、記録は残る');
+      await toHome();   // ふつうに読み込み直す(前の回は pagehide で閉じた扱い)
+      ok(await page.locator('[data-crash-notice]').count() === 0, '② 読み込み直しても二度は出ない');
+      const log3 = await page.evaluate(() => JSON.parse(localStorage.getItem('mh_crash_log_v1') || '[]'));
+      ok(log3.length === 1, '② ふつうに読み込み直した回は記録に足さない');
+      const watch = await page.evaluate(() => JSON.parse(localStorage.getItem('mh_crash_watch_v1') || 'null'));
+      ok(watch && watch.open === true && watch.screen === 'HOME', '前に出ている間は「開いている」と今の画面(HOME)を書いている');
+      ok(await page.evaluate(() => localStorage.getItem('mh_crash_check_marker')) === 'keep', '⑤ ほかのキーは書き換えない');
+      ok(!errors.length, `①② 実行時エラーなし${errors.length ? `(${errors[0].slice(0, 120)})` : ''}`);
+      await ctx.close();
+    }
+    // ③
+    {
+      const { ctx, page, errors, toHome } = await boot({ v: 1, open: false, screen: 'BATTLE', mode: 'raidJackA', since: now - 600000, beat: now - 60000 });
+      await toHome();
+      ok(await page.locator('[data-crash-notice]').count() === 0, '③ 前回ふつうに離れていたら知らせない');
+      ok(!errors.length, '③ 実行時エラーなし');
+      await ctx.close();
+    }
+    // ④
+    for (const bad of ['{こわれた', '"文字"', JSON.stringify({ open: true, beat: 'x' }), JSON.stringify([1, 2])]) {
+      const { ctx, page, errors, toHome } = await boot(bad);
+      await toHome();
+      ok(await page.locator('[data-crash-notice]').count() === 0 && !errors.length, `④ 壊れた保存値(${bad.slice(0, 20)})でも落ちず、知らせも出ない`);
+      await ctx.close();
+    }
+  } finally { await browser.close(); server.close(); }
+  console.log(ng ? `${ng}件のNGがあります` : 'すべてOK');
+  process.exit(ng ? 1 : 0);
+})();
