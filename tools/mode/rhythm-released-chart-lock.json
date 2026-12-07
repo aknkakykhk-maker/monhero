@@ -521,6 +521,11 @@
   "sweet_trap_short/hard": "e1cb64abf6401f72",
   "sweet_trap_short/expert": "64022c7d9304abca",
   "sweet_trap_short/master": "8d6227e406095000",
+  "neji_wa_ippon/easy": "b172d707e4f016d9",
+  "neji_wa_ippon/normal": "750cbf404e3467a1",
+  "neji_wa_ippon/hard": "93ca5998221e1f40",
+  "neji_wa_ippon/expert": "119e2039bda4c81c",
+  "neji_wa_ippon/master": "96299539ea6e63af",
   "zenbu_hissatsuwaza/easy": "07f646677627ba53",
   "zenbu_hissatsuwaza/normal": "1d1fcd2a2e216f28",
   "zenbu_hissatsuwaza/hard": "1a984063bd072fb0",
@@ -640,6 +645,7 @@
   "coconatsu/hell": "ef4af8f23c93b73b",
   "sweet_trap/hell": "15229cce23529014",
   "sweet_trap_short/hell": "2a2d8160be958509",
+  "neji_wa_ippon/hell": "9653bc594203b536",
   "zenbu_hissatsuwaza/hell": "52af5d2cacf4545f",
   "megalovania_sans/hell": "b54acba215aae1da",
   "megalovania_smash/hell": "2ba3b2a5cd05b394"
@@ -1577,6 +1583,18 @@
     "sweet_trap_short/master",
     "sweet_trap/hell",
     "sweet_trap_short/hell"
+   ]
+  },
+  {
+   "at": "2026-12-07 13:16",
+   "reason": "新曲 ネジは1本 を公開 台帳「r1207-007 ビート部(新曲 ネジは1本」",
+   "changed": [
+    "neji_wa_ippon/easy",
+    "neji_wa_ippon/normal",
+    "neji_wa_ippon/hard",
+    "neji_wa_ippon/expert",
+    "neji_wa_ippon/master",
+    "neji_wa_ippon/hell"
    ]
   }
  ]

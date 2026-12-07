@@ -768,6 +768,9 @@ const BEYOND_SAME_SKY_STORY_ID = 'beyond_same_sky_story';
 // 「同じ空の先へ」(下の id)を見たあとに流す(社長「全部おすすめで」①)。同じ日に出るお話の id なので、ここでは文字で持つ
 const DESERT_CROWN_STORY_ID = 'desert_crown_story';
 const DESERT_CROWN_AFTER_STORY_ID = 'beyond_same_sky_story';
+// イッサ博士の歌のお話「自動アンコール発表会 ～ネジは1本～」(2026-12-07 社長 r1207-007)。新曲「ネジは1本」と一緒に出る。id は data/assistants.js の EVENT_REPLAYS と同じ。
+// 見たかは、ほかのイベントのお話と同じく mh_rhythm_event_story_v1 の id の並びに足す(新しいキーは作らない)
+const NEJI_WA_IPPON_STORY_ID = 'neji_wa_ippon_story';
 const RHYTHM_GRAND_OPEN_STORY_ID = 'rhythm_grand_open';
 // ソラシドの加入のお話を見終えたら、沖縄のおみやげとして 10,000ビートPをギフトで1回だけ届ける(2026-10-27 社長)。
 // ★届けたかは新しいキー mh_sorashido_gift_v1 に持つ(ギフトの一覧は古いものから消えるので、それだけでは二重を防げない・CLAUDE.md ⑦)。
