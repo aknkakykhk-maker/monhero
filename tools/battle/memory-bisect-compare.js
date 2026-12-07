@@ -4,7 +4,7 @@
 //   手順: 起動 → HOME(しばらく置く) → レイドのデバッグ画面からジャックと AUTO で数戦 → HOME → モンヒロビートを1曲(途中でやめる) → HOME
 //   ジャックの戦い(data-raid-fight-start)はクリスマスより前から同じ形であるので、前と後で同じ戦いを比べられる。
 //   測る物: JS の山(GC 後)・cc/image(絵)・partition_alloc(音など)・Renderer の RSS・DOM の数・イベントの監視の数
-//   node tools/battle/memory-bisect-compare.js --rev <コミット>[,<コミット>...] [--cpu 4] [--fights 2] [--fight-secs 150] [--beat-secs 60] [--repeat 1] [--json <出力>]
+//   node tools/battle/memory-bisect-compare.js --rev <コミット>[,<コミット>...] [--cpu 4] [--fights 2] [--fight-secs 150] [--beat-secs 60] [--repeat 1] [--json <出力>] [--home-only]
 //   --rev . は今の作業ツリー。合格・不合格の検査ではなく、数字を出す道具。通信は全部差し替える(本物へ書かない)
 'use strict';
 const http = require('http'), path = require('path'), fs = require('fs');
@@ -151,6 +151,7 @@ const runOnce = async (playwright, rev) => {
   await page.waitForTimeout(20000);
   const homeB = await mark('HOME 20秒置く');
   homeB.busy = busyOf(homeA, homeB);
+  if (args.includes('--home-only')) { await browser.close(); return { rev, rows, notes, errors: [...new Set(errors)].slice(0, 3) }; }
 
   // バトル: レイドのデバッグ画面からジャックと戦う(AUTO)
   try {
@@ -187,6 +188,12 @@ const runOnce = async (playwright, rev) => {
         if (!done) notes.push(`${f}戦目は降参できなかった`);
       }
       await mark(`${f}戦目の結果`);
+      if (args.includes('--release-test')) {
+        // 試し: 戦いの終わりに、画面の絵(<img> と背景の絵)を外してから戻る。HOME の絵のメモリが減るかを見る
+        await page.evaluate(() => { for (const im of document.querySelectorAll('img')) { if (!im.closest('[data-raid-jack-result]')) { im.removeAttribute('srcset'); im.src = 'data:image/gif;base64,R0lGODlhAQABAAAAACw='; } } for (const el of document.querySelectorAll('[style*="url("]')) el.style.backgroundImage = 'none'; }).catch(() => {});
+        await page.waitForTimeout(1500);
+        await mark(`${f}戦目の結果(絵を外した)`);
+      }
       if (args.includes('--images') && f === 1) notes.push(`1戦目までに読んだ絵: ${JSON.stringify(await imageList(page), null, 1)}`);
       const back = page.locator('[data-raid-jack-result] button').filter({ hasText: /戻る|HOME|閉じる/ }).first();
       if (await back.isVisible().catch(() => false)) { await back.dispatchEvent('click').catch(() => {}); await page.waitForTimeout(1500); }

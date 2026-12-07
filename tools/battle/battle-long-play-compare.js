@@ -163,6 +163,9 @@ const runOnce = async (playwright, mode) => {
     await page.locator('[data-battle-controls]').waitFor({ timeout: 60000 });
     await page.waitForTimeout(1500);
     if (mode === 'auto') await page.locator('[data-battle-auto-button]').first().dispatchEvent('click').catch(() => {});
+    // 試し: 止まらないアニメーションを止める(--pause-anims all)・名前で選んで止める(--pause-anims mhShine,pulse)
+    const pz = opt('--pause-anims', '');
+    if (pz) await page.evaluate((names) => { const pick = names === 'all' ? null : new Set(names.split(',')); const go = () => { for (const a of document.getAnimations()) { const t = a.effect && a.effect.getTiming ? a.effect.getTiming() : {}; if (t.iterations === Infinity && (!pick || pick.has(a.animationName))) a.pause(); } }; go(); window.__pzT = setInterval(go, 1000); }, pz).catch(() => {});
   };
   const cdp = await ctx.newCDPSession(page);
   await cdp.send('Performance.enable');
