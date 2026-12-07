@@ -119,6 +119,8 @@ const SONGS={sheriruth:{marker:'sheriruth-v3',zero:711.6-2594.75,beat:324.342,le
   //   原曲の譜面の 0〜109.367秒を写し、モンスターの枠だけ4個にそろえた。sweet_trap_short を --write で作り直すと原曲とずれるので、作り直すときは原曲から写し直す
   sweet_trap:{marker:'sweet-trap-v3',zero:2072.6,beat:352.9412,levelRe:/const sweetTrapHellChart=mhChart\((\d+),/,source:'audio',variant:1,crosses:'auto',crossUpper:'mover',crossDepth:-1,precision:true},
   sweet_trap_short:{marker:'sweet-trap-short-v3',zero:2072.6,beat:352.9412,levelRe:/const sweetTrapShortHellChart=mhChart\((\d+),/,source:'audio',variant:0,crosses:'auto',crossUpper:'mover',crossDepth:-1,precision:true},
+  // ネジは1本(2026-12-07・イッサ博士の新曲)
+  neji_wa_ippon:{marker:'neji-wa-ippon-v3',zero:1477.5,beat:403.495,levelRe:/const nejiWaIpponHellChart=mhChart\((\d+),/,source:'audio',variant:2,crosses:'auto',crossUpper:'mover',crossDepth:-1,precision:true},
   megalovania_sans:{marker:'megalovania-sans-v3',zero:200.5,beat:250,levelRe:/const megalovaniaSansHellChart=mhChart\((\d+),/,source:'audio',variant:0,crosses:'auto',crossUpper:'mover',crossDepth:-1,precision:true},
   megalovania_smash:{marker:'megalovania-smash-v3',zero:761,beat:375,levelRe:/const megalovaniaSmashHellChart=mhChart\((\d+),/,source:'audio',variant:0,crosses:'auto',crossUpper:'mover',crossDepth:-1,precision:true},
   evans:{marker:'evans-v3',zero:2135,beat:324.3682,levelRe:/const evansHellChart=mhChart\((\d+),/,source:'audio',variant:3,crosses:'auto',crossUpper:'mover',crossDepth:-1},
