@@ -35,10 +35,11 @@
 // 迷ったら「公開初日に遊ぶ人がこれを読んで意味が分かるか」で決める。
 const CHANGELOG = [
   {
-    date: "2026-12-07 21:56", seenAliases:['update-rtn2kb','update-a5j486','update-1x2yb60','update-1lale7a','update-1tftf6e'], type:'update', group:'battle', title:'バトルの技の演出と音を新しくし、画面を見やすく軽くしました', idTitle:'バトルの技の演出と音を新しくし、画面を見やすくしました', status:'new', helpId:'tactics-battle',
+    date: "2026-12-07 23:15", seenAliases:['update-rtn2kb','update-a5j486','update-1x2yb60','update-1lale7a','update-1tftf6e','update-vbnrdl'], type:'update', group:'battle', title:'バトルの技の演出と音を新しくし、画面を見やすく軽くしました', idTitle:'バトルの技の演出と音を新しくし、画面を見やすくしました', status:'new', helpId:'tactics-battle',
     items:[
       '■画面を軽く',
       'タクティクスバトルで、カードを置ける枠の光り方を、流れる光の筋と足元の輪だけにまとめました。考えているあいだもスマホが熱くなりにくくなります。',
+      '敵が技を撃ってくる前の光と火花を、ひとまとまりで脈打つ動きにしました。黒いサンタのまわりの黒い気とHPバーの光も控えめにし、待っているあいだの画面が軽くなります。',
       '■技の演出と音',
       'すべての技で、当たったときの光とはじけ方を、打撃・炎・雷・魔法・斬撃・闇・氷・水・草・光の属性ごとの形にし、音も新しくしました。',
       '必殺技は、溜めのあいだに力が集まり、当たる瞬間は画面全体ではなく敵のまわりがその技の色で光ります。',
