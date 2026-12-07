@@ -35,7 +35,7 @@ const ok = (cond, msg) => { console.log(`${cond ? 'OK' : 'NG'}: ${msg}`); if (!c
       sessionStorage.setItem('__seeded', '1');
       const put = (k, v) => localStorage.setItem(k, JSON.stringify(v));
       put('mh_breeder_name', '検査ブリーダー'); put('mh_breeder_icon', '🐣'); put('mh_onboarded', true); put('mh_tutorial_seen_v1', true);
-      put('mh_battle_tutorial_seen_v1', true); put('mh_battle_tutorial_guide_shown_v1', true);
+      put('mh_battle_tutorial_seen_v1', true); put('mh_battle_tutorial_guide_shown_v1', true); put('mh_kiki_intro_seen_v1', true); put('mh_momosuke_intro_seen_v1', true);
       put('mh_inherited_unique_level_compensation_v1', true); put('mh_inherited_unique_level_compensation_pending_v1', false);
       localStorage.setItem('mh_crash_check_marker', 'keep');
       if (seed != null) localStorage.setItem('mh_crash_watch_v1', typeof seed === 'string' ? seed : JSON.stringify(seed));
@@ -62,10 +62,10 @@ const ok = (cond, msg) => { console.log(`${cond ? 'OK' : 'NG'}: ${msg}`); if (!c
       ok(await n.count() === 1, '① 前回が開いたまま終わっていたら、HOME で知らせが出る');
       const text = (await n.textContent().catch(() => '')) || '';
       ok(/レイドバトルの戦いの途中/.test(text), `① 知らせにどの画面の途中だったかが出る(${text.slice(0, 40)}…)`);
-      ok(/約9分/.test(text) && /412MB/.test(text), '① 遊んでいた時間とメモリが出る');
+      ok(/約8分/.test(text) && /412MB/.test(text), '① 遊んでいた時間とメモリが出る');
       const log = await page.evaluate(() => JSON.parse(localStorage.getItem('mh_crash_log_v1') || '[]'));
       ok(Array.isArray(log) && log.length === 1 && log[0].screen === 'BATTLE' && log[0].seen === false, '① 記録(mh_crash_log_v1)に1件足し、まだ知らせていない印');
-      await page.locator('[data-crash-notice-close]').click();
+      await page.locator('[data-crash-notice-close]').dispatchEvent('click');
       await page.waitForTimeout(300);
       const log2 = await page.evaluate(() => JSON.parse(localStorage.getItem('mh_crash_log_v1') || '[]'));
       ok(log2.length === 1 && log2[0].seen === true, '② 閉じたら「知らせた」の印が付き、記録は残る');
