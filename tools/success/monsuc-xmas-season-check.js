@@ -75,6 +75,67 @@ for (const iso of ['2026-10-31T12:00:00+09:00', '2026-12-25T12:00:00+09:00', '20
   ok(withDate(iso, () => JSON.stringify(play('xmas-date-0').log)) === base, `現実の日付 ${iso} で季節の行事の出方・結果が変わった`);
 }
 
+// ---- ⑦ 決まった月に「遊ぶ」と起きる出来事(r1207-046 追記2・12通り) ----
+//   どのターンも遊ぶ育成で、2・7・10・12月(ジュニア・ミドル・プロ)にその年の出来事が1回ずつ出る。デビュー・最後の期・ほかの月では出ない。練習したターンには出ない
+const PKEY = EV.PLAY_DAY_KEY || {};
+ok(JSON.stringify(Object.keys(PKEY).map(Number)) === JSON.stringify([2, 7, 10, 12]), `決まった月が 2・7・10・12月でない: ${Object.keys(PKEY).join(',')}`);
+const playRun = (id, how) => {
+  let s = SUC.newRun({ id, species: SUC.speciesList[id.length % SUC.speciesList.length], aid: SUC.AIDS[id.length % SUC.AIDS.length] });
+  const got = []; let g = 0; const gain = [];
+  while (!s.over && g++ < 200) {
+    if (s.battle) { const r = SUC.settle(s, [true]); s = r.state; const c = EV.open(s, 'cup', { won: r.out.won, kind: s.battle ? s.battle.kind : 'x' }); s = c.state; if (c.out.ev) s = EV.pick(s, c.out.ev.watch ? null : c.out.ev.choices[0].c).state; continue; }
+    const st = EV.open(s, 'start'); s = st.state; if (st.out.ev) s = EV.pick(s, st.out.ev.watch ? null : (st.out.ev.choices.find(c => c.ok) || st.out.ev.choices[0]).c).state;
+    const v = SUC.peek(s);
+    const kind = how(s);
+    const a = v.can.includes('cond') ? { kind: 'cond' } : v.can.includes('retry') ? { kind: 'retry' } : kind === 'play' ? { kind: 'play' } : { kind: 'train', stat: SUC.KEYS[s.turn % 6] };
+    s = SUC.act(s, a).state;
+    if (s.last && s.last.kind === 'train') s = SUC.react(s, 'praise').state;
+    if (s.last && (s.last.kind === 'train' || s.last.kind === 'play')) {
+      const o = EV.open(s, 'after'); s = o.state;
+      if (o.out.ev) {
+        const e = o.out.ev; const sum0 = Object.values(s.stats).reduce((x, y) => x + y, 0);
+        const c = e.watch ? null : e.choices[(s.turn + id.length) % e.choices.length].c;
+        const p = EV.pick(s, c); s = p.state;
+        got.push({ id: e.id, turn: s.turn, kind: s.last && s.last.kind, period: SUC.periodOf(s.turn).key, c });
+        if (/^ev\.season\.p[a-z]{3}\d$/.test(e.id)) gain.push({ id: e.id, c, up: Object.values(s.stats).reduce((x, y) => x + y, 0) - sum0 });
+      }
+    }
+    s = SUC.endTurn(s).state;
+  }
+  return { got, gain };
+};
+const moOf = (t) => { const p = SUC.periodOf(t); return p.key === 'debut' ? 7 + p.at : p.at; }; // 芯の monthOf と同じ(デビューは8〜12月)
+const isP = (id) => /^ev\.season\.p[a-z]{3}\d$/.test(id);
+const allP = new Set(); let pRuns = 0;
+for (let i = 0; i < 16; i++) {
+  const id = `playday-${i}`;
+  const { got, gain } = playRun(id, () => 'play');
+  const ps = got.filter(x => isP(x.id)); ps.forEach(x => allP.add(x.id)); pRuns += 1;
+  ok(ps.every(x => x.kind === 'play'), `${id}: 遊ばなかったターンに決まった月の出来事が出た`);
+  ok(ps.every(x => ['junior', 'middle', 'pro'].includes(x.period)), `${id}: デビュー・最後の期に決まった月の出来事が出た`);
+  ok(new Set(ps.map(x => x.id)).size === ps.length, `${id}: 同じ育成で同じ決まった月の出来事が2回出た`);
+  for (const x of ps) {
+    const y = { junior: 1, middle: 2, pro: 3 }[x.period]; const mo = moOf(x.turn);
+    ok(Number(Object.keys(PKEY).find(m => PKEY[m] === x.id.slice(10, 14))) === mo, `${id}: ${x.id} が ${mo}月に出た`);
+    ok(x.id.endsWith(String(y)), `${id}: ${x.id} が ${x.period}(${y}年目)に出た`);
+  }
+  ok(ps.length >= 10, `${id}: 毎ターン遊んだのに、決まった月の出来事が少ない(${ps.length}/12)`);
+  for (const gx of gain) ok(gx.up > 0, `${id}: ${gx.id} の選択肢 ${gx.c} で能力が上がらない(遊んでも損しない、にならない)`);
+  const tr = playRun(`${id}-t`, () => 'train').got.filter(x => isP(x.id));
+  ok(tr.length === 0, `${id}: 練習だけの育成で決まった月の出来事が出た(${tr.map(x => x.id).join(',')})`);
+}
+ok(allP.size === 12, `12通りが全部は出ない: ${allP.size}/12`);
+// 遊んだ月が決まった月でないときは出ない(1月・3月などだけ遊ぶ)
+{ const { got } = playRun('playday-off', (s) => ([2, 7, 10, 12].includes(moOf(s.turn)) ? 'train' : 'play')); const bad = got.filter(x => isP(x.id)); ok(bad.length === 0, `決まった月でない月に遊んだのに出た: ${bad.map(x => `${x.id}@${x.turn}`).join(',')}`); }
+// 選択肢ごとの効果: どれも能力が上がる(練習1回ぶん前後)
+for (const k of Object.values(PKEY)) for (const y of [1, 2, 3]) {
+  const e = EV.BY_ID[`ev.season.${k}${y}`]; ok(!!e, `ev.season.${k}${y} が表に無い`); if (!e) continue;
+  for (const c of ['a', 'b']) ok(e.ch[c] && e.ch[c].fx.some(f => f[0] === 'st' && f[2] > 0), `ev.season.${k}${y} ${c}: 能力が上がらない`);
+}
+// 現実の日付を変えても同じ
+const pBase = JSON.stringify(playRun('playday-date', () => 'play').got);
+for (const iso of ['2027-02-14T12:00:00+09:00', '2027-07-07T12:00:00+09:00']) ok(withDate(iso, () => JSON.stringify(playRun('playday-date', () => 'play').got)) === pBase, `現実の日付 ${iso} で決まった月の出来事が変わった`);
+
 // ---- ③ 効き目の大きさ(同じ年のハロウィンと同じ) ----
 const fxOf = (id) => JSON.stringify(EV.BY_ID[id] && EV.BY_ID[id].ch);
 ok(fxOf('ev.season.xmas1') === fxOf('ev.season.oct1'), 'クリスマス1(飾りつけ)の効き目がハロウィンの仮装と違う');
@@ -155,11 +216,11 @@ E.load(E.ASSTS).then(() => {
   for (const f of fs.readdirSync(SCRIPT_DIR).filter(x => x.endsWith('.js') && x !== 'heads.js')) {
     const list = Object.values(require(path.join(SCRIPT_DIR, f))).find(Array.isArray) || [];
     for (const r of list) {
-      const m = /^ev\.season\.(oct|xmas)\d/.exec(r.id || ''); if (!m || !ASSTS.includes(r.who)) continue;
-      const has = (m[1] === 'xmas' ? santaHas : hallHas).includes(r.who);
-      if (!has && CLOTHES.test(r.t) && !/\{mon\}|どっち|どちら/.test(r.t)) errors.push(`${r.id}: ${r.who} は${m[1] === 'xmas' ? 'サンタ服' : 'ハロウィンの衣装'}の絵が無いのに、服装の台詞「${r.t}」`);
+      const m = /^ev\.season\.(oct|xmas|p[a-z]{3})\d/.exec(r.id || ''); if (!m || !ASSTS.includes(r.who)) continue;
+      const has = m[1] === 'xmas' ? santaHas.includes(r.who) : m[1] === 'oct' ? hallHas.includes(r.who) : false; // 決まった月の遊びの出来事は、だれもいつもの絵
+      if (!has && CLOTHES.test(r.t) && !/\{mon\}|どっち|どちら/.test(r.t)) errors.push(`${r.id}: ${r.who} は${m[1] === 'xmas' ? 'サンタ服' : m[1] === 'oct' ? 'ハロウィンの衣装' : '衣装'}の絵で出ないのに、服装の台詞「${r.t}」`);
     }
   }
   if (errors.length) { console.error(`NG monsuc-xmas-season-check: ${errors.length}件`); errors.slice(0, 12).forEach(e => console.error(`  - ${e}`)); process.exit(1); }
-  console.log(`OK monsuc-xmas-season-check: 12月はクリスマスか年の瀬の1つ(クリスマス ${xmasN}/${yearsN} 年)・現実の日付で変わらない・効き目はハロウィンと同じ・助手共通の来る子と呼び方 8×7組・衣装の表(サンタ ${santaHas.join('・')} / ハロウィン ${hallHas.join('・')})と出し方・台詞が合う`);
+  console.log(`OK monsuc-xmas-season-check: 12月はクリスマスか年の瀬の1つ(クリスマス ${xmasN}/${yearsN} 年)・現実の日付で変わらない・効き目はハロウィンと同じ・助手共通の来る子と呼び方 8×7組・決まった月の遊び 12通り(${allP.size})・衣装の表(サンタ ${santaHas.join('・')} / ハロウィン ${hallHas.join('・')})と出し方・台詞が合う`);
 });

@@ -131,6 +131,7 @@ const msxOmaPlay = (SUC, s0, o) => {
     if (a.kind === 'train' && x.out && x.out.result === 'great') scenes.push({ k: 'great', turn: s.turn, stat: a.stat });
     if (a.kind === 'retry') { const y = SUC.endTurn(s); if (!y || !y.state) break; s = y.state; continue; }
     noteTechs();
+    if (s.last && s.last.kind === 'play') ev('after'); // 決まった月に遊んだあとの出来事(r1207-046)
     if (s.last && (s.last.kind === 'train' || s.last.kind === 'shugyo')) {
       const need = typeof SUC.reactOf === 'function' ? SUC.reactOf(s) : true;
       const y = SUC.react(s, need ? 'praise' : null); if (ok(y)) s = y.state;

@@ -815,7 +815,7 @@ function MsxPlay({ run, setRun, onPause, onQuit, callNameOf, bondLvOf, debug, on
   const afterAct = (r0) => {
     // あつの弟子のイベント(r1205-043・56-monsuc-disciple.jsx)。選ぶまでここに来る。選ばずに進めたときは芯の endTurn が おまかせで決める
     if (r0.s && r0.s.dsEv && typeof MsxDscEvent === 'function' && typeof SUC.dscChoose === 'function') { setRun({ ...r0, phase: 'dsev' }); return; }
-    if (SUC.events && r0.s.last && r0.s.last.kind === 'train') {
+    if (SUC.events && r0.s.last && (r0.s.last.kind === 'train' || r0.s.last.kind === 'play')) { // 遊んだあとは、決まった月の出来事だけ(r1207-046)
       const o = SUC.events.open(r0.s, 'after');
       if (o.out && o.out.ev) { setRun({ ...r0, s: o.state, phase: 'event', out: { ev: o.out.ev, slot: 'after' } }); return; }
       r0 = { ...r0, s: o.state };
