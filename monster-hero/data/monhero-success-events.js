@@ -68,6 +68,8 @@
   const XMAS_RATE = 0.5;
   // ほかの助手が顔を出す「助手共通」の出来事(3度目のクリスマス・ハロウィン)。だれが来るかは画面が決める(56-monhero-success-main.jsx の msxEvGuests)
   const PARTY_IDS = Object.freeze(['ev.season.xmas3', 'ev.season.oct3']);
+  // 決まった月に遊ぶと起きる出来事の月(id は ev.season.<キー><何年目>)
+  const PLAY_DAY_KEY = Object.freeze({ 2: 'pfeb', 7: 'pjul', 10: 'poct', 12: 'pdec' });
   const SEASON_PER_YEAR = 2; // 1年に2つ(EVENTS §0・§5 の「約15回」に収めるため。§5 の表の3つより1つ少ない)。どの2つかは育成ごとに決まった乱数で選ぶ(くり返し遊んでも同じにならない)
 
   // ---- 出来事の表 ----
@@ -158,6 +160,21 @@
     { id: 'ev.season.xmas1', kind: 'season', slot: 'fixed', ch: { a: { fx: [['pop', 6]] }, b: { fx: [['pop', 3], ['loy', 3]] } } },
     { id: 'ev.season.xmas2', kind: 'season', slot: 'fixed', ch: { a: { fx: [['fame', 800], ['hp', -10]] }, b: { fx: [['fame', 320]] } } },
     { id: 'ev.season.xmas3', kind: 'season', slot: 'fixed', ch: { fx: [['buff', 'gokigen']] } },
+    // 決まった月に「遊ぶ」と起きる出来事(r1207-046 追記2・社長「サクセス中の決まった日」「遊びをしてもそんしないようなやつ」「イベントごとに変えたい。選択肢もほしい」「毎年内容が違う」)。
+    //   2月 バレンタイン・7月 七夕・10月 ハロウィン・12月 クリスマス × 1〜3年目(ジュニア・ミドル・プロ)。その月のターンに遊んだあとに必ず出る(playDue)。デビュー・最後の期では出ない。
+    //   どの選択肢も、遊ぶのふだんの効果(体力・ストレス・甘え度)に足して能力が上がる(練習1回ぶん前後)
+    { id: 'ev.season.pfeb1', kind: 'season', slot: 'fixed', ch: { a: { fx: [['st', 'wise', M], ['st', 'hit', M]] }, b: { fx: [['st', 'pow', M], ['st', 'tough', M]] } } },
+    { id: 'ev.season.pfeb2', kind: 'season', slot: 'fixed', ch: { a: { fx: [['st', 'all', S], ['bond', 'team', 5]] }, b: { fx: [['st', 'all', S], ['pop', 3]] } } },
+    { id: 'ev.season.pfeb3', kind: 'season', slot: 'fixed', ch: { a: { fx: [['st', 'main', L], ['loy', 3]] }, b: { fx: [['st', 'all', S], ['buff', 'gokigen']] } } },
+    { id: 'ev.season.pjul1', kind: 'season', slot: 'fixed', ch: { a: { fx: [['st', 'pow', L]] }, b: { fx: [['st', 'wise', L]] } } },
+    { id: 'ev.season.pjul2', kind: 'season', slot: 'fixed', ch: { a: { fx: [['st', 'hit', M], ['st', 'eva', M]] }, b: { fx: [['st', 'main', L]] } } },
+    { id: 'ev.season.pjul3', kind: 'season', slot: 'fixed', ch: { a: { fx: [['st', 'all', S], ['buff', 'yaruki']] }, b: { fx: [['st', 'all', S], ['str', -10]] } } },
+    { id: 'ev.season.poct1', kind: 'season', slot: 'fixed', ch: { a: { fx: [['st', 'pow', M], ['st', 'tough', M]] }, b: { fx: [['st', 'hit', M], ['st', 'wise', M]] } } },
+    { id: 'ev.season.poct2', kind: 'season', slot: 'fixed', ch: { a: { fx: [['st', 'eva', L]] }, b: { fx: [['st', 'hit', L]] } } },
+    { id: 'ev.season.poct3', kind: 'season', slot: 'fixed', ch: { a: { fx: [['st', 'all', S], ['fame', 400]] }, b: { fx: [['st', 'main', L], ['pop', 3]] } } },
+    { id: 'ev.season.pdec1', kind: 'season', slot: 'fixed', ch: { a: { fx: [['st', 'hit', M], ['st', 'eva', M]] }, b: { fx: [['st', 'pow', M], ['st', 'tough', M]] } } },
+    { id: 'ev.season.pdec2', kind: 'season', slot: 'fixed', ch: { a: { fx: [['st', 'all', S], ['bond', 'team', 5]] }, b: { fx: [['st', 'all', S], ['buff', 'gokigen']] } } },
+    { id: 'ev.season.pdec3', kind: 'season', slot: 'fixed', ch: { a: { fx: [['st', 'eva', L]] }, b: { fx: [['st', 'main', L]] } } },
     { id: 'ev.season.finaljan', kind: 'season', slot: 'fixed', ch: { fx: [['loy', 6], ['str', -10]] } },
     { id: 'ev.season.finalapr', kind: 'season', slot: 'fixed', ch: { fx: [['loy', 3], ['str', -20]] } },
 
@@ -268,6 +285,11 @@
       for (let i = m.length - 1; i > 0; i--) { const j = Math.floor(rng() * (i + 1)); [m[i], m[j]] = [m[j], m[i]]; }
       return m.slice(0, SEASON_PER_YEAR).sort((a, b) => a - b);
     };
+    // 決まった月に遊んだあとの出来事(その年・その月の1つ。デビュー・最後の期は yearOf が 0 なので出ない)
+    const playDue = (s) => {
+      const y = yearOf(s); const key = PLAY_DAY_KEY[monthOf(s.turn)]; if (!y || !key) return null;
+      const id = `ev.season.${key}${y}`; return BYX[id] && !evOf(s).seen.includes(id) ? BYX[id] : null;
+    };
     // その年の12月が「クリスマス」か(育成と年ごとに決まる)
     const xmasYear = (s, pkey) => rngOf(s.id, 'xmas', pkey)() < XMAS_RATE;
     // 決まって起きるもの(ターンのはじめ)。前のターンにほかが出て見送ったものは、次の月まで待つ
@@ -332,6 +354,8 @@
         for (const id of ['ev.cup.interview', 'ev.cup.after']) { const e = BYX[id]; if (e.when(s, X, opt) && !ev.seen.includes(id) && rng() < (opt.won ? RATE.cupWin : RATE.cupLose)) return { e, cast: {} }; }
         return null;
       }
+      // 決まった月に遊んだあと: その月の出来事だけ(ランダムの出来事は今までどおり出さない・1ターン2つまでの数に入れない)
+      if (slot === 'after' && !s.battle && s.last && s.last.kind === 'play') { const pe = playDue(s); return pe ? { e: pe, cast: {} } : null; }
       if (s.battle || (slot === 'start' && (s.acted || s.cond)) || (slot === 'after' && !(s.last && ['train', 'shugyo'].includes(s.last.kind)))) return null;
       // 1ターンに見せるイベントは最大2つ(r1119-009): 助手のお話を見たターンは、はじめの出来事を出さない(助手の日々は to のあと2ターンまで・季節は次の月へ回る)。
       //   編成の子のイベントが出たターンは、トレーニングのあとのランダムの出来事を出さない(出なかった分は「空いたターン」として次の率に足される)
@@ -492,7 +516,7 @@
     };
     const buffs = (s) => (s && s.ev && Array.isArray(s.ev.buff) ? s.ev.buff.filter(b => BUFFS[b.k]).map(b => ({ k: b.k, icon: BUFFS[b.k].icon, name: BUFFS[b.k].name, text: BUFFS[b.k].text, long: BUFFS[b.k].long, good: BUFFS[b.k].good !== false, left: b.k === 'hirameki' ? null : b.left, with: b.with })) : []);
 
-    return Object.freeze({ VERSION, LIST: EVENTS, BY_ID: BYX, UNIQ, BUFFS, EFFECT, RATE, OMIKUJI, GOAL_LINE, GOAL_REWARD, XMAS_RATE, PARTY_IDS, xmasYear, norm, due: peekDue, open, pick, mod, tick, buffs, STAT_TARGETS, lookOf });
+    return Object.freeze({ VERSION, LIST: EVENTS, BY_ID: BYX, UNIQ, BUFFS, EFFECT, RATE, OMIKUJI, GOAL_LINE, GOAL_REWARD, XMAS_RATE, PARTY_IDS, PLAY_DAY_KEY, xmasYear, norm, due: peekDue, open, pick, mod, tick, buffs, STAT_TARGETS, lookOf });
   };
 
   const api = Object.freeze({ VERSION, LIST: EVENTS, BY_ID, BUFFS, RATE, SLOTS, create });
