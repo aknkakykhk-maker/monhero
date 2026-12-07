@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: cda4b28393855c65
+// source-sha256: beb6de99e6551caf
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -266475,7 +266475,9 @@ const msxRivalFaceOf = (rivals, opp) => {
     id: opp.rivalId || null
   };
 };
+const MSX_SANTA_ART_AIDS = Object.freeze(['mua', 'kiki', 'momosuke', 'erubin', 'kyuko', 'dra']);
 const msxSantaBody = (aid, ex = 'happy') => {
+  if (!MSX_SANTA_ART_AIDS.includes(aid)) return msxBody(aid, ex);
   const w = msxWho(aid);
   const a = w && typeof assistantStandArt === 'function' ? assistantStandArt(w, ex, 'santa') : null;
   return a || msxBody(aid, ex);
@@ -275961,7 +275963,7 @@ function MsxEvent({
   }) : santa ? React.createElement("img", {
     src: typeof msxSantaBody === 'function' ? msxSantaBody(s.aid, 'happy') : msxBody(s.aid, 'happy'),
     alt: "",
-    "data-msx-ev-santa": true,
+    "data-msx-ev-santa": typeof MSX_SANTA_ART_AIDS !== 'undefined' && MSX_SANTA_ART_AIDS.includes(s.aid) ? 'santa' : 'normal',
     style: {
       position: 'absolute',
       right: '-3%',

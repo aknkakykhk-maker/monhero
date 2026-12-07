@@ -578,9 +578,9 @@ const MONSUC_SCRIPT_SORASHIDO = Object.freeze([
   { id:'ev.season.dec3.sorashido1c', who:'sorashido', e:'excited', bond:[9,15], t:'来年で最後っすね。表、ちゃんと組んでおくっす笑' },
   { id:'ev.season.dec3.sorashido1d', who:'sorashido', e:'excited', bond:16, t:'来年で最後か・・・。表、ちゃんと組んでおきますね笑' },
   // 12月 クリスマス・3度目は助手共通(r1207-046)
-  { id:'ev.season.xmas1.sorashido1', who:'sorashido', e:'happy', t:'サンタ服ですか。飾りつけ、ほどほどにがんばりましょう笑' },
-  { id:'ev.season.xmas1.sorashido1c', who:'sorashido', e:'happy', bond:[9,15], t:'サンタ服っすか。飾りつけ、ほどほどにがんばるっす笑' },
-  { id:'ev.season.xmas1.sorashido1d', who:'sorashido', e:'happy', bond:16, t:'サンタ服か。飾りつけ、ほどほどにがんばりましょう笑' },
+  { id:'ev.season.xmas1.sorashido1', who:'sorashido', e:'happy', t:'飾りつけですか。ほどほどにがんばりましょう笑' },
+  { id:'ev.season.xmas1.sorashido1c', who:'sorashido', e:'happy', bond:[9,15], t:'飾りつけっすか。ほどほどにがんばるっす笑' },
+  { id:'ev.season.xmas1.sorashido1d', who:'sorashido', e:'happy', bond:16, t:'飾りつけか。ほどほどにがんばりましょう笑' },
   { id:'ev.season.xmas2.sorashido1', who:'sorashido', e:'normal', t:'配る順番を組めば、早く終わりますよ笑' },
   { id:'ev.season.xmas2.sorashido1c', who:'sorashido', e:'normal', bond:[9,15], t:'配る順番を組めば、早く終わるっすよ笑' },
   { id:'ev.season.xmas2.sorashido1d', who:'sorashido', e:'normal', bond:16, t:'配る順番を組めば早く終わるな。任せてください笑' },

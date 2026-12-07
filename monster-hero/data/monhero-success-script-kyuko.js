@@ -175,7 +175,7 @@
     {"id":"ev.season.aug1.kyuko1","who":"kyuko","e":"normal","t":"金魚すくい、角度が大事なんだよね。……まあ遊びだけどw"},
     {"id":"ev.season.aug2.kyuko1","who":"kyuko","e":"excited","t":"出し物かぁ。今の{mon}なら、いい線いくと思う笑"},
     {"id":"ev.season.aug3.kyuko1","who":"kyuko","e":"normal","t":"……いい夏だったねぇ。今日はゆっくりしよ"},
-    {"id":"ev.season.oct1.kyuko1","who":"kyuko","e":"happy","t":"仮装かぁ。俺はこの見た目だから、何着ても似合うよw"},
+    {"id":"ev.season.oct1.kyuko1","who":"kyuko","e":"happy","t":"仮装かぁ。{mon}なら、何着ても似合うよw"},
     {"id":"ev.season.oct2.kyuko1","who":"kyuko","e":"normal","t":"お菓子集め、回る順番を組めば効率いいよぉ笑"},
     {"id":"ev.season.oct3.kyuko1","who":"kyuko","e":"normal","t":"作り話でしょ。……まあ、技のヒントにはなりそうだったけどw"},
     {"id":"ev.season.dec1.kyuko1","who":"kyuko","e":"normal","t":"大そうじかぁ。ほどほどでいいと思う笑"},

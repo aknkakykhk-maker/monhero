@@ -367,7 +367,7 @@
     {"id":"ev.season.dec1.atsu1","who":"atsu","e":"normal","t":"とりあえず高いとこは俺がやる。{mon}は下な笑"},
     {"id":"ev.season.dec2.atsu1","who":"atsu","e":"happy","t":"いい1年だったな。来年も頼むよ笑"},
     {"id":"ev.season.dec3.atsu1","who":"atsu","e":"excited","t":"来年で決まるな。全部出し切ろ笑"},
-    {"id":"ev.season.xmas1.atsu1","who":"atsu","e":"troubled","t":"なんで俺までサンタ服なんだよ…まぁ飾るか笑"},
+    {"id":"ev.season.xmas1.atsu1","who":"atsu","e":"troubled","t":"飾りつけか。どうせなら一番目立つツリーにしよ笑"},
     {"id":"ev.season.xmas2.atsu1","who":"atsu","e":"happy","t":"配るなら全部配りきろうぜ笑"},
     {"id":"ev.season.xmas3.atsu1","who":"atsu","e":"happy","t":"たまにはこういう夜もいいな。メリークリスマス笑"},
     {"id":"ev.season.finaljan.atsu1","who":"atsu","e":"normal","t":"神頼みはここまで。あとは自分たちでつかむだけ…！"},
