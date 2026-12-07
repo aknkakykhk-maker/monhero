@@ -304,7 +304,9 @@ const MASU_FIXTURES = [
       for (let i = 0; i < 4; i++) {
         if (await page.getByRole('button', { name: 'ベースモン' }).count() > 0) break;
         await page.evaluate(() => {
-          const back = [...document.querySelectorAll('button')].find(b => b.querySelector('svg') && !(b.innerText || '').trim());
+          const all = [...document.querySelectorAll('button')];
+          // 戻るは今は名前つき(「戻る」「…へ戻る」)。HOMEまで戻ってしまわないよう、HOME行きは後回し
+          const back = all.find(b => (b.innerText || '').trim() === 'M/B管理') || all.find(b => /戻る/.test(b.getAttribute('aria-label') || '') && !/HOME|ホーム/i.test(b.getAttribute('aria-label') || '')) || all.find(b => b.querySelector('svg') && !(b.innerText || '').trim());
           if (back) back.click();
         });
         await page.waitForTimeout(600);

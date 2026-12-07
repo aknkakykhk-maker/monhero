@@ -155,17 +155,11 @@ const SETUP = [/^名前を決める$/, /^アイコンを選ぶ$/];
     // 流さなかったお話が、プロフィールのイベント回想からいつでも見られる
     await page.evaluate(() => document.querySelector('.mh-home-player')?.click());
     await page.waitForTimeout(1500);
-    await page.evaluate(() => [...document.querySelectorAll('button')].find((b) => /イベント回想/.test(b.textContent || ''))?.click());
+    await page.evaluate(() => [...document.querySelectorAll('button')].find((b) => /イベント回想|^思い出/.test((b.textContent || '').trim()))?.click());
     await page.waitForTimeout(1000);
-    const groups = await page.evaluate(() => [...document.querySelectorAll('[data-event-replay-group]')].map((b) => b.getAttribute('data-event-replay-group')));
-    let titles = '';
-    for (const g of groups) {
-      await page.evaluate((id) => document.querySelector(`[data-event-replay-group="${id}"]`)?.click(), g);
-      await page.waitForTimeout(400);
-      titles += ' ' + await page.evaluate(() => document.querySelector('[data-event-replay-episodes]')?.innerText || '');
-      await page.evaluate(() => document.querySelector('[data-event-replay-back]')?.click());
-      await page.waitForTimeout(300);
-    }
+    let titles = '', visits = 0;
+    await require('./lib/event-replay-walk')(page, async () => { visits++; titles += ' ' + await page.evaluate(() => document.querySelector('[data-event-replay-page]')?.innerText || ''); return false; });
+    const groups = { length: visits }; // 回想の一覧を歩いて開けたお話の一覧の数
     const missing = ['きゅうこ登場', 'ことのはの鈴', '4人のタイプ', '物置の古い箱'].filter((t) => !titles.includes(t));
     check('流さなかったお話は、プロフィールのイベント回想に並ぶ', groups.length > 0 && missing.length === 0, missing.length ? `回想に無い: ${missing.join('・')}` : `${groups.length}のまとまり`);
     // 前から遊んでいる人(名前とアイコンがあり、案内を済ませている)には、印を付けない(流し方は今までどおり)

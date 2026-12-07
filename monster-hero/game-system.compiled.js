@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: c211fda3a6175174
+// source-sha256: 4d27c8177aa42195
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -17651,7 +17651,7 @@ const RELEASE_FLAGS = {
   monheroSuccess: true,
   monsucStoryEp1: true,
   monsucBeta3: true,
-  monsucMoveAttack: false,
+  monsucMoveAttack: true,
   cardAssistantTalk: true,
   missionDailyLine: true,
   cardGrowStyle: true,
@@ -35660,6 +35660,27 @@ const BattleFxRenewEnemyHit = ({
     dur: Math.max(300, Math.round(ms * 0.4))
   })));
 };
+const BATTLE_FX_RENEW_MARK_CSS = `[data-btfx-spark]{display:inline-block;width:.2em;height:.95em;border-radius:.1em;vertical-align:middle;transform:rotate(var(--btfx-tilt,16deg));
+background:linear-gradient(180deg,#fff 0%,var(--btfx-c,#fde68a) 45%,rgba(255,255,255,0) 100%);box-shadow:0 0 .25em var(--btfx-c,#fde68a),0 0 .6em var(--btfx-c,#fde68a)}
+[data-btfx-spark="dot"]{width:.42em;height:.42em;border-radius:50%;background:radial-gradient(circle,#fff 0%,var(--btfx-c,#fde68a) 55%,rgba(255,255,255,0) 100%)}
+[data-btfx-mark]{display:inline-block;font-family:system-ui,sans-serif;font-weight:900;font-style:italic;line-height:1;color:#fde047;-webkit-text-stroke:.06em #7c2d12;
+text-shadow:0 0 .18em rgba(251,191,36,.95),0 .06em 0 #7c2d12;vertical-align:middle}`;
+const BattleFxRenewSpark = ({
+  color = '#fde68a',
+  kind = null,
+  tilt = 16
+}) => React.createElement(React.Fragment, null, React.createElement("style", null, BATTLE_FX_RENEW_MARK_CSS), React.createElement("span", {
+  "data-btfx-spark": kind || '',
+  "aria-hidden": "true",
+  style: {
+    '--btfx-c': color,
+    '--btfx-tilt': `${tilt}deg`
+  }
+}));
+const BattleFxRenewMark = () => React.createElement(React.Fragment, null, React.createElement("style", null, BATTLE_FX_RENEW_MARK_CSS), React.createElement("span", {
+  "data-btfx-mark": "",
+  "aria-hidden": "true"
+}, "!"));
 const BATTLE_FEEL_STOP_MS = Object.freeze({
   normal: 50,
   crit: 110,
@@ -101091,7 +101112,10 @@ function BattleScreen({
       animation: 'sparkFlicker 240ms ease-in-out infinite',
       animationDelay: `${deg}ms`
     }
-  }, "⚡")), React.createElement("div", {
+  }, renewEnemyFx ? React.createElement(BattleFxRenewSpark, {
+    color: "#e9d5ff",
+    tilt: deg % 60 ? -18 : 18
+  }) : '⚡')), React.createElement("div", {
     className: "absolute inset-0 rounded-full border-4 border-purple-300/80",
     style: {
       animation: 'auraRing 500ms ease-out infinite'
@@ -101262,7 +101286,10 @@ function BattleScreen({
     style: {
       animation: 'moveDash 700ms ease-in-out forwards'
     }
-  }, "💨"), React.createElement("div", {
+  }, renewEnemyFx ? React.createElement(BattleFxRenewGlyph, {
+    emoji: "💨",
+    scale: 1.6
+  }) : '💨'), !renewEnemyFx && React.createElement("div", {
     className: "absolute -top-3 text-4xl font-black text-cyan-200 drop-shadow-[0_2px_8px_rgba(0,0,0,0.9)]",
     style: {
       animation: 'exclaimPop 600ms cubic-bezier(.2,1.4,.4,1) forwards'
@@ -101277,7 +101304,7 @@ function BattleScreen({
     style: {
       animation: 'exclaimPop 500ms cubic-bezier(.2,1.4,.4,1) forwards'
     }
-  }, "❗"), React.createElement("div", {
+  }, renewEnemyFx ? React.createElement(BattleFxRenewMark, null) : '❗'), React.createElement("div", {
     className: "absolute inset-0 rounded-full border-4 border-yellow-300/80",
     style: {
       animation: 'shockRing 500ms ease-out forwards'
@@ -101313,12 +101340,18 @@ function BattleScreen({
       animation: 'sparkFlicker 300ms ease-in-out infinite',
       animationDelay: `${deg}ms`
     }
-  }, "⚡")), React.createElement("div", {
+  }, renewEnemyFx ? React.createElement(BattleFxRenewSpark, {
+    color: "#fbbf24",
+    tilt: deg % 60 ? -18 : 18
+  }) : '⚡')), React.createElement("div", {
     className: "absolute text-7xl drop-shadow-[0_0_24px_rgba(251,191,36,1)]",
     style: {
       animation: 'specialThrob 500ms ease-in-out infinite'
     }
-  }, "🔥"), React.createElement("div", {
+  }, renewEnemyFx ? React.createElement(BattleFxRenewGlyph, {
+    emoji: "🔥",
+    scale: 1.5
+  }) : '🔥'), React.createElement("div", {
     className: "absolute inset-0 rounded-full",
     style: {
       animation: 'specialFlash 600ms ease-out infinite',
@@ -101331,7 +101364,7 @@ function BattleScreen({
     style: {
       animation: 'idleExclaim 1100ms ease-in-out infinite'
     }
-  }, "❗")), enemyNoticeShown && !tacticsNewLayout && !isMooBoss(enemy?.id) && React.createElement("div", {
+  }, renewEnemyFx ? React.createElement(BattleFxRenewMark, null) : '❗')), enemyNoticeShown && !tacticsNewLayout && !isMooBoss(enemy?.id) && React.createElement("div", {
     className: "absolute inset-0 pointer-events-none z-[9000]"
   }, React.createElement("div", {
     className: "absolute -top-3 -right-2"
@@ -101350,7 +101383,10 @@ function BattleScreen({
       '--deg': `${k * 45}deg`,
       animation: `chargeGather 900ms ease-in ${k * 70}ms infinite`
     }
-  }, "✨")), React.createElement("div", {
+  }, renewEnemyFx ? React.createElement(BattleFxRenewSpark, {
+    color: "#fde68a",
+    kind: "dot"
+  }) : '✨')), React.createElement("div", {
     className: "absolute inset-0 rounded-full border-4 border-amber-300/80",
     style: {
       animation: 'auraRing 700ms ease-out infinite'
@@ -101403,7 +101439,10 @@ function BattleScreen({
         animation: 'idleSpark 600ms ease-in-out infinite',
         animationDelay: `${deg * 1.5}ms`
       }
-    }, "⚡"))) : React.createElement(React.Fragment, null, React.createElement("div", {
+    }, renewEnemyFx ? React.createElement(BattleFxRenewSpark, {
+      color: "#f0abfc",
+      tilt: deg % 60 ? -18 : 18
+    }) : '⚡'))) : React.createElement(React.Fragment, null, React.createElement("div", {
       className: "absolute -inset-10 rounded-full",
       style: {
         background: 'radial-gradient(circle, rgba(239,68,68,0.45) 0%, rgba(220,38,38,0.32) 42%, rgba(0,0,0,0) 75%)',
@@ -101427,12 +101466,15 @@ function BattleScreen({
         animation: 'idleSpark 900ms ease-in-out infinite',
         animationDelay: `${deg * 2}ms`
       }
-    }, "⚡")), React.createElement("div", {
+    }, renewEnemyFx ? React.createElement(BattleFxRenewSpark, {
+      color: "#fca5a5",
+      tilt: deg % 90 ? -18 : 18
+    }) : '⚡')), React.createElement("div", {
       className: "absolute -top-3 text-3xl drop-shadow-[0_0_12px_rgba(239,68,68,1)]",
       style: {
         animation: 'idleExclaim 900ms ease-in-out infinite'
       }
-    }, "❗")));
+    }, renewEnemyFx ? React.createElement(BattleFxRenewMark, null) : '❗')));
   })()), getTurnBuff('stunEnemy', false) && React.createElement("div", {
     className: "absolute inset-0 flex items-center justify-center text-3xl bg-indigo-500/20 rounded-full border-4 border-indigo-500 animate-pulse"
   }, "💫")), (() => {
