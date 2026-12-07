@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: 8e227ed4c0b41451
+// generated-sha256: bae73559a12f616e
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -56047,6 +56047,11 @@ const TACTICS_SLOT_FX_STYLE = Object.freeze({
 // 新画面(2×2)の敵の絵の大きさ。舞台(data-battle-stage・[container-type:size])の高さから、丸枠の余白とふち(約32px)を引いた大きさまで縮む。
 // 2026-12-07 r1207-002 追記4: 320×568 で絵の下半分が舞台の外へ切れていた(顔や姿が途中で切れないように)。上限・下限はこれまでの大きさ
 const TACTICS_ENEMY_ART_FIT = Object.freeze({ width:'clamp(44px,min(16dvh,calc(100cqh - 32px)),142px)', height:'clamp(41px,min(15dvh,calc((100cqh - 32px) * .935)),132px)' });
+// 新画面の盤(2×2)と手札の帯の高さ。縦 640px 以下の画面だけ前より低くし(盤 196→168・手札 172→160)、舞台と敵の絵の場所を作る。
+// それより高い画面は前とまったく同じ(clamp(196px,23dvh,214px) と clamp(172px,24.5dvh,200px))。
+// ★段差は calc((100dvh - 640px) * 99) で作る(641px 以上で上の値に張り付く)。前は縦 690px でも盤が 16px 低くなり、枠の中の印と予測ダメージが重なった(stack-marks-overlap-browser-check)
+const TACTICS_BOARD_H = 'max(clamp(168px,calc((100dvh - 640px) * 99 + 168px),196px),min(23dvh,214px))';
+const TACTICS_HAND_H = 'max(clamp(160px,calc((100dvh - 640px) * 99 + 160px),172px),min(24.5dvh,200px))';
 const BATTLE_NUM_EDGE = Object.freeze({ WebkitTextStroke: '.17em rgba(6,8,20,.96)', paintOrder: 'stroke fill', textShadow: '0 .06em 0 rgba(0,0,0,.55)' });
 const tacticsPopupTone = (color) => String(color || '').split(/\s+/)
   .filter(c => c && !/^(text-(xs|sm|base|lg|xl|\d+xl|\[[^\]]*\])|drop-shadow.*|animate-.*|bg-.*|p[xytblr]?-.*|italic)$/.test(c))
@@ -59682,7 +59687,7 @@ function BattleScreen({
                 ライフ・ガッツをラベル付きで整列させたとき(2026-09-22)に実際はみ出した */}
           {/* AIコピーは4枠の並びに足さない(敵の段の小窓 AiCopyFloat)。4枠の並びはコピーの有無で変わらない */}
           <div className="contents">
-          <div data-tactics-debug-layout={tacticsNewLayout?'2x2':undefined} className={`grid ${tacticsNewLayout?'grid-cols-2 grid-rows-2 gap-1.5':'grid-cols-4 gap-2'} w-full relative shrink-0${battleTutorialSpotClass('battleSlots')}`} style={{height:tacticsNewLayout?'clamp(168px,max(23dvh,calc(110px + 10.2dvh)),214px)':'clamp(152px,18dvh,168px)'}}>
+          <div data-tactics-debug-layout={tacticsNewLayout?'2x2':undefined} className={`grid ${tacticsNewLayout?'grid-cols-2 grid-rows-2 gap-1.5':'grid-cols-4 gap-2'} w-full relative shrink-0${battleTutorialSpotClass('battleSlots')}`} style={{height:tacticsNewLayout?TACTICS_BOARD_H:'clamp(152px,18dvh,168px)'}}>
             {slots.map((s,i)=>{
               // Count how many cards already assigned to this slot
               const assignedCount=Object.values(cardAssignments).filter(v=>v===i).length;
@@ -60286,7 +60291,7 @@ function BattleScreen({
             板が1枚手前にあるように見せる。塗りだけなので描き直しは起きない
             高さ 800px 前後(PC)では 23dvh だと札の中身が枠より約8px高く、「⇄技変更」の箱が下で切れていた。
             24.5dvh・上限 200px にして札に中身が全部入るようにする(API 総点検③ r1119-118) */}
-        <div data-battle-hand className="shrink-0 p-1 flex flex-col relative border-t border-white/[.08] backdrop-blur-sm" style={{height:tacticsNewLayout?'clamp(160px,24.5dvh,200px)':'clamp(172px,24.5dvh,200px)',
+        <div data-battle-hand className="shrink-0 p-1 flex flex-col relative border-t border-white/[.08] backdrop-blur-sm" style={{height:tacticsNewLayout?TACTICS_HAND_H:'clamp(172px,24.5dvh,200px)',
           backgroundImage:'linear-gradient(180deg, rgba(20,29,52,.94) 0%, rgba(12,18,34,.97) 52%, rgba(7,11,22,.99) 100%)',
           boxShadow:'inset 0 1px 0 rgba(255,255,255,.07), 0 -10px 28px rgba(0,0,0,.16)'}}>
           <div className="text-[10px] font-black text-indigo-400 uppercase tracking-[0.08em] mb-1 flex justify-between px-2 items-center gap-1">

@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: ac3966e67c6d7c62
+// source-sha256: b25627211db25110
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -94959,6 +94959,8 @@ const TACTICS_ENEMY_ART_FIT = Object.freeze({
   width: 'clamp(44px,min(16dvh,calc(100cqh - 32px)),142px)',
   height: 'clamp(41px,min(15dvh,calc((100cqh - 32px) * .935)),132px)'
 });
+const TACTICS_BOARD_H = 'max(clamp(168px,calc((100dvh - 640px) * 99 + 168px),196px),min(23dvh,214px))';
+const TACTICS_HAND_H = 'max(clamp(160px,calc((100dvh - 640px) * 99 + 160px),172px),min(24.5dvh,200px))';
 const BATTLE_NUM_EDGE = Object.freeze({
   WebkitTextStroke: '.17em rgba(6,8,20,.96)',
   paintOrder: 'stroke fill',
@@ -101988,7 +101990,7 @@ function BattleScreen({
     "data-tactics-debug-layout": tacticsNewLayout ? '2x2' : undefined,
     className: `grid ${tacticsNewLayout ? 'grid-cols-2 grid-rows-2 gap-1.5' : 'grid-cols-4 gap-2'} w-full relative shrink-0${battleTutorialSpotClass('battleSlots')}`,
     style: {
-      height: tacticsNewLayout ? 'clamp(168px,max(23dvh,calc(110px + 10.2dvh)),214px)' : 'clamp(152px,18dvh,168px)'
+      height: tacticsNewLayout ? TACTICS_BOARD_H : 'clamp(152px,18dvh,168px)'
     }
   }, slots.map((s, i) => {
     const assignedCount = Object.values(cardAssignments).filter(v => v === i).length;
@@ -102984,7 +102986,7 @@ function BattleScreen({
     "data-battle-hand": true,
     className: "shrink-0 p-1 flex flex-col relative border-t border-white/[.08] backdrop-blur-sm",
     style: {
-      height: tacticsNewLayout ? 'clamp(160px,24.5dvh,200px)' : 'clamp(172px,24.5dvh,200px)',
+      height: tacticsNewLayout ? TACTICS_HAND_H : 'clamp(172px,24.5dvh,200px)',
       backgroundImage: 'linear-gradient(180deg, rgba(20,29,52,.94) 0%, rgba(12,18,34,.97) 52%, rgba(7,11,22,.99) 100%)',
       boxShadow: 'inset 0 1px 0 rgba(255,255,255,.07), 0 -10px 28px rgba(0,0,0,.16)'
     }
