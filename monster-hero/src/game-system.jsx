@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: 53de8e1b6e118fa0
+// generated-sha256: 729c5844baa407c4
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -588,6 +588,8 @@ const EVENT_REPLAY_GROUPS = Object.freeze([
   { id:'monsuc', genre:'play', emoji:'🌱', label:'モンヒロサクセス', note:'新しい育成場のお話', color:'#4ade80' },
   // ききが初めて作った曲のお話(2026-11-15 社長 r1115-102。新曲 Sparkling Pink Overture と一緒に出る)
   // あつとみゅあの歌のお話(2026-11-22 社長 r1119-076。新曲 Beyond the Same Sky と一緒に出る)
+  // イッサ博士の歌のお話(2026-12-07 社長 r1207-007。新曲「ネジは1本」と一緒に出る)
+  { id:'issa_song', genre:'song', label:'イッサ博士の歌', note:'時計塔の自動アンコール発表会のお話', color:'#e2e8f0' },
   { id:'wof_song', genre:'song', emoji:'🌌', label:'あつとみゅあの歌', note:'W.o.F のころの思い出の歌のお話', color:'#a78bfa' },
   // えるびんの歌のお話(2026-11-21 社長 r1119-079。新曲 Desert Crown と一緒に出る)
   { id:'erubin_song', genre:'song', emoji:'🏜️', label:'えるびんの歌', note:'えるびんが初めて作った曲のお話', color:'#d6b47a' },
@@ -636,6 +638,7 @@ const EVENT_REPLAY_SONG_STORIES = Object.freeze({
   sparkling_pink_kiki_story:{ songId:'sparkling_pink_overture', who:['kiki'] },
   desert_crown_story:{ songId:'desert_crown', who:['erubin'] },
   beyond_same_sky_story:{ songId:'beyond_the_same_sky', who:['atsu','mua'] },
+  neji_wa_ippon_story:{ songId:'neji_wa_ippon', who:['dra'] },
 });
 // 遊びの案内の見出し(話の id の頭で決める。知らない物は「そのほか」)
 const EVENT_REPLAY_PLAY_AREAS = Object.freeze([
@@ -4979,6 +4982,8 @@ const BGM_TRACKS = [
   // Sweet trap or spicy bullet(2026-12-06 社長・きゅうこ作の完全オリジナル曲・ビートP500)。元の音源(m4a)とジャケットは tools/art-sources/song-audio/sweet_trap/
   { id:'melo_sweet_trap', name:'Sweet trap or spicy bullet', creator:'きゅうこ', src:'audio/bgm-sweet-trap.mp3', gain:1, loop:true },
   { id:'melo_sweet_trap_short', name:'Sweet trap or spicy bullet short ver.', creator:'きゅうこ', src:'audio/bgm-sweet-trap-short.mp3', gain:1, loop:true },
+  // ネジは1本(2026-12-07 社長・イッサ博士の新曲・ビートP500)。元の音源(mp3)は tools/art-sources/song-audio/neji_wa_ippon/
+  { id:'melo_neji_wa_ippon', name:'ネジは1本', creator:'イッサ博士', src:'audio/bgm-neji-wa-ippon.mp3', gain:1, loop:true },
   { id:'melo_emerald_rush', name:'Emerald Rush', creator:'オリジナル', src:'audio/bgm-emerald-rush.mp3', gain:1, loop:true },
   { id:'melo_wrath_of_the_thorn_king', name:'Wrath of the Thorn King「茨の王の怒り」', creator:'オリジナル', src:'audio/bgm-wrath-of-the-thorn-king.mp3', gain:1, loop:true },
   { id:'melo_monster', name:'Monster', creator:'オリジナル', src:'audio/bgm-monster.mp3', gain:1, loop:true },
@@ -6245,7 +6250,7 @@ const eikiBossBgmForBattle = (heroId, currentWave, enemyId) =>
   heroId === 'Eiki' && (enemyId === 'Moo' || currentWave === 10) ? 'eiki_boss' : null;
 // 既存の battle / dullahan / boss はチャレンジ用として維持し、保存済み設定との互換性を守る。
 // 追加したモード別専用戦キーは、旧セーブでは従来その場面で使っていた dullahan / boss の選択を継承する。
-const DEFAULT_BGM_ARRANGEMENT = Object.freeze({ flowerTrioStoryEvent:'original_event_01', beyondSameSkyStoryEvent:'original_event_01', desertCrownStoryEvent:'original_event_01', sparklingPinkStoryEvent:'melo_sparkling_pink_overture', kikiTwintailStoryEvent:'melo_seasons_of_a_little_plaza', erubinJoinStoryEvent:'original_event_01', rhythmGrandOpenEvent:'kaze_ga_soyogu', cardBattleIntroEvent:'atsu_cup_theme', cardCupStoryEvent:'melo_toriko', pandoraWingsStoryEvent:'melo_rebellion', kyukoJoinStoryEvent:'original_event_01', atsuJoinStoryEvent:'melo_against_my_own_shadow', tacticsTypesEvent:'original_event_01', rhythmHellStoryEvent:'melo_sheriruth', assistantChatStoryEvent:'close_to_your_heart_alt', title:'monster_hero_theme_alt', home:'original_home', management:'original_profile', market:'original_market', temple:'original_fusion', trainingMenu:'original_home', trainingBoard:'original_home', battle:'original_battle', dullahan:'original_dullahan', boss:'original_boss', quickBattle:'original_battle', quickDullahan:'original_dullahan', quickMoo:'original_boss', proBattle:'original_pro_battle_01', proDullahan:'melo_dullahan_steel_ghost', proMoo:'original_pro_battle_02', extremeBattle:'ichika_battle', extremeDullahan:'melo_dullahan_clockwork', extremeMoo:'ichika_boss', speciesBattle:'original_battle', speciesDullahan:'original_dullahan', speciesMoo:'original_boss', tacticsIntroEvent:'close_to_your_heart_alt', tacticsBattle:'senjou_no_shippuu', tacticsMidBoss:'melo_the_city_beneath_the_comets', tacticsBoss:'makutsu_no_senritsu', autoBattle:'monster_hero_theme', autoVictoryJingle:'off', autoPostWaveBgm:'off', autoRepeatResultBgm:'off', clear:'ichika_clear', enhance:'original_enhance', result:'original_result', gameOver:'original_game_over', kikiIntro:'original_event_01', momosukeIntro:'six_eternel_remix', monbeatCupEvent:'kaze_ga_soyogu', symphonyEvent:'melo_mou_hitotsu_no_sekai_e', rhythmMultiEvent:'melo_haruka', masuCallEvent:'six_eternel',halloweenNightEvent:'melo_crazy_party_night_full', rhythmModeSelect:'pandora_boss_remix' });
+const DEFAULT_BGM_ARRANGEMENT = Object.freeze({ flowerTrioStoryEvent:'original_event_01', beyondSameSkyStoryEvent:'original_event_01', desertCrownStoryEvent:'original_event_01', nejiWaIpponStoryEvent:'original_event_01', sparklingPinkStoryEvent:'melo_sparkling_pink_overture', kikiTwintailStoryEvent:'melo_seasons_of_a_little_plaza', erubinJoinStoryEvent:'original_event_01', rhythmGrandOpenEvent:'kaze_ga_soyogu', cardBattleIntroEvent:'atsu_cup_theme', cardCupStoryEvent:'melo_toriko', pandoraWingsStoryEvent:'melo_rebellion', kyukoJoinStoryEvent:'original_event_01', atsuJoinStoryEvent:'melo_against_my_own_shadow', tacticsTypesEvent:'original_event_01', rhythmHellStoryEvent:'melo_sheriruth', assistantChatStoryEvent:'close_to_your_heart_alt', title:'monster_hero_theme_alt', home:'original_home', management:'original_profile', market:'original_market', temple:'original_fusion', trainingMenu:'original_home', trainingBoard:'original_home', battle:'original_battle', dullahan:'original_dullahan', boss:'original_boss', quickBattle:'original_battle', quickDullahan:'original_dullahan', quickMoo:'original_boss', proBattle:'original_pro_battle_01', proDullahan:'melo_dullahan_steel_ghost', proMoo:'original_pro_battle_02', extremeBattle:'ichika_battle', extremeDullahan:'melo_dullahan_clockwork', extremeMoo:'ichika_boss', speciesBattle:'original_battle', speciesDullahan:'original_dullahan', speciesMoo:'original_boss', tacticsIntroEvent:'close_to_your_heart_alt', tacticsBattle:'senjou_no_shippuu', tacticsMidBoss:'melo_the_city_beneath_the_comets', tacticsBoss:'makutsu_no_senritsu', autoBattle:'monster_hero_theme', autoVictoryJingle:'off', autoPostWaveBgm:'off', autoRepeatResultBgm:'off', clear:'ichika_clear', enhance:'original_enhance', result:'original_result', gameOver:'original_game_over', kikiIntro:'original_event_01', momosukeIntro:'six_eternel_remix', monbeatCupEvent:'kaze_ga_soyogu', symphonyEvent:'melo_mou_hitotsu_no_sekai_e', rhythmMultiEvent:'melo_haruka', masuCallEvent:'six_eternel',halloweenNightEvent:'melo_crazy_party_night_full', rhythmModeSelect:'pandora_boss_remix' });
 // 設定欄を足したときに「前からある近い設定」を引き継ぐための対応表。
 // 種族チャレンジの3枠はチャレンジと同じ曲から始めるので、まだ自分で選んでいない人には
 // そのときのチャレンジの設定(自分で変えていればその曲)がそのまま入る
@@ -6298,7 +6303,7 @@ const eventScriptBgmAt = (script, step) => {
   return found;
 };
 const EVENT_BGM_FADE_MS = 800; // 会話イベントの途中で曲を替えるとき、今の曲を下げる長さ
-const EVENT_BGM_SCENES = Object.freeze({ flower3_2026_ep1:'flowerTrioStoryEvent', flower3_2026_ep2:'flowerTrioStoryEvent', flower3_2026_ep3:'flowerTrioStoryEvent', flower3_2026_ep4:'flowerTrioStoryEvent', flower3_2026_ep5:'flowerTrioStoryEvent', flower3_2026_ep6:'flowerTrioStoryEvent', flower3_2026_ep7:'flowerTrioStoryEvent', flower3_2026_ep8:'flowerTrioStoryEvent', beyond_same_sky_story:'beyondSameSkyStoryEvent', desert_crown_story:'desertCrownStoryEvent', sparkling_pink_kiki_story:'sparklingPinkStoryEvent', kiki_twintail_2026_11:'kikiTwintailStoryEvent', erubin_join_2026_11:'erubinJoinStoryEvent', rhythm_grand_open_teaser:'rhythmGrandOpenEvent', rhythm_grand_open:'rhythmGrandOpenEvent', card_battle_intro_2026:'cardBattleIntroEvent', card_cup_2026_10_31:'cardCupStoryEvent', pandora_wings_2026_ep1:'pandoraWingsStoryEvent',pandora_wings_2026_ep2:'pandoraWingsStoryEvent',pandora_wings_2026_ep3:'pandoraWingsStoryEvent',pandora_wings_2026_ep4:'pandoraWingsStoryEvent',pandora_wings_2026_ep5:'pandoraWingsStoryEvent',pandora_wings_2026_ep6:'pandoraWingsStoryEvent',pandora_wings_2026_ep7:'pandoraWingsStoryEvent',pandora_wings_2026_ep8:'pandoraWingsStoryEvent', kyuko_join_2026_10_22:'kyukoJoinStoryEvent', atsu_join_2026_10_22:'atsuJoinStoryEvent', tactics_types:'tacticsTypesEvent', kiki_intro:'kikiIntro', rhythm_hell_story:'rhythmHellStoryEvent', assistant_chat_story:'assistantChatStoryEvent', momosuke_intro:'momosukeIntro', monbeat_cup_2026_09:'monbeatCupEvent', monbeat_cup_2026_09_thanks:'monbeatCupEvent', symphony_2026_09_17:'symphonyEvent', symphony_2026_09_17_thanks:'symphonyEvent', tactics_intro:'tacticsIntroEvent', beat_point_always_2026_09_24:'monbeatCupEvent', rhythm_six_lane_2026_09_26:'monbeatCupEvent', beat_point_up_2026_09_28:'monbeatCupEvent', rhythm_multi_friends_2026_10_03:'rhythmMultiEvent', rhythm_masu_call_2026_10_07:'masuCallEvent', halloween_night_2026_part1:'halloweenNightEvent', raid_jack_howto_2026_10_04:'halloweenNightEvent', raid_jack_rhythm_story_2026_10_06:'halloweenNightEvent', raid_jack_story_1b:'halloweenNightEvent', raid_jack_story_2:'halloweenNightEvent', raid_jack_story_3:'halloweenNightEvent', raid_jack_story_4:'halloweenNightEvent', raid_jack_story_5:'halloweenNightEvent', raid_jack_story_6:'halloweenNightEvent', raid_jack_ending_cleared:'halloweenNightEvent', raid_jack_ending_notcleared:'halloweenNightEvent' });
+const EVENT_BGM_SCENES = Object.freeze({ flower3_2026_ep1:'flowerTrioStoryEvent', flower3_2026_ep2:'flowerTrioStoryEvent', flower3_2026_ep3:'flowerTrioStoryEvent', flower3_2026_ep4:'flowerTrioStoryEvent', flower3_2026_ep5:'flowerTrioStoryEvent', flower3_2026_ep6:'flowerTrioStoryEvent', flower3_2026_ep7:'flowerTrioStoryEvent', flower3_2026_ep8:'flowerTrioStoryEvent', beyond_same_sky_story:'beyondSameSkyStoryEvent', desert_crown_story:'desertCrownStoryEvent', neji_wa_ippon_story:'nejiWaIpponStoryEvent', sparkling_pink_kiki_story:'sparklingPinkStoryEvent', kiki_twintail_2026_11:'kikiTwintailStoryEvent', erubin_join_2026_11:'erubinJoinStoryEvent', rhythm_grand_open_teaser:'rhythmGrandOpenEvent', rhythm_grand_open:'rhythmGrandOpenEvent', card_battle_intro_2026:'cardBattleIntroEvent', card_cup_2026_10_31:'cardCupStoryEvent', pandora_wings_2026_ep1:'pandoraWingsStoryEvent',pandora_wings_2026_ep2:'pandoraWingsStoryEvent',pandora_wings_2026_ep3:'pandoraWingsStoryEvent',pandora_wings_2026_ep4:'pandoraWingsStoryEvent',pandora_wings_2026_ep5:'pandoraWingsStoryEvent',pandora_wings_2026_ep6:'pandoraWingsStoryEvent',pandora_wings_2026_ep7:'pandoraWingsStoryEvent',pandora_wings_2026_ep8:'pandoraWingsStoryEvent', kyuko_join_2026_10_22:'kyukoJoinStoryEvent', atsu_join_2026_10_22:'atsuJoinStoryEvent', tactics_types:'tacticsTypesEvent', kiki_intro:'kikiIntro', rhythm_hell_story:'rhythmHellStoryEvent', assistant_chat_story:'assistantChatStoryEvent', momosuke_intro:'momosukeIntro', monbeat_cup_2026_09:'monbeatCupEvent', monbeat_cup_2026_09_thanks:'monbeatCupEvent', symphony_2026_09_17:'symphonyEvent', symphony_2026_09_17_thanks:'symphonyEvent', tactics_intro:'tacticsIntroEvent', beat_point_always_2026_09_24:'monbeatCupEvent', rhythm_six_lane_2026_09_26:'monbeatCupEvent', beat_point_up_2026_09_28:'monbeatCupEvent', rhythm_multi_friends_2026_10_03:'rhythmMultiEvent', rhythm_masu_call_2026_10_07:'masuCallEvent', halloween_night_2026_part1:'halloweenNightEvent', raid_jack_howto_2026_10_04:'halloweenNightEvent', raid_jack_rhythm_story_2026_10_06:'halloweenNightEvent', raid_jack_story_1b:'halloweenNightEvent', raid_jack_story_2:'halloweenNightEvent', raid_jack_story_3:'halloweenNightEvent', raid_jack_story_4:'halloweenNightEvent', raid_jack_story_5:'halloweenNightEvent', raid_jack_story_6:'halloweenNightEvent', raid_jack_ending_cleared:'halloweenNightEvent', raid_jack_ending_notcleared:'halloweenNightEvent' });
 const BGM_PRO_DEFAULT_MIGRATION_KEY = 'mh_bgm_pro_default_migrated_v1';
 const BGM_PRO_PREVIOUS_DEFAULTS = Object.freeze({ proBattle:'original_battle', proDullahan:'original_dullahan', proMoo:'original_boss' });
 // 既定曲を入れ替えたときの移行のしかたは毎回同じ(「以前の既定のままの枠だけ新しい既定へ」)なので、
@@ -6717,6 +6722,7 @@ const Audio_ = (() => {
     "audio/bgm-monsuc-training.mp3": "9bfeb31fb38a",
     "audio/bgm-monsuc-win.mp3": "b708c1a263da",
     "audio/bgm-mou-hitotsu-no-sekai-e.mp3": "633ed0ee2501",
+    "audio/bgm-neji-wa-ippon.mp3": "d790eb0f03d7",
     "audio/bgm-nnrt.mp3": "994de1aad060",
     "audio/bgm-nothing-without-you.mp3": "4cb261cf1cd9",
     "audio/bgm-nv-forgotten-tombs.mp3": "ad90fb6471d5",
@@ -6788,18 +6794,24 @@ const Audio_ = (() => {
     "audio/se-bt-blade-3.mp3": "391510f19a72",
     "audio/se-bt-card-pick.mp3": "0430ecc6a8e0",
     "audio/se-bt-card-play.mp3": "048c7759e14c",
+    "audio/se-bt-dark-hit.mp3": "e178e64e7628",
     "audio/se-bt-elec-charge.mp3": "6fa9e08ca759",
+    "audio/se-bt-fire-big.mp3": "e9bc313fea2d",
     "audio/se-bt-fire-cast.mp3": "cd93a7217155",
     "audio/se-bt-fire-hit.mp3": "6d3207260486",
     "audio/se-bt-guard.mp3": "4974ffcaffb4",
+    "audio/se-bt-holy-hit.mp3": "116d7a9da6ac",
+    "audio/se-bt-ice-hit.mp3": "9632f3afc64e",
     "audio/se-bt-jab.mp3": "9fcad22b6e85",
     "audio/se-bt-ko.mp3": "6ced2b52421f",
     "audio/se-bt-lose.mp3": "6dc96144e777",
     "audio/se-bt-magic-cast.mp3": "0d6f9290459c",
     "audio/se-bt-magic-hit.mp3": "723033baf76a",
+    "audio/se-bt-plant-hit.mp3": "58ecbb318b0d",
     "audio/se-bt-punch.mp3": "1665e058142a",
     "audio/se-bt-swing.mp3": "02acee26e429",
     "audio/se-bt-thunder.mp3": "7c223cf459bd",
+    "audio/se-bt-water-hit.mp3": "93c70c5f077d",
     "audio/se-ms-big-boom.mp3": "b212bf5b3a7e",
     "audio/se-ms-big-rise.mp3": "4d1f4de5bc34",
     "audio/se-ms-cheer.mp3": "674795f6861d",
@@ -11356,6 +11368,9 @@ const RHYTHM_MULTI_PUBLIC_RELEASE = true;
 // モンヒロバトルの技の演出の一新(24-battle-fx-renew.jsx・台帳 r1205-056)。コマ送りの絵と録音の効果音。
 //   false のあいだは今までの演出と合成音のまま(本番は変わらない)。ミハリの確認のあとで true にする
 const BATTLE_FX_RENEW_PUBLIC_RELEASE = true;
+// モンヒロバトルの技の演出の一新を全部の技へ広げる(24-battle-fx-renew.jsx の属性ごとの絵と音・台帳 r1205-056 追記7)。
+//   false のあいだは、一新した5つの技のほかは今までの演出と合成音のまま。社長の動画の確認とミハリの確認のあとで true にする
+const BATTLE_FX_RENEW_ALL_PUBLIC_RELEASE = false;
 // モンサクのバトルの演出と音の一新(56-monsuc-btfx.jsx・台帳 r1205-056)。技ごとの当たり・弱めた光・設定に従う揺れ・声援と一撃入魂のカットイン。
 //   2026-12-05 社長が動画(v2)で OK(問い1 A・問い2 B)→ ミハリの確認のあとで true
 const MONSUC_FX_RENEW_PUBLIC_RELEASE = true;
@@ -12097,6 +12112,9 @@ const BEYOND_SAME_SKY_STORY_ID = 'beyond_same_sky_story';
 // 「同じ空の先へ」(下の id)を見たあとに流す(社長「全部おすすめで」①)。同じ日に出るお話の id なので、ここでは文字で持つ
 const DESERT_CROWN_STORY_ID = 'desert_crown_story';
 const DESERT_CROWN_AFTER_STORY_ID = 'beyond_same_sky_story';
+// イッサ博士の歌のお話「自動アンコール発表会 ～ネジは1本～」(2026-12-07 社長 r1207-007)。新曲「ネジは1本」と一緒に出る。id は data/assistants.js の EVENT_REPLAYS と同じ。
+// 見たかは、ほかのイベントのお話と同じく mh_rhythm_event_story_v1 の id の並びに足す(新しいキーは作らない)
+const NEJI_WA_IPPON_STORY_ID = 'neji_wa_ippon_story';
 const RHYTHM_GRAND_OPEN_STORY_ID = 'rhythm_grand_open';
 // ソラシドの加入のお話を見終えたら、沖縄のおみやげとして 10,000ビートPをギフトで1回だけ届ける(2026-10-27 社長)。
 // ★届けたかは新しいキー mh_sorashido_gift_v1 に持つ(ギフトの一覧は古いものから消えるので、それだけでは二重を防げない・CLAUDE.md ⑦)。
@@ -20774,6 +20792,10 @@ const BATTLE_FX_RENEW_SHEETS = Object.freeze({
   'thunder-ball': { src: 'images/fx/battle/thunder-ball.webp', n: 20, w: 104, h: 120 },
   'water-splash': { src: 'images/fx/battle/water-splash.webp', n: 16, w: 112, h: 112 },
   'smoke-dark':   { src: 'images/fx/battle/smoke-dark.webp', n: 19, w: 112, h: 112 },
+  // 全部の技へ広げる(ステップ3・属性ごと)
+  'ice-glow':     { src: 'images/fx/battle/ice-glow.webp', n: 10, w: 112, h: 112 },
+  'holy-glow':    { src: 'images/fx/battle/holy-glow.webp', n: 10, w: 112, h: 112 },
+  'leaf-green':   { src: 'images/fx/battle/leaf-green.webp', n: 10, w: 112, h: 112 },
 });
 const BATTLE_FX_RENEW_SE = Object.freeze({
   jab: 'audio/se-bt-jab.mp3', punch: 'audio/se-bt-punch.mp3', swing: 'audio/se-bt-swing.mp3',
@@ -20784,6 +20806,9 @@ const BATTLE_FX_RENEW_SE = Object.freeze({
   // 勝ち負け・操作音(battleFxRenewUiSe)
   ko: 'audio/se-bt-ko.mp3', lose: 'audio/se-bt-lose.mp3',
   cardPick: 'audio/se-bt-card-pick.mp3', cardPlay: 'audio/se-bt-card-play.mp3', guard: 'audio/se-bt-guard.mp3',
+  // 全部の技へ広げる(ステップ3・属性ごとの当たり)
+  fireBig: 'audio/se-bt-fire-big.mp3', darkHit: 'audio/se-bt-dark-hit.mp3', iceHit: 'audio/se-bt-ice-hit.mp3',
+  waterHit: 'audio/se-bt-water-hit.mp3', plantHit: 'audio/se-bt-plant-hit.mp3', holyHit: 'audio/se-bt-holy-hit.mp3',
 });
 // 技ごとの組み立て。fx: s = 絵・on = 'enemy'(敵の丸枠の中心)/ 'slot'(使う子の枠)・at = 出す時刻・dur = 見せる長さ(ms)・
 //   size = 敵の丸枠(slot なら枠)の幅に対する倍率・x/y = ずれ(倍率と同じ単位)・rot = 回す角度・loop = コマを回し続ける(溜め)
@@ -20817,6 +20842,73 @@ const BATTLE_FX_RENEW_TIGER_THUNDER = Object.freeze(['Tiger-u0', 'Tiger-u2', 'Ti
 //   返す値: { kind, hit, hit2 }(hit/hit2 は技ごとの動きの当たる時刻 ms。種族の動き・ザンは null)
 //   attackerId: 攻撃する子の種族 / skillName: 技の名前(固有技の溜めは attackAnim に名前が無いので、呼ぶ側が渡す)
 // 公開の印(17 の BATTLE_FX_RENEW_PUBLIC_RELEASE)が切のあいだは出さない。動画を撮る道具だけ window.__mhBattleFxRenewPreview で見られる
+// ==== 全部の技へ広げる(ステップ3・台帳 r1205-056 追記7・社長「公開してから全技へ」) ====
+// 上の5つのほかの技は、技の属性ごとに1つずつ決めた絵と音にする(打撃・炎・雷・魔法・斬撃・闇・氷・水・草・光)。
+//   属性は技ごとの動き(SkillFxMotion)の着弾の型(form ← 技の色 c。24-battle-fx の SKM_FORM_OF_COLOR)、型の無い種族の動きは下の表で決める。
+//   通常の技: 当たりの絵1つ(2回当たる技は2つ)。必殺技: 大きな当たり+少し遅れてもう1つ、溜めは足下に属性の色の光が立ちのぼる。
+//   今までの使い回しの光の玉・輪・敵に重ねる絵(雷・爆発など)・必殺技の締めの線は、この技のあいだ隠す。飛んでいく物(弾・ハートなど)は残す
+//   公開の印は BATTLE_FX_RENEW_ALL_PUBLIC_RELEASE(17)。切のあいだは撮る道具だけ window.__mhBattleFxRenewAllPreview で見られる
+const BATTLE_FX_RENEW_ELEM_OF_FORM = Object.freeze({ burst:'strike', rubble:'strike', none:'strike', fire:'fire', bolt:'bolt', psy:'magic', bloom:'magic',
+  slash:'slash', rend:'slash', void:'dark', ice:'ice', water:'water', thorn:'plant', light:'holy' });
+// 型(form)を持たない種族の動き・ユグドラシル種の通常の技
+const BATTLE_FX_RENEW_ELEM_OF_THEME = Object.freeze({ stomp:'strike', rocks:'strike', crush:'strike', claw:'slash', beam:'holy', magic:'magic', petals:'magic', vine:'plant',
+  ygHeadbutt:'strike', ygAirDive:'strike', ygGreenLight:'plant', ygTongue:'strike', ygRoll:'strike', ygMoonDrop:'magic', ygCandy:'magic', ygStrawberry:'fire',
+  ygCakeCut:'slash', ygShadow:'dark' });
+// 必殺技の溜めで、技の型が引けない子(見せ場の動き atkMotion で撃つ子)の属性
+const BATTLE_FX_RENEW_ELEM_OF_MOTION = Object.freeze({ pandoraDualThunder:'bolt', arkHolyRain:'holy', miaSongNotes:'magic', floatStab:'dark', waterBurst:'water',
+  zanCombo:'slash', eikiSakuraCombo:'magic', kenshiTwinBlade:'slash' });
+// 属性ごとの絵と音。s: 当たりの絵 / cast: 撃つときの音 / hit: 当たる音(ずらす ms)/ big: 必殺技の当たる音 / hit2: 2回目の当たりの音 / charge: 溜めの音 /
+//   tone: 溜めの光(金の電気 spark-rise)の色を回す CSS の filter
+const BATTLE_FX_RENEW_ELEM = Object.freeze({
+  strike: { s:'toon-star', hit:['punch', 0], charge:'swing', tone:'hue-rotate(-25deg) saturate(1.3)' },
+  fire:   { s:'flame-swirl', cast:'fireCast', hit:['fireHit', 0], big:'fireBig', charge:'fireCast', tone:'hue-rotate(-35deg) saturate(1.6)' },
+  bolt:   { s:'thunder-ball', hit:['thunder', -20], charge:'elecCharge', tone:'' },
+  magic:  { s:'sparkle-pink', cast:'magicCast', hit:['magicHit', 0], charge:'magicCast', tone:'hue-rotate(265deg) saturate(1.3)' },
+  slash:  { s:'slash-cyan', rot:39, hit:['blade1', 0], hit2:'blade2', charge:'swing', tone:'hue-rotate(140deg)' },
+  dark:   { s:'smoke-dark', hit:['darkHit', 0], charge:'magicCast', tone:'hue-rotate(225deg) brightness(.75) saturate(1.4)' },
+  ice:    { s:'ice-glow', hit:['iceHit', 0], charge:'magicCast', tone:'hue-rotate(150deg) saturate(.8) brightness(1.15)' },
+  water:  { s:'water-splash', y:-0.22, hit:['waterHit', 0], charge:'magicCast', tone:'hue-rotate(170deg) saturate(1.3)' },
+  plant:  { s:'leaf-green', hit:['plantHit', 0], charge:'magicCast', tone:'hue-rotate(65deg) saturate(1.2)' },
+  holy:   { s:'holy-glow', hit:['holyHit', 0], charge:'magicCast', tone:'brightness(1.15)' },
+});
+const BATTLE_FX_RENEW_ELEM_HIDE = '.thm-atk__core,.thm-atk__ring,.skfx-over';
+const battleFxRenewAllOn = () => (typeof BATTLE_FX_RENEW_ALL_PUBLIC_RELEASE !== 'undefined' && BATTLE_FX_RENEW_ALL_PUBLIC_RELEASE === true)
+  || (typeof window !== 'undefined' && window.__mhBattleFxRenewAllPreview === true);
+// 技の型(theme)から属性を返す
+//   殴る・蹴る・回る・投げる体の動き(body)で、色が属性を持たない技(桃・モッチー・桜・白・金・岩・宇宙・念)と青い技は打撃、斬る動きは斬撃にする
+//   (例: モッチーの体当たりは c:'mocchi' で型が bloom = 魔法の光の粒に、ライガーの体当たりは青で水しぶきになってしまう。青はその子の色のことが多い)
+const BATTLE_FX_RENEW_PHYS_BODY = Object.freeze(['bash', 'jump', 'roll', 'jab', 'kick', 'flip', 'dash', 'gallop', 'lick', 'spin', 'toss']);
+const BATTLE_FX_RENEW_PLAIN_FORM = Object.freeze(['bloom', 'psy', 'light', 'rubble', 'burst', 'none']);
+const battleFxRenewElemOf = (theme) => {
+  const sp = theme && typeof skillFxSpecOf === 'function' ? skillFxSpecOf(theme) : null;
+  if (sp && sp.form && BATTLE_FX_RENEW_PHYS_BODY.includes(sp.body) && (BATTLE_FX_RENEW_PLAIN_FORM.includes(sp.form) || sp.form === 'water')) return 'strike';
+  if (sp && sp.form && sp.body === 'slash' && BATTLE_FX_RENEW_PLAIN_FORM.includes(sp.form)) return 'slash';
+  return (sp && sp.form && BATTLE_FX_RENEW_ELEM_OF_FORM[sp.form]) || BATTLE_FX_RENEW_ELEM_OF_THEME[theme] || 'strike';
+};
+// 属性の組み立てを作る(mode: 'normal' 通常の技 / 'unique' 必殺技の当たり / 'charge' 必殺技の溜め)。形は BATTLE_FX_RENEW の1件と同じ
+const battleFxRenewElemSpec = (elem, mode) => {
+  const e = BATTLE_FX_RENEW_ELEM[elem] || BATTLE_FX_RENEW_ELEM.strike;
+  if (mode === 'charge') return { fx: [{ s: 'spark-rise', on: 'slot', at: 0, dur: 650, size: 1.5, y: -0.1, loop: true, tone: e.tone }], se: [[e.charge || 'magicCast', 20]] };
+  const big = mode === 'unique';
+  const rot = e.rot || 0;
+  const y = e.y || 0;
+  const fx = [{ s: e.s, on: 'enemy', at: ['hit', -10], dur: big ? 400 : 300, size: big ? 1.55 : 1.15, y, rot }];
+  // 2回当たる技(hit2 がある技)は2つ目を少しずらして小さく。必殺技はさらに少し遅れてもう1つ(1技3枚まで)
+  fx.push({ s: e.s, on: 'enemy', at: ['hit2', -10], dur: 280, size: 1.0, x: 0.16, y: y - 0.1, rot: rot + 30 });
+  if (big) fx.push({ s: e.s, on: 'enemy', at: ['hit', 130], dur: 320, size: 1.05, x: -0.18, y: y + 0.08, rot: rot - 25 });
+  const se = [];
+  if (e.cast) se.push([e.cast, 0]);
+  se.push([big && e.big ? e.big : e.hit[0], ['hit', e.hit[1]]]);
+  if (e.hit2) se.push([e.hit2, ['hit2', 0]]);
+  // 必殺技は、共通の衝撃の輪・締めの光の線(どの技も同じ)と光の柱・地割れ(光の技の使い回し)だけ隠す。
+  //   型ごとの締めの絵(氷の柱・炎の柱・雷など。uex-impact の中の SpecialFinish)は属性に合っているので残す
+  return { fx, se, hide: BATTLE_FX_RENEW_ELEM_HIDE + (big ? ',.spm__finish:not(.uex-impact .spm__finish),.spm__shock,.uex-pillar,.uex-crack' : '') };
+};
+// 型の無い種族の動き(stomp など)は当たる時刻を持たないので、動きの長さの半ばを当たる時刻にする
+const battleFxRenewHitOfTheme = (theme) => {
+  const ms = typeof THEMED_ATTACK_MS !== 'undefined' && THEMED_ATTACK_MS[theme] ? THEMED_ATTACK_MS[theme] : 450;
+  return Math.round(ms * 0.45);
+};
 const battleFxRenewOn = () => (typeof BATTLE_FX_RENEW_PUBLIC_RELEASE !== 'undefined' && BATTLE_FX_RENEW_PUBLIC_RELEASE === true)
   || (typeof window !== 'undefined' && window.__mhBattleFxRenewPreview === true);
 const battleFxRenewKindOf = (anim, attackerId, skillName = null) => {
@@ -20826,17 +20918,34 @@ const battleFxRenewKindOf = (anim, attackerId, skillName = null) => {
     const sp = theme && typeof skillFxSpecOf === 'function' ? skillFxSpecOf(theme) : null;
     return { kind, hit: sp && Number.isFinite(sp.hit) ? sp.hit : null, hit2: sp && Number.isFinite(sp.hit2) ? sp.hit2 : null };
   };
+  // 属性の組み立て(全部の技へ広げた分)。spec を持たせて返す
+  const all = battleFxRenewAllOn();
+  const elemOut = (elem, mode, theme = null) => {
+    const o = out(`${mode}:${elem}`, theme);
+    if (mode !== 'charge' && o.hit == null) o.hit = battleFxRenewHitOfTheme(theme);
+    return { ...o, elem, spec: battleFxRenewElemSpec(elem, mode) };
+  };
   if (anim.charge === true) {
-    if (attackerId !== 'Tiger' || typeof skillAttackThemeOf !== 'function') return null;
-    return BATTLE_FX_RENEW_TIGER_THUNDER.includes(skillAttackThemeOf(attackerId, name, true)) ? out('tigerCharge') : null;
+    const t = typeof skillAttackThemeOf === 'function' ? skillAttackThemeOf(attackerId, name, true) : null;
+    if (attackerId === 'Tiger' && BATTLE_FX_RENEW_TIGER_THUNDER.includes(t)) return out('tigerCharge');
+    if (!all) return null;
+    const mon = typeof ALL_PLAYER_MONSTERS !== 'undefined' ? ALL_PLAYER_MONSTERS[attackerId] : null;
+    const elem = t ? battleFxRenewElemOf(t) : (BATTLE_FX_RENEW_ELEM_OF_MOTION[mon && mon.atkMotion] || 'strike');
+    return elemOut(elem, 'charge');
   }
   if (anim.zanCombo) return !anim.sakura && anim.charge !== false ? out('zan') : null;
   const theme = typeof themedAttackKindOf === 'function' ? themedAttackKindOf(anim, attackerId) : null;
   if (!theme) return null;
-  if (anim.charge === false) return BATTLE_FX_RENEW_TIGER_THUNDER.includes(theme) ? out('tigerThunder', theme) : null;
+  if (anim.charge === false) {
+    if (BATTLE_FX_RENEW_TIGER_THUNDER.includes(theme)) return out('tigerThunder', theme);
+    return all ? elemOut(battleFxRenewElemOf(theme), 'unique', theme) : null;
+  }
   if (theme === 'Pixie-n7') return out('pixieKiss', theme);
-  return theme === 'punch' || theme === 'fire' ? out(theme) : null;
+  if (theme === 'punch' || theme === 'fire') return out(theme);
+  return all ? elemOut(battleFxRenewElemOf(theme), 'normal', theme) : null;
 };
+// info(battleFxRenewKindOf の返す値)の組み立て
+const battleFxRenewSpecOf = (info) => (info ? (info.spec || BATTLE_FX_RENEW[info.kind] || null) : null);
 // at の書き方(数字 / ['hit', ずらす] / ['hit2', ずらす])を ms へ直す。当たる時刻が分からなければ null(出さない)
 const battleFxRenewAt = (at, info) => {
   if (Number.isFinite(at)) return at;
@@ -20846,7 +20955,7 @@ const battleFxRenewAt = (at, info) => {
 };
 // 一新した技の音を鳴らす(info は battleFxRenewKindOf の返す値)。鳴らしたら true(呼ぶ側は今までの合成音を鳴らさない)。msOf は戦闘の速さで縮める関数(60-app の battleMs)
 const battleFxRenewPlaySe = (info, msOf) => {
-  const spec = info && info.kind ? BATTLE_FX_RENEW[info.kind] : null;
+  const spec = battleFxRenewSpecOf(info);
   if (!spec || !spec.se || typeof Audio_ === 'undefined' || !Audio_.playSeFile) return false;
   const ms = typeof msOf === 'function' ? msOf : (v) => v;
   spec.se.forEach(([k, at]) => {
@@ -20873,14 +20982,14 @@ const battleFxRenewPreload = () => {
 //     1枚出すたびに帯全体(雷で 幅5000px×高300px・端末の点で 3倍)の描画の層ができ、iPhone の Safari は動く層を丸ごと描いて持つため1枚で数十MBになっていた。
 //     見た目(コマの絵・速さ・大きさ)は同じ。層は枠の大きさだけになる
 const btfxStripEnd = (n) => `${Math.round((n / Math.max(1, n - 1)) * 10000) / 100}%`;
-const BattleFxRenewSprite = ({ k, x, y, size, delay, dur, loop, rot }) => {
+const BattleFxRenewSprite = ({ k, x, y, size, delay, dur, loop, rot, tone }) => {
   const sh = BATTLE_FX_RENEW_SHEETS[k];
   if (!sh) return null;
   const w = Math.round(size), h = Math.round(size * sh.h / sh.w);
   const frameMs = loop ? Math.max(320, sh.n * 55) : dur;
   return (
     <i data-btfx={k} data-btfx-loop={loop ? 'true' : undefined} style={{ left: Math.round(x), top: Math.round(y), width: w, height: h, marginLeft: -Math.round(w / 2), marginTop: -Math.round(h / 2),
-      '--btfx-n': sh.n, '--btfx-rot': `${rot || 0}deg`, animationDelay: `${Math.round(delay)}ms`, animationDuration: `${Math.round(dur)}ms` }}>
+      '--btfx-n': sh.n, '--btfx-rot': `${rot || 0}deg`, ...(tone ? { filter: tone } : {}), animationDelay: `${Math.round(delay)}ms`, animationDuration: `${Math.round(dur)}ms` }}>
       <b style={{ backgroundImage: `url("${sh.src}")`, '--btfx-end': btfxStripEnd(sh.n), animationDelay: `${Math.round(delay)}ms`, animationDuration: `${Math.round(frameMs)}ms` }}/>
     </i>
   );
@@ -20910,7 +21019,8 @@ const BattleFxRenewLayer = ({ anim, attackerId, skillName = null, speed = 1, off
     setGeo({ enemy, slot: box(slotEl) });
   }, [kind, anim]);
   if (!kind || !geo) return null;
-  const spec = BATTLE_FX_RENEW[kind];
+  const spec = battleFxRenewSpecOf(info);
+  if (!spec) return null;
   const sp = Number(speed);
   const scale = 1 / (Number.isFinite(sp) && sp > 0 ? sp : 1);
   const out = [];
@@ -20920,7 +21030,7 @@ const BattleFxRenewLayer = ({ anim, attackerId, skillName = null, speed = 1, off
     if (!base || at == null) return;
     const unit = p.on === 'slot' ? Math.max(48, Math.min(base.w, 120)) : Math.max(90, Math.min(base.w, 170));
     out.push(<BattleFxRenewSprite key={`${kind}-${i}`} k={p.s} x={base.x + (p.x || 0) * unit} y={base.y + (p.y || 0) * unit} size={unit * (p.size || 1)}
-      delay={at * scale} dur={Math.max(120, p.dur * scale)} loop={!!p.loop} rot={p.rot}/>);
+      delay={at * scale} dur={Math.max(120, p.dur * scale)} loop={!!p.loop} rot={p.rot} tone={p.tone}/>);
   });
   return ReactDOM.createPortal(
     <div data-battle-fx-renew={kind} aria-hidden="true" className="fixed inset-0 pointer-events-none overflow-hidden" style={{ zIndex: 9600 }}>
@@ -36673,6 +36783,7 @@ const RHYTHM_ASSIST_SESSION_SOLO_LINES = Object.freeze({
     'listen:megalovania_sans': [['excited', '0:18からいきなりいちばん強いの！ ずっとドキドキだよ♪']],
     'listen:megalovania_smash': [['excited', '0:10でもういちばん強くなるの！ 2分半にぎゅっと詰まってるよ♪']],
     'listen:midnight_studio': [['excited', '2:00でいちばん強くなるの！ ここまぢでアガる♪']],
+    'listen:neji_wa_ippon': [['excited', '1:38からいちばん強いとこ来て、2:17までずっとアガりっぱなし！まぢ楽しい♪']],
     'listen:nnrt': [['excited', '0:47でいちばん強いとこ来る！ 1:59でもっかいアガるのまぢ最高ぢゃん♪']],
     'listen:reason': [['excited', '1:09でいちばん強いとこ来るの！ BPM184の速さでアガりっぱなしぢゃん♪']],
     'listen:rpg': [['excited', '0:53でいきなりいちばん強いの！ ドキドキが止まらないよ♪']],
@@ -36783,6 +36894,7 @@ const RHYTHM_ASSIST_SESSION_SOLO_LINES = Object.freeze({
     'listen:megalovania_sans': [['normal', '最初の静かなところと、2:26の終わりぎわ、すてきでつ']],
     'listen:megalovania_smash': [['normal', '1:14と1:43の静かなところ、すーっと入ってすてきでつ']],
     'listen:midnight_studio': [['normal', '最初の静かなところ、夜みたいにやさしくてきれいでつ']],
+    'listen:neji_wa_ippon': [['normal', '1:19で一度ふつうに戻って、ひと息つく所があるのが好きでつ。そこから先もきれいでつね']],
     'listen:nnrt': [['normal', '0:52からの静かな所、張りつめた中にひと息つける間がきれいです']],
     'listen:reason': [['normal', '0:00から0:24までの静かな入り、そこから一気に強くなる流れがきれいです♪']],
     'listen:rpg': [['normal', '0:24の静かなところ、すーっと入ってきてすてきでつ']],
@@ -36893,6 +37005,7 @@ const RHYTHM_ASSIST_SESSION_SOLO_LINES = Object.freeze({
     'listen:megalovania_sans': [['excited', '0:52から1:18までいちばん強いのが続くよ♡ すごいね♡']],
     'listen:megalovania_smash': [['excited', '1:08と1:49でいちばん強くなるよ♡ ぐっとくるね♡']],
     'listen:midnight_studio': [['excited', '2:58からいちばん強いのが続くよ♡ 最高潮だよ♡']],
+    'listen:neji_wa_ippon': [['excited', '0:43で強めになって、1:38からはいちばん強い！ももも全力でいくよ♡']],
     'listen:nnrt': [['excited', '0:47も1:59もいちばん強い！ ももはそこで全力でいくよ♡']],
     'listen:reason': [['excited', '1:09と1:50、いちばん強いとこが2回も来る！ ももはこの盛り上がりが大好き♡']],
     'listen:rpg': [['excited', '3:06と3:11、いちばん強いのが続くよ♡ すごいね♡']],
@@ -37003,6 +37116,7 @@ const RHYTHM_ASSIST_SESSION_SOLO_LINES = Object.freeze({
     'listen:megalovania_sans': [['happy', '2分39秒、ずっと強い音で押してくるな。戦いの前みたいだぞ']],
     'listen:megalovania_smash': [['happy', 'BPM160で強く打つ音が多いな。長い冒険みたいで元気が出るぞ']],
     'listen:midnight_studio': [['happy', 'BPM148でちょうどいいぞ。夜の冒険にぴったりだな']],
+    'listen:neji_wa_ippon': [['normal', '2分ちょっとの短い旅だよ。いちばん強い山は1:38から、そこまで膝を温存しとけよな']],
     'listen:nnrt': [['normal', '2分ちょっとの決戦だな。BPM202で最後まで攻め続けるからな']],
     'listen:reason': [['normal', '5分半の長い冒険だな。BPM184で駆け抜けるからな、息を整えていけよ']],
     'listen:rpg': [['happy', 'BPM175で速いぞ。強い音が多くて冒険が走り出すみたいだな']],
@@ -37113,6 +37227,7 @@ const RHYTHM_ASSIST_SESSION_SOLO_LINES = Object.freeze({
     'listen:megalovania_sans': [['happy', '2:26でスッと静かになって終わるの、きれいだよね笑']],
     'listen:megalovania_smash': [['happy', '2:11からすっと落ち着いて終わるの、余韻があっていいよね笑']],
     'listen:midnight_studio': [['happy', '3:32で静かに締めるところ、余韻あっていいよね笑']],
+    'listen:neji_wa_ippon': [['happy', '2:17で少し落ち着いて締める感じ、きれいに終わるのいいよね笑']],
     'listen:nnrt': [['happy', '1:59からいちばん強いとこで押し切って終わるの、締めがかっこいいよね笑']],
     'listen:reason': [['happy', '5分半ずっと強い音で押し切る曲なんだよね笑 最後まで集中していこう']],
     'listen:rpg': [['happy', '3:58でスッと静かになって終わるの、余韻があっていいよね笑']],
@@ -37223,6 +37338,7 @@ const RHYTHM_ASSIST_SESSION_SOLO_LINES = Object.freeze({
     'listen:megalovania_sans': [['happy', '1:22でひと息ついて、1:38からまた上げていくのがいいんだよね〜']],
     'listen:megalovania_smash': [['happy', '1:08で上げて、1:14で1回落とす緩急がいいんだよね〜']],
     'listen:midnight_studio': [['happy', '1:14でいったん落として、1:27からまた上げるのがいいんだよね〜']],
+    'listen:neji_wa_ippon': [['happy', '静かに始まって0:43で上げて、1:19で落として1:38で一番上。わかりやすい構成なんだよね〜']],
     'listen:nnrt': [['happy', '0:52でいったん静かにして、1:11でまた強めに戻す。溜めの置き方がうまいんだよね〜']],
     'listen:reason': [['happy', '1:09で一度いちばん強くして、1:19で落として、1:50でまた上げる。構成が効いてるんだよね〜']],
     'listen:rpg': [['happy', '1:23でひと息ついて、2:00でまたいちばん強くするのがいいんだよね〜']],
@@ -37333,6 +37449,7 @@ const RHYTHM_ASSIST_SESSION_SOLO_LINES = Object.freeze({
     'listen:megalovania_sans': [['normal', 'BPM240です。強く打つ音が43%・・・！ 速くて力強いです']],
     'listen:megalovania_smash': [['normal', 'BPM160です。強く打つ音が64%・・・！ かなり力強いです']],
     'listen:midnight_studio': [['normal', 'BPM148です。強く打つ音が31%・・・！ まざる音がいいです']],
+    'listen:neji_wa_ippon': [['normal', 'BPM149、強い音37%・軽い音2%。強打が多めの配分だぜ・・・！']],
     'listen:nnrt': [['normal', 'BPM202、強い音46%・軽い音1%。ほぼ全部が強打の配分だぜ・・・！']],
     'listen:reason': [['normal', 'BPM184、強い音43%・軽い音8%。強く打つ音で押していく配分だぜ・・・！']],
     'listen:rpg': [['normal', 'BPM175です。強く打つ音が59%・・・！ 速くて力強いです']],
@@ -37443,6 +37560,7 @@ const RHYTHM_ASSIST_SESSION_SOLO_LINES = Object.freeze({
     'listen:megalovania_sans': [['normal', '1:22と1:26は少し落ち着くから、ひと息つけるね']],
     'listen:megalovania_smash': [['normal', '1:43で1度静かになるから、そこでひと息つけるね']],
     'listen:midnight_studio': [['normal', '1:14の静かなところ、ひと息つけるね']],
+    'listen:neji_wa_ippon': [['normal', '1:19からのふつうの所で指を休めて、1:38からの山に備えようかな']],
     'listen:nnrt': [['normal', '0:52から1:06の静かな所でひと息。そこで指を整えようかな']],
     'listen:reason': [['normal', '0:39から1:09のふつうの所でひと息。そこで整えてから強いとこへ行こうかな']],
     'listen:rpg': [['normal', '1:23の静かなところ、ひと息つけるね']],
@@ -42300,7 +42418,7 @@ const RHYTHM_SONG_OWNED_KEY = 'mh_rhythm_owned_songs_v1';
 const RHYTHM_SONG_DEFAULT_PRICE = 500;
 // 有料の曲: { 曲の id: ビートP }。2026-11-26 クリスマスの3曲も有料(台帳 r1126-036・ショート版は全編といっしょに開く)。2026-11-14 の新曲3つから(departure!・RPG・Midnight Studio。LAMIA・サウダージ・メガロバニアは無料のまま)
 // Battle #5 は 2026-11-23 から止めていたが、11/28 10:00 に解禁(台帳 r1126-064)。公開曲の一覧と同じ変更で、値段(500)と組(short ver. は原曲と一緒に開く)を戻した
-const RHYTHM_SONG_PRICES = Object.freeze({ departure: 500, rpg: 500, midnight_studio: 500, hopes_and_dreams: 500, sparkling_pink_overture: 500, seasons_of_a_little_plaza: 500, eiyuu_no_akashi: 500, gourmet_race_64: 500, dr_wily_stage_1: 500, erfolg: 500, amakakeru_tsubasa: 500, beyond_the_same_sky: 500, desert_crown: 500, walkure: 500, battle_5: 500, kiss_mystery: 500, dear_santa: 500, winter_fall: 500, glass_crown: 500, three_y_three_s: 500, reason: 500, nnrt: 500, thunderbolt: 500, almagest: 500, coconatsu: 500, sweet_trap: 500 });
+const RHYTHM_SONG_PRICES = Object.freeze({ departure: 500, rpg: 500, midnight_studio: 500, hopes_and_dreams: 500, sparkling_pink_overture: 500, seasons_of_a_little_plaza: 500, eiyuu_no_akashi: 500, gourmet_race_64: 500, dr_wily_stage_1: 500, erfolg: 500, amakakeru_tsubasa: 500, beyond_the_same_sky: 500, desert_crown: 500, walkure: 500, battle_5: 500, kiss_mystery: 500, dear_santa: 500, winter_fall: 500, glass_crown: 500, three_y_three_s: 500, reason: 500, nnrt: 500, thunderbolt: 500, almagest: 500, coconatsu: 500, sweet_trap: 500, neji_wa_ippon: 500 });
 // 1曲の値段で、組の別の版(short ver.)もいっしょに遊べる(2026-11-14 社長「1曲500で両方ついてくる」)。{ 別の版の id: 買う曲の id }。
 // 保存するのは買った曲(全編)の id だけ。別の版は、全編を持っていれば開く(保存の形は変えない)
 // 2026-11-19 英雄の証も同じ形にそろえた(ミラクル☆ミルクティ版 → 戦闘版。交換所で2枚に分かれて出ていたのを1枚・500Pで両版に)
@@ -158481,7 +158599,7 @@ function MonsterHeroGame() {
   const FLOWER3_RANKING_EVENT_ID = 'flower3_2026_11_23'; // data/rhythm-event.js の FLOWER3_EVENT_ID と同じ(閉幕の会話の検査が本体の中で引く)
   const FLOWER3_OPEN_STORY_ID = 'flower3_2026_ep1';
   const FLOWER3_THANKS_STORY_ID = 'flower3_2026_ep8';
-  const RHYTHM_EVENT_STORY_IDS = [...HALLOWEEN_NIGHT_STORY_IDS, ...RAID_JACK_STORY_IDS, ...RAID_XMAS_STORY_IDS, ...PANDORA_WINGS_STORY_IDS, ...FLOWER3_STORY_IDS, FLOWER3_THANKS_STORY_ID, PANDORA_WINGS_THANKS_STORY_ID, MONBEAT_CUP_STORY_ID, MONBEAT_CUP_THANKS_STORY_ID, SYMPHONY_STORY_ID, SYMPHONY_THANKS_STORY_ID, RAID_JACK_RHYTHM_STORY_ID, RHYTHM_MASU_CALL_STORY_ID, BEAT_POINT_ALWAYS_STORY_ID, RHYTHM_SIX_LANE_STORY_ID, BEAT_POINT_UP_STORY_ID, RHYTHM_MULTI_FRIENDS_STORY_ID, RAID_JACK_HOWTO_STORY_ID, ATSU_JOIN_STORY_ID, KYUKO_JOIN_STORY_ID, SORASHIDO_JOIN_STORY_ID, ERUBIN_JOIN_STORY_ID, CARD_CUP_STORY_ID, RHYTHM_GRAND_OPEN_TEASER_STORY_ID, RHYTHM_GRAND_OPEN_STORY_ID, MONSUC_BETA_EP1_STORY_ID, MONSUC_BETA_EP2_STORY_ID, SPARKLING_PINK_STORY_ID, KYUKO_WINTER_STORY_ID, KIKI_TWINTAIL_STORY_ID, BEYOND_SAME_SKY_STORY_ID, DESERT_CROWN_STORY_ID];
+  const RHYTHM_EVENT_STORY_IDS = [...HALLOWEEN_NIGHT_STORY_IDS, ...RAID_JACK_STORY_IDS, ...RAID_XMAS_STORY_IDS, ...PANDORA_WINGS_STORY_IDS, ...FLOWER3_STORY_IDS, FLOWER3_THANKS_STORY_ID, PANDORA_WINGS_THANKS_STORY_ID, MONBEAT_CUP_STORY_ID, MONBEAT_CUP_THANKS_STORY_ID, SYMPHONY_STORY_ID, SYMPHONY_THANKS_STORY_ID, RAID_JACK_RHYTHM_STORY_ID, RHYTHM_MASU_CALL_STORY_ID, BEAT_POINT_ALWAYS_STORY_ID, RHYTHM_SIX_LANE_STORY_ID, BEAT_POINT_UP_STORY_ID, RHYTHM_MULTI_FRIENDS_STORY_ID, RAID_JACK_HOWTO_STORY_ID, ATSU_JOIN_STORY_ID, KYUKO_JOIN_STORY_ID, SORASHIDO_JOIN_STORY_ID, ERUBIN_JOIN_STORY_ID, CARD_CUP_STORY_ID, RHYTHM_GRAND_OPEN_TEASER_STORY_ID, RHYTHM_GRAND_OPEN_STORY_ID, MONSUC_BETA_EP1_STORY_ID, MONSUC_BETA_EP2_STORY_ID, SPARKLING_PINK_STORY_ID, KYUKO_WINTER_STORY_ID, KIKI_TWINTAIL_STORY_ID, BEYOND_SAME_SKY_STORY_ID, DESERT_CROWN_STORY_ID, NEJI_WA_IPPON_STORY_ID];
   // ★イベントid → そのイベントの会話id。**イベントを足したらここへ1行足す。**
   //   以前はここが第1回のidの直書きで、第2回が始まっても第1回の会話が流れる形になっていた
   //   (2026-09-17に第2回を足したときに直した)。書かなかったイベントでは会話は流れない。
@@ -159009,6 +159127,15 @@ function MonsterHeroGame() {
     if (!(bootPhase === 'GAME' && gameState === 'HOME') || eventReplay || rhythmEventStoryPending || rhythmHellGuide) return;
     if (rhythmEventStoryStartedRef.current.includes(DESERT_CROWN_STORY_ID)) return;
     setRhythmEventStoryPending(prev => prev || DESERT_CROWN_STORY_ID);
+  }, [rhythmEventStorySeen, bootPhase, gameState, eventReplay, rhythmEventStoryPending, rhythmHellGuide]);
+  // イッサ博士の歌のお話(2026-12-07 社長 r1207-007)。新曲「ネジは1本」と一緒に出る。
+  //   ほかのお話・告知と同じ入口: 更新のあとに初めてゲームを開いて HOME に着いたとき、だれにでも1回だけ流す
+  //   (ほかのお話が先に流れようとしていたら待つ)。見たかは mh_rhythm_event_story_v1 の id(新しいキーは作らない)
+  useEffect(() => {
+    if (!Array.isArray(rhythmEventStorySeen) || rhythmEventStorySeen.includes(NEJI_WA_IPPON_STORY_ID)) return;
+    if (!(bootPhase === 'GAME' && gameState === 'HOME') || eventReplay || rhythmEventStoryPending || rhythmHellGuide) return;
+    if (rhythmEventStoryStartedRef.current.includes(NEJI_WA_IPPON_STORY_ID)) return;
+    setRhythmEventStoryPending(prev => prev || NEJI_WA_IPPON_STORY_ID);
   }, [rhythmEventStorySeen, bootPhase, gameState, eventReplay, rhythmEventStoryPending, rhythmHellGuide]);
   // ソラシドの加入のお話を見たら、マーケットにカード「ソラシド」が並ぶ(data/breeder.js の sorashidoCardOnSale。公開の印 assistantSorashido も要る)。
   // お話を流すのは上の加入のお話の所
@@ -162334,6 +162461,7 @@ function MonsterHeroGame() {
     kikiTwintailStorySeen: Array.isArray(rhythmEventStorySeen) && rhythmEventStorySeen.includes(KIKI_TWINTAIL_STORY_ID),
     beyondSameSkyStorySeen: Array.isArray(rhythmEventStorySeen) && rhythmEventStorySeen.includes(BEYOND_SAME_SKY_STORY_ID),
     desertCrownStorySeen: Array.isArray(rhythmEventStorySeen) && rhythmEventStorySeen.includes(DESERT_CROWN_STORY_ID),
+    nejiWaIpponStorySeen: Array.isArray(rhythmEventStorySeen) && rhythmEventStorySeen.includes(NEJI_WA_IPPON_STORY_ID),
     // クリスマスの序章(イベントページで読んだら、回想にも並ぶ。読んだ印は mh_xmas_story_v1)
     xmasStory00Seen: Array.isArray(xmasStoryClearedIds) && xmasStoryClearedIds.includes('xs00'),
     symphonyEventSeen: Array.isArray(rhythmEventStorySeen) && rhythmEventStorySeen.includes(SYMPHONY_STORY_ID) };
@@ -173158,7 +173286,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
         // 既定値は今まで鳴っていた曲そのものなので、これまでの音は変わらない
         ['enhance','準備・強化フェーズ BGM'],['result','WAVE後リザルト BGM'],['gameOver','敗北 BGM']]},
       {id:'battle',label:'バトル'},
-      {id:'event',label:'イベント',items:[['kikiIntro','きき加入イベント BGM'],['momosukeIntro','ももすけ登場イベント BGM'],['monbeatCupEvent','モンヒロビート大会イベント BGM'],['rhythmMultiEvent','みんなで対戦のお話 BGM'],['masuCallEvent','マスモンとセッションのお話 BGM'],['halloweenNightEvent','ハロウィン・ナイトのお話 BGM'],['assistantChatStoryEvent','助手とおしゃべりのお話 BGM'],['atsuJoinStoryEvent','あつ加入のお話 BGM'],['kyukoJoinStoryEvent','きゅうこ加入のお話 BGM'],['cardBattleIntroEvent','MFバトルカードのお話 BGM'],['cardCupStoryEvent','個人杯のお話 BGM'],['pandoraWingsStoryEvent','鍵の向こう側へのお話 BGM'],['flowerTrioStoryEvent','咲かせて！ハナウタ・ノートのお話 BGM'],['beyondSameSkyStoryEvent','あつとみゅあの歌のお話 BGM'],['sparklingPinkStoryEvent','ききの「初めての曲」のお話 BGM'],['kikiTwintailStoryEvent','ききの「ツインテール」のお話 BGM'],['desertCrownStoryEvent','えるびんの「砂の向こうの歌」のお話 BGM']]},
+      {id:'event',label:'イベント',items:[['kikiIntro','きき加入イベント BGM'],['momosukeIntro','ももすけ登場イベント BGM'],['monbeatCupEvent','モンヒロビート大会イベント BGM'],['rhythmMultiEvent','みんなで対戦のお話 BGM'],['masuCallEvent','マスモンとセッションのお話 BGM'],['halloweenNightEvent','ハロウィン・ナイトのお話 BGM'],['assistantChatStoryEvent','助手とおしゃべりのお話 BGM'],['atsuJoinStoryEvent','あつ加入のお話 BGM'],['kyukoJoinStoryEvent','きゅうこ加入のお話 BGM'],['cardBattleIntroEvent','MFバトルカードのお話 BGM'],['cardCupStoryEvent','個人杯のお話 BGM'],['pandoraWingsStoryEvent','鍵の向こう側へのお話 BGM'],['flowerTrioStoryEvent','咲かせて！ハナウタ・ノートのお話 BGM'],['beyondSameSkyStoryEvent','あつとみゅあの歌のお話 BGM'],['sparklingPinkStoryEvent','ききの「初めての曲」のお話 BGM'],['kikiTwintailStoryEvent','ききの「ツインテール」のお話 BGM'],['desertCrownStoryEvent','えるびんの「砂の向こうの歌」のお話 BGM'],['nejiWaIpponStoryEvent','イッサ博士の「自動アンコール発表会」のお話 BGM']]},
       {id:'other',label:'その他',items:[['rhythmModeSelect','モンヒロビート モード選び BGM'],['market','マーケット BGM'],['temple','神殿 BGM'],['trainingMenu','修行メニュー BGM'],['trainingBoard','修行中 BGM']]},
     ];const battleModes=BGM_BATTLE_MODE_TABS;const selected=categories.find(category=>category.id===bgmArrangementCategory)||categories[0];const selectedMode=battleModes.find(mode=>mode.id===bgmArrangementBattleMode)||battleModes[0];const items=selected.id==='battle'?selectedMode.items:selected.items;return <><div role="tablist" aria-label="BGMカテゴリ" className="grid grid-cols-4 gap-1 mb-3">{categories.map(category=><button key={category.id} type="button" role="tab" aria-selected={selected.id===category.id} onClick={()=>setBgmArrangementCategory(category.id)} className={`min-h-[44px] rounded-xl border px-1 text-[10px] font-black ${selected.id===category.id?'bg-indigo-600 border-indigo-300 text-white':'bg-slate-900 border-white/15 text-slate-300'}`}>{category.label}</button>)}</div>{selected.id==='battle'&&<div role="tablist" aria-label="バトルモード" className={`grid ${battleModes.length>=6?'grid-cols-3':battleModes.length>=5?'grid-cols-5':'grid-cols-4'} gap-1 mb-4`}>{battleModes.map(mode=><button key={mode.id} type="button" role="tab" aria-selected={selectedMode.id===mode.id} onClick={()=>setBgmArrangementBattleMode(mode.id)} className={`min-h-[44px] rounded-xl border px-1 text-[10px] font-black ${selectedMode.id===mode.id?'bg-fuchsia-700 border-fuchsia-300 text-white':'bg-slate-900 border-white/15 text-slate-300'}`}>{mode.label}</button>)}</div>}<div className="space-y-4">{selected.id==='other'&&[
       ['autoVictoryJingle','AUTO時 敵撃破ファンファーレ'],

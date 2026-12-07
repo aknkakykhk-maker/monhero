@@ -2468,6 +2468,20 @@
     "source": "command"
    },
    "energySpread": "strong"
+  },
+  "neji_wa_ippon": {
+   "flowPlacement": true,
+   "audio": "monster-hero/audio/bgm-neji-wa-ippon.mp3",
+   "chartRevision": 45,
+   "audioSha256": "d790eb0f03d72a85a7064f384775df53866493a54feb0a2b2bdf92dfa26be8e4",
+   "durationMs": 142752,
+   "analyzedTiming": {
+    "bpm": 148.701,
+    "beatZeroMs": 1477.5,
+    "beatsPerBar": 4,
+    "subdivisionsPerBeat": 4,
+    "source": "detected"
+   }
   }
  }
 }

@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 5db5d72dcbd5a2e9
+// source-sha256: 7740de25ba5bfefc
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -755,6 +755,12 @@ const EVENT_REPLAY_GROUPS = Object.freeze([{
   note: '新しい育成場のお話',
   color: '#4ade80'
 }, {
+  id: 'issa_song',
+  genre: 'song',
+  label: 'イッサ博士の歌',
+  note: '時計塔の自動アンコール発表会のお話',
+  color: '#e2e8f0'
+}, {
   id: 'wof_song',
   genre: 'song',
   emoji: '🌌',
@@ -881,6 +887,10 @@ const EVENT_REPLAY_SONG_STORIES = Object.freeze({
   beyond_same_sky_story: {
     songId: 'beyond_the_same_sky',
     who: ['atsu', 'mua']
+  },
+  neji_wa_ippon_story: {
+    songId: 'neji_wa_ippon',
+    who: ['dra']
   }
 });
 const EVENT_REPLAY_PLAY_AREAS = Object.freeze([{
@@ -6466,6 +6476,13 @@ const BGM_TRACKS = [{
   gain: 1,
   loop: true
 }, {
+  id: 'melo_neji_wa_ippon',
+  name: 'ネジは1本',
+  creator: 'イッサ博士',
+  src: 'audio/bgm-neji-wa-ippon.mp3',
+  gain: 1,
+  loop: true
+}, {
   id: 'melo_emerald_rush',
   name: 'Emerald Rush',
   creator: 'オリジナル',
@@ -8336,6 +8353,7 @@ const DEFAULT_BGM_ARRANGEMENT = Object.freeze({
   flowerTrioStoryEvent: 'original_event_01',
   beyondSameSkyStoryEvent: 'original_event_01',
   desertCrownStoryEvent: 'original_event_01',
+  nejiWaIpponStoryEvent: 'original_event_01',
   sparklingPinkStoryEvent: 'melo_sparkling_pink_overture',
   kikiTwintailStoryEvent: 'melo_seasons_of_a_little_plaza',
   erubinJoinStoryEvent: 'original_event_01',
@@ -8448,6 +8466,7 @@ const EVENT_BGM_SCENES = Object.freeze({
   flower3_2026_ep8: 'flowerTrioStoryEvent',
   beyond_same_sky_story: 'beyondSameSkyStoryEvent',
   desert_crown_story: 'desertCrownStoryEvent',
+  neji_wa_ippon_story: 'nejiWaIpponStoryEvent',
   sparkling_pink_kiki_story: 'sparklingPinkStoryEvent',
   kiki_twintail_2026_11: 'kikiTwintailStoryEvent',
   erubin_join_2026_11: 'erubinJoinStoryEvent',
@@ -8954,6 +8973,7 @@ const Audio_ = (() => {
     "audio/bgm-monsuc-training.mp3": "9bfeb31fb38a",
     "audio/bgm-monsuc-win.mp3": "b708c1a263da",
     "audio/bgm-mou-hitotsu-no-sekai-e.mp3": "633ed0ee2501",
+    "audio/bgm-neji-wa-ippon.mp3": "d790eb0f03d7",
     "audio/bgm-nnrt.mp3": "994de1aad060",
     "audio/bgm-nothing-without-you.mp3": "4cb261cf1cd9",
     "audio/bgm-nv-forgotten-tombs.mp3": "ad90fb6471d5",
@@ -9025,18 +9045,24 @@ const Audio_ = (() => {
     "audio/se-bt-blade-3.mp3": "391510f19a72",
     "audio/se-bt-card-pick.mp3": "0430ecc6a8e0",
     "audio/se-bt-card-play.mp3": "048c7759e14c",
+    "audio/se-bt-dark-hit.mp3": "e178e64e7628",
     "audio/se-bt-elec-charge.mp3": "6fa9e08ca759",
+    "audio/se-bt-fire-big.mp3": "e9bc313fea2d",
     "audio/se-bt-fire-cast.mp3": "cd93a7217155",
     "audio/se-bt-fire-hit.mp3": "6d3207260486",
     "audio/se-bt-guard.mp3": "4974ffcaffb4",
+    "audio/se-bt-holy-hit.mp3": "116d7a9da6ac",
+    "audio/se-bt-ice-hit.mp3": "9632f3afc64e",
     "audio/se-bt-jab.mp3": "9fcad22b6e85",
     "audio/se-bt-ko.mp3": "6ced2b52421f",
     "audio/se-bt-lose.mp3": "6dc96144e777",
     "audio/se-bt-magic-cast.mp3": "0d6f9290459c",
     "audio/se-bt-magic-hit.mp3": "723033baf76a",
+    "audio/se-bt-plant-hit.mp3": "58ecbb318b0d",
     "audio/se-bt-punch.mp3": "1665e058142a",
     "audio/se-bt-swing.mp3": "02acee26e429",
     "audio/se-bt-thunder.mp3": "7c223cf459bd",
+    "audio/se-bt-water-hit.mp3": "93c70c5f077d",
     "audio/se-ms-big-boom.mp3": "b212bf5b3a7e",
     "audio/se-ms-big-rise.mp3": "4d1f4de5bc34",
     "audio/se-ms-cheer.mp3": "674795f6861d",
@@ -17583,6 +17609,7 @@ const QUICK_RHYTHM_LINK_PUBLIC_RELEASE = true;
 const RHYTHM_CANVAS_NOTES_PUBLIC_RELEASE = true;
 const RHYTHM_MULTI_PUBLIC_RELEASE = true;
 const BATTLE_FX_RENEW_PUBLIC_RELEASE = true;
+const BATTLE_FX_RENEW_ALL_PUBLIC_RELEASE = false;
 const MONSUC_FX_RENEW_PUBLIC_RELEASE = true;
 const FRIENDS_PUBLIC_RELEASE = true;
 const RAID_JACK_START_AT = '2026-10-05T04:00:00+09:00';
@@ -18245,6 +18272,7 @@ const KIKI_TWINTAIL_STORY_ID = 'kiki_twintail_2026_11';
 const BEYOND_SAME_SKY_STORY_ID = 'beyond_same_sky_story';
 const DESERT_CROWN_STORY_ID = 'desert_crown_story';
 const DESERT_CROWN_AFTER_STORY_ID = 'beyond_same_sky_story';
+const NEJI_WA_IPPON_STORY_ID = 'neji_wa_ippon_story';
 const RHYTHM_GRAND_OPEN_STORY_ID = 'rhythm_grand_open';
 const SORASHIDO_GIFT_KEY = 'mh_sorashido_gift_v1';
 const SORASHIDO_GIFT_BEAT_POINTS = 10000;
@@ -35202,6 +35230,24 @@ const BATTLE_FX_RENEW_SHEETS = Object.freeze({
     n: 19,
     w: 112,
     h: 112
+  },
+  'ice-glow': {
+    src: 'images/fx/battle/ice-glow.webp',
+    n: 10,
+    w: 112,
+    h: 112
+  },
+  'holy-glow': {
+    src: 'images/fx/battle/holy-glow.webp',
+    n: 10,
+    w: 112,
+    h: 112
+  },
+  'leaf-green': {
+    src: 'images/fx/battle/leaf-green.webp',
+    n: 10,
+    w: 112,
+    h: 112
   }
 });
 const BATTLE_FX_RENEW_SE = Object.freeze({
@@ -35221,7 +35267,13 @@ const BATTLE_FX_RENEW_SE = Object.freeze({
   lose: 'audio/se-bt-lose.mp3',
   cardPick: 'audio/se-bt-card-pick.mp3',
   cardPlay: 'audio/se-bt-card-play.mp3',
-  guard: 'audio/se-bt-guard.mp3'
+  guard: 'audio/se-bt-guard.mp3',
+  fireBig: 'audio/se-bt-fire-big.mp3',
+  darkHit: 'audio/se-bt-dark-hit.mp3',
+  iceHit: 'audio/se-bt-ice-hit.mp3',
+  waterHit: 'audio/se-bt-water-hit.mp3',
+  plantHit: 'audio/se-bt-plant-hit.mp3',
+  holyHit: 'audio/se-bt-holy-hit.mp3'
 });
 const BATTLE_FX_RENEW = Object.freeze({
   punch: {
@@ -35327,6 +35379,191 @@ const BATTLE_FX_RENEW = Object.freeze({
   }
 });
 const BATTLE_FX_RENEW_TIGER_THUNDER = Object.freeze(['Tiger-u0', 'Tiger-u2', 'Tiger-u5']);
+const BATTLE_FX_RENEW_ELEM_OF_FORM = Object.freeze({
+  burst: 'strike',
+  rubble: 'strike',
+  none: 'strike',
+  fire: 'fire',
+  bolt: 'bolt',
+  psy: 'magic',
+  bloom: 'magic',
+  slash: 'slash',
+  rend: 'slash',
+  void: 'dark',
+  ice: 'ice',
+  water: 'water',
+  thorn: 'plant',
+  light: 'holy'
+});
+const BATTLE_FX_RENEW_ELEM_OF_THEME = Object.freeze({
+  stomp: 'strike',
+  rocks: 'strike',
+  crush: 'strike',
+  claw: 'slash',
+  beam: 'holy',
+  magic: 'magic',
+  petals: 'magic',
+  vine: 'plant',
+  ygHeadbutt: 'strike',
+  ygAirDive: 'strike',
+  ygGreenLight: 'plant',
+  ygTongue: 'strike',
+  ygRoll: 'strike',
+  ygMoonDrop: 'magic',
+  ygCandy: 'magic',
+  ygStrawberry: 'fire',
+  ygCakeCut: 'slash',
+  ygShadow: 'dark'
+});
+const BATTLE_FX_RENEW_ELEM_OF_MOTION = Object.freeze({
+  pandoraDualThunder: 'bolt',
+  arkHolyRain: 'holy',
+  miaSongNotes: 'magic',
+  floatStab: 'dark',
+  waterBurst: 'water',
+  zanCombo: 'slash',
+  eikiSakuraCombo: 'magic',
+  kenshiTwinBlade: 'slash'
+});
+const BATTLE_FX_RENEW_ELEM = Object.freeze({
+  strike: {
+    s: 'toon-star',
+    hit: ['punch', 0],
+    charge: 'swing',
+    tone: 'hue-rotate(-25deg) saturate(1.3)'
+  },
+  fire: {
+    s: 'flame-swirl',
+    cast: 'fireCast',
+    hit: ['fireHit', 0],
+    big: 'fireBig',
+    charge: 'fireCast',
+    tone: 'hue-rotate(-35deg) saturate(1.6)'
+  },
+  bolt: {
+    s: 'thunder-ball',
+    hit: ['thunder', -20],
+    charge: 'elecCharge',
+    tone: ''
+  },
+  magic: {
+    s: 'sparkle-pink',
+    cast: 'magicCast',
+    hit: ['magicHit', 0],
+    charge: 'magicCast',
+    tone: 'hue-rotate(265deg) saturate(1.3)'
+  },
+  slash: {
+    s: 'slash-cyan',
+    rot: 39,
+    hit: ['blade1', 0],
+    hit2: 'blade2',
+    charge: 'swing',
+    tone: 'hue-rotate(140deg)'
+  },
+  dark: {
+    s: 'smoke-dark',
+    hit: ['darkHit', 0],
+    charge: 'magicCast',
+    tone: 'hue-rotate(225deg) brightness(.75) saturate(1.4)'
+  },
+  ice: {
+    s: 'ice-glow',
+    hit: ['iceHit', 0],
+    charge: 'magicCast',
+    tone: 'hue-rotate(150deg) saturate(.8) brightness(1.15)'
+  },
+  water: {
+    s: 'water-splash',
+    y: -0.22,
+    hit: ['waterHit', 0],
+    charge: 'magicCast',
+    tone: 'hue-rotate(170deg) saturate(1.3)'
+  },
+  plant: {
+    s: 'leaf-green',
+    hit: ['plantHit', 0],
+    charge: 'magicCast',
+    tone: 'hue-rotate(65deg) saturate(1.2)'
+  },
+  holy: {
+    s: 'holy-glow',
+    hit: ['holyHit', 0],
+    charge: 'magicCast',
+    tone: 'brightness(1.15)'
+  }
+});
+const BATTLE_FX_RENEW_ELEM_HIDE = '.thm-atk__core,.thm-atk__ring,.skfx-over';
+const battleFxRenewAllOn = () => typeof BATTLE_FX_RENEW_ALL_PUBLIC_RELEASE !== 'undefined' && BATTLE_FX_RENEW_ALL_PUBLIC_RELEASE === true || typeof window !== 'undefined' && window.__mhBattleFxRenewAllPreview === true;
+const BATTLE_FX_RENEW_PHYS_BODY = Object.freeze(['bash', 'jump', 'roll', 'jab', 'kick', 'flip', 'dash', 'gallop', 'lick', 'spin', 'toss']);
+const BATTLE_FX_RENEW_PLAIN_FORM = Object.freeze(['bloom', 'psy', 'light', 'rubble', 'burst', 'none']);
+const battleFxRenewElemOf = theme => {
+  const sp = theme && typeof skillFxSpecOf === 'function' ? skillFxSpecOf(theme) : null;
+  if (sp && sp.form && BATTLE_FX_RENEW_PHYS_BODY.includes(sp.body) && (BATTLE_FX_RENEW_PLAIN_FORM.includes(sp.form) || sp.form === 'water')) return 'strike';
+  if (sp && sp.form && sp.body === 'slash' && BATTLE_FX_RENEW_PLAIN_FORM.includes(sp.form)) return 'slash';
+  return sp && sp.form && BATTLE_FX_RENEW_ELEM_OF_FORM[sp.form] || BATTLE_FX_RENEW_ELEM_OF_THEME[theme] || 'strike';
+};
+const battleFxRenewElemSpec = (elem, mode) => {
+  const e = BATTLE_FX_RENEW_ELEM[elem] || BATTLE_FX_RENEW_ELEM.strike;
+  if (mode === 'charge') return {
+    fx: [{
+      s: 'spark-rise',
+      on: 'slot',
+      at: 0,
+      dur: 650,
+      size: 1.5,
+      y: -0.1,
+      loop: true,
+      tone: e.tone
+    }],
+    se: [[e.charge || 'magicCast', 20]]
+  };
+  const big = mode === 'unique';
+  const rot = e.rot || 0;
+  const y = e.y || 0;
+  const fx = [{
+    s: e.s,
+    on: 'enemy',
+    at: ['hit', -10],
+    dur: big ? 400 : 300,
+    size: big ? 1.55 : 1.15,
+    y,
+    rot
+  }];
+  fx.push({
+    s: e.s,
+    on: 'enemy',
+    at: ['hit2', -10],
+    dur: 280,
+    size: 1.0,
+    x: 0.16,
+    y: y - 0.1,
+    rot: rot + 30
+  });
+  if (big) fx.push({
+    s: e.s,
+    on: 'enemy',
+    at: ['hit', 130],
+    dur: 320,
+    size: 1.05,
+    x: -0.18,
+    y: y + 0.08,
+    rot: rot - 25
+  });
+  const se = [];
+  if (e.cast) se.push([e.cast, 0]);
+  se.push([big && e.big ? e.big : e.hit[0], ['hit', e.hit[1]]]);
+  if (e.hit2) se.push([e.hit2, ['hit2', 0]]);
+  return {
+    fx,
+    se,
+    hide: BATTLE_FX_RENEW_ELEM_HIDE + (big ? ',.spm__finish:not(.uex-impact .spm__finish),.spm__shock,.uex-pillar,.uex-crack' : '')
+  };
+};
+const battleFxRenewHitOfTheme = theme => {
+  const ms = typeof THEMED_ATTACK_MS !== 'undefined' && THEMED_ATTACK_MS[theme] ? THEMED_ATTACK_MS[theme] : 450;
+  return Math.round(ms * 0.45);
+};
 const battleFxRenewOn = () => typeof BATTLE_FX_RENEW_PUBLIC_RELEASE !== 'undefined' && BATTLE_FX_RENEW_PUBLIC_RELEASE === true || typeof window !== 'undefined' && window.__mhBattleFxRenewPreview === true;
 const battleFxRenewKindOf = (anim, attackerId, skillName = null) => {
   if (!anim || !battleFxRenewOn()) return null;
@@ -35339,17 +35576,36 @@ const battleFxRenewKindOf = (anim, attackerId, skillName = null) => {
       hit2: sp && Number.isFinite(sp.hit2) ? sp.hit2 : null
     };
   };
+  const all = battleFxRenewAllOn();
+  const elemOut = (elem, mode, theme = null) => {
+    const o = out(`${mode}:${elem}`, theme);
+    if (mode !== 'charge' && o.hit == null) o.hit = battleFxRenewHitOfTheme(theme);
+    return {
+      ...o,
+      elem,
+      spec: battleFxRenewElemSpec(elem, mode)
+    };
+  };
   if (anim.charge === true) {
-    if (attackerId !== 'Tiger' || typeof skillAttackThemeOf !== 'function') return null;
-    return BATTLE_FX_RENEW_TIGER_THUNDER.includes(skillAttackThemeOf(attackerId, name, true)) ? out('tigerCharge') : null;
+    const t = typeof skillAttackThemeOf === 'function' ? skillAttackThemeOf(attackerId, name, true) : null;
+    if (attackerId === 'Tiger' && BATTLE_FX_RENEW_TIGER_THUNDER.includes(t)) return out('tigerCharge');
+    if (!all) return null;
+    const mon = typeof ALL_PLAYER_MONSTERS !== 'undefined' ? ALL_PLAYER_MONSTERS[attackerId] : null;
+    const elem = t ? battleFxRenewElemOf(t) : BATTLE_FX_RENEW_ELEM_OF_MOTION[mon && mon.atkMotion] || 'strike';
+    return elemOut(elem, 'charge');
   }
   if (anim.zanCombo) return !anim.sakura && anim.charge !== false ? out('zan') : null;
   const theme = typeof themedAttackKindOf === 'function' ? themedAttackKindOf(anim, attackerId) : null;
   if (!theme) return null;
-  if (anim.charge === false) return BATTLE_FX_RENEW_TIGER_THUNDER.includes(theme) ? out('tigerThunder', theme) : null;
+  if (anim.charge === false) {
+    if (BATTLE_FX_RENEW_TIGER_THUNDER.includes(theme)) return out('tigerThunder', theme);
+    return all ? elemOut(battleFxRenewElemOf(theme), 'unique', theme) : null;
+  }
   if (theme === 'Pixie-n7') return out('pixieKiss', theme);
-  return theme === 'punch' || theme === 'fire' ? out(theme) : null;
+  if (theme === 'punch' || theme === 'fire') return out(theme);
+  return all ? elemOut(battleFxRenewElemOf(theme), 'normal', theme) : null;
 };
+const battleFxRenewSpecOf = info => info ? info.spec || BATTLE_FX_RENEW[info.kind] || null : null;
 const battleFxRenewAt = (at, info) => {
   if (Number.isFinite(at)) return at;
   if (!Array.isArray(at)) return null;
@@ -35357,7 +35613,7 @@ const battleFxRenewAt = (at, info) => {
   return Number.isFinite(base) ? Math.max(0, base + (Number(at[1]) || 0)) : null;
 };
 const battleFxRenewPlaySe = (info, msOf) => {
-  const spec = info && info.kind ? BATTLE_FX_RENEW[info.kind] : null;
+  const spec = battleFxRenewSpecOf(info);
   if (!spec || !spec.se || typeof Audio_ === 'undefined' || !Audio_.playSeFile) return false;
   const ms = typeof msOf === 'function' ? msOf : v => v;
   spec.se.forEach(([k, at]) => {
@@ -35399,7 +35655,8 @@ const BattleFxRenewSprite = ({
   delay,
   dur,
   loop,
-  rot
+  rot,
+  tone
 }) => {
   const sh = BATTLE_FX_RENEW_SHEETS[k];
   if (!sh) return null;
@@ -35418,6 +35675,9 @@ const BattleFxRenewSprite = ({
       marginTop: -Math.round(h / 2),
       '--btfx-n': sh.n,
       '--btfx-rot': `${rot || 0}deg`,
+      ...(tone ? {
+        filter: tone
+      } : {}),
       animationDelay: `${Math.round(delay)}ms`,
       animationDuration: `${Math.round(dur)}ms`
     }
@@ -35475,7 +35735,8 @@ const BattleFxRenewLayer = ({
     });
   }, [kind, anim]);
   if (!kind || !geo) return null;
-  const spec = BATTLE_FX_RENEW[kind];
+  const spec = battleFxRenewSpecOf(info);
+  if (!spec) return null;
   const sp = Number(speed);
   const scale = 1 / (Number.isFinite(sp) && sp > 0 ? sp : 1);
   const out = [];
@@ -35493,7 +35754,8 @@ const BattleFxRenewLayer = ({
       delay: at * scale,
       dur: Math.max(120, p.dur * scale),
       loop: !!p.loop,
-      rot: p.rot
+      rot: p.rot,
+      tone: p.tone
     }));
   });
   return ReactDOM.createPortal(React.createElement("div", {
@@ -61603,6 +61865,7 @@ const RHYTHM_ASSIST_SESSION_SOLO_LINES = Object.freeze({
     'listen:megalovania_sans': [['excited', '0:18からいきなりいちばん強いの！ ずっとドキドキだよ♪']],
     'listen:megalovania_smash': [['excited', '0:10でもういちばん強くなるの！ 2分半にぎゅっと詰まってるよ♪']],
     'listen:midnight_studio': [['excited', '2:00でいちばん強くなるの！ ここまぢでアガる♪']],
+    'listen:neji_wa_ippon': [['excited', '1:38からいちばん強いとこ来て、2:17までずっとアガりっぱなし！まぢ楽しい♪']],
     'listen:nnrt': [['excited', '0:47でいちばん強いとこ来る！ 1:59でもっかいアガるのまぢ最高ぢゃん♪']],
     'listen:reason': [['excited', '1:09でいちばん強いとこ来るの！ BPM184の速さでアガりっぱなしぢゃん♪']],
     'listen:rpg': [['excited', '0:53でいきなりいちばん強いの！ ドキドキが止まらないよ♪']],
@@ -61713,6 +61976,7 @@ const RHYTHM_ASSIST_SESSION_SOLO_LINES = Object.freeze({
     'listen:megalovania_sans': [['normal', '最初の静かなところと、2:26の終わりぎわ、すてきでつ']],
     'listen:megalovania_smash': [['normal', '1:14と1:43の静かなところ、すーっと入ってすてきでつ']],
     'listen:midnight_studio': [['normal', '最初の静かなところ、夜みたいにやさしくてきれいでつ']],
+    'listen:neji_wa_ippon': [['normal', '1:19で一度ふつうに戻って、ひと息つく所があるのが好きでつ。そこから先もきれいでつね']],
     'listen:nnrt': [['normal', '0:52からの静かな所、張りつめた中にひと息つける間がきれいです']],
     'listen:reason': [['normal', '0:00から0:24までの静かな入り、そこから一気に強くなる流れがきれいです♪']],
     'listen:rpg': [['normal', '0:24の静かなところ、すーっと入ってきてすてきでつ']],
@@ -61823,6 +62087,7 @@ const RHYTHM_ASSIST_SESSION_SOLO_LINES = Object.freeze({
     'listen:megalovania_sans': [['excited', '0:52から1:18までいちばん強いのが続くよ♡ すごいね♡']],
     'listen:megalovania_smash': [['excited', '1:08と1:49でいちばん強くなるよ♡ ぐっとくるね♡']],
     'listen:midnight_studio': [['excited', '2:58からいちばん強いのが続くよ♡ 最高潮だよ♡']],
+    'listen:neji_wa_ippon': [['excited', '0:43で強めになって、1:38からはいちばん強い！ももも全力でいくよ♡']],
     'listen:nnrt': [['excited', '0:47も1:59もいちばん強い！ ももはそこで全力でいくよ♡']],
     'listen:reason': [['excited', '1:09と1:50、いちばん強いとこが2回も来る！ ももはこの盛り上がりが大好き♡']],
     'listen:rpg': [['excited', '3:06と3:11、いちばん強いのが続くよ♡ すごいね♡']],
@@ -61933,6 +62198,7 @@ const RHYTHM_ASSIST_SESSION_SOLO_LINES = Object.freeze({
     'listen:megalovania_sans': [['happy', '2分39秒、ずっと強い音で押してくるな。戦いの前みたいだぞ']],
     'listen:megalovania_smash': [['happy', 'BPM160で強く打つ音が多いな。長い冒険みたいで元気が出るぞ']],
     'listen:midnight_studio': [['happy', 'BPM148でちょうどいいぞ。夜の冒険にぴったりだな']],
+    'listen:neji_wa_ippon': [['normal', '2分ちょっとの短い旅だよ。いちばん強い山は1:38から、そこまで膝を温存しとけよな']],
     'listen:nnrt': [['normal', '2分ちょっとの決戦だな。BPM202で最後まで攻め続けるからな']],
     'listen:reason': [['normal', '5分半の長い冒険だな。BPM184で駆け抜けるからな、息を整えていけよ']],
     'listen:rpg': [['happy', 'BPM175で速いぞ。強い音が多くて冒険が走り出すみたいだな']],
@@ -62043,6 +62309,7 @@ const RHYTHM_ASSIST_SESSION_SOLO_LINES = Object.freeze({
     'listen:megalovania_sans': [['happy', '2:26でスッと静かになって終わるの、きれいだよね笑']],
     'listen:megalovania_smash': [['happy', '2:11からすっと落ち着いて終わるの、余韻があっていいよね笑']],
     'listen:midnight_studio': [['happy', '3:32で静かに締めるところ、余韻あっていいよね笑']],
+    'listen:neji_wa_ippon': [['happy', '2:17で少し落ち着いて締める感じ、きれいに終わるのいいよね笑']],
     'listen:nnrt': [['happy', '1:59からいちばん強いとこで押し切って終わるの、締めがかっこいいよね笑']],
     'listen:reason': [['happy', '5分半ずっと強い音で押し切る曲なんだよね笑 最後まで集中していこう']],
     'listen:rpg': [['happy', '3:58でスッと静かになって終わるの、余韻があっていいよね笑']],
@@ -62153,6 +62420,7 @@ const RHYTHM_ASSIST_SESSION_SOLO_LINES = Object.freeze({
     'listen:megalovania_sans': [['happy', '1:22でひと息ついて、1:38からまた上げていくのがいいんだよね〜']],
     'listen:megalovania_smash': [['happy', '1:08で上げて、1:14で1回落とす緩急がいいんだよね〜']],
     'listen:midnight_studio': [['happy', '1:14でいったん落として、1:27からまた上げるのがいいんだよね〜']],
+    'listen:neji_wa_ippon': [['happy', '静かに始まって0:43で上げて、1:19で落として1:38で一番上。わかりやすい構成なんだよね〜']],
     'listen:nnrt': [['happy', '0:52でいったん静かにして、1:11でまた強めに戻す。溜めの置き方がうまいんだよね〜']],
     'listen:reason': [['happy', '1:09で一度いちばん強くして、1:19で落として、1:50でまた上げる。構成が効いてるんだよね〜']],
     'listen:rpg': [['happy', '1:23でひと息ついて、2:00でまたいちばん強くするのがいいんだよね〜']],
@@ -62263,6 +62531,7 @@ const RHYTHM_ASSIST_SESSION_SOLO_LINES = Object.freeze({
     'listen:megalovania_sans': [['normal', 'BPM240です。強く打つ音が43%・・・！ 速くて力強いです']],
     'listen:megalovania_smash': [['normal', 'BPM160です。強く打つ音が64%・・・！ かなり力強いです']],
     'listen:midnight_studio': [['normal', 'BPM148です。強く打つ音が31%・・・！ まざる音がいいです']],
+    'listen:neji_wa_ippon': [['normal', 'BPM149、強い音37%・軽い音2%。強打が多めの配分だぜ・・・！']],
     'listen:nnrt': [['normal', 'BPM202、強い音46%・軽い音1%。ほぼ全部が強打の配分だぜ・・・！']],
     'listen:reason': [['normal', 'BPM184、強い音43%・軽い音8%。強く打つ音で押していく配分だぜ・・・！']],
     'listen:rpg': [['normal', 'BPM175です。強く打つ音が59%・・・！ 速くて力強いです']],
@@ -62373,6 +62642,7 @@ const RHYTHM_ASSIST_SESSION_SOLO_LINES = Object.freeze({
     'listen:megalovania_sans': [['normal', '1:22と1:26は少し落ち着くから、ひと息つけるね']],
     'listen:megalovania_smash': [['normal', '1:43で1度静かになるから、そこでひと息つけるね']],
     'listen:midnight_studio': [['normal', '1:14の静かなところ、ひと息つけるね']],
+    'listen:neji_wa_ippon': [['normal', '1:19からのふつうの所で指を休めて、1:38からの山に備えようかな']],
     'listen:nnrt': [['normal', '0:52から1:06の静かな所でひと息。そこで指を整えようかな']],
     'listen:reason': [['normal', '0:39から1:09のふつうの所でひと息。そこで整えてから強いとこへ行こうかな']],
     'listen:rpg': [['normal', '1:23の静かなところ、ひと息つけるね']],
@@ -70124,7 +70394,8 @@ const RHYTHM_SONG_PRICES = Object.freeze({
   thunderbolt: 500,
   almagest: 500,
   coconatsu: 500,
-  sweet_trap: 500
+  sweet_trap: 500,
+  neji_wa_ippon: 500
 });
 const RHYTHM_SONG_BUNDLE_OWNER = Object.freeze({
   departure_short: 'departure',
@@ -337964,7 +338235,7 @@ function MonsterHeroGame() {
   const FLOWER3_RANKING_EVENT_ID = 'flower3_2026_11_23';
   const FLOWER3_OPEN_STORY_ID = 'flower3_2026_ep1';
   const FLOWER3_THANKS_STORY_ID = 'flower3_2026_ep8';
-  const RHYTHM_EVENT_STORY_IDS = [...HALLOWEEN_NIGHT_STORY_IDS, ...RAID_JACK_STORY_IDS, ...RAID_XMAS_STORY_IDS, ...PANDORA_WINGS_STORY_IDS, ...FLOWER3_STORY_IDS, FLOWER3_THANKS_STORY_ID, PANDORA_WINGS_THANKS_STORY_ID, MONBEAT_CUP_STORY_ID, MONBEAT_CUP_THANKS_STORY_ID, SYMPHONY_STORY_ID, SYMPHONY_THANKS_STORY_ID, RAID_JACK_RHYTHM_STORY_ID, RHYTHM_MASU_CALL_STORY_ID, BEAT_POINT_ALWAYS_STORY_ID, RHYTHM_SIX_LANE_STORY_ID, BEAT_POINT_UP_STORY_ID, RHYTHM_MULTI_FRIENDS_STORY_ID, RAID_JACK_HOWTO_STORY_ID, ATSU_JOIN_STORY_ID, KYUKO_JOIN_STORY_ID, SORASHIDO_JOIN_STORY_ID, ERUBIN_JOIN_STORY_ID, CARD_CUP_STORY_ID, RHYTHM_GRAND_OPEN_TEASER_STORY_ID, RHYTHM_GRAND_OPEN_STORY_ID, MONSUC_BETA_EP1_STORY_ID, MONSUC_BETA_EP2_STORY_ID, SPARKLING_PINK_STORY_ID, KYUKO_WINTER_STORY_ID, KIKI_TWINTAIL_STORY_ID, BEYOND_SAME_SKY_STORY_ID, DESERT_CROWN_STORY_ID];
+  const RHYTHM_EVENT_STORY_IDS = [...HALLOWEEN_NIGHT_STORY_IDS, ...RAID_JACK_STORY_IDS, ...RAID_XMAS_STORY_IDS, ...PANDORA_WINGS_STORY_IDS, ...FLOWER3_STORY_IDS, FLOWER3_THANKS_STORY_ID, PANDORA_WINGS_THANKS_STORY_ID, MONBEAT_CUP_STORY_ID, MONBEAT_CUP_THANKS_STORY_ID, SYMPHONY_STORY_ID, SYMPHONY_THANKS_STORY_ID, RAID_JACK_RHYTHM_STORY_ID, RHYTHM_MASU_CALL_STORY_ID, BEAT_POINT_ALWAYS_STORY_ID, RHYTHM_SIX_LANE_STORY_ID, BEAT_POINT_UP_STORY_ID, RHYTHM_MULTI_FRIENDS_STORY_ID, RAID_JACK_HOWTO_STORY_ID, ATSU_JOIN_STORY_ID, KYUKO_JOIN_STORY_ID, SORASHIDO_JOIN_STORY_ID, ERUBIN_JOIN_STORY_ID, CARD_CUP_STORY_ID, RHYTHM_GRAND_OPEN_TEASER_STORY_ID, RHYTHM_GRAND_OPEN_STORY_ID, MONSUC_BETA_EP1_STORY_ID, MONSUC_BETA_EP2_STORY_ID, SPARKLING_PINK_STORY_ID, KYUKO_WINTER_STORY_ID, KIKI_TWINTAIL_STORY_ID, BEYOND_SAME_SKY_STORY_ID, DESERT_CROWN_STORY_ID, NEJI_WA_IPPON_STORY_ID];
   const RHYTHM_EVENT_STORY_BY_EVENT = {
     [MONBEAT_CUP_EVENT_ID]: MONBEAT_CUP_STORY_ID,
     [SYMPHONY_EVENT_ID]: SYMPHONY_STORY_ID,
@@ -338519,6 +338790,12 @@ function MonsterHeroGame() {
     if (!(bootPhase === 'GAME' && gameState === 'HOME') || eventReplay || rhythmEventStoryPending || rhythmHellGuide) return;
     if (rhythmEventStoryStartedRef.current.includes(DESERT_CROWN_STORY_ID)) return;
     setRhythmEventStoryPending(prev => prev || DESERT_CROWN_STORY_ID);
+  }, [rhythmEventStorySeen, bootPhase, gameState, eventReplay, rhythmEventStoryPending, rhythmHellGuide]);
+  useEffect(() => {
+    if (!Array.isArray(rhythmEventStorySeen) || rhythmEventStorySeen.includes(NEJI_WA_IPPON_STORY_ID)) return;
+    if (!(bootPhase === 'GAME' && gameState === 'HOME') || eventReplay || rhythmEventStoryPending || rhythmHellGuide) return;
+    if (rhythmEventStoryStartedRef.current.includes(NEJI_WA_IPPON_STORY_ID)) return;
+    setRhythmEventStoryPending(prev => prev || NEJI_WA_IPPON_STORY_ID);
   }, [rhythmEventStorySeen, bootPhase, gameState, eventReplay, rhythmEventStoryPending, rhythmHellGuide]);
   useEffect(() => {
     if (typeof setSorashidoJoinSeenForShop === 'function') setSorashidoJoinSeenForShop(Array.isArray(rhythmEventStorySeen) && rhythmEventStorySeen.includes(SORASHIDO_JOIN_STORY_ID));
@@ -341883,6 +342160,7 @@ function MonsterHeroGame() {
     kikiTwintailStorySeen: Array.isArray(rhythmEventStorySeen) && rhythmEventStorySeen.includes(KIKI_TWINTAIL_STORY_ID),
     beyondSameSkyStorySeen: Array.isArray(rhythmEventStorySeen) && rhythmEventStorySeen.includes(BEYOND_SAME_SKY_STORY_ID),
     desertCrownStorySeen: Array.isArray(rhythmEventStorySeen) && rhythmEventStorySeen.includes(DESERT_CROWN_STORY_ID),
+    nejiWaIpponStorySeen: Array.isArray(rhythmEventStorySeen) && rhythmEventStorySeen.includes(NEJI_WA_IPPON_STORY_ID),
     xmasStory00Seen: Array.isArray(xmasStoryClearedIds) && xmasStoryClearedIds.includes('xs00'),
     symphonyEventSeen: Array.isArray(rhythmEventStorySeen) && rhythmEventStorySeen.includes(SYMPHONY_STORY_ID)
   };
@@ -356982,7 +357260,7 @@ function MonsterHeroGame() {
     }, {
       id: 'event',
       label: 'イベント',
-      items: [['kikiIntro', 'きき加入イベント BGM'], ['momosukeIntro', 'ももすけ登場イベント BGM'], ['monbeatCupEvent', 'モンヒロビート大会イベント BGM'], ['rhythmMultiEvent', 'みんなで対戦のお話 BGM'], ['masuCallEvent', 'マスモンとセッションのお話 BGM'], ['halloweenNightEvent', 'ハロウィン・ナイトのお話 BGM'], ['assistantChatStoryEvent', '助手とおしゃべりのお話 BGM'], ['atsuJoinStoryEvent', 'あつ加入のお話 BGM'], ['kyukoJoinStoryEvent', 'きゅうこ加入のお話 BGM'], ['cardBattleIntroEvent', 'MFバトルカードのお話 BGM'], ['cardCupStoryEvent', '個人杯のお話 BGM'], ['pandoraWingsStoryEvent', '鍵の向こう側へのお話 BGM'], ['flowerTrioStoryEvent', '咲かせて！ハナウタ・ノートのお話 BGM'], ['beyondSameSkyStoryEvent', 'あつとみゅあの歌のお話 BGM'], ['sparklingPinkStoryEvent', 'ききの「初めての曲」のお話 BGM'], ['kikiTwintailStoryEvent', 'ききの「ツインテール」のお話 BGM'], ['desertCrownStoryEvent', 'えるびんの「砂の向こうの歌」のお話 BGM']]
+      items: [['kikiIntro', 'きき加入イベント BGM'], ['momosukeIntro', 'ももすけ登場イベント BGM'], ['monbeatCupEvent', 'モンヒロビート大会イベント BGM'], ['rhythmMultiEvent', 'みんなで対戦のお話 BGM'], ['masuCallEvent', 'マスモンとセッションのお話 BGM'], ['halloweenNightEvent', 'ハロウィン・ナイトのお話 BGM'], ['assistantChatStoryEvent', '助手とおしゃべりのお話 BGM'], ['atsuJoinStoryEvent', 'あつ加入のお話 BGM'], ['kyukoJoinStoryEvent', 'きゅうこ加入のお話 BGM'], ['cardBattleIntroEvent', 'MFバトルカードのお話 BGM'], ['cardCupStoryEvent', '個人杯のお話 BGM'], ['pandoraWingsStoryEvent', '鍵の向こう側へのお話 BGM'], ['flowerTrioStoryEvent', '咲かせて！ハナウタ・ノートのお話 BGM'], ['beyondSameSkyStoryEvent', 'あつとみゅあの歌のお話 BGM'], ['sparklingPinkStoryEvent', 'ききの「初めての曲」のお話 BGM'], ['kikiTwintailStoryEvent', 'ききの「ツインテール」のお話 BGM'], ['desertCrownStoryEvent', 'えるびんの「砂の向こうの歌」のお話 BGM'], ['nejiWaIpponStoryEvent', 'イッサ博士の「自動アンコール発表会」のお話 BGM']]
     }, {
       id: 'other',
       label: 'その他',

@@ -20,6 +20,9 @@ const ROOT = path.resolve(__dirname, '..', '..');
 const optVal = (k) => { const i = process.argv.indexOf(k); return i >= 0 ? process.argv[i + 1] : null; };
 const TAG = optVal('--tag');
 const ONLY = (optVal('--only') || '').split(',').filter(Boolean);
+// --all … 全部の技へ広げた分(公開の印 BATTLE_FX_RENEW_ALL_PUBLIC_RELEASE)を撮る。前 = いまの本番 / 後 = window.__mhBattleFxRenewAllPreview も入れる。
+//          台の場面は属性ごとの代表の技(ALL_STAGE)にする
+const ALL = process.argv.includes('--all');
 const OUT = path.join(ROOT, 'docs/progress/battle-fx-renew-2026-12-07', TAG || '');
 const VOUT = path.join(OUT, 'video'), SOUT = path.join(OUT, 'still');
 const PORT = 8974;
@@ -125,6 +128,7 @@ async function launch(playwright, tmp, tone, after, extraInit) {
   await ctx.route(/cdnjs\.cloudflare\.com\/ajax\/libs\/tone\//, (route) => route.fulfill({ status: 200, contentType: 'text/javascript', body: tone, headers: { 'access-control-allow-origin': '*' } }));
   await ctx.addInitScript(audioTapInit);
   await ctx.addInitScript((on) => { if (on) window.__mhBattleFxRenewPreview = true; }, after);
+  if (ALL) await ctx.addInitScript((on) => { if (on) window.__mhBattleFxRenewAllPreview = true; }, after);
   if (extraInit) await ctx.addInitScript(extraInit.fn, extraInit.arg);
   const page = await ctx.newPage();
   const errors = [];
@@ -172,7 +176,22 @@ const STAGE = [
   { id: '27-common-moo', label: 'ムー(カードバトルのラスボス)の攻撃(前は雷の絵文字)', type: 'common', block: 'moo', ms: 1300 },
 ];
 
-const STAGE_RUN = () => (ONLY.length ? STAGE.filter((sc) => ONLY.some((o) => sc.id.startsWith(o))) : STAGE.filter((sc) => sc.type !== 'common' || TAG));
+// --all のときの場面: 属性ごとの代表の技(通常の技10・必殺技2)
+const ALL_STAGE = [
+  { id: 'a01-strike', label: '打撃: ゴーレム「大パンチ」', type: 'themed', mon: 'Golem', skill: '大パンチ', ms: null },
+  { id: 'a02-fire', label: '炎: ミタラシ「火の粉吹雪」', type: 'themed', mon: 'Mitarashi', skill: '火の粉吹雪', ms: null },
+  { id: 'a03-bolt', label: '雷: ピクシー「サンダー」', type: 'themed', mon: 'Pixie', skill: 'サンダー', ms: null },
+  { id: 'a04-magic', label: '魔法: ミーア「メロディレイ」', type: 'themed', mon: 'Mia', skill: 'メロディレイ', ms: null },
+  { id: 'a05-slash', label: '斬撃: ドリーミィ「パステルソード」', type: 'themed', mon: 'Dreamy', skill: 'パステルソード', ms: null },
+  { id: 'a06-dark', label: '闇: ライガー「影撃」', type: 'themed', mon: 'Tiger', skill: '影撃', ms: null },
+  { id: 'a07-ice', label: '氷: スネグーラチカ「アイスブレード」', type: 'themed', mon: 'Snegurochka', skill: 'アイスブレード', ms: null },
+  { id: 'a08-water', label: '水: ウンディーネ「アクアウェイブ」', type: 'themed', mon: 'Undine', skill: 'アクアウェイブ', ms: null },
+  { id: 'a09-plant', label: '草: オボロ「根っこ」', type: 'themed', mon: 'Oboro', skill: '根っこ', ms: null },
+  { id: 'a10-holy', label: '光: ピクシー「レイ」', type: 'themed', mon: 'Pixie', skill: 'レイ', ms: null },
+  { id: 'a11-special-ice', label: '必殺技(氷): スネグーラチカ「アイスコフィン」(溜め → 放つ)', type: 'unique', mon: 'Snegurochka', skill: 'アイスコフィン', ms: null },
+  { id: 'a12-special-dark', label: '必殺技(闇): パンドラ「アビスサンダー」(溜め → 放つ)', type: 'unique', mon: 'Pandora', skill: 'アビスサンダー', ms: null },
+];
+const STAGE_RUN = () => ALL ? (ONLY.length ? ALL_STAGE.filter((sc) => ONLY.some((o) => sc.id.startsWith(o))) : ALL_STAGE) : (ONLY.length ? STAGE.filter((sc) => ONLY.some((o) => sc.id.startsWith(o))) : STAGE.filter((sc) => sc.type !== 'common' || TAG));
 async function runStage(playwright, tmp, tone, after) {
   const STAGE = STAGE_RUN();
   const { browser, ctx, page, errors } = await launch(playwright, tmp, tone, after, {

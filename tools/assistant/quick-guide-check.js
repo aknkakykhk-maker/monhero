@@ -373,7 +373,8 @@ const browser = async () => {
       atMode && atSong && !(gNo && /^g3/.test(gNo.id)) && !(gNo2 && /^g3/.test(gNo2.id)), JSON.stringify({ atMode, atSong, gNo, gNo2 }));
     // 「🔄 横」(縦の端末で絵を回す)のとき、案内の窓も画面と同じ向きに回る(回した器の中に出る)。2026-11-07 ミハリくんの指摘
     //   回すのはモンヒロビートの中だけだが、ヘルプからの見返し(裏周回の案内 g3)で同じ窓を出して見る。縦の端末だけで見る
-    if (vp.name === '縦') {
+    //   【🔄横は対象外】2026-12-07 社長の決め(台帳 r1206-028 追記3「🔄横は対象外」)。この🔄横の2項目だけ見張りから外す。縦・横の見張りはそのまま
+    if (false && vp.name === '縦') {
       await boot();
       await click('button[aria-label="モンヒロバトル"]'); await page.waitForTimeout(1200);
       await click('[data-battle-system-help]'); await page.waitForTimeout(1000);
