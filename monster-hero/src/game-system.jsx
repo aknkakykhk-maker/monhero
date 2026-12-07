@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: 6d2d9ebae8a1bbbe
+// generated-sha256: a3903bdda9db4041
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -536,12 +536,44 @@ const eventReplayReleased = (event) => !event?.releaseFlag || EVENT_REPLAY_RELEA
 // 期間が終わったイベントのお話は、見ていなくても回想から誰でも読める(台帳 r1206-031 追記2・社長「終わったら誰でも」)。
 //   期間中は今までどおり、見た人だけ。ここで足すのは「読める」だけで、見た印(保存)は書き換えない・報酬もない・「見たお話 n/m」の数え方も変えない
 //   終わりの時刻は data/rhythm-event.js の各イベントの endAt と同じ(ジャック 11/1 4:00・クリスマス 12/31 4:00・交響祭 9/21 4:00・ゲリラ杯 9/14 5:00)
-const EVENT_REPLAY_END_AT = [
-  [/^raid_jack_/, '2026-11-01T04:00:00+09:00'],
-  [/^(xmas_story_|raid_xmas_)/, '2026-12-31T04:00:00+09:00'],
-  [/^symphony_2026_09_17/, '2026-09-21T04:00:00+09:00'],
-  [/^monbeat_cup_2026_09/, '2026-09-14T05:00:00+09:00'],
-];
+// ★期間の決まったイベントのお話の「終わり」は、下の EVENT_STORY_PERIODS の1か所にまとめる(台帳 r1206-031 追記・社長 12/7「古いイベントなんだからどことか関係なくない？」)。
+//   story … そのイベントのお話の id(EVENT_REPLAYS・mh_rhythm_event_story_v1 の id)/ endAt … 終わりの時刻(data/rhythm-event.js・35-raid-*.jsx の endAt と同じ)
+//   closing … 終わったあとに流すために作ったお話(閉幕・終章)。終わってから2週間(報酬の受取期限と同じ幅)だけ自動で流す
+//   replayAll … 終わったら回想から誰でも読める(追記2)。書いていないイベントは今までどおり見た人だけ
+//   食い違いは tools/battle/ended-event-check.js が見る
+const EVENT_STORY_CLOSING_GRACE_MS = 14 * 24 * 60 * 60 * 1000;
+const EVENT_STORY_PERIODS = Object.freeze([
+  Object.freeze({ id:'halloween_night_2026', name:'ハロウィン・ナイト／カボチャの大王ジャック', story:/^(halloween_night_2026_|raid_jack_)/, endAt:'2026-11-01T04:00:00+09:00',
+    closing:Object.freeze(['raid_jack_ending_cleared', 'raid_jack_ending_notcleared']), replayAll:true }),
+  Object.freeze({ id:'xmas_2026', name:'聖夜の名探偵', story:/^(xmas_story_|raid_xmas_)/, endAt:'2026-12-31T04:00:00+09:00',
+    closing:Object.freeze(['raid_xmas_ending_cleared', 'raid_xmas_ending_notcleared']), replayAll:true }),
+  Object.freeze({ id:'symphony_2026_09_17', name:'異世界交響祭', story:/^symphony_2026_09_17/, endAt:'2026-09-21T04:00:00+09:00',
+    closing:Object.freeze(['symphony_2026_09_17_thanks']), replayAll:true }),
+  Object.freeze({ id:'weekend_2026_09_11', name:'モンヒロビート杯', story:/^monbeat_cup_2026_09/, endAt:'2026-09-14T05:00:00+09:00',
+    closing:Object.freeze(['monbeat_cup_2026_09_thanks']), replayAll:true }),
+  Object.freeze({ id:'pandora_wings_2026_11_02', name:'鍵の向こう側へ', story:/^pandora_wings_2026_/, endAt:'2026-11-09T04:00:00+09:00',
+    closing:Object.freeze(['pandora_wings_2026_ep8']) }),
+  Object.freeze({ id:'flower3_2026_11_23', name:'咲かせて！ハナウタ・ノート', story:/^flower3_2026_/, endAt:'2026-11-30T00:00:00+09:00',
+    closing:Object.freeze(['flower3_2026_ep8']) }),
+]);
+const eventStoryPeriodOf = (id) => {
+  const s = String(id || '');
+  return EVENT_STORY_PERIODS.find(p => p.story.test(s)) || null;
+};
+// このお話を、いま HOME などで**自動で**流してよいか(回想から自分で読むのは別・eventReplayEnded)。
+//   期間の決まったイベントのお話は、終わったら流さない(見た人・参加した人でも同じ。見た印は読むだけ)。閉幕・終章だけは終わってから2週間。
+//   イベントに属さないお話は true(ほかの条件で決める)。見るたびに数え直す(CLAUDE.md ⑥-4)
+const eventStoryAutoPlayOpen = (id, now = Date.now()) => {
+  try {
+    const period = eventStoryPeriodOf(id);
+    if (!period) return true;
+    const end = Date.parse(period.endAt);
+    if (!Number.isFinite(end) || !Number.isFinite(now)) return false;
+    if (now < end) return true;
+    return period.closing.includes(String(id)) && now < end + EVENT_STORY_CLOSING_GRACE_MS;
+  } catch (e) { return false; }
+};
+const EVENT_REPLAY_END_AT = EVENT_STORY_PERIODS.filter(p => p.replayAll).map(p => [p.story, p.endAt]);
 const eventReplayEnded = (event, now = Date.now()) => {
   try {
     const id = String(event?.id || '');
@@ -11392,6 +11424,7 @@ const RAID_JACK_START_AT = '2026-10-05T04:00:00+09:00';
 // 終わりの日時(35-raid-jack.jsx の RAID_JACK_EVENT.endAt と同じ値)。RELEASE_FLAGS.raidJackLive(開催中だけ真)が見る。
 //   ヘルプの「カボチャの大王ジャック(イベント)」は終わったら出さない(r1206-031 終わったイベントの総点検。開催中の書き方のまま「まずはここから」に残っていた)
 const RAID_JACK_END_AT = '2026-11-01T04:00:00+09:00';
+// ハロウィン・ナイト(10/4 8:00〜11/1 4:00)の開催中だけ真の RELEASE_FLAGS.halloweenNightLive。ヘルプのビートP5倍・HOME BGM の説明が見る(r1206-031 追記・終わったら出さない)
 // クリスマスイベントの衣装(みゅあのサンタ・2026-11-25 r1119-172)の売り出しの時刻。RELEASE_FLAGS.xmasCostume が見るたびに数え直す。
 //   data/breeder.js の ASSISTANT_COSTUME_XMAS_START_AT と同じ値(更新履歴・ヘルプの出し入れに使う。食い違いは tools/market/assistant-costume-check.js が見る)
 const XMAS_COSTUME_START_AT = '2026-11-28T10:00:00+09:00';
@@ -11583,7 +11616,7 @@ const RELEASE_FLAGS = { speciesChallenge: SPECIES_CHALLENGE_PUBLIC_RELEASE, tact
   tacticsExSkills: (TACTICS_MODE_PUBLIC_RELEASE || TACTICS_BETA_PRO_RELEASE) && TACTICS_EX_SKILLS_RELEASE, rhythmMode:RHYTHM_MODE_PUBLIC_RELEASE, get rhythmGrandOpen() { try { return RHYTHM_GRAND_OPEN_RELEASE === true && Date.now() >= Date.parse(RHYTHM_GRAND_OPEN_START_AT); } catch (e) { return false; } },
   // クリスマスイベントのモンヒロビート5倍(data/rhythm-event.js の xmas_2026・台帳 r1119-172 追記・追跡 r1125-044)の期間だけ真。
   // ヘルプの説明を開始の 11/30 0:00 まで出さず(イベントの開幕 11/28 10:00 より遅い・r1126-063)、12/31 4:00 に下げる。見るたびに数え直す(読み込み時に決めない)
-  get rhythmXmasBoost() { try { const c = typeof rhythmEventPointCampaignAt === 'function' ? rhythmEventPointCampaignAt(Date.now()) : null; return !!c && c.id === 'xmas_2026'; } catch (e) { return false; } }, rhythmGrandOpenTeaser:RHYTHM_GRAND_OPEN_TEASER_RELEASE, rhythmMulti:RHYTHM_MULTI_PUBLIC_RELEASE, friends:FRIENDS_PUBLIC_RELEASE, raidJackRhythm: RAID_JACK_RHYTHM_PUBLIC_RELEASE, get raidJack() { try { return RAID_JACK_PUBLIC_RELEASE === true && Date.now() >= Date.parse(RAID_JACK_START_AT); } catch (e) { return false; } }, get raidJackLive() { try { return RAID_JACK_PUBLIC_RELEASE === true && Date.now() >= Date.parse(RAID_JACK_START_AT) && Date.now() < Date.parse(RAID_JACK_END_AT); } catch (e) { return false; } }, get xmasBattleBonus() { try { return typeof xmasBattleBonusRateAt === 'function' && xmasBattleBonusRateAt(Date.now()) > 1; } catch (e) { return false; } }, get raidXmas() { try { return Date.now() >= Date.parse(RAID_XMAS_START_AT); } catch (e) { return false; } }, get xmasEnded() { try { return Date.now() >= Date.parse(RAID_XMAS_END_AT); } catch (e) { return false; } }, get xmasStoryPrologue() { try { return Date.now() >= Date.parse(XMAS_STORY_PROLOGUE_OPEN_AT); } catch (e) { return false; } }, get xmasCostume() { try { return Date.now() >= Date.parse(XMAS_COSTUME_START_AT); } catch (e) { return false; } }, get cardXmasBonus() { try { return typeof cardEventBonusOn === 'function' && cardEventBonusOn() === true; } catch (e) { return false; } }, quickRhythmLink:QUICK_RHYTHM_LINK_PUBLIC_RELEASE, rhythmCanvasNotes:RHYTHM_CANVAS_NOTES_PUBLIC_RELEASE, rhythmTotalRanking:RHYTHM_TOTAL_RANKING_PUBLIC_RELEASE, rhythmWeeklyRanking:RHYTHM_WEEKLY_RANKING_PUBLIC_RELEASE, rhythmEventPoints:RHYTHM_EVENT_POINTS_PUBLIC_RELEASE };
+  get rhythmXmasBoost() { try { const c = typeof rhythmEventPointCampaignAt === 'function' ? rhythmEventPointCampaignAt(Date.now()) : null; return !!c && c.id === 'xmas_2026'; } catch (e) { return false; } }, rhythmGrandOpenTeaser:RHYTHM_GRAND_OPEN_TEASER_RELEASE, rhythmMulti:RHYTHM_MULTI_PUBLIC_RELEASE, friends:FRIENDS_PUBLIC_RELEASE, raidJackRhythm: RAID_JACK_RHYTHM_PUBLIC_RELEASE, get raidJack() { try { return RAID_JACK_PUBLIC_RELEASE === true && Date.now() >= Date.parse(RAID_JACK_START_AT); } catch (e) { return false; } }, get raidJackLive() { try { return RAID_JACK_PUBLIC_RELEASE === true && Date.now() >= Date.parse(RAID_JACK_START_AT) && Date.now() < Date.parse(RAID_JACK_END_AT); } catch (e) { return false; } }, get halloweenNightLive() { try { const from = typeof HALLOWEEN_NIGHT_START_AT === 'string' ? HALLOWEEN_NIGHT_START_AT : '2026-10-04T08:00:00+09:00'; const until = typeof HALLOWEEN_NIGHT_END_AT === 'string' ? HALLOWEEN_NIGHT_END_AT : '2026-11-01T04:00:00+09:00'; return Date.now() >= Date.parse(from) && Date.now() < Date.parse(until); } catch (e) { return false; } }, get xmasBattleBonus() { try { return typeof xmasBattleBonusRateAt === 'function' && xmasBattleBonusRateAt(Date.now()) > 1; } catch (e) { return false; } }, get raidXmas() { try { return Date.now() >= Date.parse(RAID_XMAS_START_AT); } catch (e) { return false; } }, get xmasEnded() { try { return Date.now() >= Date.parse(RAID_XMAS_END_AT); } catch (e) { return false; } }, get xmasStoryPrologue() { try { return Date.now() >= Date.parse(XMAS_STORY_PROLOGUE_OPEN_AT); } catch (e) { return false; } }, get xmasCostume() { try { return Date.now() >= Date.parse(XMAS_COSTUME_START_AT); } catch (e) { return false; } }, get cardXmasBonus() { try { return typeof cardEventBonusOn === 'function' && cardEventBonusOn() === true; } catch (e) { return false; } }, quickRhythmLink:QUICK_RHYTHM_LINK_PUBLIC_RELEASE, rhythmCanvasNotes:RHYTHM_CANVAS_NOTES_PUBLIC_RELEASE, rhythmTotalRanking:RHYTHM_TOTAL_RANKING_PUBLIC_RELEASE, rhythmWeeklyRanking:RHYTHM_WEEKLY_RANKING_PUBLIC_RELEASE, rhythmEventPoints:RHYTHM_EVENT_POINTS_PUBLIC_RELEASE };
 // releaseFlag = そのフラグが立つまで出さない。unreleasedFlag = そのフラグが立ったら出さない。
 // 逆向きの名札が要るのは「準備中です」の案内で、公開したあとも残っていると
 // 遊べているのに準備中の項目が並ぶ(ヘルプのモンヒロビートで実際にそうなっていた・2026-09-06)。
@@ -60231,7 +60264,7 @@ function BattleScreen({
                   // ★EXを持たない子・タクティクス以外のモードは、カードを置く途中でないときのタップで能力と効果の詳細を開く(2026-10-13)
                   setUnitDetail({side:'ally',slot:i});
                 }
-              }} disabled={isBusy||autoBattle} className={`relative ${tacticsNewLayout?'rounded-[18px] border grid grid-cols-[40%_60%] grid-rows-[18px_minmax(0,1fr)] items-stretch bg-[linear-gradient(145deg,rgba(15,23,42,.88),rgba(5,10,24,.96))] backdrop-blur-[3px] shadow-[inset_0_1px_0_rgba(255,255,255,.09),inset_0_0_18px_rgba(99,102,241,.035),0_7px_20px_rgba(0,0,0,.24)]':'rounded-2xl border-2 flex flex-col items-stretch'} overflow-visible transition-all ${RANGE_STYLES[i].slotGlow||''} ${tacticsNewLayout?'':RANGE_STYLES[i].bg} ${distanceBroken?'border-red-400':tacticsNewLayout?'border-white/[.10]':' '+RANGE_STYLES[i].border} ${(canAssign||(dragState?.active&&dragOverSlot===i))?'ring-2 ring-yellow-400 scale-105 z-10 shadow-lg animate-pulse':'opacity-100'} ${assignedCount>0?'ring-2 ring-indigo-500/80':''} ${tacticsNewLayout&&!s?'opacity-65 shadow-none border-white/[.06]':''} ${dragState?.active&&dragOverSlot===i?'ring-4 ring-green-400 scale-110':''} ${slotSettle===i?'ring-4 ring-white':''}`} style={{...((isAnimating&&!tacticsNewLayout?{zIndex:9999, animation:themedAttack?undefined:attackMotionAnimation(attackAnim), ...attackAimStyle}:(distanceBroken?{backgroundColor:distanceBreakLevel>=2?'rgb(12,2,5)':'rgb(24,5,25)',boxShadow:`inset 0 0 0 ${Math.min(4,distanceBreakLevel+1)}px rgba(248,113,113,.95), inset 0 0 ${28+distanceBreakLevel*8}px rgba(76,5,25,.98), 0 0 ${9+distanceBreakLevel*4}px rgba(220,38,38,.65)`,...(slotHitShake||{})}:(slotSettle===i?{animation:'slotSettle 400ms ease-out'}:(slotHitShake||undefined))))||{}), ...(isAnimating&&tacticsNewLayout?{zIndex:6500}:{})}}>
+              }} disabled={isBusy||autoBattle} className={`relative ${tacticsNewLayout?'rounded-[18px] border grid grid-cols-[40%_60%] grid-rows-[18px_minmax(0,1fr)] items-stretch bg-[linear-gradient(145deg,rgba(15,23,42,.88),rgba(5,10,24,.96))] backdrop-blur-[3px] shadow-[inset_0_1px_0_rgba(255,255,255,.09),inset_0_0_18px_rgba(99,102,241,.035),0_7px_20px_rgba(0,0,0,.24)]':'rounded-2xl border-2 flex flex-col items-stretch'} overflow-visible transition-all ${RANGE_STYLES[i].slotGlow||''} ${tacticsNewLayout?'':RANGE_STYLES[i].bg} ${distanceBroken?'border-red-400':tacticsNewLayout?'border-white/[.10]':' '+RANGE_STYLES[i].border} ${(canAssign||(dragState?.active&&dragOverSlot===i))?`ring-2 ring-yellow-400 scale-105 z-10 shadow-lg${tacticsNewLayout?'':' animate-pulse'}`:'opacity-100'} ${assignedCount>0?'ring-2 ring-indigo-500/80':''} ${tacticsNewLayout&&!s?'opacity-65 shadow-none border-white/[.06]':''} ${dragState?.active&&dragOverSlot===i?'ring-4 ring-green-400 scale-110':''} ${slotSettle===i?'ring-4 ring-white':''}`} style={{...((isAnimating&&!tacticsNewLayout?{zIndex:9999, animation:themedAttack?undefined:attackMotionAnimation(attackAnim), ...attackAimStyle}:(distanceBroken?{backgroundColor:distanceBreakLevel>=2?'rgb(12,2,5)':'rgb(24,5,25)',boxShadow:`inset 0 0 0 ${Math.min(4,distanceBreakLevel+1)}px rgba(248,113,113,.95), inset 0 0 ${28+distanceBreakLevel*8}px rgba(76,5,25,.98), 0 0 ${9+distanceBreakLevel*4}px rgba(220,38,38,.65)`,...(slotHitShake||{})}:(slotSettle===i?{animation:'slotSettle 400ms ease-out'}:(slotHitShake||undefined))))||{}), ...(isAnimating&&tacticsNewLayout?{zIndex:6500}:{})}}>
                 {/* ★狙われている枠。カードを置ける黄色の輪・ドラッグ中の緑の輪と重ならないよう、
                     輪ではなく枠の内側の線で出す(BREAKと同じ出し方)。全体攻撃なら全員に付く */}
                 {/* ★食らった子の枠そのものを光らせる。数字は一瞬で読み取れないので、
@@ -159058,6 +159091,9 @@ function MonsterHeroGame() {
     if (dailyMasuAdvice) return;
     const storyId = rhythmEventStoryPending;
     setRhythmEventStoryPending(null);
+    // ★終わったイベントのお話は、どこから並んでも流さない(並べた時刻と流す時刻のあいだに終わった場合も・10-core の eventStoryAutoPlayOpen)。
+    //   見た印は付けない(読むだけ)。回想からは今までどおり読める(r1206-031 追記・社長 12/7「古いイベントなんだからどことか関係なくない？」)
+    if (!eventStoryAutoPlayOpen(storyId, Date.now())) return;
     storyShownThisHomeRef.current = true;
     // ★流し始めたことを覚えておく(2026-09-14・ユーザー指摘「閉幕イベントが2回連続で流れた」)。
     //   「見た」の記録が付くのは**会話を最後まで見たとき**なので、読んでいる最中は
@@ -159159,7 +159195,7 @@ function MonsterHeroGame() {
     if (!RAID_JACK_ENDING_REPLAY_READY || RELEASE_FLAGS.raidJack !== true) return;
     if (!raidJackEndingReplayLoaded || raidJackEndingReplayDone) return;
     const replayId = raidJackEndingReplayIdFor(rhythmEventStorySeen);
-    if (!replayId) return;
+    if (!replayId || !eventStoryAutoPlayOpen(replayId, Date.now())) return;
     if (!(bootPhase === 'GAME' && gameState === 'HOME') || eventReplay || rhythmEventStoryPending || rhythmHellGuide) return;
     if (rhythmEventStoryStartedRef.current.includes(`${replayId}#replay`)) return;
     rhythmEventStoryStartedRef.current = [...rhythmEventStoryStartedRef.current, `${replayId}#replay`];
@@ -159367,11 +159403,15 @@ function MonsterHeroGame() {
       const notPlayedYet = (storyId) =>
         !normalizeRhythmEventRewardClaims(rhythmEventStorySeenRef.current).includes(storyId)
         && !rhythmEventStoryStartedRef.current.includes(storyId);
+      // まだ見ていなくて、いま自動で流してよい(終わったイベントのお話ではない)。
+      //   ★「見たか」を調べる所(!notPlayedYet)には使わない。並べる所だけ(r1206-031 追記)。
+      //   第1部を見た参加者にも、終わったハロウィン・ジャックの続き・終章が今も流れていた
+      const playableNow = (storyId) => notPlayedYet(storyId) && eventStoryAutoPlayOpen(storyId, Date.now());
       // ★終わった直後の回を**新しいほうから全部**見て、まだ見ていない閉幕の会話を1本流す。
       //   単数の rhythmLimitedEventJustEnded だと、受取期限(2週間)が重なっているあいだ
       //   前の回が返り続け、新しい回の閉幕の会話が何日も出てこない(2026-09-20)
       const endedThanksId = rhythmLimitedEventsJustEnded(Date.now())
-        .map(rhythmEventThanksStoryIdFor).find(id => id && notPlayedYet(id)) || null;
+        .map(rhythmEventThanksStoryIdFor).find(id => id && playableNow(id)) || null;
       if (endedThanksId) setRhythmEventStoryPending(prev => prev || endedThanksId);
       const liveEvent = rhythmLimitedEventAt(Date.now());
       // ビートPの知らせ。イベントの会話が先に並んでいれば、そちらが終わったあとの見回りで並ぶ
@@ -159389,22 +159429,22 @@ function MonsterHeroGame() {
       // レイドの遊び方。第1部を見終えていて、まだ見ていなければ、ほかの部より先に続けて流す
       // 順番は 第1部 → 第1.5部(ふくれあがる影) → 遊び方。遊び方は、第1.5部を見終えてから流す(2026-10-04・ユーザー指示)
       const raidStartStoryReady = RELEASE_FLAGS.raidJack === true && RELEASE_FLAGS.rhythmEventPoints === true
-        && !notPlayedYet(RAID_JACK_HOWTO_AFTER_STORY_ID) && notPlayedYet(RAID_JACK_STORY_START_ID);
+        && !notPlayedYet(RAID_JACK_HOWTO_AFTER_STORY_ID) && playableNow(RAID_JACK_STORY_START_ID);
       const raidHowtoReady = RELEASE_FLAGS.raidJack === true && RELEASE_FLAGS.rhythmEventPoints === true
-        && !notPlayedYet(RAID_JACK_STORY_START_ID) && notPlayedYet(RAID_JACK_HOWTO_STORY_ID);
+        && !notPlayedYet(RAID_JACK_STORY_START_ID) && playableNow(RAID_JACK_HOWTO_STORY_ID);
       // モンヒロビート挑戦のサブストーリー。公開されていて、遊び方のお話まで見終えていれば、まだ見ていない人に1度だけ流す
       const raidRhythmStoryReady = RELEASE_FLAGS.raidJackRhythm === true && RELEASE_FLAGS.raidJack === true && RELEASE_FLAGS.rhythmEventPoints === true
-        && !notPlayedYet(RAID_JACK_HOWTO_STORY_ID) && notPlayedYet(RAID_JACK_RHYTHM_STORY_ID);
+        && !notPlayedYet(RAID_JACK_HOWTO_STORY_ID) && playableNow(RAID_JACK_RHYTHM_STORY_ID);
       // 段階を倒したあと(第2〜6部)と、期間が終わったあと(終章)。みんなに1回ずつ。
       // 順番は 第1部 → 第1.5部 → 遊び方 → 第2部… 。共有の合計は1分おきの見回りのたびに取り直す(取れなければ今回は出さない)
       let raidProgressStoryId = null;
       if (RELEASE_FLAGS.raidJack === true && RELEASE_FLAGS.rhythmEventPoints === true
         && !notPlayedYet(RAID_JACK_HOWTO_STORY_ID) && !notPlayedYet(RAID_JACK_STORY_START_ID)
         // 全部見終えていれば、共有の合計を取りにいかない
-        && (Object.values(RAID_JACK_STORY_AFTER_TIER).some(notPlayedYet) || (notPlayedYet(RAID_JACK_ENDING_CLEARED_ID) && notPlayedYet(RAID_JACK_ENDING_NOTCLEARED_ID)))) {
+        && (Object.values(RAID_JACK_STORY_AFTER_TIER).some(playableNow) || (playableNow(RAID_JACK_ENDING_CLEARED_ID) && playableNow(RAID_JACK_ENDING_NOTCLEARED_ID)))) {
         try {
           const raidTotals = await Promise.race([sbFetchRaidJackTierTotals(RAID_JACK_EVENT.id), new Promise(resolve => setTimeout(() => resolve(null), 4000))]);
-          raidProgressStoryId = raidJackStoryCandidates(raidTotals, Date.now()).find(id => notPlayedYet(id)) || null;
+          raidProgressStoryId = raidJackStoryCandidates(raidTotals, Date.now()).find(id => playableNow(id)) || null;
         } catch (e) { raidProgressStoryId = null; }
       }
       // クリスマスのレイド「もうひとつの聖夜」のお話(r1126-026・台本 docs/progress/event-xmas-2026/SCRIPT.md)。みんなに1回ずつ。
@@ -159413,11 +159453,11 @@ function MonsterHeroGame() {
       //   ★導入はレイドの開催中だけ流す(r1206-031)。終わったあとに始めた人へ導入から順に流さない(段階・終章の話は導入を見た人だけ = 参加した人だけに届く)
       let raidXmasStoryId = null;
       if (RELEASE_FLAGS.raidXmas === true) {
-        if (notPlayedYet(RAID_XMAS_STORY_START_ID)) raidXmasStoryId = raidXmasWindowAt(Date.now()) === 'open' ? RAID_XMAS_STORY_START_ID : null;
-        else if (Object.values(RAID_XMAS_STORY_AFTER_TIER).some(notPlayedYet) || (notPlayedYet(RAID_XMAS_ENDING_CLEARED_ID) && notPlayedYet(RAID_XMAS_ENDING_NOTCLEARED_ID))) {
+        if (notPlayedYet(RAID_XMAS_STORY_START_ID)) raidXmasStoryId = raidXmasWindowAt(Date.now()) === 'open' && playableNow(RAID_XMAS_STORY_START_ID) ? RAID_XMAS_STORY_START_ID : null;
+        else if (Object.values(RAID_XMAS_STORY_AFTER_TIER).some(playableNow) || (playableNow(RAID_XMAS_ENDING_CLEARED_ID) && playableNow(RAID_XMAS_ENDING_NOTCLEARED_ID))) {
           try {
             const xmasTotals = await raidXmasFetchTotals(RAID_XMAS_EVENT.id);
-            raidXmasStoryId = raidXmasStoryCandidates(xmasTotals, Date.now()).find(id => notPlayedYet(id)) || null;
+            raidXmasStoryId = raidXmasStoryCandidates(xmasTotals, Date.now()).find(id => playableNow(id)) || null;
           } catch (e) { raidXmasStoryId = null; }
         }
       }
@@ -159425,14 +159465,14 @@ function MonsterHeroGame() {
       //   ★第1部はハロウィン・ナイトの期間中だけ流す(r1206-031 社長「過去のイベントとか発生したりしちゃってる？ジャックのとか」)。
       //     終わったあとに始めた人へ第1部 → 第1.5部 → 遊び方 → 終章…と流れていた。第1部を見た人(参加した人)の続きは今までどおり
       const halloweenStoryId = RELEASE_FLAGS.rhythmEventPoints === true && Date.now() < Date.parse(HALLOWEEN_NIGHT_END_AT)
-        ? (halloweenNightStoryIdsAt(Date.now()).find(id => notPlayedYet(id)) || null) : null;
+        ? (halloweenNightStoryIdsAt(Date.now()).find(id => playableNow(id)) || null) : null;
       // 「鍵の向こう側へ」の第2〜7話。時刻が来ていて、まだ見ていない話のうち、いちばん古いもの(第1話は開幕・第8話は閉幕のお話として流れる)
       //   ★第2〜7話は、そのイベントの第1話を見た人(開催中に遊んでいた人)にだけ流す(r1206-031)。
       //     第1話は開催中にしか流れないので、終わったあとに始めた人へ途中の話だけが続けて流れていた
       const storySeriesOpened = (id) => (String(id).startsWith('pandora_wings_2026_') ? !notPlayedYet('pandora_wings_2026_ep1')
         : String(id).startsWith('flower3_2026_') ? !notPlayedYet(FLOWER3_OPEN_STORY_ID) : true);
       const pandoraWingsStoryId = RELEASE_FLAGS.rhythmWeeklyRanking === true
-        ? ([...pandoraWingsStoryIdsAt(Date.now()), ...flower3StoryIdsAt(Date.now())].find(id => notPlayedYet(id) && storySeriesOpened(id)) || null) : null;
+        ? ([...pandoraWingsStoryIdsAt(Date.now()), ...flower3StoryIdsAt(Date.now())].find(id => playableNow(id) && storySeriesOpened(id)) || null) : null;
       if (!liveEvent) {
         if (raidStartStoryReady) setRhythmEventStoryPending(prev => prev || RAID_JACK_STORY_START_ID);
         else if (raidHowtoReady) setRhythmEventStoryPending(prev => prev || RAID_JACK_HOWTO_STORY_ID);
@@ -159450,7 +159490,7 @@ function MonsterHeroGame() {
       }
       // ① 会話。まだ見ていなければ、HOMEに着いたところで流す
       const liveStoryId = rhythmEventStoryIdFor(liveEvent);
-      if (liveStoryId && notPlayedYet(liveStoryId)) {
+      if (liveStoryId && playableNow(liveStoryId)) {
         setRhythmEventStoryPending(prev => prev || liveStoryId);
       }
       else if (raidStartStoryReady) setRhythmEventStoryPending(prev => prev || RAID_JACK_STORY_START_ID);
@@ -183195,7 +183235,10 @@ const createAnimationStyle = () => {
     [data-tactics-look] [data-slot-index]:not([data-distance-broken])::after { content: ''; position: absolute; inset: 3px; border-radius: 13px; pointer-events: none;
       background: radial-gradient(1.5px 1.5px at 14% 30%, rgba(var(--mh-rc2),.95), transparent 70%), radial-gradient(1.5px 1.5px at 52% 70%, rgba(var(--mh-rc2),.85), transparent 70%),
         radial-gradient(1px 1px at 78% 40%, #fff, transparent 70%), radial-gradient(1px 1px at 36% 18%, #fff, transparent 70%); }
-    [data-tactics-look="rich"] [data-slot-index]:not([data-distance-broken])::after { animation: mhTwinkle 2.6s ease-in-out infinite; }
+    /* ★置ける枠の光は「光の筋(mhShine)」と「足元の輪(mhCircle)」の2本だけにする(2026-12-07 r1207-028 社長の選択 案2「置き場の光をまとめる」)。
+         前は同じ枠で 枠全体の点滅(animate-pulse)・光の粒(mhTwinkle)・光の筋・足元の輪 の4本が止まらずに動き、4枠で16本。
+         何もしていないバトル画面の忙しさ(CPU 4分の1)の約3分の1がここだった。光の粒は止めた絵(濃さ .9)で残す */
+    [data-tactics-look="rich"] [data-slot-index]:not([data-distance-broken])::after { opacity: .9; }
     /* ★普段の枠は静かにする(2026-12-07 台帳 r1207-002 追記4「空き枠や普段の枠の光を抑え、狙われている味方と今選べる枠だけ目立たせる」)。
          4枠ぜんぶが距離色の明るい縁・外へのにじみ・光の筋・光の粒で光っていて、敵に狙われたモンスターとカードを置ける枠が埋もれていた。
          普段: 距離色の細い縁(半分の濃さ)だけ。狙われた枠(data-slot-aimed): 赤い縁と赤いにじみ。置ける枠(data-slot-assignable): 今までどおりの黄の輪と光。

@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: e8681ea470461d67
+// source-sha256: 4ec4be33c8312b9e
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -706,7 +706,65 @@ const EVENT_REPLAY_RELEASE_FLAGS = Object.freeze({
   }
 });
 const eventReplayReleased = event => !event?.releaseFlag || EVENT_REPLAY_RELEASE_FLAGS[event.releaseFlag] === true;
-const EVENT_REPLAY_END_AT = [[/^raid_jack_/, '2026-11-01T04:00:00+09:00'], [/^(xmas_story_|raid_xmas_)/, '2026-12-31T04:00:00+09:00'], [/^symphony_2026_09_17/, '2026-09-21T04:00:00+09:00'], [/^monbeat_cup_2026_09/, '2026-09-14T05:00:00+09:00']];
+const EVENT_STORY_CLOSING_GRACE_MS = 14 * 24 * 60 * 60 * 1000;
+const EVENT_STORY_PERIODS = Object.freeze([Object.freeze({
+  id: 'halloween_night_2026',
+  name: 'ハロウィン・ナイト／カボチャの大王ジャック',
+  story: /^(halloween_night_2026_|raid_jack_)/,
+  endAt: '2026-11-01T04:00:00+09:00',
+  closing: Object.freeze(['raid_jack_ending_cleared', 'raid_jack_ending_notcleared']),
+  replayAll: true
+}), Object.freeze({
+  id: 'xmas_2026',
+  name: '聖夜の名探偵',
+  story: /^(xmas_story_|raid_xmas_)/,
+  endAt: '2026-12-31T04:00:00+09:00',
+  closing: Object.freeze(['raid_xmas_ending_cleared', 'raid_xmas_ending_notcleared']),
+  replayAll: true
+}), Object.freeze({
+  id: 'symphony_2026_09_17',
+  name: '異世界交響祭',
+  story: /^symphony_2026_09_17/,
+  endAt: '2026-09-21T04:00:00+09:00',
+  closing: Object.freeze(['symphony_2026_09_17_thanks']),
+  replayAll: true
+}), Object.freeze({
+  id: 'weekend_2026_09_11',
+  name: 'モンヒロビート杯',
+  story: /^monbeat_cup_2026_09/,
+  endAt: '2026-09-14T05:00:00+09:00',
+  closing: Object.freeze(['monbeat_cup_2026_09_thanks']),
+  replayAll: true
+}), Object.freeze({
+  id: 'pandora_wings_2026_11_02',
+  name: '鍵の向こう側へ',
+  story: /^pandora_wings_2026_/,
+  endAt: '2026-11-09T04:00:00+09:00',
+  closing: Object.freeze(['pandora_wings_2026_ep8'])
+}), Object.freeze({
+  id: 'flower3_2026_11_23',
+  name: '咲かせて！ハナウタ・ノート',
+  story: /^flower3_2026_/,
+  endAt: '2026-11-30T00:00:00+09:00',
+  closing: Object.freeze(['flower3_2026_ep8'])
+})]);
+const eventStoryPeriodOf = id => {
+  const s = String(id || '');
+  return EVENT_STORY_PERIODS.find(p => p.story.test(s)) || null;
+};
+const eventStoryAutoPlayOpen = (id, now = Date.now()) => {
+  try {
+    const period = eventStoryPeriodOf(id);
+    if (!period) return true;
+    const end = Date.parse(period.endAt);
+    if (!Number.isFinite(end) || !Number.isFinite(now)) return false;
+    if (now < end) return true;
+    return period.closing.includes(String(id)) && now < end + EVENT_STORY_CLOSING_GRACE_MS;
+  } catch (e) {
+    return false;
+  }
+};
+const EVENT_REPLAY_END_AT = EVENT_STORY_PERIODS.filter(p => p.replayAll).map(p => [p.story, p.endAt]);
 const eventReplayEnded = (event, now = Date.now()) => {
   try {
     const id = String(event?.id || '');
@@ -17715,6 +17773,15 @@ const RELEASE_FLAGS = {
   get raidJackLive() {
     try {
       return RAID_JACK_PUBLIC_RELEASE === true && Date.now() >= Date.parse(RAID_JACK_START_AT) && Date.now() < Date.parse(RAID_JACK_END_AT);
+    } catch (e) {
+      return false;
+    }
+  },
+  get halloweenNightLive() {
+    try {
+      const from = typeof HALLOWEEN_NIGHT_START_AT === 'string' ? HALLOWEEN_NIGHT_START_AT : '2026-10-04T08:00:00+09:00';
+      const until = typeof HALLOWEEN_NIGHT_END_AT === 'string' ? HALLOWEEN_NIGHT_END_AT : '2026-11-01T04:00:00+09:00';
+      return Date.now() >= Date.parse(from) && Date.now() < Date.parse(until);
     } catch (e) {
       return false;
     }
@@ -102848,7 +102915,7 @@ function BattleScreen({
         }
       },
       disabled: isBusy || autoBattle,
-      className: `relative ${tacticsNewLayout ? 'rounded-[18px] border grid grid-cols-[40%_60%] grid-rows-[18px_minmax(0,1fr)] items-stretch bg-[linear-gradient(145deg,rgba(15,23,42,.88),rgba(5,10,24,.96))] backdrop-blur-[3px] shadow-[inset_0_1px_0_rgba(255,255,255,.09),inset_0_0_18px_rgba(99,102,241,.035),0_7px_20px_rgba(0,0,0,.24)]' : 'rounded-2xl border-2 flex flex-col items-stretch'} overflow-visible transition-all ${RANGE_STYLES[i].slotGlow || ''} ${tacticsNewLayout ? '' : RANGE_STYLES[i].bg} ${distanceBroken ? 'border-red-400' : tacticsNewLayout ? 'border-white/[.10]' : ' ' + RANGE_STYLES[i].border} ${canAssign || dragState?.active && dragOverSlot === i ? 'ring-2 ring-yellow-400 scale-105 z-10 shadow-lg animate-pulse' : 'opacity-100'} ${assignedCount > 0 ? 'ring-2 ring-indigo-500/80' : ''} ${tacticsNewLayout && !s ? 'opacity-65 shadow-none border-white/[.06]' : ''} ${dragState?.active && dragOverSlot === i ? 'ring-4 ring-green-400 scale-110' : ''} ${slotSettle === i ? 'ring-4 ring-white' : ''}`,
+      className: `relative ${tacticsNewLayout ? 'rounded-[18px] border grid grid-cols-[40%_60%] grid-rows-[18px_minmax(0,1fr)] items-stretch bg-[linear-gradient(145deg,rgba(15,23,42,.88),rgba(5,10,24,.96))] backdrop-blur-[3px] shadow-[inset_0_1px_0_rgba(255,255,255,.09),inset_0_0_18px_rgba(99,102,241,.035),0_7px_20px_rgba(0,0,0,.24)]' : 'rounded-2xl border-2 flex flex-col items-stretch'} overflow-visible transition-all ${RANGE_STYLES[i].slotGlow || ''} ${tacticsNewLayout ? '' : RANGE_STYLES[i].bg} ${distanceBroken ? 'border-red-400' : tacticsNewLayout ? 'border-white/[.10]' : ' ' + RANGE_STYLES[i].border} ${canAssign || dragState?.active && dragOverSlot === i ? `ring-2 ring-yellow-400 scale-105 z-10 shadow-lg${tacticsNewLayout ? '' : ' animate-pulse'}` : 'opacity-100'} ${assignedCount > 0 ? 'ring-2 ring-indigo-500/80' : ''} ${tacticsNewLayout && !s ? 'opacity-65 shadow-none border-white/[.06]' : ''} ${dragState?.active && dragOverSlot === i ? 'ring-4 ring-green-400 scale-110' : ''} ${slotSettle === i ? 'ring-4 ring-white' : ''}`,
       style: {
         ...((isAnimating && !tacticsNewLayout ? {
           zIndex: 9999,
@@ -338819,6 +338886,7 @@ function MonsterHeroGame() {
     if (dailyMasuAdvice) return;
     const storyId = rhythmEventStoryPending;
     setRhythmEventStoryPending(null);
+    if (!eventStoryAutoPlayOpen(storyId, Date.now())) return;
     storyShownThisHomeRef.current = true;
     if (!rhythmEventStoryStartedRef.current.includes(storyId)) {
       rhythmEventStoryStartedRef.current = [...rhythmEventStoryStartedRef.current, storyId];
@@ -338898,7 +338966,7 @@ function MonsterHeroGame() {
     if (!RAID_JACK_ENDING_REPLAY_READY || RELEASE_FLAGS.raidJack !== true) return;
     if (!raidJackEndingReplayLoaded || raidJackEndingReplayDone) return;
     const replayId = raidJackEndingReplayIdFor(rhythmEventStorySeen);
-    if (!replayId) return;
+    if (!replayId || !eventStoryAutoPlayOpen(replayId, Date.now())) return;
     if (!(bootPhase === 'GAME' && gameState === 'HOME') || eventReplay || rhythmEventStoryPending || rhythmHellGuide) return;
     if (rhythmEventStoryStartedRef.current.includes(`${replayId}#replay`)) return;
     rhythmEventStoryStartedRef.current = [...rhythmEventStoryStartedRef.current, `${replayId}#replay`];
@@ -339083,7 +339151,8 @@ function MonsterHeroGame() {
     const look = async () => {
       if (stopped) return;
       const notPlayedYet = storyId => !normalizeRhythmEventRewardClaims(rhythmEventStorySeenRef.current).includes(storyId) && !rhythmEventStoryStartedRef.current.includes(storyId);
-      const endedThanksId = rhythmLimitedEventsJustEnded(Date.now()).map(rhythmEventThanksStoryIdFor).find(id => id && notPlayedYet(id)) || null;
+      const playableNow = storyId => notPlayedYet(storyId) && eventStoryAutoPlayOpen(storyId, Date.now());
+      const endedThanksId = rhythmLimitedEventsJustEnded(Date.now()).map(rhythmEventThanksStoryIdFor).find(id => id && playableNow(id)) || null;
       if (endedThanksId) setRhythmEventStoryPending(prev => prev || endedThanksId);
       const liveEvent = rhythmLimitedEventAt(Date.now());
       const beatPointStoryReady = RELEASE_FLAGS.rhythmEventPoints === true && notPlayedYet(BEAT_POINT_ALWAYS_STORY_ID);
@@ -339092,38 +339161,38 @@ function MonsterHeroGame() {
       const masuCallStoryReady = RELEASE_FLAGS.rhythmMulti === true && !notPlayedYet(RHYTHM_MULTI_FRIENDS_STORY_ID) && notPlayedYet(RHYTHM_MASU_CALL_STORY_ID);
       const beatPointCampaign = RELEASE_FLAGS.rhythmEventPoints === true ? rhythmEventPointCampaignAt(Date.now()) : null;
       const beatPointUpStoryReady = !!beatPointCampaign && beatPointCampaign.id === BEAT_POINT_UP_STORY_ID && notPlayedYet(BEAT_POINT_UP_STORY_ID);
-      const raidStartStoryReady = RELEASE_FLAGS.raidJack === true && RELEASE_FLAGS.rhythmEventPoints === true && !notPlayedYet(RAID_JACK_HOWTO_AFTER_STORY_ID) && notPlayedYet(RAID_JACK_STORY_START_ID);
-      const raidHowtoReady = RELEASE_FLAGS.raidJack === true && RELEASE_FLAGS.rhythmEventPoints === true && !notPlayedYet(RAID_JACK_STORY_START_ID) && notPlayedYet(RAID_JACK_HOWTO_STORY_ID);
-      const raidRhythmStoryReady = RELEASE_FLAGS.raidJackRhythm === true && RELEASE_FLAGS.raidJack === true && RELEASE_FLAGS.rhythmEventPoints === true && !notPlayedYet(RAID_JACK_HOWTO_STORY_ID) && notPlayedYet(RAID_JACK_RHYTHM_STORY_ID);
+      const raidStartStoryReady = RELEASE_FLAGS.raidJack === true && RELEASE_FLAGS.rhythmEventPoints === true && !notPlayedYet(RAID_JACK_HOWTO_AFTER_STORY_ID) && playableNow(RAID_JACK_STORY_START_ID);
+      const raidHowtoReady = RELEASE_FLAGS.raidJack === true && RELEASE_FLAGS.rhythmEventPoints === true && !notPlayedYet(RAID_JACK_STORY_START_ID) && playableNow(RAID_JACK_HOWTO_STORY_ID);
+      const raidRhythmStoryReady = RELEASE_FLAGS.raidJackRhythm === true && RELEASE_FLAGS.raidJack === true && RELEASE_FLAGS.rhythmEventPoints === true && !notPlayedYet(RAID_JACK_HOWTO_STORY_ID) && playableNow(RAID_JACK_RHYTHM_STORY_ID);
       let raidProgressStoryId = null;
-      if (RELEASE_FLAGS.raidJack === true && RELEASE_FLAGS.rhythmEventPoints === true && !notPlayedYet(RAID_JACK_HOWTO_STORY_ID) && !notPlayedYet(RAID_JACK_STORY_START_ID) && (Object.values(RAID_JACK_STORY_AFTER_TIER).some(notPlayedYet) || notPlayedYet(RAID_JACK_ENDING_CLEARED_ID) && notPlayedYet(RAID_JACK_ENDING_NOTCLEARED_ID))) {
+      if (RELEASE_FLAGS.raidJack === true && RELEASE_FLAGS.rhythmEventPoints === true && !notPlayedYet(RAID_JACK_HOWTO_STORY_ID) && !notPlayedYet(RAID_JACK_STORY_START_ID) && (Object.values(RAID_JACK_STORY_AFTER_TIER).some(playableNow) || playableNow(RAID_JACK_ENDING_CLEARED_ID) && playableNow(RAID_JACK_ENDING_NOTCLEARED_ID))) {
         try {
           const raidTotals = await Promise.race([sbFetchRaidJackTierTotals(RAID_JACK_EVENT.id), new Promise(resolve => setTimeout(() => resolve(null), 4000))]);
-          raidProgressStoryId = raidJackStoryCandidates(raidTotals, Date.now()).find(id => notPlayedYet(id)) || null;
+          raidProgressStoryId = raidJackStoryCandidates(raidTotals, Date.now()).find(id => playableNow(id)) || null;
         } catch (e) {
           raidProgressStoryId = null;
         }
       }
       let raidXmasStoryId = null;
       if (RELEASE_FLAGS.raidXmas === true) {
-        if (notPlayedYet(RAID_XMAS_STORY_START_ID)) raidXmasStoryId = raidXmasWindowAt(Date.now()) === 'open' ? RAID_XMAS_STORY_START_ID : null;else if (Object.values(RAID_XMAS_STORY_AFTER_TIER).some(notPlayedYet) || notPlayedYet(RAID_XMAS_ENDING_CLEARED_ID) && notPlayedYet(RAID_XMAS_ENDING_NOTCLEARED_ID)) {
+        if (notPlayedYet(RAID_XMAS_STORY_START_ID)) raidXmasStoryId = raidXmasWindowAt(Date.now()) === 'open' && playableNow(RAID_XMAS_STORY_START_ID) ? RAID_XMAS_STORY_START_ID : null;else if (Object.values(RAID_XMAS_STORY_AFTER_TIER).some(playableNow) || playableNow(RAID_XMAS_ENDING_CLEARED_ID) && playableNow(RAID_XMAS_ENDING_NOTCLEARED_ID)) {
           try {
             const xmasTotals = await raidXmasFetchTotals(RAID_XMAS_EVENT.id);
-            raidXmasStoryId = raidXmasStoryCandidates(xmasTotals, Date.now()).find(id => notPlayedYet(id)) || null;
+            raidXmasStoryId = raidXmasStoryCandidates(xmasTotals, Date.now()).find(id => playableNow(id)) || null;
           } catch (e) {
             raidXmasStoryId = null;
           }
         }
       }
-      const halloweenStoryId = RELEASE_FLAGS.rhythmEventPoints === true && Date.now() < Date.parse(HALLOWEEN_NIGHT_END_AT) ? halloweenNightStoryIdsAt(Date.now()).find(id => notPlayedYet(id)) || null : null;
+      const halloweenStoryId = RELEASE_FLAGS.rhythmEventPoints === true && Date.now() < Date.parse(HALLOWEEN_NIGHT_END_AT) ? halloweenNightStoryIdsAt(Date.now()).find(id => playableNow(id)) || null : null;
       const storySeriesOpened = id => String(id).startsWith('pandora_wings_2026_') ? !notPlayedYet('pandora_wings_2026_ep1') : String(id).startsWith('flower3_2026_') ? !notPlayedYet(FLOWER3_OPEN_STORY_ID) : true;
-      const pandoraWingsStoryId = RELEASE_FLAGS.rhythmWeeklyRanking === true ? [...pandoraWingsStoryIdsAt(Date.now()), ...flower3StoryIdsAt(Date.now())].find(id => notPlayedYet(id) && storySeriesOpened(id)) || null : null;
+      const pandoraWingsStoryId = RELEASE_FLAGS.rhythmWeeklyRanking === true ? [...pandoraWingsStoryIdsAt(Date.now()), ...flower3StoryIdsAt(Date.now())].find(id => playableNow(id) && storySeriesOpened(id)) || null : null;
       if (!liveEvent) {
         if (raidStartStoryReady) setRhythmEventStoryPending(prev => prev || RAID_JACK_STORY_START_ID);else if (raidHowtoReady) setRhythmEventStoryPending(prev => prev || RAID_JACK_HOWTO_STORY_ID);else if (raidRhythmStoryReady) setRhythmEventStoryPending(prev => prev || RAID_JACK_RHYTHM_STORY_ID);else if (raidProgressStoryId) setRhythmEventStoryPending(prev => prev || raidProgressStoryId);else if (raidXmasStoryId) setRhythmEventStoryPending(prev => prev || raidXmasStoryId);else if (halloweenStoryId) setRhythmEventStoryPending(prev => prev || halloweenStoryId);else if (pandoraWingsStoryId) setRhythmEventStoryPending(prev => prev || pandoraWingsStoryId);else if (beatPointUpStoryReady) setRhythmEventStoryPending(prev => prev || BEAT_POINT_UP_STORY_ID);else if (multiFriendsStoryReady) setRhythmEventStoryPending(prev => prev || RHYTHM_MULTI_FRIENDS_STORY_ID);else if (masuCallStoryReady) setRhythmEventStoryPending(prev => prev || RHYTHM_MASU_CALL_STORY_ID);else if (beatPointStoryReady) setRhythmEventStoryPending(prev => prev || BEAT_POINT_ALWAYS_STORY_ID);else if (sixLaneStoryReady) setRhythmEventStoryPending(prev => prev || RHYTHM_SIX_LANE_STORY_ID);
         return;
       }
       const liveStoryId = rhythmEventStoryIdFor(liveEvent);
-      if (liveStoryId && notPlayedYet(liveStoryId)) {
+      if (liveStoryId && playableNow(liveStoryId)) {
         setRhythmEventStoryPending(prev => prev || liveStoryId);
       } else if (raidStartStoryReady) setRhythmEventStoryPending(prev => prev || RAID_JACK_STORY_START_ID);else if (raidHowtoReady) setRhythmEventStoryPending(prev => prev || RAID_JACK_HOWTO_STORY_ID);else if (raidRhythmStoryReady) setRhythmEventStoryPending(prev => prev || RAID_JACK_RHYTHM_STORY_ID);else if (raidProgressStoryId) setRhythmEventStoryPending(prev => prev || raidProgressStoryId);else if (raidXmasStoryId) setRhythmEventStoryPending(prev => prev || raidXmasStoryId);else if (halloweenStoryId) setRhythmEventStoryPending(prev => prev || halloweenStoryId);else if (pandoraWingsStoryId) setRhythmEventStoryPending(prev => prev || pandoraWingsStoryId);else if (beatPointUpStoryReady) setRhythmEventStoryPending(prev => prev || BEAT_POINT_UP_STORY_ID);else if (multiFriendsStoryReady) setRhythmEventStoryPending(prev => prev || RHYTHM_MULTI_FRIENDS_STORY_ID);else if (masuCallStoryReady) setRhythmEventStoryPending(prev => prev || RHYTHM_MASU_CALL_STORY_ID);else if (beatPointStoryReady) setRhythmEventStoryPending(prev => prev || BEAT_POINT_ALWAYS_STORY_ID);else if (sixLaneStoryReady) setRhythmEventStoryPending(prev => prev || RHYTHM_SIX_LANE_STORY_ID);
       if (rhythmEventLiveCatchUpRef.current) return;
@@ -375841,7 +375910,10 @@ const createAnimationStyle = () => {
     [data-tactics-look] [data-slot-index]:not([data-distance-broken])::after { content: ''; position: absolute; inset: 3px; border-radius: 13px; pointer-events: none;
       background: radial-gradient(1.5px 1.5px at 14% 30%, rgba(var(--mh-rc2),.95), transparent 70%), radial-gradient(1.5px 1.5px at 52% 70%, rgba(var(--mh-rc2),.85), transparent 70%),
         radial-gradient(1px 1px at 78% 40%, #fff, transparent 70%), radial-gradient(1px 1px at 36% 18%, #fff, transparent 70%); }
-    [data-tactics-look="rich"] [data-slot-index]:not([data-distance-broken])::after { animation: mhTwinkle 2.6s ease-in-out infinite; }
+    /* ★置ける枠の光は「光の筋(mhShine)」と「足元の輪(mhCircle)」の2本だけにする(2026-12-07 r1207-028 社長の選択 案2「置き場の光をまとめる」)。
+         前は同じ枠で 枠全体の点滅(animate-pulse)・光の粒(mhTwinkle)・光の筋・足元の輪 の4本が止まらずに動き、4枠で16本。
+         何もしていないバトル画面の忙しさ(CPU 4分の1)の約3分の1がここだった。光の粒は止めた絵(濃さ .9)で残す */
+    [data-tactics-look="rich"] [data-slot-index]:not([data-distance-broken])::after { opacity: .9; }
     /* ★普段の枠は静かにする(2026-12-07 台帳 r1207-002 追記4「空き枠や普段の枠の光を抑え、狙われている味方と今選べる枠だけ目立たせる」)。
          4枠ぜんぶが距離色の明るい縁・外へのにじみ・光の筋・光の粒で光っていて、敵に狙われたモンスターとカードを置ける枠が埋もれていた。
          普段: 距離色の細い縁(半分の濃さ)だけ。狙われた枠(data-slot-aimed): 赤い縁と赤いにじみ。置ける枠(data-slot-assignable): 今までどおりの黄の輪と光。

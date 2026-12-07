@@ -118,7 +118,7 @@ if (replays) {
   }
 }
 check('見たかどうかは既存の保存キーの配列に入れる(新しいキーを作らない)', /HALLOWEEN_NIGHT_STORY_IDS\s*=\s*HALLOWEEN_NIGHT_STORIES\.map/.test(app) && /const RHYTHM_EVENT_STORY_IDS = \[\.\.\.HALLOWEEN_NIGHT_STORY_IDS/.test(app));
-check('時刻が来た部を古いほうから1つずつ流す(見回りのたびに数え直す)', /halloweenNightStoryIdsAt\(Date\.now\(\)\)\.find\(id => notPlayedYet\(id\)\)/.test(app));
+check('時刻が来た部を古いほうから1つずつ流す(見回りのたびに数え直す)', /halloweenNightStoryIdsAt\(Date\.now\(\)\)\.find\(id => playableNow\(id\)\)/.test(app));
 check('回想の「見た」判定が結線されている', /halloweenNightPart\$\{story\.part\}Seen/.test(app));
 check('会話のあいだだけ衣装を着せる(setAssistantCostumeStoryNow)', /setAssistantCostumeStoryNow\(eventReplay/.test(app));
 // BGMの初期値の差し替え(保存値は書き換えず、鳴らす瞬間だけ)

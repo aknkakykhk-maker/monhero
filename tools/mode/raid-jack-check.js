@@ -106,7 +106,7 @@ check('A のライフは 175万 / 320万 / 800万 / 3,500万 / 8,000万(ユー�
     && !/\d{2,}|%|％/.test(storyBody) && !/正体|ぱんぷきん|結末|終章|大王を倒|倒したあと|ふくれ/.test(storyBody));
   check('サブストーリー(ドラのビート): 回想へ載せ(公開フラグ raidJackRhythm で出し入れ・ハロウィンの衣装)、本編では公開後・遊び方のお話のあとに1度だけ流れる',
     /id: 'raid_jack_rhythm_story_2026_10_06'[^\n]*unlockedKey: 'raidJackRhythmStorySeen', releaseFlag: 'raidJackRhythm', costumes: ASSISTANT_HALLOWEEN_NIGHT_COSTUMES/.test(asst)
-    && /const raidRhythmStoryReady = RELEASE_FLAGS\.raidJackRhythm === true[\s\S]{0,260}notPlayedYet\(RAID_JACK_HOWTO_STORY_ID\) && notPlayedYet\(RAID_JACK_RHYTHM_STORY_ID\)/.test(appSrc)
+    && /const raidRhythmStoryReady = RELEASE_FLAGS\.raidJackRhythm === true[\s\S]{0,260}notPlayedYet\(RAID_JACK_HOWTO_STORY_ID\) && playableNow\(RAID_JACK_RHYTHM_STORY_ID\)/.test(appSrc)
     && /get raidJackRhythm\(\)/.test(read('monster-hero/src/parts/10-core.jsx')) && /raidJackRhythmStorySeen: Array\.isArray\(rhythmEventStorySeen\)/.test(appSrc));
   const relSrc = read('monster-hero/src/parts/17-release-changelog-login-missions.jsx');
   const screenSrc = read('monster-hero/src/parts/79-screen-raid-jack.jsx');
