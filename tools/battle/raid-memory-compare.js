@@ -19,6 +19,11 @@ const SECS = Number(opt('--secs', '120'));
 const EVERY = Number(opt('--every', '30'));
 const DPR = Number(opt('--dpr', '3'));
 const ONLY = opt('--only', '');
+// --variants now,r9133,r9137,rboth: 12/6 の直し(#9133 先読みで絵を解かない・#9137 長い場面の曲を区切って鳴らす)を、読み込み時に戻した版と比べる
+//   (印の入り切りの比べの代わりに回す。印は今のまま)。--gs でグランドスラム(B)の黒いサンタ、--fights <回> で続けて戦う回数
+const VARIANTS = opt('--variants', '').split(',').filter(Boolean);
+const GS = args.includes('--gs');
+const FIGHTS = Math.max(1, Number(opt('--fights', '1')) || 1);
 const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json', '.css': 'text/css', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.svg': 'image/svg+xml', '.mp3': 'audio/mpeg', '.ico': 'image/x-icon' };
 const serve = () => new Promise((resolve) => {
   const server = http.createServer((req, res) => {
@@ -65,8 +70,8 @@ const infraDump = async (browser) => {
   return out;
 };
 
-const runOnce = async (playwright, on) => {
-  const browser = await playwright.chromium.launch({ executablePath: '/opt/pw-browsers/chromium', args: ['--enable-precise-memory-info'] });
+const runOnce = async (playwright, on, variant = '') => {
+  const browser = await playwright.chromium.launch({ executablePath: '/opt/pw-browsers/chromium', args: ['--enable-precise-memory-info', '--autoplay-policy=no-user-gesture-required'] });
   const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: DPR, isMobile: true, hasTouch: true });
   const page = await ctx.newPage();
   const errors = [];
@@ -91,10 +96,22 @@ const runOnce = async (playwright, on) => {
     setInterval(tick, 50);
   });
   await page.addInitScript(eventStorySeed());
-  if (!on) {
+  const rewrites = [];
+  if (!on) rewrites.push([/BATTLE_FX_RENEW_PUBLIC_RELEASE\s*=\s*true/, 'BATTLE_FX_RENEW_PUBLIC_RELEASE = false']);
+  if (variant === 'r9133' || variant === 'rboth') rewrites.push(["if (!low && typeof image.decode === 'function')", "if (typeof image.decode === 'function')"]);
+  if (variant === 'r9137' || variant === 'rboth') rewrites.push(['BGM_LONG_SEC = 50', 'BGM_LONG_SEC = 200']);
+  // グランドスラム(B)の黒いサンタ: デバッグの「黒いサンタの段階で戦う」を B で始める(測るときだけ)
+  if (GS) {
+    rewrites.push(["if (onStartBattle) onStartBattle('a', pk ? RAID_XMAS_A_TIERS.length - 1 : fightTier - 1, {", "if (onStartBattle) onStartBattle(window.__mhGsKind || 'a', pk ? RAID_XMAS_A_TIERS.length - 1 : fightTier - 1, {"]);
+    rewrites.push(["const xmasFight = !isB && !!opts && opts.ev === 'xmas';", "const xmasFight = !!opts && opts.ev === 'xmas';"]);
+    await page.addInitScript(() => { window.__mhGsKind = 'b'; });
+  }
+  let rewriteMiss = [];
+  if (rewrites.length) {
     await page.route('**/game-system.compiled.js*', async (route) => {
       const res = await route.fetch();
-      const body = (await res.text()).replace(/BATTLE_FX_RENEW_PUBLIC_RELEASE\s*=\s*true/, 'BATTLE_FX_RENEW_PUBLIC_RELEASE = false');
+      let body = await res.text();
+      for (const [a, b] of rewrites) { const before = body; body = body.replace(a, b); if (before === body) rewriteMiss.push(String(a).slice(0, 50)); }
       await route.fulfill({ response: res, body });
     });
   }
@@ -113,56 +130,90 @@ const runOnce = async (playwright, on) => {
   const flag = await page.evaluate(() => (typeof BATTLE_FX_RENEW_PUBLIC_RELEASE !== 'undefined' ? BATTLE_FX_RENEW_PUBLIC_RELEASE : 'なし'));
   const rows = [];
   rows.push({ label: 'HOME', ...(await infraDump(browser)) });
-  await page.getByRole('button', { name: '設定' }).first().dispatchEvent('click');
-  await page.getByRole('button', { name: 'ヘルプ' }).first().waitFor({ timeout: 20000 });
-  await page.getByRole('button', { name: 'ヘルプ' }).first().dispatchEvent('click');
-  await page.locator('[data-mh-help]').waitFor({ timeout: 20000 });
-  await page.locator('footer button[aria-label=""]').dispatchEvent('click');
-  await page.getByText('DEBUG MENU').first().waitFor({ timeout: 20000 });
-  await page.locator('summary').filter({ hasText: '⚔️ バトル' }).first().dispatchEvent('click');
-  await page.locator('[data-debug-raid-jack]').dispatchEvent('click');
-  await page.locator('[data-raid-jack-debug]').waitFor({ timeout: 20000 });
-  await page.locator('[data-raid-fight-tier]').selectOption(TIER);
-  await page.locator('[data-raid-xmas-fight-start]').dispatchEvent('click');
-  await page.locator('[data-battle-controls]').waitFor({ timeout: 30000 });
-  await page.waitForTimeout(1500);
-  // 描画の層(合成レイヤー)の大きさを見張る。Safari は動きのある層を丸ごと描いて持つので、層の外形の大きさがそのままメモリになる
+  const enterDebugAndFight = async () => {
+    for (let i = 0; i < 12; i++) {
+      if (await page.getByRole('button', { name: 'モンヒロバトル' }).first().isVisible().catch(() => false)) break;
+      const btn = page.getByRole('button', { name: /HOME|ホーム|もどる|戻る|閉じる|あとで|OK|とじる/ }).first();
+      if (await btn.isVisible().catch(() => false)) await btn.dispatchEvent('click').catch(() => {});
+      await page.waitForTimeout(700);
+    }
+    await page.getByRole('button', { name: '設定' }).first().dispatchEvent('click');
+    await page.getByRole('button', { name: 'ヘルプ' }).first().waitFor({ timeout: 20000 });
+    await page.getByRole('button', { name: 'ヘルプ' }).first().dispatchEvent('click');
+    await page.locator('[data-mh-help]').waitFor({ timeout: 20000 });
+    await page.locator('footer button[aria-label=""]').dispatchEvent('click');
+    await page.getByText('DEBUG MENU').first().waitFor({ timeout: 20000 });
+    await page.locator('summary').filter({ hasText: '⚔️ バトル' }).first().dispatchEvent('click');
+    await page.locator('[data-debug-raid-jack]').dispatchEvent('click');
+    await page.locator('[data-raid-jack-debug]').waitFor({ timeout: 20000 });
+    await page.locator('[data-raid-fight-tier]').selectOption(TIER);
+    await page.locator('[data-raid-xmas-fight-start]').dispatchEvent('click');
+    await page.locator('[data-battle-controls]').waitFor({ timeout: 30000 });
+    await page.waitForTimeout(1500);
+  };
   const layerMax = { area: 0, w: 0, h: 0, count: 0, sumArea: 0 };
   const bigSeen = new Set(), bigLayers = new Map();
   const lcdp = await ctx.newCDPSession(page);
-  await lcdp.send('DOM.enable').catch(() => {});
-  await lcdp.send('DOM.getDocument', { depth: 0 }).catch(() => {});
-  await lcdp.send('LayerTree.enable').catch(() => {});
-  lcdp.on('LayerTree.layerTreeDidChange', (e) => {
-    const ls = (e.layers || []).filter((l) => l.drawsContent);
-    let sum = 0;
-    for (const l of ls) {
-      const a = l.width * l.height; sum += a;
-      if (a > layerMax.area) Object.assign(layerMax, { area: a, w: Math.round(l.width), h: Math.round(l.height) });
-      // 大きい層(端末の点で丸ごと描くと 20MB 以上)は、どの部品かを控える
-      if (a * DPR * DPR * 4 > 20 * 1048576 && l.backendNodeId && !bigSeen.has(l.backendNodeId)) {
-        bigSeen.add(l.backendNodeId);
-        lcdp.send('DOM.resolveNode', { backendNodeId: l.backendNodeId }).then(({ object }) => lcdp.send('Runtime.callFunctionOn', { objectId: object.objectId, returnByValue: true,
-          functionDeclaration: 'function(){const d=(e)=>e?(e.tagName.toLowerCase()+(e.className&&typeof e.className==="string"?"."+e.className.trim().split(/\\s+/).slice(0,3).join("."):"")+[...e.attributes].filter(a=>a.name.startsWith("data-")).map(a=>"["+a.name+(a.value&&a.value.length<30?"="+a.value:"")+"]").join("")+(e.tagName==="IMG"?"{"+(e.getAttribute("src")||"").split("/").pop().split("?")[0]+"}":"")):"";return [d(this),d(this.parentElement),d(this.parentElement&&this.parentElement.parentElement)].join(" < ")}' })).then(({ result }) => {
-          const tag = String(result.value || '');
-          bigLayers.set(tag, Math.max(bigLayers.get(tag) || 0, Math.round(a * DPR * DPR * 4 / 1048576)));
-        }).catch(() => {});
+  let party = [];
+  for (let fight = 1; fight <= FIGHTS; fight++) {
+    try { await enterDebugAndFight(); } catch (e) {
+      const shot = path.join(require('os').tmpdir(), `raid-mem-fail-${fight}.png`);
+      await page.screenshot({ path: shot }).catch(() => {});
+      const btns = await page.evaluate(() => [...document.querySelectorAll('button')].filter((b) => b.offsetParent).map((b) => (b.textContent || '').trim().slice(0, 16)).slice(0, 30)).catch(() => []);
+      console.log(`  ${fight}戦目に入れなかった(${String(e.message).split('\n')[0]})・画面 ${shot}・ボタン: ${btns.join(' | ')}`);
+      break;
+    }
+    if (fight === 1) {
+      // 描画の層(合成レイヤー)の大きさを見張る。Safari は動きのある層を丸ごと描いて持つので、層の外形の大きさがそのままメモリになる
+      await lcdp.send('DOM.enable').catch(() => {});
+      await lcdp.send('DOM.getDocument', { depth: 0 }).catch(() => {});
+      await lcdp.send('LayerTree.enable').catch(() => {});
+      lcdp.on('LayerTree.layerTreeDidChange', (e) => {
+        const ls = (e.layers || []).filter((l) => l.drawsContent);
+        let sum = 0;
+        for (const l of ls) {
+          const a = l.width * l.height; sum += a;
+          if (a > layerMax.area) Object.assign(layerMax, { area: a, w: Math.round(l.width), h: Math.round(l.height) });
+          // 大きい層(端末の点で丸ごと描くと 20MB 以上)は、どの部品かを控える
+          if (a * DPR * DPR * 4 > 20 * 1048576 && l.backendNodeId && !bigSeen.has(l.backendNodeId)) {
+            bigSeen.add(l.backendNodeId);
+            lcdp.send('DOM.resolveNode', { backendNodeId: l.backendNodeId }).then(({ object }) => lcdp.send('Runtime.callFunctionOn', { objectId: object.objectId, returnByValue: true,
+              functionDeclaration: 'function(){const d=(e)=>e?(e.tagName.toLowerCase()+(e.className&&typeof e.className==="string"?"."+e.className.trim().split(/\\s+/).slice(0,3).join("."):"")+[...e.attributes].filter(a=>a.name.startsWith("data-")).map(a=>"["+a.name+(a.value&&a.value.length<30?"="+a.value:"")+"]").join("")+(e.tagName==="IMG"?"{"+(e.getAttribute("src")||"").split("/").pop().split("?")[0]+"}":"")):"";return [d(this),d(this.parentElement),d(this.parentElement&&this.parentElement.parentElement)].join(" < ")}' })).then(({ result }) => {
+              const tag = String(result.value || '');
+              bigLayers.set(tag, Math.max(bigLayers.get(tag) || 0, Math.round(a * DPR * DPR * 4 / 1048576)));
+            }).catch(() => {});
+          }
+        }
+        if (ls.length > layerMax.count) layerMax.count = ls.length;
+        if (sum > layerMax.sumArea) layerMax.sumArea = sum;
+      });
+      party = await page.evaluate(() => [...document.querySelectorAll('[data-slot-index] img')].map((im) => (im.getAttribute('src') || '').split('/').pop().split('?')[0]).slice(0, 8));
+    }
+    await page.locator('[data-battle-auto-button]').first().dispatchEvent('click').catch(() => {});
+    const t0 = Date.now();
+    let next = EVERY, peakRow = null;
+    while ((Date.now() - t0) / 1000 < SECS) {
+      await page.waitForTimeout(1000);
+      const sec = Math.round((Date.now() - t0) / 1000);
+      const inBattle = await page.locator('[data-battle-controls]').count().catch(() => 0);
+      if (!inBattle) break;
+      if (sec >= next) {
+        next += EVERY;
+        const d = await infraDump(browser);
+        if (!peakRow || (d['(rss)'] || 0) > (peakRow['(rss)'] || 0)) peakRow = d;
       }
     }
-    if (ls.length > layerMax.count) layerMax.count = ls.length;
-    if (sum > layerMax.sumArea) layerMax.sumArea = sum;
-  });
-  const party = await page.evaluate(() => [...document.querySelectorAll('[data-slot-index] img')].map((im) => (im.getAttribute('src') || '').split('/').pop()).slice(0, 8));
-  await page.locator('[data-battle-auto-button]').first().dispatchEvent('click').catch(() => {});
-  const t0 = Date.now();
-  let next = EVERY;
-  while ((Date.now() - t0) / 1000 < SECS) {
-    await page.waitForTimeout(1000);
-    const sec = Math.round((Date.now() - t0) / 1000);
-    // AUTO が止まっていたら押し直す(結果の画面へ移ったら終わり)
-    const inBattle = await page.locator('[data-battle-controls]').count().catch(() => 0);
-    if (!inBattle) { rows.push({ label: `戦闘の外(${sec}秒)`, ...(await infraDump(browser)) }); break; }
-    if (sec >= next) { next += EVERY; rows.push({ label: `${sec}秒`, ...(await infraDump(browser)) }); }
+    const secs = Math.round((Date.now() - t0) / 1000);
+    if (args.includes('--show-end')) {
+      await page.waitForTimeout(4000);
+      const shot = path.join(require('os').tmpdir(), `raid-mem-end-${fight}.png`);
+      await page.screenshot({ path: shot }).catch(() => {});
+      const btns = await page.evaluate(() => [...document.querySelectorAll('button')].filter((b) => b.offsetParent).map((b) => (b.textContent || '').trim().slice(0, 16)).slice(0, 30)).catch(() => []);
+      console.log(`  ${fight}戦目の終わり(${secs}秒)・画面 ${shot}・ボタン: ${btns.join(' | ')}`);
+    }
+    if (peakRow) rows.push({ label: `${fight}戦目の途中の山`, ...peakRow });
+    await page.waitForTimeout(3000);
+    rows.push({ label: `${fight}戦目のあと(${secs}秒)`, ...(await infraDump(browser)) });
   }
   // 絵が出ている瞬間(または印を切った回は必殺技の溜めの瞬間)を狙って3回測る(--peak)
   if (args.includes('--peak')) {
@@ -175,11 +226,11 @@ const runOnce = async (playwright, on) => {
       await page.waitForTimeout(1500);
     }
   }
-  const fx = await page.evaluate(() => window.__fx);
+  const fx = await page.evaluate(() => window.__fx).catch(() => ({ kinds: {}, maxLive: 0, maxImgs: 0, maxStripCss: 0 }));
   fx.big = [...bigLayers.entries()].sort((a, b) => b[1] - a[1]).slice(0, 12);
   fx.layer = { ...layerMax, mbAtDpr: Math.round(layerMax.area * DPR * DPR * 4 / 1048576), sumMbAtDpr: Math.round(layerMax.sumArea * DPR * DPR * 4 / 1048576) };
   await browser.close();
-  return { on, flag, rows, fx, party, errors: errors.slice(0, 3) };
+  return { on, variant, flag, rows, fx, party, rewriteMiss, errors: errors.slice(0, 3) };
 };
 
 (async () => {
@@ -188,12 +239,13 @@ const runOnce = async (playwright, on) => {
   const server = await serve();
   const results = [];
   try {
-    for (const on of [false, true]) {
-      if (ONLY === 'on' && !on) continue;
-      if (ONLY === 'off' && on) continue;
-      const r = await runOnce(playwright, on);
+    const plan = VARIANTS.length ? VARIANTS.map((v) => [true, v]) : [false, true].filter((on) => !(ONLY === 'on' && !on) && !(ONLY === 'off' && on)).map((on) => [on, '']);
+    const VNAME = { now: '今のまま', r9133: '#9133 を戻した版(先読みで絵を解く)', r9137: '#9137 を戻した版(場面の曲を丸ごと解く)', rboth: '#9133・#9137 を両方戻した版' };
+    for (const [on, variant] of plan) {
+      const r = await runOnce(playwright, on, variant);
       results.push(r);
-      console.log(`\n== 印を${on ? '入れた' : '切った'}(読み込んだ印: ${r.flag})・段階${TIER}・端末の細かさ ${DPR}倍 ==`);
+      console.log(`\n== ${variant ? VNAME[variant] || variant : `印を${on ? '入れた' : '切った'}`}(読み込んだ印: ${r.flag})・${GS ? 'グランドスラム' : 'レイドバトル'} 段階${TIER}・${FIGHTS}戦・端末の細かさ ${DPR}倍 ==`);
+      if (r.rewriteMiss.length) console.log(`  ★書き換えが当たらなかった: ${r.rewriteMiss.join(' / ')}`);
       console.log(`  編成の絵: ${r.party.join(' ')}`);
       console.log(`  一新の絵: 出た種類 ${JSON.stringify(r.fx.kinds)} / 同時に出ていた最大 ${r.fx.maxLive} 枠・${r.fx.maxImgs} 枚 / いちばん広い帯 ${r.fx.maxStripCss}px(端末の点で ${r.fx.maxStripCss * DPR})`);
       console.log(`  描画の層: いちばん大きい層 ${r.fx.layer.w}×${r.fx.layer.h}(CSS px・丸ごと描くと ${r.fx.layer.mbAtDpr}MB)/ 層の数の最大 ${r.fx.layer.count} / 全部の層の面積の最大(丸ごと描くと ${r.fx.layer.sumMbAtDpr}MB)`);
