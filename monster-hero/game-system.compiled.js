@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: f96b277b601b8ed9
+// source-sha256: 1240dff0e0e33042
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -100457,10 +100457,11 @@ function BattleScreen({
     className: "truncate text-[9px] font-bold text-slate-300"
   }, "AUTO∞で進行中")), React.createElement("button", {
     onClick: () => setShowDeckInfo(true),
-    className: "flex min-h-[32px] items-center gap-0.5 rounded-lg border border-white/10 bg-white/5 px-2 text-[10px] font-black"
+    "aria-label": "山札と手札を見る",
+    className: "flex min-h-[32px] items-center gap-0.5 rounded-lg border border-white/10 bg-white/5 px-2 text-[11px] font-black"
   }, React.createElement(Layers, {
-    size: 9
-  }), "VIEW"), React.createElement("div", {
+    size: 10
+  }), "山札"), React.createElement("div", {
     className: "shrink-0 flex flex-col gap-0.5"
   }, React.createElement("button", {
     "data-auto-bgm-button": true,
@@ -102864,12 +102865,13 @@ function BattleScreen({
   }, React.createElement("button", {
     "data-battle-view-button": true,
     onClick: () => setShowDeckInfo(true),
-    className: `flex h-8 items-center gap-0.5 px-2 bg-white/[.035] rounded-[10px] border border-white/[.08] shadow-[inset_0_1px_0_rgba(255,255,255,.04)] active:scale-95${battleTutorialSpotClass('deckView')}`
+    className: `flex h-8 items-center gap-0.5 px-2 bg-white/[.035] rounded-[10px] border border-white/[.08] shadow-[inset_0_1px_0_rgba(255,255,255,.04)] active:scale-95${battleTutorialSpotClass('deckView')}`,
+    "aria-label": "山札と手札を見る"
   }, React.createElement(Layers, {
-    size: 9
+    size: 10
   }), React.createElement("span", {
-    className: "text-[10px]"
-  }, "VIEW")), React.createElement("button", {
+    className: "text-[11px]"
+  }, "山札")), React.createElement("button", {
     onClick: useEmergency,
     disabled: isBusy || autoBattle || !battleTutorialAllowsEmergency,
     "aria-label": "緊急回復",
@@ -102954,6 +102956,7 @@ function BattleScreen({
     const cardArt = tacticsNewLayout && battleCardArtOn() ? battleCardArtOf(c) : null;
     const handCardButton = React.createElement("button", {
       "data-hand-card": i,
+      "data-card-blocked-band": tacticsNewLayout && cardBlock && !cardBlock.ok && cardBlock.band && !isDragging ? 'true' : undefined,
       "data-card-art": cardArt ? cardArt.shape || 'std' : undefined,
       "data-card-plate": cardArt && cardArt.plate ? cardArt.color : undefined,
       "data-dragging-card": isDragging ? 'true' : undefined,
@@ -103095,7 +103098,10 @@ function BattleScreen({
         height: tacticsNewLayout ? HAND_CARD_FIT.nameRich : HAND_CARD_FIT.name,
         ...handCardNameFit(c.name, tacticsNewLayout ? HAND_CARD_FIT.nameRich : HAND_CARD_FIT.name)
       }
-    }, cardArt ? React.createElement("span", {
+    }, tacticsNewLayout ? React.createElement("span", {
+      "data-card-name-text": true,
+      "data-card-name-band": true
+    }, c.name) : cardArt ? React.createElement("span", {
       "data-card-name-text": true,
       style: battleCardNameFit(c.name)
     }, battleCardNameLines(c.name).map((l, k) => React.createElement(React.Fragment, {
@@ -103117,8 +103123,11 @@ function BattleScreen({
       const label = text ? React.createElement("div", {
         "data-card-genre": genre,
         "data-card-scope": scope || undefined,
-        className: "w-full truncate rounded-[5px] bg-black/35 px-0.5 text-[8px] font-black leading-[11px] text-white/85"
-      }, text) : null;
+        "aria-label": text,
+        className: "w-full overflow-hidden whitespace-nowrap rounded-[5px] bg-black/35 px-0 text-[10px] font-black leading-[12px] tracking-[-0.04em] text-white/85"
+      }, genre, scope && scope !== '敵へ' ? React.createElement("span", {
+        className: "ml-[2px] text-white/70"
+      }, scope) : null) : null;
       return ['atk', 'range_atk', 'unique'].includes(c.type) ? React.createElement("div", {
         role: "button",
         "aria-label": `${c.name}の技を変える`,
@@ -103200,11 +103209,20 @@ function BattleScreen({
       className: "absolute inset-0 z-10 pointer-events-none rounded-[12px] border border-white/25 bg-slate-900/95"
     }), cardBlock && !cardBlock.ok && cardBlock.short && !isDragging && React.createElement("div", {
       "data-tactics-card-block": cardBlock.short,
-      style: tacticsNewLayout ? {
+      "data-tactics-card-block-band": tacticsNewLayout && cardBlock.band ? cardBlock.band : undefined,
+      style: tacticsNewLayout ? cardBlock.band ? {
+        top: '3px'
+      } : {
         top: `calc(4px + ${HAND_CARD_FIT.iconTop} + ${HAND_CARD_FIT.icon} - 15px)`
       } : undefined,
-      className: `pointer-events-none absolute inset-x-0.5 ${tacticsNewLayout ? '' : 'top-1'} z-30 rounded-md border border-rose-200 bg-rose-600 px-0.5 py-0.5 text-center text-[8px] font-black leading-tight text-white shadow-[0_2px_8px_rgba(0,0,0,.85)]`
-    }, cardBlock.short));
+      className: `pointer-events-none absolute inset-x-0.5 ${tacticsNewLayout ? '' : 'top-1'} z-30 rounded-md border border-rose-200 bg-rose-600 px-0.5 py-0.5 text-center ${tacticsNewLayout ? 'text-[10px] leading-[12px] [overflow-wrap:anywhere]' : 'text-[8px] leading-tight'} font-black text-white shadow-[0_2px_8px_rgba(0,0,0,.85)]`
+    }, tacticsNewLayout && cardBlock.band ? /\s/.test(cardBlock.band) ? React.createElement("span", {
+      className: "block min-w-0"
+    }, React.createElement("span", {
+      className: "block truncate"
+    }, cardBlock.band.split(/\s/)[0]), React.createElement("span", {
+      className: "block whitespace-nowrap"
+    }, cardBlock.band.split(/\s/).slice(1).join(' '))) : cardBlock.band : cardBlock.short));
   })))), exPanel && ReactDOM.createPortal(React.createElement("div", {
     "data-tactics-ex-panel": exPanel.slot,
     role: "dialog",
@@ -348567,34 +348585,40 @@ function MonsterHeroGame() {
         need
       };
     });
+    const ownerName = owner ? owner.masuName || owner.name : '';
     if (!owner) return {
       ok: false,
       kind: 'none',
       short: '使えない',
+      band: '使えない',
       why: 'この技を使えるモンスターが編成にいない'
     };
     if (alive === 0) return {
       ok: false,
       kind: 'down',
       short: 'ダウン',
+      band: card.type === 'unique' ? `${ownerName} ダウン` : '全員ダウン',
       why: card.type === 'unique' ? `この技を使う ${owner.masuName || owner.name} が倒れている` : 'カードを使えるモンスターが全員倒れている'
     };
     if (!best && exLocked > 0) return {
       ok: false,
       kind: 'ex',
       short: 'EX使用',
+      band: card.type === 'unique' ? `${ownerName} EX使用` : 'EX使用',
       why: card.type === 'unique' ? `この技を使う ${owner.masuName || owner.name} は、このターンEXスキルを使ったのでカードを使えない` : 'このターンEXスキルを使ったモンスターはカードを使えない。ほかに使えるモンスターがいない'
     };
     if (best) return {
       ok: false,
       kind: 'guts',
       short: 'ガッツ不足',
+      band: `${best.name} ⚡${Math.max(1, best.need - best.left)}不足`,
       why: `どのモンスターもガッツが足りない（いちばん近いのは ${best.name} で ⚡${best.left}、必要なのは ⚡${best.need}）`
     };
     return {
       ok: false,
       kind: 'uses',
       short: '枚数上限',
+      band: '枚数上限',
       why: 'このターン、攻撃カードを出せるモンスターがもう残っていない'
     };
   };
@@ -375099,6 +375123,22 @@ const createAnimationStyle = () => {
         linear-gradient(170deg, rgba(34,12,18,.95), rgba(10,4,8,.98)) padding-box,
         linear-gradient(rgba(248,113,113,1), rgba(220,38,38,.9)) border-box !important; }
     [data-tactics-look] [data-slot-aimed]:not([data-distance-broken])::before { box-shadow: 0 0 14px rgba(239,68,68,.65), inset 0 0 16px rgba(239,68,68,.22); }
+    /* ★手札の技名と消費ガッツ(2026-12-07 台帳 r1207-002 追記4「カードの絵と枠は残し、技名と消費ガッツを無地の帯に。長い技名は極小にせず2行まで」)。
+         技名は絵の上に金の字で直に載せ、長い名前ほど字を縮めていたので、320 幅では 6px まで小さくなっていた。
+         いまは無地の暗い帯に白い字・10px・2行まで(3行目は … で切る。全文は札の詳細)。名前の下の飾り線は出さない。
+         消費ガッツは枠の絵の小さい丸(幅の約19%・320 幅で 11px)に 7px で入っていたので、丸の上に無地の丸札(18px・11px の字)を重ねる。
+         使えない札の赤い帯(「ゴーレム ⚡35不足」)は2行になるので、札の上端(消費ガッツの丸札と丸い絵の上)に置き、そのあいだ丸札は隠す(帯が「⚡いくつ不足」を言う)。
+         技名と下の「技変更」(足りないときに安い技へ替える入口)は隠さない */
+    [data-tactics-look] [data-card-blocked-band] [data-card-gem] { visibility: hidden; }
+    [data-tactics-look] [data-hand-card] [data-card-name] { padding: 0 !important; overflow: visible !important; }
+    [data-tactics-look] [data-hand-card] [data-card-name]::after { display: none !important; }
+    [data-tactics-look] [data-hand-card] [data-card-name-band] { display: -webkit-box !important; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden;
+      width: auto !important; max-width: calc(100% + 4px); margin: 0 -2px; flex: none; box-sizing: border-box; padding: 1px; border-radius: 4px; background: rgba(6,8,18,.88);
+      font: 900 10px/12px 'Hiragino Kaku Gothic ProN', 'Hiragino Sans', 'Noto Sans JP', system-ui, sans-serif !important; letter-spacing: -.05em;
+      color: #fff !important; text-shadow: none !important; text-align: center; white-space: normal; word-break: auto-phrase; overflow-wrap: anywhere; }
+    [data-tactics-look] [data-hand-card] [data-card-gem] { min-width: 18px; height: 18px !important; width: auto !important; aspect-ratio: auto !important; padding: 0 3px !important;
+      border-radius: 999px; background: #0b0f1c !important; border: 1px solid rgba(253,224,71,.75); clip-path: none !important;
+      font: 900 11px/16px system-ui, sans-serif !important; color: #fde68a !important; text-shadow: none !important; }
     [data-tactics-look] [data-slot-head] { background: linear-gradient(90deg, rgba(var(--mh-rc),.7), rgba(var(--mh-rc),.16) 65%, transparent) !important;
       border-bottom-color: rgba(var(--mh-rc2),.5) !important; }
     [data-tactics-look] [data-slot-head] span { text-shadow: 0 1px 3px rgba(0,0,0,.9); }

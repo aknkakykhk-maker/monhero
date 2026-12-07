@@ -14504,17 +14504,19 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
       // 「あといくら足りないか」がいちばん小さい子を、理由の文に出す
       if(!best||left-need>best.left-best.need) best={name:mon.masuName||mon.name,left,need};
     });
-    if(!owner) return { ok:false, kind:'none', short:'使えない', why:'この技を使えるモンスターが編成にいない' };
-    if(alive===0) return { ok:false, kind:'down', short:'ダウン', why:card.type==='unique'
+    // band … 新画面の札の帯に出す「だれが・あといくつ」(2026-12-07 r1207-002 追記4「札に『ゴーレム ⚡35不足』『ゴーレム ダウン』」)。short は今までどおり(検査と旧画面が使う)
+    const ownerName=owner?(owner.masuName||owner.name):'';
+    if(!owner) return { ok:false, kind:'none', short:'使えない', band:'使えない', why:'この技を使えるモンスターが編成にいない' };
+    if(alive===0) return { ok:false, kind:'down', short:'ダウン', band:card.type==='unique'?`${ownerName} ダウン`:'全員ダウン', why:card.type==='unique'
       ? `この技を使う ${owner.masuName||owner.name} が倒れている`
       : 'カードを使えるモンスターが全員倒れている' };
     // 使える子が全員「併用できないEXを使った子」だけだったとき
-    if(!best&&exLocked>0) return { ok:false, kind:'ex', short:'EX使用', why:card.type==='unique'
+    if(!best&&exLocked>0) return { ok:false, kind:'ex', short:'EX使用', band:card.type==='unique'?`${ownerName} EX使用`:'EX使用', why:card.type==='unique'
       ? `この技を使う ${owner.masuName||owner.name} は、このターンEXスキルを使ったのでカードを使えない`
       : 'このターンEXスキルを使ったモンスターはカードを使えない。ほかに使えるモンスターがいない' };
-    if(best) return { ok:false, kind:'guts', short:'ガッツ不足',
+    if(best) return { ok:false, kind:'guts', short:'ガッツ不足', band:`${best.name} ⚡${Math.max(1,best.need-best.left)}不足`,
       why:`どのモンスターもガッツが足りない（いちばん近いのは ${best.name} で ⚡${best.left}、必要なのは ⚡${best.need}）` };
-    return { ok:false, kind:'uses', short:'枚数上限', why:'このターン、攻撃カードを出せるモンスターがもう残っていない' };
+    return { ok:false, kind:'uses', short:'枚数上限', band:'枚数上限', why:'このターン、攻撃カードを出せるモンスターがもう残っていない' };
   };
   // カード選択(タップ/ドラッグ共通)。
   // showDetail=false はスワイプ(ドラッグ)で置いたとき。カード効果のパネルが出たままだと

@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: d07675394b82c362
+// generated-sha256: 786df4fcc6a52e16
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -58804,7 +58804,7 @@ function BattleScreen({
             <div className="shrink-0 border-t border-white/10 bg-slate-900 p-1">
               <div className="flex items-center justify-between gap-1 px-1">
                 <div className="min-w-0 flex-1"><div className="text-[8px] font-black uppercase tracking-wider text-indigo-300">Action Cards</div><div className="truncate text-[9px] font-bold text-slate-300">AUTO∞で進行中</div></div>
-                <button onClick={()=>setShowDeckInfo(true)} className="flex min-h-[32px] items-center gap-0.5 rounded-lg border border-white/10 bg-white/5 px-2 text-[10px] font-black"><Layers size={9}/>VIEW</button>
+                <button onClick={()=>setShowDeckInfo(true)} aria-label="山札と手札を見る" className="flex min-h-[32px] items-center gap-0.5 rounded-lg border border-white/10 bg-white/5 px-2 text-[11px] font-black"><Layers size={10}/>山札</button>
                 {/* 超省エネでも🎵の縦列は通常のバトル画面と同じ並びにする */}
                 <div className="shrink-0 flex flex-col gap-0.5">
                   <button data-auto-bgm-button type="button" onClick={()=>setShowAutoBgmPicker(true)} aria-label="バトルBGMと音量を調整" title="BGM / 音量" className="shrink-0 min-h-[32px] min-w-[42px] rounded-lg border border-indigo-400/50 bg-indigo-800 px-1.5 text-indigo-100 active:scale-90"><span className="block text-[13px] leading-none">🎵</span><span className="mt-0.5 block text-[10px] font-black leading-none">BGM</span></button>
@@ -60211,7 +60211,7 @@ function BattleScreen({
                 「勇者モンに選んだときだけ効く特性」が今効いていることを確かめられるようにする */}
             <span className={`flex-1 min-w-0 flex flex-wrap items-center gap-x-1 gap-y-0.5${battleTutorialSpotClass('cardCount')}`}>{/* 幅の狭い画面では「ACTION / CARDS」と2行にして、右の VIEW に重ねない(320 で重なっていた。2026-10-27 ジン) */}<span className="shrink-0 text-[11px] normal-case tracking-normal text-slate-300 max-[359px]:hidden">カード</span><span className="sr-only">Action Cards</span> <span data-battle-card-count className="shrink-0 rounded-lg bg-white/10 px-2 max-[359px]:px-1 py-0.5 text-[13px] max-[359px]:text-[11px] tabular-nums text-white">{Array.isArray(tacticsUnits)?actionUsed:selectedCards.length}/{cardLimit}</span>{heroCardBonus>0&&<span className="shrink-0 flex items-center gap-0.5 px-1.5 py-0.5 rounded-full bg-amber-500/20 border border-amber-300/40 text-amber-200 whitespace-nowrap"><Crown size={8}/>+{heroCardBonus}</span>}{kikiCardBonus>0&&<span className="shrink-0 px-1.5 py-0.5 rounded-full bg-violet-500/20 border border-violet-300/40 text-violet-200 whitespace-nowrap">応援+1</span>}{soulCoordinationCardBonus>0&&<span data-soul-coordination-bonus className="shrink-0 px-1.5 py-0.5 rounded-full bg-sky-500/20 border border-sky-300/40 text-sky-200 whitespace-nowrap">魂格+1</span>}</span>
             <div className="flex items-center gap-0.5 shrink-0 min-[360px]:gap-1.5">
-              <button data-battle-view-button onClick={()=>setShowDeckInfo(true)} className={`flex h-8 items-center gap-0.5 px-2 bg-white/[.035] rounded-[10px] border border-white/[.08] shadow-[inset_0_1px_0_rgba(255,255,255,.04)] active:scale-95${battleTutorialSpotClass('deckView')}`}><Layers size={9}/><span className="text-[10px]">VIEW</span></button>
+              <button data-battle-view-button onClick={()=>setShowDeckInfo(true)} className={`flex h-8 items-center gap-0.5 px-2 bg-white/[.035] rounded-[10px] border border-white/[.08] shadow-[inset_0_1px_0_rgba(255,255,255,.04)] active:scale-95${battleTutorialSpotClass('deckView')}`} aria-label="山札と手札を見る"><Layers size={10}/><span className="text-[11px]">山札</span></button>
               {/* 緊急回復(2026-09-22 ユーザー指示「緊急回復は手札側の効果だから位置を変えたい」)。
                   ★もとは敵の絵の左に置いていたが、あの列は「敵や自分を見る」入口を並べた場所。
                     緊急はその場で使う行動なので、カードと同じ操作の列へ移した。
@@ -60268,7 +60268,7 @@ function BattleScreen({
               // 光らせるのは「いま触ってほしい種類」だけ。技変更の番は名前のところも光らせる
               const tutorialTargeted=!!battleTutorialCardTarget&&battleTutorialCardKind(c)===battleTutorialCardTarget;
               const cardArt=tacticsNewLayout&&battleCardArtOn()?battleCardArtOf(c):null;
-              const handCardButton=(<button data-hand-card={i} data-card-art={cardArt?(cardArt.shape||'std'):undefined} data-card-plate={cardArt&&cardArt.plate?cardArt.color:undefined} data-dragging-card={isDragging?'true':undefined} data-card-cost={requiredGuts} data-card-type={c.type} data-card-usable={isSelectable?'true':'false'} data-card-block={cardBlock&&!cardBlock.ok?cardBlock.kind:undefined} onPointerDown={(e)=>{
+              const handCardButton=(<button data-hand-card={i} data-card-blocked-band={tacticsNewLayout&&cardBlock&&!cardBlock.ok&&cardBlock.band&&!isDragging?'true':undefined} data-card-art={cardArt?(cardArt.shape||'std'):undefined} data-card-plate={cardArt&&cardArt.plate?cardArt.color:undefined} data-dragging-card={isDragging?'true':undefined} data-card-cost={requiredGuts} data-card-type={c.type} data-card-usable={isSelectable?'true':'false'} data-card-block={cardBlock&&!cardBlock.ok?cardBlock.kind:undefined} onPointerDown={(e)=>{
                 if(isBusy||autoBattleRef.current||!tutorialAllowed)return;
                 const pt=e.touches?e.touches[0]:e;
                 cardDragActiveRef.current=false;
@@ -60300,7 +60300,7 @@ function BattleScreen({
                 <div data-decoration className="flex shrink-0 items-center justify-center rounded-[11px] border border-white/[.16] bg-black/20" style={{marginTop:HAND_CARD_FIT.iconTop,width:HAND_CARD_FIT.icon,height:HAND_CARD_FIT.icon,boxShadow:'inset 0 1px 0 rgba(255,255,255,.25), inset 0 -4px 8px rgba(0,0,0,.35)'}}>{cardIconNode(c.icon,26,c.id)}</div><div className="w-full text-center flex flex-col justify-end gap-0.5" style={{containerType:'inline-size'}}>{/* ★技名は押しても技の一覧を開かない(カードを選ぶだけ)。一覧はガッツの段の上の「⇄ 技変更」から開く
                     (2026-09-24 ユーザー指摘「技変更一覧が誤タップで反応しやすい」・場所はユーザー選択)。
                     それまでは技名の欄(カード幅×30px)がまるごと押し場所で、カードを選ぶつもりの指が当たっていた */}
-                <div data-card-name className="text-[11px] font-black leading-[13px] w-full whitespace-normal flex items-center justify-center overflow-hidden px-0 text-center" style={{height:tacticsNewLayout?HAND_CARD_FIT.nameRich:HAND_CARD_FIT.name,...handCardNameFit(c.name,tacticsNewLayout?HAND_CARD_FIT.nameRich:HAND_CARD_FIT.name)}}>{cardArt?<span data-card-name-text style={battleCardNameFit(c.name)}>{battleCardNameLines(c.name).map((l,k)=>(<React.Fragment key={k}>{k>0&&<br/>}{l}</React.Fragment>))}</span>:c.name}</div>{(()=>{
+                <div data-card-name className="text-[11px] font-black leading-[13px] w-full whitespace-normal flex items-center justify-center overflow-hidden px-0 text-center" style={{height:tacticsNewLayout?HAND_CARD_FIT.nameRich:HAND_CARD_FIT.name,...handCardNameFit(c.name,tacticsNewLayout?HAND_CARD_FIT.nameRich:HAND_CARD_FIT.name)}}>{tacticsNewLayout?<span data-card-name-text data-card-name-band>{c.name}</span>:cardArt?<span data-card-name-text style={battleCardNameFit(c.name)}>{battleCardNameLines(c.name).map((l,k)=>(<React.Fragment key={k}>{k>0&&<br/>}{l}</React.Fragment>))}</span>:c.name}</div>{(()=>{
                   // カードの表に「ジャンル」と「誰に効くか」を出す(仕様: BATTLE_NEW_MODE_PLAN.md 4.4
                   // 「単体効果と全体効果が分かるようにカード説明に表示するようにしたい」)。
                   // ★言葉はアプリ側の cardGenreLabel / cardScopeLabel から引く。カードをタップした
@@ -60325,7 +60325,8 @@ function BattleScreen({
                   const genre=tacticsCardGenre?tacticsCardGenre(c):null;
                   const scope=tacticsCardScope?tacticsCardScope(c):null;
                   const text=genre?(scope&&scope!=='敵へ'?`${genre}・${scope}`:genre):'';
-                  const label=text?<div data-card-genre={genre} data-card-scope={scope||undefined} className="w-full truncate rounded-[5px] bg-black/35 px-0.5 text-[8px] font-black leading-[11px] text-white/85">{text}</div>:null;
+                  // 種類と誰に効くかは「・」を外して間を詰める(10px で 320 幅の札に収める。2026-12-07 r1207-002 追記4)
+                  const label=text?<div data-card-genre={genre} data-card-scope={scope||undefined} aria-label={text} className="w-full overflow-hidden whitespace-nowrap rounded-[5px] bg-black/35 px-0 text-[10px] font-black leading-[12px] tracking-[-0.04em] text-white/85">{genre}{scope&&scope!=='敵へ'?<span className="ml-[2px] text-white/70">{scope}</span>:null}</div>:null;
                   return ['atk','range_atk','unique'].includes(c.type)?(<div role="button" aria-label={`${c.name}の技を変える`} data-skill-change={i} onClick={(ev)=>{ev.stopPropagation(); if(isBusy||autoBattleRef.current||Date.now()<=suppressCardClickRef.current)return; setSkillPicker({handIndex:i});}}
                     style={{height:HAND_CARD_FIT.skill}} className={`flex w-full shrink-0 flex-col items-stretch justify-between gap-px rounded-[7px] border border-white/60 bg-white/[.14] p-[2px] text-white shadow-[inset_0_1px_0_rgba(255,255,255,.25),0_0_6px_rgba(255,255,255,.12)] active:scale-95 active:bg-white/30${battleTutorialNeedCard&&tutorialTargeted?' is-battle-tutorial-spot':''}`}>
                     {/* 「技変更」は言葉の途中で折らない(2026-10-21 窓口「技変 / 更と折れている」)。矢印と文字が別の部品で、文字のほうが縮んで折れていた */}<span className="flex items-center justify-center gap-0.5 whitespace-nowrap pt-px text-[10px] font-black leading-none"><span aria-hidden="true">⇄</span><span className="shrink-0">技変更</span></span>{label}</div>)
@@ -60346,7 +60347,7 @@ function BattleScreen({
               //   body の直下なのは、画面の揺れ(transform)の影響を受けないようにするため
               return(<div key={c.uid} className="relative flex-1 min-w-0 max-w-[20%] flex">{isDragging&&Array.isArray(tacticsUnits)&&<TacticsDiscardZones full={actionUsed-(isSel?1:0)>=cardLimit} used={actionUsed} limit={cardLimit}/>}{isDragging?ReactDOM.createPortal(<div data-drag-card-layer data-tactics-look={tacticsNewLayout?((liteBattleView||ecoBattleView||idleMotionOff)?'calm':'rich'):undefined}>{handCardButton}</div>,document.body):handCardButton}{isDragging&&<div data-tactics-drag-card-placeholder className="absolute inset-0 z-10 pointer-events-none rounded-[12px] border border-white/25 bg-slate-900/95"/>}{/* ★使えない理由の赤い札は、絵(アイコン)の下の端にそろえて置く。新しい盤面では左上に消費ガッツの宝石があり、
                     カードの上の端(top-1)に置くと宝石の数字を隠していた(2026-09-27・文字の重なりの検査で見つけた) */}
-              {cardBlock&&!cardBlock.ok&&cardBlock.short&&!isDragging&&(<div data-tactics-card-block={cardBlock.short} style={tacticsNewLayout?{top:`calc(4px + ${HAND_CARD_FIT.iconTop} + ${HAND_CARD_FIT.icon} - 15px)`}:undefined} className={`pointer-events-none absolute inset-x-0.5 ${tacticsNewLayout?'':'top-1'} z-30 rounded-md border border-rose-200 bg-rose-600 px-0.5 py-0.5 text-center text-[8px] font-black leading-tight text-white shadow-[0_2px_8px_rgba(0,0,0,.85)]`}>{cardBlock.short}</div>)}</div>);
+              {cardBlock&&!cardBlock.ok&&cardBlock.short&&!isDragging&&(<div data-tactics-card-block={cardBlock.short} data-tactics-card-block-band={tacticsNewLayout&&cardBlock.band?cardBlock.band:undefined} style={tacticsNewLayout?(cardBlock.band?{top:'3px'}:{top:`calc(4px + ${HAND_CARD_FIT.iconTop} + ${HAND_CARD_FIT.icon} - 15px)`}):undefined} className={`pointer-events-none absolute inset-x-0.5 ${tacticsNewLayout?'':'top-1'} z-30 rounded-md border border-rose-200 bg-rose-600 px-0.5 py-0.5 text-center ${tacticsNewLayout?'text-[10px] leading-[12px] [overflow-wrap:anywhere]':'text-[8px] leading-tight'} font-black text-white shadow-[0_2px_8px_rgba(0,0,0,.85)]`}>{tacticsNewLayout&&cardBlock.band?(/\s/.test(cardBlock.band)?<span className="block min-w-0"><span className="block truncate">{cardBlock.band.split(/\s/)[0]}</span><span className="block whitespace-nowrap">{cardBlock.band.split(/\s/).slice(1).join(' ')}</span></span>:cardBlock.band):cardBlock.short}</div>)}</div>);
             })}
           </div>
         </div>
@@ -167107,17 +167108,19 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
       // 「あといくら足りないか」がいちばん小さい子を、理由の文に出す
       if(!best||left-need>best.left-best.need) best={name:mon.masuName||mon.name,left,need};
     });
-    if(!owner) return { ok:false, kind:'none', short:'使えない', why:'この技を使えるモンスターが編成にいない' };
-    if(alive===0) return { ok:false, kind:'down', short:'ダウン', why:card.type==='unique'
+    // band … 新画面の札の帯に出す「だれが・あといくつ」(2026-12-07 r1207-002 追記4「札に『ゴーレム ⚡35不足』『ゴーレム ダウン』」)。short は今までどおり(検査と旧画面が使う)
+    const ownerName=owner?(owner.masuName||owner.name):'';
+    if(!owner) return { ok:false, kind:'none', short:'使えない', band:'使えない', why:'この技を使えるモンスターが編成にいない' };
+    if(alive===0) return { ok:false, kind:'down', short:'ダウン', band:card.type==='unique'?`${ownerName} ダウン`:'全員ダウン', why:card.type==='unique'
       ? `この技を使う ${owner.masuName||owner.name} が倒れている`
       : 'カードを使えるモンスターが全員倒れている' };
     // 使える子が全員「併用できないEXを使った子」だけだったとき
-    if(!best&&exLocked>0) return { ok:false, kind:'ex', short:'EX使用', why:card.type==='unique'
+    if(!best&&exLocked>0) return { ok:false, kind:'ex', short:'EX使用', band:card.type==='unique'?`${ownerName} EX使用`:'EX使用', why:card.type==='unique'
       ? `この技を使う ${owner.masuName||owner.name} は、このターンEXスキルを使ったのでカードを使えない`
       : 'このターンEXスキルを使ったモンスターはカードを使えない。ほかに使えるモンスターがいない' };
-    if(best) return { ok:false, kind:'guts', short:'ガッツ不足',
+    if(best) return { ok:false, kind:'guts', short:'ガッツ不足', band:`${best.name} ⚡${Math.max(1,best.need-best.left)}不足`,
       why:`どのモンスターもガッツが足りない（いちばん近いのは ${best.name} で ⚡${best.left}、必要なのは ⚡${best.need}）` };
-    return { ok:false, kind:'uses', short:'枚数上限', why:'このターン、攻撃カードを出せるモンスターがもう残っていない' };
+    return { ok:false, kind:'uses', short:'枚数上限', band:'枚数上限', why:'このターン、攻撃カードを出せるモンスターがもう残っていない' };
   };
   // カード選択(タップ/ドラッグ共通)。
   // showDetail=false はスワイプ(ドラッグ)で置いたとき。カード効果のパネルが出たままだと
@@ -182788,6 +182791,22 @@ const createAnimationStyle = () => {
         linear-gradient(170deg, rgba(34,12,18,.95), rgba(10,4,8,.98)) padding-box,
         linear-gradient(rgba(248,113,113,1), rgba(220,38,38,.9)) border-box !important; }
     [data-tactics-look] [data-slot-aimed]:not([data-distance-broken])::before { box-shadow: 0 0 14px rgba(239,68,68,.65), inset 0 0 16px rgba(239,68,68,.22); }
+    /* ★手札の技名と消費ガッツ(2026-12-07 台帳 r1207-002 追記4「カードの絵と枠は残し、技名と消費ガッツを無地の帯に。長い技名は極小にせず2行まで」)。
+         技名は絵の上に金の字で直に載せ、長い名前ほど字を縮めていたので、320 幅では 6px まで小さくなっていた。
+         いまは無地の暗い帯に白い字・10px・2行まで(3行目は … で切る。全文は札の詳細)。名前の下の飾り線は出さない。
+         消費ガッツは枠の絵の小さい丸(幅の約19%・320 幅で 11px)に 7px で入っていたので、丸の上に無地の丸札(18px・11px の字)を重ねる。
+         使えない札の赤い帯(「ゴーレム ⚡35不足」)は2行になるので、札の上端(消費ガッツの丸札と丸い絵の上)に置き、そのあいだ丸札は隠す(帯が「⚡いくつ不足」を言う)。
+         技名と下の「技変更」(足りないときに安い技へ替える入口)は隠さない */
+    [data-tactics-look] [data-card-blocked-band] [data-card-gem] { visibility: hidden; }
+    [data-tactics-look] [data-hand-card] [data-card-name] { padding: 0 !important; overflow: visible !important; }
+    [data-tactics-look] [data-hand-card] [data-card-name]::after { display: none !important; }
+    [data-tactics-look] [data-hand-card] [data-card-name-band] { display: -webkit-box !important; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden;
+      width: auto !important; max-width: calc(100% + 4px); margin: 0 -2px; flex: none; box-sizing: border-box; padding: 1px; border-radius: 4px; background: rgba(6,8,18,.88);
+      font: 900 10px/12px 'Hiragino Kaku Gothic ProN', 'Hiragino Sans', 'Noto Sans JP', system-ui, sans-serif !important; letter-spacing: -.05em;
+      color: #fff !important; text-shadow: none !important; text-align: center; white-space: normal; word-break: auto-phrase; overflow-wrap: anywhere; }
+    [data-tactics-look] [data-hand-card] [data-card-gem] { min-width: 18px; height: 18px !important; width: auto !important; aspect-ratio: auto !important; padding: 0 3px !important;
+      border-radius: 999px; background: #0b0f1c !important; border: 1px solid rgba(253,224,71,.75); clip-path: none !important;
+      font: 900 11px/16px system-ui, sans-serif !important; color: #fde68a !important; text-shadow: none !important; }
     [data-tactics-look] [data-slot-head] { background: linear-gradient(90deg, rgba(var(--mh-rc),.7), rgba(var(--mh-rc),.16) 65%, transparent) !important;
       border-bottom-color: rgba(var(--mh-rc2),.5) !important; }
     [data-tactics-look] [data-slot-head] span { text-shadow: 0 1px 3px rgba(0,0,0,.9); }

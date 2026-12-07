@@ -2753,6 +2753,22 @@ const createAnimationStyle = () => {
         linear-gradient(170deg, rgba(34,12,18,.95), rgba(10,4,8,.98)) padding-box,
         linear-gradient(rgba(248,113,113,1), rgba(220,38,38,.9)) border-box !important; }
     [data-tactics-look] [data-slot-aimed]:not([data-distance-broken])::before { box-shadow: 0 0 14px rgba(239,68,68,.65), inset 0 0 16px rgba(239,68,68,.22); }
+    /* ★手札の技名と消費ガッツ(2026-12-07 台帳 r1207-002 追記4「カードの絵と枠は残し、技名と消費ガッツを無地の帯に。長い技名は極小にせず2行まで」)。
+         技名は絵の上に金の字で直に載せ、長い名前ほど字を縮めていたので、320 幅では 6px まで小さくなっていた。
+         いまは無地の暗い帯に白い字・10px・2行まで(3行目は … で切る。全文は札の詳細)。名前の下の飾り線は出さない。
+         消費ガッツは枠の絵の小さい丸(幅の約19%・320 幅で 11px)に 7px で入っていたので、丸の上に無地の丸札(18px・11px の字)を重ねる。
+         使えない札の赤い帯(「ゴーレム ⚡35不足」)は2行になるので、札の上端(消費ガッツの丸札と丸い絵の上)に置き、そのあいだ丸札は隠す(帯が「⚡いくつ不足」を言う)。
+         技名と下の「技変更」(足りないときに安い技へ替える入口)は隠さない */
+    [data-tactics-look] [data-card-blocked-band] [data-card-gem] { visibility: hidden; }
+    [data-tactics-look] [data-hand-card] [data-card-name] { padding: 0 !important; overflow: visible !important; }
+    [data-tactics-look] [data-hand-card] [data-card-name]::after { display: none !important; }
+    [data-tactics-look] [data-hand-card] [data-card-name-band] { display: -webkit-box !important; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden;
+      width: auto !important; max-width: calc(100% + 4px); margin: 0 -2px; flex: none; box-sizing: border-box; padding: 1px; border-radius: 4px; background: rgba(6,8,18,.88);
+      font: 900 10px/12px 'Hiragino Kaku Gothic ProN', 'Hiragino Sans', 'Noto Sans JP', system-ui, sans-serif !important; letter-spacing: -.05em;
+      color: #fff !important; text-shadow: none !important; text-align: center; white-space: normal; word-break: auto-phrase; overflow-wrap: anywhere; }
+    [data-tactics-look] [data-hand-card] [data-card-gem] { min-width: 18px; height: 18px !important; width: auto !important; aspect-ratio: auto !important; padding: 0 3px !important;
+      border-radius: 999px; background: #0b0f1c !important; border: 1px solid rgba(253,224,71,.75); clip-path: none !important;
+      font: 900 11px/16px system-ui, sans-serif !important; color: #fde68a !important; text-shadow: none !important; }
     [data-tactics-look] [data-slot-head] { background: linear-gradient(90deg, rgba(var(--mh-rc),.7), rgba(var(--mh-rc),.16) 65%, transparent) !important;
       border-bottom-color: rgba(var(--mh-rc2),.5) !important; }
     [data-tactics-look] [data-slot-head] span { text-shadow: 0 1px 3px rgba(0,0,0,.9); }
