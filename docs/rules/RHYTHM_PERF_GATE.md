@@ -12,15 +12,15 @@ node tools/mode/rhythm-perf-gate.js --songs sheriruth:HELL --runs 2   1曲だけ
 node tools/mode/rhythm-perf-gate.js --base <ref> --head <ref>         2つの版どうし(例: 前の版と今の main)
 ```
 
-- **`node tools/ctx.js ship` が自分で回す**: 演奏画面のファイル(`P/28・29・30・33-rhythm-*.jsx`・`D/rhythm-mode.js`・`index.html` の作り直しの番号以外の行)の
-  **プログラム**が main から変わるときだけ。譜面(ノーツの位置)・Lv.・曲の追加・助手の台詞の表だけの変更では回さない(2026-12-06 社長「最近検査にめちゃくちゃ時間掛かってるけど全部必要なやつ？」。
-  ココ☆ナツのレーン値だけの直しで1時間待った)。見分けは構文解析で最上位の文ごと(`tools/mode/lib/rhythm-play-code.js`): 関数・処理・最上位の呼び出しと、
-  プログラムから名前で使われる設定値(道幅・レーンの数・空の見た目など)が1文字でも変われば回す。解析できない・新しいファイルも回す。
-  曲の表(曲の一覧・Lv.・拍・サビなど)は `SONG_TABLES` に名前を挙げた物だけデータ扱い。見張り: `tools/mode/rhythm-perf-gate-scope-check.js`。NG なら送る前に止まり、曲名と数字を出す。1時間ほどかかるので、**その ship は Bash の `run_in_background` で回す**
-  (終わると知らせが届く)。同じ差分で一度 OK が出ていれば、取り込み直しのあとに繰り返さない
+- **毎晩 `compiled-check.yml` の `nightly-perf` が回す**(2026-12-07 r1207-012 社長「最近いくら何でも遅すぎる」で、公開(`ship`)の前に1時間待たせるのをやめた)。
+  「24時間前の main」と「今の main」を比べ、その間に演奏画面のファイル(`P/28・29・30・33-rhythm-*.jsx`・`D/rhythm-mode.js`・`index.html` の作り直しの番号以外の行)の
+  **プログラム**が変わったときだけ回す。譜面(ノーツの位置)・Lv.・曲の追加・助手の台詞の表だけの変更では回さない。見分けは構文解析で最上位の文ごと(`tools/mode/lib/rhythm-play-code.js`)。
+  曲の表は `SONG_TABLES` に名前を挙げた物だけデータ扱い。見張り: `tools/mode/rhythm-perf-gate-scope-check.js`。
+  NG なら次の朝 `node tools/ctx.js brief` の「夜の検査」に出る(ログに、その24時間に演奏画面を変えたコミットが並ぶ)。担当(ビート部)が `--songs <曲>:HELL` で測り直して直す
+- `ship` は演奏画面のプログラムが変わるとき「今夜比べる」と出すだけで、止めない・待たない。重さを直す仕事で公開前に確かめたいときは、手で `node tools/mode/rhythm-perf-gate.js` を裏で回す
 - 先に `node tools/build.js`(parts が配信用の JS より新しいと測らずに止まる)
 - 測っている間は、ほかの重い処理(検査・撮影)を同時に回さない(同じ版どうしでも +10〜22% の差が出て誤って止まった)。道具は1回ごとに機械の混み具合を見て、空くまで最大5分待つ
-- run-checks・CI には入れない(1回1時間・ブラウザを24回開く。CI の公開を待たせる)。比べるのは ship の1か所だけ
+- run-checks・PR の CI には入れない(1回1時間・ブラウザを24回開く)。回すのは夜の nightly-perf だけ(公開とは別の台)
 
 ## 測り方
 

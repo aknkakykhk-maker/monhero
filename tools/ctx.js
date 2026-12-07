@@ -564,6 +564,20 @@ function cmdDiff(argv, opts) {
   }
 }
 
+// 夜の検査(compiled-check.yml の schedule・2026-12-07 r1207-012)の前の晩の結果を1〜3行で。落ちていたら朝に気づけるように
+function nightlyLine() {
+  const api = (p) => { const r = spawnSync('gh', ['api', p], { cwd: ROOT, encoding: 'utf8', timeout: 15000 }); try { return r.status === 0 ? JSON.parse(r.stdout) : null; } catch (e) { return null; } };
+  const run = ((api('repos/aknkakykhk-maker/monhero/actions/workflows/compiled-check.yml/runs?event=schedule&per_page=1') || {}).workflow_runs || [])[0];
+  if (!run) return;
+  const at = new Date(Date.parse(run.created_at) + 9 * 3600e3).toISOString().slice(5, 16).replace('T', ' ');
+  if (run.status !== 'completed') { console.log(`\n夜の検査(${at}): まだ回っている`); return; }
+  const jobs = ((api(`repos/aknkakykhk-maker/monhero/actions/runs/${run.id}/jobs?per_page=20`) || {}).jobs || []).filter(j => /^nightly-(checks|perf)$/.test(j.name));
+  const name = { 'nightly-checks': '全部の検査', 'nightly-perf': '演奏の重さの比べ' };
+  const ng = jobs.filter(j => j.conclusion !== 'success' && j.conclusion !== 'skipped');
+  console.log(`\n夜の検査(${at}): ${jobs.map(j => `${name[j.name]} ${j.conclusion === 'success' ? 'OK' : j.conclusion === 'skipped' ? '省略' : 'NG'}`).join(' / ') || run.conclusion}`);
+  if (ng.length) console.log(`  ⚠ 落ちた: ${run.html_url}  (結果の json は Artifacts の nightly-checks / nightly-perf。担当の部へ知らせる)`);
+}
+
 function cmdBrief(argv, opts) {
   const branch = git(['rev-parse', '--abbrev-ref', 'HEAD']);
   const upstream = git(['rev-parse', '--abbrev-ref', '--symbolic-full-name', '@{u}']) || '（追跡先なし）';
@@ -578,6 +592,7 @@ function cmdBrief(argv, opts) {
   for (const l of git(['log', '--oneline', '-3']).split('\n').filter(Boolean)) console.log(`  ${cut(l, opts.width)}`);
   // 社長の頼みで完了でない物の数（追跡表。2026-11-14 社長「お願いしたのに漏れてるの多い」）
   try { const t = require('./team/requests').summary(); if (t) console.log(`\n${t}  → node tools/ctx.js todo <自分の部>`); } catch (e) { /* 表が読めなくても brief は出す */ }
+  nightlyLine();
   console.log('\n次に打つもの:');
   console.log('  node tools/run-checks.js --changed     … 変更内容から必要な検査を選んで回す');
   console.log('  node tools/ctx.js diff                 … 生成物を除いた差分を見る');

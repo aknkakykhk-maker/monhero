@@ -1028,7 +1028,7 @@ async function runParallel(commands, opts, wanted) {
     console.log(`\nかかった時間を書き直した: ${path.relative(REPO_ROOT, TIMES_FILE)}`);
   }
   if (opts.json) {
-    fs.writeFileSync(opts.json, JSON.stringify({ at: new Date().toISOString(), areas: wanted, totalSec, parallel: lanes.length, onMain: opts.onMain, results }, null, 1));
+    fs.writeFileSync(opts.json, JSON.stringify({ at: new Date().toISOString(), areas: wanted, totalSec, parallel: lanes.length, onMain: opts.onMain, ...(opts.shardInfo ? { shard: opts.shardInfo } : {}), results }, null, 1));
     console.log(`\n結果を書き出した: ${opts.json}`);
   }
   try { fs.rmSync(tmp, { recursive: true, force: true }); } catch {}
@@ -1128,6 +1128,14 @@ async function main() {
   if (opts.skipFile) {
     const skip = new Set(fs.readFileSync(opts.skipFile, 'utf8').split('\n').map(l => l.trim()).filter(l => l && !l.startsWith('#')));
     for (let i = commands.length - 1; i >= 0; i--) if (skip.has(commands[i])) commands.splice(i, 1);
+  }
+  // --area でも --shard i/n で台に分ける(夜の検査 nightly-checks が --area all を4台で回す。2026-12-07 r1207-012)
+  if (opts.shard && !opts.changed) {
+    const planned = commands.slice();
+    const mine = shardPlan(planned, opts.shard.total)[opts.shard.index - 1].commands;
+    commands.splice(0, commands.length, ...mine);
+    opts.shardInfo = { index: opts.shard.index, total: opts.shard.total, planned, assigned: mine };
+    console.log(`分担: ${opts.shard.index}/${opts.shard.total} 台目 → ${planned.length} 本のうち ${mine.length} 本`);
   }
 
   // 続きから(--changed では既定。--area でも --resume で使える。やめるなら --fresh)

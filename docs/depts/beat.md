@@ -42,7 +42,7 @@ node tools/ctx.js brief               いまの状態
 
 - node tools/run-checks.js --changed(tools/mode・tools/audio から選ばれる)
 - 新曲: rhythm-song-add スキルの検査の並び
-- 演奏画面(P/28・29・30・33-rhythm-*・D/rhythm-mode.js・index.html)を変えたら ship が main と手元の重さを比べて NG なら断る(tools/mode/rhythm-perf-gate.js・1時間ほど・ship は裏で回す)
+- 演奏画面(P/28・29・30・33-rhythm-*・D/rhythm-mode.js・index.html)の重さは毎晩 nightly-perf が前の日の main と比べる(公開では待たない。NG は朝の brief に出る・tools/mode/rhythm-perf-gate.js・docs/rules/RHYTHM_PERF_GATE.md)
 - 公開の前: `node tools/ctx.js gate`(`run-checks.js --changed` の最後にも出る。広い検査はCI)
 
 ## 関係する決まり
