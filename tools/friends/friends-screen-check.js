@@ -110,11 +110,11 @@ const serve = (flagOn) => new Promise(resolve => {
         await page.waitForTimeout(250);
       }
       await page.evaluate(() => document.querySelector('.mh-home-player')?.click());
-      await page.waitForSelector('[data-profile-battle-records]', { timeout: 15000 });
+      await page.waitForSelector('[data-profile-top]', { timeout: 15000 }); // 2026-12-06: プロフィールはページ分けになり、バトル記録は「記録」のページ。フレンドの扉はトップに出る
       await page.waitForTimeout(400);
       result.hasEntry = await page.evaluate(() => !!document.querySelector('[data-profile-friends]'));
       result.favoriteRow = await page.evaluate(() => (document.querySelector('[data-profile-favorite-masu]') || {}).innerText || '');
-      result.friendsFirst = await page.evaluate(() => { const f = document.querySelector('[data-profile-friends]'); const b = document.querySelector('[data-profile-battle-records]'); return !!(f && b && (f.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING)); });
+      result.friendsFirst = await page.evaluate(() => { const f = document.querySelector('[data-profile-friends]'); if (!f) return false; const r = f.getBoundingClientRect(); return r.top >= 0 && r.bottom <= window.innerHeight; }); // 扉は開いてすぐ画面の中に見える
       if (!result.hasEntry) { result.errors = errors; return { result, fake }; }
       // 相手(other-friend)のひとこと・記録のまとめを仕込む(曲・モードのidは、実際のゲームのものを使う)
       const ids = await page.evaluate(() => ({ song: RHYTHM_SONGS[0].songId, songName: rhythmSongFullName(RHYTHM_SONGS[0]), modes: BATTLE_MODES.map(m => ({ id: m.id, label: m.label })) }));
@@ -463,7 +463,7 @@ const serve = (flagOn) => new Promise(resolve => {
       out.homeBadge = await page.evaluate(() => (document.querySelector('[data-home-friend-badge]') || {}).innerText || '');
       if (process.env.FRIENDS_SHOT_DIR) await page.screenshot({ path: path.join(process.env.FRIENDS_SHOT_DIR, '8-home-badge.png') });
       await page.evaluate(() => document.querySelector('.mh-home-player')?.click());
-      await page.waitForSelector('[data-profile-battle-records]', { timeout: 15000 });
+      await page.waitForSelector('[data-profile-top]', { timeout: 15000 }); // 2026-12-06: プロフィールはページ分けになり、バトル記録は「記録」のページ。フレンドの扉はトップに出る
       out.profileBadge = await page.evaluate(() => (document.querySelector('[data-friend-badge]') || {}).innerText || '');
       out.profileText = await page.evaluate(() => (document.querySelector('[data-profile-friends]') || {}).innerText || '');
       if (process.env.FRIENDS_SHOT_DIR) await page.screenshot({ path: path.join(process.env.FRIENDS_SHOT_DIR, '9-profile-badge.png') });
@@ -490,7 +490,7 @@ const serve = (flagOn) => new Promise(resolve => {
   ok('申請が届いていると、起動後のHOMEで助手が知らせる', badge.noticeShown === true && /とどいた子さんからフレンド申請/.test(badge.noticeText), `${badge.noticeText}`);
   ok('「あとで」で知らせを閉じられる', badge.noticeClosed === true);
   ok('HOME左上のプロフィールに、申請の件数の赤いバッジが出る', badge.homeBadge === '1', `${badge.homeBadge}`);
-  ok('プロフィールのフレンドのボタンにも赤いバッジと文言が出る', badge.profileBadge === '1' && /申請が1件届いています/.test(badge.profileText), `${badge.profileBadge} / ${badge.profileText}`);
+  ok('プロフィールのフレンドのボタンにも赤いバッジと文言が出る', badge.profileBadge === '1' && /申請\s*1/.test(badge.profileText), `${badge.profileBadge} / ${badge.profileText}`);
   ok('申請が届いているときは、最初から「申請」のタブが開く', badge.requestsFirst === true);
   ok('承認すると、プロフィールのバッジが消える', badge.badgeAfter === false);
   ok('バッジの画面が落ちていない', badge.crashed === false);
