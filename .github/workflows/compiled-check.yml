@@ -9,6 +9,9 @@ on:
   # 落ちたら次の朝 node tools/ctx.js brief の「夜の検査」に出る。起動条件をあとで書き換えて使わない(AGENTS.md)。
   schedule:
     - cron: '17 17 * * *'
+  # 夜の検査を手で起こす入口(常設・2026-12-08 r1207-012 追記3 社長の選択「3-B」)。GitHub の定時実行は混んでいると落とされることがあり、
+  # 12/07 の夜(12/08 2:17)は1回も動かなかった。落ちたときは窓口が gh api で起こす(node tools/ctx.js nightly)。動くのは夜の検査の仕事だけ(build・公開は動かない)
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -26,7 +29,7 @@ concurrency:
 
 jobs:
   build:
-    if: github.event_name != 'schedule'
+    if: github.event_name != 'schedule' && github.event_name != 'workflow_dispatch'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -270,7 +273,7 @@ jobs:
   # ---- 夜の検査(schedule のときだけ) ------------------------------------------------------------
   # 全部の検査を4台に分けて回す(選び方は --area all。元から落ちる検査は控えと同じ落ち方なら数えない)。
   nightly-checks-shard:
-    if: github.event_name == 'schedule'
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     timeout-minutes: 240
     strategy:
@@ -278,20 +281,34 @@ jobs:
       matrix:
         shard: [1, 2, 3, 4]
     steps:
+      # 履歴を読む検査(更新履歴の並び・撮り比べなど)が浅い取り方だと落ちるので、PR と同じく履歴は全部・中身は使うときだけ(r1207-012 追記3)
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          filter: blob:none
       - uses: actions/setup-node@v4
         with:
           node-version: 22
           cache: npm
           cache-dependency-path: tools/package-lock.json
+      - name: Restore the browser and its system packages
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cache/ms-playwright
+            ~/apt-debs
+          key: pw-apt-${{ runner.os }}-${{ hashFiles('tools/package-lock.json') }}
+          restore-keys: pw-apt-${{ runner.os }}-
       - name: Install tool dependencies with the browser
         working-directory: tools
         run: |
           npm ci --no-audit --no-fund
+          if ls ~/apt-debs/*.deb >/dev/null 2>&1; then sudo cp ~/apt-debs/*.deb /var/cache/apt/archives/; fi
           npx playwright install --with-deps chromium
           sudo mkdir -p /opt/pw-browsers
           sudo ln -sf "$(node -e "console.log(require('playwright').chromium.executablePath())")" /opt/pw-browsers/chromium
           sudo apt-get install -y --no-install-recommends fonts-ipafont-gothic fonts-wqy-zenhei >/dev/null
+          mkdir -p ~/apt-debs && cp /var/cache/apt/archives/*.deb ~/apt-debs/ 2>/dev/null || true
       - name: Run this shard of all checks
         run: node tools/run-checks.js --area all --fresh --parallel 2 --shard ${{ matrix.shard }}/4 --json wide-checks-shard-${{ matrix.shard }}.json
       - name: Keep the shard results
@@ -305,7 +322,7 @@ jobs:
 
   # 台ごとの結果を1つにまとめる(NG があればこの仕事が落ちる → 朝の brief に出る)
   nightly-checks:
-    if: always() && github.event_name == 'schedule'
+    if: always() && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch')
     needs: nightly-checks-shard
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -335,7 +352,7 @@ jobs:
   # 演奏の重さの比べ(tools/mode/rhythm-perf-gate.js・docs/rules/RHYTHM_PERF_GATE.md)。前は ship が公開の前に1時間かけて回していた。
   # 「24時間前の main」と「今の main」で、演奏画面のプログラムが変わっていたときだけ比べる。ほかの重い仕事と同じ台で回さない(数がぶれる)。
   nightly-perf:
-    if: github.event_name == 'schedule'
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     timeout-minutes: 180
     steps:
