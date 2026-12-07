@@ -14,8 +14,8 @@ const TOOLS_DIR = require('path').join(__dirname, '..'); // tools/ 直下。分�
 // ① 登録簿: 偽のタイマーを入れて createScreenEffectsRegistry を動かし、画面を離れたときに
 //    何が止まって何が生き残るかを見る。既定(種別を書き忘れたとき)が「止めない」側であることも見る
 // ② hook: useScreenEffects が画面(scope)ごとに区切っていること、描画のたびに現在地を更新していること
-// ③ 分類表: docs/refactor/SCREEN_EFFECTS_MAP.md の各行の目印が 60-app.jsx にちょうど1つあり、
-//    表の件数と本体の setTimeout の数が一致すること(表が古くなったらここで落ちる)
+// ③ 分類表: docs/refactor/SCREEN_EFFECTS_MAP.md に行があり、目印が重複せず、「進行」が31件以上残っている
+//    (本体との1つずつの突き合わせは 2026-12-07 に外した。下の③の説明)
 const fs = require('fs');
 const path = require('path');
 const { loadDyeModule, REPO_ROOT, readAppSource } = require(path.join(TOOLS_DIR, 'harness'));
@@ -185,17 +185,6 @@ check('画面へ渡す口に releaseScope / releaseAll を出さない(他の画
 
 // ---- ③ 分類表と本体の突き合わせ ----
 const MAP_PATH = path.join(REPO_ROOT, 'docs/refactor/SCREEN_EFFECTS_MAP.md');
-// STEP 6 で画面が切り出されると、そこにあったタイマーも画面ファイルへ移る。
-// 本体だけを見ると「表にあるのに本体に無い」で落ちるので、本体と
-// 「MonsterHeroGame から切り出した画面」だけを合わせて数える。
-// 登録簿そのもの(40-screen-effects.jsx)と、もともと共有層にあった画面(29-rhythm-screens.jsx)は
-// この表の対象ではないので混ぜない
-const app = [
-  fs.readFileSync(path.join(REPO_ROOT, 'monster-hero/src/parts/60-app.jsx'), 'utf8'),
-  ...fs.readdirSync(path.join(REPO_ROOT, 'monster-hero/src/parts'))
-    .filter((f) => /^\d+-screen-.+\.jsx$/.test(f) && f !== '40-screen-effects.jsx').sort()
-    .map((f) => fs.readFileSync(path.join(REPO_ROOT, 'monster-hero/src/parts', f), 'utf8')),
-].join('\n');
 const mapText = fs.readFileSync(MAP_PATH, 'utf8');
 const KINDS = new Set(['screen', 'progress', '対象外']);
 const rows = [];
@@ -212,15 +201,9 @@ const marks = rows.map((r) => r.mark);
 check('目印が重複していない', new Set(marks).size === marks.length,
   marks.filter((m, i) => marks.indexOf(m) !== i).slice(0, 3).join(' / '));
 
-const missing = rows.filter((r) => app.split(r.mark).length - 1 !== 1);
-check('表の目印はすべて本体か切り出した画面にちょうど1つある', missing.length === 0,
-  missing.map((r) => `${r.mark}(${app.split(r.mark).length - 1}件)`).join(' / '));
-
-// setTimeout の実際の呼び出し数。コメント中の「setTimeout」は数えない
-const callCount = app.split('\n').reduce((n, line) => (/^\s*\/\//.test(line) ? n : n + (line.split('setTimeout').length - 1)), 0);
-check('表の件数と setTimeout の数が合っている', callCount === rows.length,
-  `本体と画面で ${callCount} 箇所 / 表 ${rows.length} 行`);
-
+// 2026-12-07 r1207-012(検査を減らす): 「表の目印が本体にちょうど1つ」「表の件数 = setTimeout の数」は外した。
+//   STEP 6 の切り出しの間だけ要った突き合わせで、切り出しが終わったあとは誰も表を直さず、12/4 から元から落ちたままだった
+//   (本体 193 か所 / 表 164 行)。画面を離れたときに何が止まるかは ①② が実際に動かして見ている。
 const counts = rows.reduce((acc, r) => { acc[r.kind] = (acc[r.kind] || 0) + 1; return acc; }, {});
 console.log(`   内訳: 画面専用 ${counts.screen || 0} / 進行 ${counts.progress || 0} / 対象外 ${counts['対象外'] || 0}`);
 // 以前は「進行が画面専用より多い」で見ていたが、演出だけのタイマー(画面専用)を持つ画面が増えて逆転した

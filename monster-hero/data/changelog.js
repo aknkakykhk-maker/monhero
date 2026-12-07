@@ -44,6 +44,12 @@ const CHANGELOG = [
     ],
   },
   {
+    date: "2026-12-08 00:35", type:'fix', group:'battle', title:'事件簿で、鳴っていなかった効果音が鳴るようになりました', status:'new',
+    items:[
+      '事件簿の一部の場面で、効果音が鳴っていなかったのを直しました。',
+    ],
+  },
+  {
     date: "2026-12-07 23:15", seenAliases:['update-rtn2kb','update-a5j486','update-1x2yb60','update-1lale7a','update-1tftf6e','update-vbnrdl'], type:'update', group:'battle', title:'バトルの技の演出と音を新しくし、画面を見やすく軽くしました', idTitle:'バトルの技の演出と音を新しくし、画面を見やすくしました', status:'new', helpId:'tactics-battle',
     items:[
       '■画面を軽く',
