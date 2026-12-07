@@ -35,7 +35,7 @@
 // 迷ったら「公開初日に遊ぶ人がこれを読んで意味が分かるか」で決める。
 const CHANGELOG = [
   {
-    date: "2026-12-07 12:38", seenAliases:['update-rtn2kb','update-a5j486','update-1x2yb60'], type:'update', group:'battle', title:'バトルの技の演出と音を新しくし、画面を見やすくしました', status:'new', helpId:'tactics-battle',
+    date: "2026-12-07 14:23", seenAliases:['update-rtn2kb','update-a5j486','update-1x2yb60','update-9a5jkl'], type:'update', group:'battle', title:'バトルの技の演出と音を新しくし、画面を見やすくしました', status:'new', helpId:'tactics-battle',
     items:[
       '■技の演出と音',
       '技が当たったときの光とはじけ方が、打撃・炎・斬撃・魔法・雷など、技ごとに違う形になりました。音も技ごとに新しくしました。',
