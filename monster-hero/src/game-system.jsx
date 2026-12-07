@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: ab0b3d1d5740c34b
+// generated-sha256: 24c5fff8d60035bd
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -21010,6 +21010,30 @@ const BattleFxRenewEnemyHit = ({ emoji, slots, ms, hit }) => {
     </>
   );
 };
+
+// ==== 敵の共通の演出に残っていた絵文字 → エフェクト(r1205-056 追記5・社長「絵文字も替えてから」) ====
+// 71 の敵の丸枠の共通の演出(必殺技の溜めの ⚡ の輪・移動の 💨・通常攻撃と予告の ❗・必殺技の予告の回る ⚡・ためるの ✨・ムーの共通の ⚡)を、
+// 公開の印が入っているときだけ絵文字のかわりにこれで出す。外側の要素(置き場所・明滅・回転の動き)はそのままで、中身だけ替える。
+//   大きさは外側の字の大きさ(text-2xl など)に合わせて em で決める。絵を使わない CSS の光なので軽い(同時にいくつ出しても描き直しは少ない)
+const BATTLE_FX_RENEW_MARK_CSS = `[data-btfx-spark]{display:inline-block;width:.2em;height:.95em;border-radius:.1em;vertical-align:middle;transform:rotate(var(--btfx-tilt,16deg));
+background:linear-gradient(180deg,#fff 0%,var(--btfx-c,#fde68a) 45%,rgba(255,255,255,0) 100%);box-shadow:0 0 .25em var(--btfx-c,#fde68a),0 0 .6em var(--btfx-c,#fde68a)}
+[data-btfx-spark="dot"]{width:.42em;height:.42em;border-radius:50%;background:radial-gradient(circle,#fff 0%,var(--btfx-c,#fde68a) 55%,rgba(255,255,255,0) 100%)}
+[data-btfx-mark]{display:inline-block;font-family:system-ui,sans-serif;font-weight:900;font-style:italic;line-height:1;color:#fde047;-webkit-text-stroke:.06em #7c2d12;
+text-shadow:0 0 .18em rgba(251,191,36,.95),0 .06em 0 #7c2d12;vertical-align:middle}`;
+// 光の筋(雷・火花のかわり)。kind="dot" で丸い光の粒(✨のかわり)。color は光の色
+const BattleFxRenewSpark = ({ color = '#fde68a', kind = null, tilt = 16 }) => (
+  <>
+    <style>{BATTLE_FX_RENEW_MARK_CSS}</style>
+    <span data-btfx-spark={kind || ''} aria-hidden="true" style={{ '--btfx-c': color, '--btfx-tilt': `${tilt}deg` }}/>
+  </>
+);
+// 「!」の印(❗のかわり)。絵文字ではなく、太い斜めの字に縁と光を付ける
+const BattleFxRenewMark = () => (
+  <>
+    <style>{BATTLE_FX_RENEW_MARK_CSS}</style>
+    <span data-btfx-mark="" aria-hidden="true">!</span>
+  </>
+);
 
 // ---- part: 24-battle-hit-feel.jsx ----
 // バトルの「手ごたえ」(2026-11-11 社長が選んだ形: 案A キレを土台 + 会心と撃破だけ案B ドカン + 効果の知らせは案C の札。
@@ -59123,7 +59147,7 @@ function BattleScreen({
                 <div className="absolute inset-0" style={{animation:'specialFlash 400ms ease-out infinite', background:'radial-gradient(circle at 50% 34%, rgba(255,255,255,0.45) 0%, rgba(168,85,247,0.15) 35%, rgba(255,255,255,0) 60%)'}}></div>
                 <div className="absolute" style={{top:'34%',left:'50%',transform:'translate(-50%,-50%)',width:'min(120vw,640px)',height:'min(120vw,640px)'}}>
                   {[0,30,60,90,120,150,180,210,240,270,300,330].map(deg=>(
-                    <div key={deg} className="absolute left-1/2 top-1/2 text-5xl" style={{transform:`translate(-50%,-50%) rotate(${deg}deg) translateY(-42vw)`, animation:'sparkFlicker 240ms ease-in-out infinite', animationDelay:`${deg}ms`}}>⚡</div>
+                    <div key={deg} className="absolute left-1/2 top-1/2 text-5xl" style={{transform:`translate(-50%,-50%) rotate(${deg}deg) translateY(-42vw)`, animation:'sparkFlicker 240ms ease-in-out infinite', animationDelay:`${deg}ms`}}>{renewEnemyFx?<BattleFxRenewSpark color="#e9d5ff" tilt={deg%60?-18:18}/>:'⚡'}</div>
                   ))}
                   <div className="absolute inset-0 rounded-full border-4 border-purple-300/80" style={{animation:'auraRing 500ms ease-out infinite'}}></div>
                   <div className="absolute inset-0 rounded-full border-4 border-red-500/60" style={{animation:'auraRing 650ms ease-out 120ms infinite'}}></div>
@@ -59183,14 +59207,14 @@ function BattleScreen({
                 <div className="absolute inset-0 pointer-events-none z-[10000] flex items-center justify-center overflow-visible">
                   <div className="absolute -inset-2 rounded-full border-4 border-cyan-300/80" style={{animation:'shockRing 600ms ease-out forwards'}}></div>
                   <div className="absolute -inset-5 rounded-full border-2 border-sky-400/50" style={{animation:'shockRing 600ms ease-out 100ms forwards'}}></div>
-                  <div className="absolute text-5xl drop-shadow-[0_0_14px_rgba(34,211,238,1)]" style={{animation:'moveDash 700ms ease-in-out forwards'}}>💨</div>
-                  <div className="absolute -top-3 text-4xl font-black text-cyan-200 drop-shadow-[0_2px_8px_rgba(0,0,0,0.9)]" style={{animation:'exclaimPop 600ms cubic-bezier(.2,1.4,.4,1) forwards'}}>🏃</div>
+                  <div className="absolute text-5xl drop-shadow-[0_0_14px_rgba(34,211,238,1)]" style={{animation:'moveDash 700ms ease-in-out forwards'}}>{renewEnemyFx?<BattleFxRenewGlyph emoji="💨" scale={1.6}/>:'💨'}</div>
+                  {!renewEnemyFx&&<div className="absolute -top-3 text-4xl font-black text-cyan-200 drop-shadow-[0_2px_8px_rgba(0,0,0,0.9)]" style={{animation:'exclaimPop 600ms cubic-bezier(.2,1.4,.4,1) forwards'}}>🏃</div>}
                 </div>
               )}
               {/* Normal attack: surprised exclamation burst */}
               {!ecoBattleView&&enemyAttackFx?.kind==='normal'&&(
                 <div className="absolute inset-0 pointer-events-none z-[10000] flex items-center justify-center" style={{animation:'enemyExclaim 500ms ease-out forwards'}}>
-                  <div className="absolute -top-3 -right-2 text-5xl font-black text-yellow-300 drop-shadow-[0_2px_8px_rgba(0,0,0,0.9)]" style={{animation:'exclaimPop 500ms cubic-bezier(.2,1.4,.4,1) forwards'}}>❗</div>
+                  <div className="absolute -top-3 -right-2 text-5xl font-black text-yellow-300 drop-shadow-[0_2px_8px_rgba(0,0,0,0.9)]" style={{animation:'exclaimPop 500ms cubic-bezier(.2,1.4,.4,1) forwards'}}>{renewEnemyFx?<BattleFxRenewMark/>:'❗'}</div>
                   <div className="absolute inset-0 rounded-full border-4 border-yellow-300/80" style={{animation:'shockRing 500ms ease-out forwards'}}></div>
                 </div>
               )}
@@ -59202,9 +59226,9 @@ function BattleScreen({
                   <div className="absolute -inset-8 rounded-full border-2 border-red-500/70" style={{animation:'auraRing 700ms ease-out 120ms infinite'}}></div>
                   <div className="absolute -inset-12 rounded-full border-2 border-purple-500/50" style={{animation:'auraRing 800ms ease-out 240ms infinite'}}></div>
                   {[0,30,60,90,120,150,180,210,240,270,300,330].map(deg=>(
-                    <div key={deg} className="absolute text-3xl" style={{transform:`rotate(${deg}deg) translateY(clamp(-100px, -13dvh, -64px))`, animation:'sparkFlicker 300ms ease-in-out infinite', animationDelay:`${deg}ms`}}>⚡</div>
+                    <div key={deg} className="absolute text-3xl" style={{transform:`rotate(${deg}deg) translateY(clamp(-100px, -13dvh, -64px))`, animation:'sparkFlicker 300ms ease-in-out infinite', animationDelay:`${deg}ms`}}>{renewEnemyFx?<BattleFxRenewSpark color="#fbbf24" tilt={deg%60?-18:18}/>:'⚡'}</div>
                   ))}
-                  <div className="absolute text-7xl drop-shadow-[0_0_24px_rgba(251,191,36,1)]" style={{animation:'specialThrob 500ms ease-in-out infinite'}}>🔥</div>
+                  <div className="absolute text-7xl drop-shadow-[0_0_24px_rgba(251,191,36,1)]" style={{animation:'specialThrob 500ms ease-in-out infinite'}}>{renewEnemyFx?<BattleFxRenewGlyph emoji="🔥" scale={1.5}/>:'🔥'}</div>
                   <div className="absolute inset-0 rounded-full" style={{animation:'specialFlash 600ms ease-out infinite', background:'radial-gradient(circle, rgba(255,255,255,0.4) 0%, rgba(255,255,255,0) 60%)'}}></div>
                 </div>
               )}
@@ -59212,7 +59236,7 @@ function BattleScreen({
               {/* IDLE telegraph (player's turn): show what the enemy is about to do. Hidden while an attack is actually firing. */}
               {!ecoBattleView&&enemy&&enemyIntent&&!isBusy&&!enemyAttackFx&&enemyIntent.type==='ATTACK'&&!Array.isArray(tacticsUnits)&&(
                 <div className="absolute inset-0 pointer-events-none z-[9000] flex items-center justify-center">
-                  <div className="absolute -top-2 -right-1 text-4xl font-black text-yellow-300 drop-shadow-[0_2px_6px_rgba(0,0,0,0.9)]" style={{animation:'idleExclaim 1100ms ease-in-out infinite'}}>❗</div>
+                  <div className="absolute -top-2 -right-1 text-4xl font-black text-yellow-300 drop-shadow-[0_2px_6px_rgba(0,0,0,0.9)]" style={{animation:'idleExclaim 1100ms ease-in-out infinite'}}>{renewEnemyFx?<BattleFxRenewMark/>:'❗'}</div>
                 </div>
               )}
               {/* ★何をする技かを、敵の絵の右上へ出す(2026-09-22 ユーザー指示「右上に必殺技！
@@ -59230,7 +59254,7 @@ function BattleScreen({
                 <div className="absolute inset-0 pointer-events-none z-[9000] flex items-center justify-center overflow-visible">
                   <div className="absolute -inset-6 rounded-full" style={{background:'radial-gradient(circle, rgba(251,191,36,0.45) 0%, rgba(251,191,36,0.2) 45%, rgba(0,0,0,0) 70%)', animation:'auraPulse 700ms ease-out infinite'}}></div>
                   {[0,1,2,3,4,5,6,7].map(k=>(
-                    <div key={k} className="absolute text-2xl" style={{'--deg':`${k*45}deg`, animation:`chargeGather 900ms ease-in ${k*70}ms infinite`}}>✨</div>
+                    <div key={k} className="absolute text-2xl" style={{'--deg':`${k*45}deg`, animation:`chargeGather 900ms ease-in ${k*70}ms infinite`}}>{renewEnemyFx?<BattleFxRenewSpark color="#fde68a" kind="dot"/>:'✨'}</div>
                   ))}
                   <div className="absolute inset-0 rounded-full border-4 border-amber-300/80" style={{animation:'auraRing 700ms ease-out infinite'}}></div>
                 </div>
@@ -59255,7 +59279,7 @@ function BattleScreen({
                       <div className="absolute -inset-3 rounded-full border-[3px] border-fuchsia-300" style={{animation:'specialWarnFlash 600ms ease-in-out infinite', boxShadow:'0 0 30px rgba(217,70,239,0.9), inset 0 0 30px rgba(217,70,239,0.7)'}}></div>
                       {/* 回転する危険スパーク */}
                       {[0,30,60,90,120,150,180,210,240,270,300,330].map(deg=>(
-                        <div key={deg} className="absolute text-2xl drop-shadow-[0_0_12px_rgba(217,70,239,1)]" style={{transform:`rotate(${deg}deg) translateY(clamp(-100px, -13dvh, -64px))`, animation:'idleSpark 600ms ease-in-out infinite', animationDelay:`${deg*1.5}ms`}}>⚡</div>
+                        <div key={deg} className="absolute text-2xl drop-shadow-[0_0_12px_rgba(217,70,239,1)]" style={{transform:`rotate(${deg}deg) translateY(clamp(-100px, -13dvh, -64px))`, animation:'idleSpark 600ms ease-in-out infinite', animationDelay:`${deg*1.5}ms`}}>{renewEnemyFx?<BattleFxRenewSpark color="#f0abfc" tilt={deg%60?-18:18}/>:'⚡'}</div>
                       ))}
                       {/* 必殺技バナーは敵コンテナ直下(fixed)に移動済み */}
                     </>
@@ -59266,9 +59290,9 @@ function BattleScreen({
                       <div className="absolute -inset-4 rounded-full border-2 border-red-500/90" style={{animation:'idleAuraPulse 1100ms ease-in-out infinite'}}></div>
                       <div className="absolute -inset-7 rounded-full border-2 border-orange-500/60" style={{animation:'idleAuraPulse 1300ms ease-in-out 120ms infinite'}}></div>
                       {[0,45,90,135,180,225,270,315].map(deg=>(
-                        <div key={deg} className="absolute text-2xl drop-shadow-[0_0_8px_rgba(239,68,68,1)]" style={{transform:`rotate(${deg}deg) translateY(clamp(-96px, -12dvh, -60px))`, animation:'idleSpark 900ms ease-in-out infinite', animationDelay:`${deg*2}ms`}}>⚡</div>
+                        <div key={deg} className="absolute text-2xl drop-shadow-[0_0_8px_rgba(239,68,68,1)]" style={{transform:`rotate(${deg}deg) translateY(clamp(-96px, -12dvh, -60px))`, animation:'idleSpark 900ms ease-in-out infinite', animationDelay:`${deg*2}ms`}}>{renewEnemyFx?<BattleFxRenewSpark color="#fca5a5" tilt={deg%90?-18:18}/>:'⚡'}</div>
                       ))}
-                      <div className="absolute -top-3 text-3xl drop-shadow-[0_0_12px_rgba(239,68,68,1)]" style={{animation:'idleExclaim 900ms ease-in-out infinite'}}>❗</div>
+                      <div className="absolute -top-3 text-3xl drop-shadow-[0_0_12px_rgba(239,68,68,1)]" style={{animation:'idleExclaim 900ms ease-in-out infinite'}}>{renewEnemyFx?<BattleFxRenewMark/>:'❗'}</div>
                     </>
                   )}
                 </div>
