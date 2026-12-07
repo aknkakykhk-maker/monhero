@@ -69,6 +69,7 @@ description: Add a new song to モンヒロビート (the rhythm-game mode of �
 | --- | --- |
 | 音源 | mp4 / m4a / mp3 のどれか1つ |
 | ジャケット | 画像1枚 |
+| 歌詞カード(届いたときだけ) | 画像(裏ジャケット等)。§3 の終わりのとおり登録する |
 
 **曲名は音源のファイル名から取る。** UTF-8を16進で綴った形で届くことがある
 （`E7A681E696AD…` → `禁断のレジスタンス`）。
@@ -191,6 +192,11 @@ node -e "require('./tools/node_modules/sharp')('<元絵>')
 
 > ⚠️ 正方形でない元絵を切るときは、人物の顔やタイトル文字が切れていないか、書き出した絵を目で見て確かめる
 > （実際に1曲めで切れて、あとから差し替えになった）。
+
+**歌詞カード(裏ジャケット)が届いたら、同じ時に登録する**(2026-12-07「ネジは1本」で抜けた・r1207-007)。
+大きさはそのまま JPEG にして `monster-hero/images/song-lyrics/<songId>-1.jpg` に置き(切る・縮める・塗るは禁止)、
+`data/rhythm-mode.js` の `RHYTHM_SONG_LYRIC_CARDS` に `<songId>:Object.freeze(['images/song-lyrics/<songId>-1.jpg?v=000000000000'])` を足す
+(`?v=` は `tools/build.js` が書き直す)。`node tools/mode/rhythm-lyric-cards-check.js` を通す。
 
 ---
 
