@@ -54,7 +54,7 @@ const check = (name, ok, detail = '') => { console.log(`${ok ? 'OK' : 'NG'}: ${n
     const ctx = await browser.newContext({ ...devices['iPhone 13'] });
     const page = await ctx.newPage();
     const errors = []; page.on('pageerror', e => errors.push(String(e)));
-    await page.clock.setFixedTime(new Date('2026-11-12T13:40:00Z'));
+    await page.clock.setFixedTime(new Date('2026-12-03T13:40:00Z'));
     await page.addInitScript(() => { window.__mhSupabaseStubbed = true; window.__mhLifeUiNoSeed = true; }); // 本番と同じ新UI(既定)で
     await page.addInitScript(quietBootSeed()); await page.addInitScript(updateNoticeSeed()); await page.addInitScript(oneTimeNoticeSeed());
     await page.addInitScript(seed, { storyIds: STORY_IDS, life: true });
