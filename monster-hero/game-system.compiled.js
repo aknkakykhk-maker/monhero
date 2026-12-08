@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 3726a597ee8fd915
+// source-sha256: 1458ed124fa462de
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -300153,7 +300153,7 @@ const CARD_AI_FACES = Object.freeze({
     oshi: {
       lead: 'mocchi',
       style: 'normal',
-      name: '剣士モッチーの1番乗り'
+      name: '剣士モッチーの一番乗り'
     },
     suki: {
       lead: 'joker',
@@ -305274,6 +305274,54 @@ const CardTurnLogSheet = ({
   }, "閉じる")));
 };
 const CARD_KEEP_WORDS = /(「[^「」\s]{1,8}」|ひととおり[だ。]*|[^\s、。「」『』（）()]{2,3}[！？!?…‥〜～♡♪]+[wｗ笑]*[。、]*|[^\s、。「」『』（）()]{2}[wｗ]+(?![A-Za-zＡ-Ｚａ-ｚ]))/;
+const CARD_WRAP_CHUNK = 8;
+const cardWrapLetters = t => (t.match(/[ぁ-ゖァ-ヶ一-龯ーA-Za-z0-9０-９]/g) || []).length;
+const cardWrapChunks = t => {
+  const pts = jaWrapPoints(t);
+  if (typeof pts !== 'string') return null;
+  const out = [];
+  let split = false;
+  for (const c of pts.split('\u200B')) {
+    const arr = [...c];
+    if (arr.length <= CARD_WRAP_CHUNK || /[\s「」『』（）()]/.test(c)) {
+      out.push(c);
+      continue;
+    }
+    let best = -1,
+      bestScore = -Infinity;
+    for (let i = 1; i < arr.length; i++) {
+      const a = arr[i - 1],
+        b = arr[i];
+      const wordHead = /[ぁ-ゖ]/.test(a) && /[一-龯ァ-ヶ]/.test(b);
+      const afterKanji = /[一-龯々]/.test(a) && /[ぁ-ゖ]/.test(b) && !/[ぁぃぅぇぉっゃゅょゎ]/.test(b);
+      if (!wordHead && !afterKanji) continue;
+      if (cardWrapLetters(arr.slice(0, i).join('')) < 3 || cardWrapLetters(arr.slice(i).join('')) < 3) continue;
+      const score = (wordHead ? 100 : 0) - Math.abs(i - arr.length / 2);
+      if (score > bestScore) {
+        bestScore = score;
+        best = i;
+      }
+    }
+    if (best < 0) out.push(c);else {
+      out.push(arr.slice(0, best).join(''), arr.slice(best).join(''));
+      split = true;
+    }
+  }
+  return split ? out : null;
+};
+const cardJaWrapText = t => {
+  const chunks = typeof t === 'string' && !JA_WRAP_NAME_KEEP.test(t) ? cardWrapChunks(t) : null;
+  if (!chunks) return jaWrap(t);
+  return chunks.map((seg, i) => React.createElement(React.Fragment, {
+    key: i
+  }, i > 0 && !/^\s/.test(seg) && React.createElement("wbr", null), jaWrapPieces(seg).map(([x, kp], k) => kp ? React.createElement("span", {
+    key: k,
+    "data-ja-keep": true,
+    style: {
+      whiteSpace: 'nowrap'
+    }
+  }, x) : x)));
+};
 const cardJaWrap = text => String(text ?? '').split(CARD_KEEP_WORDS).map((t, i) => i % 2 === 1 ? React.createElement("span", {
   key: i,
   "data-ja-keep": true,
@@ -305282,7 +305330,7 @@ const cardJaWrap = text => String(text ?? '').split(CARD_KEEP_WORDS).map((t, i) 
   }
 }, t) : React.createElement(React.Fragment, {
   key: i
-}, jaWrap(t)));
+}, cardJaWrapText(t)));
 const CardMonName = ({
   name,
   w,

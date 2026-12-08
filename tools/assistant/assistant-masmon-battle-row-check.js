@@ -1,5 +1,5 @@
 // 助手ライフの部屋の「⚔ マスモンで対戦(β)」の行を、iPhone の縦(390×844)と横で実際に押して確かめる(2026-11-12 社長「押しても反応しない」)
-//   ① 行が出ていて、行の右に意味の分からない数字(以前の「61」)が出ない ② 押せる状態なら、押すと対戦βの準備の画面が助手ライフの上に見える(最前面・見える・押せる)
+//   ① 行が出ていて(型の部屋では「誘う」のシートの中)、行の右に意味の分からない数字(以前の「61」)が出ない ② 押せる状態なら、押すと対戦βの準備の画面が助手ライフの上に見える(最前面・見える・押せる)
 //   ③ 押せない状態(マスモンが無い・ほかの助手がいない)なら、行は灰色で理由の字が出る ④ 「← もどる」で部屋に戻れる ⑤ ページのエラーが出ない
 //   出かけている助手(散歩・町の場所)の部屋でも同じ。--shots [置き場]
 const http = require('http'), path = require('path'), fs = require('fs');
@@ -44,6 +44,8 @@ const VIEWS = [{ id: 'tate', name: '縦 390×844', w: 390, h: 844 }, { id: 'yoko
     await page.locator('[data-assistant-life-intro]').waitFor({ state: 'detached', timeout: 8000 }).catch(() => {});
     await page.waitForTimeout(900);
     await page.locator('[data-assistant-life-room="mua"]').first().click({ timeout: 5000 }); await page.waitForTimeout(900);
+    // 型の部屋(56-assistant-life-house-typed.jsx の AssistantLifeRoomTyped)では、遊びに誘う行(ビート・カード・マスモン対戦β)は「誘う」のシートの中
+    if (await page.locator('[data-assistant-life-room-do="play"]').count()) { await page.locator('[data-assistant-life-room-do="play"]').first().click({ timeout: 5000 }).catch(() => {}); await page.waitForTimeout(500); }
     const row = page.locator('[data-assistant-life-room-do="masmon-battle"]');
     const info = await page.evaluate(() => { const b = document.querySelector('[data-assistant-life-room-do="masmon-battle"]'); return b ? { disabled: b.disabled, text: b.innerText.replace(/\s+/g, ' '), gain: (b.querySelector('[data-assistant-life-room-do-gain]') || {}).textContent || '', info: assistantMasmonBattleRowInfo('mua') } : null; });
     check(`${T}① 部屋に「マスモンで対戦(β)」の行が出る`, !!info, JSON.stringify(info));
