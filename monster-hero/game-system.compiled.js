@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 6ead9d11faa73d48
+// source-sha256: 2286faea14452b1a
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -103136,7 +103136,7 @@ function BattleScreen({
       "data-slot-ring": true
     }), exTapHintSlot === i && React.createElement("span", {
       "data-tactics-ex-tap-hint": i,
-      className: "pointer-events-none absolute left-1 right-1 top-[21px] z-[66] rounded-lg border border-fuchsia-300 bg-fuchsia-950/95 px-1 py-0.5 text-center text-[11px] font-black leading-tight text-fuchsia-100 shadow-[0_2px_8px_rgba(0,0,0,.7)]"
+      className: `pointer-events-none absolute left-1/2 ${distanceBroken ? '-bottom-[14px]' : '-top-[14px]'} z-[66] -translate-x-1/2 whitespace-nowrap rounded-full border border-fuchsia-300 bg-fuchsia-950/95 px-1.5 py-0.5 text-center text-[10px] font-black leading-none text-fuchsia-100 shadow-[0_2px_8px_rgba(0,0,0,.7)]`
     }, "枠をタップでEXスキル"), React.createElement("div", {
       "data-slot-head": tacticsNewLayout ? i : undefined,
       className: `${tacticsNewLayout ? 'col-span-2 row-start-1 h-[18px] justify-start gap-0.5 pr-1 backdrop-blur-sm' : 'h-[18px] justify-center'} shrink-0 flex items-center px-1 border-b z-20 ${isHeroSlotMon(s) ? 'bg-amber-400/10 border-amber-200/20' : 'bg-white/[.025] border-white/[.055]'}`

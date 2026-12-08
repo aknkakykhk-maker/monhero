@@ -92,11 +92,12 @@ const boot = async (browser, autoStart, viewport = { width: 390, height: 844 }, 
       window.__shakeSeen = false;
       new MutationObserver(() => { const el = document.querySelector('[class*="animate-shake"],[style*="shake"]'); if (el) window.__shakeSeen = true; }).observe(document.body, { subtree: true, attributes: true, childList: true });
     });
+    // battle: M/B管理の「AUTO設定」タイルも aria-label が AUTO で始まるので、バトルの AUTO ボタンの印(data-battle-auto-button)で見る(2026-12-08)
     const state = () => page.evaluate(() => {
       const el = document.querySelector('[data-quick-anywhere]');
       return { strip: el ? el.getAttribute('data-quick-anywhere') : null, wave: el ? Number(el.getAttribute('data-wave')) : null, loops: el ? Number(el.getAttribute('data-loops')) : null,
         screen: el ? el.getAttribute('data-screen') : null, text: el ? el.innerText : '', rect: el ? el.getBoundingClientRect().toJSON() : null,
-        battle: !!document.querySelector('button[aria-label^="AUTO"]'), home: !!document.querySelector('button[aria-label="モンヒロバトル"]'),
+        battle: !!document.querySelector("[data-battle-auto-button]"), home: !!document.querySelector('button[aria-label="モンヒロバトル"]'),
         gold: JSON.parse(localStorage.getItem('mh_gold') || '0'), shake: window.__shakeSeen, se: Audio_.isBackgroundSeQuiet ? Audio_.isBackgroundSeQuiet() : undefined };
     });
     const clickText = async (re) => page.evaluate((src) => {
