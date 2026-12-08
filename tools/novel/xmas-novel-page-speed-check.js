@@ -21,6 +21,8 @@ const ROOT = path.resolve(__dirname, '..', '..');
 const PORT = Number(process.env.PORT || 8973);
 const TAPS = Number(process.env.NV_TAPS || 100);
 const CPU = Number(process.env.NV_CPU || 4);
+// 基準の機械(クラウドの作業機・4コア)で、事件簿を開いた画面の中で下の計算に掛かる時間(ms・35〜42)。これより遅い機械では遅くする倍率をそのぶん下げる
+const BENCH_REF_MS = 40;
 const say = (m) => { if (process.env.NV_VERBOSE) console.log(`… ${m}`); };
 let failed = 0;
 const check = (name, ok, detail = '') => { console.log(`${ok ? 'OK' : 'NG'}: ${name}${detail ? ` — ${detail}` : ''}`); if (!ok) failed++; };
@@ -82,7 +84,16 @@ const PROBE = () => {
     await page.locator('[data-xmas-novel-new]').click({ timeout: 15000 });
     await page.waitForTimeout(1500);
     const cdp = await ctx.newCDPSession(page);
-    if (CPU > 1) await cdp.send('Emulation.setCPUThrottlingRate', { rate: CPU });
+    // 遅くする倍率を機械の速さに合わせる(2026-12-08)。基準(BENCH_REF_MS)を測った機械より遅い機械では、そのぶん倍率を下げる。
+    // CI の機械は手元より遅く、そこへ4倍をかけると「スマホ4倍遅く」より重い端末を測ることになり、ゲームが同じでも落ちていた
+    // (夜の全検査 12/08。手元で単独に回すと もたつく送り 3/98・中央 33ms で通る)。速い機械では4倍のまま(基準をゆるめない)
+    let rate = CPU;
+    if (CPU > 1) {
+      const benchMs = await page.evaluate(() => { const runs = []; for (let k = 0; k < 7; k++) { const t0 = performance.now(); let x = 0; const a = []; for (let i = 0; i < 8000000; i++) { x = (x * 31 + i) % 1000003; if ((i & 1023) === 0) a.push({ v: x, s: String(x) }); } a.sort((m, n) => m.v - n.v); runs.push(performance.now() - t0); } runs.sort((m, n) => m - n); return runs[3]; });
+      rate = benchMs <= BENCH_REF_MS * 1.25 ? CPU : Math.max(1, Math.min(CPU, Math.round((CPU * BENCH_REF_MS / benchMs) * 10) / 10)); // 測りのぶれ(数%)では下げない
+      console.log(`機械の速さ: 計算 ${Math.round(benchMs)}ms(基準 ${BENCH_REF_MS}ms) → CPU を ${rate}倍遅くして測る`);
+      await cdp.send('Emulation.setCPUThrottlingRate', { rate });
+    }
     const imgReq = [];
     page.on('requestfinished', async (req) => { if (req.resourceType() === 'image' && /story-bg|stand-santa|assistant|monster/.test(req.url())) imgReq.push(req.url()); });
     ctx.on('request', (req) => { if (process.env.NV_REQLOG && req.resourceType() === 'image') console.log('req', req.url().slice(-60), req.serviceWorker() ? 'sw' : ''); });
