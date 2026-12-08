@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: 63a46ce7146fff1a
+// generated-sha256: f28ab0687fc11654
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -27008,10 +27008,10 @@ const RhythmSongSelect=({songs,difficulties,bestRecords,onPlay,notice=null,notic
                     style={{display:'-webkit-box',WebkitLineClamp:2,WebkitBoxOrient:'vertical',overflow:'hidden',
                       lineHeight:1.2,fontSize:rhythmTitleFitSize(rhythmSongFullName(entry),15,'var(--rhythm-row-title-min, 12px)')}}><RhythmSongName song={entry} clip/></b>
                 </span>
-                <span className={`flex items-center gap-1${spot('achievement')}`}>
+                <span className={`flex items-center gap-1 [@container(max-width:220px)]:gap-0.5${spot('achievement')}`}>
                   {/* 楽曲Lv.(いま選んでいる難易度のLv.)。札の色は、その難易度のボタンと同じ色にする
                       (2026-09-26・ユーザー指摘「左側の曲選択と右側の難易度の数字の色があってない」。はじめは赤で固定していた) */}
-                  <span data-rhythm-song-row-level-tone={rowDifficultyId(entry)||''} className={`mr-1 inline-flex shrink-0 items-baseline gap-0.5 rounded-md ${(rhythmDifficultyTone(rowDifficultyId(entry))||rhythmDifficultyTone('EXPERT')).solid||'bg-rose-600'} px-1.5 py-0.5 leading-none`}>
+                  <span data-rhythm-song-row-level-tone={rowDifficultyId(entry)||''} className={`mr-1 inline-flex shrink-0 items-baseline gap-0.5 rounded-md [@container(max-width:220px)]:mr-0 [@container(max-width:220px)]:px-1 ${(rhythmDifficultyTone(rowDifficultyId(entry))||rhythmDifficultyTone('EXPERT')).solid||'bg-rose-600'} px-1.5 py-0.5 leading-none`}>
                     <small className="text-[10px] font-black text-white/80">Lv.</small>
                     <b {...(main?{'data-rhythm-song-row-level':''}:{})} className={`text-[14px] font-black leading-none tabular-nums text-white${spot('songLevel')}`}>{rowLevel(entry)}</b>
                   </span>
@@ -27033,7 +27033,7 @@ const RhythmSongSelect=({songs,difficulties,bestRecords,onPlay,notice=null,notic
                     const played=!!(record&&record.played);
                     const rank=played?rhythmRankForScore(record.bestScore):'';
                     return <small {...(main?{'data-rhythm-song-row-rank':played?rank:''}:{})}
-                      className="ml-1 flex min-w-0 items-baseline gap-1 text-[10px] font-bold text-slate-400">
+                      className="ml-1 flex min-w-0 items-baseline gap-1 text-[10px] font-bold text-slate-400 [@container(max-width:220px)]:ml-0.5 [@container(max-width:220px)]:gap-0.5">
                       {/* 行が狭いとき(横持ちで絵を回したiPhoneなど)は、難易度の名前から先に外してスコアを切らさない
                           (2026-09-26・ユーザー報告「スコアの文字が切れてる」)。さらに狭ければ達成の印も外す。
                           スコアは「…」で切らない。7桁(100万点〜)が入るよう、行が300px以下なら◆の列を、380px以下なら「イベント対象」の字を外して「🏆」だけにする(2026-10-29) */}
@@ -44142,7 +44142,7 @@ const JA_WORDS_KEEP = ['ひととおり', 'やさし', 'はね返', 'しとけ',
 //   検査: tools/boot/ja-wrap-lines-check.js(助手・お話・カードバトルの台詞を全部描いて、続きの途中で折れた行を数える)
 // 続きはひらがなで始まる(カタカナのあとの長音「ブリーダー」の「ー」は続きに入れない)
 const JA_KANA_RUN = /[ぁ-ゖゝゞ][ぁ-ゖゝゞー]*/g;
-const jaKeepKanaRuns = (s, chunks, segs, { visible, letters, inKeepWord }) => {
+const jaKeepKanaRuns = (s, chunks, segs, { visible, letters, inKeepWord, keepWordEnds = new Set() }) => {
   const breaks = new Set();
   let at = 0;
   for (let k = 0; k < chunks.length - 1; k++) { at += chunks[k].length; breaks.add(at); }
@@ -44185,10 +44185,12 @@ const jaKeepKanaRuns = (s, chunks, segs, { visible, letters, inKeepWord }) => {
     //   (「そろって|る」「知って|た」の「てる・てた」は1語なので除く)
     else if (/(?:から|まで|けど|ので|のに|ても|でも|には|では|とは|って|たら|だら|れば|ながら|けれど)$/.test(prev) && !(/[てで]$/.test(prev) && /^[るた]/.test(s[p]))) sc = 260;
     // 1字の助詞の手前(すっかり|はまって)。助詞でも言葉の頭でも、言葉は割れない
-    else if (/^[はがをにもとへやの]$/.test(next)) sc = 120;
+    //   道具が助詞と次の漢字を1語に読んだ所(みんな|に当たる)も、助詞の手前(2026-12-08)
+    else if (/^[はがをにもとへやの]$/.test(next) || /^[はがをにもとへやの][一-龯]/.test(next)) sc = 120;
     // 1字の助詞のあと。漢字のあと(今日も|みんな)は助詞だと分かるのでよいが、ひらがなのあと(すっかりは|まって)は言葉の頭のことがある
     //   (漢字のあとでも「は」は「昨日は|まって」のように言葉の頭のことがあるので低いまま)
-    else if (/^[はがをにでとものへや]$/.test(prev)) sc = /[一-龯々ァ-ヶA-Za-z0-9]/.test(s[p - 2] || '') && prev !== 'は' ? 150 : 40;
+    //   語の一覧(JA_WORDS_KEEP)の言葉のすぐあと(いっしょに|いられる)も、言葉が終わっているので助詞だと言い切れる(2026-12-08 モンサク第2話「いっしょ／にいられる」)
+    else if (/^[はがをにでとものへや]$/.test(prev)) sc = (/[一-龯々ァ-ヶA-Za-z0-9]/.test(s[p - 2] || '') || keepWordEnds.has(p - 1)) && prev !== 'は' ? 150 : 40;
     // ひらがなどうしのほかの区切り(道具は「わか|らん」「そろって|る」と言葉の中でも区切る)
     //   言い切りの形(た・い・る・う・だ など)のあとに「ん・の・よ・ね・わ・か・さ・ぞ・で・じ」が来る所(さびしかった|んでつね)は文の切れ目なので高く
     else if (/[たいるうだくすつむぶぐぬ]$/.test(s.slice(0, p)) && /^[んのよねわかさぞでじ]/.test(s[p])) sc = 110;
@@ -44243,8 +44245,25 @@ const jaKeepKanaRuns = (s, chunks, segs, { visible, letters, inKeepWord }) => {
         if (/[「『（(【〔〈《\s]/.test(s[p - 1] || '') || /\s/.test(s[p] || '')) continue;
         cand.push(p);
       }
-      for (let q = x + 1; q < y; q++) if (runOf(q) && okInside(q)) cand.push(q);
-      const p = pick(x, y, cand);
+      // 続きの中で分けるのは、続きが1行に入らないときか、ほかに分けられる所が無いときだけ
+      //   (1行に入る続きの中で分けると「イベントにし|ちゃお」と言葉が割れる。手前の「イベント|にしちゃお」を選ぶ。2026-12-08)
+      const inner = [];
+      for (let q = x + 1; q < y; q++) if (runOf(q) && okInside(q)) inner.push(q);
+      //   文の組み立てで切れ目になる所(「て・で」のあと・助詞の手前・「から・けど」などのあと・「お・ご」の手前)は、1行に入る続きの中でも使う
+      //   (明日にして|もいい・未受取が|あるよ・殴って|きてる)。外すのは道具の区切りだけの所(にし|ちゃお)
+      const gramOk = (q) => {
+        const b = s.slice(0, q), n = s[q];
+        return (/て$/.test(b) && /^[^るたはぁぃぅぇぉっゃゅょー]/.test(n) && !/^も(?:[いうよ、。！？!?…]|$)/.test(s.slice(q, q + 2)))
+          || /[A-Za-z0-9０-９ァ-ヶー」』）)][はがをにもへとでの]$/.test(b) || /[一-龯々][がをにもへとでの]$/.test(b)
+          || (/^[はがをにもへのとや]/.test(n) && /[ぁ-ゖー]{2}$/.test(b) && !/[はがをにもへ]$/.test(b)) || (/で$/.test(b) && /^[^すしきもはるぁぃぅぇぉっゃゅょー]/.test(n))
+          || /(?:から|まで|けど|ので|のに|ても|でも|には|では|とは|って|たら|れば|ながら|けれど|より|だけ|ほど|など)$/.test(b)
+          || (/^[おご]/.test(n) && /[ぁ-ゖ一-龯]/.test(s[q + 1] || ''));
+      };
+      //   続きがカタカナ・英字のすぐあとから始まるときだけ(道具が「にし|ちゃお」のように助詞を次の字とくっつけて読む所)。
+      //   漢字のあとの続き(魔王がい|なく・距離はひとつ|だけ)は前のまま
+      const fits = (q) => { const r = runOf(q); return visible(s.slice(r[0], r[1])) <= JA_WRAP_LINE && !gramOk(q) && /[ァ-ヶーA-Za-z0-9０-９]/.test(s[r[0] - 1] || ''); };
+      const p0 = pick(x, y, [...cand, ...inner.filter((q) => !fits(q))]);
+      const p = p0 >= 0 ? p0 : pick(x, y, [...cand, ...inner]);
       if (p >= 0) { breaks.add(p); added = true; }
     }
     if (!added) break;
@@ -44252,6 +44271,23 @@ const jaKeepKanaRuns = (s, chunks, segs, { visible, letters, inKeepWord }) => {
   const bs = sorted();
   const out = [];
   for (let i = 0; i + 1 < bs.length; i++) out.push(s.slice(bs[i], bs[i + 1]));
+  //   句読点で終わる1〜2字の文節(「来よ。」「物も、」「ねぇ。」)は、手前と合わせると1行に入らないとき、手前のかたまりの中のよい所まで折り目を前へずらす
+  //   (「全部そろえてから|来よ。」→「全部|そろえてから来よ。」・2026-12-08)。ずらした先の両側に字が2字以上残り、あとの側が1行に入るときだけ(手前に残った2字は、次の決まりで手前のかたまりとつなぐ)。
+  //   1行に入るひらがなの続きの中(「みんな|そろってる」)へはずらさない
+  for (let k = 1; k < out.length; k++) {
+    const c = out[k], v = out[k - 1];
+    if (letters(c) > 2 || !/^[ぁ-ゖァ-ヶ一-龯]/.test(c) || !/[、。！？!?…‥]$/.test(c) || !/[ぁ-ゖァ-ヶ一-龯]$/.test(v) || /\s/.test(v + c)) continue;
+    const x = out.slice(0, k - 1).join('').length, y = x + v.length + c.length;
+    if (visible(v + c) <= JA_WRAP_LINE) continue;
+    const strong = (q) => score(q, q, q) >= 150;
+    const shortRun = (q) => { const r = runOf(q); return !!r && visible(s.slice(r[0], r[1])) <= JA_WRAP_LINE; };
+    const edge = (q) => isHira(s[q - 1]) !== isHira(s[q]) && segEndAt.has(q) && /[ぁ-ゖ一-龯ァ-ヶ]/.test(s[q - 1]) && !/^[ぁぃぅぇぉっゃゅょゎー]/.test(s[q]) && !inKeepWord(q)
+      && !(/[一-龯々][きしちひみりっ]$/.test(s.slice(0, q)) && /^[一-龯]/.test(s[q]));
+    const cand = [];
+    for (let q = x + 1; q < x + v.length; q++) if (((runOf(q) && okInside(q) && !shortRun(q)) || edge(q)) && strong(q) && letters(s.slice(x, q)) >= 2 && letters(s.slice(q, x + v.length)) >= 2 && visible(s.slice(q, y)) <= JA_WRAP_LINE) cand.push(q);
+    const q = pick(x, y, cand);
+    if (q >= 0) out.splice(k - 1, 2, s.slice(x, q), s.slice(q, y));
+  }
   // 字が1〜2字だけで句読点で終わらないかたまり(「結局」「膝が」「別の」)は、狭い吹き出しでそれだけの行になりやすいので、
   //   あとのかたまりと合わせて1行に入るならつなぐ(句読点・かっこ・記号をまたぐと、ブラウザがそこで折るのでつながない)
   for (let k = 0; k + 1 < out.length; k++) {
@@ -44340,6 +44376,10 @@ const jaWrapPoints = (text) => {
     const inKao = (pos) => kao.some(([a, b]) => pos > a && pos < b);
     const keepWords = [];
     for (const w of JA_WORDS_KEEP) for (let i = s.indexOf(w); i >= 0; i = s.indexOf(w, i + 1)) keepWords.push([i, i + w.length]);
+    // 最後に折り目を外す日付・名前(JA_WRAP_NO_BREAK)の中も、はじめから折らない所として扱う。
+    //   外すだけだと、長いかたまりを分ける所に名前の中(「クリスマス|会をいたしませんか」)を選んだあと外され、
+    //   かたまりが1行に入らないまま残ってブラウザが「いたし／ませんか」と折っていた(2026-12-08 ja-wrap-lines-check)
+    for (const re of JA_WRAP_NO_BREAK) for (const m of s.matchAll(re)) keepWords.push([m.index, m.index + m[0].length]);
     const inKeepWord = (pos) => keepWords.some(([a, b]) => pos > a && pos < b);
     // 道具が空白と「(」を1つの区切りにすることがあるので、空白のすぐあとから顔文字が始まる所も「始まり」とみなす
     const kaoStart = (pos) => kao.some(([a]) => pos === a || (a > pos && /^\s+$/.test(s.slice(pos, a))));
@@ -44460,12 +44500,14 @@ const jaWrapPoints = (text) => {
       // 境目を含む部分(空白で区切った中)が7字を超えるときだけ分ける
       if (m && visible(m[1].split(/\s/).pop() + m[2].split(/\s/)[0]) > 7 && letters(m[1]) >= 2 && letters(m[2]) >= 2) chunks.splice(k, 1, m[1], m[2]);
     }
-    return jaWrapUnbreak(jaKeepKanaRuns(s, chunks, segs, { visible, letters, inKeepWord }));
+    return jaWrapUnbreak(jaKeepKanaRuns(s, chunks, segs, { visible, letters, inKeepWord, keepWordEnds: new Set(keepWords.map(([, b]) => b)) }));
   } catch { return s; }
 };
 // 丸ごと包むのは、吹き出しのいちばん狭い1行(本文104〜112pxで約10字)に入るものだけ(長いと字が吹き出しの外へ出る)。字の無い顔文字だけは14字まで
 const jaKeepWhole = (seg) => ([...seg].length <= JA_WRAP_LINE || (!/[ぁ-ゖァ-ヶ一-龯A-Za-z0-9]/.test(seg) && seg.length <= 14))
-  && (/[…‥～〜♡]/u.test(seg) || /[0-9０-９]・[0-9０-９]/.test(seg) /* 数の並び「2・4・6」。ブラウザは「・」のあとで折る */ || /\p{Extended_Pictographic}/u.test(seg) || /[」』？！?!][ぁ-ゖ笑ｗwW]/.test(seg) || /[。、][ぁぃぅぇぉっゃゅょ]/.test(seg)
+  && (/[…‥～〜♡]/u.test(seg) || /[0-9０-９]・[0-9０-９]/.test(seg) /* 数の並び「2・4・6」。ブラウザは「・」のあとで折る */
+    || /[A-Za-z0-9][.,:][ぁ-ゖァ-ヶ一-龯]/.test(seg) /* 英字の「.」のすぐあとのかな(「ver.があって」)。ブラウザは「.」のあとで折る(2026-12-08) */
+    || /[—―]{2}[ぁ-ゖァ-ヶ一-龯]/.test(seg) /* 「——もしも、」。ブラウザは「——」のあとで折る(2026-12-08) */ || /\p{Extended_Pictographic}/u.test(seg) || /[」』？！?!][ぁ-ゖ笑ｗwW]/.test(seg) || /[。、][ぁぃぅぇぉっゃゅょ]/.test(seg)
   || !/[ぁ-ゖァ-ヶ一-龯A-Za-z0-9]/.test(seg) || /[(（][^()（）]*[^ぁ-ゖァ-ヶ一-龯ーA-Za-z0-9０-９\s、。・！？!?()（）][^()（）]*[)）]/.test(seg));
 // かたまり1つを、折らない枠で包む所([字, true])とそのままの所([字, false])に分ける(jaWrap と検査 ja-wrap-lines-check.js が使う)。
 // 空白で分けてから部分ごとに決める(空白をまたいで包むと、「大丈夫！ いってらっしゃい〜」が1行のまま吹き出しからはみ出した。2026-10-24)。
@@ -44491,6 +44533,19 @@ const jaWrapPieces = (seg) => {
   }
   return out;
 };
+// 事件簿とクリスマスのお話の名前(JA_WRAP_NAME_KEEP)を、そのあとの助詞1字・句読点ごと切り出す([字, 名前か] の並び。jaWrap と検査 ja-wrap-lines-check.js が使う)。
+//   名前だけを包むと、すぐあとで折れて「シュプール／で、」と助詞が行の頭に来た(2026-12-08)
+const jaWrapNamePieces = (t) => {
+  if (!JA_WRAP_NAME_KEEP.test(t)) return [[t, false]];
+  const xs = t.split(JA_WRAP_NAME_SPLIT), out = [];
+  for (let j = 0; j < xs.length; j++) {
+    if (j % 2 === 0) { if (xs[j]) out.push([xs[j], false]); continue; }
+    const tail = ((xs[j + 1] || '').match(/^(?:[はがをにでとものへや](?![ぁ-ゖ]))?[、。！？!?」』）)]*/) || [''])[0];
+    if (tail) xs[j + 1] = xs[j + 1].slice(tail.length);
+    out.push([xs[j] + tail, true]);
+  }
+  return out;
+};
 const jaWrap = (text) => {
   // 文字でない物が来たときの守り(2026-10-27 MFバトルカードのトップの吹き出しに「[object Object]」が出た)。
   //   画面の部品(React の要素)はそのまま出す。{ text } の形なら text を使う。ほかは出さない
@@ -44505,8 +44560,12 @@ const jaWrap = (text) => {
   const keep = (t, k) => <span key={k} data-ja-keep style={{ whiteSpace: 'nowrap' }}>{t}</span>;
   // 空白で始まるかたまりの手前には印(<wbr>)を置かない。空白はもともと折れるうえ、「折らない枠」+<wbr>+「空白で始まる字」の並びで
   // Chromium が落ちた(行の長さをそろえる text-wrap: balance・pretty のとき。2026-10-24 台詞「本当に極限…！ (>人<;)」で見つけた)
-  // 事件簿とクリスマスのお話の名前(JA_WRAP_NAME_KEEP)は、長くても折らない枠で包む(「ペンション・／シュプール」ブラウザは「・」のあとで折る。2026-11-27 r1126-078)
-  const names = (t, k) => (JA_WRAP_NAME_KEEP.test(t) ? t.split(JA_WRAP_NAME_SPLIT).map((x, j) => (j % 2 === 1 ? keep(x, `${k}n${j}`) : x)) : t);
+  // 事件簿とクリスマスのお話の名前(JA_WRAP_NAME_KEEP)は、ひとかたまりの箱で包む(「ペンション・／シュプール」ブラウザは「・」のあとで折る。2026-11-27 r1126-078)。
+  //   箱は行の幅より広くならず(inline-block・max-width。目に見えない1px未満のはみ出しで名前を割らないよう1pxだけゆとり)、名前が1行に入らない狭い吹き出しのときだけ箱の中の「・」のあとで折れる
+  //   (ずっと折らない枠だと、狭い吹き出しで名前が枠の外へはみ出した。2026-12-08)
+  const names = (t, k) => (JA_WRAP_NAME_KEEP.test(t) ? jaWrapNamePieces(t).map(([x, isName], j) => (isName
+    ? <span key={`${k}n${j}`} data-ja-keep style={{ display: 'inline-block', width: 'max-content', maxWidth: 'calc(100% + 1px)' }}>{x.split(/(?<=・)/).map((y, q) => <React.Fragment key={q}>{q > 0 && <wbr/>}<span style={{ whiteSpace: 'nowrap' }}>{y}</span></React.Fragment>)}</span>
+    : x)) : t);
   return s.split('\u200B').map((seg, i) => <React.Fragment key={i}>{i > 0 && !/^\s/.test(seg) && <wbr/>}{jaWrapPieces(seg).map(([t, kp], k) => (kp ? keep(t, k) : names(t, k)))}</React.Fragment>);
 };
 // 太字(<b>)などが混ざった文用。文字の部分だけを jaWrap に通す(2026-10-26 マスモン設定「金色のノー／ツに」)。JA_WRAP_STYLE と一緒に使う
@@ -68093,10 +68152,11 @@ function RhythmMultiScreenBody({ profile, songs, difficultiesOf, difficultyList,
                 <div className="landscape:hidden">{buddyCallButton()}</div>
                 {/* 招待の部屋は、開いたままほかの画面へ出られる(2026-10-29 社長・案A)。相手が来たら上の帯(RhythmMultiAwayBar)で知らせる */}
                 {/* 横・🔄横では、出る2つを横に並べて右の欄に収める(2026-11-07 ミハリ B1「開いたときは画面の外で、なでられると分からない」) */}
-                <div data-rhythm-multi-exit-row className="space-y-2 landscape:grid landscape:grid-cols-2 landscape:gap-2 landscape:space-y-0">
+                {/* 出る段は欄の下に貼り付ける(2026-12-08)。呼ぶ・ランキングなどのボタンが増えて、縦でも横でも「ルームを出る」が欄の下へ押し出され、なでないと見えなかった */}
+                <div data-rhythm-multi-exit-row className="sticky bottom-0 z-10 -mb-2 grid grid-cols-2 gap-2 border-t border-white/10 bg-slate-950 pb-2 pt-2 shadow-[0_-10px_14px_rgba(2,6,23,.92)]">
                 {view && rankingWideButton('w-full')}
-                {view && !publicRoom && !view.full && onStepAway && <button data-rhythm-multi-step-away type="button" className="mhg-plate thin wide landscape:order-first landscape:col-span-2" style={JA_WRAP_STYLE} onClick={onStepAway}>{jaWrap('部屋はそのままで、ほかの画面へ')}</button>}
-                <button data-rhythm-multi-leave type="button" className={`mhg-plate thin wide ${!view ? 'landscape:col-span-2' : ''}`} onClick={leaveRoomAfterTap}>ルームを出る</button>
+                {view && !publicRoom && !view.full && onStepAway && <button data-rhythm-multi-step-away type="button" className="mhg-plate thin wide order-first col-span-2" style={JA_WRAP_STYLE} onClick={onStepAway}>{jaWrap('部屋はそのままで、ほかの画面へ')}</button>}
+                <button data-rhythm-multi-leave type="button" className={`mhg-plate thin wide ${!view || !rankingSupport ? 'col-span-2' : ''}`} onClick={leaveRoomAfterTap}>ルームを出る</button>
                 </div>
                 {message && <p className="text-[12px] font-black text-rose-300">{message}</p>}
               </div>
@@ -83787,6 +83847,8 @@ const xmasNovelSegments = (s) => {
 //   漢字・カタカナ・閉じかっこのすぐあとの助詞の手前(「暖炉の前|の」「スピーカー|から、」「(カノン)|と、」。助詞は前の言葉と同じ文節・r1126-077 の点検)
 const xmasNovelBadBreak = (s, b, segAt) => {
   if (segAt && segAt.size && !segAt.has(b)) return true;
+  // 小さい字・長音で始まる行(「ドラ|っちー」。道具が切れ目にしても、行の頭には置かない・2026-12-08)
+  if (/^[ぁぃぅぇぉっゃゅょゎァィゥェォッャュョヮヵヶー]/.test(s.slice(b))) return true;
   if (xmasNovelIsKana(s, b - 1) && xmasNovelIsKana(s, b) && !xmasNovelGramBreak(s, b)) return true;
   const w = segAt && segAt.get(b);
   return /[一-龯々ァ-ヶー」』）)A-Za-z0-9０-９]$/.test(s.slice(0, b)) && !!w && /^(?:の|は|が|を|に|へ|と|で|も|や|から|まで|より)$/.test(w);
@@ -83841,11 +83903,12 @@ const xmasNovelWrapPlan = (text, max = XMAS_NOVEL_KEEP_MAX) => {
       const lo = sorted[k - 1], hi = sorted[k];
       if (len(lo, hi) <= max || /^\s+$/.test(s.slice(lo, hi))) continue;
       // 分ける所は、句読点のあと・文の組み立ての切れ目(lastGood)を先に選ぶ。無ければ言葉の切れ目(lastOk)
-      let start = lo, lastOk = -1, lastGood = -1;
-      const pick = () => (lastGood > start ? lastGood : lastOk);
+      //   かっこの中で分けるとき(2回目)は、かっこの中の句読点のあと(「『夜になったら、|ちゃんと話します』って」)を先に選ぶ(「ここ|にいる」にしない・2026-12-08)
+      let start = lo, lastOk = -1, lastGood = -1, lastPunct = -1;
+      const pick = () => (inSpanOk && lastPunct > start ? lastPunct : lastGood > start ? lastGood : lastOk);
       for (let q = lo + 1; q < hi; q++) {
         if (len(start, q) > max) { const c = pick(); if (c > start) { br.add(c); start = c; } else break; }
-        if (okAt(q, inSpanOk)) { lastOk = q; if (/[、。！？!?」』）)]$/.test(s.slice(0, q)) || xmasNovelGramBreak(s, q)) lastGood = q; }
+        if (okAt(q, inSpanOk)) { lastOk = q; if (/[、。！？!?」』）)]$/.test(s.slice(0, q)) || xmasNovelGramBreak(s, q)) lastGood = q; if (/[、。！？!?]$/.test(s.slice(0, q))) lastPunct = q; }
       }
       // 最後の字で初めて枠を超えるとき(「「0時の鐘、なんだか早かったっちー」。」)も分ける
       if (len(start, hi) > max) { const c = pick(); if (c > start) br.add(c); }
@@ -94594,10 +94657,17 @@ function AssistantLifeHouse({ metIds, onReplay, peerItems = null, onUseItem = nu
   React.useEffect(() => { if ((giftOpen || give) && typeof assistantLifeItemIntroArm === 'function') assistantLifeItemIntroArm(); }, [giftOpen, !!give]);
   React.useEffect(() => {
     if (!note || typeof document === 'undefined') return undefined;
-    const off = (ev) => { const el = ev && ev.target; if (el && el.closest && el.closest('[data-assistant-life-tier-help]')) return; setNote(''); };
-    const timer = setTimeout(() => setNote(''), 8000);
-    const arm = setTimeout(() => document.addEventListener('pointerdown', off, true), 0);
-    return () => { clearTimeout(timer); clearTimeout(arm); document.removeEventListener('pointerdown', off, true); };
+    // 2026-12-08 夜の全検査: 声をかける・贈ると、一言と同時に掛け合い(場面)が始まる。その台詞を送るタップ・場面を閉じるタップで一言が消え、
+    //   家具や道具を贈った量(「💗 仲良し度 +40」など)を読む前に消えていた。掛け合い・場面・段が上がった画面の中のタップでは消さず、
+    //   8秒も、それらが閉じてから数える
+    const busySel = '[data-assistant-peer-talk], [data-assistant-life-scene], [data-growth-fx-sheet]';
+    const off = (ev) => { const el = ev && ev.target; if (el && el.closest && el.closest(`[data-assistant-life-tier-help], ${busySel}`)) return; setNote(''); };
+    let idle = 0;
+    const timer = setInterval(() => { if (document.querySelector(busySel)) { idle = 0; return; } idle += 500; if (idle >= 8000) setNote(''); }, 500);
+    //   押し始め(pointerdown)で消すと、一言の高さぶん画面が上へずれてから指が離れ、押した部屋ではない所を押したことになった。
+    //   指を離したとき(pointerup)に消す(押した物はずれる前に決まっているので、そのまま効く)
+    const arm = setTimeout(() => document.addEventListener('pointerup', off, true), 0);
+    return () => { clearInterval(timer); clearTimeout(arm); document.removeEventListener('pointerup', off, true); };
   }, [note]);
   React.useEffect(() => { if (st.focus) { setRoomId(st.focus); ASSISTANT_LIFE_STORE.set({ focus: null }); } }, [st.focus]);
   // 地図のその場所の窓を開く(assistantLifeOpenMapAt。「いま行くと得」のモンヒロバトルの行など・2026-11-12 社長「タップ押しても何も起きない」)
@@ -95577,10 +95647,22 @@ function AssistantLifeFriendGraph({ ids, st, hot = null, onPair }) {
     const a = ids[i], b = ids[j]; const lv = assistantPeerLevel(st, a, b);
     if (lv >= 3) lines.push({ a, b, lv, hot: !!(hot && hot.includes(a) && hot.includes(b)) });
   }
+  // 図が低いとき(幅320の縦など・高さ240px未満)は、となりの顔と名前の箱が重なった(2026-12-08 夜の全検査)。顔と名前を少し小さくする
+  const gRef = React.useRef(null);
+  const [small, setSmall] = React.useState(false);
+  React.useLayoutEffect(() => {
+    const el = gRef.current; if (!el) return undefined;
+    const measure = () => { const h = el.getBoundingClientRect().height; if (h > 0) setSmall(h < 240); };
+    measure();
+    const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(measure) : null;
+    if (ro) ro.observe(el);
+    return () => { if (ro) ro.disconnect(); };
+  }, []);
+  const fz = small ? 24 : 34;
   return (
     <div style={{ width: '100%', height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', borderRadius: 14, background: 'radial-gradient(circle at 50% 45%,#2b2552,#151130)', overflow: 'hidden' }}>
     {/* 輪が横に伸びて顔が離れすぎないよう、図は 横:縦 = 1.4:1 までに収める(PC・横の広い枠) */}
-    <div data-assistant-life-friend-graph style={{ position: 'relative', height: '100%', maxHeight: 420, aspectRatio: '1.4 / 1', maxWidth: '100%' }}>
+    <div ref={gRef} data-assistant-life-friend-graph data-assistant-life-friend-graph-small={small ? '1' : undefined} style={{ position: 'relative', height: '100%', maxHeight: 420, aspectRatio: '1.4 / 1', maxWidth: '100%' }}>
       <svg viewBox="0 0 100 100" preserveAspectRatio="none" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%' }}>
         {lines.map(l => { const [x1, y1] = pos[l.a], [x2, y2] = pos[l.b]; return (
           <g key={`${l.a}-${l.b}`} data-assistant-life-friend-line={assistantLifePairKey(l.a, l.b)} style={{ cursor: 'pointer' }} onClick={() => onPair && onPair([l.a, l.b])}>
@@ -95590,10 +95672,10 @@ function AssistantLifeFriendGraph({ ids, st, hot = null, onPair }) {
       </svg>
       {ids.map(id => { const on = !!(hot && hot.includes(id)); return (
         <div key={id} aria-hidden="true" style={{ position: 'absolute', left: `${pos[id][0]}%`, top: `${pos[id][1]}%`, transform: 'translate(-50%,-50%)', display: 'flex', flexDirection: 'column', alignItems: 'center', pointerEvents: 'none' }}>
-          <div style={{ width: 34, height: 34, borderRadius: '50%', overflow: 'hidden', border: `2px solid ${on ? '#fde047' : '#fff'}`, boxShadow: on ? '0 0 0 3px #fde04766' : 'none', background: '#312e5a' }}>
-            {typeof AssistantFace === 'function' && assistantById(id) ? <AssistantFace who={assistantById(id)} size={30} /> : null}
+          <div style={{ width: fz, height: fz, borderRadius: '50%', overflow: 'hidden', border: `2px solid ${on ? '#fde047' : '#fff'}`, boxShadow: on ? '0 0 0 3px #fde04766' : 'none', background: '#312e5a' }}>
+            {typeof AssistantFace === 'function' && assistantById(id) ? <AssistantFace who={assistantById(id)} size={fz - 4} /> : null}
           </div>
-          <b className="alu-nw" style={{ fontSize: 11, color: '#fff', background: '#151130e6', borderRadius: 999, padding: '0 6px', marginTop: 1 }}>{assistantLifeName(id)}</b>
+          <b className="alu-nw" style={{ fontSize: small ? 10 : 11, lineHeight: small ? '13px' : undefined, color: '#fff', background: '#151130e6', borderRadius: 999, padding: small ? '0 4px' : '0 6px', marginTop: 1 }}>{assistantLifeName(id)}</b>
         </div>); })}
     </div>
     </div>);
@@ -116433,7 +116515,8 @@ const assistantLifeFriendDecorateRooms = (rooms) => {
   }
   return rooms;
 };
-// HOME: 施設「ライフ」のボタンの左上に「🏘 n」(ボタンの角の外側に半分出す。右上は助手の顔バッジの場所・2026-11-17 ホーム一新)。
+// HOME: 施設「ライフ」のボタンの左上に「🏘 n」(ボタンの角の外側に半分出す。右上は助手の顔バッジの場所・2026-11-17 ホーム一新。
+//   顔の点に重なるときは絵の右上・左上へ逃がす・2026-12-08)。
 //   新しい置き手紙・来ている助手が増えたら、ボタンのすぐ上に1行の帯を3秒(HOME だけ。演奏中・バトル中などには出さない。
 //   画面の上に出すと助手の吹き出しの名前に重なった・2026-11-08 ミハリ)
 function AssistantLifeFriendHomeBadge({ rect, dockTop }) {
@@ -116458,9 +116541,35 @@ function AssistantLifeFriendHomeBadge({ rect, dockTop }) {
   }, [n]);
   // 来ている最中の印(迎えるまで出す・56-assistant-life-friend-bond の印が真のときだけ)
   const here = typeof albEnabled === 'function' && albEnabled() && s.loaded && s.mode && s.mode !== 'off' ? (s.st.came || []).find(c => c && !c.seen) : null;
+  // 印の置き場所: 2026-11-17 はボタンの左上(右上は顔バッジ)。いまは顔の点を絵の左右の空いたほうへ出すので(56-assistant-life-house.jsx)、
+  //   左上だと顔の点・となりのボタンに重なることがあった(2026-12-08 夜の全検査)。ボタンの左上 → 絵の右上・左上(上へ出す量 8・4・0px)の順に、
+  //   顔の点・ほかのボタン・画面の端に重ならない所を測って選ぶ(顔の点は 0.7秒ごとに測り直すので、こちらも合わせて測り直す)
+  const badgeRef = React.useRef(null);
+  const [badgeAt, setBadgeAt] = React.useState(null);
+  React.useLayoutEffect(() => {
+    if (!(n > 0) || !rect || typeof document === 'undefined') return undefined;
+    const place = () => {
+      const el = badgeRef.current; if (!el) return;
+      const bw = el.offsetWidth || 30, bh = el.offsetHeight || 16, W = window.innerWidth, H = window.innerHeight, pic = rect.p;
+      const cands = [{ left: rect.x - 6, top: rect.y - 8 }];
+      // 上の段の札との間は 6px ほどしかないので、角から上へ出す量は 8 → 4 → 0px の順に試す
+      if (pic) for (const dy of [8, 4, 0]) cands.push({ left: pic.right - bw + 6, top: pic.top - dy }, { left: pic.left - 6, top: pic.top - dy });
+      const lifeBtn = document.querySelector('[data-home-fac="life"]');
+      const obs = [...document.querySelectorAll('[data-assistant-life-home-faces], [data-home-fac]:not([data-home-fac="life"]), [data-home-monhero-success], .mh-home-dock-card, .mh-home-side-btn, .mh-home-event-banner, .mh-home-tour-banner')]
+        .filter(o => o.offsetParent !== null || o.getAttribute('data-assistant-life-home-faces') != null).filter(o => !(lifeBtn && (o.contains(lifeBtn) || lifeBtn.contains(o)))).map(o => o.getBoundingClientRect()).filter(r => r.width > 0);
+      const hit = (a, b) => Math.min(a.right, b.right) - Math.max(a.left, b.left) > 1 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 1;
+      const ok = (c) => { const r = { left: c.left, top: c.top, right: c.left + bw, bottom: c.top + bh }; return r.left >= 0 && r.top >= 0 && r.right <= W && r.bottom <= H && !obs.some(o => hit(r, o)); };
+      const c = cands.find(ok) || cands[0];
+      const next = { left: Math.max(2, Math.min(W - bw - 2, c.left)), top: Math.max(2, c.top) };
+      setBadgeAt(prev => (prev && prev.left === next.left && prev.top === next.top ? prev : next));
+    };
+    place();
+    const id = setInterval(place, 700);
+    return () => clearInterval(id);
+  }, [n > 0, rect && rect.x, rect && rect.y, rect && rect.p && rect.p.left, rect && rect.p && rect.p.top]);
   if (!n && !toast && !here) return null;
   return (<>
-    {n > 0 && rect && <span className="pointer-events-none fixed rounded-full border border-white/70 bg-sky-300 px-1 text-[9.5px] font-black leading-[15px] text-slate-950 shadow" data-alf-badge style={{ zIndex: 41, left: Math.max(2, rect.x - 6), top: rect.y - 8 }}>🏘 {n}</span>}
+    {n > 0 && rect && <span ref={badgeRef} className="pointer-events-none fixed rounded-full border border-white/70 bg-sky-300 px-1 text-[9.5px] font-black leading-[15px] text-slate-950 shadow" data-alf-badge style={{ zIndex: 41, left: badgeAt ? badgeAt.left : Math.max(2, rect.x - 6), top: badgeAt ? badgeAt.top : rect.y - 8 }}>🏘 {n}</span>}
     {toast && rect && <div className="pointer-events-none fixed whitespace-nowrap rounded-full border border-sky-200/60 bg-slate-950/90 px-2.5 text-[11px] font-black leading-[20px] text-sky-50 shadow-lg" data-alf-toast
       style={{ zIndex: 60, top: Math.max(4, topBase - 28), ...(rect.right ? { right: Math.max(4, (typeof window !== 'undefined' ? window.innerWidth : 390) - rect.x - rect.w) } : { left: Math.max(4, rect.x) }) }}>{toast}</div>}
     {!toast && here && rect && <div className="pointer-events-none fixed whitespace-nowrap rounded-full border border-amber-300/80 bg-amber-100 px-2.5 text-[11px] font-black leading-[20px] text-amber-950 shadow-lg" data-alb-here
@@ -127105,7 +127214,7 @@ const monsucLendClaim = async () => {
 // 観戦の画面(ambwFramesOf・AmbwPanel)は m.log をそのまま読める。保存は「種+手の列(choices)」だけで足りる(replay で同じ所まで進む)。
 // 公開の印 monheroSuccess(偽)の後ろで使う。この部品は単独では画面に出ない。
 const MSX_MANUAL_DIST = ['零', '近', '中', '遠'];
-const MSA_TN_CSS = `.msa-tn{display:block;white-space:normal;word-break:keep-all;overflow-wrap:normal;line-height:1.15;min-width:0}.msa-tn-s{white-space:nowrap}.msa-tn-brk .msa-tn-s{white-space:normal;overflow-wrap:anywhere}`;
+const MSA_TN_CSS = `.msa-tn{display:block;white-space:normal;word-break:keep-all;overflow-wrap:normal;line-height:1.15;min-width:0}.msa-tn-s{white-space:nowrap}.msa-tn-brk .msa-tn-s{white-space:normal;overflow-wrap:anywhere}.msa-tn-tight>.msa-tn-s:first-child{font-size:.78em}`;
 const MSX_MANUAL_CSS = `
 .msxm{background:#1e1a36;border:1px solid #f472b6aa;border-radius:14px;padding:6px 8px;margin-top:4px;color:#fff;font-weight:700}
 .msxm-top{display:flex;align-items:center;gap:8px;font-size:12px;color:#f9a8d4}
@@ -127189,11 +127298,17 @@ const msaFitTechNames = () => {
     }
     document.querySelectorAll('[data-msa-tn]').forEach((el) => {
       el.style.fontSize = '';
-      el.classList.remove('msa-tn-brk');
+      el.style.letterSpacing = '';
+      el.classList.remove('msa-tn-brk', 'msa-tn-tight');
       // 4列の札(1行で見せる。2026-11-20 再点検 バ-25)は 8.5px まで縮め、折らない
       const one = !!(el.closest && el.closest('.msa-dc:not(.a)'));
       let fs = parseFloat(getComputedStyle(el).fontSize) || 12, n = 0;
       while (el.scrollWidth > el.clientWidth + 0.5 && fs > (one ? 8.5 : 10) && n++ < 16) { fs -= 0.5; el.style.fontSize = `${fs}px`; }
+      // 4列の札で、いちばん小さい字でもまだ入らない長い名前(幅390の「🏋️デュアルスラップ」・2026-12-08)は、アイコンを少し小さくし、字の間を少しずつ詰める(折らない・切らない)
+      if (one && el.scrollWidth > el.clientWidth + 0.5) {
+        el.classList.add('msa-tn-tight');
+        for (let ls = 0.02; el.scrollWidth > el.clientWidth + 0.5 && ls <= 0.121; ls += 0.02) el.style.letterSpacing = `-${ls.toFixed(2)}em`;
+      }
       // 最低の大きさでも1つの言葉が入りきらないときは、切って隠さず、その言葉の中で折って全文見せる
       if (!one && el.scrollWidth > el.clientWidth + 0.5) el.classList.add('msa-tn-brk');
     });

@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: e08d5f6de6c2a086
+// source-sha256: 84b118de043bec15
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -43922,10 +43922,10 @@ const RhythmSongSelect = ({
       song: entry,
       clip: true
     }))), React.createElement("span", {
-      className: `flex items-center gap-1${spot('achievement')}`
+      className: `flex items-center gap-1 [@container(max-width:220px)]:gap-0.5${spot('achievement')}`
     }, React.createElement("span", {
       "data-rhythm-song-row-level-tone": rowDifficultyId(entry) || '',
-      className: `mr-1 inline-flex shrink-0 items-baseline gap-0.5 rounded-md ${(rhythmDifficultyTone(rowDifficultyId(entry)) || rhythmDifficultyTone('EXPERT')).solid || 'bg-rose-600'} px-1.5 py-0.5 leading-none`
+      className: `mr-1 inline-flex shrink-0 items-baseline gap-0.5 rounded-md [@container(max-width:220px)]:mr-0 [@container(max-width:220px)]:px-1 ${(rhythmDifficultyTone(rowDifficultyId(entry)) || rhythmDifficultyTone('EXPERT')).solid || 'bg-rose-600'} px-1.5 py-0.5 leading-none`
     }, React.createElement("small", {
       className: "text-[10px] font-black text-white/80"
     }, "Lv."), React.createElement("b", _extends({}, main ? {
@@ -43953,7 +43953,7 @@ const RhythmSongSelect = ({
       return React.createElement("small", _extends({}, main ? {
         'data-rhythm-song-row-rank': played ? rank : ''
       } : {}, {
-        className: "ml-1 flex min-w-0 items-baseline gap-1 text-[10px] font-bold text-slate-400"
+        className: "ml-1 flex min-w-0 items-baseline gap-1 text-[10px] font-bold text-slate-400 [@container(max-width:220px)]:ml-0.5 [@container(max-width:220px)]:gap-0.5"
       }), rowId && React.createElement("span", {
         className: `shrink-0 font-black [@container(max-width:350px)]:hidden ${rhythmDifficultyTextColor(rowId)}`
       }, rowId), (() => {
@@ -73052,7 +73052,8 @@ const JA_KANA_RUN = /[ぁ-ゖゝゞ][ぁ-ゖゝゞー]*/g;
 const jaKeepKanaRuns = (s, chunks, segs, {
   visible,
   letters,
-  inKeepWord
+  inKeepWord,
+  keepWordEnds = new Set()
 }) => {
   const breaks = new Set();
   let at = 0;
@@ -73080,7 +73081,7 @@ const jaKeepKanaRuns = (s, chunks, segs, {
     const prev = segEndAt.get(p) || '',
       next = segStartAt.get(p) || '';
     let sc;
-    if (!isHira(s[p - 1]) && isHira(s[p])) sc = /^[はがをにもへとでのや][ぁ-ゖ]/.test(s.slice(p)) ? 30 : 180;else if (isHira(s[p - 1]) && !isHira(s[p])) sc = /(?:^|[^ぁ-ゖ])[おご]$/.test(s.slice(0, p)) ? -100 : 180;else if (afterTeDe(p)) sc = 300;else if (/^[おご]/.test(s[p]) && /[ぁ-ゖ一-龯]/.test(s[p + 1] || '') && segStartAt.has(p)) sc = 280;else if (/[一-龯々]/.test(s[p - 2] || '') && /^[ぁ-ゖ]$/.test(s[p - 1]) && !/[はがをにもへとでのや]/.test(s[p - 1])) sc = /[きしちひみりっ]/.test(s[p - 1]) || /^[いくけかさきっ]/.test(s[p]) ? -100 : 100;else if (/(?:から|まで|けど|ので|のに|ても|でも|には|では|とは|って|たら|だら|れば|ながら|けれど)$/.test(prev) && !(/[てで]$/.test(prev) && /^[るた]/.test(s[p]))) sc = 260;else if (/^[はがをにもとへやの]$/.test(next)) sc = 120;else if (/^[はがをにでとものへや]$/.test(prev)) sc = /[一-龯々ァ-ヶA-Za-z0-9]/.test(s[p - 2] || '') && prev !== 'は' ? 150 : 40;else if (/[たいるうだくすつむぶぐぬ]$/.test(s.slice(0, p)) && /^[んのよねわかさぞでじ]/.test(s[p])) sc = 110;else sc = prev.length === 1 || next.length === 1 ? 20 : 60;
+    if (!isHira(s[p - 1]) && isHira(s[p])) sc = /^[はがをにもへとでのや][ぁ-ゖ]/.test(s.slice(p)) ? 30 : 180;else if (isHira(s[p - 1]) && !isHira(s[p])) sc = /(?:^|[^ぁ-ゖ])[おご]$/.test(s.slice(0, p)) ? -100 : 180;else if (afterTeDe(p)) sc = 300;else if (/^[おご]/.test(s[p]) && /[ぁ-ゖ一-龯]/.test(s[p + 1] || '') && segStartAt.has(p)) sc = 280;else if (/[一-龯々]/.test(s[p - 2] || '') && /^[ぁ-ゖ]$/.test(s[p - 1]) && !/[はがをにもへとでのや]/.test(s[p - 1])) sc = /[きしちひみりっ]/.test(s[p - 1]) || /^[いくけかさきっ]/.test(s[p]) ? -100 : 100;else if (/(?:から|まで|けど|ので|のに|ても|でも|には|では|とは|って|たら|だら|れば|ながら|けれど)$/.test(prev) && !(/[てで]$/.test(prev) && /^[るた]/.test(s[p]))) sc = 260;else if (/^[はがをにもとへやの]$/.test(next) || /^[はがをにもとへやの][一-龯]/.test(next)) sc = 120;else if (/^[はがをにでとものへや]$/.test(prev)) sc = (/[一-龯々ァ-ヶA-Za-z0-9]/.test(s[p - 2] || '') || keepWordEnds.has(p - 1)) && prev !== 'は' ? 150 : 40;else if (/[たいるうだくすつむぶぐぬ]$/.test(s.slice(0, p)) && /^[んのよねわかさぞでじ]/.test(s[p])) sc = 110;else sc = prev.length === 1 || next.length === 1 ? 20 : 60;
     return sc - Math.abs(visible(s.slice(a, p)) - visible(s.slice(p, b)));
   };
   const pick = (a, b, cand) => {
@@ -73131,8 +73132,19 @@ const jaKeepKanaRuns = (s, chunks, segs, {
         if (/[「『（(【〔〈《\s]/.test(s[p - 1] || '') || /\s/.test(s[p] || '')) continue;
         cand.push(p);
       }
-      for (let q = x + 1; q < y; q++) if (runOf(q) && okInside(q)) cand.push(q);
-      const p = pick(x, y, cand);
+      const inner = [];
+      for (let q = x + 1; q < y; q++) if (runOf(q) && okInside(q)) inner.push(q);
+      const gramOk = q => {
+        const b = s.slice(0, q),
+          n = s[q];
+        return /て$/.test(b) && /^[^るたはぁぃぅぇぉっゃゅょー]/.test(n) && !/^も(?:[いうよ、。！？!?…]|$)/.test(s.slice(q, q + 2)) || /[A-Za-z0-9０-９ァ-ヶー」』）)][はがをにもへとでの]$/.test(b) || /[一-龯々][がをにもへとでの]$/.test(b) || /^[はがをにもへのとや]/.test(n) && /[ぁ-ゖー]{2}$/.test(b) && !/[はがをにもへ]$/.test(b) || /で$/.test(b) && /^[^すしきもはるぁぃぅぇぉっゃゅょー]/.test(n) || /(?:から|まで|けど|ので|のに|ても|でも|には|では|とは|って|たら|れば|ながら|けれど|より|だけ|ほど|など)$/.test(b) || /^[おご]/.test(n) && /[ぁ-ゖ一-龯]/.test(s[q + 1] || '');
+      };
+      const fits = q => {
+        const r = runOf(q);
+        return visible(s.slice(r[0], r[1])) <= JA_WRAP_LINE && !gramOk(q) && /[ァ-ヶーA-Za-z0-9０-９]/.test(s[r[0] - 1] || '');
+      };
+      const p0 = pick(x, y, [...cand, ...inner.filter(q => !fits(q))]);
+      const p = p0 >= 0 ? p0 : pick(x, y, [...cand, ...inner]);
       if (p >= 0) {
         breaks.add(p);
         added = true;
@@ -73143,6 +73155,24 @@ const jaKeepKanaRuns = (s, chunks, segs, {
   const bs = sorted();
   const out = [];
   for (let i = 0; i + 1 < bs.length; i++) out.push(s.slice(bs[i], bs[i + 1]));
+  for (let k = 1; k < out.length; k++) {
+    const c = out[k],
+      v = out[k - 1];
+    if (letters(c) > 2 || !/^[ぁ-ゖァ-ヶ一-龯]/.test(c) || !/[、。！？!?…‥]$/.test(c) || !/[ぁ-ゖァ-ヶ一-龯]$/.test(v) || /\s/.test(v + c)) continue;
+    const x = out.slice(0, k - 1).join('').length,
+      y = x + v.length + c.length;
+    if (visible(v + c) <= JA_WRAP_LINE) continue;
+    const strong = q => score(q, q, q) >= 150;
+    const shortRun = q => {
+      const r = runOf(q);
+      return !!r && visible(s.slice(r[0], r[1])) <= JA_WRAP_LINE;
+    };
+    const edge = q => isHira(s[q - 1]) !== isHira(s[q]) && segEndAt.has(q) && /[ぁ-ゖ一-龯ァ-ヶ]/.test(s[q - 1]) && !/^[ぁぃぅぇぉっゃゅょゎー]/.test(s[q]) && !inKeepWord(q) && !(/[一-龯々][きしちひみりっ]$/.test(s.slice(0, q)) && /^[一-龯]/.test(s[q]));
+    const cand = [];
+    for (let q = x + 1; q < x + v.length; q++) if ((runOf(q) && okInside(q) && !shortRun(q) || edge(q)) && strong(q) && letters(s.slice(x, q)) >= 2 && letters(s.slice(q, x + v.length)) >= 2 && visible(s.slice(q, y)) <= JA_WRAP_LINE) cand.push(q);
+    const q = pick(x, y, cand);
+    if (q >= 0) out.splice(k - 1, 2, s.slice(x, q), s.slice(q, y));
+  }
   for (let k = 0; k + 1 < out.length; k++) {
     const c = out[k],
       n = out[k + 1];
@@ -73213,6 +73243,7 @@ const jaWrapPoints = text => {
     const inKao = pos => kao.some(([a, b]) => pos > a && pos < b);
     const keepWords = [];
     for (const w of JA_WORDS_KEEP) for (let i = s.indexOf(w); i >= 0; i = s.indexOf(w, i + 1)) keepWords.push([i, i + w.length]);
+    for (const re of JA_WRAP_NO_BREAK) for (const m of s.matchAll(re)) keepWords.push([m.index, m.index + m[0].length]);
     const inKeepWord = pos => keepWords.some(([a, b]) => pos > a && pos < b);
     const kaoStart = pos => kao.some(([a]) => pos === a || a > pos && /^\s+$/.test(s.slice(pos, a)));
     const segs = [];
@@ -73322,13 +73353,14 @@ const jaWrapPoints = text => {
     return jaWrapUnbreak(jaKeepKanaRuns(s, chunks, segs, {
       visible,
       letters,
-      inKeepWord
+      inKeepWord,
+      keepWordEnds: new Set(keepWords.map(([, b]) => b))
     }));
   } catch {
     return s;
   }
 };
-const jaKeepWhole = seg => ([...seg].length <= JA_WRAP_LINE || !/[ぁ-ゖァ-ヶ一-龯A-Za-z0-9]/.test(seg) && seg.length <= 14) && (/[…‥～〜♡]/u.test(seg) || /[0-9０-９]・[0-9０-９]/.test(seg) || /\p{Extended_Pictographic}/u.test(seg) || /[」』？！?!][ぁ-ゖ笑ｗwW]/.test(seg) || /[。、][ぁぃぅぇぉっゃゅょ]/.test(seg) || !/[ぁ-ゖァ-ヶ一-龯A-Za-z0-9]/.test(seg) || /[(（][^()（）]*[^ぁ-ゖァ-ヶ一-龯ーA-Za-z0-9０-９\s、。・！？!?()（）][^()（）]*[)）]/.test(seg));
+const jaKeepWhole = seg => ([...seg].length <= JA_WRAP_LINE || !/[ぁ-ゖァ-ヶ一-龯A-Za-z0-9]/.test(seg) && seg.length <= 14) && (/[…‥～〜♡]/u.test(seg) || /[0-9０-９]・[0-9０-９]/.test(seg) || /[A-Za-z0-9][.,:][ぁ-ゖァ-ヶ一-龯]/.test(seg) || /[—―]{2}[ぁ-ゖァ-ヶ一-龯]/.test(seg) || /\p{Extended_Pictographic}/u.test(seg) || /[」』？！?!][ぁ-ゖ笑ｗwW]/.test(seg) || /[。、][ぁぃぅぇぉっゃゅょ]/.test(seg) || !/[ぁ-ゖァ-ヶ一-龯A-Za-z0-9]/.test(seg) || /[(（][^()（）]*[^ぁ-ゖァ-ヶ一-龯ーA-Za-z0-9０-９\s、。・！？!?()（）][^()（）]*[)）]/.test(seg));
 const JA_WRAP_TIGHT = /([「『][^「」『』\s]{1,8}[」』][ぁ-ゖ]{0,6}[！？!?、。…‥]*|(?:[ァ-ヶー]+|.)[」』？！?!][ぁ-ゖ笑ｗwW]{1,6}[！？!?、。…‥]*|.[。、][ぁぃぅぇぉっゃゅょ][ぁ-ゖ]{0,5}[！？!?、。…‥]*|[^\s…‥]{1,6}[…‥]+[。、！？!?]*(?:\p{Extended_Pictographic}|[♪♡✨])*\uFE0F?|[^\s]{1,3}[！？!?…]*(?:\p{Extended_Pictographic}|[♪♡✨])+\uFE0F?)/u;
 const jaWrapPieces = seg => {
   const out = [];
@@ -73346,6 +73378,21 @@ const jaWrapPieces = seg => {
   }
   return out;
 };
+const jaWrapNamePieces = t => {
+  if (!JA_WRAP_NAME_KEEP.test(t)) return [[t, false]];
+  const xs = t.split(JA_WRAP_NAME_SPLIT),
+    out = [];
+  for (let j = 0; j < xs.length; j++) {
+    if (j % 2 === 0) {
+      if (xs[j]) out.push([xs[j], false]);
+      continue;
+    }
+    const tail = ((xs[j + 1] || '').match(/^(?:[はがをにでとものへや](?![ぁ-ゖ]))?[、。！？!?」』）)]*/) || [''])[0];
+    if (tail) xs[j + 1] = xs[j + 1].slice(tail.length);
+    out.push([xs[j] + tail, true]);
+  }
+  return out;
+};
 const jaWrap = text => {
   if (text && typeof text === 'object') {
     if (React.isValidElement(text) || Array.isArray(text)) return text;
@@ -73360,7 +73407,21 @@ const jaWrap = text => {
       whiteSpace: 'nowrap'
     }
   }, t);
-  const names = (t, k) => JA_WRAP_NAME_KEEP.test(t) ? t.split(JA_WRAP_NAME_SPLIT).map((x, j) => j % 2 === 1 ? keep(x, `${k}n${j}`) : x) : t;
+  const names = (t, k) => JA_WRAP_NAME_KEEP.test(t) ? jaWrapNamePieces(t).map(([x, isName], j) => isName ? React.createElement("span", {
+    key: `${k}n${j}`,
+    "data-ja-keep": true,
+    style: {
+      display: 'inline-block',
+      width: 'max-content',
+      maxWidth: 'calc(100% + 1px)'
+    }
+  }, x.split(/(?<=・)/).map((y, q) => React.createElement(React.Fragment, {
+    key: q
+  }, q > 0 && React.createElement("wbr", null), React.createElement("span", {
+    style: {
+      whiteSpace: 'nowrap'
+    }
+  }, y)))) : x) : t;
   return s.split('\u200B').map((seg, i) => React.createElement(React.Fragment, {
     key: i
   }, i > 0 && !/^\s/.test(seg) && React.createElement("wbr", null), jaWrapPieces(seg).map(([t, kp], k) => kp ? keep(t, k) : names(t, k))));
@@ -115923,17 +115984,17 @@ function RhythmMultiScreenBody({
       className: "landscape:hidden"
     }, buddyCallButton()), React.createElement("div", {
       "data-rhythm-multi-exit-row": true,
-      className: "space-y-2 landscape:grid landscape:grid-cols-2 landscape:gap-2 landscape:space-y-0"
+      className: "sticky bottom-0 z-10 -mb-2 grid grid-cols-2 gap-2 border-t border-white/10 bg-slate-950 pb-2 pt-2 shadow-[0_-10px_14px_rgba(2,6,23,.92)]"
     }, view && rankingWideButton('w-full'), view && !publicRoom && !view.full && onStepAway && React.createElement("button", {
       "data-rhythm-multi-step-away": true,
       type: "button",
-      className: "mhg-plate thin wide landscape:order-first landscape:col-span-2",
+      className: "mhg-plate thin wide order-first col-span-2",
       style: JA_WRAP_STYLE,
       onClick: onStepAway
     }, jaWrap('部屋はそのままで、ほかの画面へ')), React.createElement("button", {
       "data-rhythm-multi-leave": true,
       type: "button",
-      className: `mhg-plate thin wide ${!view ? 'landscape:col-span-2' : ''}`,
+      className: `mhg-plate thin wide ${!view || !rankingSupport ? 'col-span-2' : ''}`,
       onClick: leaveRoomAfterTap
     }, "ルームを出る")), message && React.createElement("p", {
       className: "text-[12px] font-black text-rose-300"
@@ -193371,6 +193432,7 @@ const xmasNovelSegments = s => {
 };
 const xmasNovelBadBreak = (s, b, segAt) => {
   if (segAt && segAt.size && !segAt.has(b)) return true;
+  if (/^[ぁぃぅぇぉっゃゅょゎァィゥェォッャュョヮヵヶー]/.test(s.slice(b))) return true;
   if (xmasNovelIsKana(s, b - 1) && xmasNovelIsKana(s, b) && !xmasNovelGramBreak(s, b)) return true;
   const w = segAt && segAt.get(b);
   return /[一-龯々ァ-ヶー」』）)A-Za-z0-9０-９]$/.test(s.slice(0, b)) && !!w && /^(?:の|は|が|を|に|へ|と|で|も|や|から|まで|より)$/.test(w);
@@ -193436,8 +193498,9 @@ const xmasNovelWrapPlan = (text, max = XMAS_NOVEL_KEEP_MAX) => {
       if (len(lo, hi) <= max || /^\s+$/.test(s.slice(lo, hi))) continue;
       let start = lo,
         lastOk = -1,
-        lastGood = -1;
-      const pick = () => lastGood > start ? lastGood : lastOk;
+        lastGood = -1,
+        lastPunct = -1;
+      const pick = () => inSpanOk && lastPunct > start ? lastPunct : lastGood > start ? lastGood : lastOk;
       for (let q = lo + 1; q < hi; q++) {
         if (len(start, q) > max) {
           const c = pick();
@@ -193449,6 +193512,7 @@ const xmasNovelWrapPlan = (text, max = XMAS_NOVEL_KEEP_MAX) => {
         if (okAt(q, inSpanOk)) {
           lastOk = q;
           if (/[、。！？!?」』）)]$/.test(s.slice(0, q)) || xmasNovelGramBreak(s, q)) lastGood = q;
+          if (/[、。！？!?]$/.test(s.slice(0, q))) lastPunct = q;
         }
       }
       if (len(start, hi) > max) {
@@ -214060,17 +214124,26 @@ function AssistantLifeHouse({
   }, [giftOpen, !!give]);
   React.useEffect(() => {
     if (!note || typeof document === 'undefined') return undefined;
+    const busySel = '[data-assistant-peer-talk], [data-assistant-life-scene], [data-growth-fx-sheet]';
     const off = ev => {
       const el = ev && ev.target;
-      if (el && el.closest && el.closest('[data-assistant-life-tier-help]')) return;
+      if (el && el.closest && el.closest(`[data-assistant-life-tier-help], ${busySel}`)) return;
       setNote('');
     };
-    const timer = setTimeout(() => setNote(''), 8000);
-    const arm = setTimeout(() => document.addEventListener('pointerdown', off, true), 0);
+    let idle = 0;
+    const timer = setInterval(() => {
+      if (document.querySelector(busySel)) {
+        idle = 0;
+        return;
+      }
+      idle += 500;
+      if (idle >= 8000) setNote('');
+    }, 500);
+    const arm = setTimeout(() => document.addEventListener('pointerup', off, true), 0);
     return () => {
-      clearTimeout(timer);
+      clearInterval(timer);
       clearTimeout(arm);
-      document.removeEventListener('pointerdown', off, true);
+      document.removeEventListener('pointerup', off, true);
     };
   }, [note]);
   React.useEffect(() => {
@@ -216738,6 +216811,23 @@ function AssistantLifeFriendGraph({
       hot: !!(hot && hot.includes(a) && hot.includes(b))
     });
   }
+  const gRef = React.useRef(null);
+  const [small, setSmall] = React.useState(false);
+  React.useLayoutEffect(() => {
+    const el = gRef.current;
+    if (!el) return undefined;
+    const measure = () => {
+      const h = el.getBoundingClientRect().height;
+      if (h > 0) setSmall(h < 240);
+    };
+    measure();
+    const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(measure) : null;
+    if (ro) ro.observe(el);
+    return () => {
+      if (ro) ro.disconnect();
+    };
+  }, []);
+  const fz = small ? 24 : 34;
   return React.createElement("div", {
     style: {
       width: '100%',
@@ -216750,7 +216840,9 @@ function AssistantLifeFriendGraph({
       overflow: 'hidden'
     }
   }, React.createElement("div", {
+    ref: gRef,
     "data-assistant-life-friend-graph": true,
+    "data-assistant-life-friend-graph-small": small ? '1' : undefined,
     style: {
       position: 'relative',
       height: '100%',
@@ -216814,8 +216906,8 @@ function AssistantLifeFriendGraph({
       }
     }, React.createElement("div", {
       style: {
-        width: 34,
-        height: 34,
+        width: fz,
+        height: fz,
         borderRadius: '50%',
         overflow: 'hidden',
         border: `2px solid ${on ? '#fde047' : '#fff'}`,
@@ -216824,15 +216916,16 @@ function AssistantLifeFriendGraph({
       }
     }, typeof AssistantFace === 'function' && assistantById(id) ? React.createElement(AssistantFace, {
       who: assistantById(id),
-      size: 30
+      size: fz - 4
     }) : null), React.createElement("b", {
       className: "alu-nw",
       style: {
-        fontSize: 11,
+        fontSize: small ? 10 : 11,
+        lineHeight: small ? '13px' : undefined,
         color: '#fff',
         background: '#151130e6',
         borderRadius: 999,
-        padding: '0 6px',
+        padding: small ? '0 4px' : '0 6px',
         marginTop: 1
       }
     }, assistantLifeName(id)));
@@ -262062,14 +262155,61 @@ function AssistantLifeFriendHomeBadge({
     return undefined;
   }, [n]);
   const here = typeof albEnabled === 'function' && albEnabled() && s.loaded && s.mode && s.mode !== 'off' ? (s.st.came || []).find(c => c && !c.seen) : null;
+  const badgeRef = React.useRef(null);
+  const [badgeAt, setBadgeAt] = React.useState(null);
+  React.useLayoutEffect(() => {
+    if (!(n > 0) || !rect || typeof document === 'undefined') return undefined;
+    const place = () => {
+      const el = badgeRef.current;
+      if (!el) return;
+      const bw = el.offsetWidth || 30,
+        bh = el.offsetHeight || 16,
+        W = window.innerWidth,
+        H = window.innerHeight,
+        pic = rect.p;
+      const cands = [{
+        left: rect.x - 6,
+        top: rect.y - 8
+      }];
+      if (pic) for (const dy of [8, 4, 0]) cands.push({
+        left: pic.right - bw + 6,
+        top: pic.top - dy
+      }, {
+        left: pic.left - 6,
+        top: pic.top - dy
+      });
+      const lifeBtn = document.querySelector('[data-home-fac="life"]');
+      const obs = [...document.querySelectorAll('[data-assistant-life-home-faces], [data-home-fac]:not([data-home-fac="life"]), [data-home-monhero-success], .mh-home-dock-card, .mh-home-side-btn, .mh-home-event-banner, .mh-home-tour-banner')].filter(o => o.offsetParent !== null || o.getAttribute('data-assistant-life-home-faces') != null).filter(o => !(lifeBtn && (o.contains(lifeBtn) || lifeBtn.contains(o)))).map(o => o.getBoundingClientRect()).filter(r => r.width > 0);
+      const hit = (a, b) => Math.min(a.right, b.right) - Math.max(a.left, b.left) > 1 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 1;
+      const ok = c => {
+        const r = {
+          left: c.left,
+          top: c.top,
+          right: c.left + bw,
+          bottom: c.top + bh
+        };
+        return r.left >= 0 && r.top >= 0 && r.right <= W && r.bottom <= H && !obs.some(o => hit(r, o));
+      };
+      const c = cands.find(ok) || cands[0];
+      const next = {
+        left: Math.max(2, Math.min(W - bw - 2, c.left)),
+        top: Math.max(2, c.top)
+      };
+      setBadgeAt(prev => prev && prev.left === next.left && prev.top === next.top ? prev : next);
+    };
+    place();
+    const id = setInterval(place, 700);
+    return () => clearInterval(id);
+  }, [n > 0, rect && rect.x, rect && rect.y, rect && rect.p && rect.p.left, rect && rect.p && rect.p.top]);
   if (!n && !toast && !here) return null;
   return React.createElement(React.Fragment, null, n > 0 && rect && React.createElement("span", {
+    ref: badgeRef,
     className: "pointer-events-none fixed rounded-full border border-white/70 bg-sky-300 px-1 text-[9.5px] font-black leading-[15px] text-slate-950 shadow",
     "data-alf-badge": true,
     style: {
       zIndex: 41,
-      left: Math.max(2, rect.x - 6),
-      top: rect.y - 8
+      left: badgeAt ? badgeAt.left : Math.max(2, rect.x - 6),
+      top: badgeAt ? badgeAt.top : rect.y - 8
     }
   }, "🏘 ", n), toast && rect && React.createElement("div", {
     className: "pointer-events-none fixed whitespace-nowrap rounded-full border border-sky-200/60 bg-slate-950/90 px-2.5 text-[11px] font-black leading-[20px] text-sky-50 shadow-lg",
@@ -285739,7 +285879,7 @@ const monsucLendClaim = async () => {
   };
 };
 const MSX_MANUAL_DIST = ['零', '近', '中', '遠'];
-const MSA_TN_CSS = `.msa-tn{display:block;white-space:normal;word-break:keep-all;overflow-wrap:normal;line-height:1.15;min-width:0}.msa-tn-s{white-space:nowrap}.msa-tn-brk .msa-tn-s{white-space:normal;overflow-wrap:anywhere}`;
+const MSA_TN_CSS = `.msa-tn{display:block;white-space:normal;word-break:keep-all;overflow-wrap:normal;line-height:1.15;min-width:0}.msa-tn-s{white-space:nowrap}.msa-tn-brk .msa-tn-s{white-space:normal;overflow-wrap:anywhere}.msa-tn-tight>.msa-tn-s:first-child{font-size:.78em}`;
 const MSX_MANUAL_CSS = `
 .msxm{background:#1e1a36;border:1px solid #f472b6aa;border-radius:14px;padding:6px 8px;margin-top:4px;color:#fff;font-weight:700}
 .msxm-top{display:flex;align-items:center;gap:8px;font-size:12px;color:#f9a8d4}
@@ -285834,13 +285974,18 @@ const msaFitTechNames = () => {
     }
     document.querySelectorAll('[data-msa-tn]').forEach(el => {
       el.style.fontSize = '';
-      el.classList.remove('msa-tn-brk');
+      el.style.letterSpacing = '';
+      el.classList.remove('msa-tn-brk', 'msa-tn-tight');
       const one = !!(el.closest && el.closest('.msa-dc:not(.a)'));
       let fs = parseFloat(getComputedStyle(el).fontSize) || 12,
         n = 0;
       while (el.scrollWidth > el.clientWidth + 0.5 && fs > (one ? 8.5 : 10) && n++ < 16) {
         fs -= 0.5;
         el.style.fontSize = `${fs}px`;
+      }
+      if (one && el.scrollWidth > el.clientWidth + 0.5) {
+        el.classList.add('msa-tn-tight');
+        for (let ls = 0.02; el.scrollWidth > el.clientWidth + 0.5 && ls <= 0.121; ls += 0.02) el.style.letterSpacing = `-${ls.toFixed(2)}em`;
       }
       if (!one && el.scrollWidth > el.clientWidth + 0.5) el.classList.add('msa-tn-brk');
     });

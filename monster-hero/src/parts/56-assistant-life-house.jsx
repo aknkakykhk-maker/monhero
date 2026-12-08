@@ -1348,10 +1348,17 @@ function AssistantLifeHouse({ metIds, onReplay, peerItems = null, onUseItem = nu
   React.useEffect(() => { if ((giftOpen || give) && typeof assistantLifeItemIntroArm === 'function') assistantLifeItemIntroArm(); }, [giftOpen, !!give]);
   React.useEffect(() => {
     if (!note || typeof document === 'undefined') return undefined;
-    const off = (ev) => { const el = ev && ev.target; if (el && el.closest && el.closest('[data-assistant-life-tier-help]')) return; setNote(''); };
-    const timer = setTimeout(() => setNote(''), 8000);
-    const arm = setTimeout(() => document.addEventListener('pointerdown', off, true), 0);
-    return () => { clearTimeout(timer); clearTimeout(arm); document.removeEventListener('pointerdown', off, true); };
+    // 2026-12-08 夜の全検査: 声をかける・贈ると、一言と同時に掛け合い(場面)が始まる。その台詞を送るタップ・場面を閉じるタップで一言が消え、
+    //   家具や道具を贈った量(「💗 仲良し度 +40」など)を読む前に消えていた。掛け合い・場面・段が上がった画面の中のタップでは消さず、
+    //   8秒も、それらが閉じてから数える
+    const busySel = '[data-assistant-peer-talk], [data-assistant-life-scene], [data-growth-fx-sheet]';
+    const off = (ev) => { const el = ev && ev.target; if (el && el.closest && el.closest(`[data-assistant-life-tier-help], ${busySel}`)) return; setNote(''); };
+    let idle = 0;
+    const timer = setInterval(() => { if (document.querySelector(busySel)) { idle = 0; return; } idle += 500; if (idle >= 8000) setNote(''); }, 500);
+    //   押し始め(pointerdown)で消すと、一言の高さぶん画面が上へずれてから指が離れ、押した部屋ではない所を押したことになった。
+    //   指を離したとき(pointerup)に消す(押した物はずれる前に決まっているので、そのまま効く)
+    const arm = setTimeout(() => document.addEventListener('pointerup', off, true), 0);
+    return () => { clearInterval(timer); clearTimeout(arm); document.removeEventListener('pointerup', off, true); };
   }, [note]);
   React.useEffect(() => { if (st.focus) { setRoomId(st.focus); ASSISTANT_LIFE_STORE.set({ focus: null }); } }, [st.focus]);
   // 地図のその場所の窓を開く(assistantLifeOpenMapAt。「いま行くと得」のモンヒロバトルの行など・2026-11-12 社長「タップ押しても何も起きない」)

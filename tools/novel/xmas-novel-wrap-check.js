@@ -25,6 +25,22 @@ const BEFORE = argv.includes('--before');
 const VERBOSE = !!process.env.NV_WRAP_VERBOSE;
 let failed = 0;
 const check = (name, ok, detail = '') => { console.log(`${ok ? 'OK' : 'NG'}: ${name}${detail ? ` — ${detail}` : ''}`); if (!ok) failed++; };
+// かっこの中で折れたのを、部品の決まりどおりの「やむをえない分け方」として認めるか(2026-12-08)
+//   部品(xmasNovelWrapPlan)は、かっこと後ろの離せない字(「』って……。」「」と」)を合わせて枠(max)を超え、外に折る所が無いときだけ、かっこの中で分ける。
+//   認めるのは、①そのかっこから外側の次の折り目までが本当に枠を超える ②かっこの中に句読点があるならそのすぐあと(「『夜になったら、／ちゃんと話します』」)、
+//   句読点が無いかっこなら文の組み立ての切れ目(「『話さなきゃいけない／こと』」)の両方を満たすときだけ。
+//   「『みんな、ここ／にいる』」のような、句読点があるのにそれ以外で分けた所は、これまでどおり NG
+const bracketSplitOk = (s, i, spans, cuts, max, width, gramBreak) => {
+  const hit = spans.filter(([x, y]) => i > x && i < y);
+  if (!hit.length) return false;
+  return hit.every(([x, y]) => {
+    if (!/^[「『【]/.test(s.slice(x, y))) return false;
+    const punct = /[、。！？!?]/.test(s.slice(x + 1, y - 1));
+    if (punct ? !/[、。！？!?]$/.test(s.slice(0, i)) : !gramBreak(s, i)) return false;
+    const next = Math.min(...[...cuts].filter((c) => c >= y), s.length);
+    return width(s.slice(x, next)) > max;
+  });
+};
 
 // 部品(41-screen-ui.jsx の jaWrapPoints まわり)を取り出す。ja-wrap-lines-check.js と同じ切り出し方
 const ui = P('41-screen-ui.jsx');
@@ -98,13 +114,14 @@ check('台本の文を集められた', jobs.length > 2000, `${jobs.length}本(�
     const spans = [];
     for (const re of api.XMAS_NOVEL_KEEP_RES) for (const m of s.matchAll(re)) if (!/^[「『【]/.test(m[0]) || api.xmasNovelBracketFits(s, m, max || 18)) spans.push([m.index, m.index + m[0].length]);
     for (const w of api.xmasNovelKeepWords()) if ([...w].length <= (max || 18)) for (let i = s.indexOf(w); i >= 0; i = s.indexOf(w, i + 1)) spans.push([i, i + w.length]);
+    const cuts = new Set(); { let c = 0; for (const p of plan) { c += p.t.length; cuts.add(c); } }
     let pos = 0;
     plan.forEach((p, k) => {
       if (k > 0 && !p.space && !plan[k - 1].space) {
         points++;
         const i = pos, b = s.slice(0, i), a = s.slice(i), why = [];
         if (!edges.has(i)) why.push('言葉の途中');
-        if (spans.some(([x, y]) => i > x && i < y)) why.push('名前・日時・かっこの中');
+        if (spans.some(([x, y]) => i > x && i < y) && !bracketSplitOk(s, i, spans, cuts, max || 18, api.xmasNovelWidth, api.xmasNovelGramBreak)) why.push('名前・日時・かっこの中');
         if (/^[、。，．,.」』）)】〕〉》…‥ー〜～・：；ぁぃぅぇぉっゃゅょゎァィゥェォッャュョヮヵヶ！？!?]/.test(a)) why.push('行の頭に来てはいけない字');
         if (/[「『（(【〔〈《]$/.test(b)) why.push('開きかっこで終わる行');
         if (api.xmasNovelIsKana(s, i - 1) && api.xmasNovelIsKana(s, i) && !api.xmasNovelGramBreak(s, i)) why.push('ひらがなの言葉の途中');
@@ -131,7 +148,8 @@ check('台本の文を集められた', jobs.length > 2000, `${jobs.length}本(�
       const page = await browser.newPage({ viewport: { width: vp.width, height: vp.height } });
       await page.setContent(`<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>*{box-sizing:border-box}html,body{margin:0;font-family:"Hiragino Sans","Noto Sans CJK JP","Noto Sans JP",sans-serif}${cssM[1]}</style><div id=root class="mh-nv" style="position:fixed;inset:0"></div>`);
       for (const mode of modes) {
-        const out = await page.evaluate(({ uiSrc, nvSrc, scriptSrc, castSrc, jobs, mode }) => {
+        const out = await page.evaluate(({ uiSrc, nvSrc, scriptSrc, castSrc, jobs, mode, splitSrc }) => {
+          const bracketSplitOk = new Function(`return (${splitSrc});`)();
           // eslint-disable-next-line no-eval
           const XMAS_NOVEL_SCRIPT = new Function(`${scriptSrc}\nreturn XMAS_NOVEL_SCRIPT;`)();
           const XMAS_NOVEL_CAST = castSrc ? new Function(`${castSrc}\nreturn XMAS_NOVEL_CAST;`)() : [];
@@ -210,7 +228,8 @@ check('台本の文を集められた', jobs.length > 2000, `${jobs.length}本(�
             const tops = []; let txt = '';
             const walk = document.createTreeWalker(t, NodeFilter.SHOW_TEXT);
             for (let n = walk.nextNode(); n; n = walk.nextNode()) for (let i = 0; i < n.textContent.length; i++) { range.setStart(n, i); range.setEnd(n, i + 1); const r = range.getBoundingClientRect(); tops.push(r.width || r.height ? r.top : null); txt += n.textContent[i]; }
-            const spans = keepSpans(txt, ['endcard', 'titlecard', 'chaptercard'].includes(j.place) ? 10 : 18), edges = wordEdges(txt);
+            const kmax = ['endcard', 'titlecard', 'chaptercard'].includes(j.place) ? 10 : 18;
+            const spans = keepSpans(txt, kmax), edges = wordEdges(txt);
             const reasons = [];
             let prevTop = null, lineStart = 0;
             for (let i = 0; i < tops.length; i++) {
@@ -221,7 +240,7 @@ check('台本の文を集められた', jobs.length > 2000, `${jobs.length}本(�
                 if (/\s$/.test(b) || /^\s/.test(a)) { prevTop = tops[i]; lineStart = i; continue; } // 空白で折れた
                 const why = [];
                 if (!edges.has(i)) why.push('言葉の途中');
-                if (spans.some(([x, y]) => i > x && i < y)) why.push('名前・日時・かっこの中');
+                if (spans.some(([x, y]) => i > x && i < y) && !(mode === 'after' && bracketSplitOk(txt, i, spans, allowed, kmax, api.xmasNovelWidth, api.xmasNovelGramBreak))) why.push('名前・日時・かっこの中');
                 if (/^[、。，．,.」』）)】〕〉》…‥ー〜～・：；ぁぃぅぇぉっゃゅょゎァィゥェォッャュョヮヵヶ！？!?]/.test(a)) why.push('行の頭に来てはいけない字');
                 if (/[「『（(【〔〈《]$/.test(b)) why.push('開きかっこで終わる行');
                 if (isKana(txt, i - 1) && isKana(txt, i) && !gramBreak(txt, i)) why.push('ひらがなの言葉の途中');
@@ -240,7 +259,7 @@ check('台本の文を集められた', jobs.length > 2000, `${jobs.length}本(�
             outer.remove();
           }
           return res;
-        }, { uiSrc, nvSrc, scriptSrc, castSrc: castM ? castM[0] : '', jobs, mode });
+        }, { uiSrc, nvSrc, scriptSrc, castSrc: castM ? castM[0] : '', jobs, mode, splitSrc: bracketSplitOk.toString() });
         result[`${vp.label}:${mode}`] = out;
       }
       await page.close();

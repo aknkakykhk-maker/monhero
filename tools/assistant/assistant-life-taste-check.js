@@ -117,7 +117,9 @@ const check = (name, ok, detail = '') => { console.log(`${ok ? 'OK' : 'NG'}: ${n
       check(`${T}② ふつうのモンスターが遊ぶうちに「好き」へ変わる(新しく好きの印つき)`, r.newLike);
       check(`${T}④ 保存は新しいキー1つだけ・壊れた保存は既定値で読める・消せばはじめに戻る`, r.keys.length === 1 && r.keys[0] === 'mh_assistant_life_taste_v1' && !/Oboro|BAD ID/.test(r.junk) && /"by":\{\}/.test(r.junk2) && r.reset, JSON.stringify({ k: r.keys, j: r.junk, j2: r.junk2, rs: r.reset }));
       // ⑤ 部屋の好き・苦手
-      await page.locator('[data-assistant-life-icon="profile"]').click(); await page.waitForTimeout(700);
+      // 型の家(r1205-028)では、助手紹介はタブではなく家の上の「📖 紹介」から開く
+      if (await page.locator('[data-assistant-life-icon="profile"]').count()) await page.locator('[data-assistant-life-icon="profile"]').click(); else await page.locator('[data-assistant-life-house-profile]').first().click();
+      await page.waitForTimeout(700);
       await page.locator('[data-assistant-life-profile-card="kiki"]').click(); await page.waitForTimeout(900);
       await page.locator('[data-assistant-life-profile-sec="likes"]').scrollIntoViewIfNeeded(); await page.waitForTimeout(300);
       const ui = await page.evaluate(() => {
@@ -135,6 +137,7 @@ const check = (name, ok, detail = '') => { console.log(`${ok ? 'OK' : 'NG'}: ${n
       await shot(page, `taste-likes-${w}`);
       // 掲示板「今日あったこと」に1件(段が変わった日)
       await page.locator('[data-assistant-life-profile-close]').first().click().catch(() => {}); await page.waitForTimeout(500);
+      await page.locator('[data-assistant-life-house-profile-back]').first().click({ timeout: 2000 }).catch(() => {}); await page.waitForTimeout(400);
       await page.locator('[data-assistant-life-icon="home"], [data-assistant-life-icon="house"]').first().click({ timeout: 2000 }).catch(() => {}); await page.waitForTimeout(500);
       const sm = await page.evaluate(() => { const b = document.querySelector('[data-assistant-life-board]'); if (!b) return null; const its = [...b.querySelectorAll('[data-assistant-life-board-item]')]; const cut = its.filter(p => { const r = document.createRange(); r.selectNodeContents(p); return r.getBoundingClientRect().bottom > p.getBoundingClientRect().bottom + 1 || p.scrollHeight > p.clientHeight + 1; }).length; return { n: its.length, cut, text: its.map(x => x.textContent).join(' | ') }; });
       check(`${T}⑤ 家の小さな掲示板の文が、言葉の途中で切れない`, !!sm && sm.cut === 0, JSON.stringify(sm));

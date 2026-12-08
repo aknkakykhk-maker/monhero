@@ -24,6 +24,8 @@ const seed = () => {
   put('mh_tutorial_seen_v1', true); put('mh_battle_tutorial_seen_v1', true); put('mh_battle_tutorial_guide_shown_v1', true);
   put('mh_rhythm_tutorial_seen_v1', true);
   put('mh_monster_roster', ['Suezo', 'Golem', 'Tiger', 'Ham', 'Pixie', 'Monol', 'Oboro', 'Mocchi']);
+  // 2026-11-27 r1126-073 から HOME の吹き出しは「切」(顔だけ)が既定。① ④ は HOME の吹き出しに 💬▲ が付かないかを見るので「入」を選んだ人にする
+  put('mh_home_assistant_comment_v1', true);
 };
 
 (async () => {
