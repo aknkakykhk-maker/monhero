@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: 0a11b35e897cf5cb
+// generated-sha256: 39e0edddcc4734cc
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -11614,6 +11614,9 @@ const RELEASE_FLAGS = { speciesChallenge: SPECIES_CHALLENGE_PUBLIC_RELEASE, tact
   // モンサク・助手対戦の移動攻撃(r1207-003 A・1手で「1歩動いてから技」)。2026-12-07 公開。偽にすると、デバッグ設定の入口からモンヒロサクセスを開いたときだけ使える
   //   (56-monhero-success-cup.jsx の monsucMoveAtkOn)。更新履歴・ヘルプの説明もこの印で出る。ミハリの確認のあと窓口が真にする
   monsucMoveAttack: true, // 2026-12-07 社長「公開する」(r1207-003 追記1・ミハリ OK 済み)
+  // モンサクの決まった月に遊ぶと起きる出来事を、遊びの結果と1枚にまとめる(r1209-001 ②・社長「この形で作る」)。
+  //   偽のあいだは今までどおり「遊んだ!」→ 出来事 → 出来事の結果。デバッグ設定の入口から開いたときは偽でも試せる(56-monhero-success-main.jsx の msxPlayMergeOn)
+  monsucPlayMerge: false,
   // MFバトルカードの助手のおしゃべり(AI)(2026-10-25 社長が3つとも選んだ)。中継役 card-assistant-talk を窓口が出して、社長が「公開」と言ったら真にする。
   //   偽のあいだは、デバッグ端末だけが呼べる(83-card-battle-talk-ai.jsx の cardTalkOpen)。オプションの入/切もデバッグ端末だけに出る
   cardAssistantTalk: true, // 2026-10-26 社長「公開する」
@@ -119084,6 +119087,9 @@ const MSX_CSS = `
 /* 動いた数字の札 MsxGaugeFx(r1115-047・054): ゲージが伸び縮み・数字が数え上がり・増減の数字が浮かぶ */
 .msx .v-gfx{background:#1e1a36;border:1px solid #3b3566;border-radius:14px;padding:8px;margin-top:6px;display:flex;flex-direction:column;gap:6px}
 .msx .v-gfx .hd2{font-size:11px;font-weight:900;color:#fde047}
+/* 決まった月に遊んだ分を1行に(横・r1209-001 ②) */
+.msx .msx-pm1{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center;justify-content:center;margin-top:6px;padding:6px 10px;border-radius:12px;background:#1e1a36;border:1px solid #3b3566;font-size:14px;font-weight:900;color:#fff}
+.msx .msx-pm1 b.pu{color:#fde047}.msx .msx-pm1 b.pg{color:#93c5fd}.msx .msx-pm1 b.pn{color:#fca5a5}
 .msx .v-gfx .r{position:relative;display:grid;grid-template-columns:minmax(64px,28%) 1fr auto;align-items:center;gap:8px;min-height:26px}
 .msx .v-gfx .n{font-size:12px;font-weight:900;white-space:nowrap}.msx .v-gfx .n .e{margin-right:3px}
 .msx .v-gfx .tr{position:relative;height:9px;border-radius:5px;background:#0f0d24;border:1px solid #2f2a55;overflow:hidden}
@@ -121686,6 +121692,9 @@ const msxLayout = () => {
   if (w > h && h < 520) return 'land';
   return w <= 340 ? 's320' : '';
 };
+// 決まった月に遊んだときの出来事を、遊びの結果とまとめて1枚で出す(r1209-001 ②・公開の印 monsucPlayMerge)。
+//   遊ぶ → 「遊んだ!」を挟まずに出来事 → 選んだあとの結果に、遊びの分(体力・ストレス・甘え)と出来事の分を一緒に出す。芯の数は変えない(見せ方だけ)
+const msxPlayMergeOn = () => (typeof RELEASE_FLAGS !== 'undefined' && !!RELEASE_FLAGS && RELEASE_FLAGS.monsucPlayMerge === true) || (typeof msxDebugOpened !== 'undefined' && msxDebugOpened === true);
 // トレーニングの札(芯が6枚の札にしたら 'train:<能力>'、いまは 'light:<能力>')
 const msxCardOf = (v, stat) => (v && v.cards ? (v.cards[`train:${stat}`] || v.cards[`light:${stat}`] || null) : null);
 const msxMemberName = (m) => (!m ? '' : m.kind === 'base' || !m.name || m.name === m.species ? msxMonName(m.species) : m.name);
@@ -122423,7 +122432,8 @@ function MsxPlay({ run, setRun, onPause, onQuit, callNameOf, bondLvOf, debug, on
     if (r0.s && r0.s.dsEv && typeof MsxDscEvent === 'function' && typeof SUC.dscChoose === 'function') { setRun({ ...r0, phase: 'dsev' }); return; }
     if (SUC.events && r0.s.last && (r0.s.last.kind === 'train' || r0.s.last.kind === 'play')) { // 遊んだあとは、決まった月の出来事だけ(r1207-046)
       const o = SUC.events.open(r0.s, 'after');
-      if (o.out && o.out.ev) { setRun({ ...r0, s: o.state, phase: 'event', out: { ev: o.out.ev, slot: 'after' } }); return; }
+      const pp = r0.out && r0.out.playPre ? r0.out.playPre : null; // 遊ぶ前の値(まとめて出すとき・r1209-001 ②)
+      if (o.out && o.out.ev) { setRun({ ...r0, s: o.state, phase: 'event', out: { ev: o.out.ev, slot: 'after', ...(pp ? { playPre: pp } : {}) } }); return; }
       r0 = { ...r0, s: o.state };
     }
     afterIssa(r0);
@@ -122453,6 +122463,10 @@ function MsxPlay({ run, setRun, onPause, onQuit, callNameOf, bondLvOf, debug, on
     if (a.kind === 'retry') { endTurnFlow(next); return; }
     const text = r.out.result ? `${MSX_STAT_NAME[a.stat] || ''}のトレーニング: ${MSX_RES[r.out.result].word}` : a.kind === 'rest' ? '休んだ' : a.kind === 'play' ? '遊んだ' : a.kind === 'clinic' ? '通院した' : '休み';
     next = pushLog(next, text);
+    // 決まった月に遊んだ: 「遊んだ!」の画面を出さずに出来事へ。遊ぶ前の値を持って行き、出来事の結果でまとめて動かす(r1209-001 ②)
+    if (a.kind === 'play' && msxPlayMergeOn() && SUC.events && typeof SUC.events.due === 'function' && SUC.events.due(r.state, 'after')) {
+      afterAct({ ...next, out: { ...next.out, playPre: { hp0: s.hp, st0: s.stress, ama0: Math.round(Number(s.ama) || 0) } } }); return;
+    }
     if (r.out.result && typeof MsxTrainAct === 'function') { setActAt(r.state.turn); setActFrom(s); }
     if ((r.out.ax || r.out.arrange) && typeof MsxAxCutin === 'function') { setAxCut(r.state.turn); if (!(r.out.result && typeof MsxTrainAct === 'function')) setActFrom(s); } // 声援・一撃のカットイン(トレーニングの場面の直前に1回)
     setRun({ ...next, phase: 'result' });
@@ -123132,6 +123146,17 @@ const msxEvGuests = (s, evId, met) => {
 };
 // 来た子から育成中の助手への呼び方(助手どうしの呼び方の表・「もも(好意が暴走すると…)」のような書き足しは外す)
 const msxPeerCall = (from, to) => { const t = typeof ASSISTANT_PEER_CALLS !== 'undefined' && ASSISTANT_PEER_CALLS && ASSISTANT_PEER_CALLS[from] ? ASSISTANT_PEER_CALLS[from][to] : ''; return typeof t === 'string' ? t.replace(/[(（].*$/, '').trim() : ''; };
+// 横の画面で、決まった月に遊んだ分(体力・ストレス・甘え)を1行に詰めて出す(r1209-001 ②)。縦は MsxGaugeFx の棒で出す
+function MsxPlayMergeRow({ pp, s }) {
+  const sg = (n) => (n > 0 ? `+${n}` : `−${Math.abs(n)}`);
+  const hp = Math.round(s.hp - pp.hp0); const st = Math.round(s.stress - pp.st0); const am = Number.isFinite(pp.ama0) ? Math.round((Number(s.ama) || 0) - pp.ama0) : 0;
+  return (<div className="msx-pm1" data-msx-play-merge>
+    <span>🎈 遊び</span>
+    {hp ? <span>❤️ 体力 <b className={hp > 0 ? 'pu' : 'pn'}>{sg(hp)}</b></span> : null}
+    {st ? <span>💢 ストレス <b className={st < 0 ? 'pg' : 'pn'}>{sg(st)}</b></span> : null}
+    {am ? <span>🍬 甘え <b className="pu">{sg(am)}</b></span> : null}
+  </div>);
+}
 function MsxEvent({ run, setRun, v, ev, ctx, bondLv, onDone }) {
   const { SUC } = msxSuc;
   const s = run.s;
@@ -123139,6 +123164,8 @@ function MsxEvent({ run, setRun, v, ev, ctx, bondLv, onDone }) {
   const isStory = run.phase === 'story';
   const o = run.out || {};
   const view = o.ev || null;
+  const pp = !isStory && o.playPre && Number.isFinite(o.playPre.hp0) ? o.playPre : null; // 決まった月に遊んだ: 遊ぶ前の値(r1209-001 ②)
+  const ppLand = !!pp && (msxLayout() === 'land' || (typeof window !== 'undefined' && window.innerHeight < 640)); // 横と背の低い縦は高さが足りないので、遊びの分は棒をやめて1行に詰める
   // 図鑑の id(56-monsuc-dex.jsx): 助手のお話は story.<助手>.ep1〜4 / special、ほかは表の id
   const seenId = isStory ? `story.${s.aid}.${o.ep === 'special' ? 'special' : `ep${o.ep}`}` : view ? view.id : null;
   const [info, setInfo] = useState(null); // 「ℹ」で開いている選択肢
@@ -123169,17 +123196,17 @@ function MsxEvent({ run, setRun, v, ev, ctx, bondLv, onDone }) {
       return;
     }
     const r = SUC.events.pick(s, c); if (!r.out || !r.out.ok) return;
-    setRun({ ...run, s: r.state, out: { ...o, picked: { scenes: [r.out.next || (view && view.id ? `${view.id}.res` : null), r.out.scene].filter(Boolean), before: s.stats, hp0: s.hp, st0: s.stress, ...gfxSnap(s), res: r.out.res, delta: r.out.delta || null, apt: r.out.delta && r.out.delta.apt ? r.out.delta.apt : null } } });
+    setRun({ ...run, s: r.state, out: { ...o, picked: { scenes: [r.out.next || (view && view.id ? `${view.id}.res` : null), r.out.scene].filter(Boolean), before: s.stats, hp0: pp ? pp.hp0 : s.hp, st0: pp ? pp.st0 : s.stress, ...gfxSnap(s), res: r.out.res, delta: r.out.delta || null, apt: r.out.delta && r.out.delta.apt ? r.out.delta.apt : null } } });
   };
   const ups = {}; if (picked && picked.before) MSX_STATS.forEach((k) => { const d = s.stats[k] - picked.before[k]; if (d) ups[k] = d; });
   const afterScenes = picked ? (guestLines.length && view && view.id === 'ev.season.xmas3' ? [`${view.id}.partyres`, ...picked.scenes] : picked.scenes) : [];
   const afterLines = picked ? afterScenes.flatMap((sc) => (evOf(sc) || { lines: [] }).lines.concat((evOf(sc) || { after: [] }).after)) : [];
   const shown = (picked && (afterLines.length || !(view && view.watch)) ? afterLines : main.lines).slice(0, 4); // 見るだけの出来事(拾い物など)は、結果のあとも台詞を残す
-  const head = isStory ? `${msxAidName(s.aid)}のお話 ${o.ep === 'special' ? '特別な1話' : `第${o.ep}話`}` : isUniq ? `${msxAidName(s.aid)}の${view.title ? `「${view.title}」` : 'お話'}` : view && view.id === 'ev.self.anniv' ? '初めての育成記念日' : (view && view.head) || main.label || '育成イベント';
+  const head = isStory ? `${msxAidName(s.aid)}のお話 ${o.ep === 'special' ? '特別な1話' : `第${o.ep}話`}` : isUniq ? `${msxAidName(s.aid)}の${view.title ? `「${view.title}」` : 'お話'}` : view && view.id === 'ev.self.anniv' ? '初めての育成記念日' : pp ? '🎈 遊びのイベント' : (view && view.head) || main.label || '育成イベント';
   const cheerIdx = view && Number.isInteger(view.cheer) ? view.cheer : null;
   const who = (l) => (l.who === 'narr' ? null : l.who === 'issa' ? 'イッサ博士' : l.who === 'mon' ? run.nick : msxAidName(l.who));
   return (<>
-    {picked && Number.isFinite(picked.hp0) ? <MsxBand s={s} v={v} ev={ev} hpFrom={picked.hp0} stFrom={picked.st0} gainTag={typeof MsxGaugeFx !== 'function'}/> : <MsxBand s={s} v={v} ev={ev}/>}
+    {picked && Number.isFinite(picked.hp0) ? <MsxBand s={s} v={v} ev={ev} hpFrom={picked.hp0} stFrom={picked.st0} gainTag={typeof MsxGaugeFx !== 'function'}/> : pp ? <MsxBand s={{ ...s, hp: pp.hp0, stress: pp.st0 }} v={v} ev={ev}/> : <MsxBand s={s} v={v} ev={ev}/>}
     <div className="v-scene" style={{ flex: '1 1 0' }}>
       <img className="bg" src={msxSceneBg(s.turn).bg} alt=""/><div className="sh"/>
       <div className="gr" style={{ left: '30%', bottom: 'calc(30% - 5px)' }}/>
@@ -123195,13 +123222,15 @@ function MsxEvent({ run, setRun, v, ev, ctx, bondLv, onDone }) {
         if (isUniq) { const arc = globalThis.MONHERO_SUCCESS_ARC && globalThis.MONHERO_SUCCESS_ARC.ARC && globalThis.MONHERO_SUCCESS_ARC.ARC[s.aid]; const n = arc && Array.isArray(arc.uniq) ? arc.uniq.findIndex((u) => u.id === view.id) + 1 : 0;
           return <MsxEvHead kind="days" label={`${an}の日々${n > 0 ? ` その${n}` : ''}`} title={view.title ? `「${view.title}」` : 'お話'}/>; }
         const k = view && view.kind === 'team' ? 'team' : view && view.kind === 'cup' ? 'cup' : 'ikusei';
-        return <MsxEvHead kind={k} title={head}/>;
+        return <MsxEvHead kind={k} title={head} {...(pp ? { label: head } : {})}/>; // 遊びの出来事は「育成イベント」の小見出しを出さない(r1209-001 ②)
       })()}
       <div className="v-talk" {...(guestLines.length ? { 'data-msx-ev-guests': guests.join(' ') } : {})}>{shown.length ? shown.map((l, i) => <div key={i}>{who(l) ? <span className="who">{who(l)}</span> : null}{who(l) ? `「${l.t}」` : l.t}</div>) : <div>{picked ? '…' : 'なにか起きそうだ…'}</div>}</div>
     </div>
     {picked ? (<>
+      {ppLand ? <MsxPlayMergeRow pp={pp} s={s}/> : null}
+      {pp && !ppLand && typeof MsxGaugeFx === 'function' ? <MsxGaugeFx key={`gfx-${s.turn}-${picked.scenes.join('|')}`} items={msxGfxItemsOf(picked, s)}/> : null}
       {Object.keys(ups).length ? <MsxStRow who={s} stats={s.stats} ups={ups}/> : null}
-      {typeof MsxGaugeFx === 'function' ? <MsxGaugeFx key={`gfx-${s.turn}-${picked.scenes.join('|')}`} items={msxGfxItemsOf(picked, s)}/> : null}
+      {(!pp || ppLand) && typeof MsxGaugeFx === 'function' ? <MsxGaugeFx key={`gfx-${s.turn}-${picked.scenes.join('|')}`} items={msxGfxItemsOf(picked, s).filter((x) => !ppLand || (x.k !== 'hp' && x.k !== 'stress'))}/> : null}
       {typeof MsxEvResult === 'function' && (!isStory || picked.delta) ? <MsxEvResult delta={picked.delta} hasStats={Object.keys(ups).length > 0} skip={typeof MsxGaugeFx === 'function' ? msxGfxItemsOf(picked, s).filter((x) => Math.round(x.from) !== Math.round(x.to)).map((x) => x.k) : null}/> : null}
       {isStory && Number.isInteger(o.ep) && o.ep < 4 && SUC.ASTORY && SUC.ASTORY.eps[o.ep] ? <MsxEvNext text={`第${o.ep + 1}話は ${Math.max(SUC.ASTORY.eps[o.ep].turn, s.turn + 1)}ターン目`}/> : null}
       {isStory && picked.ax3 && typeof MsxAxStory === 'function' ? <MsxAxStory s={s} picked={picked} ep={o.ep} ctx={ctx}/> : null}
