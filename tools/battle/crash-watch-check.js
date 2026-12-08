@@ -41,6 +41,7 @@ const ok = (cond, msg) => { console.log(`${cond ? 'OK' : 'NG'}: ${msg}`); if (!c
       if (seed != null) localStorage.setItem('mh_crash_watch_v1', typeof seed === 'string' ? seed : JSON.stringify(seed));
       window.__mhSupabaseStubbed = true;
     }, seed);
+    await page.addInitScript(require('../boot/quiet-boot-seed').eventStorySeed()); // 手で書いた既読のあとに共通の種(新しいお話が HOME で先に流れない)
     await page.route('**/functions/v1/**', (route) => route.fulfill({ status: 503, contentType: 'application/json', body: '{}' }));
     await page.route('**/rest/v1/**', (route) => route.fulfill({ status: route.request().method() === 'POST' ? 201 : 200, contentType: 'application/json', body: '[]' }));
     const toHome = async () => {

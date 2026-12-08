@@ -74,7 +74,8 @@ check('種族タブを絆Lvと同じ dexMainLineages から作っている',
   has('...bondRankingLineages.map(l=>({id:l.id,label:`${l.name}種`}))].map(t=><button key={t.id} onClick={()=>setPowerRankMonFilter(t.id)}'));
 check('絞り込みを血統idで行っている',
   has("powerRankingAll.filter(x => bondEntryLineageId(x) === powerRankMonFilter)"));
-check('「すべて」タブがある', /\{id:'all',label:'すべて'\}[\s\S]{0,200}setPowerRankMonFilter/.test(src));
+// 画面の字は「全て」に替わった(漢字の揃え)。どちらの書き方でも「全部」のタブがあることを見る
+check('「すべて」タブがある', /\{id:'all',label:'(?:すべて|全て)'\}[\s\S]{0,200}setPowerRankMonFilter/.test(src));
 check('タブを開くたびに「すべて」から見せる',
   has("if(key==='power')setPowerRankMonFilter('all')"));
 

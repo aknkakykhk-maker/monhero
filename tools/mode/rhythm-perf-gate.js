@@ -184,6 +184,7 @@ async function measure({ song, diff, overlay, cpu, burn }) {
     await context.addInitScript(() => { window.__mhSupabaseStubbed = true; });
     await context.addInitScript(RASTER ? NORASTER.replace("if (this.canvas && this.canvas.isConnected) return; ", '').replace('function () { C.n++; }', 'function () { C.n++; return o.apply(this, arguments); }') : NORASTER);
     await context.addInitScript(seed(song));
+    await context.addInitScript(require('../boot/quiet-boot-seed').eventStorySeed()); // 手で書いた既読のあとに共通の種(新しいお話が先に流れない)
     if (burn > 0) await context.addInitScript(`(() => { const loop = () => { const t = performance.now(); while (performance.now() - t < ${burn}) {} requestAnimationFrame(loop); }; requestAnimationFrame(loop); })()`);
     const page = await context.newPage();
     const cdp = await context.newCDPSession(page);

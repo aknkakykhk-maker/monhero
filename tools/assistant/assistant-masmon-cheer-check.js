@@ -94,7 +94,9 @@ const make = ({ on = true, rows = ROWS2, place = 'battle', abs = 1000 } = {}) =>
   const one = make({ rows: [ROWS2[0]] });
   check('⑤ 1体だけ・フレンド無しは一人(solo)・伸び×0.5', one.T.amgcSparOf('kiki', NOW) === 'solo' && one.T.amgcSparMult('kiki') === 0.5);
   one.T.amgcNoteFriend(true, NOW);
-  check('⑤ フレンドの登録編成を見つけたら friend(伸びは1)', one.T.amgcSparOf('kiki', NOW) === 'friend' && one.T.amgcSparMult('kiki') === 1);
+  // amgcSparMult は時刻を受け取らず今の時刻で見るので、伸びは今日フレンドを見つけた別の場で確かめる(固定の NOW で見ると 11/18 を過ぎて切れる)
+  const today = make({ rows: [ROWS2[0]] }); today.T.amgcNoteFriend(true, Date.now());
+  check('⑤ フレンドの登録編成を見つけたら friend(伸びは1)', one.T.amgcSparOf('kiki', NOW) === 'friend' && today.T.amgcSparMult('kiki') === 1);
   check('⑤ フレンドは7日で切れる', one.T.amgcSparOf('kiki', NOW + 7 * 86400000) === 'solo');
   // 同じ種で修行1回: 一人のほうが伸びが小さい
   const gain = (rows) => {

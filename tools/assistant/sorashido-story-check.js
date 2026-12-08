@@ -82,7 +82,8 @@ check('④ 2体とも待機 → オリヒメは寄る・キュービは後ずさ
 check('⑤ 2体とも跳ねる → 待機(打ち上げも待機)', /Orihime:hop,Kyubi:hop/.test(flat(4)) && /Orihime:idle,Kyubi:idle$/.test(posesIn(4).slice(-1)[0] || ''), flat(4));
 // パンドライベント「鍵の向こう側へ」(2026-11-02)のお話も、真ん中にパンドラを出すので monsters を使う(こちらは本来の使い方)
 // えるびんの登場のお話(2026-11-05 社長)も、真ん中にえるびんの胸から上の立ち絵(Erubin・ErubinSekiyuou)を出す
-const otherMon = EVENT_REPLAYS.filter((ev) => ev.id !== 'sorashido_join_2026_10_27' && !/^pandora_wings_/.test(ev.id) && ev.id !== 'erubin_join_2026_11' && (ev.script || []).some((l) => l && l.monsters));
+// 「咲かせて！ハナウタ・ノート」(flower3_2026_ep*・2026-11-24〜)も、窓の外のパンドラを真ん中に出すので monsters を使う(本来の使い方)
+const otherMon = EVENT_REPLAYS.filter((ev) => ev.id !== 'sorashido_join_2026_10_27' && !/^pandora_wings_/.test(ev.id) && !/^flower3_2026_ep/.test(ev.id) && ev.id !== 'erubin_join_2026_11' && (ev.script || []).some((l) => l && l.monsters));
 check('ほかのお話(ジャック・きゅうこなど)には monsters を付けていない', otherMon.length === 0, otherMon.map((ev) => ev.id).join(','));
 const art = read('monster-hero/src/parts/21-assistant.jsx');
 check('絵は全身の絵(KYUBI_IMG・ORIHIME_IMG)、待機アニメは withMonsterIdleArt', /Kyubi: typeof KYUBI_IMG/.test(art) && /Orihime: typeof ORIHIME_IMG/.test(art)

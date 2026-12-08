@@ -11,7 +11,7 @@ const check = (name, ok) => { console.log(`${ok ? 'OK' : 'NG'}: ${name}`); if (!
 check('① 口は typeof で確かめる', /typeof assistantMasmonTrainRowInfo === 'function' \? assistantMasmonTrainRowInfo\(id\) : null/.test(s) && /assistantMasmonTrainWatchOpen\(id\)/.test(s) && /assistantMasmonCheer\(id\)/.test(s));
 check('② battle の行だけ', /let ti = null; if \(place === 'battle'\)/.test(s));
 const acts = s.slice(s.indexOf('data-assistant-life-map-train-acts'), s.indexOf('data-assistant-life-map-cheer-why'));
-check('② ボタンは 44px 以上・応援は canCheer が偽なら押せない', ((acts.match(/min-h-\[44px\]/g) || []).length + (acts.match(/<P\b/g) || []).length) >= 2 /* 町の窓の薄い板(<P> = PlateButton thin・CSS で 44px)も数える(r1205-045) */ && /disabled=\{!ti\.canCheer\}/.test(acts) && /data-assistant-life-map-cheer-why/.test(s));
+check('② ボタンは 44px 以上・応援は canCheer が偽なら押せない', ((acts.match(/min-h-\[44px\]/g) || []).length + (acts.match(/<P\b/g) || []).length + (acts.match(/<AssistantLifeMapPlate\b/g) || []).length) >= 2 /* 町の窓の薄い板(<P> = PlateButton thin・CSS で 44px)も数える(r1205-045)。今は同じ板を包んだ AssistantLifeMapPlate */ && /disabled=\{!ti\.canCheer\}/.test(acts) && /data-assistant-life-map-cheer-why/.test(s));
 check('③ 対戦(β)は修行の列が無いときだけ右の列', /\{place === 'battle' && !ti && battleBtn\}/.test(s) && (s.match(/\{battleBtn\}/g) || []).length === 1);
 check('④ 見る画面の入れ物を地図の根元に1つ(+モンヒロバトルの選択画面の枠に1つ)', (s.match(/<AssistantMasmonTrainWatchHost\/>/g) || []).length === 2 && /function AssistantLifeBattleHall[\s\S]*?<AssistantMasmonTrainWatchHost\/>/.test(s));
 console.log(failed ? `\n${failed} 件 NG` : '\nすべてOK');
