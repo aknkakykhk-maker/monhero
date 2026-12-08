@@ -28,15 +28,22 @@ ok('直すと格子への乗りが悪くなるときは直さない',/if\(autoMe
 
 const tmp=fs.mkdtempSync(path.join(os.tmpdir(),'mh-meterfix-'));
 try{
+  let runNo=0;
   const analyze=(trackId,extra=[])=>{
-    const dir=path.join(tmp,`${trackId}${extra.length?'-x':''}`);fs.mkdirSync(dir);
+    const dir=path.join(tmp,`${trackId}-${++runNo}`);fs.mkdirSync(dir);
     const run=spawnSync(process.execPath,[path.join(__dirname,'rhythm-audio-analyze-v3.js'),'--track',trackId,'--write','--output-dir',dir,...extra],
       {cwd:ROOT,encoding:'utf8',maxBuffer:64*1024*1024,env:{...process.env,MHB_AUDIO_DECODE:'chromium'}});
     const file=path.join(dir,`${trackId.replace(/_/g,'-')}-v3-audio.json`);
     return fs.existsSync(file)?JSON.parse(fs.readFileSync(file,'utf8')):{error:run.stderr||run.stdout};
   };
+  // ブラウザ(Chromium)の音の読み方が変わり、いまはこの2曲でも読み違いが起きない(2026-12-08 半分のテンポ・4拍子と正しく読む)。
+  // そこで、前に起きていた読み違い(解析済みファイルに残る、そのときの自動判定)を --simulate-detected で再現し、警告から自動修正までの道を確かめる。
+  // 打点・音は本物のまま。人が決めた値(truth)へ直るか、止める警告が注意に変わるかは、今までどおり見る
+  const misread=trackId=>{const d=(JSON.parse(fs.readFileSync(path.join(__dirname,'authoring',`${trackId.replace(/_/g,'-')}-v3-audio.json`),'utf8')).timing||{}).detected||{};
+    return ['--simulate-detected',JSON.stringify({bpm:d.bpm,beatsPerBar:d.beatsPerBar,beatZeroMs:d.beatZeroMs})];};
   for(const [trackId,truth] of [['crossing_field',178.97],['six_eternel_beat',275.99]]){
-    const audio=analyze(trackId);
+    ok(`${trackId}: 再現する読み違いは3拍子(解析済みファイルの前の自動判定)`,JSON.parse(misread(trackId)[1]).beatsPerBar===3,misread(trackId)[1]);
+    const audio=analyze(trackId,misread(trackId));
     const t=audio.timing||{};
     ok(`${trackId}: 人が決めた値(${truth} BPM・4拍子)へ自動で直る`,t.source==='auto-corrected'&&t.beatsPerBar===4&&Math.abs(t.bpm/truth-1)<.0005,
       `${t.bpm} BPM・${t.beatsPerBar}拍子(${t.source})`);
@@ -48,7 +55,7 @@ try{
     const t=analyze(trackId).timing||{};
     ok(`${trackId}: 直さない`,t.source==='detected'&&t.beatsPerBar===3,`${t.bpm} BPM・${t.beatsPerBar}拍子(${t.source})`);
   }
-  const kept=analyze('crossing_field',['--no-auto-meter']);
+  const kept=analyze('crossing_field',['--no-auto-meter',...misread('crossing_field')]);
   ok('--no-auto-meter なら直さず、止める警告のまま',kept.timing&&kept.timing.source==='detected'
     &&(kept.warnings||[]).some(w=>w.code==='meter-doubt'&&w.severity==='critical'));
 }finally{fs.rmSync(tmp,{recursive:true,force:true});}

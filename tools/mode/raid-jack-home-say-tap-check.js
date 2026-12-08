@@ -121,9 +121,12 @@ const LINES_PER_SIZE = 6;
     await page.locator('[data-home-raid-say]').waitFor({ timeout: 20000 });
 
     const sides = new Set();
+    const hiddenAt = [], shownAt = new Set();
     for (const [w, h] of SIZES) {
       const tag = `${w}×${h}`;
       await page.setViewportSize({ width: w, height: h });
+      // 助手のワンポイントアドバイスの窓は、HOMEの上にときどき出て全体を覆う(boot/ja-wrap-beat-screen-check.js と同じ手当て)。「閉じる」で閉じる
+      await page.evaluate(() => { if (window.__mhTipCloser) return; window.__mhTipCloser = setInterval(() => { const d = [...document.querySelectorAll('[role=dialog]')].find((x) => /ワンポイントアドバイス/.test(x.getAttribute('aria-label') || '')); const b = d && [...d.querySelectorAll('button')].find((x) => /^閉じる$/.test((x.innerText || x.getAttribute('aria-label') || '').trim())); if (b) b.click(); }, 300); });
       await page.waitForTimeout(1800);   // 吹き出しの置き場所の測り直し(1.5秒ごと)を待つ
       let gridBad = [], tapBad = [], coverBad = [];
       for (let k = 0; k < LINES_PER_SIZE; k++) {
@@ -132,7 +135,7 @@ const LINES_PER_SIZE = 6;
           const say = document.querySelector('[data-home-raid-say]');
           if (!say) return null;
           // かぼちゃの上に置き場所が無いとき(幅320で、みゅあの台詞が長いとき)は、吹き出しを出さない(2026-10-24)
-          if (say.getAttribute('data-say-hidden') === 'true') return { hidden: true };
+          if (say.getAttribute('data-say-hidden') === 'true') { const cs = getComputedStyle(say); return { hidden: true, inert: cs.visibility === 'hidden' && cs.pointerEvents === 'none' }; }
           const r = say.getBoundingClientRect();
           const bad = [];
           for (let i = 0; i < 5; i++) for (let j = 0; j < 4; j++) {
@@ -146,8 +149,10 @@ const LINES_PER_SIZE = 6;
             box: [Math.round(r.left), Math.round(r.top), Math.round(r.width), Math.round(r.height)] };
         });
         if (!probe) { tapBad.push('吹き出しが見つからない(HOMEへ戻れなかった)'); break; }
-        // 出さないのは幅360未満だけ。出していないあいだは押せないので、この幅はここまで
-        if (probe.hidden) { if (w >= 360) gridBad.push('吹き出しを出していない(出さないのは幅360未満だけ)'); break; }
+        // 頭の上に置ける所が無いときは出さない(2026-10-24 窓口「頭の上だけ・置けなければ出さない」。横画面は上の帯と札で置けない)。
+        // 出さないときは見えず・押せない(施設やジャックの押し場所をふさがない)こと。出していないあいだは押せないので、この大きさはここまで
+        if (probe.hidden) { if (!probe.inert) gridBad.push('出さないのに、見えている・押せる吹き出しが残っている'); else hiddenAt.push(tag); break; }
+        shownAt.add(tag);
         sides.add(probe.side);
         if (probe.bad.length) gridBad.push(`${probe.side} ${probe.box.join(',')}: ${probe.bad.slice(0, 3).join(' / ')}`);
         if (SHOT && k === 0) await page.screenshot({ path: `${SHOT}/home-${w}x${h}.png` });
@@ -216,7 +221,10 @@ const LINES_PER_SIZE = 6;
       const size = await page.evaluate(() => ({ s: document.documentElement.scrollWidth, c: document.documentElement.clientWidth }));
       check(`${tag}: 画面が横にはみ出さない`, size.s <= size.c + 1, `${size.s} / ${size.c}`);
     }
-    console.log(`(吹き出しの置き場所: ${[...sides].join(' / ')})`);
+    console.log(`(吹き出しの置き場所: ${[...sides].join(' / ')}${hiddenAt.length ? ` ・置ける所が無くて出さない: ${hiddenAt.join(' / ')}` : ''})`);
+    // 出さない道で素通りしていないこと: 縦の画面(幅360以上)では、頭の上に置けて吹き出しを出す
+    const tall = SIZES.filter(([w, h]) => h > w && w >= 360).map(([w, h]) => `${w}×${h}`);
+    check('縦の画面(幅360以上)では、吹き出しを頭の上に出している', tall.every((t) => shownAt.has(t)), tall.filter((t) => !shownAt.has(t)).join(' / '));
     check('実行時エラーが出ない', errors.length === 0, errors.slice(0, 3).join(' | '));
   } catch (error) {
     check('検査の実行', false, String(error && error.message || error).slice(0, 500));
