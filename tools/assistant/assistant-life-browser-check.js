@@ -29,7 +29,7 @@ const SHOTS = process.argv.includes('--shots');
 const shotDir = path.join(root, 'docs/progress/assistant-peer/shots');
 let failed = 0;
 const check = (name, ok, detail = '') => { console.log(`${ok ? 'OK' : 'NG'}: ${name}${detail ? ` — ${detail}` : ''}`); if (!ok) failed++; };
-const { MIME, STORY_IDS, INTRO_KEYS, seed, toHome, finishTalk, homeFacesProblems, waitFaces } = require(path.resolve(__dirname, "life-browser-shared"));
+const { MIME, STORY_IDS, INTRO_KEYS, seed, toHome, finishTalk, homeFacesProblems, waitFaces, homeBadgeCounts } = require(path.resolve(__dirname, "life-browser-shared"));
 // 家を開く(施設「🏡 助手ライフ」)→ 入場の演出が終わるのを待つ → 「📋 居場所」の一覧へ
 const openHouse = async (page) => { await page.locator('[data-home-assistant-life]').click({ timeout: 20000 }).catch(() => {}); await page.locator('[data-assistant-life-screen]').waitFor({ timeout: 5000 }).catch(() => {}); await page.locator('[data-assistant-life-intro]').waitFor({ state: 'detached', timeout: 4000 }).catch(() => {}); };
 const toWhere = async (page) => { await page.locator('[data-assistant-life-icon="where"]').click({ timeout: 5000 }).catch(() => {}); await page.waitForTimeout(250); };
@@ -134,7 +134,10 @@ const overflowX = (page, sel) => page.evaluate((s) => { const el = document.quer
   const browser = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium' });
   const open = async ({ w, h, life = true, intro = false, bondAll = null, at = null }) => {
     const page = await browser.newPage({ viewport: { width: w, height: h }, deviceScaleFactor: SHOTS ? 2 : 1 });
-    if (at) await page.clock.install({ time: new Date(at) });
+    // 時刻を決めないと、助手の過ごし方(カード部屋の組・寝ている助手)が回した時間帯で変わり、夜に回すと落ちた(2026-12-08)。
+    //   決めていない回は、今日(日本時間)の 12:30 から時計を進める(日付は今日のまま。開催中のイベントは変わらない)
+    const at0 = at || `${new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10)}T12:30:00+09:00`;
+    await page.clock.install({ time: new Date(at0) });
     const errors = []; page.on('pageerror', e => errors.push(String(e)));
     await page.addInitScript(() => { window.__mhSupabaseStubbed = true; });
     await page.addInitScript(quietBootSeed());
@@ -151,11 +154,11 @@ const overflowX = (page, sel) => page.evaluate((s) => { const el = document.quer
     const { page, errors } = await open({ w: 390, h: 844 });
     // 流れてくる掛け合いが終わるのを待ってから顔を見る(掛け合いのあいだは出ない)
     await waitFaces(page);
-    const faceIds = await page.locator('[data-assistant-life-home-face]').evaluateAll(els => els.map(e => e.getAttribute('data-assistant-life-home-face')));
-    const badgeIds = await page.evaluate(() => [...document.querySelectorAll('[data-assistant-life-home-faces-ids]')].flatMap(e => (e.getAttribute('data-assistant-life-home-faces-ids') || '').split(',').filter(Boolean)));
-    check('① HOME の施設のボタンの顔バッジに、会った助手8人が全部出る(顔は最大3人ずつ+「+n」。居場所の記録は全員ぶん)', badgeIds.length === 8 && new Set(badgeIds).size === 8 && faceIds.length === 7, `記録 ${badgeIds.join(',')} / 顔 ${faceIds.length}枚`);
-    check('① 練習中の助手はモンヒロビート、カード研究の組は MFバトルカードのバッジ', (await page.locator('[data-assistant-life-home-faces="rhythm"] [data-assistant-life-home-face="momosuke"]').count()) === 1 && (await page.locator('[data-assistant-life-home-faces="card"] [data-assistant-life-home-face]').count()) === 3);
-    check('① 家と町にいる助手は施設「ライフ」のバッジ(4人は顔3人+「+1」)', (await page.locator('[data-assistant-life-home-faces="life"] [data-assistant-life-home-face]').count()) === 3 && (await page.locator('[data-assistant-life-home-faces="life"] [data-assistant-life-home-faces-extra="1"]').count()) === 1);
+    // 見える顔は顔の点(data-assistant-life-home-dot-face)。3人までは全員・4人以上は顔2つ+「+N」(2026-11-29 社長「各コンテンツにいる助手の数がわからない」)
+    const bc = await homeBadgeCounts(page);
+    check('① HOME の施設のボタンの顔バッジに、会った助手8人が全部出る(顔は3人まで全員・4人以上は顔2つ+「+n」。居場所の記録は全員ぶん)', bc.ids.length === 8 && new Set(bc.ids).size === 8 && bc.faces + bc.extras === 8 && bc.bad.length === 0, `記録 ${bc.ids.join(',')} / 顔 ${bc.faces}枚 / +n ${bc.extras}人${bc.bad.length ? ' / ' + bc.bad.join(' / ') : ''}`);
+    check('① 練習中の助手はモンヒロビート、カード研究の組は MFバトルカードのバッジ', JSON.stringify((bc.by.rhythm || {}).faces) === '["momosuke"]' && ((bc.by.card || {}).faces || []).length === 3, JSON.stringify(bc.by));
+    check('① 家と町にいる助手は施設「ライフ」のバッジ(4人は顔2人+「+2」)', ((bc.by.life || {}).ids || []).length === 4 && ((bc.by.life || {}).faces || []).length === 2 && (bc.by.life || {}).extra === 2, JSON.stringify(bc.by.life || null));
     check('① 帯は出ない', (await page.locator('[data-assistant-life-band]').count()) === 0);
     { const ng = await homeFacesProblems(page); check('① 顔バッジは、どのボタンでも右上にあり、何にも重ならない(縦 390×844)', ng.length === 0, ng.join(' / ')); }
     check('① 顔バッジははみ出さない(縦 390)', await page.evaluate(() => [...document.querySelectorAll('[data-assistant-life-home-faces]')].every(el => { const r = el.getBoundingClientRect(); return r.left >= -10 && r.right <= window.innerWidth + 10; })));
@@ -260,9 +263,14 @@ const overflowX = (page, sel) => page.evaluate((s) => { const el = document.quer
     await page.locator('[data-assistant-life-room-sheet] > button').first().click({ position: { x: 10, y: 10 } }).catch(() => {});
     {
       // ミハリ L13: 声をかけたあとの一言は、別の部屋を開いたら消える
+      //   一言は、次にどこかを押すと消える(2026-11-19 r1119-013 ⑥ A-1)。押すと部屋の切り替えより先に消えて見分けられないので、
+      //   声をかけるのはキーで押し(pointerdown を出さない)、別の部屋はお知らせと同じ口(ASSISTANT_LIFE_STORE の focus)で開く
+      await page.locator('[data-assistant-life-room="kyuko"]').click().catch(() => {}); await page.waitForTimeout(300);
+      await page.locator('[data-assistant-life-room-sheet="kyuko"] [data-assistant-life-room-act="invite"]').press('Enter').catch(() => {}); await page.waitForTimeout(600);
       const before = await page.locator('[data-assistant-life-note]').count();
-      await page.locator('[data-assistant-life-room="atsu"]').click().catch(() => {}); await page.waitForTimeout(300);
+      await page.evaluate(() => ASSISTANT_LIFE_STORE.set({ focus: 'atsu' })); await page.waitForTimeout(400);
       const after = await page.locator('[data-assistant-life-note]').count();
+      await endScene(page);
       check('⑬ 声をかけたあとの一言は、別の部屋を開くと消える(前の一言が残らない)', before >= 1 && after === 0, `${before}→${after}`);
       await page.locator('[data-assistant-life-room-sheet] > button').first().click({ position: { x: 10, y: 10 } }).catch(() => {});
     }
@@ -395,7 +403,7 @@ const overflowX = (page, sel) => page.evaluate((s) => { const el = document.quer
     await page.getByRole('button', { name: /モンヒロビート/ }).first().click({ timeout: 5000 }).catch(() => {});
     await page.waitForTimeout(1500);
     const gs = await page.evaluate(() => document.querySelector('.mh-home-player') ? 'HOME' : 'other');
-    check('⑤ HOME を離れると顔は出ない', gs === 'HOME' || (await page.locator('[data-assistant-life-home-face]').count()) === 0, gs);
+    check('⑤ HOME を離れると顔は出ない', gs === 'HOME' || (await page.locator('[data-assistant-life-home-face], [data-assistant-life-home-dot-face]').count()) === 0, gs);
     await page.waitForTimeout(2000);
     check('⑤ HOME の外にいるあいだは、様子を書き換えない', (await page.evaluate(() => localStorage.getItem('mh_assistant_life_v1'))) === lifeBefore);
     check('① 画面の出し入れでエラーが出ない', errors.length === 0, errors.slice(0, 2).join(' / '));
@@ -405,7 +413,7 @@ const overflowX = (page, sel) => page.evaluate((s) => { const el = document.quer
     { const P = await open({ w: 390, h: 844, at: '2026-11-08T12:30:00+09:00' }); await P.page.clock.resume(); await finishTalk(P.page); await reopen(P.page); await standProblems(P.page, STAND_COMBOS, '縦'); if (SHOTS) await P.page.screenshot({ path: path.join(shotDir, 'life-18-scene-after.png') }); await P.page.close(); }
     const L = await open({ w: 844, h: 390 });
     await waitFaces(L.page);
-    check('① 横 844×390 でも顔バッジが全部出て、はみ出さない', (await L.page.locator('[data-assistant-life-home-face]').count()) === 7 && await L.page.evaluate(() => { const ids = [...document.querySelectorAll('[data-assistant-life-home-faces-ids]')].flatMap(e => (e.getAttribute('data-assistant-life-home-faces-ids') || '').split(',').filter(Boolean)); return ids.length === 8 && [...document.querySelectorAll('[data-assistant-life-home-faces]')].every(el => { const r = el.getBoundingClientRect(); return r.left >= -10 && r.right <= window.innerWidth + 10; }); }));
+    check('① 横 844×390 でも顔バッジが全部出て、はみ出さない', await (async () => { const c = await homeBadgeCounts(L.page); return c.faces + c.extras === 8 && c.bad.length === 0; })() && await L.page.evaluate(() => { const ids = [...document.querySelectorAll('[data-assistant-life-home-faces-ids]')].flatMap(e => (e.getAttribute('data-assistant-life-home-faces-ids') || '').split(',').filter(Boolean)); return ids.length === 8 && [...document.querySelectorAll('[data-assistant-life-home-faces]')].every(el => { const r = el.getBoundingClientRect(); return r.left >= -10 && r.right <= window.innerWidth + 10; }); }));
     check('① 横: 施設「ライフ」はドック下段の右端(画面の右半分・ほかのボタンに重ならない)', await L.page.evaluate(() => { const el = document.querySelector('[data-home-assistant-life]'); if (!el) return false; const r = el.getBoundingClientRect(); const others = [...document.querySelectorAll('[data-home-fac]:not([data-home-fac="life"]),[data-home-monhero-success],.mh-home-side-btn')].filter(x => x.offsetParent).map(x => x.getBoundingClientRect()); return r.left > window.innerWidth / 2 && r.width < 220 && others.every(o => o.right <= r.left || o.left >= r.right || o.bottom <= r.top || o.top >= r.bottom); }));
     { const ng = await homeFacesProblems(L.page); check('① 横でも顔バッジはボタンの右上にあり、何にも重ならない', ng.length === 0, ng.join(' / ')); }
     if (SHOTS) await L.page.screenshot({ path: path.join(shotDir, 'life-5-home-faces-land.png') });
@@ -414,7 +422,7 @@ const overflowX = (page, sel) => page.evaluate((s) => { const el = document.quer
       const P = await open({ w: 390, h: 664 });
       await waitFaces(P.page); await finishTalk(P.page); await P.page.waitForTimeout(800);
       const ng = await homeFacesProblems(P.page);
-      check('① 縦 390×664 でも顔バッジはボタンの右上にあり、何にも重ならない', (await P.page.locator('[data-assistant-life-home-face]').count()) === 7 && ng.length === 0, ng.join(' / '));
+      check('① 縦 390×664 でも顔バッジはボタンの右上にあり、何にも重ならない', await (async () => { const c = await homeBadgeCounts(P.page); return c.faces + c.extras === 8 && c.bad.length === 0; })() && ng.length === 0, ng.join(' / '));
       if (SHOTS) await P.page.screenshot({ path: path.join(shotDir, 'life-1-home-faces-664.png') });
       await openHouse(P.page);
       const t = await P.page.evaluate(() => { const ti = document.querySelector('[data-assistant-life-title] .mhl-ti'); return ti && ti.scrollWidth <= ti.clientWidth + 1; });
@@ -525,7 +533,7 @@ const overflowX = (page, sel) => page.evaluate((s) => { const el = document.quer
     // ⑥ 印が偽
     const F = await open({ w: 390, h: 844, life: false });
     await F.page.waitForTimeout(3000);
-    check('⑥ 印が偽なら顔も施設「🏡 助手ライフ」も出ない', (await F.page.locator('[data-assistant-life-home-face]').count()) === 0 && (await F.page.locator('[data-home-assistant-life]').count()) === 0);
+    check('⑥ 印が偽なら顔も施設「🏡 助手ライフ」も出ない', (await F.page.locator('[data-assistant-life-home-face], [data-assistant-life-home-dot-face]').count()) === 0 && (await F.page.locator('[data-home-assistant-life]').count()) === 0);
     check('⑥ 印が偽なら様子を保存しない', (await ls(F.page, 'mh_assistant_life_v1')) === null);
     await F.page.close();
   } finally {

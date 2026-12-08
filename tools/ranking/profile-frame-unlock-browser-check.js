@@ -76,14 +76,6 @@ const openProfile = async (page) => {
   await page.waitForTimeout(1500);
 };
 
-// プロフィールは扉で分かれた(2026-12-06 束1)。フレームの札は「見た目」、助手の「次にもらえる」は「助手」の中にある
-const openProfileDoor = async (page, door) => {
-  await page.evaluate(() => document.querySelector('button[aria-label="プロフィールへ戻る"]')?.click());
-  await page.waitForTimeout(500);
-  await page.evaluate((d) => document.querySelector(`[data-profile-door="${d}"]`)?.click(), door);
-  await page.waitForTimeout(700);
-};
-
 const readFrames = (page) => page.evaluate(() => [...document.querySelectorAll('[data-profile-frame-option]')].map(el => ({
   id: el.getAttribute('data-profile-frame-option'),
   locked: el.getAttribute('data-profile-frame-locked') === 'yes',
@@ -103,7 +95,6 @@ async function run() {
   // 案内が出ていたら閉じる(低いLvでは出ないはずだが、出ても先へ進める)
   await low.evaluate(() => [...document.querySelectorAll('button')].find(b => b.textContent.trim() === '閉じる')?.click());
   await low.waitForTimeout(600);
-  await openProfileDoor(low, 'looks');
   await low.evaluate(() => document.querySelector('button[data-profile-tile="frame"]')?.click());
   await low.waitForTimeout(1000);
   const lowFrames = await readFrames(low);
@@ -193,10 +184,8 @@ async function run() {
     await high.waitForTimeout(500);
     if (!more) break;
   }
-  await openProfileDoor(high, 'assistant');
   const nextFrame = await high.evaluate(() => document.querySelector('[data-assistant-next-frame]')?.getAttribute('data-assistant-next-frame') || '');
   check('全部もらった助手には「次にもらえる」を出さない', nextFrame === '', nextFrame || 'なし');
-  await openProfileDoor(high, 'looks');
   await high.evaluate(() => document.querySelector('button[data-profile-tile="frame"]')?.click());
   await high.waitForTimeout(1000);
   const highFrames = await readFrames(high);

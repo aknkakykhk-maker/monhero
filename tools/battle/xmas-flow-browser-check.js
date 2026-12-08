@@ -73,7 +73,8 @@ const PRE = '2026-11-27T13:05:00+09:00', OPEN = '2026-11-28T10:05:00+09:00', AFT
       if (document.querySelector('[data-raid-jack-footer]')) return 'raid';
       const e = document.querySelector('[data-xmas-event]'); if (e) return `event:${e.getAttribute('data-xmas-event')}`;
       if (document.querySelector('[data-home-xmas-entry]') || document.querySelector('[data-home-raid-jack]')) return 'home';
-      if ([...document.querySelectorAll('button')].some((b) => /モード選びへ戻る/.test(b.innerText))) return 'rhythm';
+      // 曲えらびの「モード選びへ戻る」。縦(500px未満)は字を隠して絵だけのボタンになる(名前は aria-label に残る・2026-11-29)ので、名前でも見る
+      if ([...document.querySelectorAll('button')].some((b) => /モード選びへ戻る/.test(`${b.innerText} ${b.getAttribute('aria-label') || ''}`))) return 'rhythm';
       return 'other';
     });
     const tab = async (name) => { await page.getByRole('tab', { name }).first().click({ timeout: 5000 }).catch(() => {}); await page.waitForTimeout(900); };

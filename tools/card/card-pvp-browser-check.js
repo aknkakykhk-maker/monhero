@@ -315,6 +315,8 @@ const pvpGo = async (page, sel) => { await page.locator(sel).first().click(); aw
       const hasBtn = await btn.waitFor({ timeout: 5000 }).then(() => true).catch(() => false);
       check('⑫ 結果の画面に「この対戦を見る」が出る', hasBtn);
       if (hasBtn) {
+        // A が勝ってランクが上がった回は、ランクアップの演出が上に重なって押せない(ほかの所と同じく閉じてから押す・2026-12-08)
+        await closeRankFx(A);
         await btn.click();
         const bar = await A.locator('[data-card-replay-bar]').waitFor({ timeout: 10000 }).then(() => true).catch(() => false);
         check('⑫ 押すと、対戦の画面で再生の帯が出る', bar);
@@ -612,7 +614,23 @@ const pvpGo = async (page, sel) => { await page.locator(sel).first().click(); aw
     }
     // ⑳ 投了(2026-10-27 社長「マルチの報酬はさらに2倍」): 何番か戦ってから A が投了する。A は倒した数で決まる数の2倍・B は勝ちの数
     {
-      await A.waitForTimeout(40000); // 自分の番を何回か進める(3回より前に終わると0になる)
+      // 自分の番を何回か進める(3回より前に終わると0になる)。決め打ちの40秒で待つと、そのあいだに A が相手の3体を倒して
+      //   ふつうに勝ち切ることがあった(2026-12-08 夜の検査: A 1200(勝ち)・B 315(負け)・倒した 3)。
+      //   画面の上で「自分の番の帯」を数え、自分の番が3回を超え、相手を1体以上倒したら(2体倒したらその時点で)自動の手を止めてから投了する
+      await A.evaluate((minTurns) => { /* eslint-disable no-undef */
+        window.__t20 = { me: 0, done: false };
+        const seen = new Set();
+        const look = () => {
+          document.querySelectorAll('[data-card-turn-banner="me"]').forEach((el) => { if (!seen.has(el)) { seen.add(el); window.__t20.me += 1; } });
+          const kos = document.querySelectorAll('[data-card-mon^="1-"] [data-card-pose="ko"]').length;
+          if (!window.__t20.done && ((window.__t20.me > minTurns && kos >= 1) || kos >= 2)) { window.__t20.done = true; window.__mhCardPvpAuto = false; }
+        };
+        window.__t20.obs = new MutationObserver(look);
+        window.__t20.obs.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['data-card-pose', 'data-card-turn-banner'] });
+        look();
+      }, 3);
+      for (let i = 0; i < 180 && !(await A.evaluate(() => window.__t20.done)) && !(await A.locator('[data-card-pvp-result]').count()); i++) await A.waitForTimeout(500);
+      await A.evaluate(() => { window.__t20.obs.disconnect(); });
       const alive20 = !(await A.locator('[data-card-pvp-result]').count());
       if (alive20) {
         await A.evaluate(() => { window.__mhCardPvpAuto = false; });
