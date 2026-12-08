@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 411d3ae126440229
+// source-sha256: f5906e416f6e46b8
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -17770,6 +17770,7 @@ const RELEASE_FLAGS = {
   monsucStoryEp1: true,
   monsucBeta3: true,
   monsucMoveAttack: true,
+  monsucPlayMerge: false,
   cardAssistantTalk: true,
   missionDailyLine: true,
   cardGrowStyle: true,
@@ -265668,6 +265669,9 @@ const MSX_CSS = `
 /* 動いた数字の札 MsxGaugeFx(r1115-047・054): ゲージが伸び縮み・数字が数え上がり・増減の数字が浮かぶ */
 .msx .v-gfx{background:#1e1a36;border:1px solid #3b3566;border-radius:14px;padding:8px;margin-top:6px;display:flex;flex-direction:column;gap:6px}
 .msx .v-gfx .hd2{font-size:11px;font-weight:900;color:#fde047}
+/* 決まった月に遊んだ分を1行に(横・r1209-001 ②) */
+.msx .msx-pm1{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center;justify-content:center;margin-top:6px;padding:6px 10px;border-radius:12px;background:#1e1a36;border:1px solid #3b3566;font-size:14px;font-weight:900;color:#fff}
+.msx .msx-pm1 b.pu{color:#fde047}.msx .msx-pm1 b.pg{color:#93c5fd}.msx .msx-pm1 b.pn{color:#fca5a5}
 .msx .v-gfx .r{position:relative;display:grid;grid-template-columns:minmax(64px,28%) 1fr auto;align-items:center;gap:8px;min-height:26px}
 .msx .v-gfx .n{font-size:12px;font-weight:900;white-space:nowrap}.msx .v-gfx .n .e{margin-right:3px}
 .msx .v-gfx .tr{position:relative;height:9px;border-radius:5px;background:#0f0d24;border:1px solid #2f2a55;overflow:hidden}
@@ -271720,6 +271724,7 @@ const msxLayout = () => {
   if (w > h && h < 520) return 'land';
   return w <= 340 ? 's320' : '';
 };
+const msxPlayMergeOn = () => typeof RELEASE_FLAGS !== 'undefined' && !!RELEASE_FLAGS && RELEASE_FLAGS.monsucPlayMerge === true || typeof msxDebugOpened !== 'undefined' && msxDebugOpened === true;
 const msxCardOf = (v, stat) => v && v.cards ? v.cards[`train:${stat}`] || v.cards[`light:${stat}`] || null : null;
 const msxMemberName = m => !m ? '' : m.kind === 'base' || !m.name || m.name === m.species ? msxMonName(m.species) : m.name;
 const msxLoyalOf = s => {
@@ -273475,6 +273480,7 @@ function MsxPlay({
     }
     if (SUC.events && r0.s.last && (r0.s.last.kind === 'train' || r0.s.last.kind === 'play')) {
       const o = SUC.events.open(r0.s, 'after');
+      const pp = r0.out && r0.out.playPre ? r0.out.playPre : null;
       if (o.out && o.out.ev) {
         setRun({
           ...r0,
@@ -273482,7 +273488,10 @@ function MsxPlay({
           phase: 'event',
           out: {
             ev: o.out.ev,
-            slot: 'after'
+            slot: 'after',
+            ...(pp ? {
+              playPre: pp
+            } : {})
           }
         });
         return;
@@ -273572,6 +273581,20 @@ function MsxPlay({
     }
     const text = r.out.result ? `${MSX_STAT_NAME[a.stat] || ''}のトレーニング: ${MSX_RES[r.out.result].word}` : a.kind === 'rest' ? '休んだ' : a.kind === 'play' ? '遊んだ' : a.kind === 'clinic' ? '通院した' : '休み';
     next = pushLog(next, text);
+    if (a.kind === 'play' && msxPlayMergeOn() && SUC.events && typeof SUC.events.due === 'function' && SUC.events.due(r.state, 'after')) {
+      afterAct({
+        ...next,
+        out: {
+          ...next.out,
+          playPre: {
+            hp0: s.hp,
+            st0: s.stress,
+            ama0: Math.round(Number(s.ama) || 0)
+          }
+        }
+      });
+      return;
+    }
     if (r.out.result && typeof MsxTrainAct === 'function') {
       setActAt(r.state.turn);
       setActFrom(s);
@@ -276160,6 +276183,25 @@ const msxPeerCall = (from, to) => {
   const t = typeof ASSISTANT_PEER_CALLS !== 'undefined' && ASSISTANT_PEER_CALLS && ASSISTANT_PEER_CALLS[from] ? ASSISTANT_PEER_CALLS[from][to] : '';
   return typeof t === 'string' ? t.replace(/[(（].*$/, '').trim() : '';
 };
+function MsxPlayMergeRow({
+  pp,
+  s
+}) {
+  const sg = n => n > 0 ? `+${n}` : `−${Math.abs(n)}`;
+  const hp = Math.round(s.hp - pp.hp0);
+  const st = Math.round(s.stress - pp.st0);
+  const am = Number.isFinite(pp.ama0) ? Math.round((Number(s.ama) || 0) - pp.ama0) : 0;
+  return React.createElement("div", {
+    className: "msx-pm1",
+    "data-msx-play-merge": true
+  }, React.createElement("span", null, "🎈 遊び"), hp ? React.createElement("span", null, "❤️ 体力 ", React.createElement("b", {
+    className: hp > 0 ? 'pu' : 'pn'
+  }, sg(hp))) : null, st ? React.createElement("span", null, "💢 ストレス ", React.createElement("b", {
+    className: st < 0 ? 'pg' : 'pn'
+  }, sg(st))) : null, am ? React.createElement("span", null, "🍬 甘え ", React.createElement("b", {
+    className: "pu"
+  }, sg(am))) : null);
+}
 function MsxEvent({
   run,
   setRun,
@@ -276177,6 +276219,8 @@ function MsxEvent({
   const isStory = run.phase === 'story';
   const o = run.out || {};
   const view = o.ev || null;
+  const pp = !isStory && o.playPre && Number.isFinite(o.playPre.hp0) ? o.playPre : null;
+  const ppLand = !!pp && (msxLayout() === 'land' || typeof window !== 'undefined' && window.innerHeight < 640);
   const seenId = isStory ? `story.${s.aid}.${o.ep === 'special' ? 'special' : `ep${o.ep}`}` : view ? view.id : null;
   const [info, setInfo] = useState(null);
   useEffect(() => {
@@ -276288,8 +276332,8 @@ function MsxEvent({
         picked: {
           scenes: [r.out.next || (view && view.id ? `${view.id}.res` : null), r.out.scene].filter(Boolean),
           before: s.stats,
-          hp0: s.hp,
-          st0: s.stress,
+          hp0: pp ? pp.hp0 : s.hp,
+          st0: pp ? pp.st0 : s.stress,
           ...gfxSnap(s),
           res: r.out.res,
           delta: r.out.delta || null,
@@ -276310,7 +276354,7 @@ function MsxEvent({
     after: []
   }).after)) : [];
   const shown = (picked && (afterLines.length || !(view && view.watch)) ? afterLines : main.lines).slice(0, 4);
-  const head = isStory ? `${msxAidName(s.aid)}のお話 ${o.ep === 'special' ? '特別な1話' : `第${o.ep}話`}` : isUniq ? `${msxAidName(s.aid)}の${view.title ? `「${view.title}」` : 'お話'}` : view && view.id === 'ev.self.anniv' ? '初めての育成記念日' : view && view.head || main.label || '育成イベント';
+  const head = isStory ? `${msxAidName(s.aid)}のお話 ${o.ep === 'special' ? '特別な1話' : `第${o.ep}話`}` : isUniq ? `${msxAidName(s.aid)}の${view.title ? `「${view.title}」` : 'お話'}` : view && view.id === 'ev.self.anniv' ? '初めての育成記念日' : pp ? '🎈 遊びのイベント' : view && view.head || main.label || '育成イベント';
   const cheerIdx = view && Number.isInteger(view.cheer) ? view.cheer : null;
   const who = l => l.who === 'narr' ? null : l.who === 'issa' ? 'イッサ博士' : l.who === 'mon' ? run.nick : msxAidName(l.who);
   return React.createElement(React.Fragment, null, picked && Number.isFinite(picked.hp0) ? React.createElement(MsxBand, {
@@ -276320,6 +276364,14 @@ function MsxEvent({
     hpFrom: picked.hp0,
     stFrom: picked.st0,
     gainTag: typeof MsxGaugeFx !== 'function'
+  }) : pp ? React.createElement(MsxBand, {
+    s: {
+      ...s,
+      hp: pp.hp0,
+      stress: pp.st0
+    },
+    v: v,
+    ev: ev
   }) : React.createElement(MsxBand, {
     s: s,
     v: v,
@@ -276420,10 +276472,12 @@ function MsxEvent({
       });
     }
     const k = view && view.kind === 'team' ? 'team' : view && view.kind === 'cup' ? 'cup' : 'ikusei';
-    return React.createElement(MsxEvHead, {
+    return React.createElement(MsxEvHead, _extends({
       kind: k,
       title: head
-    });
+    }, pp ? {
+      label: head
+    } : {}));
   })(), React.createElement("div", _extends({
     className: "v-talk"
   }, guestLines.length ? {
@@ -276432,13 +276486,19 @@ function MsxEvent({
     key: i
   }, who(l) ? React.createElement("span", {
     className: "who"
-  }, who(l)) : null, who(l) ? `「${l.t}」` : l.t)) : React.createElement("div", null, picked ? '…' : 'なにか起きそうだ…'))), picked ? React.createElement(React.Fragment, null, Object.keys(ups).length ? React.createElement(MsxStRow, {
+  }, who(l)) : null, who(l) ? `「${l.t}」` : l.t)) : React.createElement("div", null, picked ? '…' : 'なにか起きそうだ…'))), picked ? React.createElement(React.Fragment, null, ppLand ? React.createElement(MsxPlayMergeRow, {
+    pp: pp,
+    s: s
+  }) : null, pp && !ppLand && typeof MsxGaugeFx === 'function' ? React.createElement(MsxGaugeFx, {
+    key: `gfx-${s.turn}-${picked.scenes.join('|')}`,
+    items: msxGfxItemsOf(picked, s)
+  }) : null, Object.keys(ups).length ? React.createElement(MsxStRow, {
     who: s,
     stats: s.stats,
     ups: ups
-  }) : null, typeof MsxGaugeFx === 'function' ? React.createElement(MsxGaugeFx, {
+  }) : null, (!pp || ppLand) && typeof MsxGaugeFx === 'function' ? React.createElement(MsxGaugeFx, {
     key: `gfx-${s.turn}-${picked.scenes.join('|')}`,
-    items: msxGfxItemsOf(picked, s)
+    items: msxGfxItemsOf(picked, s).filter(x => !ppLand || x.k !== 'hp' && x.k !== 'stress')
   }) : null, typeof MsxEvResult === 'function' && (!isStory || picked.delta) ? React.createElement(MsxEvResult, {
     delta: picked.delta,
     hasStats: Object.keys(ups).length > 0,
