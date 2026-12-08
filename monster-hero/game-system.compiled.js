@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: dc5016ceb1d91ae5
+// source-sha256: cdd02858116f6b11
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -276568,14 +276568,7 @@ const MSX_R3_CSS = `
 .msx .v-body.r3:has(> .q-say) .v-b2{margin-top:3px;gap:3px}
 .msx .v-body.r3:has(> .q-say) .v-b3{margin-top:1px;font-size:10px}
 .msx .r3 .msx-md-tg.q .tc .tg-nm{position:absolute;left:0;right:0;bottom:0;z-index:2;padding:0 1px 1px;background:rgba(18,12,6,.82);color:#fff;font-size:8.5px;font-weight:800;line-height:1.2;text-align:center;border-radius:0 0 6px 6px;pointer-events:none}
-/* 修行の技の升目は全幅にして升を大きく、技の詳しい欄は升目の下へ(2026-11-20 r1119-033 育-63・育-65: 升が約45px・技名 8px で「ローリン/モッチ」と折れていた) */
-.msx .r3 .q-twrap{flex-direction:column;align-items:stretch}
-.msx .r3 .msx-md-tg.q{grid-template-columns:repeat(4,minmax(0,1fr));width:100%;gap:5px}
-.msx .r3 .msx-md-tg.q .tc{width:100%;max-width:76px;justify-self:center}
-.msx .r3 .msx-md-tg.q .tc .tg-nm{font-size:10px;line-height:1.2;white-space:nowrap;letter-spacing:-.06em;padding:1px 0 2px} /* 1行で全部出す(「超ローリンモッ/チ」と折れていた) */
-.msx .r3 .q-td.side{flex:none;width:auto}
-.msx .r3 .msx-md-tg.q .tc .tg-ms{bottom:24px}
-.msx .r3 .msx-md-tg.q .tc .g{bottom:24px}
+/* 修行の技の升目は11/19の形(左に46pxの升・右に詳しさ)に戻した(2026-12-08 社長「11/19 の形に戻す」。11/20 r1119-033 で全幅・詳しさを下へ移していた) */
 .msx .r3 .q-td{padding:5px 8px;border-radius:10px;background:rgba(15,23,42,.96);border:1px solid #ffffff2b}
 .msx .r3 .q-td.in-pop{margin:0 10px 8px}
 .msx .r3 .q-td.side{flex:1 1 0;min-width:0}
@@ -276997,6 +276990,15 @@ const MSX_R3_CSS = `
 .msx.land .r3 .ap-tiles{grid-template-columns:repeat(4,minmax(0,1fr))}
 .msx.land .r3 .ap-tiles button.ap-tile{height:76px}
 .msx.land .v-ft.ap-ft{padding:4px 10px 4px}.msx.msx.land .v-ft.ap-ft>button.mhg-plate{min-height:40px}
+/* 修行に出る画面(Q1)を11/19の見た目のまま1画面に(2026-12-08): 「上がる見込み」の行は見た目を11/19の高さに戻し、押せる範囲(44px)は上下へ広げる */
+.msx .r3 .q-pv .q-pv-h.q-tgl{min-height:24px;position:relative;margin-bottom:0}
+.msx .r3 .q-pv .q-pv-h.q-tgl::after{content:"";position:absolute;left:0;right:0;top:-10px;bottom:-10px}
+.msx .r3 .q-slot li{gap:3px;white-space:nowrap;letter-spacing:-.04em}
+.msx .r3 .q-sec .v-stg{margin-top:3px}
+.msx .r3 .q-pv{margin-top:2px}
+.msx .r3 .q-note[data-msx-r3-qapt]{margin-top:2px}
+.msx .r3 .q-list>h3{margin-bottom:1px}
+.msx .r3 .msx-md-tg.q{margin-top:0}
 `;
 const MSX_R3_GEAR = Object.freeze({
   debut: 5,
@@ -280525,7 +280527,7 @@ function MsxR3Shugyo({
     if (!id) return React.createElement("div", {
       className: "q-slot msx-kp",
       "data-msx-r3-qslot": "0"
-    }, want.length ? superWhy ? `超修行は できない(${superWhy})` : '+ もう1つ選ぶと 🔥超修行' : noTech ? 'いま覚えられる技がない' : '＋ 下の緑の技を押して入れる');
+    }, want.length ? superWhy ? '超修行は できない' : '+ もう1つ選ぶと 🔥超修行' : noTech ? 'いま覚えられる技がない' : '＋ 下の緑の技を押して入れる');
     const t = all.find(x => x.id === id) || {};
     const bc = typeof SUC.techBoostConds === 'function' ? SUC.techBoostConds(s0, t, want) : [];
     const rate = typeof SUC.techRate === 'function' ? SUC.techRate(s0, t, {
@@ -280593,21 +280595,8 @@ function MsxR3Shugyo({
     className: "msx-kp",
     "data-msx-r3-qsay": true
   }, say)), React.createElement("div", {
-    className: `q-sec q-want${want.length ? '' : ' need'}`,
-    "data-msx-r3-qwant": true
-  }, React.createElement("h3", null, React.createElement("i", null, "1"), "覚えたい技", React.createElement("span", {
-    className: "tk"
-  }, "2つで🔥超修行・残り", superLeft, "回")), React.createElement("div", {
-    className: "q-slots"
-  }, slot(want[0]), slot(want[1])), isSuper ? React.createElement("div", {
-    className: "q-note y msx-kp",
-    "data-msx-r3-super": true
-  }, "🔥 超修行: チケット", superTk, "枚・2つとも覚えることがある・覚える率 +", SH.superAdd || 15, "%・能力の上がりと疲れは2回分") : null, superWhy && want.length ? React.createElement("div", {
-    className: "q-note msx-kp",
-    "data-msx-r3-superwhy": true
-  }, "🔥 ", superWhy, "ので、技は1つだけ選べる(別の技を押すと入れ替わる)") : null), React.createElement("div", {
     className: "q-sec"
-  }, React.createElement("h3", null, React.createElement("i", null, "2"), "行き先", React.createElement("span", {
+  }, React.createElement("h3", null, React.createElement("i", null, "1"), "行き先", React.createElement("span", {
     className: "tk"
   }, "🎫 チケット ", tickets, "枚")), React.createElement("div", {
     className: "r3-bar q-dest"
@@ -280665,7 +280654,14 @@ function MsxR3Shugyo({
   }, mulLine(pvMul, isSuper)) : null) : null) : null, SUC.DIST_UP && SUC.DIST_UP.course && Number.isInteger(SUC.DIST_UP.course[course]) ? React.createElement("div", {
     className: "q-note msx-kp",
     "data-msx-r3-qapt": true
-  }, "「", MSX_R3_DIST[SUC.DIST_UP.course[course]], "」の間合いの修行。ときどき、その間合い適性が1段上がる", typeof SUC.aptUpRoom === 'function' && !SUC.aptUpRoom(s0, SUC.DIST_UP.course[course], 'quest') ? '(この育成では、もう上がらない)' : '') : null), React.createElement("div", {
+  }, "ときどき「", MSX_R3_DIST[SUC.DIST_UP.course[course]], "」の間合い適性が1段上がる", typeof SUC.aptUpRoom === 'function' && !SUC.aptUpRoom(s0, SUC.DIST_UP.course[course], 'quest') ? '(この育成では、もう上がらない)' : '') : null), React.createElement("div", {
+    className: `q-sec q-want${want.length ? '' : ' need'}`,
+    "data-msx-r3-qwant": true
+  }, React.createElement("h3", null, React.createElement("i", null, "2"), "覚えたい技", React.createElement("span", {
+    className: "tk"
+  }, "2つで🔥超修行・残り", superLeft, "回")), React.createElement("div", {
+    className: "q-slots"
+  }, slot(want[0]), slot(want[1]))), React.createElement("div", {
     className: "q-sec q-list",
     "data-msx-r3-techlist": true
   }, React.createElement("h3", null, React.createElement("i", null, "3"), "覚えられる技", React.createElement("span", {
