@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: ffddd4ceee5446c3
+// generated-sha256: 1ee73337f2f04331
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -95587,10 +95587,22 @@ function AssistantLifeFriendGraph({ ids, st, hot = null, onPair }) {
     const a = ids[i], b = ids[j]; const lv = assistantPeerLevel(st, a, b);
     if (lv >= 3) lines.push({ a, b, lv, hot: !!(hot && hot.includes(a) && hot.includes(b)) });
   }
+  // 図が低いとき(幅320の縦など・高さ240px未満)は、となりの顔と名前の箱が重なった(2026-12-08 夜の全検査)。顔と名前を少し小さくする
+  const gRef = React.useRef(null);
+  const [small, setSmall] = React.useState(false);
+  React.useLayoutEffect(() => {
+    const el = gRef.current; if (!el) return undefined;
+    const measure = () => { const h = el.getBoundingClientRect().height; if (h > 0) setSmall(h < 240); };
+    measure();
+    const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(measure) : null;
+    if (ro) ro.observe(el);
+    return () => { if (ro) ro.disconnect(); };
+  }, []);
+  const fz = small ? 24 : 34;
   return (
     <div style={{ width: '100%', height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', borderRadius: 14, background: 'radial-gradient(circle at 50% 45%,#2b2552,#151130)', overflow: 'hidden' }}>
     {/* 輪が横に伸びて顔が離れすぎないよう、図は 横:縦 = 1.4:1 までに収める(PC・横の広い枠) */}
-    <div data-assistant-life-friend-graph style={{ position: 'relative', height: '100%', maxHeight: 420, aspectRatio: '1.4 / 1', maxWidth: '100%' }}>
+    <div ref={gRef} data-assistant-life-friend-graph data-assistant-life-friend-graph-small={small ? '1' : undefined} style={{ position: 'relative', height: '100%', maxHeight: 420, aspectRatio: '1.4 / 1', maxWidth: '100%' }}>
       <svg viewBox="0 0 100 100" preserveAspectRatio="none" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%' }}>
         {lines.map(l => { const [x1, y1] = pos[l.a], [x2, y2] = pos[l.b]; return (
           <g key={`${l.a}-${l.b}`} data-assistant-life-friend-line={assistantLifePairKey(l.a, l.b)} style={{ cursor: 'pointer' }} onClick={() => onPair && onPair([l.a, l.b])}>
@@ -95600,10 +95612,10 @@ function AssistantLifeFriendGraph({ ids, st, hot = null, onPair }) {
       </svg>
       {ids.map(id => { const on = !!(hot && hot.includes(id)); return (
         <div key={id} aria-hidden="true" style={{ position: 'absolute', left: `${pos[id][0]}%`, top: `${pos[id][1]}%`, transform: 'translate(-50%,-50%)', display: 'flex', flexDirection: 'column', alignItems: 'center', pointerEvents: 'none' }}>
-          <div style={{ width: 34, height: 34, borderRadius: '50%', overflow: 'hidden', border: `2px solid ${on ? '#fde047' : '#fff'}`, boxShadow: on ? '0 0 0 3px #fde04766' : 'none', background: '#312e5a' }}>
-            {typeof AssistantFace === 'function' && assistantById(id) ? <AssistantFace who={assistantById(id)} size={30} /> : null}
+          <div style={{ width: fz, height: fz, borderRadius: '50%', overflow: 'hidden', border: `2px solid ${on ? '#fde047' : '#fff'}`, boxShadow: on ? '0 0 0 3px #fde04766' : 'none', background: '#312e5a' }}>
+            {typeof AssistantFace === 'function' && assistantById(id) ? <AssistantFace who={assistantById(id)} size={fz - 4} /> : null}
           </div>
-          <b className="alu-nw" style={{ fontSize: 11, color: '#fff', background: '#151130e6', borderRadius: 999, padding: '0 6px', marginTop: 1 }}>{assistantLifeName(id)}</b>
+          <b className="alu-nw" style={{ fontSize: small ? 10 : 11, lineHeight: small ? '13px' : undefined, color: '#fff', background: '#151130e6', borderRadius: 999, padding: small ? '0 4px' : '0 6px', marginTop: 1 }}>{assistantLifeName(id)}</b>
         </div>); })}
     </div>
     </div>);

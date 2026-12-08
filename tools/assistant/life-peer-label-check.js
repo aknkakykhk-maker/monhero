@@ -1,4 +1,5 @@
 // 助手ライフ「きずな」の関係図で、線の上の Lv の札が、名前・顔・ほかの札に重ならないことを見る(2026-11-14 社長・窓口 r1114-091)
+//   2026-12-05 r1205-028 から型の関係図(札なし・線の色と太さで Lv)。線が全部あり、顔と名前が重ならず図に収まることを見る
 //   node tools/assistant/life-friendship-shots.js <出力フォルダ>   → <出力>/<390|320>-<名前>.jpg
 const http = require('http'), fs = require('fs'), path = require('path');
 const root = path.resolve(__dirname, '..', '..'), PORT = 9283;
@@ -37,6 +38,8 @@ const shotDir = OUTDIR;
       }
     });
     await page.addInitScript(quietBootSeed()); await page.addInitScript(updateNoticeSeed()); await page.addInitScript(oneTimeNoticeSeed());
+    // 線の上の Lv の札は新UIの関係図だけに出る(56-assistant-peer.jsx の v2)。共通の下ごしらえは旧UIで開くので、新UIを選んだ人にする
+    await page.addInitScript(() => { localStorage.setItem('mh_assistant_life_ui_v2', 'true'); localStorage.setItem('mh_assistant_life_ui_v2_default_v1', 'true'); });
     await page.addInitScript(seed, { storyIds, introKeys: INTRO_KEYS, life: true, intro: false, bondAll: null });
     await page.addInitScript(() => { localStorage.setItem('mh_assistant_peer_bond_v1', JSON.stringify({ 'kiki-mua': 900, 'dra-mua': 800, 'atsu-kiki': 450, 'momosuke-mua': 2000, 'dra-kiki': 700, 'dra-momosuke': 300, 'atsu-sorashido': 300, 'erubin-kyuko': 130, 'kiki-kyuko': 200, 'kyuko-sorashido': 260, 'erubin-sorashido': 1000, 'atsu-kyuko': 130, 'kyuko-momosuke': 460, 'atsu-erubin': 1500, 'dra-sorashido': 300 })); });
     await page.addInitScript((f) => { const t = setInterval(() => { try { if (typeof RELEASE_FLAGS !== 'undefined') { RELEASE_FLAGS.assistantLifeProfile = f; clearInterval(t); } } catch {} }, 2); }, flag);
@@ -60,18 +63,25 @@ const shotDir = OUTDIR;
       const page = await open(v, true);
       await page.locator('[data-assistant-life-icon="friends"]').click({ timeout: 8000 });
       await page.waitForTimeout(900);
+      // 2026-12-05 r1205-028 から、新UIの友情は型の画面(56-assistant-life-house-typed.jsx の AssistantLifeFriendGraph)。
+      //   線の上の Lv の札はやめ、線の色・太さで友情Lv を表す。札が重ならないことの代わりに、Lv3 からの線が全部あり、
+      //   顔と名前どうしが重ならず、図の中に収まり、名前が切れないことを見る
       const r = await page.evaluate(() => {
         const box = (e) => { const b = e.getBoundingClientRect(); return { l: b.left, r: b.right, t: b.top, b: b.bottom }; };
         const hit = (a, b) => a.l < b.r - 1 && a.r > b.l + 1 && a.t < b.b - 1 && a.b > b.t + 1;
-        const nodes = [...document.querySelectorAll('[data-assistant-peer-node]')].map(e => ({ id: e.getAttribute('data-assistant-peer-node'), b: box(e) }));
-        const tags = [...document.querySelectorAll('[data-assistant-peer-link-lv]')].map(e => ({ id: e.getAttribute('data-assistant-peer-link-lv'), b: box(e.querySelector('rect')) }));
+        const g = document.querySelector('[data-assistant-life-friend-graph]'); if (!g) return { nodes: 0, lines: 0, want: -1, bad: ['関係図が無い'] };
+        const G = box(g);
+        const nodes = [...g.children].filter(e => e.tagName === 'DIV').map(e => { const nm = e.querySelector('b'); return { id: nm ? nm.textContent : '?', b: box(e), cut: !!nm && nm.scrollWidth > nm.clientWidth + 1 }; });
+        const lines = g.querySelectorAll('[data-assistant-life-friend-line]').length;
+        const st = ASSISTANT_PEER_STORE.state, ids = ASSISTANTS.map(a => a.id).filter(id => nodes.some(n => n.id === assistantLifeName(id)));
+        let want = 0; for (let i = 0; i < ids.length; i++) for (let j = i + 1; j < ids.length; j++) if (assistantPeerLevel(st, ids[i], ids[j]) >= 3) want++;
         const bad = [];
-        for (const t of tags) { for (const n of nodes) if (hit(t.b, n.b)) bad.push(`${t.id} の札が ${n.id} に重なる`); }
-        for (let i = 0; i < tags.length; i++) for (let j = i + 1; j < tags.length; j++) if (hit(tags[i].b, tags[j].b)) bad.push(`${tags[i].id} と ${tags[j].id} の札が重なる`);
-        return { nodes: nodes.length, tags: tags.length, bad };
+        for (let i = 0; i < nodes.length; i++) for (let j = i + 1; j < nodes.length; j++) if (hit(nodes[i].b, nodes[j].b)) bad.push(`${nodes[i].id} と ${nodes[j].id} が重なる`);
+        for (const n of nodes) { if (n.b.l < G.l - 1 || n.b.r > G.r + 1 || n.b.t < G.t - 1 || n.b.b > G.b + 1) bad.push(`${n.id} が図の外`); if (n.cut) bad.push(`${n.id} の名前が切れる`); }
+        return { nodes: nodes.length, lines, want, bad };
       });
-      check(`${v.w}×${v.h}: 線の上の札(${r.tags})が、顔と名前(${r.nodes}人)・ほかの札に重ならない`, r.nodes >= 6 && r.tags >= 8 && r.bad.length === 0, r.bad.slice(0, 4).join(' / ') || `札${r.tags}`);
-      if (process.env.SHOTS) await page.locator('[data-assistant-peer-map]').screenshot({ path: path.join(shotDir, `peer-label-${v.w}.jpg`), type: 'jpeg', quality: 85 });
+      check(`${v.w}×${v.h}: 関係図の線(${r.lines}本・Lv3 から ${r.want}組)が全部あり、顔と名前(${r.nodes}人)が重ならず図の中に収まる`, r.nodes >= 6 && r.want >= 8 && r.lines === r.want && r.bad.length === 0, r.bad.slice(0, 4).join(' / ') || `線${r.lines}`);
+      if (process.env.SHOTS) await page.locator('[data-assistant-life-friend-graph]').screenshot({ path: path.join(shotDir, `peer-label-${v.w}.jpg`), type: 'jpeg', quality: 85 });
       await page.close();
     }
   } finally { await browser.close(); server.close(); }

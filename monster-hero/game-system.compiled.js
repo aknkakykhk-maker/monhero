@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 17aa7d77b10df243
+// source-sha256: 1e7d2037743c117c
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -216750,6 +216750,23 @@ function AssistantLifeFriendGraph({
       hot: !!(hot && hot.includes(a) && hot.includes(b))
     });
   }
+  const gRef = React.useRef(null);
+  const [small, setSmall] = React.useState(false);
+  React.useLayoutEffect(() => {
+    const el = gRef.current;
+    if (!el) return undefined;
+    const measure = () => {
+      const h = el.getBoundingClientRect().height;
+      if (h > 0) setSmall(h < 240);
+    };
+    measure();
+    const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(measure) : null;
+    if (ro) ro.observe(el);
+    return () => {
+      if (ro) ro.disconnect();
+    };
+  }, []);
+  const fz = small ? 24 : 34;
   return React.createElement("div", {
     style: {
       width: '100%',
@@ -216762,7 +216779,9 @@ function AssistantLifeFriendGraph({
       overflow: 'hidden'
     }
   }, React.createElement("div", {
+    ref: gRef,
     "data-assistant-life-friend-graph": true,
+    "data-assistant-life-friend-graph-small": small ? '1' : undefined,
     style: {
       position: 'relative',
       height: '100%',
@@ -216826,8 +216845,8 @@ function AssistantLifeFriendGraph({
       }
     }, React.createElement("div", {
       style: {
-        width: 34,
-        height: 34,
+        width: fz,
+        height: fz,
         borderRadius: '50%',
         overflow: 'hidden',
         border: `2px solid ${on ? '#fde047' : '#fff'}`,
@@ -216836,15 +216855,16 @@ function AssistantLifeFriendGraph({
       }
     }, typeof AssistantFace === 'function' && assistantById(id) ? React.createElement(AssistantFace, {
       who: assistantById(id),
-      size: 30
+      size: fz - 4
     }) : null), React.createElement("b", {
       className: "alu-nw",
       style: {
-        fontSize: 11,
+        fontSize: small ? 10 : 11,
+        lineHeight: small ? '13px' : undefined,
         color: '#fff',
         background: '#151130e6',
         borderRadius: 999,
-        padding: '0 6px',
+        padding: small ? '0 4px' : '0 6px',
         marginTop: 1
       }
     }, assistantLifeName(id)));
