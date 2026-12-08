@@ -88,6 +88,7 @@ const pct = (a, p) => a.length ? a[Math.min(a.length - 1, Math.floor(a.length * 
       if (p && p.then) p.then(mark, mark); return p; };
   });
   await context.addInitScript(seed(SONG));
+  await context.addInitScript(require('../boot/quiet-boot-seed').eventStorySeed()); // 手で書いた既読のあとに共通の種(新しいお話が先に流れない)
   const page = await context.newPage();
   const cdp = await context.newCDPSession(page);
   const errors = []; page.on('pageerror', (e) => errors.push(String(e).slice(0, 200)));

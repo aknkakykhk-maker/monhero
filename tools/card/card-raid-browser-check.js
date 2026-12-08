@@ -122,7 +122,7 @@ const check = (name, ok, detail = '') => { console.log(`${ok ? 'OK' : 'NG'}: ${n
     const rec = await page.evaluate(() => { try { return JSON.parse(localStorage.getItem('mh_card_record_v1')); } catch { return null; } });
     check('⑤ 助手と対戦の記録に投了を数えない', !rec || !rec.cpu || !(rec.cpu.surrender > 0), JSON.stringify(rec && rec.cpu));
     const after = await page.evaluate(() => Object.fromEntries(Object.keys(localStorage).filter((k) => k.startsWith('mh_') && !k.startsWith('mh_card_')).map((k) => [k, localStorage.getItem(k)])));
-    const volatile = /^mh_(debug_|last_|play_|session|boot|reload|device|playtime|visit|bgm_|se_|audio|login|daily_|mission|update|seen_build|build|assistant_peer|screen_trail)/;
+    const volatile = /^mh_(debug_|last_|play_|session|boot|reload|device|playtime|visit|bgm_|se_|audio|login|daily_|mission|update|seen_build|build|assistant_peer|screen_trail|crash_watch_v1)/; // mh_crash_watch_v1 … 落ちたときの記録の「いまの様子」(15秒ごとに上書き)
     const changed = Object.keys(before).filter((k) => !volatile.test(k) && before[k] !== after[k]);
     check('⑤ mh_card_* 以外の保存を書き換えない', changed.length === 0, changed.join(','));
     // ⑦ 挑むたびにボスの3体が変わる(ハム種2体+ほか1体・台帳 r1126-101 追記1)。SHOT_DIR のときは VS と盤を撮る

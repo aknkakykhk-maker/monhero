@@ -75,7 +75,7 @@ const BODY = '通信のずれで、相手と場が合わなくなりました。
 // 試合で変わってよい保存(時刻・画面の位置など)。これ以外の mh_* が変わったら NG
 // 助手どうしの掛け合い(56-assistant-peer)は、画面に入ったときに(90秒あけて)流れ、記録とミッションの「助手とふれあう」を書く。試合とは関係ないので見ない。
 //   ミッション(mh_missions)は、カードの1戦・勝ち(cardPlays・cardWins)が動いていないかだけを別に見る(2026-11-08: 入口へ戻ったときに掛け合いが流れて NG になっていた)
-const LOOSE = /^mh_(last_|session|bgm|screen|seen_at|app_|boot|play_time|login|card_last_view|card_pvp_last|card_top_view|card_chat|assistant_peer_|assistant_life_play_v1$|missions$)/;
+const LOOSE = /^mh_(last_|session|bgm|screen|seen_at|app_|boot|play_time|login|card_last_view|card_pvp_last|card_top_view|card_chat|assistant_peer_|assistant_life_play_v1$|missions$|crash_watch_v1$)/; // mh_crash_watch_v1 … 落ちたときの記録の「いまの様子」(15秒ごとに上書き)
 const cardMission = (raw) => { let n = 0; const walk = (v) => { if (!v || typeof v !== 'object') return; for (const [k, x] of Object.entries(v)) { if ((k === 'cardPlays' || k === 'cardWins') && Number.isFinite(x)) n += x; else walk(x); } }; try { walk(JSON.parse(raw || 'null')); } catch (_) { /* 読めない */ } return n; };
 
 (async () => {

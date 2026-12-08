@@ -31,6 +31,12 @@ const STORY_TESTERS = Object.freeze({
 
 // 種に入れない印と、その理由(足すときは理由を書く)
 const NOT_SEED = Object.freeze({
+  // モンサクのお話の既読は mh_rhythm_event_story_v1(RHYTHM_EVENT_STORY_KEY と同じキー)。eventStorySeed が入れる
+  MSX_STORY_SEEN_KEY: 'RHYTHM_EVENT_STORY_KEY と同じキー(eventStorySeed が入れる)',
+  // 第2話を本編で飛ばした人だけに出る、みゅあの1回きりの知らせ(飛ばした印 skippedAt が無いと出ない)。HOME で流れるお話ではない
+  MONSUC_STORY_SKIP_SEEN_KEY: '飛ばした人だけの1回きりの知らせ(skippedAt が無ければ出ない)',
+  // クリスマスイベントのお話の章の進み { cleared, seen }。お話のタブの中の進みで、HOME で画面いっぱいに流れるものではない
+  XMAS_STORY_STORAGE_KEY: 'イベントのお話のタブの中の進み(HOME では流れない)',
   // MFバトルカードの🤖オートの吹き出し。お話ではなく、ONE_TIME_NOTICE_SCRIPT(oneTimeNoticeSeed)が見たことにする
   CARD_AUTO_INTRO_SEEN_KEY: 'oneTimeNoticeSeed が入れる(吹き出しで、お話ではない)',
   // HELL のお話の試し見(デバッグの見本)。プレイヤーの HOME では流れない
