@@ -376,13 +376,6 @@
     "✗ 5件NG"
    ]
   },
-  "mode/rhythm-chart-v3-check.js": {
-   "since": "2026-12-05",
-   "why": "main でも落ちる(--refresh-known-fail で main の結果から載せた・担当の部で直す)",
-   "lines": [
-    "✗ 公開中の全曲(Rev.7以降): クロスが押さえっぱなしの外側にある(既知の例外を除く) (seasons_of_a_little_plaza EXPERT 156 / seasons_of_a_little_plaza EXPERT 596 / seasons_of_a_little_plaza MASTER 266 / seasons_of_a_little_plaza MASTER 650)"
-   ]
-  },
   "mode/rhythm-forced-rotation-check.js": {
    "since": "2026-12-07",
    "why": "main でも落ちる(--refresh-known-fail で main の結果から載せた・担当の部で直す)",
