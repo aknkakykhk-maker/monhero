@@ -620,12 +620,13 @@ const pvpGo = async (page, sel) => { await page.locator(sel).first().click(); aw
         await A.getByRole('button', { name: '投了する' }).click();
       }
       for (let i = 0; i < 60 && !((await A.locator('[data-card-pvp-reward]').count()) && (await B.locator('[data-card-pvp-reward]').count())); i++) await A.waitForTimeout(500);
-      const got20 = await A.evaluate(() => { const r = CARD_PVP.get().result; const f = r && r.facts; const base = f ? cardPvpRewardBase('surrender', f) : null; return { reward: r && r.reward, f, base, x: CARD_PVP_REWARD.x }; });
+      // クリスマスイベントの期間は、マルチの2倍のあとにイベントの倍が掛かる(84 の pvpReward・cardEventBonusApply。⑥ と同じく本体の関数で見る)
+      const got20 = await A.evaluate(() => { const r = CARD_PVP.get().result; const f = r && r.facts; const base = f ? cardPvpRewardBase('surrender', f) : null; const ev = typeof cardEventBonusMult === 'function' ? cardEventBonusMult() : 1; const ap = (n) => (typeof cardEventBonusApply === 'function' ? cardEventBonusApply(n, ev) : n); return { reward: r && r.reward, f, base, x: CARD_PVP_REWARD.x, ev, a: base ? ap(base.point * CARD_PVP_REWARD.x) : null, win: ap(800) }; });
       const shown20 = await Promise.all([A, B].map((pg) => pg.locator('[data-card-pvp-reward]').innerText().catch(() => '')));
       const nums20 = shown20.map((t) => Number(((t || '').match(/もらったビートP:\s*(\d+)/) || [])[1]));
-      check('⑳ 投了した側の「もらったビートP」は、倒した数で決まる数の2倍(投了された側は勝ちの 800 か、その日はじめてなら 850)',
-        alive20 && got20.reward === 'surrender' && got20.x === 2 && got20.base && nums20[0] === got20.base.point * 2 && (nums20[1] === 800 || nums20[1] === 850),
-        `A ${shown20[0].replace(/\n/g, ' ')}(倒した ${got20.f && got20.f.kos}・番 ${got20.f && got20.f.ownTurns}・2倍前 ${got20.base && got20.base.point})/ B ${nums20[1]}`);
+      check('⑳ 投了した側の「もらったビートP」は、倒した数で決まる数の2倍(投了された側は勝ちの 800 か、その日はじめてなら 850。イベントの期間はどちらも倍が掛かり、+50 には掛けない)',
+        alive20 && got20.reward === 'surrender' && got20.x === 2 && got20.base && nums20[0] === got20.a && (nums20[1] === got20.win || nums20[1] === got20.win + 50),
+        `A ${shown20[0].replace(/\n/g, ' ')}(倒した ${got20.f && got20.f.kos}・番 ${got20.f && got20.f.ownTurns}・2倍前 ${got20.base && got20.base.point}・イベントの倍 ${got20.ev}・見込み ${got20.a})/ B ${nums20[1]}(見込み ${got20.win} か +50)`);
       await A.evaluate(() => { window.__mhCardPvpAuto = true; });
       await newPrivateMatch();
     }
