@@ -1,4 +1,4 @@
-// 助手の標準の服の立ち絵(images/assistant/<接頭辞>_<表情>.PNG)の「透明な余白を除いた範囲」を測り、
+// 助手の標準の服の立ち絵(images/assistant/<接頭辞>_<表情>.webp。2026-11-29 r1126-119 で PNG から WebP に替えた)の「透明な余白を除いた範囲」を測り、
 // 84-screen-card-battle.jsx の CARD_ART_KNOWN_BOX の表を書き直す(2026-10-26 社長「みゅあの立ち絵だけ小さい」の続き)。
 //   端末が canvas の画素を読めないときも、立ち絵を欄の高さに合わせるため。測り方は 84 の cardArtBox と同じ
 //   (列・行ごとに不透明(α>24)な点を数え、3点以上ある所だけを範囲にする)。着替えの服(halloween など)は測らない
@@ -28,18 +28,23 @@ const measure = async (file) => {
 };
 
 (async () => {
-  const files = fs.readdirSync(DIR).filter((f) => /^[a-z]+_[a-z]+\.PNG$/.test(f)).sort();
+  // 絵は WebP(r1126-119)。同じ名前の PNG が残っていても WebP を測る(ゲームが読むのは WebP)。表のキーは拡張子を除いた名前
+  const pick = (dir, re) => {
+    const by = new Map();
+    for (const f of fs.readdirSync(dir)) { const m = re.exec(f); if (m && (!by.has(m[1]) || /\.webp$/.test(f))) by.set(m[1], f); }
+    return [...by.entries()].sort((a, b) => (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0));
+  };
   const lines = [];
-  for (const f of files) {
+  for (const [key, f] of pick(DIR, /^([a-z]+_[a-z]+)\.(?:PNG|png|webp)$/)) {
     const box = await measure(path.join(DIR, f));
-    if (box) lines.push(`  ${f.replace(/\.PNG$/, '')}: [${box.join(', ')}],`);
+    if (box) lines.push(`  ${key}: [${box.join(', ')}],`);
   }
   // 全身画から切り出した立ち絵(ふだんの服。ASSISTANT_STAND_ART の 'stand-normal')。着替え(stand-halloween など)は測らない
   const STAND = path.join(DIR, 'stand-normal');
   if (fs.existsSync(STAND)) {
-    for (const f of fs.readdirSync(STAND).filter((x) => /^[a-z]+_[a-z]+\.png$/.test(x)).sort()) {
+    for (const [key, f] of pick(STAND, /^([a-z]+_[a-z]+)\.(?:png|webp)$/)) {
       const box = await measure(path.join(STAND, f));
-      if (box) lines.push(`  'stand-normal/${f.replace(/\.png$/, '')}': [${box.join(', ')}],`);
+      if (box) lines.push(`  'stand-normal/${key}': [${box.join(', ')}],`);
     }
   }
   const block = [BEGIN, ...lines, END].join('\n');
