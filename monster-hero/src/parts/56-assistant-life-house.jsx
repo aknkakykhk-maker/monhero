@@ -398,7 +398,7 @@ const ASSISTANT_LIFE_GRID4_CSS = ASSISTANT_LIFE_HOUSE_CSS.split('\n').filter(l =
     .map(x => `.mhl-house[data-assistant-life-house-typed="1"] ${x}`).join(',') + '{font-size:11px!important}'
   + '\n.mhl-house[data-assistant-life-house-typed="1"] .mhl-room .tag b{line-height:13px!important}'
   + '\n.mhl-house[data-assistant-life-house-typed="1"] .mhl-room .lv{top:23px}'
-  + '\n.mhl-house[data-assistant-life-house-typed="1"] .mhl-board b{line-height:1.3}.mhl-house[data-assistant-life-house-typed="1"] .mhl-board p{-webkit-line-clamp:1;line-height:1.3}'
+  + '\n.mhl-house[data-assistant-life-house-typed="1"] .mhl-board b{line-height:1.3}.mhl-house[data-assistant-life-house-typed="1"] .mhl-board p{-webkit-line-clamp:2;line-height:1.3}.mhl-house[data-assistant-life-house-typed="1"] .mhl-board{flex-wrap:nowrap}' // 長い出来事も2行まで読める(390・360 幅は全文が入る)(1件だけ出すので、下へ送らず右の見えない列へも回さない・2026-12-08 社長「これで公開」)
   + '\n.mhl-house[data-assistant-life-house-typed="1"] .mhl-room .evm{font-size:16px}';
 // 助手ライフを開いている間は、上に出る育ちの札(💗+2 など)を右へ寄せる。左だと、上の副題「…間でみんなが動く」に重なって字を隠す(2026-11-14 社長)
 const ASSISTANT_LIFE_FX_CSS = '.mh-gfx-chips.left{left:auto;right:10px;align-items:flex-end}';
