@@ -40,7 +40,7 @@ window.addEventListener('unhandledrejection', function(ev){ window.__mhErr('[pro
 // ここでは各ファイルの実サイズを重みにして、実際に受け取ったバイト数で動かす。
 window.__mhBoot = (function () {
   // 起動時に読み込むファイルの実サイズ(バイト)。tools/build.js が実ファイルから書き込む
-  var SIZES = {"vendor/react.production.min.js":10751,"vendor/react-dom.production.min.js":131835,"data/images/images-ally.js":127471,"data/images/images-enemy.js":4003,"data/ally-monsters.js":60894,"data/lineages.js":26476,"data/breeder.js":161089,"data/enemy-monsters.js":7879,"data/skills.js":4375,"data/rhythm-mode.js":8127351,"data/rhythm-lane-svg.js":13321,"data/rhythm-geometry-calibration.js":15552,"data/rhythm-result-replay-remount.js":5743,"data/rhythm-event.js":110426,"data/changelog.js":2255399,"data/help.js":1117230,"data/rhythm-step3-release.js":8517,"data/assistants.js":2372835,"data/card-battle-cards.js":124624,"data/assistant-masmon-techs.js":122170,"data/assistant-life-rel-talks.js":225977,"data/success-sounds.js":19367,"tailwind.css":321463,"game-system.compiled.js":16114077,"data/images/title-screen-halloween.jpg":368790,"audio/bgm-title-theme.mp3":270378}; /* BOOT_SIZES */
+  var SIZES = {"vendor/react.production.min.js":10751,"vendor/react-dom.production.min.js":131835,"data/images/images-ally.js":127471,"data/images/images-enemy.js":4003,"data/ally-monsters.js":60894,"data/lineages.js":26476,"data/breeder.js":161089,"data/enemy-monsters.js":7879,"data/skills.js":4375,"data/rhythm-mode.js":8127351,"data/rhythm-lane-svg.js":13321,"data/rhythm-geometry-calibration.js":15552,"data/rhythm-result-replay-remount.js":5743,"data/rhythm-event.js":110426,"data/changelog.js":2255714,"data/help.js":1117230,"data/rhythm-step3-release.js":8517,"data/assistants.js":2372835,"data/card-battle-cards.js":124624,"data/assistant-masmon-techs.js":122170,"data/assistant-life-rel-talks.js":225977,"data/success-sounds.js":19367,"tailwind.css":321463,"game-system.compiled.js":16114077,"data/images/title-screen-halloween.jpg":368790,"audio/bgm-title-theme.mp3":270378}; /* BOOT_SIZES */
   var total = 0, k;
   for (k in SIZES) total += SIZES[k];
   var got = {};   // ファイルごとに「いま何バイト受け取ったか」
@@ -103,7 +103,7 @@ var GAME_BUILD = 'b6ced59a0151';
 window.__mhGameBuild = GAME_BUILD;
 // 画面に出す版の日時(BUILD_DATE)。本体の中に書くと、ビルドのたびに本体の中身(と GAME_BUILD)が変わり、
 // 事前ダウンロードにためた本体が使えなくなるので、ここから渡す。tools/stamp-version.js が version.json と同じ値を打つ
-window.__mhBuildDate = '2026-12-08 21:53';
+window.__mhBuildDate = '2026-12-08 21:59';
 // 起動でいちばん大きいのは本体JS(約2.7MB)。いちばん後ろで読むため、そこへ来ると
 // ゲージが止まって見えていた。先に取りはじめて、受け取ったバイト数をそのまま出す。
 // ここで取ったものはブラウザのキャッシュに載るので、下の <script> は取り直さない
@@ -152,7 +152,7 @@ window.__mhBoot.prefetch('game-system.compiled.js', 'game-system.compiled.js?v='
      作るのは tools/build-tailwind.js(node tools/build.js が中身の変化を見て必要なときだけ呼ぶ)。
      landscape: の差し替え(自前で画面を回したときにも効かせる)もそちらの設定へ移してある。
      ?v= は中身のハッシュ。tools/stamp-version.js が data/*.js と同じ仕組みで打つ。 -->
-<link rel="stylesheet" href="tailwind.css?v=f49c908da4a3" onload="__mhBoot.done('tailwind.css','見た目を読み込み中')" onerror="__mhBoot.fail('tailwind.css')">
+<link rel="stylesheet" href="tailwind.css?v=328b56ae725a" onload="__mhBoot.done('tailwind.css','見た目を読み込み中')" onerror="__mhBoot.fail('tailwind.css')">
 <style>
   html, body { margin:0; padding:0; background:#000; overscroll-behavior:none; -webkit-tap-highlight-color:transparent; height:100%; }
   /* ページそのものの拡大(2本指のピンチ・連続タップの拡大)を止める(2026-11-11 社長「たまにタップズレが起きる。モンビー中や、起動直後の更新情報を見るとき」)。
@@ -840,21 +840,23 @@ window.__mhBoot.prefetch('game-system.compiled.js', 'game-system.compiled.js?v='
      ・見出しと4つのタブを1行にまとめる
      ・ジャケットは曲名の横の小さい絵(40px)、難易度は曲名の横に1列。幅の狭い横(一覧の幅 660px まで)は、ジャケット 56px の右に曲名と難易度の2段
      ・順位の行の上下の余白を少し詰める
-     縦・PC は今までどおり。順位の行の作り・データは変えない */
+     縦・PC は今までどおり。順位の行の作り・データは変えない
+     2026-12-08 社長(iPhone 横)「なんかずれてる」: 難易度の列を中身の幅に合わせる列(auto)+ 札 64px 固定にしていたため、iPhone では列が曲名の札の枠からはみ出し、
+     ページ全体が横に流れた。列の幅は上限つきの伸び縮み(最大 472px)・札は等分(44px より細くしない)・入らないときは列の中だけ横に送る。一覧の箱は横に広がらない */
   @media (orientation: landscape) and (max-height: 520px) {
     [data-rhythm-ranking]:has(> [data-rhythm-ranking-tabs]) { display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-rows: auto auto minmax(0, 1fr); }
     [data-rhythm-ranking]:has(> [data-rhythm-ranking-tabs]) > * { grid-column: 1 / -1; }
     [data-rhythm-ranking]:has(> [data-rhythm-ranking-tabs]) > header { grid-column: 1; grid-row: 1; padding-top: calc(2px + var(--mh-sa-top)) !important; padding-bottom: 2px; }
     [data-rhythm-ranking] > [data-rhythm-ranking-tabs] { grid-column: 2; grid-row: 1; align-items: center; padding: 2px 12px 2px 2px; }
     [data-rhythm-ranking] > [data-rhythm-ranking-pending] { grid-row: 2; }
-    [data-rhythm-ranking] > [data-rhythm-ranking-scroll] { grid-row: 3; min-height: 0; container-type: inline-size; }
-    [data-rhythm-ranking] [data-rhythm-ranking-song-head] { grid-template-columns: 40px minmax(0, 1fr) auto !important; column-gap: 10px; row-gap: 4px; padding: 6px 8px; margin-bottom: 6px; }
+    [data-rhythm-ranking] > [data-rhythm-ranking-scroll] { grid-row: 3; min-height: 0; min-width: 0; overflow-x: hidden; container-type: inline-size; }
+    [data-rhythm-ranking] [data-rhythm-ranking-song-head] { min-width: 0; max-width: 100%; grid-template-columns: 40px minmax(0, 1fr) minmax(0, 472px) !important; column-gap: 10px; row-gap: 4px; padding: 6px 8px; margin-bottom: 6px; }
     [data-rhythm-ranking] [data-rhythm-ranking-song-art] { width: 40px !important; height: 40px !important; grid-column: 1; grid-row: 1; border-radius: 8px; }
     [data-rhythm-ranking] [data-rhythm-ranking-song-text] { grid-column: 2; grid-row: 1; }
     [data-rhythm-ranking] [data-rhythm-ranking-song] { font-size: 13px; line-height: 1.3; -webkit-line-clamp: 1 !important; }
     [data-rhythm-ranking] [data-rhythm-ranking-song-credit] { margin-top: 0; }
-    [data-rhythm-ranking] [data-rhythm-ranking-diffs] { grid-column: 3; grid-row: 1; }
-    [data-rhythm-ranking] [data-rhythm-ranking-diffs] > button { min-height: 34px; flex: 0 0 64px; }
+    [data-rhythm-ranking] [data-rhythm-ranking-diffs] { grid-column: 3; grid-row: 1; min-width: 0; max-width: 100%; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; }
+    [data-rhythm-ranking] [data-rhythm-ranking-diffs] > button { min-height: 34px; flex: 1 1 0; min-width: 44px; }
     [data-rhythm-ranking-list] > li > * { padding-top: 4px !important; padding-bottom: 4px !important; }
     [data-rhythm-ranking-list] > li + li { margin-top: 6px !important; }
     @container (max-width: 660px) {
@@ -869,14 +871,14 @@ window.__mhBoot.prefetch('game-system.compiled.js', 'game-system.compiled.js?v='
   [data-mh-view-rotation="true"] [data-rhythm-ranking]:has(> [data-rhythm-ranking-tabs]) > header { grid-column: 1; grid-row: 1; padding-top: calc(2px + var(--mh-sa-top)) !important; padding-bottom: 2px; }
   [data-mh-view-rotation="true"] [data-rhythm-ranking] > [data-rhythm-ranking-tabs] { grid-column: 2; grid-row: 1; align-items: center; padding: 2px 12px 2px 2px; }
   [data-mh-view-rotation="true"] [data-rhythm-ranking] > [data-rhythm-ranking-pending] { grid-row: 2; }
-  [data-mh-view-rotation="true"] [data-rhythm-ranking] > [data-rhythm-ranking-scroll] { grid-row: 3; min-height: 0; container-type: inline-size; }
-  [data-mh-view-rotation="true"] [data-rhythm-ranking] [data-rhythm-ranking-song-head] { grid-template-columns: 40px minmax(0, 1fr) auto !important; column-gap: 10px; row-gap: 4px; padding: 6px 8px; margin-bottom: 6px; }
+  [data-mh-view-rotation="true"] [data-rhythm-ranking] > [data-rhythm-ranking-scroll] { grid-row: 3; min-height: 0; min-width: 0; overflow-x: hidden; container-type: inline-size; }
+  [data-mh-view-rotation="true"] [data-rhythm-ranking] [data-rhythm-ranking-song-head] { min-width: 0; max-width: 100%; grid-template-columns: 40px minmax(0, 1fr) minmax(0, 472px) !important; column-gap: 10px; row-gap: 4px; padding: 6px 8px; margin-bottom: 6px; }
   [data-mh-view-rotation="true"] [data-rhythm-ranking] [data-rhythm-ranking-song-art] { width: 40px !important; height: 40px !important; grid-column: 1; grid-row: 1; border-radius: 8px; }
   [data-mh-view-rotation="true"] [data-rhythm-ranking] [data-rhythm-ranking-song-text] { grid-column: 2; grid-row: 1; }
   [data-mh-view-rotation="true"] [data-rhythm-ranking] [data-rhythm-ranking-song] { font-size: 13px; line-height: 1.3; -webkit-line-clamp: 1 !important; }
   [data-mh-view-rotation="true"] [data-rhythm-ranking] [data-rhythm-ranking-song-credit] { margin-top: 0; }
-  [data-mh-view-rotation="true"] [data-rhythm-ranking] [data-rhythm-ranking-diffs] { grid-column: 3; grid-row: 1; }
-  [data-mh-view-rotation="true"] [data-rhythm-ranking] [data-rhythm-ranking-diffs] > button { min-height: 34px; flex: 0 0 64px; }
+  [data-mh-view-rotation="true"] [data-rhythm-ranking] [data-rhythm-ranking-diffs] { grid-column: 3; grid-row: 1; min-width: 0; max-width: 100%; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; }
+  [data-mh-view-rotation="true"] [data-rhythm-ranking] [data-rhythm-ranking-diffs] > button { min-height: 34px; flex: 1 1 0; min-width: 44px; }
   [data-mh-view-rotation="true"] [data-rhythm-ranking-list] > li > * { padding-top: 4px !important; padding-bottom: 4px !important; }
   [data-mh-view-rotation="true"] [data-rhythm-ranking-list] > li + li { margin-top: 6px !important; }
   @container (max-width: 660px) {
@@ -3034,7 +3036,7 @@ window.__mhBoot.prefetch('game-system.compiled.js', 'game-system.compiled.js?v='
 <script src="data/rhythm-geometry-calibration.js?v=02534cca12f6" onload="__mhBoot.done('data/rhythm-geometry-calibration.js','音ゲー座標校正を読み込み中')" onerror="__mhBoot.fail('data/rhythm-geometry-calibration.js')"></script>
 <script src="data/rhythm-result-replay-remount.js?v=381554180360" onload="__mhBoot.done('data/rhythm-result-replay-remount.js','音ゲー再プレイ処理を読み込み中')" onerror="__mhBoot.fail('data/rhythm-result-replay-remount.js')"></script>
 <script src="data/rhythm-event.js?v=cab7dc3975c8" onload="__mhBoot.done('data/rhythm-event.js','週間ランキングを読み込み中')" onerror="__mhBoot.fail('data/rhythm-event.js')"></script>
-<script src="data/changelog.js?v=e0ac83356821" onload="__mhBoot.done('data/changelog.js','更新情報を読み込み中')" onerror="__mhBoot.fail('data/changelog.js')"></script>
+<script src="data/changelog.js?v=7123070ed7a7" onload="__mhBoot.done('data/changelog.js','更新情報を読み込み中')" onerror="__mhBoot.fail('data/changelog.js')"></script>
 <script src="data/help.js?v=29158195fcdc" onload="__mhBoot.done('data/help.js','ヘルプを読み込み中')" onerror="__mhBoot.fail('data/help.js')"></script>
 <script data-mhsave-backup src="data/mhsave-backup.js?v=7845a4fd261f" onload="__mhBoot.done('data/mhsave-backup.js','バックアップ機能を読み込み中')" onerror="__mhBoot.fail('data/mhsave-backup.js')"></script>
 <script src="data/rhythm-step3-release.js?v=ae1d7f73f23a" onload="__mhBoot.done('data/rhythm-step3-release.js','音ゲー更新情報を読み込み中')" onerror="__mhBoot.fail('data/rhythm-step3-release.js')"></script>
