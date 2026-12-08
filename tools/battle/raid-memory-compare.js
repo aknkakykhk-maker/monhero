@@ -7,6 +7,8 @@
 //   node tools/battle/raid-memory-compare.js [--tier 5] [--secs 120] [--every 30] [--dpr 3] [--only on|off]
 //   出力: 回ごとに 描画のプロセスの主な部品(MB)・一新の絵の数・いちばん大きい絵の帯の幅(端末の点) を1行ずつ。最後に前後の比べ
 //   合格・不合格の検査ではなく、数字を出す道具
+//   ★「音など(partition_alloc)」には、Playwright が必ず入れる開発者ツールの通信の記録が、取った中身を控える分が入る(上限まで約150MB・実機には無い)。
+//     曲のファイルを取り直すたびに増えて見えるが、上限で止まる。増え続けを見るときは buffer 区画の大きな塊の数で見る(docs/progress/crash-hunt-2026-12-08/REPORT.md)
 'use strict';
 const http = require('http'), path = require('path'), fs = require('fs');
 const { eventStorySeed } = require(path.resolve(__dirname, '..', 'boot/quiet-boot-seed'));

@@ -31,6 +31,7 @@ const cut = (ui) => ui.slice(ui.indexOf('const JA_WRAP_LINE'), ui.indexOf('const
   .replace('const JA_WRAP_TIGHT =', 'JA_WRAP_TIGHT =').replace('const jaWrapPieces =', 'jaWrapPieces =')
   .replace('const JA_PARTICLE_END =', 'JA_PARTICLE_END =')
   .replace('const JA_WRAP_LINE =', 'JA_WRAP_LINE =')
+  .replace('const JA_WRAP_NAME_KEEP =', 'JA_WRAP_NAME_KEEP =').replace('const jaWrapNamePieces =', 'jaWrapNamePieces =').replace('const JA_WRAP_NAME_SPLIT =', 'JA_WRAP_NAME_SPLIT =')
   .replace('const jaWrapPoints =', 'jaWrapPoints =').replace('const jaKeepWhole =', 'jaKeepWhole =');
 const ui = P('src/parts/41-screen-ui.jsx');
 const fnSrc = cut(ui);
@@ -61,7 +62,7 @@ check('カードバトルの台詞を集められた', cardTexts.length >= 200, 
   const page = await browser.newPage();
   await page.setContent('<!doctype html><meta charset="utf-8"><div id=r></div>');
   const run = (fnSrc) => page.evaluate(({ fnSrc, texts, storyTexts, cardTexts }) => {
-    let _jaSegmenter, jaWrapPoints, jaKeepWhole, JA_PARTICLE_END, JA_WRAP_TIGHT, jaWrapPieces, JA_WRAP_LINE; eval(fnSrc);
+    let _jaSegmenter, jaWrapPoints, jaKeepWhole, JA_PARTICLE_END, JA_WRAP_TIGHT, jaWrapPieces, JA_WRAP_LINE, JA_WRAP_NAME_KEEP, JA_WRAP_NAME_SPLIT, jaWrapNamePieces; eval(fnSrc);
     const tails = [], mids = [], soft = [], overflow = [], kanaMids = [], shortLines = [];
     const range = document.createRange();
     // 本文の幅と字の大きさ。ふつうは字11px で120px(吹き出し144px)から、狭い画面(幅360未満)は字10px で112px(吹き出し136px)
@@ -112,8 +113,20 @@ check('カードバトルの台詞を集められた', cardTexts.length >= 200, 
       pts.forEach((seg, i) => {
         if (i && !/^\s/.test(seg)) d.appendChild(document.createElement('wbr')); // jaWrap と同じ(空白で始まるかたまりの手前には置かない)
         // jaWrap と同じ包み方(jaWrapPieces)
+        // 包まない所のうち、事件簿・クリスマスのお話の名前(JA_WRAP_NAME_KEEP)は jaWrap と同じく、行より広くならない箱で包む
+        //   (箱の中で折ってよいのは「・」のあとだけ。名前が1行に入らない狭い吹き出しのとき)
+        const nowrap = (t, to = d) => { const sp = document.createElement('span'); sp.style.whiteSpace = 'nowrap'; sp.textContent = t; to.appendChild(sp); };
+        let off = k;
         for (const [t, kp] of jaWrapPieces(seg)) {
-          if (kp) { const sp = document.createElement('span'); sp.style.whiteSpace = 'nowrap'; sp.textContent = t; d.appendChild(sp); } else d.appendChild(document.createTextNode(t));
+          if (kp) nowrap(t);
+          else for (const [x, isName] of (typeof jaWrapNamePieces === 'function' ? jaWrapNamePieces(t) : [[t, false]])) {
+            if (!isName) { d.appendChild(document.createTextNode(x)); off += x.length; continue; }
+            const box = document.createElement('span'); box.style.cssText = 'display:inline-block;width:max-content;max-width:calc(100% + 1px)';
+            x.split(/(?<=・)/).forEach((y, q) => { if (q > 0) { box.appendChild(document.createElement('wbr')); allowed.add(off); } nowrap(y, box); off += y.length; });
+            d.appendChild(box);
+            continue;
+          }
+          if (kp) off += t.length;
         }
         k += seg.length; allowed.add(k);
       });

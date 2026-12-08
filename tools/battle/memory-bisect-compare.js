@@ -8,6 +8,8 @@
 //   ★部品を待つときは page.waitForSelector を使わない(返す「部品の握り」が画面を持ち続け、HOME へ戻っても DOM・監視が残って見える。
 //     2026-12-08 ビート部: 「ビートを出ても DOM 約8,500・監視 約850 が残る」はこれの見かけだった)。locator(...).waitFor() で待つ
 //   --rev . は今の作業ツリー。合格・不合格の検査ではなく、数字を出す道具。通信は全部差し替える(本物へ書かない)
+//   ★「音など(partition_alloc)」には、Playwright が必ず入れる開発者ツールの通信の記録が、取った中身を控える分が入る(上限まで約150MB・実機には無い)。
+//     曲のファイルを取り直すたびに増えて見えるが、上限で止まる。増え続けを見るときは buffer 区画の大きな塊の数で見る(docs/progress/crash-hunt-2026-12-08/REPORT.md)
 'use strict';
 const http = require('http'), path = require('path'), fs = require('fs');
 const { spawn, execFileSync } = require('child_process');

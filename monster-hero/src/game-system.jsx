@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: 7f7193930fe0313d
+// generated-sha256: 000eb311aa83086c
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -44142,7 +44142,7 @@ const JA_WORDS_KEEP = ['ひととおり', 'やさし', 'はね返', 'しとけ',
 //   検査: tools/boot/ja-wrap-lines-check.js(助手・お話・カードバトルの台詞を全部描いて、続きの途中で折れた行を数える)
 // 続きはひらがなで始まる(カタカナのあとの長音「ブリーダー」の「ー」は続きに入れない)
 const JA_KANA_RUN = /[ぁ-ゖゝゞ][ぁ-ゖゝゞー]*/g;
-const jaKeepKanaRuns = (s, chunks, segs, { visible, letters, inKeepWord }) => {
+const jaKeepKanaRuns = (s, chunks, segs, { visible, letters, inKeepWord, keepWordEnds = new Set() }) => {
   const breaks = new Set();
   let at = 0;
   for (let k = 0; k < chunks.length - 1; k++) { at += chunks[k].length; breaks.add(at); }
@@ -44185,10 +44185,12 @@ const jaKeepKanaRuns = (s, chunks, segs, { visible, letters, inKeepWord }) => {
     //   (「そろって|る」「知って|た」の「てる・てた」は1語なので除く)
     else if (/(?:から|まで|けど|ので|のに|ても|でも|には|では|とは|って|たら|だら|れば|ながら|けれど)$/.test(prev) && !(/[てで]$/.test(prev) && /^[るた]/.test(s[p]))) sc = 260;
     // 1字の助詞の手前(すっかり|はまって)。助詞でも言葉の頭でも、言葉は割れない
-    else if (/^[はがをにもとへやの]$/.test(next)) sc = 120;
+    //   道具が助詞と次の漢字を1語に読んだ所(みんな|に当たる)も、助詞の手前(2026-12-08)
+    else if (/^[はがをにもとへやの]$/.test(next) || /^[はがをにもとへやの][一-龯]/.test(next)) sc = 120;
     // 1字の助詞のあと。漢字のあと(今日も|みんな)は助詞だと分かるのでよいが、ひらがなのあと(すっかりは|まって)は言葉の頭のことがある
     //   (漢字のあとでも「は」は「昨日は|まって」のように言葉の頭のことがあるので低いまま)
-    else if (/^[はがをにでとものへや]$/.test(prev)) sc = /[一-龯々ァ-ヶA-Za-z0-9]/.test(s[p - 2] || '') && prev !== 'は' ? 150 : 40;
+    //   語の一覧(JA_WORDS_KEEP)の言葉のすぐあと(いっしょに|いられる)も、言葉が終わっているので助詞だと言い切れる(2026-12-08 モンサク第2話「いっしょ／にいられる」)
+    else if (/^[はがをにでとものへや]$/.test(prev)) sc = (/[一-龯々ァ-ヶA-Za-z0-9]/.test(s[p - 2] || '') || keepWordEnds.has(p - 1)) && prev !== 'は' ? 150 : 40;
     // ひらがなどうしのほかの区切り(道具は「わか|らん」「そろって|る」と言葉の中でも区切る)
     //   言い切りの形(た・い・る・う・だ など)のあとに「ん・の・よ・ね・わ・か・さ・ぞ・で・じ」が来る所(さびしかった|んでつね)は文の切れ目なので高く
     else if (/[たいるうだくすつむぶぐぬ]$/.test(s.slice(0, p)) && /^[んのよねわかさぞでじ]/.test(s[p])) sc = 110;
@@ -44243,8 +44245,25 @@ const jaKeepKanaRuns = (s, chunks, segs, { visible, letters, inKeepWord }) => {
         if (/[「『（(【〔〈《\s]/.test(s[p - 1] || '') || /\s/.test(s[p] || '')) continue;
         cand.push(p);
       }
-      for (let q = x + 1; q < y; q++) if (runOf(q) && okInside(q)) cand.push(q);
-      const p = pick(x, y, cand);
+      // 続きの中で分けるのは、続きが1行に入らないときか、ほかに分けられる所が無いときだけ
+      //   (1行に入る続きの中で分けると「イベントにし|ちゃお」と言葉が割れる。手前の「イベント|にしちゃお」を選ぶ。2026-12-08)
+      const inner = [];
+      for (let q = x + 1; q < y; q++) if (runOf(q) && okInside(q)) inner.push(q);
+      //   文の組み立てで切れ目になる所(「て・で」のあと・助詞の手前・「から・けど」などのあと・「お・ご」の手前)は、1行に入る続きの中でも使う
+      //   (明日にして|もいい・未受取が|あるよ・殴って|きてる)。外すのは道具の区切りだけの所(にし|ちゃお)
+      const gramOk = (q) => {
+        const b = s.slice(0, q), n = s[q];
+        return (/て$/.test(b) && /^[^るたはぁぃぅぇぉっゃゅょー]/.test(n) && !/^も(?:[いうよ、。！？!?…]|$)/.test(s.slice(q, q + 2)))
+          || /[A-Za-z0-9０-９ァ-ヶー」』）)][はがをにもへとでの]$/.test(b) || /[一-龯々][がをにもへとでの]$/.test(b)
+          || (/^[はがをにもへのとや]/.test(n) && /[ぁ-ゖー]{2}$/.test(b) && !/[はがをにもへ]$/.test(b)) || (/で$/.test(b) && /^[^すしきもはるぁぃぅぇぉっゃゅょー]/.test(n))
+          || /(?:から|まで|けど|ので|のに|ても|でも|には|では|とは|って|たら|れば|ながら|けれど|より|だけ|ほど|など)$/.test(b)
+          || (/^[おご]/.test(n) && /[ぁ-ゖ一-龯]/.test(s[q + 1] || ''));
+      };
+      //   続きがカタカナ・英字のすぐあとから始まるときだけ(道具が「にし|ちゃお」のように助詞を次の字とくっつけて読む所)。
+      //   漢字のあとの続き(魔王がい|なく・距離はひとつ|だけ)は前のまま
+      const fits = (q) => { const r = runOf(q); return visible(s.slice(r[0], r[1])) <= JA_WRAP_LINE && !gramOk(q) && /[ァ-ヶーA-Za-z0-9０-９]/.test(s[r[0] - 1] || ''); };
+      const p0 = pick(x, y, [...cand, ...inner.filter((q) => !fits(q))]);
+      const p = p0 >= 0 ? p0 : pick(x, y, [...cand, ...inner]);
       if (p >= 0) { breaks.add(p); added = true; }
     }
     if (!added) break;
@@ -44252,6 +44271,23 @@ const jaKeepKanaRuns = (s, chunks, segs, { visible, letters, inKeepWord }) => {
   const bs = sorted();
   const out = [];
   for (let i = 0; i + 1 < bs.length; i++) out.push(s.slice(bs[i], bs[i + 1]));
+  //   句読点で終わる1〜2字の文節(「来よ。」「物も、」「ねぇ。」)は、手前と合わせると1行に入らないとき、手前のかたまりの中のよい所まで折り目を前へずらす
+  //   (「全部そろえてから|来よ。」→「全部|そろえてから来よ。」・2026-12-08)。ずらした先の両側に字が2字以上残り、あとの側が1行に入るときだけ(手前に残った2字は、次の決まりで手前のかたまりとつなぐ)。
+  //   1行に入るひらがなの続きの中(「みんな|そろってる」)へはずらさない
+  for (let k = 1; k < out.length; k++) {
+    const c = out[k], v = out[k - 1];
+    if (letters(c) > 2 || !/^[ぁ-ゖァ-ヶ一-龯]/.test(c) || !/[、。！？!?…‥]$/.test(c) || !/[ぁ-ゖァ-ヶ一-龯]$/.test(v) || /\s/.test(v + c)) continue;
+    const x = out.slice(0, k - 1).join('').length, y = x + v.length + c.length;
+    if (visible(v + c) <= JA_WRAP_LINE) continue;
+    const strong = (q) => score(q, q, q) >= 150;
+    const shortRun = (q) => { const r = runOf(q); return !!r && visible(s.slice(r[0], r[1])) <= JA_WRAP_LINE; };
+    const edge = (q) => isHira(s[q - 1]) !== isHira(s[q]) && segEndAt.has(q) && /[ぁ-ゖ一-龯ァ-ヶ]/.test(s[q - 1]) && !/^[ぁぃぅぇぉっゃゅょゎー]/.test(s[q]) && !inKeepWord(q)
+      && !(/[一-龯々][きしちひみりっ]$/.test(s.slice(0, q)) && /^[一-龯]/.test(s[q]));
+    const cand = [];
+    for (let q = x + 1; q < x + v.length; q++) if (((runOf(q) && okInside(q) && !shortRun(q)) || edge(q)) && strong(q) && letters(s.slice(x, q)) >= 2 && letters(s.slice(q, x + v.length)) >= 2 && visible(s.slice(q, y)) <= JA_WRAP_LINE) cand.push(q);
+    const q = pick(x, y, cand);
+    if (q >= 0) out.splice(k - 1, 2, s.slice(x, q), s.slice(q, y));
+  }
   // 字が1〜2字だけで句読点で終わらないかたまり(「結局」「膝が」「別の」)は、狭い吹き出しでそれだけの行になりやすいので、
   //   あとのかたまりと合わせて1行に入るならつなぐ(句読点・かっこ・記号をまたぐと、ブラウザがそこで折るのでつながない)
   for (let k = 0; k + 1 < out.length; k++) {
@@ -44340,6 +44376,10 @@ const jaWrapPoints = (text) => {
     const inKao = (pos) => kao.some(([a, b]) => pos > a && pos < b);
     const keepWords = [];
     for (const w of JA_WORDS_KEEP) for (let i = s.indexOf(w); i >= 0; i = s.indexOf(w, i + 1)) keepWords.push([i, i + w.length]);
+    // 最後に折り目を外す日付・名前(JA_WRAP_NO_BREAK)の中も、はじめから折らない所として扱う。
+    //   外すだけだと、長いかたまりを分ける所に名前の中(「クリスマス|会をいたしませんか」)を選んだあと外され、
+    //   かたまりが1行に入らないまま残ってブラウザが「いたし／ませんか」と折っていた(2026-12-08 ja-wrap-lines-check)
+    for (const re of JA_WRAP_NO_BREAK) for (const m of s.matchAll(re)) keepWords.push([m.index, m.index + m[0].length]);
     const inKeepWord = (pos) => keepWords.some(([a, b]) => pos > a && pos < b);
     // 道具が空白と「(」を1つの区切りにすることがあるので、空白のすぐあとから顔文字が始まる所も「始まり」とみなす
     const kaoStart = (pos) => kao.some(([a]) => pos === a || (a > pos && /^\s+$/.test(s.slice(pos, a))));
@@ -44460,12 +44500,14 @@ const jaWrapPoints = (text) => {
       // 境目を含む部分(空白で区切った中)が7字を超えるときだけ分ける
       if (m && visible(m[1].split(/\s/).pop() + m[2].split(/\s/)[0]) > 7 && letters(m[1]) >= 2 && letters(m[2]) >= 2) chunks.splice(k, 1, m[1], m[2]);
     }
-    return jaWrapUnbreak(jaKeepKanaRuns(s, chunks, segs, { visible, letters, inKeepWord }));
+    return jaWrapUnbreak(jaKeepKanaRuns(s, chunks, segs, { visible, letters, inKeepWord, keepWordEnds: new Set(keepWords.map(([, b]) => b)) }));
   } catch { return s; }
 };
 // 丸ごと包むのは、吹き出しのいちばん狭い1行(本文104〜112pxで約10字)に入るものだけ(長いと字が吹き出しの外へ出る)。字の無い顔文字だけは14字まで
 const jaKeepWhole = (seg) => ([...seg].length <= JA_WRAP_LINE || (!/[ぁ-ゖァ-ヶ一-龯A-Za-z0-9]/.test(seg) && seg.length <= 14))
-  && (/[…‥～〜♡]/u.test(seg) || /[0-9０-９]・[0-9０-９]/.test(seg) /* 数の並び「2・4・6」。ブラウザは「・」のあとで折る */ || /\p{Extended_Pictographic}/u.test(seg) || /[」』？！?!][ぁ-ゖ笑ｗwW]/.test(seg) || /[。、][ぁぃぅぇぉっゃゅょ]/.test(seg)
+  && (/[…‥～〜♡]/u.test(seg) || /[0-9０-９]・[0-9０-９]/.test(seg) /* 数の並び「2・4・6」。ブラウザは「・」のあとで折る */
+    || /[A-Za-z0-9][.,:][ぁ-ゖァ-ヶ一-龯]/.test(seg) /* 英字の「.」のすぐあとのかな(「ver.があって」)。ブラウザは「.」のあとで折る(2026-12-08) */
+    || /[—―]{2}[ぁ-ゖァ-ヶ一-龯]/.test(seg) /* 「——もしも、」。ブラウザは「——」のあとで折る(2026-12-08) */ || /\p{Extended_Pictographic}/u.test(seg) || /[」』？！?!][ぁ-ゖ笑ｗwW]/.test(seg) || /[。、][ぁぃぅぇぉっゃゅょ]/.test(seg)
   || !/[ぁ-ゖァ-ヶ一-龯A-Za-z0-9]/.test(seg) || /[(（][^()（）]*[^ぁ-ゖァ-ヶ一-龯ーA-Za-z0-9０-９\s、。・！？!?()（）][^()（）]*[)）]/.test(seg));
 // かたまり1つを、折らない枠で包む所([字, true])とそのままの所([字, false])に分ける(jaWrap と検査 ja-wrap-lines-check.js が使う)。
 // 空白で分けてから部分ごとに決める(空白をまたいで包むと、「大丈夫！ いってらっしゃい〜」が1行のまま吹き出しからはみ出した。2026-10-24)。
@@ -44491,6 +44533,19 @@ const jaWrapPieces = (seg) => {
   }
   return out;
 };
+// 事件簿とクリスマスのお話の名前(JA_WRAP_NAME_KEEP)を、そのあとの助詞1字・句読点ごと切り出す([字, 名前か] の並び。jaWrap と検査 ja-wrap-lines-check.js が使う)。
+//   名前だけを包むと、すぐあとで折れて「シュプール／で、」と助詞が行の頭に来た(2026-12-08)
+const jaWrapNamePieces = (t) => {
+  if (!JA_WRAP_NAME_KEEP.test(t)) return [[t, false]];
+  const xs = t.split(JA_WRAP_NAME_SPLIT), out = [];
+  for (let j = 0; j < xs.length; j++) {
+    if (j % 2 === 0) { if (xs[j]) out.push([xs[j], false]); continue; }
+    const tail = ((xs[j + 1] || '').match(/^(?:[はがをにでとものへや](?![ぁ-ゖ]))?[、。！？!?」』）)]*/) || [''])[0];
+    if (tail) xs[j + 1] = xs[j + 1].slice(tail.length);
+    out.push([xs[j] + tail, true]);
+  }
+  return out;
+};
 const jaWrap = (text) => {
   // 文字でない物が来たときの守り(2026-10-27 MFバトルカードのトップの吹き出しに「[object Object]」が出た)。
   //   画面の部品(React の要素)はそのまま出す。{ text } の形なら text を使う。ほかは出さない
@@ -44505,8 +44560,12 @@ const jaWrap = (text) => {
   const keep = (t, k) => <span key={k} data-ja-keep style={{ whiteSpace: 'nowrap' }}>{t}</span>;
   // 空白で始まるかたまりの手前には印(<wbr>)を置かない。空白はもともと折れるうえ、「折らない枠」+<wbr>+「空白で始まる字」の並びで
   // Chromium が落ちた(行の長さをそろえる text-wrap: balance・pretty のとき。2026-10-24 台詞「本当に極限…！ (>人<;)」で見つけた)
-  // 事件簿とクリスマスのお話の名前(JA_WRAP_NAME_KEEP)は、長くても折らない枠で包む(「ペンション・／シュプール」ブラウザは「・」のあとで折る。2026-11-27 r1126-078)
-  const names = (t, k) => (JA_WRAP_NAME_KEEP.test(t) ? t.split(JA_WRAP_NAME_SPLIT).map((x, j) => (j % 2 === 1 ? keep(x, `${k}n${j}`) : x)) : t);
+  // 事件簿とクリスマスのお話の名前(JA_WRAP_NAME_KEEP)は、ひとかたまりの箱で包む(「ペンション・／シュプール」ブラウザは「・」のあとで折る。2026-11-27 r1126-078)。
+  //   箱は行の幅より広くならず(inline-block・max-width。目に見えない1px未満のはみ出しで名前を割らないよう1pxだけゆとり)、名前が1行に入らない狭い吹き出しのときだけ箱の中の「・」のあとで折れる
+  //   (ずっと折らない枠だと、狭い吹き出しで名前が枠の外へはみ出した。2026-12-08)
+  const names = (t, k) => (JA_WRAP_NAME_KEEP.test(t) ? jaWrapNamePieces(t).map(([x, isName], j) => (isName
+    ? <span key={`${k}n${j}`} data-ja-keep style={{ display: 'inline-block', width: 'max-content', maxWidth: 'calc(100% + 1px)' }}>{x.split(/(?<=・)/).map((y, q) => <React.Fragment key={q}>{q > 0 && <wbr/>}<span style={{ whiteSpace: 'nowrap' }}>{y}</span></React.Fragment>)}</span>
+    : x)) : t);
   return s.split('\u200B').map((seg, i) => <React.Fragment key={i}>{i > 0 && !/^\s/.test(seg) && <wbr/>}{jaWrapPieces(seg).map(([t, kp], k) => (kp ? keep(t, k) : names(t, k)))}</React.Fragment>);
 };
 // 太字(<b>)などが混ざった文用。文字の部分だけを jaWrap に通す(2026-10-26 マスモン設定「金色のノー／ツに」)。JA_WRAP_STYLE と一緒に使う
@@ -118747,7 +118806,8 @@ const MSX_CSS = `
 @keyframes msx-roam-fl{0%{transform:scaleX(1)}10%{transform:scaleX(1)}14%{transform:scaleX(1)}15%{transform:scaleX(-1)}26%{transform:scaleX(-1)}30%{transform:scaleX(-1)}31%{transform:scaleX(1)}40%{transform:scaleX(1)}41%{transform:scaleX(-1)}52%{transform:scaleX(-1)}56%{transform:scaleX(-1)}57%{transform:scaleX(1)}68%{transform:scaleX(1)}72%{transform:scaleX(1)}73%{transform:scaleX(-1)}88%{transform:scaleX(-1)}92%{transform:scaleX(-1)}93%{transform:scaleX(1)}100%{transform:scaleX(1)}}
 @keyframes msx-roam-hp{0%{transform:translateY(0)}0.5%{transform:translateY(-3.5%)}1.6%{transform:translateY(0)}2.7%{transform:translateY(-3.5%)}3.8%{transform:translateY(0)}4.9%{transform:translateY(-3.5%)}6.0%{transform:translateY(0)}7.1%{transform:translateY(-3.5%)}8.2%{transform:translateY(0)}9.3%{transform:translateY(-3.5%)}10%{transform:translateY(0)}11.1%{transform:translateY(0)}11.5%{transform:translateY(-9%)}12.0%{transform:translateY(0)}12.2%{transform:translateY(0)}12.6%{transform:translateY(-9%)}13.1%{transform:translateY(0)}15.5%{transform:translateY(-3.5%)}16.6%{transform:translateY(0)}17.7%{transform:translateY(-3.5%)}18.8%{transform:translateY(0)}19.9%{transform:translateY(-3.5%)}21.0%{transform:translateY(0)}22.1%{transform:translateY(-3.5%)}23.2%{transform:translateY(0)}24.3%{transform:translateY(-3.5%)}25.4%{transform:translateY(0)}26%{transform:translateY(0)}31.5%{transform:translateY(-3.5%)}32.6%{transform:translateY(0)}33.7%{transform:translateY(-3.5%)}34.8%{transform:translateY(0)}35.9%{transform:translateY(-3.5%)}37.0%{transform:translateY(0)}38.1%{transform:translateY(-3.5%)}39.2%{transform:translateY(0)}40%{transform:translateY(0)}57.5%{transform:translateY(-3.5%)}58.1%{transform:translateY(0)}58.5%{transform:translateY(-9%)}58.6%{transform:translateY(0)}59.0%{transform:translateY(0)}59.2%{transform:translateY(0)}59.6%{transform:translateY(-9%)}59.7%{transform:translateY(-3.5%)}60.1%{transform:translateY(0)}60.8%{transform:translateY(0)}61.9%{transform:translateY(-3.5%)}63.0%{transform:translateY(0)}64.1%{transform:translateY(-3.5%)}65.2%{transform:translateY(0)}66.3%{transform:translateY(-3.5%)}67.4%{transform:translateY(0)}68%{transform:translateY(0)}73.5%{transform:translateY(-3.5%)}74.6%{transform:translateY(0)}75.7%{transform:translateY(-3.5%)}76.8%{transform:translateY(0)}77.9%{transform:translateY(-3.5%)}79.0%{transform:translateY(0)}80.1%{transform:translateY(-3.5%)}81.2%{transform:translateY(0)}82.3%{transform:translateY(-3.5%)}83.4%{transform:translateY(0)}84.5%{transform:translateY(-3.5%)}85.6%{transform:translateY(0)}86.7%{transform:translateY(-3.5%)}87.8%{transform:translateY(0)}88%{transform:translateY(0)}}
 @media (prefers-reduced-motion:reduce){.msx .v-scene.home .msx-roam,.msx .v-scene.home .msx-roam-f,.msx .v-scene.home .msx-roam-h{animation:none}}
-.msx .v-scene.home .mon{height:24%}.msx.land .v-scene.home .mon{height:28%}.msx.s320 .v-scene.home .mon{height:26%}
+/* 社長「モンスターの画面小さすぎない？」(2026-12-08): 主役として見える大きさへ(トレーニングの画面と同じくらい・枠の高さの半分近く)。絵そのものは変えず箱だけ */
+.msx .v-scene.home .mon{height:42%}.msx.land .v-scene.home .mon{height:44%}.msx.s320 .v-scene.home .mon{height:40%}
 .msx span.mon{display:block}
 .msx .mon.msx-live{animation:none;filter:none}
 /* 演出の部品が無いときだけの跳ね(小さく4回・5回目に大きく)。translate だけを動かすので、位置の transform とぶつからない */
@@ -119260,6 +119320,31 @@ const MSX_CSS = `
 .msx .msa-hb-note{display:block;font-size:10px;font-weight:700;line-height:1.3;margin-top:2px;color:#cbd5e1;white-space:normal;word-break:keep-all;overflow-wrap:anywhere}
 .msx .msa-hb.h-heavy{background:#7f1d1d;color:#fecaca}.msx .msa-hb.h-sure{background:#0c4a6e;color:#bae6fd}.msx .msa-hb.h-crit{background:#713f12;color:#fde68a}
 .msx .msa-hb.h-drain{background:#3b0764;color:#e9d5ff}.msx .msa-hb.h-eco{background:#14532d;color:#bbf7d0}
+/* r1208 社長「集まったモンスターがはみ出してる」: 仲間の札の列(.v-come)は下の効き目の帯(.v-fx)の上の残りだけを使う箱にし、
+   箱の高さと人数で札の形を3段に切り替える(ふつうの札 → 詰めた1行の札 → 顔と上がる量だけの横並び)。最大の8枚でも枠の中に全員が見える。数字は変えない。
+   詰めた札の押せる範囲は札の高さ+すき間まで(44px へ広げると隣の札に重なる。1282行の目次のタブと同じ考え) */
+.msx .v-trov{position:absolute;inset:6px;display:flex;flex-direction:column;pointer-events:none}
+.msx .v-trov>.v-come{position:relative;top:auto;right:auto;width:100%;max-width:none;max-height:none;flex:1 1 0;min-height:0;display:block;container:msxcm/size;pointer-events:none}
+.msx .v-trov>.v-fx{position:relative;left:auto;right:auto;bottom:auto;flex:none;margin-top:4px;pointer-events:auto}
+.msx .v-cm .afl .bd{display:contents}
+.msx .v-cmi{margin-left:auto;width:calc((100% + 12px) * .44);max-width:196px;display:flex;flex-direction:column;gap:4px;pointer-events:auto}
+.msx.land .v-cmi{width:calc((100% + 12px) * .5)}
+@container msxcm (max-height:54px){.msx .v-cmi.n1{gap:3px}.msx .v-cmi.n1 .v-cm{padding:2px 5px;gap:5px}.msx .v-cmi.n1 .msx-cm-tap{min-height:30px;padding-right:14px}.msx .v-cmi.n1 .v-cm .v-pf,.msx .v-cmi.n1 .v-cm .v-pf img{width:26px}.msx .v-cmi.n1 .v-cm .v-pf img{height:26px;border-radius:7px}.msx .v-cmi.n1 .v-cm .tx b{font-size:11px;white-space:nowrap}.msx .v-cmi.n1 .v-cm .afl{flex-wrap:nowrap;gap:0 4px;font-size:10px}.msx .v-cmi.n1 .v-cm .afl small{display:inline!important;flex:none;margin:0}.msx .v-cmi.n1 .v-cm .afl small .w,.msx .v-cmi.n1 .v-cm .afl i{display:none}}
+@container msxcm (max-height:33px){.msx .v-cmi.n1{flex-direction:row;flex-wrap:wrap;justify-content:flex-end;align-content:flex-start;width:100%;max-width:none}.msx .v-cmi.n1 .v-cm{flex-direction:column;align-items:center;padding:2px 3px;gap:1px;flex:none;min-width:44px}.msx .v-cmi.n1 .msx-cm-tap{width:auto;min-height:0;padding-right:3px}.msx .v-cmi.n1 .msx-cm-tap::after{width:calc(100% + 3px);height:max(100%,44px)}.msx .v-cmi.n1 .v-cm .tx{flex:none}.msx .v-cmi.n1 .v-cm .tx .r1{display:none}.msx .v-cmi.n1 .v-cm .afl{display:block}.msx .v-cmi.n1 .v-cm .afl .bd{display:none}.msx .v-cmi.n1 .v-cm .afl small{font-size:10px;display:block!important;margin:0;text-align:center}}
+@container msxcm (max-height:108px){.msx .v-cmi.n2{gap:3px}.msx .v-cmi.n2 .v-cm{padding:2px 5px;gap:5px}.msx .v-cmi.n2 .msx-cm-tap{min-height:30px;padding-right:14px}.msx .v-cmi.n2 .msx-cm-tap::after{height:calc(100% + 3px)}.msx .v-cmi.n2 .v-cm .v-pf,.msx .v-cmi.n2 .v-cm .v-pf img{width:26px}.msx .v-cmi.n2 .v-cm .v-pf img{height:26px;border-radius:7px}.msx .v-cmi.n2 .v-cm .tx b{font-size:11px;white-space:nowrap}.msx .v-cmi.n2 .v-cm .afl{flex-wrap:nowrap;gap:0 4px;font-size:10px}.msx .v-cmi.n2 .v-cm .afl small{display:inline!important;flex:none;margin:0}.msx .v-cmi.n2 .v-cm .afl small .w,.msx .v-cmi.n2 .v-cm .afl i{display:none}}
+@container msxcm (max-height:66px){.msx .v-cmi.n2{flex-direction:row;flex-wrap:wrap;justify-content:flex-end;align-content:flex-start;width:100%;max-width:none}.msx .v-cmi.n2 .v-cm{flex-direction:column;align-items:center;padding:2px 3px;gap:1px;flex:none;min-width:44px}.msx .v-cmi.n2 .msx-cm-tap{width:auto;min-height:0;padding-right:3px}.msx .v-cmi.n2 .msx-cm-tap::after{width:calc(100% + 3px);height:max(100%,44px)}.msx .v-cmi.n2 .v-cm .tx{flex:none}.msx .v-cmi.n2 .v-cm .tx .r1{display:none}.msx .v-cmi.n2 .v-cm .afl{display:block}.msx .v-cmi.n2 .v-cm .afl .bd{display:none}.msx .v-cmi.n2 .v-cm .afl small{font-size:10px;display:block!important;margin:0;text-align:center}}
+@container msxcm (max-height:162px){.msx .v-cmi.n3{gap:3px}.msx .v-cmi.n3 .v-cm{padding:2px 5px;gap:5px}.msx .v-cmi.n3 .msx-cm-tap{min-height:30px;padding-right:14px}.msx .v-cmi.n3 .msx-cm-tap::after{height:calc(100% + 3px)}.msx .v-cmi.n3 .v-cm .v-pf,.msx .v-cmi.n3 .v-cm .v-pf img{width:26px}.msx .v-cmi.n3 .v-cm .v-pf img{height:26px;border-radius:7px}.msx .v-cmi.n3 .v-cm .tx b{font-size:11px;white-space:nowrap}.msx .v-cmi.n3 .v-cm .afl{flex-wrap:nowrap;gap:0 4px;font-size:10px}.msx .v-cmi.n3 .v-cm .afl small{display:inline!important;flex:none;margin:0}.msx .v-cmi.n3 .v-cm .afl small .w,.msx .v-cmi.n3 .v-cm .afl i{display:none}}
+@container msxcm (max-height:99px){.msx .v-cmi.n3{flex-direction:row;flex-wrap:wrap;justify-content:flex-end;align-content:flex-start;width:100%;max-width:none}.msx .v-cmi.n3 .v-cm{flex-direction:column;align-items:center;padding:2px 3px;gap:1px;flex:none;min-width:44px}.msx .v-cmi.n3 .msx-cm-tap{width:auto;min-height:0;padding-right:3px}.msx .v-cmi.n3 .msx-cm-tap::after{width:calc(100% + 3px);height:max(100%,44px)}.msx .v-cmi.n3 .v-cm .tx{flex:none}.msx .v-cmi.n3 .v-cm .tx .r1{display:none}.msx .v-cmi.n3 .v-cm .afl{display:block}.msx .v-cmi.n3 .v-cm .afl .bd{display:none}.msx .v-cmi.n3 .v-cm .afl small{font-size:10px;display:block!important;margin:0;text-align:center}}
+@container msxcm (max-height:216px){.msx .v-cmi.n4{gap:3px}.msx .v-cmi.n4 .v-cm{padding:2px 5px;gap:5px}.msx .v-cmi.n4 .msx-cm-tap{min-height:30px;padding-right:14px}.msx .v-cmi.n4 .msx-cm-tap::after{height:calc(100% + 3px)}.msx .v-cmi.n4 .v-cm .v-pf,.msx .v-cmi.n4 .v-cm .v-pf img{width:26px}.msx .v-cmi.n4 .v-cm .v-pf img{height:26px;border-radius:7px}.msx .v-cmi.n4 .v-cm .tx b{font-size:11px;white-space:nowrap}.msx .v-cmi.n4 .v-cm .afl{flex-wrap:nowrap;gap:0 4px;font-size:10px}.msx .v-cmi.n4 .v-cm .afl small{display:inline!important;flex:none;margin:0}.msx .v-cmi.n4 .v-cm .afl small .w,.msx .v-cmi.n4 .v-cm .afl i{display:none}}
+@container msxcm (max-height:132px){.msx .v-cmi.n4{flex-direction:row;flex-wrap:wrap;justify-content:flex-end;align-content:flex-start;width:100%;max-width:none}.msx .v-cmi.n4 .v-cm{flex-direction:column;align-items:center;padding:2px 3px;gap:1px;flex:none;min-width:44px}.msx .v-cmi.n4 .msx-cm-tap{width:auto;min-height:0;padding-right:3px}.msx .v-cmi.n4 .msx-cm-tap::after{width:calc(100% + 3px);height:max(100%,44px)}.msx .v-cmi.n4 .v-cm .tx{flex:none}.msx .v-cmi.n4 .v-cm .tx .r1{display:none}.msx .v-cmi.n4 .v-cm .afl{display:block}.msx .v-cmi.n4 .v-cm .afl .bd{display:none}.msx .v-cmi.n4 .v-cm .afl small{font-size:10px;display:block!important;margin:0;text-align:center}}
+@container msxcm (max-height:270px){.msx .v-cmi.n5{gap:3px}.msx .v-cmi.n5 .v-cm{padding:2px 5px;gap:5px}.msx .v-cmi.n5 .msx-cm-tap{min-height:30px;padding-right:14px}.msx .v-cmi.n5 .msx-cm-tap::after{height:calc(100% + 3px)}.msx .v-cmi.n5 .v-cm .v-pf,.msx .v-cmi.n5 .v-cm .v-pf img{width:26px}.msx .v-cmi.n5 .v-cm .v-pf img{height:26px;border-radius:7px}.msx .v-cmi.n5 .v-cm .tx b{font-size:11px;white-space:nowrap}.msx .v-cmi.n5 .v-cm .afl{flex-wrap:nowrap;gap:0 4px;font-size:10px}.msx .v-cmi.n5 .v-cm .afl small{display:inline!important;flex:none;margin:0}.msx .v-cmi.n5 .v-cm .afl small .w,.msx .v-cmi.n5 .v-cm .afl i{display:none}}
+@container msxcm (max-height:165px){.msx .v-cmi.n5{flex-direction:row;flex-wrap:wrap;justify-content:flex-end;align-content:flex-start;width:100%;max-width:none}.msx .v-cmi.n5 .v-cm{flex-direction:column;align-items:center;padding:2px 3px;gap:1px;flex:none;min-width:44px}.msx .v-cmi.n5 .msx-cm-tap{width:auto;min-height:0;padding-right:3px}.msx .v-cmi.n5 .msx-cm-tap::after{width:calc(100% + 3px);height:max(100%,44px)}.msx .v-cmi.n5 .v-cm .tx{flex:none}.msx .v-cmi.n5 .v-cm .tx .r1{display:none}.msx .v-cmi.n5 .v-cm .afl{display:block}.msx .v-cmi.n5 .v-cm .afl .bd{display:none}.msx .v-cmi.n5 .v-cm .afl small{font-size:10px;display:block!important;margin:0;text-align:center}}
+@container msxcm (max-height:324px){.msx .v-cmi.n6{gap:3px}.msx .v-cmi.n6 .v-cm{padding:2px 5px;gap:5px}.msx .v-cmi.n6 .msx-cm-tap{min-height:30px;padding-right:14px}.msx .v-cmi.n6 .msx-cm-tap::after{height:calc(100% + 3px)}.msx .v-cmi.n6 .v-cm .v-pf,.msx .v-cmi.n6 .v-cm .v-pf img{width:26px}.msx .v-cmi.n6 .v-cm .v-pf img{height:26px;border-radius:7px}.msx .v-cmi.n6 .v-cm .tx b{font-size:11px;white-space:nowrap}.msx .v-cmi.n6 .v-cm .afl{flex-wrap:nowrap;gap:0 4px;font-size:10px}.msx .v-cmi.n6 .v-cm .afl small{display:inline!important;flex:none;margin:0}.msx .v-cmi.n6 .v-cm .afl small .w,.msx .v-cmi.n6 .v-cm .afl i{display:none}}
+@container msxcm (max-height:198px){.msx .v-cmi.n6{flex-direction:row;flex-wrap:wrap;justify-content:flex-end;align-content:flex-start;width:100%;max-width:none}.msx .v-cmi.n6 .v-cm{flex-direction:column;align-items:center;padding:2px 3px;gap:1px;flex:none;min-width:44px}.msx .v-cmi.n6 .msx-cm-tap{width:auto;min-height:0;padding-right:3px}.msx .v-cmi.n6 .msx-cm-tap::after{width:calc(100% + 3px);height:max(100%,44px)}.msx .v-cmi.n6 .v-cm .tx{flex:none}.msx .v-cmi.n6 .v-cm .tx .r1{display:none}.msx .v-cmi.n6 .v-cm .afl{display:block}.msx .v-cmi.n6 .v-cm .afl .bd{display:none}.msx .v-cmi.n6 .v-cm .afl small{font-size:10px;display:block!important;margin:0;text-align:center}}
+@container msxcm (max-height:378px){.msx .v-cmi.n7{gap:3px}.msx .v-cmi.n7 .v-cm{padding:2px 5px;gap:5px}.msx .v-cmi.n7 .msx-cm-tap{min-height:30px;padding-right:14px}.msx .v-cmi.n7 .msx-cm-tap::after{height:calc(100% + 3px)}.msx .v-cmi.n7 .v-cm .v-pf,.msx .v-cmi.n7 .v-cm .v-pf img{width:26px}.msx .v-cmi.n7 .v-cm .v-pf img{height:26px;border-radius:7px}.msx .v-cmi.n7 .v-cm .tx b{font-size:11px;white-space:nowrap}.msx .v-cmi.n7 .v-cm .afl{flex-wrap:nowrap;gap:0 4px;font-size:10px}.msx .v-cmi.n7 .v-cm .afl small{display:inline!important;flex:none;margin:0}.msx .v-cmi.n7 .v-cm .afl small .w,.msx .v-cmi.n7 .v-cm .afl i{display:none}}
+@container msxcm (max-height:231px){.msx .v-cmi.n7{flex-direction:row;flex-wrap:wrap;justify-content:flex-end;align-content:flex-start;width:100%;max-width:none}.msx .v-cmi.n7 .v-cm{flex-direction:column;align-items:center;padding:2px 3px;gap:1px;flex:1 1 0;min-width:0}.msx .v-cmi.n7 .msx-cm-tap{width:auto;min-height:0;padding-right:3px}.msx .v-cmi.n7 .msx-cm-tap::after{width:calc(100% + 3px);height:max(100%,44px)}.msx .v-cmi.n7 .v-cm .tx{flex:none}.msx .v-cmi.n7 .v-cm .tx .r1{display:none}.msx .v-cmi.n7 .v-cm .afl{display:block}.msx .v-cmi.n7 .v-cm .afl .bd{display:none}.msx .v-cmi.n7 .v-cm .afl small{font-size:10px;display:block!important;margin:0;text-align:center}}
+@container msxcm (max-height:432px){.msx .v-cmi.n8{gap:3px}.msx .v-cmi.n8 .v-cm{padding:2px 5px;gap:5px}.msx .v-cmi.n8 .msx-cm-tap{min-height:30px;padding-right:14px}.msx .v-cmi.n8 .msx-cm-tap::after{height:calc(100% + 3px)}.msx .v-cmi.n8 .v-cm .v-pf,.msx .v-cmi.n8 .v-cm .v-pf img{width:26px}.msx .v-cmi.n8 .v-cm .v-pf img{height:26px;border-radius:7px}.msx .v-cmi.n8 .v-cm .tx b{font-size:11px;white-space:nowrap}.msx .v-cmi.n8 .v-cm .afl{flex-wrap:nowrap;gap:0 4px;font-size:10px}.msx .v-cmi.n8 .v-cm .afl small{display:inline!important;flex:none;margin:0}.msx .v-cmi.n8 .v-cm .afl small .w,.msx .v-cmi.n8 .v-cm .afl i{display:none}}
+@container msxcm (max-height:264px){.msx .v-cmi.n8{flex-direction:row;flex-wrap:wrap;justify-content:flex-end;align-content:flex-start;width:100%;max-width:none}.msx .v-cmi.n8 .v-cm{flex-direction:column;align-items:center;padding:2px 3px;gap:1px;flex:1 1 0;min-width:0}.msx .v-cmi.n8 .msx-cm-tap{width:auto;min-height:0;padding-right:3px}.msx .v-cmi.n8 .msx-cm-tap::after{width:calc(100% + 3px);height:max(100%,44px)}.msx .v-cmi.n8 .v-cm .tx{flex:none}.msx .v-cmi.n8 .v-cm .tx .r1{display:none}.msx .v-cmi.n8 .v-cm .afl{display:block}.msx .v-cmi.n8 .v-cm .afl .bd{display:none}.msx .v-cmi.n8 .v-cm .afl small{font-size:10px;display:block!important;margin:0;text-align:center}}
 `;
 
 // ---- part: 56-monhero-success-store.jsx ----
@@ -122612,18 +122697,20 @@ function MsxPlay({ run, setRun, onPause, onQuit, callNameOf, bondLvOf, debug, on
         <div className="gr" style={{ left: '30%', bottom: 'calc(30% - 5px)', width: '22%' }}/><MsxMonArt run={run} className="mon" style={{ left: '30%', bottom: '30%', height: '30%' }} live/>
         {/* トレーニングの名前は下の丸と「◯◯をする」ボタンにあるので、場面の札は出さない(2026-11-20 r1119-033 観点8: 名前が3か所に出ていた) */}
         <div className="v-chips" style={{ right: 'auto', left: 7, alignItems: 'flex-start' }}>{typeof MsxBuffChips === 'function' ? <MsxBuffChips s={s}/> : null}</div>
-        <div className="v-come">
+        <div className="v-trov">{/* 集まった仲間の列と下の効き目の帯を1つの柱に: 列は帯の上の残りだけを使い、人数と高さで札の形を変える(r1208 社長「集まったモンスターがはみ出してる」) */}
+        <div className="v-come"><div className={`v-cmi n${Math.min(8, members.length + (card && card.aid ? 1 : 0))}`}>
           {members.map((i) => { const m = s.team[i]; const dsc = typeof SUC.dscOf === 'function' ? SUC.dscOf(s) : null; const isD = !!(dsc && (dsc.i === i || (dsc.d2 && dsc.d2.i === i))); const tag = s.bond[i] >= tagAt || (dsc && dsc.i === i && dsc.tag); const eff = SUC.memberEffect(m, stat, SUC.loyalOf(s)) + (isD ? dsc.add : 0); return ( // あつの弟子: 上がる量に弟子Lvの分・相棒はタッグ(r1205-018)
             <MsxCmTap key={i} m={m} className={`v-cm${tag ? ' tag' : ''}${isD ? ' msx-dsc' : ''}`} attrs={{ 'data-msx-cm': i }}><MsxPf m={m} bond={s.bond[i]} tagAt={999}/>
-              <div className="tx"><div className="r1"><b>{msxMemberName(m)}</b>{isD && typeof MsxDscBadge === 'function' ? <MsxDscBadge s={s} i={i}/> : null}</div><div className="afl"><small>{tag ? `🤝 タッグ +${m.tag}%` : `上がる量 +${Math.round(eff)}%`}</small>親密度<i><b style={{ width: `${s.bond[i]}%` }}/></i>{s.bond[i]}</div></div></MsxCmTap>); })}
-          {card && card.aid ? <div className={`v-cm${s.aidBond >= tagAt ? ' tag' : ''}`}><MsxPf aid={s.aid} bond={s.aidBond} tagAt={999}/><div className="tx"><div className="r1"><b>{msxAidName(s.aid)}</b></div><div className="afl"><small>{s.aidBond >= tagAt ? '🤝 タッグ' : '助手'}</small>親密度<i><b style={{ width: `${s.aidBond}%` }}/></i>{s.aidBond}</div></div></div> : null}
-        </div>
+              <div className="tx"><div className="r1"><b>{msxMemberName(m)}</b>{isD && typeof MsxDscBadge === 'function' ? <MsxDscBadge s={s} i={i}/> : null}</div><div className="afl"><small>{tag ? <>🤝<span className="w"> タッグ</span> +{m.tag}%</> : <><span className="w">上がる量 </span>+{Math.round(eff)}%</>}</small><span className="bd">親密度<i><b style={{ width: `${s.bond[i]}%` }}/></i>{s.bond[i]}</span></div></div></MsxCmTap>); })}
+          {card && card.aid ? <div className={`v-cm${s.aidBond >= tagAt ? ' tag' : ''}`}><MsxPf aid={s.aid} bond={s.aidBond} tagAt={999}/><div className="tx"><div className="r1"><b>{msxAidName(s.aid)}</b></div><div className="afl"><small>{s.aidBond >= tagAt ? '🤝 タッグ' : '助手'}</small><span className="bd">親密度<i><b style={{ width: `${s.aidBond}%` }}/></i>{s.aidBond}</span></div></div></div> : null}
+        </div></div>
         {card && <div className={`v-fx${tags.length ? '' : ' plain'}`}>
           {/* 計算の途中(基本▶編成▶タッグ)は見せず、「上がる量が何倍か」と内訳を1行で(2026-11-20 r1119-033 育-22・育-105) */}
           <div className="t">{tags.length ? <span className="big">🤝 友情タッグ ×{tags.length}</span> : <span>タッグなし</span>}<span data-msx-train-mult>上がる量 <b className="mx">×{card.mult}</b></span></div>
           {/* Lv は下の丸に出ているので、ここは次の Lv までだけ(観点8) */}
           {trainLv ? <div className="v-lvx"><b>{trainLv >= 5 ? 'トレーニングLv が 1番上' : card.next ? `あと${card.next}回で Lv.${trainLv + 1}` : ''}</b><i><u style={{ width: `${card.next ? Math.max(0, 100 - card.next * 20) : 100}%` }}/></i></div> : null}
         </div>}
+        </div>
       </div>
       <MsxStRow who={s} stats={s.stats} ups={pv ? pv.gain : null} main={stat} preview/>
       <div className="v-trs" data-msx-train-swipe-row data-msx-train-scrub {...scrubOn}>
