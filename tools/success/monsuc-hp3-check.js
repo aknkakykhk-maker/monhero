@@ -14,7 +14,7 @@ const { execFileSync } = require('child_process');
 const { ROOT, CORE, loadDeps, depsFor } = require('./load');
 const { playRun, K } = require('./monsuc-play-run');
 
-const BASE_COMMIT = 'f02526aa'; // 体力のアシスト β3 の試しを入れる前の main(2026-12-04)
+const BASE_COMMIT = 'bb5169b7'; // 比べる元の main。2026-12-04 の f02526aa から、12/06 の育成方針の釣り合い(r1206-013・#9081)のあとへ進めた(2026-12-08 r1207-012)
 let ng = 0; const ok = (c, m) => { if (!c) { ng += 1; console.log(`  NG ${m}`); } };
 const DEPS = loadDeps();
 delete require.cache[CORE];

@@ -16,7 +16,7 @@ const { execFileSync } = require('child_process');
 const { ROOT, CORE, loadDeps, depsFor } = require('./load');
 const { playRun, K } = require('./monsuc-play-run');
 
-const BASE_COMMIT = '7c9040dc'; // アシモンの効き方の試しを入れる前の main(2026-11-29)
+const BASE_COMMIT = 'bb5169b7'; // 比べる元の main。2026-11-29 の 7c9040dc から、12/06 の育成方針の釣り合い(r1206-013・#9081)のあとへ進めた(2026-12-08 r1207-012)
 let ng = 0; const fail = (m) => { ng += 1; console.log(`  NG ${m}`); };
 const ok = (c, m) => { if (!c) fail(m); };
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
