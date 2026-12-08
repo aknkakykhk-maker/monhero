@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: b2f139775f4839ef
+// generated-sha256: cd78902fd04d056a
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -83787,6 +83787,8 @@ const xmasNovelSegments = (s) => {
 //   漢字・カタカナ・閉じかっこのすぐあとの助詞の手前(「暖炉の前|の」「スピーカー|から、」「(カノン)|と、」。助詞は前の言葉と同じ文節・r1126-077 の点検)
 const xmasNovelBadBreak = (s, b, segAt) => {
   if (segAt && segAt.size && !segAt.has(b)) return true;
+  // 小さい字・長音で始まる行(「ドラ|っちー」。道具が切れ目にしても、行の頭には置かない・2026-12-08)
+  if (/^[ぁぃぅぇぉっゃゅょゎァィゥェォッャュョヮヵヶー]/.test(s.slice(b))) return true;
   if (xmasNovelIsKana(s, b - 1) && xmasNovelIsKana(s, b) && !xmasNovelGramBreak(s, b)) return true;
   const w = segAt && segAt.get(b);
   return /[一-龯々ァ-ヶー」』）)A-Za-z0-9０-９]$/.test(s.slice(0, b)) && !!w && /^(?:の|は|が|を|に|へ|と|で|も|や|から|まで|より)$/.test(w);
@@ -83841,11 +83843,12 @@ const xmasNovelWrapPlan = (text, max = XMAS_NOVEL_KEEP_MAX) => {
       const lo = sorted[k - 1], hi = sorted[k];
       if (len(lo, hi) <= max || /^\s+$/.test(s.slice(lo, hi))) continue;
       // 分ける所は、句読点のあと・文の組み立ての切れ目(lastGood)を先に選ぶ。無ければ言葉の切れ目(lastOk)
-      let start = lo, lastOk = -1, lastGood = -1;
-      const pick = () => (lastGood > start ? lastGood : lastOk);
+      //   かっこの中で分けるとき(2回目)は、かっこの中の句読点のあと(「『夜になったら、|ちゃんと話します』って」)を先に選ぶ(「ここ|にいる」にしない・2026-12-08)
+      let start = lo, lastOk = -1, lastGood = -1, lastPunct = -1;
+      const pick = () => (inSpanOk && lastPunct > start ? lastPunct : lastGood > start ? lastGood : lastOk);
       for (let q = lo + 1; q < hi; q++) {
         if (len(start, q) > max) { const c = pick(); if (c > start) { br.add(c); start = c; } else break; }
-        if (okAt(q, inSpanOk)) { lastOk = q; if (/[、。！？!?」』）)]$/.test(s.slice(0, q)) || xmasNovelGramBreak(s, q)) lastGood = q; }
+        if (okAt(q, inSpanOk)) { lastOk = q; if (/[、。！？!?」』）)]$/.test(s.slice(0, q)) || xmasNovelGramBreak(s, q)) lastGood = q; if (/[、。！？!?]$/.test(s.slice(0, q))) lastPunct = q; }
       }
       // 最後の字で初めて枠を超えるとき(「「0時の鐘、なんだか早かったっちー」。」)も分ける
       if (len(start, hi) > max) { const c = pick(); if (c > start) br.add(c); }
@@ -127105,7 +127108,7 @@ const monsucLendClaim = async () => {
 // 観戦の画面(ambwFramesOf・AmbwPanel)は m.log をそのまま読める。保存は「種+手の列(choices)」だけで足りる(replay で同じ所まで進む)。
 // 公開の印 monheroSuccess(偽)の後ろで使う。この部品は単独では画面に出ない。
 const MSX_MANUAL_DIST = ['零', '近', '中', '遠'];
-const MSA_TN_CSS = `.msa-tn{display:block;white-space:normal;word-break:keep-all;overflow-wrap:normal;line-height:1.15;min-width:0}.msa-tn-s{white-space:nowrap}.msa-tn-brk .msa-tn-s{white-space:normal;overflow-wrap:anywhere}`;
+const MSA_TN_CSS = `.msa-tn{display:block;white-space:normal;word-break:keep-all;overflow-wrap:normal;line-height:1.15;min-width:0}.msa-tn-s{white-space:nowrap}.msa-tn-brk .msa-tn-s{white-space:normal;overflow-wrap:anywhere}.msa-tn-tight>.msa-tn-s:first-child{font-size:.78em}`;
 const MSX_MANUAL_CSS = `
 .msxm{background:#1e1a36;border:1px solid #f472b6aa;border-radius:14px;padding:6px 8px;margin-top:4px;color:#fff;font-weight:700}
 .msxm-top{display:flex;align-items:center;gap:8px;font-size:12px;color:#f9a8d4}
@@ -127189,11 +127192,17 @@ const msaFitTechNames = () => {
     }
     document.querySelectorAll('[data-msa-tn]').forEach((el) => {
       el.style.fontSize = '';
-      el.classList.remove('msa-tn-brk');
+      el.style.letterSpacing = '';
+      el.classList.remove('msa-tn-brk', 'msa-tn-tight');
       // 4列の札(1行で見せる。2026-11-20 再点検 バ-25)は 8.5px まで縮め、折らない
       const one = !!(el.closest && el.closest('.msa-dc:not(.a)'));
       let fs = parseFloat(getComputedStyle(el).fontSize) || 12, n = 0;
       while (el.scrollWidth > el.clientWidth + 0.5 && fs > (one ? 8.5 : 10) && n++ < 16) { fs -= 0.5; el.style.fontSize = `${fs}px`; }
+      // 4列の札で、いちばん小さい字でもまだ入らない長い名前(幅390の「🏋️デュアルスラップ」・2026-12-08)は、アイコンを少し小さくし、字の間を少しずつ詰める(折らない・切らない)
+      if (one && el.scrollWidth > el.clientWidth + 0.5) {
+        el.classList.add('msa-tn-tight');
+        for (let ls = 0.02; el.scrollWidth > el.clientWidth + 0.5 && ls <= 0.121; ls += 0.02) el.style.letterSpacing = `-${ls.toFixed(2)}em`;
+      }
       // 最低の大きさでも1つの言葉が入りきらないときは、切って隠さず、その言葉の中で折って全文見せる
       if (!one && el.scrollWidth > el.clientWidth + 0.5) el.classList.add('msa-tn-brk');
     });

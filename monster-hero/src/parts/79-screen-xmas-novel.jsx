@@ -2521,6 +2521,8 @@ const xmasNovelSegments = (s) => {
 //   漢字・カタカナ・閉じかっこのすぐあとの助詞の手前(「暖炉の前|の」「スピーカー|から、」「(カノン)|と、」。助詞は前の言葉と同じ文節・r1126-077 の点検)
 const xmasNovelBadBreak = (s, b, segAt) => {
   if (segAt && segAt.size && !segAt.has(b)) return true;
+  // 小さい字・長音で始まる行(「ドラ|っちー」。道具が切れ目にしても、行の頭には置かない・2026-12-08)
+  if (/^[ぁぃぅぇぉっゃゅょゎァィゥェォッャュョヮヵヶー]/.test(s.slice(b))) return true;
   if (xmasNovelIsKana(s, b - 1) && xmasNovelIsKana(s, b) && !xmasNovelGramBreak(s, b)) return true;
   const w = segAt && segAt.get(b);
   return /[一-龯々ァ-ヶー」』）)A-Za-z0-9０-９]$/.test(s.slice(0, b)) && !!w && /^(?:の|は|が|を|に|へ|と|で|も|や|から|まで|より)$/.test(w);
@@ -2575,11 +2577,12 @@ const xmasNovelWrapPlan = (text, max = XMAS_NOVEL_KEEP_MAX) => {
       const lo = sorted[k - 1], hi = sorted[k];
       if (len(lo, hi) <= max || /^\s+$/.test(s.slice(lo, hi))) continue;
       // 分ける所は、句読点のあと・文の組み立ての切れ目(lastGood)を先に選ぶ。無ければ言葉の切れ目(lastOk)
-      let start = lo, lastOk = -1, lastGood = -1;
-      const pick = () => (lastGood > start ? lastGood : lastOk);
+      //   かっこの中で分けるとき(2回目)は、かっこの中の句読点のあと(「『夜になったら、|ちゃんと話します』って」)を先に選ぶ(「ここ|にいる」にしない・2026-12-08)
+      let start = lo, lastOk = -1, lastGood = -1, lastPunct = -1;
+      const pick = () => (inSpanOk && lastPunct > start ? lastPunct : lastGood > start ? lastGood : lastOk);
       for (let q = lo + 1; q < hi; q++) {
         if (len(start, q) > max) { const c = pick(); if (c > start) { br.add(c); start = c; } else break; }
-        if (okAt(q, inSpanOk)) { lastOk = q; if (/[、。！？!?」』）)]$/.test(s.slice(0, q)) || xmasNovelGramBreak(s, q)) lastGood = q; }
+        if (okAt(q, inSpanOk)) { lastOk = q; if (/[、。！？!?」』）)]$/.test(s.slice(0, q)) || xmasNovelGramBreak(s, q)) lastGood = q; if (/[、。！？!?]$/.test(s.slice(0, q))) lastPunct = q; }
       }
       // 最後の字で初めて枠を超えるとき(「「0時の鐘、なんだか早かったっちー」。」)も分ける
       if (len(start, hi) > max) { const c = pick(); if (c > start) br.add(c); }
