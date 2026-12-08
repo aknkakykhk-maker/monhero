@@ -194,7 +194,7 @@ const run = async (browser, mode, scene, errors) => {
     let vs = null;
     for (let i = 0; i < 30 && !vs; i++) {
       vs = await page.evaluate(() => { const m = document.querySelector('[data-card-vs-mark]'); if (!m) return null; const s = document.querySelector('[data-card-vs-style] [data-card-foe-deck-chip-name]') || document.querySelector('[data-card-vs-style]'); const l = document.querySelector('[data-card-vs-line]'); const t = document.querySelector('[data-card-vs-style] [data-card-foe-team-name]'); return { style: s ? s.textContent.trim().replace(/^(⚔️|🛡️|⚖️|💖|⭐|🎭)\s*/u, '') : null, line: l ? l.textContent : null, team: t ? t.textContent : null }; });
-      if (!vs) { const go = page.getByRole('button', { name: /^対戦へ$|このデッキで/ }).first(); if (await go.count() && await go.isVisible().catch(() => false)) await go.click().catch(() => {}); await page.waitForTimeout(250); }
+      if (!vs) { const go = page.locator('[data-card-deck-pick-go]').or(page.getByRole('button', { name: /^対戦へ|このデッキで/ })).first(); if (await go.count() && await go.isVisible().catch(() => false)) await go.click().catch(() => {}); await page.waitForTimeout(250); }
     }
     // 自分の側(3体・名前)は相手の側より遅れて出る。出そろうまで待ってから撮る(2026-11-08 部長「止め絵に自分の側が写っていない」)
     let me = null;
@@ -238,7 +238,7 @@ const run = async (browser, mode, scene, errors) => {
       let vs2 = null;
       for (let i = 0; i < 30 && !vs2; i++) {
         vs2 = await page.evaluate(() => { const m = document.querySelector('[data-card-vs-mark]'); const l = document.querySelector('[data-card-vs-line]'); return m && l ? l.textContent : null; });
-        if (!vs2) { const go = page.getByRole('button', { name: /^対戦へ$|このデッキで/ }).first(); if (await go.count() && await go.isVisible().catch(() => false)) await go.click().catch(() => {}); await page.waitForTimeout(250); }
+        if (!vs2) { const go = page.locator('[data-card-deck-pick-go]').or(page.getByRole('button', { name: /^対戦へ|このデッキで/ })).first(); if (await go.count() && await go.isVisible().catch(() => false)) await go.click().catch(() => {}); await page.waitForTimeout(250); }
       }
       // 自分の側は相手の側より遅れて動いて出る。3体が出そろって動きが止まるまで待ってから撮る(2026-11-08 部長「2回目でナーガがピクシーに重なっている」)
       let meSet = null;
