@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // 紹介動画「HELL の見どころ」の、音と映像のずれを場面ごとに数値で出す(2026-11-24 第3版・窓口の指摘「0:23 音ずれてる」から)。
 //
-//   node tools/promo/beat-stage-sync-check.js tools/promo/beat-stage-3.json --work tools/out/<フォルダ>
+//   node tools/promo/beat-stage-sync.js tools/promo/beat-stage-3.json --work tools/out/<フォルダ>
 //
 // 映像の側: コンボの数字の欄(演奏の画面の右上)が前のコマから変わった量(判定が出た瞬間に数字が替わって跳ねる)。
 // 音の側:

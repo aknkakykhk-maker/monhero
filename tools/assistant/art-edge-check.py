@@ -21,11 +21,13 @@
 """
 import glob, importlib.util, json, os, sys
 import numpy as np
-from PIL import Image
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, '..', '..'))
 sys.path.insert(0, HERE)
+# 絵は PIL ではなく sharp で読む(CI に PIL が無い・2026-12-08 r1207-012)。下の道具の `from PIL import Image` もこの口を指す
+import sharp_pil  # noqa: E402
+sharp_pil.install()
 import art_edge_metrics as M  # noqa: E402
 import art_webp  # noqa: E402
 import art_source  # noqa: E402
