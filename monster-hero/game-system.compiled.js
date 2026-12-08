@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: c6d0182f6c53602c
+// source-sha256: 3726a597ee8fd915
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -115330,17 +115330,17 @@ function RhythmMultiScreenBody({
       className: "text-[12px] font-black text-rose-300"
     }, message), ms.multi && !buddyIntroSeen && masuMons.length > 0 && React.createElement("section", {
       "data-rhythm-buddy-intro": true,
-      className: "mhms-in flex items-center gap-2 rounded-2xl border border-lime-300/60 bg-lime-950/80 p-2.5"
+      className: "mhms-in flex items-center gap-2 max-[359px]:flex-wrap rounded-2xl border border-lime-300/60 bg-lime-950/80 p-2.5"
     }, React.createElement("span", {
       "aria-hidden": "true",
       className: "text-2xl leading-none"
     }, "🎵"), React.createElement("p", {
-      className: "min-w-0 flex-1 text-[11px] font-black leading-snug text-lime-100",
+      className: "min-w-0 flex-1 max-[359px]:basis-[calc(100%-2.5rem)] text-[11px] font-black leading-snug text-lime-100",
       style: JA_WRAP_STYLE
     }, jaWrap('マスモンを、マルチの部屋に呼べるようになりました。部屋の中の「マスモンを呼ぶ」から呼べて、一緒に遊ぶほどビートLvが上がります')), React.createElement("button", {
       type: "button",
       onClick: () => closeBuddyIntro(true),
-      className: "min-h-[44px] shrink-0 rounded-xl bg-lime-400 px-2.5 text-xs font-black text-slate-950"
+      className: "min-h-[44px] shrink-0 max-[359px]:ml-auto rounded-xl bg-lime-400 px-2.5 text-xs font-black text-slate-950"
     }, "育ち具合を見る"), React.createElement("button", {
       type: "button",
       onClick: () => closeBuddyIntro(false),

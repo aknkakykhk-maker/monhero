@@ -42,14 +42,6 @@
     "5 件 NG"
    ]
   },
-  "assistant/assistant-life-clarity-check.js": {
-   "since": "2026-12-04",
-   "why": "助手の暮らしの画面を開く検査。main のままでも落ちる(部屋の作りが変わったあと検査が追いついていない見込み・担当の部で直す)",
-   "lines": [
-    "NG: [縦 390×844] ① 見守る・贈るの札に上がるもの — {\"w\":null,\"g\":null}",
-    "NG: [縦 390×844] ② にぎわいを押すと何の倍かが出る"
-   ]
-  },
   "assistant/assistant-life-friend-bond-browser-check.js": {
    "since": "2026-12-04",
    "why": "助手の暮らしの画面を開く検査。main のままでも落ちる(部屋の作りが変わったあと検査が追いついていない見込み・担当の部で直す)",
@@ -125,22 +117,6 @@
     "NG 1件"
    ]
   },
-  "assistant/assistant-life-sheet-close-check.js": {
-   "since": "2026-12-04",
-   "why": "助手の暮らしの画面を開く検査。main のままでも落ちる(部屋の作りが変わったあと検査が追いついていない見込み・担当の部で直す)",
-   "lines": [
-    "NG: ① シートを出す部品は、どれも「閉じる」ボタン(data-mhl-sheet-close)を持つ — 56-assistant-life-friend-sent.jsx AlfNoteConfirm / 56-assistant-life-gifts.jsx AssistantLifeGiftSheet / 56-assistant-life-masmon-sleep.jsx AmgsSleepButton"
-   ]
-  },
-  "assistant/assistant-life-sleep-eyes-check.js": {
-   "since": "2026-12-04",
-   "why": "助手の暮らしの画面を開く検査。main のままでも落ちる(部屋の作りが変わったあと検査が追いついていない見込み・担当の部で直す)",
-   "lines": [
-    "NG: ② 地図の全身: 5人とソラシド(寝顔の絵)に閉じた目・ドラは眼鏡を外した顔 — dra",
-    "NG: ③④ 大きな部屋のベッド: 5人とソラシド(寝顔の絵)に閉じた目・ドラは眼鏡を外した顔・えるびんには付かない — dra",
-    "2 件 NG"
-   ]
-  },
   "assistant/assistant-life-solo-browser-check.js": {
    "since": "2026-12-04",
    "why": "助手の暮らしの画面を開く検査。main のままでも落ちる(部屋の作りが変わったあと検査が追いついていない見込み・担当の部で直す)",
@@ -199,78 +175,6 @@
     "3 件 NG"
    ]
   },
-  "audio/auto-bgm-picker-browser-check.js": {
-   "since": "2026-12-04",
-   "why": "main のままでも落ちる(r1204-047 で main の写しで確かめた・担当の部で直す)",
-   "lines": [
-    "NG: BGM設定を閉じられる"
-   ]
-  },
-  "audio/bgm-check.js": {
-   "since": "2026-12-04",
-   "why": "main のままでも落ちる(r1204-047 で main の写しで確かめた・担当の部で直す)",
-   "lines": [
-    "OK  デコードに失敗した曲が1つも無い — エラーなし",
-    "NG  BGMアレンジ画面を閉じられる",
-    "NG  アレンジで選んだ曲がHOMEで実際に鳴る — 再生開始なし"
-   ]
-  },
-  "audio/title-bgm-check.js": {
-   "since": "2026-12-04",
-   "why": "main のままでも落ちる(r1204-047 で main の写しで確かめた・担当の部で直す)",
-   "lines": [
-    "NG  起動タップがトップ画面まで届かない(誤ってボタンを押さない) — TAP TO START",
-    "NG  トップ画面へ進むとHOMEのBGMへ切り替わる — 既定は bgm-title.mp3 / いま bgm-dear-santa.mp3"
-   ]
-  },
-  "boot/home-screen-guide-check.js": {
-   "since": "2026-12-04",
-   "why": "HOME まわりの画面を開く検査。main のままでも落ちる(担当の部で直す)",
-   "lines": [
-    "NG: 実物を最後まで確かめられる — TimeoutError: page.click: Timeout 30000ms exceeded."
-   ]
-  },
-  "boot/ja-wrap-beat-multi-check.js": {
-   "since": "2026-12-05",
-   "why": "main でも落ちる(--refresh-known-fail で main の結果から載せた・担当の部で直す)",
-   "lines": [
-    "NG: モンヒロビートの画面で、言葉の途中で折れた所が上限(BEAT_SCREEN_WRAP_LIMIT)以下 — 2件(上限 0) — プライベート(シート) 320×568: マスモンを／、マルチの部屋に / プライベート(シート) 320×568: るようになりまし／た。部屋の中の「",
-    "NG: モンヒロビートの画面で、字が切れた・はみ出した所が上限(BEAT_SCREEN_CLIP_LIMIT)以下 — 24件(上限 0) — マルチの選曲 320×568: 横切れ「HARD」 / マルチの選曲 320×568: 横切れ「で解放」 / マルチの選曲 320×568: 横切れ「MASTER」 / マスモンを呼ぶ 320×568: 横切れ「HARD」 / マスモンを呼ぶ 320×568: 横切れ「で解放」 / マスモンを呼ぶ 320×568: 横切れ「MASTER」",
-    "2件 NG"
-   ]
-  },
-  "boot/ja-wrap-beat-result-check.js": {
-   "since": "2026-12-05",
-   "why": "main でも落ちる(--refresh-known-fail で main の結果から載せた・担当の部で直す)",
-   "lines": [
-    "NG: リザルトで、言葉の途中で折れた所が上限(RESULT_WRAP_LIMIT)以下 — 1件(上限 0) — リザルト 844×390: 18 の区間でし／た（BAD・MI",
-    "1件 NG"
-   ]
-  },
-  "boot/ja-wrap-beat-screen-check.js": {
-   "since": "2026-12-05",
-   "why": "main でも落ちる(--refresh-known-fail で main の結果から載せた・担当の部で直す)",
-   "lines": [
-    "NG: モンヒロビートの画面で、字が切れた・はみ出した所が上限(BEAT_SCREEN_CLIP_LIMIT)以下 — 13件(上限 0) — 曲えらび 320×568: 横切れ「HARD」 / 曲えらび 320×568: 横切れ「で解放」 / 曲えらび 320×568: 横切れ「MASTER」 / 曲えらび 375×667: 横切れ「HARD」 / 曲えらび 375×667: 横切れ「で解放」 / 曲えらび 375×667: 横切れ「MASTER」",
-    "1件 NG"
-   ]
-  },
-  "boot/ja-wrap-beat-source-check.js": {
-   "since": "2026-12-05",
-   "why": "main でも落ちる(--refresh-known-fail で main の結果から載せた・担当の部で直す)",
-   "lines": [
-    "NG: 折る部品も break-keep も通していない長い日本語の文が上限(SOURCE_WRAP_LIMIT)以下 — 89件(上限 87) — 29-rhythm-screens.jsx:859 「2回たたくと全体に戻ります」 / 29-rhythm-screens.jsx:859 「2本の指で広げる・2回たたくと大きくなります」 / 29-rhythm-screens.jsx:1886 「🎧曲を鑑賞する(ノーツが自動で叩かれます)」 / 30-rhythm-play.jsx:725 「空中のレーンの見せ方(試作・見比べ用)」 / 30-rhythm-play.jsx:726 「ここで選んだ見せ方は試作のHELLだけに効きます…」",
-    "1件 NG"
-   ]
-  },
-  "boot/ja-wrap-beat-tutorial-check.js": {
-   "since": "2026-12-05",
-   "why": "main でも落ちる(--refresh-known-fail で main の結果から載せた・担当の部で直す)",
-   "lines": [
-    "NG: モンヒロビートの画面で、字が切れた・はみ出した所が上限(BEAT_SCREEN_CLIP_LIMIT)以下 — 1件(上限 0) — 練習の案内 390×844: 「…」切れ「えらんでる曲は流れてるから、聴いてから決めていい」",
-    "1件 NG"
-   ]
-  },
   "boot/ja-wrap-lines-check.js": {
    "since": "2026-12-05",
    "why": "main でも落ちる(--refresh-known-fail で main の結果から載せた・担当の部で直す)",
@@ -316,18 +220,6 @@
     "1件 NG"
    ]
   },
-  "card/card-tour-home-browser-check.js": {
-   "since": "2026-12-04",
-   "why": "HOME まわりの画面を開く検査。main のままでも落ちる(担当の部で直す)",
-   "lines": [
-    "NG 5件",
-    "✗ ⑦ プロフィールに公式杯の記録(1件)が出ていない",
-    "✗ ⑦ 一覧の行がちがう()",
-    "✗ ⑦「結果を見る」でその大会が開かない",
-    "✗ ⑦「結果を見る」で結果のタブが開いていない",
-    "✗ ⑦ 大会の画面で戻ってもプロフィールに帰らない"
-   ]
-  },
   "mode/raid-jack-home-say-tap-check.js": {
    "since": "2026-12-04",
    "why": "HOME まわりの画面を開く検査。main のままでも落ちる(担当の部で直す)",
@@ -347,15 +239,6 @@
     "NG: six_eternel_beat: 止める警告ではなく注意(meter-corrected)を出す — tempo-ambiguous / beat-weak",
     "NG: --no-auto-meter なら直さず、止める警告のまま",
     "✗ 5件NG"
-   ]
-  },
-  "mode/rhythm-forced-rotation-check.js": {
-   "since": "2026-12-07",
-   "why": "main でも落ちる(--refresh-known-fail で main の結果から載せた・担当の部で直す)",
-   "lines": [
-    "NG: 回していないとき、押した場所のサブレーンが光る — 光ったサブレーン [] / 狙い 4",
-    "NG: 回した状態でも、押した場所どおりのサブレーンが光る — 0:光ったのは[] / 2:光ったのは[] / 4:光ったのは[] / 7:光ったのは[] / 9:光ったのは[]",
-    "NG: 戻したあとも押した場所どおりのサブレーンが光る — 光ったサブレーン [] / 狙い 4"
    ]
   },
   "mode/rhythm-multi-layout-check.js": {
@@ -395,57 +278,6 @@
    "since": "2026-12-05",
    "why": "main でも落ちる(--refresh-known-fail で main の結果から載せた・担当の部で直す)",
    "timeout": true
-  },
-  "ranking/breeder-profile-browser-check.js": {
-   "since": "2026-12-07",
-   "why": "main でも落ちる(--refresh-known-fail で main の結果から載せた・担当の部で直す)",
-   "lines": [
-    "NG  送る中身は1人1行ぶんだけ(ID・名前・アイコン・フレーム) — breeder_id,user_name,icon,profile_frame"
-   ]
-  },
-  "ranking/power-ranking-browser-check.js": {
-   "since": "2026-12-07",
-   "why": "main でも落ちる(--refresh-known-fail で main の結果から載せた・担当の部で直す)",
-   "lines": [
-    "NG  種族タブが「すべて」から並ぶ — モッチー種 / スエゾー種 / ゴーレム種 / ライガー種 / ハム種 / ピクシー種"
-   ]
-  },
-  "ranking/profile-frame-browser-check.js": {
-   "since": "2026-12-07",
-   "why": "main でも落ちる(--refresh-known-fail で main の結果から載せた・担当の部で直す)",
-   "lines": [
-    "NG  フレームのボタンがあり、はじめは「フレームなし」",
-    "NG  公開フレームが全部並ぶ — 画面 0件 / データ 35件",
-    "NG  名前がデータどおり — フレームなし / シルバー / ゴールド / ホワイト / ブラック / レッド / オレンジ / グリーン / アクア / ブルー / パープル / ピンク / レインボー / モッチー / ムー / スエゾービート / スエゾー / ゴーレム / ライガー / ハム / ピクシー / ミーア / ラグナロク / ハロウィン・恐 / ザン・エイキ / ウンディーネ3姉妹 / みゅあ・愛 / みゅあ・深愛 / みゅあ・慈愛 / きき・応援 / きき・本気 / きき・全力全開 / ももすけ・おねだり / ももすけ・だだこね / ももすけ・独り占め",
-    "NG  押したその場でプレビューへ反映される",
-    "NG  枠はタップを食べない(pointer-events:none)",
-    "NG  枠が親要素に切られていない",
-    "NG  保存された",
-    "NG  ② プロフィールのアイコンに反映される",
-    "NG  ② HOMEのプロフィールアイコンに反映される",
-    "NG  フレームを選ぶと、もとの金色の縁は消える(二重にならない)",
-    "NG  ③ 再読み込みしても選んだフレームが残る"
-   ]
-  },
-  "ranking/profile-frame-unlock-browser-check.js": {
-   "since": "2026-12-05",
-   "why": "main でも落ちる(--refresh-known-fail で main の結果から載せた・担当の部で直す)",
-   "lines": [
-    "NG  選択画面に枠が並ぶ — 0件",
-    "NG  Lv1では助手の枠9枚とマーケットで買う枠13枚が鍵つきで並ぶ — 0枚",
-    "NG  色の枠は鍵が付かない — 0枚",
-    "NG  鍵を押すと条件といまの進み具合が出る",
-    "NG  起動しただけで、みゅあの3枚がもらえている(追いつき)",
-    "NG  もらった枠は選べる",
-    "NG  選んだ枠が保存される"
-   ]
-  },
-  "ui/rhythm-multi-assist-result-check.js": {
-   "since": "2026-12-04",
-   "why": "main のままでも落ちる(r1204-047 で main の写しで確かめた・担当の部で直す)",
-   "lines": [
-    "NG: rot-se: 助手の育ちの札・友情Lv の行がはみ出さず、下の「次へ」も画面の中 — 「🎤 友情Lv"
-   ]
   }
  }
 }
