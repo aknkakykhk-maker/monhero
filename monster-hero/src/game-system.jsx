@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: 0ffc872e886f90b6
+// generated-sha256: ee6eeea5f7c4fa6a
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -67831,10 +67831,10 @@ function RhythmMultiScreenBody({ profile, songs, difficultiesOf, difficultyList,
             </div>
             {message && !privateOpen && <p data-rhythm-multi-message className="text-[12px] font-black text-rose-300">{message}</p>}
             {ms.multi && !buddyIntroSeen && masuMons.length > 0 && (
-              <section data-rhythm-buddy-intro className="mhms-in flex items-center gap-2 max-[359px]:flex-wrap rounded-2xl border border-lime-300/60 bg-lime-950/80 p-2.5">
+              <section data-rhythm-buddy-intro className="mhms-in flex items-center gap-2 rounded-2xl border border-lime-300/60 bg-lime-950/80 p-2.5">
                 <span aria-hidden="true" className="text-2xl leading-none">🎵</span>
-                <p className="min-w-0 flex-1 max-[359px]:basis-[calc(100%-2.5rem)] text-[11px] font-black leading-snug text-lime-100" style={JA_WRAP_STYLE}>{jaWrap('マスモンを、マルチの部屋に呼べるようになりました。部屋の中の「マスモンを呼ぶ」から呼べて、一緒に遊ぶほどビートLvが上がります')}</p>
-                <button type="button" onClick={() => closeBuddyIntro(true)} className="min-h-[44px] shrink-0 max-[359px]:ml-auto rounded-xl bg-lime-400 px-2.5 text-xs font-black text-slate-950">育ち具合を見る</button>
+                <p className="min-w-0 flex-1 text-[11px] font-black leading-snug text-lime-100" style={JA_WRAP_STYLE}>{jaWrap('マスモンを、マルチの部屋に呼べるようになりました。部屋の中の「マスモンを呼ぶ」から呼べて、一緒に遊ぶほどビートLvが上がります')}</p>
+                <button type="button" onClick={() => closeBuddyIntro(true)} className="min-h-[44px] shrink-0 rounded-xl bg-lime-400 px-2.5 text-xs font-black text-slate-950">育ち具合を見る</button>
                 <button type="button" onClick={() => closeBuddyIntro(false)} className="min-h-[44px] shrink-0 whitespace-nowrap rounded-xl bg-slate-800 px-2.5 text-[11px] font-black">閉じる</button>
               </section>
             )}
@@ -94598,10 +94598,17 @@ function AssistantLifeHouse({ metIds, onReplay, peerItems = null, onUseItem = nu
   React.useEffect(() => { if ((giftOpen || give) && typeof assistantLifeItemIntroArm === 'function') assistantLifeItemIntroArm(); }, [giftOpen, !!give]);
   React.useEffect(() => {
     if (!note || typeof document === 'undefined') return undefined;
-    const off = (ev) => { const el = ev && ev.target; if (el && el.closest && el.closest('[data-assistant-life-tier-help]')) return; setNote(''); };
-    const timer = setTimeout(() => setNote(''), 8000);
-    const arm = setTimeout(() => document.addEventListener('pointerdown', off, true), 0);
-    return () => { clearTimeout(timer); clearTimeout(arm); document.removeEventListener('pointerdown', off, true); };
+    // 2026-12-08 夜の全検査: 声をかける・贈ると、一言と同時に掛け合い(場面)が始まる。その台詞を送るタップ・場面を閉じるタップで一言が消え、
+    //   家具や道具を贈った量(「💗 仲良し度 +40」など)を読む前に消えていた。掛け合い・場面・段が上がった画面の中のタップでは消さず、
+    //   8秒も、それらが閉じてから数える
+    const busySel = '[data-assistant-peer-talk], [data-assistant-life-scene], [data-growth-fx-sheet]';
+    const off = (ev) => { const el = ev && ev.target; if (el && el.closest && el.closest(`[data-assistant-life-tier-help], ${busySel}`)) return; setNote(''); };
+    let idle = 0;
+    const timer = setInterval(() => { if (document.querySelector(busySel)) { idle = 0; return; } idle += 500; if (idle >= 8000) setNote(''); }, 500);
+    //   押し始め(pointerdown)で消すと、一言の高さぶん画面が上へずれてから指が離れ、押した部屋ではない所を押したことになった。
+    //   指を離したとき(pointerup)に消す(押した物はずれる前に決まっているので、そのまま効く)
+    const arm = setTimeout(() => document.addEventListener('pointerup', off, true), 0);
+    return () => { clearInterval(timer); clearTimeout(arm); document.removeEventListener('pointerup', off, true); };
   }, [note]);
   React.useEffect(() => { if (st.focus) { setRoomId(st.focus); ASSISTANT_LIFE_STORE.set({ focus: null }); } }, [st.focus]);
   // 地図のその場所の窓を開く(assistantLifeOpenMapAt。「いま行くと得」のモンヒロバトルの行など・2026-11-12 社長「タップ押しても何も起きない」)
@@ -95581,10 +95588,22 @@ function AssistantLifeFriendGraph({ ids, st, hot = null, onPair }) {
     const a = ids[i], b = ids[j]; const lv = assistantPeerLevel(st, a, b);
     if (lv >= 3) lines.push({ a, b, lv, hot: !!(hot && hot.includes(a) && hot.includes(b)) });
   }
+  // 図が低いとき(幅320の縦など・高さ240px未満)は、となりの顔と名前の箱が重なった(2026-12-08 夜の全検査)。顔と名前を少し小さくする
+  const gRef = React.useRef(null);
+  const [small, setSmall] = React.useState(false);
+  React.useLayoutEffect(() => {
+    const el = gRef.current; if (!el) return undefined;
+    const measure = () => { const h = el.getBoundingClientRect().height; if (h > 0) setSmall(h < 240); };
+    measure();
+    const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(measure) : null;
+    if (ro) ro.observe(el);
+    return () => { if (ro) ro.disconnect(); };
+  }, []);
+  const fz = small ? 24 : 34;
   return (
     <div style={{ width: '100%', height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', borderRadius: 14, background: 'radial-gradient(circle at 50% 45%,#2b2552,#151130)', overflow: 'hidden' }}>
     {/* 輪が横に伸びて顔が離れすぎないよう、図は 横:縦 = 1.4:1 までに収める(PC・横の広い枠) */}
-    <div data-assistant-life-friend-graph style={{ position: 'relative', height: '100%', maxHeight: 420, aspectRatio: '1.4 / 1', maxWidth: '100%' }}>
+    <div ref={gRef} data-assistant-life-friend-graph data-assistant-life-friend-graph-small={small ? '1' : undefined} style={{ position: 'relative', height: '100%', maxHeight: 420, aspectRatio: '1.4 / 1', maxWidth: '100%' }}>
       <svg viewBox="0 0 100 100" preserveAspectRatio="none" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%' }}>
         {lines.map(l => { const [x1, y1] = pos[l.a], [x2, y2] = pos[l.b]; return (
           <g key={`${l.a}-${l.b}`} data-assistant-life-friend-line={assistantLifePairKey(l.a, l.b)} style={{ cursor: 'pointer' }} onClick={() => onPair && onPair([l.a, l.b])}>
@@ -95594,10 +95613,10 @@ function AssistantLifeFriendGraph({ ids, st, hot = null, onPair }) {
       </svg>
       {ids.map(id => { const on = !!(hot && hot.includes(id)); return (
         <div key={id} aria-hidden="true" style={{ position: 'absolute', left: `${pos[id][0]}%`, top: `${pos[id][1]}%`, transform: 'translate(-50%,-50%)', display: 'flex', flexDirection: 'column', alignItems: 'center', pointerEvents: 'none' }}>
-          <div style={{ width: 34, height: 34, borderRadius: '50%', overflow: 'hidden', border: `2px solid ${on ? '#fde047' : '#fff'}`, boxShadow: on ? '0 0 0 3px #fde04766' : 'none', background: '#312e5a' }}>
-            {typeof AssistantFace === 'function' && assistantById(id) ? <AssistantFace who={assistantById(id)} size={30} /> : null}
+          <div style={{ width: fz, height: fz, borderRadius: '50%', overflow: 'hidden', border: `2px solid ${on ? '#fde047' : '#fff'}`, boxShadow: on ? '0 0 0 3px #fde04766' : 'none', background: '#312e5a' }}>
+            {typeof AssistantFace === 'function' && assistantById(id) ? <AssistantFace who={assistantById(id)} size={fz - 4} /> : null}
           </div>
-          <b className="alu-nw" style={{ fontSize: 11, color: '#fff', background: '#151130e6', borderRadius: 999, padding: '0 6px', marginTop: 1 }}>{assistantLifeName(id)}</b>
+          <b className="alu-nw" style={{ fontSize: small ? 10 : 11, lineHeight: small ? '13px' : undefined, color: '#fff', background: '#151130e6', borderRadius: 999, padding: small ? '0 4px' : '0 6px', marginTop: 1 }}>{assistantLifeName(id)}</b>
         </div>); })}
     </div>
     </div>);
@@ -116437,7 +116456,8 @@ const assistantLifeFriendDecorateRooms = (rooms) => {
   }
   return rooms;
 };
-// HOME: 施設「ライフ」のボタンの左上に「🏘 n」(ボタンの角の外側に半分出す。右上は助手の顔バッジの場所・2026-11-17 ホーム一新)。
+// HOME: 施設「ライフ」のボタンの左上に「🏘 n」(ボタンの角の外側に半分出す。右上は助手の顔バッジの場所・2026-11-17 ホーム一新。
+//   顔の点に重なるときは絵の右上・左上へ逃がす・2026-12-08)。
 //   新しい置き手紙・来ている助手が増えたら、ボタンのすぐ上に1行の帯を3秒(HOME だけ。演奏中・バトル中などには出さない。
 //   画面の上に出すと助手の吹き出しの名前に重なった・2026-11-08 ミハリ)
 function AssistantLifeFriendHomeBadge({ rect, dockTop }) {
@@ -116462,9 +116482,35 @@ function AssistantLifeFriendHomeBadge({ rect, dockTop }) {
   }, [n]);
   // 来ている最中の印(迎えるまで出す・56-assistant-life-friend-bond の印が真のときだけ)
   const here = typeof albEnabled === 'function' && albEnabled() && s.loaded && s.mode && s.mode !== 'off' ? (s.st.came || []).find(c => c && !c.seen) : null;
+  // 印の置き場所: 2026-11-17 はボタンの左上(右上は顔バッジ)。いまは顔の点を絵の左右の空いたほうへ出すので(56-assistant-life-house.jsx)、
+  //   左上だと顔の点・となりのボタンに重なることがあった(2026-12-08 夜の全検査)。ボタンの左上 → 絵の右上・左上(上へ出す量 8・4・0px)の順に、
+  //   顔の点・ほかのボタン・画面の端に重ならない所を測って選ぶ(顔の点は 0.7秒ごとに測り直すので、こちらも合わせて測り直す)
+  const badgeRef = React.useRef(null);
+  const [badgeAt, setBadgeAt] = React.useState(null);
+  React.useLayoutEffect(() => {
+    if (!(n > 0) || !rect || typeof document === 'undefined') return undefined;
+    const place = () => {
+      const el = badgeRef.current; if (!el) return;
+      const bw = el.offsetWidth || 30, bh = el.offsetHeight || 16, W = window.innerWidth, H = window.innerHeight, pic = rect.p;
+      const cands = [{ left: rect.x - 6, top: rect.y - 8 }];
+      // 上の段の札との間は 6px ほどしかないので、角から上へ出す量は 8 → 4 → 0px の順に試す
+      if (pic) for (const dy of [8, 4, 0]) cands.push({ left: pic.right - bw + 6, top: pic.top - dy }, { left: pic.left - 6, top: pic.top - dy });
+      const lifeBtn = document.querySelector('[data-home-fac="life"]');
+      const obs = [...document.querySelectorAll('[data-assistant-life-home-faces], [data-home-fac]:not([data-home-fac="life"]), [data-home-monhero-success], .mh-home-dock-card, .mh-home-side-btn, .mh-home-event-banner, .mh-home-tour-banner')]
+        .filter(o => o.offsetParent !== null || o.getAttribute('data-assistant-life-home-faces') != null).filter(o => !(lifeBtn && (o.contains(lifeBtn) || lifeBtn.contains(o)))).map(o => o.getBoundingClientRect()).filter(r => r.width > 0);
+      const hit = (a, b) => Math.min(a.right, b.right) - Math.max(a.left, b.left) > 1 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 1;
+      const ok = (c) => { const r = { left: c.left, top: c.top, right: c.left + bw, bottom: c.top + bh }; return r.left >= 0 && r.top >= 0 && r.right <= W && r.bottom <= H && !obs.some(o => hit(r, o)); };
+      const c = cands.find(ok) || cands[0];
+      const next = { left: Math.max(2, Math.min(W - bw - 2, c.left)), top: Math.max(2, c.top) };
+      setBadgeAt(prev => (prev && prev.left === next.left && prev.top === next.top ? prev : next));
+    };
+    place();
+    const id = setInterval(place, 700);
+    return () => clearInterval(id);
+  }, [n > 0, rect && rect.x, rect && rect.y, rect && rect.p && rect.p.left, rect && rect.p && rect.p.top]);
   if (!n && !toast && !here) return null;
   return (<>
-    {n > 0 && rect && <span className="pointer-events-none fixed rounded-full border border-white/70 bg-sky-300 px-1 text-[9.5px] font-black leading-[15px] text-slate-950 shadow" data-alf-badge style={{ zIndex: 41, left: Math.max(2, rect.x - 6), top: rect.y - 8 }}>🏘 {n}</span>}
+    {n > 0 && rect && <span ref={badgeRef} className="pointer-events-none fixed rounded-full border border-white/70 bg-sky-300 px-1 text-[9.5px] font-black leading-[15px] text-slate-950 shadow" data-alf-badge style={{ zIndex: 41, left: badgeAt ? badgeAt.left : Math.max(2, rect.x - 6), top: badgeAt ? badgeAt.top : rect.y - 8 }}>🏘 {n}</span>}
     {toast && rect && <div className="pointer-events-none fixed whitespace-nowrap rounded-full border border-sky-200/60 bg-slate-950/90 px-2.5 text-[11px] font-black leading-[20px] text-sky-50 shadow-lg" data-alf-toast
       style={{ zIndex: 60, top: Math.max(4, topBase - 28), ...(rect.right ? { right: Math.max(4, (typeof window !== 'undefined' ? window.innerWidth : 390) - rect.x - rect.w) } : { left: Math.max(4, rect.x) }) }}>{toast}</div>}
     {!toast && here && rect && <div className="pointer-events-none fixed whitespace-nowrap rounded-full border border-amber-300/80 bg-amber-100 px-2.5 text-[11px] font-black leading-[20px] text-amber-950 shadow-lg" data-alb-here
@@ -135689,7 +135735,7 @@ const cardAiFaceOf = (s) => (typeof s === 'string' && CARD_AI_FACE_IDS.includes(
 //   ★名前にマスモンの愛称を使わない(社長「既定の名前は愛称を使わない名前に」。愛称は人ごとに違い、引き直しもある)。主役は種の名前で書く
 //   よそいき(yoso)の名前は今の8つの名前(82 の CARD_AI_STYLE_NAMES)。好きの種は、カードに無い種を部長の判断で近い種にした(みゅあ: イブリス→ジョーカー・きき: ザン→ライガー)
 const CARD_AI_FACES = Object.freeze({
-  mua: { oshi: { lead: 'mocchi', style: 'normal', name: '剣士モッチーの一番乗り' }, suki: { lead: 'joker', words: ['イブリス'], style: 'normal', name: 'イブリスとちょい悪ナイト' }, yoso: { lead: null, style: 'normal' }, honne: { lead: null, style: 'attack', name: 'ノリだけで全力突破' } },
+  mua: { oshi: { lead: 'mocchi', style: 'normal', name: '剣士モッチーの1番乗り' }, suki: { lead: 'joker', words: ['イブリス'], style: 'normal', name: 'イブリスとちょい悪ナイト' }, yoso: { lead: null, style: 'normal' }, honne: { lead: null, style: 'attack', name: 'ノリだけで全力突破' } },
   kiki: { oshi: { lead: 'golem', style: 'normal', name: 'ゴーレムの一撃' }, suki: { lead: 'tiger', style: 'normal', name: 'ライガーの桜吹雪' }, yoso: { lead: null, style: 'normal' }, honne: { lead: null, style: 'attack', name: 'ぜんぶ必殺技でつ' } },
   momosuke: { oshi: { lead: 'metalner', style: 'normal', name: 'メタルナーの銀ピカライブ' }, suki: { lead: 'mew', style: 'normal', name: 'ニャーとおやすみソング' }, yoso: { lead: null, style: 'normal' }, honne: { lead: null, style: 'attack', name: 'ぜんぶ見せ場♡' } },
   dra: { oshi: { lead: 'zilla', style: 'normal', name: 'グジラとどっしり行進' }, suki: { lead: 'suezo', style: 'normal', name: 'スエゾーのギャグ劇場' }, yoso: { lead: null, style: 'normal' }, honne: { lead: 'golem', style: 'attack', name: 'おでの大ぶり勝負' } },
@@ -138731,43 +138777,9 @@ const CardTurnLogSheet = ({ st, meName, foeName, onClose, tac = [] }) => {
 // 「！w」「？♡」のような記号のかたまりは、手前の2字といっしょに包む(負けの結果で「！w」だけが次の行に落ちた。最後の見回り)。
 //   あとに続く「。」「、」も入れる(「なんくるないさ〜。」で「。」だけが次の行の頭に来た。2026-10-30)
 const CARD_KEEP_WORDS = /(「[^「」\s]{1,8}」|ひととおり[だ。]*|[^\s、。「」『』（）()]{2,3}[！？!?…‥〜～♡♪]+[wｗ笑]*[。、]*|[^\s、。「」『』（）()]{2}[wｗ]+(?![A-Za-zＡ-Ｚａ-ｚ]))/;
-// 吹き出しの本文(13px の太字)は、いちばん狭い 112px で8字ほどしか入らない。jaWrap は10字までを1つのかたまりにするので、
-//   9〜10字のかたまり(「いい勝負だったよ。」「取り柄ないからな。」)は入りきらず、句点だけが次の行の頭に落ちた(2026-12-08 夜の検査 QA ⑩)。
-//   8字を超えるかたまりは、ひらがな→漢字(言葉の頭)、なければ漢字→ひらがなの境で、両側に字を3字以上残して分ける。かぎかっこ・空白を含むものは分けない
-const CARD_WRAP_CHUNK = 8;
-const cardWrapLetters = (t) => (t.match(/[ぁ-ゖァ-ヶ一-龯ーA-Za-z0-9０-９]/g) || []).length;
-const cardWrapChunks = (t) => {
-  const pts = jaWrapPoints(t);
-  if (typeof pts !== 'string') return null;
-  const out = [];
-  let split = false;
-  for (const c of pts.split('\u200B')) {
-    const arr = [...c];
-    if (arr.length <= CARD_WRAP_CHUNK || /[\s「」『』（）()]/.test(c)) { out.push(c); continue; }
-    let best = -1, bestScore = -Infinity;
-    for (let i = 1; i < arr.length; i++) {
-      const a = arr[i - 1], b = arr[i];
-      const wordHead = /[ぁ-ゖ]/.test(a) && /[一-龯ァ-ヶ]/.test(b);
-      const afterKanji = /[一-龯々]/.test(a) && /[ぁ-ゖ]/.test(b) && !/[ぁぃぅぇぉっゃゅょゎ]/.test(b);
-      if (!wordHead && !afterKanji) continue;
-      if (cardWrapLetters(arr.slice(0, i).join('')) < 3 || cardWrapLetters(arr.slice(i).join('')) < 3) continue;
-      const score = (wordHead ? 100 : 0) - Math.abs(i - arr.length / 2);
-      if (score > bestScore) { bestScore = score; best = i; }
-    }
-    if (best < 0) out.push(c); else { out.push(arr.slice(0, best).join(''), arr.slice(best).join('')); split = true; }
-  }
-  return split ? out : null;
-};
-// 分けたときだけ、jaWrap と同じ描き方(折り目に <wbr>・包む所は折らない枠)で出す。分けないときは jaWrap のまま(ほかの文の折れ方は変えない)
-const cardJaWrapText = (t) => {
-  const chunks = typeof t === 'string' && !JA_WRAP_NAME_KEEP.test(t) ? cardWrapChunks(t) : null;
-  if (!chunks) return jaWrap(t);
-  return chunks.map((seg, i) => <React.Fragment key={i}>{i > 0 && !/^\s/.test(seg) && <wbr/>}{jaWrapPieces(seg).map(([x, kp], k) => (kp
-    ? <span key={k} data-ja-keep style={{ whiteSpace: 'nowrap' }}>{x}</span> : x))}</React.Fragment>);
-};
 const cardJaWrap = (text) => String(text ?? '').split(CARD_KEEP_WORDS).map((t, i) => (i % 2 === 1
   ? <span key={i} data-ja-keep style={{ whiteSpace: 'nowrap' }}>{t}</span>
-  : <React.Fragment key={i}>{cardJaWrapText(t)}</React.Fragment>));
+  : <React.Fragment key={i}>{jaWrap(t)}</React.Fragment>));
 // 場のモンスターの名前。「…」で切らずに収める(320で「メタル…」と切れていた。QA 8)。
 // 字を少し小さく(10pxまで) → それでも入らなければ横をつめて1行に収める(2行にすると「ストライ/クリパー」と言葉の途中で割れる)
 // two … 長い名前を、字を縮めすぎずに2行で出す(2026-10-29 社長「長い名前の字が小さくなりすぎない工夫」。地上・空中の札をライフの行へ移して空いた1行を使う)

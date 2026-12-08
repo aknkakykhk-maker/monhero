@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: a7e5924d7cc7b36e
+// source-sha256: cb8252922209d5db
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -115330,17 +115330,17 @@ function RhythmMultiScreenBody({
       className: "text-[12px] font-black text-rose-300"
     }, message), ms.multi && !buddyIntroSeen && masuMons.length > 0 && React.createElement("section", {
       "data-rhythm-buddy-intro": true,
-      className: "mhms-in flex items-center gap-2 max-[359px]:flex-wrap rounded-2xl border border-lime-300/60 bg-lime-950/80 p-2.5"
+      className: "mhms-in flex items-center gap-2 rounded-2xl border border-lime-300/60 bg-lime-950/80 p-2.5"
     }, React.createElement("span", {
       "aria-hidden": "true",
       className: "text-2xl leading-none"
     }, "🎵"), React.createElement("p", {
-      className: "min-w-0 flex-1 max-[359px]:basis-[calc(100%-2.5rem)] text-[11px] font-black leading-snug text-lime-100",
+      className: "min-w-0 flex-1 text-[11px] font-black leading-snug text-lime-100",
       style: JA_WRAP_STYLE
     }, jaWrap('マスモンを、マルチの部屋に呼べるようになりました。部屋の中の「マスモンを呼ぶ」から呼べて、一緒に遊ぶほどビートLvが上がります')), React.createElement("button", {
       type: "button",
       onClick: () => closeBuddyIntro(true),
-      className: "min-h-[44px] shrink-0 max-[359px]:ml-auto rounded-xl bg-lime-400 px-2.5 text-xs font-black text-slate-950"
+      className: "min-h-[44px] shrink-0 rounded-xl bg-lime-400 px-2.5 text-xs font-black text-slate-950"
     }, "育ち具合を見る"), React.createElement("button", {
       type: "button",
       onClick: () => closeBuddyIntro(false),
@@ -214063,17 +214063,26 @@ function AssistantLifeHouse({
   }, [giftOpen, !!give]);
   React.useEffect(() => {
     if (!note || typeof document === 'undefined') return undefined;
+    const busySel = '[data-assistant-peer-talk], [data-assistant-life-scene], [data-growth-fx-sheet]';
     const off = ev => {
       const el = ev && ev.target;
-      if (el && el.closest && el.closest('[data-assistant-life-tier-help]')) return;
+      if (el && el.closest && el.closest(`[data-assistant-life-tier-help], ${busySel}`)) return;
       setNote('');
     };
-    const timer = setTimeout(() => setNote(''), 8000);
-    const arm = setTimeout(() => document.addEventListener('pointerdown', off, true), 0);
+    let idle = 0;
+    const timer = setInterval(() => {
+      if (document.querySelector(busySel)) {
+        idle = 0;
+        return;
+      }
+      idle += 500;
+      if (idle >= 8000) setNote('');
+    }, 500);
+    const arm = setTimeout(() => document.addEventListener('pointerup', off, true), 0);
     return () => {
-      clearTimeout(timer);
+      clearInterval(timer);
       clearTimeout(arm);
-      document.removeEventListener('pointerdown', off, true);
+      document.removeEventListener('pointerup', off, true);
     };
   }, [note]);
   React.useEffect(() => {
@@ -216741,6 +216750,23 @@ function AssistantLifeFriendGraph({
       hot: !!(hot && hot.includes(a) && hot.includes(b))
     });
   }
+  const gRef = React.useRef(null);
+  const [small, setSmall] = React.useState(false);
+  React.useLayoutEffect(() => {
+    const el = gRef.current;
+    if (!el) return undefined;
+    const measure = () => {
+      const h = el.getBoundingClientRect().height;
+      if (h > 0) setSmall(h < 240);
+    };
+    measure();
+    const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(measure) : null;
+    if (ro) ro.observe(el);
+    return () => {
+      if (ro) ro.disconnect();
+    };
+  }, []);
+  const fz = small ? 24 : 34;
   return React.createElement("div", {
     style: {
       width: '100%',
@@ -216753,7 +216779,9 @@ function AssistantLifeFriendGraph({
       overflow: 'hidden'
     }
   }, React.createElement("div", {
+    ref: gRef,
     "data-assistant-life-friend-graph": true,
+    "data-assistant-life-friend-graph-small": small ? '1' : undefined,
     style: {
       position: 'relative',
       height: '100%',
@@ -216817,8 +216845,8 @@ function AssistantLifeFriendGraph({
       }
     }, React.createElement("div", {
       style: {
-        width: 34,
-        height: 34,
+        width: fz,
+        height: fz,
         borderRadius: '50%',
         overflow: 'hidden',
         border: `2px solid ${on ? '#fde047' : '#fff'}`,
@@ -216827,15 +216855,16 @@ function AssistantLifeFriendGraph({
       }
     }, typeof AssistantFace === 'function' && assistantById(id) ? React.createElement(AssistantFace, {
       who: assistantById(id),
-      size: 30
+      size: fz - 4
     }) : null), React.createElement("b", {
       className: "alu-nw",
       style: {
-        fontSize: 11,
+        fontSize: small ? 10 : 11,
+        lineHeight: small ? '13px' : undefined,
         color: '#fff',
         background: '#151130e6',
         borderRadius: 999,
-        padding: '0 6px',
+        padding: small ? '0 4px' : '0 6px',
         marginTop: 1
       }
     }, assistantLifeName(id)));
@@ -262065,14 +262094,61 @@ function AssistantLifeFriendHomeBadge({
     return undefined;
   }, [n]);
   const here = typeof albEnabled === 'function' && albEnabled() && s.loaded && s.mode && s.mode !== 'off' ? (s.st.came || []).find(c => c && !c.seen) : null;
+  const badgeRef = React.useRef(null);
+  const [badgeAt, setBadgeAt] = React.useState(null);
+  React.useLayoutEffect(() => {
+    if (!(n > 0) || !rect || typeof document === 'undefined') return undefined;
+    const place = () => {
+      const el = badgeRef.current;
+      if (!el) return;
+      const bw = el.offsetWidth || 30,
+        bh = el.offsetHeight || 16,
+        W = window.innerWidth,
+        H = window.innerHeight,
+        pic = rect.p;
+      const cands = [{
+        left: rect.x - 6,
+        top: rect.y - 8
+      }];
+      if (pic) for (const dy of [8, 4, 0]) cands.push({
+        left: pic.right - bw + 6,
+        top: pic.top - dy
+      }, {
+        left: pic.left - 6,
+        top: pic.top - dy
+      });
+      const lifeBtn = document.querySelector('[data-home-fac="life"]');
+      const obs = [...document.querySelectorAll('[data-assistant-life-home-faces], [data-home-fac]:not([data-home-fac="life"]), [data-home-monhero-success], .mh-home-dock-card, .mh-home-side-btn, .mh-home-event-banner, .mh-home-tour-banner')].filter(o => o.offsetParent !== null || o.getAttribute('data-assistant-life-home-faces') != null).filter(o => !(lifeBtn && (o.contains(lifeBtn) || lifeBtn.contains(o)))).map(o => o.getBoundingClientRect()).filter(r => r.width > 0);
+      const hit = (a, b) => Math.min(a.right, b.right) - Math.max(a.left, b.left) > 1 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 1;
+      const ok = c => {
+        const r = {
+          left: c.left,
+          top: c.top,
+          right: c.left + bw,
+          bottom: c.top + bh
+        };
+        return r.left >= 0 && r.top >= 0 && r.right <= W && r.bottom <= H && !obs.some(o => hit(r, o));
+      };
+      const c = cands.find(ok) || cands[0];
+      const next = {
+        left: Math.max(2, Math.min(W - bw - 2, c.left)),
+        top: Math.max(2, c.top)
+      };
+      setBadgeAt(prev => prev && prev.left === next.left && prev.top === next.top ? prev : next);
+    };
+    place();
+    const id = setInterval(place, 700);
+    return () => clearInterval(id);
+  }, [n > 0, rect && rect.x, rect && rect.y, rect && rect.p && rect.p.left, rect && rect.p && rect.p.top]);
   if (!n && !toast && !here) return null;
   return React.createElement(React.Fragment, null, n > 0 && rect && React.createElement("span", {
+    ref: badgeRef,
     className: "pointer-events-none fixed rounded-full border border-white/70 bg-sky-300 px-1 text-[9.5px] font-black leading-[15px] text-slate-950 shadow",
     "data-alf-badge": true,
     style: {
       zIndex: 41,
-      left: Math.max(2, rect.x - 6),
-      top: rect.y - 8
+      left: badgeAt ? badgeAt.left : Math.max(2, rect.x - 6),
+      top: badgeAt ? badgeAt.top : rect.y - 8
     }
   }, "🏘 ", n), toast && rect && React.createElement("div", {
     className: "pointer-events-none fixed whitespace-nowrap rounded-full border border-sky-200/60 bg-slate-950/90 px-2.5 text-[11px] font-black leading-[20px] text-sky-50 shadow-lg",
@@ -300153,7 +300229,7 @@ const CARD_AI_FACES = Object.freeze({
     oshi: {
       lead: 'mocchi',
       style: 'normal',
-      name: '剣士モッチーの一番乗り'
+      name: '剣士モッチーの1番乗り'
     },
     suki: {
       lead: 'joker',
@@ -305274,54 +305350,6 @@ const CardTurnLogSheet = ({
   }, "閉じる")));
 };
 const CARD_KEEP_WORDS = /(「[^「」\s]{1,8}」|ひととおり[だ。]*|[^\s、。「」『』（）()]{2,3}[！？!?…‥〜～♡♪]+[wｗ笑]*[。、]*|[^\s、。「」『』（）()]{2}[wｗ]+(?![A-Za-zＡ-Ｚａ-ｚ]))/;
-const CARD_WRAP_CHUNK = 8;
-const cardWrapLetters = t => (t.match(/[ぁ-ゖァ-ヶ一-龯ーA-Za-z0-9０-９]/g) || []).length;
-const cardWrapChunks = t => {
-  const pts = jaWrapPoints(t);
-  if (typeof pts !== 'string') return null;
-  const out = [];
-  let split = false;
-  for (const c of pts.split('\u200B')) {
-    const arr = [...c];
-    if (arr.length <= CARD_WRAP_CHUNK || /[\s「」『』（）()]/.test(c)) {
-      out.push(c);
-      continue;
-    }
-    let best = -1,
-      bestScore = -Infinity;
-    for (let i = 1; i < arr.length; i++) {
-      const a = arr[i - 1],
-        b = arr[i];
-      const wordHead = /[ぁ-ゖ]/.test(a) && /[一-龯ァ-ヶ]/.test(b);
-      const afterKanji = /[一-龯々]/.test(a) && /[ぁ-ゖ]/.test(b) && !/[ぁぃぅぇぉっゃゅょゎ]/.test(b);
-      if (!wordHead && !afterKanji) continue;
-      if (cardWrapLetters(arr.slice(0, i).join('')) < 3 || cardWrapLetters(arr.slice(i).join('')) < 3) continue;
-      const score = (wordHead ? 100 : 0) - Math.abs(i - arr.length / 2);
-      if (score > bestScore) {
-        bestScore = score;
-        best = i;
-      }
-    }
-    if (best < 0) out.push(c);else {
-      out.push(arr.slice(0, best).join(''), arr.slice(best).join(''));
-      split = true;
-    }
-  }
-  return split ? out : null;
-};
-const cardJaWrapText = t => {
-  const chunks = typeof t === 'string' && !JA_WRAP_NAME_KEEP.test(t) ? cardWrapChunks(t) : null;
-  if (!chunks) return jaWrap(t);
-  return chunks.map((seg, i) => React.createElement(React.Fragment, {
-    key: i
-  }, i > 0 && !/^\s/.test(seg) && React.createElement("wbr", null), jaWrapPieces(seg).map(([x, kp], k) => kp ? React.createElement("span", {
-    key: k,
-    "data-ja-keep": true,
-    style: {
-      whiteSpace: 'nowrap'
-    }
-  }, x) : x)));
-};
 const cardJaWrap = text => String(text ?? '').split(CARD_KEEP_WORDS).map((t, i) => i % 2 === 1 ? React.createElement("span", {
   key: i,
   "data-ja-keep": true,
@@ -305330,7 +305358,7 @@ const cardJaWrap = text => String(text ?? '').split(CARD_KEEP_WORDS).map((t, i) 
   }
 }, t) : React.createElement(React.Fragment, {
   key: i
-}, cardJaWrapText(t)));
+}, jaWrap(t)));
 const CardMonName = ({
   name,
   w,
