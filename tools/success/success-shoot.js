@@ -117,8 +117,7 @@ const makeRun = async (kind) => {
     ['KI', 'ki', ['cont']], ['CAL', 'mid', ['cal']], ['CALC', 'mid', ['calcup']], ['CL', 'yosu', ['cont', 'clinic']], // 章の終わり(数字は真ん中)・通院の結果(何が治ったかを名前で)
     // 続きの止め絵(SHOT_SEQ で名指ししたときだけ。見せ場と流れの点検 r1119-033): イベント1つ・トレーニングの1ターン
     ['PD1', 'mid', ['pday', 'play']], ['PD2', 'mid', ['pday', 'play', 'next']], ['PD3', 'mid', ['pday', 'play', 'next', 'pick']], ['PD4', 'mid', ['pday', 'play', 'next', 'pick', 'next']],
-    ['PX1', 'mid', ['pday', 'play', 'mockgrab', 'next', 'mocktag']], ['PX2', 'mid', ['pday', 'play', 'wait:2500', 'mockgrab', 'next', 'pick', 'mocktag', 'mockmerge', 'wait:400']], // 止め絵の案: 遊びの結果を出来事の結果へまとめる
-    // 決まった月に遊ぶ(r1209-001 ②)
+    ['PM1', 'mid', ['pmon', 'pday', 'play']], ['PM2', 'mid', ['pmon', 'pday', 'play', 'pick', 'wait:2500']], // 印を入れたとき: 遊ぶ → すぐ出来事 → まとめた結果(r1209-001 ②)。PD は印を切った今の流れ
     ['SQE', 'mid', ['cont', 'event', 'pick', 'next', 'next']], ['SQT', 'mid', ['cont', 'train', 'go', 'next', 'praise', 'next', 'next']], ['SQV', 'mid', ['tev', 'next', 'next']],
     ['UK3', 'mid', ['tev3', 'wait:1200', 'tev:skip', 'wait:3000']], ['UK3N', 'mid', ['tev3n', 'wait:1200', 'tev:skip', 'wait:3000']], ['TV3', 'mid', ['tev3p', 'wait:1200', 'tev:skip', 'wait:3000']], ['TV3P4b', 'mid', ['tev3p', 'wait:200', 'wait:400', 'tev:next', 'tev:next', 'tev:next', 'tev:next']], ['TV1', 'mid', ['tev']], ['TV2', 'mid', ['tevLot']], ['TV1S', 'mid', ['tev', 'wait:200', 'wait:400', 'tev:next', 'tev:next', 'tev:next', 'tev:next', 'tev:next', 'tev:next', 'tev:next']], ['TV1K', 'mid', ['tev', 'wait:1200', 'tev:skip']], ['TV2S', 'mid', ['tevLot', 'wait:600', 'tev:next', 'tev:next', 'tev:next']], ['E2', 'mid', ['cont', 'event', 'pick']], ['E5', 'mid', ['cont', 'eventDaily', 'pick']], ['BF1', 'buff', ['cont']], ['BF2', 'buff', ['cont', 'buffchip:neboke']], ['BF3', 'buff', ['cont', 'train']], // ひとときの状態の札と、押したときの説明の窓(r1119-029) // E2・E5: 選んだあとの結果の段(札が出る。E5 はふだんの出来事)
   ];
@@ -126,7 +125,7 @@ const makeRun = async (kind) => {
   const only = (process.env.SHOT_ONLY || '').split(',').map((x) => x.trim()).filter(Boolean);
   // 名指ししたときだけ撮る場面(全サイズで回すと success-layout-check が 600秒を超えるため。2026-11-14)
   //   M3A = 持ち物に育成中の物を全部並べた所 / S4L = 持ちこみで升目を押した所。名前の折れは S4・M3 で全サイズ見張っている
-  const OPT_IN = ['PD1', 'PD2', 'PD3', 'PD4', 'PX1', 'PX2', 'T1X', 'S0D', 'M3A', 'S4L', 'S4E', 'BF2', 'SQE', 'SQT', 'SQV', 'UK3', 'UK3N', 'TV3', 'TV3P4b']; // UK3・UK3N … 「受け継ぐもの」β3 の試しの第3話(r1119-005)・TV3・TV3P4b … 今の第3話「技を覚えた!」(まとめの札・弾ける拍で親密度の行に重ならないか)
+  const OPT_IN = ['PD1', 'PD2', 'PD3', 'PD4', 'PM1', 'PM2', 'T1X', 'S0D', 'M3A', 'S4L', 'S4E', 'BF2', 'SQE', 'SQT', 'SQV', 'UK3', 'UK3N', 'TV3', 'TV3P4b']; // UK3・UK3N … 「受け継ぐもの」β3 の試しの第3話(r1119-005)・TV3・TV3P4b … 今の第3話「技を覚えた!」(まとめの札・弾ける拍で親密度の行に重ならないか)
   const SHOTS = only.length ? SHOTS_ALL.filter(([n]) => only.includes(n)) : SHOTS_ALL.filter(([n]) => !OPT_IN.includes(n));
   try {
     const page0 = await browser.newPage({ viewport: { width: 390, height: 844 } });
@@ -317,21 +316,7 @@ const makeRun = async (kind) => {
               await new Promise((r) => setTimeout(r, 600));
               return click(/続きから/);
             }
-            // 止め絵の案(r1209-001 ②・作る前に社長へ見せる形): 遊びの結果の棒(体力・ストレス)を覚えておき、出来事の結果の画面へ重ねる
-            if (st === 'mockgrab') { const g = document.querySelector('.msx .v-gfx'); window.__msxMockGfx = g ? g.outerHTML : ''; return !!g; }
-            if (st === 'mocktag') { document.querySelectorAll('.msx *').forEach((e) => { if (e.childElementCount === 0 && e.textContent.trim() === '育成イベント') e.textContent = '🎈 遊びのイベント'; }); return true; }
-            if (st === 'mockmerge') {
-              const hd = [...document.querySelectorAll('.msx *')].find((e) => e.childElementCount > 0 && /^能力/.test(e.textContent.trim()) && /はランク/.test(e.textContent)); if (!hd || !window.__msxMockGfx) return false;
-              const w = document.createElement('div'); w.innerHTML = window.__msxMockGfx; let box = w.firstElementChild; box.setAttribute('data-msx-mock', 'play'); box.style.margin = '0 0 6px';
-              if (window.innerWidth > window.innerHeight) { // 横は高さが足りないので、棒をやめて1行に詰める
-                const t = (re) => { const r = [...box.querySelectorAll('*')].find((e) => re.test(e.textContent) && e.childElementCount === 0); return r ? r.textContent.trim() : ''; };
-                const nums = [...box.querySelectorAll('*')].filter((e) => e.childElementCount === 0 && /^[+−-]\d+$/.test(e.textContent.trim())).map((e) => e.textContent.trim());
-                box = document.createElement('div'); box.setAttribute('data-msx-mock', 'play');
-                box.style.cssText = 'display:flex;gap:14px;align-items:center;justify-content:center;margin:0 0 6px;padding:6px 10px;border-radius:12px;background:rgba(20,16,40,.72);border:1px solid rgba(255,255,255,.18);font-weight:800;font-size:14px;color:#fff';
-                box.innerHTML = `<span>🎈 遊び</span><span>❤️ 体力 <b style="color:#fde047">${nums[0] || ''}</b></span><span>💢 ストレス <b style="color:#93c5fd">${nums[1] || ''}</b></span><span>🍬 甘え <b style="color:#fde047">+6</b></span>`;
-              }
-              hd.parentElement.insertBefore(box, hd); return true;
-            }
+            if (st === 'pmon') { RELEASE_FLAGS.monsucPlayMerge = true; return true; } // 決まった月の遊びをまとめて出す(公開の印 monsucPlayMerge・r1209-001 ②)
             if (st === 'play') { if (!click(/^🎈/)) return false; await new Promise((r) => setTimeout(r, 300)); const g = document.querySelector('[data-msx-care-go]'); if (g && !g.disabled) { g.click(); return true; } return false; } // 遊ぶ
             if (st === 'ki') { // 新しい期の1ターン目(期の区切りの「NEXT あと◯ターン」)を開く
               const raw = JSON.parse(localStorage.getItem(MSX_KEYS.run)); const P = msxSuc.core.PERIODS;

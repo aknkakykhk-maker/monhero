@@ -1536,6 +1536,9 @@ const MSX_CSS = `
 /* 動いた数字の札 MsxGaugeFx(r1115-047・054): ゲージが伸び縮み・数字が数え上がり・増減の数字が浮かぶ */
 .msx .v-gfx{background:#1e1a36;border:1px solid #3b3566;border-radius:14px;padding:8px;margin-top:6px;display:flex;flex-direction:column;gap:6px}
 .msx .v-gfx .hd2{font-size:11px;font-weight:900;color:#fde047}
+/* 決まった月に遊んだ分を1行に(横・r1209-001 ②) */
+.msx .msx-pm1{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center;justify-content:center;margin-top:6px;padding:6px 10px;border-radius:12px;background:#1e1a36;border:1px solid #3b3566;font-size:14px;font-weight:900;color:#fff}
+.msx .msx-pm1 b.pu{color:#fde047}.msx .msx-pm1 b.pg{color:#93c5fd}.msx .msx-pm1 b.pn{color:#fca5a5}
 .msx .v-gfx .r{position:relative;display:grid;grid-template-columns:minmax(64px,28%) 1fr auto;align-items:center;gap:8px;min-height:26px}
 .msx .v-gfx .n{font-size:12px;font-weight:900;white-space:nowrap}.msx .v-gfx .n .e{margin-right:3px}
 .msx .v-gfx .tr{position:relative;height:9px;border-radius:5px;background:#0f0d24;border:1px solid #2f2a55;overflow:hidden}
