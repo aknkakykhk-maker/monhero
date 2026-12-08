@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: d6b02b333aae08ac
+// source-sha256: fba7972304388ed4
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -215789,16 +215789,11 @@ function AssistantLifeHomeFacesV2({
       const leftRoom = (prevQ ? (r.p.left - prevQ.right) / (prevQ.has ? 2 : 1) : r.p.left - 3) - gap;
       const side = rightRoom >= leftRoom ? 'right' : 'left';
       const room = Math.floor(Math.max(rightRoom, leftRoom));
-      return room >= 13 ? {
+      return {
         ...r.p,
-        gap,
+        gap: Math.min(gap, Math.max(-10, room - 18)),
         side,
-        size: Math.min(20, room)
-      } : {
-        ...r.p,
-        gap: -6,
-        side,
-        size: 16
+        size: 20
       };
     })();
     if (sp) {
@@ -378814,7 +378809,7 @@ const createAnimationStyle = () => {
     .mh-gift-list{display:flex;flex-direction:column;gap:8px}.mh-gift-card[class*="border-cyan-400"]{border-color:#ffffff26}.mh-gift-card{display:flex;flex:none;flex-direction:column;gap:4px;min-height:88px;padding:10px 12px}.mh-gift-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:6px;min-width:0;min-height:20px}.mh-gift-heading h3{display:flex;align-items:flex-start;gap:4px;min-width:0;font-size:13px;line-height:19px;color:#fff}.mh-gift-heading h3 span{flex:none;margin-top:1px;padding:1px 6px;border-radius:8px;border:1px solid rgba(253,230,138,.35);color:#fde68a;font-size:10px;line-height:16px}.mh-gift-heading h3 b{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;min-width:0;white-space:normal;overflow-wrap:anywhere}.mh-gift-heading>em{flex:none;padding:2px 8px;border-radius:999px;font-size:10px;line-height:16px;font-style:normal;font-weight:900}.mh-gift-main{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:44px}.mh-gift-rewards{display:flex;flex:1;flex-wrap:wrap;align-items:center;gap:2px 10px;min-width:0;color:#fde68a;font-size:11px;line-height:16px;font-weight:900}.mh-gift-rewards span{white-space:nowrap}.mh-gift-main>button:not(.mhg-plate){flex:none;min-width:84px;height:44px;padding:0 12px;border-radius:12px;background:#0891b2;color:#fff;font-size:12px;font-weight:900;white-space:nowrap;transition:transform .12s ease-out}.mh-gift-main>button:not(.mhg-plate):active{transform:scale(.95)}.mh-gift-main>button:disabled{opacity:.4;transform:none}.mh-gift-deadline{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#94a3b8;font-size:10px;line-height:14px}
     @media(max-height:620px){.mh-home-masumon-layer{bottom:38%}}
     /* 横画面(#146・2026-09-05)。コラムが画面いっぱいになるので、左右の余白へ施設を振り分ける。左＝吹き出し・M/B管理・モンヒロビート、右＝更新履歴・神殿・マーケット、右下＝ミッションとギフトを横並び、下中央＝バトル。上の max-height:620px は横画面のスマホにも当たるので、この行はそれより後ろに置いて上書きする */
-    @media(orientation:landscape) and (max-height:340px){.mh-home-assistant{width:56%!important}}@media(orientation:landscape) and (max-height:600px){.mh-home-assistant{margin-left:2%;width:36%}.mh-home-facility>span{padding:6px 12px}[data-assistant-life-map] .mh-home-facility.management{left:2.4%;top:calc(146px + env(safe-area-inset-top))}[data-assistant-life-map] .mh-home-facility.rhythm{left:132px;top:calc(156px + env(safe-area-inset-top))}[data-assistant-life-map] .mh-home-facility.temple{right:2.4%;top:35.76%}[data-assistant-life-map] .mh-home-facility.market{right:2.4%;top:59.76%}[data-assistant-life-map] .mh-home-facility.life{left:auto;right:calc(2.4% + 118px);top:59.76%}[data-assistant-life-map]:has(.mh-home-facility.life) .mh-home-card-battle{bottom:32px}[data-assistant-life-map] .mh-home-facility.battle>span{padding:8px 16px;font-size:18px;animation:none}.mh-home-masumon-layer{left:30%;right:30%;top:28%;bottom:44%}}
+    @media(orientation:landscape) and (max-height:340px){.mh-home-assistant{width:56%!important}}@media(orientation:landscape) and (max-height:600px){.mh-home-assistant{margin-left:2%;width:36%}.mh-home-facility>span{padding:6px 12px}[data-assistant-life-map] .mh-home-facility.management{left:2.4%;top:calc(146px + env(safe-area-inset-top))}[data-assistant-life-map] .mh-home-facility.rhythm{left:132px;top:calc(156px + env(safe-area-inset-top))}[data-assistant-life-map] .mh-home-facility.temple{right:2.4%;top:35.76%}[data-assistant-life-map] .mh-home-facility.market{right:2.4%;top:59.76%}[data-assistant-life-map] .mh-home-facility.life.life{left:auto;right:calc(2.4% + 118px);top:59.76%}[data-assistant-life-map]:has(.mh-home-facility.life) .mh-home-card-battle{bottom:32px}[data-assistant-life-map] .mh-home-facility.battle>span{padding:8px 16px;font-size:18px;animation:none}.mh-home-masumon-layer{left:30%;right:30%;top:28%;bottom:44%}}
     /* 横画面でも幅が 760px までの端末(667×375 など)では、ミッションがモンヒロバトルの札に33px重なっていた。ミッション・ギフトを細く、バトルの札を小さくして、すき間をあける(2026-10-27) */
     @media(orientation:landscape) and (max-height:600px) and (max-width:760px){[data-assistant-life-map] .mh-home-facility.battle>span{min-width:120px;padding:8px 8px;font-size:15px}}
     /* 起動の画面(.mh-boot-screen)の見た目は index.html の .mhb-*(静的な画面と同じ形を使う・2026-12-05) */
@@ -378844,7 +378839,7 @@ const createAnimationStyle = () => {
     @container (max-aspect-ratio:941/1672){.mh-home-background img.mh-home-main{object-fit:cover}}
     @media(max-width:350px){.mh-title-actions button{width:46px;height:46px}.mh-title-header{padding-left:9px;padding-right:9px}}
         @media(prefers-reduced-motion:reduce){.mh-entering>img{animation:mhReducedFade .85s ease both}.mh-gate-core,.mh-gate-particles{display:none}.mh-gate-flash{animation:mhReducedFlash .85s ease both}}@keyframes mhReducedFade{to{opacity:.4}}@keyframes mhReducedFlash{0%,55%{opacity:0}100%{opacity:1}}
-    [data-assistant-life-map] .mh-home-facility.rhythm{left:1.9%;top:55.25%}[data-assistant-life-map] .mh-home-facility.life{left:2.52%;top:37%}@media (orientation:portrait){[data-assistant-life-map] .mh-home-facility.life{top:37%}[data-assistant-life-map] .mh-home-facilities:has(.mh-home-facility.life) .mh-home-facility.rhythm{top:49.5%}}@media (orientation:portrait) and (max-height:620px){[data-assistant-life-map] .mh-home-facility.life{top:39%}[data-assistant-life-map] .mh-home-facilities:has(.mh-home-facility.life) .mh-home-facility.rhythm{top:52%}}.mh-home-facility.life>span{border-color:#f9a8d4dd;background:linear-gradient(135deg,#4a1d3bf2,#1e1b4bf2);box-shadow:0 3px 12px #0009,0 0 15px #f472b666}.mh-home-facility.rhythm>span{border-color:#67e8f9dd;background:linear-gradient(135deg,#0e7490ee,#4c1d95ee);box-shadow:0 3px 12px #0009,0 0 15px #22d3ee66}
+    [data-assistant-life-map] .mh-home-facility.rhythm{left:1.9%;top:55.25%}@media(orientation:landscape) and (max-height:340px){[data-assistant-life-map] .mh-home-facility.rhythm{top:calc(190px + env(safe-area-inset-top))}}[data-assistant-life-map] .mh-home-facility.life{left:2.52%;top:37%}@media (orientation:portrait){[data-assistant-life-map] .mh-home-facility.life{top:37%}[data-assistant-life-map] .mh-home-facilities:has(.mh-home-facility.life) .mh-home-facility.rhythm{top:49.5%}}@media (orientation:portrait) and (max-height:620px){[data-assistant-life-map] .mh-home-facility.life{top:39%}[data-assistant-life-map] .mh-home-facilities:has(.mh-home-facility.life) .mh-home-facility.rhythm{top:52%}}.mh-home-facility.life>span{border-color:#f9a8d4dd;background:linear-gradient(135deg,#4a1d3bf2,#1e1b4bf2);box-shadow:0 3px 12px #0009,0 0 15px #f472b666}.mh-home-facility.rhythm>span{border-color:#67e8f9dd;background:linear-gradient(135deg,#0e7490ee,#4c1d95ee);box-shadow:0 3px 12px #0009,0 0 15px #22d3ee66}
     /* ===== ホーム一新(2026-11-17): 下部ドック・期間ものの細バナー・右端スタック =====
        施設は背景の建物に合わせた札をやめ、下のドック(絶対配置・下固定)に集約した。上の帯と吹き出しは流れで置くので、
        吹き出しが伸びても押し下げ合いは起きない。safe-area は body の余白が受け持つため、ドックでは足さない(家ルール)
