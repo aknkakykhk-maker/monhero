@@ -9,7 +9,7 @@
 //   ④ 行は押せる大きさ(高さ44px以上)・横幅からはみ出さない
 //   ⑤ 旧UI(設定で前の画面)は今までどおり: 縦は6つのボタン、「できること」の行は出ない
 //   ⑥ ページのエラーが出ない
-//   STEP2 ⑦ 家の上の「✨ いま行くと得なこと」(行・大きさ・goPlace)/⑧ 神殿の得は1日1回・保存は新しいキー・旧UIには出ない
+//   STEP2 ⑦ 「✨ いま行くと得なこと」(行・大きさ・goPlace)。型の家(r1205-028)からは町のタブの主なボタンと行の印/⑧ 神殿の得は1日1回・保存は新しいキー・旧UIには出ない
 const http = require('http'), path = require('path'), fs = require('fs');
 const root = path.resolve(__dirname, '..', '..'), PORT = 9265;
 const SHOTS = process.argv.includes('--shots');
@@ -72,20 +72,26 @@ const MIX = { groups: [{ ids: ['mua', 'kiki'], doing: 'snack', place: 'cafe' }, 
     // STEP2 ⑦ 家のいちばん上の「✨ いま行くと得なこと」: 札がある・カード部屋の助手と神殿の助手の行・押せる大きさ・横にはみ出さない
     await page.evaluate(() => { const l = ASSISTANT_LIFE_STORE.state.life; ASSISTANT_LIFE_STORE.set({ life: { ...l, solo: { ...l.solo, kyuko: { doing: 'idle', place: 'temple' } } } }); });
     await page.waitForTimeout(900);
-    // 「得」の3行(56-assistant-life-guide.jsx)の1行目は、初めは1行+「ほか◯件 ▼」。開いて、残りの行(カード部屋・神殿)を確かめる
-    const firstN = await page.locator('[data-assistant-life-now-perk]').count();
-    await page.locator('[data-assistant-life-now-perks-more]').click({ timeout: 3000 }).catch(() => {}); await page.waitForTimeout(300);
+    // 2026-12-05 r1205-028 から新UIの家は型の家になり、「✨ いま行くと得なこと」は町のタブ(56-assistant-life-map.jsx の AssistantLifeTownTyped)へ移った。
+    //   町では、いちばん得な場所へ行く主なボタン(data-assistant-life-town-go)と、ほかの場所の行の得の印(data-assistant-life-town-perk-kind)で出す
+    await page.locator('[data-assistant-life-icon="where"]').click({ timeout: 5000 }).catch(() => {}); await page.waitForTimeout(900);
     { const pk = await page.evaluate(() => {
-        const b = document.querySelector('[data-assistant-life-now-perks]'); if (!b) return null;
-        const rs = [...b.querySelectorAll('[data-assistant-life-now-perk]')], art = document.querySelector('[data-assistant-life-house]');
-        return { keys: rs.map(x => x.getAttribute('data-assistant-life-now-perk')), n: rs.length, small: rs.filter(x => x.getBoundingClientRect().height < 44).length,
-          over: rs.filter(x => { const r = x.getBoundingClientRect(); return r.right > innerWidth + 1 || r.left < -1; }).length, goReady: typeof ASSISTANT_LIFE_LINKS.goPlace === 'object' && !!ASSISTANT_LIFE_LINKS.goPlace && typeof ASSISTANT_LIFE_LINKS.goPlace.temple === 'function',
-          above: !art || b.getBoundingClientRect().top <= art.getBoundingClientRect().top };
+        const town = document.querySelector('[data-assistant-life-typed-town]'); if (!town) return null;
+        const ids = ASSISTANTS.map(a => a.id);
+        const rows = assistantLifePerkRows(ASSISTANT_LIFE_STORE.state.life, ids, x => x);
+        const go = town.querySelector('[data-assistant-life-town-go]'), gr = go ? go.getBoundingClientRect() : null;
+        const chips = [...town.querySelectorAll('[data-assistant-life-town-see]')].filter(r => r.closest('.alu-town-row').querySelector('[data-assistant-life-town-perk-kind]')).map(r => r.getAttribute('data-assistant-life-town-see'));
+        const shown = [go && go.getAttribute('data-assistant-life-town-go'), ...chips].filter(Boolean);
+        const btns = [go, ...town.querySelectorAll('[data-assistant-life-town-see], [data-assistant-life-town-room]')].filter(Boolean);
+        return { keys: rows.map(r => r.k), places: rows.map(r => r.place), shown, goGain: go ? (go.querySelector('.mhg-gain') || {}).textContent || '' : '',
+          small: btns.filter(x => x.getBoundingClientRect().height < 44).length, over: btns.filter(x => { const r = x.getBoundingClientRect(); return r.right > innerWidth + 1 || r.left < -1; }).length,
+          goReady: typeof ASSISTANT_LIFE_LINKS.goPlace === 'object' && !!ASSISTANT_LIFE_LINKS.goPlace && typeof ASSISTANT_LIFE_LINKS.goPlace.temple === 'function', top: !!gr && gr.height >= 44 };
       });
-      check(`${T}⑦ 家の上の「得」の1行目(初めは1行・ほか◯件を開くとカード部屋・神殿の行)`, !!pk && pk.keys.includes('card') && pk.keys.includes('temple') && firstN === 1, JSON.stringify({ ...pk, firstN }));
-      check(`${T}⑦ 行は高さ44px以上・横にはみ出さない(置き場所は今日の得の板を作ったナカヨシ12・17の形に従う。「家の絵より上」は求めない)`, !!pk && pk.small === 0 && pk.over === 0, JSON.stringify(pk));
+      check(`${T}⑦ 町の「得」: カード部屋・神殿の得があり、いちばん得な場所は主なボタン・ほかの得な場所は行に印`, !!pk && pk.keys.includes('card') && pk.keys.includes('temple') && pk.shown[0] === pk.places[0] && pk.places.every(p => pk.shown.includes(p)) && !!pk.goGain, JSON.stringify(pk));
+      check(`${T}⑦ 行は高さ44px以上・横にはみ出さない(主なボタン・見る・部屋へ)`, !!pk && pk.top && pk.small === 0 && pk.over === 0, JSON.stringify(pk));
       check(`${T}⑦ HOME が施設へ行く口(goPlace)を入れている`, !!pk && pk.goReady === true);
       if (SHOTS) await page.screenshot({ path: path.join(shotDir, `check-${v.id}-house.png`) });
+      await page.locator('[data-assistant-life-icon="house"]').click({ timeout: 5000 }).catch(() => {}); await page.waitForTimeout(600);
     }
     for (const id of ['mua', 'dra', 'momosuke', 'atsu']) {
       const r = await room(page, id);
@@ -102,10 +108,16 @@ const MIX = { groups: [{ ids: ['mua', 'kiki'], doing: 'snack', place: 'cafe' }, 
         check(`${T}⑧ mua: 「マスモンで対戦(β)」の行は、口が値を返すときだけ出る(null なら出ない)`, bbOpenNow === r.rows.includes('masmon-battle'), `${bbOpenNow} / ${r.rows.join(',')}`);
         await closeRoom(page);
         await page.evaluate(() => { window.__bbFlags = { b: RELEASE_FLAGS.assistantMasmonBattleBeta, g: RELEASE_FLAGS.assistantMasmonGrow }; RELEASE_FLAGS.assistantMasmonBattleBeta = true; RELEASE_FLAGS.assistantMasmonGrow = true; });
-        const r2 = await room(page, id);
-        const at = r2.rows.indexOf('masmon-battle');
-        check(`${T}⑧ mua: 対戦βの印が真だと「おしゃべり」のすぐ下(画面に最初から見える所)に行が出る`, at > 0 && r2.rows[at - 1] === 'chat', r2.rows.join(','));
-        check(`${T}⑧ mua: 対戦βの行も高さ44px以上・横にはみ出さない`, !r2.small.includes('masmon-battle') && !r2.over.includes('masmon-battle'), JSON.stringify({ small: r2.small, over: r2.over }));
+        // 型の部屋(遊ぶ人が見る部屋・r1205-028)では、遊びに誘う行は「誘う」のシートにまとまる。印が真なら、シートを開いてすぐ見える所に対戦βの行が出る
+        await page.evaluate(() => { window.__mhAssistantLifeUntypedRoom = false; });
+        await page.locator(`[data-assistant-life-room="${id}"]`).first().click({ timeout: 5000 }).catch(() => {}); await page.waitForTimeout(700);
+        await page.locator('[data-assistant-life-room-do="play"]').first().click({ timeout: 5000 }).catch(() => {}); await page.waitForTimeout(500);
+        const r2 = await page.evaluate(() => { const b = document.querySelector('[data-assistant-life-room-do="masmon-battle"]'); if (!b) return null; const r = b.getBoundingClientRect();
+          return { seen: r.top >= 0 && r.bottom <= innerHeight && r.left >= -1 && r.right <= innerWidth + 1, h: Math.round(r.height), rows: [...document.querySelectorAll('[data-assistant-life-room-do]')].map(e => e.getAttribute('data-assistant-life-room-do')) }; });
+        check(`${T}⑧ mua: 対戦βの印が真だと「誘う」のシートの、開いてすぐ見える所に行が出る`, !!r2 && r2.seen, JSON.stringify(r2));
+        check(`${T}⑧ mua: 対戦βの行も高さ44px以上・横にはみ出さない`, !!r2 && r2.h >= 44 && r2.seen, JSON.stringify(r2));
+        await page.keyboard.press('Escape').catch(() => {});
+        await page.evaluate(() => { window.__mhAssistantLifeUntypedRoom = true; });
         await closeRoom(page);
         await page.evaluate(() => { RELEASE_FLAGS.assistantMasmonBattleBeta = window.__bbFlags.b; RELEASE_FLAGS.assistantMasmonGrow = window.__bbFlags.g; });
       }

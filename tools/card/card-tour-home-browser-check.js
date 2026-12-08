@@ -158,8 +158,6 @@ const serve = () => new Promise((resolve) => {
       await closeAll();
       await page.locator('.mh-home-player').first().click();
       await page.locator('[data-mh-screen]').getByText('プロフィール').first().waitFor({ timeout: 20000 });
-      // 2026-12-06: プロフィールはページ分けになり、公式杯の記録は「記録」のページ(扉 [data-profile-door=records])の中
-      await page.locator('[data-profile-door="records"]').first().click({ timeout: 20000 }).catch(() => {});
       await page.waitForTimeout(2500);
     };
     // ⑥ 大会が1つも無いあいだは、HOME の札もプロフィールのボタンも出ない
@@ -203,8 +201,7 @@ const serve = () => new Promise((resolve) => {
     await row.locator('[data-card-tour-history-open="result"]').click().catch(() => {});
     await page.locator('[data-card-tour-head]').waitFor({ timeout: 20000 }).catch(() => {});
     ok(/第0回/.test((await page.locator('[data-card-tour-head]').textContent().catch(() => '')) || ''), '⑦「結果を見る」でその大会が開かない');
-    // 選ばれたタブの印は aria-selected(グラデーションの色は AI っぽさをなくす直しで無地になった)
-    ok(await page.locator('[data-card-tour-tab="result"][aria-selected="true"]').count() === 1 && await page.locator('[data-card-tour-tab][aria-selected="true"]').count() === 1, '⑦「結果を見る」で結果のタブが開いていない');
+    ok(await page.locator('[data-card-tour-tab="result"].bg-gradient-to-b').count() === 1, '⑦「結果を見る」で結果のタブが開いていない');
     await page.locator('[data-card-tour]').getByRole('button', { name: '戻る' }).first().click().catch(() => {});
     await histBtn.waitFor({ timeout: 20000 }).catch(() => {});
     ok(await histBtn.isVisible().catch(() => false), '⑦ 大会の画面で戻ってもプロフィールに帰らない');

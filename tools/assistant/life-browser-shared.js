@@ -126,4 +126,22 @@ const homeDockProblems = (page) => page.evaluate(() => {
 const homeFacesProblems = homeDockProblems;
 const waitFaces = async (page) => { for (let i = 0; i < 60 && !(await page.locator('[data-assistant-life-home-dot]').count()); i++) { await finishTalk(page); await page.waitForTimeout(500); } };
 
-module.exports = { MIME, STORY_IDS, INTRO_KEYS, seed, toHome, finishTalk, homeFacesProblems, homeDockProblems, waitFaces };
+// HOME の施設ごとの顔バッジを、今の決まりで数える(2026-11-29 社長「各コンテンツにいる助手の数がわからない」:
+//   3人までは顔を全員、4人以上は顔2つ+「+N」)。見える顔は data-assistant-life-home-dot-face(下の丸いボタンは顔の点だけ・
+//   上の札は点+見えない data-assistant-life-home-face)なので、点の顔を数える。
+//   返り値: ids 居場所の記録(全員ぶん)/ faces 見える顔の数 / extras 「+N」の N の合計 / by 施設ごと / bad 決まりと合わない施設
+const homeBadgeCounts = (page) => page.evaluate(() => {
+  const out = { ids: [], faces: 0, extras: 0, by: {}, bad: [] };
+  for (const el of document.querySelectorAll('[data-assistant-life-home-faces-ids]')) {
+    const f = el.getAttribute('data-assistant-life-home-faces'), ids = (el.getAttribute('data-assistant-life-home-faces-ids') || '').split(',').filter(Boolean);
+    const faces = [...el.querySelectorAll('[data-assistant-life-home-dot-face]')].map(e => e.getAttribute('data-assistant-life-home-dot-face'));
+    const ex = el.querySelector('[data-assistant-life-home-dot-extra], [data-assistant-life-home-faces-extra]');
+    const extra = ex ? Number(ex.getAttribute('data-assistant-life-home-dot-extra') || ex.getAttribute('data-assistant-life-home-faces-extra')) : 0;
+    const wantFaces = ids.length <= 3 ? ids.length : 2;
+    out.ids.push(...ids); out.faces += faces.length; out.extras += extra; out.by[f] = { ids, faces, extra };
+    if (faces.length !== wantFaces || extra !== ids.length - wantFaces || faces.some(id => !ids.includes(id))) out.bad.push(`${f}: ${ids.length}人 → 顔 ${faces.length}・+${extra}`);
+  }
+  return out;
+});
+
+module.exports = { MIME, STORY_IDS, INTRO_KEYS, seed, toHome, finishTalk, homeFacesProblems, homeDockProblems, waitFaces, homeBadgeCounts };

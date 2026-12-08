@@ -121,9 +121,8 @@ const seed=(guide)=>{ if (sessionStorage.getItem('s')) return; sessionStorage.se
       const backup=await page.waitForFunction(()=>[...document.querySelectorAll('h3')].some(h=>/データ引き継ぎ|データのバックアップ/.test(h.textContent||'')),{timeout:8000}).then(()=>true).catch(()=>false);
       ok('実物: 「データ引き継ぎを開く」でデータ引き継ぎの窓が開く',backup);
       await page.keyboard.press('Escape').catch(()=>{});
-      // データ引き継ぎの窓を閉じ、窓が消えるまで待つ(Escape だけだと、たまに窓が残って次が押せなかった)。
-      // 閉じるは窓の下の「閉じる」ボタン(見出しの×は無くなった)。古い形(見出しの×・aria-label)も探す
-      await page.locator('.mh-title-dialog button[aria-label="閉じる"], .mh-title-dialog button:text-is("閉じる")').last().click({timeout:8000}).catch(()=>{});
+      // データ引き継ぎの窓の閉じるは絵(×)だけで字が無い。名前(aria-label)で押し、窓が消えるまで待つ(Escape だけだと、たまに窓が残って次が押せなかった)
+      await page.locator('.mh-title-dialog .mh-dialog-head button[aria-label="閉じる"]').first().click({timeout:8000}).catch(()=>{});
       await page.waitForFunction(()=>![...document.querySelectorAll('h3')].some(h=>/データ引き継ぎ|データのバックアップ/.test(h.textContent||'')),{timeout:8000}).catch(()=>{});
       await page.waitForTimeout(400);
       await page.click('[data-home-screen-guide-never]');
