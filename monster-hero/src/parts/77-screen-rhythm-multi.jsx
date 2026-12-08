@@ -4953,9 +4953,10 @@ function RhythmMultiScreenBody({ profile, songs, difficultiesOf, difficultyList,
                 {/* 招待の部屋は、開いたままほかの画面へ出られる(2026-10-29 社長・案A)。相手が来たら上の帯(RhythmMultiAwayBar)で知らせる */}
                 {/* 横・🔄横では、出る2つを横に並べて右の欄に収める(2026-11-07 ミハリ B1「開いたときは画面の外で、なでられると分からない」) */}
                 {/* 出る段は欄の下に貼り付ける(2026-12-08)。呼ぶ・ランキングなどのボタンが増えて、縦でも横でも「ルームを出る」が欄の下へ押し出され、なでないと見えなかった */}
-                <div data-rhythm-multi-exit-row className="sticky bottom-0 z-10 -mb-2 grid grid-cols-2 gap-2 border-t border-white/10 bg-slate-950 pb-2 pt-2 shadow-[0_-10px_14px_rgba(2,6,23,.92)]">
+                {/* 横では「ほかの画面へ・ランキング・ルームを出る」を3列の1段にまとめ、小さい横(高さ375)でも右の欄に貼らずに収める(2026-12-08 窓口「ルーム解放の札に半分かぶっている」) */}
+                <div data-rhythm-multi-exit-row className={`sticky bottom-0 z-10 -mb-2 grid grid-cols-2 gap-2 border-t border-white/10 bg-slate-950 pb-2 pt-2 shadow-[0_-10px_14px_rgba(2,6,23,.92)] ${view && !publicRoom && !view.full && onStepAway ? 'landscape:grid-cols-[1.5fr_1fr_1fr]' : ''}`}>
                 {view && rankingWideButton('w-full')}
-                {view && !publicRoom && !view.full && onStepAway && <button data-rhythm-multi-step-away type="button" className="mhg-plate thin wide order-first col-span-2" style={JA_WRAP_STYLE} onClick={onStepAway}>{jaWrap('部屋はそのままで、ほかの画面へ')}</button>}
+                {view && !publicRoom && !view.full && onStepAway && <button data-rhythm-multi-step-away type="button" className="mhg-plate thin wide order-first col-span-2 landscape:col-span-1 landscape:!text-[11px] landscape:!leading-tight" style={JA_WRAP_STYLE} onClick={onStepAway}><span className="block text-center"><span className="inline-block">部屋はそのままで、</span><wbr/><span className="inline-block">ほかの画面へ</span></span></button>}
                 <button data-rhythm-multi-leave type="button" className={`mhg-plate thin wide ${!view || !rankingSupport ? 'col-span-2' : ''}`} onClick={leaveRoomAfterTap}>ルームを出る</button>
                 </div>
                 {message && <p className="text-[12px] font-black text-rose-300">{message}</p>}
