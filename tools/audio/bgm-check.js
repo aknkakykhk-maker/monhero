@@ -84,8 +84,10 @@ const INSTRUMENT = () => {
 
 // ダイアログの「×」で閉じる(BGMアレンジ画面に「閉じる」という文字のボタンは無い)
 const closeDialog = (page) => page.evaluate(() => {
+  // 閉じるは見出しの中、または窓の下の固い帯(data-bgm-close-band・2026-11-23 API 総点検③ settings-bgm で見出しから移した)
+  const dialog = [...document.querySelectorAll('.mh-title-dialog')].pop();
   const head = [...document.querySelectorAll('.mh-dialog-head')].pop();
-  const b = head && head.querySelector('button');
+  const b = (head && head.querySelector('button')) || (dialog && dialog.querySelector('[data-bgm-close-band] button, button.mh-dialog-close'));
   if (b) b.click();
   return !!b;
 });
