@@ -35,6 +35,15 @@
 // 迷ったら「公開初日に遊ぶ人がこれを読んで意味が分かるか」で決める。
 const CHANGELOG = [
   {
+    date: "2026-12-09 08:39", type:'update', group:'success', status:'new', releaseFlag:'monsucLineageEvents', helpId:'success-train',
+    title:'編成のモンスターとのお話が、血統ごとに変わりました',
+    items:[
+      '編成のモンスターとのお話(その1〜その3)が、そのモンスターの血統ごとのお話になりました。題も、上がるものも血統ごとに違います。',
+      'ゴーレムはちからと丈夫さ、スエゾーやピクシーは遠くの間合い適性、プラントやユグドラシルは体力の回復など、血統の得意な所が大きく伸びます。',
+      'その3で技を教わるのは、これまでどおりです。',
+    ],
+  },
+  {
     date: "2026-12-09 08:03", type:'update', group:'success', status:'new', releaseFlag:'monsucPlayMerge', helpId:'success-dex',
     title:'遊びのイベントの結果が、1枚にまとまりました',
     items:[

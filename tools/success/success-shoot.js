@@ -118,6 +118,7 @@ const makeRun = async (kind) => {
     // 続きの止め絵(SHOT_SEQ で名指ししたときだけ。見せ場と流れの点検 r1119-033): イベント1つ・トレーニングの1ターン
     ['PD1', 'mid', ['pday', 'play']], ['PD2', 'mid', ['pday', 'play', 'next']], ['PD3', 'mid', ['pday', 'play', 'next', 'pick']], ['PD4', 'mid', ['pday', 'play', 'next', 'pick', 'next']],
     ['PM1', 'mid', ['pmon', 'pday', 'play']], ['PM2', 'mid', ['pmon', 'pday', 'play', 'pick', 'wait:2500']], // 印を入れたとき: 遊ぶ → すぐ出来事 → まとめた結果(r1209-001 ②)。PD は印を切った今の流れ
+    ['LN1', 'mid', ['tevlin:G', 'wait:2600']], ['LN2', 'mid', ['tevlin:G', 'wait:1200', 'tev:skip', 'wait:3000']], ['LN3', 'mid', ['tevlin:S', 'wait:1200', 'tev:skip', 'wait:3000']], ['LN4', 'mid', ['tevlin:K', 'wait:1200', 'tev:skip', 'wait:3000']], // 血統ごとのお話(r1209-001 ①)
     ['SQE', 'mid', ['cont', 'event', 'pick', 'next', 'next']], ['SQT', 'mid', ['cont', 'train', 'go', 'next', 'praise', 'next', 'next']], ['SQV', 'mid', ['tev', 'next', 'next']],
     ['UK3', 'mid', ['tev3', 'wait:1200', 'tev:skip', 'wait:3000']], ['UK3N', 'mid', ['tev3n', 'wait:1200', 'tev:skip', 'wait:3000']], ['TV3', 'mid', ['tev3p', 'wait:1200', 'tev:skip', 'wait:3000']], ['TV3P4b', 'mid', ['tev3p', 'wait:200', 'wait:400', 'tev:next', 'tev:next', 'tev:next', 'tev:next']], ['TV1', 'mid', ['tev']], ['TV2', 'mid', ['tevLot']], ['TV1S', 'mid', ['tev', 'wait:200', 'wait:400', 'tev:next', 'tev:next', 'tev:next', 'tev:next', 'tev:next', 'tev:next', 'tev:next']], ['TV1K', 'mid', ['tev', 'wait:1200', 'tev:skip']], ['TV2S', 'mid', ['tevLot', 'wait:600', 'tev:next', 'tev:next', 'tev:next']], ['E2', 'mid', ['cont', 'event', 'pick']], ['E5', 'mid', ['cont', 'eventDaily', 'pick']], ['BF1', 'buff', ['cont']], ['BF2', 'buff', ['cont', 'buffchip:neboke']], ['BF3', 'buff', ['cont', 'train']], // ひとときの状態の札と、押したときの説明の窓(r1119-029) // E2・E5: 選んだあとの結果の段(札が出る。E5 はふだんの出来事)
   ];
@@ -125,7 +126,7 @@ const makeRun = async (kind) => {
   const only = (process.env.SHOT_ONLY || '').split(',').map((x) => x.trim()).filter(Boolean);
   // 名指ししたときだけ撮る場面(全サイズで回すと success-layout-check が 600秒を超えるため。2026-11-14)
   //   M3A = 持ち物に育成中の物を全部並べた所 / S4L = 持ちこみで升目を押した所。名前の折れは S4・M3 で全サイズ見張っている
-  const OPT_IN = ['PD1', 'PD2', 'PD3', 'PD4', 'PM1', 'PM2', 'T1X', 'S0D', 'M3A', 'S4L', 'S4E', 'BF2', 'SQE', 'SQT', 'SQV', 'UK3', 'UK3N', 'TV3', 'TV3P4b']; // UK3・UK3N … 「受け継ぐもの」β3 の試しの第3話(r1119-005)・TV3・TV3P4b … 今の第3話「技を覚えた!」(まとめの札・弾ける拍で親密度の行に重ならないか)
+  const OPT_IN = ['LN1', 'LN2', 'LN3', 'LN4', 'PD1', 'PD2', 'PD3', 'PD4', 'PM1', 'PM2', 'T1X', 'S0D', 'M3A', 'S4L', 'S4E', 'BF2', 'SQE', 'SQT', 'SQV', 'UK3', 'UK3N', 'TV3', 'TV3P4b']; // UK3・UK3N … 「受け継ぐもの」β3 の試しの第3話(r1119-005)・TV3・TV3P4b … 今の第3話「技を覚えた!」(まとめの札・弾ける拍で親密度の行に重ならないか)
   const SHOTS = only.length ? SHOTS_ALL.filter(([n]) => only.includes(n)) : SHOTS_ALL.filter(([n]) => !OPT_IN.includes(n));
   try {
     const page0 = await browser.newPage({ viewport: { width: 390, height: 844 } });
@@ -407,6 +408,20 @@ const makeRun = async (kind) => {
               raw.phase = 'tevent';
               raw.out = { kind: 'train', result: 'ok', ...(taught ? { taught: ft.id } : {}), teach: { from: m.species, id: taught ? ft.id : null, want: ft ? ft.id : null, why: taught ? null : 'known' },
                 event: { who: 0, story: 3, d: { stat: k, up: 12, bondFrom: before, bondTo: 100, bond: 100 - before, hp: 0, stress: 0 } } };
+              localStorage.setItem(MSX_KEYS.run, JSON.stringify(raw));
+              window.__msxRoot.unmount(); const el = document.getElementById('msx-shot'); window.__msxRoot = ReactDOM.createRoot(el);
+              window.__msxRoot.render(React.createElement(MonheroSuccessScreen, { onClose() {}, callNameOf: () => 'けんささん', bondLvOf: () => 4 }));
+              await new Promise((r) => setTimeout(r, 600));
+              return click(/続きから/);
+            }
+            if (st.startsWith('tevlin:')) { // 血統ごとの編成の子のお話(r1209-001 ①・印 monsucLineageEvents)。G=ゴーレムのその2・S=スエゾーのその2(距離適性)・K=キュービのその1(人気)
+              const C = { G: { who: 2, lin: 'golem', story: 2, d: { ups: { pow: 24 }, hp: -30, stress: 0 } }, S: { who: 4, lin: 'suezo', story: 2, d: { ups: {}, hp: -10, stress: 0, apt: [{ dist: 3, from: 'B', grade: 'S' }] } }, K: { who: 5, lin: 'kyubi', story: 1, d: { ups: {}, hp: 0, stress: -10, pop: 3 } } }[st.slice(7)];
+              if (!C) return false; RELEASE_FLAGS.monsucLineageEvents = true;
+              const raw = JSON.parse(localStorage.getItem(MSX_KEYS.run)); const before = raw.s.bond[C.who] || 0;
+              const stats = { ...raw.s.stats }; Object.entries(C.d.ups).forEach(([k, n]) => { stats[k] += n; });
+              raw.s = { ...raw.s, last: { kind: 'train', res: 'ok' }, reacted: false, acted: true, stats, story: raw.s.story.map((x, i) => (i === C.who ? C.story : x)), bond: raw.s.bond.map((b, i) => (i === C.who ? Math.min(100, before + 10) : b)) };
+              raw.phase = 'tevent';
+              raw.out = { kind: 'train', result: 'ok', event: { who: C.who, story: C.story, lin: C.lin, d: { stat: 'pow', up: 0, bondFrom: before, bondTo: before + 10, bond: 10, ...C.d } } };
               localStorage.setItem(MSX_KEYS.run, JSON.stringify(raw));
               window.__msxRoot.unmount(); const el = document.getElementById('msx-shot'); window.__msxRoot = ReactDOM.createRoot(el);
               window.__msxRoot.render(React.createElement(MonheroSuccessScreen, { onClose() {}, callNameOf: () => 'けんささん', bondLvOf: () => 4 }));

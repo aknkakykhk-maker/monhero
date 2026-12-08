@@ -214,6 +214,29 @@
   const GATHER = Object.freeze({ fav: 0.15, favCap: 0.45, top: [30, 20, 15], else: 20, none: 15, aidRate: 0.6, groupAdd: 0.10, groupMin: 3 });
   const BOND = Object.freeze({ max: 100, tag: 80, train: 8, aidPerLv: 4, aidStartMax: 40, eventRate: 0.5 }); // 助手のはじめの親密度 = 仲良し度Lv × 4(+人なつっこさ)・最大 40(社長 2026-11-14「最初から80もある。最大40に」)
   const STORY = Object.freeze([{ need: 0, p: 1, bond: 10 }, { need: 40, p: 0.7, bond: 10 }, { need: 60, p: 0.5, bond: 15 }]);
+  // 編成の子のお話(その1〜その3)の効果を、その子の主血統ごとに変える(r1209-001 ①・社長「効果をもっと大胆に」→「これで作る」・公開の印 monsucLineageEvents)。
+  //   [その1, その2, その3]。その3は技を教わる(今のまま)のあとに足す。親密度・起きる率・条件は今のまま。表に無い血統の子は今の共通の効果
+  //   st 能力(中アップの回数。中アップ = 軽いトレーニング1回ぶん)/ all 全能力 / rand どれか1つ / hp 体力(数)/ str ストレス / loy 忠誠(甘え・恐れ半分ずつ)
+  //   pop 人気 / mas 技の熟練 / apt 距離適性(間合い 0 零〜3 遠・'low' いちばん苦手・'best' いちばん得意, 段)/ buff しばらく効く状態
+  //   試算(編成6体が全部その血統のとき・育成の終わりの総合力): 今と比べて +1.5%〜+5.5%(docs/progress/monsuc-asimon-lineage-2026-12-09/README.md)
+  const LIN_EV = Object.freeze({
+    mocchi: [[['hp', 20]], [['apt', 'low', 2], ['hp', -10]], [['all', 0.5]]],
+    suezo: [[['st', 'wise', 1]], [['apt', 3, 2], ['hp', -10]], [['st', 'wise', 2]]],
+    golem: [[['st', 'pow', 1]], [['st', 'pow', 2], ['hp', -30]], [['st', 'tough', 2]]],
+    tiger: [[['st', 'hit', 0.5]], [['loy', 6], ['st', 'hit', 1], ['hp', -10]], [['st', 'hit', 1], ['st', 'eva', 0.5]]],
+    ham: [[['st', 'pow', 1]], [['apt', 1, 2], ['hp', -10]], [['st', 'pow', 1], ['st', 'eva', 1]]],
+    pixie: [[['str', -20], ['st', 'wise', 0.5]], [['st', 'wise', 2], ['hp', -10]], [['apt', 3, 2]]],
+    monol: [[['str', -20], ['hp', 10]], [['st', 'tough', 2], ['hp', -10]], [['st', 'tough', 1], ['buff', 'yaruki']]],
+    plant: [[['hp', 30]], [['mas', 20], ['st', 'life', 1.5], ['hp', -10]], [['st', 'life', 2]]],
+    zan: [[['st', 'eva', 1]], [['st', 'hit', 1], ['st', 'eva', 1], ['hp', -20]], [['apt', 1, 2]]],
+    ark: [[['rand', 1]], [['apt', 'best', 2], ['hp', -10]], [['all', 0.5]]],
+    undine: [[['str', -20], ['hp', 10]], [['st', 'wise', 1], ['st', 'hit', 1], ['hp', -10]], [['st', 'hit', 2]]],
+    yggdrasil: [[['hp', 30]], [['buff', 'iki'], ['st', 'life', 1], ['st', 'tough', 1], ['hp', -10]], [['st', 'life', 1], ['st', 'tough', 1]]],
+    ghost: [[['str', -20], ['st', 'eva', 0.5]], [['st', 'eva', 2], ['hp', -10]], [['apt', 2, 2]]],
+    illumine: [[['st', 'hit', 1]], [['apt', 2, 2], ['hp', -10]], [['st', 'hit', 1], ['st', 'eva', 1]]],
+    kyubi: [[['pop', 3], ['str', -10]], [['st', 'wise', 1], ['st', 'hit', 1], ['hp', -10]], [['st', 'wise', 2]]],
+  });
+  const LIN_APT_STAT = Object.freeze(['pow', 'hit', 'eva', 'wise']); // 距離適性を上げられないときに代わりに中アップする能力(零・近・中・遠)
   const LOTTERY = Object.freeze([{ key: 'self', p: 0.4 }, { key: 'rest', p: 0.25 }, { key: 'talk', p: 0.15 }, { key: 'tip', p: 0.1 }, { key: 'pal', p: 0.1 }]);
   const START_STAT_DIV = 25; // はじめの能力 = 1位の値 ÷ 25
   // アシモン(編成の子)の効き方「相性(厳しめ)+ 合ったときの効き ×0.75」(r1126-109 追記4・6・7・8・10。β3 へ向けたバランス調整の試し・2026-11-29 クラフト)
@@ -347,7 +370,7 @@
   const DIST_UP = Object.freeze({
     grades: Object.freeze(['G', 'F', 'E', 'D', 'C', 'B', 'A', 'S', 'S+', 'SS', 'SS+', 'M']),
     total: 12, per: 11, mMax: 4,   // per 11 = G から M まで(1つの間合いの上限なし)・mMax 4 = どの間合いも M にできる
-    src: Object.freeze({ quest: 5, cup: 4, event: 3 }),
+    src: Object.freeze({ quest: 5, cup: 4, event: 3, lin: 4 }), // lin … 血統ごとの編成の子のお話(r1209-001 ①。ほかの出来事の3段とは別)
     questRate: 0.1,
     course: Object.freeze({ fire: 1, ice: 2, wind: 3, star: 0 }),
     // 合体で継ぐ段数(2026-11-13 社長の答え 案 B): 間合いごとに「親2体の段数(継いだ分 + 育成で上げた分)の平均の半分(切り捨て)」
@@ -1332,6 +1355,41 @@
       if (i === 'aid') s.aidBond = clamp(Math.round(s.aidBond + v * mult), 0, BOND.max); else s.bond[i] = clamp(Math.round(s.bond[i] + v * mult), 0, BOND.max);
     };
 
+    // ---- 血統ごとの編成の子のお話(r1209-001 ①)。公開の印は外(deps.linEv)が持つ。無い・偽なら今の共通の効果 ----
+    const linEvOn = () => { try { return !!(deps && typeof deps.linEv === 'function' && deps.linEv()); } catch (e) { return false; } };
+    const linOf = (m) => { const L = (deps && deps.lineage) || {}; const l = m && L[m.species]; return l && LIN_EV[l.main] ? l.main : null; };
+    const linSnap = (s) => ({ st: { ...s.stats }, apt: aptGradesOf(s), pop: num(s.pop), loy: loyalOf(s) });
+    const linDiff = (s, x) => {
+      const ups = {}; KEYS.forEach(k => { const d = Math.round(s.stats[k] - x.st[k]); if (d) ups[k] = d; });
+      const g = aptGradesOf(s); const apt = [0, 1, 2, 3].filter(d => g[d] !== x.apt[d]).map(d => ({ dist: d, from: x.apt[d], grade: g[d] }));
+      const o = { ups }; if (apt.length) o.apt = apt; if (num(s.pop) !== x.pop) o.pop = Math.round(num(s.pop) - x.pop); if (loyalOf(s) !== x.loy) o.loy = Math.round(loyalOf(s) - x.loy);
+      if (s.linOut) { Object.assign(o, s.linOut); delete s.linOut; }
+      return o;
+    };
+    const linApply = (s, ln, ep, who) => {
+      const fx = LIN_EV[ln] && LIN_EV[ln][ep]; if (!fx) return;
+      const lo = {};
+      for (const [op, a, b] of fx) {
+        if (op === 'st' && KEYS.includes(a)) addStat(s, a, unitOf(s, a) * num(b));
+        else if (op === 'all') KEYS.forEach(k => addStat(s, k, unitOf(s, k) * num(a)));
+        else if (op === 'rand') { const k = KEYS[Math.floor(rngOf(s.id, s.turn, 'linrand')() * KEYS.length)]; addStat(s, k, unitOf(s, k) * num(a)); }
+        else if (op === 'hp') s.hp = clamp(Math.round(s.hp + num(a)), 0, s.hpMax);
+        else if (op === 'str') addStress(s, num(a));
+        else if (op === 'loy') addLoyalRaw(s, Math.ceil(num(a) / 2), Math.floor(num(a) / 2), 'lineage');
+        else if (op === 'pop') s.pop = clamp(num(s.pop) + num(a), 0, 100);
+        else if (op === 'mas') { (s.techs || []).forEach(t => { s.mastery[t] = clamp(num(s.mastery[t]) + num(a), 0, 100); }); lo.mas = num(a); }
+        else if (op === 'buff') { if (EV && typeof EV.buff === 'function') { EV.buff(s, a, { cheer: who }); (lo.buffs = lo.buffs || []).push(a); } }
+        else if (op === 'apt') {
+          for (let n = 0; n < num(b); n++) {
+            const G = DIST_UP.grades; const g = aptGradesOf(s);
+            const d = Number.isInteger(a) ? a : [0, 1, 2, 3].slice().sort((x, y) => (a === 'low' ? G.indexOf(g[x]) - G.indexOf(g[y]) : G.indexOf(g[y]) - G.indexOf(g[x])) || x - y)[0];
+            if (!addAptUp(s, d, 'lin')) { const k = LIN_APT_STAT[d]; addStat(s, k, unitOf(s, k)); lo.aptFull = (lo.aptFull || 0) + 1; }
+          }
+        }
+      }
+      if (Object.keys(lo).length) s.linOut = lo; // 画面へ渡すだけ(linDiff が取り出して消す・保存には残さない)
+    };
+
     // 編成の子とのトレーニングイベント(1ターン1回まで・50%)。試算は1つ目の選択肢を選ぶ
     const trainEvent = (s, card, rng, out) => {
       if (!card.members.length || rng() >= BOND.eventRate + (s.good && s.good.eventMaker ? GOOD.eventMaker.eventRate : 0) + stayNum(s, 'yobimizu') / 100) return; // 💬出来事の呼び水
@@ -1343,11 +1401,13 @@
       s.log.events += 1; s.tevAt = s.turn; // 編成の子のイベントが出たターン(このターンはトレーニングのあとのランダムの出来事を出さない。r1119-009)
       // 画面で「実際に動いた数」を出すため、前の値を覚えておく(出来事の外へ d として渡すだけ・保存の形は変えない)
       const b0 = { st: s.stats[fk], bond: s.bond[i], hp: s.hp, stress: s.stress };
-      const dOf = () => ({ stat: fk, up: Math.round(s.stats[fk] - b0.st), bondFrom: b0.bond, bondTo: s.bond[i], bond: Math.round(s.bond[i] - b0.bond), hp: Math.round(s.hp - b0.hp), stress: Math.round(s.stress - b0.stress) });
+      const ln = linEvOn() ? linOf(m) : null; const lx = ln ? linSnap(s) : null; // 血統ごとのお話(r1209-001 ①)
+      const dOf = () => ({ stat: fk, up: Math.round(s.stats[fk] - b0.st), bondFrom: b0.bond, bondTo: s.bond[i], bond: Math.round(s.bond[i] - b0.bond), hp: Math.round(s.hp - b0.hp), stress: Math.round(s.stress - b0.stress), ...(lx ? linDiff(s, lx) : {}) });
       const uk = s.uk3 === 1 && ep === 2; // 「受け継ぐもの」β3 の試し(切の育成は下の今までの条件だけを通る)
       if (st && (uk ? uk3Gate(s, card, i) && rng() < UK3.p : s.bond[i] >= st.need && rng() < Math.min(1, st.p + (s.good && s.good.uketsugu && ep > 0 ? GOOD.uketsugu.story : 0)))) {
         s.story[i] = ep + 1; s.log.story += 1; addBond(s, i, st.bond);
-        if (ep === 0) addStat(s, fk, unitOf(s, fk) * 0.5);
+        if (ln && ep < 2) linApply(s, ln, ep, i);
+        else if (ep === 0) addStat(s, fk, unitOf(s, fk) * 0.5);
         else if (ep === 1) { addStat(s, fk, unitOf(s, fk)); s.hp = clamp(s.hp - 10, 0, s.hpMax); }
         else { // 技の伝授(社長 2026-11-12: 技を覚える道は修行と、編成の子の連続イベントの2つ)
           if (uk) { // β3 の試し: 教える子の技そのもの。覚えられないときは熟練+10(ベースモンも r1119-003 のとおり熟練+10)。覚えられなかったわけを画面へ
@@ -1358,9 +1418,9 @@
           const tid = m.kind === 'base' ? null : teachFrom(s, m);
           if (tid) { learnTech(s, tid); s.log.taught += 1; out.taught = tid; } else s.techs.forEach(t => { s.mastery[t] = clamp(num(s.mastery[t]) + 10, 0, 100); });
           }
-          addStat(s, fk, unitOf(s, fk) * (s.good && s.good.uketsugu ? GOOD.uketsugu.teach : 1));
+          if (ln) linApply(s, ln, 2, i); else addStat(s, fk, unitOf(s, fk) * (s.good && s.good.uketsugu ? GOOD.uketsugu.teach : 1));
         }
-        out.event = { who: i, story: ep + 1, d: dOf() };
+        out.event = { who: i, story: ep + 1, d: dOf(), ...(ln ? { lin: ln } : {}) };
         return;
       }
       s.log.lottery += 1;
