@@ -162,7 +162,8 @@ const SCAN = () => {
   const byScreen = {};
   const shotTaken = new Set();
   try {
-    for (const vp of VPS) {
+    // 縦・横・タブレットは同時に回す(見る文と決まりは同じ。お知らせが増えるたびに1回ずつ起動し直すので、順に回すと時間切れになる・2026-12-08)
+    await Promise.all(VPS.map(async (vp) => {
       // NV_NOTICE_ONLY=1 で、助手のお知らせだけを見る(手早く確かめる用)
       if (!process.env.NV_NOTICE_ONLY) {
       const ctx = await browser.newContext({ viewport: vp.viewport, hasTouch: true, isMobile: true, deviceScaleFactor: 1 });
@@ -349,7 +350,7 @@ const SCAN = () => {
         if (!seen) console.log(`… ${vp.label}: お知らせ ${nid} が出なかった`);
         await c2.close();
       }
-    }
+    }));
   } finally { await browser.close(); server.close(); }
   const scr = Object.entries(byScreen).map(([k, v]) => `${k} ${v.texts}文/${v.issues}件`).join('・');
   console.log(`… 見た文: ${total.texts}(${scr})`);
