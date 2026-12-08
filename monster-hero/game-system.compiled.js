@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: cb8252922209d5db
+// source-sha256: 20beebd6ce712c9c
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -213469,6 +213469,16 @@ const assistantLifeStandLayout = (items, W, H) => {
     const w1 = visW(x, 1);
     if (w1 > 0) F = Math.min(F, sw * 1.08 / w1);
   }
+  const STAND_OV_MAX = 0.25;
+  const realW = (x, F2) => visH(x, F2) * (x.box.r - x.box.l) * x.box.ar / (x.box.b - x.box.t);
+  if (n >= 2) {
+    let need = 0;
+    for (let i = 0; i < n; i++) {
+      need += realW(items[i], 1);
+      if (i) need -= STAND_OV_MAX * Math.min(realW(items[i - 1], 1), realW(items[i], 1));
+    }
+    if (need > 0) F = Math.min(F, W / need);
+  }
   const eyeOff = items.reduce((a, x) => a + ((x.face.eye || 0.4) - (x.face.top || 0)) * visH(x, F), 0) / n;
   const topY = H * (W > H ? 0.36 : 0.42) - eyeOff;
   const lays = items.map((x, i) => {
@@ -213493,6 +213503,36 @@ const assistantLifeStandLayout = (items, W, H) => {
       cx: cx + dx
     } : p;
   });
+  if (n >= 2) {
+    const vis = lays.map((p, i) => ({
+      l: p.left + items[i].box.l * p.width,
+      r: p.left + items[i].box.r * p.width
+    }));
+    const shift = vis.map(() => 0);
+    const gapOf = i => STAND_OV_MAX * Math.min(vis[i - 1].r - vis[i - 1].l, vis[i].r - vis[i].l);
+    for (let i = 1; i < n; i++) {
+      const d = vis[i - 1].r + shift[i - 1] - gapOf(i) - (vis[i].l + shift[i]);
+      if (d > 0) shift[i] += d;
+    }
+    const over = vis[n - 1].r + shift[n - 1] - W;
+    if (over > 0) {
+      shift[n - 1] -= over;
+      for (let i = n - 2; i >= 0; i--) {
+        const d = vis[i].r + shift[i] - (vis[i + 1].l + shift[i + 1] + gapOf(i + 1));
+        if (d > 0) shift[i] -= d;
+      }
+    }
+    for (let i = 0; i < n; i++) {
+      const lo = -vis[i].l,
+        hi = W - vis[i].r;
+      const s2 = Math.max(lo, Math.min(hi, shift[i]));
+      if (s2) lays[i] = {
+        ...lays[i],
+        left: lays[i].left + s2,
+        cx: lays[i].cx + s2
+      };
+    }
+  }
   const cuts = lays.filter((p, i) => !items[i].face.head);
   if (cuts.length >= 2) {
     const cutY = Math.min(...cuts.map(p => Math.min(p.frameBottom, p.top + p.height)));
