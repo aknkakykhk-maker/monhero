@@ -2,14 +2,6 @@
  "_説明": "main でも元から落ちている検査。run-checks.js は、ここに載った検査が「控えと同じ行」で落ちたときだけ【元から: main でも落ちる】と印を付け、終わりのコードに数えない。控えに無い行で落ちたら今までどおり NG。lines は失敗を名指しする行の控え(数字は比べない)。作り直し: main で node tools/run-checks.js --refresh-known-fail(載っている物を回し直す。--area/--script で足す・--from <main の結果.json> で回さずに作る)。手で書き足さない",
  "updatedAt": "2026-12-08",
  "checks": {
-  "assistant-bond-reward-browser-check.js": {
-   "since": "2026-12-07",
-   "why": "main でも落ちる(--refresh-known-fail で main の結果から載せた・担当の部で直す)",
-   "lines": [
-    "NG: ④ 一覧は選んでいる助手(きき)の Lv2〜30 — 2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40",
-    "1件 NG"
-   ]
-  },
   "assistant/assistant-art-scenes-check.js": {
    "since": "2026-12-04",
    "why": "助手の暮らしの画面を開く検査。main のままでも落ちる(部屋の作りが変わったあと検査が追いついていない見込み・担当の部で直す)",
@@ -146,23 +138,6 @@
     "NG: [横 844×390] ⑦ HOME が施設へ行く口(goPlace)を入れている",
     "NG: [横 844×390] ⑧ mua: 対戦βの印が真だと「おしゃべり」のすぐ下(画面に最初から見える所)に行が出る — chat,give-solo,give,beat,masmon-battle,monhero-success,watch,invite,masmon,plan,furn",
     "8 件 NG"
-   ]
-  },
-  "assistant/assistant-masmon-battle-row-check.js": {
-   "since": "2026-12-04",
-   "why": "助手の暮らしの画面を開く検査。main のままでも落ちる(部屋の作りが変わったあと検査が追いついていない見込み・担当の部で直す)",
-   "lines": [
-    "NG: [縦 390×844] ① 部屋に「マスモンで対戦(β)」の行が出る — null",
-    "NG: [横 844×390] ① 部屋に「マスモンで対戦(β)」の行が出る — null",
-    "2 件 NG"
-   ]
-  },
-  "assistant/bubble-fold-all-check.js": {
-   "since": "2026-12-04",
-   "why": "main のままでも落ちる(r1204-047 で main の写しで確かめた・担当の部で直す)",
-   "lines": [
-    "NG  ① HOME の吹き出しはあり、💬▲ は付かない — {\"bubble\":false,\"fold\":false}",
-    "NG  ④ 読み込み直しても HOME の吹き出しはそのまま出る — {\"bubble\":false,\"fold\":false}"
    ]
   },
   "assistant/life-peer-label-check.js": {

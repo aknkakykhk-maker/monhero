@@ -8,7 +8,7 @@ require('./shared-serve'); // :8899 が無ければ立てる(単独で回した�
 //      ききは最初の量(#3241)を Lv22・25 で受け取っている(v1 の印)ので、その2つは差のぶんだけ「追加ぶん」で届く
 //   ② 今の量の印 mh_assistant_bond_rewards_v2 が保存され、v1 の印は変わらない
 //   ③ 開き直しても、受け取ったあとでも、二重に届かない。桁の大きいダイヤでも所持数の表示が崩れない
-//   ④ ギフトボックスに「仲良し度」の札付きで並び、プロフィールの「ごほうび一覧」で Lv2〜30 ともらった所・次が分かる
+//   ④ ギフトボックスに「仲良し度」の札付きで並び、プロフィールの「ごほうび一覧」で Lv2〜上限(r1206-002 で 30 より上へ)ともらった所・次が分かる
 const path = require('path');
 const fs = require('fs');
 const { chromium } = require('playwright');
@@ -161,9 +161,10 @@ const bondGifts = (page) => page.evaluate(() => (JSON.parse(localStorage.getItem
       return { who: root && root.dataset.assistantBondRewardList, levels: rows.map(r => Number(r.dataset.bondRewardLevel)),
         states: Object.fromEntries(rows.map(r => [r.dataset.bondRewardLevel, r.dataset.bondRewardState])),
         frames: [...document.querySelectorAll('[data-bond-reward-frame]')].map(f => `${f.closest('[data-bond-reward-level]').dataset.bondRewardLevel}:${f.dataset.bondRewardFrame}`),
+        maxLv: Math.max(...ASSISTANT_BOND_LEVELS.map(x => x.level)), // 上限はゲームの表から(2026-12-06 r1206-002 で Lv30 → 上を広げた)
         text: root ? root.innerText : '', overflow: !!box && (box.right > innerWidth + 1 || [...root.querySelectorAll('*')].some(el => el.getBoundingClientRect().right > innerWidth + 1)) };
     });
-    check('④ 一覧は選んでいる助手(きき)の Lv2〜30', list.who === 'kiki' && list.levels.join() === Array.from({ length: 29 }, (_, i) => i + 2).join(), list.levels.join());
+    check(`④ 一覧は選んでいる助手(きき)の Lv2〜${list.maxLv}(表の上限まで・30 以上)`, list.who === 'kiki' && list.maxLv >= 30 && list.levels.join() === Array.from({ length: list.maxLv - 1 }, (_, i) => i + 2).join(), list.levels.join());
     check('④ もらった所・次・まだが分かる', list.states['25'] === 'got' && list.states['26'] === 'next' && list.states['27'] === 'later' && list.states['2'] === 'got');
     check('④ 飾り枠(Lv2・5・7)が絵つきで並ぶ', list.frames.join() === '2:frame_kiki_ouen,5:frame_kiki_honki,7:frame_kiki_zenryoku', list.frames.join());
     check('④ Lv6 の呼び方とごほうびの品が並ぶ', list.text.includes('呼び方を自由に決められる') && /ダイヤ ×500,000,000/.test(list.text) && list.text.includes('勇者の証'));
