@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 5ccf705c91690c29
+// source-sha256: 100e2ab729461274
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -73402,7 +73402,8 @@ const jaWrap = text => {
     "data-ja-keep": true,
     style: {
       display: 'inline-block',
-      maxWidth: '100%'
+      width: 'max-content',
+      maxWidth: 'calc(100% + 1px)'
     }
   }, x.split(/(?<=・)/).map((y, q) => React.createElement(React.Fragment, {
     key: q

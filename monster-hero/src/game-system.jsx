@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: 79eb757d24a18c40
+// generated-sha256: fdd48abf501df7ad
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -44550,10 +44550,10 @@ const jaWrap = (text) => {
   // 空白で始まるかたまりの手前には印(<wbr>)を置かない。空白はもともと折れるうえ、「折らない枠」+<wbr>+「空白で始まる字」の並びで
   // Chromium が落ちた(行の長さをそろえる text-wrap: balance・pretty のとき。2026-10-24 台詞「本当に極限…！ (>人<;)」で見つけた)
   // 事件簿とクリスマスのお話の名前(JA_WRAP_NAME_KEEP)は、ひとかたまりの箱で包む(「ペンション・／シュプール」ブラウザは「・」のあとで折る。2026-11-27 r1126-078)。
-  //   箱は行の幅より広くならず(inline-block・max-width:100%)、名前が1行に入らない狭い吹き出しのときだけ箱の中の「・」のあとで折れる
+  //   箱は行の幅より広くならず(inline-block・max-width。目に見えない1px未満のはみ出しで名前を割らないよう1pxだけゆとり)、名前が1行に入らない狭い吹き出しのときだけ箱の中の「・」のあとで折れる
   //   (ずっと折らない枠だと、狭い吹き出しで名前が枠の外へはみ出した。2026-12-08)
   const names = (t, k) => (JA_WRAP_NAME_KEEP.test(t) ? jaWrapNamePieces(t).map(([x, isName], j) => (isName
-    ? <span key={`${k}n${j}`} data-ja-keep style={{ display: 'inline-block', maxWidth: '100%' }}>{x.split(/(?<=・)/).map((y, q) => <React.Fragment key={q}>{q > 0 && <wbr/>}<span style={{ whiteSpace: 'nowrap' }}>{y}</span></React.Fragment>)}</span>
+    ? <span key={`${k}n${j}`} data-ja-keep style={{ display: 'inline-block', width: 'max-content', maxWidth: 'calc(100% + 1px)' }}>{x.split(/(?<=・)/).map((y, q) => <React.Fragment key={q}>{q > 0 && <wbr/>}<span style={{ whiteSpace: 'nowrap' }}>{y}</span></React.Fragment>)}</span>
     : x)) : t);
   return s.split('\u200B').map((seg, i) => <React.Fragment key={i}>{i > 0 && !/^\s/.test(seg) && <wbr/>}{jaWrapPieces(seg).map(([t, kp], k) => (kp ? keep(t, k) : names(t, k)))}</React.Fragment>);
 };
