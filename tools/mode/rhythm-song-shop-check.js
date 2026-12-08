@@ -144,13 +144,29 @@ const WRAP_PROBE = (sel) => {
         console.log(`INFO: ${tag}: 説明文の行 ${JSON.stringify(wrap.lines)}`);
         check(`${tag}: 売り場の説明文が言葉の途中で折れない`, wrap.found && wrap.bad.length === 0, wrap.bad.join(' / '));
         // 札の空き: 札の中の部品のすき間(縦)が大きすぎない・札が中身の高さに近い
-        const gaps = await page.evaluate(() => [...document.querySelectorAll('[data-rhythm-song-offer]')].map((c) => {
-          const cr = c.getBoundingClientRect(); const kids = [...c.querySelectorAll(':scope > *')].map((e) => e.getBoundingClientRect()).filter((r) => r.height > 0);
-          let max = 0; for (let i = 1; i < kids.length; i++) max = Math.max(max, kids[i].top - kids[i - 1].bottom);
-          const used = kids.length ? Math.max(...kids.map((r) => r.bottom)) : 0;
-          return { max: Math.round(max), tail: Math.round(cr.bottom - used), h: Math.round(cr.height) };
-        }));
-        check(`${tag}: 札の中に大きな空きが無い(部品どうしのすき間 32px 以内。前は90px以上)`, gaps.length === PAID_COUNT && gaps.every((g) => g.max <= 32 && g.tail <= 16), JSON.stringify(gaps));
+        // 同じ段の札は「試し聴き」の高さをそろえる(社長の決まり r1115-162)。字の少ない札は、そろえるために札の下の段(data-rhythm-song-offer-foot)の上が空く。
+        // 2026-12-08 窓口の判断: そろえたことで生じた空きだけを認める。札の中身だけの高さ(natural)と実際の札の高さの差を、下の段の上の空きから引いて測り、
+        // その差が「同じ段のいちばん高い札に合わせた分」を超えないこと(札そのものが中身より伸びていないこと)も見る。それ以外の空きは今までどおり 32px 以内
+        const gaps = await page.evaluate(() => {
+          const cards = [...document.querySelectorAll('[data-rhythm-song-offer]')].map((c) => {
+            const cr = c.getBoundingClientRect(), st = getComputedStyle(c);
+            const els = [...c.querySelectorAll(':scope > *')].filter((e) => e.getBoundingClientRect().height > 0);
+            const kids = els.map((e) => e.getBoundingClientRect());
+            const rowGap = parseFloat(st.rowGap) || 0;
+            const natural = kids.reduce((a, r) => a + r.height, 0) + rowGap * Math.max(0, kids.length - 1)
+              + ['paddingTop', 'paddingBottom', 'borderTopWidth', 'borderBottomWidth'].reduce((a, k) => a + (parseFloat(st[k]) || 0), 0);
+            const stretch = Math.max(0, cr.height - natural);
+            let max = 0;
+            for (let i = 1; i < kids.length; i++) { let g = kids[i].top - kids[i - 1].bottom; if (els[i].hasAttribute('data-rhythm-song-offer-foot')) g -= stretch; max = Math.max(max, g); }
+            const used = kids.length ? Math.max(...kids.map((r) => r.bottom)) : 0;
+            return { top: Math.round(cr.top), max: Math.round(max), tail: Math.round(cr.bottom - used), h: Math.round(cr.height), natural: Math.round(natural) };
+          });
+          // 同じ段(上端がそろう札)のいちばん高い中身に合わせた分だけ伸びているか
+          for (const c of cards) { const row = cards.filter((x) => Math.abs(x.top - c.top) <= 2); c.rowNatural = Math.max(...row.map((x) => x.natural)); }
+          return cards.map(({ top, ...g }) => g);
+        });
+        check(`${tag}: 札の中に大きな空きが無い(部品どうしのすき間 32px 以内・試し聴きの高さをそろえた分は除く。前は90px以上)`,
+          gaps.length === PAID_COUNT && gaps.every((g) => g.max <= 32 && g.tail <= 16 && g.h <= g.rowNatural + 2), JSON.stringify(gaps.filter((g) => !(g.max <= 32 && g.tail <= 16 && g.h <= g.rowNatural + 2))));
         // ジャケットを押すと大きく見られる
         const art = await page.evaluate(() => { const b = document.querySelector('[data-rhythm-song-offer] [data-rhythm-song-art-zoom]'); if (!b) return { found: false }; const r = b.getBoundingClientRect(); return { found: true, w: Math.round(r.width) }; });
         // 本物の指のように押す(要素に click を撃つだけでは、上に別の物が重なっていても押せたことになる)
