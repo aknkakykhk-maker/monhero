@@ -103,13 +103,6 @@
     "✗ 5件NG"
    ]
   },
-  "mode/rhythm-multi-layout-check.js": {
-   "since": "2026-12-07",
-   "why": "main でも落ちる(--refresh-known-fail で main の結果から載せた・担当の部で直す)",
-   "lines": [
-    "NG: 検査を最後まで実行できる — locator.click: Timeout 30000ms exceeded."
-   ]
-  },
   "mode/rhythm-song-shop-check.js": {
    "since": "2026-12-05",
    "why": "main でも落ちる(--refresh-known-fail で main の結果から載せた・担当の部で直す)",
