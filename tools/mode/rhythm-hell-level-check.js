@@ -28,7 +28,12 @@ if(process.argv.includes('--update')){
 }
 
 // ①
-const anchors=rows.filter(r=>r.shown!==r.v3);
+// 社長の値で固定した譜面(物差しの ±2 に入らなくても表示は社長の値のまま)。理由を必ず書く
+const FIXED_BY_PRESIDENT=new Map([
+  ['seasons_of_a_little_plaza','2026-12-08 窓口の判断: 表示は社長の値 Lv.38 で固定(v4 は 44 と測る・譜面は変えない)'],
+]);
+for(const [id,why] of FIXED_BY_PRESIDENT){const r=rows.find(x=>short(x.id)===id);ok(`${id}: 社長の値で固定(表示 Lv.${r?r.shown:'?'}・v4 ${r?r.v4.level:'?'})`,!!r&&r.shown!==r.v3,why);}
+const anchors=rows.filter(r=>r.shown!==r.v3&&!FIXED_BY_PRESIDENT.has(short(r.id)));
 ok('社長の値がある HELL が7譜面以上ある',anchors.length>=7,`${anchors.length}譜面`);
 for(const r of anchors)ok(`${short(r.id)}: v4 は社長の値 Lv.${r.shown} の ±2 以内`,Math.abs(r.v4.level-r.shown)<=2,`v3 ${r.v3} / v4 ${r.v4.level}`);
 {const e3=Math.max(...anchors.map(r=>Math.abs(r.v3-r.shown))),e4=Math.max(...anchors.map(r=>Math.abs(r.v4.level-r.shown)));

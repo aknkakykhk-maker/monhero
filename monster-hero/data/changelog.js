@@ -44,8 +44,10 @@ const CHANGELOG = [
     ],
   },
   {
-    date: "2026-12-08 13:01", seenAliases:['fix-1dolr8t'], type:'fix', group:'rhythm', title:'モンヒロビートの重さと、結果画面の表示を直しました', status:'new',
+    date: "2026-12-08 13:44", seenAliases:['fix-1dolr8t'], type:'fix', group:'rhythm', title:'モンヒロビートの重さと、表示のずれを直しました', status:'new',
     items:[
+      '■難易度の表示',
+      '「僕たちのページは晴れ模様」の HELL の難易度の表示を Lv.38 に直しました。譜面は変わっていません。',
       '■結果画面の表示',
       '結果画面のライブログの一言が、横向きの画面で言葉の途中で折れなくなりました。',
       'みんなで対戦の結果画面で、画面の向きを回して遊ぶ小さめのスマホでも、友情Lvの行が欠けずに見えるようになりました。',
@@ -4149,11 +4151,11 @@ const CHANGELOG = [
   },
   {
     // 新曲「僕たちのページは晴れ模様」(2026-11-17 あっくん試験的依頼。難易度は「難しめ」・作者は きき・ビートP500。Lv.・ノーツ数は作ったあとの値)
-    date: "2026-11-17 23:58", type:'update', group:'rhythm', title:'新曲「僕たちのページは晴れ模様」を追加しました', status:'new',
+    date: "2026-11-17 23:58", seenAliases:['update-oz3xxt'], type:'update', group:'rhythm', title:'新曲「僕たちのページは晴れ模様」を追加しました', status:'new',
     image:'images/song-art/seasons-of-a-little-plaza.jpg?v=6224eca151bb',
     items:[
       'モンヒロビートに「僕たちのページは晴れ模様」（2分29秒）を追加しました。作曲は きき です。BPM 170 の、明るくて速い曲です。',
-      'レベルは EASY Lv.9 ／ NORMAL Lv.11 ／ HARD Lv.14 ／ EXPERT Lv.25 ／ MASTER Lv.29 ／ HELL Lv.44 です。',
+      'レベルは EASY Lv.9 ／ NORMAL Lv.11 ／ HARD Lv.14 ／ EXPERT Lv.25 ／ MASTER Lv.29 ／ HELL Lv.38 です。',
       'ノーツ数は 256 ／ 298 ／ 416 ／ 496 ／ 559 ／ 707 です。',
       '難しめの譜面です。いちばん難しいHELLは、空中のノーツを少なめにして、ノーツの数で歯ごたえを出しています。',
       'この曲は1曲ビートP500で買って遊びます。曲えらびの「🔒 500P」か、ビートP交換所の「曲」から買えます。',

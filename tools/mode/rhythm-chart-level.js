@@ -435,6 +435,9 @@ const LEVEL_OVERRIDES=Object.freeze({
   kiki_issen_short:Object.freeze({HELL:44}),kiki_issen_short_hell_debug:Object.freeze({HELL:44}),
   mf_ichika_mix:Object.freeze({HELL:35}),mf_ichika_mix_hell_debug:Object.freeze({HELL:35}),
   toriko:Object.freeze({HELL:32}),toriko_hell_debug:Object.freeze({HELL:32}),
+  // 2026-12-08 窓口の判断(夜の全検査 rhythm-hell-level): 僕たちのページは晴れ模様の HELL は社長の値 Lv.38 で固定する。譜面は1音も変えない
+  //   (表示は 44 になっていた。HELL の物差し v4 は 44 と測るが、表示はこの値。rhythm-hell-level-check の「社長の値で固定」の例外)
+  seasons_of_a_little_plaza:Object.freeze({HELL:38}),seasons_of_a_little_plaza_hell_debug:Object.freeze({HELL:38}),
 });
 // 表示に出す Lv.: 上書き(社長の値)があればそれ、無ければ式の値
 const shownLevel=(songId,difficultyId,chart)=>{const o=LEVEL_OVERRIDES[songId];return o&&Number.isFinite(o[difficultyId])?o[difficultyId]:chartLevel(chart,{formula:levelFormulaFor(songId)}).level;};

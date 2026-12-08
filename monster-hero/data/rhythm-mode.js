@@ -51482,7 +51482,7 @@ const seasonsOfALittlePlazaHellNotes=((t,h,f,s,T,F,S)=>[
   t(147847,1,4,0),t(147935,4,2,0),t(148024,0,6,0),
 // </seasons-of-a-little-plaza-v3-hell-notes>
 ])(mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
-const seasonsOfALittlePlazaHellChart=mhChart(44,seasonsOfALittlePlazaHellNotes,SEASONS_OF_A_LITTLE_PLAZA_DURATION_MS,6);
+const seasonsOfALittlePlazaHellChart=mhChart(38,seasonsOfALittlePlazaHellNotes,SEASONS_OF_A_LITTLE_PLAZA_DURATION_MS,6);
 const EIYUU_NO_AKASHI_DURATION_MS=122854;
 const eiyuuNoAkashiEasyNotes=((t,h,f,s)=>[
 // <eiyuu-no-akashi-v3-easy-notes>
