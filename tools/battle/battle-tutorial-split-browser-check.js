@@ -289,7 +289,8 @@ const driveOnce = async (page, log) => {
           !!moreBubble && moreBubble.includes('つづきのれんしゅう') && /勇者モンを選ぶ/.test(await page.evaluate(() => document.body.innerText)),
           String(moreBubble).slice(0, 40));
         if (SHOTS) await page.screenshot({ path: path.join(SHOT_DIR, `more-start-${tag}.png`) });
-        await page.locator('button').filter({ hasText: /^やめる$/ }).first().dispatchEvent('click');
+        // ボタンの文言は「チュートリアルをやめる」になった(2026-12-08 夜の全検査で、古い「やめる」を探して止まっていた)
+        await page.locator('button').filter({ hasText: /^(チュートリアルを)?やめる$/ }).first().dispatchEvent('click');
         await page.getByRole('button', { name: 'モンヒロバトル' }).waitFor({ timeout: 15000 });
         check('「つづき」をやめると HOME へ帰り、既読は書き換えない', (await ls(page, 'mh_battle_tutorial_seen_v1')) === false);
         await page.waitForTimeout(1500);

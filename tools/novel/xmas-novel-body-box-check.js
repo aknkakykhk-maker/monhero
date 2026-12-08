@@ -75,9 +75,17 @@ const serve = () => new Promise((res) => { const s = http.createServer((req, out
           openXmasNovel({ force: true, playerName: 'テスト' });
         }, r);
         await page.locator('[data-xmas-novel-continue]').click({ timeout: 8000 });
-        await page.waitForTimeout(900);
+        // 固定で 0.9 秒 + 2.6 秒待っていたので、285回開くと15分を超えて時間切れになっていた(2026-12-08 夜の全検査)。
+        // その行の画面が出るまで待ち、押したあとは出てくる演出(幕・体・血だまり。長い物は 3.7 秒)を最後の形まで進めてから測る
+        // (2.6 秒では血だまりが広がりきる前を測っていた。遊ぶ人が最後に見る形で測る)
+        await page.waitForFunction((id) => { const x = document.querySelector('.mh-nv[data-xmas-novel="read"]'); return !!x && x.getAttribute('data-row') === id; }, r.id, { timeout: 900, polling: 100 }).catch(() => {});
         await page.mouse.click(Math.round(vp.w / 2), Math.round(vp.h / 3)); // 暗転を明ける・文を出しきる
-        await page.waitForTimeout(2600);
+        await page.waitForTimeout(300);
+        await page.evaluate(() => new Promise((done) => {
+          const x = document.querySelector('.mh-nv[data-xmas-novel="read"]');
+          if (x) x.getAnimations({ subtree: true }).forEach((a) => { try { const it = a.effect && a.effect.getTiming ? a.effect.getTiming().iterations : Infinity; if (Number.isFinite(it)) a.finish(); } catch (err) { /* 進められない演出はそのまま */ } });
+          requestAnimationFrame(() => requestAnimationFrame(done));
+        }));
         const m = await page.evaluate(() => {
           const root = document.querySelector('.mh-nv[data-xmas-novel="read"]');
           if (!root) return null;

@@ -31,6 +31,10 @@ check('BGM_TRACKS が読める', tracks.length >= 90, `${tracks.length}曲`);
 // A. audio/ の bgm-*.mp3
 const EXEMPT = new Map([
   ['bgm-sheriruth-proto.mp3', 'デバッグ専用の試作(BGM_PROTO_TRACKS・プレイヤーに見せない)'],
+  ['bgm-nv-snowfall.mp3', 'クリスマスの事件簿の中だけで流す(2026-12-08 社長「BGMアレンジには入れない」)'],
+  ['bgm-nv-forgotten-tombs.mp3', 'クリスマスの事件簿の中だけで流す(2026-12-08 社長「BGMアレンジには入れない」)'],
+  ['bgm-nv-insistent.mp3', 'クリスマスの事件簿の中だけで流す(2026-12-08 社長「BGMアレンジには入れない」)'],
+  ['bgm-nv-iswear.mp3', 'クリスマスの事件簿の中だけで流す(2026-12-08 社長「BGMアレンジには入れない」)'],
 ]);
 const files = fs.readdirSync(path.join(root, 'monster-hero/audio')).filter((f) => /^bgm-.*\.mp3$/.test(f));
 const inTracks = new Set(tracks.map((t) => path.basename(t.src)));

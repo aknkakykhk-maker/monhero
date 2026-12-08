@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: 325d0616d65a9f83
+// generated-sha256: f8965635155a5818
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -60400,7 +60400,9 @@ function BattleScreen({
                     「勇者モン選択時だけ効く特性」が効いているのか判断できないため */}
                 {/* 縁を回る光。回すのは中の大きな光の輪(transform)だけにして、塗りを毎コマ描き直さない(70-bootstrap の data-slot-ring) */}
                 {tacticsNewLayout&&<i aria-hidden="true" data-slot-ring/>}
-                {exTapHintSlot===i&&<span data-tactics-ex-tap-hint={i} className="pointer-events-none absolute left-1 right-1 top-[21px] z-[66] rounded-lg border border-fuchsia-300 bg-fuchsia-950/95 px-1 py-0.5 text-center text-[11px] font-black leading-tight text-fuchsia-100 shadow-[0_2px_8px_rgba(0,0,0,.7)]">枠をタップでEXスキル</span>}
+                {/* 枠の上の縁にまたがせて出す(枠の中の top-[21px] だと、置いたカードの「狙・攻・予想ダメージ」の行を覆って読めなかった・夜の全検査 battle-text-cover 2026-12-08)。
+                    距離の BREAK の札(-top-2)が出ている枠では下の縁へ */}
+                {exTapHintSlot===i&&<span data-tactics-ex-tap-hint={i} className={`pointer-events-none absolute left-1/2 ${distanceBroken?'-bottom-[14px]':'-top-[14px]'} z-[66] -translate-x-1/2 whitespace-nowrap rounded-full border border-fuchsia-300 bg-fuchsia-950/95 px-1.5 py-0.5 text-center text-[10px] font-black leading-none text-fuchsia-100 shadow-[0_2px_8px_rgba(0,0,0,.7)]`}>枠をタップでEXスキル</span>}
                 <div data-slot-head={tacticsNewLayout?i:undefined} className={`${tacticsNewLayout?'col-span-2 row-start-1 h-[18px] justify-start gap-0.5 pr-1 backdrop-blur-sm':'h-[18px] justify-center'} shrink-0 flex items-center px-1 border-b z-20 ${isHeroSlotMon(s)?'bg-amber-400/10 border-amber-200/20':'bg-white/[.025] border-white/[.055]'}`}>{tacticsNewLayout&&<span className={`mr-1 shrink-0 rounded px-1 py-0.5 text-[10px] font-black leading-none ${RANGE_STYLES[i].labelBg}`}>{RANGE_LABELS[i]}</span>}{isHeroSlotMon(s)&&<Crown size={tacticsNewLayout?10:8} className="shrink-0 mr-0.5 text-amber-300"/>}<span className={`min-w-0 flex-1 overflow-hidden whitespace-nowrap font-black uppercase leading-none [container-type:inline-size] ${tacticsNewLayout?'':'text-center'} ${isHeroSlotMon(s)?'text-amber-100':'text-white'}`}><span className="block" style={{fontSize:`min(${tacticsNewLayout?12:10}px, calc(100cqw / ${[...String(s?.name||'---')].length+0.3}))`}}>{s?.name||'---'}</span></span>{hateFlame&&!tacticsNewLayout&&hateFlame}{assignedCount>0&&!tacticsNewLayout&&<span className="ml-1 text-[10px] font-black text-indigo-300">×{assignedCount}</span>}{slotBuffMarks.map(mark=>(<span key={mark.text} data-tactics-slot-buff={mark.text} className={`ml-1 shrink-0 ${tacticsNewLayout?'text-[10px]':'text-[8px]'} font-black leading-none ${mark.cls}`}>{mark.text}</span>))}{tacticsNewLayout&&slotExInfo&&(<span data-slot-head-right className="ml-auto flex shrink-0 items-center gap-0.5 pl-0.5">{slotExInfo&&(<span data-tactics-ex-mark={i} data-tactics-ex-state={slotExInfo.badge.text} className={`max-w-[84px] truncate rounded px-1 py-0.5 text-[11px] [@media(orientation:landscape)_and_(max-height:520px)]:px-0.5 [@media(orientation:landscape)_and_(max-height:520px)]:text-[9px] font-black leading-none ${slotExInfo.badge.active?'bg-fuchsia-600 text-white ring-1 ring-fuchsia-200':'bg-black/70 text-fuchsia-200 ring-1 ring-fuchsia-400/60'}`}>EX{slotExInfo.badge.text!=='EX'?` ${String(slotExInfo.badge.text).replace(/あと(\d+)ターン/,'あと$1')}`:(slotExInfo.badge.uses!=null?`×${slotExInfo.badge.uses}`:'')}</span>)}</span>)}</div>
                 {(()=>{const uOptions=getAvailableUniquesForSlot(s,ownedUniques,i); if(uOptions.length<2) return null; const curKey=activeSlotUniqueKey(slotUniqueChoice,i,s); const curIdx=Math.max(0,uOptions.findIndex(o=>o.key===curKey));
                   return(<div onPointerDown={e=>e.stopPropagation()} onClick={e=>{e.stopPropagation(); if(isBusy||autoBattleRef.current)return; cycleActiveUniqueForSlot(i);}} className={`${tacticsNewLayout?'absolute left-1 top-[20px]':'shrink-0'} z-20 flex items-center justify-center gap-0.5 bg-purple-700/90 border-b border-purple-300/50 py-0.5 active:scale-95${autoBattle?' opacity-40':''}`}>
@@ -95233,7 +95235,9 @@ function AssistantLifeHomeFacesV2({ metIds }) {
         const side = rightRoom >= leftRoom ? 'right' : 'left';
         const room = Math.floor(Math.max(rightRoom, leftRoom));
         // 空きが13pxに満たない狭い画面(320幅・横・タブレット)は、顔16pxを絵のふちに6pxだけかけて出す(絵の上に載せる形はやめる)
-        return room >= 13 ? { ...r.p, gap, side, size: Math.min(20, room) } : { ...r.p, gap: -6, side, size: 16 };
+        // 2026-12-08 夜の全検査(assistant-art-scenes): 丸は白いふち2px+顔の部品のふち2pxの二重なので、16px の丸だと顔の絵が 8px しかなかった(横小 568×320)。
+        //   丸はいつも 20px(顔の絵 12px)にし、空きが足りないぶんだけ絵のふちにかける(かけるのは最大 10px・外へ出るのは前の 16px の丸と同じ 10px まで)
+        return { ...r.p, gap: Math.min(gap, Math.max(-10, room - 18)), side, size: 20 };
       })();
       if (sp) {
         const gap = sp.gap, sfs = sp.size, sstep = Math.round(sfs * 0.65);
@@ -96190,31 +96194,57 @@ function AssistantLifeTownMap({ life, ids, onPick, onView = null, onBeat = null,
         }
         put(c, q.left, q.top); obs.push(q);
       }
-      // ② 町だけの場所: 絵の中の建物の上に、札と人の並び(札の上)をひとまとめにして、いちばん近い空いている所へ。人のいる場所から先に
+      // ② 町だけの場所: 絵の中の建物の上に、札と人の並び(札の上)をひとまとめにして、いちばん近い空いている所へ。人のいる場所から先に。入りきらない札が出たら、だれもいない場所の札から先に置く順も試し、入りきらない札の少ないほうを使う(2026-12-08)
       const towns = [...S.querySelectorAll('[data-assistant-life-map-town]')].map(el => ({ el, k: el.getAttribute('data-assistant-life-map-place') }))
         .map(t => ({ ...t, c: S.querySelector(`[data-assistant-life-map-crowd="${t.k}"]`) })).sort((x, y) => (y.c ? 1 : 0) - (x.c ? 1 : 0));
-      for (const { el, k, c } of towns) {
+      const layTowns = (list, ob) => { const outs = []; let miss = 0; const free = (q) => inside(q) && ob.every(o => !hit(q, o)); const best = (cands) => cands.find(free) || cands.filter(inside).sort((a, b) => ob.reduce((s2, o) => s2 + area(a, o), 0) - ob.reduce((s2, o) => s2 + area(b, o), 0))[0] || cands[0];
+      for (const { el, k, c } of list) {
         const pos = (ASSISTANT_LIFE_MAP_TOWN[art] || ASSISTANT_LIFE_MAP_TOWN.classic)[k];
-        if (!ib || !pos) { el.style.visibility = 'hidden'; if (c) c.style.visibility = 'hidden'; continue; }
-        let got = null;
-        // 入らないときは、札と人をいっしょに小さくする(0.85 → 0.72 倍。人だけはさらに 0.8 倍まで)。それでも入らなければ、少し遠く(170px まで)を探す
-        //   横小は人を1倍のまま、札だけを小さく(0.85 → 0.72 → 0.6 倍)・少し遠く(168px)まで探す
-        for (const [ts, cs, far] of c ? (keepPeople ? [[1, 1, 120], [0.85, 1, 120], [0.72, 1, 120], [0.6, 1, 120], [0.72, 1, 168], [0.6, 1, 168]] : [[1, 1, 120], [1, 0.8, 120], [0.85, 0.66, 120], [0.72, 0.6, 120], [0.85, 0.66, 168]]) : [[1, 1, 120], [0.85, 1, 120], [0.72, 1, 120], [0.85, 1, 168]]) {
-          const tw = el.offsetWidth * ts, th = el.offsetHeight * ts;
-          const cw = c ? c.offsetWidth * cs : 0, ch = c ? c.offsetHeight * cs + 1 : 0;
-          const w = Math.max(tw, cw), h = th + ch;
-          // 札の真ん中を建物に合わせる(人はその上)
-          const x0 = ib.x + ib.w * pos[0] - w / 2, y0 = ib.y + ib.h * pos[1] - th / 2 - ch;
-          const cands = [];
-          for (let d = 0; d <= far; d += 6) for (const [dx, dy] of d ? [[0, -d], [0, d], [-d, 0], [d, 0], [-d, -d], [d, -d], [-d, d], [d, d]] : [[0, 0]]) cands.push({ left: x0 + dx, top: y0 + dy, right: x0 + dx + w, bottom: y0 + dy + h, width: w, height: h });
-          const q = best(cands);
-          got = { q, ts, cs, tw, th, cw, ch, w };
-          if (free(q)) break;
+        if (!ib || !pos) { outs.push({ el, c, hide: true }); continue; }
+        // 2026-12-08 窓口(夜の全検査 assistant-life-map ⑤・ui-rules): 町の札の字は縮めない(前は入らないと札を 0.85〜0.6 倍にしていた)。
+        //   建物の位置(pos)は動かさず、①札と人の並びのひとまとめを建物の上下左右・まわりの空いている所へ → ②入らなければ札だけを建物の上下左右へ置き、
+        //   人の並びは札の上・下・横の空いている所へ(人は 0.8・0.66 倍まで縮めてよい。横小は 1 倍のまま) → ③それでも無ければ、①のいちばん重なりの少ない所
+        const tw = el.offsetWidth, th = el.offsetHeight;
+        const px = ib.x + ib.w * pos[0], py = ib.y + ib.h * pos[1];
+        const ring = (x0, y0, w, h, far) => { const cands = []; for (let d = 0; d <= far; d += 6) for (const [dx, dy] of d ? [[0, -d], [0, d], [-d, 0], [d, 0], [-d, -d], [d, -d], [-d, d], [d, d]] : [[0, 0]]) cands.push({ left: x0 + dx, top: y0 + dy, right: x0 + dx + w, bottom: y0 + dy + h, width: w, height: h }); return cands; };
+        const scales = c ? (keepPeople ? [1] : [1, 0.8, 0.66]) : [1];
+        let got = null, first = null;
+        // ① ひとまとめ(札の真ん中を建物に合わせ、人はその上)
+        for (const far of [120, 168]) { for (const cs of scales) {
+          const cw = c ? c.offsetWidth * cs : 0, ch = c ? c.offsetHeight * cs + 1 : 0, w = Math.max(tw, cw);
+          const q = best(ring(px - w / 2, py - th / 2 - ch, w, th + ch, far));
+          if (!first) first = { q, cs, cw, ch, w };
+          if (free(q)) { got = { tl: q.left + (w - tw) / 2, tt: q.top + ch, cl: q.left + (w - cw) / 2, ct: q.top, cs, cw, ch }; break; }
+        } if (got) break; }
+        // ② 札だけを建物の上・下・左・右(近い順)へ。人の並びは札のまわりへ
+        if (!got) {
+          const tq = ring(px - tw / 2, py - th / 2, tw, th, 168).find(free);
+          if (tq) {
+            const tagBox = { left: tq.left, top: tq.top, right: tq.right, bottom: tq.bottom };
+            let cq = null, ccs = 1, ccw = 0, cch = 0;
+            if (c) for (const cs of scales) {
+              const cw = c.offsetWidth * cs, ch = c.offsetHeight * cs + 1, cx = (tq.left + tq.right) / 2 - cw / 2;
+              const around = [[cx, tq.top - ch], [cx, tq.bottom + 1], [tq.right + 2, tq.top + th / 2 - ch / 2], [tq.left - cw - 2, tq.top + th / 2 - ch / 2]];
+              const cands = [48, 96].flatMap(far => around.flatMap(([l, t]) => ring(l, t, cw, ch, far))).filter(q => !hit(q, tagBox));
+              const f = cands.find(free);
+              if (f) { cq = f; ccs = cs; ccw = cw; cch = ch; break; }
+            }
+            if (!c || cq) got = { tl: tq.left, tt: tq.top, cl: cq ? cq.left : 0, ct: cq ? cq.top : 0, cs: ccs, cw: ccw, ch: cch };
+          }
         }
-        const { q, ts, cs, tw, th, cw, ch, w } = got;
-        if (c) { setScale(c, cs); put(c, q.left + (w - cw) / 2, q.top); obs.push({ left: q.left + (w - cw) / 2, top: q.top, right: q.left + (w + cw) / 2, bottom: q.top + ch - 1 }); }
-        const tl = q.left + (w - tw) / 2, tt = q.top + ch;
-        setScale(el, ts); put(el, tl, tt); obs.push({ left: tl, top: tt, right: tl + tw, bottom: tt + th });
+        if (!got) { miss++; const { q, cs, cw, ch, w } = first; got = { tl: q.left + (w - tw) / 2, tt: q.top + ch, cl: q.left + (w - cw) / 2, ct: q.top, cs, cw, ch }; }
+        const { tl, tt, cl, ct, cs, cw, ch } = got;
+        if (c) ob.push({ left: cl, top: ct, right: cl + cw, bottom: ct + ch - 1 });
+        ob.push({ left: tl, top: tt, right: tl + tw, bottom: tt + th });
+        outs.push({ el, c, tl, tt, cl, ct, cs });
+      }
+      return { outs, miss }; };
+      let lay = layTowns(towns, obs.slice());
+      if (lay.miss) { const other = layTowns([...towns].sort((x, y) => (x.c ? 1 : 0) - (y.c ? 1 : 0)), obs.slice()); if (other.miss < lay.miss) lay = other; }
+      for (const o of lay.outs) {
+        if (o.hide) { o.el.style.visibility = 'hidden'; if (o.c) o.c.style.visibility = 'hidden'; continue; }
+        if (o.c) { setScale(o.c, o.cs); put(o.c, o.cl, o.ct); }
+        setScale(o.el, 1); put(o.el, o.tl, o.tt);
       }
     };
     place();
@@ -140570,7 +140600,7 @@ const CARD_ART_KNOWN_BOX = Object.freeze({
   atsu_excited: [768, 1024, 0, 4, 768, 1020],
   atsu_happy: [768, 1024, 0, 0, 768, 1024],
   atsu_normal: [768, 1024, 0, 5, 768, 1019],
-  atsu_sleep: [768, 1024, 27, 0, 704, 798],
+  atsu_sleep: [576, 768, 21, 0, 527, 599],
   atsu_surprise: [768, 1024, 0, 0, 768, 1024],
   atsu_troubled: [768, 1024, 0, 3, 768, 1021],
   atsu_wink: [768, 1024, 0, 14, 768, 1010],
@@ -140590,24 +140620,24 @@ const CARD_ART_KNOWN_BOX = Object.freeze({
   erubin_surprise: [384, 512, 1, 16, 382, 496],
   erubin_troubled: [384, 512, 1, 20, 382, 492],
   erubin_wink: [384, 512, 1, 14, 382, 498],
-  kiki_angry: [1536, 1024, 481, 10, 573, 1014],
-  kiki_crying: [1536, 1024, 480, 15, 572, 1009],
-  kiki_excited: [1536, 1024, 495, 12, 556, 1012],
-  kiki_happy: [1536, 1024, 486, 14, 573, 1010],
-  kiki_normal: [1536, 1024, 476, 17, 603, 1007],
-  kiki_sleep: [1536, 1024, 456, 12, 582, 972],
-  kiki_surprise: [1536, 1024, 478, 11, 583, 1013],
-  kiki_troubled: [1536, 1024, 480, 9, 577, 1015],
-  kiki_wink: [1536, 1024, 490, 7, 569, 1017],
-  kyuko_angry: [384, 512, 0, 0, 384, 508],
-  kyuko_crying: [384, 512, 4, 0, 380, 507],
-  kyuko_excited: [384, 512, 0, 0, 384, 508],
-  kyuko_happy: [384, 512, 3, 7, 381, 505],
-  kyuko_normal: [384, 512, 0, 6, 377, 506],
+  kiki_angry: [1200, 800, 375, 8, 448, 792],
+  kiki_crying: [1200, 800, 375, 11, 447, 789],
+  kiki_excited: [1200, 800, 387, 9, 434, 791],
+  kiki_happy: [1200, 800, 379, 11, 448, 789],
+  kiki_normal: [1200, 800, 372, 13, 471, 787],
+  kiki_sleep: [768, 512, 228, 6, 291, 486],
+  kiki_surprise: [1200, 800, 373, 8, 456, 792],
+  kiki_troubled: [1200, 800, 375, 7, 451, 793],
+  kiki_wink: [1200, 800, 382, 5, 446, 795],
+  kyuko_angry: [644, 859, 0, 71, 644, 788],
+  kyuko_crying: [687, 916, 6, 85, 679, 831],
+  kyuko_excited: [690, 921, 0, 0, 690, 921],
+  kyuko_happy: [645, 860, 0, 80, 607, 780],
+  kyuko_normal: [768, 1025, 0, 95, 726, 930],
   kyuko_sleep: [384, 512, 0, 7, 384, 505],
-  kyuko_surprise: [384, 512, 4, 6, 375, 506],
-  kyuko_troubled: [384, 512, 0, 2, 384, 506],
-  kyuko_wink: [384, 512, 0, 6, 375, 502],
+  kyuko_surprise: [765, 1020, 31, 94, 693, 926],
+  kyuko_troubled: [768, 1024, 47, 94, 680, 930],
+  kyuko_wink: [694, 926, 0, 86, 687, 840],
   momosuke_angry: [512, 512, 12, 3, 497, 509],
   momosuke_crying: [512, 512, 25, 2, 468, 510],
   momosuke_excited: [512, 512, 10, 6, 502, 506],
@@ -140617,80 +140647,80 @@ const CARD_ART_KNOWN_BOX = Object.freeze({
   momosuke_surprise: [512, 512, 18, 7, 486, 505],
   momosuke_troubled: [512, 512, 32, 9, 459, 503],
   momosuke_wink: [512, 512, 0, 7, 512, 505],
-  myua_angry: [1536, 1024, 306, 27, 907, 997],
-  myua_crying: [1536, 1024, 332, 19, 839, 1005],
-  myua_excited: [1536, 1024, 245, 15, 948, 1009],
-  myua_happy: [1536, 1024, 360, 26, 783, 998],
-  myua_normal: [1536, 1024, 396, 26, 715, 998],
-  myua_sleep: [1536, 1024, 324, 30, 779, 841],
-  myua_surprise: [1536, 1024, 325, 27, 852, 997],
-  myua_troubled: [1536, 1024, 323, 15, 866, 1009],
-  myua_wink: [1536, 1024, 379, 28, 760, 996],
-  sorashido_angry: [384, 512, 50, 37, 314, 475],
-  sorashido_crying: [384, 512, 5, 39, 375, 473],
-  sorashido_excited: [384, 512, 5, 37, 379, 475],
-  sorashido_happy: [384, 512, 28, 38, 317, 474],
-  sorashido_normal: [384, 512, 16, 37, 368, 475],
-  sorashido_sleep: [384, 512, 5, 27, 379, 485],
-  sorashido_surprise: [384, 512, 0, 38, 384, 474],
-  sorashido_troubled: [384, 512, 0, 39, 384, 473],
-  sorashido_wink: [384, 512, 27, 38, 357, 474],
-  'stand-normal/atsu_angry': [269, 278, 41, 4, 202, 274],
-  'stand-normal/atsu_crying': [302, 278, 55, 4, 193, 274],
-  'stand-normal/atsu_excited': [309, 278, 45, 4, 250, 274],
-  'stand-normal/atsu_happy': [246, 278, 23, 4, 209, 274],
-  'stand-normal/atsu_normal': [293, 278, 22, 4, 219, 274],
-  'stand-normal/atsu_surprise': [312, 278, 60, 4, 215, 274],
-  'stand-normal/atsu_troubled': [278, 278, 24, 4, 228, 274],
-  'stand-normal/atsu_wink': [312, 278, 41, 5, 267, 273],
-  'stand-normal/erubin_angry': [227, 244, 16, 4, 195, 240],
-  'stand-normal/erubin_crying': [274, 244, 3, 3, 265, 241],
-  'stand-normal/erubin_excited': [288, 244, 3, 4, 265, 240],
-  'stand-normal/erubin_happy': [275, 244, 9, 4, 262, 240],
-  'stand-normal/erubin_normal': [242, 244, 10, 3, 226, 241],
-  'stand-normal/erubin_surprise': [349, 244, 20, 4, 309, 240],
-  'stand-normal/erubin_troubled': [276, 244, 4, 3, 266, 241],
-  'stand-normal/erubin_wink': [258, 244, 4, 4, 249, 240],
-  'stand-normal/kiki_angry': [616, 840, 8, 8, 600, 832],
-  'stand-normal/kiki_crying': [436, 840, 7, 7, 421, 833],
-  'stand-normal/kiki_excited': [946, 838, 8, 6, 931, 832],
-  'stand-normal/kiki_happy': [390, 840, 7, 8, 376, 832],
-  'stand-normal/kiki_normal': [414, 840, 8, 8, 399, 832],
-  'stand-normal/kiki_surprise': [553, 840, 8, 7, 537, 833],
-  'stand-normal/kiki_troubled': [456, 840, 7, 7, 441, 833],
-  'stand-normal/kiki_wink': [566, 839, 8, 7, 550, 832],
-  'stand-normal/kyuko_angry': [267, 320, 8, 4, 255, 316],
-  'stand-normal/kyuko_crying': [227, 320, 13, 4, 198, 316],
-  'stand-normal/kyuko_excited': [246, 320, 6, 4, 236, 316],
-  'stand-normal/kyuko_happy': [243, 320, 46, 3, 193, 317],
-  'stand-normal/kyuko_normal': [223, 320, 10, 3, 208, 317],
-  'stand-normal/kyuko_surprise': [224, 320, 23, 3, 187, 317],
-  'stand-normal/kyuko_troubled': [200, 320, 11, 4, 185, 316],
-  'stand-normal/kyuko_wink': [230, 320, 16, 3, 211, 317],
-  'stand-normal/momosuke_angry': [412, 503, 4, 5, 401, 498],
-  'stand-normal/momosuke_crying': [454, 503, 5, 4, 444, 499],
-  'stand-normal/momosuke_excited': [464, 503, 5, 5, 455, 498],
-  'stand-normal/momosuke_happy': [461, 503, 4, 5, 452, 498],
-  'stand-normal/momosuke_normal': [410, 503, 5, 5, 401, 498],
-  'stand-normal/momosuke_surprise': [432, 503, 5, 5, 422, 498],
-  'stand-normal/momosuke_troubled': [416, 503, 5, 4, 406, 499],
-  'stand-normal/momosuke_wink': [447, 503, 15, 5, 427, 498],
-  'stand-normal/myua_angry': [296, 336, 6, 0, 260, 336],
-  'stand-normal/myua_crying': [296, 336, 0, 0, 295, 336],
-  'stand-normal/myua_excited': [296, 336, 0, 0, 292, 336],
-  'stand-normal/myua_happy': [296, 336, 11, 4, 253, 332],
-  'stand-normal/myua_normal': [296, 336, 15, 3, 251, 333],
-  'stand-normal/myua_surprise': [296, 336, 0, 5, 255, 331],
-  'stand-normal/myua_troubled': [296, 336, 15, 0, 255, 336],
-  'stand-normal/myua_wink': [296, 336, 6, 5, 289, 331],
-  'stand-normal/sorashido_angry': [313, 335, 16, 5, 252, 330],
-  'stand-normal/sorashido_crying': [311, 335, 5, 5, 302, 330],
-  'stand-normal/sorashido_excited': [378, 335, 10, 5, 363, 330],
-  'stand-normal/sorashido_happy': [311, 335, 17, 5, 255, 330],
-  'stand-normal/sorashido_normal': [332, 335, 18, 5, 310, 330],
-  'stand-normal/sorashido_surprise': [368, 335, 40, 5, 314, 330],
-  'stand-normal/sorashido_troubled': [386, 335, 5, 5, 377, 330],
-  'stand-normal/sorashido_wink': [341, 335, 4, 5, 328, 330],
+  myua_angry: [1200, 800, 312, 37, 596, 763],
+  myua_crying: [1200, 800, 313, 37, 595, 763],
+  myua_excited: [1200, 800, 312, 39, 596, 761],
+  myua_happy: [1200, 800, 287, 33, 607, 767],
+  myua_normal: [1200, 800, 312, 36, 596, 764],
+  myua_sleep: [768, 512, 162, 15, 389, 420],
+  myua_surprise: [1200, 800, 313, 37, 594, 763],
+  myua_troubled: [1200, 800, 312, 37, 596, 763],
+  myua_wink: [1200, 800, 296, 37, 614, 763],
+  sorashido_angry: [384, 512, 51, 37, 309, 475],
+  sorashido_crying: [384, 512, 8, 37, 367, 475],
+  sorashido_excited: [384, 512, 7, 39, 377, 473],
+  sorashido_happy: [384, 512, 29, 38, 314, 474],
+  sorashido_normal: [384, 512, 19, 36, 365, 476],
+  sorashido_sleep: [384, 512, 6, 27, 374, 485],
+  sorashido_surprise: [384, 512, 2, 38, 382, 474],
+  sorashido_troubled: [384, 512, 0, 37, 384, 475],
+  sorashido_wink: [384, 512, 28, 37, 356, 475],
+  'stand-normal/atsu_angry': [286, 280, 38, 4, 200, 276],
+  'stand-normal/atsu_crying': [286, 280, 33, 9, 184, 271],
+  'stand-normal/atsu_excited': [286, 280, 29, 7, 242, 273],
+  'stand-normal/atsu_happy': [286, 280, 25, 6, 208, 274],
+  'stand-normal/atsu_normal': [286, 280, 4, 6, 219, 274],
+  'stand-normal/atsu_surprise': [286, 280, 17, 4, 214, 276],
+  'stand-normal/atsu_troubled': [286, 280, 20, 5, 228, 275],
+  'stand-normal/atsu_wink': [286, 280, 20, 6, 263, 274],
+  'stand-normal/erubin_angry': [943, 852, 171, 123, 573, 729],
+  'stand-normal/erubin_crying': [943, 852, 92, 134, 767, 718],
+  'stand-normal/erubin_excited': [943, 852, 10, 10, 823, 842],
+  'stand-normal/erubin_happy': [943, 852, 123, 123, 783, 729],
+  'stand-normal/erubin_normal': [943, 852, 114, 124, 692, 728],
+  'stand-normal/erubin_surprise': [943, 852, 15, 124, 918, 728],
+  'stand-normal/erubin_troubled': [943, 852, 41, 135, 781, 717],
+  'stand-normal/erubin_wink': [943, 852, 65, 121, 743, 731],
+  'stand-normal/kiki_angry': [877, 1000, 102, 11, 615, 989],
+  'stand-normal/kiki_crying': [877, 1000, 199, 7, 418, 993],
+  'stand-normal/kiki_excited': [877, 1000, 8, 49, 862, 951],
+  'stand-normal/kiki_happy': [877, 1000, 177, 14, 425, 986],
+  'stand-normal/kiki_normal': [877, 1000, 165, 17, 457, 983],
+  'stand-normal/kiki_surprise': [877, 1000, 199, 22, 418, 978],
+  'stand-normal/kiki_troubled': [877, 1000, 172, 29, 494, 971],
+  'stand-normal/kiki_wink': [877, 1000, 100, 9, 625, 991],
+  'stand-normal/kyuko_angry': [747, 1000, 32, 76, 707, 924],
+  'stand-normal/kyuko_crying': [747, 1000, 85, 86, 565, 914],
+  'stand-normal/kyuko_excited': [747, 1000, 8, 7, 571, 993],
+  'stand-normal/kyuko_happy': [747, 1000, 95, 89, 534, 911],
+  'stand-normal/kyuko_normal': [747, 1000, 43, 89, 563, 911],
+  'stand-normal/kyuko_surprise': [747, 1000, 80, 88, 519, 912],
+  'stand-normal/kyuko_troubled': [747, 1000, 102, 92, 508, 908],
+  'stand-normal/kyuko_wink': [747, 1000, 62, 89, 594, 911],
+  'stand-normal/momosuke_angry': [463, 504, 61, 13, 335, 491],
+  'stand-normal/momosuke_crying': [463, 504, 38, 4, 408, 500],
+  'stand-normal/momosuke_excited': [463, 504, 19, 13, 429, 491],
+  'stand-normal/momosuke_happy': [463, 504, 9, 10, 444, 494],
+  'stand-normal/momosuke_normal': [463, 504, 9, 11, 396, 493],
+  'stand-normal/momosuke_surprise': [463, 504, 4, 12, 417, 492],
+  'stand-normal/momosuke_troubled': [463, 504, 62, 15, 334, 489],
+  'stand-normal/momosuke_wink': [463, 504, 36, 12, 422, 492],
+  'stand-normal/myua_angry': [842, 1000, 21, 46, 780, 954],
+  'stand-normal/myua_crying': [842, 1000, 19, 50, 783, 950],
+  'stand-normal/myua_excited': [842, 1000, 19, 50, 783, 950],
+  'stand-normal/myua_happy': [842, 1000, 5, 5, 832, 995],
+  'stand-normal/myua_normal': [842, 1000, 19, 50, 782, 950],
+  'stand-normal/myua_surprise': [842, 1000, 14, 44, 791, 956],
+  'stand-normal/myua_troubled': [842, 1000, 13, 44, 791, 956],
+  'stand-normal/myua_wink': [842, 1000, 17, 54, 787, 946],
+  'stand-normal/sorashido_angry': [945, 998, 13, 13, 920, 985],
+  'stand-normal/sorashido_crying': [945, 998, 16, 16, 911, 982],
+  'stand-normal/sorashido_excited': [945, 998, 12, 13, 914, 985],
+  'stand-normal/sorashido_happy': [945, 998, 13, 13, 914, 985],
+  'stand-normal/sorashido_normal': [945, 998, 13, 14, 917, 984],
+  'stand-normal/sorashido_surprise': [945, 998, 13, 17, 913, 981],
+  'stand-normal/sorashido_troubled': [945, 998, 15, 12, 911, 986],
+  'stand-normal/sorashido_wink': [945, 998, 16, 12, 917, 986],
   // </card-art-known-box>
 });
 const cardArtBoxOf = (v) => (Array.isArray(v) && v.length === 6 ? { nw: v[0], nh: v[1], x: v[2], y: v[3], w: v[4], h: v[5] } : null);
@@ -186095,7 +186125,7 @@ const createAnimationStyle = () => {
     .mh-gift-list{display:flex;flex-direction:column;gap:8px}.mh-gift-card[class*="border-cyan-400"]{border-color:#ffffff26}.mh-gift-card{display:flex;flex:none;flex-direction:column;gap:4px;min-height:88px;padding:10px 12px}.mh-gift-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:6px;min-width:0;min-height:20px}.mh-gift-heading h3{display:flex;align-items:flex-start;gap:4px;min-width:0;font-size:13px;line-height:19px;color:#fff}.mh-gift-heading h3 span{flex:none;margin-top:1px;padding:1px 6px;border-radius:8px;border:1px solid rgba(253,230,138,.35);color:#fde68a;font-size:10px;line-height:16px}.mh-gift-heading h3 b{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;min-width:0;white-space:normal;overflow-wrap:anywhere}.mh-gift-heading>em{flex:none;padding:2px 8px;border-radius:999px;font-size:10px;line-height:16px;font-style:normal;font-weight:900}.mh-gift-main{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:44px}.mh-gift-rewards{display:flex;flex:1;flex-wrap:wrap;align-items:center;gap:2px 10px;min-width:0;color:#fde68a;font-size:11px;line-height:16px;font-weight:900}.mh-gift-rewards span{white-space:nowrap}.mh-gift-main>button:not(.mhg-plate){flex:none;min-width:84px;height:44px;padding:0 12px;border-radius:12px;background:#0891b2;color:#fff;font-size:12px;font-weight:900;white-space:nowrap;transition:transform .12s ease-out}.mh-gift-main>button:not(.mhg-plate):active{transform:scale(.95)}.mh-gift-main>button:disabled{opacity:.4;transform:none}.mh-gift-deadline{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#94a3b8;font-size:10px;line-height:14px}
     @media(max-height:620px){.mh-home-masumon-layer{bottom:38%}}
     /* 横画面(#146・2026-09-05)。コラムが画面いっぱいになるので、左右の余白へ施設を振り分ける。左＝吹き出し・M/B管理・モンヒロビート、右＝更新履歴・神殿・マーケット、右下＝ミッションとギフトを横並び、下中央＝バトル。上の max-height:620px は横画面のスマホにも当たるので、この行はそれより後ろに置いて上書きする */
-    @media(orientation:landscape) and (max-height:340px){.mh-home-assistant{width:56%!important}}@media(orientation:landscape) and (max-height:600px){.mh-home-assistant{margin-left:2%;width:36%}.mh-home-facility>span{padding:6px 12px}[data-assistant-life-map] .mh-home-facility.management{left:2.4%;top:calc(146px + env(safe-area-inset-top))}[data-assistant-life-map] .mh-home-facility.rhythm{left:132px;top:calc(156px + env(safe-area-inset-top))}[data-assistant-life-map] .mh-home-facility.temple{right:2.4%;top:35.76%}[data-assistant-life-map] .mh-home-facility.market{right:2.4%;top:59.76%}[data-assistant-life-map] .mh-home-facility.life{left:auto;right:calc(2.4% + 118px);top:59.76%}[data-assistant-life-map]:has(.mh-home-facility.life) .mh-home-card-battle{bottom:32px}[data-assistant-life-map] .mh-home-facility.battle>span{padding:8px 16px;font-size:18px;animation:none}.mh-home-masumon-layer{left:30%;right:30%;top:28%;bottom:44%}}
+    @media(orientation:landscape) and (max-height:340px){.mh-home-assistant{width:56%!important}}@media(orientation:landscape) and (max-height:600px){.mh-home-assistant{margin-left:2%;width:36%}.mh-home-facility>span{padding:6px 12px}[data-assistant-life-map] .mh-home-facility.management{left:2.4%;top:calc(146px + env(safe-area-inset-top))}[data-assistant-life-map] .mh-home-facility.rhythm{left:132px;top:calc(156px + env(safe-area-inset-top))}[data-assistant-life-map] .mh-home-facility.temple{right:2.4%;top:35.76%}[data-assistant-life-map] .mh-home-facility.market{right:2.4%;top:59.76%}[data-assistant-life-map] .mh-home-facility.life.life{left:auto;right:calc(2.4% + 118px);top:59.76%}[data-assistant-life-map]:has(.mh-home-facility.life) .mh-home-card-battle{bottom:32px}[data-assistant-life-map] .mh-home-facility.battle>span{padding:8px 16px;font-size:18px;animation:none}.mh-home-masumon-layer{left:30%;right:30%;top:28%;bottom:44%}}
     /* 横画面でも幅が 760px までの端末(667×375 など)では、ミッションがモンヒロバトルの札に33px重なっていた。ミッション・ギフトを細く、バトルの札を小さくして、すき間をあける(2026-10-27) */
     @media(orientation:landscape) and (max-height:600px) and (max-width:760px){[data-assistant-life-map] .mh-home-facility.battle>span{min-width:120px;padding:8px 8px;font-size:15px}}
     /* 起動の画面(.mh-boot-screen)の見た目は index.html の .mhb-*(静的な画面と同じ形を使う・2026-12-05) */
@@ -186125,7 +186155,7 @@ const createAnimationStyle = () => {
     @container (max-aspect-ratio:941/1672){.mh-home-background img.mh-home-main{object-fit:cover}}
     @media(max-width:350px){.mh-title-actions button{width:46px;height:46px}.mh-title-header{padding-left:9px;padding-right:9px}}
         @media(prefers-reduced-motion:reduce){.mh-entering>img{animation:mhReducedFade .85s ease both}.mh-gate-core,.mh-gate-particles{display:none}.mh-gate-flash{animation:mhReducedFlash .85s ease both}}@keyframes mhReducedFade{to{opacity:.4}}@keyframes mhReducedFlash{0%,55%{opacity:0}100%{opacity:1}}
-    [data-assistant-life-map] .mh-home-facility.rhythm{left:1.9%;top:55.25%}[data-assistant-life-map] .mh-home-facility.life{left:2.52%;top:37%}@media (orientation:portrait){[data-assistant-life-map] .mh-home-facility.life{top:37%}[data-assistant-life-map] .mh-home-facilities:has(.mh-home-facility.life) .mh-home-facility.rhythm{top:49.5%}}@media (orientation:portrait) and (max-height:620px){[data-assistant-life-map] .mh-home-facility.life{top:39%}[data-assistant-life-map] .mh-home-facilities:has(.mh-home-facility.life) .mh-home-facility.rhythm{top:52%}}.mh-home-facility.life>span{border-color:#f9a8d4dd;background:linear-gradient(135deg,#4a1d3bf2,#1e1b4bf2);box-shadow:0 3px 12px #0009,0 0 15px #f472b666}.mh-home-facility.rhythm>span{border-color:#67e8f9dd;background:linear-gradient(135deg,#0e7490ee,#4c1d95ee);box-shadow:0 3px 12px #0009,0 0 15px #22d3ee66}
+    [data-assistant-life-map] .mh-home-facility.rhythm{left:1.9%;top:55.25%}@media(orientation:landscape) and (max-height:340px){[data-assistant-life-map] .mh-home-facility.rhythm{top:calc(190px + env(safe-area-inset-top))}}[data-assistant-life-map] .mh-home-facility.life{left:2.52%;top:37%}@media (orientation:portrait){[data-assistant-life-map] .mh-home-facility.life{top:37%}[data-assistant-life-map] .mh-home-facilities:has(.mh-home-facility.life) .mh-home-facility.rhythm{top:49.5%}}@media (orientation:portrait) and (max-height:620px){[data-assistant-life-map] .mh-home-facility.life{top:39%}[data-assistant-life-map] .mh-home-facilities:has(.mh-home-facility.life) .mh-home-facility.rhythm{top:52%}}.mh-home-facility.life>span{border-color:#f9a8d4dd;background:linear-gradient(135deg,#4a1d3bf2,#1e1b4bf2);box-shadow:0 3px 12px #0009,0 0 15px #f472b666}.mh-home-facility.rhythm>span{border-color:#67e8f9dd;background:linear-gradient(135deg,#0e7490ee,#4c1d95ee);box-shadow:0 3px 12px #0009,0 0 15px #22d3ee66}
     /* ===== ホーム一新(2026-11-17): 下部ドック・期間ものの細バナー・右端スタック =====
        施設は背景の建物に合わせた札をやめ、下のドック(絶対配置・下固定)に集約した。上の帯と吹き出しは流れで置くので、
        吹き出しが伸びても押し下げ合いは起きない。safe-area は body の余白が受け持つため、ドックでは足さない(家ルール)

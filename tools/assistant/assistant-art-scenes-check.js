@@ -289,7 +289,7 @@ const notes = [];
           let vs = false;
           for (let i = 0; i < 30 && !vs; i++) {
             vs = (await page.locator('[data-card-vs-foe-art]').count()) > 0;
-            if (!vs) { const go = page.getByRole('button', { name: /^対戦へ$|このデッキで/ }).first(); if (await go.count() && await go.isVisible().catch(() => false)) await go.click().catch(() => {}); await page.waitForTimeout(250); }
+            if (!vs) { const go = page.locator('[data-card-deck-pick-go]').or(page.getByRole('button', { name: /^対戦へ|このデッキで/ })).first(); if (await go.count() && await go.isVisible().catch(() => false)) await go.click().catch(() => {}); await page.waitForTimeout(250); }
           }
           if (vs) await take('cardvs', id, { settle: 1500, filter: r => r.kind === 'full' }); else notes.push(`${v.name} カード ${id}: VS が出ない`);
           for (let i = 0; i < 40; i++) {
