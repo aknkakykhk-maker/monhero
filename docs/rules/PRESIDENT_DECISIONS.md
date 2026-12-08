@@ -2809,3 +2809,4 @@
 - 2026-12-08 r1208-002 ビート部(事件簿の曲・社長): クリスマスの事件簿で流れる4曲(Snowfall・Forgotten Tombs・Insistent・I swear I saw it)は事件簿の中だけで流す。BGMアレンジには入れない(社長 選択「事件簿の中だけ」)。bgm-all-tracks の検査はそれに合わせて例外へ。
 - 2026-12-08 r1208-002 追記1 追記(12/8 14:06): seasons_of_a_little_plaza の HELL は Lv.44 のまま(表示も判定の区切りも変えない)。検査は44で固定の例外に(社長 選択「44のままにする」)。
 - 2026-12-08 r1208-003 進め方(社長への書き方・社長「わかりづらいどころかわかんないだろ ふざけんなよ」): 社長への報告・質問では、曲・画面・キャラなどを必ず画面に出る正式名で書く(例「僕たちのページは晴れ模様」)。中の名前(seasons_of_a_little_plaza のような id・ファイル名)だけで書かない。部からの報告に id しか無いときは、窓口が正式名に直してから伝える。
+- 2026-12-08 r1208-004 窓口(メンテ・社長「今日もがっつりメンテよろしく」・選択「両方やる」): main で前から落ちる検査50本を部ごとに直す(助手ライフ18 session_0113GBaF2j6dDkudapoLNu8T・ビート16 session_0113GBaEi1i62DvGJDv8Q77w・カード4 session_0113GBaD2d6VqgonnPqXBpXH・バトル5 session_0113GBaF5PLbQqyCHBgdd4QK・開発7 session_0113GBaEPv2r5qQYqyVUjPPe)。あわせてバトルとモンヒロビートで落ちる件の追加調査(開発部 session_0113GBaDxCic2SHxrYLCX6tx)。
