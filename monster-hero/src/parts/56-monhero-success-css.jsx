@@ -746,7 +746,7 @@ const MSX_CSS = `
 .msx.s320 .v-scene{--mb:37%}.msx.s320 .v-scene .mon{height:42%}
 .msx.s320 .v-scene.sm{height:32px}
 .msx.s320 .v-grid6 .v-g6n{transform:scaleX(.86)}
-.msx.s320 .v-h small{font-size:9.5px}
+.msx.s320 .v-h small{font-size:10px} /* 9.5px は大きい文字(1.3倍)で 12px と小さすぎた・2026-12-08 */
 .msx.s320 .v-chips .bad{display:none}.msx.s320 .v-side{bottom:48px}
 .msx.s320 .v-yousu{bottom:auto;top:52px;left:auto;right:7px;transform:none}
 .msx .v-scene.low{flex:0 0 220px}
@@ -1704,11 +1704,13 @@ const MSX_CSS = `
 .msx-md-low>.msx-md-bot>.msx-md-tw{margin-top:3px}
 /* 2026-12-05 社長「スペース空いてるから覚えかたまで1画面で出して」: 右の技の説明の欄を左の技の表の高さで切らず(中で巻かない)、中身の高さまで伸ばす。
    欄が表より高いときは行ごと伸び、技の表は上にそろえたまま。窓の下の空きに回る(背の高い画面は下の段の枠の中で送る) */
-.msx-md-tw>.msx-md-td{contain:none;overflow:visible;align-self:start;min-height:100%}
+.msx-md-tw>.msx-md-td{contain:none;overflow:visible;align-self:start;align-content:start;min-height:max(100%,400px)}
 .msx-md-tw>.msx-md-td .msx-gd-note{white-space:nowrap}
-/* 幅320は欄が升目の下に積まれ、min-height:100%(=自分の高さ)が効かず技ごとに高さが変わった。一番長い技(約290)に収まる高さを下限にして、押し分けても欄の高さを変えない */
-@container (max-width: 359px){.msx-md-tw>.msx-md-td{min-height:300px}}
-@container (max-width: 359px){.msx-md-tcap{min-height:26px}.msx .msx-md-tcap .msx-md-legb{min-height:26px}.msx-md-tw .msx-md-tg{grid-template-columns:repeat(4,41px)}.msx .msx-md-tw .msx-md-tg .tc,.msx-md-tw .msx-md-tg .no{width:41px}}
+/* 2026-12-08: 技の説明の行が増え(r1206-017)、横に並ぶ幅(390)でも技ごとに欄の高さが 253〜387 と変わり、押すたびに欄が伸び縮みしていた。
+   全30体の技を押して測った一番長い技(幅390で 387・幅320で 324)に収まる高さを下限にして、押し分けても欄の高さを変えない */
+/* 幅320は欄が升目の下に積まれ、min-height:100%(=自分の高さ)が効かず技ごとに高さが変わった。一番長い技に収まる高さを下限にする */
+@container (max-width: 359px){.msx-md-tw>.msx-md-td{min-height:340px}}
+@container (max-width: 359px){.msx-md-tcap{min-height:26px}.msx .msx-md-tcap .msx-md-legb{min-height:26px}.msx-md-tw .msx-md-tg{grid-template-columns:repeat(4,44px)}.msx .msx-md-tw .msx-md-tg .tc,.msx-md-tw .msx-md-tg .no{width:44px}} /* 押せる札は 44px(41px だと押しにくい・2026-12-08) */
 @container (min-height: 600px){
 .msx .msx-md .msx-dt-close{margin-top:6px;padding:7px}
 .msx-md>.msx-md-ti{line-height:1.15}
@@ -1761,5 +1763,14 @@ const MSX_CSS = `
 .msc-pick.msc-pick.msc-pick:enabled:active{transform:translateY(2px);box-shadow:0 0 0 #0c1020}
 .msc-pick.msc-pick.msc-pick.sand:enabled:active{transform:translateY(3px);box-shadow:0 1px 0 #8a3206}
 .msc-pick.msc-pick.msc-pick:disabled{border:1px solid #4c5670;background:linear-gradient(180deg,#333b50 0 54%,#2b3245 54% 100%);color:#cbd5e1;box-shadow:0 2px 0 #141927}
+
+/* 横の低い画面: 詳細の窓で「ⓘ 技の見方」の段と下の「技・アシスト」の切り替えが 4px しか離れず、端を押すと隣に当たった。間を広げる(2026-12-08) */
+@media (orientation:landscape) and (max-height:540px){.msx-md-tcap{margin-bottom:8px}}
+/* 技の型の札(MsaHabit)。前はモンサクバトルの技の表(MSA_DC_CSS)にしか無く、育てるモンスターの詳細・修行の技の欄では札の形が付かず、
+   説明の字がブラウザの既定(small=80%)で 9px 前後になっていた(2026-12-08)。説明は札の外(.msa-hb-note)。モンサクの画面ではいつも効くここにも置く */
+.msx .msa-hb{display:inline-block;font-size:10px;font-weight:900;border-radius:5px;padding:0 5px;line-height:1.6;white-space:nowrap;background:#334155;color:#e2e8f0}
+.msx .msa-hb-note{display:block;font-size:10px;font-weight:700;line-height:1.3;margin-top:2px;color:#cbd5e1;white-space:normal;word-break:keep-all;overflow-wrap:anywhere}
+.msx .msa-hb.h-heavy{background:#7f1d1d;color:#fecaca}.msx .msa-hb.h-sure{background:#0c4a6e;color:#bae6fd}.msx .msa-hb.h-crit{background:#713f12;color:#fde68a}
+.msx .msa-hb.h-drain{background:#3b0764;color:#e9d5ff}.msx .msa-hb.h-eco{background:#14532d;color:#bbf7d0}
 `;
 

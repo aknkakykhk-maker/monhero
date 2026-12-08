@@ -18,9 +18,10 @@ function msxUiRulesMeasure() {
   if (body && ft && window.innerHeight > window.innerWidth && body.scrollHeight <= body.clientHeight + 2) {
     // display:contents の器(開始の段の .v-lmain)は箱を作らないので、その中身を子として数える
     const flat = (els) => els.flatMap((e) => (getComputedStyle(e).display === 'contents' ? flat([...e.children]) : [e]));
-    const kids = flat([...body.children]).filter((e) => vis(e) && getComputedStyle(e).position !== 'absolute' && getComputedStyle(e).position !== 'fixed');
+    const kids = flat([...body.children]).filter((e) => (vis(e) || e.classList.contains('v-log')) && getComputedStyle(e).position !== 'absolute' && getComputedStyle(e).position !== 'fixed');
     // 中身の無い空き箱(押し下げ用の <div style="flex:1"/>)は中身に数えない
-    const real = kids.filter((e) => e.children.length || (e.innerText || '').trim() || e.tagName === 'IMG');
+    //   記録の欄(.v-log)は、トレーニングの演出の途中はまだ字が無いが、字が出たときに画面が跳ねないように取ってある場所なので中身に数える(2026-12-08)
+    const real = kids.filter((e) => e.children.length || (e.innerText || '').trim() || e.tagName === 'IMG' || e.classList.contains('v-log'));
     if (real.length) blank = Math.round(ft.getBoundingClientRect().top - Math.max(...real.map((e) => e.getBoundingClientRect().bottom)));
   }
   const offNum = [...root.querySelectorAll('.v-num')].filter(vis).map((n) => {
