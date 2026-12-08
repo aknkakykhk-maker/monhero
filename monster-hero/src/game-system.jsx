@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: cdeac39ac9c2812e
+// generated-sha256: 63a46ce7146fff1a
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -8440,7 +8440,13 @@ const SuccessSound = (() => {
 
   // 録音の効果音ファイルを表の画面の音で鳴らす(モンサクのバトルの一新 56-monsuc-btfx.jsx・r1205-056)。音量・消音は Audio_ 側がそのまま効く
   const seFile = (src) => { try { if (src && typeof Audio_ !== 'undefined' && Audio_ && typeof Audio_.fgPlaySeFile === 'function') Audio_.fgPlaySeFile(src); } catch (_) { return; } }; // 鳴らせなくても続ける
-  return { enter, leave, scene, sceneAfterOnce, bgm, keep, se, sfx, seFile, isActive: () => active };
+  // 止められる録音の効果音(止める手が要る演出 56-monsuc-aidx.jsx 用)。取り手 h は Promise で返る。鳴らせなければ null
+  const seFileHandle = (src, opts) => { try { if (src && typeof Audio_ !== 'undefined' && Audio_ && typeof Audio_.fgPlaySeFile === 'function') return Promise.resolve(Audio_.fgPlaySeFile(src, opts)); } catch (_) { return Promise.resolve(null); } return Promise.resolve(null); };
+  // 溜めの音などを自作する出口(ctx と out)。鳴らせなければ null
+  const synthOut = () => { try { if (typeof Audio_ !== 'undefined' && Audio_ && typeof Audio_.nvSynthOut === 'function') return Promise.resolve(Audio_.nvSynthOut('se')); } catch (_) { return Promise.resolve(null); } return Promise.resolve(null); };
+  // 録音の効果音を先に読んでおく。読めたら true(音が入っているとき)
+  const preloadFiles = (srcs) => { try { if (typeof Audio_ !== 'undefined' && Audio_ && typeof Audio_.preloadSE === 'function' && Audio_.isEnabled && Audio_.isEnabled()) { srcs.forEach((f) => Audio_.preloadSE(f)); return true; } } catch (_) { return false; } return false; };
+  return { enter, leave, scene, sceneAfterOnce, bgm, keep, se, sfx, seFile, seFileHandle, synthOut, preloadFiles, isActive: () => active };
 })();
 
 // モンサクの画面の内側(育成中・修行・大会・引退など)で使う入り口。sceneId が替わるたびに場面の曲と効果音を鳴らすだけで、
@@ -114178,7 +114184,7 @@ const MSX_AX_SND = Object.freeze({
 let msxAxPreloaded = false;
 const msxAxPreload = () => {
   if (msxAxPreloaded) return;
-  try { if (typeof Audio_ !== 'undefined' && Audio_ && typeof Audio_.preloadSE === 'function' && Audio_.isEnabled && Audio_.isEnabled()) { msxAxPreloaded = true; Object.values(MSX_AX_FILE).forEach((f) => Audio_.preloadSE(f.src)); } } catch (_) { /* 読めなくても鳴らすときに読む */ }
+  try { if (SuccessSound.preloadFiles(Object.values(MSX_AX_FILE).map((f) => f.src))) msxAxPreloaded = true; } catch (_) { /* 読めなくても鳴らすときに読む */ }
 };
 // 溜めの音: 低い音がぐっと上がっていく + 風のような雑音がふくらむ(sec 秒で打つ瞬間に届く)。止める関数を返す
 const msxAxSwell = (ctx, out, sec) => {
@@ -114206,12 +114212,11 @@ const msxAxUseSound = (key, kdMs) => {
         if (gone) return;
         try {
           if (kind === 'se') { SuccessSound.se(id); return; }
-          if (typeof Audio_ === 'undefined' || !Audio_) return;
-          if (kind === 'file' && MSX_AX_FILE[id] && typeof Audio_.fgPlaySeFile === 'function') {
+          if (kind === 'file' && MSX_AX_FILE[id]) {
             const f = MSX_AX_FILE[id];
-            Promise.resolve(Audio_.fgPlaySeFile(f.src, f.db ? { db: f.db } : undefined)).then((h) => { if (!h) return; if (gone) h.stop(0.3); else stops.push(() => h.stop(0.3)); }).catch(() => {});
-          } else if (kind === 'swell' && typeof Audio_.nvSynthOut === 'function') {
-            Promise.resolve(Audio_.nvSynthOut('se')).then((o) => { if (!o || !o.ctx || !o.out || gone) return; stops.push(msxAxSwell(o.ctx, o.out, kdMs / 1000)); }).catch(() => {});
+            SuccessSound.seFileHandle(f.src, f.db ? { db: f.db } : undefined).then((h) => { if (!h) return; if (gone) h.stop(0.3); else stops.push(() => h.stop(0.3)); }).catch(() => {});
+          } else if (kind === 'swell') {
+            SuccessSound.synthOut().then((o) => { if (!o || !o.ctx || !o.out || gone) return; stops.push(msxAxSwell(o.ctx, o.out, kdMs / 1000)); }).catch(() => {});
           }
         } catch (_) { /* 鳴らせなくても演出は続ける */ }
       };

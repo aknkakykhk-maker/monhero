@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "id": "37bbede1e860",
-  "packs": {"beat":{"bytes":381906353,"count":279},"battle":{"bytes":432162957,"count":2250},"card":{"bytes":38085297,"count":1046},"all":{"bytes":852154607,"count":3575},"core":{"bytes":31491069,"count":25}},
+  "id": "73b73ea400d5",
+  "packs": {"beat":{"bytes":381906353,"count":279},"battle":{"bytes":432162957,"count":2250},"card":{"bytes":38085297,"count":1046},"all":{"bytes":852154607,"count":3575},"core":{"bytes":31491710,"count":25}},
   "files": {
     "audio/bgm-4u-hitasura.mp3": {"v":"f4fb42472438","size":1446380,"pack":"beat"},
     "audio/bgm-against-my-own-shadow.mp3": {"v":"b43d691d4773","size":2833344,"pack":"beat"},
@@ -3580,7 +3580,7 @@
     "images/ui/breakthrough-rainbow-star.PNG": {"v":"c0e9259703a7","size":199081,"pack":"battle"},
     "vendor/react.production.min.js": {"v":"18","size":10751,"pack":"core"},
     "vendor/react-dom.production.min.js": {"v":"18","size":131835,"pack":"core"},
-    "tailwind.css": {"v":"7d4e46f46d14","size":320585,"pack":"core"},
+    "tailwind.css": {"v":"24ae22524391","size":320585,"pack":"core"},
     "data/images/images-ally.js": {"v":"39222694be16","size":127471,"pack":"core"},
     "data/images/images-enemy.js": {"v":"fc6148828d29","size":4003,"pack":"core"},
     "data/ally-monsters.js": {"v":"6737b7dced48","size":60894,"pack":"core"},
@@ -3602,6 +3602,6 @@
     "data/assistant-masmon-techs.js": {"v":"843f84ba9d92","size":122170,"pack":"core"},
     "data/assistant-life-rel-talks.js": {"v":"cde51ded5428","size":225977,"pack":"core"},
     "data/success-sounds.js": {"v":"9692dd51493a","size":19367,"pack":"core"},
-    "game-system.compiled.js": {"v":"d36e44f52640","size":16105764,"pack":"core"}
+    "game-system.compiled.js": {"v":"cfb7e5f714e7","size":16106405,"pack":"core"}
   }
 }

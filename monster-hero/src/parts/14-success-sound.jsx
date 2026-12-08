@@ -143,7 +143,13 @@ const SuccessSound = (() => {
 
   // 録音の効果音ファイルを表の画面の音で鳴らす(モンサクのバトルの一新 56-monsuc-btfx.jsx・r1205-056)。音量・消音は Audio_ 側がそのまま効く
   const seFile = (src) => { try { if (src && typeof Audio_ !== 'undefined' && Audio_ && typeof Audio_.fgPlaySeFile === 'function') Audio_.fgPlaySeFile(src); } catch (_) { return; } }; // 鳴らせなくても続ける
-  return { enter, leave, scene, sceneAfterOnce, bgm, keep, se, sfx, seFile, isActive: () => active };
+  // 止められる録音の効果音(止める手が要る演出 56-monsuc-aidx.jsx 用)。取り手 h は Promise で返る。鳴らせなければ null
+  const seFileHandle = (src, opts) => { try { if (src && typeof Audio_ !== 'undefined' && Audio_ && typeof Audio_.fgPlaySeFile === 'function') return Promise.resolve(Audio_.fgPlaySeFile(src, opts)); } catch (_) { return Promise.resolve(null); } return Promise.resolve(null); };
+  // 溜めの音などを自作する出口(ctx と out)。鳴らせなければ null
+  const synthOut = () => { try { if (typeof Audio_ !== 'undefined' && Audio_ && typeof Audio_.nvSynthOut === 'function') return Promise.resolve(Audio_.nvSynthOut('se')); } catch (_) { return Promise.resolve(null); } return Promise.resolve(null); };
+  // 録音の効果音を先に読んでおく。読めたら true(音が入っているとき)
+  const preloadFiles = (srcs) => { try { if (typeof Audio_ !== 'undefined' && Audio_ && typeof Audio_.preloadSE === 'function' && Audio_.isEnabled && Audio_.isEnabled()) { srcs.forEach((f) => Audio_.preloadSE(f)); return true; } } catch (_) { return false; } return false; };
+  return { enter, leave, scene, sceneAfterOnce, bgm, keep, se, sfx, seFile, seFileHandle, synthOut, preloadFiles, isActive: () => active };
 })();
 
 // モンサクの画面の内側(育成中・修行・大会・引退など)で使う入り口。sceneId が替わるたびに場面の曲と効果音を鳴らすだけで、

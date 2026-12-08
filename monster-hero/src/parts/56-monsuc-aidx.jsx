@@ -256,7 +256,7 @@ const MSX_AX_SND = Object.freeze({
 let msxAxPreloaded = false;
 const msxAxPreload = () => {
   if (msxAxPreloaded) return;
-  try { if (typeof Audio_ !== 'undefined' && Audio_ && typeof Audio_.preloadSE === 'function' && Audio_.isEnabled && Audio_.isEnabled()) { msxAxPreloaded = true; Object.values(MSX_AX_FILE).forEach((f) => Audio_.preloadSE(f.src)); } } catch (_) { /* 読めなくても鳴らすときに読む */ }
+  try { if (SuccessSound.preloadFiles(Object.values(MSX_AX_FILE).map((f) => f.src))) msxAxPreloaded = true; } catch (_) { /* 読めなくても鳴らすときに読む */ }
 };
 // 溜めの音: 低い音がぐっと上がっていく + 風のような雑音がふくらむ(sec 秒で打つ瞬間に届く)。止める関数を返す
 const msxAxSwell = (ctx, out, sec) => {
@@ -284,12 +284,11 @@ const msxAxUseSound = (key, kdMs) => {
         if (gone) return;
         try {
           if (kind === 'se') { SuccessSound.se(id); return; }
-          if (typeof Audio_ === 'undefined' || !Audio_) return;
-          if (kind === 'file' && MSX_AX_FILE[id] && typeof Audio_.fgPlaySeFile === 'function') {
+          if (kind === 'file' && MSX_AX_FILE[id]) {
             const f = MSX_AX_FILE[id];
-            Promise.resolve(Audio_.fgPlaySeFile(f.src, f.db ? { db: f.db } : undefined)).then((h) => { if (!h) return; if (gone) h.stop(0.3); else stops.push(() => h.stop(0.3)); }).catch(() => {});
-          } else if (kind === 'swell' && typeof Audio_.nvSynthOut === 'function') {
-            Promise.resolve(Audio_.nvSynthOut('se')).then((o) => { if (!o || !o.ctx || !o.out || gone) return; stops.push(msxAxSwell(o.ctx, o.out, kdMs / 1000)); }).catch(() => {});
+            SuccessSound.seFileHandle(f.src, f.db ? { db: f.db } : undefined).then((h) => { if (!h) return; if (gone) h.stop(0.3); else stops.push(() => h.stop(0.3)); }).catch(() => {});
+          } else if (kind === 'swell') {
+            SuccessSound.synthOut().then((o) => { if (!o || !o.ctx || !o.out || gone) return; stops.push(msxAxSwell(o.ctx, o.out, kdMs / 1000)); }).catch(() => {});
           }
         } catch (_) { /* 鳴らせなくても演出は続ける */ }
       };
