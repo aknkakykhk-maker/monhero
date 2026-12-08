@@ -82,6 +82,8 @@ const boot = async (browser, autoStart) => {
   await page.addInitScript(probe);
   if (AT) await page.addInitScript((at) => { const off = Date.parse(at) - Date.now(); const D = Date; const now = () => D.now() + off;
     window.Date = class extends D { constructor(...a) { if (a.length) super(...a); else super(now()); } static now() { return now(); } }; }, AT);
+  // 助手の中継(Edge Function)は名指しで止める(本物の AI を呼ばない)。下の「よそのホスト全部」でも止まるが、見張り breeder-level-table-check.js が見分けられる形にする
+  await page.route('**/functions/v1/**', (route) => route.fulfill({ status: 503, contentType: 'application/json', body: '{}' }));
   await page.route(/^https?:\/\/(?!localhost)/, (route) => route.fulfill({ status: 200, contentType: 'application/json', body: '[]' }));
   await page.goto(`http://localhost:${PORT}/monster-hero/index.html`, { waitUntil: 'domcontentloaded' });
   await page.getByRole('button', { name: 'TAP TO START' }).click({ timeout: 120000 });
