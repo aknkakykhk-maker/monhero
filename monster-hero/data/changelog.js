@@ -71,7 +71,7 @@ const CHANGELOG = [
     ],
   },
   {
-    date: "2026-12-08 21:58", seenAliases:['fix-1dolr8t','fix-1s7cail','fix-r66bmg','fix-fwdk1n'], type:'fix', group:'rhythm', title:'モンヒロビートの重さと、画面の表示を直しました', status:'new',
+    date: "2026-12-08 21:58", seenAliases:['fix-1dolr8t','fix-1s7cail','fix-r66bmg','fix-fwdk1n','fix-12gj9ah'], type:'fix', group:'rhythm', title:'モンヒロビートの重さと、画面の表示を直しました', status:'new',
     items:[
       '■曲えらびの画面',
       '小さめのスマホを横向きにしたとき、曲の一覧の行でスコアが行からはみ出さなくなりました。',
