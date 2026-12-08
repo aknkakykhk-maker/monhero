@@ -108,12 +108,13 @@ const shot = async (page, name) => { if (!SHOT_DIR) return; fs.mkdirSync(SHOT_DI
   const runOf = () => page.evaluate(() => { try { return JSON.parse(localStorage.getItem('mh_monsuc_run_v1')); } catch (e) { return null; } });
   // 画面に出ている助手(あつ)の絵の道筋
   const atsuImgs = () => page.evaluate(() => { const a = [...document.querySelectorAll('.msx img')].map((i) => i.getAttribute('src') || ''); [...document.querySelectorAll('.msx *')].forEach((el) => { const b = el.style && el.style.backgroundImage; if (b && b !== 'none') a.push(b); }); return a.filter((s) => /assistant\/.*atsu/.test(s)); });
-  // 場面を送って、あつの絵が出るまで進める(生まれる場面・始まりの場面・説明)
+  // 場面を送って、あつの絵が出るまで進める(生まれる場面・始まりの場面・説明)。
+  //   育成の初めにふつうの出来事(大道芸人など・地の文と選択肢だけで助手の絵が出ない)が運で出ることがあるので、送るボタンが無いときは最初の選択肢を選んで先へ進む
   const advance = async () => {
     for (let i = 0; i < 200; i++) {
       if ((await atsuImgs()).length) return true;
       await page.mouse.click(195, 700).catch(() => {});
-      await page.evaluate(() => { const bs = [...document.querySelectorAll('.msx button:not([disabled])')]; const pick = bs.find((b) => /^(?:とばす|次へ|つぎへ|OK|閉じる|決定|はい|育成を始める|進む|続ける|つづける|続きから)/.test(b.innerText.trim())); if (pick) pick.click(); });
+      await page.evaluate(() => { const bs = [...document.querySelectorAll('.msx button:not([disabled])')]; const pick = bs.find((b) => /^(?:とばす|次へ|つぎへ|OK|閉じる|決定|はい|育成を始める|進む|続ける|つづける|続きから)/.test(b.innerText.trim())); if (pick) { pick.click(); return; } const opt = document.querySelector('.msx .v-opts button.v-opt:not([disabled])'); if (opt) opt.click(); });
       await page.waitForTimeout(150);
     }
     console.log('  いまのボタン:', (await page.$$eval('.msx button', (a) => a.map((x) => x.innerText.trim().replace(/\s+/g, ' ').slice(0, 14)))).join(' | '));
@@ -173,7 +174,7 @@ const shot = async (page, name) => { if (!SHOT_DIR) return; fs.mkdirSync(SHOT_DI
     // 場面を少し進める
     await advance();
     const playImgs = await atsuImgs();
-    check('育成中: あつの絵がサンタ服', playImgs.length > 0 && playImgs.every((s) => /santa/.test(s)), playImgs.slice(0, 3).join(' '));
+    check('育成中: あつの絵がサンタ服', playImgs.length > 0 && playImgs.every((s) => /santa/.test(s)), playImgs.length ? playImgs.slice(0, 3).join(' ') : 'あつの絵が出る場面まで進めなかった');
     await shot(page, 'wear-02-start-santa');
     // ③ 家で着替えた(ふだんの服へ)ことにして読み直しても、この育成はサンタ服のまま
     await page.evaluate(() => localStorage.setItem('mh_assistant_costume_worn_v1', JSON.stringify({})));
@@ -183,7 +184,7 @@ const shot = async (page, name) => { if (!SHOT_DIR) return; fs.mkdirSync(SHOT_DI
     await clickText(/続きから|つづきから|育成の続き|続ける/); await page.waitForTimeout(800);
     await advance();
     const after = await atsuImgs();
-    check('育成中に着替えても、その育成の絵はサンタ服のまま', after.length > 0 && after.every((s) => /santa/.test(s)), after.slice(0, 3).join(' '));
+    check('育成中に着替えても、その育成の絵はサンタ服のまま', after.length > 0 && after.every((s) => /santa/.test(s)), after.length ? after.slice(0, 3).join(' ') : 'あつの絵が出る場面まで進めなかった');
     await shot(page, 'wear-03-changed-at-home');
     // ④ 服の記録が無い古い育成(切替は入)は、ふだんの服
     const old = await page.evaluate(() => { msxWearSet({ aid: 'atsu', c: '' }); const f = msxFace('atsu', 'happy'); const b = msxBody('atsu', 'happy'); msxWearSet(null); return [f, b]; });
