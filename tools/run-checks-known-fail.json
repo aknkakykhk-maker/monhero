@@ -195,24 +195,6 @@
     "NG: 検査を最後まで実行できる — locator.click: Timeout 30000ms exceeded."
    ]
   },
-  "mode/rhythm-song-detail-landscape-fit-check.js": {
-   "since": "2026-12-07",
-   "why": "main でも落ちる(--refresh-known-fail で main の結果から載せた・担当の部で直す)",
-   "lines": [
-    "NG: 小さい横568×320・字が広い: stay_with_me_short の右の欄があふれない — {\"metaErr\":\"\",\"over\":[],\"out\":false,\"overflow\":5,\"title\":\"Stay With Me ～Locked Fate～ short ver.\"}",
-    "NG: 🔄横320・字が広い: stay_with_me_short の右の欄があふれない — {\"metaErr\":\"\",\"over\":[],\"out\":false,\"overflow\":5,\"title\":\"Stay With Me ～Locked Fate～ short ver.\"}",
-    "NG: 小さい横568×320・字が広い・一言あり: stay_with_me_short の右の欄があふれない — {\"metaErr\":\"\",\"over\":[],\"out\":false,\"overflow\":5,\"title\":\"Stay With Me ～Locked Fate～ short ver.\"}",
-    "NG: 🔄横320・字が広い・一言あり: stay_with_me_short の右の欄があふれない — {\"metaErr\":\"\",\"over\":[],\"out\":false,\"overflow\":5,\"title\":\"Stay With Me ～Locked Fate～ short ver.\"}"
-   ]
-  },
-  "mode/rhythm-song-row-fit-check.js": {
-   "since": "2026-12-07",
-   "why": "main でも落ちる(--refresh-known-fail で main の結果から載せた・担当の部で直す)",
-   "lines": [
-    "NG: 小さい横568・字が広い: 曲の一覧の74行で、Lv.・スコア・版の札などが重ならず行に収まる — 18件 six_eternel_beat: 「799,166」が行の外へ出る / freedom_dive: 「799,166」が行の外へ出る / grievous_lady: 「799,166」が行の外へ出る / evans: 「799,166」が行の外へ出る / humanoid: 「799,166」が行の外へ出る / lamia: 「799,166」が行の外へ出る",
-    "NG: 🔄横320・字が広い: 曲の一覧の74行で、Lv.・スコア・版の札などが重ならず行に収まる — 18件 six_eternel_beat: 「799,166」が行の外へ出る / freedom_dive: 「799,166」が行の外へ出る / grievous_lady: 「799,166」が行の外へ出る / evans: 「799,166」が行の外へ出る / humanoid: 「799,166」が行の外へ出る / lamia: 「799,166」が行の外へ出る"
-   ]
-  },
   "mode/rhythm-song-shop-check.js": {
    "since": "2026-12-05",
    "why": "main でも落ちる(--refresh-known-fail で main の結果から載せた・担当の部で直す)",
