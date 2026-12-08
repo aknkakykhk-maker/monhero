@@ -1092,18 +1092,20 @@ function MsxPlay({ run, setRun, onPause, onQuit, callNameOf, bondLvOf, debug, on
         <div className="gr" style={{ left: '30%', bottom: 'calc(30% - 5px)', width: '22%' }}/><MsxMonArt run={run} className="mon" style={{ left: '30%', bottom: '30%', height: '30%' }} live/>
         {/* トレーニングの名前は下の丸と「◯◯をする」ボタンにあるので、場面の札は出さない(2026-11-20 r1119-033 観点8: 名前が3か所に出ていた) */}
         <div className="v-chips" style={{ right: 'auto', left: 7, alignItems: 'flex-start' }}>{typeof MsxBuffChips === 'function' ? <MsxBuffChips s={s}/> : null}</div>
-        <div className="v-come">
+        <div className="v-trov">{/* 集まった仲間の列と下の効き目の帯を1つの柱に: 列は帯の上の残りだけを使い、人数と高さで札の形を変える(r1208 社長「集まったモンスターがはみ出してる」) */}
+        <div className="v-come"><div className={`v-cmi n${Math.min(8, members.length + (card && card.aid ? 1 : 0))}`}>
           {members.map((i) => { const m = s.team[i]; const dsc = typeof SUC.dscOf === 'function' ? SUC.dscOf(s) : null; const isD = !!(dsc && (dsc.i === i || (dsc.d2 && dsc.d2.i === i))); const tag = s.bond[i] >= tagAt || (dsc && dsc.i === i && dsc.tag); const eff = SUC.memberEffect(m, stat, SUC.loyalOf(s)) + (isD ? dsc.add : 0); return ( // あつの弟子: 上がる量に弟子Lvの分・相棒はタッグ(r1205-018)
             <MsxCmTap key={i} m={m} className={`v-cm${tag ? ' tag' : ''}${isD ? ' msx-dsc' : ''}`} attrs={{ 'data-msx-cm': i }}><MsxPf m={m} bond={s.bond[i]} tagAt={999}/>
-              <div className="tx"><div className="r1"><b>{msxMemberName(m)}</b>{isD && typeof MsxDscBadge === 'function' ? <MsxDscBadge s={s} i={i}/> : null}</div><div className="afl"><small>{tag ? `🤝 タッグ +${m.tag}%` : `上がる量 +${Math.round(eff)}%`}</small>親密度<i><b style={{ width: `${s.bond[i]}%` }}/></i>{s.bond[i]}</div></div></MsxCmTap>); })}
-          {card && card.aid ? <div className={`v-cm${s.aidBond >= tagAt ? ' tag' : ''}`}><MsxPf aid={s.aid} bond={s.aidBond} tagAt={999}/><div className="tx"><div className="r1"><b>{msxAidName(s.aid)}</b></div><div className="afl"><small>{s.aidBond >= tagAt ? '🤝 タッグ' : '助手'}</small>親密度<i><b style={{ width: `${s.aidBond}%` }}/></i>{s.aidBond}</div></div></div> : null}
-        </div>
+              <div className="tx"><div className="r1"><b>{msxMemberName(m)}</b>{isD && typeof MsxDscBadge === 'function' ? <MsxDscBadge s={s} i={i}/> : null}</div><div className="afl"><small>{tag ? <>🤝<span className="w"> タッグ</span> +{m.tag}%</> : <><span className="w">上がる量 </span>+{Math.round(eff)}%</>}</small><span className="bd">親密度<i><b style={{ width: `${s.bond[i]}%` }}/></i>{s.bond[i]}</span></div></div></MsxCmTap>); })}
+          {card && card.aid ? <div className={`v-cm${s.aidBond >= tagAt ? ' tag' : ''}`}><MsxPf aid={s.aid} bond={s.aidBond} tagAt={999}/><div className="tx"><div className="r1"><b>{msxAidName(s.aid)}</b></div><div className="afl"><small>{s.aidBond >= tagAt ? '🤝 タッグ' : '助手'}</small><span className="bd">親密度<i><b style={{ width: `${s.aidBond}%` }}/></i>{s.aidBond}</span></div></div></div> : null}
+        </div></div>
         {card && <div className={`v-fx${tags.length ? '' : ' plain'}`}>
           {/* 計算の途中(基本▶編成▶タッグ)は見せず、「上がる量が何倍か」と内訳を1行で(2026-11-20 r1119-033 育-22・育-105) */}
           <div className="t">{tags.length ? <span className="big">🤝 友情タッグ ×{tags.length}</span> : <span>タッグなし</span>}<span data-msx-train-mult>上がる量 <b className="mx">×{card.mult}</b></span></div>
           {/* Lv は下の丸に出ているので、ここは次の Lv までだけ(観点8) */}
           {trainLv ? <div className="v-lvx"><b>{trainLv >= 5 ? 'トレーニングLv が 1番上' : card.next ? `あと${card.next}回で Lv.${trainLv + 1}` : ''}</b><i><u style={{ width: `${card.next ? Math.max(0, 100 - card.next * 20) : 100}%` }}/></i></div> : null}
         </div>}
+        </div>
       </div>
       <MsxStRow who={s} stats={s.stats} ups={pv ? pv.gain : null} main={stat} preview/>
       <div className="v-trs" data-msx-train-swipe-row data-msx-train-scrub {...scrubOn}>

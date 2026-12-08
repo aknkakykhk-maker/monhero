@@ -62,6 +62,7 @@ const makeRun = async (kind) => {
   }
   // 能力の上限アップ(r1115-103): 999 を超えた能力の子(4桁の数がはみ出さないか・ゲージの紫の帯)
   if (kind === 'over') s = { ...s, cap: { life: 1500, pow: 999, wise: 1800, hit: 3200, eva: 1200, tough: 999 }, stats: { ...s.stats, hit: 3123, wise: 1789, life: 1234, eva: 1001 } };
+  if (kind === 'crowd' && !SUC.__crowd) { const orig = SUC.peek; msxSuc = { ...msxSuc, SUC: { ...SUC, __crowd: 1, peek: (st) => { const v = orig(st); Object.values(v.cards || {}).forEach((c) => { if (c.stat) { c.members = st.team.map((m, i) => i); c.aid = true; } }); return v; } } }; } // 仲間が最大人数(編成全員+助手)集まった札の並び(r1208 社長「集まったモンスターがはみ出してる」)。芯は凍っているので写しを置く。見た目を撮るだけ
   if (kind === 'yosu') s = { ...s, yosu: { sabori: { visits: 0 } } };
   if (kind === 'buff') s = { ...s, hirameki: true, ev: { ...s.ev, buff: [{ k: 'yaruki', left: 2 }, { k: 'neboke', left: 1 }] } }; // ひとときの状態の札(r1119-029): 良い=緑・悪い=赤・💡コツをつかんだ
   if (kind === 'ama14') s = { ...s, ama: 14, fear: 10 }; // 甘え度が少し多い所からほめる: 差が5になって育成方針が「甘い」に変わる(r1115-059)
@@ -85,7 +86,8 @@ const makeRun = async (kind) => {
   const onlySizes = (process.env.SHOT_SIZES || '').split(',').map((x) => x.trim()).filter(Boolean);
   // s568 = 小さい横 568×320(見た目の点検 visual-shoot.js --monsuc-deep が名指しするときだけ撮る。r1119-014 PR3 の続き)
   // pc = PC 1280×800(名指ししたときだけ。モンサクは縦と PC を見る r1119-026)
-  const sizes = onlySizes.length ? [...sizesAll, [568, 320, 's568'], [1280, 800, 'pc']].filter(([, , tag]) => onlySizes.includes(tag || 'base')) : sizesAll;
+  // a360 = Android 縦 360×800(名指ししたときだけ。テストの人の端末 r1208)
+  const sizes = onlySizes.length ? [...sizesAll, [568, 320, 's568'], [1280, 800, 'pc'], [360, 800, 'a360']].filter(([, , tag]) => onlySizes.includes(tag || 'base')) : sizesAll;
   // [名前, 作る育成, 開いたあとの操作]
   // H0・H1 はモンサクのホーム(育成なし・途中の育成あり。2026-11-14 作り直し)
   const SHOTS_ALL = [
@@ -103,7 +105,7 @@ const makeRun = async (kind) => {
     ['S5', null, ['new', 'next', 'next', 'next', 'next', 'next']], ['S6', null, ['new', 'next', 'next', 'next', 'next', 'next', 'next']],
     ['BI', null, ['new', 'next', 'next', 'next', 'next', 'next', 'next', 'begin']], // 円盤石から生まれる演出の途中(右下のスキップ・2026-11-20)
     ['IN', null, ['new', 'next', 'next', 'next', 'next', 'next', 'next', 'begin', 'birthSkip']], ['IN2', null, ['new', 'next', 'next', 'next', 'next', 'next', 'next', 'begin', 'birthSkip', 'introNext', 'introNext']], // 育成の始まりの場面(2026-11-14)
-    ['M1', 'mid', ['cont']], ['M1P', 'mid', ['cont', 'partyopen']], ['M2', 'yosu', ['cont']], ['M3', 'mid', ['cont', 'bag']], ['M3A', 'bagall', ['cont', 'bag']], ['T1', 'mid', ['cont', 'train']], ['T2', 'mid', ['cont', 'train', 'swipe']], ['T3', 'mid', ['cont', 'train', 'scrub']], ['T4', 'mid', ['cont', 'train', 'scrubup']], ['T5', 'mid', ['cont', 'train', 'cmtap']], ['Q0', 'mid', ['ki']], ['Q1', 'mid', ['ki', 'kitap']], ['R1', 'mid', ['cont', 'rest']],
+    ['M1', 'mid', ['cont']], ['M1P', 'mid', ['cont', 'partyopen']], ['M2', 'yosu', ['cont']], ['M3', 'mid', ['cont', 'bag']], ['M3A', 'bagall', ['cont', 'bag']], ['T1', 'mid', ['cont', 'train']], ['T1X', 'crowd', ['cont', 'train']], ['T2', 'mid', ['cont', 'train', 'swipe']], ['T3', 'mid', ['cont', 'train', 'scrub']], ['T4', 'mid', ['cont', 'train', 'scrubup']], ['T5', 'mid', ['cont', 'train', 'cmtap']], ['Q0', 'mid', ['ki']], ['Q1', 'mid', ['ki', 'kitap']], ['R1', 'mid', ['cont', 'rest']],
     ['M1A', 'mid', ['cont', 'apt']], ['K3A', 'mid', ['cont', 'apt', 'train', 'go', 'next']], // 能力の列を押して素質の表示に(2026-11-14)
     ['K1', 'mid', ['cont', 'train', 'go']], ['K3', 'mid', ['cont', 'train', 'go', 'next']], ['K5', 'mid', ['cont', 'train', 'go', 'next', 'praise']],
     ['I1', 'mid', ['cont', 'issa']], ['I1V', 'mid', ['vidforce:alpha', 'vidrate:0.35', 'cont', 'issa', 'wait:2600', 'wait:4200', 'wait:3000']], ['I1B', 'mid', ['vidforce:bg', 'vidrate:0.35', 'cont', 'issa', 'wait:2600', 'wait:4200', 'wait:3000']], ['I1VR', 'mid', ['vidforce:alpha', 'cont', 'mark', 'issa', 'wait:5000']], ['I1BR', 'mid', ['vidforce:bg', 'cont', 'mark', 'issa', 'wait:5000']], ['P1', 'mid', ['cont', 'stats']], ['P2', 'mid', ['cont', 'stats', 'ptsup:wise', 'ptsup:pow']], ['P3', 'mid', ['cont', 'stats', 'ptsauto']], ['M1D', 'mid', ['cont', 'detail']], ['M1DT', 'mid', ['cont', 'detail', 'cell:3-1', 'wait:700']], ['M1DE', 'mid', ['cont', 'detail', 'cell:3-1', 'scrollend']], // 升を押すと、下の技の説明まで送る(M1D 2026-11-20) ['M1F', 'mid', ['cont', 'detail', 'tab:feat']],
@@ -121,7 +123,7 @@ const makeRun = async (kind) => {
   const only = (process.env.SHOT_ONLY || '').split(',').map((x) => x.trim()).filter(Boolean);
   // 名指ししたときだけ撮る場面(全サイズで回すと success-layout-check が 600秒を超えるため。2026-11-14)
   //   M3A = 持ち物に育成中の物を全部並べた所 / S4L = 持ちこみで升目を押した所。名前の折れは S4・M3 で全サイズ見張っている
-  const OPT_IN = ['S0D', 'M3A', 'S4L', 'S4E', 'BF2', 'SQE', 'SQT', 'SQV', 'UK3', 'UK3N', 'TV3', 'TV3P4b']; // UK3・UK3N … 「受け継ぐもの」β3 の試しの第3話(r1119-005)・TV3・TV3P4b … 今の第3話「技を覚えた!」(まとめの札・弾ける拍で親密度の行に重ならないか)
+  const OPT_IN = ['T1X', 'S0D', 'M3A', 'S4L', 'S4E', 'BF2', 'SQE', 'SQT', 'SQV', 'UK3', 'UK3N', 'TV3', 'TV3P4b']; // UK3・UK3N … 「受け継ぐもの」β3 の試しの第3話(r1119-005)・TV3・TV3P4b … 今の第3話「技を覚えた!」(まとめの札・弾ける拍で親密度の行に重ならないか)
   const SHOTS = only.length ? SHOTS_ALL.filter(([n]) => only.includes(n)) : SHOTS_ALL.filter(([n]) => !OPT_IN.includes(n));
   try {
     const page0 = await browser.newPage({ viewport: { width: 390, height: 844 } });

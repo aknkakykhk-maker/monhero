@@ -1184,7 +1184,7 @@ function AlfFriendHouseView({ friend, onClose }) {
       <button type="button" className="min-h-[36px] shrink-0 whitespace-nowrap px-1 text-[13px] font-black text-slate-100" aria-label="戻る" data-alf-visit-close onClick={onClose}>← 戻る</button>
       {/* 右上は「仲良し度 +10」などの知らせ(44-growth-fx の .mh-gfx-chips)が出る所なので、題は左に寄せて右を空ける */}
       <div className="min-w-0" style={{ maxWidth: land ? '100%' : '48%' }}>
-        <p className="mhl-en whitespace-nowrap">VISIT · FRIEND HOUSE</p>
+        {land ? null : <p className="mhl-en whitespace-nowrap">VISIT · FRIEND HOUSE</p>}{/* 横の右の列は縦が足りないので、情報の無い英字の飾りを出さない(2026-12-08 横 667×375 で下の札がはみ出していた) */}
         <p className="truncate text-[17px] font-black text-amber-100" data-alf-visit-title>🏘 ［プレイヤー］{friend.name}さんの家</p>
         <p className="text-[10px] font-bold text-slate-200"><span className="whitespace-nowrap">📷 {alfAgoText(friend.at)} の様子</span>・<span className="whitespace-nowrap">{friend.name}さんが最後に開いたとき</span></p>
         {now && now.online && <p className={`mt-0.5 inline-block max-w-full truncate rounded-full px-2 py-0.5 text-[10.5px] font-black ${now.auto ? 'bg-amber-950/80 text-amber-200' : 'bg-emerald-950/70 text-emerald-200'}`} data-alf-visit-now>いま {land ? (now.long || now.text) : now.text}</p>}
