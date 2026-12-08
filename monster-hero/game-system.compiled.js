@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 7df03a3138364bf2
+// source-sha256: e5a9fb6c31e2a3c4
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -193371,6 +193371,7 @@ const xmasNovelSegments = s => {
 };
 const xmasNovelBadBreak = (s, b, segAt) => {
   if (segAt && segAt.size && !segAt.has(b)) return true;
+  if (/^[ぁぃぅぇぉっゃゅょゎァィゥェォッャュョヮヵヶー]/.test(s.slice(b))) return true;
   if (xmasNovelIsKana(s, b - 1) && xmasNovelIsKana(s, b) && !xmasNovelGramBreak(s, b)) return true;
   const w = segAt && segAt.get(b);
   return /[一-龯々ァ-ヶー」』）)A-Za-z0-9０-９]$/.test(s.slice(0, b)) && !!w && /^(?:の|は|が|を|に|へ|と|で|も|や|から|まで|より)$/.test(w);
@@ -193436,8 +193437,9 @@ const xmasNovelWrapPlan = (text, max = XMAS_NOVEL_KEEP_MAX) => {
       if (len(lo, hi) <= max || /^\s+$/.test(s.slice(lo, hi))) continue;
       let start = lo,
         lastOk = -1,
-        lastGood = -1;
-      const pick = () => lastGood > start ? lastGood : lastOk;
+        lastGood = -1,
+        lastPunct = -1;
+      const pick = () => inSpanOk && lastPunct > start ? lastPunct : lastGood > start ? lastGood : lastOk;
       for (let q = lo + 1; q < hi; q++) {
         if (len(start, q) > max) {
           const c = pick();
@@ -193449,6 +193451,7 @@ const xmasNovelWrapPlan = (text, max = XMAS_NOVEL_KEEP_MAX) => {
         if (okAt(q, inSpanOk)) {
           lastOk = q;
           if (/[、。！？!?」』）)]$/.test(s.slice(0, q)) || xmasNovelGramBreak(s, q)) lastGood = q;
+          if (/[、。！？!?]$/.test(s.slice(0, q))) lastPunct = q;
         }
       }
       if (len(start, hi) > max) {
@@ -285739,7 +285742,7 @@ const monsucLendClaim = async () => {
   };
 };
 const MSX_MANUAL_DIST = ['零', '近', '中', '遠'];
-const MSA_TN_CSS = `.msa-tn{display:block;white-space:normal;word-break:keep-all;overflow-wrap:normal;line-height:1.15;min-width:0}.msa-tn-s{white-space:nowrap}.msa-tn-brk .msa-tn-s{white-space:normal;overflow-wrap:anywhere}`;
+const MSA_TN_CSS = `.msa-tn{display:block;white-space:normal;word-break:keep-all;overflow-wrap:normal;line-height:1.15;min-width:0}.msa-tn-s{white-space:nowrap}.msa-tn-brk .msa-tn-s{white-space:normal;overflow-wrap:anywhere}.msa-tn-tight>.msa-tn-s:first-child{font-size:.78em}`;
 const MSX_MANUAL_CSS = `
 .msxm{background:#1e1a36;border:1px solid #f472b6aa;border-radius:14px;padding:6px 8px;margin-top:4px;color:#fff;font-weight:700}
 .msxm-top{display:flex;align-items:center;gap:8px;font-size:12px;color:#f9a8d4}
@@ -285834,13 +285837,18 @@ const msaFitTechNames = () => {
     }
     document.querySelectorAll('[data-msa-tn]').forEach(el => {
       el.style.fontSize = '';
-      el.classList.remove('msa-tn-brk');
+      el.style.letterSpacing = '';
+      el.classList.remove('msa-tn-brk', 'msa-tn-tight');
       const one = !!(el.closest && el.closest('.msa-dc:not(.a)'));
       let fs = parseFloat(getComputedStyle(el).fontSize) || 12,
         n = 0;
       while (el.scrollWidth > el.clientWidth + 0.5 && fs > (one ? 8.5 : 10) && n++ < 16) {
         fs -= 0.5;
         el.style.fontSize = `${fs}px`;
+      }
+      if (one && el.scrollWidth > el.clientWidth + 0.5) {
+        el.classList.add('msa-tn-tight');
+        for (let ls = 0.02; el.scrollWidth > el.clientWidth + 0.5 && ls <= 0.121; ls += 0.02) el.style.letterSpacing = `-${ls.toFixed(2)}em`;
       }
       if (!one && el.scrollWidth > el.clientWidth + 0.5) el.classList.add('msa-tn-brk');
     });
@@ -300145,7 +300153,7 @@ const CARD_AI_FACES = Object.freeze({
     oshi: {
       lead: 'mocchi',
       style: 'normal',
-      name: '剣士モッチーの1番乗り'
+      name: '剣士モッチーの一番乗り'
     },
     suki: {
       lead: 'joker',
@@ -305266,6 +305274,54 @@ const CardTurnLogSheet = ({
   }, "閉じる")));
 };
 const CARD_KEEP_WORDS = /(「[^「」\s]{1,8}」|ひととおり[だ。]*|[^\s、。「」『』（）()]{2,3}[！？!?…‥〜～♡♪]+[wｗ笑]*[。、]*|[^\s、。「」『』（）()]{2}[wｗ]+(?![A-Za-zＡ-Ｚａ-ｚ]))/;
+const CARD_WRAP_CHUNK = 8;
+const cardWrapLetters = t => (t.match(/[ぁ-ゖァ-ヶ一-龯ーA-Za-z0-9０-９]/g) || []).length;
+const cardWrapChunks = t => {
+  const pts = jaWrapPoints(t);
+  if (typeof pts !== 'string') return null;
+  const out = [];
+  let split = false;
+  for (const c of pts.split('\u200B')) {
+    const arr = [...c];
+    if (arr.length <= CARD_WRAP_CHUNK || /[\s「」『』（）()]/.test(c)) {
+      out.push(c);
+      continue;
+    }
+    let best = -1,
+      bestScore = -Infinity;
+    for (let i = 1; i < arr.length; i++) {
+      const a = arr[i - 1],
+        b = arr[i];
+      const wordHead = /[ぁ-ゖ]/.test(a) && /[一-龯ァ-ヶ]/.test(b);
+      const afterKanji = /[一-龯々]/.test(a) && /[ぁ-ゖ]/.test(b) && !/[ぁぃぅぇぉっゃゅょゎ]/.test(b);
+      if (!wordHead && !afterKanji) continue;
+      if (cardWrapLetters(arr.slice(0, i).join('')) < 3 || cardWrapLetters(arr.slice(i).join('')) < 3) continue;
+      const score = (wordHead ? 100 : 0) - Math.abs(i - arr.length / 2);
+      if (score > bestScore) {
+        bestScore = score;
+        best = i;
+      }
+    }
+    if (best < 0) out.push(c);else {
+      out.push(arr.slice(0, best).join(''), arr.slice(best).join(''));
+      split = true;
+    }
+  }
+  return split ? out : null;
+};
+const cardJaWrapText = t => {
+  const chunks = typeof t === 'string' && !JA_WRAP_NAME_KEEP.test(t) ? cardWrapChunks(t) : null;
+  if (!chunks) return jaWrap(t);
+  return chunks.map((seg, i) => React.createElement(React.Fragment, {
+    key: i
+  }, i > 0 && !/^\s/.test(seg) && React.createElement("wbr", null), jaWrapPieces(seg).map(([x, kp], k) => kp ? React.createElement("span", {
+    key: k,
+    "data-ja-keep": true,
+    style: {
+      whiteSpace: 'nowrap'
+    }
+  }, x) : x)));
+};
 const cardJaWrap = text => String(text ?? '').split(CARD_KEEP_WORDS).map((t, i) => i % 2 === 1 ? React.createElement("span", {
   key: i,
   "data-ja-keep": true,
@@ -305274,7 +305330,7 @@ const cardJaWrap = text => String(text ?? '').split(CARD_KEEP_WORDS).map((t, i) 
   }
 }, t) : React.createElement(React.Fragment, {
   key: i
-}, jaWrap(t)));
+}, cardJaWrapText(t)));
 const CardMonName = ({
   name,
   w,
