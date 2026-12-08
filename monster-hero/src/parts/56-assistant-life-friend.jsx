@@ -1672,7 +1672,8 @@ const assistantLifeFriendDecorateRooms = (rooms) => {
   }
   return rooms;
 };
-// HOME: 施設「ライフ」のボタンの左上に「🏘 n」(ボタンの角の外側に半分出す。右上は助手の顔バッジの場所・2026-11-17 ホーム一新)。
+// HOME: 施設「ライフ」のボタンの左上に「🏘 n」(ボタンの角の外側に半分出す。右上は助手の顔バッジの場所・2026-11-17 ホーム一新。
+//   顔の点に重なるときは絵の右上・左上へ逃がす・2026-12-08)。
 //   新しい置き手紙・来ている助手が増えたら、ボタンのすぐ上に1行の帯を3秒(HOME だけ。演奏中・バトル中などには出さない。
 //   画面の上に出すと助手の吹き出しの名前に重なった・2026-11-08 ミハリ)
 function AssistantLifeFriendHomeBadge({ rect, dockTop }) {
@@ -1697,9 +1698,35 @@ function AssistantLifeFriendHomeBadge({ rect, dockTop }) {
   }, [n]);
   // 来ている最中の印(迎えるまで出す・56-assistant-life-friend-bond の印が真のときだけ)
   const here = typeof albEnabled === 'function' && albEnabled() && s.loaded && s.mode && s.mode !== 'off' ? (s.st.came || []).find(c => c && !c.seen) : null;
+  // 印の置き場所: 2026-11-17 はボタンの左上(右上は顔バッジ)。いまは顔の点を絵の左右の空いたほうへ出すので(56-assistant-life-house.jsx)、
+  //   左上だと顔の点・となりのボタンに重なることがあった(2026-12-08 夜の全検査)。ボタンの左上 → 絵の右上・左上(上へ出す量 8・4・0px)の順に、
+  //   顔の点・ほかのボタン・画面の端に重ならない所を測って選ぶ(顔の点は 0.7秒ごとに測り直すので、こちらも合わせて測り直す)
+  const badgeRef = React.useRef(null);
+  const [badgeAt, setBadgeAt] = React.useState(null);
+  React.useLayoutEffect(() => {
+    if (!(n > 0) || !rect || typeof document === 'undefined') return undefined;
+    const place = () => {
+      const el = badgeRef.current; if (!el) return;
+      const bw = el.offsetWidth || 30, bh = el.offsetHeight || 16, W = window.innerWidth, H = window.innerHeight, pic = rect.p;
+      const cands = [{ left: rect.x - 6, top: rect.y - 8 }];
+      // 上の段の札との間は 6px ほどしかないので、角から上へ出す量は 8 → 4 → 0px の順に試す
+      if (pic) for (const dy of [8, 4, 0]) cands.push({ left: pic.right - bw + 6, top: pic.top - dy }, { left: pic.left - 6, top: pic.top - dy });
+      const lifeBtn = document.querySelector('[data-home-fac="life"]');
+      const obs = [...document.querySelectorAll('[data-assistant-life-home-faces], [data-home-fac]:not([data-home-fac="life"]), [data-home-monhero-success], .mh-home-dock-card, .mh-home-side-btn, .mh-home-event-banner, .mh-home-tour-banner')]
+        .filter(o => o.offsetParent !== null || o.getAttribute('data-assistant-life-home-faces') != null).filter(o => !(lifeBtn && (o.contains(lifeBtn) || lifeBtn.contains(o)))).map(o => o.getBoundingClientRect()).filter(r => r.width > 0);
+      const hit = (a, b) => Math.min(a.right, b.right) - Math.max(a.left, b.left) > 1 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 1;
+      const ok = (c) => { const r = { left: c.left, top: c.top, right: c.left + bw, bottom: c.top + bh }; return r.left >= 0 && r.top >= 0 && r.right <= W && r.bottom <= H && !obs.some(o => hit(r, o)); };
+      const c = cands.find(ok) || cands[0];
+      const next = { left: Math.max(2, Math.min(W - bw - 2, c.left)), top: Math.max(2, c.top) };
+      setBadgeAt(prev => (prev && prev.left === next.left && prev.top === next.top ? prev : next));
+    };
+    place();
+    const id = setInterval(place, 700);
+    return () => clearInterval(id);
+  }, [n > 0, rect && rect.x, rect && rect.y, rect && rect.p && rect.p.left, rect && rect.p && rect.p.top]);
   if (!n && !toast && !here) return null;
   return (<>
-    {n > 0 && rect && <span className="pointer-events-none fixed rounded-full border border-white/70 bg-sky-300 px-1 text-[9.5px] font-black leading-[15px] text-slate-950 shadow" data-alf-badge style={{ zIndex: 41, left: Math.max(2, rect.x - 6), top: rect.y - 8 }}>🏘 {n}</span>}
+    {n > 0 && rect && <span ref={badgeRef} className="pointer-events-none fixed rounded-full border border-white/70 bg-sky-300 px-1 text-[9.5px] font-black leading-[15px] text-slate-950 shadow" data-alf-badge style={{ zIndex: 41, left: badgeAt ? badgeAt.left : Math.max(2, rect.x - 6), top: badgeAt ? badgeAt.top : rect.y - 8 }}>🏘 {n}</span>}
     {toast && rect && <div className="pointer-events-none fixed whitespace-nowrap rounded-full border border-sky-200/60 bg-slate-950/90 px-2.5 text-[11px] font-black leading-[20px] text-sky-50 shadow-lg" data-alf-toast
       style={{ zIndex: 60, top: Math.max(4, topBase - 28), ...(rect.right ? { right: Math.max(4, (typeof window !== 'undefined' ? window.innerWidth : 390) - rect.x - rect.w) } : { left: Math.max(4, rect.x) }) }}>{toast}</div>}
     {!toast && here && rect && <div className="pointer-events-none fixed whitespace-nowrap rounded-full border border-amber-300/80 bg-amber-100 px-2.5 text-[11px] font-black leading-[20px] text-amber-950 shadow-lg" data-alb-here

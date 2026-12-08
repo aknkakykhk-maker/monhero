@@ -121,8 +121,7 @@ const seed = () => {
     check('周回が進んでもBGM設定は開いたまま', await opened());
 
     await page.evaluate(() => { const p=document.querySelector('[data-auto-bgm-picker]');
-      // 閉じるボタンは右上の「×」から、窓の下の「閉じる」へ替わった。どちらでも押す
-      const x=p&&[...p.querySelectorAll('button')].find(b=>/^(×|閉じる)$/.test((b.innerText||'').trim())); x?.click(); });
+      const x=p&&[...p.querySelectorAll('button')].find(b=>(b.innerText||'').trim()==='×'); x?.click(); });
     await page.waitForFunction(() => !document.querySelector('[data-auto-bgm-picker]'), null, { timeout: 8000 }).catch(() => {});
     check('BGM設定を閉じられる', !(await opened()));
     const closed = await progress();

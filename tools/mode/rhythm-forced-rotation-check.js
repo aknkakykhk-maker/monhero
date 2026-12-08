@@ -246,11 +246,8 @@ const VIEW={width:390,height:844};
       return {screenX:screen.clientX,screenY:screen.clientY,
         localX:x,localY:y,rect:{left:rect.left,top:rect.top,width:rect.width,height:rect.height}};
     },subLane);
-    // 「動く物を1枚の板へ描く」(RHYTHM_STAGE_CANVAS・2026-12-06 から全員に既定で入)のあいだは、光を部品(data-pressed)へ書かず板へ描く。
-    // 板の描き手が読むのと同じ「光らせたい」印(_mhGlowWantPressed)を見る(2026-12-08 ここが空のままで3件落ちていた)
-    const pressedSubLanes=()=>page.evaluate(()=>{const stage=typeof RHYTHM_STAGE_CANVAS!=='undefined'&&RHYTHM_STAGE_CANVAS.on;
-      return [...document.querySelectorAll('[data-rhythm-sublane-feedback]')]
-        .map((el,i)=>(el.dataset.pressed==='true'||(stage&&el._mhGlowWantPressed===true))?i:-1).filter(i=>i>=0);});
+    const pressedSubLanes=()=>page.evaluate(()=>[...document.querySelectorAll('[data-rhythm-sublane-feedback]')]
+      .map((el,i)=>el.dataset.pressed==='true'?i:-1).filter(i=>i>=0));
     const tapAt=async(x,y)=>{
       await page.mouse.move(x,y);
       await page.mouse.down();

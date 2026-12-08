@@ -152,9 +152,6 @@ const check = (name, ok, detail = '') => { results.push({ name, ok }); console.l
   await page.evaluate(() => {
     window.__leaked = [];
     window.addEventListener('click', (e) => {
-      // 起動の画面(main.mh-boot-screen)は、指を触れてから演出(約0.8秒)のあとで閉じる(2026-12-05 起動の画面を一新)。
-      // 指を離したときの click が起動の画面の中(「TAP TO START」自身)に届くのは、トップ画面へ漏れたのではないので数えない
-      if (e.target && e.target.closest && e.target.closest('main.mh-boot-screen')) return;
       const btn = e.target && e.target.closest && e.target.closest('button');
       window.__leaked.push(btn ? (btn.innerText || '').replace(/\s+/g, ' ').slice(0, 20) : '(ボタン以外)');
     });
@@ -219,22 +216,13 @@ const check = (name, ok, detail = '') => { results.push({ name, ok }); console.l
     const halloweenNow = await page.evaluate(() => {
       try { return Date.now() >= Date.parse(HALLOWEEN_NIGHT_START_AT) && Date.now() < Date.parse(HALLOWEEN_NIGHT_END_AT); } catch (e) { return false; }
     });
-    // クリスマスイベントの期間(11/28 10:00〜12/31 3:59・台帳 r1126-023 追記1)も、デフォルトのままの人の HOME の曲は「Dear Santa」になる。
-    // 期間かどうかと曲は、ゲームの決まり(xmasEventBgmOpenAt・XMAS_HOME_BGM_TRACK)から引く(ファイル名を書き写さない)
-    const xmasHomeSrc = await page.evaluate(() => {
-      try {
-        if (!xmasEventBgmOpenAt(Date.now())) return null;
-        const t = BGM_TRACKS.find((x) => x.id === XMAS_HOME_BGM_TRACK);
-        return t ? String(t.src || '').split('/').pop().split('?')[0] : null;
-      } catch (e) { return null; }
-    });
     let homeOk = false;
     for (let i = 0; i < 20; i++) {
       await page.waitForTimeout(500);
-      if ((await playing()).some(s => s === homeSrc || (halloweenNow && /crazy-party-night-full/.test(s)) || (xmasHomeSrc && s === xmasHomeSrc))) { homeOk = true; break; }
+      if ((await playing()).some(s => s === homeSrc || (halloweenNow && /crazy-party-night-full/.test(s)))) { homeOk = true; break; }
     }
     check('トップ画面へ進むとHOMEのBGMへ切り替わる', homeOk,
-      `既定は ${homeSrc}${xmasHomeSrc ? `(クリスマスの期間は ${xmasHomeSrc})` : ''} / いま ${(await playing()).join(',') || '(無音)'}`);
+      `既定は ${homeSrc} / いま ${(await playing()).join(',') || '(無音)'}`);
   } else {
     check('トップ画面へ進むボタンがある', false, 'button[aria-label="トップ画面へ進む"] が押せません');
   }
