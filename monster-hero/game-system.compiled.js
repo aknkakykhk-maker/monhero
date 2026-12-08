@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 0e47315c2fbac2c6
+// source-sha256: e08d5f6de6c2a086
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -13391,6 +13391,33 @@ const SuccessSound = (() => {
       return;
     }
   };
+  const seFileHandle = (src, opts) => {
+    try {
+      if (src && typeof Audio_ !== 'undefined' && Audio_ && typeof Audio_.fgPlaySeFile === 'function') return Promise.resolve(Audio_.fgPlaySeFile(src, opts));
+    } catch (_) {
+      return Promise.resolve(null);
+    }
+    return Promise.resolve(null);
+  };
+  const synthOut = () => {
+    try {
+      if (typeof Audio_ !== 'undefined' && Audio_ && typeof Audio_.nvSynthOut === 'function') return Promise.resolve(Audio_.nvSynthOut('se'));
+    } catch (_) {
+      return Promise.resolve(null);
+    }
+    return Promise.resolve(null);
+  };
+  const preloadFiles = srcs => {
+    try {
+      if (typeof Audio_ !== 'undefined' && Audio_ && typeof Audio_.preloadSE === 'function' && Audio_.isEnabled && Audio_.isEnabled()) {
+        srcs.forEach(f => Audio_.preloadSE(f));
+        return true;
+      }
+    } catch (_) {
+      return false;
+    }
+    return false;
+  };
   return {
     enter,
     leave,
@@ -13401,6 +13428,9 @@ const SuccessSound = (() => {
     se,
     sfx,
     seFile,
+    seFileHandle,
+    synthOut,
+    preloadFiles,
     isActive: () => active
   };
 })();
@@ -256916,10 +256946,7 @@ let msxAxPreloaded = false;
 const msxAxPreload = () => {
   if (msxAxPreloaded) return;
   try {
-    if (typeof Audio_ !== 'undefined' && Audio_ && typeof Audio_.preloadSE === 'function' && Audio_.isEnabled && Audio_.isEnabled()) {
-      msxAxPreloaded = true;
-      Object.values(MSX_AX_FILE).forEach(f => Audio_.preloadSE(f.src));
-    }
+    if (SuccessSound.preloadFiles(Object.values(MSX_AX_FILE).map(f => f.src))) msxAxPreloaded = true;
   } catch (_) {}
 };
 const msxAxSwell = (ctx, out, sec) => {
@@ -256990,17 +257017,16 @@ const msxAxUseSound = (key, kdMs) => {
             SuccessSound.se(id);
             return;
           }
-          if (typeof Audio_ === 'undefined' || !Audio_) return;
-          if (kind === 'file' && MSX_AX_FILE[id] && typeof Audio_.fgPlaySeFile === 'function') {
+          if (kind === 'file' && MSX_AX_FILE[id]) {
             const f = MSX_AX_FILE[id];
-            Promise.resolve(Audio_.fgPlaySeFile(f.src, f.db ? {
+            SuccessSound.seFileHandle(f.src, f.db ? {
               db: f.db
-            } : undefined)).then(h => {
+            } : undefined).then(h => {
               if (!h) return;
               if (gone) h.stop(0.3);else stops.push(() => h.stop(0.3));
             }).catch(() => {});
-          } else if (kind === 'swell' && typeof Audio_.nvSynthOut === 'function') {
-            Promise.resolve(Audio_.nvSynthOut('se')).then(o => {
+          } else if (kind === 'swell') {
+            SuccessSound.synthOut().then(o => {
               if (!o || !o.ctx || !o.out || gone) return;
               stops.push(msxAxSwell(o.ctx, o.out, kdMs / 1000));
             }).catch(() => {});
