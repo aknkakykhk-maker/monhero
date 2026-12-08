@@ -133,15 +133,17 @@ const overflowing = (page, rootSel) => page.evaluate((sel) => {
       check(`モード選び ${rotated ? `回転(${w}×${h})` : `${w}×${h}`}: 4つのタイルの絵と文字の並び方がそろっている`, new Set(flows).size === 1 && !flows.includes('なし'), flows.join(' | '));
       await A.locator('[data-rhythm-mode-private-open]').click();
       await A.waitForSelector('[data-rhythm-mode-private-sheet]', { timeout: 5000 });
-      const box = await A.evaluate(() => {
+      // 回したときは見た目の左右が端末の上下になる。シートは見た目の縦になでる欄なので、見た目の左右(=端末の上下)で収まりを見る
+      const box = await A.evaluate((rot) => {
         const sec = document.querySelector('[data-rhythm-mode-private-sheet]');
         if (!sec) return { ok: false, why: 'プライベートルームのシートが無い' };
         const s = sec.getBoundingClientRect();
-        const bad = [...sec.querySelectorAll('button,input')].filter((el) => { const r = el.getBoundingClientRect(); return r.right > s.right + 1 || r.left < s.left - 1; }).map((el) => el.innerText || 'コード');
-        return { ok: bad.length === 0 && s.right <= innerWidth + 1, why: bad.join(' / ') };
-      });
+        const bad = [...sec.querySelectorAll('button,input')].filter((el) => { const r = el.getBoundingClientRect(); return rot ? (r.bottom > s.bottom + 1 || r.top < s.top - 1) : (r.right > s.right + 1 || r.left < s.left - 1); }).map((el) => el.innerText || 'コード');
+        return { ok: bad.length === 0 && (rot ? s.bottom <= innerHeight + 1 : s.right <= innerWidth + 1), why: bad.join(' / ') };
+      }, !!rotated);
       check(`モード選び ${rotated ? `回転(${w}×${h})` : `${w}×${h}`}: 「部屋を作る」・コード・「入室」がプライベートルームのシートに収まる`, box.ok, box.why);
-      await A.locator('[data-rhythm-mode-private-sheet] button[aria-label="閉じる"]').first().click({ force: true }).catch(() => {});
+      // シートの「閉じる」は字だけのボタン(aria-label は持たない)。字で探す(2026-12-08 ここで閉じられず、次の大きさでシートが「プライベート」の札を覆って止まっていた)
+      await A.locator('[data-rhythm-mode-private-sheet] button').filter({ hasText: /^閉じる$/ }).first().click({ force: true }).catch(() => {});
       await A.waitForTimeout(150);
       const line = await A.evaluate(() => {
         const p = document.querySelector('[data-rhythm-mode-assistant-line]');
@@ -209,10 +211,20 @@ const overflowing = (page, rootSel) => page.evaluate((sel) => {
     const art = await A.evaluate(() => {
       const img = document.querySelector('[data-rhythm-mode-assistant-art]'); const box = document.querySelector('[data-rhythm-mode-assistant-art-box]');
       if (!img || !box) return null; const r = img.getBoundingClientRect(), b = box.getBoundingClientRect();
-      return { src: img.getAttribute('src') || '', style: img.getAttribute('style') || '', top: Math.round(r.top - b.top), w: Math.round(r.width), boxW: Math.round(b.width) };
+      // 顔に合わせて置く今の作り(data-rhythm-mode-assistant-art-face・rhythmModeStandFacePlace)は、絵の箱が枠より広く、上下左右は透明。
+      // 箱の位置ではなく、絵の見えている画素の上端(耳の先)を測る
+      let inkTop = null;
+      try {
+        const H = img.naturalHeight, W = img.naturalWidth, cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+        const g = cv.getContext('2d'); g.drawImage(img, 0, 0); const d = g.getImageData(0, 0, W, H).data;
+        for (let y = 0; y < H && inkTop == null; y++) for (let x = 0; x < W; x += 2) if (d[(y * W + x) * 4 + 3] > 24) { inkTop = Math.round(r.top + y * (r.height / H) - b.top); break; }
+      } catch (e) {}
+      return { face: img.hasAttribute('data-rhythm-mode-assistant-art-face'), src: img.getAttribute('src') || '', style: img.getAttribute('style') || '', top: Math.round(r.top - b.top), inkTop, w: Math.round(r.width), boxW: Math.round(b.width) };
     });
-    check('モード選び: ももすけの立ち絵は、耳まで枠に入る(広げすぎない・上で切れない)', !!art && /momosuke_/.test(art.src) && art.top >= -8 && art.w <= art.boxW + 2 && /(?:^|[ ;])--mhms-w: 100%/.test(art.style),
-      art ? `${art.src.split('/').pop()} ${art.style.slice(0, 60)}` : '絵が無い');
+    // 顔に合わせて置く作りでは、見えている画素の上端(耳の先)が枠の上で切れないこと(前の作りと同じく8pxまでの差は許す)。前の作り(枠の幅いっぱい)では今までどおり箱で見る
+    check('モード選び: ももすけの立ち絵は、耳まで枠に入る(広げすぎない・上で切れない)', !!art && /momosuke_/.test(art.src)
+      && (art.face ? (art.inkTop != null && art.inkTop >= -8) : (art.top >= -8 && art.w <= art.boxW + 2 && /(?:^|[ ;])--mhms-w: 100%/.test(art.style))),
+      art ? `${art.src.split('/').pop()} ${art.face ? `顔に合わせた置き方・見えている上端 ${art.inkTop}px` : art.style.slice(0, 60)}` : '絵が無い');
 
     // ===== ①-2 選曲の画面の「マスモンを呼ぶ」(マスモンを持っている部屋主で) =====
     //   モードえらびの検査には影響させないよう、マスモンを持たせた別のページ(う・え)で、もう1つ部屋をつくる
@@ -243,7 +255,8 @@ const overflowing = (page, rootSel) => page.evaluate((sel) => {
         const head = document.querySelector('[data-rhythm-multi] header');
         const buddy = [...document.querySelectorAll('[data-rhythm-buddy-open]')];
         const list = document.querySelector('[data-rhythm-song-list]');
-        const time = [...document.querySelectorAll('[data-rhythm-multi-select-time],[data-rhythm-multi-select-time-narrow]')].filter(vis);
+        // 残り時間(⏱ data-rhythm-multi-timer)が動いている間は、切り替えの札は出さない(点検 N17・2026-11-22「時間が2つあるように見えた」)。どちらかが見えればよい
+        const time = [...document.querySelectorAll('[data-rhythm-multi-select-time],[data-rhythm-multi-select-time-narrow],[data-rhythm-multi-timer]')].filter(vis);
         const rect = (el) => { const r = el.getBoundingClientRect(); return { l: r.left, r: r.right, t: r.top, b: r.bottom }; };
         const hb = head ? [...head.querySelectorAll('button')].filter(vis).map(rect) : [];
         const box = head ? rect(head) : null;
@@ -387,7 +400,7 @@ const overflowing = (page, rootSel) => page.evaluate((sel) => {
         const head = document.querySelector('[data-rhythm-multi] header small');
         let dotEnd = false;
         if (head) { const range = document.createRange(); range.selectNodeContents(head); const rects = [...range.getClientRects()]; const lines = new Set(rects.map((x) => Math.round(rot ? x.left : x.top))).size; dotEnd = lines > 1 && /・\s*$/.test((head.innerText || '').split('\n')[0]); }
-        return { leave: inView(leave), cut, dotEnd };
+        return { leave: inView(leave), cut, dotEnd, leaveBox: leave ? [Math.round(leave.getBoundingClientRect().top), Math.round(leave.getBoundingClientRect().bottom), innerHeight] : null };
       }, !!rotated);
       if (process.env.MH_SHOT_DIR) await A.screenshot({ path: path.join(process.env.MH_SHOT_DIR, `wait-${label}.png`) });
       check(`待合いの部屋(${label}): 「ルームを出る」がなでずに見える`, r.leave, JSON.stringify(r));
