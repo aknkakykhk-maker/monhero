@@ -72,6 +72,9 @@ const MARKET_ITEMS = [
         const dialog = document.querySelector('[role="dialog"]');
         if (dialog) {
           const inner = [...dialog.querySelectorAll('button')];
+          // ログインボーナスの窓は最後のボタンが「ギフトを確認」(ギフトボックスへ移る)になった(2026-12-08 夜の全検査)。閉じる系を先に押す
+          const close = inner.find(x => /^(閉じる|あとで|OK|次へ|受け取る|今は見ない|スキップ)$/.test((x.innerText || '').replace(/\s+/g, ' ').trim()));
+          if (close) { close.click(); return true; }
           if (inner.length) { inner[inner.length - 1].click(); return true; }
         }
         const b = [...document.querySelectorAll('button')].find(x => /^(受け取る|閉じる|あとで|スキップ|次へ|確認|OK|今は見ない)$/.test((x.innerText || '').replace(/\s+/g, ' ').trim()));
@@ -80,6 +83,11 @@ const MARKET_ITEMS = [
       });
       await page.waitForTimeout(closed ? 500 : 900);
       quiet = closed ? 0 : quiet + 1;
+    }
+    // 窓のボタンでほかの画面(ギフトボックスなど)へ移っていたら HOME へ戻る
+    if (!(await page.evaluate(() => !!document.querySelector('button[aria-label="マーケット"]')))) {
+      await page.evaluate(() => { const b = [...document.querySelectorAll('button')].find(x => /ホームへ戻る|HOMEへ/.test(x.innerText || '')); if (b) b.click(); });
+      await page.waitForTimeout(1500);
     }
     await page.waitForFunction(() => !!document.querySelector('button[aria-label="マーケット"]'), { timeout: 30000 });
   };
