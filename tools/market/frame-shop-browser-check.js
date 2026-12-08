@@ -62,6 +62,10 @@ const seed = ({ conditions }) => {
         const dialog = document.querySelector('[role="dialog"]');
         if (dialog) {
           const inner = [...dialog.querySelectorAll('button')];
+          // 「閉じる」があればそれを押す。ログインボーナスの窓は最後のボタンが「ギフトを確認」で、
+          // 押すとギフトボックスへ進み、届いているビートPまで受け取って値が変わる
+          const close = inner.find(x => /^(閉じる|あとで|スキップ|OK|今は見ない)$/.test((x.innerText || '').replace(/\s+/g, ' ').trim()));
+          if (close) { close.click(); return true; }
           if (inner.length) { inner[inner.length - 1].click(); return true; }
         }
         const b = [...document.querySelectorAll('button')].find(x => /^(受け取る|閉じる|あとで|スキップ|次へ|確認|OK|今は見ない)$/.test((x.innerText || '').replace(/\s+/g, ' ').trim()));
