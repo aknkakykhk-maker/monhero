@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 3c8777f12d4710a5
+// source-sha256: 19815c412a4748d8
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -218317,7 +218317,8 @@ function AssistantLifeTownMap({
         c: S.querySelector(`[data-assistant-life-map-crowd="${t.k}"]`)
       })).sort((x, y) => (y.c ? 1 : 0) - (x.c ? 1 : 0));
       const layTowns = (list, ob) => {
-        const outs = [];
+        const outs = [],
+          missK = [];
         let miss = 0;
         const free = q => inside(q) && ob.every(o => !hit(q, o));
         const best = cands => cands.find(free) || cands.filter(inside).sort((a, b) => ob.reduce((s2, o) => s2 + area(a, o), 0) - ob.reduce((s2, o) => s2 + area(b, o), 0))[0] || cands[0];
@@ -218341,15 +218342,20 @@ function AssistantLifeTownMap({
             py = ib.y + ib.h * pos[1];
           const ring = (x0, y0, w, h, far) => {
             const cands = [];
-            for (let d = 0; d <= far; d += 6) for (const [dx, dy] of d ? [[0, -d], [0, d], [-d, 0], [d, 0], [-d, -d], [d, -d], [-d, d], [d, d]] : [[0, 0]]) cands.push({
-              left: x0 + dx,
-              top: y0 + dy,
-              right: x0 + dx + w,
-              bottom: y0 + dy + h,
-              width: w,
-              height: h
-            });
-            return cands;
+            for (let dy = -far; dy <= far; dy += 6) for (let dx = -far; dx <= far; dx += 6) {
+              const d = Math.hypot(dx, dy);
+              if (d > far) continue;
+              cands.push({
+                left: x0 + dx,
+                top: y0 + dy,
+                right: x0 + dx + w,
+                bottom: y0 + dy + h,
+                width: w,
+                height: h,
+                d: d + (dx && dy ? 0.5 : 0)
+              });
+            }
+            return cands.sort((a, b) => a.d - b.d);
           };
           const scales = c ? keepPeople ? [1] : [1, 0.8, 0.66] : [1];
           let got = null,
@@ -218423,6 +218429,7 @@ function AssistantLifeTownMap({
           }
           if (!got) {
             miss++;
+            missK.push(k);
             const {
               q,
               cs,
@@ -218473,13 +218480,23 @@ function AssistantLifeTownMap({
         }
         return {
           outs,
-          miss
+          miss,
+          missK
         };
       };
       let lay = layTowns(towns, obs.slice());
       if (lay.miss) {
-        const other = layTowns([...towns].sort((x, y) => (x.c ? 1 : 0) - (y.c ? 1 : 0)), obs.slice());
-        if (other.miss < lay.miss) lay = other;
+        const emptyFirst = [...towns].sort((x, y) => (x.c ? 1 : 0) - (y.c ? 1 : 0));
+        const front = (list, keys) => [...list.filter(t => keys.includes(t.k)), ...list.filter(t => !keys.includes(t.k))];
+        for (const order of [emptyFirst, front(towns, lay.missK), front(emptyFirst, lay.missK)]) {
+          if (!lay.miss) break;
+          const other = layTowns(order, obs.slice());
+          if (other.miss < lay.miss) lay = other;
+        }
+        if (lay.miss) {
+          const other = layTowns(front(emptyFirst, lay.missK), obs.slice());
+          if (other.miss < lay.miss) lay = other;
+        }
       }
       for (const o of lay.outs) {
         if (o.hide) {
