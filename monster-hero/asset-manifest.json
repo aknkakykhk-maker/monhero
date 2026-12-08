@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "id": "650a3d0d531e",
+  "id": "7407318d7d7e",
   "packs": {"beat":{"bytes":381906353,"count":279},"battle":{"bytes":432162957,"count":2250},"card":{"bytes":38085297,"count":1046},"all":{"bytes":852154607,"count":3575},"core":{"bytes":31529504,"count":25}},
   "files": {
     "audio/bgm-4u-hitasura.mp3": {"v":"f4fb42472438","size":1446380,"pack":"beat"},
@@ -3580,7 +3580,7 @@
     "images/ui/breakthrough-rainbow-star.PNG": {"v":"c0e9259703a7","size":199081,"pack":"battle"},
     "vendor/react.production.min.js": {"v":"18","size":10751,"pack":"core"},
     "vendor/react-dom.production.min.js": {"v":"18","size":131835,"pack":"core"},
-    "tailwind.css": {"v":"a3d97ff10b60","size":322047,"pack":"core"},
+    "tailwind.css": {"v":"0d94169ce551","size":322047,"pack":"core"},
     "data/images/images-ally.js": {"v":"39222694be16","size":127471,"pack":"core"},
     "data/images/images-enemy.js": {"v":"fc6148828d29","size":4003,"pack":"core"},
     "data/ally-monsters.js": {"v":"6737b7dced48","size":60894,"pack":"core"},

@@ -96,7 +96,6 @@
     {"id":"cheer.lot.chat.narr1","who":"narr","t":"{cheer}と、トレーニングのあとにのんびりおしゃべり。"},
     {"id":"cheer.lot.tip.narr1","who":"narr","t":"{cheer}が、ちょっとしたコツを教えてくれた。"},
     {"id":"cheer.lot.friend.narr1","who":"narr","t":"{cheer}が、うれしそうに{mon}にすり寄ってきた。"},
-    // 血統ごとの編成の子のお話の地の文(r1209-001 ①・公開の印 monsucLineageEvents)。助手のひとことは cheer.<役割>.ep<N> のまま
     {"id":"cheer.lin.mocchi.ep1.narr1","who":"narr","t":"トレーニング場に{cheer}がやってきた。ぷにぷにの体を、ぐーんとのばしている。"},
     {"id":"cheer.lin.mocchi.ep1.narr2","who":"narr","t":"{cheer}のまねをして、{mon}も体操をしてみた。体がぽかぽかしてきた。"},
     {"id":"cheer.lin.mocchi.ep2.narr1","who":"narr","t":"{cheer}が、近くの的と遠くの的を並べはじめた。"},
