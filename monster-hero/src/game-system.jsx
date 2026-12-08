@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: 63a46ce7146fff1a
+// generated-sha256: b2f139775f4839ef
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -67831,10 +67831,10 @@ function RhythmMultiScreenBody({ profile, songs, difficultiesOf, difficultyList,
             </div>
             {message && !privateOpen && <p data-rhythm-multi-message className="text-[12px] font-black text-rose-300">{message}</p>}
             {ms.multi && !buddyIntroSeen && masuMons.length > 0 && (
-              <section data-rhythm-buddy-intro className="mhms-in flex items-center gap-2 rounded-2xl border border-lime-300/60 bg-lime-950/80 p-2.5">
+              <section data-rhythm-buddy-intro className="mhms-in flex items-center gap-2 max-[359px]:flex-wrap rounded-2xl border border-lime-300/60 bg-lime-950/80 p-2.5">
                 <span aria-hidden="true" className="text-2xl leading-none">🎵</span>
-                <p className="min-w-0 flex-1 text-[11px] font-black leading-snug text-lime-100" style={JA_WRAP_STYLE}>{jaWrap('マスモンを、マルチの部屋に呼べるようになりました。部屋の中の「マスモンを呼ぶ」から呼べて、一緒に遊ぶほどビートLvが上がります')}</p>
-                <button type="button" onClick={() => closeBuddyIntro(true)} className="min-h-[44px] shrink-0 rounded-xl bg-lime-400 px-2.5 text-xs font-black text-slate-950">育ち具合を見る</button>
+                <p className="min-w-0 flex-1 max-[359px]:basis-[calc(100%-2.5rem)] text-[11px] font-black leading-snug text-lime-100" style={JA_WRAP_STYLE}>{jaWrap('マスモンを、マルチの部屋に呼べるようになりました。部屋の中の「マスモンを呼ぶ」から呼べて、一緒に遊ぶほどビートLvが上がります')}</p>
+                <button type="button" onClick={() => closeBuddyIntro(true)} className="min-h-[44px] shrink-0 max-[359px]:ml-auto rounded-xl bg-lime-400 px-2.5 text-xs font-black text-slate-950">育ち具合を見る</button>
                 <button type="button" onClick={() => closeBuddyIntro(false)} className="min-h-[44px] shrink-0 whitespace-nowrap rounded-xl bg-slate-800 px-2.5 text-[11px] font-black">閉じる</button>
               </section>
             )}
@@ -135679,7 +135679,7 @@ const cardAiFaceOf = (s) => (typeof s === 'string' && CARD_AI_FACE_IDS.includes(
 //   ★名前にマスモンの愛称を使わない(社長「既定の名前は愛称を使わない名前に」。愛称は人ごとに違い、引き直しもある)。主役は種の名前で書く
 //   よそいき(yoso)の名前は今の8つの名前(82 の CARD_AI_STYLE_NAMES)。好きの種は、カードに無い種を部長の判断で近い種にした(みゅあ: イブリス→ジョーカー・きき: ザン→ライガー)
 const CARD_AI_FACES = Object.freeze({
-  mua: { oshi: { lead: 'mocchi', style: 'normal', name: '剣士モッチーの1番乗り' }, suki: { lead: 'joker', words: ['イブリス'], style: 'normal', name: 'イブリスとちょい悪ナイト' }, yoso: { lead: null, style: 'normal' }, honne: { lead: null, style: 'attack', name: 'ノリだけで全力突破' } },
+  mua: { oshi: { lead: 'mocchi', style: 'normal', name: '剣士モッチーの一番乗り' }, suki: { lead: 'joker', words: ['イブリス'], style: 'normal', name: 'イブリスとちょい悪ナイト' }, yoso: { lead: null, style: 'normal' }, honne: { lead: null, style: 'attack', name: 'ノリだけで全力突破' } },
   kiki: { oshi: { lead: 'golem', style: 'normal', name: 'ゴーレムの一撃' }, suki: { lead: 'tiger', style: 'normal', name: 'ライガーの桜吹雪' }, yoso: { lead: null, style: 'normal' }, honne: { lead: null, style: 'attack', name: 'ぜんぶ必殺技でつ' } },
   momosuke: { oshi: { lead: 'metalner', style: 'normal', name: 'メタルナーの銀ピカライブ' }, suki: { lead: 'mew', style: 'normal', name: 'ニャーとおやすみソング' }, yoso: { lead: null, style: 'normal' }, honne: { lead: null, style: 'attack', name: 'ぜんぶ見せ場♡' } },
   dra: { oshi: { lead: 'zilla', style: 'normal', name: 'グジラとどっしり行進' }, suki: { lead: 'suezo', style: 'normal', name: 'スエゾーのギャグ劇場' }, yoso: { lead: null, style: 'normal' }, honne: { lead: 'golem', style: 'attack', name: 'おでの大ぶり勝負' } },
@@ -138721,9 +138721,43 @@ const CardTurnLogSheet = ({ st, meName, foeName, onClose, tac = [] }) => {
 // 「！w」「？♡」のような記号のかたまりは、手前の2字といっしょに包む(負けの結果で「！w」だけが次の行に落ちた。最後の見回り)。
 //   あとに続く「。」「、」も入れる(「なんくるないさ〜。」で「。」だけが次の行の頭に来た。2026-10-30)
 const CARD_KEEP_WORDS = /(「[^「」\s]{1,8}」|ひととおり[だ。]*|[^\s、。「」『』（）()]{2,3}[！？!?…‥〜～♡♪]+[wｗ笑]*[。、]*|[^\s、。「」『』（）()]{2}[wｗ]+(?![A-Za-zＡ-Ｚａ-ｚ]))/;
+// 吹き出しの本文(13px の太字)は、いちばん狭い 112px で8字ほどしか入らない。jaWrap は10字までを1つのかたまりにするので、
+//   9〜10字のかたまり(「いい勝負だったよ。」「取り柄ないからな。」)は入りきらず、句点だけが次の行の頭に落ちた(2026-12-08 夜の検査 QA ⑩)。
+//   8字を超えるかたまりは、ひらがな→漢字(言葉の頭)、なければ漢字→ひらがなの境で、両側に字を3字以上残して分ける。かぎかっこ・空白を含むものは分けない
+const CARD_WRAP_CHUNK = 8;
+const cardWrapLetters = (t) => (t.match(/[ぁ-ゖァ-ヶ一-龯ーA-Za-z0-9０-９]/g) || []).length;
+const cardWrapChunks = (t) => {
+  const pts = jaWrapPoints(t);
+  if (typeof pts !== 'string') return null;
+  const out = [];
+  let split = false;
+  for (const c of pts.split('\u200B')) {
+    const arr = [...c];
+    if (arr.length <= CARD_WRAP_CHUNK || /[\s「」『』（）()]/.test(c)) { out.push(c); continue; }
+    let best = -1, bestScore = -Infinity;
+    for (let i = 1; i < arr.length; i++) {
+      const a = arr[i - 1], b = arr[i];
+      const wordHead = /[ぁ-ゖ]/.test(a) && /[一-龯ァ-ヶ]/.test(b);
+      const afterKanji = /[一-龯々]/.test(a) && /[ぁ-ゖ]/.test(b) && !/[ぁぃぅぇぉっゃゅょゎ]/.test(b);
+      if (!wordHead && !afterKanji) continue;
+      if (cardWrapLetters(arr.slice(0, i).join('')) < 3 || cardWrapLetters(arr.slice(i).join('')) < 3) continue;
+      const score = (wordHead ? 100 : 0) - Math.abs(i - arr.length / 2);
+      if (score > bestScore) { bestScore = score; best = i; }
+    }
+    if (best < 0) out.push(c); else { out.push(arr.slice(0, best).join(''), arr.slice(best).join('')); split = true; }
+  }
+  return split ? out : null;
+};
+// 分けたときだけ、jaWrap と同じ描き方(折り目に <wbr>・包む所は折らない枠)で出す。分けないときは jaWrap のまま(ほかの文の折れ方は変えない)
+const cardJaWrapText = (t) => {
+  const chunks = typeof t === 'string' && !JA_WRAP_NAME_KEEP.test(t) ? cardWrapChunks(t) : null;
+  if (!chunks) return jaWrap(t);
+  return chunks.map((seg, i) => <React.Fragment key={i}>{i > 0 && !/^\s/.test(seg) && <wbr/>}{jaWrapPieces(seg).map(([x, kp], k) => (kp
+    ? <span key={k} data-ja-keep style={{ whiteSpace: 'nowrap' }}>{x}</span> : x))}</React.Fragment>);
+};
 const cardJaWrap = (text) => String(text ?? '').split(CARD_KEEP_WORDS).map((t, i) => (i % 2 === 1
   ? <span key={i} data-ja-keep style={{ whiteSpace: 'nowrap' }}>{t}</span>
-  : <React.Fragment key={i}>{jaWrap(t)}</React.Fragment>));
+  : <React.Fragment key={i}>{cardJaWrapText(t)}</React.Fragment>));
 // 場のモンスターの名前。「…」で切らずに収める(320で「メタル…」と切れていた。QA 8)。
 // 字を少し小さく(10pxまで) → それでも入らなければ横をつめて1行に収める(2行にすると「ストライ/クリパー」と言葉の途中で割れる)
 // two … 長い名前を、字を縮めすぎずに2行で出す(2026-10-29 社長「長い名前の字が小さくなりすぎない工夫」。地上・空中の札をライフの行へ移して空いた1行を使う)

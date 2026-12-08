@@ -138,10 +138,10 @@ async function run() {
   check('総合力の数字が桁区切りで出る', powerCards.some(t => t.includes('52,000')), powerCards[0] || '');
   check('絆Lvも小さく添える', powerCards.some(t => t.includes('絆Lv.40')), powerCards[0] || '');
 
-  // 種族タブ。絆Lvと同じ「すべて＋種族別」
+  // 種族タブ。絆Lv・図鑑と同じ「全て＋種族別」(画面の字は「全て」)
   const speciesTabs = await page.evaluate(() => [...document.querySelectorAll('button')]
-    .map(b => b.textContent.trim()).filter(t => t === 'すべて' || /種$/.test(t)));
-  check('種族タブが「すべて」から並ぶ', speciesTabs[0] === 'すべて' && speciesTabs.length > 3, speciesTabs.slice(0, 6).join(' / '));
+    .map(b => b.textContent.trim()).filter(t => t === '全て' || /種$/.test(t)));
+  check('種族タブが「全て」から並ぶ', speciesTabs[0] === '全て' && speciesTabs.length > 3, speciesTabs.slice(0, 6).join(' / '));
 
   // 行の「詳細 ›」から1体ぶんの詳細が開く
   const opened = await page.evaluate(async () => {

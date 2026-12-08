@@ -137,7 +137,8 @@ const CLIP = (allow) => {
   // 箱の幅(scrollWidth)ではなく、その字の位置で見る(札の後ろの飾りの大きな英字がはみ出しても、字そのものは切れていない)
   const out = []; const W = innerWidth;
   const hidden = (v) => v === 'hidden' || v === 'clip';
-  const shown = (el) => { for (let e = el; e && e !== document.body; e = e.parentElement) { const st = getComputedStyle(e); if (st.display === 'none' || st.visibility === 'hidden' || Number(st.opacity) === 0) return false; } return true; };
+  // 読み上げ専用の字(sr-only = clip: rect(0 0 0 0) の1pxの箱)は、目には出ないので数えない(2026-12-08 曲えらびの難易度札の「🔒」に添えた「HARD で解放」を横切れと数えていた)
+  const shown = (el) => { for (let e = el; e && e !== document.body; e = e.parentElement) { const st = getComputedStyle(e); if (st.display === 'none' || st.visibility === 'hidden' || Number(st.opacity) === 0) return false; if (st.position === 'absolute' && /^rect\(0(px)?,? 0(px)?,? 0(px)?,? 0(px)?\)$/.test(st.clip)) return false; } return true; };
   const range = document.createRange();
   const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
   for (let n = w.nextNode(); n; n = w.nextNode()) {
