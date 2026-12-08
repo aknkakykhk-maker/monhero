@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: cf03913539e8b793
+// generated-sha256: cdeac39ac9c2812e
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -118160,7 +118160,7 @@ const MSX_CSS = `
 .msx.s320 .v-scene{--mb:37%}.msx.s320 .v-scene .mon{height:42%}
 .msx.s320 .v-scene.sm{height:32px}
 .msx.s320 .v-grid6 .v-g6n{transform:scaleX(.86)}
-.msx.s320 .v-h small{font-size:9.5px}
+.msx.s320 .v-h small{font-size:10px} /* 9.5px は大きい文字(1.3倍)で 12px と小さすぎた・2026-12-08 */
 .msx.s320 .v-chips .bad{display:none}.msx.s320 .v-side{bottom:48px}
 .msx.s320 .v-yousu{bottom:auto;top:52px;left:auto;right:7px;transform:none}
 .msx .v-scene.low{flex:0 0 220px}
@@ -119118,11 +119118,13 @@ const MSX_CSS = `
 .msx-md-low>.msx-md-bot>.msx-md-tw{margin-top:3px}
 /* 2026-12-05 社長「スペース空いてるから覚えかたまで1画面で出して」: 右の技の説明の欄を左の技の表の高さで切らず(中で巻かない)、中身の高さまで伸ばす。
    欄が表より高いときは行ごと伸び、技の表は上にそろえたまま。窓の下の空きに回る(背の高い画面は下の段の枠の中で送る) */
-.msx-md-tw>.msx-md-td{contain:none;overflow:visible;align-self:start;min-height:100%}
+.msx-md-tw>.msx-md-td{contain:none;overflow:visible;align-self:start;align-content:start;min-height:max(100%,400px)}
 .msx-md-tw>.msx-md-td .msx-gd-note{white-space:nowrap}
-/* 幅320は欄が升目の下に積まれ、min-height:100%(=自分の高さ)が効かず技ごとに高さが変わった。一番長い技(約290)に収まる高さを下限にして、押し分けても欄の高さを変えない */
-@container (max-width: 359px){.msx-md-tw>.msx-md-td{min-height:300px}}
-@container (max-width: 359px){.msx-md-tcap{min-height:26px}.msx .msx-md-tcap .msx-md-legb{min-height:26px}.msx-md-tw .msx-md-tg{grid-template-columns:repeat(4,41px)}.msx .msx-md-tw .msx-md-tg .tc,.msx-md-tw .msx-md-tg .no{width:41px}}
+/* 2026-12-08: 技の説明の行が増え(r1206-017)、横に並ぶ幅(390)でも技ごとに欄の高さが 253〜387 と変わり、押すたびに欄が伸び縮みしていた。
+   全30体の技を押して測った一番長い技(幅390で 387・幅320で 324)に収まる高さを下限にして、押し分けても欄の高さを変えない */
+/* 幅320は欄が升目の下に積まれ、min-height:100%(=自分の高さ)が効かず技ごとに高さが変わった。一番長い技に収まる高さを下限にする */
+@container (max-width: 359px){.msx-md-tw>.msx-md-td{min-height:340px}}
+@container (max-width: 359px){.msx-md-tcap{min-height:26px}.msx .msx-md-tcap .msx-md-legb{min-height:26px}.msx-md-tw .msx-md-tg{grid-template-columns:repeat(4,44px)}.msx .msx-md-tw .msx-md-tg .tc,.msx-md-tw .msx-md-tg .no{width:44px}} /* 押せる札は 44px(41px だと押しにくい・2026-12-08) */
 @container (min-height: 600px){
 .msx .msx-md .msx-dt-close{margin-top:6px;padding:7px}
 .msx-md>.msx-md-ti{line-height:1.15}
@@ -119175,6 +119177,15 @@ const MSX_CSS = `
 .msc-pick.msc-pick.msc-pick:enabled:active{transform:translateY(2px);box-shadow:0 0 0 #0c1020}
 .msc-pick.msc-pick.msc-pick.sand:enabled:active{transform:translateY(3px);box-shadow:0 1px 0 #8a3206}
 .msc-pick.msc-pick.msc-pick:disabled{border:1px solid #4c5670;background:linear-gradient(180deg,#333b50 0 54%,#2b3245 54% 100%);color:#cbd5e1;box-shadow:0 2px 0 #141927}
+
+/* 横の低い画面: 詳細の窓で「ⓘ 技の見方」の段と下の「技・アシスト」の切り替えが 4px しか離れず、端を押すと隣に当たった。間を広げる(2026-12-08) */
+@media (orientation:landscape) and (max-height:540px){.msx-md-tcap{margin-bottom:8px}}
+/* 技の型の札(MsaHabit)。前はモンサクバトルの技の表(MSA_DC_CSS)にしか無く、育てるモンスターの詳細・修行の技の欄では札の形が付かず、
+   説明の字がブラウザの既定(small=80%)で 9px 前後になっていた(2026-12-08)。説明は札の外(.msa-hb-note)。モンサクの画面ではいつも効くここにも置く */
+.msx .msa-hb{display:inline-block;font-size:10px;font-weight:900;border-radius:5px;padding:0 5px;line-height:1.6;white-space:nowrap;background:#334155;color:#e2e8f0}
+.msx .msa-hb-note{display:block;font-size:10px;font-weight:700;line-height:1.3;margin-top:2px;color:#cbd5e1;white-space:normal;word-break:keep-all;overflow-wrap:anywhere}
+.msx .msa-hb.h-heavy{background:#7f1d1d;color:#fecaca}.msx .msa-hb.h-sure{background:#0c4a6e;color:#bae6fd}.msx .msa-hb.h-crit{background:#713f12;color:#fde68a}
+.msx .msa-hb.h-drain{background:#3b0764;color:#e9d5ff}.msx .msa-hb.h-eco{background:#14532d;color:#bbf7d0}
 `;
 
 // ---- part: 56-monhero-success-store.jsx ----
@@ -120810,7 +120821,7 @@ function MsxStart({ data, SUC, onCancel, onStart, bondLvOf, callNameOf, onOpenSh
           const role = m.friend ? { text: 'フレンド', kind: 'friend' } : m.kind === 'base' ? { text: 'ベースモン', kind: 'base' } : m.assistId ? { text: 'メモモン', kind: 'memo' } : { text: 'マスモン', kind: 'box' };
           return (<div key={i} className="msx-t6w">
             <MonsucMonCard m={{ ...msxTpCardM(rec, m, m.species), fav: [] }} size="m" tag={role} num={msxTpBonusText(m)} onClick={() => openSlot(i)} attrs={{ 'aria-label': `${i + 1}枠目 ${m.name}(押して変える)`, 'data-msx-slot': i, ...(m.assistId ? { 'data-msx-team-slot-assist': m.assistId } : {}), ...(m.boxId ? { 'data-msx-team-slot-box': m.boxId } : {}) }}/>
-            {!sameBond ? <small className="msx-t6b">親密度 {m.bond0}・{'\u200b'}タッグ +{m.tag}%</small> : null}
+            {!sameBond ? <small className="msx-t6b"><span style={{ whiteSpace: 'nowrap' }}>親密度 {m.bond0}</span>・{'\u200b'}<span style={{ whiteSpace: 'nowrap' }}>タッグ +{m.tag}%</span></small> : null}
           </div>); })}
       </MonsucCardGrid></div>
       <div className="msx-note msx-sl-legend" data-msx-slot-legend>{sameBond ? `どの枠も 初めの親密度 ${members[0].bond0}・友情タッグ +${members[0].tag}%。` : ''}カードの下は、そのモンスターといっしょにトレーニングしたときに伸びが上がる能力と割合(%)。{'\u200b'}効果が3つのモンスターは絵と数だけ(❤️ライフ・🏋️ちから・📖かしこさ・🎯命中・👣回避・🛡️丈夫さ)。{'\u200b'}カードを押すと入れ替え</div>
@@ -126496,7 +126507,7 @@ function MonsucMonCard({ m, size = 's', tag = null, num = null, on = false, lock
       {m ? <span className="mcd-art">{typeof MsxMmArt === 'function' ? <span className="mcd-fit" style={monsucArtFit(m, sz)}><MsxMmArt m={m} size="100%" thumb={sz === 's'}/></span> : null}</span> : <span className="mcd-plus" aria-hidden="true">{empty}</span>}
       {fav.length ? <span className="mcd-fav" aria-label={`得意な能力 ${fav.map((k) => MSX_STAT_NAME[k] || k).join('・')}`}>{fav.map((k) => <i key={k}>{MSX_STAT_ICON[k]}</i>)}</span> : null}
       {grade ? <i className="mcd-gd">{grade}</i> : null}
-      {m && sz !== 's' ? <span className="mcd-strip"><b className="mcd-nm" style={{ fontSize: `max(9px, min(13cqw, 86cqw / ${Math.max(1, [...name].length)}))` }}>{name}</b></span> : null}
+      {m && sz !== 's' ? <span className="mcd-strip"><b className="mcd-nm" style={{ fontSize: `max(10px, min(13cqw, 86cqw / ${Math.max(1, [...name].length)}))` }}>{name}</b></span> : null}
       {m && lv && sz !== 's' ? <small className="mcd-lv">Lv.{lv}</small> : null}
       {slot != null && !lock ? <i className="mcd-slot" aria-label={`編成の${slot}枠目`}>{slot}</i> : null}
       {note && !lock ? <span className="mcd-note">{note}</span> : null}
@@ -126535,16 +126546,17 @@ span.mcd{cursor:default}
 /* 「同じ種類」「育てる種」の札は顔にかぶせず絵の下の端へ(名前の帯がある大きさは帯の上)(育-236・239) */
 .mcd:not(.s) .mcd-note{bottom:23%}
 .mcd .mcd-strip{position:absolute;left:0;right:0;bottom:0;height:21%;display:flex;align-items:center;justify-content:center;gap:4%;padding:0 5%;background:#0f0d24e6;border-top:1px solid #ffffff22}
-.mcd .mcd-nm{min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-weight:900;font-size:clamp(9px,15cqw,14px);line-height:1.1;letter-spacing:-.02em}
+/* 字の下限は 10px(横画面の札で 9px になっていた・2026-12-08) */
+.mcd .mcd-nm{min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-weight:900;font-size:clamp(10px,15cqw,14px);line-height:1.1;letter-spacing:-.02em}
 .mcd.s .mcd-art{bottom:5%}
 .mcd .mcd-nms{display:block;white-space:nowrap;overflow:hidden;font-weight:900;font-size:11px;line-height:1.25;color:#fff;text-align:center}.mcd .mcd-nmt{display:inline-block;transform-origin:50% 50%;white-space:nowrap}
 .mcd .mcd-slot{position:absolute;left:50%;top:52%;transform:translate(-50%,-50%);display:flex;align-items:center;justify-content:center;width:clamp(20px,30cqw,34px);height:clamp(20px,30cqw,34px);font-style:normal;font-weight:900;font-size:clamp(11px,17cqw,19px);color:#fff;background:#2563eb;border:2px solid #fff;border-radius:50%;box-shadow:0 2px 4px #0008}
-.mcd .mcd-note{position:absolute;z-index:3;left:4%;right:4%;bottom:3%;font-weight:900;font-size:clamp(9px,11cqw,11px);background:#ffffffe6;color:#1e1a36;border-radius:999px;padding:1px 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.mcd .mcd-lv{position:absolute;right:3%;bottom:23%;line-height:1.3;padding:0 .3em;background:#0f0d24d9;border-radius:6px;font-weight:900;font-size:clamp(9px,11cqw,13px);color:#fde68a}
-.mcd .mcd-gd{position:absolute;right:3%;top:3%;font-style:normal;font-weight:900;font-size:clamp(9px,14cqw,15px);line-height:1.35;color:#fff;background:#7c3aed;border:1.5px solid #fde047;border-radius:7px;padding:0 .35em}
+.mcd .mcd-note{position:absolute;z-index:3;left:4%;right:4%;bottom:3%;font-weight:900;font-size:clamp(10px,11cqw,11px);background:#ffffffe6;color:#1e1a36;border-radius:999px;padding:1px 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mcd .mcd-lv{position:absolute;right:3%;bottom:23%;line-height:1.3;padding:0 .3em;background:#0f0d24d9;border-radius:6px;font-weight:900;font-size:clamp(10px,11cqw,13px);color:#fde68a}
+.mcd .mcd-gd{position:absolute;right:3%;top:3%;font-style:normal;font-weight:900;font-size:clamp(10px,14cqw,15px);line-height:1.35;color:#fff;background:#7c3aed;border:1.5px solid #fde047;border-radius:7px;padding:0 .35em}
 .mcd .mcd-fav{position:absolute;left:3%;top:3%;display:flex;flex-direction:column;gap:2px}
-.mcd .mcd-fav i{display:flex;align-items:center;justify-content:center;width:clamp(15px,22cqw,26px);height:clamp(15px,22cqw,26px);font-style:normal;font-size:clamp(9px,13cqw,15px);background:#0f0d24d9;border:1.5px solid #fde68a;border-radius:6px}
-.mcd .mcd-lk{position:absolute;left:6%;right:6%;top:40%;transform:translateY(-50%);font-weight:900;font-size:clamp(9px,12cqw,12px);background:#0f0d24e6;border-radius:6px;padding:2px 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mcd .mcd-fav i{display:flex;align-items:center;justify-content:center;width:clamp(15px,22cqw,26px);height:clamp(15px,22cqw,26px);font-style:normal;font-size:clamp(10px,13cqw,15px);background:#0f0d24d9;border:1.5px solid #fde68a;border-radius:6px}
+.mcd .mcd-lk{position:absolute;left:6%;right:6%;top:40%;transform:translateY(-50%);font-weight:900;font-size:clamp(10px,12cqw,12px);background:#0f0d24e6;border-radius:6px;padding:2px 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .mcd.lk .mcd-art{opacity:.45}
 .mcd .mcd-ck{position:absolute;left:3%;bottom:24%;display:flex;align-items:center;justify-content:center;width:clamp(18px,24cqw,28px);height:clamp(18px,24cqw,28px);font-style:normal;font-weight:900;font-size:clamp(11px,15cqw,17px);color:#fff;background:#ec4899;border:2px solid #fff;border-radius:50%}
 .mcd.on .mcd-f{border-color:#f472b6;box-shadow:0 0 0 3px #f472b6}
@@ -127332,7 +127344,9 @@ const MSA_TECH_HABIT = Object.freeze({ heavy: ['重撃', '威力が高いぶん�
 function MsaHabit({ habit, long = false }) {
   const h = MSA_TECH_HABIT[habit];
   if (!h) return null;
-  return <span className={`msa-hb h-${habit}`} data-msa-habit={habit} title={h[1]}>{h[0]}{long ? <small>{h[1]}</small> : null}</span>;
+  const pill = <span className={`msa-hb h-${habit}`} data-msa-habit={habit} title={h[1]}>{h[0]}</span>;
+  // 説明つき(技の欄): 札は型の名前だけにして、説明は札の下にふつうの字で出す(狭い欄で札の中が折れて読みにくかった・2026-12-08)
+  return long ? <>{pill}<small className="msa-hb-note">{h[1]}</small></> : pill;
 }
 const MSA_TECH_GRADE_ROWS = [['power', 'ダメージ'], ['hit', '命中'], ['gd', 'ガッツダウン'], ['crit', 'クリティカル']];
 function MsaTechGrades({ base }) {
@@ -136748,7 +136762,13 @@ const CARD_VS_CSS = `
 //   aspect … 枠の 横÷縦 / spread … 横長の中身は、枠の幅のこの倍まで左右にはみ出してよい(高さが縮みすぎないように)
 //   表に無い絵は、前と同じ object-contain
 // 表のキーは images/ の下の道(images/ を付けると版を打つ道具が ?v= を付けてしまうため)
-const cardVsBoxOf = (src) => (typeof ART_CONTENT_BOXES !== 'undefined' && src ? ART_CONTENT_BOXES[String(src).split('?')[0].replace(/^images\//, '')] || null : null);
+// 表のキーはゲームが実際に読むファイルの名前(助手の絵は WebP)。.PNG の名前で渡されても assistantArtFile で同じ名前に替えて引く(2026-12-08)
+const cardVsBoxOf = (src) => {
+  if (typeof ART_CONTENT_BOXES === 'undefined' || !src) return null;
+  const file = String(src).split('?')[0];
+  const served = typeof assistantArtFile === 'function' ? assistantArtFile(file) : file;
+  return ART_CONTENT_BOXES[served.replace(/^images\//, '')] || ART_CONTENT_BOXES[file.replace(/^images\//, '')] || null;
+};
 // kira … キラ・レアキラの光(84 の CardKiraAura・cardKiraRimClass)を、対戦の場と同じ形で、絵の後ろとふちに付ける。
 //   絵の上には重ねない(モンスターの色を変えない。2026-10-31 社長「レアキラの光り方がモンスター自身の色を変えてる」)。
 //   光の中心は体の真ん中(84 の cardKiraBodyOf)。ふちの光は絵だけにかける
@@ -179386,7 +179406,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
         </div>);
       })()}
 
-      {dailyMasuAdvice&&(()=>{if(xmasNovelOpen)return null;/* 事件簿の上には出さない(r1206-018) */const who=activeAssistant;const lines=assistantSceneLinesFor(dailyMasuAdvice.shortcut===false?'dailyMasuAdviceBasic':'dailyMasuAdvice');const eligible=dailyMasuAdvice.eligible!==false;return(
+      {dailyMasuAdvice&&(()=>{if(xmasNovelOpen||successScreenOpen)return null;/* 事件簿の上には出さない(r1206-018)。モンサクの画面の上にも出さない(閉じて HOME に戻ったら出す・2026-12-08) */const who=activeAssistant;const lines=assistantSceneLinesFor(dailyMasuAdvice.shortcut===false?'dailyMasuAdviceBasic':'dailyMasuAdvice');const eligible=dailyMasuAdvice.eligible!==false;return(
         <div className="fixed inset-0 flex items-end justify-center" style={{position:'fixed',inset:0,zIndex:75000,backgroundColor:'rgba(2,6,23,.94)'}} role="dialog" aria-modal="true" aria-label="みゅあのワンポイントアドバイス">
           <div className="w-full max-w-md rounded-t-3xl border-t-2 border-x-2 border-pink-400 bg-slate-950 p-4" style={{paddingBottom:'calc(1rem + env(safe-area-inset-bottom))'}}>
             {dailyMasuAdvice.debugCount!=null&&<div className="mb-2 rounded-lg bg-fuchsia-700 px-2 py-1 text-center text-[9px] font-black text-white">DEBUG・登録数{dailyMasuAdvice.debugCount}体を想定</div>}

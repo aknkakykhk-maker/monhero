@@ -794,7 +794,7 @@ function MsxStart({ data, SUC, onCancel, onStart, bondLvOf, callNameOf, onOpenSh
           const role = m.friend ? { text: 'フレンド', kind: 'friend' } : m.kind === 'base' ? { text: 'ベースモン', kind: 'base' } : m.assistId ? { text: 'メモモン', kind: 'memo' } : { text: 'マスモン', kind: 'box' };
           return (<div key={i} className="msx-t6w">
             <MonsucMonCard m={{ ...msxTpCardM(rec, m, m.species), fav: [] }} size="m" tag={role} num={msxTpBonusText(m)} onClick={() => openSlot(i)} attrs={{ 'aria-label': `${i + 1}枠目 ${m.name}(押して変える)`, 'data-msx-slot': i, ...(m.assistId ? { 'data-msx-team-slot-assist': m.assistId } : {}), ...(m.boxId ? { 'data-msx-team-slot-box': m.boxId } : {}) }}/>
-            {!sameBond ? <small className="msx-t6b">親密度 {m.bond0}・{'\u200b'}タッグ +{m.tag}%</small> : null}
+            {!sameBond ? <small className="msx-t6b"><span style={{ whiteSpace: 'nowrap' }}>親密度 {m.bond0}</span>・{'\u200b'}<span style={{ whiteSpace: 'nowrap' }}>タッグ +{m.tag}%</span></small> : null}
           </div>); })}
       </MonsucCardGrid></div>
       <div className="msx-note msx-sl-legend" data-msx-slot-legend>{sameBond ? `どの枠も 初めの親密度 ${members[0].bond0}・友情タッグ +${members[0].tag}%。` : ''}カードの下は、そのモンスターといっしょにトレーニングしたときに伸びが上がる能力と割合(%)。{'\u200b'}効果が3つのモンスターは絵と数だけ(❤️ライフ・🏋️ちから・📖かしこさ・🎯命中・👣回避・🛡️丈夫さ)。{'\u200b'}カードを押すと入れ替え</div>

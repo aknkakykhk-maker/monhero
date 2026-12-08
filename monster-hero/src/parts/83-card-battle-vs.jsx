@@ -202,7 +202,13 @@ const CARD_VS_CSS = `
 //   aspect … 枠の 横÷縦 / spread … 横長の中身は、枠の幅のこの倍まで左右にはみ出してよい(高さが縮みすぎないように)
 //   表に無い絵は、前と同じ object-contain
 // 表のキーは images/ の下の道(images/ を付けると版を打つ道具が ?v= を付けてしまうため)
-const cardVsBoxOf = (src) => (typeof ART_CONTENT_BOXES !== 'undefined' && src ? ART_CONTENT_BOXES[String(src).split('?')[0].replace(/^images\//, '')] || null : null);
+// 表のキーはゲームが実際に読むファイルの名前(助手の絵は WebP)。.PNG の名前で渡されても assistantArtFile で同じ名前に替えて引く(2026-12-08)
+const cardVsBoxOf = (src) => {
+  if (typeof ART_CONTENT_BOXES === 'undefined' || !src) return null;
+  const file = String(src).split('?')[0];
+  const served = typeof assistantArtFile === 'function' ? assistantArtFile(file) : file;
+  return ART_CONTENT_BOXES[served.replace(/^images\//, '')] || ART_CONTENT_BOXES[file.replace(/^images\//, '')] || null;
+};
 // kira … キラ・レアキラの光(84 の CardKiraAura・cardKiraRimClass)を、対戦の場と同じ形で、絵の後ろとふちに付ける。
 //   絵の上には重ねない(モンスターの色を変えない。2026-10-31 社長「レアキラの光り方がモンスター自身の色を変えてる」)。
 //   光の中心は体の真ん中(84 の cardKiraBodyOf)。ふちの光は絵だけにかける

@@ -203,7 +203,7 @@ const makeRun = async (kind) => {
             if (st === 'friendtab') { const b = [...document.querySelectorAll('button')].find((x) => /フレンド/.test(x.innerText || '') && /まで|体/.test(x.innerText || '')); if (b) b.click(); return !!b; } // 枠を選ぶ画面の「🤝 フレンド」のタブ
             if (st === 'tabassist') { const b = document.querySelector('[data-msx-detail-btab="assist"]'); if (b) b.click(); return true; } // 詳細の「アシスト」のタブ(無ければそのまま)
             if (st === 'tabtech') { const mo = document.querySelector('[data-msx-asd-more]'); if (mo) { mo.click(); await new Promise((ok) => setTimeout(ok, 200)); } const b = [...document.querySelectorAll('button,[role=tab]')].find((x) => (x.innerText || '').trim() === '技'); if (b) b.click(); return !!b; } // 詳細の「技」のタブ
-            if (st === 'fpdetail' || st === 'fpdetail2') { const r = document.querySelectorAll('[data-msx-fp-row]')[st === 'fpdetail2' ? 1 : 0]; if (!r) return false; if (!r.classList.contains('on') && !document.querySelector('[data-msx-fp-detail="' + r.getAttribute('data-msx-fp-row') + '"]')) r.click(); await new Promise((ok) => setTimeout(ok, 150)); const d = document.querySelector('[data-msx-fp-detail]'); if (d) d.click(); return !!d; } // 2 = 2人目(アシストが外れる子) // フレンドから借りる札の「効果・詳細」
+            if (st === 'fpdetail' || st === 'fpdetail2') { const r = document.querySelectorAll('[data-msx-fp-row]')[st === 'fpdetail2' ? 1 : 0]; if (!r) return false; if (!r.classList.contains('on') && !document.querySelector('[data-msx-fp-detail="' + r.getAttribute('data-msx-fp-row') + '"]')) r.click(); let d = null; for (let i = 0; i < 15 && !d; i++) { await new Promise((ok) => setTimeout(ok, 150)); d = document.querySelector('[data-msx-fp-detail]'); } if (d) d.click(); return !!d; } /* 札の「効果・詳細」が出るまで待つ(重いときは 150ms で出ず落ちた・2026-12-08) */ // 2 = 2人目(アシストが外れる子) // フレンドから借りる札の「効果・詳細」
             if (st === 'asdcard') { const d = document.querySelector('[data-msx-assist-detail] [data-msx-assist-card][role=button]'); if (d) d.click(); return !!d || !!document.querySelector('[data-msx-assist-detail] [data-msx-assist-card]'); } // 上限・効く場面はたたまず最初から出す(r1119-033 窓-01)。押せる札が無くても札があれば進む
             if (st === 'partyopen') { const d = document.querySelector('[data-msx-party-open]'); if (d) d.click(); return !!d; } // 編成の列を押して7体の一覧の窓(r1119-069)
             if (st === 'cmtap') { const d = document.querySelector('[data-msx-cm]'); if (d) d.click(); return !!d; }
@@ -265,13 +265,28 @@ const makeRun = async (kind) => {
             if (st.startsWith('ptsup:')) { const [k, n] = st.slice(6).split('x'); const b = document.querySelector(`[data-msx-pts-row="${k}"] button[aria-label$="を上げる"]`); for (let i = 0; i < Number(n || 1); i++) if (b && !b.disabled) b.click(); return !!b; } // 能力ポイントの仮振り(r1115-044)
             if (st === 'ptsauto') return click(/おまかせで振る/);
             if (st === 'train') return click(/^💪 トレーニング/);
-            if (st === 'go') return click(/をする$/); // 2026-11-14 トレーニングのボタンは「丸太割りをする」のようにトレーニングの名前になった
+            if (st === 'go') return click(/(?:をする|\S ▶)$/); // 2026-11-14 トレーニングのボタンは「丸太割りをする」のようにトレーニングの名前になった。12/05 の板のボタン(r1205-065)で「丸太割り ▶」に
             if (st === 'praise') { const b = document.querySelector('[data-msx-react-how="praise"]'); if (b) { b.click(); return true; } return !document.querySelector('[data-msx-react]'); } // 2026-11-14 成功のあとは叱る・褒めるの段が出ない
             if (st === 'clinic') { if (!click(/通院/)) return false; await new Promise((r) => setTimeout(r, 300)); const g = document.querySelector('[data-msx-care-go]'); if (g && !g.disabled) { g.click(); return true; } return false; } // 2026-11-18 Issue #6807 UI-2: 通院は選ぶ画面で見込みを見てから実行ボタンで確定(結果の撮影が目的のまま)
-            if (st === 'begin') return click(/育成を(?:始|はじ)める/);
+            if (st === 'begin') { // 始める前の段(助手の物語を選ぶ「◯◯編にする ▶」・持ち物・色など)が増えても、「育成を始める」が出るまで「次へ」で進める(2026-12-08)
+              for (let i = 0; i < 10; i++) {
+                if (click(/育成を(?:始|はじ)める/)) return true;
+                if (!click(/編にする\s*▶$/) && !click(/^\s*次へ\s*▶\s*$/)) return false;
+                await new Promise((ok) => setTimeout(ok, 400));
+              }
+              return false;
+            }
             if (st === 'birthSkip') { // 円盤石から生まれる演出(56-monsuc-birth.jsx)を飛ばして「育成をはじめる」
-              const k = document.querySelector('[data-msx-birth-skip]'); if (k) k.click(); await new Promise((r) => setTimeout(r, 400));
-              const b = document.querySelector('[data-msx-birth-next]'); if (b) b.click(); return !!(k || b);
+              // 飛ばしたあと「育成をはじめる」が押せるようになるまで待つ。重いときは演出の画面が出直して飛ばしが効かないことがあるので、
+              //   押せるまで飛ばしを押し直す(前は 400ms 待つだけで、押せないまま次へ進み introNext が落ちた・2026-12-08)
+              let k = null, b = null;
+              for (let i = 0; i < 25; i++) {
+                b = document.querySelector('[data-msx-birth-next]');
+                if (b && !b.disabled) break;
+                const sk = document.querySelector('[data-msx-birth-skip]'); if (sk) { k = sk; sk.click(); }
+                await new Promise((r) => setTimeout(r, 200));
+              }
+              if (b && !b.disabled) b.click(); return !!(k || b);
             }
             if (st === 'introNext') { const b = document.querySelector('[data-msx-intro-next]'); if (!b) return false; b.click(); return true; }
             if (st === 'apt') { const r = document.querySelector('.msx [data-msx-st-toggle]'); if (!r) return false; r.click(); return true; }

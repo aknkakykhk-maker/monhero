@@ -249,7 +249,9 @@ const MSA_TECH_HABIT = Object.freeze({ heavy: ['重撃', '威力が高いぶん�
 function MsaHabit({ habit, long = false }) {
   const h = MSA_TECH_HABIT[habit];
   if (!h) return null;
-  return <span className={`msa-hb h-${habit}`} data-msa-habit={habit} title={h[1]}>{h[0]}{long ? <small>{h[1]}</small> : null}</span>;
+  const pill = <span className={`msa-hb h-${habit}`} data-msa-habit={habit} title={h[1]}>{h[0]}</span>;
+  // 説明つき(技の欄): 札は型の名前だけにして、説明は札の下にふつうの字で出す(狭い欄で札の中が折れて読みにくかった・2026-12-08)
+  return long ? <>{pill}<small className="msa-hb-note">{h[1]}</small></> : pill;
 }
 const MSA_TECH_GRADE_ROWS = [['power', 'ダメージ'], ['hit', '命中'], ['gd', 'ガッツダウン'], ['crit', 'クリティカル']];
 function MsaTechGrades({ base }) {
