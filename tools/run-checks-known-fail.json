@@ -42,14 +42,6 @@
     "5 件 NG"
    ]
   },
-  "assistant/assistant-life-clarity-check.js": {
-   "since": "2026-12-04",
-   "why": "助手の暮らしの画面を開く検査。main のままでも落ちる(部屋の作りが変わったあと検査が追いついていない見込み・担当の部で直す)",
-   "lines": [
-    "NG: [縦 390×844] ① 見守る・贈るの札に上がるもの — {\"w\":null,\"g\":null}",
-    "NG: [縦 390×844] ② にぎわいを押すと何の倍かが出る"
-   ]
-  },
   "assistant/assistant-life-friend-bond-browser-check.js": {
    "since": "2026-12-04",
    "why": "助手の暮らしの画面を開く検査。main のままでも落ちる(部屋の作りが変わったあと検査が追いついていない見込み・担当の部で直す)",
