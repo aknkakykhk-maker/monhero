@@ -196,13 +196,15 @@ const serve=()=>new Promise(resolve=>{
       const host=document.getElementById('song-select-probe');
       const cells=[...host.querySelectorAll('[data-rhythm-difficulty-best]')];
       const buttons=[...host.querySelectorAll('[data-rhythm-difficulty]')];
-      return {cells:cells.length,buttons:buttons.length,
+      // 選んでいる札は上の HIGH SCORE の箱に出るので札には書かない(2026-12-05 r1205-045)。それ以外の札に1つずつ出る
+      const selected=buttons.filter(button=>button.getAttribute('aria-pressed')==='true').map(button=>button.getAttribute('data-rhythm-difficulty'));
+      return {cells:cells.length,buttons:buttons.length-selected.length,selected,
         ids:cells.map(cell=>cell.getAttribute('data-rhythm-difficulty-best')),
         line:(host.querySelector('[data-rhythm-demo-best]')||{}).textContent||''};
     });
     ok('難易度ボタンごとに自己ベストが出る',
-      perDifficulty.cells===perDifficulty.buttons&&perDifficulty.cells>=1,
-      `${perDifficulty.cells}件 / ${perDifficulty.ids.join(',')}`);
+      perDifficulty.cells===perDifficulty.buttons&&perDifficulty.cells>=1&&perDifficulty.selected.length===1&&!perDifficulty.ids.includes(perDifficulty.selected[0]),
+      `${perDifficulty.cells}件 / ${perDifficulty.ids.join(',')}(選択中 ${perDifficulty.selected.join(',')} は上の箱)`);
 
     // 一覧のひし形は「難易度」ではなく「どこまで極めたか」で色が変わる
     // （2026-09-05・ユーザー指示）。記録を差し替えて、印が段ごとに変わることを見る。
