@@ -110,7 +110,7 @@ function MsxAidStrip({ s, v }) {
   return (
     <>
       <style>{msxAidLookCss(aid)}</style>
-      {g ? <div className={`lk-strip${g.ready === true ? ' ready' : g.ready === false ? ' wait' : ''}`} data-msx-aidx-gauge={aid} data-msx-aidx-ready={g.ready == null ? undefined : String(g.ready)}><span className="lk-ic">{t.icon}</span>{g.label ? <span className="lk-lb">{g.label}</span> : null}<MsxAidGaugeBody g={g}/>{g.note ? <span className="lk-n">{g.note}</span> : null}</div> : null}
+      {g ? <div className={`lk-strip${g.ready === true ? ' ready' : g.ready === false ? ' wait' : ''}`} data-msx-aidx-gauge={aid} data-msx-aidx-ready={g.ready == null ? undefined : String(g.ready)}><span className="lk-ic">{cardIconNode(t.icon, 16)}</span>{g.label ? <span className="lk-lb">{g.label}</span> : null}<MsxAidGaugeBody g={g}/>{g.note ? <span className="lk-n">{g.note}</span> : null}</div> : null}
     </>
   );
 }
@@ -128,7 +128,7 @@ function MsxAidName({ s }) {
   if (!aid || !s || s.aid !== aid) return null;
   const t = MSX_AIDLOOK[aid];
   const face = typeof msxFace === 'function' ? msxFace(aid, 'normal') : null; // 吹き出しと同じ出し口(着替えの服を固定しているときはその服の顔)
-  return <div className="lk-name" data-msx-aidx-name={aid}>{face ? <img src={face} alt=""/> : null}{t.icon} {t.name}の特訓</div>;
+  return <div className="lk-name" data-msx-aidx-name={aid}>{face ? <img src={face} alt=""/> : null}{cardIconNode(t.icon, 16)} {t.name}の特訓</div>;
 }
 // 置き場所: トレーニングの下の列・主なボタンの左(切り札)
 function MsxAidSpBtn({ s, v, ctx }) {

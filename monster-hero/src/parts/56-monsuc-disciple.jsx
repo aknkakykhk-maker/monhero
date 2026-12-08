@@ -140,7 +140,7 @@ function MsxDscUp({ s, o }) {
   const list = [o.dsc, o.dsc2].filter((u) => u && s.team[u.i]);
   if (!list.length) return null;
   return <>{list.map((u) => { const who = u.who === 2 ? 2 : 1; const nm = msxDscName(s.team[u.i]); const b = msxDscBelt(who, u.lv);
-    return <div key={who} className="v-lvup msx-dsc-up" data-msx-dsc-up={u.lv} data-msx-dsc-who={who}>{MSX_DSC_TEXT.icon} {who === 2 ? '二番弟子' : '弟子'}の{nm} <b>{u.max ? (who === 2 ? `Lv.${u.lv} 免許皆伝!` : `Lv.${u.lv} 一人前になった!`) : `Lv.${u.lv - 1} → Lv.${u.lv}`}</b>
+    return <div key={who} className="v-lvup msx-dsc-up" data-msx-dsc-up={u.lv} data-msx-dsc-who={who}>{cardIconNode(MSX_DSC_TEXT.icon, 16)} {who === 2 ? '二番弟子' : '弟子'}の{nm} <b>{u.max ? (who === 2 ? `Lv.${u.lv} 免許皆伝!` : `Lv.${u.lv} 一人前になった!`) : `Lv.${u.lv - 1} → Lv.${u.lv}`}</b>
       <small>{u.max && who === 1 ? 'いつでも友情タッグ・' : ''}{b.n}帯「{b.title}」・上がる量 +{u.add}%。あつ「{msxDscLine(u.lv, u.max, who)}」</small></div>; })}</>;
 }
 
@@ -203,7 +203,7 @@ function MsxDscEvent({ run, setRun, v, ev, ctx, onDone }) {
     </div>
     {hold ? (<>
       <div className="msx-dsc-pick msx-dsc-row" data-msx-dsc-next-pick={cur}>
-        <span className="k">{MSX_DSC_TEXT.icon} 二番弟子を迎える</span>
+        <span className="k">{cardIconNode(MSX_DSC_TEXT.icon, 16)} 二番弟子を迎える</span>
         <span className="dfc">{s.team.map((m, i) => <button type="button" key={i} className={`f${i === cur ? ' on' : ''}`} disabled={i === d.i} aria-pressed={i === cur} aria-label={msxDscName(m)} data-msx-dsc2-face={i} onClick={() => setNx(i)}>
           <img src={msxMonImg(m.species)} alt=""/>{i === rec ? <u>⭐</u> : null}</button>)}</span>
         <small style={{ flexBasis: '100%' }}>{msxDscName(s.team[cur])}{cur === rec ? '(おすすめ)' : ''}{MSX_DSC_TECH[msxDscTechKey(s, cur)] ? `・技「${MSX_DSC_TECH[msxDscTechKey(s, cur)].n}」` : ''}</small>
@@ -211,10 +211,10 @@ function MsxDscEvent({ run, setRun, v, ev, ctx, onDone }) {
       <div className="v-ft" style={{ marginTop: 6 }}><button type="button" onClick={() => setHold(null)}>戻る</button><button type="button" className="go" onClick={() => apply(hold, cur)} data-msx-dsc2-ok>二番弟子にする ▶</button></div>
     </>) : res ? (<>
       <div className="v-log" data-msx-dsc-res={res.pick}>
-        {res.pick === 'hard' ? <>{MSX_DSC_TEXT.icon} {nm} <b className="gu">弟子Lv {res.lv}</b>・体力 −{DS.hardHp}</> : null}
-        {res.pick === 'praise' ? <>{MSX_DSC_TEXT.icon} {nm} 親密度 <b className="gu">+{DS.praiseBond}</b>・ストレス <b className="gu">−{DS.praiseStress}</b></> : null}
+        {res.pick === 'hard' ? <>{cardIconNode(MSX_DSC_TEXT.icon, 16)} {nm} <b className="gu">弟子Lv {res.lv}</b>・体力 −{DS.hardHp}</> : null}
+        {res.pick === 'praise' ? <>{cardIconNode(MSX_DSC_TEXT.icon, 16)} {nm} 親密度 <b className="gu">+{DS.praiseBond}</b>・ストレス <b className="gu">−{DS.praiseStress}</b></> : null}
         {res.pick === 'trust' && MSX_DSC_TECH[res.tech] ? <>🥋 技「<b className="ga">{MSX_DSC_TECH[res.tech].n}</b>」{res.tk > 1 ? `が段${res.tk}に!` : 'を覚えた!'}<br/><small>{msxDscTechDesc(res.tech, res.tk)}(育成中ずっと)</small></> : null}
-        {Number.isInteger(res.ds2) && s.team[res.ds2] ? <><br/>{MSX_DSC_TEXT.icon} 二番弟子に <b className="ga">{msxDscName(s.team[res.ds2])}</b> を迎えた</> : null}
+        {Number.isInteger(res.ds2) && s.team[res.ds2] ? <><br/>{cardIconNode(MSX_DSC_TEXT.icon, 16)} 二番弟子に <b className="ga">{msxDscName(s.team[res.ds2])}</b> を迎えた</> : null}
       </div>
       <div className="v-ft" style={{ marginTop: 6 }}><button type="button" className="go" onClick={() => onDone({ ...run, out: { ...o, dsPick: undefined } })} data-msx-dsc-next>次へ ▶</button></div>
     </>) : (
@@ -232,7 +232,7 @@ function MsxDscPickRow({ SUC, members, species, value, onChange }) {
   const nm = (m) => (m.name && m.name !== m.species ? m.name : (typeof msxMonName === 'function' ? msxMonName(m.species) : m.species));
   const tk = members[cur] && Array.isArray(members[cur].top) ? MSX_DSC_TECH[members[cur].top[0]] : null;
   return <div className="v-sum msx-dsc-row" data-msx-dsc-pick={cur}>
-    <span className="k">{MSX_DSC_TEXT.icon} {MSX_DSC_TEXT.pickHead}</span>
+    <span className="k">{cardIconNode(MSX_DSC_TEXT.icon, 16)} {MSX_DSC_TEXT.pickHead}</span>
     <span className="dfc">{members.map((m, i) => <button type="button" key={i} className={`f${i === cur ? ' on' : ''}`} aria-pressed={i === cur} aria-label={nm(m)} data-msx-dsc-face={i} onClick={() => onChange(i)}>
       <img src={typeof msxMonImg === 'function' ? msxMonImg(m.species) : ''} alt=""/>{i === rec ? <u>⭐</u> : null}</button>)}</span>
     <small className="v-sumsub" style={{ flexBasis: '100%' }}>{nm(members[cur])}{cur === rec ? '(おすすめ)' : ''}{tk ? `・技「${tk.n}」` : ''}。{MSX_DSC_TEXT.pickNote}</small>
