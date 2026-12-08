@@ -136,7 +136,16 @@ const AUTO_METER_WORSE=3;
 
   // --- 2. テンポ・拍・拍子・刻み ---
   // 人が耳で合わせた値（rhythm-timing.js）や、コマンドで指定した値があればそちらを優先する。
-  const detected=await detectTiming(audioRelative,{features});
+  const detectedRaw=await detectTiming(audioRelative,{features});
+  // 検査用(--simulate-detected '{"bpm":…,"beatsPerBar":…,"beatZeroMs":…}'): 自動判定のテンポ・拍子・拍の頭だけを差し替える。打点・音は本物のまま。
+  // 拍子の読み違いの自動修正(7b)は、ブラウザの音の読み方が変わると題材の曲で読み違いが起きなくなり、確かめられなくなった(2026-12-08)。
+  // 前に起きていた読み違いをここで再現して、警告から自動修正までの道を確かめる(tools/mode/rhythm-audio-meter-autofix-check.js)
+  const simulated=(()=>{try{return JSON.parse(arg('--simulate-detected','null'));}catch(e){return null;}})();
+  const detected=detectedRaw&&simulated&&Number.isFinite(simulated.bpm)&&simulated.bpm>0
+    ?{...detectedRaw,bpm:simulated.bpm,beatMs:60000/simulated.bpm,
+      ...(Number.isFinite(simulated.beatsPerBar)?{beatsPerBar:simulated.beatsPerBar}:{}),
+      ...(Number.isFinite(simulated.beatZeroMs)?{beatZeroMs:simulated.beatZeroMs}:{})}
+    :detectedRaw;
   const registered=registeredTiming(trackId);
   const confirmed=entry?.confirmedTiming||null;
   const timing=(()=>{

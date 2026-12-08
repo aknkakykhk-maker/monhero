@@ -381,7 +381,7 @@ function AlfGuestBook({ s, card, sec, onVisit }) {
               <span className="shrink-0 whitespace-nowrap text-[10px] text-slate-400">{alfAgoText(last)}・{days}日</span>
               {house ? <button type="button" className="shrink-0 rounded-xl bg-orange-400 px-2 py-1 text-[10.5px] font-black text-slate-950" data-alb-return={id} onClick={() => onVisit(house)}>🚶 返しに行く</button> : null}
             </div>
-            <p className="text-[10.5px] leading-snug text-slate-300">{did.map((t, i) => <span key={i} className="whitespace-nowrap">{i ? '・' : ''}{t}</span>)}{x.in.includes(today) ? <span className="whitespace-nowrap font-black text-pink-200">・🌸 スタンプ +1</span> : null}</p>
+            <p className="text-[10.5px] leading-snug text-slate-300">{did.map((t, i) => <React.Fragment key={i}>{i ? <wbr/> : null}<span className="whitespace-nowrap">{i ? '・' : ''}{t}</span></React.Fragment>)}{x.in.includes(today) ? <><wbr/><span className="whitespace-nowrap font-black text-pink-200">・🌸 スタンプ +1</span></> : null}</p>{/* 区切りごとに折り返せるように(2026-12-08 縦 390 で「🌸 スタンプ +1」が右へはみ出していた) */}
           </div>); })
         : <p className="text-[11px] text-slate-400" data-alb-guests-none>この7日、来てくれたフレンドはまだいません。あなたが訪ねて置き手紙を残すと、相手のお客さん帳に載ります。</p>}
       <p className="mt-1 text-[10px] leading-snug text-slate-400">フレンドか、フレンドの助手が来てくれた日は、その人とのおなじみ度のスタンプが1個たまります(1人につき1日1個)。</p>
