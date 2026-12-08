@@ -361,7 +361,7 @@ const JA_WORDS_KEEP = ['ひととおり', 'やさし', 'はね返', 'しとけ',
 //   検査: tools/boot/ja-wrap-lines-check.js(助手・お話・カードバトルの台詞を全部描いて、続きの途中で折れた行を数える)
 // 続きはひらがなで始まる(カタカナのあとの長音「ブリーダー」の「ー」は続きに入れない)
 const JA_KANA_RUN = /[ぁ-ゖゝゞ][ぁ-ゖゝゞー]*/g;
-const jaKeepKanaRuns = (s, chunks, segs, { visible, letters, inKeepWord }) => {
+const jaKeepKanaRuns = (s, chunks, segs, { visible, letters, inKeepWord, keepWordEnds = new Set() }) => {
   const breaks = new Set();
   let at = 0;
   for (let k = 0; k < chunks.length - 1; k++) { at += chunks[k].length; breaks.add(at); }
@@ -395,6 +395,8 @@ const jaKeepKanaRuns = (s, chunks, segs, { visible, letters, inKeepWord }) => {
     // 続きのあと(ひらがな|漢字・カタカナ)。「お・ご」のすぐあと(お|話)は言葉の途中
     else if (isHira(s[p - 1]) && !isHira(s[p])) sc = /(?:^|[^ぁ-ゖ])[おご]$/.test(s.slice(0, p)) ? -100 : 180;
     else if (afterTeDe(p)) sc = 300;
+    // カタカナ・英字のすぐあとの1字の助詞のあと(「イベントに|しちゃお」)。道具の区切りでなくても助詞だと言い切れる
+    else if (sureParticle(p) && !segEndAt.has(p)) sc = 150;
     // 「お・ご」の手前(ちゃんと|お話し・よろしく|お願い)
     else if (/^[おご]/.test(s[p]) && /[ぁ-ゖ一-龯]/.test(s[p + 1] || '') && segStartAt.has(p)) sc = 280;
     // 漢字のすぐあとの送り仮名1字のあと(お話し|する・押し|切る)は言葉の途中
@@ -407,7 +409,8 @@ const jaKeepKanaRuns = (s, chunks, segs, { visible, letters, inKeepWord }) => {
     else if (/^[はがをにもとへやの]$/.test(next)) sc = 120;
     // 1字の助詞のあと。漢字のあと(今日も|みんな)は助詞だと分かるのでよいが、ひらがなのあと(すっかりは|まって)は言葉の頭のことがある
     //   (漢字のあとでも「は」は「昨日は|まって」のように言葉の頭のことがあるので低いまま)
-    else if (/^[はがをにでとものへや]$/.test(prev)) sc = /[一-龯々ァ-ヶA-Za-z0-9]/.test(s[p - 2] || '') && prev !== 'は' ? 150 : 40;
+    //   語の一覧(JA_WORDS_KEEP)の言葉のすぐあと(いっしょに|いられる)も、言葉が終わっているので助詞だと言い切れる(2026-12-08 モンサク第2話「いっしょ／にいられる」)
+    else if (/^[はがをにでとものへや]$/.test(prev)) sc = (/[一-龯々ァ-ヶA-Za-z0-9]/.test(s[p - 2] || '') || keepWordEnds.has(p - 1)) && prev !== 'は' ? 150 : 40;
     // ひらがなどうしのほかの区切り(道具は「わか|らん」「そろって|る」と言葉の中でも区切る)
     //   言い切りの形(た・い・る・う・だ など)のあとに「ん・の・よ・ね・わ・か・さ・ぞ・で・じ」が来る所(さびしかった|んでつね)は文の切れ目なので高く
     else if (/[たいるうだくすつむぶぐぬ]$/.test(s.slice(0, p)) && /^[んのよねわかさぞでじ]/.test(s[p])) sc = 110;
@@ -451,7 +454,8 @@ const jaKeepKanaRuns = (s, chunks, segs, { visible, letters, inKeepWord }) => {
       // 続きの手前・あとと、続きの中のよい所を、点で比べて選ぶ
       const cand = [];
       for (const [a, b] of runs) for (const p of [a, b]) {
-        if (p <= x || p >= y || inKeepWord(p) || !segEndAt.has(p)) continue;
+        // 道具が区切らない所でも、続きの終わりの1字の助詞と漢字のあいだ(「みんなに|当たる」。道具は「に当たる」と1語に読む)は文節の切れ目
+        if (p <= x || p >= y || inKeepWord(p) || (!segEndAt.has(p) && !(p === b && b - a >= 2 && /[はがをにへとでの]$/.test(s.slice(0, p)) && /^[一-龯]/.test(s[p] || '')))) continue;
         // 送り仮名(「来|て」「強|く」)の手前・小さい字の手前・閉じる記号の手前では分けない
         if (p === a && /^[ぁ-ゖ](?:[^ぁ-ゖ]|$)/.test(s.slice(a, a + 2)) && b - a <= 2) continue;
         if (/^[ぁぃぅぇぉっゃゅょゎー、。！？!?」』）)…‥〜～・]/.test(s[p] || '')) continue;
@@ -463,6 +467,10 @@ const jaKeepKanaRuns = (s, chunks, segs, { visible, letters, inKeepWord }) => {
         cand.push(p);
       }
       for (let q = x + 1; q < y; q++) if (runOf(q) && okInside(q)) cand.push(q);
+      // カタカナ・英字のすぐあとの1字の助詞のあと(「イベントに|しちゃお」)。道具が「にし|ちゃ」と読んで区切らなくても、助詞だと言い切れる
+      //   (「ゲームで|す」のような「です・でし」は除く。小さい字・長音の手前でも分けない)
+      for (let q = x + 1; q < y; q++) if (!cand.includes(q) && runOf(q) && sureParticle(q) && !inKeepWord(q)
+        && !/^[ぁぃぅぇぉっゃゅょゎゕゖー]/.test(s[q]) && !(s[q - 1] === 'で' && /^[すしきもはる]/.test(s[q]))) cand.push(q);
       const p = pick(x, y, cand);
       if (p >= 0) { breaks.add(p); added = true; }
     }
@@ -471,6 +479,23 @@ const jaKeepKanaRuns = (s, chunks, segs, { visible, letters, inKeepWord }) => {
   const bs = sorted();
   const out = [];
   for (let i = 0; i + 1 < bs.length; i++) out.push(s.slice(bs[i], bs[i + 1]));
+  //   句読点で終わる1〜2字の文節(「来よ。」「物も、」「ねぇ。」)は、手前と合わせると1行に入らないとき、手前のかたまりの中のよい所まで折り目を前へずらす
+  //   (「全部そろえてから|来よ。」→「全部|そろえてから来よ。」・2026-12-08)。ずらした先の両側に字が2字以上残り、あとの側が1行に入るときだけ(手前に残った2字は、次の決まりで手前のかたまりとつなぐ)。
+  //   1行に入るひらがなの続きの中(「みんな|そろってる」)へはずらさない
+  for (let k = 1; k < out.length; k++) {
+    const c = out[k], v = out[k - 1];
+    if (letters(c) > 2 || !/^[ぁ-ゖァ-ヶ一-龯]/.test(c) || !/[、。！？!?…‥]$/.test(c) || !/[ぁ-ゖァ-ヶ一-龯]$/.test(v) || /\s/.test(v + c)) continue;
+    const x = out.slice(0, k - 1).join('').length, y = x + v.length + c.length;
+    if (visible(v + c) <= JA_WRAP_LINE) continue;
+    const strong = (q) => score(q, q, q) >= 150;
+    const shortRun = (q) => { const r = runOf(q); return !!r && visible(s.slice(r[0], r[1])) <= JA_WRAP_LINE; };
+    const edge = (q) => isHira(s[q - 1]) !== isHira(s[q]) && segEndAt.has(q) && /[ぁ-ゖ一-龯ァ-ヶ]/.test(s[q - 1]) && !/^[ぁぃぅぇぉっゃゅょゎー]/.test(s[q]) && !inKeepWord(q)
+      && !(/[一-龯々][きしちひみりっ]$/.test(s.slice(0, q)) && /^[一-龯]/.test(s[q]));
+    const cand = [];
+    for (let q = x + 1; q < x + v.length; q++) if (((runOf(q) && okInside(q) && !shortRun(q)) || edge(q)) && strong(q) && letters(s.slice(x, q)) >= 2 && letters(s.slice(q, x + v.length)) >= 2 && visible(s.slice(q, y)) <= JA_WRAP_LINE) cand.push(q);
+    const q = pick(x, y, cand);
+    if (q >= 0) out.splice(k - 1, 2, s.slice(x, q), s.slice(q, y));
+  }
   // 字が1〜2字だけで句読点で終わらないかたまり(「結局」「膝が」「別の」)は、狭い吹き出しでそれだけの行になりやすいので、
   //   あとのかたまりと合わせて1行に入るならつなぐ(句読点・かっこ・記号をまたぐと、ブラウザがそこで折るのでつながない)
   for (let k = 0; k + 1 < out.length; k++) {
@@ -559,6 +584,10 @@ const jaWrapPoints = (text) => {
     const inKao = (pos) => kao.some(([a, b]) => pos > a && pos < b);
     const keepWords = [];
     for (const w of JA_WORDS_KEEP) for (let i = s.indexOf(w); i >= 0; i = s.indexOf(w, i + 1)) keepWords.push([i, i + w.length]);
+    // 最後に折り目を外す日付・名前(JA_WRAP_NO_BREAK)の中も、はじめから折らない所として扱う。
+    //   外すだけだと、長いかたまりを分ける所に名前の中(「クリスマス|会をいたしませんか」)を選んだあと外され、
+    //   かたまりが1行に入らないまま残ってブラウザが「いたし／ませんか」と折っていた(2026-12-08 ja-wrap-lines-check)
+    for (const re of JA_WRAP_NO_BREAK) for (const m of s.matchAll(re)) keepWords.push([m.index, m.index + m[0].length]);
     const inKeepWord = (pos) => keepWords.some(([a, b]) => pos > a && pos < b);
     // 道具が空白と「(」を1つの区切りにすることがあるので、空白のすぐあとから顔文字が始まる所も「始まり」とみなす
     const kaoStart = (pos) => kao.some(([a]) => pos === a || (a > pos && /^\s+$/.test(s.slice(pos, a))));
@@ -679,12 +708,14 @@ const jaWrapPoints = (text) => {
       // 境目を含む部分(空白で区切った中)が7字を超えるときだけ分ける
       if (m && visible(m[1].split(/\s/).pop() + m[2].split(/\s/)[0]) > 7 && letters(m[1]) >= 2 && letters(m[2]) >= 2) chunks.splice(k, 1, m[1], m[2]);
     }
-    return jaWrapUnbreak(jaKeepKanaRuns(s, chunks, segs, { visible, letters, inKeepWord }));
+    return jaWrapUnbreak(jaKeepKanaRuns(s, chunks, segs, { visible, letters, inKeepWord, keepWordEnds: new Set(keepWords.map(([, b]) => b)) }));
   } catch { return s; }
 };
 // 丸ごと包むのは、吹き出しのいちばん狭い1行(本文104〜112pxで約10字)に入るものだけ(長いと字が吹き出しの外へ出る)。字の無い顔文字だけは14字まで
 const jaKeepWhole = (seg) => ([...seg].length <= JA_WRAP_LINE || (!/[ぁ-ゖァ-ヶ一-龯A-Za-z0-9]/.test(seg) && seg.length <= 14))
-  && (/[…‥～〜♡]/u.test(seg) || /[0-9０-９]・[0-9０-９]/.test(seg) /* 数の並び「2・4・6」。ブラウザは「・」のあとで折る */ || /\p{Extended_Pictographic}/u.test(seg) || /[」』？！?!][ぁ-ゖ笑ｗwW]/.test(seg) || /[。、][ぁぃぅぇぉっゃゅょ]/.test(seg)
+  && (/[…‥～〜♡]/u.test(seg) || /[0-9０-９]・[0-9０-９]/.test(seg) /* 数の並び「2・4・6」。ブラウザは「・」のあとで折る */
+    || /[A-Za-z0-9][.,:][ぁ-ゖァ-ヶ一-龯]/.test(seg) /* 英字の「.」のすぐあとのかな(「ver.があって」)。ブラウザは「.」のあとで折る(2026-12-08) */
+    || /[—―]{2}[ぁ-ゖァ-ヶ一-龯]/.test(seg) /* 「——もしも、」。ブラウザは「——」のあとで折る(2026-12-08) */ || /\p{Extended_Pictographic}/u.test(seg) || /[」』？！?!][ぁ-ゖ笑ｗwW]/.test(seg) || /[。、][ぁぃぅぇぉっゃゅょ]/.test(seg)
   || !/[ぁ-ゖァ-ヶ一-龯A-Za-z0-9]/.test(seg) || /[(（][^()（）]*[^ぁ-ゖァ-ヶ一-龯ーA-Za-z0-9０-９\s、。・！？!?()（）][^()（）]*[)）]/.test(seg));
 // かたまり1つを、折らない枠で包む所([字, true])とそのままの所([字, false])に分ける(jaWrap と検査 ja-wrap-lines-check.js が使う)。
 // 空白で分けてから部分ごとに決める(空白をまたいで包むと、「大丈夫！ いってらっしゃい〜」が1行のまま吹き出しからはみ出した。2026-10-24)。
@@ -710,6 +741,19 @@ const jaWrapPieces = (seg) => {
   }
   return out;
 };
+// 事件簿とクリスマスのお話の名前(JA_WRAP_NAME_KEEP)を、そのあとの助詞1字・句読点ごと切り出す([字, 名前か] の並び。jaWrap と検査 ja-wrap-lines-check.js が使う)。
+//   名前だけを包むと、すぐあとで折れて「シュプール／で、」と助詞が行の頭に来た(2026-12-08)
+const jaWrapNamePieces = (t) => {
+  if (!JA_WRAP_NAME_KEEP.test(t)) return [[t, false]];
+  const xs = t.split(JA_WRAP_NAME_SPLIT), out = [];
+  for (let j = 0; j < xs.length; j++) {
+    if (j % 2 === 0) { if (xs[j]) out.push([xs[j], false]); continue; }
+    const tail = ((xs[j + 1] || '').match(/^(?:[はがをにでとものへや](?![ぁ-ゖ]))?[、。！？!?」』）)]*/) || [''])[0];
+    if (tail) xs[j + 1] = xs[j + 1].slice(tail.length);
+    out.push([xs[j] + tail, true]);
+  }
+  return out;
+};
 const jaWrap = (text) => {
   // 文字でない物が来たときの守り(2026-10-27 MFバトルカードのトップの吹き出しに「[object Object]」が出た)。
   //   画面の部品(React の要素)はそのまま出す。{ text } の形なら text を使う。ほかは出さない
@@ -724,8 +768,12 @@ const jaWrap = (text) => {
   const keep = (t, k) => <span key={k} data-ja-keep style={{ whiteSpace: 'nowrap' }}>{t}</span>;
   // 空白で始まるかたまりの手前には印(<wbr>)を置かない。空白はもともと折れるうえ、「折らない枠」+<wbr>+「空白で始まる字」の並びで
   // Chromium が落ちた(行の長さをそろえる text-wrap: balance・pretty のとき。2026-10-24 台詞「本当に極限…！ (>人<;)」で見つけた)
-  // 事件簿とクリスマスのお話の名前(JA_WRAP_NAME_KEEP)は、長くても折らない枠で包む(「ペンション・／シュプール」ブラウザは「・」のあとで折る。2026-11-27 r1126-078)
-  const names = (t, k) => (JA_WRAP_NAME_KEEP.test(t) ? t.split(JA_WRAP_NAME_SPLIT).map((x, j) => (j % 2 === 1 ? keep(x, `${k}n${j}`) : x)) : t);
+  // 事件簿とクリスマスのお話の名前(JA_WRAP_NAME_KEEP)は、ひとかたまりの箱で包む(「ペンション・／シュプール」ブラウザは「・」のあとで折る。2026-11-27 r1126-078)。
+  //   箱は行の幅より広くならず(inline-block・max-width。目に見えない1px未満のはみ出しで名前を割らないよう1pxだけゆとり)、名前が1行に入らない狭い吹き出しのときだけ箱の中の「・」のあとで折れる
+  //   (ずっと折らない枠だと、狭い吹き出しで名前が枠の外へはみ出した。2026-12-08)
+  const names = (t, k) => (JA_WRAP_NAME_KEEP.test(t) ? jaWrapNamePieces(t).map(([x, isName], j) => (isName
+    ? <span key={`${k}n${j}`} data-ja-keep style={{ display: 'inline-block', width: 'max-content', maxWidth: 'calc(100% + 1px)' }}>{x.split(/(?<=・)/).map((y, q) => <React.Fragment key={q}>{q > 0 && <wbr/>}<span style={{ whiteSpace: 'nowrap' }}>{y}</span></React.Fragment>)}</span>
+    : x)) : t);
   return s.split('\u200B').map((seg, i) => <React.Fragment key={i}>{i > 0 && !/^\s/.test(seg) && <wbr/>}{jaWrapPieces(seg).map(([t, kp], k) => (kp ? keep(t, k) : names(t, k)))}</React.Fragment>);
 };
 // 太字(<b>)などが混ざった文用。文字の部分だけを jaWrap に通す(2026-10-26 マスモン設定「金色のノー／ツに」)。JA_WRAP_STYLE と一緒に使う
