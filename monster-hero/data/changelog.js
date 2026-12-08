@@ -35,6 +35,12 @@
 // 迷ったら「公開初日に遊ぶ人がこれを読んで意味が分かるか」で決める。
 const CHANGELOG = [
   {
+    date: "2026-12-09 06:33", type:'fix', group:'assistant', title:'助手の家の掲示板で、長い出来事が読みやすくなりました', status:'new',
+    items:[
+      '助手ライフの家の「今日あったこと」の掲示板で、長い出来事が1行で切れず、2行まで出るようになりました。',
+    ],
+  },
+  {
     date: "2026-12-08 22:37", seenAliases:['fix-1u6o8ry','fix-zyeeb6','fix-q9srxh','fix-1nswkrl'], type:'fix', group:'success', title:'モンサクの修行・育成・詳細・編成の画面が見やすくなりました', status:'new',
     items:[
       '■修行の画面',
