@@ -44,6 +44,14 @@ const open = async (browser, reducedMotion, width = 390, species = 'Mocchi', loy
     // 効果音を数える(鳴らさない)
     window.__se = {};
     Object.keys(Audio_.fgSe).forEach((k) => { Audio_.fgSe[k] = () => { window.__se[k] = (window.__se[k] || 0) + 1; }; });
+    // 演出の一新(56-monsuc-btfx.jsx・公開済み)では、当たり・ガード・はずれは録音の音(SuccessSound.seFile)で鳴る。その音も数える(当たり=rnwHit / ガード=rnwGuard / はずれ=rnwMiss)
+    if (typeof SuccessSound !== 'undefined' && SuccessSound && typeof SuccessSound.seFile === 'function') {
+      SuccessSound.seFile = (src) => {
+        const f = String(src || '');
+        const k = /se-ms-(?:strike|slash|fire|thunder|magic|dark|water)/.test(f) ? 'rnwHit' : /se-bt-guard/.test(f) ? 'rnwGuard' : /se-ms-miss/.test(f) ? 'rnwMiss' : null;
+        if (k) window.__se[k] = (window.__se[k] || 0) + 1;
+      };
+    }
     window.__fx = 0;
     window.__acc = {};
     new MutationObserver(() => { if (document.querySelector('[data-skill-fx]')) window.__fx++; ['.msa-dim', '.msa-flash', '.msa-critcut', '.msa-dust', '.msa-fin', '.msa-burst', '[data-msa-tier]', '.msa-ko.big', '[data-msa-judge]'].forEach((q) => { if (document.querySelector(q)) window.__acc[q] = (window.__acc[q] || 0) + 1; }); }).observe(document.body, { subtree: true, childList: true });
@@ -225,8 +233,8 @@ const open = async (browser, reducedMotion, width = 390, species = 'Mocchi', loy
       await page.waitForFunction(() => document.querySelector('[data-msc-end]'), null, { timeout: 180000 }).catch(() => {});
       await page.waitForTimeout(600);
       const se = await page.evaluate(() => window.__se);
-      const hitSe = (se.attack || 0) + (se.enemyAttack || 0) + (se.crit || 0) + (se.guard || 0) + (se.trainingMove || 0);
-      check('③ 技の音(当たる・会心・ガード・はずれ)が鳴る', hitSe >= 3 && ((se.attack || 0) + (se.enemyAttack || 0) + (se.crit || 0)) > 0, JSON.stringify(se));
+      const hitSe = (se.attack || 0) + (se.enemyAttack || 0) + (se.crit || 0) + (se.guard || 0) + (se.trainingMove || 0) + (se.rnwHit || 0) + (se.rnwGuard || 0) + (se.rnwMiss || 0);
+      check('③ 技の音(当たる・会心・ガード・はずれ)が鳴る', hitSe >= 3 && ((se.attack || 0) + (se.enemyAttack || 0) + (se.crit || 0) + (se.rnwHit || 0)) > 0, JSON.stringify(se));
       check('③ 決着で勝ち/負けの音が1回', ((se.victory || 0) + (se.trainingFail || 0)) === 1, `${se.victory || 0}/${se.trainingFail || 0}`);
       check('⑤(対照) ふつうの設定では技の動きが出る', await page.evaluate(() => window.__fx > 0));
       const acc = await page.evaluate(() => window.__acc);
