@@ -410,13 +410,6 @@
     "NG: 🔄横320・字が広い: 曲の一覧の74行で、Lv.・スコア・版の札などが重ならず行に収まる — 18件 six_eternel_beat: 「799,166」が行の外へ出る / freedom_dive: 「799,166」が行の外へ出る / grievous_lady: 「799,166」が行の外へ出る / evans: 「799,166」が行の外へ出る / humanoid: 「799,166」が行の外へ出る / lamia: 「799,166」が行の外へ出る"
    ]
   },
-  "mode/rhythm-song-select-check.js": {
-   "since": "2026-12-07",
-   "why": "main でも落ちる(--refresh-known-fail で main の結果から載せた・担当の部で直す)",
-   "lines": [
-    "NG: 難易度ボタンごとに自己ベストが出る — 4件 / EASY,NORMAL,EXPERT,MASTER"
-   ]
-  },
   "mode/rhythm-song-shop-check.js": {
    "since": "2026-12-05",
    "why": "main でも落ちる(--refresh-known-fail で main の結果から載せた・担当の部で直す)",
