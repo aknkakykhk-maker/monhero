@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: fdd48abf501df7ad
+// generated-sha256: d02fd8f4ba19bbd0
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -44176,8 +44176,6 @@ const jaKeepKanaRuns = (s, chunks, segs, { visible, letters, inKeepWord, keepWor
     // 続きのあと(ひらがな|漢字・カタカナ)。「お・ご」のすぐあと(お|話)は言葉の途中
     else if (isHira(s[p - 1]) && !isHira(s[p])) sc = /(?:^|[^ぁ-ゖ])[おご]$/.test(s.slice(0, p)) ? -100 : 180;
     else if (afterTeDe(p)) sc = 300;
-    // カタカナ・英字のすぐあとの1字の助詞のあと(「イベントに|しちゃお」)。道具の区切りでなくても助詞だと言い切れる
-    else if (sureParticle(p) && !segEndAt.has(p)) sc = 150;
     // 「お・ご」の手前(ちゃんと|お話し・よろしく|お願い)
     else if (/^[おご]/.test(s[p]) && /[ぁ-ゖ一-龯]/.test(s[p + 1] || '') && segStartAt.has(p)) sc = 280;
     // 漢字のすぐあとの送り仮名1字のあと(お話し|する・押し|切る)は言葉の途中
@@ -44187,7 +44185,8 @@ const jaKeepKanaRuns = (s, chunks, segs, { visible, letters, inKeepWord, keepWor
     //   (「そろって|る」「知って|た」の「てる・てた」は1語なので除く)
     else if (/(?:から|まで|けど|ので|のに|ても|でも|には|では|とは|って|たら|だら|れば|ながら|けれど)$/.test(prev) && !(/[てで]$/.test(prev) && /^[るた]/.test(s[p]))) sc = 260;
     // 1字の助詞の手前(すっかり|はまって)。助詞でも言葉の頭でも、言葉は割れない
-    else if (/^[はがをにもとへやの]$/.test(next)) sc = 120;
+    //   道具が助詞と次の漢字を1語に読んだ所(みんな|に当たる)も、助詞の手前(2026-12-08)
+    else if (/^[はがをにもとへやの]$/.test(next) || /^[はがをにもとへやの][一-龯]/.test(next)) sc = 120;
     // 1字の助詞のあと。漢字のあと(今日も|みんな)は助詞だと分かるのでよいが、ひらがなのあと(すっかりは|まって)は言葉の頭のことがある
     //   (漢字のあとでも「は」は「昨日は|まって」のように言葉の頭のことがあるので低いまま)
     //   語の一覧(JA_WORDS_KEEP)の言葉のすぐあと(いっしょに|いられる)も、言葉が終わっているので助詞だと言い切れる(2026-12-08 モンサク第2話「いっしょ／にいられる」)
@@ -44235,8 +44234,7 @@ const jaKeepKanaRuns = (s, chunks, segs, { visible, letters, inKeepWord, keepWor
       // 続きの手前・あとと、続きの中のよい所を、点で比べて選ぶ
       const cand = [];
       for (const [a, b] of runs) for (const p of [a, b]) {
-        // 道具が区切らない所でも、続きの終わりの1字の助詞と漢字のあいだ(「みんなに|当たる」。道具は「に当たる」と1語に読む)は文節の切れ目
-        if (p <= x || p >= y || inKeepWord(p) || (!segEndAt.has(p) && !(p === b && b - a >= 2 && /[はがをにへとでの]$/.test(s.slice(0, p)) && /^[一-龯]/.test(s[p] || '')))) continue;
+        if (p <= x || p >= y || inKeepWord(p) || !segEndAt.has(p)) continue;
         // 送り仮名(「来|て」「強|く」)の手前・小さい字の手前・閉じる記号の手前では分けない
         if (p === a && /^[ぁ-ゖ](?:[^ぁ-ゖ]|$)/.test(s.slice(a, a + 2)) && b - a <= 2) continue;
         if (/^[ぁぃぅぇぉっゃゅょゎー、。！？!?」』）)…‥〜～・]/.test(s[p] || '')) continue;
@@ -44247,12 +44245,25 @@ const jaKeepKanaRuns = (s, chunks, segs, { visible, letters, inKeepWord, keepWor
         if (/[「『（(【〔〈《\s]/.test(s[p - 1] || '') || /\s/.test(s[p] || '')) continue;
         cand.push(p);
       }
-      for (let q = x + 1; q < y; q++) if (runOf(q) && okInside(q)) cand.push(q);
-      // カタカナ・英字のすぐあとの1字の助詞のあと(「イベントに|しちゃお」)。道具が「にし|ちゃ」と読んで区切らなくても、助詞だと言い切れる
-      //   (「ゲームで|す」のような「です・でし」は除く。小さい字・長音の手前でも分けない)
-      for (let q = x + 1; q < y; q++) if (!cand.includes(q) && runOf(q) && sureParticle(q) && !inKeepWord(q)
-        && !/^[ぁぃぅぇぉっゃゅょゎゕゖー]/.test(s[q]) && !(s[q - 1] === 'で' && /^[すしきもはる]/.test(s[q]))) cand.push(q);
-      const p = pick(x, y, cand);
+      // 続きの中で分けるのは、続きが1行に入らないときか、ほかに分けられる所が無いときだけ
+      //   (1行に入る続きの中で分けると「イベントにし|ちゃお」と言葉が割れる。手前の「イベント|にしちゃお」を選ぶ。2026-12-08)
+      const inner = [];
+      for (let q = x + 1; q < y; q++) if (runOf(q) && okInside(q)) inner.push(q);
+      //   文の組み立てで切れ目になる所(「て・で」のあと・助詞の手前・「から・けど」などのあと・「お・ご」の手前)は、1行に入る続きの中でも使う
+      //   (明日にして|もいい・未受取が|あるよ・殴って|きてる)。外すのは道具の区切りだけの所(にし|ちゃお)
+      const gramOk = (q) => {
+        const b = s.slice(0, q), n = s[q];
+        return (/て$/.test(b) && /^[^るたはぁぃぅぇぉっゃゅょー]/.test(n) && !/^も(?:[いうよ、。！？!?…]|$)/.test(s.slice(q, q + 2)))
+          || /[A-Za-z0-9０-９ァ-ヶー」』）)][はがをにもへとでの]$/.test(b) || /[一-龯々][がをにもへとでの]$/.test(b)
+          || (/^[はがをにもへのとや]/.test(n) && /[ぁ-ゖー]{2}$/.test(b) && !/[はがをにもへ]$/.test(b)) || (/で$/.test(b) && /^[^すしきもはるぁぃぅぇぉっゃゅょー]/.test(n))
+          || /(?:から|まで|けど|ので|のに|ても|でも|には|では|とは|って|たら|れば|ながら|けれど|より|だけ|ほど|など)$/.test(b)
+          || (/^[おご]/.test(n) && /[ぁ-ゖ一-龯]/.test(s[q + 1] || ''));
+      };
+      //   続きがカタカナ・英字のすぐあとから始まるときだけ(道具が「にし|ちゃお」のように助詞を次の字とくっつけて読む所)。
+      //   漢字のあとの続き(魔王がい|なく・距離はひとつ|だけ)は前のまま
+      const fits = (q) => { const r = runOf(q); return visible(s.slice(r[0], r[1])) <= JA_WRAP_LINE && !gramOk(q) && /[ァ-ヶーA-Za-z0-9０-９]/.test(s[r[0] - 1] || ''); };
+      const p0 = pick(x, y, [...cand, ...inner.filter((q) => !fits(q))]);
+      const p = p0 >= 0 ? p0 : pick(x, y, [...cand, ...inner]);
       if (p >= 0) { breaks.add(p); added = true; }
     }
     if (!added) break;
