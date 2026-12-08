@@ -226,13 +226,6 @@
     "NG 3 件"
    ]
   },
-  "boot/home-screen-guide-check.js": {
-   "since": "2026-12-04",
-   "why": "HOME まわりの画面を開く検査。main のままでも落ちる(担当の部で直す)",
-   "lines": [
-    "NG: 実物を最後まで確かめられる — TimeoutError: page.click: Timeout 30000ms exceeded."
-   ]
-  },
   "boot/ja-wrap-beat-multi-check.js": {
    "since": "2026-12-05",
    "why": "main でも落ちる(--refresh-known-fail で main の結果から載せた・担当の部で直す)",
