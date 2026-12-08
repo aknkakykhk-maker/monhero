@@ -48,6 +48,10 @@ const CLIP_ALLOW = [
   //   練習の案内(1〜14枚目)で切れて見えるのも、案内の文ではなく後ろの曲えらびのこの吹き出し
   ['「…」切れ', '[data-rhythm-song-notice-landscape] [data-bubble-one-line]', '曲えらびの横の助手の吹き出し(1行の形)。右の欄に収めるため1行で切り、押すと全文が開く(29-rhythm-screens.jsx・2026-11-07 #4889)'],
   ['「…」切れ', '[data-rhythm-beat-point-campaign]', 'ビートPキャンペーンの帯。倍率(「周回 5倍」)を必ず見せるため、イベント名のほうだけ縮める(58-screen-rhythm.jsx・2026-10-26)'],
+  // 縦の曲えらびの助手の一言も1行の形(押すと全文が開く)。2行の吹き出しで一覧の上が約70px埋まっていた(2026-11-22 r1119-094・点検 N6)
+  ['「…」切れ', '[data-rhythm-song-notice] [data-bubble-one-line]', '縦の曲えらびの助手の吹き出し(1行の形)。押すと全文が開く(29-rhythm-screens.jsx)'],
+  // 演奏中の左上の曲名は1行で、入らない分は「…」(2026-12-06 演奏中の表示の案B・r1205-070 追記3)。幅は道の台形にかからない 37cqw まで(rhythm-hud-wedge-check)
+  ['「…」切れ', '[data-rhythm-hud-songline]', '演奏中の左上の曲名(1行・道にかからない幅で切る。30-rhythm-play.jsx)'],
 ];
 let failed = 0;
 const check = (name, cond, detail = '') => { console.log(`${cond ? 'OK' : 'NG'}: ${name}${detail ? ` — ${detail}` : ''}`); if (!cond) failed++; };
