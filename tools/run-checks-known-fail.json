@@ -199,30 +199,6 @@
     "3 件 NG"
    ]
   },
-  "audio/auto-bgm-picker-browser-check.js": {
-   "since": "2026-12-04",
-   "why": "main のままでも落ちる(r1204-047 で main の写しで確かめた・担当の部で直す)",
-   "lines": [
-    "NG: BGM設定を閉じられる"
-   ]
-  },
-  "audio/bgm-check.js": {
-   "since": "2026-12-04",
-   "why": "main のままでも落ちる(r1204-047 で main の写しで確かめた・担当の部で直す)",
-   "lines": [
-    "OK  デコードに失敗した曲が1つも無い — エラーなし",
-    "NG  BGMアレンジ画面を閉じられる",
-    "NG  アレンジで選んだ曲がHOMEで実際に鳴る — 再生開始なし"
-   ]
-  },
-  "audio/title-bgm-check.js": {
-   "since": "2026-12-04",
-   "why": "main のままでも落ちる(r1204-047 で main の写しで確かめた・担当の部で直す)",
-   "lines": [
-    "NG  起動タップがトップ画面まで届かない(誤ってボタンを押さない) — TAP TO START",
-    "NG  トップ画面へ進むとHOMEのBGMへ切り替わる — 既定は bgm-title.mp3 / いま bgm-dear-santa.mp3"
-   ]
-  },
   "battle/monsuc-arena-check.js": {
    "since": "2026-12-04",
    "why": "モンサクの闘技場で技の札の字がはみ出す(幅390・Pandora)",
@@ -255,47 +231,6 @@
    "why": "HOME まわりの画面を開く検査。main のままでも落ちる(担当の部で直す)",
    "lines": [
     "NG: 実物を最後まで確かめられる — TimeoutError: page.click: Timeout 30000ms exceeded."
-   ]
-  },
-  "boot/ja-wrap-beat-multi-check.js": {
-   "since": "2026-12-05",
-   "why": "main でも落ちる(--refresh-known-fail で main の結果から載せた・担当の部で直す)",
-   "lines": [
-    "NG: モンヒロビートの画面で、言葉の途中で折れた所が上限(BEAT_SCREEN_WRAP_LIMIT)以下 — 2件(上限 0) — プライベート(シート) 320×568: マスモンを／、マルチの部屋に / プライベート(シート) 320×568: るようになりまし／た。部屋の中の「",
-    "NG: モンヒロビートの画面で、字が切れた・はみ出した所が上限(BEAT_SCREEN_CLIP_LIMIT)以下 — 24件(上限 0) — マルチの選曲 320×568: 横切れ「HARD」 / マルチの選曲 320×568: 横切れ「で解放」 / マルチの選曲 320×568: 横切れ「MASTER」 / マスモンを呼ぶ 320×568: 横切れ「HARD」 / マスモンを呼ぶ 320×568: 横切れ「で解放」 / マスモンを呼ぶ 320×568: 横切れ「MASTER」",
-    "2件 NG"
-   ]
-  },
-  "boot/ja-wrap-beat-result-check.js": {
-   "since": "2026-12-05",
-   "why": "main でも落ちる(--refresh-known-fail で main の結果から載せた・担当の部で直す)",
-   "lines": [
-    "NG: リザルトで、言葉の途中で折れた所が上限(RESULT_WRAP_LIMIT)以下 — 1件(上限 0) — リザルト 844×390: 18 の区間でし／た（BAD・MI",
-    "1件 NG"
-   ]
-  },
-  "boot/ja-wrap-beat-screen-check.js": {
-   "since": "2026-12-05",
-   "why": "main でも落ちる(--refresh-known-fail で main の結果から載せた・担当の部で直す)",
-   "lines": [
-    "NG: モンヒロビートの画面で、字が切れた・はみ出した所が上限(BEAT_SCREEN_CLIP_LIMIT)以下 — 13件(上限 0) — 曲えらび 320×568: 横切れ「HARD」 / 曲えらび 320×568: 横切れ「で解放」 / 曲えらび 320×568: 横切れ「MASTER」 / 曲えらび 375×667: 横切れ「HARD」 / 曲えらび 375×667: 横切れ「で解放」 / 曲えらび 375×667: 横切れ「MASTER」",
-    "1件 NG"
-   ]
-  },
-  "boot/ja-wrap-beat-source-check.js": {
-   "since": "2026-12-05",
-   "why": "main でも落ちる(--refresh-known-fail で main の結果から載せた・担当の部で直す)",
-   "lines": [
-    "NG: 折る部品も break-keep も通していない長い日本語の文が上限(SOURCE_WRAP_LIMIT)以下 — 89件(上限 87) — 29-rhythm-screens.jsx:859 「2回たたくと全体に戻ります」 / 29-rhythm-screens.jsx:859 「2本の指で広げる・2回たたくと大きくなります」 / 29-rhythm-screens.jsx:1886 「🎧曲を鑑賞する(ノーツが自動で叩かれます)」 / 30-rhythm-play.jsx:725 「空中のレーンの見せ方(試作・見比べ用)」 / 30-rhythm-play.jsx:726 「ここで選んだ見せ方は試作のHELLだけに効きます…」",
-    "1件 NG"
-   ]
-  },
-  "boot/ja-wrap-beat-tutorial-check.js": {
-   "since": "2026-12-05",
-   "why": "main でも落ちる(--refresh-known-fail で main の結果から載せた・担当の部で直す)",
-   "lines": [
-    "NG: モンヒロビートの画面で、字が切れた・はみ出した所が上限(BEAT_SCREEN_CLIP_LIMIT)以下 — 1件(上限 0) — 練習の案内 390×844: 「…」切れ「えらんでる曲は流れてるから、聴いてから決めていい」",
-    "1件 NG"
    ]
   },
   "boot/ja-wrap-lines-check.js": {
@@ -374,15 +309,6 @@
     "NG: six_eternel_beat: 止める警告ではなく注意(meter-corrected)を出す — tempo-ambiguous / beat-weak",
     "NG: --no-auto-meter なら直さず、止める警告のまま",
     "✗ 5件NG"
-   ]
-  },
-  "mode/rhythm-forced-rotation-check.js": {
-   "since": "2026-12-07",
-   "why": "main でも落ちる(--refresh-known-fail で main の結果から載せた・担当の部で直す)",
-   "lines": [
-    "NG: 回していないとき、押した場所のサブレーンが光る — 光ったサブレーン [] / 狙い 4",
-    "NG: 回した状態でも、押した場所どおりのサブレーンが光る — 0:光ったのは[] / 2:光ったのは[] / 4:光ったのは[] / 7:光ったのは[] / 9:光ったのは[]",
-    "NG: 戻したあとも押した場所どおりのサブレーンが光る — 光ったサブレーン [] / 狙い 4"
    ]
   },
   "mode/rhythm-multi-layout-check.js": {
@@ -476,13 +402,6 @@
     "NG  起動しただけで、みゅあの3枚がもらえている(追いつき)",
     "NG  もらった枠は選べる",
     "NG  選んだ枠が保存される"
-   ]
-  },
-  "ui/rhythm-multi-assist-result-check.js": {
-   "since": "2026-12-04",
-   "why": "main のままでも落ちる(r1204-047 で main の写しで確かめた・担当の部で直す)",
-   "lines": [
-    "NG: rot-se: 助手の育ちの札・友情Lv の行がはみ出さず、下の「次へ」も画面の中 — 「🎤 友情Lv"
    ]
   }
  }
