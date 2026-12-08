@@ -88,9 +88,14 @@ const PROBE = () => {
     // CI の機械は手元より遅く、そこへ4倍をかけると「スマホ4倍遅く」より重い端末を測ることになり、ゲームが同じでも落ちていた
     // (夜の全検査 12/08。手元で単独に回すと もたつく送り 3/98・中央 33ms で通る)。速い機械では4倍のまま(基準をゆるめない)
     let rate = CPU;
+    let benchNote = '';
     if (CPU > 1) {
       const benchMs = await page.evaluate(() => { const runs = []; for (let k = 0; k < 7; k++) { const t0 = performance.now(); let x = 0; const a = []; for (let i = 0; i < 8000000; i++) { x = (x * 31 + i) % 1000003; if ((i & 1023) === 0) a.push({ v: x, s: String(x) }); } a.sort((m, n) => m.v - n.v); runs.push(performance.now() - t0); } runs.sort((m, n) => m - n); return runs[3]; });
-      rate = benchMs <= BENCH_REF_MS * 1.25 ? CPU : Math.max(1, Math.min(CPU, Math.round((CPU * BENCH_REF_MS / benchMs) * 10) / 10)); // 測りのぶれ(数%)では下げない
+      // 基準より遅いぶんだけ、なめらかに下げる(2026-12-08 r1208)。前は「25%遅いまでは4倍のまま・超えたら急に下げる」段差があり、
+      // 基準より 0〜25% 遅い機械(CI に多い)では基準の端末より最大25%重い物を測っていて、日によって通ったり落ちたりした。
+      // 測る端末(基準の機械の4倍遅く)は変えない。基準より速い機械は4倍のまま(基準をゆるめない)
+      rate = benchMs <= BENCH_REF_MS ? CPU : Math.max(1, Math.round((CPU * BENCH_REF_MS / benchMs) * 10) / 10);
+      benchNote = `機械の速さ 計算 ${Math.round(benchMs)}ms(基準 ${BENCH_REF_MS}ms)・CPU ${rate}倍遅く`;
       console.log(`機械の速さ: 計算 ${Math.round(benchMs)}ms(基準 ${BENCH_REF_MS}ms) → CPU を ${rate}倍遅くして測る`);
       await cdp.send('Emulation.setCPUThrottlingRate', { rate });
     }
@@ -205,8 +210,9 @@ const PROBE = () => {
     // 立ち絵は、出す前に先読みしてある(読み始めの数行と、人が初めて出る行は除いて 8割以上)
     check('出た立ち絵の8割以上が、先に読んで decode してあった', behind.fig > 0 && behind.figWarm >= behind.fig * 0.8, `${behind.figWarm} / ${behind.fig}`);
     if (CPU === 4) {
-      check('もたつく送り(コマの間が 50ms 超え)が 2割以下(CPU 4倍遅く・直す前は 3〜4割)', slow <= lines.length * 0.2, `${slow} / ${lines.length}`);
-      check('コマの間の中央が 40ms 以下(CPU 4倍遅く・直す前は 50ms)', sum.gapMed <= 40, `${sum.gapMed}ms`);
+      // 落ちたとき、機械の速さと倍率も出す(CI では OK/NG の行しか残らないため)
+      check('もたつく送り(コマの間が 50ms 超え)が 2割以下(CPU 4倍遅く・直す前は 3〜4割)', slow <= lines.length * 0.2, `${slow} / ${lines.length}・${benchNote}`);
+      check('コマの間の中央が 40ms 以下(CPU 4倍遅く・直す前は 50ms)', sum.gapMed <= 40, `${sum.gapMed}ms・${benchNote}`);
     }
     check('実行時エラーが無い', errors.length === 0, errors.slice(0, 2).join(' / '));
   } finally {
