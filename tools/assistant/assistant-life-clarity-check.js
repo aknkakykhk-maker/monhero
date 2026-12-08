@@ -1,9 +1,10 @@
 // 助手ライフ(新UI)の「わかりやすさ」の小さな直し(2026-11-11 社長「わかりづらさをどんどん改善して」・ナカヨシ12)を、実際に開いて確かめる
-//   ① 今日やれることの札: 見守る・贈るに上がるもの(🤝💗)が出る。見守り終えたら「✓ 済み」
-//   ② にぎわいの札を押すと、何の倍か(友情Lv の上がり方 ×◯)の説明が帯に出る
-//   ③ 今日あったことが空のとき: 次にすることの文と「見守る」へ進むボタン
+//   (2026-12-05 r1205-028 から新UIの家は型の家。下の①〜④は型の家の形で見る)
+//   ① 主なボタンに上がるもの(友情+)が出る
+//   ② にぎわいは、目標の札に何の倍か(〇〇 友情×n)が出る(前は札を押すと帯に出した)
+//   ③ 今日あったことが空のとき: 次にすることの文と「見守る」へ進む主なボタン
 //   ④ 声をかける窓: 声をかけるとどうなるかの1行
-//   ⑤ フレンド: 何も無いときは案内1つ(空の箱を並べない)。設定の行は高さ44px以上
+//   ⑤ フレンド: 何も無いときは案内1つ(空の箱を並べない)。設定の行(行き来の設定のシート)は高さ44px以上
 //   ⑥ 旧UIは今までどおり(札の字・にぎわいは押せない) ⑦ ページのエラーが出ない
 const http = require('http'), path = require('path'), fs = require('fs');
 const root = path.resolve(__dirname, '..', '..'), PORT = 9273;
@@ -45,29 +46,26 @@ const MIX = { groups: [{ ids: ['mua', 'kiki'], doing: 'snack', place: 'cafe' }, 
   for (const v of [{ id: 'tate', name: '縦 390×844', w: 390, h: 844 }, { id: 'yoko', name: '横 844×390', w: 844, h: 390 }]) {
     const T = `[${v.name}] `;
     const page = await open(v, true);
-    const w = await text(page, '[data-assistant-life-today-gain="watch"]'), g = await text(page, '[data-assistant-life-today-gain="give"]');
-    check(`${T}① 見守る・贈るの札に上がるもの`, /🤝💗/.test(w || '') && /🤝💗|買える|✓/.test(g || ''), JSON.stringify({ w, g }));
-    await page.locator('[data-assistant-life-tier-help]').click({ timeout: 4000 }).catch(() => {});
-    await page.waitForTimeout(300);
-    const note = await text(page, '[data-assistant-life-note]');
-    check(`${T}② にぎわいを押すと何の倍かが出る`, /友情Lv の上がり方が ×/.test(note || ''), (note || '').slice(0, 50));
-    const hb = await page.locator('[data-assistant-life-tier-help]').boundingBox();
-    check(`${T}② にぎわいの札は高さ32px以上`, !!hb && hb.height >= 32, hb ? `${Math.round(hb.height)}px` : 'なし');
-    await page.locator('[data-assistant-life-board]').click({ timeout: 4000 }).catch(() => {});
-    await page.waitForTimeout(400);
-    { const d = { open: await page.locator("[data-assistant-life-diary]").count(), empty: await page.locator("[data-assistant-life-diary-empty]").count(), btn: await page.locator("[data-assistant-life-diary-watch]").count(), n: await text(page, "[data-assistant-life-diary-count]") };
-      check(`${T}③ 今日あったことが空のとき、次にすることと見守るへのボタン`, d.empty === 1 && d.btn === 1, JSON.stringify(d)); }
-    await page.locator('[data-assistant-life-diary-close]').click().catch(() => {}); await page.waitForTimeout(300);
-    await page.locator('[data-assistant-life-today-act="call"]').click({ timeout: 4000 }).catch(() => {});
+    // 2026-12-05 r1205-028 から、新UIの家は型の家(56-assistant-life-house-typed.jsx の AssistantLifeHouseTyped)。同じ「わかりやすさ」を型の家の形で見る
+    //   ① 上がるもの: 主なボタン(data-alu-go)に「友情+」などの得 / ② にぎわい: 押さなくても目標の札に「〇〇 友情×n」/ ③ 空の「今日あったこと」に、何をすると残るかの文と、見守るへ進む主なボタン
+    const go = await text(page, '[data-alu-go] .mhg-gain'), goal = await text(page, '[data-alu-goal]');
+    check(`${T}① 主なボタンに上がるもの(友情+ など)`, /友情|💗|🤝/.test(go || ''), JSON.stringify({ go }));
+    check(`${T}② にぎわいは目標の札に何の倍か(友情×n)が出る`, /友情×[\d.]+/.test(goal || ''), (goal || '').replace(/\s+/g, ' ').slice(-40));
+    { const d = { diary: (await text(page, '[data-assistant-life-typed-diary]') || '').replace(/\s+/g, ' '), watch: await page.locator('[data-alu-go][data-assistant-life-today-act="watch"]').count() };
+      check(`${T}③ 今日あったことが空のとき、次にすること(見る・話す・贈る)と見守るへのボタン`, /まだありません/.test(d.diary) && /見る|話す|贈る/.test(d.diary) && d.watch === 1, JSON.stringify(d)); }
+    await page.locator('[data-alu-goal-kind="talk"]').click({ timeout: 4000 }).catch(() => {});
     await page.waitForTimeout(300);
     const pick = await text(page, '[data-assistant-life-call-picker]');
     check(`${T}④ 声をかける窓: どうなるかの1行・さみしそうな助手の印`, await page.locator('[data-assistant-life-call-hint]').count() === 1 && /さみしそう・声をかけよう/.test(pick || ""), (pick || "なし").replace(/\s+/g, " ").slice(0, 120));
     await page.locator('[data-assistant-life-call-picker] button:has-text("閉じる")').click().catch(() => {}); await page.waitForTimeout(300);
     if (await page.locator('[data-assistant-life-icon="visit"]').count()) {
       await page.locator('[data-assistant-life-icon="visit"]').click(); await page.waitForTimeout(600);
-      const f = await page.evaluate(() => ({ guide: !!document.querySelector('[data-alf-empty-guide]'), boxes: ['[data-alf-now]', '[data-alf-notes]', '[data-alf-houses]'].filter(s => { const e = document.querySelector(s); return e && e.offsetParent; }).length,
-        low: [...document.querySelectorAll('[data-alf-setting]')].filter(e => e.getBoundingClientRect().height < 44).length, n: document.querySelectorAll('[data-alf-setting]').length }));
-      check(`${T}⑤ フレンド: 何も無いときは案内1つ・空の箱は出さない・設定の行は44px以上`, f.guide && f.boxes === 0 && f.n > 0 && f.low === 0, JSON.stringify(f));
+      // 2026-12-06 r1206-010(束7)から、フレンドは型の画面。空のときの案内は「フレンドの家」の札の1文・知らせの札(data-alf-now)は出さない・設定は「行き来の設定」のシートの中
+      const f = await page.evaluate(() => { const h = document.querySelector('[data-alf-houses]'); return { guide: !!h && /フレンドができると/.test(h.innerText || ''), houses: document.querySelectorAll('[data-alf-house]').length,
+        boxes: ['[data-alf-now]', '[data-alf-empty-guide]'].filter(s => { const e = document.querySelector(s); return e && e.offsetParent; }).length }; });
+      await page.locator('[data-assistant-life-visit-open="settings"]').click({ timeout: 3000 }).catch(() => {}); await page.waitForTimeout(500);
+      Object.assign(f, await page.evaluate(() => ({ low: [...document.querySelectorAll('[data-alf-setting]')].filter(e => e.getBoundingClientRect().height < 44).length, n: document.querySelectorAll('[data-alf-setting]').length })));
+      check(`${T}⑤ フレンド: 何も無いときは案内1つ・空の箱は出さない・設定の行は44px以上`, f.guide && f.houses === 0 && f.boxes === 0 && f.n > 0 && f.low === 0, JSON.stringify(f));
     }
     await page.close();
     const old = await open(v, false);
