@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: 9652cd47e80e4d10
+// generated-sha256: 0ffc872e886f90b6
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -68093,10 +68093,11 @@ function RhythmMultiScreenBody({ profile, songs, difficultiesOf, difficultyList,
                 <div className="landscape:hidden">{buddyCallButton()}</div>
                 {/* 招待の部屋は、開いたままほかの画面へ出られる(2026-10-29 社長・案A)。相手が来たら上の帯(RhythmMultiAwayBar)で知らせる */}
                 {/* 横・🔄横では、出る2つを横に並べて右の欄に収める(2026-11-07 ミハリ B1「開いたときは画面の外で、なでられると分からない」) */}
-                <div data-rhythm-multi-exit-row className="space-y-2 landscape:grid landscape:grid-cols-2 landscape:gap-2 landscape:space-y-0">
+                {/* 出る段は欄の下に貼り付ける(2026-12-08)。呼ぶ・ランキングなどのボタンが増えて、縦でも横でも「ルームを出る」が欄の下へ押し出され、なでないと見えなかった */}
+                <div data-rhythm-multi-exit-row className="sticky bottom-0 z-10 -mb-2 grid grid-cols-2 gap-2 border-t border-white/10 bg-slate-950 pb-2 pt-2 shadow-[0_-10px_14px_rgba(2,6,23,.92)]">
                 {view && rankingWideButton('w-full')}
-                {view && !publicRoom && !view.full && onStepAway && <button data-rhythm-multi-step-away type="button" className="mhg-plate thin wide landscape:order-first landscape:col-span-2" style={JA_WRAP_STYLE} onClick={onStepAway}>{jaWrap('部屋はそのままで、ほかの画面へ')}</button>}
-                <button data-rhythm-multi-leave type="button" className={`mhg-plate thin wide ${!view ? 'landscape:col-span-2' : ''}`} onClick={leaveRoomAfterTap}>ルームを出る</button>
+                {view && !publicRoom && !view.full && onStepAway && <button data-rhythm-multi-step-away type="button" className="mhg-plate thin wide order-first col-span-2" style={JA_WRAP_STYLE} onClick={onStepAway}>{jaWrap('部屋はそのままで、ほかの画面へ')}</button>}
+                <button data-rhythm-multi-leave type="button" className={`mhg-plate thin wide ${!view || !rankingSupport ? 'col-span-2' : ''}`} onClick={leaveRoomAfterTap}>ルームを出る</button>
                 </div>
                 {message && <p className="text-[12px] font-black text-rose-300">{message}</p>}
               </div>

@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: e5a9fb6c31e2a3c4
+// source-sha256: a7e5924d7cc7b36e
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -115923,17 +115923,17 @@ function RhythmMultiScreenBody({
       className: "landscape:hidden"
     }, buddyCallButton()), React.createElement("div", {
       "data-rhythm-multi-exit-row": true,
-      className: "space-y-2 landscape:grid landscape:grid-cols-2 landscape:gap-2 landscape:space-y-0"
+      className: "sticky bottom-0 z-10 -mb-2 grid grid-cols-2 gap-2 border-t border-white/10 bg-slate-950 pb-2 pt-2 shadow-[0_-10px_14px_rgba(2,6,23,.92)]"
     }, view && rankingWideButton('w-full'), view && !publicRoom && !view.full && onStepAway && React.createElement("button", {
       "data-rhythm-multi-step-away": true,
       type: "button",
-      className: "mhg-plate thin wide landscape:order-first landscape:col-span-2",
+      className: "mhg-plate thin wide order-first col-span-2",
       style: JA_WRAP_STYLE,
       onClick: onStepAway
     }, jaWrap('部屋はそのままで、ほかの画面へ')), React.createElement("button", {
       "data-rhythm-multi-leave": true,
       type: "button",
-      className: `mhg-plate thin wide ${!view ? 'landscape:col-span-2' : ''}`,
+      className: `mhg-plate thin wide ${!view || !rankingSupport ? 'col-span-2' : ''}`,
       onClick: leaveRoomAfterTap
     }, "ルームを出る")), message && React.createElement("p", {
       className: "text-[12px] font-black text-rose-300"
