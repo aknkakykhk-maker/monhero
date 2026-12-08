@@ -54,14 +54,7 @@ const MSX_R3_CSS = `
 .msx .v-body.r3:has(> .q-say) .v-b2{margin-top:3px;gap:3px}
 .msx .v-body.r3:has(> .q-say) .v-b3{margin-top:1px;font-size:10px}
 .msx .r3 .msx-md-tg.q .tc .tg-nm{position:absolute;left:0;right:0;bottom:0;z-index:2;padding:0 1px 1px;background:rgba(18,12,6,.82);color:#fff;font-size:8.5px;font-weight:800;line-height:1.2;text-align:center;border-radius:0 0 6px 6px;pointer-events:none}
-/* 修行の技の升目は全幅にして升を大きく、技の詳しい欄は升目の下へ(2026-11-20 r1119-033 育-63・育-65: 升が約45px・技名 8px で「ローリン/モッチ」と折れていた) */
-.msx .r3 .q-twrap{flex-direction:column;align-items:stretch}
-.msx .r3 .msx-md-tg.q{grid-template-columns:repeat(4,minmax(0,1fr));width:100%;gap:5px}
-.msx .r3 .msx-md-tg.q .tc{width:100%;max-width:76px;justify-self:center}
-.msx .r3 .msx-md-tg.q .tc .tg-nm{font-size:10px;line-height:1.2;white-space:nowrap;letter-spacing:-.06em;padding:1px 0 2px} /* 1行で全部出す(「超ローリンモッ/チ」と折れていた) */
-.msx .r3 .q-td.side{flex:none;width:auto}
-.msx .r3 .msx-md-tg.q .tc .tg-ms{bottom:24px}
-.msx .r3 .msx-md-tg.q .tc .g{bottom:24px}
+/* 修行の技の升目は11/19の形(左に46pxの升・右に詳しさ)に戻した(2026-12-08 社長「11/19 の形に戻す」。11/20 r1119-033 で全幅・詳しさを下へ移していた) */
 .msx .r3 .q-td{padding:5px 8px;border-radius:10px;background:rgba(15,23,42,.96);border:1px solid #ffffff2b}
 .msx .r3 .q-td.in-pop{margin:0 10px 8px}
 .msx .r3 .q-td.side{flex:1 1 0;min-width:0}
@@ -483,39 +476,13 @@ const MSX_R3_CSS = `
 .msx.land .r3 .ap-tiles{grid-template-columns:repeat(4,minmax(0,1fr))}
 .msx.land .r3 .ap-tiles button.ap-tile{height:76px}
 .msx.land .v-ft.ap-ft{padding:4px 10px 4px}.msx.msx.land .v-ft.ap-ft>button.mhg-plate{min-height:40px}
-/* 修行に出る画面(Q1)は、技の表(5段×4列)を巻かずに全部見せる(2026-12-08 社長「修行みづらい」「1ページで全技見れるようにしてなかった？」)。
-   11/18 に1画面にしたあと、11/20 に表を全幅・詳しさを表の下へ、11/29 に覚えたい技の枠を上へ移して、表が下で切れていた。
-   上の枠を2行・行き先の段は札の中の記号・見込みは見出しの行にして、技の表は残りの高さいっぱい(縦だけ)。押した技の詳しさは窓 */
-.msx .r3 .q-tki{display:inline-block;width:16px;height:16px;object-fit:contain;vertical-align:-3px;margin-right:2px}
-.msx .r3 .q-sec h3 .tk{font-size:11px;white-space:nowrap}
-.msx .r3 .q-slot{min-height:44px;padding:3px 8px}
-.msx .r3 .q-slot small{font-size:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.msx .r3 .q-dh{display:flex;align-items:center;gap:6px;margin-bottom:2px}
-.msx .r3 .q-dh h3{margin:0;flex:none}
-.msx .r3 .q-dh .q-pv-h{flex:1 1 auto;min-width:0;margin:0;justify-content:flex-end;min-height:40px}
-.msx .r3 .q-dh .q-pv-sum{font-size:11px;color:#fde047}
-.msx .r3 .q-dh .q-tgl-t{flex:none}
-.msx .r3 .q-dest .r3-chip{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;min-height:44px;padding:2px 3px;border-radius:12px;line-height:1.2;min-width:0}
-.msx .r3 .q-dest .r3-chip b{font-size:13px;font-weight:900}
-.msx .r3 .q-dest .r3-chip small{font-size:10px;letter-spacing:-.06em;white-space:nowrap}
-.msx .r3 .q-dsec .q-pv{margin-top:4px}
-.msx .r3 .q-dsec .q-pv .v-stg{margin:0 0 4px}
-.msx .r3 .q-sec.q-list>h3{margin-bottom:3px}
-.msx .msx-qpop .q-td{background:none;border:0;padding:0}
-.msx .msx-qpop .q-td .q-td-nm b{font-size:16px}
-.msx .msx-qpop .q-td .q-td-rows{flex-direction:column;flex-wrap:nowrap;gap:3px;align-items:stretch}
-.msx .msx-qpop .q-td .q-td-rows .kv{display:flex;flex-wrap:wrap;justify-content:space-between;width:100%;border-bottom:1px solid #ffffff1f;padding-bottom:2px;font-size:11px}
-.msx .msx-qpop .q-td .q-td-rows .kv .vv{margin-left:auto;text-align:right}
-.msx .msx-qpop .q-td-act button{min-height:44px;font-size:13px}
-.msx .msx-qpop .q-td-note{font-size:10px;margin-top:8px}
-.msx:not(.land) .r3 .q-sec.q-list{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;overflow-y:auto}
-.msx:not(.land) .r3 .q-list>h3{flex:none}
-.msx:not(.land) .r3 .msx-md-tg.q .tgh{position:sticky;top:0;z-index:4}
-.msx:not(.land) .r3 .q-twrap{flex:1 1 auto;min-height:0;display:flex;flex-direction:column}
-.msx:not(.land) .r3 .msx-md-tg.q{flex:1 1 auto;min-height:0;margin:0;gap:4px;grid-template-rows:auto repeat(5,minmax(50px,1fr))}
-.msx:not(.land) .r3 .msx-md-tg.q .tc,.msx:not(.land) .r3 .msx-md-tg.q .no{aspect-ratio:auto;width:100%;max-width:none;height:100%;min-height:0;justify-self:stretch}
-.msx:not(.land) .r3 .msx-md-tg.q .tc .ti{inset:auto;top:1px;left:50%;transform:translateX(-50%);height:calc(100% - 17px);width:auto;aspect-ratio:1/1;max-width:calc(100% - 2px)}
-.msx:not(.land) .r3 .msx-md-tg.q .tc .tg-nm{height:15px;line-height:15px;padding:0;overflow:hidden;border-radius:0 0 6px 6px}
-.msx:not(.land) .r3 .msx-md-tg.q .tc .g,.msx:not(.land) .r3 .msx-md-tg.q .tc .qb{bottom:17px}
-.msx:not(.land) .r3 .msx-md-tg.q .tc .tg-ms{bottom:18px}
+/* 修行に出る画面(Q1)を11/19の見た目のまま1画面に(2026-12-08): 「上がる見込み」の行は見た目を11/19の高さに戻し、押せる範囲(44px)は上下へ広げる */
+.msx .r3 .q-pv .q-pv-h.q-tgl{min-height:24px;position:relative;margin-bottom:0}
+.msx .r3 .q-pv .q-pv-h.q-tgl::after{content:"";position:absolute;left:0;right:0;top:-10px;bottom:-10px}
+.msx .r3 .q-slot li{gap:3px;white-space:nowrap;letter-spacing:-.04em}
+.msx .r3 .q-sec .v-stg{margin-top:3px}
+.msx .r3 .q-pv{margin-top:2px}
+.msx .r3 .q-note[data-msx-r3-qapt]{margin-top:2px}
+.msx .r3 .q-list>h3{margin-bottom:1px}
+.msx .r3 .msx-md-tg.q{margin-top:0}
 `;

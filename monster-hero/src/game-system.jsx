@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: c46126488f825a26
+// generated-sha256: ce49dddd15978d94
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -123172,14 +123172,7 @@ const MSX_R3_CSS = `
 .msx .v-body.r3:has(> .q-say) .v-b2{margin-top:3px;gap:3px}
 .msx .v-body.r3:has(> .q-say) .v-b3{margin-top:1px;font-size:10px}
 .msx .r3 .msx-md-tg.q .tc .tg-nm{position:absolute;left:0;right:0;bottom:0;z-index:2;padding:0 1px 1px;background:rgba(18,12,6,.82);color:#fff;font-size:8.5px;font-weight:800;line-height:1.2;text-align:center;border-radius:0 0 6px 6px;pointer-events:none}
-/* 修行の技の升目は全幅にして升を大きく、技の詳しい欄は升目の下へ(2026-11-20 r1119-033 育-63・育-65: 升が約45px・技名 8px で「ローリン/モッチ」と折れていた) */
-.msx .r3 .q-twrap{flex-direction:column;align-items:stretch}
-.msx .r3 .msx-md-tg.q{grid-template-columns:repeat(4,minmax(0,1fr));width:100%;gap:5px}
-.msx .r3 .msx-md-tg.q .tc{width:100%;max-width:76px;justify-self:center}
-.msx .r3 .msx-md-tg.q .tc .tg-nm{font-size:10px;line-height:1.2;white-space:nowrap;letter-spacing:-.06em;padding:1px 0 2px} /* 1行で全部出す(「超ローリンモッ/チ」と折れていた) */
-.msx .r3 .q-td.side{flex:none;width:auto}
-.msx .r3 .msx-md-tg.q .tc .tg-ms{bottom:24px}
-.msx .r3 .msx-md-tg.q .tc .g{bottom:24px}
+/* 修行の技の升目は11/19の形(左に46pxの升・右に詳しさ)に戻した(2026-12-08 社長「11/19 の形に戻す」。11/20 r1119-033 で全幅・詳しさを下へ移していた) */
 .msx .r3 .q-td{padding:5px 8px;border-radius:10px;background:rgba(15,23,42,.96);border:1px solid #ffffff2b}
 .msx .r3 .q-td.in-pop{margin:0 10px 8px}
 .msx .r3 .q-td.side{flex:1 1 0;min-width:0}
@@ -123601,41 +123594,15 @@ const MSX_R3_CSS = `
 .msx.land .r3 .ap-tiles{grid-template-columns:repeat(4,minmax(0,1fr))}
 .msx.land .r3 .ap-tiles button.ap-tile{height:76px}
 .msx.land .v-ft.ap-ft{padding:4px 10px 4px}.msx.msx.land .v-ft.ap-ft>button.mhg-plate{min-height:40px}
-/* 修行に出る画面(Q1)は、技の表(5段×4列)を巻かずに全部見せる(2026-12-08 社長「修行みづらい」「1ページで全技見れるようにしてなかった？」)。
-   11/18 に1画面にしたあと、11/20 に表を全幅・詳しさを表の下へ、11/29 に覚えたい技の枠を上へ移して、表が下で切れていた。
-   上の枠を2行・行き先の段は札の中の記号・見込みは見出しの行にして、技の表は残りの高さいっぱい(縦だけ)。押した技の詳しさは窓 */
-.msx .r3 .q-tki{display:inline-block;width:16px;height:16px;object-fit:contain;vertical-align:-3px;margin-right:2px}
-.msx .r3 .q-sec h3 .tk{font-size:11px;white-space:nowrap}
-.msx .r3 .q-slot{min-height:44px;padding:3px 8px}
-.msx .r3 .q-slot small{font-size:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.msx .r3 .q-dh{display:flex;align-items:center;gap:6px;margin-bottom:2px}
-.msx .r3 .q-dh h3{margin:0;flex:none}
-.msx .r3 .q-dh .q-pv-h{flex:1 1 auto;min-width:0;margin:0;justify-content:flex-end;min-height:40px}
-.msx .r3 .q-dh .q-pv-sum{font-size:11px;color:#fde047}
-.msx .r3 .q-dh .q-tgl-t{flex:none}
-.msx .r3 .q-dest .r3-chip{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;min-height:44px;padding:2px 3px;border-radius:12px;line-height:1.2;min-width:0}
-.msx .r3 .q-dest .r3-chip b{font-size:13px;font-weight:900}
-.msx .r3 .q-dest .r3-chip small{font-size:10px;letter-spacing:-.06em;white-space:nowrap}
-.msx .r3 .q-dsec .q-pv{margin-top:4px}
-.msx .r3 .q-dsec .q-pv .v-stg{margin:0 0 4px}
-.msx .r3 .q-sec.q-list>h3{margin-bottom:3px}
-.msx .msx-qpop .q-td{background:none;border:0;padding:0}
-.msx .msx-qpop .q-td .q-td-nm b{font-size:16px}
-.msx .msx-qpop .q-td .q-td-rows{flex-direction:column;flex-wrap:nowrap;gap:3px;align-items:stretch}
-.msx .msx-qpop .q-td .q-td-rows .kv{display:flex;flex-wrap:wrap;justify-content:space-between;width:100%;border-bottom:1px solid #ffffff1f;padding-bottom:2px;font-size:11px}
-.msx .msx-qpop .q-td .q-td-rows .kv .vv{margin-left:auto;text-align:right}
-.msx .msx-qpop .q-td-act button{min-height:44px;font-size:13px}
-.msx .msx-qpop .q-td-note{font-size:10px;margin-top:8px}
-.msx:not(.land) .r3 .q-sec.q-list{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;overflow-y:auto}
-.msx:not(.land) .r3 .q-list>h3{flex:none}
-.msx:not(.land) .r3 .msx-md-tg.q .tgh{position:sticky;top:0;z-index:4}
-.msx:not(.land) .r3 .q-twrap{flex:1 1 auto;min-height:0;display:flex;flex-direction:column}
-.msx:not(.land) .r3 .msx-md-tg.q{flex:1 1 auto;min-height:0;margin:0;gap:4px;grid-template-rows:auto repeat(5,minmax(50px,1fr))}
-.msx:not(.land) .r3 .msx-md-tg.q .tc,.msx:not(.land) .r3 .msx-md-tg.q .no{aspect-ratio:auto;width:100%;max-width:none;height:100%;min-height:0;justify-self:stretch}
-.msx:not(.land) .r3 .msx-md-tg.q .tc .ti{inset:auto;top:1px;left:50%;transform:translateX(-50%);height:calc(100% - 17px);width:auto;aspect-ratio:1/1;max-width:calc(100% - 2px)}
-.msx:not(.land) .r3 .msx-md-tg.q .tc .tg-nm{height:15px;line-height:15px;padding:0;overflow:hidden;border-radius:0 0 6px 6px}
-.msx:not(.land) .r3 .msx-md-tg.q .tc .g,.msx:not(.land) .r3 .msx-md-tg.q .tc .qb{bottom:17px}
-.msx:not(.land) .r3 .msx-md-tg.q .tc .tg-ms{bottom:18px}
+/* 修行に出る画面(Q1)を11/19の見た目のまま1画面に(2026-12-08): 「上がる見込み」の行は見た目を11/19の高さに戻し、押せる範囲(44px)は上下へ広げる */
+.msx .r3 .q-pv .q-pv-h.q-tgl{min-height:24px;position:relative;margin-bottom:0}
+.msx .r3 .q-pv .q-pv-h.q-tgl::after{content:"";position:absolute;left:0;right:0;top:-10px;bottom:-10px}
+.msx .r3 .q-slot li{gap:3px;white-space:nowrap;letter-spacing:-.04em}
+.msx .r3 .q-sec .v-stg{margin-top:3px}
+.msx .r3 .q-pv{margin-top:2px}
+.msx .r3 .q-note[data-msx-r3-qapt]{margin-top:2px}
+.msx .r3 .q-list>h3{margin-bottom:1px}
+.msx .r3 .msx-md-tg.q{margin-top:0}
 `;
 
 // ---- part: 56-monhero-success-r3-store.jsx ----
@@ -124943,14 +124910,15 @@ function MsxR3Shugyo({ run, setRun, v, ev, onBack, onPause }) {
   const noTechWhy = full || all.every((x) => (s0.techs || []).includes(x.id)) ? '覚えられる技がもうありません' : 'いま覚えられる技がありません(能力や熟練を上げると増える)';
   const say = msxPh(want.length >= 2 ? '「2つで｜超修行!｜2つとも｜覚えることも｜あるよ。｜能力の上がりも｜疲れも｜2回分だからね」' : want.length === 1 ? (superWhy ? `「この技で｜いこう!｜(${superWhy}から、｜技は｜1つだけ)」` : '「いいね!｜もう1つ選ぶと｜超修行に｜なるよ」') : (noTech ? '「いまは｜覚えられる技が｜ないみたい」' : '「まず｜覚えたい技を｜枠に入れてね。｜2つ入れると｜超修行!」'));
   const slot = (id) => {
-    if (!id) return <div className="q-slot msx-kp" data-msx-r3-qslot="0">{want.length ? (superWhy ? '超修行は できない' : '+ もう1つ選ぶと 超修行') : (noTech ? 'いま覚えられる技がない' : '＋ 下の緑の技を押して入れる')}</div>;
+    if (!id) return <div className="q-slot msx-kp" data-msx-r3-qslot="0">{want.length ? (superWhy ? '超修行は できない' : '+ もう1つ選ぶと 🔥超修行') : (noTech ? 'いま覚えられる技がない' : '＋ 下の緑の技を押して入れる')}</div>;
     const t = all.find((x) => x.id === id) || {};
     // 覚える率が上がる条件(加点・満たした1つにつき +5%): いま選んでいる技の組み合わせで数える(選んだ技の段の合計)
     const bc = typeof SUC.techBoostConds === 'function' ? SUC.techBoostConds(s0, t, want) : [];
     const rate = typeof SUC.techRate === 'function' ? SUC.techRate(s0, t, { course, super: isSuper, picks: want }) : (rateOf[id] || 0);
+    const BC = { n: (c) => `覚えた技 ${c.need}つ以上`, pop: (c) => `人気 ${c.need}以上`, sum: (c) => `選んだ技の段の合計 ${c.need}以上` };
     return (<div className="q-slot on msx-kp" onClick={() => toggle(id)} data-msx-r3-qslot={id}>
-      {/* 上乗せの条件は、技を押して開く窓の「条件1〜4」に出す(2026-12-08 社長「修行みづらい」: 枠を2行にして技の表を1画面に) */}
-      <small>{MSX_R3_DIST[Math.min(...(t.dist || [1]))]}・R{rankOf[id] || '-'}{typeof SUC.techAptAdd === 'function' ? ` ・適性 ${(() => { const a = SUC.techAptAdd(s0, t); return a ? `${a > 0 ? '+' : ''}${a}%` : '±0'; })()}` : ''}{bc.length ? `・上乗せ ${bc.filter((c) => c.ok).length}/${bc.length}` : ''}</small><div className="q-slot-nr"><b className="n">{t.name}</b><b className="r" data-msx-r3-qrate>{Math.round(rate * 100)}%</b></div>
+      <small>{MSX_R3_DIST[Math.min(...(t.dist || [1]))]}・R{rankOf[id] || '-'}{typeof SUC.techAptAdd === 'function' ? ` ・適性 ${(() => { const a = SUC.techAptAdd(s0, t); return a ? `${a > 0 ? '+' : ''}${a}%` : '±0'; })()}` : ''}</small><div className="q-slot-nr"><b className="n">{t.name}</b><b className="r" data-msx-r3-qrate>{Math.round(rate * 100)}%</b></div>
+      {bc.length ? <ul data-msx-r3-qconds>{bc.slice(0, 4).map((c, i) => <li key={`${c.type}${i}`} className={c.ok ? 'ok' : ''}><i>上乗せ</i><span>{(BC[c.type] || (() => ''))(c)}</span><em className={c.ok ? '' : 'no'}>{c.ok ? '済 +5%' : 'まだ'}</em></li>)}</ul> : <ul><li><i>条件</i>なし</li></ul>}
     </div>);
   };
   // 上がる見込み(予告): 芯の生内訳 shugyoPartsOf + 倍率 shugyoMulOf で、行き先を替えるたびに出し直す。最終見込みは act と同じ組み立て (①+② × mulB + toku) × mulA × (超修行なら 2)
@@ -124958,31 +124926,31 @@ function MsxR3Shugyo({ run, setRun, v, ev, onBack, onPause }) {
   const pvMul = typeof SUC.shugyoMulOf === 'function' ? SUC.shugyoMulOf(s0) : null;
   const pvRows = pvParts ? MSX_STAT_KEYS_R3.map((k) => { const p = pvParts[k] || { base: 0, team: [] }; const raw = p.base + (p.team || []).reduce((a, x) => a + x.v, 0); if (!(raw > 0)) return null; const exp = Math.round((raw * (pvMul ? pvMul.mulB : 1) + (pvMul ? pvMul.toku : 0)) * (pvMul ? pvMul.mulA : 1) * (isSuper ? 2 : 1)); return { k, p, exp }; }).filter(Boolean) : [];
   const pvTop = [...pvRows].sort((a, b) => b.exp - a.exp).slice(0, 2); // 閉じているときの要約(上がる量の多い順に2つ)
+  const focusTech = focusT || all.find((x) => x.id === want[0]) || all[0] || null; // 右の欄に出す技(押した技 → 選んだ1つ目 → 表の1つ目)
   const body = (<>
     <MsxBand s={s0} v={v} ev={ev} use={hpOf(isSuper)}/>
     <div className="q-say"><img src={typeof msxFace === 'function' ? msxFace(s0.aid, 'happy') : msxBody(s0.aid, 'happy')} alt=""/><p className="msx-kp" data-msx-r3-qsay>{say}</p></div>
-    <div className={`q-sec q-want${want.length ? '' : ' need'}`} data-msx-r3-qwant><h3><i>1</i>覚えたい技<span className="tk"><img className="q-tki" src="images/success/items/training-ticket.png" alt="チケット"/>{tickets}枚・超修行 残り{superLeft}回</span></h3>
-      <div className="q-slots">{slot(want[0])}{slot(want[1])}</div>
-      {/* 超修行のわけ・できないわけは、上の吹き出しと空いた枠が言うので、ここで3度目は言わない(2026-12-08) */}
-    </div>
-    {/* ② 行き先: 段の能力は札の中の記号、上がる見込みは見出しの行に。段の言葉・間合いの注は「開く」の中(2026-12-08 社長「修行みづらい」「1ページで全技見れるようにしてなかった？」) */}
-    <div className="q-sec q-dsec"><div className="q-dh"><h3><i>2</i>行き先</h3>
-      {pvRows.length ? <button type="button" className="q-pv-h q-tgl" onClick={() => setPvOpen(!pvOpen)} aria-expanded={pvOpen} data-msx-r3-qpv>{pvOpen ? <span className="q-pv-sum">上がる見込み{isSuper ? '(超修行・2回分)' : ''}</span> : <span className="q-pv-sum">{pvTop.map(({ k, exp }) => `${MSX_STAT_NAME[k]} +${exp}`).join('・')}{pvRows.length > 2 ? ` ほか${pvRows.length - 2}` : ''}</span>}<span className="q-tgl-t">{pvOpen ? '閉じる ▴' : '見込み ▾'}</span></button> : null}</div>
-      <div className="r3-bar q-dest">{courses.map((k) => <button type="button" key={k} className={`r3-chip ${k === course ? 'on' : ''}`} onClick={() => setCourse(k)} data-msx-r3-course={k}><b>{SH.courses[k].name}</b><small aria-hidden="true">{((SH.courses[k] || {}).stages || []).map((pair) => pair.map((st) => MSX_STAT_ICON[st]).join('')).join('▸')}</small></button>)}</div>
-      {pvOpen ? <div className="q-pv">
-        <div className="v-stg">{cur.stages.map((pair, i) => <React.Fragment key={i}><div><small>第{i + 1}段</small>{pair.map((k) => `${MSX_STAT_ICON[k]} ${MSX_STAT_NAME[k]}`).join(' & ')}</div><i>▶</i></React.Fragment>)}<div className="last"><small>さいごに</small>技を覚える</div></div>
-        <div className="q-pv-grid">{pvRows.map(({ k, p, exp }) => (<div className="q-pv-c" key={k}>
+    <div className="q-sec"><h3><i>1</i>行き先<span className="tk">🎫 チケット {tickets}枚</span></h3>
+      <div className="r3-bar q-dest">{courses.map((k) => <button type="button" key={k} className={`r3-chip ${k === course ? 'on' : ''}`} onClick={() => setCourse(k)} data-msx-r3-course={k}>{SH.courses[k].name}</button>)}</div>
+      <div className="v-stg">{cur.stages.map((pair, i) => <React.Fragment key={i}><div><small>第{i + 1}段</small>{pair.map((k) => `${MSX_STAT_ICON[k]} ${MSX_STAT_NAME[k]}`).join(' & ')}</div><i>▶</i></React.Fragment>)}<div className="last"><small>さいごに</small>✨ 技を覚える</div></div>
+      {pvRows.length ? <div className="q-pv" data-msx-r3-qpv>
+        <button type="button" className="q-pv-h q-tgl" onClick={() => setPvOpen(!pvOpen)} aria-expanded={pvOpen}>上がる見込み{isSuper ? '（🔥超修行・2回分）' : ''}{pvOpen ? null : <span className="q-pv-sum">{pvTop.map(({ k, exp }) => `${MSX_STAT_NAME[k]} +${exp}`).join('・')}{pvRows.length > 2 ? ` ほか${pvRows.length - 2}つ` : ''}</span>}<span className="q-tgl-t">{pvOpen ? '閉じる ▴' : '開く ▾'}</span></button>
+        {pvOpen ? <><div className="q-pv-grid">{pvRows.map(({ k, p, exp }) => (<div className="q-pv-c" key={k}>
           <div className="q-pv-r1"><span className="q-pv-k">{MSX_STAT_ICON[k]} {MSX_STAT_NAME[k]}</span><b className="q-pv-t">+{exp}</b></div>
           <div className="q-pv-r2">
             {p.base > 0 ? <span className="q-pv-p course">⛰️<b>+{shFmt(p.base)}</b></span> : null}
             {(p.team || []).map((x, n) => <span key={n} className="q-pv-p team">{shThumb((s0.team || [])[x.i])}<b>+{shFmt(x.v)}</b><small>{['得意1', '得意2', '得意3'][x.top] || '得意'}</small></span>)}
           </div>
         </div>))}</div>
-        {pvMul ? <div className="q-pv-mul msx-kp">{mulLine(pvMul, isSuper)}</div> : null}
-        {SUC.DIST_UP && SUC.DIST_UP.course && Number.isInteger(SUC.DIST_UP.course[course]) ? <div className="q-note msx-kp" data-msx-r3-qapt>「{MSX_R3_DIST[SUC.DIST_UP.course[course]]}」の間合いの修行。ときどき、その間合い適性が1段上がる{typeof SUC.aptUpRoom === 'function' && !SUC.aptUpRoom(s0, SUC.DIST_UP.course[course], 'quest') ? '(この育成では、もう上がらない)' : ''}</div> : null}
+        {pvMul ? <div className="q-pv-mul msx-kp">{mulLine(pvMul, isSuper)}</div> : null}</> : null}
       </div> : null}
+      {SUC.DIST_UP && SUC.DIST_UP.course && Number.isInteger(SUC.DIST_UP.course[course]) ? <div className="q-note msx-kp" data-msx-r3-qapt>ときどき「{MSX_R3_DIST[SUC.DIST_UP.course[course]]}」の間合い適性が1段上がる{typeof SUC.aptUpRoom === 'function' && !SUC.aptUpRoom(s0, SUC.DIST_UP.course[course], 'quest') ? '(この育成では、もう上がらない)' : ''}</div> : null}
     </div>
-    <div className="q-sec q-list" data-msx-r3-techlist><h3><i>3</i>覚えられる技</h3>
+    <div className={`q-sec q-want${want.length ? '' : ' need'}`} data-msx-r3-qwant><h3><i>2</i>覚えたい技<span className="tk">2つで🔥超修行・残り{superLeft}回</span></h3>
+      <div className="q-slots">{slot(want[0])}{slot(want[1])}</div>
+      {/* 超修行のわけ・できないわけは上の吹き出しと空いた枠が言うので、ここでは言わない(2026-12-08 技の表を1画面に収めるため) */}
+    </div>
+    <div className="q-sec q-list" data-msx-r3-techlist><h3><i>3</i>覚えられる技<span className="tk">タップで右に詳しさ・入れ替え</span></h3>
       {all.length ? <div className="q-twrap"><MsxTechGrid className="q" all={all} head={aptHead} cell={(alts, r, d, cellK) => {
         // 詳細の技の升目と同じ部品(2026-11-15 社長 r1115-040)。升の技: 覚えた技 → 選んだ技(その升の選び) → 並びの1つ目
         const gotOf = (x) => (s0.techs || []).includes(x.id);
@@ -124992,7 +124960,7 @@ function MsxR3Shugyo({ run, setRun, v, ev, onBack, onPause }) {
         const cs = got || ok ? [] : condsOf(t); const ng = cs.find((x) => !x.ok);
         const state = sel ? 'sel' : got ? 'got' : ok ? 'ok' : 'lock';
         const rk = Math.max(1, Math.min(5, Number(t.rank) || 1));
-        return (<button type="button" className={`tc ${t.kind === 'wise' ? 'wise' : 'pow'} q-cell ${state}${got || ok || sel ? ' got' : ' tg-not'}`} data-msx-r3-tech={t.id} data-msx-cell={cellK}
+        return (<button type="button" className={`tc ${t.kind === 'wise' ? 'wise' : 'pow'} q-cell ${state}${got || ok || sel ? ' got' : ' tg-not'}${focusTech && focusTech.id === t.id ? ' foc' : ''}`} data-msx-r3-tech={t.id} data-msx-cell={cellK}
           aria-label={`${t.name}${got ? '(覚えた)' : sel ? '(選んだ)' : ok ? `(覚えられる ${Math.round(rateOf[t.id] * 100)}%)` : full ? '(技がいっぱい)' : ng ? `(${ng.short})` : '(条件あり)'}`}
           onClick={() => setFocusT(t)}>
           <span className="ti" aria-hidden="true"><MsxSkillArt t={t} uid={`q${r}${d}`}/></span><span className={`tg-rk rk${rk}`} aria-hidden="true">{rk}</span>
@@ -125001,35 +124969,28 @@ function MsxR3Shugyo({ run, setRun, v, ev, onBack, onPause }) {
           {alts.length > 1 ? <span className="tg-alt" aria-hidden="true" data-msx-alt={cellK} data-msx-alt-n={alts.length}>⇄{alts.length}</span> : null}{/* 同じマスに技が2つ以上ある印(r1115-146①)。押せない */}
           <span className="tg-nm" aria-hidden="true">{msxTechNm(t.name)}</span>{/* 技の名前帯(2026-11-17 あっくん「1画面でみにくい」。2026-11-18 表を全幅にして名前は折り返して全部出す) */}
         </button>);
-      }}/></div> : <div className="q-note msx-kp">このモンスターの技の表がまだありません(能力だけ上がる)</div>}
+      }}/>{(() => { const ft = focusTech; if (!ft) return null; const fGot = (s0.techs || []).includes(ft.id); const fSel = want.includes(ft.id); const fOk = rateOf[ft.id] != null; const fConds = fOk || fGot ? [] : condsOf(ft); return (
+        <div className="q-td side msx-kp" data-msx-r3-qtd={ft.id}>
+          <div className="q-td-nm"><b>{ft.name}</b><em>{fGot ? '覚えた' : fSel ? '選んだ' : fOk ? `覚えられる ${Math.round(rateOf[ft.id] * 100)}%` : '条件あり'}</em></div>
+          <div className="q-td-rows">{tdRows(ft)}</div>
+          {/* U-18: 覚える率が上がる条件(条件1〜4・満たすと「済」)。参考 te-67・68。数え方は選んだ枠と同じ techBoostConds(この技を選んだときの組み合わせ) */}
+          {!fGot && fOk && typeof SUC.techBoostConds === 'function' ? (() => { const bc = SUC.techBoostConds(s0, ft, fSel ? want : [...want.slice(0, superWhy ? 0 : 1), ft.id]).slice(0, 4); const BC = { n: (c) => `覚えた技 ${c.need}つ以上`, pop: (c) => `人気 ${c.need}以上`, sum: (c) => `選んだ技の段の合計 ${c.need}以上` }; return bc.length ? (
+            <ul className="q-td-conds" data-msx-r3-qtd-conds>{bc.map((c, i) => <li key={`${c.type}${i}`} className={c.ok ? 'ok' : ''}><i>条件{i + 1}</i><span>{(BC[c.type] || (() => ''))(c)}</span><em>{c.ok ? '済 +5%' : 'まだ'}</em></li>)}</ul>) : null; })() : null}
+          {fGot ? null : fOk ? (
+          <div className="q-td-act">
+            {want[0] === ft.id ? <button type="button" className="off" onClick={() => toggle(ft.id)}>1つ目から外す</button>
+              : <button type="button" onClick={() => pickInto(ft.id, 0)}>{superWhy && want.length ? 'この技に入れ替える' : '1つ目に入れる'}</button>}
+            {!superWhy && want.length ? (want[1] === ft.id ? <button type="button" className="off" onClick={() => toggle(ft.id)}>2つ目から外す</button>
+              : <button type="button" onClick={() => pickInto(ft.id, 1)}>2つ目に入れる</button>) : null}
+          </div>) : (
+          <div className="q-lock q-td-cond">
+            {full ? <p>覚えられる技は {tkMax}つまで。いまは いっぱいです</p> : null}
+            {fConds.map((c, i) => <div key={c.k} className={c.ok ? 'ok' : ''}><i>条件{i + 1}</i><span className="msx-kp">{c.long}</span><b>{c.ok ? '済' : 'まだ'}</b></div>)}
+            {!full && fConds.length ? <p>条件を全て満たすと、緑の「覚えられる」になります</p> : null}
+          </div>)}
+        </div>); })()}</div> : <div className="q-note msx-kp">このモンスターの技の表がまだありません(能力だけ上がる)</div>}
+      <div className="q-note msx-kp">ランクが高い技ほど覚えにくい。能力・忠誠度・人気がよく仕上がっているほど、行き先の旬の季節ほど覚えやすい。外した技は、その技だけ次から覚えやすくなる。{typeof msxBetaAidOk !== 'function' || msxBetaAidOk('dra') ? '助手がドラだと、さらに覚えやすい' : ''}</div>
     </div>
-    {/* 押した技の詳しさと「1つ目に入れる」は窓で出す(升目の下に置くと技の表が1画面に入らない・2026-12-08) */}
-    {focusT ? (() => { const ft = focusT; const fGot = (s0.techs || []).includes(ft.id); const fSel = want.includes(ft.id); const fOk = rateOf[ft.id] != null; const fConds = fOk || fGot ? [] : condsOf(ft); return (
-      <div className="msx-ov msx-fade" data-msx-r3-qpop onClick={() => setFocusT(null)}>
-        <div className="msx-sheet msx-qpop" onClick={(e) => e.stopPropagation()} role="dialog" aria-modal="true">
-          <div className="q-td msx-kp" data-msx-r3-qtd={ft.id}>
-            <div className="q-td-nm"><b>{ft.name}</b><em>{fGot ? '覚えた' : fSel ? '選んだ' : fOk ? `覚えられる ${Math.round(rateOf[ft.id] * 100)}%` : '条件あり'}</em></div>
-            <div className="q-td-rows">{tdRows(ft)}</div>
-            {/* U-18: 覚える率が上がる条件(条件1〜4・満たすと「済」)。参考 te-67・68。数え方は選んだ枠と同じ techBoostConds(この技を選んだときの組み合わせ) */}
-            {!fGot && fOk && typeof SUC.techBoostConds === 'function' ? (() => { const bc = SUC.techBoostConds(s0, ft, fSel ? want : [...want.slice(0, superWhy ? 0 : 1), ft.id]).slice(0, 4); const BC = { n: (c) => `覚えた技 ${c.need}つ以上`, pop: (c) => `人気 ${c.need}以上`, sum: (c) => `選んだ技の段の合計 ${c.need}以上` }; return bc.length ? (
-              <ul className="q-td-conds" data-msx-r3-qtd-conds>{bc.map((c, i) => <li key={`${c.type}${i}`} className={c.ok ? 'ok' : ''}><i>条件{i + 1}</i><span>{(BC[c.type] || (() => ''))(c)}</span><em>{c.ok ? '済 +5%' : 'まだ'}</em></li>)}</ul>) : null; })() : null}
-            {fGot ? null : fOk ? (
-            <div className="q-td-act">
-              {want[0] === ft.id ? <button type="button" className="off" onClick={() => { toggle(ft.id); setFocusT(null); }}>1つ目から外す</button>
-                : <button type="button" onClick={() => { pickInto(ft.id, 0); setFocusT(null); }}>{superWhy && want.length ? 'この技に入れ替える' : '1つ目に入れる'}</button>}
-              {!superWhy && want.length ? (want[1] === ft.id ? <button type="button" className="off" onClick={() => { toggle(ft.id); setFocusT(null); }}>2つ目から外す</button>
-                : <button type="button" onClick={() => { pickInto(ft.id, 1); setFocusT(null); }}>2つ目に入れる</button>) : null}
-            </div>) : (
-            <div className="q-lock q-td-cond">
-              {full ? <p>覚えられる技は {tkMax}つまで。いまは いっぱいです</p> : null}
-              {fConds.map((c, i) => <div key={c.k} className={c.ok ? 'ok' : ''}><i>条件{i + 1}</i><span className="msx-kp">{c.long}</span><b>{c.ok ? '済' : 'まだ'}</b></div>)}
-              {!full && fConds.length ? <p>条件を全て満たすと、緑の「覚えられる」になります</p> : null}
-            </div>)}
-          </div>
-          <div className="q-note q-td-note msx-kp">ランクが高い技ほど覚えにくい。能力・忠誠度・人気がよく仕上がっているほど、行き先の旬の季節ほど覚えやすい。外した技は、その技だけ次から覚えやすくなる。{typeof msxBetaAidOk !== 'function' || msxBetaAidOk('dra') ? '助手がドラだと、さらに覚えやすい' : ''}</div>
-          <button type="button" className="msx-dt-close" data-msx-r3-qpop-close onClick={() => setFocusT(null)}>閉じる</button>
-        </div>
-      </div>); })() : null}
   </>);
   const hpShort = shortOf(isSuper);
   const pickWhy = noTech ? noTechWhy : want.length ? '' : '覚えたい技を枠に入れてください';
