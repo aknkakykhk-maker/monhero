@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 84b118de043bec15
+// source-sha256: 9149c73b4a63f180
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -115984,14 +115984,20 @@ function RhythmMultiScreenBody({
       className: "landscape:hidden"
     }, buddyCallButton()), React.createElement("div", {
       "data-rhythm-multi-exit-row": true,
-      className: "sticky bottom-0 z-10 -mb-2 grid grid-cols-2 gap-2 border-t border-white/10 bg-slate-950 pb-2 pt-2 shadow-[0_-10px_14px_rgba(2,6,23,.92)]"
+      className: `sticky bottom-0 z-10 -mb-2 grid grid-cols-2 gap-2 border-t border-white/10 bg-slate-950 pb-2 pt-2 shadow-[0_-10px_14px_rgba(2,6,23,.92)] ${view && !publicRoom && !view.full && onStepAway ? 'landscape:grid-cols-[1.5fr_1fr_1fr]' : ''}`
     }, view && rankingWideButton('w-full'), view && !publicRoom && !view.full && onStepAway && React.createElement("button", {
       "data-rhythm-multi-step-away": true,
       type: "button",
-      className: "mhg-plate thin wide order-first col-span-2",
+      className: "mhg-plate thin wide order-first col-span-2 landscape:col-span-1 landscape:!text-[11px] landscape:!leading-tight",
       style: JA_WRAP_STYLE,
       onClick: onStepAway
-    }, jaWrap('部屋はそのままで、ほかの画面へ')), React.createElement("button", {
+    }, React.createElement("span", {
+      className: "block text-center"
+    }, React.createElement("span", {
+      className: "inline-block"
+    }, "部屋はそのままで、"), React.createElement("wbr", null), React.createElement("span", {
+      className: "inline-block"
+    }, "ほかの画面へ"))), React.createElement("button", {
       "data-rhythm-multi-leave": true,
       type: "button",
       className: `mhg-plate thin wide ${!view || !rankingSupport ? 'col-span-2' : ''}`,
