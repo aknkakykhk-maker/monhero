@@ -1996,7 +1996,9 @@ function AssistantLifeHomeFacesV2({ metIds }) {
         const side = rightRoom >= leftRoom ? 'right' : 'left';
         const room = Math.floor(Math.max(rightRoom, leftRoom));
         // 空きが13pxに満たない狭い画面(320幅・横・タブレット)は、顔16pxを絵のふちに6pxだけかけて出す(絵の上に載せる形はやめる)
-        return room >= 13 ? { ...r.p, gap, side, size: Math.min(20, room) } : { ...r.p, gap: -6, side, size: 16 };
+        // 2026-12-08 夜の全検査(assistant-art-scenes): 丸は白いふち2px+顔の部品のふち2pxの二重なので、16px の丸だと顔の絵が 8px しかなかった(横小 568×320)。
+        //   丸はいつも 20px(顔の絵 12px)にし、空きが足りないぶんだけ絵のふちにかける(かけるのは最大 10px・外へ出るのは前の 16px の丸と同じ 10px まで)
+        return { ...r.p, gap: Math.min(gap, Math.max(-10, room - 18)), side, size: 20 };
       })();
       if (sp) {
         const gap = sp.gap, sfs = sp.size, sstep = Math.round(sfs * 0.65);

@@ -429,7 +429,8 @@ const unit = async (core) => {
     ['染色ってどうやるの', 'masu/dye'],
     ['合体のやり方を教えて', 'masu/fusion'],
     ['マルチってなに？', 'rhythm/rhythm-multi'],
-    ['ジャックってなに', 'basics/raid-jack'],
+    // ジャック(イベント)の項目は印 raidJackLive が真の間だけ材料に入る(上の「印が偽のヘルプの項目は材料に入っていない」)。終わったあとは問わない(2026-12-08 夜の全検査)
+    ...(require(path.join(root, 'tools', 'build-assistant-chat-digest.js')).loadReleaseFlags().raidJackLive === true ? [['ジャックってなに', 'basics/raid-jack']] : []),
     ['仲良し度ってどうやって上がる？', 'tips/bond'],
     ['限界突破のしかた', 'masu/rebirth'],
     ['転生するとどうなる？', 'masu/reincarnate'],

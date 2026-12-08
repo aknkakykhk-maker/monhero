@@ -41,7 +41,8 @@ const MIX = { groups: [{ ids: ['mua', 'kiki'], doing: 'snack', place: 'cafe' }, 
   const open = async (v, saved) => {
     const page = await browser.newPage({ viewport: { width: v.w, height: v.h }, deviceScaleFactor: SHOTS ? 2 : 1 });
     page.on('pageerror', e => errors.push(`${v.name}: ${e.message}`));
-    await page.addInitScript((sv) => { window.__mhSupabaseStubbed = true; if (sv != null) { localStorage.setItem('mh_assistant_life_ui_v2', sv); localStorage.setItem('mh_assistant_life_ui_v2_default_v1', 'true'); } else window.__mhLifeUiNoSeed = true; }, saved);
+    // 2026-12-08: 家は型の新UI(AssistantLifeHouseTyped)が既定になった。この検査は前の並び(今日のタイル 👀/🎁/🎵)を見るので、top-check・benefit-check と同じ印で前の並びを出す(きずな・町も同じく前の並びの印)
+    await page.addInitScript((sv) => { window.__mhSupabaseStubbed = true; window.__mhAssistantLifeUntypedHouse = true; window.__mhAssistantLifeUntypedFriends = true; window.__mhAssistantLifeUntypedTown = true; if (sv != null) { localStorage.setItem('mh_assistant_life_ui_v2', sv); localStorage.setItem('mh_assistant_life_ui_v2_default_v1', 'true'); } else window.__mhLifeUiNoSeed = true; }, saved);
     await page.addInitScript(quietBootSeed()); await page.addInitScript(updateNoticeSeed()); await page.addInitScript(oneTimeNoticeSeed());
     await page.addInitScript(seed, { storyIds: STORY_IDS, introKeys: INTRO_KEYS, life: true, intro: false, bondAll: null });
     await page.route(/supabase|functions\/v1/, r => r.fulfill({ status: 200, contentType: 'application/json', body: '[]' }));
@@ -131,7 +132,9 @@ const MIX = { groups: [{ ids: ['mua', 'kiki'], doing: 'snack', place: 'cafe' }, 
     const page = await open(v, null);
     const noSwitch = await page.locator('[data-assistant-life-ui-switch]').count() === 0;
     await page.locator('[data-assistant-life-close]').first().click(); await page.waitForTimeout(500);
-    await page.locator('.mh-home-settings').first().click({ timeout: 8000 }); await page.waitForTimeout(700);
+    // HOME の作り直し(r1126-073)から、設定はメニュー☰の中の行。閉じたメニューの行は押せないので、先にメニューを開く
+    if (!(await page.locator('.mh-home-menu.is-open').count())) { await page.locator('[data-home-menu-btn]').first().click({ timeout: 10000 }).catch(() => {}); await page.waitForTimeout(400); }
+    await page.locator('.mh-home-menu.is-open .mh-home-settings, .mh-home-settings').first().click({ timeout: 8000 }); await page.waitForTimeout(700);
     const row = page.locator('[data-assistant-life-ui-setting]');
     await row.scrollIntoViewIfNeeded().catch(() => {});
     const before = await page.evaluate(() => ({ newOn: (document.querySelector('[data-assistant-life-ui-setting-pick="new"]') || { getAttribute: () => null }).getAttribute('aria-pressed'), saved: localStorage.getItem('mh_assistant_life_ui_v2'),
