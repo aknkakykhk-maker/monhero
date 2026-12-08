@@ -111,6 +111,9 @@ async function run() {
   await page.evaluate(() => document.querySelector('button[aria-label="プロフィールを開く"]')?.click());
   await page.waitForTimeout(1200);
   await closeModals(5);
+  // プロフィールは扉で分かれた(2026-12-06 束1)。フレームの札は「見た目」の中にある
+  await page.evaluate(() => document.querySelector('[data-profile-door="looks"]')?.click());
+  await page.waitForTimeout(600);
   await page.evaluate(() => document.querySelector('button[data-profile-tile="frame"]')?.click());
   await page.waitForTimeout(800);
   await page.evaluate(() => document.querySelector('button[data-profile-frame-option="gold"]')?.click());
@@ -129,8 +132,12 @@ async function run() {
   // --- ランキングを開く ---
   await page.evaluate(() => [...document.querySelectorAll('button')].find(b => b.textContent.trim() === '閉じる')?.click());
   await page.waitForTimeout(500);
-  await page.evaluate(() => { const b = [...document.querySelectorAll('button')].find(x => x.querySelector('svg') && x.className.includes('text-slate-400')); if (b) b.click(); });
-  await page.waitForTimeout(1200);
+  // 「見た目」→ プロフィール → HOME の順に戻る(戻るボタンは aria-label で名指しする)
+  for (const label of ['プロフィールへ戻る', 'ホームへ戻る']) {
+    await page.evaluate((l) => document.querySelector(`button[aria-label="${l}"]`)?.click(), label);
+    await page.waitForTimeout(900);
+  }
+  await page.waitForTimeout(300);
   await page.evaluate(() => document.querySelector('button[aria-label="モンヒロバトル"]')?.click());
   await page.waitForTimeout(600);
   await page.evaluate(() => document.querySelector('[data-battle-system="systemClassic"]')?.click());
