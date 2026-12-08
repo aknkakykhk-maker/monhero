@@ -125,13 +125,6 @@
     "NG 1件"
    ]
   },
-  "assistant/assistant-life-sheet-close-check.js": {
-   "since": "2026-12-04",
-   "why": "助手の暮らしの画面を開く検査。main のままでも落ちる(部屋の作りが変わったあと検査が追いついていない見込み・担当の部で直す)",
-   "lines": [
-    "NG: ① シートを出す部品は、どれも「閉じる」ボタン(data-mhl-sheet-close)を持つ — 56-assistant-life-friend-sent.jsx AlfNoteConfirm / 56-assistant-life-gifts.jsx AssistantLifeGiftSheet / 56-assistant-life-masmon-sleep.jsx AmgsSleepButton"
-   ]
-  },
   "assistant/assistant-life-sleep-eyes-check.js": {
    "since": "2026-12-04",
    "why": "助手の暮らしの画面を開く検査。main のままでも落ちる(部屋の作りが変わったあと検査が追いついていない見込み・担当の部で直す)",
