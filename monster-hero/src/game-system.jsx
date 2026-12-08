@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: e7044f7c4f55b1f7
+// generated-sha256: cdeac39ac9c2812e
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -32123,7 +32123,7 @@ current.missingHeld?.delete(inputKey);current.activeTouchInputs.delete(inputKey)
   <div className="mt-2 grid grid-cols-8 items-end gap-1" style={{height:'44px'}}>{sections.map((section,i)=>{const rate=section.rate==null?0:section.rate;const color=section.total===0?'#334155':rate>=.9?'#fbbf24':rate>=.7?'#e879f9':rate>=.5?'#f87171':'#60a5fa';return <i key={i} data-rhythm-live-log-bar={String(i)} className="block rounded-t" style={{height:`${Math.max(6,Math.round(rate*100))}%`,background:color,opacity:section.total===0?.4:(section===worst?1:.85),outline:section===worst?'2px solid rgba(251,113,133,.9)':'none'}}/>;})}</div>
   <div className="mt-1 grid grid-cols-8 gap-1 text-center text-[9px] font-black tabular-nums">{sections.map((section,i)=><span key={i} className={section.bad+section.miss>0?'text-rose-300':'text-slate-500'}>{section.total===0?'−':section.bad+section.miss}</span>)}</div>
   <div className="mt-0.5 flex justify-between text-[8px] font-bold tabular-nums text-slate-500"><span>0:00</span><span>{rhythmClockLabel(result.liveLogEndMs)}</span></div>
-  <p data-rhythm-live-log-worst className="mt-1 text-[10px] font-bold leading-relaxed text-slate-300">{worst?`1番崩れたのは ${rhythmClockLabel(worst.fromMs)}〜${rhythmClockLabel(worst.toMs)} の区間でした（BAD・MISS ${worst.bad+worst.miss}回）。`:'どの区間も BAD・MISS なしで通せました。'}</p>
+  <p data-rhythm-live-log-worst className="mt-1 text-[10px] font-bold leading-relaxed text-slate-300" style={JA_WRAP_STYLE}>{jaWrap(worst?`1番崩れたのは ${rhythmClockLabel(worst.fromMs)}〜${rhythmClockLabel(worst.toMs)} の区間でした（BAD・MISS ${worst.bad+worst.miss}回）。`:'どの区間も BAD・MISS なしで通せました。')}</p>
 </div>;})()}
 {/* 押したのに反応しないことがあった(2026-10-01・ユーザー指示)。押すと、この曲の指の記録に印を付けて送る。
     印の付いた曲と付いていない曲の数字を比べて、指がどこで消えているかを絞る(docs/spec/RHYTHM_TOUCH_DIAG.md)。
@@ -68223,7 +68223,8 @@ function RhythmMultiScreenBody({ profile, songs, difficultiesOf, difficultyList,
           if (!grown.length) return null;
           // 育ちの札と友情Lv は、入りきらなければこの欄の中で送る(カードの列を押しつぶさない)。
           // 横向きは欄が残りの高さぴったりに縮む(最低の高さを持たせると、下の「次へ」の段の裏へ潜って半分隠れた・2026-11-08 ミハリ)
-          return <div data-rhythm-buddy-growth-list className="grid min-h-[44px] shrink grid-cols-1 landscape:min-h-0 content-start gap-1 landscape:gap-0.5 overflow-y-auto px-3 pt-1 landscape:grid-cols-2 [[data-mh-view-rotation=true]_&]:grid-cols-2">{grown.map(({ masu, assistantId, cpuRow }) => (masu ? (
+          // 回した画面(375×667)は上の余白 4px のぶん、端の友情Lv の行が 3px 欠けていたので、回したときは上の余白を外す(2026-12-08 夜の全検査)
+          return <div data-rhythm-buddy-growth-list className="grid min-h-[44px] shrink grid-cols-1 landscape:min-h-0 content-start gap-1 landscape:gap-0.5 overflow-y-auto px-3 pt-1 landscape:grid-cols-2 [[data-mh-view-rotation=true]_&]:grid-cols-2 [[data-mh-view-rotation=true]_&]:pt-0">{grown.map(({ masu, assistantId, cpuRow }) => (masu ? (
             <RhythmBuddyGrowth key={masu.id} masu={masu} round={room.round} songId={room.songId} diffId={cpuRow.res.diffId} durationMs={song ? Number(song.playDurationMs) || 0 : 0} teamRank={team.rank}
               chartLevel={song && song.difficulties && song.difficulties[cpuRow.res.diffId] ? Number(song.difficulties[cpuRow.res.diffId].level) || 0 : 0}
               humans={team.rows.filter((row) => !row.m.cpu).length}
@@ -96197,7 +96198,7 @@ function AssistantLifeTownMap({ life, ids, onPick, onView = null, onBeat = null,
       // ② 町だけの場所: 絵の中の建物の上に、札と人の並び(札の上)をひとまとめにして、いちばん近い空いている所へ。人のいる場所から先に。入りきらない札が出たら、だれもいない場所の札から先に置く順も試し、入りきらない札の少ないほうを使う(2026-12-08)
       const towns = [...S.querySelectorAll('[data-assistant-life-map-town]')].map(el => ({ el, k: el.getAttribute('data-assistant-life-map-place') }))
         .map(t => ({ ...t, c: S.querySelector(`[data-assistant-life-map-crowd="${t.k}"]`) })).sort((x, y) => (y.c ? 1 : 0) - (x.c ? 1 : 0));
-      const layTowns = (list, ob) => { const outs = []; let miss = 0; const free = (q) => inside(q) && ob.every(o => !hit(q, o)); const best = (cands) => cands.find(free) || cands.filter(inside).sort((a, b) => ob.reduce((s2, o) => s2 + area(a, o), 0) - ob.reduce((s2, o) => s2 + area(b, o), 0))[0] || cands[0];
+      const layTowns = (list, ob) => { const outs = [], missK = []; let miss = 0; const free = (q) => inside(q) && ob.every(o => !hit(q, o)); const best = (cands) => cands.find(free) || cands.filter(inside).sort((a, b) => ob.reduce((s2, o) => s2 + area(a, o), 0) - ob.reduce((s2, o) => s2 + area(b, o), 0))[0] || cands[0];
       for (const { el, k, c } of list) {
         const pos = (ASSISTANT_LIFE_MAP_TOWN[art] || ASSISTANT_LIFE_MAP_TOWN.classic)[k];
         if (!ib || !pos) { outs.push({ el, c, hide: true }); continue; }
@@ -96206,7 +96207,8 @@ function AssistantLifeTownMap({ life, ids, onPick, onView = null, onBeat = null,
         //   人の並びは札の上・下・横の空いている所へ(人は 0.8・0.66 倍まで縮めてよい。横小は 1 倍のまま) → ③それでも無ければ、①のいちばん重なりの少ない所
         const tw = el.offsetWidth, th = el.offsetHeight;
         const px = ib.x + ib.w * pos[0], py = ib.y + ib.h * pos[1];
-        const ring = (x0, y0, w, h, far) => { const cands = []; for (let d = 0; d <= far; d += 6) for (const [dx, dy] of d ? [[0, -d], [0, d], [-d, 0], [d, 0], [-d, -d], [d, -d], [-d, d], [d, d]] : [[0, 0]]) cands.push({ left: x0 + dx, top: y0 + dy, right: x0 + dx + w, bottom: y0 + dy + h, width: w, height: h }); return cands; };
+        // 建物のまわりを 6px ごとに全部、近い順に(前は上下左右と斜めの8本の線の上だけで、線のあいだの空きを見落としていた)。上下左右の順は同じ距離のときに先
+        const ring = (x0, y0, w, h, far) => { const cands = []; for (let dy = -far; dy <= far; dy += 6) for (let dx = -far; dx <= far; dx += 6) { const d = Math.hypot(dx, dy); if (d > far) continue; cands.push({ left: x0 + dx, top: y0 + dy, right: x0 + dx + w, bottom: y0 + dy + h, width: w, height: h, d: d + (dx && dy ? 0.5 : 0) }); } return cands.sort((a, b) => a.d - b.d); };
         const scales = c ? (keepPeople ? [1] : [1, 0.8, 0.66]) : [1];
         let got = null, first = null;
         // ① ひとまとめ(札の真ん中を建物に合わせ、人はその上)
@@ -96232,15 +96234,21 @@ function AssistantLifeTownMap({ life, ids, onPick, onView = null, onBeat = null,
             if (!c || cq) got = { tl: tq.left, tt: tq.top, cl: cq ? cq.left : 0, ct: cq ? cq.top : 0, cs: ccs, cw: ccw, ch: cch };
           }
         }
-        if (!got) { miss++; const { q, cs, cw, ch, w } = first; got = { tl: q.left + (w - tw) / 2, tt: q.top + ch, cl: q.left + (w - cw) / 2, ct: q.top, cs, cw, ch }; }
+        if (!got) { miss++; missK.push(k); const { q, cs, cw, ch, w } = first; got = { tl: q.left + (w - tw) / 2, tt: q.top + ch, cl: q.left + (w - cw) / 2, ct: q.top, cs, cw, ch }; }
         const { tl, tt, cl, ct, cs, cw, ch } = got;
         if (c) ob.push({ left: cl, top: ct, right: cl + cw, bottom: ct + ch - 1 });
         ob.push({ left: tl, top: tt, right: tl + tw, bottom: tt + th });
         outs.push({ el, c, tl, tt, cl, ct, cs });
       }
-      return { outs, miss }; };
+      return { outs, miss, missK }; };
       let lay = layTowns(towns, obs.slice());
-      if (lay.miss) { const other = layTowns([...towns].sort((x, y) => (x.c ? 1 : 0) - (y.c ? 1 : 0)), obs.slice()); if (other.miss < lay.miss) lay = other; }
+      // 入りきらない札が出たら、ほかの順も試す: だれもいない場所の札から先に / 入りきらなかった札をいちばん先に(建物から遠くへは動かさない・2026-12-08 窓口)
+      if (lay.miss) {
+        const emptyFirst = [...towns].sort((x, y) => (x.c ? 1 : 0) - (y.c ? 1 : 0));
+        const front = (list, keys) => [...list.filter(t => keys.includes(t.k)), ...list.filter(t => !keys.includes(t.k))];
+        for (const order of [emptyFirst, front(towns, lay.missK), front(emptyFirst, lay.missK)]) { if (!lay.miss) break; const other = layTowns(order, obs.slice()); if (other.miss < lay.miss) lay = other; }
+        if (lay.miss) { const other = layTowns(front(emptyFirst, lay.missK), obs.slice()); if (other.miss < lay.miss) lay = other; }
+      }
       for (const o of lay.outs) {
         if (o.hide) { o.el.style.visibility = 'hidden'; if (o.c) o.c.style.visibility = 'hidden'; continue; }
         if (o.c) { setScale(o.c, o.cs); put(o.c, o.cl, o.ct); }
