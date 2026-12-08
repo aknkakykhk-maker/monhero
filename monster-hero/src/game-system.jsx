@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: 08bf3212a8760af0
+// generated-sha256: 000eb311aa83086c
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -94404,6 +94404,15 @@ const assistantLifeStandLayout = (items, W, H) => {
   const visW = (x, F) => Math.min(visH(x, F) * (x.box.r - x.box.l) * x.box.ar / (x.box.b - x.box.t), F * VIS_W_MAX_F);
   let F = fh;
   for (const x of items) { const w1 = visW(x, 1); if (w1 > 0) F = Math.min(F, (sw * 1.08) / w1); }
+  // 重なりの上限: 上の 5.6 倍で数えない腕・羽まで入れた見えている体が、となりと「細いほうの幅の 25%」を超えて重なるなら、
+  //   場面の幅に並べ切れる大きさまで F を下げる(2026-12-08 縦 390 のみゅあ・ももすけが両手を広げて半分重なっていた)
+  const STAND_OV_MAX = 0.25;
+  const realW = (x, F2) => visH(x, F2) * (x.box.r - x.box.l) * x.box.ar / (x.box.b - x.box.t);
+  if (n >= 2) {
+    let need = 0;
+    for (let i = 0; i < n; i++) { need += realW(items[i], 1); if (i) need -= STAND_OV_MAX * Math.min(realW(items[i - 1], 1), realW(items[i], 1)); }
+    if (need > 0) F = Math.min(F, W / need);
+  }
   // 頭のてっぺんの高さ: 目の高さの平均が、縦は場面の上から4割・横は3割5分に来るところ
   const eyeOff = items.reduce((a, x) => a + ((x.face.eye || 0.4) - (x.face.top || 0)) * visH(x, F), 0) / n;
   const topY = H * (W > H ? 0.36 : 0.42) - eyeOff;
@@ -94415,6 +94424,16 @@ const assistantLifeStandLayout = (items, W, H) => {
     const dx = vr > W ? W - vr : (vl < 0 ? -vl : 0);
     return dx ? { ...p, left: p.left + dx, cx: cx + dx } : p;
   });
+  // となりと上限より重なる人は、左から順に右へ押し、右端から出たら右から順に左へ戻す(場面の端からは出さない)
+  if (n >= 2) {
+    const vis = lays.map((p, i) => ({ l: p.left + items[i].box.l * p.width, r: p.left + items[i].box.r * p.width }));
+    const shift = vis.map(() => 0);
+    const gapOf = (i) => STAND_OV_MAX * Math.min(vis[i - 1].r - vis[i - 1].l, vis[i].r - vis[i].l);
+    for (let i = 1; i < n; i++) { const d = (vis[i - 1].r + shift[i - 1] - gapOf(i)) - (vis[i].l + shift[i]); if (d > 0) shift[i] += d; }
+    const over = vis[n - 1].r + shift[n - 1] - W;
+    if (over > 0) { shift[n - 1] -= over; for (let i = n - 2; i >= 0; i--) { const d = (vis[i].r + shift[i]) - (vis[i + 1].l + shift[i + 1] + gapOf(i + 1)); if (d > 0) shift[i] -= d; } }
+    for (let i = 0; i < n; i++) { const lo = -vis[i].l, hi = W - vis[i].r; const s2 = Math.max(lo, Math.min(hi, shift[i])); if (s2) lays[i] = { ...lays[i], left: lays[i].left + s2, cx: lays[i].cx + s2 }; }
+  }
   // 下の切れ目をそろえる: 絵そのものが切れ目より上で終わる人(腰までの絵など)がいたら、全員その高さで切ってぼかす(2026-11-15 えるびんの全身画)
   const cuts = lays.filter((p, i) => !items[i].face.head);
   if (cuts.length >= 2) {
@@ -116027,7 +116046,7 @@ function AlfFriendHouseView({ friend, onClose }) {
       <button type="button" className="min-h-[36px] shrink-0 whitespace-nowrap px-1 text-[13px] font-black text-slate-100" aria-label="戻る" data-alf-visit-close onClick={onClose}>← 戻る</button>
       {/* 右上は「仲良し度 +10」などの知らせ(44-growth-fx の .mh-gfx-chips)が出る所なので、題は左に寄せて右を空ける */}
       <div className="min-w-0" style={{ maxWidth: land ? '100%' : '48%' }}>
-        <p className="mhl-en whitespace-nowrap">VISIT · FRIEND HOUSE</p>
+        {land ? null : <p className="mhl-en whitespace-nowrap">VISIT · FRIEND HOUSE</p>}{/* 横の右の列は縦が足りないので、情報の無い英字の飾りを出さない(2026-12-08 横 667×375 で下の札がはみ出していた) */}
         <p className="truncate text-[17px] font-black text-amber-100" data-alf-visit-title>🏘 ［プレイヤー］{friend.name}さんの家</p>
         <p className="text-[10px] font-bold text-slate-200"><span className="whitespace-nowrap">📷 {alfAgoText(friend.at)} の様子</span>・<span className="whitespace-nowrap">{friend.name}さんが最後に開いたとき</span></p>
         {now && now.online && <p className={`mt-0.5 inline-block max-w-full truncate rounded-full px-2 py-0.5 text-[10.5px] font-black ${now.auto ? 'bg-amber-950/80 text-amber-200' : 'bg-emerald-950/70 text-emerald-200'}`} data-alf-visit-now>いま {land ? (now.long || now.text) : now.text}</p>}
@@ -116961,7 +116980,7 @@ function AlfGuestBook({ s, card, sec, onVisit }) {
               <span className="shrink-0 whitespace-nowrap text-[10px] text-slate-400">{alfAgoText(last)}・{days}日</span>
               {house ? <button type="button" className="shrink-0 rounded-xl bg-orange-400 px-2 py-1 text-[10.5px] font-black text-slate-950" data-alb-return={id} onClick={() => onVisit(house)}>🚶 返しに行く</button> : null}
             </div>
-            <p className="text-[10.5px] leading-snug text-slate-300">{did.map((t, i) => <span key={i} className="whitespace-nowrap">{i ? '・' : ''}{t}</span>)}{x.in.includes(today) ? <span className="whitespace-nowrap font-black text-pink-200">・🌸 スタンプ +1</span> : null}</p>
+            <p className="text-[10.5px] leading-snug text-slate-300">{did.map((t, i) => <React.Fragment key={i}>{i ? <wbr/> : null}<span className="whitespace-nowrap">{i ? '・' : ''}{t}</span></React.Fragment>)}{x.in.includes(today) ? <><wbr/><span className="whitespace-nowrap font-black text-pink-200">・🌸 スタンプ +1</span></> : null}</p>{/* 区切りごとに折り返せるように(2026-12-08 縦 390 で「🌸 スタンプ +1」が右へはみ出していた) */}
           </div>); })
         : <p className="text-[11px] text-slate-400" data-alb-guests-none>この7日、来てくれたフレンドはまだいません。あなたが訪ねて置き手紙を残すと、相手のお客さん帳に載ります。</p>}
       <p className="mt-1 text-[10px] leading-snug text-slate-400">フレンドか、フレンドの助手が来てくれた日は、その人とのおなじみ度のスタンプが1個たまります(1人につき1日1個)。</p>
