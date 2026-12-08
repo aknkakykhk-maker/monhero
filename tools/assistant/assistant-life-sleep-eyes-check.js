@@ -52,7 +52,7 @@ const ART_ONLY = ['sorashido']; // 目の位置の表は持たず、寝顔の絵
         const srcs = [assistantFullImage(who, 'normal'), assistantFaceImage(who, 'normal'), `${who.imageDir}/${who.imagePrefix}_normal.PNG`, `${who.imageDir}/face/${who.imagePrefix}_normal.PNG`];
         for (const s0 of [...new Set(srcs)]) {
           out.n++;
-          const shown = assistantLifeSleepSrc(who.id, s0), replaced = /_sleep\.PNG/i.test(shown);
+          const shown = assistantLifeSleepSrc(who.id, s0), replaced = /_sleep\.(PNG|webp)/i.test(shown) /* 絵は WebP にした(assistantArtFile) */;
           const el = AssistantLifeSleepEyes({ pid: who.id, src: shown, w: 100, h: 100, style: {} });
           const tag = `${who.id}/${cid || 'base'}/${s0.split('/assistant/').pop()}`;
           if (replaced && el && el.type !== 'img') out.stacked.push(tag);
@@ -73,10 +73,10 @@ const ART_ONLY = ['sorashido']; // 目の位置の表は持たず、寝顔の絵
   await page.locator('[data-assistant-life-intro]').waitFor({ state: 'detached', timeout: 8000 }).catch(() => {});
   await page.waitForTimeout(1500);
   const got = (sel) => page.evaluate((sel) => [...document.querySelectorAll(sel)].map(e => e.getAttribute('data-assistant-life-roomview-sleep-eyes')).sort(), sel);
-  // 2026-11-11 社長の寝顔の絵(◯◯_sleep.PNG)がある助手は、目を重ねるのではなく絵そのものを差し替える。その絵を出しているのも「閉じた目」に数える
+  // 2026-11-11 社長の寝顔の絵(◯◯_sleep.PNG・配る絵は WebP にした ◯◯_sleep.webp)がある助手は、目を重ねるのではなく絵そのものを差し替える。その絵を出しているのも「閉じた目」に数える
   const PRE = { mua: 'myua', kiki: 'kiki', momosuke: 'momosuke', dra: 'dra', atsu: 'atsu', kyuko: 'kyuko', sorashido: 'sorashido', erubin: 'erubin' };
   const gotAll = (scope) => page.evaluate(({ scope, PRE }) => { const out = new Set(); for (const e of document.querySelectorAll(`${scope} [data-assistant-life-roomview-sleep-eyes]`)) out.add(e.getAttribute('data-assistant-life-roomview-sleep-eyes'));
-    for (const img of document.querySelectorAll(`${scope} img`)) { const s = img.getAttribute('src') || ''; for (const [id, pre] of Object.entries(PRE)) if (new RegExp(`/${pre}_sleep\\.PNG`).test(s)) out.add(id); } return [...out].sort(); }, { scope, PRE });
+    for (const img of document.querySelectorAll(`${scope} img`)) { const s = img.getAttribute('src') || ''; for (const [id, pre] of Object.entries(PRE)) if (new RegExp(`/${pre}_sleep\\.(PNG|webp)`).test(s)) out.add(id); } return [...out].sort(); }, { scope, PRE });
   const want = [...CLOSE, ...OFF, ...ART_ONLY].sort().join(',');
   const gotOff = (sel) => page.evaluate((sel) => document.querySelectorAll(sel).length, sel);
   const house = await got('[data-assistant-life-room-face] [data-assistant-life-roomview-sleep-eyes]');
