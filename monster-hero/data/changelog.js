@@ -35,7 +35,7 @@
 // 迷ったら「公開初日に遊ぶ人がこれを読んで意味が分かるか」で決める。
 const CHANGELOG = [
   {
-    date: "2026-12-08 22:37", seenAliases:['fix-1u6o8ry','fix-zyeeb6'], type:'fix', group:'success', title:'モンサクの修行・詳細・編成の画面が見やすくなりました', status:'new',
+    date: "2026-12-08 22:37", seenAliases:['fix-1u6o8ry','fix-zyeeb6','fix-q9srxh'], type:'fix', group:'success', title:'モンサクの修行・詳細・編成の画面が見やすくなりました', status:'new',
     items:[
       '■修行の画面',
       '修行に出る画面を、技の表が1画面で見える形に戻しました。行き先 → 覚えたい技 → 覚えられる技の順に並び、技の表はスクロールしなくても全部見えます。',
