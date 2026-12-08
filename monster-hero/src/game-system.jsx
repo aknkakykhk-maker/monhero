@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: d932fc960d4d230c
+// generated-sha256: f8965635155a5818
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -96194,31 +96194,57 @@ function AssistantLifeTownMap({ life, ids, onPick, onView = null, onBeat = null,
         }
         put(c, q.left, q.top); obs.push(q);
       }
-      // ② 町だけの場所: 絵の中の建物の上に、札と人の並び(札の上)をひとまとめにして、いちばん近い空いている所へ。人のいる場所から先に
+      // ② 町だけの場所: 絵の中の建物の上に、札と人の並び(札の上)をひとまとめにして、いちばん近い空いている所へ。人のいる場所から先に。入りきらない札が出たら、だれもいない場所の札から先に置く順も試し、入りきらない札の少ないほうを使う(2026-12-08)
       const towns = [...S.querySelectorAll('[data-assistant-life-map-town]')].map(el => ({ el, k: el.getAttribute('data-assistant-life-map-place') }))
         .map(t => ({ ...t, c: S.querySelector(`[data-assistant-life-map-crowd="${t.k}"]`) })).sort((x, y) => (y.c ? 1 : 0) - (x.c ? 1 : 0));
-      for (const { el, k, c } of towns) {
+      const layTowns = (list, ob) => { const outs = []; let miss = 0; const free = (q) => inside(q) && ob.every(o => !hit(q, o)); const best = (cands) => cands.find(free) || cands.filter(inside).sort((a, b) => ob.reduce((s2, o) => s2 + area(a, o), 0) - ob.reduce((s2, o) => s2 + area(b, o), 0))[0] || cands[0];
+      for (const { el, k, c } of list) {
         const pos = (ASSISTANT_LIFE_MAP_TOWN[art] || ASSISTANT_LIFE_MAP_TOWN.classic)[k];
-        if (!ib || !pos) { el.style.visibility = 'hidden'; if (c) c.style.visibility = 'hidden'; continue; }
-        let got = null;
-        // 入らないときは、札と人をいっしょに小さくする(0.85 → 0.72 倍。人だけはさらに 0.8 倍まで)。それでも入らなければ、少し遠く(170px まで)を探す
-        //   横小は人を1倍のまま、札だけを小さく(0.85 → 0.72 → 0.6 倍)・少し遠く(168px)まで探す
-        for (const [ts, cs, far] of c ? (keepPeople ? [[1, 1, 120], [0.85, 1, 120], [0.72, 1, 120], [0.6, 1, 120], [0.72, 1, 168], [0.6, 1, 168]] : [[1, 1, 120], [1, 0.8, 120], [0.85, 0.66, 120], [0.72, 0.6, 120], [0.85, 0.66, 168]]) : [[1, 1, 120], [0.85, 1, 120], [0.72, 1, 120], [0.85, 1, 168]]) {
-          const tw = el.offsetWidth * ts, th = el.offsetHeight * ts;
-          const cw = c ? c.offsetWidth * cs : 0, ch = c ? c.offsetHeight * cs + 1 : 0;
-          const w = Math.max(tw, cw), h = th + ch;
-          // 札の真ん中を建物に合わせる(人はその上)
-          const x0 = ib.x + ib.w * pos[0] - w / 2, y0 = ib.y + ib.h * pos[1] - th / 2 - ch;
-          const cands = [];
-          for (let d = 0; d <= far; d += 6) for (const [dx, dy] of d ? [[0, -d], [0, d], [-d, 0], [d, 0], [-d, -d], [d, -d], [-d, d], [d, d]] : [[0, 0]]) cands.push({ left: x0 + dx, top: y0 + dy, right: x0 + dx + w, bottom: y0 + dy + h, width: w, height: h });
-          const q = best(cands);
-          got = { q, ts, cs, tw, th, cw, ch, w };
-          if (free(q)) break;
+        if (!ib || !pos) { outs.push({ el, c, hide: true }); continue; }
+        // 2026-12-08 窓口(夜の全検査 assistant-life-map ⑤・ui-rules): 町の札の字は縮めない(前は入らないと札を 0.85〜0.6 倍にしていた)。
+        //   建物の位置(pos)は動かさず、①札と人の並びのひとまとめを建物の上下左右・まわりの空いている所へ → ②入らなければ札だけを建物の上下左右へ置き、
+        //   人の並びは札の上・下・横の空いている所へ(人は 0.8・0.66 倍まで縮めてよい。横小は 1 倍のまま) → ③それでも無ければ、①のいちばん重なりの少ない所
+        const tw = el.offsetWidth, th = el.offsetHeight;
+        const px = ib.x + ib.w * pos[0], py = ib.y + ib.h * pos[1];
+        const ring = (x0, y0, w, h, far) => { const cands = []; for (let d = 0; d <= far; d += 6) for (const [dx, dy] of d ? [[0, -d], [0, d], [-d, 0], [d, 0], [-d, -d], [d, -d], [-d, d], [d, d]] : [[0, 0]]) cands.push({ left: x0 + dx, top: y0 + dy, right: x0 + dx + w, bottom: y0 + dy + h, width: w, height: h }); return cands; };
+        const scales = c ? (keepPeople ? [1] : [1, 0.8, 0.66]) : [1];
+        let got = null, first = null;
+        // ① ひとまとめ(札の真ん中を建物に合わせ、人はその上)
+        for (const far of [120, 168]) { for (const cs of scales) {
+          const cw = c ? c.offsetWidth * cs : 0, ch = c ? c.offsetHeight * cs + 1 : 0, w = Math.max(tw, cw);
+          const q = best(ring(px - w / 2, py - th / 2 - ch, w, th + ch, far));
+          if (!first) first = { q, cs, cw, ch, w };
+          if (free(q)) { got = { tl: q.left + (w - tw) / 2, tt: q.top + ch, cl: q.left + (w - cw) / 2, ct: q.top, cs, cw, ch }; break; }
+        } if (got) break; }
+        // ② 札だけを建物の上・下・左・右(近い順)へ。人の並びは札のまわりへ
+        if (!got) {
+          const tq = ring(px - tw / 2, py - th / 2, tw, th, 168).find(free);
+          if (tq) {
+            const tagBox = { left: tq.left, top: tq.top, right: tq.right, bottom: tq.bottom };
+            let cq = null, ccs = 1, ccw = 0, cch = 0;
+            if (c) for (const cs of scales) {
+              const cw = c.offsetWidth * cs, ch = c.offsetHeight * cs + 1, cx = (tq.left + tq.right) / 2 - cw / 2;
+              const around = [[cx, tq.top - ch], [cx, tq.bottom + 1], [tq.right + 2, tq.top + th / 2 - ch / 2], [tq.left - cw - 2, tq.top + th / 2 - ch / 2]];
+              const cands = [48, 96].flatMap(far => around.flatMap(([l, t]) => ring(l, t, cw, ch, far))).filter(q => !hit(q, tagBox));
+              const f = cands.find(free);
+              if (f) { cq = f; ccs = cs; ccw = cw; cch = ch; break; }
+            }
+            if (!c || cq) got = { tl: tq.left, tt: tq.top, cl: cq ? cq.left : 0, ct: cq ? cq.top : 0, cs: ccs, cw: ccw, ch: cch };
+          }
         }
-        const { q, ts, cs, tw, th, cw, ch, w } = got;
-        if (c) { setScale(c, cs); put(c, q.left + (w - cw) / 2, q.top); obs.push({ left: q.left + (w - cw) / 2, top: q.top, right: q.left + (w + cw) / 2, bottom: q.top + ch - 1 }); }
-        const tl = q.left + (w - tw) / 2, tt = q.top + ch;
-        setScale(el, ts); put(el, tl, tt); obs.push({ left: tl, top: tt, right: tl + tw, bottom: tt + th });
+        if (!got) { miss++; const { q, cs, cw, ch, w } = first; got = { tl: q.left + (w - tw) / 2, tt: q.top + ch, cl: q.left + (w - cw) / 2, ct: q.top, cs, cw, ch }; }
+        const { tl, tt, cl, ct, cs, cw, ch } = got;
+        if (c) ob.push({ left: cl, top: ct, right: cl + cw, bottom: ct + ch - 1 });
+        ob.push({ left: tl, top: tt, right: tl + tw, bottom: tt + th });
+        outs.push({ el, c, tl, tt, cl, ct, cs });
+      }
+      return { outs, miss }; };
+      let lay = layTowns(towns, obs.slice());
+      if (lay.miss) { const other = layTowns([...towns].sort((x, y) => (x.c ? 1 : 0) - (y.c ? 1 : 0)), obs.slice()); if (other.miss < lay.miss) lay = other; }
+      for (const o of lay.outs) {
+        if (o.hide) { o.el.style.visibility = 'hidden'; if (o.c) o.c.style.visibility = 'hidden'; continue; }
+        if (o.c) { setScale(o.c, o.cs); put(o.c, o.cl, o.ct); }
+        setScale(o.el, 1); put(o.el, o.tl, o.tt);
       }
     };
     place();
