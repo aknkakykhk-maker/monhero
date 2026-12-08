@@ -192,7 +192,7 @@ function MsxOmaStartBtn({ onGo, species, SUC }) {
       </div>
       {mode === 'easy' ? <>
         <div className="oma-pol" role="radiogroup" aria-label="簡易方針">
-          {MSX_OMA_POLICIES.map((x) => <button key={x.id} type="button" role="radio" aria-checked={pol === x.id} className={pol === x.id ? 'sel' : ''} onClick={() => pickEasy(x.id)} data-msx-oma-pol={x.id}><i aria-hidden="true">{x.icon}</i>{x.name}</button>)}
+          {MSX_OMA_POLICIES.map((x) => <button key={x.id} type="button" role="radio" aria-checked={pol === x.id} className={pol === x.id ? 'sel' : ''} onClick={() => pickEasy(x.id)} data-msx-oma-pol={x.id}><i aria-hidden="true">{cardIconNode(x.icon, 16)}</i>{x.name}</button>)}
         </div>
         <div className="oma-desc" style={JA_WRAP_STYLE}>{jaWrap(p ? `${p.desc}。詳細方針で中身を細かく変えられます` : '詳細方針で決めた中身で育てます。簡易方針を選ぶと、その中身に置きかわります')}</div>
       </> : <div data-msx-oma-detail>

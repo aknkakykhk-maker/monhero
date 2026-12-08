@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 85e9ea03266db713
+// source-sha256: 6ead9d11faa73d48
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -252214,7 +252214,7 @@ function MsxAidStrip({
     "data-msx-aidx-ready": g.ready == null ? undefined : String(g.ready)
   }, React.createElement("span", {
     className: "lk-ic"
-  }, t.icon), g.label ? React.createElement("span", {
+  }, cardIconNode(t.icon, 16)), g.label ? React.createElement("span", {
     className: "lk-lb"
   }, g.label) : null, React.createElement(MsxAidGaugeBody, {
     g: g
@@ -252253,7 +252253,7 @@ function MsxAidName({
   }, face ? React.createElement("img", {
     src: face,
     alt: ""
-  }) : null, t.icon, " ", t.name, "の特訓");
+  }) : null, cardIconNode(t.icon, 16), " ", t.name, "の特訓");
 }
 function MsxAidSpBtn({
   s,
@@ -254808,7 +254808,7 @@ function MsxDscUp({
       className: "v-lvup msx-dsc-up",
       "data-msx-dsc-up": u.lv,
       "data-msx-dsc-who": who
-    }, MSX_DSC_TEXT.icon, " ", who === 2 ? '二番弟子' : '弟子', "の", nm, " ", React.createElement("b", null, u.max ? who === 2 ? `Lv.${u.lv} 免許皆伝!` : `Lv.${u.lv} 一人前になった!` : `Lv.${u.lv - 1} → Lv.${u.lv}`), React.createElement("small", null, u.max && who === 1 ? 'いつでも友情タッグ・' : '', b.n, "帯「", b.title, "」・上がる量 +", u.add, "%。あつ「", msxDscLine(u.lv, u.max, who), "」"));
+    }, cardIconNode(MSX_DSC_TEXT.icon, 16), " ", who === 2 ? '二番弟子' : '弟子', "の", nm, " ", React.createElement("b", null, u.max ? who === 2 ? `Lv.${u.lv} 免許皆伝!` : `Lv.${u.lv} 一人前になった!` : `Lv.${u.lv - 1} → Lv.${u.lv}`), React.createElement("small", null, u.max && who === 1 ? 'いつでも友情タッグ・' : '', b.n, "帯「", b.title, "」・上がる量 +", u.add, "%。あつ「", msxDscLine(u.lv, u.max, who), "」"));
   }));
 }
 function MsxDscEvent({
@@ -255021,7 +255021,7 @@ function MsxDscEvent({
     "data-msx-dsc-next-pick": cur
   }, React.createElement("span", {
     className: "k"
-  }, MSX_DSC_TEXT.icon, " 二番弟子を迎える"), React.createElement("span", {
+  }, cardIconNode(MSX_DSC_TEXT.icon, 16), " 二番弟子を迎える"), React.createElement("span", {
     className: "dfc"
   }, s.team.map((m, i) => React.createElement("button", {
     type: "button",
@@ -255055,15 +255055,15 @@ function MsxDscEvent({
   }, "二番弟子にする ▶"))) : res ? React.createElement(React.Fragment, null, React.createElement("div", {
     className: "v-log",
     "data-msx-dsc-res": res.pick
-  }, res.pick === 'hard' ? React.createElement(React.Fragment, null, MSX_DSC_TEXT.icon, " ", nm, " ", React.createElement("b", {
+  }, res.pick === 'hard' ? React.createElement(React.Fragment, null, cardIconNode(MSX_DSC_TEXT.icon, 16), " ", nm, " ", React.createElement("b", {
     className: "gu"
-  }, "弟子Lv ", res.lv), "・体力 −", DS.hardHp) : null, res.pick === 'praise' ? React.createElement(React.Fragment, null, MSX_DSC_TEXT.icon, " ", nm, " 親密度 ", React.createElement("b", {
+  }, "弟子Lv ", res.lv), "・体力 −", DS.hardHp) : null, res.pick === 'praise' ? React.createElement(React.Fragment, null, cardIconNode(MSX_DSC_TEXT.icon, 16), " ", nm, " 親密度 ", React.createElement("b", {
     className: "gu"
   }, "+", DS.praiseBond), "・ストレス ", React.createElement("b", {
     className: "gu"
   }, "−", DS.praiseStress)) : null, res.pick === 'trust' && MSX_DSC_TECH[res.tech] ? React.createElement(React.Fragment, null, "🥋 技「", React.createElement("b", {
     className: "ga"
-  }, MSX_DSC_TECH[res.tech].n), "」", res.tk > 1 ? `が段${res.tk}に!` : 'を覚えた!', React.createElement("br", null), React.createElement("small", null, msxDscTechDesc(res.tech, res.tk), "(育成中ずっと)")) : null, Number.isInteger(res.ds2) && s.team[res.ds2] ? React.createElement(React.Fragment, null, React.createElement("br", null), MSX_DSC_TEXT.icon, " 二番弟子に ", React.createElement("b", {
+  }, MSX_DSC_TECH[res.tech].n), "」", res.tk > 1 ? `が段${res.tk}に!` : 'を覚えた!', React.createElement("br", null), React.createElement("small", null, msxDscTechDesc(res.tech, res.tk), "(育成中ずっと)")) : null, Number.isInteger(res.ds2) && s.team[res.ds2] ? React.createElement(React.Fragment, null, React.createElement("br", null), cardIconNode(MSX_DSC_TEXT.icon, 16), " 二番弟子に ", React.createElement("b", {
     className: "ga"
   }, msxDscName(s.team[res.ds2])), " を迎えた") : null), React.createElement("div", {
     className: "v-ft",
@@ -255113,7 +255113,7 @@ function MsxDscPickRow({
     "data-msx-dsc-pick": cur
   }, React.createElement("span", {
     className: "k"
-  }, MSX_DSC_TEXT.icon, " ", MSX_DSC_TEXT.pickHead), React.createElement("span", {
+  }, cardIconNode(MSX_DSC_TEXT.icon, 16), " ", MSX_DSC_TEXT.pickHead), React.createElement("span", {
     className: "dfc"
   }, members.map((m, i) => React.createElement("button", {
     type: "button",
@@ -282724,7 +282724,7 @@ function MsxOmaStartBtn({
     "data-msx-oma-pol": x.id
   }, React.createElement("i", {
     "aria-hidden": "true"
-  }, x.icon), x.name))), React.createElement("div", {
+  }, cardIconNode(x.icon, 16)), x.name))), React.createElement("div", {
     className: "oma-desc",
     style: JA_WRAP_STYLE
   }, jaWrap(p ? `${p.desc}。詳細方針で中身を細かく変えられます` : '詳細方針で決めた中身で育てます。簡易方針を選ぶと、その中身に置きかわります'))) : React.createElement("div", {

@@ -300,7 +300,9 @@ const pvpGo = async (page, sel) => { await page.locator(sel).first().click(); aw
     check('⑥ ランクが上がったぶんのビートPを数えられる', rankPts.every((x) => Number.isFinite(x)), JSON.stringify(rankPts));
     const gain = pointAfter.map((v, i) => v - pointBefore[i] - (rankPts[i] || 0));
     // 負けは自分の番の数で減る(3回で90・10回で満額300。2倍なので偶数)。その試合の番の数で決まるので、幅で見る
-    const okGain = (r, g) => (r === 'win' ? g === 850 : r === 'lose' ? g >= 90 && g <= 300 && g % 2 === 0 : false);
+    // クリスマスイベントの期間(82-card-event-bonus.jsx・2026-11-28〜12-31)は、勝ち負けのぶんが 1.5倍(その日はじめての +50 には掛けない)。倍は本体の cardEventBonusMult で見る
+    const evMult = await A.evaluate(() => (typeof cardEventBonusMult === 'function' ? cardEventBonusMult() : 1));
+    const okGain = (r, g) => (r === 'win' ? Math.abs(g - (Math.round(800 * evMult) + 50)) <= 1 : r === 'lose' ? g >= Math.floor(90 * evMult) && g <= Math.ceil(300 * evMult) && (evMult !== 1 || g % 2 === 0) : false);
     check('⑥ ビートPが、2台それぞれに増えている(勝ち+800とその日はじめての+50・負けは自分の番の数で90〜300。マルチは2倍)', okGain(rA, gain[0]) && okGain(rB, gain[1]), `A ${pointBefore[0]} → ${pointAfter[0]}(${rA}・ランク分 ${rankPts[0]})・B ${pointBefore[1]} → ${pointAfter[1]}(${rB}・ランク分 ${rankPts[1]})`);
     // 結果の画面の「もらったビートP」も、+50 を足した合計
     const shown = [rewardA, rewardB].map((t) => Number(((t || '').match(/もらったビートP:\s*(\d+)/) || [])[1]));
