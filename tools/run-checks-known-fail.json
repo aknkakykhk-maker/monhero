@@ -167,13 +167,6 @@
     "1件 NG"
    ]
   },
-  "card/card-pvp-browser-check.js": {
-   "since": "2026-12-07",
-   "why": "main でも落ちる(--refresh-known-fail で main の結果から載せた・担当の部で直す)",
-   "lines": [
-    "NG: ⑥ ビートPが、2台それぞれに増えている(勝ち+800とその日はじめての+50・負けは自分の番の数で90〜300。マルチは2倍) — A 300 → 3950(win・ランク分 2400)・B 300 → 905(lose・ランク分 200)"
-   ]
-  },
   "mode/raid-jack-home-say-tap-check.js": {
    "since": "2026-12-04",
    "why": "HOME まわりの画面を開く検査。main のままでも落ちる(担当の部で直す)",
