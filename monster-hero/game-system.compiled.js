@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: cb8252922209d5db
+// source-sha256: fe6f294c27017e08
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -276857,6 +276857,41 @@ const MSX_R3_CSS = `
 .msx.land .r3 .ap-tiles{grid-template-columns:repeat(4,minmax(0,1fr))}
 .msx.land .r3 .ap-tiles button.ap-tile{height:76px}
 .msx.land .v-ft.ap-ft{padding:4px 10px 4px}.msx.msx.land .v-ft.ap-ft>button.mhg-plate{min-height:40px}
+/* 修行に出る画面(Q1)は、技の表(5段×4列)を巻かずに全部見せる(2026-12-08 社長「修行みづらい」「1ページで全技見れるようにしてなかった？」)。
+   11/18 に1画面にしたあと、11/20 に表を全幅・詳しさを表の下へ、11/29 に覚えたい技の枠を上へ移して、表が下で切れていた。
+   上の枠を2行・行き先の段は札の中の記号・見込みは見出しの行にして、技の表は残りの高さいっぱい(縦だけ)。押した技の詳しさは窓 */
+.msx .r3 .q-tki{display:inline-block;width:16px;height:16px;object-fit:contain;vertical-align:-3px;margin-right:2px}
+.msx .r3 .q-sec h3 .tk{font-size:11px;white-space:nowrap}
+.msx .r3 .q-slot{min-height:44px;padding:3px 8px}
+.msx .r3 .q-slot small{font-size:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.msx .r3 .q-dh{display:flex;align-items:center;gap:6px;margin-bottom:2px}
+.msx .r3 .q-dh h3{margin:0;flex:none}
+.msx .r3 .q-dh .q-pv-h{flex:1 1 auto;min-width:0;margin:0;justify-content:flex-end;min-height:40px}
+.msx .r3 .q-dh .q-pv-sum{font-size:11px;color:#fde047}
+.msx .r3 .q-dh .q-tgl-t{flex:none}
+.msx .r3 .q-dest .r3-chip{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;min-height:44px;padding:2px 3px;border-radius:12px;line-height:1.2;min-width:0}
+.msx .r3 .q-dest .r3-chip b{font-size:13px;font-weight:900}
+.msx .r3 .q-dest .r3-chip small{font-size:10px;letter-spacing:-.06em;white-space:nowrap}
+.msx .r3 .q-dsec .q-pv{margin-top:4px}
+.msx .r3 .q-dsec .q-pv .v-stg{margin:0 0 4px}
+.msx .r3 .q-sec.q-list>h3{margin-bottom:3px}
+.msx .msx-qpop .q-td{background:none;border:0;padding:0}
+.msx .msx-qpop .q-td .q-td-nm b{font-size:16px}
+.msx .msx-qpop .q-td .q-td-rows{flex-direction:column;flex-wrap:nowrap;gap:3px;align-items:stretch}
+.msx .msx-qpop .q-td .q-td-rows .kv{display:flex;flex-wrap:wrap;justify-content:space-between;width:100%;border-bottom:1px solid #ffffff1f;padding-bottom:2px;font-size:11px}
+.msx .msx-qpop .q-td .q-td-rows .kv .vv{margin-left:auto;text-align:right}
+.msx .msx-qpop .q-td-act button{min-height:44px;font-size:13px}
+.msx .msx-qpop .q-td-note{font-size:10px;margin-top:8px}
+.msx:not(.land) .r3 .q-sec.q-list{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;overflow-y:auto}
+.msx:not(.land) .r3 .q-list>h3{flex:none}
+.msx:not(.land) .r3 .msx-md-tg.q .tgh{position:sticky;top:0;z-index:4}
+.msx:not(.land) .r3 .q-twrap{flex:1 1 auto;min-height:0;display:flex;flex-direction:column}
+.msx:not(.land) .r3 .msx-md-tg.q{flex:1 1 auto;min-height:0;margin:0;gap:4px;grid-template-rows:auto repeat(5,minmax(50px,1fr))}
+.msx:not(.land) .r3 .msx-md-tg.q .tc,.msx:not(.land) .r3 .msx-md-tg.q .no{aspect-ratio:auto;width:100%;max-width:none;height:100%;min-height:0;justify-self:stretch}
+.msx:not(.land) .r3 .msx-md-tg.q .tc .ti{inset:auto;top:1px;left:50%;transform:translateX(-50%);height:calc(100% - 17px);width:auto;aspect-ratio:1/1;max-width:calc(100% - 2px)}
+.msx:not(.land) .r3 .msx-md-tg.q .tc .tg-nm{height:15px;line-height:15px;padding:0;overflow:hidden;border-radius:0 0 6px 6px}
+.msx:not(.land) .r3 .msx-md-tg.q .tc .g,.msx:not(.land) .r3 .msx-md-tg.q .tc .qb{bottom:17px}
+.msx:not(.land) .r3 .msx-md-tg.q .tc .tg-ms{bottom:18px}
 `;
 const MSX_R3_GEAR = Object.freeze({
   debut: 5,
@@ -280385,7 +280420,7 @@ function MsxR3Shugyo({
     if (!id) return React.createElement("div", {
       className: "q-slot msx-kp",
       "data-msx-r3-qslot": "0"
-    }, want.length ? superWhy ? `超修行は できない(${superWhy})` : '+ もう1つ選ぶと 🔥超修行' : noTech ? 'いま覚えられる技がない' : '＋ 下の緑の技を押して入れる');
+    }, want.length ? superWhy ? '超修行は できない' : '+ もう1つ選ぶと 超修行' : noTech ? 'いま覚えられる技がない' : '＋ 下の緑の技を押して入れる');
     const t = all.find(x => x.id === id) || {};
     const bc = typeof SUC.techBoostConds === 'function' ? SUC.techBoostConds(s0, t, want) : [];
     const rate = typeof SUC.techRate === 'function' ? SUC.techRate(s0, t, {
@@ -280393,11 +280428,6 @@ function MsxR3Shugyo({
       super: isSuper,
       picks: want
     }) : rateOf[id] || 0;
-    const BC = {
-      n: c => `覚えた技 ${c.need}つ以上`,
-      pop: c => `人気 ${c.need}以上`,
-      sum: c => `選んだ技の段の合計 ${c.need}以上`
-    };
     return React.createElement("div", {
       className: "q-slot on msx-kp",
       onClick: () => toggle(id),
@@ -280405,21 +280435,14 @@ function MsxR3Shugyo({
     }, React.createElement("small", null, MSX_R3_DIST[Math.min(...(t.dist || [1]))], "・R", rankOf[id] || '-', typeof SUC.techAptAdd === 'function' ? ` ・適性 ${(() => {
       const a = SUC.techAptAdd(s0, t);
       return a ? `${a > 0 ? '+' : ''}${a}%` : '±0';
-    })()}` : ''), React.createElement("div", {
+    })()}` : '', bc.length ? `・上乗せ ${bc.filter(c => c.ok).length}/${bc.length}` : ''), React.createElement("div", {
       className: "q-slot-nr"
     }, React.createElement("b", {
       className: "n"
     }, t.name), React.createElement("b", {
       className: "r",
       "data-msx-r3-qrate": true
-    }, Math.round(rate * 100), "%")), bc.length ? React.createElement("ul", {
-      "data-msx-r3-qconds": true
-    }, bc.slice(0, 4).map((c, i) => React.createElement("li", {
-      key: `${c.type}${i}`,
-      className: c.ok ? 'ok' : ''
-    }, React.createElement("i", null, "上乗せ"), React.createElement("span", null, (BC[c.type] || (() => ''))(c)), React.createElement("em", {
-      className: c.ok ? '' : 'no'
-    }, c.ok ? '済 +5%' : 'まだ')))) : React.createElement("ul", null, React.createElement("li", null, React.createElement("i", null, "条件"), "なし")));
+    }, Math.round(rate * 100), "%")));
   };
   const pvParts = typeof SUC.shugyoPartsOf === 'function' ? SUC.shugyoPartsOf(s0, course) : null;
   const pvMul = typeof SUC.shugyoMulOf === 'function' ? SUC.shugyoMulOf(s0) : null;
@@ -280438,7 +280461,6 @@ function MsxR3Shugyo({
     };
   }).filter(Boolean) : [];
   const pvTop = [...pvRows].sort((a, b) => b.exp - a.exp).slice(0, 2);
-  const focusTech = focusT || all.find(x => x.id === want[0]) || all[0] || null;
   const body = React.createElement(React.Fragment, null, React.createElement(MsxBand, {
     s: s0,
     v: v,
@@ -280457,19 +280479,32 @@ function MsxR3Shugyo({
     "data-msx-r3-qwant": true
   }, React.createElement("h3", null, React.createElement("i", null, "1"), "覚えたい技", React.createElement("span", {
     className: "tk"
-  }, "2つで🔥超修行・残り", superLeft, "回")), React.createElement("div", {
+  }, React.createElement("img", {
+    className: "q-tki",
+    src: "images/success/items/training-ticket.png",
+    alt: "チケット"
+  }), tickets, "枚・超修行 残り", superLeft, "回")), React.createElement("div", {
     className: "q-slots"
-  }, slot(want[0]), slot(want[1])), isSuper ? React.createElement("div", {
-    className: "q-note y msx-kp",
-    "data-msx-r3-super": true
-  }, "🔥 超修行: チケット", superTk, "枚・2つとも覚えることがある・覚える率 +", SH.superAdd || 15, "%・能力の上がりと疲れは2回分") : null, superWhy && want.length ? React.createElement("div", {
-    className: "q-note msx-kp",
-    "data-msx-r3-superwhy": true
-  }, "🔥 ", superWhy, "ので、技は1つだけ選べる(別の技を押すと入れ替わる)") : null), React.createElement("div", {
-    className: "q-sec"
-  }, React.createElement("h3", null, React.createElement("i", null, "2"), "行き先", React.createElement("span", {
-    className: "tk"
-  }, "🎫 チケット ", tickets, "枚")), React.createElement("div", {
+  }, slot(want[0]), slot(want[1]))), React.createElement("div", {
+    className: "q-sec q-dsec"
+  }, React.createElement("div", {
+    className: "q-dh"
+  }, React.createElement("h3", null, React.createElement("i", null, "2"), "行き先"), pvRows.length ? React.createElement("button", {
+    type: "button",
+    className: "q-pv-h q-tgl",
+    onClick: () => setPvOpen(!pvOpen),
+    "aria-expanded": pvOpen,
+    "data-msx-r3-qpv": true
+  }, pvOpen ? React.createElement("span", {
+    className: "q-pv-sum"
+  }, "上がる見込み", isSuper ? '(超修行・2回分)' : '') : React.createElement("span", {
+    className: "q-pv-sum"
+  }, pvTop.map(({
+    k,
+    exp
+  }) => `${MSX_STAT_NAME[k]} +${exp}`).join('・'), pvRows.length > 2 ? ` ほか${pvRows.length - 2}` : ''), React.createElement("span", {
+    className: "q-tgl-t"
+  }, pvOpen ? '閉じる ▴' : '見込み ▾')) : null), React.createElement("div", {
     className: "r3-bar q-dest"
   }, courses.map(k => React.createElement("button", {
     type: "button",
@@ -280477,28 +280512,17 @@ function MsxR3Shugyo({
     className: `r3-chip ${k === course ? 'on' : ''}`,
     onClick: () => setCourse(k),
     "data-msx-r3-course": k
-  }, SH.courses[k].name))), React.createElement("div", {
+  }, React.createElement("b", null, SH.courses[k].name), React.createElement("small", {
+    "aria-hidden": "true"
+  }, ((SH.courses[k] || {}).stages || []).map(pair => pair.map(st => MSX_STAT_ICON[st]).join('')).join('▸'))))), pvOpen ? React.createElement("div", {
+    className: "q-pv"
+  }, React.createElement("div", {
     className: "v-stg"
   }, cur.stages.map((pair, i) => React.createElement(React.Fragment, {
     key: i
   }, React.createElement("div", null, React.createElement("small", null, "第", i + 1, "段"), pair.map(k => `${MSX_STAT_ICON[k]} ${MSX_STAT_NAME[k]}`).join(' & ')), React.createElement("i", null, "▶"))), React.createElement("div", {
     className: "last"
-  }, React.createElement("small", null, "さいごに"), "✨ 技を覚える")), pvRows.length ? React.createElement("div", {
-    className: "q-pv",
-    "data-msx-r3-qpv": true
-  }, React.createElement("button", {
-    type: "button",
-    className: "q-pv-h q-tgl",
-    onClick: () => setPvOpen(!pvOpen),
-    "aria-expanded": pvOpen
-  }, "上がる見込み", isSuper ? '（🔥超修行・2回分）' : '', pvOpen ? null : React.createElement("span", {
-    className: "q-pv-sum"
-  }, pvTop.map(({
-    k,
-    exp
-  }) => `${MSX_STAT_NAME[k]} +${exp}`).join('・'), pvRows.length > 2 ? ` ほか${pvRows.length - 2}つ` : ''), React.createElement("span", {
-    className: "q-tgl-t"
-  }, pvOpen ? '閉じる ▴' : '開く ▾')), pvOpen ? React.createElement(React.Fragment, null, React.createElement("div", {
+  }, React.createElement("small", null, "さいごに"), "技を覚える")), React.createElement("div", {
     className: "q-pv-grid"
   }, pvRows.map(({
     k,
@@ -280522,15 +280546,13 @@ function MsxR3Shugyo({
     className: "q-pv-p team"
   }, shThumb((s0.team || [])[x.i]), React.createElement("b", null, "+", shFmt(x.v)), React.createElement("small", null, ['得意1', '得意2', '得意3'][x.top] || '得意'))))))), pvMul ? React.createElement("div", {
     className: "q-pv-mul msx-kp"
-  }, mulLine(pvMul, isSuper)) : null) : null) : null, SUC.DIST_UP && SUC.DIST_UP.course && Number.isInteger(SUC.DIST_UP.course[course]) ? React.createElement("div", {
+  }, mulLine(pvMul, isSuper)) : null, SUC.DIST_UP && SUC.DIST_UP.course && Number.isInteger(SUC.DIST_UP.course[course]) ? React.createElement("div", {
     className: "q-note msx-kp",
     "data-msx-r3-qapt": true
-  }, "「", MSX_R3_DIST[SUC.DIST_UP.course[course]], "」の間合いの修行。ときどき、その間合い適性が1段上がる", typeof SUC.aptUpRoom === 'function' && !SUC.aptUpRoom(s0, SUC.DIST_UP.course[course], 'quest') ? '(この育成では、もう上がらない)' : '') : null), React.createElement("div", {
+  }, "「", MSX_R3_DIST[SUC.DIST_UP.course[course]], "」の間合いの修行。ときどき、その間合い適性が1段上がる", typeof SUC.aptUpRoom === 'function' && !SUC.aptUpRoom(s0, SUC.DIST_UP.course[course], 'quest') ? '(この育成では、もう上がらない)' : '') : null) : null), React.createElement("div", {
     className: "q-sec q-list",
     "data-msx-r3-techlist": true
-  }, React.createElement("h3", null, React.createElement("i", null, "3"), "覚えられる技", React.createElement("span", {
-    className: "tk"
-  }, "タップで右に詳しさ・入れ替え")), all.length ? React.createElement("div", {
+  }, React.createElement("h3", null, React.createElement("i", null, "3"), "覚えられる技"), all.length ? React.createElement("div", {
     className: "q-twrap"
   }, React.createElement(MsxTechGrid, {
     className: "q",
@@ -280549,7 +280571,7 @@ function MsxR3Shugyo({
       const rk = Math.max(1, Math.min(5, Number(t.rank) || 1));
       return React.createElement("button", {
         type: "button",
-        className: `tc ${t.kind === 'wise' ? 'wise' : 'pow'} q-cell ${state}${got || ok || sel ? ' got' : ' tg-not'}${focusTech && focusTech.id === t.id ? ' foc' : ''}`,
+        className: `tc ${t.kind === 'wise' ? 'wise' : 'pow'} q-cell ${state}${got || ok || sel ? ' got' : ' tg-not'}`,
         "data-msx-r3-tech": t.id,
         "data-msx-cell": cellK,
         "aria-label": `${t.name}${got ? '(覚えた)' : sel ? '(選んだ)' : ok ? `(覚えられる ${Math.round(rateOf[t.id] * 100)}%)` : full ? '(技がいっぱい)' : ng ? `(${ng.short})` : '(条件あり)'}`,
@@ -280590,15 +280612,25 @@ function MsxR3Shugyo({
         "aria-hidden": "true"
       }, msxTechNm(t.name)));
     }
-  }), (() => {
-    const ft = focusTech;
-    if (!ft) return null;
+  })) : React.createElement("div", {
+    className: "q-note msx-kp"
+  }, "このモンスターの技の表がまだありません(能力だけ上がる)")), focusT ? (() => {
+    const ft = focusT;
     const fGot = (s0.techs || []).includes(ft.id);
     const fSel = want.includes(ft.id);
     const fOk = rateOf[ft.id] != null;
     const fConds = fOk || fGot ? [] : condsOf(ft);
     return React.createElement("div", {
-      className: "q-td side msx-kp",
+      className: "msx-ov msx-fade",
+      "data-msx-r3-qpop": true,
+      onClick: () => setFocusT(null)
+    }, React.createElement("div", {
+      className: "msx-sheet msx-qpop",
+      onClick: e => e.stopPropagation(),
+      role: "dialog",
+      "aria-modal": "true"
+    }, React.createElement("div", {
+      className: "q-td msx-kp",
       "data-msx-r3-qtd": ft.id
     }, React.createElement("div", {
       className: "q-td-nm"
@@ -280623,17 +280655,29 @@ function MsxR3Shugyo({
     }, want[0] === ft.id ? React.createElement("button", {
       type: "button",
       className: "off",
-      onClick: () => toggle(ft.id)
+      onClick: () => {
+        toggle(ft.id);
+        setFocusT(null);
+      }
     }, "1つ目から外す") : React.createElement("button", {
       type: "button",
-      onClick: () => pickInto(ft.id, 0)
+      onClick: () => {
+        pickInto(ft.id, 0);
+        setFocusT(null);
+      }
     }, superWhy && want.length ? 'この技に入れ替える' : '1つ目に入れる'), !superWhy && want.length ? want[1] === ft.id ? React.createElement("button", {
       type: "button",
       className: "off",
-      onClick: () => toggle(ft.id)
+      onClick: () => {
+        toggle(ft.id);
+        setFocusT(null);
+      }
     }, "2つ目から外す") : React.createElement("button", {
       type: "button",
-      onClick: () => pickInto(ft.id, 1)
+      onClick: () => {
+        pickInto(ft.id, 1);
+        setFocusT(null);
+      }
     }, "2つ目に入れる") : null) : React.createElement("div", {
       className: "q-lock q-td-cond"
     }, full ? React.createElement("p", null, "覚えられる技は ", tkMax, "つまで。いまは いっぱいです") : null, fConds.map((c, i) => React.createElement("div", {
@@ -280641,12 +280685,15 @@ function MsxR3Shugyo({
       className: c.ok ? 'ok' : ''
     }, React.createElement("i", null, "条件", i + 1), React.createElement("span", {
       className: "msx-kp"
-    }, c.long), React.createElement("b", null, c.ok ? '済' : 'まだ'))), !full && fConds.length ? React.createElement("p", null, "条件を全て満たすと、緑の「覚えられる」になります") : null));
-  })()) : React.createElement("div", {
-    className: "q-note msx-kp"
-  }, "このモンスターの技の表がまだありません(能力だけ上がる)"), React.createElement("div", {
-    className: "q-note msx-kp"
-  }, "ランクが高い技ほど覚えにくい。能力・忠誠度・人気がよく仕上がっているほど、行き先の旬の季節ほど覚えやすい。外した技は、その技だけ次から覚えやすくなる。", typeof msxBetaAidOk !== 'function' || msxBetaAidOk('dra') ? '助手がドラだと、さらに覚えやすい' : '')));
+    }, c.long), React.createElement("b", null, c.ok ? '済' : 'まだ'))), !full && fConds.length ? React.createElement("p", null, "条件を全て満たすと、緑の「覚えられる」になります") : null)), React.createElement("div", {
+      className: "q-note q-td-note msx-kp"
+    }, "ランクが高い技ほど覚えにくい。能力・忠誠度・人気がよく仕上がっているほど、行き先の旬の季節ほど覚えやすい。外した技は、その技だけ次から覚えやすくなる。", typeof msxBetaAidOk !== 'function' || msxBetaAidOk('dra') ? '助手がドラだと、さらに覚えやすい' : ''), React.createElement("button", {
+      type: "button",
+      className: "msx-dt-close",
+      "data-msx-r3-qpop-close": true,
+      onClick: () => setFocusT(null)
+    }, "閉じる")));
+  })() : null);
   const hpShort = shortOf(isSuper);
   const pickWhy = noTech ? noTechWhy : want.length ? '' : '覚えたい技を枠に入れてください';
   const foot = React.createElement(React.Fragment, null, pickWhy && noTech ? React.createElement("div", {
