@@ -24,7 +24,7 @@ const serve = () => new Promise((r) => { const s = http.createServer((req, res) 
 const shiftClock = (iso) => ({ content: `(() => { const off = Date.parse(${JSON.stringify(iso)}) - Date.now(); const RD = Date;
   class D extends RD { constructor(...a) { if (a.length === 0) super(RD.now() + off); else super(...a); } static now() { return RD.now() + off; } }
   D.parse = RD.parse; D.UTC = RD.UTC; window.Date = D; })();` });
-// 読み進めた人: 第四章の途中まで・真エンドと名指しエンド5つ(紅のしおり)
+// 読み進めた人: 第四章の途中まで・真エンドと名指しエンド5つ(紅の栞と雪の栞)
 const READER_SAVE = {
   v: 1, cur: { scene: 'C4-1', idx: 3, flags: {}, clues: [], ans: {}, panel: {} },
   read: ['OUT-0-1:0-1', 'C0-1:x', 'C1-1:x', 'C2-1:x', 'C3-1:x', 'C4-1:4-1-1'],
@@ -32,6 +32,15 @@ const READER_SAVE = {
   first: {}, snaps: {}, endAt: { 'END-G': '2026-11-28T21:15:00+09:00', 'END-M1': '2026-11-28T19:02:00+09:00' }, auto: 0,
 };
 const CASES = [{ id: 'first', save: null }, { id: 'reader', save: READER_SAVE }];
+// 栞の本数と、持っているはずの数は、ゲームの定義(79-xmas-novel-engine.jsx の XMAS_NOVEL_BOOKMARKS と xmasNovelBookmarks)から求める
+//   (栞が足されるたびに検査の数字が古くならないように・2026-12-08 雪の栞で6→7本)
+const BM = (() => {
+  const eng = fs.readFileSync(path.join(ROOT, 'monster-hero/src/parts/79-xmas-novel-engine.jsx'), 'utf8');
+  const a = eng.indexOf('const XMAS_NOVEL_BOOKMARK_ACCUSE'), b = eng.indexOf('const xmasNovelBookmarkOf');
+  if (a < 0 || b < a) return null;
+  return new Function(`${eng.slice(a, b)}\nreturn { all: XMAS_NOVEL_BOOKMARKS.map((x) => x.id), owned: xmasNovelBookmarks };`)();
+})();
+check('栞の定義(XMAS_NOVEL_BOOKMARKS)を取り出せた', !!BM && BM.all.length >= 6, BM ? BM.all.join(',') : '');
 (async () => {
   let chromium;
   try { ({ chromium } = require('playwright')); } catch (e) { console.log('SKIP: playwright が入っていないので確かめられません'); process.exit(0); }
@@ -104,12 +113,13 @@ const CASES = [{ id: 'first', save: null }, { id: 'reader', save: READER_SAVE }]
       await page.locator('[data-xmas-novel-open]').first().click();
       await page.waitForTimeout(1200);
       check(`${c.id}: 入口を押すと事件簿が開く`, (await page.locator('[data-xmas-novel]').count()) > 0);
-      // しおり帳(2026-11-30): 6本の枠・持っている数・説明。持っている物は開いた結末の数、まだの物は手がかりが出る
+      // しおり帳(2026-11-30): 全部の枠(定義の本数)・持っている数・説明。持っている物は開いた結末の数、まだの物は手がかりが出る
       const book = page.locator('[data-xmas-novel-bookmarks]');
       await book.waitFor({ timeout: 8000 }).catch(() => {});
-      check(`${c.id}: しおり帳に6本の枠が並ぶ`, (await page.locator('[data-xmas-novel-bookmark]').count()) === 6);
+      const bmAll = BM ? BM.all.length : -1, bmOwned = BM ? BM.owned(c.save ? c.save.endings : []).length : -1;
+      check(`${c.id}: しおり帳に${bmAll}本の枠が並ぶ`, (await page.locator('[data-xmas-novel-bookmark]').count()) === bmAll);
       check(`${c.id}: しおり帳の「しおりとは」が常に出る`, (await page.locator('[data-xmas-novel-bookmarks-about]').count()) === 1);
-      check(`${c.id}: 持っている数`, (await book.getAttribute('data-owned').catch(() => '')) === (c.id === 'reader' ? '1' : '0'));
+      check(`${c.id}: 持っている数(${bmOwned}本)`, (await book.getAttribute('data-owned').catch(() => '')) === String(bmOwned) && (c.id === 'reader' ? bmOwned >= 1 : bmOwned === 0));
       await page.locator('[data-xmas-novel-bookmark="ash"]').click();
       check(`${c.id}: まだのしおりを押すと手がかりが出る`, (await page.locator('[data-xmas-novel-bookmark-hint]').count()) === 1);
       if (c.id === 'reader') {
