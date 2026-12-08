@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 20beebd6ce712c9c
+// source-sha256: 7907a5de29cd8175
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -260631,7 +260631,7 @@ function AlfFriendHouseView({
     style: {
       maxWidth: land ? '100%' : '48%'
     }
-  }, React.createElement("p", {
+  }, land ? null : React.createElement("p", {
     className: "mhl-en whitespace-nowrap"
   }, "VISIT · FRIEND HOUSE"), React.createElement("p", {
     className: "truncate text-[17px] font-black text-amber-100",
@@ -263030,12 +263030,13 @@ function AlfGuestBook({
       onClick: () => onVisit(house)
     }, "🚶 返しに行く") : null), React.createElement("p", {
       className: "text-[10.5px] leading-snug text-slate-300"
-    }, did.map((t, i) => React.createElement("span", {
-      key: i,
+    }, did.map((t, i) => React.createElement(React.Fragment, {
+      key: i
+    }, i ? React.createElement("wbr", null) : null, React.createElement("span", {
       className: "whitespace-nowrap"
-    }, i ? '・' : '', t)), x.in.includes(today) ? React.createElement("span", {
+    }, i ? '・' : '', t))), x.in.includes(today) ? React.createElement(React.Fragment, null, React.createElement("wbr", null), React.createElement("span", {
       className: "whitespace-nowrap font-black text-pink-200"
-    }, "・🌸 スタンプ +1") : null));
+    }, "・🌸 スタンプ +1")) : null));
   }) : React.createElement("p", {
     className: "text-[11px] text-slate-400",
     "data-alb-guests-none": true
