@@ -1095,6 +1095,15 @@ const assistantLifeStandLayout = (items, W, H) => {
   const visW = (x, F) => Math.min(visH(x, F) * (x.box.r - x.box.l) * x.box.ar / (x.box.b - x.box.t), F * VIS_W_MAX_F);
   let F = fh;
   for (const x of items) { const w1 = visW(x, 1); if (w1 > 0) F = Math.min(F, (sw * 1.08) / w1); }
+  // 重なりの上限: 上の 5.6 倍で数えない腕・羽まで入れた見えている体が、となりと「細いほうの幅の 25%」を超えて重なるなら、
+  //   場面の幅に並べ切れる大きさまで F を下げる(2026-12-08 縦 390 のみゅあ・ももすけが両手を広げて半分重なっていた)
+  const STAND_OV_MAX = 0.25;
+  const realW = (x, F2) => visH(x, F2) * (x.box.r - x.box.l) * x.box.ar / (x.box.b - x.box.t);
+  if (n >= 2) {
+    let need = 0;
+    for (let i = 0; i < n; i++) { need += realW(items[i], 1); if (i) need -= STAND_OV_MAX * Math.min(realW(items[i - 1], 1), realW(items[i], 1)); }
+    if (need > 0) F = Math.min(F, W / need);
+  }
   // 頭のてっぺんの高さ: 目の高さの平均が、縦は場面の上から4割・横は3割5分に来るところ
   const eyeOff = items.reduce((a, x) => a + ((x.face.eye || 0.4) - (x.face.top || 0)) * visH(x, F), 0) / n;
   const topY = H * (W > H ? 0.36 : 0.42) - eyeOff;
@@ -1106,6 +1115,16 @@ const assistantLifeStandLayout = (items, W, H) => {
     const dx = vr > W ? W - vr : (vl < 0 ? -vl : 0);
     return dx ? { ...p, left: p.left + dx, cx: cx + dx } : p;
   });
+  // となりと上限より重なる人は、左から順に右へ押し、右端から出たら右から順に左へ戻す(場面の端からは出さない)
+  if (n >= 2) {
+    const vis = lays.map((p, i) => ({ l: p.left + items[i].box.l * p.width, r: p.left + items[i].box.r * p.width }));
+    const shift = vis.map(() => 0);
+    const gapOf = (i) => STAND_OV_MAX * Math.min(vis[i - 1].r - vis[i - 1].l, vis[i].r - vis[i].l);
+    for (let i = 1; i < n; i++) { const d = (vis[i - 1].r + shift[i - 1] - gapOf(i)) - (vis[i].l + shift[i]); if (d > 0) shift[i] += d; }
+    const over = vis[n - 1].r + shift[n - 1] - W;
+    if (over > 0) { shift[n - 1] -= over; for (let i = n - 2; i >= 0; i--) { const d = (vis[i].r + shift[i]) - (vis[i + 1].l + shift[i + 1] + gapOf(i + 1)); if (d > 0) shift[i] -= d; } }
+    for (let i = 0; i < n; i++) { const lo = -vis[i].l, hi = W - vis[i].r; const s2 = Math.max(lo, Math.min(hi, shift[i])); if (s2) lays[i] = { ...lays[i], left: lays[i].left + s2, cx: lays[i].cx + s2 }; }
+  }
   // 下の切れ目をそろえる: 絵そのものが切れ目より上で終わる人(腰までの絵など)がいたら、全員その高さで切ってぼかす(2026-11-15 えるびんの全身画)
   const cuts = lays.filter((p, i) => !items[i].face.head);
   if (cuts.length >= 2) {

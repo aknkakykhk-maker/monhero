@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 9149c73b4a63f180
+// source-sha256: 5a679c6e9a429a71
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -213536,6 +213536,16 @@ const assistantLifeStandLayout = (items, W, H) => {
     const w1 = visW(x, 1);
     if (w1 > 0) F = Math.min(F, sw * 1.08 / w1);
   }
+  const STAND_OV_MAX = 0.25;
+  const realW = (x, F2) => visH(x, F2) * (x.box.r - x.box.l) * x.box.ar / (x.box.b - x.box.t);
+  if (n >= 2) {
+    let need = 0;
+    for (let i = 0; i < n; i++) {
+      need += realW(items[i], 1);
+      if (i) need -= STAND_OV_MAX * Math.min(realW(items[i - 1], 1), realW(items[i], 1));
+    }
+    if (need > 0) F = Math.min(F, W / need);
+  }
   const eyeOff = items.reduce((a, x) => a + ((x.face.eye || 0.4) - (x.face.top || 0)) * visH(x, F), 0) / n;
   const topY = H * (W > H ? 0.36 : 0.42) - eyeOff;
   const lays = items.map((x, i) => {
@@ -213560,6 +213570,36 @@ const assistantLifeStandLayout = (items, W, H) => {
       cx: cx + dx
     } : p;
   });
+  if (n >= 2) {
+    const vis = lays.map((p, i) => ({
+      l: p.left + items[i].box.l * p.width,
+      r: p.left + items[i].box.r * p.width
+    }));
+    const shift = vis.map(() => 0);
+    const gapOf = i => STAND_OV_MAX * Math.min(vis[i - 1].r - vis[i - 1].l, vis[i].r - vis[i].l);
+    for (let i = 1; i < n; i++) {
+      const d = vis[i - 1].r + shift[i - 1] - gapOf(i) - (vis[i].l + shift[i]);
+      if (d > 0) shift[i] += d;
+    }
+    const over = vis[n - 1].r + shift[n - 1] - W;
+    if (over > 0) {
+      shift[n - 1] -= over;
+      for (let i = n - 2; i >= 0; i--) {
+        const d = vis[i].r + shift[i] - (vis[i + 1].l + shift[i + 1] + gapOf(i + 1));
+        if (d > 0) shift[i] -= d;
+      }
+    }
+    for (let i = 0; i < n; i++) {
+      const lo = -vis[i].l,
+        hi = W - vis[i].r;
+      const s2 = Math.max(lo, Math.min(hi, shift[i]));
+      if (s2) lays[i] = {
+        ...lays[i],
+        left: lays[i].left + s2,
+        cx: lays[i].cx + s2
+      };
+    }
+  }
   const cuts = lays.filter((p, i) => !items[i].face.head);
   if (cuts.length >= 2) {
     const cutY = Math.min(...cuts.map(p => Math.min(p.frameBottom, p.top + p.height)));
@@ -260658,7 +260698,7 @@ function AlfFriendHouseView({
     style: {
       maxWidth: land ? '100%' : '48%'
     }
-  }, React.createElement("p", {
+  }, land ? null : React.createElement("p", {
     className: "mhl-en whitespace-nowrap"
   }, "VISIT · FRIEND HOUSE"), React.createElement("p", {
     className: "truncate text-[17px] font-black text-amber-100",
@@ -263057,12 +263097,13 @@ function AlfGuestBook({
       onClick: () => onVisit(house)
     }, "🚶 返しに行く") : null), React.createElement("p", {
       className: "text-[10.5px] leading-snug text-slate-300"
-    }, did.map((t, i) => React.createElement("span", {
-      key: i,
+    }, did.map((t, i) => React.createElement(React.Fragment, {
+      key: i
+    }, i ? React.createElement("wbr", null) : null, React.createElement("span", {
       className: "whitespace-nowrap"
-    }, i ? '・' : '', t)), x.in.includes(today) ? React.createElement("span", {
+    }, i ? '・' : '', t))), x.in.includes(today) ? React.createElement(React.Fragment, null, React.createElement("wbr", null), React.createElement("span", {
       className: "whitespace-nowrap font-black text-pink-200"
-    }, "・🌸 スタンプ +1") : null));
+    }, "・🌸 スタンプ +1")) : null));
   }) : React.createElement("p", {
     className: "text-[11px] text-slate-400",
     "data-alb-guests-none": true
@@ -265346,7 +265387,8 @@ const MSX_CSS = `
 @keyframes msx-roam-fl{0%{transform:scaleX(1)}10%{transform:scaleX(1)}14%{transform:scaleX(1)}15%{transform:scaleX(-1)}26%{transform:scaleX(-1)}30%{transform:scaleX(-1)}31%{transform:scaleX(1)}40%{transform:scaleX(1)}41%{transform:scaleX(-1)}52%{transform:scaleX(-1)}56%{transform:scaleX(-1)}57%{transform:scaleX(1)}68%{transform:scaleX(1)}72%{transform:scaleX(1)}73%{transform:scaleX(-1)}88%{transform:scaleX(-1)}92%{transform:scaleX(-1)}93%{transform:scaleX(1)}100%{transform:scaleX(1)}}
 @keyframes msx-roam-hp{0%{transform:translateY(0)}0.5%{transform:translateY(-3.5%)}1.6%{transform:translateY(0)}2.7%{transform:translateY(-3.5%)}3.8%{transform:translateY(0)}4.9%{transform:translateY(-3.5%)}6.0%{transform:translateY(0)}7.1%{transform:translateY(-3.5%)}8.2%{transform:translateY(0)}9.3%{transform:translateY(-3.5%)}10%{transform:translateY(0)}11.1%{transform:translateY(0)}11.5%{transform:translateY(-9%)}12.0%{transform:translateY(0)}12.2%{transform:translateY(0)}12.6%{transform:translateY(-9%)}13.1%{transform:translateY(0)}15.5%{transform:translateY(-3.5%)}16.6%{transform:translateY(0)}17.7%{transform:translateY(-3.5%)}18.8%{transform:translateY(0)}19.9%{transform:translateY(-3.5%)}21.0%{transform:translateY(0)}22.1%{transform:translateY(-3.5%)}23.2%{transform:translateY(0)}24.3%{transform:translateY(-3.5%)}25.4%{transform:translateY(0)}26%{transform:translateY(0)}31.5%{transform:translateY(-3.5%)}32.6%{transform:translateY(0)}33.7%{transform:translateY(-3.5%)}34.8%{transform:translateY(0)}35.9%{transform:translateY(-3.5%)}37.0%{transform:translateY(0)}38.1%{transform:translateY(-3.5%)}39.2%{transform:translateY(0)}40%{transform:translateY(0)}57.5%{transform:translateY(-3.5%)}58.1%{transform:translateY(0)}58.5%{transform:translateY(-9%)}58.6%{transform:translateY(0)}59.0%{transform:translateY(0)}59.2%{transform:translateY(0)}59.6%{transform:translateY(-9%)}59.7%{transform:translateY(-3.5%)}60.1%{transform:translateY(0)}60.8%{transform:translateY(0)}61.9%{transform:translateY(-3.5%)}63.0%{transform:translateY(0)}64.1%{transform:translateY(-3.5%)}65.2%{transform:translateY(0)}66.3%{transform:translateY(-3.5%)}67.4%{transform:translateY(0)}68%{transform:translateY(0)}73.5%{transform:translateY(-3.5%)}74.6%{transform:translateY(0)}75.7%{transform:translateY(-3.5%)}76.8%{transform:translateY(0)}77.9%{transform:translateY(-3.5%)}79.0%{transform:translateY(0)}80.1%{transform:translateY(-3.5%)}81.2%{transform:translateY(0)}82.3%{transform:translateY(-3.5%)}83.4%{transform:translateY(0)}84.5%{transform:translateY(-3.5%)}85.6%{transform:translateY(0)}86.7%{transform:translateY(-3.5%)}87.8%{transform:translateY(0)}88%{transform:translateY(0)}}
 @media (prefers-reduced-motion:reduce){.msx .v-scene.home .msx-roam,.msx .v-scene.home .msx-roam-f,.msx .v-scene.home .msx-roam-h{animation:none}}
-.msx .v-scene.home .mon{height:24%}.msx.land .v-scene.home .mon{height:28%}.msx.s320 .v-scene.home .mon{height:26%}
+/* 社長「モンスターの画面小さすぎない？」(2026-12-08): 主役として見える大きさへ(トレーニングの画面と同じくらい・枠の高さの半分近く)。絵そのものは変えず箱だけ */
+.msx .v-scene.home .mon{height:42%}.msx.land .v-scene.home .mon{height:44%}.msx.s320 .v-scene.home .mon{height:40%}
 .msx span.mon{display:block}
 .msx .mon.msx-live{animation:none;filter:none}
 /* 演出の部品が無いときだけの跳ね(小さく4回・5回目に大きく)。translate だけを動かすので、位置の transform とぶつからない */
@@ -265859,6 +265901,31 @@ const MSX_CSS = `
 .msx .msa-hb-note{display:block;font-size:10px;font-weight:700;line-height:1.3;margin-top:2px;color:#cbd5e1;white-space:normal;word-break:keep-all;overflow-wrap:anywhere}
 .msx .msa-hb.h-heavy{background:#7f1d1d;color:#fecaca}.msx .msa-hb.h-sure{background:#0c4a6e;color:#bae6fd}.msx .msa-hb.h-crit{background:#713f12;color:#fde68a}
 .msx .msa-hb.h-drain{background:#3b0764;color:#e9d5ff}.msx .msa-hb.h-eco{background:#14532d;color:#bbf7d0}
+/* r1208 社長「集まったモンスターがはみ出してる」: 仲間の札の列(.v-come)は下の効き目の帯(.v-fx)の上の残りだけを使う箱にし、
+   箱の高さと人数で札の形を3段に切り替える(ふつうの札 → 詰めた1行の札 → 顔と上がる量だけの横並び)。最大の8枚でも枠の中に全員が見える。数字は変えない。
+   詰めた札の押せる範囲は札の高さ+すき間まで(44px へ広げると隣の札に重なる。1282行の目次のタブと同じ考え) */
+.msx .v-trov{position:absolute;inset:6px;display:flex;flex-direction:column;pointer-events:none}
+.msx .v-trov>.v-come{position:relative;top:auto;right:auto;width:100%;max-width:none;max-height:none;flex:1 1 0;min-height:0;display:block;container:msxcm/size;pointer-events:none}
+.msx .v-trov>.v-fx{position:relative;left:auto;right:auto;bottom:auto;flex:none;margin-top:4px;pointer-events:auto}
+.msx .v-cm .afl .bd{display:contents}
+.msx .v-cmi{margin-left:auto;width:calc((100% + 12px) * .44);max-width:196px;display:flex;flex-direction:column;gap:4px;pointer-events:auto}
+.msx.land .v-cmi{width:calc((100% + 12px) * .5)}
+@container msxcm (max-height:54px){.msx .v-cmi.n1{gap:3px}.msx .v-cmi.n1 .v-cm{padding:2px 5px;gap:5px}.msx .v-cmi.n1 .msx-cm-tap{min-height:30px;padding-right:14px}.msx .v-cmi.n1 .v-cm .v-pf,.msx .v-cmi.n1 .v-cm .v-pf img{width:26px}.msx .v-cmi.n1 .v-cm .v-pf img{height:26px;border-radius:7px}.msx .v-cmi.n1 .v-cm .tx b{font-size:11px;white-space:nowrap}.msx .v-cmi.n1 .v-cm .afl{flex-wrap:nowrap;gap:0 4px;font-size:10px}.msx .v-cmi.n1 .v-cm .afl small{display:inline!important;flex:none;margin:0}.msx .v-cmi.n1 .v-cm .afl small .w,.msx .v-cmi.n1 .v-cm .afl i{display:none}}
+@container msxcm (max-height:33px){.msx .v-cmi.n1{flex-direction:row;flex-wrap:wrap;justify-content:flex-end;align-content:flex-start;width:100%;max-width:none}.msx .v-cmi.n1 .v-cm{flex-direction:column;align-items:center;padding:2px 3px;gap:1px;flex:none;min-width:44px}.msx .v-cmi.n1 .msx-cm-tap{width:auto;min-height:0;padding-right:3px}.msx .v-cmi.n1 .msx-cm-tap::after{width:calc(100% + 3px);height:max(100%,44px)}.msx .v-cmi.n1 .v-cm .tx{flex:none}.msx .v-cmi.n1 .v-cm .tx .r1{display:none}.msx .v-cmi.n1 .v-cm .afl{display:block}.msx .v-cmi.n1 .v-cm .afl .bd{display:none}.msx .v-cmi.n1 .v-cm .afl small{font-size:10px;display:block!important;margin:0;text-align:center}}
+@container msxcm (max-height:108px){.msx .v-cmi.n2{gap:3px}.msx .v-cmi.n2 .v-cm{padding:2px 5px;gap:5px}.msx .v-cmi.n2 .msx-cm-tap{min-height:30px;padding-right:14px}.msx .v-cmi.n2 .msx-cm-tap::after{height:calc(100% + 3px)}.msx .v-cmi.n2 .v-cm .v-pf,.msx .v-cmi.n2 .v-cm .v-pf img{width:26px}.msx .v-cmi.n2 .v-cm .v-pf img{height:26px;border-radius:7px}.msx .v-cmi.n2 .v-cm .tx b{font-size:11px;white-space:nowrap}.msx .v-cmi.n2 .v-cm .afl{flex-wrap:nowrap;gap:0 4px;font-size:10px}.msx .v-cmi.n2 .v-cm .afl small{display:inline!important;flex:none;margin:0}.msx .v-cmi.n2 .v-cm .afl small .w,.msx .v-cmi.n2 .v-cm .afl i{display:none}}
+@container msxcm (max-height:66px){.msx .v-cmi.n2{flex-direction:row;flex-wrap:wrap;justify-content:flex-end;align-content:flex-start;width:100%;max-width:none}.msx .v-cmi.n2 .v-cm{flex-direction:column;align-items:center;padding:2px 3px;gap:1px;flex:none;min-width:44px}.msx .v-cmi.n2 .msx-cm-tap{width:auto;min-height:0;padding-right:3px}.msx .v-cmi.n2 .msx-cm-tap::after{width:calc(100% + 3px);height:max(100%,44px)}.msx .v-cmi.n2 .v-cm .tx{flex:none}.msx .v-cmi.n2 .v-cm .tx .r1{display:none}.msx .v-cmi.n2 .v-cm .afl{display:block}.msx .v-cmi.n2 .v-cm .afl .bd{display:none}.msx .v-cmi.n2 .v-cm .afl small{font-size:10px;display:block!important;margin:0;text-align:center}}
+@container msxcm (max-height:162px){.msx .v-cmi.n3{gap:3px}.msx .v-cmi.n3 .v-cm{padding:2px 5px;gap:5px}.msx .v-cmi.n3 .msx-cm-tap{min-height:30px;padding-right:14px}.msx .v-cmi.n3 .msx-cm-tap::after{height:calc(100% + 3px)}.msx .v-cmi.n3 .v-cm .v-pf,.msx .v-cmi.n3 .v-cm .v-pf img{width:26px}.msx .v-cmi.n3 .v-cm .v-pf img{height:26px;border-radius:7px}.msx .v-cmi.n3 .v-cm .tx b{font-size:11px;white-space:nowrap}.msx .v-cmi.n3 .v-cm .afl{flex-wrap:nowrap;gap:0 4px;font-size:10px}.msx .v-cmi.n3 .v-cm .afl small{display:inline!important;flex:none;margin:0}.msx .v-cmi.n3 .v-cm .afl small .w,.msx .v-cmi.n3 .v-cm .afl i{display:none}}
+@container msxcm (max-height:99px){.msx .v-cmi.n3{flex-direction:row;flex-wrap:wrap;justify-content:flex-end;align-content:flex-start;width:100%;max-width:none}.msx .v-cmi.n3 .v-cm{flex-direction:column;align-items:center;padding:2px 3px;gap:1px;flex:none;min-width:44px}.msx .v-cmi.n3 .msx-cm-tap{width:auto;min-height:0;padding-right:3px}.msx .v-cmi.n3 .msx-cm-tap::after{width:calc(100% + 3px);height:max(100%,44px)}.msx .v-cmi.n3 .v-cm .tx{flex:none}.msx .v-cmi.n3 .v-cm .tx .r1{display:none}.msx .v-cmi.n3 .v-cm .afl{display:block}.msx .v-cmi.n3 .v-cm .afl .bd{display:none}.msx .v-cmi.n3 .v-cm .afl small{font-size:10px;display:block!important;margin:0;text-align:center}}
+@container msxcm (max-height:216px){.msx .v-cmi.n4{gap:3px}.msx .v-cmi.n4 .v-cm{padding:2px 5px;gap:5px}.msx .v-cmi.n4 .msx-cm-tap{min-height:30px;padding-right:14px}.msx .v-cmi.n4 .msx-cm-tap::after{height:calc(100% + 3px)}.msx .v-cmi.n4 .v-cm .v-pf,.msx .v-cmi.n4 .v-cm .v-pf img{width:26px}.msx .v-cmi.n4 .v-cm .v-pf img{height:26px;border-radius:7px}.msx .v-cmi.n4 .v-cm .tx b{font-size:11px;white-space:nowrap}.msx .v-cmi.n4 .v-cm .afl{flex-wrap:nowrap;gap:0 4px;font-size:10px}.msx .v-cmi.n4 .v-cm .afl small{display:inline!important;flex:none;margin:0}.msx .v-cmi.n4 .v-cm .afl small .w,.msx .v-cmi.n4 .v-cm .afl i{display:none}}
+@container msxcm (max-height:132px){.msx .v-cmi.n4{flex-direction:row;flex-wrap:wrap;justify-content:flex-end;align-content:flex-start;width:100%;max-width:none}.msx .v-cmi.n4 .v-cm{flex-direction:column;align-items:center;padding:2px 3px;gap:1px;flex:none;min-width:44px}.msx .v-cmi.n4 .msx-cm-tap{width:auto;min-height:0;padding-right:3px}.msx .v-cmi.n4 .msx-cm-tap::after{width:calc(100% + 3px);height:max(100%,44px)}.msx .v-cmi.n4 .v-cm .tx{flex:none}.msx .v-cmi.n4 .v-cm .tx .r1{display:none}.msx .v-cmi.n4 .v-cm .afl{display:block}.msx .v-cmi.n4 .v-cm .afl .bd{display:none}.msx .v-cmi.n4 .v-cm .afl small{font-size:10px;display:block!important;margin:0;text-align:center}}
+@container msxcm (max-height:270px){.msx .v-cmi.n5{gap:3px}.msx .v-cmi.n5 .v-cm{padding:2px 5px;gap:5px}.msx .v-cmi.n5 .msx-cm-tap{min-height:30px;padding-right:14px}.msx .v-cmi.n5 .msx-cm-tap::after{height:calc(100% + 3px)}.msx .v-cmi.n5 .v-cm .v-pf,.msx .v-cmi.n5 .v-cm .v-pf img{width:26px}.msx .v-cmi.n5 .v-cm .v-pf img{height:26px;border-radius:7px}.msx .v-cmi.n5 .v-cm .tx b{font-size:11px;white-space:nowrap}.msx .v-cmi.n5 .v-cm .afl{flex-wrap:nowrap;gap:0 4px;font-size:10px}.msx .v-cmi.n5 .v-cm .afl small{display:inline!important;flex:none;margin:0}.msx .v-cmi.n5 .v-cm .afl small .w,.msx .v-cmi.n5 .v-cm .afl i{display:none}}
+@container msxcm (max-height:165px){.msx .v-cmi.n5{flex-direction:row;flex-wrap:wrap;justify-content:flex-end;align-content:flex-start;width:100%;max-width:none}.msx .v-cmi.n5 .v-cm{flex-direction:column;align-items:center;padding:2px 3px;gap:1px;flex:none;min-width:44px}.msx .v-cmi.n5 .msx-cm-tap{width:auto;min-height:0;padding-right:3px}.msx .v-cmi.n5 .msx-cm-tap::after{width:calc(100% + 3px);height:max(100%,44px)}.msx .v-cmi.n5 .v-cm .tx{flex:none}.msx .v-cmi.n5 .v-cm .tx .r1{display:none}.msx .v-cmi.n5 .v-cm .afl{display:block}.msx .v-cmi.n5 .v-cm .afl .bd{display:none}.msx .v-cmi.n5 .v-cm .afl small{font-size:10px;display:block!important;margin:0;text-align:center}}
+@container msxcm (max-height:324px){.msx .v-cmi.n6{gap:3px}.msx .v-cmi.n6 .v-cm{padding:2px 5px;gap:5px}.msx .v-cmi.n6 .msx-cm-tap{min-height:30px;padding-right:14px}.msx .v-cmi.n6 .msx-cm-tap::after{height:calc(100% + 3px)}.msx .v-cmi.n6 .v-cm .v-pf,.msx .v-cmi.n6 .v-cm .v-pf img{width:26px}.msx .v-cmi.n6 .v-cm .v-pf img{height:26px;border-radius:7px}.msx .v-cmi.n6 .v-cm .tx b{font-size:11px;white-space:nowrap}.msx .v-cmi.n6 .v-cm .afl{flex-wrap:nowrap;gap:0 4px;font-size:10px}.msx .v-cmi.n6 .v-cm .afl small{display:inline!important;flex:none;margin:0}.msx .v-cmi.n6 .v-cm .afl small .w,.msx .v-cmi.n6 .v-cm .afl i{display:none}}
+@container msxcm (max-height:198px){.msx .v-cmi.n6{flex-direction:row;flex-wrap:wrap;justify-content:flex-end;align-content:flex-start;width:100%;max-width:none}.msx .v-cmi.n6 .v-cm{flex-direction:column;align-items:center;padding:2px 3px;gap:1px;flex:none;min-width:44px}.msx .v-cmi.n6 .msx-cm-tap{width:auto;min-height:0;padding-right:3px}.msx .v-cmi.n6 .msx-cm-tap::after{width:calc(100% + 3px);height:max(100%,44px)}.msx .v-cmi.n6 .v-cm .tx{flex:none}.msx .v-cmi.n6 .v-cm .tx .r1{display:none}.msx .v-cmi.n6 .v-cm .afl{display:block}.msx .v-cmi.n6 .v-cm .afl .bd{display:none}.msx .v-cmi.n6 .v-cm .afl small{font-size:10px;display:block!important;margin:0;text-align:center}}
+@container msxcm (max-height:378px){.msx .v-cmi.n7{gap:3px}.msx .v-cmi.n7 .v-cm{padding:2px 5px;gap:5px}.msx .v-cmi.n7 .msx-cm-tap{min-height:30px;padding-right:14px}.msx .v-cmi.n7 .msx-cm-tap::after{height:calc(100% + 3px)}.msx .v-cmi.n7 .v-cm .v-pf,.msx .v-cmi.n7 .v-cm .v-pf img{width:26px}.msx .v-cmi.n7 .v-cm .v-pf img{height:26px;border-radius:7px}.msx .v-cmi.n7 .v-cm .tx b{font-size:11px;white-space:nowrap}.msx .v-cmi.n7 .v-cm .afl{flex-wrap:nowrap;gap:0 4px;font-size:10px}.msx .v-cmi.n7 .v-cm .afl small{display:inline!important;flex:none;margin:0}.msx .v-cmi.n7 .v-cm .afl small .w,.msx .v-cmi.n7 .v-cm .afl i{display:none}}
+@container msxcm (max-height:231px){.msx .v-cmi.n7{flex-direction:row;flex-wrap:wrap;justify-content:flex-end;align-content:flex-start;width:100%;max-width:none}.msx .v-cmi.n7 .v-cm{flex-direction:column;align-items:center;padding:2px 3px;gap:1px;flex:1 1 0;min-width:0}.msx .v-cmi.n7 .msx-cm-tap{width:auto;min-height:0;padding-right:3px}.msx .v-cmi.n7 .msx-cm-tap::after{width:calc(100% + 3px);height:max(100%,44px)}.msx .v-cmi.n7 .v-cm .tx{flex:none}.msx .v-cmi.n7 .v-cm .tx .r1{display:none}.msx .v-cmi.n7 .v-cm .afl{display:block}.msx .v-cmi.n7 .v-cm .afl .bd{display:none}.msx .v-cmi.n7 .v-cm .afl small{font-size:10px;display:block!important;margin:0;text-align:center}}
+@container msxcm (max-height:432px){.msx .v-cmi.n8{gap:3px}.msx .v-cmi.n8 .v-cm{padding:2px 5px;gap:5px}.msx .v-cmi.n8 .msx-cm-tap{min-height:30px;padding-right:14px}.msx .v-cmi.n8 .msx-cm-tap::after{height:calc(100% + 3px)}.msx .v-cmi.n8 .v-cm .v-pf,.msx .v-cmi.n8 .v-cm .v-pf img{width:26px}.msx .v-cmi.n8 .v-cm .v-pf img{height:26px;border-radius:7px}.msx .v-cmi.n8 .v-cm .tx b{font-size:11px;white-space:nowrap}.msx .v-cmi.n8 .v-cm .afl{flex-wrap:nowrap;gap:0 4px;font-size:10px}.msx .v-cmi.n8 .v-cm .afl small{display:inline!important;flex:none;margin:0}.msx .v-cmi.n8 .v-cm .afl small .w,.msx .v-cmi.n8 .v-cm .afl i{display:none}}
+@container msxcm (max-height:264px){.msx .v-cmi.n8{flex-direction:row;flex-wrap:wrap;justify-content:flex-end;align-content:flex-start;width:100%;max-width:none}.msx .v-cmi.n8 .v-cm{flex-direction:column;align-items:center;padding:2px 3px;gap:1px;flex:1 1 0;min-width:0}.msx .v-cmi.n8 .msx-cm-tap{width:auto;min-height:0;padding-right:3px}.msx .v-cmi.n8 .msx-cm-tap::after{width:calc(100% + 3px);height:max(100%,44px)}.msx .v-cmi.n8 .v-cm .tx{flex:none}.msx .v-cmi.n8 .v-cm .tx .r1{display:none}.msx .v-cmi.n8 .v-cm .afl{display:block}.msx .v-cmi.n8 .v-cm .afl .bd{display:none}.msx .v-cmi.n8 .v-cm .afl small{font-size:10px;display:block!important;margin:0;text-align:center}}
 `;
 const MSX_KEYS = Object.freeze({
   run: 'mh_monsuc_run_v1',
@@ -274466,7 +274533,11 @@ function MsxPlay({
     }, typeof MsxBuffChips === 'function' ? React.createElement(MsxBuffChips, {
       s: s
     }) : null), React.createElement("div", {
+      className: "v-trov"
+    }, React.createElement("div", {
       className: "v-come"
+    }, React.createElement("div", {
+      className: `v-cmi n${Math.min(8, members.length + (card && card.aid ? 1 : 0))}`
     }, members.map(i => {
       const m = s.team[i];
       const dsc = typeof SUC.dscOf === 'function' ? SUC.dscOf(s) : null;
@@ -274493,11 +274564,17 @@ function MsxPlay({
           i: i
         }) : null), React.createElement("div", {
           className: "afl"
-        }, React.createElement("small", null, tag ? `🤝 タッグ +${m.tag}%` : `上がる量 +${Math.round(eff)}%`), "親密度", React.createElement("i", null, React.createElement("b", {
+        }, React.createElement("small", null, tag ? React.createElement(React.Fragment, null, "🤝", React.createElement("span", {
+          className: "w"
+        }, " タッグ"), " +", m.tag, "%") : React.createElement(React.Fragment, null, React.createElement("span", {
+          className: "w"
+        }, "上がる量 "), "+", Math.round(eff), "%")), React.createElement("span", {
+          className: "bd"
+        }, "親密度", React.createElement("i", null, React.createElement("b", {
           style: {
             width: `${s.bond[i]}%`
           }
-        })), s.bond[i])))
+        })), s.bond[i]))))
       );
     }), card && card.aid ? React.createElement("div", {
       className: `v-cm${s.aidBond >= tagAt ? ' tag' : ''}`
@@ -274511,11 +274588,13 @@ function MsxPlay({
       className: "r1"
     }, React.createElement("b", null, msxAidName(s.aid))), React.createElement("div", {
       className: "afl"
-    }, React.createElement("small", null, s.aidBond >= tagAt ? '🤝 タッグ' : '助手'), "親密度", React.createElement("i", null, React.createElement("b", {
+    }, React.createElement("small", null, s.aidBond >= tagAt ? '🤝 タッグ' : '助手'), React.createElement("span", {
+      className: "bd"
+    }, "親密度", React.createElement("i", null, React.createElement("b", {
       style: {
         width: `${s.aidBond}%`
       }
-    })), s.aidBond))) : null), card && React.createElement("div", {
+    })), s.aidBond)))) : null)), card && React.createElement("div", {
       className: `v-fx${tags.length ? '' : ' plain'}`
     }, React.createElement("div", {
       className: "t"
@@ -274531,7 +274610,7 @@ function MsxPlay({
       style: {
         width: `${card.next ? Math.max(0, 100 - card.next * 20) : 100}%`
       }
-    }))) : null)), React.createElement(MsxStRow, {
+    }))) : null))), React.createElement(MsxStRow, {
       who: s,
       stats: s.stats,
       ups: pv ? pv.gain : null,
@@ -276495,14 +276574,7 @@ const MSX_R3_CSS = `
 .msx .v-body.r3:has(> .q-say) .v-b2{margin-top:3px;gap:3px}
 .msx .v-body.r3:has(> .q-say) .v-b3{margin-top:1px;font-size:10px}
 .msx .r3 .msx-md-tg.q .tc .tg-nm{position:absolute;left:0;right:0;bottom:0;z-index:2;padding:0 1px 1px;background:rgba(18,12,6,.82);color:#fff;font-size:8.5px;font-weight:800;line-height:1.2;text-align:center;border-radius:0 0 6px 6px;pointer-events:none}
-/* 修行の技の升目は全幅にして升を大きく、技の詳しい欄は升目の下へ(2026-11-20 r1119-033 育-63・育-65: 升が約45px・技名 8px で「ローリン/モッチ」と折れていた) */
-.msx .r3 .q-twrap{flex-direction:column;align-items:stretch}
-.msx .r3 .msx-md-tg.q{grid-template-columns:repeat(4,minmax(0,1fr));width:100%;gap:5px}
-.msx .r3 .msx-md-tg.q .tc{width:100%;max-width:76px;justify-self:center}
-.msx .r3 .msx-md-tg.q .tc .tg-nm{font-size:10px;line-height:1.2;white-space:nowrap;letter-spacing:-.06em;padding:1px 0 2px} /* 1行で全部出す(「超ローリンモッ/チ」と折れていた) */
-.msx .r3 .q-td.side{flex:none;width:auto}
-.msx .r3 .msx-md-tg.q .tc .tg-ms{bottom:24px}
-.msx .r3 .msx-md-tg.q .tc .g{bottom:24px}
+/* 修行の技の升目は11/19の形(左に46pxの升・右に詳しさ)に戻した(2026-12-08 社長「11/19 の形に戻す」。11/20 r1119-033 で全幅・詳しさを下へ移していた) */
 .msx .r3 .q-td{padding:5px 8px;border-radius:10px;background:rgba(15,23,42,.96);border:1px solid #ffffff2b}
 .msx .r3 .q-td.in-pop{margin:0 10px 8px}
 .msx .r3 .q-td.side{flex:1 1 0;min-width:0}
@@ -276924,6 +276996,15 @@ const MSX_R3_CSS = `
 .msx.land .r3 .ap-tiles{grid-template-columns:repeat(4,minmax(0,1fr))}
 .msx.land .r3 .ap-tiles button.ap-tile{height:76px}
 .msx.land .v-ft.ap-ft{padding:4px 10px 4px}.msx.msx.land .v-ft.ap-ft>button.mhg-plate{min-height:40px}
+/* 修行に出る画面(Q1)を11/19の見た目のまま1画面に(2026-12-08): 「上がる見込み」の行は見た目を11/19の高さに戻し、押せる範囲(44px)は上下へ広げる */
+.msx .r3 .q-pv .q-pv-h.q-tgl{min-height:24px;position:relative;margin-bottom:0}
+.msx .r3 .q-pv .q-pv-h.q-tgl::after{content:"";position:absolute;left:0;right:0;top:-10px;bottom:-10px}
+.msx .r3 .q-slot li{gap:3px;white-space:nowrap;letter-spacing:-.04em}
+.msx .r3 .q-sec .v-stg{margin-top:3px}
+.msx .r3 .q-pv{margin-top:2px}
+.msx .r3 .q-note[data-msx-r3-qapt]{margin-top:2px}
+.msx .r3 .q-list>h3{margin-bottom:1px}
+.msx .r3 .msx-md-tg.q{margin-top:0}
 `;
 const MSX_R3_GEAR = Object.freeze({
   debut: 5,
@@ -280452,7 +280533,7 @@ function MsxR3Shugyo({
     if (!id) return React.createElement("div", {
       className: "q-slot msx-kp",
       "data-msx-r3-qslot": "0"
-    }, want.length ? superWhy ? `超修行は できない(${superWhy})` : '+ もう1つ選ぶと 🔥超修行' : noTech ? 'いま覚えられる技がない' : '＋ 下の緑の技を押して入れる');
+    }, want.length ? superWhy ? '超修行は できない' : '+ もう1つ選ぶと 🔥超修行' : noTech ? 'いま覚えられる技がない' : '＋ 下の緑の技を押して入れる');
     const t = all.find(x => x.id === id) || {};
     const bc = typeof SUC.techBoostConds === 'function' ? SUC.techBoostConds(s0, t, want) : [];
     const rate = typeof SUC.techRate === 'function' ? SUC.techRate(s0, t, {
@@ -280520,21 +280601,8 @@ function MsxR3Shugyo({
     className: "msx-kp",
     "data-msx-r3-qsay": true
   }, say)), React.createElement("div", {
-    className: `q-sec q-want${want.length ? '' : ' need'}`,
-    "data-msx-r3-qwant": true
-  }, React.createElement("h3", null, React.createElement("i", null, "1"), "覚えたい技", React.createElement("span", {
-    className: "tk"
-  }, "2つで🔥超修行・残り", superLeft, "回")), React.createElement("div", {
-    className: "q-slots"
-  }, slot(want[0]), slot(want[1])), isSuper ? React.createElement("div", {
-    className: "q-note y msx-kp",
-    "data-msx-r3-super": true
-  }, "🔥 超修行: チケット", superTk, "枚・2つとも覚えることがある・覚える率 +", SH.superAdd || 15, "%・能力の上がりと疲れは2回分") : null, superWhy && want.length ? React.createElement("div", {
-    className: "q-note msx-kp",
-    "data-msx-r3-superwhy": true
-  }, "🔥 ", superWhy, "ので、技は1つだけ選べる(別の技を押すと入れ替わる)") : null), React.createElement("div", {
     className: "q-sec"
-  }, React.createElement("h3", null, React.createElement("i", null, "2"), "行き先", React.createElement("span", {
+  }, React.createElement("h3", null, React.createElement("i", null, "1"), "行き先", React.createElement("span", {
     className: "tk"
   }, "🎫 チケット ", tickets, "枚")), React.createElement("div", {
     className: "r3-bar q-dest"
@@ -280592,7 +280660,14 @@ function MsxR3Shugyo({
   }, mulLine(pvMul, isSuper)) : null) : null) : null, SUC.DIST_UP && SUC.DIST_UP.course && Number.isInteger(SUC.DIST_UP.course[course]) ? React.createElement("div", {
     className: "q-note msx-kp",
     "data-msx-r3-qapt": true
-  }, "「", MSX_R3_DIST[SUC.DIST_UP.course[course]], "」の間合いの修行。ときどき、その間合い適性が1段上がる", typeof SUC.aptUpRoom === 'function' && !SUC.aptUpRoom(s0, SUC.DIST_UP.course[course], 'quest') ? '(この育成では、もう上がらない)' : '') : null), React.createElement("div", {
+  }, "ときどき「", MSX_R3_DIST[SUC.DIST_UP.course[course]], "」の間合い適性が1段上がる", typeof SUC.aptUpRoom === 'function' && !SUC.aptUpRoom(s0, SUC.DIST_UP.course[course], 'quest') ? '(この育成では、もう上がらない)' : '') : null), React.createElement("div", {
+    className: `q-sec q-want${want.length ? '' : ' need'}`,
+    "data-msx-r3-qwant": true
+  }, React.createElement("h3", null, React.createElement("i", null, "2"), "覚えたい技", React.createElement("span", {
+    className: "tk"
+  }, "2つで🔥超修行・残り", superLeft, "回")), React.createElement("div", {
+    className: "q-slots"
+  }, slot(want[0]), slot(want[1]))), React.createElement("div", {
     className: "q-sec q-list",
     "data-msx-r3-techlist": true
   }, React.createElement("h3", null, React.createElement("i", null, "3"), "覚えられる技", React.createElement("span", {
