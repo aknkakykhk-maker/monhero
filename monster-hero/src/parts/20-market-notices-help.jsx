@@ -717,6 +717,63 @@ const imagePreloadQueue = (() => {
   };
 })();
 
+// ★画面に出た絵を JS で握っておく(2026-12-10 r1210-002 テスターさんの Android で、グランドスラム・レイド・ビートの途中に落ちる)。
+//   画面を閉じると、その絵の読み込み(ブラウザの中の資源)が捨てられ、次に同じ絵を出すときは別の絵として読み直され、
+//   新しい番号で解き直される(ほどいた絵の置き場に、前の番号の分が残ったまま増える)。グランドスラムを続けると
+//   1戦ごとに約50MB ずつ増え、HOME へ戻っても減らなかった(docs/progress/android-crash-2026-12-10)。
+//   同じ URL の Image を握っておけば資源が捨てられず、次に出すときも同じ絵として前の解いた物を使う(見た目は変わらない)。
+//   握るのは URL ごとに1つ・新しく出た順に IMAGE_KEEP_MAX まで(古い物から手放す)。data: と blob: は握らない
+const IMAGE_KEEP_MAX = 300;
+const imageKeepAlive = (() => {
+  const held = new Map(); // URL → Image(古い順)
+  const keep = (url, crossOrigin) => {
+    if (!url || typeof url !== 'string' || url.startsWith('data:') || url.startsWith('blob:')) return;
+    const had = held.get(url);
+    if (had) { held.delete(url); held.set(url, had); return; }
+    try {
+      const im = new Image();
+      if (crossOrigin != null) im.crossOrigin = crossOrigin; // 画面の絵と同じ取り方にしないと、別の資源になる
+      im.src = url;
+      held.set(url, im);
+    } catch (e) { return; }
+    while (held.size > IMAGE_KEEP_MAX) held.delete(held.keys().next().value);
+  };
+  const fromImg = (im) => keep(im.currentSrc || im.src, im.getAttribute('crossorigin'));
+  const URL_IN_STYLE = /url\(\s*["']?([^"')]+)["']?\s*\)/g;
+  const fromStyle = (el) => {
+    const st = el.getAttribute('style');
+    if (!st || st.indexOf('url(') < 0) return;
+    for (const m of st.matchAll(URL_IN_STYLE)) { try { keep(new URL(m[1], document.baseURI).href, null); } catch (e) { /* 読めない URL は握らない */ } }
+  };
+  const scan = (node) => {
+    if (!node || node.nodeType !== 1) return;
+    if (node.tagName === 'IMG') fromImg(node); else fromStyle(node);
+    if (!node.firstElementChild) return;
+    node.querySelectorAll('img').forEach(fromImg);
+    node.querySelectorAll('[style*="url("]').forEach(fromStyle);
+  };
+  const start = () => {
+    try {
+      const target = document.body || document.documentElement;
+      if (!target) return;
+      // 足された部品と <img> の src の付け替えだけを見る(style の書き換えは見ない。演出で何度も変わるので重い)
+      new MutationObserver((list) => {
+        for (const m of list) {
+          if (m.type === 'attributes') { if (m.target.tagName === 'IMG') fromImg(m.target); }
+          else m.addedNodes.forEach(scan);
+        }
+      }).observe(target, { childList: true, subtree: true, attributes: true, attributeFilter: ['src', 'srcset'] });
+      scan(target);
+      // <img> は読み終わるまで currentSrc が空のことがあるので、読み終わりも拾う(load は泡立たないので capture で)
+      target.addEventListener('load', (e) => { if (e.target && e.target.tagName === 'IMG') fromImg(e.target); }, true);
+    } catch (e) { /* 見張れなくても遊べる */ }
+  };
+  if (typeof window !== 'undefined' && typeof document !== 'undefined' && typeof MutationObserver === 'function' && typeof Image !== 'undefined') {
+    if (document.body) start(); else document.addEventListener('DOMContentLoaded', start, { once: true });
+  }
+  return { size: () => held.size };
+})();
+
 // 初回チュートリアルを見たかどうか。既存の保存キーには触らず、新しいキーへ分けて持つ
 const TUTORIAL_SEEN_KEY = 'mh_tutorial_seen_v1';
 // バトルの練習を完了した状態と、初回案内を一度表示した状態は別々に保存する。

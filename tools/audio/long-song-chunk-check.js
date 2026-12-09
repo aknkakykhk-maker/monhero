@@ -7,7 +7,7 @@
 // いまは LONG_SONG_SEC より長い曲だけ、約20秒ずつ広げて Web Audio の時刻どおりにつなげて鳴らす。
 // つなぎ目で音が切れる・重なる、曲の時刻(判定・譜面の進み)がずれる、が起きると演奏が壊れるので、
 // 実際に鳴っている音を録って、丸ごと広げた音(手本)と突き合わせる。
-//   ・短い曲(ショート版)は、これまでどおり丸ごと広げる(区切らない)
+//   ・短い曲(ショート版)は、これまでどおり丸ごと広げる(区切らない)。メモリの少ない端末(deviceMemory 4 以下)では区切る
 //   ・長い曲は区切って鳴らし、持っている区切りは3つまで
 //   ・曲の長さが丸ごとのときと同じ
 //   ・頭・つなぎ目の前後・途中・終わりで、「曲の時刻」の式どおりの音が鳴っている(手本とのずれ 1ms 未満)
@@ -22,6 +22,7 @@ const fs = require('fs');
 const root = path.resolve(__dirname, '..', '..');
 const PORT = 9193;
 const LONG_ID = 'melo_walkure', SHORT_ID = 'melo_walkure_short', LONG_SRC = 'audio/bgm-walkure.mp3';
+const LOWMEM_ID = 'melo_saudade', LOWMEM_SRC = 'audio/bgm-saudade.mp3';
 const MIME = { '.html':'text/html', '.js':'text/javascript', '.json':'application/json', '.css':'text/css',
   '.png':'image/png', '.jpg':'image/jpeg', '.webp':'image/webp', '.svg':'image/svg+xml', '.mp3':'audio/mpeg', '.ico':'image/x-icon' };
 const serve = () => new Promise((resolve) => {
@@ -125,6 +126,15 @@ const pageTools = () => {
     // 短い曲は区切らない
     const short = await page.evaluate(async (id) => { const h = await Audio_.startRhythmTrack(id, 100, { autoStart: false }); const r = h ? { ok: true, chunked: !!h.info().chunked, sec: h.durationMs / 1000 } : { ok: false }; h && h.stop(); return r; }, SHORT_ID);
     check('ショート版は、これまでどおり丸ごと広げて鳴らす', short.ok && !short.chunked, JSON.stringify(short));
+    // メモリの少ない端末(navigator.deviceMemory が 4 以下)のまね: 8分より短い曲も区切って鳴らす(2026-12-10 r1210-002)。長さは丸ごとと同じ
+    //   (まだ手元に無い曲で試す。手元に丸ごと広げた音があれば、それを使い回すのが正しい動き)
+    const lowShort = await page.evaluate(async ({ id, src }) => {
+      const ref = await window.__mhCtx.decodeAudioData(await (await fetch(src)).arrayBuffer());
+      window.__mhForceLowMemAudio = true;
+      try { const h = await Audio_.startRhythmTrack(id, 100, { autoStart: false }); const r = h ? { ok: true, chunked: !!h.info().chunked, sec: h.durationMs / 1000, refSec: ref.duration } : { ok: false }; h && h.stop(); return r; }
+      finally { window.__mhForceLowMemAudio = false; }
+    }, { id: LOWMEM_ID, src: LOWMEM_SRC });
+    check('メモリの少ない端末では、8分より短い曲も区切って鳴らす(長さは丸ごとと同じ・差 30ms 未満)', lowShort.ok && lowShort.chunked && Math.abs(lowShort.sec - lowShort.refSec) < 0.03, JSON.stringify(lowShort));
 
     // 手本: 丸ごと広げた原曲(同じ AudioContext で広げる)
     await page.evaluate(async (src) => { window.__ref = await window.__mhCtx.decodeAudioData(await (await fetch(src)).arrayBuffer()); }, LONG_SRC);
