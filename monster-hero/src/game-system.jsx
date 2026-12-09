@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: 97be77ac517a7366
+// generated-sha256: 2c79f51cc4d5675a
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -11616,14 +11616,10 @@ const RELEASE_FLAGS = { speciesChallenge: SPECIES_CHALLENGE_PUBLIC_RELEASE, tact
   monsucMoveAttack: true, // 2026-12-07 社長「公開する」(r1207-003 追記1・ミハリ OK 済み)
   // モンサクの決まった月に遊ぶと起きる出来事を、遊びの結果と1枚にまとめる(r1209-001 ②・社長「この形で作る」)。
   //   偽のあいだは今までどおり「遊んだ!」→ 出来事 → 出来事の結果。デバッグ設定の入口から開いたときは偽でも試せる(56-monhero-success-main.jsx の msxPlayMergeOn)
-<<<<<<< HEAD
-  monsucPlayMerge: false,
+  monsucPlayMerge: true, // 2026-12-09 社長「この形で作る」→ 公開(r1209-001 ②・ミハリの確認のあと)
   // モンサクの編成の子のお話(その1〜その3)を、その子の血統ごとのお話と効果にする(r1209-001 ①・社長「これで作る」)。
   //   偽のあいだは今までの共通のお話。デバッグ設定の入口から開いたときは偽でも試せる(56-monhero-success-store.jsx の linEv)
   monsucLineageEvents: false,
-=======
-  monsucPlayMerge: true, // 2026-12-09 社長「この形で作る」→ 公開(r1209-001 ②・ミハリの確認のあと)
->>>>>>> origin/main
   // MFバトルカードの助手のおしゃべり(AI)(2026-10-25 社長が3つとも選んだ)。中継役 card-assistant-talk を窓口が出して、社長が「公開」と言ったら真にする。
   //   偽のあいだは、デバッグ端末だけが呼べる(83-card-battle-talk-ai.jsx の cardTalkOpen)。オプションの入/切もデバッグ端末だけに出る
   cardAssistantTalk: true, // 2026-10-26 社長「公開する」
