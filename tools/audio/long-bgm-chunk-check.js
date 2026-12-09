@@ -37,17 +37,40 @@ let failed = 0;
 const check = (name, ok, detail = '') => { console.log(`${ok ? 'OK' : 'NG'}: ${name}${detail ? ` — ${detail}` : ''}`); if (!ok) failed++; };
 
 // ページの中の道具: 出口へ流れる音を録る(録った音は途切れなく続いているので、同じ録音の中のずれの比べは正確)
+//   2026-12-09: 前は ScriptProcessor で録っていた。これはページ本体の手が空いたときに呼ばれるので、CI のように忙しい所では
+//   区切りを取りこぼし(3秒の録音で32区切りすべてが抜け)、手元でも 128 サンプルずれる回があり、検査が通ったり落ちたりした。
+//   音の処理の側(AudioWorklet)で 128 サンプルずつ受け取り、何サンプル目か(currentFrame)を付けて送るので、取りこぼさない
 const pageTools = () => {
-  window.__rec = { on: false, blocks: [] };
+  window.__rec = { on: false, blocks: [], tap: null };
+  const WORKLET = `registerProcessor('mh-rec-tap', class extends AudioWorkletProcessor {
+    constructor() { super(); this.on = false; this.buf = []; this.port.onmessage = (e) => { if (e.data === 'on') { this.on = true; this.buf = []; } else if (e.data === 'off') { this.flush(); this.on = false; this.port.postMessage({ done: true }); } }; }
+    flush() { if (this.buf.length) { this.port.postMessage({ blocks: this.buf }); this.buf = []; } }
+    process(inputs, outputs) {
+      const inp = inputs[0] || [], out = outputs[0], n = (out && out[0] && out[0].length) || 128;
+      const l = inp[0] || new Float32Array(n), r = inp[1] || l;
+      if (out) { if (out[0]) out[0].set(l); if (out[1]) out[1].set(r); }
+      if (this.on) { this.buf.push([l.slice(), r.slice(), currentFrame]); if (this.buf.length >= 32) this.flush(); }
+      return true;
+    }
+  });`;
   const orig = AudioNode.prototype.connect;
   AudioNode.prototype.connect = function (dest, ...rest) {
     try {
       if (dest instanceof AudioDestinationNode && !this.__mhTapSelf) {
         const ctx = dest.context;
         if (!ctx.__tap) {
-          const sp = ctx.createScriptProcessor(4096, 2, 2); sp.__mhTapSelf = true;
-          sp.onaudioprocess = (e) => { if (window.__rec.on) window.__rec.blocks.push([new Float32Array(e.inputBuffer.getChannelData(0)), new Float32Array(e.inputBuffer.getChannelData(1)), e.playbackTime]); };
-          orig.call(sp, dest); ctx.__tap = sp; window.__mhCtx = ctx;
+          // 出口へ向かう音を hub にも分ける(出口へは今までどおり直接つなぐ)。録る口が用意できたら hub → 録る口 → 無音 → 出口
+          //   (録る口は無音の枝。出口までつながっていないと音の処理が回らないので、大きさ 0 で出口へ結ぶ)
+          const hub = ctx.createGain(); hub.__mhTapSelf = true; ctx.__tap = hub; window.__mhCtx = ctx;
+          window.__mhTapReady = (async () => {
+            const url = URL.createObjectURL(new Blob([WORKLET], { type: 'text/javascript' }));
+            await ctx.audioWorklet.addModule(url);
+            const node = new AudioWorkletNode(ctx, 'mh-rec-tap', { numberOfInputs: 1, numberOfOutputs: 1, outputChannelCount: [2], channelCount: 2, channelCountMode: 'explicit' });
+            node.__mhTapSelf = true;
+            node.port.onmessage = (e) => { if (e.data.blocks) window.__rec.blocks.push(...e.data.blocks); if (e.data.done && window.__rec.onDone) { const f = window.__rec.onDone; window.__rec.onDone = null; f(); } };
+            const mute = ctx.createGain(); mute.gain.value = 0; mute.__mhTapSelf = true; orig.call(node, mute); orig.call(mute, dest); orig.call(hub, node); window.__rec.tap = node;
+            return true;
+          })();
         }
         orig.call(this, ctx.__tap);
       }
@@ -56,12 +79,15 @@ const pageTools = () => {
   };
   const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   window.__recFor = async (sec) => {
-    window.__rec.blocks = []; window.__rec.on = true; await sleep(sec * 1000); window.__rec.on = false;
+    await window.__mhTapReady;
+    const tap = window.__rec.tap;
+    window.__rec.blocks = []; tap.port.postMessage('on'); await sleep(sec * 1000);
+    await new Promise((res) => { window.__rec.onDone = res; tap.port.postMessage('off'); });
     const bl = window.__rec.blocks, n = bl.reduce((a, b) => a + b[0].length, 0), mono = new Float32Array(n);
     let o = 0; for (const [l, r] of bl) { for (let i = 0; i < l.length; i++) mono[o + i] = (l[i] + r[i]) * 0.5; o += l.length; }
-    // 録音のブロックが抜けた(ページが忙しくて録り損ねた)回数。抜けると録音の中の距離が狂うので、その回は録り直す
+    // 録音のブロックが抜けた回数(何サンプル目かが続いていない所)。音の処理の側で録るので、ふつうは 0
     const rate = window.__mhCtx.sampleRate; let dropped = 0;
-    for (let i = 1; i < bl.length; i++) if (bl[i][2] - bl[i - 1][2] > 1.5 * bl[i][0].length / rate) dropped++;
+    for (let i = 1; i < bl.length; i++) if (bl[i][2] - bl[i - 1][2] !== bl[i - 1][0].length) dropped++;
     return { mono, rate, dropped };
   };
   // 手本は輪にしたもの(曲の終わりの次は頭)
