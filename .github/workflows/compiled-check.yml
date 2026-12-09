@@ -413,7 +413,25 @@ jobs:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
+      # 続けてマージされると、古い方の公開が「in progress deployment. Please cancel <新しいコミット> first」で落ちていた
+      # (2026-12-09 #9374・#9379・#9380。新しい回が同じ列で待っていると、GitHub Pages が古い方の公開を断る)。
+      # 列(上の concurrency)は今のまま1本ずつ流れているので、列を足しても直らない。断られる前に自分で降りる:
+      # main の先頭がもう自分でなければ、公開は次の回(先頭のコミットの回)に任せて、この回は何もせず成功で終える。
+      # 先頭を聞けなかったときは、今までどおり公開する(公開を止める側へは倒さない)。
+      - name: Leave the deploy to the newer run when main has moved on
+        id: latest
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          head="$(gh api "repos/${GITHUB_REPOSITORY}/commits/main" --jq .sha 2>/dev/null || true)"
+          if [ -n "$head" ] && [ "$head" != "$GITHUB_SHA" ]; then
+            echo "main の先頭は $head(この回は $GITHUB_SHA)。公開は先頭の回に任せます"
+            echo "deploy=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "deploy=true" >> "$GITHUB_OUTPUT"
+          fi
       - name: Deploy to GitHub Pages
+        if: steps.latest.outputs.deploy == 'true'
         id: deployment
         uses: actions/deploy-pages@v4
 
