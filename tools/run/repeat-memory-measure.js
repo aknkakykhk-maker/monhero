@@ -6,6 +6,7 @@
 //     gs   … グランドスラムの黒いサンタ(デバッグの入口・段階5)を AUTO で --secs 秒ずつ、続けて n 戦(終わらなければ降参)
 //     beat … モンヒロビートのソロライブで、曲えらびの上から順に違う曲を --secs 秒ずつ n 曲(やめる → 曲えらびへ戻る)
 //     nav  … HOME ⇄ マーケット・モンヒロバトル・モンヒロビート・設定・カード・ライフ・神殿 を n 周
+//     --boot … 起動画面の部品と絵が残っているかを回ごとに出す
 //     --novel <回> … 始める前に、事件簿を開いてこの回数送ってから閉じる(開かない回と比べる)
 //     --mem-limit … ブラウザ全体(描画・GPU・本体)のメモリの上限(MB)。弱い端末のまね。超えるとカーネルがいちばん大きいプロセスを落とす
 //
@@ -36,6 +37,7 @@ const IMG_LIST = args.includes('--img-list'); // 絵の置き場の1枚ずつの
 const HOLD = args.includes('--hold-images'); // 試し: ページが出した絵を JS で握り続ける(読み込んだ資源を捨てさせない)
 const NO_KEEP = args.includes('--no-keep'); // 画面に出た絵を握る仕組み(imageKeepAlive)を止めた版で測る(直す前と比べる)
 const URLS = args.includes('--urls'); // 回ごとに、新しく読んだ絵の URL(ページの資源の一覧・data:/blob: も)を出す
+const BOOT = args.includes('--boot'); // 起動画面(静的な #loading・React の起動の画面)の部品と絵が残っているかを回ごとに出す
 const NOVEL = Number(opt('--novel', '0')); // 始める前に事件簿を開いてこの回数送り、閉じる(事件簿が裏で残す物を見る)
 const PORT = 8000 + Math.floor(Math.random() * 900);
 let playwright;
@@ -222,6 +224,17 @@ const infra = async (browser) => {
         }
         r.procs = by;
       } catch (e) {}
+    }
+    if (BOOT) {
+      const b = await page.evaluate(() => {
+        const short = (u) => String(u || '').split('/').pop().split('?')[0].slice(0, 40);
+        const box = document.getElementById('loading');
+        const urls = [];
+        document.querySelectorAll('.mhb img, .mhb [style*="url("]').forEach((el) => urls.push(short(el.tagName === 'IMG' ? (el.currentSrc || el.src) : el.style.backgroundImage)));
+        let held = null; try { held = typeof imageKeepAlive === 'object' ? imageKeepAlive.size() : null; } catch (e) {}
+        return { stat: box ? (box.style.display === 'none' ? 'あり(隠す)' : 'あり(出る)') : 'なし', mhb: document.querySelectorAll('.mhb').length, urls: urls.filter(Boolean), held };
+      }).catch(() => null);
+      if (b) console.log(`      起動画面: 静的 ${b.stat}・.mhb ${b.mhb} 個・絵 ${b.urls.join(',') || 'なし'}・握る絵 ${b.held}`);
     }
     delete r.js; rows.push(r);
     if (URLS) {
