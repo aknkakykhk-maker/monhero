@@ -5,6 +5,7 @@
 //   素材庫の合成(MH_SE_SYNTH.play)/ 音のファイル(fgPlaySeFile・playSeFile)と、その行の間の口ごとの大きさ(nvMeter)。耳では探さない
 'use strict';
 const fs = require('fs'), path = require('path'), http = require('http'), os = require('os');
+require('../repo/tone-path'); // 手元の Tone.js(ゲームと同じ版)の場所を TONE_JS に入れる。無ければ今までどおり外へ取りに行く
 const ROOT = path.resolve(__dirname, '..', '..');
 const STEPS = Number(process.argv[2]) || 120;
 const OUT = process.argv[3] || path.join(os.tmpdir(), 'xmas-novel-sound-trace.json');
