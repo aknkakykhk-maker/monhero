@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: e70b398165732a61
+// source-sha256: e882aaef8c84d6cb
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -48604,7 +48604,9 @@ const RhythmResultMoreHint = ({
     "data-rhythm-result-more": "inline",
     "aria-hidden": "true",
     className: "pointer-events-none hidden w-[4.5rem] shrink-0 items-center justify-center self-stretch rounded-xl border border-white/15 bg-slate-900 px-1 text-center text-[10px] font-black leading-tight text-slate-200 landscape:flex"
-  }, "▼ 下に", React.createElement("br", null), label);
+  }, "▼ 下に", String(label).split('・').map(item => React.createElement(React.Fragment, {
+    key: item
+  }, React.createElement("br", null), item)));
   return React.createElement("div", {
     "data-rhythm-result-more": true,
     "aria-hidden": "true",
@@ -54530,11 +54532,12 @@ const RhythmTapTest = ({
       className: "min-w-0 flex-1"
     }, React.createElement("b", {
       "data-rhythm-result-song-name": true,
-      className: "line-clamp-2 block text-base font-black leading-tight"
+      className: "line-clamp-2 block text-base font-black leading-tight [word-break:auto-phrase]"
     }, React.createElement(RhythmSongName, {
       song: song
     })), React.createElement("div", {
-      className: "mt-0.5 flex items-baseline gap-1.5 text-[11px]"
+      "data-rhythm-result-level-row": true,
+      className: "mt-0.5 flex flex-wrap items-baseline gap-x-1.5 text-[11px]"
     }, React.createElement("b", {
       "data-rhythm-difficulty-name": true,
       className: `font-black ${rhythmDifficultyTextColor(difficulty.id)}`
@@ -115246,7 +115249,7 @@ function RhythmMultiScreenBody({
       tabIndex: 0,
       "data-beat-rank-open": true,
       "aria-label": "ビートランク。詳しく見る",
-      className: "min-w-0 flex-1 cursor-pointer active:scale-[.98]",
+      className: "min-w-0 flex-1 cursor-pointer active:scale-[.98] [&_[role=progressbar]]:min-w-[12px]",
       onClick: () => {
         Audio_.fgSe.tap();
         setBeatRankOpen(true);
