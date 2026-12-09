@@ -33,6 +33,7 @@ const LAYER_TREE = args.includes('--layer-tree'); // 開発者ツールの描画
 const LOWMEM_AUDIO = args.includes('--lowmem-audio'); // メモリの少ない端末の音の持ち方(ビートの曲も区切る)にする
 const ALL_ALLOC = args.includes('--all-alloc'); // 描画のプロセスの部品を全部(1段目)持っておき、始めからの増えの大きい順に出す
 const IMG_LIST = args.includes('--img-list'); // 絵の置き場の1枚ずつの大きさを出す
+const HOLD = args.includes('--hold-images'); // 試し: ページが出した絵を JS で握り続ける(読み込んだ資源を捨てさせない)
 const URLS = args.includes('--urls'); // 回ごとに、新しく読んだ絵の URL(ページの資源の一覧・data:/blob: も)を出す
 const NOVEL = Number(opt('--novel', '0')); // 始める前に事件簿を開いてこの回数送り、閉じる(事件簿が裏で残す物を見る)
 const PORT = 8000 + Math.floor(Math.random() * 900);
@@ -111,6 +112,7 @@ const infra = async (browser) => {
       const all = {}; for (const k of Object.keys(a)) { if (k.split('/').length <= 2 && a[k].attrs && a[k].attrs.size) all[k] = mb(hex(a[k].attrs.size.value)); }
       out.allAlloc = all; out.rssAnonShmem = { rss: mb(rss) };
     }
+    if (IMG_LIST && /Renderer/.test(p) && !infra.shown) { const ks = Object.keys(a).filter((k) => /^cc\/image_memory\//.test(k)); if (ks.length > 3) { infra.shown = true; console.log('      例: ' + ks.slice(0, 6).map((k) => `${k} ${JSON.stringify(a[k].attrs).slice(0, 160)}`).join('\n      例: ')); } }
     // 描画のプロセスは1つとは限らない(Service Worker の分など)。全部を足す(上書きしない)
     const add = (k, v) => { out[k] = (out[k] || 0) + v; };
     if (/Renderer/.test(p)) {
@@ -118,7 +120,7 @@ const infra = async (browser) => {
       add('img', sz('cc/image_memory')); add('tile', sz('cc/tile_memory')); add('pa', sz('partition_alloc') - buf); add('buf', buf);
       add('v8', sz('v8')); add('dom', sz('blink_gc')); add('malloc', sz('malloc'));
       // 絵の置き場の1枚ずつ(cc/image_memory の下の段)。大きい順に数を数える
-      if (IMG_LIST) for (const k of Object.keys(a)) if (/^cc\/image_memory\/.+/.test(k) && a[k].attrs && a[k].attrs.size && !/\/.+\//.test(k.slice(16))) (out.imgItems = out.imgItems || []).push(Math.round(hex(a[k].attrs.size.value) / 104857.6) / 10);
+      if (IMG_LIST) for (const k of Object.keys(a)) { const m = k.match(/^cc\/image_memory\/[^/]+\/[^/]+\/image_\d+_id_(-?\d+)$/); if (m && a[k].attrs && a[k].attrs.size) { const ids = out.imgIds = out.imgIds || {}; const e = ids[m[1]] = ids[m[1]] || { n: 0, b: 0 }; e.n += 1; e.b += hex(a[k].attrs.size.value); } }
     } else if (/GPU/.test(p)) add('gpu', sz('gpu'));
   }
   for (const k of ['img', 'tile', 'pa', 'buf', 'v8', 'dom', 'malloc', 'gpu']) out[k] = mb(out[k]);
@@ -146,6 +148,11 @@ const infra = async (browser) => {
   await page.addInitScript(eventStorySeed());
   await page.addInitScript(pageCounters);
   if (LOWMEM_AUDIO) await page.addInitScript(() => { window.__mhForceLowMemAudio = true; });
+  if (HOLD) await page.addInitScript(() => {
+    const held = new Map(); window.__mhHeld = held;
+    const grab = (u) => { if (!u || held.has(u) || u.startsWith('data:')) return; const im = new Image(); im.src = u; held.set(u, im); };
+    setInterval(() => { try { document.querySelectorAll('img').forEach((im) => grab(im.currentSrc || im.src)); document.querySelectorAll('[style*="url("]').forEach((el) => { (String(el.getAttribute('style')).match(/url\(["']?([^"')]+)/g) || []).forEach((m) => grab(new URL(m.replace(/^url\(["']?/, ''), location.href).href)); }); } catch (e) {} }, 200);
+  });
   if (FLOW === 'gs') {
     // グランドスラム(B)の黒いサンタへ、デバッグのレイドの入口から入る(raid-memory-compare.js --gs と同じ差し替え)
     await page.addInitScript(() => { window.__mhGsKind = 'b'; });
@@ -185,7 +192,13 @@ const infra = async (browser) => {
       abN: window.__mhLiveAudio ? window.__mhLiveAudio.n : null, abMB: window.__mhLiveAudio ? Math.round(window.__mhLiveAudio.bytes / 1048576) : null,
       iv: window.__mhLiveIntervals ? window.__mhLiveIntervals.size : null, imLive: window.__mhLiveImages ? window.__mhLiveImages.n : null, js: Math.round(performance.memory.usedJSHeapSize / 1048576) })).catch(() => ({}));
     const r = { label, t: Math.round((Date.now() - t0) / 1000), ...(await infra(browser).catch(() => ({}))), jsUsed: p.js, nodes: m.Nodes, listeners: m.JSEventListeners, ...p };
-    if (IMG_LIST && r.imgItems) { const it = r.imgItems.sort((x, y) => y - x); console.log(`      絵の置き場 ${it.length} 枚: ${it.slice(0, 30).join(' ')}${it.length > 30 ? ' …' : ''}`); delete r.imgItems; }
+    if (IMG_LIST && r.imgIds) {
+      const ids = r.imgIds, prev = mark.prevIds || {}; mark.prevIds = ids;
+      const all = Object.entries(ids), fresh = all.filter(([id]) => !prev[id]), gone = Object.keys(prev).filter((id) => !ids[id]);
+      const MBf = (b) => Math.round(b / 104857.6) / 10;
+      console.log(`      絵の置き場: 絵 ${all.length} 種・解いた物 ${all.reduce((n, [, e]) => n + e.n, 0)} 個・${MBf(all.reduce((n, [, e]) => n + e.b, 0))}MB / 新しく ${fresh.length} 種 ${MBf(fresh.reduce((n, [, e]) => n + e.b, 0))}MB(大きい順 ${fresh.sort((x, y) => y[1].b - x[1].b).slice(0, 12).map(([id, e]) => `${MBf(e.b)}MB×${e.n}`).join(' ')}) / 消えた ${gone.length} 種`);
+      delete r.imgIds;
+    }
     if (ALL_ALLOC && r.allAlloc) {
       const base = mark.base || (mark.base = r.allAlloc);
       const diff = Object.entries(r.allAlloc).map(([k, v]) => [k, v - (base[k] || 0), v]).filter((x) => Math.abs(x[1]) >= 3).sort((x, y) => y[1] - x[1]).slice(0, 14);
