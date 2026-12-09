@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: cdd6e341158852f5
+// source-sha256: 662f437f72421a8d
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -12634,7 +12634,9 @@ const Audio_ = (() => {
     try {
       const g = new Tone.Gain(0).connect(nvBusOf('amb') || seBus);
       nodes.push(g);
-      const NV_AMB_TRIM_DB = {};
+      const NV_AMB_TRIM_DB = {
+        corridor: 3
+      };
       const gTop = Math.pow(10, (NV_AMB_TRIM_DB[kind] || 0) / 20);
       const NV_AMB_LAYERS = {
         wind: ['rec:wind', 'avalanche-'],
