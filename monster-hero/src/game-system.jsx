@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: 086a0023f1803073
+// generated-sha256: 15ace63bb21772af
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -55297,6 +55297,11 @@ body:has(.mh-home-v2){background:linear-gradient(to top,#0b1f1a calc(env(safe-ar
 .mh-home-v2 .mh-home-dock-bottom .mh-home-dock-txt{height:auto}
 .mh-home-v2 .mh-home-dock-bottom .mh-home-dock-name{font-size:11px;line-height:1.2}
 @media(max-width:350px){.mh-home-v2 .mh-home-dock-top .mh-home-dock-name,.mh-home-v2 .mh-home-dock-top .mh-home-success .nm{font-size:10.5px;letter-spacing:-.06em}}
+/* 2026-12-09 r1209-007(点検): 幅360(Android に多い幅)・320 の縦で、遊ぶ4つの札の「モンヒロサクセス」「MFバトルカード」が札より広く、両端の字が切れていた。
+   幅389まではドックの左右の余白と札の間を詰めて札を広げ、それでも入らない幅350以下は字を少しだけ横に詰めて(長体)見せる(字の大きさ 10.5px は変えない) */
+@media(orientation:portrait) and (max-width:389px){.mh-home-v2 .mh-home-dock{padding-left:4px;padding-right:4px}.mh-home-v2 .mh-home-dock-top{gap:4px}
+  .mh-home-v2 .mh-home-dock-top .mh-home-dock-name,.mh-home-v2 .mh-home-dock-top .mh-home-success .nm{font-size:11px;letter-spacing:-.06em}}
+@media(orientation:portrait) and (max-width:350px){.mh-home-v2 .mh-home-dock-top .mh-home-dock-name,.mh-home-v2 .mh-home-dock-top .mh-home-success .nm{font-size:10.5px;transform:scaleX(.86)}}
 @media(orientation:landscape) and (max-height:600px){
   .mh-home-v2 .mh-home-band{position:absolute;left:8px;top:58px;width:min(37%,330px);margin:0}
   .mh-home-v2 .mh-home-band-view{width:100%;height:56px}
@@ -119344,6 +119349,9 @@ const MSX_CSS = `
    全30体の技を押して測った一番長い技(幅390で 387・幅320で 324)に収まる高さを下限にして、押し分けても欄の高さを変えない */
 /* 幅320は欄が升目の下に積まれ、min-height:100%(=自分の高さ)が効かず技ごとに高さが変わった。一番長い技に収まる高さを下限にする */
 @container (max-width: 359px){.msx-md-tw>.msx-md-td{min-height:340px}}
+/* 2026-12-09 r1209-007(点検): 幅360〜389(Android に多い幅360)は升目の右に説明を並べると説明の列が約100px しか取れず、
+   「消費ガッツが軽い」「ちから」が1字ずつ縦に折れていた。幅320と同じく、説明を升目の下へ積む */
+@container (min-width: 360px) and (max-width: 389px){.msx-md-tw{grid-template-columns:1fr}.msx-md-tw .msx-md-tg{justify-content:center;justify-self:center}.msx-md-tw>.msx-md-td{min-height:340px}}
 /* 2026-12-09 r1209-007(点検): 幅320×568 であつの育成のトレーニング(下に「あつ流アレンジ」の段が増える)では、景色の枠が高さ 47px まで縮み、
    集まった仲間の札の列(効き目の帯の上の残り)が高さ0になって札が見えなかった。景色の枠は 120px を下限にし、入りきらない背の低い画面だけ中を縦に送る */
 .msx .v-scene[data-msx-train-swipe]{min-height:120px}

@@ -57,6 +57,13 @@ const CHANGELOG = [
       '横向きの画面で、売り場の「中身を見る」「提供割合」やスターターキットの中身の窓が、左側が隠れて押せなかったのを直しました。',
     ],
   },
+  {
+    date: "2026-12-09 21:15", type:'fix', group:'ui', status:'new',
+    title:'HOMEの遊ぶ入口で、名前が切れずに見えるようになりました',
+    items:[
+      '幅の狭いスマホで、「モンヒロサクセス」「MFバトルカード」の入口の名前の両端が切れていたのを直しました。',
+    ],
+  },
   // 新曲「「またね」のあとで」(2026-12-09 社長・みゅあのセカンドシングル。ももの「だって、すきだもん…」と同時。歌詞カードあり。難易度はビート部に任せる → challengeFactor 1.18。ビートP500)
   {
     date: "2026-12-09 19:19", type:'content', group:'rhythm', status:'new',
@@ -84,6 +91,14 @@ const CHANGELOG = [
       'この曲はビートP500で買えます。曲選びの「🔒 500P」か、ビートP交換所の「曲」から買えます。',
     ],
     assistantNotice:{ id:'update_notice_datte_sukidamon_v1', type:'content' },
+  },
+  {
+    date: "2026-12-09 20:41", type:'fix', group:'success', status:'new',
+    title:'育てたモンスターの詳細で、技の説明が読みやすくなりました',
+    items:[
+      '幅の狭いスマホで、技の説明の字が1文字ずつ縦に並んで読めなかったのを直しました。',
+      '技の説明は、技の表の下に並ぶようになりました。',
+    ],
   },
   {
     date: "2026-12-09 10:35", type:'update', group:'success', status:'new', helpId:'success-rest',
