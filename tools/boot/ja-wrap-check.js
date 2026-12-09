@@ -89,7 +89,7 @@ for(const [name,steps] of screens){await page.goto(`http://localhost:${PORT}/mon
 await page.waitForFunction(()=>document.body?.innerText.includes('TAP TO START'),{timeout:40000});await page.getByRole('button',{name:'TAP TO START'}).click({force:true});await page.getByRole('button',{name:'トップ画面へ進む'}).click({timeout:30000});await page.waitForFunction(()=>!!document.querySelector('main.mh-home-scene'),{timeout:40000});await dismiss();
 if(name==='設定')await page.evaluate(()=>document.querySelector('button[aria-label="設定"]')?.click());
 // ヘルプは設定の画面の下のほうにある。「^ヘルプ」の字では押せず設定の画面で止まっていた(2026-11-14 クラフト21。目次の札の折れを見逃していた)。見える所へ出してから押す
-if(name==='ヘルプ'){await page.evaluate(()=>document.querySelector('button[aria-label="設定"]')?.click());await page.waitForTimeout(1000);const hb=page.getByRole('button',{name:/ヘルプ/}).last();await hb.scrollIntoViewIfNeeded().catch(()=>{});await hb.click({timeout:10000}).catch(()=>{});await page.waitForTimeout(1200);}
+if(name==='ヘルプ'){await page.evaluate(()=>document.querySelector('button[aria-label="設定"]')?.click());await page.waitForTimeout(1000);const hb=page.getByRole('button',{name:/^ヘルプ/}).first();/* 名前が「ヘルプ」で始まる札。助手の吹き出し(「更新履歴とヘルプ…」)にも字があり、最後の1つを押すと吹き出しを押していた(2026-12-09 夜の全検査) */await hb.scrollIntoViewIfNeeded().catch(()=>{});await hb.click({timeout:10000}).catch(()=>{});await page.waitForTimeout(1200);}
 for(const st of steps){await clickText(st);await page.waitForTimeout(900);await dismiss();}
 await page.waitForTimeout(600);const r=await page.evaluate(SCAN);
 if(name==='ヘルプ')ok(`幅${W} ヘルプ: ヘルプの画面まで開いた(設定の画面で止まっていない)`,await page.evaluate(()=>document.body.innerText.includes('攻略情報局')));

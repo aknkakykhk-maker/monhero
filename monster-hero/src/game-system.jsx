@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: 814e9c05b3325e63
+// generated-sha256: 971192d7f49197af
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -139643,6 +139643,11 @@ const CardBattleBoard = ({ db, game, onFinish, onProgress = null, quickRun = nul
   // 案A: 番が替わったら、まんなかに「◯◯のターン」の帯を少し出す(「はやい」ほど短い)
   // 案C: 自分の番になったら、ひとつ前のターン(相手の番)に起きたことをまとめて出す(練習試合・見本では出さない)
   const turnSeen = useRef(null);
+  // 帯を消す・まとめを出すタイマー。番の始めから0.8秒のうちに場面が変わる(すぐ「攻撃終わり → ガッツへ」を押すなど)と、
+  //   下の effect の後片付けでタイマーが消え、同じ番なので作り直されず、見えない帯が残って最初のタップを吸っていた(横の画面では手札の上。2026-12-09 ソランドくんの点検)。
+  //   タイマーは次の番が来たとき・画面を閉じたときだけ止める
+  const turnTimers = useRef([]);
+  useEffect(() => () => { turnTimers.current.forEach(clearTimeout); }, []);
   useEffect(() => {
     // 見返しでは出さない。上の帯と下の帯が「いま見せている手を打ったときの番」を出しているので、
     // 「この手のあとに始まる番」の帯がまんなかに出ると食い違って見えた(2026-10-27 ナガメくんの見回り)
@@ -139669,7 +139674,9 @@ const CardBattleBoard = ({ db, game, onFinish, onProgress = null, quickRun = nul
       setTurnSummary(null);
       if (lines.length) t2 = setTimeout(() => setTurnSummary({ key: `sum-${id}`, turn: st.turn - 1, lines }), bannerMs);
     } else setTurnSummary(null);
-    return () => { clearTimeout(t); if (t2) clearTimeout(t2); };
+    turnTimers.current.forEach(clearTimeout);
+    turnTimers.current = t2 ? [t, t2] : [t];
+    return undefined;
   }, [st.turn, st.active, st.phase]);
   // まとめは、自分が何かしたら(手札を選ぶ・カードを出す)閉じる
   //   手札を運び始めたとき(運んだ先にまとめが重なる)と、しばらくたったときも閉じる
@@ -140685,7 +140692,8 @@ const CardBattleBoard = ({ db, game, onFinish, onProgress = null, quickRun = nul
       )}
       {/* 練習試合でドラの窓が出ているあいだは、番の札を出さない(縦の画面は窓が真ん中寄りにあり、札が窓と「次へ」に重なった) */}
       {turnBanner && !bigCard && !(tutorial && tutSay) && (
-        <div key={turnBanner.key} data-card-turn-banner={turnBanner.me ? 'me' : 'foe'} aria-live="polite" className="pointer-events-none absolute inset-0 z-[53] flex items-center justify-center"
+        <div key={turnBanner.key} data-card-turn-banner={turnBanner.me ? 'me' : 'foe'} aria-live="polite" className="pointer-events-none absolute inset-0 z-[53] flex items-center justify-center overflow-hidden"
+          // 帯が右へ抜ける動きのあいだ、盤の外枠の中身が画面の右へはみ出し、外枠が横へ送られると盤が左へずれたまま戻らなかった(横 844×390・2026-12-09 ソランドくんの点検)。帯は外枠の中だけで動かす
           // 横の画面も画面全体(ふちの光りが盤と手札の境で切れて見えた。2026-10-27 ソランドくん)。練習試合はドラの窓が出ているあいだ札を出さないので、「次へ」にはかからない
           >
           {/* 画面のふちを光らせる(自分=金・相手=青)。相手の番は全体を少し暗く */}
@@ -144003,7 +144011,13 @@ const cardPackDisplayRows = (db, pack, rows) => {
     || numberOrder(a.row.no, b.row.no)).map((x) => x.row);
 };
 // 詳しい画面は一覧の外に置く(中に置くと、詳しい画面を閉じるタップが一覧の背景まで届いて、一覧も閉じた)
-const CardShopSheet = ({ title, onClose, children, detail, setDetail, db, tag }) => (
+// 窓はアプリの外枠(.mh-app)へ出して描く。横の画面では売り場の一覧の列に「下をぼかす」mask が付いていて、
+//   一覧の中に置いた窓が列の形に切り抜かれ、左側が見えず押せなかった(844×390・2026-12-09 ソランドくんの点検)
+const cardShopPortal = (node) => {
+  const host = typeof document !== 'undefined' && typeof ReactDOM !== 'undefined' && ReactDOM.createPortal ? document.querySelector('.mh-app') : null;
+  return host ? ReactDOM.createPortal(node, host) : node;
+};
+const CardShopSheet = ({ title, onClose, children, detail, setDetail, db, tag }) => cardShopPortal(
   <>
   <div data-card-shop-sheet={tag} role="dialog" aria-modal="true" aria-label={title} onClick={onClose} className="fixed inset-0 flex items-center justify-center p-3" style={{ ...cardSafePad('.75rem'), zIndex: MODAL_Z.dialog, backgroundColor: 'rgba(2,6,23,0.88)' }}>
     <div onClick={(e) => e.stopPropagation()} className="flex max-h-full w-full max-w-[460px] flex-col rounded-3xl border-2 border-amber-300/70 bg-slate-950 text-white shadow-2xl landscape:max-w-[720px]">
