@@ -31,6 +31,7 @@ const JSON_OUT = opt('--json', '');
 const NO_GC = args.includes('--no-gc'); // 測る前に GC をしない(ふだんの遊び方と同じ・GC が来るまで残る物を見る)
 const LAYER_TREE = args.includes('--layer-tree'); // 開発者ツールの描画の層の記録を入れる(raid-memory-compare.js と同じ。道具の見かけを確かめる用)
 const LOWMEM_AUDIO = args.includes('--lowmem-audio'); // メモリの少ない端末の音の持ち方(ビートの曲も区切る)にする
+const ALL_ALLOC = args.includes('--all-alloc'); // 描画のプロセスの部品を全部(1段目)持っておき、始めからの増えの大きい順に出す
 const URLS = args.includes('--urls'); // 回ごとに、新しく読んだ絵の URL(ページの資源の一覧・data:/blob: も)を出す
 const NOVEL = Number(opt('--novel', '0')); // 始める前に事件簿を開いてこの回数送り、閉じる(事件簿が裏で残す物を見る)
 const PORT = 8000 + Math.floor(Math.random() * 900);
@@ -105,6 +106,10 @@ const infra = async (browser) => {
     const a = d.allocators, sz = (k) => (a[k] && a[k].attrs && a[k].attrs.size ? hex(a[k].attrs.size.value) : 0);
     const p = String(names[e.pid] || '');
     const pt = d.process_totals || {}; const rss = hex(pt.private_footprint_bytes || pt.resident_set_bytes || 0);
+    if (/Renderer/.test(p) && ALL_ALLOC) {
+      const all = {}; for (const k of Object.keys(a)) { if (k.split('/').length <= 2 && a[k].attrs && a[k].attrs.size) all[k] = mb(hex(a[k].attrs.size.value)); }
+      out.allAlloc = all; out.rssAnonShmem = { rss: mb(rss) };
+    }
     if (/Renderer/.test(p)) {
       const buf = sz('partition_alloc/partitions/buffer');
       Object.assign(out, { img: mb(sz('cc/image_memory')), tile: mb(sz('cc/tile_memory')), pa: mb(sz('partition_alloc') - buf), buf: mb(buf), v8: mb(sz('v8')), dom: mb(sz('blink_gc')), malloc: mb(sz('malloc')), rss: mb(rss) });
@@ -173,6 +178,12 @@ const infra = async (browser) => {
       abN: window.__mhLiveAudio ? window.__mhLiveAudio.n : null, abMB: window.__mhLiveAudio ? Math.round(window.__mhLiveAudio.bytes / 1048576) : null,
       iv: window.__mhLiveIntervals ? window.__mhLiveIntervals.size : null, imLive: window.__mhLiveImages ? window.__mhLiveImages.n : null, js: Math.round(performance.memory.usedJSHeapSize / 1048576) })).catch(() => ({}));
     const r = { label, t: Math.round((Date.now() - t0) / 1000), ...(await infra(browser).catch(() => ({}))), jsUsed: p.js, nodes: m.Nodes, listeners: m.JSEventListeners, ...p };
+    if (ALL_ALLOC && r.allAlloc) {
+      const base = mark.base || (mark.base = r.allAlloc);
+      const diff = Object.entries(r.allAlloc).map(([k, v]) => [k, v - (base[k] || 0), v]).filter((x) => Math.abs(x[1]) >= 3).sort((x, y) => y[1] - x[1]).slice(0, 14);
+      console.log(`      描画の部品の増え(始めから): ${diff.map(([k, d, v]) => `${k} ${d >= 0 ? '+' : ''}${d}(${v})`).join(' / ')}`);
+      delete r.allAlloc;
+    }
     if (CG_DIR) { const rd = (f) => Math.round(Number(fs.readFileSync(path.join(CG_DIR, f), 'utf8')) / 1048576); try { const st = Object.fromEntries(fs.readFileSync(path.join(CG_DIR, 'memory.stat'), 'utf8').trim().split('\n').map((l) => l.split(' '))); r.all = Math.round((Number(st.total_rss) + Number(st.total_shmem || 0)) / 1048576); r.allPeak = rd('memory.max_usage_in_bytes'); } catch (e) {}
       // プロセスごとの実メモリ(RssAnon+RssShmem)。種類ごとに足す
       try {
