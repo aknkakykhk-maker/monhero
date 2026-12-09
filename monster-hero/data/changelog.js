@@ -34,6 +34,34 @@
 //   ・作っている途中の調整・内部の作り直し・見たこともない不具合の修正 → dev:true も付ける
 // 迷ったら「公開初日に遊ぶ人がこれを読んで意味が分かるか」で決める。
 const CHANGELOG = [
+  // 新曲「「またね」のあとで」(2026-12-09 社長・みゅあのセカンドシングル。ももの「だって、すきだもん…」と同時。歌詞カードあり。難易度はビート部に任せる → challengeFactor 1.18。ビートP500)
+  {
+    date: "2026-12-09 19:19", type:'content', group:'rhythm', status:'new',
+    title:'新曲「「またね」のあとで」を追加しました',
+    image:'images/song-art/matane-no-atode.jpg?v=54a2dc345f01',
+    items:[
+      'モンヒロビートに、みゅあの2曲目「「またね」のあとで」（2分28秒・BPM 116）を追加しました。',
+      'レベルは EASY Lv.6 ／ NORMAL Lv.7 ／ HARD Lv.12 ／ EXPERT Lv.19 ／ MASTER Lv.26 ／ HELL Lv.35 です。',
+      'ノーツ数は 178 ／ 207 ／ 310 ／ 338 ／ 390 ／ 462 です。',
+      '曲選びでジャケットを大きく開くと、次のページで歌詞カードが見られます。',
+      'この曲はビートP500で買えます。曲選びの「🔒 500P」か、ビートP交換所の「曲」から買えます。',
+    ],
+    assistantNotice:{ id:'update_notice_matane_no_atode_v1', type:'content' },
+  },
+  // 新曲「だって、すきだもん…」(2026-12-09 社長 r1209-004・もものセカンドシングル。歌詞カードあり。難易度はビート部に任せる → challengeFactor 0.93。ビートP500)
+  {
+    date: "2026-12-09 19:19", type:'content', group:'rhythm', status:'new',
+    title:'新曲「だって、すきだもん…」を追加しました',
+    image:'images/song-art/datte-sukidamon.jpg?v=1149e6b94c00',
+    items:[
+      'モンヒロビートに、ももの2曲目「だって、すきだもん…」（2分02秒・BPM 208）を追加しました。',
+      'レベルは EASY Lv.8 ／ NORMAL Lv.9 ／ HARD Lv.16 ／ EXPERT Lv.24 ／ MASTER Lv.31 ／ HELL Lv.42 です。',
+      'ノーツ数は 207 ／ 239 ／ 329 ／ 392 ／ 456 ／ 455 です。',
+      '曲選びでジャケットを大きく開くと、次のページで歌詞カードが見られます。',
+      'この曲はビートP500で買えます。曲選びの「🔒 500P」か、ビートP交換所の「曲」から買えます。',
+    ],
+    assistantNotice:{ id:'update_notice_datte_sukidamon_v1', type:'content' },
+  },
   {
     date: "2026-12-09 20:41", type:'fix', group:'success', status:'new',
     title:'育てたモンスターの詳細で、技の説明が読みやすくなりました',

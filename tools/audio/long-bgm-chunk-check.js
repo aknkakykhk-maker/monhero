@@ -37,17 +37,43 @@ let failed = 0;
 const check = (name, ok, detail = '') => { console.log(`${ok ? 'OK' : 'NG'}: ${name}${detail ? ` — ${detail}` : ''}`); if (!ok) failed++; };
 
 // ページの中の道具: 出口へ流れる音を録る(録った音は途切れなく続いているので、同じ録音の中のずれの比べは正確)
+//   2026-12-09: 前は ScriptProcessor で録っていた。これはページ本体の手が空いたときに呼ばれるので、CI のように忙しい所では
+//   区切りを取りこぼし(3秒の録音で32区切りすべてが抜け)、手元でも 128 サンプルずれる回があり、検査が通ったり落ちたりした。
+//   音の処理の側(AudioWorklet)で 128 サンプルずつ受け取り、何サンプル目か(currentFrame)を付けて送るので、取りこぼさない
 const pageTools = () => {
-  window.__rec = { on: false, blocks: [] };
+  //   音の場(AudioContext)はゲームのものと Tone.js のもの(cdnjs から読めたとき・CI など)の2つになることがある。
+  //   場ごとに録る口を付け、録った中でいちばん大きい(BGM が入っている)場を使う(前は2つの場の音が1本の録音に交互に混ざっていた)
+  window.__rec = { taps: [], ready: [] };
+  const WORKLET = `registerProcessor('mh-rec-tap', class extends AudioWorkletProcessor {
+    constructor() { super(); this.on = false; this.buf = []; this.port.onmessage = (e) => { if (e.data === 'on') { this.on = true; this.buf = []; } else if (e.data === 'off') { this.flush(); this.on = false; this.port.postMessage({ done: true }); } }; }
+    flush() { if (this.buf.length) { this.port.postMessage({ blocks: this.buf }); this.buf = []; } }
+    process(inputs, outputs) {
+      const inp = inputs[0] || [], out = outputs[0], n = (out && out[0] && out[0].length) || 128;
+      const l = inp[0] || new Float32Array(n), r = inp[1] || l;
+      if (out) { if (out[0]) out[0].set(l); if (out[1]) out[1].set(r); }
+      if (this.on) { this.buf.push([l.slice(), r.slice(), currentFrame]); if (this.buf.length >= 32) this.flush(); }
+      return true;
+    }
+  });`;
   const orig = AudioNode.prototype.connect;
   AudioNode.prototype.connect = function (dest, ...rest) {
     try {
       if (dest instanceof AudioDestinationNode && !this.__mhTapSelf) {
         const ctx = dest.context;
         if (!ctx.__tap) {
-          const sp = ctx.createScriptProcessor(4096, 2, 2); sp.__mhTapSelf = true;
-          sp.onaudioprocess = (e) => { if (window.__rec.on) window.__rec.blocks.push([new Float32Array(e.inputBuffer.getChannelData(0)), new Float32Array(e.inputBuffer.getChannelData(1)), e.playbackTime]); };
-          orig.call(sp, dest); ctx.__tap = sp; window.__mhCtx = ctx;
+          // 出口へ向かう音を hub にも分ける(出口へは今までどおり直接つなぐ)。録る口が用意できたら hub → 録る口 → 無音 → 出口
+          //   (録る口は無音の枝。出口までつながっていないと音の処理が回らないので、大きさ 0 で出口へ結ぶ)
+          const hub = ctx.createGain(); hub.__mhTapSelf = true; ctx.__tap = hub; if (!window.__mhCtx) window.__mhCtx = ctx;
+          window.__rec.ready.push((async () => {
+            const url = URL.createObjectURL(new Blob([WORKLET], { type: 'text/javascript' }));
+            await ctx.audioWorklet.addModule(url);
+            const node = new AudioWorkletNode(ctx, 'mh-rec-tap', { numberOfInputs: 1, numberOfOutputs: 1, outputChannelCount: [2], channelCount: 2, channelCountMode: 'explicit' });
+            node.__mhTapSelf = true;
+            const tap = { ctx, node, blocks: [], onDone: null };
+            node.port.onmessage = (e) => { if (e.data.blocks) tap.blocks.push(...e.data.blocks); if (e.data.done && tap.onDone) { const f = tap.onDone; tap.onDone = null; f(); } };
+            const mute = ctx.createGain(); mute.gain.value = 0; mute.__mhTapSelf = true; orig.call(node, mute); orig.call(mute, dest); orig.call(hub, node); window.__rec.taps.push(tap);
+            return true;
+          })());
         }
         orig.call(this, ctx.__tap);
       }
@@ -56,13 +82,21 @@ const pageTools = () => {
   };
   const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   window.__recFor = async (sec) => {
-    window.__rec.blocks = []; window.__rec.on = true; await sleep(sec * 1000); window.__rec.on = false;
-    const bl = window.__rec.blocks, n = bl.reduce((a, b) => a + b[0].length, 0), mono = new Float32Array(n);
-    let o = 0; for (const [l, r] of bl) { for (let i = 0; i < l.length; i++) mono[o + i] = (l[i] + r[i]) * 0.5; o += l.length; }
-    // 録音のブロックが抜けた(ページが忙しくて録り損ねた)回数。抜けると録音の中の距離が狂うので、その回は録り直す
-    const rate = window.__mhCtx.sampleRate; let dropped = 0;
-    for (let i = 1; i < bl.length; i++) if (bl[i][2] - bl[i - 1][2] > 1.5 * bl[i][0].length / rate) dropped++;
-    return { mono, rate, dropped };
+    await Promise.all(window.__rec.ready);
+    const taps = window.__rec.taps;
+    taps.forEach((t) => { t.blocks = []; t.node.port.postMessage('on'); }); await sleep(sec * 1000);
+    await Promise.all(taps.map((t) => new Promise((res) => { t.onDone = res; t.node.port.postMessage('off'); })));
+    let best = null;
+    for (const t of taps) {
+      const bl = t.blocks, n = bl.reduce((a, b) => a + b[0].length, 0), mono = new Float32Array(n);
+      let o = 0, e = 0; for (const [l, r] of bl) { for (let i = 0; i < l.length; i++) { const v = (l[i] + r[i]) * 0.5; mono[o + i] = v; e += v * v; } o += l.length; }
+      // 録音のブロックが抜けた回数(何サンプル目かが続いていない所)。音の処理の側で録るので、ふつうは 0
+      let dropped = 0; for (let i = 1; i < bl.length; i++) if (bl[i][2] - bl[i - 1][2] !== bl[i - 1][0].length) dropped++;
+      if (!best || e > best.e) best = { e, mono, rate: t.ctx.sampleRate, dropped, ctx: t.ctx };
+    }
+    // BGM が入っている場を、手本を広げる場・サンプルの速さの元にする
+    window.__mhCtx = best.ctx;
+    return { mono: best.mono, rate: best.rate, dropped: best.dropped, ctxCount: taps.length };
   };
   // 手本は輪にしたもの(曲の終わりの次は頭)
   const refMono = (from, len) => { const r = window.__ref, a = r.getChannelData(0), b = r.getChannelData(1), N = r.length, out = new Float32Array(len); for (let i = 0; i < len; i++) { const k = ((from + i) % N + N) % N; out[i] = (a[k] + b[k]) * 0.5; } return out; };
@@ -106,6 +140,8 @@ const pageTools = () => {
       put('mh_tutorial_seen_v1', true); put('mh_assistant_selected_v1', 'mua'); put('mh_update_notice_seen_v1', true);
     });
     await page.addInitScript(pageTools);
+    // CI では Tone.js が cdnjs から読めて音の場が2つになる。手元で同じ形を試すときは TONE_JS=<Tone.js のパス> を渡す
+    if (process.env.TONE_JS && fs.existsSync(process.env.TONE_JS)) await page.route(/cdnjs\.cloudflare\.com\/ajax\/libs\/tone\//, (route) => route.fulfill({ status: 200, contentType: 'application/javascript', headers: { 'access-control-allow-origin': '*' }, path: process.env.TONE_JS }));
     await page.goto(`http://localhost:${PORT}/monster-hero/index.html`, { waitUntil: 'load', timeout: 60000 });
     await page.getByRole('button', { name: 'TAP TO START' }).click({ timeout: 60000, force: true });
     await page.waitForTimeout(1500);
@@ -123,6 +159,8 @@ const pageTools = () => {
       Audio_.playBGM(LONG_ID);
       out.playing = await waitPlaying('bgm', LONG_ID);
       await sleep(800);
+      // BGM が鳴っている音の場を選ぶ(手本はその場で広げる)
+      out.ctxCount = (await window.__recFor(0.5)).ctxCount;
       out.decodedMB = Audio_.diagnose().decodedMB - before.decodedMB;
       out.bufferMB = Audio_.diagnose().bufferMB;
       Audio_.stopBGM();
@@ -148,7 +186,7 @@ const pageTools = () => {
       };
       // 区切りのつなぎ目(最初の区切り): 20秒あたりの前後
       const seam = await pairCheck(18.6, 0.2, 2.2, false);
-      out.seam = { dropped: seam.dropped, jumpMs: seam.jumpMs, residA: seam.a.resid, residB: seam.b.resid, rms: seam.a.rms };
+      out.seam = { ctxCount: out.ctxCount, dropped: seam.dropped, jumpMs: seam.jumpMs, residA: seam.a.resid, residB: seam.b.resid, rms: seam.a.rms };
       // つなぎ目のまわり 1ms ごとの大きさ(位置は1つ目の窓から決めたまま)
       { const startPos = seam.aPos - seam.iA; const sIdx = Math.round(20.0098 * rate - startPos); out.seamLevel = window.__levelAt(seam.rec, sIdx - Math.round(0.03 * rate), Math.round(0.06 * rate), startPos + sIdx - Math.round(0.03 * rate), seam.a.g); }
       // 輪の継ぎ目: この曲は終わりの約5.5秒と頭の約2.6秒が無音なので、終わりの 8.2 秒前(音のある所)から流し、

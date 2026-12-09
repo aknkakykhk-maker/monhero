@@ -164,6 +164,9 @@ async function run() {
   await page.evaluate(() => document.querySelector('button[aria-label="プロフィールを開く"]')?.click());
   await page.waitForTimeout(1200);
   check('プロフィールが開く', await page.evaluate(() => document.body.innerText.includes('プロフィール')));
+  // 2026-12-06 からプロフィールは別ページ。フレームの札は「見た目」の扉の先にある(2026-12-09 夜の全検査)
+  await page.evaluate(() => document.querySelector('[data-profile-door="looks"]')?.click());
+  await page.waitForTimeout(600);
   check('フレームのボタンがあり、はじめは「フレームなし」',
     // 2026-10-05 からタイルは「フレーム」の見出しの下に名前だけを出す(「フレーム：」の重複をやめた)
     await page.evaluate(() => (document.querySelector('button[data-profile-tile="frame"]')?.textContent || '').includes('フレームなし')));
@@ -201,7 +204,9 @@ async function run() {
   check('② プロフィールのアイコンに反映される',
     (await frameInfo(page)).some(f => f.cls === 'mh-profile-frame-gold'));
 
-  // HOMEへ戻って反映を見る
+  // HOMEへ戻って反映を見る(「見た目」のページからは、いちどプロフィールのトップへ戻ってから)
+  await page.evaluate(() => document.querySelector('button[aria-label="プロフィールへ戻る"]')?.click());
+  await page.waitForTimeout(500);
   await page.evaluate(() => {
     const b = [...document.querySelectorAll('button')].find(x => x.querySelector('svg') && x.className.includes('text-slate-400'));
     if (b) b.click();

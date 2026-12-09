@@ -94,7 +94,13 @@ const seed = ({ conditions }) => {
     await page.evaluate(() => { const b = document.querySelector('button[aria-label="マーケット"]'); if (b) b.click(); });
     await page.waitForTimeout(1200);
     await page.evaluate(() => { const b = [...document.querySelectorAll('button[aria-label="戻る"]')].find(x => x.closest('.mh-screen-head')); if (b && !document.querySelector('[data-market-section]')) b.click(); });
-    await clickText(page, entry, { exact: false });
+    // 売り場の入口は [data-market-top-list] の中から探す。マーケットの上に出る助手の吹き出し(押せる)にも
+    // 「アイコンはブリーダーP…」と書いてあり、本文だけで探すと吹き出しを押していた(2026-12-09 夜の全検査)
+    await page.evaluate((label) => {
+      const b = [...document.querySelectorAll('[data-market-top-list] button')].find(x => (x.innerText || '').replace(/\s+/g, ' ').includes(label));
+      if (b) b.click();
+    }, entry);
+    await page.waitForTimeout(1000);
     await clickText(page, 'フレーム');
   };
   const frameCards = (page, names = ['モッチー', 'ムー', 'スエゾービート']) => page.evaluate((names) => {

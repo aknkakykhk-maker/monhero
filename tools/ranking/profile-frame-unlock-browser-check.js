@@ -95,6 +95,9 @@ async function run() {
   // 案内が出ていたら閉じる(低いLvでは出ないはずだが、出ても先へ進める)
   await low.evaluate(() => [...document.querySelectorAll('button')].find(b => b.textContent.trim() === '閉じる')?.click());
   await low.waitForTimeout(600);
+  // 2026-12-06 からプロフィールは別ページ。フレームの札は「見た目」の扉の先にある(2026-12-09 夜の全検査)
+  await low.evaluate(() => document.querySelector('[data-profile-door="looks"]')?.click());
+  await low.waitForTimeout(600);
   await low.evaluate(() => document.querySelector('button[data-profile-tile="frame"]')?.click());
   await low.waitForTimeout(1000);
   const lowFrames = await readFrames(low);
@@ -186,6 +189,9 @@ async function run() {
   }
   const nextFrame = await high.evaluate(() => document.querySelector('[data-assistant-next-frame]')?.getAttribute('data-assistant-next-frame') || '');
   check('全部もらった助手には「次にもらえる」を出さない', nextFrame === '', nextFrame || 'なし');
+  // 2026-12-06 からプロフィールは別ページ。フレームの札は「見た目」の扉の先にある(2026-12-09 夜の全検査)
+  await high.evaluate(() => document.querySelector('[data-profile-door="looks"]')?.click());
+  await high.waitForTimeout(600);
   await high.evaluate(() => document.querySelector('button[data-profile-tile="frame"]')?.click());
   await high.waitForTimeout(1000);
   const highFrames = await readFrames(high);

@@ -438,7 +438,15 @@
   "neji_wa_ippon/MASTER/landscape": 0,
   "neji_wa_ippon/MASTER/portrait": 0,
   "neji_wa_ippon/HELL/landscape": 0,
-  "neji_wa_ippon/HELL/portrait": 0
+  "neji_wa_ippon/HELL/portrait": 0,
+  "datte_sukidamon/MASTER/landscape": 0,
+  "datte_sukidamon/MASTER/portrait": 0,
+  "datte_sukidamon/HELL/landscape": 0,
+  "datte_sukidamon/HELL/portrait": 0,
+  "matane_no_atode/MASTER/landscape": 0,
+  "matane_no_atode/MASTER/portrait": 0,
+  "matane_no_atode/HELL/landscape": 0,
+  "matane_no_atode/HELL/portrait": 0
  },
  "history": [
   {
@@ -514,6 +522,16 @@
   {
    "at": "2026-12-06T02:01",
    "reason": "新曲 ココ☆ナツ の行を足す(r1206-028)",
+   "changed": 4
+  },
+  {
+   "at": "2026-12-09T05:01",
+   "reason": "新曲 だって、すきだもん… の行を足す(r1209-004)",
+   "changed": 4
+  },
+  {
+   "at": "2026-12-09T16:25",
+   "reason": "新曲 「またね」のあとで の行を足す(r1209-004 と同時)",
    "changed": 4
   }
  ]
