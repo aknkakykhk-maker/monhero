@@ -192,14 +192,17 @@
   // ---- 忠誠度 = 甘え度 + 恐れ度(各50まで・ASSIST §4c) ----
   const LOYAL = Object.freeze({
     half: 50, start: [10, 10], capBoost: 60, // 補正 = 1 + min(忠誠,60)/100
-    praiseGood: [4, 0], praiseBad: [2, 0], scoldBad: [0, 4], scoldGood: [0, 1], // 甘え度・恐れ度は下げない(社長 2026-11-14「マイナスになると忠誠度が下がる」)
+    praiseGood: [4, 0], praiseBad: [2, 0], scoldBad: [0, 4], scoldGood: [0, 2], // 甘え度・恐れ度は下げない(社長 2026-11-14「マイナスになると忠誠度が下がる」)
+    // 甘えと恐れの釣り合い(2026-12-09 社長「選択肢系で甘えと恐れのバランスを同じに」): 大成功のあと ほめる+4/叱る+2・失敗のあと ほめる+2/叱る+4 で合計がそろう。修行のあとは五分(+4/+4)
+    praiseShugyo: [4, 0], scoldShugyo: [0, 4],
     win: [2, 0], loseScold: [0, 3], idleTurns: 4, idle: [0, 0],
     // ターンの終わりに、残りの体力で忠誠度が育つ(2026-11-14 社長・台帳 #6108): 上限の境(turnHpLine)以上なら甘え度+1・下なら恐れ度+1。方針の段の補正は addLoyal のまま
     turnHpLine: 0.7, turnAma: 1, turnFear: 1, // 境は上限の7割(2026-11-20 社長 r1119-042・前は5割。体力に余裕があるときだけ甘える)
   });
   // 方針の段(-3〜+3)で、甘え度・恐れ度の上がり方が変わる(甘い側ほど甘えが上がりやすい)
-  const POL_AMA = Object.freeze([1.5, 1.35, 1.2, 1, 0.8, 0.65, 0.5]);
-  const POL_FEAR = Object.freeze([0.5, 0.65, 0.8, 1, 1.2, 1.35, 1.5]);
+  //   2026-12-09 社長「甘えと恐れのバランスを同じに」: 段による加速はなくした(選択肢の「半分ずつ」が本当に半分ずつになる)。表の形は残す
+  const POL_AMA = Object.freeze([1, 1, 1, 1, 1, 1, 1]);
+  const POL_FEAR = Object.freeze([1, 1, 1, 1, 1, 1, 1]);
 
   // ---- 編成(ASSIST §0b・§4a・§4b) ----
   const TEAM_SIZE = 6;
@@ -1678,12 +1681,12 @@
       s.reacted = true;
       const shk = 1 + stayNum(s, 'shitsuke') / 100; const up = (x) => (x > 0 ? x * shk : x); // 📏しつけ上手: 上がる分だけ増える
       if (how === 'praise' && s.mh05 === 1) { // β3 の試し: みゅあは褒めるたびに甘え度・恐れ度が 0.5 ずつ(端数は amaHalf に 0/1 で持ち、2回目で 1 ずつ足す・r1204-003)
-        const d = good ? LOYAL.praiseGood : LOYAL.praiseBad; let add = 0;
+        const d = s.last.kind === 'shugyo' ? LOYAL.praiseShugyo : good ? LOYAL.praiseGood : LOYAL.praiseBad; let add = 0;
         if (s.aid === 'mua') { const h = (s.amaHalf === 1 ? 1 : 0) + 1; add = h >= 2 ? 1 : 0; s.amaHalf = h >= 2 ? 0 : 1; }
         addLoyal(s, up(d[0] + add), up(d[1] + add), 'praise'); s.idle = 0;
       }
-      else if (how === 'praise') { const d = good ? LOYAL.praiseGood : LOYAL.praiseBad; addLoyal(s, up(d[0] + (s.aid === 'mua' ? 1 : 0)), up(d[1]), 'praise'); s.idle = 0; }
-      else if (how === 'scold') { const d = good ? LOYAL.scoldGood : LOYAL.scoldBad; addLoyal(s, up(d[0]), Math.max(0, up(d[1]) + evMod(s, 'scold')), 'scold'); s.idle = 0; }
+      else if (how === 'praise') { const d = s.last.kind === 'shugyo' ? LOYAL.praiseShugyo : good ? LOYAL.praiseGood : LOYAL.praiseBad; addLoyal(s, up(d[0] + (s.aid === 'mua' ? 1 : 0)), up(d[1]), 'praise'); s.idle = 0; }
+      else if (how === 'scold') { const d = s.last.kind === 'shugyo' ? LOYAL.scoldShugyo : good ? LOYAL.scoldGood : LOYAL.scoldBad; addLoyal(s, up(d[0]), Math.max(0, up(d[1]) + evMod(s, 'scold')), 'scold'); s.idle = 0; }
       else { s.idle += 1; if (s.idle >= LOYAL.idleTurns) { addLoyal(s, LOYAL.idle[0], LOYAL.idle[1], 'idle'); s.idle = 0; } }
       // 変わった物(画面の結果の札): 甘え度・恐れ度・忠誠度・方針
       const d = { ama: num(s.ama) - num(b0.ama), fear: num(s.fear) - num(b0.fear), loy: loyalOf(s) - b0.loy, pol: num(s.pol) - num(b0.pol) };
