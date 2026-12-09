@@ -166,6 +166,7 @@ const Audio_ = (() => {
     "audio/bgm-crazy-party-night-full.mp3": "88a00b2a4fa0",
     "audio/bgm-crazy-party-night.mp3": "45e7252c400e",
     "audio/bgm-crossing-field.mp3": "1e2e7cc1d3d5",
+    "audio/bgm-datte-sukidamon.mp3": "c0a0324b2fe2",
     "audio/bgm-dear-santa-short.mp3": "5cc7bd38da68",
     "audio/bgm-dear-santa.mp3": "1d5245547349",
     "audio/bgm-departure-short.mp3": "d2dcbe5c72a8",

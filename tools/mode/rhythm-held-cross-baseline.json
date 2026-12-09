@@ -219,7 +219,9 @@
   "sweet_trap_short/MASTER": 0,
   "sweet_trap_short/HELL": 0,
   "neji_wa_ippon/MASTER": 0,
-  "neji_wa_ippon/HELL": 0
+  "neji_wa_ippon/HELL": 0,
+  "datte_sukidamon/MASTER": 0,
+  "datte_sukidamon/HELL": 0
  },
  "history": [
   {
@@ -295,6 +297,11 @@
   {
    "at": "2026-12-06T02:01",
    "reason": "新曲 ココ☆ナツ の行を足す(r1206-028)",
+   "changed": 2
+  },
+  {
+   "at": "2026-12-09T05:01",
+   "reason": "新曲 だって、すきだもん… の行を足す(r1209-004)",
    "changed": 2
   }
  ]

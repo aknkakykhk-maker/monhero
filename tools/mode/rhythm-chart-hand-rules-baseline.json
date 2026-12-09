@@ -4137,6 +4137,41 @@
    "besideHeldBand": 0,
    "fastSameSide": 0,
    "heldHandSwitch": 0
+  },
+  "datte_sukidamon/EASY": {
+   "sideHeightSwitch": 0,
+   "skyAfterGround": 0,
+   "besideHeldBand": 0,
+   "fastSameSide": 0,
+   "heldHandSwitch": 0
+  },
+  "datte_sukidamon/NORMAL": {
+   "sideHeightSwitch": 0,
+   "skyAfterGround": 0,
+   "besideHeldBand": 0,
+   "fastSameSide": 0,
+   "heldHandSwitch": 0
+  },
+  "datte_sukidamon/HARD": {
+   "sideHeightSwitch": 0,
+   "skyAfterGround": 0,
+   "besideHeldBand": 0,
+   "fastSameSide": 19,
+   "heldHandSwitch": 0
+  },
+  "datte_sukidamon/EXPERT": {
+   "sideHeightSwitch": 0,
+   "skyAfterGround": 0,
+   "besideHeldBand": 0,
+   "fastSameSide": 16,
+   "heldHandSwitch": 0
+  },
+  "datte_sukidamon/MASTER": {
+   "sideHeightSwitch": 0,
+   "skyAfterGround": 0,
+   "besideHeldBand": 0,
+   "fastSameSide": 20,
+   "heldHandSwitch": 0
   }
  },
  "history": [
@@ -4358,6 +4393,11 @@
   {
    "at": "2026-12-06T02:01",
    "reason": "新曲 ココ☆ナツ の行を足す(r1206-028)",
+   "changed": 5
+  },
+  {
+   "at": "2026-12-09T05:01",
+   "reason": "新曲 だって、すきだもん… の行を足す(r1209-004)",
    "changed": 5
   }
  ]

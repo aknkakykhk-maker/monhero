@@ -2482,6 +2482,21 @@
     "subdivisionsPerBeat": 4,
     "source": "detected"
    }
+  },
+  "datte_sukidamon": {
+   "flowPlacement": true,
+   "audio": "monster-hero/audio/bgm-datte-sukidamon.mp3",
+   "chartRevision": 45,
+   "audioSha256": "c0a0324b2fe2ab122e0a0fb3e8fc442320572141845ed71c306f5631796e5584",
+   "durationMs": 122040,
+   "analyzedTiming": {
+    "bpm": 208.05,
+    "beatZeroMs": 910.3,
+    "beatsPerBar": 4,
+    "subdivisionsPerBeat": 4,
+    "source": "auto-corrected"
+   },
+   "challengeFactor": 0.93
   }
  }
 }
