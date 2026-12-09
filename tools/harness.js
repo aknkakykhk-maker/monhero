@@ -693,4 +693,16 @@ function artSourcePath(...parts) {
   return path.join(REPO_ROOT, 'tools', 'art-sources', ...parts);
 }
 
+// game-system.jsx が手元に無いとき(clone した直後・main が記録をやめたあと)は、parts をつないで作る(2026-12-09 r1209-005 ②)。
+// このファイルを読む道具は数百本あるので、ここ1か所で受ける。在るときは何もしない(古いかどうかは build.js・build.js --check が見る)。
+// 検査は同時に何本も走るので、書きかけを読ませないよう別名で書いてから置き換える
+if (!fs.existsSync(GAME_SYSTEM) && fs.existsSync(PARTS_MANIFEST)) {
+  try {
+    const assembled = assembleParts();
+    const tmp = `${GAME_SYSTEM}.${process.pid}.tmp`;
+    fs.writeFileSync(tmp, generatedHeader(sha16(assembled)) + assembled);
+    fs.renameSync(tmp, GAME_SYSTEM);
+  } catch (e) { /* 作れなければ、読む側が今までどおり「無い」で落ちる */ }
+}
+
 module.exports = { REPO_ROOT, GAME_SYSTEM, PARTS_DIR, PARTS_MANIFEST, readPartsManifest, assembleParts, readDifficultyIds, readAppSource, screenSource, syncPartsAndGameSystem, splitGeneratedFile, generatedHeader, transformGameSystem, loadDyeModule, loadEmbeddedImages, imageForBaseId, decodeDataUrl, imageFilePath, artSourcePath, createCanvas };

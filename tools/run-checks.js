@@ -1062,8 +1062,20 @@ function printKnownSummary(results, allBad, known, opts) {
   if (waitedForSlotSec >= 5) console.log(`(ブラウザの検査は、メモリの空きを待って合わせて ${Math.round(waitedForSlotSec)} 秒待った)`);
 }
 
+// 大きい生成物3つが手元に無いとき(clone した直後・main が記録をやめたあと)は、検査の前に1回作る(2026-12-09 r1209-005 ②)。
+// 在るときは何もしない(古いかどうかは必須の検査 build.js --check が今までどおり見る)。計画を出すだけ(--plan)のときは作らない
+function ensureGeneratedFiles() {
+  const need = ['monster-hero/src/game-system.jsx', 'monster-hero/game-system.compiled.js', 'monster-hero/tailwind.css']
+    .filter((f) => !fs.existsSync(path.join(__dirname, '..', f)));
+  if (!need.length) return;
+  console.log(`生成物が手元に無いので作ります(${need.map((f) => path.basename(f)).join('・')}): node tools/build.js --materialize`);
+  const r = require('child_process').spawnSync(process.execPath, [path.join(__dirname, 'build.js'), '--materialize'], { stdio: 'inherit' });
+  if (r.status !== 0) { console.error('NG: 生成物を作れませんでした。cd tools && npm ci のあと node tools/build.js --materialize'); process.exit(1); }
+}
+
 async function main() {
   const opts = parseArgs(process.argv.slice(2));
+  if (!opts.plan) ensureGeneratedFiles();
   const areas = discoverAreas();
 
   if (opts.measureAlways) { measureAlways(areas); return; }

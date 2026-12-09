@@ -62,6 +62,19 @@ jobs:
       - name: Install locked tool dependencies
         working-directory: tools
         run: npm ci --omit=optional
+      # 生成物を main に記録しない仕組みの段1(2026-12-09 r1209-005 ②・docs/progress/repo-tidy-2026-12-09/GENERATED-PLAN.md)。
+      # 大きい生成物3つ(game-system.jsx・game-system.compiled.js・tailwind.css)を、この機械でいちから作り直し、
+      # 記録済みの物と1バイトも違わないことを確かめる。違えば公開しない。
+      # 段2で記録をやめたあとは、ここで作った物をそのまま配る。その前に「CI の機械でも同じ物ができる」を毎回実証しておく。
+      - name: Rebuild the generated files from scratch and compare with the committed ones
+        run: |
+          node tools/build.js --materialize --force
+          if ! git diff --quiet -- monster-hero/src/game-system.jsx monster-hero/game-system.compiled.js monster-hero/tailwind.css; then
+            echo "NG: この機械で作り直した生成物が、記録済みの物と違います(node tools/build.js を忘れた・道具の版がずれた)"
+            git diff --stat -- monster-hero/src/game-system.jsx monster-hero/game-system.compiled.js monster-hero/tailwind.css
+            exit 1
+          fi
+          echo "OK: 作り直した3つは記録済みと同じ"
       # コミット済みの配信用JSが game-system.jsx の正規ビルドと一致していることを先に確かめる。
       # ここでビルドし直してから確認すると、build.js の実行を忘れたコミットでも必ず通ってしまい、
       # リポジトリの中身と配信物がずれたまま気付けない(実際にそのまま公開された)。

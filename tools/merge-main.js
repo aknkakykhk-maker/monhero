@@ -150,7 +150,26 @@ function resolveChangelog() {
   return null;
 }
 
+// 大きい生成物3つ(2026-12-09 r1209-005 ②)。main が記録をやめたあと(段2)は、枝でも記録しない。
+// 「枝は直した・main は消した」のぶつかりは main 側(消す)を取り、ぶつからずに枝に残った記録も外す。ファイルそのものは手元に残す(build.js が作り直す)
+const UNTRACKED_WHEN_MAIN_DROPS = ['monster-hero/src/game-system.jsx', 'monster-hero/game-system.compiled.js', 'monster-hero/tailwind.css'];
+const mainHas = (f) => git('cat-file', '-e', `${BASE}:${f}`).ok;
+function dropGeneratedIfMainDropped() {
+  for (const f of UNTRACKED_WHEN_MAIN_DROPS) {
+    if (mainHas(f)) continue;
+    if (!git('ls-files', '--error-unmatch', '--', f).ok && !git('ls-files', '-u', '--', f).out) continue;
+    git('rm', '--cached', '-q', '--ignore-unmatch', '--', f);
+    say(`  main が記録をやめた生成物(枝でも記録しない): ${f}`);
+  }
+}
+// 生成物のぶつかりを解く。main に在れば main 側を取る(あとで作り直す)。main が消していれば記録を外す
+function takeGenerated(f) {
+  if (UNTRACKED_WHEN_MAIN_DROPS.includes(f) && !mainHas(f)) { git('rm', '--cached', '-q', '--ignore-unmatch', '--', f); return; }
+  git('checkout', '--theirs', '--', f); git('add', '--', f);
+}
+
 function finish() {
+  dropGeneratedIfMainDropped();
   say('・作り直し: node tools/build.js');
   const b = spawnSync(process.execPath, [path.join(__dirname, 'build.js')], { cwd: ROOT, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
   if (b.status !== 0) stop(`build.js が失敗しました\n${(b.stdout || '').slice(-1500)}${(b.stderr || '').slice(-1500)}`);
@@ -180,7 +199,7 @@ function main() {
   if (opt('--continue')) {
     if (!inMerge) say('(取り込みの途中ではありません。作り直しと確かめだけをします)');
     const left = conflicted().filter(f => !isGenerated(f));
-    for (const f of conflicted().filter(isGenerated)) { git('checkout', '--theirs', '--', f); git('add', '--', f); }
+    for (const f of conflicted().filter(isGenerated)) takeGenerated(f);
     if (left.length) stop(`まだ解けていないファイルがあります(直して git add してから --continue): ${left.join(' ')}`);
     return finish();
   }
@@ -200,7 +219,7 @@ function main() {
   const list = conflicted();
   const manual = [];
   for (const f of list) {
-    if (isGenerated(f)) { git('checkout', '--theirs', '--', f); git('add', '--', f); say(`  生成物(作り直す): ${f}`); continue; }
+    if (isGenerated(f)) { takeGenerated(f); say(`  生成物(作り直す): ${f}`); continue; }
     if (f === STAMPED_HTML) {
       if (resolveStampedHtml()) { git('add', '--', f); say(`  読み込みの数値だけ(作り直す): ${f}`); continue; }
       manual.push(`${f}(読み込みの数値の行以外もぶつかっている。両方の CSS・処理を残す)`); continue;

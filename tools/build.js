@@ -3,6 +3,8 @@
 //   node build.js          … 変換して書き出す
 //   node build.js --check  … 書き出さず、compiled が最新かどうかだけ確認する(古ければ終了コード1)
 //   node build.js --from-parts … parts を正として game-system.jsx を作り直す(両方が変わって止まったとき用)
+//   node build.js --materialize … 大きい生成物3つ(game-system.jsx・game-system.compiled.js・tailwind.css)だけを作る。版の印は進めない
+//                                 (clone した直後・CI 用。--force を付けると、最新に見えても必ず作り直す)
 //
 // 編集元は monster-hero/src/parts/*.jsx(parts.json の順)。game-system.jsx はそれを連結した生成物で、
 // compiled はさらにそれを変換したもの。詳しくは tools/harness.js の PARTS_DIR まわりのコメント。
@@ -142,6 +144,32 @@ if (process.argv.includes('--check')) {
 
 // まず編集元(parts)と game-system.jsx をそろえる。parts が変わっていれば連結し直し、
 // game-system.jsx が直接編集されていれば parts へ書き戻す(両方が別々に変わっていれば止まる)
+// 大きい生成物3つだけを作る(2026-12-09 r1209-005 ②)。
+// 版の日時・キャッシュキー・一覧(index.html・version.json・asset-manifest.json など小さい印)には触れない。
+// 印は parts・data と一緒に記録されているので、ここで作った3つが印と合うかは --check が見る。
+// 3つは parts と道具の版(tools/package-lock.json)から決まるので、だれが作っても同じ物になる(CI が毎回確かめている)。
+if (process.argv.includes('--materialize')) {
+  const force = process.argv.includes('--force');
+  const made = [];
+  const sync = syncPartsAndGameSystem({ fromParts: force || !fs.existsSync(GAME_SYSTEM) });
+  if (sync.action !== 'none') made.push('game-system.jsx');
+  {
+    const tw = require('./build-tailwind');
+    const r = force || !fs.existsSync(tw.OUT) ? tw.buildTailwindForce() : tw.buildTailwindIfNeeded();
+    if (r.missingTool) { console.error('NG: tailwind.css を作れません。tailwindcss が入っていません(cd tools && npm ci)'); process.exit(1); }
+    if (r.changed) made.push('tailwind.css');
+  }
+  {
+    const hash = sourceHash();
+    if (force || readEmbeddedHash() !== hash) {
+      fs.writeFileSync(OUT_FILE, buildFileContents(hash, transformGameSystem({ forRelease: true })));
+      made.push('game-system.compiled.js');
+    }
+  }
+  console.log(made.length ? `作りました: ${made.join(' / ')}(版の印は進めていません)` : '3つとも最新でした(作り直しなし)');
+  process.exit(0);
+}
+
 {
   const sync = syncPartsAndGameSystem({ fromParts: process.argv.includes('--from-parts') });
   if (sync.action !== 'none') console.log(`parts と game-system.jsx をそろえました: ${sync.action}(${sync.reason})`);
