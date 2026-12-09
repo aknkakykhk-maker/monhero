@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 6186daba47744f34
+// source-sha256: 09c829f0d0496a44
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -12651,7 +12651,7 @@ const Audio_ = (() => {
       const g = new Tone.Gain(0).connect(nvBusOf('amb') || seBus);
       nodes.push(g);
       const NV_AMB_TRIM_DB = {
-        corridor: 3
+        corridor: 5
       };
       const gTop = Math.pow(10, (NV_AMB_TRIM_DB[kind] || 0) / 20);
       const NV_AMB_LAYERS = {
@@ -48604,7 +48604,9 @@ const RhythmResultMoreHint = ({
     "data-rhythm-result-more": "inline",
     "aria-hidden": "true",
     className: "pointer-events-none hidden w-[4.5rem] shrink-0 items-center justify-center self-stretch rounded-xl border border-white/15 bg-slate-900 px-1 text-center text-[10px] font-black leading-tight text-slate-200 landscape:flex"
-  }, "▼ 下に", React.createElement("br", null), label);
+  }, "▼ 下に", String(label).split('・').map(item => React.createElement(React.Fragment, {
+    key: item
+  }, React.createElement("br", null), item)));
   return React.createElement("div", {
     "data-rhythm-result-more": true,
     "aria-hidden": "true",
@@ -54530,11 +54532,12 @@ const RhythmTapTest = ({
       className: "min-w-0 flex-1"
     }, React.createElement("b", {
       "data-rhythm-result-song-name": true,
-      className: "line-clamp-2 block text-base font-black leading-tight"
+      className: "line-clamp-2 block text-base font-black leading-tight [word-break:auto-phrase]"
     }, React.createElement(RhythmSongName, {
       song: song
     })), React.createElement("div", {
-      className: "mt-0.5 flex items-baseline gap-1.5 text-[11px]"
+      "data-rhythm-result-level-row": true,
+      className: "mt-0.5 flex flex-wrap items-baseline gap-x-1.5 text-[11px]"
     }, React.createElement("b", {
       "data-rhythm-difficulty-name": true,
       className: `font-black ${rhythmDifficultyTextColor(difficulty.id)}`
@@ -115251,7 +115254,7 @@ function RhythmMultiScreenBody({
       tabIndex: 0,
       "data-beat-rank-open": true,
       "aria-label": "ビートランク。詳しく見る",
-      className: "min-w-0 flex-1 cursor-pointer active:scale-[.98]",
+      className: "min-w-0 flex-1 cursor-pointer active:scale-[.98] [&_[role=progressbar]]:min-w-[12px]",
       onClick: () => {
         Audio_.fgSe.tap();
         setBeatRankOpen(true);
@@ -225694,7 +225697,7 @@ const ASSISTANT_LIFE_GIFT_WRAP = Object.freeze({
   flower: ['小さな', '花束'],
   letter: ['手書きの', '手紙'],
   candy: ['ひとつぶ', 'キャンディ'],
-  omamori: ['小さな', 'おまもり'],
+  omamori: ['小さな', 'お守り'],
   monplush: ['モンスターの', 'ぬいぐるみ']
 });
 const assistantLifeGiftWrapName = g => {
@@ -226826,7 +226829,7 @@ function AssistantLifeGiftSheet({
   }, "💗 ", nameOf(id), "だけに")))), React.createElement("p", {
     className: "mt-2 text-[11px] font-black text-slate-300"
   }, "どれを贈る？"), React.createElement("div", {
-    className: "mt-1 grid grid-cols-5 gap-1",
+    className: "mt-1 grid grid-cols-4 gap-1 min-[380px]:grid-cols-5",
     role: "tablist"
   }, gifts.map(x => {
     const on = x.kind === info.kind;
@@ -226858,7 +226861,9 @@ function AssistantLifeGiftSheet({
       "data-assistant-life-give-kind-name": true
     }, assistantLifeGiftWrapName(x).map((w, i) => React.createElement(React.Fragment, {
       key: i
-    }, i > 0 && React.createElement("wbr", null), w))), React.createElement("span", {
+    }, i > 0 && React.createElement("wbr", null), React.createElement("span", {
+      className: "whitespace-nowrap"
+    }, w)))), React.createElement("span", {
       className: `block whitespace-nowrap text-[10px] font-black leading-tight ${done ? 'text-slate-400' : n > 0 ? 'text-amber-200' : 'text-violet-300'}`
     }, done ? '今日は済み' : n > 0 ? `持ち ${n}` : lifeOn && x.cost != null ? `🛒${x.cost}P` : '持ち 0'), marks && React.createElement("em", {
       className: "absolute right-0.5 top-0.5 rounded-full bg-slate-950/90 px-1 text-[10px] font-black not-italic leading-[14px]"

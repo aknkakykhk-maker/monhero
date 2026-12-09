@@ -24,7 +24,7 @@ async function openRaid(s) {
 async function raidScenario(s, { maxMs = 660000 } = {}) {
   if (!(await openRaid(s))) return { ok: true, note: '開催中のレイドなし(HOME に入口が無い)' };
   const remain0 = await remainOf(s);
-  if (!(await s.tapLabel(/^バトルで 挑戦する$/, 1500))) { await s.addIssue('進めない', 'レイドに「バトルで挑戦する」が無い'); return { ok: false, note: '挑戦できない' }; }
+  if (!(await s.tapLabel(/^バトルで( 挑戦する)?$/, 1500))) { await s.addIssue('進めない', 'レイドに「バトルで挑戦する」が無い'); return { ok: false, note: '挑戦できない' }; }
   await s.inspect();
   // 編成: 勇者モンを1体(上の並び)、供モンを2体(下の並び)。アシカは最初から3枚選ばれている
   const names = (await s.listButtons()).filter((b) => !/詳細|^戻る$/.test(b.label) && /^\S+$/.test(b.label));
