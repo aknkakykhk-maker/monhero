@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: 3a45c3e51afab0c9
+// generated-sha256: c8af6a7ec550c950
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -7088,7 +7088,8 @@ const Audio_ = (() => {
   // key … 覚えておく鍵。ふつうは素のパス、場面のBGMを軽く持つときは末尾に '#light'(BGM_LIGHT_SUFFIX)
   // data … 取ってきた中身(ArrayBuffer)が手元にあれば渡す(長い曲かどうかを先に見るため、モンヒロビートが先に取る)。無ければ取りに行く
   // sceneBgm … 場面の曲として読む(BGM_LONG_SEC より長ければ丸ごと広げず、区切って鳴らす側へ回す)
-  const loadBuffer = (key, data = null, sceneBgm = false) => {
+  // rhythm … モンヒロビートの試聴として読む(メモリの少ない端末では短めの曲も区切る・rhythmLongSec)
+  const loadBuffer = (key, data = null, sceneBgm = false, rhythm = false) => {
     if (buffers.has(key)) return Promise.resolve(buffers.get(key));
     if (loadingBuffers.has(key)) return loadingBuffers.get(key);
     const ctx = getAudioCtx();
@@ -7107,7 +7108,7 @@ const Audio_ = (() => {
       const known = longSongBytes.get(url) || (sceneBgm ? bgmLongBytes.get(url) : null);
       if (known) throw longSongError(known);
       if (!data) {
-        const entry = longEntryOf(url, new Uint8Array(bytes));
+        const entry = longEntryOf(url, new Uint8Array(bytes), rhythm ? rhythmLongSec() : LONG_SONG_SEC);
         if (entry.long) throw longSongError(entry);
         if (sceneBgm && entry.sec > BGM_LONG_SEC) { rememberBgmLong(entry); throw longSongError(entry); }
       }
@@ -7263,7 +7264,7 @@ const Audio_ = (() => {
       let buffer = null, longEntry = longSongBytes.get(track.src) || null;
       // 手元に無い曲を広げる前に、使っていない曲の音を手放す(startRhythmTrack と同じ・2026-12-08 r1207-008)。曲えらびで次々に試聴しても音の記憶がふくらまない
       if (!longEntry && !buffers.has(track.src) && !loadingBuffers.has(track.src)) releaseIdleSongBuffers();
-      if (!longEntry) { try { buffer = await loadBuffer(track.src); rememberSongBuffer(track.src); } catch (e) { if (!e || !e.longEntry) throw e; longEntry = e.longEntry; } }
+      if (!longEntry) { try { buffer = await loadBuffer(track.src, null, false, true); rememberSongBuffer(track.src); } catch (e) { if (!e || !e.longEntry) throw e; longEntry = e.longEntry; } }
       if (request !== previewRequest || previewKey !== track.id || !enabled || pageHidden || bgmVolumePct <= 0) return false;
       const ctx = await ensureAudioCtxRunning(); if (!ctx) return false;
       // ensureAudioCtxRunning も待つので、そのあいだに止められていないかもう一度見る
@@ -7409,11 +7410,25 @@ const Audio_ = (() => {
     }
     return offs.length ? { offsets: Uint32Array.from(offs), end, sr, spf } : null;
   };
-  // 取ってきた中身が長い曲かを見分ける。長い曲なら中身を持っておく(いちばん新しい1曲だけ)
-  const longEntryOf = (url, bytes) => {
+  // ★メモリの少ない端末では、モンヒロビートの演奏・試聴の曲も区切って鳴らす(2026-12-10 r1210-002 テスターさんの Android 10 の Chrome で、
+  //   ビートを20分ほど遊ぶと・レイドやグランドスラムで落ちる)。丸ごと広げると 4分の曲で約90MB(48kHz・2ch)、広げる途中はもう1曲ぶん近く
+  //   ふくらむ。区切れば持つのは20秒の区切り2〜3個(十数MB)。曲の時刻(判定・譜面の進み)の式は丸ごとのときと同じ(8分を超える曲で使ってきた道)。
+  //   メモリの量はブラウザが教える navigator.deviceMemory(GB・Android の Chrome など)で見る。教えない端末(iPhone など)は今までどおり。
+  //   効果音・ジングル・場面の曲の分け方は変えない(場面の曲は BGM_LONG_SEC で全部の端末が区切っている)
+  const RHYTHM_LOWMEM_LONG_SEC = 50, RHYTHM_LOWMEM_GB = 4;
+  const lowMemoryDevice = () => {
+    try {
+      if (typeof window !== 'undefined' && window.__mhForceLowMemAudio === true) return true; // 検査で弱い端末のまねをする口
+      const gb = Number(typeof navigator !== 'undefined' && navigator.deviceMemory);
+      return Number.isFinite(gb) && gb > 0 && gb <= RHYTHM_LOWMEM_GB;
+    } catch (e) { return false; }
+  };
+  const rhythmLongSec = () => (lowMemoryDevice() ? RHYTHM_LOWMEM_LONG_SEC : LONG_SONG_SEC);
+  // 取ってきた中身が長い曲かを見分ける。長い曲なら中身を持っておく(いちばん新しい1曲だけ)。longSec … これより長ければ区切る
+  const longEntryOf = (url, bytes, longSec = LONG_SONG_SEC) => {
     let map = null; try { map = parseMp3Frames(bytes); } catch (e) { map = null; }
     const sec = map ? map.offsets.length * map.spf / map.sr : 0;
-    const long = !!(map && sec > LONG_SONG_SEC);
+    const long = !!(map && sec > longSec);
     const entry = { url, bytes, map, long, sec };
     if (long) { longSongBytes.clear(); longSongBytes.set(url, entry); }
     return entry;
@@ -7424,7 +7439,7 @@ const Audio_ = (() => {
     const hit = longSongBytes.get(url); if (hit) return hit;
     const res = await fetch(audioUrlWithKey(url), { cache: 'force-cache' });
     if (!res.ok) throw new Error(`audio fetch failed: ${res.status}`);
-    return longEntryOf(url, new Uint8Array(await res.arrayBuffer()));
+    return longEntryOf(url, new Uint8Array(await res.arrayBuffer()), rhythmLongSec());
   };
   // 2つの音の波形を突き合わせ、b[j] が a[j+L] に当たる L(サンプル・小数)を探す。L0 の前後 R だけ見る
   // 作業用の配列は使い回す(2026-11-28 r1126-100「ワルキューレの原曲がかくつく」)。演奏中も約20秒ごとにつなぎ目を合わせるので、
