@@ -166,6 +166,7 @@ const Audio_ = (() => {
     "audio/bgm-crazy-party-night-full.mp3": "88a00b2a4fa0",
     "audio/bgm-crazy-party-night.mp3": "45e7252c400e",
     "audio/bgm-crossing-field.mp3": "1e2e7cc1d3d5",
+    "audio/bgm-datte-sukidamon.mp3": "c0a0324b2fe2",
     "audio/bgm-dear-santa-short.mp3": "5cc7bd38da68",
     "audio/bgm-dear-santa.mp3": "1d5245547349",
     "audio/bgm-departure-short.mp3": "d2dcbe5c72a8",
@@ -215,6 +216,7 @@ const Audio_ = (() => {
     "audio/bgm-light-player.mp3": "c07830c2e774",
     "audio/bgm-makutsu-no-senritsu.mp3": "8db199451f0b",
     "audio/bgm-market.mp3": "a85ba65f90e7",
+    "audio/bgm-matane-no-atode.mp3": "33247da28500",
     "audio/bgm-megalovania-sans.mp3": "8317d65943b6",
     "audio/bgm-megalovania-smash.mp3": "038da79dd59e",
     "audio/bgm-menu.mp3": "a6aef603fd6a",
@@ -1561,7 +1563,8 @@ const Audio_ = (() => {
       const g = new Tone.Gain(0).connect(nvBusOf('amb') || seBus); nodes.push(g);
       // 場所ごとの基準の大きさ(dB)。環境音は背景なので効果音より小さく(-20dB より下)。大きすぎた吹雪・部屋・台所・風などを下げた(2026-11-29 社長「音量が1でもでかすぎる」)
       //   r1205-055 ステップ2: 層を録音へ替え、素材の側で大きさをそろえたので、場所ごとの上げ下げは要らなくなった(合成のときの値は git の履歴)
-      const NV_AMB_TRIM_DB = {};
+      //   corridor だけ +3dB(2026-12-09: すきま風を半分にしているので、床鳴りが窓に入らない回は下限 -42dB を割っていた)
+      const NV_AMB_TRIM_DB = { corridor: 3 };
       const gTop = Math.pow(10, (NV_AMB_TRIM_DB[kind] || 0) / 20);
       // 2026-11-28 r1126-093 追記4: 前の作りは -74〜-89dB と小さく、音の大半がスマホのスピーカーで出ない 300Hz より下だった(社長「無音になってる？」)。
       //   大きさを上げ、帯域を 400〜2000Hz 寄り(スピーカーで聞こえる高さ)へ移した。目安: 効果音の音量が初期値のとき、ボタンの音と同じくらいに聞こえる

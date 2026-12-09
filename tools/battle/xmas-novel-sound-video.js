@@ -11,6 +11,7 @@
 //   ゲームのコード・保存データには触れない(撮る間だけ、このページの中で音の出口に録音の口を足す)
 'use strict';
 const http = require('http'), path = require('path'), fs = require('fs'), os = require('os'), vm = require('vm');
+require('../repo/tone-path'); // 手元の Tone.js(ゲームと同じ版)の場所を TONE_JS に入れる。無ければ今までどおり外へ取りに行く
 const { execFileSync } = require('child_process');
 const seeds = require(path.resolve(__dirname, '..', 'boot/quiet-boot-seed'));
 const ROOT = path.resolve(__dirname, '..', '..');

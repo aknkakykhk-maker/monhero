@@ -221,3 +221,7 @@ node tools/browser/visual-compare-check.js --self     両方とも今の枝で�
 - **会話の始まりの準備**: `tools/repo/session-setup.sh` が道具の依存(`npm ci`)と `origin/main` の取得を済ませる。クラウドの環境の setup script から呼ぶ
   (登録する本文は同じファイルの先頭)。失敗しても会話は始められるよう、必ず 0 で終わる。手で打つなら `bash tools/repo/session-setup.sh`
 - **古い作業記録の片づけ**: `node tools/repo/progress-prune.js`(参照を機械で洗う・[`docs/progress/README.md`](../progress/README.md))
+- **画面で音を測る検査は、手元でも測る**(2026-12-09・#9378 が CI だけで止まった): ゲームは Tone.js を cdnjs から読むが、開発の箱は届かないので、
+  画面で鳴らして測る所(`novel/xmas-novel-se-level-check.js` の③など)が「Tone.js が読めないので飛ばす」で測らずに OK になっていた。
+  同じ版の `tone` を道具の依存に入れ、`tools/repo/tone-path.js` が場所を `TONE_JS` に入れる(`run-checks.js` と、その検査自身が読む)。
+  ゲームの版と違うときは渡さない。ゲームの Tone.js の版を上げたら `tools/package.json` の `tone` も同じ版にする
