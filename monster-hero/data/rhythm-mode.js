@@ -842,7 +842,7 @@ const rhythmNoteIsHold=note=>rhythmNoteVisualType(note)==='HOLD';
 const rhythmNoteHasBody=note=>rhythmNoteIsHold(note)||rhythmNoteIsSlide(note);
 // ===== CHAIN SLIDE(節つきの帯・2026-12-09 r1209-017・社長の決定) =====
 // 短いなぞる帯(SLIDE)に「節」が細かく並ぶ別の種類の帯(社長「短めのスライドで判定もこまめ。1本斜めにとか少し曲がりがあるとか」)。
-// 帯は金橙、節は白いひし形(色は RHYTHM_NOTE_PALETTES の NODE)。名前は「CHAIN SLIDE」(ヘルプ・ノーツ図鑑・練習の表示もこの名前)。
+// 帯は金橙、節は帯を横切る白い横線(色は RHYTHM_NOTE_PALETTES の NODE)。名前は「CHAIN SLIDE」(ヘルプ・ノーツ図鑑・練習の表示もこの名前)。
 //   ・譜面: SLIDE に nodeMs:[節の時刻(ms)…] を書くと CHAIN SLIDE になる。公開中の曲の譜面には足さない(新曲と社長が指示した曲だけ)
 //   ・形の目安: 長さ 1〜2拍(0.3〜1.0秒)・1本の斜めか少し曲がる程度。節は16分音符ごと(rhythmChainSlideNodeTimes・70ms より詰めない)
 //   ・節はその帯の「刻み」の代わり(rhythmComboTickTimes が nodeMs を返す)。刻みと同じく1節 = 1つとして点数・コンボに入る
@@ -858,8 +858,24 @@ const rhythmNodeGradeOf=ratio=>{const r=Number(ratio);if(!Number.isFinite(r))ret
 const rhythmNodeGradePush=(note,grade)=>{if(!note)return;if(!Array.isArray(note._rhythmNodeGrades))note._rhythmNodeGrades=[];note._rhythmNodeGrades.push(grade);};
 // デバッグの試し: globalThis.MH_NODE_BAND_PROTO=true のとき、演奏を始めるとき 1秒以下の地上のなぞる帯を CHAIN SLIDE として扱う(節は16分音符ごと)。
 // 見本の止め絵・動画と手元の試しのためだけ。保存はしない・画面の設定にも出さない(通常のプレイには現れない)
-const RHYTHM_NODE_BAND_PROTO=Object.freeze({on:()=>typeof globalThis!=='undefined'&&globalThis.MH_NODE_BAND_PROTO===true,
+const RHYTHM_NODE_BAND_PROTO=Object.freeze({on:()=>typeof globalThis!=='undefined'&&(globalThis.MH_NODE_BAND_PROTO===true||globalThis.MH_NODE_BAND_PROTO==='steep'),
+  // 'steep' … 急な角度の見本: CHAIN SLIDE にした帯を、その難易度の横の速さの上限の9割の斜めに引き直す(始まりの時刻・長さ・太さは同じ)
+  steep:()=>typeof globalThis!=='undefined'&&globalThis.MH_NODE_BAND_PROTO==='steep',
   wants:note=>!!note&&note.type==='SLIDE'&&!rhythmSlideHasSky(note)&&Number(note.endTimeMs)-Number(note.timeMs)<=RHYTHM_CHAIN_SLIDE_PROTO_MAX_MS});
+// 急な角度の見本(デバッグの試し 'steep')。帯を1本の斜めに引き直す。始まりのレーンは元のまま。動く向きは元の帯と同じ
+// (まっすぐな帯は外側へ。並んだ2本が交差しないように)。幅 lo〜hi(その譜面のなぞる帯が使うレーンの範囲)からはみ出さない分だけ動かす
+const rhythmChainSlideProtoSteep=(note,speed,lo,hi)=>{
+  const pts=Array.isArray(note?.slidePoints)?note.slidePoints:[];if(pts.length<2)return note;
+  const t0=Number(note.timeMs),t1=Number(note.endTimeMs),dur=(t1-t0)/1000;if(!(dur>0))return note;
+  const a=Number(pts[0].lane),b=Number(pts[pts.length-1].lane),mid=(lo+hi)/2;
+  let dir=b>a?1:b<a?-1:(a<mid?-1:1);
+  const room=d=>d>0?hi-a:a-lo;
+  if(room(dir)<1)dir=-dir;
+  const span=Math.max(0,Math.min(room(dir),Math.round(speed*.9*dur*2)/2));if(!(span>0))return note;
+  const w=pts[0].subLaneWidth,end=a+dir*span;
+  const slidePoints=Object.freeze([Object.freeze({timeMs:t0,lane:a,subLaneWidth:w}),Object.freeze({timeMs:t1,lane:end,subLaneWidth:w})]);
+  return Object.freeze({...note,lane:a,endLane:end,slidePoints});
+};
 // 節の時刻(演奏中なら刻み _rhythmComboTicks、それ以外は譜面の nodeMs)。ノーツごとに1回だけ並べて覚える
 const RHYTHM_NODE_TIMES_CACHE=new WeakMap();
 const rhythmNodeBandTimes=note=>{
@@ -873,6 +889,14 @@ const rhythmNodeBandTimes=note=>{
 // CHAIN SLIDE の節の置き方の目安(譜面を作るとき・デバッグの試し): 16分音符ごと。70ms より詰まる速い曲は1段粗く(倍)。
 // 帯の始まり・終わりの前後(RHYTHM_COMBO_TICK_EDGE_MS)には置かない。拍の表が無い曲は 125ms ごと
 const RHYTHM_CHAIN_SLIDE_NODE_MIN_MS=70;
+// CHAIN SLIDE は普通のスライドより急な角度を出してよい(社長「普通のスライドより急角度が出るように」)。横の速さの上限(レーン/秒)。
+//   普通のスライド(譜面を作る道具の sweep): HARD 6・EXPERT 8・MASTER 10。指の動きの目安: 快適 10・限界 18(tools/mode/rhythm-hand-model.js)。
+//   CHAIN SLIDE は短い(1秒以下)ので、限界の9割までを許す。検査 tools/mode/rhythm-node-band-check.js が譜面の CHAIN SLIDE を見張る
+const RHYTHM_CHAIN_SLIDE_MAX_LANE_SPEED=Object.freeze({EASY:6,NORMAL:8,HARD:10,EXPERT:13,MASTER:16,HELL:16});
+// 急な帯で指が少し遅れて付いてくるのを許す時間(空中のスライドの RHYTHM_SKY_SLIDE_FINGER_LAG_MS と同じ考え)
+const RHYTHM_CHAIN_SLIDE_FINGER_LAG_MS=90;
+// 節の線を、判定ラインを過ぎてから残す時間(1コマ分)。これが無いと線は判定ラインに届いたコマで消え、重なった瞬間が画面に映らない
+const RHYTHM_CHAIN_SLIDE_NODE_AFTER_MS=16;
 const RHYTHM_CHAIN_SLIDE_PROTO_MAX_MS=1000;
 const rhythmChainSlideNodeTimes=(note,grid)=>{
   const start=Number(note?.timeMs),end=Number(note?.endTimeMs);
@@ -4455,7 +4479,9 @@ const RHYTHM_GESTURE_RUNTIME=(()=>{
     // 空中の段のあるスライド(HELL)は、帯が速く横へ走る所で指が少し遅れて付いてくるのを許す(2026-10-16 社長「ヘルで上下クロスのときに、交わったタイミングで一瞬判定消える」)。
     //   帯が RHYTHM_SKY_SLIDE_FINGER_LAG_MS 前にいた所も帯の上と見る。Grievous Lady HELL の 67.67〜67.95秒は帯が 0.3秒で4.5レーン走って空中の帯と交わり、
     //   重い端末(CPU 4倍遅い条件のボット)では指が追いつかず外れが続いて切れていた。空中の段の無い曲(既存の全曲)は今までどおり
-    const lagged=rhythmSlideHasSky(session.note)?rhythmSlideExpectedLane(session.note,chartNow-RHYTHM_SKY_SLIDE_FINGER_LAG_MS):null;
+    // CHAIN SLIDE(r1209-017)は普通のスライドより急な角度があるので、同じく帯が少し前にいた所も帯の上と見る(RHYTHM_CHAIN_SLIDE_FINGER_LAG_MS)
+    const lagged=rhythmSlideHasSky(session.note)?rhythmSlideExpectedLane(session.note,chartNow-RHYTHM_SKY_SLIDE_FINGER_LAG_MS)
+      :rhythmNoteIsNodeBand(session.note)?rhythmSlideExpectedLane(session.note,chartNow-RHYTHM_CHAIN_SLIDE_FINGER_LAG_MS):null;
     const off=actual=>actual===null||(Math.abs(actual-target)>tolerance&&(lagged===null||Math.abs(actual-lagged)>tolerance));
     // 空中の段(試作・2026-10-10 社長「空中スライドのとき長押ししてたら、位置を合わせなくても勝手に判定オッケーになってない?」):
     // 判定ラインより上を押さえた指は、見えている帯と同じ「判定ラインの幅で測った位置」(atFinger)だけで見る。
@@ -4464,7 +4490,7 @@ const RHYTHM_GESTURE_RUNTIME=(()=>{
     const skyFinger=typeof RHYTHM_SKY_INPUT!=='undefined'&&RHYTHM_SKY_INPUT.active&&areaBox&&((Number(pos.clientY)-areaBox.top)/areaBox.height)<RHYTHM_JUDGMENT_LINE_Y.ratio;
     // 節つきの帯(r1209-017): 指が帯の中心からどれだけ離れているか(許し幅に対する割合・0=中心)。節を通る瞬間の判定の段階に使う
     if(rhythmNoteIsNodeBand(session.note)){
-      const d=v=>v===null||!Number.isFinite(v)?Infinity:Math.abs(v-target)/Math.max(.01,tolerance);
+      const d=v=>v===null||!Number.isFinite(v)?Infinity:Math.min(Math.abs(v-target),lagged===null?Infinity:Math.abs(v-lagged))/Math.max(.01,tolerance);
       session.nodeRatio=Math.min(d(atLine),d(atFinger));
     }
     return skyFinger?off(atFinger):off(atLine)&&off(atFinger);
@@ -99239,7 +99265,8 @@ const rhythmSlideCheckpointLines=(note,chartNowMs,travel,rect,noteHalfHeight=Num
   }
   for(let index=0;index<times.length;index++){
     const at=Number(times[index]);
-    if(!Number.isFinite(at)||at<=now)continue;
+    // CHAIN SLIDE の節(timesOverride)は、判定ラインに重なったコマが見えるよう、過ぎてから RHYTHM_CHAIN_SLIDE_NODE_AFTER_MS だけ残す
+    if(!Number.isFinite(at)||at<=now-(timesOverride?RHYTHM_CHAIN_SLIDE_NODE_AFTER_MS:0))continue;
     const progress=1-(rhythmScrollPos(at,note.scrollGroup)-rhythmScrollPos(travel.visualTime,note.scrollGroup))/Number(travel.travelMs);
     const y=Number(travel.spawnY)+rhythmProjectTravelProgress(progress)*Number(travel.travelPx)+noteHalfHeight;
     // 時刻順に並んだ列なら、画面の上の外(-rect.height より上)へ出たら、その先の線も全部外なので打ち切る(結果は同じ。持ち上げはこの判定のあとで引く)
@@ -99250,7 +99277,7 @@ const rhythmSlideCheckpointLines=(note,chartNowMs,travel,rect,noteHalfHeight=Num
     const half=rect.width*span.width*RHYTHM_BODY_WIDTH_RATIO/2;
     // 持ち上げは上端より上も1次の式で延ばす(rhythmSkyLiftRatio)。上端で切った yRatio を渡すと GPU の帯と食い違う
     const lift=rhythmSlideHasSky(note)?rhythmSkyLiftPx(rect,Math.min(1,y/rect.height))*rhythmSlideSkyAt(note,at):0;
-    lines.push({x1:rect.width*span.center-half,x2:rect.width*span.center+half,y:y-lift});
+    lines.push(timesOverride?{x1:rect.width*span.center-half,x2:rect.width*span.center+half,y:y-lift,t:at}:{x1:rect.width*span.center-half,x2:rect.width*span.center+half,y:y-lift});
   }
   return lines;
 };
@@ -100814,7 +100841,7 @@ const rhythmCreateGL2D=canvas=>{
 //   hi … いちばん明るい色(粒の上・矢印の芯) / mid … その種類の色 / lo … 暗い側 / rgb … 光(rgba)に使う
 // ★横フリックは左右で色を分ける(左=オレンジ・右=黄緑)。以前は粒が緑のまま矢印だけ左緑・右ピンクで、統一感がなかった
 // NODE … CHAIN SLIDE(節つきの帯・2026-12-09 r1209-017)。社長「オレンジがかった金」(初めの案C 藍の縞は「普通のスライドと違うように見えない」でやめた)。
-//   帯・頭の板・終わりの横棒が金橙。節の印(白いひし形)は描き手が重ねる。色はモンスターノーツの金と近いので、形(短い帯に細かい節)で見分ける
+//   帯・頭の板・終わりの横棒が金橙。節の印(白い横線)は描き手が重ねる。色はモンスターノーツの金と近いので、形(短い帯に細かい節)で見分ける
 // ノーツの色の組(2026-11-07 社長「4つとも入れる」・本オープンの目玉 B5)。演奏の設定 notePalette で選ぶ。既定は STANDARD(これまでの色)。
 //   種類ごとの色分け(TAP=水色・HOLD=緑…)の決まりは変えず、同じ種類の中で色味だけを替える。判定・スコアは変わらない。
 //   noGlow … 粒のまわりの光を出さない(「見分けやすい」。色の見え方に左右されにくい組み合わせ)
@@ -102187,15 +102214,15 @@ const rhythmBuildCanvasRenderer=()=>{
     ctx.globalAlpha=1;
   };
   // ── CHAIN SLIDE(r1209-017)の節の印。線は rhythmNoteCanvasGeometry が節の時刻から投影した横線(nodeLines) ──
-  // 節は帯の幅の白い横線と、まん中の白いひし形(紺の縁)。落とした帯(failed)では描かない。押さえている光の上に描く
+  // 節は帯を横切る白い横線(社長「ひし形より普通に横線のほうが良さそう」)。金橙の帯の上で沈まないよう、下に暗い縁の線を敷く。
+  // 線の太さのまん中が、その節の時刻に判定ラインと重なる(ノーツの板の中心と同じ投影)。落とした帯(failed)では描かない。押さえている光の上に描く
   const drawNodeMarks=(geo,opts)=>{
     const nodes=geo.nodeLines;
     if(opts.failed||!nodes||!nodes.length)return;
     ctx.globalAlpha=opts.alpha;ctx.lineCap='round';
-    for(const line of nodes){const [x1,x2]=sizeX(line.x1,line.x2),w=x2-x1;if(!(w>2))continue;const cx=(x1+x2)/2,r=Math.max(5,Math.min(14,w*.2));
-      ctx.strokeStyle='rgba(255,255,255,.95)';ctx.lineWidth=Math.max(2,r*.28);ctx.beginPath();ctx.moveTo(x1-3,line.y);ctx.lineTo(x2+3,line.y);ctx.stroke();
-      ctx.beginPath();ctx.moveTo(cx,line.y-r);ctx.lineTo(cx+r,line.y);ctx.lineTo(cx,line.y+r);ctx.lineTo(cx-r,line.y);ctx.closePath();
-      ctx.fillStyle='#ffffff';ctx.fill();ctx.lineWidth=Math.max(2,r*.3);ctx.strokeStyle='rgba(11,16,32,.9)';ctx.stroke();}
+    for(const line of nodes){const [x1,x2]=sizeX(line.x1,line.x2),w=x2-x1;if(!(w>2))continue;const lw=Math.max(2.5,Math.min(6,w*.07)),ext=Math.max(2,lw*.8);
+      ctx.strokeStyle='rgba(11,16,32,.75)';ctx.lineWidth=lw+2.5;ctx.beginPath();ctx.moveTo(x1-ext,line.y);ctx.lineTo(x2+ext,line.y);ctx.stroke();
+      ctx.strokeStyle='#ffffff';ctx.lineWidth=lw;ctx.beginPath();ctx.moveTo(x1-ext,line.y);ctx.lineTo(x2+ext,line.y);ctx.stroke();}
     ctx.lineCap='butt';ctx.globalAlpha=1;
   };
   // ── スライドの帯を GPU で描く(作り替え B の S1)。drawSlide と同じ順・同じ色・同じ太さで、形だけ GPU が作る ──
@@ -103149,7 +103176,7 @@ const rhythmBuildCanvasRenderer=()=>{
       // 空中の段(試作): 手の色(左=水色・右=ピンク)。譜面のスライドに hand:'L'|'R' を書いたときだけ
       // 空中の段(試作): 高さのあるスライドは「空中の見せ方」で描く(社長: 左右は位置で分かるので色で分けない・地上のスライドは今の色のまま・空中は見せ方で分ける)
       if(rhythmSlideHasSky(note)){const th=rhythmSkyTheme();o.skySlideRgb=th.rgb;o.skySlideCore=th.core;o.skyHand=rhythmSkyHandOf(note);}
-      // CHAIN SLIDE(r1209-017): 帯は金橙。紫の区切りの線は描かず、節の印(白いひし形)を重ねる(drawNodeMarks)
+      // CHAIN SLIDE(r1209-017): 帯は金橙。紫の区切りの線は描かず、節の印(白い横線)を重ねる(drawNodeMarks)
       else if(rhythmNoteIsNodeBand(note)){o.nodeBand=true;o.slideRgb=RHYTHM_NOTE_COLORS.NODE.rgb;}
       // 空中スライドの印の追従(試作・2026-10-10 社長「空中は…こいつが勝手に動いてる」):
       // 印は「指を置く目標」。指が帯に乗っている間だけ光らせ、外れている間は薄く欠けた見た目にする。
@@ -103180,8 +103207,6 @@ const rhythmBuildCanvasRenderer=()=>{
         else if(geo.slideGpu)drawSlideGpu(note,geo,o);
         drawEndBar(note,geo,o);
         if(holdTrace&&o.pressed&&!o.failed&&!o.slideOff)this.drawHoldTrace(note,geo,o);
-        // 節の印は押さえている光の上に描く(光で白く飛ばない)
-        if(o.nodeBand)drawNodeMarks(geo,o);
       }
       const headOpts=o.pop===null?{...o}:{...o,alpha:o.alpha*.95*(1-easeOut(o.pop)),brightness:1};
       if(trackDim<1){headOpts.alpha=o.alpha*trackDim;headOpts.brightness=(Number(headOpts.brightness)||1)*.6;}
@@ -103199,6 +103224,8 @@ const rhythmBuildCanvasRenderer=()=>{
         // 絵は地上と同じ焼いた絵(sideChevronSprite・arrowSprite)を貼るだけなので、2D でも GPU(webgl の描き口)でも同じに出る
         if(note.type==='FLICK'||note._rhythmOriginalType==='FLICK')drawSkyFlickMark(note,geo.head,o);
       }else if(skyPlate||!(geo.skyShadow&&!isSlide&&o.pop===null))drawHead(note,geo,headOpts);
+      // CHAIN SLIDE の節の印は、押さえている光と頭の板の上に描く(押さえている間、頭の板は判定ラインに留まるので、下に描くと重なった瞬間が隠れる)
+      if(o.nodeBand&&o.pop===null)drawNodeMarks(geo,o);
       // ききノーツ(r1119-141): 頭にききのリボンをぴょこんと付ける。必殺ノーツは上にピンクの剣を置き(リボンは右上へ)、叩いたら消える。顔と同じく最後にまとめて貼る
       if(note._mhCharge&&geo.head&&!o.failed&&o.pop===null&&rhythmNoteVisualType(note)==='TAP'){
         const fin=note._mhCharge===2,nh=HEAD_H*HEAD_THICK*(o.depthScale||1)*sizeScale*(fin?1.9:1),nw=geo.head.w*sizeScale*(fin&&(Number(note.subLaneWidth)||2)<=4?2.6:1),a=Math.min(1,o.alpha);

@@ -39,6 +39,17 @@ check('節の目安は16分音符ごと(BPM150 で 100ms)', JSON.stringify(c150)
 const c200 = CH({ timeMs: 1000, endTimeMs: 1800 }, { beatMs: 260, zeroMs: 0 });
 check('70ms より詰まる速い曲は1段粗く(BPM230 の16分 65ms → 130ms)', c200.every((t, i) => !i || t - c200[i - 1] >= 70) && c200.length === 5, JSON.stringify(c200));
 
+// ===== 急な角度(社長「普通のスライドより急角度が出るように」) =====
+const speedLine = constLine(data, 'RHYTHM_CHAIN_SLIDE_MAX_LANE_SPEED');
+const CHAIN_SPEED = new Function(`${speedLine}\nreturn RHYTHM_CHAIN_SLIDE_MAX_LANE_SPEED;`)();
+const gen = fs.readFileSync(path.join(ROOT, 'tools/mode/rhythm-chart-v3-generate.js'), 'utf8');
+const sweepSpeeds = [...gen.matchAll(/sweep:Object\.freeze\(\{[^}]*maxLaneSpeed:(\d+)/g)].map(m => Number(m[1]));
+const hand = require(path.join(ROOT, 'tools/mode/rhythm-hand-model.js'));
+const limit = (hand.HAND_MODEL || hand).laneSpeedLimit;
+check('CHAIN SLIDE の横の速さの上限は普通のスライドより大きく、指の限界の9割まで', sweepSpeeds.length >= 3 && CHAIN_SPEED.HARD > sweepSpeeds[0] && CHAIN_SPEED.EXPERT > sweepSpeeds[1] && CHAIN_SPEED.MASTER > sweepSpeeds[2] && CHAIN_SPEED.HELL > Math.max(...sweepSpeeds) && Math.max(...Object.values(CHAIN_SPEED)) <= limit * .9,
+  `普通 ${sweepSpeeds.join('/')}・CHAIN ${CHAIN_SPEED.HARD}/${CHAIN_SPEED.EXPERT}/${CHAIN_SPEED.MASTER}・限界 ${limit}`);
+check('急な帯は指が少し遅れても帯の上と見る(空中のスライドと同じ考え)', /rhythmNoteIsNodeBand\(session\.note\)\?rhythmSlideExpectedLane\(session\.note,chartNow-RHYTHM_CHAIN_SLIDE_FINGER_LAG_MS\)/.test(data));
+
 // ===== 節の段階 =====
 const gradeSrc = constLine(data, 'RHYTHM_NODE_GRADE_RATIOS') + '\n' + constLine(data, 'rhythmNodeGradeOf');
 const G = new Function(`${gradeSrc}\nreturn rhythmNodeGradeOf;`)();
@@ -53,7 +64,7 @@ const nodeCount = (palettes.match(/\bNODE: Object\.freeze\(\{[^}]*label:'金橙'
 check('ノーツの色の4組すべてに NODE(金橙)がある', nodeCount === 4, `${nodeCount}組`);
 check('頭の板・終わりの横棒が NODE の色', /if\(rhythmNoteIsNodeBand\(note\)\)return HEADS\.NODE;/.test(data) && /rhythmNoteIsNodeBand\(note\)\?RHYTHM_NOTE_COLORS\.NODE/.test(data) && /rhythmNoteIsNodeBand\(note\)\?'NODE'/.test(data));
 check('帯は NODE の色で塗り、紫の区切りの線は描かない', /o\.nodeBand=true;o\.slideRgb=RHYTHM_NOTE_COLORS\.NODE\.rgb;/.test(data) && /opts\.skySlideRgb\|\|opts\.nodeBand\?null:geo\.checkpoints/.test(data) && /!opts\.skySlideRgb&&!opts\.nodeBand&&band\.hasLines/.test(data));
-check('節の印を重ねる(帯を GPU で描くときも)', /if\(o\.nodeBand\)drawNodeMarks\(geo,o\);/.test(data) && /out\.nodeLines=rhythmSlideCheckpointLines\(/.test(data));
+check('節の印を重ねる(帯を GPU で描くときも)', /if\(o\.nodeBand&&o\.pop===null\)drawNodeMarks\(geo,o\);/.test(data) && /out\.nodeLines=rhythmSlideCheckpointLines\(/.test(data));
 
 // ===== 音・点数 =====
 check('節の音はタップ音のセットの end(playClear)を段階で鳴らす', /RHYTHM_NOTE_SE_RUNTIME\.playClear\(g\)/.test(play));
@@ -63,7 +74,7 @@ check('MARVELOUS より下の節は点を少し減らす(ノーツの点の割�
 // ===== 公開中の曲・保存 =====
 const charted = (data.match(/nodeMs:\s*\[\s*\d/g) || []).length;
 check('公開中の曲の譜面に節を足していない(rhythm-mode.js に nodeMs: の譜面が無い)', charted === 0, `${charted}か所`);
-check('デバッグの試しは保存しない(globalThis だけ)', /const RHYTHM_NODE_BAND_PROTO=Object\.freeze\(\{on:\(\)=>typeof globalThis!=='undefined'&&globalThis\.MH_NODE_BAND_PROTO===true,/.test(data) && !/mh_node_band/.test(data + play));
+check('デバッグの試しは保存しない(globalThis だけ)', /const RHYTHM_NODE_BAND_PROTO=Object\.freeze\(\{on:\(\)=>typeof globalThis!=='undefined'&&\(globalThis\.MH_NODE_BAND_PROTO===true\|\|globalThis\.MH_NODE_BAND_PROTO==='steep'\),/.test(data) && !/mh_node_band/.test(data + play));
 
 console.log(failed ? `\n${failed}件NG` : '\nすべてOK');
 process.exit(failed ? 1 : 0);

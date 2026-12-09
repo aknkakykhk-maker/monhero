@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 82904b696602f0c8
+// source-sha256: 6cf402c8f84a7cfc
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -50702,7 +50702,11 @@ const RhythmTapTest = ({
     const tickGrid = tickRules ? rhythmSongBeatGrid(song.songId) : null;
     const protoOn = RHYTHM_NODE_BAND_PROTO.on(),
       protoChain = note => protoOn && RHYTHM_NODE_BAND_PROTO.wants(note);
-    return chart.notes.map((note, index) => ({
+    const steepCap = RHYTHM_NODE_BAND_PROTO.steep() ? RHYTHM_CHAIN_SLIDE_MAX_LANE_SPEED[difficulty.id] || 10 : 0,
+      slideLanes = chart.notes.filter(n => n.type === 'SLIDE').flatMap(n => (n.slidePoints || []).map(p => Number(p.lane))).filter(Number.isFinite),
+      laneLo = slideLanes.length ? Math.min(...slideLanes) : 0,
+      laneHi = slideLanes.length ? Math.max(...slideLanes) : RHYTHM_LANE_COUNT - 1;
+    return chart.notes.map(note => steepCap && protoChain(note) ? rhythmChainSlideProtoSteep(note, steepCap, laneLo, laneHi) : note).map((note, index) => ({
       ...note,
       index,
       done: false,
