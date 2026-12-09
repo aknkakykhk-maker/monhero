@@ -196,6 +196,11 @@ body:has(.mh-home-v2){background:linear-gradient(to top,#0b1f1a calc(env(safe-ar
 .mh-home-v2 .mh-home-dock-bottom .mh-home-dock-txt{height:auto}
 .mh-home-v2 .mh-home-dock-bottom .mh-home-dock-name{font-size:11px;line-height:1.2}
 @media(max-width:350px){.mh-home-v2 .mh-home-dock-top .mh-home-dock-name,.mh-home-v2 .mh-home-dock-top .mh-home-success .nm{font-size:10.5px;letter-spacing:-.06em}}
+/* 2026-12-09 r1209-007(点検): 幅360(Android に多い幅)・320 の縦で、遊ぶ4つの札の「モンヒロサクセス」「MFバトルカード」が札より広く、両端の字が切れていた。
+   幅389まではドックの左右の余白と札の間を詰めて札を広げ、それでも入らない幅350以下は字を少しだけ横に詰めて(長体)見せる(字の大きさ 10.5px は変えない) */
+@media(orientation:portrait) and (max-width:389px){.mh-home-v2 .mh-home-dock{padding-left:4px;padding-right:4px}.mh-home-v2 .mh-home-dock-top{gap:4px}
+  .mh-home-v2 .mh-home-dock-top .mh-home-dock-name,.mh-home-v2 .mh-home-dock-top .mh-home-success .nm{font-size:11px;letter-spacing:-.06em}}
+@media(orientation:portrait) and (max-width:350px){.mh-home-v2 .mh-home-dock-top .mh-home-dock-name,.mh-home-v2 .mh-home-dock-top .mh-home-success .nm{font-size:10.5px;transform:scaleX(.86)}}
 @media(orientation:landscape) and (max-height:600px){
   .mh-home-v2 .mh-home-band{position:absolute;left:8px;top:58px;width:min(37%,330px);margin:0}
   .mh-home-v2 .mh-home-band-view{width:100%;height:56px}
