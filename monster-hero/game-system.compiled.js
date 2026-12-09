@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 23fc19346fbe9bd4
+// source-sha256: cdd6e341158852f5
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -17771,7 +17771,7 @@ const RELEASE_FLAGS = {
   monsucBeta3: true,
   monsucMoveAttack: true,
   monsucPlayMerge: true,
-  monsucLineageEvents: false,
+  monsucLineageEvents: true,
   cardAssistantTalk: true,
   missionDailyLine: true,
   cardGrowStyle: true,

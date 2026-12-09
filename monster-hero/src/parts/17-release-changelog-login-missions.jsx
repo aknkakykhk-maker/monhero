@@ -232,7 +232,7 @@ const RELEASE_FLAGS = { speciesChallenge: SPECIES_CHALLENGE_PUBLIC_RELEASE, tact
   monsucPlayMerge: true, // 2026-12-09 社長「この形で作る」→ 公開(r1209-001 ②・ミハリの確認のあと)
   // モンサクの編成の子のお話(その1〜その3)を、その子の血統ごとのお話と効果にする(r1209-001 ①・社長「これで作る」)。
   //   偽のあいだは今までの共通のお話。デバッグ設定の入口から開いたときは偽でも試せる(56-monhero-success-store.jsx の linEv)
-  monsucLineageEvents: false,
+  monsucLineageEvents: true, // 2026-12-09 社長「これで作る」→ 公開(r1209-001 ①・ミハリの確認のあと)
   // MFバトルカードの助手のおしゃべり(AI)(2026-10-25 社長が3つとも選んだ)。中継役 card-assistant-talk を窓口が出して、社長が「公開」と言ったら真にする。
   //   偽のあいだは、デバッグ端末だけが呼べる(83-card-battle-talk-ai.jsx の cardTalkOpen)。オプションの入/切もデバッグ端末だけに出る
   cardAssistantTalk: true, // 2026-10-26 社長「公開する」
