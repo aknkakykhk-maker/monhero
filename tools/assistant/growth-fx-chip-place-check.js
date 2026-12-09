@@ -11,9 +11,10 @@ const { quietBootSeed, updateNoticeSeed, oneTimeNoticeSeed } = require(path.reso
 const { MIME, STORY_IDS, seed, toHome, waitFaces, finishTalk } = require(path.resolve(__dirname, 'life-browser-shared'));
 let failed = 0;
 const check = (name, ok, detail = '') => { console.log(`${ok ? 'OK' : 'NG'}: ${name}${detail ? ` — ${detail}` : ''}`); if (!ok) failed++; };
-const chipHits = (page) => page.evaluate(() => {
-  const chips = [...document.querySelectorAll('.mh-gfx-chip')].filter(c => c.getClientRects().length);
-  if (!chips.length) return { n: 0, hits: [] };
+const chipMeasure = () => {
+  // 消える途中の札(.out・上へ12px動きながら薄くなる)は測らない。重い機械で待ちが延びると、消える動きの途中を「画面の外」と数えていた(2026-12-09 夜の全検査)
+  const chips = [...document.querySelectorAll('.mh-gfx-chip')].filter(c => c.getClientRects().length && !c.classList.contains('out'));
+  if (!chips.length) return { n: 0, hits: [], outside: [] };
   const hits = [];
   for (const c of chips) {
     const r = c.getBoundingClientRect();
@@ -43,7 +44,10 @@ const chipHits = (page) => page.evaluate(() => {
   // 札が画面の中に収まっているか(🔄横で、回した画面の外に置いていた。2026-11-08 ナカヨシ8)
   const outside = chips.map(c => c.getBoundingClientRect()).filter(q => q.left < -1 || q.top < -1 || q.right > innerWidth + 1 || q.bottom > innerHeight + 1).map(q => `${Math.round(q.left)},${Math.round(q.top)} ${Math.round(q.width)}x${Math.round(q.height)}`);
   return { outside, dbg, n: chips.length, hits: [...new Set(hits)], top: document.querySelector('[data-growth-fx-chips]') && document.querySelector('[data-growth-fx-chips]').dataset.growthFxChipsTop };
-});
+};
+// 出して1.6秒で、ページの中でそのまま測る。札は GROWTH_FX_SMALL_MS(1.9秒)で消え始めるので、1.5秒の置き直しのあと・消える前に測る
+// (前は「約3秒で消える」つもりで外から2.2秒待っており、消える途中の札や消えたあとを測って揺れていた。2026-12-09 夜の全検査)
+const fireAndMeasure = (page) => page.evaluate(async (src) => { growthFxAssistantBond('mua', 100, 160); growthFxAssistantBond('kiki', 40, 50); growthFxAssistantBond('dra', 20, 30); await new Promise(r => setTimeout(r, 1600)); return (0, eval)(`(${src})`)(); }, chipMeasure.toString());
 (async () => {
   let chromium;
   try { ({ chromium } = require('playwright')); } catch { console.log('SKIP: playwright が入っていないので確認できません'); process.exit(0); }
@@ -55,7 +59,6 @@ const chipHits = (page) => page.evaluate(() => {
   await new Promise(r => server.listen(PORT, r));
   const browser = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium' });
   const errors = [];
-  const fire = async (page) => { await page.evaluate(() => { growthFxAssistantBond('mua', 100, 160); growthFxAssistantBond('kiki', 40, 50); growthFxAssistantBond('dra', 20, 30); }); await page.waitForTimeout(2200); }; // 置き直し(0.5・1.5秒と中身が増えたとき)が済むまで(知らせは約3秒で消える)
   try {
     await eachPage([[390, 844, '縦', 0], [844, 390, '横', 0]]
     // 【🔄横(390×844 を回す)は対象外】2026-12-07 社長の決め(台帳 r1206-028 追記3「🔄横は対象外」)。縦・横の見張りはそのまま
@@ -68,7 +71,7 @@ const chipHits = (page) => page.evaluate(() => {
       await page.route(/supabase|functions\/v1/, r => r.fulfill({ status: 200, contentType: 'application/json', body: '[]' }));
       await page.goto(`${process.env.LIFE_BASE ? process.env.LIFE_BASE.replace(/\/?$/, '/') : `http://localhost:${PORT}/`}monster-hero/index.html`, { waitUntil: 'domcontentloaded' });
       await toHome(page); await waitFaces(page); await finishTalk(page); await page.waitForTimeout(800);
-      const look = async (name) => { await fire(page); const r = await chipHits(page); if (process.env.GFX_SHOTS) await page.screenshot({ path: `/tmp/claude-0/-home-user-monhero/2d6f1228-c857-5cd7-ba03-cd8c99e6fe60/scratchpad/gfx-${w}-${name.replace(/[^a-z]/gi, '') || 'x'}.png` }); check(`${tag} ${name}: 仲良し度の知らせが押せるもの・字に重ならない`, r.n > 0 && r.hits.length === 0, `${r.n}枚 ${r.top || ''} ${r.hits.join(' / ')} ${process.env.GFX_DEBUG ? JSON.stringify(r.dbg) : ''}`); check(`${tag} ${name}: 仲良し度の知らせが画面の中に出る`, r.n > 0 && r.outside.length === 0, r.outside.join(' / ')); };
+      const look = async (name) => { const r = await fireAndMeasure(page); if (process.env.GFX_SHOTS) await page.screenshot({ path: `/tmp/claude-0/-home-user-monhero/2d6f1228-c857-5cd7-ba03-cd8c99e6fe60/scratchpad/gfx-${w}-${name.replace(/[^a-z]/gi, '') || 'x'}.png` }); check(`${tag} ${name}: 仲良し度の知らせが押せるもの・字に重ならない`, r.n > 0 && r.hits.length === 0, `${r.n}枚 ${r.top || ''} ${r.hits.join(' / ')} ${process.env.GFX_DEBUG ? JSON.stringify(r.dbg) : ''}`); check(`${tag} ${name}: 仲良し度の知らせが画面の中に出る`, r.n > 0 && r.outside.length === 0, r.outside.join(' / ')); };
       if (!rot) await look('HOME');
       await page.locator('[data-home-assistant-life]').click({ timeout: 20000 });
       await page.locator('[data-assistant-life-intro]').waitFor({ state: 'detached', timeout: 6000 }).catch(() => {});

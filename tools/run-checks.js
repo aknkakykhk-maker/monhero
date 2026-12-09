@@ -41,6 +41,7 @@
 // ・playwright が入っていない環境では、それを要る検査を SKIP として数える(NG にはしない)。react・canvas も同じ。
 // ・既存の GitHub Actions は触らない。CI に何を足すかは、この結果(所要時間)を見て別途決める。
 const fs = require('fs');
+require('./repo/tone-path'); // 手元の Tone.js(ゲームと同じ版)の場所を TONE_JS に入れる。無ければ今までどおり外へ取りに行く
 const path = require('path');
 const net = require('net');
 const { spawn, spawnSync } = require('child_process');

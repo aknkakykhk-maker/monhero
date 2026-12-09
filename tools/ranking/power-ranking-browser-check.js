@@ -139,9 +139,10 @@ async function run() {
   check('絆Lvも小さく添える', powerCards.some(t => t.includes('絆Lv.40')), powerCards[0] || '');
 
   // 種族タブ。絆Lvと同じ「すべて＋種族別」
+  // 先頭のタブの字はゲーム全体で「全て」にそろえた(図鑑・絆Lv・モンサクの順位と同じ。前は「すべて」)
   const speciesTabs = await page.evaluate(() => [...document.querySelectorAll('button')]
-    .map(b => b.textContent.trim()).filter(t => t === 'すべて' || /種$/.test(t)));
-  check('種族タブが「すべて」から並ぶ', speciesTabs[0] === 'すべて' && speciesTabs.length > 3, speciesTabs.slice(0, 6).join(' / '));
+    .map(b => b.textContent.trim()).filter(t => t === '全て' || /種$/.test(t)));
+  check('種族タブが「全て」から並ぶ', speciesTabs[0] === '全て' && speciesTabs.length > 3, speciesTabs.slice(0, 6).join(' / '));
 
   // 行の「詳細 ›」から1体ぶんの詳細が開く
   const opened = await page.evaluate(async () => {
