@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: af10cc0f7cbec8c4
+// generated-sha256: 451011b89e339cbe
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -11616,7 +11616,7 @@ const RELEASE_FLAGS = { speciesChallenge: SPECIES_CHALLENGE_PUBLIC_RELEASE, tact
   monsucMoveAttack: true, // 2026-12-07 社長「公開する」(r1207-003 追記1・ミハリ OK 済み)
   // モンサクの決まった月に遊ぶと起きる出来事を、遊びの結果と1枚にまとめる(r1209-001 ②・社長「この形で作る」)。
   //   偽のあいだは今までどおり「遊んだ!」→ 出来事 → 出来事の結果。デバッグ設定の入口から開いたときは偽でも試せる(56-monhero-success-main.jsx の msxPlayMergeOn)
-  monsucPlayMerge: true, // 2026-12-09 社長「この形で作る」→ 公開(r1209-001 ②・gate でミハリ確認不要)
+  monsucPlayMerge: true, // 2026-12-09 社長「この形で作る」→ 公開(r1209-001 ②・ミハリの確認のあと)
   // MFバトルカードの助手のおしゃべり(AI)(2026-10-25 社長が3つとも選んだ)。中継役 card-assistant-talk を窓口が出して、社長が「公開」と言ったら真にする。
   //   偽のあいだは、デバッグ端末だけが呼べる(83-card-battle-talk-ai.jsx の cardTalkOpen)。オプションの入/切もデバッグ端末だけに出る
   cardAssistantTalk: true, // 2026-10-26 社長「公開する」
@@ -122465,7 +122465,7 @@ function MsxPlay({ run, setRun, onPause, onQuit, callNameOf, bondLvOf, debug, on
     next = pushLog(next, text);
     // 決まった月に遊んだ: 「遊んだ!」の画面を出さずに出来事へ。遊ぶ前の値を持って行き、出来事の結果でまとめて動かす(r1209-001 ②)
     if (a.kind === 'play' && msxPlayMergeOn() && SUC.events && typeof SUC.events.due === 'function' && SUC.events.due(r.state, 'after')) {
-      afterAct({ ...next, out: { ...next.out, playPre: { hp0: s.hp, st0: s.stress, ama0: Math.round(Number(s.ama) || 0) } } }); return;
+      afterAct({ ...next, out: { ...next.out, playPre: { hp0: s.hp, st0: s.stress, ama0: Math.round(Number(s.ama) || 0), loy0: msxLoyalOf(s) } } }); return;
     }
     if (r.out.result && typeof MsxTrainAct === 'function') { setActAt(r.state.turn); setActFrom(s); }
     if ((r.out.ax || r.out.arrange) && typeof MsxAxCutin === 'function') { setAxCut(r.state.turn); if (!(r.out.result && typeof MsxTrainAct === 'function')) setActFrom(s); } // 声援・一撃のカットイン(トレーニングの場面の直前に1回)
@@ -123149,12 +123149,13 @@ const msxPeerCall = (from, to) => { const t = typeof ASSISTANT_PEER_CALLS !== 'u
 // 横の画面で、決まった月に遊んだ分(体力・ストレス・甘え)を1行に詰めて出す(r1209-001 ②)。縦は MsxGaugeFx の棒で出す
 function MsxPlayMergeRow({ pp, s }) {
   const sg = (n) => (n > 0 ? `+${n}` : `−${Math.abs(n)}`);
-  const hp = Math.round(s.hp - pp.hp0); const st = Math.round(s.stress - pp.st0); const am = Number.isFinite(pp.ama0) ? Math.round((Number(s.ama) || 0) - pp.ama0) : 0;
+  const hp = Math.round(s.hp - pp.hp0); const st = Math.round(s.stress - pp.st0); const am = Number.isFinite(pp.ama0) ? Math.round((Number(s.ama) || 0) - pp.ama0) : 0; const ly = Number.isFinite(pp.loy0) ? Math.round(msxLoyalOf(s) - pp.loy0) : 0;
   return (<div className="msx-pm1" data-msx-play-merge>
     <span>🎈 遊び</span>
     {hp ? <span>❤️ 体力 <b className={hp > 0 ? 'pu' : 'pn'}>{sg(hp)}</b></span> : null}
     {st ? <span>💢 ストレス <b className={st < 0 ? 'pg' : 'pn'}>{sg(st)}</b></span> : null}
     {am ? <span>🍬 甘え <b className="pu">{sg(am)}</b></span> : null}
+    {ly ? <span>🤝 忠誠 <b className={ly > 0 ? 'pu' : 'pn'}>{sg(ly)}</b></span> : null}
   </div>);
 }
 function MsxEvent({ run, setRun, v, ev, ctx, bondLv, onDone }) {
@@ -123196,7 +123197,7 @@ function MsxEvent({ run, setRun, v, ev, ctx, bondLv, onDone }) {
       return;
     }
     const r = SUC.events.pick(s, c); if (!r.out || !r.out.ok) return;
-    setRun({ ...run, s: r.state, out: { ...o, picked: { scenes: [r.out.next || (view && view.id ? `${view.id}.res` : null), r.out.scene].filter(Boolean), before: s.stats, hp0: pp ? pp.hp0 : s.hp, st0: pp ? pp.st0 : s.stress, ...gfxSnap(s), res: r.out.res, delta: r.out.delta || null, apt: r.out.delta && r.out.delta.apt ? r.out.delta.apt : null } } });
+    setRun({ ...run, s: r.state, out: { ...o, picked: { scenes: [r.out.next || (view && view.id ? `${view.id}.res` : null), r.out.scene].filter(Boolean), before: s.stats, hp0: pp ? pp.hp0 : s.hp, st0: pp ? pp.st0 : s.stress, ...gfxSnap(s), ...(pp && Number.isFinite(pp.ama0) ? { ama0: pp.ama0, ...(Number.isFinite(pp.loy0) ? { loy0: pp.loy0 } : {}) } : {}), /* 遊びの分の甘え・忠誠も、遊ぶ前から数える(ミハリ #9364) */ res: r.out.res, delta: r.out.delta || null, apt: r.out.delta && r.out.delta.apt ? r.out.delta.apt : null } } });
   };
   const ups = {}; if (picked && picked.before) MSX_STATS.forEach((k) => { const d = s.stats[k] - picked.before[k]; if (d) ups[k] = d; });
   const afterScenes = picked ? (guestLines.length && view && view.id === 'ev.season.xmas3' ? [`${view.id}.partyres`, ...picked.scenes] : picked.scenes) : [];
@@ -123230,7 +123231,7 @@ function MsxEvent({ run, setRun, v, ev, ctx, bondLv, onDone }) {
       {ppLand ? <MsxPlayMergeRow pp={pp} s={s}/> : null}
       {pp && !ppLand && typeof MsxGaugeFx === 'function' ? <MsxGaugeFx key={`gfx-${s.turn}-${picked.scenes.join('|')}`} items={msxGfxItemsOf(picked, s)}/> : null}
       {Object.keys(ups).length ? <MsxStRow who={s} stats={s.stats} ups={ups}/> : null}
-      {(!pp || ppLand) && typeof MsxGaugeFx === 'function' ? <MsxGaugeFx key={`gfx-${s.turn}-${picked.scenes.join('|')}`} items={msxGfxItemsOf(picked, s).filter((x) => !ppLand || (x.k !== 'hp' && x.k !== 'stress'))}/> : null}
+      {(!pp || ppLand) && typeof MsxGaugeFx === 'function' ? <MsxGaugeFx key={`gfx-${s.turn}-${picked.scenes.join('|')}`} items={msxGfxItemsOf(picked, s).filter((x) => !ppLand || (x.k !== 'hp' && x.k !== 'stress' && x.k !== 'ama' && x.k !== 'loyal'))}/> : null}
       {typeof MsxEvResult === 'function' && (!isStory || picked.delta) ? <MsxEvResult delta={picked.delta} hasStats={Object.keys(ups).length > 0} skip={typeof MsxGaugeFx === 'function' ? msxGfxItemsOf(picked, s).filter((x) => Math.round(x.from) !== Math.round(x.to)).map((x) => x.k) : null}/> : null}
       {isStory && Number.isInteger(o.ep) && o.ep < 4 && SUC.ASTORY && SUC.ASTORY.eps[o.ep] ? <MsxEvNext text={`第${o.ep + 1}話は ${Math.max(SUC.ASTORY.eps[o.ep].turn, s.turn + 1)}ターン目`}/> : null}
       {isStory && picked.ax3 && typeof MsxAxStory === 'function' ? <MsxAxStory s={s} picked={picked} ep={o.ep} ctx={ctx}/> : null}

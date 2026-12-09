@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 3db11431742005d4
+// source-sha256: b5e9998a653ed310
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -273589,7 +273589,8 @@ function MsxPlay({
           playPre: {
             hp0: s.hp,
             st0: s.stress,
-            ama0: Math.round(Number(s.ama) || 0)
+            ama0: Math.round(Number(s.ama) || 0),
+            loy0: msxLoyalOf(s)
           }
         }
       });
@@ -276191,6 +276192,7 @@ function MsxPlayMergeRow({
   const hp = Math.round(s.hp - pp.hp0);
   const st = Math.round(s.stress - pp.st0);
   const am = Number.isFinite(pp.ama0) ? Math.round((Number(s.ama) || 0) - pp.ama0) : 0;
+  const ly = Number.isFinite(pp.loy0) ? Math.round(msxLoyalOf(s) - pp.loy0) : 0;
   return React.createElement("div", {
     className: "msx-pm1",
     "data-msx-play-merge": true
@@ -276200,7 +276202,9 @@ function MsxPlayMergeRow({
     className: st < 0 ? 'pg' : 'pn'
   }, sg(st))) : null, am ? React.createElement("span", null, "🍬 甘え ", React.createElement("b", {
     className: "pu"
-  }, sg(am))) : null);
+  }, sg(am))) : null, ly ? React.createElement("span", null, "🤝 忠誠 ", React.createElement("b", {
+    className: ly > 0 ? 'pu' : 'pn'
+  }, sg(ly))) : null);
 }
 function MsxEvent({
   run,
@@ -276335,6 +276339,12 @@ function MsxEvent({
           hp0: pp ? pp.hp0 : s.hp,
           st0: pp ? pp.st0 : s.stress,
           ...gfxSnap(s),
+          ...(pp && Number.isFinite(pp.ama0) ? {
+            ama0: pp.ama0,
+            ...(Number.isFinite(pp.loy0) ? {
+              loy0: pp.loy0
+            } : {})
+          } : {}),
           res: r.out.res,
           delta: r.out.delta || null,
           apt: r.out.delta && r.out.delta.apt ? r.out.delta.apt : null
@@ -276498,7 +276508,7 @@ function MsxEvent({
     ups: ups
   }) : null, (!pp || ppLand) && typeof MsxGaugeFx === 'function' ? React.createElement(MsxGaugeFx, {
     key: `gfx-${s.turn}-${picked.scenes.join('|')}`,
-    items: msxGfxItemsOf(picked, s).filter(x => !ppLand || x.k !== 'hp' && x.k !== 'stress')
+    items: msxGfxItemsOf(picked, s).filter(x => !ppLand || x.k !== 'hp' && x.k !== 'stress' && x.k !== 'ama' && x.k !== 'loyal')
   }) : null, typeof MsxEvResult === 'function' && (!isStory || picked.delta) ? React.createElement(MsxEvResult, {
     delta: picked.delta,
     hasStats: Object.keys(ups).length > 0,
