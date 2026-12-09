@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: 9f1264ba8d8692d7
+// generated-sha256: 31cd21ccc410f218
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -8090,8 +8090,9 @@ const Audio_ = (() => {
       const g = new Tone.Gain(0).connect(nvBusOf('amb') || seBus); nodes.push(g);
       // 場所ごとの基準の大きさ(dB)。環境音は背景なので効果音より小さく(-20dB より下)。大きすぎた吹雪・部屋・台所・風などを下げた(2026-11-29 社長「音量が1でもでかすぎる」)
       //   r1205-055 ステップ2: 層を録音へ替え、素材の側で大きさをそろえたので、場所ごとの上げ下げは要らなくなった(合成のときの値は git の履歴)
-      //   corridor だけ +3dB(2026-12-09: すきま風を半分にしているので、床鳴りが窓に入らない回は下限 -42dB を割っていた)
-      const NV_AMB_TRIM_DB = { corridor: 3 };
+      //   corridor だけ +5dB(2026-12-09: すきま風を半分にしているので、床鳴りが窓に入らない回は下限 -42dB を割っていた。
+      //   +3dB でも7回中1回 -42.7dB で割ったため、窓口の判断でさらに +2dB)
+      const NV_AMB_TRIM_DB = { corridor: 5 };
       const gTop = Math.pow(10, (NV_AMB_TRIM_DB[kind] || 0) / 20);
       // 2026-11-28 r1126-093 追記4: 前の作りは -74〜-89dB と小さく、音の大半がスマホのスピーカーで出ない 300Hz より下だった(社長「無音になってる？」)。
       //   大きさを上げ、帯域を 400〜2000Hz 寄り(スピーカーで聞こえる高さ)へ移した。目安: 効果音の音量が初期値のとき、ボタンの音と同じくらいに聞こえる
@@ -29234,7 +29235,8 @@ const RhythmResultMoreHint=({label,inline=false})=>{
   if(!more) return null;
   // 印は下の帯の中(ボタンの上の1行)に置く。帯の上に浮かせていたら、解放の知らせ・助言の文・BEST SCORE の上に重なって読めなかった(2026-11-23 API総点検② V16・V17)
   //   横は高さが足りない(1行足すと判定の表と最大コンボの札が押しつぶされる)ので、ボタンの左に小さな札で並べる(inline)。縦はボタンの上の1行
-  if(inline) return <div data-rhythm-result-more="inline" aria-hidden="true" className="pointer-events-none hidden w-[4.5rem] shrink-0 items-center justify-center self-stretch rounded-xl border border-white/15 bg-slate-900 px-1 text-center text-[10px] font-black leading-tight text-slate-200 landscape:flex">▼ 下に<br/>{label}</div>;
+  //   横の札は項目ごとに行を分ける(幅72pxに「ビートP・ライブログ」を入れると「ラ/イブログ」と言葉の途中で折れた。2026-12-09 点検)
+  if(inline) return <div data-rhythm-result-more="inline" aria-hidden="true" className="pointer-events-none hidden w-[4.5rem] shrink-0 items-center justify-center self-stretch rounded-xl border border-white/15 bg-slate-900 px-1 text-center text-[10px] font-black leading-tight text-slate-200 landscape:flex">▼ 下に{String(label).split('・').map(item=><React.Fragment key={item}><br/>{item}</React.Fragment>)}</div>;
   return <div data-rhythm-result-more aria-hidden="true" className="pointer-events-none mb-1 flex justify-center landscape:hidden"><span className="rounded-full border border-white/15 bg-slate-900 px-3 py-0.5 text-[10px] font-black leading-4 text-slate-200">▼ 下に {label}</span></div>;
 };
 const RhythmChartNotePanel=({song,difficulty,chart})=>{
@@ -31990,8 +31992,8 @@ current.missingHeld?.delete(inputKey);current.activeTouchInputs.delete(inputKey)
 <section data-rhythm-result-song className="flex items-center gap-2.5 rounded-2xl border border-white/15 bg-slate-900/85 p-2.5 [@container(min-width:680px)]:col-span-2">
   {hudArtSrc&&<img data-rhythm-result-jacket src={hudArtSrc} alt="" draggable={false} decoding="async" className="h-16 w-16 shrink-0 rounded-xl border border-white/20 object-cover"/>}
   <div className="min-w-0 flex-1">
-    <b data-rhythm-result-song-name className="line-clamp-2 block text-base font-black leading-tight"><RhythmSongName song={song}/></b>
-    <div className="mt-0.5 flex items-baseline gap-1.5 text-[11px]"><b data-rhythm-difficulty-name className={`font-black ${rhythmDifficultyTextColor(difficulty.id)}`}>{difficulty.id}</b>{Number.isFinite(Number(chart.level))&&<span data-rhythm-result-level className="font-black tabular-nums text-slate-300">Lv.{chart.level}</span>}{/* その難易度での出来(2026-10-20 改善部 M6)。ランクは点数そのもので決まり、EASY は満点でも B まで(上限ランクの決まりは変えない)。
+    <b data-rhythm-result-song-name className="line-clamp-2 block text-base font-black leading-tight [word-break:auto-phrase]"><RhythmSongName song={song}/></b>
+    <div data-rhythm-result-level-row className="mt-0.5 flex flex-wrap items-baseline gap-x-1.5 text-[11px]"><b data-rhythm-difficulty-name className={`font-black ${rhythmDifficultyTextColor(difficulty.id)}`}>{difficulty.id}</b>{Number.isFinite(Number(chart.level))&&<span data-rhythm-result-level className="font-black tabular-nums text-slate-300">Lv.{chart.level}</span>}{/* その難易度での出来(2026-10-20 改善部 M6)。ランクは点数そのもので決まり、EASY は満点でも B まで(上限ランクの決まりは変えない)。
         ほぼ満点でも大きな「D」だけが見えないよう、その難易度の満点に対して何%取れたかを小さく添える */}{Number(difficulty.maxScore)>0&&<span data-rhythm-result-achievement className="whitespace-nowrap font-black tabular-nums text-amber-200">満点の{Math.min(100,Math.floor(view.score/Number(difficulty.maxScore)*100))}%</span>}</div>
     {/* ランクのゲージ。その難易度の満点で届く上の5ランクに目印を置き、いまのスコアまで塗る。
         区切りは RHYTHM_RANKS のまま(ランクの決め方は変えない)。満点で届かないランクは出さない */}
@@ -67846,7 +67848,7 @@ function RhythmMultiScreenBody({ profile, songs, difficultiesOf, difficultyList,
             {(ms.beatPointText || Number.isFinite(ms.beatRankXp)) && (
               <div className="mt-0.5 flex min-w-0 items-center gap-2">
                 {ms.beatPointText && <small data-rhythm-beat-point-balance className="block min-w-0 shrink truncate text-[9px] font-black text-violet-200/90">{ms.beatPointText}</small>}
-                {Number.isFinite(ms.beatRankXp) && <div role="button" tabIndex={0} data-beat-rank-open aria-label="ビートランク。詳しく見る" className="min-w-0 flex-1 cursor-pointer active:scale-[.98]"
+                {Number.isFinite(ms.beatRankXp) && <div role="button" tabIndex={0} data-beat-rank-open aria-label="ビートランク。詳しく見る" className="min-w-0 flex-1 cursor-pointer active:scale-[.98] [&_[role=progressbar]]:min-w-[12px]"
                   onClick={() => { Audio_.fgSe.tap(); setBeatRankOpen(true); }} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); Audio_.fgSe.tap(); setBeatRankOpen(true); } }}><PlayerRankStrip kind="beat" xp={ms.beatRankXp} size="xs"/></div>}
               </div>
             )}
@@ -99608,7 +99610,7 @@ const ASSISTANT_LIFE_SOLO_GIFT_KEY = 'mh_assistant_life_solo_gift_v1';
 // 狭い枠で名前を折り返すときの区切り(言葉の途中で折らない)。名前が変わって合わなくなったら、名前をそのまま1つで出す
 const ASSISTANT_LIFE_GIFT_WRAP = Object.freeze({ basket: ['おやつ', 'バスケット'], misanga: ['おそろいの', 'ミサンガ'], cake: ['半分こ', 'ケーキ'], onigiri: ['ほかほか', 'おにぎり'],
   tea: ['午後の', 'ティーセット'], earphone: ['片耳', 'イヤホン'], puzzle: ['2人で解く', 'パズル'], sleeve: ['おそろい', 'スリーブ'], cheki: ['思い出', 'チェキ'], flower: ['小さな', '花束'],
-  letter: ['手書きの', '手紙'], candy: ['ひとつぶ', 'キャンディ'], omamori: ['小さな', 'おまもり'], monplush: ['モンスターの', 'ぬいぐるみ'] });
+  letter: ['手書きの', '手紙'], candy: ['ひとつぶ', 'キャンディ'], omamori: ['小さな', 'お守り'], monplush: ['モンスターの', 'ぬいぐるみ'] });
 // 表に無い名前(改名のあと表が古いまま等)も、言葉の切れ目で折る: 末尾のカタカナの言葉の前・「の」の後(2026-11-15 窓口「切らず・言葉の切れ目で折る」)
 const assistantLifeGiftWrapName = (g) => {
   const w = g && ASSISTANT_LIFE_GIFT_WRAP[g.key];
@@ -100271,7 +100273,7 @@ function AssistantLifeGiftSheet({ give, setGive, life, peerSt, haveOf, nameOf, o
             </div>
           </div>)}
         <p className="mt-2 text-[11px] font-black text-slate-300">どれを贈る？</p>
-        <div className="mt-1 grid grid-cols-5 gap-1" role="tablist">
+        <div className="mt-1 grid grid-cols-4 gap-1 min-[380px]:grid-cols-5" role="tablist">
           {gifts.map(x => {
             const on = x.kind === info.kind;
             const n = haveOf(x.kind);
@@ -100283,7 +100285,7 @@ function AssistantLifeGiftSheet({ give, setGive, life, peerSt, haveOf, nameOf, o
               <button key={x.kind} type="button" role="tab" aria-selected={on} data-assistant-life-give-kind={x.kind} data-assistant-life-give-kind-state={done ? 'done' : n > 0 ? 'have' : 'none'} onClick={() => setGive({ ...give, kind: x.kind })}
                 className={`relative min-h-[64px] rounded-xl border px-0.5 pb-0.5 pt-1 text-center active:scale-[.97] ${on ? 'border-amber-300 bg-amber-400/20' : 'border-white/10 bg-slate-800/60'}`}>
                 <span className={`block text-[20px] leading-none ${done || n <= 0 ? 'opacity-50' : ''}`} aria-hidden="true">{x.emoji}</span>
-                <span className={`mt-0.5 block text-[10px] font-black leading-[1.15] ${done || n <= 0 ? 'text-slate-400' : 'text-white'}`} style={{ wordBreak: 'keep-all', minHeight: '2.3em' }} data-assistant-life-give-kind-name>{assistantLifeGiftWrapName(x).map((w, i) => <React.Fragment key={i}>{i > 0 && <wbr/>}{w}</React.Fragment>)}</span>
+                <span className={`mt-0.5 block text-[10px] font-black leading-[1.15] ${done || n <= 0 ? 'text-slate-400' : 'text-white'}`} style={{ wordBreak: 'keep-all', minHeight: '2.3em' }} data-assistant-life-give-kind-name>{assistantLifeGiftWrapName(x).map((w, i) => <React.Fragment key={i}>{i > 0 && <wbr/>}<span className="whitespace-nowrap">{w}</span></React.Fragment>)}</span>
                 <span className={`block whitespace-nowrap text-[10px] font-black leading-tight ${done ? 'text-slate-400' : n > 0 ? 'text-amber-200' : 'text-violet-300'}`}>{done ? '今日は済み' : n > 0 ? `持ち ${n}` : lifeOn && x.cost != null ? `🛒${x.cost}P` : '持ち 0'}</span>
                 {marks && <em className="absolute right-0.5 top-0.5 rounded-full bg-slate-950/90 px-1 text-[10px] font-black not-italic leading-[14px]">{marks}</em>}
               </button>); })}
