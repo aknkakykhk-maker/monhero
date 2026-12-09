@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: c6c05d04e1e6516f
+// source-sha256: 9d0c09be3d3c174c
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -265927,10 +265927,6 @@ const MSX_CSS = `
 /* 2026-12-09 r1209-007(点検): 幅360〜389(Android に多い幅360)は升目の右に説明を並べると説明の列が約100px しか取れず、
    「消費ガッツが軽い」「ちから」が1字ずつ縦に折れていた。幅320と同じく、説明を升目の下へ積む */
 @container (min-width: 360px) and (max-width: 389px){.msx-md-tw{grid-template-columns:1fr}.msx-md-tw .msx-md-tg{justify-content:center;justify-self:center}.msx-md-tw>.msx-md-td{min-height:340px}}
-/* 2026-12-09 r1209-007(点検): 幅320×568 であつの育成のトレーニング(下に「あつ流アレンジ」の段が増える)では、景色の枠が高さ 47px まで縮み、
-   集まった仲間の札の列(効き目の帯の上の残り)が高さ0になって札が見えなかった。景色の枠は 120px を下限にし、入りきらない背の低い画面だけ中を縦に送る */
-.msx .v-scene[data-msx-train-swipe]{min-height:120px}
-.msx .v-body:has(>.v-scene[data-msx-train-swipe]){overflow-y:auto;overscroll-behavior:contain}
 @container (max-width: 359px){.msx-md-tcap{min-height:26px}.msx .msx-md-tcap .msx-md-legb{min-height:26px}.msx-md-tw .msx-md-tg{grid-template-columns:repeat(4,44px)}.msx .msx-md-tw .msx-md-tg .tc,.msx-md-tw .msx-md-tg .no{width:44px}} /* 押せる札は 44px(41px だと押しにくい・2026-12-08) */
 @container (min-height: 600px){
 .msx .msx-md .msx-dt-close{margin-top:6px;padding:7px}
