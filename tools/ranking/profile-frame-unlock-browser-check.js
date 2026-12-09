@@ -76,6 +76,15 @@ const openProfile = async (page) => {
   await page.waitForTimeout(1500);
 };
 
+// 2026-12-06 束1 でプロフィールは「トップ」「記録」「助手」「見た目」の別ページになり、フレームの札は「見た目」の扉の先へ移った
+//   (扉 [data-profile-door]。tools/profile/profile-pickers-check.js と同じ開き方)。扉を開いてから札を押す
+const openFramePicker = async (page) => {
+  await page.evaluate(() => document.querySelector('[data-profile-door="looks"]')?.click());
+  await page.waitForSelector('[data-profile-page="looks"]', { timeout: 5000 }).catch(() => {});
+  await page.waitForTimeout(300);
+  await page.evaluate(() => document.querySelector('[data-profile-tile="frame"]')?.click());
+};
+
 const readFrames = (page) => page.evaluate(() => [...document.querySelectorAll('[data-profile-frame-option]')].map(el => ({
   id: el.getAttribute('data-profile-frame-option'),
   locked: el.getAttribute('data-profile-frame-locked') === 'yes',
@@ -95,7 +104,7 @@ async function run() {
   // 案内が出ていたら閉じる(低いLvでは出ないはずだが、出ても先へ進める)
   await low.evaluate(() => [...document.querySelectorAll('button')].find(b => b.textContent.trim() === '閉じる')?.click());
   await low.waitForTimeout(600);
-  await low.evaluate(() => document.querySelector('button[data-profile-tile="frame"]')?.click());
+  await openFramePicker(low);
   await low.waitForTimeout(1000);
   const lowFrames = await readFrames(low);
   check('選択画面に枠が並ぶ', lowFrames.length >= 20, `${lowFrames.length}件`);
@@ -186,7 +195,7 @@ async function run() {
   }
   const nextFrame = await high.evaluate(() => document.querySelector('[data-assistant-next-frame]')?.getAttribute('data-assistant-next-frame') || '');
   check('全部もらった助手には「次にもらえる」を出さない', nextFrame === '', nextFrame || 'なし');
-  await high.evaluate(() => document.querySelector('button[data-profile-tile="frame"]')?.click());
+  await openFramePicker(high);
   await high.waitForTimeout(1000);
   const highFrames = await readFrames(high);
   const mua = highFrames.filter(f => f.id.startsWith('frame_mua_'));
