@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: 168ab23ec43d7f2b
+// generated-sha256: 48d85e92e40f8cb0
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -119330,9 +119330,26 @@ const MSX_CSS = `
    全30体の技を押して測った一番長い技(幅390で 387・幅320で 324)に収まる高さを下限にして、押し分けても欄の高さを変えない */
 /* 幅320は欄が升目の下に積まれ、min-height:100%(=自分の高さ)が効かず技ごとに高さが変わった。一番長い技に収まる高さを下限にする */
 @container (max-width: 359px){.msx-md-tw>.msx-md-td{min-height:340px}}
+<<<<<<< HEAD
 /* 2026-12-09 r1209-007(点検): 幅360〜389(Android に多い幅360)は升目の右に説明を並べると説明の列が約100px しか取れず、
    「消費ガッツが軽い」「ちから」が1字ずつ縦に折れていた。幅320と同じく、説明を升目の下へ積む */
 @container (min-width: 360px) and (max-width: 389px){.msx-md-tw{grid-template-columns:1fr}.msx-md-tw .msx-md-tg{justify-content:center;justify-self:center}.msx-md-tw>.msx-md-td{min-height:340px}}
+=======
+/* 2026-12-09 r1209-007(点検): 幅320×568 であつの育成のトレーニング(下に「あつ流アレンジ」の段が増える)では、景色の枠が高さ 47px まで縮み、
+   集まった仲間の札の列(効き目の帯の上の残り)が高さ0になって札が見えなかった。景色の枠は 120px を下限にし、入りきらない背の低い画面だけ中を縦に送る */
+.msx .v-scene[data-msx-train-swipe]{min-height:120px}
+/* 2026-12-09 r1209-007 社長の選択「案A」: いちばん詰めた札(顔と上がる量だけ)でも、弟子の札には小さな「弟子」の印を出す(名前は出さない)。
+   「上がる量」の字は見た目では省くが、読み上げには残す(画面の外へ小さく置く。display:none にしない) */
+@container msxcm (max-height:33px){.msx .v-cmi.n1 .v-cm.msx-dsc .tx{display:contents}.msx .v-cmi.n1 .v-cm.msx-dsc .tx .r1{display:flex!important;justify-content:center;margin:0 0 -10px;order:-1;position:relative;z-index:1}.msx .v-cmi.n1 .v-cm.msx-dsc .tx .r1>b{display:none}.msx .v-cmi.n1 .v-cm.msx-dsc .tx .r1 [data-msx-dsc-badge]{position:static!important;transform:none!important;margin:0;font-size:8px;line-height:11px;padding-top:0;padding-bottom:0}.msx .v-cmi.n1 .v-cm .afl small .w{display:inline!important;position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}}
+@container msxcm (max-height:66px){.msx .v-cmi.n2 .v-cm.msx-dsc .tx{display:contents}.msx .v-cmi.n2 .v-cm.msx-dsc .tx .r1{display:flex!important;justify-content:center;margin:0 0 -10px;order:-1;position:relative;z-index:1}.msx .v-cmi.n2 .v-cm.msx-dsc .tx .r1>b{display:none}.msx .v-cmi.n2 .v-cm.msx-dsc .tx .r1 [data-msx-dsc-badge]{position:static!important;transform:none!important;margin:0;font-size:8px;line-height:11px;padding-top:0;padding-bottom:0}.msx .v-cmi.n2 .v-cm .afl small .w{display:inline!important;position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}}
+@container msxcm (max-height:99px){.msx .v-cmi.n3 .v-cm.msx-dsc .tx{display:contents}.msx .v-cmi.n3 .v-cm.msx-dsc .tx .r1{display:flex!important;justify-content:center;margin:0 0 -10px;order:-1;position:relative;z-index:1}.msx .v-cmi.n3 .v-cm.msx-dsc .tx .r1>b{display:none}.msx .v-cmi.n3 .v-cm.msx-dsc .tx .r1 [data-msx-dsc-badge]{position:static!important;transform:none!important;margin:0;font-size:8px;line-height:11px;padding-top:0;padding-bottom:0}.msx .v-cmi.n3 .v-cm .afl small .w{display:inline!important;position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}}
+@container msxcm (max-height:132px){.msx .v-cmi.n4 .v-cm.msx-dsc .tx{display:contents}.msx .v-cmi.n4 .v-cm.msx-dsc .tx .r1{display:flex!important;justify-content:center;margin:0 0 -10px;order:-1;position:relative;z-index:1}.msx .v-cmi.n4 .v-cm.msx-dsc .tx .r1>b{display:none}.msx .v-cmi.n4 .v-cm.msx-dsc .tx .r1 [data-msx-dsc-badge]{position:static!important;transform:none!important;margin:0;font-size:8px;line-height:11px;padding-top:0;padding-bottom:0}.msx .v-cmi.n4 .v-cm .afl small .w{display:inline!important;position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}}
+@container msxcm (max-height:165px){.msx .v-cmi.n5 .v-cm.msx-dsc .tx{display:contents}.msx .v-cmi.n5 .v-cm.msx-dsc .tx .r1{display:flex!important;justify-content:center;margin:0 0 -10px;order:-1;position:relative;z-index:1}.msx .v-cmi.n5 .v-cm.msx-dsc .tx .r1>b{display:none}.msx .v-cmi.n5 .v-cm.msx-dsc .tx .r1 [data-msx-dsc-badge]{position:static!important;transform:none!important;margin:0;font-size:8px;line-height:11px;padding-top:0;padding-bottom:0}.msx .v-cmi.n5 .v-cm .afl small .w{display:inline!important;position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}}
+@container msxcm (max-height:198px){.msx .v-cmi.n6 .v-cm.msx-dsc .tx{display:contents}.msx .v-cmi.n6 .v-cm.msx-dsc .tx .r1{display:flex!important;justify-content:center;margin:0 0 -10px;order:-1;position:relative;z-index:1}.msx .v-cmi.n6 .v-cm.msx-dsc .tx .r1>b{display:none}.msx .v-cmi.n6 .v-cm.msx-dsc .tx .r1 [data-msx-dsc-badge]{position:static!important;transform:none!important;margin:0;font-size:8px;line-height:11px;padding-top:0;padding-bottom:0}.msx .v-cmi.n6 .v-cm .afl small .w{display:inline!important;position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}}
+@container msxcm (max-height:231px){.msx .v-cmi.n7 .v-cm.msx-dsc .tx{display:contents}.msx .v-cmi.n7 .v-cm.msx-dsc .tx .r1{display:flex!important;justify-content:center;margin:0 0 -10px;order:-1;position:relative;z-index:1}.msx .v-cmi.n7 .v-cm.msx-dsc .tx .r1>b{display:none}.msx .v-cmi.n7 .v-cm.msx-dsc .tx .r1 [data-msx-dsc-badge]{position:static!important;transform:none!important;margin:0;font-size:8px;line-height:11px;padding-top:0;padding-bottom:0}.msx .v-cmi.n7 .v-cm .afl small .w{display:inline!important;position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}}
+@container msxcm (max-height:264px){.msx .v-cmi.n8 .v-cm.msx-dsc .tx{display:contents}.msx .v-cmi.n8 .v-cm.msx-dsc .tx .r1{display:flex!important;justify-content:center;margin:0 0 -10px;order:-1;position:relative;z-index:1}.msx .v-cmi.n8 .v-cm.msx-dsc .tx .r1>b{display:none}.msx .v-cmi.n8 .v-cm.msx-dsc .tx .r1 [data-msx-dsc-badge]{position:static!important;transform:none!important;margin:0;font-size:8px;line-height:11px;padding-top:0;padding-bottom:0}.msx .v-cmi.n8 .v-cm .afl small .w{display:inline!important;position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}}
+.msx .v-body:has(>.v-scene[data-msx-train-swipe]){overflow-y:auto;overscroll-behavior:contain}
+>>>>>>> origin/main
 @container (max-width: 359px){.msx-md-tcap{min-height:26px}.msx .msx-md-tcap .msx-md-legb{min-height:26px}.msx-md-tw .msx-md-tg{grid-template-columns:repeat(4,44px)}.msx .msx-md-tw .msx-md-tg .tc,.msx-md-tw .msx-md-tg .no{width:44px}} /* 押せる札は 44px(41px だと押しにくい・2026-12-08) */
 @container (min-height: 600px){
 .msx .msx-md .msx-dt-close{margin-top:6px;padding:7px}
