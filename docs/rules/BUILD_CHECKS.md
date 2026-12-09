@@ -210,3 +210,14 @@ node tools/browser/visual-compare-check.js --self     両方とも今の枝で�
 - **限り**: 撮るのは Chromium。iPhone の Safari だけで起きる崩れは写らない(実機の写真が頼り)。画面の組に無い画面の崩れも写らない
 - 画面の組を足したら `--self` で違い0件を確かめる(0件にならない画面を入れると、誤って止める道具になる)
 
+
+### 変換の使い回しと、会話の始まりの準備(2026-12-09 r1209-005・社長「開発環境をもっと整えて」)
+
+- **変換の使い回し**: 18MB の `game-system.jsx` を Babel で変換するのに1回15秒ほどかかり、`build.js` → `build.js --check` → `check-syntax.js` … と
+  同じ中身を公開のたびに何度も変換していた。`tools/harness.js` の `transformGameSystem` が「元の中身 + 変換の設定 + Babel の版」を鍵にして
+  結果を `tools/out/transform-cache/`(記録しない場所・新しい6つだけ残す)へ置き、同じ鍵なら使い回す。元が1文字でも変われば変換し直す。
+  変換に失敗(構文エラー)したときは何も置かないので毎回落ちる。**CI(環境変数 `CI`)では使わない**(公開の前はいちから変換する)。
+  やめるなら `MH_NO_TRANSFORM_CACHE=1`。実測: 2回目の `check-syntax.js` 16.2秒 → 0.3秒、`build.js` の直後の `build.js --check` 19.0秒 → 3.5秒(結果の文字列は同じ)
+- **会話の始まりの準備**: `tools/repo/session-setup.sh` が道具の依存(`npm ci`)と `origin/main` の取得を済ませる。クラウドの環境の setup script から呼ぶ
+  (登録する本文は同じファイルの先頭)。失敗しても会話は始められるよう、必ず 0 で終わる。手で打つなら `bash tools/repo/session-setup.sh`
+- **古い作業記録の片づけ**: `node tools/repo/progress-prune.js`(参照を機械で洗う・[`docs/progress/README.md`](../progress/README.md))
