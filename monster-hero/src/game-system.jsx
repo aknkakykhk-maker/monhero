@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: 4f4d80a707e56be9
+// generated-sha256: 9ea3d63d9127bf26
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -81713,7 +81713,9 @@ html.mh-nv-open body > :not([data-xmas-novel-host]) *::before, html.mh-nv-open b
 /* 起動画面の本文は、iPhone の時計・電池(画面の上端)と、上の帯(音量・閉じる)の下から始める */
 .mh-nv-bootbody { padding-top: calc(var(--nv-top) + 60px); }
 .mh-nv-boot-logo { animation: mh-nv-flicker 4s infinite; }
-.mh-nv-boot-series { font-size: 40px; font-weight: 900; letter-spacing: .08em; color: #ece6d6; line-height: 1.15;
+/* 320幅で「モンヒロ事/件簿」と言葉の途中で折れた(2026-12-09 点検)。縦は入る幅(画面幅−76px)に7字が収まるよう狭い画面だけ字を縮め(390幅以上は 40px のまま)、
+   それでも入らない所(小さい横)は「モンヒロ/事件簿」の切れ目でだけ折る(keep-all と台の側の切れ目) */
+.mh-nv-boot-series { font-size: min(40px, calc((100vw - 76px) / 7.6)); word-break: keep-all; font-weight: 900; letter-spacing: .08em; color: #ece6d6; line-height: 1.15;
   text-shadow: 2px 0 rgba(255,20,60,.55), -2px 0 rgba(0,200,255,.45), 0 0 18px rgba(255,255,255,.25); }
 .mh-nv-boot-title { margin-top: 6px; font-size: 15px; font-weight: 800; letter-spacing: .12em; color: #c9b38a; }
 .mh-nv-boot-sub { font-size: 26px; font-weight: 900; letter-spacing: .2em; color: #f3d98e; text-shadow: 0 0 14px rgba(232,196,106,.4); }
@@ -82060,10 +82062,15 @@ html.mh-nv-open body > :not([data-xmas-novel-host]) *::before, html.mh-nv-open b
   .mh-nv-boot [data-xmas-novel-title] > .mh-hr-tab { grid-area: tab; justify-self: start; }
   .mh-nv-boot [data-xmas-novel-title] > .mh-hr-folder { grid-area: folder; }
   .mh-nv-boot [data-xmas-novel-title] > .mh-nv-boot-press { grid-area: sel; margin-top: 0; align-self: end; }
-  .mh-nv-boot [data-xmas-novel-title] > [data-xmas-novel-menu-list] { grid-area: list; margin-top: 4px; }
+  /* 目次は右上の音と閉じる(上から約60px)の下から始める。項目名は折らず、狭いときは右の添え書きのほうを折る(568幅で「館/の/間/取/り」と縦に折れた・2026-12-09 点検) */
+  .mh-nv-boot [data-xmas-novel-title] > [data-xmas-novel-menu-list] { grid-area: list; margin-top: 56px; }
+  .mh-nv-boot [data-xmas-novel-menu-list] .mh-nv-boot-btn > span:nth-child(2) { white-space: nowrap; flex-shrink: 0; }
+  .mh-nv-boot [data-xmas-novel-menu-list] .mh-nv-boot-btn > .cnt { min-width: 0; text-align: right; line-height: 1.3; }
   .mh-nv-boot [data-xmas-novel-title] > [data-xmas-novel-menu-list] > * + * { margin-top: 4px !important; }
-  .mh-nv-boot [data-xmas-novel-title] > [data-xmas-novel-perfect] { grid-area: keys; }
-  .mh-nv-boot [data-xmas-novel-title] > [data-xmas-novel-ribbons] { grid-area: rib; }
+  /* 鍵の欄は [data-xmas-novel-marks]、栞帳は [data-xmas-novel-bookmarks] に替わっていて、ここの指定が当たらず先頭の段へ入り、
+     横で開くと題と「はじめから」が画面の下の外へ押し出されていた(2026-12-09 点検)。今の印も同じ場所へ置く */
+  .mh-nv-boot [data-xmas-novel-title] > [data-xmas-novel-perfect], .mh-nv-boot [data-xmas-novel-title] > [data-xmas-novel-marks] { grid-area: keys; }
+  .mh-nv-boot [data-xmas-novel-title] > [data-xmas-novel-ribbons], .mh-nv-boot [data-xmas-novel-title] > [data-xmas-novel-bookmarks] { grid-area: rib; }
 }
 @media (orientation: landscape) and (max-height: 420px) {
   .mh-hr-tab { display: none; }
@@ -85312,7 +85319,7 @@ const XmasNovelScreen = ({ playerName: playerNameProp = '', onClose, script = nu
               <XmasNovelStalker className="mh-nv-boot-stalker" />
               <div className="mh-hr-tab mh-nv-serif">事件記録　No.13</div>
               <div className="mh-nv-boot-logo mh-hr-folder mh-hr-torn mh-hr-stain" data-xmas-novel-game={XMAS_NOVEL_GAME.series}>
-                <div className="mh-nv-serif mh-nv-boot-series mh-hr-flick">{XMAS_NOVEL_GAME.series}</div>
+                <div className="mh-nv-serif mh-nv-boot-series mh-hr-flick">{String(XMAS_NOVEL_GAME.series).replace(/^モンヒロ/, 'モンヒロ\u200b')}</div>
                 <div className="mh-nv-serif mh-nv-boot-title">{XMAS_NOVEL_GAME.title}</div>
                 <div className="mh-nv-rule" />
                 <div className="mh-nv-serif mh-nv-boot-sub">{XMAS_NOVEL_GAME.sub}</div>
