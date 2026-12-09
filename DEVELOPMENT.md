@@ -5,13 +5,17 @@
 [`docs/KNOWN_ISSUES.md`](docs/KNOWN_ISSUES.md) を参照してください。Claude 固有の会話・公開ルールは
 [`CLAUDE.md`](CLAUDE.md) も優先して確認します。
 
+**この文書の読み方**: 初めての人は、まず [`README.md`](README.md) の1枚で全体をつかむ。
+この文書は **1〜8(基本の手順・約140行)だけ通して読む**。9 以降は、過去の失敗から得た教訓を1節ずつ足してきた辞書(約80節)なので、
+全文は読まず、関係する語で節だけ引く: `node tools/ctx.js doc DEVELOPMENT.md <語>`(見出しの一覧は `node tools/ctx.js toc DEVELOPMENT.md`)。
+
 ## 1. 基本原則
 
 - ユーザーとの会話、進捗、最終報告は日本語で行う（コード、コマンド、ログは除く）。
 - 依頼範囲を越えてゲーム仕様、バランス、セーブデータ形式、画像・音声を変更しない。
 - 推測で仕様を補わず、既存コード・データ・履歴を確認する。不明点は質問または「未確認」と明記する。
 - モバイルを主対象とし、縦画面、タッチ操作、通信量、初回表示、音声の自動再生制限を考慮する。
-- 原則として `monster-hero/src/game-system.jsx` を編集し、自動生成物だけを直接編集しない。
+- 編集元は `monster-hero/src/parts/*.jsx`(`parts.json` の順につなぐ)。`monster-hero/src/game-system.jsx` と `game-system.compiled.js` は `node tools/build.js` が作る生成物なので、直接編集しない。
 - API キー、トークン、個人情報、端末固有のデータをコミットしない。
 
 ## 2. 着手前チェック

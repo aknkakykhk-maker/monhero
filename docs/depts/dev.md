@@ -64,6 +64,7 @@ node tools/ctx.js brief               いまの状態
 - `tools/ranking/*`
 - `tools/changelog/*`
 - `tools/run/*`
+- `tools/repo/*`
 
 ## 入口の関数
 
