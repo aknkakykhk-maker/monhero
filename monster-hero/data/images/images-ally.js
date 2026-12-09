@@ -1698,3 +1698,39 @@ const ART_BODY_CENTERS = {
   "monsters/zilla.png": [0.422, 0.508, 0, 0, 0.873, 0.991],
 };
 // </art-body-centers>
+
+// <monster-battle-art>
+// 戦いの盤面(画面で 85px 以下)で使うモンスターの絵。tools/image/make-monster-thumbs.js が作る(手で書かない)
+const MONSTER_BATTLE_ART = {
+  "Ark": "images/monster-battle/ark.png?v=e9ead84549ba",
+  "Dreamy": "images/monster-battle/dreamy.png?v=53c3ff096771",
+  "Eiki": "images/monster-battle/eiki.png?v=6e1fe67f22de",
+  "Ghost": "images/monster-battle/ghost.png?v=061890f02973",
+  "Golem": "images/monster-battle/golem.png?v=ab619c67f040",
+  "Ham": "images/monster-battle/ham.png?v=4d0cfadd09c6",
+  "Iblis": "images/monster-battle/iblis.png?v=86d44d1f9520",
+  "Illumine": "images/monster-battle/illumine.png?v=d62125480e0e",
+  "KenshiMocchi": "images/monster-battle/kenshimocchi.png?v=35e65c9fbe61",
+  "Kuromy": "images/monster-battle/kuromy.png?v=4c3b9df9c664",
+  "Kyubi": "images/monster-battle/kyubi.png?v=bd09b9812a4e",
+  "Melody": "images/monster-battle/melody.png?v=2647e09e9758",
+  "MelWhip": "images/monster-battle/melwhip.png?v=daee5babf318",
+  "Mia": "images/monster-battle/mia.png?v=aa4615863acb",
+  "Mitarashi": "images/monster-battle/mitarashi.png?v=50bfbd1d59aa",
+  "Mocchi": "images/monster-battle/mocchi.png?v=44864b9f6660",
+  "Monol": "images/monster-battle/monol.png?v=85dcda9f72dd",
+  "Oboro": "images/monster-battle/oboro.png?v=e2e447478764",
+  "Orihime": "images/monster-battle/orihime.png?v=cd66e11f732f",
+  "Pandora": "images/monster-battle/pandora.png?v=bcffd2f412a7",
+  "Pixie": "images/monster-battle/pixie.png?v=c9564533690a",
+  "Plant": "images/monster-battle/plant.png?v=2a47fa8b626e",
+  "Snegurochka": "images/monster-battle/snegurochka.png?v=85bdac8f063d",
+  "Spooky": "images/monster-battle/spooky.png?v=034f06db774e",
+  "Suezo": "images/monster-battle/suezo.png?v=24e57a28a685",
+  "Tiger": "images/monster-battle/tiger.png?v=c6e10f4a221f",
+  "Undine": "images/monster-battle/undine.png?v=bcdb3c5518f3",
+  "Yaobikuni": "images/monster-battle/yaobikuni.png?v=c4d490a66646",
+  "Yggdrasil": "images/monster-battle/yggdrasil.png?v=1d859035809c",
+  "Zan": "images/monster-battle/zan.png?v=ea588c26e17d",
+};
+// </monster-battle-art>
