@@ -1714,6 +1714,9 @@ const MSX_CSS = `
    全30体の技を押して測った一番長い技(幅390で 387・幅320で 324)に収まる高さを下限にして、押し分けても欄の高さを変えない */
 /* 幅320は欄が升目の下に積まれ、min-height:100%(=自分の高さ)が効かず技ごとに高さが変わった。一番長い技に収まる高さを下限にする */
 @container (max-width: 359px){.msx-md-tw>.msx-md-td{min-height:340px}}
+/* 2026-12-09 r1209-007(点検): 幅360〜389(Android に多い幅360)は升目の右に説明を並べると説明の列が約100px しか取れず、
+   「消費ガッツが軽い」「ちから」が1字ずつ縦に折れていた。幅320と同じく、説明を升目の下へ積む */
+@container (min-width: 360px) and (max-width: 389px){.msx-md-tw{grid-template-columns:1fr}.msx-md-tw .msx-md-tg{justify-content:center;justify-self:center}.msx-md-tw>.msx-md-td{min-height:340px}}
 @container (max-width: 359px){.msx-md-tcap{min-height:26px}.msx .msx-md-tcap .msx-md-legb{min-height:26px}.msx-md-tw .msx-md-tg{grid-template-columns:repeat(4,44px)}.msx .msx-md-tw .msx-md-tg .tc,.msx-md-tw .msx-md-tg .no{width:44px}} /* 押せる札は 44px(41px だと押しにくい・2026-12-08) */
 @container (min-height: 600px){
 .msx .msx-md .msx-dt-close{margin-top:6px;padding:7px}
