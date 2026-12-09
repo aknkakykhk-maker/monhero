@@ -902,7 +902,13 @@ const cardPackDisplayRows = (db, pack, rows) => {
     || numberOrder(a.row.no, b.row.no)).map((x) => x.row);
 };
 // 詳しい画面は一覧の外に置く(中に置くと、詳しい画面を閉じるタップが一覧の背景まで届いて、一覧も閉じた)
-const CardShopSheet = ({ title, onClose, children, detail, setDetail, db, tag }) => (
+// 窓はアプリの外枠(.mh-app)へ出して描く。横の画面では売り場の一覧の列に「下をぼかす」mask が付いていて、
+//   一覧の中に置いた窓が列の形に切り抜かれ、左側が見えず押せなかった(844×390・2026-12-09 ソランドくんの点検)
+const cardShopPortal = (node) => {
+  const host = typeof document !== 'undefined' && typeof ReactDOM !== 'undefined' && ReactDOM.createPortal ? document.querySelector('.mh-app') : null;
+  return host ? ReactDOM.createPortal(node, host) : node;
+};
+const CardShopSheet = ({ title, onClose, children, detail, setDetail, db, tag }) => cardShopPortal(
   <>
   <div data-card-shop-sheet={tag} role="dialog" aria-modal="true" aria-label={title} onClick={onClose} className="fixed inset-0 flex items-center justify-center p-3" style={{ ...cardSafePad('.75rem'), zIndex: MODAL_Z.dialog, backgroundColor: 'rgba(2,6,23,0.88)' }}>
     <div onClick={(e) => e.stopPropagation()} className="flex max-h-full w-full max-w-[460px] flex-col rounded-3xl border-2 border-amber-300/70 bg-slate-950 text-white shadow-2xl landscape:max-w-[720px]">
