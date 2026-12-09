@@ -34,6 +34,7 @@ const LOWMEM_AUDIO = args.includes('--lowmem-audio'); // メモリの少ない�
 const ALL_ALLOC = args.includes('--all-alloc'); // 描画のプロセスの部品を全部(1段目)持っておき、始めからの増えの大きい順に出す
 const IMG_LIST = args.includes('--img-list'); // 絵の置き場の1枚ずつの大きさを出す
 const HOLD = args.includes('--hold-images'); // 試し: ページが出した絵を JS で握り続ける(読み込んだ資源を捨てさせない)
+const NO_KEEP = args.includes('--no-keep'); // 画面に出た絵を握る仕組み(imageKeepAlive)を止めた版で測る(直す前と比べる)
 const URLS = args.includes('--urls'); // 回ごとに、新しく読んだ絵の URL(ページの資源の一覧・data:/blob: も)を出す
 const NOVEL = Number(opt('--novel', '0')); // 始める前に事件簿を開いてこの回数送り、閉じる(事件簿が裏で残す物を見る)
 const PORT = 8000 + Math.floor(Math.random() * 900);
@@ -153,13 +154,15 @@ const infra = async (browser) => {
     const grab = (u) => { if (!u || held.has(u) || u.startsWith('data:')) return; const im = new Image(); im.src = u; held.set(u, im); };
     setInterval(() => { try { document.querySelectorAll('img').forEach((im) => grab(im.currentSrc || im.src)); document.querySelectorAll('[style*="url("]').forEach((el) => { (String(el.getAttribute('style')).match(/url\(["']?([^"')]+)/g) || []).forEach((m) => grab(new URL(m.replace(/^url\(["']?/, ''), location.href).href)); }); } catch (e) {} }, 200);
   });
+  const rewrites = [];
+  if (NO_KEEP) rewrites.push(['const IMAGE_KEEP_MAX = 300;', 'const IMAGE_KEEP_MAX = 0;']);
   if (FLOW === 'gs') {
     // グランドスラム(B)の黒いサンタへ、デバッグのレイドの入口から入る(raid-memory-compare.js --gs と同じ差し替え)
     await page.addInitScript(() => { window.__mhGsKind = 'b'; });
-    const rewrites = [["if (onStartBattle) onStartBattle('a', pk ? RAID_XMAS_A_TIERS.length - 1 : fightTier - 1, {", "if (onStartBattle) onStartBattle(window.__mhGsKind || 'a', pk ? RAID_XMAS_A_TIERS.length - 1 : fightTier - 1, {"],
-      ["const xmasFight = !isB && !!opts && opts.ev === 'xmas';", "const xmasFight = !!opts && opts.ev === 'xmas';"]];
-    await page.route('**/game-system.compiled.js*', async (route) => { const res = await route.fetch(); let body = await res.text(); for (const [a, b] of rewrites) body = body.replace(a, b); await route.fulfill({ response: res, body }); });
+    rewrites.push(["if (onStartBattle) onStartBattle('a', pk ? RAID_XMAS_A_TIERS.length - 1 : fightTier - 1, {", "if (onStartBattle) onStartBattle(window.__mhGsKind || 'a', pk ? RAID_XMAS_A_TIERS.length - 1 : fightTier - 1, {"],
+      ["const xmasFight = !isB && !!opts && opts.ev === 'xmas';", "const xmasFight = !!opts && opts.ev === 'xmas';"]);
   }
+  if (rewrites.length) await page.route('**/game-system.compiled.js*', async (route) => { const res = await route.fetch(); let body = await res.text(); for (const [a, b] of rewrites) { if (!body.includes(a)) console.log(`差し替えが当たらない: ${a.slice(0, 40)}`); body = body.replace(a, b); } await route.fulfill({ response: res, body }); });
   await page.route('**/functions/v1/**', (r) => r.fulfill({ status: 503, contentType: 'application/json', body: '{}' }));
   await page.route('**/rest/v1/**', (r) => r.fulfill({ status: r.request().method() === 'POST' ? 201 : 200, contentType: 'application/json', body: '[]' }));
   const cdp = await ctx.newCDPSession(page);
