@@ -1704,6 +1704,10 @@ const MSX_CSS = `
 .msx-md-tcap{flex:none;margin-top:3px;padding:0 2px 0 4px;background:#0f172a;border-radius:8px;min-height:30px}
 .msx .msx-md-tcap .msx-md-legb{min-height:28px;padding:0 6px;font-size:10.5px;white-space:nowrap}
 .msx-md-tcap small{white-space:nowrap}
+/* 2026-12-09 r1209-007(点検): 幅360・320 では「技 初めから使える技 2/17」と「ⓘ 技の見方」が1行に入りきらず、ボタンが右端で切れていた。
+   入りきらないときだけ数の前で2行に折り、ボタンは縮めない */
+.msx-md-tcap small{white-space:normal;word-break:keep-all;min-width:0;line-height:1.15}
+.msx .msx-md-tcap .msx-md-legb{flex:none}
 .msx-md-low>.msx-md-bot{margin-top:0}
 .msx-md-low>.msx-md-bot>.msx-md-tw{margin-top:3px}
 /* 2026-12-05 社長「スペース空いてるから覚えかたまで1画面で出して」: 右の技の説明の欄を左の技の表の高さで切らず(中で巻かない)、中身の高さまで伸ばす。
