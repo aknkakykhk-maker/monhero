@@ -228,17 +228,18 @@
     golem: [[['st', 'pow', 1]], [['st', 'pow', 2], ['hp', -30]], [['st', 'tough', 2]]],
     tiger: [[['st', 'hit', 0.5]], [['loy', 6], ['st', 'hit', 1], ['hp', -10]], [['st', 'hit', 1], ['st', 'eva', 0.5]]],
     ham: [[['st', 'pow', 1]], [['apt', 1, 2], ['hp', -10]], [['st', 'pow', 1], ['st', 'eva', 1]]],
-    pixie: [[['str', -20], ['st', 'wise', 0.5]], [['st', 'wise', 2], ['hp', -10]], [['apt', 3, 2]]],
+    pixie: [[['str', -20], ['st', 'wise', 0.5]], [['st', 'wise', 2], ['hp', -10]], [['apt', 3, 2], ['st', 'wise', 0.5]]],
     monol: [[['str', -20], ['hp', 10]], [['st', 'tough', 2], ['hp', -10]], [['st', 'tough', 1], ['buff', 'yaruki']]],
     plant: [[['hp', 30]], [['mas', 20], ['st', 'life', 1.5], ['hp', -10]], [['st', 'life', 2]]],
-    zan: [[['st', 'eva', 1]], [['st', 'hit', 1], ['st', 'eva', 1], ['hp', -20]], [['apt', 1, 2]]],
+    zan: [[['st', 'eva', 1]], [['st', 'hit', 1], ['st', 'eva', 1], ['hp', -20]], [['apt', 1, 2], ['st', 'eva', 0.5]]],
     ark: [[['rand', 1]], [['apt', 'best', 2], ['hp', -10]], [['all', 0.5]]],
     undine: [[['str', -20], ['hp', 10]], [['st', 'wise', 1], ['st', 'hit', 1], ['hp', -10]], [['st', 'hit', 2]]],
     yggdrasil: [[['hp', 30]], [['buff', 'iki'], ['st', 'life', 1], ['st', 'tough', 1], ['hp', -10]], [['st', 'life', 1], ['st', 'tough', 1]]],
-    ghost: [[['str', -20], ['st', 'eva', 0.5]], [['st', 'eva', 2], ['hp', -10]], [['apt', 2, 2]]],
+    ghost: [[['str', -20], ['st', 'eva', 0.5]], [['st', 'eva', 2], ['hp', -10]], [['apt', 2, 2], ['st', 'eva', 0.5]]],
     illumine: [[['st', 'hit', 1]], [['apt', 2, 2], ['hp', -10]], [['st', 'hit', 1], ['st', 'eva', 1]]],
     kyubi: [[['pop', 3], ['str', -10]], [['st', 'wise', 1], ['st', 'hit', 1], ['hp', -10]], [['st', 'wise', 2]]],
   });
+  //   2026-12-09 社長: その3が距離適性だけだったピクシー・ザン・ゴーストにも得意な能力の小アップを足し、持ち物「受け継ぐもの」の倍率が掛かるようにした
   const LIN_APT_STAT = Object.freeze(['pow', 'hit', 'eva', 'wise']); // 距離適性を上げられないときに代わりに中アップする能力(零・近・中・遠)
   const LOTTERY = Object.freeze([{ key: 'self', p: 0.4 }, { key: 'rest', p: 0.25 }, { key: 'talk', p: 0.15 }, { key: 'tip', p: 0.1 }, { key: 'pal', p: 0.1 }]);
   const START_STAT_DIV = 25; // はじめの能力 = 1位の値 ÷ 25
