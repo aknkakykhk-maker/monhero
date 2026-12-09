@@ -32,6 +32,7 @@ const NO_GC = args.includes('--no-gc'); // 測る前に GC をしない(ふだ�
 const LAYER_TREE = args.includes('--layer-tree'); // 開発者ツールの描画の層の記録を入れる(raid-memory-compare.js と同じ。道具の見かけを確かめる用)
 const LOWMEM_AUDIO = args.includes('--lowmem-audio'); // メモリの少ない端末の音の持ち方(ビートの曲も区切る)にする
 const ALL_ALLOC = args.includes('--all-alloc'); // 描画のプロセスの部品を全部(1段目)持っておき、始めからの増えの大きい順に出す
+const IMG_LIST = args.includes('--img-list'); // 絵の置き場の1枚ずつの大きさを出す
 const URLS = args.includes('--urls'); // 回ごとに、新しく読んだ絵の URL(ページの資源の一覧・data:/blob: も)を出す
 const NOVEL = Number(opt('--novel', '0')); // 始める前に事件簿を開いてこの回数送り、閉じる(事件簿が裏で残す物を見る)
 const PORT = 8000 + Math.floor(Math.random() * 900);
@@ -110,11 +111,17 @@ const infra = async (browser) => {
       const all = {}; for (const k of Object.keys(a)) { if (k.split('/').length <= 2 && a[k].attrs && a[k].attrs.size) all[k] = mb(hex(a[k].attrs.size.value)); }
       out.allAlloc = all; out.rssAnonShmem = { rss: mb(rss) };
     }
+    // 描画のプロセスは1つとは限らない(Service Worker の分など)。全部を足す(上書きしない)
+    const add = (k, v) => { out[k] = (out[k] || 0) + v; };
     if (/Renderer/.test(p)) {
       const buf = sz('partition_alloc/partitions/buffer');
-      Object.assign(out, { img: mb(sz('cc/image_memory')), tile: mb(sz('cc/tile_memory')), pa: mb(sz('partition_alloc') - buf), buf: mb(buf), v8: mb(sz('v8')), dom: mb(sz('blink_gc')), malloc: mb(sz('malloc')), rss: mb(rss) });
-    } else if (/GPU/.test(p)) Object.assign(out, { gpu: mb(sz('gpu')), gpuRss: mb(rss) });
+      add('img', sz('cc/image_memory')); add('tile', sz('cc/tile_memory')); add('pa', sz('partition_alloc') - buf); add('buf', buf);
+      add('v8', sz('v8')); add('dom', sz('blink_gc')); add('malloc', sz('malloc'));
+      // 絵の置き場の1枚ずつ(cc/image_memory の下の段)。大きい順に数を数える
+      if (IMG_LIST) for (const k of Object.keys(a)) if (/^cc\/image_memory\/.+/.test(k) && a[k].attrs && a[k].attrs.size && !/\/.+\//.test(k.slice(16))) (out.imgItems = out.imgItems || []).push(Math.round(hex(a[k].attrs.size.value) / 104857.6) / 10);
+    } else if (/GPU/.test(p)) add('gpu', sz('gpu'));
   }
+  for (const k of ['img', 'tile', 'pa', 'buf', 'v8', 'dom', 'malloc', 'gpu']) out[k] = mb(out[k]);
   return out;
 };
 
@@ -178,6 +185,7 @@ const infra = async (browser) => {
       abN: window.__mhLiveAudio ? window.__mhLiveAudio.n : null, abMB: window.__mhLiveAudio ? Math.round(window.__mhLiveAudio.bytes / 1048576) : null,
       iv: window.__mhLiveIntervals ? window.__mhLiveIntervals.size : null, imLive: window.__mhLiveImages ? window.__mhLiveImages.n : null, js: Math.round(performance.memory.usedJSHeapSize / 1048576) })).catch(() => ({}));
     const r = { label, t: Math.round((Date.now() - t0) / 1000), ...(await infra(browser).catch(() => ({}))), jsUsed: p.js, nodes: m.Nodes, listeners: m.JSEventListeners, ...p };
+    if (IMG_LIST && r.imgItems) { const it = r.imgItems.sort((x, y) => y - x); console.log(`      絵の置き場 ${it.length} 枚: ${it.slice(0, 30).join(' ')}${it.length > 30 ? ' …' : ''}`); delete r.imgItems; }
     if (ALL_ALLOC && r.allAlloc) {
       const base = mark.base || (mark.base = r.allAlloc);
       const diff = Object.entries(r.allAlloc).map(([k, v]) => [k, v - (base[k] || 0), v]).filter((x) => Math.abs(x[1]) >= 3).sort((x, y) => y[1] - x[1]).slice(0, 14);
@@ -210,7 +218,7 @@ const infra = async (browser) => {
       r.imgUrls = all.length; r.newUrls = fresh;
       console.log(`      絵の URL ${all.length}(新しく ${fresh.length}): ${fresh.slice(0, 25).join(' ')}${fresh.length > 25 ? ' …' : ''}`);
     }
-    console.log(`${String(r.t).padStart(4)}s ${label.padEnd(14)} 絵 ${r.img} 層 ${r.tile} PA ${r.pa} buf ${r.buf} JS ${r.jsUsed}(v8 ${r.v8}) DOM ${r.dom} malloc ${r.malloc} rss ${r.rss} | GPU ${r.gpu}/${r.gpuRss} | 部品 ${r.nodes} 監視 ${r.listeners} canvas ${r.canvas} 音 ${r.abN}本 ${r.abMB}MB interval ${r.iv} media ${r.media} Image ${r.imLive}${r.all != null ? ` | 全体(無名+共有) ${r.all} 山(キャッシュ込み) ${r.allPeak} ${JSON.stringify(r.procs || {})}` : ''}`);
+    console.log(`${String(r.t).padStart(4)}s ${label.padEnd(14)} 絵 ${r.img} 層 ${r.tile} PA ${r.pa} buf ${r.buf} JS ${r.jsUsed}(v8 ${r.v8}) DOM ${r.dom} malloc ${r.malloc} | GPU ${r.gpu} | 部品 ${r.nodes} 監視 ${r.listeners} canvas ${r.canvas} 音 ${r.abN}本 ${r.abMB}MB interval ${r.iv} media ${r.media} Image ${r.imLive}${r.all != null ? ` | 全体(無名+共有) ${r.all} 山(キャッシュ込み) ${r.allPeak} ${JSON.stringify(r.procs || {})}` : ''}`);
     return r;
   };
 
