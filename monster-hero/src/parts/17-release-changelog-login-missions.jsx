@@ -229,7 +229,7 @@ const RELEASE_FLAGS = { speciesChallenge: SPECIES_CHALLENGE_PUBLIC_RELEASE, tact
   monsucMoveAttack: true, // 2026-12-07 社長「公開する」(r1207-003 追記1・ミハリ OK 済み)
   // モンサクの決まった月に遊ぶと起きる出来事を、遊びの結果と1枚にまとめる(r1209-001 ②・社長「この形で作る」)。
   //   偽のあいだは今までどおり「遊んだ!」→ 出来事 → 出来事の結果。デバッグ設定の入口から開いたときは偽でも試せる(56-monhero-success-main.jsx の msxPlayMergeOn)
-  monsucPlayMerge: false,
+  monsucPlayMerge: true, // 2026-12-09 社長「この形で作る」→ 公開(r1209-001 ②・ミハリの確認のあと)
   // MFバトルカードの助手のおしゃべり(AI)(2026-10-25 社長が3つとも選んだ)。中継役 card-assistant-talk を窓口が出して、社長が「公開」と言ったら真にする。
   //   偽のあいだは、デバッグ端末だけが呼べる(83-card-battle-talk-ai.jsx の cardTalkOpen)。オプションの入/切もデバッグ端末だけに出る
   cardAssistantTalk: true, // 2026-10-26 社長「公開する」
