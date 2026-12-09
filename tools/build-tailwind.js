@@ -195,6 +195,14 @@ function buildTailwindIfNeeded() {
   return { changed: true, fingerprint: fp, size };
 }
 
+// build.js --materialize --force から呼ぶ。指紋が合っていても必ず作り直す(CI が「作った物 = 記録済み」を確かめるため)
+function buildTailwindForce() {
+  const fp = fingerprint();
+  const size = generate(fp);
+  if (size === null) return { changed: false, fingerprint: fp, missingTool: true };
+  return { changed: true, fingerprint: fp, size };
+}
+
 // build.js --check と CI から呼ぶ。作り直さずに古くないかだけ見る
 function checkTailwind() {
   if (!fs.existsSync(OUT)) return { ok: false, reason: 'monster-hero/tailwind.css がありません' };
@@ -205,7 +213,7 @@ function checkTailwind() {
   return { ok: true, fingerprint: fp };
 }
 
-module.exports = { buildTailwindIfNeeded, checkTailwind, fingerprint, withRotationCopy, OUT, CONFIG_SOURCE };
+module.exports = { buildTailwindIfNeeded, buildTailwindForce, checkTailwind, fingerprint, withRotationCopy, OUT, CONFIG_SOURCE };
 
 if (require.main === module) {
   if (process.argv.includes('--check')) {

@@ -140,6 +140,8 @@ function syncPartsAndGameSystem({ dryRun = false, fromParts = false } = {}) {
 // 検査が vm で動かす変換は今までどおりコメントを残す(読みやすさ・行の手がかりのため)
 function transformGameSystem({ forRelease = false } = {}) {
   const src = fs.readFileSync(GAME_SYSTEM, 'utf8');
+  const cached = readTransformCache(src, forRelease);
+  if (cached.code !== null) return cached.code;
   const out = babel.transformSync(src, {
     filename: 'game-system.jsx',
     presets: [[require.resolve('@babel/preset-react'), { runtime: 'classic' }]],
@@ -152,7 +154,47 @@ function transformGameSystem({ forRelease = false } = {}) {
     ...(forRelease ? { generatorOpts: { jsescOption: { minimal: true } } } : {}),
     sourceType: 'script',
   });
+  writeTransformCache(cached.file, out.code);
   return out.code;
+}
+
+// 変換の使い回し(2026-12-09 r1209-005 ⑤ 検査を速くする)。
+// 18MB の game-system.jsx を Babel で変換するのに1回15秒ほどかかり、build.js → build.js --check → check-syntax.js … と
+// 同じ中身を公開のたびに何度も変換していた。「元の中身 + 変換の設定 + Babel の版」が同じなら結果も同じなので、
+// 手元では tools/out/transform-cache/ に結果を置いて使い回す。元が1文字でも変われば鍵が変わり、変換し直す。
+// 変換に失敗(構文エラー)したときは何も置かないので、毎回ちゃんと落ちる。
+// GitHub の CI(環境変数 CI)では使わない(公開の前の確かめは、毎回いちから変換する)。やめるなら MH_NO_TRANSFORM_CACHE=1
+const TRANSFORM_CACHE_DIR = path.join(__dirname, 'out', 'transform-cache');
+const TRANSFORM_CACHE_KEEP = 6;
+function readTransformCache(src, forRelease) {
+  if (process.env.CI || process.env.MH_NO_TRANSFORM_CACHE) return { code: null, file: null };
+  try {
+    const versions = ['@babel/core', '@babel/preset-react'].map((n) => require(`${n}/package.json`).version).join('/');
+    const key = require('crypto').createHash('sha256').update(`v1\n${versions}\n${forRelease ? 'release' : 'check'}\n`).update(src).digest('hex').slice(0, 32);
+    const file = path.join(TRANSFORM_CACHE_DIR, `${key}.js`);
+    if (!fs.existsSync(file)) return { code: null, file };
+    const text = fs.readFileSync(file, 'utf8');
+    // 書きかけを読まないよう、末尾に長さの印を付けてある
+    const m = text.match(/\n\/\/ transform-cache-length: (\d+)\n$/);
+    if (!m) return { code: null, file };
+    const code = text.slice(0, text.length - m[0].length);
+    if (code.length !== Number(m[1])) return { code: null, file };
+    return { code, file };
+  } catch (e) {
+    return { code: null, file: null };
+  }
+}
+function writeTransformCache(file, code) {
+  if (!file) return;
+  try {
+    fs.mkdirSync(TRANSFORM_CACHE_DIR, { recursive: true });
+    const tmp = `${file}.${process.pid}.tmp`;
+    fs.writeFileSync(tmp, `${code}\n// transform-cache-length: ${code.length}\n`);
+    fs.renameSync(tmp, file);
+    const old = fs.readdirSync(TRANSFORM_CACHE_DIR).filter((n) => n.endsWith('.js'))
+      .map((n) => ({ n, t: fs.statSync(path.join(TRANSFORM_CACHE_DIR, n)).mtimeMs })).sort((a, b) => b.t - a.t).slice(TRANSFORM_CACHE_KEEP);
+    for (const o of old) fs.rmSync(path.join(TRANSFORM_CACHE_DIR, o.n), { force: true });
+  } catch (e) { /* 置けなくても変換の結果は返す */ }
 }
 
 // vm上でトップレベルのconstを取り出すために末尾へ追記する行。
@@ -649,6 +691,18 @@ function imageFilePath(rel) {
 // 例: artSourcePath('dye-masks', 'undine-dye-mask.PNG')
 function artSourcePath(...parts) {
   return path.join(REPO_ROOT, 'tools', 'art-sources', ...parts);
+}
+
+// game-system.jsx が手元に無いとき(clone した直後・main が記録をやめたあと)は、parts をつないで作る(2026-12-09 r1209-005 ②)。
+// このファイルを読む道具は数百本あるので、ここ1か所で受ける。在るときは何もしない(古いかどうかは build.js・build.js --check が見る)。
+// 検査は同時に何本も走るので、書きかけを読ませないよう別名で書いてから置き換える
+if (!fs.existsSync(GAME_SYSTEM) && fs.existsSync(PARTS_MANIFEST)) {
+  try {
+    const assembled = assembleParts();
+    const tmp = `${GAME_SYSTEM}.${process.pid}.tmp`;
+    fs.writeFileSync(tmp, generatedHeader(sha16(assembled)) + assembled);
+    fs.renameSync(tmp, GAME_SYSTEM);
+  } catch (e) { /* 作れなければ、読む側が今までどおり「無い」で落ちる */ }
 }
 
 module.exports = { REPO_ROOT, GAME_SYSTEM, PARTS_DIR, PARTS_MANIFEST, readPartsManifest, assembleParts, readDifficultyIds, readAppSource, screenSource, syncPartsAndGameSystem, splitGeneratedFile, generatedHeader, transformGameSystem, loadDyeModule, loadEmbeddedImages, imageForBaseId, decodeDataUrl, imageFilePath, artSourcePath, createCanvas };

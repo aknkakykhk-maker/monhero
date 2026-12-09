@@ -5,6 +5,7 @@
 //   node tools/repo/progress-prune.js                 数と大きさだけ出す(何も消さない)
 //   node tools/repo/progress-prune.js --list          消してよい物の一覧も出す
 //   node tools/repo/progress-prune.js --apply         作業ツリーから消す(git rm はしない。あとで git add -A docs/progress)
+//   node tools/repo/progress-prune.js --base docs/proto   ほかの記録置き場を同じ決まりで洗う(既定は docs/progress)
 //   node tools/repo/progress-prune.js --recent <ファイル>   最近さわった物の一覧(1行1パス)を渡す。そのフォルダは残す
 //
 // 残す物:
@@ -21,7 +22,7 @@ const path = require('path');
 const { execFileSync } = require('child_process');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const BASE = 'docs/progress';
+
 const MEDIA = /\.(png|jpe?g|webp|gif|mp4|webm|mov|mp3|m4a|wav|ogg)$/i;
 const TEXT = /\.(md|js|jsx|mjs|cjs|json|ya?ml|html?|py|sh|txt|css|ts|tsv|csv|sql|svg)$/i;
 const SKIP = [/(^|\/)node_modules\//, /^monster-hero\/src\/game-system\.jsx$/, /\.compiled\.js$/, /^tools\/package-lock\.json$/];
@@ -30,6 +31,10 @@ const BIG = 8 * 1024 * 1024;
 const args = process.argv.slice(2);
 const has = (f) => args.includes(f);
 const val = (f) => { const i = args.indexOf(f); return i >= 0 ? args[i + 1] : null; };
+// 見る場所。既定は docs/progress。ほかの記録置き場(docs/playbot・docs/proto)も --base で同じ決まりで洗える
+const BASE = (val('--base') || 'docs/progress').replace(/\/+$/, '');
+const BASE_PARTS = BASE.split('/');
+const escRe = (t) => t.replace(/[-/\\^$*+?.()|[\]{}]/g, '\\$&');
 
 const tracked = execFileSync('git', ['ls-files', '-z'], { cwd: ROOT, maxBuffer: 1 << 28 }).toString().split('\0').filter(Boolean);
 const inBase = tracked.filter((f) => f.startsWith(`${BASE}/`));
@@ -54,15 +59,15 @@ const resolveRef = (raw, why) => {
   if (fileSet.has(p)) { keepFile(p, why); return; }
   // 実在するフォルダ: 中を全部残す。ただし直下の大きな作業場(docs/progress/beat など)そのものを指す参照は
   // 「場所の案内」なので、その直下に置いてあるファイルだけを残す(下のフォルダは、それぞれの参照で決まる)。
-  if (dirSet.has(p)) { if (p.split('/').length === 3) keepFlat(p, why); else keepDir(p, why); return; }
+  if (dirSet.has(p)) { if (p.split('/').length === BASE_PARTS.length + 1) keepFlat(p, why); else keepDir(p, why); return; }
   // 無い名前(もう消した物・「*.png」「<幅>.png」のような書き方): 実在するいちばん深い親フォルダの直下だけ残す
   for (let d = path.posix.dirname(p); d.length > BASE.length; d = path.posix.dirname(d)) {
     if (dirSet.has(d)) { keepFlat(d, why); return; }
   }
 };
 
-const ABS = /docs\/progress\/[^\s"'`<>|\\^{}\[\]]+/g;
-const JOIN = /['"]docs['"]\s*,\s*['"]progress['"]((?:\s*,\s*['"][^'"]+['"])*)/g;
+const ABS = new RegExp(`${escRe(BASE)}/[^\\s"'\`<>|\\\\^{}\\[\\]]+`, 'g');
+const JOIN = new RegExp(`${BASE_PARTS.map((t) => `['"]${escRe(t)}['"]`).join('\\s*,\\s*')}((?:\\s*,\\s*['"][^'"]+['"])*)`, 'g');
 const REL = /(?:\]\(|src=["']|href=["']|["'`(])((?:\.\.?\/)[^\s"'`<>)]+|[A-Za-z0-9_][^\s"'`<>)(:]*\.(?:png|jpe?g|webp|gif|mp4|webm|mp3|m4a|wav|md|json|html))/g;
 
 const scan = (file) => {
@@ -70,7 +75,7 @@ const scan = (file) => {
   let st; try { st = fs.statSync(abs); } catch (e) { return; }
   if (!st.isFile() || st.size > BIG) return;
   const text = fs.readFileSync(abs, 'utf8');
-  if (!text.includes('progress') && !file.startsWith(`${BASE}/`)) return;
+  if (!text.includes(BASE_PARTS[BASE_PARTS.length - 1]) && !file.startsWith(`${BASE}/`)) return;
   const why = file;
   for (const m of text.matchAll(ABS)) resolveRef(m[0], why);
   for (const m of text.matchAll(JOIN)) {
