@@ -247,7 +247,8 @@ const VIEW={width:390,height:844};
         localX:x,localY:y,rect:{left:rect.left,top:rect.top,width:rect.width,height:rect.height}};
     },subLane);
     const pressedSubLanes=()=>page.evaluate(()=>[...document.querySelectorAll('[data-rhythm-sublane-feedback]')]
-      .map((el,i)=>el.dataset.pressed==='true'?i:-1).filter(i=>i>=0));
+      // 2026-12-06 から押した光は舞台の絵(RHYTHM_STAGE_CANVAS)で描き、部品に data-pressed を書かない。そのときは部品に覚えた「光らせたい」(_mhGlowWantPressed)を読む(2026-12-09 夜の全検査)
+      .map((el,i)=>(el.dataset.pressed==='true'||el._mhGlowWantPressed===true)?i:-1).filter(i=>i>=0));
     const tapAt=async(x,y)=>{
       await page.mouse.move(x,y);
       await page.mouse.down();
