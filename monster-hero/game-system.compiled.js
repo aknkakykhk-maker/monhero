@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: da1fa23cfe6da2cd
+// source-sha256: c6ad5e8fe153a441
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -265949,6 +265949,10 @@ const MSX_CSS = `
    全30体の技を押して測った一番長い技(幅390で 387・幅320で 324)に収まる高さを下限にして、押し分けても欄の高さを変えない */
 /* 幅320は欄が升目の下に積まれ、min-height:100%(=自分の高さ)が効かず技ごとに高さが変わった。一番長い技に収まる高さを下限にする */
 @container (max-width: 359px){.msx-md-tw>.msx-md-td{min-height:340px}}
+/* 2026-12-09 r1209-007(点検): 幅320×568 であつの育成のトレーニング(下に「あつ流アレンジ」の段が増える)では、景色の枠が高さ 47px まで縮み、
+   集まった仲間の札の列(効き目の帯の上の残り)が高さ0になって札が見えなかった。景色の枠は 120px を下限にし、入りきらない背の低い画面だけ中を縦に送る */
+.msx .v-scene[data-msx-train-swipe]{min-height:120px}
+.msx .v-body:has(>.v-scene[data-msx-train-swipe]){overflow-y:auto;overscroll-behavior:contain}
 @container (max-width: 359px){.msx-md-tcap{min-height:26px}.msx .msx-md-tcap .msx-md-legb{min-height:26px}.msx-md-tw .msx-md-tg{grid-template-columns:repeat(4,44px)}.msx .msx-md-tw .msx-md-tg .tc,.msx-md-tw .msx-md-tg .no{width:44px}} /* 押せる札は 44px(41px だと押しにくい・2026-12-08) */
 @container (min-height: 600px){
 .msx .msx-md .msx-dt-close{margin-top:6px;padding:7px}

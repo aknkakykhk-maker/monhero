@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: 9ea3d63d9127bf26
+// generated-sha256: 5816d9dc2f5902d5
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -119330,6 +119330,10 @@ const MSX_CSS = `
    全30体の技を押して測った一番長い技(幅390で 387・幅320で 324)に収まる高さを下限にして、押し分けても欄の高さを変えない */
 /* 幅320は欄が升目の下に積まれ、min-height:100%(=自分の高さ)が効かず技ごとに高さが変わった。一番長い技に収まる高さを下限にする */
 @container (max-width: 359px){.msx-md-tw>.msx-md-td{min-height:340px}}
+/* 2026-12-09 r1209-007(点検): 幅320×568 であつの育成のトレーニング(下に「あつ流アレンジ」の段が増える)では、景色の枠が高さ 47px まで縮み、
+   集まった仲間の札の列(効き目の帯の上の残り)が高さ0になって札が見えなかった。景色の枠は 120px を下限にし、入りきらない背の低い画面だけ中を縦に送る */
+.msx .v-scene[data-msx-train-swipe]{min-height:120px}
+.msx .v-body:has(>.v-scene[data-msx-train-swipe]){overflow-y:auto;overscroll-behavior:contain}
 @container (max-width: 359px){.msx-md-tcap{min-height:26px}.msx .msx-md-tcap .msx-md-legb{min-height:26px}.msx-md-tw .msx-md-tg{grid-template-columns:repeat(4,44px)}.msx .msx-md-tw .msx-md-tg .tc,.msx-md-tw .msx-md-tg .no{width:44px}} /* 押せる札は 44px(41px だと押しにくい・2026-12-08) */
 @container (min-height: 600px){
 .msx .msx-md .msx-dt-close{margin-top:6px;padding:7px}
