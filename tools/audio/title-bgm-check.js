@@ -153,6 +153,9 @@ const check = (name, ok, detail = '') => { results.push({ name, ok }); console.l
     window.__leaked = [];
     window.addEventListener('click', (e) => {
       const btn = e.target && e.target.closest && e.target.closest('button');
+      // 起動画面は押してから動き(約0.76秒)のあとに閉じるので、指を離したときの click は「TAP TO START」自身に届く。
+      // これはトップ画面へ届いたのではないので数えない(見たいのは、その下のトップ画面のボタンが押されないこと。2026-12-09 夜の全検査)
+      if (btn && btn.classList.contains('mhb-start')) return;
       window.__leaked.push(btn ? (btn.innerText || '').replace(/\s+/g, ' ').slice(0, 20) : '(ボタン以外)');
     });
   });
@@ -216,10 +219,19 @@ const check = (name, ok, detail = '') => { results.push({ name, ok }); console.l
     const halloweenNow = await page.evaluate(() => {
       try { return Date.now() >= Date.parse(HALLOWEEN_NIGHT_START_AT) && Date.now() < Date.parse(HALLOWEEN_NIGHT_END_AT); } catch (e) { return false; }
     });
+    // クリスマス(レイドの開催中)も同じく、HOMEの曲(自分で選んでいないとき)は「Dear Santa」になる(60-app の xmasEventBgmOpenAt・XMAS_HOME_BGM_TRACK)。
+    // 曲のファイルはゲームの曲の一覧から引く(期間かどうかも見るたびに数え直す。2026-12-09 夜の全検査で12月に落ちていた)
+    const xmasSrc = await page.evaluate(() => {
+      try {
+        if (!xmasEventBgmOpenAt(Date.now())) return null;
+        const t = BGM_TRACKS.find(x => x.id === XMAS_HOME_BGM_TRACK);
+        return t ? String(t.src).split("/").pop() : null; // 鳴っている曲は「audio/」を除いた名前で返る
+      } catch (e) { return null; }
+    });
     let homeOk = false;
     for (let i = 0; i < 20; i++) {
       await page.waitForTimeout(500);
-      if ((await playing()).some(s => s === homeSrc || (halloweenNow && /crazy-party-night-full/.test(s)))) { homeOk = true; break; }
+      if ((await playing()).some(s => s === homeSrc || (halloweenNow && /crazy-party-night-full/.test(s)) || (xmasSrc && s === xmasSrc))) { homeOk = true; break; }
     }
     check('トップ画面へ進むとHOMEのBGMへ切り替わる', homeOk,
       `既定は ${homeSrc} / いま ${(await playing()).join(',') || '(無音)'}`);
