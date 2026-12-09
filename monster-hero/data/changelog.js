@@ -63,11 +63,12 @@ const CHANGELOG = [
     assistantNotice:{ id:'update_notice_datte_sukidamon_v1', type:'content' },
   },
   {
-    date: "2026-12-09 20:41", type:'fix', group:'success', status:'new',
-    title:'育てたモンスターの詳細で、技の説明が読みやすくなりました',
+    date: "2026-12-09 22:05", type:'fix', group:'success', status:'new',
+    title:'育成の画面で、技の説明と集まった仲間が見やすくなりました',
     items:[
       '幅の狭いスマホで、技の説明の字が1文字ずつ縦に並んで読めなかったのを直しました。',
       '技の説明は、技の表の下に並ぶようになりました。',
+      '背の低いスマホで、あつと育成するときのトレーニングに集まった仲間が隠れて見えなかったのを直しました。',
     ],
   },
   {
