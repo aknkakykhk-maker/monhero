@@ -1,0 +1,252 @@
+#!/usr/bin/env node
+// 同じ遊び方を何回も続けて、描画のプロセス全体のメモリが「回ごとに戻るか・階段のように増え続けるか」を測る
+// (2026-12-10 r1210-002 社長「この程度でメモリ不足って違和感ある。もっと根本的な部分な気がする」)。
+//
+//   node tools/run/repeat-memory-measure.js --flow gs|beat|nav [--n 8] [--cpu 4] [--secs 90] [--mem-limit <MB>] [--json <出力>]
+//     gs   … グランドスラムの黒いサンタ(デバッグの入口・段階5)を AUTO で --secs 秒ずつ、続けて n 戦(終わらなければ降参)
+//     beat … モンヒロビートのソロライブで、曲えらびの上から順に違う曲を --secs 秒ずつ n 曲(やめる → 曲えらびへ戻る)
+//     nav  … HOME ⇄ マーケット・モンヒロバトル・モンヒロビート・設定・カード・ライフ・神殿 を n 周
+//     --mem-limit … ブラウザ全体(描画・GPU・本体)のメモリの上限(MB)。弱い端末のまね。超えるとカーネルがいちばん大きいプロセスを落とす
+//
+// 1回ごとに取るもの(GC のあと。rss はプロセスの実の使用量 private_footprint):
+//   描画のプロセス(memory-infra): 絵の置き場 cc/image_memory・描画の層 cc/tile_memory・Blink の置き場 partition_alloc(buffer 区画を除く)・
+//     buffer 区画(音の中身・取ったファイル。★Playwright の通信の記録の控えが上限まで入る)・JS(v8)・DOM(blink_gc)・malloc・プロセスの実メモリ(rss)
+//   GPU のプロセス: gpu・rss
+//   ページの中: DOM の数・イベントの監視の数(CDP)・<canvas>・<audio>/<video>・生きている AudioBuffer の数と MB・動いている setInterval の数
+// 合格・不合格の検査ではなく、数字を出す道具。通信は全部差し替える(本物へ書かない)
+'use strict';
+const http = require('http'), path = require('path'), fs = require('fs');
+const ROOT = path.resolve(__dirname, '..', '..');
+const { eventStorySeed } = require(path.resolve(__dirname, '..', 'boot/quiet-boot-seed'));
+const args = process.argv.slice(2);
+const opt = (k, d) => { const i = args.indexOf(k); return i >= 0 && args[i + 1] ? args[i + 1] : d; };
+const FLOW = opt('--flow', 'gs');
+const N = Math.max(1, Number(opt('--n', '8')) || 8);
+const CPU = Number(opt('--cpu', '4'));
+const SECS = Number(opt('--secs', FLOW === 'beat' ? '60' : '90'));
+const MEM_LIMIT = Number(opt('--mem-limit', '0'));
+const JSON_OUT = opt('--json', '');
+const PORT = 8000 + Math.floor(Math.random() * 900);
+let playwright;
+try { playwright = require('playwright'); } catch (e) { try { playwright = require(path.join(ROOT, 'tools', 'node_modules', 'playwright')); } catch (e2) { console.log('SKIP: playwright が無い'); process.exit(0); } }
+
+// 弱い端末のまね: 自分(node)を memory cgroup に入れる。子のブラウザも入る
+if (MEM_LIMIT > 0) {
+  try {
+    const line = fs.readFileSync('/proc/self/cgroup', 'utf8').split('\n').find((l) => /:memory:/.test(l));
+    const dir = path.join('/sys/fs/cgroup/memory', line.split(':')[2], `mh-repeat-${process.pid}`);
+    fs.mkdirSync(dir, { recursive: true });
+    fs.writeFileSync(path.join(dir, 'memory.limit_in_bytes'), String(MEM_LIMIT * 1048576));
+    fs.writeFileSync(path.join(dir, 'cgroup.procs'), String(process.pid));
+    process.on('exit', () => { try { fs.rmdirSync(dir); } catch (e) {} });
+    console.log(`メモリの上限 ${MEM_LIMIT}MB(${dir})`);
+  } catch (e) { console.log(`メモリの上限をかけられない: ${e.message}`); process.exit(1); }
+}
+
+const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json', '.css': 'text/css', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.svg': 'image/svg+xml', '.mp3': 'audio/mpeg', '.m4a': 'audio/mp4', '.ico': 'image/x-icon' };
+const serve = () => new Promise((resolve) => {
+  const server = http.createServer((req, res) => {
+    const file = path.join(ROOT, decodeURIComponent(req.url.split('?')[0]).replace(/^\/+/, ''));
+    if (!file.startsWith(ROOT) || !fs.existsSync(file) || fs.statSync(file).isDirectory()) { res.writeHead(404); res.end(); return; }
+    res.writeHead(200, { 'Content-Type': MIME[path.extname(file).toLowerCase()] || 'application/octet-stream' });
+    fs.createReadStream(file).pipe(res);
+  });
+  server.listen(PORT, () => resolve(server));
+});
+
+// ページの中の数え: 生きている AudioBuffer(FinalizationRegistry で GC されたら引く)・動いている setInterval
+const pageCounters = () => {
+  const live = { n: 0, bytes: 0 }; window.__mhLiveAudio = live;
+  const reg = new FinalizationRegistry((b) => { live.n -= 1; live.bytes -= b; });
+  const track = (buf) => { try { if (buf && !buf.__mhCounted) { buf.__mhCounted = true; const b = buf.length * buf.numberOfChannels * 4; live.n += 1; live.bytes += b; reg.register(buf, b); } } catch (e) {} return buf; };
+  const P = (window.BaseAudioContext || window.AudioContext || {}).prototype;
+  if (P && P.decodeAudioData) {
+    const dec = P.decodeAudioData;
+    P.decodeAudioData = function (data, ok, ng) { const p = dec.call(this, data, ok && ((b) => ok(track(b))), ng); return p && p.then ? p.then(track) : p; };
+    const cb = P.createBuffer; P.createBuffer = function (...a) { return track(cb.apply(this, a)); };
+  }
+  if (window.OfflineAudioContext) {
+    const sr = OfflineAudioContext.prototype.startRendering;
+    OfflineAudioContext.prototype.startRendering = function () { const p = sr.call(this); return p && p.then ? p.then(track) : p; };
+  }
+  const ivs = new Set(); window.__mhLiveIntervals = ivs;
+  const si = window.setInterval, ci = window.clearInterval;
+  window.setInterval = function (...a) { const id = si.apply(this, a); ivs.add(id); return id; };
+  window.clearInterval = function (id) { ivs.delete(id); return ci.call(this, id); };
+};
+
+const infra = async (browser) => {
+  const cdp = await browser.newBrowserCDPSession();
+  const ev = [];
+  cdp.on('Tracing.dataCollected', (e) => { for (const x of e.value || []) ev.push(x); });
+  const done = new Promise((r) => cdp.once('Tracing.tracingComplete', r));
+  await cdp.send('Tracing.start', { transferMode: 'ReportEvents', traceConfig: { includedCategories: ['disabled-by-default-memory-infra'], excludedCategories: ['*'], memoryDumpConfig: { triggers: [] } } });
+  await cdp.send('Tracing.requestMemoryDump', { deterministic: true, levelOfDetail: 'detailed' }).catch(() => {});
+  await cdp.send('Tracing.end'); await done; await cdp.detach().catch(() => {});
+  const names = {}; for (const e of ev) if (e.ph === 'M' && e.name === 'process_name' && e.args) names[e.pid] = e.args.name;
+  const hex = (v) => (typeof v === 'string' ? parseInt(v, 16) : Number(v)) || 0;
+  const mb = (v) => Math.round((v || 0) / 1048576);
+  const out = {};
+  for (const e of ev) {
+    const d = e.ph === 'v' && e.args && e.args.dumps; if (!d || !d.allocators) continue;
+    const a = d.allocators, sz = (k) => (a[k] && a[k].attrs && a[k].attrs.size ? hex(a[k].attrs.size.value) : 0);
+    const p = String(names[e.pid] || '');
+    const pt = d.process_totals || {}; const rss = hex(pt.private_footprint_bytes || pt.resident_set_bytes || 0);
+    if (/Renderer/.test(p)) {
+      const buf = sz('partition_alloc/partitions/buffer');
+      Object.assign(out, { img: mb(sz('cc/image_memory')), tile: mb(sz('cc/tile_memory')), pa: mb(sz('partition_alloc') - buf), buf: mb(buf), v8: mb(sz('v8')), dom: mb(sz('blink_gc')), malloc: mb(sz('malloc')), rss: mb(rss) });
+    } else if (/GPU/.test(p)) Object.assign(out, { gpu: mb(sz('gpu')), gpuRss: mb(rss) });
+  }
+  return out;
+};
+
+(async () => {
+  const server = await serve();
+  const browser = await playwright.chromium.launch({ executablePath: '/opt/pw-browsers/chromium', args: ['--enable-precise-memory-info', '--autoplay-policy=no-user-gesture-required', '--js-flags=--expose-gc'] });
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 3, isMobile: true, hasTouch: true });
+  const page = await ctx.newPage();
+  let crashed = null; const t0 = Date.now();
+  page.on('crash', () => { crashed = crashed || `${Math.round((Date.now() - t0) / 1000)}秒`; });
+  const errors = []; page.on('pageerror', (e) => errors.push(String(e).slice(0, 140)));
+  await page.addInitScript(() => {
+    const put = (k, v) => localStorage.setItem(k, JSON.stringify(v));
+    put('mh_breeder_name', '検査ブリーダー'); put('mh_breeder_icon', '🐣'); put('mh_onboarded', true); put('mh_tutorial_seen_v1', true);
+    put('mh_battle_tutorial_seen_v1', true); put('mh_battle_tutorial_guide_shown_v1', true);
+    put('mh_kiki_intro_seen_v1', true); put('mh_momosuke_intro_seen_v1', true); put('mh_intro_done', true);
+    put('mh_assistant_unlock_seen_v1', true); put('mh_update_notice_seen_v1', true); put('mh_rhythm_tutorial_seen_v1', true);
+    put('mh_inherited_unique_level_compensation_v1', true); put('mh_inherited_unique_level_compensation_pending_v1', false);
+    put('mh_unlocked_monsters', ['Mocchi', 'Mitarashi', 'Pixie', 'Mia', 'Pandora', 'Suezo', 'Ham', 'Zan', 'Tiger']);
+    window.__mhSupabaseStubbed = true;
+  });
+  await page.addInitScript(eventStorySeed());
+  await page.addInitScript(pageCounters);
+  if (FLOW === 'gs') {
+    // グランドスラム(B)の黒いサンタへ、デバッグのレイドの入口から入る(raid-memory-compare.js --gs と同じ差し替え)
+    await page.addInitScript(() => { window.__mhGsKind = 'b'; });
+    const rewrites = [["if (onStartBattle) onStartBattle('a', pk ? RAID_XMAS_A_TIERS.length - 1 : fightTier - 1, {", "if (onStartBattle) onStartBattle(window.__mhGsKind || 'a', pk ? RAID_XMAS_A_TIERS.length - 1 : fightTier - 1, {"],
+      ["const xmasFight = !isB && !!opts && opts.ev === 'xmas';", "const xmasFight = !!opts && opts.ev === 'xmas';"]];
+    await page.route('**/game-system.compiled.js*', async (route) => { const res = await route.fetch(); let body = await res.text(); for (const [a, b] of rewrites) body = body.replace(a, b); await route.fulfill({ response: res, body }); });
+  }
+  await page.route('**/functions/v1/**', (r) => r.fulfill({ status: 503, contentType: 'application/json', body: '{}' }));
+  await page.route('**/rest/v1/**', (r) => r.fulfill({ status: r.request().method() === 'POST' ? 201 : 200, contentType: 'application/json', body: '[]' }));
+  const cdp = await ctx.newCDPSession(page);
+  await cdp.send('Performance.enable'); await cdp.send('HeapProfiler.enable').catch(() => {});
+  const clickText = (src) => page.evaluate((s) => { const rx = new RegExp(s); const b = [...document.querySelectorAll('button')].find((x) => x.offsetParent && !x.disabled && rx.test((x.innerText || x.getAttribute('aria-label') || '').replace(/\s+/g, ' ').trim())); if (!b) return false; b.click(); return true; }, src).catch(() => false);
+  const closeAll = async () => { for (let i = 0; i < 10; i++) { if (!(await clickText('^(受け取る|閉じる|OK|確認|スキップ|あとで|あとで読む|とじる)$'))) break; await page.waitForTimeout(300); } };
+  const atHome = () => page.evaluate(() => !!document.querySelector('main.mh-home-scene') && !!document.querySelector('[data-home-fac="rhythm"]')).catch(() => false);
+  const goHome = async () => {
+    for (let i = 0; i < 20 && !(await atHome()); i++) {
+      const res = page.locator('[data-raid-jack-result] button').filter({ hasText: /戻る|HOME|閉じる/ }).first();
+      if (await res.isVisible().catch(() => false)) { await res.dispatchEvent('click').catch(() => {}); await page.waitForTimeout(900); continue; }
+      if (!(await clickText('^(HOME|ホーム|ホームへ|HOMEへ戻る|ホームに戻る)$')) && !(await clickText('^(閉じる|とじる|OK|あとで)$')) && !(await clickText('^(← ?)?(戻る|もどる)$|^←$|^(モード選び|HOME|ホーム)へ戻る$'))) {
+        await page.evaluate(() => { const b = [...document.querySelectorAll('button')].filter((x) => x.offsetParent && !x.disabled).map((x) => [x, x.getBoundingClientRect()]).filter(([, r]) => r.top < 120 && r.left < 120 && r.width > 0).sort((a, c) => a[1].top - c[1].top)[0]; if (b) b[0].click(); }).catch(() => {});
+      }
+      await page.waitForTimeout(800);
+    }
+    await page.waitForTimeout(1200); await closeAll();
+  };
+  const rows = [];
+  const mark = async (label) => {
+    if (crashed) return null;
+    await cdp.send('HeapProfiler.collectGarbage').catch(() => {}); await page.waitForTimeout(400);
+    await cdp.send('HeapProfiler.collectGarbage').catch(() => {}); await page.waitForTimeout(600);
+    const m = Object.fromEntries(((await cdp.send('Performance.getMetrics').catch(() => ({ metrics: [] }))).metrics || []).map((x) => [x.name, x.value]));
+    const p = await page.evaluate(() => ({ canvas: document.querySelectorAll('canvas').length, media: document.querySelectorAll('audio,video').length, img: document.images.length,
+      abN: window.__mhLiveAudio ? window.__mhLiveAudio.n : null, abMB: window.__mhLiveAudio ? Math.round(window.__mhLiveAudio.bytes / 1048576) : null,
+      iv: window.__mhLiveIntervals ? window.__mhLiveIntervals.size : null, js: Math.round(performance.memory.usedJSHeapSize / 1048576) })).catch(() => ({}));
+    const r = { label, t: Math.round((Date.now() - t0) / 1000), ...(await infra(browser).catch(() => ({}))), jsUsed: p.js, nodes: m.Nodes, listeners: m.JSEventListeners, ...p };
+    delete r.js; rows.push(r);
+    console.log(`${String(r.t).padStart(4)}s ${label.padEnd(14)} 絵 ${r.img} 層 ${r.tile} PA ${r.pa} buf ${r.buf} JS ${r.jsUsed}(v8 ${r.v8}) DOM ${r.dom} malloc ${r.malloc} rss ${r.rss} | GPU ${r.gpu}/${r.gpuRss} | 部品 ${r.nodes} 監視 ${r.listeners} canvas ${r.canvas} 音 ${r.abN}本 ${r.abMB}MB interval ${r.iv} media ${r.media}`);
+    return r;
+  };
+
+  await page.goto(`http://localhost:${PORT}/monster-hero/index.html`, { waitUntil: 'domcontentloaded', timeout: 90000 });
+  await page.getByRole('button', { name: 'TAP TO START' }).click({ timeout: 90000, force: true });
+  await page.getByRole('button', { name: 'トップ画面へ進む' }).click({ timeout: 30000 });
+  await page.waitForFunction(() => !!document.querySelector('main.mh-home-scene'), null, { timeout: 40000 });
+  await page.waitForTimeout(2500); await closeAll();
+  if (CPU > 1) await cdp.send('Emulation.setCPUThrottlingRate', { rate: CPU });
+  await page.waitForTimeout(8000);
+  await mark('HOME 始め');
+
+  const openDebugRaid = async () => {
+    if (await page.locator('[data-raid-fight-tier]').first().isVisible().catch(() => false)) return;
+    await goHome();
+    await page.getByRole('button', { name: '設定' }).first().dispatchEvent('click');
+    await page.getByRole('button', { name: 'ヘルプ' }).first().waitFor({ timeout: 20000 });
+    await page.getByRole('button', { name: 'ヘルプ' }).first().dispatchEvent('click');
+    await page.locator('[data-mh-help]').waitFor({ timeout: 20000 });
+    await page.locator('footer button[aria-label=""]').dispatchEvent('click');
+    await page.getByText('DEBUG MENU').first().waitFor({ timeout: 20000 });
+    await page.locator('summary').filter({ hasText: '⚔️ バトル' }).first().dispatchEvent('click');
+    await page.locator('[data-debug-raid-jack]').dispatchEvent('click');
+    await page.locator('[data-raid-fight-tier]').first().waitFor({ timeout: 20000 });
+  };
+
+  try {
+    for (let i = 1; i <= N && !crashed; i++) {
+      if (FLOW === 'gs') {
+        await openDebugRaid();
+        await page.locator('[data-raid-fight-tier]').selectOption('5');
+        await page.locator('[data-raid-xmas-fight-start]').dispatchEvent('click');
+        await page.locator('[data-battle-controls]').waitFor({ timeout: 60000 });
+        await page.waitForTimeout(1500);
+        await page.locator('[data-battle-auto-button]').first().dispatchEvent('click').catch(() => {});
+        const s0 = Date.now(); let done = false;
+        while ((Date.now() - s0) / 1000 < SECS && !crashed) {
+          if (await page.locator('[data-raid-jack-result]').first().isVisible().catch(() => false)) { done = true; break; }
+          await page.waitForTimeout(1500);
+        }
+        if (!done && !crashed) {
+          await page.locator('[data-battle-menu-button]').first().dispatchEvent('click').catch(() => {}); await page.waitForTimeout(700);
+          await clickText('^あきらめる$'); await page.waitForTimeout(900); await clickText('^降参する$'); await page.waitForTimeout(2500);
+        }
+        const back = page.locator('[data-raid-jack-result] button').filter({ hasText: /戻る|HOME|閉じる/ }).first();
+        if (await back.isVisible().catch(() => false)) { await back.dispatchEvent('click').catch(() => {}); await page.waitForTimeout(2500); }
+        await mark(`${i}戦目のあと`);
+      } else if (FLOW === 'beat') {
+        if (!(await page.locator('[data-rhythm-demo-start]').first().isVisible().catch(() => false))) {
+          await goHome();
+          await page.evaluate(() => document.querySelector('[data-home-fac="rhythm"]')?.click());
+          await page.locator('[data-rhythm-mode-select]').first().waitFor({ timeout: 30000 }); await page.waitForTimeout(800); await closeAll();
+          await clickText('ソロライブ');
+          await page.locator('[data-rhythm-demo-start]').first().waitFor({ timeout: 30000 }); await page.waitForTimeout(800); await closeAll();
+          await page.evaluate(() => document.querySelector('[data-rhythm-event-notice-close]')?.click());
+          await page.waitForTimeout(1500);
+        }
+        // 上から i 番目の曲(鍵の印が無い物)を選ぶ。選ぶと試聴が鳴る
+        const song = await page.evaluate((k) => { const rows = [...document.querySelectorAll('[data-rhythm-song-row]')].filter((b) => !b.querySelector('[data-rhythm-song-row-corner-marks]')); const b = rows[(k * 3) % Math.max(1, rows.length)]; if (!b) return null; b.scrollIntoView({ block: 'center' }); b.click(); return b.getAttribute('data-rhythm-song-row'); }, i);
+        await page.waitForTimeout(4000);
+        await page.evaluate(() => document.querySelector('[data-rhythm-demo-start]')?.click());
+        const started = await page.locator('[data-rhythm-song-intro]').first().waitFor({ timeout: 30000 }).then(() => true).catch(() => false);
+        const s0 = Date.now();
+        while (started && (Date.now() - s0) / 1000 < SECS && !crashed) await page.waitForTimeout(1000);
+        for (let k = 0; k < 5; k++) {
+          await page.evaluate(() => document.querySelector('[data-rhythm-pause]')?.click());
+          if (await page.locator('[data-rhythm-pause-menu]').first().waitFor({ timeout: 1500 }).then(() => true).catch(() => false)) break;
+        }
+        await page.evaluate(() => document.querySelector('[data-rhythm-pause-exit]')?.click());
+        await page.waitForTimeout(2500); await closeAll();
+        await page.locator('[data-rhythm-demo-start]').first().waitFor({ timeout: 20000 }).catch(() => {});
+        await mark(`${i}曲目(${String(song || '?').slice(0, 10)})のあと`);
+      } else {
+        for (const fac of ['market', 'battle', 'rhythm', 'card', 'life', 'temple', 'management']) {
+          if (crashed) break;
+          await page.evaluate((f) => document.querySelector(`[data-home-fac="${f}"]`)?.click(), fac);
+          await page.waitForTimeout(2500); await closeAll();
+          await goHome();
+        }
+        await page.getByRole('button', { name: '設定' }).first().dispatchEvent('click').catch(() => {});
+        await page.waitForTimeout(2000);
+        await goHome();
+        await page.waitForTimeout(3000);
+        await mark(`${i}周目のあと`);
+      }
+    }
+    if (!crashed) { await goHome(); await page.waitForTimeout(6000); await mark('最後の HOME'); }
+  } catch (e) { console.log(`止まった: ${String(e.message).split('\n')[0].slice(0, 160)}`); }
+  console.log(crashed ? `★ページが落ちた(起動から ${crashed}・${rows.length - 1} 回目のあと)` : 'ページは落ちなかった');
+  if (errors.length) console.log(`実行時エラー: ${[...new Set(errors)].slice(0, 3).join(' / ')}`);
+  if (JSON_OUT) fs.writeFileSync(JSON_OUT, JSON.stringify({ flow: FLOW, n: N, cpu: CPU, memLimit: MEM_LIMIT, crashed, rows }, null, 1));
+  await browser.close().catch(() => {}); server.close();
+})().catch((e) => { console.error(e); process.exit(1); });
