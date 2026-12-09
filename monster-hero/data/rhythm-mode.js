@@ -6011,7 +6011,8 @@ const mhHoldV2=(timeMs,subLane,subLaneWidth,endTimeMs,endFlick,holdPoints)=>Obje
     :{}),
 });
 // 点の4つ目は曲線の番号(RHYTHM_SLIDE_EASES の並び。1=in・2=out・3=inout・4=through)。書いていない点は直線
-const mhSlideV2=(timeMs,endTimeMs,points,endFlick)=>{
+// nodeMs … CHAIN SLIDE(r1209-017)の節の時刻。書いた帯だけが CHAIN SLIDE になる(tools/mode/rhythm-chain-slide-add.js が書く)
+const mhSlideV2=(timeMs,endTimeMs,points,endFlick,nodeMs)=>{
   const slidePoints=Object.freeze(points.map(([pointTimeMs,lane,subLaneWidth,easeCode])=>Object.freeze({timeMs:pointTimeMs,lane,subLaneWidth,
     ...(easeCode>0&&RHYTHM_SLIDE_EASES[easeCode]?{ease:RHYTHM_SLIDE_EASES[easeCode]}:{})})));
   return Object.freeze({
@@ -6019,6 +6020,7 @@ const mhSlideV2=(timeMs,endTimeMs,points,endFlick)=>{
     lane:slidePoints[0].lane,endLane:slidePoints[slidePoints.length-1].lane,
     subLaneWidth:slidePoints[0].subLaneWidth,slidePoints,
     ...(endFlick?{endFlick:true}:{}),
+    ...(Array.isArray(nodeMs)&&nodeMs.length?{nodeMs:Object.freeze(nodeMs.slice())}:{}),
   });
 };
 // 4つ目は道のレーン数。自動譜面制作の版5(6レーン)で作った譜面は 6 を書く。書かなければ5レーン時代の譜面
