@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: e70b398165732a61
+// source-sha256: eca68a417a5fb54a
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -306732,6 +306732,10 @@ const CardBattleBoard = ({
     };
   }, [st, paused, tutI]);
   const turnSeen = useRef(null);
+  const turnTimers = useRef([]);
+  useEffect(() => () => {
+    turnTimers.current.forEach(clearTimeout);
+  }, []);
   useEffect(() => {
     if (replay) return undefined;
     if (st.phase === 'setup' || st.winner !== null || st.turn < 1) return undefined;
@@ -306760,10 +306764,9 @@ const CardBattleBoard = ({
         lines
       }), bannerMs);
     } else setTurnSummary(null);
-    return () => {
-      clearTimeout(t);
-      if (t2) clearTimeout(t2);
-    };
+    turnTimers.current.forEach(clearTimeout);
+    turnTimers.current = t2 ? [t, t2] : [t];
+    return undefined;
   }, [st.turn, st.active, st.phase]);
   useEffect(() => {
     if (turnSummary && (sel || picks.length || drag)) setTurnSummary(null);
@@ -308452,7 +308455,7 @@ const CardBattleBoard = ({
     key: turnBanner.key,
     "data-card-turn-banner": turnBanner.me ? 'me' : 'foe',
     "aria-live": "polite",
-    className: "pointer-events-none absolute inset-0 z-[53] flex items-center justify-center"
+    className: "pointer-events-none absolute inset-0 z-[53] flex items-center justify-center overflow-hidden"
   }, React.createElement("span", {
     "aria-hidden": "true",
     "data-card-turn-edge": true,
@@ -315270,6 +315273,10 @@ const cardPackDisplayRows = (db, pack, rows) => {
   });
   return keyed.sort((a, b) => a.group - b.group || (a.hybrid ?? 0) - (b.hybrid ?? 0) || numberOrder(a.family || '', b.family || '') || (a.rarity ?? 0) - (b.rarity ?? 0) || (a.kind ?? 0) - (b.kind ?? 0) || numberOrder(a.row.no, b.row.no)).map(x => x.row);
 };
+const cardShopPortal = node => {
+  const host = typeof document !== 'undefined' && typeof ReactDOM !== 'undefined' && ReactDOM.createPortal ? document.querySelector('.mh-app') : null;
+  return host ? ReactDOM.createPortal(node, host) : node;
+};
 const CardShopSheet = ({
   title,
   onClose,
@@ -315278,7 +315285,7 @@ const CardShopSheet = ({
   setDetail,
   db,
   tag
-}) => React.createElement(React.Fragment, null, React.createElement("div", {
+}) => cardShopPortal(React.createElement(React.Fragment, null, React.createElement("div", {
   "data-card-shop-sheet": tag,
   role: "dialog",
   "aria-modal": "true",
@@ -315309,7 +315316,7 @@ const CardShopSheet = ({
   db: db,
   no: detail,
   onClose: () => setDetail(null)
-}));
+})));
 const CardShopGrid = ({
   db,
   rows,
