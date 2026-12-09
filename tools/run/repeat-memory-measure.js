@@ -28,6 +28,7 @@ const CPU = Number(opt('--cpu', '4'));
 const SECS = Number(opt('--secs', FLOW === 'beat' ? '60' : '90'));
 const MEM_LIMIT = Number(opt('--mem-limit', '0'));
 const JSON_OUT = opt('--json', '');
+const NO_GC = args.includes('--no-gc'); // 測る前に GC をしない(ふだんの遊び方と同じ・GC が来るまで残る物を見る)
 const URLS = args.includes('--urls'); // 回ごとに、新しく読んだ絵の URL(ページの資源の一覧・data:/blob: も)を出す
 const NOVEL = Number(opt('--novel', '0')); // 始める前に事件簿を開いてこの回数送り、閉じる(事件簿が裏で残す物を見る)
 const PORT = 8000 + Math.floor(Math.random() * 900);
@@ -156,8 +157,11 @@ const infra = async (browser) => {
   const rows = [];
   const mark = async (label) => {
     if (crashed) return null;
-    await cdp.send('HeapProfiler.collectGarbage').catch(() => {}); await page.waitForTimeout(400);
-    await cdp.send('HeapProfiler.collectGarbage').catch(() => {}); await page.waitForTimeout(600);
+    if (!NO_GC) {
+      await cdp.send('HeapProfiler.collectGarbage').catch(() => {}); await page.waitForTimeout(400);
+      await cdp.send('HeapProfiler.collectGarbage').catch(() => {});
+    }
+    await page.waitForTimeout(600);
     const m = Object.fromEntries(((await cdp.send('Performance.getMetrics').catch(() => ({ metrics: [] }))).metrics || []).map((x) => [x.name, x.value]));
     const p = await page.evaluate(() => ({ canvas: document.querySelectorAll('canvas').length, media: document.querySelectorAll('audio,video').length, img: document.images.length,
       abN: window.__mhLiveAudio ? window.__mhLiveAudio.n : null, abMB: window.__mhLiveAudio ? Math.round(window.__mhLiveAudio.bytes / 1048576) : null,
