@@ -36,7 +36,7 @@
 const CHANGELOG = [
   // 新曲「「またね」のあとで」(2026-12-09 社長・みゅあのセカンドシングル。ももの「だって、すきだもん…」と同時。歌詞カードあり。難易度はビート部に任せる → challengeFactor 1.18。ビートP500)
   {
-    date: "2026-12-09 17:14", type:'content', group:'rhythm', status:'new',
+    date: "2026-12-09 18:02", type:'content', group:'rhythm', status:'new',
     title:'新曲「「またね」のあとで」を追加しました',
     image:'images/song-art/matane-no-atode.jpg?v=54a2dc345f01',
     items:[
@@ -50,7 +50,7 @@ const CHANGELOG = [
   },
   // 新曲「だって、すきだもん…」(2026-12-09 社長 r1209-004・もものセカンドシングル。歌詞カードあり。難易度はビート部に任せる → challengeFactor 0.93。ビートP500)
   {
-    date: "2026-12-09 17:14", type:'content', group:'rhythm', status:'new',
+    date: "2026-12-09 18:02", type:'content', group:'rhythm', status:'new',
     title:'新曲「だって、すきだもん…」を追加しました',
     image:'images/song-art/datte-sukidamon.jpg?v=1149e6b94c00',
     items:[
