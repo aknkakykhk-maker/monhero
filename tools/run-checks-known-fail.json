@@ -1,37 +1,7 @@
 {
  "_説明": "main でも元から落ちている検査。run-checks.js は、ここに載った検査が「控えと同じ行」で落ちたときだけ【元から: main でも落ちる】と印を付け、終わりのコードに数えない。控えに無い行で落ちたら今までどおり NG。lines は失敗を名指しする行の控え(数字は比べない)。作り直し: main で node tools/run-checks.js --refresh-known-fail(載っている物を回し直す。--area/--script で足す・--from <main の結果.json> で回さずに作る)。手で書き足さない",
- "updatedAt": "2026-12-08",
+ "updatedAt": "2026-12-09",
  "checks": {
-  "assistant/assistant-art-scenes-check.js": {
-   "since": "2026-12-04",
-   "why": "助手の暮らしの画面を開く検査。main のままでも落ちる(部屋の作りが変わったあと検査が追いついていない見込み・担当の部で直す)",
-   "lines": [
-    "NG: room 顔 左右が切れる 16件(最大 56% erubin・yoko・awake-mua・home-assistant-toggle)/ erubin / yoko",
-    "NG: scene 顔 左右が切れる 4件(最大 56% erubin・yoko・mua-momosuke・home-assistant-toggle)/ erubin / yoko",
-    "NG: house 顔 左右が切れる 3件(最大 56% erubin・yoko・awake・home-assistant-toggle)/ erubin / yoko",
-    "NG: map 顔 左右が切れる 3件(最大 56% erubin・yoko・awake・home-assistant-toggle)/ erubin / yoko",
-    "NG: home 顔 小さすぎ 16件(最大 8.0px mua・small・mua・assistant-life-home-dot-face)/ mua,kiki / small",
-    "NG: 横小 568×320 カード mua: VS が出ない",
-    "NG: 横小 568×320 カード kiki: VS が出ない",
-    "NG: 縦 390×844 カード mua: VS が出ない",
-    "NG: 横 844×390 カード mua: VS が出ない",
-    "NG: 横小 568×320 カード momosuke: VS が出ない",
-    "NG: 縦 390×844 カード kiki: VS が出ない",
-    "NG: 横 844×390 カード kiki: VS が出ない",
-    "NG: 横小 568×320 カード dra: VS が出ない",
-    "NG 29種類(絵 42 件・ばらつき 0・寝顔 0・開けない 24・エラー 0)"
-   ]
-  },
-  "assistant/assistant-life-friend-bond-browser-check.js": {
-   "since": "2026-12-04",
-   "why": "助手の暮らしの画面を開く検査。main のままでも落ちる(部屋の作りが変わったあと検査が追いついていない見込み・担当の部で直す)",
-   "lines": [
-    "NG: ② お客さん帳の字が折れない・はみ出さない(tate) — 画面の外: ・🌸 スタンプ +1",
-    "NG: ② お客さん帳の字が折れない・はみ出さない(small) — [data-alb-guests] が縦にはみ出す(740〜884/667) / 画面の外: ・🌸 スタンプ +1",
-    "NG: ③ 帯と札がはみ出さない・折れない(yokoS) — [data-alf-visit-acts] が縦にはみ出す(222〜389/375)",
-    "NG 3件"
-   ]
-  },
   "assistant/assistant-life-home-layout-check.js": {
    "since": "2026-12-04",
    "why": "HOME の助手コメントを「入」にした人で、小さい画面だと吹き出しが黒いサンタ(ボス)・その帯に重なる(ゲーム側・HOME は開発部の画面。窓口の判断待ち)",
@@ -48,21 +18,12 @@
     "NG 9件"
    ]
   },
-  "assistant/assistant-life-scene-stand-browser-check.js": {
-   "since": "2026-12-04",
-   "why": "助手の暮らしの画面を開く検査。main のままでも落ちる(部屋の作りが変わったあと検査が追いついていない見込み・担当の部で直す)",
-   "lines": [
-    "NG: ② 縦 390 mua・momosuke: 左右に分かれる(重なり 54%)・はみ出さない",
-    "NG 1件"
-   ]
-  },
   "assistant/assistant-life-taste-check.js": {
    "since": "2026-12-04",
    "why": "型の家の小さな掲示板は1行ぶんしかなく、長い出来事(好きになってきたみたい)が「…」で切れる(見せ方の判断待ち・窓口へ)",
    "lines": [
-    "NG: [幅390] ⑤ 家の小さな掲示板の文が、言葉の途中で切れない — {\"n\":1,\"cut\":1,\"text\":\"21:18 ききが ピクシーを 好きになってきたみたい\"}",
-    "NG: [幅320] ⑤ 家の小さな掲示板の文が、言葉の途中で切れない — {\"n\":1,\"cut\":1,\"text\":\"21:18 ききが ピクシーを 好きになってきたみたい\"}",
-    "NG 2 件"
+    "NG: [幅320] ⑤ 家の小さな掲示板の文が、言葉の途中で切れない — {\"n\":1,\"cut\":1,\"text\":\"22:18 ききが ピクシーを 好きになってきたみたい\"}",
+    "NG 1 件"
    ]
   }
  }
