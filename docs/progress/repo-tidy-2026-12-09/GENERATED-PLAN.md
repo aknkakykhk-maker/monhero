@@ -123,3 +123,27 @@
 - `compiled-check.yml`: build の「記録済みと比べる」を「作る」だけにし、wide-checks-shard・nightly-checks-shard・nightly-perf にも「作る」1手順を足す
 - `tools/mode/rhythm-perf-gate.js`: 比べる元の版に配信用JSが無いとき、その版の parts から作る
 - `ctx.js brief`・`run-checks.js` の「生成物 N 件」の数え方、手引き(CLAUDE.md ⑥・AGENTS.md・BUILD_CHECKS.md・README.md)の言い回し
+
+## 9. 段2の前に必ず要ること: Pages の公開元を「GitHub Actions」に変える(2026-12-09 に分かった)
+
+**いまの本番は、2つの仕組みが同時に公開している。**
+
+- main に入るたびに、`compiled-check.yml` の deploy(`index.html` と `monster-hero/` だけを配る)のほかに、
+  GitHub の組み込みの「pages build and deployment」(**枝の中身をそのまま丸ごと配る**・Pages の設定が「Deploy from a branch」のときに動く)も走っている。
+  同じコミットで2つの回が並んでいるのを Actions の一覧で確かめた(例: daff6d33 の回 48246015902 と 48246015035)。
+- 本番で `…/monhero/docs/README.md` と `…/monhero/tools/README.md` が開ける(200)。`compiled-check.yml` の deploy はこの2つを配らないので、
+  **いま本番に出ているのは「枝を丸ごと」の方**(あとから終わった方が勝つ)。
+- deploy が「in progress deployment. Please cancel <新しいコミット> first」で落ちていた(#9374・#9379・#9380)のは、この2つがぶつかっていたため。
+  #9383 で「main が先へ進んでいたら古い回は降りる」を入れて落ちにくくしたが、2つある限り根は残る。
+
+**段2への影響(重大)**: 記録をやめると、枝の中には `game-system.compiled.js` と `tailwind.css` が無い。
+「枝を丸ごと」の方が本番に出ると、**ゲームが開けなくなる**。だから段2は、公開元を切り替えるまで入れない。
+
+**直し方(社長か、リポジトリの設定を触れる人)**: GitHub のリポジトリ → Settings → Pages → Build and deployment → Source を
+「Deploy from a branch」から **「GitHub Actions」** に変える。これで組み込みの回は動かなくなり、`compiled-check.yml` の deploy だけが本番になる。
+
+- 変えたあとに本番から消える物: `docs/`・`tools/`・`supabase/` など、ゲームでない物(リポジトリの中に、本番の URL でこれらを指している所は無いと確かめた)。
+  公開する物が約5GB から約1GB に減り、公開も速くなる見込み。
+- 変えたあとの確かめ: 何か1本マージ → `node tools/repo/deployed-check.js --wait 15` が OK / `…/monhero/docs/README.md` が 404 / Actions の一覧に「pages build and deployment」が出ない。
+- 戻し方: 同じ画面で Source を「Deploy from a branch」(main・/ (root))に戻す。
+- この会話からは設定を読めない・変えられない(GitHub の Pages の設定の API は、この環境から届かない)。
