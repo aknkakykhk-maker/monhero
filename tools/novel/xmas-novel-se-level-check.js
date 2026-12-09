@@ -8,6 +8,7 @@
 // 幅: 効果音・時計の1回の音は -29〜-15dB(そろえた幅 -26〜-16。割れないよう上げきれない物の分だけ下を広く)。環境音(ずっと鳴る)は -42〜-20dB。
 //     わざと小さく鳴らす短い音(QUIET)は -48〜-15dB
 const fs = require('fs'), path = require('path'), http = require('http'), { execFileSync } = require('child_process');
+require('../repo/tone-path'); // 手元の Tone.js(ゲームと同じ版)の場所を TONE_JS に入れる。無ければ今までどおり外へ取りに行く
 const ROOT = path.resolve(__dirname, '..', '..');
 const SE_LO = -29, SE_HI = -15, AMB_LO = -42, AMB_HI = -20;
 // わざと小さく鳴らす決まりの音(短い「コトッ」「カチッ」「パチ」で、400ms の物差しでは小さく出る)。幅は -48〜-15dB

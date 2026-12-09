@@ -6,6 +6,7 @@
 // ③ 別枠: ゲーム全体の音量が小さくても、事件簿の 100 で音の出口がゲームの 100 と同じ大きさ。ゲーム側 0 なら鳴らさない。閉じたら元へ
 //    (音そのものの大きさは Tone.js を読めるときだけ。読めない環境では倍率の受け渡しまでを見る)
 const http = require('http'), path = require('path'), fs = require('fs');
+require('../repo/tone-path'); // 手元の Tone.js(ゲームと同じ版)の場所を TONE_JS に入れる。無ければ今までどおり外へ取りに行く
 const ROOT = path.resolve(__dirname, '..', '..');
 const seeds = require(path.resolve(__dirname, '..', 'boot/quiet-boot-seed'));
 const PORT = 8963;
