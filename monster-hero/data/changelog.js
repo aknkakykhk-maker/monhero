@@ -93,6 +93,14 @@ const CHANGELOG = [
     assistantNotice:{ id:'update_notice_datte_sukidamon_v1', type:'content' },
   },
   {
+    date: "2026-12-09 20:41", type:'fix', group:'success', status:'new',
+    title:'育てたモンスターの詳細で、技の説明が読みやすくなりました',
+    items:[
+      '幅の狭いスマホで、技の説明の字が1文字ずつ縦に並んで読めなかったのを直しました。',
+      '技の説明は、技の表の下に並ぶようになりました。',
+    ],
+  },
+  {
     date: "2026-12-09 10:35", type:'update', group:'success', status:'new', helpId:'success-rest',
     title:'甘え度と恐れ度が、同じくらい上がるようになりました',
     items:[
