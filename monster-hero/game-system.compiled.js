@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 1476e98a6bc78a38
+// source-sha256: 80013703ad7e1e93
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -100800,6 +100800,11 @@ function BattleScreen({
       if (mq.removeEventListener) mq.removeEventListener('change', measure);
     };
   }, [mooBossNow, enemy?.id, tacticsNewLayout]);
+  const mooLandVars = mooLand ? {
+    '--moo-land-x': `${mooLand.x}px`,
+    '--moo-land-y': `${mooLand.y}px`,
+    '--moo-land-size': `${mooLand.size}px`
+  } : null;
   const enemyBossImgSrc = enemy?.id === 'Jack' && enemy.poseImgUrl && ['normal', 'roar', 'special'].includes(enemySkillNow) ? enemy.poseImgUrl : enemy?.imgUrl;
   const renewEnemyFx = typeof battleFxRenewOn === 'function' && battleFxRenewOn();
   const emFxStyle = emSpec && emSpec[2] && !renewEnemyFx ? {
@@ -101881,22 +101886,16 @@ function BattleScreen({
     "data-em-fx": emSpec?.[1] || undefined,
     "data-em-emo": emSpec?.[3] || undefined,
     "data-enemy-hurt": enemyHurtNow ? 'true' : undefined,
-    className: "fixed left-1/2 pointer-events-none flex items-center justify-center",
     "data-moo-land": mooLand ? 'true' : undefined,
+    className: "fixed left-1/2 pointer-events-none flex items-center justify-center",
     style: {
       ...emDurStyle,
+      ...mooLandVars,
       top: '30%',
       transform: 'translate(-50%,-50%)',
       zIndex: focusedCard ? 5 : 30,
       width: 'min(108vw,560px)',
-      height: 'min(108vw,560px)',
-      ...(mooLand ? {
-        left: `${mooLand.x}px`,
-        top: `${mooLand.y}px`,
-        '--moo-land-size': `${mooLand.size}px`,
-        width: `${mooLand.size}px`,
-        height: `${mooLand.size}px`
-      } : null)
+      height: 'min(108vw,560px)'
     }
   }, emSet && React.createElement("i", {
     "aria-hidden": "true",
@@ -377581,6 +377580,7 @@ const createAnimationStyle = () => {
        大きさの指定はJSXの style に書いてあり、検査(moo-notice-visibility-check)がそれを読むので、ここで上書きする */
     [data-moo-stage="true"][data-enemy-motion="jack"], [data-moo-stage="true"][data-enemy-motion="pumpkin"], [data-moo-stage="true"][data-enemy-motion="santa"] { width: min(100vw, 400px) !important; height: min(100vw, 400px) !important; }
     /* 横向きの背の低い画面では、画面が置き場に合わせて測った大きさ(--moo-land-size)を使う(上の帯に隠れていた・2026-12-10) */
+    [data-moo-land="true"] { left: var(--moo-land-x) !important; top: var(--moo-land-y) !important; width: var(--moo-land-size) !important; height: var(--moo-land-size) !important; }
     [data-moo-land="true"][data-moo-stage="true"][data-enemy-motion] { width: var(--moo-land-size) !important; height: var(--moo-land-size) !important; }
     [data-tactics-look] [data-enemy-skill] { --em-dur: 450ms; }
     [data-tactics-look] [data-enemy-skill="rush"] { --em-dur: 750ms; }

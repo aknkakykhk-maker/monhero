@@ -2448,6 +2448,8 @@ function BattleScreen({
     if (mq.addEventListener) mq.addEventListener('change', measure);
     return () => { cancelAnimationFrame(raf); window.removeEventListener('resize', measure); if (mq.removeEventListener) mq.removeEventListener('change', measure); };
   }, [mooBossNow, enemy?.id, tacticsNewLayout]);
+  // 横向きのときの位置と大きさは CSS の変数で渡し、[data-moo-land] の CSS が上書きする(70-bootstrap.jsx)
+  const mooLandVars = mooLand ? { '--moo-land-x': `${mooLand.x}px`, '--moo-land-y': `${mooLand.y}px`, '--moo-land-size': `${mooLand.size}px` } : null;
   const enemyBossImgSrc = (enemy?.id === 'Jack' && enemy.poseImgUrl && ['normal', 'roar', 'special'].includes(enemySkillNow)) ? enemy.poseImgUrl : enemy?.imgUrl;
   // 一新の演出(24-battle-fx-renew.jsx)が入っているときは、敵の丸枠に絵文字を重ねず、エフェクトの絵をはじけさせる
   const renewEnemyFx = typeof battleFxRenewOn === 'function' && battleFxRenewOn();
@@ -3166,7 +3168,7 @@ function BattleScreen({
             {/* ★ガードの「🛡 キーン!」とアシストカードの全画面演出は、2026-09-29 のユーザー選択で置き換えた。
                 ガードは枠のバリア(GuardBarrier・guardImpact)、アシストカードはカットイン(TacticsExCutin の assist)で出す */}
             {isMooBoss(enemy?.id)&&enemy?.imgUrl&&(
-              <div data-enemy-motion={enemyMotion||undefined} data-jack-aura={jackAuraTier||undefined} data-moo-stage={enemyMotion?'true':undefined} data-enemy-skill={enemySkillNow||undefined} data-em-body={emSpec?.[0]||undefined} data-em-fx={emSpec?.[1]||undefined} data-em-emo={emSpec?.[3]||undefined} data-enemy-hurt={enemyHurtNow?'true':undefined} className="fixed left-1/2 pointer-events-none flex items-center justify-center" data-moo-land={mooLand?'true':undefined} style={{...emDurStyle,top:'30%',transform:'translate(-50%,-50%)',zIndex:focusedCard?5:30,width:'min(108vw,560px)',height:'min(108vw,560px)',...(mooLand?{left:`${mooLand.x}px`,top:`${mooLand.y}px`,'--moo-land-size':`${mooLand.size}px`,width:`${mooLand.size}px`,height:`${mooLand.size}px`}:null)}}>
+              <div data-enemy-motion={enemyMotion||undefined} data-jack-aura={jackAuraTier||undefined} data-moo-stage={enemyMotion?'true':undefined} data-enemy-skill={enemySkillNow||undefined} data-em-body={emSpec?.[0]||undefined} data-em-fx={emSpec?.[1]||undefined} data-em-emo={emSpec?.[3]||undefined} data-enemy-hurt={enemyHurtNow?'true':undefined} data-moo-land={mooLand?'true':undefined} className="fixed left-1/2 pointer-events-none flex items-center justify-center" style={{...emDurStyle,...mooLandVars,top:'30%',transform:'translate(-50%,-50%)',zIndex:focusedCard?5:30,width:'min(108vw,560px)',height:'min(108vw,560px)'}}>
                 {/* ★技の動き・やられの動き・待機の威圧(data-em-body / data-enemy-hurt / data-moo-stage)は CSS が掛けるので、そのあいだは style の animation を外す(style が勝ってしまう) */}
                 {emSet&&<i aria-hidden="true" data-em-fx-el style={emFxStyle}/>}
                 {/* data-moo-body: 絵と光(後ろの光の輪・絵の形の光の板)をひとまとめにして、動きはこの箱に掛ける(光が絵について動く) */}
