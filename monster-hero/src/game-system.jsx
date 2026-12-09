@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: 6a6a25e62a156b31
+// generated-sha256: 971192d7f49197af
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -8090,8 +8090,9 @@ const Audio_ = (() => {
       const g = new Tone.Gain(0).connect(nvBusOf('amb') || seBus); nodes.push(g);
       // 場所ごとの基準の大きさ(dB)。環境音は背景なので効果音より小さく(-20dB より下)。大きすぎた吹雪・部屋・台所・風などを下げた(2026-11-29 社長「音量が1でもでかすぎる」)
       //   r1205-055 ステップ2: 層を録音へ替え、素材の側で大きさをそろえたので、場所ごとの上げ下げは要らなくなった(合成のときの値は git の履歴)
-      //   corridor だけ +3dB(2026-12-09: すきま風を半分にしているので、床鳴りが窓に入らない回は下限 -42dB を割っていた)
-      const NV_AMB_TRIM_DB = { corridor: 3 };
+      //   corridor だけ +5dB(2026-12-09: すきま風を半分にしているので、床鳴りが窓に入らない回は下限 -42dB を割っていた。
+      //   +3dB でも7回中1回 -42.7dB で割ったため、窓口の判断でさらに +2dB)
+      const NV_AMB_TRIM_DB = { corridor: 5 };
       const gTop = Math.pow(10, (NV_AMB_TRIM_DB[kind] || 0) / 20);
       // 2026-11-28 r1126-093 追記4: 前の作りは -74〜-89dB と小さく、音の大半がスマホのスピーカーで出ない 300Hz より下だった(社長「無音になってる？」)。
       //   大きさを上げ、帯域を 400〜2000Hz 寄り(スピーカーで聞こえる高さ)へ移した。目安: 効果音の音量が初期値のとき、ボタンの音と同じくらいに聞こえる
@@ -93827,9 +93828,13 @@ const assistantLifeSayFont = (say, avail, max = 10.5) => {
   return Math.max(8, Math.min(max, ...parts.map(x => assistantLifeTagFit(assistantLifeSayMeasure(x), avail, max, 8))));
 };
 const assistantLifeSayParts = (say) => { const a = (say || []).filter(x => x !== null && x !== undefined).map(String); return a.length > 1 && a[0] ? [`${a[0]} ${a[1]}`, ...a.slice(2)] : a.filter(Boolean); };
+// 札の幅に入らない塊は、ひらがなの後ろに漢字が来る所でさらに分ける(320 幅の「おやつ／屋さんで」が「おやつ屋／さんで」のように言葉の途中で折れていた・r1209-007)
+const assistantLifeSaySplit = (x) => String(x).split(/(?<=[\u3041-\u309f])(?=[\u4e00-\u9fff])/u).filter(Boolean);
 function AssistantLifeSayText({ say, avail, font }) {
   const parts = assistantLifeSayParts(say);
-  return <>{parts.map((x, i) => <React.Fragment key={i}>{i ? <wbr/> : null}<span data-assistant-life-say-chunk className={assistantLifeTagFit(assistantLifeSayMeasure(x), avail, font, 0) >= font - 0.05 ? 'whitespace-nowrap' : ''}>{x}</span></React.Fragment>)}</>;
+  const fits = (x) => assistantLifeTagFit(assistantLifeSayMeasure(x), avail, font, 0) >= font - 0.05;
+  return <>{parts.map((x, i) => <React.Fragment key={i}>{i ? <wbr/> : null}{fits(x) ? <span data-assistant-life-say-chunk className="whitespace-nowrap">{x}</span>
+    : <span data-assistant-life-say-chunk>{assistantLifeSaySplit(x).map((y, j) => <React.Fragment key={j}>{j ? <wbr/> : null}<span className={fits(y) ? 'whitespace-nowrap' : ''}>{y}</span></React.Fragment>)}</span>}</React.Fragment>)}</>;
 }
 const assistantLifeTagNames = (text, budget) => {
   const m = String(text || '').match(/^(.*?)(?: ほか(\d+)人)?$/);
@@ -93907,7 +93912,7 @@ function AssistantLifeRoom({ id, met, look, x, y, w, h, state, onOpen, idx, othe
           {mark || !names ? <small data-assistant-life-room-what style={{ marginLeft: ml }}>{t[1]}</small> : <small data-assistant-life-room-with style={{ marginLeft: ml }}><AssistantLifeNames text={names}/></small>}
           <b style={w < 150 && !tagLand ? (tagFit >= 10.5 ? { whiteSpace: 'nowrap', fontSize: 10.5 } : { whiteSpace: 'normal', fontSize: Math.max(9, Math.min(10.5, Math.floor((w - 26) / 5.2 * 10) / 10)), lineHeight: '12px' }) : undefined}>{v2 && w >= 150 ? <span data-assistant-life-room-out className="mr-1 rounded bg-slate-600 px-1 text-white">留守</span> : null}{w < 150 && !tagLand && tagFit < 10.5 ? assistantLifeTagChunks(t[0]) : t[0]}<i data-assistant-life-room-tag-short>{n > 1 && short ? `・${n}人` : ''}{mark ? ` ${[...t[1]][0]}` : ''}</i></b></span>; })()}
       {!met && <span className="lock">{other ? 'まだいない' : 'まだ会っていない'}</span>}
-      {met && state && state.ev && <span className="evm" data-assistant-life-room-ev={id} aria-label="いま、できごとがあります">❗</span>}
+      {met && state && state.ev && <span className="evm" data-assistant-life-room-ev={id} aria-label="いま、できごとがあります" style={typed && w < 110 && !(ppl && ppl.includes(id)) ? { top: 3, bottom: 'auto' } : undefined}>❗</span>}
       {met && !other && typeof assistantLifeBodyCondShort === 'function' && assistantLifeBodyCondShort(id) && <span className="evm" style={{ right: 'auto', left: 2 }} data-assistant-life-room-body={id} aria-label={assistantLifeBodyCondShort(id)}>{assistantLifeBodyBadge(id)}</span>}
     </button>);
 }
@@ -96409,7 +96414,7 @@ function AssistantLifeTownMap({ life, ids, onPick, onView = null, onBeat = null,
   const perkMark = (place) => typedBox ? perkMarkTyped(place) : (perkOf(place) ? <i aria-hidden="true" data-assistant-life-map-perk={place} className="pointer-events-none absolute -right-1 -top-2.5 z-[2] rounded-full bg-amber-300 px-1.5 text-[10px] font-black not-italic leading-[14px] text-slate-900 shadow">{PERK_WORD[place] || '得'}</i> : null);
   const facBtn = (place, cls, aria, inner) => {
     const n = (at[place] || []).length;
-    return <button key={place} type="button" className={`mh-home-facility ${cls}`} aria-label={`${aria}(${n ? `${n}人` : 'だれもいない'})`} data-assistant-life-map-place={place} data-assistant-life-map-empty={n ? '0' : '1'} style={n ? undefined : { opacity: 0.55, filter: 'saturate(.5)' }} onClick={() => setSheet(place)}>{inner}{perkMark(place)}</button>;
+    return <button key={place} type="button" className={`mh-home-facility ${cls}`} aria-label={`${aria}(${n ? `${n}人` : 'だれもいない'})`} data-assistant-life-map-place={place} data-assistant-life-map-empty={n ? '0' : '1'} style={n ? undefined : { opacity: 0.8, filter: 'saturate(.5)' }} onClick={() => setSheet(place)}>{inner}{perkMark(place)}</button>;
   };
   const cardN = (at.cardroom || []).length;
   const spentOf = (id, place) => !ro && place === 'cardroom' && typeof assistantLifeCardSpent === 'function' && !!assistantLifeCardSpent(id);
@@ -96449,7 +96454,8 @@ function AssistantLifeTownMap({ life, ids, onPick, onView = null, onBeat = null,
       {!ro && typeof AssistantMasmonTrainWatchHost === 'function' && <AssistantMasmonTrainWatchHost/>}
       <style>{`.mhl-map-town{position:absolute;z-index:4;padding:0;border:0;background:transparent;color:#fff}
 .mhl-map-town>span{display:flex;align-items:center;gap:4px;white-space:nowrap;min-height:${home.h >= 700 ? 44 : home.h >= 600 ? 34 : 0}px;padding:4px ${home.h >= 600 ? 11 : 9}px;border:2px solid #ffe6a7a8;border-radius:12px;background:#10211df2;box-shadow:0 3px 10px #0009;font-size:12px;font-weight:900;line-height:1.15;text-shadow:0 2px 4px #000}
-.mhl-map-town[data-assistant-life-map-empty="1"]>span{opacity:.6;border-color:#94a3b8aa;background:#0f172ad9}
+.mhl-map-town::before{content:'';position:absolute;left:-2px;right:-2px;top:50%;height:44px;transform:translateY(-50%)}
+.mhl-map-town[data-assistant-life-map-empty="1"]>span{opacity:.8;border-color:#94a3b8aa;background:#0f172ad9}
 .mhl-map-name{display:block;margin-top:-1px;white-space:nowrap;border-radius:7px;background:#0b1020e6;padding:0 4px;font-size:${typedBox || home.h >= 700 ? 11 : 10}px;font-weight:900;line-height:${small ? 13 : home.h >= 700 ? 15 : 14}px;color:#fff;box-shadow:0 1px 3px #0008}
 [data-assistant-life-map] .mh-home-facility:active>span,.mhl-map-town:active>span{transform:scale(.94)}
 ${ASSISTANT_LIFE_MAP_SHEET_CSS}`}</style>
@@ -96467,7 +96473,7 @@ ${ASSISTANT_LIFE_MAP_SHEET_CSS}`}</style>
           {facBtn('home', 'life', '助手ライフ みんなの家', <span><span aria-hidden="true" style={{ fontSize: 16, lineHeight: 1 }}>🏡</span><b className="mh-home-facility-label">助手ライフ<small>みんなの家</small></b></span>)}
           {facBtn('studio', 'rhythm', 'モンヒロビート', <span>🎵 モンヒロビート</span>)}
         </nav>
-        <button type="button" className={home.card} aria-label={`MFバトルカード(${cardN ? `${cardN}人` : 'だれもいない'})`} data-assistant-life-map-place="cardroom" data-assistant-life-map-empty={cardN ? '0' : '1'} style={cardN ? undefined : { opacity: 0.55, filter: 'saturate(.5)' }} onClick={() => setSheet('cardroom')}><span>🃏 MFバトルカード</span>{perkMark('cardroom')}</button>
+        <button type="button" className={home.card} aria-label={`MFバトルカード(${cardN ? `${cardN}人` : 'だれもいない'})`} data-assistant-life-map-place="cardroom" data-assistant-life-map-empty={cardN ? '0' : '1'} style={cardN ? undefined : { opacity: 0.8, filter: 'saturate(.5)' }} onClick={() => setSheet('cardroom')}><span>🃏 MFバトルカード</span>{perkMark('cardroom')}</button>
         {/* HOME に札の無い町の場所 */}
         {assistantLifeMapTownOnlyNow().map(p => { const n = (at[p] || []).length; return (
           <button key={p} type="button" className="mhl-map-town" style={{ visibility: 'hidden', left: 0, top: 0 }} aria-label={`${assistantLifePlaceShow(p)}(${n ? `${n}人` : 'だれもいない'})`} data-assistant-life-map-place={p} data-assistant-life-map-town data-assistant-life-map-empty={n ? '0' : '1'} onClick={() => setSheet(p)}>
@@ -139637,6 +139643,11 @@ const CardBattleBoard = ({ db, game, onFinish, onProgress = null, quickRun = nul
   // 案A: 番が替わったら、まんなかに「◯◯のターン」の帯を少し出す(「はやい」ほど短い)
   // 案C: 自分の番になったら、ひとつ前のターン(相手の番)に起きたことをまとめて出す(練習試合・見本では出さない)
   const turnSeen = useRef(null);
+  // 帯を消す・まとめを出すタイマー。番の始めから0.8秒のうちに場面が変わる(すぐ「攻撃終わり → ガッツへ」を押すなど)と、
+  //   下の effect の後片付けでタイマーが消え、同じ番なので作り直されず、見えない帯が残って最初のタップを吸っていた(横の画面では手札の上。2026-12-09 ソランドくんの点検)。
+  //   タイマーは次の番が来たとき・画面を閉じたときだけ止める
+  const turnTimers = useRef([]);
+  useEffect(() => () => { turnTimers.current.forEach(clearTimeout); }, []);
   useEffect(() => {
     // 見返しでは出さない。上の帯と下の帯が「いま見せている手を打ったときの番」を出しているので、
     // 「この手のあとに始まる番」の帯がまんなかに出ると食い違って見えた(2026-10-27 ナガメくんの見回り)
@@ -139663,7 +139674,9 @@ const CardBattleBoard = ({ db, game, onFinish, onProgress = null, quickRun = nul
       setTurnSummary(null);
       if (lines.length) t2 = setTimeout(() => setTurnSummary({ key: `sum-${id}`, turn: st.turn - 1, lines }), bannerMs);
     } else setTurnSummary(null);
-    return () => { clearTimeout(t); if (t2) clearTimeout(t2); };
+    turnTimers.current.forEach(clearTimeout);
+    turnTimers.current = t2 ? [t, t2] : [t];
+    return undefined;
   }, [st.turn, st.active, st.phase]);
   // まとめは、自分が何かしたら(手札を選ぶ・カードを出す)閉じる
   //   手札を運び始めたとき(運んだ先にまとめが重なる)と、しばらくたったときも閉じる
@@ -140679,7 +140692,8 @@ const CardBattleBoard = ({ db, game, onFinish, onProgress = null, quickRun = nul
       )}
       {/* 練習試合でドラの窓が出ているあいだは、番の札を出さない(縦の画面は窓が真ん中寄りにあり、札が窓と「次へ」に重なった) */}
       {turnBanner && !bigCard && !(tutorial && tutSay) && (
-        <div key={turnBanner.key} data-card-turn-banner={turnBanner.me ? 'me' : 'foe'} aria-live="polite" className="pointer-events-none absolute inset-0 z-[53] flex items-center justify-center"
+        <div key={turnBanner.key} data-card-turn-banner={turnBanner.me ? 'me' : 'foe'} aria-live="polite" className="pointer-events-none absolute inset-0 z-[53] flex items-center justify-center overflow-hidden"
+          // 帯が右へ抜ける動きのあいだ、盤の外枠の中身が画面の右へはみ出し、外枠が横へ送られると盤が左へずれたまま戻らなかった(横 844×390・2026-12-09 ソランドくんの点検)。帯は外枠の中だけで動かす
           // 横の画面も画面全体(ふちの光りが盤と手札の境で切れて見えた。2026-10-27 ソランドくん)。練習試合はドラの窓が出ているあいだ札を出さないので、「次へ」にはかからない
           >
           {/* 画面のふちを光らせる(自分=金・相手=青)。相手の番は全体を少し暗く */}
@@ -143997,7 +144011,13 @@ const cardPackDisplayRows = (db, pack, rows) => {
     || numberOrder(a.row.no, b.row.no)).map((x) => x.row);
 };
 // 詳しい画面は一覧の外に置く(中に置くと、詳しい画面を閉じるタップが一覧の背景まで届いて、一覧も閉じた)
-const CardShopSheet = ({ title, onClose, children, detail, setDetail, db, tag }) => (
+// 窓はアプリの外枠(.mh-app)へ出して描く。横の画面では売り場の一覧の列に「下をぼかす」mask が付いていて、
+//   一覧の中に置いた窓が列の形に切り抜かれ、左側が見えず押せなかった(844×390・2026-12-09 ソランドくんの点検)
+const cardShopPortal = (node) => {
+  const host = typeof document !== 'undefined' && typeof ReactDOM !== 'undefined' && ReactDOM.createPortal ? document.querySelector('.mh-app') : null;
+  return host ? ReactDOM.createPortal(node, host) : node;
+};
+const CardShopSheet = ({ title, onClose, children, detail, setDetail, db, tag }) => cardShopPortal(
   <>
   <div data-card-shop-sheet={tag} role="dialog" aria-modal="true" aria-label={title} onClick={onClose} className="fixed inset-0 flex items-center justify-center p-3" style={{ ...cardSafePad('.75rem'), zIndex: MODAL_Z.dialog, backgroundColor: 'rgba(2,6,23,0.88)' }}>
     <div onClick={(e) => e.stopPropagation()} className="flex max-h-full w-full max-w-[460px] flex-col rounded-3xl border-2 border-amber-300/70 bg-slate-950 text-white shadow-2xl landscape:max-w-[720px]">
