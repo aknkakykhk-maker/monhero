@@ -23,11 +23,17 @@ const REPO = path.resolve(__dirname, '..', '..');
 const GAME = path.join(REPO, 'monster-hero');
 const ALLY = path.join(GAME, 'data', 'ally-monsters.js');
 const IMAGES_ALLY = path.join(GAME, 'data', 'images', 'images-ally.js');
-const OUT_DIR = path.join(GAME, 'images', 'monster-thumbs');
 const STATE = path.join(__dirname, 'monster-thumbs.json');
 const THUMB_SHORT_SIDE = 192;
-const BEGIN = '// <monster-thumbs>';
-const END = '// </monster-thumbs>';
+// 作る大きさの組。thumbs は小さい枠(64px 以下)用、battle は戦いの盤面(画面で 58〜85px・倍率3まで)用
+//   battle は 2026-12-10 r1210-002 で足した(いちかの端末でグランドスラム2戦で絵の置き場が 47→122MB に増えた。
+//   盤面のモンスターが元の立ち絵 1000〜1200px のまま 60〜70px で出ていた・docs/progress/android-crash-2026-12-10/REPORT.md)
+const SETS = [
+  { dir: 'monster-thumbs', short: THUMB_SHORT_SIDE, constName: 'MONSTER_THUMBS', tag: 'monster-thumbs',
+    note: '小さい枠(64px 以下)で使うモンスターの小さい版' },
+  { dir: 'monster-battle', short: 256, constName: 'MONSTER_BATTLE_ART', tag: 'monster-battle-art',
+    note: '戦いの盤面(画面で 85px 以下)で使うモンスターの絵' },
+];
 
 const hashOf = (buf) => crypto.createHash('sha256').update(buf).digest('hex').slice(0, 12);
 
@@ -51,12 +57,12 @@ function monsterSources() {
 
 function readState() { try { return JSON.parse(fs.readFileSync(STATE, 'utf8')); } catch (e) { return {}; } }
 
-function blockOf(entries) {
+function blockOf(set, entries) {
   const lines = entries.map(e => `  ${JSON.stringify(e.id)}: "${e.thumb}",`);
-  return `${BEGIN}\n// 小さい枠(64px 以下)で使うモンスターの小さい版。tools/image/make-monster-thumbs.js が作る(手で書かない)\nconst MONSTER_THUMBS = {\n${lines.join('\n')}\n};\n${END}`;
+  return `// <${set.tag}>\n// ${set.note}。tools/image/make-monster-thumbs.js が作る(手で書かない)\nconst ${set.constName} = {\n${lines.join('\n')}\n};\n// </${set.tag}>`;
 }
 
-function writeBlock(text, block) {
+function writeBlock(text, block, BEGIN, END) {
   const a = text.indexOf(BEGIN), b = text.indexOf(END);
   if (a >= 0 && b > a) return text.slice(0, a) + block + text.slice(b + END.length);
   return text.replace(/\s*$/, '\n\n') + block + '\n';
@@ -65,46 +71,52 @@ function writeBlock(text, block) {
 async function run({ check = false } = {}) {
   const state = readState();
   const next = {};
-  const entries = [];
   const problems = [];
-  let made = 0;
+  let made = 0, count = 0, changedList = false;
   let sharp = null;
-  for (const { id, rel } of monsterSources()) {
-    const src = path.join(GAME, rel);
-    if (!fs.existsSync(src)) { problems.push(`${id} の立ち絵が見つかりません(${rel})`); continue; }
-    const buf = fs.readFileSync(src);
-    const size = pngSize(buf);
-    if (!size || Math.min(size.w, size.h) < THUMB_SHORT_SIDE * 1.5) continue;
-    // 名前は種族の id から付ける(立ち絵には SNEGUROCHKA.PNG と snegurochka.png のように大文字小文字だけ違う別の絵があり、
-    // ファイル名から付けると大文字小文字を区別しない端末でぶつかる)
-    const name = `${id.toLowerCase()}.png`;
-    const thumbRel = `images/monster-thumbs/${name}`;
-    const thumbAbs = path.join(GAME, thumbRel);
-    const v = hashOf(buf);
-    next[thumbRel] = v;
-    entries.push({ id, thumb: thumbRel });
-    if (state[thumbRel] === v && fs.existsSync(thumbAbs)) continue;
-    if (check) { problems.push(`${thumbRel} が今の立ち絵から作られていません`); continue; }
-    if (!sharp) sharp = require(path.join(REPO, 'tools', 'node_modules', 'sharp'));
-    const scale = THUMB_SHORT_SIDE / Math.min(size.w, size.h);
-    fs.mkdirSync(OUT_DIR, { recursive: true });
-    await sharp(buf).resize(Math.round(size.w * scale), Math.round(size.h * scale), { kernel: 'lanczos3' })
-      .png({ compressionLevel: 9, palette: false }).toFile(thumbAbs);
-    made++;
+  const sources = monsterSources();
+  let images = fs.readFileSync(IMAGES_ALLY, 'utf8');
+  for (const set of SETS) {
+    const entries = [];
+    for (const { id, rel } of sources) {
+      const src = path.join(GAME, rel);
+      if (!fs.existsSync(src)) { problems.push(`${id} の立ち絵が見つかりません(${rel})`); continue; }
+      const buf = fs.readFileSync(src);
+      const size = pngSize(buf);
+      if (!size || Math.min(size.w, size.h) < set.short * 1.5) continue;
+      // 名前は種族の id から付ける(立ち絵には SNEGUROCHKA.PNG と snegurochka.png のように大文字小文字だけ違う別の絵があり、
+      // ファイル名から付けると大文字小文字を区別しない端末でぶつかる)
+      const name = `${id.toLowerCase()}.png`;
+      const thumbRel = `images/${set.dir}/${name}`;
+      const thumbAbs = path.join(GAME, thumbRel);
+      const v = hashOf(buf);
+      next[thumbRel] = v;
+      entries.push({ id, thumb: thumbRel });
+      if (state[thumbRel] === v && fs.existsSync(thumbAbs)) continue;
+      if (check) { problems.push(`${thumbRel} が今の立ち絵から作られていません`); continue; }
+      if (!sharp) sharp = require(path.join(REPO, 'tools', 'node_modules', 'sharp'));
+      const scale = set.short / Math.min(size.w, size.h);
+      fs.mkdirSync(path.join(GAME, 'images', set.dir), { recursive: true });
+      await sharp(buf).resize(Math.round(size.w * scale), Math.round(size.h * scale), { kernel: 'lanczos3' })
+        .png({ compressionLevel: 9, palette: false }).toFile(thumbAbs);
+      made++;
+    }
+    entries.sort((a, b) => a.id.localeCompare(b.id));
+    count += entries.length;
+    const BEGIN = `// <${set.tag}>`, END = `// </${set.tag}>`;
+    // 一覧の比べ合わせは ?v= を外してから(?v= は stamp-version.js が打つ)
+    const strip = (t) => t.replace(new RegExp(`(images\\/${set.dir}\\/[^"?]+)\\?v=[0-9a-f]*`, 'g'), '$1');
+    const current = images.indexOf(BEGIN) >= 0 ? strip(images.slice(images.indexOf(BEGIN), images.indexOf(END) + END.length)) : '';
+    const block = blockOf(set, entries);
+    if (current === block) continue;
+    if (check) { problems.push(`data/images/images-ally.js の ${set.constName} が今の立ち絵と合っていません`); continue; }
+    images = writeBlock(images, block, BEGIN, END);
+    changedList = true;
   }
-  entries.sort((a, b) => a.id.localeCompare(b.id));
-  const images = fs.readFileSync(IMAGES_ALLY, 'utf8');
-  // 一覧の比べ合わせは ?v= を外してから(?v= は stamp-version.js が打つ)
-  const strip = (t) => t.replace(/(images\/monster-thumbs\/[^"?]+)\?v=[0-9a-f]*/g, '$1');
-  const current = images.indexOf(BEGIN) >= 0 ? strip(images.slice(images.indexOf(BEGIN), images.indexOf(END) + END.length)) : '';
-  const block = blockOf(entries);
-  if (check) {
-    if (current !== block) problems.push('data/images/images-ally.js の MONSTER_THUMBS が今の立ち絵と合っていません');
-    return { ok: problems.length === 0, problems, count: entries.length, made };
-  }
-  if (current !== block) fs.writeFileSync(IMAGES_ALLY, writeBlock(images, block));
+  if (check) return { ok: problems.length === 0, problems, count, made };
+  if (changedList) fs.writeFileSync(IMAGES_ALLY, images);
   if (JSON.stringify(state) !== JSON.stringify(next)) fs.writeFileSync(STATE, JSON.stringify(next, null, 2) + '\n');
-  return { ok: problems.length === 0, problems, count: entries.length, made, changed: made > 0 || current !== block };
+  return { ok: problems.length === 0, problems, count, made, changed: made > 0 || changedList };
 }
 
 module.exports = { run, monsterSources, THUMB_SHORT_SIDE };
@@ -112,6 +124,6 @@ module.exports = { run, monsterSources, THUMB_SHORT_SIDE };
 if (require.main === module) {
   run({ check: process.argv.includes('--check') }).then(r => {
     if (!r.ok) { r.problems.forEach(p => console.error(`NG: ${p}`)); console.error('node tools/build.js を実行してください'); process.exit(1); }
-    console.log(`OK: モンスターの小さい版 ${r.count}体(作った ${r.made}枚)`);
+    console.log(`OK: モンスターの小さい版・戦い用の絵 ${r.count}枚分(作った ${r.made}枚)`);
   }).catch(e => { console.error('NG:', e && e.message || e); process.exit(1); });
 }

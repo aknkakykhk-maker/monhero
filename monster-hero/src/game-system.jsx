@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: c77bea0272960e15
+// generated-sha256: 638d1fa6b9ac5c74
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -10135,7 +10135,15 @@ const _dyedBakeOf = (baseId, src, colors, masks, recolored) => {
   const ready = hues.every((_, idx) => !colors[idx] || !masks[idx] || Object.prototype.hasOwnProperty.call(recolored, _recoloredKey(idx, colors[idx])));
   return { layers, key: ready ? [baseId, src, ...layers.map((l) => (l ? `${l.url}#${l.alpha}` : '-'))].join('|') : '' };
 };
-const DyedMonsterImage = ({ baseId, src, masuColors, alt, className, style: givenStyle, draggable, debugMaskPlacement = null }) => {
+// battleArt: 戦いの盤面(画面で 85px 以下)に出すとき。染めていない元の立ち絵なら、出す絵だけを戦い用に縮めた版(MONSTER_BATTLE_ART)にする
+//   (2026-12-10 r1210-002 いちかの端末でグランドスラム2戦で絵の置き場が 47→122MB に増えて落ちた)。
+//   大きさの倍率・体の中心・型などの表は元の絵のパス(src)で引くので、見た目の決め方は変わらない。染める絵は元のまま
+const monsterBattleArtUrl = (baseId, src) => {
+  const art = typeof MONSTER_BATTLE_ART === 'object' && MONSTER_BATTLE_ART ? MONSTER_BATTLE_ART[baseId] : null;
+  const base = typeof ALL_PLAYER_MONSTERS === 'object' && ALL_PLAYER_MONSTERS ? ALL_PLAYER_MONSTERS[baseId] : null;
+  return art && base && src && base.imgUrl === src ? art : src;
+};
+const DyedMonsterImage = ({ baseId, src, masuColors, alt, className, style: givenStyle, draggable, debugMaskPlacement = null, battleArt = false }) => {
   // 同じ血統の立ち絵の大きさをそろえる倍率(monsterArtScaleTable)。マスクの位置合わせ(debugMaskPlacement)の画面では掛けない
   const artScale = debugMaskPlacement ? null : monsterArtScaleOf(baseId, src, className, monsterArtFitStyle(baseId, givenStyle));
   const rawStyle = artScale ? { ...(givenStyle || {}), transform: monsterArtScaleTransform(artScale, givenStyle && givenStyle.transform) } : givenStyle;
@@ -10210,10 +10218,10 @@ const DyedMonsterImage = ({ baseId, src, masuColors, alt, className, style: give
         </div>
       );
     }
-    return <img src={recoloredSrc || src} alt={alt} draggable={draggable} className={className} style={style}/>;
+    return <img src={recoloredSrc || (battleArt && !colors.some(Boolean) ? monsterBattleArtUrl(baseId, src) : src)} alt={alt} draggable={draggable} className={className} style={style}/>;
   }
   if (!masks || !colors.some(Boolean)) {
-    return <img src={src} alt={alt} draggable={draggable} className={className} style={style}/>;
+    return <img src={battleArt && !colors.some(Boolean) ? monsterBattleArtUrl(baseId, src) : src} alt={alt} draggable={draggable} className={className} style={style}/>;
   }
   if (!debugMaskPlacement) {
     const bakedUrl = bakeKey && baked.key === bakeKey ? baked.url : undefined;
@@ -10732,11 +10740,24 @@ const EFFECT_VISUAL_DEFAULT = Object.freeze({
 });
 const effectVisual = (type) => EFFECT_VISUALS[type] || EFFECT_VISUAL_DEFAULT;
 
+// 札の小さな丸(64px 以下)に出す絵が、モンスターの立ち絵そのもの(1000px 前後)なら、小さい版(MONSTER_THUMBS)にする
+//   (2026-12-10 r1210-002 戦いの手札の 26px の丸に立ち絵がそのまま展開されていた)。立ち絵でない絵はそのまま
+let _monsterIdByImgUrl = null;
+const cardIconDrawUrl = (icon, sizePx) => {
+  if (!(Number(sizePx) <= 64) || typeof MONSTER_THUMBS !== 'object' || !MONSTER_THUMBS) return icon;
+  if (!_monsterIdByImgUrl) {
+    _monsterIdByImgUrl = new Map();
+    const all = typeof ALL_PLAYER_MONSTERS === 'object' && ALL_PLAYER_MONSTERS ? ALL_PLAYER_MONSTERS : {};
+    for (const m of Object.values(all)) if (m && m.imgUrl && m.id && !_monsterIdByImgUrl.has(m.imgUrl)) _monsterIdByImgUrl.set(m.imgUrl, m.id);
+  }
+  const id = _monsterIdByImgUrl.get(icon);
+  return (id && MONSTER_THUMBS[id]) || icon;
+};
 // icon欄が画像なら<img>、絵文字ならそのまま返す。sizePxは画像のときの表示サイズ
 const cardIconNode = (icon, sizePx, cardId) => isImageIconValue(icon)
   ? (ASSIST_CARD_ICON_STYLES[cardId]
     ? <AssistCardIcon icon={icon} cardId={cardId} style={{width:sizePx,height:sizePx}}/>
-    : <img src={icon} alt="" draggable={false} style={{width:sizePx,height:sizePx,WebkitTouchCallout:'none',WebkitUserSelect:'none',userSelect:'none',pointerEvents:'none'}} className={`rounded-full ${monsterArtUrlNeedsContain(icon)?'object-contain':'object-cover'} inline-block shrink-0`}/>)
+    : <img src={cardIconDrawUrl(icon, sizePx)} alt="" draggable={false} style={{width:sizePx,height:sizePx,WebkitTouchCallout:'none',WebkitUserSelect:'none',userSelect:'none',pointerEvents:'none'}} className={`rounded-full ${monsterArtUrlNeedsContain(icon)?'object-contain':'object-cover'} inline-block shrink-0`}/>)
   : icon;
 
 // ---- part: 16-monster-stage-size.jsx ----
@@ -15939,6 +15960,63 @@ const imagePreloadQueue = (() => {
       requestRun();
     },
   };
+})();
+
+// ★画面に出た絵を JS で握っておく(2026-12-10 r1210-002 テスターさんの Android で、グランドスラム・レイド・ビートの途中に落ちる)。
+//   画面を閉じると、その絵の読み込み(ブラウザの中の資源)が捨てられ、次に同じ絵を出すときは別の絵として読み直され、
+//   新しい番号で解き直される(ほどいた絵の置き場に、前の番号の分が残ったまま増える)。グランドスラムを続けると
+//   1戦ごとに約50MB ずつ増え、HOME へ戻っても減らなかった(docs/progress/android-crash-2026-12-10)。
+//   同じ URL の Image を握っておけば資源が捨てられず、次に出すときも同じ絵として前の解いた物を使う(見た目は変わらない)。
+//   握るのは URL ごとに1つ・新しく出た順に IMAGE_KEEP_MAX まで(古い物から手放す)。data: と blob: は握らない
+const IMAGE_KEEP_MAX = 300;
+const imageKeepAlive = (() => {
+  const held = new Map(); // URL → Image(古い順)
+  const keep = (url, crossOrigin) => {
+    if (!url || typeof url !== 'string' || url.startsWith('data:') || url.startsWith('blob:')) return;
+    const had = held.get(url);
+    if (had) { held.delete(url); held.set(url, had); return; }
+    try {
+      const im = new Image();
+      if (crossOrigin != null) im.crossOrigin = crossOrigin; // 画面の絵と同じ取り方にしないと、別の資源になる
+      im.src = url;
+      held.set(url, im);
+    } catch (e) { return; }
+    while (held.size > IMAGE_KEEP_MAX) held.delete(held.keys().next().value);
+  };
+  const fromImg = (im) => keep(im.currentSrc || im.src, im.getAttribute('crossorigin'));
+  const URL_IN_STYLE = /url\(\s*["']?([^"')]+)["']?\s*\)/g;
+  const fromStyle = (el) => {
+    const st = el.getAttribute('style');
+    if (!st || st.indexOf('url(') < 0) return;
+    for (const m of st.matchAll(URL_IN_STYLE)) { try { keep(new URL(m[1], document.baseURI).href, null); } catch (e) { /* 読めない URL は握らない */ } }
+  };
+  const scan = (node) => {
+    if (!node || node.nodeType !== 1) return;
+    if (node.tagName === 'IMG') fromImg(node); else fromStyle(node);
+    if (!node.firstElementChild) return;
+    node.querySelectorAll('img').forEach(fromImg);
+    node.querySelectorAll('[style*="url("]').forEach(fromStyle);
+  };
+  const start = () => {
+    try {
+      const target = document.body || document.documentElement;
+      if (!target) return;
+      // 足された部品と <img> の src の付け替えだけを見る(style の書き換えは見ない。演出で何度も変わるので重い)
+      new MutationObserver((list) => {
+        for (const m of list) {
+          if (m.type === 'attributes') { if (m.target.tagName === 'IMG') fromImg(m.target); }
+          else m.addedNodes.forEach(scan);
+        }
+      }).observe(target, { childList: true, subtree: true, attributes: true, attributeFilter: ['src', 'srcset'] });
+      scan(target);
+      // <img> は読み終わるまで currentSrc が空のことがあるので、読み終わりも拾う(load は泡立たないので capture で)
+      target.addEventListener('load', (e) => { if (e.target && e.target.tagName === 'IMG') fromImg(e.target); }, true);
+    } catch (e) { /* 見張れなくても遊べる */ }
+  };
+  if (typeof window !== 'undefined' && typeof document !== 'undefined' && typeof MutationObserver === 'function' && typeof Image !== 'undefined') {
+    if (document.body) start(); else document.addEventListener('DOMContentLoaded', start, { once: true });
+  }
+  return { size: () => held.size };
 })();
 
 // 初回チュートリアルを見たかどうか。既存の保存キーには触らず、新しいキーへ分けて持つ
@@ -60647,25 +60725,25 @@ function BattleScreen({
                   {/* 足元の魔法陣(新しい盤面の飾り)。絵と一緒に跳ねないよう、動く絵の外に置く */}
                   {tacticsNewLayout&&s&&<span aria-hidden="true" data-slot-circle/>}
                   <div data-tactics-attack-image={tacticsNewLayout?i:undefined} className={`relative flex items-center justify-center${slotSoulStage>0?' mh-reincarnate-stack':''}${!tacticsNewLayout?' [@media(orientation:landscape)_and_(max-height:520px)]:scale-[.82]':''}`} style={{...(s?slotArtBox:{}),...(isAnimating&&tacticsNewLayout&&!pandoraArt?{zIndex:9999,animation:themedAttack?undefined:attackMotionAnimation(attackAnim),...attackAimStyle}:{}),...(pandoraArt&&isAnimating?{zIndex:9999}:{})}}>{/* 魂格オーラ(一覧・詳細・HOMEと同じ部品)を、バトルでも絵の後ろに小さく出す(2026-10-29 社長「魂格オーラがバトルに反映されてない」)。軽め・最軽量・省エネ表示では出さず、標準では動きを止める(is-still) */}{slotSoulStage>0&&<SoulRankAura soulRankStage={slotSoulStage} className={`is-battle${fxLoad==='STANDARD'?' is-still':''}`}/>}{pandoraArt?pandoraArt:s?.imgUrl?(isAnimating&&s.id==='Pandora'&&attackAnim.motion==='pandoraDualThunder'
-                    ?<PandoraDualThunder image={<DyedMonsterImage baseId={s.id} src={s.imgUrl} alt={s.name} masuColors={s.colors} style={{width:tacticsNewLayout?'58px':'64px',height:tacticsNewLayout?'58px':'64px'}} className="object-contain drop-shadow-md"/>}/>
+                    ?<PandoraDualThunder image={<DyedMonsterImage battleArt baseId={s.id} src={s.imgUrl} alt={s.name} masuColors={s.colors} style={{width:tacticsNewLayout?'58px':'64px',height:tacticsNewLayout?'58px':'64px'}} className="object-contain drop-shadow-md"/>}/>
                     :isAnimating&&attackAnim.motion==='arkHolyRain'
                       ?<ArkHolyRainMotion
-                        image={slotArt(<DyedMonsterImage baseId={s.id} src={s.imgUrl} alt={s.name} masuColors={s.colors} style={{width:tacticsNewLayout?'58px':'64px',height:tacticsNewLayout?'58px':'64px'}} className="z-10 object-contain drop-shadow-md"/>)}
+                        image={slotArt(<DyedMonsterImage battleArt baseId={s.id} src={s.imgUrl} alt={s.name} masuColors={s.colors} style={{width:tacticsNewLayout?'58px':'64px',height:tacticsNewLayout?'58px':'64px'}} className="z-10 object-contain drop-shadow-md"/>)}
                         charging={attackAnim.charge===true}
                         empowered={attackAnim.charge===false}/>
                     :isAnimating&&attackAnim.motion==='waterBurst'
                       ?<WaterBurstMotion
-                        image={slotArt(<DyedMonsterImage baseId={s.id} src={s.imgUrl} alt={s.name} masuColors={s.colors} style={{width:tacticsNewLayout?'58px':'64px',height:tacticsNewLayout?'58px':'64px'}} className="z-10 object-contain drop-shadow-md"/>)}
+                        image={slotArt(<DyedMonsterImage battleArt baseId={s.id} src={s.imgUrl} alt={s.name} masuColors={s.colors} style={{width:tacticsNewLayout?'58px':'64px',height:tacticsNewLayout?'58px':'64px'}} className="z-10 object-contain drop-shadow-md"/>)}
                         lunge={attackAnim.charge===false}
                         charging={attackAnim.charge===true}/>
                     :isAnimating&&attackAnim.motion==='miaSongNotes'
                       ?<MiaSongNotesMotion
-                        image={slotArt(<DyedMonsterImage baseId={s.id} src={s.imgUrl} alt={s.name} masuColors={s.colors} style={{width:tacticsNewLayout?'58px':'64px',height:tacticsNewLayout?'58px':'64px'}} className="z-10 object-contain drop-shadow-md"/>)}
+                        image={slotArt(<DyedMonsterImage battleArt baseId={s.id} src={s.imgUrl} alt={s.name} masuColors={s.colors} style={{width:tacticsNewLayout?'58px':'64px',height:tacticsNewLayout?'58px':'64px'}} className="z-10 object-contain drop-shadow-md"/>)}
                         lunge={attackAnim.charge===false}
                         charging={attackAnim.charge===true}/>
                     :themedAttack
-                      ?<ThemedAttackMotion kind={themedAttack} lunge={attackAnim.charge===false} image={slotArt(<DyedMonsterImage baseId={s.id} src={s.imgUrl} alt={s.name} masuColors={s.colors} style={{width:tacticsNewLayout?'58px':'64px',height:tacticsNewLayout?'58px':'64px'}} className="z-10 object-contain drop-shadow-md"/>)}/>
-                      :slotArt(<DyedMonsterImage baseId={s.id} src={s.imgUrl} alt={s.name} masuColors={s.colors} style={{width:tacticsNewLayout?'58px':'64px',height:tacticsNewLayout?'58px':'64px'}} className="z-10 object-contain drop-shadow-md"/>)):(<span style={{fontSize:'40px'}} className="z-10 drop-shadow-md">{s?.emoji||''}</span>)}
+                      ?<ThemedAttackMotion kind={themedAttack} lunge={attackAnim.charge===false} image={slotArt(<DyedMonsterImage battleArt baseId={s.id} src={s.imgUrl} alt={s.name} masuColors={s.colors} style={{width:tacticsNewLayout?'58px':'64px',height:tacticsNewLayout?'58px':'64px'}} className="z-10 object-contain drop-shadow-md"/>)}/>
+                      :slotArt(<DyedMonsterImage battleArt baseId={s.id} src={s.imgUrl} alt={s.name} masuColors={s.colors} style={{width:tacticsNewLayout?'58px':'64px',height:tacticsNewLayout?'58px':'64px'}} className="z-10 object-contain drop-shadow-md"/>)):(<span style={{fontSize:'40px'}} className="z-10 drop-shadow-md">{s?.emoji||''}</span>)}
                   {/* 剣士モッチーの二刀流の軌跡。エイキの桜と同じく攻撃中だけ重ねる。
                       ★動く絵の中に置く。新しい盤面は絵だけが敵へ飛ぶので、枠の側に置くと斬撃が枠に残って敵に届かない */}
                   {/* ガードのバリア(2026-09-29 ユーザー選択「案A バリア」)。構えているあいだは idle、敵の攻撃を受けたら

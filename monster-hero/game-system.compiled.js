@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 1605480276932578
+// source-sha256: 8078610862d25fbc
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -15453,6 +15453,11 @@ const _dyedBakeOf = (baseId, src, colors, masks, recolored) => {
     key: ready ? [baseId, src, ...layers.map(l => l ? `${l.url}#${l.alpha}` : '-')].join('|') : ''
   };
 };
+const monsterBattleArtUrl = (baseId, src) => {
+  const art = typeof MONSTER_BATTLE_ART === 'object' && MONSTER_BATTLE_ART ? MONSTER_BATTLE_ART[baseId] : null;
+  const base = typeof ALL_PLAYER_MONSTERS === 'object' && ALL_PLAYER_MONSTERS ? ALL_PLAYER_MONSTERS[baseId] : null;
+  return art && base && src && base.imgUrl === src ? art : src;
+};
 const DyedMonsterImage = ({
   baseId,
   src,
@@ -15461,7 +15466,8 @@ const DyedMonsterImage = ({
   className,
   style: givenStyle,
   draggable,
-  debugMaskPlacement = null
+  debugMaskPlacement = null,
+  battleArt = false
 }) => {
   const artScale = debugMaskPlacement ? null : monsterArtScaleOf(baseId, src, className, monsterArtFitStyle(baseId, givenStyle));
   const rawStyle = artScale ? {
@@ -15583,7 +15589,7 @@ const DyedMonsterImage = ({
       }));
     }
     return React.createElement("img", {
-      src: recoloredSrc || src,
+      src: recoloredSrc || (battleArt && !colors.some(Boolean) ? monsterBattleArtUrl(baseId, src) : src),
       alt: alt,
       draggable: draggable,
       className: className,
@@ -15592,7 +15598,7 @@ const DyedMonsterImage = ({
   }
   if (!masks || !colors.some(Boolean)) {
     return React.createElement("img", {
-      src: src,
+      src: battleArt && !colors.some(Boolean) ? monsterBattleArtUrl(baseId, src) : src,
       alt: alt,
       draggable: draggable,
       className: className,
@@ -16733,6 +16739,17 @@ const EFFECT_VISUAL_DEFAULT = Object.freeze({
   sub: 'text-indigo-400'
 });
 const effectVisual = type => EFFECT_VISUALS[type] || EFFECT_VISUAL_DEFAULT;
+let _monsterIdByImgUrl = null;
+const cardIconDrawUrl = (icon, sizePx) => {
+  if (!(Number(sizePx) <= 64) || typeof MONSTER_THUMBS !== 'object' || !MONSTER_THUMBS) return icon;
+  if (!_monsterIdByImgUrl) {
+    _monsterIdByImgUrl = new Map();
+    const all = typeof ALL_PLAYER_MONSTERS === 'object' && ALL_PLAYER_MONSTERS ? ALL_PLAYER_MONSTERS : {};
+    for (const m of Object.values(all)) if (m && m.imgUrl && m.id && !_monsterIdByImgUrl.has(m.imgUrl)) _monsterIdByImgUrl.set(m.imgUrl, m.id);
+  }
+  const id = _monsterIdByImgUrl.get(icon);
+  return id && MONSTER_THUMBS[id] || icon;
+};
 const cardIconNode = (icon, sizePx, cardId) => isImageIconValue(icon) ? ASSIST_CARD_ICON_STYLES[cardId] ? React.createElement(AssistCardIcon, {
   icon: icon,
   cardId: cardId,
@@ -16741,7 +16758,7 @@ const cardIconNode = (icon, sizePx, cardId) => isImageIconValue(icon) ? ASSIST_C
     height: sizePx
   }
 }) : React.createElement("img", {
-  src: icon,
+  src: cardIconDrawUrl(icon, sizePx),
   alt: "",
   draggable: false,
   style: {
@@ -24381,6 +24398,76 @@ const imagePreloadQueue = (() => {
       if (urgent) urgentPending.push(...additions);else pending.push(...additions);
       requestRun();
     }
+  };
+})();
+const IMAGE_KEEP_MAX = 300;
+const imageKeepAlive = (() => {
+  const held = new Map();
+  const keep = (url, crossOrigin) => {
+    if (!url || typeof url !== 'string' || url.startsWith('data:') || url.startsWith('blob:')) return;
+    const had = held.get(url);
+    if (had) {
+      held.delete(url);
+      held.set(url, had);
+      return;
+    }
+    try {
+      const im = new Image();
+      if (crossOrigin != null) im.crossOrigin = crossOrigin;
+      im.src = url;
+      held.set(url, im);
+    } catch (e) {
+      return;
+    }
+    while (held.size > IMAGE_KEEP_MAX) held.delete(held.keys().next().value);
+  };
+  const fromImg = im => keep(im.currentSrc || im.src, im.getAttribute('crossorigin'));
+  const URL_IN_STYLE = /url\(\s*["']?([^"')]+)["']?\s*\)/g;
+  const fromStyle = el => {
+    const st = el.getAttribute('style');
+    if (!st || st.indexOf('url(') < 0) return;
+    for (const m of st.matchAll(URL_IN_STYLE)) {
+      try {
+        keep(new URL(m[1], document.baseURI).href, null);
+      } catch (e) {}
+    }
+  };
+  const scan = node => {
+    if (!node || node.nodeType !== 1) return;
+    if (node.tagName === 'IMG') fromImg(node);else fromStyle(node);
+    if (!node.firstElementChild) return;
+    node.querySelectorAll('img').forEach(fromImg);
+    node.querySelectorAll('[style*="url("]').forEach(fromStyle);
+  };
+  const start = () => {
+    try {
+      const target = document.body || document.documentElement;
+      if (!target) return;
+      new MutationObserver(list => {
+        for (const m of list) {
+          if (m.type === 'attributes') {
+            if (m.target.tagName === 'IMG') fromImg(m.target);
+          } else m.addedNodes.forEach(scan);
+        }
+      }).observe(target, {
+        childList: true,
+        subtree: true,
+        attributes: true,
+        attributeFilter: ['src', 'srcset']
+      });
+      scan(target);
+      target.addEventListener('load', e => {
+        if (e.target && e.target.tagName === 'IMG') fromImg(e.target);
+      }, true);
+    } catch (e) {}
+  };
+  if (typeof window !== 'undefined' && typeof document !== 'undefined' && typeof MutationObserver === 'function' && typeof Image !== 'undefined') {
+    if (document.body) start();else document.addEventListener('DOMContentLoaded', start, {
+      once: true
+    });
+  }
+  return {
+    size: () => held.size
   };
 })();
 const TUTORIAL_SEEN_KEY = 'mh_tutorial_seen_v1';
@@ -103565,6 +103652,7 @@ function BattleScreen({
       className: `is-battle${fxLoad === 'STANDARD' ? ' is-still' : ''}`
     }), pandoraArt ? pandoraArt : s?.imgUrl ? isAnimating && s.id === 'Pandora' && attackAnim.motion === 'pandoraDualThunder' ? React.createElement(PandoraDualThunder, {
       image: React.createElement(DyedMonsterImage, {
+        battleArt: true,
         baseId: s.id,
         src: s.imgUrl,
         alt: s.name,
@@ -103577,6 +103665,7 @@ function BattleScreen({
       })
     }) : isAnimating && attackAnim.motion === 'arkHolyRain' ? React.createElement(ArkHolyRainMotion, {
       image: slotArt(React.createElement(DyedMonsterImage, {
+        battleArt: true,
         baseId: s.id,
         src: s.imgUrl,
         alt: s.name,
@@ -103591,6 +103680,7 @@ function BattleScreen({
       empowered: attackAnim.charge === false
     }) : isAnimating && attackAnim.motion === 'waterBurst' ? React.createElement(WaterBurstMotion, {
       image: slotArt(React.createElement(DyedMonsterImage, {
+        battleArt: true,
         baseId: s.id,
         src: s.imgUrl,
         alt: s.name,
@@ -103605,6 +103695,7 @@ function BattleScreen({
       charging: attackAnim.charge === true
     }) : isAnimating && attackAnim.motion === 'miaSongNotes' ? React.createElement(MiaSongNotesMotion, {
       image: slotArt(React.createElement(DyedMonsterImage, {
+        battleArt: true,
         baseId: s.id,
         src: s.imgUrl,
         alt: s.name,
@@ -103621,6 +103712,7 @@ function BattleScreen({
       kind: themedAttack,
       lunge: attackAnim.charge === false,
       image: slotArt(React.createElement(DyedMonsterImage, {
+        battleArt: true,
         baseId: s.id,
         src: s.imgUrl,
         alt: s.name,
@@ -103632,6 +103724,7 @@ function BattleScreen({
         className: "z-10 object-contain drop-shadow-md"
       }))
     }) : slotArt(React.createElement(DyedMonsterImage, {
+      battleArt: true,
       baseId: s.id,
       src: s.imgUrl,
       alt: s.name,

@@ -1621,7 +1621,15 @@ const _dyedBakeOf = (baseId, src, colors, masks, recolored) => {
   const ready = hues.every((_, idx) => !colors[idx] || !masks[idx] || Object.prototype.hasOwnProperty.call(recolored, _recoloredKey(idx, colors[idx])));
   return { layers, key: ready ? [baseId, src, ...layers.map((l) => (l ? `${l.url}#${l.alpha}` : '-'))].join('|') : '' };
 };
-const DyedMonsterImage = ({ baseId, src, masuColors, alt, className, style: givenStyle, draggable, debugMaskPlacement = null }) => {
+// battleArt: 戦いの盤面(画面で 85px 以下)に出すとき。染めていない元の立ち絵なら、出す絵だけを戦い用に縮めた版(MONSTER_BATTLE_ART)にする
+//   (2026-12-10 r1210-002 いちかの端末でグランドスラム2戦で絵の置き場が 47→122MB に増えて落ちた)。
+//   大きさの倍率・体の中心・型などの表は元の絵のパス(src)で引くので、見た目の決め方は変わらない。染める絵は元のまま
+const monsterBattleArtUrl = (baseId, src) => {
+  const art = typeof MONSTER_BATTLE_ART === 'object' && MONSTER_BATTLE_ART ? MONSTER_BATTLE_ART[baseId] : null;
+  const base = typeof ALL_PLAYER_MONSTERS === 'object' && ALL_PLAYER_MONSTERS ? ALL_PLAYER_MONSTERS[baseId] : null;
+  return art && base && src && base.imgUrl === src ? art : src;
+};
+const DyedMonsterImage = ({ baseId, src, masuColors, alt, className, style: givenStyle, draggable, debugMaskPlacement = null, battleArt = false }) => {
   // 同じ血統の立ち絵の大きさをそろえる倍率(monsterArtScaleTable)。マスクの位置合わせ(debugMaskPlacement)の画面では掛けない
   const artScale = debugMaskPlacement ? null : monsterArtScaleOf(baseId, src, className, monsterArtFitStyle(baseId, givenStyle));
   const rawStyle = artScale ? { ...(givenStyle || {}), transform: monsterArtScaleTransform(artScale, givenStyle && givenStyle.transform) } : givenStyle;
@@ -1696,10 +1704,10 @@ const DyedMonsterImage = ({ baseId, src, masuColors, alt, className, style: give
         </div>
       );
     }
-    return <img src={recoloredSrc || src} alt={alt} draggable={draggable} className={className} style={style}/>;
+    return <img src={recoloredSrc || (battleArt && !colors.some(Boolean) ? monsterBattleArtUrl(baseId, src) : src)} alt={alt} draggable={draggable} className={className} style={style}/>;
   }
   if (!masks || !colors.some(Boolean)) {
-    return <img src={src} alt={alt} draggable={draggable} className={className} style={style}/>;
+    return <img src={battleArt && !colors.some(Boolean) ? monsterBattleArtUrl(baseId, src) : src} alt={alt} draggable={draggable} className={className} style={style}/>;
   }
   if (!debugMaskPlacement) {
     const bakedUrl = bakeKey && baked.key === bakeKey ? baked.url : undefined;
@@ -2218,9 +2226,22 @@ const EFFECT_VISUAL_DEFAULT = Object.freeze({
 });
 const effectVisual = (type) => EFFECT_VISUALS[type] || EFFECT_VISUAL_DEFAULT;
 
+// 札の小さな丸(64px 以下)に出す絵が、モンスターの立ち絵そのもの(1000px 前後)なら、小さい版(MONSTER_THUMBS)にする
+//   (2026-12-10 r1210-002 戦いの手札の 26px の丸に立ち絵がそのまま展開されていた)。立ち絵でない絵はそのまま
+let _monsterIdByImgUrl = null;
+const cardIconDrawUrl = (icon, sizePx) => {
+  if (!(Number(sizePx) <= 64) || typeof MONSTER_THUMBS !== 'object' || !MONSTER_THUMBS) return icon;
+  if (!_monsterIdByImgUrl) {
+    _monsterIdByImgUrl = new Map();
+    const all = typeof ALL_PLAYER_MONSTERS === 'object' && ALL_PLAYER_MONSTERS ? ALL_PLAYER_MONSTERS : {};
+    for (const m of Object.values(all)) if (m && m.imgUrl && m.id && !_monsterIdByImgUrl.has(m.imgUrl)) _monsterIdByImgUrl.set(m.imgUrl, m.id);
+  }
+  const id = _monsterIdByImgUrl.get(icon);
+  return (id && MONSTER_THUMBS[id]) || icon;
+};
 // icon欄が画像なら<img>、絵文字ならそのまま返す。sizePxは画像のときの表示サイズ
 const cardIconNode = (icon, sizePx, cardId) => isImageIconValue(icon)
   ? (ASSIST_CARD_ICON_STYLES[cardId]
     ? <AssistCardIcon icon={icon} cardId={cardId} style={{width:sizePx,height:sizePx}}/>
-    : <img src={icon} alt="" draggable={false} style={{width:sizePx,height:sizePx,WebkitTouchCallout:'none',WebkitUserSelect:'none',userSelect:'none',pointerEvents:'none'}} className={`rounded-full ${monsterArtUrlNeedsContain(icon)?'object-contain':'object-cover'} inline-block shrink-0`}/>)
+    : <img src={cardIconDrawUrl(icon, sizePx)} alt="" draggable={false} style={{width:sizePx,height:sizePx,WebkitTouchCallout:'none',WebkitUserSelect:'none',userSelect:'none',pointerEvents:'none'}} className={`rounded-full ${monsterArtUrlNeedsContain(icon)?'object-contain':'object-cover'} inline-block shrink-0`}/>)
   : icon;
