@@ -840,6 +840,38 @@ const rhythmNoteVisualType=note=>note?._rhythmOriginalType||note?.type;
 const rhythmNoteIsHold=note=>rhythmNoteVisualType(note)==='HOLD';
 // 帯を持つ(=取り損ねたとき終端まで薄く流す)のは、元が HOLD か SLIDE のノーツだけ
 const rhythmNoteHasBody=note=>rhythmNoteIsHold(note)||rhythmNoteIsSlide(note);
+// ===== 節つきの帯(2026-12-09 r1209-017・社長の決定) =====
+// なぞる帯(SLIDE)の途中に「節」が並ぶ別の種類の帯。帯は藍に白の斜めの縞、節は白いひし形(色は RHYTHM_NOTE_PALETTES の NODE)。
+//   ・譜面: SLIDE に nodeMs:[節の時刻(ms)…] を書くと節つきの帯になる。公開中の曲の譜面には足さない(新曲と社長が指示した曲だけ)
+//   ・節はその帯の「刻み」の代わり(rhythmComboTickTimes が nodeMs を返す)。刻みと同じく1節 = 1つとして点数・コンボに入る
+//   ・刻みと違う所: 節が見える・節ごとに音(タップ音のセットの end)が鳴る・節を通る瞬間の指の位置で MARVELOUS〜GOOD が出る
+//   ・外れても帯は切れない(刻みと同じく、外れて通った節だけ MISS)
+//   ・空中の段のある帯は対象外(地上の帯だけ)
+// _rhythmNodeProto … デバッグの試し(演奏画面が、地上のなぞる帯を全部節つきとして扱うときに付ける。節は今の刻みの時刻)
+const rhythmNoteIsNodeBand=note=>!!note&&rhythmNoteIsSlide(note)&&((Array.isArray(note.nodeMs)&&note.nodeMs.length>0)||note._rhythmNodeProto===true)&&!rhythmSlideHasSky(note);
+// 節の判定の段階。指と帯の中心の距離(許し幅に対する割合)で決める。許し幅の外(外れの猶予の中)は GOOD
+const RHYTHM_NODE_GRADE_RATIOS=Object.freeze([[.3,'MARVELOUS'],[.55,'EXCELLENT'],[.8,'GREAT']]);
+const rhythmNodeGradeOf=ratio=>{const r=Number(ratio);if(!Number.isFinite(r))return 'GOOD';for(const [max,id] of RHYTHM_NODE_GRADE_RATIOS)if(r<=max)return id;return 'GOOD';};
+// 節ごとの段階の列(note._rhythmNodeGrades)。演奏画面がどこまで読んだかは note._rhythmNodeGradesSeen
+const rhythmNodeGradePush=(note,grade)=>{if(!note)return;if(!Array.isArray(note._rhythmNodeGrades))note._rhythmNodeGrades=[];note._rhythmNodeGrades.push(grade);};
+// デバッグの試し: globalThis.MH_NODE_BAND_PROTO=true のとき、演奏を始めるとき地上のなぞる帯を全部節つきとして扱う(節は今の刻みの時刻)。
+// 見本の止め絵・動画と手元の試しのためだけ。保存はしない・画面の設定にも出さない(通常のプレイには現れない)
+const RHYTHM_NODE_BAND_PROTO=Object.freeze({on:()=>typeof globalThis!=='undefined'&&globalThis.MH_NODE_BAND_PROTO===true});
+// 縞の間隔(譜面の時刻 ms)。帯と一緒に流れる
+const RHYTHM_NODE_STRIPE_MS=55;
+// 節と縞の時刻。節は演奏中なら刻み(_rhythmComboTicks)、それ以外は譜面の nodeMs。ノーツごとに1回だけ作って覚える
+const RHYTHM_NODE_TIMES_CACHE=new WeakMap();
+const rhythmNodeBandTimes=note=>{
+  const hit=RHYTHM_NODE_TIMES_CACHE.get(note);
+  const src=Array.isArray(note?._rhythmComboTicks)?note._rhythmComboTicks:Array.isArray(note?.nodeMs)?note.nodeMs:[];
+  if(hit&&hit.src===src)return hit;
+  const nodes=src.map(Number).filter(Number.isFinite).sort((a,b)=>a-b);
+  const start=Number(note?.timeMs),end=Number(note?.endTimeMs),stripes=[];
+  if(Number.isFinite(start)&&Number.isFinite(end))for(let t=start+RHYTHM_NODE_STRIPE_MS/2;t<end;t+=RHYTHM_NODE_STRIPE_MS)if(!nodes.some(n=>Math.abs(n-t)<RHYTHM_NODE_STRIPE_MS*.4))stripes.push(Math.round(t));
+  const out={src,nodes,stripes};
+  if(note&&typeof note==='object')RHYTHM_NODE_TIMES_CACHE.set(note,out);
+  return out;
+};
 // 取り損ねたスライドの帯の灰色(2D・GPU の帯で共用)。地上のホールドの取り損ね(灰色の段 .9→.7)と同じくらいの濃さにそろえる
 // (2026-10-13 社長「空中のスライドが途中で外れて MISS になったときに消える」。以前の .48 はホールドの約6割の濃さで、
 // 色のついた帯が急に暗い灰色へ変わり、道の上ではほとんど見えなかった)
@@ -2724,6 +2756,11 @@ const rhythmSlideBendTimes=note=>{
 const rhythmComboTickTimes=(note,grid,difficultyId)=>{
   const start=Number(note?.timeMs),end=Number(note?.endTimeMs);
   if(!Number.isFinite(start)||!Number.isFinite(end))return [];
+  // 節つきの帯(r1209-017): 譜面に書いた節が、その帯の刻みになる(拍の刻みは置かない)。帯の始まり・終わりの前後には置かない(刻みと同じ)
+  if(Array.isArray(note?.nodeMs)&&note.nodeMs.length&&!rhythmSlideHasSky(note)){
+    const from=start+RHYTHM_COMBO_TICK_EDGE_MS,to=end-RHYTHM_COMBO_TICK_EDGE_MS;
+    return [...new Set(note.nodeMs.map(t=>Math.round(Number(t))).filter(t=>Number.isFinite(t)&&t>from&&t<to))].sort((a,b)=>a-b);
+  }
   const from=start+RHYTHM_COMBO_TICK_EDGE_MS,to=end-RHYTHM_COMBO_TICK_EDGE_MS;
   if(to<from)return [];
   const beat=grid&&Number(grid.beatMs)>50&&Number.isFinite(Number(grid.zeroMs))?Number(grid.beatMs):0;
@@ -4412,6 +4449,11 @@ const RHYTHM_GESTURE_RUNTIME=(()=>{
     // 判定ラインの高さに直した位置(atLine)は奥の狭い道幅から外へ引き延ばすので、2つの許し幅を合わせると地上より広くなり、
     // 指を動かさなくても1.5レーンほど動くアークを最後まで取れていた。空中の段が無い曲(既存の全曲)は今までどおり
     const skyFinger=typeof RHYTHM_SKY_INPUT!=='undefined'&&RHYTHM_SKY_INPUT.active&&areaBox&&((Number(pos.clientY)-areaBox.top)/areaBox.height)<RHYTHM_JUDGMENT_LINE_Y.ratio;
+    // 節つきの帯(r1209-017): 指が帯の中心からどれだけ離れているか(許し幅に対する割合・0=中心)。節を通る瞬間の判定の段階に使う
+    if(rhythmNoteIsNodeBand(session.note)){
+      const d=v=>v===null||!Number.isFinite(v)?Infinity:Math.abs(v-target)/Math.max(.01,tolerance);
+      session.nodeRatio=Math.min(d(atLine),d(atFinger));
+    }
     return skyFinger?off(atFinger):off(atLine)&&off(atFinger);
   };
   // 【2026-10-11 社長「交差のときは指を置き換えている(右で押していた帯を、交わったら左の指で押さえる)」】
@@ -4612,10 +4654,13 @@ const RHYTHM_GESTURE_RUNTIME=(()=>{
     if(index>=ticks.length)return;
     const chartNow=estimatedSongMs(session)-session.offsetMs;
     const graceMs=Number(note._rhythmTrackingGraceMs)>0?Number(note._rhythmTrackingGraceMs):RHYTHM_MID_TRACKING_GRACE_MS;
+    const nodeBand=rhythmNoteIsNodeBand(note);
     while(index<ticks.length&&Number(ticks[index])<=chartNow){
       index++;
-      if(session.endFlickArmed||session.trackingBadSincePerf==null||perf-session.trackingBadSincePerf<graceMs){note._rhythmComboOk=(Number(note._rhythmComboOk)||0)+1;markTick(note);}
-      else note._rhythmComboDrop=(Number(note._rhythmComboDrop)||0)+1;
+      if(session.endFlickArmed||session.trackingBadSincePerf==null||perf-session.trackingBadSincePerf<graceMs){note._rhythmComboOk=(Number(note._rhythmComboOk)||0)+1;markTick(note);
+        // 節つきの帯: 節ごとの段階を残す(演奏画面が読んで、判定の文字・音・点数へ)。外れの猶予の中で通った節は GOOD
+        if(nodeBand)rhythmNodeGradePush(note,session.endFlickArmed?'MARVELOUS':rhythmNodeGradeOf(session.trackingBadSincePerf==null?session.nodeRatio:Infinity));}
+      else{note._rhythmComboDrop=(Number(note._rhythmComboDrop)||0)+1;if(nodeBand)rhythmNodeGradePush(note,'MISS');}
     }
     note._rhythmComboIdx=index;
   };
@@ -99168,8 +99213,9 @@ const rhythmSlideSegmentPolygons=(note,chartNowMs,travel,rect,noteHalfHeight=Num
 // まだ来ていない(判定ラインより先の)ぶんだけ描く。通り過ぎたぶんは帯自体が描かれない。
 // チェックポイントの時刻の列が時刻順か(列ごとに1回だけ確かめて覚える。演奏中に作った列は書き換えない)
 const RHYTHM_SLIDE_CHECKPOINT_SORTED=typeof WeakMap==='function'?new WeakMap():null;
-const rhythmSlideCheckpointLines=(note,chartNowMs,travel,rect,noteHalfHeight=Number(travel.noteHalfHeight)||0)=>{
-  const times=note?._rhythmSlideCheckpoints;
+const rhythmSlideCheckpointLines=(note,chartNowMs,travel,rect,noteHalfHeight=Number(travel.noteHalfHeight)||0,timesOverride=null)=>{
+  // timesOverride … 区切りの線の代わりに、この時刻の列を同じ投影で横線にする(節つきの帯の節・縞)
+  const times=timesOverride||note?._rhythmSlideCheckpoints;
   if(!Array.isArray(times)||!times.length||!rect||!(rect.height>0))return [];
   const now=Number(chartNowMs)||0,lines=[];
   let sortedTimes=RHYTHM_SLIDE_CHECKPOINT_SORTED?RHYTHM_SLIDE_CHECKPOINT_SORTED.get(times):false;
@@ -99510,6 +99556,12 @@ const rhythmNoteCanvasGeometry=(note,yPx,visualLane,rect,noteHeight,releaseYpx=n
       // 空中の段: 高さのあるスライドは、地面に影の帯も置く(高さが見えるように)。影は空中の帯を持ち上げる前の位置(gy)そのもので、
       // 左右の端は同じなので、空中の帯の区切りから作る(もう1回投影し直さない。2026-10-10 HELL のカクつき)
       if(rhythmSlideHasSky(note)&&out.slide)out.slideShadow=out.slide.map(q=>({l0:q.l0,r0:q.r0,y0:q.gy0,l1:q.l1,r1:q.r1,y1:q.gy1,sky:q.sky}));
+    }
+    // 節つきの帯(r1209-017): 節と縞の横線を、区切りの線と同じ投影で作る(帯を GPU で描くときも CPU で投影する。数は少ない)
+    if(slideTravel&&rhythmNoteIsNodeBand(note)){
+      const times=rhythmNodeBandTimes(note),travel=slideTravel.window||slideTravel.gpu?{...slideTravel,window:false,gpu:false}:slideTravel;
+      out.nodeLines=rhythmSlideCheckpointLines(note,slideTravel.chartNowMs,travel,rect,noteHeight/2,times.nodes);
+      out.nodeStripes=rhythmSlideCheckpointLines(note,slideTravel.chartNowMs,travel,rect,noteHeight/2,times.stripes);
     }
     // スライドに付けた飾りの線(rhythmDecorChart)。スライドと同じ刻み方で帯にする(GPU の帯の描き方のときも、飾りは CPU で刻む)
     if(slideTravel&&Array.isArray(note.decor)&&note.decor.length){
@@ -100749,6 +100801,7 @@ const rhythmCreateGL2D=canvas=>{
 // 粒・帯・矢印・終わりの横棒・押さえている最中の光は、どれもこの表から色を取る(色をあちこちに書き写さない)。
 //   hi … いちばん明るい色(粒の上・矢印の芯) / mid … その種類の色 / lo … 暗い側 / rgb … 光(rgba)に使う
 // ★横フリックは左右で色を分ける(左=オレンジ・右=黄緑)。以前は粒が緑のまま矢印だけ左緑・右ピンクで、統一感がなかった
+// NODE … 節つきの帯(2026-12-09 r1209-017 社長の選択「案C 藍に白の斜めの縞」)。帯・頭の板・終わりの横棒が藍。縞と節の印(白いひし形)は描き手が重ねる
 // ノーツの色の組(2026-11-07 社長「4つとも入れる」・本オープンの目玉 B5)。演奏の設定 notePalette で選ぶ。既定は STANDARD(これまでの色)。
 //   種類ごとの色分け(TAP=水色・HOLD=緑…)の決まりは変えず、同じ種類の中で色味だけを替える。判定・スコアは変わらない。
 //   noGlow … 粒のまわりの光を出さない(「見分けやすい」。色の見え方に左右されにくい組み合わせ)
@@ -100760,6 +100813,7 @@ const RHYTHM_NOTE_PALETTES=Object.freeze({
   FLICK:RHYTHM_FLICK_UP_COLOR, // ピンク(#f472b6)
   LEFT: Object.freeze({hi:'#fff7ed',mid:'#fb923c',lo:'#ea580c',rgb:'251,146,60',label:'オレンジ'}),
   RIGHT:Object.freeze({hi:'#f7fee7',mid:'#a3e635',lo:'#4d7c0f',rgb:'163,230,53',label:'黄緑'}),
+  NODE: Object.freeze({hi:'#eef2ff',mid:'#4f46e5',lo:'#3730a3',rgb:'79,70,229',label:'藍'}),
 }),
   PASTEL:Object.freeze({
     TAP:  Object.freeze({hi:'#f0f9ff',mid:'#a5d8ff',lo:'#74b9e8',rgb:'165,216,255',label:'水色'}),
@@ -100768,6 +100822,7 @@ const RHYTHM_NOTE_PALETTES=Object.freeze({
     FLICK:Object.freeze({hi:'#fff1f7',mid:'#ffb3d1',lo:'#f08bb4',rgb:'255,179,209',label:'ピンク'}),
     LEFT: Object.freeze({hi:'#fff7ed',mid:'#ffc999',lo:'#f5a66b',rgb:'255,201,153',label:'オレンジ'}),
     RIGHT:Object.freeze({hi:'#fbffe8',mid:'#d4f59a',lo:'#a8d65e',rgb:'212,245,154',label:'黄緑'}),
+    NODE: Object.freeze({hi:'#f0f0ff',mid:'#6b6bf0',lo:'#4f4fd0',rgb:'107,107,240',label:'藍'}),
   }),
   NEON:Object.freeze({
     TAP:  Object.freeze({hi:'#e0ffff',mid:'#00e5ff',lo:'#0091ea',rgb:'0,229,255',label:'水色'}),
@@ -100776,6 +100831,7 @@ const RHYTHM_NOTE_PALETTES=Object.freeze({
     FLICK:Object.freeze({hi:'#ffe6f5',mid:'#ff2bd6',lo:'#c4009a',rgb:'255,43,214',label:'ピンク'}),
     LEFT: Object.freeze({hi:'#fff2e0',mid:'#ff8c00',lo:'#cc5500',rgb:'255,140,0',label:'オレンジ'}),
     RIGHT:Object.freeze({hi:'#fbffe0',mid:'#e6ff00',lo:'#99b300',rgb:'230,255,0',label:'黄緑'}),
+    NODE: Object.freeze({hi:'#e8e8ff',mid:'#3d3dff',lo:'#2020b0',rgb:'61,61,255',label:'藍'}),
   }),
   CLEAR:Object.freeze({
     TAP:  Object.freeze({hi:'#e6f2fa',mid:'#0072b2',lo:'#004f7c',rgb:'0,114,178',label:'青',noGlow:true}),
@@ -100784,6 +100840,7 @@ const RHYTHM_NOTE_PALETTES=Object.freeze({
     FLICK:Object.freeze({hi:'#fbebe0',mid:'#d55e00',lo:'#963f00',rgb:'213,94,0',label:'朱',noGlow:true}),
     LEFT: Object.freeze({hi:'#fdf3df',mid:'#e69f00',lo:'#a87300',rgb:'230,159,0',label:'橙',noGlow:true}),
     RIGHT:Object.freeze({hi:'#fdfbe6',mid:'#f0e442',lo:'#b0a62a',rgb:'240,228,66',label:'黄',noGlow:true}),
+    NODE: Object.freeze({hi:'#ececf8',mid:'#2b2b8f',lo:'#1c1c60',rgb:'43,43,143',label:'藍',noGlow:true}),
   }),
 });
 const RHYTHM_NOTE_PALETTE_IDS=Object.freeze(Object.keys(RHYTHM_NOTE_PALETTES));
@@ -100841,6 +100898,8 @@ const rhythmBuildCanvasRenderer=()=>{
     HOLD:   headOf(RHYTHM_NOTE_COLORS.HOLD),
     FLICK:  headOf(RHYTHM_NOTE_COLORS.FLICK),
     SLIDE:  headOf(RHYTHM_NOTE_COLORS.SLIDE),
+    // 節つきの帯(r1209-017)の始まりの板は藍
+    NODE:   headOf(RHYTHM_NOTE_COLORS.NODE),
     // 横フリック(左・右)。粒も矢印も同じ色
     LEFT:   headOf(RHYTHM_NOTE_COLORS.LEFT),
     RIGHT:  headOf(RHYTHM_NOTE_COLORS.RIGHT),
@@ -101098,11 +101157,11 @@ const rhythmBuildCanvasRenderer=()=>{
     const sprite={...s,margin:m,tw:w,th:h};sprites.set(id,sprite);return sprite;
   };
   // 終わりの横棒は、そのノーツと同じ色(HOLD=緑・SLIDE=紫・終点フリック=ピンク)
-  const endBarColor=(note,flick)=>flick?RHYTHM_NOTE_COLORS.FLICK:rhythmNoteIsSlide(note)?RHYTHM_NOTE_COLORS.SLIDE:RHYTHM_NOTE_COLORS.HOLD;
+  const endBarColor=(note,flick)=>flick?RHYTHM_NOTE_COLORS.FLICK:rhythmNoteIsNodeBand(note)?RHYTHM_NOTE_COLORS.NODE:rhythmNoteIsSlide(note)?RHYTHM_NOTE_COLORS.SLIDE:RHYTHM_NOTE_COLORS.HOLD;
   // 光の並びは定数として1度だけ作る(毎フレーム配列を作らない)
-  const END_BAR_GLOWS=Object.freeze(Object.fromEntries(['HOLD','SLIDE','FLICK'].map(kind=>{const c=RHYTHM_NOTE_COLORS[kind];
+  const END_BAR_GLOWS=Object.freeze(Object.fromEntries(['HOLD','SLIDE','FLICK','NODE'].map(kind=>{const c=RHYTHM_NOTE_COLORS[kind];
     return [kind,Object.freeze({full:Object.freeze([[10,c.mid],[18,c.lo]]),low:Object.freeze([[7,c.mid]])})];})));
-  const endBarKind=(note,flick)=>flick?'FLICK':rhythmNoteIsSlide(note)?'SLIDE':'HOLD';
+  const endBarKind=(note,flick)=>flick?'FLICK':rhythmNoteIsNodeBand(note)?'NODE':rhythmNoteIsSlide(note)?'SLIDE':'HOLD';
   const END_FLICK_ARROW_GLOWS=Object.freeze([[4,`rgba(${RHYTHM_NOTE_COLORS.FLICK.rgb},.95)`],[2,'rgba(2,6,23,.85)']]);
   const END_FLICK_ARROW_FILL=Object.freeze([[0,RHYTHM_NOTE_COLORS.FLICK.hi],[.6,RHYTHM_NOTE_COLORS.FLICK.mid],[1,RHYTHM_NOTE_COLORS.FLICK.lo]]);
   // 空中のスライドの終点フリックの印(2026-10-15 社長「小さくて見落として離してしまう」)。地上と同じピンクの横棒＋上向きの矢印を、
@@ -101137,6 +101196,7 @@ const rhythmBuildCanvasRenderer=()=>{
     if(failed)return HEADS.FAILED;
     if(monster)return HEADS.MONSTER;
     if(isSkyPlate(note))return HEADS.SKY;
+    if(rhythmNoteIsNodeBand(note))return HEADS.NODE;
     const type=rhythmNoteVisualType(note);
     if(note._mhCharge&&type==='TAP')return HEADS.CHARGE;
     if(type==='FLICK'){const dir=rhythmFlickDir(note);if(dir==='left')return HEADS.LEFT;if(dir==='right')return HEADS.RIGHT;}
@@ -101172,7 +101232,7 @@ const rhythmBuildCanvasRenderer=()=>{
     headGlowCount=0;
     const customHead=CUSTOM_HEAD&&!monster;
     if(style.glow.length&&!failed&&!customHead){
-      if(glowLevel==='WEAK')pushHeadGlow(glowSprite(monster?'MONSTER':(style===HEADS.SKY?'SKY':style===HEADS.CHARGE?'CHARGE':note.type),style.radius,style.glow),w,h,alpha);
+      if(glowLevel==='WEAK')pushHeadGlow(glowSprite(monster?'MONSTER':(style===HEADS.SKY?'SKY':style===HEADS.CHARGE?'CHARGE':style===HEADS.NODE?'NODE':note.type),style.radius,style.glow),w,h,alpha);
       else if(glowLevel==='STRONG')pushHeadGlow(glowSprite(style.glowStrongKey,style.radius,style.glowStrong),w*1.12,h*1.6,alpha);
       else pushHeadGlow(glowSprite(style.glowStrongKey,style.radius,style.glowStrong),w*1.04,h*1.25,alpha);
     }
@@ -102105,10 +102165,31 @@ const rhythmBuildCanvasRenderer=()=>{
         ctx.fillStyle=g;ctx.beginPath();ctx.moveTo(q.l0,q.y0);ctx.lineTo(q.r0,q.y0);ctx.lineTo(q.r1,q.y1);ctx.lineTo(q.l1,q.y1);ctx.closePath();ctx.fill();});
     }
     // チェックポイント＝そこで判定が入るところ。DOM版の[data-rhythm-slide-checkpoint]と同じ見た目。
-    const checkpoints=opts.skySlideRgb?null:geo.checkpoints;
+    const checkpoints=opts.skySlideRgb||opts.nodeBand?null:geo.checkpoints;
     if(checkpoints&&checkpoints.length){
       ctx.strokeStyle=failed?'rgba(190,190,200,.6)':'rgba(233,213,255,.85)';ctx.lineWidth=2;ctx.lineCap='round';
       checkpoints.forEach(line=>{const [x1,x2]=sizeX(line.x1,line.x2);ctx.beginPath();ctx.moveTo(x1,line.y);ctx.lineTo(x2,line.y);ctx.stroke();});
+      ctx.lineCap='butt';
+    }
+    ctx.globalAlpha=1;
+  };
+  // ── 節つきの帯(r1209-017)の白い斜めの縞と節の印。線は rhythmNoteCanvasGeometry が帯の時刻から投影した横線(nodeStripes・nodeLines) ──
+  // 縞は帯の左の縁の少し下から右の縁の少し上へ(帯と一緒に流れる)。節は帯の幅の白い横線と、まん中の白いひし形(紺の縁)。
+  // 指が外れている間(slideOff)は縞を薄くする。落とした帯(failed)では描かない
+  const drawNodeMarks=(geo,opts)=>{
+    if(opts.failed)return;
+    const stripes=geo.nodeStripes,nodes=geo.nodeLines,a=opts.alpha*(opts.slideOff?.45:1);
+    if(stripes&&stripes.length){
+      ctx.globalAlpha=a;ctx.strokeStyle='rgba(255,255,255,.42)';ctx.lineCap='butt';
+      for(const line of stripes){const [x1,x2]=sizeX(line.x1,line.x2),w=x2-x1;if(!(w>2))continue;const k=w*.32;
+        ctx.lineWidth=Math.max(2,w*.12);ctx.beginPath();ctx.moveTo(x1,line.y+k);ctx.lineTo(x2,line.y-k);ctx.stroke();}
+    }
+    if(nodes&&nodes.length){
+      ctx.globalAlpha=opts.alpha;ctx.lineCap='round';
+      for(const line of nodes){const [x1,x2]=sizeX(line.x1,line.x2),w=x2-x1;if(!(w>2))continue;const cx=(x1+x2)/2,r=Math.max(5,Math.min(14,w*.2));
+        ctx.strokeStyle='rgba(255,255,255,.95)';ctx.lineWidth=Math.max(2,r*.28);ctx.beginPath();ctx.moveTo(x1-3,line.y);ctx.lineTo(x2+3,line.y);ctx.stroke();
+        ctx.beginPath();ctx.moveTo(cx,line.y-r);ctx.lineTo(cx+r,line.y);ctx.lineTo(cx,line.y+r);ctx.lineTo(cx-r,line.y);ctx.closePath();
+        ctx.fillStyle='#ffffff';ctx.fill();ctx.lineWidth=Math.max(2,r*.3);ctx.strokeStyle='rgba(11,16,32,.9)';ctx.stroke();}
       ctx.lineCap='butt';
     }
     ctx.globalAlpha=1;
@@ -102170,7 +102251,7 @@ const rhythmBuildCanvasRenderer=()=>{
     }
     if(motionSlide&&!failed&&!dim){const phase=frameNow/500;band.pass('fill',{mode:6,phase:phase-Math.floor(phase),alpha,stencil:false});}
     // 区切りの線(drawSlide と同じ色・太さ・端は丸)。形は帯と一緒に GPU に置いてあり、CPU では投影しない(作り替え B の S2)
-    if(!opts.skySlideRgb&&band.hasLines)band.pass('lines',{mode:0,hw:1,color:failed?'rgba(190,190,200,.6)':'rgba(233,213,255,.85)',alpha,stencil:false});
+    if(!opts.skySlideRgb&&!opts.nodeBand&&band.hasLines)band.pass('lines',{mode:0,hw:1,color:failed?'rgba(190,190,200,.6)':'rgba(233,213,255,.85)',alpha,stencil:false});
     band.done();
     ctx.globalAlpha=1;
   };
@@ -103064,6 +103145,8 @@ const rhythmBuildCanvasRenderer=()=>{
       // 空中の段(試作): 手の色(左=水色・右=ピンク)。譜面のスライドに hand:'L'|'R' を書いたときだけ
       // 空中の段(試作): 高さのあるスライドは「空中の見せ方」で描く(社長: 左右は位置で分かるので色で分けない・地上のスライドは今の色のまま・空中は見せ方で分ける)
       if(rhythmSlideHasSky(note)){const th=rhythmSkyTheme();o.skySlideRgb=th.rgb;o.skySlideCore=th.core;o.skyHand=rhythmSkyHandOf(note);}
+      // 節つきの帯(r1209-017): 帯は藍。紫の区切りの線は描かず、白い斜めの縞と節の印(白いひし形)を重ねる(drawNodeMarks)
+      else if(rhythmNoteIsNodeBand(note)){o.nodeBand=true;o.slideRgb=RHYTHM_NOTE_COLORS.NODE.rgb;}
       // 空中スライドの印の追従(試作・2026-10-10 社長「空中は…こいつが勝手に動いてる」):
       // 印は「指を置く目標」。指が帯に乗っている間だけ光らせ、外れている間は薄く欠けた見た目にする。
       // 押さえた指の位置には小さな赤い受け(輪)を出し、印と指のずれが見えるようにする。
@@ -103093,6 +103176,8 @@ const rhythmBuildCanvasRenderer=()=>{
         else if(geo.slideGpu)drawSlideGpu(note,geo,o);
         drawEndBar(note,geo,o);
         if(holdTrace&&o.pressed&&!o.failed&&!o.slideOff)this.drawHoldTrace(note,geo,o);
+        // 節の印は押さえている光の上に描く(光で白く飛ばない)
+        if(o.nodeBand)drawNodeMarks(geo,o);
       }
       const headOpts=o.pop===null?{...o}:{...o,alpha:o.alpha*.95*(1-easeOut(o.pop)),brightness:1};
       if(trackDim<1){headOpts.alpha=o.alpha*trackDim;headOpts.brightness=(Number(headOpts.brightness)||1)*.6;}

@@ -1951,7 +1951,7 @@ const RhythmTapTest=({song,difficulty,settings:settingsIn,bestRecord,monsterEntr
   // チェックポイント(判定線)の間隔は「難易度 × その譜面のレベル」で決まる。
   // 譜面データそのものは触らず、演奏を始めるときにノーツ1つ1つへ焼き込む
   // (追従の許容・猶予と同じやり方。保存データにもランキングにも影響しない)。
-  const makeRuntimeNotes=(tickRules=false)=>{const tracking=rhythmSlideTrackingFor(difficulty.id);const checkpointIntervalMs=rhythmSlideCheckpointIntervalMs(difficulty.id,chart?.level);const tickGrid=tickRules?rhythmSongBeatGrid(song.songId):null;return chart.notes.map((note,index)=>({...note,index,done:false,activePointerId:null,holdJudgment:null,holdDeltaMs:0,_rhythmSlideToleranceBonusLanes:tracking.toleranceBonusLanes,_rhythmTrackingGraceMs:tracking.graceMs,_rhythmCheckpointIntervalMs:checkpointIntervalMs,...(tickRules&&rhythmNoteHasBody(note)?{_rhythmTickRules:true,_rhythmComboTicks:rhythmComboTickTimes(note,tickGrid,difficulty.id)}:{}),...(note.type==='SLIDE'?{_rhythmSlideRenderPoints:rhythmSlidePoints(note),_rhythmSlideCheckpoints:rhythmSlideCheckpointTimes(note,checkpointIntervalMs)}:{})}));};
+  const makeRuntimeNotes=(tickRules=false)=>{const tracking=rhythmSlideTrackingFor(difficulty.id);const checkpointIntervalMs=rhythmSlideCheckpointIntervalMs(difficulty.id,chart?.level);const tickGrid=tickRules?rhythmSongBeatGrid(song.songId):null;return chart.notes.map((note,index)=>({...note,index,done:false,activePointerId:null,holdJudgment:null,holdDeltaMs:0,_rhythmSlideToleranceBonusLanes:tracking.toleranceBonusLanes,_rhythmTrackingGraceMs:tracking.graceMs,_rhythmCheckpointIntervalMs:checkpointIntervalMs,...(tickRules&&rhythmNoteHasBody(note)?{_rhythmTickRules:true,_rhythmComboTicks:rhythmComboTickTimes(note,tickGrid,difficulty.id)}:{}),...(note.type==='SLIDE'&&tickRules&&RHYTHM_NODE_BAND_PROTO.on()?{_rhythmNodeProto:true}:{}),...(note.type==='SLIDE'?{_rhythmSlideRenderPoints:rhythmSlidePoints(note),_rhythmSlideCheckpoints:rhythmSlideCheckpointTimes(note,checkpointIntervalMs)}:{})}));};
   const initialView=()=>({status:lineAdjust&&lineAdjust.phase==='set'?'idle':'loading',score:0,combo:0,maxCombo:0,last:'',lastPrecise:false,fastSlow:'',counts:emptyCounts(),fast:0,slow:0,precise:0,life:RHYTHM_LIFE_MAX,ability:null,result:null});
   const [view,setView]=useState(initialView);
   // 演奏中は左上の曲名とジャケットを薄くする(設定 hudSongFade)。始まって4秒で薄く、ポーズ中(status が playing でない間)は元に戻す
@@ -2426,7 +2426,7 @@ useEffect(()=>{
   // judgment を渡すと押し終わりの清算: まだ通っていない残りの刻みを、GOOD 以上なら取った・BAD/MISS なら落としたとして片付ける
   // (押さえずに終わった帯・指の処理を通らない入力でも、刻みの数が必ずそろう)。
   // 判定の数(run.counts)・遊んだ記録・端末の記録には入れない(社長の決定「遊んだ記録・週次の学習・異変の報告には刻みを入れない」)
-  const tickScoreOf=run=>Math.floor(rhythmCalculateScoreTicks({judgments:run.counts,maxCombo:run.maxCombo,totalNotes:chart.totalNotes,maxScore:difficulty.maxScore,tickJust:run.tickJust,tickTotal:run.tickTotal??(run.tickTotal=rhythmComboTickTotal(run.notes))})*(assistOn?RHYTHM_ASSIST_SCORE_RATE:1));
+  const tickScoreOf=run=>Math.floor(rhythmCalculateScoreTicks({judgments:run.counts,maxCombo:run.maxCombo,totalNotes:chart.totalNotes,maxScore:difficulty.maxScore,tickJust:run.tickJust-(Number(run.nodeLoss)||0),tickTotal:run.tickTotal??(run.tickTotal=rhythmComboTickTotal(run.notes))})*(assistOn?RHYTHM_ASSIST_SCORE_RATE:1));
   const comboTicksRef=useRef(null);
   comboTicksRef.current=(note,judgment=null)=>{
     const run=runRef.current,ticks=note&&note._rhythmComboTicks;
@@ -2435,7 +2435,19 @@ useEffect(()=>{
     // 曲の鑑賞では、外れて通った刻みも通ったとして数える(2026-11-28 台帳 r1126-100 追記1 社長「鑑賞でかくついたときにコンボが切れた。鑑賞なのに切れるのおかしい」)。
     // 自動の手はコマごとに帯をなぞるので、コマが大きく飛ぶと帯から外れて見えることがある。鑑賞の成績はどこにも残さない(今までどおり)
     if(lineAdjustRef.current&&lineAdjustRef.current.listen){const d=dropNow();if(d>0){note._rhythmComboOk=okNow()+d;note._rhythmComboDrop=0;}if(judgment)judgment='MARVELOUS';}
-    if(judgment){const rest=ticks.length-okNow()-dropNow();if(rest>0){if(judgment==='BAD'||judgment==='MISS')note._rhythmComboDrop=dropNow()+rest;else note._rhythmComboOk=okNow()+rest;}note._rhythmComboIdx=ticks.length;}
+    if(judgment){const rest=ticks.length-okNow()-dropNow();if(rest>0){if(judgment==='BAD'||judgment==='MISS')note._rhythmComboDrop=dropNow()+rest;else note._rhythmComboOk=okNow()+rest;
+      // 節つきの帯: 清算した残りの節も、帯の判定と同じ段階で数える
+      if(rhythmNoteIsNodeBand(note))for(let i=0;i<rest;i++)rhythmNodeGradePush(note,judgment==='BAD'||judgment==='MISS'?'MISS':judgment);}note._rhythmComboIdx=ticks.length;}
+    // 節つきの帯(r1209-017): 通った節の段階を読む。MARVELOUS より下の段は点を少し減らし(run.nodeLoss・ノーツの点の割合と同じ)、
+    // 押さえている最中なら、節ごとに判定の文字を出し、タップ音のセットの終わりの音(end)を段階で鳴らす。押し終わりの清算では出さない(帯の判定が出る)
+    {const grades=note._rhythmNodeGrades;let seen=Number(note._rhythmNodeGradesSeen)||0;
+      if(Array.isArray(grades)&&seen<grades.length){let shown=null;
+        for(;seen<grades.length;seen++){let g=grades[seen];if(lineAdjustRef.current&&lineAdjustRef.current.listen&&g==='MISS')g='MARVELOUS';
+          if(g!=='MISS'){const rate=RHYTHM_JUDGMENTS.find(item=>item.id===g)?.scoreRate;run.nodeLoss=(Number(run.nodeLoss)||0)+(1-(Number.isFinite(rate)?rate:1));}
+          shown=g;if(!judgment&&g!=='MISS')try{RHYTHM_NOTE_SE_RUNTIME.playClear(g);}catch{}}
+        note._rhythmNodeGradesSeen=seen;
+        if(!judgment&&shown){hudRef.current.set({last:shown,lastPrecise:false,fastSlow:'',lastDeltaMs:null});scheduleJudgmentClear(false);
+          if(RHYTHM_STAGE_HUD.active)RHYTHM_STAGE_HUD.pop(false);else if(judgmentTextRef.current)rhythmRestartAnimations([{el:judgmentTextRef.current,attr:'rhythmJudgmentPop'}]);}}}
     const ok=okNow()-(Number(note._rhythmComboSeenOk)||0),drop=dropNow()-(Number(note._rhythmComboSeenDrop)||0);
     if(!(ok>0)&&!(drop>0))return 0;
     note._rhythmComboSeenOk=okNow();note._rhythmComboSeenDrop=dropNow();
@@ -3083,14 +3095,16 @@ if(run.tickRules)for(let i=0;i<heldNotes.length;i++)comboTicksRef.current(heldNo
 // 2026-10-17 社長「全然わかんないし音もないし」で、音を叩いた音の大きさに、光とはねをひとめで分かる強さに作り直した
 // 曲がりの多い帯は線が約45msおきに来るので、1本の帯につき RHYTHM_HOLD_TICK_FX_GAP_MS に1回までにまとめる(光と音が忙しくなりすぎないように)
 for(let i=0;i<heldNotes.length;i++){const note=heldNotes[i],ticks=Number(note._rhythmTicks)||0;if(!(ticks>(Number(note._rhythmTicksSeen)||0)))continue;note._rhythmTicksSeen=ticks;
-  if(frameNowMs-(Number(note._rhythmTickFxAt)||-1e9)<RHYTHM_HOLD_TICK_FX_GAP_MS)continue;note._rhythmTickFxAt=frameNowMs;
+  // 節つきの帯(r1209-017)は節ごとに光らせる(まとめない)。音は節の判定と一緒に鳴らしてあるので、刻みの音は鳴らさない
+  const nodeBand=rhythmNoteIsNodeBand(note);
+  if(!nodeBand){if(frameNowMs-(Number(note._rhythmTickFxAt)||-1e9)<RHYTHM_HOLD_TICK_FX_GAP_MS)continue;}note._rhythmTickFxAt=frameNowMs;
   // 刻みごとの音は設定「刻みの音の大きさ」で鳴らす(既定0=鳴らさない。2026-10-17 社長「ださいからなくしていいよ」→「設定でいじれるように」)
-  const slide=rhythmNoteIsSlide(note);RHYTHM_NOTE_SE_RUNTIME.playTick(slide);
+  const slide=rhythmNoteIsSlide(note);if(!nodeBand)RHYTHM_NOTE_SE_RUNTIME.playTick(slide);
   if(settings.lightweightMode)continue;
   const weak=settings.effectAmount==='MINIMAL';
   const area=playAreaRef.current;
   if(area&&RHYTHM_CANVAS_RENDERER.hitsFor(area)){const at=run.audio?.songTimeMs?.()??note.timeMs,lineY=RHYTHM_JUDGMENT_LINE_Y.ratio,span=slide?rhythmProjectSlideSpan(rhythmSlideExpectedLane(note,at),note,lineY,at):rhythmNoteVisualSpan(note,note.lane,lineY,at);
-    RHYTHM_CANVAS_RENDERER.pushTick({center:span.center,width:span.width,color:slide?'#f0abfc':'#67e8f9',sky:rhythmNoteSkyHeight(note)>0});}
+    RHYTHM_CANVAS_RENDERER.pushTick({center:span.center,width:span.width,color:nodeBand?'#ffffff':slide?'#f0abfc':'#67e8f9',sky:rhythmNoteSkyHeight(note)>0});}
   const combo=comboRef.current;
   if(RHYTHM_STAGE_HUD.active)RHYTHM_STAGE_HUD.tick(weak);
   else if(combo&&typeof combo.animate==='function'){try{combo._rhythmTickAnim?.cancel?.();combo._rhythmTickAnim=combo.animate(weak?[{transform:'scale(1)'},{transform:'scale(1.12)',offset:.25},{transform:'scale(1)'}]:[{transform:'scale(1)',filter:'brightness(1)'},{transform:'scale(1.28)',filter:`brightness(1.9) drop-shadow(0 0 10px ${slide?'#f0abfc':'#67e8f9'})`,offset:.22},{transform:'scale(1)',filter:'brightness(1)'}],{duration:weak?160:240,easing:'ease-out'});}catch(_){}}

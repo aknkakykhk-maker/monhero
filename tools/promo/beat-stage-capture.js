@@ -5,6 +5,7 @@
 //     [--speed 10] [--settings '{"effectAmount":"LIGHT","lightweightMode":false,"autoEffectDown":false,"noteSeEnabled":true,"noteSeType":"STANDARD"}']
 //   第3版(2026-11-24)から: --settings で演奏の設定を保存値へ入れる(読み込まれた設定は画面の data-rhythm-effect などで確かめて出す)。
 //   第3版のやり直しから: --listen(曲鑑賞の「操作 隠す」で撮る)と --ui-settings(オプション画面で選んで保存)。撮り方と設定は docs/promo/VIDEOS.md
+//   --node-band で節つきの帯の見本を撮る(地上のなぞる帯を全部節つきにする・r1209-017)
 //   描き方はゲームのおまかせのまま(切り替え・デバッグ用の上書きは使わない)。タップ音の呼び出しを se.json に控える(組み立てで beat-stage-taps.js が鳴らし直して重ねる)
 //
 // 何をするか:
@@ -137,6 +138,8 @@ const slowClock = () => {
   });
   await context.addInitScript(() => { window.__mhSupabaseStubbed = true; });
   if (SLOW < 1) await context.addInitScript(slowClock);
+  // --node-band … 節つきの帯の見本(r1209-017): 地上のなぞる帯を全部節つきとして描く・数える(ゲームのデバッグの試し MH_NODE_BAND_PROTO)
+  if (argv.includes('--node-band')) await context.addInitScript(() => { window.MH_NODE_BAND_PROTO = true; });
   await context.addInitScript(seed(SONG));
   await context.addInitScript(eventStorySeed());
   const page = await context.newPage();
