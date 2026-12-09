@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: c107a40c645db88e
+// source-sha256: 8c751d22d35e1cad
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -9426,7 +9426,7 @@ const Audio_ = (() => {
       buffers.delete(old);
     }
   };
-  const loadBuffer = (key, data = null, sceneBgm = false) => {
+  const loadBuffer = (key, data = null, sceneBgm = false, rhythm = false) => {
     if (buffers.has(key)) return Promise.resolve(buffers.get(key));
     if (loadingBuffers.has(key)) return loadingBuffers.get(key);
     const ctx = getAudioCtx();
@@ -9442,7 +9442,7 @@ const Audio_ = (() => {
       const known = longSongBytes.get(url) || (sceneBgm ? bgmLongBytes.get(url) : null);
       if (known) throw longSongError(known);
       if (!data) {
-        const entry = longEntryOf(url, new Uint8Array(bytes));
+        const entry = longEntryOf(url, new Uint8Array(bytes), rhythm ? rhythmLongSec() : LONG_SONG_SEC);
         if (entry.long) throw longSongError(entry);
         if (sceneBgm && entry.sec > BGM_LONG_SEC) {
           rememberBgmLong(entry);
@@ -9721,7 +9721,7 @@ const Audio_ = (() => {
       if (!longEntry && !buffers.has(track.src) && !loadingBuffers.has(track.src)) releaseIdleSongBuffers();
       if (!longEntry) {
         try {
-          buffer = await loadBuffer(track.src);
+          buffer = await loadBuffer(track.src, null, false, true);
           rememberSongBuffer(track.src);
         } catch (e) {
           if (!e || !e.longEntry) throw e;
@@ -9960,7 +9960,19 @@ const Audio_ = (() => {
       spf
     } : null;
   };
-  const longEntryOf = (url, bytes) => {
+  const RHYTHM_LOWMEM_LONG_SEC = 50,
+    RHYTHM_LOWMEM_GB = 4;
+  const lowMemoryDevice = () => {
+    try {
+      if (typeof window !== 'undefined' && window.__mhForceLowMemAudio === true) return true;
+      const gb = Number(typeof navigator !== 'undefined' && navigator.deviceMemory);
+      return Number.isFinite(gb) && gb > 0 && gb <= RHYTHM_LOWMEM_GB;
+    } catch (e) {
+      return false;
+    }
+  };
+  const rhythmLongSec = () => lowMemoryDevice() ? RHYTHM_LOWMEM_LONG_SEC : LONG_SONG_SEC;
+  const longEntryOf = (url, bytes, longSec = LONG_SONG_SEC) => {
     let map = null;
     try {
       map = parseMp3Frames(bytes);
@@ -9968,7 +9980,7 @@ const Audio_ = (() => {
       map = null;
     }
     const sec = map ? map.offsets.length * map.spf / map.sr : 0;
-    const long = !!(map && sec > LONG_SONG_SEC);
+    const long = !!(map && sec > longSec);
     const entry = {
       url,
       bytes,
@@ -9994,7 +10006,7 @@ const Audio_ = (() => {
       cache: 'force-cache'
     });
     if (!res.ok) throw new Error(`audio fetch failed: ${res.status}`);
-    return longEntryOf(url, new Uint8Array(await res.arrayBuffer()));
+    return longEntryOf(url, new Uint8Array(await res.arrayBuffer()), rhythmLongSec());
   };
   const longScratch = [];
   const scratchOf = (slot, len) => {
