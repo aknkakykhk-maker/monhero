@@ -72,8 +72,28 @@ check('節つきの帯では刻みの電子音(playTick)を鳴らさない', /if
 check('MARVELOUS より下の節は点を少し減らす(ノーツの点の割合と同じ)', /run\.nodeLoss=\(Number\(run\.nodeLoss\)\|\|0\)\+\(1-/.test(play) && /tickJust:run\.tickJust-\(Number\(run\.nodeLoss\)\|\|0\)/.test(play));
 
 // ===== 公開中の曲・保存 =====
-const charted = (data.match(/nodeMs:\s*\[\s*\d/g) || []).length;
-check('公開中の曲の譜面に節を足していない(rhythm-mode.js に nodeMs: の譜面が無い)', charted === 0, `${charted}か所`);
+// 譜面の CHAIN SLIDE: 社長が指示した曲だけ(台帳 r1210-006・r1210-013・r1210-014)。長さ・横の速さの上限・節の置き方を見る
+const vmod = require('vm'), ctxR = { console };
+vmod.createContext(ctxR);
+vmod.runInContext(`${data}\nglobalThis.__x={RHYTHM_SONGS,RHYTHM_HELL_CHARTS,rhythmSongBeatGrid,rhythmChainSlideNodeTimes,RHYTHM_CHAIN_SLIDE_MAX_LANE_SPEED,rhythmSlideHasSky};`, ctxR);
+const X = ctxR.__x, ALLOWED = new Set(['datte_sukidamon', 'matane_no_atode']);
+const charts = [];
+for (const s of X.RHYTHM_SONGS) for (const [d, ch] of Object.entries(s.difficulties || {})) if (ch && Array.isArray(ch.notes)) charts.push([s.songId, d, ch]);
+for (const [id, ch] of Object.entries(X.RHYTHM_HELL_CHARTS || {})) if (ch && Array.isArray(ch.notes)) charts.push([id, 'HELL', ch]);
+const chained = charts.map(([id, d, ch]) => [id, d, ch.notes.filter(n => Array.isArray(n.nodeMs))]).filter(([, , l]) => l.length);
+check('CHAIN SLIDE は社長が指示した曲だけ(だって、すきだもん…・「またね」のあとで)', chained.every(([id]) => ALLOWED.has(id)), chained.map(([id, d, l]) => `${id}/${d} ${l.length}本`).join('・'));
+const segSpeed = n => { const q = n.slidePoints; let m = 0; for (let i = 1; i < q.length; i++) { const dt = (q[i].timeMs - q[i - 1].timeMs) / 1000; if (dt > 0) m = Math.max(m, Math.abs(q[i].lane - q[i - 1].lane) / dt); } return m; };
+const bad = [];
+for (const [id, d, l] of chained) for (const n of l) {
+  const len = n.endTimeMs - n.timeMs, two = n.slidePoints.length === 2;
+  if (len < 250 || len > 1000) bad.push(`${id}/${d} ${n.timeMs} 長さ ${len}ms`);
+  if (X.rhythmSlideHasSky(n)) bad.push(`${id}/${d} ${n.timeMs} 空中`);
+  // 描き直した急な帯(2点の斜め)は CHAIN SLIDE の上限まで。角度は元のままの帯は元の形のまま
+  if (two && segSpeed(n) > (X.RHYTHM_CHAIN_SLIDE_MAX_LANE_SPEED[d] || 10) + 1e-6) bad.push(`${id}/${d} ${n.timeMs} 横の速さ ${segSpeed(n).toFixed(1)}`);
+  const want = X.rhythmChainSlideNodeTimes(n, X.rhythmSongBeatGrid(id));
+  if (JSON.stringify(want) !== JSON.stringify([...n.nodeMs])) bad.push(`${id}/${d} ${n.timeMs} 節が16分の置き方と違う`);
+}
+check('譜面の CHAIN SLIDE: 地上・長さ 0.25〜1秒・急な帯は上限まで・節は16分の置き方', bad.length === 0, bad.slice(0, 4).join(' / '));
 check('デバッグの試しは保存しない(globalThis だけ)', /const RHYTHM_NODE_BAND_PROTO=Object\.freeze\(\{on:\(\)=>typeof globalThis!=='undefined'&&\(globalThis\.MH_NODE_BAND_PROTO===true\|\|globalThis\.MH_NODE_BAND_PROTO==='steep'\),/.test(data) && !/mh_node_band/.test(data + play));
 
 console.log(failed ? `\n${failed}件NG` : '\nすべてOK');
