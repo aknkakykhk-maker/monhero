@@ -19,7 +19,7 @@
 //
 // 結果の書き方(fx): [項目, 対象, 大きさ] の並び。1つの選択肢で動くのは3項目まで(EVENTS §3)
 //   ['st', 対象, トレーニングの回数]  対象 = 能力のキー / main(素質のいちばん高い能力)/ all / rand / cheer(編成の子の1位の能力)/ type(編成の子のタイプの能力)
-//   ['loy', n] 忠誠(甘え・恐れに半分ずつ)/ ['fear', n] 恐れ度だけ / ['pop', n] 人気 / ['popHi', n] 人気60〜のときだけ足す
+//   ['loy', n] 忠誠(甘え・恐れに半分ずつ)/ ['ama', n] 甘え度だけ / ['fear', n] 恐れ度だけ / ['pop', n] 人気 / ['popHi', n] 人気60〜のときだけ足す
 //   ['hp', n] 体力(上限を100とした目盛り)/ ['str', n] ストレス / ['bond', 'cheer'|'cheer2'|'aid'|'team', n] 親密度
 //   ['buff', 状態] / ['fame', n] 賞金(G) / ['pts', n] 能力ポイント / ['mas', n] 熟練 / ['flag', 名前] / ['goal', 目標]
 //   確率で分かれるとき: 選択肢に p・ok・ng(ok/ng の台本の場面は scene に書く)
@@ -86,7 +86,7 @@
     { id: 'ev.daily.rain', kind: 'daily', slot: 'start', w: 10, ch: { a: { fx: [['st', 'wise', S]] }, b: { p: 0.5, ok: [['st', 'life', M]], ng: [['hp', -10]] } } },
     { id: 'ev.daily.night', kind: 'daily', slot: 'start', w: (s, x) => (x.hpRatio(s) < 0.3 ? 2 : 10), ch: { a: { fx: [['hp', 10]] }, b: { fx: [['str', -20], ['buff', 'neboke']] } } },
     { id: 'ev.daily.kids', kind: 'daily', slot: 'start', w: (s) => (s.pop >= 60 ? 18 : 10), ch: { a: { fx: [['pop', 3], ['hp', -10]] }, b: { fx: [['pop', 6], ['popHi', 4]] } } },
-    { id: 'ev.daily.sweets', kind: 'daily', slot: 'start', w: 10, ch: { a: { need: { fame: 400 }, fx: [['fame', -400], ['buff', 'gokigen']] }, b: { fx: [['loy', 3]] } } },
+    { id: 'ev.daily.sweets', kind: 'daily', slot: 'start', w: 10, ch: { a: { need: { fame: 400 }, fx: [['fame', -400], ['buff', 'gokigen'], ['ama', 3]] }, b: { fx: [['fear', 3]] } } }, // 甘やかす=甘え・がまん=恐れ(2026-12-09)
     { id: 'ev.daily.book', kind: 'daily', slot: 'start', w: 10, ch: { a: { fx: [['st', 'wise', S], ['buff', 'hirameki']] }, b: { fx: [['hp', 10]] } } },
     { id: 'ev.daily.chase', kind: 'daily', slot: 'start', w: (s, x) => (x.hpRatio(s) < 0.3 ? 3 : 10), ch: { a: { fx: [['st', 'eva', S]] }, b: { fx: [['str', -10]] } } },
     { id: 'ev.daily.juggler', kind: 'daily', slot: 'start', w: 10, ch: { a: { fx: [['st', 'hit', S]] }, b: { fx: [['str', -10]] } } },
@@ -95,7 +95,7 @@
     { id: 'ev.daily.picky', kind: 'daily', slot: 'start', w: 8, ch: { a: { fx: [['st', 'tough', S], ['str', 10]] }, b: { fx: [['str', -10]] } } },
     // 2026-11-13 社長 r1113-037: たまに、育成する子がアイテムを拾ってくる(見るだけ・中身は決まった乱数)
     { id: 'ev.daily.find', kind: 'daily', slot: 'start', w: 5, repeat: true, when: (s, x) => !x.giftedNow(s, 'find'), ch: { fx: [['item', 'find']] } },
-    { id: 'ev.daily.mirror', kind: 'daily', slot: 'start', w: (s) => (s.pop >= 60 ? 14 : 8), ch: { a: { fx: [['pop', 3], ['loy', 3]] }, b: { fx: [['st', 'hit', S]] } } },
+    { id: 'ev.daily.mirror', kind: 'daily', slot: 'start', w: (s) => (s.pop >= 60 ? 14 : 8), ch: { a: { fx: [['pop', 3], ['ama', 3]] }, b: { fx: [['st', 'hit', S], ['fear', 3]] } } }, // 褒める=甘え・練習させる=恐れ(2026-12-09)
     { id: 'ev.daily.lost', kind: 'daily', slot: 'start', w: 8, ch: { a: { fx: [['pop', 3], ['hp', -10]] }, b: { fx: [['hp', 10]] } } },
     // 間合いの稽古(2026-11-13 社長: 間合い適性を出来事の選択肢でも上げる)。上げられる間合いが残っていて、出来事で上げた数が上限より少ないときだけ
     { id: 'ev.daily.range', kind: 'daily', slot: 'start', w: 8, repeat: true, when: (s, x) => s.turn >= 3 && x.aptRoom(s), ch: { a: { fx: [['apt', 'best'], ['hp', -10]] }, b: { fx: [['apt', 'low'], ['hp', -10]] } } },
@@ -130,7 +130,7 @@
     { id: 'ev.self.peakout', kind: 'self', slot: 'fixed', when: (s, x) => x.peakEdge(s) === 'out', ch: { a: { fx: [['hp', 10]] }, b: { fx: [['st', 'main', S], ['str', 20]] } } },
     { id: 'ev.self.slump', kind: 'self', slot: 'start', w: 30, when: (s) => (s.ev.bad || 0) >= 3, ch: { a: { fx: [['str', -20], ['hp', 10]] }, b: { fx: [['buff', 'yaruki']] } } },
     { id: 'ev.self.favtrain', kind: 'self', slot: 'start', w: 20, when: (s, x) => Boolean(x.favCand(s)), ch: { fx: [['flag', 'fav']] } },
-    { id: 'ev.self.selfish', kind: 'self', slot: 'start', w: 25, when: (s, x) => x.loyal(s) <= 30 && s.turn >= 4, ch: { a: { fx: [['str', -20]] }, b: { fx: [['loy', 3], ['buff', 'futekusare']] } } },
+    { id: 'ev.self.selfish', kind: 'self', slot: 'start', w: 25, when: (s, x) => x.loyal(s) <= 30 && s.turn >= 4, ch: { a: { fx: [['str', -20], ['ama', 3]] }, b: { fx: [['fear', 3], ['buff', 'futekusare']] } } }, // 聞いてあげる=甘え・叱る=恐れ(2026-12-09)
     // 育成の記念日(2026-11-13 社長): 育て始めて1年(ジュニア期8月=ターン13)のはじめに一度きり。体力が上限の50%回復・ストレス −10。ほかの病気などで出せなければ2ターンまで待つ
     { id: 'ev.self.anniv', kind: 'self', slot: 'fixed', when: (s) => s.turn >= ANNIV_TURN && s.turn <= ANNIV_TURN + 2, ch: { fx: [['hp', 30], ['str', -10]] } },
     { id: 'ev.self.clingy', kind: 'self', slot: 'start', w: 12, when: (s, x) => x.loyal(s) >= 80, ch: { a: { fx: [['loy', 3], ['str', -10]] } } },
@@ -413,7 +413,8 @@
           else if (a === 'cheer') { const m = s.team[ctx.cheer]; addSt(m && m.top ? m.top[0] : mainStat(s), size); }
           else if (a === 'type') { const m = s.team[ctx.cheer]; addSt(TYPE_STAT[tOf(m)] || mainStat(s), size); }
           else if (KEYS.includes(a)) addSt(a, size);
-        } else if (op === 'loy') { const n = num(a); const l0 = loyalOf(s); addLoyalRaw(s, n >= 0 ? Math.ceil(n / 2) : -Math.ceil(-n / 2), n >= 0 ? Math.floor(n / 2) : -Math.floor(-n / 2)); delta.loyal = (delta.loyal || 0) + (loyalOf(s) - l0); } // 出す数は実際に動いた分(甘え度・恐れ度が上限50なら増えない・r1115-076)
+        } else if (op === 'loy') { const n = num(a); const l0 = loyalOf(s); const hi = Math.ceil(Math.abs(n) / 2) * Math.sign(n); const lo = n - hi; const toAma = rngOf(s.id, s.turn, 'loyodd')() < 0.5; addLoyalRaw(s, toAma ? hi : lo, toAma ? lo : hi); /* 割り切れない1は甘え・恐れのどちらかへ五分で(2026-12-09 社長「甘えと恐れのバランスを同じに」) */ delta.loyal = (delta.loyal || 0) + (loyalOf(s) - l0); } // 出す数は実際に動いた分(甘え度・恐れ度が上限50なら増えない・r1115-076)
+        else if (op === 'ama') { const l0 = loyalOf(s); addLoyalRaw(s, num(a), 0); delta.loyal = (delta.loyal || 0) + (loyalOf(s) - l0); }
         else if (op === 'fear') { const l0 = loyalOf(s); addLoyalRaw(s, 0, num(a)); delta.loyal = (delta.loyal || 0) + (loyalOf(s) - l0); }
         else if (op === 'pop' || (op === 'popHi' && s.pop >= 60)) { const g = num(a) > 0 ? popGain(s, num(a)) : num(a); const b0 = s.pop; s.pop = clamp(s.pop + g, 0, 100); delta.pop = (delta.pop || 0) + (s.pop - b0); }
         else if (op === 'hp') { const b0 = s.hp; recover(s, num(a) / 100); delta.hp = (delta.hp || 0) + (s.hp - b0); }

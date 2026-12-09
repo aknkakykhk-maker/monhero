@@ -35,6 +35,15 @@
 // 迷ったら「公開初日に遊ぶ人がこれを読んで意味が分かるか」で決める。
 const CHANGELOG = [
   {
+    date: "2026-12-09 10:35", type:'update', group:'success', status:'new', helpId:'success-rest',
+    title:'甘え度と恐れ度が、同じくらい上がるようになりました',
+    items:[
+      'ほめると甘え度、しかると恐れ度が、同じくらい上がるようにそろえました。修行のあとは、ほめてもしかっても+4です。',
+      '育成方針が甘い側・厳しい側に寄っていても、甘え度・恐れ度の上がる量は変わらなくなりました。',
+      'いくつかの出来事で、厳しく接する選択肢を選ぶと恐れ度が上がるようになりました。',
+    ],
+  },
+  {
     date: "2026-12-09 08:39", type:'update', group:'success', status:'new', releaseFlag:'monsucLineageEvents', helpId:'success-train',
     title:'編成のモンスターとのお話が、血統ごとに変わりました',
     items:[
