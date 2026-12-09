@@ -29,13 +29,16 @@ const SECS = Number(opt('--secs', FLOW === 'beat' ? '60' : '90'));
 const MEM_LIMIT = Number(opt('--mem-limit', '0'));
 const JSON_OUT = opt('--json', '');
 const NO_GC = args.includes('--no-gc'); // 測る前に GC をしない(ふだんの遊び方と同じ・GC が来るまで残る物を見る)
+const LAYER_TREE = args.includes('--layer-tree'); // 開発者ツールの描画の層の記録を入れる(raid-memory-compare.js と同じ。道具の見かけを確かめる用)
+const LOWMEM_AUDIO = args.includes('--lowmem-audio'); // メモリの少ない端末の音の持ち方(ビートの曲も区切る)にする
 const URLS = args.includes('--urls'); // 回ごとに、新しく読んだ絵の URL(ページの資源の一覧・data:/blob: も)を出す
 const NOVEL = Number(opt('--novel', '0')); // 始める前に事件簿を開いてこの回数送り、閉じる(事件簿が裏で残す物を見る)
 const PORT = 8000 + Math.floor(Math.random() * 900);
 let playwright;
 try { playwright = require('playwright'); } catch (e) { try { playwright = require(path.join(ROOT, 'tools', 'node_modules', 'playwright')); } catch (e2) { console.log('SKIP: playwright が無い'); process.exit(0); } }
 
-// 弱い端末のまね: 自分(node)を memory cgroup に入れる。子のブラウザも入る
+// 弱い端末のまね: 自分(node)を memory cgroup に入れる。子のブラウザも入る。測るたびに、ブラウザ全体の使用量と山(cgroup)も出す
+let CG_DIR = '';
 if (MEM_LIMIT > 0) {
   try {
     const line = fs.readFileSync('/proc/self/cgroup', 'utf8').split('\n').find((l) => /:memory:/.test(l));
@@ -44,6 +47,7 @@ if (MEM_LIMIT > 0) {
     fs.writeFileSync(path.join(dir, 'memory.limit_in_bytes'), String(MEM_LIMIT * 1048576));
     fs.writeFileSync(path.join(dir, 'cgroup.procs'), String(process.pid));
     process.on('exit', () => { try { fs.rmdirSync(dir); } catch (e) {} });
+    CG_DIR = dir;
     console.log(`メモリの上限 ${MEM_LIMIT}MB(${dir})`);
   } catch (e) { console.log(`メモリの上限をかけられない: ${e.message}`); process.exit(1); }
 }
@@ -129,6 +133,7 @@ const infra = async (browser) => {
   });
   await page.addInitScript(eventStorySeed());
   await page.addInitScript(pageCounters);
+  if (LOWMEM_AUDIO) await page.addInitScript(() => { window.__mhForceLowMemAudio = true; });
   if (FLOW === 'gs') {
     // グランドスラム(B)の黒いサンタへ、デバッグのレイドの入口から入る(raid-memory-compare.js --gs と同じ差し替え)
     await page.addInitScript(() => { window.__mhGsKind = 'b'; });
@@ -140,6 +145,7 @@ const infra = async (browser) => {
   await page.route('**/rest/v1/**', (r) => r.fulfill({ status: r.request().method() === 'POST' ? 201 : 200, contentType: 'application/json', body: '[]' }));
   const cdp = await ctx.newCDPSession(page);
   await cdp.send('Performance.enable'); await cdp.send('HeapProfiler.enable').catch(() => {});
+  if (LAYER_TREE) { await cdp.send('LayerTree.enable').catch(() => {}); cdp.on('LayerTree.layerTreeDidChange', () => {}); }
   const clickText = (src) => page.evaluate((s) => { const rx = new RegExp(s); const b = [...document.querySelectorAll('button')].find((x) => x.offsetParent && !x.disabled && rx.test((x.innerText || x.getAttribute('aria-label') || '').replace(/\s+/g, ' ').trim())); if (!b) return false; b.click(); return true; }, src).catch(() => false);
   const closeAll = async () => { for (let i = 0; i < 10; i++) { if (!(await clickText('^(受け取る|閉じる|OK|確認|スキップ|あとで|あとで読む|とじる)$'))) break; await page.waitForTimeout(300); } };
   const atHome = () => page.evaluate(() => !!document.querySelector('main.mh-home-scene') && !!document.querySelector('[data-home-fac="rhythm"]')).catch(() => false);
@@ -167,6 +173,7 @@ const infra = async (browser) => {
       abN: window.__mhLiveAudio ? window.__mhLiveAudio.n : null, abMB: window.__mhLiveAudio ? Math.round(window.__mhLiveAudio.bytes / 1048576) : null,
       iv: window.__mhLiveIntervals ? window.__mhLiveIntervals.size : null, imLive: window.__mhLiveImages ? window.__mhLiveImages.n : null, js: Math.round(performance.memory.usedJSHeapSize / 1048576) })).catch(() => ({}));
     const r = { label, t: Math.round((Date.now() - t0) / 1000), ...(await infra(browser).catch(() => ({}))), jsUsed: p.js, nodes: m.Nodes, listeners: m.JSEventListeners, ...p };
+    if (CG_DIR) { const rd = (f) => Math.round(Number(fs.readFileSync(path.join(CG_DIR, f), 'utf8')) / 1048576); try { const st = Object.fromEntries(fs.readFileSync(path.join(CG_DIR, 'memory.stat'), 'utf8').trim().split('\n').map((l) => l.split(' '))); r.all = Math.round((Number(st.total_rss) + Number(st.total_shmem || 0)) / 1048576); r.allPeak = rd('memory.max_usage_in_bytes'); } catch (e) {} }
     delete r.js; rows.push(r);
     if (URLS) {
       const tree = await cdp.send('Page.getResourceTree').catch(() => null);
@@ -178,7 +185,7 @@ const infra = async (browser) => {
       r.imgUrls = all.length; r.newUrls = fresh;
       console.log(`      絵の URL ${all.length}(新しく ${fresh.length}): ${fresh.slice(0, 25).join(' ')}${fresh.length > 25 ? ' …' : ''}`);
     }
-    console.log(`${String(r.t).padStart(4)}s ${label.padEnd(14)} 絵 ${r.img} 層 ${r.tile} PA ${r.pa} buf ${r.buf} JS ${r.jsUsed}(v8 ${r.v8}) DOM ${r.dom} malloc ${r.malloc} rss ${r.rss} | GPU ${r.gpu}/${r.gpuRss} | 部品 ${r.nodes} 監視 ${r.listeners} canvas ${r.canvas} 音 ${r.abN}本 ${r.abMB}MB interval ${r.iv} media ${r.media} Image ${r.imLive}`);
+    console.log(`${String(r.t).padStart(4)}s ${label.padEnd(14)} 絵 ${r.img} 層 ${r.tile} PA ${r.pa} buf ${r.buf} JS ${r.jsUsed}(v8 ${r.v8}) DOM ${r.dom} malloc ${r.malloc} rss ${r.rss} | GPU ${r.gpu}/${r.gpuRss} | 部品 ${r.nodes} 監視 ${r.listeners} canvas ${r.canvas} 音 ${r.abN}本 ${r.abMB}MB interval ${r.iv} media ${r.media} Image ${r.imLive}${r.all != null ? ` | 全体(無名+共有) ${r.all} 山(キャッシュ込み) ${r.allPeak}` : ''}`);
     return r;
   };
 
