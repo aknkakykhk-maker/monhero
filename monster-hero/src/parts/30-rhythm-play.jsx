@@ -1951,7 +1951,7 @@ const RhythmTapTest=({song,difficulty,settings:settingsIn,bestRecord,monsterEntr
   // チェックポイント(判定線)の間隔は「難易度 × その譜面のレベル」で決まる。
   // 譜面データそのものは触らず、演奏を始めるときにノーツ1つ1つへ焼き込む
   // (追従の許容・猶予と同じやり方。保存データにもランキングにも影響しない)。
-  const makeRuntimeNotes=(tickRules=false)=>{const tracking=rhythmSlideTrackingFor(difficulty.id);const checkpointIntervalMs=rhythmSlideCheckpointIntervalMs(difficulty.id,chart?.level);const tickGrid=tickRules?rhythmSongBeatGrid(song.songId):null;return chart.notes.map((note,index)=>({...note,index,done:false,activePointerId:null,holdJudgment:null,holdDeltaMs:0,_rhythmSlideToleranceBonusLanes:tracking.toleranceBonusLanes,_rhythmTrackingGraceMs:tracking.graceMs,_rhythmCheckpointIntervalMs:checkpointIntervalMs,...(tickRules&&rhythmNoteHasBody(note)?{_rhythmTickRules:true,_rhythmComboTicks:rhythmComboTickTimes(note,tickGrid,difficulty.id)}:{}),...(note.type==='SLIDE'&&tickRules&&RHYTHM_NODE_BAND_PROTO.on()?{_rhythmNodeProto:true}:{}),...(note.type==='SLIDE'?{_rhythmSlideRenderPoints:rhythmSlidePoints(note),_rhythmSlideCheckpoints:rhythmSlideCheckpointTimes(note,checkpointIntervalMs)}:{})}));};
+  const makeRuntimeNotes=(tickRules=false)=>{const tracking=rhythmSlideTrackingFor(difficulty.id);const checkpointIntervalMs=rhythmSlideCheckpointIntervalMs(difficulty.id,chart?.level);const tickGrid=tickRules?rhythmSongBeatGrid(song.songId):null;/* CHAIN SLIDE のデバッグの試し(r1209-017・保存しない) */const protoOn=RHYTHM_NODE_BAND_PROTO.on(),protoChain=note=>protoOn&&RHYTHM_NODE_BAND_PROTO.wants(note);return chart.notes.map((note,index)=>({...note,index,done:false,activePointerId:null,holdJudgment:null,holdDeltaMs:0,_rhythmSlideToleranceBonusLanes:tracking.toleranceBonusLanes,_rhythmTrackingGraceMs:tracking.graceMs,_rhythmCheckpointIntervalMs:checkpointIntervalMs,...(tickRules&&rhythmNoteHasBody(note)?{_rhythmTickRules:true,_rhythmComboTicks:rhythmComboTickTimes(note,tickGrid,difficulty.id)}:{}),...(tickRules&&protoChain(note)?{_rhythmNodeProto:true,_rhythmComboTicks:rhythmChainSlideNodeTimes(note,tickGrid)}:{}),...(note.type==='SLIDE'?{_rhythmSlideRenderPoints:rhythmSlidePoints(note),_rhythmSlideCheckpoints:rhythmSlideCheckpointTimes(note,checkpointIntervalMs)}:{})}));};
   const initialView=()=>({status:lineAdjust&&lineAdjust.phase==='set'?'idle':'loading',score:0,combo:0,maxCombo:0,last:'',lastPrecise:false,fastSlow:'',counts:emptyCounts(),fast:0,slow:0,precise:0,life:RHYTHM_LIFE_MAX,ability:null,result:null});
   const [view,setView]=useState(initialView);
   // 演奏中は左上の曲名とジャケットを薄くする(設定 hudSongFade)。始まって4秒で薄く、ポーズ中(status が playing でない間)は元に戻す
@@ -2436,9 +2436,9 @@ useEffect(()=>{
     // 自動の手はコマごとに帯をなぞるので、コマが大きく飛ぶと帯から外れて見えることがある。鑑賞の成績はどこにも残さない(今までどおり)
     if(lineAdjustRef.current&&lineAdjustRef.current.listen){const d=dropNow();if(d>0){note._rhythmComboOk=okNow()+d;note._rhythmComboDrop=0;}if(judgment)judgment='MARVELOUS';}
     if(judgment){const rest=ticks.length-okNow()-dropNow();if(rest>0){if(judgment==='BAD'||judgment==='MISS')note._rhythmComboDrop=dropNow()+rest;else note._rhythmComboOk=okNow()+rest;
-      // 節つきの帯: 清算した残りの節も、帯の判定と同じ段階で数える
+      // CHAIN SLIDE: 清算した残りの節も、帯の判定と同じ段階で数える
       if(rhythmNoteIsNodeBand(note))for(let i=0;i<rest;i++)rhythmNodeGradePush(note,judgment==='BAD'||judgment==='MISS'?'MISS':judgment);}note._rhythmComboIdx=ticks.length;}
-    // 節つきの帯(r1209-017): 通った節の段階を読む。MARVELOUS より下の段は点を少し減らし(run.nodeLoss・ノーツの点の割合と同じ)、
+    // CHAIN SLIDE(r1209-017): 通った節の段階を読む。MARVELOUS より下の段は点を少し減らし(run.nodeLoss・ノーツの点の割合と同じ)、
     // 押さえている最中なら、節ごとに判定の文字を出し、タップ音のセットの終わりの音(end)を段階で鳴らす。押し終わりの清算では出さない(帯の判定が出る)
     {const grades=note._rhythmNodeGrades;let seen=Number(note._rhythmNodeGradesSeen)||0;
       if(Array.isArray(grades)&&seen<grades.length){let shown=null;
@@ -3095,7 +3095,7 @@ if(run.tickRules)for(let i=0;i<heldNotes.length;i++)comboTicksRef.current(heldNo
 // 2026-10-17 社長「全然わかんないし音もないし」で、音を叩いた音の大きさに、光とはねをひとめで分かる強さに作り直した
 // 曲がりの多い帯は線が約45msおきに来るので、1本の帯につき RHYTHM_HOLD_TICK_FX_GAP_MS に1回までにまとめる(光と音が忙しくなりすぎないように)
 for(let i=0;i<heldNotes.length;i++){const note=heldNotes[i],ticks=Number(note._rhythmTicks)||0;if(!(ticks>(Number(note._rhythmTicksSeen)||0)))continue;note._rhythmTicksSeen=ticks;
-  // 節つきの帯(r1209-017)は節ごとに光らせる(まとめない)。音は節の判定と一緒に鳴らしてあるので、刻みの音は鳴らさない
+  // CHAIN SLIDE(r1209-017)は節ごとに光らせる(まとめない)。音は節の判定と一緒に鳴らしてあるので、刻みの音は鳴らさない
   const nodeBand=rhythmNoteIsNodeBand(note);
   if(!nodeBand){if(frameNowMs-(Number(note._rhythmTickFxAt)||-1e9)<RHYTHM_HOLD_TICK_FX_GAP_MS)continue;}note._rhythmTickFxAt=frameNowMs;
   // 刻みごとの音は設定「刻みの音の大きさ」で鳴らす(既定0=鳴らさない。2026-10-17 社長「ださいからなくしていいよ」→「設定でいじれるように」)

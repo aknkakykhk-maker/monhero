@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: c2719814086dec77
+// source-sha256: b18eb95050340d3d
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -50700,6 +50700,8 @@ const RhythmTapTest = ({
     const tracking = rhythmSlideTrackingFor(difficulty.id);
     const checkpointIntervalMs = rhythmSlideCheckpointIntervalMs(difficulty.id, chart?.level);
     const tickGrid = tickRules ? rhythmSongBeatGrid(song.songId) : null;
+    const protoOn = RHYTHM_NODE_BAND_PROTO.on(),
+      protoChain = note => protoOn && RHYTHM_NODE_BAND_PROTO.wants(note);
     return chart.notes.map((note, index) => ({
       ...note,
       index,
@@ -50714,8 +50716,9 @@ const RhythmTapTest = ({
         _rhythmTickRules: true,
         _rhythmComboTicks: rhythmComboTickTimes(note, tickGrid, difficulty.id)
       } : {}),
-      ...(note.type === 'SLIDE' && tickRules && RHYTHM_NODE_BAND_PROTO.on() ? {
-        _rhythmNodeProto: true
+      ...(tickRules && protoChain(note) ? {
+        _rhythmNodeProto: true,
+        _rhythmComboTicks: rhythmChainSlideNodeTimes(note, tickGrid)
       } : {}),
       ...(note.type === 'SLIDE' ? {
         _rhythmSlideRenderPoints: rhythmSlidePoints(note),

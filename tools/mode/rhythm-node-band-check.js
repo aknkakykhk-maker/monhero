@@ -1,12 +1,13 @@
 #!/usr/bin/env node
-// 節つきの帯(2026-12-09 r1209-017・社長の決定)を見張る。
+// CHAIN SLIDE(節つきの帯・2026-12-09 r1209-017・社長の決定)を見張る。
 //
 //   node tools/mode/rhythm-node-band-check.js
 //
 // 見ること:
 //   ・譜面の SLIDE に nodeMs を書くと、その節がその帯の刻みになる(拍の刻みは置かない・始まりと終わりの前後40ms には置かない・重ねない)
 //   ・節の段階は指と帯の中心の距離で MARVELOUS → EXCELLENT → GREAT → GOOD(許し幅の外は GOOD)
-//   ・色: ノーツの色の4組すべてに NODE(藍)がある。帯・頭の板・終わりの横棒が NODE の色。紫の区切りの線は描かない
+//   ・節の置き方の目安: 16分音符ごと・70ms より詰めない・始まりと終わりの前後40ms には置かない
+//   ・色: ノーツの色の4組すべてに NODE(金橙)がある。帯・頭の板・終わりの横棒が NODE の色。紫の区切りの線は描かない
 //   ・節の音はタップ音のセットの end(playClear)を段階で鳴らす。刻みの電子音(playTick)は節つきの帯では鳴らさない
 //   ・公開中の曲の譜面には足さない(rhythm-mode.js に nodeMs: を書いた譜面が無い)
 //   ・デバッグの試しは保存しない(globalThis の MH_NODE_BAND_PROTO だけ)
@@ -31,6 +32,13 @@ check('節がその帯の刻みになる(拍の刻みは置かない・並べ替
 check('節の無い帯は今までどおりの刻み', T({ ...band, nodeMs: undefined }, grid, 'MASTER').length === 7);
 check('空中の段のある帯は節を使わない', T({ ...band, sky: true }, grid, 'MASTER').length === 7);
 
+const chainSrc = constLine(data, 'RHYTHM_CHAIN_SLIDE_NODE_MIN_MS') + '\n' + grab(data, 'const rhythmChainSlideNodeTimes=');
+const CH = new Function('RHYTHM_COMBO_TICK_EDGE_MS', 'rhythmBeatLineTime', `${chainSrc}\nreturn rhythmChainSlideNodeTimes;`)(40, (g, t) => t);
+const c150 = CH({ timeMs: 1000, endTimeMs: 1800 }, { beatMs: 400, zeroMs: 0 });
+check('節の目安は16分音符ごと(BPM150 で 100ms)', JSON.stringify(c150) === JSON.stringify([1100, 1200, 1300, 1400, 1500, 1600, 1700]), JSON.stringify(c150));
+const c200 = CH({ timeMs: 1000, endTimeMs: 1800 }, { beatMs: 260, zeroMs: 0 });
+check('70ms より詰まる速い曲は1段粗く(BPM230 の16分 65ms → 130ms)', c200.every((t, i) => !i || t - c200[i - 1] >= 70) && c200.length === 5, JSON.stringify(c200));
+
 // ===== 節の段階 =====
 const gradeSrc = constLine(data, 'RHYTHM_NODE_GRADE_RATIOS') + '\n' + constLine(data, 'rhythmNodeGradeOf');
 const G = new Function(`${gradeSrc}\nreturn rhythmNodeGradeOf;`)();
@@ -41,11 +49,11 @@ check('外れて通った節は MISS', /if\(nodeBand\)rhythmNodeGradePush\(note,
 
 // ===== 色・描き方 =====
 const palettes = grab(data, 'const RHYTHM_NOTE_PALETTES=Object.freeze({', '\n});');
-const nodeCount = (palettes.match(/\bNODE: Object\.freeze\(\{[^}]*label:'藍'/g) || []).length;
-check('ノーツの色の4組すべてに NODE(藍)がある', nodeCount === 4, `${nodeCount}組`);
+const nodeCount = (palettes.match(/\bNODE: Object\.freeze\(\{[^}]*label:'金橙'/g) || []).length;
+check('ノーツの色の4組すべてに NODE(金橙)がある', nodeCount === 4, `${nodeCount}組`);
 check('頭の板・終わりの横棒が NODE の色', /if\(rhythmNoteIsNodeBand\(note\)\)return HEADS\.NODE;/.test(data) && /rhythmNoteIsNodeBand\(note\)\?RHYTHM_NOTE_COLORS\.NODE/.test(data) && /rhythmNoteIsNodeBand\(note\)\?'NODE'/.test(data));
 check('帯は NODE の色で塗り、紫の区切りの線は描かない', /o\.nodeBand=true;o\.slideRgb=RHYTHM_NOTE_COLORS\.NODE\.rgb;/.test(data) && /opts\.skySlideRgb\|\|opts\.nodeBand\?null:geo\.checkpoints/.test(data) && /!opts\.skySlideRgb&&!opts\.nodeBand&&band\.hasLines/.test(data));
-check('縞と節の印を重ねる(帯を GPU で描くときも)', /if\(o\.nodeBand\)drawNodeMarks\(geo,o\);/.test(data) && /out\.nodeLines=rhythmSlideCheckpointLines\(/.test(data));
+check('節の印を重ねる(帯を GPU で描くときも)', /if\(o\.nodeBand\)drawNodeMarks\(geo,o\);/.test(data) && /out\.nodeLines=rhythmSlideCheckpointLines\(/.test(data));
 
 // ===== 音・点数 =====
 check('節の音はタップ音のセットの end(playClear)を段階で鳴らす', /RHYTHM_NOTE_SE_RUNTIME\.playClear\(g\)/.test(play));
@@ -55,7 +63,7 @@ check('MARVELOUS より下の節は点を少し減らす(ノーツの点の割�
 // ===== 公開中の曲・保存 =====
 const charted = (data.match(/nodeMs:\s*\[\s*\d/g) || []).length;
 check('公開中の曲の譜面に節を足していない(rhythm-mode.js に nodeMs: の譜面が無い)', charted === 0, `${charted}か所`);
-check('デバッグの試しは保存しない(globalThis だけ)', /const RHYTHM_NODE_BAND_PROTO=Object\.freeze\(\{on:\(\)=>typeof globalThis!=='undefined'&&globalThis\.MH_NODE_BAND_PROTO===true\}\);/.test(data) && !/mh_node_band/.test(data + play));
+check('デバッグの試しは保存しない(globalThis だけ)', /const RHYTHM_NODE_BAND_PROTO=Object\.freeze\(\{on:\(\)=>typeof globalThis!=='undefined'&&globalThis\.MH_NODE_BAND_PROTO===true,/.test(data) && !/mh_node_band/.test(data + play));
 
 console.log(failed ? `\n${failed}件NG` : '\nすべてOK');
 process.exit(failed ? 1 : 0);
