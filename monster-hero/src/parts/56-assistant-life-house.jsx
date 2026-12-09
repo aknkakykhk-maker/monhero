@@ -487,9 +487,13 @@ const assistantLifeSayFont = (say, avail, max = 10.5) => {
   return Math.max(8, Math.min(max, ...parts.map(x => assistantLifeTagFit(assistantLifeSayMeasure(x), avail, max, 8))));
 };
 const assistantLifeSayParts = (say) => { const a = (say || []).filter(x => x !== null && x !== undefined).map(String); return a.length > 1 && a[0] ? [`${a[0]} ${a[1]}`, ...a.slice(2)] : a.filter(Boolean); };
+// 札の幅に入らない塊は、ひらがなの後ろに漢字が来る所でさらに分ける(320 幅の「おやつ／屋さんで」が「おやつ屋／さんで」のように言葉の途中で折れていた・r1209-007)
+const assistantLifeSaySplit = (x) => String(x).split(/(?<=[\u3041-\u309f])(?=[\u4e00-\u9fff])/u).filter(Boolean);
 function AssistantLifeSayText({ say, avail, font }) {
   const parts = assistantLifeSayParts(say);
-  return <>{parts.map((x, i) => <React.Fragment key={i}>{i ? <wbr/> : null}<span data-assistant-life-say-chunk className={assistantLifeTagFit(assistantLifeSayMeasure(x), avail, font, 0) >= font - 0.05 ? 'whitespace-nowrap' : ''}>{x}</span></React.Fragment>)}</>;
+  const fits = (x) => assistantLifeTagFit(assistantLifeSayMeasure(x), avail, font, 0) >= font - 0.05;
+  return <>{parts.map((x, i) => <React.Fragment key={i}>{i ? <wbr/> : null}{fits(x) ? <span data-assistant-life-say-chunk className="whitespace-nowrap">{x}</span>
+    : <span data-assistant-life-say-chunk>{assistantLifeSaySplit(x).map((y, j) => <React.Fragment key={j}>{j ? <wbr/> : null}<span className={fits(y) ? 'whitespace-nowrap' : ''}>{y}</span></React.Fragment>)}</span>}</React.Fragment>)}</>;
 }
 const assistantLifeTagNames = (text, budget) => {
   const m = String(text || '').match(/^(.*?)(?: ほか(\d+)人)?$/);
@@ -567,7 +571,7 @@ function AssistantLifeRoom({ id, met, look, x, y, w, h, state, onOpen, idx, othe
           {mark || !names ? <small data-assistant-life-room-what style={{ marginLeft: ml }}>{t[1]}</small> : <small data-assistant-life-room-with style={{ marginLeft: ml }}><AssistantLifeNames text={names}/></small>}
           <b style={w < 150 && !tagLand ? (tagFit >= 10.5 ? { whiteSpace: 'nowrap', fontSize: 10.5 } : { whiteSpace: 'normal', fontSize: Math.max(9, Math.min(10.5, Math.floor((w - 26) / 5.2 * 10) / 10)), lineHeight: '12px' }) : undefined}>{v2 && w >= 150 ? <span data-assistant-life-room-out className="mr-1 rounded bg-slate-600 px-1 text-white">留守</span> : null}{w < 150 && !tagLand && tagFit < 10.5 ? assistantLifeTagChunks(t[0]) : t[0]}<i data-assistant-life-room-tag-short>{n > 1 && short ? `・${n}人` : ''}{mark ? ` ${[...t[1]][0]}` : ''}</i></b></span>; })()}
       {!met && <span className="lock">{other ? 'まだいない' : 'まだ会っていない'}</span>}
-      {met && state && state.ev && <span className="evm" data-assistant-life-room-ev={id} aria-label="いま、できごとがあります">❗</span>}
+      {met && state && state.ev && <span className="evm" data-assistant-life-room-ev={id} aria-label="いま、できごとがあります" style={typed && w < 110 && !(ppl && ppl.includes(id)) ? { top: 3, bottom: 'auto' } : undefined}>❗</span>}
       {met && !other && typeof assistantLifeBodyCondShort === 'function' && assistantLifeBodyCondShort(id) && <span className="evm" style={{ right: 'auto', left: 2 }} data-assistant-life-room-body={id} aria-label={assistantLifeBodyCondShort(id)}>{assistantLifeBodyBadge(id)}</span>}
     </button>);
 }
