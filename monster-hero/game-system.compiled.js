@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: b5e9998a653ed310
+// source-sha256: 1d7125aa7795ad3b
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -17771,6 +17771,7 @@ const RELEASE_FLAGS = {
   monsucBeta3: true,
   monsucMoveAttack: true,
   monsucPlayMerge: true,
+  monsucLineageEvents: false,
   cardAssistantTalk: true,
   missionDailyLine: true,
   cardGrowStyle: true,
@@ -252811,6 +252812,27 @@ const MSX_TEV_LOT_NAME = Object.freeze({
   pal: 'なかよし',
   friend: 'なかよし'
 });
+const MSX_LIN_EV_TITLE = Object.freeze({
+  mocchi: ['もちもち体操', 'どこでも練習', 'モッチー流の極意'],
+  suezo: ['にらめっこ勝負', '遠くを見る目', 'ひらめきの舌'],
+  golem: ['岩運び', '大岩割り', '静かな一撃'],
+  tiger: ['いっしょに駆ける', '主人を守る', '疾風の連携'],
+  ham: ['ハム拳法の型', '急所を見抜く', '祖先の拳'],
+  pixie: ['おしゃれごっこ', '魔法の練習', '素直なひと言'],
+  monol: ['静かな瞑想', '動かざること', 'ありがたいお告げ'],
+  plant: ['日なたぼっこ', 'つるの練習', '根っこの力'],
+  zan: ['かけっこ', '見えない斬撃', '封印の剣'],
+  ark: ['変身ごっこ', 'なりたい姿', '天使へのあこがれ'],
+  undine: ['水辺のひと休み', '深海の静けさ', '秘めた力'],
+  yggdrasil: ['森のおさんぽ', 'ふたりの息', '大樹のめぐみ'],
+  ghost: ['びっくり手品', '消える練習', 'シルクハットの秘密'],
+  illumine: ['月夜の見張り', '影にひそむ', 'ボディーガードの心得'],
+  kyubi: ['しっぽのお手入れ', '神獣の祈り', '九つの尾の舞']
+});
+const MSX_LIN_BUFF_NAME = Object.freeze({
+  yaruki: '🔥 やる気満々(3ターン)',
+  iki: '🤝 息ぴったり(3ターン)'
+});
 const MSX_TEV_TEACH_WHY = Object.freeze({
   base: 'ベースモンは技を教えない',
   full: '技がいっぱい',
@@ -252845,6 +252867,13 @@ const msxTevChanges = (s, o) => {
     if (d.bond) out.push(`🤝 親密度 ${sg(d.bond)}`);
     if (d.hp) out.push(`❤️ 体力 ${sg(d.hp)}`);
     if (d.stress) out.push(`💢 ストレス ${sg(d.stress)}`);
+    if (Array.isArray(d.apt)) d.apt.forEach(a => out.push(`📏 間合い適性「${['零', '近', '中', '遠'][a.dist]}」${a.from} → ${a.grade}`));
+    if (d.pop) out.push(`⭐ 人気 ${sg(d.pop)}`);
+    if (d.loy) out.push(`🤝 忠誠度 ${sg(d.loy)}`);
+    if (d.mas) out.push(`⚔ 技の熟練 ${sg(d.mas)}`);
+    if (Array.isArray(d.buffs)) d.buffs.forEach(k => {
+      if (MSX_LIN_BUFF_NAME[k]) out.push(MSX_LIN_BUFF_NAME[k]);
+    });
     const SUC = msxSuc && msxSuc.SUC;
     if (e.story === 3) msxTevTeachLines(s, o).forEach(t => out.push(t));
     if (e.lottery === 'tip') out.push('💡 コツをつかんだ(次のトレーニングの大成功 +10%)');
@@ -252942,6 +252971,13 @@ const msxTevSteps = (run, o, ctx) => {
     if (e.story && se && typeof se.event === 'function') {
       got = take(se.event(`cheer.${msxCheerType(m)}.ep${e.story}`, c));
       if (!got.narr.length) got = take(se.event(`cheer.base.ep${e.story}`, c));
+      if (e.lin) {
+        const ln = take(se.event(`cheer.lin.${e.lin}.ep${e.story}`, c));
+        if (ln.narr.length) got = {
+          narr: ln.narr,
+          talk: got.talk
+        };
+      }
     } else if (se && typeof se.event === 'function') got = take(se.event(`cheer.lot.${MSX_TEV_LOT[e.lottery] || 'friend'}`, c));
   } catch (er) {
     got = {
@@ -252994,7 +253030,12 @@ const msxTevPops = (s, o) => {
   const e = o.event;
   const d = e.d && typeof e.d === 'object' ? e.d : null;
   const out = [];
-  if (d && d.stat && Number(d.up) > 0) out.push({
+  if (d && d.ups && typeof d.ups === 'object') Object.entries(d.ups).forEach(([k, n]) => {
+    if (n > 0) out.push({
+      k: 'st',
+      t: `${MSX_STAT_NAME[k] || '能力'} +${n}`
+    });
+  });else if (d && d.stat && Number(d.up) > 0) out.push({
     k: 'st',
     t: `${MSX_STAT_NAME[d.stat] || '能力'} +${d.up}`
   });
@@ -253082,6 +253123,7 @@ function MsxTrainEvent({
   const m = s.team[e.who];
   const name = typeof msxMemberName === 'function' ? msxMemberName(m) : '編成のモンスター';
   const title = e.story ? `${name}との出来事` : `${name}と${MSX_TEV_LOT_NAME[e.lottery] || '小さな出来事'}`;
+  const linT = e.story && e.lin && MSX_LIN_EV_TITLE[e.lin] ? MSX_LIN_EV_TITLE[e.lin][e.story - 1] : null;
   const steps = React.useMemo(() => msxTevSteps(run, o, ctx), [s.turn, e.who, e.story, e.lottery]);
   const firstNarr = steps.find(x => x.b === 3);
   const surprise = !!(e.story && firstNarr && /[!！?？]|気づ|いつの間/.test(firstNarr.t));
@@ -253115,13 +253157,11 @@ function MsxTrainEvent({
   }, [i, sum]);
   msxUseTimedSe(sum ? [] : b === 1 ? [['actTag', 0]] : surprise && b === 3 && steps[i - 1] && steps[i - 1].b === 2 ? [['actIdea', 80]] : b === 5 ? bk ? [['itemBond', bondAt]] : pops.map((p, k) => ['actTagSpark', 300 + k * 700]) : [], [i, sum]);
   const bondShow = b >= 5 && bondOn || sum ? bondNow : bondFrom;
-  const ups = e.d && e.d.up > 0 && e.d.stat ? {
+  const linUps = e.d && e.d.ups && typeof e.d.ups === 'object' && Object.keys(e.d.ups).length ? e.d.ups : null;
+  const ups = linUps || (e.d && e.d.up > 0 && e.d.stat ? {
     [e.d.stat]: e.d.up
-  } : null;
-  const shown = b >= 5 ? s.stats : ups ? {
-    ...s.stats,
-    [e.d.stat]: s.stats[e.d.stat] - e.d.up
-  } : s.stats;
+  } : null);
+  const shown = b >= 5 || !ups ? s.stats : Object.fromEntries(Object.entries(s.stats).map(([k, v]) => [k, v - (ups[k] || 0)]));
   const palOn = b >= 3;
   const pair = b >= 3;
   const peakOn = !!(msxSuc && typeof msxSuc.SUC.peakInfo === 'function' && run.s && !run.s.over && msxSuc.SUC.peakInfo(run.s).state === 'in');
@@ -253203,7 +253243,7 @@ function MsxTrainEvent({
   }))) : null, b >= 2 ? React.createElement(MsxEvHead, {
     kind: "team",
     label: e.story ? `編成のモンスターのイベント その${e.story}` : undefined,
-    title: title
+    title: linT ? `${name}「${linT}」` : title
   }) : null, b === 5 && bk && bondUp ? React.createElement("div", {
     className: "tev-pops",
     "data-msx-tev-bond-row": true
@@ -253283,7 +253323,7 @@ function MsxTrainEvent({
   }, bondFrom, " → ", bondNow, bondNow >= 100 ? '(これ以上は上がりません)' : '')) : null, pops.map((p, k) => React.createElement("div", {
     key: k,
     className: `r ${p.k}`
-  }, p.t, p.sub ? React.createElement("small", null, " ", p.sub) : p.k === 'st' && ups ? React.createElement("small", null, " (", s.stats[e.d.stat] - e.d.up, " → ", s.stats[e.d.stat], ")") : null)), nx ? React.createElement("div", {
+  }, p.t, p.sub ? React.createElement("small", null, " ", p.sub) : p.k === 'st' && ups && !linUps ? React.createElement("small", null, " (", s.stats[e.d.stat] - e.d.up, " → ", s.stats[e.d.stat], ")") : null)), nx ? React.createElement("div", {
     className: "nx"
   }, React.createElement("b", null, "つづく"), React.createElement("span", {
     style: JA_WRAP_STYLE
@@ -266098,6 +266138,7 @@ const msxLoad = () => {
           types: typeof MONSTER_TYPE_OF !== 'undefined' ? MONSTER_TYPE_OF : null,
           monsters: typeof ALL_PLAYER_MONSTERS !== 'undefined' ? ALL_PLAYER_MONSTERS : null,
           lineage: typeof MONSTER_LINEAGE_MAP !== 'undefined' ? MONSTER_LINEAGE_MAP : null,
+          linEv: () => typeof RELEASE_FLAGS !== 'undefined' && !!RELEASE_FLAGS && RELEASE_FLAGS.monsucLineageEvents === true || msxDebugOpened === true,
           regulars: regOk ? msxGlobalConst('MONSUC_REGULARS') : null,
           cupNames: regOk ? msxGlobalConst('MONSUC_REGULAR_CUPS') : null,
           assist: typeof window !== 'undefined' ? window.MONHERO_SUCCESS_ASSIST || null : null,

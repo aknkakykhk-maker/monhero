@@ -516,7 +516,8 @@
     };
     const buffs = (s) => (s && s.ev && Array.isArray(s.ev.buff) ? s.ev.buff.filter(b => BUFFS[b.k]).map(b => ({ k: b.k, icon: BUFFS[b.k].icon, name: BUFFS[b.k].name, text: BUFFS[b.k].text, long: BUFFS[b.k].long, good: BUFFS[b.k].good !== false, left: b.k === 'hirameki' ? null : b.left, with: b.with })) : []);
 
-    return Object.freeze({ VERSION, LIST: EVENTS, BY_ID: BYX, UNIQ, BUFFS, EFFECT, RATE, OMIKUJI, GOAL_LINE, GOAL_REWARD, XMAS_RATE, PARTY_IDS, PLAY_DAY_KEY, xmasYear, norm, due: peekDue, open, pick, mod, tick, buffs, STAT_TARGETS, lookOf });
+    return Object.freeze({ VERSION, LIST: EVENTS, BY_ID: BYX, UNIQ, BUFFS, EFFECT, RATE, OMIKUJI, GOAL_LINE, GOAL_REWARD, XMAS_RATE, PARTY_IDS, PLAY_DAY_KEY, xmasYear, norm, due: peekDue, open, pick, mod, tick, buffs, STAT_TARGETS, lookOf,
+      buff: (s, k, ctx) => { const d = {}; addBuff(s, k, ctx || {}, d); return d; } }); // 芯の血統ごとのお話がしばらく効く状態を足す(r1209-001 ①)
   };
 
   const api = Object.freeze({ VERSION, LIST: EVENTS, BY_ID, BUFFS, RATE, SLOTS, create });
