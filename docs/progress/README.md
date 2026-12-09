@@ -34,6 +34,7 @@ git show <片づける直前のコミット>:docs/progress/<フォルダ>/<フ�
 
 | 片づけた日 | 直前のコミット | 消した数 |
 | --- | --- | --- |
-| 2026-12-09 | `b253717fee72a916a3f0106dbdb39687bd950cf5` | 絵・動画・音 2259 個(438MB) |
+| 2026-12-09 | `b253717fee72a916a3f0106dbdb39687bd950cf5` | docs/progress の絵・動画・音 2259 個(438MB) |
+| 2026-12-09 | `b5f6a9f20da44c116fd6a00f77827650dfec76fe` | docs/playbot 853 個(172MB)・docs/proto 226 個(77MB)・docs/screenshots 38 個(7MB)。`--base <場所>` で同じ基準 |
 
 GitHub の画面なら `https://github.com/aknkakykhk-maker/monhero/tree/<直前のコミット>/docs/progress/<フォルダ>` で見られる。
