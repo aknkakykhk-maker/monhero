@@ -150,26 +150,29 @@ function resolveChangelog() {
   return null;
 }
 
-// 大きい生成物3つ(2026-12-09 r1209-005 ②)。main が記録をやめたあと(段2)は、枝でも記録しない。
-// 「枝は直した・main は消した」のぶつかりは main 側(消す)を取り、ぶつからずに枝に残った記録も外す。ファイルそのものは手元に残す(build.js が作り直す)
-const UNTRACKED_WHEN_MAIN_DROPS = ['monster-hero/src/game-system.jsx', 'monster-hero/game-system.compiled.js', 'monster-hero/tailwind.css'];
-const mainHas = (f) => git('cat-file', '-e', `${BASE}:${f}`).ok;
-function dropGeneratedIfMainDropped() {
-  for (const f of UNTRACKED_WHEN_MAIN_DROPS) {
-    if (mainHas(f)) continue;
-    if (!git('ls-files', '--error-unmatch', '--', f).ok && !git('ls-files', '-u', '--', f).out) continue;
+// 大きい生成物3つ(2026-12-09 r1209-005 ②)。main が記録をやめたあと(段2・.gitignore に載る)は、枝でも記録しない。
+// 「枝は直した・main は消した」のぶつかりは main 側(消す)を取り、ぶつからずに枝に残った記録も外す。ファイルそのものは手元に残す(build.js が作り直す)。
+// 見分けは「.gitignore に載っているのに記録されている」。古い merge-main.js のままの枝が3つを記録し直して main に入れてしまっても
+// (手元の模擬で、古い道具は止まらずに記録し直すと確かめた)、次にどの枝がこの道具で取り込んでも外れて、元に戻る
+const DROPPABLE_GENERATED = ['monster-hero/src/game-system.jsx', 'monster-hero/game-system.compiled.js', 'monster-hero/tailwind.css'];
+const ignoredNow = (f) => git('check-ignore', '-q', '--no-index', '--', f).ok;
+const inIndex = (f) => !!git('ls-files', '-s', '--', f).out;
+function dropGeneratedIfIgnored() {
+  for (const f of DROPPABLE_GENERATED) {
+    if (!ignoredNow(f) || !inIndex(f)) continue;
     git('rm', '--cached', '-q', '--ignore-unmatch', '--', f);
-    say(`  main が記録をやめた生成物(枝でも記録しない): ${f}`);
+    say(`  記録しない生成物(.gitignore に載っている・枝の記録を外した): ${f}`);
   }
 }
 // 生成物のぶつかりを解く。main に在れば main 側を取る(あとで作り直す)。main が消していれば記録を外す
 function takeGenerated(f) {
-  if (UNTRACKED_WHEN_MAIN_DROPS.includes(f) && !mainHas(f)) { git('rm', '--cached', '-q', '--ignore-unmatch', '--', f); return; }
-  git('checkout', '--theirs', '--', f); git('add', '--', f);
+  const theirs = git('checkout', '--theirs', '--', f);
+  if (theirs.ok) { git('add', '--', f); return; }
+  git('rm', '--cached', '-q', '--ignore-unmatch', '--', f);
 }
 
 function finish() {
-  dropGeneratedIfMainDropped();
+  dropGeneratedIfIgnored();
   say('・作り直し: node tools/build.js');
   const b = spawnSync(process.execPath, [path.join(__dirname, 'build.js')], { cwd: ROOT, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
   if (b.status !== 0) stop(`build.js が失敗しました\n${(b.stdout || '').slice(-1500)}${(b.stderr || '').slice(-1500)}`);
