@@ -88,3 +88,38 @@
 
 1. 進め方: **A. 2段で切り替える(推奨)** / B. 段1(準備と実証)だけ入れて、切り替えは様子を見てから / C. やらない
 2. tailwind.css(0.3MB・変わるのはクラスを足したときだけ)も外すか: **外す(推奨・3つを同じ扱いにして決まりを1つにする)** / 残す(効き目は小さいので、JS の2つだけ外す)
+
+## 8. 段1でやったこと・確かめたこと(2026-12-09・窓口の判断 A・tailwind.css も外す)
+
+記録も公開も今のまま。入れた物:
+
+| 物 | 中身 |
+| --- | --- |
+| `node tools/build.js --materialize` | 大きい生成物3つだけを作る(版の印は進めない)。`--force` で必ず作り直す |
+| `compiled-check.yml` の build | `npm ci` のあと「いちから作り直して、記録済みと1バイトも違わないか」を毎回確かめる手順を足した(違えば公開しない) |
+| `tools/harness.js`・`tools/run-checks.js`・`tools/team/ship.js`・`tools/repo/session-setup.sh` | 3つが手元に無ければ作る保険(在るときは何もしない) |
+| `tools/merge-main.js` | 「記録されているのに `.gitignore` に載っている」生成物を枝の記録から外す。「枝は直した・main は消した」のぶつかりは消す側を取る |
+| `node tools/repo/deployed-check.js` | 本番の版が main と同じか・配った中身と印が合うかを外から見る(`--wait 15` で公開の直後に待てる) |
+
+手元で確かめたこと:
+
+- 3つを消して `--materialize` で作り直すと、記録済みと1バイトも違わない(`git status` が空・`build.js --check` OK)。まっさらな状態で約45秒、変換の使い回しが効けば約30秒。在って最新なら1秒
+- `deployed-check.js` をいまの本番に当てて OK(GAME_BUILD・版の日時・version.json・本体JSの中身・tailwind.css の中身)
+- 段2の模擬(手元だけ・送っていない): main から3つの記録を外して `.gitignore` に載せた枝を作り、parts を直してビルドした作業の枝に取り込んだ
+  - **新しい `merge-main.js`**: 3つの記録が枝から外れ、ファイルは手元に残り、`build.js --check` も通る
+  - **古い `merge-main.js`(段1より前の枝)**: **止まらない。3つを記録し直してしまう**(ぶつかりを「こちら側を残す」で解くため)。そのまま PR をマージすると main に3つが戻る
+  - **戻ってしまった main を、新しい道具の枝が取り込む**: 3つの記録が外れる(次の PR で main からも消える=自動で直る)
+
+### 段2の前に要ること
+
+1. 段1が main に入ったあと、**動いている枝は1回 main を取り込む**(`node tools/merge-main.js` か `ship`)。取り込んだ時点でその枝の道具が新しくなる。
+   段1のあとに作った枝・1回でも取り込んだ枝は安全。危ないのは「段1より前に作って、段2のあとに初めて取り込む枝」だけ
+2. そういう枝が段2のあとに出てきたら: `git fetch origin main && git checkout origin/main -- tools/merge-main.js && node tools/merge-main.js`
+3. 万一古い道具で3つが main に戻っても、公開は壊れない形にする(段2の CI は「記録されていても作り直した物を配る」・落とさない)。次の取り込みで自動で外れる
+
+### 段2で直す物(まだ入れていない)
+
+- 3つを `git rm --cached`・`.gitignore`・`.gitattributes` の行
+- `compiled-check.yml`: build の「記録済みと比べる」を「作る」だけにし、wide-checks-shard・nightly-checks-shard・nightly-perf にも「作る」1手順を足す
+- `tools/mode/rhythm-perf-gate.js`: 比べる元の版に配信用JSが無いとき、その版の parts から作る
+- `ctx.js brief`・`run-checks.js` の「生成物 N 件」の数え方、手引き(CLAUDE.md ⑥・AGENTS.md・BUILD_CHECKS.md・README.md)の言い回し
