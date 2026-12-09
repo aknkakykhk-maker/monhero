@@ -116,7 +116,7 @@ const makeRun = async (kind) => {
     ['PL1', 'ama14', ['cont', 'train', 'go', 'next', 'praise', 'next', 'pick', 'next']], // 方針が変わったあとのメイン画面(助手が知らせる)
     ['KI', 'ki', ['cont']], ['CAL', 'mid', ['cal']], ['CALC', 'mid', ['calcup']], ['CL', 'yosu', ['cont', 'clinic']], // 章の終わり(数字は真ん中)・通院の結果(何が治ったかを名前で)
     // 続きの止め絵(SHOT_SEQ で名指ししたときだけ。見せ場と流れの点検 r1119-033): イベント1つ・トレーニングの1ターン
-    ['PD1', 'mid', ['pday', 'play']], ['PD2', 'mid', ['pday', 'play', 'next']], ['PD3', 'mid', ['pday', 'play', 'next', 'pick']], ['PD4', 'mid', ['pday', 'play', 'next', 'pick', 'next']],
+    ['PD1', 'mid', ['pmoff', 'pday', 'play']], ['PD2', 'mid', ['pmoff', 'pday', 'play', 'next']], ['PD3', 'mid', ['pmoff', 'pday', 'play', 'next', 'pick']], ['PD4', 'mid', ['pmoff', 'pday', 'play', 'next', 'pick', 'next']],
     ['PM1', 'mid', ['pmon', 'pday', 'play']], ['PM2', 'mid', ['pmon', 'pday', 'play', 'pick', 'wait:2500']], // 印を入れたとき: 遊ぶ → すぐ出来事 → まとめた結果(r1209-001 ②)。PD は印を切った今の流れ
     ['LN1', 'mid', ['tevlin:G', 'wait:2600']], ['LN2', 'mid', ['tevlin:G', 'wait:1200', 'tev:skip', 'wait:3000']], ['LN3', 'mid', ['tevlin:S', 'wait:1200', 'tev:skip', 'wait:3000']], ['LN4', 'mid', ['tevlin:K', 'wait:1200', 'tev:skip', 'wait:3000']], // 血統ごとのお話(r1209-001 ①)
     ['SQE', 'mid', ['cont', 'event', 'pick', 'next', 'next']], ['SQT', 'mid', ['cont', 'train', 'go', 'next', 'praise', 'next', 'next']], ['SQV', 'mid', ['tev', 'next', 'next']],
@@ -317,6 +317,7 @@ const makeRun = async (kind) => {
               await new Promise((r) => setTimeout(r, 600));
               return click(/続きから/);
             }
+            if (st === 'pmoff') { RELEASE_FLAGS.monsucPlayMerge = false; return true; } // PD の場面は印を切った今までの流れを撮る(ミハリ #9364)
             if (st === 'pmon') { RELEASE_FLAGS.monsucPlayMerge = true; return true; } // 決まった月の遊びをまとめて出す(公開の印 monsucPlayMerge・r1209-001 ②)
             if (st === 'play') { if (!click(/^🎈/)) return false; await new Promise((r) => setTimeout(r, 300)); const g = document.querySelector('[data-msx-care-go]'); if (g && !g.disabled) { g.click(); return true; } return false; } // 遊ぶ
             if (st === 'ki') { // 新しい期の1ターン目(期の区切りの「NEXT あと◯ターン」)を開く
