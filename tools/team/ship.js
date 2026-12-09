@@ -250,7 +250,13 @@ function main() {
   git('fetch', 'origin', 'main');
   const co = git('checkout', '-B', 'main', 'origin/main');
   if (!co.ok) say(`  ※手元を main にできません(未コミットの変更がある): ${tail(co.err, 2)}`);
-  else { git('branch', '-D', branch); }
+  else {
+    git('branch', '-D', branch);
+    // main に合わせたあと、大きい生成物3つが無い・古ければ作り直す(記録をやめたあとは git が配ってくれない。2026-12-09 r1209-005 ②)。
+    // 在って最新なら1秒で終わる。build.js が --materialize を知らない古い版でも害はない(失敗は知らせるだけ)
+    const m = spawnSync(process.execPath, [path.join(ROOT, 'tools', 'build.js'), '--materialize'], { cwd: ROOT, encoding: 'utf8' });
+    if (m.status !== 0) say(`  ※生成物を作り直せませんでした(node tools/build.js --materialize を手で): ${tail(m.stderr || m.stdout || '', 2)}`);
+  }
   gh(['-X', 'DELETE', `repos/${slug}/git/refs/heads/${branch}`]); // 残っていても害はない(失敗は気にしない)
   say('⑤ 手元を main にそろえました');
 

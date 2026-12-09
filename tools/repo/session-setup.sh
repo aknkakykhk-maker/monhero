@@ -30,10 +30,10 @@ else
   log "origin/main を取れなかった(会話の中で: git fetch origin main)"
 fi
 
-# ③ 作り直しでできるファイルが無いときだけ作る(main に記録されている間は何もしない)
-if [ -d tools/node_modules ] && { [ ! -f monster-hero/game-system.compiled.js ] || [ ! -f monster-hero/src/game-system.jsx ]; }; then
-  log "配信用のファイルが無いので作る"
-  timeout 300 node tools/build.js >/tmp/monhero-build.log 2>&1 || log "作れなかった(会話の中で: node tools/build.js。記録 /tmp/monhero-build.log)"
+# ③ 大きい生成物3つ(game-system.jsx・game-system.compiled.js・tailwind.css)が無い・古いときだけ作る。版の印は進めない
+if [ -d tools/node_modules ]; then
+  timeout 300 node tools/build.js --materialize >/tmp/monhero-build.log 2>&1 && log "生成物: $(tail -1 /tmp/monhero-build.log)" \
+    || log "生成物を作れなかった(会話の中で: node tools/build.js --materialize。記録 /tmp/monhero-build.log)"
 fi
 
 log "終わり($(( $(date +%s) - start ))秒)"
