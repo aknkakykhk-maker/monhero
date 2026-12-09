@@ -526,6 +526,16 @@
   "neji_wa_ippon/hard": "93ca5998221e1f40",
   "neji_wa_ippon/expert": "119e2039bda4c81c",
   "neji_wa_ippon/master": "96299539ea6e63af",
+  "datte_sukidamon/easy": "cdc5d16210061991",
+  "datte_sukidamon/normal": "403664b2078a9e8e",
+  "datte_sukidamon/hard": "e520ecddf55dfe69",
+  "datte_sukidamon/expert": "52ca98e1fc01a87a",
+  "datte_sukidamon/master": "bbf09aa0eb503015",
+  "matane_no_atode/easy": "729e2890c9c982e9",
+  "matane_no_atode/normal": "331f2be590616d2c",
+  "matane_no_atode/hard": "3179384053ac88a2",
+  "matane_no_atode/expert": "0783fe01a454efab",
+  "matane_no_atode/master": "ad0d02497804708c",
   "zenbu_hissatsuwaza/easy": "07f646677627ba53",
   "zenbu_hissatsuwaza/normal": "1d1fcd2a2e216f28",
   "zenbu_hissatsuwaza/hard": "1a984063bd072fb0",
@@ -646,6 +656,8 @@
   "sweet_trap/hell": "15229cce23529014",
   "sweet_trap_short/hell": "2a2d8160be958509",
   "neji_wa_ippon/hell": "ece4e411bebc50ff",
+  "datte_sukidamon/hell": "2653919571d9fd56",
+  "matane_no_atode/hell": "e553ef05bfcbd6ba",
   "zenbu_hissatsuwaza/hell": "52af5d2cacf4545f",
   "megalovania_sans/hell": "b54acba215aae1da",
   "megalovania_smash/hell": "2ba3b2a5cd05b394"
@@ -1602,6 +1614,30 @@
    "reason": "新曲 ネジは1本 の HELL のスライドの始まりを0.5刻みへ 台帳「r1207-007 ビート部(新曲 ネジは1本」",
    "changed": [
     "neji_wa_ippon/hell"
+   ]
+  },
+  {
+   "at": "2026-12-09 14:08",
+   "reason": "新曲 だって、すきだもん… を公開",
+   "changed": [
+    "datte_sukidamon/easy",
+    "datte_sukidamon/normal",
+    "datte_sukidamon/hard",
+    "datte_sukidamon/expert",
+    "datte_sukidamon/master",
+    "datte_sukidamon/hell"
+   ]
+  },
+  {
+   "at": "2026-12-09 16:26",
+   "reason": "新曲 「またね」のあとで を公開",
+   "changed": [
+    "matane_no_atode/easy",
+    "matane_no_atode/normal",
+    "matane_no_atode/hard",
+    "matane_no_atode/expert",
+    "matane_no_atode/master",
+    "matane_no_atode/hell"
    ]
   }
  ]
