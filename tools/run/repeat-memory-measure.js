@@ -6,13 +6,15 @@
 //     gs   … グランドスラムの黒いサンタ(デバッグの入口・段階5)を AUTO で --secs 秒ずつ、続けて n 戦(終わらなければ降参)
 //     beat … モンヒロビートのソロライブで、曲えらびの上から順に違う曲を --secs 秒ずつ n 曲(やめる → 曲えらびへ戻る)
 //     nav  … HOME ⇄ マーケット・モンヒロバトル・モンヒロビート・設定・カード・ライフ・神殿 を n 周
+//     --novel <回> … 始める前に、事件簿を開いてこの回数送ってから閉じる(開かない回と比べる)
 //     --mem-limit … ブラウザ全体(描画・GPU・本体)のメモリの上限(MB)。弱い端末のまね。超えるとカーネルがいちばん大きいプロセスを落とす
 //
 // 1回ごとに取るもの(GC のあと。rss はプロセスの実の使用量 private_footprint):
 //   描画のプロセス(memory-infra): 絵の置き場 cc/image_memory・描画の層 cc/tile_memory・Blink の置き場 partition_alloc(buffer 区画を除く)・
 //     buffer 区画(音の中身・取ったファイル。★Playwright の通信の記録の控えが上限まで入る)・JS(v8)・DOM(blink_gc)・malloc・プロセスの実メモリ(rss)
 //   GPU のプロセス: gpu・rss
-//   ページの中: DOM の数・イベントの監視の数(CDP)・<canvas>・<audio>/<video>・生きている AudioBuffer の数と MB・動いている setInterval の数
+//   ページの中: DOM の数・イベントの監視の数(CDP)・<canvas>・<audio>/<video>・生きている AudioBuffer の数と MB・動いている setInterval の数・
+//     JS が握っている new Image() の数
 // 合格・不合格の検査ではなく、数字を出す道具。通信は全部差し替える(本物へ書かない)
 'use strict';
 const http = require('http'), path = require('path'), fs = require('fs');
@@ -26,6 +28,8 @@ const CPU = Number(opt('--cpu', '4'));
 const SECS = Number(opt('--secs', FLOW === 'beat' ? '60' : '90'));
 const MEM_LIMIT = Number(opt('--mem-limit', '0'));
 const JSON_OUT = opt('--json', '');
+const URLS = args.includes('--urls'); // 回ごとに、新しく読んだ絵の URL(ページの資源の一覧・data:/blob: も)を出す
+const NOVEL = Number(opt('--novel', '0')); // 始める前に事件簿を開いてこの回数送り、閉じる(事件簿が裏で残す物を見る)
 const PORT = 8000 + Math.floor(Math.random() * 900);
 let playwright;
 try { playwright = require('playwright'); } catch (e) { try { playwright = require(path.join(ROOT, 'tools', 'node_modules', 'playwright')); } catch (e2) { console.log('SKIP: playwright が無い'); process.exit(0); } }
@@ -69,6 +73,10 @@ const pageCounters = () => {
     const sr = OfflineAudioContext.prototype.startRendering;
     OfflineAudioContext.prototype.startRendering = function () { const p = sr.call(this); return p && p.then ? p.then(track) : p; };
   }
+  // new Image() で作って、まだ GC されていない絵(JS から握られている物)
+  const imLive = { n: 0 }; window.__mhLiveImages = imLive;
+  const imReg = new FinalizationRegistry(() => { imLive.n -= 1; });
+  if (window.Image) window.Image = new Proxy(window.Image, { construct(t, a, nt) { const im = Reflect.construct(t, a, nt); imLive.n += 1; imReg.register(im, 0); return im; } });
   const ivs = new Set(); window.__mhLiveIntervals = ivs;
   const si = window.setInterval, ci = window.clearInterval;
   window.setInterval = function (...a) { const id = si.apply(this, a); ivs.add(id); return id; };
@@ -153,10 +161,20 @@ const infra = async (browser) => {
     const m = Object.fromEntries(((await cdp.send('Performance.getMetrics').catch(() => ({ metrics: [] }))).metrics || []).map((x) => [x.name, x.value]));
     const p = await page.evaluate(() => ({ canvas: document.querySelectorAll('canvas').length, media: document.querySelectorAll('audio,video').length, img: document.images.length,
       abN: window.__mhLiveAudio ? window.__mhLiveAudio.n : null, abMB: window.__mhLiveAudio ? Math.round(window.__mhLiveAudio.bytes / 1048576) : null,
-      iv: window.__mhLiveIntervals ? window.__mhLiveIntervals.size : null, js: Math.round(performance.memory.usedJSHeapSize / 1048576) })).catch(() => ({}));
+      iv: window.__mhLiveIntervals ? window.__mhLiveIntervals.size : null, imLive: window.__mhLiveImages ? window.__mhLiveImages.n : null, js: Math.round(performance.memory.usedJSHeapSize / 1048576) })).catch(() => ({}));
     const r = { label, t: Math.round((Date.now() - t0) / 1000), ...(await infra(browser).catch(() => ({}))), jsUsed: p.js, nodes: m.Nodes, listeners: m.JSEventListeners, ...p };
     delete r.js; rows.push(r);
-    console.log(`${String(r.t).padStart(4)}s ${label.padEnd(14)} 絵 ${r.img} 層 ${r.tile} PA ${r.pa} buf ${r.buf} JS ${r.jsUsed}(v8 ${r.v8}) DOM ${r.dom} malloc ${r.malloc} rss ${r.rss} | GPU ${r.gpu}/${r.gpuRss} | 部品 ${r.nodes} 監視 ${r.listeners} canvas ${r.canvas} 音 ${r.abN}本 ${r.abMB}MB interval ${r.iv} media ${r.media}`);
+    if (URLS) {
+      const tree = await cdp.send('Page.getResourceTree').catch(() => null);
+      const urls = []; const walk = (f) => { if (!f) return; (f.resources || []).forEach((x) => { if (x.type === 'Image') urls.push(x.url); }); (f.childFrames || []).forEach(walk); }; walk(tree && tree.frameTree);
+      const dom = await page.evaluate(() => { const out = new Set(); document.querySelectorAll('img').forEach((im) => out.add(im.currentSrc || im.src)); document.querySelectorAll('[style*="url("]').forEach((el) => { const m = String(el.getAttribute('style')).match(/url\(["']?([^"')]+)/g); (m || []).forEach((u) => out.add(u.replace(/^url\(["']?/, ''))); }); return [...out]; }).catch(() => []);
+      const all = [...new Set([...urls, ...dom])].map((u) => (u.startsWith('data:') ? `data:(${u.length}字)` : u.replace(/^https?:\/\/[^/]+\/monster-hero\//, '')));
+      const seen = mark.seen || (mark.seen = new Set());
+      const fresh = all.filter((u) => !seen.has(u)); fresh.forEach((u) => seen.add(u));
+      r.imgUrls = all.length; r.newUrls = fresh;
+      console.log(`      絵の URL ${all.length}(新しく ${fresh.length}): ${fresh.slice(0, 25).join(' ')}${fresh.length > 25 ? ' …' : ''}`);
+    }
+    console.log(`${String(r.t).padStart(4)}s ${label.padEnd(14)} 絵 ${r.img} 層 ${r.tile} PA ${r.pa} buf ${r.buf} JS ${r.jsUsed}(v8 ${r.v8}) DOM ${r.dom} malloc ${r.malloc} rss ${r.rss} | GPU ${r.gpu}/${r.gpuRss} | 部品 ${r.nodes} 監視 ${r.listeners} canvas ${r.canvas} 音 ${r.abN}本 ${r.abMB}MB interval ${r.iv} media ${r.media} Image ${r.imLive}`);
     return r;
   };
 
@@ -183,6 +201,34 @@ const infra = async (browser) => {
     await page.locator('[data-raid-fight-tier]').first().waitFor({ timeout: 20000 });
   };
 
+  if (NOVEL > 0) {
+    try {
+      const opened = await page.evaluate(() => openXmasNovel({ force: true, playerName: 'テスト' }));
+      if (!opened) throw new Error('事件簿が開かない');
+      await page.locator('[data-xmas-novel-new]').click({ timeout: 15000 });
+      await page.waitForTimeout(1500);
+      for (let k = 0; k < NOVEL && !crashed; k++) {
+        const st = await page.evaluate(() => ({ end: !!document.querySelector('[data-xmas-novel-ending-card]'), sheet: !!document.querySelector('[data-xmas-novel-sheet]'), card: !!document.querySelector('[data-xmas-novel-card]') }));
+        if (st.end) break;
+        if (st.sheet) {
+          await page.evaluate(() => { const e = document.querySelector('[data-xmas-novel-present],[data-xmas-novel-person],[data-xmas-novel-option]'); if (e) e.click(); }); await page.waitForTimeout(150);
+          await page.evaluate(() => { const e = document.querySelector('[data-xmas-novel-decide]:not([disabled])'); if (e) e.click(); }); await page.waitForTimeout(600); continue;
+        }
+        await page.evaluate((card) => document.querySelector(card ? '[data-xmas-novel-card]' : '.mh-nv-stage')?.click(), st.card);
+        await page.waitForTimeout(700);
+      }
+      await mark(`事件簿 ${NOVEL}回送った`);
+      for (let k = 0; k < 4 && (await page.locator('[data-xmas-novel-host]').count()) && (await page.locator('[data-xmas-novel-host] *').count()); k++) {
+        if (!(await page.evaluate(() => { const b = document.querySelector('[data-xmas-novel-close]'); if (b) { b.click(); return true; } return false; }))) {
+          await page.evaluate(() => document.querySelector('[data-xmas-novel-menu]')?.click()); await page.waitForTimeout(500);
+          await page.evaluate(() => document.querySelector('[data-xmas-novel-menu-close]')?.click());
+        }
+        await page.waitForTimeout(1200);
+      }
+      await goHome(); await page.waitForTimeout(6000);
+      await mark('事件簿を閉じて HOME');
+    } catch (e) { console.log(`事件簿で止まった: ${String(e.message).split('\n')[0].slice(0, 120)}`); await goHome(); }
+  }
   try {
     for (let i = 1; i <= N && !crashed; i++) {
       if (FLOW === 'gs') {
