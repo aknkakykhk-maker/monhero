@@ -144,6 +144,9 @@ const CLIP = (allow) => {
     if (!n.data.trim()) continue;
     const el = n.parentElement; if (!el) continue;
     if (el.closest('script,style,svg,[aria-hidden="true"],[data-rhythm-play-area]')) continue;
+    // 読み上げ用の字(.sr-only)は、わざと1pxの箱に隠して画面に出さない。目に見える字ではないので数えない
+    // (難易度の札の「HARD」「〜で解放」を切れと数えていた。2026-12-09 夜の全検査)
+    if (el.closest('.sr-only')) continue;
     range.selectNodeContents(n); const tr = range.getBoundingClientRect();
     if (!tr.width || !tr.height || tr.bottom < 0 || tr.top > innerHeight) continue;
     if (!shown(el)) continue;
