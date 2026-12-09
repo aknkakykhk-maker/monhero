@@ -4172,6 +4172,41 @@
    "besideHeldBand": 0,
    "fastSameSide": 20,
    "heldHandSwitch": 0
+  },
+  "matane_no_atode/EASY": {
+   "sideHeightSwitch": 0,
+   "skyAfterGround": 0,
+   "besideHeldBand": 0,
+   "fastSameSide": 0,
+   "heldHandSwitch": 0
+  },
+  "matane_no_atode/NORMAL": {
+   "sideHeightSwitch": 0,
+   "skyAfterGround": 0,
+   "besideHeldBand": 0,
+   "fastSameSide": 0,
+   "heldHandSwitch": 0
+  },
+  "matane_no_atode/HARD": {
+   "sideHeightSwitch": 0,
+   "skyAfterGround": 0,
+   "besideHeldBand": 0,
+   "fastSameSide": 0,
+   "heldHandSwitch": 0
+  },
+  "matane_no_atode/EXPERT": {
+   "sideHeightSwitch": 0,
+   "skyAfterGround": 0,
+   "besideHeldBand": 0,
+   "fastSameSide": 0,
+   "heldHandSwitch": 0
+  },
+  "matane_no_atode/MASTER": {
+   "sideHeightSwitch": 0,
+   "skyAfterGround": 0,
+   "besideHeldBand": 0,
+   "fastSameSide": 0,
+   "heldHandSwitch": 0
   }
  },
  "history": [
@@ -4398,6 +4433,11 @@
   {
    "at": "2026-12-09T05:01",
    "reason": "新曲 だって、すきだもん… の行を足す(r1209-004)",
+   "changed": 5
+  },
+  {
+   "at": "2026-12-09T16:25",
+   "reason": "新曲 「またね」のあとで の行を足す(r1209-004 と同時)",
    "changed": 5
   }
  ]

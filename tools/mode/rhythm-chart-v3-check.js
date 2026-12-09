@@ -494,6 +494,7 @@ const KNOWN_RELEASED_CROSS_EXCEPTIONS=Object.freeze([
   'sweet_trap_short EXPERT 454', 'sweet_trap_short MASTER 454',
   'neji_wa_ippon EXPERT 616', 'neji_wa_ippon MASTER 614',
   'datte_sukidamon EXPERT 359', 'datte_sukidamon MASTER 1088',
+  'matane_no_atode EXPERT 24',
   'zenbu_hissatsuwaza EXPERT 216', 'zenbu_hissatsuwaza MASTER 216', 'zenbu_hissatsuwaza MASTER 390', 'zenbu_hissatsuwaza MASTER 468',
   'seasons_of_a_little_plaza EXPERT 156', 'seasons_of_a_little_plaza EXPERT 596', 'seasons_of_a_little_plaza MASTER 266', 'seasons_of_a_little_plaza MASTER 650',
 ]);

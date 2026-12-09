@@ -8706,3 +8706,17 @@ songId `datte_sukidamon`。元の音源(mp3)・ジャケット・歌詞カード
   (`rhythm-chart-tune.js` の候補。sustainScale を足す案は EXPERT が1〜2下がるだけで差が小さいので使わない)。HARD 以上の最短72msは 208BPM の16分の2連で、曲どおり
 - **HELL**: `rhythm-hell-mix.js` の variant 0・`hellDensity:0.85` で Lv.42(量そのままだと Lv.50 で普通の曲の HELL 39〜42 より重い。variant 3 はゲームの形で見分けにくい所が2件残った)。
   指が同じ位置に来る形2件は `rhythm-hell-sameplace-fix.js` で0件に。53.04秒のタップを右へ寄せて、押さえ中の交差(MASTER・HELL)を0件にした
+
+## 新曲 「またね」のあとで(2026-12-09・ビートP500・「だって、すきだもん…」と同時)
+
+社長「みゅあのセカンドシングル 完成したらもものと同時実装で」。難易度はビート部に任せる(聞き返さず、目安と既存曲の並びで決める)。
+songId `matane_no_atode`。元の音源(mp3)・ジャケット・歌詞カードは `tools/art-sources/song-audio/matane_no_atode/`。
+
+- **音源**: 48kHz・192kbps のまま。頭に無音 +2000ms(音が0.18秒から鳴るので。最初のノーツ 2.50秒)。+2.90dB で -14.00 LUFS / -1.69 dBTP
+- **テンポ**: 116.07 BPM・4拍子・拍の頭 65.5ms。自動は 152.22 BPM・3拍子で `tempo-unstable`・`tempo-ambiguous`。打点の強さで重み付けした周期の当たりは 116.07 が最も強い(0.20・次の 86.98 は 0.13)。
+  10秒ごとに拍の位置を測ると、10〜60秒で遅れ・70秒以降で戻るなめらかな山形(±100ms ほど)なので、Rev.28 の拍のずれの曲線 `warpPoints`(5秒ごと29点・109〜329ms・前後3点でならす)を付けた。
+  曲線を付けると16分の格子への乗りが ±15ms 21%→51%・±30ms 43%→74%(Thorn King と同じ形)
+- **歯ごたえ**: `challengeFactor:1.18`・`chartIntensityByDifficulty:{HARD:'mild'}`(ビート部の判断)。自動のままだと Lv.5/6/7/14/19 で、HARD が NORMAL とほぼ同じ・全体が普通の曲の帯の下の端より下
+  (BPM116 のゆったりした曲で量が少ない)。テンポ感の近い Nothing Without You(7/8/12/18/24)あたりを狙って `rhythm-chart-tune.js` の候補から選び Lv.6/7/12/19/26。
+  `sustainScale:{EXPERT:0.85}` は HELL の帯の割合を EXPERT 以上にするため(ココ☆ナツと同じ)。休みなし秒の※(EASY 3.6・MASTER 32.4)は、曲が切れ目なく続くバラードのため
+- **HELL**: `rhythm-hell-mix.js` の variant 0・量そのままで Lv.35(1曲目 BRAND NEW SKY と同じく MASTER+9 前後)。112.63秒のタップを右へ寄せて、空中スライド中の交差を0件にした
