@@ -1013,7 +1013,7 @@
         ...(src.aidSkill3 === true && AX3[aid] && aid !== 'atsu' ? { ax3: { e: 0, n: 0, c: '' } } : {}), // 助手の独自の仕組み β3 の試し(既定は切。みゅあ・ききの育成で入のときだけ持つ)
         ...(src.uketsugu3 === true ? { uk3: 1 } : {}), // 「受け継ぐもの」β3 の試し(r1119-005・既定は切。入のときだけ印を持つ。切の育成には項目そのものが無い)
         ...(src.atsuArrange3 === true && aid === 'atsu' ? { ar3: 1, arrN: 0, ds: { i: dscPick(team, species, src.disciple), lv: 0 } } : {}), // あつ流アレンジ・弟子(β3 の印の中・既定は切。あつの育成だけ)
-        techs: startTechsRun(species), mastery: Object.fromEntries(startTechsRun(species).map(t => [t, 0])), masterySpent: {}, tickets: SHUGYO.ticket0 + stayT('ticket0'), shugyoUsed: {}, pity: 0, techMiss: {}, superLeft: SHUGYO.superMax + stayT('chokyo'), fame: 0, fameTotal: 0, fameV: FAME_V, beatEarned: 0, fourDone: false, elixir: null, fruit: null, popTurn: 0, mealReady: false, trainXp: {}, aidLv, astory: { ep: 0, path: null, done: false }, rivalMet: null, rivalMetId: null, ending: null, aptUp: [0, 0, 0, 0], aptLog: { quest: 0, cup: 0, event: 0, lin: 0 }, aptBase: aptBaseNorm(src.aptBase), awake: 0, awakeTurn: 0, aptAwake: [0, 0, 0, 0], omen: null,
+        techs: startTechsRun(species), mastery: Object.fromEntries(startTechsRun(species).map(t => [t, 0])), masterySpent: {}, tickets: SHUGYO.ticket0 + stayT('ticket0'), shugyoUsed: {}, pity: 0, techMiss: {}, superLeft: SHUGYO.superMax + stayT('chokyo'), fame: 0, fameTotal: 0, fameV: FAME_V, beatEarned: 0, fourDone: false, elixir: null, fruit: null, popTurn: 0, mealReady: false, trainXp: {}, aidLv, astory: { ep: 0, path: null, done: false }, rivalMet: null, rivalMetId: null, ending: null, aptUp: [0, 0, 0, 0], aptLog: { quest: 0, cup: 0, event: 0 }, aptBase: aptBaseNorm(src.aptBase), awake: 0, awakeTurn: 0, aptAwake: [0, 0, 0, 0], omen: null,
         items: { sand: clamp(Math.round(num(src.items && src.items.sand)), 0, REMATCH.carry), rainbow: clamp(Math.round(num(src.items && src.items.rainbow)), 0, REMATCH.carry) }, rematchUsed: 0, wonBefore: Array.isArray(src.wonBefore) ? src.wonBefore.filter(k => typeof k === 'string').slice(0, 64) : [], wonNow: [], rivals: (Array.isArray(src.rivals) ? src.rivals : []).filter(RIVALS_OK0).slice(0, 8).map(normRival),
         cond: null, yosu: {}, hirameki: false, shBoost: false, idle: 0, issaMet: 0, issaWon: 0, issaDone: false,
         debutLoss: 0, debutWon: false, fameRank: 0, crowns: 0, titles: [], battle: null, over: null, last: null, acted: false, reacted: false,
@@ -1366,13 +1366,13 @@
       if (s.linOut) { Object.assign(o, s.linOut); delete s.linOut; }
       return o;
     };
-    const linApply = (s, ln, ep, who) => {
+    const linApply = (s, ln, ep, who, mul = 1) => { // mul … その3の能力アップに掛ける伝授の倍率(持ち物「受け継ぐもの」の値打ちを今までどおりに・ミハリ #9365)
       const fx = LIN_EV[ln] && LIN_EV[ln][ep]; if (!fx) return;
       const lo = {};
       for (const [op, a, b] of fx) {
-        if (op === 'st' && KEYS.includes(a)) addStat(s, a, unitOf(s, a) * num(b));
-        else if (op === 'all') KEYS.forEach(k => addStat(s, k, unitOf(s, k) * num(a)));
-        else if (op === 'rand') { const k = KEYS[Math.floor(rngOf(s.id, s.turn, 'linrand')() * KEYS.length)]; addStat(s, k, unitOf(s, k) * num(a)); }
+        if (op === 'st' && KEYS.includes(a)) addStat(s, a, unitOf(s, a) * num(b) * mul);
+        else if (op === 'all') KEYS.forEach(k => addStat(s, k, unitOf(s, k) * num(a) * mul));
+        else if (op === 'rand') { const k = KEYS[Math.floor(rngOf(s.id, s.turn, 'linrand')() * KEYS.length)]; addStat(s, k, unitOf(s, k) * num(a) * mul); }
         else if (op === 'hp') s.hp = clamp(Math.round(s.hp + num(a)), 0, s.hpMax);
         else if (op === 'str') addStress(s, num(a));
         else if (op === 'loy') addLoyalRaw(s, Math.ceil(num(a) / 2), Math.floor(num(a) / 2), 'lineage');
@@ -1418,7 +1418,7 @@
           const tid = m.kind === 'base' ? null : teachFrom(s, m);
           if (tid) { learnTech(s, tid); s.log.taught += 1; out.taught = tid; } else s.techs.forEach(t => { s.mastery[t] = clamp(num(s.mastery[t]) + 10, 0, 100); });
           }
-          if (ln) linApply(s, ln, 2, i); else addStat(s, fk, unitOf(s, fk) * (s.good && s.good.uketsugu ? GOOD.uketsugu.teach : 1));
+          if (ln) linApply(s, ln, 2, i, s.good && s.good.uketsugu ? GOOD.uketsugu.teach : 1); else addStat(s, fk, unitOf(s, fk) * (s.good && s.good.uketsugu ? GOOD.uketsugu.teach : 1));
         }
         out.event = { who: i, story: ep + 1, d: dOf(), ...(ln ? { lin: ln } : {}) };
         return;
@@ -1840,7 +1840,7 @@
       // 覚醒・超覚醒(2026-11-13): 印 awake 0〜2・起きたターン・覚醒で上げた段・前触れ { k, turn }(無い・壊れている → 起きていない)
       out.awake = Math.round(n(raw.awake, 0, 0, 2)); out.awakeTurn = Math.round(n(raw.awakeTurn, 0, 0, TOTAL_TURNS + 1)); out.aptAwake = aptAwakeNorm(raw.aptAwake);
       out.omen = raw.omen && typeof raw.omen === 'object' && (raw.omen.k === 1 || raw.omen.k === 2) && raw.omen.k === out.awake + 1 ? { k: raw.omen.k, turn: Math.round(n(raw.omen.turn, out.turn, 1, TOTAL_TURNS)) } : null;
-      out.aptLog = Object.fromEntries(Object.keys(DIST_UP.src).map(k => [k, Math.round(n(raw.aptLog && raw.aptLog[k], 0, 0, DIST_UP.src[k]))]));
+      out.aptLog = Object.fromEntries(Object.keys(DIST_UP.src).filter(k => k !== 'lin' || (raw.aptLog && raw.aptLog.lin != null)).map( /* lin は血統のお話で初めて上がったときに足す(無い記録は持たない・ミハリ #9365) */k => [k, Math.round(n(raw.aptLog && raw.aptLog[k], 0, 0, DIST_UP.src[k]))]));
       if (out.ax3) { const x = raw.ax3; const c = typeof x.c === 'string' ? x.c.slice(0, 3).replace(/[^ab_]/g, '_') : ''; out.ax3 = { e: Math.round(n(x.e, 0, 0, 999)), n: Math.round(n(x.n, 0, 0, 99)), c, ...(Number.isInteger(x.h) && x.h >= 0 && x.h <= 61 ? { h: x.h } : {}), ...(Number.isInteger(x.k) && x.k >= 0 && x.k <= 61 ? { k: x.k } : {}) }; } // 助手の独自の仕組み β3(無い・壊れた数 → 0)
       out.astory = raw.astory && typeof raw.astory === 'object' ? { ep: Math.round(n(raw.astory.ep, 0, 0, 4)), path: ['good', 'bitter'].includes(raw.astory.path) ? raw.astory.path : null, done: raw.astory.done === true, ...(Number.isInteger(raw.astory.at) && raw.astory.at >= 0 && raw.astory.at <= 60 ? { at: raw.astory.at } : {}) } : out.astory;
       out.hints = Array.isArray(raw.hints) ? raw.hints.filter(h => h && typeof h === 'object' && typeof h.name === 'string').slice(0, 8).map(h => ({ aid: String(h.aid || ''), type: h.type === 'tech' ? 'tech' : 'assist', name: h.name.slice(0, 24) })) : [];
