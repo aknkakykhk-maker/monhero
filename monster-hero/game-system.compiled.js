@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 52d218d922cbef0e
+// source-sha256: 1476e98a6bc78a38
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -100758,6 +100758,48 @@ function BattleScreen({
     marginTop: `${(1 - RAID_JACK_PUMPKIN_ART_SCALE) * 50}%`
   };
   const jackAuraTier = enemy?.id === 'Jack' && !enemy.raidJackPumpkin && !enemy.raidXmas ? Number(String(enemy.raidJackTier || '').slice(1)) || 0 : 0;
+  const mooSlotRef = useRef(null);
+  const [mooLand, setMooLand] = useState(null);
+  const mooBossNow = isMooBoss(enemy?.id) && !!enemy?.imgUrl;
+  React.useLayoutEffect(() => {
+    if (!mooBossNow || typeof window === 'undefined' || !window.matchMedia) {
+      setMooLand(null);
+      return undefined;
+    }
+    const mq = window.matchMedia('(orientation: landscape) and (max-height: 560px)');
+    const measure = () => {
+      const slot = mooSlotRef.current;
+      if (!mq.matches || !slot) {
+        setMooLand(prev => prev ? null : prev);
+        return;
+      }
+      const r = slot.getBoundingClientRect();
+      if (!r.width) return;
+      const bar = document.querySelector('[data-enemy-bar]');
+      const top = (bar ? bar.getBoundingClientRect().bottom : r.top - 40) + 4;
+      const buffEl = document.querySelector('[data-battle-buff-icons], [data-battle-buff-list]');
+      const boardEl = document.querySelector('[data-slot-index]');
+      const under = [buffEl && buffEl.parentElement, boardEl].filter(Boolean).map(el => el.getBoundingClientRect().top).filter(y => y > r.top + 20);
+      const bottom = under.length ? Math.min(...under) - 2 : r.bottom + 8;
+      const h = Math.max(80, bottom - top);
+      const size = Math.round(Math.min(400, h * 2));
+      const next = {
+        x: Math.round(r.left + r.width / 2),
+        y: Math.round(top + h / 2),
+        size
+      };
+      setMooLand(prev => prev && prev.x === next.x && prev.y === next.y && prev.size === next.size ? prev : next);
+    };
+    measure();
+    const raf = requestAnimationFrame(measure);
+    window.addEventListener('resize', measure);
+    if (mq.addEventListener) mq.addEventListener('change', measure);
+    return () => {
+      cancelAnimationFrame(raf);
+      window.removeEventListener('resize', measure);
+      if (mq.removeEventListener) mq.removeEventListener('change', measure);
+    };
+  }, [mooBossNow, enemy?.id, tacticsNewLayout]);
   const enemyBossImgSrc = enemy?.id === 'Jack' && enemy.poseImgUrl && ['normal', 'roar', 'special'].includes(enemySkillNow) ? enemy.poseImgUrl : enemy?.imgUrl;
   const renewEnemyFx = typeof battleFxRenewOn === 'function' && battleFxRenewOn();
   const emFxStyle = emSpec && emSpec[2] && !renewEnemyFx ? {
@@ -101840,13 +101882,21 @@ function BattleScreen({
     "data-em-emo": emSpec?.[3] || undefined,
     "data-enemy-hurt": enemyHurtNow ? 'true' : undefined,
     className: "fixed left-1/2 pointer-events-none flex items-center justify-center",
+    "data-moo-land": mooLand ? 'true' : undefined,
     style: {
       ...emDurStyle,
       top: '30%',
       transform: 'translate(-50%,-50%)',
       zIndex: focusedCard ? 5 : 30,
       width: 'min(108vw,560px)',
-      height: 'min(108vw,560px)'
+      height: 'min(108vw,560px)',
+      ...(mooLand ? {
+        left: `${mooLand.x}px`,
+        top: `${mooLand.y}px`,
+        '--moo-land-size': `${mooLand.size}px`,
+        width: `${mooLand.size}px`,
+        height: `${mooLand.size}px`
+      } : null)
     }
   }, emSet && React.createElement("i", {
     "aria-hidden": "true",
@@ -101996,6 +102046,8 @@ function BattleScreen({
       background: 'radial-gradient(50% 50% at 50% 50%, rgba(0,0,0,.62) 0%, rgba(0,0,0,.28) 52%, rgba(0,0,0,0) 76%)'
     }
   }), enemy?.imgUrl ? isMooBoss(enemy?.id) ? React.createElement("div", {
+    ref: mooSlotRef,
+    "data-moo-slot": true,
     style: {
       width: 'clamp(92px,16dvh,142px)',
       height: 'clamp(86px,15dvh,132px)'
@@ -377528,6 +377580,8 @@ const createAnimationStyle = () => {
        枠は画面の幅に収める。通常絵は枠の半分の大きさで描く(JACK_NORMAL_BATTLE_STYLE)。
        大きさの指定はJSXの style に書いてあり、検査(moo-notice-visibility-check)がそれを読むので、ここで上書きする */
     [data-moo-stage="true"][data-enemy-motion="jack"], [data-moo-stage="true"][data-enemy-motion="pumpkin"], [data-moo-stage="true"][data-enemy-motion="santa"] { width: min(100vw, 400px) !important; height: min(100vw, 400px) !important; }
+    /* 横向きの背の低い画面では、画面が置き場に合わせて測った大きさ(--moo-land-size)を使う(上の帯に隠れていた・2026-12-10) */
+    [data-moo-land="true"][data-moo-stage="true"][data-enemy-motion] { width: var(--moo-land-size) !important; height: var(--moo-land-size) !important; }
     [data-tactics-look] [data-enemy-skill] { --em-dur: 450ms; }
     [data-tactics-look] [data-enemy-skill="rush"] { --em-dur: 750ms; }
     [data-tactics-look] [data-enemy-skill="pierce"] { --em-dur: 900ms; }
