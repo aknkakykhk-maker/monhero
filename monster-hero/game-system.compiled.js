@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: a436179c30a18fca
+// source-sha256: 0836c05911594ff2
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -24466,8 +24466,16 @@ const imageKeepAlive = (() => {
       once: true
     });
   }
+  const release = urls => {
+    (urls || []).forEach(u => {
+      try {
+        held.delete(new URL(u, document.baseURI).href);
+      } catch (e) {}
+    });
+  };
   return {
-    size: () => held.size
+    size: () => held.size,
+    release
   };
 })();
 const TUTORIAL_SEEN_KEY = 'mh_tutorial_seen_v1';
@@ -379701,7 +379709,39 @@ try {
   const dropStatic = () => {
     if (staticGone) return;
     staticGone = true;
-    if (l) l.style.display = 'none';
+    if (!l) return;
+    l.style.display = 'none';
+    const bootUrls = [];
+    try {
+      document.querySelectorAll('.mhb img').forEach(im => {
+        const u = im.currentSrc || im.getAttribute('src');
+        if (u) bootUrls.push(u);
+      });
+      document.querySelectorAll('.mhb [style*="url("]').forEach(el => {
+        const m = /url\(\s*["']?([^"')]+)/.exec(el.getAttribute('style') || '');
+        if (m) bootUrls.push(m[1]);
+      });
+    } catch (e) {}
+    try {
+      l.querySelectorAll('img').forEach(im => {
+        im.onload = null;
+        im.removeAttribute('src');
+      });
+      l.querySelectorAll('[style*="url("]').forEach(el => {
+        el.style.backgroundImage = '';
+      });
+      l.remove();
+    } catch (e) {}
+    const releaseBootArt = () => {
+      if (document.querySelector('.mhb')) {
+        setTimeout(releaseBootArt, 1000);
+        return;
+      }
+      try {
+        if (typeof imageKeepAlive === 'object' && imageKeepAlive.release) imageKeepAlive.release(bootUrls);
+      } catch (e) {}
+    };
+    if (bootUrls.length) setTimeout(releaseBootArt, 1000);
   };
   window.__mhHideStaticLoading = () => {
     try {

@@ -771,7 +771,9 @@ const imageKeepAlive = (() => {
   if (typeof window !== 'undefined' && typeof document !== 'undefined' && typeof MutationObserver === 'function' && typeof Image !== 'undefined') {
     if (document.body) start(); else document.addEventListener('DOMContentLoaded', start, { once: true });
   }
-  return { size: () => held.size };
+  // もう出さない絵を手放す(起動の画面の飾りなど・70-bootstrap.jsx)。また画面に出れば、そのときにまた握る
+  const release = (urls) => { (urls || []).forEach((u) => { try { held.delete(new URL(u, document.baseURI).href); } catch (e) { /* 読めない URL は無視 */ } }); };
+  return { size: () => held.size, release };
 })();
 
 // 初回チュートリアルを見たかどうか。既存の保存キーには触らず、新しいキーへ分けて持つ

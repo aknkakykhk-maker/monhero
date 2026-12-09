@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: 4832bb832840b73b
+// generated-sha256: fbf94277ee762c81
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -16017,7 +16017,9 @@ const imageKeepAlive = (() => {
   if (typeof window !== 'undefined' && typeof document !== 'undefined' && typeof MutationObserver === 'function' && typeof Image !== 'undefined') {
     if (document.body) start(); else document.addEventListener('DOMContentLoaded', start, { once: true });
   }
-  return { size: () => held.size };
+  // もう出さない絵を手放す(起動の画面の飾りなど・70-bootstrap.jsx)。また画面に出れば、そのときにまた握る
+  const release = (urls) => { (urls || []).forEach((u) => { try { held.delete(new URL(u, document.baseURI).href); } catch (e) { /* 読めない URL は無視 */ } }); };
+  return { size: () => held.size, release };
 })();
 
 // 初回チュートリアルを見たかどうか。既存の保存キーには触らず、新しいキーへ分けて持つ
@@ -186725,7 +186727,15 @@ try {
   // 描き終わりを2コマ待ってから外すので、切り替わりで絵が抜けない。呼ばれなくても 1.2 秒で必ず外す(エラーの画面を隠し続けない)
   const l=document.getElementById('loading');
   let staticGone=false;
-  const dropStatic=()=>{ if(staticGone) return; staticGone=true; if(l) l.style.display='none'; };
+  // 外すときは隠すだけでなく DOM から取り除く(2026-12-10 r1210-002)。隠しただけだと、背景の絵・歩くモッチー・正面のモッチー(元の絵 4MB)が
+  // HOME や戦いの画面まで残り、解いた絵の置き場を使い続ける。#loading を後で触る所(index.html の paint・読み込み失敗の画面)は、無ければ何もしない
+  const dropStatic=()=>{ if(staticGone) return; staticGone=true; if(!l) return; l.style.display='none';
+    // 起動の飾りの絵(背景・歩くモッチー・正面のモッチー)の URL を控え、React の起動の画面も消えたら、画面に出た絵を握る仕組みからも手放す
+    const bootUrls=[];
+    try{ document.querySelectorAll('.mhb img').forEach(im=>{ const u=im.currentSrc||im.getAttribute('src'); if(u) bootUrls.push(u); }); document.querySelectorAll('.mhb [style*="url("]').forEach(el=>{ const m=/url\(\s*["']?([^"')]+)/.exec(el.getAttribute('style')||''); if(m) bootUrls.push(m[1]); }); }catch(e){}
+    try{ l.querySelectorAll('img').forEach(im=>{ im.onload=null; im.removeAttribute('src'); }); l.querySelectorAll('[style*="url("]').forEach(el=>{ el.style.backgroundImage=''; }); l.remove(); }catch(e){}
+    const releaseBootArt=()=>{ if(document.querySelector('.mhb')){ setTimeout(releaseBootArt,1000); return; } try{ if(typeof imageKeepAlive==='object'&&imageKeepAlive.release) imageKeepAlive.release(bootUrls); }catch(e){} };
+    if(bootUrls.length) setTimeout(releaseBootArt,1000); };
   window.__mhHideStaticLoading=()=>{ try{ requestAnimationFrame(()=>requestAnimationFrame(dropStatic)); }catch(e){ dropStatic(); } };
   setTimeout(dropStatic,1200);
   const b=document.getElementById('ver-banner'); if(b) b.style.display='none';
