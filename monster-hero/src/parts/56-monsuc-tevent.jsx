@@ -7,6 +7,19 @@ const MSX_TEV_STYLE = 'b'; // 社長の決め(2026-11-13): B カットイン(2�
 const MSX_TEV_LOT = Object.freeze({ self: 'drill', rest: 'rest', talk: 'chat', tip: 'tip', pal: 'friend', friend: 'friend' });
 const MSX_TEV_LOT_NAME = Object.freeze({ self: 'いっしょに自主練', rest: 'ひと休み', talk: 'おしゃべり', tip: 'コツを教わる', pal: 'なかよし', friend: 'なかよし' });
 
+// 血統ごとの編成の子のお話の題(r1209-001 ①・芯の LIN_EV と同じ並び。芯が out.event.lin を付けたときだけ使う)
+const MSX_LIN_EV_TITLE = Object.freeze({
+  mocchi: ['もちもち体操', 'どこでも練習', 'モッチー流の極意'], suezo: ['にらめっこ勝負', '遠くを見る目', 'ひらめきの舌'],
+  golem: ['岩運び', '大岩割り', '静かな一撃'], tiger: ['いっしょに駆ける', '主人を守る', '疾風の連携'],
+  ham: ['ハム拳法の型', '急所を見抜く', '祖先の拳'], pixie: ['おしゃれごっこ', '魔法の練習', '素直なひと言'],
+  monol: ['静かな瞑想', '動かざること', 'ありがたいお告げ'], plant: ['日なたぼっこ', 'つるの練習', '根っこの力'],
+  zan: ['かけっこ', '見えない斬撃', '封印の剣'], ark: ['変身ごっこ', 'なりたい姿', '天使へのあこがれ'],
+  undine: ['水辺のひと休み', '深海の静けさ', '秘めた力'], yggdrasil: ['森のおさんぽ', 'ふたりの息', '大樹のめぐみ'],
+  ghost: ['びっくり手品', '消える練習', 'シルクハットの秘密'], illumine: ['月夜の見張り', '影にひそむ', 'ボディーガードの心得'],
+  kyubi: ['しっぽのお手入れ', '神獣の祈り', '九つの尾の舞'],
+});
+const MSX_LIN_BUFF_NAME = Object.freeze({ yaruki: '🔥 やる気満々(3ターン)', iki: '🤝 息ぴったり(3ターン)' });
+
 // 第3話「受け継ぐもの」で覚えた技の行。「受け継ぐもの」β3 の試し(芯の out.teach がある育成)だけ、教えた子と、覚えられなかったわけを足す。
 //   out.teach の無い育成(今の公開版)は今までと同じ1行
 const MSX_TEV_TEACH_WHY = Object.freeze({ base: 'ベースモンは技を教えない', full: '技がいっぱい', known: 'もう覚えている技', none: '教えられる技が無い' });
@@ -33,6 +46,12 @@ const msxTevChanges = (s, o) => {
     if (d.bond) out.push(`🤝 親密度 ${sg(d.bond)}`);
     if (d.hp) out.push(`❤️ 体力 ${sg(d.hp)}`);
     if (d.stress) out.push(`💢 ストレス ${sg(d.stress)}`);
+    // 血統ごとのお話(r1209-001 ①): 距離適性・人気・忠誠・技の熟練・しばらく効く状態
+    if (Array.isArray(d.apt)) d.apt.forEach((a) => out.push(`📏 間合い適性「${['零', '近', '中', '遠'][a.dist]}」${a.from} → ${a.grade}`));
+    if (d.pop) out.push(`⭐ 人気 ${sg(d.pop)}`);
+    if (d.loy) out.push(`🤝 忠誠度 ${sg(d.loy)}`);
+    if (d.mas) out.push(`⚔ 技の熟練 ${sg(d.mas)}`);
+    if (Array.isArray(d.buffs)) d.buffs.forEach((k) => { if (MSX_LIN_BUFF_NAME[k]) out.push(MSX_LIN_BUFF_NAME[k]); });
     const SUC = msxSuc && msxSuc.SUC;
     if (e.story === 3) msxTevTeachLines(s, o).forEach((t) => out.push(t));
     if (e.lottery === 'tip') out.push('💡 コツをつかんだ(次のトレーニングの大成功 +10%)');
@@ -96,6 +115,8 @@ const msxTevSteps = (run, o, ctx) => {
     if (e.story && se && typeof se.event === 'function') {
       got = take(se.event(`cheer.${msxCheerType(m)}.ep${e.story}`, c));
       if (!got.narr.length) got = take(se.event(`cheer.base.ep${e.story}`, c));
+      // 血統ごとのお話(r1209-001 ①): 地の文はその血統の台本。助手のひとことは今までの台本のまま
+      if (e.lin) { const ln = take(se.event(`cheer.lin.${e.lin}.ep${e.story}`, c)); if (ln.narr.length) got = { narr: ln.narr, talk: got.talk }; }
     } else if (se && typeof se.event === 'function') got = take(se.event(`cheer.lot.${MSX_TEV_LOT[e.lottery] || 'friend'}`, c));
   } catch (er) { got = { narr: [], talk: [] }; }
   const narr = got.narr; const talk = got.talk;
@@ -114,7 +135,8 @@ const msxTevSteps = (run, o, ctx) => {
 // 弾けさせる結果(親密度はハートの棒が受け持つので入れない)
 const msxTevPops = (s, o) => {
   const e = o.event; const d = e.d && typeof e.d === 'object' ? e.d : null; const out = [];
-  if (d && d.stat && Number(d.up) > 0) out.push({ k: 'st', t: `${MSX_STAT_NAME[d.stat] || '能力'} +${d.up}` });
+  if (d && d.ups && typeof d.ups === 'object') Object.entries(d.ups).forEach(([k, n]) => { if (n > 0) out.push({ k: 'st', t: `${MSX_STAT_NAME[k] || '能力'} +${n}` }); }); // 血統ごとのお話は上がった能力を全部(r1209-001 ①)
+  else if (d && d.stat && Number(d.up) > 0) out.push({ k: 'st', t: `${MSX_STAT_NAME[d.stat] || '能力'} +${d.up}` });
   const fromTo = (now, dv, max) => (Number.isFinite(now) && Number.isFinite(dv) && dv ? `(${Math.max(0, Math.min(max, Math.round(now - dv)))}→${Math.round(now)})` : '');
   msxTevChanges(s, o).filter((t) => !/親密度/.test(t)).forEach((t) => {
     const tx = t.replace(/^[^ぁ-んァ-ヶ一-龠A-Za-z0-9]+\s*/, '');
@@ -154,6 +176,7 @@ function MsxTrainEvent({ run, o, ctx, at = 0, go = null, onNext = null, style = 
   const s = run.s; const e = o.event; const m = s.team[e.who];
   const name = typeof msxMemberName === 'function' ? msxMemberName(m) : '編成のモンスター';
   const title = e.story ? `${name}との出来事` : `${name}と${MSX_TEV_LOT_NAME[e.lottery] || '小さな出来事'}`;
+  const linT = e.story && e.lin && MSX_LIN_EV_TITLE[e.lin] ? MSX_LIN_EV_TITLE[e.lin][e.story - 1] : null; // 血統ごとのお話の題(r1209-001 ①)
   const steps = React.useMemo(() => msxTevSteps(run, o, ctx), [s.turn, e.who, e.story, e.lottery]);
   // 見せ場の驚き(「!!」と画面の揺れ)は、地の文が驚きの場面のときだけ(台本の動きの印は次の段で足す)
   const firstNarr = steps.find((x) => x.b === 3); const surprise = !!(e.story && firstNarr && /[!！?？]|気づ|いつの間/.test(firstNarr.t));
@@ -181,8 +204,9 @@ function MsxTrainEvent({ run, o, ctx, at = 0, go = null, onNext = null, style = 
   }, [i, sum]);
   msxUseTimedSe(sum ? [] : b === 1 ? [['actTag', 0]] : surprise && b === 3 && steps[i - 1] && steps[i - 1].b === 2 ? [['actIdea', 80]] : b === 5 ? (bk ? [['itemBond', bondAt]] : pops.map((p, k) => ['actTagSpark', 300 + k * 700])) : [], [i, sum]);
   const bondShow = (b >= 5 && bondOn) || sum ? bondNow : bondFrom;
-  const ups = e.d && e.d.up > 0 && e.d.stat ? { [e.d.stat]: e.d.up } : null;
-  const shown = b >= 5 ? s.stats : (ups ? { ...s.stats, [e.d.stat]: s.stats[e.d.stat] - e.d.up } : s.stats);
+  const linUps = e.d && e.d.ups && typeof e.d.ups === 'object' && Object.keys(e.d.ups).length ? e.d.ups : null;
+  const ups = linUps || (e.d && e.d.up > 0 && e.d.stat ? { [e.d.stat]: e.d.up } : null);
+  const shown = b >= 5 || !ups ? s.stats : Object.fromEntries(Object.entries(s.stats).map(([k, v]) => [k, v - (ups[k] || 0)]));
   const palOn = b >= 3; const pair = b >= 3;
   // ピーク中はモンスターの後ろに炎が出る。状態だと分かるよう、名札の下に「ピーク中」の札を付ける(育-207)
   const peakOn = !!(msxSuc && typeof msxSuc.SUC.peakInfo === 'function' && run.s && !run.s.over && msxSuc.SUC.peakInfo(run.s).state === 'in');
@@ -201,7 +225,7 @@ function MsxTrainEvent({ run, o, ctx, at = 0, go = null, onNext = null, style = 
       {peakOn && b >= 2 && b !== 6 ? <span className={`tev-pk${pair ? ' pair' : ''}`} data-msx-tev-peak>🔥 ピーク中</span> : null}
       {pair && b !== 6 ? <><span className="tev-nm me">{run.nick || ''}</span>{m ? <span className={`tev-nm pal${talk && /影/.test(talk.t) ? ' dim' : ''}`}>{name}</span> : null}</> : null}
       {b === 5 && !bk && !calm ? <div className="tev-dust" aria-hidden="true">{[0, 1, 2, 3, 4, 5].map((k) => <i key={k} style={{ animationDelay: `${k * 0.07}s`, top: `${44 + (k % 3) * 6}%` }}/>)}</div> : null}
-      {b >= 2 ? <MsxEvHead kind="team" label={e.story ? `編成のモンスターのイベント その${e.story}` : undefined} title={title}/> : null}
+      {b >= 2 ? <MsxEvHead kind="team" label={e.story ? `編成のモンスターのイベント その${e.story}` : undefined} title={linT ? `${name}「${linT}」` : title}/> : null}
       {b === 5 && bk && bondUp ? <div className="tev-pops" data-msx-tev-bond-row><MsxTevGauge g={{ lb: '親密度', from: bondFrom, to: bondNow, max: 100 }} t={`💗 ${name}との親密度 ${bondNow - bondFrom > 0 ? '+' : ''}${bondNow - bondFrom}`} kind={`bd${bondNow >= 100 ? ' max' : ''}`} delay={0.2}>{bondNow >= 100 ? <><strong className="mx">MAX!</strong><small className="cap">これ以上は上がりません</small></> : null}</MsxTevGauge></div> : null}
       {b === 5 && bk && !calm ? <div className="tev-hearts" aria-hidden="true">{[0, 1, 2, 3, 4].map((k) => <i key={k} style={{ left: `${36 + k * 7}%`, animationDelay: `${0.5 + k * 0.12}s` }}>♥</i>)}</div> : null}
       {b === 5 && !bk ? <div className="tev-pops" data-msx-tev-pops>{pops.map((p, k) => (p.g
@@ -216,7 +240,7 @@ function MsxTrainEvent({ run, o, ctx, at = 0, go = null, onNext = null, style = 
       {b === 6 && nx ? <div className="tev-next" data-msx-ev-next><b>つづく</b><span style={JA_WRAP_STYLE}>{nx.split('\n').map((t, k) => <React.Fragment key={k}>{k ? <br/> : null}{jaWrap(t)}</React.Fragment>)}</span></div> : null}
       {sum ? <div className="tev-sum" data-msx-tev-sum>
         {bondUp ? <div className="r bd">💗 {name}との親密度{bondNow >= 100 ? ' MAX!' : ` +${bondNow - bondFrom}`}<small style={{ display: 'block' }}>{bondFrom} → {bondNow}{bondNow >= 100 ? '(これ以上は上がりません)' : ''}</small></div> : null}
-        {pops.map((p, k) => <div key={k} className={`r ${p.k}`}>{p.t}{p.sub ? <small> {p.sub}</small> : p.k === 'st' && ups ? <small> ({s.stats[e.d.stat] - e.d.up} → {s.stats[e.d.stat]})</small> : null}</div>)}
+        {pops.map((p, k) => <div key={k} className={`r ${p.k}`}>{p.t}{p.sub ? <small> {p.sub}</small> : p.k === 'st' && ups && !linUps ? <small> ({s.stats[e.d.stat] - e.d.up} → {s.stats[e.d.stat]})</small> : null}</div>)}
         {nx ? <div className="nx"><b>つづく</b><span style={JA_WRAP_STYLE}>{nx.split('\n').map((t, k) => <React.Fragment key={k}>{k ? <br/> : null}{jaWrap(t)}</React.Fragment>)}</span></div> : null}</div> : null}
       {style === 'b' && b === 1 ? <div className="tev-in-b" aria-hidden="true"><div className="band">{typeof MsxMonFace === 'function' ? <MsxMonFace species={s.species} colors={run.colors}/> : <img src={msxMonThumb(s.species)} alt=""/>}<b>{title}!</b>{m && typeof MsxMonFace === 'function' ? <MsxMonFace species={m.species} colors={m.colors}/> : <img src={m ? msxMonThumb(m.species) : ''} alt=""/>}</div></div> : null}
     </div>
