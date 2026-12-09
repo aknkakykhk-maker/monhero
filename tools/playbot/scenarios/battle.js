@@ -45,7 +45,8 @@ async function enterQuickBattle(s, { system = 'systemQuick', mode = 'challenge' 
   const want = wantIds.length ? wantIds[pick % wantIds.length] : '';
   const heroName = await page.evaluate(([n, wantId]) => {
     const cards = [...document.querySelectorAll('article,button,[role="button"],div')]
-      .filter((x) => /総合力/.test(x.innerText || '') && /詳細を見る|くわしく見る|詳しく見る/.test(x.innerText || '') && x.querySelectorAll('img').length === 1);
+      // 2026-12 から札に「くわしく見る」の字が無い(札そのものを押すと詳しい窓が開く)。字が無くても総合力と絵1枚で見分ける
+      .filter((x) => /総合力/.test(x.innerText || '') && x.querySelectorAll('img').length === 1 && !(x.parentElement && /総合力/.test(x.parentElement.innerText || '') && x.parentElement.querySelectorAll('img').length === 1));
     // eslint-disable-next-line no-undef
     const wantName = wantId && typeof ALL_PLAYER_MONSTERS !== 'undefined' && ALL_PLAYER_MONSTERS[wantId] ? ALL_PLAYER_MONSTERS[wantId].name : '';
     const named = wantName ? cards.find((x) => (x.innerText || '').split('\n')[0].trim() === wantName) : null;
