@@ -254,7 +254,9 @@ const rhythmDungeonNormalizeBestRow = (row) => {
 };
 const rhythmDungeonNormalizeBest = (raw) => {
   const src = raw && typeof raw === 'object' ? raw : {};
-  return Object.fromEntries(RHYTHM_DUNGEON_COURSE_IDS.map((id) => [id, { ...rhythmDungeonNormalizeBestRow(src[id]), clears: rhythmDungeonNormalizeBestRow({ depth: src[id] && src[id].clears }).depth }]));
+  const rows = Object.fromEntries(RHYTHM_DUNGEON_COURSE_IDS.map((id) => [id, { ...rhythmDungeonNormalizeBestRow(src[id]), clears: rhythmDungeonNormalizeBestRow({ depth: src[id] && src[id].clears }).depth }]));
+  // k … 週間ランキング(無限回廊)へ書くときの持ち主の鍵(端末で作る・24〜128字)。無い・形が違うときは持たない
+  return typeof src.k === 'string' && /^[A-Za-z0-9_-]{24,128}$/.test(src.k) ? { ...rows, k: src.k } : rows;
 };
 // 深さ → 合計点の順で比べる
 const rhythmDungeonBetter = (aDepth, aScore, bDepth, bScore) => aDepth > bDepth || (aDepth === bDepth && aScore > bScore);

@@ -153,6 +153,7 @@ HELL の譜面がある公開中の曲は86曲(版をまとめて)あるので�
 | 結果(初級 踏破) | [9-clear-s320](real/9-clear-s320.webp) | [9-clear-yoko](real/9-clear-yoko.webp) |
 | 無限回廊の入口 | [10-endless-s320](real/10-endless-s320.webp) | [10-endless-yoko](real/10-endless-yoko.webp) |
 | 無限回廊の結果 | [11-endless-result-s320](real/11-endless-result-s320.webp) | [11-endless-result-yoko](real/11-endless-result-yoko.webp) |
+| 無限回廊の週間ランキング(見本の答えで撮った) | [12-ranking-s320](real/12-ranking-s320.webp) | [12-ranking-yoko](real/12-ranking-yoko.webp) |
 
 ### 作る段で決めた所
 - **曲をめくる画面**: 「潜る」を押すと曲がめくれ、そこで「演奏する」か「引き直す」(強化を持っているときだけ)。めくった曲と出した強化の3枚は保存するので、開き直しても引き直せない
@@ -163,7 +164,7 @@ HELL の譜面がある公開中の曲は86曲(版をまとめて)あるので�
 - **判定の幅 ＋**: 判定の窓は変えず、出た判定を1段上げる(1つめ BAD→GOOD・2つめ GOOD→GREAT)
 - **演奏を途中でやめたら**: その階は数えずに帰還したことにする
 - 称号: 段を初めて踏破した印と、無限回廊で 10・20・30 階を初めて越えた印だけ保存している。称号の名前と渡し方は次の PR
-- 週間ランキング(無限回廊・Supabase の表)は次の PR。いまは端末の「今週の最深」まで
+- 週間ランキング(無限回廊): 表 `rhythm_dungeon_weekly`(1人1週1行・深さ → 合計点)。書くのは持ち主の鍵を確かめる関数だけ。SQL は `docs/sql/rhythm-dungeon/RHYTHM_DUNGEON_WEEKLY_APPLY.sql`(窓口が流す)。表が無いうちは順位を「—」と出し、遊びは止めない
 
 ## 案2: 難しさごとのダンジョン + 無限回廊(2026-12-10 社長「回数制限が難易度別にあるのと無限回廊みたいのつくれば？」)
 

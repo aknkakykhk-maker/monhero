@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 82cc1af2726edc73
+// source-sha256: b3694b6d06075a22
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -71449,6 +71449,107 @@ function RhythmSongShopList({
     }, "🎟️"), React.createElement("span", null, price.toLocaleString())))));
   }));
 }
+const RHYTHM_DUNGEON_WEEKLY_TABLE = 'rhythm_dungeon_weekly';
+const RHYTHM_DUNGEON_WEEKLY_SELECT = 'breeder_id,week,user_name,icon,profile_frame,depth,score,updated_at';
+const RHYTHM_DUNGEON_WEEKLY_SHOW_LIMIT = 100;
+let _rhythmDungeonWeeklyUnavailable = false;
+const rhythmDungeonWeeklyUnavailable = () => _rhythmDungeonWeeklyUnavailable;
+const rhythmDungeonWeeklyRow = row => ({
+  breederId: typeof row.breeder_id === 'string' ? row.breeder_id : '',
+  name: typeof row.user_name === 'string' && row.user_name ? row.user_name.slice(0, 40) : 'ブリーダー',
+  icon: row.icon ?? null,
+  profileFrame: row.profile_frame ?? null,
+  depth: Math.max(0, Math.floor(Number(row.depth) || 0)),
+  score: Math.max(0, Math.floor(Number(row.score) || 0))
+});
+const rhythmDungeonWeeklyTimed = async (url, init) => {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 8000);
+  try {
+    return await fetch(url, {
+      ...init,
+      signal: controller.signal
+    });
+  } finally {
+    clearTimeout(timer);
+  }
+};
+const rhythmDungeonWeeklyMissing = (status, body) => status === 404 && /PGRST20[25]|Could not find the (table|function)|does not exist/i.test(String(body || ''));
+const rhythmDungeonWeeklyOk = week => typeof week === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(week);
+const sbFetchRhythmDungeonWeekly = async week => {
+  if (_rhythmDungeonWeeklyUnavailable || !rhythmDungeonWeeklyOk(week) || typeof SUPABASE_URL === 'undefined') return null;
+  const url = `${SUPABASE_URL}/rest/v1/${RHYTHM_DUNGEON_WEEKLY_TABLE}?select=${RHYTHM_DUNGEON_WEEKLY_SELECT}&week=eq.${week}` + `&order=depth.desc,score.desc,updated_at.asc&limit=${RHYTHM_DUNGEON_WEEKLY_SHOW_LIMIT}`;
+  const res = await rhythmDungeonWeeklyTimed(url, {
+    headers: SB_HEADERS,
+    cache: 'no-store'
+  });
+  const body = await res.text();
+  if (!res.ok) {
+    if (rhythmDungeonWeeklyMissing(res.status, body)) {
+      _rhythmDungeonWeeklyUnavailable = true;
+      return null;
+    }
+    throw new Error(`${RHYTHM_DUNGEON_WEEKLY_TABLE} ${res.status}: ${body || res.statusText}`);
+  }
+  const rows = JSON.parse(body || '[]');
+  return (Array.isArray(rows) ? rows : []).map(rhythmDungeonWeeklyRow);
+};
+const sbFetchRhythmDungeonWeeklyPlace = async (breederId, week) => {
+  if (_rhythmDungeonWeeklyUnavailable || typeof breederId !== 'string' || !breederId || !rhythmDungeonWeeklyOk(week) || typeof SUPABASE_URL === 'undefined') return null;
+  const res = await rhythmDungeonWeeklyTimed(`${SUPABASE_URL}/rest/v1/rpc/rhythm_dungeon_weekly_place`, {
+    method: 'POST',
+    headers: SB_HEADERS,
+    body: JSON.stringify({
+      p_id: breederId,
+      p_week: week
+    })
+  });
+  const body = await res.text();
+  if (!res.ok) {
+    if (rhythmDungeonWeeklyMissing(res.status, body)) _rhythmDungeonWeeklyUnavailable = true;
+    return null;
+  }
+  const place = Number(JSON.parse(body || 'null'));
+  return Number.isFinite(place) && place > 0 ? Math.floor(place) : null;
+};
+const sbPutRhythmDungeonWeekly = async ({
+  breederId,
+  key,
+  week,
+  name,
+  icon,
+  profileFrame,
+  depth,
+  score
+}) => {
+  if (_rhythmDungeonWeeklyUnavailable || typeof breederId !== 'string' || !breederId || typeof key !== 'string' || !key || !rhythmDungeonWeeklyOk(week) || typeof SUPABASE_URL === 'undefined') return null;
+  const n = v => Math.max(0, Math.floor(Number(v) || 0));
+  const res = await rhythmDungeonWeeklyTimed(`${SUPABASE_URL}/rest/v1/rpc/rhythm_dungeon_weekly_put`, {
+    method: 'POST',
+    headers: SB_HEADERS,
+    body: JSON.stringify({
+      p_id: breederId,
+      p_key: key,
+      p_week: week,
+      p_name: String(name || '名無しのブリーダー').slice(0, 40),
+      p_icon: icon ?? null,
+      p_frame: profileFrame ?? null,
+      p_depth: n(depth),
+      p_score: n(score)
+    })
+  });
+  const body = await res.text();
+  if (!res.ok) {
+    if (rhythmDungeonWeeklyMissing(res.status, body)) _rhythmDungeonWeeklyUnavailable = true;
+    return null;
+  }
+  try {
+    const v = JSON.parse(body);
+    return typeof v === 'string' ? v : null;
+  } catch (_) {
+    return null;
+  }
+};
 const RHYTHM_DUNGEON_PUBLIC_RELEASE = false;
 const RHYTHM_DUNGEON_BEST_KEY = 'mh_rhythm_dungeon_best_v1';
 const RHYTHM_DUNGEON_RUN_KEY = 'mh_rhythm_dungeon_run_v1';
@@ -71860,12 +71961,16 @@ const rhythmDungeonNormalizeBestRow = row => {
 };
 const rhythmDungeonNormalizeBest = raw => {
   const src = raw && typeof raw === 'object' ? raw : {};
-  return Object.fromEntries(RHYTHM_DUNGEON_COURSE_IDS.map(id => [id, {
+  const rows = Object.fromEntries(RHYTHM_DUNGEON_COURSE_IDS.map(id => [id, {
     ...rhythmDungeonNormalizeBestRow(src[id]),
     clears: rhythmDungeonNormalizeBestRow({
       depth: src[id] && src[id].clears
     }).depth
   }]));
+  return typeof src.k === 'string' && /^[A-Za-z0-9_-]{24,128}$/.test(src.k) ? {
+    ...rows,
+    k: src.k
+  } : rows;
 };
 const rhythmDungeonBetter = (aDepth, aScore, bDepth, bScore) => aDepth > bDepth || aDepth === bDepth && aScore > bScore;
 const rhythmDungeonMergeBest = (best, run, nowMs = Date.now()) => {
@@ -119714,6 +119819,7 @@ const RHYTHM_DUNGEON_STORE = (() => {
   let loaded = false;
   let chain = Promise.resolve();
   const listeners = new Set();
+  let submitter = null;
   const emit = () => listeners.forEach(fn => {
     try {
       fn(state);
@@ -119765,8 +119871,30 @@ const RHYTHM_DUNGEON_STORE = (() => {
         state = next;
         out = patch;
         emit();
+        if (patch.last && patch.last.course === 'endless' && submitter) {
+          const snap = state;
+          Promise.resolve().then(() => submitter(snap)).catch(() => {});
+        }
       });
       return chain.then(() => out);
+    },
+    setSubmitter(fn) {
+      submitter = typeof fn === 'function' ? fn : null;
+    },
+    async ensureKey() {
+      let k = state.best && state.best.k;
+      if (k) return k;
+      await api.update(s => {
+        if (s.best.k) return null;
+        k = (typeof beatRankNewKey === 'function' ? beatRankNewKey() : `${Date.now().toString(36)}${Math.random().toString(36).slice(2)}${Math.random().toString(36).slice(2)}`).replace(/[^A-Za-z0-9_-]/g, '');
+        return {
+          best: {
+            ...s.best,
+            k
+          }
+        };
+      });
+      return state.best && state.best.k || k;
     },
     subscribe(fn) {
       listeners.add(fn);
@@ -119936,6 +120064,13 @@ const RHYTHM_DUNGEON_CSS = `
 .mhdg.inf .mhdg-band{background:#042f2e;border-color:#14b8a6}
 .mhdg.inf .mhdg-band b{color:#99f6e4}
 .mhdg-stamp{display:inline-block;margin-bottom:6px;padding:2px 12px;border:3px solid #f59e0b;border-radius:10px;color:#fde68a;font-size:20px;font-weight:900;transform:rotate(-6deg);background:rgba(66,32,6,.6)}
+.mhdg-rank{list-style:none;display:flex;flex-direction:column;gap:4px;padding-bottom:12px}
+.mhdg-rank li{display:flex;align-items:center;gap:8px;min-height:36px;padding:0 10px;border-radius:12px;border:1px solid rgba(255,255,255,.12);background:rgba(4,47,46,.6)}
+.mhdg-rank li.top{border-color:#fde047}
+.mhdg-rank .p{width:28px;font-size:13px;font-weight:900;font-style:italic;text-align:right;color:#99f6e4;flex-shrink:0}
+.mhdg-rank .nm{flex:1;min-width:0;font-size:13px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mhdg-rank b{font-size:16px;font-weight:900;font-style:italic;white-space:nowrap}
+.mhdg-rank small{width:84px;text-align:right;font-size:11px;font-weight:700;color:#cbd5e1;font-variant-numeric:tabular-nums;white-space:nowrap}
 .mhdg-sum{border:2px solid #fde047;border-radius:16px;background:rgba(66,32,6,.45);display:grid;grid-template-columns:repeat(3,minmax(0,1fr));text-align:center;padding:8px 4px}
 .mhdg-sum small{display:block;font-size:11px;font-weight:700;color:#fde68a}
 .mhdg-sum b{display:block;font-size:20px;font-weight:900;line-height:1.3;font-variant-numeric:tabular-nums;white-space:nowrap}
@@ -119980,8 +120115,12 @@ const RhythmDungeonScreen = ({
   onBack,
   onPlayFloor,
   bestRecords,
-  assistantId = 'mua'
+  assistantId = 'mua',
+  rank = null
 }) => {
+  const [rankPlace, setRankPlace] = React.useState(null);
+  const [rankList, setRankList] = React.useState(null);
+  const weekNow = rhythmDungeonWeekKey(Date.now());
   const st = useRhythmDungeonStore();
   const [course, setCourse] = React.useState(kind === 'endless' ? 'endless' : 'middle');
   React.useEffect(() => {
@@ -120092,8 +120231,68 @@ const RhythmDungeonScreen = ({
       last: null
     }));
   });
+  const lastKey = st.last ? `${st.last.course}:${st.last.cleared}:${st.last.score}` : '';
+  React.useEffect(() => {
+    let alive = true;
+    if (!rank || kind !== 'endless') return undefined;
+    const t = setTimeout(() => {
+      Promise.resolve(rank.place(weekNow)).then(p => {
+        if (alive) setRankPlace(Number.isFinite(p) ? p : null);
+      }).catch(() => {});
+    }, st.last ? 1500 : 0);
+    return () => {
+      alive = false;
+      clearTimeout(t);
+    };
+  }, [rank, kind, weekNow, lastKey]);
+  const openRank = async () => {
+    if (!rank) return;
+    setRankList('loading');
+    try {
+      const rows = await rank.list(weekNow);
+      setRankList(Array.isArray(rows) ? rows : []);
+    } catch (_) {
+      setRankList([]);
+    }
+  };
   const c = run ? rhythmDungeonCourse(run.course) : rhythmDungeonCourse(course);
   const css = React.createElement("style", null, RHYTHM_DUNGEON_CSS);
+  if (rankList !== null && !run) {
+    return React.createElement("div", {
+      "data-mh-screen": true,
+      "data-rhythm-dungeon": "ranking",
+      className: "mhdg inf"
+    }, css, React.createElement("div", {
+      className: "mhdg-hd"
+    }, React.createElement("button", {
+      type: "button",
+      className: "mhdg-back",
+      onClick: () => setRankList(null)
+    }, "← 無限回廊へ戻る"), React.createElement("span", {
+      className: "mhdg-ey"
+    }, "今週 ", weekNow.slice(5).replace('-', '/'), "〜")), React.createElement("div", {
+      className: "mhdg-body",
+      style: {
+        flexDirection: 'column',
+        overflowY: 'auto'
+      }
+    }, React.createElement("h1", {
+      className: "mhdg-h1"
+    }, "今週の深さ"), rankList === 'loading' ? React.createElement("p", {
+      className: "mhdg-note"
+    }, "読み込み中…") : rankList.length === 0 ? React.createElement("p", {
+      className: "mhdg-note"
+    }, "まだだれも潜っていません") : React.createElement("ol", {
+      className: "mhdg-rank"
+    }, rankList.map((r, i) => React.createElement("li", {
+      key: `${r.breederId}-${i}`,
+      className: i < 3 ? 'top' : ''
+    }, React.createElement("span", {
+      className: "p"
+    }, i + 1), React.createElement("span", {
+      className: "nm"
+    }, r.name), React.createElement("b", null, "B", r.depth), React.createElement("small", null, rhythmDungeonNum(r.score)))))));
+  }
   if (!run && st.last) {
     const last = st.last;
     const down = !!last.down;
@@ -120102,7 +120301,7 @@ const RhythmDungeonScreen = ({
     const band = last.conquered ? `${lc.label} 踏破！` : down ? `B${last.floor} で力尽きた…` : last.cleared > 0 ? `帰還！ B${last.cleared} まで到達` : '潜らずに帰還';
     const depthText = last.cleared > 0 ? `B${last.cleared}` : '—';
     const lb = st.best[last.course] || rhythmDungeonNormalizeBestRow(null);
-    const third = endless ? React.createElement("div", null, React.createElement("small", null, "今週の最深"), React.createElement("b", null, lb.weekDepth > 0 ? `B${lb.weekDepth}` : '—')) : React.createElement("div", null, React.createElement("small", null, "今日の残り"), React.createElement("b", null, rhythmDungeonLeft(st.daily, last.course), "回"));
+    const third = endless ? React.createElement("div", null, React.createElement("small", null, "今週の順位"), React.createElement("b", null, rankPlace ? `${rankPlace}位` : '—')) : React.createElement("div", null, React.createElement("small", null, "今日の残り"), React.createElement("b", null, rhythmDungeonLeft(st.daily, last.course), "回"));
     const note = last.newMarks && last.newMarks.length ? last.newMarks.includes('clear') ? `${lc.label}を初めて踏破しました` : `B${last.newMarks[last.newMarks.length - 1]} を初めて越えました` : '越えた階のビートPは全部もらえます';
     return React.createElement("div", {
       "data-mh-screen": true,
@@ -120190,7 +120389,7 @@ const RhythmDungeonScreen = ({
         right: 10,
         textAlign: 'right'
       }
-    }, "これまでの最深", React.createElement("b", null, b.depth > 0 ? `B${b.depth}` : '—')), React.createElement("div", {
+    }, "今週の順位", React.createElement("b", null, rankPlace ? `${rankPlace}位` : '—')), React.createElement("div", {
       className: "mhdg-door"
     }), React.createElement("div", {
       className: "mhdg-say"
@@ -120202,13 +120401,19 @@ const RhythmDungeonScreen = ({
       className: "mhdg-col"
     }, React.createElement("div", {
       className: "mhdg-rule"
-    }, React.createElement("span", null, React.createElement("b", null, "終わりなし"), "5階ごとにボス"), React.createElement("span", null, React.createElement("b", null, "難しくなる"), "HARD→MASTER"), React.createElement("span", null, React.createElement("b", null, "1日1回"), "4時に戻る")), React.createElement("div", {
+    }, React.createElement("span", null, React.createElement("b", null, "終わりなし"), "5階ごとにボス"), React.createElement("span", null, React.createElement("b", null, "難しくなる"), "HARD→MASTER"), React.createElement("span", null, React.createElement("b", null, "1日1回"), "4時に戻る")), React.createElement("p", {
+      className: "mhdg-note"
+    }, "これまでの最深 ", b.depth > 0 ? `B${b.depth}` : '—', "・週間順位は月曜4時に交代"), React.createElement("div", {
       className: "mhdg-foot",
       style: {
         paddingLeft: 0,
         paddingRight: 0
       }
-    }, React.createElement(PlateButton, {
+    }, rank && React.createElement(PlateButton, {
+      thin: true,
+      "data-rhythm-dungeon-ranking": true,
+      onClick: openRank
+    }, "ランキング"), React.createElement(PlateButton, {
       "data-rhythm-dungeon-start": true,
       disabled: !ready.endless || left <= 0 || busy,
       onClick: start
@@ -337873,6 +338078,34 @@ function MonsterHeroGame() {
   const [breederIcon, setBreederIcon] = useState(null);
   const [showIconPicker, setShowIconPicker] = useState(false);
   const [profileFrameId, setProfileFrameId] = useState(PROFILE_FRAME_NONE_ID);
+  useEffect(() => {
+    if (typeof RHYTHM_DUNGEON_STORE === 'undefined' || typeof sbPutRhythmDungeonWeekly !== 'function') return;
+    RHYTHM_DUNGEON_STORE.setSubmitter(async st => {
+      const row = st && st.best && st.best.endless;
+      const week = typeof rhythmDungeonWeekKey === 'function' ? rhythmDungeonWeekKey(Date.now()) : '';
+      if (!row || row.week !== week || !(row.weekDepth > 0)) return;
+      const breederId = await ensureBreederId();
+      if (!breederId) return;
+      const key = await RHYTHM_DUNGEON_STORE.ensureKey();
+      await sbPutRhythmDungeonWeekly({
+        breederId,
+        key,
+        week,
+        name: breederName,
+        icon: breederIcon,
+        profileFrame: typeof rankingProfileFrameValue === 'function' ? rankingProfileFrameValue(profileFrameId) : null,
+        depth: row.weekDepth,
+        score: row.weekScore
+      });
+    });
+  }, [breederName, breederIcon, profileFrameId]);
+  const rhythmDungeonRankApi = useMemo(() => typeof sbFetchRhythmDungeonWeekly === 'function' ? {
+    place: async week => {
+      const id = await ensureBreederId();
+      return id ? sbFetchRhythmDungeonWeeklyPlace(id, week) : null;
+    },
+    list: week => sbFetchRhythmDungeonWeekly(week)
+  } : null, []);
   const [showFramePicker, setShowFramePicker] = useState(false);
   const [iconQuery, setIconQuery] = useState('');
   const [iconChip, setIconChip] = useState('all');
@@ -365496,6 +365729,7 @@ function MonsterHeroGame() {
     }), (gameState === 'RHYTHM_DUNGEON' || gameState === 'RHYTHM_ENDLESS') && React.createElement(RhythmDungeonScreen, {
       kind: gameState === 'RHYTHM_ENDLESS' ? 'endless' : 'dungeon',
       bestRecords: rhythmBestRecords,
+      rank: rhythmDungeonRankApi,
       onBack: () => setGameState('RHYTHM_MODE_SELECT'),
       onPlayFloor: (song, difficulty, config) => {
         if (rhythmSettings.quietDuringPlay) RHYTHM_QUIET_MODE.enter();
