@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 28eb6cb300345768
+// source-sha256: 70ad5b610fed8cc5
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -9962,11 +9962,19 @@ const Audio_ = (() => {
       spf
     } : null;
   };
+  const androidDevice = () => {
+    try {
+      return typeof navigator !== 'undefined' && /Android/i.test(String(navigator.userAgent || ''));
+    } catch (e) {
+      return false;
+    }
+  };
   const RHYTHM_LOWMEM_LONG_SEC = 50,
     RHYTHM_LOWMEM_GB = 4;
   const lowMemoryDevice = () => {
     try {
       if (typeof window !== 'undefined' && window.__mhForceLowMemAudio === true) return true;
+      if (androidDevice()) return true;
       const gb = Number(typeof navigator !== 'undefined' && navigator.deviceMemory);
       return Number.isFinite(gb) && gb > 0 && gb <= RHYTHM_LOWMEM_GB;
     } catch (e) {

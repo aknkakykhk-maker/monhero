@@ -77,3 +77,33 @@
 
 - `raid-memory-compare.js` で見えた階段(49→169MB)は本物(同じ漏れ)。前の「戦いのあと絵 5MB」は、私の道具が描画のプロセスを1つだけ見ていた誤り(直した)
 - `performance.memory`(落ちた記録のメモリの数字)は、Chrome が段階に丸めて約20分に1回しか更新しない
+
+## 直したあとも Android だけで落ちる(2026-12-10 昼・r1210-027)
+
+### 1. ビートを続けても戻らない物は無い
+
+`node tools/run/repeat-memory-measure.js --flow beat --n 10 --secs 60 --lowmem-audio`(試聴を鳴らしてから60秒ずつ演奏・10曲・GC のあと)
+
+| | 始め HOME | 1曲目 | 5曲目 | 10曲目 | 最後の HOME |
+| --- | --- | --- | --- | --- | --- |
+| JS(v8) | 57 | 65 | 65 | 65 | 62 |
+| performance.memory | 95 | 110 | 105 | 106 | 103 |
+| 絵 / 描画の層 / PA | 19 / 5 / 71 | 234 / 12 / 79 | 234 / 13 / 74 | 234 / 13 / 76 | 19 / 5 / 75 |
+| 生きている AudioBuffer | 2本 14MB | 12本 15MB | 同じ | 同じ | 同じ |
+
+buf の 123→165 は前の調べの4(Playwright の通信の記録の控え)。
+→ 社長の端末の「24分で179MB」は、ごみ集め前の値(performance.memory はごみ込み・約20分に1回だけ更新)と読むのが合う。JS の漏れではない。
+
+### 2. #9440 の「弱い端末」の見分けが Android で効いていなかった見込み
+
+- Android の Chrome は、**メモリ 8GB 未満の端末では 32bit 版**が入る(64bit 版は Android 10 以上かつ 8GB 以上だけ)。
+  32bit 版はページ1つが使える番地が約4GB。長く遊ぶと飛び飛びになり、曲を丸ごと広げる数十MB のひと続きの置き場が取れずに落ちる
+  (全体のメモリが少ないままでも落ちる = 社長の「この程度でメモリ不足って違和感」と合う)。iPhone は 64bit
+- `navigator.deviceMemory` は2のべき乗へ丸めて出る。6GB の端末は **8**(4 以下ではない)→ #9440 の区切りに入らない
+- 直し: `14-audio.jsx` の `lowMemoryDevice` で、Android は deviceMemory に関係なく区切って鳴らす。検査 `tools/audio/long-song-chunk-check.js` に「Android・deviceMemory 8 でも区切る」を足した
+
+### 3. 落ちた記録で原因を絞る案(まだ作っていない)
+
+いまの記録には端末のメモリの量と 32bit/64bit が無い。`performance.memory.jsHeapSizeLimit`(32bit と 64bit で上限が大きく違う)と
+`navigator.deviceMemory` を記録に足し、知らせの端末の行に出せば、社長の画面写真だけで 32bit 版かどうか分かる(知らせの字が少し増える = 見た目の変更)。
+送る仕組み(Supabase の表)は、上が分かってからでよい。
