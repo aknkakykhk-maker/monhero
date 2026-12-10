@@ -1091,6 +1091,8 @@ const Audio_ = (() => {
   // (先に鳴らすと、まだノーツを置けていない間に曲だけ進んでMISSが積み上がる)。
   const startRhythmTrack = async (key,rhythmVolumePct=100,options=null) => {
     const autoStart=options?.autoStart!==false;
+    // 落ちたときの記録に、最後に鳴らした曲を残す(24-crash-watch.jsx・2026-12-10 r1210-027)
+    try { if (typeof CRASH_WATCH !== 'undefined' && CRASH_WATCH && typeof CRASH_WATCH.song === 'function') CRASH_WATCH.song(key); } catch (e) {}
     // 曲えらびの試聴だけ輪にする。演奏本体は1回で終わるのが正しいので既定は false のまま
     // (2026-09-07・ユーザー指示「曲選択時、曲が流れるが最後まで行くと
     //  そのまま終わって無音になる。ループするようにして」)。
