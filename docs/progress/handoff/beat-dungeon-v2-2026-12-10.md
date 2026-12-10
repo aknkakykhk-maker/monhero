@@ -20,7 +20,7 @@
 | 1 | 分かれ道(普通・呪い・休憩所・謎・番人の前室)・呪い5つ・強化4つ(ボス殺し・予知・呪い返し・完璧の加護) | PR #9590(ミハリ待ち・枝 `claude/beat-dungeon-v2-stage1`) |
 | 2 | 落とし物(持ち越し前提の形)・宝箱の部屋・祭壇・盾・不屈 | 枝 `claude/beat-dungeon-v2-stage2`(段1の上・段1のマージ後に PR) |
 | 3 | 持ち越しの装備(新しいキー2つ)・付け替えの画面・分解と鍛える・ランキング2つ(SQL は窓口へ) | 枝 `claude/beat-dungeon-v2-stage3`(段2の上)。SQL `docs/sql/rhythm-dungeon/RHYTHM_DUNGEON_WEEKLY_GEAR_APPLY.sql` は窓口へ送った |
-| 4 | 判定ごとにライフを足す入口(癒やし・なぞり・吸い取り・背水)・ボスの仕掛け・消える/揺れる/色なし | まだ |
+| 4 | 判定ごとにライフを足す入口(癒やし・なぞり・吸い取り・背水)・ボスの仕掛け・消える/揺れる(色なしは外した) | 枝 `claude/beat-dungeon-v2-stage4`(段3の上) |
 | 5 | ビートPの店・助手が一緒に叩く・助手の部屋・レーン入れ替え・片手だけ | まだ |
 
 ## 段1の作り(どこを見るか)
@@ -46,3 +46,9 @@
 - 画面: `RhythmDungeonGearScreen`(入口の「装備」)・無限回廊の入口の 装備で潜る / 素潜り・ランキングの 素潜り / 装備あり
 - 通信: `39-rhythm-dungeon-rank-api.jsx` の3つの関数に geared(装備ありは別の表と関数・無い環境では装備ありだけ止める)
 - 本体: 60-app.jsx の setSubmitter(`st.last.geared` を見る)と rhythmDungeonRankApi(geared を渡す)
+
+## 段4の作り
+- 計算: `rhythmDungeonPlayGain`・`rhythmDungeonPlayExtras`・`rhythmDungeonBossRoom`・`rhythmDungeonScrollTable`・`RHYTHM_DUNGEON_BOSS_FX`・`RHYTHM_DUNGEON_GUARD_HP`
+- 演奏(30-rhythm-play.jsx)はこの段で3か所: 速さの表の代わり(`dungeon.scroll`・譜面に表があれば譜面が勝つ)・回復の入口・仕掛けの絵 `RhythmDungeonPlayFx`(80 の中)
+- 色なしの呪いは外した(色の組の上書きが要る。作るなら別の段で)。番人の体力は演奏の中のゲージなし(越えた後に点数で判定)
+- 演奏の重さ: 足したのは CSS の動きの3枚だけ(コマごとの計算なし)。毎晩の nightly-perf で見る

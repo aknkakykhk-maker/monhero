@@ -1685,7 +1685,7 @@ const RhythmTapTest=({song,difficulty,settings:settingsIn,bestRecord,monsterEntr
   useEffect(()=>{RHYTHM_SKY_INPUT.active=skyChart;RHYTHM_SKY_REACH_ADAPT.reset();return()=>{RHYTHM_SKY_INPUT.active=false;RHYTHM_SKY_REACH_ADAPT.reset();};},[skyChart]);
   // 速さの表(試作・2026-10-10): 譜面に scrollChanges があるときだけ、ノーツの見た目の位置を表で変える(判定の時刻は変えない)。
   // アシスト・ミラーで作り変えた譜面にも効くよう、元の譜面から読む
-  const scrollChanges=rawChart?.scrollChanges||null,scrollGroups=rawChart?.scrollGroups||null;
+  /* ビートダンジョンの「速さが揺れる」「揺らぎのテンポ」は、譜面に速さの表が無いときだけ使う */const scrollChanges=rawChart?.scrollChanges||(dungeon&&Array.isArray(dungeon.scroll)?dungeon.scroll:null),scrollGroups=rawChart?.scrollGroups||null;
   // 駆け込み('RUSH')は道の長さ(ノーツ速度で決まる)で速さを決めるので、ノーツ速度も渡す
   // 組(scrollGroups)のある譜面は、ノーツごとに従う表を持つ(note.scrollGroup)
   useEffect(()=>{rhythmScrollSet(scrollChanges,rhythmTravelMsForSpeed(settings.noteSpeed),scrollGroups);return()=>rhythmScrollSet(null);},[scrollChanges,scrollGroups,settings.noteSpeed]);
@@ -2642,6 +2642,8 @@ const lifeBefore=run.life;
 run.life=(tutorial||calibrating)?RHYTHM_LIFE_MAX:rhythmLifeAfterWithMonsterAbilities(run.life,judgment,run.abilities,songTimeMs);
 /* ビートダンジョン: 減りに倍率を掛ける(最大ライフ+200・点数×2)。増えるときは掛けない */
 if(!tutorial&&!calibrating&&dungeonRef.current&&typeof rhythmDungeonScaleLife==='function')run.life=rhythmDungeonScaleLife(lifeBefore,run.life,dungeonRef.current.damageScale,dungeonRef.current.noHeal===true);
+/* 違う遊び(段4): 癒やしの MARVELOUS・吸い取り・なぞり回復・ボスの吸い取り。回復なしの階は戻さない */
+if(!tutorial&&!calibrating&&dungeonRef.current&&typeof rhythmDungeonPlayGain==='function'){const dg=dungeonRef.current;const g=rhythmDungeonPlayGain(dg,run,judgment,rhythmNoteIsNodeBand(note)&&judgment!=='MISS'&&!(Array.isArray(note._rhythmNodeGrades)&&note._rhythmNodeGrades.includes('MISS')));if(g>0&&dg.noHeal!==true)run.life=Math.min(RHYTHM_LIFE_MAX,run.life+g);else if(g<0)run.life=Math.max(0,run.life+g);}
 let revived=false,abilityFlash=null;
 // 根性ストックを持ったままライフが0になったら、その場で自動的にライフ50へ復活する(§4.4)
 const stockRevive=rhythmConsumeKonjoStock(run.abilities,run.life);
@@ -4150,7 +4152,7 @@ current.missingHeld?.delete(inputKey);current.activeTouchInputs.delete(inputKey)
     隠すのはレーンの台形の中だけ(laneCoverStyle の clip-path)。左右の空きにあるコンボ数・マスモン・背景は隠さない。
     ノーツ(z-5)より前、判定ライン(z-6)より前(上端から伸びるので判定ラインとは重ならない)、HUD(z-30)より後ろ。
     ★隠すだけで、ノーツが流れる速さ・判定のタイミングは変わらない */}
-{laneCoverStyle&&<div data-rhythm-lane-cover aria-hidden="true" style={laneCoverStyle}/>}{lineAdjust&&lineAdjust.phase==='set'&&<RhythmLineAdjustBands tick={skyLineTick}/>}{calibrating&&<div ref={calibrationBannerRef} data-rhythm-calibration-banner className="pointer-events-none absolute z-20 rounded-2xl border border-amber-300/60 bg-slate-950/92 text-center shadow-[0_0_18px_rgba(251,191,36,.18)]" style={isLandscape
+{laneCoverStyle&&<div data-rhythm-lane-cover aria-hidden="true" style={laneCoverStyle}/>}{dungeon&&Array.isArray(dungeon.fx)&&dungeon.fx.length>0&&typeof RhythmDungeonPlayFx==='function'&&<RhythmDungeonPlayFx fx={dungeon.fx} line={RHYTHM_JUDGMENT_LINE_Y.ratio}/>}{lineAdjust&&lineAdjust.phase==='set'&&<RhythmLineAdjustBands tick={skyLineTick}/>}{calibrating&&<div ref={calibrationBannerRef} data-rhythm-calibration-banner className="pointer-events-none absolute z-20 rounded-2xl border border-amber-300/60 bg-slate-950/92 text-center shadow-[0_0_18px_rgba(251,191,36,.18)]" style={isLandscape
       // 横持ち: HUDの左(スコア)と右(ライフ・ポーズ)にはさまれた上の空きへ。
       //   器を自前で回しているのでCSSの landscape: は効かない(@media が成立しない)。向きはJSで見る。
       //   ★真ん中に置かない。ライフ表示は設定で最大200%まで伸びて左へせり出すので、
