@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: 8713fdf4e9f4bb21
+// generated-sha256: 96b74ef4cd501eb3
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -69306,7 +69306,7 @@ function RhythmMultiScreenBody({ profile, songs, difficultiesOf, difficultyList,
             artCorner={ms.multi && beatAssistants.length > 0 && ms.assistant && ms.showArt ? (
               <span data-rhythm-beat-art-corner className="absolute left-1.5 top-1.5 z-20 flex flex-col items-start gap-0.5">
                 <small className="rounded-full bg-pink-500/90 px-1.5 text-[9px] font-black leading-[14px] text-white shadow">🎤 練習中</small>
-                <RhythmBeatVisitorFaces where="art" assistants={beatAssistants} max={3} size={32} className="flex-col gap-1" onPick={setBeatPick} onMore={() => setBeatListOpen(true)} />
+                <RhythmBeatVisitorFaces where="art" assistants={beatAssistants} max={3} size={32} className="flex-col gap-1 max-[359px]:flex-row" onPick={setBeatPick} onMore={() => setBeatListOpen(true)} />
               </span>
             ) : null} />
           <div className="shrink-0 space-y-2 p-3 landscape:flex landscape:min-h-0 landscape:flex-1 landscape:shrink landscape:flex-col landscape:justify-center landscape:space-y-2.5 landscape:overflow-y-auto landscape:py-2">
@@ -69325,21 +69325,21 @@ function RhythmMultiScreenBody({ profile, songs, difficultiesOf, difficultyList,
             <div className={`grid gap-2 ${ms.multi ? 'grid-cols-2' : 'grid-cols-1'}`}>
               {/* ソロ: いつもの曲えらびへ */}
               <button data-rhythm-mode-solo type="button" onClick={ms.onSolo}
-                className="mhms-card mhms-in flex min-h-[80px] min-w-0 flex-col items-start justify-center gap-1 bg-gradient-to-br from-yellow-200 via-amber-300 to-orange-400 px-3 text-left text-slate-950 active:scale-[.97] landscape:min-h-[76px] landscape:flex-row landscape:items-center landscape:gap-2" style={{ animationDelay: '.05s' }}>
+                className="mhms-card mhms-in flex min-h-[58px] min-w-0 flex-col items-start justify-center gap-1 bg-gradient-to-br from-yellow-200 via-amber-300 to-orange-400 px-3 text-left text-slate-950 active:scale-[.97] landscape:min-h-[76px] landscape:flex-row landscape:items-center landscape:gap-2" style={{ animationDelay: '.05s' }}>
                 <span aria-hidden="true" className="mhms-mark">SOLO LIVE</span>
-                <span aria-hidden="true" className="mhms-ico relative text-3xl leading-none">🎵</span>
+                <span aria-hidden="true" className="mhms-ico relative text-3xl leading-none portrait:text-2xl">🎵</span>
                 <span className="relative min-w-0"><b className="block text-[18px] font-black italic leading-tight">ソロライブ</b><small className="block text-[10px] font-black leading-tight text-slate-800/80">ひとりで好きな曲を演奏</small></span>
               </button>
               {/* マルチ: フリーマッチ(だれとでも)。ベテランは無くした(2026-10-03・ユーザー指示) */}
               {ms.multi && <button data-rhythm-multi-free type="button" onClick={() => { setMessage(''); setFreeList(false); setFreeOpen(true); }}
-                className="mhms-card free mhms-in flex min-h-[80px] min-w-0 flex-col items-start justify-center gap-1 max-[359px]:gap-0.5 bg-gradient-to-br from-pink-300 via-fuchsia-400 to-violet-500 px-3 text-left text-slate-950 active:scale-[.97] landscape:min-h-[76px] landscape:flex-row landscape:items-center landscape:gap-2" style={{ animationDelay: '.12s' }}>
+                className="mhms-card free mhms-in flex min-h-[58px] min-w-0 flex-col items-start justify-center gap-1 max-[359px]:gap-0.5 bg-gradient-to-br from-pink-300 via-fuchsia-400 to-violet-500 px-3 text-left text-slate-950 active:scale-[.97] landscape:min-h-[76px] landscape:flex-row landscape:items-center landscape:gap-2" style={{ animationDelay: '.12s' }}>
                 <span aria-hidden="true" className="mhms-mark">FREE MATCH</span>
                 {/* いまモンヒロビートにいるフレンド(プレイヤー)の顔。右上の角。立ち絵を出していないときは、練習中の助手もここへ */}
                 {/* 縦は右上の角。横向き(🔄横も)は中身が横並びで題に重なるので、説明の下の行へ(下の span の中) */}
                 <RhythmBeatVisitorFaces where="free" assistants={ms.assistant && ms.showArt ? [] : beatAssistants} friends={beatFriends} max={2} size={20} names
                   className="absolute right-1 top-0.5 z-10 items-start landscape:hidden" onPick={setBeatPick} onMore={() => setBeatListOpen(true)} resolveIconUrl={resolveIconUrl} />
                 {/* 320幅では3行(題・説明・待ち人数)が札の下の端で切れていた。細い端末だけ絵文字を小さくし、間を詰める(2026-10-26 カゲあつ) */}
-                <span aria-hidden="true" className="mhms-ico relative text-3xl leading-none max-[359px]:text-2xl">🎮</span>
+                <span aria-hidden="true" className="mhms-ico relative text-3xl leading-none portrait:text-2xl">🎮</span>
                 <span className="relative min-w-0"><b className="block text-[18px] font-black italic leading-tight">フリーマッチ</b><small className="block text-[10px] font-black leading-tight text-slate-900/80">だれとでも最大{RHYTHM_MULTI_ROOM_MAX}人で協力</small><RhythmMultiLobbyCount />
                   <RhythmBeatVisitorFaces where="free-row" assistants={ms.assistant && ms.showArt ? [] : beatAssistants} friends={beatFriends} max={3} size={22} names
                     className="relative z-10 mt-0.5 hidden items-start landscape:flex" onPick={setBeatPick} onMore={() => setBeatListOpen(true)} resolveIconUrl={resolveIconUrl} /></span>
@@ -69348,16 +69348,16 @@ function RhythmMultiScreenBody({ profile, songs, difficultiesOf, difficultyList,
               {ms.multi && ms.onDungeon && typeof RhythmDungeonModeTiles === 'function' && <RhythmDungeonModeTiles onDungeon={ms.onDungeon} onEndless={ms.onEndless} />}
               {/* プライベートルーム: 友だちと遊ぶ。作成と、コードを入れての入室は、押すと開くシートへ(2026-10-07・「ダサいので一新して」) */}
               {ms.multi && <button data-rhythm-mode-private data-rhythm-mode-private-open type="button" onClick={() => { setMessage(''); setPrivateOpen(true); }}
-                className="mhms-card private mhms-in flex min-h-[80px] min-w-0 flex-col items-start justify-center gap-1 bg-gradient-to-br from-sky-200 via-sky-400 to-blue-500 px-3 text-left text-slate-950 active:scale-[.97] landscape:min-h-[76px] landscape:flex-row landscape:items-center landscape:gap-2" style={{ animationDelay: '.2s' }}>
+                className="mhms-card private mhms-in flex min-h-[58px] min-w-0 flex-col items-start justify-center gap-1 bg-gradient-to-br from-sky-200 via-sky-400 to-blue-500 px-3 text-left text-slate-950 active:scale-[.97] landscape:min-h-[76px] landscape:flex-row landscape:items-center landscape:gap-2" style={{ animationDelay: '.2s' }}>
                 <span aria-hidden="true" className="mhms-mark">PRIVATE</span>
-                <span aria-hidden="true" className="mhms-ico relative text-3xl leading-none">🔑</span>
+                <span aria-hidden="true" className="mhms-ico relative text-3xl leading-none portrait:text-2xl">🔑</span>
                 <span className="relative min-w-0"><b className="block text-[18px] font-black italic leading-tight">プライベート</b><small className="block text-[10px] font-black leading-tight text-slate-900/80">合言葉でフレンドと遊ぶ</small></span>
               </button>}
               {/* ランキング: 全国ランキングとマスモンランキング */}
               {ms.multi && <button data-rhythm-mode-ranking type="button" onClick={() => openRankHub('national')}
-                className="mhms-card rank mhms-in flex min-h-[80px] min-w-0 flex-col items-start justify-center gap-1 bg-gradient-to-br from-lime-200 via-emerald-300 to-teal-500 px-3 text-left text-slate-950 active:scale-[.97] landscape:min-h-[76px] landscape:flex-row landscape:items-center landscape:gap-2" style={{ animationDelay: '.24s' }}>
+                className="mhms-card rank mhms-in flex min-h-[58px] min-w-0 flex-col items-start justify-center gap-1 bg-gradient-to-br from-lime-200 via-emerald-300 to-teal-500 px-3 text-left text-slate-950 active:scale-[.97] landscape:min-h-[76px] landscape:flex-row landscape:items-center landscape:gap-2" style={{ animationDelay: '.24s' }}>
                 <span aria-hidden="true" className="mhms-mark">RANKING</span>
-                <span aria-hidden="true" className="mhms-ico relative text-3xl leading-none">🏆</span>
+                <span aria-hidden="true" className="mhms-ico relative text-3xl leading-none portrait:text-2xl">🏆</span>
                 <span className="relative min-w-0"><b className="block text-[18px] font-black italic leading-tight">ランキング</b><small className="block text-[10px] font-black leading-tight text-slate-900/80">全国とマスモンの順位</small></span>
               </button>}
             </div>
@@ -71267,19 +71267,20 @@ const RhythmDungeonModeTiles = ({ onDungeon, onEndless }) => {
   const week = rhythmDungeonWeekKey(Date.now());
   const left = RHYTHM_DUNGEON_TIER_IDS.reduce((n, id) => n + rhythmDungeonLeft(st.daily, id), 0);
   const e = st.best.endless; const depth = e && e.week === week ? e.weekDepth : 0;
-  const tile = 'mhms-card mhms-in flex min-h-[64px] min-w-0 flex-col items-start justify-center gap-0.5 px-3 text-left text-white active:scale-[.97]';
+  // 縦画面は細い帯(約40px・台帳 r1211-008)。横画面は今のまま
+  const tile = 'mhms-card mhms-in flex min-h-[64px] min-w-0 flex-col items-start justify-center gap-0.5 px-3 text-left text-white active:scale-[.97] portrait:min-h-[36px] portrait:flex-row portrait:items-center portrait:gap-1.5 portrait:py-0.5';
   return (<>
     <button data-rhythm-mode-dungeon type="button" onClick={onDungeon} className={tile}
       style={{ background: 'linear-gradient(135deg,#4c1d95,#312e81 55%,#1e1b4b)', boxShadow: 'inset 0 0 0 2px #a78bfa,inset 0 1px 0 rgba(255,255,255,.35)' }}>
       <span aria-hidden="true" className="mhms-mark" style={{ color: 'rgba(196,181,253,.2)' }}>DUNGEON</span>
-      <b className="relative block whitespace-nowrap text-[18px] font-black italic leading-tight text-amber-200">ダンジョン</b>
-      <small className="relative block whitespace-nowrap text-[10px] font-black leading-tight text-violet-200">今日あと {left}回</small>
+      <b className="relative block whitespace-nowrap text-[18px] font-black italic leading-tight text-amber-200 portrait:text-[15px]">ダンジョン</b>
+      <small className="relative block whitespace-nowrap text-[10px] font-black leading-tight text-violet-200 portrait:text-[9px]">今日あと {left}回</small>
     </button>
     <button data-rhythm-mode-endless type="button" onClick={onEndless} className={tile}
       style={{ background: 'linear-gradient(135deg,#134e4a,#0f3d3e 55%,#042f2e)', boxShadow: 'inset 0 0 0 2px #2dd4bf,inset 0 1px 0 rgba(255,255,255,.3)' }}>
       <span aria-hidden="true" className="mhms-mark" style={{ color: 'rgba(94,234,212,.18)' }}>ENDLESS</span>
-      <b className="relative block whitespace-nowrap text-[18px] font-black italic leading-tight text-teal-200">無限回廊</b>
-      <small className="relative block whitespace-nowrap text-[10px] font-black leading-tight text-teal-100">{depth > 0 ? `今週の最深 B${depth}` : 'どこまでも潜る'}</small>
+      <b className="relative block whitespace-nowrap text-[18px] font-black italic leading-tight text-teal-200 portrait:text-[15px]">無限回廊</b>
+      <small className="relative block whitespace-nowrap text-[10px] font-black leading-tight text-teal-100 portrait:text-[9px]">{depth > 0 ? `今週の最深 B${depth}` : 'どこまでも潜る'}</small>
     </button>
   </>);
 };
@@ -73538,6 +73539,30 @@ const RaidJackScreen = ({ ev = RAID_EVENT_JACK, ways = null, initialTier = 0, on
   const [state, setState] = useState(() => raidJackDefaultState());
   const [totals, setTotalsState] = useState(() => raidJackCachedTotals(eventId));   // undefined=読み込み中 / null=準備中 / object(前回取れた値から描き始める)
   const setTotals = (t) => { raidJackRememberTotals(eventId, t); setTotalsState((prev) => (t || prev === undefined ? t : prev)); };
+  // 開いたときは「いま」の段階を選んでおく(2026-12-10 社長「レイドの初期位置を現在のボスにして。毎回ずらすのめんどい」)。
+  //   レイドバトルは共有の合計が読めたら、まだ倒されていない最初の段階(全部倒したあとは最後)。グランドスラムは自分が開いているいちばん先の段階。
+  //   利用者が段階を選んだら、その回はそれに従う。挑戦から戻ったとき(initialTier が 1 以上)は、挑んでいた段階のまま
+  //   (戻った段階が、戦っているあいだに倒されていたら「いま」へ)
+  const touchedSel = React.useRef({ a: false, b: false });
+  const returnTierA = Number(initialTier) > 0 ? Math.min(Math.floor(Number(initialTier)), ev.aTiers.length - 1) : -1;
+  const tierListRef = React.useRef(null);
+  const autoSelRef = React.useRef(false);
+  useEffect(() => {
+    if (unlimited || touchedSel.current.a || !totals) return;
+    const now = raidJackNowTierIndex(ev, totals);
+    if (now === null) return;
+    const returnAlive = returnTierA >= 0 && ((totals.a && totals.a[returnTierA + 1] ? totals.a[returnTierA + 1].total : 0) < ev.aTiers[returnTierA].hp);
+    const n = returnAlive ? returnTierA : now;
+    autoSelRef.current = true;
+    setSel((prev) => (prev.a === n ? prev : { ...prev, a: n }));
+  }, [totals, unlimited]);
+  useEffect(() => {
+    if (unlimited || touchedSel.current.b) return;
+    const n = Math.min(raidJackUnlockedCount('b', state.b.defeated) - 1, ev.tiers('b').length - 1);
+    if (!(n >= 0)) return;
+    autoSelRef.current = true;
+    setSel((prev) => (prev.b === n ? prev : { ...prev, b: n }));
+  }, [state.b.defeated, unlimited]);
   const [rows, setRows] = useState(undefined);           // 選択中のランキング(A=その段階の貢献 / B=累計)
   const [self, setSelf] = useState(null);
   const [myId, setMyId] = useState(null);
@@ -73615,6 +73640,15 @@ const RaidJackScreen = ({ ev = RAID_EVENT_JACK, ways = null, initialTier = 0, on
     : (i) => i < raidJackUnlockedCount('b', state.b.defeated);
   const current = Math.min(sel[tab], tiers.length - 1);
   const tier = tiers[current];
+  // 自分で選んだのでなければ、選んだ段階が一覧の外にあるとき見える所まで送る
+  React.useLayoutEffect(() => {
+    if (!autoSelRef.current || touchedSel.current[tab]) return;
+    const btn = tierListRef.current && tierListRef.current.querySelectorAll('[data-raid-jack-tier]')[current];
+    const box = btn && btn.closest('.overflow-y-auto');
+    if (!btn || !box) return;
+    const r = btn.getBoundingClientRect(), b = box.getBoundingClientRect();
+    if (r.top < b.top || r.bottom > b.bottom) box.scrollTop += (r.top - b.top) - (b.height - r.height) / 2;
+  }, [current, tab]);
   const isOpenTier = unlocked(current);
   const bossDownNow = tab === 'a' && !!totals && aDefeated(tiers.length - 1);
   const showAll = bossDownNow && aAll;
@@ -73694,7 +73728,7 @@ const RaidJackScreen = ({ ev = RAID_EVENT_JACK, ways = null, initialTier = 0, on
       {message && <div className="mb-2 shrink-0 text-center text-[11px] font-black text-amber-200" role="status">{message}</div>}
       {totals === null && <div className="mb-2 shrink-0 rounded-xl border border-amber-400/40 bg-amber-950/30 p-2 text-center text-[10px] text-amber-100">サーバーを準備中です。みんなの記録は少し待ってから見られます(戦った記録はあとで自動で送られます)</div>}
 
-      <div className={`${SCREEN_LIST_CLASS} [@media(orientation:landscape)_and_(max-height:520px)]:flex-none [@media(orientation:landscape)_and_(max-height:520px)]:overflow-visible ${compact ? 'space-y-1.5' : 'space-y-2'}`}>
+      <div ref={tierListRef} className={`${SCREEN_LIST_CLASS} [@media(orientation:landscape)_and_(max-height:520px)]:flex-none [@media(orientation:landscape)_and_(max-height:520px)]:overflow-visible ${compact ? 'space-y-1.5' : 'space-y-2'}`}>
         {/* 初めて読み込むあいだは、段階もライフも分からないので一覧を出さない(出すと男爵・満タンから本当の姿へ切り替わって見える) */}
         {tab === 'a' && totals === undefined && <div data-raid-jack-loading className="py-6 text-center text-[11px] text-slate-300">読み込み中…</div>}
         {!(tab === 'a' && totals === undefined) && tiers.map((t, i) => {
@@ -73708,7 +73742,7 @@ const RaidJackScreen = ({ ev = RAID_EVENT_JACK, ways = null, initialTier = 0, on
           const isPumpkin = tab === 'a' && i === tiers.length - 1 && done;
           const on = i === current;
           return (
-            <button type="button" key={t.id} data-raid-jack-tier={t.id} onClick={() => setSel((prev) => ({ ...prev, [tab]: i }))}
+            <button type="button" key={t.id} data-raid-jack-tier={t.id} onClick={() => { touchedSel.current[tab] = true; setSel((prev) => ({ ...prev, [tab]: i })); }}
               className={`flex w-full items-center rounded-2xl text-left active:translate-y-[1px] ${compact ? 'gap-2 px-2 py-1' : 'gap-3 p-2'} ${quiet ? 'min-h-[44px] py-0.5' : ''} ${on ? 'border-2 border-[#fde047] bg-orange-950/40' : 'border border-white/10 bg-slate-900/60'}`}>
               {/* 段階ごとに見た目が変わる(オーラの炎・絵の光の色)。未解放は黒いシルエットのまま */}
               <span data-jack-aura={ev.aura && isOpen && !isPumpkin ? i + 1 : undefined} data-raid-pumpkin={isPumpkin ? 'true' : undefined} className={`relative block shrink-0 ${on ? (compact ? 'h-14 w-16' : 'h-[72px] w-20') : quiet ? (compact ? 'h-8 w-12' : 'h-10 w-16') : compact ? 'h-11 w-12' : 'h-14 w-16'}`}>
