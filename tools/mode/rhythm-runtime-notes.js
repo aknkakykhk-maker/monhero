@@ -136,6 +136,8 @@ const runtimeRow=note=>{
   if(note.type==='SLIDE'){
     // 4つ目は曲線の番号(1=in・2=out・3=inout)。直線の点は今までどおり3つだけ書く
     const points=note.slidePoints.map(p=>{const ease=SLIDE_EASE_CODES.indexOf(p.ease);return `[${Math.round(Number(p.timeMs))},${p.lane},${p.subLaneWidth}${ease>0?`,${ease}`:''}]`;}).join(',');
+    // CHAIN SLIDE(r1209-017): 節の時刻(nodeMs)を5つ目に書く(書き戻しで節が落ちて普通のスライドに戻らないように・2026-12-10)
+    if(Array.isArray(note.nodeMs)&&note.nodeMs.length)return `s(${time},${Math.round(noteEndMs(note))},[${points}],${note.endFlick===true?1:0},${JSON.stringify([...note.nodeMs].map(t=>Math.round(Number(t))))})`;
     return `s(${time},${Math.round(noteEndMs(note))},[${points}]${note.endFlick===true?',1':''})`;
   }
   if(note.type==='HOLD'){

@@ -211,7 +211,10 @@ const runtimeRow=note=>{
   if(note.type==='SLIDE'){
     // 4つ目は曲線の番号(1=in・2=out・3=inout。Rev.3)。直線の点は今までどおり3つだけ書く
     const points=note.slidePoints.map(p=>{const ease=SLIDE_EASE_CODES.indexOf(p.ease);return `[${gridTimeMs(p.grid)},${p.lane},${p.subLaneWidth}${ease>0?`,${ease}`:''}]`;}).join(',');
-    return `s(${timeMs},${gridTimeMs(note.grid+note.durationGrids)},[${points}]${endFlick})`;
+    const endMs=gridTimeMs(note.grid+note.durationGrids);
+    // CHAIN SLIDE(Rev.47・rhythm-chart-chain-slide.js / 参考の型の chain_*): 5つ目に節の時刻。置き方はゲームの rhythmChainSlideNodeTimes と同じ
+    if(note.chainSlide===true)return `s(${timeMs},${endMs},[${points}],${note.endFlick===true?1:0},${JSON.stringify(chainNodeTimes(chainSongId,timeMs,endMs,chainRuntimeSource))})`;
+    return `s(${timeMs},${endMs},[${points}]${endFlick})`;
   }
   if(note.type==='HOLD'){
     const taper=Array.isArray(note.holdPoints)&&note.holdPoints.length>=2
@@ -239,6 +242,9 @@ const assertRow=(row,note)=>{
 };
 
 let runtimeSource=fs.readFileSync(RUNTIME,'utf8');
+// CHAIN SLIDE の節の時刻を出すときの曲(拍の表 RHYTHM_SONG_BEATS の行)。公開中の曲の表に無ければ trackId のまま
+const {chainNodeTimes}=require('./rhythm-chain-slide-nodes.js'),chainRuntimeSource=runtimeSource;
+const chainSongId=(Object.entries(require('./rhythm-runtime-notes.js').RELEASED_TRACKS||{}).find(([,track])=>track===trackId)||[trackId])[0];
 // V1・V2のマーカーの中身を覚えておき、書き込む前に「巻き添えで変えていないか」を確かめる
 // いま書き込むマーカー以外の**すべての譜面マーカー**を控える。
 // 名前を並べて持つ方式だと、曲を足したときにここへ書き足し忘れて、

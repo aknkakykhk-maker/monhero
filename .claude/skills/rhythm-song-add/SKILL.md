@@ -53,6 +53,8 @@ description: Add a new song to モンヒロビート (the rhythm-game mode of �
 - **新曲は手の流れを狙う配置を使う**(2026-10-21 社長「新しい譜面から流れを狙う」)。曲の一覧に `flowPlacement:true` を書いてから譜面を作る
   (なで・階段・往復・左右交互を狙い、同じ側の大きな跳びを減らす)。既存の曲には書かない(書くと作り直したときに譜面が変わる)。
   本文は `docs/rules/CHART_ENGINE.md`「手の流れを狙う配置」
+- **新曲は CHAIN SLIDE を聞かせ所に置く**(2026-12-10・Rev.47・社長「チェインスライド作ってから譜面生成ツールは一緒にアプデしたの？」)。
+  曲の一覧に `chainSlide:true` を書いてから譜面を作る(手順は「6-1. CHAIN SLIDE」)。既存の曲には書かない(書くと作り直したときに譜面が変わる)
 - **今後の新曲は基本 HELL あり**(2026-10-18 社長「今後の新曲は基本ヘルありで」)。地上の5難易度と一緒に HELL も作って公開する。
   手順は「6-2. HELL」。依頼で「HELL なし」と言われたときだけ外す。HELL の Lv. も難易度を聞くときに一緒に並べる
 - **モンスターノーツは、どの難易度にも4個ちょうど**(TAP の枠1〜4を1個ずつ。2026-10-11 社長「どの曲も基本4個入るルールだよ」)。
@@ -354,6 +356,25 @@ node tools/mode/rhythm-chart-review.js --track <track_id> --picture docs/progres
 
 > ⚠️ `RHYTHM_SONGS[].bgmTrackId` を書き忘れる・綴りを違えると「曲えらびには並ぶのに無音で始まる」。
 > `node tools/mode/rhythm-bgm-track-id-check.js` が `BGM_TRACKS` との突き合わせと音源ファイルの有無を見張る(2026-12-03 から。`--area mode` にも入る)。
+
+### 6-1. CHAIN SLIDE(新曲は基本あり・2026-12-10・Rev.47)
+
+CHAIN SLIDE の決めごと(台帳 r1209-017 とその追記)どおりの帯を、**譜面を作る段で**曲の聞かせ所に置く。
+できた譜面の短いなぞる帯を置き換える古い道具(`rhythm-chain-slide-add.js`)は、公開中の曲へ社長の指示で足すときだけ使う。
+
+1. 曲の一覧(`tools/mode/authoring/rhythm-song-registry.json`)のその曲に `"chainSlide":true` を書く
+   (難易度をしぼるときは `["EXPERT","MASTER","HELL"]` のように並べる)。そのあと上の `rhythm-chart-v3-pipeline.js --release` と 6-2 の HELL を回せば入る
+2. どこに置くかは書く前に見られる: `node tools/mode/rhythm-chart-chain-slide.js --track <track_id>`(譜面の無い所へ置いたときの見込み。
+   生成の表示の `CHAIN SLIDE: ◯本(◯秒 chorus_head …)` が本当の置き場所)
+3. 置く所: サビの頭(chorus_head)・16分で詰まった言葉の並び(word_run・節が1つ1つに乗る)・盛り上がりの強い一発(climax)。
+   形: 地上・0.3〜0.5秒・普通のスライドより急(CHAIN SLIDE の上限の9割まで)・3本に1本は少し曲げる。帯の中の音は節が受け持つ
+4. 量: EASY・NORMAL は0本・HARD は1本まで(いちばん盛り上がるサビの頭だけ)・EXPERT 1.2本/分(5本まで)・MASTER 2本/分(8本まで)・HELL 2.5本/分(10本まで)。
+   参考の型(`refShapes`)の CHAIN SLIDE も同じ上限に数える
+5. 節(白い板)の時刻はゲームと同じ置き方で書き出しのときに付く(`rhythm-chain-slide-nodes.js`)。HELL では空へ上げない(地上のまま)。
+   手で `nodeMs` を書かない
+6. 検査: `node tools/mode/rhythm-chart-chain-slide-check.js`(道具の決まり)と `node tools/mode/rhythm-node-band-check.js`(公開する譜面の CHAIN SLIDE が
+   地上・0.25〜1秒・上限まで・節が16分の置き方)。どちらも `--area newsong` に入っている
+7. 難易度を聞くとき(7.)に、難易度ごとの CHAIN SLIDE の本数も並べる。更新履歴には「CHAIN SLIDE が入った」ことを曲の告知に含めてよい(道具の話は書かない)
 
 ### 6-2. HELL(新曲は基本あり・2026-10-18)
 
