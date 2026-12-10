@@ -55,6 +55,9 @@ let FLOW_ON=process.argv.includes('--flow')&&!process.argv.includes('--no-flow')
 let ENERGY_SPREAD_ON=process.argv.includes('--energy-spread')&&!process.argv.includes('--no-energy-spread')?(arg('--energy-spread')==='strong'?'strong':true):false;
 // 参考の型(2026-12-10・Rev.46・rhythm-chart-ref-shapes.js)。既定は切。曲の一覧に refShapes(true か型の id の並び)を書いた曲か、--ref-shapes を付けたときだけ効く
 let REF_SHAPES_ON=process.argv.includes('--ref-shapes')&&!process.argv.includes('--no-ref-shapes')?true:false;
+// CHAIN SLIDE を聞かせ所に置く(2026-12-10・Rev.47・rhythm-chart-chain-slide.js)。既定は切。曲の一覧に chainSlide(true か難易度の並び)を書いた曲か、
+//   --chain-slide を付けたときだけ効く(--no-chain-slide で切る)。書いていない曲は今までと1音も変わらない
+let CHAIN_SLIDE_ON=process.argv.includes('--chain-slide')&&!process.argv.includes('--no-chain-slide')?true:false;
 const write=process.argv.includes('--write');
 const only=arg('--difficulty');
 const explain=arg('--explain');
@@ -535,6 +538,7 @@ let registryEntry=null;
     registryEntry=entry||null;
     if(entry&&entry.flowPlacement===true&&!process.argv.includes('--no-flow'))FLOW_ON=true;
     if(entry&&(entry.refShapes===true||Array.isArray(entry.refShapes))&&!process.argv.includes('--no-ref-shapes')&&!REF_SHAPES_ON)REF_SHAPES_ON=entry.refShapes;
+    if(entry&&entry.chainSlide&&!process.argv.includes('--no-chain-slide')&&!CHAIN_SLIDE_ON)CHAIN_SLIDE_ON=require('./rhythm-chart-chain-slide.js').chainSlideOption(entry.chainSlide);
     if(entry&&(entry.energySpread===true||entry.energySpread==='strong')&&!process.argv.includes('--no-energy-spread')&&!ENERGY_SPREAD_ON)ENERGY_SPREAD_ON=entry.energySpread;
   }
 }
@@ -4275,6 +4279,17 @@ if(REF_SHAPES_ON){
     r.notes=res.notes;
     const count=new Map();for(const p of res.placed)count.set(p.id,(count.get(p.id)||0)+1);
     (r.notice||(r.notice=[])).push(`参考の型: ${res.placed.length}か所(`+[...count].map(([id,n])=>`${id} ${n}`).join('・')+')');
+  }
+}
+// CHAIN SLIDE を聞かせ所に置く(2026-12-10・Rev.47・社長「チェインスライド作ってから譜面生成ツールは一緒にアプデしたの？」)。chainSlide を書いた曲の HARD〜HELL だけ。
+//   サビの頭・16分で詰まった言葉の並び・盛り上がりの強い一発に、0.3〜0.5秒の急な CHAIN SLIDE(節は書き出しのときにゲームと同じ置き方で付ける)
+if(CHAIN_SLIDE_ON){
+  const {applyChainSlides}=require('./rhythm-chart-chain-slide.js');
+  for(const difficulty of targets){
+    const r=results[difficulty],res=applyChainSlides(r.notes,audio,{difficulty,laneCount:SUB_LANES/2,difficulties:Array.isArray(CHAIN_SLIDE_ON)?CHAIN_SLIDE_ON:null});
+    if(!res.placed.length)continue;
+    r.notes=res.notes;
+    (r.notice||(r.notice=[])).push(`CHAIN SLIDE: ${res.placed.length}本(`+res.placed.map(p=>`${(gridTimeMs(p.grid)/1000).toFixed(1)}秒 ${p.kind} 横の速さ${p.speed}`).join('・')+')');
   }
 }
 // 押さえている帯の中(同じ高さで重なる・幅1が絡む半レーン)にノーツを置かない(2026-10-13 社長「ホールド・スライド中に同じところにノーツを出すのはやめたほうがいい」)。

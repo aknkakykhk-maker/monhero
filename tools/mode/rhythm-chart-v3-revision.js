@@ -161,6 +161,10 @@
 //        置き方の型を9つ足した(太い長押しの刻み+上フリック締め・CHAIN SLIDE のくの字・外へ流れる CHAIN SLIDE+反対の端の受け・端まで続く CHAIN SLIDE の斜め・
 //        まっすぐの CHAIN SLIDE の間の横フリック・散らしたタップ→太い上フリック・上フリックの斜めの段・両端の同時上フリック・真ん中で並ぶ同時上フリック)。曲の一覧に refShapes を書いた曲の
 //        EXPERT・MASTER・HELL だけに効く(既定は切)。書いていない曲は Rev.45 と1音も同じ。配信中の譜面は変えていない
+//   47 … CHAIN SLIDE を聞かせ所に置く(2026-12-10・社長「チェインスライド作ってから譜面生成ツールは一緒にアプデしたの？」・rhythm-chart-chain-slide.js)。
+//        サビの頭・16分で詰まった言葉の並び・盛り上がりの強い一発に、0.3〜0.5秒の急な CHAIN SLIDE(節はゲームと同じ置き方)。HARD は1本まで・EXPERT 以上で見せ場。
+//        書き出し(公開の道・配信データの書き戻し・HELL)で節の時刻が落ちないようにした。曲の一覧に chainSlide を書いた曲だけに効く(既定は切)。
+//        書いていない曲は Rev.46 と1音も同じ。配信中の譜面は変えていない
 //   30〜 … 作法の重みを遊んだ感想(譜面メモ)から学び直したリビジョン。rhythm-chart-learn.js --write が
 //        tools/mode/authoring/chart-knowledge-weights.json へ書き足すと、自動でここが最新リビジョンになる。
 //        遊んだ記録から学ぶ調整値(tools/mode/authoring/chart-play-tuning.json)も同じ番号の並びへ書き足す。
@@ -172,7 +176,7 @@ const CHART_ENGINE_NAME='MHB CHART ENGINE';
 const chartRevisionLabel=revision=>`${CHART_ENGINE_NAME} Rev.${revision}`;
 const CHART_REVISION_LEGACY=1;
 // 作り方(コード)を改良した最新のリビジョン。改良を足したらここを上げる
-const CHART_REVISION_CODE_LATEST=46;
+const CHART_REVISION_CODE_LATEST=47;
 // 最新リビジョンは、作法の重みを書き足したリビジョンまで自動で上がる(学び直すたびに新しいリビジョンになる)
 const {latestKnowledgeRevision}=require('./rhythm-chart-knowledge.js');
 const {latestPlayTuningRevision}=require('./rhythm-chart-play-tuning.js');

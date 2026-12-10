@@ -203,19 +203,6 @@ if(!release){
   process.exit(0);
 }
 
-// CHAIN SLIDE の節の時刻(ゲームの rhythmChainSlideNodeTimes と拍の表を、いまの rhythm-mode.js から読む。使う曲のときだけ1回読む)
-let chainNodeTimesFn=null;
-const chainNodeTimes=(timeMs,endMs)=>{
-  if(!chainNodeTimesFn){
-    const {RELEASED_TRACKS}=require('./rhythm-runtime-notes.js');
-    const songId=Object.entries(RELEASED_TRACKS||{}).find(([,track])=>track===trackId)?.[0]||trackId;
-    const vm=require('vm'),ctx={console};vm.createContext(ctx);
-    vm.runInContext(`${fs.readFileSync(RUNTIME,'utf8')}\nglobalThis.__c={f:rhythmChainSlideNodeTimes,g:rhythmSongBeatGrid};`,ctx);
-    const grid=ctx.__c.g(songId);chainNodeTimesFn=(a,b)=>ctx.__c.f({timeMs:a,endTimeMs:b},grid);
-  }
-  return chainNodeTimesFn(timeMs,endMs);
-};
-
 // --- 遊べる形にする ---
 // 譜面1行の書き方はV1・V2と同じヘルパー（t / h / f / s）を使う。
 const runtimeRow=note=>{
@@ -225,14 +212,8 @@ const runtimeRow=note=>{
     // 4つ目は曲線の番号(1=in・2=out・3=inout。Rev.3)。直線の点は今までどおり3つだけ書く
     const points=note.slidePoints.map(p=>{const ease=SLIDE_EASE_CODES.indexOf(p.ease);return `[${gridTimeMs(p.grid)},${p.lane},${p.subLaneWidth}${ease>0?`,${ease}`:''}]`;}).join(',');
     const endMs=gridTimeMs(note.grid+note.durationGrids);
-    // CHAIN SLIDE(r1209-017・参考の型 refShapes が作る帯)は5つ目に節の時刻(nodeMs)を書く。
-    //   節は帯の中の16分(chainNodeGrids)。始まり・終わりの前後40ms(RHYTHM_COMBO_TICK_EDGE_MS)と、70ms より詰まる節は書かない
-    //   (ゲームの rhythmChainSlideNodeTimes と同じ置き方。refShapes を書いた曲にしか chainSlide は付かない)
-    if(note.chainSlide===true&&Array.isArray(note.chainNodeGrids)){
-      // 節の時刻はゲームの rhythmChainSlideNodeTimes そのもので出す(格子の時刻から自分で丸めると1msずれることがある・rhythm-node-band-check.js が止める)
-      const nodes=chainNodeTimes(timeMs,endMs);
-      if(nodes.length)return `s(${timeMs},${endMs},[${points}],${note.endFlick===true?1:0},[${nodes.join(',')}])`;
-    }
+    // CHAIN SLIDE(Rev.47・rhythm-chart-chain-slide.js / 参考の型の chain_*): 5つ目に節の時刻。置き方はゲームの rhythmChainSlideNodeTimes と同じ
+    if(note.chainSlide===true)return `s(${timeMs},${endMs},[${points}],${note.endFlick===true?1:0},${JSON.stringify(chainNodeTimes(chainSongId,timeMs,endMs,chainRuntimeSource))})`;
     return `s(${timeMs},${endMs},[${points}]${endFlick})`;
   }
   if(note.type==='HOLD'){
@@ -261,6 +242,9 @@ const assertRow=(row,note)=>{
 };
 
 let runtimeSource=fs.readFileSync(RUNTIME,'utf8');
+// CHAIN SLIDE の節の時刻を出すときの曲(拍の表 RHYTHM_SONG_BEATS の行)。公開中の曲の表に無ければ trackId のまま
+const {chainNodeTimes}=require('./rhythm-chain-slide-nodes.js'),chainRuntimeSource=runtimeSource;
+const chainSongId=(Object.entries(require('./rhythm-runtime-notes.js').RELEASED_TRACKS||{}).find(([,track])=>track===trackId)||[trackId])[0];
 // V1・V2のマーカーの中身を覚えておき、書き込む前に「巻き添えで変えていないか」を確かめる
 // いま書き込むマーカー以外の**すべての譜面マーカー**を控える。
 // 名前を並べて持つ方式だと、曲を足したときにここへ書き足し忘れて、

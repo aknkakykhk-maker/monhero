@@ -18,6 +18,9 @@
 'use strict';
 const fs=require('fs'),path=require('path');
 const rt0=require('./rhythm-runtime-notes.js');
+// CHAIN SLIDE の節の時刻(Rev.47)。曲は公開中の曲の表(RELEASED_TRACKS)で trackId から引く(無ければ trackId のまま)
+const {chainNodeTimes}=require('./rhythm-chain-slide-nodes.js');
+const chainSongOf=trackId=>(Object.entries(rt0.RELEASED_TRACKS||{}).find(([,track])=>track===trackId)||[trackId])[0];
 const {thumbCheck,THUMB_PROFILES,simulateRuntime,chartStats}=require('./rhythm-ref-tiers.js');
 
 const args=process.argv.slice(2),argOf=k=>{const i=args.indexOf(k);return i>=0?args[i+1]:undefined;};
@@ -203,10 +206,10 @@ const readBlock=(source,name)=>{
 // 曲の解析から HELL の骨組みを作る(2026-10-13 社長「ヘル用に作り直して」「参考動画がない限り、各難易度を難易度ごとにちゃんと作る」)。
 //   MASTER の譜面は読まない。譜面を作る道具(rhythm-chart-v3-generate.js)を --difficulty HELL で回し、出た譜面を下書きの形へ直す。
 //   時刻への直し方は rhythm-chart-v3-pipeline.js の runtimeRow と同じ(拍の頭+格子×格子の長さ+テンポの揺れ)
-const audioDraft=(trackId,variant=0,drawersOn=true,hellDensity=null)=>{
+const audioDraft=(trackId,variant=0,drawersOn=true,hellDensity=null,extraArgs=[])=>{
   const os=require('os'),{spawnSync}=require('child_process'),{tempoWarpForChart}=require('./rhythm-chart-tempo-warp.js');
   const dashed=trackId.replace(/_/g,'-'),dir=fs.mkdtempSync(path.join(os.tmpdir(),'mh-hell-'));
-  const r=spawnSync(process.execPath,[path.join(__dirname,'rhythm-chart-v3-generate.js'),'--track',trackId,'--difficulty','HELL','--variant',String(variant),'--output-dir',dir,'--write',...(drawersOn?[]:['--no-drawers']),...(Number.isFinite(hellDensity)?['--hell-density',String(hellDensity)]:[])],{encoding:'utf8'});
+  const r=spawnSync(process.execPath,[path.join(__dirname,'rhythm-chart-v3-generate.js'),'--track',trackId,'--difficulty','HELL','--variant',String(variant),'--output-dir',dir,'--write',...(drawersOn?[]:['--no-drawers']),...(Number.isFinite(hellDensity)?['--hell-density',String(hellDensity)]:[]),...extraArgs],{encoding:'utf8'});
   if(r.status!==0)throw new Error('HELL の骨組みを作れなかった: '+String(r.stderr||r.stdout).slice(-400));
   const chart=JSON.parse(fs.readFileSync(path.join(dir,`${dashed}-v3-chart-hell.json`),'utf8'));
   const audio=JSON.parse(fs.readFileSync(path.join(__dirname,'authoring',`${dashed}-v3-audio.json`),'utf8'));
@@ -214,7 +217,10 @@ const audioDraft=(trackId,variant=0,drawersOn=true,hellDensity=null)=>{
   const T=g=>Math.round(timing.beatZeroMs+g*gridMs+warp.at(g));
   const notes=[];
   for(const n of chart.notes){const at=T(n.grid);
-    if(n.type==='SLIDE')notes.push({k:'s',hand:null,endFlick:n.endFlick===true,pts:n.slidePoints.map(p=>[T(p.grid),p.lane,p.subLaneWidth??2,0,0])});
+    if(n.type==='SLIDE'){const sl={k:'s',hand:null,endFlick:n.endFlick===true,pts:n.slidePoints.map(p=>[T(p.grid),p.lane,p.subLaneWidth??2,0,0])};
+      // CHAIN SLIDE(Rev.47・譜面を作る道具が chainSlide を付けた帯): 地上のまま。節の時刻はゲームと同じ置き方(rhythm-chain-slide-nodes.js)
+      if(n.chainSlide===true){sl.chain=true;sl.nodes=chainNodeTimes(chainSongOf(trackId),sl.pts[0][0],sl.pts[sl.pts.length-1][0]);}
+      notes.push(sl);}
     else if(n.type==='HOLD')notes.push({k:'h',t:at,sub:n.subLane,w:n.subLaneWidth,end:T(n.grid+n.durationGrids),sky:0});
     else if(n.type==='FLICK'){const dir=['','left','right'].indexOf(n.flickDir);notes.push({k:'f',t:at,sub:n.subLane,w:n.subLaneWidth,args:[at,n.subLane,n.subLaneWidth,...(dir>0?[dir]:[])],sky:0});}
     else notes.push({k:'t',t:at,sub:n.subLane,w:n.subLaneWidth,sky:0,...(n.monsterSlot?{mon:n.monsterSlot}:{})});}
@@ -370,6 +376,8 @@ const mix=(master,{zero,beat,crosses=[],gentle=false,crossUpper='hold',crossDept
   }
   for(const n of notes){
     if(n.fixed)continue;
+    // CHAIN SLIDE は地上だけ(r1209-017)。空へ上げない
+    if(n.k==='s'&&n.chain){n.profile='ground';n.fixed=true;continue;}
     // gentle のスライドは地上のまま形を固定する(あとの段の直しで空へ上げない)
     if(n.k==='s'&&gentle){n.profile='ground';n.fixed=true;}
     // precision: 静かな小節(回し方が「両手とも地上」)で始まる長いスライドは、上げ下げせず地上のまま(行き来は盛り上がる所へ寄せる)
@@ -626,7 +634,8 @@ const uncrossNotes=(notes,{beat,crossWindows=[],samePlaceWeight=50})=>{const HR=
 const readHellBlock=(source,marker)=>{const block=rt0.markerBlock(source,marker);if(!block)throw new Error(`<${marker}-notes> が無い`);const notes=[];
   const tap=sky=>(at,sub,w,x)=>notes.push({k:'t',t:at,sub,w,sky,...(!sky&&x?{mon:x}:{})});
   const f=(at,sub,w,...rest)=>notes.push({k:'f',t:at,sub,w,args:[at,sub,w,...rest],sky:0});
-  const S=(at,end,pts,ef,hand)=>notes.push({k:'s',hand:hand||null,endFlick:!!ef,pts:pts.map(p=>[p[0],p[1],p[2]??2,p[3]||0,p[4]||0])});
+  const S=(at,end,pts,ef,hand,nodeMs)=>notes.push({k:'s',hand:hand||null,endFlick:!!ef,pts:pts.map(p=>[p[0],p[1],p[2]??2,p[3]||0,p[4]||0]),
+    ...(Array.isArray(nodeMs)&&nodeMs.length?{chain:true,nodes:nodeMs.slice()}:{})});
   const h=(at,sub,w,end)=>notes.push({k:'h',t:at,sub,w,end,sky:0});
   const bad=()=>{throw new Error('空中のフリックは読めない');};
   new Function('t','h','f','s','T','F','S','return ['+block.body+']')(tap(0),h,f,S,tap(1),bad,S);return {notes,block};};
@@ -783,7 +792,9 @@ const mixBest0=(master,opts)=>{
   return out;};
 // 書き出し(t=地上タップ・h=ホールド・T=空中のタップ・S=手の決まったスライド[時刻,レーン,幅,高さ,なめらかさ])
 const render=notes=>{const items=notes.slice().sort((a,b)=>startOf(a)-startOf(b)||(a.k==='s'?1:-1)).map(n=>
-  n.k==='s'?`S(${startOf(n)},${endOf(n)},${JSON.stringify(n.pts)},${n.endFlick?1:0},'${n.hand}')`
+  n.k==='s'?(n.chain&&Array.isArray(n.nodes)&&n.nodes.length
+    ?`S(${startOf(n)},${endOf(n)},${JSON.stringify(n.pts.map(p=>[p[0],p[1],p[2],0,p[4]||0]))},${n.endFlick?1:0},'${n.hand}',${JSON.stringify(n.nodes)})`
+    :`S(${startOf(n)},${endOf(n)},${JSON.stringify(n.pts)},${n.endFlick?1:0},'${n.hand}')`)
   :n.k==='h'?`h(${n.t},${n.sub},${n.w},${n.end})`
   :n.k==='f'?`f(${n.args.join(',')})`
   :n.sky?`T(${n.t},${n.sub},${n.w},1)`:`t(${n.t},${n.sub},${n.w},${n.mon||0})`);
@@ -814,7 +825,7 @@ if(require.main===module){
     const trackId=conf.track||songId;
     const audioFile=path.join(__dirname,'authoring',`${trackId.replace(/_/g,'-')}-v3-audio.json`);
     const audio=fs.existsSync(audioFile)?JSON.parse(fs.readFileSync(audioFile,'utf8')):null;
-    const master=conf.source==='audio'?audioDraft(trackId,argOf('--variant')!=null?Number(argOf('--variant')):(conf.variant||0),drawersOn,argOf('--hell-density')!=null?Number(argOf('--hell-density')):(Number.isFinite(conf.hellDensity)?conf.hellDensity:null)):readBlock(source,`${conf.marker}-master`);
+    const master=conf.source==='audio'?audioDraft(trackId,argOf('--variant')!=null?Number(argOf('--variant')):(conf.variant||0),drawersOn,argOf('--hell-density')!=null?Number(argOf('--hell-density')):(Number.isFinite(conf.hellDensity)?conf.hellDensity:null),args.includes('--chain-slide')?['--chain-slide']:[]):readBlock(source,`${conf.marker}-master`);
     const before=rt0.markerBlock(source,`${conf.marker}-master`)?readBlock(source,`${conf.marker}-master`):master;
     const oldHell=conf.trial?null:rt0.markerBlock(source,`${conf.marker}-hell`);
     // mixedWindows(見分けにくい形を残してよい山場の区間・2026-10-21)。'peak' はいちばん混んだ区間を1つ選ぶ。どちらも合わせて曲の長さの PEAK_SHARE まで

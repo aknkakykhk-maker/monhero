@@ -53,6 +53,8 @@ const PORT=Number(argOf('--port',9411));
    put('mh_inherited_unique_level_compensation_v1',true);
    // 撮るブラウザの中だけ: 1つ下までクリア済みにして MASTER・HELL を開く
    put('mh_rhythm_best_v1',{[song]:{HARD:{clear:true},EXPERT:{clear:true},MASTER:{clear:true}}});
+   // 撮るブラウザの中だけ: 有料の曲も持っている扱いにする(beat-stage-capture.js と同じ)
+   put('mh_rhythm_owned_songs_v1',[song]);
    {const raf=window.requestAnimationFrame.bind(window);window.requestAnimationFrame=cb=>raf(()=>cb(performance.now()));}
    const proto=BaseAudioContext.prototype,desc=Object.getOwnPropertyDescriptor(proto,'currentTime');
    Object.defineProperty(proto,'currentTime',{configurable:true,get(){const f=window.__mhFrozen;if(f&&f.ctx===this)return f.base!=null?f.base+(performance.now()-f.p0)/1000:f.t;return desc.get.call(this);}});
