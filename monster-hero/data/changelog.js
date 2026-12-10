@@ -43,6 +43,13 @@ const CHANGELOG = [
     ],
   },
   {
+    date: "2026-12-11 06:52", type:'fix', group:'battle', title:'レイドを開いたとき、いま戦っている段階が選ばれるようになりました', status:'new',
+    items:[
+      'クリスマスイベントのレイドを開くと、倒された段階ではなく、いま戦っている黒いサンタが選ばれた状態で始まります。',
+      '一覧も、その段階が見える所まで送ってあります。自分で段階を選んだときは、その段階のままです。',
+    ],
+  },
+  {
     date: "2026-12-10 23:52", type:'content', group:'rhythm', status:'new',
     title:'新曲「MŪ：偽りの凱歌」を追加しました',
     image:'images/song-art/mu-itsuwari-no-gaika.jpg?v=2b668e4f716c',
