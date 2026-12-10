@@ -88221,8 +88221,8 @@ const MU_ITSUWARI_NO_GAIKA_SCROLL_FX=Object.freeze([
   {at:'1:17.976',kind:'back',len:317,amount:0.11,hold:true,quiet:true},
   {at:'1:18.293',kind:'back',len:317,amount:0.13,hold:true,quiet:true},
   {at:'1:18.610',kind:'stop',len:634,hold:true,quiet:true}, // 音が抜ける間(1:18.4〜1:19.2)は止まったまま
-  {at:'1:19.244',kind:'rush',len:475,reach:0.3,peak:0.5,resume:1.2,quiet:true}, // 1:19.26 に音が戻ると動き出す
-  {at:'1:19.720',kind:'ease',from:1.2,to:1.4,len:475}, // さらに加速し、サビの頭(1:20.2)で1.4倍
+  {at:'1:19.244',kind:'rush',len:636,reach:0.3,peak:0.5,resume:1.25,quiet:true}, // 1:19.26 に音が戻ると動き出し、笑いのあと最初のノーツ(1:19.89)へ降りてくる(待つ位置は道の割合で決めるので、ノーツ速度によらない)
+  {at:'1:19.880',kind:'ease',from:1.25,to:1.4,len:315}, // さらに加速し、サビの頭(1:20.2)で1.4倍
   {at:'1:21.463',kind:'ease',from:1.4,to:1.15,len:1268}, // 1:21.5 から1.15倍に落ち着く(後半は少し速いまま)
   {at:'1:35.100',kind:'stop',len:90,resume:1.15}, // 1:35.06〜1:35.7 8分のドンが鳴るたびに動き、切れ間は止まる
   {at:'1:35.260',kind:'stop',len:90,resume:1.15},
@@ -88244,21 +88244,96 @@ const MU_ITSUWARI_NO_GAIKA_SCROLL_FX=Object.freeze([
   {at:'1:50.152',kind:'backHold',len:158,amount:0.05,hold:true,quiet:true}, // 力が抜けて少し奥へ沈む(遅いノーツ速度でも判定線の手前へ戻らない量)
   {at:'1:50.310',kind:'rush',len:450,reach:0.33,peak:0.3,quiet:true}, // 降りてきて、1:50.78 の大きな一打(ボスの最後の一撃)へ
   {at:'1:51.400',kind:'stop',len:580,hold:true,quiet:true}, // 1:51.4 高い音が消えたら止める。5つ目の笑い(1:51.98〜1:54.4・死ぬ)
-  {at:'1:51.980',kind:'speed',to:0.8,len:100,quiet:true}, // 音が鳴るたびに、止まったノーツがカクッと少しだけ前へ出る(断末魔・切れ目の間がだんだん長くなる)
+  {at:'1:51.980',kind:'rush',len:100,reach:0.035,peak:0.5,hold:true,quiet:true}, // 音が鳴るたびに、止まったノーツがカクッと道の3.5%だけ前へ出る(断末魔・切れ目の間がだんだん長くなる・ノーツ速度によらない)
   {at:'1:52.080',kind:'stop',len:120,hold:true,quiet:true},
-  {at:'1:52.200',kind:'speed',to:0.8,len:100,quiet:true},
+  {at:'1:52.200',kind:'rush',len:100,reach:0.035,peak:0.5,hold:true,quiet:true},
   {at:'1:52.300',kind:'stop',len:140,hold:true,quiet:true},
-  {at:'1:52.440',kind:'speed',to:0.8,len:100,quiet:true},
+  {at:'1:52.440',kind:'rush',len:100,reach:0.035,peak:0.5,hold:true,quiet:true},
   {at:'1:52.540',kind:'stop',len:120,hold:true,quiet:true},
-  {at:'1:52.660',kind:'speed',to:0.8,len:100,quiet:true},
+  {at:'1:52.660',kind:'rush',len:100,reach:0.035,peak:0.5,hold:true,quiet:true},
   {at:'1:52.760',kind:'stop',len:140,hold:true,quiet:true},
-  {at:'1:52.900',kind:'speed',to:0.8,len:100,quiet:true},
+  {at:'1:52.900',kind:'rush',len:100,reach:0.035,peak:0.5,hold:true,quiet:true},
   {at:'1:53.000',kind:'stop',len:180,hold:true,quiet:true},
-  {at:'1:53.180',kind:'speed',to:0.8,len:100,quiet:true},
+  {at:'1:53.180',kind:'rush',len:100,reach:0.035,peak:0.5,hold:true,quiet:true},
   {at:'1:53.280',kind:'stop',len:280,hold:true,quiet:true},
-  {at:'1:53.560',kind:'speed',to:0.8,len:100,quiet:true},
+  {at:'1:53.560',kind:'rush',len:100,reach:0.035,peak:0.5,hold:true,quiet:true},
   {at:'1:53.660',kind:'stop',len:340,hold:true,quiet:true},
-  {at:'1:54.000',kind:'speed',to:1,len:400,quiet:true}, // 1:54.0 からふつうの速さで、1:54.46 のとどめの一打へ
+  {at:'1:54.000',kind:'rush',len:480,reach:0.22,peak:0.3,quiet:true}, // 1:54.0 から降りてきて、1:54.49 のとどめの一打へ
+  {at:'1:57.500',kind:'ease',from:1,to:0.1,len:1000}, // 最後の音が消えたら、だんだん遅く(0 ではなく 0.1)
+]);
+// HELL だけ笑い2のあと最初のノーツが 0:18.92(ほかは 0:18.36)なので、降りてくる動きをそこで終える(r1211-010・ノーツ速度10.5でも止まって揺れるノーツが道の中に見える)
+const MU_ITSUWARI_NO_GAIKA_HELL_SCROLL_FX=Object.freeze([
+  {at:'0:00.000',kind:'speed',to:1,len:2150,quiet:true}, // 最初の笑い(0:00〜0:01・ボスはまだ声だけ)。止めずに、笑いの間はノーツを置かない(2.15秒から始める)
+  {at:'0:14.576',kind:'stop',len:158,hold:true,quiet:true}, // 2つ目の笑い(0:14.6〜0:18.3・ボス登場)。止める(ノーツなし)
+  {at:'0:14.735',kind:'back',len:317,amount:0.06,hold:true,quiet:true}, // 笑いの「ハ」1拍ごとにノーツがフラフラ前後に揺れる(大・小をくり返す)
+  {at:'0:15.052',kind:'back',len:317,amount:0.04,hold:true,quiet:true},
+  {at:'0:15.369',kind:'back',len:317,amount:0.06,hold:true,quiet:true},
+  {at:'0:15.686',kind:'back',len:317,amount:0.04,hold:true,quiet:true},
+  {at:'0:16.003',kind:'back',len:317,amount:0.06,hold:true,quiet:true},
+  {at:'0:16.320',kind:'back',len:317,amount:0.04,hold:true,quiet:true},
+  {at:'0:16.637',kind:'stop',len:951,hold:true,quiet:true}, // 長い「ハーー」(0:16.8〜0:17.6)の間は止まる
+  {at:'0:17.588',kind:'backHold',len:317,amount:0.12,hold:true,quiet:true}, // スネアの連打の頭で少し奥へ戻る(姿を現す前の溜め)
+  {at:'0:17.905',kind:'rush',len:1005,reach:0.57,peak:0.35,quiet:true}, // 連打に乗って降りてきて、0:18.36 の落ち(B の頭)へ(笑いの間ノーツは道の半ばで待つ)
+  {at:'0:28.660',kind:'stop',len:90}, // 0:28.6〜0:29.3 ドンが鳴るたびに動き、切れ間は止まる(4回)
+  {at:'0:28.820',kind:'stop',len:120},
+  {at:'0:29.030',kind:'stop',len:90},
+  {at:'0:29.190',kind:'stop',len:120},
+  {at:'0:30.450',kind:'stop',len:90}, // 0:30.4〜0:31.05 細かく切れる刻みの8分ごとに止まって動く → 0:31.08 の落ちで動き出す
+  {at:'0:30.610',kind:'stop',len:90},
+  {at:'0:30.770',kind:'stop',len:280},
+  {at:'0:46.920',kind:'stop',len:540}, // 0:46.9〜0:47.46 低音が抜ける間は止まる(0:47.5 に低音が戻ると動く)
+  {at:'0:48.160',kind:'stop',len:580}, // 0:48.16〜0:48.74 低音が抜ける間は止まる
+  {at:'0:50.380',kind:'stop',len:300}, // 0:50.38〜0:50.68 低音が抜ける間は止まる → 0:50.70 から刻みに合わせて
+  {at:'0:50.740',kind:'stop',len:100},
+  {at:'0:50.900',kind:'stop',len:110}, // 0:51.0 で低音が戻ると動き出す
+  {at:'1:02.443',kind:'ease',from:1,to:0.6,len:317}, // 1:02.4 低音が抜ける1小節でゆっくりへ(0.6倍)
+  {at:'1:03.394',kind:'ease',from:0.6,to:1.1,len:317}, // 1:03.7 低音が戻る所で後半の速さ(1.1倍)へ
+  {at:'1:16.550',kind:'stop',len:158,hold:true,quiet:true}, // 3つ目の笑い(1:16.5〜1:19.2・第2形態)。止める(ノーツなし)
+  {at:'1:16.708',kind:'back',len:317,amount:0.03,hold:true,quiet:true}, // 笑いの「ハ」1拍ごとにノーツが前後に揺れ、だんだん大きくなる(姿が変わる)
+  {at:'1:17.025',kind:'back',len:317,amount:0.05,hold:true,quiet:true},
+  {at:'1:17.342',kind:'back',len:317,amount:0.07,hold:true,quiet:true},
+  {at:'1:17.659',kind:'back',len:317,amount:0.09,hold:true,quiet:true},
+  {at:'1:17.976',kind:'back',len:317,amount:0.11,hold:true,quiet:true},
+  {at:'1:18.293',kind:'back',len:317,amount:0.13,hold:true,quiet:true},
+  {at:'1:18.610',kind:'stop',len:634,hold:true,quiet:true}, // 音が抜ける間(1:18.4〜1:19.2)は止まったまま
+  {at:'1:19.244',kind:'rush',len:636,reach:0.3,peak:0.5,resume:1.25,quiet:true}, // 1:19.26 に音が戻ると動き出し、笑いのあと最初のノーツ(1:19.89)へ降りてくる(待つ位置は道の割合で決めるので、ノーツ速度によらない)
+  {at:'1:19.880',kind:'ease',from:1.25,to:1.4,len:315}, // さらに加速し、サビの頭(1:20.2)で1.4倍
+  {at:'1:21.463',kind:'ease',from:1.4,to:1.15,len:1268}, // 1:21.5 から1.15倍に落ち着く(後半は少し速いまま)
+  {at:'1:35.100',kind:'stop',len:90,resume:1.15}, // 1:35.06〜1:35.7 8分のドンが鳴るたびに動き、切れ間は止まる
+  {at:'1:35.260',kind:'stop',len:90,resume:1.15},
+  {at:'1:35.420',kind:'stop',len:90,resume:1.15},
+  {at:'1:35.580',kind:'stop',len:90,resume:1.15},
+  {at:'1:35.780',kind:'stop',len:120,resume:1.15}, // 1:35.7〜1:37.0 社長が用意した所。打つたびに動いて、音が切れる間は止まる(4回・取り戻しなし)
+  {at:'1:36.100',kind:'stop',len:120,resume:1.15},
+  {at:'1:36.420',kind:'stop',len:120,resume:1.15},
+  {at:'1:36.740',kind:'stop',len:120,resume:1.15},
+  {at:'1:43.019',kind:'ease',from:1.15,to:1.3,len:1268}, // 1:43.0 いちばん強い4小節でだんだん1.3倍(苦しく)
+  {at:'1:47.774',kind:'stop',len:158,hold:true,quiet:true}, // 4つ目の笑い(1:47.8〜1:50.7・死に際)。止める(ノーツなし)
+  {at:'1:47.933',kind:'back',len:317,amount:0.1,hold:true,quiet:true}, // 笑いに合わせて揺れるが、だんだん弱くなる
+  {at:'1:48.250',kind:'back',len:317,amount:0.08,hold:true,quiet:true},
+  {at:'1:48.567',kind:'back',len:317,amount:0.06,hold:true,quiet:true},
+  {at:'1:48.884',kind:'back',len:317,amount:0.05,hold:true,quiet:true},
+  {at:'1:49.201',kind:'back',len:317,amount:0.04,hold:true,quiet:true},
+  {at:'1:49.518',kind:'back',len:317,amount:0.03,hold:true,quiet:true},
+  {at:'1:49.835',kind:'stop',len:317,hold:true,quiet:true}, // 長い「ハーー」の間は止まる
+  {at:'1:50.152',kind:'backHold',len:158,amount:0.05,hold:true,quiet:true}, // 力が抜けて少し奥へ沈む(遅いノーツ速度でも判定線の手前へ戻らない量)
+  {at:'1:50.310',kind:'rush',len:450,reach:0.33,peak:0.3,quiet:true}, // 降りてきて、1:50.78 の大きな一打(ボスの最後の一撃)へ
+  {at:'1:51.400',kind:'stop',len:580,hold:true,quiet:true}, // 1:51.4 高い音が消えたら止める。5つ目の笑い(1:51.98〜1:54.4・死ぬ)
+  {at:'1:51.980',kind:'rush',len:100,reach:0.035,peak:0.5,hold:true,quiet:true}, // 音が鳴るたびに、止まったノーツがカクッと道の3.5%だけ前へ出る(断末魔・切れ目の間がだんだん長くなる・ノーツ速度によらない)
+  {at:'1:52.080',kind:'stop',len:120,hold:true,quiet:true},
+  {at:'1:52.200',kind:'rush',len:100,reach:0.035,peak:0.5,hold:true,quiet:true},
+  {at:'1:52.300',kind:'stop',len:140,hold:true,quiet:true},
+  {at:'1:52.440',kind:'rush',len:100,reach:0.035,peak:0.5,hold:true,quiet:true},
+  {at:'1:52.540',kind:'stop',len:120,hold:true,quiet:true},
+  {at:'1:52.660',kind:'rush',len:100,reach:0.035,peak:0.5,hold:true,quiet:true},
+  {at:'1:52.760',kind:'stop',len:140,hold:true,quiet:true},
+  {at:'1:52.900',kind:'rush',len:100,reach:0.035,peak:0.5,hold:true,quiet:true},
+  {at:'1:53.000',kind:'stop',len:180,hold:true,quiet:true},
+  {at:'1:53.180',kind:'rush',len:100,reach:0.035,peak:0.5,hold:true,quiet:true},
+  {at:'1:53.280',kind:'stop',len:280,hold:true,quiet:true},
+  {at:'1:53.560',kind:'rush',len:100,reach:0.035,peak:0.5,hold:true,quiet:true},
+  {at:'1:53.660',kind:'stop',len:340,hold:true,quiet:true},
+  {at:'1:54.000',kind:'rush',len:480,reach:0.22,peak:0.3,quiet:true}, // 1:54.0 から降りてきて、1:54.49 のとどめの一打へ
   {at:'1:57.500',kind:'ease',from:1,to:0.1,len:1000}, // 最後の音が消えたら、だんだん遅く(0 ではなく 0.1)
 ]);
 const muItsuwariNoGaikaCharts=Object.freeze({
@@ -88431,7 +88506,7 @@ const muItsuwariNoGaikaHellNotes=mhLazyNotes((t,h,f,s,T,F,S)=>[
   f(117662,8,2),
 // </mu-itsuwari-no-gaika-v3-hell-notes>
 ],mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
-const muItsuwariNoGaikaHellChart=rhythmScrollFxChart(mhChart(76,muItsuwariNoGaikaHellNotes,MU_ITSUWARI_NO_GAIKA_DURATION_MS,6),MU_ITSUWARI_NO_GAIKA_SCROLL_FX);
+const muItsuwariNoGaikaHellChart=rhythmScrollFxChart(mhChart(76,muItsuwariNoGaikaHellNotes,MU_ITSUWARI_NO_GAIKA_DURATION_MS,6),MU_ITSUWARI_NO_GAIKA_HELL_SCROLL_FX);
 // the kiosk beat(2026-12-10・台帳 r1210-097)。tools/mode/rhythm-chart-v3-pipeline.js --track the_kiosk_beat --release が目印の内側を書く
 const THE_KIOSK_BEAT_DURATION_MS=185760;
 const theKioskBeatEasyNotes=mhLazyNotes((t,h,f,s)=>[

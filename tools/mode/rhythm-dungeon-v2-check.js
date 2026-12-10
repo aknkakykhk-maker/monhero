@@ -13,14 +13,21 @@ const ok = (name, cond, note = '') => { if (!cond) ng++; console.log(`${cond ? '
 const src = read('monster-hero/src/parts/39-rhythm-dungeon.jsx');
 const ctx = { Math, Date, Number, JSON, Object, Array, Set, String };
 vm.createContext(ctx);
-vm.runInContext(`${src}\nthis.D={rhythmDungeonShopCan,rhythmDungeonShopBuy,rhythmDungeonShopLeave,RHYTHM_DUNGEON_SHOP_PRICES,RHYTHM_DUNGEON_SHOP_HEAL,rhythmDungeonBuddyLane,rhythmDungeonBuddyNotes,rhythmDungeonTransformChart,rhythmDungeonNoteSpan,RHYTHM_DUNGEON_QUIET_ROOMS,rhythmDungeonNewTitles,rhythmDungeonPlayGain,rhythmDungeonBossRoom,rhythmDungeonScrollTable,RHYTHM_DUNGEON_BOSS_FX,RHYTHM_DUNGEON_GUARD_HP,rhythmDungeonNormalizeGear,rhythmDungeonNormalizeLoadout,rhythmDungeonCarryIn,rhythmDungeonBringHome,rhythmDungeonSalvage,rhythmDungeonForge,rhythmDungeonForgeCost,rhythmDungeonSetLoadout,rhythmDungeonSeeItem,rhythmDungeonToggleLock,rhythmDungeonMergeBest,rhythmDungeonNormalizeBest,RHYTHM_DUNGEON_BAG_MAX,RHYTHM_DUNGEON_GEAR_BASES,RHYTHM_DUNGEON_RARITIES,rhythmDungeonRollItem,rhythmDungeonFloorDrop,rhythmDungeonAddLoot,rhythmDungeonEquip,rhythmDungeonGearStats,rhythmDungeonItemLines,rhythmDungeonNormalizeItem,RHYTHM_DUNGEON_V2_RELEASE,RHYTHM_DUNGEON_BOONS,RHYTHM_DUNGEON_CURSES,RHYTHM_DUNGEON_ROOMS,rhythmDungeonNewRun,rhythmDungeonBoonChoices,rhythmDungeonNeedsDoors,rhythmDungeonDoorChoices,rhythmDungeonChooseDoor,rhythmDungeonSwapBoon,rhythmDungeonSkipSwap,rhythmDungeonCurseSettings,rhythmDungeonPlayConfig,rhythmDungeonScaleLife,rhythmDungeonAfterFloor,rhythmDungeonFloorScore,rhythmDungeonNormalizeRun,rhythmDungeonTakeBoon};`, ctx);
+vm.runInContext(`${src}\nthis.D={rhythmDungeonV2Released,RHYTHM_DUNGEON_V2_START_AT,rhythmDungeonCrossedV2Start,rhythmDungeonWeekKey,rhythmDungeonShopCan,rhythmDungeonShopBuy,rhythmDungeonShopLeave,RHYTHM_DUNGEON_SHOP_PRICES,RHYTHM_DUNGEON_SHOP_HEAL,rhythmDungeonBuddyLane,rhythmDungeonBuddyNotes,rhythmDungeonTransformChart,rhythmDungeonNoteSpan,RHYTHM_DUNGEON_QUIET_ROOMS,rhythmDungeonNewTitles,rhythmDungeonPlayGain,rhythmDungeonBossRoom,rhythmDungeonScrollTable,RHYTHM_DUNGEON_BOSS_FX,RHYTHM_DUNGEON_GUARD_HP,rhythmDungeonNormalizeGear,rhythmDungeonNormalizeLoadout,rhythmDungeonCarryIn,rhythmDungeonBringHome,rhythmDungeonSalvage,rhythmDungeonForge,rhythmDungeonForgeCost,rhythmDungeonSetLoadout,rhythmDungeonSeeItem,rhythmDungeonToggleLock,rhythmDungeonMergeBest,rhythmDungeonNormalizeBest,RHYTHM_DUNGEON_BAG_MAX,RHYTHM_DUNGEON_GEAR_BASES,RHYTHM_DUNGEON_RARITIES,rhythmDungeonRollItem,rhythmDungeonFloorDrop,rhythmDungeonAddLoot,rhythmDungeonEquip,rhythmDungeonGearStats,rhythmDungeonItemLines,rhythmDungeonNormalizeItem,RHYTHM_DUNGEON_V2_RELEASE,RHYTHM_DUNGEON_BOONS,RHYTHM_DUNGEON_CURSES,RHYTHM_DUNGEON_ROOMS,rhythmDungeonNewRun,rhythmDungeonBoonChoices,rhythmDungeonNeedsDoors,rhythmDungeonDoorChoices,rhythmDungeonChooseDoor,rhythmDungeonSwapBoon,rhythmDungeonSkipSwap,rhythmDungeonCurseSettings,rhythmDungeonPlayConfig,rhythmDungeonScaleLife,rhythmDungeonAfterFloor,rhythmDungeonFloorScore,rhythmDungeonNormalizeRun,rhythmDungeonTakeBoon};`, ctx);
 const D = ctx.D;
 let seed = 11; const rand = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
 
 // 公開の印と見る印
-ok('公開の印は偽(段1〜5 をそろえて社長の OK のあとで真にする)', D.RHYTHM_DUNGEON_V2_RELEASE === false);
+// 公開(社長 r1211-005): 12/14(月)4:00 日本時間 = 週間ランキングの区切りから時刻で切り替える
+const T0 = D.RHYTHM_DUNGEON_V2_START_AT;
+ok('公開の始まりは 2026-12-14 04:00 日本時間', D.RHYTHM_DUNGEON_V2_RELEASE === true && T0 === Date.parse('2026-12-14T04:00:00+09:00'));
+ok('始まりは週間ランキングの週の頭(前の1ミリ秒は前の週・そこから1週間は同じ週)', D.rhythmDungeonWeekKey(T0 - 1) !== D.rhythmDungeonWeekKey(T0) && D.rhythmDungeonWeekKey(T0) === '2026-12-14' && D.rhythmDungeonWeekKey(T0 + 7 * 864e5 - 1) === '2026-12-14');
+ok('始まる前は出さない・始まったら出す(時刻で決める)', !D.rhythmDungeonV2Released(T0 - 1) && D.rhythmDungeonV2Released(T0) && D.rhythmDungeonV2Released(T0 + 864e5));
+ok('始まる前に始めた違う遊び(見る印)の潜りは記録に入れない・始まってからの潜りは入れる', D.rhythmDungeonNewRun('endless', T0 - 1, 'd', true).preview === true && !('preview' in D.rhythmDungeonNewRun('endless', T0, 'd', true)));
+ok('始まりをまたいだ回は crossed(記録・週間ランキングに入れない)', D.rhythmDungeonCrossedV2Start({ startedAt: T0 - 60000 }, T0 + 60000) && !D.rhythmDungeonCrossedV2Start({ startedAt: T0 + 1 }, T0 + 60000) && !D.rhythmDungeonCrossedV2Start({ startedAt: T0 - 60000 }, T0 - 1) && !D.rhythmDungeonCrossedV2Start({ startedAt: 0 }, T0 + 1)
+  && D.rhythmDungeonMergeBest(null, { course: 'endless', cleared: 5, score: 9, crossed: true }, T0 + 1).endless.runs === 0);
 const screen = read('monster-hero/src/parts/80-screen-rhythm-dungeon.jsx');
-ok('違う遊びは 公開の印 か デバッグの見る印(端末だけ)のときだけ', /const rhythmDungeonV2On = \(\) => RHYTHM_DUNGEON_V2_RELEASE \|\| rhythmDungeonV2PreviewOn\(\);/.test(screen) && screen.includes("'mh_rhythm_dungeon_v2_preview_proto'"));
+ok('違う遊びは 公開の印 か デバッグの見る印(端末だけ)のときだけ', /const rhythmDungeonV2On = \(\) => rhythmDungeonV2Released\(\) \|\| rhythmDungeonV2PreviewOn\(\);/.test(screen) && screen.includes("'mh_rhythm_dungeon_v2_preview_proto'"));
 ok('潜り始めに印を読んで run に入れる(途中で変えない)', /rhythmDungeonNewRun\(course, Date\.now\(\), day, rhythmDungeonV2On\(\)\)/.test(screen));
 
 // 印を入れずに始めた潜り(今と同じ)
@@ -126,7 +133,7 @@ ok('無限回廊の記録の深さは演奏した階だけ(B15 まで潜って 1
 ok('称号の印も演奏した階で数える', D.rhythmDungeonNewTitles({}, { ...e2.state, played: 9, cleared: 11, preview: false }).length === 0);
 ok('ダンジョン4段の記録は今のまま(地図の階)', D.rhythmDungeonMergeBest(null, { course: 'middle', v2: true, played: 3, cleared: 5, score: 1 }, tz).middle.depth === 5);
 ok('見る印の回は記録・称号に入れない', D.rhythmDungeonMergeBest(null, { ...e2.state, played: 12, cleared: 15, preview: true }, tz).endless.runs === 0 && D.rhythmDungeonNewTitles({}, { ...e2.state, played: 30, preview: true }).length === 0);
-ok('見る印の回は週間ランキングへ送らない', /patch\.last\.course === 'endless' && !patch\.last\.assisted && !patch\.last\.preview && submitter/.test(screen));
+ok('見る印の回は週間ランキングへ送らない', /patch\.last\.course === 'endless' && !patch\.last\.assisted && !patch\.last\.preview && !patch\.last\.crossed && submitter/.test(screen));
 ok('保存: played と preview を持ち越す', D.rhythmDungeonNormalizeRun({ ...e2.state, day: 'd', preview: true }, 'd').played === 1 && D.rhythmDungeonNormalizeRun({ ...e2.state, day: 'd', preview: true }, 'd').preview === true);
 // ===== 段2: 落とし物・宝箱・祭壇・盾・不屈 =====
 ok('落とし物の元は13種類以上・枠は 腕・胸・お守り', D.RHYTHM_DUNGEON_GEAR_BASES.length >= 13 && D.RHYTHM_DUNGEON_GEAR_BASES.every((b) => ['arm', 'chest', 'charm'].includes(b.slot)));
@@ -340,5 +347,7 @@ ok('本体: 装備ありの回は endlessGear を装備ありの表へ送る', /
 }
 ok('保存: 扉が4つ(緑の影のかけら)でも読み直して4つ(ミハリの指摘)', D.rhythmDungeonNormalizeRun({ ...D.rhythmDungeonNewRun('middle', 0, 'd', true), day: 'd', doors: [{ kind: 'normal' }, { kind: 'rest' }, { kind: 'curse', curses: ['mirror'] }, { kind: 'treasure' }] }, 'd').doors.length === 4);
 ok('演奏: ライフの数字と減った量は整数で出す(ダンジョンの倍率で端数が出るため・中の値は変えない)', /const life=useRhythmHudPick\(hud,h=>Math\.ceil\(Number\(h\.life\)\|\|0\)\)/.test(play) && /rhythmSetText\(lifeDamage,String\(Math\.min\(-1,Math\.round\(lifeDelta\)\)\)\)/.test(play));
+ok('店の値段は社長の「高め」(100/150/250・r1211-006)', D.RHYTHM_DUNGEON_SHOP_PRICES.heal === 100 && D.RHYTHM_DUNGEON_SHOP_PRICES.boon === 150 && D.RHYTHM_DUNGEON_SHOP_PRICES.item === 250);
+ok('始まりをまたいだ回は送らない・結果に理由を出す', /!patch\.last\.crossed && submitter/.test(screen) && /last\.crossed \? '週の区切り/.test(screen));
 console.log(ng ? `NG ${ng} 件` : '全部 OK');
 process.exit(ng ? 1 : 0);
