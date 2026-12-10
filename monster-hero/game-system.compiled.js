@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 57d32853ab46a9ea
+// source-sha256: a8d358137a5d9748
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -6583,6 +6583,13 @@ const BGM_TRACKS = [{
   gain: 1,
   loop: true
 }, {
+  id: 'melo_mu_itsuwari_no_gaika',
+  name: 'MŪ：偽りの凱歌',
+  creator: 'オリジナル',
+  src: 'audio/bgm-mu-itsuwari-no-gaika.mp3',
+  gain: 1,
+  loop: true
+}, {
   id: 'melo_emerald_rush',
   name: 'Emerald Rush',
   creator: 'オリジナル',
@@ -7202,7 +7209,8 @@ const RHYTHM_SONG_GENRE_TAGS = Object.freeze({
   nnrt: Object.freeze(['boss']),
   anima: Object.freeze(['boss']),
   thunderbolt: Object.freeze(['boss']),
-  almagest: Object.freeze(['boss'])
+  almagest: Object.freeze(['boss']),
+  mu_itsuwari_no_gaika: Object.freeze(['boss'])
 });
 const rhythmSongGenreTags = song => {
   const tags = song && RHYTHM_SONG_GENRE_TAGS[song.songId];
@@ -9099,6 +9107,7 @@ const Audio_ = (() => {
     "audio/bgm-monsuc-training.mp3": "9bfeb31fb38a",
     "audio/bgm-monsuc-win.mp3": "b708c1a263da",
     "audio/bgm-mou-hitotsu-no-sekai-e.mp3": "633ed0ee2501",
+    "audio/bgm-mu-itsuwari-no-gaika.mp3": "82c7bf6399dd",
     "audio/bgm-neji-wa-ippon.mp3": "d790eb0f03d7",
     "audio/bgm-nnrt.mp3": "994de1aad060",
     "audio/bgm-nothing-without-you.mp3": "4cb261cf1cd9",
