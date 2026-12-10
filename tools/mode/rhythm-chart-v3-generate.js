@@ -539,8 +539,6 @@ let registryEntry=null;
     // --hell-density で HELL の量の倍率を渡せる(rhythm-hell-mix.js の SONGS の hellDensity・2026-10-21 社長「ざしてぃを60ぐらいまで下げる」「すてぃうぃずみーだけ上げる」)。
     //   0.5〜2。1より小さいと量を減らす(拾う音の範囲は広げない)。曲の一覧の値より優先。HELL のときだけ効く
     {const cli=Number(arg('--hell-density',NaN));if(Number.isFinite(cli)&&cli>=.5&&cli<=2&&cli!==1)audio.hellDensity=cli;}
-    // HELL の山の厚み(hellPeak・2026-12-10 r1210-095)。書いた曲の HELL だけ。中身は下の hellPeakPlan
-    if(entry&&entry.hellPeak&&typeof entry.hellPeak==='object')audio.hellPeak=entry.hellPeak;
     registryEntry=entry||null;
     if(entry&&entry.flowPlacement===true&&!process.argv.includes('--no-flow'))FLOW_ON=true;
     if(entry&&(entry.refShapes===true||Array.isArray(entry.refShapes))&&!process.argv.includes('--no-ref-shapes')&&!REF_SHAPES_ON)REF_SHAPES_ON=entry.refShapes;
@@ -1228,19 +1226,6 @@ const priorityOf=onset=>{
 const priorityByGrid=new Map(allOnsets.map(onset=>[onset.grid,priorityOf(onset)]));
 
 // ============================================================================
-// HELL の山の厚み(hellPeak・2026-12-10 r1210-095)。曲の一覧に書いた曲の HELL だけ。
-//   { at:[[開始ms,終わりms],…] } … 人が選んだ山の区間(聴きどころ)。小節の頭がこの中にある小節を山にする
-//   { auto:0.2 }                  … 解析の盛り上がり(structure.bars の intensity)の高い小節から、曲の小節の2割まで
-//   boost(既定 1.6・1〜3)        … 山の小節の取り分の倍率。全体の数は変えない(谷の小節がそのぶん軽くなる)
-const hellPeakPlan=(audio,minBar,maxBar)=>{
-  const o=audio&&audio.hellPeak;if(!o||typeof o!=='object')return null;
-  const boost=Math.max(1,Math.min(3,Number.isFinite(Number(o.boost))?Number(o.boost):1.6)),bars=new Set();
-  if(Array.isArray(o.at))for(let bar=minBar;bar<=maxBar;bar++){const at=gridTimeMs(bar*BAR);if(o.at.some(w=>Array.isArray(w)&&at>=Number(w[0])&&at<Number(w[1])))bars.add(bar);}
-  const share=Number(o.auto);
-  if(Number.isFinite(share)&&share>0&&Array.isArray(audio.structure&&audio.structure.bars)){
-    const list=audio.structure.bars.filter(b=>b.bar>=minBar&&b.bar<=maxBar).slice().sort((a,b)=>(Number(b.intensity)||0)-(Number(a.intensity)||0)||a.bar-b.bar);
-    for(const b of list.slice(0,Math.round((maxBar-minBar+1)*Math.min(.5,share))))bars.add(b.bar);}
-  return bars.size?{bars,boost}:null;};
 // 1つの難易度を組み立てる
 // ============================================================================
 const buildChart=(difficulty,options={})=>{
@@ -1359,17 +1344,11 @@ const buildChart=(difficulty,options={})=>{
   //   落としてしまうと「曲の山なのにノーツが来ない」になる。いちばん良い判定(MARVELOUS)の窓は
   //   ±55msなので、43msずれた音を格子へ寄せて置いても**まだ最良の判定の中**に入る。
   //   43msという線は、耳で確かめるときの許容(earReviewMaxOffsetMs)と同じものを使う。
-  // HELL の山の厚み(hellPeak・2026-12-10 r1210-095 社長「道具を強くして 76 を狙う」)。書いた曲の HELL だけ。書いていない曲は1音も変わらない。
-  //   選んだ山の小節だけ、拾う範囲を hellWide と同じに広げ(弱い裏の音・ずれ43msまで)、取り分を boost 倍にする。
-  //   全体の数(targetCount)は変えないので、そのぶん谷の小節が軽くなる(量でなく山で重く・休みを残す。スキル 6-4)
-  const hellPeak=difficulty==='HELL'?hellPeakPlan(audio,minBar,maxBar):null;
-  const peakBar=bar=>!!hellPeak&&hellPeak.bars.has(bar);
-  const peakGrid=grid=>peakBar(Math.floor(grid/BAR));
-  const peakOffsetAllowance=onset=>onset.character==='FULL'||hellWide||peakGrid(onset.grid)
+  const peakOffsetAllowance=onset=>onset.character==='FULL'||hellWide
     ?COMMON.earReviewMaxOffsetMs:COMMON.maxAbsPeakOffsetMs;
   const pool=allOnsets.filter(onset=>
     onset.grid%P.lattice===0&&Math.abs(onset.gridOffsetMs)<=peakOffsetAllowance(onset)
-    &&(offBeatFloor<=0||onBeatOrEighth(onset)||onset.strength>=offBeatFloor||peakGrid(onset.grid)));
+    &&(offBeatFloor<=0||onBeatOrEighth(onset)||onset.strength>=offBeatFloor));
   const poolGrids=new Set(pool.map(onset=>onset.grid));
   // 全体で何個置くかを先に決める（1拍あたりの目標を、毎秒の下限・上限で挟む）。
   // これで曲が変わっても、遊んだ感じの忙しさがそろう。
@@ -1431,7 +1410,7 @@ const buildChart=(difficulty,options={})=>{
   if(difficulty==='MASTER'||difficulty==='HELL')notice.push(`引き出し ${drawers.drawerLine(r2)}`);
   let weightSum=0;
   for(let bar=minBar;bar<=maxBar;bar++){
-    const weight=weights.get(bar)*drawers.r2BarScale(r2,bar,gridTimeMs(bar*BAR))*(tameBars.has(bar)?CHORUS_TAME.scale:1)*(peakBar(bar)?hellPeak.boost:1);
+    const weight=weights.get(bar)*drawers.r2BarScale(r2,bar,gridTimeMs(bar*BAR))*(tameBars.has(bar)?CHORUS_TAME.scale:1);
     weights.set(bar,weight);
     weightSum+=weight;
   }
@@ -1472,8 +1451,7 @@ const buildChart=(difficulty,options={})=>{
     // 引き上げ・切り下げたぶんは後ろの小節へ回さない(回すと、繰り返しの区切りの直後が丸ごと空く／詰まる)。
     // Rev.25: 盛り上がる区切りの中の繰り返しは、上乗せを元の1/2まで広げる(2番のサビで薄くならないように)
     const repeatExtra=sectionRoleForBar(bar)==='climax'?BUILD_UP.climaxRepeatExtra:1/4;
-    // hellPeak の山の小節は、写しの数の上限を外す(取り分まで取る。取る順は写しの位置が先のまま)
-    const limit=sourceOffsets&&!peakBar(bar)
+    const limit=sourceOffsets
       ?Math.min(Math.max(share,sourceOffsets.size),sourceOffsets.size+Math.max(1,Math.ceil(sourceOffsets.size*repeatExtra)))
       :share;
     // R6: 軽くする区切りは、小節ごとの上限まで(端数は次の小節へ持ち越す)
@@ -1511,7 +1489,6 @@ const buildChart=(difficulty,options={})=>{
     picked.push(...taken);
   }
   picked.sort((a,b)=>a.grid-b.grid);
-  if(hellPeak)notice.push(`山の厚み(hellPeak): 山の小節 ${hellPeak.bars.size}・取り分 ${hellPeak.boost}倍 → 拾った音 山 ${picked.filter(o=>peakGrid(o.grid)).length}・ほか ${picked.filter(o=>!peakGrid(o.grid)).length}`);
   // Rev.38: 短い動機の写し。拾った音の位置が決まったので、同じリズムで音の上下も似ている1〜2小節を探して写しの元に足す
   {
     const offsets=new Map();
