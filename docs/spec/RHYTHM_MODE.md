@@ -8739,5 +8739,5 @@ songId `make_room`。元の音源(mp3)・ジャケット・歌詞カードは `t
 
 - **歯ごたえ**: 社長の目標「最上位のボス級」EASY 13 / NORMAL 18 / HARD 25 / EXPERT 37 / MASTER 51 / HELL 76(r1210-082・092)。自動のままでは 9/12/20/28/41 で届かず、
   `chartIntensity:'extreme'`・`challengeFactor:1.25`(EASY・NORMAL を上げる。1.35 を超えると NORMAL が HARD を追い越す)・`sustainScale`(NORMAL .6・HARD .3・EXPERT .2・MASTER .3 = 長押しを減らしてタップへ)・
-  `masterDensity:1.75`。そのうえで前半を間引き後半を足して(「後半ほど苦しく」)13/19/25/37/50 に合わせた。HELL は variant 3・`hellDensity:1.3` で 73(量を増やしても頭打ち・手で足すと ⑨ の休みを割る)。
+  `masterDensity:1.75`。そのうえで前半を間引き後半を足して(「後半ほど苦しく」)13/19/25/37/50 に合わせた。HELL は variant 3・`hellDensity:1`・`peakSky`(山場だけ片手空中・r1210-096)で 76。
   記録: `docs/progress/beat/mu-gaika-b-2026-12-10/README.md`
