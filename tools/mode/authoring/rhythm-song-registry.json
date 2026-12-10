@@ -2669,13 +2669,15 @@
     "subdivisionsPerBeat": 4,
     "source": "detected"
    },
-   "chartIntensity": "mild",
-   "chartIntensityByDifficulty": {
-    "NORMAL": "strong",
-    "HARD": "strong",
-    "MASTER": "strong"
+   "chartIntensity": "extreme",
+   "challengeFactor": 1.25,
+   "sustainScale": {
+    "NORMAL": 0.6,
+    "HARD": 0.3,
+    "EXPERT": 0.2,
+    "MASTER": 0.3
    },
-   "energySpread": "strong"
+   "masterDensity": 1.75
   }
  }
 }
