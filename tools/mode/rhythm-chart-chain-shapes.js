@@ -14,7 +14,7 @@
 //   ・使った形を数えて散らす(同じ形が続かない・使った回数の少ない形から)。乱数は使わない(同じ入力なら毎回同じ)
 //   ・形ごとに入り切りできる(下の CHAIN_SHAPE_CATALOG の on)。曲の一覧の chainShapes:true は on の形だけ、
 //     chainShapes:["kink_shallow","zigzag"] は書いた形だけ。--chain-shapes all|<id,id> で試せる
-//   ・**既定は切**。chainShapes を書いていない曲は Rev.47 と1音も同じ(社長が見本を見て OK するまで道具の既定に入れない)
+//   ・**既定は切**。chainShapes を書いていない曲は Rev.47 と1音も同じ。新曲は基本あり(台帳 r1210-071・社長が12の形の見本を見て「全部使う」)
 //
 // 【守ること】(CHAIN SLIDE の決めごと r1209-017 とその追記・tools/mode/CLAUDE.md の手の決まり)
 //   ・地上だけ。帯の長さは 0.3〜1 秒(折れのある形。1本の斜めは今までどおり 0.3〜0.5 秒)。公開の見張り(rhythm-node-band-check.js)の 0.25〜1 秒の中
