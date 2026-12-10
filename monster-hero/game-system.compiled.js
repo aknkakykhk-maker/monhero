@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 328ed340bb2ff5cb
+// source-sha256: 1c31bf71ba5257bb
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -722,6 +722,9 @@ const EVENT_REPLAY_RELEASE_FLAGS = Object.freeze({
   get xmasStoryPrologue() {
     return typeof RELEASE_FLAGS !== 'undefined' && RELEASE_FLAGS.xmasStoryPrologue === true;
   },
+  get rhythmDungeonStory() {
+    return typeof RELEASE_FLAGS !== 'undefined' && RELEASE_FLAGS.rhythmDungeonStory === true;
+  },
   get raidXmas() {
     return typeof RELEASE_FLAGS !== 'undefined' && RELEASE_FLAGS.raidXmas === true;
   }
@@ -833,6 +836,12 @@ const EVENT_REPLAY_GROUPS = Object.freeze([{
   label: 'モンヒロサクセス',
   note: '新しい育成場のお話',
   color: '#4ade80'
+}, {
+  id: 'beat_dungeon',
+  genre: 'play',
+  label: 'ビートダンジョン',
+  note: '穴の底の曲のお話',
+  color: '#c084fc'
 }, {
   id: 'issa_song',
   genre: 'song',
@@ -8201,7 +8210,10 @@ const normalizeRhythmBestRecord = value => {
     fullCombo: source.fullCombo === true,
     allExcellent: source.allExcellent === true,
     allMarvelous: source.allMarvelous === true,
-    judgments: Object.fromEntries(RHYTHM_JUDGMENT_IDS.map(id => [id, count(source.judgments?.[id] ?? source[id])]))
+    judgments: Object.fromEntries(RHYTHM_JUDGMENT_IDS.map(id => [id, count(source.judgments?.[id] ?? source[id])])),
+    ...(source.nodeJudgments && typeof source.nodeJudgments === 'object' && !Array.isArray(source.nodeJudgments) ? {
+      nodeJudgments: Object.fromEntries(RHYTHM_JUDGMENT_IDS.map(id => [id, count(source.nodeJudgments[id])]))
+    } : {})
   };
 };
 const RHYTHM_HELL_BEST_RESCALED_KEY = 'mh_rhythm_hell_best_rescaled_v1';
@@ -8290,6 +8302,22 @@ const rhythmResultAchievements = (judgments, totalNotes, tickMiss = 0, nodeBelow
     allMarvelous: kept && nodeMarv && totalNotes > 0 && counts.MARVELOUS === totalNotes
   };
 };
+const rhythmJudgmentsWithNodes = (judgments, nodeJudgments) => Object.fromEntries(RHYTHM_JUDGMENT_IDS.map(id => {
+  const base = Math.max(0, Math.floor(Number(judgments?.[id]) || 0));
+  const node = nodeJudgments && typeof nodeJudgments === 'object' && !Array.isArray(nodeJudgments) ? Math.max(0, Math.floor(Number(nodeJudgments[id]) || 0)) : 0;
+  return [id, base + node];
+}));
+const rhythmTicksWithoutNodes = (result, nodeJudgments, nodeTotal) => {
+  const n = id => Math.max(0, Math.floor(Number(nodeJudgments?.[id]) || 0));
+  const nodeMiss = n('MISS') + n('BAD'),
+    nodeOk = n('MARVELOUS') + n('EXCELLENT') + n('GREAT') + n('GOOD');
+  const total = Math.max(0, Math.floor(Number(result?.tickTotal) || 0) - Math.max(0, Math.floor(Number(nodeTotal) || 0)));
+  return {
+    total,
+    just: Math.min(total, Math.max(0, Math.floor(Number(result?.tickJust) || 0) - nodeOk)),
+    miss: Math.max(0, Math.floor(Number(result?.tickMiss) || 0) - nodeMiss)
+  };
+};
 const mergeRhythmBestRecord = (current, result) => {
   const previous = normalizeRhythmBestRecord(current),
     score = Math.max(0, Math.floor(Number(result?.score) || 0));
@@ -8298,6 +8326,7 @@ const mergeRhythmBestRecord = (current, result) => {
     ...previous,
     bestScore: isNewRecord ? score : previous.bestScore,
     judgments: isNewRecord ? result?.judgments : previous.judgments,
+    nodeJudgments: isNewRecord ? result?.nodeJudgments : previous.nodeJudgments,
     maxCombo: Math.max(previous.maxCombo, Math.max(0, Math.floor(Number(result?.maxCombo) || 0))),
     played: true,
     clear: previous.clear || result?.cleared !== false,
@@ -8485,6 +8514,7 @@ const DEFAULT_BGM_ARRANGEMENT = Object.freeze({
   beyondSameSkyStoryEvent: 'original_event_01',
   desertCrownStoryEvent: 'original_event_01',
   nejiWaIpponStoryEvent: 'original_event_01',
+  rhythmDungeonStoryEvent: 'original_event_01',
   sparklingPinkStoryEvent: 'melo_sparkling_pink_overture',
   kikiTwintailStoryEvent: 'melo_seasons_of_a_little_plaza',
   erubinJoinStoryEvent: 'original_event_01',
@@ -8598,6 +8628,11 @@ const EVENT_BGM_SCENES = Object.freeze({
   beyond_same_sky_story: 'beyondSameSkyStoryEvent',
   desert_crown_story: 'desertCrownStoryEvent',
   neji_wa_ippon_story: 'nejiWaIpponStoryEvent',
+  rhythm_dungeon_story_1: 'rhythmDungeonStoryEvent',
+  rhythm_dungeon_story_2: 'rhythmDungeonStoryEvent',
+  rhythm_dungeon_story_3: 'rhythmDungeonStoryEvent',
+  rhythm_dungeon_story_4: 'rhythmDungeonStoryEvent',
+  rhythm_dungeon_story_5: 'rhythmDungeonStoryEvent',
   sparkling_pink_kiki_story: 'sparklingPinkStoryEvent',
   kiki_twintail_2026_11: 'kikiTwintailStoryEvent',
   erubin_join_2026_11: 'erubinJoinStoryEvent',
@@ -17849,6 +17884,13 @@ const RELEASE_FLAGS = {
       return false;
     }
   },
+  get rhythmDungeonStory() {
+    try {
+      return typeof rhythmDungeonStoryOpen === 'function' && rhythmDungeonStoryOpen();
+    } catch (_) {
+      return false;
+    }
+  },
   get battle5() {
     return Date.now() >= Date.parse(typeof BATTLE5_RELEASE_AT === 'string' ? BATTLE5_RELEASE_AT : '2026-11-28T10:00:00+09:00');
   },
@@ -18502,6 +18544,7 @@ const BEYOND_SAME_SKY_STORY_ID = 'beyond_same_sky_story';
 const DESERT_CROWN_STORY_ID = 'desert_crown_story';
 const DESERT_CROWN_AFTER_STORY_ID = 'beyond_same_sky_story';
 const NEJI_WA_IPPON_STORY_ID = 'neji_wa_ippon_story';
+const RHYTHM_DUNGEON_STORY_IDS = ['rhythm_dungeon_story_1', 'rhythm_dungeon_story_2', 'rhythm_dungeon_story_3', 'rhythm_dungeon_story_4', 'rhythm_dungeon_story_5'];
 const RHYTHM_GRAND_OPEN_STORY_ID = 'rhythm_grand_open';
 const SORASHIDO_GIFT_KEY = 'mh_sorashido_gift_v1';
 const SORASHIDO_GIFT_BEAT_POINTS = 10000;
@@ -51748,6 +51791,10 @@ const RhythmTapTest = ({
             }
             if (g === 'GREAT' || g === 'GOOD') run.nodeBelowExc = (Number(run.nodeBelowExc) || 0) + 1;
           }
+          {
+            const nc = run.nodeCounts || (run.nodeCounts = Object.fromEntries(RHYTHM_JUDGMENT_IDS.map(id => [id, 0])));
+            if (Object.prototype.hasOwnProperty.call(nc, g)) nc[g]++;
+          }
           shown = g;
           if (!judgment && g !== 'MISS') try {
             RHYTHM_NOTE_SE_RUNTIME.playClear(g);
@@ -52293,11 +52340,17 @@ const RhythmTapTest = ({
     } : award;
     const eventPointAward = !debugPlay && !tutorial && !calibrating && !assistOn && typeof RELEASE_FLAGS !== 'undefined' && RELEASE_FLAGS?.rhythmEventPoints === true && typeof rhythmEventPointAwardAt === 'function' ? scaleForMulti(rhythmEventPointAwardAt(Date.now(), song.songId, score, Number(song.playDurationMs) || Number(rawChart && rawChart.durationMs) || 0)) : null;
     const calibration = calibrating ? rhythmCalibrationOffsetFromTaps((Array.isArray(run.deltas) ? run.deltas : []).slice(RHYTHM_CALIBRATION_WARMUP_COUNT)) : null;
+    const nodeBandNotes = run.tickRules ? run.notes.filter(rhythmNoteIsNodeBand) : [];
+    const nodeTotal = nodeBandNotes.length ? rhythmComboTickTotal(nodeBandNotes) : 0;
+    const nodeJudgments = nodeTotal > 0 ? Object.fromEntries(RHYTHM_JUDGMENT_IDS.map(id => [id, Math.max(0, Number(run.nodeCounts?.[id]) || 0)])) : null;
     const result = {
       score,
       judgments: {
         ...run.counts
       },
+      ...(nodeJudgments ? {
+        nodeJudgments
+      } : {}),
       maxCombo: run.maxCombo,
       ...(run.tickRules ? {
         scoreVersion: 2,
@@ -52391,9 +52444,7 @@ const RhythmTapTest = ({
       score,
       combo: run.combo,
       maxCombo: run.maxCombo,
-      counts: {
-        ...run.counts
-      },
+      counts: rhythmJudgmentsWithNodes(run.counts, nodeJudgments),
       fast: run.fast,
       slow: run.slow,
       fastLow: Number(run.fastLow) || 0,
@@ -52401,6 +52452,9 @@ const RhythmTapTest = ({
       precise: run.precise,
       result: {
         ...result,
+        ...(nodeJudgments ? {
+          tickShown: rhythmTicksWithoutNodes(result, nodeJudgments, nodeTotal)
+        } : {}),
         isNewRecord,
         previousBestScore,
         countAnim,
@@ -55175,17 +55229,24 @@ const RhythmTapTest = ({
       'data-count-at': RC.comboAt,
       'data-count-ms': RC.comboMs,
       'data-count-plain': '1'
-    } : {}), view.maxCombo), view.result?.scoreVersion === 2 && React.createElement("small", {
-      "data-rhythm-result-ticks": true,
-      className: "mt-0.5 block text-[10px] font-bold leading-tight text-slate-300"
-    }, "刻み ", React.createElement("b", {
-      className: "tabular-nums text-white"
-    }, view.result.tickJust), "/", view.result.tickTotal, view.result.tickMiss > 0 ? React.createElement("span", {
-      className: "inline-block whitespace-nowrap text-rose-300"
-    }, "(MISS ", view.result.tickMiss, ")") : null, React.createElement("span", {
-      className: "block text-left text-[9px] font-bold text-slate-400",
-      style: JA_WRAP_STYLE
-    }, jaWrap('ホールド・スライドの刻みもコンボに数えます'))), React.createElement("div", {
+    } : {}), view.maxCombo), view.result?.scoreVersion === 2 && (() => {
+      const tk = view.result.tickShown || {
+        just: view.result.tickJust,
+        total: view.result.tickTotal,
+        miss: view.result.tickMiss
+      };
+      return React.createElement("small", {
+        "data-rhythm-result-ticks": true,
+        className: "mt-0.5 block text-[10px] font-bold leading-tight text-slate-300"
+      }, "刻み ", React.createElement("b", {
+        className: "tabular-nums text-white"
+      }, tk.just), "/", tk.total, tk.miss > 0 ? React.createElement("span", {
+        className: "inline-block whitespace-nowrap text-rose-300"
+      }, "(MISS ", tk.miss, ")") : null, React.createElement("span", {
+        className: "block text-left text-[9px] font-bold text-slate-400",
+        style: JA_WRAP_STYLE
+      }, jaWrap('ホールド・スライドの刻みもコンボに数えます')));
+    })(), React.createElement("div", {
       className: "mt-1.5 grid w-full grid-cols-2 gap-1 text-[10px] font-black"
     }, React.createElement("span", {
       "data-rhythm-result-fast": true,
@@ -72194,6 +72255,142 @@ const rhythmDungeonUseOne = (daily, courseId) => ({
     [courseId]: (daily.counts && daily.counts[courseId] || 0) + 1
   }
 });
+const RHYTHM_DUNGEON_STORY_PUBLIC_RELEASE = true;
+const RHYTHM_DUNGEON_STORY_ID_LIST = Object.freeze(['rhythm_dungeon_story_1', 'rhythm_dungeon_story_2', 'rhythm_dungeon_story_3', 'rhythm_dungeon_story_4', 'rhythm_dungeon_story_5']);
+const rhythmDungeonStoryNextId = (seen, best) => {
+  if (!Array.isArray(seen)) return null;
+  const idx = RHYTHM_DUNGEON_STORY_ID_LIST.findIndex(id => !seen.includes(id));
+  if (idx < 0) return null;
+  if (idx === 0) return RHYTHM_DUNGEON_STORY_ID_LIST[0];
+  const row = best && typeof best === 'object' ? best[RHYTHM_DUNGEON_TIER_IDS[idx - 1]] : null;
+  return row && Number.isFinite(Number(row.clears)) && Number(row.clears) > 0 ? RHYTHM_DUNGEON_STORY_ID_LIST[idx] : null;
+};
+const RHYTHM_DUNGEON_STORY_BOSS_LINES = Object.freeze({
+  'beginner:5': {
+    who: 'atsu',
+    t: '次はボスだね笑 部屋の主、出てくるかも笑'
+  },
+  'middle:5': {
+    who: 'momosuke',
+    t: 'ここの主、さっきより大きい音してない？ w'
+  },
+  'middle:10': {
+    who: 'kiki',
+    t: '奥から、重い音がしまつ……。気を引きしめて、でつ'
+  },
+  'upper:5': {
+    who: 'mua',
+    t: '影の気配、まぢで近いぢゃん……！'
+  },
+  'upper:10': {
+    who: 'atsu',
+    t: 'ここまで来たら、ボスくらい笑って行こ笑'
+  },
+  'hell:5': {
+    who: 'kiki',
+    t: 'ここは部屋の中心に近いでつ。曲の音が、体にひびきまつ'
+  },
+  'hell:10': {
+    who: 'mua',
+    t: '最後の番人ぢゃん！ ここを越えたら、あの子に会えるかも！'
+  }
+});
+const RHYTHM_DUNGEON_STORY_ENDLESS_BOSS_LINES = Object.freeze([{
+  who: 'mua',
+  t: 'また番人ぢゃん！'
+}, {
+  who: 'momosuke',
+  t: '部屋が増えたぶん、番人も増えた？ w'
+}, {
+  who: 'kiki',
+  t: '気を引きしめまつ、でつ'
+}, {
+  who: 'atsu',
+  t: 'いつもの番人だよ笑 いつも通りいこ笑'
+}]);
+const RHYTHM_DUNGEON_STORY_MILESTONE_LINES = Object.freeze({
+  10: {
+    who: 'kiki',
+    t: 'もう10階でつ……。部屋が、あとから増えているようでつ'
+  },
+  20: {
+    who: 'mua',
+    t: '20階！ まぢどこまで続くぢゃん！ ……でも曲、ずっと聞こえる！'
+  },
+  30: {
+    who: 'momosuke',
+    t: '30階だって w 部屋、わたしたちが降りるたびに増えてない？'
+  },
+  40: {
+    who: 'atsu',
+    t: '40階か笑 ここまで来たら、もう住めそうだよね笑'
+  },
+  50: {
+    who: 'mua',
+    t: '50階……！ 緑の子も、どこかで聞いててくれてるかな'
+  }
+});
+const RHYTHM_DUNGEON_STORY_MILESTONE_POOL = Object.freeze({
+  kiki: Object.freeze(['{f}階でつ……。曲は、ずっとやさしいままでつね', '部屋の数を、数えるのをやめまちた。……でも、曲は数えられまつ', 'ここまで潜ったことを、ちゃんと覚えておきたいでつ']),
+  momosuke: Object.freeze(['{f}階って w もうただの旅じゃん', 'ねえ、緑の子、どこかで聞いてるかな。聞こえてたらうれしいんだけど', '部屋、増えるの早くない？ w わたしたちが追いつけないじゃん']),
+  atsu: Object.freeze(['{f}階笑 ここまで来たら、もう家だね笑', '曲が鳴ってるかぎり、まだ行けるよね笑', '疲れたら帰ればいいしね笑 でも、あと1階だけ笑']),
+  mua: Object.freeze(['{f}階！ まぢすごいぢゃん、あたしたち！', 'どこまで続くか分かんないけど、この曲があれば怖くないぢゃん！', '曲、さっきよりちょっと嬉しそうぢゃん？ 気のせいかな'])
+});
+const RHYTHM_DUNGEON_STORY_MILESTONE_ORDER = Object.freeze(['kiki', 'momosuke', 'atsu', 'mua']);
+const RHYTHM_DUNGEON_STORY_HUNDRED = Object.freeze([{
+  who: 'kiki',
+  t: '{f}階でつ……。みなさんのおかげでつ'
+}, {
+  who: 'momosuke',
+  t: '{f}階だって w ここ、もうわたしたちの部屋じゃん'
+}, {
+  who: 'atsu',
+  t: '{f}階笑 おつかれ笑'
+}, {
+  who: 'mua',
+  t: '全員そろって{f}階ぢゃん！ いえーい！'
+}]);
+const rhythmDungeonStoryBand = (courseId, nextFloor) => {
+  const c = RHYTHM_DUNGEON_COURSES[courseId];
+  const f = Math.floor(Number(nextFloor));
+  if (!c || !Number.isFinite(f) || f < 1) return null;
+  if (rhythmDungeonIsBoss(f)) {
+    const row = c.kind === 'endless' ? RHYTHM_DUNGEON_STORY_ENDLESS_BOSS_LINES[(f / RHYTHM_DUNGEON_BOSS_EVERY - 1) % RHYTHM_DUNGEON_STORY_ENDLESS_BOSS_LINES.length] : RHYTHM_DUNGEON_STORY_BOSS_LINES[`${courseId}:${f}`];
+    return row ? {
+      kind: 'boss',
+      head: '',
+      rows: [row]
+    } : null;
+  }
+  const done = f - 1;
+  if (c.kind !== 'endless' || done < 10 || done % 10 !== 0) return null;
+  const fill = t => String(t).replace('{f}', String(done));
+  if (done % 100 === 0) return {
+    kind: 'milestone',
+    head: `${done}階に到達`,
+    rows: RHYTHM_DUNGEON_STORY_HUNDRED.map(r => ({
+      who: r.who,
+      t: fill(r.t)
+    }))
+  };
+  const fixed = RHYTHM_DUNGEON_STORY_MILESTONE_LINES[done];
+  if (fixed) return {
+    kind: 'milestone',
+    head: `${done}階に到達`,
+    rows: [fixed]
+  };
+  const n = done / 10;
+  const who = RHYTHM_DUNGEON_STORY_MILESTONE_ORDER[(n - 6) % RHYTHM_DUNGEON_STORY_MILESTONE_ORDER.length];
+  const pool = RHYTHM_DUNGEON_STORY_MILESTONE_POOL[who];
+  return {
+    kind: 'milestone',
+    head: `${done}階に到達`,
+    rows: [{
+      who,
+      t: fill(pool[Math.floor((n - 6) / RHYTHM_DUNGEON_STORY_MILESTONE_ORDER.length) % pool.length])
+    }]
+  };
+};
 const MULTI_STAMP_KEY = 'mh_multi_stamps_v1';
 const MULTI_STAMP_PREFS_KEY = 'mh_multi_stamp_prefs_v1';
 const MULTI_STAMP_SEND_GAP_MS = 2000;
@@ -85777,7 +85974,7 @@ function RhythmRankingScreen({
     }, id), React.createElement("dd", {
       "data-rhythm-judgment-row": id,
       className: "text-right font-mono"
-    }, rhythmRankingDetail.detail?.judgments?.[id] ?? 0)))), !Number.isFinite(Number(rhythmRankingDetail.detail?.precise)) && React.createElement("p", {
+    }, rhythmJudgmentsWithNodes(rhythmRankingDetail.detail?.judgments, rhythmRankingDetail.detail?.nodeJudgments)[id] ?? 0)))), !Number.isFinite(Number(rhythmRankingDetail.detail?.precise)) && React.createElement("p", {
       style: JA_WRAP_STYLE,
       "data-rhythm-ranking-precise-missing": true,
       className: "mt-1 text-[8px] text-slate-500"
@@ -119870,6 +120067,47 @@ const rhythmDungeonPreviewOn = () => {
   }
 };
 const rhythmDungeonOpen = () => RHYTHM_DUNGEON_PUBLIC_RELEASE || rhythmDungeonPreviewOn();
+const RHYTHM_DUNGEON_STORY_PREVIEW_KEY = 'mh_rhythm_dungeon_story_preview_proto';
+const rhythmDungeonStoryPreviewOn = () => {
+  try {
+    return typeof localStorage !== 'undefined' && localStorage.getItem(RHYTHM_DUNGEON_STORY_PREVIEW_KEY) === '1';
+  } catch {
+    return false;
+  }
+};
+const rhythmDungeonStoryOpen = () => RHYTHM_DUNGEON_STORY_PUBLIC_RELEASE || rhythmDungeonStoryPreviewOn();
+function RhythmDungeonStoryPreviewSwitch({
+  onChange
+}) {
+  const [on, setOn] = React.useState(() => rhythmDungeonStoryPreviewOn());
+  const set = v => {
+    try {
+      if (v) localStorage.setItem(RHYTHM_DUNGEON_STORY_PREVIEW_KEY, '1');else localStorage.removeItem(RHYTHM_DUNGEON_STORY_PREVIEW_KEY);
+    } catch (e) {}
+    setOn(v);
+    onChange && onChange();
+  };
+  return React.createElement("div", {
+    "data-rhythm-dungeon-story-preview": true,
+    className: "mt-3 border-t border-violet-400/30 pt-2"
+  }, React.createElement("p", {
+    className: "text-[10px] font-bold text-violet-200/90"
+  }, "ビートダンジョンのお話を見る(公開の前・この端末だけ)。入にすると、HOME に着いたときにお話が届き、ダンジョンの中にひとことの帯が出ます(回想にも並びます)。"), React.createElement("div", {
+    className: "mt-2 grid grid-cols-2 gap-2"
+  }, React.createElement("button", {
+    type: "button",
+    "data-rhythm-dungeon-story-preview-pick": "off",
+    "aria-pressed": !on,
+    onClick: () => set(false),
+    className: `min-h-[44px] rounded-xl text-xs font-black ${!on ? 'bg-violet-700 text-white ring-2 ring-violet-200' : 'bg-slate-800 text-slate-300'}`
+  }, "切"), React.createElement("button", {
+    type: "button",
+    "data-rhythm-dungeon-story-preview-pick": "on",
+    "aria-pressed": on,
+    onClick: () => set(true),
+    className: `min-h-[44px] rounded-xl text-xs font-black ${on ? 'bg-violet-700 text-white ring-2 ring-violet-200' : 'bg-slate-800 text-slate-300'}`
+  }, "入")));
+}
 function RhythmDungeonPreviewSwitch({
   onChange
 }) {
@@ -120107,6 +120345,16 @@ const rhythmDungeonAbandonFloor = () => RHYTHM_DUNGEON_STORE.update(st => st.run
   next: null
 })) : null);
 const RHYTHM_DUNGEON_CSS = `
+.mhdg-sty{flex-shrink:0;display:flex;flex-direction:column;gap:6px;width:100%;text-align:left;margin-bottom:8px;padding:8px 12px;border-radius:14px;border:1px solid #f0abfc88;background:rgba(40,12,70,.92);color:#f1f5f9;font-family:inherit}
+.mhdg-sty.milestone{border-color:#38bdf8;background:linear-gradient(90deg,rgba(8,47,73,.95),rgba(30,27,75,.95))}
+.mhdg-sty .k{font-size:11px;font-weight:900;letter-spacing:.12em;color:#7dd3fc}
+.mhdg-sty .d{display:flex;gap:10px;align-items:center}
+.mhdg-sty img{width:44px;height:44px;border-radius:999px;object-fit:cover;object-position:50% 14%;border:2px solid #f9a8d4;background:#2a1450;flex-shrink:0}
+.mhdg-sty.milestone img{border-color:#7dd3fc}
+.mhdg-sty .p{display:flex;flex-direction:column;min-width:0}
+.mhdg-sty .nm{font-size:11px;font-weight:900;color:#f9a8d4}
+.mhdg-sty.milestone .nm{color:#7dd3fc}
+.mhdg-sty .t{font-size:14px;font-weight:700;line-height:1.45}
 .mhdg{position:relative;display:flex;flex-direction:column;height:100%;min-height:0;color:#f1f5f9;background:radial-gradient(120% 60% at 50% 0%,rgba(168,85,247,.32),transparent 60%),#0b0620}
 .mhdg-hd{display:flex;align-items:center;gap:8px;min-height:52px;padding:4px 12px 0;flex-shrink:0}
 .mhdg-back{display:flex;align-items:center;gap:4px;min-height:44px;padding:0 4px;font-size:13px;font-weight:900;white-space:nowrap}
@@ -120288,6 +120536,7 @@ const RhythmDungeonScreen = ({
   }, [kind]);
   const [chosen, setChosen] = React.useState('');
   const [busy, setBusy] = React.useState(false);
+  const [storyBandOff, setStoryBandOff] = React.useState('');
   const run = st.run;
   const unlocked = React.useMemo(() => rhythmDungeonUnlockedFn(bestRecords), [bestRecords]);
   const pickable = React.useMemo(() => rhythmDungeonPickableIds(), []);
@@ -120762,13 +121011,16 @@ const RhythmDungeonScreen = ({
       onClick: play
     }, "演奏する ▶")));
   }
+  const storyBand = rhythmDungeonStoryOpen() ? rhythmDungeonStoryBand(run.course, run.floor) : null;
+  const shownRows = storyBand && storyBandOff !== `${run.course}:${run.floor}` ? Math.max(3, 8 - storyBand.rows.length * 2) : 8;
   const from = Math.max(1, run.floor - 3);
   const last = c.floors > 0 ? c.floors : Infinity;
-  const from2 = Math.max(1, Math.min(from, last - 7));
+  const from2 = Math.max(1, Math.min(from, last - (shownRows - 1)));
   const rows = [];
-  for (let f = from2; f < from2 + 8 && f <= last; f++) rows.push(f);
+  for (let f = from2; f < from2 + shownRows && f <= last; f++) rows.push(f);
   const byFloor = Object.fromEntries(run.floors.map(r => [r.floor, r]));
   const boss = rhythmDungeonIsBoss(run.floor);
+  const storyKey = `${run.course}:${run.floor}`;
   return React.createElement("div", {
     "data-mh-screen": true,
     "data-rhythm-dungeon": "map",
@@ -120813,7 +121065,26 @@ const RhythmDungeonScreen = ({
     id: id
   })) : React.createElement("span", null, "なし"))), React.createElement("div", {
     className: "mhdg-col"
-  }, React.createElement("div", {
+  }, storyBand && storyBandOff !== storyKey ? React.createElement("button", {
+    type: "button",
+    "data-rhythm-dungeon-story-band": storyBand.kind,
+    className: `mhdg-sty ${storyBand.kind}`,
+    onClick: () => setStoryBandOff(storyKey)
+  }, storyBand.head ? React.createElement("span", {
+    className: "k"
+  }, storyBand.head) : null, storyBand.rows.map((r, i) => React.createElement("span", {
+    key: i,
+    className: "d"
+  }, rhythmDungeonFaceSrc(r.who, 'normal') ? React.createElement("img", {
+    src: rhythmDungeonFaceSrc(r.who, 'normal'),
+    alt: ""
+  }) : null, React.createElement("span", {
+    className: "p"
+  }, React.createElement("span", {
+    className: "nm"
+  }, (rhythmDungeonAssistant(r.who) || {}).name || ''), React.createElement("span", {
+    className: "t"
+  }, r.t))))) : null, React.createElement("div", {
     className: "mhdg-floors"
   }, rows.map(f => {
     const r = byFloor[f];
@@ -340276,6 +340547,9 @@ function MonsterHeroGame() {
       fast: result.fast,
       slow: result.slow,
       precise: Math.max(0, Math.floor(Number(result.precise) || 0)),
+      ...(result.nodeJudgments && typeof result.nodeJudgments === 'object' ? {
+        nodeJudgments: Object.fromEntries(RHYTHM_JUDGMENT_IDS.map(id => [id, Math.max(0, Math.floor(Number(result.nodeJudgments[id]) || 0))]))
+      } : {}),
       fullCombo: !!result.fullCombo,
       allExcellent: !!result.allExcellent,
       allMarvelous: !!result.allMarvelous
@@ -341327,7 +341601,7 @@ function MonsterHeroGame() {
   const FLOWER3_RANKING_EVENT_ID = 'flower3_2026_11_23';
   const FLOWER3_OPEN_STORY_ID = 'flower3_2026_ep1';
   const FLOWER3_THANKS_STORY_ID = 'flower3_2026_ep8';
-  const RHYTHM_EVENT_STORY_IDS = [...HALLOWEEN_NIGHT_STORY_IDS, ...RAID_JACK_STORY_IDS, ...RAID_XMAS_STORY_IDS, ...PANDORA_WINGS_STORY_IDS, ...FLOWER3_STORY_IDS, FLOWER3_THANKS_STORY_ID, PANDORA_WINGS_THANKS_STORY_ID, MONBEAT_CUP_STORY_ID, MONBEAT_CUP_THANKS_STORY_ID, SYMPHONY_STORY_ID, SYMPHONY_THANKS_STORY_ID, RAID_JACK_RHYTHM_STORY_ID, RHYTHM_MASU_CALL_STORY_ID, BEAT_POINT_ALWAYS_STORY_ID, RHYTHM_SIX_LANE_STORY_ID, BEAT_POINT_UP_STORY_ID, RHYTHM_MULTI_FRIENDS_STORY_ID, RAID_JACK_HOWTO_STORY_ID, ATSU_JOIN_STORY_ID, KYUKO_JOIN_STORY_ID, SORASHIDO_JOIN_STORY_ID, ERUBIN_JOIN_STORY_ID, CARD_CUP_STORY_ID, RHYTHM_GRAND_OPEN_TEASER_STORY_ID, RHYTHM_GRAND_OPEN_STORY_ID, MONSUC_BETA_EP1_STORY_ID, MONSUC_BETA_EP2_STORY_ID, SPARKLING_PINK_STORY_ID, KYUKO_WINTER_STORY_ID, KIKI_TWINTAIL_STORY_ID, BEYOND_SAME_SKY_STORY_ID, DESERT_CROWN_STORY_ID, NEJI_WA_IPPON_STORY_ID];
+  const RHYTHM_EVENT_STORY_IDS = [...HALLOWEEN_NIGHT_STORY_IDS, ...RAID_JACK_STORY_IDS, ...RAID_XMAS_STORY_IDS, ...PANDORA_WINGS_STORY_IDS, ...FLOWER3_STORY_IDS, FLOWER3_THANKS_STORY_ID, PANDORA_WINGS_THANKS_STORY_ID, MONBEAT_CUP_STORY_ID, MONBEAT_CUP_THANKS_STORY_ID, SYMPHONY_STORY_ID, SYMPHONY_THANKS_STORY_ID, RAID_JACK_RHYTHM_STORY_ID, RHYTHM_MASU_CALL_STORY_ID, BEAT_POINT_ALWAYS_STORY_ID, RHYTHM_SIX_LANE_STORY_ID, BEAT_POINT_UP_STORY_ID, RHYTHM_MULTI_FRIENDS_STORY_ID, RAID_JACK_HOWTO_STORY_ID, ATSU_JOIN_STORY_ID, KYUKO_JOIN_STORY_ID, SORASHIDO_JOIN_STORY_ID, ERUBIN_JOIN_STORY_ID, CARD_CUP_STORY_ID, RHYTHM_GRAND_OPEN_TEASER_STORY_ID, RHYTHM_GRAND_OPEN_STORY_ID, MONSUC_BETA_EP1_STORY_ID, MONSUC_BETA_EP2_STORY_ID, SPARKLING_PINK_STORY_ID, KYUKO_WINTER_STORY_ID, KIKI_TWINTAIL_STORY_ID, BEYOND_SAME_SKY_STORY_ID, DESERT_CROWN_STORY_ID, NEJI_WA_IPPON_STORY_ID, ...RHYTHM_DUNGEON_STORY_IDS];
   const RHYTHM_EVENT_STORY_BY_EVENT = {
     [MONBEAT_CUP_EVENT_ID]: MONBEAT_CUP_STORY_ID,
     [SYMPHONY_EVENT_ID]: SYMPHONY_STORY_ID,
@@ -341889,6 +342163,22 @@ function MonsterHeroGame() {
     if (!(bootPhase === 'GAME' && gameState === 'HOME') || eventReplay || rhythmEventStoryPending || rhythmHellGuide) return;
     if (rhythmEventStoryStartedRef.current.includes(NEJI_WA_IPPON_STORY_ID)) return;
     setRhythmEventStoryPending(prev => prev || NEJI_WA_IPPON_STORY_ID);
+  }, [rhythmEventStorySeen, bootPhase, gameState, eventReplay, rhythmEventStoryPending, rhythmHellGuide]);
+  useEffect(() => {
+    if (!Array.isArray(rhythmEventStorySeen)) return;
+    if (!(bootPhase === 'GAME' && gameState === 'HOME') || eventReplay || rhythmEventStoryPending || rhythmHellGuide) return;
+    if (!(typeof RELEASE_FLAGS !== 'undefined' && RELEASE_FLAGS.rhythmDungeonStory === true)) return;
+    if (typeof RHYTHM_DUNGEON_STORE === 'undefined' || typeof rhythmDungeonStoryNextId !== 'function') return;
+    let cancelled = false;
+    RHYTHM_DUNGEON_STORE.load().then(() => {
+      if (cancelled) return;
+      const next = rhythmDungeonStoryNextId(rhythmEventStorySeen, RHYTHM_DUNGEON_STORE.get().best);
+      if (!next || rhythmEventStoryStartedRef.current.includes(next)) return;
+      setRhythmEventStoryPending(prev => prev || next);
+    }).catch(() => {});
+    return () => {
+      cancelled = true;
+    };
   }, [rhythmEventStorySeen, bootPhase, gameState, eventReplay, rhythmEventStoryPending, rhythmHellGuide]);
   useEffect(() => {
     if (typeof setSorashidoJoinSeenForShop === 'function') setSorashidoJoinSeenForShop(Array.isArray(rhythmEventStorySeen) && rhythmEventStorySeen.includes(SORASHIDO_JOIN_STORY_ID));
@@ -345255,6 +345545,11 @@ function MonsterHeroGame() {
     beyondSameSkyStorySeen: Array.isArray(rhythmEventStorySeen) && rhythmEventStorySeen.includes(BEYOND_SAME_SKY_STORY_ID),
     desertCrownStorySeen: Array.isArray(rhythmEventStorySeen) && rhythmEventStorySeen.includes(DESERT_CROWN_STORY_ID),
     nejiWaIpponStorySeen: Array.isArray(rhythmEventStorySeen) && rhythmEventStorySeen.includes(NEJI_WA_IPPON_STORY_ID),
+    rhythmDungeonStory1Seen: Array.isArray(rhythmEventStorySeen) && rhythmEventStorySeen.includes('rhythm_dungeon_story_1'),
+    rhythmDungeonStory2Seen: Array.isArray(rhythmEventStorySeen) && rhythmEventStorySeen.includes('rhythm_dungeon_story_2'),
+    rhythmDungeonStory3Seen: Array.isArray(rhythmEventStorySeen) && rhythmEventStorySeen.includes('rhythm_dungeon_story_3'),
+    rhythmDungeonStory4Seen: Array.isArray(rhythmEventStorySeen) && rhythmEventStorySeen.includes('rhythm_dungeon_story_4'),
+    rhythmDungeonStory5Seen: Array.isArray(rhythmEventStorySeen) && rhythmEventStorySeen.includes('rhythm_dungeon_story_5'),
     xmasStory00Seen: Array.isArray(xmasStoryClearedIds) && xmasStoryClearedIds.includes('xs00'),
     symphonyEventSeen: Array.isArray(rhythmEventStorySeen) && rhythmEventStorySeen.includes(SYMPHONY_STORY_ID)
   };
@@ -360354,7 +360649,7 @@ function MonsterHeroGame() {
     }, {
       id: 'event',
       label: 'イベント',
-      items: [['kikiIntro', 'きき加入イベント BGM'], ['momosukeIntro', 'ももすけ登場イベント BGM'], ['monbeatCupEvent', 'モンヒロビート大会イベント BGM'], ['rhythmMultiEvent', 'みんなで対戦のお話 BGM'], ['masuCallEvent', 'マスモンとセッションのお話 BGM'], ['halloweenNightEvent', 'ハロウィン・ナイトのお話 BGM'], ['assistantChatStoryEvent', '助手とおしゃべりのお話 BGM'], ['atsuJoinStoryEvent', 'あつ加入のお話 BGM'], ['kyukoJoinStoryEvent', 'きゅうこ加入のお話 BGM'], ['cardBattleIntroEvent', 'MFバトルカードのお話 BGM'], ['cardCupStoryEvent', '個人杯のお話 BGM'], ['pandoraWingsStoryEvent', '鍵の向こう側へのお話 BGM'], ['flowerTrioStoryEvent', '咲かせて！ハナウタ・ノートのお話 BGM'], ['beyondSameSkyStoryEvent', 'あつとみゅあの歌のお話 BGM'], ['sparklingPinkStoryEvent', 'ききの「初めての曲」のお話 BGM'], ['kikiTwintailStoryEvent', 'ききの「ツインテール」のお話 BGM'], ['desertCrownStoryEvent', 'えるびんの「砂の向こうの歌」のお話 BGM'], ['nejiWaIpponStoryEvent', 'イッサ博士の「自動アンコール発表会」のお話 BGM']]
+      items: [['kikiIntro', 'きき加入イベント BGM'], ['momosukeIntro', 'ももすけ登場イベント BGM'], ['monbeatCupEvent', 'モンヒロビート大会イベント BGM'], ['rhythmMultiEvent', 'みんなで対戦のお話 BGM'], ['masuCallEvent', 'マスモンとセッションのお話 BGM'], ['halloweenNightEvent', 'ハロウィン・ナイトのお話 BGM'], ['assistantChatStoryEvent', '助手とおしゃべりのお話 BGM'], ['atsuJoinStoryEvent', 'あつ加入のお話 BGM'], ['kyukoJoinStoryEvent', 'きゅうこ加入のお話 BGM'], ['cardBattleIntroEvent', 'MFバトルカードのお話 BGM'], ['cardCupStoryEvent', '個人杯のお話 BGM'], ['pandoraWingsStoryEvent', '鍵の向こう側へのお話 BGM'], ['flowerTrioStoryEvent', '咲かせて！ハナウタ・ノートのお話 BGM'], ['beyondSameSkyStoryEvent', 'あつとみゅあの歌のお話 BGM'], ['sparklingPinkStoryEvent', 'ききの「初めての曲」のお話 BGM'], ['kikiTwintailStoryEvent', 'ききの「ツインテール」のお話 BGM'], ['desertCrownStoryEvent', 'えるびんの「砂の向こうの歌」のお話 BGM'], ['nejiWaIpponStoryEvent', 'イッサ博士の「自動アンコール発表会」のお話 BGM'], ['rhythmDungeonStoryEvent', 'ビートダンジョンのお話 BGM']]
     }, {
       id: 'other',
       label: 'その他',
@@ -366682,7 +366977,7 @@ function MonsterHeroGame() {
       className: "mb-3 rounded-2xl border border-violet-400/50 bg-violet-950/25 p-3"
     }, React.createElement("h3", {
       className: "text-xs font-black text-violet-200"
-    }, "ビートダンジョン"), React.createElement(RhythmDungeonPreviewSwitch, null)), RHYTHM_PROTO_SONGS.map(song => {
+    }, "ビートダンジョン"), React.createElement(RhythmDungeonPreviewSwitch, null), typeof RhythmDungeonStoryPreviewSwitch === 'function' && React.createElement(RhythmDungeonStoryPreviewSwitch, null)), RHYTHM_PROTO_SONGS.map(song => {
       const track = rhythmSongTrack(song);
       return React.createElement("section", {
         key: song.songId,

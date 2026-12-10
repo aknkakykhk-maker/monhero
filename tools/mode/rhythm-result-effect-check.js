@@ -43,7 +43,7 @@ ok('全国ランキングへも送っている',
   /const detail = \{[\s\S]{0,900}precise: Math\.max\(0, Math\.floor\(Number\(result\.precise\) \|\| 0\)\),/.test(game));
 ok('ランキングの詳細でもMARVELOUSのすぐ上に出す',
   game.includes('data-rhythm-ranking-precise')
-  &&/data-rhythm-ranking-precise[\s\S]{0,600}rhythmRankingDetail\.detail\?\.judgments\?\.\[id\]/.test(game));
+  &&/data-rhythm-ranking-precise[\s\S]{0,900}rhythmJudgmentsWithNodes\(rhythmRankingDetail\.detail\?\.judgments,rhythmRankingDetail\.detail\?\.nodeJudgments\)\[id\]/.test(game));
 // ★前の記録には precise が無い。0と出すと「一度も取れていない」に見えるので分ける
 ok('古い記録の「無い」と「0回」を分けて出す',
   /Number\.isFinite\(Number\(rhythmRankingDetail\.detail\?\.precise\)\)\?[\s\S]{0,160}:'—'/.test(game)
@@ -71,7 +71,7 @@ ok('動きだけを止める(光は残す・数えているあいだは止めな
 ok('リザルトとランキングの両方で、判定ごとの印を付けている',
   // 2026-11-23 リザルトの行は数え上げの時刻(--mh-row-d)と数(data-count-*)を持つようになった
   /<dt data-rhythm-judgment-row=\{id\}[^>]*>\{id\}<\/dt><dd data-rhythm-judgment-row=\{id\} className="text-right font-mono"[^>]*>\{view\.counts\[id\]\}<\/dd>/.test(game)
-  &&game.includes('<dt data-rhythm-judgment-row={id}>{id}</dt><dd data-rhythm-judgment-row={id} className="text-right font-mono">{rhythmRankingDetail.detail?.judgments?.[id]??0}</dd>')
+  &&game.includes('<dt data-rhythm-judgment-row={id}>{id}</dt><dd data-rhythm-judgment-row={id} className="text-right font-mono">{rhythmJudgmentsWithNodes(rhythmRankingDetail.detail?.judgments,rhythmRankingDetail.detail?.nodeJudgments)[id]??0}</dd>')
   &&/data-rhythm-result-precise[^\n]{0,60}data-rhythm-judgment-row="JUST"/.test(game)
   &&/data-rhythm-ranking-precise[^\n]{0,60}data-rhythm-judgment-row="JUST"/.test(game));
 
