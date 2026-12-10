@@ -14,6 +14,8 @@
     "mode/rhythm-overlap-reach-check.js",
     "mode/rhythm-chart-flow-check.js",
     "mode/rhythm-chart-ref-shapes-check.js",
+    "mode/rhythm-chart-chain-slide-check.js",
+    "mode/rhythm-node-band-check.js",
     "mode/rhythm-width-variety-check.js",
     "mode/rhythm-side-flick-check.js",
     "mode/rhythm-chart-level-check.js",
