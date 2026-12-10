@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: b8021f5ad19ccd7c
+// source-sha256: ac5d1e16daa3d33f
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -7591,6 +7591,27 @@ const rhythmLiveLogSections = (log, endMs, count = RHYTHM_LIVE_LOG_SECTIONS) => 
     section.rate = section.total > 0 ? section.good / section.total : null;
   });
   return sections;
+};
+const rhythmLiveLogPick = (log, endMs, downMs = null, count = RHYTHM_LIVE_LOG_SECTIONS) => {
+  const down = downMs == null || !Number.isFinite(Number(downMs)) ? null : Number(downMs);
+  const entries = (Array.isArray(log) ? log : []).filter(entry => Array.isArray(entry) && Number.isFinite(Number(entry[0])) && (down == null || Number(entry[0]) <= down));
+  const sections = rhythmLiveLogSections(entries, endMs, count);
+  let worst = null;
+  sections.forEach((section, index) => {
+    const n = section.bad + section.miss;
+    if (n > 0 && (!worst || n > worst.count)) worst = {
+      index,
+      fromMs: section.fromMs,
+      toMs: down != null && down < section.toMs ? Math.max(section.fromMs, down) : section.toMs,
+      count: n
+    };
+  });
+  const first = sections[0];
+  return {
+    downMs: down,
+    early: down != null && !!first && down < first.toMs,
+    worst
+  };
 };
 const RHYTHM_LUCK_GAUGE_MAX = 100;
 const RHYTHM_LUCK_GAIN = Object.freeze({
@@ -52089,6 +52110,7 @@ const RhythmTapTest = ({
     if (!run.lifeDepleted && run.life === 0) {
       run.lifeDepleted = true;
       run.lockedScore = run.score;
+      run.liveLogDownMs = Number(note.timeMs) || 0;
     }
     if (revived && run.lifeDepleted && run.life > 0) {
       run.scoreOffset = rhythmScoreOffsetAfterRevive(calculatedScore, run.lockedScore);
@@ -52325,6 +52347,8 @@ const RhythmTapTest = ({
     } : null;
     const liveLogEndMs = Number.isFinite(Number(song.playDurationMs)) ? Number(song.playDurationMs) : chart.durationMs;
     const liveLog = rhythmLiveLogSections(run.liveLog, liveLogEndMs);
+    const liveLogDownMs = failed && Number.isFinite(run.liveLogDownMs) ? run.liveLogDownMs : null;
+    const liveLogPick = rhythmLiveLogPick(run.liveLog, liveLogEndMs, liveLogDownMs);
     const celebrateTitle = achievements.allMarvelous ? 'ALL MARVELOUS!!' : achievements.allExcellent ? 'ALL EXCELLENT!!' : achievements.fullCombo ? 'FULL COMBO!' : null;
     const showCelebrate = !!celebrateTitle && !failed && rhythmFxOn(settings, 'fullComboBig', true);
     const previousBestScore = Math.max(0, Math.floor(Number(run.startBestScore) || 0));
@@ -52359,6 +52383,8 @@ const RhythmTapTest = ({
         eventPointAward,
         liveLog,
         liveLogEndMs,
+        liveLogDownMs,
+        liveLogPick,
         assistGuarded: assistOn ? run.assistGuarded || 0 : 0,
         mirror: mirrorOn,
         touchReport
@@ -55296,7 +55322,26 @@ const RhythmTapTest = ({
     }, "イベント開催中はこの5倍もらえます")), (() => {
       const sections = Array.isArray(result.liveLog) ? result.liveLog : [];
       if (!sections.some(section => section.total > 0)) return null;
-      const worst = sections.filter(section => section.total >= 3 && section.bad + section.miss > 0).sort((a, b) => (b.bad + b.miss) / b.total - (a.bad + a.miss) / a.total)[0] || null;
+      const pick = result.liveLogPick && typeof result.liveLogPick === 'object' ? result.liveLogPick : {
+        downMs: null,
+        early: false,
+        worst: sections.reduce((best, section, index) => {
+          const n = section.bad + section.miss;
+          return n > 0 && (!best || n > best.count) ? {
+            index,
+            fromMs: section.fromMs,
+            toMs: section.toMs,
+            count: n
+          } : best;
+        }, null)
+      };
+      const downMs = Number.isFinite(pick.downMs) ? pick.downMs : null;
+      const endMs = Math.max(1, Number(result.liveLogEndMs) || 0);
+      const worstPick = pick.worst && Number.isInteger(pick.worst.index) ? pick.worst : null;
+      const worst = worstPick ? sections[worstPick.index] : null;
+      const afterDown = section => downMs != null && section.fromMs > downMs;
+      const downLabel = downMs != null ? rhythmClockLabel(downMs) : '';
+      const message = downMs == null ? worstPick ? `1番崩れたのは ${rhythmClockLabel(worstPick.fromMs)}〜${rhythmClockLabel(worstPick.toMs)} の区間でした（BAD・MISS ${worstPick.count}回）。` : 'どの区間も BAD・MISS なしで通せました。' : !worstPick ? `${downLabel} でDOWN。` : pick.early ? `${downLabel} でDOWN。曲の始め（0:00〜${downLabel}）で崩れました（DOWNまでの BAD・MISS ${worstPick.count}回）。まずはここを通せるように練習してみましょう。` : `${downLabel} でDOWN。DOWNまでで1番崩れたのは ${rhythmClockLabel(worstPick.fromMs)}〜${rhythmClockLabel(worstPick.toMs)} の区間でした（DOWNまでの BAD・MISS ${worstPick.count}回）。`;
       return React.createElement("div", {
         "data-rhythm-live-log": true,
         className: "mb-2 rounded-2xl border border-white/10 bg-slate-900/70 px-3 py-2"
@@ -55311,7 +55356,9 @@ const RhythmTapTest = ({
       }, "棒＝MARVELOUS・EXCELLENTの割合"), " ", React.createElement("span", {
         className: "inline-block whitespace-nowrap"
       }, "/ 数字＝BAD・MISS"))), React.createElement("div", {
-        className: "mt-2 grid grid-cols-8 items-end gap-1",
+        className: "relative mt-2"
+      }, React.createElement("div", {
+        className: "grid grid-cols-8 items-end gap-1",
         style: {
           height: '44px'
         }
@@ -55321,26 +55368,34 @@ const RhythmTapTest = ({
         return React.createElement("i", {
           key: i,
           "data-rhythm-live-log-bar": String(i),
+          "data-after-down": afterDown(section) ? '1' : undefined,
           className: "block rounded-t",
           style: {
             height: `${Math.max(6, Math.round(rate * 100))}%`,
             background: color,
-            opacity: section.total === 0 ? .4 : section === worst ? 1 : .85,
+            opacity: section.total === 0 ? .4 : afterDown(section) ? .28 : section === worst ? 1 : .85,
             outline: section === worst ? '2px solid rgba(251,113,133,.9)' : 'none'
           }
         });
+      })), downMs != null && React.createElement("i", {
+        "data-rhythm-live-log-down": true,
+        "aria-hidden": "true",
+        className: "pointer-events-none absolute -top-1 bottom-0 w-0.5 rounded bg-rose-400",
+        style: {
+          left: `${Math.min(100, Math.max(0, downMs / endMs * 100))}%`
+        }
       })), React.createElement("div", {
         className: "mt-1 grid grid-cols-8 gap-1 text-center text-[9px] font-black tabular-nums"
       }, sections.map((section, i) => React.createElement("span", {
         key: i,
-        className: section.bad + section.miss > 0 ? 'text-rose-300' : 'text-slate-500'
+        className: afterDown(section) ? 'text-slate-600' : section.bad + section.miss > 0 ? 'text-rose-300' : 'text-slate-500'
       }, section.total === 0 ? '−' : section.bad + section.miss))), React.createElement("div", {
         className: "mt-0.5 flex justify-between text-[8px] font-bold tabular-nums text-slate-500"
       }, React.createElement("span", null, "0:00"), React.createElement("span", null, rhythmClockLabel(result.liveLogEndMs))), React.createElement("p", {
         "data-rhythm-live-log-worst": true,
         className: "mt-1 text-[10px] font-bold leading-relaxed text-slate-300",
         style: JA_WRAP_STYLE
-      }, jaWrap(worst ? `1番崩れたのは ${rhythmClockLabel(worst.fromMs)}〜${rhythmClockLabel(worst.toMs)} の区間でした（BAD・MISS ${worst.bad + worst.miss}回）。` : 'どの区間も BAD・MISS なしで通せました。')));
+      }, jaWrap(message)));
     })(), result.touchReport && React.createElement("div", {
       "data-rhythm-touch-report": true,
       className: "mb-2 text-center"
