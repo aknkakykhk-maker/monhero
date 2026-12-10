@@ -229,7 +229,13 @@ const noteWork=(note,previous,context,WORK)=>{
 // これより少ないノーツの譜面は測らない。数個しか無い確認用の型は、
 // 「いちばん忙しい4秒」を取っても意味のある数字にならない。
 const LEVEL_MIN_NOTES=8;
-const chartStrain=(chart,{formula='v3'}={})=>{
+// --- 刻み(帯の途中のコンボ。CHAIN SLIDE の節を含む)を合算して数える(2026-12-10 r1210-086・社長「表示は分けていいけど、管理的には合算で考えてね」「Lv. の計算も合算に」) ---
+// スコア・コンボ・称号は刻みも1つのノーツとして数えている(13-bgm-and-rhythm-settings.jsx)。Lv. も同じ数え方にそろえるため、
+// 刻み1つを、その時刻に TICK_WORK の仕事として足す(押し始めのノーツの重さには乗せない。帯の途中で起きるので skyCross と同じ足し方)。
+// 刻みの時刻はゲームと同じ関数(rhythmComboTickTimes)で出す(loadRuntimeSongs().chartTickTimes)。ticks を渡さなければ今までと1つも変わらない
+// ★社長が前後の一覧を見て OK するまで、表示の Lv.(--write)は刻みなしのまま。一覧: node tools/mode/rhythm-level-combined-report.js
+const TICK_WORK=1;
+const chartStrain=(chart,{formula='v3',ticks=null,tickWork=TICK_WORK}={})=>{
   const WORK=formulaWork(formula);
   const notes=(chart&&Array.isArray(chart.notes)?chart.notes:[])
     .slice().sort((a,b)=>(Number(a.timeMs)||0)-(Number(b.timeMs)||0));
@@ -326,6 +332,12 @@ const chartStrain=(chart,{formula='v3'}={})=>{
   }
   // 上下に分かれた交差は、その時刻に1回ぶんの仕事として足す(帯の途中で起きるので、ノーツの重さには乗らない)
   for(const t of skyCrossTimes){works.push({timeMs:t,work:WORK.skyCross});parts.skyCross++;}
+  // 刻み(合算のときだけ)。押し始めのノーツと同じく、窓の中の仕事量に足す
+  //   ticks の1つは時刻(数)か {timeMs,kind}。kind('HOLD'・'SLIDE'・'CHAIN')ごとに重みを変えるときは tickWork に {HOLD:.5,SLIDE:1,CHAIN:1} を渡す
+  const tickList=(Array.isArray(ticks)?ticks:[]).map(t=>typeof t==='object'&&t?{timeMs:Number(t.timeMs),kind:t.kind}:{timeMs:Number(t)}).filter(t=>Number.isFinite(t.timeMs));
+  const tickTimes=tickList.map(t=>t.timeMs);
+  const tickWorkOf=t=>typeof tickWork==='object'&&tickWork?(Number.isFinite(Number(tickWork[t.kind]))?Number(tickWork[t.kind]):TICK_WORK):Number(tickWork);
+  if(tickList.length){for(const t of tickList){const w=tickWorkOf(t);if(w>0)works.push({timeMs:t.timeMs,work:w});}parts.tick=tickList.length;}
   // 4秒の窓（1秒ずつずらす）で、毎秒の仕事量を出す
   const step=1000;
   const windows=[];
@@ -343,9 +355,10 @@ const chartStrain=(chart,{formula='v3'}={})=>{
   const peak=sorted.slice(0,peakCount).reduce((a,b)=>a+b,0)/peakCount;
   const average=windows.reduce((a,b)=>a+b,0)/windows.length;
   const raw=peak*WORK.peakWeight+average*(1-WORK.peakWeight);
+  const counted=notes.length+tickTimes.length;
   return {raw:round(raw),peak:round(peak),average:round(average),
-    notes:notes.length,seconds:round(spanMs/1000,1),
-    notesPerSecond:round(notes.length/(spanMs/1000),2),parts};
+    notes:counted,tapNotes:notes.length,ticks:tickTimes.length,seconds:round(spanMs/1000,1),
+    notesPerSecond:round(counted/(spanMs/1000),2),parts};
 };
 
 const levelFromRaw=raw=>{
@@ -364,14 +377,14 @@ const chartHasSky=chart=>(chart&&Array.isArray(chart.notes)?chart.notes:[]).some
 const groundedChart=chart=>({...chart,notes:chart.notes.map(note=>({...note,skyHeight:0,
   ...(Array.isArray(note.slidePoints)?{slidePoints:note.slidePoints.map(point=>({...point,sky:0}))}:{})}))});
 // formula … 'v3'(いちばん新しい測り方・既定)・'v2'・'v1'(前の測り方)。曲ごとの決め方は levelFormulaFor
-const chartLevel=(chart,{formula='v3'}={})=>{
-  const strain=chartStrain(chart,{formula});
+const chartLevel=(chart,{formula='v3',ticks=null,tickWork=TICK_WORK}={})=>{
+  const strain=chartStrain(chart,{formula,ticks,tickWork});
   if(!strain)return {level:0,strain:null};
   if(!chartHasSky(chart))return {level:levelFromRaw(strain.raw),strain};
   // 空中のある譜面(HELL)は、空中の難しさを1ノーツの重さに足した生の値をそのまま Lv. にする(2026-10-13 社長「今後作るものは測る形で」)。
   //   一律の SKY_LEVEL_FACTOR 倍はやめた。公開中の HELL 3曲の表示は LEVEL_OVERRIDES で前の値のまま(「今あるものは変えなくていい」)。
   //   groundLevel(空中を地上と見なした Lv.)・skyFactorLevel(前の式の値)は比べるために返す
-  const ground=chartStrain(groundedChart(chart),{formula}),groundLevel=levelFromRaw(ground.raw);
+  const ground=chartStrain(groundedChart(chart),{formula,ticks,tickWork}),groundLevel=levelFromRaw(ground.raw);
   return {level:levelFromRaw(strain.raw),strain,groundLevel,skyFactorLevel:clamp(Math.round(groundLevel*SKY_LEVEL_FACTOR),LEVEL_MIN,LEVEL_MAX)};
 };
 
@@ -467,7 +480,22 @@ const loadRuntimeSongs=()=>{
     __MH_RHYTHM_CHART_SWITCH:process.env.__MH_RHYTHM_CHART_SWITCH||null};
   vm.runInNewContext(`${source}\nthis.out={RHYTHM_SONGS,RHYTHM_DIFFICULTIES,RHYTHM_DEMO_SONG_IDS,
     RHYTHM_PLAY_DIFFICULTIES:typeof RHYTHM_PLAY_DIFFICULTIES!=='undefined'?RHYTHM_PLAY_DIFFICULTIES:RHYTHM_DIFFICULTIES,
-    RHYTHM_PROTO_SONGS:typeof RHYTHM_PROTO_SONGS!=='undefined'?RHYTHM_PROTO_SONGS:[]};`,context);
+    RHYTHM_PROTO_SONGS:typeof RHYTHM_PROTO_SONGS!=='undefined'?RHYTHM_PROTO_SONGS:[],
+    RHYTHM_HELL_CHARTS:typeof RHYTHM_HELL_CHARTS!=='undefined'?RHYTHM_HELL_CHARTS:{},
+    // 刻みの時刻(ゲームの rhythmChartTickCount と同じ数え方)。HELL の試作の枠(〜_hell_debug)は元の曲の拍で数える
+    chartTickTimes:(songId,chart,difficultyId)=>{
+      if(!chart||!Array.isArray(chart.notes)||typeof rhythmComboTickTimes!=='function')return [];
+      const grid=typeof rhythmSongBeatGrid==='function'?(rhythmSongBeatGrid(songId)||rhythmSongBeatGrid(String(songId).replace(/_hell_debug$/,''))):null;
+      return chart.notes.flatMap(note=>rhythmNoteHasBody(note)?rhythmComboTickTimes(note,grid,difficultyId):[]);
+    },
+    // 同じ刻みに、どの帯の刻みか(HOLD・SLIDE・CHAIN=節つきの帯)を付けたもの。重みを帯の種類で変える案を比べるため
+    chartTickList:(songId,chart,difficultyId)=>{
+      if(!chart||!Array.isArray(chart.notes)||typeof rhythmComboTickTimes!=='function')return [];
+      const grid=typeof rhythmSongBeatGrid==='function'?(rhythmSongBeatGrid(songId)||rhythmSongBeatGrid(String(songId).replace(/_hell_debug$/,''))):null;
+      return chart.notes.flatMap(note=>{if(!rhythmNoteHasBody(note))return [];
+        const kind=Array.isArray(note.nodeMs)&&note.nodeMs.length?'CHAIN':rhythmNoteIsSlide(note)?'SLIDE':'HOLD';
+        return rhythmComboTickTimes(note,grid,difficultyId).map(timeMs=>({timeMs,kind}));});
+    }};`,context);
   // HELL(6段目)も測る。譜面の無い曲は chartStrain が null を返して表に載らない
   context.out.RHYTHM_DIFFICULTIES=context.out.RHYTHM_PLAY_DIFFICULTIES;
   return context.out;
@@ -506,7 +534,7 @@ const writeRuntimeLevels=()=>{
   return lines.length;
 };
 
-module.exports={levelFormulaFor,LEVEL_V1_SONGS,WORK_V2,WORK_V3,SKY_CONFUSE_WORK,SKY_NATURAL_RELIEF,SKY_MIX_FACTOR,SAME_SIDE_HELD,chartLevel,chartStrain,songLevels,levelFromRaw,loadRuntimeSongs,writeRuntimeLevels,LEVEL_MIN_NOTES,LEVEL_OVERRIDES,
+module.exports={TICK_WORK,levelFormulaFor,LEVEL_V1_SONGS,WORK_V2,WORK_V3,SKY_CONFUSE_WORK,SKY_NATURAL_RELIEF,SKY_MIX_FACTOR,SAME_SIDE_HELD,chartLevel,chartStrain,songLevels,levelFromRaw,loadRuntimeSongs,writeRuntimeLevels,LEVEL_MIN_NOTES,LEVEL_OVERRIDES,
   LEVEL_ANCHOR,LEVEL_SCALE,LEVEL_GAMMA,LEVEL_MIN,LEVEL_MAX,WORK,SKY_LEVEL_FACTOR,chartHasSky,LEVEL_OVERRIDES,shownLevel};
 
 if(require.main===module){
