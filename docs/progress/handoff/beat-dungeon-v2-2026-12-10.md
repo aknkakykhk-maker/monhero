@@ -21,7 +21,7 @@
 | 2 | 落とし物(持ち越し前提の形)・宝箱の部屋・祭壇・盾・不屈 | 枝 `claude/beat-dungeon-v2-stage2`(段1の上・段1のマージ後に PR) |
 | 3 | 持ち越しの装備(新しいキー2つ)・付け替えの画面・分解と鍛える・ランキング2つ(SQL は窓口へ) | 枝 `claude/beat-dungeon-v2-stage3`(段2の上)。SQL `docs/sql/rhythm-dungeon/RHYTHM_DUNGEON_WEEKLY_GEAR_APPLY.sql` は窓口へ送った |
 | 4 | 判定ごとにライフを足す入口(癒やし・なぞり・吸い取り・背水)・ボスの仕掛け・消える/揺れる(色なしは外した) | 枝 `claude/beat-dungeon-v2-stage4`(段3の上) |
-| 5 | ビートPの店・助手が一緒に叩く・助手の部屋・レーン入れ替え・片手だけ | まだ |
+| 5 | ビートPの店・助手が一緒に叩く・助手の部屋・レーン入れ替え・片手だけ | 枝 `claude/beat-dungeon-v2-stage5`(段4の上)。店の値段は社長の選択待ち(仮に案A) |
 
 ## 段1の作り(どこを見るか)
 - 計算: `39-rhythm-dungeon.jsx` の「違う遊び」の節(`RHYTHM_DUNGEON_V2_RELEASE`・`RHYTHM_DUNGEON_CURSES`・`RHYTHM_DUNGEON_ROOMS`・`rhythmDungeonNeedsDoors`・`rhythmDungeonDoorChoices`・`rhythmDungeonChooseDoor`・`rhythmDungeonSwapBoon`・`rhythmDungeonCurseSettings`・`rhythmDungeonNormalizeV2`)
@@ -61,7 +61,16 @@
 - 装備ありの週間ランキングの SQL は窓口が本番に流し済み(rhythm_dungeon_weekly_gear・行0・2026-12-11 0時台)
 - 印 `RHYTHM_DUNGEON_V2_RELEASE` は偽のまま。更新履歴・ヘルプはまだ書いていない(全部そろえて公開するとき)
 
-## 段5(次の会話でやること)
+## 段5の作り(2026-12-11・テンポくん)
+- 計算: `39-rhythm-dungeon.jsx` の「段5」の節(`rhythmDungeonShopCan`・`rhythmDungeonShopBuy`・`rhythmDungeonShopLeave`・`RHYTHM_DUNGEON_SHOP_PRICES`・`rhythmDungeonBuddyLane`・`rhythmDungeonBuddyNotes`・`rhythmDungeonTransformChart`)。扉 `shop`(B3 から・1回の潜りで1回 `shopDone`)・`helper`(次の階だけ `buddyNext`)。店と助手の部屋は同じ分かれ道に並べない
+- 店の値段は `RHYTHM_DUNGEON_SHOP_PRICES` の1か所(仮に案A: 回復60/強化100/落とし物150)。窓口へ案A〜C を【報告】判断待ちで送った。決まったら差し替え
+- 払い方: `RHYTHM_DUNGEON_STORE.buy(cost, fn)`(80)。ビートPの順番待ち `rhythmEventPointsQueue` に並べて払ってから潜りを保存・保存できなければ戻す
+- 助手と一緒に: 強化 `buddy`(ずっと)・助手の部屋(次の1階)。演奏は 30-rhythm-play.jsx で見本の自動の手 `rhythmPreviewHandsStart` に決めたレーンの地上のノーツだけを渡す。点数は 助手が叩いた割合の半分だけ下げる(結果の `dungeonBuddyShare`)
+- レーン入れ替え・片手だけ(呪い): 30-rhythm-play.jsx の transformedChart の後で `rhythmDungeonTransformChart`。入れ替えは左右の半分を3レーンずらす(真ん中をまたぐ物はそのまま)・片手は右を左へ折り返し、またぐスライド等は消し、重なる分を間引いて totalNotes を合わせる
+- 地図の行: 歌わない部屋の名前は `RHYTHM_DUNGEON_QUIET_ROOMS`(祭壇が Lv.0 と出ていたのも直した)・扉4つの保存の読み直しを 3→4 に
+- 検査: v2-check に段5・ブラウザに店・助手・片手だけ(止め絵 v2-16〜20)
+
+## 段5(設計のときのメモ)
 設計案の段5: ビートPの店・助手が一緒に叩く・助手の部屋・レーン入れ替え・片手だけ。社長は店と祭壇を入れると決めた(r1210-102)。
 - **ビートPの店**(扉の種類 `shop`・曲なし・1回の潜りで1回): ビートPで 回復(ライフ +300)・強化1つ(3枚から)・落とし物1つ(めずらしい以上)を買う。値段は経済の判断が要るので**案を窓口へ出して社長に選んでもらう**(ビートPの持ち物は `addRhythmEventPoints` で足している。減らす関数があるか先に調べる)。歌わない部屋なので played に数えない
 - **助手が一緒に叩く**(強化 `buddy`・設計では手間 大): 30-rhythm-preview-hands.jsx の自動の手を演奏の中で決めた1レーンだけに使う形が近い。点数は半分。重さの見張り(nightly-perf)にかかるので小さく作る

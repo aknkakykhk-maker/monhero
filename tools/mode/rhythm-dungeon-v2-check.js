@@ -13,7 +13,7 @@ const ok = (name, cond, note = '') => { if (!cond) ng++; console.log(`${cond ? '
 const src = read('monster-hero/src/parts/39-rhythm-dungeon.jsx');
 const ctx = { Math, Date, Number, JSON, Object, Array, Set, String };
 vm.createContext(ctx);
-vm.runInContext(`${src}\nthis.D={rhythmDungeonNewTitles,rhythmDungeonPlayGain,rhythmDungeonBossRoom,rhythmDungeonScrollTable,RHYTHM_DUNGEON_BOSS_FX,RHYTHM_DUNGEON_GUARD_HP,rhythmDungeonNormalizeGear,rhythmDungeonNormalizeLoadout,rhythmDungeonCarryIn,rhythmDungeonBringHome,rhythmDungeonSalvage,rhythmDungeonForge,rhythmDungeonForgeCost,rhythmDungeonSetLoadout,rhythmDungeonSeeItem,rhythmDungeonToggleLock,rhythmDungeonMergeBest,rhythmDungeonNormalizeBest,RHYTHM_DUNGEON_BAG_MAX,RHYTHM_DUNGEON_GEAR_BASES,RHYTHM_DUNGEON_RARITIES,rhythmDungeonRollItem,rhythmDungeonFloorDrop,rhythmDungeonAddLoot,rhythmDungeonEquip,rhythmDungeonGearStats,rhythmDungeonItemLines,rhythmDungeonNormalizeItem,RHYTHM_DUNGEON_V2_RELEASE,RHYTHM_DUNGEON_BOONS,RHYTHM_DUNGEON_CURSES,RHYTHM_DUNGEON_ROOMS,rhythmDungeonNewRun,rhythmDungeonBoonChoices,rhythmDungeonNeedsDoors,rhythmDungeonDoorChoices,rhythmDungeonChooseDoor,rhythmDungeonSwapBoon,rhythmDungeonSkipSwap,rhythmDungeonCurseSettings,rhythmDungeonPlayConfig,rhythmDungeonScaleLife,rhythmDungeonAfterFloor,rhythmDungeonFloorScore,rhythmDungeonNormalizeRun,rhythmDungeonTakeBoon};`, ctx);
+vm.runInContext(`${src}\nthis.D={rhythmDungeonShopCan,rhythmDungeonShopBuy,rhythmDungeonShopLeave,RHYTHM_DUNGEON_SHOP_PRICES,RHYTHM_DUNGEON_SHOP_HEAL,rhythmDungeonBuddyLane,rhythmDungeonBuddyNotes,rhythmDungeonTransformChart,rhythmDungeonNoteSpan,RHYTHM_DUNGEON_QUIET_ROOMS,rhythmDungeonNewTitles,rhythmDungeonPlayGain,rhythmDungeonBossRoom,rhythmDungeonScrollTable,RHYTHM_DUNGEON_BOSS_FX,RHYTHM_DUNGEON_GUARD_HP,rhythmDungeonNormalizeGear,rhythmDungeonNormalizeLoadout,rhythmDungeonCarryIn,rhythmDungeonBringHome,rhythmDungeonSalvage,rhythmDungeonForge,rhythmDungeonForgeCost,rhythmDungeonSetLoadout,rhythmDungeonSeeItem,rhythmDungeonToggleLock,rhythmDungeonMergeBest,rhythmDungeonNormalizeBest,RHYTHM_DUNGEON_BAG_MAX,RHYTHM_DUNGEON_GEAR_BASES,RHYTHM_DUNGEON_RARITIES,rhythmDungeonRollItem,rhythmDungeonFloorDrop,rhythmDungeonAddLoot,rhythmDungeonEquip,rhythmDungeonGearStats,rhythmDungeonItemLines,rhythmDungeonNormalizeItem,RHYTHM_DUNGEON_V2_RELEASE,RHYTHM_DUNGEON_BOONS,RHYTHM_DUNGEON_CURSES,RHYTHM_DUNGEON_ROOMS,rhythmDungeonNewRun,rhythmDungeonBoonChoices,rhythmDungeonNeedsDoors,rhythmDungeonDoorChoices,rhythmDungeonChooseDoor,rhythmDungeonSwapBoon,rhythmDungeonSkipSwap,rhythmDungeonCurseSettings,rhythmDungeonPlayConfig,rhythmDungeonScaleLife,rhythmDungeonAfterFloor,rhythmDungeonFloorScore,rhythmDungeonNormalizeRun,rhythmDungeonTakeBoon};`, ctx);
 const D = ctx.D;
 let seed = 11; const rand = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
 
@@ -58,7 +58,7 @@ ok('番人の前室は次がボスの階で強化を持っているときだけ'
 ok('B2 は扉2つ・B3 から3つ', twoAt2);
 ok('B20 から呪いの部屋は呪い2つ', dbl);
 const seeing = D.rhythmDungeonDoorChoices({ ...run, floor: 3, boons: ['foresight'] }, rand, (s) => ({ songId: `s${s.used.length}`, owner: `o${s.used.length}`, diffId: 'HARD', level: 12 }));
-ok('予知: 歌う扉の先の曲を先に決める(同じ曲は出さない)', seeing.filter((d) => d.kind !== 'rest' && d.kind !== 'ante' && !(d.kind === 'mystery' && d.inner === 'rest')).every((d) => d.pick) && new Set(seeing.filter((d) => d.pick).map((d) => d.pick.owner)).size === seeing.filter((d) => d.pick).length);
+ok('予知: 歌う扉の先の曲を先に決める(同じ曲は出さない)', seeing.filter((d) => !['rest', 'ante', 'altar', 'shop', 'helper'].includes(d.kind) && !(d.kind === 'mystery' && d.inner === 'rest')).every((d) => d.pick) && new Set(seeing.filter((d) => d.pick).map((d) => d.pick.owner)).size === seeing.filter((d) => d.pick).length);
 
 // 扉を選ぶ
 const at3 = { ...run, floor: 3, cleared: 2, life: 500, maxLife: 1000, doors: [{ kind: 'rest' }, { kind: 'curse', curses: ['mirror'] }, { kind: 'mystery', inner: 'curse', curses: ['heavy'] }] };
@@ -224,7 +224,7 @@ ok('番人の体力: 90万点で撃破(ビートP +60・一言)', slay.reward ==
 ok('背水: ライフ3割未満で越えると点数 +30%', D.rhythmDungeonFloorScore({ ...run, boons: ['backwater'] }, { score: 1000, cleared: true, dungeonEndLife: 250 }) === 1300 && D.rhythmDungeonFloorScore({ ...run, boons: ['backwater'] }, { score: 1000, cleared: true, dungeonEndLife: 400 }) === 1000);
 ok('ピクシーの羽飾りも落ちるようになった', Array.from({ length: 3000 }, () => D.rhythmDungeonRollItem(v2run, rand).base).includes('pixie_feather'));
 ok('保存: ボスの部屋を持ち越す・知らない仕掛けは捨てる', D.rhythmDungeonNormalizeRun({ ...run, day: 'd', room: { kind: 'boss', fx: 'dark', curses: [] } }, 'd').room.fx === 'dark' && D.rhythmDungeonNormalizeRun({ ...run, day: 'd', room: { kind: 'boss', fx: 'xx' } }, 'd').room === null);
-ok('演奏: 速さの表は譜面に無いときだけ・回復の入口・仕掛けの絵は dungeon のときだけ', /rawChart\?\.scrollChanges\|\|\(dungeon&&Array\.isArray\(dungeon\.scroll\)\?dungeon\.scroll:null\)/.test(play) && /dungeonRef\.current&&typeof rhythmDungeonPlayGain==='function'/.test(play) && /dungeon&&Array\.isArray\(dungeon\.fx\)&&dungeon\.fx\.length>0&&typeof RhythmDungeonPlayFx==='function'/.test(play));
+ok('演奏: 速さの表は譜面に無いときだけ・回復の入口・仕掛けの絵は dungeon のときだけ', /rawChart\?\.scrollChanges\|\|\(dungeon&&Array\.isArray\(dungeon\.scroll\)\?dungeon\.scroll:null\)/.test(play) && /dungeonRef\.current&&typeof rhythmDungeonPlayGain==='function'/.test(play) && /dungeon&&\(\(Array\.isArray\(dungeon\.fx\)&&dungeon\.fx\.length>0\)\|\|dungeonBuddyLane!==null\)&&typeof RhythmDungeonPlayFx==='function'/.test(play));
 
 // ===== 段3: 持ち帰り・持ち込み・分解・鍛える・ランキングを分ける =====
 const mk = (uid, base, rarity = 'N', extra = {}) => ({ uid, base, rarity, affixes: [], plus: 0, floor: 1, isNew: false, ...extra });
@@ -273,6 +273,71 @@ ok('SQL: 素潜りの表の件数が変わったら止める・鍵は両方の�
 ok('SQL: key_hash は読ませない・表へ直接書かせない', /grant select \(breeder_id, week, user_name, icon, profile_frame, depth, score, updated_at\) on public\.rhythm_dungeon_weekly_gear/.test(sql) && /revoke all on public\.rhythm_dungeon_weekly_gear from anon, authenticated/.test(sql) && !/grant (insert|update|delete)/i.test(sql));
 const app = read('monster-hero/src/parts/60-app.jsx');
 ok('本体: 装備ありの回は endlessGear を装備ありの表へ送る', /const geared = !!\(st && st\.last && st\.last\.geared\);/.test(app) && /score: row\.weekScore, geared \}\)/.test(app));
+
+// ===== 段5: ビートPの店・助手が一緒に叩く・助手の部屋・レーン入れ替え・片手だけ =====
+{
+  const r5 = D.rhythmDungeonNewRun('middle', 0, 'd', true);
+  let shopSeen = false, shopAt2 = false, helperSeen = false, shopAfterDone = false, quietOnly = false;
+  for (let i = 0; i < 400; i++) {
+    const f = 2 + (i % 12);
+    const ds = D.rhythmDungeonDoorChoices({ ...r5, floor: f, shopDone: i % 3 === 0 }, rand);
+    if (ds.some((d) => d.kind === 'shop')) { shopSeen = true; if (f < 3) shopAt2 = true; if (i % 3 === 0) shopAfterDone = true; }
+    if (ds.some((d) => d.kind === 'helper')) helperSeen = true;
+    if (ds.some((d) => d.kind === 'shop') && ds.some((d) => d.kind === 'helper')) quietOnly = true;
+  }
+  ok('段5 扉: 店(B3 から・1回の潜りで1回)と助手の部屋が出る・店と助手の部屋は並べない', shopSeen && helperSeen && !shopAt2 && !shopAfterDone && !quietOnly);
+  ok('段5 扉: 次の階に助手が付いていたら助手の部屋は出さない', Array.from({ length: 200 }, (_, i) => D.rhythmDungeonDoorChoices({ ...r5, floor: 3 + (i % 5), buddyNext: true }, rand)).every((ds) => !ds.some((d) => d.kind === 'helper')));
+  // 店に入る
+  const atShop = { ...r5, floor: 4, life: 500, doors: [{ kind: 'shop' }, { kind: 'normal' }] };
+  const inShop = D.rhythmDungeonChooseDoor(atShop, 0, rand).state;
+  ok('段5 店: 歌わない部屋(1階進む・played は増えない)・品物は強化3枚と めずらしい以上の落とし物', inShop.floor === 5 && inShop.played === 0 && inShop.shopDone === true && inShop.shop.offer.length === 3 && ['U', 'R', 'L'].includes(inShop.shop.item.rarity) && inShop.floors[inShop.floors.length - 1].room === 'shop');
+  ok('段5 店: 店の中は扉を出さない', !D.rhythmDungeonNeedsDoors({ ...inShop, floor: 6 }) && D.rhythmDungeonNeedsDoors({ ...D.rhythmDungeonShopLeave(inShop), floor: 6 }));
+  ok('段5 店: 値段は1か所(回復・強化・落とし物)', D.RHYTHM_DUNGEON_SHOP_PRICES.heal > 0 && D.RHYTHM_DUNGEON_SHOP_PRICES.boon > 0 && D.RHYTHM_DUNGEON_SHOP_PRICES.item > 0);
+  const h = D.rhythmDungeonShopBuy(inShop, 'heal');
+  ok('段5 店: 回復 +300・2回目は買えない', h.life === 800 && !D.rhythmDungeonShopCan(h, 'heal') && D.rhythmDungeonShopBuy(h, 'heal') === h);
+  ok('段5 店: ライフが満タンなら回復は買えない', !D.rhythmDungeonShopCan({ ...inShop, life: inShop.maxLife }, 'heal'));
+  const bid = inShop.shop.offer[0];
+  const bb5 = D.rhythmDungeonShopBuy(h, 'boon', bid);
+  ok('段5 店: 強化は3枚のうち1つだけ・並んでいない強化は買えない', bb5.boons.includes(bid) && !D.rhythmDungeonShopCan(bb5, 'boon', inShop.shop.offer[1]) && !D.rhythmDungeonShopCan(h, 'boon', 'nope'));
+  const it5 = D.rhythmDungeonShopBuy(bb5, 'item');
+  ok('段5 店: 落とし物は持ち物へ入り、拾った画面を出す', it5.loot.length === 1 && it5.found && it5.found.uid === inShop.shop.item.uid && !D.rhythmDungeonShopCan(it5, 'item'));
+  const sv5 = D.rhythmDungeonNormalizeRun(JSON.parse(JSON.stringify({ ...it5, day: 'd' })), 'd');
+  ok('段5 保存: 店の中・買った物・店に入った印を持ち越す', sv5.shop && sv5.shop.bought.length === 3 && sv5.shop.offer.length === 3 && sv5.shop.item && sv5.shopDone === true);
+  ok('段5 保存: 壊れた店の中は捨てる・印の無い保存は今と同じ', D.rhythmDungeonNormalizeRun({ ...it5, day: 'd', shop: { offer: ['x'], item: { uid: '!' }, bought: ['zz'] } }, 'd').shop.offer.length === 0 && !('shop' in D.rhythmDungeonNormalizeRun({ ...r5, day: 'd' }, 'd')) && !('buddyNext' in D.rhythmDungeonNormalizeRun({ ...r5, day: 'd' }, 'd')));
+  ok('段5 保存: 扉が4つ(緑の影のかけら)でも読み直して4つ', D.rhythmDungeonNormalizeRun({ ...r5, day: 'd', doors: [{ kind: 'normal' }, { kind: 'rest' }, { kind: 'shop' }, { kind: 'helper' }] }, 'd').doors.length === 4);
+  // 助手の部屋と「助手と一緒に」
+  const hp = D.rhythmDungeonChooseDoor({ ...r5, floor: 3, doors: [{ kind: 'helper' }] }, 0, rand).state;
+  ok('段5 助手の部屋: 次の階だけ助手が付く(歌わない部屋)', hp.buddyNext === true && hp.floor === 4 && D.rhythmDungeonBuddyLane(hp) !== null && Number.isInteger(D.rhythmDungeonPlayConfig(hp).buddyLane));
+  const af = D.rhythmDungeonAfterFloor({ ...hp, next: { songId: 's' } }, { score: 1000, cleared: true }, 800, null, () => 0.99).state;
+  ok('段5 助手の部屋: 演奏した階を越えたら外れる', !af.buddyNext && D.rhythmDungeonBuddyLane(af) === null);
+  ok('段5 強化「助手と一緒に」は違う遊びの潜りでだけ・ずっと付く', D.RHYTHM_DUNGEON_BOONS.find((b) => b.id === 'buddy').v2 === true && D.rhythmDungeonBuddyLane({ ...r5, boons: ['buddy'] }) !== null && D.rhythmDungeonBuddyLane({ ...old, boons: ['buddy'] }) === null);
+  ok('段5 今の潜りの演奏の値は今と同じ(助手なし)', !('buddyLane' in D.rhythmDungeonPlayConfig(old)) && !('buddyLane' in D.rhythmDungeonPlayConfig(r5)));
+  const bn = D.rhythmDungeonBuddyNotes([
+    { type: 'TAP', timeMs: 1, lane: 2, subLane: 4, subLaneWidth: 2 }, { type: 'TAP', timeMs: 2, lane: 2, subLane: 5, subLaneWidth: 2 },
+    { type: 'HOLD', timeMs: 3, endTimeMs: 9, lane: 2, subLane: 4, subLaneWidth: 2 }, { type: 'HOLD', timeMs: 3, endTimeMs: 9, lane: 2, subLane: 4, subLaneWidth: 2, holdPoints: [] },
+    { type: 'SLIDE', timeMs: 4, lane: 2, endLane: 2, slidePoints: [] }, { type: 'TAP', timeMs: 5, lane: 2, subLane: 4, subLaneWidth: 2, skyHeight: 0.5 }, { type: 'FLICK', timeMs: 6, lane: 3, subLane: 6, subLaneWidth: 2 }], 2);
+  ok('段5 助手が叩くノーツ: そのレーンの中だけの地上のタップ・フリック・ホールド', bn.length === 2 && bn.every((n) => n.subLane === 4 && !n.holdPoints));
+  ok('段5 点数: 助手が叩いた割合の半分だけ下がる', D.rhythmDungeonFloorScore(r5, { score: 1000, dungeonBuddyShare: 0.2 }) === 900 && D.rhythmDungeonFloorScore(r5, { score: 1000 }) === 1000);
+  // 譜面の作り変え
+  const ch5 = { totalNotes: 5, notes: [
+    { type: 'TAP', timeMs: 100, lane: 0, subLane: 0, subLaneWidth: 2 },
+    { type: 'TAP', timeMs: 100, lane: 5, subLane: 10, subLaneWidth: 2 },
+    { type: 'FLICK', timeMs: 300, lane: 4, subLane: 8, subLaneWidth: 2, flickDir: 'left' },
+    { type: 'TAP', timeMs: 500, lane: 2, subLane: 5, subLaneWidth: 2 },
+    { type: 'SLIDE', timeMs: 700, endTimeMs: 900, lane: 3, endLane: 4, subLaneWidth: 2, slidePoints: [{ timeMs: 700, lane: 3 }, { timeMs: 900, lane: 4 }] },
+  ] };
+  const before = JSON.stringify(ch5);
+  const sw = D.rhythmDungeonTransformChart(ch5, ['swap']);
+  ok('段5 レーン入れ替え: 左右の半分が入れ替わる・真ん中をまたぐ物はそのまま・数は同じ', sw.notes[0].lane === 3 && sw.notes[0].subLane === 6 && sw.notes[1].lane === 2 && sw.notes[1].subLane === 4 && sw.notes[3].subLane === 5 && sw.notes[4].lane === 0 && sw.notes[4].slidePoints[1].lane === 1 && sw.totalNotes === 5);
+  const oh = D.rhythmDungeonTransformChart(ch5, ['onehand']);
+  const span = (n) => D.rhythmDungeonNoteSpan(n);
+  ok('段5 片手だけ: ぜんぶ左の3レーンに入る・重なる分は消える・totalNotes を合わせる', oh.notes.every((n) => span(n)[1] <= 3 + 1e-6 && span(n)[0] >= -1e-6) && oh.notes.length === 4 && oh.totalNotes === oh.notes.length);
+  ok('段5 片手だけ: 右から折り返したフリックは向きも反対', oh.notes.some((n) => n.type === 'FLICK' && n.flickDir === 'right' && n.lane === 1));
+  ok('段5 譜面: 元の譜面は書き換えない・呪いが無ければ同じ物', JSON.stringify(ch5) === before && D.rhythmDungeonTransformChart(ch5, ['mirror']) === ch5);
+  ok('段5 地図: 歌わない部屋の名前を出す(祭壇・店・助手の部屋も)', ['rest', 'ante', 'altar', 'shop', 'helper'].every((k) => D.RHYTHM_DUNGEON_QUIET_ROOMS.includes(k)) && /RHYTHM_DUNGEON_QUIET_ROOMS\.includes\(r\.room\)/.test(screen));
+  ok('段5 画面: 店はビートPを払ってから潜りを保存・保存できなければ戻す', /rhythmEventPointsQueue = pay\.catch/.test(screen) && /await addRhythmEventPoints\(price\)/.test(screen) && /data-rhythm-dungeon="shop"/.test(screen));
+  ok('段5 演奏: 作り変えはダンジョンの呪いのときだけ・助手の手は決めたレーンのノーツだけ', /if\(!dungeonChartCurses\|\|typeof rhythmDungeonTransformChart!=='function'\)return base;/.test(play) && /rhythmPreviewHandsStart\(playAreaRef\.current,\{notes:dungeonBuddyNotes\}\)/.test(play) && /dungeonBuddyShare:dungeonBuddyShareRef\.current/.test(play));
+}
 ok('保存: 扉が4つ(緑の影のかけら)でも読み直して4つ(ミハリの指摘)', D.rhythmDungeonNormalizeRun({ ...D.rhythmDungeonNewRun('middle', 0, 'd', true), day: 'd', doors: [{ kind: 'normal' }, { kind: 'rest' }, { kind: 'curse', curses: ['mirror'] }, { kind: 'treasure' }] }, 'd').doors.length === 4);
 console.log(ng ? `NG ${ng} 件` : '全部 OK');
 process.exit(ng ? 1 : 0);
