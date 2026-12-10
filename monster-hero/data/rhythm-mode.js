@@ -86985,7 +86985,7 @@ const mataneNoAtodeHellNotes=mhLazyNotes((t,h,f,s,T,F,S)=>[
 const mataneNoAtodeHellChart=mhChart(35,mataneNoAtodeHellNotes,MATANE_NO_ATODE_DURATION_MS,6);
 
 const MAKE_ROOM_DURATION_MS=122424;
-const makeRoomEasyNotes=((t,h,f,s)=>[
+const makeRoomEasyNotes=mhLazyNotes((t,h,f,s)=>[
 // <make-room-v3-easy-notes>
   t(2922,5,4,0),t(3503,6,6,0),t(4084,6,6,0),t(5053,6,6,0),
   t(5246,6,6,0),t(6408,4,6,0),t(6795,7,4,0),t(7570,0,3,0),
@@ -87041,9 +87041,9 @@ const makeRoomEasyNotes=((t,h,f,s)=>[
   t(119309,0,4,0),t(119890,6,6,0),t(120278,4,6,0),t(120471,2,6,0),
   t(120859,0,6,0),t(121052,2,6,0),
 // </make-room-v3-easy-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
 
-const makeRoomNormalNotes=((t,h,f,s)=>[
+const makeRoomNormalNotes=mhLazyNotes((t,h,f,s)=>[
 // <make-room-v3-normal-notes>
   t(2922,5,4,0),t(4084,6,6,0),t(5053,4,6,0),t(5246,6,6,0),
   t(6214,4,6,0),t(6408,2,6,0),t(6795,5,4,0),t(7376,2,6,0),
@@ -87110,9 +87110,9 @@ const makeRoomNormalNotes=((t,h,f,s)=>[
   t(119890,0,6,0),t(120278,0,6,0),t(120471,0,6,0),t(120859,0,6,0),
   t(121052,0,6,0),
 // </make-room-v3-normal-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
 
-const makeRoomHardNotes=((t,h,f,s)=>[
+const makeRoomHardNotes=mhLazyNotes((t,h,f,s)=>[
 // <make-room-v3-hard-notes>
   t(2922,5,4,0),t(3503,7,5,0),t(4084,4,5,0),t(4762,7,5,0),
   t(5053,6,5,0),t(5246,7,5,0),t(5343,6,5,0),t(6214,4,5,0),
@@ -87202,9 +87202,9 @@ const makeRoomHardNotes=((t,h,f,s)=>[
   t(119890,2,5,0),t(120278,2,5,0),t(120471,6,5,0),t(120568,7,5,0),
   t(121052,7,5,0),t(121149,4,8,0),
 // </make-room-v3-hard-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
 
-const makeRoomExpertNotes=((t,h,f,s)=>[
+const makeRoomExpertNotes=mhLazyNotes((t,h,f,s)=>[
 // <make-room-v3-expert-notes>
   t(2825,3,4,0),t(2922,0,4,0),t(3503,2,5,0),t(3891,4,5,0),
   t(4084,5,5,0),t(4762,4,5,0),t(5053,6,5,0),t(5246,7,5,0),
@@ -87320,9 +87320,9 @@ const makeRoomExpertNotes=((t,h,f,s)=>[
   t(120181,0,5,0),t(120278,2,5,0),t(120471,0,5,0),t(120568,2,5,0),
   t(120859,4,5,0),t(121052,7,5,0),t(121149,4,8,0),
 // </make-room-v3-expert-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
 
-const makeRoomMasterNotes=((t,h,f,s)=>[
+const makeRoomMasterNotes=mhLazyNotes((t,h,f,s)=>[
 // <make-room-v3-master-notes>
   f(2051,5,4),t(2825,7,3,0),t(2922,5,3,0),t(3503,7,4,0),
   t(3600,5,4,0),t(3794,7,3,0),t(3891,5,4,0),t(4084,2,4,0),
@@ -87449,7 +87449,7 @@ const makeRoomMasterNotes=((t,h,f,s)=>[
   t(120181,2,4,0),t(120278,0,4,0),t(120471,0,4,0),t(120568,3,4,0),
   t(120762,2,4,0),t(120859,0,4,0),t(121052,1,4,0),t(121149,2,6,0),
 // </make-room-v3-master-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
 
 const makeRoomCharts=Object.freeze({
   EASY:mhChart(1,makeRoomEasyNotes,MAKE_ROOM_DURATION_MS,6),
@@ -87459,7 +87459,7 @@ const makeRoomCharts=Object.freeze({
   MASTER:mhChart(1,makeRoomMasterNotes,MAKE_ROOM_DURATION_MS,6)
 });
 // tools/mode/rhythm-hell-mix.js --song make_room --write で目印の内側と Lv. を書く(手で書き換えない)
-const makeRoomHellNotes=((t,h,f,s,T,F,S)=>[
+const makeRoomHellNotes=mhLazyNotes((t,h,f,s,T,F,S)=>[
 // <make-room-v3-hell-notes>
   f(2051,1,4),t(2825,3,3,0),t(2922,1,3,0),t(3213,3,4,0),
   t(3213,9,3,0),t(3503,1,4,0),t(3600,5,4,0),t(3794,3,3,0),
@@ -87582,7 +87582,7 @@ const makeRoomHellNotes=((t,h,f,s,T,F,S)=>[
   T(120471,7,4,1),T(120568,8,4,1),T(120762,7,4,1),T(120859,5,4,1),
   T(121052,7,4,1),T(121149,6,6,1),
 // </make-room-v3-hell-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
 const makeRoomHellChart=mhChart(44,makeRoomHellNotes,MAKE_ROOM_DURATION_MS,6);
 
 // HELL(デバッグ専用・2026-10-11)。参考譜面の空中(空中のタップ・高さのあるスライド)を土台に、親指2本で押せる形へ直した譜面
