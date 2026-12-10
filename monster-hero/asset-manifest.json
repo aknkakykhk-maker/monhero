@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "id": "686da32c03f0",
+  "id": "e95ffddfab65",
   "packs": {"beat":{"bytes":392893329,"count":288},"battle":{"bytes":437705428,"count":2296},"card":{"bytes":38085297,"count":1046},"all":{"bytes":868684054,"count":3630},"core":{"bytes":31952838,"count":25}},
   "files": {
     "audio/bgm-4u-hitasura.mp3": {"v":"f4fb42472438","size":1446380,"pack":"beat"},
@@ -3633,7 +3633,7 @@
     "images/ui/battle-cards/rule-red.webp": {"v":"cb3784b5d724","size":5194,"pack":"battle"},
     "images/ui/boot-mocchi-walk.webp": {"v":"eed6b8765eab","size":27390,"pack":"battle"},
     "images/ui/breakthrough-rainbow-star.PNG": {"v":"c0e9259703a7","size":199081,"pack":"battle"},
-    "tailwind.css": {"v":"63d0088dd28a","size":322597,"pack":"core"},
+    "tailwind.css": {"v":"6e78b097251f","size":322597,"pack":"core"},
     "vendor/react.production.min.js": {"v":"18","size":10751,"pack":"core"},
     "vendor/react-dom.production.min.js": {"v":"18","size":131835,"pack":"core"},
     "data/images/images-ally.js": {"v":"631b7c42036f","size":129584,"pack":"core"},
@@ -3657,6 +3657,6 @@
     "data/assistant-masmon-techs.js": {"v":"843f84ba9d92","size":122170,"pack":"core"},
     "data/assistant-life-rel-talks.js": {"v":"cde51ded5428","size":225977,"pack":"core"},
     "data/success-sounds.js": {"v":"9692dd51493a","size":19367,"pack":"core"},
-    "game-system.compiled.js": {"v":"534e364be9ba","size":16334683,"pack":"core"}
+    "game-system.compiled.js": {"v":"60b6872ab909","size":16334683,"pack":"core"}
   }
 }
