@@ -97,7 +97,8 @@ const measureChart=(chart,audio,{formula='v3',difficulty=''}={})=>{
   // 量
   let peak4s=0,peakAt=first;for(let i=0,j=0;i<starts.length;i++){while(starts[i]-starts[j]>4000)j++;if(i-j+1>peak4s){peak4s=i-j+1;peakAt=starts[j];}}
   let minGapMs=Infinity;for(let i=1;i<starts.length;i++)if(starts[i]>starts[i-1])minGapMs=Math.min(minGapMs,starts[i]-starts[i-1]);
-  const {level}=chartLevel({notes:chart.notes,laneCount:chart.laneCount},{formula});
+  // 合算の Lv.(刻み・スライドの動き・2026-12-10 r1210-090)。刻みは曲の拍で数える
+  const {level}=chartLevel({notes:chart.notes,laneCount:chart.laneCount},{formula,difficulty:difficulty||null,grid:audio?{beatMs:audio.timing.beatMs,zeroMs:audio.timing.beatZeroMs}:null});
   // 手(横持ちの親指2本)
   const th=thumbCheck(fromRuntime(notes),THUMB_PROFILES.landscape,beatMs);
   for(const i of th.issues)if(i.kind!=='busy')issues.push({timeMs:Math.round(i.t),kind:i.kind,lane:round(i.x,1),detail:`${i.what}: ${i.why}`});

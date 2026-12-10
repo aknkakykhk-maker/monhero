@@ -6,7 +6,7 @@
 //   node tools/mode/rhythm-density-shape.js --chart <譜面のJSON>   # 生成器の書き出し(*-v3-chart-*.json)を数える
 //   node tools/mode/rhythm-density-shape.js --json               # 表のかわりに JSON
 //
-// 入り=最初の15%・本編=そのあと70%まで・後半=最後の30%・いちばん濃い10秒(1秒あたりのノーツ数)。
+// 入り=最初の15%・本編=そのあと70%まで・後半=最後の30%・いちばん濃い10秒(1秒あたりのノーツ数。ゲームの譜面はノーツ+刻みの合算・--chart の生成器の書き出しはノーツだけ)。
 // 参考動画(10/16)の形は「入りは本編の約0.4倍・後半が最も高い(約1.1倍)」。数(1秒10ノーツ)は写さない・比だけを見る。
 // 学んだこと: tools/mode/CHART_DRAWERS.md
 'use strict';
@@ -26,12 +26,14 @@ if(chartFile){
   const runtime=loadRuntimeSongs();
   const want=String(argOf('--difficulty')||'MASTER').toUpperCase();
   const pick=d=>want==='ALL'||d===want;
+  // ノーツ数は合算(ノーツ+刻み。CHAIN SLIDE の節を含む・2026-12-10 社長「管理的には合算で考えてね」r1210-086)。刻みの時刻はゲームと同じ数え方
+  const timesOf=(songId,chart,difficulty)=>[...chart.notes.map(n=>Number(n.timeMs)),...runtime.chartTickList(songId,chart,difficulty).map(t=>t.timeMs)].sort((a,b)=>a-b);
   for(const song of runtime.RHYTHM_SONGS||[])for(const [difficulty,chart] of Object.entries(song.difficulties||{})){
     if(!pick(difficulty)||!chart||!Array.isArray(chart.notes))continue;
-    const shape=densityShape(chart.notes.map(n=>Number(n.timeMs)));if(shape)rows.push({song:song.songId,difficulty,...shape});}
+    const shape=densityShape(timesOf(song.songId,chart,difficulty));if(shape)rows.push({song:song.songId,difficulty,...shape});}
   // HELL はデバッグの曲(〜_hell_debug など)にある
   if(want==='ALL'||want==='HELL')for(const song of runtime.RHYTHM_PROTO_SONGS||[]){const chart=(song.difficulties||{}).HELL;
-    if(!chart||!Array.isArray(chart.notes))continue;const shape=densityShape(chart.notes.map(n=>Number(n.timeMs)));if(shape)rows.push({song:song.songId,difficulty:'HELL',...shape});}
+    if(!chart||!Array.isArray(chart.notes))continue;const shape=densityShape(timesOf(song.songId,chart,'HELL'));if(shape)rows.push({song:song.songId,difficulty:'HELL',...shape});}
 }
 if(args.includes('--json')){console.log(JSON.stringify({reference:REFERENCE_SHAPE,rows},null,1));process.exit(0);}
 const near=r=>r.introRatio!=null&&r.introRatio<=.6&&r.lateRatio>=1;
