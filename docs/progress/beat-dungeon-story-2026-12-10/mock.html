@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ダンジョンのお話の止め絵</title>
+<style>
+/* 止め絵のための見本(ゲームの画面ではない)。色・札・字の段は beat-dungeon-2026-12-10/mock と ui-rules に合わせた。台詞は見本(正式な文ではない) */
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:100%;height:100%;background:#0b0620;color:#f1f5f9;font-family:"Hiragino Sans","Noto Sans JP","Noto Sans CJK JP",sans-serif;overflow:hidden}
+.scr{display:none;position:fixed;inset:0;flex-direction:column;background:radial-gradient(120% 60% at 50% 0%,rgba(168,85,247,.35),transparent 60%),#0b0620}
+.scr.on{display:flex}
+.hd{display:flex;align-items:center;gap:8px;height:52px;padding:0 12px;flex-shrink:0}
+.back{font-size:13px;font-weight:900;color:#e2e8f0}
+.hd h1{font-size:20px;font-weight:900;font-style:italic;background:linear-gradient(90deg,#fde68a,#f0abfc);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hd .r{margin-left:auto;font-size:12px;font-weight:900;color:#f0abfc}
+.plate{display:flex;align-items:center;justify-content:center;height:50px;border-radius:12px;font-size:16px;font-weight:900;border:2px solid #92400e;color:#3b1d04;background:linear-gradient(#fde68a 0 50%,#f59e0b 50% 100%);box-shadow:inset 0 2px 0 rgba(255,255,255,.7),0 4px 0 #78350f}
+.plate.thin{height:40px;font-size:13px;border:1px solid #475569;color:#e2e8f0;background:linear-gradient(#334155 0 50%,#1e293b 50% 100%);box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 2px 0 #0f172a}
+.panel{border:1px solid rgba(255,255,255,.14);background:rgba(18,10,44,.72);border-radius:16px}
+/* お話の場面(既存のお話の画面と同じ 立ち絵 / 台詞の箱 / 題の3ゾーン) */
+.story{background:#000}
+.story .bg{position:absolute;inset:0;background:url(../../../monster-hero/images/story-bg/dark_void.jpg) center/cover;filter:brightness(.7) saturate(1.1)}
+.story .shade{position:absolute;inset:0;background:linear-gradient(transparent 35%,rgba(5,2,20,.85))}
+.top{position:absolute;left:0;right:0;top:0;display:flex;justify-content:space-between;align-items:center;padding:10px 12px;z-index:3}
+.chip{height:28px;padding:0 10px;border-radius:999px;font-size:11px;font-weight:900;display:flex;align-items:center;background:rgba(15,10,40,.78);border:1px solid rgba(255,255,255,.25)}
+.chip.mu{color:#f0abfc;border-color:#a855f7}
+.stands{position:absolute;left:0;right:0;bottom:150px;top:44px;display:flex;justify-content:center;align-items:flex-end;z-index:1}
+.stands img{height:100%;max-height:340px;width:auto;max-width:56%;object-fit:contain;object-position:50% 100%}
+.stands img.dim{filter:brightness(.55);transform:scale(.94)}
+.shadow{position:absolute;right:14%;top:96px;width:58px;height:58px;background:#1a3a1d;opacity:.9;border-radius:10px;border:2px solid #4ade80;filter:blur(1px);box-shadow:0 0 22px #22c55e88;z-index:1}
+.box{position:absolute;left:10px;right:10px;bottom:12px;min-height:122px;padding:20px 14px 10px;border-radius:16px;border:1px solid rgba(255,255,255,.22);background:rgba(14,8,38,.9);z-index:4}
+.box .nm{position:absolute;left:12px;top:-14px;height:28px;padding:0 14px;display:flex;align-items:center;font-size:13px;font-weight:900;border-radius:8px;background:linear-gradient(#f9a8d4,#ec4899);color:#fff;border:1px solid #fbcfe8}
+.box p{font-size:15px;font-weight:700;line-height:1.6;color:#fff}
+.box .nx{position:absolute;right:12px;bottom:6px;font-size:13px;color:#fde68a;font-weight:900}
+.land .shadow{top:auto;bottom:160px;right:6%;width:74px;height:74px}
+.land .stands{bottom:10px;justify-content:flex-start;padding-left:4%;right:48%}
+/* 地図 */
+.life{display:flex;align-items:center;gap:8px;padding:10px 12px;margin:0 12px;border:2px solid #fde68a55;border-radius:16px;background:rgba(40,16,40,.8)}
+.life b{font-size:24px;font-weight:900;font-style:italic}
+.life small{color:#fda4af;font-size:13px}
+.shaft{padding:10px 12px;display:flex;flex-direction:column;gap:5px}
+.fl{height:30px;border-radius:8px;display:flex;align-items:center;gap:10px;padding:0 10px;font-size:13px;font-weight:900;border:1px solid rgba(255,255,255,.1);background:rgba(30,27,58,.7);color:#64748b}
+.fl .t{font-size:11px;font-weight:700;flex:1}
+.fl.now{color:#0f172a;border:2px solid #fde047;background:linear-gradient(#fef08a 0 50%,#facc15 50% 100%)}
+.fl.boss{border-color:#be123c;color:#fda4af}
+.fl.now.boss{color:#0f172a;border-color:#fde047}
+.tag{background:#be123c;color:#fff;font-size:10px;font-weight:900;padding:0 6px;border-radius:6px;line-height:16px}
+/* 地図の上に重ねる一言(1行・飛ばせる) */
+.bub{margin:4px 12px 10px;display:flex;gap:10px;align-items:center;padding:10px 12px;border-radius:14px;border:1px solid #f0abfc88;background:rgba(40,12,70,.92)}
+.bub img{width:52px;height:52px;border-radius:50%;object-fit:cover;object-position:50% 14%;border:2px solid #f9a8d4;background:#2a1450;flex-shrink:0}
+.bub .nm{font-size:11px;font-weight:900;color:#f9a8d4}
+.bub p{font-size:14px;font-weight:700;line-height:1.45}
+.foot{padding:8px 12px 12px;margin-top:auto}
+/* 無限回廊の節目の帯 */
+.band{margin:2px 12px 8px;padding:10px 12px;border-radius:12px;border:1px solid #38bdf8;background:linear-gradient(90deg,rgba(8,47,73,.95),rgba(30,27,75,.95))}
+.band .k{font-size:11px;font-weight:900;color:#7dd3fc;letter-spacing:.12em}
+.band .d{display:flex;gap:10px;align-items:center;margin-top:4px}
+.band img{width:44px;height:44px;border-radius:50%;object-fit:cover;object-position:50% 14%;border:2px solid #7dd3fc;flex-shrink:0}
+.band p{font-size:14px;font-weight:700;line-height:1.45}
+/* 入口 */
+.top2{margin:0 12px;height:150px;position:relative;border-radius:16px;border:1px solid rgba(255,255,255,.18);background:radial-gradient(60% 90% at 50% 100%,#3b0764,#12082e);padding:10px 12px;overflow:hidden}
+.top2 .k{font-size:11px;color:#c4b5fd;font-weight:700}.top2 .v{font-size:26px;font-weight:900;font-style:italic}
+.top2 .f{position:absolute;right:8px;bottom:8px;width:64px;height:64px;border-radius:50%;border:3px solid #fbcfe8;object-fit:cover;object-position:50% 14%}
+.tier{margin:8px 12px 0;height:56px;border-radius:12px;border:1px solid rgba(255,255,255,.14);background:rgba(30,40,60,.8);display:flex;align-items:center;justify-content:space-between;padding:0 14px;font-size:15px;font-weight:900}
+.tier small{display:block;font-size:11px;color:#94a3b8;font-weight:700}
+.tier.sel{border:2px solid #fde047;background:#3b0764}
+.read{height:30px;padding:0 12px;border-radius:999px;border:1px solid #f0abfc;background:rgba(88,28,135,.7);color:#f5d0fe;font-size:12px;font-weight:900;display:flex;align-items:center}
+.lock{display:inline-block;margin-left:6px;color:#94a3b8;font-size:11px}
+.land .box{left:50%;bottom:10px}
+.land .top{right:0}
+@media (min-width:600px){.hd,.shaft{} .land .stands{right:52%}}
+</style></head><body>
+<!-- 1 初めて入る(案A)。入口に重ねる -->
+<section class="scr story on" id="first">
+ <div class="bg"></div><div class="shade"></div>
+ <div class="top"><span class="chip">お話 1/4</span><span class="chip mu">♪ MAKE ROOM</span><span class="chip">SKIP</span></div>
+ <div class="shadow"></div>
+ <div class="stands"><img src="../../../monster-hero/images/assistant/stand-normal/myua_surprise.webp" alt=""><img class="dim" src="../../../monster-hero/images/assistant/stand-normal/kiki_normal.webp" alt=""></div>
+ <div class="box"><span class="nm">みゅあ</span><p>まぢ！？ この穴の底から、曲が聞こえるぢゃん！ だれかが、ずっと鳴らしてるみたい……</p><span class="nx">▼</span></div>
+</section>
+<!-- 2 ボスの階の前(1行) -->
+<section class="scr" id="boss">
+ <div class="hd"><span class="back">← 帰還する</span><span class="r">中級</span></div>
+ <div class="life"><div><div style="font-size:12px;color:#fda4af;font-weight:900">いまのライフ</div><b>760</b> <small>/ 1000</small></div></div>
+ <div class="shaft">
+  <div class="fl"><i style="width:30px;font-style:italic">B3</i><span class="t">越えた</span></div>
+  <div class="fl"><i style="width:30px;font-style:italic">B4</i><span class="t">越えた</span></div>
+  <div class="fl now boss"><i style="width:30px;font-style:italic">B5</i><span class="t">次の階</span><span class="tag">BOSS</span></div>
+  <div class="fl"><i style="width:30px;font-style:italic">B6</i><span class="t">?</span></div>
+ </div>
+ <div class="bub"><img src="../../../monster-hero/images/assistant/stand-normal/atsu_wink.webp" alt=""><div><div class="nm">あつ</div><p>次はボスだね笑 部屋の主、出てくるかも笑</p></div></div>
+ <div class="foot"><div class="plate">B5 へ潜る ▶</div></div>
+</section>
+<!-- 3 無限回廊の節目 -->
+<section class="scr" id="endless">
+ <div class="hd"><span class="back">← 帰還する</span><span class="r">無限回廊</span></div>
+ <div class="life"><div><div style="font-size:12px;color:#fda4af;font-weight:900">いまのライフ</div><b>1,120</b> <small>/ 1,400</small></div></div>
+ <div class="band"><div class="k">10階に到達</div><div class="d"><img src="../../../monster-hero/images/assistant/stand-normal/kiki_normal.webp" alt=""><p>もう10階でつ……部屋が、あとから増えているようでつ</p></div></div>
+ <div class="shaft">
+  <div class="fl"><i style="width:36px;font-style:italic">B9</i><span class="t">越えた</span></div>
+  <div class="fl"><i style="width:36px;font-style:italic">B10</i><span class="t">越えた</span><span class="tag">BOSS</span></div>
+  <div class="fl now"><i style="width:36px;font-style:italic">B11</i><span class="t">次の階</span></div>
+  <div class="fl"><i style="width:36px;font-style:italic">B12</i><span class="t">?</span></div>
+ </div>
+ <div class="foot"><div class="plate">B11 へ潜る ▶</div></div>
+</section>
+<!-- 4 入口(お話の読み返し) -->
+<section class="scr" id="entry">
+ <div class="hd"><span class="back">← モード選びへ戻る</span></div>
+ <div class="hd" style="height:44px"><h1>ダンジョン</h1><span class="read" style="margin-left:auto">お話を読む</span></div>
+ <div class="top2"><div class="k">中級の最深</div><div class="v">— / 10</div><img class="f" src="../../../monster-hero/images/assistant/stand-normal/myua_excited.webp" alt=""></div>
+ <div class="tier"><div>初級<small>NORMAL〜HARD</small></div><span>5階</span></div>
+ <div class="tier sel"><div>中級<small>HARD〜EXPERT</small></div><span>10階</span></div>
+ <div class="tier" style="opacity:.55"><div>上級<small>MASTER が開いた曲 10曲から</small></div><span>10階</span></div>
+ <div class="foot"><div class="plate">中級に潜る ▶</div></div>
+</section>
+<script>
+const id=(location.hash||'#first').slice(1);document.querySelectorAll('.scr').forEach(e=>e.classList.toggle('on',e.id===id));
+if(innerWidth>600)document.body.classList.add('land');
+</script>
+</body></html>
