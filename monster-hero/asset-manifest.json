@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "id": "ddb6ad18ea7e",
-  "packs": {"beat":{"bytes":389377145,"count":285},"battle":{"bytes":435459686,"count":2282},"card":{"bytes":38085297,"count":1046},"all":{"bytes":862922128,"count":3613},"core":{"bytes":31656583,"count":25}},
+  "id": "abac683cce52",
+  "packs": {"beat":{"bytes":389377145,"count":285},"battle":{"bytes":435459686,"count":2282},"card":{"bytes":38085297,"count":1046},"all":{"bytes":862922128,"count":3613},"core":{"bytes":31656909,"count":25}},
   "files": {
     "audio/bgm-4u-hitasura.mp3": {"v":"f4fb42472438","size":1446380,"pack":"beat"},
     "audio/bgm-against-my-own-shadow.mp3": {"v":"b43d691d4773","size":2833344,"pack":"beat"},
@@ -3618,7 +3618,7 @@
     "images/ui/breakthrough-rainbow-star.PNG": {"v":"c0e9259703a7","size":199081,"pack":"battle"},
     "vendor/react.production.min.js": {"v":"18","size":10751,"pack":"core"},
     "vendor/react-dom.production.min.js": {"v":"18","size":131835,"pack":"core"},
-    "tailwind.css": {"v":"980177c86b3f","size":322279,"pack":"core"},
+    "tailwind.css": {"v":"2ef042118d3d","size":322279,"pack":"core"},
     "data/images/images-ally.js": {"v":"631b7c42036f","size":129584,"pack":"core"},
     "data/images/images-enemy.js": {"v":"fc6148828d29","size":4003,"pack":"core"},
     "data/ally-monsters.js": {"v":"6737b7dced48","size":60894,"pack":"core"},
@@ -3631,7 +3631,7 @@
     "data/rhythm-geometry-calibration.js": {"v":"02534cca12f6","size":15552,"pack":"core"},
     "data/rhythm-result-replay-remount.js": {"v":"381554180360","size":5743,"pack":"core"},
     "data/rhythm-event.js": {"v":"cab7dc3975c8","size":110426,"pack":"core"},
-    "data/changelog.js": {"v":"defc41df9e63","size":2267723,"pack":"core"},
+    "data/changelog.js": {"v":"1fad22b76856","size":2268049,"pack":"core"},
     "data/help.js": {"v":"ebe5ed81a4cf","size":1119036,"pack":"core"},
     "data/mhsave-backup.js": {"v":"7845a4fd261f","size":14703,"pack":"core"},
     "data/rhythm-step3-release.js": {"v":"ae1d7f73f23a","size":8517,"pack":"core"},
