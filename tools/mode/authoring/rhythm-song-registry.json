@@ -2653,6 +2653,31 @@
    "refShapes": true,
    "challengeFactor": 1.18,
    "chartIntensity": "mild"
+  },
+  "mu_itsuwari_no_gaika": {
+   "flowPlacement": true,
+   "chainSlide": true,
+   "chainShapes": true,
+   "audio": "monster-hero/audio/bgm-mu-itsuwari-no-gaika.mp3",
+   "chartRevision": 48,
+   "audioSha256": "82c7bf6399dde2b8e9eef7e9c80a57017fdad311aa89309be02198ce38d8044d",
+   "durationMs": 119592,
+   "analyzedTiming": {
+    "bpm": 189.274,
+    "beatZeroMs": 311.2,
+    "beatsPerBar": 4,
+    "subdivisionsPerBeat": 4,
+    "source": "detected"
+   },
+   "chartIntensity": "extreme",
+   "challengeFactor": 1.25,
+   "sustainScale": {
+    "NORMAL": 0.6,
+    "HARD": 0.3,
+    "EXPERT": 0.2,
+    "MASTER": 0.3
+   },
+   "masterDensity": 1.75
   }
  }
 }

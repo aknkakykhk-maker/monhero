@@ -4242,6 +4242,41 @@
    "besideHeldBand": 0,
    "fastSameSide": 0,
    "heldHandSwitch": 0
+  },
+  "mu_itsuwari_no_gaika/EASY": {
+   "sideHeightSwitch": 0,
+   "skyAfterGround": 0,
+   "besideHeldBand": 0,
+   "fastSameSide": 11,
+   "heldHandSwitch": 0
+  },
+  "mu_itsuwari_no_gaika/NORMAL": {
+   "sideHeightSwitch": 0,
+   "skyAfterGround": 0,
+   "besideHeldBand": 0,
+   "fastSameSide": 18,
+   "heldHandSwitch": 0
+  },
+  "mu_itsuwari_no_gaika/HARD": {
+   "sideHeightSwitch": 0,
+   "skyAfterGround": 0,
+   "besideHeldBand": 0,
+   "fastSameSide": 39,
+   "heldHandSwitch": 0
+  },
+  "mu_itsuwari_no_gaika/EXPERT": {
+   "sideHeightSwitch": 0,
+   "skyAfterGround": 0,
+   "besideHeldBand": 0,
+   "fastSameSide": 39,
+   "heldHandSwitch": 0
+  },
+  "mu_itsuwari_no_gaika/MASTER": {
+   "sideHeightSwitch": 0,
+   "skyAfterGround": 0,
+   "besideHeldBand": 0,
+   "fastSameSide": 41,
+   "heldHandSwitch": 0
   }
  },
  "history": [
@@ -4473,6 +4508,11 @@
   {
    "at": "2026-12-09T16:25",
    "reason": "新曲 「またね」のあとで の行を足す(r1209-004 と同時)",
+   "changed": 5
+  },
+  {
+   "at": "2026-12-10T23:53",
+   "reason": "新曲 MŪ：偽りの凱歌 を公開(新曲の行だけ足した)",
    "changed": 5
   }
  ]
