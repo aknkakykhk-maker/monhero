@@ -12,15 +12,22 @@
 // 保存データ(mh_*)は撮るブラウザの中だけ。本物の Supabase へは送らない(ランキングの送信は撮る区間の途中では起きない)
 'use strict';
 const path=require('path'),http=require('http'),fs=require('fs'),{execFileSync}=require('child_process');
-const ROOT=path.resolve(__dirname,'..','..');
+const args0=process.argv.slice(2),rootAt=args0.indexOf('--root');
+// --root … 配るゲームの場所(別の作業場所の枝のゲームで撮るとき。例: CHAIN SLIDE を描ける枝)。既定はこのリポジトリ
+const ROOT=rootAt>=0?path.resolve(args0[rootAt+1]):path.resolve(__dirname,'..','..');
 const args=process.argv.slice(2),argOf=(k,d)=>{const i=args.indexOf(k);return i>=0?args[i+1]:d;};
 const NOTES=argOf('--notes'),SONG=argOf('--song','emerald_rush'),MARKER=argOf('--marker'),OUT=path.resolve(argOf('--out','.')),NAME=argOf('--name','sample');
 const FPS=Number(argOf('--fps',20)),W=Number(argOf('--w',390)),H=Number(argOf('--h',844)),DIFF=argOf('--diff','MASTER');
 const CLIPS=String(argOf('--clips','0-10')).split(',').map(x=>x.split('-').map(Number));
 if(!NOTES||!MARKER){console.error('--notes と --marker を付ける');process.exit(1);}
-const {replaceBlock}=require('./rhythm-runtime-notes.js');
+const {markerBlock,runtimeRow}=require('./rhythm-runtime-notes.js');
 const sample=JSON.parse(fs.readFileSync(NOTES,'utf8'));
-const patched=replaceBlock(fs.readFileSync(path.join(ROOT,'monster-hero/data/rhythm-mode.js'),'utf8'),MARKER,sample.notes);
+// 行の形は runtimeRow と同じ。CHAIN SLIDE(nodeMs を持つ帯)だけ、5つ目に節の時刻を足す(mhSlideV2 の nodeMs)
+const rowOf=n=>{if(n.type==='SLIDE'&&Array.isArray(n.nodeMs)){const pts=n.slidePoints.map(p=>`[${p.timeMs},${p.lane},${p.subLaneWidth}]`).join(',');
+  return `s(${n.timeMs},${n.endTimeMs},[${pts}],${n.endFlick?1:0},${JSON.stringify(n.nodeMs)})`;}return runtimeRow(n);};
+const source0=fs.readFileSync(path.join(ROOT,'monster-hero/data/rhythm-mode.js'),'utf8'),block=markerBlock(source0,MARKER);
+if(!block)throw new Error(`マーカーが見つかりません: ${MARKER}`);
+const patched=source0.slice(0,block.from)+'\n  '+sample.notes.map(rowOf).join(',\n  ')+',\n'+source0.slice(block.to);
 fs.mkdirSync(OUT,{recursive:true});
 const os=require('os'),TMP=fs.mkdtempSync(path.join(os.tmpdir(),'mh-sample-video-'));
 const PORT=Number(argOf('--port',9411));
@@ -85,8 +92,15 @@ const PORT=Number(argOf('--port',9411));
     const send=(kind,t)=>{if(kind==='touchend')active.delete(t.identifier);else active.set(t.identifier,t);
       area.dispatchEvent(new TouchEvent(kind,{bubbles:true,cancelable:true,touches:[...active.values()],targetTouches:[...active.values()],changedTouches:[t]}));};
     const swipe=(tid,x,dx,dy,after)=>{setTimeout(()=>send('touchmove',touch(tid,x+dx*25,y+dy*25)),after+12);setTimeout(()=>send('touchmove',touch(tid,x+dx*70,y+dy*70)),after+24);setTimeout(()=>send('touchend',touch(tid,x+dx*70,y+dy*70)),after+40);};
+    // なぞる帯(SLIDE・CHAIN SLIDE): 帯の中心を毎コマ追う
+    const slides=new Map();
+    const slideX=(n,t)=>{const lane=rhythmSlideExpectedLane(n,t),w=rhythmSlideWidthAt(n,t)/2,c=lane+.5;
+      return r.left+r.width*(rhythmProjectBoundary(c-w/2,yr)+rhythmProjectBoundary(c+w/2,yr))/2;};
     const step=()=>{const now=songNow();
-      while(i<notes.length&&notes[i].timeMs<=now){const n=notes[i++];if(!['TAP','HOLD','FLICK'].includes(n.type))continue;
+      for(const [tid,n] of slides){if(now>=n.endTimeMs){send('touchend',touch(tid,slideX(n,n.endTimeMs),y));slides.delete(tid);}else send('touchmove',touch(tid,slideX(n,now),y));}
+      while(i<notes.length&&notes[i].timeMs<=now){const n=notes[i++];
+        if(n.type==='SLIDE'){const tid=id++;send('touchstart',touch(tid,slideX(n,n.timeMs),y));slides.set(tid,n);continue;}
+        if(!['TAP','HOLD','FLICK'].includes(n.type))continue;
         const sub=Number.isFinite(n.subLane)?n.subLane:n.lane*2,w=Number(n.subLaneWidth)||2;
         const x=r.left+r.width*(rhythmProjectBoundary(sub/2,yr)+rhythmProjectBoundary((sub+w)/2,yr))/2;const tid=id++;
         send('touchstart',touch(tid,x,y));

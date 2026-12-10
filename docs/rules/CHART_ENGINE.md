@@ -352,7 +352,7 @@ opt-in の後処理。SONGS に `levelSettle:true` を書いた曲だけに効�
 
 ## 参考の型(2026-12-10・社長「譜面作り用にこういう作り方があるから学習して」・Rev.46)
 
-社長が送った、ほかの音ゲーの画面11枚から置き方の型を8つ足した(`tools/mode/rhythm-chart-ref-shapes.js`)。写すのは置き方だけ。
+社長が送った、ほかの音ゲーの画面11枚から置き方の型を9つ足した(うち4つは CHAIN SLIDE の置き方。白い斜めの階段は CHAIN SLIDE と社長が訂正)(`tools/mode/rhythm-chart-ref-shapes.js`)。写すのは置き方だけ。
 **既定は切**。曲の一覧に `refShapes:true`(難易度に合う型を全部)か `refShapes:["wide_hold_flick",...]`(書いた型だけ)を書いた曲の EXPERT・MASTER・HELL にだけ効く
 (`--ref-shapes` / `--no-ref-shapes` で試せる)。書いていない曲は Rev.45 と1音も同じ。型の一覧・出せない型・見本: [`docs/progress/chart-reference-2026-12-10/PATTERNS.md`](../progress/chart-reference-2026-12-10/PATTERNS.md)。
 見張り: `rhythm-chart-ref-shapes-check.js`(新曲の検査の束)。試しの譜面を音入りの動画と3倍ゆっくりの GIF に撮る: `rhythm-chart-sample-video.js`(ゲームのデータは書き換えない)

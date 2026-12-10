@@ -29,10 +29,10 @@ const MARGIN_GRIDS=2;    // 型の前後に空ける格子(16分2つ=8分1つ)
 const REF_SHAPE_CATALOG=Object.freeze([
   {id:'wide_hold_flick',name:'太い長押しの刻み+上フリック締め',shots:['01'],status:'tool',
     how:'長く伸びる音(1.5〜4拍)に、道の真ん中・幅3レーンの長押し。刻み(線)は今のゲームが自動で出す。終わりで上へ払う(終点フリック)'},
-  {id:'wide_stair_zigzag',name:'太いタップの斜めの階段(くの字)',shots:['04'],status:'tool',
-    how:'8分で続く音に、幅2レーンのタップを1レーンずつずらして並べ、端で折り返す'},
-  {id:'stair_out_anchor',name:'外へ流れる階段+反対の端で受ける',shots:['05'],status:'tool',
-    how:'片手が真ん中から外へ3段おりる。最後の段で、もう片手が反対の端を同時に叩く'},
+  {id:'chain_zigzag',name:'CHAIN SLIDE のくの字(太い節の階段)',shots:['04'],status:'tool',
+    how:'16分で詰まって続く音に、幅2レーンの CHAIN SLIDE を斜めに引き、途中で折り返す(節が階段に見える)'},
+  {id:'chain_out_anchor',name:'外へ流れる CHAIN SLIDE+反対の端で受ける',shots:['05'],status:'tool',
+    how:'片手の CHAIN SLIDE が真ん中から外へ斜めに流れ、終わりで、もう片手が反対の端を同時に叩く'},
   {id:'tap_scatter_wide_flick',name:'左右に散らしたタップ→太い上フリックで締め',shots:['07'],status:'tool',
     how:'左右へ散らしたタップ3つのあと、区切りの強い一発を幅4レーンの上フリックにする'},
   {id:'flick_stair',name:'上フリックの斜めの段',shots:['09'],status:'tool',
@@ -41,15 +41,15 @@ const REF_SHAPE_CATALOG=Object.freeze([
     how:'区切りの強い一発に、道の両端の上フリック2つを同時に。真ん中は空ける(もとの左右対称の同時フリックの、離れた形)'},
   {id:'mirror_flick_touch',name:'真ん中で並ぶ上フリック同時',shots:['08'],status:'tool',
     how:'区切りの強い一発に、真ん中で隣り合う上フリック2つを同時に(もとの左右対称の同時フリックの、寄せた形)'},
-  {id:'hold_side_flicks',name:'片手の長押しの間に、もう片手で横フリック',shots:['10'],status:'tool',
-    how:'伸びる音に片側寄りの長押し。押さえている間の拍の音に、反対の側で横フリック(外→内→外)'},
+  {id:'chain_ladder_side_flicks',name:'まっすぐの CHAIN SLIDE(節の梯子)の間に、もう片手で横フリック',shots:['10'],status:'tool',
+    how:'真ん中寄りのまっすぐな CHAIN SLIDE(節が梯子に見える)をなぞる間、反対の側の拍の音に横フリック(外→内→外)'},
+  {id:'chain_diagonal_edge',name:'端まで続く CHAIN SLIDE の斜め',shots:['11'],status:'tool',
+    how:'16分で続く音に、真ん中から端まで1本の斜めの CHAIN SLIDE'},
   {id:'mirror_side_out',name:'左右逆向きの横フリック同時(外へ払う)',shots:['06'],status:'existing',
     how:'もとからある(Rev.24 左右対称の同時フリック・MASTER 以上は外向き)'},
   {id:'s_curve_slide',name:'S字の大きな帯',shots:['02'],status:'existing',
     how:'もとからある(Rev.43 スライドの曲線: S字・弧・行って戻る)'},
-  {id:'long_diagonal_stair',name:'端まで続く斜めの長い階段',shots:['11','05'],status:'existing',
-    how:'もとからある(形の語彙 stair_up_long / stair_down_long)'},
-  {id:'hold_ticks',name:'長押しの刻み(線)',shots:['01','10'],status:'existing',
+  {id:'hold_ticks',name:'長押しの刻み(線)',shots:['01'],status:'existing',
     how:'もとからある(長押しの刻み・EXPERT 以上は8分ごと)'},
   {id:'end_side_flick',name:'帯の終わりを横へ払う(向きの付いた終点フリック)',shots:['02'],status:'missing-note',
     how:'ゲームの終点フリックは向きを持てない(どの向きに払っても成立)。横向きを決めるにはノーツの仕組みを足す必要がある'},
@@ -60,20 +60,21 @@ const SHAPE_IDS_TOOL=REF_SHAPE_CATALOG.filter(s=>s.status==='tool').map(s=>s.id)
 
 // 難易度ごとに使ってよい型(下の難易度ほど手の動きの少ない型だけ)
 const SHAPES_BY_DIFFICULTY=Object.freeze({
-  EXPERT:['wide_hold_flick','mirror_flick_touch','mirror_flick_edges','tap_scatter_wide_flick','stair_out_anchor'],
+  EXPERT:['wide_hold_flick','mirror_flick_touch','mirror_flick_edges','tap_scatter_wide_flick','chain_out_anchor'],
   MASTER:SHAPE_IDS_TOOL,
   HELL:SHAPE_IDS_TOOL,
 });
 // 型ごとの使う量。perMinute … 1分あたりの上限 / spacingBars … 同じ型どうしの間 / minIntensity … 盛り上がりの順位(0〜1)の下限
 const SHAPE_RULES=Object.freeze({
   wide_hold_flick:       {perMinute:.8,spacingBars:8,minIntensity:.5},
-  wide_stair_zigzag:     {perMinute:.8,spacingBars:8,minIntensity:.4},
-  stair_out_anchor:      {perMinute:1, spacingBars:6,minIntensity:.3},
+  chain_zigzag:          {perMinute:.8,spacingBars:8,minIntensity:.4},
+  chain_out_anchor:      {perMinute:1, spacingBars:6,minIntensity:.3},
+  chain_diagonal_edge:   {perMinute:.8,spacingBars:6,minIntensity:.3},
   tap_scatter_wide_flick:{perMinute:.8,spacingBars:8,minIntensity:.4},
   flick_stair:           {perMinute:.8,spacingBars:8,minIntensity:.4},
   mirror_flick_edges:    {perMinute:.6,spacingBars:8,minIntensity:.6},
   mirror_flick_touch:    {perMinute:.6,spacingBars:8,minIntensity:.5},
-  hold_side_flicks:      {perMinute:.6,spacingBars:8,minIntensity:.4},
+  chain_ladder_side_flicks:{perMinute:.6,spacingBars:8,minIntensity:.4},
 });
 
 // --- 解析から使う物差し ---
@@ -97,9 +98,22 @@ const hasOnset=(C,grid,min=0)=>strengthAt(C,grid)>min;
 // 8分の格子(拍の頭と裏)で音が続いているか
 const eighthRun=(C,start,count,min)=>{for(let i=0;i<count;i++)if(!hasOnset(C,start+i*C.BEAT/2,min))return false;return true;};
 
+// 16分の格子で、start から count 個のうち音のある数
+const sixteenthFill=(C,start,count)=>{let n=0;for(let i=0;i<count;i++)if(hasOnset(C,start+i,0))n++;return n;};
+
 // --- 型の組み立て。start(格子)から並べ、flip なら左右を写す ---
 const N=(type,grid,subLane,subLaneWidth,extra={})=>({type,grid,lane:Math.floor(subLane/2),subLane,subLaneWidth,refShape:true,...extra});
-const flipNote=note=>{const sub=SUB-note.subLane-note.subLaneWidth;const out={...note,subLane:sub,lane:Math.floor(sub/2)};
+// CHAIN SLIDE(r1209-017・節つきの短い帯)。points は [始まりからの格子, 帯の中心(レーン)]。帯の点の lane は「中心 − 0.5」(ゲームの rhythmSlideFittedLane と同じ)。
+// 節は帯の中の16分ごと(chainNodeGrids)。ゲームの譜面へ書くときは nodeMs(節の時刻)へ直す(sampleRuntimeNotes・CHAIN SLIDE の書き出しが入ったら生成の書き出しも)
+const chain=(grid,points,width)=>{const end=grid+points[points.length-1][0];
+  const slidePoints=points.map(([dg,center])=>({grid:grid+dg,lane:center-.5,subLaneWidth:width}));
+  const sub=Math.round((points[0][1]*2)-width/2);
+  return {type:'SLIDE',grid,lane:slidePoints[0].lane,subLane:Math.max(0,sub),subLaneWidth:width,durationGrids:end-grid,slidePoints,endLane:slidePoints[slidePoints.length-1].lane,
+    chainSlide:true,chainNodeGrids:Array.from({length:end-grid-1},(_,i)=>grid+1+i),refShape:true};};
+const flipNote=note=>{
+  if(note.type==='SLIDE'){const fl=lane=>(SUB/2-1)-lane;const pts=note.slidePoints.map(p=>({...p,lane:fl(p.lane)}));
+    return {...note,slidePoints:pts,lane:pts[0].lane,endLane:pts[pts.length-1].lane,subLane:Math.max(0,SUB-note.subLane-note.subLaneWidth)};}
+  const sub=SUB-note.subLane-note.subLaneWidth;const out={...note,subLane:sub,lane:Math.floor(sub/2)};
   if(note.flickDir==='left')out.flickDir='right';else if(note.flickDir==='right')out.flickDir='left';return out;};
 
 // 各型: find(C,grid) … その格子から型が置けるなら {start,end,notes} を返す(end は最後に指が離れる格子)
@@ -112,21 +126,24 @@ const SHAPES={
       if(!hasOnset(C,grid,C.quantile(.5)))return null;
       return {start:grid,end:grid+len,notes:[N('HOLD',grid,3,6,{durationGrids:len,endFlick:true})]};
     }},
-  // 04: 8分の続きに、幅2レーンのタップを1レーンずつずらし、端で折り返す
-  wide_stair_zigzag:{
+  // 04: 16分で詰まって続く音に、幅2レーンの CHAIN SLIDE を斜めに引き、途中で折り返す(くの字)
+  chain_zigzag:{
     find(C,grid){
-      if(grid%C.BEAT!==0)return null;
-      const count=8;if(!eighthRun(C,grid,count,C.quantile(.2)))return null;
-      const path=[8,6,4,2,0,2,4,6];
-      return {start:grid,end:grid+(count-1)*C.BEAT/2,notes:path.map((sub,i)=>N('TAP',grid+i*C.BEAT/2,sub,4))};
+      if(grid%C.BEAT!==0||!hasOnset(C,grid,C.quantile(.4))||sixteenthFill(C,grid,8)<6)return null;
+      return {start:grid,end:grid+8,notes:[chain(grid,[[0,4.5],[4,1.5],[8,3]],4)]};
     }},
-  // 05: 片手が真ん中から外へ3段、最後の段でもう片手が反対の端を同時に
-  stair_out_anchor:{
+  // 05: 片手の CHAIN SLIDE が真ん中から外へ流れ、終わりでもう片手が反対の端を同時に
+  chain_out_anchor:{
     find(C,grid){
-      if(grid%C.BEAT!==0)return null;
-      if(!eighthRun(C,grid,3,C.quantile(.25)))return null;
+      if(grid%C.BEAT!==0||!hasOnset(C,grid,C.quantile(.3))||sixteenthFill(C,grid,4)<3)return null;
       const last=grid+C.BEAT;if(strengthAt(C,last)<C.quantile(.5))return null;
-      return {start:grid,end:last,notes:[N('TAP',grid,4,2),N('TAP',grid+C.BEAT/2,2,2),N('TAP',last,0,2),N('TAP',last,9,3,{chord:true})]};
+      return {start:grid,end:last,notes:[chain(grid,[[0,2.75],[4,.75]],3),N('TAP',last,9,3,{chord:true})]};
+    }},
+  // 11: 16分で続く音に、真ん中から端まで1本の斜めの CHAIN SLIDE
+  chain_diagonal_edge:{
+    find(C,grid){
+      if(grid%C.BEAT!==0||!hasOnset(C,grid,C.quantile(.35))||sixteenthFill(C,grid,6)<4)return null;
+      return {start:grid,end:grid+6,notes:[chain(grid,[[0,3.25],[6,.75]],3)]};
     }},
   // 07: 左右に散らしたタップ3つ(8分)→ 次の拍の強い一発を太い上フリックに。そのあと1拍は空ける
   tap_scatter_wide_flick:{
@@ -156,16 +173,13 @@ const SHAPES={
       if(grid%C.BEAT!==0||strengthAt(C,grid)<C.quantile(.8))return null;
       return {start:grid,end:grid,notes:[N('FLICK',grid,3,3),N('FLICK',grid,6,3,{chord:true})]};
     }},
-  // 10: 伸びる音に片側寄りの長押し。押さえている間の拍の音に、反対の側で横フリック(外→内→外)
-  hold_side_flicks:{
+  // 10: 真ん中寄りのまっすぐな CHAIN SLIDE(節の梯子)をなぞる間、反対の側の拍の音に横フリック(外→内→外)
+  chain_ladder_side_flicks:{
     find(C,grid){
-      const s=C.sustains.find(x=>x.startGrid===grid);if(!s)return null;
-      const len=Math.min(4*C.BEAT,Math.floor(s.grids/C.BEAT)*C.BEAT);if(len<3*C.BEAT)return null;
-      const beats=[];for(let g=grid+C.BEAT;g<grid+len;g+=C.BEAT)if(hasOnset(C,g,C.quantile(.2)))beats.push(g);
-      if(beats.length<2)return null;
+      if(grid%C.BEAT!==0||sixteenthFill(C,grid,8)<5)return null;
+      const beats=[grid,grid+C.BEAT,grid+2*C.BEAT];if(beats.some(g=>strengthAt(C,g)<C.quantile(.3)))return null;
       const dirs=['right','left','right'];
-      return {start:grid,end:grid+len,notes:[N('HOLD',grid,2,3,{durationGrids:len}),
-        ...beats.slice(0,3).map((g,i)=>N('FLICK',g,i%2?7:8,3,{flickDir:dirs[i]}))]};
+      return {start:grid,end:grid+8,notes:[chain(grid,[[0,2],[8,2]],3),...beats.map((g,i)=>N('FLICK',g,i%2?7:8,3,{flickDir:dirs[i],chord:i===0}))]};
     }},
 };
 
@@ -233,6 +247,9 @@ const sampleRuntimeNotes=(audio,options={})=>{
   for(const p of placed)for(const n of p.notes){
     const o={type:n.type,timeMs:Math.round(gridToMs(audio,n.grid)),lane:n.lane,subLane:n.subLane,subLaneWidth:n.subLaneWidth};
     if(n.type==='HOLD')o.endTimeMs=Math.round(gridToMs(audio,n.grid+n.durationGrids));
+    if(n.type==='SLIDE'){o.endTimeMs=Math.round(gridToMs(audio,n.grid+n.durationGrids));o.lane=n.lane;o.endLane=n.endLane;
+      o.slidePoints=n.slidePoints.map(p=>({timeMs:Math.round(gridToMs(audio,p.grid)),lane:p.lane,subLaneWidth:p.subLaneWidth}));
+      if(n.chainSlide)o.nodeMs=n.chainNodeGrids.map(g=>Math.round(gridToMs(audio,g)));}
     if(n.endFlick)o.endFlick=true;
     if(n.flickDir)o.flickDir=n.flickDir;
     notes.push(o);

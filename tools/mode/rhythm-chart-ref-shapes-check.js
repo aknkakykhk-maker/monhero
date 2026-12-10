@@ -8,6 +8,7 @@
 //   2. 既定は切: 生成器は曲の一覧に refShapes を書いた曲か --ref-shapes のときだけ型を当てる(書いていない曲は1音も変わらない)
 //   3. 同じ解析からは毎回同じ置き方(乱数を使わない)
 //   4. 見本の曲(Emerald Rush の解析)で、出せる型が全部どこかに置け、型だけの譜面が手の決まり・押さえている帯の中で0件
+//   4-2. CHAIN SLIDE の型(04・05・10・11 の白い斜めの階段は CHAIN SLIDE・2026-12-10 社長)は、長さ0.3〜1.0秒・節は帯の中の16分ごと
 //   5. 型を当てた譜面で、モンスターノーツ・終わりの長押しは消えない。型どうし・前後のノーツと重ならない
 'use strict';
 const fs=require('fs'),path=require('path');
@@ -49,6 +50,10 @@ const audio=require('./authoring/emerald-rush-v3-audio.json');
   const rules=H.analyze(sample.notes),bad=Object.entries(rules).filter(([,v])=>v.length);
   ok('型だけの譜面で手の決まりが0件',!bad.length,bad.map(([k,v])=>`${k} ${v.length}`).join(' '));
   ok('型だけの譜面で押さえている帯の中が0件',!H.onHeldBand(sample.notes).some(x=>x.blocked));
+  const chains=sample.notes.filter(n=>Array.isArray(n.nodeMs));
+  ok('CHAIN SLIDE は長さ0.3〜1.0秒・節は帯の中で70ms以上あける',chains.length>0&&chains.every(n=>{const d=n.endTimeMs-n.timeMs;
+    return d>=300&&d<=1000&&n.nodeMs.every((t,i)=>t>n.timeMs&&t<n.endTimeMs&&(i===0||t-n.nodeMs[i-1]>=70));}),`${chains.length}本`);
+  ok('CHAIN SLIDE の帯は道の中(中心0.5〜5.5レーン)',chains.every(n=>n.slidePoints.every(p=>p.lane>=0&&p.lane<=5)));
   ok('ノーツは道の中(サブレーン0〜12)',sample.notes.every(n=>n.subLane>=0&&n.subLane+n.subLaneWidth<=12&&n.subLaneWidth>=1));
 }
 // 5
@@ -63,7 +68,7 @@ const audio=require('./authoring/emerald-rush-v3-audio.json');
   ok('モンスターノーツは消えない',monsters.every(m=>res.notes.includes(m)));
   ok('終わりの長押しは消えない',res.notes.includes(last));
   ok('もとの notes は書き換えない',notes.length===1000);
-  ok('EXPERT はくの字の階段・斜めの段を使わない',!R.applyRefShapes(notes,audio,{difficulty:'EXPERT'}).placed.some(p=>['wide_stair_zigzag','flick_stair','hold_side_flicks'].includes(p.id)));
+  ok('EXPERT はくの字の階段・斜めの段を使わない',!R.applyRefShapes(notes,audio,{difficulty:'EXPERT'}).placed.some(p=>['chain_zigzag','flick_stair','chain_ladder_side_flicks','chain_diagonal_edge'].includes(p.id)));
   ok('HARD には当てない',R.applyRefShapes(notes,audio,{difficulty:'HARD'}).placed.length===0);
   ok('書いた型だけ当てる',R.applyRefShapes(notes,audio,{difficulty:'MASTER',shapes:['flick_stair']}).placed.every(p=>p.id==='flick_stair'));
 }
