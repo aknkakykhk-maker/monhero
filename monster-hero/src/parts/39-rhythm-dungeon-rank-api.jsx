@@ -8,7 +8,7 @@ const RHYTHM_DUNGEON_WEEKLY_SELECT = 'breeder_id,week,user_name,icon,profile_fra
 const RHYTHM_DUNGEON_WEEKLY_SHOW_LIMIT = 100;
 let _rhythmDungeonWeeklyUnavailable = false;
 const rhythmDungeonWeeklyUnavailable = () => _rhythmDungeonWeeklyUnavailable;
-// 装備あり(違う遊び・r1210-104): 表 rhythm_dungeon_weekly_gear と関数 *_gear_put・*_gear_place。素潜りは今の表のまま。
+// 装備あり(違う遊び・r1210-102): 表 rhythm_dungeon_weekly_gear と関数 *_gear_put・*_gear_place。素潜りは今の表のまま。
 // 無い環境(SQL を流す前)では以後アクセスしない(素潜りとは別の印)。SQL: docs/sql/rhythm-dungeon/RHYTHM_DUNGEON_WEEKLY_GEAR_APPLY.sql
 const RHYTHM_DUNGEON_WEEKLY_GEAR_TABLE = 'rhythm_dungeon_weekly_gear';
 let _rhythmDungeonWeeklyGearUnavailable = false;

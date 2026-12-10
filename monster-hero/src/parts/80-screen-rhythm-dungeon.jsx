@@ -317,6 +317,12 @@ const RHYTHM_DUNGEON_CSS = `
 .mhdg-fx .main .t{background:#c084fc;color:#2e1065}
 .mhdg-fx .sub .t{background:#334155;color:#e2e8f0}
 .mhdg-reveal .mhdg-curse{width:calc(100% - 24px);max-width:420px}
+.mhdg-curse.boss{border-color:#fb7185;background:rgba(66,32,6,.7)}
+.mhdg-curse.boss .k{background:#b45309}
+.mhdg-boon.marvheal{color:#fbcfe8;border-color:#f472b6;background:#500724}
+.mhdg-boon.chainheal{color:#fde68a;border-color:#f59e0b;background:#422006}
+.mhdg-boon.drain{color:#a7f3d0;border-color:#10b981;background:#022c22}
+.mhdg-boon.backwater{color:#fecaca;border-color:#ef4444;background:#450a0a}
 .mhdg-floors{display:flex;flex-direction:column;gap:4px}
 .mhdg-fl{display:flex;align-items:center;gap:8px;height:30px;padding:0 10px;border-radius:8px;font-size:13px;font-weight:900;border:1px solid rgba(255,255,255,.1);background:rgba(30,27,58,.7);color:#64748b}
 .mhdg-fl .n{width:40px;font-style:italic;flex-shrink:0}
@@ -409,6 +415,19 @@ const rhythmDungeonAssistant = (assistantId) => (typeof ASSISTANTS !== 'undefine
 const rhythmDungeonFaceSrc = (assistantId, mood = 'happy') => { const who = rhythmDungeonAssistant(assistantId); return who && typeof assistantFaceImage === 'function' ? assistantFaceImage(who, mood) : ''; };
 const rhythmDungeonStandSrc = (assistantId, mood) => { const who = rhythmDungeonAssistant(assistantId); return (who && typeof assistantStandArt === 'function' && assistantStandArt(who, mood)) || ''; };
 const rhythmDungeonNum = (n) => (Number(n) || 0).toLocaleString('ja-JP');
+// 演奏の上に重ねる仕掛け(段4・30-rhythm-play.jsx のレーンの幕のとなりで描く)。CSS の動きだけ(コマごとの計算はしない)
+//   hidden … 判定ラインの手前を帯で隠す(消えるノーツ)/ dark … 左右どちらか半分が暗く、8秒ごとに入れ替わる / roar … 12秒ごとにレーンの奥が数秒隠れる
+const RHYTHM_DUNGEON_PLAYFX_CSS = '@keyframes mhdgDark{0%{transform:translateX(0)}50%{transform:translateX(100%)}}@keyframes mhdgRoar{0%,68%{opacity:0}73%,90%{opacity:1}95%,100%{opacity:0}}';
+const RhythmDungeonPlayFx = ({ fx, line }) => {
+  const L = Math.max(40, Math.min(95, Math.round((Number(line) || 0.82) * 100)));
+  const base = { position: 'absolute', pointerEvents: 'none', zIndex: 7 };
+  return (<>
+    <style>{RHYTHM_DUNGEON_PLAYFX_CSS}</style>
+    {fx.includes('hidden') && <div data-rhythm-dungeon-fx="hidden" aria-hidden="true" style={{ ...base, left: '8%', right: '8%', top: `${L - 30}%`, height: '24%', background: 'linear-gradient(rgba(7,3,26,0),rgba(7,3,26,.97) 22%,rgba(7,3,26,.97) 82%,rgba(7,3,26,0))' }} />}
+    {fx.includes('dark') && <div data-rhythm-dungeon-fx="dark" aria-hidden="true" style={{ ...base, left: 0, top: 0, bottom: 0, width: '50%', background: 'rgba(2,0,8,.8)', animation: 'mhdgDark 16s steps(1,end) infinite' }} />}
+    {fx.includes('roar') && <div data-rhythm-dungeon-fx="roar" aria-hidden="true" style={{ ...base, left: 0, right: 0, top: 0, height: `${Math.max(10, L - 32)}%`, background: 'linear-gradient(#2a0410,#4c0519 85%,rgba(76,5,25,0))', opacity: 0, animation: 'mhdgRoar 12s linear infinite' }} />}
+  </>);
+};
 // 落とし物の絵(盾の形の枠・ふちの色がレア度)。モンスターの顔か助手の顔
 const rhythmDungeonGearArtSrc = (it) => { const b = it && RHYTHM_DUNGEON_GEAR_BY_ID[it.base]; if (!b) return ''; return b.art.src || (b.art.assistant ? rhythmDungeonFaceSrc(b.art.assistant, 'happy') : ''); };
 const RhythmDungeonGearArt = ({ item, size = 52 }) => {
@@ -525,7 +544,9 @@ const RhythmDungeonScreen = ({ kind = 'dungeon', onBack, onPlayFloor, bestRecord
     await RHYTHM_DUNGEON_STORE.update((s) => {
       if (!s.run || s.run.next) return null;
       const p = rhythmDungeonPickSong({ songs: RHYTHM_SONGS, pickableIds: pickable, courseId: s.run.course, floor: s.run.floor, usedOwners: s.run.used, unlocked });
-      return p ? { run: { ...s.run, next: p, used: [...s.run.used, p.owner] } } : null;
+      // 違う遊び(段4): ボスの階は仕掛けを1つ決める
+      const bossRoom = s.run.v2 && !s.run.room ? rhythmDungeonBossRoom(s.run) : null;
+      return p ? { run: { ...s.run, next: p, used: [...s.run.used, p.owner], ...(bossRoom ? { room: bossRoom } : {}) } } : null;
     });
   });
   const redraw = act(async () => {
@@ -835,6 +856,7 @@ const RhythmDungeonScreen = ({ kind = 'dungeon', onBack, onPlayFloor, bestRecord
           {thumb ? <img src={thumb} alt="" /> : null}
           <b>{song ? (typeof rhythmSongFullName === 'function' ? rhythmSongFullName(song) : song.displayName) : ''}</b>
           <span className="d">{run.next.diffId} Lv.{run.next.level}</span>
+          {run.room && run.room.kind === 'boss' && RHYTHM_DUNGEON_BOSS_FX_BY_ID[run.room.fx] && <div className="mhdg-curse boss" data-rhythm-dungeon-bossfx={run.room.fx}><span className="k">番人</span><p>{RHYTHM_DUNGEON_BOSS_FX_BY_ID[run.room.fx].name}<small>{RHYTHM_DUNGEON_BOSS_FX_BY_ID[run.room.fx].desc}・{rhythmDungeonNum(RHYTHM_DUNGEON_GUARD_HP)}点で撃破</small></p></div>}
           {run.room && run.room.curses && run.room.curses.length > 0 && <div className="mhdg-curse" data-rhythm-dungeon-curse={run.room.curses.join(' ')}><span className="k">呪い</span><p>{run.room.curses.map((id) => RHYTHM_DUNGEON_CURSE_BY_ID[id].name).join(' ＋ ')}<small>{run.room.curses.map((id) => RHYTHM_DUNGEON_CURSE_BY_ID[id].desc).join('・')}</small></p></div>}
         </div>
         <div className="mhdg-foot">
