@@ -28,7 +28,8 @@ check('finish()を取り出せる',finishBlock.length>0);
 // --- 達成の判定は既存のrhythmResultAchievementsをそのまま使う(判定を増やさない) ---
 check('達成の判定はリザルト画面と同じrhythmResultAchievementsを再利用する(二重定義していない)',
   // 2026-10-17 刻みの数え方: 落とした刻みも渡す。旧の物差しの記録(result.legacy)にも同じ関数を使う(二重定義ではない)
-  finishBlock.includes('const achievements=rhythmResultAchievements(run.counts,chart.totalNotes,run.tickRules?run.tickMiss:0);')
+  // 2026-12-10 r1209-017: CHAIN SLIDE の節も称号に数える(社長「節も判定に入れる」)。節の数(nodeBelowMarv・nodeBelowExc)を4つ目に渡す
+  finishBlock.includes('const achievements=rhythmResultAchievements(run.counts,chart.totalNotes,run.tickRules?run.tickMiss:0,{marv:run.nodeBelowMarv,exc:run.nodeBelowExc});')
   &&(finishBlock.match(/rhythmResultAchievements\(/g)||[]).length<=2&&!/const rhythmResultAchievements/.test(finishBlock));
 check('称号の優先順はリザルト画面の表示と同じ(ALL MARVELOUS > ALL EXCELLENT > FULL COMBO)',
   finishBlock.includes("const celebrateTitle=achievements.allMarvelous?'ALL MARVELOUS!!':achievements.allExcellent?'ALL EXCELLENT!!':achievements.fullCombo?'FULL COMBO!':null;"));
@@ -129,7 +130,7 @@ check('帯は判定の処理の中で、取った数が総ノーツ数に届い�
   game.includes('if(!run.fullComboBandShown&&!assistOn&&!tutorial&&!calibrating&&!lineAdjustRef.current&&chart.totalNotes>0&&RHYTHM_JUDGMENT_IDS.reduce(')
   &&game.includes('>=chart.totalNotes){run.fullComboBandShown=true;'));
 check('帯の称号もリザルトと同じ rhythmResultAchievements(落とした刻みも見る)で決める',
-  game.includes('const ach=rhythmResultAchievements(run.counts,chart.totalNotes,run.tickRules?run.tickMiss:0);'));
+  game.includes('const ach=rhythmResultAchievements(run.counts,chart.totalNotes,run.tickRules?run.tickMiss:0,{marv:run.nodeBelowMarv,exc:run.nodeBelowExc});'));
 check('「フルコンボの大きな表示」を「出さない」にしたときだけ出さず、軽量・最小でも全部出す',
   /const rhythmFullComboBandMode=settings=>\{const v=rhythmFxPick\(settings,'fullComboBig'\);if\(v==='OFF'\|\|v==='NONE'\)return 'off';\s*return 'full';\}/.test(game));
 check('帯は演奏の場所の中に置き、はじめは隠しておく(描き直しを起こさない)',
