@@ -234,6 +234,7 @@ const Audio_ = (() => {
     "audio/bgm-monsuc-training.mp3": "9bfeb31fb38a",
     "audio/bgm-monsuc-win.mp3": "b708c1a263da",
     "audio/bgm-mou-hitotsu-no-sekai-e.mp3": "633ed0ee2501",
+    "audio/bgm-mu-itsuwari-no-gaika.mp3": "ece0dcb257ff",
     "audio/bgm-neji-wa-ippon.mp3": "d790eb0f03d7",
     "audio/bgm-nnrt.mp3": "994de1aad060",
     "audio/bgm-nothing-without-you.mp3": "4cb261cf1cd9",

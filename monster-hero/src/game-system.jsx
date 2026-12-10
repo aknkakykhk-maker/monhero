@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: 0befb0d24a0294f9
+// generated-sha256: b84ba8d760288cf0
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -5045,6 +5045,8 @@ const BGM_TRACKS = [
   // 「またね」のあとで(2026-12-09 社長・みゅあのセカンドシングル・ビートP500)。元の音源(mp3)とジャケット・歌詞カードは tools/art-sources/song-audio/matane_no_atode/
   { id:'melo_matane_no_atode', name:'「またね」のあとで', creator:'オリジナル', src:'audio/bgm-matane-no-atode.mp3', gain:1, loop:true },
   { id:'melo_make_room', name:'MAKE ROOM', creator:'メロソ', src:'audio/bgm-make-room.mp3', gain:1, loop:true },
+  // MŪ：偽りの凱歌(2026-12-10 社長・台帳 r1210-069・ボス曲・ビートP500)。頭に2秒の無音を足した版。元の音源(mp3)とジャケットは tools/art-sources/song-audio/mu_itsuwari_no_gaika/
+  { id:'melo_mu_itsuwari_no_gaika', name:'MŪ：偽りの凱歌', creator:'オリジナル', src:'audio/bgm-mu-itsuwari-no-gaika.mp3', gain:1, loop:true },
   { id:'melo_emerald_rush', name:'Emerald Rush', creator:'オリジナル', src:'audio/bgm-emerald-rush.mp3', gain:1, loop:true },
   { id:'melo_wrath_of_the_thorn_king', name:'Wrath of the Thorn King「茨の王の怒り」', creator:'オリジナル', src:'audio/bgm-wrath-of-the-thorn-king.mp3', gain:1, loop:true },
   { id:'melo_monster', name:'Monster', creator:'オリジナル', src:'audio/bgm-monster.mp3', gain:1, loop:true },
@@ -5239,6 +5241,7 @@ const RHYTHM_SONG_GENRE_TAGS = Object.freeze({
   humanoid:        Object.freeze(['boss']),
   freedom_dive:    Object.freeze(['boss']),
   nnrt:            Object.freeze(['boss']),
+  mu_itsuwari_no_gaika: Object.freeze(['boss']),
   anima:           Object.freeze(['boss']),
   thunderbolt:     Object.freeze(['boss']),
   almagest:        Object.freeze(['boss']),
@@ -6804,6 +6807,7 @@ const Audio_ = (() => {
     "audio/bgm-monsuc-training.mp3": "9bfeb31fb38a",
     "audio/bgm-monsuc-win.mp3": "b708c1a263da",
     "audio/bgm-mou-hitotsu-no-sekai-e.mp3": "633ed0ee2501",
+    "audio/bgm-mu-itsuwari-no-gaika.mp3": "ece0dcb257ff",
     "audio/bgm-neji-wa-ippon.mp3": "d790eb0f03d7",
     "audio/bgm-nnrt.mp3": "994de1aad060",
     "audio/bgm-nothing-without-you.mp3": "4cb261cf1cd9",
@@ -42865,7 +42869,7 @@ const RHYTHM_SONG_OWNED_KEY = 'mh_rhythm_owned_songs_v1';
 const RHYTHM_SONG_DEFAULT_PRICE = 500;
 // 有料の曲: { 曲の id: ビートP }。2026-11-26 クリスマスの3曲も有料(台帳 r1126-036・ショート版は全編といっしょに開く)。2026-11-14 の新曲3つから(departure!・RPG・Midnight Studio。LAMIA・サウダージ・メガロバニアは無料のまま)
 // Battle #5 は 2026-11-23 から止めていたが、11/28 10:00 に解禁(台帳 r1126-064)。公開曲の一覧と同じ変更で、値段(500)と組(short ver. は原曲と一緒に開く)を戻した
-const RHYTHM_SONG_PRICES = Object.freeze({ departure: 500, rpg: 500, midnight_studio: 500, hopes_and_dreams: 500, sparkling_pink_overture: 500, seasons_of_a_little_plaza: 500, eiyuu_no_akashi: 500, gourmet_race_64: 500, dr_wily_stage_1: 500, erfolg: 500, amakakeru_tsubasa: 500, beyond_the_same_sky: 500, desert_crown: 500, walkure: 500, battle_5: 500, kiss_mystery: 500, dear_santa: 500, winter_fall: 500, glass_crown: 500, three_y_three_s: 500, reason: 500, nnrt: 500, thunderbolt: 500, almagest: 500, coconatsu: 500, sweet_trap: 500, neji_wa_ippon: 500, datte_sukidamon: 500, matane_no_atode: 500, make_room: 500 });
+const RHYTHM_SONG_PRICES = Object.freeze({ departure: 500, rpg: 500, midnight_studio: 500, hopes_and_dreams: 500, sparkling_pink_overture: 500, seasons_of_a_little_plaza: 500, eiyuu_no_akashi: 500, gourmet_race_64: 500, dr_wily_stage_1: 500, erfolg: 500, amakakeru_tsubasa: 500, beyond_the_same_sky: 500, desert_crown: 500, walkure: 500, battle_5: 500, kiss_mystery: 500, dear_santa: 500, winter_fall: 500, glass_crown: 500, three_y_three_s: 500, reason: 500, nnrt: 500, thunderbolt: 500, almagest: 500, coconatsu: 500, sweet_trap: 500, neji_wa_ippon: 500, datte_sukidamon: 500, matane_no_atode: 500, make_room: 500, mu_itsuwari_no_gaika: 500 });
 // 1曲の値段で、組の別の版(short ver.)もいっしょに遊べる(2026-11-14 社長「1曲500で両方ついてくる」)。{ 別の版の id: 買う曲の id }。
 // 保存するのは買った曲(全編)の id だけ。別の版は、全編を持っていれば開く(保存の形は変えない)
 // 2026-11-19 英雄の証も同じ形にそろえた(ミラクル☆ミルクティ版 → 戦闘版。交換所で2枚に分かれて出ていたのを1枚・500Pで両版に)

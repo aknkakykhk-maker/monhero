@@ -1,0 +1,8 @@
+listen:mu_itsuwari_no_gaika | mua excited 1:22からいちばん強いのがずっと続くの！ 最後まで全力でいこっ♪
+listen:mu_itsuwari_no_gaika | kiki normal はじまりの20秒は静かなんでつ。そこからいきなり強くなるでつ、気をつけるでつ
+listen:mu_itsuwari_no_gaika | momosuke excited 0:20から一気に強くなるんだよ♡ そこからはずっと上げていこうね♡
+listen:mu_itsuwari_no_gaika | dra happy BPM189のボス曲だ。山は1:22から、気を抜いたら一気に持ってかれるぞ
+listen:mu_itsuwari_no_gaika | atsu happy 1:50で静かになって終わるから、最後の一打まで落ち着いていけばいいよね笑
+listen:mu_itsuwari_no_gaika | kyuko happy 静か→強め→いちばん強い→静かって、1:22からのサビに全部をためてる流れなんだよね〜
+listen:mu_itsuwari_no_gaika | sorashido normal BPM189、強い音52%・軽い音4%。強い音がとても多い曲です・・・！
+listen:mu_itsuwari_no_gaika | erubin normal 最初の20秒の静かな所で指を落ち着けて、1:22からの山に備えようかな

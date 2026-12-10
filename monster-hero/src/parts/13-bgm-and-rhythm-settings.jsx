@@ -109,6 +109,8 @@ const BGM_TRACKS = [
   // 「またね」のあとで(2026-12-09 社長・みゅあのセカンドシングル・ビートP500)。元の音源(mp3)とジャケット・歌詞カードは tools/art-sources/song-audio/matane_no_atode/
   { id:'melo_matane_no_atode', name:'「またね」のあとで', creator:'オリジナル', src:'audio/bgm-matane-no-atode.mp3', gain:1, loop:true },
   { id:'melo_make_room', name:'MAKE ROOM', creator:'メロソ', src:'audio/bgm-make-room.mp3', gain:1, loop:true },
+  // MŪ：偽りの凱歌(2026-12-10 社長・台帳 r1210-069・ボス曲・ビートP500)。頭に2秒の無音を足した版。元の音源(mp3)とジャケットは tools/art-sources/song-audio/mu_itsuwari_no_gaika/
+  { id:'melo_mu_itsuwari_no_gaika', name:'MŪ：偽りの凱歌', creator:'オリジナル', src:'audio/bgm-mu-itsuwari-no-gaika.mp3', gain:1, loop:true },
   { id:'melo_emerald_rush', name:'Emerald Rush', creator:'オリジナル', src:'audio/bgm-emerald-rush.mp3', gain:1, loop:true },
   { id:'melo_wrath_of_the_thorn_king', name:'Wrath of the Thorn King「茨の王の怒り」', creator:'オリジナル', src:'audio/bgm-wrath-of-the-thorn-king.mp3', gain:1, loop:true },
   { id:'melo_monster', name:'Monster', creator:'オリジナル', src:'audio/bgm-monster.mp3', gain:1, loop:true },
@@ -303,6 +305,7 @@ const RHYTHM_SONG_GENRE_TAGS = Object.freeze({
   humanoid:        Object.freeze(['boss']),
   freedom_dive:    Object.freeze(['boss']),
   nnrt:            Object.freeze(['boss']),
+  mu_itsuwari_no_gaika: Object.freeze(['boss']),
   anima:           Object.freeze(['boss']),
   thunderbolt:     Object.freeze(['boss']),
   almagest:        Object.freeze(['boss']),
