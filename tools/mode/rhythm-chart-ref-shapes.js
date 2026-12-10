@@ -26,6 +26,7 @@ const MARGIN_GRIDS=2;    // 型の前後に空ける格子(16分2つ=8分1つ)
 
 // --- 型の一覧(画面の番号は docs/progress/chart-reference-2026-12-10/ の絵) ---
 // status: 'tool'(この道具で出せるようにした)/'existing'(もとから生成器が出せる)/'missing-note'(ゲームにノーツの種類が無い)/'unclear'(画面から正体が分からない)
+// 画09の左の半透明の帯は、押さえている指のレーンの光(ノーツではない・2026-12-10 社長「タップ中のじゃないの?」)ので型に入れない
 const REF_SHAPE_CATALOG=Object.freeze([
   {id:'wide_hold_flick',name:'太い長押しの刻み+上フリック締め',shots:['01'],status:'tool',
     how:'長く伸びる音(1.5〜4拍)に、道の真ん中・幅3レーンの長押し。刻み(線)は今のゲームが自動で出す。終わりで上へ払う(終点フリック)'},
@@ -52,9 +53,7 @@ const REF_SHAPE_CATALOG=Object.freeze([
   {id:'hold_ticks',name:'長押しの刻み(線)',shots:['01'],status:'existing',
     how:'もとからある(長押しの刻み・EXPERT 以上は8分ごと)'},
   {id:'end_side_flick',name:'帯の終わりを横へ払う(向きの付いた終点フリック)',shots:['02'],status:'missing-note',
-    how:'ゲームの終点フリックは向きを持てない(どの向きに払っても成立)。横向きを決めるにはノーツの仕組みを足す必要がある'},
-  {id:'ghost_band',name:'奥へ伸びる半透明の太い帯',shots:['09'],status:'unclear',
-    how:'左の奥へ伸びる色の付いた半透明の帯。判定のある長押しか、判定のない案内(飾り)の帯か、画面1枚では分からない'},
+    how:'ゲームの終点フリックは向きを持てない(ピンクの横棒+上向きの矢印の1種類・24px 動けばどの向きでも成立。ヘルプ・ノーツ図鑑も同じ)。横フリックは別のノーツで、帯の終わりと同じ指では同時に取れない'},
 ]);
 const SHAPE_IDS_TOOL=REF_SHAPE_CATALOG.filter(s=>s.status==='tool').map(s=>s.id);
 
