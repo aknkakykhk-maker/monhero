@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 0162816a6f670033
+// source-sha256: 3018d3108aba5e05
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -44845,7 +44845,7 @@ const RhythmSongSelect = ({
         className: "text-[11px] font-black text-teal-100"
       }, "🎧 曲を鑑賞する(ノーツが自動で叩かれます)"), React.createElement("div", {
         "data-rhythm-listen-diffs": true,
-        className: "mt-1.5 flex gap-1"
+        className: "mt-1.5 flex gap-0.5 min-[360px]:gap-1"
       }, listenList.map(item => {
         const on = item === pick;
         const lv = song.difficulties && song.difficulties[item.id] ? song.difficulties[item.id].level : '';
@@ -44855,11 +44855,11 @@ const RhythmSongSelect = ({
           "data-rhythm-listen-diff": item.id,
           "aria-pressed": on,
           onClick: () => setListenDiffId(item.id),
-          className: `min-h-[44px] min-w-0 flex-1 rounded-lg border-2 px-0.5 text-center leading-none ${on ? 'border-amber-300 bg-amber-900/70 text-white' : 'border-slate-500 bg-slate-900/80 text-slate-100'}`
+          className: `min-h-[44px] min-w-0 flex-1 rounded-lg border-2 px-0 text-center leading-none min-[360px]:px-0.5 ${on ? 'border-amber-300 bg-amber-900/70 text-white' : 'border-slate-500 bg-slate-900/80 text-slate-100'}`
         }, React.createElement("b", {
           className: "block text-sm font-black"
         }, lv), React.createElement("small", {
-          className: "mt-0.5 block text-[9px] font-black"
+          className: "mt-0.5 block text-[8px] font-black tracking-tighter min-[360px]:text-[9px] min-[360px]:tracking-normal"
         }, item.id));
       })), rhythmSongMv(song) ? React.createElement("div", {
         "data-rhythm-listen-starts": true,
@@ -48990,7 +48990,9 @@ const rhythmHudInitial = () => ({
   skyFastSlow: '',
   skyDeltaMs: null,
   counts: null,
-  life: RHYTHM_LIFE_MAX
+  life: RHYTHM_LIFE_MAX,
+  tickBroken: false,
+  nodeCap: false
 });
 const rhythmNoteIsSky = note => rhythmNoteSkyHeight(note) > 0 || rhythmSlideHasSky(note);
 const RHYTHM_PLAY_WATCH = {
@@ -49031,10 +49033,11 @@ const rhythmCreateHud = () => {
 };
 const useRhythmHud = hud => React.useSyncExternalStore(hud.subscribe, hud.get);
 const useRhythmHudPick = (hud, pick) => React.useSyncExternalStore(hud.subscribe, () => pick(hud.get()));
-const rhythmHudCountsState = c => {
+const rhythmHudCountsState = (c, h) => {
   if (!c) return '';
+  if (h && h.tickBroken) return 'broken';
   if ((Number(c.BAD) || 0) + (Number(c.MISS) || 0) > 0) return 'broken';
-  return (Number(c.EXCELLENT) || 0) + (Number(c.GREAT) || 0) + (Number(c.GOOD) || 0) > 0 ? 'FC' : 'AM';
+  return (Number(c.EXCELLENT) || 0) + (Number(c.GREAT) || 0) + (Number(c.GOOD) || 0) > 0 || h && h.nodeCap ? 'FC' : 'AM';
 };
 const rhythmHudScoreSize = big => big ? 'clamp(18px,5.4cqw,22px)' : 'clamp(20px,6.2cqw,24px)';
 const RhythmHudScore = ({
@@ -49192,7 +49195,7 @@ const RhythmHudCombo = ({
 }) => {
   const comboOn = useRhythmHudPick(hud, h => h.combo > 0),
     comboTier = useRhythmHudPick(hud, h => h.combo > 0 ? rhythmComboTier(h.combo) : 0),
-    countsState = useRhythmHudPick(hud, h => rhythmHudCountsState(h.counts));
+    countsState = useRhythmHudPick(hud, h => rhythmHudCountsState(h.counts, h));
   const numRef = useRef(null);
   const writeNum = useCallback(() => {
     const el = numRef.current;
@@ -51720,7 +51723,12 @@ const RhythmTapTest = ({
           if (g !== 'MISS') {
             const rate = RHYTHM_JUDGMENTS.find(item => item.id === g)?.scoreRate;
             run.nodeLoss = (Number(run.nodeLoss) || 0) + (1 - (Number.isFinite(rate) ? rate : 1));
-            if (g !== 'MARVELOUS') run.nodeBelowMarv = (Number(run.nodeBelowMarv) || 0) + 1;
+            if (g !== 'MARVELOUS') {
+              run.nodeBelowMarv = (Number(run.nodeBelowMarv) || 0) + 1;
+              hudRef.current.set({
+                nodeCap: true
+              });
+            }
             if (g === 'GREAT' || g === 'GOOD') run.nodeBelowExc = (Number(run.nodeBelowExc) || 0) + 1;
           }
           shown = g;
@@ -51751,6 +51759,9 @@ const RhythmTapTest = ({
     note._rhythmComboSeenDrop = dropNow();
     if (drop > 0) {
       run.tickMiss += drop;
+      if (run.tickRules) hudRef.current.set({
+        tickBroken: true
+      });
       if (!(run.combo > 0 && rhythmItazuraKeepsCombo(run.abilities, 'MISS', run.audio?.songTimeMs?.() ?? 0))) run.combo = 0;
     }
     if (ok > 0) {
@@ -52003,6 +52014,9 @@ const RhythmTapTest = ({
     if (preciseHit) run.precise++;
     const side = judgment === 'MISS' ? null : rhythmFastSlow(deltaMs);
     if (side) run[side.toLowerCase()]++;
+    if (side && judgment !== 'MARVELOUS') {
+      if (side === 'FAST') run.fastLow = (Number(run.fastLow) || 0) + 1;else run.slowLow = (Number(run.slowLow) || 0) + 1;
+    }
     const songTimeMs = run.audio?.songTimeMs?.() ?? 0;
     if (!run.fullComboBandShown && !assistOn && !tutorial && !calibrating && !lineAdjustRef.current && chart.totalNotes > 0 && RHYTHM_JUDGMENT_IDS.reduce((sum, id) => sum + (Number(run.counts[id]) || 0), 0) >= chart.totalNotes) {
       run.fullComboBandShown = true;
@@ -52365,6 +52379,8 @@ const RhythmTapTest = ({
       },
       fast: run.fast,
       slow: run.slow,
+      fastLow: Number(run.fastLow) || 0,
+      slowLow: Number(run.slowLow) || 0,
       precise: run.precise,
       result: {
         ...result,
@@ -55028,7 +55044,7 @@ const RhythmTapTest = ({
       }, nextId), " まで あと ", need.toLocaleString());
     })(), (() => {
       const prev = prevBest;
-      if (!(prev > 0)) return null;
+      if (!(prev > 0) || result.assist) return null;
       const diff = view.score - prev;
       const max = Math.max(view.score, prev) * 1.004;
       return React.createElement("div", {
@@ -55148,7 +55164,7 @@ const RhythmTapTest = ({
     }, "刻み ", React.createElement("b", {
       className: "tabular-nums text-white"
     }, view.result.tickJust), "/", view.result.tickTotal, view.result.tickMiss > 0 ? React.createElement("span", {
-      className: "text-rose-300"
+      className: "inline-block whitespace-nowrap text-rose-300"
     }, "(MISS ", view.result.tickMiss, ")") : null, React.createElement("span", {
       className: "block text-left text-[9px] font-bold text-slate-400",
       style: JA_WRAP_STYLE
@@ -55165,8 +55181,8 @@ const RhythmTapTest = ({
     }, "SLOW", React.createElement("b", {
       className: "block text-sm tabular-nums text-white"
     }, view.slow))))), (() => {
-      const fast = Number(view.fast) || 0,
-        slow = Number(view.slow) || 0;
+      const fast = Number(view.fastLow) || 0,
+        slow = Number(view.slowLow) || 0;
       if (calibrating || fast + slow < 12) return null;
       const early = fast >= slow * 2,
         late = slow >= fast * 2;
