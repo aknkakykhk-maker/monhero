@@ -35,6 +35,15 @@
 // 迷ったら「公開初日に遊ぶ人がこれを読んで意味が分かるか」で決める。
 const CHANGELOG = [
   {
+    date: "2026-12-10 21:03", type:'update', group:'rhythm', title:'曲の Lv. にスライドの難しさも入るようになりました', status:'new',
+    helpId:'rhythm-chart-design',
+    items:[
+      'ホールド・スライドの刻みと、スライド・CHAIN SLIDE の動き（動く幅・速さ・折れの急さ・両手で同時に動かす所など）も数えて、全曲の Lv. を付け直しました。',
+      'スライドの多い曲ほど Lv. が上がっています。EASY・NORMAL はほとんど変わりません。',
+      '譜面や遊び心地は変わりません。自己ベスト・ランキング・フルコンボの記録もそのまま残ります。',
+    ],
+  },
+  {
     date: "2026-12-10 20:10", type:'content', group:'rhythm', title:'「ダンジョン」と「無限回廊」で遊べるようになりました', status:'new',
     helpId:'rhythm-dungeon', releaseFlag:'rhythmDungeon',
     assistantNotice:{ id:'update_notice_rhythm_dungeon_v1', type:'content' },

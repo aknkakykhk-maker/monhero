@@ -25705,7 +25705,7 @@ const animaHellNotes=mhLazyNotes((t,h,f,s,T,F,S)=>[
   t(112598,7,3,0),f(112680,9,3),
 // </anima-v3-hell-notes>
 ],mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
-const animaHellChart=mhChart(58,animaHellNotes,ANIMA_DURATION_MS,6);
+const animaHellChart=mhChart(59,animaHellNotes,ANIMA_DURATION_MS,6);
 // 6段目 HELL(2026-10-21 社長「ジャーニーとアニマもヘル作って」)。曲の解析から HELL 用に一から作る(MASTER の写しではない)。
 // tools/mode/rhythm-hell-mix.js --song journey --write で目印の内側と Lv. を書く(手で書き換えない)
 const journeyHellNotes=mhLazyNotes((t,h,f,s,T,F,S)=>[
@@ -25891,7 +25891,7 @@ const journeyHellNotes=mhLazyNotes((t,h,f,s,T,F,S)=>[
   t(162460,9,3,0),t(162811,7,4,0),t(162928,8,3,0),t(162928,3,3,0),
 // </journey-v3-hell-notes>
 ],mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
-const journeyHellChart=mhChart(51,journeyHellNotes,JOURNEY_DURATION_MS,6);
+const journeyHellChart=mhChart(53,journeyHellNotes,JOURNEY_DURATION_MS,6);
 const animaCharts=Object.freeze({
   EASY:mhChart(1,animaEasyNotes,ANIMA_DURATION_MS,6),
   NORMAL:mhChart(3,animaNormalNotes,ANIMA_DURATION_MS,6),
@@ -26674,7 +26674,7 @@ const sheriruthCharts=Object.freeze({
 // 公開の Sheriruth には入れず、デバッグ画面の試作の枠(RHYTHM_PROTO_SONGS の sheriruth_hell_debug)からだけ遊べる。
 // Lv.47 は tools/mode/rhythm-chart-level.js の式(空中⇄地上の切り替えも数える)で出した値(rhythm-chart-level-check.js が式と一致するか見る)。
 // 公開するときは、sheriruth の difficulties を RHYTHM_PLAY_DIFFICULTIES で回して HELL:sheriruthHellChart を足し、レベル表は --write で出す
-const sheriruthHellChart=mhChart(50,sheriruthHellNotes,SHERIRUTH_DURATION_MS,6,{scrollChanges:SHERIRUTH_SCROLL_CHANGES});
+const sheriruthHellChart=mhChart(54,sheriruthHellNotes,SHERIRUTH_DURATION_MS,6,{scrollChanges:SHERIRUTH_SCROLL_CHANGES});
 const GRIEVOUS_LADY_DURATION_MS=141912;
 const grievousLadyEasyNotes=((t,h,f,s)=>[
 // <grievous-lady-v3-easy-notes>
@@ -27754,7 +27754,7 @@ const againstMyOwnShadowHellNotes=mhLazyNotes((t,h,f,s,T,F,S)=>[
   t(116564,9,3,0),t(116668,7,3,0),
 // </against-my-own-shadow-v3-hell-notes>
 ],mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
-const againstMyOwnShadowHellChart=mhChart(49,againstMyOwnShadowHellNotes,AGAINST_MY_OWN_SHADOW_DURATION_MS,6);
+const againstMyOwnShadowHellChart=mhChart(51,againstMyOwnShadowHellNotes,AGAINST_MY_OWN_SHADOW_DURATION_MS,6);
 
 // ===== ROSE(HANA・2026-10-18 追加。全編) =====
 const ROSE_DURATION_MS=165204;
@@ -28349,7 +28349,7 @@ const roseHellNotes=mhLazyNotes((t,h,f,s,T,F,S)=>[
   t(163276,8,4,0),t(163396,7,3,0),f(163876,6,2),
 // </rose-v3-hell-notes>
 ],mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
-const roseHellChart=mhChart(51,roseHellNotes,ROSE_DURATION_MS,6);
+const roseHellChart=mhChart(53,roseHellNotes,ROSE_DURATION_MS,6);
 
 // ===== ROSE short ver.(2026-10-18 追加。全編の頭から2つ目のサビの終わりまで) =====
 const ROSE_SHORT_DURATION_MS=115452;
@@ -28769,7 +28769,7 @@ const roseShortHellNotes=mhLazyNotes((t,h,f,s,T,F,S)=>[
   t(113956,8,4,0),f(114196,8,4),
 // </rose-short-v3-hell-notes>
 ],mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
-const roseShortHellChart=mhChart(49,roseShortHellNotes,ROSE_SHORT_DURATION_MS,6);
+const roseShortHellChart=mhChart(51,roseShortHellNotes,ROSE_SHORT_DURATION_MS,6);
 
 // ===== SAD SONG(2026-10-18 追加。全編) =====
 const SAD_SONG_DURATION_MS=218556;
@@ -29682,7 +29682,7 @@ const sadSongHellNotes=mhLazyNotes((t,h,f,s,T,F,S)=>[
   t(216541,7,4,0),h(216715,7,4,217064),t(217152,6,2,0),t(217239,8,4,0),
 // </sad-song-v3-hell-notes>
 ],mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
-const sadSongHellChart=mhChart(43,sadSongHellNotes,SAD_SONG_DURATION_MS,6);
+const sadSongHellChart=mhChart(47,sadSongHellNotes,SAD_SONG_DURATION_MS,6);
 
 // ===== SAD SONG short ver.(2026-10-18 追加。全編の頭から1つ目のサビの終わりまで) =====
 const SAD_SONG_SHORT_DURATION_MS=82440;
@@ -30072,7 +30072,7 @@ const sadSongShortHellNotes=mhLazyNotes((t,h,f,s,T,F,S)=>[
   S(79892,81200,[[79892,4,3,0,0],[79979,3.75,3,1,0],[80066,3.5,3,1,0],[80153,3,3,1,0],[80241,3.5,3,1,0],[80415,3.5,3,1,0],[80502,3.5,3,0.75,0],[80589,3,3,0.5,0],[80677,2.5,3,0.25,0],[80764,2,3,0,0],[80851,1.5,3,0,0],[81200,1.5,3,0,0]],1,'R'),t(80241,2,4,0),t(80502,4,3,0),t(80677,1,3,0),
 // </sad-song-short-v3-hell-notes>
 ],mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
-const sadSongShortHellChart=mhChart(43,sadSongShortHellNotes,SAD_SONG_SHORT_DURATION_MS,6);
+const sadSongShortHellChart=mhChart(47,sadSongShortHellNotes,SAD_SONG_SHORT_DURATION_MS,6);
 // ===== Toward the Stars, Paradise or Truth short ver.(2026-10-19 追加・hitoyakyuko) =====
 const TOWARD_THE_STARS_SHORT_DURATION_MS=136800;
 const towardTheStarsShortEasyNotes=mhLazyNotes((t,h,f,s)=>[
@@ -30623,7 +30623,7 @@ const towardTheStarsShortHellNotes=mhLazyNotes((t,h,f,s,T,F,S)=>[
   t(131845,2,3,0),h(131950,1,2,132683),
 // </toward-the-stars-short-v3-hell-notes>
 ],mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
-const towardTheStarsShortHellChart=mhChart(50,towardTheStarsShortHellNotes,TOWARD_THE_STARS_SHORT_DURATION_MS,6);
+const towardTheStarsShortHellChart=mhChart(53,towardTheStarsShortHellNotes,TOWARD_THE_STARS_SHORT_DURATION_MS,6);
 
 // ===== BLACK SHOUT(Roselia・2026-10-21 追加。手の流れを狙う配置 flowPlacement で作った最初の曲) =====
 const BLACK_SHOUT_DURATION_MS=109188;
@@ -31204,7 +31204,7 @@ const blackShoutHellNotes=mhLazyNotes((t,h,f,s,T,F,S)=>[
   t(107246,7,3,0),f(107489,7,3),t(107813,9,3,0),t(107976,7,3,0),
 // </black-shout-v3-hell-notes>
 ],mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
-const blackShoutHellChart=mhChart(61,blackShoutHellNotes,BLACK_SHOUT_DURATION_MS,6);
+const blackShoutHellChart=mhChart(62,blackShoutHellNotes,BLACK_SHOUT_DURATION_MS,6);
 
 // ===== light player(school food punishment・2026-10-23 追加。全編) =====
 const LIGHT_PLAYER_DURATION_MS=268776;
@@ -32503,7 +32503,7 @@ const lightPlayerHellNotes=mhLazyNotes((t,h,f,s,T,F,S)=>[
   t(266661,9,3,0),
 // </light-player-v3-hell-notes>
 ],mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
-const lightPlayerHellChart=mhChart(54,lightPlayerHellNotes,LIGHT_PLAYER_DURATION_MS,6);
+const lightPlayerHellChart=mhChart(55,lightPlayerHellNotes,LIGHT_PLAYER_DURATION_MS,6);
 
 // ===== light player short ver.(school food punishment・2026-10-23 追加。全編の頭から2つ目のサビの終わりまで) =====
 const LIGHT_PLAYER_SHORT_DURATION_MS=150552;
@@ -33232,7 +33232,7 @@ const lightPlayerShortHellNotes=mhLazyNotes((t,h,f,s,T,F,S)=>[
   t(149046,5,3,0),t(149206,3,3,0),
 // </light-player-short-v3-hell-notes>
 ],mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
-const lightPlayerShortHellChart=mhChart(52,lightPlayerShortHellNotes,LIGHT_PLAYER_SHORT_DURATION_MS,6);
+const lightPlayerShortHellChart=mhChart(54,lightPlayerShortHellNotes,LIGHT_PLAYER_SHORT_DURATION_MS,6);
 
 // ===== 月が満ちる前に(Fuki Commune・2026-10-23 追加。全編) =====
 const TSUKI_GA_MICHIRU_MAE_NI_DURATION_MS=276660;
@@ -34707,7 +34707,7 @@ const tsukiGaMichiruMaeNiHellNotes=mhLazyNotes((t,h,f,s,T,F,S)=>[
   t(272236,5,3,0),t(272396,7,3,0),t(272555,9,3,0),h(272715,3,6,274310),
 // </tsuki-ga-michiru-mae-ni-v3-hell-notes>
 ],mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
-const tsukiGaMichiruMaeNiHellChart=mhChart(65,tsukiGaMichiruMaeNiHellNotes,TSUKI_GA_MICHIRU_MAE_NI_DURATION_MS,6);
+const tsukiGaMichiruMaeNiHellChart=mhChart(66,tsukiGaMichiruMaeNiHellNotes,TSUKI_GA_MICHIRU_MAE_NI_DURATION_MS,6);
 
 // ===== 月が満ちる前に short ver.(Fuki Commune・2026-10-23 追加。全編の頭から2つ目のサビの終わりまで) =====
 const TSUKI_GA_MICHIRU_MAE_NI_SHORT_DURATION_MS=111960;
@@ -35339,7 +35339,7 @@ const tsukiGaMichiruMaeNiShortHellNotes=mhLazyNotes((t,h,f,s,T,F,S)=>[
   t(110392,9,3,0),f(110472,7,4),
 // </tsuki-ga-michiru-mae-ni-short-v3-hell-notes>
 ],mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
-const tsukiGaMichiruMaeNiShortHellChart=mhChart(65,tsukiGaMichiruMaeNiShortHellNotes,TSUKI_GA_MICHIRU_MAE_NI_SHORT_DURATION_MS,6);
+const tsukiGaMichiruMaeNiShortHellChart=mhChart(67,tsukiGaMichiruMaeNiShortHellNotes,TSUKI_GA_MICHIRU_MAE_NI_SHORT_DURATION_MS,6);
 
 // ===== Rebellion ～Beyond the Lock～(オリジナル・2026-11-01 追加。Stay With Me ～Locked Fate～ の続きのお話) =====
 const REBELLION_DURATION_MS=254052;
@@ -36600,7 +36600,7 @@ const rebellionHellNotes=mhLazyNotes((t,h,f,s,T,F,S)=>[
   t(252018,5,3,0),t(252096,0,3,0),t(252173,5,3,0),t(252251,3,3,0),
 // </rebellion-v3-hell-notes>
 ],mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
-const rebellionHellChart=mhChart(48,rebellionHellNotes,REBELLION_DURATION_MS,6);
+const rebellionHellChart=mhChart(51,rebellionHellNotes,REBELLION_DURATION_MS,6);
 
 // ===== Rebellion ～Beyond the Lock～ short ver.(オリジナル・2026-11-01 追加。社長から届いた短い版の音源。全編の頭からの版で、全編と同じ拍の格子) =====
 const REBELLION_SHORT_DURATION_MS=152352;
@@ -37413,7 +37413,7 @@ const rebellionShortHellNotes=mhLazyNotes((t,h,f,s,T,F,S)=>[
   t(150757,0,3,0),t(150912,1,3,0),t(150989,3,3,0),t(151144,1,3,0),
 // </rebellion-short-v3-hell-notes>
 ],mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
-const rebellionShortHellChart=mhChart(49,rebellionShortHellNotes,REBELLION_SHORT_DURATION_MS,6);
+const rebellionShortHellChart=mhChart(53,rebellionShortHellNotes,REBELLION_SHORT_DURATION_MS,6);
 
 // ===== Altar of the World Tree, Beneath the White Night(2026-11-01 追加。音源の頭に2秒の無音を足した) =====
 const ALTAR_WORLD_TREE_DURATION_MS=385164;
@@ -39008,7 +39008,7 @@ const altarWorldTreeHellNotes=mhLazyNotes((t,h,f,s,T,F,S)=>[
   T(383578,9,3,1),T(383852,7,3,1),
 // </altar-world-tree-v3-hell-notes>
 ],mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
-const altarWorldTreeHellChart=mhChart(46,altarWorldTreeHellNotes,ALTAR_WORLD_TREE_DURATION_MS,6);
+const altarWorldTreeHellChart=mhChart(49,altarWorldTreeHellNotes,ALTAR_WORLD_TREE_DURATION_MS,6);
 
 // ===== Altar of the World Tree, Beneath the White Night short ver.(2026-11-01 追加。社長から届いた短い版は全編の頭から約136秒の版なので、同じ所を全編の音源から切り出した。全編と同じ拍の格子) =====
 const ALTAR_WORLD_TREE_SHORT_DURATION_MS=138024;
@@ -39642,7 +39642,7 @@ const altarWorldTreeShortHellNotes=mhLazyNotes((t,h,f,s,T,F,S)=>[
   t(136822,1,3,0),
 // </altar-world-tree-short-v3-hell-notes>
 ],mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
-const altarWorldTreeShortHellChart=mhChart(53,altarWorldTreeShortHellNotes,ALTAR_WORLD_TREE_SHORT_DURATION_MS,6);
+const altarWorldTreeShortHellChart=mhChart(55,altarWorldTreeShortHellNotes,ALTAR_WORLD_TREE_SHORT_DURATION_MS,6);
 // ===== Evans(2026-11-05 追加。DJ YOSHITAKA。音源の頭に2秒の無音を足した) =====
 const EVANS_DURATION_MS=107598;
 const evansEasyNotes=mhLazyNotes((t,h,f,s)=>[
@@ -40240,7 +40240,7 @@ const evansHellNotes=mhLazyNotes((t,h,f,s,T,F,S)=>[
   t(105933,5,2,0),t(105933,1,2,0),t(106257,9,2,0),t(106257,5,2,0),
 // </evans-v3-hell-notes>
 ],mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
-const evansHellChart=mhChart(51,evansHellNotes,EVANS_DURATION_MS,6);
+const evansHellChart=mhChart(53,evansHellNotes,EVANS_DURATION_MS,6);
 // 流れる速さの表(2026-11-05 社長「ノーツが止まったり戻る演出もいれたい」・候補1〜7をすべて)。仕組みは Sheriruth・Grievous Lady と同じ。
 //   判定の時刻は音楽どおりのまま、ノーツの見た目の位置だけを変える。[時刻ms,倍率] / [時刻,'LERP',倍率](だんだん変える) / [時刻,'GLIDE',割合,山の位置](道の長さ×割合だけ動く。マイナスは奥へ戻る)
 //   1 24.2秒〜 だんだん遅くなって 26.17〜26.62秒で止まり、26.8秒の頭へ流れ込む(低音だけになる溜め)
@@ -40962,7 +40962,7 @@ const humanoidHellNotes=mhLazyNotes((t,h,f,s,T,F,S)=>[
   t(97302,7,3,0),t(97490,8,3,0),t(97490,3,3,0),
 // </humanoid-v3-hell-notes>
 ],mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
-const humanoidHellChart=mhChart(77,humanoidHellNotes,HUMANOID_DURATION_MS,6);
+const humanoidHellChart=mhChart(78,humanoidHellNotes,HUMANOID_DURATION_MS,6);
 // LAMIA(2026-11-11 社長「新曲追加。高難易度曲。曲にあわせて止まったり戻ったりとか変動型」)
 const LAMIA_DURATION_MS=143491;
 const lamiaEasyNotes=mhLazyNotes((t,h,f,s)=>[
@@ -41873,7 +41873,7 @@ const lamiaHellNotes=mhLazyNotes((t,h,f,s,T,F,S)=>[
   t(137170,6,2,0),h(137246,0,6,139356),
 // </lamia-v3-hell-notes>
 ],mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
-const lamiaHellChart=rhythmScrollFxChart(mhChart(78,lamiaHellNotes,LAMIA_DURATION_MS,6),LAMIA_SCROLL_FX);
+const lamiaHellChart=rhythmScrollFxChart(mhChart(80,lamiaHellNotes,LAMIA_DURATION_MS,6),LAMIA_SCROLL_FX);
 
 // ===== サウダージ(2026-11-11 新曲。通常版。ジャケットはイラスト)=====
 const SAUDADE_DURATION_MS=263236;
@@ -42802,7 +42802,7 @@ const saudadeHellNotes=mhLazyNotes((t,h,f,s,T,F,S)=>[
   h(249681,3,4,250306),f(251679,1,4),h(252929,0,6,254427),
 // </saudade-v3-hell-notes>
 ],mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
-const saudadeHellChart=mhChart(37,saudadeHellNotes,SAUDADE_DURATION_MS,6);
+const saudadeHellChart=mhChart(38,saudadeHellNotes,SAUDADE_DURATION_MS,6);
 
 // ===== サウダージ short ver.(2026-11-11 新曲。1分36秒の短い版。ジャケットは写真)=====
 const SAUDADE_SHORT_DURATION_MS=95556;
@@ -43168,7 +43168,7 @@ const saudadeShortHellNotes=mhLazyNotes((t,h,f,s,T,F,S)=>[
   S(92080,93704,[[92080,4,3,1,0],[92205,4,3,1,0],[92330,4,3,1,0],[92455,4,3,1,0],[92580,3.562,3,1,0],[92704,3.127,3,1,0],[92829,2.688,3,1,0],[92954,2.25,3,1,0],[93079,2.25,3,1,0],[93204,2.25,3,1,0],[93329,2.25,3,1,0],[93454,2.25,3,1,0],[93579,2.25,3,1,0],[93704,2.25,3,1,0]],0,'R'),T(94078,7,3,1),
 // </saudade-short-v3-hell-notes>
 ],mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
-const saudadeShortHellChart=mhChart(37,saudadeShortHellNotes,SAUDADE_SHORT_DURATION_MS,6);
+const saudadeShortHellChart=mhChart(38,saudadeShortHellNotes,SAUDADE_SHORT_DURATION_MS,6);
 
 // ===== メガロバニア(サンズ戦)=====
 const MEGALOVANIA_SANS_DURATION_MS=158616;
@@ -44225,7 +44225,7 @@ const megalovaniaSansHellNotes=mhLazyNotes((t,h,f,s,T,F,S)=>[
   f(156701,10,2),t(157076,4,2,0),t(157326,10,2,0),
 // </megalovania-sans-v3-hell-notes>
 ],mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
-const megalovaniaSansHellChart=mhChart(77,megalovaniaSansHellNotes,MEGALOVANIA_SANS_DURATION_MS,6);
+const megalovaniaSansHellChart=mhChart(78,megalovaniaSansHellNotes,MEGALOVANIA_SANS_DURATION_MS,6);
 
 // ===== MEGALOVANIA(大乱闘スマッシュブラザーズver)=====
 const MEGALOVANIA_SMASH_DURATION_MS=147331;
@@ -45739,7 +45739,7 @@ const departureHellNotes=mhLazyNotes((t,h,f,s,T,F,S)=>[
   t(292461,0,3,0),t(292845,1,3,0),h(293229,3,4,293805),t(294381,5,3,0),
 // </departure-v3-hell-notes>
 ],mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
-const departureHellChart=mhChart(32,departureHellNotes,DEPARTURE_DURATION_MS,6);
+const departureHellChart=mhChart(33,departureHellNotes,DEPARTURE_DURATION_MS,6);
 
 // ===== departure! short ver.(2026-11-14 新曲)=====
 const DEPARTURE_SHORT_DURATION_MS=105378;
@@ -46078,7 +46078,7 @@ const departureShortHellNotes=mhLazyNotes((t,h,f,s,T,F,S)=>[
   t(103745,10,1,0),
 // </departure-short-v3-hell-notes>
 ],mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
-const departureShortHellChart=mhChart(29,departureShortHellNotes,DEPARTURE_SHORT_DURATION_MS,6);
+const departureShortHellChart=mhChart(31,departureShortHellNotes,DEPARTURE_SHORT_DURATION_MS,6);
 
 // ===== RPG (2026-11-14 新曲)=====
 const RPG_DURATION_MS=245211;
@@ -47191,7 +47191,7 @@ const rpgHellNotes=mhLazyNotes((t,h,f,s,T,F,S)=>[
   t(241520,9,3,0),t(242292,9,3,0),t(243149,10,2,0),
 // </rpg-v3-hell-notes>
 ],mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
-const rpgHellChart=mhChart(47,rpgHellNotes,RPG_DURATION_MS,6);
+const rpgHellChart=mhChart(48,rpgHellNotes,RPG_DURATION_MS,6);
 
 // ===== RPG short ver.(2026-11-14 新曲)=====
 const RPG_SHORT_DURATION_MS=87615;
@@ -47631,7 +47631,7 @@ const rpgShortHellNotes=mhLazyNotes((t,h,f,s,T,F,S)=>[
   h(85777,5,3,86205),t(86291,8,4,0),
 // </rpg-short-v3-hell-notes>
 ],mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
-const rpgShortHellChart=mhChart(46,rpgShortHellNotes,RPG_SHORT_DURATION_MS,6);
+const rpgShortHellChart=mhChart(47,rpgShortHellNotes,RPG_SHORT_DURATION_MS,6);
 
 // ===== Midnight Studio (2026-11-14 新曲)=====
 const MIDNIGHT_STUDIO_DURATION_MS=217051;
@@ -48435,7 +48435,7 @@ const midnightStudioHellNotes=mhLazyNotes((t,h,f,s,T,F,S)=>[
   f(215194,1,4),t(215599,3,3,0),
 // </midnight-studio-v3-hell-notes>
 ],mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
-const midnightStudioHellChart=mhChart(45,midnightStudioHellNotes,MIDNIGHT_STUDIO_DURATION_MS,6);
+const midnightStudioHellChart=mhChart(48,midnightStudioHellNotes,MIDNIGHT_STUDIO_DURATION_MS,6);
 
 // ===== Midnight Studio short ver.(2026-11-14 新曲)=====
 const MIDNIGHT_STUDIO_SHORT_DURATION_MS=74475;
@@ -48718,7 +48718,7 @@ const midnightStudioShortHellNotes=mhLazyNotes((t,h,f,s,T,F,S)=>[
   t(72691,5,4,0),t(72894,7,4,0),t(73096,7,4,0),t(73198,6,6,0),
 // </midnight-studio-short-v3-hell-notes>
 ],mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
-const midnightStudioShortHellChart=mhChart(35,midnightStudioShortHellNotes,MIDNIGHT_STUDIO_SHORT_DURATION_MS,6);
+const midnightStudioShortHellChart=mhChart(39,midnightStudioShortHellNotes,MIDNIGHT_STUDIO_SHORT_DURATION_MS,6);
 
 // ===== Hopes and Dreams (2026-11-15 新曲)=====
 const HOPES_AND_DREAMS_DURATION_MS=183380;
@@ -49596,7 +49596,7 @@ const hopesAndDreamsHellNotes=mhLazyNotes((t,h,f,s,T,F,S)=>[
   f(179056,1,4),h(179407,7,2,181956),h(179407,0,3,180813),f(182044,0,3),
 // </hopes-and-dreams-v3-hell-notes>
 ],mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
-const hopesAndDreamsHellChart=mhChart(42,hopesAndDreamsHellNotes,HOPES_AND_DREAMS_DURATION_MS,6);
+const hopesAndDreamsHellChart=mhChart(43,hopesAndDreamsHellNotes,HOPES_AND_DREAMS_DURATION_MS,6);
 
 // ===== Hopes and Dreams short ver.(2026-11-15 新曲)=====
 const HOPES_AND_DREAMS_SHORT_DURATION_MS=139598;
@@ -50157,7 +50157,7 @@ const hopesAndDreamsShortHellNotes=mhLazyNotes((t,h,f,s,T,F,S)=>[
   t(137636,0,3,0),h(137811,3,3,138247),t(138335,0,3,0),
 // </hopes-and-dreams-short-v3-hell-notes>
 ],mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
-const hopesAndDreamsShortHellChart=mhChart(42,hopesAndDreamsShortHellNotes,HOPES_AND_DREAMS_SHORT_DURATION_MS,6);
+const hopesAndDreamsShortHellChart=mhChart(43,hopesAndDreamsShortHellNotes,HOPES_AND_DREAMS_SHORT_DURATION_MS,6);
 
 // ===== Sparkling Pink Overture(2026-11-15 新曲)=====
 const SPARKLING_PINK_OVERTURE_DURATION_MS=124447;
@@ -50913,7 +50913,7 @@ const sparklingPinkOvertureHellNotes=mhLazyNotes((t,h,f,s,T,F,S)=>[
   t(122705,1,3,0),t(122847,3,3,0),t(123130,5,3,0),
 // </sparkling-pink-overture-v3-hell-notes>
 ],mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
-const sparklingPinkOvertureHellChart=mhChart(52,sparklingPinkOvertureHellNotes,SPARKLING_PINK_OVERTURE_DURATION_MS,6);
+const sparklingPinkOvertureHellChart=mhChart(53,sparklingPinkOvertureHellNotes,SPARKLING_PINK_OVERTURE_DURATION_MS,6);
 const SEASONS_OF_A_LITTLE_PLAZA_DURATION_MS=149304;
 const seasonsOfALittlePlazaEasyNotes=mhLazyNotes((t,h,f,s)=>[
 // <seasons-of-a-little-plaza-v3-easy-notes>
@@ -51632,7 +51632,7 @@ const seasonsOfALittlePlazaHellNotes=mhLazyNotes((t,h,f,s,T,F,S)=>[
   t(147847,1,4,0),t(147935,4,2,0),t(148024,0,6,0),
 // </seasons-of-a-little-plaza-v3-hell-notes>
 ],mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
-const seasonsOfALittlePlazaHellChart=mhChart(44,seasonsOfALittlePlazaHellNotes,SEASONS_OF_A_LITTLE_PLAZA_DURATION_MS,6);
+const seasonsOfALittlePlazaHellChart=mhChart(45,seasonsOfALittlePlazaHellNotes,SEASONS_OF_A_LITTLE_PLAZA_DURATION_MS,6);
 const EIYUU_NO_AKASHI_DURATION_MS=122854;
 const eiyuuNoAkashiEasyNotes=mhLazyNotes((t,h,f,s)=>[
 // <eiyuu-no-akashi-v3-easy-notes>
@@ -52003,7 +52003,7 @@ const eiyuuNoAkashiHellNotes=mhLazyNotes((t,h,f,s,T,F,S)=>[
   f(121260,0,2),
 // </eiyuu-no-akashi-v3-hell-notes>
 ],mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
-const eiyuuNoAkashiHellChart=mhChart(30,eiyuuNoAkashiHellNotes,EIYUU_NO_AKASHI_DURATION_MS,6);
+const eiyuuNoAkashiHellChart=mhChart(32,eiyuuNoAkashiHellNotes,EIYUU_NO_AKASHI_DURATION_MS,6);
 const EIYUU_NO_AKASHI_MILKTEA_DURATION_MS=146416;
 const eiyuuNoAkashiMilkteaEasyNotes=mhLazyNotes((t,h,f,s)=>[
 // <eiyuu-no-akashi-milktea-v3-easy-notes>
@@ -52758,7 +52758,7 @@ const eiyuuNoAkashiMilkteaHellNotes=mhLazyNotes((t,h,f,s,T,F,S)=>[
   t(145123,3,3,0),
 // </eiyuu-no-akashi-milktea-v3-hell-notes>
 ],mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
-const eiyuuNoAkashiMilkteaHellChart=mhChart(52,eiyuuNoAkashiMilkteaHellNotes,EIYUU_NO_AKASHI_MILKTEA_DURATION_MS,6);
+const eiyuuNoAkashiMilkteaHellChart=mhChart(54,eiyuuNoAkashiMilkteaHellNotes,EIYUU_NO_AKASHI_MILKTEA_DURATION_MS,6);
 const GOURMET_RACE_64_DURATION_MS=143472;
 const gourmetRace64EasyNotes=mhLazyNotes((t,h,f,s)=>[
 // <gourmet-race-64-v3-easy-notes>
@@ -53718,7 +53718,7 @@ const gourmetRace64HellNotes=mhLazyNotes((t,h,f,s,T,F,S)=>[
   t(141777,2,2,0),t(142098,10,2,0),t(142098,1,2,0),
 // </gourmet-race-64-v3-hell-notes>
 ],mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
-const gourmetRace64HellChart=mhChart(69,gourmetRace64HellNotes,GOURMET_RACE_64_DURATION_MS,6);
+const gourmetRace64HellChart=mhChart(70,gourmetRace64HellNotes,GOURMET_RACE_64_DURATION_MS,6);
 const GOURMET_RACE_DX_DURATION_MS=116184;
 const gourmetRaceDxEasyNotes=mhLazyNotes((t,h,f,s)=>[
 // <gourmet-race-dx-v3-easy-notes>
@@ -54173,7 +54173,7 @@ const gourmetRaceDxHellNotes=mhLazyNotes((t,h,f,s,T,F,S)=>[
   T(114395,3,3,1),f(114956,3,3),
 // </gourmet-race-dx-v3-hell-notes>
 ],mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
-const gourmetRaceDxHellChart=mhChart(38,gourmetRaceDxHellNotes,GOURMET_RACE_DX_DURATION_MS,6);
+const gourmetRaceDxHellChart=mhChart(39,gourmetRaceDxHellNotes,GOURMET_RACE_DX_DURATION_MS,6);
 
 const DR_WILY_STAGE_1_DURATION_MS=165725;
 const drWilyStage1EasyNotes=mhLazyNotes((t,h,f,s)=>[
@@ -55225,7 +55225,7 @@ const drWilyStage1HellNotes=mhLazyNotes((t,h,f,s,T,F,S)=>[
   t(156304,8,4,0),t(156387,5,4,0),h(156721,0,6,158387),
 // </dr-wily-stage-1-v3-hell-notes>
 ],mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
-const drWilyStage1HellChart=mhChart(78,drWilyStage1HellNotes,DR_WILY_STAGE_1_DURATION_MS,6);
+const drWilyStage1HellChart=mhChart(79,drWilyStage1HellNotes,DR_WILY_STAGE_1_DURATION_MS,6);
 const DR_WILY_STAGE_1_OKKUSSENMAN_DURATION_MS=177082;
 const drWilyStage1OkkussenmanEasyNotes=mhLazyNotes((t,h,f,s)=>[
 // <dr-wily-stage-1-okkussenman-v3-easy-notes>
@@ -56265,7 +56265,7 @@ const drWilyStage1OkkussenmanHellNotes=mhLazyNotes((t,h,f,s,T,F,S)=>[
   T(171415,1,3,1),S(171499,172333,[[171499,3,3,1,0],[171749,3,3,1,0],[171832,3,3,0.75,0],[171916,3,2,0.5,0],[171999,3,3,0.25,0],[172083,3,3,0,0],[172333,3,2,0,0]],0,'R'),T(171665,2,2,1),h(172499,3,6,174167),
 // </dr-wily-stage-1-okkussenman-v3-hell-notes>
 ],mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
-const drWilyStage1OkkussenmanHellChart=mhChart(67,drWilyStage1OkkussenmanHellNotes,DR_WILY_STAGE_1_OKKUSSENMAN_DURATION_MS,6);
+const drWilyStage1OkkussenmanHellChart=mhChart(69,drWilyStage1OkkussenmanHellNotes,DR_WILY_STAGE_1_OKKUSSENMAN_DURATION_MS,6);
 const ERFOLG_DURATION_MS=201770;
 const erfolgEasyNotes=mhLazyNotes((t,h,f,s)=>[
 // <erfolg-v3-easy-notes>
@@ -57341,7 +57341,7 @@ const erfolgHellNotes=mhLazyNotes((t,h,f,s,T,F,S)=>[
   t(188046,0,4,0),t(188398,1,3,0),t(188960,4,2,0),h(189171,2,6,192264),
 // </erfolg-v3-hell-notes>
 ],mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
-const erfolgHellChart=mhChart(58,erfolgHellNotes,ERFOLG_DURATION_MS,6);
+const erfolgHellChart=mhChart(60,erfolgHellNotes,ERFOLG_DURATION_MS,6);
 const ERFOLG_PIANO_DURATION_MS=154802;
 const erfolgPianoEasyNotes=mhLazyNotes((t,h,f,s)=>[
 // <erfolg-piano-v3-easy-notes>
@@ -57877,7 +57877,7 @@ const erfolgPianoHellNotes=mhLazyNotes((t,h,f,s,T,F,S)=>[
   h(150165,0,2,151263),h(150165,7,3,151263),t(151446,7,3,0),t(152360,5,3,0),
 // </erfolg-piano-v3-hell-notes>
 ],mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
-const erfolgPianoHellChart=mhChart(36,erfolgPianoHellNotes,ERFOLG_PIANO_DURATION_MS,6);
+const erfolgPianoHellChart=mhChart(40,erfolgPianoHellNotes,ERFOLG_PIANO_DURATION_MS,6);
 const AMAKAKERU_TSUBASA_DURATION_MS=109296;
 const amakakeruTsubasaEasyNotes=mhLazyNotes((t,h,f,s)=>[
 // <amakakeru-tsubasa-v3-easy-notes>
@@ -58510,7 +58510,7 @@ const amakakeruTsubasaHellNotes=mhLazyNotes((t,h,f,s,T,F,S)=>[
   t(107720,5,3,0),t(107936,9,3,0),
 // </amakakeru-tsubasa-v3-hell-notes>
 ],mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
-const amakakeruTsubasaHellChart=mhChart(67,amakakeruTsubasaHellNotes,AMAKAKERU_TSUBASA_DURATION_MS,6);
+const amakakeruTsubasaHellChart=mhChart(69,amakakeruTsubasaHellNotes,AMAKAKERU_TSUBASA_DURATION_MS,6);
 const BEYOND_THE_SAME_SKY_DURATION_MS=260160;
 const beyondTheSameSkyEasyNotes=mhLazyNotes((t,h,f,s)=>[
 // <beyond-the-same-sky-v3-easy-notes>
@@ -59756,7 +59756,7 @@ const beyondTheSameSkyHellNotes=mhLazyNotes((t,h,f,s,T,F,S)=>[
   S(253603,254024,[[253603,3.5,3,0,3],[254024,4.5,3,0,0]],0,'R'),t(254193,1,4,0),t(255541,1,4,0),
 // </beyond-the-same-sky-v3-hell-notes>
 ],mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
-const beyondTheSameSkyHellChart=mhChart(56,beyondTheSameSkyHellNotes,BEYOND_THE_SAME_SKY_DURATION_MS,6);
+const beyondTheSameSkyHellChart=mhChart(57,beyondTheSameSkyHellNotes,BEYOND_THE_SAME_SKY_DURATION_MS,6);
 const BEYOND_THE_SAME_SKY_SHORT_DURATION_MS=153432;
 const beyondTheSameSkyShortEasyNotes=mhLazyNotes((t,h,f,s)=>[
 // <beyond-the-same-sky-short-v3-easy-notes>
@@ -60463,7 +60463,7 @@ const beyondTheSameSkyShortHellNotes=mhLazyNotes((t,h,f,s,T,F,S)=>[
   F(147086,9,3,2,1),t(149024,1,4,0),t(150373,1,4,0),t(151721,1,4,0),
 // </beyond-the-same-sky-short-v3-hell-notes>
 ],mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
-const beyondTheSameSkyShortHellChart=mhChart(63,beyondTheSameSkyShortHellNotes,BEYOND_THE_SAME_SKY_SHORT_DURATION_MS,6);
+const beyondTheSameSkyShortHellChart=mhChart(64,beyondTheSameSkyShortHellNotes,BEYOND_THE_SAME_SKY_SHORT_DURATION_MS,6);
 const ZENBU_HISSATSUWAZA_DURATION_MS=118032;
 const zenbuHissatsuwazaEasyNotes=mhLazyNotes((t,h,f,s)=>[
 // <zenbu-hissatsuwaza-v3-easy-notes>
@@ -61384,7 +61384,7 @@ const zenbuHissatsuwazaV4HellNotes=mhLazyNotes((t,h,f,s,T,F,S)=>[
   t(117595,0,6,0),
 // </zenbu-hissatsuwaza-v4-hell-notes>
 ],mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
-const zenbuHissatsuwazaV4HellChart=mhChart(76,zenbuHissatsuwazaV4HellNotes,ZENBU_HISSATSUWAZA_DURATION_MS,6);
+const zenbuHissatsuwazaV4HellChart=mhChart(78,zenbuHissatsuwazaV4HellNotes,ZENBU_HISSATSUWAZA_DURATION_MS,6);
 const DESERT_CROWN_DURATION_MS=153624;
 const desertCrownEasyNotes=mhLazyNotes((t,h,f,s)=>[
 // <desert-crown-v3-easy-notes>
@@ -61898,7 +61898,7 @@ const desertCrownHellNotes=mhLazyNotes((t,h,f,s,T,F,S)=>[
   t(151222,5,4,0),t(151672,3,3,0),h(151822,1,3,152422),
 // </desert-crown-v3-hell-notes>
 ],mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
-const desertCrownHellChart=mhChart(36,desertCrownHellNotes,DESERT_CROWN_DURATION_MS,6);
+const desertCrownHellChart=mhChart(38,desertCrownHellNotes,DESERT_CROWN_DURATION_MS,6);
 const BRAND_NEW_SKY_DURATION_MS=150024;
 const brandNewSkyEasyNotes=mhLazyNotes((t,h,f,s)=>[
 // <brand-new-sky-v3-easy-notes>
@@ -62556,7 +62556,7 @@ const brandNewSkyHellNotes=mhLazyNotes((t,h,f,s,T,F,S)=>[
   t(147007,9,3,0),h(147623,5,4,148034),h(148239,8,4,148650),
 // </brand-new-sky-v3-hell-notes>
 ],mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
-const brandNewSkyHellChart=mhChart(44,brandNewSkyHellNotes,BRAND_NEW_SKY_DURATION_MS,6);
+const brandNewSkyHellChart=mhChart(46,brandNewSkyHellNotes,BRAND_NEW_SKY_DURATION_MS,6);
 const WALKURE_DURATION_MS=691931;
 const walkureEasyNotes=mhLazyNotes((t,h,f,s)=>[
 // <walkure-v3-easy-notes>
@@ -66440,7 +66440,7 @@ const walkureHellNotes=mhLazyNotes((t,h,f,s,T,F,S)=>[
   h(684697,4,6,686086),
 // </walkure-v3-hell-notes>
 ],mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
-const walkureHellChart=mhChart(61,walkureHellNotes,WALKURE_DURATION_MS,6);
+const walkureHellChart=mhChart(62,walkureHellNotes,WALKURE_DURATION_MS,6);
 const WALKURE_SHORT_DURATION_MS=180428;
 const walkureShortEasyNotes=mhLazyNotes((t,h,f,s)=>[
 // <walkure-short-v3-easy-notes>
@@ -67453,7 +67453,7 @@ const walkureShortHellNotes=mhLazyNotes((t,h,f,s,T,F,S)=>[
   t(178748,5,3,0),
 // </walkure-short-v3-hell-notes>
 ],mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
-const walkureShortHellChart=mhChart(49,walkureShortHellNotes,WALKURE_SHORT_DURATION_MS,6);
+const walkureShortHellChart=mhChart(51,walkureShortHellNotes,WALKURE_SHORT_DURATION_MS,6);
 const BATTLE_5_DURATION_MS=251904;
 const battle5EasyNotes=mhLazyNotes((t,h,f,s)=>[
 // <battle-5-v3-easy-notes>
@@ -68558,7 +68558,7 @@ const battle5HellNotes=mhLazyNotes((t,h,f,s,T,F,S)=>[
   t(244747,3,3,0),h(245364,0,6,247835),
 // </battle-5-v3-hell-notes>
 ],mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
-const battle5HellChart=mhChart(49,battle5HellNotes,BATTLE_5_DURATION_MS,6);
+const battle5HellChart=mhChart(53,battle5HellNotes,BATTLE_5_DURATION_MS,6);
 const BATTLE_5_SHORT_DURATION_MS=147360;
 const battle5ShortEasyNotes=mhLazyNotes((t,h,f,s)=>[
 // <battle-5-short-v3-easy-notes>
@@ -69232,7 +69232,7 @@ const battle5ShortHellNotes=mhLazyNotes((t,h,f,s,T,F,S)=>[
   t(145836,3,3,0),t(146013,7,3,0),f(146101,9,3),
 // </battle-5-short-v3-hell-notes>
 ],mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
-const battle5ShortHellChart=mhChart(48,battle5ShortHellNotes,BATTLE_5_SHORT_DURATION_MS,6);
+const battle5ShortHellChart=mhChart(52,battle5ShortHellNotes,BATTLE_5_SHORT_DURATION_MS,6);
 const KIMIMACHI_LOOP_DURATION_MS=161952;
 const kimimachiLoopEasyNotes=mhLazyNotes((t,h,f,s)=>[
 // <kimimachi-loop-v3-easy-notes>
@@ -69851,7 +69851,7 @@ const kimimachiLoopHellNotes=mhLazyNotes((t,h,f,s,T,F,S)=>[
   h(159542,0,4,160352),f(160532,7,3,2),f(160532,2,3,1),
 // </kimimachi-loop-v3-hell-notes>
 ],mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
-const kimimachiLoopHellChart=mhChart(37,kimimachiLoopHellNotes,KIMIMACHI_LOOP_DURATION_MS,6);
+const kimimachiLoopHellChart=mhChart(41,kimimachiLoopHellNotes,KIMIMACHI_LOOP_DURATION_MS,6);
 const KISS_MYSTERY_DURATION_MS=305816;
 const kissMysteryEasyNotes=mhLazyNotes((t,h,f,s)=>[
 // <kiss-mystery-v3-easy-notes>
@@ -71020,7 +71020,7 @@ const kissMysteryHellNotes=mhLazyNotes((t,h,f,s,T,F,S)=>[
   t(304399,7,4,0),t(304533,5,3,0),
 // </kiss-mystery-v3-hell-notes>
 ],mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
-const kissMysteryHellChart=mhChart(43,kissMysteryHellNotes,KISS_MYSTERY_DURATION_MS,6);
+const kissMysteryHellChart=mhChart(44,kissMysteryHellNotes,KISS_MYSTERY_DURATION_MS,6);
 const KISS_MYSTERY_SHORT_DURATION_MS=163474;
 const kissMysteryShortEasyNotes=mhLazyNotes((t,h,f,s)=>[
 // <kiss-mystery-short-v3-easy-notes>
@@ -71656,7 +71656,7 @@ const kissMysteryShortHellNotes=mhLazyNotes((t,h,f,s,T,F,S)=>[
   t(162141,0,6,0),
 // </kiss-mystery-short-v3-hell-notes>
 ],mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
-const kissMysteryShortHellChart=mhChart(43,kissMysteryShortHellNotes,KISS_MYSTERY_SHORT_DURATION_MS,6);
+const kissMysteryShortHellChart=mhChart(45,kissMysteryShortHellNotes,KISS_MYSTERY_SHORT_DURATION_MS,6);
 const DEAR_SANTA_DURATION_MS=218906;
 const dearSantaEasyNotes=mhLazyNotes((t,h,f,s)=>[
 // <dear-santa-v3-easy-notes>
@@ -72845,7 +72845,7 @@ const dearSantaHellNotes=mhLazyNotes((t,h,f,s,T,F,S)=>[
   t(215713,1,4,0),t(215788,0,3,0),t(216163,1,3,0),
 // </dear-santa-v3-hell-notes>
 ],mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
-const dearSantaHellChart=mhChart(62,dearSantaHellNotes,DEAR_SANTA_DURATION_MS,6);
+const dearSantaHellChart=mhChart(63,dearSantaHellNotes,DEAR_SANTA_DURATION_MS,6);
 const DEAR_SANTA_SHORT_DURATION_MS=88973;
 const dearSantaShortEasyNotes=mhLazyNotes((t,h,f,s)=>[
 // <dear-santa-short-v3-easy-notes>
@@ -73323,7 +73323,7 @@ const dearSantaShortHellNotes=mhLazyNotes((t,h,f,s,T,F,S)=>[
   t(87245,8,4,0),
 // </dear-santa-short-v3-hell-notes>
 ],mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
-const dearSantaShortHellChart=mhChart(57,dearSantaShortHellNotes,DEAR_SANTA_SHORT_DURATION_MS,6);
+const dearSantaShortHellChart=mhChart(58,dearSantaShortHellNotes,DEAR_SANTA_SHORT_DURATION_MS,6);
 const WINTER_FALL_DURATION_MS=291866;
 const winterFallEasyNotes=mhLazyNotes((t,h,f,s)=>[
 // <winter-fall-v3-easy-notes>
@@ -74686,7 +74686,7 @@ const winterFallHellNotes=mhLazyNotes((t,h,f,s,T,F,S)=>[
   h(288572,5,3,289023),t(289204,9,3,0),t(289655,5,3,0),h(289746,1,3,290197),
 // </winter-fall-v3-hell-notes>
 ],mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
-const winterFallHellChart=mhChart(45,winterFallHellNotes,WINTER_FALL_DURATION_MS,6);
+const winterFallHellChart=mhChart(47,winterFallHellNotes,WINTER_FALL_DURATION_MS,6);
 const WINTER_FALL_SHORT_DURATION_MS=106449;
 const winterFallShortEasyNotes=mhLazyNotes((t,h,f,s)=>[
 // <winter-fall-short-v3-easy-notes>
@@ -75158,7 +75158,7 @@ const winterFallShortHellNotes=mhLazyNotes((t,h,f,s,T,F,S)=>[
   t(104605,3,3,0),t(104695,1,3,0),t(104966,0,3,0),t(105147,3,3,0),
 // </winter-fall-short-v3-hell-notes>
 ],mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
-const winterFallShortHellChart=mhChart(41,winterFallShortHellNotes,WINTER_FALL_SHORT_DURATION_MS,6);
+const winterFallShortHellChart=mhChart(43,winterFallShortHellNotes,WINTER_FALL_SHORT_DURATION_MS,6);
 const GLASS_CROWN_DURATION_MS=213240;
 const glassCrownEasyNotes=mhLazyNotes((t,h,f,s)=>[
 // <glass-crown-v3-easy-notes>
@@ -76312,7 +76312,7 @@ const glassCrownHellNotes=mhLazyNotes((t,h,f,s,T,F,S)=>[
   t(211904,6,2,0),t(212013,3,3,0),t(212013,8,4,0),
 // </glass-crown-v3-hell-notes>
 ],mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
-const glassCrownHellChart=mhChart(67,glassCrownHellNotes,GLASS_CROWN_DURATION_MS,6);
+const glassCrownHellChart=mhChart(71,glassCrownHellNotes,GLASS_CROWN_DURATION_MS,6);
 const GLASS_CROWN_SHORT_DURATION_MS=92040;
 const glassCrownShortEasyNotes=mhLazyNotes((t,h,f,s)=>[
 // <glass-crown-short-v3-easy-notes>
@@ -76781,7 +76781,7 @@ const glassCrownShortHellNotes=mhLazyNotes((t,h,f,s,T,F,S)=>[
   t(89795,3,4,0),t(89904,3,4,0),t(90012,1,3,0),t(90121,4,2,0),
 // </glass-crown-short-v3-hell-notes>
 ],mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
-const glassCrownShortHellChart=mhChart(60,glassCrownShortHellNotes,GLASS_CROWN_SHORT_DURATION_MS,6);
+const glassCrownShortHellChart=mhChart(61,glassCrownShortHellNotes,GLASS_CROWN_SHORT_DURATION_MS,6);
 
 // ===== 3y3s(2026-11-28 新曲・ボス曲。社長から届いた WAV。ジャケットは三つ目の女性と「3Y3S」の文字)=====
 const THREE_Y_THREE_S_DURATION_MS=125016;
@@ -77602,7 +77602,7 @@ const threeYThreeSHellNotes=mhLazyNotes((t,h,f,s,T,F,S)=>[
   t(123771,0,2,0),
 // </three-y-three-s-v3-hell-notes>
 ],mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
-const threeYThreeSHellChart=rhythmScrollFxChart(mhChart(77,threeYThreeSHellNotes,THREE_Y_THREE_S_DURATION_MS,6),THREE_Y_THREE_S_SCROLL_FX);
+const threeYThreeSHellChart=rhythmScrollFxChart(mhChart(78,threeYThreeSHellNotes,THREE_Y_THREE_S_DURATION_MS,6),THREE_Y_THREE_S_SCROLL_FX);
 const REASON_DURATION_MS=329535;
 const reasonEasyNotes=mhLazyNotes((t,h,f,s)=>[
 // <reason-v3-easy-notes>
@@ -79766,7 +79766,7 @@ const reasonHellNotes=mhLazyNotes((t,h,f,s,T,F,S)=>[
   t(327628,3,4,0),f(327710,0,3),
 // </reason-v3-hell-notes>
 ],mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
-const reasonHellChart=mhChart(76,reasonHellNotes,REASON_DURATION_MS,6);
+const reasonHellChart=mhChart(78,reasonHellNotes,REASON_DURATION_MS,6);
 const REASON_SHORT_DURATION_MS=140173;
 const reasonShortEasyNotes=mhLazyNotes((t,h,f,s)=>[
 // <reason-short-v3-easy-notes>
@@ -80719,7 +80719,7 @@ const reasonShortHellNotes=mhLazyNotes((t,h,f,s,T,F,S)=>[
   t(138905,9,3,0),
 // </reason-short-v3-hell-notes>
 ],mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
-const reasonShortHellChart=mhChart(74,reasonShortHellNotes,REASON_SHORT_DURATION_MS,6);
+const reasonShortHellChart=mhChart(76,reasonShortHellNotes,REASON_SHORT_DURATION_MS,6);
 
 // ===== NNRT(2026-12-04 新曲・ボス曲。社長から届いた mp3。ジャケットは紫の竜と満月・鎖・ゴシックの塔と「NNRT」の飾り文字)=====
 const NNRT_DURATION_MS=129384;
@@ -81567,7 +81567,7 @@ const nnrtHellNotes=mhLazyNotes((t,h,f,s,T,F,S)=>[
   t(127820,6,2,0),t(127969,8,2,0),t(128043,5,3,0),t(128117,3,3,0),
 // </nnrt-v3-hell-notes>
 ],mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
-const nnrtHellChart=rhythmScrollFxChart(mhChart(78,nnrtHellNotes,NNRT_DURATION_MS,6),NNRT_SCROLL_FX);
+const nnrtHellChart=rhythmScrollFxChart(mhChart(80,nnrtHellNotes,NNRT_DURATION_MS,6),NNRT_SCROLL_FX);
 
 // ===== Thunderbolt(2026-12-05 新曲・ボス曲。社長から届いた mp3。ジャケットは雷雲の中の金の龍と「Thunderbolt」の文字)=====
 const THUNDERBOLT_DURATION_MS=123951;
@@ -82333,7 +82333,7 @@ const thunderboltHellNotes=mhLazyNotes((t,h,f,s,T,F,S)=>[
   t(120437,9,3,0),T(121075,7,3,1),T(121394,9,3,1),T(121554,8,2,1),
 // </thunderbolt-v3-hell-notes>
 ],mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
-const thunderboltHellChart=rhythmScrollFxChart(mhChart(62,thunderboltHellNotes,THUNDERBOLT_DURATION_MS,6),THUNDERBOLT_SCROLL_FX);
+const thunderboltHellChart=rhythmScrollFxChart(mhChart(63,thunderboltHellNotes,THUNDERBOLT_DURATION_MS,6),THUNDERBOLT_SCROLL_FX);
 
 // ===== Almagest(2026-12-05 新曲・ボス曲で Thunderbolt より上位。社長から届いた mp3。ジャケットは地球を抱く白いロボと「Almagest」の文字)=====
 const ALMAGEST_DURATION_MS=99840;
@@ -83054,7 +83054,7 @@ const almagestHellNotes=mhLazyNotes((t,h,f,s,T,F,S)=>[
   t(96492,2,1,0),
 // </almagest-v3-hell-notes>
 ],mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
-const almagestHellChart=rhythmScrollFxChart(mhChart(73,almagestHellNotes,ALMAGEST_DURATION_MS,6),ALMAGEST_SCROLL_FX);
+const almagestHellChart=rhythmScrollFxChart(mhChart(74,almagestHellNotes,ALMAGEST_DURATION_MS,6),ALMAGEST_SCROLL_FX);
 
 // ===== ココ☆ナツ(2026-12-06 新曲・無料の曲。社長から届いた mp4・頭に2秒の無音を足した版。ジャケットは海と空の4人と「ココ☆ナツ」の文字)=====
 const COCONATSU_DURATION_MS=99318;
@@ -84779,7 +84779,7 @@ const sweetTrapHellNotes=mhLazyNotes((t,h,f,s,T,F,S)=>[
   h(251249,7,3,252573),h(253543,6,6,254955)
 // </sweet-trap-v3-hell-notes>
 ],mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
-const sweetTrapHellChart=mhChart(39,sweetTrapHellNotes,SWEET_TRAP_DURATION_MS,6);
+const sweetTrapHellChart=mhChart(41,sweetTrapHellNotes,SWEET_TRAP_DURATION_MS,6);
 
 // 2026-12-06 新曲 Sweet trap or spicy bullet(きゅうこ作・完全オリジナル) のショート版(原曲の頭から)
 const SWEET_TRAP_SHORT_DURATION_MS=111438;
@@ -85293,7 +85293,7 @@ const sweetTrapShortHellNotes=mhLazyNotes((t,h,f,s,T,F,S)=>[
   t(109190,3,4,0),t(109367,5,4,0)
 // </sweet-trap-short-v3-hell-notes>
 ],mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
-const sweetTrapShortHellChart=mhChart(39,sweetTrapShortHellNotes,SWEET_TRAP_SHORT_DURATION_MS,6);
+const sweetTrapShortHellChart=mhChart(42,sweetTrapShortHellNotes,SWEET_TRAP_SHORT_DURATION_MS,6);
 
 // ネジは1本(2026-12-07 社長・イッサ博士の新曲・ストーリー付き)。頭に2秒の無音を足した音源で解析した
 const NEJI_WA_IPPON_DURATION_MS=142752;
@@ -85905,7 +85905,7 @@ const nejiWaIpponHellNotes=mhLazyNotes((t,h,f,s,T,F,S)=>[
   t(141186,5,4,0),t(141287,8,4,0),t(141489,5,4,0),
 // </neji-wa-ippon-v3-hell-notes>
 ],mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
-const nejiWaIpponHellChart=mhChart(42,nejiWaIpponHellNotes,NEJI_WA_IPPON_DURATION_MS,6);
+const nejiWaIpponHellChart=mhChart(45,nejiWaIpponHellNotes,NEJI_WA_IPPON_DURATION_MS,6);
 
 // だって、すきだもん…(2026-12-09 社長・もものセカンドシングル)。頭に2秒の無音を足した音源で解析した
 const DATTE_SUKIDAMON_DURATION_MS=122040;
@@ -86467,7 +86467,7 @@ const datteSukidamonHellNotes=mhLazyNotes((t,h,f,s,T,F,S)=>[
   t(120088,3,3,0),t(120305,7,4,0),t(120305,2,3,0),f(120593,3,4),
 // </datte-sukidamon-v3-hell-notes>
 ],mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
-const datteSukidamonHellChart=mhChart(42,datteSukidamonHellNotes,DATTE_SUKIDAMON_DURATION_MS,6);
+const datteSukidamonHellChart=mhChart(44,datteSukidamonHellNotes,DATTE_SUKIDAMON_DURATION_MS,6);
 
 // 「またね」のあとで(2026-12-09 社長・みゅあのセカンドシングル)。頭に2秒の無音を足した音源で解析した。拍のずれの曲線(warpPoints)あり
 const MATANE_NO_ATODE_DURATION_MS=147720;
@@ -86982,7 +86982,7 @@ const mataneNoAtodeHellNotes=mhLazyNotes((t,h,f,s,T,F,S)=>[
   S(142854,143369,[[142854,5,2,1,0],[143369,3,2,1,0]],0,'R'),t(144917,1,4,0),
 // </matane-no-atode-v3-hell-notes>
 ],mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
-const mataneNoAtodeHellChart=mhChart(35,mataneNoAtodeHellNotes,MATANE_NO_ATODE_DURATION_MS,6);
+const mataneNoAtodeHellChart=mhChart(37,mataneNoAtodeHellNotes,MATANE_NO_ATODE_DURATION_MS,6);
 
 const MAKE_ROOM_DURATION_MS=122424;
 const makeRoomEasyNotes=mhLazyNotes((t,h,f,s)=>[
@@ -87583,7 +87583,7 @@ const makeRoomHellNotes=mhLazyNotes((t,h,f,s,T,F,S)=>[
   T(121052,7,4,1),T(121149,6,6,1),
 // </make-room-v3-hell-notes>
 ],mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
-const makeRoomHellChart=mhChart(44,makeRoomHellNotes,MAKE_ROOM_DURATION_MS,6);
+const makeRoomHellChart=mhChart(46,makeRoomHellNotes,MAKE_ROOM_DURATION_MS,6);
 
 // HELL(デバッグ専用・2026-10-11)。参考譜面の空中(空中のタップ・高さのあるスライド)を土台に、親指2本で押せる形へ直した譜面
 // (tools/mode/rhythm-ref-thumbfix.js。同じ親指が地上と空中を行き来する間は1.5拍以上・押せない0・指の交差0)。速さの演出と組は MASTER と同じ
@@ -87759,7 +87759,7 @@ const grievousLadyHellBaseNotes=((t,h,f,s,T,F,S)=>[
 const grievousLadyHellNotes=grievousLadyQuiet(grievousLadyHellBaseNotes);
 // Grievous Lady の HELL の譜面(2026-10-12)。試作の枠(grievous_lady_hell)と公開曲の HELL(RHYTHM_HELL_CHARTS)が同じものを指す。
 // Lv.60 は仮(社長の決定待ち)。流れの速さの演出と組は MASTER と同じ表
-const grievousLadyHellChart=mhChart(64,grievousLadyHellNotes,GRIEVOUS_LADY_DURATION_MS,6,{scrollChanges:GRIEVOUS_LADY_SCROLL_CHANGES,scrollGroups:GRIEVOUS_LADY_SCROLL_GROUPS});
+const grievousLadyHellChart=mhChart(66,grievousLadyHellNotes,GRIEVOUS_LADY_DURATION_MS,6,{scrollChanges:GRIEVOUS_LADY_SCROLL_CHANGES,scrollGroups:GRIEVOUS_LADY_SCROLL_GROUPS});
 const theCityBeneathTheCometsCharts=Object.freeze({
   EASY:mhChart(1,theCityBeneathTheCometsEasyNotes,THE_CITY_BENEATH_THE_COMETS_DURATION_MS,6),
   NORMAL:mhChart(3,theCityBeneathTheCometsNormalNotes,THE_CITY_BENEATH_THE_COMETS_DURATION_MS,6),
@@ -89870,127 +89870,127 @@ const atsuCupThemeV3Charts=Object.freeze({
 // マーカーの内側は書き換えられるので、手で編集しないこと。
 const RHYTHM_CHART_LEVELS = Object.freeze({
 // <rhythm-chart-levels>
-  atsu_cup_theme_test:Object.freeze({EASY:10,NORMAL:6,HARD:6}),
-  width_test:Object.freeze({EASY:9,NORMAL:7,MASTER:2}),
-  wide_width_test:Object.freeze({EASY:10,HARD:2}),
-  end_flick_test:Object.freeze({EASY:4,HARD:3}),
+  atsu_cup_theme_test:Object.freeze({EASY:10,NORMAL:10,HARD:8}),
+  width_test:Object.freeze({EASY:9,NORMAL:9,MASTER:7}),
+  wide_width_test:Object.freeze({EASY:11,HARD:6}),
+  end_flick_test:Object.freeze({EASY:7,HARD:8}),
   monster_note_test:Object.freeze({EASY:4}),
   monster_hero_theme_candidate:Object.freeze({EASY:5,NORMAL:7,HARD:10}),
   monster_hero_theme_candidate_v2:Object.freeze({EASY:7,NORMAL:9,HARD:14,EXPERT:21,MASTER:24}),
-  monster_hero_theme_candidate_v3:Object.freeze({EASY:8,NORMAL:10,HARD:17,EXPERT:22,MASTER:29}),
-  six_eternel_remix_beat:Object.freeze({EASY:7,NORMAL:8,HARD:13,EXPERT:20,MASTER:23}),
-  mf_ichika_mix:Object.freeze({EASY:7,NORMAL:9,HARD:13,EXPERT:20,MASTER:25}),
-  monster_hero:Object.freeze({EASY:8,NORMAL:9,HARD:15,EXPERT:22,MASTER:27}),
-  monster_hero_another:Object.freeze({EASY:8,NORMAL:9,HARD:14,EXPERT:19,MASTER:24}),
-  six_eternel_beat:Object.freeze({EASY:10,NORMAL:14,HARD:22,EXPERT:32,MASTER:39}),
-  six_eternel_remix:Object.freeze({EASY:7,NORMAL:8,HARD:13,EXPERT:20,MASTER:23}),
-  stay_with_me:Object.freeze({EASY:6,NORMAL:7,HARD:12,EXPERT:17,MASTER:19}),
-  kiki_issen:Object.freeze({EASY:8,NORMAL:10,HARD:16,EXPERT:24,MASTER:30}),
-  kaze_ga_soyogu:Object.freeze({EASY:4,NORMAL:5,HARD:7,EXPERT:11,MASTER:18}),
-  close_to_your_heart:Object.freeze({EASY:6,NORMAL:8,HARD:11,EXPERT:21,MASTER:23}),
-  eiki_boss_remix:Object.freeze({EASY:7,NORMAL:8,HARD:16,EXPERT:24,MASTER:30}),
-  pandora_boss_remix:Object.freeze({EASY:6,NORMAL:8,HARD:11,EXPERT:19,MASTER:26}),
-  dullahan:Object.freeze({EASY:7,NORMAL:9,HARD:13,EXPERT:17,MASTER:25}),
-  dullahan_clockwork:Object.freeze({EASY:7,NORMAL:8,HARD:11,EXPERT:17,MASTER:25}),
-  toriko:Object.freeze({EASY:5,NORMAL:6,HARD:8,EXPERT:15,MASTER:20}),
-  '4u_hitasura':Object.freeze({EASY:6,NORMAL:8,HARD:10,EXPERT:15,MASTER:24}),
-  kindan_no_resistance:Object.freeze({EASY:8,NORMAL:10,HARD:16,EXPERT:22,MASTER:28}),
-  crossing_field:Object.freeze({EASY:8,NORMAL:10,HARD:16,EXPERT:24,MASTER:32}),
-  nothing_without_you:Object.freeze({EASY:7,NORMAL:8,HARD:12,EXPERT:18,MASTER:24}),
-  mou_hitotsu_no_sekai_e:Object.freeze({EASY:8,NORMAL:10,HARD:14,EXPERT:21,MASTER:26}),
-  senjou_no_shippuu:Object.freeze({EASY:8,NORMAL:9,HARD:14,EXPERT:25,MASTER:29}),
-  makutsu_no_senritsu:Object.freeze({EASY:8,NORMAL:10,HARD:19,EXPERT:23,MASTER:27}),
-  the_city_beneath_the_comets:Object.freeze({EASY:9,NORMAL:12,HARD:22,EXPERT:30,MASTER:41}),
+  monster_hero_theme_candidate_v3:Object.freeze({EASY:8,NORMAL:10,HARD:18,EXPERT:23,MASTER:30}),
+  six_eternel_remix_beat:Object.freeze({EASY:7,NORMAL:8,HARD:14,EXPERT:21,MASTER:25}),
+  mf_ichika_mix:Object.freeze({EASY:7,NORMAL:9,HARD:14,EXPERT:23,MASTER:27}),
+  monster_hero:Object.freeze({EASY:9,NORMAL:10,HARD:15,EXPERT:23,MASTER:28}),
+  monster_hero_another:Object.freeze({EASY:8,NORMAL:9,HARD:15,EXPERT:22,MASTER:27}),
+  six_eternel_beat:Object.freeze({EASY:11,NORMAL:15,HARD:23,EXPERT:34,MASTER:41}),
+  six_eternel_remix:Object.freeze({EASY:7,NORMAL:8,HARD:14,EXPERT:22,MASTER:26}),
+  stay_with_me:Object.freeze({EASY:6,NORMAL:7,HARD:13,EXPERT:20,MASTER:23}),
+  kiki_issen:Object.freeze({EASY:8,NORMAL:10,HARD:17,EXPERT:26,MASTER:33}),
+  kaze_ga_soyogu:Object.freeze({EASY:4,NORMAL:5,HARD:7,EXPERT:12,MASTER:18}),
+  close_to_your_heart:Object.freeze({EASY:7,NORMAL:8,HARD:11,EXPERT:21,MASTER:23}),
+  eiki_boss_remix:Object.freeze({EASY:7,NORMAL:9,HARD:16,EXPERT:26,MASTER:32}),
+  pandora_boss_remix:Object.freeze({EASY:7,NORMAL:8,HARD:12,EXPERT:21,MASTER:29}),
+  dullahan:Object.freeze({EASY:7,NORMAL:9,HARD:13,EXPERT:18,MASTER:25}),
+  dullahan_clockwork:Object.freeze({EASY:7,NORMAL:8,HARD:12,EXPERT:18,MASTER:26}),
+  toriko:Object.freeze({EASY:5,NORMAL:6,HARD:10,EXPERT:16,MASTER:21}),
+  '4u_hitasura':Object.freeze({EASY:6,NORMAL:8,HARD:10,EXPERT:16,MASTER:25}),
+  kindan_no_resistance:Object.freeze({EASY:8,NORMAL:10,HARD:16,EXPERT:23,MASTER:29}),
+  crossing_field:Object.freeze({EASY:8,NORMAL:10,HARD:16,EXPERT:27,MASTER:34}),
+  nothing_without_you:Object.freeze({EASY:7,NORMAL:8,HARD:12,EXPERT:19,MASTER:25}),
+  mou_hitotsu_no_sekai_e:Object.freeze({EASY:8,NORMAL:10,HARD:14,EXPERT:22,MASTER:27}),
+  senjou_no_shippuu:Object.freeze({EASY:8,NORMAL:9,HARD:15,EXPERT:27,MASTER:32}),
+  makutsu_no_senritsu:Object.freeze({EASY:8,NORMAL:10,HARD:19,EXPERT:25,MASTER:28}),
+  the_city_beneath_the_comets:Object.freeze({EASY:10,NORMAL:12,HARD:23,EXPERT:32,MASTER:43}),
   freedom_dive:Object.freeze({EASY:16,NORMAL:24,HARD:28,EXPERT:39,MASTER:41}),
   only_my_railgun:Object.freeze({EASY:7,NORMAL:9,HARD:14,EXPERT:21,MASTER:23}),
-  big_bridge_no_shitou:Object.freeze({EASY:9,NORMAL:12,HARD:19,EXPERT:27,MASTER:34}),
-  rising_hope:Object.freeze({EASY:9,NORMAL:11,HARD:17,EXPERT:25,MASTER:32}),
-  haruka:Object.freeze({EASY:9,NORMAL:10,HARD:19,EXPERT:30,MASTER:37}),
-  stay_with_me_short:Object.freeze({EASY:7,NORMAL:10,HARD:16,EXPERT:20,MASTER:31}),
-  kiki_issen_short:Object.freeze({EASY:9,NORMAL:10,HARD:17,EXPERT:25,MASTER:27}),
-  crazy_party_night:Object.freeze({EASY:7,NORMAL:8,HARD:11,EXPERT:20,MASTER:29}),
-  crazy_party_night_full:Object.freeze({EASY:7,NORMAL:8,HARD:13,EXPERT:20,MASTER:28}),
-  emerald_rush:Object.freeze({EASY:6,NORMAL:8,HARD:13,EXPERT:20,MASTER:27}),
-  wrath_of_the_thorn_king:Object.freeze({EASY:5,NORMAL:7,HARD:9,EXPERT:16,MASTER:22}),
-  monster:Object.freeze({EASY:6,NORMAL:7,HARD:10,EXPERT:19,MASTER:25}),
-  monster_short:Object.freeze({EASY:6,NORMAL:7,HARD:9,EXPERT:16,MASTER:22}),
-  anima:Object.freeze({EASY:9,NORMAL:10,HARD:18,EXPERT:27,MASTER:40}),
-  journey:Object.freeze({EASY:7,NORMAL:10,HARD:15,EXPERT:30,MASTER:36}),
-  sheriruth:Object.freeze({EASY:9,NORMAL:14,HARD:22,EXPERT:33,MASTER:39}),
-  grievous_lady:Object.freeze({EASY:12,NORMAL:16,HARD:22,EXPERT:35,MASTER:43}),
-  against_my_own_shadow:Object.freeze({EASY:7,NORMAL:9,HARD:12,EXPERT:22,MASTER:29}),
-  rose:Object.freeze({EASY:5,NORMAL:7,HARD:10,EXPERT:20,MASTER:32}),
-  rose_short:Object.freeze({EASY:5,NORMAL:6,HARD:10,EXPERT:17,MASTER:28}),
-  sad_song:Object.freeze({EASY:8,NORMAL:9,HARD:15,EXPERT:24,MASTER:28}),
-  sad_song_short:Object.freeze({EASY:9,NORMAL:10,HARD:18,EXPERT:27,MASTER:29}),
-  toward_the_stars_short:Object.freeze({EASY:7,NORMAL:8,HARD:14,EXPERT:21,MASTER:37}),
-  black_shout:Object.freeze({EASY:9,NORMAL:13,HARD:17,EXPERT:27,MASTER:33}),
-  light_player:Object.freeze({EASY:8,NORMAL:9,HARD:14,EXPERT:22,MASTER:32}),
-  light_player_short:Object.freeze({EASY:8,NORMAL:10,HARD:14,EXPERT:21,MASTER:27}),
-  tsuki_ga_michiru_mae_ni:Object.freeze({EASY:9,NORMAL:11,HARD:16,EXPERT:25,MASTER:31}),
-  tsuki_ga_michiru_mae_ni_short:Object.freeze({EASY:10,NORMAL:12,HARD:17,EXPERT:24,MASTER:35}),
-  rebellion:Object.freeze({EASY:9,NORMAL:10,HARD:16,EXPERT:24,MASTER:45}),
-  rebellion_short:Object.freeze({EASY:8,NORMAL:11,HARD:17,EXPERT:26,MASTER:42}),
-  altar_world_tree:Object.freeze({EASY:7,NORMAL:9,HARD:13,EXPERT:21,MASTER:25}),
-  altar_world_tree_short:Object.freeze({EASY:8,NORMAL:10,HARD:15,EXPERT:24,MASTER:28}),
-  evans:Object.freeze({EASY:10,NORMAL:12,HARD:21,EXPERT:27,MASTER:43}),
-  humanoid:Object.freeze({EASY:12,NORMAL:19,HARD:25,EXPERT:31,MASTER:50}),
-  lamia:Object.freeze({EASY:13,NORMAL:19,HARD:25,EXPERT:34,MASTER:51}),
-  saudade:Object.freeze({EASY:6,NORMAL:7,HARD:12,EXPERT:18,MASTER:29}),
-  saudade_short:Object.freeze({EASY:7,NORMAL:8,HARD:10,EXPERT:19,MASTER:29}),
+  big_bridge_no_shitou:Object.freeze({EASY:10,NORMAL:12,HARD:19,EXPERT:27,MASTER:35}),
+  rising_hope:Object.freeze({EASY:9,NORMAL:11,HARD:17,EXPERT:26,MASTER:33}),
+  haruka:Object.freeze({EASY:9,NORMAL:11,HARD:19,EXPERT:31,MASTER:38}),
+  stay_with_me_short:Object.freeze({EASY:8,NORMAL:10,HARD:17,EXPERT:22,MASTER:34}),
+  kiki_issen_short:Object.freeze({EASY:9,NORMAL:10,HARD:18,EXPERT:27,MASTER:30}),
+  crazy_party_night:Object.freeze({EASY:7,NORMAL:8,HARD:11,EXPERT:22,MASTER:30}),
+  crazy_party_night_full:Object.freeze({EASY:7,NORMAL:8,HARD:14,EXPERT:21,MASTER:29}),
+  emerald_rush:Object.freeze({EASY:6,NORMAL:8,HARD:13,EXPERT:22,MASTER:30}),
+  wrath_of_the_thorn_king:Object.freeze({EASY:5,NORMAL:7,HARD:10,EXPERT:18,MASTER:24}),
+  monster:Object.freeze({EASY:6,NORMAL:7,HARD:10,EXPERT:20,MASTER:27}),
+  monster_short:Object.freeze({EASY:6,NORMAL:7,HARD:9,EXPERT:17,MASTER:23}),
+  anima:Object.freeze({EASY:9,NORMAL:11,HARD:18,EXPERT:27,MASTER:41}),
+  journey:Object.freeze({EASY:7,NORMAL:10,HARD:16,EXPERT:33,MASTER:39}),
+  sheriruth:Object.freeze({EASY:9,NORMAL:14,HARD:24,EXPERT:37,MASTER:42}),
+  grievous_lady:Object.freeze({EASY:12,NORMAL:16,HARD:24,EXPERT:39,MASTER:46}),
+  against_my_own_shadow:Object.freeze({EASY:7,NORMAL:9,HARD:13,EXPERT:24,MASTER:31}),
+  rose:Object.freeze({EASY:5,NORMAL:7,HARD:10,EXPERT:21,MASTER:33}),
+  rose_short:Object.freeze({EASY:5,NORMAL:6,HARD:11,EXPERT:18,MASTER:29}),
+  sad_song:Object.freeze({EASY:8,NORMAL:9,HARD:15,EXPERT:25,MASTER:30}),
+  sad_song_short:Object.freeze({EASY:9,NORMAL:10,HARD:18,EXPERT:28,MASTER:31}),
+  toward_the_stars_short:Object.freeze({EASY:7,NORMAL:8,HARD:16,EXPERT:25,MASTER:40}),
+  black_shout:Object.freeze({EASY:9,NORMAL:13,HARD:17,EXPERT:29,MASTER:35}),
+  light_player:Object.freeze({EASY:8,NORMAL:9,HARD:14,EXPERT:23,MASTER:33}),
+  light_player_short:Object.freeze({EASY:8,NORMAL:10,HARD:14,EXPERT:23,MASTER:29}),
+  tsuki_ga_michiru_mae_ni:Object.freeze({EASY:9,NORMAL:11,HARD:16,EXPERT:26,MASTER:33}),
+  tsuki_ga_michiru_mae_ni_short:Object.freeze({EASY:10,NORMAL:12,HARD:17,EXPERT:25,MASTER:36}),
+  rebellion:Object.freeze({EASY:9,NORMAL:11,HARD:17,EXPERT:27,MASTER:48}),
+  rebellion_short:Object.freeze({EASY:8,NORMAL:11,HARD:19,EXPERT:30,MASTER:45}),
+  altar_world_tree:Object.freeze({EASY:8,NORMAL:9,HARD:14,EXPERT:23,MASTER:28}),
+  altar_world_tree_short:Object.freeze({EASY:8,NORMAL:10,HARD:16,EXPERT:26,MASTER:31}),
+  evans:Object.freeze({EASY:10,NORMAL:12,HARD:21,EXPERT:29,MASTER:45}),
+  humanoid:Object.freeze({EASY:13,NORMAL:19,HARD:26,EXPERT:32,MASTER:51}),
+  lamia:Object.freeze({EASY:13,NORMAL:19,HARD:25,EXPERT:35,MASTER:52}),
+  saudade:Object.freeze({EASY:6,NORMAL:7,HARD:12,EXPERT:20,MASTER:30}),
+  saudade_short:Object.freeze({EASY:7,NORMAL:8,HARD:11,EXPERT:21,MASTER:30}),
   megalovania_sans:Object.freeze({EASY:12,NORMAL:15,HARD:21,EXPERT:29,MASTER:43}),
-  megalovania_smash:Object.freeze({EASY:7,NORMAL:8,HARD:14,EXPERT:21,MASTER:27}),
-  departure:Object.freeze({EASY:5,NORMAL:6,HARD:9,EXPERT:17,MASTER:22}),
-  departure_short:Object.freeze({EASY:6,NORMAL:7,HARD:11,EXPERT:16,MASTER:23}),
-  rpg:Object.freeze({EASY:8,NORMAL:9,HARD:13,EXPERT:22,MASTER:27}),
-  rpg_short:Object.freeze({EASY:7,NORMAL:10,HARD:14,EXPERT:21,MASTER:31}),
-  midnight_studio:Object.freeze({EASY:7,NORMAL:8,HARD:12,EXPERT:22,MASTER:27}),
-  midnight_studio_short:Object.freeze({EASY:7,NORMAL:8,HARD:10,EXPERT:21,MASTER:25}),
-  hopes_and_dreams:Object.freeze({EASY:8,NORMAL:9,HARD:14,EXPERT:22,MASTER:26}),
-  hopes_and_dreams_short:Object.freeze({EASY:7,NORMAL:9,HARD:13,EXPERT:22,MASTER:27}),
-  sparkling_pink_overture:Object.freeze({EASY:13,NORMAL:17,HARD:24,EXPERT:31,MASTER:39}),
-  seasons_of_a_little_plaza:Object.freeze({EASY:9,NORMAL:11,HARD:14,EXPERT:25,MASTER:29}),
-  eiyuu_no_akashi:Object.freeze({EASY:6,NORMAL:7,HARD:9,EXPERT:17,MASTER:20}),
-  eiyuu_no_akashi_milktea:Object.freeze({EASY:9,NORMAL:10,HARD:19,EXPERT:30,MASTER:34}),
-  gourmet_race_64:Object.freeze({EASY:10,NORMAL:14,HARD:18,EXPERT:27,MASTER:33}),
-  gourmet_race_dx:Object.freeze({EASY:7,NORMAL:9,HARD:14,EXPERT:22,MASTER:29}),
-  dr_wily_stage_1:Object.freeze({EASY:11,NORMAL:14,HARD:22,EXPERT:32,MASTER:43}),
-  dr_wily_stage_1_okkussenman:Object.freeze({EASY:10,NORMAL:14,HARD:21,EXPERT:34,MASTER:48}),
-  erfolg:Object.freeze({EASY:9,NORMAL:10,HARD:19,EXPERT:33,MASTER:40}),
-  erfolg_piano:Object.freeze({EASY:7,NORMAL:8,HARD:12,EXPERT:21,MASTER:25}),
-  amakakeru_tsubasa:Object.freeze({EASY:10,NORMAL:13,HARD:22,EXPERT:33,MASTER:48}),
-  beyond_the_same_sky:Object.freeze({EASY:7,NORMAL:9,HARD:14,EXPERT:25,MASTER:37}),
-  beyond_the_same_sky_short:Object.freeze({EASY:7,NORMAL:9,HARD:15,EXPERT:23,MASTER:34}),
-  zenbu_hissatsuwaza:Object.freeze({EASY:9,NORMAL:12,HARD:20,EXPERT:31,MASTER:42}),
-  desert_crown:Object.freeze({EASY:6,NORMAL:7,HARD:9,EXPERT:18,MASTER:30}),
-  brand_new_sky:Object.freeze({EASY:7,NORMAL:9,HARD:15,EXPERT:24,MASTER:35}),
-  walkure:Object.freeze({EASY:11,NORMAL:14,HARD:26,EXPERT:36,MASTER:50}),
-  walkure_short:Object.freeze({EASY:12,NORMAL:15,HARD:24,EXPERT:30,MASTER:50}),
-  battle_5:Object.freeze({EASY:8,NORMAL:9,HARD:14,EXPERT:24,MASTER:31}),
-  battle_5_short:Object.freeze({EASY:8,NORMAL:9,HARD:15,EXPERT:25,MASTER:30}),
-  kimimachi_loop:Object.freeze({EASY:6,NORMAL:7,HARD:14,EXPERT:21,MASTER:26}),
-  kiss_mystery:Object.freeze({EASY:6,NORMAL:7,HARD:10,EXPERT:19,MASTER:29}),
-  kiss_mystery_short:Object.freeze({EASY:6,NORMAL:8,HARD:10,EXPERT:19,MASTER:28}),
-  dear_santa:Object.freeze({EASY:10,NORMAL:12,HARD:21,EXPERT:30,MASTER:40}),
-  dear_santa_short:Object.freeze({EASY:10,NORMAL:12,HARD:24,EXPERT:30,MASTER:41}),
-  winter_fall:Object.freeze({EASY:8,NORMAL:10,HARD:15,EXPERT:28,MASTER:33}),
-  winter_fall_short:Object.freeze({EASY:7,NORMAL:9,HARD:13,EXPERT:26,MASTER:32}),
-  glass_crown:Object.freeze({EASY:8,NORMAL:11,HARD:16,EXPERT:32,MASTER:42}),
-  glass_crown_short:Object.freeze({EASY:9,NORMAL:11,HARD:15,EXPERT:29,MASTER:42}),
-  three_y_three_s:Object.freeze({EASY:12,NORMAL:16,HARD:23,EXPERT:35,MASTER:49}),
-  reason:Object.freeze({EASY:11,NORMAL:14,HARD:23,EXPERT:42,MASTER:53}),
-  reason_short:Object.freeze({EASY:11,NORMAL:14,HARD:20,EXPERT:41,MASTER:52}),
-  nnrt:Object.freeze({EASY:12,NORMAL:14,HARD:22,EXPERT:34,MASTER:52}),
-  thunderbolt:Object.freeze({EASY:10,NORMAL:12,HARD:18,EXPERT:28,MASTER:39}),
-  almagest:Object.freeze({EASY:11,NORMAL:15,HARD:22,EXPERT:38,MASTER:53}),
-  coconatsu:Object.freeze({EASY:8,NORMAL:10,HARD:13,EXPERT:24,MASTER:29}),
-  sweet_trap:Object.freeze({EASY:8,NORMAL:10,HARD:14,EXPERT:23,MASTER:30}),
-  sweet_trap_short:Object.freeze({EASY:8,NORMAL:10,HARD:15,EXPERT:22,MASTER:32}),
-  neji_wa_ippon:Object.freeze({EASY:7,NORMAL:9,HARD:15,EXPERT:21,MASTER:31}),
-  datte_sukidamon:Object.freeze({EASY:8,NORMAL:9,HARD:16,EXPERT:24,MASTER:31}),
-  matane_no_atode:Object.freeze({EASY:6,NORMAL:7,HARD:12,EXPERT:19,MASTER:26}),
-  make_room:Object.freeze({EASY:8,NORMAL:10,HARD:17,EXPERT:25,MASTER:31}),
-  atsu_cup_theme_debug_short:Object.freeze({HARD:9}),
+  megalovania_smash:Object.freeze({EASY:7,NORMAL:8,HARD:14,EXPERT:22,MASTER:28}),
+  departure:Object.freeze({EASY:6,NORMAL:7,HARD:9,EXPERT:18,MASTER:23}),
+  departure_short:Object.freeze({EASY:6,NORMAL:7,HARD:11,EXPERT:17,MASTER:25}),
+  rpg:Object.freeze({EASY:8,NORMAL:9,HARD:13,EXPERT:23,MASTER:28}),
+  rpg_short:Object.freeze({EASY:7,NORMAL:10,HARD:14,EXPERT:23,MASTER:34}),
+  midnight_studio:Object.freeze({EASY:7,NORMAL:8,HARD:13,EXPERT:24,MASTER:29}),
+  midnight_studio_short:Object.freeze({EASY:7,NORMAL:8,HARD:11,EXPERT:23,MASTER:27}),
+  hopes_and_dreams:Object.freeze({EASY:8,NORMAL:10,HARD:14,EXPERT:23,MASTER:27}),
+  hopes_and_dreams_short:Object.freeze({EASY:7,NORMAL:9,HARD:13,EXPERT:23,MASTER:28}),
+  sparkling_pink_overture:Object.freeze({EASY:13,NORMAL:17,HARD:25,EXPERT:32,MASTER:42}),
+  seasons_of_a_little_plaza:Object.freeze({EASY:9,NORMAL:11,HARD:14,EXPERT:26,MASTER:31}),
+  eiyuu_no_akashi:Object.freeze({EASY:6,NORMAL:7,HARD:10,EXPERT:18,MASTER:22}),
+  eiyuu_no_akashi_milktea:Object.freeze({EASY:9,NORMAL:11,HARD:19,EXPERT:31,MASTER:35}),
+  gourmet_race_64:Object.freeze({EASY:10,NORMAL:14,HARD:19,EXPERT:28,MASTER:34}),
+  gourmet_race_dx:Object.freeze({EASY:7,NORMAL:10,HARD:14,EXPERT:24,MASTER:31}),
+  dr_wily_stage_1:Object.freeze({EASY:11,NORMAL:14,HARD:23,EXPERT:35,MASTER:45}),
+  dr_wily_stage_1_okkussenman:Object.freeze({EASY:10,NORMAL:14,HARD:22,EXPERT:35,MASTER:50}),
+  erfolg:Object.freeze({EASY:9,NORMAL:10,HARD:19,EXPERT:36,MASTER:43}),
+  erfolg_piano:Object.freeze({EASY:7,NORMAL:8,HARD:13,EXPERT:23,MASTER:28}),
+  amakakeru_tsubasa:Object.freeze({EASY:11,NORMAL:13,HARD:23,EXPERT:34,MASTER:49}),
+  beyond_the_same_sky:Object.freeze({EASY:8,NORMAL:9,HARD:15,EXPERT:28,MASTER:39}),
+  beyond_the_same_sky_short:Object.freeze({EASY:8,NORMAL:10,HARD:16,EXPERT:26,MASTER:37}),
+  zenbu_hissatsuwaza:Object.freeze({EASY:9,NORMAL:12,HARD:21,EXPERT:31,MASTER:45}),
+  desert_crown:Object.freeze({EASY:6,NORMAL:7,HARD:10,EXPERT:21,MASTER:32}),
+  brand_new_sky:Object.freeze({EASY:8,NORMAL:9,HARD:16,EXPERT:26,MASTER:37}),
+  walkure:Object.freeze({EASY:11,NORMAL:14,HARD:26,EXPERT:37,MASTER:50}),
+  walkure_short:Object.freeze({EASY:12,NORMAL:15,HARD:25,EXPERT:32,MASTER:50}),
+  battle_5:Object.freeze({EASY:8,NORMAL:9,HARD:15,EXPERT:27,MASTER:35}),
+  battle_5_short:Object.freeze({EASY:8,NORMAL:9,HARD:16,EXPERT:27,MASTER:33}),
+  kimimachi_loop:Object.freeze({EASY:6,NORMAL:7,HARD:14,EXPERT:22,MASTER:28}),
+  kiss_mystery:Object.freeze({EASY:6,NORMAL:7,HARD:11,EXPERT:21,MASTER:31}),
+  kiss_mystery_short:Object.freeze({EASY:6,NORMAL:8,HARD:11,EXPERT:21,MASTER:30}),
+  dear_santa:Object.freeze({EASY:10,NORMAL:12,HARD:21,EXPERT:32,MASTER:41}),
+  dear_santa_short:Object.freeze({EASY:10,NORMAL:12,HARD:24,EXPERT:31,MASTER:42}),
+  winter_fall:Object.freeze({EASY:8,NORMAL:10,HARD:15,EXPERT:30,MASTER:35}),
+  winter_fall_short:Object.freeze({EASY:7,NORMAL:9,HARD:14,EXPERT:28,MASTER:34}),
+  glass_crown:Object.freeze({EASY:8,NORMAL:11,HARD:17,EXPERT:35,MASTER:45}),
+  glass_crown_short:Object.freeze({EASY:9,NORMAL:11,HARD:16,EXPERT:31,MASTER:43}),
+  three_y_three_s:Object.freeze({EASY:12,NORMAL:16,HARD:23,EXPERT:36,MASTER:50}),
+  reason:Object.freeze({EASY:11,NORMAL:14,HARD:24,EXPERT:44,MASTER:55}),
+  reason_short:Object.freeze({EASY:11,NORMAL:14,HARD:20,EXPERT:43,MASTER:53}),
+  nnrt:Object.freeze({EASY:12,NORMAL:14,HARD:22,EXPERT:36,MASTER:53}),
+  thunderbolt:Object.freeze({EASY:10,NORMAL:12,HARD:18,EXPERT:29,MASTER:40}),
+  almagest:Object.freeze({EASY:11,NORMAL:15,HARD:22,EXPERT:39,MASTER:53}),
+  coconatsu:Object.freeze({EASY:10,NORMAL:11,HARD:15,EXPERT:26,MASTER:30}),
+  sweet_trap:Object.freeze({EASY:8,NORMAL:10,HARD:14,EXPERT:26,MASTER:33}),
+  sweet_trap_short:Object.freeze({EASY:8,NORMAL:10,HARD:15,EXPERT:24,MASTER:34}),
+  neji_wa_ippon:Object.freeze({EASY:7,NORMAL:9,HARD:16,EXPERT:24,MASTER:34}),
+  datte_sukidamon:Object.freeze({EASY:8,NORMAL:9,HARD:16,EXPERT:26,MASTER:33}),
+  matane_no_atode:Object.freeze({EASY:6,NORMAL:7,HARD:13,EXPERT:21,MASTER:28}),
+  make_room:Object.freeze({EASY:8,NORMAL:10,HARD:18,EXPERT:27,MASTER:33}),
+  atsu_cup_theme_debug_short:Object.freeze({HARD:10}),
 // </rhythm-chart-levels>
 });
 // 切り替え後(イベント終了後)の譜面のレベル。ここに書いた曲・難易度だけ、上の表より優先される。
@@ -89998,11 +89998,144 @@ const RHYTHM_CHART_LEVELS = Object.freeze({
 //   __MH_RHYTHM_CHART_SWITCH=after node tools/mode/rhythm-chart-level.js
 const RHYTHM_CHART_LEVELS_AFTER_SWITCH=Object.freeze({
 // <rhythm-chart-levels-after-switch>
-  monster_hero:Object.freeze({EASY:8,NORMAL:9,HARD:15,EXPERT:22,MASTER:27}),
-  kaze_ga_soyogu:Object.freeze({EASY:4,NORMAL:5,HARD:7,EXPERT:11,MASTER:18}),
-  close_to_your_heart:Object.freeze({EASY:6,NORMAL:8,HARD:11,EXPERT:21,MASTER:23}),
+  monster_hero:Object.freeze({EASY:9,NORMAL:10,HARD:15,EXPERT:23,MASTER:28}),
+  kaze_ga_soyogu:Object.freeze({EASY:4,NORMAL:5,HARD:7,EXPERT:12,MASTER:18}),
+  close_to_your_heart:Object.freeze({EASY:7,NORMAL:8,HARD:11,EXPERT:21,MASTER:23}),
 // </rhythm-chart-levels-after-switch>
 });
+// 判定・相棒に使う Lv. の控え(2026-12-10 社長の決定 r1210-090)。
+// 表示の Lv. は刻み(帯の途中のコンボ)とスライドの動きも数える測り方に付け直した(上の表)。ただ Lv. は
+//   ・スライドの途中の確かめの細かさ(rhythmSlideCheckpointIntervalMs) … 遊び心地とスコアが変わる
+//   ・相棒・助手とのセッションの上手さ(rhythmBuddyAccuracy) … 相棒の点とランキングが変わる
+// にも使っているので、そこは付け直す前の Lv. のまま(社長「遊び心地・スコア・相棒は変えない」)。この表に無い曲(これから足す曲)は表示の Lv. を使う。
+// ★書き換えない(書き換えると、遊んだときのスライドの判定と相棒の点が変わる)
+const RHYTHM_CHART_JUDGE_LEVELS=Object.freeze({
+  atsu_cup_theme_test:Object.freeze({EASY:10,NORMAL:6,HARD:6}),
+  width_test:Object.freeze({EASY:9,NORMAL:7,HARD:4,EXPERT:7,MASTER:2}),
+  wide_width_test:Object.freeze({EASY:10,HARD:2,EXPERT:7}),
+  end_flick_test:Object.freeze({EASY:4,NORMAL:6,HARD:3}),
+  monster_note_test:Object.freeze({EASY:4}),
+  monster_hero_theme_candidate:Object.freeze({EASY:5,NORMAL:7,HARD:10}),
+  monster_hero_theme_candidate_v2:Object.freeze({EASY:7,NORMAL:9,HARD:14,EXPERT:21,MASTER:24}),
+  monster_hero_theme_candidate_v3:Object.freeze({EASY:8,NORMAL:10,HARD:17,EXPERT:22,MASTER:29}),
+  six_eternel_remix_beat:Object.freeze({EASY:7,NORMAL:8,HARD:13,EXPERT:20,MASTER:23}),
+  mf_ichika_mix:Object.freeze({EASY:7,NORMAL:9,HARD:13,EXPERT:20,MASTER:25,HELL:35}),
+  monster_hero:Object.freeze({EASY:8,NORMAL:9,HARD:15,EXPERT:22,MASTER:27,HELL:51}),
+  monster_hero_another:Object.freeze({EASY:8,NORMAL:9,HARD:14,EXPERT:19,MASTER:24,HELL:41}),
+  six_eternel_beat:Object.freeze({EASY:10,NORMAL:14,HARD:22,EXPERT:32,MASTER:39,HELL:63}),
+  six_eternel_remix:Object.freeze({EASY:7,NORMAL:8,HARD:13,EXPERT:20,MASTER:23,HELL:44}),
+  stay_with_me:Object.freeze({EASY:6,NORMAL:7,HARD:12,EXPERT:17,MASTER:19,HELL:48}),
+  kiki_issen:Object.freeze({EASY:8,NORMAL:10,HARD:16,EXPERT:24,MASTER:30,HELL:48}),
+  kaze_ga_soyogu:Object.freeze({EASY:4,NORMAL:5,HARD:7,EXPERT:11,MASTER:18,HELL:21}),
+  close_to_your_heart:Object.freeze({EASY:6,NORMAL:8,HARD:11,EXPERT:21,MASTER:23,HELL:38}),
+  eiki_boss_remix:Object.freeze({EASY:7,NORMAL:8,HARD:16,EXPERT:24,MASTER:30,HELL:48}),
+  pandora_boss_remix:Object.freeze({EASY:6,NORMAL:8,HARD:11,EXPERT:19,MASTER:26,HELL:37}),
+  dullahan:Object.freeze({EASY:7,NORMAL:9,HARD:13,EXPERT:17,MASTER:25,HELL:59}),
+  dullahan_clockwork:Object.freeze({EASY:7,NORMAL:8,HARD:11,EXPERT:17,MASTER:25,HELL:40}),
+  toriko:Object.freeze({EASY:5,NORMAL:6,HARD:8,EXPERT:15,MASTER:20,HELL:32}),
+  '4u_hitasura':Object.freeze({EASY:6,NORMAL:8,HARD:10,EXPERT:15,MASTER:24,HELL:33}),
+  kindan_no_resistance:Object.freeze({EASY:8,NORMAL:10,HARD:16,EXPERT:22,MASTER:28,HELL:56}),
+  crossing_field:Object.freeze({EASY:8,NORMAL:10,HARD:16,EXPERT:24,MASTER:32,HELL:55}),
+  nothing_without_you:Object.freeze({EASY:7,NORMAL:8,HARD:12,EXPERT:18,MASTER:24,HELL:44}),
+  mou_hitotsu_no_sekai_e:Object.freeze({EASY:8,NORMAL:10,HARD:14,EXPERT:21,MASTER:26,HELL:43}),
+  senjou_no_shippuu:Object.freeze({EASY:8,NORMAL:9,HARD:14,EXPERT:25,MASTER:29,HELL:46}),
+  makutsu_no_senritsu:Object.freeze({EASY:8,NORMAL:10,HARD:19,EXPERT:23,MASTER:27,HELL:39}),
+  the_city_beneath_the_comets:Object.freeze({EASY:9,NORMAL:12,HARD:22,EXPERT:30,MASTER:41,HELL:61}),
+  freedom_dive:Object.freeze({EASY:16,NORMAL:24,HARD:28,EXPERT:39,MASTER:41,HELL:73}),
+  only_my_railgun:Object.freeze({EASY:7,NORMAL:9,HARD:14,EXPERT:21,MASTER:23,HELL:39}),
+  big_bridge_no_shitou:Object.freeze({EASY:9,NORMAL:12,HARD:19,EXPERT:27,MASTER:34,HELL:64}),
+  rising_hope:Object.freeze({EASY:9,NORMAL:11,HARD:17,EXPERT:25,MASTER:32,HELL:58}),
+  haruka:Object.freeze({EASY:9,NORMAL:10,HARD:19,EXPERT:30,MASTER:37,HELL:62}),
+  stay_with_me_short:Object.freeze({EASY:7,NORMAL:10,HARD:16,EXPERT:20,MASTER:31,HELL:44}),
+  kiki_issen_short:Object.freeze({EASY:9,NORMAL:10,HARD:17,EXPERT:25,MASTER:27,HELL:44}),
+  crazy_party_night:Object.freeze({EASY:7,NORMAL:8,HARD:11,EXPERT:20,MASTER:29,HELL:43}),
+  crazy_party_night_full:Object.freeze({EASY:7,NORMAL:8,HARD:13,EXPERT:20,MASTER:28,HELL:41}),
+  emerald_rush:Object.freeze({EASY:6,NORMAL:8,HARD:13,EXPERT:20,MASTER:27,HELL:41}),
+  wrath_of_the_thorn_king:Object.freeze({EASY:5,NORMAL:7,HARD:9,EXPERT:16,MASTER:22,HELL:35}),
+  monster:Object.freeze({EASY:6,NORMAL:7,HARD:10,EXPERT:19,MASTER:25,HELL:34}),
+  monster_short:Object.freeze({EASY:6,NORMAL:7,HARD:9,EXPERT:16,MASTER:22,HELL:35}),
+  anima:Object.freeze({EASY:9,NORMAL:10,HARD:18,EXPERT:27,MASTER:40,HELL:58}),
+  journey:Object.freeze({EASY:7,NORMAL:10,HARD:15,EXPERT:30,MASTER:36,HELL:51}),
+  sheriruth:Object.freeze({EASY:9,NORMAL:14,HARD:22,EXPERT:33,MASTER:39,HELL:50}),
+  grievous_lady:Object.freeze({EASY:12,NORMAL:16,HARD:22,EXPERT:35,MASTER:43,HELL:64}),
+  against_my_own_shadow:Object.freeze({EASY:7,NORMAL:9,HARD:12,EXPERT:22,MASTER:29,HELL:49}),
+  rose:Object.freeze({EASY:5,NORMAL:7,HARD:10,EXPERT:20,MASTER:32,HELL:51}),
+  rose_short:Object.freeze({EASY:5,NORMAL:6,HARD:10,EXPERT:17,MASTER:28,HELL:49}),
+  sad_song:Object.freeze({EASY:8,NORMAL:9,HARD:15,EXPERT:24,MASTER:28,HELL:43}),
+  sad_song_short:Object.freeze({EASY:9,NORMAL:10,HARD:18,EXPERT:27,MASTER:29,HELL:43}),
+  toward_the_stars_short:Object.freeze({EASY:7,NORMAL:8,HARD:14,EXPERT:21,MASTER:37,HELL:50}),
+  black_shout:Object.freeze({EASY:9,NORMAL:13,HARD:17,EXPERT:27,MASTER:33,HELL:61}),
+  light_player:Object.freeze({EASY:8,NORMAL:9,HARD:14,EXPERT:22,MASTER:32,HELL:54}),
+  light_player_short:Object.freeze({EASY:8,NORMAL:10,HARD:14,EXPERT:21,MASTER:27,HELL:52}),
+  tsuki_ga_michiru_mae_ni:Object.freeze({EASY:9,NORMAL:11,HARD:16,EXPERT:25,MASTER:31,HELL:65}),
+  tsuki_ga_michiru_mae_ni_short:Object.freeze({EASY:10,NORMAL:12,HARD:17,EXPERT:24,MASTER:35,HELL:65}),
+  rebellion:Object.freeze({EASY:9,NORMAL:10,HARD:16,EXPERT:24,MASTER:45,HELL:48}),
+  rebellion_short:Object.freeze({EASY:8,NORMAL:11,HARD:17,EXPERT:26,MASTER:42,HELL:49}),
+  altar_world_tree:Object.freeze({EASY:7,NORMAL:9,HARD:13,EXPERT:21,MASTER:25,HELL:46}),
+  altar_world_tree_short:Object.freeze({EASY:8,NORMAL:10,HARD:15,EXPERT:24,MASTER:28,HELL:53}),
+  evans:Object.freeze({EASY:10,NORMAL:12,HARD:21,EXPERT:27,MASTER:43,HELL:51}),
+  humanoid:Object.freeze({EASY:12,NORMAL:19,HARD:25,EXPERT:31,MASTER:50,HELL:77}),
+  lamia:Object.freeze({EASY:13,NORMAL:19,HARD:25,EXPERT:34,MASTER:51,HELL:78}),
+  saudade:Object.freeze({EASY:6,NORMAL:7,HARD:12,EXPERT:18,MASTER:29,HELL:37}),
+  saudade_short:Object.freeze({EASY:7,NORMAL:8,HARD:10,EXPERT:19,MASTER:29,HELL:37}),
+  megalovania_sans:Object.freeze({EASY:12,NORMAL:15,HARD:21,EXPERT:29,MASTER:43,HELL:77}),
+  megalovania_smash:Object.freeze({EASY:7,NORMAL:8,HARD:14,EXPERT:21,MASTER:27,HELL:42}),
+  departure:Object.freeze({EASY:5,NORMAL:6,HARD:9,EXPERT:17,MASTER:22,HELL:32}),
+  departure_short:Object.freeze({EASY:6,NORMAL:7,HARD:11,EXPERT:16,MASTER:23,HELL:29}),
+  rpg:Object.freeze({EASY:8,NORMAL:9,HARD:13,EXPERT:22,MASTER:27,HELL:47}),
+  rpg_short:Object.freeze({EASY:7,NORMAL:10,HARD:14,EXPERT:21,MASTER:31,HELL:46}),
+  midnight_studio:Object.freeze({EASY:7,NORMAL:8,HARD:12,EXPERT:22,MASTER:27,HELL:45}),
+  midnight_studio_short:Object.freeze({EASY:7,NORMAL:8,HARD:10,EXPERT:21,MASTER:25,HELL:35}),
+  hopes_and_dreams:Object.freeze({EASY:8,NORMAL:9,HARD:14,EXPERT:22,MASTER:26,HELL:42}),
+  hopes_and_dreams_short:Object.freeze({EASY:7,NORMAL:9,HARD:13,EXPERT:22,MASTER:27,HELL:42}),
+  sparkling_pink_overture:Object.freeze({EASY:13,NORMAL:17,HARD:24,EXPERT:31,MASTER:39,HELL:52}),
+  seasons_of_a_little_plaza:Object.freeze({EASY:9,NORMAL:11,HARD:14,EXPERT:25,MASTER:29,HELL:44}),
+  eiyuu_no_akashi:Object.freeze({EASY:6,NORMAL:7,HARD:9,EXPERT:17,MASTER:20,HELL:30}),
+  eiyuu_no_akashi_milktea:Object.freeze({EASY:9,NORMAL:10,HARD:19,EXPERT:30,MASTER:34,HELL:52}),
+  gourmet_race_64:Object.freeze({EASY:10,NORMAL:14,HARD:18,EXPERT:27,MASTER:33,HELL:69}),
+  gourmet_race_dx:Object.freeze({EASY:7,NORMAL:9,HARD:14,EXPERT:22,MASTER:29,HELL:38}),
+  dr_wily_stage_1:Object.freeze({EASY:11,NORMAL:14,HARD:22,EXPERT:32,MASTER:43,HELL:78}),
+  dr_wily_stage_1_okkussenman:Object.freeze({EASY:10,NORMAL:14,HARD:21,EXPERT:34,MASTER:48,HELL:67}),
+  erfolg:Object.freeze({EASY:9,NORMAL:10,HARD:19,EXPERT:33,MASTER:40,HELL:58}),
+  erfolg_piano:Object.freeze({EASY:7,NORMAL:8,HARD:12,EXPERT:21,MASTER:25,HELL:36}),
+  amakakeru_tsubasa:Object.freeze({EASY:10,NORMAL:13,HARD:22,EXPERT:33,MASTER:48,HELL:67}),
+  beyond_the_same_sky:Object.freeze({EASY:7,NORMAL:9,HARD:14,EXPERT:25,MASTER:37,HELL:56}),
+  beyond_the_same_sky_short:Object.freeze({EASY:7,NORMAL:9,HARD:15,EXPERT:23,MASTER:34,HELL:63}),
+  zenbu_hissatsuwaza:Object.freeze({EASY:9,NORMAL:12,HARD:20,EXPERT:31,MASTER:42,HELL:76}),
+  desert_crown:Object.freeze({EASY:6,NORMAL:7,HARD:9,EXPERT:18,MASTER:30,HELL:36}),
+  brand_new_sky:Object.freeze({EASY:7,NORMAL:9,HARD:15,EXPERT:24,MASTER:35,HELL:44}),
+  walkure:Object.freeze({EASY:11,NORMAL:14,HARD:26,EXPERT:36,MASTER:50,HELL:61}),
+  walkure_short:Object.freeze({EASY:12,NORMAL:15,HARD:24,EXPERT:30,MASTER:50,HELL:49}),
+  battle_5:Object.freeze({EASY:8,NORMAL:9,HARD:14,EXPERT:24,MASTER:31,HELL:49}),
+  battle_5_short:Object.freeze({EASY:8,NORMAL:9,HARD:15,EXPERT:25,MASTER:30,HELL:48}),
+  kimimachi_loop:Object.freeze({EASY:6,NORMAL:7,HARD:14,EXPERT:21,MASTER:26,HELL:37}),
+  kiss_mystery:Object.freeze({EASY:6,NORMAL:7,HARD:10,EXPERT:19,MASTER:29,HELL:43}),
+  kiss_mystery_short:Object.freeze({EASY:6,NORMAL:8,HARD:10,EXPERT:19,MASTER:28,HELL:43}),
+  dear_santa:Object.freeze({EASY:10,NORMAL:12,HARD:21,EXPERT:30,MASTER:40,HELL:62}),
+  dear_santa_short:Object.freeze({EASY:10,NORMAL:12,HARD:24,EXPERT:30,MASTER:41,HELL:57}),
+  winter_fall:Object.freeze({EASY:8,NORMAL:10,HARD:15,EXPERT:28,MASTER:33,HELL:45}),
+  winter_fall_short:Object.freeze({EASY:7,NORMAL:9,HARD:13,EXPERT:26,MASTER:32,HELL:41}),
+  glass_crown:Object.freeze({EASY:8,NORMAL:11,HARD:16,EXPERT:32,MASTER:42,HELL:67}),
+  glass_crown_short:Object.freeze({EASY:9,NORMAL:11,HARD:15,EXPERT:29,MASTER:42,HELL:60}),
+  three_y_three_s:Object.freeze({EASY:12,NORMAL:16,HARD:23,EXPERT:35,MASTER:49,HELL:77}),
+  reason:Object.freeze({EASY:11,NORMAL:14,HARD:23,EXPERT:42,MASTER:53,HELL:76}),
+  reason_short:Object.freeze({EASY:11,NORMAL:14,HARD:20,EXPERT:41,MASTER:52,HELL:74}),
+  nnrt:Object.freeze({EASY:12,NORMAL:14,HARD:22,EXPERT:34,MASTER:52,HELL:78}),
+  thunderbolt:Object.freeze({EASY:10,NORMAL:12,HARD:18,EXPERT:28,MASTER:39,HELL:62}),
+  almagest:Object.freeze({EASY:11,NORMAL:15,HARD:22,EXPERT:38,MASTER:53,HELL:73}),
+  coconatsu:Object.freeze({EASY:8,NORMAL:10,HARD:13,EXPERT:24,MASTER:29,HELL:40}),
+  sweet_trap:Object.freeze({EASY:8,NORMAL:10,HARD:14,EXPERT:23,MASTER:30,HELL:39}),
+  sweet_trap_short:Object.freeze({EASY:8,NORMAL:10,HARD:15,EXPERT:22,MASTER:32,HELL:39}),
+  neji_wa_ippon:Object.freeze({EASY:7,NORMAL:9,HARD:15,EXPERT:21,MASTER:31,HELL:42}),
+  datte_sukidamon:Object.freeze({EASY:8,NORMAL:9,HARD:16,EXPERT:24,MASTER:31,HELL:42}),
+  matane_no_atode:Object.freeze({EASY:6,NORMAL:7,HARD:12,EXPERT:19,MASTER:26,HELL:35}),
+  make_room:Object.freeze({EASY:8,NORMAL:10,HARD:17,EXPERT:25,MASTER:31,HELL:44}),
+  atsu_cup_theme_debug_short:Object.freeze({HARD:9}),
+});
+const rhythmChartJudgeLevel=(songId,difficultyId,chart)=>{
+  const row=RHYTHM_CHART_JUDGE_LEVELS[songId],v=row?row[String(difficultyId||'').toUpperCase()]:undefined;
+  return Number.isFinite(v)?v:(Number(chart&&chart.level)||0);
+};
 // ===== リザルトの左に大きく出すマスモン(2026-09-26) =====
 // 最初は「その曲で能力がいちばん多く出た子」にしたが、モンスターノーツは1体につき1曲1回しか出ないので
 // 取れた子はみな同点になり、ほぼいつも編成の1体目が出ていた(ユーザー指摘「基本的にモンスターノーツって1回ずつしか出ないよ」)。
@@ -91923,7 +92056,7 @@ const mfIchikaMixHellNotes=mhLazyNotes((t,h,f,s,T,F,S)=>[
   f(143294,9,3),
 // </atsu-cup-theme-v3-hell-notes>
 ],mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
-const mfIchikaMixHellChart=mhChart(35,mfIchikaMixHellNotes,ATSU_CUP_THEME_V3_DURATION_MS,6);
+const mfIchikaMixHellChart=mhChart(39,mfIchikaMixHellNotes,ATSU_CUP_THEME_V3_DURATION_MS,6);
 const monsterHeroHellNotes=mhLazyNotes((t,h,f,s,T,F,S)=>[
 // <monster-hero-v4-hell-notes>
   t(2198,2,2,0),t(2718,3,3,0),t(2805,1,3,0),f(2891,4,2),
@@ -92092,7 +92225,7 @@ const monsterHeroHellNotes=mhLazyNotes((t,h,f,s,T,F,S)=>[
   T(151547,9,3,1),
 // </monster-hero-v4-hell-notes>
 ],mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
-const monsterHeroHellChart=mhChart(51,monsterHeroHellNotes,MONSTER_HERO_EASY_DURATION_MS,6);
+const monsterHeroHellChart=mhChart(53,monsterHeroHellNotes,MONSTER_HERO_EASY_DURATION_MS,6);
 const monsterHeroAnotherHellNotes=mhLazyNotes((t,h,f,s,T,F,S)=>[
 // <monster-hero-theme-alt-v3-hell-notes>
   t(2320,4,2,0),t(2496,5,4,0),t(2759,3,3,0),f(2846,6,2),
@@ -92245,7 +92378,7 @@ const monsterHeroAnotherHellNotes=mhLazyNotes((t,h,f,s,T,F,S)=>[
   t(153463,8,2,0),
 // </monster-hero-theme-alt-v3-hell-notes>
 ],mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
-const monsterHeroAnotherHellChart=mhChart(41,monsterHeroAnotherHellNotes,MONSTER_HERO_ANOTHER_DURATION_MS,6);
+const monsterHeroAnotherHellChart=mhChart(44,monsterHeroAnotherHellNotes,MONSTER_HERO_ANOTHER_DURATION_MS,6);
 const sixEternelBeatHellNotes=mhLazyNotes((t,h,f,s,T,F,S)=>[
 // <six-eternel-beat-v3-hell-notes>
   t(1921,2,2,0),t(2247,6,1,0),t(2356,6,1,0),t(2410,2,2,0),
@@ -92453,7 +92586,7 @@ const sixEternelBeatHellNotes=mhLazyNotes((t,h,f,s,T,F,S)=>[
   t(156655,9,3,0),
 // </six-eternel-beat-v3-hell-notes>
 ],mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
-const sixEternelBeatHellChart=mhChart(63,sixEternelBeatHellNotes,SIX_ETERNEL_BEAT_DURATION_MS,6);
+const sixEternelBeatHellChart=mhChart(65,sixEternelBeatHellNotes,SIX_ETERNEL_BEAT_DURATION_MS,6);
 const sixEternelRemixHellNotes=mhLazyNotes((t,h,f,s,T,F,S)=>[
 // <six-eternel-remix-beat-v3-hell-notes>
   t(2027,4,2,0),f(2304,6,2),S(2950,3780,[[2950,2,2,1,0],[3134,2,2,1,0],[3205,3.158,2,1,0],[3226,3.5,3,1,0],[3297,3.5,2,0.75,0],[3319,3.5,3,0.75,0],[3389,2.739,2,0.5,0],[3411,2.5,3,0.5,0],[3482,1.728,2,0.25,0],[3503,1.5,3,0.25,0],[3574,1.5,2,0,0],[3595,1.5,2,0,0],[3666,1.114,2,0,0],[3687,1,2,0,0],[3758,1.382,2,0,0],[3780,1.5,2,0,0]],0,'L'),t(3872,5,3,0),
@@ -92591,7 +92724,7 @@ const sixEternelRemixHellNotes=mhLazyNotes((t,h,f,s,T,F,S)=>[
   t(149239,9,3,0),
 // </six-eternel-remix-beat-v3-hell-notes>
 ],mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
-const sixEternelRemixHellChart=mhChart(44,sixEternelRemixHellNotes,SIX_ETERNEL_REMIX_BEAT_DURATION_MS,6);
+const sixEternelRemixHellChart=mhChart(48,sixEternelRemixHellNotes,SIX_ETERNEL_REMIX_BEAT_DURATION_MS,6);
 const stayWithMeHellNotes=mhLazyNotes((t,h,f,s,T,F,S)=>[
 // <pandora-boss-v3-hell-notes>
   t(1852,1,3,0),t(2381,3,3,0),t(2558,5,3,0),T(3087,8,2,1),
@@ -92805,7 +92938,7 @@ const stayWithMeHellNotes=mhLazyNotes((t,h,f,s,T,F,S)=>[
   f(270985,3,3),T(271515,3,3,1),T(271691,3,3,1),
 // </pandora-boss-v3-hell-notes>
 ],mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
-const stayWithMeHellChart=mhChart(48,stayWithMeHellNotes,PANDORA_BOSS_DURATION_MS,6);
+const stayWithMeHellChart=mhChart(52,stayWithMeHellNotes,PANDORA_BOSS_DURATION_MS,6);
 const kikiIssenHellNotes=mhLazyNotes((t,h,f,s,T,F,S)=>[
 // <eiki-boss-v3-hell-notes>
   t(1930,4,2,0),t(1930,0,2,0),T(2124,7,2,1),t(2124,3,2,0),
@@ -93056,7 +93189,7 @@ const kikiIssenHellNotes=mhLazyNotes((t,h,f,s,T,F,S)=>[
   t(260299,0,3,0),t(260396,3,3,0),t(260590,0,3,0),
 // </eiki-boss-v3-hell-notes>
 ],mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
-const kikiIssenHellChart=mhChart(48,kikiIssenHellNotes,EIKI_BOSS_DURATION_MS,6);
+const kikiIssenHellChart=mhChart(50,kikiIssenHellNotes,EIKI_BOSS_DURATION_MS,6);
 const closeToYourHeartHellNotes=mhLazyNotes((t,h,f,s,T,F,S)=>[
 // <close-to-your-heart-v4-hell-notes>
   h(2879,2,2,3687),t(3802,1,4,0),h(4264,4,2,5880),f(4725,0,3),
@@ -93168,7 +93301,7 @@ const closeToYourHeartHellNotes=mhLazyNotes((t,h,f,s,T,F,S)=>[
   f(118870,2,2),
 // </close-to-your-heart-v4-hell-notes>
 ],mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
-const closeToYourHeartHellChart=mhChart(38,closeToYourHeartHellNotes,CLOSE_TO_YOUR_HEART_DURATION_MS,6);
+const closeToYourHeartHellChart=mhChart(39,closeToYourHeartHellNotes,CLOSE_TO_YOUR_HEART_DURATION_MS,6);
 const eikiBossRemixHellNotes=mhLazyNotes((t,h,f,s,T,F,S)=>[
 // <eiki-boss-remix-v3-hell-notes>
   t(2549,5,2,0),t(2549,1,2,0),t(2938,9,2,0),t(2938,5,2,0),
@@ -93378,7 +93511,7 @@ const eikiBossRemixHellNotes=mhLazyNotes((t,h,f,s,T,F,S)=>[
   h(214856,6,6,216412),
 // </eiki-boss-remix-v3-hell-notes>
 ],mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
-const eikiBossRemixHellChart=mhChart(48,eikiBossRemixHellNotes,EIKI_BOSS_REMIX_DURATION_MS,6);
+const eikiBossRemixHellChart=mhChart(51,eikiBossRemixHellNotes,EIKI_BOSS_REMIX_DURATION_MS,6);
 const pandoraBossRemixHellNotes=mhLazyNotes((t,h,f,s,T,F,S)=>[
 // <pandora-boss-remix-v3-hell-notes>
   t(2308,2,2,0),T(2772,4,2,1),T(2864,1,3,1),t(3792,3,3,0),
@@ -93542,7 +93675,7 @@ const pandoraBossRemixHellNotes=mhLazyNotes((t,h,f,s,T,F,S)=>[
   T(194866,9,3,1),t(195979,7,3,0),t(196257,10,2,0),f(196350,7,3),
 // </pandora-boss-remix-v3-hell-notes>
 ],mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
-const pandoraBossRemixHellChart=mhChart(37,pandoraBossRemixHellNotes,PANDORA_BOSS_REMIX_DURATION_MS,6);
+const pandoraBossRemixHellChart=mhChart(39,pandoraBossRemixHellNotes,PANDORA_BOSS_REMIX_DURATION_MS,6);
 const dullahanHellNotes=mhLazyNotes((t,h,f,s,T,F,S)=>[
 // <dullahan-v3-hell-notes>
   t(1803,3,4,0),h(2203,5,4,2703),h(3003,7,4,3503),h(3803,0,2,4803),
@@ -93684,7 +93817,7 @@ const dullahanHellNotes=mhLazyNotes((t,h,f,s,T,F,S)=>[
   t(127103,0,2,0),t(127203,0,4,0),t(127303,4,2,0),
 // </dullahan-v3-hell-notes>
 ],mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
-const dullahanHellChart=mhChart(59,dullahanHellNotes,DULLAHAN_DURATION_MS,6);
+const dullahanHellChart=mhChart(60,dullahanHellNotes,DULLAHAN_DURATION_MS,6);
 const dullahanClockworkHellNotes=mhLazyNotes((t,h,f,s,T,F,S)=>[
 // <dullahan-clockwork-v3-hell-notes>
   t(1876,1,4,0),f(2073,3,4),t(2666,4,2,0),t(2666,0,2,0),
@@ -93795,7 +93928,7 @@ const dullahanClockworkHellNotes=mhLazyNotes((t,h,f,s,T,F,S)=>[
   t(120296,10,2,0),
 // </dullahan-clockwork-v3-hell-notes>
 ],mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
-const dullahanClockworkHellChart=mhChart(40,dullahanClockworkHellNotes,DULLAHAN_CLOCKWORK_DURATION_MS,6);
+const dullahanClockworkHellChart=mhChart(41,dullahanClockworkHellNotes,DULLAHAN_CLOCKWORK_DURATION_MS,6);
 const torikoHellNotes=mhLazyNotes((t,h,f,s,T,F,S)=>[
 // <toriko-v3-hell-notes>
   f(2477,7,4),S(3144,4255,[[3144,0,2,0,0],[3255,0.833,2,0,0],[3366,1.667,2,0,0],[3477,2.5,2,0,0],[3588,3.167,2,0.25,0],[3699,3.833,2,0.5,0],[3810,4.5,2,0.75,0],[3921,4.666,2,1,0],[4032,4.832,2,1,0],[4144,5,2,1,0],[4255,5,2,1,0]],0,'R'),t(3588,1,4,0),S(4477,5588,[[4477,1.5,2,0,0],[5588,1.5,2,0,0]],0,'L'),
@@ -93847,7 +93980,7 @@ const torikoHellNotes=mhLazyNotes((t,h,f,s,T,F,S)=>[
   t(76481,5,4,0),T(77370,7,3,1),T(77815,10,1,1),
 // </toriko-v3-hell-notes>
 ],mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
-const torikoHellChart=mhChart(32,torikoHellNotes,TORIKO_DURATION_MS,6);
+const torikoHellChart=mhChart(34,torikoHellNotes,TORIKO_DURATION_MS,6);
 const song4uHitasuraHellNotes=mhLazyNotes((t,h,f,s,T,F,S)=>[
 // <4u-hitasura-v3-hell-notes>
   T(2064,2,2,1),t(3926,4,1,0),t(4650,2,2,0),S(5167,6305,[[5167,2.5,2,0,0],[5271,2.835,2,0,0],[5374,3.168,2,0,0],[5477,3.5,2,0,0],[5581,3.834,2,0.25,0],[5684,4.166,2,0.5,0],[5788,4.5,2,0.75,0],[5891,3.503,2,1,0],[5995,2.497,2,1,0],[6098,1.5,2,1,0],[6202,0.746,2,1,0],[6305,0,2,1,0]],0,'L'),
@@ -93942,7 +94075,7 @@ const song4uHitasuraHellNotes=mhLazyNotes((t,h,f,s,T,F,S)=>[
   t(118138,7,3,0),
 // </4u-hitasura-v3-hell-notes>
 ],mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
-const song4uHitasuraHellChart=mhChart(33,song4uHitasuraHellNotes,FOUR_U_DURATION_MS,6);
+const song4uHitasuraHellChart=mhChart(34,song4uHitasuraHellNotes,FOUR_U_DURATION_MS,6);
 const kindanNoResistanceHellNotes=mhLazyNotes((t,h,f,s,T,F,S)=>[
 // <kindan-no-resistance-v3-hell-notes>
   t(2076,3,4,0),t(2409,3,3,0),h(2743,3,3,3076),t(3243,3,3,0),
@@ -94138,7 +94271,7 @@ const kindanNoResistanceHellNotes=mhLazyNotes((t,h,f,s,T,F,S)=>[
   t(161079,3,4,0),h(161662,1,4,162162),
 // </kindan-no-resistance-v3-hell-notes>
 ],mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
-const kindanNoResistanceHellChart=mhChart(56,kindanNoResistanceHellNotes,KINDAN_NO_RESISTANCE_DURATION_MS,6);
+const kindanNoResistanceHellChart=mhChart(58,kindanNoResistanceHellNotes,KINDAN_NO_RESISTANCE_DURATION_MS,6);
 const crossingFieldHellNotes=mhLazyNotes((t,h,f,s,T,F,S)=>[
 // <crossing-field-v3-hell-notes>
   h(2134,2,2,2469),t(2804,1,4,0),f(2972,4,2),t(3475,3,4,0),
@@ -94240,7 +94373,7 @@ const crossingFieldHellNotes=mhLazyNotes((t,h,f,s,T,F,S)=>[
   t(83684,6,2,0),h(83767,6,6,86449),
 // </crossing-field-v3-hell-notes>
 ],mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
-const crossingFieldHellChart=mhChart(55,crossingFieldHellNotes,CROSSING_FIELD_DURATION_MS,6);
+const crossingFieldHellChart=mhChart(57,crossingFieldHellNotes,CROSSING_FIELD_DURATION_MS,6);
 const nothingWithoutYouHellNotes=mhLazyNotes((t,h,f,s,T,F,S)=>[
 // <nothing-without-you-v3-hell-notes>
   t(2248,1,4,0),t(2557,3,4,0),h(3176,1,4,4413),S(3176,4954,[[3176,5,2,1,0],[3253,4.957,2,1,0],[3330,4.913,2,1,0],[3408,4.87,2,1,0],[3485,4.826,2,1,0],[3562,4.783,2,1,0],[3640,4.739,2,1,0],[3717,4.696,2,1,0],[3794,4.652,2,1,0],[3872,4.609,2,1,0],[3949,4.565,2,1,0],[4026,4.522,2,0.75,0],[4104,4.478,2,0.5,0],[4181,4.435,2,0.25,0],[4258,4.391,2,0,0],[4336,4.348,2,0,0],[4413,4.304,2,0,0],[4490,4.261,2,0,0],[4568,4.217,2,0,0],[4645,4.174,2,0,0],[4722,4.13,2,0,0],[4799,4.087,2,0,0],[4877,4.043,2,0,0],[4954,4,2,0,0]],0,'R'),
@@ -94430,7 +94563,7 @@ const nothingWithoutYouHellNotes=mhLazyNotes((t,h,f,s,T,F,S)=>[
   t(188120,8,4,0),
 // </nothing-without-you-v3-hell-notes>
 ],mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
-const nothingWithoutYouHellChart=mhChart(44,nothingWithoutYouHellNotes,NOTHING_WITHOUT_YOU_DURATION_MS,6);
+const nothingWithoutYouHellChart=mhChart(47,nothingWithoutYouHellNotes,NOTHING_WITHOUT_YOU_DURATION_MS,6);
 const mouHitotsuNoSekaiEHellNotes=mhLazyNotes((t,h,f,s,T,F,S)=>[
 // <mou-hitotsu-no-sekai-e-v3-hell-notes>
   f(2544,6,2),t(3104,4,2,0),h(3584,6,2,3904),T(4864,4,2,1),
@@ -94657,7 +94790,7 @@ const mouHitotsuNoSekaiEHellNotes=mhLazyNotes((t,h,f,s,T,F,S)=>[
   t(221504,4,6,0),t(221664,7,3,0),h(221824,6,6,224064),
 // </mou-hitotsu-no-sekai-e-v3-hell-notes>
 ],mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
-const mouHitotsuNoSekaiEHellChart=mhChart(43,mouHitotsuNoSekaiEHellNotes,MOU_HITOTSU_NO_SEKAI_E_DURATION_MS,6);
+const mouHitotsuNoSekaiEHellChart=mhChart(45,mouHitotsuNoSekaiEHellNotes,MOU_HITOTSU_NO_SEKAI_E_DURATION_MS,6);
 const senjouNoShippuuHellNotes=mhLazyNotes((t,h,f,s,T,F,S)=>[
 // <senjou-no-shippuu-v3-hell-notes>
   h(1822,0,2,3001),h(2036,6,2,3001),t(3536,7,3,0),S(3965,5680,[[3965,1,2,1,0],[4072,0.668,2,1,0],[4179,0.335,2,1,0],[4287,0,2,1,0],[4394,0.333,2,1,0],[4501,0.667,2,1,0],[4608,1,2,1,0],[4715,1.498,2,0.75,0],[4822,1.997,2,0.5,0],[4930,2.5,2,0.25,0],[5037,2.667,2,0,0],[5144,2.833,2,0,0],[5251,3,2,0,0],[5358,3.498,2,0,0],[5465,3.997,2,0,0],[5573,4.5,2,0,0],[5680,5,2,0,0]],0,'L'),
@@ -94824,7 +94957,7 @@ const senjouNoShippuuHellNotes=mhLazyNotes((t,h,f,s,T,F,S)=>[
   f(192047,6,2),
 // </senjou-no-shippuu-v3-hell-notes>
 ],mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
-const senjouNoShippuuHellChart=mhChart(46,senjouNoShippuuHellNotes,SENJOU_NO_SHIPPUU_DURATION_MS,6);
+const senjouNoShippuuHellChart=mhChart(49,senjouNoShippuuHellNotes,SENJOU_NO_SHIPPUU_DURATION_MS,6);
 const makutsuNoSenritsuHellNotes=mhLazyNotes((t,h,f,s,T,F,S)=>[
 // <makutsu-no-senritsu-v3-hell-notes>
   t(1914,6,2,0),t(1914,2,2,0),t(2123,8,2,0),t(2123,4,2,0),
@@ -94949,7 +95082,7 @@ const makutsuNoSenritsuHellNotes=mhLazyNotes((t,h,f,s,T,F,S)=>[
   T(147221,4,2,1),
 // </makutsu-no-senritsu-v3-hell-notes>
 ],mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
-const makutsuNoSenritsuHellChart=mhChart(39,makutsuNoSenritsuHellNotes,MAKUTSU_NO_SENRITSU_DURATION_MS,6);
+const makutsuNoSenritsuHellChart=mhChart(40,makutsuNoSenritsuHellNotes,MAKUTSU_NO_SENRITSU_DURATION_MS,6);
 const theCityBeneathTheCometsHellNotes=mhLazyNotes((t,h,f,s,T,F,S)=>[
 // <the-city-beneath-the-comets-v3-hell-notes>
   h(1999,7,2,3142),t(3230,6,6,0),t(3318,9,3,0),t(4374,8,2,0),
@@ -95321,7 +95454,7 @@ const freedomDiveHellNotes=mhLazyNotes((t,h,f,s,T,F,S)=>[
   t(143826,6,2,0),T(143826,10,2,1),
 // </freedom-dive-v3-hell-notes>
 ],mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
-const freedomDiveHellChart=mhChart(73,freedomDiveHellNotes,FREEDOM_DIVE_DURATION_MS,6);
+const freedomDiveHellChart=mhChart(74,freedomDiveHellNotes,FREEDOM_DIVE_DURATION_MS,6);
 const onlyMyRailgunHellNotes=mhLazyNotes((t,h,f,s,T,F,S)=>[
 // <only-my-railgun-v3-hell-notes>
   T(1831,6,2,1),T(1936,7,3,1),t(2775,5,3,0),t(2880,8,1,0),
@@ -95397,7 +95530,7 @@ const onlyMyRailgunHellNotes=mhLazyNotes((t,h,f,s,T,F,S)=>[
   t(86901,1,4,0),S(87006,88579,[[87006,3,3,0,0],[88579,3,3,0,0]],1,'R'),S(87531,88579,[[87531,1,2,1,0],[88055,1,2,1,0],[88475,2,2,1,0],[88579,2,2,1,0]],0,'L'),
 // </only-my-railgun-v3-hell-notes>
 ],mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
-const onlyMyRailgunHellChart=mhChart(39,onlyMyRailgunHellNotes,ONLY_MY_RAILGUN_DURATION_MS,6);
+const onlyMyRailgunHellChart=mhChart(40,onlyMyRailgunHellNotes,ONLY_MY_RAILGUN_DURATION_MS,6);
 const bigBridgeNoShitouHellNotes=mhLazyNotes((t,h,f,s,T,F,S)=>[
 // <big-bridge-no-shitou-v3-hell-notes>
   T(2073,5,3,1),S(2158,3508,[[2158,2,3,1,0],[2242,2,3,1,0],[2291,0.847,3,1,0],[2327,0,3,1,0],[2664,0,2,1,0],[2713,0,3,0.75,0],[2749,0,2,0.75,0],[2797,0,3,0.5,0],[2833,0,2,0.5,0],[2882,0,3,0.25,0],[2917,0,2,0.25,0],[2966,0,3,0,0],[3171,0,2,0,0],[3219,1.143,3,0,0],[3255,2,2,0,0],[3304,0.833,3,0,0],[3339,0,2,0,0],[3508,0,2,0,0]],0,'L'),t(3171,2,2,0),t(3593,3,4,0),
@@ -95581,7 +95714,7 @@ const bigBridgeNoShitouHellNotes=mhLazyNotes((t,h,f,s,T,F,S)=>[
   h(142134,9,2,142894),h(142134,2,6,143822),
 // </big-bridge-no-shitou-v3-hell-notes>
 ],mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
-const bigBridgeNoShitouHellChart=mhChart(64,bigBridgeNoShitouHellNotes,BIG_BRIDGE_NO_SHITOU_DURATION_MS,6);
+const bigBridgeNoShitouHellChart=mhChart(66,bigBridgeNoShitouHellNotes,BIG_BRIDGE_NO_SHITOU_DURATION_MS,6);
 const risingHopeHellNotes=mhLazyNotes((t,h,f,s,T,F,S)=>[
 // <rising-hope-v3-hell-notes>
   t(1815,1,3,0),t(1973,5,3,0),S(2131,2762,[[2131,4,2,0,0],[2210,4,2,0,0],[2289,2.5,2,0,0],[2367,2.335,2,0.25,0],[2446,2.167,2,0.5,0],[2525,2,2,0.75,0],[2604,1.5,2,1,0],[2762,1.5,3,1,0]],0,'L'),t(2841,7,3,0),
@@ -95696,7 +95829,7 @@ const risingHopeHellNotes=mhLazyNotes((t,h,f,s,T,F,S)=>[
   t(88894,1,3,0),t(88973,4,2,0),t(89052,1,3,0),
 // </rising-hope-v3-hell-notes>
 ],mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
-const risingHopeHellChart=mhChart(58,risingHopeHellNotes,RISING_HOPE_DURATION_MS,6);
+const risingHopeHellChart=mhChart(60,risingHopeHellNotes,RISING_HOPE_DURATION_MS,6);
 const harukaHellNotes=mhLazyNotes((t,h,f,s,T,F,S)=>[
 // <haruka-v3-hell-notes>
   S(1904,3105,[[1904,2,3,1,0],[2054,2,2,1,0],[2129,1.75,3,1,0],[2204,1.5,2,1,0],[2354,1.5,2,1,0],[2429,1.5,3,0.75,0],[2504,1.5,2,0.5,0],[2579,1.5,3,0.25,0],[2655,1.5,2,0,0],[2730,1,3,0,0],[2805,0.5,2,0,0],[2880,0.5,2,0,0],[2955,3,2,0,0],[3105,3,3,0,0]],0,'L'),t(3255,3,4,0),t(3555,2,2,0),t(3705,3,3,0),
@@ -95825,7 +95958,7 @@ const harukaHellNotes=mhLazyNotes((t,h,f,s,T,F,S)=>[
   T(96123,1,3,1),
 // </haruka-v3-hell-notes>
 ],mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
-const harukaHellChart=mhChart(62,harukaHellNotes,HARUKA_DURATION_MS,6);
+const harukaHellChart=mhChart(64,harukaHellNotes,HARUKA_DURATION_MS,6);
 const stayWithMeShortHellNotes=mhLazyNotes((t,h,f,s,T,F,S)=>[
 // <stay-with-me-short-v3-hell-notes>
   T(1886,8,3,1),t(1886,3,3,0),t(2680,1,3,0),h(2768,3,3,3474),
@@ -95949,7 +96082,7 @@ const stayWithMeShortHellNotes=mhLazyNotes((t,h,f,s,T,F,S)=>[
   T(174911,9,3,1),
 // </stay-with-me-short-v3-hell-notes>
 ],mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
-const stayWithMeShortHellChart=mhChart(44,stayWithMeShortHellNotes,STAY_WITH_ME_SHORT_DURATION_MS,6);
+const stayWithMeShortHellChart=mhChart(49,stayWithMeShortHellNotes,STAY_WITH_ME_SHORT_DURATION_MS,6);
 const kikiIssenShortHellNotes=mhLazyNotes((t,h,f,s,T,F,S)=>[
 // <kiki-issen-short-v3-hell-notes>
   T(1976,7,2,1),t(1976,3,2,0),T(2170,8,2,1),t(2170,3,2,0),
@@ -96104,7 +96237,7 @@ const kikiIssenShortHellNotes=mhLazyNotes((t,h,f,s,T,F,S)=>[
   T(192576,7,3,1),T(192963,5,3,1),
 // </kiki-issen-short-v3-hell-notes>
 ],mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
-const kikiIssenShortHellChart=mhChart(44,kikiIssenShortHellNotes,KIKI_ISSEN_SHORT_DURATION_MS,6);
+const kikiIssenShortHellChart=mhChart(47,kikiIssenShortHellNotes,KIKI_ISSEN_SHORT_DURATION_MS,6);
 const crazyPartyNightHellNotes=mhLazyNotes((t,h,f,s,T,F,S)=>[
 // <crazy-party-night-v3-hell-notes>
   f(2778,3,4),T(3716,7,4,1),T(3950,4,6,1),T(4184,8,4,1),
@@ -96440,7 +96573,7 @@ const crazyPartyNightFullHellNotes=mhLazyNotes((t,h,f,s,T,F,S)=>[
   T(240940,0,2,1),t(241877,5,3,0),f(241994,9,3),
 // </crazy-party-night-full-v3-hell-notes>
 ],mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
-const crazyPartyNightFullHellChart=mhChart(41,crazyPartyNightFullHellNotes,CRAZY_PARTY_NIGHT_FULL_DURATION_MS,6);
+const crazyPartyNightFullHellChart=mhChart(42,crazyPartyNightFullHellNotes,CRAZY_PARTY_NIGHT_FULL_DURATION_MS,6);
 const emeraldRushHellNotes=mhLazyNotes((t,h,f,s,T,F,S)=>[
 // <emerald-rush-v3-hell-notes>
   f(2331,6,2),t(2727,8,2,0),t(3519,8,4,0),t(3618,7,4,0),
@@ -96567,7 +96700,7 @@ const emeraldRushHellNotes=mhLazyNotes((t,h,f,s,T,F,S)=>[
   f(144878,7,3),
 // </emerald-rush-v3-hell-notes>
 ],mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
-const emeraldRushHellChart=mhChart(41,emeraldRushHellNotes,EMERALD_RUSH_DURATION_MS,6);
+const emeraldRushHellChart=mhChart(44,emeraldRushHellNotes,EMERALD_RUSH_DURATION_MS,6);
 const wrathOfTheThornKingHellNotes=mhLazyNotes((t,h,f,s,T,F,S)=>[
 // <wrath-of-the-thorn-king-v3-hell-notes>
   T(1991,7,3,1),t(2627,6,2,0),t(2839,3,3,0),S(3271,4790,[[3271,1.5,3,0,0],[3380,2,3,0,0],[3705,2,3,0,0],[3814,1.5,3,0,0],[4031,1.5,3,0,0],[4139,3,3,0,0],[4790,3,3,0,0]],1,'R'),
@@ -96636,7 +96769,7 @@ const wrathOfTheThornKingHellNotes=mhLazyNotes((t,h,f,s,T,F,S)=>[
   t(94836,6,3,0),T(94836,1,3,1),
 // </wrath-of-the-thorn-king-v3-hell-notes>
 ],mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
-const wrathOfTheThornKingHellChart=mhChart(35,wrathOfTheThornKingHellNotes,WRATH_OF_THE_THORN_KING_DURATION_MS,6);
+const wrathOfTheThornKingHellChart=mhChart(36,wrathOfTheThornKingHellNotes,WRATH_OF_THE_THORN_KING_DURATION_MS,6);
 const monsterHellNotes=mhLazyNotes((t,h,f,s,T,F,S)=>[
 // <monster-v3-hell-notes>
   h(1938,9,2,2716),h(1938,1,3,2716),h(4271,0,3,4827),t(4938,1,3,0),
@@ -96844,7 +96977,7 @@ const monsterHellNotes=mhLazyNotes((t,h,f,s,T,F,S)=>[
   T(263586,1,3,1),T(263808,3,3,1),
 // </monster-v3-hell-notes>
 ],mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
-const monsterHellChart=mhChart(34,monsterHellNotes,MONSTER_DURATION_MS,6);
+const monsterHellChart=mhChart(35,monsterHellNotes,MONSTER_DURATION_MS,6);
 const monsterShortHellNotes=mhLazyNotes((t,h,f,s,T,F,S)=>[
 // <monster-short-v3-hell-notes>
   h(2272,7,3,2716),T(3605,5,3,1),t(4271,6,2,0),t(4271,2,2,0),
@@ -96929,7 +97062,7 @@ const monsterShortHellNotes=mhLazyNotes((t,h,f,s,T,F,S)=>[
   t(109597,9,3,0),
 // </monster-short-v3-hell-notes>
 ],mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
-const monsterShortHellChart=mhChart(35,monsterShortHellNotes,MONSTER_SHORT_DURATION_MS,6);
+const monsterShortHellChart=mhChart(36,monsterShortHellNotes,MONSTER_SHORT_DURATION_MS,6);
 const RHYTHM_HELL_CHARTS=Object.freeze({mf_ichika_mix:mfIchikaMixHellChart,monster_hero:monsterHeroHellChart,monster_hero_another:monsterHeroAnotherHellChart,six_eternel_beat:sixEternelBeatHellChart,six_eternel_remix:sixEternelRemixHellChart,stay_with_me:stayWithMeHellChart,kiki_issen:kikiIssenHellChart,close_to_your_heart:closeToYourHeartHellChart,eiki_boss_remix:eikiBossRemixHellChart,pandora_boss_remix:pandoraBossRemixHellChart,dullahan:dullahanHellChart,dullahan_clockwork:dullahanClockworkHellChart,toriko:torikoHellChart,'4u_hitasura':song4uHitasuraHellChart,kindan_no_resistance:kindanNoResistanceHellChart,crossing_field:crossingFieldHellChart,nothing_without_you:nothingWithoutYouHellChart,mou_hitotsu_no_sekai_e:mouHitotsuNoSekaiEHellChart,senjou_no_shippuu:senjouNoShippuuHellChart,makutsu_no_senritsu:makutsuNoSenritsuHellChart,the_city_beneath_the_comets:theCityBeneathTheCometsHellChart,freedom_dive:freedomDiveHellChart,only_my_railgun:onlyMyRailgunHellChart,big_bridge_no_shitou:bigBridgeNoShitouHellChart,rising_hope:risingHopeHellChart,haruka:harukaHellChart,stay_with_me_short:stayWithMeShortHellChart,kiki_issen_short:kikiIssenShortHellChart,crazy_party_night:crazyPartyNightHellChart,crazy_party_night_full:crazyPartyNightFullHellChart,emerald_rush:emeraldRushHellChart,wrath_of_the_thorn_king:wrathOfTheThornKingHellChart,monster:monsterHellChart,monster_short:monsterShortHellChart,anima:animaHellChart,journey:journeyHellChart,sheriruth:sheriruthHellChart,grievous_lady:grievousLadyHellChart,kaze_ga_soyogu:kazeGaSoyoguHellChart,against_my_own_shadow:againstMyOwnShadowHellChart,rose:roseHellChart,rose_short:roseShortHellChart,toward_the_stars_short:towardTheStarsShortHellChart,sad_song:sadSongHellChart,sad_song_short:sadSongShortHellChart,black_shout:blackShoutHellChart,light_player:lightPlayerHellChart,light_player_short:lightPlayerShortHellChart,tsuki_ga_michiru_mae_ni:tsukiGaMichiruMaeNiHellChart,tsuki_ga_michiru_mae_ni_short:tsukiGaMichiruMaeNiShortHellChart,rebellion:rebellionHellChart,rebellion_short:rebellionShortHellChart,altar_world_tree:altarWorldTreeHellChart,altar_world_tree_short:altarWorldTreeShortHellChart,evans:evansHellScrolledChart,humanoid:humanoidHellChart,lamia:lamiaHellChart,saudade:saudadeHellChart,saudade_short:saudadeShortHellChart,megalovania_sans:megalovaniaSansHellChart,megalovania_smash:megalovaniaSmashHellChart,departure:departureHellChart,departure_short:departureShortHellChart,rpg:rpgHellChart,rpg_short:rpgShortHellChart,midnight_studio:midnightStudioHellChart,midnight_studio_short:midnightStudioShortHellChart,hopes_and_dreams:hopesAndDreamsHellChart,hopes_and_dreams_short:hopesAndDreamsShortHellChart,sparkling_pink_overture:sparklingPinkOvertureHellChart,seasons_of_a_little_plaza:seasonsOfALittlePlazaHellChart,eiyuu_no_akashi:eiyuuNoAkashiHellChart,eiyuu_no_akashi_milktea:eiyuuNoAkashiMilkteaHellChart,gourmet_race_64:gourmetRace64HellChart,gourmet_race_dx:gourmetRaceDxHellChart,dr_wily_stage_1:drWilyStage1HellChart,dr_wily_stage_1_okkussenman:drWilyStage1OkkussenmanHellChart,erfolg:erfolgHellChart,erfolg_piano:erfolgPianoHellChart,amakakeru_tsubasa:amakakeruTsubasaHellChart,beyond_the_same_sky:beyondTheSameSkyHellChart,beyond_the_same_sky_short:beyondTheSameSkyShortHellChart,desert_crown:desertCrownHellChart,zenbu_hissatsuwaza:zenbuHissatsuwazaV4HellChart,brand_new_sky:brandNewSkyHellChart,walkure:walkureHellChart,walkure_short:walkureShortHellChart,battle_5:battle5HellChart,battle_5_short:battle5ShortHellChart,kimimachi_loop:kimimachiLoopHellChart,kiss_mystery:kissMysteryHellChart,kiss_mystery_short:kissMysteryShortHellChart,dear_santa:dearSantaHellChart,dear_santa_short:dearSantaShortHellChart,winter_fall:winterFallHellChart,glass_crown:glassCrownHellChart,glass_crown_short:glassCrownShortHellChart,reason:reasonHellChart,reason_short:reasonShortHellChart,nnrt:nnrtHellChart,thunderbolt:thunderboltHellChart,almagest:almagestHellChart,winter_fall_short:winterFallShortHellChart,three_y_three_s:threeYThreeSHellChart,coconatsu:coconatsuHellChart,sweet_trap:sweetTrapHellChart,sweet_trap_short:sweetTrapShortHellChart,neji_wa_ippon:nejiWaIpponHellChart,datte_sukidamon:datteSukidamonHellChart,matane_no_atode:mataneNoAtodeHellChart,make_room:makeRoomHellChart});
 // はじめての HELL の目安(2026-10-21 改善部 N6・社長の決定)。HELL は MASTER を1回クリアで開くが、MASTER と HELL の Lv. の差が大きい曲がある
 //   (デュラハンテーマ MASTER 25 → HELL 59 など)。HELL の譜面のうち Lv. がいちばん低い公開曲を、実データから選ぶ(曲名・Lv. を手で書かない)

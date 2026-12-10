@@ -24,7 +24,7 @@ const bands=R.readBands();
 ok('帯のファイルがあり、6難易度ぶんある',!!bands&&R.DIFFS.every(d=>bands.byDifficulty[d]&&bands.byDifficulty[d].nps&&bands.byDifficulty[d].nps.n>=20),bands?`${bands.songs}曲・${bands.charts}譜面`:'無い(--calibrate で作る)');
 const released=R.reviewOf(R.loadReleased('humanoid'));
 ok('公開中の譜面を測れる(ヒューマノイド MASTER 606ノーツ・HELL も)',released.MASTER&&released.MASTER.notes===606&&released.MASTER.monsters===4&&!!released.HELL,released.MASTER?`MASTER ${released.MASTER.notes}ノーツ Lv.${released.MASTER.level}`:'');
-ok('Lv. はゲームのレベル表と同じ式で出る(ヒューマノイド MASTER 50)',released.MASTER&&released.MASTER.level===50,String(released.MASTER&&released.MASTER.level));
+ok('Lv. はゲームのレベル表と同じ式で出る(ヒューマノイド MASTER 51・2026-12-10 r1210-090 で刻みとスライドの動きも数える測り方に付け直した。前は 50)',released.MASTER&&released.MASTER.level===51,String(released.MASTER&&released.MASTER.level));
 
 // ②③ 短い曲(ROSE short ver.)を作業用のフォルダで通す。MASTER のモンスターが2〜3個・帯の中が残る曲
 const track='rose_short',dir=fs.mkdtempSync(path.join(os.tmpdir(),'mh-review-')),run=(tool,a)=>spawnSync(process.execPath,[path.join(__dirname,tool),'--track',track,...a],{encoding:'utf8',maxBuffer:64*1024*1024});

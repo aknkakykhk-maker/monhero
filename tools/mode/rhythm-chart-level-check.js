@@ -134,7 +134,8 @@ const runtime=fs.readFileSync(path.join(ROOT,'monster-hero/data/rhythm-mode.js')
       check('Sheriruth HELL の式の Lv. は、空中込みの生の値から測った値(空中を地上と見なした Lv. 以上)',lv.level===levelFromRaw(lv.strain.raw)&&lv.level>=groundLv,`式 Lv.${lv.level} / 地上と見なして Lv.${groundLv}`);}
     // 公開中の HELL 4曲の表示(2026-10-20 夕方からは新しい測り方 v2 の値。下の 5-2 で9譜面まとめて見る)
     {const {shownLevel,loadRuntimeSongs:loadSongs}=require('./rhythm-chart-level.js');const all=[...(loadSongs().RHYTHM_PROTO_SONGS||[])];
-      for(const [id,d,want] of [['sheriruth_hell_debug','HELL',50],['grievous_lady_hell','MASTER',64],['kaze_ga_soyogu_hell_debug','HELL',21],['against_my_own_shadow_hell_debug','HELL',49]]){
+      // 2026-12-10 r1210-090 で刻みとスライドの動きも数える測り方に付け直した(前は 50・64・21・49)
+      for(const [id,d,want] of [['sheriruth_hell_debug','HELL',54],['grievous_lady_hell','MASTER',66],['kaze_ga_soyogu_hell_debug','HELL',21],['against_my_own_shadow_hell_debug','HELL',51]]){
         const s=all.find(x=>x.songId===id),c=s&&s.difficulties[d];
         check(`公開中の HELL ${id} の表示は Lv.${want}(新しい測り方の値)`,!!c&&shownLevel(id,d,c)===want&&c.level===want,`譜面 Lv.${c&&c.level} / 表示 ${c&&shownLevel(id,d,c)} / 新しい式 ${c&&chartLevel(c).level}`);}}
     check('Sheriruth HELL は空中のぶん MASTER より重い',hellStrain.raw>masterStrain.raw&&hell.level>master.level,
@@ -250,18 +251,21 @@ const runtime=fs.readFileSync(path.join(ROOT,'monster-hero/data/rhythm-mode.js')
   // 2026-10-21 作り直した5譜面は v3 の値(Toward 50・ROSE 51・ROSE short 49・SAD SONG 39・SAD SONG short 42。同じ日に残りの見分けにくい所も直した)
   // 2026-10-22 指が同じ位置に来る形を直した(社長の決定)ので、SAD SONG 38・SAD SONG short 43・Sheriruth 50 に変わった(測った値どおり)
   // 2026-10-27 SAD SONG は社長の値(LEVEL_OVERRIDES・43)を表示にしたので、下の「社長の値」の組で見る
-  const SET={toward_the_stars_short_hell_debug:50,rose_hell_debug:51,rose_short_hell_debug:49,sad_song_short_hell_debug:43,
-    sheriruth_hell_debug:50,grievous_lady_hell:64,against_my_own_shadow_hell_debug:49,kaze_ga_soyogu_hell_debug:21};
+  // 2026-12-10 r1210-090 社長の決定で、刻み(0.5)とスライドの動き(ふつう)も数える測り方に付け直した。前の値 50・51・49・43・50・64・49・21
+  const SET={toward_the_stars_short_hell_debug:53,rose_hell_debug:53,rose_short_hell_debug:51,sad_song_short_hell_debug:47,
+    sheriruth_hell_debug:54,grievous_lady_hell:66,against_my_own_shadow_hell_debug:51,kaze_ga_soyogu_hell_debug:21};
   for(const [id,want] of Object.entries(SET)){
     const d=id==='grievous_lady_hell'?'MASTER':'HELL',song=all.find(x=>x.songId===id),c=song&&song.difficulties[d],f=REWORKED_V3.includes(id)?'v3':'v2';
-    check(`${id} の HELL は Lv.${want}(新しい測り方(${f})の値・譜面の数字と表示が同じ)`,!!c&&c.level===want&&L.shownLevel(id,d,c)===want&&L.chartLevel(c,{formula:f}).level===want,
-      c?`譜面 ${c.level} / 表示 ${L.shownLevel(id,d,c)} / ${f} ${L.chartLevel(c,{formula:f}).level} / v1 ${L.chartLevel(c,{formula:'v1'}).level}`:'譜面が無い');
+    const lvOf=formula=>L.chartLevel(c,{formula,songId:id,difficulty:d}).level;
+    check(`${id} の HELL は Lv.${want}(新しい測り方(${f})の値・譜面の数字と表示が同じ)`,!!c&&c.level===want&&L.shownLevel(id,d,c)===want&&lvOf(f)===want,
+      c?`譜面 ${c.level} / 表示 ${L.shownLevel(id,d,c)} / ${f} ${lvOf(f)} / v1 ${lvOf('v1')}`:'譜面が無い');
   }
   // 2026-10-27 社長の値(表示の Lv. だけ上げた HELL 7譜面・譜面は1音も変えない): 譜面の数字と表示が社長の値で、式の値より上
-  {const BOSS={stay_with_me:48,stay_with_me_short:44,sad_song:43,six_eternel_remix:44,kiki_issen_short:44,mf_ichika_mix:35,toriko:32};
+  //   2026-12-10 r1210-090: 合算の測り方に付け直したとき「前の社長の値 × 合算で増えた割合」に置き直した(前は 48・44・43・44・44・35・32)
+  {const BOSS={stay_with_me:52,stay_with_me_short:49,sad_song:47,six_eternel_remix:48,kiki_issen_short:47,mf_ichika_mix:39,toriko:34};
     for(const [base,want] of Object.entries(BOSS)){const id=`${base}_hell_debug`,song=all.find(x=>x.songId===id),c=song&&song.difficulties.HELL;
-      check(`${base} の HELL は社長の値 Lv.${want}(譜面の数字と表示が同じ・式の値より上)`,!!c&&c.level===want&&L.shownLevel(id,'HELL',c)===want&&L.shownLevel(base,'HELL',c)===want&&L.chartLevel(c,{formula:'v3'}).level<want,
-        c?`譜面 ${c.level} / 表示 ${L.shownLevel(id,'HELL',c)} / v3 ${L.chartLevel(c,{formula:'v3'}).level}`:'譜面が無い');}}
+      check(`${base} の HELL は社長の値 Lv.${want}(譜面の数字と表示が同じ・式の値より上)`,!!c&&c.level===want&&L.shownLevel(id,'HELL',c)===want&&L.shownLevel(base,'HELL',c)===want&&L.chartLevel(c,{formula:'v3',songId:id,difficulty:'HELL'}).level<want,
+        c?`譜面 ${c.level} / 表示 ${L.shownLevel(id,'HELL',c)} / v3 ${L.chartLevel(c,{formula:'v3',songId:id,difficulty:'HELL'}).level}`:'譜面が無い');}}
   // ② 押さえている手の側に来るノーツ: 右で押さえている間に右へ来るタップは数え、左へ来るタップは数えない
   const hold={type:'HOLD',lane:4,subLane:8,subLaneWidth:2,timeMs:1000,endTimeMs:3000};
   const taps=(lane)=>Array.from({length:10},(_,i)=>({type:'TAP',lane,subLane:lane*2,subLaneWidth:2,timeMs:1200+i*150}));
