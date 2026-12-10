@@ -356,3 +356,24 @@ opt-in の後処理。SONGS に `levelSettle:true` を書いた曲だけに効�
 **既定は切**。曲の一覧に `refShapes:true`(難易度に合う型を全部)か `refShapes:["wide_hold_flick",...]`(書いた型だけ)を書いた曲の EXPERT・MASTER・HELL にだけ効く
 (`--ref-shapes` / `--no-ref-shapes` で試せる)。書いていない曲は Rev.45 と1音も同じ。型の一覧・出せない型・見本: [`docs/progress/chart-reference-2026-12-10/PATTERNS.md`](../progress/chart-reference-2026-12-10/PATTERNS.md)。
 見張り: `rhythm-chart-ref-shapes-check.js`(新曲の検査の束)。試しの譜面を音入りの動画と3倍ゆっくりの GIF に撮る: `rhythm-chart-sample-video.js`(ゲームのデータは書き換えない)
+
+## CHAIN SLIDE を聞かせ所に置く(2026-12-10・社長「チェインスライド作ってから譜面生成ツールは一緒にアプデしたの？」・Rev.47)
+
+それまで CHAIN SLIDE は、できた譜面の短いなぞる帯を置き換える道具(`rhythm-chain-slide-add.js`)でしか入らず、曲の聞かせ所にねらって置けなかった。
+`rhythm-chart-chain-slide.js` が、生成器の参考の型のすぐ後で、曲の解析から聞かせ所を探して CHAIN SLIDE を置く。
+
+- **既定は切**。曲の一覧に `chainSlide:true`(下の表どおり)か `chainSlide:["EXPERT","MASTER","HELL"]`(書いた難易度だけ)を書いた曲だけ。
+  `--chain-slide` / `--no-chain-slide` で試せる。書いていない曲は Rev.46 と1音も同じ(5曲×6難易度で突き合わせた)
+- **聞かせ所**: サビの頭(盛り上がりが上がった区切りの最初の小節の頭)・細かい言葉の並び(帯の長さの中の16分の7割以上に音がある)・
+  盛り上がり(いちばん上の方の区切りの、拍の頭の強い一発)。乱数は使わない
+- **形**(台帳 r1209-017 とその追記): 地上だけ・0.3〜0.5秒の16分の拍の上・横の速さは普通のスライドの上限より速く CHAIN SLIDE の上限
+  (`RHYTHM_CHAIN_SLIDE_MAX_LANE_SPEED`)の9割以下・1本の斜め(3本に1本は少し曲げる)。始まりは前のノーツの指の位置の近くで、広い側へ動く。
+  終わりから0.5秒以内の次のノーツへ普通の速さで届かない所には置かない。帯の範囲(前後16分1つ)のノーツは外す(帯の中の音は節が受け持つ)。
+  モンスターノーツ・終わりの長押し・左右対称の同時フリック・参考の型・範囲の外から伸びる押さえはまたがない
+- **量**: EASY・NORMAL 0本 / HARD 1本まで(いちばん盛り上がるサビの頭だけ) / EXPERT 1.2本/分・5本まで / MASTER 2本/分・8本まで / HELL 2.5本/分・10本まで。
+  参考の型の CHAIN SLIDE(chain_*)も同じ上限に数える
+- **節**: 生成器は `chainSlide:true` の印だけ付ける。ゲームへ書き出すとき(`rhythm-chart-v3-pipeline.js` の書き出し・HELL の `rhythm-hell-mix.js`)に、
+  ゲームの `rhythmChainSlideNodeTimes` をそのまま回して `nodeMs` を書く(`rhythm-chain-slide-nodes.js`)。HELL では空へ上げない。
+  配信データの書き戻し(`rhythm-runtime-notes.js` の `runtimeRow`)も `nodeMs` を書くので、あとの直しの道具で節が落ちない
+- 見張り: `rhythm-chart-chain-slide-check.js`(道具の決まり)・`rhythm-node-band-check.js`(公開する譜面。chainSlide を書いた曲を入れてよい曲に数える)。
+  見本: [`docs/progress/chain-slide-generator-2026-12-10/`](../progress/chain-slide-generator-2026-12-10/)

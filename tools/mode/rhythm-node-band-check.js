@@ -87,11 +87,18 @@ const vmod = require('vm'), ctxR = { console };
 vmod.createContext(ctxR);
 vmod.runInContext(`${data}\nglobalThis.__x={RHYTHM_SONGS,RHYTHM_HELL_CHARTS,rhythmSongBeatGrid,rhythmChainSlideNodeTimes,RHYTHM_CHAIN_SLIDE_MAX_LANE_SPEED,rhythmSlideHasSky};`, ctxR);
 const X = ctxR.__x, ALLOWED = new Set(['datte_sukidamon', 'matane_no_atode']);
+// 譜面を作る道具が CHAIN SLIDE を置いた曲(曲の一覧に chainSlide を書いた曲・Rev.47・2026-12-10)も入れてよい
+{
+  const reg = JSON.parse(fs.readFileSync(path.join(__dirname, 'authoring/rhythm-song-registry.json'), 'utf8')).songs || {};
+  const tracks = require('./rhythm-runtime-notes.js').RELEASED_TRACKS || {};
+  for (const [songId, track] of Object.entries(tracks)) if (reg[track] && reg[track].chainSlide) ALLOWED.add(songId);
+  for (const [track, entry] of Object.entries(reg)) if (entry && entry.chainSlide) ALLOWED.add(track);
+}
 const charts = [];
 for (const s of X.RHYTHM_SONGS) for (const [d, ch] of Object.entries(s.difficulties || {})) if (ch && Array.isArray(ch.notes)) charts.push([s.songId, d, ch]);
 for (const [id, ch] of Object.entries(X.RHYTHM_HELL_CHARTS || {})) if (ch && Array.isArray(ch.notes)) charts.push([id, 'HELL', ch]);
 const chained = charts.map(([id, d, ch]) => [id, d, ch.notes.filter(n => Array.isArray(n.nodeMs))]).filter(([, , l]) => l.length);
-check('CHAIN SLIDE は社長が指示した曲だけ(だって、すきだもん…・「またね」のあとで)', chained.every(([id]) => ALLOWED.has(id)), chained.map(([id, d, l]) => `${id}/${d} ${l.length}本`).join('・'));
+check('CHAIN SLIDE は社長が指示した曲(だって、すきだもん…・「またね」のあとで)と、曲の一覧に chainSlide を書いた曲だけ', chained.every(([id]) => ALLOWED.has(id)), chained.map(([id, d, l]) => `${id}/${d} ${l.length}本`).join('・'));
 const segSpeed = n => { const q = n.slidePoints; let m = 0; for (let i = 1; i < q.length; i++) { const dt = (q[i].timeMs - q[i - 1].timeMs) / 1000; if (dt > 0) m = Math.max(m, Math.abs(q[i].lane - q[i - 1].lane) / dt); } return m; };
 const bad = [];
 for (const [id, d, l] of chained) for (const n of l) {
