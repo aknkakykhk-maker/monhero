@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: 6c21a8d86d82f2de
+// generated-sha256: d0710f2965cbbe83
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -7909,7 +7909,7 @@ const Audio_ = (() => {
   // tools/audio/audio-output-check.js が、鳴らしてから音量計の値を読む。
   // プレイヤーの画面には何も出ないし、ゲームの動きも変えない
   if (typeof window !== 'undefined') {
-    try { window.__mhAudioDiagnose = () => diagnose(); window.__mhAudioTestTone = () => playTestTone(); } catch (e) {}
+    try { window.__mhAudioDiagnose = () => diagnose(); window.__mhAudioTestTone = () => playTestTone(); /* 検査用: 本体の音の出口(タップ音の出口など、ほかの出口と取り違えないため・audio-return-heal-check) */ window.__mhAudioMainCtx = () => audioCtx; } catch (e) {}
   }
   // 設定画面の「音を鳴らし直す」。出口を作り直して、テスト音まで鳴らす
   const repair = async () => {
