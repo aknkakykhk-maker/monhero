@@ -222,7 +222,7 @@ const rhythmDungeonSwapBoon = (state, boonId) => {
   return next;
 };
 const rhythmDungeonSkipSwap = (state) => (state && state.swap ? { ...state, swap: false } : state);
-// ===== 落とし物(違う遊び 段2・r1210-104)。社長の方向: すべて持ち越し(保存は段3で mh_rhythm_dungeon_gear_v1 に足す) =====
+// ===== 落とし物(違う遊び 段2・r1210-102)。社長の方向: すべて持ち越し(保存は段3で mh_rhythm_dungeon_gear_v1 に足す) =====
 // 1つの形: { uid, base, rarity:'N'|'U'|'R'|'L', affixes:[{k,v}], plus, floor, isNew }。決まった効果は base、刻印は affixes(ふつう0・めずらしい1・レア2・伝説2)
 const RHYTHM_DUNGEON_RARITIES = Object.freeze([
   Object.freeze({ id: 'N', name: 'ふつう', affixes: 0, weight: 60 }),

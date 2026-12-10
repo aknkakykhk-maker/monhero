@@ -2758,7 +2758,7 @@ function MonsterHeroGame() {
   useEffect(() => {
     if (typeof RHYTHM_DUNGEON_STORE === 'undefined' || typeof sbPutRhythmDungeonWeekly !== 'function') return;
     RHYTHM_DUNGEON_STORE.setSubmitter(async (st) => {
-      // 違う遊び(r1210-104): 装備を持ち込んだ回は「装備あり」の表へ(素潜りは今の表)
+      // 違う遊び(r1210-102): 装備を持ち込んだ回は「装備あり」の表へ(素潜りは今の表)
       const geared = !!(st && st.last && st.last.geared);
       const row = st && st.best && (geared ? st.best.endlessGear : st.best.endless);
       const week = typeof rhythmDungeonWeekKey === 'function' ? rhythmDungeonWeekKey(Date.now()) : '';
