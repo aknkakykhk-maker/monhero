@@ -81385,7 +81385,7 @@ const NNRT_SCROLL_FX=Object.freeze([
   {at:'1:10.053',kind:'ease',from:1,to:1.4,len:1188},                   // せり上がる1小節でだんだん速く(1:11.2 の落ちで1.4倍)
   {at:'1:14.805',kind:'ease',from:1.4,to:1,len:1188},                   // 落ちの終わりの1小節で元の速さへ
   {at:'1:15.993',kind:'stop',len:594,hold:true,groupSpeed:1,groupTo:'1:17.181'},{at:'1:16.587',kind:'rush',len:594,peak:.3}, // 2拍の抜けで止まる→1:17.2 へ奥から来る
-  {at:'1:36.189',kind:'backHold',len:594,amount:.12,hold:true},{at:'1:36.783',kind:'stop',len:297,hold:true,groupTo:'1:37.377',groupSpeed:1.25},{at:'1:37.080',kind:'rush',len:297,peak:.3,resume:1.25}, // 最後の落ちの前の1小節(キックが抜ける)で戻って止まり、1:37.4 の落ちへ一気に来る
+  {at:'1:36.189',kind:'backHold',len:594,amount:.04,hold:true},{at:'1:36.783',kind:'stop',len:100,hold:true,groupTo:'1:37.377',groupSpeed:1.25},{at:'1:36.883',kind:'rush',len:494,peak:.3,resume:1.25}, // 最後の落ちの前の1小節(キックが抜ける)で少し戻って止まり、1:37.4 の落ちへ流れ込む(2026-12-10 社長の選択 案A: 戻り12%→4%・止まり0.3→0.1秒・来る0.3→0.5秒。山12.8倍→7.7倍・奥の外へ消えるノーツ0)
   {at:'1:57.573',kind:'ease',from:1.25,to:1.5,len:1188},                // 最後のいちばん強い所(1:58.8〜)へだんだん速く
   {at:'2:08.266',kind:'ease',from:1.5,to:0.1,len:1000},                 // 最後の一打で音が切れたら、だんだん遅く(0ではなく0.1)
 ]);
