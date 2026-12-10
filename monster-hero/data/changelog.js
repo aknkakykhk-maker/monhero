@@ -37,7 +37,7 @@ const CHANGELOG = [
   {
     date: "2026-12-10 14:05", type:'content', group:'rhythm', status:'new',
     title:'新曲「MAKE ROOM」を追加しました',
-    image:'images/song-art/make-room.jpg',
+    image:'images/song-art/make-room.jpg?v=4c142b301095',
     items:[
       'モンヒロビートに、メロソの「MAKE ROOM」（2分02秒・BPM 155）を追加しました。EXPERT・MASTER・HELL では CHAIN SLIDE が見せ場で出てきます。',
       'レベルは EASY Lv.8 ／ NORMAL Lv.10 ／ HARD Lv.17 ／ EXPERT Lv.25 ／ MASTER Lv.31 ／ HELL Lv.44 です。',

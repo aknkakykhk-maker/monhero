@@ -203,6 +203,19 @@ if(!release){
   process.exit(0);
 }
 
+// CHAIN SLIDE の節の時刻(ゲームの rhythmChainSlideNodeTimes と拍の表を、いまの rhythm-mode.js から読む。使う曲のときだけ1回読む)
+let chainNodeTimesFn=null;
+const chainNodeTimes=(timeMs,endMs)=>{
+  if(!chainNodeTimesFn){
+    const {RELEASED_TRACKS}=require('./rhythm-runtime-notes.js');
+    const songId=Object.entries(RELEASED_TRACKS||{}).find(([,track])=>track===trackId)?.[0]||trackId;
+    const vm=require('vm'),ctx={console};vm.createContext(ctx);
+    vm.runInContext(`${fs.readFileSync(RUNTIME,'utf8')}\nglobalThis.__c={f:rhythmChainSlideNodeTimes,g:rhythmSongBeatGrid};`,ctx);
+    const grid=ctx.__c.g(songId);chainNodeTimesFn=(a,b)=>ctx.__c.f({timeMs:a,endTimeMs:b},grid);
+  }
+  return chainNodeTimesFn(timeMs,endMs);
+};
+
 // --- 遊べる形にする ---
 // 譜面1行の書き方はV1・V2と同じヘルパー（t / h / f / s）を使う。
 const runtimeRow=note=>{
@@ -216,8 +229,8 @@ const runtimeRow=note=>{
     //   節は帯の中の16分(chainNodeGrids)。始まり・終わりの前後40ms(RHYTHM_COMBO_TICK_EDGE_MS)と、70ms より詰まる節は書かない
     //   (ゲームの rhythmChainSlideNodeTimes と同じ置き方。refShapes を書いた曲にしか chainSlide は付かない)
     if(note.chainSlide===true&&Array.isArray(note.chainNodeGrids)){
-      const nodes=[];
-      for(const g of note.chainNodeGrids){const t=gridTimeMs(g);if(t>timeMs+40&&t<endMs-40&&(!nodes.length||t-nodes[nodes.length-1]>=70))nodes.push(t);}
+      // 節の時刻はゲームの rhythmChainSlideNodeTimes そのもので出す(格子の時刻から自分で丸めると1msずれることがある・rhythm-node-band-check.js が止める)
+      const nodes=chainNodeTimes(timeMs,endMs);
       if(nodes.length)return `s(${timeMs},${endMs},[${points}],${note.endFlick===true?1:0},[${nodes.join(',')}])`;
     }
     return `s(${timeMs},${endMs},[${points}]${endFlick})`;
