@@ -1,0 +1,34 @@
+{
+ "shape": "line",
+ "name": "1本の斜め(今までの形)",
+ "difficulty": "MASTER",
+ "notes": [
+  {
+   "type": "SLIDE",
+   "timeMs": 88582,
+   "lane": 0.5,
+   "subLane": 1,
+   "subLaneWidth": 3,
+   "endTimeMs": 88942,
+   "endLane": 4.5,
+   "slidePoints": [
+    {
+     "timeMs": 88582,
+     "lane": 0.5,
+     "subLaneWidth": 3
+    },
+    {
+     "timeMs": 88942,
+     "lane": 4.5,
+     "subLaneWidth": 3
+    }
+   ],
+   "nodeMs": [
+    88654,
+    88726,
+    88798,
+    88870
+   ]
+  }
+ ]
+}

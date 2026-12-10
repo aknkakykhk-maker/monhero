@@ -165,6 +165,10 @@
 //        サビの頭・16分で詰まった言葉の並び・盛り上がりの強い一発に、0.3〜0.5秒の急な CHAIN SLIDE(節はゲームと同じ置き方)。HARD は1本まで・EXPERT 以上で見せ場。
 //        書き出し(公開の道・配信データの書き戻し・HELL)で節の時刻が落ちないようにした。曲の一覧に chainSlide を書いた曲だけに効く(既定は切)。
 //        書いていない曲は Rev.46 と1音も同じ。配信中の譜面は変えていない
+//   48 … CHAIN SLIDE の形の語彙(2026-12-10・社長「急に右にいって急に左に折れるとかジグザグとかね」「いろんなバリエーション増やしてほしいね」・rhythm-chart-chain-shapes.js)。
+//        くの字(浅い・深い)・行って戻る・階段・ジグザグ(広がる・狭まる)・S字・鏡(左右同時に逆向き)・端を押さえながら・折れ目でタップ。
+//        折れる位置はその場の音の並びに合わせ、使った形を数えて散らす。形ごとに入り切りできる。曲の一覧に chainShapes を書いた曲だけに効く(既定は切)。
+//        書いていない曲は Rev.47 と1音も同じ。配信中の譜面は変えていない
 //   30〜 … 作法の重みを遊んだ感想(譜面メモ)から学び直したリビジョン。rhythm-chart-learn.js --write が
 //        tools/mode/authoring/chart-knowledge-weights.json へ書き足すと、自動でここが最新リビジョンになる。
 //        遊んだ記録から学ぶ調整値(tools/mode/authoring/chart-play-tuning.json)も同じ番号の並びへ書き足す。
@@ -176,7 +180,7 @@ const CHART_ENGINE_NAME='MHB CHART ENGINE';
 const chartRevisionLabel=revision=>`${CHART_ENGINE_NAME} Rev.${revision}`;
 const CHART_REVISION_LEGACY=1;
 // 作り方(コード)を改良した最新のリビジョン。改良を足したらここを上げる
-const CHART_REVISION_CODE_LATEST=47;
+const CHART_REVISION_CODE_LATEST=48;
 // 最新リビジョンは、作法の重みを書き足したリビジョンまで自動で上がる(学び直すたびに新しいリビジョンになる)
 const {latestKnowledgeRevision}=require('./rhythm-chart-knowledge.js');
 const {latestPlayTuningRevision}=require('./rhythm-chart-play-tuning.js');
