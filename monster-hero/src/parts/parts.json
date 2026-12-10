@@ -243,7 +243,7 @@
     },
     {
       "file": "39-rhythm-dungeon.jsx",
-      "role": "ビートダンジョン(モンヒロビート)の決まりの計算だけ。道・階ごとの難易度・曲えらび・強化6種類・演奏へ渡すライフと判定の値・階のごほうび・保存の形(mh_rhythm_dungeon_best_v1・run_v1・titles_v1)。公開の印 RHYTHM_DUNGEON_PUBLIC_RELEASE",
+      "role": "ビートダンジョン(モンヒロビート)の決まりの計算だけ。段4つ(初級・中級・上級・HELL)と無限回廊・階ごとの難易度・曲えらび・強化6種類・演奏へ渡すライフと判定の値・階のごほうび・1日の回数・保存の形(mh_rhythm_dungeon_best_v1・run_v1・titles_v1・daily_v1)。公開の印 RHYTHM_DUNGEON_PUBLIC_RELEASE",
       "pure": true
     },
     {
@@ -420,7 +420,7 @@
     },
     {
       "file": "80-screen-rhythm-dungeon.jsx",
-      "role": "ビートダンジョンの保存の窓口(mh_rhythm_dungeon_best_v1・run_v1・titles_v1)・画面(入口・階の地図・曲をめくる・強化を選ぶ・結果)・モード選びの札・デバッグの見る印。計算は 39-rhythm-dungeon.jsx。今の自己ベスト・全国ランキングには書かない"
+      "role": "ビートダンジョンの保存の窓口(mh_rhythm_dungeon_best_v1・run_v1・titles_v1・daily_v1)・画面(ダンジョンの入口・無限回廊の入口・階の地図・曲をめくる・強化を選ぶ・結果)・モード選びの2枚・デバッグの見る印。計算は 39-rhythm-dungeon.jsx。今の自己ベスト・全国ランキングには書かない"
     },
     {
       "file": "80-screen-rhythm-assistant-session.jsx",

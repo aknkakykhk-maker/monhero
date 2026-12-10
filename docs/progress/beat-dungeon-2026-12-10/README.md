@@ -130,32 +130,40 @@
 
 ---
 
-## 実物の止め絵(2026-12-10・公開の印は切ったまま)
+## 実物の止め絵(2026-12-10・案2の答えで作り直した物・公開の印は切ったまま)
 
-社長の答えのとおりに作った実物を、デバッグの「ビートダンジョンを見る」を入れた端末で撮った物(`real/`)。
-撮り直し: `SHOT_DIR=docs/progress/beat-dungeon-2026-12-10/real SHOT_W=320 SHOT_H=568 SHOT_TAG=s320 node tools/mode/rhythm-dungeon-browser-check.js`(横は `SHOT_W=844 SHOT_H=390 SHOT_TAG=yoko`)
+社長の答え(案2): 段は4つ(初級 NORMAL〜HARD 5階 / 中級 HARD〜EXPERT 10階 / 上級 EXPERT〜MASTER 10階 / **HELL だけ 10階**)・各1日3回・
+無限回廊は多め(+40/ボス+100)・1日1回・ダンジョンのごほうびは多め・力尽きても全部。
+HELL の譜面がある公開中の曲は86曲(版をまとめて)あるので、HELL の段の10階は別々の曲で組める。
+
+デバッグの「ビートダンジョンを見る」を入れた端末で撮った物(`real/`)。HELL の段は「HELL が開いた人」(MASTER を12曲クリアした記録を検査のブラウザの中だけに用意)で撮った。
+撮り直し: `HELL_OPEN=1 SHOT_DIR=docs/progress/beat-dungeon-2026-12-10/real SHOT_W=320 SHOT_H=568 SHOT_TAG=s320 node tools/mode/rhythm-dungeon-browser-check.js`(横は `SHOT_W=844 SHOT_H=390 SHOT_TAG=yoko`)
 
 | 画面 | 縦 320×568 | 横 844×390 |
 |---|---|---|
-| モード選び(札) | [1-mode-s320](real/1-mode-s320.webp) | [1-mode-yoko](real/1-mode-yoko.webp) |
-| 入口 | [2-entry-s320](real/2-entry-s320.webp) | [2-entry-yoko](real/2-entry-yoko.webp) |
+| モード選び(ダンジョン・無限回廊の2枚) | [1-mode-s320](real/1-mode-s320.webp) | [1-mode-yoko](real/1-mode-yoko.webp) |
+| ダンジョンの入口(中級を選んだ所) | [2-entry-s320](real/2-entry-s320.webp) | [2-entry-yoko](real/2-entry-yoko.webp) |
+| **ダンジョンの入口(HELL の段を選んだ所)** | [2-entry-hell-s320](real/2-entry-hell-s320.webp) | [2-entry-hell-yoko](real/2-entry-hell-yoko.webp) |
 | 階の地図 | [3-map-s320](real/3-map-s320.webp) | [3-map-yoko](real/3-map-yoko.webp) |
 | 曲をめくる | [4-reveal-s320](real/4-reveal-s320.webp) | [4-reveal-yoko](real/4-reveal-yoko.webp) |
 | 演奏の始まり | [5-play-s320](real/5-play-s320.webp) | [5-play-yoko](real/5-play-yoko.webp) |
 | 強化を選ぶ | [6-pick-s320](real/6-pick-s320.webp) | [6-pick-yoko](real/6-pick-yoko.webp) |
 | 地図(B2) | [7-map2-s320](real/7-map2-s320.webp) | [7-map2-yoko](real/7-map2-yoko.webp) |
 | 結果(帰還) | [8-result-s320](real/8-result-s320.webp) | [8-result-yoko](real/8-result-yoko.webp) |
+| 結果(初級 踏破) | [9-clear-s320](real/9-clear-s320.webp) | [9-clear-yoko](real/9-clear-yoko.webp) |
+| 無限回廊の入口 | [10-endless-s320](real/10-endless-s320.webp) | [10-endless-yoko](real/10-endless-yoko.webp) |
+| 無限回廊の結果 | [11-endless-result-s320](real/11-endless-result-s320.webp) | [11-endless-result-yoko](real/11-endless-result-yoko.webp) |
 
-### 見本から変えた所(作る段で決めた)
-- **曲をめくる画面を足した**: 「潜る」を押すと曲がめくれ、そこで「演奏する」か「引き直す」(強化を持っているときだけ)。めくった曲と出した強化の3枚は保存するので、開き直しても引き直せない
-- **難易度の解放を守る**: EXPERT・MASTER は今の決まり(その曲の HARD をクリア)で開いた物だけ出す。開いた曲が10曲に満たない階は、道の低い方(浅い道は HARD)も混ぜる → 浅い道は始めたばかりの人でも遊べる。深い道は MASTER が開いた曲が10曲から
-- **点数の倍率(×2・コンボ)は演奏の後で掛ける**: 演奏の画面の点数はふつうの数え方のまま。ビートPのふつうのぶん(点数で決まる)も倍率なしの点数で数える
+### 作る段で決めた所
+- **曲をめくる画面**: 「潜る」を押すと曲がめくれ、そこで「演奏する」か「引き直す」(強化を持っているときだけ)。めくった曲と出した強化の3枚は保存するので、開き直しても引き直せない
+- **段が開く条件**: 開いた曲が10曲あること。初級・中級・無限回廊はだれでも(NORMAL・HARD はいつも開いている)。上級は MASTER、HELL の段は HELL が開いた曲(今の決まりで、その曲の MASTER をクリア)が10曲から。開いた曲が足りない階は、その段の低い方の難易度も混ぜる
+- **1日の回数**: 潜り始めたら1回使う(帰還・力尽きても戻らない)。4時に戻る(mh_rhythm_dungeon_daily_v1)
+- **無限回廊の難しさ**: B1〜B10 は中級と同じ並び、B11〜B20 は上級と同じ並び、B21 から先は MASTER のいちばん上の帯
+- **点数の倍率(×2・コンボ)は演奏の後で掛ける**: 演奏の画面の点数はふつうの数え方のまま。ビートPのふつうのぶんも倍率なしで数える
 - **判定の幅 ＋**: 判定の窓は変えず、出た判定を1段上げる(1つめ BAD→GOOD・2つめ GOOD→GREAT)
 - **演奏を途中でやめたら**: その階は数えずに帰還したことにする
-- 週間ランキング(Supabase の表)は次の PR。いまは端末の「今週の最深」まで
-- 称号は B5・B10 を初めて越えた印だけ保存している。称号の名前と渡し方は次の PR で決める
-
----
+- 称号: 段を初めて踏破した印と、無限回廊で 10・20・30 階を初めて越えた印だけ保存している。称号の名前と渡し方は次の PR
+- 週間ランキング(無限回廊・Supabase の表)は次の PR。いまは端末の「今週の最深」まで
 
 ## 案2: 難しさごとのダンジョン + 無限回廊(2026-12-10 社長「回数制限が難易度別にあるのと無限回廊みたいのつくれば？」)
 

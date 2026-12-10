@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 70ad5b610fed8cc5
+// source-sha256: 5008ae5195bb3b28
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -71364,26 +71364,69 @@ const RHYTHM_DUNGEON_PUBLIC_RELEASE = false;
 const RHYTHM_DUNGEON_BEST_KEY = 'mh_rhythm_dungeon_best_v1';
 const RHYTHM_DUNGEON_RUN_KEY = 'mh_rhythm_dungeon_run_v1';
 const RHYTHM_DUNGEON_TITLES_KEY = 'mh_rhythm_dungeon_titles_v1';
+const RHYTHM_DUNGEON_DAILY_KEY = 'mh_rhythm_dungeon_daily_v1';
 const RHYTHM_DUNGEON_COURSES = Object.freeze({
-  shallow: Object.freeze({
-    id: 'shallow',
-    label: '浅い道',
+  beginner: Object.freeze({
+    id: 'beginner',
+    kind: 'dungeon',
+    label: '初級',
+    range: 'NORMAL〜HARD',
+    low: 'NORMAL',
+    high: 'HARD',
+    floors: 5,
+    perDay: 3,
+    need: 'NORMAL'
+  }),
+  middle: Object.freeze({
+    id: 'middle',
+    kind: 'dungeon',
+    label: '中級',
     range: 'HARD〜EXPERT',
     low: 'HARD',
-    high: 'EXPERT'
+    high: 'EXPERT',
+    floors: 10,
+    perDay: 3,
+    need: 'HARD'
   }),
-  deep: Object.freeze({
-    id: 'deep',
-    label: '深い道',
+  upper: Object.freeze({
+    id: 'upper',
+    kind: 'dungeon',
+    label: '上級',
     range: 'EXPERT〜MASTER',
     low: 'EXPERT',
-    high: 'MASTER'
+    high: 'MASTER',
+    floors: 10,
+    perDay: 3,
+    need: 'MASTER'
+  }),
+  hell: Object.freeze({
+    id: 'hell',
+    kind: 'dungeon',
+    label: 'HELL',
+    range: 'HELL だけ',
+    low: 'HELL',
+    high: 'HELL',
+    floors: 10,
+    perDay: 3,
+    need: 'HELL'
+  }),
+  endless: Object.freeze({
+    id: 'endless',
+    kind: 'endless',
+    label: '無限回廊',
+    range: 'HARD→MASTER',
+    low: 'HARD',
+    high: 'MASTER',
+    floors: 0,
+    perDay: 1,
+    need: 'HARD'
   })
 });
+const RHYTHM_DUNGEON_TIER_IDS = Object.freeze(['beginner', 'middle', 'upper', 'hell']);
 const RHYTHM_DUNGEON_COURSE_IDS = Object.freeze(Object.keys(RHYTHM_DUNGEON_COURSES));
 const RHYTHM_DUNGEON_LIFE = 1000;
 const RHYTHM_DUNGEON_BOSS_EVERY = 5;
-const RHYTHM_DUNGEON_TOP_FLOOR = 15;
+const RHYTHM_DUNGEON_ENDLESS_TOP = 21;
 const RHYTHM_DUNGEON_REWARD = Object.freeze({
   floor: 40,
   boss: 100
@@ -71431,17 +71474,43 @@ const RHYTHM_DUNGEON_BOONS = Object.freeze([Object.freeze({
 })]);
 const RHYTHM_DUNGEON_BOON_BY_ID = Object.freeze(Object.fromEntries(RHYTHM_DUNGEON_BOONS.map(b => [b.id, b])));
 const rhythmDungeonIsBoss = floor => Number.isFinite(Number(floor)) && Number(floor) > 0 && Number(floor) % RHYTHM_DUNGEON_BOSS_EVERY === 0;
-const rhythmDungeonCourse = id => RHYTHM_DUNGEON_COURSES[id] || RHYTHM_DUNGEON_COURSES.shallow;
+const rhythmDungeonCourse = id => RHYTHM_DUNGEON_COURSES[id] || RHYTHM_DUNGEON_COURSES.middle;
+const rhythmDungeonIsEndless = id => rhythmDungeonCourse(id).floors === 0;
+const rhythmDungeonEndlessAs = floor => {
+  const f = Math.max(1, Math.floor(Number(floor) || 1));
+  if (f <= 10) return {
+    courseId: 'middle',
+    floor: f
+  };
+  if (f < RHYTHM_DUNGEON_ENDLESS_TOP) return {
+    courseId: 'upper',
+    floor: f - 10
+  };
+  return {
+    courseId: 'upper',
+    floor: 10
+  };
+};
 const rhythmDungeonFloorDiffs = (courseId, floor) => {
+  if (rhythmDungeonIsEndless(courseId)) {
+    const a = rhythmDungeonEndlessAs(floor);
+    return rhythmDungeonFloorDiffs(a.courseId, a.floor);
+  }
   const c = rhythmDungeonCourse(courseId);
   const f = Math.max(1, Math.floor(Number(floor) || 1));
+  if (c.low === c.high) return [c.high];
   if (f <= 3) return [c.low];
   if (f === 4) return [c.low, c.high];
   return [c.high];
 };
-const rhythmDungeonFloorDepth = floor => {
+const rhythmDungeonFloorDepth = (courseId, floor) => {
+  if (rhythmDungeonIsEndless(courseId)) {
+    const a = rhythmDungeonEndlessAs(floor);
+    return rhythmDungeonFloorDepth(a.courseId, a.floor);
+  }
+  const c = rhythmDungeonCourse(courseId);
   const f = Math.max(1, Math.floor(Number(floor) || 1));
-  return Math.min(1, (f - 1) / (RHYTHM_DUNGEON_TOP_FLOOR - 1));
+  return Math.min(1, (f - 1) / Math.max(1, c.floors - 1));
 };
 const rhythmDungeonPool = (songs, pickableIds, diffIds, unlocked = null) => {
   const allow = new Set(Array.isArray(pickableIds) ? pickableIds : []);
@@ -71477,7 +71546,7 @@ const rhythmDungeonPickSong = ({
 }) => {
   let pool = rhythmDungeonPool(songs, pickableIds, rhythmDungeonFloorDiffs(courseId, floor), unlocked);
   if (new Set(pool.map(p => p.owner)).size < RHYTHM_DUNGEON_MIN_SONGS) {
-    const low = rhythmDungeonCourse(courseId).low;
+    const low = rhythmDungeonCourse(rhythmDungeonIsEndless(courseId) ? rhythmDungeonEndlessAs(floor).courseId : courseId).low;
     if (!rhythmDungeonFloorDiffs(courseId, floor).includes(low)) pool = [...pool, ...rhythmDungeonPool(songs, pickableIds, [low], unlocked)].sort((a, b) => a.level - b.level || a.songId.localeCompare(b.songId) || a.diffId.localeCompare(b.diffId));
   }
   if (!pool.length) return null;
@@ -71485,7 +71554,7 @@ const rhythmDungeonPickSong = ({
   const fresh = pool.filter(p => !used.has(p.owner));
   const list = fresh.length ? fresh : pool;
   const n = list.length;
-  const depth = rhythmDungeonFloorDepth(floor);
+  const depth = rhythmDungeonFloorDepth(courseId, floor);
   const boss = rhythmDungeonIsBoss(floor);
   let lo = Math.floor(n * Math.max(0, depth - 0.2));
   let hi = Math.ceil(n * Math.min(1, depth + 0.15));
@@ -71596,7 +71665,7 @@ const rhythmDungeonFloorScore = (state, result) => {
 const RHYTHM_DUNGEON_MIN_SONGS = 10;
 const rhythmDungeonCourseReady = (songs, pickableIds, courseId, unlocked = null) => {
   const c = rhythmDungeonCourse(courseId);
-  const need = c.id === 'deep' ? c.high : c.low;
+  const need = c.need;
   const n = new Set(rhythmDungeonPool(songs, pickableIds, [need], unlocked).map(p => p.owner)).size;
   return n >= RHYTHM_DUNGEON_MIN_SONGS;
 };
@@ -71637,6 +71706,22 @@ const rhythmDungeonAfterFloor = (state, result, endLife, pick = null) => {
   life = Math.min(maxLife, life + 80 * rhythmDungeonBoonCount(state.boons, 'heal80'));
   const boons = state.boons.filter(b => !RHYTHM_DUNGEON_BOON_BY_ID[b] || !RHYTHM_DUNGEON_BOON_BY_ID[b].once);
   const reward = rhythmDungeonFloorReward(state.floor);
+  const floors = rhythmDungeonCourse(state.course).floors;
+  if (floors > 0 && state.floor >= floors) return {
+    state: {
+      ...base,
+      life: Math.max(1, life),
+      boons,
+      cleared: state.floor,
+      picksLeft: 0,
+      points: state.points + reward,
+      ended: true,
+      down: false,
+      conquered: true
+    },
+    reward,
+    cleared: true
+  };
   const picks = rhythmDungeonIsBoss(state.floor) ? 2 : 1;
   return {
     state: {
@@ -71686,7 +71771,12 @@ const rhythmDungeonNormalizeBestRow = row => {
 };
 const rhythmDungeonNormalizeBest = raw => {
   const src = raw && typeof raw === 'object' ? raw : {};
-  return Object.fromEntries(RHYTHM_DUNGEON_COURSE_IDS.map(id => [id, rhythmDungeonNormalizeBestRow(src[id])]));
+  return Object.fromEntries(RHYTHM_DUNGEON_COURSE_IDS.map(id => [id, {
+    ...rhythmDungeonNormalizeBestRow(src[id]),
+    clears: rhythmDungeonNormalizeBestRow({
+      depth: src[id] && src[id].clears
+    }).depth
+  }]));
 };
 const rhythmDungeonBetter = (aDepth, aScore, bDepth, bScore) => aDepth > bDepth || aDepth === bDepth && aScore > bScore;
 const rhythmDungeonMergeBest = (best, run, nowMs = Date.now()) => {
@@ -71698,7 +71788,8 @@ const rhythmDungeonMergeBest = (best, run, nowMs = Date.now()) => {
   const week = rhythmDungeonWeekKey(nowMs);
   const next = {
     ...row,
-    runs: row.runs + 1
+    runs: row.runs + 1,
+    clears: row.clears + (run.conquered ? 1 : 0)
   };
   if (rhythmDungeonBetter(depth, score, row.depth, row.score)) {
     next.depth = depth;
@@ -71739,7 +71830,7 @@ const rhythmDungeonNormalizeRun = (raw, dayKey = '') => {
     offer: Array.isArray(raw.offer) ? raw.offer.filter(b => RHYTHM_DUNGEON_BOON_BY_ID[b]).slice(0, RHYTHM_DUNGEON_OFFER_COUNT) : []
   };
 };
-const RHYTHM_DUNGEON_TITLE_MARKS = Object.freeze([5, 10]);
+const RHYTHM_DUNGEON_TITLE_MARKS = Object.freeze(['clear', 10, 20, 30]);
 const rhythmDungeonNormalizeTitles = raw => {
   const src = raw && typeof raw === 'object' ? raw : {};
   return Object.fromEntries(RHYTHM_DUNGEON_COURSE_IDS.map(id => [id, Array.isArray(src[id]) ? src[id].filter(m => RHYTHM_DUNGEON_TITLE_MARKS.includes(m)) : []]));
@@ -71747,8 +71838,25 @@ const rhythmDungeonNormalizeTitles = raw => {
 const rhythmDungeonNewTitles = (titles, run) => {
   const t = rhythmDungeonNormalizeTitles(titles);
   if (!run || !RHYTHM_DUNGEON_COURSES[run.course]) return [];
-  return RHYTHM_DUNGEON_TITLE_MARKS.filter(m => (Number(run.cleared) || 0) >= m && !t[run.course].includes(m));
+  if (!rhythmDungeonIsEndless(run.course)) return run.conquered && !t[run.course].includes('clear') ? ['clear'] : [];
+  return [10, 20, 30].filter(m => (Number(run.cleared) || 0) >= m && !t[run.course].includes(m));
 };
+const rhythmDungeonNormalizeDaily = (raw, dayKey) => {
+  const src = raw && typeof raw === 'object' && raw.day === dayKey ? raw.counts : null;
+  const n = v => Number.isFinite(Number(v)) && Number(v) > 0 ? Math.floor(Number(v)) : 0;
+  return {
+    day: String(dayKey || ''),
+    counts: Object.fromEntries(RHYTHM_DUNGEON_COURSE_IDS.map(id => [id, n(src && src[id])]))
+  };
+};
+const rhythmDungeonLeft = (daily, courseId) => Math.max(0, rhythmDungeonCourse(courseId).perDay - (daily && daily.counts && daily.counts[courseId] || 0));
+const rhythmDungeonUseOne = (daily, courseId) => ({
+  ...daily,
+  counts: {
+    ...daily.counts,
+    [courseId]: (daily.counts && daily.counts[courseId] || 0) + 1
+  }
+});
 const MULTI_STAMP_KEY = 'mh_multi_stamps_v1';
 const MULTI_STAMP_PREFS_KEY = 'mh_multi_stamp_prefs_v1';
 const MULTI_STAMP_SEND_GAP_MS = 2000;
@@ -116034,8 +116142,9 @@ function RhythmMultiScreenBody({
       onPick: setBeatPick,
       onMore: () => setBeatListOpen(true),
       resolveIconUrl: resolveIconUrl
-    }))), ms.multi && ms.onDungeon && typeof RhythmDungeonModeTile === 'function' && React.createElement(RhythmDungeonModeTile, {
-      onClick: ms.onDungeon
+    }))), ms.multi && ms.onDungeon && typeof RhythmDungeonModeTiles === 'function' && React.createElement(RhythmDungeonModeTiles, {
+      onDungeon: ms.onDungeon,
+      onEndless: ms.onEndless
     }), ms.multi && React.createElement("button", {
       "data-rhythm-mode-private": true,
       "data-rhythm-mode-private-open": true,
@@ -119455,17 +119564,21 @@ function RhythmDungeonPreviewSwitch({
     className: `min-h-[44px] rounded-xl text-xs font-black ${on ? 'bg-violet-700 text-white ring-2 ring-violet-200' : 'bg-slate-800 text-slate-300'}`
   }, "入")));
 }
-const RhythmDungeonModeTile = ({
-  onClick
+const RhythmDungeonModeTiles = ({
+  onDungeon,
+  onEndless
 }) => {
   const st = useRhythmDungeonStore();
   const week = rhythmDungeonWeekKey(Date.now());
-  const depth = Math.max(...RHYTHM_DUNGEON_COURSE_IDS.map(id => st.best[id] && st.best[id].week === week ? st.best[id].weekDepth : 0));
-  return React.createElement("button", {
+  const left = RHYTHM_DUNGEON_TIER_IDS.reduce((n, id) => n + rhythmDungeonLeft(st.daily, id), 0);
+  const e = st.best.endless;
+  const depth = e && e.week === week ? e.weekDepth : 0;
+  const tile = 'mhms-card mhms-in flex min-h-[64px] min-w-0 flex-col items-start justify-center gap-0.5 px-3 text-left text-white active:scale-[.97]';
+  return React.createElement(React.Fragment, null, React.createElement("button", {
     "data-rhythm-mode-dungeon": true,
     type: "button",
-    onClick: onClick,
-    className: "mhms-card mhms-in col-span-2 flex min-h-[64px] min-w-0 items-center gap-2.5 px-3 text-left text-white active:scale-[.97]",
+    onClick: onDungeon,
+    className: tile,
     style: {
       background: 'linear-gradient(135deg,#4c1d95,#312e81 55%,#1e1b4b)',
       boxShadow: 'inset 0 0 0 2px #a78bfa,inset 0 1px 0 rgba(255,255,255,.35)'
@@ -119476,23 +119589,37 @@ const RhythmDungeonModeTile = ({
     style: {
       color: 'rgba(196,181,253,.2)'
     }
-  }, "BEAT DUNGEON"), React.createElement("span", {
-    className: "relative min-w-0 flex-1"
-  }, React.createElement("b", {
-    className: "block whitespace-nowrap text-[18px] font-black italic leading-tight text-amber-200"
-  }, "ビートダンジョン"), React.createElement("small", {
-    className: "block whitespace-nowrap text-[10px] font-black leading-tight text-violet-200"
-  }, "1曲ごとに強化を選んで潜る")), React.createElement("span", {
-    className: "relative shrink-0 whitespace-nowrap pr-1.5 text-right text-[10px] font-black leading-tight text-violet-300"
-  }, "今週の最深", React.createElement("b", {
-    className: "block text-[20px] italic text-white"
-  }, depth > 0 ? `B${depth}` : '—')));
+  }, "DUNGEON"), React.createElement("b", {
+    className: "relative block whitespace-nowrap text-[18px] font-black italic leading-tight text-amber-200"
+  }, "ダンジョン"), React.createElement("small", {
+    className: "relative block whitespace-nowrap text-[10px] font-black leading-tight text-violet-200"
+  }, "今日あと ", left, "回")), React.createElement("button", {
+    "data-rhythm-mode-endless": true,
+    type: "button",
+    onClick: onEndless,
+    className: tile,
+    style: {
+      background: 'linear-gradient(135deg,#134e4a,#0f3d3e 55%,#042f2e)',
+      boxShadow: 'inset 0 0 0 2px #2dd4bf,inset 0 1px 0 rgba(255,255,255,.3)'
+    }
+  }, React.createElement("span", {
+    "aria-hidden": "true",
+    className: "mhms-mark",
+    style: {
+      color: 'rgba(94,234,212,.18)'
+    }
+  }, "ENDLESS"), React.createElement("b", {
+    className: "relative block whitespace-nowrap text-[18px] font-black italic leading-tight text-teal-200"
+  }, "無限回廊"), React.createElement("small", {
+    className: "relative block whitespace-nowrap text-[10px] font-black leading-tight text-teal-100"
+  }, depth > 0 ? `今週の最深 B${depth}` : 'どこまでも潜る')));
 };
 const RHYTHM_DUNGEON_STORE = (() => {
   let state = {
     best: rhythmDungeonNormalizeBest(null),
     run: null,
     titles: rhythmDungeonNormalizeTitles(null),
+    daily: rhythmDungeonNormalizeDaily(null, ''),
     last: null
   };
   let loaded = false;
@@ -119505,11 +119632,12 @@ const RHYTHM_DUNGEON_STORE = (() => {
   });
   const today = () => typeof rhythmBuddyDayKey === 'function' ? rhythmBuddyDayKey(Date.now()) : '';
   const readAll = async () => {
-    const [best, run, titles] = await Promise.all([storeGet(RHYTHM_DUNGEON_BEST_KEY, null).catch(() => null), storeGet(RHYTHM_DUNGEON_RUN_KEY, null).catch(() => null), storeGet(RHYTHM_DUNGEON_TITLES_KEY, null).catch(() => null)]);
+    const [best, run, titles, daily] = await Promise.all([storeGet(RHYTHM_DUNGEON_BEST_KEY, null).catch(() => null), storeGet(RHYTHM_DUNGEON_RUN_KEY, null).catch(() => null), storeGet(RHYTHM_DUNGEON_TITLES_KEY, null).catch(() => null), storeGet(RHYTHM_DUNGEON_DAILY_KEY, null).catch(() => null)]);
     return {
       best: rhythmDungeonNormalizeBest(best),
       run: rhythmDungeonNormalizeRun(run, today()),
       titles: rhythmDungeonNormalizeTitles(titles),
+      daily: rhythmDungeonNormalizeDaily(daily, today()),
       last: state.last
     };
   };
@@ -119544,6 +119672,7 @@ const RHYTHM_DUNGEON_STORE = (() => {
         if ('run' in patch) await storeSet(RHYTHM_DUNGEON_RUN_KEY, patch.run && !patch.run.ended ? patch.run : null);
         if ('best' in patch) await storeSet(RHYTHM_DUNGEON_BEST_KEY, patch.best);
         if ('titles' in patch) await storeSet(RHYTHM_DUNGEON_TITLES_KEY, patch.titles);
+        if ('daily' in patch) await storeSet(RHYTHM_DUNGEON_DAILY_KEY, patch.daily);
         state = next;
         out = patch;
         emit();
@@ -119623,7 +119752,7 @@ const RHYTHM_DUNGEON_CSS = `
 .mhdg-ey{font-size:10px;font-weight:900;letter-spacing:.18em;color:#f0abfc;margin-left:auto;white-space:nowrap}
 .mhdg-h1{font-size:20px;font-weight:900;font-style:italic;color:#fde68a;line-height:1.2;white-space:nowrap}
 .mhdg-body{flex:1;min-height:0;display:flex;flex-direction:column;gap:8px;padding:0 12px;overflow-y:auto}
-.mhdg-col{display:flex;flex-direction:column;gap:8px;min-width:0}
+.mhdg-col{display:flex;flex-direction:column;gap:8px;min-width:0;min-height:0}
 .mhdg-foot{display:flex;gap:8px;padding:8px 12px 12px;flex-shrink:0}
 .mhdg-foot>.mhg-plate{flex:1;min-width:0}
 .mhdg-foot>.mhg-plate.thin{flex:0 0 38%}
@@ -119690,11 +119819,34 @@ const RHYTHM_DUNGEON_CSS = `
 .mhdg-band b{font-size:20px;font-weight:900;font-style:italic;color:#fde68a}
 .mhdg-band.down{background:#3f0a1f;border-color:#be123c}
 .mhdg-band.down b{color:#fecdd3}
-.mhdg-depth{flex:1;min-height:120px;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.mhdg-depth{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
 .mhdg-depth-n{display:flex;flex-direction:column;align-items:center;flex-shrink:0}
 .mhdg-depth small{font-size:11px;font-weight:700;color:#c4b5fd}
 .mhdg-depth b{font-size:64px;font-weight:900;font-style:italic;line-height:1;text-shadow:0 4px 0 #4c1d95}
-.mhdg-stand{flex:1;min-height:0;max-height:260px;width:100%;object-fit:contain;object-position:50% 100%;margin-top:4px}
+.mhdg-stand{flex:1 1 0;height:0;min-height:0;max-height:260px;width:100%;object-fit:contain;object-position:50% 100%;margin-top:4px}
+.mhdg.inf{background:radial-gradient(120% 60% at 50% 0%,rgba(20,184,166,.28),transparent 60%),#04131a}
+.mhdg.inf .mhdg-h1{color:#99f6e4}
+.mhdg.inf .mhdg-gate{border-color:rgba(45,212,191,.5);background:repeating-linear-gradient(0deg,rgba(255,255,255,.04) 0 1px,transparent 1px 22px),radial-gradient(60% 70% at 50% 100%,#000 0,#042f2e 60%,#134e4a 100%)}
+.mhdg.inf .mhdg-door{border-color:#14b8a6}
+.mhdg.inf .mhdg-rec{color:#99f6e4}
+.mhdg-tiers{display:flex;flex-direction:column;gap:6px}
+.mhdg-tier{display:flex;align-items:center;gap:8px;min-height:52px;padding:0 10px;border-radius:12px;border:1px solid #475569;background:linear-gradient(#334155 0 50%,#1e293b 50% 100%);box-shadow:0 2px 0 #0f172a;text-align:left}
+.mhdg-tier.on{border:2px solid #fde047;background:#3b0764;box-shadow:inset 0 2px 4px rgba(0,0,0,.5);transform:translateY(2px)}
+.mhdg-tier:disabled{opacity:.5}
+.mhdg-tier .nm{min-width:0;flex:1}
+.mhdg-tier .nm b{display:block;font-size:13px;font-weight:900}
+.mhdg-tier .nm small{display:block;font-size:11px;font-weight:700;color:#94a3b8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mhdg-tier.on .nm small{color:#e9d5ff}
+.mhdg-tier .fl2{font-size:16px;font-weight:900;font-style:italic;white-space:nowrap}
+.mhdg-tier .left{display:flex;gap:3px}
+.mhdg-tier .left i{width:10px;height:10px;border-radius:999px;background:#fde047;box-shadow:0 0 0 1px #713f12}
+.mhdg-tier .left i.off{background:#334155;box-shadow:0 0 0 1px #475569}
+.mhdg-tier .clr{font-size:10px;font-weight:900;padding:0 5px;line-height:15px;border-radius:5px;background:#065f46;color:#a7f3d0;white-space:nowrap}
+.mhdg-band.clear{background:#422006;border-color:#f59e0b}
+.mhdg-band.clear b{color:#fde68a}
+.mhdg.inf .mhdg-band{background:#042f2e;border-color:#14b8a6}
+.mhdg.inf .mhdg-band b{color:#99f6e4}
+.mhdg-stamp{display:inline-block;margin-bottom:6px;padding:2px 12px;border:3px solid #f59e0b;border-radius:10px;color:#fde68a;font-size:20px;font-weight:900;transform:rotate(-6deg);background:rgba(66,32,6,.6)}
 .mhdg-sum{border:2px solid #fde047;border-radius:16px;background:rgba(66,32,6,.45);display:grid;grid-template-columns:repeat(3,minmax(0,1fr));text-align:center;padding:8px 4px}
 .mhdg-sum small{display:block;font-size:11px;font-weight:700;color:#fde68a}
 .mhdg-sum b{display:block;font-size:20px;font-weight:900;line-height:1.3;font-variant-numeric:tabular-nums;white-space:nowrap}
@@ -119735,13 +119887,17 @@ const rhythmDungeonStandSrc = (assistantId, mood) => {
 };
 const rhythmDungeonNum = n => (Number(n) || 0).toLocaleString('ja-JP');
 const RhythmDungeonScreen = ({
+  kind = 'dungeon',
   onBack,
   onPlayFloor,
   bestRecords,
   assistantId = 'mua'
 }) => {
   const st = useRhythmDungeonStore();
-  const [course, setCourse] = React.useState('shallow');
+  const [course, setCourse] = React.useState(kind === 'endless' ? 'endless' : 'middle');
+  React.useEffect(() => {
+    setCourse(kind === 'endless' ? 'endless' : c0 => c0 === 'endless' ? 'middle' : c0);
+  }, [kind]);
   const [chosen, setChosen] = React.useState('');
   const [busy, setBusy] = React.useState(false);
   const run = st.run;
@@ -119772,10 +119928,16 @@ const RhythmDungeonScreen = ({
   }, [run && run.picksLeft, run && run.floor]);
   const start = act(async () => {
     if (!ready[course]) return;
-    await RHYTHM_DUNGEON_STORE.update(() => ({
-      run: rhythmDungeonNewRun(course, Date.now(), RHYTHM_DUNGEON_STORE.today()),
-      last: null
-    }));
+    await RHYTHM_DUNGEON_STORE.update(s => {
+      const day = RHYTHM_DUNGEON_STORE.today();
+      const daily = s.daily && s.daily.day === day ? s.daily : rhythmDungeonNormalizeDaily(null, day);
+      if (rhythmDungeonLeft(daily, course) <= 0) return null;
+      return {
+        run: rhythmDungeonNewRun(course, Date.now(), day),
+        daily: rhythmDungeonUseOne(daily, course),
+        last: null
+      };
+    });
   });
   const reveal = act(async () => {
     await RHYTHM_DUNGEON_STORE.update(s => {
@@ -119846,13 +120008,20 @@ const RhythmDungeonScreen = ({
   if (!run && st.last) {
     const last = st.last;
     const down = !!last.down;
+    const lc = rhythmDungeonCourse(last.course);
+    const endless = lc.floors === 0;
+    const band = last.conquered ? `${lc.label} 踏破！` : down ? `B${last.floor} で力尽きた…` : last.cleared > 0 ? `帰還！ B${last.cleared} まで到達` : '潜らずに帰還';
+    const depthText = last.cleared > 0 ? `B${last.cleared}` : '—';
+    const lb = st.best[last.course] || rhythmDungeonNormalizeBestRow(null);
+    const third = endless ? React.createElement("div", null, React.createElement("small", null, "今週の最深"), React.createElement("b", null, lb.weekDepth > 0 ? `B${lb.weekDepth}` : '—')) : React.createElement("div", null, React.createElement("small", null, "今日の残り"), React.createElement("b", null, rhythmDungeonLeft(st.daily, last.course), "回"));
+    const note = last.newMarks && last.newMarks.length ? last.newMarks.includes('clear') ? `${lc.label}を初めて踏破しました` : `B${last.newMarks[last.newMarks.length - 1]} を初めて越えました` : '越えた階のビートPは全部もらえます';
     return React.createElement("div", {
       "data-mh-screen": true,
       "data-rhythm-dungeon": "result",
-      className: "mhdg"
+      className: `mhdg${endless ? ' inf' : ''}`
     }, css, React.createElement("div", {
-      className: `mhdg-band${down ? ' down' : ''}`
-    }, React.createElement("b", null, down ? `B${last.floor} で力尽きた…` : `帰還！ B${last.cleared} まで到達`)), React.createElement("div", {
+      className: `mhdg-band${last.conquered ? ' clear' : down ? ' down' : ''}`
+    }, React.createElement("b", null, band)), React.createElement("div", {
       className: "mhdg-body",
       style: {
         paddingTop: 8
@@ -119866,7 +120035,9 @@ const RhythmDungeonScreen = ({
       className: "mhdg-depth"
     }, React.createElement("span", {
       className: "mhdg-depth-n"
-    }, React.createElement("small", null, "到達した階"), React.createElement("b", null, "B", last.cleared)), rhythmDungeonStandSrc(assistantId, down ? 'troubled' : 'excited') ? React.createElement("img", {
+    }, last.conquered && React.createElement("span", {
+      className: "mhdg-stamp"
+    }, "踏破"), React.createElement("small", null, endless ? '到達した階' : lc.label), React.createElement("b", null, depthText)), rhythmDungeonStandSrc(assistantId, down ? 'troubled' : 'excited') ? React.createElement("img", {
       className: "mhdg-stand",
       src: rhythmDungeonStandSrc(assistantId, down ? 'troubled' : 'excited'),
       alt: ""
@@ -119874,9 +120045,9 @@ const RhythmDungeonScreen = ({
       className: "mhdg-col"
     }, React.createElement("div", {
       className: "mhdg-sum"
-    }, React.createElement("div", null, React.createElement("small", null, "合計の点数"), React.createElement("b", null, rhythmDungeonNum(last.score))), React.createElement("div", null, React.createElement("small", null, "ビートP"), React.createElement("b", null, "+", rhythmDungeonNum(last.points))), React.createElement("div", null, React.createElement("small", null, "この道の最深"), React.createElement("b", null, "B", st.best[last.course] ? st.best[last.course].depth : 0))), React.createElement("p", {
+    }, React.createElement("div", null, React.createElement("small", null, "合計の点数"), React.createElement("b", null, rhythmDungeonNum(last.score))), React.createElement("div", null, React.createElement("small", null, "ビートP"), React.createElement("b", null, "+", rhythmDungeonNum(last.points))), third), React.createElement("p", {
       className: "mhdg-note"
-    }, last.newMarks && last.newMarks.length ? `B${last.newMarks[last.newMarks.length - 1]} を初めて越えました` : '越えた階のビートPは全部もらえます'), React.createElement("div", {
+    }, note), React.createElement("div", {
       className: "mhdg-foot",
       style: {
         paddingLeft: 0,
@@ -119892,11 +120063,73 @@ const RhythmDungeonScreen = ({
       })
     }, "モード選び"), React.createElement(PlateButton, {
       onClick: closeLast
-    }, "もう一度潜る ▶")))));
+    }, endless ? '入口へ ▶' : 'ほかの段へ ▶')))));
+  }
+  if (!run && kind === 'endless') {
+    const b = st.best.endless || rhythmDungeonNormalizeBestRow(null);
+    const week = rhythmDungeonWeekKey(Date.now());
+    const left = rhythmDungeonLeft(st.daily, 'endless');
+    return React.createElement("div", {
+      "data-mh-screen": true,
+      "data-rhythm-dungeon": "entry-endless",
+      className: "mhdg inf"
+    }, css, React.createElement("div", {
+      className: "mhdg-hd"
+    }, React.createElement("button", {
+      type: "button",
+      className: "mhdg-back",
+      onClick: onBack
+    }, "← モード選びへ戻る")), React.createElement("div", {
+      className: "mhdg-body"
+    }, React.createElement("div", {
+      className: "mhdg-col",
+      style: {
+        flex: 1
+      }
+    }, React.createElement("h1", {
+      className: "mhdg-h1"
+    }, "無限回廊"), React.createElement("div", {
+      className: "mhdg-gate"
+    }, React.createElement("div", {
+      className: "mhdg-rec",
+      style: {
+        left: 10
+      }
+    }, "今週の最深", React.createElement("b", null, b.week === week && b.weekDepth > 0 ? `B${b.weekDepth}` : '—')), React.createElement("div", {
+      className: "mhdg-rec",
+      style: {
+        right: 10,
+        textAlign: 'right'
+      }
+    }, "これまでの最深", React.createElement("b", null, b.depth > 0 ? `B${b.depth}` : '—')), React.createElement("div", {
+      className: "mhdg-door"
+    }), React.createElement("div", {
+      className: "mhdg-say"
+    }, "どこまで潜れるかな？"), rhythmDungeonFaceSrc(assistantId) ? React.createElement("img", {
+      className: "mhdg-face",
+      src: rhythmDungeonFaceSrc(assistantId),
+      alt: ""
+    }) : null)), React.createElement("div", {
+      className: "mhdg-col"
+    }, React.createElement("div", {
+      className: "mhdg-rule"
+    }, React.createElement("span", null, React.createElement("b", null, "終わりなし"), "5階ごとにボス"), React.createElement("span", null, React.createElement("b", null, "難しくなる"), "HARD→MASTER"), React.createElement("span", null, React.createElement("b", null, "1日1回"), "4時に戻る")), React.createElement("div", {
+      className: "mhdg-foot",
+      style: {
+        paddingLeft: 0,
+        paddingRight: 0
+      }
+    }, React.createElement(PlateButton, {
+      "data-rhythm-dungeon-start": true,
+      disabled: !ready.endless || left <= 0 || busy,
+      onClick: start
+    }, left > 0 ? '潜る ▶' : '今日は潜りました')))));
   }
   if (!run) {
     const b = st.best[course] || rhythmDungeonNormalizeBestRow(null);
-    const week = rhythmDungeonWeekKey(Date.now());
+    const cc = rhythmDungeonCourse(course);
+    const leftNow = rhythmDungeonLeft(st.daily, course);
+    const say = b.clears > 0 ? `${cc.label}は踏破ずみ！` : b.depth > 0 ? `あと${cc.floors - b.depth}階で踏破！` : 'どの段に潜る？';
     return React.createElement("div", {
       "data-mh-screen": true,
       "data-rhythm-dungeon": "entry",
@@ -119916,44 +120149,57 @@ const RhythmDungeonScreen = ({
       }
     }, React.createElement("h1", {
       className: "mhdg-h1"
-    }, "ビートダンジョン"), React.createElement("div", {
-      className: "mhdg-gate"
+    }, "ダンジョン"), React.createElement("div", {
+      className: "mhdg-gate",
+      style: {
+        minHeight: 110
+      }
     }, React.createElement("div", {
       className: "mhdg-rec",
       style: {
         left: 10
       }
-    }, "この道の最深", React.createElement("b", null, b.depth > 0 ? `B${b.depth}` : '—')), React.createElement("div", {
-      className: "mhdg-rec",
-      style: {
-        right: 10,
-        textAlign: 'right'
-      }
-    }, "今週の最深", React.createElement("b", null, b.week === week && b.weekDepth > 0 ? `B${b.weekDepth}` : '—')), React.createElement("div", {
+    }, cc.label, "の最深", React.createElement("b", null, b.depth > 0 ? `B${b.depth}` : '—', " / ", cc.floors)), React.createElement("div", {
       className: "mhdg-door"
     }), React.createElement("div", {
       className: "mhdg-say"
-    }, "どこまで潜れるかな？"), React.createElement("img", {
+    }, say), rhythmDungeonFaceSrc(assistantId) ? React.createElement("img", {
       className: "mhdg-face",
       src: rhythmDungeonFaceSrc(assistantId),
       alt: ""
-    }))), React.createElement("div", {
+    }) : null)), React.createElement("div", {
       className: "mhdg-col"
     }, React.createElement("div", {
-      className: "mhdg-seg"
-    }, RHYTHM_DUNGEON_COURSE_IDS.map(id => {
+      className: "mhdg-tiers"
+    }, RHYTHM_DUNGEON_TIER_IDS.map(id => {
       const k = RHYTHM_DUNGEON_COURSES[id];
+      const left = rhythmDungeonLeft(st.daily, id);
+      const row = st.best[id] || {};
       return React.createElement("button", {
         key: id,
         type: "button",
         "data-rhythm-dungeon-course": id,
-        className: course === id ? 'on' : '',
+        className: `mhdg-tier${course === id ? ' on' : ''}`,
         disabled: !ready[id],
         onClick: () => setCourse(id)
-      }, React.createElement("b", null, k.label), React.createElement("small", null, ready[id] ? k.range : `MASTER ${RHYTHM_DUNGEON_MIN_SONGS}曲から`));
-    })), React.createElement("div", {
-      className: "mhdg-rule"
-    }, React.createElement("span", null, React.createElement("b", null, "終わりなし"), "5階ごとにボス"), React.createElement("span", null, React.createElement("b", null, "ライフ", RHYTHM_DUNGEON_LIFE), "次へ持ち越し"), React.createElement("span", null, React.createElement("b", null, "曲は秘密"), "入って分かる")), React.createElement("div", {
+      }, React.createElement("span", {
+        className: "nm"
+      }, React.createElement("b", null, k.label), React.createElement("small", null, ready[id] ? k.range : `${k.need} が開いた曲 ${RHYTHM_DUNGEON_MIN_SONGS}曲から`)), row.clears > 0 && React.createElement("span", {
+        className: "clr"
+      }, "踏破"), React.createElement("span", {
+        className: "fl2"
+      }, k.floors, "階"), React.createElement("span", {
+        className: "left",
+        "aria-label": `今日あと${left}回`
+      }, Array.from({
+        length: k.perDay
+      }, (_, i) => React.createElement("i", {
+        key: i,
+        className: i < left ? '' : 'off'
+      }))));
+    })), React.createElement("p", {
+      className: "mhdg-note"
+    }, "1日に各", cc.perDay, "回(4時に戻る)・ボスは5階ごと"), React.createElement("div", {
       className: "mhdg-foot",
       style: {
         paddingLeft: 0,
@@ -119961,9 +120207,9 @@ const RhythmDungeonScreen = ({
       }
     }, React.createElement(PlateButton, {
       "data-rhythm-dungeon-start": true,
-      disabled: !ready[course] || busy,
+      disabled: !ready[course] || leftNow <= 0 || busy,
       onClick: start
-    }, "潜る ▶")))));
+    }, leftNow > 0 ? `${cc.label}に潜る ▶` : '今日の回数は終わり')))));
   }
   if (run.picksLeft > 0) {
     const offer = run.offer || [];
@@ -120062,8 +120308,10 @@ const RhythmDungeonScreen = ({
     }, "演奏する ▶")));
   }
   const from = Math.max(1, run.floor - 3);
+  const last = c.floors > 0 ? c.floors : Infinity;
+  const from2 = Math.max(1, Math.min(from, last - 7));
   const rows = [];
-  for (let f = from; f < from + 8; f++) rows.push(f);
+  for (let f = from2; f < from2 + 8 && f <= last; f++) rows.push(f);
   const byFloor = Object.fromEntries(run.floors.map(r => [r.floor, r]));
   const boss = rhythmDungeonIsBoss(run.floor);
   return React.createElement("div", {
@@ -340106,6 +340354,7 @@ function MonsterHeroGame() {
     RHYTHM_MASU_BEAT: 'management',
     RHYTHM_MODE_SELECT: 'rhythmModeSelect',
     RHYTHM_DUNGEON: 'rhythmModeSelect',
+    RHYTHM_ENDLESS: 'rhythmModeSelect',
     RAID_JACK: 'home',
     RAID_JACK_PREP: 'home',
     FRIENDS: 'home',
@@ -365091,7 +365340,7 @@ function MonsterHeroGame() {
         if (rhythmPlay.from === 'dungeon') {
           if (typeof rhythmDungeonAbandonFloor === 'function') void rhythmDungeonAbandonFloor();
           setRhythmPlay(null);
-          setGameState('RHYTHM_DUNGEON');
+          setGameState(rhythmPlay.dungeonBack === 'RHYTHM_ENDLESS' ? 'RHYTHM_ENDLESS' : 'RHYTHM_DUNGEON');
           return;
         }
         if (rhythmPlay.from === 'multi' && !RHYTHM_MULTI.hasReported(rhythmPlay.multiStartId)) RHYTHM_MULTI.reportResult(rhythmPlay.multiStartId, null, true, {
@@ -365155,7 +365404,8 @@ function MonsterHeroGame() {
           to: 'RHYTHM_MULTI'
         });
       }
-    }), gameState === 'RHYTHM_DUNGEON' && React.createElement(RhythmDungeonScreen, {
+    }), (gameState === 'RHYTHM_DUNGEON' || gameState === 'RHYTHM_ENDLESS') && React.createElement(RhythmDungeonScreen, {
+      kind: gameState === 'RHYTHM_ENDLESS' ? 'endless' : 'dungeon',
       bestRecords: rhythmBestRecords,
       onBack: () => setGameState('RHYTHM_MODE_SELECT'),
       onPlayFloor: (song, difficulty, config) => {
@@ -365164,7 +365414,8 @@ function MonsterHeroGame() {
           song,
           difficulty,
           from: 'dungeon',
-          dungeon: config
+          dungeon: config,
+          dungeonBack: gameState
         });
         setGameState('RHYTHM_PLAY');
       }
@@ -365266,6 +365517,7 @@ function MonsterHeroGame() {
         exiting: rhythmExitingRun,
         onSolo: () => setGameState('RHYTHM_DEMO_HOME'),
         onDungeon: typeof rhythmDungeonOpen === 'function' && rhythmDungeonOpen() ? () => setGameState('RHYTHM_DUNGEON') : null,
+        onEndless: () => setGameState('RHYTHM_ENDLESS'),
         onHelp: () => {
           setRhythmHelpTopicId(null);
           setGameState('RHYTHM_DEMO_HELP');

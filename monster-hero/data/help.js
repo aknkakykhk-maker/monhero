@@ -3991,6 +3991,7 @@ const HELP_SCREEN_COVERAGE = {
   RHYTHM_MODE_SELECT:   'rhythm/rhythm-mode-select',
   // ビートダンジョン(2026-12-10・公開の印は切ったまま)。公開するときに専用の項目を足して差し替える
   RHYTHM_DUNGEON:       'rhythm/rhythm-mode-select',
+  RHYTHM_ENDLESS:       'rhythm/rhythm-mode-select',
   // マスモン一覧(モンヒロビート)。マルチに呼んだマスモンのビートLv(2026-10-07)
   RHYTHM_MASU_BEAT:     'rhythm/rhythm-buddy',
   // デバッグ戦の設定(難易度→敵→勇者モン→開始)。デバッグ設定のメニューから切り出したもの

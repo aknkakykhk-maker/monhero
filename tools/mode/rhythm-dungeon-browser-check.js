@@ -15,12 +15,23 @@ const TAG = process.env.SHOT_TAG || `${W}x${H}`;
 let ng = 0;
 const check = (name, ok, detail = '') => { if (!ok) ng++; console.log(`${ok ? 'OK' : 'NG'}: ${name}${detail ? ' — ' + detail : ''}`); };
 
+// HELL の段を開いた人(無料で HELL の譜面がある曲の MASTER を12曲クリアした記録)。検査のブラウザの中だけ
+const vm = require('vm');
+const hellSeedIds = (() => { try {
+  const root = path.resolve(__dirname, '..', '..'); const c = {};
+  vm.runInNewContext(`${fs.readFileSync(path.join(root, 'monster-hero/data/rhythm-mode.js'), 'utf8')}\nthis.H=Object.keys(RHYTHM_HELL_CHARTS);this.P=RHYTHM_DEMO_SONG_IDS;`, c);
+  const owned = fs.readFileSync(path.join(root, 'monster-hero/src/parts/39-rhythm-song-owned.jsx'), 'utf8');
+  const paid = new Set([...(owned.match(/RHYTHM_SONG_PRICES = Object\.freeze\(\{([^}]*)\}/) || ['', ''])[1].matchAll(/([a-z0-9_]+):/g)].map((m) => m[1]));
+  return c.H.filter((id) => c.P.includes(id) && !paid.has(id) && !/_short$/.test(id)).slice(0, 12);
+} catch (e) { return []; } })();
+const HELL_OPEN = process.env.HELL_OPEN === '1';
 const seed = (preview) => `(() => {
   const put = (k, v) => { if (localStorage.getItem(k) === null) localStorage.setItem(k, JSON.stringify(v)); };
   put('mh_breeder_name', 'テスト'); put('mh_breeder_icon', 'Mocchi'); put('mh_onboarded', true);
   put('mh_tutorial_seen_v1', true); put('mh_battle_tutorial_seen_v1', true); put('mh_battle_tutorial_guide_shown_v1', true);
   put('mh_rhythm_tutorial_seen_v1', true); put('mh_quick_rhythm_intro_seen_v1', true); put('mh_quick_rhythm_bg_seen_v1', true);
   put('mh_monster_roster', ['Suezo', 'Golem', 'Tiger', 'Ham', 'Pixie', 'Monol', 'Oboro', 'Mocchi']);
+  ${HELL_OPEN ? `put('mh_rhythm_best_v1', ${JSON.stringify(Object.fromEntries(hellSeedIds.map((id) => [id, { MASTER: { bestScore: 900000, maxCombo: 500, played: true, clear: true } }])))});` : ''}
   ${preview ? "localStorage.setItem('mh_rhythm_dungeon_preview_proto','1');" : "localStorage.removeItem('mh_rhythm_dungeon_preview_proto');"}
 })()`;
 
@@ -73,14 +84,23 @@ const click = (page, sel) => page.evaluate((s) => { const el = document.querySel
   const page = await ctx.newPage();
   page.on('pageerror', (e) => errors.push(String(e && e.message || e)));
   await openModeSelect(page);
-  check('見る印の端末では、モード選びに札が出る', !!(await page.$('[data-rhythm-mode-dungeon]')));
+  check('見る印の端末では、モード選びにダンジョンと無限回廊の2枚が出る', !!(await page.$('[data-rhythm-mode-dungeon]')) && !!(await page.$('[data-rhythm-mode-endless]')));
   await shot(page, '1-mode');
   await click(page, '[data-rhythm-mode-dungeon]');
   check('札を押すと入口', await screenIs(page, 'entry'));
-  check('浅い道は始めた人でも選べる', await page.evaluate(() => !document.querySelector('[data-rhythm-dungeon-course="shallow"]')?.disabled));
+  check('段は4つ(初級・中級・上級・HELL)', await page.evaluate(() => [...document.querySelectorAll('[data-rhythm-dungeon-course]')].map((b) => b.dataset.rhythmDungeonCourse).join() === 'beginner,middle,upper,hell'));
+  check('中級は始めた人でも選べる', await page.evaluate(() => !document.querySelector('[data-rhythm-dungeon-course="middle"]')?.disabled));
+  check(HELL_OPEN ? 'HELL が開いた人は HELL の段を選べる' : 'HELL を開いていない人は HELL の段を選べない', await page.evaluate((open) => !!document.querySelector('[data-rhythm-dungeon-course="hell"]')?.disabled === !open, HELL_OPEN));
   await shot(page, '2-entry');
+  if (HELL_OPEN) {
+    await click(page, '[data-rhythm-dungeon-course="hell"]');
+    await shot(page, '2-entry-hell');
+    await click(page, '[data-rhythm-dungeon-course="middle"]');
+  }
   await click(page, '[data-rhythm-dungeon-start]');
   check('潜るで階の地図(B1)', await screenIs(page, 'map'));
+  const dly = await page.evaluate(async () => JSON.parse(localStorage.getItem('mh_rhythm_dungeon_daily_v1') || 'null'));
+  check('潜り始めたら今日の回数を1つ使う(mh_rhythm_dungeon_daily_v1)', !!dly && dly.counts && dly.counts.middle === 1, JSON.stringify(dly));
   await shot(page, '3-map');
   await click(page, '[data-rhythm-dungeon-dive]');
   check('B1 へ潜るで曲がめくれる', await screenIs(page, 'reveal'));
@@ -113,7 +133,29 @@ const click = (page, sel) => page.evaluate((s) => { const el = document.querySel
   check('帰還で結果', await screenIs(page, 'result'));
   await shot(page, '8-result');
   const best = await page.evaluate(() => JSON.parse(localStorage.getItem('mh_rhythm_dungeon_best_v1') || 'null'));
-  check('記録は mh_rhythm_dungeon_best_v1 に B1', !!best && best.shallow && best.shallow.depth === 1, JSON.stringify(best && best.shallow));
+  check('記録は mh_rhythm_dungeon_best_v1 に B1', !!best && best.middle && best.middle.depth === 1, JSON.stringify(best && best.middle));
+  // 踏破: 初級の最後の階(B5)を越えた所を呼ぶ
+  await click(page, '[data-rhythm-dungeon="result"] .mhg-plate:not(.thin)');
+  await screenIs(page, 'entry');
+  await click(page, '[data-rhythm-dungeon-course="beginner"]');
+  await click(page, '[data-rhythm-dungeon-start]');
+  await screenIs(page, 'map');
+  await page.evaluate(async () => { await RHYTHM_DUNGEON_STORE.update((s) => ({ run: { ...s.run, floor: 5, cleared: 4, next: { songId: s.run.used[0] || 'x', diffId: 'HARD', level: 9, owner: 'x', boss: true } } })); await rhythmDungeonFinishFloor({ score: 987654, maxCombo: 300, cleared: true, dungeonEndLife: 500 }); });
+  check('初級の B5 を越えたら踏破の結果', await screenIs(page, 'result') && await page.evaluate(() => /初級 踏破/.test(document.querySelector('[data-rhythm-dungeon="result"]')?.innerText || '')));
+  await shot(page, '9-clear');
+  // 無限回廊
+  await click(page, '[data-rhythm-dungeon="result"] .mhg-plate.thin');
+  await page.waitForSelector('[data-rhythm-mode-endless]', { timeout: 8000 }).catch(() => {});
+  await click(page, '[data-rhythm-mode-endless]');
+  check('無限回廊の入口', await screenIs(page, 'entry-endless'));
+  await shot(page, '10-endless');
+  await click(page, '[data-rhythm-dungeon-start]');
+  check('無限回廊も潜れる(1日1回)', await screenIs(page, 'map'));
+  await click(page, '[data-rhythm-dungeon-retreat]');
+  await screenIs(page, 'result');
+  await shot(page, '11-endless-result');
+  await click(page, '[data-rhythm-dungeon="result"] .mhg-plate:not(.thin)');
+  check('無限回廊は今日もう潜れない', await screenIs(page, 'entry-endless') && await page.evaluate(() => !!document.querySelector('[data-rhythm-dungeon-start]')?.disabled));
   check('今の自己ベスト(mh_rhythm_best_v1)は書き換えない', (await page.evaluate(() => localStorage.getItem('mh_rhythm_best_v1'))) === bestBefore);
   check('ページのエラーが無い', errors.length === 0, errors.slice(0, 3).join(' / '));
   await browser.close();
