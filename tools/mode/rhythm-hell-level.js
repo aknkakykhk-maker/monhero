@@ -237,14 +237,16 @@ const r2=v=>Math.round(v*100)/100;
 const hellLevel=(chart,{explain=false,ticks,tickWork=L.TICK_WORK,slide,songId='',grid=null,combined=true}={})=>{
   const ex=extract(chart);if(!ex)return null;
   if(combined!==false&&ticks==null)ticks=L.autoTicks(chart,songId,'HELL',grid);
-  const per=perNote(ex),speed=speedOf(chart,L.WORK_V3,ticks,tickWork,slide,{songId,combined}),coord=coordOf(per),exact=combine(speed,coord);
+  // 難易度ごとの合わせ(2026-12-10 r1210-092・HELL の割合)。合わせ方は S と C の1次式なので、合わせた値にそのまま掛ける(v3 の Lv. と同じ割合)
+  const F=combined===false?1:L.DIFFICULTY_LEVEL_FACTOR.HELL;
+  const per=perNote(ex),speed=speedOf(chart,L.WORK_V3,ticks,tickWork,slide,{songId,combined}),coord=coordOf(per),exact=combine(speed,coord)*F;
   const counts={};for(const k of FEATURE_KEYS)counts[k]=0;
   for(const r of ex.rows)for(const k of FEATURE_KEYS)if(r.f[k])counts[k]++;
   const out={level:clamp(Math.round(exact),L.LEVEL_MIN,L.LEVEL_MAX),exact:r2(exact),speed:r2(speed),coord:r2(coord),notes:ex.notes,counts,
     perNote:Object.fromEntries(COORD_KEYS.map(k=>[k,r2(per[k])]))};
   if(explain){
     const without=({s=[],c=[]})=>{const w={...L.WORK_V3};for(const k of s)w[k]=0;const cw={...COORD_WEIGHTS};for(const k of c)cw[k]=0;
-      return combine(s.length?speedOf(chart,w,ticks,tickWork,slide,{songId,combined}):speed,coordOf(per,cw));};
+      return combine(s.length?speedOf(chart,w,ticks,tickWork,slide,{songId,combined}):speed,coordOf(per,cw))*F;};
     out.groups={};for(const [name,keys] of BREAKDOWN)out.groups[name]=r2(exact-without(keys));
     const all={s:BREAKDOWN.flatMap(b=>b[1].s),c:BREAKDOWN.flatMap(b=>b[1].c)};
     out.base=r2(without(all));                       // 速さと量だけ(空中・押さえながら・交差・連打を全部抜いた値)
@@ -274,7 +276,7 @@ const hellCharts=()=>{
 const calibrate=({others=.15,p=COMBINE_P}={})=>{
   const rows=hellCharts().map(c=>({id:c.songId,shown:L.shownLevel(c.songId,c.difficulty,c.chart),
     v3:L.chartLevel(c.chart,{formula:'v3',songId:c.songId,difficulty:'HELL'}).level,speed:speedOf(c.chart,L.WORK_V3,undefined,L.TICK_WORK,undefined,{songId:c.songId}),per:perNote(extract(c.chart))})).map(r=>({...r,anchor:r.shown!==r.v3}));
-  const K=COORD_KEYS,pred=(r,q)=>combine(r.speed,coordOf(r.per,Object.fromEntries(K.map((k,i)=>[k,q[i]])),q[K.length]),p);
+  const K=COORD_KEYS,pred=(r,q)=>combine(r.speed,coordOf(r.per,Object.fromEntries(K.map((k,i)=>[k,q[i]])),q[K.length]),p)*L.DIFFICULTY_LEVEL_FACTOR.HELL;
   const loss=(set,q)=>{let s=0;for(const r of set){const e=pred(r,q)-r.shown;s+=(r.anchor?1:others)*e*e;}for(let i=0;i<K.length;i++)s+=.0005*q[i]*q[i];return s;};
   const fit=set=>{let q=new Array(K.length+1).fill(50);q[K.length]=5;let best=loss(set,q);
     for(let sweep=0;sweep<200;sweep++){let moved=false;
