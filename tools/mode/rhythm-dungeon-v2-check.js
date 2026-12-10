@@ -339,5 +339,6 @@ ok('本体: 装備ありの回は endlessGear を装備ありの表へ送る', /
   ok('段5 演奏: 作り変えはダンジョンの呪いのときだけ・助手の手は決めたレーンのノーツだけ', /if\(!dungeonChartCurses\|\|typeof rhythmDungeonTransformChart!=='function'\)return base;/.test(play) && /rhythmPreviewHandsStart\(playAreaRef\.current,\{notes:dungeonBuddyNotes\}\)/.test(play) && /dungeonBuddyShare:dungeonBuddyShareRef\.current/.test(play));
 }
 ok('保存: 扉が4つ(緑の影のかけら)でも読み直して4つ(ミハリの指摘)', D.rhythmDungeonNormalizeRun({ ...D.rhythmDungeonNewRun('middle', 0, 'd', true), day: 'd', doors: [{ kind: 'normal' }, { kind: 'rest' }, { kind: 'curse', curses: ['mirror'] }, { kind: 'treasure' }] }, 'd').doors.length === 4);
+ok('演奏: ライフの数字と減った量は整数で出す(ダンジョンの倍率で端数が出るため・中の値は変えない)', /const life=useRhythmHudPick\(hud,h=>Math\.ceil\(Number\(h\.life\)\|\|0\)\)/.test(play) && /rhythmSetText\(lifeDamage,String\(Math\.min\(-1,Math\.round\(lifeDelta\)\)\)\)/.test(play));
 console.log(ng ? `NG ${ng} 件` : '全部 OK');
 process.exit(ng ? 1 : 0);
