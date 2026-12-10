@@ -1,0 +1,93 @@
+{
+ "images/enemies/santa-black.png": {
+  "src": "8ba794c2c96aa037",
+  "out": "images/small-art/enemies/santa-black.png",
+  "w": 351,
+  "h": 480,
+  "where": "HOME のレイドボスの札(約 90×120 で出す)"
+ },
+ "images/enemies/santa-red.png": {
+  "src": "f71534e6a7d570d7",
+  "out": "images/small-art/enemies/santa-red.png",
+  "w": 329,
+  "h": 480,
+  "where": "HOME のレイドボスの札(倒したあと)"
+ },
+ "images/story-bg/monhero_plaza.jpg": {
+  "src": "f87f3b7c0303810f",
+  "out": "images/small-art/story-bg/monhero_plaza.jpg",
+  "w": 240,
+  "h": 240,
+  "where": "助手ライフの家の部屋の窓(約 17×28 で出す)"
+ },
+ "images/story-bg/monhero_plaza_evening.jpg": {
+  "src": "19ef13299d22fe48",
+  "out": "images/small-art/story-bg/monhero_plaza_evening.jpg",
+  "w": 240,
+  "h": 240,
+  "where": "助手ライフの家の部屋の窓(約 17×28 で出す)"
+ },
+ "images/story-bg/monhero_night.jpg": {
+  "src": "0cabba4b5544e250",
+  "out": "images/small-art/story-bg/monhero_night.jpg",
+  "w": 240,
+  "h": 240,
+  "where": "助手ライフの家の部屋の窓(約 17×28 で出す)"
+ },
+ "images/story-bg/forest_morning.jpg": {
+  "src": "f66f2e1ec0d01fab",
+  "out": "images/small-art/story-bg/forest_morning.jpg",
+  "w": 240,
+  "h": 240,
+  "where": "助手ライフの家の部屋の窓(約 17×28 で出す)"
+ },
+ "images/story-bg/forest_deep.jpg": {
+  "src": "cb8cc7bf20d04641",
+  "out": "images/small-art/story-bg/forest_deep.jpg",
+  "w": 240,
+  "h": 240,
+  "where": "助手ライフの家の部屋の窓(約 17×28 で出す)"
+ },
+ "images/story-bg/forest_evening.jpg": {
+  "src": "33697303ec68e822",
+  "out": "images/small-art/story-bg/forest_evening.jpg",
+  "w": 240,
+  "h": 240,
+  "where": "助手ライフの家の部屋の窓(約 17×28 で出す)"
+ },
+ "images/story-bg/forest_night.jpg": {
+  "src": "28ceba951843686b",
+  "out": "images/small-art/story-bg/forest_night.jpg",
+  "w": 240,
+  "h": 240,
+  "where": "助手ライフの家の部屋の窓(約 17×28 で出す)"
+ },
+ "images/home/market-scene.webp": {
+  "src": "e2e72e51b704aa6b",
+  "out": "images/small-art/home/market-scene.webp",
+  "w": 1200,
+  "h": 1200,
+  "where": "マーケット・神殿・M/B管理の上の場面の絵(幅 354〜448px で出す)"
+ },
+ "images/home/temple-scene.webp": {
+  "src": "11983d50237652ba",
+  "out": "images/small-art/home/temple-scene.webp",
+  "w": 1200,
+  "h": 1200,
+  "where": "マーケット・神殿・M/B管理の上の場面の絵(幅 354〜448px で出す)"
+ },
+ "images/home/management-scene.webp": {
+  "src": "88191bb750330fdf",
+  "out": "images/small-art/home/management-scene.webp",
+  "w": 1200,
+  "h": 1200,
+  "where": "マーケット・神殿・M/B管理の上の場面の絵(幅 354〜448px で出す)"
+ },
+ "images/home/temple-altar.webp": {
+  "src": "5a47b122e3882a55",
+  "out": "images/small-art/home/temple-altar.webp",
+  "w": 1200,
+  "h": 1200,
+  "where": "マーケット・神殿・M/B管理の上の場面の絵(幅 354〜448px で出す)"
+ }
+}
