@@ -1,0 +1,8 @@
+listen:the_kiosk_beat | mua excited 0:29でいきなりいちばん強くなるの！ 最初からアガっちゃう♪
+listen:the_kiosk_beat | kiki normal 1:00と1:21で静かになるんでつ。そのあとまた強くなるのがきれいでつ
+listen:the_kiosk_beat | momosuke excited いちばん強い所が0:29・1:04・2:00って3回も来るんだよ♡ ずっと楽しいね♡
+listen:the_kiosk_beat | dra happy BPM197で3分ある長い道だ。山が3つあるから、息切れするなよ
+listen:the_kiosk_beat | atsu happy 2:59で静かになって終わるから、そこまで走りきればいいよね笑
+listen:the_kiosk_beat | kyuko happy 強い→静か→強いを何回もくり返して、2:00で最後の山が来る作りなんだよね〜
+listen:the_kiosk_beat | sorashido normal BPM197、強い音32%・軽い音1%。強い音がとても多い曲です・・・！
+listen:the_kiosk_beat | erubin normal 1:21の静かな所で一度指を休めて、2:00からの山に備えようかな

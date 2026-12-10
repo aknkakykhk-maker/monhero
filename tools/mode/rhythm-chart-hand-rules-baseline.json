@@ -4277,6 +4277,41 @@
    "besideHeldBand": 0,
    "fastSameSide": 41,
    "heldHandSwitch": 0
+  },
+  "the_kiosk_beat/EASY": {
+   "sideHeightSwitch": 0,
+   "skyAfterGround": 0,
+   "besideHeldBand": 0,
+   "fastSameSide": 0,
+   "heldHandSwitch": 0
+  },
+  "the_kiosk_beat/NORMAL": {
+   "sideHeightSwitch": 0,
+   "skyAfterGround": 0,
+   "besideHeldBand": 0,
+   "fastSameSide": 0,
+   "heldHandSwitch": 0
+  },
+  "the_kiosk_beat/HARD": {
+   "sideHeightSwitch": 0,
+   "skyAfterGround": 0,
+   "besideHeldBand": 0,
+   "fastSameSide": 3,
+   "heldHandSwitch": 0
+  },
+  "the_kiosk_beat/EXPERT": {
+   "sideHeightSwitch": 0,
+   "skyAfterGround": 0,
+   "besideHeldBand": 0,
+   "fastSameSide": 7,
+   "heldHandSwitch": 0
+  },
+  "the_kiosk_beat/MASTER": {
+   "sideHeightSwitch": 0,
+   "skyAfterGround": 0,
+   "besideHeldBand": 0,
+   "fastSameSide": 31,
+   "heldHandSwitch": 0
   }
  },
  "history": [
@@ -4513,6 +4548,11 @@
   {
    "at": "2026-12-10T23:53",
    "reason": "新曲 MŪ：偽りの凱歌 を公開(新曲の行だけ足した)",
+   "changed": 5
+  },
+  {
+   "at": "2026-12-10T14:56",
+   "reason": "新曲 the kiosk beat を公開(台帳 r1210-097)・この曲の行だけ足した",
    "changed": 5
   }
  ]

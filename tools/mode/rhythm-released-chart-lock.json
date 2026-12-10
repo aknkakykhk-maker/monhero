@@ -672,7 +672,13 @@
   "mu_itsuwari_no_gaika/hell": "55bc7698578d3ff4",
   "zenbu_hissatsuwaza/hell": "52af5d2cacf4545f",
   "megalovania_sans/hell": "b54acba215aae1da",
-  "megalovania_smash/hell": "2ba3b2a5cd05b394"
+  "megalovania_smash/hell": "2ba3b2a5cd05b394",
+  "the_kiosk_beat/easy": "a85a7f9b5cc6b3ca",
+  "the_kiosk_beat/normal": "3dd0a11188d3280c",
+  "the_kiosk_beat/hard": "e2ce4c779c26db85",
+  "the_kiosk_beat/expert": "57ab9e968becb0e3",
+  "the_kiosk_beat/master": "3cb89a578e7670e6",
+  "the_kiosk_beat/hell": "6b4486f264c2de92"
  },
  "history": [
   {
@@ -1722,6 +1728,18 @@
     "mu_itsuwari_no_gaika/expert",
     "mu_itsuwari_no_gaika/master",
     "mu_itsuwari_no_gaika/hell"
+   ]
+  },
+  {
+   "at": "2026-12-10 23:58",
+   "reason": "新曲 the kiosk beat を公開 台帳「r1210-097」",
+   "changed": [
+    "the_kiosk_beat/easy",
+    "the_kiosk_beat/normal",
+    "the_kiosk_beat/hard",
+    "the_kiosk_beat/expert",
+    "the_kiosk_beat/master",
+    "the_kiosk_beat/hell"
    ]
   }
  ]
