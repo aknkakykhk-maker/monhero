@@ -37,7 +37,7 @@ const existing = (read('monster-hero/src/parts/25-storage.jsx') + read('monster-
 ok('保存キーが今のキーと重ならない', keys.every((k) => !existing.includes(`'${k}'`)));
 
 // 社長の決めごと
-ok('強化は6種類', D.RHYTHM_DUNGEON_BOONS.length === 6);
+ok('今の潜りの強化は6種類(違う遊びの強化は v2 の印つき・rhythm-dungeon-v2-check.js)', D.RHYTHM_DUNGEON_BOONS.filter((b) => !b.v2).length === 6);
 ok('回復の強化が2つ(最大ライフ+200・階ごとに回復80)', D.RHYTHM_DUNGEON_BOONS.filter((b) => b.heal).map((b) => b.id).join() === 'life200,heal80');
 ok('ごほうびは「多め」 1階 +40・ボス +100', D.RHYTHM_DUNGEON_REWARD.floor === 40 && D.RHYTHM_DUNGEON_REWARD.boss === 100);
 ok('ボスは5階ごと(終わりなし)', [5, 10, 15, 50].every(D.rhythmDungeonIsBoss) && ![1, 4, 6, 11].some(D.rhythmDungeonIsBoss));
