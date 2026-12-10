@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: a2ff95fce1912aa5
+// source-sha256: 67540cf7fb60a0fc
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -122020,7 +122020,7 @@ const RhythmDungeonScreen = ({
       "data-rhythm-dungeon-found-next": true,
       disabled: busy,
       onClick: closeFound(false)
-    }, "つぎへ ▶")));
+    }, "次へ ▶")));
   }
   if (run.picksLeft > 0) {
     const offer = run.offer || [];
