@@ -377,3 +377,18 @@ opt-in の後処理。SONGS に `levelSettle:true` を書いた曲だけに効�
   配信データの書き戻し(`rhythm-runtime-notes.js` の `runtimeRow`)も `nodeMs` を書くので、あとの直しの道具で節が落ちない
 - 見張り: `rhythm-chart-chain-slide-check.js`(道具の決まり)・`rhythm-node-band-check.js`(公開する譜面。chainSlide を書いた曲を入れてよい曲に数える)。
   見本: [`docs/progress/chain-slide-generator-2026-12-10/`](../progress/chain-slide-generator-2026-12-10/)
+
+## CHAIN SLIDE の形の語彙(2026-12-10・社長「急に右にいって急に左に折れるとかジグザグとかね」「いろんなバリエーション増やしてほしいね」・Rev.48)
+
+Rev.47 の CHAIN SLIDE は1本の斜め(3本に1本少し曲がる)だけだった。`rhythm-chart-chain-shapes.js` が、1本の帯の中で向きが急に変わる形を聞かせ所ごとに組み立てる。
+
+- **既定は切**。曲の一覧に `chainShapes:true`(入りの形すべて)か `chainShapes:["kink_shallow","zigzag"]`(書いた形だけ)を書いた曲だけ。CHAIN SLIDE が入りの曲で効く。
+  `--chain-shapes all|<id,id>` / `--no-chain-shapes` で試せる。書いていない曲は Rev.47 と1音も同じ(3曲×6難易度で突き合わせた)。
+  **社長が見本を見て OK するまで新曲に書かない**(見本: [`docs/progress/chain-slide-shapes-2026-12-10/`](../progress/chain-slide-shapes-2026-12-10/))
+- **形**(`CHAIN_SHAPE_CATALOG`・形ごとに `on` で入り切り): 1本の斜め・浅いくの字・深いくの字・行って戻る・階段(EXPERT から)/ジグザグ・広がるジグザグ・狭まるジグザグ・S字・
+  鏡(左右の手で同時に逆向き)・端を押さえながらくの字(MASTER から・HELL は使わない)/折れ目でタップ(EXPERT から・HELL は使わない)。HARD は1本の斜めだけ
+- **ひな形を並べない**: 折れる位置は帯の中の音のある格子(打点)に合わせ、振れ幅は難易度の速さの幅の中で場所ごとに変える。使った形を数え、曲の時間でとなりの帯と同じ形は後回しにする。乱数は使わない
+- **守ること**: 地上・長さ 0.3〜1 秒(1本の斜めは 0.3〜0.5 秒のまま)・動く区間はどれも普通のスライドの上限より速く CHAIN SLIDE の上限の9割まで
+  (片手の半分で動く鏡だけ7割から・速い曲は幅1レーンの帯)・1区間の短さの下限(EXPERT 170ms・MASTER 120ms・HELL 105ms)・点は半レーン刻み・道の中。
+  2本の手を使う形は左右の受け持ちを分け、帯どうし・ノーツと重ならない。量は Rev.47 と同じ上限
+- 見張り: `rhythm-chart-chain-slide-check.js` の 7.(形の決まり・散らす・手の決まり・既定は切・入り切り)

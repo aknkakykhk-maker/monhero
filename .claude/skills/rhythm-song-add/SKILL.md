@@ -375,6 +375,11 @@ CHAIN SLIDE の決めごと(台帳 r1209-017 とその追記)どおりの帯を�
 6. 検査: `node tools/mode/rhythm-chart-chain-slide-check.js`(道具の決まり)と `node tools/mode/rhythm-node-band-check.js`(公開する譜面の CHAIN SLIDE が
    地上・0.25〜1秒・上限まで・節が16分の置き方)。どちらも `--area newsong` に入っている
 7. 難易度を聞くとき(7.)に、難易度ごとの CHAIN SLIDE の本数も並べる。更新履歴には「CHAIN SLIDE が入った」ことを曲の告知に含めてよい(道具の話は書かない)
+8. **CHAIN SLIDE の形(くの字・ジグザグなど・Rev.48)**: 曲の一覧に `"chainShapes":true` を書くと、1本の帯の中で向きが急に変わる形
+   (浅い/深いくの字・行って戻る・階段・ジグザグ・広がる/狭まるジグザグ・S字・鏡・端を押さえながら・折れ目でタップ)を聞かせ所ごとに組み合わせて置く。
+   折れる位置はその曲の音の並びに合わせ、同じ形が続かないよう散らす。HARD は1本の斜めだけ・形は EXPERT から(ジグザグ・S字・鏡などは MASTER から)。
+   形をしぼるときは `["kink_shallow","zigzag"]` のように並べる。見込み: `node tools/mode/rhythm-chart-chain-shapes.js --track <track_id>`・形の一覧: 引数なしで打つ。
+   ⚠️ **社長が形の見本(`docs/progress/chain-slide-shapes-2026-12-10/`)を見て OK するまで `chainShapes` は書かない**(OK のあとはここを「新曲は基本あり」に書き換える)
 
 ### 6-2. HELL(新曲は基本あり・2026-10-18)
 
