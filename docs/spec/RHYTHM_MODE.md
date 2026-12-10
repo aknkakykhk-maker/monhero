@@ -8734,3 +8734,19 @@ songId `make_room`。元の音源(mp3)・ジャケット・歌詞カードは `t
 - **CHAIN SLIDE**: 曲の一覧に `refShapes:true`(参考の型。CHAIN SLIDE の型4つを含む)。そのあと `rhythm-chain-slide-add.js` で残った短いなぞる帯を急な CHAIN SLIDE に。
   HARD 以下には入れない。HELL は置き換えると親指2本で押せない所ができる3本(14.54・25.97・81.93秒)を `--skip` で外した
 - **HELL**: `rhythm-hell-mix.js` の variant 1・`hellDensity:0.85`(休みの決まり 1秒以上の休みが1分に3回以上を満たすため)で Lv.44。指が同じ位置に来る形は `rhythm-hell-sameplace-fix.js` で0件
+
+## 新曲 the kiosk beat(2026-12-10・ビートP500・台帳 r1210-097 とその追記)
+
+社長「プレイヤーのキヨスク本人がジャケットになってるネタ曲」「ただ普通にむずい曲」「ココナツみたいにちょっと面白い感じに作って」。ボス曲ではない(ジャンル「ボス曲」に入れない)。
+songId `the_kiosk_beat`。元の音源(mp3)とジャケットは `tools/art-sources/song-audio/the_kiosk_beat/`。作業メモ `docs/progress/the-kiosk-beat-2026-12-10/README.md`。
+
+- **音源**: 48kHz・192kbps のまま。頭に無音 +2000ms(音が0.18秒から鳴るので)。×1.24 で -14.03 LUFS / -2.33 dBTP(圧縮なし)
+- **テンポ**: 196.98 BPM・4拍子・拍の頭 1082.2ms(自動の判定)。前半が遅く(0〜40秒 194.2 → 40〜85秒 195.3 → 85秒から 197.0)だんだん速くなるので、
+  Rev.28 のやり方で拍のずれの曲線 `warpPoints`(5秒ごと37点・前半で最大 -971ms)を書いた。±15ms に乗る打点 52% → 73%
+- **歯ごたえ**: `challengeFactor:1.18`(社長「普通にむずい」・難易度は窓口が決めた r1210-098)。自動のままだと Lv.10/13/20/31/40 前後で、MASTER がボス曲の帯(38〜51)と重なる。
+  1.18 で Lv.8/11/17/27/36・HELL 47。普通の曲(ボス曲を除く)の MASTER の 75%(34)と 90%(42)の間で、ココ☆ナツ(29)より上・ボス曲のいちばん下(38)より下
+- **面白い所**: 「ドン・ドン・ドン」のあと低音が4拍ほど抜ける3か所(前奏・1:41・2:59)で道を止める(`THE_KIOSK_BEAT_SCROLL_FX` の stop 6つ・止まる間はノーツなし)。
+  止まった道の奥に、ノーツ(スライド2本+飾りの線)で描いた形を見せ、動き出して2拍あとに叩く: 0:10.2 K(曲名の頭文字)・1:46.5 👍(ジャケットのポーズ)・3:03.2 👍。
+  設定は `tools/mode/authoring/the_kiosk_beat-v3-draw.json`(`rhythm-chart-draw.js`)。HELL の 2:04.29 の空中タップ1つは見分けにくい所になるので `patches` で左へずらした
+- **CHAIN SLIDE**: `chainSlide:true`・`chainShapes:true`。EXPERT 4本・MASTER 7本・HELL 9本(HARD 以下 0)
+- **HELL**: `rhythm-hell-mix.js` の variant 2・`hellDensity:0.85`(量1.0 では Lv.65 とボス曲並みになるため。型0〜3で交差・届きにくいがいちばん少ない型)

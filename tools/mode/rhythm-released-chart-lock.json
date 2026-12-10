@@ -541,6 +541,11 @@
   "make_room/hard": "76476b54bb10372a",
   "make_room/expert": "915f667f0c23fb5b",
   "make_room/master": "88065d263574d29b",
+  "the_kiosk_beat/easy": "a85a7f9b5cc6b3ca",
+  "the_kiosk_beat/normal": "3dd0a11188d3280c",
+  "the_kiosk_beat/hard": "e2ce4c779c26db85",
+  "the_kiosk_beat/expert": "57ab9e968becb0e3",
+  "the_kiosk_beat/master": "3cb89a578e7670e6",
   "zenbu_hissatsuwaza/easy": "07f646677627ba53",
   "zenbu_hissatsuwaza/normal": "1d1fcd2a2e216f28",
   "zenbu_hissatsuwaza/hard": "1a984063bd072fb0",
@@ -664,6 +669,7 @@
   "datte_sukidamon/hell": "aa3357e4ad3890e3",
   "matane_no_atode/hell": "69f0ed9504d9b3dd",
   "make_room/hell": "91c4dfac18aab8c3",
+  "the_kiosk_beat/hell": "6b4486f264c2de92",
   "zenbu_hissatsuwaza/hell": "52af5d2cacf4545f",
   "megalovania_sans/hell": "b54acba215aae1da",
   "megalovania_smash/hell": "2ba3b2a5cd05b394"
@@ -1704,6 +1710,18 @@
    "reason": "新曲 MAKE ROOM を公開(節の時刻を1msそろえた) 台帳「r1210-035 ビート部(新曲「MAKE ROOM」」",
    "changed": [
     "make_room/master"
+   ]
+  },
+  {
+   "at": "2026-12-10 23:58",
+   "reason": "新曲 the kiosk beat を公開 台帳「r1210-097」",
+   "changed": [
+    "the_kiosk_beat/easy",
+    "the_kiosk_beat/normal",
+    "the_kiosk_beat/hard",
+    "the_kiosk_beat/expert",
+    "the_kiosk_beat/master",
+    "the_kiosk_beat/hell"
    ]
   }
  ]

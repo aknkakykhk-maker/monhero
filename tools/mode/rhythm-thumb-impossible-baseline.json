@@ -450,7 +450,11 @@
   "make_room/MASTER/landscape": 0,
   "make_room/MASTER/portrait": 0,
   "make_room/HELL/landscape": 0,
-  "make_room/HELL/portrait": 0
+  "make_room/HELL/portrait": 0,
+  "the_kiosk_beat/MASTER/landscape": 0,
+  "the_kiosk_beat/MASTER/portrait": 0,
+  "the_kiosk_beat/HELL/landscape": 0,
+  "the_kiosk_beat/HELL/portrait": 0
  },
  "history": [
   {
@@ -536,6 +540,11 @@
   {
    "at": "2026-12-09T16:25",
    "reason": "新曲 「またね」のあとで の行を足す(r1209-004 と同時)",
+   "changed": 4
+  },
+  {
+   "at": "2026-12-10T14:56",
+   "reason": "新曲 the kiosk beat を公開(台帳 r1210-097)・この曲の行だけ足した",
    "changed": 4
   }
  ]

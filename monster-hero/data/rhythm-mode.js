@@ -88526,7 +88526,7 @@ const theKioskBeatHellNotes=mhLazyNotes((t,h,f,s,T,F,S)=>[
   t(179412,9,3,0),t(181089,3,4,0),s(183223,184289,[[183223,1,1],[183832,1,1],[184289,1.5,1]]),s(183223,184289,[[183223,4.5,1],[183832,4.5,1],[183985,2.5,1],[184289,2.5,1]]),
 // </the-kiosk-beat-v3-hell-notes>
 ],mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
-const theKioskBeatHellChart=rhythmScrollFxChart(rhythmDecorChart(mhChart(48,theKioskBeatHellNotes,THE_KIOSK_BEAT_DURATION_MS,6),THE_KIOSK_BEAT_DECOR.HELL),THE_KIOSK_BEAT_SCROLL_FX);
+const theKioskBeatHellChart=rhythmScrollFxChart(rhythmDecorChart(mhChart(47,theKioskBeatHellNotes,THE_KIOSK_BEAT_DURATION_MS,6),THE_KIOSK_BEAT_DECOR.HELL),THE_KIOSK_BEAT_SCROLL_FX);
 
 // HELL(デバッグ専用・2026-10-11)。参考譜面の空中(空中のタップ・高さのあるスライド)を土台に、親指2本で押せる形へ直した譜面
 // (tools/mode/rhythm-ref-thumbfix.js。同じ親指が地上と空中を行き来する間は1.5拍以上・押せない0・指の交差0)。速さの演出と組は MASTER と同じ
