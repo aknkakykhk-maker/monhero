@@ -48,7 +48,8 @@ ok('曲の印の表は、足せる形のまま残っている',X.RHYTHM_SONG_GEN
   const isBoss=song=>X.rhythmSongGenreTags(song).includes('boss');
   // ボス曲でない「止まって動く」遊びの曲(社長がボス曲にしないと決めた曲)だけは印なしでよい。
   //   coconatsu: 台帳 r1206-016(社長「難しくしないってのはボス曲みたいにしないってこと…ボス曲のレベルにはしないで」)
-  const NOT_BOSS=new Set(['coconatsu']);
+  //   the_kiosk_beat: 台帳 r1210-097(社長「ボス曲ではない」「ココナツみたいにちょっと面白い感じに」。止まって動く演出はあるがボス曲に入れない)
+  const NOT_BOSS=new Set(['coconatsu','the_kiosk_beat']);
   const missing=songs.filter(song=>hasGimmick(song)&&!isBoss(song)&&!NOT_BOSS.has(song.songId)&&!/_debug$/.test(song.songId)).map(song=>song.songId);
   ok('変動ギミックを持つ曲は、全部ボス曲の印を持つ',missing.length===0,missing.length?`印が無い: ${missing.join(', ')}(RHYTHM_SONG_GENRE_TAGS へ1行足す)`:`${songs.filter(isBoss).length}曲`);
   const known=new Set(songs.map(song=>song.songId));

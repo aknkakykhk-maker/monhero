@@ -111,6 +111,8 @@ const BGM_TRACKS = [
   { id:'melo_make_room', name:'MAKE ROOM', creator:'メロソ', src:'audio/bgm-make-room.mp3', gain:1, loop:true },
   // MŪ：偽りの凱歌(2026-12-10 社長・台帳 r1210-069・ボス曲)。元の音源(mp3)は tools/art-sources/song-audio/mu_itsuwari_no_gaika/
   { id:'melo_mu_itsuwari_no_gaika', name:'MŪ：偽りの凱歌', creator:'オリジナル', src:'audio/bgm-mu-itsuwari-no-gaika.mp3', gain:1, loop:true },
+  // the kiosk beat(2026-12-10 社長・台帳 r1210-097・ビートP500)。元の音源(mp3)とジャケットは tools/art-sources/song-audio/the_kiosk_beat/
+  { id:'melo_the_kiosk_beat', name:'the kiosk beat', creator:'オリジナル', src:'audio/bgm-the-kiosk-beat.mp3', gain:1, loop:true },
   { id:'melo_emerald_rush', name:'Emerald Rush', creator:'オリジナル', src:'audio/bgm-emerald-rush.mp3', gain:1, loop:true },
   { id:'melo_wrath_of_the_thorn_king', name:'Wrath of the Thorn King「茨の王の怒り」', creator:'オリジナル', src:'audio/bgm-wrath-of-the-thorn-king.mp3', gain:1, loop:true },
   { id:'melo_monster', name:'Monster', creator:'オリジナル', src:'audio/bgm-monster.mp3', gain:1, loop:true },

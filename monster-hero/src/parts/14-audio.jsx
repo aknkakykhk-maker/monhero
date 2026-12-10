@@ -276,6 +276,7 @@ const Audio_ = (() => {
     "audio/bgm-sweet-trap-short.mp3": "f5c6c2092219",
     "audio/bgm-sweet-trap.mp3": "2cee023e3469",
     "audio/bgm-the-city-beneath-the-comets.mp3": "900fda0dc05e",
+    "audio/bgm-the-kiosk-beat.mp3": "36f844c9cfab",
     "audio/bgm-three-y-three-s.mp3": "904d75645164",
     "audio/bgm-thunderbolt.mp3": "83edd9692808",
     "audio/bgm-title-theme.mp3": "8af0684e79e7",

@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: 96b74ef4cd501eb3
+// generated-sha256: 963c5a474e3f4db7
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -5051,6 +5051,8 @@ const BGM_TRACKS = [
   { id:'melo_make_room', name:'MAKE ROOM', creator:'メロソ', src:'audio/bgm-make-room.mp3', gain:1, loop:true },
   // MŪ：偽りの凱歌(2026-12-10 社長・台帳 r1210-069・ボス曲)。元の音源(mp3)は tools/art-sources/song-audio/mu_itsuwari_no_gaika/
   { id:'melo_mu_itsuwari_no_gaika', name:'MŪ：偽りの凱歌', creator:'オリジナル', src:'audio/bgm-mu-itsuwari-no-gaika.mp3', gain:1, loop:true },
+  // the kiosk beat(2026-12-10 社長・台帳 r1210-097・ビートP500)。元の音源(mp3)とジャケットは tools/art-sources/song-audio/the_kiosk_beat/
+  { id:'melo_the_kiosk_beat', name:'the kiosk beat', creator:'オリジナル', src:'audio/bgm-the-kiosk-beat.mp3', gain:1, loop:true },
   { id:'melo_emerald_rush', name:'Emerald Rush', creator:'オリジナル', src:'audio/bgm-emerald-rush.mp3', gain:1, loop:true },
   { id:'melo_wrath_of_the_thorn_king', name:'Wrath of the Thorn King「茨の王の怒り」', creator:'オリジナル', src:'audio/bgm-wrath-of-the-thorn-king.mp3', gain:1, loop:true },
   { id:'melo_monster', name:'Monster', creator:'オリジナル', src:'audio/bgm-monster.mp3', gain:1, loop:true },
@@ -6871,6 +6873,7 @@ const Audio_ = (() => {
     "audio/bgm-sweet-trap-short.mp3": "f5c6c2092219",
     "audio/bgm-sweet-trap.mp3": "2cee023e3469",
     "audio/bgm-the-city-beneath-the-comets.mp3": "900fda0dc05e",
+    "audio/bgm-the-kiosk-beat.mp3": "36f844c9cfab",
     "audio/bgm-three-y-three-s.mp3": "904d75645164",
     "audio/bgm-thunderbolt.mp3": "83edd9692808",
     "audio/bgm-title-theme.mp3": "8af0684e79e7",
@@ -11638,6 +11641,8 @@ const RELEASE_FLAGS = { speciesChallenge: SPECIES_CHALLENGE_PUBLIC_RELEASE, tact
   // ★起動の途中(まだ読み込まれていないとき)に呼ばれることがあるので、読めなければ偽(try で包む。typeof だけでは止まる)
   get rhythmDungeon() { try { return typeof rhythmDungeonOpen === 'function' && rhythmDungeonOpen(); } catch (_) { return false; } },
   // ビートダンジョンのお話(HOME で流れる5話・ダンジョンの中のひとこと・2026-12-10 r1210-091)。印の本体は 39-rhythm-dungeon.jsx の RHYTHM_DUNGEON_STORY_PUBLIC_RELEASE(偽のあいだは端末のデバッグの印だけ)
+  // ビートダンジョンの違う遊び(分かれ道・呪い・落とし物・装備・店 r1210-102)。12/14 4:00 から時刻で(39-rhythm-dungeon.jsx の rhythmDungeonV2Released)
+  get rhythmDungeonV2() { try { return typeof rhythmDungeonV2On === 'function' && rhythmDungeonV2On(); } catch (_) { return false; } },
   get rhythmDungeonStory() { try { return typeof rhythmDungeonStoryOpen === 'function' && rhythmDungeonStoryOpen(); } catch (_) { return false; } },
   // 新曲「Battle #5」の告知(2026-11-23 社長決定・台帳 r1119-120)。曲のデータは入っているが公開は社長の
   //   タイミングで別途行うため、偽のあいだは更新履歴と助手の告知に出さない。曲そのものの公開は
@@ -37268,6 +37273,7 @@ const RHYTHM_ASSIST_SESSION_SOLO_LINES = Object.freeze({
     'listen:seasons_of_a_little_plaza': [['excited', '1:47からのサビ、いちばん強いのが長く続くぢゃん！ テンション上がるよ♪']],
     'listen:sparkling_pink_overture': [['excited', '0:07からいちばん盛り上がるの！ ずっとキラキラなのー♪']],
     'listen:sweet_trap': [['excited', '0:33でいきなりいちばん強いとこ来る！ 3:27からのラストもアガりっぱなしでまぢ最高ぢゃん♪']],
+    'listen:the_kiosk_beat': [['excited', '0:29でいきなりいちばん強くなるの！ 最初からアガっちゃう♪']],
     'listen:three_y_three_s': [['excited', '0:36でいちばん強いとこ来る！ 0:46までずっとアガりっぱなしぢゃん♪']],
     'listen:thunderbolt': [['excited', '0:10でいきなりいちばん強いとこ来る！ 1:55のラストもアゲっぱなしぢゃん♪']],
     'listen:only_my_railgun': [['excited', '0:52からずっとサビで盛り上がるの、テンション上がるぢゃん♪']],
@@ -37383,6 +37389,7 @@ const RHYTHM_ASSIST_SESSION_SOLO_LINES = Object.freeze({
     'listen:seasons_of_a_little_plaza': [['normal', '0:24の静かなところ、音がすっと引いて、とてもきれいです♪']],
     'listen:sparkling_pink_overture': [['normal', '1:12の静かなところ、ひと息ついてまた走り出す感じでつ']],
     'listen:sweet_trap': [['normal', '1:24から静かになる所があって、そこから1:49へ少しずつ戻っていく流れがきれいです']],
+    'listen:the_kiosk_beat': [['normal', '1:00と1:21で静かになるんでつ。そのあとまた強くなるのがきれいでつ']],
     'listen:three_y_three_s': [['normal', '1:08からの静かな所、張りつめた空気がきれいです']],
     'listen:thunderbolt': [['normal', '1:07から静かな所が続いて、1:27から強めに戻ってきます。嵐の前の間がきれいです']],
     'listen:only_my_railgun': [['normal', '0:25のところで1度静かになるのが、きれいでつね']],
@@ -37498,6 +37505,7 @@ const RHYTHM_ASSIST_SESSION_SOLO_LINES = Object.freeze({
     'listen:seasons_of_a_little_plaza': [['excited', '1:31でいちばん強くなって、1:47からまたサビ！！ ももはここが大好き♡']],
     'listen:sparkling_pink_overture': [['excited', '0:11と0:33がいちばん強いよ♡ ずっと最高潮だよ♡']],
     'listen:sweet_trap': [['excited', '3:00でまたいちばん強くなって、3:27からもう一回！ ももも最後まで全力だよ♡']],
+    'listen:the_kiosk_beat': [['excited', 'いちばん強い所が0:29・1:04・2:00って3回も来るんだよ♡ ずっと楽しいね♡']],
     'listen:three_y_three_s': [['excited', '0:36も0:46もいちばん強い！ ももはここで一気にいくよ♡']],
     'listen:thunderbolt': [['excited', '0:10も1:55もいちばん強い！ ももはそこで全力でいくよ♡']],
     'listen:only_my_railgun': [['excited', 'サビは0:52から最後まで！！ ももが1番かわいく踊れるとこw']],
@@ -37613,6 +37621,7 @@ const RHYTHM_ASSIST_SESSION_SOLO_LINES = Object.freeze({
     'listen:seasons_of_a_little_plaza': [['happy', '0:00は静かでも0:47から強めになるぞ。旅立ちの合図みたいだな']],
     'listen:sparkling_pink_overture': [['happy', 'BPM212の全力ダッシュだな。2分ちょっとで駆け抜けるぞ']],
     'listen:sweet_trap': [['normal', '4分18秒の長い道のりだ。いちばん強い山が何度も来る、息を整える所を覚えておけよ']],
+    'listen:the_kiosk_beat': [['happy', 'BPM197で3分ある長い道だ。山が3つあるから、息切れするなよ']],
     'listen:three_y_three_s': [['normal', '2分ちょっとの短い戦いだな。BPM191で一気に駆け抜けるからな']],
     'listen:thunderbolt': [['normal', '2分ちょっとの決戦だな。BPM188で強い打ちが続くから、手を止めるなよ']],
     'listen:only_my_railgun': [['happy', '出だしからいきなり強めでくるからな。最初から冒険が始まってる感じだ']],
@@ -37728,6 +37737,7 @@ const RHYTHM_ASSIST_SESSION_SOLO_LINES = Object.freeze({
     'listen:seasons_of_a_little_plaza': [['happy', '2:26で静かに終わるの、締めがきれいだね笑']],
     'listen:sparkling_pink_overture': [['happy', '2分ちょっとなのに強い音が多いね笑 あっという間だよ']],
     'listen:sweet_trap': [['happy', '3:54で静かになって終わるの、余韻があっていい締めだよね笑']],
+    'listen:the_kiosk_beat': [['happy', '2:59で静かになって終わるから、そこまで走りきればいいよね笑']],
     'listen:three_y_three_s': [['happy', '1:39から強めで押し切って、1:59で静かに締めるのいいよね笑']],
     'listen:thunderbolt': [['happy', '1:55からのいちばん強いとこで押し切って、2:00でスッと静かに終わるの、締めがかっこいいよね笑']],
     'listen:only_my_railgun': [['happy', '1:22からもう1回いちばん強くなって、そのまま締めるのが最高笑']],
@@ -37843,6 +37853,7 @@ const RHYTHM_ASSIST_SESSION_SOLO_LINES = Object.freeze({
     'listen:seasons_of_a_little_plaza': [['happy', '1:37で1度静かにしてから1:47のサビ、ためが効いてるんだよね〜']],
     'listen:sparkling_pink_overture': [['happy', '0:07〜1:02の長いサビが続くのがいいんだよね〜']],
     'listen:sweet_trap': [['happy', '0:33で一回上げて、1:24で落として、3:00からまた上げる。山を何回も作る構成なんだよね〜']],
+    'listen:the_kiosk_beat': [['happy', '強い→静か→強いを何回もくり返して、2:00で最後の山が来る作りなんだよね〜']],
     'listen:three_y_three_s': [['happy', '1:08でいったん静かに落として、1:39でまた上げる。構成が効いてるんだよね〜']],
     'listen:thunderbolt': [['happy', '1:07で一回静かにして、1:27で強めに戻す。溜めの置き方がうまいんだよね〜']],
     'listen:only_my_railgun': [['normal', '強め→静か→サビ、の3段なんだよねぇ。短いのに組み立てがきれい']],
@@ -37958,6 +37969,7 @@ const RHYTHM_ASSIST_SESSION_SOLO_LINES = Object.freeze({
     'listen:seasons_of_a_little_plaza': [['normal', 'BPM170です。強い音36%に軽い音1%、芯のある音の配分です']],
     'listen:sparkling_pink_overture': [['normal', 'BPM212です。強く打つ音が51%・・・！ ぎっしり詰まった音です']],
     'listen:sweet_trap': [['normal', 'BPM170、強い音26%・軽い音5%。強打の山を何度も越える配分だぜ・・・！']],
+    'listen:the_kiosk_beat': [['normal', 'BPM197、強い音32%・軽い音1%。強い音がとても多い曲です・・・！']],
     'listen:three_y_three_s': [['normal', 'BPM191、強い音29%・軽い音3%。速さで押す配分だぜ・・・！']],
     'listen:thunderbolt': [['normal', 'BPM188、強い音41%・軽い音1%。ほぼ全部が強打の配分だぜ・・・！']],
     'listen:only_my_railgun': [['excited', 'BPM143で325ノーツ。1:30しかないのに、Lv.29は手ごわいですね・・・！']],
@@ -38073,6 +38085,7 @@ const RHYTHM_ASSIST_SESSION_SOLO_LINES = Object.freeze({
     'listen:seasons_of_a_little_plaza': [['normal', '0:00と0:24の静かな所は落ち着くね。息を整えてから行けるかな']],
     'listen:sparkling_pink_overture': [['normal', '1:12のところは静かだから、ちょっと息が整うね']],
     'listen:sweet_trap': [['normal', '1:24から2:22までの静かめな所で指を休めて、3:00からの山に備えようかな']],
+    'listen:the_kiosk_beat': [['normal', '1:21の静かな所で一度指を休めて、2:00からの山に備えようかな']],
     'listen:three_y_three_s': [['normal', '1:08から1:34の静かな所でひと息。そこで指を整えようかな']],
     'listen:thunderbolt': [['normal', '1:07から1:27の静かな所でひと息。そこで指を整えて後半に備えようかな']],
     'listen:only_my_railgun': [['happy', '0:25からの静かな所で、ひと息つけるのがいいね']],
@@ -42923,7 +42936,7 @@ const RHYTHM_SONG_OWNED_KEY = 'mh_rhythm_owned_songs_v1';
 const RHYTHM_SONG_DEFAULT_PRICE = 500;
 // 有料の曲: { 曲の id: ビートP }。2026-11-26 クリスマスの3曲も有料(台帳 r1126-036・ショート版は全編といっしょに開く)。2026-11-14 の新曲3つから(departure!・RPG・Midnight Studio。LAMIA・サウダージ・メガロバニアは無料のまま)
 // Battle #5 は 2026-11-23 から止めていたが、11/28 10:00 に解禁(台帳 r1126-064)。公開曲の一覧と同じ変更で、値段(500)と組(short ver. は原曲と一緒に開く)を戻した
-const RHYTHM_SONG_PRICES = Object.freeze({ departure: 500, rpg: 500, midnight_studio: 500, hopes_and_dreams: 500, sparkling_pink_overture: 500, seasons_of_a_little_plaza: 500, eiyuu_no_akashi: 500, gourmet_race_64: 500, dr_wily_stage_1: 500, erfolg: 500, amakakeru_tsubasa: 500, beyond_the_same_sky: 500, desert_crown: 500, walkure: 500, battle_5: 500, kiss_mystery: 500, dear_santa: 500, winter_fall: 500, glass_crown: 500, three_y_three_s: 500, reason: 500, nnrt: 500, thunderbolt: 500, almagest: 500, coconatsu: 500, sweet_trap: 500, neji_wa_ippon: 500, datte_sukidamon: 500, matane_no_atode: 500, make_room: 500, mu_itsuwari_no_gaika: 500 });
+const RHYTHM_SONG_PRICES = Object.freeze({ the_kiosk_beat: 500, departure: 500, rpg: 500, midnight_studio: 500, hopes_and_dreams: 500, sparkling_pink_overture: 500, seasons_of_a_little_plaza: 500, eiyuu_no_akashi: 500, gourmet_race_64: 500, dr_wily_stage_1: 500, erfolg: 500, amakakeru_tsubasa: 500, beyond_the_same_sky: 500, desert_crown: 500, walkure: 500, battle_5: 500, kiss_mystery: 500, dear_santa: 500, winter_fall: 500, glass_crown: 500, three_y_three_s: 500, reason: 500, nnrt: 500, thunderbolt: 500, almagest: 500, coconatsu: 500, sweet_trap: 500, neji_wa_ippon: 500, datte_sukidamon: 500, matane_no_atode: 500, make_room: 500, mu_itsuwari_no_gaika: 500 });
 // 1曲の値段で、組の別の版(short ver.)もいっしょに遊べる(2026-11-14 社長「1曲500で両方ついてくる」)。{ 別の版の id: 買う曲の id }。
 // 保存するのは買った曲(全編)の id だけ。別の版は、全編を持っていれば開く(保存の形は変えない)
 // 2026-11-19 英雄の証も同じ形にそろえた(ミラクル☆ミルクティ版 → 戦闘版。交換所で2枚に分かれて出ていたのを1枚・500Pで両版に)
@@ -43360,9 +43373,15 @@ const RHYTHM_DUNGEON_BOONS = Object.freeze([
 const RHYTHM_DUNGEON_BOON_BY_ID = Object.freeze(Object.fromEntries(RHYTHM_DUNGEON_BOONS.map((b) => [b.id, b])));
 
 // ===== 違う遊び(r1210-101・社長の方向 r1210-102)。段1: 呪いの階・分かれ道・遊びの変わる強化 =====
-// 公開の印: 偽のあいだは、デバッグの「違う遊びを見る」の印(端末だけ・80-screen-rhythm-dungeon.jsx の rhythmDungeonV2On)を入れた人だけ。
-// 段1〜5 を全部そろえてから一度に真にする(社長の OK のあと)。印が偽のときに始めた潜りは今のまま(run.v2 が無い)
-const RHYTHM_DUNGEON_V2_RELEASE = false;
+// 公開(社長 r1211-005): 段1〜5 の止め絵と動画を見て「この中身で公開」。始まりは週間ランキングの区切り 12/14(月)4:00 日本時間。
+// 時刻で切り替える(読み込み時に1回だけ決めない。開きっぱなしの端末も、4時を過ぎてから始めた潜りから違う遊びになる)。
+// 始まる前は、デバッグの「違う遊びを見る」の印(端末だけ・80-screen-rhythm-dungeon.jsx の rhythmDungeonV2On)を入れた人だけ。
+// 始まる前に始めた潜りは今のまま(run.v2 が無い)。4時をまたいだ回は今週の記録とランキングに入れない(rhythmDungeonCrossedV2Start)
+const RHYTHM_DUNGEON_V2_RELEASE = true;
+const RHYTHM_DUNGEON_V2_START_AT = Date.parse('2026-12-13T19:00:00Z'); // 2026-12-14 04:00 JST(rhythmDungeonWeekKey の週の頭)
+const rhythmDungeonV2Released = (nowMs = Date.now()) => RHYTHM_DUNGEON_V2_RELEASE === true && Number(nowMs) >= RHYTHM_DUNGEON_V2_START_AT;
+// 始まりの時刻の前に始めて、後に終えた回(開きっぱなしの端末だけ。日が変わると続きは消えるので、ふつうは起きない)
+const rhythmDungeonCrossedV2Start = (run, nowMs = Date.now()) => !!run && Number(run.startedAt) > 0 && Number(run.startedAt) < RHYTHM_DUNGEON_V2_START_AT && Number(nowMs) >= RHYTHM_DUNGEON_V2_START_AT;
 // 呪い(段1は今ある仕組みで作れる5つ)。演奏へは rhythmDungeonPlayConfig の curses で渡し、設定の上書きは rhythmDungeonCurseSettings
 const RHYTHM_DUNGEON_CURSES = Object.freeze([
   Object.freeze({ id: 'mirror', name: '左右反転', desc: '譜面が左右反対になる' }),
@@ -43399,7 +43418,7 @@ const RHYTHM_DUNGEON_ROOMS = Object.freeze({
 // 歌わない部屋(地図の行に曲を出さない)
 const RHYTHM_DUNGEON_QUIET_ROOMS = Object.freeze(['rest', 'ante', 'altar', 'shop', 'helper']);
 // ビートPの店(段5)。1回の潜りで1回だけ扉に出る。値段は社長が選ぶ(案A ふつう を仮に入れている)
-const RHYTHM_DUNGEON_SHOP_PRICES = Object.freeze({ heal: 60, boon: 100, item: 150 });
+const RHYTHM_DUNGEON_SHOP_PRICES = Object.freeze({ heal: 100, boon: 150, item: 250 }); // 社長「高め」(r1211-006)
 const RHYTHM_DUNGEON_SHOP_HEAL = 300;
 const RHYTHM_DUNGEON_ALTAR_COST = 300;     // 祭壇で払うライフ
 const RHYTHM_DUNGEON_SINGING_ROOMS = Object.freeze(['normal', 'curse', 'treasure']);
@@ -43977,7 +43996,7 @@ const rhythmDungeonBoonChoices = (state, rand = Math.random) => {
 // v2 … 違う遊び(分かれ道・呪い・新しい強化)で潜るか。潜り始めに決め、途中で変えない
 const rhythmDungeonNewRun = (courseId, nowMs = Date.now(), dayKey = '', v2 = false) => ({
   // played … 演奏した階の数(歌わない部屋は数えない)。preview … 公開の印の前にデバッグの見る印で潜った回(記録・週間ランキングに入れない・ミハリの指摘)
-  ...(v2 ? { v2: true, doors: [], room: null, swap: false, loot: [], gear: {}, found: null, played: 0, ...(RHYTHM_DUNGEON_V2_RELEASE ? {} : { preview: true }) } : {}),
+  ...(v2 ? { v2: true, doors: [], room: null, swap: false, loot: [], gear: {}, found: null, played: 0, ...(rhythmDungeonV2Released(nowMs) ? {} : { preview: true }) } : {}),
   v: 1, course: rhythmDungeonCourse(courseId).id, startedAt: nowMs, day: String(dayKey || ''),
   floor: 1, cleared: 0, life: RHYTHM_DUNGEON_LIFE, maxLife: RHYTHM_DUNGEON_LIFE, score: 0, boons: [], picksLeft: 0,
   used: [], floors: [], next: null, ended: false, down: false, points: 0, offer: [], assisted: false,
@@ -44174,6 +44193,7 @@ const rhythmDungeonMergeBest = (best, run, nowMs = Date.now()) => {
   if (!run || !RHYTHM_DUNGEON_COURSES[run.course]) return all;
   if (run.assisted) return all; // アシストを使った回は記録に入れない
   if (run.preview) return all;  // 公開の前にデバッグの見る印で潜った回も入れない
+  if (run.crossed) return all;  // 違う遊びの始まり(週の区切り)をまたいだ回も入れない(週の途中で記録の数え方が混ざらないように)
   const rowKey = run.course === 'endless' && run.geared ? 'endlessGear' : run.course;
   const row = all[rowKey] || { ...rhythmDungeonNormalizeBestRow(null), clears: 0 }; const depth = rhythmDungeonRecordDepth(run); const score = Math.max(0, Math.floor(Number(run.score) || 0));
   const week = rhythmDungeonWeekKey(nowMs);
@@ -71230,7 +71250,7 @@ const rhythmDungeonStoryOpen = () => RHYTHM_DUNGEON_STORY_PUBLIC_RELEASE || rhyt
 // 違う遊び(分かれ道・呪い・新しい強化・落とし物・装備 r1210-102)。公開の印が偽のあいだは、デバッグの印を入れた端末だけ。印は潜り始めに読む(途中で変えない)
 const RHYTHM_DUNGEON_V2_PREVIEW_KEY = 'mh_rhythm_dungeon_v2_preview_proto';
 const rhythmDungeonV2PreviewOn = () => { try { return typeof localStorage !== 'undefined' && localStorage.getItem(RHYTHM_DUNGEON_V2_PREVIEW_KEY) === '1'; } catch { return false; } };
-const rhythmDungeonV2On = () => RHYTHM_DUNGEON_V2_RELEASE || rhythmDungeonV2PreviewOn();
+const rhythmDungeonV2On = () => rhythmDungeonV2Released() || rhythmDungeonV2PreviewOn();
 function RhythmDungeonV2PreviewSwitch() {
   const [on, setOn] = React.useState(() => rhythmDungeonV2PreviewOn());
   const set = (v) => { try { if (v) localStorage.setItem(RHYTHM_DUNGEON_V2_PREVIEW_KEY, '1'); else localStorage.removeItem(RHYTHM_DUNGEON_V2_PREVIEW_KEY); } catch (e) { /* 入れられなくても止めない */ } setOn(v); };
@@ -71259,7 +71279,7 @@ function RhythmDungeonPreviewSwitch({ onChange }) {
     <div className="mt-2 grid grid-cols-2 gap-2">
       <button type="button" data-rhythm-dungeon-preview-pick="off" aria-pressed={!on} onClick={() => set(false)} className={`min-h-[44px] rounded-xl text-xs font-black ${!on ? 'bg-violet-700 text-white ring-2 ring-violet-200' : 'bg-slate-800 text-slate-300'}`}>切</button>
       <button type="button" data-rhythm-dungeon-preview-pick="on" aria-pressed={on} onClick={() => set(true)} className={`min-h-[44px] rounded-xl text-xs font-black ${on ? 'bg-violet-700 text-white ring-2 ring-violet-200' : 'bg-slate-800 text-slate-300'}`}>入</button>
-    </div>{!RHYTHM_DUNGEON_V2_RELEASE && <RhythmDungeonV2PreviewSwitch />}</div>;
+    </div>{!rhythmDungeonV2Released() && <RhythmDungeonV2PreviewSwitch />}</div>;
 }
 // モード選びの入口(ダンジョンと無限回廊の2枚・77-screen-rhythm-multi.jsx から呼ぶ)
 const RhythmDungeonModeTiles = ({ onDungeon, onEndless }) => {
@@ -71326,7 +71346,7 @@ const RHYTHM_DUNGEON_STORE = (() => {
         if ('loadout' in patch) await storeSet(RHYTHM_DUNGEON_LOADOUT_KEY, patch.loadout);
         state = next; out = patch; emit();
         // 無限回廊を終えたら、今週の記録を週間ランキングへ(待たない・送れなくても遊びは止めない)
-        if (patch.last && patch.last.course === 'endless' && !patch.last.assisted && !patch.last.preview && submitter) { const snap = state; Promise.resolve().then(() => submitter(snap)).catch(() => {}); }
+        if (patch.last && patch.last.course === 'endless' && !patch.last.assisted && !patch.last.preview && !patch.last.crossed && submitter) { const snap = state; Promise.resolve().then(() => submitter(snap)).catch(() => {}); }
       });
       return chain.then(() => out);
     },
@@ -71385,7 +71405,9 @@ const rhythmDungeonSongOf = (songId) => (RHYTHM_SONGS || []).find((s) => s && s.
 const rhythmDungeonDiffOf = (diffId) => (typeof RHYTHM_PLAY_DIFFICULTIES !== 'undefined' ? RHYTHM_PLAY_DIFFICULTIES : RHYTHM_DIFFICULTIES).find((d) => d.id === diffId) || null;
 
 // 終わった潜りを記録へ入れる(最深・今週・初めて越えた印)
-const rhythmDungeonCloseRun = (st, run) => {
+const rhythmDungeonCloseRun = (st, run0) => {
+  // 違う遊びの始まり(週の区切り)をまたいだ回は crossed の印を付け、記録・週間ランキングに入れない
+  const run = run0 && rhythmDungeonCrossedV2Start(run0, Date.now()) ? { ...run0, crossed: true } : run0;
   const best = rhythmDungeonMergeBest(st.best, run, Date.now());
   const newMarks = rhythmDungeonNewTitles(st.titles, run);
   const titles = newMarks.length ? { ...st.titles, [run.course]: [...st.titles[run.course], ...newMarks] } : st.titles;
@@ -71931,6 +71953,7 @@ const RhythmDungeonScreen = ({ kind = 'dungeon', onBack, onPlayFloor, bestRecord
       ? (last.newMarks.includes('clear') ? `${lc.label}を初めて踏破しました` : `B${last.newMarks[last.newMarks.length - 1]} を初めて越えました`)
       : last.assisted ? 'アシストを使った回は記録とランキングに入りません'
       : last.preview ? '公開前の見る印の回は記録とランキングに入りません'
+      : last.crossed ? '週の区切り(月曜4時)をまたいだ回は記録とランキングに入りません'
       : last.v2 && last.brought > 0 ? `拾った物を ${last.brought}個 持ち帰った${last.overflow ? `(入りきらない ${last.overflow}個は音のかけらに)` : ''}`
       : '越えた階のビートPは全部もらえます';
     return (

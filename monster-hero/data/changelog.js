@@ -50,6 +50,37 @@ const CHANGELOG = [
     ],
   },
   {
+    date: "2026-12-11 05:42", type:'content', group:'rhythm', title:'ダンジョンと無限回廊に、分かれ道・落とし物・装備が加わりました', status:'new',
+    visibleFrom:'2026-12-14T04:00:00+09:00', helpId:'rhythm-dungeon', // 違う遊びの始まり(rhythmDungeonV2Released と同じ時刻)
+    assistantNotice:{ id:'update_notice_rhythm_dungeon_v2_v1', type:'content', notifyFrom:'2026-12-14T04:00:00+09:00' },
+    items:[
+      '■分かれ道と呪いの部屋',
+      'B2 から、階ごとに扉を選んで進むようになりました。呪いの部屋・休憩所・謎の部屋・宝箱の部屋・祭壇・ビートPの店・助手の部屋などが出ます。',
+      '呪いの部屋は、左右反転・片手だけ・レーン入れ替えなどの呪いがかかるかわりに、もらえるビートPが多くなります。',
+      '■遊び方が変わる強化とボスの仕掛け',
+      '予知・盾・不屈・助手と一緒になど、新しい強化が加わりました。',
+      'ボスの階には番人の仕掛けがあります。点数で番人の体力を削り切ると撃破になり、ビートPが増えます。',
+      '■落とし物と装備',
+      '曲を越えると落とし物を拾うことがあります。腕・胸・お守りの3つの枠に付けられ、潜り終えると持ち帰れます。',
+      'ダンジョンの入口の「装備」で、付け替え・分解・鍛えるができます。装備は無限回廊にも持ち込めます。',
+      '■無限回廊の週間ランキング',
+      '週間ランキングは「素潜り」と「装備あり」に分かれました。深さは演奏した階だけを数えます。',
+    ],
+  },
+  {
+    date: "2026-12-10 23:56", type:'content', group:'rhythm', status:'new',
+    title:'新曲「the kiosk beat」を追加しました',
+    image:'images/song-art/the-kiosk-beat.jpg?v=7eb8c1953739',
+    items:[
+      'モンヒロビートに「the kiosk beat」（3分05秒・BPM 197）を追加しました。ジャケットはプレイヤーのキヨスクです。EXPERT 以上では CHAIN SLIDE も出ます。',
+      '低音がぱたっと止まる所では道も止まり、その奥にノーツで描いた形が待っています。形が来たら、そのままなぞってください。',
+      'レベルは EASY Lv.8 ／ NORMAL Lv.11 ／ HARD Lv.17 ／ EXPERT Lv.27 ／ MASTER Lv.36 ／ HELL Lv.47 です。',
+      'ノーツ数は 352 ／ 415 ／ 568 ／ 660 ／ 768 ／ 752 です。',
+      'この曲はビートP500で買えます。曲選びの「🔒 500P」か、ビートP交換所の「曲」から買えます。',
+    ],
+    assistantNotice:{ id:'update_notice_the_kiosk_beat_v1', type:'content' },
+  },
+  {
     date: "2026-12-10 23:52", type:'content', group:'rhythm', status:'new',
     title:'新曲「MŪ：偽りの凱歌」を追加しました',
     image:'images/song-art/mu-itsuwari-no-gaika.jpg?v=2b668e4f716c',
