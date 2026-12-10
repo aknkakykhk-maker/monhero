@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: d77dc71cae30411e
+// source-sha256: 4b80ed3456d15360
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -8193,7 +8193,10 @@ const normalizeRhythmBestRecord = value => {
     fullCombo: source.fullCombo === true,
     allExcellent: source.allExcellent === true,
     allMarvelous: source.allMarvelous === true,
-    judgments: Object.fromEntries(RHYTHM_JUDGMENT_IDS.map(id => [id, count(source.judgments?.[id] ?? source[id])]))
+    judgments: Object.fromEntries(RHYTHM_JUDGMENT_IDS.map(id => [id, count(source.judgments?.[id] ?? source[id])])),
+    ...(source.nodeJudgments && typeof source.nodeJudgments === 'object' && !Array.isArray(source.nodeJudgments) ? {
+      nodeJudgments: Object.fromEntries(RHYTHM_JUDGMENT_IDS.map(id => [id, count(source.nodeJudgments[id])]))
+    } : {})
   };
 };
 const RHYTHM_HELL_BEST_RESCALED_KEY = 'mh_rhythm_hell_best_rescaled_v1';
@@ -8282,6 +8285,22 @@ const rhythmResultAchievements = (judgments, totalNotes, tickMiss = 0, nodeBelow
     allMarvelous: kept && nodeMarv && totalNotes > 0 && counts.MARVELOUS === totalNotes
   };
 };
+const rhythmJudgmentsWithNodes = (judgments, nodeJudgments) => Object.fromEntries(RHYTHM_JUDGMENT_IDS.map(id => {
+  const base = Math.max(0, Math.floor(Number(judgments?.[id]) || 0));
+  const node = nodeJudgments && typeof nodeJudgments === 'object' && !Array.isArray(nodeJudgments) ? Math.max(0, Math.floor(Number(nodeJudgments[id]) || 0)) : 0;
+  return [id, base + node];
+}));
+const rhythmTicksWithoutNodes = (result, nodeJudgments, nodeTotal) => {
+  const n = id => Math.max(0, Math.floor(Number(nodeJudgments?.[id]) || 0));
+  const nodeMiss = n('MISS') + n('BAD'),
+    nodeOk = n('MARVELOUS') + n('EXCELLENT') + n('GREAT') + n('GOOD');
+  const total = Math.max(0, Math.floor(Number(result?.tickTotal) || 0) - Math.max(0, Math.floor(Number(nodeTotal) || 0)));
+  return {
+    total,
+    just: Math.min(total, Math.max(0, Math.floor(Number(result?.tickJust) || 0) - nodeOk)),
+    miss: Math.max(0, Math.floor(Number(result?.tickMiss) || 0) - nodeMiss)
+  };
+};
 const mergeRhythmBestRecord = (current, result) => {
   const previous = normalizeRhythmBestRecord(current),
     score = Math.max(0, Math.floor(Number(result?.score) || 0));
@@ -8290,6 +8309,7 @@ const mergeRhythmBestRecord = (current, result) => {
     ...previous,
     bestScore: isNewRecord ? score : previous.bestScore,
     judgments: isNewRecord ? result?.judgments : previous.judgments,
+    nodeJudgments: isNewRecord ? result?.nodeJudgments : previous.nodeJudgments,
     maxCombo: Math.max(previous.maxCombo, Math.max(0, Math.floor(Number(result?.maxCombo) || 0))),
     played: true,
     clear: previous.clear || result?.cleared !== false,
@@ -51739,6 +51759,10 @@ const RhythmTapTest = ({
             }
             if (g === 'GREAT' || g === 'GOOD') run.nodeBelowExc = (Number(run.nodeBelowExc) || 0) + 1;
           }
+          {
+            const nc = run.nodeCounts || (run.nodeCounts = Object.fromEntries(RHYTHM_JUDGMENT_IDS.map(id => [id, 0])));
+            if (Object.prototype.hasOwnProperty.call(nc, g)) nc[g]++;
+          }
           shown = g;
           if (!judgment && g !== 'MISS') try {
             RHYTHM_NOTE_SE_RUNTIME.playClear(g);
@@ -52284,11 +52308,17 @@ const RhythmTapTest = ({
     } : award;
     const eventPointAward = !debugPlay && !tutorial && !calibrating && !assistOn && typeof RELEASE_FLAGS !== 'undefined' && RELEASE_FLAGS?.rhythmEventPoints === true && typeof rhythmEventPointAwardAt === 'function' ? scaleForMulti(rhythmEventPointAwardAt(Date.now(), song.songId, score, Number(song.playDurationMs) || Number(rawChart && rawChart.durationMs) || 0)) : null;
     const calibration = calibrating ? rhythmCalibrationOffsetFromTaps((Array.isArray(run.deltas) ? run.deltas : []).slice(RHYTHM_CALIBRATION_WARMUP_COUNT)) : null;
+    const nodeBandNotes = run.tickRules ? run.notes.filter(rhythmNoteIsNodeBand) : [];
+    const nodeTotal = nodeBandNotes.length ? rhythmComboTickTotal(nodeBandNotes) : 0;
+    const nodeJudgments = nodeTotal > 0 ? Object.fromEntries(RHYTHM_JUDGMENT_IDS.map(id => [id, Math.max(0, Number(run.nodeCounts?.[id]) || 0)])) : null;
     const result = {
       score,
       judgments: {
         ...run.counts
       },
+      ...(nodeJudgments ? {
+        nodeJudgments
+      } : {}),
       maxCombo: run.maxCombo,
       ...(run.tickRules ? {
         scoreVersion: 2,
@@ -52382,9 +52412,7 @@ const RhythmTapTest = ({
       score,
       combo: run.combo,
       maxCombo: run.maxCombo,
-      counts: {
-        ...run.counts
-      },
+      counts: rhythmJudgmentsWithNodes(run.counts, nodeJudgments),
       fast: run.fast,
       slow: run.slow,
       fastLow: Number(run.fastLow) || 0,
@@ -52392,6 +52420,9 @@ const RhythmTapTest = ({
       precise: run.precise,
       result: {
         ...result,
+        ...(nodeJudgments ? {
+          tickShown: rhythmTicksWithoutNodes(result, nodeJudgments, nodeTotal)
+        } : {}),
         isNewRecord,
         previousBestScore,
         countAnim,
@@ -55166,17 +55197,24 @@ const RhythmTapTest = ({
       'data-count-at': RC.comboAt,
       'data-count-ms': RC.comboMs,
       'data-count-plain': '1'
-    } : {}), view.maxCombo), view.result?.scoreVersion === 2 && React.createElement("small", {
-      "data-rhythm-result-ticks": true,
-      className: "mt-0.5 block text-[10px] font-bold leading-tight text-slate-300"
-    }, "刻み ", React.createElement("b", {
-      className: "tabular-nums text-white"
-    }, view.result.tickJust), "/", view.result.tickTotal, view.result.tickMiss > 0 ? React.createElement("span", {
-      className: "inline-block whitespace-nowrap text-rose-300"
-    }, "(MISS ", view.result.tickMiss, ")") : null, React.createElement("span", {
-      className: "block text-left text-[9px] font-bold text-slate-400",
-      style: JA_WRAP_STYLE
-    }, jaWrap('ホールド・スライドの刻みもコンボに数えます'))), React.createElement("div", {
+    } : {}), view.maxCombo), view.result?.scoreVersion === 2 && (() => {
+      const tk = view.result.tickShown || {
+        just: view.result.tickJust,
+        total: view.result.tickTotal,
+        miss: view.result.tickMiss
+      };
+      return React.createElement("small", {
+        "data-rhythm-result-ticks": true,
+        className: "mt-0.5 block text-[10px] font-bold leading-tight text-slate-300"
+      }, "刻み ", React.createElement("b", {
+        className: "tabular-nums text-white"
+      }, tk.just), "/", tk.total, tk.miss > 0 ? React.createElement("span", {
+        className: "inline-block whitespace-nowrap text-rose-300"
+      }, "(MISS ", tk.miss, ")") : null, React.createElement("span", {
+        className: "block text-left text-[9px] font-bold text-slate-400",
+        style: JA_WRAP_STYLE
+      }, jaWrap('ホールド・スライドの刻みもコンボに数えます')));
+    })(), React.createElement("div", {
       className: "mt-1.5 grid w-full grid-cols-2 gap-1 text-[10px] font-black"
     }, React.createElement("span", {
       "data-rhythm-result-fast": true,
@@ -85759,7 +85797,7 @@ function RhythmRankingScreen({
     }, id), React.createElement("dd", {
       "data-rhythm-judgment-row": id,
       className: "text-right font-mono"
-    }, rhythmRankingDetail.detail?.judgments?.[id] ?? 0)))), !Number.isFinite(Number(rhythmRankingDetail.detail?.precise)) && React.createElement("p", {
+    }, rhythmJudgmentsWithNodes(rhythmRankingDetail.detail?.judgments, rhythmRankingDetail.detail?.nodeJudgments)[id] ?? 0)))), !Number.isFinite(Number(rhythmRankingDetail.detail?.precise)) && React.createElement("p", {
       style: JA_WRAP_STYLE,
       "data-rhythm-ranking-precise-missing": true,
       className: "mt-1 text-[8px] text-slate-500"
@@ -340258,6 +340296,9 @@ function MonsterHeroGame() {
       fast: result.fast,
       slow: result.slow,
       precise: Math.max(0, Math.floor(Number(result.precise) || 0)),
+      ...(result.nodeJudgments && typeof result.nodeJudgments === 'object' ? {
+        nodeJudgments: Object.fromEntries(RHYTHM_JUDGMENT_IDS.map(id => [id, Math.max(0, Math.floor(Number(result.nodeJudgments[id]) || 0))]))
+      } : {}),
       fullCombo: !!result.fullCombo,
       allExcellent: !!result.allExcellent,
       allMarvelous: !!result.allMarvelous

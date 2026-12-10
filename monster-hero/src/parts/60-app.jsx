@@ -4533,6 +4533,9 @@ function MonsterHeroGame() {
       // テーブルの形は変えない。これより前の記録にはこの項目が無いので、
       // 読む側(ランキングの詳細)は「無い」と「0回」を分けて出す。
       precise: Math.max(0, Math.floor(Number(result.precise) || 0)),
+      // 白いノーツ(CHAIN SLIDE)の判定の数(2026-12-10 社長「表示は合計、記録は別に足す」)。judgments はノーツだけのまま、項目を足すだけ。
+      // 白いノーツの無い譜面・それより前の記録には無い(読む側は無ければ judgments だけで出す)
+      ...(result.nodeJudgments && typeof result.nodeJudgments === 'object' ? { nodeJudgments: Object.fromEntries(RHYTHM_JUDGMENT_IDS.map((id) => [id, Math.max(0, Math.floor(Number(result.nodeJudgments[id]) || 0))])) } : {}),
       fullCombo: !!result.fullCombo, allExcellent: !!result.allExcellent, allMarvelous: !!result.allMarvelous,
     };
     // partyは既存モードと同じ「配列」の形で送る(種族チャレンジ等が常に配列で送っているため、
