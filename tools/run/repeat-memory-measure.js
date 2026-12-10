@@ -5,6 +5,8 @@
 //   node tools/run/repeat-memory-measure.js --flow gs|beat|nav [--n 8] [--cpu 4] [--secs 90] [--mem-limit <MB>] [--json <出力>]
 //     gs   … グランドスラムの黒いサンタ(デバッグの入口・段階5)を AUTO で --secs 秒ずつ、続けて n 戦(終わらなければ降参)
 //     beat … モンヒロビートのソロライブで、曲えらびの上から順に違う曲を --secs 秒ずつ n 曲(やめる → 曲えらびへ戻る)
+//     multi … モンヒロビートのマルチ(偽の WebSocket で同じブラウザの2人目のページとつなぐ)。部屋を作り、選曲 → 演奏(曲の終わりまで・最長 --secs 秒) →
+//             自分の結果 → みんなの結果 → 次へ、を n 曲続ける。曲ごとに部屋の持ち物(参加者・知らせ・結果)の大きさも出す
 //     nav  … HOME ⇄ マーケット・モンヒロバトル・モンヒロビート・設定・カード・ライフ・神殿 を n 周
 //     --boot … 起動画面の部品と絵が残っているかを回ごとに出す
 //     --novel <回> … 始める前に、事件簿を開いてこの回数送ってから閉じる(開かない回と比べる)
@@ -26,7 +28,7 @@ const opt = (k, d) => { const i = args.indexOf(k); return i >= 0 && args[i + 1] 
 const FLOW = opt('--flow', 'gs');
 const N = Math.max(1, Number(opt('--n', '8')) || 8);
 const CPU = Number(opt('--cpu', '4'));
-const SECS = Number(opt('--secs', FLOW === 'beat' ? '60' : '90'));
+const SECS = Number(opt('--secs', FLOW === 'beat' ? '60' : FLOW === 'multi' ? '300' : '90'));
 const MEM_LIMIT = Number(opt('--mem-limit', '0'));
 const JSON_OUT = opt('--json', '');
 const NO_GC = args.includes('--no-gc'); // 測る前に GC をしない(ふだんの遊び方と同じ・GC が来るまで残る物を見る)
@@ -96,6 +98,31 @@ const pageCounters = () => {
   window.clearInterval = function (id) { ivs.delete(id); return ci.call(this, id); };
 };
 
+// マルチ用の偽の WebSocket(tools/mode/rhythm-multi-live-board-check.js と同じ。同じブラウザのページのあいだを BroadcastChannel で中継)
+const FAKE_WS = () => {
+  class FakeWS {
+    constructor() { this.readyState = 0; this.topic = null; this.ch = null; setTimeout(() => { this.readyState = 1; if (this.onopen) this.onopen({}); }, 0); }
+    deliver(obj) { const data = JSON.stringify(obj); setTimeout(() => { if (this.readyState === 1 && this.onmessage) this.onmessage({ data }); }, 0); }
+    send(data) {
+      const m = JSON.parse(data);
+      if (m.event === 'phx_join') {
+        this.topic = m.topic;
+        this.ch = new BroadcastChannel(`fake-ws:${m.topic}`);
+        this.ch.onmessage = (e) => this.deliver({ topic: this.topic, event: 'broadcast', payload: { type: 'broadcast', event: 'msg', payload: e.data } });
+        this.deliver({ topic: m.topic, event: 'phx_reply', ref: m.ref, payload: { status: 'ok', response: {} } });
+        return;
+      }
+      if (m.event !== 'broadcast') return;
+      const payload = m.payload && m.payload.payload;
+      window.__mhWsSent = (window.__mhWsSent || 0) + 1;
+      if (this.ch) this.ch.postMessage(payload);
+      this.deliver({ topic: this.topic, event: 'broadcast', payload: { type: 'broadcast', event: 'msg', payload } });
+    }
+    close() { this.readyState = 3; if (this.ch) this.ch.close(); if (this.onclose) this.onclose({}); }
+  }
+  window.WebSocket = FakeWS;
+};
+
 const infra = async (browser) => {
   const cdp = await browser.newBrowserCDPSession();
   const ev = [];
@@ -140,7 +167,7 @@ const infra = async (browser) => {
   let crashed = null; const t0 = Date.now();
   page.on('crash', () => { crashed = crashed || `${Math.round((Date.now() - t0) / 1000)}秒`; });
   const errors = []; page.on('pageerror', (e) => errors.push(String(e).slice(0, 140)));
-  await page.addInitScript(() => {
+  const seedPage = (pg) => pg.addInitScript(() => {
     const put = (k, v) => localStorage.setItem(k, JSON.stringify(v));
     put('mh_breeder_name', '検査ブリーダー'); put('mh_breeder_icon', '🐣'); put('mh_onboarded', true); put('mh_tutorial_seen_v1', true);
     put('mh_battle_tutorial_seen_v1', true); put('mh_battle_tutorial_guide_shown_v1', true);
@@ -148,9 +175,12 @@ const infra = async (browser) => {
     put('mh_assistant_unlock_seen_v1', true); put('mh_update_notice_seen_v1', true); put('mh_rhythm_tutorial_seen_v1', true);
     put('mh_inherited_unique_level_compensation_v1', true); put('mh_inherited_unique_level_compensation_pending_v1', false);
     put('mh_unlocked_monsters', ['Mocchi', 'Mitarashi', 'Pixie', 'Mia', 'Pandora', 'Suezo', 'Ham', 'Zan', 'Tiger']);
+    put('mh_rhythm_hell_story_seen_v1', true); put('mh_masu_level_cap_compensation_notice_seen_v1', true);
     window.__mhSupabaseStubbed = true;
   });
+  await seedPage(page);
   await page.addInitScript(eventStorySeed());
+  if (FLOW === 'multi') await page.addInitScript(FAKE_WS);
   await page.addInitScript(pageCounters);
   if (LOWMEM_AUDIO) await page.addInitScript(() => { window.__mhForceLowMemAudio = true; });
   if (HOLD) await page.addInitScript(() => {
@@ -167,8 +197,11 @@ const infra = async (browser) => {
       ["const xmasFight = !isB && !!opts && opts.ev === 'xmas';", "const xmasFight = !!opts && opts.ev === 'xmas';"]);
   }
   if (rewrites.length) await page.route('**/game-system.compiled.js*', async (route) => { const res = await route.fetch(); let body = await res.text(); for (const [a, b] of rewrites) { if (!body.includes(a)) console.log(`差し替えが当たらない: ${a.slice(0, 40)}`); body = body.replace(a, b); } await route.fulfill({ response: res, body }); });
-  await page.route('**/functions/v1/**', (r) => r.fulfill({ status: 503, contentType: 'application/json', body: '{}' }));
-  await page.route('**/rest/v1/**', (r) => r.fulfill({ status: r.request().method() === 'POST' ? 201 : 200, contentType: 'application/json', body: '[]' }));
+  const stubNet = async (pg) => {
+    await pg.route('**/functions/v1/**', (r) => r.fulfill({ status: 503, contentType: 'application/json', body: '{}' }));
+    await pg.route('**/rest/v1/**', (r) => r.fulfill({ status: r.request().method() === 'POST' ? 201 : 200, contentType: 'application/json', body: '[]' }));
+  };
+  await stubNet(page);
   const cdp = await ctx.newCDPSession(page);
   await cdp.send('Performance.enable'); await cdp.send('HeapProfiler.enable').catch(() => {});
   if (LAYER_TREE) { await cdp.send('LayerTree.enable').catch(() => {}); cdp.on('LayerTree.layerTreeDidChange', () => {}); }
@@ -197,7 +230,9 @@ const infra = async (browser) => {
     const m = Object.fromEntries(((await cdp.send('Performance.getMetrics').catch(() => ({ metrics: [] }))).metrics || []).map((x) => [x.name, x.value]));
     const p = await page.evaluate(() => ({ canvas: document.querySelectorAll('canvas').length, media: document.querySelectorAll('audio,video').length, img: document.images.length,
       abN: window.__mhLiveAudio ? window.__mhLiveAudio.n : null, abMB: window.__mhLiveAudio ? Math.round(window.__mhLiveAudio.bytes / 1048576) : null,
-      iv: window.__mhLiveIntervals ? window.__mhLiveIntervals.size : null, imLive: window.__mhLiveImages ? window.__mhLiveImages.n : null, lz: typeof mhLazyNotesStats === 'function' ? mhLazyNotesStats() : null, js: Math.round(performance.memory.usedJSHeapSize / 1048576) })).catch(() => ({}));
+      iv: window.__mhLiveIntervals ? window.__mhLiveIntervals.size : null, imLive: window.__mhLiveImages ? window.__mhLiveImages.n : null, lz: typeof mhLazyNotesStats === 'function' ? mhLazyNotesStats() : null,
+      mv: (() => { try { if (typeof RHYTHM_MULTI === 'undefined' || !RHYTHM_MULTI.view()) return null; const v = RHYTHM_MULTI.view(); const room = v.room || {}; const n = (x) => (Array.isArray(x) ? x.length : x && typeof x === 'object' ? Object.keys(x).length : 0);
+        return { kb: Math.round(JSON.stringify(v).length / 1024), members: n(v.members), chat: n(v.chat), results: n(room.results), sent: window.__mhWsSent || 0 }; } catch (e) { return { err: String(e).slice(0, 60) }; } })(), js: Math.round(performance.memory.usedJSHeapSize / 1048576) })).catch(() => ({}));
     const r = { label, t: Math.round((Date.now() - t0) / 1000), ...(await infra(browser).catch(() => ({}))), jsUsed: p.js, nodes: m.Nodes, listeners: m.JSEventListeners, ...p };
     if (IMG_LIST && r.imgIds) {
       const ids = r.imgIds, prev = mark.prevIds || {}; mark.prevIds = ids;
@@ -238,6 +273,13 @@ const infra = async (browser) => {
       }).catch(() => null);
       if (b) console.log(`      起動画面: 静的 ${b.stat}・.mhb ${b.mhb} 個・絵 ${b.urls.join(',') || 'なし'}・握る絵 ${b.held}`);
     }
+    if (FLOW === 'multi') {
+      // 部品の数の増えの出どころ: 部品を「いちばん近い data- の印」ごとに数え、前の回からの増えの大きい順に出す
+      const by = await page.evaluate(() => { const out = {}; for (const el of document.querySelectorAll('*')) { let k = el.tagName.toLowerCase(); for (let x = el; x && x !== document.documentElement; x = x.parentElement) { const a = [...(x.attributes || [])].find((t) => /^data-/.test(t.name)); if (a) { k = a.name; break; } } out[k] = (out[k] || 0) + 1; } return out; }).catch(() => ({}));
+      const prev = mark.prevBy || {}; mark.prevBy = by;
+      const diff = Object.keys({ ...by, ...prev }).map((k) => [k, (by[k] || 0) - (prev[k] || 0), by[k] || 0]).filter((x) => Math.abs(x[1]) >= 20).sort((x, y) => y[1] - x[1]).slice(0, 8);
+      if (Object.keys(prev).length) console.log(`      部品の増え(前の回から): ${diff.map(([k, d, v]) => `${k} ${d >= 0 ? '+' : ''}${d}(${v})`).join(' / ') || 'なし'}`);
+    }
     delete r.js; rows.push(r);
     if (IMG_DOM) {
       const list = await page.evaluate(async () => {
@@ -268,7 +310,7 @@ const infra = async (browser) => {
       r.imgUrls = all.length; r.newUrls = fresh;
       console.log(`      絵の URL ${all.length}(新しく ${fresh.length}): ${fresh.slice(0, 25).join(' ')}${fresh.length > 25 ? ' …' : ''}`);
     }
-    console.log(`${String(r.t).padStart(4)}s ${label.padEnd(14)} 絵 ${r.img} 層 ${r.tile} PA ${r.pa} buf ${r.buf} JS ${r.jsUsed}(v8 ${r.v8}) DOM ${r.dom} malloc ${r.malloc} | GPU ${r.gpu} | 部品 ${r.nodes} 監視 ${r.listeners} canvas ${r.canvas} 音 ${r.abN}本 ${r.abMB}MB interval ${r.iv} media ${r.media} Image ${r.imLive}${r.lz ? ` 譜面 持つ${r.lz.live}/組み立て${r.lz.builds}` : ''}${r.all != null ? ` | 全体(無名+共有) ${r.all} 山(キャッシュ込み) ${r.allPeak} ${JSON.stringify(r.procs || {})}` : ''}`);
+    console.log(`${String(r.t).padStart(4)}s ${label.padEnd(14)} 絵 ${r.img} 層 ${r.tile} PA ${r.pa} buf ${r.buf} JS ${r.jsUsed}(v8 ${r.v8}) DOM ${r.dom} malloc ${r.malloc} | GPU ${r.gpu} | 部品 ${r.nodes} 監視 ${r.listeners} canvas ${r.canvas} 音 ${r.abN}本 ${r.abMB}MB interval ${r.iv} media ${r.media} Image ${r.imLive}${r.lz ? ` 譜面 持つ${r.lz.live}/組み立て${r.lz.builds}` : ''}${r.mv ? ` 部屋 ${r.mv.kb}KB 人${r.mv.members} 話${r.mv.chat} 結果${r.mv.results} 送${r.mv.sent}` : ''}${r.all != null ? ` | 全体(無名+共有) ${r.all} 山(キャッシュ込み) ${r.allPeak} ${JSON.stringify(r.procs || {})}` : ''}`);
     return r;
   };
 
@@ -293,6 +335,65 @@ const infra = async (browser) => {
     await page.locator('summary').filter({ hasText: '⚔️ バトル' }).first().dispatchEvent('click');
     await page.locator('[data-debug-raid-jack]').dispatchEvent('click');
     await page.locator('[data-raid-fight-tier]').first().waitFor({ timeout: 20000 });
+  };
+
+  // ── マルチ: 2人目のページ(B)を開き、A が部屋を作って B が入る ──
+  let pageB = null;
+  const enterRhythm = async (pg) => {
+    await pg.evaluate(() => document.querySelector('[data-home-fac="rhythm"]')?.click());
+    await pg.locator('[data-rhythm-mode-select]').first().waitFor({ timeout: 40000 }); await pg.waitForTimeout(800);
+  };
+  // 吹き出し(お知らせ・ギフト・イベントの告知)は閉じ続ける
+  const keepClosing = (pg) => pg.evaluate(() => { setInterval(() => { document.querySelector('[data-rhythm-event-notice-close]')?.click(); const d = document.querySelector('[role=dialog]'); if (!d || d.closest('[data-rhythm-multi]')) return; const b = d.querySelector('button[aria-label="次へ"],button[aria-label="閉じる"]') || [...d.querySelectorAll('button')].find((x) => /受け取|閉じる|とじる|OK|(?:分|わ)かった|^次へ|あとで|見た/.test(x.innerText)); if (b) b.click(); }, 400); });
+  const stepOf = (pg) => pg.evaluate(() => (document.querySelector('[data-rhythm-result]') ? 'own-result' : document.querySelector('[data-rhythm-play-area]') ? 'play' : document.querySelector('[data-rhythm-multi]')?.getAttribute('data-rhythm-multi-step') || '')).catch(() => '');
+  const multiSetup = async () => {
+    pageB = await ctx.newPage();
+    pageB.on('crash', () => console.log('(2人目のページが落ちた)'));
+    await seedPage(pageB); await pageB.addInitScript(() => { localStorage.setItem('mh_breeder_name', JSON.stringify('相手ブリーダー')); }); await pageB.addInitScript(eventStorySeed()); await pageB.addInitScript(FAKE_WS); await stubNet(pageB);
+    await pageB.goto(`http://localhost:${PORT}/monster-hero/index.html`, { waitUntil: 'domcontentloaded', timeout: 90000 });
+    await pageB.getByRole('button', { name: 'TAP TO START' }).click({ timeout: 90000, force: true });
+    await pageB.getByRole('button', { name: 'トップ画面へ進む' }).click({ timeout: 30000 });
+    await pageB.waitForFunction(() => !!document.querySelector('main.mh-home-scene'), null, { timeout: 40000 });
+    await pageB.waitForTimeout(2500);
+    await keepClosing(page); await keepClosing(pageB);
+    await goHome(); await enterRhythm(page); await enterRhythm(pageB);
+    await page.locator('[data-rhythm-mode-private-open]').click();
+    await page.locator('[data-rhythm-multi-create]').click();
+    await page.waitForSelector('[data-rhythm-multi-room-code]', { timeout: 15000 });
+    const code = (await page.locator('[data-rhythm-multi-room-code]').innerText()).trim();
+    await pageB.locator('[data-rhythm-mode-private-open]').click();
+    await pageB.locator('[data-rhythm-multi-code-input]').fill(code);
+    await pageB.locator('[data-rhythm-multi-join]').click();
+    await page.waitForFunction(() => typeof RHYTHM_MULTI !== 'undefined' && RHYTHM_MULTI.view() && RHYTHM_MULTI.view().members.length === 2, null, { timeout: 30000 });
+    await page.locator('[data-rhythm-multi-confirm]').click();
+    await mark(`部屋 ${code} に2人`);
+  };
+  // 1曲: A が曲を選んで決める → B はおまかせ → 2人とも準備完了 → 曲の終わりまで → 自分の結果 → みんなの結果 → 次へ
+  const multiSong = async (i) => {
+    await page.waitForFunction(() => document.querySelector('[data-rhythm-multi]')?.getAttribute('data-rhythm-multi-step') === 'select', null, { timeout: 60000 });
+    await page.waitForTimeout(1500);
+    const song = await page.evaluate((k) => { const rows = [...document.querySelectorAll('[data-rhythm-song-row]')].filter((b) => !b.querySelector('[data-rhythm-song-row-corner-marks]')); const b = rows[(k * 3) % Math.max(1, rows.length)]; if (!b) return null; b.scrollIntoView({ block: 'center' }); b.click(); return b.getAttribute('data-rhythm-song-row'); }, i);
+    await page.waitForTimeout(2500);
+    await page.evaluate(() => document.querySelector('[data-rhythm-demo-start]')?.click());
+    await pageB.waitForSelector('[data-rhythm-multi-omakase]', { timeout: 30000 }).then(() => pageB.locator('[data-rhythm-multi-omakase]').click()).catch(() => {});
+    for (const pg of [page, pageB]) { await pg.waitForSelector('[data-rhythm-multi-ready]', { timeout: 40000 }); await pg.locator('[data-rhythm-multi-ready]').click(); }
+    await page.waitForSelector('[data-rhythm-play-area]', { timeout: 40000 });
+    const s0 = Date.now(); let st = 'play';
+    while ((Date.now() - s0) / 1000 < SECS && !crashed) { await page.waitForTimeout(2000); st = await stepOf(page); if (st !== 'play') break; }
+    const secs = Math.round((Date.now() - s0) / 1000);
+    if (st === 'play') console.log(`      ${i}曲目: ${SECS}秒で曲が終わらなかった`);
+    // 2人とも: 自分の結果 → みんなの結果 → 次へ
+    for (let k = 0; k < 40 && !crashed; k++) {
+      const [a, b] = [await stepOf(page), await stepOf(pageB)];
+      if (a === 'select' && (b === 'select' || b === 'waiting')) break;
+      for (const [pg, x] of [[page, a], [pageB, b]]) {
+        if (x === 'own-result') await pg.evaluate(() => document.querySelector('[data-rhythm-multi-result-back]')?.click());
+        else if (x === 'result') await pg.evaluate(() => document.querySelector('[data-rhythm-multi-result-next]')?.click());
+      }
+      await page.waitForTimeout(1500);
+    }
+    await page.waitForTimeout(2000);
+    await mark(`${i}曲目(${String(song || '?').slice(0, 10)}・${secs}秒)のあと`);
   };
 
   if (NOVEL > 0) {
@@ -346,6 +447,9 @@ const infra = async (browser) => {
         const back = page.locator('[data-raid-jack-result] button').filter({ hasText: /戻る|HOME|閉じる/ }).first();
         if (await back.isVisible().catch(() => false)) { await back.dispatchEvent('click').catch(() => {}); await page.waitForTimeout(2500); }
         await mark(`${i}戦目のあと`);
+      } else if (FLOW === 'multi') {
+        if (i === 1) await multiSetup();
+        await multiSong(i);
       } else if (FLOW === 'beat') {
         if (!(await page.locator('[data-rhythm-demo-start]').first().isVisible().catch(() => false))) {
           await goHome();
