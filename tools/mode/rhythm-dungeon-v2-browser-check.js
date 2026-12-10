@@ -298,6 +298,7 @@ const click = (page, sel) => page.evaluate((s) => { const el = document.querySel
   await page.waitForTimeout(3000);
   check('助手と一緒に: 演奏の上に助手のレーンと顔', await page.evaluate(() => !!document.querySelector('[data-rhythm-dungeon-fx="buddy"]') && !!document.querySelector('[data-rhythm-dungeon-fx="buddy-face"]')));
   check('助手と一緒に: 助手が叩いて判定が出る(何もしなくてもノーツが取れる)', await page.waitForFunction(() => { const h = window.__mhTestHooks; const r = h && h.rhythmNoteResults ? h.rhythmNoteResults() : null; return Array.isArray(r) && r.some((x) => x && x.judgment && x.judgment !== 'MISS'); }, null, { timeout: 15000, polling: 200 }).then(() => true).catch(() => false));
+  check('演奏のライフの数字は整数(端数を出さない)', await page.evaluate(() => /^(\d+|DOWN)$/.test((document.querySelector('[data-rhythm-life-value]')?.innerText || '').trim())));
   await shot(page, 'v2-19-play-buddy');
   // 片手だけ(呪いの部屋)。演奏の中で力尽きて潜りが終わっていたら、この先は見ない
   if (!(await page.evaluate(() => !!RHYTHM_DUNGEON_STORE.get().run))) { check('助手の演奏のあとも潜りが続いている', false); }
