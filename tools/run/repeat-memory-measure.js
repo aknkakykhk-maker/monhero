@@ -241,17 +241,20 @@ const infra = async (browser) => {
     if (IMG_DOM) {
       const list = await page.evaluate(async () => {
         const out = new Map();
-        const add = (url, w, h, vis) => { const k = String(url).replace(location.origin, '').split('?')[0]; if (/^data:/.test(k)) return; const e = out.get(k) || { k, n: 0, w, h, vis: 0 }; e.n += 1; if (vis) e.vis += 1; out.set(k, e); };
+        const add = (url, w, h, vis, r) => { const k = String(url).replace(location.origin, '').split('?')[0]; if (/^data:/.test(k)) return; const e = out.get(k) || { k, n: 0, w, h, vis: 0, sw: 0, sh: 0 }; e.n += 1; if (vis) e.vis += 1; if (r) { e.sw = Math.max(e.sw, r.width); e.sh = Math.max(e.sh, r.height); } out.set(k, e); };
         const seen = (r) => r.bottom > 0 && r.top < innerHeight && r.width > 0;
-        for (const im of document.querySelectorAll('img')) if (im.complete && im.naturalWidth) add(im.currentSrc || im.src, im.naturalWidth, im.naturalHeight, seen(im.getBoundingClientRect()));
-        for (const el of document.querySelectorAll('*')) { const m = String(getComputedStyle(el).backgroundImage || '').match(/url\("([^"]+)"\)/g); if (m) for (const u of m) add(u.slice(5, -2), 0, 0, seen(el.getBoundingClientRect())); }
+        for (const im of document.querySelectorAll('img')) if (im.complete && im.naturalWidth) { const r = im.getBoundingClientRect(); add(im.currentSrc || im.src, im.naturalWidth, im.naturalHeight, seen(r), r); }
+        for (const el of document.querySelectorAll('*')) { const m = String(getComputedStyle(el).backgroundImage || '').match(/url\("([^"]+)"\)/g); if (m) { const r = el.getBoundingClientRect(); for (const u of m) add(u.slice(5, -2), 0, 0, seen(r), r); } }
         const all = [...out.values()];
         for (const e of all) if (!e.w) await new Promise((ok) => { const im = new Image(); im.onload = () => { e.w = im.naturalWidth; e.h = im.naturalHeight; ok(); }; im.onerror = ok; im.src = e.k; });
-        return all.map((e) => ({ ...e, mb: (e.w || 0) * (e.h || 0) * 4 / 1048576 })).sort((a, b) => b.mb - a.mb);
+        const dpr = devicePixelRatio || 1;
+        // need … 画面に出している大きさ(倍率込み)に縮めたときの MB。元より大きくはしない
+        return all.map((e) => { const mb = (e.w || 0) * (e.h || 0) * 4 / 1048576; const sc = e.w && e.sw ? Math.min(1, (e.sw * dpr) / e.w, 1) : 1; const sc2 = e.h && e.sh ? Math.min(1, (e.sh * dpr) / e.h) : 1; const s = Math.max(sc, sc2);
+          return { ...e, mb, need: mb * s * s }; }).sort((a, b) => b.mb - a.mb);
       }).catch(() => []);
       const sum = (l) => l.reduce((t, e) => t + e.mb, 0).toFixed(0);
-      console.log(`      画面の絵 ${list.length} 種・ほどくと ${sum(list)}MB(見えている物 ${sum(list.filter((e) => e.vis))}MB)`);
-      for (const e of list.slice(0, 12)) console.log(`      ${e.mb.toFixed(1).padStart(6)}MB ${e.w}×${e.h} ×${e.n}${e.vis ? '' : '(見えていない)'} ${e.k.slice(0, 80)}`);
+      console.log(`      画面の絵 ${list.length} 種・ほどくと ${sum(list)}MB(見えている物 ${sum(list.filter((e) => e.vis))}MB・出している大きさに縮めると ${list.reduce((t, e) => t + e.need, 0).toFixed(0)}MB)`);
+      for (const e of list.slice(0, 12)) console.log(`      ${e.mb.toFixed(1).padStart(6)}MB→${e.need.toFixed(1)} ${e.w}×${e.h}(出す ${Math.round(e.sw)}×${Math.round(e.sh)}) ×${e.n}${e.vis ? '' : '(見えていない)'} ${e.k.slice(0, 70)}`);
     }
     if (URLS) {
       const tree = await cdp.send('Page.getResourceTree').catch(() => null);
