@@ -52,19 +52,20 @@ const RhythmDungeonModeTiles = ({ onDungeon, onEndless }) => {
   const week = rhythmDungeonWeekKey(Date.now());
   const left = RHYTHM_DUNGEON_TIER_IDS.reduce((n, id) => n + rhythmDungeonLeft(st.daily, id), 0);
   const e = st.best.endless; const depth = e && e.week === week ? e.weekDepth : 0;
-  const tile = 'mhms-card mhms-in flex min-h-[64px] min-w-0 flex-col items-start justify-center gap-0.5 px-3 text-left text-white active:scale-[.97]';
+  // 縦画面は細い帯(約40px・台帳 r1211-008)。横画面は今のまま
+  const tile = 'mhms-card mhms-in flex min-h-[64px] min-w-0 flex-col items-start justify-center gap-0.5 px-3 text-left text-white active:scale-[.97] portrait:min-h-[36px] portrait:flex-row portrait:items-center portrait:gap-1.5 portrait:py-0.5';
   return (<>
     <button data-rhythm-mode-dungeon type="button" onClick={onDungeon} className={tile}
       style={{ background: 'linear-gradient(135deg,#4c1d95,#312e81 55%,#1e1b4b)', boxShadow: 'inset 0 0 0 2px #a78bfa,inset 0 1px 0 rgba(255,255,255,.35)' }}>
       <span aria-hidden="true" className="mhms-mark" style={{ color: 'rgba(196,181,253,.2)' }}>DUNGEON</span>
-      <b className="relative block whitespace-nowrap text-[18px] font-black italic leading-tight text-amber-200">ダンジョン</b>
-      <small className="relative block whitespace-nowrap text-[10px] font-black leading-tight text-violet-200">今日あと {left}回</small>
+      <b className="relative block whitespace-nowrap text-[18px] font-black italic leading-tight text-amber-200 portrait:text-[15px]">ダンジョン</b>
+      <small className="relative block whitespace-nowrap text-[10px] font-black leading-tight text-violet-200 portrait:text-[9px]">今日あと {left}回</small>
     </button>
     <button data-rhythm-mode-endless type="button" onClick={onEndless} className={tile}
       style={{ background: 'linear-gradient(135deg,#134e4a,#0f3d3e 55%,#042f2e)', boxShadow: 'inset 0 0 0 2px #2dd4bf,inset 0 1px 0 rgba(255,255,255,.3)' }}>
       <span aria-hidden="true" className="mhms-mark" style={{ color: 'rgba(94,234,212,.18)' }}>ENDLESS</span>
-      <b className="relative block whitespace-nowrap text-[18px] font-black italic leading-tight text-teal-200">無限回廊</b>
-      <small className="relative block whitespace-nowrap text-[10px] font-black leading-tight text-teal-100">{depth > 0 ? `今週の最深 B${depth}` : 'どこまでも潜る'}</small>
+      <b className="relative block whitespace-nowrap text-[18px] font-black italic leading-tight text-teal-200 portrait:text-[15px]">無限回廊</b>
+      <small className="relative block whitespace-nowrap text-[10px] font-black leading-tight text-teal-100 portrait:text-[9px]">{depth > 0 ? `今週の最深 B${depth}` : 'どこまでも潜る'}</small>
     </button>
   </>);
 };

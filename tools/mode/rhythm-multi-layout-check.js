@@ -178,7 +178,8 @@ const overflowing = (page, rootSel) => page.evaluate((sel) => {
     await A.setViewportSize({ width: 390, height: 844 });
     await A.waitForTimeout(500);
     const artH = await A.evaluate(() => { const e = document.querySelector('[data-rhythm-mode-assistant-art-box]'); return e ? Math.round(e.getBoundingClientRect().height) : 0; });
-    check('縦画面(390×844)で、立ち絵の枠が画面の高さの半分以上ある', artH >= 422, `${artH}px / 画面844px`);
+    // 2026-12-10 社長(台帳 r1211-008): ダンジョン・無限回廊の帯が増えたので、基準を 422px から 400px に変えた(測り方は同じ)
+    check('縦画面(390×844)で、立ち絵の枠が400px以上ある(台帳 r1211-008)', artH >= 400, `${artH}px / 画面844px`);
     // 助手のオン・オフ(立ち絵とコメントを別々に。両方オフで枠ごと消える。2026-10-04・ユーザー指示)
     await A.waitForTimeout(100);
     const has = (sel) => A.evaluate((q) => !!document.querySelector(q), sel);
