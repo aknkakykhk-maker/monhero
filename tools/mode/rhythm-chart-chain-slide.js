@@ -118,7 +118,7 @@ const buildChain=(grid,len,from,to,width,bend)=>{
 const maxSegSpeed=(note,gridMs)=>{let m=0;const q=note.slidePoints;for(let i=1;i<q.length;i++){const dt=(q[i].grid-q[i-1].grid)*gridMs/1000;if(dt>0)m=Math.max(m,Math.abs(q[i].lane-q[i-1].lane)/dt);}return m;};
 
 // 置く所と形を決める。notes は格子の譜面(書き換えない)。返り値 {notes, placed:[{kind,grid,len,speed}]}
-const applyChainSlides=(notes,audio,{difficulty,laneCount=6,difficulties=null}={})=>{
+const applyChainSlides=(notes,audio,{difficulty,laneCount=6,difficulties=null,shapes=null}={})=>{
   const D=String(difficulty||'').toUpperCase(),rule=CHAIN_RULES[D];
   if(!rule||(Array.isArray(difficulties)&&!difficulties.map(x=>String(x).toUpperCase()).includes(D)))return {notes,placed:[]};
   const C=contextOf(audio),lens=lengthsOf(C);if(!lens.length)return {notes,placed:[]};
@@ -136,7 +136,40 @@ const applyChainSlides=(notes,audio,{difficulty,laneCount=6,difficulties=null}={
   const spacing=rule.spacingBars*C.BAR;
   const placed=[],chainGrids=notes.filter(n=>n.chainSlide).map(n=>n.grid);
   let removed=new Set(),flip=0;
+  // 形の語彙(Rev.48・rhythm-chart-chain-shapes.js)。shapes を渡したときだけ。渡さなければ下の Rev.47 の道を1音も変えずに通る
+  const SH=shapes?require('./rhythm-chart-chain-shapes.js'):null,shapeIds=SH?SH.shapesFor(shapes,D):null;
+  const used=new Map();
   for(const spot of findSpots(C,rule)){
+    if(shapeIds&&shapeIds.length){
+      if(placed.length>=limit)break;
+      const g=spot.grid;
+      if(g<C.BAR||g>=lastGrid-C.BAR)continue;
+      if(chainGrids.some(x=>Math.abs(x-g)<spacing))continue;
+      const prev=[...notes].filter(n=>!removed.has(n)&&endOf(n)<g-MARGIN_GRIDS).sort((a,b)=>endOf(b)-endOf(a))[0];
+      const here=prev?centerAtEnd(prev):laneCount/2;
+      const dir=here<laneCount/2?1:here>laneCount/2?-1:(flip%2?-1:1);
+      const variant=SH.hashOf(D,g,flip)%6;
+      for(const id of SH.orderShapes(shapeIds,spot.kind,used,placed.map(p=>({grid:p.grid,shape:p.shape})),g)){
+        // 折れのある形の急さは「普通のスライドの上限」より速いこと(1本の斜めは Rev.47 と同じ +0.25)
+        const b=SH.buildShape(id,{C,D,g,need:id==='line'?need:NORMAL_SPEED[D],cap,width:rule.width,laneCount,here,dir,variant});
+        if(!b)continue;
+        const from=g-MARGIN_GRIDS,to=g+b.len+MARGIN_GRIDS;
+        if(blocked(from,to))continue;
+        const chains=b.chains.map(c=>SH.chainNote(g,c.points,c.width,id));
+        if(SH.shapeProblems(chains,{D,gridMs:C.gridMs,need:id==='line'?need:NORMAL_SPEED[D],cap,laneCount,steep:b.steep,wave:!!b.wave}).length)continue;
+        // 次のノーツへ届くか(帯の終わりのどれかから、普通の速さの上限 × 1.2 まで)
+        const next=notes.filter(n=>!removed.has(n)&&n.grid>to).sort((a,c)=>a.grid-c.grid)[0];
+        if(next){const dt=(next.grid-(g+b.len))*C.gridMs/1000;
+          const near=Math.min(...chains.map(c=>Math.abs(centerAtStart(next)-(Number(c.slidePoints[c.slidePoints.length-1].lane)+.5))));
+          if(dt<.5&&near/Math.max(dt,.05)>NORMAL_SPEED[D]*1.2)continue;}
+        for(const n of notes)if(n.grid>=from&&n.grid<=to)removed.add(n);
+        const all=[...chains,...b.extras.map(x=>({...x,chainSpot:true}))];
+        placed.push({kind:spot.kind,shape:id,grid:g,len:b.len,dir,speed:Math.round(Math.max(...chains.map(c=>maxSegSpeed(c,C.gridMs)))*10)/10,turns:Math.max(...chains.map(SH.turnsOf)),note:all});
+        used.set(id,(used.get(id)||0)+1);chainGrids.push(g);flip++;
+        break;
+      }
+      continue;
+    }
     if(placed.length>=limit)break;
     const g=spot.grid;
     if(g<C.BAR||g>=lastGrid-C.BAR)continue;       // 曲の始まりの1小節・終わりの1小節には置かない
@@ -173,7 +206,7 @@ const applyChainSlides=(notes,audio,{difficulty,laneCount=6,difficulties=null}={
   }
   if(!placed.length)return {notes,placed};
   const out=notes.filter(n=>!removed.has(n));
-  for(const p of placed){const {_kind,...n}=p.note;out.push(n);}
+  for(const p of placed){if(Array.isArray(p.note)){out.push(...p.note);continue;}const {_kind,...n}=p.note;out.push(n);}
   out.sort((a,b)=>a.grid-b.grid||(Number(a.subLane)||0)-(Number(b.subLane)||0));
   return {notes:out,placed:placed.map(({note,...p})=>p).sort((a,b)=>a.grid-b.grid)};
 };
