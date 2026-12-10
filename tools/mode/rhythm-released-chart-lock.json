@@ -540,7 +540,7 @@
   "make_room/normal": "47ed068173003b2c",
   "make_room/hard": "76476b54bb10372a",
   "make_room/expert": "915f667f0c23fb5b",
-  "make_room/master": "62d598829282f620",
+  "make_room/master": "88065d263574d29b",
   "zenbu_hissatsuwaza/easy": "07f646677627ba53",
   "zenbu_hissatsuwaza/normal": "1d1fcd2a2e216f28",
   "zenbu_hissatsuwaza/hard": "1a984063bd072fb0",
@@ -1697,6 +1697,13 @@
     "make_room/expert",
     "make_room/master",
     "make_room/hell"
+   ]
+  },
+  {
+   "at": "2026-12-10 14:30",
+   "reason": "新曲 MAKE ROOM を公開(節の時刻を1msそろえた) 台帳「r1210-035 ビート部(新曲「MAKE ROOM」」",
+   "changed": [
+    "make_room/master"
    ]
   }
  ]
