@@ -13384,6 +13384,75 @@ const NEJI_WA_IPPON_STORY = [
   { who:'mua',      e:'happy',    t:'あたしも行く！ 机、叩きに行こ♪' },
 ];
 const NEJI_WA_IPPON_STORY_CALLS = { dra: '博士／メロちゃん', momosuke: 'ドラちゃん', mua: 'ドラちゃん' };
+// ---------- ビートダンジョンのお話(2026-12-10 社長 r1210-084・089・091「HOME で流れるお話・5話」) ----------
+// 台本の全文は docs/progress/beat-dungeon-story-2026-12-10/story-script.md(社長が読んで「このまま進める」)。公開の印は RELEASE_FLAGS.rhythmDungeonStory(いまは偽)。
+// 第1話はダンジョン公開のあと初めて HOME に着いたとき、第2〜5話は 初級・中級・上級・HELL の初めての踏破のあと次に HOME に着いたとき(1回に1話)。
+// メロソはしゃべらせない(r1207-007)。呼び名は、ももだけが「メロぱんまん」(r1207-009)。見た印は mh_rhythm_event_story_v1 の id(新しいキーは作らない)。
+// 曲は MAKE ROOM(melo_make_room)。持っていない人にも流す(社長 r1210-089)
+const RHYTHM_DUNGEON_STORY_1 = [
+  { bg:'monhero_plaza', who:'mua', e:'surprise', fxText:'広場のまんなかに、昨日までなかった大きな穴があいている', holdMs:2500, t:'ちょ、なにこれ！？ 昨日まで、こんな穴なかったぢゃん！' },
+  { who:'momosuke', e:'surprise', t:'うわ、深っ！ 底が見えないんだけど w' },
+  { who:'atsu', e:'normal', t:'立ち入り禁止の看板もないんだよね笑 だれかが掘ったのかな笑' },
+  { who:'kiki', e:'troubled', t:'……みなさん、静かにしてほしいでつ。この穴から、音がしまつ' },
+  { who:'kiki', e:'surprise', bgm:'melo_make_room', fxText:'穴の底から、低いリズムがかすかに聞こえてくる', holdMs:3000, t:'……♪' },
+  { who:'mua', e:'excited', t:'曲ぢゃん！ しかもこれ、まぢでノれるやつ！ 穴の底で、だれかが鳴らしてるぢゃん！' },
+  { who:'momosuke', e:'wink', t:'地下ライブ会場じゃん w' },
+  { who:'atsu', e:'wink', t:'ライブなら行くしかないでしょ笑' },
+  { who:'kiki', e:'troubled', t:'あぶないでつ……。でも、穴のふちに、はしごがついていまつ' },
+  { who:'mua', e:'surprise', fxText:'はしごの先に、古い看板がぶら下がっている。「ビートダンジョン」と書いてある', holdMs:2500, t:'ビートダンジョン……？ まぢで名前もついてるぢゃん' },
+  { who:'momosuke', e:'happy', t:'曲に合わせて潜る穴って、ほんとにビートのゲームじゃん w' },
+  { who:'kiki', e:'normal', t:'ぶつからないように、ゆっくり行きまつ。曲に合わせて、順番でつ' },
+  { who:'mua', e:'excited', t:'決まり！ {name}、まずは初級から、あたしたちといっしょに潜ろ！' },
+  { bg:'dark_void', who:'atsu', e:'happy', fxText:'4人は、曲の鳴るはしごを降りていった', holdMs:2500, t:'行ってきまーす笑' },
+];
+const RHYTHM_DUNGEON_STORY_2 = [
+  { bg:'dark_void', who:'mua', e:'excited', bgm:'melo_make_room', fxText:'はしごの底に、広い部屋があった。曲は、さっきより少し大きい', holdMs:2500, t:'着いたぢゃん！ 5階ぶん降りたら、こんな広い部屋に出るなんて！' },
+  { who:'momosuke', e:'surprise', t:'ドアがないんだけど。どこから入ってきたの、わたしたち w' },
+  { who:'atsu', e:'normal', t:'曲だけが、ずっと鳴ってるんだよね笑 スピーカーも見えないのに笑' },
+  { who:'kiki', e:'surprise', fxText:'ききが、床にしゃがみこんでいる', holdMs:2000, t:'……みなさん、これを見てほしいでつ。床に、小さい四角の跡がありまつ' },
+  { who:'mua', e:'normal', t:'あ、ほんとだ。緑っぽい跡……だれかの足あと？' },
+  { who:'momosuke', e:'normal', t:'四角い足って何者よ w' },
+  { who:'kiki', e:'troubled', t:'足あとは、奥へ続いていまつ。……でも、ここの番人さんが、道をふさいでいたでつ' },
+  { who:'atsu', e:'wink', t:'番人はやさしく倒してきたしね笑 だいじょうぶだいじょうぶ笑' },
+  { who:'mua', e:'excited', t:'{name}、この足あとの先、気になるぢゃん！ 次は中級、行ってみよ！' },
+];
+const RHYTHM_DUNGEON_STORY_3 = [
+  { bg:'dark_void', who:'momosuke', e:'surprise', bgm:'melo_make_room', fxText:'部屋はさらに広がり、壁に楽譜のような細い線が走っている', holdMs:2500, t:'ねえ、さっきより部屋が広くなってない？ w' },
+  { who:'atsu', e:'normal', t:'降りるたびに広がってる気がするよね笑 俺らの数だけ増えてるみたい笑' },
+  { who:'mua', e:'surprise', t:'あたしたちが来るのを、待ってたみたいぢゃん……' },
+  { who:'kiki', e:'normal', fxText:'ききが、胸に手をあてて目を閉じている', holdMs:2000, t:'音が、胸にひびいてきまつ。この曲、だれかの「ここにいていいよ」に聞こえまつ' },
+  { who:'momosuke', e:'happy', t:'……ききちゃん、いいこと言うじゃん' },
+  { who:'mua', e:'excited', t:'ってことは、鳴らしてる人はやさしい人ぢゃん！ まぢで会いたくなってきた！' },
+  { who:'atsu', e:'wink', t:'やさしい人が、こんな深い穴にひとりで笑 ……ちょっと寂しいな笑' },
+  { who:'kiki', e:'troubled', t:'次は上級でつ。足あとは、もっと奥へ続いていまつ' },
+];
+const RHYTHM_DUNGEON_STORY_4 = [
+  { bg:'dark_void', who:'mua', e:'normal', bgm:'melo_make_room', fxText:'暗がりの奥は、曲に合わせて、ほのかに脈を打っている', holdMs:2500, t:'……ここ、まぢで空気が変わったぢゃん' },
+  { who:'momosuke', e:'surprise', fxText:'ももが、暗がりを指さした', holdMs:1500, t:'ちょ、今の！ あそこ、なにか動いた！' },
+  { who:'kiki', e:'surprise', fxText:'暗がりの奥を、緑色の四角い影が、ちらりと横切った', holdMs:2500, t:'……いまのは、四角い影でつ！ 頭のところに、双葉みたいなものも見えまちた' },
+  { who:'atsu', e:'surprise', t:'ちっちゃかったよね笑 迷子の子どもみたいな笑' },
+  { who:'mua', e:'excited', t:'待って！ 逃げなくていいぢゃん！ あたしたち、遊びに来ただけだよー！' },
+  { who:'momosuke', e:'wink', t:'……っていうか、あの形。メロンパンみたいじゃなかった？ w' },
+  { who:'atsu', e:'happy', t:'たしかに笑 いい匂いしそう笑' },
+  { who:'kiki', e:'normal', t:'影は、いちばん下のほうへ降りていきまちた。きっとそこに、曲の鳴る場所があるでつ' },
+  { who:'mua', e:'excited', t:'最後の段だよ、{name}！ あの影に、会いに行こ！' },
+];
+const RHYTHM_DUNGEON_STORY_5 = [
+  { bg:'dark_void', who:'mua', e:'surprise', bgm:'melo_make_room', fxText:'穴の底の、いちばん深い部屋。曲が、部屋じゅうを満たしている', holdMs:3000, t:'……ここぢゃん。曲の、まんなか' },
+  { who:'kiki', e:'surprise', fxText:'部屋のまんなかに、緑の四角い子が、ちょこんと座っている。頭の双葉が小さく揺れる', holdMs:3000, t:'あっ……！ あの影の子でつ！' },
+  { who:'momosuke', e:'surprise', t:'メロぱんまんだ！！ ……ほんとにいた！' },
+  { who:'atsu', e:'normal', t:'ずっと、ここで鳴らしてたんだ笑 ひとりで笑' },
+  { who:'mua', e:'troubled', t:'……ねえ、まわりを見て。座布団が、5つ並んでるぢゃん' },
+  { who:'kiki', e:'surprise', fxText:'小さな座布団が、ひとつだけ空いている。その隣は、あたたかい', holdMs:3000, t:'私たち4人と、{name}の分、でつか……！ 席を、空けて待っていてくれたのでつ' },
+  { who:'momosuke', e:'crying', t:'……だめ、ちょっと泣きそう w' },
+  { who:'atsu', e:'happy', t:'じゃ、遠慮なく座らせてもらお笑' },
+  { who:'mua', e:'happy', fxText:'みんなが座ると、緑の子の肩が、うれしそうに揺れた', holdMs:3000, t:'あは、揺れてるぢゃん。ちゃんと届いてるんだね' },
+  { who:'kiki', e:'happy', t:'「ここにいていいよ」……。やっぱり、そういう曲でつね' },
+  { who:'momosuke', e:'normal', fxText:'ふと見ると、部屋の奥に、さらに下へのはしごがある', holdMs:2500, t:'ねえ、あのはしご……まだ下があるじゃん w' },
+  { who:'atsu', e:'wink', t:'終わりのない回廊笑 ここは、{name}が来たいだけ潜っていいんだって笑' },
+  { who:'mua', e:'excited', t:'曲が鳴ってるかぎり、いつでも来ていいぢゃん！ ……ね、{name}！' },
+];
+const RHYTHM_DUNGEON_STORY_CALLS = { mua: 'きき／もも／あつ', kiki: 'みゅあちん／ももさん／あつさん', momosuke: 'みゅあねぇ／ききちゃん／あつ', atsu: 'みゅあ／もも／きき' };
 // ---- クリスマスのイベント「聖夜の名探偵」序章 ～届いたゲーム～(2026-11-27 13:00 から・台帳 r1126-012/013・r1126-022 追記7 で書き直し) ----
 // 台本は docs/progress/event-xmas-2026/SCRIPT.md の「## 序章」(台詞は台本のまま)。読む所はイベントページの「物語」タブ(79-screen-xmas-event.jsx)。
 //   外側(助手たち本人。広場で謎のゲームソフトが届く)→ 題字の大きな帯(bandBig)→ ゲームの中(frame:'game' で背景を古いゲームの画面のわくに入れる)。
@@ -13821,6 +13890,12 @@ const EVENT_REPLAYS = [
   { id: 'raid_xmas_ending_notcleared', date: '2026-12-31 04:01', title: '聖夜の名探偵 もうひとつの聖夜 終章 ～おそくなったサンタ(煉獄には届かなかった)～', script: RAID_XMAS_ENDING_NOTCLEARED, calls: RAID_XMAS_STORY_CALLS, unlockedKey: 'raidXmasEndingNotclearedSeen', costumes: XMAS_STORY_COSTUMES, releaseFlag: 'raidXmas', group: 'xmas' },
   // イッサ博士の歌のお話(2026-12-07 社長 r1207-007)。新曲「ネジは1本」と一緒に出る。更新のあとに初めて HOME に着いたときに1回流れ、あとは回想から読める。台本は NEJI_WA_IPPON_STORY
   { id: 'neji_wa_ippon_story', date: '2026-12-07 15:00', title: '自動アンコール発表会 ～ネジは1本～', script: NEJI_WA_IPPON_STORY, calls: NEJI_WA_IPPON_STORY_CALLS, unlockedKey: 'nejiWaIpponStorySeen', group: 'issa_song' },
+  // ビートダンジョンのお話 第1〜5話(2026-12-10 r1210-091)。公開の印 rhythmDungeonStory が立つまでは回想にも出さない
+  { id: 'rhythm_dungeon_story_1', date: '2026-12-10 21:01', title: 'ビートダンジョン 第1話 ～広場にあいた穴～', script: RHYTHM_DUNGEON_STORY_1, calls: RHYTHM_DUNGEON_STORY_CALLS, unlockedKey: 'rhythmDungeonStory1Seen', releaseFlag: 'rhythmDungeonStory', group: 'beat_dungeon' },
+  { id: 'rhythm_dungeon_story_2', date: '2026-12-10 21:02', title: 'ビートダンジョン 第2話 ～最初の部屋～', script: RHYTHM_DUNGEON_STORY_2, calls: RHYTHM_DUNGEON_STORY_CALLS, unlockedKey: 'rhythmDungeonStory2Seen', releaseFlag: 'rhythmDungeonStory', group: 'beat_dungeon' },
+  { id: 'rhythm_dungeon_story_3', date: '2026-12-10 21:03', title: 'ビートダンジョン 第3話 ～大きくなる音～', script: RHYTHM_DUNGEON_STORY_3, calls: RHYTHM_DUNGEON_STORY_CALLS, unlockedKey: 'rhythmDungeonStory3Seen', releaseFlag: 'rhythmDungeonStory', group: 'beat_dungeon' },
+  { id: 'rhythm_dungeon_story_4', date: '2026-12-10 21:04', title: 'ビートダンジョン 第4話 ～緑の影～', script: RHYTHM_DUNGEON_STORY_4, calls: RHYTHM_DUNGEON_STORY_CALLS, unlockedKey: 'rhythmDungeonStory4Seen', releaseFlag: 'rhythmDungeonStory', group: 'beat_dungeon' },
+  { id: 'rhythm_dungeon_story_5', date: '2026-12-10 21:05', title: 'ビートダンジョン 第5話 ～空けてあった席～', script: RHYTHM_DUNGEON_STORY_5, calls: RHYTHM_DUNGEON_STORY_CALLS, unlockedKey: 'rhythmDungeonStory5Seen', releaseFlag: 'rhythmDungeonStory', group: 'beat_dungeon' },
   // あつとみゅあの歌のお話(2026-11-22 社長 r1119-076)。新曲 Beyond the Same Sky と一緒に出る。更新のあとに初めて HOME に着いたときに1回流れ、あとは回想から読める。台本は BEYOND_SAME_SKY_STORY
   { id: 'beyond_same_sky_story', date: '2026-11-22 12:00', title: '同じ空の先へ ～Beyond the Same Sky～', script: BEYOND_SAME_SKY_STORY, calls: BEYOND_SAME_SKY_STORY_CALLS, unlockedKey: 'beyondSameSkyStorySeen', group: 'wof_song' },
   // えるびんの歌のお話(2026-11-21 社長 r1119-079)。新曲 Desert Crown と一緒に出る。「同じ空の先へ」を見たあと、次に HOME に着いたときに1回流れ、あとは回想から読める。台本は DESERT_CROWN_STORY
