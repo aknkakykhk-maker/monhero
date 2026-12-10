@@ -4242,6 +4242,41 @@
    "besideHeldBand": 0,
    "fastSameSide": 0,
    "heldHandSwitch": 0
+  },
+  "mu_itsuwari_no_gaika/EASY": {
+   "sideHeightSwitch": 0,
+   "skyAfterGround": 0,
+   "besideHeldBand": 0,
+   "fastSameSide": 10,
+   "heldHandSwitch": 0
+  },
+  "mu_itsuwari_no_gaika/NORMAL": {
+   "sideHeightSwitch": 0,
+   "skyAfterGround": 0,
+   "besideHeldBand": 0,
+   "fastSameSide": 32,
+   "heldHandSwitch": 0
+  },
+  "mu_itsuwari_no_gaika/HARD": {
+   "sideHeightSwitch": 0,
+   "skyAfterGround": 0,
+   "besideHeldBand": 0,
+   "fastSameSide": 44,
+   "heldHandSwitch": 0
+  },
+  "mu_itsuwari_no_gaika/EXPERT": {
+   "sideHeightSwitch": 0,
+   "skyAfterGround": 0,
+   "besideHeldBand": 0,
+   "fastSameSide": 25,
+   "heldHandSwitch": 0
+  },
+  "mu_itsuwari_no_gaika/MASTER": {
+   "sideHeightSwitch": 0,
+   "skyAfterGround": 0,
+   "besideHeldBand": 0,
+   "fastSameSide": 19,
+   "heldHandSwitch": 0
   }
  },
  "history": [

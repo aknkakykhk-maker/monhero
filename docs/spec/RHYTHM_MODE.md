@@ -8734,3 +8734,19 @@ songId `make_room`。元の音源(mp3)・ジャケット・歌詞カードは `t
 - **CHAIN SLIDE**: 曲の一覧に `refShapes:true`(参考の型。CHAIN SLIDE の型4つを含む)。そのあと `rhythm-chain-slide-add.js` で残った短いなぞる帯を急な CHAIN SLIDE に。
   HARD 以下には入れない。HELL は置き換えると親指2本で押せない所ができる3本(14.54・25.97・81.93秒)を `--skip` で外した
 - **HELL**: `rhythm-hell-mix.js` の variant 1・`hellDensity:0.85`(休みの決まり 1秒以上の休みが1分に3回以上を満たすため)で Lv.44。指が同じ位置に来る形は `rhythm-hell-sameplace-fix.js` で0件
+
+## 新曲 MŪ：偽りの凱歌(2026-12-10・ボス曲・ビートP500・台帳 r1210-069〜099)
+
+社長「ボス曲」。筋は「勇者とボスの戦い」(声だけ → 登場 → 第2形態 → 死に際から最期へひと続き)。A案・B案を作って見比べ、社長が A案を選んだ(r1210-099)。
+songId `mu_itsuwari_no_gaika`。元の音源(mp3)とジャケット(音源に埋め込まれていた絵)は `tools/art-sources/song-audio/mu_itsuwari_no_gaika/`。
+作業メモ `docs/progress/mu-itsuwari-no-gaika-2026-12-10/README.md`・笑いと切れ目の秒 `timeline.md`。
+
+- **音源**: 48kHz・192kbps のまま。頭に無音 +1500ms(曲は笑い声から始まる。2.0秒足すと笑いのあとの音の入りが3.24秒になり、最初のノーツを2〜3秒に置く決まりに当たるため)。×1.236 で -14.0 LUFS / -2.9 dBTP
+- **テンポ**: 189.19 BPM・4拍子(自動の判定)。無音を1.5秒にしたあとは `--bpm 189.185 --beat-zero 517.4`。±15ms の乗り 189.19 47%・189.0 34%・189.5 32%・半分 32%
+- **歯ごたえ**: 社長の決定 r1210-082「最上位のボス級」(目標 13/18/25/37/51・HELL 76。NNRT・LAMIA と並ぶ)。`chartIntensity:'extreme'`・`challengeFactor:1.14`・
+  `energySpread:true`(盛り上がりに合わせて量を配る。前奏を軽く後半を厚く)・`masterDensity:1.15`・`sustainScale` EXPERT 0.55・NORMAL 0.7。
+  新しい測り方(#9571)で Lv.12/18/25/36/50。EXPERT 0.4 だと EXPERT が MASTER より叩く回数で上回るので 0.55 にした
+- **流れの演出**: `MU_ITSUWARI_NO_GAIKA_SCROLL_FX`(全難易度同じ・HELL だけ抜けを2か所 quiet に足す)。笑い2〜5は Grievous Lady の「止まる→少し戻る→降りてくる」と
+  ばねの揺れ、1:06 の切れ目は Sheriruth の「止まる→元の速さで動く」を3回。笑いの間はノーツを置かない(quiet)。どれも 6-3 の ⑧ を通る
+- **HELL**: `rhythm-hell-mix.js` の variant 3・`hellDensity:1`・`peakSky:[[71500,76400,'R'],[97500,105500,'L']]`(社長 r1210-094・096「山場だけ見分けにくい形を許す」)で Lv.76。
+  量の倍率は1のまま(山と休み ⑨ を守る)

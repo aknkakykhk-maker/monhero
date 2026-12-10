@@ -35,6 +35,19 @@
 // 迷ったら「公開初日に遊ぶ人がこれを読んで意味が分かるか」で決める。
 const CHANGELOG = [
   {
+    date: "2026-12-10 23:02", type:'content', group:'rhythm', status:'new',
+    title:'新曲「MŪ：偽りの凱歌」を追加しました',
+    image:'images/song-art/mu-itsuwari-no-gaika.jpg?v=2b668e4f716c',
+    items:[
+      'モンヒロビートに、ボス曲「MŪ：偽りの凱歌」（2分01秒・BPM 189）を追加しました。曲選びの「ボス曲」にも入っています。',
+      'ボスの笑い声に合わせて、ノーツの流れが止まったり、揺れたり、奥から一気に降りてきたりします。EXPERT・MASTER・HELL では CHAIN SLIDE も出てきます。',
+      'レベルは EASY Lv.12 ／ NORMAL Lv.18 ／ HARD Lv.25 ／ EXPERT Lv.36 ／ MASTER Lv.50 ／ HELL Lv.76 です。',
+      'ノーツ数は 288 ／ 372 ／ 393 ／ 560 ／ 606 ／ 554 です。',
+      'この曲はビートP500で買えます。曲選びの「🔒 500P」か、ビートP交換所の「曲」から買えます。',
+    ],
+    assistantNotice:{ id:'update_notice_mu_itsuwari_no_gaika_v1', type:'content' },
+  },
+  {
     date: "2026-12-10 21:15", type:'update', group:'rhythm', title:'曲の Lv. にスライドの難しさも入るようになりました', status:'new',
     helpId:'rhythm-chart-design',
     items:[

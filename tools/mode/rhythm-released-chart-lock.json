@@ -541,6 +541,11 @@
   "make_room/hard": "76476b54bb10372a",
   "make_room/expert": "915f667f0c23fb5b",
   "make_room/master": "88065d263574d29b",
+  "mu_itsuwari_no_gaika/easy": "b14300d186e483b2",
+  "mu_itsuwari_no_gaika/normal": "7da69e412128e808",
+  "mu_itsuwari_no_gaika/hard": "d8ee6c08c7f67e88",
+  "mu_itsuwari_no_gaika/expert": "9de950ceea8d2182",
+  "mu_itsuwari_no_gaika/master": "a002043cc75687ea",
   "zenbu_hissatsuwaza/easy": "07f646677627ba53",
   "zenbu_hissatsuwaza/normal": "1d1fcd2a2e216f28",
   "zenbu_hissatsuwaza/hard": "1a984063bd072fb0",
@@ -664,6 +669,7 @@
   "datte_sukidamon/hell": "aa3357e4ad3890e3",
   "matane_no_atode/hell": "69f0ed9504d9b3dd",
   "make_room/hell": "91c4dfac18aab8c3",
+  "mu_itsuwari_no_gaika/hell": "90bb25fd6ff7b91d",
   "zenbu_hissatsuwaza/hell": "52af5d2cacf4545f",
   "megalovania_sans/hell": "b54acba215aae1da",
   "megalovania_smash/hell": "2ba3b2a5cd05b394"
@@ -1704,6 +1710,18 @@
    "reason": "新曲 MAKE ROOM を公開(節の時刻を1msそろえた) 台帳「r1210-035 ビート部(新曲「MAKE ROOM」」",
    "changed": [
     "make_room/master"
+   ]
+  },
+  {
+   "at": "2026-12-10 23:04",
+   "reason": "新曲 MŪ：偽りの凱歌 を公開(台帳 r1210-099 社長「A案」)",
+   "changed": [
+    "mu_itsuwari_no_gaika/easy",
+    "mu_itsuwari_no_gaika/normal",
+    "mu_itsuwari_no_gaika/hard",
+    "mu_itsuwari_no_gaika/expert",
+    "mu_itsuwari_no_gaika/master",
+    "mu_itsuwari_no_gaika/hell"
    ]
   }
  ]

@@ -450,7 +450,11 @@
   "make_room/MASTER/landscape": 0,
   "make_room/MASTER/portrait": 0,
   "make_room/HELL/landscape": 0,
-  "make_room/HELL/portrait": 0
+  "make_room/HELL/portrait": 0,
+  "mu_itsuwari_no_gaika/MASTER/landscape": 0,
+  "mu_itsuwari_no_gaika/MASTER/portrait": 0,
+  "mu_itsuwari_no_gaika/HELL/landscape": 0,
+  "mu_itsuwari_no_gaika/HELL/portrait": 0
  },
  "history": [
   {
