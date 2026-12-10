@@ -1188,7 +1188,7 @@ function RhythmRankingScreen({
                     {/* 判定の内訳はリザルトと同じ判定の色で出す(2026-09-13・ユーザー指示)。
                         ★この画面は音ゲの設定を知らないので、流れる動きは付けず色だけにする
                         (「演出量」や軽量モードを守れない動きを出さないため) */}
-                    <dt data-rhythm-judgment-row={id}>{id}</dt><dd data-rhythm-judgment-row={id} className="text-right font-mono">{rhythmRankingDetail.detail?.judgments?.[id]??0}</dd>
+                    <dt data-rhythm-judgment-row={id}>{id}</dt><dd data-rhythm-judgment-row={id} className="text-right font-mono">{/* 白いノーツ(CHAIN SLIDE)の判定はリザルトと同じく合計で出す。nodeJudgments の無い記録(それより前)は judgments のまま(2026-12-10) */rhythmJudgmentsWithNodes(rhythmRankingDetail.detail?.judgments,rhythmRankingDetail.detail?.nodeJudgments)[id]??0}</dd>
                   </React.Fragment>)}
                 </dl>
                 {!Number.isFinite(Number(rhythmRankingDetail.detail?.precise))&&<p style={JA_WRAP_STYLE} data-rhythm-ranking-precise-missing className="mt-1 text-[8px] text-slate-500">{jaWrap('JUST MARVELOUSの「—」は、この記録を出したときはまだ数えていなかったことを示します。')}</p>}

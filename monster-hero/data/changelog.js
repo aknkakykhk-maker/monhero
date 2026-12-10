@@ -35,9 +35,12 @@
 // 迷ったら「公開初日に遊ぶ人がこれを読んで意味が分かるか」で決める。
 const CHANGELOG = [
   {
-    date: "2026-12-10 19:14", seenAliases:['update-cslxg5','update-1xs383w'], type:'update', group:'rhythm', title:'CHAIN SLIDE の色と NNRT の流れを見やすくしました', status:'new',
+    date: "2026-12-10 20:44", seenAliases:['update-cslxg5','update-1xs383w','update-13mtgna'], type:'update', group:'rhythm', title:'CHAIN SLIDE の色と NNRT の流れを見やすくしました', status:'new',
     helpId:'rhythm-note-types',
     items:[
+      '■CHAIN SLIDE の白いノーツも判定の数に',
+      '結果の判定の数（MARVELOUS〜MISS）に、CHAIN SLIDE の白いノーツもほかのノーツと同じように入るようになりました。全国ランキングで見る記録の判定の数も同じです。',
+      '「刻み」の数は、ホールド・スライドの刻みだけになりました。点数・称号・ランキングの順位は変わりません。',
       '■NNRT の後半の流れ込みを目で追えるようにしました',
       'NNRT の 1:37 ごろ、ノーツが奥へ戻ってから一気に流れてくる所で、戻る幅を小さくし、流れてくる速さを抑えました。ノーツが一瞬で飛んでくるように見えなくなります。',
       'どの難易度も同じです。叩くタイミング・ノーツの数はこれまでと同じなので、記録とランキングはそのまま続きます。',

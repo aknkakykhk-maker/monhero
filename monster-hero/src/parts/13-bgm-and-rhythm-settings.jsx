@@ -1167,7 +1167,10 @@ const normalizeRhythmBestRecord = value => {
     //     (CLAUDE.md ⑦「既存の値に項目を追加する」「保存値が無いときの既定値を通す」)。
     played:source.played===true||source.clear===true,clear:source.clear===true,
     fullCombo:source.fullCombo===true,allExcellent:source.allExcellent===true,allMarvelous:source.allMarvelous===true,
-    judgments:Object.fromEntries(RHYTHM_JUDGMENT_IDS.map(id=>[id,count(source.judgments?.[id]??source[id])])),};
+    judgments:Object.fromEntries(RHYTHM_JUDGMENT_IDS.map(id=>[id,count(source.judgments?.[id]??source[id])])),
+    // 白いノーツ(CHAIN SLIDE)の判定の数(2026-12-10 に足した項目)。judgments と組で、自己ベストを出した演奏のもの。
+    //   無い記録(それより前・白いノーツの無い譜面)は項目ごと無いまま(CLAUDE.md ⑦ 既存の値に項目を足す)
+    ...(source.nodeJudgments&&typeof source.nodeJudgments==='object'&&!Array.isArray(source.nodeJudgments)?{nodeJudgments:Object.fromEntries(RHYTHM_JUDGMENT_IDS.map(id=>[id,count(source.nodeJudgments[id])]))}:{}),};
 };
 // HELL の満点を 110万→105万にした(2026-10-12 社長の決定)。110万満点のころにデバッグで付いた HELL の自己ベストを、
 // 一度だけ 105/110 に縮める(新しい満点の上を超えないように。割合はそのまま)。5難易度の記録には触らない。
@@ -1236,6 +1239,20 @@ const rhythmResultAchievements = (judgments,totalNotes,tickMiss=0,nodeBelow=null
     allMarvelous:kept&&nodeMarv&&totalNotes>0&&counts.MARVELOUS===totalNotes,
   };
 };
+// 白いノーツ(CHAIN SLIDE)の判定(2026-12-10 社長「普通に他と同じ判定の1つ」「表示は合計、記録は別に足す」)。
+// 記録・ランキングの judgments はノーツだけのまま、白いノーツは nodeJudgments として別に持つ。画面の判定の表は合計で出す。
+// nodeJudgments が無い記録(白いノーツが入る前・白いノーツの無い譜面)は judgments をそのまま返す
+const rhythmJudgmentsWithNodes = (judgments,nodeJudgments) => Object.fromEntries(RHYTHM_JUDGMENT_IDS.map(id=>{
+  const base=Math.max(0,Math.floor(Number(judgments?.[id])||0));
+  const node=nodeJudgments&&typeof nodeJudgments==='object'&&!Array.isArray(nodeJudgments)?Math.max(0,Math.floor(Number(nodeJudgments[id])||0)):0;
+  return [id,base+node];}));
+// 結果の「刻み」の行に出す数。白いノーツは判定の表で数えるので、HOLD・SLIDE の刻みだけにする(記録・ランキングの刻みの数は変えない)
+const rhythmTicksWithoutNodes = (result,nodeJudgments,nodeTotal) => {
+  const n=id=>Math.max(0,Math.floor(Number(nodeJudgments?.[id])||0));
+  const nodeMiss=n('MISS')+n('BAD'),nodeOk=n('MARVELOUS')+n('EXCELLENT')+n('GREAT')+n('GOOD');
+  const total=Math.max(0,(Math.floor(Number(result?.tickTotal)||0))-Math.max(0,Math.floor(Number(nodeTotal)||0)));
+  return {total,just:Math.min(total,Math.max(0,(Math.floor(Number(result?.tickJust)||0))-nodeOk)),miss:Math.max(0,(Math.floor(Number(result?.tickMiss)||0))-nodeMiss)};
+};
 // 今回の完走結果を既存BESTへ統合する純粋関数。判定内訳は、そのBESTスコアを
 // 出したプレイと必ず対になるよう、スコア更新時だけ差し替える。
 const mergeRhythmBestRecord = (current,result) => {
@@ -1245,6 +1262,7 @@ const mergeRhythmBestRecord = (current,result) => {
     ...previous,
     bestScore:isNewRecord?score:previous.bestScore,
     judgments:isNewRecord?result?.judgments:previous.judgments,
+    nodeJudgments:isNewRecord?result?.nodeJudgments:previous.nodeJudgments,
     maxCombo:Math.max(previous.maxCombo,Math.max(0,Math.floor(Number(result?.maxCombo)||0))),
     // 最後まで演奏したこと自体は played、ライフを残して終えたことが clear。
     // ★cleared を渡さない古い呼び出し(undefined)は、これまでどおりクリア扱いにする。
