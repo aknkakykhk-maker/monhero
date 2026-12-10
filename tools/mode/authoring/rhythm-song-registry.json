@@ -2650,7 +2650,9 @@
     "subdivisionsPerBeat": 4,
     "source": "command"
    },
-   "refShapes": true
+   "refShapes": true,
+   "challengeFactor": 1.18,
+   "chartIntensity": "mild"
   }
  }
 }

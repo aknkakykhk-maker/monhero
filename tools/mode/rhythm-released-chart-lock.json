@@ -536,6 +536,11 @@
   "matane_no_atode/hard": "3179384053ac88a2",
   "matane_no_atode/expert": "c7e4d06ffe758d22",
   "matane_no_atode/master": "9e743abdb6d3f9e1",
+  "make_room/easy": "db7d1abfcaa04554",
+  "make_room/normal": "47ed068173003b2c",
+  "make_room/hard": "76476b54bb10372a",
+  "make_room/expert": "915f667f0c23fb5b",
+  "make_room/master": "62d598829282f620",
   "zenbu_hissatsuwaza/easy": "07f646677627ba53",
   "zenbu_hissatsuwaza/normal": "1d1fcd2a2e216f28",
   "zenbu_hissatsuwaza/hard": "1a984063bd072fb0",
@@ -658,6 +663,7 @@
   "neji_wa_ippon/hell": "ece4e411bebc50ff",
   "datte_sukidamon/hell": "aa3357e4ad3890e3",
   "matane_no_atode/hell": "69f0ed9504d9b3dd",
+  "make_room/hell": "91c4dfac18aab8c3",
   "zenbu_hissatsuwaza/hell": "52af5d2cacf4545f",
   "megalovania_sans/hell": "b54acba215aae1da",
   "megalovania_smash/hell": "2ba3b2a5cd05b394"
@@ -1679,6 +1685,18 @@
     "matane_no_atode/expert",
     "matane_no_atode/master",
     "matane_no_atode/hell"
+   ]
+  },
+  {
+   "at": "2026-12-10 14:09",
+   "reason": "新曲 MAKE ROOM を公開 台帳「r1210-035 ビート部(新曲「MAKE ROOM」」",
+   "changed": [
+    "make_room/easy",
+    "make_room/normal",
+    "make_room/hard",
+    "make_room/expert",
+    "make_room/master",
+    "make_room/hell"
    ]
   }
  ]
