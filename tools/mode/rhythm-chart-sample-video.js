@@ -59,7 +59,9 @@ const PORT=Number(argOf('--port',9411));
    const proto=BaseAudioContext.prototype,desc=Object.getOwnPropertyDescriptor(proto,'currentTime');
    Object.defineProperty(proto,'currentTime',{configurable:true,get(){const f=window.__mhFrozen;if(f&&f.ctx===this)return f.base!=null?f.base+(performance.now()-f.p0)/1000:f.t;return desc.get.call(this);}});
    const start=AudioBufferSourceNode.prototype.start;
-   AudioBufferSourceNode.prototype.start=function(...a){if(this.buffer&&this.buffer.duration>30)window.__mhSong={ctx:this.context,t:desc.get.call(this.context),offset:Number(a[1])||0};return start.apply(this,a);};
+   // 曲の音源は撮るあいだ loop にする(2026-12-10 MŪ：偽りの凱歌)。曲の時計は止めて撮るが本物の音は進むので、曲の終わり近くの区間を撮ると
+   //   撮り終える前に本物の音が終わり(ended)、演奏が途中で結果の画面になっていた(1:54 で FAILED)。終わりは曲の時計で決まる
+   AudioBufferSourceNode.prototype.start=function(...a){if(this.buffer&&this.buffer.duration>30){window.__mhSong={ctx:this.context,t:desc.get.call(this.context),offset:Number(a[1])||0};this.loop=true;}return start.apply(this,a);};
    window.__mhFreezeSong=sec=>{const s=window.__mhSong;if(!s)return false;const lat=typeof rhythmAudioOutputLatencyMs==='function'?rhythmAudioOutputLatencyMs(s.ctx)/1000:0;window.__mhFrozen={ctx:s.ctx,t:s.t+(sec-s.offset)+lat};return true;};
   },SONG);
   const clickText=p=>page.evaluate(s=>{const rx=new RegExp(s);const x=[...document.querySelectorAll('button')].find(x=>rx.test((x.innerText||'').replace(/\s+/g,' ').trim()));if(!x)return false;x.click();return true;},p);
