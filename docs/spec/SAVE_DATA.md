@@ -395,6 +395,7 @@
 | `mh_rhythm_dungeon_run_v1` | object / null | ビートダンジョンの潜っている途中の状態(階・ライフ・強化・めくった曲・出した3枚)。その日(4時切り替え)のうちだけ続きから。形が合わない・日が変わった物は捨てる(`rhythmDungeonNormalizeRun`) |
 | `mh_rhythm_dungeon_titles_v1` | `{段:('clear'|10|20|30)[]}` / `[]` | ビートダンジョンを初めて踏破した印(段ごと)・無限回廊で 10・20・30 階を初めて越えた印。二重に渡さないためのもの |
 | `mh_rhythm_dungeon_daily_v1` | `{day,counts:{段:回数}}` / 0 | ビートダンジョンの今日潜った回数(段ごと・無限回廊も)。day(4時切り替え)が今日でなければ0から数える(`rhythmDungeonNormalizeDaily`)。上限はダンジョン各3回・無限回廊1回 |
+| `mh_rhythm_dungeon_intro_seen_v1` | `true` / 未設定 | ビートダンジョンの入口で、助手が遊び方をひとこと言う案内を見た印(一度きり・2026-12-10) |
 | `mh_rhythm_listen_hud_v1` | `'1'` / `'0'` / 無し | 曲鑑賞(🎧)の画面の「判定・コンボ」入/切(2026-11-23 r1119-151 追記・30-rhythm-play.jsx の `rhythmListenHudRead`)。鑑賞のあいだだけ判定の文字とコンボ数をまとめて出す・隠す。ふつうに遊ぶ時のオプション(`mh_rhythm_settings_v1` の `judgmentTextDisplay`・`comboDisplay`)は変えない。無い・壊れているときは、オプションのどちらかが入なら入。2026-11-24 r1119-162 からは書かない(下の2つが無いときに読むだけ) |
 | `mh_rhythm_listen_judge_v1` | `'1'` / `'0'` / 無し | 曲鑑賞の画面の「判定」入/切(2026-11-24 r1119-162・30-rhythm-play.jsx の `rhythmListenFlagRead`)。鑑賞のあいだだけ判定の文字(切なら FAST・SLOW も)を出す・隠す。オプションは変えない。無いときは `mh_rhythm_listen_hud_v1`、それも無ければオプションのどちらかが入なら入 |
 | `mh_rhythm_listen_combo_v1` | `'1'` / `'0'` / 無し | 曲鑑賞の画面の「コンボ」入/切(2026-11-24 r1119-162)。鑑賞のあいだだけコンボ数を出す・隠す。無いときの読み方は上と同じ |
