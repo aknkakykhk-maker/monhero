@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: 4d3c48e1757f427f
+// generated-sha256: ee3e59940b80fb43
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -6107,7 +6107,10 @@ const normalizeRhythmBestRecord = value => {
     //     (CLAUDE.md ⑦「既存の値に項目を追加する」「保存値が無いときの既定値を通す」)。
     played:source.played===true||source.clear===true,clear:source.clear===true,
     fullCombo:source.fullCombo===true,allExcellent:source.allExcellent===true,allMarvelous:source.allMarvelous===true,
-    judgments:Object.fromEntries(RHYTHM_JUDGMENT_IDS.map(id=>[id,count(source.judgments?.[id]??source[id])])),};
+    judgments:Object.fromEntries(RHYTHM_JUDGMENT_IDS.map(id=>[id,count(source.judgments?.[id]??source[id])])),
+    // 白いノーツ(CHAIN SLIDE)の判定の数(2026-12-10 に足した項目)。judgments と組で、自己ベストを出した演奏のもの。
+    //   無い記録(それより前・白いノーツの無い譜面)は項目ごと無いまま(CLAUDE.md ⑦ 既存の値に項目を足す)
+    ...(source.nodeJudgments&&typeof source.nodeJudgments==='object'&&!Array.isArray(source.nodeJudgments)?{nodeJudgments:Object.fromEntries(RHYTHM_JUDGMENT_IDS.map(id=>[id,count(source.nodeJudgments[id])]))}:{}),};
 };
 // HELL の満点を 110万→105万にした(2026-10-12 社長の決定)。110万満点のころにデバッグで付いた HELL の自己ベストを、
 // 一度だけ 105/110 に縮める(新しい満点の上を超えないように。割合はそのまま)。5難易度の記録には触らない。
@@ -6176,6 +6179,20 @@ const rhythmResultAchievements = (judgments,totalNotes,tickMiss=0,nodeBelow=null
     allMarvelous:kept&&nodeMarv&&totalNotes>0&&counts.MARVELOUS===totalNotes,
   };
 };
+// 白いノーツ(CHAIN SLIDE)の判定(2026-12-10 社長「普通に他と同じ判定の1つ」「表示は合計、記録は別に足す」)。
+// 記録・ランキングの judgments はノーツだけのまま、白いノーツは nodeJudgments として別に持つ。画面の判定の表は合計で出す。
+// nodeJudgments が無い記録(白いノーツが入る前・白いノーツの無い譜面)は judgments をそのまま返す
+const rhythmJudgmentsWithNodes = (judgments,nodeJudgments) => Object.fromEntries(RHYTHM_JUDGMENT_IDS.map(id=>{
+  const base=Math.max(0,Math.floor(Number(judgments?.[id])||0));
+  const node=nodeJudgments&&typeof nodeJudgments==='object'&&!Array.isArray(nodeJudgments)?Math.max(0,Math.floor(Number(nodeJudgments[id])||0)):0;
+  return [id,base+node];}));
+// 結果の「刻み」の行に出す数。白いノーツは判定の表で数えるので、HOLD・SLIDE の刻みだけにする(記録・ランキングの刻みの数は変えない)
+const rhythmTicksWithoutNodes = (result,nodeJudgments,nodeTotal) => {
+  const n=id=>Math.max(0,Math.floor(Number(nodeJudgments?.[id])||0));
+  const nodeMiss=n('MISS')+n('BAD'),nodeOk=n('MARVELOUS')+n('EXCELLENT')+n('GREAT')+n('GOOD');
+  const total=Math.max(0,(Math.floor(Number(result?.tickTotal)||0))-Math.max(0,Math.floor(Number(nodeTotal)||0)));
+  return {total,just:Math.min(total,Math.max(0,(Math.floor(Number(result?.tickJust)||0))-nodeOk)),miss:Math.max(0,(Math.floor(Number(result?.tickMiss)||0))-nodeMiss)};
+};
 // 今回の完走結果を既存BESTへ統合する純粋関数。判定内訳は、そのBESTスコアを
 // 出したプレイと必ず対になるよう、スコア更新時だけ差し替える。
 const mergeRhythmBestRecord = (current,result) => {
@@ -6185,6 +6202,7 @@ const mergeRhythmBestRecord = (current,result) => {
     ...previous,
     bestScore:isNewRecord?score:previous.bestScore,
     judgments:isNewRecord?result?.judgments:previous.judgments,
+    nodeJudgments:isNewRecord?result?.nodeJudgments:previous.nodeJudgments,
     maxCombo:Math.max(previous.maxCombo,Math.max(0,Math.floor(Number(result?.maxCombo)||0))),
     // 最後まで演奏したこと自体は played、ライフを残して終えたことが clear。
     // ★cleared を渡さない古い呼び出し(undefined)は、これまでどおりクリア扱いにする。
@@ -30842,6 +30860,7 @@ useEffect(()=>{
         for(;seen<grades.length;seen++){let g=grades[seen];if(lineAdjustRef.current&&lineAdjustRef.current.listen&&g==='MISS')g='MARVELOUS';
           if(g!=='MISS'){const rate=RHYTHM_JUDGMENTS.find(item=>item.id===g)?.scoreRate;run.nodeLoss=(Number(run.nodeLoss)||0)+(1-(Number.isFinite(rate)?rate:1));
             /* 称号のため(社長「節も判定に入れる」): MARVELOUS より下・GREAT 以下だった節を数える */if(g!=='MARVELOUS'){run.nodeBelowMarv=(Number(run.nodeBelowMarv)||0)+1;hudRef.current.set({nodeCap:true});}if(g==='GREAT'||g==='GOOD')run.nodeBelowExc=(Number(run.nodeBelowExc)||0)+1;}
+          /* 白いノーツの判定の数(2026-12-10 社長「普通に他と同じ判定の1つ」)。結果の判定の表に足して出し、記録・ランキングへは nodeJudgments として別に足す(judgments の意味は変えない) */{const nc=run.nodeCounts||(run.nodeCounts=Object.fromEntries(RHYTHM_JUDGMENT_IDS.map(id=>[id,0])));if(Object.prototype.hasOwnProperty.call(nc,g))nc[g]++;}
           shown=g;if(!judgment&&g!=='MISS')try{RHYTHM_NOTE_SE_RUNTIME.playClear(g);}catch{}}
         note._rhythmNodeGradesSeen=seen;
         if(!judgment&&shown){hudRef.current.set({last:shown,lastPrecise:false,fastSlow:'',lastDeltaMs:null});scheduleJudgmentClear(false);
@@ -31138,7 +31157,8 @@ if(settings.timingDisplay==='METER'&&judgment!=='MISS'&&typeof deltaMs==='number
     const calibration=calibrating
       ? rhythmCalibrationOffsetFromTaps((Array.isArray(run.deltas)?run.deltas:[]).slice(RHYTHM_CALIBRATION_WARMUP_COUNT))
       : null;
-    /* 刻みの数え方のときは、刻みの数・取った数・落とした数と、物差しの版(scoreVersion 2)を足す。judgments・precise はノーツだけ(刻みは入れない) */const result={score,judgments:{...run.counts},maxCombo:run.maxCombo,...(run.tickRules?{scoreVersion:2,tickTotal:run.tickTotal??rhythmComboTickTotal(run.notes),tickJust:run.tickJust,tickMiss:run.tickMiss}:{}),fast:run.fast,slow:run.slow,precise:run.precise,cleared:!failed,...(calibration?{calibration}:{}),...achievements,...(assistOn?{assist:true}:{}),...(dungeonRef.current?{dungeonEndLife:Math.max(0,Number(run.life)||0)}:{})};
+    /* 白いノーツ(CHAIN SLIDE)の判定の数。白いノーツのある譜面だけ nodeJudgments として足す(judgments はノーツだけのまま・2026-12-10 社長「表示は合計、記録は別に足す」) */const nodeBandNotes=run.tickRules?run.notes.filter(rhythmNoteIsNodeBand):[];const nodeTotal=nodeBandNotes.length?rhythmComboTickTotal(nodeBandNotes):0;const nodeJudgments=nodeTotal>0?Object.fromEntries(RHYTHM_JUDGMENT_IDS.map(id=>[id,Math.max(0,Number(run.nodeCounts?.[id])||0)])):null;
+    /* 刻みの数え方のときは、刻みの数・取った数・落とした数と、物差しの版(scoreVersion 2)を足す。judgments・precise はノーツだけ(刻みは入れない) */const result={score,judgments:{...run.counts},...(nodeJudgments?{nodeJudgments}:{}),maxCombo:run.maxCombo,...(run.tickRules?{scoreVersion:2,tickTotal:run.tickTotal??rhythmComboTickTotal(run.notes),tickJust:run.tickJust,tickMiss:run.tickMiss}:{}),fast:run.fast,slow:run.slow,precise:run.precise,cleared:!failed,...(calibration?{calibration}:{}),...achievements,...(assistOn?{assist:true}:{}),...(dungeonRef.current?{dungeonEndLife:Math.max(0,Number(run.life)||0)}:{})};
     /* アシストモードのプレイは自己ベスト・ランキングに残さない(受け取る側が result.assist を見て保存しない)。
        ここでも自己ベストを混ぜない(NEW RECORD を出さない) */
     /* ビートダンジョンも自己ベストに入れない(39-rhythm-dungeon.jsx・CLAUDE.md ⑦)ので、NEW RECORD を出さない */const noBest=assistOn||!!dungeonRef.current;const isNewRecord=!noBest&&score>run.startBestScore;const merged=noBest?normalizeRhythmBestRecord(run.startBest):mergeRhythmBestRecord(run.startBest,result);
@@ -31177,7 +31197,7 @@ if(settings.timingDisplay==='METER'&&judgment!=='MISS'&&typeof deltaMs==='number
     // 数え上げるときは、前の自己ベストを越えた瞬間(初めての記録は数字が決まる瞬間)に鳴らす
     const recordSeAt=recordSeDelay===null?null:countAnim?Math.max(recordSeDelay,rhythmResultCrossMs(previousBestScore,score)??RHYTHM_RESULT_COUNT.janAt):recordSeDelay;
     const recordSe=recordSeAt===null?null:{id:`${Date.now()}-${score}-se`,delayMs:recordSeAt};
-    setView(v=>({...v,status:showCelebrate?'celebrate':'result',score,combo:run.combo,maxCombo:run.maxCombo,counts:{...run.counts},fast:run.fast,slow:run.slow,fastLow:Number(run.fastLow)||0,slowLow:Number(run.slowLow)||0,precise:run.precise,result:{...result,isNewRecord,previousBestScore,countAnim,recordSe,bestScore:merged.bestScore,eventPointAward,liveLog,liveLogEndMs,liveLogDownMs,liveLogPick,assistGuarded:assistOn?run.assistGuarded||0:0,mirror:mirrorOn,touchReport}}));
+    setView(v=>({...v,status:showCelebrate?'celebrate':'result',score,combo:run.combo,maxCombo:run.maxCombo,counts:rhythmJudgmentsWithNodes(run.counts,nodeJudgments),fast:run.fast,slow:run.slow,fastLow:Number(run.fastLow)||0,slowLow:Number(run.slowLow)||0,precise:run.precise,result:{...result,...(nodeJudgments?{tickShown:rhythmTicksWithoutNodes(result,nodeJudgments,nodeTotal)}:{}),isNewRecord,previousBestScore,countAnim,recordSe,bestScore:merged.bestScore,eventPointAward,liveLog,liveLogEndMs,liveLogDownMs,liveLogPick,assistGuarded:assistOn?run.assistGuarded||0:0,mirror:mirrorOn,touchReport}}));
     /* フルコンボ・ALL EXCELLENT・ALL MARVELOUS の音は、お祝い画面が出ない設定(軽量モード・演出量が最小・フルコン演出OFF)でも鳴らす(2026-11-20 社長
        「フルコンボのとき鳴っていた SE が気づいたら無くなっている」)。お祝い画面が出るときは、その画面に入ったところで鳴る(下の status==='celebrate')ので、ここでは鳴らさない(二重に鳴らさない)。
        ノーツの効果音がOFF・音量0・全体ミュートのときは playFullCombo の中で鳴らない */
@@ -32293,7 +32313,7 @@ current.missingHeld?.delete(inputKey);current.activeTouchInputs.delete(inputKey)
   <small className={`whitespace-nowrap text-[10px] font-black tracking-[.2em] max-[359px]:tracking-[.06em] ${rhythmComboTextColor(view.maxCombo)}`}>MAX COMBO</small>
   <b data-rhythm-max-combo className={`block text-[34px] font-black leading-tight tabular-nums max-[359px]:text-[28px] ${rhythmComboTextColor(view.maxCombo)}`} {...(countOn?{'data-count-to':Number(view.maxCombo)||0,'data-count-at':RC.comboAt,'data-count-ms':RC.comboMs,'data-count-plain':'1'}:{})}>{view.maxCombo}</b>
   {/* 刻みの数え方(2026-10-17): ホールド・スライドの刻みもノーツとしてコンボに数えたことと、取れた刻みの数を出す */}
-  {view.result?.scoreVersion===2&&<small data-rhythm-result-ticks className="mt-0.5 block text-[10px] font-bold leading-tight text-slate-300">刻み <b className="tabular-nums text-white">{view.result.tickJust}</b>/{view.result.tickTotal}{view.result.tickMiss>0?<span className="inline-block whitespace-nowrap text-rose-300">{/* かっこの途中で折れないかたまり(幅320で「(MISS／3)」と折れていた・2026-12-10 点検 #7) */}(MISS {view.result.tickMiss})</span>:null}{/* 中央そろえの2行で行の頭がずれていたので、左そろえにする(2026-11-23 API総点検② V22) */}<span className="block text-left text-[9px] font-bold text-slate-400" style={JA_WRAP_STYLE}>{jaWrap('ホールド・スライドの刻みもコンボに数えます')}</span></small>}
+  {view.result?.scoreVersion===2&&(()=>{/* 白いノーツは判定の表に入れて出すので、刻みの行は HOLD・SLIDE の刻みだけ(tickShown)。記録・ランキングの刻みの数は今のまま */const tk=view.result.tickShown||{just:view.result.tickJust,total:view.result.tickTotal,miss:view.result.tickMiss};return <small data-rhythm-result-ticks className="mt-0.5 block text-[10px] font-bold leading-tight text-slate-300">刻み <b className="tabular-nums text-white">{tk.just}</b>/{tk.total}{tk.miss>0?<span className="inline-block whitespace-nowrap text-rose-300">{/* かっこの途中で折れないかたまり(幅320で「(MISS／3)」と折れていた・2026-12-10 点検 #7) */}(MISS {tk.miss})</span>:null}{/* 中央そろえの2行で行の頭がずれていたので、左そろえにする(2026-11-23 API総点検② V22) */}<span className="block text-left text-[9px] font-bold text-slate-400" style={JA_WRAP_STYLE}>{jaWrap('ホールド・スライドの刻みもコンボに数えます')}</span></small>;})()}
   <div className="mt-1.5 grid w-full grid-cols-2 gap-1 text-[10px] font-black"><span data-rhythm-result-fast className="rounded-lg bg-cyan-500/15 py-1 text-cyan-200">FAST<b className="block text-sm tabular-nums text-white">{view.fast}</b></span><span data-rhythm-result-slow className="rounded-lg bg-fuchsia-500/15 py-1 text-fuchsia-200">SLOW<b className="block text-sm tabular-nums text-white">{view.slow}</b></span></div>
 </div>
 </section>
@@ -52077,8 +52097,9 @@ function RhythmRankingScreen({
                     </React.Fragment>}
                     {/* 判定の内訳はリザルトと同じ判定の色で出す(2026-09-13・ユーザー指示)。
                         ★この画面は音ゲの設定を知らないので、流れる動きは付けず色だけにする
-                        (「演出量」や軽量モードを守れない動きを出さないため) */}
-                    <dt data-rhythm-judgment-row={id}>{id}</dt><dd data-rhythm-judgment-row={id} className="text-right font-mono">{rhythmRankingDetail.detail?.judgments?.[id]??0}</dd>
+                        (「演出量」や軽量モードを守れない動きを出さないため)
+                        白いノーツ(CHAIN SLIDE)の判定はリザルトと同じく合計で出す。nodeJudgments の無い記録(それより前)は judgments のまま(2026-12-10) */}
+                    <dt data-rhythm-judgment-row={id}>{id}</dt><dd data-rhythm-judgment-row={id} className="text-right font-mono">{rhythmJudgmentsWithNodes(rhythmRankingDetail.detail?.judgments,rhythmRankingDetail.detail?.nodeJudgments)[id]??0}</dd>
                   </React.Fragment>)}
                 </dl>
                 {!Number.isFinite(Number(rhythmRankingDetail.detail?.precise))&&<p style={JA_WRAP_STYLE} data-rhythm-ranking-precise-missing className="mt-1 text-[8px] text-slate-500">{jaWrap('JUST MARVELOUSの「—」は、この記録を出したときはまだ数えていなかったことを示します。')}</p>}
@@ -159322,6 +159343,9 @@ function MonsterHeroGame() {
       // テーブルの形は変えない。これより前の記録にはこの項目が無いので、
       // 読む側(ランキングの詳細)は「無い」と「0回」を分けて出す。
       precise: Math.max(0, Math.floor(Number(result.precise) || 0)),
+      // 白いノーツ(CHAIN SLIDE)の判定の数(2026-12-10 社長「表示は合計、記録は別に足す」)。judgments はノーツだけのまま、項目を足すだけ。
+      // 白いノーツの無い譜面・それより前の記録には無い(読む側は無ければ judgments だけで出す)
+      ...(result.nodeJudgments && typeof result.nodeJudgments === 'object' ? { nodeJudgments: Object.fromEntries(RHYTHM_JUDGMENT_IDS.map((id) => [id, Math.max(0, Math.floor(Number(result.nodeJudgments[id]) || 0))])) } : {}),
       fullCombo: !!result.fullCombo, allExcellent: !!result.allExcellent, allMarvelous: !!result.allMarvelous,
     };
     // partyは既存モードと同じ「配列」の形で送る(種族チャレンジ等が常に配列で送っているため、
