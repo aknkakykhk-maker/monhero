@@ -37,7 +37,7 @@ const existing = (read('monster-hero/src/parts/25-storage.jsx') + read('monster-
 ok('保存キーが今のキーと重ならない', keys.every((k) => !existing.includes(`'${k}'`)));
 
 // 社長の決めごと
-ok('強化は6種類', D.RHYTHM_DUNGEON_BOONS.length === 6);
+ok('今の潜りの強化は6種類(違う遊びの強化は v2 の印つき・rhythm-dungeon-v2-check.js)', D.RHYTHM_DUNGEON_BOONS.filter((b) => !b.v2).length === 6);
 ok('回復の強化が2つ(最大ライフ+200・階ごとに回復80)', D.RHYTHM_DUNGEON_BOONS.filter((b) => b.heal).map((b) => b.id).join() === 'life200,heal80');
 ok('ごほうびは「多め」 1階 +40・ボス +100', D.RHYTHM_DUNGEON_REWARD.floor === 40 && D.RHYTHM_DUNGEON_REWARD.boss === 100);
 ok('ボスは5階ごと(終わりなし)', [5, 10, 15, 50].every(D.rhythmDungeonIsBoss) && ![1, 4, 6, 11].some(D.rhythmDungeonIsBoss));
@@ -147,7 +147,7 @@ ok('通信: 書くのは rpc/rhythm_dungeon_weekly_put だけ(表へ直接 POST 
 ok('通信: 表が無い環境では以後アクセスしない', /_rhythmDungeonWeeklyUnavailable = true/.test(api));
 const kb = D.rhythmDungeonNormalizeBest({ k: 'a'.repeat(30), middle: { depth: 3 } });
 ok('記録: 持ち主の鍵 k を持ち越す・形が違う鍵は捨てる', kb.k === 'a'.repeat(30) && D.rhythmDungeonNormalizeBest({ k: 'x y' }).k === undefined && D.rhythmDungeonMergeBest(kb, { course: 'endless', cleared: 2, score: 1 }, t0).k === 'a'.repeat(30));
-ok('本体: 送るのは無限回廊を終えたときだけ・今週の記録だけ', /patch\.last && patch\.last\.course === 'endless' && !patch\.last\.assisted && submitter/.test(screen) && /row\.week !== week/.test(app));
+ok('本体: 送るのは無限回廊を終えたときだけ・今週の記録だけ', /patch\.last && patch\.last\.course === 'endless' && !patch\.last\.assisted && !patch\.last\.preview && submitter/.test(screen) && /row\.week !== week/.test(app));
 // アシストモードで遊んだ回(社長 2026-12-10「ランキングへ送らない」・自己ベストもふつうの曲と同じ)
 const as1 = D.rhythmDungeonAfterFloor({ ...D.rhythmDungeonNewRun('endless', 0, 'd'), floor: 12 }, { score: 9, cleared: true, assist: true }, 500);
 ok('アシストの階が1つでもあればその回に印・ごほうびは入る', as1.state.assisted === true && as1.reward === 40);
@@ -156,7 +156,7 @@ ok('印は潜りが終わるまで消えない', as2.state.assisted === true && 
 const asBest = D.rhythmDungeonMergeBest({ endless: { depth: 3, week: 'x' } }, { ...as2.state, ended: true }, t0);
 ok('アシストの回は記録(最深・今週)に入れない', asBest.endless.depth === 3 && asBest.endless.week === 'x' && asBest.endless.runs === 0);
 ok('アシストの回は称号の印も付けない', D.rhythmDungeonNewTitles({}, { ...as2.state, cleared: 30 }).length === 0 && D.rhythmDungeonNewTitles({}, { course: 'middle', conquered: true, cleared: 10, assisted: true }).length === 0);
-ok('アシストの回は週間ランキングへ送らない', /patch\.last\.course === 'endless' && !patch\.last\.assisted && submitter/.test(screen));
+ok('アシストの回は週間ランキングへ送らない', /patch\.last\.course === 'endless' && !patch\.last\.assisted && !patch\.last\.preview && submitter/.test(screen));
 ok('ふつうの回は印なし', D.rhythmDungeonNewRun('endless', 0, 'd').assisted === false && D.rhythmDungeonAfterFloor(D.rhythmDungeonNewRun('endless', 0, 'd'), { score: 1, cleared: true }, 500).state.assisted === false);
 console.log(ng ? `NG ${ng} 件` : '全部 OK');
 process.exit(ng ? 1 : 0);
