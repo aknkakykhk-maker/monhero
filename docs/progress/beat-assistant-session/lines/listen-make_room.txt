@@ -1,0 +1,8 @@
+listen:make_room | mua excited 1:36でいちばん強くなるの！ そこまでためて一気にアガる♪
+listen:make_room | kiki normal 1:26で静かになって、そのあといちばん強い所が来るんでつ。どきどきでつ
+listen:make_room | momosuke excited 0:07からもう強めなんだよ♡ 最初から乗っていこうね♡
+listen:make_room | dra happy BPM155くらいの2分ちょっとだ。山は1:36、そこで全部出しきれよ
+listen:make_room | atsu happy 0:37から1:06までふつうの所が続くから、そこで手を整えとくといいよね笑
+listen:make_room | kyuko happy 強め→ふつう→強め→静か→いちばん強いって、最後に向けて上げてく流れなんだよね〜
+listen:make_room | sorashido normal BPM155、強い音31%・軽い音5%。強い音が多めの曲です・・・！
+listen:make_room | erubin normal 1:26の静かな所で一度指を休めて、1:36からの山に備えようかな
