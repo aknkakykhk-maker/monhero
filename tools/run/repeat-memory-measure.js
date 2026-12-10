@@ -8,6 +8,7 @@
 //     multi … モンヒロビートのマルチ(偽の WebSocket で同じブラウザの2人目のページとつなぐ)。部屋を作り、選曲 → 演奏(曲の終わりまで・最長 --secs 秒) →
 //             自分の結果 → みんなの結果 → 次へ、を n 曲続ける。曲ごとに部屋の持ち物(参加者・知らせ・結果)の大きさも出す
 //     nav  … HOME ⇄ マーケット・モンヒロバトル・モンヒロビート・設定・カード・ライフ・神殿 を n 周
+//     --retainers <印> … はがれた部品にこの印が出たら、それを根もとから握っている鎖を1回だけ出す(ヒープの写しを取るので重い)
 //     --detached … 回ごとに、はがれた部品(画面から外れたのに握られている部品)を根もとの印ごとに数える
 //     --boot … 起動画面の部品と絵が残っているかを回ごとに出す
 //     --novel <回> … 始める前に、事件簿を開いてこの回数送ってから閉じる(開かない回と比べる)
@@ -43,7 +44,8 @@ const URLS = args.includes('--urls');
 const MARK_EACH = args.includes('--mark-each'); // nav で、画面ごとに入ったところでも測る(--img-dom と一緒に使う)
 const IMG_DOM = args.includes('--img-dom'); // 回ごとに、画面の <img>・背景の絵を「ほどいた大きさ(幅×高さ×4)」の大きい順に出す(どの絵が大きいかを名前で見る) // 回ごとに、新しく読んだ絵の URL(ページの資源の一覧・data:/blob: も)を出す
 const BOOT = args.includes('--boot'); // 起動画面(静的な #loading・React の起動の画面)の部品と絵が残っているかを回ごとに出す
-const DETACHED = args.includes('--detached'); // 回ごとに、画面から外れたのに握られている部品(はがれた部品)を、根もとの印ごとに数えて出す
+const RETAINERS = opt('--retainers', ''); // --detached と一緒に: この印(例 data-rhythm-play-area)のはがれた部品が出たら1回だけ、ヒープの写しから「根もとから握っている鎖」を出す
+const DETACHED = args.includes('--detached') || !!RETAINERS; // 回ごとに、画面から外れたのに握られている部品(はがれた部品)を、根もとの印ごとに数えて出す
 const NOVEL = Number(opt('--novel', '0')); // 始める前に事件簿を開いてこの回数送り、閉じる(事件簿が裏で残す物を見る)
 const PORT = 8000 + Math.floor(Math.random() * 900);
 let playwright;
@@ -221,6 +223,42 @@ const infra = async (browser) => {
     }
     await page.waitForTimeout(1200); await closeAll();
   };
+  // ヒープの写しを取り、その部品から根もとまでの最短の「握りの鎖」を出す(弱い握りはたどらない)
+  // 写しの中の DOM の部品は '<div data-… …>' の名前で出る。はがれた物を探したいので、名前に印を持つ物のうち、
+  //   いまの画面に付いている物(document から手繰れる物)は CDP で数えて、その数より多く出た物を「はがれた物」の候補にする
+  const retainerChain = async () => {
+    let buf = ''; const onChunk = (e) => { buf += e.chunk; };
+    cdp.on('HeapProfiler.addHeapSnapshotChunk', onChunk);
+    await cdp.send('HeapProfiler.takeHeapSnapshot', { reportProgress: false });
+    cdp.off('HeapProfiler.addHeapSnapshotChunk', onChunk);
+    const snap = JSON.parse(buf); buf = '';
+    const m = snap.snapshot.meta, nf = m.node_fields.length, ef = m.edge_fields.length, str = snap.strings;
+    const nTypes = m.node_types[0], eTypes = m.edge_types[0];
+    const [nT, nN, nId, nE] = ['type', 'name', 'id', 'edge_count'].map((k) => m.node_fields.indexOf(k));
+    const [eT, eN, eTo] = ['type', 'name_or_index', 'to_node'].map((k) => m.edge_fields.indexOf(k));
+    const nodes = snap.nodes, edges = snap.edges, count = nodes.length / nf;
+    const rev = Array.from({ length: count }, () => []);
+    const cands = [];
+    for (let i = 0, e = 0; i < count; i++) {
+      if (String(str[nodes[i * nf + nN]]).includes(` ${RETAINERS}`) && /^</.test(str[nodes[i * nf + nN]])) cands.push(i);
+      for (let k = 0; k < nodes[i * nf + nE]; k++, e += ef) { const et = eTypes[edges[e + eT]]; if (et === 'weak' || et === 'shortcut') continue; rev[edges[e + eTo] / nf].push([i, e]); }
+    }
+    if (!cands.length) { console.log('      鎖: 写しの中に見つからない'); return; }
+    console.log(`      写しの中の ${RETAINERS} の部品 ${cands.length} 個`);
+    // 鎖の途中に「いまの画面の document」が入る物は、画面に付いている部品なので外す(鎖に '<html' や 'HTMLDocument' が入る)
+    let shown = 0;
+    for (const target of cands.slice(0, 20)) {
+    const prev = new Map([[target, null]]); const q = [target]; let found = -1;
+    while (q.length) { const x = q.shift(); if (x === 0) { found = x; break; } for (const [from, e] of rev[x]) if (!prev.has(from)) { prev.set(from, [x, e]); q.push(from); } }
+    if (found < 0) { console.log('      鎖: 根もとまでたどれない(弱い握りだけ)'); continue; }
+    const label = (i) => `${nTypes[nodes[i * nf + nT]]}:${String(str[nodes[i * nf + nN]]).slice(0, 60)}`;
+    const out = []; for (let x = found; x != null && prev.get(x); x = prev.get(x)[0]) { const [, e] = prev.get(x); const et = eTypes[edges[e + eT]]; const en = et === 'element' || et === 'hidden' ? `[${edges[e + eN]}]` : String(str[edges[e + eN]]); out.push(`${label(x)} --${en}-->`); }
+    out.push(label(target));
+    if (out.some((x) => /<html|HTMLDocument|:Document/.test(x))) continue;
+    console.log(`      ${RETAINERS} を握っている鎖(根もとから):\n        ${out.slice(-30).join('\n        ')}`);
+    if (++shown >= 2) break;
+    }
+  };
   const rows = [];
   const mark = async (label) => {
     if (crashed) return null;
@@ -290,6 +328,11 @@ const infra = async (browser) => {
         const by = {}; let total = 0;
         for (const d of res.detachedNodes) { const k = keyOf(d.treeNode); const c = cnt(d.treeNode); total += c; const e = by[k] = by[k] || { roots: 0, nodes: 0 }; e.roots += 1; e.nodes += c; }
         r.detached = total;
+        if (RETAINERS && !mark.retained) {
+          const hasAttr = (n) => { const at = n.attributes || []; for (let k = 0; k < at.length; k += 2) if (at[k] === RETAINERS) return true; return false; };
+          const hit = res.detachedNodes.map((d) => d.treeNode).find(hasAttr);
+          if (hit) { mark.retained = true; await retainerChain().catch((e) => console.log(`      鎖を出せない: ${String(e.message).slice(0, 120)}`)); }
+        }
         console.log(`      はがれた部品 ${res.detachedNodes.length} 本・${total} 個: ${Object.entries(by).sort((x, y) => y[1].nodes - x[1].nodes).slice(0, 8).map(([k, e]) => `${k} ${e.roots}本/${e.nodes}個`).join(' / ')}`);
       }
       await cdp.send('DOM.disable').catch(() => {});
