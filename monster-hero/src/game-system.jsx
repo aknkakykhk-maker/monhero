@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: 77fadfabdc1fea1a
+// generated-sha256: 9e3b493cca6f63c3
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -43348,7 +43348,7 @@ const rhythmDungeonBoonChoices = (state, rand = Math.random) => {
 const rhythmDungeonNewRun = (courseId, nowMs = Date.now(), dayKey = '') => ({
   v: 1, course: rhythmDungeonCourse(courseId).id, startedAt: nowMs, day: String(dayKey || ''),
   floor: 1, cleared: 0, life: RHYTHM_DUNGEON_LIFE, maxLife: RHYTHM_DUNGEON_LIFE, score: 0, boons: [], picksLeft: 0,
-  used: [], floors: [], next: null, ended: false, down: false, points: 0, offer: [],
+  used: [], floors: [], next: null, ended: false, down: false, points: 0, offer: [], assisted: false,
 });
 
 // 強化を1つ取る。life200 はその場で上限といまのライフを上げる
@@ -43418,7 +43418,8 @@ const rhythmDungeonAfterFloor = (state, result, endLife, pick = null) => {
   const cleared = !!result && result.cleared !== false && Number(endLife) > 0;
   const floorScore = rhythmDungeonFloorScore(state, result);
   const row = { floor: state.floor, songId: pick && pick.songId || '', diffId: pick && pick.diffId || '', level: pick && pick.level || 0, score: floorScore, cleared };
-  const base = { ...state, score: state.score + floorScore, floors: [...state.floors, row], next: null };
+  // アシストモードで遊んだ階が1つでもあれば、その回に印(assisted)。ごほうびは入るが、記録・称号・週間ランキングには入れない(社長 2026-12-10・ふつうの曲と同じ考え)
+  const base = { ...state, score: state.score + floorScore, floors: [...state.floors, row], next: null, assisted: !!state.assisted || (!!result && result.assist === true) };
   if (!cleared) return { state: { ...base, life: 0, ended: true, down: true }, reward: 0, cleared: false };
   const maxLife = state.maxLife;
   let life = Math.round(Math.max(0, Math.min(RHYTHM_DUNGEON_LIFE, Number(endLife))) * maxLife / RHYTHM_DUNGEON_LIFE);
@@ -43465,6 +43466,7 @@ const rhythmDungeonBetter = (aDepth, aScore, bDepth, bScore) => aDepth > bDepth 
 const rhythmDungeonMergeBest = (best, run, nowMs = Date.now()) => {
   const all = rhythmDungeonNormalizeBest(best);
   if (!run || !RHYTHM_DUNGEON_COURSES[run.course]) return all;
+  if (run.assisted) return all; // アシストを使った回は記録に入れない
   const row = all[run.course]; const depth = Math.max(0, Math.floor(Number(run.cleared) || 0)); const score = Math.max(0, Math.floor(Number(run.score) || 0));
   const week = rhythmDungeonWeekKey(nowMs);
   const next = { ...row, runs: row.runs + 1, clears: row.clears + (run.conquered ? 1 : 0) };
@@ -43489,6 +43491,7 @@ const rhythmDungeonNormalizeRun = (raw, dayKey = '') => {
     floors: Array.isArray(raw.floors) ? raw.floors.filter((f) => f && typeof f === 'object').slice(-200) : [],
     next: raw.next && typeof raw.next === 'object' && typeof raw.next.songId === 'string' ? raw.next : null,
     points: Math.max(0, Math.floor(n(raw.points, 0))),
+    assisted: raw.assisted === true,
     offer: Array.isArray(raw.offer) ? raw.offer.filter((b) => RHYTHM_DUNGEON_BOON_BY_ID[b]).slice(0, RHYTHM_DUNGEON_OFFER_COUNT) : [],
   };
 };
@@ -43500,7 +43503,7 @@ const rhythmDungeonNormalizeTitles = (raw) => {
 };
 const rhythmDungeonNewTitles = (titles, run) => {
   const t = rhythmDungeonNormalizeTitles(titles);
-  if (!run || !RHYTHM_DUNGEON_COURSES[run.course]) return [];
+  if (!run || !RHYTHM_DUNGEON_COURSES[run.course] || run.assisted) return [];
   if (!rhythmDungeonIsEndless(run.course)) return run.conquered && !t[run.course].includes('clear') ? ['clear'] : [];
   return [10, 20, 30].filter((m) => (Number(run.cleared) || 0) >= m && !t[run.course].includes(m));
 };
@@ -70479,7 +70482,7 @@ const RHYTHM_DUNGEON_STORE = (() => {
         if ('daily' in patch) await storeSet(RHYTHM_DUNGEON_DAILY_KEY, patch.daily);
         state = next; out = patch; emit();
         // 無限回廊を終えたら、今週の記録を週間ランキングへ(待たない・送れなくても遊びは止めない)
-        if (patch.last && patch.last.course === 'endless' && submitter) { const snap = state; Promise.resolve().then(() => submitter(snap)).catch(() => {}); }
+        if (patch.last && patch.last.course === 'endless' && !patch.last.assisted && submitter) { const snap = state; Promise.resolve().then(() => submitter(snap)).catch(() => {}); }
       });
       return chain.then(() => out);
     },
@@ -70776,7 +70779,7 @@ const RhythmDungeonScreen = ({ kind = 'dungeon', onBack, onPlayFloor, bestRecord
       : <div><small>今日の残り</small><b>{rhythmDungeonLeft(st.daily, last.course)}回</b></div>;
     const note = last.newMarks && last.newMarks.length
       ? (last.newMarks.includes('clear') ? `${lc.label}を初めて踏破しました` : `B${last.newMarks[last.newMarks.length - 1]} を初めて越えました`)
-      : '越えた階のビートPは全部もらえます';
+      : last.assisted ? 'アシストを使った回は記録とランキングに入りません' : '越えた階のビートPは全部もらえます';
     return (
       <div data-mh-screen data-rhythm-dungeon="result" className={`mhdg${endless ? ' inf' : ''}`}>{css}
         <div className={`mhdg-band${last.conquered ? ' clear' : down ? ' down' : ''}`}><b>{band}</b></div>

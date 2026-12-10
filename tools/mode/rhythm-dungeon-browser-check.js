@@ -175,6 +175,23 @@ const click = (page, sel) => page.evaluate((s) => { const el = document.querySel
   check('無限回廊を終えたら週間ランキングへ今週の記録を送る(持ち主の鍵つき)', puts.length >= 1 && puts[puts.length - 1].p_depth === 1 && typeof puts[puts.length - 1].p_key === 'string' && puts[puts.length - 1].p_key.length >= 24, JSON.stringify(puts.map((p) => ({ d: p.p_depth, w: p.p_week }))));
   await click(page, '[data-rhythm-dungeon="result"] .mhg-plate:not(.thin)');
   check('無限回廊は今日もう潜れない', await screenIs(page, 'entry-endless') && await page.evaluate(() => !!document.querySelector('[data-rhythm-dungeon-start]')?.disabled));
+  // アシストモードで遊んだ回は、週間ランキングへ送らず記録も変えない(社長 2026-12-10)
+  await page.evaluate(async () => { await RHYTHM_DUNGEON_STORE.update((s) => ({ daily: { ...s.daily, counts: { ...s.daily.counts, endless: 0 } } })); });
+  const putsBefore = puts.length;
+  const bestBeforeAssist = await page.evaluate(() => localStorage.getItem('mh_rhythm_dungeon_best_v1'));
+  await click(page, '[data-rhythm-dungeon-start]');
+  await screenIs(page, 'map');
+  await click(page, '[data-rhythm-dungeon-dive]'); await screenIs(page, 'reveal');
+  await page.evaluate(async () => { await rhythmDungeonFinishFloor({ score: 500000, maxCombo: 50, cleared: true, assist: true, dungeonEndLife: 800 }); });
+  await page.evaluate(async () => { await RHYTHM_DUNGEON_STORE.update((s) => (s.run ? { run: { ...s.run, picksLeft: 0, offer: [] } } : null)); });
+  await screenIs(page, 'map');
+  await click(page, '[data-rhythm-dungeon-retreat]');
+  await screenIs(page, 'result');
+  await page.waitForTimeout(1500);
+  check('アシストを使った無限回廊は週間ランキングへ送らない', puts.length === putsBefore, `${putsBefore} → ${puts.length}`);
+  check('アシストを使った回は記録(mh_rhythm_dungeon_best_v1)を変えない', (await page.evaluate(() => localStorage.getItem('mh_rhythm_dungeon_best_v1'))) === bestBeforeAssist);
+  check('アシストの回は結果にその旨を出す', await page.evaluate(() => /アシストを使った回は記録とランキングに入りません/.test(document.querySelector('[data-rhythm-dungeon="result"]')?.innerText || '')));
+  await shot(page, '13-assist-result');
   check('今の自己ベスト(mh_rhythm_best_v1)は書き換えない', (await page.evaluate(() => localStorage.getItem('mh_rhythm_best_v1'))) === bestBefore);
   check('ページのエラーが無い', errors.length === 0, errors.slice(0, 3).join(' / '));
   await browser.close();

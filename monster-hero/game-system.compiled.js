@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 6e2fa285b7e38245
+// source-sha256: bc7e7a724cb54cac
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -71839,7 +71839,8 @@ const rhythmDungeonNewRun = (courseId, nowMs = Date.now(), dayKey = '') => ({
   ended: false,
   down: false,
   points: 0,
-  offer: []
+  offer: [],
+  assisted: false
 });
 const rhythmDungeonTakeBoon = (state, boonId) => {
   const boon = RHYTHM_DUNGEON_BOON_BY_ID[boonId];
@@ -71917,7 +71918,8 @@ const rhythmDungeonAfterFloor = (state, result, endLife, pick = null) => {
     ...state,
     score: state.score + floorScore,
     floors: [...state.floors, row],
-    next: null
+    next: null,
+    assisted: !!state.assisted || !!result && result.assist === true
   };
   if (!cleared) return {
     state: {
@@ -72014,6 +72016,7 @@ const rhythmDungeonBetter = (aDepth, aScore, bDepth, bScore) => aDepth > bDepth 
 const rhythmDungeonMergeBest = (best, run, nowMs = Date.now()) => {
   const all = rhythmDungeonNormalizeBest(best);
   if (!run || !RHYTHM_DUNGEON_COURSES[run.course]) return all;
+  if (run.assisted) return all;
   const row = all[run.course];
   const depth = Math.max(0, Math.floor(Number(run.cleared) || 0));
   const score = Math.max(0, Math.floor(Number(run.score) || 0));
@@ -72059,6 +72062,7 @@ const rhythmDungeonNormalizeRun = (raw, dayKey = '') => {
     floors: Array.isArray(raw.floors) ? raw.floors.filter(f => f && typeof f === 'object').slice(-200) : [],
     next: raw.next && typeof raw.next === 'object' && typeof raw.next.songId === 'string' ? raw.next : null,
     points: Math.max(0, Math.floor(n(raw.points, 0))),
+    assisted: raw.assisted === true,
     offer: Array.isArray(raw.offer) ? raw.offer.filter(b => RHYTHM_DUNGEON_BOON_BY_ID[b]).slice(0, RHYTHM_DUNGEON_OFFER_COUNT) : []
   };
 };
@@ -72069,7 +72073,7 @@ const rhythmDungeonNormalizeTitles = raw => {
 };
 const rhythmDungeonNewTitles = (titles, run) => {
   const t = rhythmDungeonNormalizeTitles(titles);
-  if (!run || !RHYTHM_DUNGEON_COURSES[run.course]) return [];
+  if (!run || !RHYTHM_DUNGEON_COURSES[run.course] || run.assisted) return [];
   if (!rhythmDungeonIsEndless(run.course)) return run.conquered && !t[run.course].includes('clear') ? ['clear'] : [];
   return [10, 20, 30].filter(m => (Number(run.cleared) || 0) >= m && !t[run.course].includes(m));
 };
@@ -119909,7 +119913,7 @@ const RHYTHM_DUNGEON_STORE = (() => {
         state = next;
         out = patch;
         emit();
-        if (patch.last && patch.last.course === 'endless' && submitter) {
+        if (patch.last && patch.last.course === 'endless' && !patch.last.assisted && submitter) {
           const snap = state;
           Promise.resolve().then(() => submitter(snap)).catch(() => {});
         }
@@ -120340,7 +120344,7 @@ const RhythmDungeonScreen = ({
     const depthText = last.cleared > 0 ? `B${last.cleared}` : '—';
     const lb = st.best[last.course] || rhythmDungeonNormalizeBestRow(null);
     const third = endless ? React.createElement("div", null, React.createElement("small", null, "今週の順位"), React.createElement("b", null, rankPlace ? `${rankPlace}位` : '—')) : React.createElement("div", null, React.createElement("small", null, "今日の残り"), React.createElement("b", null, rhythmDungeonLeft(st.daily, last.course), "回"));
-    const note = last.newMarks && last.newMarks.length ? last.newMarks.includes('clear') ? `${lc.label}を初めて踏破しました` : `B${last.newMarks[last.newMarks.length - 1]} を初めて越えました` : '越えた階のビートPは全部もらえます';
+    const note = last.newMarks && last.newMarks.length ? last.newMarks.includes('clear') ? `${lc.label}を初めて踏破しました` : `B${last.newMarks[last.newMarks.length - 1]} を初めて越えました` : last.assisted ? 'アシストを使った回は記録とランキングに入りません' : '越えた階のビートPは全部もらえます';
     return React.createElement("div", {
       "data-mh-screen": true,
       "data-rhythm-dungeon": "result",

@@ -147,7 +147,7 @@ const rhythmDungeonBoonChoices = (state, rand = Math.random) => {
 const rhythmDungeonNewRun = (courseId, nowMs = Date.now(), dayKey = '') => ({
   v: 1, course: rhythmDungeonCourse(courseId).id, startedAt: nowMs, day: String(dayKey || ''),
   floor: 1, cleared: 0, life: RHYTHM_DUNGEON_LIFE, maxLife: RHYTHM_DUNGEON_LIFE, score: 0, boons: [], picksLeft: 0,
-  used: [], floors: [], next: null, ended: false, down: false, points: 0, offer: [],
+  used: [], floors: [], next: null, ended: false, down: false, points: 0, offer: [], assisted: false,
 });
 
 // 強化を1つ取る。life200 はその場で上限といまのライフを上げる
@@ -217,7 +217,8 @@ const rhythmDungeonAfterFloor = (state, result, endLife, pick = null) => {
   const cleared = !!result && result.cleared !== false && Number(endLife) > 0;
   const floorScore = rhythmDungeonFloorScore(state, result);
   const row = { floor: state.floor, songId: pick && pick.songId || '', diffId: pick && pick.diffId || '', level: pick && pick.level || 0, score: floorScore, cleared };
-  const base = { ...state, score: state.score + floorScore, floors: [...state.floors, row], next: null };
+  // アシストモードで遊んだ階が1つでもあれば、その回に印(assisted)。ごほうびは入るが、記録・称号・週間ランキングには入れない(社長 2026-12-10・ふつうの曲と同じ考え)
+  const base = { ...state, score: state.score + floorScore, floors: [...state.floors, row], next: null, assisted: !!state.assisted || (!!result && result.assist === true) };
   if (!cleared) return { state: { ...base, life: 0, ended: true, down: true }, reward: 0, cleared: false };
   const maxLife = state.maxLife;
   let life = Math.round(Math.max(0, Math.min(RHYTHM_DUNGEON_LIFE, Number(endLife))) * maxLife / RHYTHM_DUNGEON_LIFE);
@@ -264,6 +265,7 @@ const rhythmDungeonBetter = (aDepth, aScore, bDepth, bScore) => aDepth > bDepth 
 const rhythmDungeonMergeBest = (best, run, nowMs = Date.now()) => {
   const all = rhythmDungeonNormalizeBest(best);
   if (!run || !RHYTHM_DUNGEON_COURSES[run.course]) return all;
+  if (run.assisted) return all; // アシストを使った回は記録に入れない
   const row = all[run.course]; const depth = Math.max(0, Math.floor(Number(run.cleared) || 0)); const score = Math.max(0, Math.floor(Number(run.score) || 0));
   const week = rhythmDungeonWeekKey(nowMs);
   const next = { ...row, runs: row.runs + 1, clears: row.clears + (run.conquered ? 1 : 0) };
@@ -288,6 +290,7 @@ const rhythmDungeonNormalizeRun = (raw, dayKey = '') => {
     floors: Array.isArray(raw.floors) ? raw.floors.filter((f) => f && typeof f === 'object').slice(-200) : [],
     next: raw.next && typeof raw.next === 'object' && typeof raw.next.songId === 'string' ? raw.next : null,
     points: Math.max(0, Math.floor(n(raw.points, 0))),
+    assisted: raw.assisted === true,
     offer: Array.isArray(raw.offer) ? raw.offer.filter((b) => RHYTHM_DUNGEON_BOON_BY_ID[b]).slice(0, RHYTHM_DUNGEON_OFFER_COUNT) : [],
   };
 };
@@ -299,7 +302,7 @@ const rhythmDungeonNormalizeTitles = (raw) => {
 };
 const rhythmDungeonNewTitles = (titles, run) => {
   const t = rhythmDungeonNormalizeTitles(titles);
-  if (!run || !RHYTHM_DUNGEON_COURSES[run.course]) return [];
+  if (!run || !RHYTHM_DUNGEON_COURSES[run.course] || run.assisted) return [];
   if (!rhythmDungeonIsEndless(run.course)) return run.conquered && !t[run.course].includes('clear') ? ['clear'] : [];
   return [10, 20, 30].filter((m) => (Number(run.cleared) || 0) >= m && !t[run.course].includes(m));
 };
