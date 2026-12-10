@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: aa30d0829abbf5d6
+// source-sha256: da62e8a106b9fe04
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -10396,6 +10396,9 @@ const Audio_ = (() => {
   };
   const startRhythmTrack = async (key, rhythmVolumePct = 100, options = null) => {
     const autoStart = options?.autoStart !== false;
+    try {
+      if (typeof CRASH_WATCH !== 'undefined' && CRASH_WATCH && typeof CRASH_WATCH.song === 'function') CRASH_WATCH.song(key);
+    } catch (e) {}
     const loop = options?.loop === true;
     const track = resolveTrack(key);
     if (!track) return null;
@@ -36206,7 +36209,12 @@ const crashLogNormalize = v => (Array.isArray(v) ? v : []).filter(e => e && type
   playedSec: Number.isFinite(Number(e.playedSec)) ? Math.max(0, Math.round(Number(e.playedSec))) : 0,
   mem: Number.isFinite(Number(e.mem)) ? Math.round(Number(e.mem)) : null,
   device: typeof e.device === 'string' ? e.device.slice(0, 60) : '',
-  seen: e.seen === true
+  seen: e.seen === true,
+  song: typeof e.song === 'string' ? e.song.slice(0, 60) : '',
+  gb: Number.isFinite(Number(e.gb)) && Number(e.gb) > 0 ? Number(e.gb) : null,
+  heap: Number.isFinite(Number(e.heap)) && Number(e.heap) > 0 ? Math.round(Number(e.heap)) : null,
+  ver: typeof e.ver === 'string' ? e.ver.slice(0, 20) : '',
+  sent: e.sent === true
 })).slice(0, CRASH_LOG_MAX);
 const crashWatchDevice = () => {
   try {
@@ -36231,13 +36239,38 @@ const crashWatchMem = () => {
     return null;
   }
 };
+const crashWatchDeviceGb = () => {
+  try {
+    const v = Number(typeof navigator !== 'undefined' && navigator.deviceMemory);
+    return Number.isFinite(v) && v > 0 ? v : null;
+  } catch (e) {
+    return null;
+  }
+};
+const crashWatchHeapLimit = () => {
+  try {
+    const m = typeof performance !== 'undefined' && performance.memory;
+    return m && Number.isFinite(m.jsHeapSizeLimit) ? Math.round(m.jsHeapSizeLimit / 1048576) : null;
+  } catch (e) {
+    return null;
+  }
+};
+const crashWatchBuild = () => {
+  try {
+    return typeof window !== 'undefined' && typeof window.__mhBuildDate === 'string' ? window.__mhBuildDate.slice(0, 20) : '';
+  } catch (e) {
+    return '';
+  }
+};
 const CRASH_WATCH = (() => {
   const state = {
     screen: '',
     mode: '',
     since: Date.now(),
     open: true,
-    mem: null
+    mem: null,
+    song: '',
+    ver: crashWatchBuild()
   };
   try {
     const prev = crashWatchRead(CRASH_WATCH_KEY, null);
@@ -36252,7 +36285,12 @@ const CRASH_WATCH = (() => {
         playedSec: Number.isFinite(since) ? Math.max(0, Math.round((beat - since) / 1000)) : 0,
         mem: Number.isFinite(Number(prev.mem)) ? Number(prev.mem) : null,
         device: crashWatchDevice(),
-        seen: false
+        seen: false,
+        song: typeof prev.song === 'string' ? prev.song : '',
+        gb: crashWatchDeviceGb(),
+        heap: crashWatchHeapLimit(),
+        ver: typeof prev.ver === 'string' ? prev.ver : '',
+        sent: false
       });
       crashWatchWrite(CRASH_LOG_KEY, crashLogNormalize(log));
     }
@@ -36264,7 +36302,9 @@ const CRASH_WATCH = (() => {
     mode: state.mode,
     since: state.since,
     beat: Date.now(),
-    mem: state.mem
+    mem: state.mem,
+    song: state.song,
+    ver: state.ver
   });
   const visible = () => typeof document === 'undefined' || document.visibilityState !== 'hidden';
   state.open = visible();
@@ -36301,6 +36341,12 @@ const CRASH_WATCH = (() => {
       state.mem = crashWatchMem();
       if (state.open) save();
     },
+    song: id => {
+      const s = String(id || '').slice(0, 60);
+      if (s === state.song) return;
+      state.song = s;
+      if (state.open) save();
+    },
     unseen: () => crashLogNormalize(crashWatchRead(CRASH_LOG_KEY, [])).filter(e => !e.seen),
     markSeen: () => crashWatchWrite(CRASH_LOG_KEY, crashLogNormalize(crashWatchRead(CRASH_LOG_KEY, [])).map(e => ({
       ...e,
@@ -36308,6 +36354,47 @@ const CRASH_WATCH = (() => {
     })))
   };
 })();
+const CRASH_REPORT_MAX_AGE_MS = 14 * 86400000;
+const crashReportRow = e => ({
+  crashed_at: new Date(e.at).toISOString(),
+  screen: e.screen,
+  mode: e.mode,
+  played_sec: e.playedSec,
+  mem_mb: e.mem,
+  device: e.device,
+  device_gb: e.gb,
+  heap_limit_mb: e.heap,
+  song: e.song,
+  build: e.ver
+});
+const crashReportSend = async () => {
+  try {
+    if (typeof fetch !== 'function' || typeof SUPABASE_URL !== 'string') return;
+    const log = crashLogNormalize(crashWatchRead(CRASH_LOG_KEY, []));
+    const todo = log.filter(e => !e.sent && Date.now() - e.at < CRASH_REPORT_MAX_AGE_MS);
+    if (!todo.length) return;
+    const res = await fetch(`${SUPABASE_URL}/rest/v1/crash_reports`, {
+      method: 'POST',
+      headers: {
+        ...SB_HEADERS,
+        Prefer: 'return=minimal'
+      },
+      body: JSON.stringify(todo.map(crashReportRow))
+    });
+    if (!res || !res.ok) return;
+    const sentAt = new Set(todo.map(e => e.at));
+    crashWatchWrite(CRASH_LOG_KEY, crashLogNormalize(crashWatchRead(CRASH_LOG_KEY, [])).map(e => sentAt.has(e.at) ? {
+      ...e,
+      sent: true
+    } : e));
+  } catch (e) {}
+};
+if (typeof window !== 'undefined' && typeof setTimeout === 'function') {
+  const t = setTimeout(() => {
+    crashReportSend();
+  }, 8000);
+  if (t && typeof t.unref === 'function') t.unref();
+}
 const crashWatchScreenLabel = (screen, mode) => {
   if (screen === 'BATTLE') {
     if (mode === BATTLE_MODE_RAID_JACK_A) return 'レイドバトルの戦い';
@@ -43527,6 +43614,7 @@ const rhythmSortSongs = (songs, {
 };
 const rhythmChartPlayable = (song, difficultyId) => {
   const chart = song && song.difficulties && song.difficulties[difficultyId];
+  if (typeof rhythmChartHasNotes === 'function') return rhythmChartHasNotes(chart);
   return !!chart && Array.isArray(chart.notes) && chart.notes.length > 0;
 };
 const RHYTHM_PREVIEW_DELAY_MS = 350;

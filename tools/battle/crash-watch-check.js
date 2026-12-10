@@ -91,6 +91,40 @@ const ok = (cond, msg) => { console.log(`${cond ? 'OK' : 'NG'}: ${msg}`); if (!c
       ok(!errors.length, '⑥ 実行時エラーなし');
       await ctx.close();
     }
+    // ⑦ 落ちた記録を crash_reports 表へ送る(2026-12-10 r1210-027)。送る項目は決めた物だけ・送れたら二度と送らない・送れなければ次の起動で
+    for (const status of [201, 404]) {
+      const { ctx, page, errors, toHome } = await boot({ v: 1, open: true, screen: 'RHYTHM_PLAY', mode: '', since: now - 24 * 60000, beat: now - 60000, mem: 179, song: 'melo_saudade', ver: '2026-12-10 08:47' });
+      const bodies = [];
+      await page.route('**/rest/v1/crash_reports', (route) => { bodies.push(route.request().postData()); route.fulfill({ status, contentType: 'application/json', body: status === 201 ? '' : '{"message":"not found"}' }); });
+      await toHome();
+      await page.waitForTimeout(9000);
+      const rows = bodies.length ? JSON.parse(bodies[0]) : [];
+      const KEYS = 'build,crashed_at,device,device_gb,heap_limit_mb,mem_mb,mode,played_sec,screen,song';
+      const log = await page.evaluate(() => JSON.parse(localStorage.getItem('mh_crash_log_v1') || '[]'));
+      if (status === 201) {
+        ok(bodies.length === 1 && rows.length === 1, `⑦ 落ちた記録を1回・1件送る(${bodies.length}回)`);
+        ok(rows[0] && Object.keys(rows[0]).sort().join(',') === KEYS, `⑦ 送るのは決めた項目だけ(名前・セーブデータを入れない)(${rows[0] && Object.keys(rows[0]).sort().join(',')})`);
+        ok(rows[0] && rows[0].screen === 'RHYTHM_PLAY' && rows[0].song === 'melo_saudade' && rows[0].mem_mb === 179 && rows[0].played_sec === 23 * 60 && rows[0].build === '2026-12-10 08:47',
+          `⑦ 画面・曲・メモリ・遊んでいた時間・落ちた版が入る(${JSON.stringify(rows[0] || {}).slice(0, 160)})`);
+        ok(log.length === 1 && log[0].sent === true, '⑦ 送れたら記録に sent を付ける(二度と送らない)');
+        await toHome(); await page.waitForTimeout(9000);
+        ok(bodies.length === 1, `⑦ 読み込み直しても送り直さない(${bodies.length}回)`);
+      } else {
+        ok(bodies.length === 1 && log.length === 1 && log[0].sent === false, '⑦ 表がまだ無い・送れないときは印を付けない(次の起動でまた送る)');
+      }
+      ok(!errors.length, `⑦ 実行時エラーなし(${status})${errors.length ? `(${errors[0].slice(0, 120)})` : ''}`);
+      await ctx.close();
+    }
+    // ⑧ モンヒロビートの曲を鳴らすと、最後に鳴らした曲を書く
+    {
+      const { ctx, page, toHome } = await boot(null);
+      await toHome();
+      await page.evaluate(() => Audio_.startRhythmTrack('melo_saudade', 0, { autoStart: false }).then((h) => h && h.stop()).catch(() => {}));
+      await page.waitForTimeout(1500);
+      const w = await page.evaluate(() => JSON.parse(localStorage.getItem('mh_crash_watch_v1') || 'null'));
+      ok(w && w.song === 'melo_saudade' && typeof w.ver === 'string' && w.ver.length > 0, `⑧ 最後に鳴らした曲とゲームの版を書く(${w && w.song}・${w && w.ver})`);
+      await ctx.close();
+    }
     // ③
     {
       const { ctx, page, errors, toHome } = await boot({ v: 1, open: false, screen: 'BATTLE', mode: 'raidJackA', since: now - 600000, beat: now - 60000 });

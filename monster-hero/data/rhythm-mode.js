@@ -6033,11 +6033,66 @@ const mhSlideV2=(timeMs,endTimeMs,points,endFlick,nodeMs)=>{
 };
 // 4つ目は道のレーン数。自動譜面制作の版5(6レーン)で作った譜面は 6 を書く。書かなければ5レーン時代の譜面
 // extra … 譜面に足す項目(試作の速さの表 scrollChanges など)。書かなければ今までと同じ
-const mhChart=(level,notes,durationMs,laneCount,extra)=>Object.freeze({level,notes:Object.freeze(notes),totalNotes:notes.length,durationMs,
-  ...(laneCount?{laneCount}:{}),...(extra&&typeof extra==='object'?extra:{})});
+// ★譜面は使うときに組み立てる(2026-12-10 r1210-027 Android の Chrome だけで落ちる・社長の選択「A: 使う曲だけ組み立てる」)。
+//   全曲・全難易度(約900本)のノーツを起動で全部組み立てると、JS のメモリが約 23MB ふさがる(10/1 の版の JS 全体より大きい)。
+//   const xxxNotes=mhLazyNotes((t,h,f,s)=>[ … ],mhTap,…) と書くと、中身は今までと同じまま、組み立てを chart.notes を初めて見たときまで待つ。
+//   組み立てた譜面は新しく使った順に MH_LAZY_NOTES_KEEP 本だけ持ち、古い物は手放す(また見れば同じ物を組み立て直す)。
+//   ノーツの数(totalNotes)は、部品の代わりに 0 を返す関数で呼んで数える(ノーツの部品を作らない)。
+//   ((t,h,f,s)=>[ … ])(mhTap,…) のその場で組み立てる書き方も、これまでどおり使える
+const MH_LAZY_NOTES_KEEP=24;
+const mhLazyNotesLive=[];
+let mhLazyNotesBuilds=0; // 組み立てた回数(検査・測りで見る)
+const mhLazyNotes=(build,...parts)=>({__mhLazyNotes:true,build,parts,list:null,count:-1,countOf:null});
+// 組み立てを待つ譜面から作る別の譜面(道の幅へ寄せるなど)。make … ノーツの一覧を作る / countOf … ノーツの数(作らずに出す)
+const mhLazyDerived=(make,countOf)=>({__mhLazyNotes:true,build:make,parts:[],list:null,count:-1,countOf});
+// 譜面 → その組み立てを待つ入れ物。組み立てを待つ譜面を、加工の関数が組み立てずに写すために使う
+const mhChartLazyMap=new WeakMap();
+const mhChartLazyOf=chart=>(chart&&typeof chart==='object'&&mhChartLazyMap.get(chart))||null;
+const mhLazyNotesZero=()=>0;
+const mhLazyNotesList=(z)=>{
+  if(z.list)return z.list;
+  const list=Object.freeze(z.build(...z.parts));
+  z.list=list;z.count=list.length;mhLazyNotesBuilds+=1;
+  mhLazyNotesLive.push(z);
+  while(mhLazyNotesLive.length>MH_LAZY_NOTES_KEEP){const old=mhLazyNotesLive.shift();if(old!==z)old.list=null;}
+  return list;
+};
+const mhLazyNotesCount=(z)=>{
+  if(z.count<0)z.count=z.countOf?z.countOf():z.build(...z.parts.map(()=>mhLazyNotesZero)).length;
+  return z.count;
+};
+// Object.freeze({...chart,...over}) と同じ形(項目の並びも同じ)の譜面を、ノーツを組み立てずに作る。z … 新しい譜面のノーツの入れ物
+const mhChartWith=(chart,over,z)=>{
+  const out={},has=(o,k)=>Object.prototype.hasOwnProperty.call(o,k);
+  const put=k=>{
+    if(k==='notes'){Object.defineProperty(out,'notes',{enumerable:true,get(){return mhLazyNotesList(z);}});return;}
+    if(k==='totalNotes'){Object.defineProperty(out,'totalNotes',{enumerable:true,get(){return mhLazyNotesCount(z);}});return;}
+    out[k]=has(over,k)?over[k]:chart[k];
+  };
+  for(const k of Object.keys(chart))put(k);
+  for(const k of Object.keys(over))if(!has(out,k))put(k);
+  Object.freeze(out);
+  mhChartLazyMap.set(out,z);
+  return out;
+};
+// 譜面にノーツがあるか。組み立てを待つ譜面は数だけで見る(選曲で全曲の譜面を見ても組み立てない)
+const rhythmChartHasNotes=chart=>!!chart&&(mhChartLazyOf(chart)?chart.totalNotes>0:Array.isArray(chart.notes)&&chart.notes.length>0);
+// いま持っている組み立て済みの譜面(検査・測り用)
+const mhLazyNotesStats=()=>({live:mhLazyNotesLive.length,builds:mhLazyNotesBuilds,keep:MH_LAZY_NOTES_KEEP});
+const mhChart=(level,notes,durationMs,laneCount,extra)=>{
+  if(notes&&notes.__mhLazyNotes===true){
+    const z=notes;
+    const chart=Object.freeze({level,get notes(){return mhLazyNotesList(z);},get totalNotes(){return mhLazyNotesCount(z);},durationMs,
+      ...(laneCount?{laneCount}:{}),...(extra&&typeof extra==='object'?extra:{})});
+    mhChartLazyMap.set(chart,z);
+    return chart;
+  }
+  return Object.freeze({level,notes:Object.freeze(notes),totalNotes:notes.length,durationMs,
+    ...(laneCount?{laneCount}:{}),...(extra&&typeof extra==='object'?extra:{})});
+};
 const MONSTER_HERO_EASY_DURATION_MS=152761;
 
-const monsterHeroEasyNotes=((t,h,f,s)=>[
+const monsterHeroEasyNotes=mhLazyNotes((t,h,f,s)=>[
 // <monster-hero-easy-notes>
   t(5577,2,2,0),h(6097,4,2,6790),t(10948,2,2,0),t(11988,4,2,0),
   t(13200,2,2,0),t(14413,4,2,0),t(14760,6,2,0),t(16146,4,2,0),
@@ -6084,8 +6139,8 @@ const monsterHeroEasyNotes=((t,h,f,s)=>[
   t(142624,6,2,0),t(142797,6,2,0),t(143143,4,2,0),t(144703,6,2,0),
   h(145742,4,2,146435),t(147995,6,2,0),t(149554,4,2,0),t(149727,4,2,0),
 // </monster-hero-easy-notes>
-])(mhTap,mhHold,mhFlick,mhSlide);
-const monsterHeroNormalNotes=((t,h,f,s)=>[
+],mhTap,mhHold,mhFlick,mhSlide);
+const monsterHeroNormalNotes=mhLazyNotes((t,h,f,s)=>[
 // <monster-hero-normal-notes>
   t(4191,8,2,0),h(4364,4,1,5057),t(5577,0,2,0),f(6097,4,1),
   t(7483,0,2,0),t(10948,4,2,0),t(11988,7,3,0),t(12681,4,2,0),
@@ -6141,8 +6196,8 @@ const monsterHeroNormalNotes=((t,h,f,s)=>[
   t(143143,4,1,0),f(144703,8,1),t(145396,4,2,0),h(145742,0,2,146435),
   t(147995,4,3,0),t(149554,0,3,0),t(149727,0,1,0),t(149900,4,1,0),
 // </monster-hero-normal-notes>
-])(mhTap,mhHold,mhFlick,mhSlide);
-const monsterHeroHardNotes=((t,h,f,s)=>[
+],mhTap,mhHold,mhFlick,mhSlide);
+const monsterHeroHardNotes=mhLazyNotes((t,h,f,s)=>[
 // <monster-hero-hard-notes>
   t(2198,7,3,0),t(2718,2,2,0),t(3065,8,2,0),t(4191,2,2,0),
   t(4364,8,2,0),h(4711,2,2,5057),t(5577,7,3,0),s(6097,7136,[[6097,1,2],[6617,1.5,3],[7136,2,2]]),
@@ -6212,7 +6267,7 @@ const monsterHeroHardNotes=((t,h,f,s)=>[
   t(146695,2,3,0),t(147388,7,3,0),t(147995,2,3,0),t(149554,6,4,0),
   t(149727,2,4,0),s(149900,150940,[[149900,2,2],[150420,2.5,3],[150940,3,2]]),
 // </monster-hero-hard-notes>
-])(mhTap,mhHold,mhFlick,mhSlide);
+],mhTap,mhHold,mhFlick,mhSlide);
 const monsterHeroEasyChart=mhChart(1,monsterHeroEasyNotes,MONSTER_HERO_EASY_DURATION_MS);
 const monsterHeroNormalChart=mhChart(3,monsterHeroNormalNotes,MONSTER_HERO_EASY_DURATION_MS);
 const monsterHeroHardChart=mhChart(5,monsterHeroHardNotes,MONSTER_HERO_EASY_DURATION_MS);
@@ -6223,7 +6278,7 @@ const monsterHeroHardChart=mhChart(5,monsterHeroHardNotes,MONSTER_HERO_EASY_DURA
 // (rhythm-chart-musical-tempo-check.js / rhythm-chart-v2-step7-check.js)が
 // この譜面を土台に使っているため。
 // v1(monsterHeroEasyNotes ほか)とは別物で、v1は1音も変えていない。
-const monsterHeroV2EasyNotes=((t,h,f,s)=>[
+const monsterHeroV2EasyNotes=mhLazyNotes((t,h,f,s)=>[
 // <monster-hero-v2-easy-notes>
   h(6097,6,3,7136,0,[[6097,6,3],[6443,5,4],[6790,5,4],[7136,4,6]]),t(10948,3,4,0),t(11988,6,4,0),t(14413,0,10,0),
   t(16146,1,3,0),t(17185,0,6,0),t(18571,1,3,0),t(20650,3,3,0),
@@ -6284,8 +6339,8 @@ const monsterHeroV2EasyNotes=((t,h,f,s)=>[
   t(146782,5,3,0),t(147302,0,10,0),t(147995,3,4,0),t(148341,0,3,0),
   t(149207,0,6,0),t(149554,0,6,0),t(149727,0,6,0),
 // </monster-hero-v2-easy-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
-const monsterHeroV2NormalNotes=((t,h,f,s)=>[
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
+const monsterHeroV2NormalNotes=mhLazyNotes((t,h,f,s)=>[
 // <monster-hero-v2-normal-notes>
   h(6097,6,2,6790,1,[[6097,6,2],[6443,5,4],[6790,4,6]]),f(7483,4,2),t(10255,2,2,0),t(10948,0,3,0),
   t(11294,1,3,0),t(11988,6,4,0),t(12681,6,2,0),t(14413,0,10,0),
@@ -6354,8 +6409,8 @@ const monsterHeroV2NormalNotes=((t,h,f,s)=>[
   f(145396,4,2),h(145742,0,3,146435,1),t(147302,0,10,0),t(147995,6,4,0),
   t(148341,6,2,0),t(149207,3,4,0),t(149381,2,6,0),t(149554,2,6,0),
 // </monster-hero-v2-normal-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
-const monsterHeroV2HardNotes=((t,h,f,s)=>[
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
+const monsterHeroV2HardNotes=mhLazyNotes((t,h,f,s)=>[
 // <monster-hero-v2-hard-notes>
   t(4191,6,2,0),h(4364,5,1,5057,1,[[4364,5,1],[4711,4,3],[5057,3,5]]),t(5577,1,3,0),f(6097,6,4),
   s(7483,8176,[[7483,2,3],[7829,2.5,3],[8176,2.5,3]]),t(9389,0,2,0),t(10255,1,3,0),t(10948,3,3,0),
@@ -6447,8 +6502,8 @@ const monsterHeroV2HardNotes=((t,h,f,s)=>[
   t(147388,0,8,0),t(147995,6,4,0),t(148341,6,2,0),t(148601,2,5,0),
   t(149207,0,4,0),t(149381,2,5,0),s(149554,150594,[[149554,2,5],[149900,3,2],[150247,3.5,2],[150594,3.5,5]],1),
 // </monster-hero-v2-hard-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
-const monsterHeroV2ExpertNotes=((t,h,f,s)=>[
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
+const monsterHeroV2ExpertNotes=mhLazyNotes((t,h,f,s)=>[
 // <monster-hero-v2-expert-notes>
   t(2112,1,3,0),h(2285,2,1,3325,1,[[2285,2,1],[2632,1,2],[2978,0,4],[3325,0,5]]),t(5577,3,3,0),f(6097,5,4),
   s(7483,8176,[[7483,4,3],[7829,4,3],[8176,3.5,3]]),t(10255,6,2,0),t(10948,3,3,0),t(11294,7,3,0),
@@ -6565,8 +6620,8 @@ const monsterHeroV2ExpertNotes=((t,h,f,s)=>[
   t(148601,5,5,0),f(148861,4,5),t(149207,1,4,0),t(149207,7,1,0),
   t(149381,0,5,0),s(149554,150247,[[149554,0,5],[149900,0.5,3],[150247,0,1]],1),t(149900,8,2,0),
 // </monster-hero-v2-expert-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
-const monsterHeroV2MasterNotes=((t,h,f,s)=>[
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
+const monsterHeroV2MasterNotes=mhLazyNotes((t,h,f,s)=>[
 // <monster-hero-v2-master-notes>
   t(2112,1,3,0),h(2285,1,1,2978,1,[[2285,1,1],[2632,0,3],[2978,0,4]]),f(3671,4,1),t(4191,6,2,0),
   s(4364,5057,[[4364,4,3],[4711,4,3],[5057,3.5,3]]),t(5577,3,3,0),t(5750,7,1,0),t(6097,1,4,0),
@@ -6695,7 +6750,7 @@ const monsterHeroV2MasterNotes=((t,h,f,s)=>[
   t(148514,3,3,0),t(148601,3,4,0),t(148861,1,4,0),t(148948,1,4,0),
   t(149207,0,4,0),t(149207,6,1,0),t(149381,1,4,0),s(149554,150940,[[149554,0,1],[149900,0.5,2],[150247,1.5,3],[150594,2,3],[150940,1,4]],1),
 // </monster-hero-v2-master-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
 const monsterHeroV2Charts=Object.freeze({
   EASY:mhChart(1,monsterHeroV2EasyNotes,MONSTER_HERO_EASY_DURATION_MS),
   NORMAL:mhChart(3,monsterHeroV2NormalNotes,MONSTER_HERO_EASY_DURATION_MS),
@@ -6707,7 +6762,7 @@ const monsterHeroV2Charts=Object.freeze({
 // 自動譜面制作V3が作った候補。V3は「音の種類・音の高さ・形の語彙」から組み立てる。
 // マーカーの内側は tools/mode/rhythm-chart-v3-pipeline.js --release が差し替えるので手で書かない。
 // v1(monsterHeroEasyNotes ほか)・V2(monsterHeroV2*Notes)には1音も触れていない。
-const monsterHeroV3EasyNotes=((t,h,f,s)=>[
+const monsterHeroV3EasyNotes=mhLazyNotes((t,h,f,s)=>[
 // <monster-hero-v3-easy-notes>
   t(2805,5,4,0),t(4018,6,4,0),t(5404,5,4,0),h(5577,7,3,6443,0,[[5577,7,3],[5837,6,4],[6183,6,4],[6443,4,6]]),
   t(6790,5,4,0),t(6963,5,4,0),h(7483,5,4,8349),t(9215,3,4,0),
@@ -6782,8 +6837,8 @@ const monsterHeroV3EasyNotes=((t,h,f,s)=>[
   t(148168,2,6,0),t(148861,7,3,0),t(148861,0,3,0),t(149208,2,6,0),
   t(149381,5,4,0),t(149901,0,10,0),
 // </monster-hero-v3-easy-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
-const monsterHeroV3NormalNotes=((t,h,f,s)=>[
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
+const monsterHeroV3NormalNotes=mhLazyNotes((t,h,f,s)=>[
 // <monster-hero-v3-normal-notes>
   f(2805,1,4),t(4018,0,4,0),t(4537,1,4,0),t(5404,3,4,0),
   h(5577,2,2,6443,1,[[5577,2,2],[5837,2,3],[6183,1,4],[6443,0,6]]),t(6790,0,4,0),h(7483,3,4,8349),t(9215,1,4,0),
@@ -6867,8 +6922,8 @@ const monsterHeroV3NormalNotes=((t,h,f,s)=>[
   t(148861,7,3,0),t(149208,0,6,0),t(149381,0,3,0),t(149554,2,6,0),
   t(149901,0,10,0),f(150247,5,4),
 // </monster-hero-v3-normal-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
-const monsterHeroV3HardNotes=((t,h,f,s)=>[
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
+const monsterHeroV3HardNotes=mhLazyNotes((t,h,f,s)=>[
 // <monster-hero-v3-hard-notes>
   t(2718,5,4,0),f(2805,6,4),t(3931,3,4,0),t(4018,6,4,0),
   t(4537,3,4,0),t(5404,1,4,0),h(5577,3,1,6443,0,[[5577,3,1],[5837,2,2],[6183,1,4],[6443,1,5]]),t(6617,0,3,0),
@@ -6984,8 +7039,8 @@ const monsterHeroV3HardNotes=((t,h,f,s)=>[
   t(149208,0,5,0),t(149381,2,3,0),t(149467,0,4,0),t(149727,1,4,0),
   t(149901,1,8,0),t(150247,6,4,0),f(151547,6,4),
 // </monster-hero-v3-hard-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
-const monsterHeroV3ExpertNotes=((t,h,f,s)=>[
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
+const monsterHeroV3ExpertNotes=mhLazyNotes((t,h,f,s)=>[
 // <monster-hero-v3-expert-notes>
   t(2718,1,4,0),t(2805,3,4,0),f(2891,1,3),t(3931,0,4,0),
   t(4018,3,4,0),t(4537,1,4,0),t(4884,5,4,0),t(5404,3,4,0),
@@ -7123,8 +7178,8 @@ const monsterHeroV3ExpertNotes=((t,h,f,s)=>[
   t(149727,6,4,0),t(149727,0,3,0),t(149901,1,8,0),t(150247,5,4,0),
   f(151547,3,4),
 // </monster-hero-v3-expert-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
-const monsterHeroV3MasterNotes=((t,h,f,s)=>[
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
+const monsterHeroV3MasterNotes=mhLazyNotes((t,h,f,s)=>[
 // <monster-hero-v3-master-notes>
   t(2718,5,3,0),t(2805,7,3,0),f(2891,6,2),t(3931,1,3,0),
   t(4018,5,3,0),t(4537,3,3,0),t(4884,7,3,0),t(5404,3,3,0),
@@ -7281,7 +7336,7 @@ const monsterHeroV3MasterNotes=((t,h,f,s)=>[
   t(149467,7,3,0),t(149554,5,4,0),t(149727,2,3,0),t(149727,7,3,0),
   t(149901,5,4,0),t(150074,4,6,0),t(150247,5,3,0),f(151547,7,3),
 // </monster-hero-v3-master-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
 const monsterHeroV3Charts=Object.freeze({
   EASY:mhChart(1,monsterHeroV3EasyNotes,MONSTER_HERO_EASY_DURATION_MS),
   NORMAL:mhChart(3,monsterHeroV3NormalNotes,MONSTER_HERO_EASY_DURATION_MS),
@@ -7296,7 +7351,7 @@ const monsterHeroV3Charts=Object.freeze({
 // tools/mode/rhythm-chart-v3-pipeline.js --track six_eternel_beat --release が
 // マーカーの内側だけを差し替える。ここは手で書かない。
 const SIX_ETERNEL_BEAT_DURATION_MS=157970;
-const sixEternelBeatEasyNotes=((t,h,f,s)=>[
+const sixEternelBeatEasyNotes=mhLazyNotes((t,h,f,s)=>[
 // <six-eternel-beat-v3-easy-notes>
   t(2410,7,4,0),t(2736,8,4,0),t(3823,8,4,0),t(4693,7,4,0),
   t(4910,7,4,0),h(5454,5,4,6106),t(7302,3,3,0),t(8715,4,6,0),
@@ -7389,8 +7444,8 @@ const sixEternelBeatEasyNotes=((t,h,f,s)=>[
   t(153177,3,4,0),t(153611,3,4,0),t(154046,1,4,0),h(154264,0,6,155133),
   t(155351,5,4,0),t(155785,3,4,0),t(156220,3,4,0),
 // </six-eternel-beat-v3-easy-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
-const sixEternelBeatNormalNotes=((t,h,f,s)=>[
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
+const sixEternelBeatNormalNotes=mhLazyNotes((t,h,f,s)=>[
 // <six-eternel-beat-v3-normal-notes>
   t(2410,1,3,0),t(2736,5,3,0),t(3280,7,3,0),t(3823,9,3,0),
   h(4584,7,3,5019),t(5889,5,4,0),t(6867,3,3,0),h(7302,2,2,7900,1),
@@ -7502,8 +7557,8 @@ const sixEternelBeatNormalNotes=((t,h,f,s)=>[
   t(153611,0,4,0),t(154046,5,4,0),h(154264,6,6,155133),t(155351,3,4,0),
   t(155785,5,4,0),t(156003,5,3,0),t(156220,5,4,0),
 // </six-eternel-beat-v3-normal-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
-const sixEternelBeatHardNotes=((t,h,f,s)=>[
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
+const sixEternelBeatHardNotes=mhLazyNotes((t,h,f,s)=>[
 // <six-eternel-beat-v3-hard-notes>
   t(1921,1,3,0),s(2410,2791,[[2410,2,2],[2573,3,3],[2628,4,3],[2682,3.5,3],[2736,3.5,4],[2791,3.5,4]]),t(3280,1,3,0),t(3606,5,3,0),
   t(3823,9,3,0),h(4584,7,3,5019),s(5454,6106,[[5454,3,2,3],[5726,3.5,3],[5889,3.5,3],[6052,5,4],[6106,5,4]]),t(6487,3,3,0),
@@ -7649,8 +7704,8 @@ const sixEternelBeatHardNotes=((t,h,f,s)=>[
   t(155351,1,4,0),t(155514,3,3,0),t(155785,5,4,0),t(156003,7,3,0),
   t(156220,8,4,0),
 // </six-eternel-beat-v3-hard-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
-const sixEternelBeatExpertNotes=((t,h,f,s)=>[
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
+const sixEternelBeatExpertNotes=mhLazyNotes((t,h,f,s)=>[
 // <six-eternel-beat-v3-expert-notes>
   t(1921,3,3,0),t(2302,6,1,0),t(2410,7,3,0),s(2573,3606,[[2573,1,2,3],[3606,0,2]]),
   s(2736,3606,[[2736,4,2,3],[3008,5,3],[3062,5,3],[3334,5,3],[3497,5,4],[3606,5,4]],1),t(3823,3,3,0),h(4476,8,1,5019),t(4693,10,2,0),
@@ -7829,8 +7884,8 @@ const sixEternelBeatExpertNotes=((t,h,f,s)=>[
   t(154807,6,4,0),t(154916,6,5,0),t(155351,3,4,0),t(155514,3,3,0),
   t(155785,3,4,0),t(156003,3,3,0),t(156220,1,4,0),t(156655,5,4,0),
 // </six-eternel-beat-v3-expert-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
-const sixEternelBeatMasterNotes=((t,h,f,s)=>[
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
+const sixEternelBeatMasterNotes=mhLazyNotes((t,h,f,s)=>[
 // <six-eternel-beat-v3-master-notes>
   t(1921,2,2,0),t(2302,4,1,0),t(2410,6,2,0),s(2573,3606,[[2573,1,2,3],[3606,0,2]]),
   s(2736,3606,[[2736,4,2,3],[3008,5,2],[3062,5,2],[3334,5,2],[3497,5,3],[3606,5,3]],1),t(3823,4,2,0),h(4476,8,1,5019),t(4693,10,2,0),
@@ -8031,7 +8086,7 @@ const sixEternelBeatMasterNotes=((t,h,f,s)=>[
   t(155785,3,3,0),t(156003,4,2,0),t(156166,0,1,0),f(156220,6,3,2),
   t(156655,0,3,0),
 // </six-eternel-beat-v3-master-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
 const sixEternelBeatCharts=Object.freeze({
   EASY:mhChart(1,sixEternelBeatEasyNotes,SIX_ETERNEL_BEAT_DURATION_MS,6),
   NORMAL:mhChart(3,sixEternelBeatNormalNotes,SIX_ETERNEL_BEAT_DURATION_MS,6),
@@ -8042,7 +8097,7 @@ const sixEternelBeatCharts=Object.freeze({
 
 // SIX ÉTERNEL ドパガキリミックス（モンビー用ショート）。作り方は上と同じ。
 const SIX_ETERNEL_REMIX_BEAT_DURATION_MS=150410;
-const sixEternelRemixBeatEasyNotes=((t,h,f,s)=>[
+const sixEternelRemixBeatEasyNotes=mhLazyNotes((t,h,f,s)=>[
 // <six-eternel-remix-beat-v3-easy-notes>
   h(2950,8,3,3780,0,[[2950,8,3],[3411,6,6],[3780,8,3]]),t(4056,6,6,0),t(4794,6,6,0),t(5532,5,4,0),
   h(5901,2,6,6731),t(8483,0,6,0),t(9221,2,6,0),t(10328,5,4,0),
@@ -8099,8 +8154,8 @@ const sixEternelRemixBeatEasyNotes=((t,h,f,s)=>[
   t(146471,8,4,0),t(147210,6,6,0),t(147579,5,4,0),t(147948,6,6,0),
   t(148686,0,12,0),
 // </six-eternel-remix-beat-v3-easy-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
-const sixEternelRemixBeatNormalNotes=((t,h,f,s)=>[
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
+const sixEternelRemixBeatNormalNotes=mhLazyNotes((t,h,f,s)=>[
 // <six-eternel-remix-beat-v3-normal-notes>
   t(2027,5,3,0),t(4056,6,6,0),t(4794,6,6,0),h(5901,6,6,6731),
   f(7745,4,6),t(8483,4,6,0),t(9221,6,6,0),h(9959,7,3,11435),
@@ -8164,8 +8219,8 @@ const sixEternelRemixBeatNormalNotes=((t,h,f,s)=>[
   t(145362,4,6,0),t(146471,0,3,0),t(146840,1,3,0),t(147210,0,6,0),
   t(147579,1,4,0),t(147948,0,6,0),t(148686,0,6,0),t(149055,0,4,0),
 // </six-eternel-remix-beat-v3-normal-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
-const sixEternelRemixBeatHardNotes=((t,h,f,s)=>[
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
+const sixEternelRemixBeatHardNotes=mhLazyNotes((t,h,f,s)=>[
 // <six-eternel-remix-beat-v3-hard-notes>
   t(2027,7,3,0),s(2950,3780,[[2950,3,2],[3042,3,3],[3134,3,3],[3226,4,4],[3319,4,4,1],[3411,3.5,4],[3503,2.5,4],[3595,2.5,3,3],[3687,2,3,3],[3780,2.5,2]]),t(4056,2,5,0),t(4794,0,5,0),
   t(5532,0,3,0),h(5901,0,5,6731),h(7745,0,5,8299),t(8483,0,5,0),
@@ -8252,8 +8307,8 @@ const sixEternelRemixBeatHardNotes=((t,h,f,s)=>[
   t(147210,0,5,0),t(147579,3,4,0),f(147948,6,5),t(148686,1,8,0),
   t(149055,0,4,0),
 // </six-eternel-remix-beat-v3-hard-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
-const sixEternelRemixBeatExpertNotes=((t,h,f,s)=>[
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
+const sixEternelRemixBeatExpertNotes=mhLazyNotes((t,h,f,s)=>[
 // <six-eternel-remix-beat-v3-expert-notes>
   t(2027,3,3,0),t(2950,1,3,0),t(4056,2,2,0),t(4056,6,2,0),
   t(4425,4,2,0),t(4425,8,2,0),t(4794,2,2,0),t(4794,6,2,0),
@@ -8357,8 +8412,8 @@ const sixEternelRemixBeatExpertNotes=((t,h,f,s)=>[
   h(146840,0,3,147487),t(147579,0,4,0),t(147948,0,4,0),t(147948,7,3,0),
   h(148133,0,5,149147),
 // </six-eternel-remix-beat-v3-expert-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
-const sixEternelRemixBeatMasterNotes=((t,h,f,s)=>[
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
+const sixEternelRemixBeatMasterNotes=mhLazyNotes((t,h,f,s)=>[
 // <six-eternel-remix-beat-v3-master-notes>
   t(2027,8,2,0),f(2304,10,2,2),s(2950,3780,[[2950,3,2],[3226,5,2],[3503,2.5,2],[3780,0,2]]),h(4056,5,4,4794),
   h(4241,0,2,4794),t(5532,6,2,0),h(5901,5,4,6915,1),h(7745,5,1,8299,0,[[7745,5,1],[8022,4,3],[8299,3,4]]),
@@ -8475,7 +8530,7 @@ const sixEternelRemixBeatMasterNotes=((t,h,f,s)=>[
   t(145362,7,4,0),t(145547,6,2,0),h(145917,6,2,146563),h(146840,8,2,147487),
   t(147579,5,3,0),t(147948,1,4,0),t(147948,7,3,0),h(148133,1,4,149147),
 // </six-eternel-remix-beat-v3-master-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
 const sixEternelRemixBeatCharts=Object.freeze({
   EASY:mhChart(1,sixEternelRemixBeatEasyNotes,SIX_ETERNEL_REMIX_BEAT_DURATION_MS,6),
   NORMAL:mhChart(3,sixEternelRemixBeatNormalNotes,SIX_ETERNEL_REMIX_BEAT_DURATION_MS,6),
@@ -8487,7 +8542,7 @@ const sixEternelRemixBeatCharts=Object.freeze({
 // SIX ÉTERNEL ドパガキリミックス（全尺4分58秒）。先行公開はこちらを使う。
 // 上の「（ショート）」はデバッグ曲が使っているので残す。
 const SIX_ETERNEL_REMIX_DURATION_MS=298620;
-const sixEternelRemixEasyNotes=((t,h,f,s)=>[
+const sixEternelRemixEasyNotes=mhLazyNotes((t,h,f,s)=>[
 // <six-eternel-remix-v3-easy-notes>
   t(2666,0,3,0),t(2666,7,3,0),t(3228,3,3,0),t(4540,5,4,0),
   h(5852,6,3,6695,0,[[5852,6,3],[6320,5,4],[6695,4,6]]),t(6789,0,10,0),t(8288,2,6,0),t(9038,0,6,0),
@@ -8595,8 +8650,8 @@ const sixEternelRemixEasyNotes=((t,h,f,s)=>[
   t(292963,2,6,0),h(293338,0,6,294369,0,[[293338,0,6],[293713,1,4],[293994,1,4],[294369,0,6]]),t(294650,0,10,0),t(295775,0,3,0),
   t(295775,7,3,0),t(296337,3,4,0),t(296712,5,4,0),
 // </six-eternel-remix-v3-easy-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
-const sixEternelRemixNormalNotes=((t,h,f,s)=>[
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
+const sixEternelRemixNormalNotes=mhLazyNotes((t,h,f,s)=>[
 // <six-eternel-remix-v3-normal-notes>
   f(2666,1,3),t(3228,6,2,0),t(4540,0,3,0),t(4540,7,3,0),
   h(5852,2,2,6695,0,[[5852,2,2],[6320,1,4],[6695,0,6]]),t(6789,0,10,0),t(7726,0,6,0),t(8288,0,6,0),
@@ -8720,8 +8775,8 @@ const sixEternelRemixNormalNotes=((t,h,f,s)=>[
   h(293526,8,2,294369,0,[[293526,8,2],[293994,6,4],[294369,4,6]]),t(294650,0,10,0),t(295775,0,3,0),t(295775,7,3,0),
   t(296337,1,4,0),f(296712,0,4),
 // </six-eternel-remix-v3-normal-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
-const sixEternelRemixHardNotes=((t,h,f,s)=>[
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
+const sixEternelRemixHardNotes=mhLazyNotes((t,h,f,s)=>[
 // <six-eternel-remix-v3-hard-notes>
   f(1916,1,4),t(2666,6,3,0),t(2666,0,3,0),t(3322,3,3,0),
   t(4540,1,3,0),h(5852,2,1,6695,0,[[5852,2,1],[6320,1,3],[6695,0,5]]),t(6789,0,8,0),t(7726,2,5,0),
@@ -8893,8 +8948,8 @@ const sixEternelRemixHardNotes=((t,h,f,s)=>[
   t(295775,1,3,0),t(295775,7,3,0),t(296243,5,4,0),t(296337,2,4,0),
   f(296712,6,4),
 // </six-eternel-remix-v3-hard-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
-const sixEternelRemixExpertNotes=((t,h,f,s)=>[
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
+const sixEternelRemixExpertNotes=mhLazyNotes((t,h,f,s)=>[
 // <six-eternel-remix-v3-expert-notes>
   f(1916,1,4),t(2666,6,3,0),t(2666,0,3,0),t(3228,4,1,0),
   t(3322,5,3,0),t(4540,7,3,0),h(5852,6,1,6695,0,[[5852,6,1],[6320,5,3],[6695,4,5]]),t(6789,1,8,0),
@@ -9100,8 +9155,8 @@ const sixEternelRemixExpertNotes=((t,h,f,s)=>[
   t(294931,0,8,0),t(295775,1,3,0),t(295775,7,3,0),t(296243,5,4,0),
   t(296337,2,4,0),t(296712,6,4,0),f(296805,5,3),
 // </six-eternel-remix-v3-expert-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
-const sixEternelRemixMasterNotes=((t,h,f,s)=>[
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
+const sixEternelRemixMasterNotes=mhLazyNotes((t,h,f,s)=>[
 // <six-eternel-remix-v3-master-notes>
   f(1916,1,3),t(2666,6,2,0),t(2666,2,2,0),t(3228,4,1,0),
   t(3322,6,2,0),t(4540,8,2,0),h(5852,7,1,6695,0,[[5852,7,1],[6320,6,3],[6695,5,4]]),t(6789,2,6,0),
@@ -9336,7 +9391,7 @@ const sixEternelRemixMasterNotes=((t,h,f,s)=>[
   t(294931,0,6,0),t(295775,2,2,0),t(295775,6,2,0),t(296243,5,3,0),
   t(296337,3,3,0),t(296712,7,3,0),f(296805,6,2),
 // </six-eternel-remix-v3-master-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
 const sixEternelRemixCharts=Object.freeze({
   EASY:mhChart(1,sixEternelRemixEasyNotes,SIX_ETERNEL_REMIX_DURATION_MS),
   NORMAL:mhChart(3,sixEternelRemixNormalNotes,SIX_ETERNEL_REMIX_DURATION_MS),
@@ -9348,7 +9403,7 @@ const sixEternelRemixCharts=Object.freeze({
 // Stay With Me ～Locked Fate～（全尺4分34秒）。2026-09-05、ユーザー指示で
 // 「4分半ぐらいならフル曲にしよう」となったため、切り出し版から全尺へ戻した。
 const PANDORA_BOSS_DURATION_MS=274400;
-const pandoraBossEasyNotes=((t,h,f,s)=>[
+const pandoraBossEasyNotes=mhLazyNotes((t,h,f,s)=>[
 // <pandora-boss-v3-easy-notes>
   t(1852,7,4,0),t(4323,8,4,0),t(4499,6,6,0),t(5381,7,4,0),
   t(6440,4,6,0),t(8382,3,4,0),t(9264,0,6,0),t(9970,2,6,0),
@@ -9432,8 +9487,8 @@ const pandoraBossEasyNotes=((t,h,f,s)=>[
   t(266750,3,4,0),t(267632,1,4,0),t(267985,1,4,0),t(269044,5,4,0),
   t(270456,5,4,0),t(270809,7,4,0),t(271515,7,4,0),t(271868,7,4,0),
 // </pandora-boss-v3-easy-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
-const pandoraBossNormalNotes=((t,h,f,s)=>[
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
+const pandoraBossNormalNotes=mhLazyNotes((t,h,f,s)=>[
 // <pandora-boss-v3-normal-notes>
   t(1852,1,4,0),t(4323,3,3,0),t(4499,0,6,0),t(5381,0,4,0),
   f(5734,0,4),t(6440,0,6,0),t(6970,0,4,0),t(8382,1,4,0),
@@ -9529,8 +9584,8 @@ const pandoraBossNormalNotes=((t,h,f,s)=>[
   t(267985,1,4,0),t(269044,7,4,0),f(270456,7,4),t(270809,3,4,0),
   t(271515,5,4,0),t(271691,5,4,0),t(271868,5,4,0),
 // </pandora-boss-v3-normal-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
-const pandoraBossHardNotes=((t,h,f,s)=>[
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
+const pandoraBossHardNotes=mhLazyNotes((t,h,f,s)=>[
 // <pandora-boss-v3-hard-notes>
   t(1852,1,4,0),t(2558,5,4,0),t(3087,9,3,0),t(4323,7,3,0),
   t(4499,4,5,0),t(4676,4,4,0),t(5381,1,4,0),f(5734,3,4),
@@ -9659,8 +9714,8 @@ const pandoraBossHardNotes=((t,h,f,s)=>[
   t(269044,5,4,0),t(270103,1,4,0),f(270456,1,4),t(270809,0,4,0),
   t(271515,1,4,0),t(271691,1,4,0),f(271868,1,4),
 // </pandora-boss-v3-hard-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
-const pandoraBossExpertNotes=((t,h,f,s)=>[
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
+const pandoraBossExpertNotes=mhLazyNotes((t,h,f,s)=>[
 // <pandora-boss-v3-expert-notes>
   t(1852,1,4,0),t(2558,5,4,0),t(3087,9,3,0),t(3970,1,2,0),
   t(3970,5,2,0),t(4146,3,2,0),t(4146,7,2,0),t(4323,5,2,0),
@@ -9817,8 +9872,8 @@ const pandoraBossExpertNotes=((t,h,f,s)=>[
   t(270456,6,4,0),t(270809,6,4,0),t(271515,6,4,0),t(271691,7,4,0),
   f(271868,7,4),
 // </pandora-boss-v3-expert-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
-const pandoraBossMasterNotes=((t,h,f,s)=>[
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
+const pandoraBossMasterNotes=mhLazyNotes((t,h,f,s)=>[
 // <pandora-boss-v3-master-notes>
   t(1852,1,3,0),t(2558,5,3,0),t(3087,10,2,0),t(3970,0,2,0),
   t(3970,4,2,0),t(4146,3,2,0),t(4146,7,2,0),t(4323,6,2,0),
@@ -9990,7 +10045,7 @@ const pandoraBossMasterNotes=((t,h,f,s)=>[
   t(269574,7,3,0),t(270103,6,2,0),t(270456,6,2,0),t(270809,6,2,0),
   f(270985,6,3,2),t(271515,6,3,0),t(271691,7,3,0),t(271868,6,3,0),
 // </pandora-boss-v3-master-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
 const pandoraBossCharts=Object.freeze({
   EASY:mhChart(1,pandoraBossEasyNotes,PANDORA_BOSS_DURATION_MS,6),
   NORMAL:mhChart(3,pandoraBossNormalNotes,PANDORA_BOSS_DURATION_MS,6),
@@ -10001,7 +10056,7 @@ const pandoraBossCharts=Object.freeze({
 
 // 綺季一閃 ～花雪に舞う詠姫～（全尺4分21秒）。作り方は上と同じ。
 const EIKI_BOSS_DURATION_MS=261841;
-const eikiBossEasyNotes=((t,h,f,s)=>[
+const eikiBossEasyNotes=mhLazyNotes((t,h,f,s)=>[
 // <eiki-boss-v3-easy-notes>
   t(2124,2,6,0),t(3672,0,6,0),t(4446,2,6,0),h(4833,4,6,6382),
   t(6575,6,6,0),t(7156,5,4,0),t(7930,3,4,0),t(8123,0,6,0),
@@ -10104,8 +10159,8 @@ const eikiBossEasyNotes=((t,h,f,s)=>[
   t(255848,0,6,0),t(257783,2,6,0),t(258558,4,6,0),t(259332,2,6,0),
   t(260299,1,4,0),
 // </eiki-boss-v3-easy-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
-const eikiBossNormalNotes=((t,h,f,s)=>[
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
+const eikiBossNormalNotes=mhLazyNotes((t,h,f,s)=>[
 // <eiki-boss-v3-normal-notes>
   t(2124,0,6,0),h(2898,4,6,4446),h(4833,2,6,6382),t(6575,0,6,0),
   t(7156,3,4,0),t(7930,5,4,0),t(8123,6,6,0),t(8897,6,6,0),
@@ -10221,8 +10276,8 @@ const eikiBossNormalNotes=((t,h,f,s)=>[
   t(252365,7,4,0),h(252752,6,2,254203,1,[[252752,6,2],[253139,5,4],[253526,4,6],[253816,5,4],[254203,6,2]]),t(255848,6,6,0),t(257783,4,6,0),
   t(258558,6,6,0),t(259332,4,6,0),t(260299,3,4,0),
 // </eiki-boss-v3-normal-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
-const eikiBossHardNotes=((t,h,f,s)=>[
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
+const eikiBossHardNotes=mhLazyNotes((t,h,f,s)=>[
 // <eiki-boss-v3-hard-notes>
   t(1930,4,5,0),t(2124,6,5,0),s(2898,4446,[[2898,4,3,1],[3188,2.5,3,2],[3478,1,3,1],[3769,1.5,3,2],[4059,2,3,3],[4349,1.5,3],[4446,1.5,3]]),h(4833,6,5,6382),
   t(6672,4,5,0),t(6865,6,5,0),t(7059,7,5,0),t(7156,1,4,0),
@@ -10381,8 +10436,8 @@ const eikiBossHardNotes=((t,h,f,s)=>[
   t(258558,0,5,0),t(258654,7,5,0),t(258848,6,5,0),t(259041,7,5,0),
   t(259332,6,5,0),t(260299,1,4,0),t(260396,8,4,0),
 // </eiki-boss-v3-hard-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
-const eikiBossExpertNotes=((t,h,f,s)=>[
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
+const eikiBossExpertNotes=mhLazyNotes((t,h,f,s)=>[
 // <eiki-boss-v3-expert-notes>
   t(1930,0,5,0),t(2124,2,5,0),s(2898,4446,[[2898,3,4],[2995,3,4],[3091,1.5,3],[3188,1.5,3],[3285,1.5,3,1],[3382,1,3,2],[3478,0.5,3],[3575,0.5,2],[3672,0.5,2],[3769,2,2],[3866,2,3,3],[3962,1.5,3],[4059,1.5,3],[4156,1.5,3],[4253,1.5,3],[4349,1.5,4],[4446,1.5,4]]),s(3091,3866,[[3091,5,2,3],[3866,4,2]]),
   t(4543,4,5,0),h(4833,2,5,6382),t(5801,0,2,0),t(5994,1,4,0),
@@ -10575,8 +10630,8 @@ const eikiBossExpertNotes=((t,h,f,s)=>[
   t(259041,4,5,0),t(259332,2,5,0),f(259622,0,5),t(260299,0,4,0),
   t(260396,2,4,0),
 // </eiki-boss-v3-expert-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
-const eikiBossMasterNotes=((t,h,f,s)=>[
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
+const eikiBossMasterNotes=mhLazyNotes((t,h,f,s)=>[
 // <eiki-boss-v3-master-notes>
   t(2124,5,4,0),s(2898,4446,[[2898,4,3],[2995,4,3],[3091,2,2],[3188,2,2],[3285,2,2],[3382,2,2,3],[3478,1.5,2],[3575,1.5,2],[3672,1.5,2],[3769,3,2],[3866,3,2],[3962,2,2],[4059,2,2],[4156,2,2],[4253,2,2],[4349,2,3],[4446,2,3]]),s(3382,4059,[[3382,5,2,3],[4059,4,2]]),t(4543,8,4,0),
   h(4833,7,4,6382),t(5801,2,4,0),t(5994,0,3,0),t(6865,3,4,0),
@@ -10798,7 +10853,7 @@ const eikiBossMasterNotes=((t,h,f,s)=>[
   t(259332,8,4,0),t(259622,7,4,0),f(259816,7,4,2),t(260299,9,3,0),
   t(260396,2,3,0),
 // </eiki-boss-v3-master-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
 const eikiBossCharts=Object.freeze({
   EASY:mhChart(1,eikiBossEasyNotes,EIKI_BOSS_DURATION_MS,6),
   NORMAL:mhChart(3,eikiBossNormalNotes,EIKI_BOSS_DURATION_MS,6),
@@ -10809,7 +10864,7 @@ const eikiBossCharts=Object.freeze({
 
 // 風がそよぐ場所（全尺1分40秒）。ほかの5曲より易しめの1曲として足した。譜面はV3パイプラインが入れる。
 const KAZE_GA_SOYOGU_DURATION_MS=99216;
-const kazeGaSoyoguEasyNotes=((t,h,f,s)=>[
+const kazeGaSoyoguEasyNotes=mhLazyNotes((t,h,f,s)=>[
 // <kaze-ga-soyogu-v3-easy-notes>
   t(2733,0,10,0),t(4751,4,6,0),t(6770,4,6,0),t(7780,4,6,0),
   t(9798,2,6,0),t(10303,7,3,0),t(10303,0,3,0),t(10808,4,6,0),
@@ -10832,8 +10887,8 @@ const kazeGaSoyoguEasyNotes=((t,h,f,s)=>[
   t(86010,7,3,0),h(87524,2,6,88659,0,[[87524,2,6],[88155,3,4],[88659,4,3]]),t(89038,4,6,0),t(89543,4,6,0),
   t(92066,4,6,0),t(93580,4,6,0),t(94590,0,10,0),t(97113,5,4,0),
 // </kaze-ga-soyogu-v3-easy-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
-const kazeGaSoyoguNormalNotes=((t,h,f,s)=>[
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
+const kazeGaSoyoguNormalNotes=mhLazyNotes((t,h,f,s)=>[
 // <kaze-ga-soyogu-v3-normal-notes>
   t(2733,0,10,0),f(4751,0,6),t(5761,0,6,0),t(6770,2,6,0),
   t(8789,0,6,0),t(9798,2,6,0),t(10303,7,3,0),t(10303,0,3,0),
@@ -10859,8 +10914,8 @@ const kazeGaSoyoguNormalNotes=((t,h,f,s)=>[
   t(89038,0,6,0),t(91562,0,6,0),t(92066,0,6,0),t(94590,2,6,0),
   t(95599,0,10,0),f(97113,6,4),
 // </kaze-ga-soyogu-v3-normal-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
-const kazeGaSoyoguHardNotes=((t,h,f,s)=>[
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
+const kazeGaSoyoguHardNotes=mhLazyNotes((t,h,f,s)=>[
 // <kaze-ga-soyogu-v3-hard-notes>
   t(2733,2,8,0),f(4247,3,4),t(4751,4,5,0),t(5761,2,5,0),
   t(6770,4,5,0),t(7780,2,5,0),t(8284,5,4,0),t(8789,2,5,0),
@@ -10896,8 +10951,8 @@ const kazeGaSoyoguHardNotes=((t,h,f,s)=>[
   t(92571,2,5,0),t(93580,0,5,0),t(94590,2,5,0),t(95599,2,8,0),
   f(97113,3,4),
 // </kaze-ga-soyogu-v3-hard-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
-const kazeGaSoyoguExpertNotes=((t,h,f,s)=>[
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
+const kazeGaSoyoguExpertNotes=mhLazyNotes((t,h,f,s)=>[
 // <kaze-ga-soyogu-v3-expert-notes>
   t(2733,0,8,0),f(3742,4,5),t(4247,0,4,0),t(4247,7,3,0),
   t(4751,0,2,0),t(4751,4,2,0),t(5761,2,2,0),t(5761,6,2,0),
@@ -10942,8 +10997,8 @@ const kazeGaSoyoguExpertNotes=((t,h,f,s)=>[
   t(91562,2,5,0),t(92066,5,5,0),t(92571,2,5,0),t(93076,5,5,0),
   t(93580,2,5,0),t(94590,5,5,0),f(95094,3,4),t(95599,2,8,0),
 // </kaze-ga-soyogu-v3-expert-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
-const kazeGaSoyoguMasterNotes=((t,h,f,s)=>[
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
+const kazeGaSoyoguMasterNotes=mhLazyNotes((t,h,f,s)=>[
 // <kaze-ga-soyogu-v3-master-notes>
   t(2733,0,6,0),f(3742,3,4),t(4247,5,3,0),t(4247,0,3,0),
   t(4751,6,4,0),t(5256,5,3,0),t(5761,3,4,0),t(6770,0,2,0),
@@ -10994,10 +11049,10 @@ const kazeGaSoyoguMasterNotes=((t,h,f,s)=>[
   t(92066,1,4,0),t(92571,6,4,0),t(93076,1,4,0),t(93580,6,4,0),
   t(94590,5,4,0),f(95094,7,3),t(95599,4,6,0),
 // </kaze-ga-soyogu-v3-master-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
 // Close To Your Heart（全尺2分00秒）。譜面はV3パイプラインが入れる。
 const CLOSE_TO_YOUR_HEART_DURATION_MS=120204;
-const closeToYourHeartEasyNotes=((t,h,f,s)=>[
+const closeToYourHeartEasyNotes=mhLazyNotes((t,h,f,s)=>[
 // <close-to-your-heart-v3-easy-notes>
   h(2879,2,3,3687,0,[[2879,2,3],[3340,1,4],[3687,0,6]]),t(3802,0,10,0),h(4264,1,4,5880),t(6803,0,4,0),
   t(8880,3,4,0),t(9342,5,4,0),h(10265,2,6,10958,0,[[10265,2,6],[10612,3,4],[10958,4,3]]),t(13035,5,4,0),
@@ -11044,8 +11099,8 @@ const closeToYourHeartEasyNotes=((t,h,f,s)=>[
   t(115061,0,4,0),t(115523,0,4,0),t(115984,0,6,0),h(116908,0,6,117716,0,[[116908,0,6],[117369,2,3],[117716,0,6]]),
   t(117831,0,10,0),t(118754,0,3,0),t(118754,7,3,0),
 // </close-to-your-heart-v3-easy-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
-const closeToYourHeartNormalNotes=((t,h,f,s)=>[
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
+const closeToYourHeartNormalNotes=mhLazyNotes((t,h,f,s)=>[
 // <close-to-your-heart-v3-normal-notes>
   h(2879,6,2,3687,0,[[2879,6,2],[3340,5,4],[3687,4,6]]),t(3802,0,10,0),h(4264,5,3,5880,1),f(6803,3,3),
   t(7265,7,3,0),t(8880,3,4,0),t(9342,5,3,0),h(10265,2,6,10958,0,[[10265,2,6],[10612,3,4],[10958,4,2]]),
@@ -11099,8 +11154,8 @@ const closeToYourHeartNormalNotes=((t,h,f,s)=>[
   t(115523,7,3,0),t(115984,0,6,0),t(116677,0,6,0),h(116908,0,6,117716,0,[[116908,0,6],[117369,2,2],[117716,0,6]]),
   t(117831,0,10,0),f(118754,1,4),
 // </close-to-your-heart-v3-normal-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
-const closeToYourHeartHardNotes=((t,h,f,s)=>[
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
+const closeToYourHeartHardNotes=mhLazyNotes((t,h,f,s)=>[
 // <close-to-your-heart-v3-hard-notes>
   h(2879,2,1,3687,0,[[2879,2,1],[3340,1,3],[3687,0,5]]),t(3802,0,8,0),h(4264,1,3,5880,1),f(6341,0,4),
   t(6803,0,3,0),t(7265,1,3,0),s(7957,9804,[[7957,1,3],[8303,1,3],[8649,1,3],[8996,1,3],[9342,1,3],[9688,1,3],[9804,3,3]]),s(10265,10958,[[10265,2,3],[10496,2,3],[10727,3,3],[10958,4,3]]),
@@ -11173,8 +11228,8 @@ const closeToYourHeartHardNotes=((t,h,f,s)=>[
   t(115523,0,3,0),t(115753,3,3,0),t(115869,5,5,0),t(116677,5,5,0),
   h(116908,4,5,117716),t(117831,2,8,0),t(118293,5,4,0),f(118754,3,4),
 // </close-to-your-heart-v3-hard-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
-const closeToYourHeartExpertNotes=((t,h,f,s)=>[
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
+const closeToYourHeartExpertNotes=mhLazyNotes((t,h,f,s)=>[
 // <close-to-your-heart-v3-expert-notes>
   h(2879,2,1,3687,0,[[2879,2,1],[3340,1,3],[3687,0,5]]),t(3802,0,8,0),h(4264,3,3,5880,1),t(4956,6,4,0),
   t(5187,5,4,0),f(5418,5,3),t(6803,0,3,0),t(7265,3,3,0),
@@ -11261,8 +11316,8 @@ const closeToYourHeartExpertNotes=((t,h,f,s)=>[
   t(115984,5,5,0),t(116215,6,1,0),t(116677,2,5,0),h(116908,4,5,117716),
   t(117831,1,8,0),t(118062,4,1,0),t(118293,5,4,0),f(118754,3,4),
 // </close-to-your-heart-v3-expert-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
-const closeToYourHeartMasterNotes=((t,h,f,s)=>[
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
+const closeToYourHeartMasterNotes=mhLazyNotes((t,h,f,s)=>[
 // <close-to-your-heart-v3-master-notes>
   h(2879,3,1,3687,0,[[2879,3,1],[3340,2,3],[3687,1,4]]),t(3802,0,6,0),h(4264,4,2,5880,1),t(4956,7,3,0),
   t(5187,5,3,0),f(5418,6,2),t(6803,0,2,0),t(7265,4,2,0),
@@ -11362,11 +11417,11 @@ const closeToYourHeartMasterNotes=((t,h,f,s)=>[
   t(117831,2,6,0),t(118062,2,1,0),t(118293,0,3,0),t(118754,1,3,0),
   f(118870,0,2),
 // </close-to-your-heart-v3-master-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
 // 綺季一閃 ～花雪に舞う詠姫～ battle remix（全尺3分38秒）。譜面はV3パイプラインが入れる。
 // 元の曲とは別の曲として扱う(自己ベストもランキングも別に貯まる)。
 const EIKI_BOSS_REMIX_DURATION_MS=218050;
-const eikiBossRemixEasyNotes=((t,h,f,s)=>[
+const eikiBossRemixEasyNotes=mhLazyNotes((t,h,f,s)=>[
 // <eiki-boss-remix-v3-easy-notes>
   t(2938,4,6,0),t(3328,2,6,0),t(4495,4,6,0),t(5274,4,6,0),
   t(6830,2,6,0),t(7220,1,4,0),t(8387,0,6,0),t(8776,1,4,0),
@@ -11450,8 +11505,8 @@ const eikiBossRemixEasyNotes=((t,h,f,s)=>[
   t(211158,9,3,0),t(211742,0,6,0),t(211937,0,6,0),t(212326,0,6,0),
   t(213883,0,6,0),t(214272,0,6,0),h(214856,0,12,216412),
 // </eiki-boss-remix-v3-easy-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
-const eikiBossRemixNormalNotes=((t,h,f,s)=>[
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
+const eikiBossRemixNormalNotes=mhLazyNotes((t,h,f,s)=>[
 // <eiki-boss-remix-v3-normal-notes>
   t(2938,6,6,0),t(3328,2,6,0),t(4495,4,6,0),t(5274,6,6,0),
   t(6052,4,6,0),f(6830,4,6),t(7220,3,4,0),t(8387,0,6,0),
@@ -11546,8 +11601,8 @@ const eikiBossRemixNormalNotes=((t,h,f,s)=>[
   f(211158,2,6),t(211742,0,6,0),t(211937,0,6,0),t(212326,0,6,0),
   t(213494,0,6,0),t(213883,0,6,0),t(214272,0,6,0),h(214856,0,12,216412),
 // </eiki-boss-remix-v3-normal-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
-const eikiBossRemixHardNotes=((t,h,f,s)=>[
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
+const eikiBossRemixHardNotes=mhLazyNotes((t,h,f,s)=>[
 // <eiki-boss-remix-v3-hard-notes>
   t(2549,6,5,0),t(2938,4,5,0),t(3328,2,5,0),t(3717,4,5,0),
   t(4106,7,4,0),t(4495,2,5,0),t(5274,2,5,0),t(6052,0,5,0),
@@ -11678,8 +11733,8 @@ const eikiBossRemixHardNotes=((t,h,f,s)=>[
   t(212521,7,5,0),t(213494,4,5,0),t(213883,4,5,0),t(214077,6,5,0),
   t(214272,6,5,0),h(214856,4,8,216412),
 // </eiki-boss-remix-v3-hard-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
-const eikiBossRemixExpertNotes=((t,h,f,s)=>[
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
+const eikiBossRemixExpertNotes=mhLazyNotes((t,h,f,s)=>[
 // <eiki-boss-remix-v3-expert-notes>
   t(2549,4,5,0),t(2938,2,5,0),t(3328,0,5,0),t(3717,2,5,0),
   t(4106,5,4,0),t(4495,4,5,0),t(5274,6,5,0),t(5663,8,4,0),
@@ -11835,8 +11890,8 @@ const eikiBossRemixExpertNotes=((t,h,f,s)=>[
   t(213883,2,5,0),t(214077,1,5,0),t(214272,0,5,0),t(214564,2,5,0),
   h(214856,0,8,216412),
 // </eiki-boss-remix-v3-expert-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
-const eikiBossRemixMasterNotes=((t,h,f,s)=>[
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
+const eikiBossRemixMasterNotes=mhLazyNotes((t,h,f,s)=>[
 // <eiki-boss-remix-v3-master-notes>
   t(2938,5,4,0),t(3328,1,4,0),t(3717,3,4,0),h(4106,0,2,4787),
   h(4106,6,1,4787,0,[[4106,6,1],[4495,5,3],[4787,5,4]]),t(5274,7,4,0),t(6052,7,4,0),f(6830,8,4,2),
@@ -12016,10 +12071,10 @@ const eikiBossRemixMasterNotes=((t,h,f,s)=>[
   s(213104,213785,[[213104,3,2,3],[213785,2,2]]),h(213104,9,1,214077,0,[[213104,9,1],[213396,8,2],[213785,8,3],[214077,7,4]]),t(214272,7,4,0),t(214564,5,4,0),
   h(214856,6,6,216412),
 // </eiki-boss-remix-v3-master-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
 // Stay With Me ～Locked Fate～ remix（全尺3分19秒）。譜面はV3パイプラインが入れる。
 const PANDORA_BOSS_REMIX_DURATION_MS=199480;
-const pandoraBossRemixEasyNotes=((t,h,f,s)=>[
+const pandoraBossRemixEasyNotes=mhLazyNotes((t,h,f,s)=>[
 // <pandora-boss-remix-v3-easy-notes>
   t(2864,1,4,0),t(3792,0,4,0),t(5276,1,4,0),t(5832,3,4,0),
   t(6760,5,4,0),t(7502,3,4,0),t(8244,1,4,0),t(9357,0,4,0),
@@ -12084,8 +12139,8 @@ const pandoraBossRemixEasyNotes=((t,h,f,s)=>[
   t(190785,0,6,0),t(192454,0,4,0),t(193011,1,4,0),t(194866,3,4,0),
   t(196350,5,4,0),
 // </pandora-boss-remix-v3-easy-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
-const pandoraBossRemixNormalNotes=((t,h,f,s)=>[
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
+const pandoraBossRemixNormalNotes=mhLazyNotes((t,h,f,s)=>[
 // <pandora-boss-remix-v3-normal-notes>
   t(2308,5,3,0),t(2864,8,4,0),t(3792,7,4,0),t(5276,7,3,0),
   t(5832,9,3,0),t(6760,5,4,0),f(7502,7,4),t(8244,8,4,0),
@@ -12158,8 +12213,8 @@ const pandoraBossRemixNormalNotes=((t,h,f,s)=>[
   t(190785,0,6,0),t(191156,3,3,0),t(192454,5,4,0),t(193011,8,4,0),
   t(194866,8,4,0),t(195979,8,4,0),
 // </pandora-boss-remix-v3-normal-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
-const pandoraBossRemixHardNotes=((t,h,f,s)=>[
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
+const pandoraBossRemixHardNotes=mhLazyNotes((t,h,f,s)=>[
 // <pandora-boss-remix-v3-hard-notes>
   t(2308,1,3,0),t(2864,5,4,0),t(3792,7,4,0),t(4719,1,4,0),
   t(5276,5,3,0),t(5832,9,3,0),t(6760,1,4,0),t(7317,3,4,0),
@@ -12258,8 +12313,8 @@ const pandoraBossRemixHardNotes=((t,h,f,s)=>[
   t(190785,0,5,0),t(191156,3,3,0),t(192454,0,4,0),t(193011,3,4,0),
   t(193567,0,4,0),t(194866,0,4,0),t(196350,0,4,0),
 // </pandora-boss-remix-v3-hard-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
-const pandoraBossRemixExpertNotes=((t,h,f,s)=>[
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
+const pandoraBossRemixExpertNotes=mhLazyNotes((t,h,f,s)=>[
 // <pandora-boss-remix-v3-expert-notes>
   t(2308,5,3,0),t(2864,8,4,0),t(3792,7,4,0),t(4719,5,4,0),
   t(4998,6,5,0),t(5276,9,3,0),t(5832,7,3,0),t(6760,3,4,0),
@@ -12379,8 +12434,8 @@ const pandoraBossRemixExpertNotes=((t,h,f,s)=>[
   t(193011,8,4,0),t(193567,3,4,0),t(194866,1,4,0),t(195979,0,4,0),
   t(196350,3,4,0),
 // </pandora-boss-remix-v3-expert-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
-const pandoraBossRemixMasterNotes=((t,h,f,s)=>[
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
+const pandoraBossRemixMasterNotes=mhLazyNotes((t,h,f,s)=>[
 // <pandora-boss-remix-v3-master-notes>
   t(2308,6,2,0),t(2772,8,2,0),t(2864,5,3,0),t(3792,7,3,0),
   t(4719,3,2,0),t(4719,7,2,0),t(4998,2,2,0),t(4998,8,2,0),
@@ -12519,7 +12574,7 @@ const pandoraBossRemixMasterNotes=((t,h,f,s)=>[
   f(193567,3,3,1),t(194866,1,3,0),t(195979,3,3,0),t(196257,6,2,0),
   t(196350,3,3,0),
 // </pandora-boss-remix-v3-master-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
 const eikiBossRemixCharts=Object.freeze({
   EASY:mhChart(1,eikiBossRemixEasyNotes,EIKI_BOSS_REMIX_DURATION_MS,6),
   NORMAL:mhChart(3,eikiBossRemixNormalNotes,EIKI_BOSS_REMIX_DURATION_MS,6),
@@ -12541,7 +12596,7 @@ const pandoraBossRemixCharts=Object.freeze({
 // 音源そのものは切っていない(バトルのBGMと同じファイルのため)。
 // 譜面の作り直しは tools/mode/authoring/rhythm-song-registry.json の playEndMs が持っている。
 const DULLAHAN_DURATION_MS=128603;
-const dullahanEasyNotes=((t,h,f,s)=>[
+const dullahanEasyNotes=mhLazyNotes((t,h,f,s)=>[
 // <dullahan-v3-easy-notes>
   t(2203,4,6,0),t(3403,6,6,0),t(3803,6,6,0),t(5003,6,6,0),
   t(6203,6,6,0),t(6603,6,6,0),t(7003,0,12,0),t(7603,6,6,0),
@@ -12597,8 +12652,8 @@ const dullahanEasyNotes=((t,h,f,s)=>[
   t(125403,4,6,0),t(125803,6,6,0),t(126203,6,6,0),t(126603,6,6,0),
   t(127003,6,6,0),t(127203,6,6,0),
 // </dullahan-v3-easy-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
-const dullahanNormalNotes=((t,h,f,s)=>[
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
+const dullahanNormalNotes=mhLazyNotes((t,h,f,s)=>[
 // <dullahan-v3-normal-notes>
   t(2203,0,6,0),t(2603,2,6,0),t(3403,4,6,0),t(3803,2,6,0),
   t(5003,4,6,0),t(6203,2,6,0),t(6603,4,6,0),t(7003,0,12,0),
@@ -12663,8 +12718,8 @@ const dullahanNormalNotes=((t,h,f,s)=>[
   t(125803,0,6,0),t(126203,2,6,0),t(126603,0,6,0),t(127003,4,6,0),
   t(127203,2,6,0),
 // </dullahan-v3-normal-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
-const dullahanHardNotes=((t,h,f,s)=>[
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
+const dullahanHardNotes=mhLazyNotes((t,h,f,s)=>[
 // <dullahan-v3-hard-notes>
   t(2203,2,5,0),t(2603,6,5,0),t(3003,2,5,0),t(3403,6,5,0),
   t(3803,2,5,0),t(4203,7,4,0),t(5003,2,5,0),t(5803,6,5,0),
@@ -12751,8 +12806,8 @@ const dullahanHardNotes=((t,h,f,s)=>[
   t(126203,0,5,0),t(126403,0,5,0),t(126603,0,5,0),t(126803,0,5,0),
   t(127003,0,5,0),t(127203,0,5,0),
 // </dullahan-v3-hard-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
-const dullahanExpertNotes=((t,h,f,s)=>[
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
+const dullahanExpertNotes=mhLazyNotes((t,h,f,s)=>[
 // <dullahan-v3-expert-notes>
   t(1803,0,2,0),t(1803,4,2,0),t(2203,3,2,0),t(2203,7,2,0),
   t(2603,6,2,0),t(2603,10,2,0),t(3003,6,5,0),t(3403,4,5,0),
@@ -12857,8 +12912,8 @@ const dullahanExpertNotes=((t,h,f,s)=>[
   t(126203,0,5,0),t(126403,2,5,0),t(126603,0,5,0),t(126803,2,5,0),
   t(127003,4,5,0),t(127103,7,3,0),t(127203,7,5,0),
 // </dullahan-v3-expert-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
-const dullahanMasterNotes=((t,h,f,s)=>[
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
+const dullahanMasterNotes=mhLazyNotes((t,h,f,s)=>[
 // <dullahan-v3-master-notes>
   t(1803,1,2,0),t(1803,5,2,0),t(2203,5,2,0),t(2203,9,2,0),
   t(2603,1,2,0),t(2603,5,2,0),t(3003,5,2,0),t(3003,9,2,0),
@@ -12981,12 +13036,12 @@ const dullahanMasterNotes=((t,h,f,s)=>[
   t(126203,3,4,0),t(126403,0,4,0),t(126603,3,4,0),t(126803,1,4,0),
   t(126903,4,4,0),t(127003,5,4,0),t(127103,10,2,0),t(127203,7,4,0),
 // </dullahan-v3-master-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
 // トリコ（1分19秒）。譜面はV3パイプラインが入れる。
 // ユーザーからmp4で受け取った曲。映像はまっ黒だったので音源だけを取り出し、
 // 32kHz/96kbpsのmp3にしてある(0.91MB)。切り出しはしていないので全尺で遊ぶ。
 const TORIKO_DURATION_MS=79380;
-const torikoEasyNotes=((t,h,f,s)=>[
+const torikoEasyNotes=mhLazyNotes((t,h,f,s)=>[
 // <toriko-v3-easy-notes>
   t(2477,0,6,0),t(3144,3,4,0),t(5810,5,4,0),t(8477,6,6,0),
   t(8699,0,12,0),t(10033,4,6,0),t(11811,2,6,0),t(12477,4,6,0),
@@ -13008,8 +13063,8 @@ const torikoEasyNotes=((t,h,f,s)=>[
   h(71592,2,3,72259,0,[[71592,2,3],[71926,0,6],[72259,2,3]]),t(72481,0,6,0),h(73148,2,3,73926,0,[[73148,2,3],[73592,1,4],[73926,0,6]]),h(74703,6,6,76370),
   t(76481,6,6,0),t(77815,5,3,0),
 // </toriko-v3-easy-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
-const torikoNormalNotes=((t,h,f,s)=>[
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
+const torikoNormalNotes=mhLazyNotes((t,h,f,s)=>[
 // <toriko-v3-normal-notes>
   f(2477,4,6),t(3144,8,4,0),t(5810,7,4,0),t(6699,8,4,0),
   t(8477,4,6,0),t(8699,0,12,0),t(10033,6,6,0),t(11811,4,6,0),
@@ -13033,8 +13088,8 @@ const torikoNormalNotes=((t,h,f,s)=>[
   h(71592,2,2,72259,0,[[71592,2,2],[71926,0,6],[72259,2,2]]),t(72481,6,6,0),t(73148,6,6,0),h(73370,6,6,73926),
   h(74703,6,6,76370),t(76481,6,6,0),t(77815,0,2,0),
 // </toriko-v3-normal-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
-const torikoHardNotes=((t,h,f,s)=>[
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
+const torikoHardNotes=mhLazyNotes((t,h,f,s)=>[
 // <toriko-v3-hard-notes>
   f(2477,4,5),t(3144,8,4,0),t(4477,6,5,0),t(5810,5,4,0),
   t(6699,7,4,0),t(7144,4,5,0),t(8477,2,5,0),t(8699,0,8,0),
@@ -13066,8 +13121,8 @@ const torikoHardNotes=((t,h,f,s)=>[
   t(72481,9,3,0),t(72814,4,5,0),t(73148,6,5,0),h(73370,7,5,73926),
   t(74148,6,5,0),s(74703,76370,[[74703,3,2,3],[74815,3.5,3],[74926,3.5,3],[75037,3.5,3,3],[75370,2.5,4],[75815,2.5,4,3],[76259,1.5,3],[76370,1.5,2]]),t(76481,6,5,0),t(77815,0,1,0),
 // </toriko-v3-hard-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
-const torikoExpertNotes=((t,h,f,s)=>[
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
+const torikoExpertNotes=mhLazyNotes((t,h,f,s)=>[
 // <toriko-v3-expert-notes>
   f(2477,4,5),s(3144,4255,[[3144,0,3],[3477,2.5,3],[3810,4.5,3,2],[4144,5,3],[4255,5,3]]),t(3588,0,5,0),s(4477,5588,[[4477,1.5,2],[4588,1.5,3,1],[4699,2,3],[4810,2.5,4,2],[4921,3,4],[5033,2,4],[5144,1,4],[5255,1,4],[5366,1,3],[5477,1,3],[5588,1,2]]),
   s(4477,5588,[[4477,5,2,3],[5588,4,2]]),t(5810,1,4,0),h(6699,7,4,7255,1),t(8033,5,4,0),
@@ -13104,8 +13159,8 @@ const torikoExpertNotes=((t,h,f,s)=>[
   h(72481,2,5,73259),t(73370,2,5,0),t(73815,6,5,0),t(74148,6,5,0),
   s(74703,76370,[[74703,4,2,3],[74815,4.5,3],[74926,4.5,3,1],[75037,4,3,2],[75370,3,4],[75815,3,4,3],[76259,2,3],[76370,2,2]]),t(76481,7,5,0),t(77370,7,4,0),t(77815,6,1,0),
 // </toriko-v3-expert-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
-const torikoMasterNotes=((t,h,f,s)=>[
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
+const torikoMasterNotes=mhLazyNotes((t,h,f,s)=>[
 // <toriko-v3-master-notes>
   f(2477,5,4),s(3144,4255,[[3144,0,2],[3477,2.5,2],[3810,4.5,2,2],[4144,5,2],[4255,5,2]]),t(3588,1,4,0),s(4477,5588,[[4477,1.5,2],[4588,1.5,2,1],[4699,2,2],[4810,2.5,3,2],[4921,3,3],[5033,2,3],[5144,1,3],[5255,1,3],[5366,1,2],[5477,1,2],[5588,1,2]]),
   s(4477,5588,[[4477,4,2,3],[5588,5,2]]),t(5810,1,3,0),h(6699,7,3,7255,1),t(8033,3,3,0),
@@ -13147,12 +13202,12 @@ const torikoMasterNotes=((t,h,f,s)=>[
   t(73815,7,4,0),t(73815,2,3,0),t(74148,7,4,0),s(74148,75148,[[74148,2,2,3],[75148,0,2]]),
   s(74481,76259,[[74481,4,2],[74592,4,2],[74703,4,2,3],[74815,4.5,2],[74926,4.5,2,1],[75037,4,3,2],[75370,3,3],[75815,3,2,3],[76259,2,2]]),t(76481,5,4,0),t(77370,7,3,0),t(77815,10,1,0),
 // </toriko-v3-master-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
 
 // 4U ～ひたすら～（2分00秒）。譜面はV3パイプラインが入れる。
 // こちらもmp4から音源だけを取り出したもの(1.38MB)。全尺で遊ぶ。
 const FOUR_U_DURATION_MS=120490;
-const fourUEasyNotes=((t,h,f,s)=>[
+const fourUEasyNotes=mhLazyNotes((t,h,f,s)=>[
 // <4u-hitasura-v3-easy-notes>
   t(2064,5,4,0),t(3926,7,3,0),t(6822,8,4,0),h(8271,8,3,9098,0,[[8271,8,3],[8685,7,4],[9098,6,6]]),
   t(11167,5,4,0),t(12202,7,4,0),t(13030,8,4,0),h(15099,7,4,16754),
@@ -13189,8 +13244,8 @@ const fourUEasyNotes=((t,h,f,s)=>[
   t(109034,0,6,0),t(109862,0,6,0),t(111103,4,6,0),t(111517,2,6,0),
   h(111931,1,4,112655),t(112758,0,3,0),h(114000,1,4,115655),t(117310,3,4,0),
 // </4u-hitasura-v3-easy-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
-const fourUNormalNotes=((t,h,f,s)=>[
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
+const fourUNormalNotes=mhLazyNotes((t,h,f,s)=>[
 // <4u-hitasura-v3-normal-notes>
   t(2064,1,3,0),t(3926,4,2,0),t(5167,6,2,0),t(6822,7,3,0),
   h(8271,6,2,9098,0,[[8271,6,2],[8685,5,4],[9098,4,6]]),t(11167,3,3,0),t(13030,5,3,0),t(13236,7,3,0),
@@ -13233,8 +13288,8 @@ const fourUNormalNotes=((t,h,f,s)=>[
   t(111103,2,6,0),t(111517,0,6,0),h(111931,0,3,112655),t(112758,4,2,0),
   t(113172,3,4,0),h(114000,3,4,115655),t(116276,1,4,0),t(117310,0,4,0),
 // </4u-hitasura-v3-normal-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
-const fourUHardNotes=((t,h,f,s)=>[
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
+const fourUHardNotes=mhLazyNotes((t,h,f,s)=>[
 // <4u-hitasura-v3-hard-notes>
   t(2064,1,3,0),t(5167,4,1,0),t(6822,5,3,0),t(7236,1,3,0),
   h(8271,2,1,9098,0,[[8271,2,1],[8685,1,3],[9098,0,5]]),t(10133,2,1,0),t(11167,0,3,0),f(12202,1,3),
@@ -13291,8 +13346,8 @@ const fourUHardNotes=((t,h,f,s)=>[
   h(111931,7,3,112655),t(112758,6,1,0),t(112862,2,5,0),t(113172,3,4,0),
   s(114000,115655,[[114000,3,4],[114207,3,4],[114413,4.5,3],[114517,4.5,3,1],[115034,4,3,2],[115655,2.5,2]]),t(116276,3,4,0),t(117310,1,4,0),t(118138,5,4,0),
 // </4u-hitasura-v3-hard-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
-const fourUExpertNotes=((t,h,f,s)=>[
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
+const fourUExpertNotes=mhLazyNotes((t,h,f,s)=>[
 // <4u-hitasura-v3-expert-notes>
   t(2064,7,3,0),t(4650,5,3,0),s(5167,6305,[[5167,4,4],[5271,4,4],[5374,2,3],[5477,3.5,3],[5581,3.5,3,3],[5684,4,2,3],[5788,3.5,2],[5891,3.5,3,1],[5995,3,3],[6098,2,3],[6202,2,4],[6305,4.5,4]]),t(6822,9,3,0),
   t(7236,5,3,0),h(8271,2,5,9926),s(8271,10340,[[8271,4,2,3],[10340,5,2]]),t(10133,6,1,0),
@@ -13360,8 +13415,8 @@ const fourUExpertNotes=((t,h,f,s)=>[
   t(113172,8,4,0),s(114000,115655,[[114000,1.5,3],[114310,3.5,3,2],[114620,4,3],[114931,2,3,3],[115241,3,3,1],[115551,1.5,3,2],[115655,1,3]]),t(114413,2,4,0),f(114827,10,2),
   t(116276,0,4,0),t(117310,0,4,0),t(118138,5,4,0),
 // </4u-hitasura-v3-expert-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
-const fourUMasterNotes=((t,h,f,s)=>[
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
+const fourUMasterNotes=mhLazyNotes((t,h,f,s)=>[
 // <4u-hitasura-v3-master-notes>
   t(2064,4,2,0),t(4650,2,2,0),s(5167,6305,[[5167,2.5,2,1],[5477,3.5,2,2],[5788,4.5,2],[6098,1.5,2],[6305,0,2]]),t(5581,0,1,0),
   t(6822,8,2,0),t(7236,4,2,0),h(8271,3,4,9926),t(9098,0,2,0),
@@ -13439,13 +13494,13 @@ const fourUMasterNotes=((t,h,f,s)=>[
   f(114827,1,3),t(116276,0,3,0),t(117103,3,3,0),t(117310,7,3,0),
   t(118138,3,3,0),
 // </4u-hitasura-v3-master-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
 
 // 禁断のレジスタンス（2分43秒）。譜面はV3パイプラインが入れる。
 // ユーザーからmp4で受け取った曲。映像を落として音源だけを取り出し、
 // ほかのBGMと同じ 32kHz/96kbps のmp3にしてある(1.87MB)。切り出しはしていないので全尺で遊ぶ。
 const KINDAN_NO_RESISTANCE_DURATION_MS=163440;
-const kindanNoResistanceEasyNotes=((t,h,f,s)=>[
+const kindanNoResistanceEasyNotes=mhLazyNotes((t,h,f,s)=>[
 // <kindan-no-resistance-v3-easy-notes>
   t(2743,5,4,0),t(3076,0,12,0),t(3743,6,6,0),t(4410,6,6,0),
   t(5743,0,6,0),t(6076,3,4,0),t(6743,4,6,0),t(7410,6,6,0),
@@ -13521,8 +13576,8 @@ const kindanNoResistanceEasyNotes=((t,h,f,s)=>[
   h(156412,8,3,157329,0,[[156412,8,3],[156746,7,4],[156996,7,4],[157329,6,6]]),t(157746,6,6,0),t(158579,6,6,0),t(159579,6,6,0),
   t(160412,6,6,0),t(161079,0,12,0),
 // </kindan-no-resistance-v3-easy-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
-const kindanNoResistanceNormalNotes=((t,h,f,s)=>[
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
+const kindanNoResistanceNormalNotes=mhLazyNotes((t,h,f,s)=>[
 // <kindan-no-resistance-v3-normal-notes>
   t(2743,1,4,0),t(3076,0,12,0),t(3743,4,6,0),t(4076,2,6,0),
   t(4410,0,6,0),t(5743,4,6,0),t(6076,7,4,0),t(6743,4,6,0),
@@ -13609,8 +13664,8 @@ const kindanNoResistanceNormalNotes=((t,h,f,s)=>[
   t(155746,4,6,0),h(156412,2,2,157329,0,[[156412,2,2],[156746,2,3],[156996,1,4],[157329,0,6]]),t(157746,0,6,0),f(158579,0,6),
   t(159079,2,6,0),t(159579,0,6,0),t(160412,0,6,0),t(161079,0,12,0),
 // </kindan-no-resistance-v3-normal-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
-const kindanNoResistanceHardNotes=((t,h,f,s)=>[
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
+const kindanNoResistanceHardNotes=mhLazyNotes((t,h,f,s)=>[
 // <kindan-no-resistance-v3-hard-notes>
   t(2076,6,5,0),t(3076,1,8,0),t(3743,4,5,0),t(4076,6,5,0),
   t(4410,7,5,0),t(5743,2,5,0),t(5910,5,3,0),t(6076,7,4,0),
@@ -13730,8 +13785,8 @@ const kindanNoResistanceHardNotes=((t,h,f,s)=>[
   t(159079,0,5,0),t(159579,0,5,0),f(159912,0,5),t(160412,4,5,0),
   t(161079,7,5,0),t(161662,5,4,0),
 // </kindan-no-resistance-v3-hard-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
-const kindanNoResistanceExpertNotes=((t,h,f,s)=>[
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
+const kindanNoResistanceExpertNotes=mhLazyNotes((t,h,f,s)=>[
 // <kindan-no-resistance-v3-expert-notes>
   t(2076,6,5,0),h(2743,7,4,3076),t(3743,1,8,0),t(4076,6,5,0),
   t(4410,4,5,0),t(5743,1,2,0),t(5743,5,2,0),t(5910,3,2,0),
@@ -13876,8 +13931,8 @@ const kindanNoResistanceExpertNotes=((t,h,f,s)=>[
   t(158579,7,5,0),t(159079,6,5,0),t(159579,4,5,0),f(159912,6,5),
   t(160246,7,5,0),t(160412,2,5,0),t(161079,7,5,0),t(161662,3,4,0),
 // </kindan-no-resistance-v3-expert-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
-const kindanNoResistanceMasterNotes=((t,h,f,s)=>[
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
+const kindanNoResistanceMasterNotes=mhLazyNotes((t,h,f,s)=>[
 // <kindan-no-resistance-v3-master-notes>
   t(2076,3,4,0),h(2743,5,3,3076),t(3243,7,3,0),t(3743,6,6,0),
   t(4076,7,4,0),t(4410,5,4,0),t(5743,3,4,0),t(5826,8,2,0),
@@ -14043,7 +14098,7 @@ const kindanNoResistanceMasterNotes=((t,h,f,s)=>[
   f(159912,1,4,1),t(160246,0,4,0),t(160412,1,4,0),t(160579,3,4,0),
   t(161079,1,4,0),t(161662,0,3,0),
 // </kindan-no-resistance-v3-master-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
 
 // crossing field（1分29秒）。譜面はV3パイプラインが入れる。
 // ユーザーからmp4で受け取った曲。映像を落として音源だけを取り出し、
@@ -14051,7 +14106,7 @@ const kindanNoResistanceMasterNotes=((t,h,f,s)=>[
 // 自動判定は 134.23BPM/3拍子だったが、格子への乗りが76%と低い。178.97BPM/4拍子(=4/3倍)を
 // 指定すると±43msで100%に乗るので、そちらを正とした。
 const CROSSING_FIELD_DURATION_MS=89208;
-const crossingFieldEasyNotes=((t,h,f,s)=>[
+const crossingFieldEasyNotes=mhLazyNotes((t,h,f,s)=>[
 // <crossing-field-v3-easy-notes>
   t(2804,0,6,0),t(3475,2,6,0),t(4145,4,6,0),t(4816,7,4,0),
   t(6157,5,4,0),t(6827,7,4,0),t(7162,5,4,0),t(8168,0,12,0),
@@ -14095,8 +14150,8 @@ const crossingFieldEasyNotes=((t,h,f,s)=>[
   t(81924,8,4,0),t(82594,8,4,0),t(82929,6,6,0),t(83265,7,4,0),
   h(83767,0,12,86449),
 // </crossing-field-v3-easy-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
-const crossingFieldNormalNotes=((t,h,f,s)=>[
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
+const crossingFieldNormalNotes=mhLazyNotes((t,h,f,s)=>[
 // <crossing-field-v3-normal-notes>
   t(2804,4,6,0),t(3475,6,6,0),t(4145,6,6,0),t(4816,7,4,0),
   t(5151,5,4,0),t(6157,3,4,0),t(6827,5,4,0),t(7162,7,4,0),
@@ -14145,8 +14200,8 @@ const crossingFieldNormalNotes=((t,h,f,s)=>[
   t(81924,3,4,0),t(82594,7,4,0),t(82929,4,6,0),t(83097,8,4,0),
   t(83265,7,4,0),t(83600,9,3,0),h(83767,0,12,86449),
 // </crossing-field-v3-normal-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
-const crossingFieldHardNotes=((t,h,f,s)=>[
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
+const crossingFieldHardNotes=mhLazyNotes((t,h,f,s)=>[
 // <crossing-field-v3-hard-notes>
   h(2134,1,3,2469),t(2804,2,5,0),t(3475,4,5,0),t(4145,6,5,0),
   t(4816,5,4,0),t(5151,3,4,0),t(5486,3,3,0),t(6157,5,4,0),
@@ -14212,8 +14267,8 @@ const crossingFieldHardNotes=((t,h,f,s)=>[
   t(83097,3,4,0),t(83265,0,4,0),t(83432,7,3,0),t(83600,5,3,0),
   h(83767,4,8,86449),
 // </crossing-field-v3-hard-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
-const crossingFieldExpertNotes=((t,h,f,s)=>[
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
+const crossingFieldExpertNotes=mhLazyNotes((t,h,f,s)=>[
 // <crossing-field-v3-expert-notes>
   h(2134,3,3,2469),t(2804,4,5,0),t(3475,6,5,0),t(3810,9,3,0),
   s(4145,5486,[[4145,4,4,3],[4648,5,3],[5067,5,3],[5235,5,2],[5319,5,2],[5486,5,2]],1),s(4145,5654,[[4145,1,2,3],[5654,0,2]]),t(6157,5,4,0),t(6324,7,4,0),
@@ -14293,8 +14348,8 @@ const crossingFieldExpertNotes=((t,h,f,s)=>[
   t(82762,1,4,0),t(82929,0,5,0),t(83097,0,4,0),t(83265,1,4,0),
   t(83432,0,3,0),t(83600,1,3,0),t(83684,7,3,0),h(83767,0,8,86449),
 // </crossing-field-v3-expert-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
-const crossingFieldMasterNotes=((t,h,f,s)=>[
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
+const crossingFieldMasterNotes=mhLazyNotes((t,h,f,s)=>[
 // <crossing-field-v3-master-notes>
   h(2134,4,2,2469),t(2804,5,4,0),f(3475,7,4),s(4145,5486,[[4145,4,3,3],[4648,5,2],[5067,5,2],[5235,5,2],[5319,5,2],[5486,5,2]],1),
   s(4145,5654,[[4145,1,2,3],[5654,0,2]]),t(6157,1,3,0),t(6324,3,3,0),t(6492,5,3,0),
@@ -14385,7 +14440,7 @@ const crossingFieldMasterNotes=((t,h,f,s)=>[
   t(83432,6,2,0),t(83516,0,4,0),t(83600,6,2,0),t(83684,2,2,0),
   h(83767,4,6,86449),
 // </crossing-field-v3-master-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
 
 // Nothing Without You（3分09秒）。譜面はV3パイプラインが入れる。
 // ユーザーからmp4で受け取った曲。映像を落として音源だけを取り出し、
@@ -14393,7 +14448,7 @@ const crossingFieldMasterNotes=((t,h,f,s)=>[
 // テンポは自動判定の 194.005BPM/4拍子。97BPM(半分)も試したが格子への乗りが67%と低く、
 // 194BPMなら±43msで100%・拍に音が乗る率も94%(偶奇ほぼ均等)なので、そちらを正とした。
 const NOTHING_WITHOUT_YOU_DURATION_MS=189504;
-const nothingWithoutYouEasyNotes=((t,h,f,s)=>[
+const nothingWithoutYouEasyNotes=mhLazyNotes((t,h,f,s)=>[
 // <nothing-without-you-v3-easy-notes>
   t(2557,4,6,0),t(4104,6,6,0),t(6578,6,6,0),t(7506,6,6,0),
   t(9671,4,6,0),t(9980,6,6,0),t(10598,4,6,0),t(11526,2,6,0),
@@ -14469,8 +14524,8 @@ const nothingWithoutYouEasyNotes=((t,h,f,s)=>[
   t(183790,6,6,0),t(184099,6,6,0),t(184718,4,6,0),t(185027,6,6,0),
   h(185955,4,6,186806,0,[[185955,4,6],[186264,5,4],[186496,5,4],[186806,4,6]]),t(187501,2,6,0),t(187811,0,12,0),
 // </nothing-without-you-v3-easy-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
-const nothingWithoutYouNormalNotes=((t,h,f,s)=>[
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
+const nothingWithoutYouNormalNotes=mhLazyNotes((t,h,f,s)=>[
 // <nothing-without-you-v3-normal-notes>
   t(2557,0,6,0),f(4104,0,6),t(5341,0,6,0),t(6578,2,6,0),
   t(7506,4,6,0),t(9671,2,6,0),t(9980,4,6,0),t(10289,6,6,0),
@@ -14558,8 +14613,8 @@ const nothingWithoutYouNormalNotes=((t,h,f,s)=>[
   t(184718,0,6,0),t(185027,4,6,0),t(185182,4,6,0),h(185955,6,6,186806,0,[[185955,6,6],[186264,8,3],[186496,8,3],[186806,6,6]]),
   t(187501,0,6,0),t(188120,2,6,0),
 // </nothing-without-you-v3-normal-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
-const nothingWithoutYouHardNotes=((t,h,f,s)=>[
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
+const nothingWithoutYouHardNotes=mhLazyNotes((t,h,f,s)=>[
 // <nothing-without-you-v3-hard-notes>
   t(2557,4,5,0),t(3176,7,5,0),f(4104,6,5),t(5341,4,5,0),
   t(5650,6,5,0),t(6578,7,5,0),t(7506,6,5,0),t(8124,6,5,0),
@@ -14680,8 +14735,8 @@ const nothingWithoutYouHardNotes=((t,h,f,s)=>[
   t(184099,6,5,0),h(184331,7,5,185259),f(185646,0,5),h(185955,2,5,186806,0,[[185955,2,5],[186264,4,2],[186496,4,2],[186806,2,5]]),
   t(186883,2,5,0),t(187501,0,5,0),t(187811,0,8,0),
 // </nothing-without-you-v3-hard-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
-const nothingWithoutYouExpertNotes=((t,h,f,s)=>[
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
+const nothingWithoutYouExpertNotes=mhLazyNotes((t,h,f,s)=>[
 // <nothing-without-you-v3-expert-notes>
   t(2248,0,5,0),t(2557,4,5,0),f(4104,2,5),t(4722,7,5,0),
   t(5341,2,5,0),t(6578,0,5,0),t(7196,2,5,0),t(7506,4,5,0),
@@ -14826,8 +14881,8 @@ const nothingWithoutYouExpertNotes=((t,h,f,s)=>[
   f(185646,2,5),h(185955,0,5,186806,0,[[185955,0,5],[186264,2,2],[186496,2,2],[186806,0,5]]),t(186264,2,5,0),t(186883,2,5,0),
   t(187501,2,5,0),t(187656,0,5,0),t(187811,0,5,0),t(188120,0,5,0),
 // </nothing-without-you-v3-expert-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
-const nothingWithoutYouMasterNotes=((t,h,f,s)=>[
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
+const nothingWithoutYouMasterNotes=mhLazyNotes((t,h,f,s)=>[
 // <nothing-without-you-v3-master-notes>
   t(2248,1,4,0),t(2557,3,4,0),t(3176,1,4,0),f(4104,0,4,1),
   t(5341,1,4,0),t(5650,5,4,0),t(6578,3,4,0),t(7196,5,4,0),
@@ -14991,14 +15046,14 @@ const nothingWithoutYouMasterNotes=((t,h,f,s)=>[
   t(186883,7,4,0),t(187501,7,4,0),t(187656,5,4,0),t(187811,8,4,0),
   t(188120,5,4,0),
 // </nothing-without-you-v3-master-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
 
 // FREEDOM DiVE↓（全尺2分25秒）。ユーザーからmp4で受け取った曲。映像を落として音源だけを取り出し、
 // ほかのBGMと同じ 32kHz/96kbps・-14 LUFS へそろえたmp3にしてある(1.66MB)。全尺で遊ぶ。
 // テンポは自動判定の166.70BPM/3拍子ではなく、222.22BPM/4拍子を人が指定した。
 // 222.22なら格子への乗りが±30ms 93%・±43ms 100%（166.70は77%/97%、111.11は40%/50%）。
 const FREEDOM_DIVE_DURATION_MS=145404;
-const freedomDiveEasyNotes=((t,h,f,s)=>[
+const freedomDiveEasyNotes=mhLazyNotes((t,h,f,s)=>[
 // <freedom-dive-v3-easy-notes>
   t(2007,7,4,0),h(3087,6,6,3897),t(5315,6,6,0),t(5585,0,12,0),
   t(5855,6,6,0),t(6665,4,6,0),t(6935,6,6,0),t(7340,6,6,0),
@@ -15095,9 +15150,9 @@ const freedomDiveEasyNotes=((t,h,f,s)=>[
   t(139641,5,4,0),t(140113,7,4,0),t(140653,5,4,0),t(140788,0,4,0),
   t(141598,1,4,0),t(142678,0,4,0),t(142948,0,4,0),
 // </freedom-dive-v3-easy-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
 
-const freedomDiveNormalNotes=((t,h,f,s)=>[
+const freedomDiveNormalNotes=mhLazyNotes((t,h,f,s)=>[
 // <freedom-dive-v3-normal-notes>
   t(2007,1,4,0),t(2885,0,6,0),h(3087,0,6,3897,1),t(5180,2,6,0),
   t(5315,0,6,0),t(5585,0,12,0),t(5855,6,6,0),f(6125,6,6),
@@ -15219,9 +15274,9 @@ const freedomDiveNormalNotes=((t,h,f,s)=>[
   t(140653,1,4,0),t(140788,0,4,0),t(141598,0,4,0),t(141801,0,4,0),
   t(142543,1,4,0),t(142678,5,4,0),
 // </freedom-dive-v3-normal-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
 
-const freedomDiveHardNotes=((t,h,f,s)=>[
+const freedomDiveHardNotes=mhLazyNotes((t,h,f,s)=>[
 // <freedom-dive-v3-hard-notes>
   t(2007,3,4,0),t(2075,6,5,0),t(2615,2,5,0),t(2885,4,5,0),
   s(3087,3897,[[3087,2,4],[3155,2,4],[3357,2,3],[3560,2,3],[3897,2,2]],1),t(4505,0,5,0),t(5180,2,5,0),t(5315,0,5,0),
@@ -15363,9 +15418,9 @@ const freedomDiveHardNotes=((t,h,f,s)=>[
   t(140788,1,4,0),t(141193,0,4,0),t(141598,3,4,0),t(141666,6,4,0),
   t(141801,3,4,0),t(142543,5,4,0),t(142678,7,4,0),t(142948,8,4,0),
 // </freedom-dive-v3-hard-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
 
-const freedomDiveExpertNotes=((t,h,f,s)=>[
+const freedomDiveExpertNotes=mhLazyNotes((t,h,f,s)=>[
 // <freedom-dive-v3-expert-notes>
   t(1805,3,5,0),t(1872,8,4,0),t(2007,1,4,0),t(2075,7,5,0),
   t(2345,7,3,0),t(2547,8,4,0),t(2615,1,5,0),t(2682,8,4,0),
@@ -15551,9 +15606,9 @@ const freedomDiveExpertNotes=((t,h,f,s)=>[
   t(142071,7,4,0),t(142206,5,4,0),t(142543,5,4,0),t(142678,1,4,0),
   t(142746,4,4,0),t(142948,0,4,0),t(143016,5,4,0),t(143488,7,3,0),
 // </freedom-dive-v3-expert-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
 
-const freedomDiveMasterNotes=((t,h,f,s)=>[
+const freedomDiveMasterNotes=mhLazyNotes((t,h,f,s)=>[
 // <freedom-dive-v3-master-notes>
   t(1805,3,4,0),t(1872,6,3,0),s(2007,2412,[[2007,2,3],[2075,2,3],[2210,2,2],[2412,2,2]]),s(2007,2412,[[2007,4,2,3],[2412,5,2]]),
   t(2547,5,3,0),t(2615,2,4,0),t(2682,7,3,0),t(2817,5,3,0),
@@ -15757,14 +15812,14 @@ const freedomDiveMasterNotes=((t,h,f,s)=>[
   t(142543,3,3,0),t(142678,3,3,0),t(142746,5,3,0),t(142948,5,3,0),
   t(143016,1,3,0),t(143286,4,2,0),t(143488,4,2,0),t(143826,10,2,0),
 // </freedom-dive-v3-master-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
 
 // 呪われた騎士の時計仕掛け（全尺4分52秒）。譜面はV3パイプラインが入れる。
 // こちらも既存の bgm-dullahan-clockwork.mp3 を使い回す。
 // 音源は4分52秒あるが、モンビーでは曲の区切り(2分1.7秒)までを譜面にして、そこで終わる。
 // 音源そのものは切っていない(バトルのBGMと同じファイルのため)。
 const DULLAHAN_CLOCKWORK_DURATION_MS=121675;
-const dullahanClockworkEasyNotes=((t,h,f,s)=>[
+const dullahanClockworkEasyNotes=mhLazyNotes((t,h,f,s)=>[
 // <dullahan-clockwork-v3-easy-notes>
   t(2073,6,6,0),t(3258,6,6,0),t(4442,6,6,0),t(4837,0,12,0),
   t(5231,6,6,0),t(6021,4,6,0),t(6416,7,4,0),t(6810,4,6,0),
@@ -15807,8 +15862,8 @@ const dullahanClockworkEasyNotes=((t,h,f,s)=>[
   t(116151,4,6,0),t(116546,6,6,0),t(116940,8,4,0),t(118125,6,6,0),
   t(118519,7,4,0),t(118914,6,6,0),t(119704,4,6,0),t(120098,7,4,0),
 // </dullahan-clockwork-v3-easy-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
-const dullahanClockworkNormalNotes=((t,h,f,s)=>[
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
+const dullahanClockworkNormalNotes=mhLazyNotes((t,h,f,s)=>[
 // <dullahan-clockwork-v3-normal-notes>
   t(2073,0,6,0),t(2863,2,6,0),t(3258,4,6,0),t(4442,2,6,0),
   t(4837,0,12,0),f(5231,6,6),t(5626,4,6,0),t(6021,0,6,0),
@@ -15857,8 +15912,8 @@ const dullahanClockworkNormalNotes=((t,h,f,s)=>[
   t(116546,0,6,0),t(116940,1,4,0),t(117730,1,4,0),t(118125,0,6,0),
   t(118519,1,4,0),t(118914,0,6,0),t(119704,0,6,0),t(120098,1,4,0),
 // </dullahan-clockwork-v3-normal-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
-const dullahanClockworkHardNotes=((t,h,f,s)=>[
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
+const dullahanClockworkHardNotes=mhLazyNotes((t,h,f,s)=>[
 // <dullahan-clockwork-v3-hard-notes>
   t(1876,0,5,0),t(2073,2,5,0),t(2863,4,5,0),t(3258,6,5,0),
   f(3652,7,5),t(4442,6,5,0),t(4837,4,8,0),t(5231,6,4,0),
@@ -15925,8 +15980,8 @@ const dullahanClockworkHardNotes=((t,h,f,s)=>[
   t(118717,0,5,0),t(118914,2,5,0),t(119704,2,5,0),t(120098,3,4,0),
   t(120197,4,5,0),
 // </dullahan-clockwork-v3-hard-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
-const dullahanClockworkExpertNotes=((t,h,f,s)=>[
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
+const dullahanClockworkExpertNotes=mhLazyNotes((t,h,f,s)=>[
 // <dullahan-clockwork-v3-expert-notes>
   t(1876,0,5,0),t(2073,2,5,0),t(2863,4,5,0),t(3258,6,5,0),
   f(3652,4,5),t(4244,6,5,0),t(4442,7,5,0),t(4837,4,8,0),
@@ -16007,8 +16062,8 @@ const dullahanClockworkExpertNotes=((t,h,f,s)=>[
   t(118914,6,5,0),t(119704,7,5,0),t(120098,8,4,0),t(120197,4,5,0),
   t(120296,9,3,0),
 // </dullahan-clockwork-v3-expert-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
-const dullahanClockworkMasterNotes=((t,h,f,s)=>[
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
+const dullahanClockworkMasterNotes=mhLazyNotes((t,h,f,s)=>[
 // <dullahan-clockwork-v3-master-notes>
   t(1876,1,4,0),t(2073,3,4,0),t(2863,5,4,0),t(3060,7,4,0),
   t(3258,5,4,0),f(3652,7,4,2),t(4244,8,4,0),t(4442,7,4,0),
@@ -16099,7 +16154,7 @@ const dullahanClockworkMasterNotes=((t,h,f,s)=>[
   t(118519,5,3,0),t(118717,5,4,0),t(118914,3,4,0),t(119704,1,4,0),
   t(119901,3,3,0),t(120098,5,3,0),t(120197,3,4,0),t(120296,6,2,0),
 // </dullahan-clockwork-v3-master-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
 const dullahanCharts=Object.freeze({
   EASY:mhChart(1,dullahanEasyNotes,DULLAHAN_DURATION_MS,6),
   NORMAL:mhChart(3,dullahanNormalNotes,DULLAHAN_DURATION_MS,6),
@@ -16161,7 +16216,7 @@ const nothingWithoutYouCharts=Object.freeze({
 // テンポは自動判定の 170.466BPM/4拍子。半分(85.2)と3/4(113.6)も試したが
 // 格子への乗りが ±43ms で 54% / 65% と低く、170.466 なら 98% 乗るのでこちらを正とした。
 const THE_CITY_BENEATH_THE_COMETS_DURATION_MS=160020;
-const theCityBeneathTheCometsEasyNotes=((t,h,f,s)=>[
+const theCityBeneathTheCometsEasyNotes=mhLazyNotes((t,h,f,s)=>[
 // <the-city-beneath-the-comets-v3-easy-notes>
   t(2790,7,4,0),t(3318,8,4,0),t(4374,8,4,0),t(6134,7,4,0),
   t(6310,8,4,0),t(7190,6,6,0),t(7718,6,6,0),t(8774,5,4,0),
@@ -16246,9 +16301,9 @@ const theCityBeneathTheCometsEasyNotes=((t,h,f,s)=>[
   t(154515,6,6,0),t(155219,8,4,0),t(156803,8,4,0),t(156979,6,6,0),
   t(157331,0,12,0),
 // </the-city-beneath-the-comets-v3-easy-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
 
-const theCityBeneathTheCometsNormalNotes=((t,h,f,s)=>[
+const theCityBeneathTheCometsNormalNotes=mhLazyNotes((t,h,f,s)=>[
 // <the-city-beneath-the-comets-v3-normal-notes>
   t(2790,3,4,0),t(3318,7,4,0),t(4374,9,3,0),t(6134,5,4,0),
   t(6310,7,4,0),f(6486,6,6),t(7190,6,6,0),t(7718,4,6,0),
@@ -16345,9 +16400,9 @@ const theCityBeneathTheCometsNormalNotes=((t,h,f,s)=>[
   t(153811,0,6,0),t(153987,0,4,0),f(154163,0,6),t(154515,4,6,0),
   t(155219,7,4,0),t(156803,7,4,0),t(156979,4,6,0),t(157155,0,4,0),
 // </the-city-beneath-the-comets-v3-normal-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
 
-const theCityBeneathTheCometsHardNotes=((t,h,f,s)=>[
+const theCityBeneathTheCometsHardNotes=mhLazyNotes((t,h,f,s)=>[
 // <the-city-beneath-the-comets-v3-hard-notes>
   t(2087,1,4,0),t(2790,3,4,0),t(3230,3,8,0),t(3318,0,4,0),
   t(4374,7,3,0),h(4726,9,3,5870),t(6046,0,5,0),t(6134,5,4,0),
@@ -16481,9 +16536,9 @@ const theCityBeneathTheCometsHardNotes=((t,h,f,s)=>[
   t(156803,0,4,0),t(156979,2,5,0),t(157155,1,4,0),f(157331,4,5),
   t(158563,7,4,0),t(158739,8,4,0),
 // </the-city-beneath-the-comets-v3-hard-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
 
-const theCityBeneathTheCometsExpertNotes=((t,h,f,s)=>[
+const theCityBeneathTheCometsExpertNotes=mhLazyNotes((t,h,f,s)=>[
 // <the-city-beneath-the-comets-v3-expert-notes>
   h(1999,9,2,3142),t(3230,0,8,0),t(3318,8,4,0),t(4374,7,3,0),
   h(4726,9,3,5870),t(6046,0,5,0),t(6134,5,4,0),t(6310,8,4,0),
@@ -16643,9 +16698,9 @@ const theCityBeneathTheCometsExpertNotes=((t,h,f,s)=>[
   t(155219,2,4,0),t(155571,3,3,0),t(156803,7,4,0),t(156979,2,5,0),
   t(157155,7,4,0),f(157331,2,5),t(158563,0,4,0),t(158739,1,4,0),
 // </the-city-beneath-the-comets-v3-expert-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
 
-const theCityBeneathTheCometsMasterNotes=((t,h,f,s)=>[
+const theCityBeneathTheCometsMasterNotes=mhLazyNotes((t,h,f,s)=>[
 // <the-city-beneath-the-comets-v3-master-notes>
   h(1999,9,2,3142),t(3230,0,6,0),t(3318,7,3,0),t(4374,4,2,0),
   t(4462,8,2,0),h(4726,6,2,5870),t(6046,3,4,0),t(6134,6,3,0),
@@ -16830,7 +16885,7 @@ const theCityBeneathTheCometsMasterNotes=((t,h,f,s)=>[
   t(156803,5,3,0),t(156979,1,4,0),t(157155,3,3,0),f(157331,0,4,1),
   t(158563,1,3,0),t(158651,5,3,0),
 // </the-city-beneath-the-comets-v3-master-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
 
 
 // もう一つの世界へ（全尺3分47秒）。ユーザーの知り合い「ドラ」さんが自作している
@@ -16840,7 +16895,7 @@ const theCityBeneathTheCometsMasterNotes=((t,h,f,s)=>[
 // テンポは自動判定の 187.5BPM/4拍子。半分(93.75)と2/3(125)も試したが
 // 格子への乗りが ±43ms で 60% / 73% と低く、187.5 なら 100% 乗るのでこちらを正とした。
 const MOU_HITOTSU_NO_SEKAI_E_DURATION_MS=226980;
-const mouHitotsuNoSekaiEEasyNotes=((t,h,f,s)=>[
+const mouHitotsuNoSekaiEEasyNotes=mhLazyNotes((t,h,f,s)=>[
 // <mou-hitotsu-no-sekai-e-v3-easy-notes>
   t(2544,1,4,0),h(3584,3,4,3904),t(5184,1,4,0),h(5504,3,4,6304),
   t(6784,5,4,0),t(7424,7,4,0),t(7744,8,4,0),t(8864,4,6,0),
@@ -16928,9 +16983,9 @@ const mouHitotsuNoSekaiEEasyNotes=((t,h,f,s)=>[
   t(219104,0,6,0),t(219424,6,6,0),t(219584,8,4,0),t(221504,0,12,0),
   t(221664,5,4,0),h(221824,0,12,224064),
 // </mou-hitotsu-no-sekai-e-v3-easy-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
 
-const mouHitotsuNoSekaiENormalNotes=((t,h,f,s)=>[
+const mouHitotsuNoSekaiENormalNotes=mhLazyNotes((t,h,f,s)=>[
 // <mou-hitotsu-no-sekai-e-v3-normal-notes>
   f(2544,5,3),h(3584,7,3,3904),t(5184,5,3,0),h(5504,9,3,6304,1),
   t(6784,7,4,0),t(7264,5,4,0),t(7424,7,4,0),f(7744,5,3),
@@ -17029,9 +17084,9 @@ const mouHitotsuNoSekaiENormalNotes=((t,h,f,s)=>[
   t(219104,4,6,0),t(219424,6,6,0),t(219584,5,4,0),t(219744,8,4,0),
   t(221504,0,12,0),t(221664,5,4,0),h(221824,0,12,224064),
 // </mou-hitotsu-no-sekai-e-v3-normal-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
 
-const mouHitotsuNoSekaiEHardNotes=((t,h,f,s)=>[
+const mouHitotsuNoSekaiEHardNotes=mhLazyNotes((t,h,f,s)=>[
 // <mou-hitotsu-no-sekai-e-v3-hard-notes>
   f(2544,3,3),h(3584,5,3,3904),t(5184,3,3,0),s(5504,6304,[[5504,4,4],[5584,4,4],[5744,3,4],[5984,2.5,4,2],[6144,2,4],[6304,2,4]],1),
   t(6784,8,4,0),t(7424,7,4,0),f(7744,5,3),t(8864,2,5,0),
@@ -17171,9 +17226,9 @@ const mouHitotsuNoSekaiEHardNotes=((t,h,f,s)=>[
   t(218304,1,4,0),t(218944,3,4,0),t(219104,0,5,0),t(219424,6,5,0),
   t(219584,8,4,0),t(221504,3,8,0),t(221664,7,4,0),h(221824,4,8,224064),
 // </mou-hitotsu-no-sekai-e-v3-hard-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
 
-const mouHitotsuNoSekaiEExpertNotes=((t,h,f,s)=>[
+const mouHitotsuNoSekaiEExpertNotes=mhLazyNotes((t,h,f,s)=>[
 // <mou-hitotsu-no-sekai-e-v3-expert-notes>
   f(2544,5,3),h(3584,7,3,3904),h(5184,5,3,5984),t(5504,9,3,0),
   t(6064,5,4,0),t(6704,5,4,0),t(6784,0,4,0),t(7424,1,4,0),
@@ -17340,9 +17395,9 @@ const mouHitotsuNoSekaiEExpertNotes=((t,h,f,s)=>[
   t(219104,4,5,0),h(219424,7,5,220704,1),h(219584,0,2,221504),t(221504,3,8,0),
   t(221664,7,4,0),h(221824,4,8,224064),
 // </mou-hitotsu-no-sekai-e-v3-expert-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
 
-const mouHitotsuNoSekaiEMasterNotes=((t,h,f,s)=>[
+const mouHitotsuNoSekaiEMasterNotes=mhLazyNotes((t,h,f,s)=>[
 // <mou-hitotsu-no-sekai-e-v3-master-notes>
   f(2544,6,2),h(3584,8,2,3904),h(5184,6,2,5984),t(5504,10,2,0),
   t(6064,5,3,0),t(6704,5,3,0),t(6784,3,3,0),t(7264,1,3,0),
@@ -17533,7 +17588,7 @@ const mouHitotsuNoSekaiEMasterNotes=((t,h,f,s)=>[
   t(218944,9,3,0),t(219104,8,4,0),h(219424,7,4,220704,1),t(219904,4,2,0),
   t(221504,2,6,0),t(221664,1,3,0),h(221824,6,6,224064),
 // </mou-hitotsu-no-sekai-e-v3-master-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
 
 const mouHitotsuNoSekaiECharts=Object.freeze({
   EASY:mhChart(1,mouHitotsuNoSekaiEEasyNotes,MOU_HITOTSU_NO_SEKAI_E_DURATION_MS,6),
@@ -17545,7 +17600,7 @@ const mouHitotsuNoSekaiECharts=Object.freeze({
 
 // 戦場の疾風(2026-09-24 追加。タクティクスバトルのBGMとして入っていた曲を、そのままモンヒロビートでも遊べるようにした)
 const SENJOU_NO_SHIPPUU_DURATION_MS=193593;
-const senjouNoShippuuEasyNotes=((t,h,f,s)=>[
+const senjouNoShippuuEasyNotes=mhLazyNotes((t,h,f,s)=>[
 // <senjou-no-shippuu-v3-easy-notes>
   t(2036,5,4,0),t(3965,7,4,0),t(5037,8,4,0),t(6537,7,4,0),
   t(7180,6,6,0),t(8466,5,4,0),t(9752,2,6,0),t(10181,4,6,0),
@@ -17626,9 +17681,9 @@ const senjouNoShippuuEasyNotes=((t,h,f,s)=>[
   t(190225,9,3,0),t(190653,2,6,0),t(191082,4,6,0),t(191511,0,12,0),
   t(191725,8,4,0),
 // </senjou-no-shippuu-v3-easy-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
 
-const senjouNoShippuuNormalNotes=((t,h,f,s)=>[
+const senjouNoShippuuNormalNotes=mhLazyNotes((t,h,f,s)=>[
 // <senjou-no-shippuu-v3-normal-notes>
   t(2036,7,4,0),t(3965,8,4,0),t(5037,7,3,0),t(6537,5,4,0),
   t(6751,8,4,0),f(7180,4,6),t(8466,3,3,0),t(9752,0,6,0),
@@ -17721,9 +17776,9 @@ const senjouNoShippuuNormalNotes=((t,h,f,s)=>[
   t(190225,9,3,0),t(190653,2,6,0),t(191082,4,6,0),t(191511,0,12,0),
   t(191725,8,4,0),
 // </senjou-no-shippuu-v3-normal-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
 
-const senjouNoShippuuHardNotes=((t,h,f,s)=>[
+const senjouNoShippuuHardNotes=mhLazyNotes((t,h,f,s)=>[
 // <senjou-no-shippuu-v3-hard-notes>
   t(2036,1,4,0),t(3536,0,4,0),t(3965,1,4,0),t(5037,3,3,0),
   t(6537,5,4,0),t(6751,7,4,0),f(7180,7,5),t(8252,7,4,0),
@@ -17849,9 +17904,9 @@ const senjouNoShippuuHardNotes=((t,h,f,s)=>[
   t(190546,4,5,0),t(190653,0,5,0),t(191082,2,5,0),t(191189,0,5,0),
   t(191404,3,3,0),t(191511,0,8,0),
 // </senjou-no-shippuu-v3-hard-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
 
-const senjouNoShippuuExpertNotes=((t,h,f,s)=>[
+const senjouNoShippuuExpertNotes=mhLazyNotes((t,h,f,s)=>[
 // <senjou-no-shippuu-v3-expert-notes>
   h(1822,0,2,3001),h(2036,9,1,3001,1,[[2036,9,1],[2572,7,5],[3001,9,1]]),t(3536,5,4,0),s(3965,5680,[[3965,1,3,3],[4287,0,3,1],[4608,1,3],[4930,2.5,3],[5251,3,3],[5573,4.5,3,2],[5680,5,3]]),
   t(5037,9,3,0),t(6108,6,1,0),t(6323,7,3,0),t(6537,5,4,0),
@@ -18000,9 +18055,9 @@ const senjouNoShippuuExpertNotes=((t,h,f,s)=>[
   t(191082,6,5,0),t(191189,2,5,0),t(191404,3,3,0),t(191511,0,8,0),
   t(191618,2,5,0),t(191725,1,4,0),t(191832,1,4,0),t(192047,0,3,0),
 // </senjou-no-shippuu-v3-expert-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
 
-const senjouNoShippuuMasterNotes=((t,h,f,s)=>[
+const senjouNoShippuuMasterNotes=mhLazyNotes((t,h,f,s)=>[
 // <senjou-no-shippuu-v3-master-notes>
   h(1822,9,2,3001),h(2036,2,1,3001,1,[[2036,2,1],[2572,1,4],[3001,2,1]]),t(3536,0,3,0),s(3965,5680,[[3965,1,2,3],[4287,0,2,1],[4608,1,2],[4930,2.5,2],[5251,3,2],[5573,4.5,2,2],[5680,5,2]]),
   t(5037,9,2,0),t(6108,2,2,0),t(6108,6,2,0),t(6323,4,2,0),
@@ -18164,7 +18219,7 @@ const senjouNoShippuuMasterNotes=((t,h,f,s)=>[
   t(191511,6,6,0),t(191618,5,4,0),t(191725,6,3,0),t(191832,2,3,0),
   f(192047,0,2,1),
 // </senjou-no-shippuu-v3-master-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
 
 const senjouNoShippuuCharts=Object.freeze({
   EASY:mhChart(1,senjouNoShippuuEasyNotes,SENJOU_NO_SHIPPUU_DURATION_MS,6),
@@ -18176,7 +18231,7 @@ const senjouNoShippuuCharts=Object.freeze({
 
 // 魔窟の旋律(2026-09-24 追加。タクティクスバトルのBGMとして入っていた曲を、そのままモンヒロビートでも遊べるようにした)
 const MAKUTSU_NO_SENRITSU_DURATION_MS=148584;
-const makutsuNoSenritsuEasyNotes=((t,h,f,s)=>[
+const makutsuNoSenritsuEasyNotes=mhLazyNotes((t,h,f,s)=>[
 // <makutsu-no-senritsu-v3-easy-notes>
   t(2123,5,3,0),t(2540,3,4,0),t(2957,0,12,0),t(3374,0,6,0),
   t(3582,0,6,0),t(4207,2,6,0),h(4833,5,4,5667),t(6292,6,6,0),
@@ -18248,9 +18303,9 @@ const makutsuNoSenritsuEasyNotes=((t,h,f,s)=>[
   t(144927,5,4,0),t(145136,7,4,0),t(145970,6,6,0),t(146178,6,6,0),
   t(147221,3,4,0),
 // </makutsu-no-senritsu-v3-easy-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
 
-const makutsuNoSenritsuNormalNotes=((t,h,f,s)=>[
+const makutsuNoSenritsuNormalNotes=mhLazyNotes((t,h,f,s)=>[
 // <makutsu-no-senritsu-v3-normal-notes>
   t(2123,6,2,0),t(2540,3,3,0),t(2957,0,12,0),t(3374,0,6,0),
   t(3582,0,6,0),t(3791,3,4,0),f(4207,0,6),h(4833,3,3,5667),
@@ -18332,9 +18387,9 @@ const makutsuNoSenritsuNormalNotes=((t,h,f,s)=>[
   t(144093,7,4,0),t(144302,9,3,0),t(144510,7,4,0),t(144927,3,3,0),
   t(145136,1,3,0),t(145970,2,6,0),f(146178,0,6),t(147221,5,3,0),
 // </makutsu-no-senritsu-v3-normal-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
 
-const makutsuNoSenritsuHardNotes=((t,h,f,s)=>[
+const makutsuNoSenritsuHardNotes=mhLazyNotes((t,h,f,s)=>[
 // <makutsu-no-senritsu-v3-hard-notes>
   t(1914,5,3,0),t(2123,4,1,0),t(2540,5,3,0),t(2957,1,8,0),
   t(3165,0,5,0),t(3374,2,5,0),t(3582,2,5,0),t(3791,0,4,0),
@@ -18445,9 +18500,9 @@ const makutsuNoSenritsuHardNotes=((t,h,f,s)=>[
   t(144823,2,5,0),t(144927,0,3,0),t(145136,1,3,0),t(145865,0,5,0),
   t(145970,2,5,0),f(146178,2,5),t(147012,3,3,0),t(147221,5,3,0),
 // </makutsu-no-senritsu-v3-hard-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
 
-const makutsuNoSenritsuExpertNotes=((t,h,f,s)=>[
+const makutsuNoSenritsuExpertNotes=mhLazyNotes((t,h,f,s)=>[
 // <makutsu-no-senritsu-v3-expert-notes>
   t(1914,0,2,0),t(1914,4,2,0),t(2123,3,2,0),t(2123,7,2,0),
   t(2331,6,2,0),t(2331,10,2,0),t(2540,5,3,0),t(2957,1,8,0),
@@ -18569,9 +18624,9 @@ const makutsuNoSenritsuExpertNotes=((t,h,f,s)=>[
   t(145136,0,3,0),t(145448,3,4,0),h(145761,0,3,146178),t(147012,1,3,0),
   t(147221,3,3,0),
 // </makutsu-no-senritsu-v3-expert-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
 
-const makutsuNoSenritsuMasterNotes=((t,h,f,s)=>[
+const makutsuNoSenritsuMasterNotes=mhLazyNotes((t,h,f,s)=>[
 // <makutsu-no-senritsu-v3-master-notes>
   t(1914,2,2,0),t(1914,6,2,0),t(2123,4,2,0),t(2123,8,2,0),
   t(2331,2,2,0),t(2331,6,2,0),t(2540,4,2,0),t(2540,8,2,0),
@@ -18708,7 +18763,7 @@ const makutsuNoSenritsuMasterNotes=((t,h,f,s)=>[
   t(145136,6,2,0),t(145448,9,3,0),t(145761,2,2,0),t(145865,8,4,0),
   t(145970,7,4,0),f(146178,3,4,1),t(147012,4,2,0),t(147221,6,2,0),
 // </makutsu-no-senritsu-v3-master-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
 
 const makutsuNoSenritsuCharts=Object.freeze({
   EASY:mhChart(1,makutsuNoSenritsuEasyNotes,MAKUTSU_NO_SENRITSU_DURATION_MS,6),
@@ -18718,7 +18773,7 @@ const makutsuNoSenritsuCharts=Object.freeze({
   MASTER:mhChart(9,makutsuNoSenritsuMasterNotes,MAKUTSU_NO_SENRITSU_DURATION_MS,6),
 });
 const ONLY_MY_RAILGUN_DURATION_MS=90000;
-const onlyMyRailgunEasyNotes=((t,h,f,s)=>[
+const onlyMyRailgunEasyNotes=mhLazyNotes((t,h,f,s)=>[
 // <only-my-railgun-v3-easy-notes>
   t(1831,1,4,0),t(2670,3,4,0),t(3510,5,4,0),t(4349,7,4,0),
   t(4768,4,6,0),t(5188,9,3,0),t(5188,0,3,0),t(6027,6,6,0),
@@ -18758,9 +18813,9 @@ const onlyMyRailgunEasyNotes=((t,h,f,s)=>[
   t(85957,7,4,0),t(86586,8,4,0),t(87006,7,4,0),t(87216,6,6,0),
   t(87845,8,4,0),t(88684,8,4,0),
 // </only-my-railgun-v3-easy-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
 
-const onlyMyRailgunNormalNotes=((t,h,f,s)=>[
+const onlyMyRailgunNormalNotes=mhLazyNotes((t,h,f,s)=>[
 // <only-my-railgun-v3-normal-notes>
   t(1831,5,3,0),t(2670,9,3,0),t(3510,5,3,0),t(4349,9,3,0),
   t(4768,2,6,0),t(5188,0,3,0),t(5188,9,3,0),t(6027,6,6,0),
@@ -18806,9 +18861,9 @@ const onlyMyRailgunNormalNotes=((t,h,f,s)=>[
   t(86586,9,3,0),t(86796,7,3,0),t(87006,9,3,0),f(87845,5,4),
   t(88684,8,4,0),
 // </only-my-railgun-v3-normal-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
 
-const onlyMyRailgunHardNotes=((t,h,f,s)=>[
+const onlyMyRailgunHardNotes=mhLazyNotes((t,h,f,s)=>[
 // <only-my-railgun-v3-hard-notes>
   t(1831,3,3,0),t(2670,5,3,0),t(2880,8,1,0),t(3510,9,3,0),
   t(3929,7,3,0),t(4349,5,3,0),t(4768,1,8,0),t(5188,4,5,0),
@@ -18868,9 +18923,9 @@ const onlyMyRailgunHardNotes=((t,h,f,s)=>[
   t(86586,5,3,0),t(86796,3,3,0),t(86901,4,5,0),t(87216,6,5,0),
   f(87845,8,4),t(88265,7,4,0),t(88684,5,4,0),
 // </only-my-railgun-v3-hard-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
 
-const onlyMyRailgunExpertNotes=((t,h,f,s)=>[
+const onlyMyRailgunExpertNotes=mhLazyNotes((t,h,f,s)=>[
 // <only-my-railgun-v3-expert-notes>
   t(1831,3,3,0),t(2670,5,3,0),t(2880,8,1,0),t(3510,0,2,0),
   t(3510,4,2,0),t(3929,3,2,0),t(3929,7,2,0),t(4349,6,2,0),
@@ -18944,9 +18999,9 @@ const onlyMyRailgunExpertNotes=((t,h,f,s)=>[
   t(87006,7,3,0),t(87216,6,4,0),t(87216,0,3,0),f(87845,8,4),
   t(88265,7,4,0),t(88684,5,4,0),
 // </only-my-railgun-v3-expert-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
 
-const onlyMyRailgunMasterNotes=((t,h,f,s)=>[
+const onlyMyRailgunMasterNotes=mhLazyNotes((t,h,f,s)=>[
 // <only-my-railgun-v3-master-notes>
   t(1831,6,2,0),t(2670,8,2,0),t(2775,5,3,0),t(2880,8,1,0),
   t(3510,4,2,0),t(3929,6,2,0),t(4349,8,2,0),t(4768,6,6,0),
@@ -19031,7 +19086,7 @@ const onlyMyRailgunMasterNotes=((t,h,f,s)=>[
   t(87216,3,4,0),f(87845,0,3,2),t(88265,1,3,0),t(88684,0,3,0),
   t(88684,5,3,0),
 // </only-my-railgun-v3-master-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
 
 const onlyMyRailgunCharts=Object.freeze({
   EASY:mhChart(1,onlyMyRailgunEasyNotes,ONLY_MY_RAILGUN_DURATION_MS,6),
@@ -19041,7 +19096,7 @@ const onlyMyRailgunCharts=Object.freeze({
   MASTER:mhChart(9,onlyMyRailgunMasterNotes,ONLY_MY_RAILGUN_DURATION_MS,6),
 });
 const BIG_BRIDGE_NO_SHITOU_DURATION_MS=144612;
-const bigBridgeNoShitouEasyNotes=((t,h,f,s)=>[
+const bigBridgeNoShitouEasyNotes=mhLazyNotes((t,h,f,s)=>[
 // <big-bridge-no-shitou-v3-easy-notes>
   h(2073,3,4,3424),t(3593,0,6,0),t(4774,3,4,0),t(4943,0,6,0),
   h(5449,0,6,5956),t(6125,0,6,0),h(6800,3,4,7475),t(7813,0,6,0),
@@ -19131,9 +19186,9 @@ const bigBridgeNoShitouEasyNotes=((t,h,f,s)=>[
   t(138589,4,6,0),t(139433,2,6,0),t(140783,0,4,0),t(141290,0,4,0),
   h(142134,0,12,143822),
 // </big-bridge-no-shitou-v3-easy-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
 
-const bigBridgeNoShitouNormalNotes=((t,h,f,s)=>[
+const bigBridgeNoShitouNormalNotes=mhLazyNotes((t,h,f,s)=>[
 // <big-bridge-no-shitou-v3-normal-notes>
   h(2073,5,4,3424),t(3593,2,6,0),h(4099,5,4,5196),h(5449,2,6,5956),
   t(6125,4,6,0),h(6800,7,4,7475,1),t(7813,2,6,0),t(8150,6,6,0),
@@ -19236,9 +19291,9 @@ const bigBridgeNoShitouNormalNotes=((t,h,f,s)=>[
   t(137576,2,6,0),t(138083,0,6,0),t(138589,0,6,0),t(139433,2,6,0),
   t(139939,2,6,0),t(140783,5,4,0),t(141290,8,4,0),h(142134,0,12,143822),
 // </big-bridge-no-shitou-v3-normal-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
 
-const bigBridgeNoShitouHardNotes=((t,h,f,s)=>[
+const bigBridgeNoShitouHardNotes=mhLazyNotes((t,h,f,s)=>[
 // <big-bridge-no-shitou-v3-hard-notes>
   s(2073,3424,[[2073,1,4],[2158,1,4],[2242,1,4],[2327,0,4],[2411,0,3],[2495,0,3],[2580,0,3],[2664,0,3],[2749,0,3],[2833,0,3],[2917,0,3],[3002,0,3],[3086,0,2],[3171,0,2],[3255,1,2],[3339,0,2],[3424,0,2]]),t(3593,0,5,0),t(4099,3,4,0),s(4183,5196,[[4183,1,4],[4268,1,4],[4352,0,4],[4521,0,3],[4774,0,3],[5196,0,2]]),
   s(5449,5956,[[5449,1,4],[5703,1,3],[5871,1,2],[5956,3,2]]),t(6125,2,5,0),t(6293,5,4,0),s(6800,7475,[[6800,4,4],[6884,2,3],[6969,4,3],[7053,2.5,3],[7137,4,2],[7222,4,3],[7306,4,3],[7391,4,3],[7475,4,4]],1),
@@ -19376,9 +19431,9 @@ const bigBridgeNoShitouHardNotes=((t,h,f,s)=>[
   t(139433,4,5,0),t(139939,2,5,0),t(140108,0,5,0),t(140783,7,4,0),
   t(141290,8,4,0),h(142134,3,8,143822),
 // </big-bridge-no-shitou-v3-hard-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
 
-const bigBridgeNoShitouExpertNotes=((t,h,f,s)=>[
+const bigBridgeNoShitouExpertNotes=mhLazyNotes((t,h,f,s)=>[
 // <big-bridge-no-shitou-v3-expert-notes>
   s(2073,3424,[[2073,4,3],[2327,2,3,2],[2580,1,3],[2833,1,3,3],[3086,1.5,3],[3339,1.5,3,3],[3424,2,3]]),s(2411,3086,[[2411,5,2,3],[3086,4,2]]),t(3593,0,5,0),t(4099,3,4,0),
   t(4183,4,5,0),s(4268,5196,[[4268,3.5,4],[4352,1.5,4],[4521,1.5,3],[4859,1.5,3],[5196,1.5,2]]),t(4774,5,4,0),s(5449,5956,[[5449,2,4],[5703,2,3],[5871,2,2],[5956,4,2]]),
@@ -19544,9 +19599,9 @@ const bigBridgeNoShitouExpertNotes=((t,h,f,s)=>[
   t(139433,4,5,0),t(139939,7,5,0),t(140108,7,5,0),t(140783,8,4,0),
   t(141290,8,4,0),t(141796,3,4,0),h(142134,3,8,143822),
 // </big-bridge-no-shitou-v3-expert-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
 
-const bigBridgeNoShitouMasterNotes=((t,h,f,s)=>[
+const bigBridgeNoShitouMasterNotes=mhLazyNotes((t,h,f,s)=>[
 // <big-bridge-no-shitou-v3-master-notes>
   s(2073,3424,[[2073,2,3],[2158,2,3],[2242,2,3],[2327,0,3],[2411,0,2],[2495,0,2],[2580,0,2],[2664,0,2],[2749,0,2],[2833,0,2],[2917,0,2],[3002,0,2],[3086,0,2],[3171,0,2],[3255,2,2],[3339,0,2],[3424,0,2]]),t(3508,1,4,0),t(3593,2,4,0),t(4099,5,3,0),
   t(4183,3,4,0),s(4268,5196,[[4268,4,3],[4352,2,3],[4521,2,2],[4859,2,2],[5196,2,2]]),t(4774,7,3,1),t(5365,5,4,0),
@@ -19741,7 +19796,7 @@ const bigBridgeNoShitouMasterNotes=((t,h,f,s)=>[
   t(139433,7,4,0),t(139771,8,4,0),t(139939,7,4,0),t(140108,5,4,0),
   t(140783,1,3,0),f(141290,3,3,1),t(141796,1,3,0),h(142134,0,6,143822),
 // </big-bridge-no-shitou-v3-master-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
 
 const bigBridgeNoShitouCharts=Object.freeze({
   EASY:mhChart(1,bigBridgeNoShitouEasyNotes,BIG_BRIDGE_NO_SHITOU_DURATION_MS,6),
@@ -19751,7 +19806,7 @@ const bigBridgeNoShitouCharts=Object.freeze({
   MASTER:mhChart(9,bigBridgeNoShitouMasterNotes,BIG_BRIDGE_NO_SHITOU_DURATION_MS,6),
 });
 const RISING_HOPE_DURATION_MS=90252;
-const risingHopeEasyNotes=((t,h,f,s)=>[
+const risingHopeEasyNotes=mhLazyNotes((t,h,f,s)=>[
 // <rising-hope-v3-easy-notes>
   t(1815,7,4,0),t(1973,8,4,0),h(3078,5,4,3473),t(3710,7,4,0),
   t(4025,8,4,0),t(5289,7,4,0),h(5604,6,6,6789,0,[[5604,6,6],[5920,6,6],[6236,7,4],[6473,7,4],[6789,8,3]]),t(6867,5,4,0),
@@ -19798,9 +19853,9 @@ const risingHopeEasyNotes=((t,h,f,s)=>[
   t(84394,4,6,0),t(84710,2,6,0),t(85341,0,6,0),t(86131,0,4,0),
   h(86446,0,6,86841),t(88025,4,6,0),t(88341,3,4,0),t(88657,2,6,0),
 // </rising-hope-v3-easy-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
 
-const risingHopeNormalNotes=((t,h,f,s)=>[
+const risingHopeNormalNotes=mhLazyNotes((t,h,f,s)=>[
 // <rising-hope-v3-normal-notes>
   t(1815,3,4,0),t(1973,7,4,0),h(3078,3,4,3473),t(3552,7,4,0),
   t(3710,5,4,0),t(4025,9,3,0),t(5289,7,4,0),h(5604,6,6,6789,0,[[5604,6,6],[5920,7,4],[6236,7,4],[6473,8,3],[6789,8,2]]),
@@ -19855,9 +19910,9 @@ const risingHopeNormalNotes=((t,h,f,s)=>[
   t(84710,2,6,0),t(85341,0,6,0),t(86131,0,4,0),h(86446,0,6,86841),
   t(87394,8,4,0),f(88025,4,6),t(88341,3,4,0),t(88657,2,6,0),
 // </rising-hope-v3-normal-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
 
-const risingHopeHardNotes=((t,h,f,s)=>[
+const risingHopeHardNotes=mhLazyNotes((t,h,f,s)=>[
 // <rising-hope-v3-hard-notes>
   t(1815,1,4,0),t(1973,5,4,0),s(2131,2683,[[2131,4,2],[2210,4,2],[2289,3,3],[2446,3,3],[2604,2,4],[2683,2,4]]),h(3078,1,4,3473),
   t(3552,3,4,0),t(3710,5,4,0),t(3867,7,3,0),t(4025,9,3,0),
@@ -19931,9 +19986,9 @@ const risingHopeHardNotes=((t,h,f,s)=>[
   f(88025,0,5),t(88341,1,4,0),t(88657,0,5,0),t(88973,2,3,0),
   t(89052,0,4,0),
 // </rising-hope-v3-hard-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
 
-const risingHopeExpertNotes=((t,h,f,s)=>[
+const risingHopeExpertNotes=mhLazyNotes((t,h,f,s)=>[
 // <rising-hope-v3-expert-notes>
   t(1815,1,4,0),t(1973,5,4,0),s(2131,2762,[[2131,4,2],[2210,4,2],[2289,2.5,2],[2525,2,3],[2604,1.5,3],[2762,1.5,4]]),t(2841,7,4,0),
   h(3078,5,4,3473),t(3552,7,4,0),t(3710,5,4,0),t(3867,3,3,0),
@@ -20022,9 +20077,9 @@ const risingHopeExpertNotes=((t,h,f,s)=>[
   t(87552,0,4,0),h(87710,2,5,88499,0,[[87710,2,5],[87946,2,4],[88262,3,2],[88499,3,1]]),f(88025,0,5),t(88657,2,5,0),
   t(88815,0,5,0),t(88973,0,3,0),t(89052,3,4,0),
 // </rising-hope-v3-expert-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
 
-const risingHopeMasterNotes=((t,h,f,s)=>[
+const risingHopeMasterNotes=mhLazyNotes((t,h,f,s)=>[
 // <rising-hope-v3-master-notes>
   t(1815,1,3,0),t(1973,5,3,0),s(2131,2762,[[2131,4,2],[2210,4,2],[2289,2.5,2],[2525,2,2],[2604,1.5,2],[2762,1.5,3]]),t(2841,7,3,0),
   h(3078,7,3,3473),t(3552,9,3,0),t(3710,7,3,0),t(3867,10,2,0),
@@ -20126,7 +20181,7 @@ const risingHopeMasterNotes=((t,h,f,s)=>[
   h(87868,0,2,88499),t(88657,5,4,0),t(88815,3,4,0),t(88973,4,2,0),
   t(89052,5,3,0),
 // </rising-hope-v3-master-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
 
 const risingHopeCharts=Object.freeze({
   EASY:mhChart(1,risingHopeEasyNotes,RISING_HOPE_DURATION_MS,6),
@@ -20136,7 +20191,7 @@ const risingHopeCharts=Object.freeze({
   MASTER:mhChart(9,risingHopeMasterNotes,RISING_HOPE_DURATION_MS,6),
 });
 const HARUKA_DURATION_MS=97632;
-const harukaEasyNotes=((t,h,f,s)=>[
+const harukaEasyNotes=mhLazyNotes((t,h,f,s)=>[
 // <haruka-v3-easy-notes>
   t(2504,4,6,0),t(4305,2,6,0),t(4605,4,6,0),t(4905,6,6,0),
   t(5805,4,6,0),t(6105,6,6,0),t(7005,4,6,0),t(7305,6,6,0),
@@ -20191,9 +20246,9 @@ const harukaEasyNotes=((t,h,f,s)=>[
   t(92522,2,6,0),t(94323,4,6,0),t(94623,3,3,0),t(94923,1,4,0),
   t(95823,3,3,0),t(96123,1,4,0),
 // </haruka-v3-easy-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
 
-const harukaNormalNotes=((t,h,f,s)=>[
+const harukaNormalNotes=mhLazyNotes((t,h,f,s)=>[
 // <haruka-v3-normal-notes>
   t(2504,4,6,0),t(2805,9,3,0),t(4305,0,6,0),t(4905,2,6,0),
   t(5505,4,6,0),t(5805,6,6,0),t(6105,6,6,0),f(7005,6,6),
@@ -20254,9 +20309,9 @@ const harukaNormalNotes=((t,h,f,s)=>[
   t(92823,0,6,0),t(93723,7,4,0),t(94323,6,6,0),t(94923,5,4,0),
   t(95523,3,3,0),t(95823,2,2,0),t(96123,0,4,0),
 // </haruka-v3-normal-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
 
-const harukaHardNotes=((t,h,f,s)=>[
+const harukaHardNotes=mhLazyNotes((t,h,f,s)=>[
 // <haruka-v3-hard-notes>
   t(2504,4,5,0),t(2805,7,3,0),t(3255,7,5,0),t(4305,4,5,0),
   f(4605,6,5),t(4905,4,5,0),t(5505,2,5,0),t(5655,0,5,0),
@@ -20340,9 +20395,9 @@ const harukaHardNotes=((t,h,f,s)=>[
   t(94623,2,1,0),t(94923,7,4,0),t(95523,5,3,0),t(95673,3,3,0),
   t(95823,2,1,0),t(96123,0,4,0),
 // </haruka-v3-hard-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
 
-const harukaExpertNotes=((t,h,f,s)=>[
+const harukaExpertNotes=mhLazyNotes((t,h,f,s)=>[
 // <haruka-v3-expert-notes>
   h(1979,9,2,4305),s(2204,3405,[[2204,2,2],[2279,2,3],[2354,2,3],[2429,2,3],[2504,2,3],[2579,1.5,4],[2655,2,4],[2730,2,4],[2805,1,4],[2880,1,4],[2955,3,4],[3030,3,4],[3105,3,3],[3180,1.5,3],[3255,1.5,3],[3330,1.5,3],[3405,1.5,2]]),t(3705,4,4,0),t(4305,2,2,0),
   t(4605,4,2,0),t(4605,8,2,0),t(4905,2,2,0),t(4905,6,2,0),
@@ -20443,9 +20498,9 @@ const harukaExpertNotes=((t,h,f,s)=>[
   t(94923,8,4,0),t(95523,5,3,0),t(95673,9,3,0),t(95823,10,1,0),
   t(96123,8,4,0),
 // </haruka-v3-expert-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
 
-const harukaMasterNotes=((t,h,f,s)=>[
+const harukaMasterNotes=mhLazyNotes((t,h,f,s)=>[
 // <haruka-v3-master-notes>
   s(1979,4305,[[1979,5,2,3],[4305,4,2]]),s(2204,3405,[[2204,2,2],[2279,2,2],[2354,2,2],[2429,2,2],[2504,2,2],[2579,1.5,3],[2655,2,3],[2730,2,3],[2805,1,3],[2880,1,3],[2955,3,3],[3030,3,3],[3105,3,2],[3180,1.5,2],[3255,1.5,2],[3330,1.5,2],[3405,1.5,2]]),t(3705,3,3,0),t(4305,1,4,0),
   f(4605,3,4),t(4905,1,4,0),t(5505,0,4,0),t(5655,1,4,0),
@@ -20562,7 +20617,7 @@ const harukaMasterNotes=((t,h,f,s)=>[
   s(94623,95223,[[94623,3,2],[94698,3,2],[94773,3,2],[94998,3,2],[95223,3,3]],1),s(94623,95223,[[94623,1,2,3],[95223,0,2]]),t(95523,10,2,0),t(95673,8,2,0),
   t(95823,6,1,0),t(96123,5,3,0),
 // </haruka-v3-master-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
 
 const harukaCharts=Object.freeze({
   EASY:mhChart(1,harukaEasyNotes,HARUKA_DURATION_MS,6),
@@ -20572,7 +20627,7 @@ const harukaCharts=Object.freeze({
   MASTER:mhChart(9,harukaMasterNotes,HARUKA_DURATION_MS,6),
 });
 const STAY_WITH_ME_SHORT_DURATION_MS=176580;
-const stayWithMeShortEasyNotes=((t,h,f,s)=>[
+const stayWithMeShortEasyNotes=mhLazyNotes((t,h,f,s)=>[
 // <stay-with-me-short-v3-easy-notes>
   t(1886,5,4,0),t(3121,7,4,0),t(4004,3,4,0),t(4533,4,6,0),
   t(4710,7,4,0),t(5415,8,4,0),t(6474,7,4,0),t(7004,7,4,0),
@@ -20636,9 +20691,9 @@ const stayWithMeShortEasyNotes=((t,h,f,s)=>[
   t(169617,1,4,0),t(170147,0,4,0),t(172441,1,4,0),t(172970,3,4,0),
   t(173323,0,6,0),t(174735,3,4,0),t(174911,0,4,0),
 // </stay-with-me-short-v3-easy-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
 
-const stayWithMeShortNormalNotes=((t,h,f,s)=>[
+const stayWithMeShortNormalNotes=mhLazyNotes((t,h,f,s)=>[
 // <stay-with-me-short-v3-normal-notes>
   t(1886,3,4,0),t(2768,1,4,0),t(3121,3,3,0),t(4004,1,4,0),
   t(4533,2,6,0),t(4710,0,4,0),t(5415,3,4,0),h(5592,1,4,7004,1),
@@ -20714,9 +20769,9 @@ const stayWithMeShortNormalNotes=((t,h,f,s)=>[
   t(169617,7,3,0),t(170147,5,4,0),t(172441,3,4,0),t(172970,5,4,0),
   t(173323,6,6,0),t(173676,8,4,0),t(174735,7,4,0),t(174911,8,4,0),
 // </stay-with-me-short-v3-normal-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
 
-const stayWithMeShortHardNotes=((t,h,f,s)=>[
+const stayWithMeShortHardNotes=mhLazyNotes((t,h,f,s)=>[
 // <stay-with-me-short-v3-hard-notes>
   t(1886,3,4,0),t(2680,1,4,0),t(2768,4,4,0),t(3121,5,3,0),
   t(3209,2,4,0),t(4004,5,4,0),f(4180,7,4),t(4533,7,5,0),
@@ -20818,9 +20873,9 @@ const stayWithMeShortHardNotes=((t,h,f,s)=>[
   t(172882,7,4,0),t(172970,0,4,0),t(173323,6,5,0),t(173676,8,4,0),
   t(174294,7,4,0),t(174735,7,4,0),t(174911,8,4,0),
 // </stay-with-me-short-v3-hard-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
 
-const stayWithMeShortExpertNotes=((t,h,f,s)=>[
+const stayWithMeShortExpertNotes=mhLazyNotes((t,h,f,s)=>[
 // <stay-with-me-short-v3-expert-notes>
   t(1886,1,4,0),t(2680,0,4,0),t(2768,5,4,0),t(3121,3,3,0),
   t(3209,5,4,0),t(4004,3,4,0),t(4092,6,4,0),f(4180,3,4),
@@ -20946,9 +21001,9 @@ const stayWithMeShortExpertNotes=((t,h,f,s)=>[
   t(172882,0,4,0),t(172970,5,4,0),t(173323,2,5,0),t(173676,5,4,0),
   t(174294,7,4,0),t(174735,7,4,0),t(174911,8,4,0),
 // </stay-with-me-short-v3-expert-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
 
-const stayWithMeShortMasterNotes=((t,h,f,s)=>[
+const stayWithMeShortMasterNotes=mhLazyNotes((t,h,f,s)=>[
 // <stay-with-me-short-v3-master-notes>
   t(1886,7,3,0),t(1886,2,3,0),t(2680,9,3,0),h(2768,7,3,3474),
   t(3121,10,2,0),t(4004,3,3,0),t(4092,5,3,0),f(4180,2,3,1),
@@ -21092,7 +21147,7 @@ const stayWithMeShortMasterNotes=((t,h,f,s)=>[
   t(173323,3,4,0),t(173323,9,3,0),t(173676,5,3,0),t(173676,0,3,0),
   t(174294,3,3,0),t(174735,7,3,0),t(174911,9,3,0),t(174911,4,3,0),
 // </stay-with-me-short-v3-master-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
 
 const stayWithMeShortCharts=Object.freeze({
   EASY:mhChart(1,stayWithMeShortEasyNotes,STAY_WITH_ME_SHORT_DURATION_MS,6),
@@ -21102,7 +21157,7 @@ const stayWithMeShortCharts=Object.freeze({
   MASTER:mhChart(9,stayWithMeShortMasterNotes,STAY_WITH_ME_SHORT_DURATION_MS,6),
 });
 const KIKI_ISSEN_SHORT_DURATION_MS=194580;
-const kikiIssenShortEasyNotes=((t,h,f,s)=>[
+const kikiIssenShortEasyNotes=mhLazyNotes((t,h,f,s)=>[
 // <kiki-issen-short-v3-easy-notes>
   t(2170,2,6,0),h(3331,0,6,4492),t(5847,2,6,0),t(6040,1,4,0),
   t(6621,0,6,0),t(7202,1,4,0),t(8169,2,6,0),t(8943,4,6,0),
@@ -21185,9 +21240,9 @@ const kikiIssenShortEasyNotes=((t,h,f,s)=>[
   t(189479,4,6,0),t(190253,6,6,0),t(191027,5,4,0),t(191802,7,4,0),
   t(192189,8,4,0),t(192576,7,4,0),
 // </kiki-issen-short-v3-easy-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
 
-const kikiIssenShortNormalNotes=((t,h,f,s)=>[
+const kikiIssenShortNormalNotes=mhLazyNotes((t,h,f,s)=>[
 // <kiki-issen-short-v3-normal-notes>
   t(2170,0,6,0),h(2944,4,6,4492),t(5847,4,6,0),t(6040,0,4,0),
   t(6621,0,6,0),t(7202,0,4,0),t(8169,2,6,0),t(8943,0,6,0),
@@ -21282,9 +21337,9 @@ const kikiIssenShortNormalNotes=((t,h,f,s)=>[
   t(188705,8,4,0),t(189479,6,6,0),t(190253,4,6,0),t(191027,3,4,0),
   t(191415,1,4,0),t(191802,5,4,0),t(192189,3,4,0),t(192576,7,4,0),
 // </kiki-issen-short-v3-normal-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
 
-const kikiIssenShortHardNotes=((t,h,f,s)=>[
+const kikiIssenShortHardNotes=mhLazyNotes((t,h,f,s)=>[
 // <kiki-issen-short-v3-hard-notes>
   t(1976,2,5,0),t(2170,0,5,0),s(2944,4492,[[2944,4,3,1],[3234,2.5,3,2],[3524,1,3,1],[3815,1.5,3,2],[4105,2,3],[4395,2,3],[4492,2,3]]),t(5557,4,5,0),
   t(5847,6,5,0),t(6040,5,4,0),t(6137,0,5,0),t(6524,4,8,0),
@@ -21412,9 +21467,9 @@ const kikiIssenShortHardNotes=((t,h,f,s)=>[
   t(191511,5,4,0),t(191802,3,4,0),t(191898,1,4,0),t(192189,3,4,0),
   t(192285,0,4,0),
 // </kiki-issen-short-v3-hard-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
 
-const kikiIssenShortExpertNotes=((t,h,f,s)=>[
+const kikiIssenShortExpertNotes=mhLazyNotes((t,h,f,s)=>[
 // <kiki-issen-short-v3-expert-notes>
   t(1976,0,5,0),t(2170,2,5,0),t(2363,0,5,0),s(2944,4492,[[2944,4.5,3],[3234,2.5,3],[3524,0.5,3,1],[3815,1.5,3,2],[4105,2,3,3],[4395,1.5,3],[4492,1.5,3]]),
   s(3331,4105,[[3331,5,2,3],[4105,4,2]]),t(5557,4,5,0),t(5847,6,5,0),t(6040,5,4,0),
@@ -21565,9 +21620,9 @@ const kikiIssenShortExpertNotes=((t,h,f,s)=>[
   t(191415,1,4,0),t(191511,5,4,0),t(191802,7,4,0),t(191898,3,4,0),
   t(192189,0,4,0),t(192285,3,4,0),t(192576,7,4,0),t(192963,3,4,0),
 // </kiki-issen-short-v3-expert-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
 
-const kikiIssenShortMasterNotes=((t,h,f,s)=>[
+const kikiIssenShortMasterNotes=mhLazyNotes((t,h,f,s)=>[
 // <kiki-issen-short-v3-master-notes>
   t(1976,1,4,0),t(2170,3,4,0),t(2363,0,4,0),s(2944,4492,[[2944,5,2],[3234,2.5,2],[3524,0,2,1],[3815,1.5,2,2],[4105,2,2,3],[4395,1.5,2],[4492,1.5,2]]),
   t(3331,0,2,0),t(3718,3,2,0),t(5557,5,4,0),t(5847,7,4,0),
@@ -21727,7 +21782,7 @@ const kikiIssenShortMasterNotes=((t,h,f,s)=>[
   t(191415,1,3,0),t(191511,3,3,0),t(191802,7,3,0),t(191898,3,3,0),
   t(192189,0,3,0),t(192285,3,3,0),t(192576,7,3,0),t(192963,3,3,0),
 // </kiki-issen-short-v3-master-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
 
 const kikiIssenShortCharts=Object.freeze({
   EASY:mhChart(1,kikiIssenShortEasyNotes,KIKI_ISSEN_SHORT_DURATION_MS,6),
@@ -21737,7 +21792,7 @@ const kikiIssenShortCharts=Object.freeze({
   MASTER:mhChart(9,kikiIssenShortMasterNotes,KIKI_ISSEN_SHORT_DURATION_MS,6),
 });
 const CRAZY_PARTY_NIGHT_DURATION_MS=94032;
-const crazyPartyNightEasyNotes=((t,h,f,s)=>[
+const crazyPartyNightEasyNotes=mhLazyNotes((t,h,f,s)=>[
 // <crazy-party-night-v3-easy-notes>
   t(2778,2,6,0),t(3716,4,6,0),t(4184,6,6,0),t(4653,6,6,0),
   h(6997,4,6,8755),t(9341,2,6,0),t(10982,0,6,0),t(11216,2,6,0),
@@ -21775,9 +21830,9 @@ const crazyPartyNightEasyNotes=((t,h,f,s)=>[
   t(88095,6,6,0),t(88564,6,6,0),t(89033,6,6,0),t(90908,6,6,0),
   t(91377,8,4,0),t(92314,7,4,0),
 // </crazy-party-night-v3-easy-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
 
-const crazyPartyNightNormalNotes=((t,h,f,s)=>[
+const crazyPartyNightNormalNotes=mhLazyNotes((t,h,f,s)=>[
 // <crazy-party-night-v3-normal-notes>
   t(2778,0,6,0),t(3716,4,6,0),t(4184,6,6,0),f(4653,6,6),
   t(6059,6,6,0),h(6997,6,6,8755),t(9341,4,6,0),t(10982,2,6,0),
@@ -21821,9 +21876,9 @@ const crazyPartyNightNormalNotes=((t,h,f,s)=>[
   t(88095,4,6,0),t(88330,0,12,0),t(88564,4,6,0),t(89033,2,6,0),
   t(90908,0,6,0),t(91377,1,4,0),f(92314,1,4),
 // </crazy-party-night-v3-normal-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
 
-const crazyPartyNightHardNotes=((t,h,f,s)=>[
+const crazyPartyNightHardNotes=mhLazyNotes((t,h,f,s)=>[
 // <crazy-party-night-v3-hard-notes>
   t(2778,0,5,0),t(3716,4,5,0),t(3950,2,8,0),t(4184,6,5,0),
   f(4653,4,5),t(5122,7,5,0),t(5591,6,5,0),t(6059,6,5,0),
@@ -21881,9 +21936,9 @@ const crazyPartyNightHardNotes=((t,h,f,s)=>[
   t(88095,0,5,0),t(88330,2,5,0),t(88564,0,5,0),f(89033,6,5),
   f(89502,7,5),t(90908,6,5,0),t(91377,8,4,0),t(92314,7,4,0),
 // </crazy-party-night-v3-hard-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
 
-const crazyPartyNightExpertNotes=((t,h,f,s)=>[
+const crazyPartyNightExpertNotes=mhLazyNotes((t,h,f,s)=>[
 // <crazy-party-night-v3-expert-notes>
   t(2778,4,5,0),s(3247,4184,[[3247,2,2,1],[3364,2.5,3],[3481,4,3],[3598,4,4],[3716,4,4],[3833,4,4,3],[3950,3.5,3],[4067,3.5,3,3],[4184,3,2]]),t(3716,0,5,0),t(4653,2,5,0),
   t(5122,0,5,0),t(5591,2,5,0),t(6059,0,5,0),t(6528,2,5,0),
@@ -21955,9 +22010,9 @@ const crazyPartyNightExpertNotes=((t,h,f,s)=>[
   f(89502,2,5),t(90908,7,5,0),t(91377,8,4,0),t(92314,8,4,0),
   f(92783,8,4),
 // </crazy-party-night-v3-expert-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
 
-const crazyPartyNightMasterNotes=((t,h,f,s)=>[
+const crazyPartyNightMasterNotes=mhLazyNotes((t,h,f,s)=>[
 // <crazy-party-night-v3-master-notes>
   t(2778,1,4,0),t(3716,5,4,0),t(3950,0,6,0),t(4184,7,4,0),
   f(4653,5,4,1),t(5591,8,4,0),s(6997,8755,[[6997,0,2],[7349,3,2],[7700,4,2,2],[8052,5,2,1],[8403,3.5,2,2],[8755,3,2]]),s(7231,8169,[[7231,0,2,3],[8169,3,2]]),
@@ -22037,7 +22092,7 @@ const crazyPartyNightMasterNotes=((t,h,f,s)=>[
   t(89033,5,4,0),f(89502,1,4,1),t(90674,0,3,0),t(90908,3,4,0),
   t(91377,0,3,0),f(92314,3,3,2),t(92783,0,3,0),
 // </crazy-party-night-v3-master-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
 
 const crazyPartyNightCharts=Object.freeze({
   EASY:mhChart(1,crazyPartyNightEasyNotes,CRAZY_PARTY_NIGHT_DURATION_MS,6),
@@ -22047,7 +22102,7 @@ const crazyPartyNightCharts=Object.freeze({
   MASTER:mhChart(9,crazyPartyNightMasterNotes,CRAZY_PARTY_NIGHT_DURATION_MS,6),
 });
 const CRAZY_PARTY_NIGHT_FULL_DURATION_MS=245160;
-const crazyPartyNightFullEasyNotes=((t,h,f,s)=>[
+const crazyPartyNightFullEasyNotes=mhLazyNotes((t,h,f,s)=>[
 // <crazy-party-night-full-v3-easy-notes>
   t(2097,0,12,0),t(3269,7,3,0),t(3972,4,6,0),t(4441,2,6,0),
   t(4675,0,6,0),h(7019,0,6,8777),t(9363,0,6,0),t(10769,0,6,0),
@@ -22140,9 +22195,9 @@ const crazyPartyNightFullEasyNotes=((t,h,f,s)=>[
   t(235314,3,4,0),t(235549,0,6,0),t(236018,4,6,0),t(237424,6,6,0),
   t(238830,6,6,0),h(239768,6,6,241643),t(241877,7,4,0),
 // </crazy-party-night-full-v3-easy-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
 
-const crazyPartyNightFullNormalNotes=((t,h,f,s)=>[
+const crazyPartyNightFullNormalNotes=mhLazyNotes((t,h,f,s)=>[
 // <crazy-party-night-full-v3-normal-notes>
   t(2097,0,12,0),t(3269,2,2,0),t(3972,2,6,0),t(4441,4,6,0),
   t(4675,6,6,0),t(5378,6,6,0),h(7019,6,6,8777),f(9363,4,6),
@@ -22248,9 +22303,9 @@ const crazyPartyNightFullNormalNotes=((t,h,f,s)=>[
   t(234846,2,6,0),t(235080,0,4,0),f(235314,1,4),t(236018,4,6,0),
   t(237424,0,6,0),t(238830,0,6,0),h(240237,5,4,241760),t(241877,7,4,0),
 // </crazy-party-night-full-v3-normal-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
 
-const crazyPartyNightFullHardNotes=((t,h,f,s)=>[
+const crazyPartyNightFullHardNotes=mhLazyNotes((t,h,f,s)=>[
 // <crazy-party-night-full-v3-hard-notes>
   t(2097,3,8,0),t(3269,2,1,0),t(3737,6,1,0),t(3972,7,5,0),
   t(4441,4,5,0),t(4675,0,5,0),t(4909,4,5,0),t(5378,2,5,0),
@@ -22400,9 +22455,9 @@ const crazyPartyNightFullHardNotes=((t,h,f,s)=>[
   t(238830,0,5,0),t(239065,1,4,0),h(239768,0,5,241643,0,[[239768,0,5],[240237,1,4],[240705,1,3],[241174,2,2],[241643,2,1]]),t(241877,0,4,0),
   t(241994,0,4,0),
 // </crazy-party-night-full-v3-hard-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
 
-const crazyPartyNightFullExpertNotes=((t,h,f,s)=>[
+const crazyPartyNightFullExpertNotes=mhLazyNotes((t,h,f,s)=>[
 // <crazy-party-night-full-v3-expert-notes>
   s(2800,3855,[[2800,4,4],[2917,4,3,1],[3034,3.5,3,2],[3151,3,3,1],[3269,3.5,2],[3386,4,2],[3503,5,3],[3620,5,3],[3737,5,3],[3855,5,4]]),s(3269,3855,[[3269,2,2,3],[3855,1,2]]),t(3972,1,8,0),t(4441,4,5,0),
   t(4675,5,5,0),t(4909,0,5,0),f(5378,2,5),t(6081,0,5,0),
@@ -22582,9 +22637,9 @@ const crazyPartyNightFullExpertNotes=((t,h,f,s)=>[
   h(239768,2,5,241643,0,[[239768,2,5],[240237,3,4],[240705,3,3],[241174,4,2],[241643,4,1]]),t(240237,8,2,0),t(240940,8,4,0),t(241877,5,4,0),
   t(241994,8,4,0),
 // </crazy-party-night-full-v3-expert-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
 
-const crazyPartyNightFullMasterNotes=((t,h,f,s)=>[
+const crazyPartyNightFullMasterNotes=mhLazyNotes((t,h,f,s)=>[
 // <crazy-party-night-full-v3-master-notes>
   t(2097,4,6,0),t(3269,2,1,0),t(3972,5,4,0),t(4441,8,4,0),
   f(4675,5,4,1),t(5378,1,4,0),t(6081,5,4,0),s(7019,8777,[[7019,5,2],[7370,1.5,2,2],[7722,1,2,3],[8074,2.5,2,1],[8425,2,2,2],[8777,0,2]]),
@@ -22786,7 +22841,7 @@ const crazyPartyNightFullMasterNotes=((t,h,f,s)=>[
   h(235783,3,4,236486,1,[[235783,3,4],[236135,4,1],[236486,3,4]]),f(237424,8,4,2),t(238830,3,4,0),h(239768,3,4,241643,0,[[239768,3,4],[240237,4,3],[240705,4,3],[241174,4,2],[241643,5,1]]),
   t(240237,8,3,0),f(240940,8,3,2),t(241877,0,3,0),f(241994,3,3,2),
 // </crazy-party-night-full-v3-master-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
 
 const crazyPartyNightFullCharts=Object.freeze({
   EASY:mhChart(1,crazyPartyNightFullEasyNotes,CRAZY_PARTY_NIGHT_FULL_DURATION_MS,6),
@@ -22796,7 +22851,7 @@ const crazyPartyNightFullCharts=Object.freeze({
   MASTER:mhChart(9,crazyPartyNightFullMasterNotes,CRAZY_PARTY_NIGHT_FULL_DURATION_MS,6),
 });
 const EMERALD_RUSH_DURATION_MS=146052;
-const emeraldRushEasyNotes=((t,h,f,s)=>[
+const emeraldRushEasyNotes=mhLazyNotes((t,h,f,s)=>[
 // <emerald-rush-v3-easy-notes>
   t(2331,7,4,0),t(3519,6,6,0),h(4113,8,4,5208),t(5308,6,6,0),
   t(6107,6,6,0),h(6906,4,6,8504),t(8904,2,6,0),t(9703,4,6,0),
@@ -22848,9 +22903,9 @@ const emeraldRushEasyNotes=((t,h,f,s)=>[
   t(141214,9,3,0),t(142402,2,6,0),t(143194,4,6,0),t(143986,6,6,0),
   t(144779,0,12,0),
 // </emerald-rush-v3-easy-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
 
-const emeraldRushNormalNotes=((t,h,f,s)=>[
+const emeraldRushNormalNotes=mhLazyNotes((t,h,f,s)=>[
 // <emerald-rush-v3-normal-notes>
   f(2331,3,3),t(3519,4,6,0),h(4113,3,3,5208),t(5308,6,6,0),
   t(6107,2,6,0),h(6906,0,6,8504),t(8904,2,6,0),t(9703,4,6,0),
@@ -22908,9 +22963,9 @@ const emeraldRushNormalNotes=((t,h,f,s)=>[
   t(141214,9,3,0),t(142402,6,6,0),t(143194,6,6,0),t(143986,4,6,0),
   t(144779,0,12,0),
 // </emerald-rush-v3-normal-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
 
-const emeraldRushHardNotes=((t,h,f,s)=>[
+const emeraldRushHardNotes=mhLazyNotes((t,h,f,s)=>[
 // <emerald-rush-v3-hard-notes>
   t(2727,1,3,0),t(3519,4,5,0),s(4113,5208,[[4113,2,4,1],[4212,1.5,4],[4311,0,4],[4410,0,4],[4509,2,4],[4608,2,4],[4708,0,4],[4808,0,4],[4908,2,4],[5008,2,4],[5108,0,4],[5208,0,4]]),f(5308,4,5),
   t(6107,2,5,0),t(6506,0,5,0),s(6906,8504,[[6906,1,4],[7106,1,4,3],[7406,0,3,3],[7905,1,3,3],[8504,0,2]]),t(8904,0,5,0),
@@ -22989,9 +23044,9 @@ const emeraldRushHardNotes=((t,h,f,s)=>[
   t(143194,0,5,0),t(143590,0,5,0),t(143986,0,5,0),t(144779,0,8,0),
   f(144878,3,4),
 // </emerald-rush-v3-hard-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
 
-const emeraldRushExpertNotes=((t,h,f,s)=>[
+const emeraldRushExpertNotes=mhLazyNotes((t,h,f,s)=>[
 // <emerald-rush-v3-expert-notes>
   f(2331,1,3),t(2727,3,3,0),t(3519,4,5,0),s(4113,5208,[[4113,2,4,1],[4212,1.5,4],[4311,0,4],[4410,0,4],[4509,2,4],[4608,2,4],[4708,0,4],[4808,0,4],[4908,2,4],[5008,2,4],[5108,0,4],[5208,0,4]]),
   f(5308,4,5),t(5707,0,3,0),t(6107,4,5,0),t(6506,0,5,0),
@@ -23086,9 +23141,9 @@ const emeraldRushExpertNotes=((t,h,f,s)=>[
   t(140422,5,3,0),t(141214,3,3,0),t(141412,0,5,0),t(142402,4,5,0),
   h(143194,0,2,144085),h(143194,6,5,144085),t(144779,4,8,0),f(144878,8,4),
 // </emerald-rush-v3-expert-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
 
-const emeraldRushMasterNotes=((t,h,f,s)=>[
+const emeraldRushMasterNotes=mhLazyNotes((t,h,f,s)=>[
 // <emerald-rush-v3-master-notes>
   t(2727,2,2,0),t(3519,5,4,0),s(4113,5208,[[4113,2,3,1],[4212,1.5,3],[4311,0,3],[4410,0,3],[4509,2,3],[4608,2,3],[4708,0,3],[4808,0,3],[4908,2,3],[5008,2,3],[5108,0,3],[5208,0,3]]),f(5308,7,4,2),
   t(6107,5,4,0),t(6506,3,4,0),s(6906,8504,[[6906,1.5,3],[7106,1.5,3,3],[7406,0,2,3],[7905,1.5,2,3],[8504,0,2]]),t(7306,5,4,0),
@@ -23197,7 +23252,7 @@ const emeraldRushMasterNotes=((t,h,f,s)=>[
   t(140422,6,2,0),t(140422,10,2,0),t(141214,0,2,0),t(141412,1,4,0),
   t(142402,0,4,0),h(143194,2,4,144085),h(143194,7,2,144085),t(144779,0,6,0),
 // </emerald-rush-v3-master-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
 
 const emeraldRushCharts=Object.freeze({
   EASY:mhChart(1,emeraldRushEasyNotes,EMERALD_RUSH_DURATION_MS,6),
@@ -23207,7 +23262,7 @@ const emeraldRushCharts=Object.freeze({
   MASTER:mhChart(9,emeraldRushMasterNotes,EMERALD_RUSH_DURATION_MS,6),
 });
 const WRATH_OF_THE_THORN_KING_DURATION_MS=96444;
-const wrathOfTheThornKingEasyNotes=((t,h,f,s)=>[
+const wrathOfTheThornKingEasyNotes=mhLazyNotes((t,h,f,s)=>[
 // <wrath-of-the-thorn-king-v3-easy-notes>
   h(2839,1,4,4031),t(4356,3,4,0),t(6742,1,4,0),t(8044,0,4,0),
   t(9780,1,4,0),h(11082,1,3,11841,0,[[11082,1,3],[11516,0,4],[11841,0,6]]),t(13683,0,6,0),h(14115,2,6,15194),
@@ -23237,9 +23292,9 @@ const wrathOfTheThornKingEasyNotes=((t,h,f,s)=>[
   t(91879,0,3,0),t(91879,9,3,0),t(92297,2,6,0),t(93564,4,6,0),
   t(93776,7,4,0),t(94836,8,4,0),
 // </wrath-of-the-thorn-king-v3-easy-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
 
-const wrathOfTheThornKingNormalNotes=((t,h,f,s)=>[
+const wrathOfTheThornKingNormalNotes=mhLazyNotes((t,h,f,s)=>[
 // <wrath-of-the-thorn-king-v3-normal-notes>
   h(2839,5,4,4031),t(4356,7,3,0),t(5224,5,4,0),t(6742,3,4,0),
   t(8044,1,4,0),t(9129,3,4,0),t(9780,7,4,0),t(11732,5,4,0),
@@ -23273,9 +23328,9 @@ const wrathOfTheThornKingNormalNotes=((t,h,f,s)=>[
   t(90204,0,6,0),t(91460,2,6,0),f(91879,0,6),t(92297,0,3,0),
   t(92297,9,3,0),t(93564,0,6,0),t(93776,1,4,0),t(94836,3,4,0),
 // </wrath-of-the-thorn-king-v3-normal-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
 
-const wrathOfTheThornKingHardNotes=((t,h,f,s)=>[
+const wrathOfTheThornKingHardNotes=mhLazyNotes((t,h,f,s)=>[
 // <wrath-of-the-thorn-king-v3-hard-notes>
   s(2839,4031,[[2839,1,2],[2946,1,3],[3055,1,3],[3163,1,4],[3271,1,4],[3380,2.5,4,2],[3488,3,4],[3597,3,4],[3705,3,4],[3814,2,3],[3922,2,3],[4031,2,2]]),t(4356,3,3,0),t(4682,3,8,0),s(5658,7393,[[5658,4.5,3,1],[5983,3,3],[6309,1.5,3,2],[6634,0.5,3,1],[6959,1,3,2],[7285,1.5,3],[7393,1.5,3]]),
   t(8044,5,4,0),t(8152,7,5,0),t(9129,7,4,0),t(9780,7,4,0),
@@ -23320,9 +23375,9 @@ const wrathOfTheThornKingHardNotes=((t,h,f,s)=>[
   t(92297,2,4,0),t(92297,9,3,0),f(92716,0,5),t(93564,2,5,0),
   t(93776,0,4,0),t(94836,1,4,0),
 // </wrath-of-the-thorn-king-v3-hard-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
 
-const wrathOfTheThornKingExpertNotes=((t,h,f,s)=>[
+const wrathOfTheThornKingExpertNotes=mhLazyNotes((t,h,f,s)=>[
 // <wrath-of-the-thorn-king-v3-expert-notes>
   t(2839,7,4,0),s(3271,4790,[[3271,4,4,3],[3380,4.5,4],[3488,4.5,4],[3597,4.5,4],[3705,4.5,3,3],[3814,4,3],[3922,4,3],[4031,4,3],[4139,5,3],[4248,5,3],[4356,5,3],[4465,5,2],[4573,5,2],[4682,5,2],[4790,5,2]],1),s(3380,4790,[[3380,2,2,3],[4790,1,2]]),t(5224,7,4,0),
   s(5658,7393,[[5658,5,3,1],[5983,3.5,3],[6309,1.5,3,2],[6634,0,3,1],[6959,0.5,3,2],[7285,1,3],[7393,1,3]]),t(6742,7,4,0),t(8044,1,4,0),t(8152,3,8,0),
@@ -23376,9 +23431,9 @@ const wrathOfTheThornKingExpertNotes=((t,h,f,s)=>[
   t(93140,7,3,0),t(93564,0,5,0),t(93776,0,4,0),t(94836,0,4,0),
   t(94836,7,3,0),
 // </wrath-of-the-thorn-king-v3-expert-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
 
-const wrathOfTheThornKingMasterNotes=((t,h,f,s)=>[
+const wrathOfTheThornKingMasterNotes=mhLazyNotes((t,h,f,s)=>[
 // <wrath-of-the-thorn-king-v3-master-notes>
   t(1991,1,3,0),t(2839,3,3,0),s(3271,4790,[[3271,3,3,1],[3380,3.5,3,2],[3488,4,3],[3597,4,3],[3705,4,2,3],[3814,3.5,2],[3922,3.5,2],[4031,3.5,2],[4139,5,2],[4248,5,2],[4356,5,2],[4465,5,2],[4573,5,2],[4682,5,2],[4790,5,2]],1),s(3380,4790,[[3380,2,2,3],[4790,0,2]]),
   t(5224,7,3,0),s(5658,7393,[[5658,5,2,1],[5983,3.5,2],[6309,1.5,2,2],[6634,0,2,1],[6959,0.5,2,2],[7285,1,2],[7393,1,2]]),t(6742,7,3,0),t(8044,1,3,0),
@@ -23439,7 +23494,7 @@ const wrathOfTheThornKingMasterNotes=((t,h,f,s)=>[
   t(93564,1,4,0),t(93670,0,3,0),t(93776,1,3,0),t(94836,0,3,0),
   t(94836,5,3,0),
 // </wrath-of-the-thorn-king-v3-master-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
 
 const wrathOfTheThornKingCharts=Object.freeze({
   EASY:mhChart(1,wrathOfTheThornKingEasyNotes,WRATH_OF_THE_THORN_KING_DURATION_MS,6),
@@ -23450,7 +23505,7 @@ const wrathOfTheThornKingCharts=Object.freeze({
 });
 
 const MONSTER_DURATION_MS=265068;
-const monsterEasyNotes=((t,h,f,s)=>[
+const monsterEasyNotes=mhLazyNotes((t,h,f,s)=>[
 // <monster-v3-easy-notes>
   t(1938,7,4,0),t(4938,8,4,0),t(5383,0,12,0),t(6716,9,3,0),
   t(6716,0,3,0),t(7160,5,4,0),t(7605,2,6,0),h(8493,0,6,9160,0,[[8493,0,6],[8827,1,4],[9160,2,3]]),
@@ -23532,9 +23587,9 @@ const monsterEasyNotes=((t,h,f,s)=>[
   t(259364,8,4,0),t(260697,7,4,0),t(261808,5,4,0),t(262030,7,4,0),
   t(263586,8,4,0),
 // </monster-v3-easy-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
 
-const monsterNormalNotes=((t,h,f,s)=>[
+const monsterNormalNotes=mhLazyNotes((t,h,f,s)=>[
 // <monster-v3-normal-notes>
   f(1938,5,4),t(4938,7,4,0),t(5383,0,12,0),t(6716,0,3,0),
   t(6716,9,3,0),t(7160,3,4,0),t(7605,4,6,0),t(8271,1,4,0),
@@ -23629,9 +23684,9 @@ const monsterNormalNotes=((t,h,f,s)=>[
   t(258253,5,4,0),t(259364,0,4,0),t(260697,1,4,0),t(261808,0,4,0),
   t(262030,1,4,0),t(263586,0,4,0),
 // </monster-v3-normal-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
 
-const monsterHardNotes=((t,h,f,s)=>[
+const monsterHardNotes=mhLazyNotes((t,h,f,s)=>[
 // <monster-v3-hard-notes>
   f(1938,3,4),t(4494,1,4,0),t(4938,5,4,0),t(5383,0,8,0),
   t(6271,4,5,0),t(6494,1,4,0),t(6716,4,5,0),t(7160,7,4,0),
@@ -23756,9 +23811,9 @@ const monsterHardNotes=((t,h,f,s)=>[
   t(259919,1,4,0),t(260697,0,4,0),t(260919,0,4,0),t(261808,1,4,0),
   t(262030,1,4,0),t(262475,1,4,0),t(263586,0,4,0),
 // </monster-v3-hard-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
 
-const monsterExpertNotes=((t,h,f,s)=>[
+const monsterExpertNotes=mhLazyNotes((t,h,f,s)=>[
 // <monster-v3-expert-notes>
   h(1938,1,4,2716,1),t(4494,3,4,0),t(4716,1,4,0),t(4938,3,4,0),
   t(5383,0,8,0),t(6271,0,5,0),t(6494,1,4,0),f(6716,6,5),
@@ -23910,9 +23965,9 @@ const monsterExpertNotes=((t,h,f,s)=>[
   t(260697,0,4,0),t(261808,1,4,0),t(262030,3,4,0),t(262475,5,4,0),
   t(262808,7,4,0),t(263586,8,4,0),
 // </monster-v3-expert-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
 
-const monsterMasterNotes=((t,h,f,s)=>[
+const monsterMasterNotes=mhLazyNotes((t,h,f,s)=>[
 // <monster-v3-master-notes>
   s(1938,2716,[[1938,2,2,3],[2716,1,2]]),h(1938,7,3,2716,1),t(4494,5,3,0),t(4716,7,3,0),
   t(4938,5,3,0),t(5383,2,6,0),t(5827,5,4,0),t(6049,7,4,0),
@@ -24089,7 +24144,7 @@ const monsterMasterNotes=((t,h,f,s)=>[
   t(260919,3,3,0),t(261808,5,3,0),t(262030,5,3,0),t(262475,3,3,0),
   t(262808,7,3,0),t(263586,5,3,0),
 // </monster-v3-master-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
 
 const monsterCharts=Object.freeze({
   EASY:mhChart(1,monsterEasyNotes,MONSTER_DURATION_MS,6),
@@ -24100,7 +24155,7 @@ const monsterCharts=Object.freeze({
 });
 
 const MONSTER_SHORT_DURATION_MS=110808;
-const monsterShortEasyNotes=((t,h,f,s)=>[
+const monsterShortEasyNotes=mhLazyNotes((t,h,f,s)=>[
 // <monster-short-v3-easy-notes>
   t(2272,5,4,0),t(4938,7,4,0),t(5383,0,12,0),t(6716,4,6,0),
   t(7160,7,4,0),h(7605,8,3,8271,0,[[7605,8,3],[7938,7,4],[8271,6,6]]),t(8938,6,6,0),t(9382,4,6,0),
@@ -24135,9 +24190,9 @@ const monsterShortEasyNotes=((t,h,f,s)=>[
   h(104042,2,6,104709),t(104931,2,6,0),t(106042,1,4,0),t(106264,2,6,0),
   t(107153,0,6,0),t(109153,0,4,0),
 // </monster-short-v3-easy-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
 
-const monsterShortNormalNotes=((t,h,f,s)=>[
+const monsterShortNormalNotes=mhLazyNotes((t,h,f,s)=>[
 // <monster-short-v3-normal-notes>
   f(2272,5,4),t(4938,3,4,0),t(5383,0,12,0),t(6271,2,6,0),
   t(6716,4,6,0),t(7160,7,4,0),h(7605,6,2,8271,0,[[7605,6,2],[7938,5,4],[8271,4,6]]),t(8938,4,6,0),
@@ -24176,9 +24231,9 @@ const monsterShortNormalNotes=((t,h,f,s)=>[
   t(102931,0,6,0),f(103597,2,6),h(104042,0,6,104709),t(104931,0,6,0),
   t(106042,0,4,0),t(106264,2,6,0),f(107153,0,6),t(109153,1,4,0),
 // </monster-short-v3-normal-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
 
-const monsterShortHardNotes=((t,h,f,s)=>[
+const monsterShortHardNotes=mhLazyNotes((t,h,f,s)=>[
 // <monster-short-v3-hard-notes>
   f(2272,7,4),t(3605,5,4,0),t(4494,8,4,0),t(4938,5,4,0),
   t(5383,4,8,0),t(6271,4,5,0),t(6716,7,5,0),t(7160,5,4,0),
@@ -24230,9 +24285,9 @@ const monsterShortHardNotes=((t,h,f,s)=>[
   t(105375,2,5,0),t(106042,1,4,0),t(106264,2,5,0),f(107153,4,5),
   t(108042,6,5,0),t(109153,8,4,0),
 // </monster-short-v3-hard-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
 
-const monsterShortExpertNotes=((t,h,f,s)=>[
+const monsterShortExpertNotes=mhLazyNotes((t,h,f,s)=>[
 // <monster-short-v3-expert-notes>
   h(2272,1,4,2716,1),t(3605,3,4,0),t(4494,0,2,0),t(4494,4,2,0),
   t(4716,3,2,0),t(4716,7,2,0),t(4938,6,2,0),t(4938,10,2,0),
@@ -24294,9 +24349,9 @@ const monsterShortExpertNotes=((t,h,f,s)=>[
   t(105375,4,5,0),t(106042,1,4,0),t(106264,4,5,0),f(107153,2,5),
   h(108042,7,5,108819),t(109153,7,4,0),t(109597,7,4,0),
 // </monster-short-v3-expert-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
 
-const monsterShortMasterNotes=((t,h,f,s)=>[
+const monsterShortMasterNotes=mhLazyNotes((t,h,f,s)=>[
 // <monster-short-v3-master-notes>
   h(2272,7,3,2716,1),t(3605,5,3,0),t(4494,7,3,0),t(4716,5,3,0),
   t(4938,3,3,0),t(5383,4,6,0),t(6049,7,4,0),t(6049,2,3,0),
@@ -24368,7 +24423,7 @@ const monsterShortMasterNotes=((t,h,f,s)=>[
   t(106042,9,3,0),t(106264,5,4,0),t(107153,7,4,0),t(107375,8,4,0),
   h(108042,7,4,108819),s(108153,108819,[[108153,3,2,3],[108819,2,2]]),t(109153,5,3,0),t(109597,7,3,0),
 // </monster-short-v3-master-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
 
 const monsterShortCharts=Object.freeze({
   EASY:mhChart(1,monsterShortEasyNotes,MONSTER_SHORT_DURATION_MS,6),
@@ -24379,7 +24434,7 @@ const monsterShortCharts=Object.freeze({
 });
 
 const ANIMA_DURATION_MS=115344;
-const animaEasyNotes=((t,h,f,s)=>[
+const animaEasyNotes=mhLazyNotes((t,h,f,s)=>[
 // <anima-v3-easy-notes>
   h(2816,1,4,4042),t(5432,0,4,0),h(8047,1,4,8947),t(9355,3,4,0),
   t(10663,3,4,0),t(11644,5,4,0),t(11971,4,6,0),t(12952,2,6,0),
@@ -24435,9 +24490,9 @@ const animaEasyNotes=((t,h,f,s)=>[
   t(109900,1,4,0),t(110064,0,4,0),t(110718,0,4,0),t(110881,1,4,0),
   t(111699,5,4,0),t(112353,7,4,0),t(112680,5,4,0),
 // </anima-v3-easy-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
 
-const animaNormalNotes=((t,h,f,s)=>[
+const animaNormalNotes=mhLazyNotes((t,h,f,s)=>[
 // <anima-v3-normal-notes>
   h(2816,5,3,4042),t(5432,7,3,0),t(6740,9,3,0),t(9355,5,4,0),
   t(10009,7,3,0),t(10663,8,4,0),t(11644,5,4,0),f(11971,6,6),
@@ -24504,9 +24559,9 @@ const animaNormalNotes=((t,h,f,s)=>[
   t(110554,1,4,0),t(110718,3,4,0),t(110881,3,4,0),t(111699,3,4,0),
   t(112353,1,4,0),f(112680,0,4),
 // </anima-v3-normal-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
 
-const animaHardNotes=((t,h,f,s)=>[
+const animaHardNotes=mhLazyNotes((t,h,f,s)=>[
 // <anima-v3-hard-notes>
   s(2816,4042,[[2816,3,2,3],[3306,2.5,3],[3633,4.5,3],[3715,4.5,3],[3960,4.5,4],[4042,4.5,4]]),s(4451,5350,[[4451,4,4],[4532,4,4],[4696,4,4,1],[5023,3.5,4],[5186,2,4],[5350,2,4]]),t(5432,9,3,0),t(6740,7,3,0),
   s(8047,8947,[[8047,3,4],[8211,2,3],[8293,1,3],[8374,1,3],[8538,2,2],[8620,2,3],[8783,3,3],[8947,3,4]]),t(9355,3,4,0),t(10009,5,3,0),t(10663,7,4,0),
@@ -24598,9 +24653,9 @@ const animaHardNotes=((t,h,f,s)=>[
   t(110881,0,4,0),t(111699,0,4,0),t(111862,3,4,0),t(112353,0,4,0),
   f(112680,3,4),
 // </anima-v3-hard-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
 
-const animaExpertNotes=((t,h,f,s)=>[
+const animaExpertNotes=mhLazyNotes((t,h,f,s)=>[
 // <anima-v3-expert-notes>
   s(2816,4042,[[2816,2,2,3],[3306,1.5,3],[3633,3.5,3],[3715,3.5,3],[3960,3.5,4],[4042,3.5,4]]),s(4451,5350,[[4451,1.5,4],[4532,1,4],[4696,1,4,1],[5023,0.5,4,2],[5186,0,4],[5350,0,4]]),t(5432,3,3,0),t(6740,1,3,0),
   s(8047,8947,[[8047,2,4],[8211,1,3],[8293,0,3],[8374,0,3],[8538,1,2],[8620,1,3],[8783,2,3],[8947,2,4]]),t(9355,1,4,0),t(10009,5,3,0),t(10336,3,4,0),
@@ -24714,9 +24769,9 @@ const animaExpertNotes=((t,h,f,s)=>[
   t(110881,8,4,0),t(111699,5,4,0),t(111862,8,4,0),t(112353,5,4,0),
   f(112680,8,4),
 // </anima-v3-expert-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
 
-const animaMasterNotes=((t,h,f,s)=>[
+const animaMasterNotes=mhLazyNotes((t,h,f,s)=>[
 // <anima-v3-master-notes>
   s(2816,4042,[[2816,1.5,2,3],[3306,1,2,1],[3633,2.5,2],[3715,3,2,3],[3960,2.5,3],[4042,2.5,3]],1),s(2816,4042,[[2816,4,2,3],[4042,5,2]]),s(4451,5350,[[4451,1.5,3],[4532,1,3],[4696,1,3,1],[5023,0.5,3,2],[5186,0,3],[5350,0,3]]),t(5432,3,2,0),
   f(5595,5,2,2),t(6740,4,2,0),t(6740,8,2,0),s(7393,8701,[[7393,3,2],[7557,3,2],[7639,3,2],[7720,3,2],[7884,5,3],[7966,5,3],[8047,4.5,3,2],[8211,4,3],[8374,4,2],[8538,4,2,3],[8701,4.5,2]]),
@@ -24862,10 +24917,10 @@ const animaMasterNotes=((t,h,f,s)=>[
   h(111535,8,2,112271),t(111862,0,2,0),t(112353,7,3,0),t(112434,2,3,0),
   f(112680,9,3,2),
 // </anima-v3-master-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
 
 const JOURNEY_DURATION_MS=164196;
-const journeyEasyNotes=((t,h,f,s)=>[
+const journeyEasyNotes=mhLazyNotes((t,h,f,s)=>[
 // <journey-v3-easy-notes>
   t(2147,4,6,0),t(3085,6,6,0),t(4022,6,6,0),t(4491,6,6,0),
   t(4960,4,6,0),t(6835,6,6,0),t(7772,0,12,0),t(8710,2,6,0),
@@ -24927,9 +24982,9 @@ const journeyEasyNotes=((t,h,f,s)=>[
   t(160585,0,3,0),t(160585,9,3,0),t(161522,4,6,0),t(161991,4,6,0),
   t(162460,3,4,0),
 // </journey-v3-easy-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
 
-const journeyNormalNotes=((t,h,f,s)=>[
+const journeyNormalNotes=mhLazyNotes((t,h,f,s)=>[
 // <journey-v3-normal-notes>
   t(2147,4,6,0),t(3085,6,6,0),t(4022,6,6,0),t(4491,6,6,0),
   f(4960,4,6),t(6835,6,6,0),t(7772,0,12,0),t(8710,6,6,0),
@@ -25004,9 +25059,9 @@ const journeyNormalNotes=((t,h,f,s)=>[
   t(160116,0,6,0),t(160350,2,6,0),t(161288,4,6,0),f(161522,4,6),
   t(161991,9,3,0),t(161991,0,3,0),t(162460,7,4,0),
 // </journey-v3-normal-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
 
-const journeyHardNotes=((t,h,f,s)=>[
+const journeyHardNotes=mhLazyNotes((t,h,f,s)=>[
 // <journey-v3-hard-notes>
   t(2147,2,5,0),t(3085,4,5,0),t(3788,6,5,0),t(4022,7,5,0),
   t(4491,6,5,0),t(4725,5,4,0),f(4960,2,5),t(6366,0,5,0),
@@ -25109,9 +25164,9 @@ const journeyHardNotes=((t,h,f,s)=>[
   t(161522,9,3,0),t(161756,6,5,0),t(161991,6,5,0),t(162225,5,4,0),
   t(162460,3,4,0),t(162928,5,4,0),
 // </journey-v3-hard-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
 
-const journeyExpertNotes=((t,h,f,s)=>[
+const journeyExpertNotes=mhLazyNotes((t,h,f,s)=>[
 // <journey-v3-expert-notes>
   t(2147,4,5,0),t(2382,7,3,0),t(2850,7,5,0),h(3085,6,5,3554),
   t(3788,7,5,0),t(4022,6,5,0),t(4491,0,2,0),t(4491,4,2,0),
@@ -25271,9 +25326,9 @@ const journeyExpertNotes=((t,h,f,s)=>[
   t(161522,4,5,0),t(161756,0,5,0),t(161991,2,5,0),t(162225,1,4,0),
   t(162460,3,4,0),t(162811,4,5,0),t(162928,5,4,0),
 // </journey-v3-expert-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
 
-const journeyMasterNotes=((t,h,f,s)=>[
+const journeyMasterNotes=mhLazyNotes((t,h,f,s)=>[
 // <journey-v3-master-notes>
   t(2147,1,4,0),t(2382,4,2,0),t(2733,5,3,0),t(2850,7,4,0),
   h(3085,5,4,3554),t(3788,7,4,0),t(4022,8,4,0),t(4374,8,1,0),
@@ -25459,7 +25514,7 @@ const journeyMasterNotes=((t,h,f,s)=>[
   t(161756,2,3,0),t(161991,7,4,0),t(161991,2,3,0),t(162225,3,3,0),
   t(162460,3,3,0),t(162811,0,4,0),t(162928,0,3,0),
 // </journey-v3-master-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
 
 // 試作(2026-10-10・社長「こんなような譜面をモンビーですることは可能？」→「まず試作だけ見せて」)。公開しない。
 // 曲の 102.5 秒から切った34秒の音源に合わせた MASTER。参考譜面(Arcaea)のアークを2本同時のスライドに置き換えた
@@ -25477,7 +25532,7 @@ const mhSkySlide=(timeMs,endTimeMs,points,endFlick,hand,nodeMs)=>{
   const base=mhSlideV2(timeMs,endTimeMs,points.map(([at,lane,width,,ease])=>[at,lane,width,ease||0]),endFlick,nodeMs);
   return Object.freeze({...base,...(hand==='L'||hand==='R'?{hand}:{}),slidePoints:Object.freeze(base.slidePoints.map((point,index)=>Object.freeze({...point,sky:Math.max(0,Math.min(1,Number(points[index][3])||0))})))});
 };
-const sheriruthProtoMasterNotes=((t,h,f,s,T,F,S)=>[
+const sheriruthProtoMasterNotes=mhLazyNotes((t,h,f,s,T,F,S)=>[
 // <sheriruth-proto-master-notes>
   t(2001,6,3,0),T(2001,9,2),t(2244,3,3,0),t(2244,6,3,0),
   t(2406,6,3,0),t(2488,3,3,0),t(2650,9,3,0),t(2731,6,3,0),
@@ -25511,11 +25566,11 @@ const sheriruthProtoMasterNotes=((t,h,f,s,T,F,S)=>[
   t(27138,0,3,0),S(27462,32084,[[27462,0.5,2,1,0],[28921,0.5,2,0.75,0],[29003,1,2,0.5,0],[30867,1,2,0.25,0],[30949,1.5,2,0.25,0],[31678,1.5,2,0.25,0],[31759,2,2,0.25,0],[32084,2,2,0.25,0]],0,'L'),t(27462,3,3,0),S(27867,31841,[[27867,4.5,2,1,0],[28840,4.5,2,0.5,0],[28921,4,2,0.5,0],[30300,4,2,0,0],[30381,3.5,2,0,0],[31354,3.5,2,0,0],[31435,3,2,0,0],[31841,3,2,0,0]],0,'R'),
   t(32651,6,3,0),
 // </sheriruth-proto-master-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
 
 // 6段目 HELL(2026-10-21 社長「ジャーニーとアニマもヘル作って」)。曲の解析から HELL 用に一から作る(MASTER の写しではない)。
 // tools/mode/rhythm-hell-mix.js --song anima --write で目印の内側と Lv. を書く(手で書き換えない)
-const animaHellNotes=((t,h,f,s,T,F,S)=>[
+const animaHellNotes=mhLazyNotes((t,h,f,s,T,F,S)=>[
 // <anima-v3-hell-notes>
   S(2816,4042,[[2816,2,2,1,0],[2898,1.916,2,1,0],[2979,1.834,2,1,0],[3061,1.75,2,1,0],[3143,1.666,2,1,0],[3225,1.583,2,1,0],[3306,1.5,2,1,0],[3388,2.002,2,0.75,0],[3470,2.503,2,0.5,0],[3551,2.998,2,0.25,0],[3633,3.5,2,0,0],[4042,3.5,3,0,0]],1,'L'),S(4451,5350,[[4451,1.5,3,0,0],[4532,1,3,0,0],[4696,1,3,0,0],[4778,0.875,3,0,0],[4859,0.751,3,0.25,0],[4941,0.625,3,0.5,0],[5023,0.5,3,0.75,0],[5105,0.248,3,1,0],[5186,0,3,1,0],[5350,0,3,1,0]],0,'L'),T(5432,2,2,1),T(5595,4,2,1),
   t(6740,4,2,0),S(7393,8701,[[7393,3,2,0,0],[8701,3,2,0,0]],0,'R'),S(7393,8701,[[7393,1,2,1,0],[8211,1,2,1,0],[8538,2,2,1,0],[8701,2,2,1,0]],0,'L'),t(9355,5,3,0),
@@ -25649,11 +25704,11 @@ const animaHellNotes=((t,h,f,s,T,F,S)=>[
   h(111535,6,2,112271),T(111862,9,3,1),t(112353,3,3,0),t(112434,5,3,0),
   t(112598,7,3,0),f(112680,9,3),
 // </anima-v3-hell-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
 const animaHellChart=mhChart(58,animaHellNotes,ANIMA_DURATION_MS,6);
 // 6段目 HELL(2026-10-21 社長「ジャーニーとアニマもヘル作って」)。曲の解析から HELL 用に一から作る(MASTER の写しではない)。
 // tools/mode/rhythm-hell-mix.js --song journey --write で目印の内側と Lv. を書く(手で書き換えない)
-const journeyHellNotes=((t,h,f,s,T,F,S)=>[
+const journeyHellNotes=mhLazyNotes((t,h,f,s,T,F,S)=>[
 // <journey-v3-hell-notes>
   t(1913,4,2,0),T(1913,0,2,1),t(2147,7,2,0),t(2147,3,2,0),
   t(2382,10,2,0),t(2382,6,2,0),t(2733,9,3,0),t(2850,5,4,0),
@@ -25835,7 +25890,7 @@ const journeyHellNotes=((t,h,f,s,T,F,S)=>[
   t(161991,3,3,0),t(161991,8,4,0),t(162225,9,3,0),t(162460,4,3,0),
   t(162460,9,3,0),t(162811,7,4,0),t(162928,8,3,0),t(162928,3,3,0),
 // </journey-v3-hell-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
 const journeyHellChart=mhChart(51,journeyHellNotes,JOURNEY_DURATION_MS,6);
 const animaCharts=Object.freeze({
   EASY:mhChart(1,animaEasyNotes,ANIMA_DURATION_MS,6),
@@ -25853,7 +25908,7 @@ const journeyCharts=Object.freeze({
 });
 // 2026-10-10 追加。ユーザーからmp4で受け取った新曲(Team Grimoire)。地上だけの5難易度(空中ノーツの難易度はあとから足す)
 const SHERIRUTH_DURATION_MS=135000;
-const sheriruthEasyNotes=((t,h,f,s)=>[
+const sheriruthEasyNotes=mhLazyNotes((t,h,f,s)=>[
 // <sheriruth-v3-easy-notes>
   h(2820,6,6,3306),t(4279,6,6,0),t(5901,6,6,0),t(6874,0,6,0),
   t(8496,6,6,0),t(9144,0,6,0),t(9469,6,6,0),t(9793,6,6,0),
@@ -25921,9 +25976,9 @@ const sheriruthEasyNotes=((t,h,f,s)=>[
   t(128502,6,6,0),t(129151,6,6,0),t(129799,6,6,0),t(130448,6,6,0),
   t(131097,6,6,0),t(131746,6,6,0),t(132394,6,6,0),
 // </sheriruth-v3-easy-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
 
-const sheriruthNormalNotes=((t,h,f,s)=>[
+const sheriruthNormalNotes=mhLazyNotes((t,h,f,s)=>[
 // <sheriruth-v3-normal-notes>
   h(2820,9,3,3306),t(4279,6,3,0),t(4928,0,3,0),t(5901,6,3,0),
   t(6874,0,3,0),t(7523,3,3,0),t(7847,6,3,0),t(8171,3,3,0),
@@ -26004,9 +26059,9 @@ const sheriruthNormalNotes=((t,h,f,s)=>[
   t(130124,6,3,0),t(130448,6,3,0),t(130772,6,3,0),t(131097,6,3,0),
   t(131421,6,3,0),t(131746,6,3,0),t(132070,6,3,0),t(132394,6,3,0),
 // </sheriruth-v3-normal-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
 
-const sheriruthHardNotes=((t,h,f,s)=>[
+const sheriruthHardNotes=mhLazyNotes((t,h,f,s)=>[
 // <sheriruth-v3-hard-notes>
   h(2820,9,3,3306),h(3793,6,3,4198),t(4279,6,3,0),t(4766,6,3,0),
   t(4928,0,3,0),t(5414,3,3,0),t(5901,6,3,0),h(6387,6,3,6793),
@@ -26105,9 +26160,9 @@ const sheriruthHardNotes=((t,h,f,s)=>[
   t(124610,0,3,0),t(125583,6,3,0),t(125907,0,3,0),t(125907,3,3,0),
   t(126232,3,3,0),t(126880,3,3,0),t(126880,9,3,0),s(127772,132475,[[127772,4.5,2],[128096,4.5,2],[128421,4.5,2],[128745,4.5,2],[129069,4,2],[129394,4,2],[129718,4,2],[130042,4,2],[130367,3.5,2],[130691,3.5,2],[131015,3.5,2],[131340,3,2],[131664,3,2],[131988,3,2],[132313,2.5,2],[132475,2.5,2]]),
 // </sheriruth-v3-hard-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
 
-const sheriruthExpertNotes=((t,h,f,s)=>[
+const sheriruthExpertNotes=mhLazyNotes((t,h,f,s)=>[
 // <sheriruth-v3-expert-notes>
   t(2820,3,3,0),h(2820,9,3,3306),t(3793,3,3,0),h(3793,6,3,4198),
   t(4279,6,3,0),t(4766,0,3,0),t(4766,6,3,0),t(4928,0,3,0),
@@ -26244,7 +26299,7 @@ const sheriruthExpertNotes=((t,h,f,s)=>[
   t(126880,3,3,0),t(126880,9,3,0),t(127043,9,3,0),s(127367,131989,[[127367,0.5,2],[128340,0.5,2],[128421,1,2],[130043,1,2],[130124,1.5,2],[131340,1.5,2],[131421,2,2],[131989,2,2]]),
   t(127448,9,3,0),s(127772,132475,[[127772,4.5,2],[128826,4.5,2],[128908,4,2],[130286,4,2],[130367,3.5,2],[131178,3.5,2],[131259,3,2],[131989,3,2],[132070,2.5,2],[132475,2.5,2]]),t(132556,3,3,0),
 // </sheriruth-v3-expert-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
 
 const sheriruthMasterNotes=((t,h,f,s)=>[
 // <sheriruth-v3-master-notes>
@@ -26420,7 +26475,7 @@ const sheriruthMasterNotes=((t,h,f,s)=>[
 // 2026-10-13 社長「ヘル譜面で水平クロスは意味ない・クロスのときは上下を活用」: 見せ場1の地上で編む所(108.48・109.85・111.07秒)と空中の入り口(111.96秒)の
 // 同じ高さのまま左右が入れ替わる4か所を、交差したまま続く区間は帯の道を入れ替えて解き、元の交わる瞬間に右手が空中で1レーン越える短い上下の X に作り変えた
 // (左手は 107.34〜113.22秒ずっと地上)。HELL の水平クロスは rhythm-chart-hand-rules-check.js が0を見張る
-const sheriruthHellNotes=((t,h,f,s,T,F,S)=>[
+const sheriruthHellNotes=mhLazyNotes((t,h,f,s,T,F,S)=>[
 // <sheriruth-v3-hell-notes>
   h(2820,9,3,3306),t(2820,3,3,0),h(3225,0,3,3630),h(3793,6,3,4198),
   t(3793,3,3,0),t(4279,6,3,0),T(4766,6,3,1),t(4766,0,3,0),
@@ -26584,7 +26639,7 @@ const sheriruthHellNotes=((t,h,f,s,T,F,S)=>[
   T(127286,9,3,1),S(127367,131989,[[127367,0.5,2,1,0],[128340,0.5,2,1,0],[128421,1,2,1,0],[130043,1,2,1,0],[130124,1.5,2,1,0],[130367,1.5,2,1,0],[130692,2,2,1,0],[130773,2.5,2,1,0],[130854,3,2,1,0],[130935,3.5,2,1,0],[131421,3.5,2,1,0],[131502,3,2,1,0],[131584,2.5,2,1,0],[131665,2,2,1,0],[131746,1.5,2,1,0],[131989,1.5,2,1,0]],0,'L'),T(127448,9,3,1),S(127772,132475,[[127772,4.5,2,1,0],[128826,4.5,2,1,0],[128908,4,2,1,0],[129962,4,2,1,0],[130043,4,2,0.75,0],[130124,4,2,0.5,0],[130205,4,2,0.25,0],[130286,4,2,0,0],[130367,3.5,2,0,0],[130448,3.375,2,0,0],[130529,3.251,2,0,0],[130611,3.125,2,0,0],[130692,3,2,0,0],[130773,2.5,2,0,0],[130854,2,2,0,0],[130935,1.5,2,0,0],[131421,1.5,2,0,0],[131502,2,2,0,0],[131584,2.5,2,0,0],[131665,3,2,0,0],[131746,3.5,2,0,0],[131989,3.5,2,0,0],[132070,3.25,2,0,0],[132151,3,2,0,0],[132232,2.75,2,0,0],[132313,2.667,2,0,0],[132394,2.583,2,0,0],[132475,2.5,2,0,0]],0,'R'),
   T(132313,0,3,1),T(132556,3,3,1),
 // </sheriruth-v3-hell-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
 // 流れる速さの表(2026-10-10 社長の決定「音に合わせて画面が止まって動く演出」を公開版に入れる)。[時刻ms,倍率]。
 // 2026-10-11 社長「参考動画は2回か3回ぐらいテンポに合わせて止まっていて、かっこよかったから真似してほしい」で3回に作り直した。
 // 参考を1コマずつ測り直すと「叩く→止まる」を拍 258.5・260・261.5(この曲の 81959・82446・82932)で3回くり返していた。
@@ -27237,7 +27292,7 @@ const grievousLadyCharts=Object.freeze({
 });
 // 2026-10-11 追加。社長から mp3 で受け取った新曲。地上だけの5難易度(HELL はなし)。最初のノーツを2秒より後にするため、音源の頭に2秒の無音を足した
 const AGAINST_MY_OWN_SHADOW_DURATION_MS=118044;
-const againstMyOwnShadowEasyNotes=((t,h,f,s)=>[
+const againstMyOwnShadowEasyNotes=mhLazyNotes((t,h,f,s)=>[
 // <against-my-own-shadow-v3-easy-notes>
   t(2861,7,4,0),t(4957,5,4,0),h(6215,3,4,7891),t(9359,1,4,0),
   t(9568,3,4,0),t(10826,5,4,0),t(13131,3,4,0),t(13341,5,4,0),
@@ -27273,9 +27328,9 @@ const againstMyOwnShadowEasyNotes=((t,h,f,s)=>[
   t(114153,3,4,0),t(114572,5,4,0),t(114992,7,4,0),t(115411,4,6,0),
   t(116040,3,4,0),t(116459,5,4,0),
 // </against-my-own-shadow-v3-easy-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
 
-const againstMyOwnShadowNormalNotes=((t,h,f,s)=>[
+const againstMyOwnShadowNormalNotes=mhLazyNotes((t,h,f,s)=>[
 // <against-my-own-shadow-v3-normal-notes>
   t(2861,5,4,0),t(4538,3,3,0),t(4957,1,4,0),h(6215,0,4,7891),
   t(9359,1,4,0),t(9568,1,4,0),t(10826,3,4,0),t(13131,5,3,0),
@@ -27318,9 +27373,9 @@ const againstMyOwnShadowNormalNotes=((t,h,f,s)=>[
   t(113944,0,6,0),t(114572,1,4,0),t(114992,3,4,0),t(115411,4,6,0),
   t(116040,5,4,0),t(116459,7,4,0),
 // </against-my-own-shadow-v3-normal-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
 
-const againstMyOwnShadowHardNotes=((t,h,f,s)=>[
+const againstMyOwnShadowHardNotes=mhLazyNotes((t,h,f,s)=>[
 // <against-my-own-shadow-v3-hard-notes>
   t(2442,5,4,0),t(2861,8,4,0),f(3909,6,5),t(4538,5,3,0),
   t(4957,3,4,0),s(6215,7891,[[6215,0.5,3,1],[6529,2,3,2],[6843,2.5,3],[7158,2.5,3,1],[7472,4,3,2],[7787,4.5,3],[7891,4.5,3]]),t(9254,2,5,0),t(9359,1,4,0),
@@ -27376,9 +27431,9 @@ const againstMyOwnShadowHardNotes=((t,h,f,s)=>[
   t(115411,2,4,0),t(115411,9,3,0),t(116040,1,4,0),t(116144,5,4,0),
   t(116459,3,4,0),t(116564,7,4,0),
 // </against-my-own-shadow-v3-hard-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
 
-const againstMyOwnShadowExpertNotes=((t,h,f,s)=>[
+const againstMyOwnShadowExpertNotes=mhLazyNotes((t,h,f,s)=>[
 // <against-my-own-shadow-v3-expert-notes>
   t(2442,0,2,0),t(2442,4,2,0),t(2861,3,2,0),t(2861,7,2,0),
   t(3280,6,2,0),t(3280,10,2,0),t(3700,0,4,0),f(3909,0,5),
@@ -27466,9 +27521,9 @@ const againstMyOwnShadowExpertNotes=((t,h,f,s)=>[
   t(116144,7,4,0),t(116354,8,4,0),t(116459,7,4,0),t(116564,8,4,0),
   t(116668,7,4,0),
 // </against-my-own-shadow-v3-expert-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
 
-const againstMyOwnShadowMasterNotes=((t,h,f,s)=>[
+const againstMyOwnShadowMasterNotes=mhLazyNotes((t,h,f,s)=>[
 // <against-my-own-shadow-v3-master-notes>
   t(2442,7,3,0),t(2861,3,2,0),t(2861,7,2,0),t(3071,2,2,0),
   t(3071,8,2,0),t(3280,2,2,0),t(3280,9,2,0),t(3700,3,3,0),
@@ -27571,7 +27626,7 @@ const againstMyOwnShadowMasterNotes=((t,h,f,s)=>[
   t(116144,5,3,0),t(116354,9,3,0),t(116459,7,3,0),t(116564,9,3,0),
   t(116668,7,3,0),
 // </against-my-own-shadow-v3-master-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
 
 const againstMyOwnShadowCharts=Object.freeze({
   EASY:mhChart(1,againstMyOwnShadowEasyNotes,AGAINST_MY_OWN_SHADOW_DURATION_MS,6),
@@ -27585,7 +27640,7 @@ const againstMyOwnShadowCharts=Object.freeze({
 // 地上と空中が混ざる形・左右の手のスライドが重なる所は上下に分かれた交差(上の帯が越える・水平クロス0)。
 // tools/mode/rhythm-hell-mix.js --song against_my_own_shadow --write で目印の内側と Lv. を書く(手で書き換えない)。
 // デバッグ画面の試作の枠(RHYTHM_PROTO_SONGS の against_my_own_shadow_hell_debug)と、公開の印の後ろの RHYTHM_HELL_CHARTS が同じ譜面を指す
-const againstMyOwnShadowHellNotes=((t,h,f,s,T,F,S)=>[
+const againstMyOwnShadowHellNotes=mhLazyNotes((t,h,f,s,T,F,S)=>[
 // <against-my-own-shadow-v3-hell-notes>
   t(2442,5,3,0),t(2652,7,3,0),t(2861,5,3,0),t(2966,8,2,0),
   t(3071,9,3,0),t(3280,7,3,0),t(3490,10,2,0),t(3595,7,4,0),
@@ -27698,12 +27753,12 @@ const againstMyOwnShadowHellNotes=((t,h,f,s,T,F,S)=>[
   t(116040,5,3,0),t(116144,3,3,0),t(116354,7,3,0),t(116459,5,3,0),
   t(116564,9,3,0),t(116668,7,3,0),
 // </against-my-own-shadow-v3-hell-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
 const againstMyOwnShadowHellChart=mhChart(49,againstMyOwnShadowHellNotes,AGAINST_MY_OWN_SHADOW_DURATION_MS,6);
 
 // ===== ROSE(HANA・2026-10-18 追加。全編) =====
 const ROSE_DURATION_MS=165204;
-const roseEasyNotes=((t,h,f,s)=>[
+const roseEasyNotes=mhLazyNotes((t,h,f,s)=>[
 // <rose-v3-easy-notes>
   h(2116,5,4,3916),t(5956,3,4,0),t(9796,1,4,0),t(11716,0,4,0),
   t(13636,1,4,0),t(15556,3,4,0),t(17476,4,6,0),t(19396,3,4,0),
@@ -27746,9 +27801,9 @@ const roseEasyNotes=((t,h,f,s)=>[
   t(155716,7,4,0),t(156196,6,6,0),t(157396,4,6,0),t(158116,6,6,0),
   t(159076,6,6,0),t(160036,6,6,0),h(160996,6,6,162916),
 // </rose-v3-easy-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
 
-const roseNormalNotes=((t,h,f,s)=>[
+const roseNormalNotes=mhLazyNotes((t,h,f,s)=>[
 // <rose-v3-normal-notes>
   h(2116,5,3,3916),t(5956,3,3,0),t(9796,1,4,0),t(10516,0,12,0),
   t(11716,7,4,0),t(13636,8,4,0),t(15556,7,4,0),h(16276,8,2,17236,0,[[16276,8,2],[16756,7,4],[17236,6,6]]),
@@ -27800,9 +27855,9 @@ const roseNormalNotes=((t,h,f,s)=>[
   f(158116,4,6),t(158596,3,4,0),t(159076,0,3,0),t(159076,9,3,0),
   t(159556,3,4,0),t(160036,4,6,0),h(160996,6,6,162916),f(163876,5,3),
 // </rose-v3-normal-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
 
-const roseHardNotes=((t,h,f,s)=>[
+const roseHardNotes=mhLazyNotes((t,h,f,s)=>[
 // <rose-v3-hard-notes>
   s(2116,3676,[[2116,1,4],[2236,1,4],[2476,1,4],[2716,1,4,3],[3196,0,4],[3676,0,4]]),s(4036,5956,[[4036,1,3],[4396,1,3,1],[4756,2,3,2],[5116,4,3,1],[5476,2,3,2],[5836,1,3],[5956,1,3]]),t(7876,1,3,0),t(9796,3,4,0),
   t(10516,3,8,0),t(11716,3,4,0),t(12436,7,4,0),t(13636,5,4,0),
@@ -27872,9 +27927,9 @@ const roseHardNotes=((t,h,f,s)=>[
   t(159076,1,5,0),t(159316,0,5,0),t(159556,1,4,0),t(160036,4,5,0),
   t(160516,1,3,0),t(160996,4,5,0),s(161236,163156,[[161236,3,4,3],[161476,2.5,4],[161836,2.5,3],[162436,2.5,3,3],[163036,1,2],[163156,1,2]],1),t(163876,3,3,0),
 // </rose-v3-hard-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
 
-const roseExpertNotes=((t,h,f,s)=>[
+const roseExpertNotes=mhLazyNotes((t,h,f,s)=>[
 // <rose-v3-expert-notes>
   s(2116,3916,[[2116,5,3,3],[2476,4.5,3],[2836,4.5,3],[3196,2,3,2],[3556,1,3,3],[3916,3,3]]),t(5956,5,3,0),t(7876,3,3,0),t(9796,5,4,0),
   t(10516,1,8,0),h(10756,1,4,11356),t(11476,2,5,0),t(11716,0,4,0),
@@ -27983,9 +28038,9 @@ const roseExpertNotes=((t,h,f,s)=>[
   s(161236,163156,[[161236,3,4,1],[161476,2.5,4,2],[161836,2,3,3],[162436,2.5,3,3],[163036,0.5,2],[163156,0.5,2]]),t(161836,1,2,0),t(161956,1,2,0),t(162196,0,2,0),
   t(162436,0,4,0),t(162676,0,2,0),f(163276,2,5),t(163876,9,3,0),
 // </rose-v3-expert-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
 
-const roseMasterNotes=((t,h,f,s)=>[
+const roseMasterNotes=mhLazyNotes((t,h,f,s)=>[
 // <rose-v3-master-notes>
   s(2116,3676,[[2116,5,2],[2476,5,2],[2836,5,2],[3196,2,2,2],[3556,0,2],[3676,0,2]]),s(4036,5956,[[4036,1.5,2],[4156,1.5,2],[4276,1.5,2],[4396,1.5,2],[4516,1.5,2],[4636,1.5,3],[4756,1.5,3],[4876,1.5,3],[4996,3.5,3],[5116,3.5,3,1],[5236,3,3],[5356,1.5,3],[5476,1.5,2],[5596,1.5,2],[5716,1.5,2],[5836,1.5,2],[5956,1.5,2]]),f(7876,0,2,1),t(9796,3,3,0),
   t(10156,1,4,0),t(10516,0,6,0),h(10756,3,3,11356),t(11476,5,4,0),
@@ -28119,7 +28174,7 @@ const roseMasterNotes=((t,h,f,s)=>[
   s(161236,162316,[[161236,5,2,3],[162316,3,2]]),t(162436,6,3,0),t(162676,5,4,0),f(163276,7,4,2),
   t(163876,10,2,0),
 // </rose-v3-master-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
 
 const roseCharts=Object.freeze({
   EASY:mhChart(1,roseEasyNotes,ROSE_DURATION_MS,6),
@@ -28130,7 +28185,7 @@ const roseCharts=Object.freeze({
 });
 // 6段目 HELL(2026-10-18 社長「今後の新曲は基本ヘルあり」)。曲の解析から HELL 用に一から作る(MASTER の写しではない)。
 // tools/mode/rhythm-hell-mix.js --song rose --write で目印の内側と Lv. を書く(手で書き換えない)
-const roseHellNotes=((t,h,f,s,T,F,S)=>[
+const roseHellNotes=mhLazyNotes((t,h,f,s,T,F,S)=>[
 // <rose-v3-hell-notes>
   S(2116,3916,[[2116,5,2,1,0],[2836,5,2,1,0],[2956,4,2,0.75,0],[3076,3,2,0.5,0],[3196,2,2,0.25,0],[3316,1.667,2,0,0],[3436,1.333,2,0,0],[3556,1,2,0,0],[3676,1.833,2,0,0],[3796,2.667,2,0,0],[3916,3.5,2,0,0]],0,'R'),T(2596,8,2,1),t(5956,6,2,0),f(6436,6,2),
   t(6916,8,2,0),T(7876,8,2,1),t(9796,3,3,0),t(10156,5,4,0),
@@ -28293,12 +28348,12 @@ const roseHellNotes=((t,h,f,s,T,F,S)=>[
   S(161236,163156,[[161236,1.5,3,0,0],[163156,1.5,3,0,0]],0,'L'),S(161236,162316,[[161236,4,2,1,0],[161716,4,2,1,0],[162196,2.5,2,1,0],[162316,2.5,2,1,0]],0,'R'),T(162436,9,3,1),t(162676,7,4,0),
   t(163276,8,4,0),t(163396,7,3,0),f(163876,6,2),
 // </rose-v3-hell-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
 const roseHellChart=mhChart(51,roseHellNotes,ROSE_DURATION_MS,6);
 
 // ===== ROSE short ver.(2026-10-18 追加。全編の頭から2つ目のサビの終わりまで) =====
 const ROSE_SHORT_DURATION_MS=115452;
-const roseShortEasyNotes=((t,h,f,s)=>[
+const roseShortEasyNotes=mhLazyNotes((t,h,f,s)=>[
 // <rose-short-v3-easy-notes>
   h(2116,1,4,3676),t(7876,0,4,0),t(9796,1,4,0),t(11716,3,4,0),
   t(13636,5,4,0),t(15556,3,4,0),t(17476,0,6,0),t(19396,0,4,0),
@@ -28330,9 +28385,9 @@ const roseShortEasyNotes=((t,h,f,s)=>[
   h(111556,6,6,112756),t(112996,8,4,0),t(113476,9,3,0),t(113476,0,3,0),
   t(113956,0,12,0),
 // </rose-short-v3-easy-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
 
-const roseShortNormalNotes=((t,h,f,s)=>[
+const roseShortNormalNotes=mhLazyNotes((t,h,f,s)=>[
 // <rose-short-v3-normal-notes>
   h(2116,7,3,3676),t(5956,5,3,0),t(9796,3,4,0),t(11716,1,4,0),
   t(13636,3,4,0),t(14356,0,12,0),t(15556,8,4,0),t(17476,6,6,0),
@@ -28368,9 +28423,9 @@ const roseShortNormalNotes=((t,h,f,s)=>[
   t(111316,4,6,0),t(112276,6,6,0),t(112996,7,4,0),t(113476,0,3,0),
   t(113476,9,3,0),t(113956,4,6,0),t(114196,0,12,0),
 // </rose-short-v3-normal-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
 
-const roseShortHardNotes=((t,h,f,s)=>[
+const roseShortHardNotes=mhLazyNotes((t,h,f,s)=>[
 // <rose-short-v3-hard-notes>
   s(2116,3676,[[2116,4,4],[2236,4,4],[2476,4,4],[2716,4,4,3],[3196,2,4],[3676,2,4]]),s(4036,5956,[[4036,1,3],[4396,1,3,1],[4756,2,3,2],[5116,4,3,1],[5476,2,3,2],[5836,1,3],[5956,1,3]]),t(7876,3,3,0),t(9796,1,4,0),
   t(10516,1,8,0),t(11716,5,4,0),t(12436,8,4,0),t(13636,7,4,0),
@@ -28419,9 +28474,9 @@ const roseShortHardNotes=((t,h,f,s)=>[
   h(111556,0,5,112756),t(112996,1,4,0),t(113236,2,5,0),t(113476,0,5,0),
   t(113716,2,1,0),t(113836,2,5,0),t(114196,6,5,0),
 // </rose-short-v3-hard-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
 
-const roseShortExpertNotes=((t,h,f,s)=>[
+const roseShortExpertNotes=mhLazyNotes((t,h,f,s)=>[
 // <rose-short-v3-expert-notes>
   s(2116,3676,[[2116,5,3,3],[2476,4.5,3],[2836,4.5,3],[3196,2,3,2],[3556,0,3],[3676,0,3]]),t(5956,1,3,0),t(7876,0,3,0),t(9796,3,4,0),
   t(10516,0,8,0),t(10756,0,4,0),t(11716,1,4,0),t(12436,5,4,0),
@@ -28496,9 +28551,9 @@ const roseShortExpertNotes=((t,h,f,s)=>[
   t(113236,4,5,0),t(113476,2,5,0),t(113716,4,1,0),t(113836,2,5,0),
   t(113956,0,5,0),f(114196,2,5),
 // </rose-short-v3-expert-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
 
-const roseShortMasterNotes=((t,h,f,s)=>[
+const roseShortMasterNotes=mhLazyNotes((t,h,f,s)=>[
 // <rose-short-v3-master-notes>
   s(2116,3676,[[2116,5,2],[2476,5,2],[2836,5,2],[3196,2,2,2],[3556,0,2],[3676,0,2]]),s(4036,5956,[[4036,1.5,2],[4156,1.5,2],[4276,1.5,2],[4396,1.5,2],[4516,1.5,2],[4636,1.5,3],[4756,1.5,3],[4876,1.5,3],[4996,3.5,3],[5116,3.5,3,1],[5236,3,3],[5356,1.5,3],[5476,1.5,2],[5596,1.5,2],[5716,1.5,2],[5836,1.5,2],[5956,1.5,2]]),t(7876,2,2,0),t(9796,3,3,0),
   t(10516,0,6,0),t(10756,0,3,0),s(11476,12316,[[11476,1.5,3],[11596,1.5,3],[11716,1.5,2],[11836,3,2],[11956,3,2,3],[12076,3.5,2],[12196,2,2],[12316,3.5,2]]),t(12436,5,3,0),
@@ -28590,7 +28645,7 @@ const roseShortMasterNotes=((t,h,f,s)=>[
   t(112996,1,3,0),t(113236,1,4,0),t(113476,0,4,0),t(113476,6,3,0),
   t(113716,2,1,0),t(113836,0,4,0),t(113956,3,4,0),f(114196,3,4,2),
 // </rose-short-v3-master-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
 
 const roseShortCharts=Object.freeze({
   EASY:mhChart(1,roseShortEasyNotes,ROSE_SHORT_DURATION_MS,6),
@@ -28601,7 +28656,7 @@ const roseShortCharts=Object.freeze({
 });
 // 6段目 HELL(2026-10-18 社長「今後の新曲は基本ヘルあり」)。曲の解析から HELL 用に一から作る(MASTER の写しではない)。
 // tools/mode/rhythm-hell-mix.js --song rose_short --write で目印の内側と Lv. を書く(手で書き換えない)
-const roseShortHellNotes=((t,h,f,s,T,F,S)=>[
+const roseShortHellNotes=mhLazyNotes((t,h,f,s,T,F,S)=>[
 // <rose-short-v3-hell-notes>
   S(2116,3676,[[2116,5,2,1,0],[2716,5,2,1,0],[2836,5,2,0.75,0],[2956,4,2,0.5,0],[3076,3,2,0.25,0],[3196,2,2,0,0],[3316,1.333,2,0,0],[3436,0.667,2,0,0],[3556,0,2,0,0],[3676,0,2,0,0]],0,'R'),T(2596,4,2,1),S(4036,5956,[[4036,1.5,2,0,0],[4876,1.5,3,0,0],[4996,3.5,3,0,0],[5116,3.5,3,0,0],[5236,3,3,0,0],[5356,1.5,3,0,0],[5956,1.5,2,0,0]],0,'L'),f(6436,0,2),
   t(7876,5,2,0),T(7876,1,2,1),t(8836,9,2,0),T(8836,5,2,1),
@@ -28713,12 +28768,12 @@ const roseShortHellNotes=((t,h,f,s,T,F,S)=>[
   f(113476,2,3,1),t(113716,10,1,0),t(113836,7,4,0),t(113956,3,3,0),
   t(113956,8,4,0),f(114196,8,4),
 // </rose-short-v3-hell-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
 const roseShortHellChart=mhChart(49,roseShortHellNotes,ROSE_SHORT_DURATION_MS,6);
 
 // ===== SAD SONG(2026-10-18 追加。全編) =====
 const SAD_SONG_DURATION_MS=218556;
-const sadSongEasyNotes=((t,h,f,s)=>[
+const sadSongEasyNotes=mhLazyNotes((t,h,f,s)=>[
 // <sad-song-v3-easy-notes>
   t(2890,0,12,0),t(3936,1,4,0),t(5681,0,6,0),t(6727,0,6,0),
   t(7076,0,6,0),t(8471,0,12,0),h(9518,0,6,10913),t(11262,6,6,0),
@@ -28809,9 +28864,9 @@ const sadSongEasyNotes=((t,h,f,s)=>[
   t(214971,0,6,0),t(215320,0,6,0),t(215495,0,6,0),t(216018,0,12,0),
   t(216367,2,6,0),t(216715,2,6,0),t(217239,2,6,0),
 // </sad-song-v3-easy-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
 
-const sadSongNormalNotes=((t,h,f,s)=>[
+const sadSongNormalNotes=mhLazyNotes((t,h,f,s)=>[
 // <sad-song-v3-normal-notes>
   t(2890,0,12,0),t(3936,5,4,0),h(4285,6,6,5506),t(5681,6,6,0),
   t(6727,4,6,0),t(7076,6,6,0),t(8471,0,12,0),h(9518,2,6,10913),
@@ -28915,9 +28970,9 @@ const sadSongNormalNotes=((t,h,f,s)=>[
   t(215320,6,6,0),t(215495,4,6,0),t(216018,4,6,0),t(216367,0,6,0),
   t(216715,0,6,0),t(217239,2,6,0),
 // </sad-song-v3-normal-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
 
-const sadSongHardNotes=((t,h,f,s)=>[
+const sadSongHardNotes=mhLazyNotes((t,h,f,s)=>[
 // <sad-song-v3-hard-notes>
   t(2367,1,3,0),t(2890,3,8,0),t(3936,3,4,0),t(4111,0,4,0),
   h(4285,6,5,5506),t(5681,7,5,0),t(6029,7,4,0),t(6727,4,5,0),
@@ -29058,9 +29113,9 @@ const sadSongHardNotes=((t,h,f,s)=>[
   t(215495,2,5,0),t(215669,4,1,0),t(216018,6,5,0),t(216367,4,5,0),
   t(216541,6,5,0),t(216715,7,5,0),t(217239,7,5,0),
 // </sad-song-v3-hard-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
 
-const sadSongExpertNotes=((t,h,f,s)=>[
+const sadSongExpertNotes=mhLazyNotes((t,h,f,s)=>[
 // <sad-song-v3-expert-notes>
   h(2367,1,3,2716),t(2890,3,8,0),s(3675,5593,[[3675,2,2,3],[5593,1,2]]),t(3936,7,4,0),
   t(4111,8,4,0),h(4285,6,5,5506),t(5681,6,5,0),t(6029,5,4,0),
@@ -29226,9 +29281,9 @@ const sadSongExpertNotes=((t,h,f,s)=>[
   t(215843,7,5,0),t(216018,7,5,0),t(216192,7,3,0),t(216367,4,5,0),
   t(216541,6,5,0),t(216715,2,5,0),t(216890,3,4,0),t(217239,0,5,0),
 // </sad-song-v3-expert-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
 
-const sadSongMasterNotes=((t,h,f,s)=>[
+const sadSongMasterNotes=mhLazyNotes((t,h,f,s)=>[
 // <sad-song-v3-master-notes>
   h(2367,4,2,2716),t(2890,4,6,0),h(3588,7,4,4983,0,[[3588,7,4],[3936,7,3],[4285,7,3],[4634,8,2],[4983,8,1]]),t(5681,1,4,0),
   t(6029,3,3,0),t(6727,0,6,0),t(7076,3,4,0),t(7773,6,2,0),
@@ -29418,7 +29473,7 @@ const sadSongMasterNotes=((t,h,f,s)=>[
   t(216541,8,4,0),t(216715,7,4,0),t(216803,1,3,0),t(216890,7,3,0),
   t(217152,6,2,0),t(217239,0,4,0),
 // </sad-song-v3-master-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
 
 const sadSongCharts=Object.freeze({
   EASY:mhChart(1,sadSongEasyNotes,SAD_SONG_DURATION_MS,6),
@@ -29428,7 +29483,7 @@ const sadSongCharts=Object.freeze({
   MASTER:mhChart(9,sadSongMasterNotes,SAD_SONG_DURATION_MS,6),
 });
 // tools/mode/rhythm-hell-mix.js --song sad_song --write で目印の内側と Lv. を書く(手で書き換えない)
-const sadSongHellNotes=((t,h,f,s,T,F,S)=>[
+const sadSongHellNotes=mhLazyNotes((t,h,f,s,T,F,S)=>[
 // <sad-song-v3-hell-notes>
   h(2367,4,2,2716),t(2890,6,6,0),t(3064,5,3,0),t(3326,10,2,0),
   h(3588,8,4,4983),t(5681,0,6,0),h(5855,0,3,6291),t(6378,2,2,0),
@@ -29626,12 +29681,12 @@ const sadSongHellNotes=((t,h,f,s,T,F,S)=>[
   t(216018,7,4,0),t(216192,4,2,0),t(216367,7,4,0),t(216541,2,3,0),
   t(216541,7,4,0),h(216715,7,4,217064),t(217152,6,2,0),t(217239,8,4,0),
 // </sad-song-v3-hell-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
 const sadSongHellChart=mhChart(43,sadSongHellNotes,SAD_SONG_DURATION_MS,6);
 
 // ===== SAD SONG short ver.(2026-10-18 追加。全編の頭から1つ目のサビの終わりまで) =====
 const SAD_SONG_SHORT_DURATION_MS=82440;
-const sadSongShortEasyNotes=((t,h,f,s)=>[
+const sadSongShortEasyNotes=mhLazyNotes((t,h,f,s)=>[
 // <sad-song-short-v3-easy-notes>
   t(2890,0,12,0),t(3588,6,6,0),t(3937,6,6,0),h(4285,6,6,5506),
   t(5681,6,6,0),t(6727,2,6,0),t(7076,4,6,0),t(7774,7,4,0),
@@ -29670,9 +29725,9 @@ const sadSongShortEasyNotes=((t,h,f,s)=>[
   t(76491,6,6,0),t(76840,6,6,0),t(77537,6,6,0),h(77886,6,6,79020),
   t(79281,4,6,0),t(79630,3,4,0),h(79979,2,3,81200,0,[[79979,2,3],[80328,1,4],[80589,1,4],[80938,0,6],[81200,0,6]]),
 // </sad-song-short-v3-easy-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
 
-const sadSongShortNormalNotes=((t,h,f,s)=>[
+const sadSongShortNormalNotes=mhLazyNotes((t,h,f,s)=>[
 // <sad-song-short-v3-normal-notes>
   t(2367,1,3,0),t(2890,0,12,0),t(3937,6,6,0),h(4285,6,6,5506),
   t(5681,2,6,0),t(6029,5,4,0),t(6727,6,6,0),t(7076,6,6,0),
@@ -29716,9 +29771,9 @@ const sadSongShortNormalNotes=((t,h,f,s)=>[
   t(76840,2,6,0),t(77537,0,6,0),h(77886,0,6,79020),t(79281,4,6,0),
   t(79630,8,4,0),h(79979,8,2,81200,1,[[79979,8,2],[80328,8,3],[80589,7,4],[80938,7,4],[81200,6,6]]),
 // </sad-song-short-v3-normal-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
 
-const sadSongShortHardNotes=((t,h,f,s)=>[
+const sadSongShortHardNotes=mhLazyNotes((t,h,f,s)=>[
 // <sad-song-short-v3-hard-notes>
   t(2367,1,3,0),t(2890,1,8,0),t(3588,4,5,0),t(3937,6,5,0),
   t(4111,3,4,0),t(4285,1,5,0),h(4373,5,3,5506),t(5681,6,5,0),
@@ -29776,9 +29831,9 @@ const sadSongShortHardNotes=((t,h,f,s)=>[
   t(77537,6,5,0),t(77799,0,4,0),h(77886,6,5,79020),t(79107,0,5,0),
   t(79281,2,5,0),t(79630,0,4,0),s(79805,81200,[[79805,2,4],[79979,2,4,3],[80153,1,3,3],[80328,1.5,3],[80502,1.5,3,1],[80677,1,3,2],[80851,0,2],[81025,0,2],[81113,0,2],[81200,0,2]],1),
 // </sad-song-short-v3-hard-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
 
-const sadSongShortExpertNotes=((t,h,f,s)=>[
+const sadSongShortExpertNotes=mhLazyNotes((t,h,f,s)=>[
 // <sad-song-short-v3-expert-notes>
   t(2367,3,3,0),t(2890,4,8,0),t(3064,5,4,0),t(3413,9,3,0),
   s(3588,4983,[[3588,5,3,1],[3849,4.5,3],[4111,3,3],[4373,1,3,2],[4634,0,3],[4896,0,3],[4983,0,3]]),t(3937,0,5,0),t(4111,1,4,0),t(4285,0,2,0),
@@ -29849,9 +29904,9 @@ const sadSongShortExpertNotes=((t,h,f,s)=>[
   t(80502,3,4,0),t(80677,1,4,0),t(80677,8,3,0),t(81025,0,5,0),
   t(81200,1,4,0),
 // </sad-song-short-v3-expert-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
 
-const sadSongShortMasterNotes=((t,h,f,s)=>[
+const sadSongShortMasterNotes=mhLazyNotes((t,h,f,s)=>[
 // <sad-song-short-v3-master-notes>
   h(2367,4,2,2716),t(2890,4,6,0),t(2977,1,4,0),t(3064,8,3,0),
   t(3326,6,2,0),t(3413,3,2,0),s(3588,4983,[[3588,5,2,1],[3849,4.5,2],[4111,3,2],[4373,1,2,2],[4634,0,2],[4896,0,2],[4983,0,2]]),t(3937,0,4,0),
@@ -29929,7 +29984,7 @@ const sadSongShortMasterNotes=((t,h,f,s)=>[
   t(79281,2,3,0),t(79630,9,3,0),t(79805,6,3,0),s(79892,81200,[[79892,4,3,1],[80066,3.5,3,2],[80153,3,3,3],[80241,3.5,3],[80415,3.5,3],[80502,3.5,3,1],[80589,3,3],[80677,2.5,3,2],[80851,1.5,3],[81025,1.5,3],[81113,1.5,3],[81200,1.5,3]],1),
   t(80241,2,4,0),t(80502,5,3,0),t(80677,2,3,0),
 // </sad-song-short-v3-master-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
 
 const sadSongShortCharts=Object.freeze({
   EASY:mhChart(1,sadSongShortEasyNotes,SAD_SONG_SHORT_DURATION_MS,6),
@@ -29939,7 +29994,7 @@ const sadSongShortCharts=Object.freeze({
   MASTER:mhChart(9,sadSongShortMasterNotes,SAD_SONG_SHORT_DURATION_MS,6),
 });
 // tools/mode/rhythm-hell-mix.js --song sad_song_short --write で目印の内側と Lv. を書く(手で書き換えない)
-const sadSongShortHellNotes=((t,h,f,s,T,F,S)=>[
+const sadSongShortHellNotes=mhLazyNotes((t,h,f,s,T,F,S)=>[
 // <sad-song-short-v3-hell-notes>
   h(2367,2,2,2716),t(2890,2,6,0),t(2977,5,4,0),t(3064,7,3,0),
   t(3413,6,2,0),t(3500,4,1,0),S(3588,4983,[[3588,3,3,1,0],[3849,3,3,1,0],[3937,2.749,3,1,0],[4024,2.5,2,1,0],[4111,2.201,3,1,0],[4198,1.901,3,0.75,0],[4285,1.602,3,0.5,0],[4373,1.299,3,0.25,0],[4460,1,2,0,0],[4983,1,2,0,0]],0,'R'),t(3937,0,4,0),
@@ -30016,11 +30071,11 @@ const sadSongShortHellNotes=((t,h,f,s,T,F,S)=>[
   t(79281,0,3,0),t(79281,5,4,0),t(79630,7,3,0),t(79805,9,3,0),
   S(79892,81200,[[79892,4,3,0,0],[79979,3.75,3,1,0],[80066,3.5,3,1,0],[80153,3,3,1,0],[80241,3.5,3,1,0],[80415,3.5,3,1,0],[80502,3.5,3,0.75,0],[80589,3,3,0.5,0],[80677,2.5,3,0.25,0],[80764,2,3,0,0],[80851,1.5,3,0,0],[81200,1.5,3,0,0]],1,'R'),t(80241,2,4,0),t(80502,4,3,0),t(80677,1,3,0),
 // </sad-song-short-v3-hell-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
 const sadSongShortHellChart=mhChart(43,sadSongShortHellNotes,SAD_SONG_SHORT_DURATION_MS,6);
 // ===== Toward the Stars, Paradise or Truth short ver.(2026-10-19 追加・hitoyakyuko) =====
 const TOWARD_THE_STARS_SHORT_DURATION_MS=136800;
-const towardTheStarsShortEasyNotes=((t,h,f,s)=>[
+const towardTheStarsShortEasyNotes=mhLazyNotes((t,h,f,s)=>[
 // <toward-the-stars-short-v3-easy-notes>
   t(2961,5,4,0),t(4113,3,4,0),t(4322,0,4,0),t(5369,6,6,0),
   t(6625,5,4,0),t(7672,3,4,0),t(7882,0,4,0),t(8510,3,4,0),
@@ -30068,9 +30123,9 @@ const towardTheStarsShortEasyNotes=((t,h,f,s)=>[
   t(129123,2,6,0),t(129751,2,6,0),t(129961,3,4,0),t(130589,3,4,0),
   t(130798,2,6,0),t(131845,1,4,0),t(132474,8,4,0),
 // </toward-the-stars-short-v3-easy-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
 
-const towardTheStarsShortNormalNotes=((t,h,f,s)=>[
+const towardTheStarsShortNormalNotes=mhLazyNotes((t,h,f,s)=>[
 // <toward-the-stars-short-v3-normal-notes>
   t(2961,3,3,0),t(4113,1,3,0),t(4322,3,3,0),f(5369,4,6),
   t(6625,7,4,0),t(7672,5,4,0),t(7882,7,3,0),t(8091,8,4,0),
@@ -30123,9 +30178,9 @@ const towardTheStarsShortNormalNotes=((t,h,f,s)=>[
   t(128704,0,6,0),t(129123,0,6,0),t(129751,0,6,0),t(129961,0,3,0),
   t(130170,0,6,0),t(130798,0,6,0),t(131845,0,4,0),t(132474,0,3,0),
 // </toward-the-stars-short-v3-normal-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
 
-const towardTheStarsShortHardNotes=((t,h,f,s)=>[
+const towardTheStarsShortHardNotes=mhLazyNotes((t,h,f,s)=>[
 // <toward-the-stars-short-v3-hard-notes>
   t(2961,3,3,0),s(3694,4741,[[3694,1,4,3],[3799,1.5,4],[3903,1.5,4],[4008,1.5,4,1],[4113,1,4],[4217,0,4],[4322,1,4],[4427,1,4],[4531,1,4],[4636,0,4],[4741,0,4]]),t(5264,0,8,0),f(5369,2,5),
   t(6625,5,4,0),h(6730,7,5,7149),h(7672,5,4,8196),h(8510,7,3,8929),
@@ -30199,9 +30254,9 @@ const towardTheStarsShortHardNotes=((t,h,f,s)=>[
   t(130589,3,4,0),t(130798,0,5,0),f(131427,0,4),t(131845,1,4,0),
   t(132474,1,3,0),
 // </toward-the-stars-short-v3-hard-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
 
-const towardTheStarsShortExpertNotes=((t,h,f,s)=>[
+const towardTheStarsShortExpertNotes=mhLazyNotes((t,h,f,s)=>[
 // <toward-the-stars-short-v3-expert-notes>
   f(2961,3,3),s(3694,4741,[[3694,4,3,1],[4008,3.5,3],[4322,3,3],[4636,1.5,3,2],[4741,1,3]]),t(5264,1,8,0),f(5369,0,5),
   h(5788,5,1,6521,0,[[5788,5,1],[6207,3,5],[6521,5,1]]),t(6625,5,4,0),h(6730,6,5,7149),t(7672,5,4,0),
@@ -30288,9 +30343,9 @@ const towardTheStarsShortExpertNotes=((t,h,f,s)=>[
   h(129647,4,5,130380),t(130589,5,4,0),t(130798,2,5,0),t(130903,5,4,0),
   f(131427,5,4),h(131845,7,4,132683),
 // </toward-the-stars-short-v3-expert-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
 
-const towardTheStarsShortMasterNotes=((t,h,f,s)=>[
+const towardTheStarsShortMasterNotes=mhLazyNotes((t,h,f,s)=>[
 // <toward-the-stars-short-v3-master-notes>
   f(2961,8,2),s(3694,4741,[[3694,4.5,2,1],[4008,3.5,2],[4322,3,2],[4636,1.5,2],[4741,0.5,2]]),t(4113,0,2,0),t(4322,3,2,0),
   t(5264,4,6,0),f(5369,7,4,2),h(5788,6,1,6521,0,[[5788,6,1],[6207,5,4],[6521,6,1]]),t(6625,7,3,0),
@@ -30414,7 +30469,7 @@ const towardTheStarsShortMasterNotes=((t,h,f,s)=>[
   t(129542,3,3,0),h(129647,1,4,130380),t(130589,7,3,0),t(130694,5,3,0),
   t(130798,7,4,0),t(130903,5,3,0),f(131427,5,3,1),h(131845,9,3,132683),
 // </toward-the-stars-short-v3-master-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
 
 const towardTheStarsShortCharts=Object.freeze({
   EASY:mhChart(1,towardTheStarsShortEasyNotes,TOWARD_THE_STARS_SHORT_DURATION_MS,6),
@@ -30425,7 +30480,7 @@ const towardTheStarsShortCharts=Object.freeze({
 });
 // 6段目 HELL(新曲は基本 HELL あり・2026-10-18 社長)。曲の解析から HELL 用に一から作る(MASTER の写しではない)。
 // tools/mode/rhythm-hell-mix.js --song toward_the_stars_short --write で目印の内側と Lv. を書く(手で書き換えない)
-const towardTheStarsShortHellNotes=((t,h,f,s,T,F,S)=>[
+const towardTheStarsShortHellNotes=mhLazyNotes((t,h,f,s,T,F,S)=>[
 // <toward-the-stars-short-v3-hell-notes>
   S(2228,3903,[[2228,5,2,0,0],[2542,5,2,0,0],[2752,4.666,2,0,0],[2856,4.5,2,0,0],[3170,2,2,0,0],[3903,2,2,0,0]],0,'L'),T(2961,2,2,1),S(3170,3903,[[3170,4,2,1,0],[3380,4,2,1,0],[3799,3,2,1,0],[3903,3,2,1,0]],0,'R'),t(4113,6,2,0),
   t(4217,4,2,0),t(4322,6,2,0),t(4427,8,2,0),h(4636,6,2,5160),
@@ -30567,12 +30622,12 @@ const towardTheStarsShortHellNotes=((t,h,f,s,T,F,S)=>[
   t(130903,5,3,0),t(131113,4,2,0),t(131113,8,2,0),f(131427,3,3),
   t(131845,2,3,0),h(131950,1,2,132683),
 // </toward-the-stars-short-v3-hell-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
 const towardTheStarsShortHellChart=mhChart(50,towardTheStarsShortHellNotes,TOWARD_THE_STARS_SHORT_DURATION_MS,6);
 
 // ===== BLACK SHOUT(Roselia・2026-10-21 追加。手の流れを狙う配置 flowPlacement で作った最初の曲) =====
 const BLACK_SHOUT_DURATION_MS=109188;
-const blackShoutEasyNotes=((t,h,f,s)=>[
+const blackShoutEasyNotes=mhLazyNotes((t,h,f,s)=>[
 // <black-shout-v3-easy-notes>
   t(2934,3,4,0),h(3583,5,4,4150),t(4879,7,4,0),t(5528,7,4,0),
   t(7311,5,4,0),t(7473,7,4,0),t(8446,5,4,0),t(9418,3,4,0),
@@ -30627,9 +30682,9 @@ const blackShoutEasyNotes=((t,h,f,s)=>[
   t(104085,0,6,0),t(104734,3,4,0),t(105058,5,4,0),t(105382,3,4,0),
   t(106030,1,4,0),t(106517,0,4,0),t(106679,1,4,0),
 // </black-shout-v3-easy-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
 
-const blackShoutNormalNotes=((t,h,f,s)=>[
+const blackShoutNormalNotes=mhLazyNotes((t,h,f,s)=>[
 // <black-shout-v3-normal-notes>
   t(2934,5,4,0),h(3583,9,3,4150,1),t(4879,7,3,0),t(6176,5,3,0),
   t(7311,3,4,0),t(7473,0,4,0),t(8446,7,4,0),t(9418,8,4,0),
@@ -30694,9 +30749,9 @@ const blackShoutNormalNotes=((t,h,f,s)=>[
   t(105382,3,4,0),t(106030,1,4,0),t(106517,0,4,0),t(106679,1,4,0),
   t(107976,0,4,0),
 // </black-shout-v3-normal-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
 
-const blackShoutHardNotes=((t,h,f,s)=>[
+const blackShoutHardNotes=mhLazyNotes((t,h,f,s)=>[
 // <black-shout-v3-hard-notes>
   t(2934,1,4,0),h(3583,5,3,4150,1),h(4555,7,4,5852),t(6176,9,3,0),
   t(7311,1,4,0),t(7392,8,4,0),t(8446,7,4,0),t(9418,3,4,0),
@@ -30781,9 +30836,9 @@ const blackShoutHardNotes=((t,h,f,s)=>[
   t(105382,7,4,0),t(105868,8,4,0),t(106030,7,4,0),t(106517,5,4,0),
   t(106679,7,4,0),t(106841,8,4,0),t(107165,7,4,0),t(107976,8,4,0),
 // </black-shout-v3-hard-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
 
-const blackShoutExpertNotes=((t,h,f,s)=>[
+const blackShoutExpertNotes=mhLazyNotes((t,h,f,s)=>[
 // <black-shout-v3-expert-notes>
   h(2286,8,1,3502),t(2934,10,2,0),t(3583,7,3,0),t(3907,7,4,0),
   h(4555,7,4,5852),t(4879,3,3,0),t(5204,2,4,0),t(5528,2,4,0),
@@ -30887,9 +30942,9 @@ const blackShoutExpertNotes=((t,h,f,s)=>[
   h(106030,0,4,107084),t(106517,5,4,0),t(106679,6,4,0),t(107165,8,4,0),
   t(107976,7,4,0),
 // </black-shout-v3-expert-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
 
-const blackShoutMasterNotes=((t,h,f,s)=>[
+const blackShoutMasterNotes=mhLazyNotes((t,h,f,s)=>[
 // <black-shout-v3-master-notes>
   h(2286,6,1,3502),t(2934,9,3,0),t(3583,6,2,0),t(3907,9,3,0),
   h(4231,5,3,5528),t(4555,9,3,0),t(4879,9,2,0),t(5204,9,3,0),
@@ -31006,7 +31061,7 @@ const blackShoutMasterNotes=((t,h,f,s)=>[
   t(105949,7,3,0),h(106030,5,3,107084),t(106517,9,3,0),t(106679,9,3,0),
   t(107165,9,3,0),f(107489,7,3),t(107976,5,3,0),
 // </black-shout-v3-master-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
 
 const blackShoutCharts=Object.freeze({
   EASY:mhChart(1,blackShoutEasyNotes,BLACK_SHOUT_DURATION_MS,6),
@@ -31017,7 +31072,7 @@ const blackShoutCharts=Object.freeze({
 });
 // 6段目 HELL。曲の解析から HELL 用に一から作る(MASTER の写しではない)。
 // tools/mode/rhythm-hell-mix.js --song black_shout --write で目印の内側と Lv. を書く(手で書き換えない)
-const blackShoutHellNotes=((t,h,f,s,T,F,S)=>[
+const blackShoutHellNotes=mhLazyNotes((t,h,f,s,T,F,S)=>[
 // <black-shout-v3-hell-notes>
   h(2286,2,2,3502),f(2934,5,3),t(3583,4,2,0),t(3745,3,3,0),
   t(3907,5,3,0),t(4069,5,3,0),h(4231,4,2,5528),t(4555,0,3,0),
@@ -31148,12 +31203,12 @@ const blackShoutHellNotes=((t,h,f,s,T,F,S)=>[
   t(105949,3,3,0),h(106030,1,3,107084),t(106517,5,3,0),t(106679,7,3,0),
   t(107246,7,3,0),f(107489,7,3),t(107813,9,3,0),t(107976,7,3,0),
 // </black-shout-v3-hell-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
 const blackShoutHellChart=mhChart(61,blackShoutHellNotes,BLACK_SHOUT_DURATION_MS,6);
 
 // ===== light player(school food punishment・2026-10-23 追加。全編) =====
 const LIGHT_PLAYER_DURATION_MS=268776;
-const lightPlayerEasyNotes=((t,h,f,s)=>[
+const lightPlayerEasyNotes=mhLazyNotes((t,h,f,s)=>[
 // <light-player-v3-easy-notes>
   t(2708,3,4,0),t(5261,1,4,0),t(9889,0,4,0),t(10368,1,4,0),
   t(11644,0,12,0),t(12921,3,4,0),t(13240,4,6,0),t(13878,6,6,0),
@@ -31275,9 +31330,9 @@ const lightPlayerEasyNotes=((t,h,f,s)=>[
   t(263469,5,4,0),t(263788,8,4,0),t(264107,8,4,0),t(265065,7,4,0),
   t(265384,7,4,0),t(265703,8,4,0),t(266022,8,4,0),t(266341,7,4,0),
 // </light-player-v3-easy-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
 
-const lightPlayerNormalNotes=((t,h,f,s)=>[
+const lightPlayerNormalNotes=mhLazyNotes((t,h,f,s)=>[
 // <light-player-v3-normal-notes>
   t(2708,7,3,0),t(5261,9,3,0),t(7814,7,3,0),t(10368,5,3,0),
   t(11644,0,12,0),t(11963,6,6,0),t(12921,8,4,0),t(13240,4,6,0),
@@ -31420,9 +31475,9 @@ const lightPlayerNormalNotes=((t,h,f,s)=>[
   t(265065,1,4,0),t(265384,0,4,0),t(265703,1,4,0),t(266022,3,3,0),
   f(266341,1,3),
 // </light-player-v3-normal-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
 
-const lightPlayerHardNotes=((t,h,f,s)=>[
+const lightPlayerHardNotes=mhLazyNotes((t,h,f,s)=>[
 // <light-player-v3-hard-notes>
   t(2708,7,3,0),t(3665,9,3,0),t(5261,7,3,0),t(7814,5,3,0),
   f(10049,3,3),t(10368,7,3,0),t(11644,3,8,0),t(11963,6,5,0),
@@ -31616,9 +31671,9 @@ const lightPlayerHardNotes=((t,h,f,s)=>[
   t(265384,3,4,0),t(265703,3,4,0),t(266022,1,3,0),t(266341,3,3,0),
   t(266501,2,5,0),t(266661,3,4,0),
 // </light-player-v3-hard-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
 
-const lightPlayerExpertNotes=((t,h,f,s)=>[
+const lightPlayerExpertNotes=mhLazyNotes((t,h,f,s)=>[
 // <light-player-v3-expert-notes>
   t(2708,7,3,0),t(3665,9,3,0),t(5261,7,3,0),t(6219,5,3,0),
   t(7814,3,3,0),f(10049,5,3),t(10368,7,3,0),t(11644,1,8,0),
@@ -31847,9 +31902,9 @@ const lightPlayerExpertNotes=((t,h,f,s)=>[
   t(265384,1,4,0),t(265544,1,4,0),t(265703,0,4,0),t(266022,3,3,0),
   t(266182,3,3,0),t(266341,3,3,0),t(266501,2,4,0),t(266501,9,3,0),
 // </light-player-v3-expert-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
 
-const lightPlayerMasterNotes=((t,h,f,s)=>[
+const lightPlayerMasterNotes=mhLazyNotes((t,h,f,s)=>[
 // <light-player-v3-master-notes>
   t(2708,6,2,0),t(3665,8,2,0),t(5261,10,2,0),t(7814,8,2,0),
   t(9889,6,2,0),f(10049,8,2,2),t(10368,10,2,0),t(11644,4,6,0),
@@ -32120,7 +32175,7 @@ const lightPlayerMasterNotes=((t,h,f,s)=>[
   t(265544,1,3,0),t(265703,5,3,0),t(266022,0,2,0),t(266182,0,2,0),
   t(266341,0,2,0),t(266501,5,4,0),t(266581,0,3,0),t(266661,6,3,0),
 // </light-player-v3-master-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
 
 const lightPlayerCharts=Object.freeze({
   EASY:mhChart(1,lightPlayerEasyNotes,LIGHT_PLAYER_DURATION_MS,6),
@@ -32131,7 +32186,7 @@ const lightPlayerCharts=Object.freeze({
 });
 // 6段目 HELL。曲の解析から HELL 用に一から作る(MASTER の写しではない)。
 // tools/mode/rhythm-hell-mix.js --song light_player --write で目印の内側と Lv. を書く(手で書き換えない)
-const lightPlayerHellNotes=((t,h,f,s,T,F,S)=>[
+const lightPlayerHellNotes=mhLazyNotes((t,h,f,s,T,F,S)=>[
 // <light-player-v3-hell-notes>
   T(2708,8,2,1),h(3665,10,2,4224),S(3665,4224,[[3665,3,2,0,0],[4224,4,2,0,0]],0,'L'),f(5261,6,2),
   T(5740,10,2,1),T(6219,6,2,1),t(7814,4,2,0),f(10049,2,2),
@@ -32447,12 +32502,12 @@ const lightPlayerHellNotes=((t,h,f,s,T,F,S)=>[
   t(266341,10,2,0),t(266421,7,3,0),t(266501,8,4,0),t(266581,7,3,0),
   t(266661,9,3,0),
 // </light-player-v3-hell-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
 const lightPlayerHellChart=mhChart(54,lightPlayerHellNotes,LIGHT_PLAYER_DURATION_MS,6);
 
 // ===== light player short ver.(school food punishment・2026-10-23 追加。全編の頭から2つ目のサビの終わりまで) =====
 const LIGHT_PLAYER_SHORT_DURATION_MS=150552;
-const lightPlayerShortEasyNotes=((t,h,f,s)=>[
+const lightPlayerShortEasyNotes=mhLazyNotes((t,h,f,s)=>[
 // <light-player-short-v3-easy-notes>
   t(2712,7,4,0),t(5266,8,4,0),t(7819,7,4,0),t(10372,5,4,0),
   t(11649,0,12,0),t(11968,4,6,0),t(12925,7,4,0),t(13883,6,6,0),
@@ -32522,9 +32577,9 @@ const lightPlayerShortEasyNotes=((t,h,f,s)=>[
   t(146333,8,4,0),t(146652,6,6,0),t(147291,5,4,0),t(147610,7,4,0),
   t(147929,4,6,0),t(148567,3,4,0),t(149206,3,4,0),
 // </light-player-short-v3-easy-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
 
-const lightPlayerShortNormalNotes=((t,h,f,s)=>[
+const lightPlayerShortNormalNotes=mhLazyNotes((t,h,f,s)=>[
 // <light-player-short-v3-normal-notes>
   t(2712,1,3,0),t(3670,0,3,0),t(7819,1,3,0),t(8457,5,3,0),
   t(11649,0,12,0),t(11968,4,6,0),t(12606,6,6,0),t(12925,8,4,0),
@@ -32604,9 +32659,9 @@ const lightPlayerShortNormalNotes=((t,h,f,s)=>[
   t(146333,7,4,0),t(146652,6,6,0),t(147291,8,4,0),t(147610,7,4,0),
   t(147929,4,6,0),t(148248,5,4,0),t(148567,3,4,0),t(149206,3,4,0),
 // </light-player-short-v3-normal-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
 
-const lightPlayerShortHardNotes=((t,h,f,s)=>[
+const lightPlayerShortHardNotes=mhLazyNotes((t,h,f,s)=>[
 // <light-player-short-v3-hard-notes>
   t(2712,7,3,0),t(3670,9,3,0),t(6223,7,3,0),t(7819,5,3,0),
   t(8457,7,3,0),f(10372,9,3),t(11649,1,8,0),t(11968,4,5,0),
@@ -32714,9 +32769,9 @@ const lightPlayerShortHardNotes=((t,h,f,s)=>[
   t(148089,6,5,0),t(148248,7,4,0),t(148567,8,4,0),t(148887,7,4,0),
   t(149206,5,4,0),
 // </light-player-short-v3-hard-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
 
-const lightPlayerShortExpertNotes=((t,h,f,s)=>[
+const lightPlayerShortExpertNotes=mhLazyNotes((t,h,f,s)=>[
 // <light-player-short-v3-expert-notes>
   t(2712,3,3,0),t(5266,1,3,0),s(6223,7340,[[6223,1.5,4],[6303,1.5,4],[6542,1.5,4,3],[6941,0,4,3],[7340,1.5,4]]),s(6383,7340,[[6383,3.5,2,3],[7340,5,2]]),
   t(7819,1,3,0),t(8457,7,3,0),f(10372,9,3),t(11649,3,8,0),
@@ -32844,9 +32899,9 @@ const lightPlayerShortExpertNotes=((t,h,f,s)=>[
   t(147450,3,4,0),t(147610,0,4,0),t(147929,4,5,0),t(148089,6,5,0),
   s(148248,148807,[[148248,4,4],[148328,4,4],[148408,4,3],[148567,4,3],[148807,4,2]]),t(148887,5,4,0),t(149206,3,4,0),
 // </light-player-short-v3-expert-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
 
-const lightPlayerShortMasterNotes=((t,h,f,s)=>[
+const lightPlayerShortMasterNotes=mhLazyNotes((t,h,f,s)=>[
 // <light-player-short-v3-master-notes>
   t(2712,4,2,0),t(3670,2,2,0),s(6223,7340,[[6223,1.5,3],[6303,1.5,3],[6542,1.5,3,3],[6941,0,3,3],[7340,1.5,3]]),s(6383,7340,[[6383,3,2,3],[7340,5,2]]),
   t(7819,2,2,0),t(7978,4,2,0),h(8457,6,2,8936,1),f(10372,4,2,1),
@@ -32992,7 +33047,7 @@ const lightPlayerShortMasterNotes=((t,h,f,s)=>[
   t(147929,3,4,0),t(148089,0,4,0),s(148248,148807,[[148248,1.5,3],[148328,1.5,3],[148408,1.5,2],[148567,1.5,2],[148807,1.5,2]]),t(148887,6,3,0),
   t(149046,5,3,0),t(149206,7,3,0),
 // </light-player-short-v3-master-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
 
 const lightPlayerShortCharts=Object.freeze({
   EASY:mhChart(1,lightPlayerShortEasyNotes,LIGHT_PLAYER_SHORT_DURATION_MS,6),
@@ -33003,7 +33058,7 @@ const lightPlayerShortCharts=Object.freeze({
 });
 // 6段目 HELL。曲の解析から HELL 用に一から作る(MASTER の写しではない)。
 // tools/mode/rhythm-hell-mix.js --song light_player_short --write で目印の内側と Lv. を書く(手で書き換えない)
-const lightPlayerShortHellNotes=((t,h,f,s,T,F,S)=>[
+const lightPlayerShortHellNotes=mhLazyNotes((t,h,f,s,T,F,S)=>[
 // <light-player-short-v3-hell-notes>
   t(2712,2,2,0),t(3670,0,2,0),T(5266,2,2,1),S(6223,7340,[[6223,2,3,0,0],[7340,2,3,0,0]],0,'L'),
   S(6383,7340,[[6383,5,2,1,0],[6861,5,2,1,0],[7181,3,2,1,0],[7340,3,2,1,0]],0,'R'),T(7819,8,2,1),T(7978,10,2,1),h(8457,8,2,8936),
@@ -33176,12 +33231,12 @@ const lightPlayerShortHellNotes=((t,h,f,s,T,F,S)=>[
   t(148089,6,2,0),S(148248,148807,[[148248,4,3,0,0],[148807,4,2,0,0]],0,'L'),t(148887,9,3,0),t(148966,7,3,0),
   t(149046,5,3,0),t(149206,3,3,0),
 // </light-player-short-v3-hell-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
 const lightPlayerShortHellChart=mhChart(52,lightPlayerShortHellNotes,LIGHT_PLAYER_SHORT_DURATION_MS,6);
 
 // ===== 月が満ちる前に(Fuki Commune・2026-10-23 追加。全編) =====
 const TSUKI_GA_MICHIRU_MAE_NI_DURATION_MS=276660;
-const tsukiGaMichiruMaeNiEasyNotes=((t,h,f,s)=>[
+const tsukiGaMichiruMaeNiEasyNotes=mhLazyNotes((t,h,f,s)=>[
 // <tsuki-ga-michiru-mae-ni-v3-easy-notes>
   t(2954,5,4,0),h(3513,7,4,4789),t(5268,6,6,0),h(6225,7,3,6545),
   t(7821,5,4,0),t(8619,2,6,0),t(9417,5,4,0),h(10534,4,3,11013,0,[[10534,4,3],[10773,2,6],[11013,4,3]]),
@@ -33322,9 +33377,9 @@ const tsukiGaMichiruMaeNiEasyNotes=((t,h,f,s)=>[
   t(269842,0,12,0),t(270161,5,4,0),t(271917,6,6,0),t(272396,7,4,0),
   h(272715,0,12,274310),
 // </tsuki-ga-michiru-mae-ni-v3-easy-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
 
-const tsukiGaMichiruMaeNiNormalNotes=((t,h,f,s)=>[
+const tsukiGaMichiruMaeNiNormalNotes=mhLazyNotes((t,h,f,s)=>[
 // <tsuki-ga-michiru-mae-ni-v3-normal-notes>
   f(2954,5,3),h(3513,9,3,4789),t(5268,6,6,0),h(6225,6,2,6545),
   t(7821,3,3,0),t(8619,4,6,0),t(9417,7,3,0),t(10215,6,6,0),
@@ -33489,9 +33544,9 @@ const tsukiGaMichiruMaeNiNormalNotes=((t,h,f,s)=>[
   t(269204,3,4,0),t(269523,0,12,0),t(269842,0,12,0),t(270161,0,4,0),
   t(270640,0,4,0),t(271917,0,6,0),t(272396,3,4,0),h(272715,0,12,274310),
 // </tsuki-ga-michiru-mae-ni-v3-normal-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
 
-const tsukiGaMichiruMaeNiHardNotes=((t,h,f,s)=>[
+const tsukiGaMichiruMaeNiHardNotes=mhLazyNotes((t,h,f,s)=>[
 // <tsuki-ga-michiru-mae-ni-v3-hard-notes>
   t(2954,5,3,0),s(3513,4789,[[3513,2,3,1],[3752,3,3,2],[3991,4,3,1],[4231,3,3],[4470,2,3,2],[4709,1,3],[4789,1,3]]),t(5268,6,5,0),t(5428,7,5,0),
   h(6225,8,1,6545),t(7502,5,3,0),t(7821,5,3,0),t(8619,2,5,0),
@@ -33710,9 +33765,9 @@ const tsukiGaMichiruMaeNiHardNotes=((t,h,f,s)=>[
   t(270640,8,4,0),t(271917,7,5,0),t(272236,7,4,0),t(272396,5,4,0),
   h(272715,2,8,274310),
 // </tsuki-ga-michiru-mae-ni-v3-hard-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
 
-const tsukiGaMichiruMaeNiExpertNotes=((t,h,f,s)=>[
+const tsukiGaMichiruMaeNiExpertNotes=mhLazyNotes((t,h,f,s)=>[
 // <tsuki-ga-michiru-mae-ni-v3-expert-notes>
   t(2954,1,3,0),s(3513,4789,[[3513,2,3,1],[3752,3,3],[3991,4.5,3],[4231,3,3],[4470,1.5,3,2],[4709,0.5,3],[4789,0.5,3]]),f(3832,3,3),s(4311,4789,[[4311,5,2,3],[4789,4,2]]),
   t(5268,4,5,0),t(5428,6,5,0),s(5986,6704,[[5986,4,4],[6066,2,4],[6146,2,4],[6225,1.5,4],[6305,2,4],[6385,3,4],[6465,3,4],[6545,3,4],[6624,1.5,4],[6704,1.5,4]]),f(6385,2,3),
@@ -33975,9 +34030,9 @@ const tsukiGaMichiruMaeNiExpertNotes=((t,h,f,s)=>[
   t(270321,3,4,0),h(270640,3,4,271917,1),t(272236,0,4,0),t(272396,1,4,0),
   h(272715,2,8,274310),
 // </tsuki-ga-michiru-mae-ni-v3-expert-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
 
-const tsukiGaMichiruMaeNiMasterNotes=((t,h,f,s)=>[
+const tsukiGaMichiruMaeNiMasterNotes=mhLazyNotes((t,h,f,s)=>[
 // <tsuki-ga-michiru-mae-ni-v3-master-notes>
   t(2954,6,2,0),s(3513,4789,[[3513,2,2],[3752,3.5,2],[3991,5,2],[4231,3.5,2],[4470,1.5,2],[4709,0.5,2],[4789,0,2]]),f(3832,3,2,1),s(4390,4789,[[4390,4,2,3],[4789,3,2]]),
   t(5268,7,4,0),t(5428,8,4,0),h(6225,8,1,6545),t(7342,6,2,0),
@@ -34282,7 +34337,7 @@ const tsukiGaMichiruMaeNiMasterNotes=((t,h,f,s)=>[
   t(270321,1,3,0),h(270640,1,3,271917,1),t(272236,5,3,0),t(272396,3,3,0),
   t(272555,1,3,0),h(272715,3,6,274310),
 // </tsuki-ga-michiru-mae-ni-v3-master-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
 
 const tsukiGaMichiruMaeNiCharts=Object.freeze({
   EASY:mhChart(1,tsukiGaMichiruMaeNiEasyNotes,TSUKI_GA_MICHIRU_MAE_NI_DURATION_MS,6),
@@ -34293,7 +34348,7 @@ const tsukiGaMichiruMaeNiCharts=Object.freeze({
 });
 // 6段目 HELL。曲の解析から HELL 用に一から作る(MASTER の写しではない)。
 // tools/mode/rhythm-hell-mix.js --song tsuki_ga_michiru_mae_ni --write で目印の内側と Lv. を書く(手で書き換えない)
-const tsukiGaMichiruMaeNiHellNotes=((t,h,f,s,T,F,S)=>[
+const tsukiGaMichiruMaeNiHellNotes=mhLazyNotes((t,h,f,s,T,F,S)=>[
 // <tsuki-ga-michiru-mae-ni-v3-hell-notes>
   T(2954,8,2,1),S(3513,4789,[[3513,2,2,1,0],[3592,2.496,2,1,0],[3672,2.998,2,1,0],[3752,3.5,2,1,0],[3832,4.002,2,1,0],[3912,4.504,2,1,0],[3991,5,2,1,0],[4071,4.5,2,0.75,0],[4151,4,2,0.5,0],[4231,3.5,2,0.25,0],[4311,2.831,2,0,0],[4390,2.169,2,0,0],[4470,1.5,2,0,0],[4550,1.165,2,0,0],[4630,0.831,2,0,0],[4709,0.5,2,0,0],[4789,0,2,0,0]],0,'R'),t(4311,0,1,0),T(5268,1,4,1),
   T(5428,3,4,1),S(5826,6704,[[5826,3,2,1,0],[5906,3.5,2,1,0],[5986,3.5,2,1,0],[6066,2,3,1,0],[6146,2,3,0.75,0],[6225,1.5,3,0.5,0],[6305,2,3,0.25,0],[6385,3,3,0,0],[6545,3,2,0,0],[6624,1.5,2,0,0],[6704,1,2,0,0]],0,'L'),f(6385,10,2),T(7342,6,2,1),
@@ -34651,12 +34706,12 @@ const tsukiGaMichiruMaeNiHellNotes=((t,h,f,s,T,F,S)=>[
   t(270321,7,3,0),t(270640,9,3,0),h(270720,8,2,271997),T(271438,10,2,1),
   t(272236,5,3,0),t(272396,7,3,0),t(272555,9,3,0),h(272715,3,6,274310),
 // </tsuki-ga-michiru-mae-ni-v3-hell-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
 const tsukiGaMichiruMaeNiHellChart=mhChart(65,tsukiGaMichiruMaeNiHellNotes,TSUKI_GA_MICHIRU_MAE_NI_DURATION_MS,6);
 
 // ===== 月が満ちる前に short ver.(Fuki Commune・2026-10-23 追加。全編の頭から2つ目のサビの終わりまで) =====
 const TSUKI_GA_MICHIRU_MAE_NI_SHORT_DURATION_MS=111960;
-const tsukiGaMichiruMaeNiShortEasyNotes=((t,h,f,s)=>[
+const tsukiGaMichiruMaeNiShortEasyNotes=mhLazyNotes((t,h,f,s)=>[
 // <tsuki-ga-michiru-mae-ni-short-v3-easy-notes>
   t(2956,5,4,0),h(3435,7,4,4233),t(5350,8,4,0),t(5988,8,4,0),
   t(6308,6,6,0),t(7903,5,4,0),t(8701,2,6,0),t(9499,5,4,0),
@@ -34718,9 +34773,9 @@ const tsukiGaMichiruMaeNiShortEasyNotes=((t,h,f,s)=>[
   t(108238,0,4,0),t(109036,5,4,0),t(109355,3,4,0),t(109993,1,4,0),
   t(110313,0,12,0),
 // </tsuki-ga-michiru-mae-ni-short-v3-easy-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
 
-const tsukiGaMichiruMaeNiShortNormalNotes=((t,h,f,s)=>[
+const tsukiGaMichiruMaeNiShortNormalNotes=mhLazyNotes((t,h,f,s)=>[
 // <tsuki-ga-michiru-mae-ni-short-v3-normal-notes>
   t(2956,1,3,0),h(3435,5,3,4233),t(5350,7,4,0),t(5829,9,3,0),
   h(6308,6,6,6627),t(7744,5,4,0),t(7903,5,3,0),t(8701,2,6,0),
@@ -34790,9 +34845,9 @@ const tsukiGaMichiruMaeNiShortNormalNotes=((t,h,f,s)=>[
   t(108079,0,4,0),t(108238,0,3,0),t(108398,1,4,0),t(109036,3,4,0),
   t(109355,3,4,0),t(109993,3,4,0),t(110153,6,6,0),t(110313,0,12,0),
 // </tsuki-ga-michiru-mae-ni-short-v3-normal-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
 
-const tsukiGaMichiruMaeNiShortHardNotes=((t,h,f,s)=>[
+const tsukiGaMichiruMaeNiShortHardNotes=mhLazyNotes((t,h,f,s)=>[
 // <tsuki-ga-michiru-mae-ni-short-v3-hard-notes>
   t(2956,5,3,0),s(3435,4233,[[3435,4,2,3],[3754,5,3],[3994,5,3],[4153,5,4],[4233,5,4]]),t(5350,3,4,0),t(5829,5,3,0),
   t(5988,7,3,0),t(6308,7,5,0),t(7425,6,1,0),t(7744,7,4,0),
@@ -34884,9 +34939,9 @@ const tsukiGaMichiruMaeNiShortHardNotes=((t,h,f,s)=>[
   t(109036,5,4,0),t(109355,7,4,0),t(109993,8,4,0),t(110153,7,5,0),
   t(110313,6,5,0),t(110472,6,5,0),
 // </tsuki-ga-michiru-mae-ni-short-v3-hard-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
 
-const tsukiGaMichiruMaeNiShortExpertNotes=((t,h,f,s)=>[
+const tsukiGaMichiruMaeNiShortExpertNotes=mhLazyNotes((t,h,f,s)=>[
 // <tsuki-ga-michiru-mae-ni-short-v3-expert-notes>
   t(2956,1,3,0),h(3435,5,3,4552),s(3435,4552,[[3435,1,2,3],[4552,0,2]]),t(5350,3,4,0),
   t(5829,5,3,0),s(5988,6627,[[5988,4,4],[6068,4,3],[6148,1.5,3],[6228,1.5,3],[6308,1.5,2],[6387,1.5,3],[6467,3,3],[6547,3,3],[6627,3,4]]),t(6308,7,5,0),t(7425,2,1,0),
@@ -34997,9 +35052,9 @@ const tsukiGaMichiruMaeNiShortExpertNotes=((t,h,f,s)=>[
   t(109674,3,2,0),t(109674,7,2,0),t(109993,6,2,0),t(109993,10,2,0),
   t(110153,2,5,0),t(110313,0,5,0),t(110472,0,5,0),
 // </tsuki-ga-michiru-mae-ni-short-v3-expert-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
 
-const tsukiGaMichiruMaeNiShortMasterNotes=((t,h,f,s)=>[
+const tsukiGaMichiruMaeNiShortMasterNotes=mhLazyNotes((t,h,f,s)=>[
 // <tsuki-ga-michiru-mae-ni-short-v3-master-notes>
   t(2956,2,2,0),s(3435,4552,[[3435,1,2,3],[4552,2,2]]),h(3435,6,2,4552),t(5350,5,3,0),
   t(5829,8,2,0),s(5988,6627,[[5988,4,3],[6068,4,2],[6148,1.5,2],[6228,1.5,2],[6308,1.5,2],[6387,1.5,2],[6467,3,2],[6547,3,2],[6627,3,3]]),s(5988,6627,[[5988,5,2],[6627,5,2]]),s(6946,8222,[[6946,4,3],[7026,4,3],[7105,4,2],[7265,2,2,2],[7425,1.5,2],[7504,1.5,2],[7584,1.5,2,3],[7744,2,2],[7903,2,2],[8063,2,2],[8143,2.5,3],[8222,2,3]]),
@@ -35128,7 +35183,7 @@ const tsukiGaMichiruMaeNiShortMasterNotes=((t,h,f,s)=>[
   t(109196,8,2,0),t(109355,9,3,0),t(109674,0,3,0),t(109993,3,3,0),
   t(110073,5,3,0),t(110153,2,4,0),t(110313,7,4,0),f(110472,5,4,1),
 // </tsuki-ga-michiru-mae-ni-short-v3-master-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
 
 const tsukiGaMichiruMaeNiShortCharts=Object.freeze({
   EASY:mhChart(1,tsukiGaMichiruMaeNiShortEasyNotes,TSUKI_GA_MICHIRU_MAE_NI_SHORT_DURATION_MS,6),
@@ -35139,7 +35194,7 @@ const tsukiGaMichiruMaeNiShortCharts=Object.freeze({
 });
 // 6段目 HELL。曲の解析から HELL 用に一から作る(MASTER の写しではない)。
 // tools/mode/rhythm-hell-mix.js --song tsuki_ga_michiru_mae_ni_short --write で目印の内側と Lv. を書く(手で書き換えない)
-const tsukiGaMichiruMaeNiShortHellNotes=((t,h,f,s,T,F,S)=>[
+const tsukiGaMichiruMaeNiShortHellNotes=mhLazyNotes((t,h,f,s,T,F,S)=>[
 // <tsuki-ga-michiru-mae-ni-short-v3-hell-notes>
   t(2956,2,2,0),t(3276,4,2,0),h(3435,6,2,4552),S(3435,4552,[[3435,1,2,0,0],[3483,1.043,2,0,0],[3563,1.115,2,0,0],[3642,1.185,2,0,0],[3722,1.257,2,0,0],[3802,1.329,2,0,0],[3882,1.4,2,0.25,0],[3962,1.472,2,0.5,0],[4041,1.543,2,0.75,0],[4121,1.614,2,1,0],[4201,1.686,2,1,0],[4281,1.757,2,1,0],[4361,1.829,2,1,0],[4440,1.9,2,1,0],[4520,1.971,2,1,0],[4552,2,2,1,0]],0,'L'),
   t(5350,5,3,0),t(5510,7,4,0),S(5988,6627,[[5988,4,3,1,0],[6068,4,3,1,0],[6116,4,3,1,0],[6148,3.9,3,1,0],[6228,3.649,3,1,0],[6308,3.398,3,1,0],[6387,3.15,3,1,0],[6435,3,3,1,0],[6467,3,3,1,0],[6547,3,3,1,0],[6627,3,3,1,0]],0,'R'),S(5988,6627,[[5988,2,2,0,0],[6627,2,2,0,0]],0,'L'),
@@ -35283,12 +35338,12 @@ const tsukiGaMichiruMaeNiShortHellNotes=((t,h,f,s,T,F,S)=>[
   t(109993,7,3,0),t(110073,9,3,0),t(110153,8,4,0),t(110313,7,4,0),
   t(110392,9,3,0),f(110472,7,4),
 // </tsuki-ga-michiru-mae-ni-short-v3-hell-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
 const tsukiGaMichiruMaeNiShortHellChart=mhChart(65,tsukiGaMichiruMaeNiShortHellNotes,TSUKI_GA_MICHIRU_MAE_NI_SHORT_DURATION_MS,6);
 
 // ===== Rebellion ～Beyond the Lock～(オリジナル・2026-11-01 追加。Stay With Me ～Locked Fate～ の続きのお話) =====
 const REBELLION_DURATION_MS=254052;
-const rebellionEasyNotes=((t,h,f,s)=>[
+const rebellionEasyNotes=mhLazyNotes((t,h,f,s)=>[
 // <rebellion-v3-easy-notes>
   t(2631,7,4,0),t(4181,9,3,0),t(4646,8,4,0),t(5731,4,6,0),
   t(6351,6,6,0),t(6971,6,6,0),t(7746,7,4,0),t(8211,5,4,0),
@@ -35398,9 +35453,9 @@ const rebellionEasyNotes=((t,h,f,s)=>[
   t(248454,0,4,0),t(248608,1,4,0),t(249073,2,6,0),t(249227,1,4,0),
   t(250313,0,6,0),t(251553,0,4,0),t(252173,1,4,0),
 // </rebellion-v3-easy-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
 
-const rebellionNormalNotes=((t,h,f,s)=>[
+const rebellionNormalNotes=mhLazyNotes((t,h,f,s)=>[
 // <rebellion-v3-normal-notes>
   t(2631,3,4,0),t(4026,1,3,0),t(4181,6,2,0),t(4646,1,4,0),
   t(5731,0,6,0),t(6351,0,6,0),t(6971,2,6,0),t(7746,5,4,0),
@@ -35527,9 +35582,9 @@ const rebellionNormalNotes=((t,h,f,s)=>[
   t(250313,4,6,0),t(250468,6,6,0),t(250933,5,3,0),t(251553,3,4,0),
   t(252173,5,4,0),
 // </rebellion-v3-normal-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
 
-const rebellionHardNotes=((t,h,f,s)=>[
+const rebellionHardNotes=mhLazyNotes((t,h,f,s)=>[
 // <rebellion-v3-hard-notes>
   t(2631,3,4,0),t(4026,5,3,0),t(4181,8,1,0),t(4336,6,1,0),
   t(4646,3,4,0),t(5111,4,5,0),f(5421,7,4),t(5731,4,5,0),
@@ -35700,9 +35755,9 @@ const rebellionHardNotes=((t,h,f,s)=>[
   t(249227,7,4,0),t(249383,5,4,0),t(250313,2,5,0),t(250468,6,5,0),
   t(251476,1,5,0),t(251553,8,4,0),t(252018,7,4,0),t(252173,8,4,0),
 // </rebellion-v3-hard-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
 
-const rebellionExpertNotes=((t,h,f,s)=>[
+const rebellionExpertNotes=mhLazyNotes((t,h,f,s)=>[
 // <rebellion-v3-expert-notes>
   f(2011,1,3),t(2631,5,4,0),t(4026,3,3,0),t(4181,6,1,0),
   t(4336,8,1,0),t(4646,8,4,0),t(5111,4,5,0),f(5421,7,4),
@@ -35908,9 +35963,9 @@ const rebellionExpertNotes=((t,h,f,s)=>[
   t(249383,7,4,0),f(249693,7,4),t(250313,2,5,0),t(250468,2,5,0),
   t(251476,0,5,0),t(251553,5,4,0),t(252018,1,4,0),t(252173,0,4,0),
 // </rebellion-v3-expert-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
 
-const rebellionMasterNotes=((t,h,f,s)=>[
+const rebellionMasterNotes=mhLazyNotes((t,h,f,s)=>[
 // <rebellion-v3-master-notes>
   f(2011,2,2),h(2476,2,2,3716),t(2786,0,2,0),t(3173,5,2,0),
   t(3328,0,1,0),t(3793,6,1,0),t(4026,8,2,0),t(4181,10,1,0),
@@ -36238,7 +36293,7 @@ const rebellionMasterNotes=((t,h,f,s)=>[
   t(251941,2,3,0),t(252018,6,3,0),t(252096,3,3,0),t(252173,7,3,0),
   t(252251,0,3,0),
 // </rebellion-v3-master-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
 
 const rebellionCharts=Object.freeze({
   EASY:mhChart(1,rebellionEasyNotes,REBELLION_DURATION_MS,6),
@@ -36249,7 +36304,7 @@ const rebellionCharts=Object.freeze({
 });
 // 6段目 HELL。曲の解析から HELL 用に一から作る(MASTER の写しではない)。
 // tools/mode/rhythm-hell-mix.js --song rebellion --write で目印の内側と Lv. を書く(手で書き換えない)
-const rebellionHellNotes=((t,h,f,s,T,F,S)=>[
+const rebellionHellNotes=mhLazyNotes((t,h,f,s,T,F,S)=>[
 // <rebellion-v3-hell-notes>
   f(2011,2,2),h(2476,7,2,3716),t(2786,0,2,0),T(3173,5,2,1),
   t(3328,5,1,0),t(3793,6,1,0),t(4026,8,2,0),t(4181,10,1,0),
@@ -36544,12 +36599,12 @@ const rebellionHellNotes=((t,h,f,s,T,F,S)=>[
   t(250700,2,1,0),h(250933,1,2,251786),h(251088,9,2,251786),t(251941,0,3,0),
   t(252018,5,3,0),t(252096,0,3,0),t(252173,5,3,0),t(252251,3,3,0),
 // </rebellion-v3-hell-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
 const rebellionHellChart=mhChart(48,rebellionHellNotes,REBELLION_DURATION_MS,6);
 
 // ===== Rebellion ～Beyond the Lock～ short ver.(オリジナル・2026-11-01 追加。社長から届いた短い版の音源。全編の頭からの版で、全編と同じ拍の格子) =====
 const REBELLION_SHORT_DURATION_MS=152352;
-const rebellionShortEasyNotes=((t,h,f,s)=>[
+const rebellionShortEasyNotes=mhLazyNotes((t,h,f,s)=>[
 // <rebellion-short-v3-easy-notes>
   t(2786,7,4,0),t(4026,5,4,0),t(4181,7,3,0),t(4646,5,4,0),
   t(5111,6,6,0),t(5731,4,6,0),t(6351,6,6,0),t(6971,6,6,0),
@@ -36623,9 +36678,9 @@ const rebellionShortEasyNotes=((t,h,f,s)=>[
   t(149052,2,6,0),t(149362,4,6,0),t(149671,6,6,0),t(150292,8,4,0),
   t(150912,8,4,0),
 // </rebellion-short-v3-easy-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
 
-const rebellionShortNormalNotes=((t,h,f,s)=>[
+const rebellionShortNormalNotes=mhLazyNotes((t,h,f,s)=>[
 // <rebellion-short-v3-normal-notes>
   f(2786,1,4),t(4026,0,3,0),t(4181,2,2,0),t(4646,0,4,0),
   f(5111,0,6),t(5731,2,6,0),t(6351,6,6,0),t(6971,2,6,0),
@@ -36709,9 +36764,9 @@ const rebellionShortNormalNotes=((t,h,f,s)=>[
   t(148743,2,6,0),t(149052,0,6,0),t(149362,0,6,0),t(149671,2,6,0),
   t(150292,3,4,0),t(150602,3,4,0),t(150912,3,4,0),
 // </rebellion-short-v3-normal-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
 
-const rebellionShortHardNotes=((t,h,f,s)=>[
+const rebellionShortHardNotes=mhLazyNotes((t,h,f,s)=>[
 // <rebellion-short-v3-hard-notes>
   f(2786,5,4),t(4026,3,3,0),t(4181,6,1,0),t(4336,8,1,0),
   t(4646,8,4,0),t(5111,1,5,0),t(5189,8,4,0),f(5421,7,4),
@@ -36824,9 +36879,9 @@ const rebellionShortHardNotes=((t,h,f,s)=>[
   t(149052,6,5,0),t(149362,6,5,0),t(149671,4,5,0),t(149982,3,4,0),
   t(150292,1,4,0),t(150602,0,4,0),t(150757,1,4,0),t(150912,3,4,0),
 // </rebellion-short-v3-hard-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
 
-const rebellionShortExpertNotes=((t,h,f,s)=>[
+const rebellionShortExpertNotes=mhLazyNotes((t,h,f,s)=>[
 // <rebellion-short-v3-expert-notes>
   f(2786,7,4),t(4026,5,3,0),t(4181,8,1,0),t(4336,6,1,0),
   t(4491,8,1,0),t(4646,7,4,0),t(5111,7,5,0),t(5189,1,4,0),
@@ -36963,9 +37018,9 @@ const rebellionShortExpertNotes=((t,h,f,s)=>[
   t(149982,1,4,0),t(150137,1,4,0),f(150292,1,4),t(150602,3,4,0),
   t(150757,1,4,0),t(150912,5,4,0),
 // </rebellion-short-v3-expert-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
 
-const rebellionShortMasterNotes=((t,h,f,s)=>[
+const rebellionShortMasterNotes=mhLazyNotes((t,h,f,s)=>[
 // <rebellion-short-v3-master-notes>
   h(2476,8,2,3716),t(2786,2,2,0),t(3018,0,2,0),t(3173,3,2,0),
   t(3328,4,1,0),t(3793,2,1,0),t(4026,4,2,0),t(4181,2,1,0),
@@ -37163,7 +37218,7 @@ const rebellionShortMasterNotes=((t,h,f,s)=>[
   t(150137,6,3,0),t(150292,7,3,0),t(150369,0,3,0),t(150602,9,3,0),
   t(150757,9,3,0),t(150912,9,3,0),t(150989,2,3,0),t(151144,9,3,0),
 // </rebellion-short-v3-master-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
 
 const rebellionShortCharts=Object.freeze({
   EASY:mhChart(1,rebellionShortEasyNotes,REBELLION_SHORT_DURATION_MS,6),
@@ -37174,7 +37229,7 @@ const rebellionShortCharts=Object.freeze({
 });
 // 6段目 HELL。曲の解析から HELL 用に一から作る(MASTER の写しではない)。
 // tools/mode/rhythm-hell-mix.js --song rebellion_short --write で目印の内側と Lv. を書く(手で書き換えない)
-const rebellionShortHellNotes=((t,h,f,s,T,F,S)=>[
+const rebellionShortHellNotes=mhLazyNotes((t,h,f,s,T,F,S)=>[
 // <rebellion-short-v3-hell-notes>
   h(2476,0,2,3716),t(2786,10,2,0),t(3018,5,2,0),t(3173,3,2,0),
   t(3328,4,1,0),t(3793,2,1,0),t(4026,4,2,0),t(4181,2,1,0),
@@ -37357,12 +37412,12 @@ const rebellionShortHellNotes=((t,h,f,s,T,F,S)=>[
   t(150137,1,3,0),t(150292,3,3,0),t(150369,1,3,0),t(150602,1,3,0),
   t(150757,0,3,0),t(150912,1,3,0),t(150989,3,3,0),t(151144,1,3,0),
 // </rebellion-short-v3-hell-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
 const rebellionShortHellChart=mhChart(49,rebellionShortHellNotes,REBELLION_SHORT_DURATION_MS,6);
 
 // ===== Altar of the World Tree, Beneath the White Night(2026-11-01 追加。音源の頭に2秒の無音を足した) =====
 const ALTAR_WORLD_TREE_DURATION_MS=385164;
-const altarWorldTreeEasyNotes=((t,h,f,s)=>[
+const altarWorldTreeEasyNotes=mhLazyNotes((t,h,f,s)=>[
 // <altar-world-tree-v3-easy-notes>
   t(2164,7,4,0),t(4176,8,4,0),t(5091,7,4,0),h(5823,8,4,6189),
   t(8567,7,4,0),t(9116,7,4,0),t(11312,7,4,0),h(11678,9,3,12227,0,[[11678,9,3],[11952,8,4],[12227,6,6]]),
@@ -37513,9 +37568,9 @@ const altarWorldTreeEasyNotes=((t,h,f,s)=>[
   t(376534,5,4,0),t(377266,7,4,0),t(377632,4,6,0),t(378364,3,4,0),
   h(380376,8,4,381382),t(382755,7,4,0),t(383120,8,4,0),t(383486,7,4,0),
 // </altar-world-tree-v3-easy-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
 
-const altarWorldTreeNormalNotes=((t,h,f,s)=>[
+const altarWorldTreeNormalNotes=mhLazyNotes((t,h,f,s)=>[
 // <altar-world-tree-v3-normal-notes>
   t(2164,7,3,0),f(4176,9,3),t(5091,5,3,0),h(5823,9,3,6189,1),
   t(6738,7,4,0),t(8567,5,4,0),t(9116,7,3,0),t(11312,8,4,0),
@@ -37691,9 +37746,9 @@ const altarWorldTreeNormalNotes=((t,h,f,s)=>[
   t(379095,1,4,0),h(380376,8,4,381382,1),t(382755,7,4,0),t(382938,8,4,0),
   t(383486,7,4,0),
 // </altar-world-tree-v3-normal-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
 
-const altarWorldTreeHardNotes=((t,h,f,s)=>[
+const altarWorldTreeHardNotes=mhLazyNotes((t,h,f,s)=>[
 // <altar-world-tree-v3-hard-notes>
   t(2164,5,3,0),t(2530,9,3,0),t(4176,7,3,0),t(5091,5,3,0),
   t(5274,7,3,0),h(5823,9,3,6189,1),t(6738,7,4,0),t(8202,3,3,0),
@@ -37929,9 +37984,9 @@ const altarWorldTreeHardNotes=((t,h,f,s)=>[
   s(380376,381382,[[380376,4,4],[380559,4,4],[380742,4,3,3],[381108,5,3],[381291,5,2],[381382,5,2]]),t(381474,0,4,0),t(382755,1,4,0),t(382938,5,4,0),
   t(383486,8,4,0),t(383852,5,4,0),
 // </altar-world-tree-v3-hard-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
 
-const altarWorldTreeExpertNotes=((t,h,f,s)=>[
+const altarWorldTreeExpertNotes=mhLazyNotes((t,h,f,s)=>[
 // <altar-world-tree-v3-expert-notes>
   t(2164,1,3,0),t(2347,3,3,0),f(2530,1,3),s(4176,5640,[[4176,1,3],[4451,1,3],[4725,1,3],[5000,1,3,1],[5274,2,3],[5549,4,3],[5640,4,3]]),
   s(4359,5091,[[4359,5,2,3],[5091,3,2]]),f(5274,8,3),h(5823,3,3,6189,1),t(6738,5,4,0),
@@ -38218,9 +38273,9 @@ const altarWorldTreeExpertNotes=((t,h,f,s)=>[
   s(380376,381382,[[380376,1.5,4,3],[380559,1,4],[380742,1,3,1],[381108,2.5,3,2],[381291,3.5,2],[381382,3.5,2]]),f(381474,1,4),t(382755,0,4,0),t(382938,3,4,0),
   t(383120,7,4,0),t(383486,3,4,0),t(383852,0,4,0),
 // </altar-world-tree-v3-expert-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
 
-const altarWorldTreeMasterNotes=((t,h,f,s)=>[
+const altarWorldTreeMasterNotes=mhLazyNotes((t,h,f,s)=>[
 // <altar-world-tree-v3-master-notes>
   t(2164,4,2,0),t(2347,6,2,0),t(2530,4,2,0),f(3719,2,2,1),
   s(4176,5640,[[4176,0.5,2],[4451,0.5,2],[4725,0.5,2],[5000,0.5,2,1],[5274,2,2],[5549,4.5,2],[5640,4.5,2]]),t(5091,5,2,0),t(5274,7,2,0),h(5823,6,2,6189,1),
@@ -38549,7 +38604,7 @@ const altarWorldTreeMasterNotes=((t,h,f,s)=>[
   t(381474,3,3,0),t(382755,0,3,0),t(382938,3,3,0),t(383120,7,3,0),
   t(383303,3,3,0),t(383486,0,3,0),t(383852,3,3,0),
 // </altar-world-tree-v3-master-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
 
 const altarWorldTreeCharts=Object.freeze({
   EASY:mhChart(1,altarWorldTreeEasyNotes,ALTAR_WORLD_TREE_DURATION_MS,6),
@@ -38560,7 +38615,7 @@ const altarWorldTreeCharts=Object.freeze({
 });
 // 6段目 HELL。曲の解析から HELL 用に一から作る(MASTER の写しではない)。
 // tools/mode/rhythm-hell-mix.js --song altar_world_tree --write で目印の内側と Lv. を書く(手で書き換えない)
-const altarWorldTreeHellNotes=((t,h,f,s,T,F,S)=>[
+const altarWorldTreeHellNotes=mhLazyNotes((t,h,f,s,T,F,S)=>[
 // <altar-world-tree-v3-hell-notes>
   T(2164,6,2,1),T(2255,8,2,1),T(2347,6,2,1),T(2530,8,2,1),
   t(3170,10,2,0),f(3719,8,2),S(4176,5640,[[4176,0.5,2,1,0],[4725,0.5,2,1,0],[4816,0.5,2,0.75,0],[4908,0.5,2,0.5,0],[5000,0.5,2,0.25,0],[5091,0.998,2,0,0],[5182,1.496,2,0,0],[5274,2,2,0,0],[5365,2.827,2,0,0],[5456,3.655,2,0,0],[5549,4.5,2,0,0],[5640,4.5,2,0,0]],0,'L'),t(4908,4,2,0),
@@ -38952,12 +39007,12 @@ const altarWorldTreeHellNotes=((t,h,f,s,T,F,S)=>[
   T(383029,7,3,1),T(383120,5,3,1),T(383303,9,3,1),T(383486,7,3,1),
   T(383578,9,3,1),T(383852,7,3,1),
 // </altar-world-tree-v3-hell-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
 const altarWorldTreeHellChart=mhChart(46,altarWorldTreeHellNotes,ALTAR_WORLD_TREE_DURATION_MS,6);
 
 // ===== Altar of the World Tree, Beneath the White Night short ver.(2026-11-01 追加。社長から届いた短い版は全編の頭から約136秒の版なので、同じ所を全編の音源から切り出した。全編と同じ拍の格子) =====
 const ALTAR_WORLD_TREE_SHORT_DURATION_MS=138024;
-const altarWorldTreeShortEasyNotes=((t,h,f,s)=>[
+const altarWorldTreeShortEasyNotes=mhLazyNotes((t,h,f,s)=>[
 // <altar-world-tree-short-v3-easy-notes>
   t(2163,7,4,0),t(3993,5,4,0),t(4176,7,4,0),t(5091,8,4,0),
   t(5822,8,4,0),t(6920,7,4,0),t(8567,5,4,0),h(9116,3,4,10213),
@@ -39018,9 +39073,9 @@ const altarWorldTreeShortEasyNotes=((t,h,f,s)=>[
   h(133163,0,6,134169),t(134260,3,4,0),t(134626,0,6,0),t(134992,3,4,0),
   t(136090,4,6,0),t(136822,5,4,0),
 // </altar-world-tree-short-v3-easy-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
 
-const altarWorldTreeShortNormalNotes=((t,h,f,s)=>[
+const altarWorldTreeShortNormalNotes=mhLazyNotes((t,h,f,s)=>[
 // <altar-world-tree-short-v3-normal-notes>
   t(2163,5,3,0),t(3993,1,4,0),t(4176,3,3,0),t(4359,5,3,0),
   t(5091,7,3,0),t(5822,9,3,0),t(6920,7,4,0),t(8567,5,4,0),
@@ -39089,9 +39144,9 @@ const altarWorldTreeShortNormalNotes=((t,h,f,s)=>[
   h(133163,0,6,134169),t(134260,7,4,0),t(134626,2,6,0),t(134992,0,4,0),
   f(135724,3,3),t(136090,6,6,0),t(136822,3,4,0),
 // </altar-world-tree-short-v3-normal-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
 
-const altarWorldTreeShortHardNotes=((t,h,f,s)=>[
+const altarWorldTreeShortHardNotes=mhLazyNotes((t,h,f,s)=>[
 // <altar-world-tree-short-v3-hard-notes>
   t(2163,3,3,0),t(2529,7,4,0),t(3718,9,3,0),t(3993,7,4,0),
   t(4176,5,3,0),t(4359,3,3,0),t(5091,5,3,0),t(5273,7,3,0),
@@ -39185,9 +39240,9 @@ const altarWorldTreeShortHardNotes=((t,h,f,s)=>[
   t(134992,1,4,0),t(135541,0,5,0),t(135724,1,3,0),t(135907,2,5,0),
   t(136090,0,5,0),t(136456,9,3,0),t(136822,7,4,0),
 // </altar-world-tree-short-v3-hard-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
 
-const altarWorldTreeShortExpertNotes=((t,h,f,s)=>[
+const altarWorldTreeShortExpertNotes=mhLazyNotes((t,h,f,s)=>[
 // <altar-world-tree-short-v3-expert-notes>
   t(2163,5,3,0),t(2346,7,3,0),t(2529,5,4,0),t(3718,3,3,0),
   t(3993,0,4,0),t(4176,3,3,0),t(4359,7,3,0),t(5091,3,3,0),
@@ -39298,9 +39353,9 @@ const altarWorldTreeShortExpertNotes=((t,h,f,s)=>[
   t(134260,5,4,0),t(134443,3,3,0),t(134626,0,5,0),t(134992,3,4,0),
   s(135175,136364,[[135175,3,4],[135267,3,4],[135450,3,4],[135633,3,4],[135999,3,4,3],[136364,1,4]]),t(136456,3,3,0),t(136822,0,4,0),
 // </altar-world-tree-short-v3-expert-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
 
-const altarWorldTreeShortMasterNotes=((t,h,f,s)=>[
+const altarWorldTreeShortMasterNotes=mhLazyNotes((t,h,f,s)=>[
 // <altar-world-tree-short-v3-master-notes>
   t(2163,4,2,0),t(2346,6,2,0),t(2529,7,3,0),t(3169,10,2,0),
   t(3718,8,2,0),t(3993,5,3,0),t(4176,6,2,0),t(4359,2,2,0),
@@ -39428,7 +39483,7 @@ const altarWorldTreeShortMasterNotes=((t,h,f,s)=>[
   t(134443,2,2,0),f(134626,5,4,1),t(134992,3,3,0),s(135175,136364,[[135175,1.5,3],[135267,1.5,3],[135450,1.5,3],[135633,1.5,3],[135999,1.5,3,3],[136364,0,3]]),
   t(136456,3,2,0),t(136639,0,4,0),t(136822,3,3,0),
 // </altar-world-tree-short-v3-master-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
 
 const altarWorldTreeShortCharts=Object.freeze({
   EASY:mhChart(1,altarWorldTreeShortEasyNotes,ALTAR_WORLD_TREE_SHORT_DURATION_MS,6),
@@ -39439,7 +39494,7 @@ const altarWorldTreeShortCharts=Object.freeze({
 });
 // 6段目 HELL。曲の解析から HELL 用に一から作る(MASTER の写しではない)。
 // tools/mode/rhythm-hell-mix.js --song altar_world_tree_short --write で目印の内側と Lv. を書く(手で書き換えない)
-const altarWorldTreeShortHellNotes=((t,h,f,s,T,F,S)=>[
+const altarWorldTreeShortHellNotes=mhLazyNotes((t,h,f,s,T,F,S)=>[
 // <altar-world-tree-short-v3-hell-notes>
   T(2163,8,2,1),T(2255,10,2,1),T(2346,8,2,1),T(2529,9,3,1),
   T(3169,4,2,1),t(3718,6,2,0),t(3901,8,2,0),t(3993,9,3,0),
@@ -39586,11 +39641,11 @@ const altarWorldTreeShortHellNotes=((t,h,f,s,T,F,S)=>[
   t(136456,6,2,0),t(136547,1,3,0),t(136639,3,4,0),t(136730,0,3,0),
   t(136822,1,3,0),
 // </altar-world-tree-short-v3-hell-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
 const altarWorldTreeShortHellChart=mhChart(53,altarWorldTreeShortHellNotes,ALTAR_WORLD_TREE_SHORT_DURATION_MS,6);
 // ===== Evans(2026-11-05 追加。DJ YOSHITAKA。音源の頭に2秒の無音を足した) =====
 const EVANS_DURATION_MS=107598;
-const evansEasyNotes=((t,h,f,s)=>[
+const evansEasyNotes=mhLazyNotes((t,h,f,s)=>[
 // <evans-v3-easy-notes>
   t(2784,3,4,0),t(3432,3,4,0),t(3919,2,6,0),t(5379,0,6,0),
   t(5703,2,6,0),t(6027,4,6,0),t(6352,7,4,0),t(6676,8,4,0),
@@ -39648,8 +39703,8 @@ const evansEasyNotes=((t,h,f,s)=>[
   t(103824,7,4,0),t(104311,5,4,0),t(104473,7,4,0),t(105284,7,4,0),
   t(105608,8,4,0),t(106257,7,4,0),
 // </evans-v3-easy-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
-const evansNormalNotes=((t,h,f,s)=>[
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
+const evansNormalNotes=mhLazyNotes((t,h,f,s)=>[
 // <evans-v3-normal-notes>
   t(2784,7,3,0),t(3432,7,4,0),t(3919,6,6,0),t(4730,6,6,0),
   t(5379,6,6,0),t(5703,6,6,0),t(6027,6,6,0),t(6676,7,4,0),
@@ -39714,8 +39769,8 @@ const evansNormalNotes=((t,h,f,s)=>[
   t(103987,1,4,0),t(104311,5,3,0),t(104473,3,3,0),t(104635,5,3,0),
   t(105284,3,4,0),t(105608,1,4,0),t(106257,5,4,0),
 // </evans-v3-normal-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
-const evansHardNotes=((t,h,f,s)=>[
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
+const evansHardNotes=mhLazyNotes((t,h,f,s)=>[
 // <evans-v3-hard-notes>
   t(2784,3,3,0),t(3432,5,4,0),t(3919,2,5,0),t(4243,0,5,0),
   t(4730,2,5,0),t(4892,0,5,0),t(5379,2,5,0),t(5703,4,5,0),
@@ -39804,8 +39859,8 @@ const evansHardNotes=((t,h,f,s)=>[
   t(104311,1,3,0),t(104473,3,3,0),t(104635,3,3,0),t(105284,1,4,0),
   t(105608,3,4,0),t(105933,1,4,0),t(106257,0,4,0),
 // </evans-v3-hard-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
-const evansExpertNotes=((t,h,f,s)=>[
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
+const evansExpertNotes=mhLazyNotes((t,h,f,s)=>[
 // <evans-v3-expert-notes>
   t(2622,5,3,0),h(2784,5,3,3108,1),t(3432,7,4,0),h(3595,7,3,4649),
   t(3919,0,2,0),t(4243,0,5,0),t(4730,4,5,0),h(4892,6,5,5298),
@@ -39910,8 +39965,8 @@ const evansExpertNotes=((t,h,f,s)=>[
   t(104311,1,3,0),t(104311,7,3,0),t(104473,5,3,0),t(104635,7,3,0),
   t(105122,8,4,0),t(105284,7,4,0),t(105608,3,4,0),t(106257,8,4,0),
 // </evans-v3-expert-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
-const evansMasterNotes=((t,h,f,s)=>[
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
+const evansMasterNotes=mhLazyNotes((t,h,f,s)=>[
 // <evans-v3-master-notes>
   h(2784,8,2,3108,1),t(3432,5,3,0),h(3595,8,2,4649),t(3919,3,2,0),
   t(4081,1,3,0),t(4243,3,4,0),t(4730,5,4,0),t(4811,2,3,0),
@@ -40055,7 +40110,7 @@ const evansMasterNotes=((t,h,f,s)=>[
   t(105608,9,2,0),t(105933,1,2,0),t(105933,5,2,0),t(106095,1,3,0),
   t(106257,0,3,0),
 // </evans-v3-master-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
 const evansCharts=Object.freeze({
   EASY:mhChart(1,evansEasyNotes,EVANS_DURATION_MS,6),
   NORMAL:mhChart(3,evansNormalNotes,EVANS_DURATION_MS,6),
@@ -40065,7 +40120,7 @@ const evansCharts=Object.freeze({
 });
 // 6段目 HELL。曲の解析から HELL 用に一から作る(MASTER の写しではない)。
 // tools/mode/rhythm-hell-mix.js --song evans --write で目印の内側と Lv. を書く(手で書き換えない)
-const evansHellNotes=((t,h,f,s,T,F,S)=>[
+const evansHellNotes=mhLazyNotes((t,h,f,s,T,F,S)=>[
 // <evans-v3-hell-notes>
   h(2297,5,3,2703),f(2784,6,2),t(3432,5,3,0),h(3595,6,2,4649),
   T(3919,9,3,1),T(4243,1,4,1),t(4730,8,4,0),t(4811,7,3,0),
@@ -40184,7 +40239,7 @@ const evansHellNotes=((t,h,f,s,T,F,S)=>[
   t(105284,5,2,0),t(105284,1,2,0),t(105608,9,2,0),t(105608,5,2,0),
   t(105933,5,2,0),t(105933,1,2,0),t(106257,9,2,0),t(106257,5,2,0),
 // </evans-v3-hell-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
 const evansHellChart=mhChart(51,evansHellNotes,EVANS_DURATION_MS,6);
 // 流れる速さの表(2026-11-05 社長「ノーツが止まったり戻る演出もいれたい」・候補1〜7をすべて)。仕組みは Sheriruth・Grievous Lady と同じ。
 //   判定の時刻は音楽どおりのまま、ノーツの見た目の位置だけを変える。[時刻ms,倍率] / [時刻,'LERP',倍率](だんだん変える) / [時刻,'GLIDE',割合,山の位置](道の長さ×割合だけ動く。マイナスは奥へ戻る)
@@ -40226,7 +40281,7 @@ const evansScrolledCharts=Object.freeze(Object.fromEntries(Object.entries(evansC
 const evansHellScrolledChart=evansScrolled(evansHellChart);
 // ヒューマノイド(2026-11-07 社長「難易度は高め・ノーツ数で難しく、気持ちよく押せる譜面」。HELL も空中は少なめ)
 const HUMANOID_DURATION_MS=98847;
-const humanoidEasyNotes=((t,h,f,s)=>[
+const humanoidEasyNotes=mhLazyNotes((t,h,f,s)=>[
 // <humanoid-v3-easy-notes>
   t(2777,2,6,0),t(3531,4,6,0),t(4286,7,4,0),t(5041,6,6,0),
   t(6173,5,4,0),t(6739,6,6,0),t(7305,4,6,0),t(8059,3,4,0),
@@ -40291,8 +40346,8 @@ const humanoidEasyNotes=((t,h,f,s)=>[
   t(92962,0,12,0),t(93151,4,6,0),t(94472,4,6,0),t(94849,4,6,0),
   t(95604,3,4,0),t(96358,1,4,0),t(97113,0,4,0),
 // </humanoid-v3-easy-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
-const humanoidNormalNotes=((t,h,f,s)=>[
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
+const humanoidNormalNotes=mhLazyNotes((t,h,f,s)=>[
 // <humanoid-v3-normal-notes>
   t(2777,0,3,0),t(2777,9,3,0),f(3154,4,6),t(3531,2,6,0),
   t(4286,5,4,0),t(5041,6,6,0),t(5229,4,6,0),f(6173,3,3),
@@ -40375,8 +40430,8 @@ const humanoidNormalNotes=((t,h,f,s)=>[
   f(95226,3,4),t(95604,5,4,0),t(96358,3,4,0),t(97113,1,4,0),
   t(97302,3,4,0),
 // </humanoid-v3-normal-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
-const humanoidHardNotes=((t,h,f,s)=>[
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
+const humanoidHardNotes=mhLazyNotes((t,h,f,s)=>[
 // <humanoid-v3-hard-notes>
   t(2777,0,5,0),h(3154,4,5,4003),t(4286,7,4,0),t(4475,4,5,0),
   t(4663,7,4,0),t(5041,4,5,0),t(5229,5,5,0),t(5418,5,4,0),
@@ -40469,8 +40524,8 @@ const humanoidHardNotes=((t,h,f,s)=>[
   t(96358,5,4,0),t(96547,0,4,0),t(96736,1,4,0),t(97113,3,4,0),
   t(97302,0,4,0),t(97490,3,4,0),
 // </humanoid-v3-hard-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
-const humanoidExpertNotes=((t,h,f,s)=>[
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
+const humanoidExpertNotes=mhLazyNotes((t,h,f,s)=>[
 // <humanoid-v3-expert-notes>
   t(2777,0,5,0),h(3154,4,5,4003),t(3531,9,3,0),t(4286,0,2,0),
   t(4286,4,2,0),t(4475,3,2,0),t(4475,7,2,0),t(4663,6,2,0),
@@ -40584,8 +40639,8 @@ const humanoidExpertNotes=((t,h,f,s)=>[
   t(95509,2,5,0),t(95604,7,4,0),f(95981,5,4),t(96358,3,4,0),
   t(96547,7,4,0),t(96736,3,4,0),t(97113,1,4,0),t(97302,0,4,0),
 // </humanoid-v3-expert-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
-const humanoidMasterNotes=((t,h,f,s)=>[
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
+const humanoidMasterNotes=mhLazyNotes((t,h,f,s)=>[
 // <humanoid-v3-master-notes>
   t(2777,3,4,0),t(2777,9,3,0),t(3154,5,4,0),t(3154,0,3,0),
   h(3343,3,3,4003),h(3343,9,2,4003),t(4286,1,3,0),t(4286,6,3,0),
@@ -40740,7 +40795,7 @@ const humanoidMasterNotes=((t,h,f,s)=>[
   t(96924,4,3,0),t(97113,7,3,0),t(97113,2,3,0),t(97302,5,3,0),
   t(97302,0,3,0),t(97490,3,3,0),
 // </humanoid-v3-master-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
 const humanoidCharts=Object.freeze({
   EASY:mhChart(1,humanoidEasyNotes,HUMANOID_DURATION_MS,6),
   NORMAL:mhChart(3,humanoidNormalNotes,HUMANOID_DURATION_MS,6),
@@ -40749,7 +40804,7 @@ const humanoidCharts=Object.freeze({
   MASTER:mhChart(9,humanoidMasterNotes,HUMANOID_DURATION_MS,6),
 });
 // tools/mode/rhythm-hell-mix.js --song humanoid --write で目印の内側と Lv. を書く(手で書き換えない)
-const humanoidHellNotes=((t,h,f,s,T,F,S)=>[
+const humanoidHellNotes=mhLazyNotes((t,h,f,s,T,F,S)=>[
 // <humanoid-v3-hell-notes>
   t(2777,1,4,0),t(2871,3,3,0),t(3154,1,4,0),t(3248,4,2,0),
   h(3343,5,3,4003),t(4097,8,2,0),t(4286,5,3,0),t(4475,2,3,0),
@@ -40906,11 +40961,11 @@ const humanoidHellNotes=((t,h,f,s,T,F,S)=>[
   t(96924,5,3,0),t(97019,10,2,0),t(97113,5,3,0),t(97302,2,3,0),
   t(97302,7,3,0),t(97490,8,3,0),t(97490,3,3,0),
 // </humanoid-v3-hell-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
 const humanoidHellChart=mhChart(77,humanoidHellNotes,HUMANOID_DURATION_MS,6);
 // LAMIA(2026-11-11 社長「新曲追加。高難易度曲。曲にあわせて止まったり戻ったりとか変動型」)
 const LAMIA_DURATION_MS=143491;
-const lamiaEasyNotes=((t,h,f,s)=>[
+const lamiaEasyNotes=mhLazyNotes((t,h,f,s)=>[
 // <lamia-v3-easy-notes>
   t(2266,1,4,0),t(2869,3,4,0),t(3321,4,6,0),t(3472,7,4,0),
   t(4075,8,4,0),t(4527,6,6,0),t(5281,3,4,0),t(5884,5,4,0),
@@ -41004,8 +41059,8 @@ const lamiaEasyNotes=((t,h,f,s)=>[
   t(134005,1,4,0),t(134759,2,6,0),t(135965,0,6,0),t(136115,0,4,0),
   t(137170,1,4,0),h(137246,0,12,139356),
 // </lamia-v3-easy-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
-const lamiaNormalNotes=((t,h,f,s)=>[
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
+const lamiaNormalNotes=mhLazyNotes((t,h,f,s)=>[
 // <lamia-v3-normal-notes>
   f(2266,1,4),t(2568,0,3,0),t(2568,9,3,0),t(2869,5,3,0),
   t(3171,7,3,0),t(3321,6,6,0),t(3472,7,4,0),t(4075,8,4,0),
@@ -41119,8 +41174,8 @@ const lamiaNormalNotes=((t,h,f,s)=>[
   f(134457,5,3),t(134759,6,6,0),t(135965,6,6,0),t(136115,9,3,0),
   t(137170,7,3,0),h(137246,0,12,139356),
 // </lamia-v3-normal-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
-const lamiaHardNotes=((t,h,f,s)=>[
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
+const lamiaHardNotes=mhLazyNotes((t,h,f,s)=>[
 // <lamia-v3-hard-notes>
   t(2115,3,4,0),t(2266,5,4,0),t(2568,7,4,0),t(2869,9,3,0),
   t(3171,7,3,0),t(3321,4,5,0),t(3472,7,4,0),t(3623,3,4,0),
@@ -41247,8 +41302,8 @@ const lamiaHardNotes=((t,h,f,s)=>[
   f(134457,5,3),t(134759,2,5,0),t(135211,1,3,0),h(135512,1,1,136191,0,[[135512,1,1],[135889,0,3],[136191,0,5]]),
   t(136567,7,3,0),t(137170,7,3,0),h(137246,2,8,139356),
 // </lamia-v3-hard-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
-const lamiaExpertNotes=((t,h,f,s)=>[
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
+const lamiaExpertNotes=mhLazyNotes((t,h,f,s)=>[
 // <lamia-v3-expert-notes>
   t(2115,1,4,0),t(2266,3,4,0),t(2492,1,4,0),t(2568,4,4,0),
   t(2718,1,4,0),t(2869,3,3,0),t(3020,5,4,0),t(3171,7,3,0),
@@ -41406,8 +41461,8 @@ const lamiaExpertNotes=((t,h,f,s)=>[
   h(135512,10,1,136191,0,[[135512,10,1],[135889,9,3],[136191,7,5]]),t(136266,7,3,0),t(136567,3,3,0),t(137170,0,3,0),
   h(137246,2,8,139356),
 // </lamia-v3-expert-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
-const lamiaMasterNotes=((t,h,f,s)=>[
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
+const lamiaMasterNotes=mhLazyNotes((t,h,f,s)=>[
 // <lamia-v3-master-notes>
   t(2040,5,3,0),t(2115,2,3,0),t(2266,5,3,0),t(2492,7,3,0),
   t(2568,0,3,0),t(2718,7,3,0),t(2869,6,2,0),t(2944,3,3,0),
@@ -41610,7 +41665,7 @@ const lamiaMasterNotes=((t,h,f,s)=>[
   h(135512,5,1,136191,0,[[135512,5,1],[135889,4,3],[136191,3,4]]),t(136266,4,2,0),t(136567,8,2,0),t(137170,8,2,0),
   h(137246,2,6,139356),
 // </lamia-v3-master-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
 // 流れの速さの演出(2026-11-11 社長「曲にあわせて止まったり戻ったりとか変動型」。置き方はヘンドウ・docs/progress/beat-lamia/STRUCTURE.md)
 const LAMIA_SCROLL_FX=Object.freeze([
   {at:'0:20.680',kind:'stop',len:630},                                  // 0.6秒の空きで小さく止まる
@@ -41631,7 +41686,7 @@ const lamiaCharts=Object.freeze({
   MASTER:rhythmScrollFxChart(mhChart(9,lamiaMasterNotes,LAMIA_DURATION_MS,6),LAMIA_SCROLL_FX),
 });
 // tools/mode/rhythm-hell-mix.js --song lamia --write で目印の内側と Lv. を書く(手で書き換えない)
-const lamiaHellNotes=((t,h,f,s,T,F,S)=>[
+const lamiaHellNotes=mhLazyNotes((t,h,f,s,T,F,S)=>[
 // <lamia-v3-hell-notes>
   t(2115,3,3,0),t(2191,5,3,0),t(2266,3,3,0),t(2492,5,3,0),
   t(2568,3,3,0),t(2718,5,3,0),t(2718,0,3,0),t(2869,4,2,0),
@@ -41817,12 +41872,12 @@ const lamiaHellNotes=((t,h,f,s,T,F,S)=>[
   t(135362,8,2,0),h(135512,10,2,136191),t(136266,2,2,0),h(136567,4,2,136944),
   t(137170,6,2,0),h(137246,0,6,139356),
 // </lamia-v3-hell-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
 const lamiaHellChart=rhythmScrollFxChart(mhChart(78,lamiaHellNotes,LAMIA_DURATION_MS,6),LAMIA_SCROLL_FX);
 
 // ===== サウダージ(2026-11-11 新曲。通常版。ジャケットはイラスト)=====
 const SAUDADE_DURATION_MS=263236;
-const saudadeEasyNotes=((t,h,f,s)=>[
+const saudadeEasyNotes=mhLazyNotes((t,h,f,s)=>[
 // <saudade-v3-easy-notes>
   t(2118,5,4,0),t(3117,7,4,0),t(4116,8,4,0),t(7114,5,4,0),
   t(7614,7,4,0),t(8613,8,4,0),t(9112,7,4,0),t(11111,0,12,0),
@@ -41908,8 +41963,8 @@ const saudadeEasyNotes=((t,h,f,s)=>[
   t(248432,0,6,0),t(248682,2,6,0),t(251679,2,6,0),t(251929,3,4,0),
   h(252929,0,12,254427),
 // </saudade-v3-easy-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
-const saudadeNormalNotes=((t,h,f,s)=>[
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
+const saudadeNormalNotes=mhLazyNotes((t,h,f,s)=>[
 // <saudade-v3-normal-notes>
   t(2118,1,3,0),t(3117,5,4,0),t(4116,1,4,0),t(5115,5,4,0),
   t(7114,7,4,0),t(8613,5,4,0),t(9112,7,4,0),h(10611,4,6,11361,1,[[10611,4,6],[10986,5,4],[11361,6,2]]),
@@ -42006,8 +42061,8 @@ const saudadeNormalNotes=((t,h,f,s)=>[
   t(245684,6,6,0),h(246433,5,4,248307),t(248432,2,6,0),t(248682,2,6,0),
   t(248932,7,4,0),t(251679,6,6,0),t(251929,7,4,0),h(252929,0,12,254427),
 // </saudade-v3-normal-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
-const saudadeHardNotes=((t,h,f,s)=>[
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
+const saudadeHardNotes=mhLazyNotes((t,h,f,s)=>[
 // <saudade-v3-hard-notes>
   t(2118,3,3,0),t(3117,7,4,0),t(3617,3,4,0),t(4116,7,4,0),
   t(5115,3,4,0),t(6115,7,4,0),t(7114,3,4,0),t(7614,7,4,0),
@@ -42139,8 +42194,8 @@ const saudadeHardNotes=((t,h,f,s)=>[
   t(248432,6,5,0),t(248682,6,5,0),f(248932,3,4),t(249431,0,4,0),
   h(249681,2,5,250306),t(251679,0,5,0),h(252929,0,8,254427),
 // </saudade-v3-hard-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
-const saudadeExpertNotes=((t,h,f,s)=>[
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
+const saudadeExpertNotes=mhLazyNotes((t,h,f,s)=>[
 // <saudade-v3-expert-notes>
   t(2118,3,3,0),t(3117,5,4,0),t(3617,7,4,0),h(4116,10,1,4991,0,[[4116,10,1],[4616,7,5],[4991,10,1]]),
   t(5115,7,4,0),t(5615,5,4,0),h(6115,5,1,6989,0,[[6115,5,1],[6614,4,3],[6989,3,5]]),t(7114,7,4,0),
@@ -42298,8 +42353,8 @@ const saudadeExpertNotes=((t,h,f,s)=>[
   t(248682,9,3,0),f(248932,5,4),t(249431,1,4,0),h(249681,2,5,250306),
   t(251679,0,5,0),h(252929,1,8,254427),
 // </saudade-v3-expert-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
-const saudadeMasterNotes=((t,h,f,s)=>[
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
+const saudadeMasterNotes=mhLazyNotes((t,h,f,s)=>[
 // <saudade-v3-master-notes>
   t(2118,6,2,0),t(3117,7,3,0),t(3617,9,3,0),t(3866,7,3,0),
   h(4116,4,1,4991,0,[[4116,4,1],[4616,3,4],[4991,4,1]]),h(4116,9,2,4991),t(5115,5,3,0),t(5615,7,3,0),
@@ -42519,7 +42574,7 @@ const saudadeMasterNotes=((t,h,f,s)=>[
   t(249181,2,1,0),t(249431,3,3,0),h(249681,7,4,250306),t(251679,7,4,0),
   t(251929,9,3,0),h(252929,6,6,254427),
 // </saudade-v3-master-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
 const saudadeCharts=Object.freeze({
   EASY:mhChart(1,saudadeEasyNotes,SAUDADE_DURATION_MS,6),
   NORMAL:mhChart(3,saudadeNormalNotes,SAUDADE_DURATION_MS,6),
@@ -42529,7 +42584,7 @@ const saudadeCharts=Object.freeze({
 });
 // 6段目 HELL。曲の解析から HELL 用に一から作る(MASTER の写しではない)。
 // tools/mode/rhythm-hell-mix.js --song saudade --write で目印の内側と Lv. を書く(手で書き換えない)
-const saudadeHellNotes=((t,h,f,s,T,F,S)=>[
+const saudadeHellNotes=mhLazyNotes((t,h,f,s,T,F,S)=>[
 // <saudade-v3-hell-notes>
   t(2118,6,2,0),t(3117,7,3,0),t(3617,9,3,0),t(3866,7,3,0),
   h(4116,10,2,4991),S(4116,4991,[[4116,2,2,0,0],[4991,3,2,0,0]],0,'L'),t(5115,7,3,0),t(5615,5,3,0),
@@ -42746,12 +42801,12 @@ const saudadeHellNotes=((t,h,f,s,T,F,S)=>[
   t(248807,10,2,0),t(248932,9,3,0),t(249181,6,1,0),t(249431,7,3,0),
   h(249681,3,4,250306),f(251679,1,4),h(252929,0,6,254427),
 // </saudade-v3-hell-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
 const saudadeHellChart=mhChart(37,saudadeHellNotes,SAUDADE_DURATION_MS,6);
 
 // ===== サウダージ short ver.(2026-11-11 新曲。1分36秒の短い版。ジャケットは写真)=====
 const SAUDADE_SHORT_DURATION_MS=95556;
-const saudadeShortEasyNotes=((t,h,f,s)=>[
+const saudadeShortEasyNotes=mhLazyNotes((t,h,f,s)=>[
 // <saudade-short-v3-easy-notes>
   t(2148,6,6,0),t(3647,8,4,0),t(5146,7,4,0),t(7144,5,4,0),
   t(7644,7,4,0),t(8643,5,4,0),t(10642,2,6,0),t(11141,0,12,0),
@@ -42785,8 +42840,8 @@ const saudadeShortEasyNotes=((t,h,f,s)=>[
   t(91580,5,4,0),t(92580,7,4,0),t(93079,8,4,0),t(93579,7,4,0),
   t(94078,5,4,0),
 // </saudade-short-v3-easy-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
-const saudadeShortNormalNotes=((t,h,f,s)=>[
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
+const saudadeShortNormalNotes=mhLazyNotes((t,h,f,s)=>[
 // <saudade-short-v3-normal-notes>
   t(2148,0,6,0),t(3647,0,4,0),t(4147,1,4,0),t(5146,3,4,0),
   t(7144,5,4,0),t(8643,7,4,0),t(9143,8,4,0),t(10642,4,6,0),
@@ -42824,8 +42879,8 @@ const saudadeShortNormalNotes=((t,h,f,s)=>[
   t(90581,3,4,0),t(90831,2,6,0),t(91580,1,4,0),f(92580,5,4),
   t(93079,3,4,0),t(93579,1,4,0),t(94078,1,4,0),
 // </saudade-short-v3-normal-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
-const saudadeShortHardNotes=((t,h,f,s)=>[
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
+const saudadeShortHardNotes=mhLazyNotes((t,h,f,s)=>[
 // <saudade-short-v3-hard-notes>
   t(2148,2,5,0),t(3147,7,4,0),t(3647,3,4,0),t(4147,7,4,0),
   t(5146,3,4,0),t(6145,7,4,0),t(7144,3,4,0),t(7644,7,4,0),
@@ -42876,8 +42931,8 @@ const saudadeShortHardNotes=((t,h,f,s)=>[
   t(90831,7,5,0),t(91580,7,4,0),t(91830,8,4,0),s(92080,93704,[[92080,3,4],[92205,3,4,3],[92330,2.5,4],[92455,2.5,4,3],[92580,3,3],[92704,3,3],[92829,3,3],[92954,3,3,3],[93079,3.5,3],[93204,3.5,3,1],[93329,3,2],[93454,1.5,2],[93579,1.5,2],[93704,1.5,2]]),
   t(93829,2,5,0),t(94078,3,4,0),
 // </saudade-short-v3-hard-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
-const saudadeShortExpertNotes=((t,h,f,s)=>[
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
+const saudadeShortExpertNotes=mhLazyNotes((t,h,f,s)=>[
 // <saudade-short-v3-expert-notes>
   t(2148,0,5,0),t(3147,3,4,0),t(3647,5,4,0),t(3897,7,4,0),
   h(4147,7,1,5021,0,[[4147,7,1],[4646,5,5],[5021,7,1]]),t(5146,3,4,0),h(6145,5,1,7019,0,[[6145,5,1],[6645,4,3],[7019,3,5]]),t(7144,5,4,0),
@@ -42937,8 +42992,8 @@ const saudadeShortExpertNotes=((t,h,f,s)=>[
   t(91580,5,4,0),t(91830,7,4,0),s(92080,93704,[[92080,4,4,1],[92205,3.5,4,2],[92330,3,4],[92455,3,4,3],[92580,3.5,3],[92704,3.5,3],[92829,3.5,3],[92954,3.5,3,3],[93079,4,3],[93204,4,3],[93329,4,2],[93454,2.5,2,2],[93579,2,2],[93704,2,2]]),t(92580,2,4,0),
   t(92829,3,4,0),f(93079,5,4),t(93829,0,5,0),t(94078,5,4,0),
 // </saudade-short-v3-expert-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
-const saudadeShortMasterNotes=((t,h,f,s)=>[
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
+const saudadeShortMasterNotes=mhLazyNotes((t,h,f,s)=>[
 // <saudade-short-v3-master-notes>
   t(2148,3,4,0),t(3147,5,3,0),t(3647,7,3,0),t(3897,9,3,0),
   h(4147,8,1,5021,0,[[4147,8,1],[4646,7,4],[5021,8,1]]),s(4147,5021,[[4147,1,2,3],[5021,2,2]]),t(5146,5,3,0),t(5645,3,3,0),
@@ -43021,7 +43076,7 @@ const saudadeShortMasterNotes=((t,h,f,s)=>[
   s(91580,93079,[[91580,2,2,3],[93079,0,2]]),t(91705,7,3,0),t(91830,7,3,0),s(92080,93704,[[92080,4,3,1],[92205,3.5,3,2],[92330,3,3],[92455,3,3,3],[92580,3.5,2],[92704,3.5,2],[92829,3.5,2],[92954,3.5,2,3],[93079,4,2],[93204,4,2],[93329,4,2],[93454,2.5,2,2],[93579,2,2],[93704,2,2]]),
   t(93829,7,4,0),t(94078,7,3,0),t(94328,8,4,0),
 // </saudade-short-v3-master-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
 const saudadeShortCharts=Object.freeze({
   EASY:mhChart(1,saudadeShortEasyNotes,SAUDADE_SHORT_DURATION_MS,6),
   NORMAL:mhChart(3,saudadeShortNormalNotes,SAUDADE_SHORT_DURATION_MS,6),
@@ -43031,7 +43086,7 @@ const saudadeShortCharts=Object.freeze({
 });
 // 6段目 HELL。曲の解析から HELL 用に一から作る(MASTER の写しではない)。
 // tools/mode/rhythm-hell-mix.js --song saudade_short --write で目印の内側と Lv. を書く(手で書き換えない)
-const saudadeShortHellNotes=((t,h,f,s,T,F,S)=>[
+const saudadeShortHellNotes=mhLazyNotes((t,h,f,s,T,F,S)=>[
 // <saudade-short-v3-hell-notes>
   t(2148,1,4,0),t(3147,3,3,0),t(3647,5,3,0),t(3897,7,3,0),
   h(4147,6,2,5021),S(4147,5021,[[4147,0,2,0,0],[5021,1,2,0,0]],0,'L'),t(5146,3,3,0),t(5645,3,3,0),
@@ -43112,12 +43167,12 @@ const saudadeShortHellNotes=((t,h,f,s,T,F,S)=>[
   t(91455,3,3,0),t(91580,1,3,0),S(91580,93079,[[91580,2,2,0,0],[92080,1.25,2,0,0],[93079,1.25,2,0,0]],0,'L'),t(91830,7,3,0),
   S(92080,93704,[[92080,4,3,1,0],[92205,4,3,1,0],[92330,4,3,1,0],[92455,4,3,1,0],[92580,3.562,3,1,0],[92704,3.127,3,1,0],[92829,2.688,3,1,0],[92954,2.25,3,1,0],[93079,2.25,3,1,0],[93204,2.25,3,1,0],[93329,2.25,3,1,0],[93454,2.25,3,1,0],[93579,2.25,3,1,0],[93704,2.25,3,1,0]],0,'R'),T(94078,7,3,1),
 // </saudade-short-v3-hell-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
 const saudadeShortHellChart=mhChart(37,saudadeShortHellNotes,SAUDADE_SHORT_DURATION_MS,6);
 
 // ===== メガロバニア(サンズ戦)=====
 const MEGALOVANIA_SANS_DURATION_MS=158616;
-const megalovaniaSansEasyNotes=((t,h,f,s)=>[
+const megalovaniaSansEasyNotes=mhLazyNotes((t,h,f,s)=>[
 // <megalovania-sans-v3-easy-notes>
   t(2701,2,6,0),t(3951,0,6,0),t(4451,2,6,0),t(4701,4,6,0),
   t(5951,2,6,0),t(6201,2,6,0),t(6451,2,6,0),t(7951,0,6,0),
@@ -43227,8 +43282,8 @@ const megalovaniaSansEasyNotes=((t,h,f,s)=>[
   t(154451,2,6,0),t(155326,4,6,0),t(156451,3,4,0),t(156701,3,4,0),
   t(157326,0,4,0),
 // </megalovania-sans-v3-easy-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
-const megalovaniaSansNormalNotes=((t,h,f,s)=>[
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
+const megalovaniaSansNormalNotes=mhLazyNotes((t,h,f,s)=>[
 // <megalovania-sans-v3-normal-notes>
   t(2201,4,6,0),t(2701,6,6,0),t(3951,6,6,0),t(4701,6,6,0),
   t(5576,6,6,0),t(5951,6,6,0),t(6201,6,6,0),t(6451,6,6,0),
@@ -43353,8 +43408,8 @@ const megalovaniaSansNormalNotes=((t,h,f,s)=>[
   t(154201,0,6,0),t(154451,0,6,0),t(155326,2,6,0),t(155951,1,3,0),
   t(156451,1,3,0),t(156701,7,3,0),t(157326,9,3,0),
 // </megalovania-sans-v3-normal-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
-const megalovaniaSansHardNotes=((t,h,f,s)=>[
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
+const megalovaniaSansHardNotes=mhLazyNotes((t,h,f,s)=>[
 // <megalovania-sans-v3-hard-notes>
   t(2201,2,5,0),t(2701,6,5,0),t(3951,4,5,0),t(4451,6,5,0),
   t(4701,7,5,0),t(5576,6,5,0),t(5951,6,5,0),t(6201,6,5,0),
@@ -43510,8 +43565,8 @@ const megalovaniaSansHardNotes=((t,h,f,s)=>[
   t(155326,0,5,0),t(155951,5,3,0),t(156451,3,3,0),f(156701,3,3),
   t(157076,1,3,0),t(157326,1,3,0),
 // </megalovania-sans-v3-hard-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
-const megalovaniaSansExpertNotes=((t,h,f,s)=>[
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
+const megalovaniaSansExpertNotes=mhLazyNotes((t,h,f,s)=>[
 // <megalovania-sans-v3-expert-notes>
   h(2201,0,5,2513),t(2701,4,5,0),t(3951,0,5,0),h(4201,4,5,4513),
   t(4701,6,5,0),s(5576,6513,[[5576,3,2],[5701,3,3],[5826,3,4],[5951,3,4],[6076,5,4],[6138,5,4],[6263,3.5,4,2],[6388,3,3],[6513,3,2]]),s(5576,6513,[[5576,1,2,3],[6513,0,2]]),h(7076,4,5,7388),
@@ -43697,8 +43752,8 @@ const megalovaniaSansExpertNotes=((t,h,f,s)=>[
   s(153576,154513,[[153576,4,2,3],[154513,5,2]]),t(155076,2,5,0),t(155326,6,5,0),t(155951,9,3,0),
   t(156451,7,3,0),f(156701,7,3),t(157076,3,3,0),t(157326,3,3,0),
 // </megalovania-sans-v3-expert-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
-const megalovaniaSansMasterNotes=((t,h,f,s)=>[
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
+const megalovaniaSansMasterNotes=mhLazyNotes((t,h,f,s)=>[
 // <megalovania-sans-v3-master-notes>
   h(2201,1,4,2513),t(2701,5,4,0),h(3576,5,1,4138,0,[[3576,5,1],[3888,4,3],[4138,3,4]]),t(4201,1,4,0),
   t(4451,5,4,0),t(4701,8,4,0),s(5576,6513,[[5576,3,2],[5701,3,2],[5826,3,3],[5951,3,3],[6076,5,3],[6138,5,3],[6263,3.5,3,2],[6388,3,2],[6513,3,2]]),s(5826,6263,[[5826,0,2,3],[6263,2,2]]),
@@ -43913,7 +43968,7 @@ const megalovaniaSansMasterNotes=((t,h,f,s)=>[
   t(155326,8,4,0),t(155951,10,2,0),t(156451,10,2,0),f(156701,10,2,2),
   t(157076,6,2,0),t(157326,6,2,0),
 // </megalovania-sans-v3-master-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
 const megalovaniaSansCharts=Object.freeze({
   EASY:mhChart(1,megalovaniaSansEasyNotes,MEGALOVANIA_SANS_DURATION_MS,6),
   NORMAL:mhChart(3,megalovaniaSansNormalNotes,MEGALOVANIA_SANS_DURATION_MS,6),
@@ -43923,7 +43978,7 @@ const megalovaniaSansCharts=Object.freeze({
 });
 // 6段目 HELL。曲の解析から HELL 用に一から作る(MASTER の写しではない)。
 // tools/mode/rhythm-hell-mix.js --song megalovania_sans --write で目印の内側と Lv. を書く(手で書き換えない)
-const megalovaniaSansHellNotes=((t,h,f,s,T,F,S)=>[
+const megalovaniaSansHellNotes=mhLazyNotes((t,h,f,s,T,F,S)=>[
 // <megalovania-sans-v3-hell-notes>
   h(2201,3,4,2513),t(2701,1,4,0),S(3076,3763,[[3076,4.5,2,0,0],[3263,3.5,2,0,0],[3451,3,2,0,0],[3638,1.5,2,0,0],[3763,0.5,2,0,0]],0,'R'),t(3951,0,4,0),
   h(4201,1,4,4513),t(4701,3,4,0),f(5326,3,4),S(5576,6513,[[5576,2,2,0,0],[5951,2,3,0,0],[6076,4,3,0,0],[6138,4,3,0,0],[6263,2.5,3,0,0],[6388,2,2,0,0],[6513,2,2,0,0]],0,'L'),
@@ -44169,12 +44224,12 @@ const megalovaniaSansHellNotes=((t,h,f,s,T,F,S)=>[
   f(155326,3,4),h(155576,5,2,156138),t(156201,2,2,0),t(156451,6,2,0),
   f(156701,10,2),t(157076,4,2,0),t(157326,10,2,0),
 // </megalovania-sans-v3-hell-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
 const megalovaniaSansHellChart=mhChart(77,megalovaniaSansHellNotes,MEGALOVANIA_SANS_DURATION_MS,6);
 
 // ===== MEGALOVANIA(大乱闘スマッシュブラザーズver)=====
 const MEGALOVANIA_SMASH_DURATION_MS=147331;
-const megalovaniaSmashEasyNotes=((t,h,f,s)=>[
+const megalovaniaSmashEasyNotes=mhLazyNotes((t,h,f,s)=>[
 // <megalovania-smash-v3-easy-notes>
   t(2261,4,6,0),t(4511,6,6,0),t(4761,6,6,0),t(6011,4,6,0),
   t(6761,6,6,0),t(8261,4,6,0),t(8511,4,6,0),t(10011,3,4,0),
@@ -44233,8 +44288,8 @@ const megalovaniaSmashEasyNotes=((t,h,f,s)=>[
   t(140511,5,3,0),t(142261,6,6,0),t(142511,6,6,0),t(143261,7,4,0),
   t(143511,7,4,0),t(144261,6,6,0),t(144761,7,4,0),t(145011,7,4,0),
 // </megalovania-smash-v3-easy-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
-const megalovaniaSmashNormalNotes=((t,h,f,s)=>[
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
+const megalovaniaSmashNormalNotes=mhLazyNotes((t,h,f,s)=>[
 // <megalovania-smash-v3-normal-notes>
   t(2261,6,6,0),t(4511,6,6,0),t(6011,4,6,0),t(6261,6,6,0),
   f(6761,6,6),t(8261,4,6,0),t(8511,6,6,0),t(10011,7,4,0),
@@ -44303,8 +44358,8 @@ const megalovaniaSmashNormalNotes=((t,h,f,s)=>[
   t(143511,7,4,0),f(144261,2,6),t(144761,1,4,0),t(145011,0,3,0),
   t(145261,3,3,0),
 // </megalovania-smash-v3-normal-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
-const megalovaniaSmashHardNotes=((t,h,f,s)=>[
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
+const megalovaniaSmashHardNotes=mhLazyNotes((t,h,f,s)=>[
 // <megalovania-smash-v3-hard-notes>
   t(2261,0,5,0),t(3386,2,5,0),t(4136,0,5,0),t(4511,0,5,0),
   f(5636,0,5),t(6011,4,5,0),t(6761,7,5,0),t(7136,6,5,0),
@@ -44398,8 +44453,8 @@ const megalovaniaSmashHardNotes=((t,h,f,s)=>[
   t(144386,1,4,0),t(144761,5,4,0),t(145011,9,3,0),f(145136,7,3),
   t(145886,5,4,0),
 // </megalovania-smash-v3-hard-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
-const megalovaniaSmashExpertNotes=((t,h,f,s)=>[
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
+const megalovaniaSmashExpertNotes=mhLazyNotes((t,h,f,s)=>[
 // <megalovania-smash-v3-expert-notes>
   t(2261,6,5,0),h(3386,7,5,4136,1),t(4511,4,5,0),f(4761,7,5),
   h(5636,6,5,6136),t(6386,2,5,0),t(6761,4,5,0),t(7136,0,5,0),
@@ -44509,8 +44564,8 @@ const megalovaniaSmashExpertNotes=((t,h,f,s)=>[
   t(144386,3,4,0),t(144761,5,4,0),t(145011,7,3,0),t(145136,7,3,0),
   t(145261,9,3,0),t(145386,5,4,0),t(145886,7,4,0),
 // </megalovania-smash-v3-expert-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
-const megalovaniaSmashMasterNotes=((t,h,f,s)=>[
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
+const megalovaniaSmashMasterNotes=mhLazyNotes((t,h,f,s)=>[
 // <megalovania-smash-v3-master-notes>
   t(2261,7,4,0),h(3386,8,4,4136,1),t(4511,5,4,0),f(4761,8,4,2),
   h(5636,7,4,6136),t(6386,3,4,0),t(6761,5,4,0),t(7136,1,4,0),
@@ -44638,7 +44693,7 @@ const megalovaniaSmashMasterNotes=((t,h,f,s)=>[
   t(145136,8,2,0),t(145261,8,2,0),t(145386,5,3,0),t(145761,7,3,0),
   t(145886,7,3,0),
 // </megalovania-smash-v3-master-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
 const megalovaniaSmashCharts=Object.freeze({
   EASY:mhChart(1,megalovaniaSmashEasyNotes,MEGALOVANIA_SMASH_DURATION_MS,6),
   NORMAL:mhChart(3,megalovaniaSmashNormalNotes,MEGALOVANIA_SMASH_DURATION_MS,6),
@@ -44648,7 +44703,7 @@ const megalovaniaSmashCharts=Object.freeze({
 });
 // 6段目 HELL。曲の解析から HELL 用に一から作る(MASTER の写しではない)。
 // tools/mode/rhythm-hell-mix.js --song megalovania_smash --write で目印の内側と Lv. を書く(手で書き換えない)
-const megalovaniaSmashHellNotes=((t,h,f,s,T,F,S)=>[
+const megalovaniaSmashHellNotes=mhLazyNotes((t,h,f,s,T,F,S)=>[
 // <megalovania-smash-v3-hell-notes>
   t(2261,1,4,0),h(3386,0,4,4136),t(4511,0,4,0),f(4761,3,4),
   h(5636,1,4,6136),t(6261,3,4,0),t(6386,1,4,0),f(6761,3,4),
@@ -44798,12 +44853,12 @@ const megalovaniaSmashHellNotes=((t,h,f,s,T,F,S)=>[
   t(144761,5,3,0),t(145011,4,2,0),t(145136,4,2,0),t(145261,4,2,0),
   t(145386,1,3,0),t(145761,3,3,0),t(145886,1,3,0),
 // </megalovania-smash-v3-hell-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
 const megalovaniaSmashHellChart=mhChart(42,megalovaniaSmashHellNotes,MEGALOVANIA_SMASH_DURATION_MS,6);
 
 // ===== departure! (2026-11-14 新曲)=====
 const DEPARTURE_DURATION_MS=297352;
-const departureEasyNotes=((t,h,f,s)=>[
+const departureEasyNotes=mhLazyNotes((t,h,f,s)=>[
 // <departure-v3-easy-notes>
   h(2157,2,3,2829,0,[[2157,2,3],[2541,1,4],[2829,0,6]]),t(4461,0,4,0),h(5229,1,4,5805),h(7725,3,4,8205),
   t(8685,5,4,0),t(12141,3,4,0),h(12909,4,3,13581,0,[[12909,4,3],[13293,3,4],[13581,2,6]]),t(16365,1,4,0),
@@ -44890,8 +44945,8 @@ const departureEasyNotes=((t,h,f,s)=>[
   t(287277,7,4,0),t(288237,4,6,0),t(290541,3,4,0),t(292461,5,4,0),
   t(294381,7,4,0),
 // </departure-v3-easy-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
-const departureNormalNotes=((t,h,f,s)=>[
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
+const departureNormalNotes=mhLazyNotes((t,h,f,s)=>[
 // <departure-v3-normal-notes>
   h(2157,8,2,2829,0,[[2157,8,2],[2541,7,4],[2829,6,6]]),h(5229,9,3,5805),h(7725,9,3,8205,1),t(8685,7,3,0),
   f(10221,5,3),t(12141,3,3,0),h(12909,6,2,13581,0,[[12909,6,2],[13293,5,4],[13581,4,6]]),t(16365,3,3,0),
@@ -44989,8 +45044,8 @@ const departureNormalNotes=((t,h,f,s)=>[
   t(285357,0,6,0),t(286701,0,6,0),t(287277,3,4,0),t(287469,1,4,0),
   t(288237,4,6,0),t(290541,7,4,0),f(292461,8,4),t(294381,7,4,0),
 // </departure-v3-normal-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
-const departureHardNotes=((t,h,f,s)=>[
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
+const departureHardNotes=mhLazyNotes((t,h,f,s)=>[
 // <departure-v3-hard-notes>
   s(2157,2829,[[2157,4,3,1],[2445,2.5,3,2],[2733,1,3],[2829,1,3]]),t(4461,3,3,0),h(5229,6,5,5805,0,[[5229,6,5],[5517,7,3],[5805,8,1]]),t(7149,5,3,0),
   h(7725,7,3,8205,1),t(8685,5,3,0),f(10221,3,3),t(12141,1,3,0),
@@ -45119,8 +45174,8 @@ const departureHardNotes=((t,h,f,s)=>[
   t(287469,1,4,0),t(288237,2,5,0),t(290541,5,4,0),f(291309,9,3),
   t(292461,8,4,0),t(294381,8,4,0),
 // </departure-v3-hard-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
-const departureExpertNotes=((t,h,f,s)=>[
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
+const departureExpertNotes=mhLazyNotes((t,h,f,s)=>[
 // <departure-v3-expert-notes>
   s(2157,2829,[[2157,4,3],[2445,2,3,2],[2733,1,3],[2829,1,3]]),t(4461,3,3,0),h(4941,0,2,5997),h(5229,7,3,5997),
   t(7149,3,3,0),h(7725,7,3,8205,1),h(8685,5,3,10221),t(9549,0,3,0),
@@ -45279,8 +45334,8 @@ const departureExpertNotes=((t,h,f,s)=>[
   h(288621,3,1,290157,1,[[288621,3,1],[289005,2,2],[289389,2,3],[289773,1,4],[290157,1,5]]),t(290541,0,4,0),f(292461,0,4),t(292845,3,4,0),
   t(294381,5,4,0),
 // </departure-v3-expert-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
-const departureMasterNotes=((t,h,f,s)=>[
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
+const departureMasterNotes=mhLazyNotes((t,h,f,s)=>[
 // <departure-v3-master-notes>
   s(2157,2829,[[2157,4.5,2],[2445,2,2,2],[2733,0.5,2],[2829,0.5,2]]),s(3021,4845,[[3021,5,2,3],[4845,4,2]]),h(5229,1,4,5997,0,[[5229,1,4],[5613,2,3],[5997,3,1]]),t(5613,6,2,0),
   t(7149,8,2,0),h(7725,10,2,8205,1),h(8685,8,2,10221),t(9549,0,2,0),
@@ -45460,7 +45515,7 @@ const departureMasterNotes=((t,h,f,s)=>[
   h(287277,5,3,288141),f(287661,1,3,1),t(288237,8,4,0),h(288621,8,1,290157,1,[[288621,8,1],[289005,8,2],[289389,7,3],[289773,7,3],[290157,7,4]]),
   t(290541,9,3,0),f(292461,5,3,1),t(292845,9,3,0),t(294381,9,3,0),
 // </departure-v3-master-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
 const departureCharts=Object.freeze({
   EASY:mhChart(1,departureEasyNotes,DEPARTURE_DURATION_MS,6),
   NORMAL:mhChart(3,departureNormalNotes,DEPARTURE_DURATION_MS,6),
@@ -45470,7 +45525,7 @@ const departureCharts=Object.freeze({
 });
 // 6段目 HELL。曲の解析から HELL 用に一から作る(MASTER の写しではない)。
 // tools/mode/rhythm-hell-mix.js --song departure --write で目印の内側と Lv. を書く(手で書き換えない)
-const departureHellNotes=((t,h,f,s,T,F,S)=>[
+const departureHellNotes=mhLazyNotes((t,h,f,s,T,F,S)=>[
 // <departure-v3-hell-notes>
   S(2157,2829,[[2157,3,3,0,0],[2829,3,3,0,0]],0,'L'),S(2157,2829,[[2157,5,2,1,0],[2349,5,2,1,0],[2733,4,2,1,0],[2829,4,2,1,0]],0,'R'),S(3021,4557,[[3021,4,2,1,0],[3213,4,2,1,0],[3405,5,2,1,0],[3885,5,3,1,0],[3981,4.5,3,1,0],[4173,3,2,1,0],[4269,3,2,1,0],[4365,4,2,1,0],[4557,4,2,1,0]],0,'R'),S(3021,4845,[[3021,2,2,0,0],[4845,1,2,0,0]],0,'L'),
   h(5229,7,4,5997),t(5613,4,2,0),h(7149,6,2,8685),t(7725,10,2,0),
@@ -45683,12 +45738,12 @@ const departureHellNotes=((t,h,f,s,T,F,S)=>[
   t(290157,0,3,0),t(290541,0,3,0),t(290733,1,3,0),f(291309,2,2),
   t(292461,0,3,0),t(292845,1,3,0),h(293229,3,4,293805),t(294381,5,3,0),
 // </departure-v3-hell-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
 const departureHellChart=mhChart(32,departureHellNotes,DEPARTURE_DURATION_MS,6);
 
 // ===== departure! short ver.(2026-11-14 新曲)=====
 const DEPARTURE_SHORT_DURATION_MS=105378;
-const departureShortEasyNotes=((t,h,f,s)=>[
+const departureShortEasyNotes=mhLazyNotes((t,h,f,s)=>[
 // <departure-short-v3-easy-notes>
   h(2177,8,3,2849,0,[[2177,8,3],[2561,7,4],[2849,6,6]]),t(3713,6,6,0),t(5441,7,4,0),h(7745,4,6,8225),
   t(8705,7,4,0),t(10241,5,4,0),t(12161,3,4,0),h(12929,6,3,13601,0,[[12929,6,3],[13313,5,4],[13601,4,6]]),
@@ -45721,8 +45776,8 @@ const departureShortEasyNotes=((t,h,f,s)=>[
   h(99713,6,6,100961),t(101825,5,3,0),t(102017,7,4,0),t(102785,8,4,0),
   t(103745,7,3,0),
 // </departure-short-v3-easy-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
-const departureShortNormalNotes=((t,h,f,s)=>[
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
+const departureShortNormalNotes=mhLazyNotes((t,h,f,s)=>[
 // <departure-short-v3-normal-notes>
   h(2177,8,2,2849,0,[[2177,8,2],[2561,7,4],[2849,6,6]]),t(3713,6,6,0),t(5441,7,3,0),t(5633,3,3,0),
   h(7745,0,6,8225,1),t(8705,3,3,0),t(10241,1,3,0),t(12161,0,3,0),
@@ -45759,8 +45814,8 @@ const departureShortNormalNotes=((t,h,f,s)=>[
   t(101825,4,2,0),t(102017,7,4,0),t(102785,5,4,0),t(103169,10,2,0),
   t(103745,8,2,0),
 // </departure-short-v3-normal-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
-const departureShortHardNotes=((t,h,f,s)=>[
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
+const departureShortHardNotes=mhLazyNotes((t,h,f,s)=>[
 // <departure-short-v3-hard-notes>
   s(2177,2849,[[2177,1,4,3],[2273,0.5,4],[2369,0.5,4,3],[2465,0,4],[2561,0,4],[2849,0,4]]),t(3713,0,5,0),h(5441,1,3,5825),t(7169,3,3,0),
   h(7745,4,5,8225,1),t(8705,7,3,0),t(10241,5,3,0),t(12161,3,3,0),
@@ -45809,8 +45864,8 @@ const departureShortHardNotes=((t,h,f,s)=>[
   t(101825,6,1,0),t(102017,7,4,0),t(102593,8,4,0),t(102785,7,4,0),
   t(103169,6,1,0),t(103745,4,1,0),
 // </departure-short-v3-hard-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
-const departureShortExpertNotes=((t,h,f,s)=>[
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
+const departureShortExpertNotes=mhLazyNotes((t,h,f,s)=>[
 // <departure-short-v3-expert-notes>
   s(2177,2849,[[2177,4,3],[2465,2,3,2],[2753,1,3],[2849,1,3]]),t(3713,7,5,0),s(4097,4865,[[4097,4,2],[4193,4,2],[4289,4,2],[4385,5,3],[4481,5,3],[4577,5,3],[4673,5,3],[4769,5,4],[4865,5,4]],1),s(4097,4865,[[4097,2,2,3],[4865,1,2]]),
   t(5441,7,3,0),t(5633,3,3,0),t(7169,5,3,0),h(7745,4,5,8225,1),
@@ -45869,8 +45924,8 @@ const departureShortExpertNotes=((t,h,f,s)=>[
   t(101825,4,1,0),t(102017,0,4,0),t(102593,3,4,0),t(102785,0,4,0),
   t(103169,4,1,0),t(103745,0,1,0),
 // </departure-short-v3-expert-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
-const departureShortMasterNotes=((t,h,f,s)=>[
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
+const departureShortMasterNotes=mhLazyNotes((t,h,f,s)=>[
 // <departure-short-v3-master-notes>
   s(2177,2849,[[2177,4.5,2],[2465,2,2,2],[2753,0.5,2],[2849,0.5,2]]),s(3041,4673,[[3041,3,2,3],[4673,5,2]]),t(3713,1,4,0),s(4097,4865,[[4097,1.5,2],[4193,1.5,2],[4289,1.5,2],[4385,3,2],[4481,3,2],[4577,3,2],[4673,3,2,3],[4769,2.5,3],[4865,3.5,3]]),
   h(5441,2,2,5825),h(6305,4,2,7169),h(7745,5,4,8225,1),s(8705,10241,[[8705,4,3],[8897,1.5,2],[9089,1.5,2],[9185,1.5,2,1],[9281,2,2,2],[9473,2.5,2],[9665,2.5,2,3],[9857,3,2],[10049,3,2],[10241,3,3]]),
@@ -45936,7 +45991,7 @@ const departureShortMasterNotes=((t,h,f,s)=>[
   t(102017,5,3,0),t(102593,7,3,0),t(102785,9,3,0),t(102977,7,3,0),
   t(103169,10,1,0),t(103745,10,1,0),
 // </departure-short-v3-master-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
 const departureShortCharts=Object.freeze({
   EASY:mhChart(1,departureShortEasyNotes,DEPARTURE_SHORT_DURATION_MS,6),
   NORMAL:mhChart(3,departureShortNormalNotes,DEPARTURE_SHORT_DURATION_MS,6),
@@ -45946,7 +46001,7 @@ const departureShortCharts=Object.freeze({
 });
 // 6段目 HELL。曲の解析から HELL 用に一から作る(MASTER の写しではない)。
 // tools/mode/rhythm-hell-mix.js --song departure_short --write で目印の内側と Lv. を書く(手で書き換えない)
-const departureShortHellNotes=((t,h,f,s,T,F,S)=>[
+const departureShortHellNotes=mhLazyNotes((t,h,f,s,T,F,S)=>[
 // <departure-short-v3-hell-notes>
   S(2177,2849,[[2177,4.5,2,0,0],[2465,2,2,0,0],[2753,0.5,2,0,0],[2849,0.5,2,0,0]],0,'L'),S(3041,4577,[[3041,1.5,2,0,0],[4577,1.5,2,0,0]],0,'L'),S(3041,4673,[[3041,4,2,1,0],[4097,4,2,1,0],[4481,2.5,2,1,0],[4673,2.5,2,1,0]],0,'R'),h(4865,4,2,6017),
   t(5441,0,2,0),t(5633,0,2,0),t(6113,2,2,0),t(6305,4,2,0),
@@ -46022,12 +46077,12 @@ const departureShortHellNotes=((t,h,f,s,T,F,S)=>[
   T(102977,8,2,1),T(102977,4,2,1),T(103169,10,2,1),T(103169,6,2,1),
   t(103745,10,1,0),
 // </departure-short-v3-hell-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
 const departureShortHellChart=mhChart(29,departureShortHellNotes,DEPARTURE_SHORT_DURATION_MS,6);
 
 // ===== RPG (2026-11-14 新曲)=====
 const RPG_DURATION_MS=245211;
-const rpgEasyNotes=((t,h,f,s)=>[
+const rpgEasyNotes=mhLazyNotes((t,h,f,s)=>[
 // <rpg-v3-easy-notes>
   h(2290,3,3,3233),t(3318,1,4,0),t(4004,0,6,0),t(4861,0,4,0),
   t(6061,1,4,0),t(6747,3,4,0),t(7604,5,4,0),t(8290,3,4,0),
@@ -46134,8 +46189,8 @@ const rpgEasyNotes=((t,h,f,s)=>[
   t(235263,4,6,0),t(236120,0,4,0),t(236463,0,6,0),t(236806,1,4,0),
   t(240235,0,4,0),t(241092,0,4,0),t(242292,0,4,0),
 // </rpg-v3-easy-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
-const rpgNormalNotes=((t,h,f,s)=>[
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
+const rpgNormalNotes=mhLazyNotes((t,h,f,s)=>[
 // <rpg-v3-normal-notes>
   h(2290,2,2,3233),t(3318,0,4,0),t(4004,0,6,0),t(4861,3,4,0),
   f(5033,4,6),t(6061,3,4,0),t(6747,7,4,0),t(7604,5,4,0),
@@ -46257,8 +46312,8 @@ const rpgNormalNotes=((t,h,f,s)=>[
   t(236806,1,4,0),t(237492,5,4,0),t(237835,5,4,0),t(240235,7,4,0),
   t(241092,8,4,0),f(242292,3,4),t(243149,1,3,0),
 // </rpg-v3-normal-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
-const rpgHardNotes=((t,h,f,s)=>[
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
+const rpgHardNotes=mhLazyNotes((t,h,f,s)=>[
 // <rpg-v3-hard-notes>
   s(2290,3233,[[2290,2,2],[2461,2,2,1],[2633,2.5,3,2],[2976,4,3],[3061,4,4],[3147,4,4],[3233,4,4]]),t(3318,1,4,0),t(4004,2,5,0),h(4518,6,1,5118,1,[[4518,6,1],[4861,4,5],[5118,6,1]]),
   t(5719,2,5,0),t(6061,5,4,0),t(6404,6,5,0),t(6747,5,4,0),
@@ -46424,8 +46479,8 @@ const rpgHardNotes=((t,h,f,s)=>[
   t(240835,0,4,0),t(241092,1,4,0),t(241520,1,4,0),t(242292,3,4,0),
   t(243149,1,3,0),
 // </rpg-v3-hard-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
-const rpgExpertNotes=((t,h,f,s)=>[
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
+const rpgExpertNotes=mhLazyNotes((t,h,f,s)=>[
 // <rpg-v3-expert-notes>
   s(2290,3576,[[2290,2,2],[2461,2,3,3],[2633,2.5,4],[2804,2.5,4],[2976,4.5,4],[3061,4.5,4],[3233,4.5,4],[3404,3,3,2],[3576,2.5,2]]),t(3661,0,5,0),t(4004,2,5,0),t(4176,0,4,0),
   h(4518,8,1,5118,1,[[4518,8,1],[4861,6,5],[5118,8,1]]),t(5719,2,2,0),t(5719,6,2,0),t(6061,4,2,0),
@@ -46628,8 +46683,8 @@ const rpgExpertNotes=((t,h,f,s)=>[
   t(240835,3,4,0),t(241092,3,4,0),t(241520,3,4,0),t(242292,3,4,0),
   t(243149,0,3,0),
 // </rpg-v3-expert-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
-const rpgMasterNotes=((t,h,f,s)=>[
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
+const rpgMasterNotes=mhLazyNotes((t,h,f,s)=>[
 // <rpg-v3-master-notes>
   s(2290,3576,[[2290,3,2],[2461,3,2,3],[2633,3.5,3],[2804,3.5,3],[2976,5,3],[3061,5,3],[3233,5,3,1],[3404,4,2,2],[3576,3.5,2]]),t(3661,3,4,0),t(4004,4,6,0),t(4176,7,3,0),
   h(4518,10,1,5118,1,[[4518,10,1],[4861,8,4],[5118,10,1]]),t(5719,1,2,0),t(5719,5,2,0),t(6061,5,2,0),
@@ -46860,7 +46915,7 @@ const rpgMasterNotes=((t,h,f,s)=>[
   s(236720,242463,[[236720,5,2,3],[242463,4,2]]),t(240235,0,3,0),t(240835,1,3,0),t(241092,0,3,0),
   t(241520,0,3,0),t(242292,0,3,0),t(243149,0,2,0),
 // </rpg-v3-master-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
 const rpgCharts=Object.freeze({
   EASY:mhChart(1,rpgEasyNotes,RPG_DURATION_MS,6),
   NORMAL:mhChart(3,rpgNormalNotes,RPG_DURATION_MS,6),
@@ -46870,7 +46925,7 @@ const rpgCharts=Object.freeze({
 });
 // 6段目 HELL。曲の解析から HELL 用に一から作る(MASTER の写しではない)。
 // tools/mode/rhythm-hell-mix.js --song rpg --write で目印の内側と Lv. を書く(手で書き換えない)
-const rpgHellNotes=((t,h,f,s,T,F,S)=>[
+const rpgHellNotes=mhLazyNotes((t,h,f,s,T,F,S)=>[
 // <rpg-v3-hell-notes>
   S(2290,3576,[[2290,1.5,2,0,0],[2376,1.249,2,0,0],[2461,1,2,0,0],[2547,1.25,2,0,0],[2633,1.5,3,0,0],[2804,1.5,3,0,0],[2890,2.5,2,0.25,0],[2976,3.5,3,0.5,0],[3061,3.5,3,0.75,0],[3147,3.5,2,1,0],[3233,3.5,3,1,0],[3318,2.754,2,1,0],[3404,2,2,1,0],[3490,1.75,2,1,0],[3576,1.5,2,1,0]],0,'R'),t(3661,0,4,0),t(3833,1,3,0),t(4004,2,6,0),
   t(4176,5,3,0),h(4518,5,2,5118),t(5204,5,4,0),t(5547,7,3,0),
@@ -47135,12 +47190,12 @@ const rpgHellNotes=((t,h,f,s,T,F,S)=>[
   h(239549,0,3,240920),t(240235,4,3,0),t(241092,5,3,0),f(241178,7,3),
   t(241520,9,3,0),t(242292,9,3,0),t(243149,10,2,0),
 // </rpg-v3-hell-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
 const rpgHellChart=mhChart(47,rpgHellNotes,RPG_DURATION_MS,6);
 
 // ===== RPG short ver.(2026-11-14 新曲)=====
 const RPG_SHORT_DURATION_MS=87615;
-const rpgShortEasyNotes=((t,h,f,s)=>[
+const rpgShortEasyNotes=mhLazyNotes((t,h,f,s)=>[
 // <rpg-short-v3-easy-notes>
   h(2290,1,3,3318,0,[[2290,1,3],[2633,1,4],[2976,1,4],[3318,0,6]]),t(3661,0,6,0),t(4004,0,4,0),t(4861,1,4,0),
   t(5033,2,6,0),t(6061,5,4,0),t(6404,6,6,0),t(6747,8,4,0),
@@ -47181,8 +47236,8 @@ const rpgShortEasyNotes=((t,h,f,s)=>[
   t(80805,3,4,0),t(81148,1,4,0),t(81491,0,4,0),h(81834,0,6,82605),
   t(83548,0,6,0),t(84234,3,4,0),t(84405,1,4,0),t(86291,2,6,0),
 // </rpg-short-v3-easy-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
-const rpgShortNormalNotes=((t,h,f,s)=>[
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
+const rpgShortNormalNotes=mhLazyNotes((t,h,f,s)=>[
 // <rpg-short-v3-normal-notes>
   h(2290,4,2,3318,1,[[2290,4,2],[2633,4,3],[2976,3,4],[3318,2,6]]),t(3661,0,6,0),t(4004,3,4,0),t(4519,0,6,0),
   t(4861,3,4,0),f(5033,4,6),t(6061,7,4,0),t(6404,6,6,0),
@@ -47230,8 +47285,8 @@ const rpgShortNormalNotes=((t,h,f,s)=>[
   h(81834,0,6,82605),t(82691,2,6,0),t(83548,4,6,0),t(84234,8,4,0),
   t(84405,5,4,0),t(86291,2,6,0),
 // </rpg-short-v3-normal-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
-const rpgShortHardNotes=((t,h,f,s)=>[
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
+const rpgShortHardNotes=mhLazyNotes((t,h,f,s)=>[
 // <rpg-short-v3-hard-notes>
   s(2290,3318,[[2290,4,2],[2461,4,2,1],[2718,4.5,3,2],[2976,5,3],[3233,5,4],[3318,5,4]],1),t(3661,7,5,0),t(4004,7,4,0),t(4347,8,4,0),
   t(4519,6,5,0),t(4861,5,4,0),f(5033,6,5),t(5719,2,5,0),
@@ -47295,8 +47350,8 @@ const rpgShortHardNotes=((t,h,f,s)=>[
   h(81834,4,5,82605),f(82691,2,5),t(83548,4,5,0),t(84234,7,4,0),
   t(84405,8,4,0),t(84577,6,5,0),t(85948,5,4,0),t(86291,7,5,0),
 // </rpg-short-v3-hard-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
-const rpgShortExpertNotes=((t,h,f,s)=>[
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
+const rpgShortExpertNotes=mhLazyNotes((t,h,f,s)=>[
 // <rpg-short-v3-expert-notes>
   s(2290,3576,[[2290,1.5,2,3],[2461,1,3],[2547,1,3,1],[2804,1.5,4],[3061,3.5,4],[3318,3.5,3],[3576,1.5,2]]),t(3661,0,5,0),t(3833,1,4,0),t(4004,3,4,0),
   t(4347,5,4,0),t(4519,6,5,0),t(4861,5,4,0),f(5033,6,5),
@@ -47372,8 +47427,8 @@ const rpgShortExpertNotes=((t,h,f,s)=>[
   h(83548,0,5,83891),t(84062,3,3,0),t(84234,5,4,0),t(84405,7,4,0),
   h(84577,7,5,85091),t(85777,7,4,0),t(85948,8,4,0),t(86291,6,5,0),
 // </rpg-short-v3-expert-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
-const rpgShortMasterNotes=((t,h,f,s)=>[
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
+const rpgShortMasterNotes=mhLazyNotes((t,h,f,s)=>[
 // <rpg-short-v3-master-notes>
   s(2290,3576,[[2290,2,2],[2461,2,2],[2547,2,2,1],[2804,2.5,3],[3061,4,3,2],[3318,4.5,2],[3576,2.5,2]]),t(3661,1,4,0),t(3833,3,3,0),t(4004,5,3,0),
   t(4176,7,3,0),t(4347,5,3,0),t(4519,7,4,0),t(4861,5,3,0),
@@ -47461,7 +47516,7 @@ const rpgShortMasterNotes=((t,h,f,s)=>[
   t(84405,3,3,0),s(84577,85091,[[84577,1,2,3],[85091,2,2]]),h(84577,5,4,85091),t(85434,7,4,0),
   h(85777,9,3,86205),t(86291,7,4,0),
 // </rpg-short-v3-master-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
 const rpgShortCharts=Object.freeze({
   EASY:mhChart(1,rpgShortEasyNotes,RPG_SHORT_DURATION_MS,6),
   NORMAL:mhChart(3,rpgShortNormalNotes,RPG_SHORT_DURATION_MS,6),
@@ -47471,7 +47526,7 @@ const rpgShortCharts=Object.freeze({
 });
 // 6段目 HELL。曲の解析から HELL 用に一から作る(MASTER の写しではない)。
 // tools/mode/rhythm-hell-mix.js --song rpg_short --write で目印の内側と Lv. を書く(手で書き換えない)
-const rpgShortHellNotes=((t,h,f,s,T,F,S)=>[
+const rpgShortHellNotes=mhLazyNotes((t,h,f,s,T,F,S)=>[
 // <rpg-short-v3-hell-notes>
   S(2290,3576,[[2290,1.5,2,0,0],[2461,1,2,0,0],[2547,1,2,0,0],[2804,1.5,3,0,0],[3061,3.5,3,0,0],[3318,3.5,2,0,0],[3576,1.5,2,0,0]],0,'L'),t(2976,10,1,0),t(3661,3,4,0),t(3833,7,3,0),
   t(4004,3,3,0),t(4176,5,3,0),t(4347,7,3,0),t(4519,8,4,0),
@@ -47575,12 +47630,12 @@ const rpgShortHellNotes=((t,h,f,s,T,F,S)=>[
   h(84577,0,2,85091),h(84577,8,4,85091),t(85434,5,4,0),t(85691,1,3,0),
   h(85777,5,3,86205),t(86291,8,4,0),
 // </rpg-short-v3-hell-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
 const rpgShortHellChart=mhChart(46,rpgShortHellNotes,RPG_SHORT_DURATION_MS,6);
 
 // ===== Midnight Studio (2026-11-14 新曲)=====
 const MIDNIGHT_STUDIO_DURATION_MS=217051;
-const midnightStudioEasyNotes=((t,h,f,s)=>[
+const midnightStudioEasyNotes=mhLazyNotes((t,h,f,s)=>[
 // <midnight-studio-v3-easy-notes>
   t(2127,6,6,0),t(3141,8,4,0),t(4357,6,6,0),h(4763,6,6,5472),
   t(6789,6,6,0),t(7597,5,4,0),t(8405,2,6,0),t(9213,0,6,0),
@@ -47658,8 +47713,8 @@ const midnightStudioEasyNotes=((t,h,f,s)=>[
   t(210322,0,6,0),t(211135,0,6,0),t(211541,0,6,0),t(212353,0,6,0),
   t(213571,0,4,0),t(213977,0,6,0),t(214383,2,6,0),t(215599,5,4,0),
 // </midnight-studio-v3-easy-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
-const midnightStudioNormalNotes=((t,h,f,s)=>[
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
+const midnightStudioNormalNotes=mhLazyNotes((t,h,f,s)=>[
 // <midnight-studio-v3-normal-notes>
   f(2127,0,6),t(3141,0,4,0),t(4357,0,6,0),h(4763,2,6,5472),
   t(5574,7,3,0),t(6789,6,6,0),f(7597,7,3),t(8405,4,6,0),
@@ -47747,8 +47802,8 @@ const midnightStudioNormalNotes=((t,h,f,s)=>[
   f(211135,2,6),t(211541,4,6,0),t(211947,4,6,0),t(212353,4,6,0),
   t(213165,0,3,0),t(213571,1,3,0),t(213977,0,6,0),t(214383,0,12,0),
 // </midnight-studio-v3-normal-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
-const midnightStudioHardNotes=((t,h,f,s)=>[
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
+const midnightStudioHardNotes=mhLazyNotes((t,h,f,s)=>[
 // <midnight-studio-v3-hard-notes>
   t(2127,6,5,0),t(3141,5,4,0),t(3546,7,5,0),t(3952,4,5,0),
   t(4357,0,5,0),t(4763,4,5,0),t(5168,9,3,0),h(5574,5,3,5979,1),
@@ -47867,8 +47922,8 @@ const midnightStudioHardNotes=((t,h,f,s)=>[
   t(212353,4,5,0),t(213165,5,3,0),t(213571,7,3,0),t(213977,4,5,0),
   t(214180,2,5,0),t(214383,0,5,0),t(214788,0,8,0),
 // </midnight-studio-v3-hard-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
-const midnightStudioExpertNotes=((t,h,f,s)=>[
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
+const midnightStudioExpertNotes=mhLazyNotes((t,h,f,s)=>[
 // <midnight-studio-v3-expert-notes>
   h(2127,6,5,2634),h(2837,4,5,3344),f(3546,2,5),t(3952,0,5,0),
   t(4357,0,5,0),t(4763,0,5,0),t(5168,0,3,0),t(5574,1,3,0),
@@ -48011,8 +48066,8 @@ const midnightStudioExpertNotes=((t,h,f,s)=>[
   t(213977,1,5,0),t(214180,0,5,0),f(214383,0,5),t(214788,0,5,0),
   t(215599,5,4,0),
 // </midnight-studio-v3-expert-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
-const midnightStudioMasterNotes=((t,h,f,s)=>[
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
+const midnightStudioMasterNotes=mhLazyNotes((t,h,f,s)=>[
 // <midnight-studio-v3-master-notes>
   h(2127,5,4,2634,1),t(3141,3,3,0),f(3546,7,4,1),t(3952,3,4,0),
   s(4357,5371,[[4357,0,2],[4661,2.5,2],[4965,5,2],[5270,2.5,2],[5371,2.5,2]]),t(4763,2,2,0),s(4965,5371,[[4965,3,2],[5371,0,2]]),h(5574,8,2,5979,1),
@@ -48174,7 +48229,7 @@ const midnightStudioMasterNotes=((t,h,f,s)=>[
   f(211947,7,4,1),s(212353,213876,[[212353,2,2],[212454,2,2],[212556,2,2],[212658,2,2],[212759,2,3],[212861,2,3],[212962,0.5,3],[213064,0.5,3],[213165,0.5,3],[213267,1.5,3],[213368,0.5,3],[213470,3,3],[213571,3,2],[213673,3,2],[213774,0.5,2],[213876,0.5,2]]),t(213977,5,4,0),t(214180,1,4,0),
   f(214383,5,4,2),t(214788,1,4,0),f(215194,5,4,2),t(215599,1,3,0),
 // </midnight-studio-v3-master-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
 const midnightStudioCharts=Object.freeze({
   EASY:mhChart(1,midnightStudioEasyNotes,MIDNIGHT_STUDIO_DURATION_MS,6),
   NORMAL:mhChart(3,midnightStudioNormalNotes,MIDNIGHT_STUDIO_DURATION_MS,6),
@@ -48184,7 +48239,7 @@ const midnightStudioCharts=Object.freeze({
 });
 // 6段目 HELL。曲の解析から HELL 用に一から作る(MASTER の写しではない)。
 // tools/mode/rhythm-hell-mix.js --song midnight_studio --write で目印の内側と Lv. を書く(手で書き換えない)
-const midnightStudioHellNotes=((t,h,f,s,T,F,S)=>[
+const midnightStudioHellNotes=mhLazyNotes((t,h,f,s,T,F,S)=>[
 // <midnight-studio-v3-hell-notes>
   h(2127,7,4,2634),h(2837,1,4,3344),S(3546,4154,[[3546,5,2,0,0],[3850,2.5,2,0,0],[4154,0,2,0,0]],0,'L'),S(4357,5371,[[4357,1.5,2,0,0],[4661,1.5,3,0,0],[4763,2.5,3,0,0],[4864,4,3,0,0],[4965,3.5,3,0,0],[5067,2,3,0,0],[5168,2.5,2,0,0],[5270,2,2,0,0],[5371,1.5,2,0,0]],0,'L'),
   f(4763,9,3),h(5574,8,2,5979),h(6587,6,2,6991),t(7597,4,2,0),
@@ -48379,12 +48434,12 @@ const midnightStudioHellNotes=((t,h,f,s,T,F,S)=>[
   t(214383,0,4,0),t(214484,3,4,0),t(214687,1,3,0),t(214788,0,4,0),
   f(215194,1,4),t(215599,3,3,0),
 // </midnight-studio-v3-hell-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
 const midnightStudioHellChart=mhChart(45,midnightStudioHellNotes,MIDNIGHT_STUDIO_DURATION_MS,6);
 
 // ===== Midnight Studio short ver.(2026-11-14 新曲)=====
 const MIDNIGHT_STUDIO_SHORT_DURATION_MS=74475;
-const midnightStudioShortEasyNotes=((t,h,f,s)=>[
+const midnightStudioShortEasyNotes=mhLazyNotes((t,h,f,s)=>[
 // <midnight-studio-short-v3-easy-notes>
   t(2541,3,4,0),t(4163,2,6,0),t(4568,4,6,0),t(4974,6,6,0),
   h(5379,9,3,6292,0,[[5379,9,3],[5886,8,4],[6292,6,6]]),h(6799,6,6,7812),t(8623,4,6,0),t(9434,2,6,0),
@@ -48412,8 +48467,8 @@ const midnightStudioShortEasyNotes=((t,h,f,s)=>[
   t(70663,1,4,0),t(71069,2,6,0),t(71880,5,4,0),h(72285,8,3,72995,0,[[72285,8,3],[72691,6,6],[72995,8,3]]),
   t(73096,6,6,0),
 // </midnight-studio-short-v3-easy-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
-const midnightStudioShortNormalNotes=((t,h,f,s)=>[
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
+const midnightStudioShortNormalNotes=mhLazyNotes((t,h,f,s)=>[
 // <midnight-studio-short-v3-normal-notes>
   t(2541,7,4,0),t(4163,4,6,0),t(4568,6,6,0),t(4974,4,6,0),
   h(5379,9,3,6292,1),h(6799,6,6,7812),t(8623,2,6,0),t(9232,7,4,0),
@@ -48444,8 +48499,8 @@ const midnightStudioShortNormalNotes=((t,h,f,s)=>[
   t(70258,2,6,0),f(70663,3,4),t(71069,2,6,0),t(71880,3,4,0),
   h(72285,2,2,72995,0,[[72285,2,2],[72691,0,6],[72995,2,2]]),t(73096,4,6,0),
 // </midnight-studio-short-v3-normal-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
-const midnightStudioShortHardNotes=((t,h,f,s)=>[
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
+const midnightStudioShortHardNotes=mhLazyNotes((t,h,f,s)=>[
 // <midnight-studio-short-v3-hard-notes>
   t(2541,3,4,0),t(3757,6,5,0),t(4163,4,5,0),t(4366,2,5,0),
   t(4568,0,5,0),h(4974,0,5,5481),t(6292,1,8,0),s(6799,7812,[[6799,1,2],[6900,1,3,1],[7001,1.5,3,2],[7103,2,4],[7204,2,4],[7305,1,4],[7407,0,4],[7508,0,4],[7610,0,3],[7711,0,3],[7812,0,2]]),
@@ -48485,8 +48540,8 @@ const midnightStudioShortHardNotes=((t,h,f,s)=>[
   t(70866,4,5,0),t(71069,7,5,0),t(71474,7,4,0),t(71880,5,4,0),
   h(72285,5,1,72995,0,[[72285,5,1],[72691,3,5],[72995,5,1]]),t(73096,0,5,0),
 // </midnight-studio-short-v3-hard-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
-const midnightStudioShortExpertNotes=((t,h,f,s)=>[
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
+const midnightStudioShortExpertNotes=mhLazyNotes((t,h,f,s)=>[
 // <midnight-studio-short-v3-expert-notes>
   t(2541,5,4,0),h(2946,2,5,3555),t(3757,4,5,0),t(4163,2,5,0),
   t(4366,0,5,0),t(4568,2,5,0),t(4974,0,5,0),t(5379,3,3,0),
@@ -48534,8 +48589,8 @@ const midnightStudioShortExpertNotes=((t,h,f,s)=>[
   t(71474,0,4,0),t(71880,2,4,0),t(72691,0,5,0),t(72894,0,5,0),
   t(73096,2,5,0),
 // </midnight-studio-short-v3-expert-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
-const midnightStudioShortMasterNotes=((t,h,f,s)=>[
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
+const midnightStudioShortMasterNotes=mhLazyNotes((t,h,f,s)=>[
 // <midnight-studio-short-v3-master-notes>
   t(2541,7,3,0),h(2946,1,4,3555,0,[[2946,1,4],[3251,2,3],[3555,3,1]]),t(3757,5,4,0),t(4163,0,4,0),
   t(4366,1,4,0),s(4568,5582,[[4568,4.5,2,1],[4873,4,2],[5177,1,2],[5481,1,2,3],[5582,1.5,2]]),t(4974,2,4,0),s(5177,5582,[[5177,3,2,3],[5582,5,2]]),
@@ -48590,7 +48645,7 @@ const midnightStudioShortMasterNotes=((t,h,f,s)=>[
   s(71069,72589,[[71069,4,3,3],[71373,3.5,3],[71677,3.5,2,1],[72083,4.5,2,2],[72285,5,2],[72488,5,2],[72589,5,2]]),t(71474,2,3,0),t(71677,2,4,0),f(71880,4,3),
   t(72691,0,4,0),t(72894,3,4,0),t(73096,3,4,0),
 // </midnight-studio-short-v3-master-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
 const midnightStudioShortCharts=Object.freeze({
   EASY:mhChart(1,midnightStudioShortEasyNotes,MIDNIGHT_STUDIO_SHORT_DURATION_MS,6),
   NORMAL:mhChart(3,midnightStudioShortNormalNotes,MIDNIGHT_STUDIO_SHORT_DURATION_MS,6),
@@ -48600,7 +48655,7 @@ const midnightStudioShortCharts=Object.freeze({
 });
 // 6段目 HELL。曲の解析から HELL 用に一から作る(MASTER の写しではない)。
 // tools/mode/rhythm-hell-mix.js --song midnight_studio_short --write で目印の内側と Lv. を書く(手で書き換えない)
-const midnightStudioShortHellNotes=((t,h,f,s,T,F,S)=>[
+const midnightStudioShortHellNotes=mhLazyNotes((t,h,f,s,T,F,S)=>[
 // <midnight-studio-short-v3-hell-notes>
   t(2338,0,6,0),t(2541,3,3,0),h(2946,5,4,3555),S(3757,4366,[[3757,4,3,0,0],[3859,3.5,3,0,0],[4062,3,2,0,0],[4264,1.5,2,0,0],[4366,1.5,2,0,0]],0,'R'),
   S(4568,5582,[[4568,4,3,0,0],[4873,4,2,0,0],[4974,3.5,2,0.25,0],[5075,2.5,2,0.5,0],[5177,2.5,2,0.75,0],[5278,1.5,2,1,0],[5379,2,2,1,0],[5481,2,3,1,0],[5582,4,3,1,0]],0,'R'),t(4974,2,4,0),t(5785,10,2,0),T(5886,7,4,1),
@@ -48662,12 +48717,12 @@ const midnightStudioShortHellNotes=((t,h,f,s,T,F,S)=>[
   S(71069,72589,[[71069,3,3,0,0],[71373,3,3,0,0],[71474,3,3,0.25,0],[71576,3,3,0.5,0],[71677,3,2,0.75,0],[71778,3.249,3,1,0],[71880,3.5,3,1,0],[71981,3.749,3,0.75,0],[72083,4,2,0.5,0],[72184,4.5,3,0.25,0],[72285,5,2,0,0],[72589,5,2,0,0]],0,'R'),T(71474,1,3,1),T(71677,0,4,1),T(72083,1,4,1),
   t(72691,5,4,0),t(72894,7,4,0),t(73096,7,4,0),t(73198,6,6,0),
 // </midnight-studio-short-v3-hell-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
 const midnightStudioShortHellChart=mhChart(35,midnightStudioShortHellNotes,MIDNIGHT_STUDIO_SHORT_DURATION_MS,6);
 
 // ===== Hopes and Dreams (2026-11-15 新曲)=====
 const HOPES_AND_DREAMS_DURATION_MS=183380;
-const hopesAndDreamsEasyNotes=((t,h,f,s)=>[
+const hopesAndDreamsEasyNotes=mhLazyNotes((t,h,f,s)=>[
 // <hopes-and-dreams-v3-easy-notes>
   h(2234,1,4,3640),t(5749,0,4,0),t(6804,3,4,0),t(7331,1,4,0),
   t(7858,0,4,0),h(10670,2,3,11286,0,[[10670,2,3],[11022,1,4],[11286,0,6]]),h(14186,3,4,15592),t(16998,5,4,0),
@@ -48751,8 +48806,8 @@ const hopesAndDreamsEasyNotes=((t,h,f,s)=>[
   t(176595,4,6,0),t(177122,4,6,0),t(177825,4,6,0),t(178177,5,4,0),
   t(179056,2,6,0),t(180286,8,4,0),t(182044,7,4,0),
 // </hopes-and-dreams-v3-easy-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
-const hopesAndDreamsNormalNotes=((t,h,f,s)=>[
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
+const hopesAndDreamsNormalNotes=mhLazyNotes((t,h,f,s)=>[
 // <hopes-and-dreams-v3-normal-notes>
   h(2234,7,3,3640),t(5749,9,3,0),t(6804,7,3,0),t(7331,5,3,0),
   f(7858,3,3),h(10670,6,2,11286,0,[[10670,6,2],[11022,5,4],[11286,4,6]]),h(14186,7,3,15592),t(16998,9,3,0),
@@ -48849,8 +48904,8 @@ const hopesAndDreamsNormalNotes=((t,h,f,s)=>[
   t(177122,0,6,0),t(177825,0,6,0),t(178177,1,3,0),t(179056,0,6,0),
   h(179407,0,4,180813),f(182044,0,4),
 // </hopes-and-dreams-v3-normal-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
-const hopesAndDreamsHardNotes=((t,h,f,s)=>[
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
+const hopesAndDreamsHardNotes=mhLazyNotes((t,h,f,s)=>[
 // <hopes-and-dreams-v3-hard-notes>
   h(2146,2,5,3552),t(4782,1,3,0),f(4958,0,3),t(5749,1,3,0),
   t(7331,3,3,0),t(7770,5,3,0),f(7858,3,3),t(9704,5,3,0),
@@ -48982,8 +49037,8 @@ const hopesAndDreamsHardNotes=((t,h,f,s)=>[
   t(178177,3,3,0),t(178177,9,3,0),t(179056,0,5,0),t(180110,0,4,0),
   t(180286,0,4,0),f(180813,0,3),t(182044,0,4,0),
 // </hopes-and-dreams-v3-hard-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
-const hopesAndDreamsExpertNotes=((t,h,f,s)=>[
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
+const hopesAndDreamsExpertNotes=mhLazyNotes((t,h,f,s)=>[
 // <hopes-and-dreams-v3-expert-notes>
   s(2146,3728,[[2146,4,2,3],[3728,5,2]]),h(2146,2,5,3552),t(4606,1,3,0),t(4782,3,3,0),
   f(4958,1,3),t(5749,0,3,0),t(6804,3,3,0),t(7331,1,3,0),
@@ -49138,8 +49193,8 @@ const hopesAndDreamsExpertNotes=((t,h,f,s)=>[
   t(178177,1,3,0),t(178177,7,3,0),t(178528,3,4,0),t(179056,2,5,0),
   t(180110,0,4,0),t(180286,3,4,0),f(180813,0,3),t(182044,0,4,0),
 // </hopes-and-dreams-v3-expert-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
-const hopesAndDreamsMasterNotes=((t,h,f,s)=>[
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
+const hopesAndDreamsMasterNotes=mhLazyNotes((t,h,f,s)=>[
 // <hopes-and-dreams-v3-master-notes>
   s(2146,3728,[[2146,5,2,3],[3728,4,2]]),h(2146,1,4,3552),t(4606,0,2,0),t(4782,2,2,0),
   f(4958,0,2,1),t(5749,2,2,0),t(6804,4,2,0),t(7331,8,2,0),
@@ -49317,7 +49372,7 @@ const hopesAndDreamsMasterNotes=((t,h,f,s)=>[
   t(178177,6,2,0),t(178177,10,2,0),t(178528,3,3,0),t(179056,3,4,0),
   t(180110,0,3,0),t(180286,0,3,0),f(180813,0,2,1),t(182044,0,3,0),
 // </hopes-and-dreams-v3-master-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
 const hopesAndDreamsCharts=Object.freeze({
   EASY:mhChart(1,hopesAndDreamsEasyNotes,HOPES_AND_DREAMS_DURATION_MS,6),
   NORMAL:mhChart(3,hopesAndDreamsNormalNotes,HOPES_AND_DREAMS_DURATION_MS,6),
@@ -49327,7 +49382,7 @@ const hopesAndDreamsCharts=Object.freeze({
 });
 // 6段目 HELL。曲の解析から HELL 用に一から作る(MASTER の写しではない)。
 // tools/mode/rhythm-hell-mix.js --song hopes_and_dreams --write で目印の内側と Lv. を書く(手で書き換えない)
-const hopesAndDreamsHellNotes=((t,h,f,s,T,F,S)=>[
+const hopesAndDreamsHellNotes=mhLazyNotes((t,h,f,s,T,F,S)=>[
 // <hopes-and-dreams-v3-hell-notes>
   h(2146,7,4,3552),S(2146,3728,[[2146,2,2,0,0],[3728,1,2,0,0]],0,'L'),t(4606,4,2,0),t(4782,6,2,0),
   f(4958,4,2),t(5485,4,2,0),t(5749,4,2,0),t(6804,2,2,0),
@@ -49540,12 +49595,12 @@ const hopesAndDreamsHellNotes=((t,h,f,s,T,F,S)=>[
   t(178177,10,2,0),t(178177,6,2,0),t(178528,3,3,0),t(178880,2,2,0),
   f(179056,1,4),h(179407,7,2,181956),h(179407,0,3,180813),f(182044,0,3),
 // </hopes-and-dreams-v3-hell-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
 const hopesAndDreamsHellChart=mhChart(42,hopesAndDreamsHellNotes,HOPES_AND_DREAMS_DURATION_MS,6);
 
 // ===== Hopes and Dreams short ver.(2026-11-15 新曲)=====
 const HOPES_AND_DREAMS_SHORT_DURATION_MS=139598;
-const hopesAndDreamsShortEasyNotes=((t,h,f,s)=>[
+const hopesAndDreamsShortEasyNotes=mhLazyNotes((t,h,f,s)=>[
 // <hopes-and-dreams-short-v3-easy-notes>
   t(2654,0,6,0),t(2828,2,6,0),t(3527,4,6,0),t(4924,2,6,0),
   t(5622,4,6,0),t(6321,6,6,0),t(7019,5,4,0),t(7718,2,6,0),
@@ -49598,8 +49653,8 @@ const hopesAndDreamsShortEasyNotes=((t,h,f,s)=>[
   h(134493,4,6,135104,0,[[134493,4,6],[134842,6,3],[135104,4,6]]),t(136239,3,4,0),t(136589,5,4,0),t(136938,7,4,0),
   h(137636,5,4,138247),
 // </hopes-and-dreams-short-v3-easy-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
-const hopesAndDreamsShortNormalNotes=((t,h,f,s)=>[
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
+const hopesAndDreamsShortNormalNotes=mhLazyNotes((t,h,f,s)=>[
 // <hopes-and-dreams-short-v3-normal-notes>
   t(2654,4,6,0),t(2828,2,6,0),t(3352,1,3,0),t(3527,2,6,0),
   t(4924,0,6,0),f(5098,2,6),t(5622,4,6,0),t(6321,6,6,0),
@@ -49658,8 +49713,8 @@ const hopesAndDreamsShortNormalNotes=((t,h,f,s)=>[
   h(135541,3,4,135890,1),t(136239,3,4,0),t(136589,3,4,0),t(136938,3,4,0),
   t(137636,3,4,0),t(138335,1,4,0),
 // </hopes-and-dreams-short-v3-normal-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
-const hopesAndDreamsShortHardNotes=((t,h,f,s)=>[
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
+const hopesAndDreamsShortHardNotes=mhLazyNotes((t,h,f,s)=>[
 // <hopes-and-dreams-short-v3-hard-notes>
   t(2828,0,5,0),t(3527,4,5,0),t(4924,2,5,0),f(5098,4,5),
   t(5622,6,5,0),t(7019,3,3,0),t(7718,4,5,0),t(8416,6,5,0),
@@ -49741,8 +49796,8 @@ const hopesAndDreamsShortHardNotes=((t,h,f,s)=>[
   t(130302,7,4,0),s(131001,132398,[[131001,0.5,3,1],[131263,1,3],[131525,2.5,3],[131786,4,3,2],[132048,4.5,3],[132310,4.5,3],[132398,4.5,3]]),t(133096,1,4,0),h(134406,0,3,135104),
   t(136239,0,4,0),t(136938,3,4,0),h(137636,0,4,138247),t(138335,3,4,0),
 // </hopes-and-dreams-short-v3-hard-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
-const hopesAndDreamsShortExpertNotes=((t,h,f,s)=>[
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
+const hopesAndDreamsShortExpertNotes=mhLazyNotes((t,h,f,s)=>[
 // <hopes-and-dreams-short-v3-expert-notes>
   t(2654,2,5,0),t(2828,0,5,0),h(3527,6,5,4051,0,[[3527,6,5],[3789,8,1],[4051,6,5]]),s(4924,6321,[[4924,3,4],[5011,3,4],[5098,3,4],[5186,3,4],[5273,3,3],[5360,3,3],[5448,3,3],[5535,3,3],[5622,5,3],[5710,5,3],[5797,3,3],[5884,3,3],[5972,3,2],[6059,3,2],[6146,3,2],[6234,3,2],[6321,5,2]]),
   h(4924,0,2,10424),t(6845,9,3,0),t(7019,7,3,0),t(7718,4,5,0),
@@ -49844,8 +49899,8 @@ const hopesAndDreamsShortExpertNotes=((t,h,f,s)=>[
   t(136239,1,4,0),t(136589,0,4,0),t(136938,1,4,0),t(137636,3,4,0),
   t(138335,1,4,0),
 // </hopes-and-dreams-short-v3-expert-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
-const hopesAndDreamsShortMasterNotes=((t,h,f,s)=>[
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
+const hopesAndDreamsShortMasterNotes=mhLazyNotes((t,h,f,s)=>[
 // <hopes-and-dreams-short-v3-master-notes>
   t(2654,7,4,0),t(2828,5,4,0),t(3352,4,2,0),h(3527,5,4,4051,0,[[3527,5,4],[3789,7,1],[4051,5,4]]),
   s(3527,4051,[[3527,1,2,3],[4051,2,2]]),s(4924,6321,[[4924,2,3],[5011,2,3],[5098,2,3],[5186,2,3],[5273,2,2],[5360,2,2],[5448,2,2],[5535,2,2],[5622,4,2],[5710,4,2],[5797,2,2],[5884,2,2],[5972,2,2],[6059,2,2],[6146,2,2],[6234,2,2],[6321,4,2]]),f(5622,0,2,1),t(6845,2,2,0),
@@ -49957,7 +50012,7 @@ const hopesAndDreamsShortMasterNotes=((t,h,f,s)=>[
   h(134406,2,2,135104),h(135541,3,3,135890,1),t(136239,5,3,0),t(136589,7,3,0),
   t(136938,9,3,0),h(137636,7,3,138247),t(138335,5,3,0),
 // </hopes-and-dreams-short-v3-master-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
 const hopesAndDreamsShortCharts=Object.freeze({
   EASY:mhChart(1,hopesAndDreamsShortEasyNotes,HOPES_AND_DREAMS_SHORT_DURATION_MS,6),
   NORMAL:mhChart(3,hopesAndDreamsShortNormalNotes,HOPES_AND_DREAMS_SHORT_DURATION_MS,6),
@@ -49967,7 +50022,7 @@ const hopesAndDreamsShortCharts=Object.freeze({
 });
 // 6段目 HELL。曲の解析から HELL 用に一から作る(MASTER の写しではない)。
 // tools/mode/rhythm-hell-mix.js --song hopes_and_dreams_short --write で目印の内側と Lv. を書く(手で書き換えない)
-const hopesAndDreamsShortHellNotes=((t,h,f,s,T,F,S)=>[
+const hopesAndDreamsShortHellNotes=mhLazyNotes((t,h,f,s,T,F,S)=>[
 // <hopes-and-dreams-short-v3-hell-notes>
   S(2566,3527,[[2566,4,2,1,0],[3003,4,2,1,0],[3352,3.25,2,1,0],[3527,3.25,2,1,0]],0,'R'),t(4575,4,2,0),S(4924,6321,[[4924,3,3,0,0],[5535,3,2,0,0],[5622,5,2,0,0],[5710,5,2,0,0],[5797,3,2,0,0],[6234,3,2,0,0],[6321,5,2,0,0]],0,'L'),t(5622,5,4,0),
   f(5797,8,4),T(6845,6,2,1),T(7019,8,2,1),t(7718,8,4,0),
@@ -50101,12 +50156,12 @@ const hopesAndDreamsShortHellNotes=((t,h,f,s,T,F,S)=>[
   t(136589,9,2,0),t(136589,2,2,0),t(136938,10,2,0),t(136938,1,2,0),
   t(137636,0,3,0),h(137811,3,3,138247),t(138335,0,3,0),
 // </hopes-and-dreams-short-v3-hell-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
 const hopesAndDreamsShortHellChart=mhChart(42,hopesAndDreamsShortHellNotes,HOPES_AND_DREAMS_SHORT_DURATION_MS,6);
 
 // ===== Sparkling Pink Overture(2026-11-15 新曲)=====
 const SPARKLING_PINK_OVERTURE_DURATION_MS=124447;
-const sparklingPinkOvertureEasyNotes=((t,h,f,s)=>[
+const sparklingPinkOvertureEasyNotes=mhLazyNotes((t,h,f,s)=>[
 // <sparkling-pink-overture-v3-easy-notes>
   t(2847,1,4,0),t(3130,3,4,0),t(3413,5,4,0),t(3696,7,4,0),
   t(3979,6,6,0),t(5111,7,4,0),t(5206,8,4,0),t(5394,7,4,0),
@@ -50180,8 +50235,8 @@ const sparklingPinkOvertureEasyNotes=((t,h,f,s)=>[
   t(121621,3,4,0),t(121904,1,4,0),t(122092,0,4,0),t(122658,1,4,0),
   t(122847,1,4,0),
 // </sparkling-pink-overture-v3-easy-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
-const sparklingPinkOvertureNormalNotes=((t,h,f,s)=>[
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
+const sparklingPinkOvertureNormalNotes=mhLazyNotes((t,h,f,s)=>[
 // <sparkling-pink-overture-v3-normal-notes>
   t(2281,0,3,0),t(2281,9,3,0),t(2564,3,3,0),t(2847,5,3,0),
   t(3130,7,3,0),t(3413,9,3,0),t(3696,7,3,0),t(3979,0,3,0),
@@ -50267,8 +50322,8 @@ const sparklingPinkOvertureNormalNotes=((t,h,f,s)=>[
   t(120111,4,6,0),t(120394,6,6,0),t(120488,4,6,0),h(120960,5,4,122092,1),
   t(122658,8,4,0),t(122847,8,4,0),
 // </sparkling-pink-overture-v3-normal-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
-const sparklingPinkOvertureHardNotes=((t,h,f,s)=>[
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
+const sparklingPinkOvertureHardNotes=mhLazyNotes((t,h,f,s)=>[
 // <sparkling-pink-overture-v3-hard-notes>
   t(2281,5,3,0),t(2564,7,3,0),t(2847,9,3,0),t(3130,7,3,0),
   t(3413,3,3,0),t(3696,7,3,0),t(3838,2,5,0),t(3979,6,5,0),
@@ -50386,8 +50441,8 @@ const sparklingPinkOvertureHardNotes=((t,h,f,s)=>[
   h(120960,3,4,122092),t(122234,1,3,0),t(122281,5,4,0),t(122658,3,4,0),
   t(122705,7,4,0),t(122847,6,4,0),t(123130,8,4,0),
 // </sparkling-pink-overture-v3-hard-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
-const sparklingPinkOvertureExpertNotes=((t,h,f,s)=>[
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
+const sparklingPinkOvertureExpertNotes=mhLazyNotes((t,h,f,s)=>[
 // <sparkling-pink-overture-v3-expert-notes>
   t(1998,1,3,0),t(2281,3,3,0),t(2375,5,3,0),t(2564,2,2,0),
   t(2564,6,2,0),t(2847,4,2,0),t(2847,8,2,0),t(3130,2,2,0),
@@ -50535,8 +50590,8 @@ const sparklingPinkOvertureExpertNotes=((t,h,f,s)=>[
   t(122281,5,4,0),t(122658,3,4,0),t(122705,7,4,0),t(122847,3,4,0),
   t(123130,8,4,0),
 // </sparkling-pink-overture-v3-expert-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
-const sparklingPinkOvertureMasterNotes=((t,h,f,s)=>[
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
+const sparklingPinkOvertureMasterNotes=mhLazyNotes((t,h,f,s)=>[
 // <sparkling-pink-overture-v3-master-notes>
   t(1998,6,2,0),t(2187,7,3,0),t(2281,6,2,0),t(2375,8,2,0),
   t(2422,2,2,0),t(2564,4,2,0),t(2706,2,2,0),t(2847,4,2,0),
@@ -50695,7 +50750,7 @@ const sparklingPinkOvertureMasterNotes=((t,h,f,s)=>[
   t(122281,5,3,0),t(122658,3,3,0),t(122753,5,3,0),t(122847,3,3,0),
   t(123130,1,3,0),
 // </sparkling-pink-overture-v3-master-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
 const sparklingPinkOvertureCharts=Object.freeze({
   EASY:mhChart(1,sparklingPinkOvertureEasyNotes,SPARKLING_PINK_OVERTURE_DURATION_MS,6),
   NORMAL:mhChart(2,sparklingPinkOvertureNormalNotes,SPARKLING_PINK_OVERTURE_DURATION_MS,6),
@@ -50705,7 +50760,7 @@ const sparklingPinkOvertureCharts=Object.freeze({
 });
 // 6段目 HELL。曲の解析から HELL 用に一から作る(MASTER の写しではない)
 // tools/mode/rhythm-hell-mix.js --song sparkling_pink_overture --write で目印の内側と Lv. を書く(手で書き換えない)
-const sparklingPinkOvertureHellNotes=((t,h,f,s,T,F,S)=>[
+const sparklingPinkOvertureHellNotes=mhLazyNotes((t,h,f,s,T,F,S)=>[
 // <sparkling-pink-overture-v3-hell-notes>
   t(1904,5,3,0),t(1998,8,2,0),t(2187,5,3,0),t(2281,4,2,0),
   t(2375,2,2,0),t(2422,4,2,0),t(2564,2,2,0),t(2706,4,2,0),
@@ -50857,10 +50912,10 @@ const sparklingPinkOvertureHellNotes=((t,h,f,s,T,F,S)=>[
   f(121762,4,2),t(122234,0,2,0),t(122281,1,3,0),t(122658,0,3,0),
   t(122705,1,3,0),t(122847,3,3,0),t(123130,5,3,0),
 // </sparkling-pink-overture-v3-hell-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
 const sparklingPinkOvertureHellChart=mhChart(52,sparklingPinkOvertureHellNotes,SPARKLING_PINK_OVERTURE_DURATION_MS,6);
 const SEASONS_OF_A_LITTLE_PLAZA_DURATION_MS=149304;
-const seasonsOfALittlePlazaEasyNotes=((t,h,f,s)=>[
+const seasonsOfALittlePlazaEasyNotes=mhLazyNotes((t,h,f,s)=>[
 // <seasons-of-a-little-plaza-v3-easy-notes>
   t(2896,1,4,0),h(3250,4,3,3781,0,[[3250,4,3],[3515,3,4],[3781,2,6]]),t(4488,4,6,0),t(5196,7,4,0),
   t(5550,5,4,0),t(5727,6,6,0),t(6081,6,6,0),t(6435,6,6,0),
@@ -50927,8 +50982,8 @@ const seasonsOfALittlePlazaEasyNotes=((t,h,f,s)=>[
   t(144484,6,6,0),t(144838,6,6,0),t(145192,4,6,0),t(145546,6,6,0),
   t(145723,4,6,0),h(146962,2,6,147670),t(147847,0,6,0),t(148024,0,12,0),
 // </seasons-of-a-little-plaza-v3-easy-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
-const seasonsOfALittlePlazaNormalNotes=((t,h,f,s)=>[
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
+const seasonsOfALittlePlazaNormalNotes=mhLazyNotes((t,h,f,s)=>[
 // <seasons-of-a-little-plaza-v3-normal-notes>
   f(2896,1,4),h(3250,6,2,3781,1,[[3250,6,2],[3515,5,4],[3781,4,6]]),t(4488,2,6,0),t(5196,7,4,0),
   t(5550,5,4,0),t(5727,6,6,0),t(6081,2,6,0),t(6435,6,6,0),
@@ -51006,8 +51061,8 @@ const seasonsOfALittlePlazaNormalNotes=((t,h,f,s)=>[
   t(145546,4,6,0),t(145723,6,6,0),t(145900,4,6,0),h(146962,6,6,147670),
   t(147847,4,6,0),t(148024,0,12,0),
 // </seasons-of-a-little-plaza-v3-normal-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
-const seasonsOfALittlePlazaHardNotes=((t,h,f,s)=>[
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
+const seasonsOfALittlePlazaHardNotes=mhLazyNotes((t,h,f,s)=>[
 // <seasons-of-a-little-plaza-v3-hard-notes>
   t(2276,0,5,0),f(2896,5,4),h(3250,9,1,3781,1,[[3250,9,1],[3515,8,3],[3781,7,5]]),t(4488,4,5,0),
   t(4931,6,5,0),t(5196,5,4,0),t(5550,7,4,0),t(5727,7,5,0),
@@ -51114,8 +51169,8 @@ const seasonsOfALittlePlazaHardNotes=((t,h,f,s)=>[
   t(144838,2,5,0),t(145192,0,5,0),t(145546,0,5,0),t(145723,0,5,0),
   t(145900,0,5,0),h(146962,0,5,147670),t(147847,0,5,0),t(147935,3,3,0),
 // </seasons-of-a-little-plaza-v3-hard-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
-const seasonsOfALittlePlazaExpertNotes=((t,h,f,s)=>[
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
+const seasonsOfALittlePlazaExpertNotes=mhLazyNotes((t,h,f,s)=>[
 // <seasons-of-a-little-plaza-v3-expert-notes>
   t(2276,0,5,0),f(2896,5,4),h(3250,9,1,3958,0,[[3250,9,1],[3604,8,3],[3958,7,5]]),s(3250,3958,[[3250,3,2,3],[3958,2,2]]),
   t(4223,2,5,0),t(4488,4,5,0),t(4931,6,5,0),t(5196,8,4,0),
@@ -51242,8 +51297,8 @@ const seasonsOfALittlePlazaExpertNotes=((t,h,f,s)=>[
   t(145192,6,5,0),t(145546,4,5,0),t(145723,6,5,0),h(145900,7,5,146785),
   h(146962,7,5,147670),t(147847,2,5,0),t(147935,9,3,0),t(148024,0,8,0),
 // </seasons-of-a-little-plaza-v3-expert-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
-const seasonsOfALittlePlazaMasterNotes=((t,h,f,s)=>[
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
+const seasonsOfALittlePlazaMasterNotes=mhLazyNotes((t,h,f,s)=>[
 // <seasons-of-a-little-plaza-v3-master-notes>
   t(1922,3,4,0),t(2276,5,4,0),f(2896,7,3,1),h(3250,7,1,3958,0,[[3250,7,1],[3604,6,3],[3958,5,4]]),
   s(3250,3958,[[3250,2,2,3],[3958,1,2]]),t(4223,3,4,0),t(4488,5,4,0),t(4931,7,4,0),
@@ -51386,7 +51441,7 @@ const seasonsOfALittlePlazaMasterNotes=((t,h,f,s)=>[
   t(145900,2,4,0),h(145988,5,3,146785),h(146165,3,2,146785),h(146962,8,4,147670),
   t(147847,2,4,0),t(147935,10,2,0),t(148024,1,6,0),
 // </seasons-of-a-little-plaza-v3-master-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
 const seasonsOfALittlePlazaCharts=Object.freeze({
   EASY:mhChart(1,seasonsOfALittlePlazaEasyNotes,SEASONS_OF_A_LITTLE_PLAZA_DURATION_MS,6),
   NORMAL:mhChart(1,seasonsOfALittlePlazaNormalNotes,SEASONS_OF_A_LITTLE_PLAZA_DURATION_MS,6),
@@ -51396,7 +51451,7 @@ const seasonsOfALittlePlazaCharts=Object.freeze({
 });
 // 6段目 HELL。曲の解析から HELL 用に一から作る(MASTER の写しではない)
 // tools/mode/rhythm-hell-mix.js --song seasons_of_a_little_plaza --write で目印の内側と Lv. を書く(手で書き換えない)
-const seasonsOfALittlePlazaHellNotes=((t,h,f,s,T,F,S)=>[
+const seasonsOfALittlePlazaHellNotes=mhLazyNotes((t,h,f,s,T,F,S)=>[
 // <seasons-of-a-little-plaza-v3-hell-notes>
   h(1922,1,4,2365),t(2453,4,2,0),t(2719,5,3,0),t(2807,3,3,0),
   f(2896,5,3),h(3250,9,2,3958),S(3250,3958,[[3250,3,2,0,0],[3958,2,2,0,0]],0,'L'),t(4134,9,3,0),
@@ -51576,10 +51631,10 @@ const seasonsOfALittlePlazaHellNotes=((t,h,f,s,T,F,S)=>[
   h(145988,1,3,146785),h(146165,9,2,146785),h(146962,6,3,147670),t(147316,10,2,0),
   t(147847,1,4,0),t(147935,4,2,0),t(148024,0,6,0),
 // </seasons-of-a-little-plaza-v3-hell-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
 const seasonsOfALittlePlazaHellChart=mhChart(44,seasonsOfALittlePlazaHellNotes,SEASONS_OF_A_LITTLE_PLAZA_DURATION_MS,6);
 const EIYUU_NO_AKASHI_DURATION_MS=122854;
-const eiyuuNoAkashiEasyNotes=((t,h,f,s)=>[
+const eiyuuNoAkashiEasyNotes=mhLazyNotes((t,h,f,s)=>[
 // <eiyuu-no-akashi-v3-easy-notes>
   t(2962,7,4,0),t(3891,5,4,0),t(4076,7,4,0),t(4448,8,4,0),
   t(6862,7,4,0),t(7790,5,4,0),t(8533,3,4,0),t(9276,1,4,0),
@@ -51616,8 +51671,8 @@ const eiyuuNoAkashiEasyNotes=((t,h,f,s)=>[
   t(117732,3,4,0),t(118474,1,4,0),t(118660,0,4,0),t(120332,1,4,0),
   t(121074,3,4,0),
 // </eiyuu-no-akashi-v3-easy-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
-const eiyuuNoAkashiNormalNotes=((t,h,f,s)=>[
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
+const eiyuuNoAkashiNormalNotes=mhLazyNotes((t,h,f,s)=>[
 // <eiyuu-no-akashi-v3-normal-notes>
   t(2962,1,4,0),t(3891,0,4,0),t(4076,3,4,0),t(4448,0,4,0),
   t(6305,0,6,0),t(6862,3,4,0),t(7790,5,4,0),t(8533,7,4,0),
@@ -51658,8 +51713,8 @@ const eiyuuNoAkashiNormalNotes=((t,h,f,s)=>[
   t(117732,7,4,0),t(118474,5,4,0),t(118660,3,4,0),t(118846,0,4,0),
   t(119589,0,4,0),t(120332,1,4,0),f(121074,1,4),
 // </eiyuu-no-akashi-v3-normal-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
-const eiyuuNoAkashiHardNotes=((t,h,f,s)=>[
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
+const eiyuuNoAkashiHardNotes=mhLazyNotes((t,h,f,s)=>[
 // <eiyuu-no-akashi-v3-hard-notes>
   f(2033,1,3),t(3891,0,4,0),t(4076,1,4,0),t(4448,3,4,0),
   t(5005,5,3,0),t(6305,2,5,0),t(6862,7,4,0),t(7790,8,4,0),
@@ -51714,8 +51769,8 @@ const eiyuuNoAkashiHardNotes=((t,h,f,s)=>[
   t(118846,7,4,0),t(119589,8,4,0),t(120146,7,4,0),t(120332,5,4,0),
   t(121074,7,4,0),
 // </eiyuu-no-akashi-v3-hard-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
-const eiyuuNoAkashiExpertNotes=((t,h,f,s)=>[
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
+const eiyuuNoAkashiExpertNotes=mhLazyNotes((t,h,f,s)=>[
 // <eiyuu-no-akashi-v3-expert-notes>
   f(2033,1,3),t(2962,0,4,0),t(3891,1,4,0),t(4076,3,4,0),
   t(4448,5,4,0),s(5005,6119,[[5005,2,2],[5191,3.5,3],[5283,3.5,3,1],[5376,3,4,2],[5562,2,4],[5748,2,4],[5933,4,3],[6119,2,2]]),t(6305,4,5,0),t(6862,3,4,0),
@@ -51781,8 +51836,8 @@ const eiyuuNoAkashiExpertNotes=((t,h,f,s)=>[
   t(118846,3,4,0),t(119589,5,4,0),t(120146,3,4,0),t(120332,1,4,0),
   t(120517,0,4,0),t(121074,5,4,0),
 // </eiyuu-no-akashi-v3-expert-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
-const eiyuuNoAkashiMasterNotes=((t,h,f,s)=>[
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
+const eiyuuNoAkashiMasterNotes=mhLazyNotes((t,h,f,s)=>[
 // <eiyuu-no-akashi-v3-master-notes>
   f(2033,2,2),t(2962,0,3,0),t(3891,1,3,0),t(3983,3,3,0),
   t(4076,1,3,0),t(4448,3,3,0),s(4819,6119,[[4819,1.5,2],[5005,1.5,2,1],[5191,2.5,3,2],[5283,3,3],[5376,2,3,2],[5562,1,3],[5748,1,3],[5933,3,2],[6119,1.5,2]]),s(5005,6119,[[5005,4,2,3],[6119,5,2]]),
@@ -51856,7 +51911,7 @@ const eiyuuNoAkashiMasterNotes=((t,h,f,s)=>[
   t(119589,3,3,0),t(120146,0,3,0),t(120332,3,3,0),t(120517,1,3,0),
   t(120889,1,3,0),t(121074,1,3,0),f(121260,2,2,1),
 // </eiyuu-no-akashi-v3-master-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
 const eiyuuNoAkashiCharts=Object.freeze({
   EASY:mhChart(1,eiyuuNoAkashiEasyNotes,EIYUU_NO_AKASHI_DURATION_MS,6),
   NORMAL:mhChart(1,eiyuuNoAkashiNormalNotes,EIYUU_NO_AKASHI_DURATION_MS,6),
@@ -51866,7 +51921,7 @@ const eiyuuNoAkashiCharts=Object.freeze({
 });
 // 6段目 HELL。曲の解析から HELL 用に一から作る(MASTER の写しではない)
 // tools/mode/rhythm-hell-mix.js --song eiyuu_no_akashi --write で目印の内側と Lv. を書く(手で書き換えない)
-const eiyuuNoAkashiHellNotes=((t,h,f,s,T,F,S)=>[
+const eiyuuNoAkashiHellNotes=mhLazyNotes((t,h,f,s,T,F,S)=>[
 // <eiyuu-no-akashi-v3-hell-notes>
   f(2033,6,2),T(2962,7,3,1),t(3891,5,3,0),t(3983,7,3,0),
   t(4076,5,3,0),t(4448,7,3,0),t(4541,5,3,0),S(4819,6119,[[4819,2,2,0,0],[5005,2,2,0,0],[5098,2.75,2,0,0],[5191,3.5,3,0,0],[5283,3.5,3,0,0],[5376,3,3,0.25,0],[5469,2.5,2,0.5,0],[5562,2,3,0.75,0],[5655,2,2,1,0],[5748,2,3,1,0],[5841,3.005,2,1,0],[5933,4,2,1,0],[6026,3,2,1,0],[6119,2,2,1,0]],0,'L'),
@@ -51947,10 +52002,10 @@ const eiyuuNoAkashiHellNotes=((t,h,f,s,T,F,S)=>[
   t(120332,3,3,0),t(120517,0,3,0),t(120889,0,3,0),t(121074,0,3,0),
   f(121260,0,2),
 // </eiyuu-no-akashi-v3-hell-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
 const eiyuuNoAkashiHellChart=mhChart(30,eiyuuNoAkashiHellNotes,EIYUU_NO_AKASHI_DURATION_MS,6);
 const EIYUU_NO_AKASHI_MILKTEA_DURATION_MS=146416;
-const eiyuuNoAkashiMilkteaEasyNotes=((t,h,f,s)=>[
+const eiyuuNoAkashiMilkteaEasyNotes=mhLazyNotes((t,h,f,s)=>[
 // <eiyuu-no-akashi-milktea-v3-easy-notes>
   h(2704,8,3,3407,0,[[2704,8,3],[3095,7,4],[3407,6,6]]),h(3954,6,6,4969),t(5827,2,6,0),t(6452,4,6,0),
   t(7077,6,6,0),t(7701,6,6,0),t(8951,6,6,0),t(10044,5,4,0),
@@ -52026,8 +52081,8 @@ const eiyuuNoAkashiMilkteaEasyNotes=((t,h,f,s)=>[
   t(138095,8,4,0),t(139189,0,6,0),t(139969,1,4,0),t(143873,2,6,0),
   t(144186,0,6,0),t(144810,3,4,0),
 // </eiyuu-no-akashi-milktea-v3-easy-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
-const eiyuuNoAkashiMilkteaNormalNotes=((t,h,f,s)=>[
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
+const eiyuuNoAkashiMilkteaNormalNotes=mhLazyNotes((t,h,f,s)=>[
 // <eiyuu-no-akashi-milktea-v3-normal-notes>
   h(2704,2,2,3407,1,[[2704,2,2],[3095,1,4],[3407,0,6]]),h(3954,2,6,4969),f(5203,1,3),t(5827,2,6,0),
   t(6452,4,6,0),t(7077,6,6,0),t(7701,6,6,0),f(8951,6,6),
@@ -52112,8 +52167,8 @@ const eiyuuNoAkashiMilkteaNormalNotes=((t,h,f,s)=>[
   t(137783,5,4,0),t(138095,8,4,0),t(138876,7,3,0),t(139189,6,6,0),
   t(143717,5,4,0),t(143873,0,6,0),t(144186,4,6,0),t(144810,8,4,0),
 // </eiyuu-no-akashi-milktea-v3-normal-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
-const eiyuuNoAkashiMilkteaHardNotes=((t,h,f,s)=>[
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
+const eiyuuNoAkashiMilkteaHardNotes=mhLazyNotes((t,h,f,s)=>[
 // <eiyuu-no-akashi-milktea-v3-hard-notes>
   h(2704,8,1,3407,1,[[2704,8,1],[3095,7,3],[3407,6,5]]),h(3954,7,5,4969),f(5203,7,3),t(5827,4,5,0),
   t(6452,2,5,0),t(7077,0,5,0),t(7311,0,5,0),t(7701,0,5,0),
@@ -52229,8 +52284,8 @@ const eiyuuNoAkashiMilkteaHardNotes=((t,h,f,s)=>[
   t(139189,7,5,0),f(142780,7,3),t(143717,5,4,0),t(143873,6,5,0),
   t(144186,7,5,0),t(144498,7,4,0),t(144810,5,4,0),
 // </eiyuu-no-akashi-milktea-v3-hard-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
-const eiyuuNoAkashiMilkteaExpertNotes=((t,h,f,s)=>[
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
+const eiyuuNoAkashiMilkteaExpertNotes=mhLazyNotes((t,h,f,s)=>[
 // <eiyuu-no-akashi-milktea-v3-expert-notes>
   h(2704,4,1,3407,1,[[2704,4,1],[3095,3,3],[3407,2,5]]),h(3954,4,5,4969),t(4344,0,3,0),t(4578,0,3,0),
   s(5203,6452,[[5203,2.5,3],[5437,1,3,1],[5671,1.5,3],[5906,2,3],[6140,3,3,2],[6374,4,3],[6452,4,3]]),t(5827,0,2,0),s(6062,6452,[[6062,1,2,3],[6452,0,2]]),t(6608,8,4,0),
@@ -52370,8 +52425,8 @@ const eiyuuNoAkashiMilkteaExpertNotes=((t,h,f,s)=>[
   t(143717,3,4,0),t(143873,2,2,0),t(143873,6,2,0),t(144186,4,2,0),
   t(144186,8,2,0),t(144498,2,2,0),t(144498,6,2,0),t(144810,3,4,0),
 // </eiyuu-no-akashi-milktea-v3-expert-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
-const eiyuuNoAkashiMilkteaMasterNotes=((t,h,f,s)=>[
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
+const eiyuuNoAkashiMilkteaMasterNotes=mhLazyNotes((t,h,f,s)=>[
 // <eiyuu-no-akashi-milktea-v3-master-notes>
   h(2704,9,1,3407,1,[[2704,9,1],[3095,8,3],[3407,7,4]]),t(3719,4,2,0),h(3954,5,4,4969),t(4344,10,2,0),
   t(4578,10,2,0),s(5203,6452,[[5203,2,2],[5437,0,2,1],[5671,1,2],[5906,1.5,2],[6140,3.5,2],[6374,4.5,2],[6452,5,2]]),t(5827,6,4,0),s(6062,6452,[[6062,1.5,2,3],[6452,2.5,2]]),
@@ -52527,7 +52582,7 @@ const eiyuuNoAkashiMilkteaMasterNotes=((t,h,f,s)=>[
   t(143873,8,4,0),t(143951,1,4,0),t(144108,8,4,0),t(144186,1,4,0),
   t(144498,7,3,0),t(144654,9,3,0),t(144810,7,3,0),t(145123,5,3,0),
 // </eiyuu-no-akashi-milktea-v3-master-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
 const eiyuuNoAkashiMilkteaCharts=Object.freeze({
   EASY:mhChart(1,eiyuuNoAkashiMilkteaEasyNotes,EIYUU_NO_AKASHI_MILKTEA_DURATION_MS,6),
   NORMAL:mhChart(1,eiyuuNoAkashiMilkteaNormalNotes,EIYUU_NO_AKASHI_MILKTEA_DURATION_MS,6),
@@ -52537,7 +52592,7 @@ const eiyuuNoAkashiMilkteaCharts=Object.freeze({
 });
 // 6段目 HELL。曲の解析から HELL 用に一から作る(MASTER の写しではない)
 // tools/mode/rhythm-hell-mix.js --song eiyuu_no_akashi_milktea --write で目印の内側と Lv. を書く(手で書き換えない)
-const eiyuuNoAkashiMilkteaHellNotes=((t,h,f,s,T,F,S)=>[
+const eiyuuNoAkashiMilkteaHellNotes=mhLazyNotes((t,h,f,s,T,F,S)=>[
 // <eiyuu-no-akashi-milktea-v3-hell-notes>
   h(2626,5,2,3407),t(3485,2,2,0),t(3719,4,2,0),h(3797,1,3,4969),
   t(4110,5,2,0),t(4344,5,2,0),t(4500,6,1,0),t(5125,6,2,0),
@@ -52702,10 +52757,10 @@ const eiyuuNoAkashiMilkteaHellNotes=((t,h,f,s,T,F,S)=>[
   t(144654,3,3,0),t(144732,1,3,0),t(144810,0,3,0),t(144967,0,3,0),
   t(145123,3,3,0),
 // </eiyuu-no-akashi-milktea-v3-hell-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
 const eiyuuNoAkashiMilkteaHellChart=mhChart(52,eiyuuNoAkashiMilkteaHellNotes,EIYUU_NO_AKASHI_MILKTEA_DURATION_MS,6);
 const GOURMET_RACE_64_DURATION_MS=143472;
-const gourmetRace64EasyNotes=((t,h,f,s)=>[
+const gourmetRace64EasyNotes=mhLazyNotes((t,h,f,s)=>[
 // <gourmet-race-64-v3-easy-notes>
   t(2031,2,6,0),t(2352,4,6,0),t(2674,6,6,0),t(2995,4,6,0),
   t(3316,6,6,0),t(3637,4,6,0),t(3959,2,6,0),t(4280,4,6,0),
@@ -52805,8 +52860,8 @@ const gourmetRace64EasyNotes=((t,h,f,s)=>[
   t(139849,2,6,0),t(140492,4,6,0),t(140813,6,6,0),t(141134,6,6,0),
   t(142098,8,4,0),
 // </gourmet-race-64-v3-easy-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
-const gourmetRace64NormalNotes=((t,h,f,s)=>[
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
+const gourmetRace64NormalNotes=mhLazyNotes((t,h,f,s)=>[
 // <gourmet-race-64-v3-normal-notes>
   t(2031,2,6,0),t(2192,4,6,0),t(2352,2,6,0),t(2674,4,6,0),
   t(2995,2,6,0),t(3316,4,6,0),t(3637,6,6,0),t(3959,6,6,0),
@@ -52922,8 +52977,8 @@ const gourmetRace64NormalNotes=((t,h,f,s)=>[
   t(140170,4,6,0),t(140492,6,6,0),t(140813,6,6,0),t(141134,6,6,0),
   t(142098,8,4,0),
 // </gourmet-race-64-v3-normal-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
-const gourmetRace64HardNotes=((t,h,f,s)=>[
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
+const gourmetRace64HardNotes=mhLazyNotes((t,h,f,s)=>[
 // <gourmet-race-64-v3-hard-notes>
   t(2031,2,5,0),t(2192,4,5,0),t(2352,6,5,0),t(2674,7,5,0),
   t(2834,6,5,0),t(2995,4,5,0),t(3316,2,5,0),t(3637,4,5,0),
@@ -53066,8 +53121,8 @@ const gourmetRace64HardNotes=((t,h,f,s)=>[
   t(140170,4,5,0),t(140492,2,5,0),t(140652,4,5,0),t(140813,4,5,0),
   t(141134,4,5,0),t(141777,7,4,0),t(142098,8,4,0),
 // </gourmet-race-64-v3-hard-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
-const gourmetRace64ExpertNotes=((t,h,f,s)=>[
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
+const gourmetRace64ExpertNotes=mhLazyNotes((t,h,f,s)=>[
 // <gourmet-race-64-v3-expert-notes>
   h(2031,2,1,2915,0,[[2031,2,1],[2352,2,2],[2593,1,4],[2915,0,5]]),t(2995,2,5,0),t(3155,1,4,0),t(3316,2,5,0),
   t(3637,4,5,0),t(3798,6,5,0),t(3959,4,5,0),t(4280,6,5,0),
@@ -53235,8 +53290,8 @@ const gourmetRace64ExpertNotes=((t,h,f,s)=>[
   t(140492,4,5,0),t(140652,5,5,0),t(140813,0,5,0),t(141134,0,5,0),
   t(141777,0,4,0),t(142098,3,4,0),
 // </gourmet-race-64-v3-expert-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
-const gourmetRace64MasterNotes=((t,h,f,s)=>[
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
+const gourmetRace64MasterNotes=mhLazyNotes((t,h,f,s)=>[
 // <gourmet-race-64-v3-master-notes>
   h(2031,3,1,2915,0,[[2031,3,1],[2352,2,2],[2593,2,3],[2915,1,4]]),t(2995,3,4,0),t(3075,2,3,0),t(3155,5,3,0),
   t(3316,2,4,0),t(3637,7,4,0),t(3798,3,4,0),t(3959,0,4,0),
@@ -53430,7 +53485,7 @@ const gourmetRace64MasterNotes=((t,h,f,s)=>[
   t(141455,2,2,0),t(141455,9,2,0),t(141777,1,2,0),t(141777,10,2,0),
   t(142098,0,3,0),
 // </gourmet-race-64-v3-master-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
 const gourmetRace64Charts=Object.freeze({
   EASY:mhChart(1,gourmetRace64EasyNotes,GOURMET_RACE_64_DURATION_MS,6),
   NORMAL:mhChart(1,gourmetRace64NormalNotes,GOURMET_RACE_64_DURATION_MS,6),
@@ -53440,7 +53495,7 @@ const gourmetRace64Charts=Object.freeze({
 });
 // 6段目 HELL。曲の解析から HELL 用に一から作る(MASTER の写しではない)
 // tools/mode/rhythm-hell-mix.js --song gourmet_race_64 --write で目印の内側と Lv. を書く(手で書き換えない)
-const gourmetRace64HellNotes=((t,h,f,s,T,F,S)=>[
+const gourmetRace64HellNotes=mhLazyNotes((t,h,f,s,T,F,S)=>[
 // <gourmet-race-64-v3-hell-notes>
   t(2031,5,4,0),h(2111,7,2,2915),t(2513,10,2,0),t(2995,7,4,0),
   t(3075,3,3,0),t(3155,7,3,0),t(3236,5,3,0),t(3316,8,4,0),
@@ -53662,10 +53717,10 @@ const gourmetRace64HellNotes=((t,h,f,s,T,F,S)=>[
   t(141295,7,3,0),t(141455,7,2,0),t(141455,3,2,0),t(141777,9,2,0),
   t(141777,2,2,0),t(142098,10,2,0),t(142098,1,2,0),
 // </gourmet-race-64-v3-hell-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
 const gourmetRace64HellChart=mhChart(69,gourmetRace64HellNotes,GOURMET_RACE_64_DURATION_MS,6);
 const GOURMET_RACE_DX_DURATION_MS=116184;
-const gourmetRaceDxEasyNotes=((t,h,f,s)=>[
+const gourmetRaceDxEasyNotes=mhLazyNotes((t,h,f,s)=>[
 // <gourmet-race-dx-v3-easy-notes>
   t(2670,5,4,0),t(4728,3,4,0),t(5103,1,4,0),t(5290,0,4,0),
   t(6787,1,4,0),t(7161,0,6,0),t(8284,0,4,0),t(9407,1,4,0),
@@ -53710,8 +53765,8 @@ const gourmetRaceDxEasyNotes=((t,h,f,s)=>[
   t(109716,3,4,0),t(110278,0,6,0),t(110465,2,6,0),t(113085,7,3,0),
   t(114395,8,4,0),t(114956,8,4,0),
 // </gourmet-race-dx-v3-easy-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
-const gourmetRaceDxNormalNotes=((t,h,f,s)=>[
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
+const gourmetRaceDxNormalNotes=mhLazyNotes((t,h,f,s)=>[
 // <gourmet-race-dx-v3-normal-notes>
   t(2670,7,4,0),f(3418,7,4),t(4728,5,4,0),t(5290,7,3,0),
   t(6787,9,3,0),t(7161,6,6,0),t(7535,5,4,0),t(8284,3,4,0),
@@ -53763,8 +53818,8 @@ const gourmetRaceDxNormalNotes=((t,h,f,s)=>[
   t(110278,0,6,0),t(110465,0,6,0),t(110652,0,4,0),t(113085,4,2,0),
   t(114395,5,4,0),t(114956,5,4,0),
 // </gourmet-race-dx-v3-normal-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
-const gourmetRaceDxHardNotes=((t,h,f,s)=>[
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
+const gourmetRaceDxHardNotes=mhLazyNotes((t,h,f,s)=>[
 // <gourmet-race-dx-v3-hard-notes>
   t(2670,7,4,0),t(3418,7,4,0),t(3793,7,4,0),t(4728,5,4,0),
   t(5103,7,4,0),t(5290,3,3,0),t(6787,5,3,0),t(7161,2,5,0),
@@ -53834,8 +53889,8 @@ const gourmetRaceDxHardNotes=((t,h,f,s)=>[
   t(111681,3,4,0),t(112617,6,5,0),t(113085,8,1,0),t(113459,8,1,0),
   t(114395,8,4,0),t(114956,8,4,0),
 // </gourmet-race-dx-v3-hard-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
-const gourmetRaceDxExpertNotes=((t,h,f,s)=>[
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
+const gourmetRaceDxExpertNotes=mhLazyNotes((t,h,f,s)=>[
 // <gourmet-race-dx-v3-expert-notes>
   t(2670,2,2,0),t(2670,6,2,0),t(3044,4,2,0),t(3044,8,2,0),
   t(3418,2,2,0),t(3418,6,2,0),t(3605,3,4,0),t(3793,0,4,0),
@@ -53918,8 +53973,8 @@ const gourmetRaceDxExpertNotes=((t,h,f,s)=>[
   s(111681,112617,[[111681,2,2,3],[112617,1,2]]),h(111681,7,5,112617,0,[[111681,7,5],[111962,7,4],[112336,8,2],[112617,9,1]]),h(113085,10,1,114020),t(113459,6,1,0),
   t(114395,5,4,0),t(114956,5,4,0),
 // </gourmet-race-dx-v3-expert-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
-const gourmetRaceDxMasterNotes=((t,h,f,s)=>[
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
+const gourmetRaceDxMasterNotes=mhLazyNotes((t,h,f,s)=>[
 // <gourmet-race-dx-v3-master-notes>
   t(2670,1,3,0),t(3044,0,2,0),t(3044,4,2,0),t(3231,2,2,0),
   t(3231,6,2,0),t(3418,4,2,0),t(3418,8,2,0),t(3605,6,2,0),
@@ -54011,7 +54066,7 @@ const gourmetRaceDxMasterNotes=((t,h,f,s)=>[
   t(111026,3,3,0),f(111120,1,4),h(111681,8,4,112617,0,[[111681,8,4],[111962,9,3],[112336,10,2],[112617,10,1]]),h(113085,8,1,114020,1),
   h(113365,3,2,114020),t(114395,5,3,0),f(114956,5,3,2),
 // </gourmet-race-dx-v3-master-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
 const gourmetRaceDxCharts=Object.freeze({
   EASY:mhChart(1,gourmetRaceDxEasyNotes,GOURMET_RACE_DX_DURATION_MS,6),
   NORMAL:mhChart(1,gourmetRaceDxNormalNotes,GOURMET_RACE_DX_DURATION_MS,6),
@@ -54021,7 +54076,7 @@ const gourmetRaceDxCharts=Object.freeze({
 });
 // 6段目 HELL。曲の解析から HELL 用に一から作る(MASTER の写しではない)
 // tools/mode/rhythm-hell-mix.js --song gourmet_race_dx --write で目印の内側と Lv. を書く(手で書き換えない)
-const gourmetRaceDxHellNotes=((t,h,f,s,T,F,S)=>[
+const gourmetRaceDxHellNotes=mhLazyNotes((t,h,f,s,T,F,S)=>[
 // <gourmet-race-dx-v3-hell-notes>
   t(2670,5,3,0),t(3044,4,2,0),t(3044,0,2,0),t(3231,6,2,0),
   t(3231,2,2,0),t(3418,7,2,0),t(3418,3,2,0),t(3605,9,2,0),
@@ -54117,11 +54172,11 @@ const gourmetRaceDxHellNotes=((t,h,f,s,T,F,S)=>[
   f(111120,5,4),h(111681,8,4,112617),h(113085,8,2,114020),S(113365,114020,[[113365,1,2,1,0],[114020,2,2,1,0]],0,'L'),
   T(114395,3,3,1),f(114956,3,3),
 // </gourmet-race-dx-v3-hell-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
 const gourmetRaceDxHellChart=mhChart(38,gourmetRaceDxHellNotes,GOURMET_RACE_DX_DURATION_MS,6);
 
 const DR_WILY_STAGE_1_DURATION_MS=165725;
-const drWilyStage1EasyNotes=((t,h,f,s)=>[
+const drWilyStage1EasyNotes=mhLazyNotes((t,h,f,s)=>[
 // <dr-wily-stage-1-v3-easy-notes>
   t(2378,0,6,0),t(2878,2,6,0),t(3045,4,6,0),t(3711,0,12,0),
   t(4378,0,3,0),t(4378,9,3,0),t(4711,2,6,0),t(4878,4,6,0),
@@ -54230,8 +54285,8 @@ const drWilyStage1EasyNotes=((t,h,f,s)=>[
   t(154054,6,6,0),t(154387,6,6,0),t(155054,6,6,0),t(155554,6,6,0),
   t(155720,6,6,0),t(156387,6,6,0),h(156721,0,12,158387),
 // </dr-wily-stage-1-v3-easy-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
-const drWilyStage1NormalNotes=((t,h,f,s)=>[
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
+const drWilyStage1NormalNotes=mhLazyNotes((t,h,f,s)=>[
 // <dr-wily-stage-1-v3-normal-notes>
   t(2378,0,6,0),t(2544,2,6,0),t(2878,4,6,0),t(3045,2,6,0),
   t(3211,0,6,0),t(3711,0,12,0),t(4211,2,6,0),t(4378,6,6,0),
@@ -54356,8 +54411,8 @@ const drWilyStage1NormalNotes=((t,h,f,s)=>[
   t(155054,6,6,0),t(155554,6,6,0),t(155720,6,6,0),t(156220,6,6,0),
   t(156387,6,6,0),h(156721,0,12,158387),
 // </dr-wily-stage-1-v3-normal-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
-const drWilyStage1HardNotes=((t,h,f,s)=>[
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
+const drWilyStage1HardNotes=mhLazyNotes((t,h,f,s)=>[
 // <dr-wily-stage-1-v3-hard-notes>
   t(2294,0,5,0),t(2378,2,5,0),t(2544,4,5,0),t(2711,6,5,0),
   t(2878,7,5,0),t(3045,6,5,0),t(3211,7,5,0),t(3545,6,5,0),
@@ -54515,8 +54570,8 @@ const drWilyStage1HardNotes=((t,h,f,s)=>[
   t(154387,4,8,0),t(154887,4,5,0),t(155054,7,5,0),t(155554,7,5,0),
   t(155720,4,8,0),t(156220,7,5,0),f(156387,4,5),h(156721,1,8,158387),
 // </dr-wily-stage-1-v3-hard-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
-const drWilyStage1ExpertNotes=((t,h,f,s)=>[
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
+const drWilyStage1ExpertNotes=mhLazyNotes((t,h,f,s)=>[
 // <dr-wily-stage-1-v3-expert-notes>
   t(2294,2,5,0),t(2378,7,5,0),t(2544,6,5,0),t(2711,7,5,0),
   t(2878,6,5,0),t(3045,4,5,0),t(3211,6,5,0),t(3545,4,5,0),
@@ -54708,8 +54763,8 @@ const drWilyStage1ExpertNotes=((t,h,f,s)=>[
   t(154887,7,5,0),t(155054,6,5,0),t(155554,7,5,0),t(155720,7,5,0),
   t(156220,4,5,0),f(156387,6,5),h(156721,4,8,158387),
 // </dr-wily-stage-1-v3-expert-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
-const drWilyStage1MasterNotes=((t,h,f,s)=>[
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
+const drWilyStage1MasterNotes=mhLazyNotes((t,h,f,s)=>[
 // <dr-wily-stage-1-v3-master-notes>
   t(2294,3,4,0),t(2378,6,4,0),t(2544,7,4,0),t(2711,8,4,0),
   t(2878,7,4,0),t(3045,5,4,0),t(3211,7,4,0),t(3295,0,4,0),
@@ -54928,7 +54983,7 @@ const drWilyStage1MasterNotes=((t,h,f,s)=>[
   t(155054,0,4,0),t(155220,5,4,0),t(155554,7,4,0),t(155720,7,4,0),
   t(156220,7,4,0),f(156387,7,4,2),h(156721,6,6,158387),
 // </dr-wily-stage-1-v3-master-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
 const drWilyStage1Charts=Object.freeze({
   EASY:mhChart(1,drWilyStage1EasyNotes,DR_WILY_STAGE_1_DURATION_MS,6),
   NORMAL:mhChart(1,drWilyStage1NormalNotes,DR_WILY_STAGE_1_DURATION_MS,6),
@@ -54937,7 +54992,7 @@ const drWilyStage1Charts=Object.freeze({
   MASTER:mhChart(1,drWilyStage1MasterNotes,DR_WILY_STAGE_1_DURATION_MS,6),
 });
 // tools/mode/rhythm-hell-mix.js --song dr_wily_stage_1 --write で目印の内側と Lv. を書く(手で書き換えない)
-const drWilyStage1HellNotes=((t,h,f,s,T,F,S)=>[
+const drWilyStage1HellNotes=mhLazyNotes((t,h,f,s,T,F,S)=>[
 // <dr-wily-stage-1-v3-hell-notes>
   t(2294,1,4,0),t(2378,3,4,0),t(2544,1,4,0),t(2628,3,4,0),
   t(2711,5,4,0),t(2878,7,4,0),t(2961,5,4,0),t(3045,3,4,0),
@@ -55169,10 +55224,10 @@ const drWilyStage1HellNotes=((t,h,f,s,T,F,S)=>[
   t(155720,7,4,0),t(155887,9,3,0),t(155970,7,4,0),t(156220,5,4,0),
   t(156304,8,4,0),t(156387,5,4,0),h(156721,0,6,158387),
 // </dr-wily-stage-1-v3-hell-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
 const drWilyStage1HellChart=mhChart(78,drWilyStage1HellNotes,DR_WILY_STAGE_1_DURATION_MS,6);
 const DR_WILY_STAGE_1_OKKUSSENMAN_DURATION_MS=177082;
-const drWilyStage1OkkussenmanEasyNotes=((t,h,f,s)=>[
+const drWilyStage1OkkussenmanEasyNotes=mhLazyNotes((t,h,f,s)=>[
 // <dr-wily-stage-1-okkussenman-v3-easy-notes>
   t(2398,0,3,0),t(2398,9,3,0),t(3399,8,4,0),t(4066,7,4,0),
   t(4733,5,4,0),h(7735,4,3,9069,0,[[7735,4,3],[8068,3,4],[8402,2,6],[8735,3,4],[9069,4,3]]),t(10403,1,4,0),t(10736,3,4,0),
@@ -55268,8 +55323,8 @@ const drWilyStage1OkkussenmanEasyNotes=((t,h,f,s)=>[
   t(169831,9,3,0),t(170165,0,3,0),t(170165,9,3,0),t(171165,8,4,0),
   h(171499,8,4,172333),h(172499,0,12,174167),
 // </dr-wily-stage-1-okkussenman-v3-easy-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
-const drWilyStage1OkkussenmanNormalNotes=((t,h,f,s)=>[
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
+const drWilyStage1OkkussenmanNormalNotes=mhLazyNotes((t,h,f,s)=>[
 // <dr-wily-stage-1-okkussenman-v3-normal-notes>
   t(2398,0,3,0),t(2398,9,3,0),t(3399,0,4,0),t(3899,1,3,0),
   t(4066,3,4,0),t(4733,5,3,0),t(5400,7,4,0),t(8485,9,3,0),
@@ -55386,8 +55441,8 @@ const drWilyStage1OkkussenmanNormalNotes=((t,h,f,s)=>[
   t(170498,9,3,0),t(170832,5,4,0),t(171165,5,4,0),h(171499,5,4,172333),
   h(172499,0,12,174167),
 // </dr-wily-stage-1-okkussenman-v3-normal-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
-const drWilyStage1OkkussenmanHardNotes=((t,h,f,s)=>[
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
+const drWilyStage1OkkussenmanHardNotes=mhLazyNotes((t,h,f,s)=>[
 // <dr-wily-stage-1-okkussenman-v3-hard-notes>
   t(2231,7,4,0),t(2315,8,4,0),t(3315,7,4,0),t(3399,8,4,0),
   t(3899,7,3,0),t(4066,8,4,0),t(4399,5,4,0),t(4733,7,3,0),
@@ -55546,8 +55601,8 @@ const drWilyStage1OkkussenmanHardNotes=((t,h,f,s)=>[
   t(170998,3,4,0),t(171165,5,4,0),t(171332,5,4,0),s(171499,172333,[[171499,3,4],[171665,3,4],[171916,3,3],[172333,3,3]]),
   h(172499,2,8,174167),
 // </dr-wily-stage-1-okkussenman-v3-hard-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
-const drWilyStage1OkkussenmanExpertNotes=((t,h,f,s)=>[
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
+const drWilyStage1OkkussenmanExpertNotes=mhLazyNotes((t,h,f,s)=>[
 // <dr-wily-stage-1-okkussenman-v3-expert-notes>
   t(2231,2,4,0),t(2315,7,4,0),t(2398,0,4,0),f(2482,7,4),
   t(2982,3,3,0),t(3315,7,4,0),t(3399,0,4,0),t(3899,9,3,0),
@@ -55743,8 +55798,8 @@ const drWilyStage1OkkussenmanExpertNotes=((t,h,f,s)=>[
   t(171332,1,4,0),t(171415,6,4,0),s(171499,172333,[[171499,1.5,4],[171665,1.5,4],[171916,1.5,3],[172333,1.5,3]]),h(171665,8,2,172333),
   h(172499,2,8,174167),
 // </dr-wily-stage-1-okkussenman-v3-expert-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
-const drWilyStage1OkkussenmanMasterNotes=((t,h,f,s)=>[
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
+const drWilyStage1OkkussenmanMasterNotes=mhLazyNotes((t,h,f,s)=>[
 // <dr-wily-stage-1-okkussenman-v3-master-notes>
   t(2065,4,2,0),t(2065,8,2,0),t(2231,9,3,0),t(2315,4,3,0),
   t(2398,9,3,0),f(2482,2,3,2),t(2815,6,2,0),t(2815,10,2,0),
@@ -55981,7 +56036,7 @@ const drWilyStage1OkkussenmanMasterNotes=((t,h,f,s)=>[
   t(171082,3,3,0),t(171165,5,3,0),t(171332,5,3,0),t(171415,3,3,0),
   s(171499,172333,[[171499,3,3],[171665,3,3],[171916,3,2],[172333,3,2]]),t(171665,2,2,0),h(172499,3,6,174167),
 // </dr-wily-stage-1-okkussenman-v3-master-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
 const drWilyStage1OkkussenmanCharts=Object.freeze({
   EASY:mhChart(1,drWilyStage1OkkussenmanEasyNotes,DR_WILY_STAGE_1_OKKUSSENMAN_DURATION_MS,6),
   NORMAL:mhChart(1,drWilyStage1OkkussenmanNormalNotes,DR_WILY_STAGE_1_OKKUSSENMAN_DURATION_MS,6),
@@ -55990,7 +56045,7 @@ const drWilyStage1OkkussenmanCharts=Object.freeze({
   MASTER:mhChart(1,drWilyStage1OkkussenmanMasterNotes,DR_WILY_STAGE_1_OKKUSSENMAN_DURATION_MS,6),
 });
 // tools/mode/rhythm-hell-mix.js --song dr_wily_stage_1_okkussenman --write で目印の内側と Lv. を書く(手で書き換えない)
-const drWilyStage1OkkussenmanHellNotes=((t,h,f,s,T,F,S)=>[
+const drWilyStage1OkkussenmanHellNotes=mhLazyNotes((t,h,f,s,T,F,S)=>[
 // <dr-wily-stage-1-okkussenman-v3-hell-notes>
   t(2065,8,2,0),t(2065,4,2,0),t(2231,5,3,0),t(2315,3,3,0),
   t(2398,5,3,0),f(2482,3,3),t(2815,10,2,0),t(2815,6,2,0),
@@ -56209,10 +56264,10 @@ const drWilyStage1OkkussenmanHellNotes=((t,h,f,s,T,F,S)=>[
   T(170998,7,3,1),T(171082,5,3,1),T(171165,7,3,1),T(171332,2,3,1),
   T(171415,1,3,1),S(171499,172333,[[171499,3,3,1,0],[171749,3,3,1,0],[171832,3,3,0.75,0],[171916,3,2,0.5,0],[171999,3,3,0.25,0],[172083,3,3,0,0],[172333,3,2,0,0]],0,'R'),T(171665,2,2,1),h(172499,3,6,174167),
 // </dr-wily-stage-1-okkussenman-v3-hell-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
 const drWilyStage1OkkussenmanHellChart=mhChart(67,drWilyStage1OkkussenmanHellNotes,DR_WILY_STAGE_1_OKKUSSENMAN_DURATION_MS,6);
 const ERFOLG_DURATION_MS=201770;
-const erfolgEasyNotes=((t,h,f,s)=>[
+const erfolgEasyNotes=mhLazyNotes((t,h,f,s)=>[
 // <erfolg-v3-easy-notes>
   t(2453,0,12,0),t(3578,0,6,0),t(3718,2,6,0),t(4140,0,6,0),
   t(4562,3,4,0),t(4703,0,6,0),t(5687,0,4,0),t(5827,0,6,0),
@@ -56317,8 +56372,8 @@ const erfolgEasyNotes=((t,h,f,s)=>[
   t(186781,3,4,0),t(186921,0,6,0),t(187343,3,4,0),t(187905,5,4,0),
   t(188046,6,6,0),t(188608,8,4,0),h(189171,0,12,192264),
 // </erfolg-v3-easy-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
-const erfolgNormalNotes=((t,h,f,s)=>[
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
+const erfolgNormalNotes=mhLazyNotes((t,h,f,s)=>[
 // <erfolg-v3-normal-notes>
   t(2453,0,12,0),t(3578,2,6,0),t(3718,4,6,0),t(4140,2,6,0),
   t(4562,1,4,0),t(4703,2,6,0),t(4843,5,4,0),t(5687,5,4,0),
@@ -56433,8 +56488,8 @@ const erfolgNormalNotes=((t,h,f,s)=>[
   t(186921,4,6,0),f(187343,5,4),t(187905,1,4,0),t(188046,4,6,0),
   t(188608,8,4,0),h(189171,0,12,192264),
 // </erfolg-v3-normal-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
-const erfolgHardNotes=((t,h,f,s)=>[
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
+const erfolgHardNotes=mhLazyNotes((t,h,f,s)=>[
 // <erfolg-v3-hard-notes>
   t(2453,0,8,0),t(2664,3,4,0),t(2805,4,5,0),t(3226,2,5,0),
   t(3578,4,5,0),t(3718,6,5,0),t(4140,4,5,0),t(4351,2,5,0),
@@ -56605,8 +56660,8 @@ const erfolgHardNotes=((t,h,f,s)=>[
   t(188046,2,5,0),t(188116,7,4,0),t(188608,5,4,0),t(188819,4,5,0),
   h(189171,3,8,192264),
 // </erfolg-v3-hard-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
-const erfolgExpertNotes=((t,h,f,s)=>[
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
+const erfolgExpertNotes=mhLazyNotes((t,h,f,s)=>[
 // <erfolg-v3-expert-notes>
   t(2101,0,8,0),h(2453,0,2,3648),h(2453,4,5,3578),t(3718,6,5,0),
   t(4140,6,5,0),h(4351,7,5,4984),t(4703,1,5,0),t(5054,9,3,0),
@@ -56812,8 +56867,8 @@ const erfolgExpertNotes=((t,h,f,s)=>[
   t(186921,3,5,0),t(187132,0,3,0),t(187273,0,3,0),f(187343,5,4),
   h(187695,0,5,188819),t(188046,6,5,0),t(188960,0,3,0),h(189171,3,8,192264),
 // </erfolg-v3-expert-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
-const erfolgMasterNotes=((t,h,f,s)=>[
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
+const erfolgMasterNotes=mhLazyNotes((t,h,f,s)=>[
 // <erfolg-v3-master-notes>
   t(2101,4,6,0),h(2453,7,4,3578),t(2805,2,4,0),f(2945,3,3,1),
   t(3226,2,4,0),t(3718,3,4,0),t(3718,9,3,0),t(3929,7,3,0),
@@ -57047,7 +57102,7 @@ const erfolgMasterNotes=((t,h,f,s)=>[
   t(187132,2,2,0),t(187273,4,2,0),f(187343,5,3,2),h(187695,5,4,188819),
   t(188046,0,4,0),t(188398,0,3,0),t(188960,4,2,0),h(189171,2,6,192264),
 // </erfolg-v3-master-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
 const erfolgCharts=Object.freeze({
   EASY:mhChart(1,erfolgEasyNotes,ERFOLG_DURATION_MS,6),
   NORMAL:mhChart(1,erfolgNormalNotes,ERFOLG_DURATION_MS,6),
@@ -57055,7 +57110,7 @@ const erfolgCharts=Object.freeze({
   EXPERT:mhChart(1,erfolgExpertNotes,ERFOLG_DURATION_MS,6),
   MASTER:mhChart(1,erfolgMasterNotes,ERFOLG_DURATION_MS,6)
 });
-const erfolgHellNotes=((t,h,f,s,T,F,S)=>[
+const erfolgHellNotes=mhLazyNotes((t,h,f,s,T,F,S)=>[
 // <erfolg-v3-hell-notes>
   t(2101,0,6,0),t(2242,3,4,0),h(2453,5,3,3578),T(2805,9,3,1),
   T(3226,0,4,1),t(3718,5,4,0),t(3718,0,3,0),t(3929,7,3,0),
@@ -57285,10 +57340,10 @@ const erfolgHellNotes=((t,h,f,s,T,F,S)=>[
   t(187132,2,2,0),t(187273,4,2,0),f(187343,5,3),h(187695,5,4,188819),
   t(188046,0,4,0),t(188398,1,3,0),t(188960,4,2,0),h(189171,2,6,192264),
 // </erfolg-v3-hell-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
 const erfolgHellChart=mhChart(58,erfolgHellNotes,ERFOLG_DURATION_MS,6);
 const ERFOLG_PIANO_DURATION_MS=154802;
-const erfolgPianoEasyNotes=((t,h,f,s)=>[
+const erfolgPianoEasyNotes=mhLazyNotes((t,h,f,s)=>[
 // <erfolg-piano-v3-easy-notes>
   t(2561,0,12,0),h(3293,6,6,4573,0,[[3293,6,6],[3659,8,4],[3933,9,3],[4299,8,4],[4573,6,6]]),t(5853,6,6,0),t(7317,4,6,0),
   t(8414,2,6,0),t(9694,4,6,0),t(10243,5,4,0),h(10609,6,3,12072,0,[[10609,6,3],[10975,5,4],[11341,5,4],[11706,4,6],[12072,4,6]]),
@@ -57340,8 +57395,8 @@ const erfolgPianoEasyNotes=((t,h,f,s)=>[
   t(146690,6,6,0),t(147239,6,6,0),t(147970,4,6,0),t(149068,6,6,0),
   t(149982,8,4,0),t(150531,8,4,0),t(151446,5,4,0),t(152360,3,4,0),
 // </erfolg-piano-v3-easy-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
-const erfolgPianoNormalNotes=((t,h,f,s)=>[
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
+const erfolgPianoNormalNotes=mhLazyNotes((t,h,f,s)=>[
 // <erfolg-piano-v3-normal-notes>
   t(2195,5,4,0),t(2561,0,12,0),t(4024,5,4,0),t(4390,6,6,0),
   f(4573,4,6),t(5853,2,6,0),t(7317,0,6,0),t(8414,2,6,0),
@@ -57401,8 +57456,8 @@ const erfolgPianoNormalNotes=((t,h,f,s)=>[
   t(147970,0,6,0),t(149068,0,6,0),t(149982,1,4,0),t(150531,1,4,0),
   t(150714,1,4,0),t(151446,0,4,0),f(152360,0,4),
 // </erfolg-piano-v3-normal-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
-const erfolgPianoHardNotes=((t,h,f,s)=>[
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
+const erfolgPianoHardNotes=mhLazyNotes((t,h,f,s)=>[
 // <erfolg-piano-v3-hard-notes>
   t(2104,0,5,0),t(2195,3,4,0),t(2561,0,8,0),h(3384,0,5,4573,0,[[3384,0,5],[3750,2,2],[4207,2,2],[4573,0,5]]),
   t(5853,0,5,0),t(6036,4,5,0),f(6859,6,5),t(7317,6,5,0),
@@ -57483,8 +57538,8 @@ const erfolgPianoHardNotes=((t,h,f,s)=>[
   t(150531,5,4,0),t(150714,3,4,0),t(150897,1,4,0),t(151446,3,4,0),
   t(152360,5,4,0),
 // </erfolg-piano-v3-hard-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
-const erfolgPianoExpertNotes=((t,h,f,s)=>[
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
+const erfolgPianoExpertNotes=mhLazyNotes((t,h,f,s)=>[
 // <erfolg-piano-v3-expert-notes>
   t(2104,2,5,0),t(2195,0,4,0),t(2561,1,8,0),h(3384,0,5,4573,0,[[3384,0,5],[3750,2,2],[4207,2,2],[4573,0,5]]),
   s(3567,4482,[[3567,3,2,3],[4482,4,2]]),t(4939,6,5,0),t(5853,7,5,0),h(6859,9,1,7865,0,[[6859,9,1],[7225,8,4],[7500,8,4],[7865,9,1]]),
@@ -57582,8 +57637,8 @@ const erfolgPianoExpertNotes=((t,h,f,s)=>[
   t(149068,4,5,0),h(149982,5,4,151263),h(150165,0,2,151263),t(151446,8,4,0),
   t(152360,8,4,0),
 // </erfolg-piano-v3-expert-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
-const erfolgPianoMasterNotes=((t,h,f,s)=>[
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
+const erfolgPianoMasterNotes=mhLazyNotes((t,h,f,s)=>[
 // <erfolg-piano-v3-master-notes>
   t(2104,5,4,0),t(2195,7,3,0),t(2561,4,6,0),t(2744,7,3,0),
   h(3384,5,4,4573,0,[[3384,5,4],[3750,6,2],[4207,6,2],[4573,5,4]]),s(3567,4482,[[3567,1,2,3],[4482,2,2]]),t(4939,5,4,0),s(5671,6768,[[5671,2,3],[5762,2,3],[6036,0,2],[6311,0,2],[6585,0,2],[6768,0,2]]),
@@ -57697,7 +57752,7 @@ const erfolgPianoMasterNotes=((t,h,f,s)=>[
   t(149982,7,3,0),h(150165,9,3,151263),s(150165,151263,[[150165,3,2,3],[151263,2,2]]),t(151446,9,3,0),
   f(152360,9,3,2),
 // </erfolg-piano-v3-master-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
 const erfolgPianoCharts=Object.freeze({
   EASY:mhChart(1,erfolgPianoEasyNotes,ERFOLG_PIANO_DURATION_MS,6),
   NORMAL:mhChart(1,erfolgPianoNormalNotes,ERFOLG_PIANO_DURATION_MS,6),
@@ -57705,7 +57760,7 @@ const erfolgPianoCharts=Object.freeze({
   EXPERT:mhChart(1,erfolgPianoExpertNotes,ERFOLG_PIANO_DURATION_MS,6),
   MASTER:mhChart(1,erfolgPianoMasterNotes,ERFOLG_PIANO_DURATION_MS,6)
 });
-const erfolgPianoHellNotes=((t,h,f,s,T,F,S)=>[
+const erfolgPianoHellNotes=mhLazyNotes((t,h,f,s,T,F,S)=>[
 // <erfolg-piano-v3-hell-notes>
   t(2104,1,4,0),t(2195,3,3,0),t(2378,1,3,0),t(2561,2,6,0),
   t(2744,5,3,0),t(3293,7,3,0),h(3384,5,4,4573),S(3567,4482,[[3567,1,2,0,0],[4482,2,2,0,0]],0,'L'),
@@ -57821,10 +57876,10 @@ const erfolgPianoHellNotes=((t,h,f,s,T,F,S)=>[
   h(147970,0,4,148702),t(148885,1,3,0),t(149068,1,4,0),t(149982,7,3,0),
   h(150165,0,2,151263),h(150165,7,3,151263),t(151446,7,3,0),t(152360,5,3,0),
 // </erfolg-piano-v3-hell-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
 const erfolgPianoHellChart=mhChart(36,erfolgPianoHellNotes,ERFOLG_PIANO_DURATION_MS,6);
 const AMAKAKERU_TSUBASA_DURATION_MS=109296;
-const amakakeruTsubasaEasyNotes=((t,h,f,s)=>[
+const amakakeruTsubasaEasyNotes=mhLazyNotes((t,h,f,s)=>[
 // <amakakeru-tsubasa-v3-easy-notes>
   h(2310,3,4,3465),t(4331,1,4,0),t(7508,0,4,0),t(8086,1,4,0),
   t(8230,0,4,0),t(9096,1,4,0),t(10107,3,4,0),h(10396,4,3,11551,0,[[10396,4,3],[10685,3,4],[10974,3,4],[11262,2,6],[11551,2,6]]),
@@ -57888,8 +57943,8 @@ const amakakeruTsubasaEasyNotes=((t,h,f,s)=>[
   t(104543,6,6,0),t(104832,6,6,0),t(105698,6,6,0),t(106565,6,6,0),
   t(107287,7,4,0),t(107720,8,4,0),
 // </amakakeru-tsubasa-v3-easy-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
-const amakakeruTsubasaNormalNotes=((t,h,f,s)=>[
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
+const amakakeruTsubasaNormalNotes=mhLazyNotes((t,h,f,s)=>[
 // <amakakeru-tsubasa-v3-normal-notes>
   h(2310,7,4,3465),f(3898,5,4),t(4331,8,4,0),t(5920,7,3,0),
   t(7508,5,4,0),t(8086,7,4,0),t(8230,5,4,0),t(8374,7,3,0),
@@ -57961,8 +58016,8 @@ const amakakeruTsubasaNormalNotes=((t,h,f,s)=>[
   t(105698,6,6,0),t(106565,6,6,0),t(106854,7,3,0),t(107287,5,4,0),
   t(107720,3,4,0),
 // </amakakeru-tsubasa-v3-normal-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
-const amakakeruTsubasaHardNotes=((t,h,f,s)=>[
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
+const amakakeruTsubasaHardNotes=mhLazyNotes((t,h,f,s)=>[
 // <amakakeru-tsubasa-v3-hard-notes>
   h(2238,7,4,3393),t(3465,5,3,0),f(3898,7,4),t(4331,5,4,0),
   t(5920,3,3,0),t(7436,0,5,0),t(7508,3,4,0),s(7869,9024,[[7869,1,4,3],[8013,1.5,4],[8158,1.5,3],[8302,1.5,3],[8447,1.5,3],[8591,1.5,3,1],[8735,2,2],[8880,2.5,2,2],[9024,3,2]]),
@@ -58058,8 +58113,8 @@ const amakakeruTsubasaHardNotes=((t,h,f,s)=>[
   t(104543,4,5,0),t(104832,2,5,0),t(105698,4,5,0),t(106204,6,5,0),
   t(106565,7,5,0),t(107215,6,5,0),t(107720,8,4,0),t(107936,7,4,0),
 // </amakakeru-tsubasa-v3-hard-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
-const amakakeruTsubasaExpertNotes=((t,h,f,s)=>[
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
+const amakakeruTsubasaExpertNotes=mhLazyNotes((t,h,f,s)=>[
 // <amakakeru-tsubasa-v3-expert-notes>
   h(2238,1,4,3393),t(3465,3,3,0),f(3898,5,4),t(4331,3,4,0),
   t(5920,5,3,0),t(7436,6,5,0),t(7508,0,4,0),s(7869,9024,[[7869,2,4,3],[8013,2.5,4],[8158,2.5,3],[8302,2.5,3,3],[8447,3,3,3],[8591,2.5,3,1],[8735,3,2],[8880,3.5,2],[9024,4.5,2]]),
@@ -58169,8 +58224,8 @@ const amakakeruTsubasaExpertNotes=((t,h,f,s)=>[
   t(104832,2,5,0),t(105698,4,5,0),t(106204,7,5,0),t(106565,4,5,0),
   t(107215,6,5,0),t(107720,8,4,0),t(107936,7,4,0),
 // </amakakeru-tsubasa-v3-expert-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
-const amakakeruTsubasaMasterNotes=((t,h,f,s)=>[
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
+const amakakeruTsubasaMasterNotes=mhLazyNotes((t,h,f,s)=>[
 // <amakakeru-tsubasa-v3-master-notes>
   h(2238,3,3,3393),t(3465,6,2,0),f(3898,7,3,2),t(4331,5,3,0),
   t(5920,8,2,0),t(7436,8,4,0),t(7508,2,3,0),s(7869,9024,[[7869,3,3,3],[8013,3.5,3],[8158,3.5,2],[8302,3.5,2,3],[8447,4,2,3],[8591,3.5,2,1],[8735,4,2],[8880,4.5,2,2],[9024,5,2]]),
@@ -58312,7 +58367,7 @@ const amakakeruTsubasaMasterNotes=((t,h,f,s)=>[
   t(104543,7,4,0),t(104832,5,4,0),t(105698,3,4,0),t(106204,8,4,0),
   t(106565,3,4,0),t(107215,0,4,0),t(107720,1,3,0),t(107936,0,3,0),
 // </amakakeru-tsubasa-v3-master-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
 const amakakeruTsubasaCharts=Object.freeze({
   EASY:mhChart(1,amakakeruTsubasaEasyNotes,AMAKAKERU_TSUBASA_DURATION_MS,6),
   NORMAL:mhChart(1,amakakeruTsubasaNormalNotes,AMAKAKERU_TSUBASA_DURATION_MS,6),
@@ -58320,7 +58375,7 @@ const amakakeruTsubasaCharts=Object.freeze({
   EXPERT:mhChart(1,amakakeruTsubasaExpertNotes,AMAKAKERU_TSUBASA_DURATION_MS,6),
   MASTER:mhChart(1,amakakeruTsubasaMasterNotes,AMAKAKERU_TSUBASA_DURATION_MS,6)
 });
-const amakakeruTsubasaHellNotes=((t,h,f,s,T,F,S)=>[
+const amakakeruTsubasaHellNotes=mhLazyNotes((t,h,f,s,T,F,S)=>[
 // <amakakeru-tsubasa-v3-hell-notes>
   h(2238,5,3,3393),t(2815,9,3,0),t(3104,2,2,0),t(3465,6,2,0),
   f(3537,3,3),t(3826,6,2,0),t(3898,3,3,0),t(4259,2,2,0),
@@ -58454,10 +58509,10 @@ const amakakeruTsubasaHellNotes=((t,h,f,s,T,F,S)=>[
   h(106204,5,2,106854),S(106204,106854,[[106204,0,2,0,0],[106854,1,2,0,0]],0,'L'),t(107215,3,4,0),t(107287,7,3,0),
   t(107720,5,3,0),t(107936,9,3,0),
 // </amakakeru-tsubasa-v3-hell-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
 const amakakeruTsubasaHellChart=mhChart(67,amakakeruTsubasaHellNotes,AMAKAKERU_TSUBASA_DURATION_MS,6);
 const BEYOND_THE_SAME_SKY_DURATION_MS=260160;
-const beyondTheSameSkyEasyNotes=((t,h,f,s)=>[
+const beyondTheSameSkyEasyNotes=mhLazyNotes((t,h,f,s)=>[
 // <beyond-the-same-sky-v3-easy-notes>
   t(2395,1,4,0),t(3238,0,6,0),t(3743,0,4,0),t(4755,0,3,0),
   h(5092,1,4,6019),t(6777,3,4,0),t(7451,3,4,0),t(8462,5,4,0),
@@ -58563,8 +58618,8 @@ const beyondTheSameSkyEasyNotes=((t,h,f,s)=>[
   t(256556,5,4,0),t(257061,5,4,0),t(257567,3,4,0),t(258578,1,4,0),
   t(258747,3,4,0),
 // </beyond-the-same-sky-v3-easy-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
-const beyondTheSameSkyNormalNotes=((t,h,f,s)=>[
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
+const beyondTheSameSkyNormalNotes=mhLazyNotes((t,h,f,s)=>[
 // <beyond-the-same-sky-v3-normal-notes>
   t(2395,7,4,0),t(3238,4,6,0),t(3743,7,4,0),t(4755,6,2,0),
   h(5092,9,3,6019),t(6777,7,4,0),t(6946,8,4,0),t(7451,7,3,0),
@@ -58687,8 +58742,8 @@ const beyondTheSameSkyNormalNotes=((t,h,f,s)=>[
   t(255713,1,3,0),t(256219,1,3,0),f(256556,1,4),t(257061,1,4,0),
   t(257567,0,4,0),t(258578,0,4,0),t(258747,3,3,0),
 // </beyond-the-same-sky-v3-normal-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
-const beyondTheSameSkyHardNotes=((t,h,f,s)=>[
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
+const beyondTheSameSkyHardNotes=mhLazyNotes((t,h,f,s)=>[
 // <beyond-the-same-sky-v3-hard-notes>
   t(2985,3,4,0),t(3238,4,5,0),t(3322,6,5,0),t(3491,9,3,0),
   t(3743,6,4,0),t(3828,7,5,0),s(5092,6019,[[5092,4.5,3,1],[5345,4,3],[5597,2.5,3],[5850,1,3,2],[6019,0.5,3]]),h(6524,4,5,7367),
@@ -58852,8 +58907,8 @@ const beyondTheSameSkyHardNotes=((t,h,f,s)=>[
   t(257061,3,4,0),f(257230,3,4),t(257567,0,4,0),f(258073,0,4),
   t(258578,3,4,0),t(258662,0,4,0),
 // </beyond-the-same-sky-v3-hard-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
-const beyondTheSameSkyExpertNotes=((t,h,f,s)=>[
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
+const beyondTheSameSkyExpertNotes=mhLazyNotes((t,h,f,s)=>[
 // <beyond-the-same-sky-v3-expert-notes>
   t(2395,7,4,0),t(3238,7,5,0),t(3322,0,5,0),h(3491,4,5,4839,0,[[3491,4,5],[3828,5,4],[4165,5,3],[4502,6,2],[4839,6,1]]),
   s(3491,4839,[[3491,5,2,3],[4839,4,2]]),t(5092,3,3,0),t(5850,2,2,0),t(5850,6,2,0),
@@ -59083,8 +59138,8 @@ const beyondTheSameSkyExpertNotes=((t,h,f,s)=>[
   f(257230,1,4),f(257567,3,4),t(258073,7,4,0),t(258578,5,4,0),
   t(258662,0,4,0),f(258747,7,3),
 // </beyond-the-same-sky-v3-expert-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
-const beyondTheSameSkyMasterNotes=((t,h,f,s)=>[
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
+const beyondTheSameSkyMasterNotes=mhLazyNotes((t,h,f,s)=>[
 // <beyond-the-same-sky-v3-master-notes>
   t(2058,2,4,0),s(3406,4586,[[3406,4.5,2,3],[3575,5,2],[3912,5,2],[4080,5,2],[4418,4.5,2],[4586,4.5,2]]),t(3743,1,3,0),t(4080,1,4,0),
   t(4418,1,3,0),t(4586,3,3,0),t(4755,1,4,0),t(5092,9,3,0),
@@ -59376,7 +59431,7 @@ const beyondTheSameSkyMasterNotes=((t,h,f,s)=>[
   t(253013,7,3,0),t(253182,3,3,0),t(253182,7,3,0),s(253687,254024,[[253687,1.5,3,3],[254024,0.5,3]]),
   s(253687,254024,[[253687,3.5,3,3],[254024,4.5,3]]),t(254193,1,4,0),t(255541,1,4,0),
 // </beyond-the-same-sky-v3-master-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
 const beyondTheSameSkyCharts=Object.freeze({
   EASY:mhChart(1,beyondTheSameSkyEasyNotes,BEYOND_THE_SAME_SKY_DURATION_MS,6),
   NORMAL:mhChart(1,beyondTheSameSkyNormalNotes,BEYOND_THE_SAME_SKY_DURATION_MS,6),
@@ -59384,7 +59439,7 @@ const beyondTheSameSkyCharts=Object.freeze({
   EXPERT:mhChart(1,beyondTheSameSkyExpertNotes,BEYOND_THE_SAME_SKY_DURATION_MS,6),
   MASTER:mhChart(1,beyondTheSameSkyMasterNotes,BEYOND_THE_SAME_SKY_DURATION_MS,6)
 });
-const beyondTheSameSkyHellNotes=((t,h,f,s,T,F,S)=>[
+const beyondTheSameSkyHellNotes=mhLazyNotes((t,h,f,s,T,F,S)=>[
 // <beyond-the-same-sky-v3-hell-notes>
   t(2058,2,4,0),t(2395,2,3,0),t(3069,2,3,0),t(3743,3,3,0),
   t(4333,9,3,0),h(4586,8,3,4755),t(4755,1,4,0),f(5007,9,3,2),
@@ -59700,10 +59755,10 @@ const beyondTheSameSkyHellNotes=((t,h,f,s,T,F,S)=>[
   t(252845,1,4,0),h(253013,3,3,253182),h(253013,7,3,253182),S(253603,254024,[[253603,1.5,3,0,3],[254024,0.5,3,0,0]],0,'L'),
   S(253603,254024,[[253603,3.5,3,0,3],[254024,4.5,3,0,0]],0,'R'),t(254193,1,4,0),t(255541,1,4,0),
 // </beyond-the-same-sky-v3-hell-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
 const beyondTheSameSkyHellChart=mhChart(56,beyondTheSameSkyHellNotes,BEYOND_THE_SAME_SKY_DURATION_MS,6);
 const BEYOND_THE_SAME_SKY_SHORT_DURATION_MS=153432;
-const beyondTheSameSkyShortEasyNotes=((t,h,f,s)=>[
+const beyondTheSameSkyShortEasyNotes=mhLazyNotes((t,h,f,s)=>[
 // <beyond-the-same-sky-short-v3-easy-notes>
   t(2395,1,4,0),h(3238,0,6,4165),t(4418,0,6,0),t(4923,0,6,0),
   t(5429,1,4,0),h(6271,2,6,7198,0,[[6271,2,6],[6609,3,4],[6861,3,4],[7198,4,3]]),t(7788,5,4,0),t(8462,7,4,0),
@@ -59766,8 +59821,8 @@ const beyondTheSameSkyShortEasyNotes=((t,h,f,s)=>[
   t(147170,5,4,0),t(148350,3,4,0),t(148856,5,4,0),t(149024,7,4,0),
   t(150036,5,4,0),h(150710,3,4,151552),t(152058,1,4,0),t(152227,1,4,0),
 // </beyond-the-same-sky-short-v3-easy-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
-const beyondTheSameSkyShortNormalNotes=((t,h,f,s)=>[
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
+const beyondTheSameSkyShortNormalNotes=mhLazyNotes((t,h,f,s)=>[
 // <beyond-the-same-sky-short-v3-normal-notes>
   t(2395,7,3,0),h(3238,6,6,4165),t(4418,6,6,0),t(4923,6,6,0),
   h(6271,6,6,7198,0,[[6271,6,6],[6609,7,4],[6861,8,3],[7198,8,2]]),f(7788,5,3),t(8462,3,3,0),t(8800,1,4,0),
@@ -59839,8 +59894,8 @@ const beyondTheSameSkyShortNormalNotes=((t,h,f,s)=>[
   t(147170,7,3,0),t(148350,3,3,0),t(148856,7,3,0),t(149024,5,4,0),
   t(150036,5,3,0),h(150541,9,3,151552),t(152058,7,4,0),t(152227,8,4,0),
 // </beyond-the-same-sky-short-v3-normal-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
-const beyondTheSameSkyShortHardNotes=((t,h,f,s)=>[
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
+const beyondTheSameSkyShortHardNotes=mhLazyNotes((t,h,f,s)=>[
 // <beyond-the-same-sky-short-v3-hard-notes>
   t(2395,3,3,0),s(3238,4165,[[3238,1,4],[3322,1,4],[3406,2,4],[3491,2.5,3,2],[3575,3,3],[3659,3,3],[3743,2,3],[3828,2,3],[3912,3,3],[3996,3,2],[4080,3,2],[4165,3,2]]),t(4418,2,5,0),t(4923,2,5,0),
   t(5429,3,3,0),t(6271,5,4,0),s(6356,7198,[[6356,2,2],[6440,1,2],[6524,1,2],[6609,3,3],[6693,3,3],[6777,3,3],[6861,3,3],[6946,3,3],[7030,3,4],[7114,3,4],[7198,3,4]]),t(8378,2,5,0),
@@ -59939,8 +59994,8 @@ const beyondTheSameSkyShortHardNotes=((t,h,f,s)=>[
   t(148434,3,3,0),t(148856,1,3,0),t(149024,5,4,0),t(150036,9,3,0),
   t(150204,7,3,0),h(150373,9,3,151552),t(151974,7,4,0),t(152058,8,4,0),
 // </beyond-the-same-sky-short-v3-hard-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
-const beyondTheSameSkyShortExpertNotes=((t,h,f,s)=>[
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
+const beyondTheSameSkyShortExpertNotes=mhLazyNotes((t,h,f,s)=>[
 // <beyond-the-same-sky-short-v3-expert-notes>
   t(2395,7,3,0),t(3238,0,5,0),t(3406,3,3,0),t(3743,5,3,0),
   h(4249,0,2,5597),s(4418,5597,[[4418,4,4],[4502,4,4],[4586,4,3],[4670,4,3],[4755,4,3],[4839,4,3],[4923,4,2],[5007,4,2],[5092,2,2],[5176,2,3],[5260,4,3],[5345,4,3],[5429,4,3],[5513,4,4],[5597,4,4]]),t(6271,0,4,0),h(6356,4,1,7704,0,[[6356,4,1],[6693,4,2],[7030,3,3],[7367,3,4],[7704,2,5]]),
@@ -60059,8 +60114,8 @@ const beyondTheSameSkyShortExpertNotes=((t,h,f,s)=>[
   t(150036,3,3,0),f(150710,7,3),t(151047,5,3,0),t(151215,5,3,0),
   t(151974,3,4,0),t(152058,7,4,0),t(152142,1,4,0),t(152227,8,4,0),
 // </beyond-the-same-sky-short-v3-expert-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
-const beyondTheSameSkyShortMasterNotes=((t,h,f,s)=>[
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
+const beyondTheSameSkyShortMasterNotes=mhLazyNotes((t,h,f,s)=>[
 // <beyond-the-same-sky-short-v3-master-notes>
   t(2058,2,4,0),t(3406,1,5,0),t(3406,7,5,0),t(3743,9,3,0),
   t(3912,3,3,0),t(4249,8,3,0),t(4418,3,3,0),t(4923,9,3,0),
@@ -60218,7 +60273,7 @@ const beyondTheSameSkyShortMasterNotes=((t,h,f,s)=>[
   t(148519,3,3,0),t(148519,6,3,0),t(148856,3,3,0),t(148856,6,3,0),
   t(150373,1,4,0),t(151721,1,4,0),
 // </beyond-the-same-sky-short-v3-master-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
 const beyondTheSameSkyShortCharts=Object.freeze({
   EASY:mhChart(1,beyondTheSameSkyShortEasyNotes,BEYOND_THE_SAME_SKY_SHORT_DURATION_MS,6),
   NORMAL:mhChart(1,beyondTheSameSkyShortNormalNotes,BEYOND_THE_SAME_SKY_SHORT_DURATION_MS,6),
@@ -60226,7 +60281,7 @@ const beyondTheSameSkyShortCharts=Object.freeze({
   EXPERT:mhChart(1,beyondTheSameSkyShortExpertNotes,BEYOND_THE_SAME_SKY_SHORT_DURATION_MS,6),
   MASTER:mhChart(1,beyondTheSameSkyShortMasterNotes,BEYOND_THE_SAME_SKY_SHORT_DURATION_MS,6)
 });
-const beyondTheSameSkyShortHellNotes=((t,h,f,s,T,F,S)=>[
+const beyondTheSameSkyShortHellNotes=mhLazyNotes((t,h,f,s,T,F,S)=>[
 // <beyond-the-same-sky-short-v3-hell-notes>
   t(2058,2,4,0),t(2395,2,3,0),t(3069,2,3,0),t(3406,1,5,0),
   f(3406,7,5,2),t(3743,3,3,0),t(4418,3,3,0),h(4418,8,3,4755),
@@ -60407,10 +60462,10 @@ const beyondTheSameSkyShortHellNotes=((t,h,f,s,T,F,S)=>[
   T(146075,6,3,1),T(146412,1,3,1),T(146412,9,3,1),F(147086,1,3,1,1),
   F(147086,9,3,2,1),t(149024,1,4,0),t(150373,1,4,0),t(151721,1,4,0),
 // </beyond-the-same-sky-short-v3-hell-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
 const beyondTheSameSkyShortHellChart=mhChart(63,beyondTheSameSkyShortHellNotes,BEYOND_THE_SAME_SKY_SHORT_DURATION_MS,6);
 const ZENBU_HISSATSUWAZA_DURATION_MS=118032;
-const zenbuHissatsuwazaEasyNotes=((t,h,f,s)=>[
+const zenbuHissatsuwazaEasyNotes=mhLazyNotes((t,h,f,s)=>[
 // <zenbu-hissatsuwaza-v3-easy-notes>
   t(2788,6,6,0),t(2943,4,6,0),t(3408,3,4,0),t(3718,4,6,0),
   t(4649,2,6,0),t(4960,5,4,0),t(5580,2,6,0),t(6201,5,4,0),
@@ -60476,8 +60531,8 @@ const zenbuHissatsuwazaEasyNotes=((t,h,f,s)=>[
   t(114802,1,4,0),t(115113,0,6,0),t(115423,0,6,0),t(115733,0,4,0),
   t(115888,0,6,0),t(116354,0,6,0),t(116664,0,6,0),
 // </zenbu-hissatsuwaza-v3-easy-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
-const zenbuHissatsuwazaNormalNotes=((t,h,f,s)=>[
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
+const zenbuHissatsuwazaNormalNotes=mhLazyNotes((t,h,f,s)=>[
 // <zenbu-hissatsuwaza-v3-normal-notes>
   t(2788,6,6,0),t(2943,4,6,0),t(3408,3,3,0),t(3718,4,6,0),
   t(4029,2,6,0),t(4649,4,6,0),t(4960,3,4,0),t(5580,0,6,0),
@@ -60555,8 +60610,8 @@ const zenbuHissatsuwazaNormalNotes=((t,h,f,s)=>[
   t(115423,6,6,0),t(115733,7,4,0),t(115888,6,6,0),t(116043,7,4,0),
   t(116354,4,6,0),t(116664,4,6,0),
 // </zenbu-hissatsuwaza-v3-normal-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
-const zenbuHissatsuwazaHardNotes=((t,h,f,s)=>[
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
+const zenbuHissatsuwazaHardNotes=mhLazyNotes((t,h,f,s)=>[
 // <zenbu-hissatsuwaza-v3-hard-notes>
   t(2322,6,5,0),t(2788,4,5,0),t(2943,2,5,0),t(3408,1,3,0),
   t(3641,1,8,0),t(3718,4,5,0),t(4261,2,5,0),t(4649,0,5,0),
@@ -60662,8 +60717,8 @@ const zenbuHissatsuwazaHardNotes=((t,h,f,s)=>[
   t(115733,5,4,0),t(115888,6,5,0),t(116043,8,4,0),t(116199,7,4,0),
   t(116354,7,5,0),t(116509,5,4,0),t(116664,4,5,0),
 // </zenbu-hissatsuwaza-v3-hard-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
-const zenbuHissatsuwazaExpertNotes=((t,h,f,s)=>[
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
+const zenbuHissatsuwazaExpertNotes=mhLazyNotes((t,h,f,s)=>[
 // <zenbu-hissatsuwaza-v3-expert-notes>
   t(2322,2,2,0),t(2322,6,2,0),t(2555,3,2,0),t(2555,7,2,0),
   t(2788,4,2,0),t(2788,8,2,0),t(2943,0,5,0),t(3408,0,3,0),
@@ -60810,8 +60865,8 @@ const zenbuHissatsuwazaExpertNotes=((t,h,f,s)=>[
   t(115888,0,5,0),t(116043,1,4,0),t(116199,0,4,0),t(116354,2,5,0),
   t(116509,3,4,0),t(116664,0,5,0),
 // </zenbu-hissatsuwaza-v3-expert-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
-const zenbuHissatsuwazaMasterNotes=((t,h,f,s)=>[
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
+const zenbuHissatsuwazaMasterNotes=mhLazyNotes((t,h,f,s)=>[
 // <zenbu-hissatsuwaza-v3-master-notes>
   t(2167,4,2,0),t(2322,2,2,0),t(2322,6,2,0),t(2555,5,2,0),
   t(2555,9,2,0),t(2788,2,2,0),t(2788,6,2,0),t(2943,3,4,0),
@@ -60966,7 +61021,7 @@ const zenbuHissatsuwazaMasterNotes=((t,h,f,s)=>[
   t(116043,5,3,0),t(116199,7,3,0),t(116354,5,4,0),t(116509,5,3,0),
   t(116664,7,4,0),t(116664,2,3,0),
 // </zenbu-hissatsuwaza-v3-master-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
 const zenbuHissatsuwazaCharts=Object.freeze({
   EASY:mhChart(1,zenbuHissatsuwazaEasyNotes,ZENBU_HISSATSUWAZA_DURATION_MS,6),
   NORMAL:mhChart(1,zenbuHissatsuwazaNormalNotes,ZENBU_HISSATSUWAZA_DURATION_MS,6),
@@ -60974,7 +61029,7 @@ const zenbuHissatsuwazaCharts=Object.freeze({
   EXPERT:mhChart(1,zenbuHissatsuwazaExpertNotes,ZENBU_HISSATSUWAZA_DURATION_MS,6),
   MASTER:mhChart(1,zenbuHissatsuwazaMasterNotes,ZENBU_HISSATSUWAZA_DURATION_MS,6)
 });
-const zenbuHissatsuwazaHellNotes=((t,h,f,s,T,F,S)=>[
+const zenbuHissatsuwazaHellNotes=mhLazyNotes((t,h,f,s,T,F,S)=>[
 // <zenbu-hissatsuwaza-v3-hell-notes>
   S(2167,2943,[[2167,4,3,0,0],[2245,2.5,3,0,0],[2555,2.5,2,0,0],[2632,1.5,2,0,0],[2710,2.5,2,0,0],[2943,2.5,3,0,0]],0,'R'),t(2555,0,4,0),t(3020,3,4,0),S(3175,3718,[[3175,0.5,2,0,0],[3408,2,2,0,0],[3641,4,2,0,0],[3718,4.5,2,0,0]],0,'L'),
   t(3951,3,3,0),t(4029,5,4,0),t(4106,4,2,0),t(4261,0,6,0),
@@ -61125,12 +61180,12 @@ const zenbuHissatsuwazaHellNotes=((t,h,f,s,T,F,S)=>[
   t(116043,6,3,0),t(116043,1,3,0),t(116199,3,3,0),t(116354,7,3,0),
   t(116354,1,4,0),t(116509,6,3,0),t(116509,1,3,0),t(116664,3,4,0),
 // </zenbu-hissatsuwaza-v3-hell-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
 const zenbuHissatsuwazaHellChart=mhChart(46,zenbuHissatsuwazaHellNotes,ZENBU_HISSATSUWAZA_DURATION_MS,6);
 // 全部必殺技でつ HELL の作り直し(2026-11-23・台帳 r1119-136・社長「スカイないぶんもっと難しく。早い系の曲だからノーツ数増やして」)。
 // 空(スカイ)なしのまま、ノーツを増やして密度を上げた。上の zenbuHissatsuwazaHellChart(11/23 公開の HELL)は消さずに残し、使わない。
 // 曲えらび・演奏はこちら(RHYTHM_HELL_CHARTS)。スコアは新しい譜面から数え直し(RHYTHM_CHART_RESETS・ランキングの鍵の末尾 -r2)
-const zenbuHissatsuwazaV4HellNotes=((t,h,f,s,T,F,S)=>[
+const zenbuHissatsuwazaV4HellNotes=mhLazyNotes((t,h,f,s,T,F,S)=>[
 // <zenbu-hissatsuwaza-v4-hell-notes>
   t(2167,8,2,0),t(2322,5,4,0),t(2477,3,3,0),t(2555,5,4,0),
   t(2710,3,3,0),t(2788,5,4,0),t(2943,3,4,0),t(3020,1,4,0),
@@ -61328,10 +61383,10 @@ const zenbuHissatsuwazaV4HellNotes=((t,h,f,s,T,F,S)=>[
   t(117285,0,2,0),t(117440,9,2,0),t(117440,1,2,0),t(117595,6,6,0),
   t(117595,0,6,0),
 // </zenbu-hissatsuwaza-v4-hell-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
 const zenbuHissatsuwazaV4HellChart=mhChart(76,zenbuHissatsuwazaV4HellNotes,ZENBU_HISSATSUWAZA_DURATION_MS,6);
 const DESERT_CROWN_DURATION_MS=153624;
-const desertCrownEasyNotes=((t,h,f,s)=>[
+const desertCrownEasyNotes=mhLazyNotes((t,h,f,s)=>[
 // <desert-crown-v3-easy-notes>
   h(2392,6,6,3892),t(4792,6,6,0),t(6593,6,6,0),t(8993,6,6,0),
   t(9593,0,12,0),t(10194,4,6,0),h(11994,2,6,14244),t(14394,4,6,0),
@@ -61368,8 +61423,8 @@ const desertCrownEasyNotes=((t,h,f,s)=>[
   t(144020,0,6,0),t(144620,0,6,0),t(145221,2,6,0),h(146121,0,6,148371),
   h(148821,0,6,150622),t(151222,0,6,0),
 // </desert-crown-v3-easy-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
-const desertCrownNormalNotes=((t,h,f,s)=>[
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
+const desertCrownNormalNotes=mhLazyNotes((t,h,f,s)=>[
 // <desert-crown-v3-normal-notes>
   h(2392,0,6,3892,1),t(4792,0,6,0),f(7193,0,6),h(8093,6,2,10494,0,[[8093,6,2],[8693,5,4],[9293,4,6],[9894,5,4],[10494,6,2]]),
   h(11994,6,6,14244),t(14394,0,12,0),f(16195,6,6),h(16795,6,6,19045),
@@ -61414,8 +61469,8 @@ const desertCrownNormalNotes=((t,h,f,s)=>[
   t(145221,0,6,0),h(146121,0,6,148371),h(148821,2,6,150622,1),t(151222,0,6,0),
   t(151822,0,4,0),
 // </desert-crown-v3-normal-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
-const desertCrownHardNotes=((t,h,f,s)=>[
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
+const desertCrownHardNotes=mhLazyNotes((t,h,f,s)=>[
 // <desert-crown-v3-hard-notes>
   h(2392,4,5,3892),t(4192,2,5,0),t(4792,4,5,0),s(5693,6743,[[5693,4,2],[5843,4,3],[5993,5,4],[6143,5,4],[6293,5,4,1],[6443,4.5,4],[6593,3.5,3],[6743,3.5,2]]),
   t(7193,0,5,0),s(8093,10494,[[8093,1,4],[8393,1,4],[8843,1,3,3],[9593,0,3],[10044,0,2],[10494,0,2]]),t(10794,2,5,0),t(11994,4,5,0),
@@ -61474,8 +61529,8 @@ const desertCrownHardNotes=((t,h,f,s)=>[
   t(148521,4,5,0),h(148821,7,5,150622),t(150922,2,4,0),t(150922,9,3,0),
   t(151222,3,8,0),t(151822,7,4,0),t(152422,8,4,0),
 // </desert-crown-v3-hard-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
-const desertCrownExpertNotes=((t,h,f,s)=>[
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
+const desertCrownExpertNotes=mhLazyNotes((t,h,f,s)=>[
 // <desert-crown-v3-expert-notes>
   h(2392,2,5,3892),t(2992,8,2,0),t(4192,2,5,0),t(4792,6,5,0),
   s(5093,6743,[[5093,1.5,3],[5543,1.5,3,3],[5993,4,3,1],[6443,3,3],[6743,1,3]]),t(5693,7,5,0),f(7193,6,5),s(7793,10194,[[7793,3,4],[8093,3,4],[8543,3,3,1],[9293,2.5,3,2],[10044,1,2],[10194,1,2]]),
@@ -61568,8 +61623,8 @@ const desertCrownExpertNotes=((t,h,f,s)=>[
   h(148821,0,2,150622),t(150922,7,5,0),f(151222,6,5),t(151822,1,4,0),
   t(152422,3,4,0),
 // </desert-crown-v3-expert-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
-const desertCrownMasterNotes=((t,h,f,s)=>[
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
+const desertCrownMasterNotes=mhLazyNotes((t,h,f,s)=>[
 // <desert-crown-v3-master-notes>
   h(2392,3,4,3892),t(2992,8,3,0),t(4192,3,4,0),t(4792,7,4,0),
   s(5093,6743,[[5093,1,2],[5543,1,2],[5993,4.5,2,1],[6443,3,2],[6743,0,2]]),t(5693,8,4,0),f(7193,7,4,2),s(7793,10194,[[7793,3,3],[8093,3,3],[8543,3,2,1],[9293,2.5,2,2],[10044,1,2],[10194,1,2]]),
@@ -61685,7 +61740,7 @@ const desertCrownMasterNotes=((t,h,f,s)=>[
   t(150772,3,4,0),t(150922,0,4,0),f(151222,3,4,2),f(151822,7,3,2),
   t(152422,3,3,0),
 // </desert-crown-v3-master-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
 const desertCrownCharts=Object.freeze({
   EASY:mhChart(1,desertCrownEasyNotes,DESERT_CROWN_DURATION_MS,6),
   NORMAL:mhChart(1,desertCrownNormalNotes,DESERT_CROWN_DURATION_MS,6),
@@ -61693,7 +61748,7 @@ const desertCrownCharts=Object.freeze({
   EXPERT:mhChart(1,desertCrownExpertNotes,DESERT_CROWN_DURATION_MS,6),
   MASTER:mhChart(1,desertCrownMasterNotes,DESERT_CROWN_DURATION_MS,6)
 });
-const desertCrownHellNotes=((t,h,f,s,T,F,S)=>[
+const desertCrownHellNotes=mhLazyNotes((t,h,f,s,T,F,S)=>[
 // <desert-crown-v3-hell-notes>
   t(2242,6,2,0),t(2242,2,2,0),h(2392,4,3,3892),t(2992,0,3,0),
   t(3292,2,2,0),t(4192,5,4,0),t(4492,4,2,0),t(4642,8,2,0),
@@ -61842,10 +61897,10 @@ const desertCrownHellNotes=((t,h,f,s,T,F,S)=>[
   t(150772,5,4,0),t(150922,3,3,0),t(150922,8,4,0),t(151072,7,4,0),
   t(151222,5,4,0),t(151672,3,3,0),h(151822,1,3,152422),
 // </desert-crown-v3-hell-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
 const desertCrownHellChart=mhChart(36,desertCrownHellNotes,DESERT_CROWN_DURATION_MS,6);
 const BRAND_NEW_SKY_DURATION_MS=150024;
-const brandNewSkyEasyNotes=((t,h,f,s)=>[
+const brandNewSkyEasyNotes=mhLazyNotes((t,h,f,s)=>[
 // <brand-new-sky-v3-easy-notes>
   t(2491,3,4,0),t(3928,0,6,0),t(4954,3,4,0),t(6186,4,6,0),
   t(9060,6,6,0),h(9470,6,6,10907),t(11728,7,3,0),t(12344,7,3,0),
@@ -61903,8 +61958,8 @@ const brandNewSkyEasyNotes=((t,h,f,s)=>[
   t(146186,0,3,0),t(146186,9,3,0),t(147213,0,6,0),t(147623,0,6,0),
   t(147828,2,6,0),t(148239,4,6,0),
 // </brand-new-sky-v3-easy-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
-const brandNewSkyNormalNotes=((t,h,f,s)=>[
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
+const brandNewSkyNormalNotes=mhLazyNotes((t,h,f,s)=>[
 // <brand-new-sky-v3-normal-notes>
   t(2491,7,4,0),t(3928,6,6,0),t(4954,9,3,0),t(5981,4,6,0),
   t(6186,6,6,0),t(6391,4,6,0),t(8855,2,6,0),t(9060,4,6,0),
@@ -61974,8 +62029,8 @@ const brandNewSkyNormalNotes=((t,h,f,s)=>[
   t(145776,5,4,0),t(146186,0,3,0),t(146186,9,3,0),t(146597,4,6,0),
   t(147213,2,6,0),t(147623,6,6,0),t(147828,4,6,0),f(148239,6,6),
 // </brand-new-sky-v3-normal-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
-const brandNewSkyHardNotes=((t,h,f,s)=>[
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
+const brandNewSkyHardNotes=mhLazyNotes((t,h,f,s)=>[
 // <brand-new-sky-v3-hard-notes>
   t(2388,6,5,0),t(2491,8,4,0),t(3928,4,5,0),t(4133,7,4,0),
   h(4954,7,5,5673,0,[[4954,7,5],[5365,9,3],[5673,10,1]]),t(5981,6,5,0),t(6186,7,5,0),h(6391,6,5,6904),
@@ -62070,8 +62125,8 @@ const brandNewSkyHardNotes=((t,h,f,s)=>[
   t(147213,7,5,0),t(147623,6,5,0),t(147828,4,5,0),t(148034,2,5,0),
   t(148239,0,5,0),f(148547,4,5),
 // </brand-new-sky-v3-hard-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
-const brandNewSkyExpertNotes=((t,h,f,s)=>[
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
+const brandNewSkyExpertNotes=mhLazyNotes((t,h,f,s)=>[
 // <brand-new-sky-v3-expert-notes>
   t(2388,0,5,0),t(2491,3,4,0),t(3928,4,5,0),t(4133,7,4,0),
   t(4646,5,4,0),h(4954,6,5,5673,0,[[4954,6,5],[5365,7,3],[5673,8,1]]),t(5981,4,5,0),t(6186,6,5,0),
@@ -62189,8 +62244,8 @@ const brandNewSkyExpertNotes=((t,h,f,s)=>[
   f(147213,0,5),t(147623,0,5,0),t(147828,0,5,0),t(148034,0,5,0),
   t(148239,0,5,0),f(148547,0,5),
 // </brand-new-sky-v3-expert-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
-const brandNewSkyMasterNotes=((t,h,f,s)=>[
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
+const brandNewSkyMasterNotes=mhLazyNotes((t,h,f,s)=>[
 // <brand-new-sky-v3-master-notes>
   t(2388,3,4,0),t(2491,1,3,0),t(2594,3,4,0),t(2799,1,3,0),
   t(3209,4,2,0),t(3415,7,3,0),h(3517,6,2,4030),t(4133,1,3,0),
@@ -62346,7 +62401,7 @@ const brandNewSkyMasterNotes=((t,h,f,s)=>[
   t(146289,0,3,0),t(146391,5,4,0),s(146597,147418,[[146597,1.5,2,3],[146905,0.5,2],[147213,3.5,2,2],[147418,4.5,2]]),t(147007,6,3,0),
   h(147623,7,4,148034),h(148239,8,4,148650,1),
 // </brand-new-sky-v3-master-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
 const brandNewSkyCharts=Object.freeze({
   EASY:mhChart(1,brandNewSkyEasyNotes,BRAND_NEW_SKY_DURATION_MS,6),
   NORMAL:mhChart(1,brandNewSkyNormalNotes,BRAND_NEW_SKY_DURATION_MS,6),
@@ -62354,7 +62409,7 @@ const brandNewSkyCharts=Object.freeze({
   EXPERT:mhChart(1,brandNewSkyExpertNotes,BRAND_NEW_SKY_DURATION_MS,6),
   MASTER:mhChart(1,brandNewSkyMasterNotes,BRAND_NEW_SKY_DURATION_MS,6)
 });
-const brandNewSkyHellNotes=((t,h,f,s,T,F,S)=>[
+const brandNewSkyHellNotes=mhLazyNotes((t,h,f,s,T,F,S)=>[
 // <brand-new-sky-v3-hell-notes>
   t(2388,1,4,0),t(2491,3,3,0),t(2594,1,4,0),t(2799,8,3,0),
   t(2799,3,3,0),t(3209,10,2,0),t(3209,6,2,0),t(3415,3,3,0),
@@ -62500,10 +62555,10 @@ const brandNewSkyHellNotes=((t,h,f,s,T,F,S)=>[
   t(146186,3,4,0),t(146289,7,3,0),t(146391,8,4,0),S(146597,147418,[[146597,3,3,0,0],[146699,2,2,0,0],[146802,1.5,2,0,0],[146905,1,2,0.25,0],[147007,2,2,0.5,0],[147110,3,2,0.75,0],[147213,3,2,1,0],[147418,3,3,1,0]],0,'L'),
   t(147007,9,3,0),h(147623,5,4,148034),h(148239,8,4,148650),
 // </brand-new-sky-v3-hell-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
 const brandNewSkyHellChart=mhChart(44,brandNewSkyHellNotes,BRAND_NEW_SKY_DURATION_MS,6);
 const WALKURE_DURATION_MS=691931;
-const walkureEasyNotes=((t,h,f,s)=>[
+const walkureEasyNotes=mhLazyNotes((t,h,f,s)=>[
 // <walkure-v3-easy-notes>
   h(2709,5,4,3264),t(4236,7,4,0),t(4514,7,4,0),h(5486,5,4,5903),
   h(6736,3,4,7847),t(8263,1,4,0),t(8402,3,4,0),t(11596,1,4,0),
@@ -62931,8 +62986,8 @@ const walkureEasyNotes=((t,h,f,s)=>[
   t(681781,0,4,0),t(682753,5,4,0),t(683308,5,4,0),t(683725,3,4,0),
   t(683864,3,4,0),h(684697,0,12,686086),
 // </walkure-v3-easy-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
-const walkureNormalNotes=((t,h,f,s)=>[
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
+const walkureNormalNotes=mhLazyNotes((t,h,f,s)=>[
 // <walkure-v3-normal-notes>
   h(2709,5,3,3264),t(4236,7,4,0),t(4514,9,3,0),t(5208,5,3,0),
   h(5486,8,4,5903),h(6736,7,3,7847),t(8263,5,3,0),t(8402,7,3,0),
@@ -63413,8 +63468,8 @@ const walkureNormalNotes=((t,h,f,s)=>[
   t(681503,8,4,0),t(681781,8,4,0),t(682753,8,4,0),t(683308,8,4,0),
   t(683725,8,4,0),t(683864,7,4,0),t(684003,5,4,0),h(684697,0,12,686086),
 // </walkure-v3-normal-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
-const walkureHardNotes=((t,h,f,s)=>[
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
+const walkureHardNotes=mhLazyNotes((t,h,f,s)=>[
 // <walkure-v3-hard-notes>
   h(2709,7,3,3264),t(4236,5,4,0),h(4514,7,3,4792,1),t(5208,9,3,0),
   h(5486,7,4,5903),f(6041,5,3),t(6597,3,3,0),h(6736,7,3,7847),
@@ -64072,8 +64127,8 @@ const walkureHardNotes=((t,h,f,s)=>[
   t(683308,5,4,0),t(683517,5,4,0),t(683656,3,5,0),t(683725,5,4,0),
   t(683864,7,4,0),t(684003,7,4,0),h(684697,3,8,686086),
 // </walkure-v3-hard-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
-const walkureExpertNotes=((t,h,f,s)=>[
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
+const walkureExpertNotes=mhLazyNotes((t,h,f,s)=>[
 // <walkure-v3-expert-notes>
   h(2709,1,3,3819),t(4236,0,4,0),t(4514,1,3,0),t(5208,3,3,0),
   h(5486,1,4,5903),f(6041,0,3),t(6597,1,3,0),h(6736,5,3,7847),
@@ -64789,8 +64844,8 @@ const walkureExpertNotes=((t,h,f,s)=>[
   t(683517,3,4,0),t(683656,0,5,0),t(683725,5,4,0),t(683864,7,4,0),
   t(684003,8,4,0),h(684697,4,8,686086),
 // </walkure-v3-expert-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
-const walkureMasterNotes=((t,h,f,s)=>[
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
+const walkureMasterNotes=mhLazyNotes((t,h,f,s)=>[
 // <walkure-v3-master-notes>
   h(2709,4,2,3819),t(4236,1,3,0),t(4514,4,2,0),t(5208,6,2,0),
   t(5486,9,3,0),t(5625,8,2,0),t(5903,5,3,0),f(6041,4,2,1),
@@ -65658,7 +65713,7 @@ const walkureMasterNotes=((t,h,f,s)=>[
   t(683517,0,3,0),t(683517,5,3,0),t(683656,0,4,0),t(683725,6,3,0),
   t(683864,0,3,0),t(684003,1,3,0),t(684697,0,3,0),h(684697,4,6,686086),
 // </walkure-v3-master-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
 const walkureCharts=Object.freeze({
   EASY:mhChart(1,walkureEasyNotes,WALKURE_DURATION_MS,6),
   NORMAL:mhChart(1,walkureNormalNotes,WALKURE_DURATION_MS,6),
@@ -65666,7 +65721,7 @@ const walkureCharts=Object.freeze({
   EXPERT:mhChart(1,walkureExpertNotes,WALKURE_DURATION_MS,6),
   MASTER:mhChart(1,walkureMasterNotes,WALKURE_DURATION_MS,6)
 });
-const walkureHellNotes=((t,h,f,s,T,F,S)=>[
+const walkureHellNotes=mhLazyNotes((t,h,f,s,T,F,S)=>[
 // <walkure-v3-hell-notes>
   h(2709,4,2,3819),t(4236,1,3,0),t(4514,4,2,0),t(5208,6,2,0),
   h(5486,3,3,5903),f(6041,2,2),t(6597,0,2,0),h(6736,2,2,7847),
@@ -66384,10 +66439,10 @@ const walkureHellNotes=((t,h,f,s,T,F,S)=>[
   T(683656,5,4,1),T(683725,5,3,1),T(683864,3,3,1),T(684003,5,3,1),
   h(684697,4,6,686086),
 // </walkure-v3-hell-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
 const walkureHellChart=mhChart(61,walkureHellNotes,WALKURE_DURATION_MS,6);
 const WALKURE_SHORT_DURATION_MS=180428;
-const walkureShortEasyNotes=((t,h,f,s)=>[
+const walkureShortEasyNotes=mhLazyNotes((t,h,f,s)=>[
 // <walkure-short-v3-easy-notes>
   t(2939,1,4,0),t(3495,3,4,0),t(4745,1,4,0),t(5300,1,4,0),
   h(6133,1,3,6689,0,[[6133,1,3],[6411,0,4],[6689,0,6]]),t(6966,0,4,0),h(8077,2,3,8702,0,[[8077,2,3],[8425,0,6],[8702,2,3]]),t(9744,3,4,0),
@@ -66502,8 +66557,8 @@ const walkureShortEasyNotes=((t,h,f,s)=>[
   h(176804,6,6,177290,0,[[176804,6,6],[177082,7,4],[177290,8,3]]),t(177359,0,6,0),t(177498,2,6,0),t(178054,5,4,0),
   t(178332,7,4,0),t(178609,0,12,0),
 // </walkure-short-v3-easy-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
-const walkureShortNormalNotes=((t,h,f,s)=>[
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
+const walkureShortNormalNotes=mhLazyNotes((t,h,f,s)=>[
 // <walkure-short-v3-normal-notes>
   t(2939,5,4,0),t(3495,8,4,0),f(4745,7,4),t(5300,7,3,0),
   h(6133,6,2,6689,0,[[6133,6,2],[6411,5,4],[6689,4,6]]),t(6966,3,4,0),t(7800,5,4,0),h(8077,8,2,8702,1,[[8077,8,2],[8425,6,6],[8702,8,2]]),
@@ -66631,8 +66686,8 @@ const walkureShortNormalNotes=((t,h,f,s)=>[
   t(176110,9,3,0),t(176387,6,6,0),t(176526,6,6,0),h(176804,6,6,177290,0,[[176804,6,6],[177082,7,4],[177290,8,2]]),
   t(177359,0,6,0),t(177498,2,6,0),t(178054,3,4,0),t(178609,0,12,0),
 // </walkure-short-v3-normal-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
-const walkureShortHardNotes=((t,h,f,s)=>[
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
+const walkureShortHardNotes=mhLazyNotes((t,h,f,s)=>[
 // <walkure-short-v3-hard-notes>
   t(2939,1,4,0),t(3495,5,4,0),t(4189,7,3,0),t(4328,5,4,0),
   f(4745,3,4),t(5300,1,3,0),t(5439,0,3,0),h(6133,1,3,6689),
@@ -66799,8 +66854,8 @@ const walkureShortHardNotes=((t,h,f,s)=>[
   t(176526,2,5,0),h(176735,0,5,177290,0,[[176735,0,5],[177012,1,3],[177290,2,1]]),t(177359,2,5,0),t(177498,0,5,0),
   h(178054,1,5,178470,0,[[178054,1,5],[178262,2,3],[178470,3,1]]),t(178609,0,8,0),
 // </walkure-short-v3-hard-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
-const walkureShortExpertNotes=((t,h,f,s)=>[
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
+const walkureShortExpertNotes=mhLazyNotes((t,h,f,s)=>[
 // <walkure-short-v3-expert-notes>
   t(2939,3,4,0),t(3495,7,4,0),t(4189,3,3,0),t(4328,5,4,0),
   t(4606,7,3,0),f(4745,8,4),t(5300,7,3,0),t(5439,5,3,0),
@@ -66983,8 +67038,8 @@ const walkureShortExpertNotes=((t,h,f,s)=>[
   t(177359,2,5,0),t(177498,2,5,0),t(178054,1,4,0),t(178193,5,4,0),
   t(178262,0,5,0),f(178332,5,4),t(178609,0,5,0),t(178748,1,4,0),
 // </walkure-short-v3-expert-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
-const walkureShortMasterNotes=((t,h,f,s)=>[
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
+const walkureShortMasterNotes=mhLazyNotes((t,h,f,s)=>[
 // <walkure-short-v3-master-notes>
   t(2939,1,3,0),t(3495,5,3,0),t(4189,4,2,0),t(4328,5,3,0),
   t(4606,8,2,0),f(4745,9,3,2),t(5300,8,2,0),t(5439,6,2,0),
@@ -67207,7 +67262,7 @@ const walkureShortMasterNotes=((t,h,f,s)=>[
   t(178054,3,3,0),t(178193,6,3,0),t(178262,0,4,0),f(178332,6,3,1),
   t(178609,0,4,0),t(178748,3,3,0),
 // </walkure-short-v3-master-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
 const walkureShortCharts=Object.freeze({
   EASY:mhChart(1,walkureShortEasyNotes,WALKURE_SHORT_DURATION_MS,6),
   NORMAL:mhChart(1,walkureShortNormalNotes,WALKURE_SHORT_DURATION_MS,6),
@@ -67215,7 +67270,7 @@ const walkureShortCharts=Object.freeze({
   EXPERT:mhChart(1,walkureShortExpertNotes,WALKURE_SHORT_DURATION_MS,6),
   MASTER:mhChart(1,walkureShortMasterNotes,WALKURE_SHORT_DURATION_MS,6)
 });
-const walkureShortHellNotes=((t,h,f,s,T,F,S)=>[
+const walkureShortHellNotes=mhLazyNotes((t,h,f,s,T,F,S)=>[
 // <walkure-short-v3-hell-notes>
   t(2939,3,3,0),t(3495,7,3,0),t(4189,4,2,0),t(4328,5,3,0),
   t(4606,8,2,0),f(4745,9,3),t(5300,8,2,0),t(5439,6,2,0),
@@ -67397,10 +67452,10 @@ const walkureShortHellNotes=((t,h,f,s,T,F,S)=>[
   t(178193,3,3,0),t(178262,0,4,0),f(178332,3,3),t(178609,1,4,0),
   t(178748,5,3,0),
 // </walkure-short-v3-hell-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
 const walkureShortHellChart=mhChart(49,walkureShortHellNotes,WALKURE_SHORT_DURATION_MS,6);
 const BATTLE_5_DURATION_MS=251904;
-const battle5EasyNotes=((t,h,f,s)=>[
+const battle5EasyNotes=mhLazyNotes((t,h,f,s)=>[
 // <battle-5-v3-easy-notes>
   t(2365,1,4,0),t(3953,0,6,0),t(4483,0,6,0),t(5012,2,6,0),
   t(6071,4,6,0),t(6777,3,4,0),t(7483,1,4,0),t(8189,0,6,0),
@@ -67507,8 +67562,8 @@ const battle5EasyNotes=((t,h,f,s)=>[
   t(242188,5,4,0),t(242541,4,6,0),t(242894,4,6,0),t(243247,4,6,0),
   t(243953,0,6,0),t(244482,0,6,0),t(244658,0,6,0),h(245364,0,12,247835),
 // </battle-5-v3-easy-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
-const battle5NormalNotes=((t,h,f,s)=>[
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
+const battle5NormalNotes=mhLazyNotes((t,h,f,s)=>[
 // <battle-5-v3-normal-notes>
   t(2365,3,4,0),t(3953,0,6,0),t(4483,0,6,0),t(5012,0,6,0),
   t(5365,0,6,0),t(6071,0,6,0),t(6777,0,4,0),f(7483,1,4),
@@ -67631,8 +67686,8 @@ const battle5NormalNotes=((t,h,f,s)=>[
   t(242894,2,6,0),f(243247,4,6),t(243953,0,3,0),t(243953,9,3,0),
   t(244482,4,6,0),t(244658,4,6,0),h(245364,0,12,247835),
 // </battle-5-v3-normal-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
-const battle5HardNotes=((t,h,f,s)=>[
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
+const battle5HardNotes=mhLazyNotes((t,h,f,s)=>[
 // <battle-5-v3-hard-notes>
   t(2365,7,4,0),f(2983,4,5),t(3600,4,1,0),t(3953,0,5,0),
   t(4483,0,5,0),t(5012,0,5,0),f(5365,2,5),t(6071,0,5,0),
@@ -67797,8 +67852,8 @@ const battle5HardNotes=((t,h,f,s)=>[
   t(243953,9,3,0),t(244305,7,4,0),t(244394,4,5,0),t(244658,2,5,0),
   t(244747,0,4,0),h(245364,1,8,247835),
 // </battle-5-v3-hard-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
-const battle5ExpertNotes=((t,h,f,s)=>[
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
+const battle5ExpertNotes=mhLazyNotes((t,h,f,s)=>[
 // <battle-5-v3-expert-notes>
   t(2365,5,4,0),f(2983,2,5),t(3600,2,1,0),t(3953,0,5,0),
   t(4483,0,5,0),t(4659,2,5,0),t(5012,4,5,0),f(5365,7,5),
@@ -67999,8 +68054,8 @@ const battle5ExpertNotes=((t,h,f,s)=>[
   t(243953,7,3,0),t(244305,5,4,0),t(244394,2,5,0),t(244482,1,5,0),
   t(244658,2,5,0),t(244747,5,4,0),h(245364,1,8,247835),
 // </battle-5-v3-expert-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
-const battle5MasterNotes=((t,h,f,s)=>[
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
+const battle5MasterNotes=mhLazyNotes((t,h,f,s)=>[
 // <battle-5-v3-master-notes>
   t(2365,7,3,0),f(2983,5,4,1),t(3336,3,4,0),t(3600,2,1,0),
   s(3953,4924,[[3953,1.5,2],[4042,1.5,2],[4130,2.5,2],[4218,2.5,3],[4306,1.5,3],[4394,1,3,2],[4483,0.5,3],[4571,0.5,3],[4659,0.5,3],[4747,0.5,2],[4836,0.5,2],[4924,0.5,2]]),t(5012,3,4,0),f(5365,7,4,2),h(6071,5,1,7218,0,[[6071,5,1],[6424,4,3],[6865,4,3],[7218,5,1]]),
@@ -68231,7 +68286,7 @@ const battle5MasterNotes=((t,h,f,s)=>[
   t(243776,3,4,0),f(243953,0,4,1),t(244305,1,3,0),t(244394,2,4,0),
   t(244482,3,4,0),t(244658,5,4,0),t(244747,9,3,0),h(245364,4,6,247835),
 // </battle-5-v3-master-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
 const battle5Charts=Object.freeze({
   EASY:mhChart(1,battle5EasyNotes,BATTLE_5_DURATION_MS,6),
   NORMAL:mhChart(1,battle5NormalNotes,BATTLE_5_DURATION_MS,6),
@@ -68239,7 +68294,7 @@ const battle5Charts=Object.freeze({
   EXPERT:mhChart(1,battle5ExpertNotes,BATTLE_5_DURATION_MS,6),
   MASTER:mhChart(1,battle5MasterNotes,BATTLE_5_DURATION_MS,6)
 });
-const battle5HellNotes=((t,h,f,s,T,F,S)=>[
+const battle5HellNotes=mhLazyNotes((t,h,f,s,T,F,S)=>[
 // <battle-5-v3-hell-notes>
   t(2365,7,3,0),t(2983,8,4,0),t(3071,7,3,0),t(3336,8,4,0),
   t(3600,8,1,0),S(3953,4924,[[3953,3,2,0,0],[4042,3,2,0,0],[4130,4,2,0,0],[4218,4,3,0,0],[4306,3,3,0,0],[4394,3,3,0,0],[4483,2,3,0,0],[4659,2,3,0,0],[4747,2.5,2,0,0],[4836,2,2,0,0],[4924,2.5,2,0,0]],0,'L'),t(4483,7,4,0),f(5012,5,4),
@@ -68502,10 +68557,10 @@ const battle5HellNotes=((t,h,f,s,T,F,S)=>[
   t(244305,3,3,0),t(244394,5,4,0),t(244482,1,4,0),t(244658,0,4,0),
   t(244747,3,3,0),h(245364,0,6,247835),
 // </battle-5-v3-hell-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
 const battle5HellChart=mhChart(49,battle5HellNotes,BATTLE_5_DURATION_MS,6);
 const BATTLE_5_SHORT_DURATION_MS=147360;
-const battle5ShortEasyNotes=((t,h,f,s)=>[
+const battle5ShortEasyNotes=mhLazyNotes((t,h,f,s)=>[
 // <battle-5-short-v3-easy-notes>
   t(2894,4,6,0),h(3953,2,6,4924),t(5012,0,6,0),t(6071,4,6,0),
   t(6777,3,4,0),t(7482,1,4,0),t(8188,0,6,0),t(9777,0,12,0),
@@ -68570,8 +68625,8 @@ const battle5ShortEasyNotes=((t,h,f,s)=>[
   t(140189,1,4,0),t(140895,1,4,0),t(142660,3,4,0),h(143719,4,6,145130,0,[[143719,4,6],[144071,4,6],[144424,5,4],[144777,5,4],[145130,6,3]]),
   t(145836,7,4,0),t(146013,8,4,0),
 // </battle-5-short-v3-easy-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
-const battle5ShortNormalNotes=((t,h,f,s)=>[
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
+const battle5ShortNormalNotes=mhLazyNotes((t,h,f,s)=>[
 // <battle-5-short-v3-normal-notes>
   t(2894,4,6,0),h(3953,2,6,4924),t(5012,6,6,0),t(5365,2,6,0),
   t(6071,4,6,0),t(6777,1,4,0),f(7482,3,4),h(8188,0,6,8718),
@@ -68646,8 +68701,8 @@ const battle5ShortNormalNotes=((t,h,f,s)=>[
   t(139660,0,6,0),t(140013,2,6,0),t(140189,1,4,0),t(140895,0,4,0),
   t(142660,3,4,0),h(143719,4,6,145130,1,[[143719,4,6],[144071,5,4],[144424,5,4],[144777,6,3],[145130,6,2]]),t(145836,5,4,0),t(146013,8,4,0),
 // </battle-5-short-v3-normal-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
-const battle5ShortHardNotes=((t,h,f,s)=>[
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
+const battle5ShortHardNotes=mhLazyNotes((t,h,f,s)=>[
 // <battle-5-short-v3-hard-notes>
   t(2365,1,4,0),t(2894,2,5,0),t(3600,6,1,0),t(3953,6,5,0),
   t(4482,4,5,0),t(4659,2,5,0),t(5012,4,5,0),t(5365,7,5,0),
@@ -68746,8 +68801,8 @@ const battle5ShortHardNotes=((t,h,f,s)=>[
   f(141777,7,5),t(142660,3,4,0),t(143366,5,4,0),h(143719,7,5,145130,1,[[143719,7,5],[144071,7,4],[144424,8,3],[144777,8,2],[145130,9,1]]),
   t(145836,5,4,0),t(146013,8,4,0),
 // </battle-5-short-v3-hard-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
-const battle5ShortExpertNotes=((t,h,f,s)=>[
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
+const battle5ShortExpertNotes=mhLazyNotes((t,h,f,s)=>[
 // <battle-5-short-v3-expert-notes>
   t(2365,3,4,0),t(2894,6,5,0),t(3600,6,1,0),t(3953,7,5,0),
   h(4130,5,4,4924),t(5012,4,5,0),f(5365,6,5),h(6071,9,1,7218,0,[[6071,9,1],[6424,8,4],[6865,8,4],[7218,9,1]]),
@@ -68869,8 +68924,8 @@ const battle5ShortExpertNotes=((t,h,f,s)=>[
   t(144248,6,4,0),t(144424,5,4,0),t(144777,6,4,0),t(145836,0,4,0),
   t(146013,5,4,0),f(146101,0,4),
 // </battle-5-short-v3-expert-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
-const battle5ShortMasterNotes=((t,h,f,s)=>[
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
+const battle5ShortMasterNotes=mhLazyNotes((t,h,f,s)=>[
 // <battle-5-short-v3-master-notes>
   t(2365,3,3,0),f(2894,7,4,2),t(3335,3,4,0),t(3600,8,1,0),
   t(3953,3,4,0),h(4130,7,3,4924),t(5012,3,4,0),f(5365,1,4,1),
@@ -69010,7 +69065,7 @@ const battle5ShortMasterNotes=((t,h,f,s)=>[
   t(144601,6,3,0),t(144777,7,3,0),t(145836,0,3,0),t(146013,6,3,0),
   f(146101,0,3,1),
 // </battle-5-short-v3-master-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
 const battle5ShortCharts=Object.freeze({
   EASY:mhChart(1,battle5ShortEasyNotes,BATTLE_5_SHORT_DURATION_MS,6),
   NORMAL:mhChart(1,battle5ShortNormalNotes,BATTLE_5_SHORT_DURATION_MS,6),
@@ -69018,7 +69073,7 @@ const battle5ShortCharts=Object.freeze({
   EXPERT:mhChart(1,battle5ShortExpertNotes,BATTLE_5_SHORT_DURATION_MS,6),
   MASTER:mhChart(1,battle5ShortMasterNotes,BATTLE_5_SHORT_DURATION_MS,6)
 });
-const battle5ShortHellNotes=((t,h,f,s,T,F,S)=>[
+const battle5ShortHellNotes=mhLazyNotes((t,h,f,s,T,F,S)=>[
 // <battle-5-short-v3-hell-notes>
   t(2365,1,3,0),t(2453,2,6,0),t(2894,5,4,0),f(2982,7,4),
   t(3335,3,4,0),t(3600,8,1,0),t(3688,5,4,0),S(3953,4924,[[3953,4,2,0,0],[4041,4,2,0,0],[4130,5,2,0,0],[4218,5,3,0,0],[4306,4,3,0,0],[4394,3.5,3,0,0],[4482,3,3,0,0],[4924,3,2,0,0]],0,'L'),
@@ -69176,10 +69231,10 @@ const battle5ShortHellNotes=((t,h,f,s,T,F,S)=>[
   t(144601,3,3,0),f(144777,0,3),t(145307,0,3,0),t(145660,1,3,0),
   t(145836,3,3,0),t(146013,7,3,0),f(146101,9,3),
 // </battle-5-short-v3-hell-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
 const battle5ShortHellChart=mhChart(48,battle5ShortHellNotes,BATTLE_5_SHORT_DURATION_MS,6);
 const KIMIMACHI_LOOP_DURATION_MS=161952;
-const kimimachiLoopEasyNotes=((t,h,f,s)=>[
+const kimimachiLoopEasyNotes=mhLazyNotes((t,h,f,s)=>[
 // <kimimachi-loop-v3-easy-notes>
   t(2925,6,6,0),t(3645,6,6,0),t(5085,4,6,0),t(5805,6,6,0),
   t(6525,0,3,0),t(6525,9,3,0),t(7606,2,6,0),t(8146,4,6,0),
@@ -69234,8 +69289,8 @@ const kimimachiLoopEasyNotes=((t,h,f,s)=>[
   t(157021,2,6,0),t(157741,0,12,0),t(157921,0,6,0),t(158461,0,6,0),
   t(159362,0,6,0),t(159542,0,6,0),t(160082,0,6,0),
 // </kimimachi-loop-v3-easy-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
-const kimimachiLoopNormalNotes=((t,h,f,s)=>[
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
+const kimimachiLoopNormalNotes=mhLazyNotes((t,h,f,s)=>[
 // <kimimachi-loop-v3-normal-notes>
   t(2925,0,6,0),t(3645,2,6,0),t(4365,4,6,0),t(5085,6,6,0),
   t(5805,4,6,0),t(6525,0,3,0),t(6525,9,3,0),t(7606,4,6,0),
@@ -69298,8 +69353,8 @@ const kimimachiLoopNormalNotes=((t,h,f,s)=>[
   t(158461,6,6,0),t(158641,4,6,0),t(159362,2,6,0),t(159542,4,6,0),
   t(160082,0,6,0),
 // </kimimachi-loop-v3-normal-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
-const kimimachiLoopHardNotes=((t,h,f,s)=>[
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
+const kimimachiLoopHardNotes=mhLazyNotes((t,h,f,s)=>[
 // <kimimachi-loop-v3-hard-notes>
   t(2925,0,5,0),t(3105,2,5,0),t(3645,4,5,0),t(3915,7,4,0),
   t(4365,4,5,0),t(5085,2,5,0),t(5535,4,5,0),t(5805,6,5,0),
@@ -69393,8 +69448,8 @@ const kimimachiLoopHardNotes=((t,h,f,s)=>[
   t(158461,6,5,0),h(158641,7,5,159452),f(159542,2,5),t(160082,2,5,0),
   t(160532,2,5,0),
 // </kimimachi-loop-v3-hard-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
-const kimimachiLoopExpertNotes=((t,h,f,s)=>[
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
+const kimimachiLoopExpertNotes=mhLazyNotes((t,h,f,s)=>[
 // <kimimachi-loop-v3-expert-notes>
   s(2205,3465,[[2205,4.5,3],[2475,2.5,3],[2745,0.5,3],[3015,0.5,3],[3285,0.5,3],[3465,0.5,3]]),t(2925,6,5,0),t(3105,5,5,0),t(3645,4,5,0),
   t(3915,3,4,0),t(4365,4,5,0),t(4545,7,4,0),t(4815,7,5,0),
@@ -69518,8 +69573,8 @@ const kimimachiLoopExpertNotes=((t,h,f,s)=>[
   t(156841,6,5,0),h(156931,10,1,157651),t(157291,2,5,0),t(157741,4,5,0),
   s(157921,159362,[[157921,4,2,3],[158011,3.5,3],[158101,3.5,3],[158191,3.5,3],[158281,3.5,3],[158371,3.5,4],[158461,5,4],[158551,5,4],[158641,5,4],[158731,4,4,2],[158821,3.5,4],[158911,3.5,4],[159002,3.5,3,3],[159092,4,3],[159182,4,3],[159272,4,3,3],[159362,3.5,2]]),h(159542,4,5,160352),t(160532,2,5,0),
 // </kimimachi-loop-v3-expert-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
-const kimimachiLoopMasterNotes=((t,h,f,s)=>[
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
+const kimimachiLoopMasterNotes=mhLazyNotes((t,h,f,s)=>[
 // <kimimachi-loop-v3-master-notes>
   s(2205,3465,[[2205,3,2],[2295,4,2],[2385,4,2],[2475,2.5,2,2],[2565,2,3],[2655,2,3],[2745,2,3],[2835,2,3],[2925,2,3],[3015,2,3],[3105,2,3],[3195,2,2],[3285,2,2],[3375,2,2],[3465,2,2]]),s(2655,3465,[[2655,4,2,3],[3465,5,2]]),t(3645,5,4,0),t(3915,5,3,0),
   t(4365,7,4,0),t(4545,2,2,0),t(4545,6,2,0),t(4815,5,2,0),
@@ -69658,7 +69713,7 @@ const kimimachiLoopMasterNotes=((t,h,f,s)=>[
   t(157741,6,6,0),s(157921,159362,[[157921,3,2],[158011,3,2],[158101,3,2],[158191,3,2],[158281,3,2],[158371,3,3],[158461,5,3],[158551,5,3],[158641,5,3],[158731,3,3],[158821,3,3,3],[158911,2.5,3],[159002,2.5,2,3],[159092,3,2],[159182,3,2],[159272,3,2,3],[159362,2.5,2]]),h(159542,3,4,160352),f(160532,2,3,1),
   f(160532,7,3,2),
 // </kimimachi-loop-v3-master-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
 const kimimachiLoopCharts=Object.freeze({
   EASY:mhChart(1,kimimachiLoopEasyNotes,KIMIMACHI_LOOP_DURATION_MS,6),
   NORMAL:mhChart(1,kimimachiLoopNormalNotes,KIMIMACHI_LOOP_DURATION_MS,6),
@@ -69666,7 +69721,7 @@ const kimimachiLoopCharts=Object.freeze({
   EXPERT:mhChart(1,kimimachiLoopExpertNotes,KIMIMACHI_LOOP_DURATION_MS,6),
   MASTER:mhChart(1,kimimachiLoopMasterNotes,KIMIMACHI_LOOP_DURATION_MS,6)
 });
-const kimimachiLoopHellNotes=((t,h,f,s,T,F,S)=>[
+const kimimachiLoopHellNotes=mhLazyNotes((t,h,f,s,T,F,S)=>[
 // <kimimachi-loop-v3-hell-notes>
   S(2205,3465,[[2205,5,2,0,0],[2475,2.5,2,0,0],[2745,0,2,0,0],[3465,0,2,0,0]],0,'L'),t(2655,5,4,0),t(2925,3,4,0),t(3105,3,4,0),
   t(3645,9,3,0),t(3645,3,4,0),t(3915,0,3,0),t(3915,5,3,0),
@@ -69795,10 +69850,10 @@ const kimimachiLoopHellNotes=((t,h,f,s,T,F,S)=>[
   h(156931,6,2,157651),f(157291,1,4),t(157741,0,6,0),S(157921,159362,[[157921,1.5,2,0,0],[158011,1,2,0,0],[158191,1,2,0,0],[158281,1,2,0.25,0],[158371,1,3,0.5,0],[158461,3.5,3,0.75,0],[158551,3.5,3,1,0],[158641,3.5,3,1,0],[158731,1.5,3,1,0],[158821,1,3,0.75,0],[158911,1,3,0.5,0],[159002,1,2,0.25,0],[159092,1.5,2,0,0],[159272,1.5,2,0,0],[159362,1,2,0,0]],0,'L'),
   h(159542,0,4,160352),f(160532,7,3,2),f(160532,2,3,1),
 // </kimimachi-loop-v3-hell-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
 const kimimachiLoopHellChart=mhChart(37,kimimachiLoopHellNotes,KIMIMACHI_LOOP_DURATION_MS,6);
 const KISS_MYSTERY_DURATION_MS=305816;
-const kissMysteryEasyNotes=((t,h,f,s)=>[
+const kissMysteryEasyNotes=mhLazyNotes((t,h,f,s)=>[
 // <kiss-mystery-v3-easy-notes>
   t(2644,0,12,0),t(4385,0,3,0),t(4385,9,3,0),t(5455,6,6,0),
   t(6524,4,6,0),h(7594,2,6,8129),t(8664,4,6,0),t(9200,7,4,0),
@@ -69883,8 +69938,8 @@ const kissMysteryEasyNotes=((t,h,f,s)=>[
   t(295808,6,6,0),h(296884,8,4,299035),t(299572,6,6,0),t(300110,6,6,0),
   t(301450,6,6,0),t(302254,6,6,0),t(303863,6,6,0),t(304399,0,12,0),
 // </kiss-mystery-v3-easy-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
-const kissMysteryNormalNotes=((t,h,f,s)=>[
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
+const kissMysteryNormalNotes=mhLazyNotes((t,h,f,s)=>[
 // <kiss-mystery-v3-normal-notes>
   t(2644,0,12,0),f(4385,2,6),t(5455,0,3,0),t(5455,9,3,0),
   t(5990,0,3,0),t(5990,9,3,0),t(6524,6,6,0),h(7594,6,6,8129,1),
@@ -69989,8 +70044,8 @@ const kissMysteryNormalNotes=((t,h,f,s)=>[
   h(296884,0,4,299035,1),t(299572,2,6,0),t(299841,4,6,0),f(300110,4,6),
   t(301450,6,6,0),t(302254,6,6,0),t(303863,6,6,0),
 // </kiss-mystery-v3-normal-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
-const kissMysteryHardNotes=((t,h,f,s)=>[
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
+const kissMysteryHardNotes=mhLazyNotes((t,h,f,s)=>[
 // <kiss-mystery-v3-hard-notes>
   t(2644,4,8,0),t(4385,2,4,0),t(4385,9,3,0),t(5455,0,3,0),
   t(5455,6,4,0),t(5722,4,5,0),t(5990,2,4,0),t(5990,9,3,0),
@@ -70131,8 +70186,8 @@ const kissMysteryHardNotes=((t,h,f,s)=>[
   f(301718,4,5),f(302254,2,5),t(303327,0,5,0),t(303863,0,5,0),
   t(304399,0,8,0),
 // </kiss-mystery-v3-hard-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
-const kissMysteryExpertNotes=((t,h,f,s)=>[
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
+const kissMysteryExpertNotes=mhLazyNotes((t,h,f,s)=>[
 // <kiss-mystery-v3-expert-notes>
   t(2644,0,8,0),f(4385,2,3),f(4385,7,3),t(4786,0,5,0),
   t(5053,2,5,0),t(5455,4,5,0),t(5722,2,5,0),t(5990,4,5,0),
@@ -70353,8 +70408,8 @@ const kissMysteryExpertNotes=((t,h,f,s)=>[
   t(302254,4,5,0),t(302657,4,5,0),t(303327,7,5,0),t(303595,6,5,0),
   t(303863,4,5,0),t(304131,2,5,0),t(304399,0,8,0),
 // </kiss-mystery-v3-expert-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
-const kissMysteryMasterNotes=((t,h,f,s)=>[
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
+const kissMysteryMasterNotes=mhLazyNotes((t,h,f,s)=>[
 // <kiss-mystery-v3-master-notes>
   s(2644,3581,[[2644,4,3],[2778,4,3],[2912,4,2],[3179,4,2],[3581,4,2]],1),t(4385,3,4,0),t(4385,9,3,0),t(4786,5,4,0),
   t(5053,7,4,0),t(5455,3,3,0),t(5455,8,4,0),t(5722,5,4,0),
@@ -70618,7 +70673,7 @@ const kissMysteryMasterNotes=((t,h,f,s)=>[
   h(301182,5,4,301852),t(302254,6,6,0),t(302657,5,4,0),t(303327,1,4,0),
   t(303595,1,4,0),t(303863,1,4,0),t(304131,0,4,0),t(304399,2,6,0),
 // </kiss-mystery-v3-master-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
 const kissMysteryCharts=Object.freeze({
   EASY:mhChart(1,kissMysteryEasyNotes,KISS_MYSTERY_DURATION_MS,6),
   NORMAL:mhChart(1,kissMysteryNormalNotes,KISS_MYSTERY_DURATION_MS,6),
@@ -70626,7 +70681,7 @@ const kissMysteryCharts=Object.freeze({
   EXPERT:mhChart(1,kissMysteryExpertNotes,KISS_MYSTERY_DURATION_MS,6),
   MASTER:mhChart(1,kissMysteryMasterNotes,KISS_MYSTERY_DURATION_MS,6)
 });
-const kissMysteryHellNotes=((t,h,f,s,T,F,S)=>[
+const kissMysteryHellNotes=mhLazyNotes((t,h,f,s,T,F,S)=>[
 // <kiss-mystery-v3-hell-notes>
   t(2644,4,6,0),h(2912,8,4,3581),t(4385,4,2,0),t(4385,0,2,0),
   t(4518,6,2,0),t(4518,2,2,0),t(4652,8,2,0),t(4652,4,2,0),
@@ -70964,10 +71019,10 @@ const kissMysteryHellNotes=((t,h,f,s,T,F,S)=>[
   t(303863,5,2,0),t(304131,5,2,0),t(304131,1,2,0),t(304265,8,4,0),
   t(304399,7,4,0),t(304533,5,3,0),
 // </kiss-mystery-v3-hell-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
 const kissMysteryHellChart=mhChart(43,kissMysteryHellNotes,KISS_MYSTERY_DURATION_MS,6);
 const KISS_MYSTERY_SHORT_DURATION_MS=163474;
-const kissMysteryShortEasyNotes=((t,h,f,s)=>[
+const kissMysteryShortEasyNotes=mhLazyNotes((t,h,f,s)=>[
 // <kiss-mystery-short-v3-easy-notes>
   t(2647,0,12,0),t(5995,4,6,0),t(6262,6,6,0),t(7602,6,6,0),
   t(8673,6,6,0),h(9209,8,4,10146),t(10816,6,6,0),t(11887,4,6,0),
@@ -71014,8 +71069,8 @@ const kissMysteryShortEasyNotes=((t,h,f,s)=>[
   t(158124,0,6,0),t(158660,0,6,0),t(159731,0,6,0),t(160267,0,6,0),
   t(160802,0,6,0),t(161874,0,6,0),
 // </kiss-mystery-short-v3-easy-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
-const kissMysteryShortNormalNotes=((t,h,f,s)=>[
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
+const kissMysteryShortNormalNotes=mhLazyNotes((t,h,f,s)=>[
 // <kiss-mystery-short-v3-normal-notes>
   t(2647,0,12,0),t(5727,4,6,0),t(5995,6,6,0),t(6262,4,6,0),
   f(7602,2,6),t(8673,2,6,0),h(9209,3,4,10146,1),t(10816,0,6,0),
@@ -71071,8 +71126,8 @@ const kissMysteryShortNormalNotes=((t,h,f,s)=>[
   t(157856,2,6,0),t(158124,0,6,0),t(158660,2,6,0),f(159731,4,6),
   t(160267,4,6,0),t(160802,2,6,0),t(161874,4,6,0),t(162141,0,12,0),
 // </kiss-mystery-short-v3-normal-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
-const kissMysteryShortHardNotes=((t,h,f,s)=>[
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
+const kissMysteryShortHardNotes=mhLazyNotes((t,h,f,s)=>[
 // <kiss-mystery-short-v3-hard-notes>
   h(2647,2,5,3584,1,[[2647,2,5],[3182,3,3],[3584,4,1]]),t(5057,4,5,0),t(5727,6,5,0),t(5995,2,4,0),
   t(5995,9,3,0),t(6262,2,5,0),t(6530,4,5,0),f(7602,6,5),
@@ -71148,8 +71203,8 @@ const kissMysteryShortHardNotes=((t,h,f,s)=>[
   t(159731,6,5,0),t(159999,4,5,0),t(160267,6,5,0),t(160802,7,5,0),
   t(161874,6,5,0),t(162141,3,8,0),
 // </kiss-mystery-short-v3-hard-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
-const kissMysteryShortExpertNotes=((t,h,f,s)=>[
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
+const kissMysteryShortExpertNotes=mhLazyNotes((t,h,f,s)=>[
 // <kiss-mystery-short-v3-expert-notes>
   t(2647,3,8,0),h(2915,7,5,3584,1),t(4789,6,5,0),t(5057,7,5,0),
   t(5191,6,5,0),t(5459,8,4,0),t(5727,4,5,0),t(5995,6,5,0),
@@ -71268,8 +71323,8 @@ const kissMysteryShortExpertNotes=((t,h,f,s)=>[
   h(159329,6,1,160267,0,[[159329,6,1],[159865,5,3],[160267,4,5]]),t(160534,0,5,0),t(160802,4,5,0),t(161204,1,8,0),
   t(161606,6,5,0),t(161874,4,5,0),t(162141,4,8,0),
 // </kiss-mystery-short-v3-expert-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
-const kissMysteryShortMasterNotes=((t,h,f,s)=>[
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
+const kissMysteryShortMasterNotes=mhLazyNotes((t,h,f,s)=>[
 // <kiss-mystery-short-v3-master-notes>
   h(2647,7,4,3584,1,[[2647,7,4],[3182,8,3],[3584,9,1]]),t(4789,5,4,0),t(5057,7,4,0),t(5191,5,4,0),
   t(5459,7,3,0),t(5727,5,4,0),t(5995,7,4,0),t(5995,2,3,0),
@@ -71411,7 +71466,7 @@ const kissMysteryShortMasterNotes=((t,h,f,s)=>[
   t(160534,0,3,0),t(160802,5,4,0),t(161204,4,6,0),t(161338,1,3,0),
   t(161606,0,4,0),t(161874,1,4,0),t(162141,2,6,0),
 // </kiss-mystery-short-v3-master-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
 const kissMysteryShortCharts=Object.freeze({
   EASY:mhChart(1,kissMysteryShortEasyNotes,KISS_MYSTERY_SHORT_DURATION_MS,6),
   NORMAL:mhChart(1,kissMysteryShortNormalNotes,KISS_MYSTERY_SHORT_DURATION_MS,6),
@@ -71419,7 +71474,7 @@ const kissMysteryShortCharts=Object.freeze({
   EXPERT:mhChart(1,kissMysteryShortExpertNotes,KISS_MYSTERY_SHORT_DURATION_MS,6),
   MASTER:mhChart(1,kissMysteryShortMasterNotes,KISS_MYSTERY_SHORT_DURATION_MS,6)
 });
-const kissMysteryShortHellNotes=((t,h,f,s,T,F,S)=>[
+const kissMysteryShortHellNotes=mhLazyNotes((t,h,f,s,T,F,S)=>[
 // <kiss-mystery-short-v3-hell-notes>
   t(2647,2,6,0),h(2915,7,4,3584),t(4522,5,2,0),T(4522,1,2,1),
   t(4789,9,2,0),t(4789,5,2,0),t(5057,5,2,0),T(5057,1,2,1),
@@ -71600,10 +71655,10 @@ const kissMysteryShortHellNotes=((t,h,f,s,T,F,S)=>[
   t(161472,0,4,0),t(161606,1,4,0),t(161740,0,3,0),t(161874,0,4,0),
   t(162141,0,6,0),
 // </kiss-mystery-short-v3-hell-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
 const kissMysteryShortHellChart=mhChart(43,kissMysteryShortHellNotes,KISS_MYSTERY_SHORT_DURATION_MS,6);
 const DEAR_SANTA_DURATION_MS=218906;
-const dearSantaEasyNotes=((t,h,f,s)=>[
+const dearSantaEasyNotes=mhLazyNotes((t,h,f,s)=>[
 // <dear-santa-v3-easy-notes>
   t(2199,1,4,0),h(4599,0,4,5799),t(6999,1,4,0),t(8799,3,4,0),
   t(11799,0,12,0),h(12399,8,3,13223,0,[[12399,8,3],[12699,7,4],[12924,7,4],[13223,6,6]]),t(14198,5,4,0),t(15698,2,6,0),
@@ -71725,8 +71780,8 @@ const dearSantaEasyNotes=((t,h,f,s)=>[
   t(214589,2,6,0),t(214889,1,4,0),t(215189,2,6,0),t(215638,5,4,0),
   t(215788,7,4,0),
 // </dear-santa-v3-easy-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
-const dearSantaNormalNotes=((t,h,f,s)=>[
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
+const dearSantaNormalNotes=mhLazyNotes((t,h,f,s)=>[
 // <dear-santa-v3-normal-notes>
   t(2199,7,3,0),h(4599,9,3,5799,1),t(6999,7,3,0),t(8799,5,3,0),
   t(10899,3,3,0),t(11799,0,12,0),h(12399,8,2,13223,0,[[12399,8,2],[12699,8,3],[12924,7,4],[13223,6,6]]),t(14198,8,4,0),
@@ -71864,8 +71919,8 @@ const dearSantaNormalNotes=((t,h,f,s)=>[
   t(214739,5,4,0),t(214889,7,3,0),t(215189,6,6,0),t(215638,5,4,0),
   t(215788,1,4,0),
 // </dear-santa-v3-normal-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
-const dearSantaHardNotes=((t,h,f,s)=>[
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
+const dearSantaHardNotes=mhLazyNotes((t,h,f,s)=>[
 // <dear-santa-v3-hard-notes>
   t(2199,1,3,0),f(3099,0,3),h(4599,0,3,5799,1),t(6999,1,3,0),
   t(7899,3,3,0),h(8799,5,3,9249),t(10899,3,3,0),t(11799,3,8,0),
@@ -72051,8 +72106,8 @@ const dearSantaHardNotes=((t,h,f,s)=>[
   t(215564,0,4,0),t(215638,3,4,0),t(215788,0,4,0),t(216163,3,4,0),
   f(216688,0,4),
 // </dear-santa-v3-hard-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
-const dearSantaExpertNotes=((t,h,f,s)=>[
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
+const dearSantaExpertNotes=mhLazyNotes((t,h,f,s)=>[
 // <dear-santa-v3-expert-notes>
   t(2199,5,3,0),h(4599,7,3,5799,1),s(4599,8349,[[4599,2,2,3],[8349,1,2]]),f(6399,9,3),
   t(6999,9,3,0),h(8799,5,3,9249),t(9399,9,3,0),t(10899,7,3,0),
@@ -72283,8 +72338,8 @@ const dearSantaExpertNotes=((t,h,f,s)=>[
   t(215638,5,4,0),t(215713,0,5,0),t(215788,5,4,0),t(216163,5,4,0),
   t(216688,8,4,0),
 // </dear-santa-v3-expert-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
-const dearSantaMasterNotes=((t,h,f,s)=>[
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
+const dearSantaMasterNotes=mhLazyNotes((t,h,f,s)=>[
 // <dear-santa-v3-master-notes>
   t(2199,2,2,0),f(3099,0,2),t(5499,0,2,0),t(6399,2,2,0),
   t(6999,6,2,0),h(8799,8,2,9249),t(9399,10,2,0),t(9474,3,2,0),
@@ -72536,7 +72591,7 @@ const dearSantaMasterNotes=((t,h,f,s)=>[
   t(215264,1,3,0),t(215564,6,3,0),t(215638,0,3,0),t(215713,5,4,0),
   t(215788,3,3,0),t(216163,1,3,0),f(216688,9,3,2),
 // </dear-santa-v3-master-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
 const dearSantaCharts=Object.freeze({
   EASY:mhChart(1,dearSantaEasyNotes,DEAR_SANTA_DURATION_MS,6),
   NORMAL:mhChart(1,dearSantaNormalNotes,DEAR_SANTA_DURATION_MS,6),
@@ -72544,7 +72599,7 @@ const dearSantaCharts=Object.freeze({
   EXPERT:mhChart(1,dearSantaExpertNotes,DEAR_SANTA_DURATION_MS,6),
   MASTER:mhChart(1,dearSantaMasterNotes,DEAR_SANTA_DURATION_MS,6)
 });
-const dearSantaHellNotes=((t,h,f,s,T,F,S)=>[
+const dearSantaHellNotes=mhLazyNotes((t,h,f,s,T,F,S)=>[
 // <dear-santa-v3-hell-notes>
   t(2199,6,2,0),h(4599,8,2,5799),S(4599,8349,[[4599,2,2,0,0],[8349,3,2,0,0]],0,'L'),t(6999,8,2,0),
   t(7899,9,2,0),h(8799,4,2,9249),t(9399,8,2,0),t(10899,10,2,0),
@@ -72789,10 +72844,10 @@ const dearSantaHellNotes=((t,h,f,s,T,F,S)=>[
   t(215189,1,4,0),t(215264,3,3,0),t(215564,1,3,0),t(215638,3,3,0),
   t(215713,1,4,0),t(215788,0,3,0),t(216163,1,3,0),
 // </dear-santa-v3-hell-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
 const dearSantaHellChart=mhChart(62,dearSantaHellNotes,DEAR_SANTA_DURATION_MS,6);
 const DEAR_SANTA_SHORT_DURATION_MS=88973;
-const dearSantaShortEasyNotes=((t,h,f,s)=>[
+const dearSantaShortEasyNotes=mhLazyNotes((t,h,f,s)=>[
 // <dear-santa-short-v3-easy-notes>
   t(2199,7,4,0),t(3099,8,4,0),t(5499,7,4,0),t(6999,5,4,0),
   t(7899,3,4,0),t(8799,5,4,0),t(11799,0,12,0),t(12399,6,6,0),
@@ -72842,8 +72897,8 @@ const dearSantaShortEasyNotes=((t,h,f,s)=>[
   t(84095,6,6,0),t(84695,4,6,0),t(85295,2,6,0),t(86195,0,6,0),
   t(86795,1,4,0),t(87245,2,6,0),
 // </dear-santa-short-v3-easy-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
-const dearSantaShortNormalNotes=((t,h,f,s)=>[
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
+const dearSantaShortNormalNotes=mhLazyNotes((t,h,f,s)=>[
 // <dear-santa-short-v3-normal-notes>
   t(2199,7,3,0),h(4599,9,3,5799,1),t(6399,5,3,0),t(6999,9,3,0),
   t(8799,7,3,0),t(9399,9,3,0),t(11799,0,12,0),t(12099,4,6,0),
@@ -72900,8 +72955,8 @@ const dearSantaShortNormalNotes=((t,h,f,s)=>[
   t(83795,1,3,0),t(84095,4,6,0),t(85295,0,6,0),t(86195,0,6,0),
   t(87245,0,6,0),
 // </dear-santa-short-v3-normal-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
-const dearSantaShortHardNotes=((t,h,f,s)=>[
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
+const dearSantaShortHardNotes=mhLazyNotes((t,h,f,s)=>[
 // <dear-santa-short-v3-hard-notes>
   t(2199,1,3,0),f(3099,0,3),h(4599,0,3,5799,1),t(6399,1,3,0),
   t(6999,3,3,0),t(7299,5,3,0),h(8799,7,3,9474),t(10899,9,3,0),
@@ -72976,8 +73031,8 @@ const dearSantaShortHardNotes=((t,h,f,s)=>[
   t(84095,2,5,0),t(84245,1,4,0),f(84695,7,5),t(85295,7,5,0),
   t(86195,4,5,0),t(86795,7,3,0),t(87245,2,5,0),
 // </dear-santa-short-v3-hard-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
-const dearSantaShortExpertNotes=((t,h,f,s)=>[
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
+const dearSantaShortExpertNotes=mhLazyNotes((t,h,f,s)=>[
 // <dear-santa-short-v3-expert-notes>
   t(2199,7,3,0),f(3099,9,3),h(4599,7,3,5799,1),s(4599,8349,[[4599,2,2,3],[8349,0,2]]),
   t(6399,6,3,0),t(6999,7,3,0),f(7899,9,3),t(8799,7,3,0),
@@ -73065,8 +73120,8 @@ const dearSantaShortExpertNotes=((t,h,f,s)=>[
   t(84095,0,5,0),f(84695,0,5),t(85295,0,5,0),t(85895,0,3,0),
   t(86195,0,5,0),t(86795,3,3,0),t(87245,0,5,0),
 // </dear-santa-short-v3-expert-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
-const dearSantaShortMasterNotes=((t,h,f,s)=>[
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
+const dearSantaShortMasterNotes=mhLazyNotes((t,h,f,s)=>[
 // <dear-santa-short-v3-master-notes>
   t(2199,4,2,0),t(2499,6,2,0),f(3099,4,2,1),h(4599,2,2,5799,1),
   s(4599,8349,[[4599,3,2,3],[8349,5,2]]),t(6399,2,2,0),t(6549,4,2,0),t(6999,0,2,0),
@@ -73170,7 +73225,7 @@ const dearSantaShortMasterNotes=((t,h,f,s)=>[
   t(84245,5,3,0),f(84695,5,4,1),t(85295,7,4,0),t(85895,4,2,0),
   t(86195,5,4,0),t(86795,10,2,0),t(87245,5,4,0),
 // </dear-santa-short-v3-master-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
 const dearSantaShortCharts=Object.freeze({
   EASY:mhChart(1,dearSantaShortEasyNotes,DEAR_SANTA_SHORT_DURATION_MS,6),
   NORMAL:mhChart(1,dearSantaShortNormalNotes,DEAR_SANTA_SHORT_DURATION_MS,6),
@@ -73178,7 +73233,7 @@ const dearSantaShortCharts=Object.freeze({
   EXPERT:mhChart(1,dearSantaShortExpertNotes,DEAR_SANTA_SHORT_DURATION_MS,6),
   MASTER:mhChart(1,dearSantaShortMasterNotes,DEAR_SANTA_SHORT_DURATION_MS,6)
 });
-const dearSantaShortHellNotes=((t,h,f,s,T,F,S)=>[
+const dearSantaShortHellNotes=mhLazyNotes((t,h,f,s,T,F,S)=>[
 // <dear-santa-short-v3-hell-notes>
   t(2199,8,2,0),f(3099,10,2),h(4599,8,2,5799),S(4599,8349,[[4599,3,2,0,0],[8349,1,2,0,0]],0,'L'),
   t(6399,7,2,0),t(6999,6,2,0),t(7299,8,2,0),f(7899,6,2),
@@ -73267,10 +73322,10 @@ const dearSantaShortHellNotes=((t,h,f,s,T,F,S)=>[
   f(84695,8,4),T(85295,8,4,1),t(85895,8,2,0),h(86195,7,4,86795),
   t(87245,8,4,0),
 // </dear-santa-short-v3-hell-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
 const dearSantaShortHellChart=mhChart(57,dearSantaShortHellNotes,DEAR_SANTA_SHORT_DURATION_MS,6);
 const WINTER_FALL_DURATION_MS=291866;
-const winterFallEasyNotes=((t,h,f,s)=>[
+const winterFallEasyNotes=mhLazyNotes((t,h,f,s)=>[
 // <winter-fall-v3-easy-notes>
   t(2733,6,6,0),t(3636,5,4,0),t(3816,7,4,0),h(6887,8,4,8332),
   t(8874,8,4,0),h(9958,6,6,11312),h(12125,5,4,13028),h(14293,2,6,15286),
@@ -73385,8 +73440,8 @@ const winterFallEasyNotes=((t,h,f,s)=>[
   h(276560,6,6,278005),t(280173,8,4,0),t(281979,7,4,0),t(282340,8,4,0),
   t(284869,8,4,0),h(285591,8,4,287036),t(287578,8,4,0),t(289746,8,4,0),
 // </winter-fall-v3-easy-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
-const winterFallNormalNotes=((t,h,f,s)=>[
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
+const winterFallNormalNotes=mhLazyNotes((t,h,f,s)=>[
 // <winter-fall-v3-normal-notes>
   t(2733,0,6,0),t(3636,0,3,0),t(3816,1,3,0),t(6345,4,2,0),
   h(6887,3,3,8332,1),f(8874,5,3),h(9958,2,6,11312),h(12125,1,3,13028),
@@ -73522,8 +73577,8 @@ const winterFallNormalNotes=((t,h,f,s)=>[
   t(282340,5,4,0),t(282882,8,4,0),t(284869,7,3,0),h(285591,8,4,287036),
   t(289204,5,4,0),t(289746,8,4,0),
 // </winter-fall-v3-normal-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
-const winterFallHardNotes=((t,h,f,s)=>[
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
+const winterFallHardNotes=mhLazyNotes((t,h,f,s)=>[
 // <winter-fall-v3-hard-notes>
   t(2733,0,5,0),t(3545,0,5,0),t(4087,2,5,0),f(5532,5,3),
   t(5893,6,1,0),t(6435,5,3,0),h(6887,5,3,8332),t(8513,8,1,0),
@@ -73710,8 +73765,8 @@ const winterFallHardNotes=((t,h,f,s)=>[
   t(282882,1,4,0),t(283243,0,4,0),t(284869,0,3,0),s(285591,287036,[[285591,1,4,3],[285772,0,4],[286043,0,3],[286494,0,3],[287036,0,2]]),
   t(287578,0,4,0),t(289204,0,4,0),t(289746,1,4,0),t(290107,0,4,0),
 // </winter-fall-v3-hard-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
-const winterFallExpertNotes=((t,h,f,s)=>[
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
+const winterFallExpertNotes=mhLazyNotes((t,h,f,s)=>[
 // <winter-fall-v3-expert-notes>
   t(2733,3,5,0),h(3094,2,1,4268),t(3545,4,1,0),t(3816,4,3,0),
   h(4448,3,3,5713),h(4448,9,2,5713),t(5893,6,1,0),t(6435,5,3,0),
@@ -74003,8 +74058,8 @@ const winterFallExpertNotes=((t,h,f,s)=>[
   t(287217,0,4,0),t(287488,3,4,0),t(287578,0,4,0),t(288391,0,4,0),
   t(289204,0,4,0),t(289746,1,4,0),t(290107,0,4,0),
 // </winter-fall-v3-expert-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
-const winterFallMasterNotes=((t,h,f,s)=>[
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
+const winterFallMasterNotes=mhLazyNotes((t,h,f,s)=>[
 // <winter-fall-v3-master-notes>
   t(2642,2,2,0),t(2733,8,4,0),t(3003,3,1,0),h(3094,10,1,4268),
   h(4448,2,2,5713),t(4810,5,2,0),t(5893,4,1,0),t(6345,8,1,0),
@@ -74322,7 +74377,7 @@ const winterFallMasterNotes=((t,h,f,s)=>[
   t(289655,1,3,0),t(289746,3,3,0),t(289836,2,3,0),t(290107,3,3,0),
   t(290197,10,2,0),
 // </winter-fall-v3-master-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
 const winterFallCharts=Object.freeze({
   EASY:mhChart(1,winterFallEasyNotes,WINTER_FALL_DURATION_MS,6),
   NORMAL:mhChart(1,winterFallNormalNotes,WINTER_FALL_DURATION_MS,6),
@@ -74330,7 +74385,7 @@ const winterFallCharts=Object.freeze({
   EXPERT:mhChart(1,winterFallExpertNotes,WINTER_FALL_DURATION_MS,6),
   MASTER:mhChart(1,winterFallMasterNotes,WINTER_FALL_DURATION_MS,6)
 });
-const winterFallHellNotes=((t,h,f,s,T,F,S)=>[
+const winterFallHellNotes=mhLazyNotes((t,h,f,s,T,F,S)=>[
 // <winter-fall-v3-hell-notes>
   t(2642,2,2,0),t(2733,3,4,0),t(3003,2,1,0),h(3094,4,2,4268),
   t(4358,0,1,0),h(4448,2,2,5713),t(4810,5,2,0),t(5893,4,1,0),
@@ -74630,10 +74685,10 @@ const winterFallHellNotes=((t,h,f,s,T,F,S)=>[
   t(287307,1,3,0),t(287488,5,3,0),t(287578,1,3,0),t(288391,1,3,0),
   h(288572,5,3,289023),t(289204,9,3,0),t(289655,5,3,0),h(289746,1,3,290197),
 // </winter-fall-v3-hell-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
 const winterFallHellChart=mhChart(45,winterFallHellNotes,WINTER_FALL_DURATION_MS,6);
 const WINTER_FALL_SHORT_DURATION_MS=106449;
-const winterFallShortEasyNotes=((t,h,f,s)=>[
+const winterFallShortEasyNotes=mhLazyNotes((t,h,f,s)=>[
 // <winter-fall-short-v3-easy-notes>
   t(2733,4,6,0),t(3816,7,4,0),t(5081,6,6,0),t(6706,7,3,0),
   t(6887,8,4,0),t(8513,0,12,0),h(9958,4,6,11312),t(12125,3,3,0),
@@ -74672,8 +74727,8 @@ const winterFallShortEasyNotes=((t,h,f,s)=>[
   t(100451,4,6,0),t(100631,6,6,0),t(101354,4,6,0),t(102076,6,6,0),
   t(102799,4,6,0),h(103521,8,3,104515,0,[[103521,8,3],[103883,7,4],[104153,7,4],[104515,8,3]]),t(104605,5,4,0),
 // </winter-fall-short-v3-easy-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
-const winterFallShortNormalNotes=((t,h,f,s)=>[
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
+const winterFallShortNormalNotes=mhLazyNotes((t,h,f,s)=>[
 // <winter-fall-short-v3-normal-notes>
   t(2733,6,6,0),t(3636,5,3,0),t(3816,7,3,0),t(5081,6,6,0),
   t(6706,8,2,0),t(6887,7,3,0),t(8513,0,12,0),t(9958,2,6,0),
@@ -74720,8 +74775,8 @@ const winterFallShortNormalNotes=((t,h,f,s)=>[
   t(102076,6,6,0),t(102618,4,6,0),t(102799,6,6,0),h(103521,6,2,104515,0,[[103521,6,2],[103883,5,4],[104153,5,4],[104515,6,2]]),
   t(104605,3,4,0),
 // </winter-fall-short-v3-normal-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
-const winterFallShortHardNotes=((t,h,f,s)=>[
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
+const winterFallShortHardNotes=mhLazyNotes((t,h,f,s)=>[
 // <winter-fall-short-v3-hard-notes>
   t(2733,2,5,0),t(3545,0,5,0),t(4087,3,8,0),t(5081,6,5,0),
   t(5893,7,5,0),h(6435,9,3,6977,1),h(7700,7,5,8422,0,[[7700,7,5],[8061,8,3],[8422,9,1]]),t(8513,6,5,0),
@@ -74784,8 +74839,8 @@ const winterFallShortHardNotes=((t,h,f,s)=>[
   t(101173,4,5,0),t(101354,2,5,0),h(101715,2,5,102528),t(102618,7,5,0),
   t(102799,6,5,0),t(102979,4,5,0),h(103521,6,1,104515,0,[[103521,6,1],[103883,5,4],[104153,5,4],[104515,6,1]]),t(104605,3,4,0),
 // </winter-fall-short-v3-hard-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
-const winterFallShortExpertNotes=((t,h,f,s)=>[
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
+const winterFallShortExpertNotes=mhLazyNotes((t,h,f,s)=>[
 // <winter-fall-short-v3-expert-notes>
   t(2733,0,5,0),t(3545,2,5,0),t(3636,0,3,0),t(3816,3,3,0),
   t(4087,0,8,0),h(4448,2,3,5713),s(4448,5713,[[4448,4,2,3],[5713,5,2]]),t(5893,0,5,0),
@@ -74883,8 +74938,8 @@ const winterFallShortExpertNotes=((t,h,f,s)=>[
   t(102618,6,5,0),h(103341,5,4,104515),t(103702,0,4,0),t(104063,0,4,0),
   t(104605,8,4,0),t(104966,8,4,0),
 // </winter-fall-short-v3-expert-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
-const winterFallShortMasterNotes=((t,h,f,s)=>[
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
+const winterFallShortMasterNotes=mhLazyNotes((t,h,f,s)=>[
 // <winter-fall-short-v3-master-notes>
   t(2733,3,4,0),t(2823,0,4,0),h(3094,7,4,3726,0,[[3094,7,4],[3455,8,1],[3726,7,4]]),t(3816,10,2,0),
   t(4087,4,6,0),t(4358,9,1,0),h(4448,6,2,5713),t(4810,11,1,0),
@@ -74991,7 +75046,7 @@ const winterFallShortMasterNotes=((t,h,f,s)=>[
   t(104063,5,4,0),t(104605,0,3,0),t(104695,3,3,0),t(104966,5,3,0),
   t(105147,7,3,0),
 // </winter-fall-short-v3-master-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
 const winterFallShortCharts=Object.freeze({
   EASY:mhChart(1,winterFallShortEasyNotes,WINTER_FALL_SHORT_DURATION_MS,6),
   NORMAL:mhChart(1,winterFallShortNormalNotes,WINTER_FALL_SHORT_DURATION_MS,6),
@@ -74999,7 +75054,7 @@ const winterFallShortCharts=Object.freeze({
   EXPERT:mhChart(1,winterFallShortExpertNotes,WINTER_FALL_SHORT_DURATION_MS,6),
   MASTER:mhChart(1,winterFallShortMasterNotes,WINTER_FALL_SHORT_DURATION_MS,6)
 });
-const winterFallShortHellNotes=((t,h,f,s,T,F,S)=>[
+const winterFallShortHellNotes=mhLazyNotes((t,h,f,s,T,F,S)=>[
 // <winter-fall-short-v3-hell-notes>
   t(2733,1,4,0),t(2823,3,4,0),h(3094,5,4,3726),t(3816,8,2,0),
   t(4087,4,6,0),t(4358,8,1,0),t(4810,11,1,0),t(5081,1,4,0),
@@ -75102,10 +75157,10 @@ const winterFallShortHellNotes=((t,h,f,s,T,F,S)=>[
   T(103341,3,3,1),h(103431,7,3,104515),T(103792,3,3,1),T(104063,2,4,1),
   t(104605,3,3,0),t(104695,1,3,0),t(104966,0,3,0),t(105147,3,3,0),
 // </winter-fall-short-v3-hell-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
 const winterFallShortHellChart=mhChart(41,winterFallShortHellNotes,WINTER_FALL_SHORT_DURATION_MS,6);
 const GLASS_CROWN_DURATION_MS=213240;
-const glassCrownEasyNotes=((t,h,f,s)=>[
+const glassCrownEasyNotes=mhLazyNotes((t,h,f,s)=>[
 // <glass-crown-v3-easy-notes>
   t(2121,0,6,0),t(2339,0,12,0),t(3860,5,4,0),t(4730,2,6,0),
   t(5599,0,6,0),t(7773,0,4,0),h(8643,0,4,10165),t(10382,0,6,0),
@@ -75193,8 +75248,8 @@ const glassCrownEasyNotes=((t,h,f,s)=>[
   t(208426,0,12,0),t(208643,0,6,0),h(209078,7,4,210817),t(211034,4,6,0),
   t(211252,6,6,0),t(211686,0,3,0),t(211686,9,3,0),
 // </glass-crown-v3-easy-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
-const glassCrownNormalNotes=((t,h,f,s)=>[
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
+const glassCrownNormalNotes=mhLazyNotes((t,h,f,s)=>[
 // <glass-crown-v3-normal-notes>
   t(2121,4,6,0),t(2339,0,12,0),t(3860,3,3,0),t(4730,4,6,0),
   f(5599,6,6),h(6469,9,3,8208),h(8643,7,3,10165),t(10382,4,6,0),
@@ -75299,8 +75354,8 @@ const glassCrownNormalNotes=((t,h,f,s)=>[
   t(209947,0,3,0),t(209947,9,3,0),t(210382,4,6,0),t(210599,4,6,0),
   t(210817,6,6,0),t(211252,0,3,0),t(211252,9,3,0),t(211686,6,6,0),
 // </glass-crown-v3-normal-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
-const glassCrownHardNotes=((t,h,f,s)=>[
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
+const glassCrownHardNotes=mhLazyNotes((t,h,f,s)=>[
 // <glass-crown-v3-hard-notes>
   t(2121,2,5,0),t(2339,3,8,0),t(2991,6,5,0),t(3860,9,3,0),
   t(4730,6,5,0),t(5382,4,5,0),f(5599,6,5),s(6469,8208,[[6469,4,3,1],[6795,3,3,2],[7121,1.5,3],[7447,1.5,3,3],[7773,3,3],[8099,3,3,3],[8208,2.5,3]]),
@@ -75444,8 +75499,8 @@ const glassCrownHardNotes=((t,h,f,s)=>[
   t(208643,6,5,0),t(208860,2,4,0),t(208860,9,3,0),t(209078,7,3,0),
   s(209295,211034,[[209295,4,4],[209513,4,4],[209730,2,3],[209839,2,3],[210382,2,3,1],[211034,4,2]]),t(211252,4,5,0),t(211578,7,5,0),f(211686,4,5),
 // </glass-crown-v3-hard-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
-const glassCrownExpertNotes=((t,h,f,s)=>[
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
+const glassCrownExpertNotes=mhLazyNotes((t,h,f,s)=>[
 // <glass-crown-v3-expert-notes>
   t(2121,2,5,0),t(2339,0,8,0),t(2991,2,5,0),f(3099,0,5),
   t(3643,2,5,0),t(3860,7,3,0),t(4730,2,5,0),t(5056,6,5,0),
@@ -75672,8 +75727,8 @@ const glassCrownExpertNotes=((t,h,f,s)=>[
   t(210491,0,2,0),t(210599,0,2,0),t(211252,0,5,0),t(211360,4,5,0),
   t(211578,5,5,0),t(211686,0,5,0),f(212013,2,3),f(212013,7,3),
 // </glass-crown-v3-expert-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
-const glassCrownMasterNotes=((t,h,f,s)=>[
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
+const glassCrownMasterNotes=mhLazyNotes((t,h,f,s)=>[
 // <glass-crown-v3-master-notes>
   t(2121,1,4,0),t(2339,2,6,0),t(2882,1,4,0),t(2991,3,4,0),
   f(3099,0,4,1),t(3643,3,4,0),t(3860,6,2,0),t(4730,3,4,0),
@@ -75953,7 +76008,7 @@ const glassCrownMasterNotes=((t,h,f,s)=>[
   t(211360,8,4,0),t(211578,5,4,0),t(211686,8,4,0),t(211904,6,2,0),
   t(212013,1,4,0),
 // </glass-crown-v3-master-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
 const glassCrownCharts=Object.freeze({
   EASY:mhChart(1,glassCrownEasyNotes,GLASS_CROWN_DURATION_MS,6),
   NORMAL:mhChart(1,glassCrownNormalNotes,GLASS_CROWN_DURATION_MS,6),
@@ -75961,7 +76016,7 @@ const glassCrownCharts=Object.freeze({
   EXPERT:mhChart(1,glassCrownExpertNotes,GLASS_CROWN_DURATION_MS,6),
   MASTER:mhChart(1,glassCrownMasterNotes,GLASS_CROWN_DURATION_MS,6)
 });
-const glassCrownHellNotes=((t,h,f,s,T,F,S)=>[
+const glassCrownHellNotes=mhLazyNotes((t,h,f,s,T,F,S)=>[
 // <glass-crown-v3-hell-notes>
   t(2121,3,4,0),t(2230,5,3,0),t(2339,2,6,0),t(2447,5,3,0),
   t(2665,7,3,0),t(2773,5,3,0),t(2882,7,4,0),t(2991,5,4,0),
@@ -76256,10 +76311,10 @@ const glassCrownHellNotes=((t,h,f,s,T,F,S)=>[
   t(211360,5,4,0),t(211578,5,4,0),t(211686,3,3,0),t(211686,8,4,0),
   t(211904,6,2,0),t(212013,3,3,0),t(212013,8,4,0),
 // </glass-crown-v3-hell-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
 const glassCrownHellChart=mhChart(67,glassCrownHellNotes,GLASS_CROWN_DURATION_MS,6);
 const GLASS_CROWN_SHORT_DURATION_MS=92040;
-const glassCrownShortEasyNotes=((t,h,f,s)=>[
+const glassCrownShortEasyNotes=mhLazyNotes((t,h,f,s)=>[
 // <glass-crown-short-v3-easy-notes>
   t(2339,0,12,0),t(4730,4,6,0),t(5382,6,6,0),t(5599,4,6,0),
   t(7773,3,4,0),t(10382,4,6,0),t(10599,6,6,0),t(11686,5,4,0),
@@ -76296,8 +76351,8 @@ const glassCrownShortEasyNotes=((t,h,f,s)=>[
   t(87512,4,6,0),t(88165,4,6,0),t(89034,2,6,0),t(89252,4,6,0),
   t(89686,6,6,0),t(90121,8,4,0),
 // </glass-crown-short-v3-easy-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
-const glassCrownShortNormalNotes=((t,h,f,s)=>[
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
+const glassCrownShortNormalNotes=mhLazyNotes((t,h,f,s)=>[
 // <glass-crown-short-v3-normal-notes>
   t(2339,0,12,0),t(2991,6,6,0),t(4730,4,6,0),t(5599,6,6,0),
   h(6469,9,3,8208),t(10382,2,6,0),t(10599,4,6,0),f(10817,6,6),
@@ -76341,8 +76396,8 @@ const glassCrownShortNormalNotes=((t,h,f,s)=>[
   t(88165,6,6,0),t(88817,2,6,0),t(89034,6,6,0),t(89252,4,6,0),
   f(89686,6,6),t(90121,0,3,0),t(90121,9,3,0),
 // </glass-crown-short-v3-normal-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
-const glassCrownShortHardNotes=((t,h,f,s)=>[
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
+const glassCrownShortHardNotes=mhLazyNotes((t,h,f,s)=>[
 // <glass-crown-short-v3-hard-notes>
   t(2339,0,8,0),t(2991,4,5,0),t(3643,0,5,0),t(4730,0,5,0),
   t(5382,0,5,0),t(5599,2,5,0),s(6469,8208,[[6469,2.5,3,1],[6795,3,3,2],[7121,3.5,3],[7447,3.5,3,1],[7773,2,3,2],[8099,1,3],[8208,1,3]]),s(8643,10165,[[8643,4,4,3],[8860,3,3],[8969,3,3],[9078,4,3],[9186,5,3],[9295,5,2],[9512,5,2],[9730,5,3],[9947,5,3],[10165,5,4]]),
@@ -76400,8 +76455,8 @@ const glassCrownShortHardNotes=((t,h,f,s)=>[
   f(87730,3,4),t(88165,2,5,0),t(88382,2,5,0),t(88817,4,5,0),
   t(89034,2,5,0),t(89252,0,5,0),t(89686,0,5,0),t(89904,2,5,0),
 // </glass-crown-short-v3-hard-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
-const glassCrownShortExpertNotes=((t,h,f,s)=>[
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
+const glassCrownShortExpertNotes=mhLazyNotes((t,h,f,s)=>[
 // <glass-crown-short-v3-expert-notes>
   t(2339,4,8,0),t(2991,4,5,0),f(3099,5,5),t(3643,0,5,0),
   t(3860,0,3,0),t(4730,0,5,0),t(4947,2,5,0),t(5165,0,3,0),
@@ -76492,8 +76547,8 @@ const glassCrownShortExpertNotes=((t,h,f,s)=>[
   t(89034,0,5,0),t(89252,0,5,0),t(89360,0,5,0),t(89469,0,3,0),
   t(89686,0,5,0),t(89904,2,5,0),
 // </glass-crown-short-v3-expert-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
-const glassCrownShortMasterNotes=((t,h,f,s)=>[
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
+const glassCrownShortMasterNotes=mhLazyNotes((t,h,f,s)=>[
 // <glass-crown-short-v3-master-notes>
   t(2339,6,6,0),t(2447,9,3,0),t(2882,7,4,0),t(2991,8,4,0),
   t(3099,7,4,0),t(3643,5,4,0),t(3860,8,2,0),f(3969,5,3,1),
@@ -76603,7 +76658,7 @@ const glassCrownShortMasterNotes=((t,h,f,s)=>[
   t(89034,1,4,0),t(89252,3,4,0),t(89360,6,4,0),t(89469,2,2,0),
   t(89686,3,4,0),t(89795,3,4,0),t(89904,1,4,0),t(90121,6,2,0),
 // </glass-crown-short-v3-master-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
 const glassCrownShortCharts=Object.freeze({
   EASY:mhChart(1,glassCrownShortEasyNotes,GLASS_CROWN_SHORT_DURATION_MS,6),
   NORMAL:mhChart(1,glassCrownShortNormalNotes,GLASS_CROWN_SHORT_DURATION_MS,6),
@@ -76611,7 +76666,7 @@ const glassCrownShortCharts=Object.freeze({
   EXPERT:mhChart(1,glassCrownShortExpertNotes,GLASS_CROWN_SHORT_DURATION_MS,6),
   MASTER:mhChart(1,glassCrownShortMasterNotes,GLASS_CROWN_SHORT_DURATION_MS,6)
 });
-const glassCrownShortHellNotes=((t,h,f,s,T,F,S)=>[
+const glassCrownShortHellNotes=mhLazyNotes((t,h,f,s,T,F,S)=>[
 // <glass-crown-short-v3-hell-notes>
   t(2121,2,2,0),t(2339,2,6,0),t(2447,6,2,0),t(2447,2,2,0),
   t(2665,9,2,0),t(2665,5,2,0),t(2882,6,2,0),t(2882,2,2,0),
@@ -76725,12 +76780,12 @@ const glassCrownShortHellNotes=((t,h,f,s,T,F,S)=>[
   t(89252,5,4,0),t(89360,7,4,0),t(89469,6,2,0),t(89578,3,4,0),
   t(89795,3,4,0),t(89904,3,4,0),t(90012,1,3,0),t(90121,4,2,0),
 // </glass-crown-short-v3-hell-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
 const glassCrownShortHellChart=mhChart(60,glassCrownShortHellNotes,GLASS_CROWN_SHORT_DURATION_MS,6);
 
 // ===== 3y3s(2026-11-28 新曲・ボス曲。社長から届いた WAV。ジャケットは三つ目の女性と「3Y3S」の文字)=====
 const THREE_Y_THREE_S_DURATION_MS=125016;
-const threeYThreeSEasyNotes=((t,h,f,s)=>[
+const threeYThreeSEasyNotes=mhLazyNotes((t,h,f,s)=>[
 // <three-y-three-s-v3-easy-notes>
   t(2424,1,4,0),t(4780,0,12,0),t(5095,3,4,0),t(5252,0,6,0),
   t(5723,3,4,0),t(6037,0,6,0),t(6980,2,6,0),h(7294,4,6,8001),
@@ -76816,8 +76871,8 @@ const threeYThreeSEasyNotes=((t,h,f,s)=>[
   t(120080,7,4,0),t(121022,8,4,0),t(121650,8,4,0),t(122907,5,4,0),
   t(123221,5,4,0),t(123378,7,4,0),
 // </three-y-three-s-v3-easy-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
-const threeYThreeSNormalNotes=((t,h,f,s)=>[
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
+const threeYThreeSNormalNotes=mhLazyNotes((t,h,f,s)=>[
 // <three-y-three-s-v3-normal-notes>
   t(2424,7,3,0),t(4780,0,12,0),t(5095,8,4,0),t(5252,6,6,0),
   t(5723,5,4,0),f(6037,0,6),t(6980,2,6,0),t(7294,4,6,0),
@@ -76916,8 +76971,8 @@ const threeYThreeSNormalNotes=((t,h,f,s)=>[
   t(121022,5,4,0),t(121650,9,3,0),t(122907,1,4,0),t(123221,0,4,0),
   t(123378,0,4,0),
 // </three-y-three-s-v3-normal-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
-const threeYThreeSHardNotes=((t,h,f,s)=>[
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
+const threeYThreeSHardNotes=mhLazyNotes((t,h,f,s)=>[
 // <three-y-three-s-v3-hard-notes>
   t(2424,5,3,0),t(4780,4,8,0),t(4859,3,4,0),t(5095,5,4,0),
   t(5252,0,5,0),t(5723,3,4,0),f(6037,0,5),t(6665,5,4,0),
@@ -77040,8 +77095,8 @@ const threeYThreeSHardNotes=((t,h,f,s)=>[
   t(121650,5,3,0),t(122907,1,4,0),t(122986,5,4,0),t(123221,3,4,0),
   t(123378,7,4,0),t(123771,5,3,0),
 // </three-y-three-s-v3-hard-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
-const threeYThreeSExpertNotes=((t,h,f,s)=>[
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
+const threeYThreeSExpertNotes=mhLazyNotes((t,h,f,s)=>[
 // <three-y-three-s-v3-expert-notes>
   f(2424,3,3),t(4780,3,8,0),t(4859,0,4,0),t(5095,3,4,0),
   t(5252,0,5,0),t(5723,3,4,0),f(6037,0,5),t(6351,0,2,0),
@@ -77188,8 +77243,8 @@ const threeYThreeSExpertNotes=((t,h,f,s)=>[
   t(120080,1,4,0),f(120551,7,4),t(121022,1,4,0),t(121650,7,3,0),
   h(122907,3,4,123535),h(122907,9,2,123535),t(123771,5,3,0),
 // </three-y-three-s-v3-expert-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
-const threeYThreeSMasterNotes=((t,h,f,s)=>[
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
+const threeYThreeSMasterNotes=mhLazyNotes((t,h,f,s)=>[
 // <three-y-three-s-v3-master-notes>
   f(2424,8,2),t(4780,4,6,0),t(4859,1,3,0),t(4937,6,3,0),
   t(5095,9,3,0),t(5252,7,4,0),t(5723,3,3,0),f(6037,0,4,1),
@@ -77356,7 +77411,7 @@ const threeYThreeSMasterNotes=((t,h,f,s)=>[
   f(120551,5,3,2),t(121022,0,3,0),f(121650,6,2,0),h(122907,5,3,123535),
   h(122907,0,2,123535),t(123771,0,2,0),
 // </three-y-three-s-v3-master-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
 // 流れの速さの演出(2026-11-28 社長「ボス曲。実装されてるボス曲みたいに特性つけて。止まったり動いたり速度変わったり戻ったりとかそういうのを曲にあわせて」・台帳 r1126-110)
 // 書き方は LAMIA と同じ変動の口(rhythmScrollFxChart)。置いた所は曲の展開(抜け・ビルドアップ・落ち・静かな所)に合わせた
 const THREE_Y_THREE_S_SCROLL_FX=Object.freeze([
@@ -77383,7 +77438,7 @@ const threeYThreeSCharts=Object.freeze({
   MASTER:rhythmScrollFxChart(mhChart(9,threeYThreeSMasterNotes,THREE_Y_THREE_S_DURATION_MS,6),THREE_Y_THREE_S_SCROLL_FX),
 });
 // tools/mode/rhythm-hell-mix.js --song three_y_three_s --write で目印の内側と Lv. を書く(手で書き換えない)
-const threeYThreeSHellNotes=((t,h,f,s,T,F,S)=>[
+const threeYThreeSHellNotes=mhLazyNotes((t,h,f,s,T,F,S)=>[
 // <three-y-three-s-v3-hell-notes>
   f(2424,6,2),t(4780,2,6,0),t(4859,5,3,0),t(4937,7,3,0),
   t(5095,9,3,0),t(5252,7,4,0),t(5723,3,3,0),f(6037,0,4),
@@ -77546,10 +77601,10 @@ const threeYThreeSHellNotes=((t,h,f,s,T,F,S)=>[
   t(121022,0,3,0),t(121650,6,2,0),h(122907,0,2,123535),h(122907,5,3,123535),
   t(123771,0,2,0),
 // </three-y-three-s-v3-hell-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
 const threeYThreeSHellChart=rhythmScrollFxChart(mhChart(77,threeYThreeSHellNotes,THREE_Y_THREE_S_DURATION_MS,6),THREE_Y_THREE_S_SCROLL_FX);
 const REASON_DURATION_MS=329535;
-const reasonEasyNotes=((t,h,f,s)=>[
+const reasonEasyNotes=mhLazyNotes((t,h,f,s)=>[
 // <reason-v3-easy-notes>
   t(2601,7,4,0),t(2927,0,12,0),t(3906,6,6,0),t(4884,4,6,0),
   t(5210,7,4,0),t(5536,6,6,0),t(5862,7,4,0),t(6514,4,6,0),
@@ -77757,8 +77812,8 @@ const reasonEasyNotes=((t,h,f,s)=>[
   t(326405,0,4,0),t(326731,1,4,0),t(327058,3,4,0),t(327384,3,4,0),
   t(327710,3,4,0),
 // </reason-v3-easy-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
-const reasonNormalNotes=((t,h,f,s)=>[
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
+const reasonNormalNotes=mhLazyNotes((t,h,f,s)=>[
 // <reason-v3-normal-notes>
   t(2601,1,3,0),t(2927,0,12,0),t(3906,0,6,0),t(4232,4,2,0),
   t(4884,4,6,0),t(5210,7,4,0),t(5536,6,6,0),t(6514,6,6,0),
@@ -78002,8 +78057,8 @@ const reasonNormalNotes=((t,h,f,s)=>[
   t(326242,1,4,0),t(326405,0,4,0),t(326731,0,3,0),t(327384,0,4,0),
   t(327710,0,4,0),
 // </reason-v3-normal-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
-const reasonHardNotes=((t,h,f,s)=>[
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
+const reasonHardNotes=mhLazyNotes((t,h,f,s)=>[
 // <reason-v3-hard-notes>
   t(2601,3,3,0),t(2927,3,8,0),t(3579,7,4,0),t(3906,7,5,0),
   t(4232,8,1,0),t(4395,5,4,0),t(4884,2,5,0),t(5210,5,4,0),
@@ -78319,8 +78374,8 @@ const reasonHardNotes=((t,h,f,s)=>[
   h(324775,0,1,325835),t(326079,3,3,0),t(326324,3,5,0),t(326405,5,4,0),
   t(326731,7,3,0),t(327384,5,4,0),t(327547,3,4,0),t(327628,3,8,0),
 // </reason-v3-hard-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
-const reasonExpertNotes=((t,h,f,s)=>[
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
+const reasonExpertNotes=mhLazyNotes((t,h,f,s)=>[
 // <reason-v3-expert-notes>
   t(2275,1,3,0),t(2601,3,3,0),h(2764,0,5,3906,0,[[2764,0,5],[3090,1,4],[3335,1,3],[3661,2,2],[3906,2,1]]),t(4069,6,1,0),
   h(4232,4,1,5373),t(4721,6,4,0),t(4884,6,2,0),t(5536,4,5,0),
@@ -78772,8 +78827,8 @@ const reasonExpertNotes=((t,h,f,s)=>[
   t(326405,5,4,0),h(326568,9,3,327139),t(327384,1,4,0),t(327465,6,4,0),
   t(327547,3,4,0),t(327628,6,5,0),t(327710,1,4,0),
 // </reason-v3-expert-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
-const reasonMasterNotes=((t,h,f,s)=>[
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
+const reasonMasterNotes=mhLazyNotes((t,h,f,s)=>[
 // <reason-v3-master-notes>
   f(2275,4,2),t(2601,6,2,0),t(2764,8,2,0),h(2846,5,4,3906,0,[[2846,5,4],[3172,6,2],[3579,6,2],[3906,5,4]]),
   t(3579,9,3,0),t(4069,10,1,0),t(4150,2,3,0),h(4232,10,1,5373),
@@ -79262,7 +79317,7 @@ const reasonMasterNotes=((t,h,f,s)=>[
   t(326324,6,4,0),h(326568,10,2,327139),h(326568,3,2,327139),t(327302,9,3,0),
   t(327384,2,3,0),t(327465,6,3,0),t(327628,5,4,0),f(327710,0,3,1),
 // </reason-v3-master-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
 const reasonCharts=Object.freeze({
   EASY:mhChart(1,reasonEasyNotes,REASON_DURATION_MS,6),
   NORMAL:mhChart(1,reasonNormalNotes,REASON_DURATION_MS,6),
@@ -79270,7 +79325,7 @@ const reasonCharts=Object.freeze({
   EXPERT:mhChart(1,reasonExpertNotes,REASON_DURATION_MS,6),
   MASTER:mhChart(1,reasonMasterNotes,REASON_DURATION_MS,6)
 });
-const reasonHellNotes=((t,h,f,s,T,F,S)=>[
+const reasonHellNotes=mhLazyNotes((t,h,f,s,T,F,S)=>[
 // <reason-v3-hell-notes>
   t(2275,8,2,0),t(2601,10,2,0),h(2764,7,4,3906),t(4069,8,1,0),
   h(4232,6,2,5373),t(4721,2,3,0),t(4884,0,5,0),t(5536,7,4,0),
@@ -79710,10 +79765,10 @@ const reasonHellNotes=((t,h,f,s,T,F,S)=>[
   h(326568,8,2,327139),t(327384,3,3,0),t(327465,5,3,0),t(327547,1,3,0),
   t(327628,3,4,0),f(327710,0,3),
 // </reason-v3-hell-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
 const reasonHellChart=mhChart(76,reasonHellNotes,REASON_DURATION_MS,6);
 const REASON_SHORT_DURATION_MS=140173;
-const reasonShortEasyNotes=((t,h,f,s)=>[
+const reasonShortEasyNotes=mhLazyNotes((t,h,f,s)=>[
 // <reason-short-v3-easy-notes>
   t(2764,5,4,0),t(2927,0,12,0),t(4232,9,3,0),t(4884,7,4,0),
   t(5536,4,6,0),t(6514,2,6,0),t(7493,0,6,0),t(7819,2,6,0),
@@ -79802,8 +79857,8 @@ const reasonShortEasyNotes=((t,h,f,s)=>[
   t(136134,1,4,0),t(136949,0,6,0),t(137275,0,6,0),t(138253,0,6,0),
   t(138579,0,12,0),
 // </reason-short-v3-easy-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
-const reasonShortNormalNotes=((t,h,f,s)=>[
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
+const reasonShortNormalNotes=mhLazyNotes((t,h,f,s)=>[
 // <reason-short-v3-normal-notes>
   t(2764,1,3,0),t(2927,0,12,0),t(4232,2,2,0),t(4558,3,4,0),
   t(4884,5,3,0),t(5536,6,6,0),t(6514,6,6,0),t(7493,6,6,0),
@@ -79909,8 +79964,8 @@ const reasonShortNormalNotes=((t,h,f,s)=>[
   t(135808,6,6,0),t(136134,8,4,0),t(136949,6,6,0),t(137275,6,6,0),
   t(138253,6,6,0),t(138579,0,12,0),
 // </reason-short-v3-normal-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
-const reasonShortHardNotes=((t,h,f,s)=>[
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
+const reasonShortHardNotes=mhLazyNotes((t,h,f,s)=>[
 // <reason-short-v3-hard-notes>
   t(2764,5,3,0),t(2927,4,8,0),t(3906,0,5,0),t(4232,4,1,0),
   t(4558,5,4,0),t(4884,7,3,0),t(5536,7,5,0),t(6514,4,5,0),
@@ -80048,8 +80103,8 @@ const reasonShortHardNotes=((t,h,f,s)=>[
   f(135808,4,5),t(136134,5,4,0),t(136460,5,4,0),t(136949,6,5,0),
   t(137275,7,5,0),t(138253,7,5,0),t(138579,4,8,0),t(138905,5,4,0),
 // </reason-short-v3-hard-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
-const reasonShortExpertNotes=((t,h,f,s)=>[
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
+const reasonShortExpertNotes=mhLazyNotes((t,h,f,s)=>[
 // <reason-short-v3-expert-notes>
   f(2275,1,3),s(2764,3987,[[2764,3,4],[2846,3,4],[3172,3,4],[3498,3,4],[3987,3,4]]),t(4069,0,3,0),s(4232,5373,[[4232,1.5,2],[4313,1.5,2,4],[4558,1,3,4],[4965,0,3],[5373,0,4]]),
   s(4232,5373,[[4232,4,2,3],[5373,2,2]]),t(5536,5,5,0),h(5699,7,5,6433,0,[[5699,7,5],[6107,8,3],[6433,9,1]]),t(6514,7,5,0),
@@ -80243,8 +80298,8 @@ const reasonShortExpertNotes=((t,h,f,s)=>[
   h(136134,3,1,137438,1,[[136134,3,1],[136460,2,2],[136786,2,3],[137112,1,4],[137438,1,5]]),s(136134,138253,[[136134,4,2,2],[138253,5,2]]),f(137927,5,3),t(138253,0,2,0),
   t(138579,3,2,0),t(138579,7,2,0),t(138905,6,2,0),t(138905,10,2,0),
 // </reason-short-v3-expert-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
-const reasonShortMasterNotes=((t,h,f,s)=>[
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
+const reasonShortMasterNotes=mhLazyNotes((t,h,f,s)=>[
 // <reason-short-v3-master-notes>
   f(2275,6,2,2),s(2764,3987,[[2764,4,3],[2846,4,3],[3172,4,3],[3498,4,3],[3987,4,3]]),t(4069,4,2,0),s(4232,5373,[[4232,3,2],[4313,3,2],[4558,3,2,1],[4965,2,2,2],[5373,1,3]]),
   s(4232,5373,[[4232,5,2,3],[5373,3,2]]),t(5536,8,4,0),h(5699,7,4,6433,0,[[5699,7,4],[6107,7,3],[6433,8,1]]),t(6514,5,4,0),
@@ -80465,7 +80520,7 @@ const reasonShortMasterNotes=((t,h,f,s)=>[
   h(136134,0,3,137438,1),s(136134,138253,[[136134,3,2,1],[138253,4,2]]),f(137927,2,2,2),t(138253,3,4,0),
   f(138579,1,4,1),t(138905,0,3,0),
 // </reason-short-v3-master-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
 const reasonShortCharts=Object.freeze({
   EASY:mhChart(1,reasonShortEasyNotes,REASON_SHORT_DURATION_MS,6),
   NORMAL:mhChart(1,reasonShortNormalNotes,REASON_SHORT_DURATION_MS,6),
@@ -80473,7 +80528,7 @@ const reasonShortCharts=Object.freeze({
   EXPERT:mhChart(1,reasonShortExpertNotes,REASON_SHORT_DURATION_MS,6),
   MASTER:mhChart(1,reasonShortMasterNotes,REASON_SHORT_DURATION_MS,6)
 });
-const reasonShortHellNotes=((t,h,f,s,T,F,S)=>[
+const reasonShortHellNotes=mhLazyNotes((t,h,f,s,T,F,S)=>[
 // <reason-short-v3-hell-notes>
   f(2275,4,2),S(2764,3987,[[2764,4,3,0,0],[3172,4,3,0,0],[3253,4,3,0.25,0],[3335,4,3,0.5,0],[3416,4,3,0.75,0],[3498,4,3,1,0],[3987,4,3,1,0]],0,'R'),t(4069,2,2,0),S(4232,5373,[[4232,2,2,0,0],[5373,2,2,0,0]],0,'L'),
   S(4232,5373,[[4232,4,2,1,0],[4884,4,2,1,0],[5210,3,2,1,0],[5373,3,2,1,0]],0,'R'),T(5536,7,4,1),h(5699,5,4,6433),t(6514,3,4,0),
@@ -80663,12 +80718,12 @@ const reasonShortHellNotes=((t,h,f,s,T,F,S)=>[
   S(136134,138253,[[136134,5,2,1,0],[136215,4.962,2,1,0],[136297,4.923,2,1,0],[136378,4.885,2,1,0],[136460,4.846,2,1,0],[136541,4.808,2,1,0],[136623,4.769,2,1,0],[136704,4.731,2,1,0],[136786,4.692,2,1,0],[136868,4.654,2,1,0],[136949,4.615,2,1,0],[137031,4.577,2,1,0],[137112,4.538,2,0.75,0],[137194,4.5,2,0.5,0],[137275,4.462,2,0.25,0],[137357,4.423,2,0,0],[137438,4.385,2,0,0],[137520,4.346,2,0,0],[137601,4.308,2,0,0],[137683,4.269,2,0,0],[137764,4.231,2,0,0],[137846,4.192,2,0,0],[137927,4.154,2,0,0],[138009,4.115,2,0,0],[138090,4.077,2,0,0],[138172,4.038,2,0,0],[138253,4,2,0,0]],0,'R'),f(137927,4,2),t(138253,5,4,0),f(138579,7,4),
   t(138905,9,3,0),
 // </reason-short-v3-hell-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
 const reasonShortHellChart=mhChart(74,reasonShortHellNotes,REASON_SHORT_DURATION_MS,6);
 
 // ===== NNRT(2026-12-04 新曲・ボス曲。社長から届いた mp3。ジャケットは紫の竜と満月・鎖・ゴシックの塔と「NNRT」の飾り文字)=====
 const NNRT_DURATION_MS=129384;
-const nnrtEasyNotes=((t,h,f,s)=>[
+const nnrtEasyNotes=mhLazyNotes((t,h,f,s)=>[
 // <nnrt-v3-easy-notes>
   t(2336,0,12,0),t(2930,5,4,0),t(3524,6,6,0),h(4118,6,6,5306),
   t(5900,6,6,0),t(6494,6,6,0),t(7088,7,4,0),t(7682,7,4,0),
@@ -80756,8 +80811,8 @@ const nnrtEasyNotes=((t,h,f,s)=>[
   t(126929,6,6,0),t(127078,4,6,0),t(127375,2,6,0),t(127672,4,6,0),
   t(127820,0,4,0),
 // </nnrt-v3-easy-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
-const nnrtNormalNotes=((t,h,f,s)=>[
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
+const nnrtNormalNotes=mhLazyNotes((t,h,f,s)=>[
 // <nnrt-v3-normal-notes>
   h(2336,0,6,2856,0,[[2336,0,6],[2633,1,4],[2856,2,2]]),t(2930,3,4,0),t(3227,5,4,0),t(3524,6,6,0),
   h(4118,6,6,5306,1),t(5900,0,12,0),t(6197,5,4,0),t(6494,6,6,0),
@@ -80860,8 +80915,8 @@ const nnrtNormalNotes=((t,h,f,s)=>[
   t(127078,6,6,0),t(127375,6,6,0),t(127672,4,6,0),t(127820,6,3,0),
   t(127969,1,3,0),
 // </nnrt-v3-normal-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
-const nnrtHardNotes=((t,h,f,s)=>[
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
+const nnrtHardNotes=mhLazyNotes((t,h,f,s)=>[
 // <nnrt-v3-hard-notes>
   h(2336,0,5,2856,0,[[2336,0,5],[2633,1,3],[2856,2,1]]),t(2930,3,4,0),t(3227,5,4,0),t(3524,6,5,0),
   s(4118,5306,[[4118,4,4,3],[4564,3.5,3],[4935,3.5,3],[5158,3.5,2],[5306,5,2]]),s(5603,6717,[[5603,3,4],[5975,3,3],[6049,3,3,1],[6346,3.5,3],[6569,5,2],[6643,5,2],[6717,5,2]]),t(7088,3,4,0),t(7682,3,4,0),
@@ -80986,8 +81041,8 @@ const nnrtHardNotes=((t,h,f,s)=>[
   t(126929,0,5,0),t(127078,4,5,0),t(127226,6,3,0),t(127375,2,5,0),
   t(127523,3,3,0),t(127672,2,5,0),t(127820,3,3,0),t(127969,5,3,0),
 // </nnrt-v3-hard-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
-const nnrtExpertNotes=((t,h,f,s)=>[
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
+const nnrtExpertNotes=mhLazyNotes((t,h,f,s)=>[
 // <nnrt-v3-expert-notes>
   s(2336,3524,[[2336,3,4],[2782,3,3],[3153,3,3,1],[3376,4,2],[3450,5,2],[3524,5,2]]),h(2336,0,2,3821),h(4118,8,1,4712,0,[[4118,8,1],[4415,7,3],[4712,6,5]]),t(4415,10,2,0),
   f(5009,7,4),t(5306,4,8,0),t(5603,7,4,0),h(5900,7,5,7088),
@@ -81137,8 +81192,8 @@ const nnrtExpertNotes=((t,h,f,s)=>[
   t(127523,5,3,0),t(127672,1,5,0),t(127820,1,3,0),t(127969,0,3,0),
   t(128043,5,4,0),t(128117,0,4,0),
 // </nnrt-v3-expert-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
-const nnrtMasterNotes=((t,h,f,s)=>[
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
+const nnrtMasterNotes=mhLazyNotes((t,h,f,s)=>[
 // <nnrt-v3-master-notes>
   s(2336,3524,[[2336,1.5,3],[2782,1.5,2],[3153,1.5,2,1],[3376,2.5,2],[3450,3.5,2],[3524,3.5,2]]),h(2336,9,2,3821),t(4118,0,6,0),s(4267,5306,[[4267,4,3],[4638,4,2],[5009,4,2,3],[5158,3.5,2],[5232,3.5,2],[5306,5,2]]),
   s(4267,5306,[[4267,2,2,2],[5306,1,2]]),t(5603,7,3,0),h(5900,1,4,7088),t(6197,6,3,0),
@@ -81312,7 +81367,7 @@ const nnrtMasterNotes=((t,h,f,s)=>[
   t(127523,8,2,0),f(127672,2,3,1),f(127672,7,3,2),t(127820,6,2,0),
   t(127969,8,2,0),t(128043,2,3,0),t(128117,7,3,0),
 // </nnrt-v3-master-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
 // 流れの速さの演出(2026-12-04 社長「ボス曲 クオリティ高く作って欲しい」・台帳 r1204-036)
 // 書き方は LAMIA・3y3s と同じ変動の口(rhythmScrollFxChart)。置いた所は曲の展開(抜け・ビルドアップ・落ち・静かな所・最後の一打)に合わせた
 const NNRT_SCROLL_FX=Object.freeze([
@@ -81342,7 +81397,7 @@ const nnrtCharts=Object.freeze({
   MASTER:rhythmScrollFxChart(mhChart(9,nnrtMasterNotes,NNRT_DURATION_MS,6),NNRT_SCROLL_FX),
 });
 // tools/mode/rhythm-hell-mix.js --song nnrt --write で目印の内側と Lv. を書く(手で書き換えない)
-const nnrtHellNotes=((t,h,f,s,T,F,S)=>[
+const nnrtHellNotes=mhLazyNotes((t,h,f,s,T,F,S)=>[
 // <nnrt-v3-hell-notes>
   S(2336,3524,[[2336,1.5,3,0,0],[3153,1.5,2,0,0],[3376,2.5,2,0,0],[3450,3.5,2,0,0],[3524,3.5,2,0,0]],0,'L'),t(3227,7,3,0),t(3598,1,3,0),f(3821,3,3),
   S(4267,5306,[[4267,4,3,1,0],[4638,4,3,1,0],[4861,4,3,1,0],[5009,3.502,3,1,0],[5158,3,3,1,0],[5232,3,3,1,0],[5306,3,3,1,0]],0,'R'),S(4267,5306,[[4267,2,2,0,0],[5306,2,2,0,0]],0,'L'),t(5455,5,3,0),t(5603,5,3,0),
@@ -81511,12 +81566,12 @@ const nnrtHellNotes=((t,h,f,s,T,F,S)=>[
   t(127449,6,2,0),t(127523,2,2,0),f(127672,2,3,1),f(127672,7,3,2),
   t(127820,6,2,0),t(127969,8,2,0),t(128043,5,3,0),t(128117,3,3,0),
 // </nnrt-v3-hell-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
 const nnrtHellChart=rhythmScrollFxChart(mhChart(78,nnrtHellNotes,NNRT_DURATION_MS,6),NNRT_SCROLL_FX);
 
 // ===== Thunderbolt(2026-12-05 新曲・ボス曲。社長から届いた mp3。ジャケットは雷雲の中の金の龍と「Thunderbolt」の文字)=====
 const THUNDERBOLT_DURATION_MS=123951;
-const thunderboltEasyNotes=((t,h,f,s)=>[
+const thunderboltEasyNotes=mhLazyNotes((t,h,f,s)=>[
 // <thunderbolt-v3-easy-notes>
   t(2833,6,6,0),t(3791,8,4,0),t(4429,8,4,0),t(5386,0,12,0),
   t(5705,3,4,0),t(6344,4,6,0),t(6663,0,12,0),t(6982,4,6,0),
@@ -81590,8 +81645,8 @@ const thunderboltEasyNotes=((t,h,f,s)=>[
   t(119160,7,4,0),t(119480,6,6,0),t(120118,6,6,0),t(120277,4,6,0),
   t(121554,8,4,0),
 // </thunderbolt-v3-easy-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
-const thunderboltNormalNotes=((t,h,f,s)=>[
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
+const thunderboltNormalNotes=mhLazyNotes((t,h,f,s)=>[
 // <thunderbolt-v3-normal-notes>
   t(2833,2,6,0),t(3791,1,4,0),t(4429,3,4,0),t(4748,5,4,0),
   t(5386,0,12,0),t(5705,5,4,0),t(6344,0,3,0),t(6344,9,3,0),
@@ -81675,8 +81730,8 @@ const thunderboltNormalNotes=((t,h,f,s)=>[
   t(119160,5,3,0),t(119480,6,6,0),t(120118,6,6,0),t(120277,6,6,0),
   t(120437,7,4,0),t(121554,9,3,0),
 // </thunderbolt-v3-normal-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
-const thunderboltHardNotes=((t,h,f,s)=>[
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
+const thunderboltHardNotes=mhLazyNotes((t,h,f,s)=>[
 // <thunderbolt-v3-hard-notes>
   t(2833,0,5,0),t(3471,3,4,0),t(3791,5,4,0),t(4429,3,4,0),
   t(4748,1,4,0),t(5227,3,4,0),t(5386,0,8,0),t(5705,7,4,0),
@@ -81790,8 +81845,8 @@ const thunderboltHardNotes=((t,h,f,s)=>[
   t(119160,0,3,0),t(119480,0,5,0),t(119799,2,5,0),t(119958,0,3,0),
   t(120118,6,5,0),t(120277,6,5,0),t(120437,8,4,0),t(121394,8,4,0),
 // </thunderbolt-v3-hard-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
-const thunderboltExpertNotes=((t,h,f,s)=>[
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
+const thunderboltExpertNotes=mhLazyNotes((t,h,f,s)=>[
 // <thunderbolt-v3-expert-notes>
   t(2195,0,2,0),t(2195,4,2,0),t(2833,3,2,0),t(2833,7,2,0),
   t(3471,6,2,0),t(3471,10,2,0),t(3791,7,4,0),t(4429,3,4,0),
@@ -81925,8 +81980,8 @@ const thunderboltExpertNotes=((t,h,f,s)=>[
   t(120118,1,5,0),t(120277,0,5,0),t(120437,3,4,0),t(121075,0,4,0),
   t(121394,3,4,0),t(121554,0,3,0),
 // </thunderbolt-v3-expert-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
-const thunderboltMasterNotes=((t,h,f,s)=>[
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
+const thunderboltMasterNotes=mhLazyNotes((t,h,f,s)=>[
 // <thunderbolt-v3-master-notes>
   f(2195,2,2),t(2833,3,4,0),t(3471,5,3,0),t(3791,3,3,0),
   t(3950,1,3,0),t(4110,1,2,0),t(4110,5,2,0),t(4429,5,2,0),
@@ -82090,7 +82145,7 @@ const thunderboltMasterNotes=((t,h,f,s)=>[
   t(120437,5,3,0),t(121075,7,3,0),t(121235,9,3,0),t(121394,7,3,0),
   t(121554,6,2,0),
 // </thunderbolt-v3-master-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
 // 流れの速さの演出(2026-12-05 社長「両方ボス曲」・台帳 r1205-001)。書き方は LAMIA・3y3s・NNRT と同じ変動の口(rhythmScrollFxChart)
 const THUNDERBOLT_SCROLL_FX=Object.freeze([
   // 2026-12-05 r1205-062 社長「急に通り過ぎるぐらい…さすがにおかしくない？」: 止まって奥から一気に来る所(stop+rush 5か所)を外し、
@@ -82110,7 +82165,7 @@ const thunderboltCharts=Object.freeze({
   MASTER:rhythmScrollFxChart(mhChart(9,thunderboltMasterNotes,THUNDERBOLT_DURATION_MS,6),THUNDERBOLT_SCROLL_FX),
 });
 // tools/mode/rhythm-hell-mix.js --song thunderbolt --write で目印の内側と Lv. を書く(手で書き換えない)
-const thunderboltHellNotes=((t,h,f,s,T,F,S)=>[
+const thunderboltHellNotes=mhLazyNotes((t,h,f,s,T,F,S)=>[
 // <thunderbolt-v3-hell-notes>
   f(2195,4,2),t(2833,5,4,0),t(3312,7,3,0),t(3471,5,3,0),
   t(3791,7,3,0),t(3950,9,3,0),t(4429,7,3,0),t(4588,10,2,0),
@@ -82277,12 +82332,12 @@ const thunderboltHellNotes=((t,h,f,s,T,F,S)=>[
   t(119719,4,2,0),t(119799,5,4,0),h(119958,6,2,120277),t(120357,7,3,0),
   t(120437,9,3,0),T(121075,7,3,1),T(121394,9,3,1),T(121554,8,2,1),
 // </thunderbolt-v3-hell-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
 const thunderboltHellChart=rhythmScrollFxChart(mhChart(62,thunderboltHellNotes,THUNDERBOLT_DURATION_MS,6),THUNDERBOLT_SCROLL_FX);
 
 // ===== Almagest(2026-12-05 新曲・ボス曲で Thunderbolt より上位。社長から届いた mp3。ジャケットは地球を抱く白いロボと「Almagest」の文字)=====
 const ALMAGEST_DURATION_MS=99840;
-const almagestEasyNotes=((t,h,f,s)=>[
+const almagestEasyNotes=mhLazyNotes((t,h,f,s)=>[
 // <almagest-v3-easy-notes>
   t(2883,0,12,0),t(3052,8,4,0),t(3389,7,4,0),t(4063,8,4,0),
   t(4231,7,4,0),h(4737,7,4,5411),t(6085,0,4,0),t(6422,0,4,0),
@@ -82349,8 +82404,8 @@ const almagestEasyNotes=((t,h,f,s)=>[
   t(93375,7,4,0),t(93543,5,4,0),t(94386,7,4,0),t(95397,8,4,0),
   t(95565,7,4,0),t(96071,8,4,0),t(96408,7,3,0),
 // </almagest-v3-easy-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
-const almagestNormalNotes=((t,h,f,s)=>[
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
+const almagestNormalNotes=mhLazyNotes((t,h,f,s)=>[
 // <almagest-v3-normal-notes>
   t(2378,6,2,0),t(2883,0,12,0),t(3052,5,4,0),t(3389,7,4,0),
   t(4063,5,4,0),t(4231,7,4,0),h(4737,8,4,5411,1),f(6085,3,3),
@@ -82432,8 +82487,8 @@ const almagestNormalNotes=((t,h,f,s)=>[
   t(94386,7,3,0),t(94891,9,3,0),t(95397,7,3,0),t(95565,9,3,0),
   t(95734,7,3,0),t(96071,5,3,0),t(96408,8,2,0),
 // </almagest-v3-normal-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
-const almagestHardNotes=((t,h,f,s)=>[
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
+const almagestHardNotes=mhLazyNotes((t,h,f,s)=>[
 // <almagest-v3-hard-notes>
   t(2378,8,1,0),t(2883,3,8,0),t(3052,0,4,0),t(3389,1,4,0),
   t(4063,3,4,0),t(4231,0,4,0),s(4737,5411,[[4737,4,4],[4821,2,3,2],[4905,1.5,3],[4990,1.5,3],[5074,1.5,2],[5158,2.5,3],[5242,2.5,3],[5327,2.5,3],[5411,2.5,4]]),f(6085,5,3),
@@ -82532,8 +82587,8 @@ const almagestHardNotes=((t,h,f,s)=>[
   t(95565,1,3,0),t(95734,3,3,0),t(96071,1,3,0),t(96324,4,1,0),
   t(96408,8,1,0),
 // </almagest-v3-hard-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
-const almagestExpertNotes=((t,h,f,s)=>[
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
+const almagestExpertNotes=mhLazyNotes((t,h,f,s)=>[
 // <almagest-v3-expert-notes>
   t(2041,2,1,0),t(2378,4,1,0),t(2883,3,8,0),t(2968,0,4,0),
   t(3052,5,4,0),t(3220,7,4,0),t(3389,0,4,0),s(3557,4147,[[3557,4,4],[3642,4,3],[3726,4,3],[3810,2.5,2],[3894,2.5,2,3],[3979,2,3],[4063,2,3],[4147,4,4]]),
@@ -82668,8 +82723,8 @@ const almagestExpertNotes=((t,h,f,s)=>[
   t(95565,4,3,0),t(95734,1,3,0),t(96071,3,3,0),t(96324,0,1,0),
   t(96408,7,1,0),t(96492,0,1,0),
 // </almagest-v3-expert-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
-const almagestMasterNotes=((t,h,f,s)=>[
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
+const almagestMasterNotes=mhLazyNotes((t,h,f,s)=>[
 // <almagest-v3-master-notes>
   t(2041,4,1,0),t(2378,6,1,0),t(2883,1,6,0),t(2968,9,3,0),
   t(3052,2,3,0),t(3220,7,3,0),t(3389,9,3,0),t(3557,8,2,0),
@@ -82819,7 +82874,7 @@ const almagestMasterNotes=((t,h,f,s)=>[
   t(95313,6,2,0),t(95397,0,2,0),t(95565,4,2,0),t(95734,2,2,0),
   t(96071,2,2,0),t(96324,7,1,0),t(96408,0,1,0),t(96492,7,1,0),
 // </almagest-v3-master-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
 // 流れの速さの演出(2026-12-05 社長「両方ボス曲」・台帳 r1205-001)。書き方は LAMIA・3y3s・NNRT と同じ変動の口(rhythmScrollFxChart)
 const ALMAGEST_SCROLL_FX=Object.freeze([
   // 2026-12-05 r1205-062 社長「アルマゲストもおかしい」: 止まって奥から一気に来る所(stop+rush 3か所)・一瞬戻る所(backHold)・1:14 の 0.25倍まで落ちる所を外し、
@@ -82841,7 +82896,7 @@ const almagestCharts=Object.freeze({
   MASTER:rhythmScrollFxChart(mhChart(9,almagestMasterNotes,ALMAGEST_DURATION_MS,6),ALMAGEST_SCROLL_FX),
 });
 // tools/mode/rhythm-hell-mix.js --song almagest --write で目印の内側と Lv. を書く(手で書き換えない)
-const almagestHellNotes=((t,h,f,s,T,F,S)=>[
+const almagestHellNotes=mhLazyNotes((t,h,f,s,T,F,S)=>[
 // <almagest-v3-hell-notes>
   t(2041,2,1,0),t(2378,4,1,0),t(2883,4,6,0),t(2968,7,3,0),
   t(3052,5,3,0),t(3220,7,3,0),t(3389,9,3,0),t(3557,8,2,0),
@@ -82998,12 +83053,12 @@ const almagestHellNotes=((t,h,f,s,T,F,S)=>[
   t(95987,4,2,0),t(96071,6,2,0),t(96324,4,1,0),t(96408,0,1,0),
   t(96492,2,1,0),
 // </almagest-v3-hell-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
 const almagestHellChart=rhythmScrollFxChart(mhChart(73,almagestHellNotes,ALMAGEST_DURATION_MS,6),ALMAGEST_SCROLL_FX);
 
 // ===== ココ☆ナツ(2026-12-06 新曲・無料の曲。社長から届いた mp4・頭に2秒の無音を足した版。ジャケットは海と空の4人と「ココ☆ナツ」の文字)=====
 const COCONATSU_DURATION_MS=99318;
-const coconatsuEasyNotes=((t,h,f,s)=>[
+const coconatsuEasyNotes=mhLazyNotes((t,h,f,s)=>[
 // <coconatsu-v3-easy-notes>
   t(2134,0,12,0),t(2305,2,6,0),t(3506,4,6,0),t(4878,4,6,0),
   t(5049,6,6,0),t(5564,6,6,0),t(6421,6,6,0),t(6935,6,6,0),
@@ -83046,8 +83101,8 @@ const coconatsuEasyNotes=((t,h,f,s)=>[
   t(93687,2,6,0),s(94030,95059,[[94030,2.5,2],[94416,3.3,2,2],[94802,4.2,2],[95059,4.8,2]]),s(94570,94673,[[94570,1,2],[94673,0.45,2]]),s(94840,94956,[[94840,2,2],[94956,1.6,2]]),
   t(96088,7,4,0),t(96431,4,6,0),h(96774,6,6,97889),
 // </coconatsu-v3-easy-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
-const coconatsuNormalNotes=((t,h,f,s)=>[
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
+const coconatsuNormalNotes=mhLazyNotes((t,h,f,s)=>[
 // <coconatsu-v3-normal-notes>
   t(2134,0,12,0),t(2305,2,6,0),t(3506,4,6,0),f(3849,6,6),
   t(4878,4,6,0),t(5049,6,6,0),t(5564,6,6,0),t(6421,4,6,0),
@@ -83095,8 +83150,8 @@ const coconatsuNormalNotes=((t,h,f,s)=>[
   t(93344,0,6,0),t(93687,2,6,0),s(94030,95059,[[94030,2.5,2],[94416,3.3,2,2],[94802,4.2,2],[95059,4.8,2]]),s(94570,94673,[[94570,1,2],[94673,0.45,2]]),
   s(94840,94956,[[94840,2,2],[94956,1.6,2]]),h(95402,7,3,96174),t(96431,2,6,0),h(96774,4,6,97889),
 // </coconatsu-v3-normal-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
-const coconatsuHardNotes=((t,h,f,s)=>[
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
+const coconatsuHardNotes=mhLazyNotes((t,h,f,s)=>[
 // <coconatsu-v3-hard-notes>
   t(2134,1,8,0),t(2305,6,5,0),f(3163,3,3),t(3506,4,5,0),
   t(3849,6,5,0),t(4192,7,5,0),t(4878,6,5,0),t(5049,4,5,0),
@@ -83163,8 +83218,8 @@ const coconatsuHardNotes=((t,h,f,s)=>[
   s(94390,94459,[[94390,1,2],[94459,0.45,2]]),s(94570,94647,[[94570,2,2],[94647,1.6,2]]),h(95231,7,5,96174),t(96431,6,5,0),
   s(96774,97889,[[96774,1,3],[97031,1,3,1],[97289,1.5,3],[97546,2,3],[97803,3.5,3,2],[97889,4,3]]),
 // </coconatsu-v3-hard-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
-const coconatsuExpertNotes=((t,h,f,s)=>[
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
+const coconatsuExpertNotes=mhLazyNotes((t,h,f,s)=>[
 // <coconatsu-v3-expert-notes>
   t(2134,0,8,0),t(2305,2,5,0),t(2820,5,3,0),f(3163,3,3),
   t(3506,0,5,0),t(3677,3,4,0),t(3849,0,5,0),t(4192,6,5,0),
@@ -83246,8 +83301,8 @@ const coconatsuExpertNotes=((t,h,f,s)=>[
   t(96431,2,3,0),f(96431,7,3),t(96774,2,5,0),s(96860,97889,[[96860,3,4],[97289,3,3],[97546,3,3,1],[97803,4.5,2,2],[97889,5,2]]),
   f(97460,2,5),t(97975,4,5,0),
 // </coconatsu-v3-expert-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
-const coconatsuMasterNotes=((t,h,f,s)=>[
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
+const coconatsuMasterNotes=mhLazyNotes((t,h,f,s)=>[
 // <coconatsu-v3-master-notes>
   t(2134,4,6,0),t(2305,7,4,0),t(2820,10,2,0),t(2991,7,4,0),
   f(3163,4,2,1),t(3506,5,4,0),t(3677,7,3,0),t(3849,8,4,0),
@@ -83338,7 +83393,7 @@ const coconatsuMasterNotes=((t,h,f,s)=>[
   t(96431,7,4,0),t(96603,5,4,0),t(96774,7,4,0),s(96860,97889,[[96860,3,3],[97289,3,2],[97546,3,2,1],[97803,4.5,2,2],[97889,5,2]]),
   s(97117,97546,[[97117,1,2,2],[97546,2,2]]),t(97975,3,4,0),
 // </coconatsu-v3-master-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
 // 流れの速さの演出(2026-12-06 社長「音楽にあわせてテンポよく止まって動いて」)。決まりは検査⑧(docs/rules/CHART_ENGINE.md・スキル 6-3)
 const COCONATSU_SCROLL_FX=Object.freeze([
   // 止まる所は、音が一瞬抜ける拍に1拍だけ(止まる間と、動き出してから0.25秒はノーツを置かない=coconatsu-v3-draw.json の clear)
@@ -83370,7 +83425,7 @@ const coconatsuCharts=Object.freeze({
   MASTER:rhythmScrollFxChart(rhythmDecorChart(mhChart(9,coconatsuMasterNotes,COCONATSU_DURATION_MS,6),COCONATSU_DECOR.MASTER),COCONATSU_SCROLL_FX),
 });
 // tools/mode/rhythm-hell-mix.js --song coconatsu --write で目印の内側と Lv. を書く(手で書き換えない)
-const coconatsuHellNotes=((t,h,f,s,T,F,S)=>[
+const coconatsuHellNotes=mhLazyNotes((t,h,f,s,T,F,S)=>[
 // <coconatsu-v3-hell-notes>
   t(2134,6,6,0),t(2305,8,4,0),t(2391,7,3,0),t(2648,10,2,0),
   t(2820,6,2,0),t(2991,7,4,0),f(3163,10,2),t(3506,7,4,0),
@@ -83477,12 +83532,12 @@ const coconatsuHellNotes=((t,h,f,s,T,F,S)=>[
   T(95745,3,3,1),T(96431,5,4,1),T(96603,7,4,1),S(96860,97889,[[96860,4,3,1,0],[97210,4,3,1,0],[97289,4,2,0.75,0],[97296,4,3,0.75,0],[97381,4,3,0.5,0],[97467,4,3,0.25,0],[97546,4,2,0,0],[97553,4.027,3,0,0],[97639,4.362,3,0,0],[97724,4.693,3,0,0],[97803,5,2,0,0],[97889,5,2,0,0]],0,'R'),
   t(97460,3,4,0),t(97975,0,4,0),
 // </coconatsu-v3-hell-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
 const coconatsuHellChart=rhythmScrollFxChart(rhythmDecorChart(mhChart(40,coconatsuHellNotes,COCONATSU_DURATION_MS,6),COCONATSU_DECOR.HELL),COCONATSU_SCROLL_FX);
 
 // 2026-12-06 新曲 Sweet trap or spicy bullet(きゅうこ作・完全オリジナル)
 const SWEET_TRAP_DURATION_MS=257646;
-const sweetTrapEasyNotes=((t,h,f,s)=>[
+const sweetTrapEasyNotes=mhLazyNotes((t,h,f,s)=>[
 // <sweet-trap-v3-easy-notes>
   h(2073,0,6,2690),t(4190,0,12,0),t(4543,0,4,0),t(5602,0,6,0),
   h(6131,2,6,7014),t(7190,4,6,0),t(7367,2,6,0),t(8073,4,6,0),
@@ -83608,8 +83663,8 @@ const sweetTrapEasyNotes=((t,h,f,s)=>[
   t(248778,0,6,0),t(249131,6,6,0),t(249661,4,6,0),t(250190,2,6,0),
   t(250543,0,6,0),t(251073,0,6,0),t(251955,2,6,0),h(253543,0,12,254955),
 // </sweet-trap-v3-easy-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
-const sweetTrapNormalNotes=((t,h,f,s)=>[
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
+const sweetTrapNormalNotes=mhLazyNotes((t,h,f,s)=>[
 // <sweet-trap-v3-normal-notes>
   h(2073,4,6,2690),t(2778,8,4,0),t(4190,0,12,0),t(4543,9,3,0),
   t(5602,6,6,0),h(6131,6,6,7014),t(7190,4,6,0),t(7367,2,6,0),
@@ -83756,8 +83811,8 @@ const sweetTrapNormalNotes=((t,h,f,s)=>[
   t(250543,6,6,0),t(251073,6,6,0),t(251602,8,4,0),t(251955,6,6,0),
   h(253543,0,12,254955),
 // </sweet-trap-v3-normal-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
-const sweetTrapHardNotes=((t,h,f,s)=>[
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
+const sweetTrapHardNotes=mhLazyNotes((t,h,f,s)=>[
 // <sweet-trap-v3-hard-notes>
   h(2073,2,5,2690),t(2778,7,4,0),h(3308,4,1,3926,0,[[3308,4,1],[3661,3,3],[3926,2,5]]),t(4190,0,5,0),
   t(4543,3,3,0),t(4896,5,4,0),t(5602,6,5,0),h(6131,7,5,7014),
@@ -83961,8 +84016,8 @@ const sweetTrapHardNotes=((t,h,f,s)=>[
   t(251602,7,4,0),t(251955,4,5,0),t(252043,3,4,0),t(252749,0,4,0),
   t(252837,3,4,0),h(253543,4,8,254955),
 // </sweet-trap-v3-hard-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
-const sweetTrapExpertNotes=((t,h,f,s)=>[
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
+const sweetTrapExpertNotes=mhLazyNotes((t,h,f,s)=>[
 // <sweet-trap-v3-expert-notes>
   s(2073,3484,[[2073,2,2],[2337,2,3],[2514,2,4],[2602,2,4,1],[2778,2.5,4],[3043,3,4,2],[3220,4,3],[3484,2,2]]),t(2426,9,3,0),t(2778,10,2,0),t(3837,1,3,0),
   t(4190,0,8,0),t(4543,3,3,0),t(4896,3,4,0),t(5602,4,5,0),
@@ -84191,8 +84246,8 @@ const sweetTrapExpertNotes=((t,h,f,s)=>[
   t(250720,7,4,0),t(251073,7,5,0),h(251249,5,4,252573),t(251602,0,4,0),
   t(251955,0,4,0),t(252131,0,4,0),h(252837,10,1,253367,0,[[252837,10,1],[253190,9,3]]),h(253543,3,8,254955),
 // </sweet-trap-v3-expert-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
-const sweetTrapMasterNotes=((t,h,f,s)=>[
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
+const sweetTrapMasterNotes=mhLazyNotes((t,h,f,s)=>[
 // <sweet-trap-v3-master-notes>
   s(2073,3484,[[2073,0.5,2],[2337,0.5,2],[2602,0.5,2],[2867,2.5,2],[3131,4.5,2,1],[3396,3.5,2,2],[3484,3,2]]),t(2778,0,3,0),s(2955,3484,[[2955,2,2,3],[3484,1,2]]),t(3661,3,4,0),
   t(3837,6,2,0),t(4190,2,6,0),t(4543,2,2,0),t(4720,0,4,0),
@@ -84453,7 +84508,7 @@ const sweetTrapMasterNotes=((t,h,f,s)=>[
   h(251249,7,3,252573),t(251602,3,3,0),t(251955,2,4,0),t(252131,0,3,0),
   h(252837,10,1,253367,0,[[252837,10,1],[253190,9,3]]),h(253543,6,6,254955),
 // </sweet-trap-v3-master-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
 const sweetTrapCharts=Object.freeze({
   EASY:mhChart(1,sweetTrapEasyNotes,SWEET_TRAP_DURATION_MS,6),
   NORMAL:mhChart(1,sweetTrapNormalNotes,SWEET_TRAP_DURATION_MS,6),
@@ -84462,7 +84517,7 @@ const sweetTrapCharts=Object.freeze({
   MASTER:mhChart(1,sweetTrapMasterNotes,SWEET_TRAP_DURATION_MS,6)
 });
 // tools/mode/rhythm-hell-mix.js --song sweet_trap --write で目印の内側と Lv. を書く(手で書き換えない)
-const sweetTrapHellNotes=((t,h,f,s,T,F,S)=>[
+const sweetTrapHellNotes=mhLazyNotes((t,h,f,s,T,F,S)=>[
 // <sweet-trap-v3-hell-notes>
   S(2073,3484,[[2073,0.5,2,0,0],[2602,0.5,2,0,0],[2867,2.5,2,0,0],[3131,4.5,2,0,0],[3396,3.5,2,0,0],[3484,3,2,0,0]],0,'L'),t(3661,8,4,0),t(3837,10,2,0),t(4190,6,6,0),
   t(4367,8,4,0),t(4543,8,2,0),t(4720,7,4,0),t(4896,9,3,0),
@@ -84723,12 +84778,12 @@ const sweetTrapHellNotes=((t,h,f,s,T,F,S)=>[
   t(250190,3,4,0),t(250367,3,3,0),t(250543,7,4,0),t(251073,7,4,0),
   h(251249,7,3,252573),h(253543,6,6,254955)
 // </sweet-trap-v3-hell-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
 const sweetTrapHellChart=mhChart(39,sweetTrapHellNotes,SWEET_TRAP_DURATION_MS,6);
 
 // 2026-12-06 新曲 Sweet trap or spicy bullet(きゅうこ作・完全オリジナル) のショート版(原曲の頭から)
 const SWEET_TRAP_SHORT_DURATION_MS=111438;
-const sweetTrapShortEasyNotes=((t,h,f,s)=>[
+const sweetTrapShortEasyNotes=mhLazyNotes((t,h,f,s)=>[
 // <sweet-trap-short-v3-easy-notes>
   h(2073,0,6,2690),t(4190,0,12,0),t(4543,0,4,0),t(5602,0,6,0),
   h(6131,2,6,7014),t(7190,4,6,0),t(7367,2,6,0),t(8073,4,6,0),
@@ -84779,8 +84834,8 @@ const sweetTrapShortEasyNotes=((t,h,f,s)=>[
   t(106190,6,6,0),t(106543,6,6,0),t(107602,6,6,0),t(107955,0,12,0),
   t(108661,6,6,0),t(109014,6,6,0),
 // </sweet-trap-short-v3-easy-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
-const sweetTrapShortNormalNotes=((t,h,f,s)=>[
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
+const sweetTrapShortNormalNotes=mhLazyNotes((t,h,f,s)=>[
 // <sweet-trap-short-v3-normal-notes>
   h(2073,4,6,2690),t(2778,8,4,0),t(4190,0,12,0),t(4543,9,3,0),
   t(5602,6,6,0),h(6131,6,6,7014),t(7190,4,6,0),t(7367,2,6,0),
@@ -84840,8 +84895,8 @@ const sweetTrapShortNormalNotes=((t,h,f,s)=>[
   t(106190,6,6,0),t(106543,6,6,0),t(107426,4,6,0),t(107602,4,6,0),
   t(107955,0,12,0),t(108661,0,6,0),t(109014,4,6,0),t(109367,2,6,0),
 // </sweet-trap-short-v3-normal-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
-const sweetTrapShortHardNotes=((t,h,f,s)=>[
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
+const sweetTrapShortHardNotes=mhLazyNotes((t,h,f,s)=>[
 // <sweet-trap-short-v3-hard-notes>
   h(2073,2,5,2690),t(2778,7,4,0),h(3308,4,1,3926,0,[[3308,4,1],[3661,3,3],[3926,2,5]]),t(4190,0,5,0),
   t(4543,3,3,0),t(4896,5,4,0),t(5602,6,5,0),h(6131,7,5,7014),
@@ -84924,8 +84979,8 @@ const sweetTrapShortHardNotes=((t,h,f,s)=>[
   t(107955,2,5,0),t(108308,6,5,0),t(108661,4,5,0),f(109014,7,5),
   t(109367,6,5,0),
 // </sweet-trap-short-v3-hard-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
-const sweetTrapShortExpertNotes=((t,h,f,s)=>[
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
+const sweetTrapShortExpertNotes=mhLazyNotes((t,h,f,s)=>[
 // <sweet-trap-short-v3-expert-notes>
   s(2073,3484,[[2073,2,2],[2337,2,3],[2514,2,4],[2602,2,4,1],[2778,2.5,4],[3043,3,4,2],[3220,4,3],[3484,2,2]]),t(2426,9,3,0),t(2778,10,2,0),t(3837,1,3,0),
   t(4190,0,8,0),t(4543,3,3,0),t(4896,3,4,0),t(5602,4,5,0),
@@ -85015,8 +85070,8 @@ const sweetTrapShortExpertNotes=((t,h,f,s)=>[
   h(107426,4,5,108837),t(107955,1,2,0),t(108308,1,2,0),t(109014,6,5,0),
   t(109190,7,5,0),t(109367,6,5,0),
 // </sweet-trap-short-v3-expert-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
-const sweetTrapShortMasterNotes=((t,h,f,s)=>[
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
+const sweetTrapShortMasterNotes=mhLazyNotes((t,h,f,s)=>[
 // <sweet-trap-short-v3-master-notes>
   s(2073,3484,[[2073,0.5,2],[2337,0.5,2],[2602,0.5,2],[2867,2.5,2],[3131,4.5,2,1],[3396,3.5,2,2],[3484,3,2]]),t(2778,0,3,0),s(2955,3484,[[2955,2,2,3],[3484,1,2]]),t(3661,3,4,0),
   t(3837,6,2,0),t(4190,2,6,0),t(4543,2,2,0),t(4720,0,4,0),
@@ -85120,7 +85175,7 @@ const sweetTrapShortMasterNotes=((t,h,f,s)=>[
   t(108131,5,4,0),t(108308,5,4,0),t(109014,0,2,0),t(109014,4,2,0),
   t(109190,3,2,0),t(109190,7,2,0),t(109367,6,2,0),t(109367,10,2,0),
 // </sweet-trap-short-v3-master-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
 const sweetTrapShortCharts=Object.freeze({
   EASY:mhChart(1,sweetTrapShortEasyNotes,SWEET_TRAP_SHORT_DURATION_MS,6),
   NORMAL:mhChart(1,sweetTrapShortNormalNotes,SWEET_TRAP_SHORT_DURATION_MS,6),
@@ -85129,7 +85184,7 @@ const sweetTrapShortCharts=Object.freeze({
   MASTER:mhChart(1,sweetTrapShortMasterNotes,SWEET_TRAP_SHORT_DURATION_MS,6)
 });
 // tools/mode/rhythm-hell-mix.js --song sweet_trap_short --write で目印の内側と Lv. を書く(手で書き換えない)
-const sweetTrapShortHellNotes=((t,h,f,s,T,F,S)=>[
+const sweetTrapShortHellNotes=mhLazyNotes((t,h,f,s,T,F,S)=>[
 // <sweet-trap-short-v3-hell-notes>
   S(2073,3484,[[2073,0.5,2,0,0],[2602,0.5,2,0,0],[2867,2.5,2,0,0],[3131,4.5,2,0,0],[3396,3.5,2,0,0],[3484,3,2,0,0]],0,'L'),t(3661,8,4,0),t(3837,10,2,0),t(4190,6,6,0),
   t(4367,8,4,0),t(4543,8,2,0),t(4720,7,4,0),t(4896,9,3,0),
@@ -85237,12 +85292,12 @@ const sweetTrapShortHellNotes=((t,h,f,s,T,F,S)=>[
   t(107602,5,4,0),t(107955,5,4,0),t(108308,5,4,0),t(109014,5,4,0),
   t(109190,3,4,0),t(109367,5,4,0)
 // </sweet-trap-short-v3-hell-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
 const sweetTrapShortHellChart=mhChart(39,sweetTrapShortHellNotes,SWEET_TRAP_SHORT_DURATION_MS,6);
 
 // ネジは1本(2026-12-07 社長・イッサ博士の新曲・ストーリー付き)。頭に2秒の無音を足した音源で解析した
 const NEJI_WA_IPPON_DURATION_MS=142752;
-const nejiWaIpponEasyNotes=((t,h,f,s)=>[
+const nejiWaIpponEasyNotes=mhLazyNotes((t,h,f,s)=>[
 // <neji-wa-ippon-v3-easy-notes>
   t(2711,0,6,0),t(4325,0,12,0),t(5535,0,6,0),t(5939,2,6,0),
   t(6342,0,6,0),t(7552,2,6,0),t(7955,2,6,0),h(9164,4,6,10373),
@@ -85301,8 +85356,8 @@ const nejiWaIpponEasyNotes=((t,h,f,s)=>[
   t(139471,0,6,0),t(139875,0,6,0),t(140278,0,6,0),t(141085,2,6,0),
   t(141489,0,3,0),t(141489,9,3,0),
 // </neji-wa-ippon-v3-easy-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
-const nejiWaIpponNormalNotes=((t,h,f,s)=>[
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
+const nejiWaIpponNormalNotes=mhLazyNotes((t,h,f,s)=>[
 // <neji-wa-ippon-v3-normal-notes>
   t(2711,2,6,0),t(3921,0,12,0),t(4325,2,6,0),t(5535,4,6,0),
   t(5939,6,6,0),t(6342,4,6,0),t(7552,6,6,0),t(7955,2,6,0),
@@ -85370,8 +85425,8 @@ const nejiWaIpponNormalNotes=((t,h,f,s)=>[
   t(139471,0,12,0),f(139875,2,6),t(140278,4,6,0),t(141085,6,6,0),
   t(141489,9,3,0),t(141489,0,3,0),
 // </neji-wa-ippon-v3-normal-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
-const nejiWaIpponHardNotes=((t,h,f,s)=>[
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
+const nejiWaIpponHardNotes=mhLazyNotes((t,h,f,s)=>[
 // <neji-wa-ippon-v3-hard-notes>
   t(2711,4,5,0),t(2913,7,5,0),t(3921,4,8,0),t(4325,7,5,0),
   t(4728,7,4,0),t(5132,7,5,0),t(5535,6,5,0),t(5939,7,5,0),
@@ -85463,8 +85518,8 @@ const nejiWaIpponHardNotes=((t,h,f,s)=>[
   t(139875,7,5,0),t(140278,4,5,0),t(140480,7,5,0),t(140682,4,5,0),
   t(141085,7,5,0),t(141489,2,4,0),t(141489,9,3,0),
 // </neji-wa-ippon-v3-hard-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
-const nejiWaIpponExpertNotes=((t,h,f,s)=>[
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
+const nejiWaIpponExpertNotes=mhLazyNotes((t,h,f,s)=>[
 // <neji-wa-ippon-v3-expert-notes>
   t(2711,4,5,0),t(2913,7,5,0),t(3921,3,8,0),t(4325,6,5,0),
   t(4527,4,5,0),t(4728,4,4,0),t(5132,4,5,0),t(5535,6,5,0),
@@ -85575,8 +85630,8 @@ const nejiWaIpponExpertNotes=((t,h,f,s)=>[
   h(139471,4,5,140379),t(139875,1,2,0),t(140480,7,5,0),t(140682,4,5,0),
   t(140883,6,5,0),t(141085,7,5,0),t(141489,6,4,0),t(141489,0,3,0),
 // </neji-wa-ippon-v3-expert-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
-const nejiWaIpponMasterNotes=((t,h,f,s)=>[
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
+const nejiWaIpponMasterNotes=mhLazyNotes((t,h,f,s)=>[
 // <neji-wa-ippon-v3-master-notes>
   t(2711,5,4,0),t(2913,7,4,0),h(3114,5,3,3720),t(3921,2,6,0),
   t(4325,5,4,0),t(4527,7,4,0),t(4728,1,3,0),t(5132,5,4,0),
@@ -85703,7 +85758,7 @@ const nejiWaIpponMasterNotes=((t,h,f,s)=>[
   f(139875,6,4,2),t(140480,0,4,0),t(140682,0,4,0),t(140883,0,4,0),
   t(141085,0,4,0),t(141287,1,4,0),t(141287,7,3,0),t(141489,1,4,0),
 // </neji-wa-ippon-v3-master-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
 const nejiWaIpponCharts=Object.freeze({
   EASY:mhChart(1,nejiWaIpponEasyNotes,NEJI_WA_IPPON_DURATION_MS,6),
   NORMAL:mhChart(1,nejiWaIpponNormalNotes,NEJI_WA_IPPON_DURATION_MS,6),
@@ -85712,7 +85767,7 @@ const nejiWaIpponCharts=Object.freeze({
   MASTER:mhChart(1,nejiWaIpponMasterNotes,NEJI_WA_IPPON_DURATION_MS,6)
 });
 // tools/mode/rhythm-hell-mix.js --song neji_wa_ippon --write で目印の内側と Lv. を書く(手で書き換えない)
-const nejiWaIpponHellNotes=((t,h,f,s,T,F,S)=>[
+const nejiWaIpponHellNotes=mhLazyNotes((t,h,f,s,T,F,S)=>[
 // <neji-wa-ippon-v3-hell-notes>
   t(2106,4,2,0),h(2307,5,3,2711),t(2913,7,4,0),t(3114,5,3,0),
   h(3417,3,4,3921),t(4325,2,6,0),h(4527,5,4,4930),t(5132,3,4,0),
@@ -85849,12 +85904,12 @@ const nejiWaIpponHellNotes=((t,h,f,s,T,F,S)=>[
   t(140682,3,4,0),t(140782,0,4,0),t(140883,3,4,0),t(141085,7,4,0),
   t(141186,5,4,0),t(141287,8,4,0),t(141489,5,4,0),
 // </neji-wa-ippon-v3-hell-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
 const nejiWaIpponHellChart=mhChart(42,nejiWaIpponHellNotes,NEJI_WA_IPPON_DURATION_MS,6);
 
 // だって、すきだもん…(2026-12-09 社長・もものセカンドシングル)。頭に2秒の無音を足した音源で解析した
 const DATTE_SUKIDAMON_DURATION_MS=122040;
-const datteSukidamonEasyNotes=((t,h,f,s)=>[
+const datteSukidamonEasyNotes=mhLazyNotes((t,h,f,s)=>[
 // <datte-sukidamon-v3-easy-notes>
   t(2929,0,6,0),t(3217,0,4,0),h(4083,1,4,4515),t(4948,3,3,0),
   t(5525,0,12,0),t(6390,0,6,0),t(7832,3,4,0),t(8697,4,6,0),
@@ -85909,9 +85964,9 @@ const datteSukidamonEasyNotes=((t,h,f,s)=>[
   t(117421,6,6,0),t(118286,6,6,0),t(118574,0,3,0),t(118574,9,3,0),
   t(119151,6,6,0),t(119728,6,6,0),t(120593,4,6,0),
 // </datte-sukidamon-v3-easy-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
 
-const datteSukidamonNormalNotes=((t,h,f,s)=>[
+const datteSukidamonNormalNotes=mhLazyNotes((t,h,f,s)=>[
 // <datte-sukidamon-v3-normal-notes>
   h(2641,5,3,3001),t(3217,1,4,0),h(4083,0,4,4515),t(4948,2,2,0),
   t(5525,0,12,0),t(6390,0,6,0),f(7255,0,6),t(7832,1,4,0),
@@ -85974,9 +86029,9 @@ const datteSukidamonNormalNotes=((t,h,f,s)=>[
   t(118286,4,6,0),t(118574,2,6,0),t(119151,0,6,0),t(119440,0,6,0),
   f(119728,0,6),t(120016,2,6,0),t(120593,4,6,0),
 // </datte-sukidamon-v3-normal-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
 
-const datteSukidamonHardNotes=((t,h,f,s)=>[
+const datteSukidamonHardNotes=mhLazyNotes((t,h,f,s)=>[
 // <datte-sukidamon-v3-hard-notes>
   h(2641,7,3,3001),t(3145,3,8,0),t(3217,3,4,0),s(4083,4515,[[4083,1,4,1],[4299,1.5,3],[4371,3,3],[4443,3,2],[4515,2.5,2]]),
   t(4587,0,5,0),f(4876,0,5),t(5525,0,5,0),t(5669,2,5,0),
@@ -86062,9 +86117,9 @@ const datteSukidamonHardNotes=((t,h,f,s)=>[
   t(119440,0,5,0),t(119656,2,4,0),f(119728,0,5),t(120016,0,5,0),
   t(120593,0,5,0),
 // </datte-sukidamon-v3-hard-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
 
-const datteSukidamonExpertNotes=((t,h,f,s)=>[
+const datteSukidamonExpertNotes=mhLazyNotes((t,h,f,s)=>[
 // <datte-sukidamon-v3-expert-notes>
   t(2641,5,3,0),t(2929,7,5,0),t(3145,3,8,0),t(3217,0,4,0),
   t(3722,7,5,0),t(4011,0,5,0),t(4083,7,4,0),t(4371,7,5,0),
@@ -86165,9 +86220,9 @@ const datteSukidamonExpertNotes=((t,h,f,s)=>[
   t(119151,7,3,0),t(119440,2,5,0),t(119656,7,4,0),f(119728,2,5),
   t(120016,4,5,0),t(120305,6,5,0),t(120593,1,3,0),t(120593,7,4,0),
 // </datte-sukidamon-v3-expert-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
 
-const datteSukidamonMasterNotes=((t,h,f,s)=>[
+const datteSukidamonMasterNotes=mhLazyNotes((t,h,f,s)=>[
 // <datte-sukidamon-v3-master-notes>
   t(2641,4,2,0),t(2929,5,4,0),t(3001,0,4,0),t(3145,4,6,0),
   t(3217,0,3,0),t(3434,5,4,0),t(3722,7,4,0),s(4011,5164,[[4011,3,3],[4155,3,2],[4299,3,2],[4443,4,2],[4515,3.5,2],[4587,2,2],[4659,2,2],[4731,2.5,2],[4876,4.5,2],[5020,4.5,2],[5164,4.5,3]]),
@@ -86284,7 +86339,7 @@ const datteSukidamonMasterNotes=((t,h,f,s)=>[
   t(119440,3,4,0),t(119656,3,3,0),f(119728,5,4,2),t(120016,7,4,0),
   t(120016,2,3,0),t(120305,5,4,0),t(120593,3,4,0),t(120593,9,3,0),
 // </datte-sukidamon-v3-master-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
 
 const datteSukidamonCharts=Object.freeze({
   EASY:mhChart(1,datteSukidamonEasyNotes,DATTE_SUKIDAMON_DURATION_MS,6),
@@ -86294,7 +86349,7 @@ const datteSukidamonCharts=Object.freeze({
   MASTER:mhChart(1,datteSukidamonMasterNotes,DATTE_SUKIDAMON_DURATION_MS,6)
 });
 // tools/mode/rhythm-hell-mix.js --song datte_sukidamon --write で目印の内側と Lv. を書く(手で書き換えない)
-const datteSukidamonHellNotes=((t,h,f,s,T,F,S)=>[
+const datteSukidamonHellNotes=mhLazyNotes((t,h,f,s,T,F,S)=>[
 // <datte-sukidamon-v3-hell-notes>
   t(2641,2,2,0),t(2929,3,4,0),t(3001,5,4,0),t(3145,2,6,0),
   t(3217,5,3,0),t(3434,7,4,0),t(3722,8,4,0),h(4011,0,2,5164),
@@ -86411,12 +86466,12 @@ const datteSukidamonHellNotes=((t,h,f,s,T,F,S)=>[
   t(119440,7,3,0),t(119656,1,3,0),f(119728,3,4),t(120016,0,4,0),
   t(120088,3,3,0),t(120305,7,4,0),t(120305,2,3,0),f(120593,3,4),
 // </datte-sukidamon-v3-hell-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
 const datteSukidamonHellChart=mhChart(42,datteSukidamonHellNotes,DATTE_SUKIDAMON_DURATION_MS,6);
 
 // 「またね」のあとで(2026-12-09 社長・みゅあのセカンドシングル)。頭に2秒の無音を足した音源で解析した。拍のずれの曲線(warpPoints)あり
 const MATANE_NO_ATODE_DURATION_MS=147720;
-const mataneNoAtodeEasyNotes=((t,h,f,s)=>[
+const mataneNoAtodeEasyNotes=mhLazyNotes((t,h,f,s)=>[
 // <matane-no-atode-v3-easy-notes>
   t(2501,1,4,0),t(3276,0,6,0),t(4568,0,6,0),h(5347,2,3,6774,0,[[5347,2,3],[5865,1,4],[6255,1,4],[6774,0,6]]),
   t(8460,2,6,0),t(9498,4,6,0),t(10278,2,6,0),t(10539,4,6,0),
@@ -86464,9 +86519,9 @@ const mataneNoAtodeEasyNotes=((t,h,f,s)=>[
   t(138732,2,6,0),t(139246,4,6,0),t(140276,6,6,0),t(140791,6,6,0),
   t(141307,6,6,0),h(141822,4,6,143885),
 // </matane-no-atode-v3-easy-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
 
-const mataneNoAtodeNormalNotes=((t,h,f,s)=>[
+const mataneNoAtodeNormalNotes=mhLazyNotes((t,h,f,s)=>[
 // <matane-no-atode-v3-normal-notes>
   t(2501,3,4,0),t(3276,0,6,0),t(4568,0,6,0),t(4828,2,6,0),
   h(5347,2,2,6774,1,[[5347,2,2],[5865,2,3],[6255,1,4],[6774,0,6]]),t(8460,2,6,0),t(9498,6,6,0),t(10278,4,6,0),
@@ -86521,9 +86576,9 @@ const mataneNoAtodeNormalNotes=((t,h,f,s)=>[
   t(139246,0,6,0),f(139760,0,6),t(140276,0,6,0),t(140791,4,6,0),
   t(141307,0,6,0),h(141822,4,6,143885),t(144917,2,6,0),
 // </matane-no-atode-v3-normal-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
 
-const mataneNoAtodeHardNotes=((t,h,f,s)=>[
+const mataneNoAtodeHardNotes=mhLazyNotes((t,h,f,s)=>[
 // <matane-no-atode-v3-hard-notes>
   t(2501,5,4,0),t(2759,7,5,0),t(3276,4,5,0),h(3793,8,4,4439),
   t(4568,4,5,0),t(4828,7,5,0),s(5347,6774,[[5347,3,4],[5476,3,4,4],[5736,2,3,4],[6255,1.5,3,4],[6644,1,2],[6774,1,2]],1),t(7422,2,5,0),
@@ -86604,9 +86659,9 @@ const mataneNoAtodeHardNotes=((t,h,f,s)=>[
   t(140791,2,5,0),t(141307,0,5,0),t(141565,0,5,0),t(141822,2,5,0),
   s(142080,143885,[[142080,1,2,1],[142338,1.5,3,2],[142596,2,4,1],[142854,1,4,2],[143111,0,4],[143369,0,4],[143627,0,3],[143885,0,2]],1),t(144917,0,5,0),
 // </matane-no-atode-v3-hard-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
 
-const mataneNoAtodeExpertNotes=((t,h,f,s)=>[
+const mataneNoAtodeExpertNotes=mhLazyNotes((t,h,f,s)=>[
 // <matane-no-atode-v3-expert-notes>
   t(2501,7,4,0),h(2759,2,5,3793),t(3276,8,2,0),h(4568,2,5,6384),
   h(4698,9,2,6384),s(6644,8460,[[6644,0,3],[7033,2.5,3],[7422,5,3],[7811,5,3],[8201,5,3],[8460,5,3]]),t(7422,2,5,0),f(7941,0,5),
@@ -86694,9 +86749,9 @@ const mataneNoAtodeExpertNotes=((t,h,f,s)=>[
   s(141822,143885,[[141822,3,2,3],[142080,2.5,3,1],[142338,3,3,2],[142596,3.5,4,1],[142854,3,4,2],[143111,1.5,4],[143369,1.5,3],[143627,1.5,3],[143885,1.5,2]],1),t(142338,0,5,0),t(142596,1,5,0),t(142854,0,5,0),
   t(143369,0,2,0),t(144917,0,5,0),
 // </matane-no-atode-v3-expert-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
 
-const mataneNoAtodeMasterNotes=((t,h,f,s)=>[
+const mataneNoAtodeMasterNotes=mhLazyNotes((t,h,f,s)=>[
 // <matane-no-atode-v3-master-notes>
   t(2501,7,3,0),h(2759,3,4,3793),h(2888,9,2,3793),h(4568,1,4,6384),
   t(5347,6,4,0),t(5865,6,4,0),s(6644,8460,[[6644,0,2],[7033,2.5,2],[7422,5,2],[7811,5,2],[8201,5,2],[8460,5,2]]),f(7941,1,4,1),
@@ -86797,7 +86852,7 @@ const mataneNoAtodeMasterNotes=((t,h,f,s)=>[
   t(141565,5,4,0),t(141822,8,4,0),s(142080,143885,[[142080,3,2,1],[142338,3.5,2,2],[142596,4,3,1],[142854,3.5,3,2],[143111,2,3],[143369,2,3],[143627,2,2],[143885,2,2]],1),t(142983,8,4,0),
   s(143111,143885,[[143111,4,2,3],[143885,5,2]],0,[143176,143305,143434,143563,143691,143820]),t(144917,0,4,0),
 // </matane-no-atode-v3-master-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
 
 const mataneNoAtodeCharts=Object.freeze({
   EASY:mhChart(1,mataneNoAtodeEasyNotes,MATANE_NO_ATODE_DURATION_MS,6),
@@ -86807,7 +86862,7 @@ const mataneNoAtodeCharts=Object.freeze({
   MASTER:mhChart(1,mataneNoAtodeMasterNotes,MATANE_NO_ATODE_DURATION_MS,6)
 });
 // tools/mode/rhythm-hell-mix.js --song matane_no_atode --write で目印の内側と Lv. を書く(手で書き換えない)
-const mataneNoAtodeHellNotes=((t,h,f,s,T,F,S)=>[
+const mataneNoAtodeHellNotes=mhLazyNotes((t,h,f,s,T,F,S)=>[
 // <matane-no-atode-v3-hell-notes>
   t(2501,7,3,0),h(2759,3,4,3793),h(2888,9,2,3793),h(4568,5,4,6384),
   t(5347,0,4,0),t(5865,0,4,0),S(6644,8460,[[6644,0,2,0,0],[7033,2.5,2,0,0],[7422,5,2,0,0],[8460,5,2,0,0]],0,'R'),t(7422,5,4,0),
@@ -86926,7 +86981,7 @@ const mataneNoAtodeHellNotes=((t,h,f,s,T,F,S)=>[
   t(141565,0,4,0),t(141822,1,4,0),S(142080,143885,[[142080,2,2,0,0],[142221,2.273,2,0,0],[142338,2.5,2,0,0],[142350,2.523,2,0,0],[142480,2.775,2,0,0],[142596,3,3,0,0],[142609,2.975,2,0,0],[142738,2.725,2,0,0],[142854,2.5,3,0.25,0],[142867,2.424,2,0.25,0],[142996,1.671,2,0.5,0],[143111,1,3,0.75,0],[143126,1,2,0.75,0],[143255,1,2,1,0],[143885,1,2,1,0]],1,'L'),T(142596,10,2,1),
   S(142854,143369,[[142854,5,2,1,0],[143369,3,2,1,0]],0,'R'),t(144917,1,4,0),
 // </matane-no-atode-v3-hell-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
 const mataneNoAtodeHellChart=mhChart(35,mataneNoAtodeHellNotes,MATANE_NO_ATODE_DURATION_MS,6);
 
 // HELL(デバッグ専用・2026-10-11)。参考譜面の空中(空中のタップ・高さのあるスライド)を土台に、親指2本で押せる形へ直した譜面
@@ -87150,7 +87205,7 @@ const kazeGaSoyoguCharts=Object.freeze({
 //   読み込み時に1回だけ決めると、開きっぱなしの端末で永久に切り替わらない
 //   (運用ルール⑥-4で実際に踏んだ失敗)。
 // ============================================================================
-const monsterHeroV4EasyNotes=((t,h,f,s)=>[
+const monsterHeroV4EasyNotes=mhLazyNotes((t,h,f,s)=>[
 // <monster-hero-v4-easy-notes>
   t(2805,7,4,0),t(4018,8,4,0),t(5404,7,4,0),h(5577,8,4,6443),
   t(6790,7,4,0),t(6963,8,4,0),h(7483,7,4,8349),t(9215,5,4,0),
@@ -87216,9 +87271,9 @@ const monsterHeroV4EasyNotes=((t,h,f,s)=>[
   t(148168,4,6,0),t(148861,7,4,0),t(149208,0,3,0),t(149208,9,3,0),
   t(149554,6,6,0),t(149727,8,4,0),
 // </monster-hero-v4-easy-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
 
-const monsterHeroV4NormalNotes=((t,h,f,s)=>[
+const monsterHeroV4NormalNotes=mhLazyNotes((t,h,f,s)=>[
 // <monster-hero-v4-normal-notes>
   t(2805,1,4,0),t(4018,0,4,0),t(4537,1,4,0),t(5404,3,4,0),
   h(5577,7,4,6443),t(6790,8,4,0),h(7483,8,4,8349,1),t(9215,3,4,0),
@@ -87293,9 +87348,9 @@ const monsterHeroV4NormalNotes=((t,h,f,s)=>[
   t(148168,0,6,0),f(148861,1,4),t(149208,0,6,0),t(149381,3,3,0),
   f(149554,0,6),t(149901,4,6,0),
 // </monster-hero-v4-normal-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
 
-const monsterHeroV4HardNotes=((t,h,f,s)=>[
+const monsterHeroV4HardNotes=mhLazyNotes((t,h,f,s)=>[
 // <monster-hero-v4-hard-notes>
   t(2805,2,4,0),t(2891,9,3,0),t(3931,5,4,0),t(4018,0,4,0),
   t(4537,5,4,0),t(5404,3,4,0),h(5577,7,4,6443),t(6790,5,4,0),
@@ -87396,9 +87451,9 @@ const monsterHeroV4HardNotes=((t,h,f,s)=>[
   t(149208,0,5,0),t(149381,1,3,0),t(149554,2,5,0),t(149727,0,4,0),
   t(149901,0,5,0),f(150247,3,4),t(151547,1,4,0),
 // </monster-hero-v4-hard-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
 
-const monsterHeroV4ExpertNotes=((t,h,f,s)=>[
+const monsterHeroV4ExpertNotes=mhLazyNotes((t,h,f,s)=>[
 // <monster-hero-v4-expert-notes>
   t(2805,2,4,0),t(2891,9,3,0),t(3931,3,4,0),t(4018,7,4,0),
   t(4537,5,4,0),t(4884,8,4,0),t(5404,5,4,0),h(5577,8,4,6443),
@@ -87521,9 +87576,9 @@ const monsterHeroV4ExpertNotes=((t,h,f,s)=>[
   t(149554,0,5,0),t(149727,0,4,0),t(149901,0,5,0),f(150247,0,4),
   t(151547,0,4,0),
 // </monster-hero-v4-expert-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
 
-const monsterHeroV4MasterNotes=((t,h,f,s)=>[
+const monsterHeroV4MasterNotes=mhLazyNotes((t,h,f,s)=>[
 // <monster-hero-v4-master-notes>
   t(2198,6,2,0),t(2805,7,3,0),f(2891,1,2,1),t(3931,3,3,0),
   t(4018,7,3,0),t(4537,5,3,0),t(4884,9,3,0),t(5404,7,3,0),
@@ -87667,7 +87722,7 @@ const monsterHeroV4MasterNotes=((t,h,f,s)=>[
   t(149727,3,3,0),t(149901,7,4,0),t(150074,7,4,0),f(150247,9,3,2),
   t(151547,9,3,0),
 // </monster-hero-v4-master-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
 
 const monsterHeroV4Charts=Object.freeze({
   EASY:mhChart(1,monsterHeroV4EasyNotes,MONSTER_HERO_EASY_DURATION_MS,6),
@@ -87677,7 +87732,7 @@ const monsterHeroV4Charts=Object.freeze({
   MASTER:mhChart(9,monsterHeroV4MasterNotes,MONSTER_HERO_EASY_DURATION_MS,6),
 });
 
-const kazeGaSoyoguV4EasyNotes=((t,h,f,s)=>[
+const kazeGaSoyoguV4EasyNotes=mhLazyNotes((t,h,f,s)=>[
 // <kaze-ga-soyogu-v4-easy-notes>
   t(2733,0,12,0),t(4751,0,3,0),t(4751,9,3,0),t(6770,4,6,0),
   t(7780,6,6,0),t(8789,6,6,0),t(10808,6,6,0),t(11817,6,6,0),
@@ -87701,9 +87756,9 @@ const kazeGaSoyoguV4EasyNotes=((t,h,f,s)=>[
   t(89543,2,6,0),t(92066,0,6,0),t(93580,2,6,0),t(94590,0,6,0),
   t(95599,0,12,0),
 // </kaze-ga-soyogu-v4-easy-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
 
-const kazeGaSoyoguV4NormalNotes=((t,h,f,s)=>[
+const kazeGaSoyoguV4NormalNotes=mhLazyNotes((t,h,f,s)=>[
 // <kaze-ga-soyogu-v4-normal-notes>
   t(2733,0,12,0),t(4751,0,3,0),t(4751,9,3,0),t(5761,0,6,0),
   t(6770,2,6,0),t(8789,4,6,0),t(9798,6,6,0),t(10808,4,6,0),
@@ -87730,9 +87785,9 @@ const kazeGaSoyoguV4NormalNotes=((t,h,f,s)=>[
   t(89543,6,6,0),t(91562,4,6,0),t(92066,4,6,0),t(93580,2,6,0),
   f(94590,6,6),t(97113,8,4,0),
 // </kaze-ga-soyogu-v4-normal-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
 
-const kazeGaSoyoguV4HardNotes=((t,h,f,s)=>[
+const kazeGaSoyoguV4HardNotes=mhLazyNotes((t,h,f,s)=>[
 // <kaze-ga-soyogu-v4-hard-notes>
   t(2733,4,8,0),f(4751,6,5),t(5256,8,4,0),t(5761,6,4,0),
   t(5761,0,3,0),t(6770,7,5,0),t(7780,6,5,0),t(8789,7,5,0),
@@ -87767,9 +87822,9 @@ const kazeGaSoyoguV4HardNotes=((t,h,f,s)=>[
   t(91562,2,5,0),t(92066,4,5,0),t(93580,4,5,0),f(94590,7,5),
   t(95599,4,5,0),t(97113,7,4,0),
 // </kaze-ga-soyogu-v4-hard-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
 
-const kazeGaSoyoguV4ExpertNotes=((t,h,f,s)=>[
+const kazeGaSoyoguV4ExpertNotes=mhLazyNotes((t,h,f,s)=>[
 // <kaze-ga-soyogu-v4-expert-notes>
   t(2733,0,8,0),t(3742,4,5,0),f(4751,0,5),t(5256,5,4,0),
   t(5761,0,5,0),t(6770,4,5,0),t(7275,0,5,0),f(7780,4,5),
@@ -87814,9 +87869,9 @@ const kazeGaSoyoguV4ExpertNotes=((t,h,f,s)=>[
   t(91562,2,5,0),t(92066,0,5,0),t(92571,2,5,0),t(93580,0,5,0),
   f(94590,2,5),t(95094,5,4,0),t(95599,4,8,0),
 // </kaze-ga-soyogu-v4-expert-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
 
-const kazeGaSoyoguV4MasterNotes=((t,h,f,s)=>[
+const kazeGaSoyoguV4MasterNotes=mhLazyNotes((t,h,f,s)=>[
 // <kaze-ga-soyogu-v4-master-notes>
   t(2733,2,6,0),t(3742,5,4,0),f(4751,7,4),t(5256,9,3,0),
   t(5761,2,3,0),t(5761,7,4,0),t(6770,5,4,0),t(7275,3,4,0),
@@ -87868,7 +87923,7 @@ const kazeGaSoyoguV4MasterNotes=((t,h,f,s)=>[
   t(93580,0,4,0),f(94590,3,4,2),t(95094,1,3,0),t(95599,1,4,0),
   t(97113,0,3,0),
 // </kaze-ga-soyogu-v4-master-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
 
 const kazeGaSoyoguV4Charts=Object.freeze({
   EASY:mhChart(1,kazeGaSoyoguV4EasyNotes,KAZE_GA_SOYOGU_DURATION_MS,6),
@@ -87881,7 +87936,7 @@ const kazeGaSoyoguV4Charts=Object.freeze({
 // 空中のノーツを覚える入口: いま遊ばれている切り替わったあとの MASTER(kazeGaSoyoguV4MasterNotes)を土台に、片手だけが空の小節の拍の頭のタップだけを空中にする(スライド・ホールドは地上)。
 // tools/mode/rhythm-hell-mix.js --song kaze_ga_soyogu --write で目印の内側と Lv. を書く(手で書き換えない)。
 // デバッグ画面の試作の枠(RHYTHM_PROTO_SONGS の kaze_ga_soyogu_hell_debug)と、公開の印の後ろの RHYTHM_HELL_CHARTS が同じ譜面を指す
-const kazeGaSoyoguHellNotes=((t,h,f,s,T,F,S)=>[
+const kazeGaSoyoguHellNotes=mhLazyNotes((t,h,f,s,T,F,S)=>[
 // <kaze-ga-soyogu-v4-hell-notes>
   t(2733,2,6,0),T(3742,5,4,1),f(4751,7,4),t(5256,9,3,0),
   t(5761,7,4,0),t(5761,2,3,0),t(6770,5,4,0),t(7275,3,4,0),
@@ -87933,10 +87988,10 @@ const kazeGaSoyoguHellNotes=((t,h,f,s,T,F,S)=>[
   t(93580,0,4,0),f(94590,3,4,2),t(95094,1,3,0),t(95599,1,4,0),
   t(97113,0,3,0),
 // </kaze-ga-soyogu-v4-hell-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
 const kazeGaSoyoguHellChart=mhChart(21,kazeGaSoyoguHellNotes,KAZE_GA_SOYOGU_DURATION_MS,6);
 
-const closeToYourHeartV4EasyNotes=((t,h,f,s)=>[
+const closeToYourHeartV4EasyNotes=mhLazyNotes((t,h,f,s)=>[
 // <close-to-your-heart-v4-easy-notes>
   h(2879,7,4,3687),t(3802,6,6,0),t(5187,7,4,0),t(5418,7,4,0),
   t(7495,4,6,0),t(8880,3,4,0),t(9342,5,4,0),h(10265,3,4,10958),
@@ -87980,9 +88035,9 @@ const closeToYourHeartV4EasyNotes=((t,h,f,s)=>[
   t(115984,9,3,0),t(116677,0,6,0),t(116908,0,12,0),t(117369,0,6,0),
   t(118754,3,4,0),
 // </close-to-your-heart-v4-easy-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
 
-const closeToYourHeartV4NormalNotes=((t,h,f,s)=>[
+const closeToYourHeartV4NormalNotes=mhLazyNotes((t,h,f,s)=>[
 // <close-to-your-heart-v4-normal-notes>
   h(2879,5,3,3687),t(3802,6,6,0),t(5187,7,4,0),t(5418,9,3,0),
   t(7265,7,3,0),t(7495,6,6,0),f(8880,5,4),t(9342,7,3,0),
@@ -88032,9 +88087,9 @@ const closeToYourHeartV4NormalNotes=((t,h,f,s)=>[
   t(115523,1,4,0),f(115984,0,6),t(116677,0,6,0),t(116908,0,12,0),
   t(117369,0,6,0),t(118293,0,4,0),t(118754,3,4,0),
 // </close-to-your-heart-v4-normal-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
 
-const closeToYourHeartV4HardNotes=((t,h,f,s)=>[
+const closeToYourHeartV4HardNotes=mhLazyNotes((t,h,f,s)=>[
 // <close-to-your-heart-v4-hard-notes>
   h(2879,1,3,3687),t(3802,0,5,0),h(4264,1,3,5880),t(7265,3,3,0),
   t(7495,4,5,0),s(8188,10034,[[8188,1,4],[8880,1,3],[9457,1,3],[9573,1,2,1],[9804,2,2,2],[10034,3,2]]),s(10265,10958,[[10265,1,3,1],[10612,2,3,2],[10958,4,3]]),s(11881,13035,[[11881,1,2],[11996,1,3],[12112,1,3],[12227,1,4],[12343,3,4],[12458,3,4],[12574,3,4],[12689,1,4],[12804,1,3],[12920,1,3,3],[13035,1.5,2]]),
@@ -88102,9 +88157,9 @@ const closeToYourHeartV4HardNotes=((t,h,f,s)=>[
   t(115523,7,4,0),t(115753,5,3,0),f(115869,6,5),t(116677,4,5,0),
   h(116908,8,1,117716,0,[[116908,8,1],[117369,6,5],[117716,8,1]]),t(117831,4,5,0),t(118293,7,4,0),t(118754,8,4,0),
 // </close-to-your-heart-v4-hard-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
 
-const closeToYourHeartV4ExpertNotes=((t,h,f,s)=>[
+const closeToYourHeartV4ExpertNotes=mhLazyNotes((t,h,f,s)=>[
 // <close-to-your-heart-v4-expert-notes>
   h(2879,5,3,3687),t(3802,4,5,0),h(4264,7,3,5880),t(5187,10,2,0),
   t(5418,9,3,0),f(6803,1,3),t(7265,5,3,0),t(7495,7,5,0),
@@ -88185,9 +88240,9 @@ const closeToYourHeartV4ExpertNotes=((t,h,f,s)=>[
   t(115984,4,5,0),t(116215,4,1,0),t(116677,0,5,0),h(116908,2,1,117716,0,[[116908,2,1],[117369,0,5],[117716,2,1]]),
   f(117831,0,5),t(118293,1,4,0),t(118754,3,4,0),
 // </close-to-your-heart-v4-expert-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
 
-const closeToYourHeartV4MasterNotes=((t,h,f,s)=>[
+const closeToYourHeartV4MasterNotes=mhLazyNotes((t,h,f,s)=>[
 // <close-to-your-heart-v4-master-notes>
   h(2879,4,2,3687),t(3802,3,4,0),h(4264,6,2,5880),t(4956,9,3,0),
   t(5187,7,3,0),t(5418,8,2,0),f(6803,2,2,1),t(7265,6,2,0),
@@ -88279,7 +88334,7 @@ const closeToYourHeartV4MasterNotes=((t,h,f,s)=>[
   t(115984,3,4,0),t(116215,6,1,0),t(116677,3,4,0),h(116908,3,1,117716,0,[[116908,3,1],[117369,1,4],[117716,3,1]]),
   t(117831,0,4,0),t(118293,0,3,0),t(118754,0,3,0),f(118870,0,2,1),
 // </close-to-your-heart-v4-master-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
 
 const closeToYourHeartV4Charts=Object.freeze({
   EASY:mhChart(1,closeToYourHeartV4EasyNotes,CLOSE_TO_YOUR_HEART_DURATION_MS,6),
@@ -88293,7 +88348,7 @@ const closeToYourHeartV4Charts=Object.freeze({
 // Monster Hero -Another-。本編BGMに既にある別テイクをそのまま使う。
 // 音源を複製せず、V3がこの音源そのものを解析して作った譜面。
 const MONSTER_HERO_ANOTHER_DURATION_MS=154720;
-const monsterHeroAnotherEasyNotes=((t,h,f,s)=>[
+const monsterHeroAnotherEasyNotes=mhLazyNotes((t,h,f,s)=>[
 // <monster-hero-theme-alt-v3-easy-notes>
   t(2320,3,4,0),t(3197,1,4,0),t(3372,3,4,0),h(3723,5,4,4512),
   t(4775,7,4,0),t(5652,5,4,0),t(5827,7,4,0),t(7756,5,4,0),
@@ -88357,8 +88412,8 @@ const monsterHeroAnotherEasyNotes=((t,h,f,s)=>[
   t(150657,6,6,0),t(151183,4,6,0),t(151709,0,3,0),t(151709,9,3,0),
   t(152235,0,6,0),t(153463,0,4,0),
 // </monster-hero-theme-alt-v3-easy-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
-const monsterHeroAnotherNormalNotes=((t,h,f,s)=>[
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
+const monsterHeroAnotherNormalNotes=mhLazyNotes((t,h,f,s)=>[
 // <monster-hero-theme-alt-v3-normal-notes>
   t(2320,7,3,0),t(3372,5,4,0),h(3723,7,3,4512),t(4775,8,4,0),
   t(5652,7,3,0),t(5827,9,3,0),t(7756,7,3,0),t(10035,5,4,0),
@@ -88430,8 +88485,8 @@ const monsterHeroAnotherNormalNotes=((t,h,f,s)=>[
   t(150657,6,6,0),f(151183,4,6),t(151709,0,3,0),t(151709,9,3,0),
   t(152235,0,6,0),t(153463,0,3,0),
 // </monster-hero-theme-alt-v3-normal-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
-const monsterHeroAnotherHardNotes=((t,h,f,s)=>[
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
+const monsterHeroAnotherHardNotes=mhLazyNotes((t,h,f,s)=>[
 // <monster-hero-theme-alt-v3-hard-notes>
   t(2320,7,3,0),t(3197,5,4,0),t(3372,7,4,0),s(3723,4512,[[3723,2,4],[3811,2,3,3],[3898,1.5,3],[3986,1.5,3],[4074,1.5,2],[4161,3,2,3],[4249,2.5,3,3],[4337,3,3],[4424,3,3,3],[4512,3.5,4]]),
   t(4775,1,4,0),t(5652,0,3,0),t(5827,1,3,0),t(6265,3,3,0),
@@ -88528,8 +88583,8 @@ const monsterHeroAnotherHardNotes=((t,h,f,s)=>[
   t(152323,7,5,0),t(152498,6,5,0),t(152674,2,5,0),t(152849,0,5,0),
   t(153024,0,4,0),t(153024,7,3,0),t(153463,3,3,0),
 // </monster-hero-theme-alt-v3-hard-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
-const monsterHeroAnotherExpertNotes=((t,h,f,s)=>[
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
+const monsterHeroAnotherExpertNotes=mhLazyNotes((t,h,f,s)=>[
 // <monster-hero-theme-alt-v3-expert-notes>
   t(2320,7,3,0),f(2846,3,3),t(3197,0,4,0),t(3372,2,2,0),
   t(3372,6,2,0),t(3723,4,2,0),t(3723,8,2,0),t(4074,2,2,0),
@@ -88647,8 +88702,8 @@ const monsterHeroAnotherExpertNotes=((t,h,f,s)=>[
   t(152323,6,5,0),t(152498,2,5,0),t(152674,6,5,0),t(152849,4,5,0),
   t(153024,5,5,0),t(153200,0,4,0),t(153200,7,3,0),t(153463,0,3,0),
 // </monster-hero-theme-alt-v3-expert-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
-const monsterHeroAnotherMasterNotes=((t,h,f,s)=>[
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
+const monsterHeroAnotherMasterNotes=mhLazyNotes((t,h,f,s)=>[
 // <monster-hero-theme-alt-v3-master-notes>
   t(2320,8,2,0),f(2846,4,2),t(3197,0,3,0),t(3372,1,3,0),
   s(3723,4512,[[3723,0.5,2,1],[3986,1,2],[4249,3.5,2,2],[4512,5,2]]),t(4074,7,2,0),t(4775,7,3,0),t(5652,4,2,0),
@@ -88780,7 +88835,7 @@ const monsterHeroAnotherMasterNotes=((t,h,f,s)=>[
   t(152849,7,3,0),t(153024,0,4,0),t(153024,6,3,0),t(153200,1,4,0),
   t(153200,7,3,0),t(153463,4,2,0),
 // </monster-hero-theme-alt-v3-master-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
 const monsterHeroAnotherCharts=Object.freeze({
   EASY:mhChart(1,monsterHeroAnotherEasyNotes,MONSTER_HERO_ANOTHER_DURATION_MS,6),
   NORMAL:mhChart(3,monsterHeroAnotherNormalNotes,MONSTER_HERO_ANOTHER_DURATION_MS,6),
@@ -88791,7 +88846,7 @@ const monsterHeroAnotherCharts=Object.freeze({
 
 // MF × ICHIKA MIX（元「あつ杯テーマ」）。先行公開の1曲。譜面はV3パイプラインが入れる。
 const ATSU_CUP_THEME_V3_DURATION_MS=144640;
-const atsuCupThemeV3EasyNotes=((t,h,f,s)=>[
+const atsuCupThemeV3EasyNotes=mhLazyNotes((t,h,f,s)=>[
 // <atsu-cup-theme-v3-easy-notes>
   t(2525,6,6,0),t(3590,6,6,0),t(4123,6,6,0),t(4833,4,6,0),
   t(5365,6,6,0),t(5898,5,4,0),t(6253,3,4,0),t(6431,0,6,0),
@@ -88845,8 +88900,8 @@ const atsuCupThemeV3EasyNotes=((t,h,f,s)=>[
   t(140277,9,3,0),t(140632,7,4,0),t(140809,8,4,0),t(142229,7,4,0),
   t(142762,5,4,0),t(143117,3,4,0),
 // </atsu-cup-theme-v3-easy-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
-const atsuCupThemeV3NormalNotes=((t,h,f,s)=>[
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
+const atsuCupThemeV3NormalNotes=mhLazyNotes((t,h,f,s)=>[
 // <atsu-cup-theme-v3-normal-notes>
   t(1815,1,4,0),t(2525,4,6,0),t(3590,6,6,0),t(4123,6,6,0),
   t(4833,6,6,0),t(5010,8,4,0),f(5365,6,6),t(5898,5,4,0),
@@ -88907,8 +88962,8 @@ const atsuCupThemeV3NormalNotes=((t,h,f,s)=>[
   t(140987,8,4,0),t(141874,5,4,0),t(142229,1,4,0),t(142762,5,4,0),
   t(142939,8,4,0),t(143117,5,4,0),
 // </atsu-cup-theme-v3-normal-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
-const atsuCupThemeV3HardNotes=((t,h,f,s)=>[
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
+const atsuCupThemeV3HardNotes=mhLazyNotes((t,h,f,s)=>[
 // <atsu-cup-theme-v3-hard-notes>
   t(1815,7,4,0),t(2525,2,5,0),t(3235,4,5,0),t(3590,0,5,0),
   h(4123,2,5,4478,1),t(4833,0,5,0),t(5010,1,4,0),f(5365,4,5),
@@ -88990,8 +89045,8 @@ const atsuCupThemeV3HardNotes=((t,h,f,s)=>[
   t(140809,0,4,0),t(140987,3,4,0),t(141431,0,4,0),t(141431,7,3,0),
   t(142229,0,4,0),t(142762,1,4,0),t(142939,3,4,0),t(143117,0,4,0),
 // </atsu-cup-theme-v3-hard-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
-const atsuCupThemeV3ExpertNotes=((t,h,f,s)=>[
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
+const atsuCupThemeV3ExpertNotes=mhLazyNotes((t,h,f,s)=>[
 // <atsu-cup-theme-v3-expert-notes>
   t(1815,1,4,0),t(2525,0,5,0),t(2703,3,3,0),t(3058,4,1,0),
   s(3235,4478,[[3235,3,4],[3413,3,3,1],[3590,2.5,3,2],[3679,2,3],[3768,2,2,1],[3945,3,2,2],[4123,3.5,3],[4300,3.5,3,3],[4478,4,4]]),t(4567,3,4,0),t(4833,6,5,0),t(5010,3,4,0),
@@ -89091,8 +89146,8 @@ const atsuCupThemeV3ExpertNotes=((t,h,f,s)=>[
   t(142584,6,2,0),t(142762,8,4,0),t(142939,5,4,0),t(143117,8,4,0),
   t(143294,5,4,0),
 // </atsu-cup-theme-v3-expert-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
-const atsuCupThemeV3MasterNotes=((t,h,f,s)=>[
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
+const atsuCupThemeV3MasterNotes=mhLazyNotes((t,h,f,s)=>[
 // <atsu-cup-theme-v3-master-notes>
   t(1815,1,3,0),t(2525,3,4,0),t(2703,6,2,0),t(3058,4,1,0),
   s(3235,4478,[[3235,1.5,3],[3413,1.5,2,1],[3590,1,2,2],[3679,0.5,2],[3768,0.5,2,3],[3945,1.5,2],[4123,1.5,2],[4300,1.5,2,3],[4478,2.5,3]]),t(4567,6,3,0),t(4833,7,4,0),t(5010,5,3,0),
@@ -89195,7 +89250,7 @@ const atsuCupThemeV3MasterNotes=((t,h,f,s)=>[
   t(140987,7,3,0),t(141874,5,3,0),t(142229,3,3,0),t(142584,1,3,0),
   t(142762,0,3,0),t(142939,1,3,0),t(143117,3,3,0),t(143294,5,3,0),
 // </atsu-cup-theme-v3-master-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2);
 const atsuCupThemeV3Charts=Object.freeze({
   EASY:mhChart(1,atsuCupThemeV3EasyNotes,ATSU_CUP_THEME_V3_DURATION_MS,6),
   NORMAL:mhChart(3,atsuCupThemeV3NormalNotes,ATSU_CUP_THEME_V3_DURATION_MS,6),
@@ -89398,12 +89453,20 @@ const rhythmNoteOnRoad=(note,shift)=>{
 };
 const rhythmChartsOnRoad=new WeakMap();
 const rhythmChartOnRoad=chart=>{
-  if(!chart||typeof chart!=='object'||!Array.isArray(chart.notes))return chart;
+  const lazy=mhChartLazyOf(chart);
+  if(!chart||typeof chart!=='object'||!(lazy||Array.isArray(chart.notes)))return chart;
   const shift=RHYTHM_LANE_COUNT-rhythmChartLaneCount(chart);
   if(shift<=0)return chart;
   const cached=rhythmChartsOnRoad.get(chart);
   if(cached)return cached;
   // laneCenteredFrom … 寄せる前のレーン数。本体の譜面を読んで書き戻す道具が、寄せたものを書き戻さないための印
+  // 組み立てを待つ譜面は、寄せるのも使うときまで待つ(2026-12-10 r1210-027)
+  if(lazy){
+    const moved=mhChartWith(chart,{laneCount:RHYTHM_LANE_COUNT,laneCenteredFrom:rhythmChartLaneCount(chart)},
+      mhLazyDerived(()=>chart.notes.map(note=>rhythmNoteOnRoad(note,shift)),()=>mhLazyNotesCount(lazy)));
+    rhythmChartsOnRoad.set(chart,moved);
+    return moved;
+  }
   const moved=Object.freeze({...chart,laneCount:RHYTHM_LANE_COUNT,laneCenteredFrom:rhythmChartLaneCount(chart),notes:Object.freeze(chart.notes.map(note=>rhythmNoteOnRoad(note,shift)))});
   rhythmChartsOnRoad.set(chart,moved);
   return moved;
@@ -89413,7 +89476,9 @@ const rhythmChartWithLevel=(songId,difficultyId,chart,afterSwitch)=>{
   // 切り替え後の譜面には、そちら用の表を先に見る（書いていない曲は今までの表のまま）。
   const levels=(afterSwitch&&RHYTHM_CHART_LEVELS_AFTER_SWITCH[songId])||RHYTHM_CHART_LEVELS[songId];
   const level=levels?levels[difficultyId]:undefined;
-  return Number.isFinite(level)&&level!==chart.level?Object.freeze({...chart,level}):chart;
+  if(!(Number.isFinite(level)&&level!==chart.level))return chart;
+  const lazy=mhChartLazyOf(chart);
+  return lazy?mhChartWith(chart,{level},lazy):Object.freeze({...chart,level});
 };
 
 // ============================================================================
@@ -91143,7 +91208,7 @@ const rhythmSongClimaxAt=(songId,ms)=>{const spans=RHYTHM_SONG_CLIMAX[songId];if
 // ROSE(全編・short ver.)は新曲と一緒に HELL も出す(2026-10-18 社長「今後の新曲は基本ヘルあり」)
 // 6段目 HELL(2026-10-21 社長「全曲ヘルを実装して」)。曲の解析から HELL 用に一から作る(MASTER の写しではない)。
 // tools/mode/rhythm-hell-mix.js --song <曲> --write で目印の内側と Lv. を書く(手で書き換えない)
-const mfIchikaMixHellNotes=((t,h,f,s,T,F,S)=>[
+const mfIchikaMixHellNotes=mhLazyNotes((t,h,f,s,T,F,S)=>[
 // <atsu-cup-theme-v3-hell-notes>
   t(1815,1,3,0),t(2525,3,4,0),t(2703,6,2,0),t(3058,4,1,0),
   S(3235,4478,[[3235,3,3,0,0],[3413,3,2,0,0],[3502,2.749,3,0,0],[3590,2.5,2,0.25,0],[3679,2,2,0.5,0],[3768,2,2,0.75,0],[3857,2.503,3,1,0],[3945,3,2,0.75,0],[4034,3.25,3,0.5,0],[4123,3.5,2,0.25,0],[4212,3.5,3,0,0],[4300,3.5,2,0,0],[4389,3.75,3,0,0],[4478,4,3,0,0]],0,'L'),t(4567,7,3,0),t(4833,8,4,0),t(5010,7,3,0),
@@ -91241,9 +91306,9 @@ const mfIchikaMixHellNotes=((t,h,f,s,T,F,S)=>[
   t(142584,1,2,0),t(142762,3,3,0),t(142939,5,3,0),t(143117,7,3,0),
   f(143294,9,3),
 // </atsu-cup-theme-v3-hell-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
 const mfIchikaMixHellChart=mhChart(35,mfIchikaMixHellNotes,ATSU_CUP_THEME_V3_DURATION_MS,6);
-const monsterHeroHellNotes=((t,h,f,s,T,F,S)=>[
+const monsterHeroHellNotes=mhLazyNotes((t,h,f,s,T,F,S)=>[
 // <monster-hero-v4-hell-notes>
   t(2198,2,2,0),t(2718,3,3,0),t(2805,1,3,0),f(2891,4,2),
   t(3931,1,3,0),t(4018,5,3,0),T(4537,3,3,1),T(4624,7,3,1),
@@ -91410,9 +91475,9 @@ const monsterHeroHellNotes=((t,h,f,s,T,F,S)=>[
   t(149814,5,3,0),t(149901,8,4,0),t(150074,7,4,0),f(150247,9,3),
   T(151547,9,3,1),
 // </monster-hero-v4-hell-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
 const monsterHeroHellChart=mhChart(51,monsterHeroHellNotes,MONSTER_HERO_EASY_DURATION_MS,6);
-const monsterHeroAnotherHellNotes=((t,h,f,s,T,F,S)=>[
+const monsterHeroAnotherHellNotes=mhLazyNotes((t,h,f,s,T,F,S)=>[
 // <monster-hero-theme-alt-v3-hell-notes>
   t(2320,4,2,0),t(2496,5,4,0),t(2759,3,3,0),f(2846,6,2),
   t(3197,3,3,0),T(3372,3,3,1),S(3723,4512,[[3723,0.5,2,1,0],[3811,0.667,2,1,0],[3898,0.833,2,1,0],[3986,1,2,0.75,0],[4074,1.837,2,0.5,0],[4161,2.663,2,0.25,0],[4249,3.5,2,0,0],[4337,4.002,2,0,0],[4424,4.498,2,0,0],[4512,5,2,0,0]],0,'L'),t(4074,6,2,0),
@@ -91563,9 +91628,9 @@ const monsterHeroAnotherHellNotes=((t,h,f,s,T,F,S)=>[
   t(153024,5,4,0),t(153200,3,3,0),t(153200,8,4,0),t(153463,4,2,0),
   t(153463,8,2,0),
 // </monster-hero-theme-alt-v3-hell-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
 const monsterHeroAnotherHellChart=mhChart(41,monsterHeroAnotherHellNotes,MONSTER_HERO_ANOTHER_DURATION_MS,6);
-const sixEternelBeatHellNotes=((t,h,f,s,T,F,S)=>[
+const sixEternelBeatHellNotes=mhLazyNotes((t,h,f,s,T,F,S)=>[
 // <six-eternel-beat-v3-hell-notes>
   t(1921,2,2,0),t(2247,6,1,0),t(2356,6,1,0),t(2410,2,2,0),
   S(2573,3443,[[2573,1.5,2,0,0],[2736,2.25,2,0,0],[3443,2.25,2,0,0]],0,'R'),S(2736,3171,[[2736,0,2,1,0],[2845,0,2,1,0],[3062,1.25,2,1,0],[3171,1.25,2,1,0]],0,'L'),t(3606,2,2,0),t(3715,4,1,0),
@@ -91771,9 +91836,9 @@ const sixEternelBeatHellNotes=((t,h,f,s,T,F,S)=>[
   t(156003,6,2,0),t(156166,4,1,0),f(156220,7,3),t(156438,6,2,0),
   t(156655,9,3,0),
 // </six-eternel-beat-v3-hell-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
 const sixEternelBeatHellChart=mhChart(63,sixEternelBeatHellNotes,SIX_ETERNEL_BEAT_DURATION_MS,6);
-const sixEternelRemixHellNotes=((t,h,f,s,T,F,S)=>[
+const sixEternelRemixHellNotes=mhLazyNotes((t,h,f,s,T,F,S)=>[
 // <six-eternel-remix-beat-v3-hell-notes>
   t(2027,4,2,0),f(2304,6,2),S(2950,3780,[[2950,2,2,1,0],[3134,2,2,1,0],[3205,3.158,2,1,0],[3226,3.5,3,1,0],[3297,3.5,2,0.75,0],[3319,3.5,3,0.75,0],[3389,2.739,2,0.5,0],[3411,2.5,3,0.5,0],[3482,1.728,2,0.25,0],[3503,1.5,3,0.25,0],[3574,1.5,2,0,0],[3595,1.5,2,0,0],[3666,1.114,2,0,0],[3687,1,2,0,0],[3758,1.382,2,0,0],[3780,1.5,2,0,0]],0,'L'),t(3872,5,3,0),
   h(4056,3,4,4794),h(4241,9,2,4794),t(4979,4,2,0),f(5163,2,2),
@@ -91909,9 +91974,9 @@ const sixEternelRemixHellNotes=((t,h,f,s,T,F,S)=>[
   t(147948,7,4,0),t(148133,7,4,0),h(148225,5,2,149147),T(148686,8,4,1),
   t(149239,9,3,0),
 // </six-eternel-remix-beat-v3-hell-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
 const sixEternelRemixHellChart=mhChart(44,sixEternelRemixHellNotes,SIX_ETERNEL_REMIX_BEAT_DURATION_MS,6);
-const stayWithMeHellNotes=((t,h,f,s,T,F,S)=>[
+const stayWithMeHellNotes=mhLazyNotes((t,h,f,s,T,F,S)=>[
 // <pandora-boss-v3-hell-notes>
   t(1852,1,3,0),t(2381,3,3,0),t(2558,5,3,0),T(3087,8,2,1),
   h(3617,8,2,4676),h(3793,0,2,4676),T(5381,5,3,1),t(5558,9,3,0),
@@ -92123,9 +92188,9 @@ const stayWithMeHellNotes=((t,h,f,s,T,F,S)=>[
   t(270103,0,2,0),t(270279,3,2,0),t(270456,4,2,0),t(270809,3,3,0),
   f(270985,3,3),T(271515,3,3,1),T(271691,3,3,1),
 // </pandora-boss-v3-hell-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
 const stayWithMeHellChart=mhChart(48,stayWithMeHellNotes,PANDORA_BOSS_DURATION_MS,6);
-const kikiIssenHellNotes=((t,h,f,s,T,F,S)=>[
+const kikiIssenHellNotes=mhLazyNotes((t,h,f,s,T,F,S)=>[
 // <eiki-boss-v3-hell-notes>
   t(1930,4,2,0),t(1930,0,2,0),T(2124,7,2,1),t(2124,3,2,0),
   T(2317,10,2,1),t(2317,6,2,0),S(2898,4446,[[2898,3,3,1,0],[2995,3,3,1,0],[3091,1.5,2,1,0],[3285,1.5,2,1,0],[3382,1,2,1,0],[3478,0.5,2,1,0],[3575,0.5,2,0.75,0],[3672,0.5,2,0.5,0],[3769,2,2,0.25,0],[3866,2,2,0,0],[3962,1.5,2,0,0],[4446,1.5,3,0,0]],0,'L'),t(3672,3,4,0),
@@ -92374,9 +92439,9 @@ const kikiIssenHellNotes=((t,h,f,s,T,F,S)=>[
   t(259429,0,4,0),t(259622,1,4,0),f(259816,0,4),t(260203,4,2,0),
   t(260299,0,3,0),t(260396,3,3,0),t(260590,0,3,0),
 // </eiki-boss-v3-hell-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
 const kikiIssenHellChart=mhChart(48,kikiIssenHellNotes,EIKI_BOSS_DURATION_MS,6);
-const closeToYourHeartHellNotes=((t,h,f,s,T,F,S)=>[
+const closeToYourHeartHellNotes=mhLazyNotes((t,h,f,s,T,F,S)=>[
 // <close-to-your-heart-v4-hell-notes>
   h(2879,2,2,3687),t(3802,1,4,0),h(4264,4,2,5880),f(4725,0,3),
   t(5187,0,3,0),t(5418,7,2,0),t(6803,8,2,0),t(7265,8,2,0),
@@ -92486,9 +92551,9 @@ const closeToYourHeartHellNotes=((t,h,f,s,T,F,S)=>[
   t(118062,6,1,0),t(118293,3,3,0),t(118523,2,1,0),t(118754,0,3,0),
   f(118870,2,2),
 // </close-to-your-heart-v4-hell-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
 const closeToYourHeartHellChart=mhChart(38,closeToYourHeartHellNotes,CLOSE_TO_YOUR_HEART_DURATION_MS,6);
-const eikiBossRemixHellNotes=((t,h,f,s,T,F,S)=>[
+const eikiBossRemixHellNotes=mhLazyNotes((t,h,f,s,T,F,S)=>[
 // <eiki-boss-remix-v3-hell-notes>
   t(2549,5,2,0),t(2549,1,2,0),t(2938,9,2,0),t(2938,5,2,0),
   t(3328,5,2,0),t(3328,1,2,0),f(3717,3,4),h(4106,6,2,4787),
@@ -92696,9 +92761,9 @@ const eikiBossRemixHellNotes=((t,h,f,s,T,F,S)=>[
   h(213104,9,2,214077),S(213104,213785,[[213104,3,2,1,0],[213785,1,2,1,0]],0,'L'),t(214272,0,4,0),t(214564,3,4,0),
   h(214856,6,6,216412),
 // </eiki-boss-remix-v3-hell-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
 const eikiBossRemixHellChart=mhChart(48,eikiBossRemixHellNotes,EIKI_BOSS_REMIX_DURATION_MS,6);
-const pandoraBossRemixHellNotes=((t,h,f,s,T,F,S)=>[
+const pandoraBossRemixHellNotes=mhLazyNotes((t,h,f,s,T,F,S)=>[
 // <pandora-boss-remix-v3-hell-notes>
   t(2308,2,2,0),T(2772,4,2,1),T(2864,1,3,1),t(3792,3,3,0),
   f(4070,1,3),t(4719,5,2,0),t(4719,1,2,0),t(4998,9,2,0),
@@ -92860,9 +92925,9 @@ const pandoraBossRemixHellNotes=((t,h,f,s,T,F,S)=>[
   T(192454,5,3,1),t(193011,1,3,0),t(193103,5,3,0),f(193567,9,3),
   T(194866,9,3,1),t(195979,7,3,0),t(196257,10,2,0),f(196350,7,3),
 // </pandora-boss-remix-v3-hell-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
 const pandoraBossRemixHellChart=mhChart(37,pandoraBossRemixHellNotes,PANDORA_BOSS_REMIX_DURATION_MS,6);
-const dullahanHellNotes=((t,h,f,s,T,F,S)=>[
+const dullahanHellNotes=mhLazyNotes((t,h,f,s,T,F,S)=>[
 // <dullahan-v3-hell-notes>
   t(1803,3,4,0),h(2203,5,4,2703),h(3003,7,4,3503),h(3803,0,2,4803),
   h(3803,8,4,4803),t(5003,3,4,0),t(5803,5,2,0),t(5803,1,2,0),
@@ -93002,9 +93067,9 @@ const dullahanHellNotes=((t,h,f,s,T,F,S)=>[
   t(126703,10,2,0),t(126803,5,4,0),t(126903,3,4,0),t(127003,1,4,0),
   t(127103,0,2,0),t(127203,0,4,0),t(127303,4,2,0),
 // </dullahan-v3-hell-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
 const dullahanHellChart=mhChart(59,dullahanHellNotes,DULLAHAN_DURATION_MS,6);
-const dullahanClockworkHellNotes=((t,h,f,s,T,F,S)=>[
+const dullahanClockworkHellNotes=mhLazyNotes((t,h,f,s,T,F,S)=>[
 // <dullahan-clockwork-v3-hell-notes>
   t(1876,1,4,0),f(2073,3,4),t(2666,4,2,0),t(2666,0,2,0),
   t(2863,7,2,0),t(2863,3,2,0),T(3060,10,2,1),t(3060,6,2,0),
@@ -93113,9 +93178,9 @@ const dullahanClockworkHellNotes=((t,h,f,s,T,F,S)=>[
   t(119704,3,4,0),t(119901,5,3,0),t(120098,9,3,0),t(120197,7,4,0),
   t(120296,10,2,0),
 // </dullahan-clockwork-v3-hell-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
 const dullahanClockworkHellChart=mhChart(40,dullahanClockworkHellNotes,DULLAHAN_CLOCKWORK_DURATION_MS,6);
-const torikoHellNotes=((t,h,f,s,T,F,S)=>[
+const torikoHellNotes=mhLazyNotes((t,h,f,s,T,F,S)=>[
 // <toriko-v3-hell-notes>
   f(2477,7,4),S(3144,4255,[[3144,0,2,0,0],[3255,0.833,2,0,0],[3366,1.667,2,0,0],[3477,2.5,2,0,0],[3588,3.167,2,0.25,0],[3699,3.833,2,0.5,0],[3810,4.5,2,0.75,0],[3921,4.666,2,1,0],[4032,4.832,2,1,0],[4144,5,2,1,0],[4255,5,2,1,0]],0,'R'),t(3588,1,4,0),S(4477,5588,[[4477,1.5,2,0,0],[5588,1.5,2,0,0]],0,'L'),
   S(4477,5588,[[4477,4,2,1,0],[5033,4,2,1,0],[5477,2.5,2,1,0],[5588,2.5,2,1,0]],0,'R'),t(5810,5,3,0),h(6699,0,3,7255),t(7588,5,3,0),
@@ -93165,9 +93230,9 @@ const torikoHellNotes=((t,h,f,s,T,F,S)=>[
   t(73815,3,3,0),t(73815,8,4,0),t(74148,8,4,0),S(74481,76259,[[74481,4,2,0,0],[74592,4.332,2,0,0],[74703,4.665,2,0,0],[74815,5,2,0,0],[74926,4.833,2,0.25,0],[75037,4.667,2,0.5,0],[75148,4.5,2,0.75,0],[75259,3.833,2,1,0],[75370,3.167,2,1,0],[75481,2.5,2,1,0],[75592,2.168,2,0.75,0],[75704,1.832,2,0.5,0],[75815,1.5,2,0.25,0],[75926,1.167,2,0,0],[76037,0.833,2,0,0],[76148,0.5,2,0,0],[76259,0,2,0,0]],0,'R'),
   t(76481,5,4,0),T(77370,7,3,1),T(77815,10,1,1),
 // </toriko-v3-hell-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
 const torikoHellChart=mhChart(32,torikoHellNotes,TORIKO_DURATION_MS,6);
-const song4uHitasuraHellNotes=((t,h,f,s,T,F,S)=>[
+const song4uHitasuraHellNotes=mhLazyNotes((t,h,f,s,T,F,S)=>[
 // <4u-hitasura-v3-hell-notes>
   T(2064,2,2,1),t(3926,4,1,0),t(4650,2,2,0),S(5167,6305,[[5167,2.5,2,0,0],[5271,2.835,2,0,0],[5374,3.168,2,0,0],[5477,3.5,2,0,0],[5581,3.834,2,0.25,0],[5684,4.166,2,0.5,0],[5788,4.5,2,0.75,0],[5891,3.503,2,1,0],[5995,2.497,2,1,0],[6098,1.5,2,1,0],[6202,0.746,2,1,0],[6305,0,2,1,0]],0,'L'),
   t(5581,11,1,0),T(6822,10,2,1),T(7236,10,2,1),h(8271,3,4,9926),
@@ -93260,9 +93325,9 @@ const song4uHitasuraHellNotes=((t,h,f,s,T,F,S)=>[
   f(115758,0,3),t(116276,1,3,0),t(117103,3,3,0),t(117310,5,3,0),
   t(118138,7,3,0),
 // </4u-hitasura-v3-hell-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
 const song4uHitasuraHellChart=mhChart(33,song4uHitasuraHellNotes,FOUR_U_DURATION_MS,6);
-const kindanNoResistanceHellNotes=((t,h,f,s,T,F,S)=>[
+const kindanNoResistanceHellNotes=mhLazyNotes((t,h,f,s,T,F,S)=>[
 // <kindan-no-resistance-v3-hell-notes>
   t(2076,3,4,0),t(2409,3,3,0),h(2743,3,3,3076),t(3243,3,3,0),
   t(3743,6,6,0),t(4076,5,4,0),t(4410,3,4,0),t(4493,1,4,0),
@@ -93456,9 +93521,9 @@ const kindanNoResistanceHellNotes=((t,h,f,s,T,F,S)=>[
   t(159079,0,4,0),h(159579,1,4,160496),t(160579,0,4,0),t(160912,1,3,0),
   t(161079,3,4,0),h(161662,1,4,162162),
 // </kindan-no-resistance-v3-hell-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
 const kindanNoResistanceHellChart=mhChart(56,kindanNoResistanceHellNotes,KINDAN_NO_RESISTANCE_DURATION_MS,6);
-const crossingFieldHellNotes=((t,h,f,s,T,F,S)=>[
+const crossingFieldHellNotes=mhLazyNotes((t,h,f,s,T,F,S)=>[
 // <crossing-field-v3-hell-notes>
   h(2134,2,2,2469),t(2804,1,4,0),f(2972,4,2),t(3475,3,4,0),
   t(3810,6,2,0),S(4145,5486,[[4145,3,3,0,0],[5486,3,3,0,0]],1,'R'),S(4145,5654,[[4145,1,2,1,0],[4983,1,2,1,0],[5319,2,2,1,0],[5654,2,2,1,0]],0,'L'),t(5989,7,3,0),
@@ -93558,9 +93623,9 @@ const crossingFieldHellNotes=((t,h,f,s,T,F,S)=>[
   t(83265,7,3,0),t(83432,10,2,0),t(83516,7,4,0),t(83600,10,2,0),
   t(83684,6,2,0),h(83767,6,6,86449),
 // </crossing-field-v3-hell-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
 const crossingFieldHellChart=mhChart(55,crossingFieldHellNotes,CROSSING_FIELD_DURATION_MS,6);
-const nothingWithoutYouHellNotes=((t,h,f,s,T,F,S)=>[
+const nothingWithoutYouHellNotes=mhLazyNotes((t,h,f,s,T,F,S)=>[
 // <nothing-without-you-v3-hell-notes>
   t(2248,1,4,0),t(2557,3,4,0),h(3176,1,4,4413),S(3176,4954,[[3176,5,2,1,0],[3253,4.957,2,1,0],[3330,4.913,2,1,0],[3408,4.87,2,1,0],[3485,4.826,2,1,0],[3562,4.783,2,1,0],[3640,4.739,2,1,0],[3717,4.696,2,1,0],[3794,4.652,2,1,0],[3872,4.609,2,1,0],[3949,4.565,2,1,0],[4026,4.522,2,0.75,0],[4104,4.478,2,0.5,0],[4181,4.435,2,0.25,0],[4258,4.391,2,0,0],[4336,4.348,2,0,0],[4413,4.304,2,0,0],[4490,4.261,2,0,0],[4568,4.217,2,0,0],[4645,4.174,2,0,0],[4722,4.13,2,0,0],[4799,4.087,2,0,0],[4877,4.043,2,0,0],[4954,4,2,0,0]],0,'R'),
   t(4722,1,4,0),t(5341,3,4,0),t(5650,5,4,0),t(6578,3,4,0),
@@ -93748,9 +93813,9 @@ const nothingWithoutYouHellNotes=((t,h,f,s,T,F,S)=>[
   t(186419,6,2,0),t(186883,5,4,0),h(186960,1,4,187733),t(187811,3,4,0),
   t(188120,8,4,0),
 // </nothing-without-you-v3-hell-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
 const nothingWithoutYouHellChart=mhChart(44,nothingWithoutYouHellNotes,NOTHING_WITHOUT_YOU_DURATION_MS,6);
-const mouHitotsuNoSekaiEHellNotes=((t,h,f,s,T,F,S)=>[
+const mouHitotsuNoSekaiEHellNotes=mhLazyNotes((t,h,f,s,T,F,S)=>[
 // <mou-hitotsu-no-sekai-e-v3-hell-notes>
   f(2544,6,2),t(3104,4,2,0),h(3584,6,2,3904),T(4864,4,2,1),
   h(5184,2,2,5984),t(5504,0,2,0),t(6064,1,3,0),t(6384,0,2,0),
@@ -93975,9 +94040,9 @@ const mouHitotsuNoSekaiEHellNotes=((t,h,f,s,T,F,S)=>[
   h(219424,6,3,220704),T(219744,10,2,1),T(219904,10,2,1),t(220864,4,2,0),
   t(221504,4,6,0),t(221664,7,3,0),h(221824,6,6,224064),
 // </mou-hitotsu-no-sekai-e-v3-hell-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
 const mouHitotsuNoSekaiEHellChart=mhChart(43,mouHitotsuNoSekaiEHellNotes,MOU_HITOTSU_NO_SEKAI_E_DURATION_MS,6);
-const senjouNoShippuuHellNotes=((t,h,f,s,T,F,S)=>[
+const senjouNoShippuuHellNotes=mhLazyNotes((t,h,f,s,T,F,S)=>[
 // <senjou-no-shippuu-v3-hell-notes>
   h(1822,0,2,3001),h(2036,6,2,3001),t(3536,7,3,0),S(3965,5680,[[3965,1,2,1,0],[4072,0.668,2,1,0],[4179,0.335,2,1,0],[4287,0,2,1,0],[4394,0.333,2,1,0],[4501,0.667,2,1,0],[4608,1,2,1,0],[4715,1.498,2,0.75,0],[4822,1.997,2,0.5,0],[4930,2.5,2,0.25,0],[5037,2.667,2,0,0],[5144,2.833,2,0,0],[5251,3,2,0,0],[5358,3.498,2,0,0],[5465,3.997,2,0,0],[5573,4.5,2,0,0],[5680,5,2,0,0]],0,'L'),
   t(5037,8,2,0),t(6108,4,2,0),t(6108,0,2,0),t(6323,6,2,0),
@@ -94142,9 +94207,9 @@ const senjouNoShippuuHellNotes=((t,h,f,s,T,F,S)=>[
   t(191618,3,3,0),t(191618,8,4,0),t(191725,5,3,0),t(191832,9,3,0),
   f(192047,6,2),
 // </senjou-no-shippuu-v3-hell-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
 const senjouNoShippuuHellChart=mhChart(46,senjouNoShippuuHellNotes,SENJOU_NO_SHIPPUU_DURATION_MS,6);
-const makutsuNoSenritsuHellNotes=((t,h,f,s,T,F,S)=>[
+const makutsuNoSenritsuHellNotes=mhLazyNotes((t,h,f,s,T,F,S)=>[
 // <makutsu-no-senritsu-v3-hell-notes>
   t(1914,6,2,0),t(1914,2,2,0),t(2123,8,2,0),t(2123,4,2,0),
   t(2331,6,2,0),t(2331,2,2,0),t(2540,8,2,0),t(2540,4,2,0),
@@ -94267,9 +94332,9 @@ const makutsuNoSenritsuHellNotes=((t,h,f,s,T,F,S)=>[
   t(145136,4,2,0),t(145448,5,3,0),h(145761,8,2,146178),T(147012,2,2,1),
   T(147221,4,2,1),
 // </makutsu-no-senritsu-v3-hell-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
 const makutsuNoSenritsuHellChart=mhChart(39,makutsuNoSenritsuHellNotes,MAKUTSU_NO_SENRITSU_DURATION_MS,6);
-const theCityBeneathTheCometsHellNotes=((t,h,f,s,T,F,S)=>[
+const theCityBeneathTheCometsHellNotes=mhLazyNotes((t,h,f,s,T,F,S)=>[
 // <the-city-beneath-the-comets-v3-hell-notes>
   h(1999,7,2,3142),t(3230,6,6,0),t(3318,9,3,0),t(4374,8,2,0),
   h(4726,10,2,5870),t(6046,7,4,0),t(6134,9,3,0),t(6222,7,4,0),
@@ -94438,9 +94503,9 @@ const theCityBeneathTheCometsHellNotes=((t,h,f,s,T,F,S)=>[
   t(156803,5,3,0),t(156979,1,4,0),t(157155,3,3,0),f(157331,0,4),
   T(158563,0,3,1),T(158651,1,3,1),
 // </the-city-beneath-the-comets-v3-hell-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
 const theCityBeneathTheCometsHellChart=mhChart(61,theCityBeneathTheCometsHellNotes,THE_CITY_BENEATH_THE_COMETS_DURATION_MS,6);
-const freedomDiveHellNotes=((t,h,f,s,T,F,S)=>[
+const freedomDiveHellNotes=mhLazyNotes((t,h,f,s,T,F,S)=>[
 // <freedom-dive-v3-hell-notes>
   t(1805,5,4,0),t(1872,7,3,0),S(2007,2412,[[2007,3,3,0,0],[2412,3,3,0,0]],0,'R'),S(2007,2412,[[2007,1,2,1,0],[2075,1,2,1,0],[2345,2,2,1,0],[2412,2,2,1,0]],0,'L'),
   t(2547,7,3,0),S(3087,3897,[[3087,3,3,1,0],[3357,3,2,1,0],[3425,3,3,0.75,0],[3492,3,3,0.5,0],[3560,3,2,0.25,0],[3627,3,3,0,0],[3897,3,2,0,0]],0,'L'),t(3965,10,2,0),f(4235,7,4),
@@ -94639,9 +94704,9 @@ const freedomDiveHellNotes=((t,h,f,s,T,F,S)=>[
   t(143286,4,2,0),t(143286,8,2,0),T(143488,8,2,1),t(143488,4,2,0),
   t(143826,6,2,0),T(143826,10,2,1),
 // </freedom-dive-v3-hell-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
 const freedomDiveHellChart=mhChart(73,freedomDiveHellNotes,FREEDOM_DIVE_DURATION_MS,6);
-const onlyMyRailgunHellNotes=((t,h,f,s,T,F,S)=>[
+const onlyMyRailgunHellNotes=mhLazyNotes((t,h,f,s,T,F,S)=>[
 // <only-my-railgun-v3-hell-notes>
   T(1831,6,2,1),T(1936,7,3,1),t(2775,5,3,0),t(2880,8,1,0),
   t(3090,3,3,0),t(3195,7,3,0),t(3510,6,2,0),t(3614,9,3,0),
@@ -94715,9 +94780,9 @@ const onlyMyRailgunHellNotes=((t,h,f,s,T,F,S)=>[
   t(86482,6,2,0),t(86482,2,2,0),t(86691,0,3,0),t(86796,4,2,0),
   t(86901,1,4,0),S(87006,88579,[[87006,3,3,0,0],[88579,3,3,0,0]],1,'R'),S(87531,88579,[[87531,1,2,1,0],[88055,1,2,1,0],[88475,2,2,1,0],[88579,2,2,1,0]],0,'L'),
 // </only-my-railgun-v3-hell-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
 const onlyMyRailgunHellChart=mhChart(39,onlyMyRailgunHellNotes,ONLY_MY_RAILGUN_DURATION_MS,6);
-const bigBridgeNoShitouHellNotes=((t,h,f,s,T,F,S)=>[
+const bigBridgeNoShitouHellNotes=mhLazyNotes((t,h,f,s,T,F,S)=>[
 // <big-bridge-no-shitou-v3-hell-notes>
   T(2073,5,3,1),S(2158,3508,[[2158,2,3,1,0],[2242,2,3,1,0],[2291,0.847,3,1,0],[2327,0,3,1,0],[2664,0,2,1,0],[2713,0,3,0.75,0],[2749,0,2,0.75,0],[2797,0,3,0.5,0],[2833,0,2,0.5,0],[2882,0,3,0.25,0],[2917,0,2,0.25,0],[2966,0,3,0,0],[3171,0,2,0,0],[3219,1.143,3,0,0],[3255,2,2,0,0],[3304,0.833,3,0,0],[3339,0,2,0,0],[3508,0,2,0,0]],0,'L'),t(3171,2,2,0),t(3593,3,4,0),
   t(3846,5,4,0),t(4099,7,3,0),t(4183,7,4,0),S(4268,5196,[[4268,3,3,0,0],[4317,1.833,3,0,0],[4352,1,3,0,0],[4570,1,3,0,0],[4654,1,3,0.25,0],[4739,1,3,0.5,0],[4823,1,3,0.75,0],[4859,1,2,0.75,0],[4907,1,3,1,0],[5196,1,2,1,0]],0,'L'),
@@ -94899,9 +94964,9 @@ const bigBridgeNoShitouHellNotes=((t,h,f,s,T,F,S)=>[
   t(141121,2,2,0),f(141290,3,3),t(141628,0,3,0),t(141796,1,3,0),
   h(142134,9,2,142894),h(142134,2,6,143822),
 // </big-bridge-no-shitou-v3-hell-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
 const bigBridgeNoShitouHellChart=mhChart(64,bigBridgeNoShitouHellNotes,BIG_BRIDGE_NO_SHITOU_DURATION_MS,6);
-const risingHopeHellNotes=((t,h,f,s,T,F,S)=>[
+const risingHopeHellNotes=mhLazyNotes((t,h,f,s,T,F,S)=>[
 // <rising-hope-v3-hell-notes>
   t(1815,1,3,0),t(1973,5,3,0),S(2131,2762,[[2131,4,2,0,0],[2210,4,2,0,0],[2289,2.5,2,0,0],[2367,2.335,2,0.25,0],[2446,2.167,2,0.5,0],[2525,2,2,0.75,0],[2604,1.5,2,1,0],[2762,1.5,3,1,0]],0,'L'),t(2841,7,3,0),
   h(3078,7,3,3473),t(3552,9,3,0),t(3631,5,3,0),t(3710,9,3,0),
@@ -95014,9 +95079,9 @@ const risingHopeHellNotes=((t,h,f,s,T,F,S)=>[
   h(87868,9,2,88499),t(88657,1,4,0),t(88736,0,3,0),t(88815,1,4,0),
   t(88894,1,3,0),t(88973,4,2,0),t(89052,1,3,0),
 // </rising-hope-v3-hell-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
 const risingHopeHellChart=mhChart(58,risingHopeHellNotes,RISING_HOPE_DURATION_MS,6);
-const harukaHellNotes=((t,h,f,s,T,F,S)=>[
+const harukaHellNotes=mhLazyNotes((t,h,f,s,T,F,S)=>[
 // <haruka-v3-hell-notes>
   S(1904,3105,[[1904,2,3,1,0],[2054,2,2,1,0],[2129,1.75,3,1,0],[2204,1.5,2,1,0],[2354,1.5,2,1,0],[2429,1.5,3,0.75,0],[2504,1.5,2,0.5,0],[2579,1.5,3,0.25,0],[2655,1.5,2,0,0],[2730,1,3,0,0],[2805,0.5,2,0,0],[2880,0.5,2,0,0],[2955,3,2,0,0],[3105,3,3,0,0]],0,'L'),t(3255,3,4,0),t(3555,2,2,0),t(3705,3,3,0),
   t(3855,2,2,0),t(4005,2,2,0),t(4305,1,4,0),f(4605,1,4),
@@ -95143,9 +95208,9 @@ const harukaHellNotes=((t,h,f,s,T,F,S)=>[
   t(95373,9,3,0),t(95523,8,2,0),t(95673,6,2,0),T(95823,4,1,1),
   T(96123,1,3,1),
 // </haruka-v3-hell-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
 const harukaHellChart=mhChart(62,harukaHellNotes,HARUKA_DURATION_MS,6);
-const stayWithMeShortHellNotes=((t,h,f,s,T,F,S)=>[
+const stayWithMeShortHellNotes=mhLazyNotes((t,h,f,s,T,F,S)=>[
 // <stay-with-me-short-v3-hell-notes>
   T(1886,8,3,1),t(1886,3,3,0),t(2680,1,3,0),h(2768,3,3,3474),
   t(3121,0,2,0),t(4004,3,3,0),t(4092,5,3,0),f(4180,7,3),
@@ -95267,9 +95332,9 @@ const stayWithMeShortHellNotes=((t,h,f,s,T,F,S)=>[
   T(173676,9,3,1),T(174294,7,3,1),T(174735,7,3,1),T(174911,4,3,1),
   T(174911,9,3,1),
 // </stay-with-me-short-v3-hell-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
 const stayWithMeShortHellChart=mhChart(44,stayWithMeShortHellNotes,STAY_WITH_ME_SHORT_DURATION_MS,6);
-const kikiIssenShortHellNotes=((t,h,f,s,T,F,S)=>[
+const kikiIssenShortHellNotes=mhLazyNotes((t,h,f,s,T,F,S)=>[
 // <kiki-issen-short-v3-hell-notes>
   T(1976,7,2,1),t(1976,3,2,0),T(2170,8,2,1),t(2170,3,2,0),
   T(2363,8,2,1),t(2363,2,2,0),T(2557,9,2,1),t(2557,2,2,0),
@@ -95422,9 +95487,9 @@ const kikiIssenShortHellNotes=((t,h,f,s,T,F,S)=>[
   T(191027,5,3,1),S(191415,192092,[[191415,4,2,1,0],[191511,5,2,1,0],[191705,5,3,1,0],[191802,3,3,1,0],[191898,3,3,1,0],[191995,4,2,1,0],[192092,4,2,1,0]],0,'L'),T(192285,4,3,1),
   T(192576,7,3,1),T(192963,5,3,1),
 // </kiki-issen-short-v3-hell-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
 const kikiIssenShortHellChart=mhChart(44,kikiIssenShortHellNotes,KIKI_ISSEN_SHORT_DURATION_MS,6);
-const crazyPartyNightHellNotes=((t,h,f,s,T,F,S)=>[
+const crazyPartyNightHellNotes=mhLazyNotes((t,h,f,s,T,F,S)=>[
 // <crazy-party-night-v3-hell-notes>
   f(2778,3,4),T(3716,7,4,1),T(3950,4,6,1),T(4184,8,4,1),
   f(4653,1,4),t(5591,7,4,0),t(6059,3,4,0),S(7231,8169,[[7231,0,2,1,0],[7583,0,2,1,0],[8052,1,2,1,0],[8169,1,2,1,0]],0,'L'),
@@ -95518,9 +95583,9 @@ const crazyPartyNightHellNotes=((t,h,f,s,T,F,S)=>[
   T(89736,8,4,1),T(90205,5,4,1),T(90674,7,3,1),T(90908,5,4,1),
   T(91377,3,3,1),f(92314,1,3),t(92783,1,3,0),
 // </crazy-party-night-v3-hell-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
 const crazyPartyNightHellChart=mhChart(43,crazyPartyNightHellNotes,CRAZY_PARTY_NIGHT_DURATION_MS,6);
-const crazyPartyNightFullHellNotes=((t,h,f,s,T,F,S)=>[
+const crazyPartyNightFullHellNotes=mhLazyNotes((t,h,f,s,T,F,S)=>[
 // <crazy-party-night-full-v3-hell-notes>
   T(2097,2,6,1),t(3269,2,1,0),t(3737,6,1,0),f(3972,8,4),
   t(4441,5,4,0),t(4675,1,4,0),t(4909,5,4,0),f(5378,3,4),
@@ -95758,9 +95823,9 @@ const crazyPartyNightFullHellNotes=((t,h,f,s,T,F,S)=>[
   T(238830,5,4,1),T(239065,3,3,1),h(239768,3,2,241643),f(240237,0,2),
   T(240940,0,2,1),t(241877,5,3,0),f(241994,9,3),
 // </crazy-party-night-full-v3-hell-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
 const crazyPartyNightFullHellChart=mhChart(41,crazyPartyNightFullHellNotes,CRAZY_PARTY_NIGHT_FULL_DURATION_MS,6);
-const emeraldRushHellNotes=((t,h,f,s,T,F,S)=>[
+const emeraldRushHellNotes=mhLazyNotes((t,h,f,s,T,F,S)=>[
 // <emerald-rush-v3-hell-notes>
   f(2331,6,2),t(2727,8,2,0),t(3519,8,4,0),t(3618,7,4,0),
   S(4113,5208,[[4113,3,3,0,0],[4212,3,3,0,0],[4250,2.232,3,0,0],[4311,1,3,0,0],[4410,1,3,0,0],[4448,1.768,3,0,0],[4509,3,3,0.25,0],[4547,3,3,0.25,0],[4608,3,3,0.5,0],[4646,2.24,3,0.5,0],[4708,1,3,0.75,0],[4745,1,3,0.75,0],[4808,1,3,1,0],[4844,1.72,3,1,0],[4908,3,3,1,0],[5008,3,3,1,0],[5042,2.32,3,1,0],[5108,1,3,1,0],[5208,1,3,1,0]],0,'L'),f(5308,7,4),t(5707,4,2,0),T(5707,0,2,1),
@@ -95885,9 +95950,9 @@ const emeraldRushHellNotes=((t,h,f,s,T,F,S)=>[
   t(143590,9,3,0),t(144184,8,4,0),t(144382,8,4,0),t(144779,4,6,0),
   f(144878,7,3),
 // </emerald-rush-v3-hell-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
 const emeraldRushHellChart=mhChart(41,emeraldRushHellNotes,EMERALD_RUSH_DURATION_MS,6);
-const wrathOfTheThornKingHellNotes=((t,h,f,s,T,F,S)=>[
+const wrathOfTheThornKingHellNotes=mhLazyNotes((t,h,f,s,T,F,S)=>[
 // <wrath-of-the-thorn-king-v3-hell-notes>
   T(1991,7,3,1),t(2627,6,2,0),t(2839,3,3,0),S(3271,4790,[[3271,1.5,3,0,0],[3380,2,3,0,0],[3705,2,3,0,0],[3814,1.5,3,0,0],[4031,1.5,3,0,0],[4139,3,3,0,0],[4790,3,3,0,0]],1,'R'),
   T(3922,0,2,1),S(4248,4790,[[4248,1,2,1,0],[4262,1,2,1,0],[4686,2,2,1,0],[4790,2,2,1,0]],0,'L'),T(5224,0,3,1),S(5658,7393,[[5658,5,2,1,0],[5746,4.594,2,1,0],[5852,4.105,2,1,0],[5958,3.615,2,1,0],[5983,3.5,2,1,0],[6064,3.003,2,1,0],[6170,2.353,2,1,0],[6276,1.702,2,1,0],[6309,1.5,2,1,0],[6382,1.163,2,0.75,0],[6488,0.674,2,0.5,0],[6594,0.185,2,0.25,0],[6634,0,2,0.25,0],[6700,0.102,2,0,0],[6806,0.265,2,0,0],[6912,0.428,2,0,0],[6959,0.5,2,0,0],[7018,0.59,2,0,0],[7124,0.753,2,0,0],[7230,0.916,2,0,0],[7285,1,2,0,0],[7393,1,2,0,0]],0,'L'),
@@ -95954,9 +96019,9 @@ const wrathOfTheThornKingHellNotes=((t,h,f,s,T,F,S)=>[
   t(93140,7,4,0),t(93564,5,4,0),t(93670,3,3,0),t(93776,3,3,0),
   t(94836,6,3,0),T(94836,1,3,1),
 // </wrath-of-the-thorn-king-v3-hell-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
 const wrathOfTheThornKingHellChart=mhChart(35,wrathOfTheThornKingHellNotes,WRATH_OF_THE_THORN_KING_DURATION_MS,6);
-const monsterHellNotes=((t,h,f,s,T,F,S)=>[
+const monsterHellNotes=mhLazyNotes((t,h,f,s,T,F,S)=>[
 // <monster-v3-hell-notes>
   h(1938,9,2,2716),h(1938,1,3,2716),h(4271,0,3,4827),t(4938,1,3,0),
   t(5383,2,6,0),t(5827,6,2,0),t(5827,2,2,0),t(6049,9,2,0),
@@ -96162,9 +96227,9 @@ const monsterHellNotes=((t,h,f,s,T,F,S)=>[
   T(261808,0,3,1),T(262030,3,3,1),T(262475,1,3,1),T(262808,0,3,1),
   T(263586,1,3,1),T(263808,3,3,1),
 // </monster-v3-hell-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
 const monsterHellChart=mhChart(34,monsterHellNotes,MONSTER_DURATION_MS,6);
-const monsterShortHellNotes=((t,h,f,s,T,F,S)=>[
+const monsterShortHellNotes=mhLazyNotes((t,h,f,s,T,F,S)=>[
 // <monster-short-v3-hell-notes>
   h(2272,7,3,2716),T(3605,5,3,1),t(4271,6,2,0),t(4271,2,2,0),
   t(4494,9,2,0),t(4494,5,2,0),t(4716,6,2,0),t(4716,2,2,0),
@@ -96247,7 +96312,7 @@ const monsterShortHellNotes=((t,h,f,s,T,F,S)=>[
   T(107375,3,4,1),h(108042,8,4,108819),S(108153,108819,[[108153,3,2,0,0],[108819,2,2,1,0]],0,'L'),t(109153,7,3,0),
   t(109597,9,3,0),
 // </monster-short-v3-hell-notes>
-])(mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
+],mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
 const monsterShortHellChart=mhChart(35,monsterShortHellNotes,MONSTER_SHORT_DURATION_MS,6);
 const RHYTHM_HELL_CHARTS=Object.freeze({mf_ichika_mix:mfIchikaMixHellChart,monster_hero:monsterHeroHellChart,monster_hero_another:monsterHeroAnotherHellChart,six_eternel_beat:sixEternelBeatHellChart,six_eternel_remix:sixEternelRemixHellChart,stay_with_me:stayWithMeHellChart,kiki_issen:kikiIssenHellChart,close_to_your_heart:closeToYourHeartHellChart,eiki_boss_remix:eikiBossRemixHellChart,pandora_boss_remix:pandoraBossRemixHellChart,dullahan:dullahanHellChart,dullahan_clockwork:dullahanClockworkHellChart,toriko:torikoHellChart,'4u_hitasura':song4uHitasuraHellChart,kindan_no_resistance:kindanNoResistanceHellChart,crossing_field:crossingFieldHellChart,nothing_without_you:nothingWithoutYouHellChart,mou_hitotsu_no_sekai_e:mouHitotsuNoSekaiEHellChart,senjou_no_shippuu:senjouNoShippuuHellChart,makutsu_no_senritsu:makutsuNoSenritsuHellChart,the_city_beneath_the_comets:theCityBeneathTheCometsHellChart,freedom_dive:freedomDiveHellChart,only_my_railgun:onlyMyRailgunHellChart,big_bridge_no_shitou:bigBridgeNoShitouHellChart,rising_hope:risingHopeHellChart,haruka:harukaHellChart,stay_with_me_short:stayWithMeShortHellChart,kiki_issen_short:kikiIssenShortHellChart,crazy_party_night:crazyPartyNightHellChart,crazy_party_night_full:crazyPartyNightFullHellChart,emerald_rush:emeraldRushHellChart,wrath_of_the_thorn_king:wrathOfTheThornKingHellChart,monster:monsterHellChart,monster_short:monsterShortHellChart,anima:animaHellChart,journey:journeyHellChart,sheriruth:sheriruthHellChart,grievous_lady:grievousLadyHellChart,kaze_ga_soyogu:kazeGaSoyoguHellChart,against_my_own_shadow:againstMyOwnShadowHellChart,rose:roseHellChart,rose_short:roseShortHellChart,toward_the_stars_short:towardTheStarsShortHellChart,sad_song:sadSongHellChart,sad_song_short:sadSongShortHellChart,black_shout:blackShoutHellChart,light_player:lightPlayerHellChart,light_player_short:lightPlayerShortHellChart,tsuki_ga_michiru_mae_ni:tsukiGaMichiruMaeNiHellChart,tsuki_ga_michiru_mae_ni_short:tsukiGaMichiruMaeNiShortHellChart,rebellion:rebellionHellChart,rebellion_short:rebellionShortHellChart,altar_world_tree:altarWorldTreeHellChart,altar_world_tree_short:altarWorldTreeShortHellChart,evans:evansHellScrolledChart,humanoid:humanoidHellChart,lamia:lamiaHellChart,saudade:saudadeHellChart,saudade_short:saudadeShortHellChart,megalovania_sans:megalovaniaSansHellChart,megalovania_smash:megalovaniaSmashHellChart,departure:departureHellChart,departure_short:departureShortHellChart,rpg:rpgHellChart,rpg_short:rpgShortHellChart,midnight_studio:midnightStudioHellChart,midnight_studio_short:midnightStudioShortHellChart,hopes_and_dreams:hopesAndDreamsHellChart,hopes_and_dreams_short:hopesAndDreamsShortHellChart,sparkling_pink_overture:sparklingPinkOvertureHellChart,seasons_of_a_little_plaza:seasonsOfALittlePlazaHellChart,eiyuu_no_akashi:eiyuuNoAkashiHellChart,eiyuu_no_akashi_milktea:eiyuuNoAkashiMilkteaHellChart,gourmet_race_64:gourmetRace64HellChart,gourmet_race_dx:gourmetRaceDxHellChart,dr_wily_stage_1:drWilyStage1HellChart,dr_wily_stage_1_okkussenman:drWilyStage1OkkussenmanHellChart,erfolg:erfolgHellChart,erfolg_piano:erfolgPianoHellChart,amakakeru_tsubasa:amakakeruTsubasaHellChart,beyond_the_same_sky:beyondTheSameSkyHellChart,beyond_the_same_sky_short:beyondTheSameSkyShortHellChart,desert_crown:desertCrownHellChart,zenbu_hissatsuwaza:zenbuHissatsuwazaV4HellChart,brand_new_sky:brandNewSkyHellChart,walkure:walkureHellChart,walkure_short:walkureShortHellChart,battle_5:battle5HellChart,battle_5_short:battle5ShortHellChart,kimimachi_loop:kimimachiLoopHellChart,kiss_mystery:kissMysteryHellChart,kiss_mystery_short:kissMysteryShortHellChart,dear_santa:dearSantaHellChart,dear_santa_short:dearSantaShortHellChart,winter_fall:winterFallHellChart,glass_crown:glassCrownHellChart,glass_crown_short:glassCrownShortHellChart,reason:reasonHellChart,reason_short:reasonShortHellChart,nnrt:nnrtHellChart,thunderbolt:thunderboltHellChart,almagest:almagestHellChart,winter_fall_short:winterFallShortHellChart,three_y_three_s:threeYThreeSHellChart,coconatsu:coconatsuHellChart,sweet_trap:sweetTrapHellChart,sweet_trap_short:sweetTrapShortHellChart,neji_wa_ippon:nejiWaIpponHellChart,datte_sukidamon:datteSukidamonHellChart,matane_no_atode:mataneNoAtodeHellChart});
 // はじめての HELL の目安(2026-10-21 改善部 N6・社長の決定)。HELL は MASTER を1回クリアで開くが、MASTER と HELL の Lv. の差が大きい曲がある
@@ -97990,8 +98055,7 @@ const rhythmDemoDifficulties=(song,difficulties)=>{
   if(!song)return [];
   return (difficulties||[]).filter(difficulty=>{
     if(!RHYTHM_SELECTABLE_DIFFICULTY_IDS.includes(difficulty.id))return false;
-    const chart=song.difficulties?.[difficulty.id];
-    return !!chart&&Array.isArray(chart.notes)&&chart.notes.length>0;
+    return rhythmChartHasNotes(song.difficulties?.[difficulty.id]);
   });
 };
 

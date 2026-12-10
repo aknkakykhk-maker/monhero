@@ -7,7 +7,7 @@
 //
 // 【見分け方】ファイルを構文解析し、最上位の文を1つずつ次のどちらかに分ける。2つの版で「プログラム」の文だけを並べて比べ、
 //   1文字でも違えば(文が増えた・減ったも)プログラムの変更とする。コメントと空白だけの違いは数えない。
-//   ・プログラム … 関数を作る文(その場で呼ぶ譜面の組み立て `((t,h,f,s)=>[...])(mhTap,…)` だけは除く)/ 条件・繰り返し・代入などの処理を含む文 /
+//   ・プログラム … 関数を作る文(その場で呼ぶ譜面の組み立て `((t,h,f,s)=>[...])(mhTap,…)` と、使うときに組み立てる `mhLazyNotes((t,h,f,s)=>[...],mhTap,…)` だけは除く)/ 条件・繰り返し・代入などの処理を含む文 /
 //                  最上位で何かを呼ぶ文(installRhythmGestureVisuals() など)/ 宣言以外の文 /
 //                  データの文でも、その名前がプログラムの文(どのファイルでも)から使われている物 = 設定値(レーンの数・道幅・空の見た目など)
 //   ・データ   … 上のどれにも当たらない文。つまり「プログラムから名前で使われない」譜面(xxxNotes・xxxCharts・XXX_DECOR…)と、
@@ -40,6 +40,11 @@ function hasLogic(stmt) {
   const walk = (n, inFn) => {
     if (found || !n || typeof n.type !== 'string') return;
     if (inFn && LOGIC.has(n.type)) { found = true; return; }
+    // 使うときに組み立てる譜面 mhLazyNotes((t,h,f,s)=>[...],mhTap,…)(2026-12-10 r1210-027)も、その場で呼ぶ組み立てと同じに見る
+    if (n.type === 'CallExpression' && n.callee && n.callee.type === 'Identifier' && n.callee.name === 'mhLazyNotes' && isFn(n.arguments[0])) {
+      const f = n.arguments[0]; if (f.async || f.generator || f.params.some(p => p.type !== 'Identifier')) { found = true; return; }
+      walk(f.body, true); for (const a of n.arguments.slice(1)) walk(a, inFn); return;
+    }
     if (n.type === 'CallExpression' && isFn(n.callee)) {               // その場で呼ぶ組み立て: 引数は外、本体は中として見る
       const f = n.callee; if (f.async || f.generator) { found = true; return; }
       if (f.params.some(p => p.type !== 'Identifier')) { found = true; return; }
