@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: f97e77fe9b1765d2
+// generated-sha256: 20ee89df3291984e
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -21,6 +21,30 @@ const { useState, useEffect, useCallback, useMemo, useRef, useContext } = React;
 //   play … 演奏が始まった・終わった
 // 演奏ごとの診断(rhythm_touch_diagnostics の stats)にも、その演奏のあいだの出来事を短く足す(stats.scr・足すだけ)。
 // 名前・ブリーダーID・セーブデータは入れない。判定・スコア・保存には一切関わらない。読めない・壊れていれば空から始める
+// 小さく出している大きな絵の「出す大きさに合わせた版」(2026-12-10 r1210-027 社長の選択「絵＋事件簿の先読み」)。
+//   作るのは tools/image/make-small-art.js(元の絵は残す・images/small-art/ に別に置く)。使う所でだけ mhSmallArt(src) を通す。
+//   表に無い絵・?v= の付いた元の絵も、表にあれば小さい版を返す。それ以外はそのまま返す
+const MH_SMALL_ART=Object.freeze({
+  'images/enemies/santa-black.png':'images/small-art/enemies/santa-black.png',
+  'images/enemies/santa-red.png':'images/small-art/enemies/santa-red.png',
+  'images/story-bg/monhero_plaza.jpg':'images/small-art/story-bg/monhero_plaza.jpg',
+  'images/story-bg/monhero_plaza_evening.jpg':'images/small-art/story-bg/monhero_plaza_evening.jpg',
+  'images/story-bg/monhero_night.jpg':'images/small-art/story-bg/monhero_night.jpg',
+  'images/story-bg/forest_morning.jpg':'images/small-art/story-bg/forest_morning.jpg',
+  'images/story-bg/forest_deep.jpg':'images/small-art/story-bg/forest_deep.jpg',
+  'images/story-bg/forest_evening.jpg':'images/small-art/story-bg/forest_evening.jpg',
+  'images/story-bg/forest_night.jpg':'images/small-art/story-bg/forest_night.jpg',
+  'images/home/market-scene.webp':'images/small-art/home/market-scene.webp',
+  'images/home/temple-scene.webp':'images/small-art/home/temple-scene.webp',
+  'images/home/management-scene.webp':'images/small-art/home/management-scene.webp',
+  'images/home/temple-altar.webp':'images/small-art/home/temple-altar.webp',
+  'images/small-art/':'images/small-art/small-art/',
+});
+const mhSmallArt=(src)=>{
+  if(typeof src!=='string'||!src)return src;
+  const key=src.split('?')[0].replace(/^\.?\//,'');
+  return MH_SMALL_ART[key]||src;
+};
 const MH_SCREEN_TRAIL_KEY='mh_screen_trail_v1';
 const MH_SCREEN_TRAIL=(()=>{
   const MAX=30;
@@ -45765,7 +45789,7 @@ const SegSwitch = ({ items, value, onChange, style, ...rest }) => (
 // pos は絵のどこを見せるか(object-position)。children は絵の上に重ねる物(名札など。字をじかに置かない)
 const PlaceHero = ({ src, pos = '50% 40%', className = '', children = null, ...rest }) => (
   <div {...rest} className={`mhp-hero${className ? ` ${className}` : ''}`}>
-    <img src={src} alt="" draggable={false} style={{ objectPosition: pos }} />
+    <img src={mhSmallArt(src)} alt="" draggable={false} style={{ objectPosition: pos }} />
     {children}
   </div>
 );
@@ -56083,7 +56107,7 @@ const HomeRaidJack = ({ eventId, onOpen, ev = RAID_EVENT_JACK }) => {
           style={{ position:'absolute', left:`${(1 - RAID_JACK_PUMPKIN_ART_SCALE) * 50}%`, bottom:0, width:`${RAID_JACK_PUMPKIN_ART_SCALE * 100}%`, height:'auto', filter:'drop-shadow(0 6px 10px #000a)', pointerEvents:'none' }} />
         // ★真ん中へは left/right 0 と margin auto で寄せる。transform で寄せると、跳ねる動き(mhRaidJackHop の transform)に上書きされて
         //   絵の幅の半分だけ右へずれる(2026-11-28 HOME の作り直しの点検: ボスの絵が共有HPの札より右にずれていた)
-        : !isJack ? <img className="mh-home-raid-jack-img mh-home-raid-boss-tall" data-home-raid-boss={ev.key} src={allDone ? ev.afterBossImg() : ev.bossImg()} alt="" draggable={false}
+        : !isJack ? <img className="mh-home-raid-jack-img mh-home-raid-boss-tall" data-home-raid-boss={ev.key} src={mhSmallArt(allDone ? ev.afterBossImg() : ev.bossImg())} alt="" draggable={false}
           style={{ position:'absolute', left:0, right:0, margin:'0 auto', bottom:0, height:'110%', width:'auto', filter:'drop-shadow(0 6px 10px #000a)', pointerEvents:'none' }} /> : <>
         <img className="mh-home-raid-jack-img" src={JACK_IMG} alt="" draggable={false}
           style={{ position:'absolute', left:`${(1 - RAID_JACK_NORMAL_ART_SCALE) * 50}%`, bottom:0, width:`${RAID_JACK_NORMAL_ART_SCALE * 100}%`, height:'auto', opacity:pose ? 0 : 1, filter:`drop-shadow(0 6px 10px #000a) ${raidJackAuraGlowFilter(Number(String(tier.id).slice(1)) || 0, 0.8)}`, pointerEvents:'none' }} />
@@ -94891,7 +94915,7 @@ function AssistantLifeRoom({ id, met, look, x, y, w, h, state, onOpen, idx, othe
     <button type="button" className="mhl-room" data-assistant-life-room={id} data-assistant-life-room-in={ppl ? ppl.join(',') : ''} data-assistant-life-room-tag={state && state.tag ? '1' : '0'} data-assistant-life-room-v2={v2 ? '1' : '0'}
       style={{ left: x, top: y, width: w, height: h }} onClick={() => met && onOpen(id)} aria-label={`${assistantLifeName(id)}の部屋`}>
       <div className="w" style={{ background: `linear-gradient(${L.wall[0]},${L.wall[1]})`, filter: night ? (ppl ? 'brightness(.92)' : 'brightness(.55)') : undefined }}/>
-      <div className="win"><img src={view} alt="" loading="lazy" style={{ objectPosition: `${(idx % 3) * 40}% 60%` }}/></div>
+      <div className="win"><img src={mhSmallArt(view)} alt="" loading="lazy" style={{ objectPosition: `${(idx % 3) * 40}% 60%` }}/></div>
       <span className="pl">{met ? assistantLifeName(id) : '？'}</span>
       {/* 町の人(助手になる前・56-assistant-life-partner.jsx)は名札の下に小さく。押すと部屋ではなく小窓 */}
       {v2 && met && !other && typeof assistantLifePartnerOk === 'function' && !assistantLifePartnerOk(id) && <span className="absolute z-[3] rounded-full bg-slate-700/95 px-1.5 text-[9.5px] font-black leading-[15px] text-slate-100" style={{ left: 4, top: 24 }} data-assistant-life-room-town={id}>町の人</span>}

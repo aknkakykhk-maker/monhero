@@ -7,7 +7,7 @@
 // pos は絵のどこを見せるか(object-position)。children は絵の上に重ねる物(名札など。字をじかに置かない)
 const PlaceHero = ({ src, pos = '50% 40%', className = '', children = null, ...rest }) => (
   <div {...rest} className={`mhp-hero${className ? ` ${className}` : ''}`}>
-    <img src={src} alt="" draggable={false} style={{ objectPosition: pos }} />
+    <img src={mhSmallArt(src)} alt="" draggable={false} style={{ objectPosition: pos }} />
     {children}
   </div>
 );
