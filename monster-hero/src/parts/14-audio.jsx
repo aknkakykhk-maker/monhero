@@ -1380,7 +1380,8 @@ const Audio_ = (() => {
   // tools/audio/audio-output-check.js が、鳴らしてから音量計の値を読む。
   // プレイヤーの画面には何も出ないし、ゲームの動きも変えない
   if (typeof window !== 'undefined') {
-    try { window.__mhAudioDiagnose = () => diagnose(); window.__mhAudioTestTone = () => playTestTone(); } catch (e) {}
+    // __mhAudioMainCtx は検査用: 本体の音の出口(タップ音の出口など、ほかの出口と取り違えないため・audio-return-heal-check)。ここにブロックのコメントを書かない(audio-route-check がコメントを外して読むので、上の説明の字と組になって本文が消える)
+    try { window.__mhAudioDiagnose = () => diagnose(); window.__mhAudioTestTone = () => playTestTone(); window.__mhAudioMainCtx = () => audioCtx; } catch (e) {}
   }
   // 設定画面の「音を鳴らし直す」。出口を作り直して、テスト音まで鳴らす
   const repair = async () => {

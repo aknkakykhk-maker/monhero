@@ -251,7 +251,8 @@ const clickByText = (page, text) => page.evaluate((t) => {
   await page.waitForTimeout(600);
   // 端末が省電力や音声フォーカスの奪い合いで止めた状態を、そのまま作る
   const suspended = await page.evaluate(async () => {
-    const ctx = window.__lastCtx;
+    // 本体の BGM の出口を止める。タップ音の出口(data/rhythm-mode.js)が後から作られると「最後の出口」が別物になり、CI でだけ落ちていた(2026-12-10)
+    const ctx = (typeof window.__mhAudioMainCtx === 'function' && window.__mhAudioMainCtx()) || window.__lastCtx;
     if (!ctx) return 'context取得できず';
     await ctx.suspend();
     return ctx.state;
@@ -263,7 +264,7 @@ const clickByText = (page, text) => page.evaluate((t) => {
     // 画面の中身に影響しないキー入力で「操作した」状態を作る
     await page.keyboard.press('Shift');
     await page.waitForTimeout(2000);
-    const state = await page.evaluate(() => window.__lastCtx && window.__lastCtx.state);
+    const state = await page.evaluate(() => { const c = (typeof window.__mhAudioMainCtx === 'function' && window.__mhAudioMainCtx()) || window.__lastCtx; return c && c.state; });
     const ev = (await dump()).events.slice(beforeResume);
     check('止まったあとタップすればAudioContextが再開する', state === 'running', String(state));
     // 止める前から鳴っていたソースは、再開すればそのまま鳴り続ける(onendedは起きない)。
