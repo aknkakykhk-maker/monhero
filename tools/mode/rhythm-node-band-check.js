@@ -82,11 +82,11 @@ check('節つきの帯では刻みの電子音(playTick)を鳴らさない', /if
 check('MARVELOUS より下の節は点を少し減らす(ノーツの点の割合と同じ)', /run\.nodeLoss=\(Number\(run\.nodeLoss\)\|\|0\)\+\(1-/.test(play) && /tickJust:run\.tickJust-\(Number\(run\.nodeLoss\)\|\|0\)/.test(play));
 
 // ===== 公開中の曲・保存 =====
-// 譜面の CHAIN SLIDE: 社長が指示した曲だけ(台帳 r1210-006・r1210-013・r1210-014)。長さ・横の速さの上限・節の置き方を見る
+// 譜面の CHAIN SLIDE: 社長が指示した曲だけ(台帳 r1210-006・r1210-013・r1210-014。新曲 MAKE ROOM は r1210-035「チェインの特性うまくいかして作ってね」)。長さ・横の速さの上限・節の置き方を見る
 const vmod = require('vm'), ctxR = { console };
 vmod.createContext(ctxR);
 vmod.runInContext(`${data}\nglobalThis.__x={RHYTHM_SONGS,RHYTHM_HELL_CHARTS,rhythmSongBeatGrid,rhythmChainSlideNodeTimes,RHYTHM_CHAIN_SLIDE_MAX_LANE_SPEED,rhythmSlideHasSky};`, ctxR);
-const X = ctxR.__x, ALLOWED = new Set(['datte_sukidamon', 'matane_no_atode']);
+const X = ctxR.__x, ALLOWED = new Set(['datte_sukidamon', 'matane_no_atode', 'make_room']);
 const charts = [];
 for (const s of X.RHYTHM_SONGS) for (const [d, ch] of Object.entries(s.difficulties || {})) if (ch && Array.isArray(ch.notes)) charts.push([s.songId, d, ch]);
 for (const [id, ch] of Object.entries(X.RHYTHM_HELL_CHARTS || {})) if (ch && Array.isArray(ch.notes)) charts.push([id, 'HELL', ch]);

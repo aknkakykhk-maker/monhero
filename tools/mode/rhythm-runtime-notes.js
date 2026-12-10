@@ -136,6 +136,9 @@ const runtimeRow=note=>{
   if(note.type==='SLIDE'){
     // 4つ目は曲線の番号(1=in・2=out・3=inout)。直線の点は今までどおり3つだけ書く
     const points=note.slidePoints.map(p=>{const ease=SLIDE_EASE_CODES.indexOf(p.ease);return `[${Math.round(Number(p.timeMs))},${p.lane},${p.subLaneWidth}${ease>0?`,${ease}`:''}]`;}).join(',');
+    // CHAIN SLIDE(r1209-017)の節は5つ目に書く。書き戻しで落とすと、直していない帯まで普通のなぞる帯に戻ってしまう
+    if(Array.isArray(note.nodeMs)&&note.nodeMs.length)
+      return `s(${time},${Math.round(noteEndMs(note))},[${points}],${note.endFlick===true?1:0},[${note.nodeMs.map(t=>Math.round(Number(t))).join(',')}])`;
     return `s(${time},${Math.round(noteEndMs(note))},[${points}]${note.endFlick===true?',1':''})`;
   }
   if(note.type==='HOLD'){
@@ -281,6 +284,7 @@ const RELEASED_MARKERS=Object.freeze({
   neji_wa_ippon:'neji-wa-ippon-v3',
   datte_sukidamon:'datte-sukidamon-v3',
   matane_no_atode:'matane-no-atode-v3',
+  make_room:'make-room-v3',
   zenbu_hissatsuwaza:'zenbu-hissatsuwaza-v3',
   megalovania_sans:'megalovania-sans-v3',
   megalovania_smash:'megalovania-smash-v3',
@@ -397,6 +401,7 @@ const RELEASED_TRACKS=Object.freeze({
   neji_wa_ippon:'neji_wa_ippon',
   datte_sukidamon:'datte_sukidamon',
   matane_no_atode:'matane_no_atode',
+  make_room:'make_room',
   zenbu_hissatsuwaza:'zenbu_hissatsuwaza',
   megalovania_sans:'megalovania_sans',
   megalovania_smash:'megalovania_smash',

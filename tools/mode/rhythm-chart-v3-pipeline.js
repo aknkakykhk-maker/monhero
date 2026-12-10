@@ -211,7 +211,16 @@ const runtimeRow=note=>{
   if(note.type==='SLIDE'){
     // 4つ目は曲線の番号(1=in・2=out・3=inout。Rev.3)。直線の点は今までどおり3つだけ書く
     const points=note.slidePoints.map(p=>{const ease=SLIDE_EASE_CODES.indexOf(p.ease);return `[${gridTimeMs(p.grid)},${p.lane},${p.subLaneWidth}${ease>0?`,${ease}`:''}]`;}).join(',');
-    return `s(${timeMs},${gridTimeMs(note.grid+note.durationGrids)},[${points}]${endFlick})`;
+    const endMs=gridTimeMs(note.grid+note.durationGrids);
+    // CHAIN SLIDE(r1209-017・参考の型 refShapes が作る帯)は5つ目に節の時刻(nodeMs)を書く。
+    //   節は帯の中の16分(chainNodeGrids)。始まり・終わりの前後40ms(RHYTHM_COMBO_TICK_EDGE_MS)と、70ms より詰まる節は書かない
+    //   (ゲームの rhythmChainSlideNodeTimes と同じ置き方。refShapes を書いた曲にしか chainSlide は付かない)
+    if(note.chainSlide===true&&Array.isArray(note.chainNodeGrids)){
+      const nodes=[];
+      for(const g of note.chainNodeGrids){const t=gridTimeMs(g);if(t>timeMs+40&&t<endMs-40&&(!nodes.length||t-nodes[nodes.length-1]>=70))nodes.push(t);}
+      if(nodes.length)return `s(${timeMs},${endMs},[${points}],${note.endFlick===true?1:0},[${nodes.join(',')}])`;
+    }
+    return `s(${timeMs},${endMs},[${points}]${endFlick})`;
   }
   if(note.type==='HOLD'){
     const taper=Array.isArray(note.holdPoints)&&note.holdPoints.length>=2

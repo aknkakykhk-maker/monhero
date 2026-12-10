@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "id": "989e2c418a54",
-  "packs": {"beat":{"bytes":389377145,"count":285},"battle":{"bytes":435459686,"count":2282},"card":{"bytes":38085297,"count":1046},"all":{"bytes":862922128,"count":3613},"core":{"bytes":31679746,"count":25}},
+  "id": "a324c98704f3",
+  "packs": {"beat":{"bytes":392885712,"count":288},"battle":{"bytes":436131477,"count":2283},"card":{"bytes":38085297,"count":1046},"all":{"bytes":867102486,"count":3617},"core":{"bytes":31719355,"count":25}},
   "files": {
     "audio/bgm-4u-hitasura.mp3": {"v":"f4fb42472438","size":1446380,"pack":"beat"},
     "audio/bgm-against-my-own-shadow.mp3": {"v":"b43d691d4773","size":2833344,"pack":"beat"},
@@ -77,6 +77,7 @@
     "audio/bgm-lamia.mp3": {"v":"faaab8302652","size":2295849,"pack":"beat"},
     "audio/bgm-light-player-short.mp3": {"v":"5d59fb7eb1fb","size":2409534,"pack":"beat"},
     "audio/bgm-light-player.mp3": {"v":"c07830c2e774","size":4301217,"pack":"beat"},
+    "audio/bgm-make-room.mp3": {"v":"f592bbc05ada","size":2938176,"pack":"beat"},
     "audio/bgm-makutsu-no-senritsu.mp3": {"v":"8db199451f0b","size":1783058,"pack":"beat"},
     "audio/bgm-market.mp3": {"v":"a85ba65f90e7","size":1310119,"pack":"battle"},
     "audio/bgm-matane-no-atode.mp3": {"v":"33247da28500","size":3545280,"pack":"beat"},
@@ -2948,6 +2949,7 @@
     "images/song-art-thumbs/kiss-mystery.jpg": {"v":"f2213ba1aa31","size":12600,"pack":"beat"},
     "images/song-art-thumbs/lamia.jpg": {"v":"41defcab3986","size":16327,"pack":"beat"},
     "images/song-art-thumbs/light-player.jpg": {"v":"68492aebbc31","size":15604,"pack":"beat"},
+    "images/song-art-thumbs/make-room.jpg": {"v":"70824220bf16","size":15785,"pack":"beat"},
     "images/song-art-thumbs/makutsu-no-senritsu.jpg": {"v":"95730e0bb2d2","size":11460,"pack":"beat"},
     "images/song-art-thumbs/matane-no-atode.jpg": {"v":"b9bfbcdcf95f","size":10145,"pack":"beat"},
     "images/song-art-thumbs/megalovania-sans.jpg": {"v":"ca4ad71e102e","size":16777,"pack":"beat"},
@@ -3033,6 +3035,7 @@
     "images/song-art/kiss-mystery.jpg": {"v":"043890725b48","size":421155,"pack":"beat"},
     "images/song-art/lamia.jpg": {"v":"fc61230a48ac","size":77766,"pack":"beat"},
     "images/song-art/light-player.jpg": {"v":"ee4b36415bac","size":60895,"pack":"beat"},
+    "images/song-art/make-room.jpg": {"v":"fe4662d5d584","size":554606,"pack":"beat"},
     "images/song-art/makutsu-no-senritsu.jpg": {"v":"fdac185e6f69","size":56456,"pack":"beat"},
     "images/song-art/matane-no-atode.jpg": {"v":"54a2dc345f01","size":448642,"pack":"beat"},
     "images/song-art/megalovania-sans.jpg": {"v":"5884e2ecbb01","size":71512,"pack":"beat"},
@@ -3075,6 +3078,7 @@
     "images/song-lyrics/battle_5-1.jpg": {"v":"5cb3f982a55b","size":254091,"pack":"battle"},
     "images/song-lyrics/datte_sukidamon-1.jpg": {"v":"dfdce4dec857","size":407147,"pack":"battle"},
     "images/song-lyrics/kimimachi_loop-1.jpg": {"v":"5f6b4846afa3","size":579326,"pack":"battle"},
+    "images/song-lyrics/make_room-1.jpg": {"v":"711eff6ca7ff","size":671791,"pack":"battle"},
     "images/song-lyrics/matane_no_atode-1.jpg": {"v":"1ad984f3c3f9","size":559086,"pack":"battle"},
     "images/song-lyrics/neji_wa_ippon-1.jpg": {"v":"29bd9f4a8bd0","size":404244,"pack":"battle"},
     "images/song-lyrics/rebellion-1.jpg": {"v":"91279274a51d","size":409595,"pack":"battle"},
@@ -3618,7 +3622,7 @@
     "images/ui/breakthrough-rainbow-star.PNG": {"v":"c0e9259703a7","size":199081,"pack":"battle"},
     "vendor/react.production.min.js": {"v":"18","size":10751,"pack":"core"},
     "vendor/react-dom.production.min.js": {"v":"18","size":131835,"pack":"core"},
-    "tailwind.css": {"v":"11d16d2e0f7e","size":322279,"pack":"core"},
+    "tailwind.css": {"v":"fe22fcf55032","size":322279,"pack":"core"},
     "data/images/images-ally.js": {"v":"631b7c42036f","size":129584,"pack":"core"},
     "data/images/images-enemy.js": {"v":"fc6148828d29","size":4003,"pack":"core"},
     "data/ally-monsters.js": {"v":"6737b7dced48","size":60894,"pack":"core"},
@@ -3626,7 +3630,7 @@
     "data/breeder.js": {"v":"a89f2825a74a","size":161089,"pack":"core"},
     "data/enemy-monsters.js": {"v":"6811f59c3732","size":7879,"pack":"core"},
     "data/skills.js": {"v":"06be9af9b367","size":4375,"pack":"core"},
-    "data/rhythm-mode.js": {"v":"b134c4648811","size":8238005,"pack":"core"},
+    "data/rhythm-mode.js": {"v":"cc817be2162f","size":8276364,"pack":"core"},
     "data/rhythm-lane-svg.js": {"v":"2c49090a007d","size":13321,"pack":"core"},
     "data/rhythm-geometry-calibration.js": {"v":"02534cca12f6","size":15552,"pack":"core"},
     "data/rhythm-result-replay-remount.js": {"v":"381554180360","size":5743,"pack":"core"},
@@ -3640,6 +3644,6 @@
     "data/assistant-masmon-techs.js": {"v":"843f84ba9d92","size":122170,"pack":"core"},
     "data/assistant-life-rel-talks.js": {"v":"cde51ded5428","size":225977,"pack":"core"},
     "data/success-sounds.js": {"v":"9692dd51493a","size":19367,"pack":"core"},
-    "game-system.compiled.js": {"v":"6c1ec263914f","size":16160061,"pack":"core"}
+    "game-system.compiled.js": {"v":"d2426ea01b4d","size":16161311,"pack":"core"}
   }
 }

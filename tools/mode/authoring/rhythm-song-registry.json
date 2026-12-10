@@ -2636,6 +2636,21 @@
    "sustainScale": {
     "EXPERT": 0.85
    }
+  },
+  "make_room": {
+   "flowPlacement": true,
+   "audio": "monster-hero/audio/bgm-make-room.mp3",
+   "chartRevision": 46,
+   "audioSha256": "f592bbc05ada4a7a98e5f15c1074e2807e7e6d11c97974f8e3c6a686808528aa",
+   "durationMs": 122424,
+   "analyzedTiming": {
+    "bpm": 154.914,
+    "beatZeroMs": 2147.7,
+    "beatsPerBar": 3,
+    "subdivisionsPerBeat": 4,
+    "source": "command"
+   },
+   "refShapes": true
   }
  }
 }

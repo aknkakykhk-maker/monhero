@@ -105,7 +105,9 @@ const N=(type,grid,subLane,subLaneWidth,extra={})=>({type,grid,lane:Math.floor(s
 // CHAIN SLIDE(r1209-017・節つきの短い帯)。points は [始まりからの格子, 帯の中心(レーン)]。帯の点の lane は「中心 − 0.5」(ゲームの rhythmSlideFittedLane と同じ)。
 // 節は帯の中の16分ごと(chainNodeGrids)。ゲームの譜面へ書くときは nodeMs(節の時刻)へ直す(sampleRuntimeNotes・CHAIN SLIDE の書き出しが入ったら生成の書き出しも)
 const chain=(grid,points,width)=>{const end=grid+points[points.length-1][0];
-  const slidePoints=points.map(([dg,center])=>({grid:grid+dg,lane:center-.5,subLaneWidth:width}));
+  // lane は半レーン刻みにそろえる。幅3の帯は中心が 2.75 のような値になるが、ゲームは始まりのレーンが半レーン刻みでないと
+  // 押す範囲を作れず(rhythmSlideInputSpan が null)、帯の頭が取れない(2026-12-10 MAKE ROOM の見本で自動の手が3本落とした)
+  const slidePoints=points.map(([dg,center])=>({grid:grid+dg,lane:Math.round((center-.5)*2)/2,subLaneWidth:width}));
   const sub=Math.round((points[0][1]*2)-width/2);
   return {type:'SLIDE',grid,lane:slidePoints[0].lane,subLane:Math.max(0,sub),subLaneWidth:width,durationGrids:end-grid,slidePoints,endLane:slidePoints[slidePoints.length-1].lane,
     chainSlide:true,chainNodeGrids:Array.from({length:end-grid-1},(_,i)=>grid+1+i),refShape:true};};

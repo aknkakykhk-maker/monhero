@@ -214,6 +214,7 @@ const Audio_ = (() => {
     "audio/bgm-lamia.mp3": "faaab8302652",
     "audio/bgm-light-player-short.mp3": "5d59fb7eb1fb",
     "audio/bgm-light-player.mp3": "c07830c2e774",
+    "audio/bgm-make-room.mp3": "f592bbc05ada",
     "audio/bgm-makutsu-no-senritsu.mp3": "8db199451f0b",
     "audio/bgm-market.mp3": "a85ba65f90e7",
     "audio/bgm-matane-no-atode.mp3": "33247da28500",
