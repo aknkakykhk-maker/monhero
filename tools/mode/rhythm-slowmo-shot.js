@@ -81,7 +81,19 @@ fs.mkdirSync(OUT,{recursive:true});
       const s0=songNow();let i=notes.findIndex(n=>n.timeMs>=s0-5);if(i<0)i=notes.length;let id=900;const active=new Map();
       const fire=(down,x,tid)=>{const t=new Touch({identifier:tid,target:area,clientX:x,clientY:y,radiusX:10,radiusY:10,force:.5});if(down)active.set(tid,t);else active.delete(tid);
         area.dispatchEvent(new TouchEvent(down?'touchstart':'touchend',{bubbles:true,cancelable:true,touches:[...active.values()],targetTouches:[...active.values()],changedTouches:[t]}));};
-      const step=()=>{const now=songNow();while(i<notes.length&&notes[i].timeMs<=now){const n=notes[i++];if(!['TAP','HOLD','FLICK'].includes(n.type))continue;
+      // SLIDE もなぞる(2026-12-10 テンポくん・the kiosk beat の見本 GIF。それまでは押さなかったので、スライドが MISS で灰色になっていた)。
+      // 点と点の間はまっすぐつなぐ(曲線の細かい形までは追わない。押す範囲は帯の幅があるので外れない)
+      const xAt=(sub,w)=>r.left+r.width*(rhythmProjectBoundary(sub/2,yr)+rhythmProjectBoundary((sub+w)/2,yr))/2;
+      const slideX=(n,t)=>{const P=n.slidePoints||[];let k=0;while(k<P.length-1&&P[k+1].timeMs<=t)k++;const A=P[k],B=P[Math.min(k+1,P.length-1)];
+        const u=B.timeMs>A.timeMs?Math.min(1,Math.max(0,(t-A.timeMs)/(B.timeMs-A.timeMs))):0;const lane=A.lane+(B.lane-A.lane)*u,w=Number(A.subLaneWidth)||2;return xAt(lane*2,w);};
+      const sliding=new Map();
+      const step=()=>{const now=songNow();
+        for(const [tid,n] of [...sliding]){if(now>=n.endTimeMs){fire(false,slideX(n,n.endTimeMs),tid);sliding.delete(tid);continue;}
+          const t=new Touch({identifier:tid,target:area,clientX:slideX(n,now),clientY:y,radiusX:10,radiusY:10,force:.5});active.set(tid,t);
+          area.dispatchEvent(new TouchEvent('touchmove',{bubbles:true,cancelable:true,touches:[...active.values()],targetTouches:[...active.values()],changedTouches:[t]}));}
+        while(i<notes.length&&notes[i].timeMs<=now){const n=notes[i++];
+          if(n.type==='SLIDE'&&Array.isArray(n.slidePoints)&&n.slidePoints.length){const tid=id++;fire(true,slideX(n,n.timeMs),tid);sliding.set(tid,n);continue;}
+          if(!['TAP','HOLD','FLICK'].includes(n.type))continue;
           const sub=Number.isFinite(n.subLane)?n.subLane:n.lane*2,w=Number(n.subLaneWidth)||2;const x=r.left+r.width*(rhythmProjectBoundary(sub/2,yr)+rhythmProjectBoundary((sub+w)/2,yr))/2;const tid=id++;
           if(n.type==='FLICK'){const dir=typeof rhythmFlickDir==='function'?rhythmFlickDir(n):'';fire(true,x,tid);
             const mv=(dx,dy)=>{const t=new Touch({identifier:tid,target:area,clientX:x+dx,clientY:y+dy,radiusX:10,radiusY:10,force:.5});active.set(tid,t);area.dispatchEvent(new TouchEvent('touchmove',{bubbles:true,cancelable:true,touches:[...active.values()],targetTouches:[...active.values()],changedTouches:[t]}));};

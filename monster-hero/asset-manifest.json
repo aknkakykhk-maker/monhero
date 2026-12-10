@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "id": "fd6eee660201",
-  "packs": {"beat":{"bytes":392893329,"count":288},"battle":{"bytes":437705428,"count":2296},"card":{"bytes":38085297,"count":1046},"all":{"bytes":868684054,"count":3630},"core":{"bytes":31849085,"count":25}},
+  "id": "728d4cd066ea",
+  "packs": {"beat":{"bytes":398163878,"count":291},"battle":{"bytes":437705428,"count":2296},"card":{"bytes":38085297,"count":1046},"all":{"bytes":873954603,"count":3633},"core":{"bytes":31928622,"count":25}},
   "files": {
     "audio/bgm-4u-hitasura.mp3": {"v":"f4fb42472438","size":1446380,"pack":"beat"},
     "audio/bgm-against-my-own-shadow.mp3": {"v":"b43d691d4773","size":2833344,"pack":"beat"},
@@ -138,6 +138,7 @@
     "audio/bgm-sweet-trap-short.mp3": {"v":"f5c6c2092219","size":1783013,"pack":"beat"},
     "audio/bgm-sweet-trap.mp3": {"v":"2cee023e3469","size":4122331,"pack":"beat"},
     "audio/bgm-the-city-beneath-the-comets.mp3": {"v":"900fda0dc05e","size":1920240,"pack":"beat"},
+    "audio/bgm-the-kiosk-beat.mp3": {"v":"36f844c9cfab","size":4458240,"pack":"beat"},
     "audio/bgm-three-y-three-s.mp3": {"v":"904d75645164","size":3000384,"pack":"beat"},
     "audio/bgm-thunderbolt.mp3": {"v":"83edd9692808","size":4958040,"pack":"beat"},
     "audio/bgm-title-theme.mp3": {"v":"8af0684e79e7","size":270378,"pack":"battle"},
@@ -2993,6 +2994,7 @@
     "images/song-art-thumbs/stay-with-me.jpg": {"v":"46c3e650e86a","size":13748,"pack":"beat"},
     "images/song-art-thumbs/sweet-trap.jpg": {"v":"142389e17a6a","size":11151,"pack":"beat"},
     "images/song-art-thumbs/the-city-beneath-the-comets.jpg": {"v":"e33fc55a91f9","size":12931,"pack":"beat"},
+    "images/song-art-thumbs/the-kiosk-beat.jpg": {"v":"9f3de2823db2","size":17067,"pack":"beat"},
     "images/song-art-thumbs/three-y-three-s.jpg": {"v":"0b2a1cc19002","size":16082,"pack":"beat"},
     "images/song-art-thumbs/thunderbolt.jpg": {"v":"97494f4a808e","size":18612,"pack":"beat"},
     "images/song-art-thumbs/toriko.jpg": {"v":"d54a17a53a0d","size":10281,"pack":"beat"},
@@ -3079,6 +3081,7 @@
     "images/song-art/stay-with-me.jpg": {"v":"0a8784f80cf1","size":80845,"pack":"beat"},
     "images/song-art/sweet-trap.jpg": {"v":"0eee957c9cd3","size":500434,"pack":"beat"},
     "images/song-art/the-city-beneath-the-comets.jpg": {"v":"8fd08d30ea81","size":59752,"pack":"beat"},
+    "images/song-art/the-kiosk-beat.jpg": {"v":"7eb8c1953739","size":795242,"pack":"beat"},
     "images/song-art/three-y-three-s.jpg": {"v":"e96c2ac7e163","size":668737,"pack":"beat"},
     "images/song-art/thunderbolt.jpg": {"v":"4cb2348d659a","size":878904,"pack":"beat"},
     "images/song-art/toriko.jpg": {"v":"6958512f6e28","size":39282,"pack":"beat"},
@@ -3633,7 +3636,7 @@
     "images/ui/battle-cards/rule-red.webp": {"v":"cb3784b5d724","size":5194,"pack":"battle"},
     "images/ui/boot-mocchi-walk.webp": {"v":"eed6b8765eab","size":27390,"pack":"battle"},
     "images/ui/breakthrough-rainbow-star.PNG": {"v":"c0e9259703a7","size":199081,"pack":"battle"},
-    "tailwind.css": {"v":"91ca972d6f24","size":322597,"pack":"core"},
+    "tailwind.css": {"v":"d0f23515e3f3","size":322597,"pack":"core"},
     "vendor/react.production.min.js": {"v":"18","size":10751,"pack":"core"},
     "vendor/react-dom.production.min.js": {"v":"18","size":131835,"pack":"core"},
     "data/images/images-ally.js": {"v":"631b7c42036f","size":129584,"pack":"core"},
@@ -3643,7 +3646,7 @@
     "data/breeder.js": {"v":"a89f2825a74a","size":161089,"pack":"core"},
     "data/enemy-monsters.js": {"v":"6811f59c3732","size":7879,"pack":"core"},
     "data/skills.js": {"v":"06be9af9b367","size":4375,"pack":"core"},
-    "data/rhythm-mode.js": {"v":"b7dc2676cb5a","size":8311152,"pack":"core"},
+    "data/rhythm-mode.js": {"v":"0e37862b0227","size":8389373,"pack":"core"},
     "data/rhythm-lane-svg.js": {"v":"2c49090a007d","size":13321,"pack":"core"},
     "data/rhythm-geometry-calibration.js": {"v":"02534cca12f6","size":15552,"pack":"core"},
     "data/rhythm-result-replay-remount.js": {"v":"381554180360","size":5743,"pack":"core"},
@@ -3657,6 +3660,6 @@
     "data/assistant-masmon-techs.js": {"v":"843f84ba9d92","size":122170,"pack":"core"},
     "data/assistant-life-rel-talks.js": {"v":"cde51ded5428","size":225977,"pack":"core"},
     "data/success-sounds.js": {"v":"9692dd51493a","size":19367,"pack":"core"},
-    "game-system.compiled.js": {"v":"f3d683d20403","size":16243158,"pack":"core"}
+    "game-system.compiled.js": {"v":"716664c5fc1a","size":16244474,"pack":"core"}
   }
 }
