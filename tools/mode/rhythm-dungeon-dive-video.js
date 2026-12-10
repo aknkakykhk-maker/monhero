@@ -126,6 +126,8 @@ const caption = (page, text) => page.evaluate((t) => {
     if (!(await screenIs(page, 'reveal'))) { const at = await page.evaluate(() => { const r = RHYTHM_DUNGEON_STORE.get().run; return `${document.querySelector('[data-rhythm-dungeon]')?.dataset.rhythmDungeon} ${JSON.stringify(r && { floor: r.floor, next: r.next, picks: r.picksLeft, shop: !!r.shop, found: !!r.found })}`; }).catch(() => ''); throw new Error(`曲の画面になっていません(${at})`); }
     const playFrom = heard.length;
     const songId = await page.evaluate(() => RHYTHM_DUNGEON_STORE.get().run.next.songId);
+    // 曲の音源はゲームの BGM の表(曲の bgmTrackId → src)から引く(ファイル名が曲の id と違う曲がある)
+    const trackSrc = await page.evaluate(() => { const r = RHYTHM_DUNGEON_STORE.get().run; const song = RHYTHM_SONGS.find((x) => x.songId === r.next.songId); const t = song && typeof BGM_TRACK_BY_ID !== 'undefined' ? BGM_TRACK_BY_ID[song.bgmTrackId] : null; return t && t.src ? String(t.src) : ''; });
     await page.evaluate(() => { window.__mhSong = null; document.querySelector('[data-rhythm-dungeon-play]').click(); });
     await page.waitForSelector('[data-rhythm-play-area]', { timeout: 30000 });
     await page.waitForFunction(() => !!window.__mhSong, null, { timeout: 30000 });
@@ -188,8 +190,9 @@ const caption = (page, text) => page.evaluate((t) => {
     await page.close();
     const key = `bgm-${songId.replace(/_/g, '-')}.`;
     const audioUrl = [...heard].reverse().find((u) => u.includes(key)) || heard.slice(playFrom).pop() || '';
-    if (!audioUrl) throw new Error(`曲の音源が見つかりません(${songId})`);
-    const audioFile = path.join(ROOT, decodeURIComponent(new URL(audioUrl).pathname));
+    const audioFile = trackSrc && fs.existsSync(path.join(ROOT, 'monster-hero', trackSrc)) ? path.join(ROOT, 'monster-hero', trackSrc)
+      : audioUrl ? path.join(ROOT, decodeURIComponent(new URL(audioUrl).pathname)) : '';
+    if (!audioFile || !fs.existsSync(audioFile)) throw new Error(`曲の音源が見つかりません(${songId} ${trackSrc})`);
     const mp4 = path.join(TMP, `clip-${String(clipNo++).padStart(3, '0')}.mp4`);
     ff(['-framerate', String(FPS), '-i', path.join(dir, '%05d.png'), '-ss', String(from), '-t', String(CLIP), '-i', audioFile, '-map', '0:v', '-map', '1:a', ...VOUT, '-shortest', mp4]);
     clips.push(mp4);

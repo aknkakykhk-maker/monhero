@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: e4c071ffeed979ba
+// source-sha256: 81171b1153798dae
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -49315,7 +49315,7 @@ const RhythmHudLife = ({
   lifeBoxRef,
   lifeDamageRef
 }) => {
-  const life = useRhythmHudPick(hud, h => h.life);
+  const life = useRhythmHudPick(hud, h => Math.ceil(Number(h.life) || 0));
   const lifeRatio = rhythmLifeRatio(life),
     lifeState = rhythmLifeState(life);
   return React.createElement("div", {
@@ -52210,7 +52210,7 @@ const RhythmTapTest = ({
       });
       const lifeDamage = lifeDamageRef.current;
       if (lifeDamage) {
-        rhythmSetText(lifeDamage, String(lifeDelta));
+        rhythmSetText(lifeDamage, String(Math.min(-1, Math.round(lifeDelta))));
         lifeRestarts.push({
           el: lifeDamage,
           attr: 'rhythmLifeDamageShow'
