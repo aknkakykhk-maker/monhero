@@ -75,12 +75,19 @@ const click = (page, sel) => page.evaluate((s) => { const el = document.querySel
     await ctx.addInitScript(seed(false));
     const page = await ctx.newPage();
     await openModeSelect(page);
-    check('見る印が無い端末では、モード選びに札が出ない', (await page.$('[data-rhythm-mode-solo]')) && !(await page.$('[data-rhythm-mode-dungeon]')));
+    // 公開した(印が真)ので、デバッグの見る印が無い端末でも出る
+    check('公開の印が真なら、見る印が無い端末でもモード選びに2枚が出る', !!(await page.$('[data-rhythm-mode-solo]')) && !!(await page.$('[data-rhythm-mode-dungeon]')) && !!(await page.$('[data-rhythm-mode-endless]')));
     await ctx.close();
   }
   // 2) 見る印あり: 通して遊ぶ
   const ctx = await browser.newContext({ viewport: { width: W, height: H } });
   await ctx.addInitScript(seed(true));
+  // 週間ランキング(Supabase)は見本の答えに差し替える(本物の表には行かない)。送った中身を控える
+  const puts = [];
+  await ctx.route(/\/rest\/v1\/rpc\/rhythm_dungeon_weekly_put/, (r) => { try { puts.push(JSON.parse(r.request().postData() || '{}')); } catch (_) {} r.fulfill({ status: 200, contentType: 'application/json', body: '"ok"' }); });
+  await ctx.route(/\/rest\/v1\/rpc\/rhythm_dungeon_weekly_place/, (r) => r.fulfill({ status: 200, contentType: 'application/json', body: '58' }));
+  await ctx.route(/\/rest\/v1\/rhythm_dungeon_weekly\?/, (r) => r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(
+    ['あおぞら', 'ミルクティ', 'こだま', 'ねこまる', 'ひかり', 'ソラシド', 'もちもち', 'ゆうやけ'].map((n, i) => ({ breeder_id: `bot${i}xxxxx`, week: '2026-12-07', user_name: n, icon: null, profile_frame: null, depth: 41 - i * 3, score: 38000000 - i * 2500000, updated_at: '2026-12-08T00:00:00Z' }))) }));
   const page = await ctx.newPage();
   page.on('pageerror', (e) => errors.push(String(e && e.message || e)));
   await openModeSelect(page);
@@ -148,14 +155,44 @@ const click = (page, sel) => page.evaluate((s) => { const el = document.querySel
   await page.waitForSelector('[data-rhythm-mode-endless]', { timeout: 8000 }).catch(() => {});
   await click(page, '[data-rhythm-mode-endless]');
   check('無限回廊の入口', await screenIs(page, 'entry-endless'));
+  check('無限回廊の入口に今週の順位', await page.waitForFunction(() => /58位/.test(document.querySelector('[data-rhythm-dungeon="entry-endless"]')?.innerText || ''), null, { timeout: 8000 }).then(() => true).catch(() => false));
   await shot(page, '10-endless');
+  await click(page, '[data-rhythm-dungeon-ranking]');
+  check('ランキングを押すと今週の一覧', await screenIs(page, 'ranking') && await page.waitForFunction(() => document.querySelectorAll('.mhdg-rank li').length === 8, null, { timeout: 8000 }).then(() => true).catch(() => false));
+  await shot(page, '12-ranking');
+  await page.evaluate(() => [...document.querySelectorAll('button')].find((b) => /無限回廊へ戻る/.test(b.innerText))?.click());
+  await screenIs(page, 'entry-endless');
   await click(page, '[data-rhythm-dungeon-start]');
   check('無限回廊も潜れる(1日1回)', await screenIs(page, 'map'));
+  // 1階越えてから帰還 → 週間ランキングへ送る
+  await click(page, '[data-rhythm-dungeon-dive]'); await screenIs(page, 'reveal');
+  await page.evaluate(async () => { await rhythmDungeonFinishFloor({ score: 900000, maxCombo: 100, cleared: true, dungeonEndLife: 700 }); });
+  await page.evaluate(async () => { await RHYTHM_DUNGEON_STORE.update((s) => (s.run ? { run: { ...s.run, picksLeft: 0, offer: [] } } : null)); });
+  await screenIs(page, 'map');
   await click(page, '[data-rhythm-dungeon-retreat]');
   await screenIs(page, 'result');
   await shot(page, '11-endless-result');
+  await page.waitForTimeout(1500);
+  check('無限回廊を終えたら週間ランキングへ今週の記録を送る(持ち主の鍵つき)', puts.length >= 1 && puts[puts.length - 1].p_depth === 1 && typeof puts[puts.length - 1].p_key === 'string' && puts[puts.length - 1].p_key.length >= 24, JSON.stringify(puts.map((p) => ({ d: p.p_depth, w: p.p_week }))));
   await click(page, '[data-rhythm-dungeon="result"] .mhg-plate:not(.thin)');
   check('無限回廊は今日もう潜れない', await screenIs(page, 'entry-endless') && await page.evaluate(() => !!document.querySelector('[data-rhythm-dungeon-start]')?.disabled));
+  // アシストモードで遊んだ回は、週間ランキングへ送らず記録も変えない(社長 2026-12-10)
+  await page.evaluate(async () => { await RHYTHM_DUNGEON_STORE.update((s) => ({ daily: { ...s.daily, counts: { ...s.daily.counts, endless: 0 } } })); });
+  const putsBefore = puts.length;
+  const bestBeforeAssist = await page.evaluate(() => localStorage.getItem('mh_rhythm_dungeon_best_v1'));
+  await click(page, '[data-rhythm-dungeon-start]');
+  await screenIs(page, 'map');
+  await click(page, '[data-rhythm-dungeon-dive]'); await screenIs(page, 'reveal');
+  await page.evaluate(async () => { await rhythmDungeonFinishFloor({ score: 500000, maxCombo: 50, cleared: true, assist: true, dungeonEndLife: 800 }); });
+  await page.evaluate(async () => { await RHYTHM_DUNGEON_STORE.update((s) => (s.run ? { run: { ...s.run, picksLeft: 0, offer: [] } } : null)); });
+  await screenIs(page, 'map');
+  await click(page, '[data-rhythm-dungeon-retreat]');
+  await screenIs(page, 'result');
+  await page.waitForTimeout(1500);
+  check('アシストを使った無限回廊は週間ランキングへ送らない', puts.length === putsBefore, `${putsBefore} → ${puts.length}`);
+  check('アシストを使った回は記録(mh_rhythm_dungeon_best_v1)を変えない', (await page.evaluate(() => localStorage.getItem('mh_rhythm_dungeon_best_v1'))) === bestBeforeAssist);
+  check('アシストの回は結果にその旨を出す', await page.evaluate(() => /アシストを使った回は記録とランキングに入りません/.test(document.querySelector('[data-rhythm-dungeon="result"]')?.innerText || '')));
+  await shot(page, '13-assist-result');
   check('今の自己ベスト(mh_rhythm_best_v1)は書き換えない', (await page.evaluate(() => localStorage.getItem('mh_rhythm_best_v1'))) === bestBefore);
   check('ページのエラーが無い', errors.length === 0, errors.slice(0, 3).join(' / '));
   await browser.close();

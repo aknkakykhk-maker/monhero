@@ -48,13 +48,19 @@ description: Add a new song to モンヒロビート (the rhythm-game mode of �
 - **MASTER・HELL はタップ9割以下・帯(長押し・スライド)の割合は EXPERT 以上**(`rhythm-width-variety-check.js`)。新曲は控え `rhythm-chart-mix-baseline.json` に足さない。
   例外は社長が決めた譜面だけ(reason_short/MASTER … 2026-12-03 社長「この曲だけ決まりの例外にして下げる」。長押しを減らして Lv.59 から50台前半へ)。
   `sustainScale`(長押しを減らす)は1より小さい値しか効かず、Lv. は下がるがタップの割合は上がるので、この決まりとぶつかる
+- **譜面の見本は、音つきの動画・普通の速さ・字幕つきで見せる**(2026-12-10 r1210-100 社長「そんな画像見せられても全くわかんないよね」)。
+  GIF・止め絵だけで見せない。MASTER は曲の頭から終わりまでの通しを1本、HELL は山場を含む30秒ほどを1本。縦持ち・幅360ほどの mp4。
+  撮るのは `node tools/mode/rhythm-chart-sample-video.js --notes <譜面.json> --song <曲> --marker <曲>-v3-master --diff MASTER --clips 0-<曲の秒> --fps 15 --w 360 --h 780`
+  (自動の手は空中のノーツも空中の線の高さで叩く。MISS が出たら道具を直してから撮る)。
+  字幕は場面(ボスの登場・止まって動く×3 など)の秒の間だけ出す。ASS ファイルを書き、`ffmpeg -i <動画> -vf subtitles=<字幕.ass> -c:a copy <出力>` で焼く(日本語の字体は WenQuanYi Zen Hei)。
+  できた動画は `docs/progress/<作業の場所>/` にコミットして窓口へ送る
 - **遊ぶ長さは5分まで**(`rhythm-song-length-check.js` の `MAX_PLAY_MS`)。超える曲は一覧の `playEndMs` で小節の区切りに終える(デュラハンの形)。
   最後まで遊べるのは社長が例外にした曲だけ(同じ検査の `LONG_PLAY_ALLOWED`: altar_world_tree・walkure・kiss_mystery・reason。reason は 2026-12-02 社長「最後まで遊べる例外」)。超えたら難易度と一緒に聞く
 - **新曲は手の流れを狙う配置を使う**(2026-10-21 社長「新しい譜面から流れを狙う」)。曲の一覧に `flowPlacement:true` を書いてから譜面を作る
   (なで・階段・往復・左右交互を狙い、同じ側の大きな跳びを減らす)。既存の曲には書かない(書くと作り直したときに譜面が変わる)。
   本文は `docs/rules/CHART_ENGINE.md`「手の流れを狙う配置」
 - **新曲は CHAIN SLIDE を聞かせ所に置く**(2026-12-10・Rev.47・社長「チェインスライド作ってから譜面生成ツールは一緒にアプデしたの？」)。
-  曲の一覧に `chainSlide:true` を書いてから譜面を作る(手順は「6-1. CHAIN SLIDE」)。既存の曲には書かない(書くと作り直したときに譜面が変わる)
+  曲の一覧に `chainSlide:true` と `chainShapes:true`(くの字・ジグザグなどの形・Rev.48)を書いてから譜面を作る(手順は「6-1. CHAIN SLIDE」)。既存の曲には書かない(書くと作り直したときに譜面が変わる)
 - **今後の新曲は基本 HELL あり**(2026-10-18 社長「今後の新曲は基本ヘルありで」)。地上の5難易度と一緒に HELL も作って公開する。
   手順は「6-2. HELL」。依頼で「HELL なし」と言われたときだけ外す。HELL の Lv. も難易度を聞くときに一緒に並べる
 - **モンスターノーツは、どの難易度にも4個ちょうど**(TAP の枠1〜4を1個ずつ。2026-10-11 社長「どの曲も基本4個入るルールだよ」)。
@@ -375,6 +381,12 @@ CHAIN SLIDE の決めごと(台帳 r1209-017 とその追記)どおりの帯を�
 6. 検査: `node tools/mode/rhythm-chart-chain-slide-check.js`(道具の決まり)と `node tools/mode/rhythm-node-band-check.js`(公開する譜面の CHAIN SLIDE が
    地上・0.25〜1秒・上限まで・節が16分の置き方)。どちらも `--area newsong` に入っている
 7. 難易度を聞くとき(7.)に、難易度ごとの CHAIN SLIDE の本数も並べる。更新履歴には「CHAIN SLIDE が入った」ことを曲の告知に含めてよい(道具の話は書かない)
+8. **CHAIN SLIDE の形(くの字・ジグザグなど・新曲は基本あり・Rev.48・台帳 r1210-071)**: 曲の一覧に `"chainSlide":true` と一緒に `"chainShapes":true` を書く。書くと、1本の帯の中で向きが急に変わる形
+   (浅い/深いくの字・行って戻る・階段・ジグザグ・広がる/狭まるジグザグ・S字・鏡・端を押さえながら・折れ目でタップ)を聞かせ所ごとに組み合わせて置く。
+   折れる位置はその曲の音の並びに合わせ、同じ形が続かないよう散らす。HARD は1本の斜めだけ・形は EXPERT から(ジグザグ・S字・鏡などは MASTER から)。
+   形をしぼるときは `["kink_shallow","zigzag"]` のように並べる。見込み: `node tools/mode/rhythm-chart-chain-shapes.js --track <track_id>`・形の一覧: 引数なしで打つ。
+   社長が12の形の見本(`docs/progress/chain-slide-shapes-2026-12-10/`)を見て「全部使う」。既存の曲には書かない(書くと作り直したときに譜面が変わる)。
+   難易度を聞くとき(7.)は、本数に加えて入った形も並べる(生成の表示の `CHAIN SLIDE: ◯本(◯秒 word_run zigzag …)`)
 
 ### 6-2. HELL(新曲は基本あり・2026-10-18)
 
@@ -431,6 +443,8 @@ CHAIN SLIDE の決めごと(台帳 r1209-017 とその追記)どおりの帯を�
 - **見せ場は人が選ぶ**: 曲の聴きどころ2〜3か所を選び、そこにだけ交差・空中スライドの見せ場を置く(`rhythm-hell-mix.js` の `showcase`・`crosses` を時刻で書く。Sheriruth のやり方)。
   `rhythm-chart-review.js` の止め絵で山と休みを目で確かめる
 - 検査 `rhythm-scroll-fx-check.js` の ⑨ が、まだ控えに無い HELL(作っている新曲)を止める
+- **それでも目標の Lv. に届かないとき(山の音をもう拾い切っている曲)**: `rhythm-hell-mix.js` の `peakSky:[[開始ms,終わりms,'L'|'R'],…]`(山場で片手空中・2026-12-10 r1210-096)。
+  人が選んだ山場(曲の12%まで)でだけ、片手を空中・片手を地上にして交互に叩かせる。量は増えず、見分けにくい形は区間の中だけ。区間と手の組み合わせを `--song` で比べてから `--write`。本文は `CHART_ENGINE.md`「HELL を重くする」
 
 ---
 

@@ -31,7 +31,7 @@
 **HELL の交差は上下に分ける**(同じ高さのまま左右が入れ替わる「水平クロス」は作らない・2026-10-13)。同じ検査が HELL で0を見張る
 **押さえている帯の中にノーツを置かない**(2026-10-13・地上と空中なら同じ位置でもよい)。同じ検査が止める。本文: `CHART_ENGINE.md`「手の決まり」
 
-**新曲は `flowPlacement:true`・`chainSlide:true`**(手の流れ・CHAIN SLIDE。既定は切)。本文: `CHART_ENGINE.md`
+**新曲は `flowPlacement:true`・`chainSlide:true`・`chainShapes:true`**(既定は切)。本文: `CHART_ENGINE.md`
 
 **段変えの仕上げ(`settleLevelSwitches`)は `levelSettle:true` を書いた曲だけの後処理**(2026-11-22・r1119-090)。本文: `CHART_ENGINE.md`「段変えの仕上げ」
 

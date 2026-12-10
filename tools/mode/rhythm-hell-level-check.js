@@ -20,7 +20,7 @@ const sha=f=>crypto.createHash('sha256').update(fs.readFileSync(f)).digest('hex'
 const short=id=>id.replace(/_hell_debug$/,'');
 
 const rows=H.hellCharts().map(c=>({id:c.songId,d:c.difficulty,chart:c.chart,shown:L.shownLevel(c.songId,c.difficulty,c.chart),
-  v3:L.chartLevel(c.chart,{formula:'v3'}).level,v4:H.hellLevel(c.chart,{explain:true})}));
+  v3:L.chartLevel(c.chart,{formula:'v3',songId:c.songId,difficulty:'HELL'}).level,v4:H.hellLevel(c.chart,{explain:true,songId:c.songId})}));
 if(process.argv.includes('--update')){
   fs.writeFileSync(SNAP,JSON.stringify({note:'HELL の v4 の値の控え(rhythm-hell-level-check.js --update が書く)。参考値で、表示の Lv. ではない',
     weights:H.COORD_WEIGHTS,offset:H.COORD_OFFSET,p:H.COMBINE_P,levels:Object.fromEntries(rows.map(r=>[`${r.id}:${r.d}`,r.v4.level]))},null,1)+'\n');

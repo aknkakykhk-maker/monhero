@@ -1,0 +1,44 @@
+{
+ "shape": "stairs",
+ "name": "階段(急に動いて止まるをくり返して段々ずれる)",
+ "difficulty": "MASTER",
+ "notes": [
+  {
+   "type": "SLIDE",
+   "timeMs": 88582,
+   "lane": 1.5,
+   "subLane": 3,
+   "subLaneWidth": 3,
+   "endTimeMs": 88942,
+   "endLane": 4.5,
+   "slidePoints": [
+    {
+     "timeMs": 88582,
+     "lane": 1.5,
+     "subLaneWidth": 3
+    },
+    {
+     "timeMs": 88726,
+     "lane": 3,
+     "subLaneWidth": 3
+    },
+    {
+     "timeMs": 88798,
+     "lane": 3,
+     "subLaneWidth": 3
+    },
+    {
+     "timeMs": 88942,
+     "lane": 4.5,
+     "subLaneWidth": 3
+    }
+   ],
+   "nodeMs": [
+    88654,
+    88726,
+    88798,
+    88870
+   ]
+  }
+ ]
+}
