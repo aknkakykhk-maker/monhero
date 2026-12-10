@@ -53,6 +53,8 @@ let FLOW_ON=process.argv.includes('--flow')&&!process.argv.includes('--no-flow')
 //   強さは2つ: true=順をそろえるだけ(静かな区切りが、もっと盛り上がる区切りより重い所を直す) / 'strong'=谷もはっきり(静かな区切りを、盛り上がりに見合う量まで軽くする)。
 //   --energy-spread strong / 曲の一覧の energySpread:'strong'
 let ENERGY_SPREAD_ON=process.argv.includes('--energy-spread')&&!process.argv.includes('--no-energy-spread')?(arg('--energy-spread')==='strong'?'strong':true):false;
+// 参考の型(2026-12-10・Rev.46・rhythm-chart-ref-shapes.js)。既定は切。曲の一覧に refShapes(true か型の id の並び)を書いた曲か、--ref-shapes を付けたときだけ効く
+let REF_SHAPES_ON=process.argv.includes('--ref-shapes')&&!process.argv.includes('--no-ref-shapes')?true:false;
 const write=process.argv.includes('--write');
 const only=arg('--difficulty');
 const explain=arg('--explain');
@@ -532,6 +534,7 @@ let registryEntry=null;
     {const cli=Number(arg('--hell-density',NaN));if(Number.isFinite(cli)&&cli>=.5&&cli<=2&&cli!==1)audio.hellDensity=cli;}
     registryEntry=entry||null;
     if(entry&&entry.flowPlacement===true&&!process.argv.includes('--no-flow'))FLOW_ON=true;
+    if(entry&&(entry.refShapes===true||Array.isArray(entry.refShapes))&&!process.argv.includes('--no-ref-shapes')&&!REF_SHAPES_ON)REF_SHAPES_ON=entry.refShapes;
     if(entry&&(entry.energySpread===true||entry.energySpread==='strong')&&!process.argv.includes('--no-energy-spread')&&!ENERGY_SPREAD_ON)ENERGY_SPREAD_ON=entry.energySpread;
   }
 }
@@ -4260,6 +4263,18 @@ if(ending&&ending.active){
   for(const difficulty of targets){
     const r=results[difficulty],eased=applySlideEase(r.notes);
     (r.notice||(r.notice=[])).push(`スライドの曲線: ${eased.notes}本・${eased.segments}区間`+(SLIDE_SHAPE_VARIETY?`(通り抜け ${eased.shapes.through}・弧 ${eased.shapes.arc}・行って戻る ${eased.shapes.hairpin})`:'')+(eased.reverted?`（重なるので直線へ戻した ${eased.reverted}本）`:''));
+  }
+}
+// 参考の型(2026-12-10・Rev.46・社長「譜面作り用にこういう作り方があるから学習して」)。refShapes を書いた曲の EXPERT・MASTER・HELL だけ。
+//   型が合う音(長く伸びる音・8分の続き・区切りの強い一発)の所のノーツを型に置き換える。このあとの帯の中の直し・モンスターノーツの仕上げはそのまま通る
+if(REF_SHAPES_ON){
+  const {applyRefShapes}=require('./rhythm-chart-ref-shapes.js');
+  for(const difficulty of targets){
+    const r=results[difficulty],res=applyRefShapes(r.notes,audio,{difficulty,shapes:REF_SHAPES_ON});
+    if(!res.placed.length)continue;
+    r.notes=res.notes;
+    const count=new Map();for(const p of res.placed)count.set(p.id,(count.get(p.id)||0)+1);
+    (r.notice||(r.notice=[])).push(`参考の型: ${res.placed.length}か所(`+[...count].map(([id,n])=>`${id} ${n}`).join('・')+')');
   }
 }
 // 押さえている帯の中(同じ高さで重なる・幅1が絡む半レーン)にノーツを置かない(2026-10-13 社長「ホールド・スライド中に同じところにノーツを出すのはやめたほうがいい」)。

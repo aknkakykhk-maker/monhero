@@ -157,6 +157,10 @@
 //        MASTER のタップが9割を超えたら、拍の頭の単打を音の強い順にフリックへ替えて9割以下にする(曲の一覧の keepTapShare:true で切)。
 //        HELL も rhythm-hell-mix.js の書き込みの最後で同じ直し(横へずらす → 抜く)をする。何をしたかは書き出しの handFinish.lastResort と表示に出す。
 //        残っていた所が無い譜面は Rev.43 と同じ(Reason の書き出しで、手で直した 原曲 MASTER 抜く5・フリック11 / short MASTER 抜く4 が道具だけで0)。配信中の譜面は変えていない
+//   46 … 参考の型(2026-12-10・社長「譜面作り用にこういう作り方があるから学習して」・rhythm-chart-ref-shapes.js)。社長が送った、ほかの音ゲーの画面11枚から
+//        置き方の型を8つ足した(太い長押しの刻み+上フリック締め・太いタップのくの字の階段・外へ流れる階段+反対の端の受け・散らしたタップ→太い上フリック・
+//        上フリックの斜めの段・両端の同時上フリック・真ん中で並ぶ同時上フリック・片手の長押しの間の横フリック)。曲の一覧に refShapes を書いた曲の
+//        EXPERT・MASTER・HELL だけに効く(既定は切)。書いていない曲は Rev.45 と1音も同じ。配信中の譜面は変えていない
 //   30〜 … 作法の重みを遊んだ感想(譜面メモ)から学び直したリビジョン。rhythm-chart-learn.js --write が
 //        tools/mode/authoring/chart-knowledge-weights.json へ書き足すと、自動でここが最新リビジョンになる。
 //        遊んだ記録から学ぶ調整値(tools/mode/authoring/chart-play-tuning.json)も同じ番号の並びへ書き足す。
@@ -168,7 +172,7 @@ const CHART_ENGINE_NAME='MHB CHART ENGINE';
 const chartRevisionLabel=revision=>`${CHART_ENGINE_NAME} Rev.${revision}`;
 const CHART_REVISION_LEGACY=1;
 // 作り方(コード)を改良した最新のリビジョン。改良を足したらここを上げる
-const CHART_REVISION_CODE_LATEST=44;
+const CHART_REVISION_CODE_LATEST=46;
 // 最新リビジョンは、作法の重みを書き足したリビジョンまで自動で上がる(学び直すたびに新しいリビジョンになる)
 const {latestKnowledgeRevision}=require('./rhythm-chart-knowledge.js');
 const {latestPlayTuningRevision}=require('./rhythm-chart-play-tuning.js');

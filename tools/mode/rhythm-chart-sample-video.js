@@ -1,0 +1,123 @@
+#!/usr/bin/env node
+// 試しの譜面(公開しない)を、ゲームの演奏画面で「音入りの動画」と「3倍ゆっくりの GIF」に撮る(2026-12-10・参考の型の見本)。
+//
+//   node tools/mode/rhythm-chart-sample-video.js --notes <見本.json> --song emerald_rush --marker emerald-rush-v3-master-notes \
+//        --clips 23.5-28.5,38-58.5 --out <フォルダ> [--name ref-shapes] [--fps 20] [--w 390 --h 844]
+//
+// 見本.json は {notes:[ゲームの形のノーツ(ms)]}(rhythm-chart-ref-shapes.js の sampleRuntimeNotes の返り値)。
+// 【やること】
+//   ・ゲームの譜面データ(rhythm-mode.js)は**書き換えない**。撮るブラウザへ渡すときだけ、指定のマーカーの中身を見本に差し替える
+//   ・曲の時計と描画を仮想の時間で進め(rhythm-slowmo-shot.js と同じ仕掛け)、ノーツの時刻ちょうどに自動で叩く(タップ・長押し・フリック・終点フリック)
+//   ・区間ごとにコマを撮り、曲の音源の同じ区間を付けて mp4 にし、つなぐ。GIF は同じコマを3倍ゆっくり・幅320・音なし
+// 保存データ(mh_*)は撮るブラウザの中だけ。本物の Supabase へは送らない(ランキングの送信は撮る区間の途中では起きない)
+'use strict';
+const path=require('path'),http=require('http'),fs=require('fs'),{execFileSync}=require('child_process');
+const ROOT=path.resolve(__dirname,'..','..');
+const args=process.argv.slice(2),argOf=(k,d)=>{const i=args.indexOf(k);return i>=0?args[i+1]:d;};
+const NOTES=argOf('--notes'),SONG=argOf('--song','emerald_rush'),MARKER=argOf('--marker'),OUT=path.resolve(argOf('--out','.')),NAME=argOf('--name','sample');
+const FPS=Number(argOf('--fps',20)),W=Number(argOf('--w',390)),H=Number(argOf('--h',844)),DIFF=argOf('--diff','MASTER');
+const CLIPS=String(argOf('--clips','0-10')).split(',').map(x=>x.split('-').map(Number));
+if(!NOTES||!MARKER){console.error('--notes と --marker を付ける');process.exit(1);}
+const {replaceBlock}=require('./rhythm-runtime-notes.js');
+const sample=JSON.parse(fs.readFileSync(NOTES,'utf8'));
+const patched=replaceBlock(fs.readFileSync(path.join(ROOT,'monster-hero/data/rhythm-mode.js'),'utf8'),MARKER,sample.notes);
+fs.mkdirSync(OUT,{recursive:true});
+const os=require('os'),TMP=fs.mkdtempSync(path.join(os.tmpdir(),'mh-sample-video-'));
+const PORT=Number(argOf('--port',9411));
+
+(async()=>{
+ const server=http.createServer((req,res)=>{const url=decodeURIComponent(req.url.split('?')[0]);
+  if(url==='/monster-hero/data/rhythm-mode.js'){res.writeHead(200,{'Content-Type':'text/javascript'});res.end(patched);return;}
+  const f=path.join(ROOT,url);if(!f.startsWith(ROOT)||!fs.existsSync(f)||fs.statSync(f).isDirectory()){res.writeHead(404);res.end();return;}
+  const t={'.js':'text/javascript','.html':'text/html','.css':'text/css','.png':'image/png','.jpg':'image/jpeg','.webp':'image/webp','.mp3':'audio/mpeg','.json':'application/json'}[path.extname(f)]||'application/octet-stream';
+  res.writeHead(200,{'Content-Type':t});fs.createReadStream(f).pipe(res);}).listen(PORT);
+ const {chromium}=require(path.join(__dirname,'..','node_modules','playwright'));
+ const b=await chromium.launch({executablePath:'/opt/pw-browsers/chromium',args:['--autoplay-policy=no-user-gesture-required','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
+ const audioFile=path.join(ROOT,'monster-hero/audio',`bgm-${SONG.replace(/_/g,'-')}.mp3`);
+ const clipFiles=[];let gifFrames=[];
+ for(const [from,to] of CLIPS){
+  const page=await b.newPage({viewport:{width:W,height:H},deviceScaleFactor:1,hasTouch:true,isMobile:true});
+  await page.route(/supabase\.co/,r=>r.abort());
+  await page.addInitScript(song=>{const put=(k,v)=>localStorage.setItem(k,JSON.stringify(v));
+   put('mh_breeder_name','テスト');put('mh_breeder_icon','🐣');put('mh_intro_done',true);put('mh_onboarded',true);
+   put('mh_tutorial_seen_v1',true);put('mh_battle_tutorial_seen_v1',true);put('mh_battle_tutorial_guide_shown_v1',true);
+   put('mh_assistant_selected_v1','mua');put('mh_assistant_unlock_seen_v1',true);put('mh_update_notice_seen_v1',true);
+   put('mh_rhythm_tutorial_seen_v1',true);put('mh_rhythm_play_defaults_restored_v1',true);put('mh_rhythm_six_lane_seen_v1',true);put('mh_rhythm_look_intro_seen_v1',true);
+   put('mh_inherited_unique_level_compensation_v1',true);
+   // 撮るブラウザの中だけ: 1つ下までクリア済みにして MASTER・HELL を開く
+   put('mh_rhythm_best_v1',{[song]:{HARD:{clear:true},EXPERT:{clear:true},MASTER:{clear:true}}});
+   {const raf=window.requestAnimationFrame.bind(window);window.requestAnimationFrame=cb=>raf(()=>cb(performance.now()));}
+   const proto=BaseAudioContext.prototype,desc=Object.getOwnPropertyDescriptor(proto,'currentTime');
+   Object.defineProperty(proto,'currentTime',{configurable:true,get(){const f=window.__mhFrozen;if(f&&f.ctx===this)return f.base!=null?f.base+(performance.now()-f.p0)/1000:f.t;return desc.get.call(this);}});
+   const start=AudioBufferSourceNode.prototype.start;
+   AudioBufferSourceNode.prototype.start=function(...a){if(this.buffer&&this.buffer.duration>30)window.__mhSong={ctx:this.context,t:desc.get.call(this.context),offset:Number(a[1])||0};return start.apply(this,a);};
+   window.__mhFreezeSong=sec=>{const s=window.__mhSong;if(!s)return false;const lat=typeof rhythmAudioOutputLatencyMs==='function'?rhythmAudioOutputLatencyMs(s.ctx)/1000:0;window.__mhFrozen={ctx:s.ctx,t:s.t+(sec-s.offset)+lat};return true;};
+  },SONG);
+  const clickText=p=>page.evaluate(s=>{const rx=new RegExp(s);const x=[...document.querySelectorAll('button')].find(x=>rx.test((x.innerText||'').replace(/\s+/g,' ').trim()));if(!x)return false;x.click();return true;},p);
+  await page.goto(`http://localhost:${PORT}/monster-hero/index.html`,{waitUntil:'load',timeout:90000});
+  await page.getByRole('button',{name:'TAP TO START'}).click({force:true,timeout:90000});
+  await page.getByRole('button',{name:'トップ画面へ進む'}).click({timeout:30000});
+  await page.waitForFunction(()=>!!document.querySelector('main.mh-home-scene'),null,{timeout:60000});
+  for(let i=0;i<6;i++){if(!(await clickText('受け取る|閉じる|OK')))break;await page.waitForTimeout(250);}
+  await page.evaluate(()=>document.querySelector('[data-home-fac="rhythm"]')?.click());
+  await page.waitForSelector('[data-rhythm-mode-solo],[data-rhythm-demo-start],[data-rhythm-demo-home]',{timeout:30000}).catch(()=>{});
+  await page.evaluate(()=>document.querySelector('[data-rhythm-mode-solo]')?.click());
+  for(let i=0;i<5;i++){if(!(await clickText('^確認$|受け取る|閉じる|OK')))break;await page.waitForTimeout(300);}
+  const display=await page.evaluate(id=>(RHYTHM_SONGS.find(s=>s.songId===id)||{}).displayName,SONG);
+  await page.evaluate(t=>{const el=[...document.querySelectorAll('[data-rhythm-song-list] button, [data-rhythm-song-list] [role=button]')].find(x=>(x.innerText||'').split('\n').some(l=>l.trim()===t));if(el){el.scrollIntoView();el.click();}},display);
+  await page.waitForTimeout(800);
+  await clickText('^\\d+ '+DIFF);await page.waitForTimeout(300);
+  await page.screenshot({path:path.join(TMP,'select.png')});
+  await page.evaluate(()=>document.querySelector('[data-rhythm-demo-start]').click());
+  await page.waitForSelector('[data-rhythm-play-area]',{timeout:30000});
+  await page.waitForFunction(()=>!!window.__mhSong,null,{timeout:30000});
+  await page.waitForFunction(sec=>{const s=window.__mhSong;return s&&(s.ctx.currentTime-s.t)>=sec-0.6;},from,{timeout:(from+60)*1000,polling:50});
+  await page.evaluate(sec=>window.__mhFreezeSong(sec),from);
+  await page.addStyleTag({content:'[data-rhythm-life],[data-rhythm-life-down-slam],[data-rhythm-down-vignette]{visibility:hidden!important}'});
+  await page.waitForTimeout(800);
+  await page.evaluate(([from,songId,diff])=>{const f=window.__mhFrozen;f.base=f.t;f.p0=performance.now();f.song=from;
+    const chart=RHYTHM_SONGS.find(x=>x.songId===songId).difficulties[diff];
+    const notes=[...chart.notes].sort((a,b)=>a.timeMs-b.timeMs);const area=document.querySelector('[data-rhythm-play-area]');
+    const r=area.getBoundingClientRect();const line=area.querySelector('[data-rhythm-judgment-line]').getBoundingClientRect();const y=line.top+line.height/2,yr=(y-r.top)/r.height;
+    const songNow=()=>f.song*1000+(performance.now()-f.p0);
+    let i=notes.findIndex(n=>n.timeMs>=songNow()-5);if(i<0)i=notes.length;let id=900;const active=new Map();
+    const touch=(tid,x,yy)=>new Touch({identifier:tid,target:area,clientX:x,clientY:yy,radiusX:10,radiusY:10,force:.5});
+    const send=(kind,t)=>{if(kind==='touchend')active.delete(t.identifier);else active.set(t.identifier,t);
+      area.dispatchEvent(new TouchEvent(kind,{bubbles:true,cancelable:true,touches:[...active.values()],targetTouches:[...active.values()],changedTouches:[t]}));};
+    const swipe=(tid,x,dx,dy,after)=>{setTimeout(()=>send('touchmove',touch(tid,x+dx*25,y+dy*25)),after+12);setTimeout(()=>send('touchmove',touch(tid,x+dx*70,y+dy*70)),after+24);setTimeout(()=>send('touchend',touch(tid,x+dx*70,y+dy*70)),after+40);};
+    const step=()=>{const now=songNow();
+      while(i<notes.length&&notes[i].timeMs<=now){const n=notes[i++];if(!['TAP','HOLD','FLICK'].includes(n.type))continue;
+        const sub=Number.isFinite(n.subLane)?n.subLane:n.lane*2,w=Number(n.subLaneWidth)||2;
+        const x=r.left+r.width*(rhythmProjectBoundary(sub/2,yr)+rhythmProjectBoundary((sub+w)/2,yr))/2;const tid=id++;
+        send('touchstart',touch(tid,x,y));
+        if(n.type==='FLICK'){const dir=typeof rhythmFlickDir==='function'?rhythmFlickDir(n):'';swipe(tid,x,dir==='left'?-1:dir==='right'?1:0,dir?0:-1,0);continue;}
+        if(n.type==='HOLD'){const dur=Math.max(40,n.endTimeMs-n.timeMs);if(n.endFlick)swipe(tid,x,0,-1,dur-30);else setTimeout(()=>send('touchend',touch(tid,x,y)),dur);continue;}
+        setTimeout(()=>send('touchend',touch(tid,x,y)),45);}
+      requestAnimationFrame(step);};
+    requestAnimationFrame(step);
+  },[from,SONG,DIFF]);
+  const cdp=await page.context().newCDPSession(page);
+  const advance=ms=>new Promise(res=>{cdp.once('Emulation.virtualTimeBudgetExpired',res);cdp.send('Emulation.setVirtualTimePolicy',{policy:'advance',budget:ms});});
+  const frames=Math.round((to-from)*FPS),dir=path.join(TMP,`clip-${from}`);fs.mkdirSync(dir,{recursive:true});
+  for(let k=0;k<frames;k++){await advance(1000/FPS);await page.screenshot({path:path.join(dir,String(k).padStart(5,'0')+'.png')});
+    if(k%100===0)process.stdout.write(`  ${from}秒〜: ${k}/${frames}\n`);}
+  await cdp.send('Emulation.setVirtualTimePolicy',{policy:'advance'}).catch(()=>{});
+  await page.close();
+  const mp4=path.join(TMP,`clip-${from}.mp4`);
+  execFileSync('ffmpeg',['-y','-loglevel','error','-framerate',String(FPS),'-i',path.join(dir,'%05d.png'),'-ss',String(from),'-t',String(to-from),'-i',audioFile,
+    '-map','0:v','-map','1:a','-c:v','libx264','-pix_fmt','yuv420p','-crf','26','-c:a','aac','-b:a','128k','-shortest',mp4]);
+  clipFiles.push(mp4);gifFrames.push(dir);
+ }
+ const list=path.join(TMP,'list.txt');fs.writeFileSync(list,clipFiles.map(f=>`file '${f}'`).join('\n'));
+ const video=path.join(OUT,`${NAME}.mp4`);
+ execFileSync('ffmpeg',['-y','-loglevel','error','-f','concat','-safe','0','-i',list,'-c','copy',video]);
+ // GIF: 同じコマを3倍ゆっくり(1コマを3倍の長さで見せる)・幅320・音なし
+ const all=path.join(TMP,'all');fs.mkdirSync(all,{recursive:true});let n=0;
+ for(const dir of gifFrames)for(const f of fs.readdirSync(dir).sort())fs.copyFileSync(path.join(dir,f),path.join(all,String(n++).padStart(6,'0')+'.png'));
+ const gif=path.join(OUT,`${NAME}-slow3x.gif`),gifFps=(FPS/3).toFixed(4);
+ execFileSync('ffmpeg',['-y','-loglevel','error','-framerate',gifFps,'-i',path.join(all,'%06d.png'),
+   '-vf',`scale=320:-2:flags=lanczos,split[a][b];[a]palettegen=max_colors=96:stats_mode=diff[p];[b][p]paletteuse=dither=bayer:bayer_scale=4`,gif]);
+ fs.copyFileSync(path.join(TMP,'select.png'),path.join(OUT,`${NAME}-select.png`));
+ console.log('動画',video,'GIF',gif);
+ await b.close();server.close();
+})().catch(e=>{console.error(String(e&&e.stack||e));process.exit(1);});

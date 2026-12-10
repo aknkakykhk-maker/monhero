@@ -13,6 +13,7 @@
     "mode/rhythm-chart-hand-rules-check.js",
     "mode/rhythm-overlap-reach-check.js",
     "mode/rhythm-chart-flow-check.js",
+    "mode/rhythm-chart-ref-shapes-check.js",
     "mode/rhythm-width-variety-check.js",
     "mode/rhythm-side-flick-check.js",
     "mode/rhythm-chart-level-check.js",

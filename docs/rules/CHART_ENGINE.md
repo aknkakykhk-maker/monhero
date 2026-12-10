@@ -349,3 +349,10 @@ EXPERT:rhythmScrollFxChart(mhChart(…),LAMIA_SCROLL_FX),
 ## 段変えの仕上げ(`settleLevelSwitches`・`rhythm-hell-mix.js`・2026-11-22)
 
 opt-in の後処理。SONGS に `levelSettle:true` を書いた曲だけに効き、書いていない曲・フラグ無しでは従来の測定と完全一致させる。使うときは曲の PR に同梱し、既存曲の測定が変わらない回帰記録を PR に付ける。段変えの許す数は `LEVEL_SWITCH_ALLOW`(公開 HELL 全80譜面の実績の帯ごと最大値・2026-11-22 社長決定 r1119-090)
+
+## 参考の型(2026-12-10・社長「譜面作り用にこういう作り方があるから学習して」・Rev.46)
+
+社長が送った、ほかの音ゲーの画面11枚から置き方の型を8つ足した(`tools/mode/rhythm-chart-ref-shapes.js`)。写すのは置き方だけ。
+**既定は切**。曲の一覧に `refShapes:true`(難易度に合う型を全部)か `refShapes:["wide_hold_flick",...]`(書いた型だけ)を書いた曲の EXPERT・MASTER・HELL にだけ効く
+(`--ref-shapes` / `--no-ref-shapes` で試せる)。書いていない曲は Rev.45 と1音も同じ。型の一覧・出せない型・見本: [`docs/progress/chart-reference-2026-12-10/PATTERNS.md`](../progress/chart-reference-2026-12-10/PATTERNS.md)。
+見張り: `rhythm-chart-ref-shapes-check.js`(新曲の検査の束)。試しの譜面を音入りの動画と3倍ゆっくりの GIF に撮る: `rhythm-chart-sample-video.js`(ゲームのデータは書き換えない)
