@@ -88210,7 +88210,7 @@ const MU_ITSUWARI_NO_GAIKA_SCROLL_FX=Object.freeze([
   {at:'1:54.360',kind:'speed',to:0,len:160,quiet:true},{at:'1:54.520',kind:'speed',to:0.6,len:120,quiet:true},
   {at:'1:54.640',kind:'speed',to:0,len:200,quiet:true},{at:'1:54.840',kind:'speed',to:0.5,len:169,quiet:true},
   {at:'1:55.009',kind:'stop',len:317,hold:true,quiet:true},
-  {at:'1:55.326',kind:'rush',len:600,peak:.3,quiet:true},             // 止まってから来るまで3拍。決着の一撃(1:56.0)から元の速さ
+  {at:'1:55.326',kind:'rush',len:600,peak:.3,reach:.45,quiet:true},  // 止まってから来るまで3拍。来る距離を短く(.45)して、笑い5の間も道の奥に最後の一撃のノーツが見え、鼓動のたびに少しずつ近づく。決着の一撃(1:56.0)から元の速さ
   {at:'1:59.200',kind:'ease',from:1,to:0.1,len:1000},                 // 最後の音が消えたら、だんだん遅く(0ではなく0.1)
 ]);
 // HELL は同じ流れの速さで、ほかの抜け(音がこもる所・低音が抜ける所)もノーツを置かない(quiet)。山と休みを手本の2曲に寄せる(r1205-062 追記3)
