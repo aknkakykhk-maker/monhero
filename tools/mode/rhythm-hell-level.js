@@ -223,21 +223,22 @@ const extract=chart=>{
 const perNote=ex=>{const rs=ex.rows.filter(r=>!r.event),out={};for(const k of FEATURE_KEYS)out[k]=rs.reduce((a,r)=>a+r.f[k],0)/Math.max(1,rs.length);return out;};
 const coordOf=(per,weights=COORD_WEIGHTS,offset=COORD_OFFSET)=>{let c=-offset;for(const k of Object.keys(weights))c+=weights[k]*(per[k]||0);return Math.max(0,c);};
 const combine=(s,c,p=COMBINE_P)=>Math.pow(Math.pow(Math.max(0,s),p)+Math.pow(Math.max(0,c),p),1/p);
-// ticks … 刻みの時刻(合算で測るとき・2026-12-10 r1210-086)。S(速さ・密度)だけに足す。C(段取り)は押し始めのノーツ1つあたりのまま
-const speedOf=(chart,work=L.WORK_V3,ticks=null)=>L.LEVEL_SCALE*L.chartStrain(chart,{formula:work,ticks}).raw/10;
+// ticks・tickWork・slide … 刻みとスライドの動きを合算で測るとき(2026-12-10 r1210-086・rhythm-chart-level.js と同じ口)。S(速さ・密度)だけに足す。
+//   C(段取り)は押し始めのノーツ1つあたりのまま(押さえながら叩く・持ち替えなどは C がもう見ている)
+const speedOf=(chart,work=L.WORK_V3,ticks=null,tickWork=L.TICK_WORK,slide=null)=>L.LEVEL_SCALE*L.chartStrain(chart,{formula:work,ticks,tickWork,slide}).raw/10;
 const r2=v=>Math.round(v*100)/100;
 // 内訳は「そのまとまりを抜く(v3 の重みと C の重みを0にする)と Lv. がいくつ下がるか」。抜く順で変わらないように1つずつ抜く。
 //   まとまりどうしは山の区間と合わせ方(P乗)でつながっているので、足しても全体とぴったりにはならない(差は「重なり」に出す)
-const hellLevel=(chart,{explain=false,ticks=null}={})=>{
+const hellLevel=(chart,{explain=false,ticks=null,tickWork=L.TICK_WORK,slide=null}={})=>{
   const ex=extract(chart);if(!ex)return null;
-  const per=perNote(ex),speed=speedOf(chart,L.WORK_V3,ticks),coord=coordOf(per),exact=combine(speed,coord);
+  const per=perNote(ex),speed=speedOf(chart,L.WORK_V3,ticks,tickWork,slide),coord=coordOf(per),exact=combine(speed,coord);
   const counts={};for(const k of FEATURE_KEYS)counts[k]=0;
   for(const r of ex.rows)for(const k of FEATURE_KEYS)if(r.f[k])counts[k]++;
   const out={level:clamp(Math.round(exact),L.LEVEL_MIN,L.LEVEL_MAX),exact:r2(exact),speed:r2(speed),coord:r2(coord),notes:ex.notes,counts,
     perNote:Object.fromEntries(COORD_KEYS.map(k=>[k,r2(per[k])]))};
   if(explain){
     const without=({s=[],c=[]})=>{const w={...L.WORK_V3};for(const k of s)w[k]=0;const cw={...COORD_WEIGHTS};for(const k of c)cw[k]=0;
-      return combine(s.length?speedOf(chart,w,ticks):speed,coordOf(per,cw));};
+      return combine(s.length?speedOf(chart,w,ticks,tickWork,slide):speed,coordOf(per,cw));};
     out.groups={};for(const [name,keys] of BREAKDOWN)out.groups[name]=r2(exact-without(keys));
     const all={s:BREAKDOWN.flatMap(b=>b[1].s),c:BREAKDOWN.flatMap(b=>b[1].c)};
     out.base=r2(without(all));                       // 速さと量だけ(空中・押さえながら・交差・連打を全部抜いた値)
