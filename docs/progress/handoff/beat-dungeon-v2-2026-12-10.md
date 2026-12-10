@@ -18,7 +18,7 @@
 | 段 | 中身 | 状態 |
 |---|---|---|
 | 1 | 分かれ道(普通・呪い・休憩所・謎・番人の前室)・呪い5つ・強化4つ(ボス殺し・予知・呪い返し・完璧の加護) | PR #9590(ミハリ待ち・枝 `claude/beat-dungeon-v2-stage1`) |
-| 2 | 落とし物(持ち越し前提の形)・宝箱の部屋・祭壇・盾・不屈 | まだ |
+| 2 | 落とし物(持ち越し前提の形)・宝箱の部屋・祭壇・盾・不屈 | 枝 `claude/beat-dungeon-v2-stage2`(段1の上・段1のマージ後に PR) |
 | 3 | 持ち越しの装備(新しいキー2つ)・付け替えの画面・分解と鍛える・ランキング2つ(SQL は窓口へ) | まだ |
 | 4 | 判定ごとにライフを足す入口(癒やし・なぞり・吸い取り・背水)・ボスの仕掛け・消える/揺れる/色なし | まだ |
 | 5 | ビートPの店・助手が一緒に叩く・助手の部屋・レーン入れ替え・片手だけ | まだ |
@@ -33,3 +33,9 @@
 ## 気をつけること
 - 歌わない部屋(休憩所・前室)も1階として数える(深さに入る)。ビートPと強化は無し
 - 更新履歴・ヘルプは、全部そろえて公開するときに書く(印を切ったままのあいだは書かない)
+
+## 段2の作り
+- 計算: `39-rhythm-dungeon.jsx` の「落とし物」の節(`RHYTHM_DUNGEON_GEAR_BASES`・`RHYTHM_DUNGEON_AFFIXES`・`rhythmDungeonRollItem`・`rhythmDungeonFloorDrop`・`rhythmDungeonEquip`・`rhythmDungeonGearStats`・`rhythmDungeonNormalizeItem`)。効き目は `rhythmDungeonPlayConfig`・`rhythmDungeonFloorScore`・`rhythmDungeonAfterFloor`・`rhythmDungeonDoorChoices` に入れた
+- 潜りの装備は run.loot(拾った物)と run.gear(枠 → uid)。段3で持ち帰り(`mh_rhythm_dungeon_gear_v1`)・潜り始めに付けた物を持ち込む(`mh_rhythm_dungeon_loadout_v1`)
+- 画面: 「落とし物を拾った」(run.found があるとき・強化を選ぶ前)・地図の装備の列・宝箱と祭壇の扉
+- 検査のブラウザでは落とし物は運しだいなので、越えたあと found を空にしてから進め、最後に拾った画面をわざと出して見る

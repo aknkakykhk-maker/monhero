@@ -254,6 +254,34 @@ const RHYTHM_DUNGEON_CSS = `
 .mhdg-sayrow img{width:44px;height:44px;border-radius:999px;border:2px solid #f472b6;object-fit:cover;object-position:50% 18%;background:#1e1b4b;flex-shrink:0}
 .mhdg-sayrow p{flex:1;min-width:0;padding:6px 10px;border-radius:14px;border:2px solid #f472b6;background:rgba(15,10,35,.92);font-size:11px;font-weight:900;line-height:1.5;word-break:auto-phrase}
 .mhdg-swap{display:flex;flex-direction:column;gap:8px}
+.mhdg-dr.treasure{border-color:#b45309;background:linear-gradient(#451a03 0 60%,#2a1002 60%)}
+.mhdg-dr.treasure .st{border-color:#fbbf24;color:#fde68a}
+.mhdg-dr.treasure .gain{background:#78350f;color:#fde68a}
+.mhdg-dr.altar{border-color:#7e22ce;background:linear-gradient(#3b0764 0 60%,#240440 60%)}
+.mhdg-dr.altar .st{border-color:#e879f9;color:#f5d0fe}
+.mhdg-dr.altar .gain{background:#86198f;color:#fff}
+.mhdg-boon.shield{color:#e2e8f0;border-color:#a8a29e;background:#292524}
+.mhdg-boon.revive{color:#fed7aa;border-color:#f97316;background:#431407}
+.mhdg-gic{position:relative;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;clip-path:polygon(50% 0,100% 14%,100% 62%,50% 100%,0 62%,0 14%);background:#475569}
+.mhdg-gic::after{content:"";position:absolute;inset:3px;clip-path:inherit;background:#1c1917}
+.mhdg-gic img{position:relative;z-index:1;width:64%;height:64%;object-fit:contain}
+.mhdg-gic img.face{border-radius:999px;object-fit:cover;object-position:50% 18%}
+.mhdg-gic.empty{background:#334155;opacity:.6}
+.mhdg-gic.r-N{background:#94a3b8}.mhdg-gic.r-U{background:#38bdf8}.mhdg-gic.r-R{background:#c084fc}.mhdg-gic.r-L{background:#facc15}
+.mhdg-gic .pl{position:absolute;z-index:2;right:12%;bottom:14%;font-size:10px;font-weight:900;color:#fff;text-shadow:0 1px 0 #000}
+.mhdg-loot-art{position:relative;flex:1 1 0;min-height:132px;width:100%;display:flex;align-items:center;justify-content:center}
+.mhdg-loot-art::before{content:"";position:absolute;width:200px;height:200px;border-radius:999px;background:radial-gradient(closest-side,rgba(192,132,252,.5),rgba(192,132,252,0))}
+.mhdg-rar{position:absolute;left:calc(50% + 40px);top:4px;transform:rotate(10deg);z-index:2;padding:2px 10px;border-radius:8px;border:2px solid;font-size:16px;font-weight:900;white-space:nowrap}
+.mhdg-rar.r-N{border-color:#94a3b8;background:#1e293b;color:#e2e8f0}.mhdg-rar.r-U{border-color:#38bdf8;background:#082f49;color:#bae6fd}
+.mhdg-rar.r-R{border-color:#c084fc;background:#3b0764;color:#f5d0fe}.mhdg-rar.r-L{border-color:#facc15;background:#422006;color:#fde68a}
+.mhdg-loot-nm{font-size:20px;font-weight:900;line-height:1.2;text-align:center;white-space:nowrap}
+.mhdg-loot-sl{font-size:11px;font-weight:700;color:#c4b5fd}
+.mhdg-fx{width:100%;border-radius:16px;border:2px solid #c084fc;background:rgba(18,10,44,.85);padding:8px 12px;display:flex;flex-direction:column;gap:4px}
+.mhdg-fx.r-N{border-color:#94a3b8}.mhdg-fx.r-U{border-color:#38bdf8}.mhdg-fx.r-L{border-color:#facc15}
+.mhdg-fx .r{display:grid;grid-template-columns:44px minmax(0,1fr);gap:6px;align-items:center;font-size:13px;font-weight:900;line-height:1.4}
+.mhdg-fx .r .t{font-size:10px;font-weight:900;text-align:center;border-radius:6px;line-height:16px}
+.mhdg-fx .main .t{background:#c084fc;color:#2e1065}
+.mhdg-fx .sub .t{background:#334155;color:#e2e8f0}
 .mhdg-reveal .mhdg-curse{width:calc(100% - 24px);max-width:420px}
 .mhdg-floors{display:flex;flex-direction:column;gap:4px}
 .mhdg-fl{display:flex;align-items:center;gap:8px;height:30px;padding:0 10px;border-radius:8px;font-size:13px;font-weight:900;border:1px solid rgba(255,255,255,.1);background:rgba(30,27,58,.7);color:#64748b}
@@ -347,6 +375,14 @@ const rhythmDungeonAssistant = (assistantId) => (typeof ASSISTANTS !== 'undefine
 const rhythmDungeonFaceSrc = (assistantId, mood = 'happy') => { const who = rhythmDungeonAssistant(assistantId); return who && typeof assistantFaceImage === 'function' ? assistantFaceImage(who, mood) : ''; };
 const rhythmDungeonStandSrc = (assistantId, mood) => { const who = rhythmDungeonAssistant(assistantId); return (who && typeof assistantStandArt === 'function' && assistantStandArt(who, mood)) || ''; };
 const rhythmDungeonNum = (n) => (Number(n) || 0).toLocaleString('ja-JP');
+// 落とし物の絵(盾の形の枠・ふちの色がレア度)。モンスターの顔か助手の顔
+const rhythmDungeonGearArtSrc = (it) => { const b = it && RHYTHM_DUNGEON_GEAR_BY_ID[it.base]; if (!b) return ''; return b.art.src || (b.art.assistant ? rhythmDungeonFaceSrc(b.art.assistant, 'happy') : ''); };
+const RhythmDungeonGearArt = ({ item, size = 52 }) => {
+  const b = item && RHYTHM_DUNGEON_GEAR_BY_ID[item.base];
+  if (!b) return <span className="mhdg-gic empty" style={{ width: size, height: size }} />;
+  const src = rhythmDungeonGearArtSrc(item);
+  return <span className={`mhdg-gic r-${item.rarity}`} style={{ width: size, height: size }}>{src ? <img src={src} alt="" className={b.art.assistant ? 'face' : ''} /> : null}{item.plus > 0 ? <span className="pl">+{item.plus}</span> : null}</span>;
+};
 
 // rank … 週間ランキング(無限回廊)の読み出し { place(week) → 順位|null, list(week) → 行の配列|null }。本体が渡す(無いときは出さない)
 const RhythmDungeonScreen = ({ kind = 'dungeon', onBack, onPlayFloor, bestRecords, assistantId = 'mua', rank = null }) => {
@@ -400,7 +436,7 @@ const RhythmDungeonScreen = ({ kind = 'dungeon', onBack, onPlayFloor, bestRecord
     await RHYTHM_DUNGEON_STORE.update((s) => {
       if (!s.run || !s.run.next || rhythmDungeonBoonCount(s.run.boons, 'redraw') < 1) return null;
       const r = rhythmDungeonUseRedraw(s.run);
-      const p = rhythmDungeonPickSong({ songs: RHYTHM_SONGS, pickableIds: pickable, courseId: r.course, floor: r.floor, usedOwners: r.used, unlocked });
+      const p = rhythmDungeonPickSong({ songs: RHYTHM_SONGS, pickableIds: pickable, courseId: r.course, floor: r.floor, usedOwners: r.used, unlocked, short: !!(r.room && r.room.short) });
       return p ? { run: { ...r, next: p, used: [...r.used, p.owner] } } : null;
     });
   });
@@ -408,7 +444,7 @@ const RhythmDungeonScreen = ({ kind = 'dungeon', onBack, onPlayFloor, bestRecord
   const [doorsOpen, setDoorsOpen] = React.useState(false);
   const [doorPick, setDoorPick] = React.useState(-1);
   const [swapPick, setSwapPick] = React.useState('');
-  const pickFor = (s) => rhythmDungeonPickSong({ songs: RHYTHM_SONGS, pickableIds: pickable, courseId: s.course, floor: s.floor, usedOwners: s.used, unlocked });
+  const pickFor = (s, short = false) => rhythmDungeonPickSong({ songs: RHYTHM_SONGS, pickableIds: pickable, courseId: s.course, floor: s.floor, usedOwners: s.used, unlocked, short });
   const openDoors = act(async () => {
     await RHYTHM_DUNGEON_STORE.update((s) => (s.run && rhythmDungeonNeedsDoors(s.run) && !(s.run.doors && s.run.doors.length) ? { run: { ...s.run, doors: rhythmDungeonDoorChoices(s.run, Math.random, pickFor), note: '' } } : null));
     setDoorPick(-1); setDoorsOpen(true);
@@ -420,13 +456,15 @@ const RhythmDungeonScreen = ({ kind = 'dungeon', onBack, onPlayFloor, bestRecord
       const out = rhythmDungeonChooseDoor(s.run, doorPick);
       let r = { ...out.state, note: out.note || '' };
       // 歌う部屋で曲が決まっていなければ、ここでめくる(地図へ戻らず曲を見せる)
-      if (r.room && !r.next) { const p = pickFor(r); if (p) r = { ...r, next: p, used: [...r.used, p.owner] }; }
+      if (r.room && !r.next) { const p = pickFor(r, r.room.short === true); if (p) r = { ...r, next: p, used: [...r.used, p.owner] }; }
       return { run: r };
     });
     setDoorsOpen(false); setDoorPick(-1);
   });
   const doSwap = act(async () => { await RHYTHM_DUNGEON_STORE.update((s) => (s.run && s.run.swap ? { run: swapPick ? rhythmDungeonSwapBoon(s.run, swapPick) : rhythmDungeonSkipSwap(s.run) } : null)); setSwapPick(''); });
   React.useEffect(() => { if (!run || !rhythmDungeonNeedsDoors(run)) setDoorsOpen(false); }, [run]);
+  // 落とし物を拾った画面: すぐ付ける / つぎへ
+  const closeFound = (equip) => act(async () => { await RHYTHM_DUNGEON_STORE.update((s) => { if (!s.run || !s.run.found) return null; const uid = s.run.found.uid; const r = { ...s.run, found: null }; return { run: equip ? rhythmDungeonEquip(r, uid) : r }; }); });
   const play = () => {
     if (!run || !run.next) return;
     const song = rhythmDungeonSongOf(run.next.songId), diff = rhythmDungeonDiffOf(run.next.diffId);
@@ -572,6 +610,33 @@ const RhythmDungeonScreen = ({ kind = 'dungeon', onBack, onPlayFloor, bestRecord
     );
   }
 
+  // ── 落とし物を拾った(強化を選ぶ前) ──
+  if (run.found) {
+    const it = run.found; const b = RHYTHM_DUNGEON_GEAR_BY_ID[it.base]; const rr = RHYTHM_DUNGEON_RARITY_BY_ID[it.rarity];
+    const slot = RHYTHM_DUNGEON_SLOTS.find((x) => x.id === b.slot);
+    const nowUid = run.gear && run.gear[b.slot]; const now = nowUid ? (run.loot || []).find((x) => x.uid === nowUid) : null;
+    const nowName = now ? RHYTHM_DUNGEON_GEAR_BY_ID[now.base].name : '';
+    return (
+      <div data-mh-screen data-rhythm-dungeon="found" className="mhdg">{css}
+        <div className="mhdg-band"><b>落とし物を拾った</b></div>
+        <div className="mhdg-body mhdg-found">
+          <div className="mhdg-col" style={{ flex: 1, alignItems: 'center' }}>
+            <div className="mhdg-loot-art"><RhythmDungeonGearArt item={it} size={132} /><span className={`mhdg-rar r-${it.rarity}`}>{rr.name}</span></div>
+            <h2 className="mhdg-loot-nm">{b.name}</h2>
+            <span className="mhdg-loot-sl">{slot.name}の枠 ・ B{it.floor} で拾った</span>
+          </div>
+          <div className="mhdg-col" style={{ justifyContent: 'center' }}>
+            <div className={`mhdg-fx r-${it.rarity}`}>
+              {rhythmDungeonItemLines(it).map((l, i) => <div key={i} className={`r ${l.kind}`}><span className="t">{l.kind === 'main' ? '効果' : '刻印'}</span><span>{l.text}</span></div>)}
+            </div>
+            <p className="mhdg-note">{now ? `いま付けている「${nowName}」と入れ替えられる` : `${slot.name}の枠はあいている`} ・ 拾った物 {(run.loot || []).length}</p>
+          </div>
+        </div>
+        <div className="mhdg-foot"><PlateButton thin data-rhythm-dungeon-found-equip disabled={busy} onClick={closeFound(true)}>すぐ付ける</PlateButton><PlateButton data-rhythm-dungeon-found-next disabled={busy} onClick={closeFound(false)}>つぎへ ▶</PlateButton></div>
+      </div>
+    );
+  }
+
   // ── 強化を選ぶ ──
   if (run.picksLeft > 0) {
     const offer = run.offer || [];
@@ -618,7 +683,7 @@ const RhythmDungeonScreen = ({ kind = 'dungeon', onBack, onPlayFloor, bestRecord
     const seeing = rhythmDungeonBoonCount(run.boons, 'foresight') > 0;
     const sel = run.doors[doorPick] || null;
     const selCurses = sel && sel.curses && (sel.kind === 'curse' || (seeing && sel.kind === 'mystery')) ? sel.curses : [];
-    const say = sel ? (sel.kind === 'curse' ? '呪いの部屋、ほうびが多いぢゃん。行っちゃう？' : sel.kind === 'rest' ? 'ちょっと休んでいこ！' : sel.kind === 'ante' ? '番人の前で、強化を入れかえられるよ' : sel.kind === 'mystery' ? '何が出るかお楽しみぢゃん！' : 'いつもの部屋だね') : 'どの扉に入る？';
+    const say = sel ? (sel.kind === 'curse' ? '呪いの部屋、ほうびが多いぢゃん。行っちゃう？' : sel.kind === 'rest' ? 'ちょっと休んでいこ！' : sel.kind === 'ante' ? '番人の前で、強化を入れかえられるよ' : sel.kind === 'mystery' ? '何が出るかお楽しみぢゃん！' : sel.kind === 'treasure' ? '宝箱！ 短い曲で、かならず何か落ちるよ' : sel.kind === 'altar' ? 'ライフをささげると、いい物が出るって……' : 'いつもの部屋だね') : 'どの扉に入る？';
     return (
       <div data-mh-screen data-rhythm-dungeon="doors" className="mhdg">{css}
         <div className="mhdg-hd"><button type="button" className="mhdg-back" data-rhythm-dungeon-retreat disabled={busy} onClick={retreat}>← 帰還する</button><span className="mhdg-h1">B{run.floor} 分かれ道</span><span className="mhdg-ey">{c.label}</span></div>
@@ -691,6 +756,7 @@ const RhythmDungeonScreen = ({ kind = 'dungeon', onBack, onPlayFloor, bestRecord
             <div className={`mhdg-next${boss ? ' boss' : ''}`}><div className="q">?</div><b>次は B{run.floor}</b>{boss && <small>ボスの階</small>}</div>
           </div>
           {run.note ? <p className="mhdg-note" data-rhythm-dungeon-note>{run.note}</p> : null}
+          {run.v2 ? <div className="mhdg-boons" data-rhythm-dungeon-gear>装備{RHYTHM_DUNGEON_SLOTS.map((sl) => { const uid = run.gear && run.gear[sl.id]; const it = uid ? (run.loot || []).find((x) => x.uid === uid) : null; return <RhythmDungeonGearArt key={sl.id} item={it} size={28} />; })}<span>拾った物 {(run.loot || []).length}</span></div> : null}
           <div className="mhdg-boons">強化{run.boons.length ? run.boons.map((id, i) => <RhythmDungeonBoonChip key={`${id}-${i}`} id={id} />) : <span>なし</span>}</div>
         </div>
         <div className="mhdg-col">

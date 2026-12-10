@@ -22,3 +22,19 @@
 | 呪い(左右反転)の演奏 | ![](v2-3-play-mirror-320x568.webp) | ![](v2-3-play-mirror-390x844.webp) | ![](v2-3-play-mirror-844x390.webp) |
 | 休憩所のあとの地図 | ![](v2-4-map-rest-320x568.webp) | ![](v2-4-map-rest-390x844.webp) | ![](v2-4-map-rest-844x390.webp) |
 | 番人の前室 | ![](v2-5-ante-320x568.webp) | ![](v2-5-ante-390x844.webp) | ![](v2-5-ante-844x390.webp) |
+
+## 段2: 落とし物・宝箱の部屋・祭壇・盾・不屈
+
+- 落とし物: 枠3つ(腕・胸・お守り)・レア度4段(ふつう60・めずらしい28・レア10・伝説2)・決まった効果1つ + 刻印0〜2(最大ライフ・階ごとの回復・点数%・ボスの階の減り・呪いのほうび)
+- 落ちる所: 普通の階 15%(ほお袋の巾着で +5%)・宝箱の部屋とボスはかならず(ボスはレア以上・B10 から先のボスは冠も)・呪いの部屋はレア度が上がりやすい・祭壇(ライフ −300 でレア以上)
+- 元は16種類(モンスターの顔・助手のお守り4つ)。ピクシーの羽飾り(CHAIN SLIDE)は段4の入口ができるまで落とさない
+- 潜りの中で「すぐ付ける」と効く(最大ライフの差はその場で)。持ち帰り・付け替えの画面・鍛えるは段3
+- 強化2つ: 盾(MISS を1回 GOOD に・2つまで)・不屈(ライフ0から1度だけ3割で立ち上がる)。装備の盾(番人の石の胸当て・助手のお守り)と合計
+- 演奏(30-rhythm-play.jsx): 盾(`dg.shield`)・不屈(`dungeonRef.current.revive`)・幕半分(`coverHalf`)。結果に `dungeonRevived`・`dungeonShieldUsed`
+- 保存: `mh_rhythm_dungeon_run_v1` の v2 の潜りに `loot`・`gear`・`found` を足すだけ(`rhythmDungeonNormalizeItem` で1つずつ整える)
+
+| | 縦 320×568 | 縦 390×844 | 横 844×390 |
+|---|---|---|---|
+| 落とし物を拾った | ![](v2-6-found-320x568.webp) | ![](v2-6-found-390x844.webp) | ![](v2-6-found-844x390.webp) |
+| 地図の装備の列 | ![](v2-7-map-gear-320x568.webp) | ![](v2-7-map-gear-390x844.webp) | ![](v2-7-map-gear-844x390.webp) |
+| 宝箱・祭壇の扉 | ![](v2-8-doors-treasure-320x568.webp) | ![](v2-8-doors-treasure-390x844.webp) | ![](v2-8-doors-treasure-844x390.webp) |

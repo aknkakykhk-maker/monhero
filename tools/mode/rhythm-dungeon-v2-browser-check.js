@@ -83,6 +83,7 @@ const click = (page, sel) => page.evaluate((s) => { const el = document.querySel
   await click(page, '[data-rhythm-dungeon-dive]');
   await screenIs(page, 'reveal');
   await page.evaluate(async () => { await rhythmDungeonFinishFloor({ score: 900000, maxCombo: 200, cleared: true, dungeonEndLife: 700 }); });
+  await page.evaluate(async () => { await RHYTHM_DUNGEON_STORE.update((s) => (s.run && s.run.found ? { run: { ...s.run, found: null } } : null)); }); // 落とし物は運しだいなので、ここでは拾った画面を飛ばす(段2の画面は後で見る)
   await openModeSelect(page);
   await click(page, '[data-rhythm-mode-dungeon]');
   check('越えたら強化を選ぶ', await screenIs(page, 'pick'));
@@ -110,6 +111,7 @@ const click = (page, sel) => page.evaluate((s) => { const el = document.querySel
   const breaks = await page.evaluate(() => RHYTHM_DUNGEON_STORE.get().run.boons.includes('cursebreak'));
   const before = await page.evaluate(async () => (await storeGet('mh_rhythm_event_points_v1', 0, false)) || 0);
   await page.evaluate(async () => { await rhythmDungeonFinishFloor({ score: 800000, maxCombo: 150, cleared: true, dungeonEndLife: 600 }); });
+  await page.evaluate(async () => { await RHYTHM_DUNGEON_STORE.update((s) => (s.run && s.run.found ? { run: { ...s.run, found: null } } : null)); }); // 落とし物は運しだいなので、ここでは拾った画面を飛ばす(段2の画面は後で見る)
   const after = await page.evaluate(async () => (await storeGet('mh_rhythm_event_points_v1', 0, false)) || 0);
   check('呪い1つの階を越えたらビートP ×1.5(+60・呪い返しを取っていれば ×2 の +80)', after - before === (breaks ? 80 : 60), `${before} → ${after}${breaks ? ' 呪い返し' : ''}`);
   check('設定(mh_rhythm_settings)は呪いで書き換えない', await page.evaluate(() => { const s = JSON.parse(localStorage.getItem('mh_rhythm_settings_v1') || localStorage.getItem('mh_rhythm_settings') || '{}'); return s.mirrorChart !== true; }));
@@ -139,6 +141,23 @@ const click = (page, sel) => page.evaluate((s) => { const el = document.querySel
   await shot(page, 'v2-5-ante');
   await click(page, '[data-rhythm-dungeon-swap-take]');
   check('手放すと3枚から選び直す', await screenIs(page, 'pick') && await page.evaluate(() => !RHYTHM_DUNGEON_STORE.get().run.boons.includes('heal80')));
+  // ── 段2: 落とし物を拾った画面・宝箱と祭壇の扉 ──
+  await page.evaluate(async () => { await RHYTHM_DUNGEON_STORE.update((s) => { const it = { uid: 'testgolem01', base: 'golem_plate', rarity: 'R', affixes: [{ k: 'life', v: 60 }, { k: 'boss', v: 10 }], plus: 0, floor: 5, isNew: true }; const band = { uid: 'testband001', base: 'mochi_band', rarity: 'N', affixes: [], plus: 0, floor: 2, isNew: false }; return { run: { ...s.run, loot: [band, it], gear: { arm: 'testband001' }, found: it } }; }); });
+  check('落とし物を拾った画面', await screenIs(page, 'found') && await page.evaluate(() => /番人の石の胸当て/.test(document.querySelector('[data-rhythm-dungeon="found"]')?.innerText || '') && /レア/.test(document.querySelector('[data-rhythm-dungeon="found"]')?.innerText || '')));
+  await shot(page, 'v2-6-found');
+  const maxBefore = await page.evaluate(() => RHYTHM_DUNGEON_STORE.get().run.maxLife);
+  await click(page, '[data-rhythm-dungeon-found-equip]');
+  check('すぐ付けると胸の枠に入り、最大ライフが +60', await screenIs(page, 'pick') && await page.evaluate((m) => { const r = RHYTHM_DUNGEON_STORE.get().run; return r.gear.chest === 'testgolem01' && r.maxLife === m + 60 && !r.found; }, maxBefore));
+  await page.evaluate(async () => { await RHYTHM_DUNGEON_STORE.update((s) => ({ run: { ...s.run, picksLeft: 0, offer: [], floor: 7, cleared: 6, next: null, room: null, swap: false, note: '', life: 900, doors: [{ kind: 'treasure' }, { kind: 'altar' }, { kind: 'normal' }] } })); });
+  check('地図に装備の列', await screenIs(page, 'map') && await page.evaluate(() => document.querySelectorAll('[data-rhythm-dungeon-gear] .mhdg-gic').length === 3));
+  await shot(page, 'v2-7-map-gear');
+  await click(page, '[data-rhythm-dungeon-dive]');
+  await screenIs(page, 'doors');
+  await click(page, '[data-rhythm-dungeon-door="treasure"]');
+  await shot(page, 'v2-8-doors-treasure');
+  await click(page, '[data-rhythm-dungeon-door="altar"]');
+  await click(page, '[data-rhythm-dungeon-enter]');
+  check('祭壇: ライフ −300 で落とし物の画面', await screenIs(page, 'found') && await page.evaluate(() => { const r = RHYTHM_DUNGEON_STORE.get().run; return r.life === 600 && r.floor === 8 && ['R', 'L'].includes(r.found.rarity); }));
   check('ページのエラーが無い', errors.length === 0, errors.slice(0, 3).join(' / '));
   await browser.close();
   console.log(ng ? `NG ${ng} 件` : '全部 OK');
