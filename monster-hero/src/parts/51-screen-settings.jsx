@@ -308,7 +308,7 @@ function ArtPickerModal({ pickerId, heading, note, options, value, resolved, onC
             {selected&&<span className="absolute right-1.5 top-1.5 rounded-full bg-amber-300 px-2 py-0.5 text-[10px] font-black text-slate-900">選択中</span>}
             {auto&&resolved===option.id&&<span className="absolute right-1.5 top-1.5 rounded-full bg-white/85 px-2 py-0.5 text-[10px] font-black text-slate-900">おまかせ中</span>}
             <span className="block px-2 pt-1.5 text-[13px] font-black text-white">{option.label}</span>
-            <small className="block px-2 pb-2 text-[10px] font-bold leading-snug text-slate-400" style={JA_LABEL_STYLE}>{jaWrap(option.desc)}</small>
+            <small className="mh-art-desc block px-2 pb-2 text-[10px] font-bold leading-snug text-slate-400" style={JA_LABEL_STYLE}>{jaWrap(option.desc)}</small>
           </button>;
         })}</div>
       </div>
@@ -328,6 +328,9 @@ const ART_PICKER_CSS = `
 @media (max-width:359px){.mh-theme-chips{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (orientation:landscape) and (max-height:520px){.mh-theme-chips{gap:4px}.mh-theme-chips>button{font-size:10px;padding-left:2px;padding-right:2px}}
 .mh-art-picker-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+/* 2026-12-09 r1209-007(点検): 幅320 では札の説明の列が6字ぶんほどしかなく、言葉のかたまりが入りきらずに「。」だけが次の行の頭へ落ちていた(「雪の夜の広場／。」)。
+   狭い幅だけ、言葉の切れ目(文節)で折り、句読点・小さい字を行の頭に置かない */
+@media (max-width:359px){.mh-art-picker-grid .mh-art-desc{word-break:auto-phrase!important;line-break:strict;text-wrap:wrap!important;padding-left:4px;padding-right:4px;letter-spacing:-.04em}}
 /* 絵の名前は1行に(320幅で「クリスマ/ス」と折れていた)。狭い画面だけ字を少し小さくする */
 .mh-art-picker-grid button>span.block{white-space:nowrap;font-size:clamp(11px,3.4vw,13px)}
 /* 背の低い縦の画面(320×568 など)は絵を 3:4 に短くする(タイトルの窓は説明が長く、3枚目の下が決定の段に隠れていた) */
