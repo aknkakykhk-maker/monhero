@@ -35,7 +35,7 @@
 // 迷ったら「公開初日に遊ぶ人がこれを読んで意味が分かるか」で決める。
 const CHANGELOG = [
   {
-    date: "2026-12-10 19:14", seenAliases:['update-cslxg5'], type:'update', group:'rhythm', title:'CHAIN SLIDE の色と NNRT の流れを見やすくしました', status:'new',
+    date: "2026-12-10 19:14", seenAliases:['update-cslxg5','update-1xs383w'], type:'update', group:'rhythm', title:'CHAIN SLIDE の色と NNRT の流れを見やすくしました', status:'new',
     helpId:'rhythm-note-types',
     items:[
       '■NNRT の後半の流れ込みを目で追えるようにしました',
