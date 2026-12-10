@@ -35,6 +35,15 @@
 // 迷ったら「公開初日に遊ぶ人がこれを読んで意味が分かるか」で決める。
 const CHANGELOG = [
   {
+    date: "2026-12-10 21:34", type:'update', group:'rhythm', title:'ダンジョンと無限回廊に、お話が加わりました', status:'new', releaseFlag:'rhythmDungeonStory', helpId:'rhythm-dungeon',
+    items:[
+      'ビートダンジョンのお話が、HOME に着くと届くようになりました。',
+      '初級・中級・上級・HELL を初めて踏破するたびに、続きのお話が届きます。',
+      'ダンジョンの中でも、ボスの階の前と、無限回廊の10階ごとに、助手がひとこと声をかけます。',
+      '見たお話は、イベント回想の「遊びの案内」から読み返せます。',
+    ],
+  },
+  {
     date: "2026-12-10 21:15", type:'update', group:'rhythm', title:'曲の Lv. にスライドの難しさも入るようになりました', status:'new',
     helpId:'rhythm-chart-design',
     items:[
