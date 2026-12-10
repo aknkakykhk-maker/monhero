@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ダンジョンの新しい遊び</title>
+<style>
+/* 止め絵のための見本(ゲームの画面ではない)。色・板のボタン・字の段は今のビートダンジョン(80-screen-rhythm-dungeon.jsx)と前の見本に合わせる */
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:100%;height:100%;background:#0b0620;color:#f1f5f9;font-family:"Hiragino Sans","Noto Sans JP","Noto Sans CJK JP",sans-serif;-webkit-font-smoothing:antialiased;overflow:hidden}
+.scr{display:none;position:fixed;inset:0;flex-direction:column;background:
+  radial-gradient(120% 60% at 50% 0%,rgba(124,58,237,.30),transparent 60%),#0b0620}
+.scr.on{display:flex}
+.hd{display:flex;align-items:center;gap:8px;height:52px;padding:0 12px;flex-shrink:0}
+.back{display:flex;align-items:center;gap:4px;height:44px;font-size:13px;font-weight:900;color:#e2e8f0;white-space:nowrap}
+.back i{font-style:normal;font-size:20px;line-height:1}
+.hd h1{font-size:20px;font-weight:900;font-style:italic;white-space:nowrap;color:#fde68a}
+.hd .rt{margin-left:auto;font-size:11px;font-weight:700;color:#c4b5fd;white-space:nowrap;text-align:right;line-height:1.3}
+.hd .rt b{font-size:13px;color:#fff}
+.plate{display:flex;align-items:center;justify-content:center;gap:6px;height:50px;border-radius:12px;font-size:16px;font-weight:900;white-space:nowrap;
+  border:2px solid #92400e;color:#3b1d04;background:linear-gradient(#fde68a 0 50%,#f59e0b 50% 100%);box-shadow:inset 0 2px 0 rgba(255,255,255,.7),0 4px 0 #78350f}
+.plate.thin{height:44px;font-size:13px;border:1px solid #475569;color:#e2e8f0;background:linear-gradient(#334155 0 50%,#1e293b 50% 100%);box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 2px 0 #0f172a}
+.foot{display:flex;gap:8px;padding:8px 12px 12px;flex-shrink:0}
+.foot .plate{flex:1}
+.foot .plate.thin{flex:0 0 36%}
+.body{flex:1;min-height:0;display:flex;flex-direction:column;gap:8px;padding:0 12px}
+.life{display:flex;align-items:center;gap:8px}
+.life b{font-size:11px;font-weight:900;color:#fda4af}
+.bar{position:relative;flex:1;height:12px;border-radius:999px;background:#1e1b3a;border:1px solid rgba(255,255,255,.15);overflow:hidden}
+.bar i{position:absolute;left:0;top:0;bottom:0;background:#f472b6}
+.life .v{font-size:13px;font-weight:900;white-space:nowrap;font-variant-numeric:tabular-nums}
+.life .v small{font-size:11px;color:#94a3b8}
+.say{display:flex;align-items:center;gap:8px}
+.say img{width:44px;height:44px;border-radius:999px;border:2px solid #f472b6;object-fit:cover;object-position:50% 18%;background:#1e1b4b;flex-shrink:0}
+.say p{flex:1;min-width:0;padding:6px 10px;border-radius:14px;border:2px solid #f472b6;background:rgba(15,10,35,.92);font-size:11px;font-weight:900;line-height:1.5;word-break:auto-phrase}
+/* ① 分かれ道: 扉(主役) */
+.doors{flex:1;min-height:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;align-items:end;padding-top:4px}
+.door{position:relative;height:100%;max-height:300px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding:0 4px 8px;
+  border-radius:999px 999px 12px 12px;border:2px solid;box-shadow:0 4px 0 rgba(0,0,0,.5);text-align:center}
+.door .in{position:absolute;left:12%;right:12%;top:8%;bottom:34%;border-radius:999px 999px 6px 6px;background:radial-gradient(80% 90% at 50% 100%,#000 25%,rgba(0,0,0,.4) 100%)}
+.door .st{position:absolute;left:50%;top:28%;transform:translate(-50%,-50%) rotate(-8deg);width:52px;height:52px;border-radius:999px;border:3px solid;display:flex;align-items:center;justify-content:center;
+  font-size:24px;font-weight:900;font-family:"Noto Serif JP","Hiragino Mincho ProN",serif;background:rgba(0,0,0,.35)}
+.door b{position:relative;font-size:13px;font-weight:900;white-space:nowrap;line-height:1.3}
+.door small{position:relative;display:block;font-size:10px;font-weight:700;line-height:1.4;color:#e2e8f0;min-height:28px}
+.door .gain{position:relative;margin-top:4px;font-size:10px;font-weight:900;line-height:16px;padding:0 6px;border-radius:6px;white-space:nowrap}
+.d-tre{border-color:#b45309;background:linear-gradient(#451a03 0 60%,#2a1002 60%)}
+.d-tre .st{border-color:#fbbf24;color:#fde68a}
+.d-tre .gain{background:#78350f;color:#fde68a}
+.d-cur{border-color:#be123c;background:linear-gradient(#4c0519 0 60%,#2a0410 60%)}
+.d-cur .st{border-color:#fb7185;color:#fecdd3}
+.d-cur .gain{background:#9f1239;color:#fff}
+.d-rest{border-color:#047857;background:linear-gradient(#022c22 0 60%,#011c16 60%)}
+.d-rest .st{border-color:#34d399;color:#a7f3d0}
+.d-rest .gain{background:#065f46;color:#a7f3d0}
+.door.sel{border-color:#fde047;border-width:3px;transform:translateY(3px);box-shadow:0 1px 0 rgba(0,0,0,.5),0 0 18px rgba(253,224,71,.35)}
+.curse{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:14px;border:2px solid #fde047;background:rgba(76,5,25,.7)}
+.curse .k{flex-shrink:0;font-size:11px;font-weight:900;padding:2px 6px;border-radius:6px;background:#be123c;color:#fff}
+.curse p{flex:1;min-width:0;font-size:13px;font-weight:900;line-height:1.4}
+.curse p small{display:block;font-size:11px;font-weight:700;color:#fecdd3}
+/* ② 落とし物 */
+.band{flex-shrink:0;margin:4px 0 0;padding:6px 0;text-align:center;background:#1c0b3a;border-top:2px solid #a78bfa;border-bottom:2px solid #a78bfa}
+.band b{font-size:16px;font-weight:900;color:#fff;letter-spacing:.08em}
+.lt{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;gap:6px;padding:8px 12px 0}
+.art{position:relative;flex:1 1 0;min-height:130px;width:100%;display:flex;align-items:center;justify-content:center}
+.art::before{content:"";position:absolute;width:min(220px,60vh);height:min(220px,60vh);border-radius:999px;background:radial-gradient(closest-side,rgba(192,132,252,.55),rgba(192,132,252,0))}
+.gear{position:relative;width:min(150px,36vh);height:min(150px,36vh);display:flex;align-items:center;justify-content:center;
+  clip-path:polygon(50% 0,100% 14%,100% 62%,50% 100%,0 62%,0 14%);background:linear-gradient(#a8a29e 0 50%,#78716c 50%)}
+.gear::after{content:"";position:absolute;inset:7px;clip-path:polygon(50% 0,100% 14%,100% 62%,50% 100%,0 62%,0 14%);background:#44403c}
+.gear img{position:relative;z-index:1;width:62%;height:62%;object-fit:contain}
+.rar{position:absolute;right:calc(50% - min(110px,30vh));top:4px;transform:rotate(10deg);z-index:2;padding:2px 10px;border-radius:8px;border:2px solid #c084fc;background:#3b0764;color:#f5d0fe;font-size:16px;font-weight:900}
+.lt h2{font-size:20px;font-weight:900;line-height:1.2;text-align:center;white-space:nowrap}
+.lt .sl{font-size:11px;font-weight:700;color:#c4b5fd}
+.fx{width:100%;border-radius:16px;border:2px solid #c084fc;background:rgba(18,10,44,.85);padding:8px 12px;display:flex;flex-direction:column;gap:4px}
+.fx .r{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:6px;align-items:center;font-size:13px;font-weight:900;line-height:1.4}
+.fx .r .t{font-size:10px;font-weight:900;text-align:center;border-radius:6px;line-height:16px}
+.fx .main .t{background:#c084fc;color:#2e1065}
+.fx .sub .t{background:#334155;color:#e2e8f0}
+.fx .up{color:#fde047;font-size:11px}
+.fx .dn{color:#f87171;font-size:11px}
+.bag{font-size:11px;font-weight:700;color:#94a3b8;text-align:center}
+/* ③ 付け替え */
+.slots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.slot{position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 4px 6px;border-radius:14px;border:1px solid rgba(255,255,255,.16);background:rgba(18,10,44,.78)}
+.slot.sel{border:2px solid #fde047;background:rgba(66,32,6,.6)}
+.slot .lb{font-size:10px;font-weight:700;color:#94a3b8}
+.slot .nm{font-size:11px;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.ic{position:relative;width:52px;height:52px;display:flex;align-items:center;justify-content:center;clip-path:polygon(50% 0,100% 14%,100% 62%,50% 100%,0 62%,0 14%)}
+.ic::after{content:"";position:absolute;inset:3px;clip-path:inherit;background:#1c1917}
+.ic img{position:relative;z-index:1;width:64%;height:64%;object-fit:contain}
+.r-n{background:#94a3b8}.r-u{background:#38bdf8}.r-r{background:#c084fc}.r-l{background:#facc15}
+.ic .pl{position:absolute;z-index:2;right:2px;bottom:6px;font-size:10px;font-weight:900;color:#fff;text-shadow:0 1px 0 #000}
+.tabs{display:flex;gap:6px}
+.tabs span{flex:1;height:32px;display:flex;align-items:center;justify-content:center;border-radius:12px;font-size:11px;font-weight:900;border:1px solid #475569;background:#1e293b;color:#cbd5e1;white-space:nowrap}
+.tabs span.on{border:2px solid #fde047;background:#3b0764;color:#fff}
+.inv{flex:1;min-height:0;overflow:hidden;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:min-content;gap:6px}
+.it{position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px 2px 4px;border-radius:12px;border:1px solid rgba(255,255,255,.12);background:rgba(18,10,44,.7)}
+.it .nm{height:14px;line-height:14px;font-size:10px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;color:#e2e8f0}
+.it.on{border:2px solid #fde047}
+.it .eq{position:absolute;left:2px;top:2px;z-index:3;font-size:10px;font-weight:900;line-height:14px;padding:0 4px;border-radius:5px;background:#065f46;color:#a7f3d0}
+.it .nw{position:absolute;right:2px;top:2px;z-index:3;font-size:10px;font-weight:900;line-height:14px;padding:0 4px;border-radius:5px;background:#dc2626;color:#fff}
+.dt{border-radius:16px;border:1px solid rgba(255,255,255,.16);background:rgba(18,10,44,.85);padding:8px 10px}
+.dt h3{font-size:13px;font-weight:900;display:flex;align-items:center;gap:6px;white-space:nowrap}
+.dt h3 em{font-style:normal;font-size:10px;padding:0 6px;line-height:16px;border-radius:6px;background:#0c4a6e;color:#bae6fd}
+.dt ul{list-style:none;margin-top:2px}
+.dt li{font-size:11px;font-weight:700;line-height:1.55;color:#e2e8f0;display:flex;justify-content:space-between;gap:6px}
+.dt li span:last-child{white-space:nowrap}
+.dt .no{margin-top:2px;font-size:10px;font-weight:700;color:#fda4af}
+/* 縦の画面 */
+.c1{flex:1 1 0;min-height:0;min-width:0;display:flex;flex-direction:column;gap:8px}
+.c2{flex-shrink:0;display:flex;flex-direction:column;gap:8px;width:100%}
+/* 横の低い画面 */
+@media (min-aspect-ratio:3/2){
+  .row2{flex-direction:row!important;gap:12px}
+  .row2>.c1{flex:1 1 0;min-width:0;display:flex;flex-direction:column;gap:8px}
+  .row2>.c2{flex:0 0 46%;min-width:0;display:flex;flex-direction:column;gap:8px;justify-content:flex-end}
+  .doors{max-height:none}
+  .lt.row2{align-items:stretch}
+  .lt .art{min-height:0}
+  .inv{grid-template-columns:repeat(6,minmax(0,1fr))}
+  .hd{height:46px}
+  .foot{padding:6px 12px 8px calc(54% + 6px)}
+  .row2>.c2{justify-content:center}
+  .inv{overflow-y:auto}
+  .inv .ic{width:44px;height:44px}
+  .slot .ic{width:44px;height:44px}
+}
+</style></head><body>
+
+<!-- ① 分かれ道 -->
+<section class="scr" id="fork">
+  <div class="hd"><span class="back"><i>←</i>帰還する</span><h1>B6 分かれ道</h1><span class="rt">中級<br><b>ビートP 320</b></span></div>
+  <div class="body row2">
+    <div class="c1">
+      <div class="life"><b>ライフ</b><span class="bar"><i style="width:58%"></i></span><span class="v">700<small> / 1200</small></span></div>
+      <div class="doors">
+        <div class="door d-tre"><span class="in"></span><span class="st">宝</span><b>宝箱の部屋</b><small>短い曲<br>落とし物 1つ</small><span class="gain">落とし物</span></div>
+        <div class="door d-cur sel"><span class="in"></span><span class="st">呪</span><b>呪いの部屋</b><small>呪いつきの曲<br>ほうび多め</small><span class="gain">P×1.5・レア↑</span></div>
+        <div class="door d-rest"><span class="in"></span><span class="st">休</span><b>休憩所</b><small>曲なし<br>ライフ +300</small><span class="gain">回復</span></div>
+      </div>
+    </div>
+    <div class="c2">
+      <div class="curse"><span class="k">呪い</span><p>左右反転<small>譜面が左右反対になる</small></p></div>
+      <div class="say"><img src="../../../../monster-hero/images/assistant/face/myua_wink.PNG" alt=""><p>呪いの部屋、いい物が落ちやすいぢゃん。行っちゃう？</p></div>
+    </div>
+  </div>
+  <div class="foot"><span class="plate">この部屋へ ▶</span></div>
+</section>
+
+<!-- ② 落とし物を拾った -->
+<section class="scr" id="loot">
+  <div class="band"><b>落とし物を拾った</b></div>
+  <div class="lt row2">
+    <div class="c1" style="align-items:center">
+      <div class="art"><div class="gear"><img src="../../../../monster-hero/images/monster-icons/face/golem.png" alt=""></div><span class="rar">レア</span></div>
+      <h2>番人の石の胸当て</h2>
+      <span class="sl">胸の枠 ・ B5 の番人が落とした</span>
+    </div>
+    <div class="c2">
+      <div class="fx">
+        <div class="r main"><span class="t">効果</span><span>MISS を1回帳消し(階ごと)</span><span></span></div>
+        <div class="r sub"><span class="t">刻印</span><span>最大ライフ +60</span><span class="up">+60 ▲</span></div>
+        <div class="r sub"><span class="t">刻印</span><span>ボスの階の減り −10%</span><span class="up">新しい</span></div>
+      </div>
+      <div class="bag">いまの胸当てより ▲ ・ 持ち物 23 / 60</div>
+    </div>
+  </div>
+  <div class="foot"><span class="plate thin">すぐ付ける</span><span class="plate">つぎの階へ ▶</span></div>
+</section>
+
+<!-- ③ 装備を付け替える -->
+<section class="scr" id="equip">
+  <div class="hd"><span class="back"><i>←</i>入口へ戻る</span><h1>装備</h1><span class="rt">持ち物<br><b>23 / 60</b></span></div>
+  <div class="body row2">
+    <div class="c1">
+      <div class="slots">
+        <div class="slot"><span class="lb">腕</span><span class="ic r-n"><img src="../../../../monster-hero/images/monster-icons/face/mocchi.png" alt=""><span class="pl">+3</span></span><span class="nm">もち肌の腕輪</span></div>
+        <div class="slot sel"><span class="lb">胸</span><span class="ic r-r"><img src="../../../../monster-hero/images/monster-icons/face/golem.png" alt=""></span><span class="nm">番人の石の胸当て</span></div>
+        <div class="slot"><span class="lb">お守り</span><span class="ic r-l"><img src="../../../../monster-hero/images/assistant/face/myua_happy.PNG" alt="" style="border-radius:999px"></span><span class="nm">みゅあのお守り</span></div>
+      </div>
+      <div class="tabs"><span class="on">胸</span><span>腕</span><span>お守り</span><span>全部</span></div>
+      <div class="inv">
+        <div class="it on"><span class="eq">付</span><span class="ic r-r"><img src="../../../../monster-hero/images/monster-icons/face/golem.png" alt=""></span><span class="nm">番人の石の胸当て</span></div>
+        <div class="it"><span class="nw">NEW</span><span class="ic r-u"><img src="../../../../monster-hero/images/monster-icons/face/mia.png" alt=""></span><span class="nm">ミーアの歌譜</span></div>
+        <div class="it"><span class="ic r-u"><img src="../../../../monster-hero/images/monster-icons/face/pixie.png" alt=""></span><span class="nm">ピクシーの羽</span></div>
+        <div class="it"><span class="ic r-l"><img src="../../../../monster-hero/images/monster-icons/monol.png" alt=""></span><span class="nm">黒い鏡</span></div>
+        <div class="it"><span class="ic r-n"><img src="../../../../monster-hero/images/monster-icons/oboro.png" alt=""></span><span class="nm">霧の葉</span></div>
+        <div class="it"><span class="ic r-n"><img src="../../../../monster-hero/images/monster-icons/face/ham.png" alt=""></span><span class="nm">ほお袋</span></div>
+        <div class="it"><span class="ic r-u"><img src="../../../../monster-hero/images/monster-icons/face/tiger.png" alt=""><span class="pl">+1</span></span><span class="nm">雷の爪</span></div>
+        <div class="it"><span class="ic r-n"><img src="../../../../monster-hero/images/monster-icons/face/suezo.png" alt=""></span><span class="nm">大目玉</span></div>
+      </div>
+    </div>
+    <div class="c2">
+      <div class="dt">
+        <h3>ミーアの歌譜 <em>めずらしい</em></h3>
+        <ul>
+          <li><span>MARVELOUS 20回ごとにライフ +15</span><span></span></li>
+          <li><span>刻印: 回復 +20(階ごと)</span><span style="color:#fde047">新しい</span></li>
+          <li><span>外れる: ミスを1回帳消し</span><span style="color:#f87171">▼</span></li>
+        </ul>
+        <p class="no">無限回廊には持ち込めない(拾った物だけ)</p>
+      </div>
+    </div>
+  </div>
+  <div class="foot"><span class="plate thin">分解する</span><span class="plate">付ける</span></div>
+</section>
+
+<script>
+const id=(location.hash||'#fork').slice(1);document.getElementById(id).classList.add('on');
+</script>
+</body></html>
