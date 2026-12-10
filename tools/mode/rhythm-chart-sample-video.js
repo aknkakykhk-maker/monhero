@@ -61,7 +61,7 @@ const PORT=Number(argOf('--port',9411));
    const start=AudioBufferSourceNode.prototype.start;
    // 曲の音源は撮るあいだ loop にする(2026-12-10 MŪ：偽りの凱歌)。曲の時計は止めて撮るが本物の音は進むので、曲の終わり近くの区間を撮ると
    //   撮り終える前に本物の音が終わり(ended)、演奏が途中で結果の画面になっていた(1:54 で FAILED)。終わりは曲の時計で決まる
-   AudioBufferSourceNode.prototype.start=function(...a){if(this.buffer&&this.buffer.duration>30){window.__mhSong={ctx:this.context,t:desc.get.call(this.context),offset:Number(a[1])||0};this.loop=true;}return start.apply(this,a);};
+   AudioBufferSourceNode.prototype.start=function(...a){if(this.buffer&&this.buffer.duration>30){const now=desc.get.call(this.context),when=Number(a[0])||0;window.__mhSong={ctx:this.context,t:when>now?when:now,offset:Number(a[1])||0};this.loop=true;}return start.apply(this,a);};
    window.__mhFreezeSong=sec=>{const s=window.__mhSong;if(!s)return false;const lat=typeof rhythmAudioOutputLatencyMs==='function'?rhythmAudioOutputLatencyMs(s.ctx)/1000:0;window.__mhFrozen={ctx:s.ctx,t:s.t+(sec-s.offset)+lat};return true;};
   },SONG);
   const clickText=p=>page.evaluate(s=>{const rx=new RegExp(s);const x=[...document.querySelectorAll('button')].find(x=>rx.test((x.innerText||'').replace(/\s+/g,' ').trim()));if(!x)return false;x.click();return true;},p);
@@ -79,7 +79,8 @@ const PORT=Number(argOf('--port',9411));
   await page.waitForTimeout(800);
   await clickText('^\\d+ '+DIFF);await page.waitForTimeout(300);
   await page.screenshot({path:path.join(TMP,'select.png')});
-  await page.evaluate(()=>document.querySelector('[data-rhythm-demo-start]').click());
+  // 曲選びの試し聴きも長い音源なので、演奏の音源だけを拾うよう、始める直前に消す(2026-12-10 頭から撮ると試し聴きの時計で止めて、ゲームと5秒ずれていた)
+  await page.evaluate(()=>{window.__mhSong=null;document.querySelector('[data-rhythm-demo-start]').click();});
   await page.waitForSelector('[data-rhythm-play-area]',{timeout:30000});
   await page.waitForFunction(()=>!!window.__mhSong,null,{timeout:30000});
   await page.waitForFunction(sec=>{const s=window.__mhSong;return s&&(s.ctx.currentTime-s.t)>=sec-0.6;},from,{timeout:(from+60)*1000,polling:50});
