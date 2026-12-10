@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: 0befb0d24a0294f9
+// generated-sha256: b32bbffdc97d1cbb
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -554,6 +554,8 @@ const EVENT_REPLAY_RELEASE_FLAGS = Object.freeze({
   // クリスマスのひとりで進める物語の序章(xmas_story_00・台帳 r1126-013)。11/27 13:00 から読める(r1126-060 で前倒し)(17-release の RELEASE_FLAGS.xmasStoryPrologue)
   get xmasStoryPrologue() { return typeof RELEASE_FLAGS !== 'undefined' && RELEASE_FLAGS.xmasStoryPrologue === true; },
   // クリスマスのレイド「もうひとつの聖夜」のお話(raid_xmas_story_*・r1126-026)。レイドの開始 11/28 10:00 から(17-release の RELEASE_FLAGS.raidXmas・見るたびに時刻で決める)
+  // ビートダンジョンのお話(rhythm_dungeon_story_1〜5・2026-12-10)。公開の印は 17-release の RELEASE_FLAGS.rhythmDungeonStory
+  get rhythmDungeonStory() { return typeof RELEASE_FLAGS !== 'undefined' && RELEASE_FLAGS.rhythmDungeonStory === true; },
   get raidXmas() { return typeof RELEASE_FLAGS !== 'undefined' && RELEASE_FLAGS.raidXmas === true; },
 });
 const eventReplayReleased = (event) => !event?.releaseFlag || EVENT_REPLAY_RELEASE_FLAGS[event.releaseFlag] === true;
@@ -645,6 +647,8 @@ const EVENT_REPLAY_GROUPS = Object.freeze([
   // ききが初めて作った曲のお話(2026-11-15 社長 r1115-102。新曲 Sparkling Pink Overture と一緒に出る)
   // あつとみゅあの歌のお話(2026-11-22 社長 r1119-076。新曲 Beyond the Same Sky と一緒に出る)
   // イッサ博士の歌のお話(2026-12-07 社長 r1207-007。新曲「ネジは1本」と一緒に出る)
+  // ビートダンジョンのお話(2026-12-10 社長 r1210-089・091)。公開の印 RELEASE_FLAGS.rhythmDungeonStory が立つまで回想にも出さない
+  { id:'beat_dungeon', genre:'play', label:'ビートダンジョン', note:'穴の底の曲のお話', color:'#c084fc' },
   { id:'issa_song', genre:'song', label:'イッサ博士の歌', note:'時計塔の自動アンコール発表会のお話', color:'#e2e8f0' },
   { id:'wof_song', genre:'song', emoji:'🌌', label:'あつとみゅあの歌', note:'W.o.F のころの思い出の歌のお話', color:'#a78bfa' },
   // えるびんの歌のお話(2026-11-21 社長 r1119-079。新曲 Desert Crown と一緒に出る)
@@ -6329,7 +6333,7 @@ const eikiBossBgmForBattle = (heroId, currentWave, enemyId) =>
   heroId === 'Eiki' && (enemyId === 'Moo' || currentWave === 10) ? 'eiki_boss' : null;
 // 既存の battle / dullahan / boss はチャレンジ用として維持し、保存済み設定との互換性を守る。
 // 追加したモード別専用戦キーは、旧セーブでは従来その場面で使っていた dullahan / boss の選択を継承する。
-const DEFAULT_BGM_ARRANGEMENT = Object.freeze({ flowerTrioStoryEvent:'original_event_01', beyondSameSkyStoryEvent:'original_event_01', desertCrownStoryEvent:'original_event_01', nejiWaIpponStoryEvent:'original_event_01', sparklingPinkStoryEvent:'melo_sparkling_pink_overture', kikiTwintailStoryEvent:'melo_seasons_of_a_little_plaza', erubinJoinStoryEvent:'original_event_01', rhythmGrandOpenEvent:'kaze_ga_soyogu', cardBattleIntroEvent:'atsu_cup_theme', cardCupStoryEvent:'melo_toriko', pandoraWingsStoryEvent:'melo_rebellion', kyukoJoinStoryEvent:'original_event_01', atsuJoinStoryEvent:'melo_against_my_own_shadow', tacticsTypesEvent:'original_event_01', rhythmHellStoryEvent:'melo_sheriruth', assistantChatStoryEvent:'close_to_your_heart_alt', title:'monster_hero_theme_alt', home:'original_home', management:'original_profile', market:'original_market', temple:'original_fusion', trainingMenu:'original_home', trainingBoard:'original_home', battle:'original_battle', dullahan:'original_dullahan', boss:'original_boss', quickBattle:'original_battle', quickDullahan:'original_dullahan', quickMoo:'original_boss', proBattle:'original_pro_battle_01', proDullahan:'melo_dullahan_steel_ghost', proMoo:'original_pro_battle_02', extremeBattle:'ichika_battle', extremeDullahan:'melo_dullahan_clockwork', extremeMoo:'ichika_boss', speciesBattle:'original_battle', speciesDullahan:'original_dullahan', speciesMoo:'original_boss', tacticsIntroEvent:'close_to_your_heart_alt', tacticsBattle:'senjou_no_shippuu', tacticsMidBoss:'melo_the_city_beneath_the_comets', tacticsBoss:'makutsu_no_senritsu', autoBattle:'monster_hero_theme', autoVictoryJingle:'off', autoPostWaveBgm:'off', autoRepeatResultBgm:'off', clear:'ichika_clear', enhance:'original_enhance', result:'original_result', gameOver:'original_game_over', kikiIntro:'original_event_01', momosukeIntro:'six_eternel_remix', monbeatCupEvent:'kaze_ga_soyogu', symphonyEvent:'melo_mou_hitotsu_no_sekai_e', rhythmMultiEvent:'melo_haruka', masuCallEvent:'six_eternel',halloweenNightEvent:'melo_crazy_party_night_full', rhythmModeSelect:'pandora_boss_remix' });
+const DEFAULT_BGM_ARRANGEMENT = Object.freeze({ flowerTrioStoryEvent:'original_event_01', beyondSameSkyStoryEvent:'original_event_01', desertCrownStoryEvent:'original_event_01', nejiWaIpponStoryEvent:'original_event_01', rhythmDungeonStoryEvent:'original_event_01', sparklingPinkStoryEvent:'melo_sparkling_pink_overture', kikiTwintailStoryEvent:'melo_seasons_of_a_little_plaza', erubinJoinStoryEvent:'original_event_01', rhythmGrandOpenEvent:'kaze_ga_soyogu', cardBattleIntroEvent:'atsu_cup_theme', cardCupStoryEvent:'melo_toriko', pandoraWingsStoryEvent:'melo_rebellion', kyukoJoinStoryEvent:'original_event_01', atsuJoinStoryEvent:'melo_against_my_own_shadow', tacticsTypesEvent:'original_event_01', rhythmHellStoryEvent:'melo_sheriruth', assistantChatStoryEvent:'close_to_your_heart_alt', title:'monster_hero_theme_alt', home:'original_home', management:'original_profile', market:'original_market', temple:'original_fusion', trainingMenu:'original_home', trainingBoard:'original_home', battle:'original_battle', dullahan:'original_dullahan', boss:'original_boss', quickBattle:'original_battle', quickDullahan:'original_dullahan', quickMoo:'original_boss', proBattle:'original_pro_battle_01', proDullahan:'melo_dullahan_steel_ghost', proMoo:'original_pro_battle_02', extremeBattle:'ichika_battle', extremeDullahan:'melo_dullahan_clockwork', extremeMoo:'ichika_boss', speciesBattle:'original_battle', speciesDullahan:'original_dullahan', speciesMoo:'original_boss', tacticsIntroEvent:'close_to_your_heart_alt', tacticsBattle:'senjou_no_shippuu', tacticsMidBoss:'melo_the_city_beneath_the_comets', tacticsBoss:'makutsu_no_senritsu', autoBattle:'monster_hero_theme', autoVictoryJingle:'off', autoPostWaveBgm:'off', autoRepeatResultBgm:'off', clear:'ichika_clear', enhance:'original_enhance', result:'original_result', gameOver:'original_game_over', kikiIntro:'original_event_01', momosukeIntro:'six_eternel_remix', monbeatCupEvent:'kaze_ga_soyogu', symphonyEvent:'melo_mou_hitotsu_no_sekai_e', rhythmMultiEvent:'melo_haruka', masuCallEvent:'six_eternel',halloweenNightEvent:'melo_crazy_party_night_full', rhythmModeSelect:'pandora_boss_remix' });
 // 設定欄を足したときに「前からある近い設定」を引き継ぐための対応表。
 // 種族チャレンジの3枠はチャレンジと同じ曲から始めるので、まだ自分で選んでいない人には
 // そのときのチャレンジの設定(自分で変えていればその曲)がそのまま入る
@@ -6382,7 +6386,7 @@ const eventScriptBgmAt = (script, step) => {
   return found;
 };
 const EVENT_BGM_FADE_MS = 800; // 会話イベントの途中で曲を替えるとき、今の曲を下げる長さ
-const EVENT_BGM_SCENES = Object.freeze({ flower3_2026_ep1:'flowerTrioStoryEvent', flower3_2026_ep2:'flowerTrioStoryEvent', flower3_2026_ep3:'flowerTrioStoryEvent', flower3_2026_ep4:'flowerTrioStoryEvent', flower3_2026_ep5:'flowerTrioStoryEvent', flower3_2026_ep6:'flowerTrioStoryEvent', flower3_2026_ep7:'flowerTrioStoryEvent', flower3_2026_ep8:'flowerTrioStoryEvent', beyond_same_sky_story:'beyondSameSkyStoryEvent', desert_crown_story:'desertCrownStoryEvent', neji_wa_ippon_story:'nejiWaIpponStoryEvent', sparkling_pink_kiki_story:'sparklingPinkStoryEvent', kiki_twintail_2026_11:'kikiTwintailStoryEvent', erubin_join_2026_11:'erubinJoinStoryEvent', rhythm_grand_open_teaser:'rhythmGrandOpenEvent', rhythm_grand_open:'rhythmGrandOpenEvent', card_battle_intro_2026:'cardBattleIntroEvent', card_cup_2026_10_31:'cardCupStoryEvent', pandora_wings_2026_ep1:'pandoraWingsStoryEvent',pandora_wings_2026_ep2:'pandoraWingsStoryEvent',pandora_wings_2026_ep3:'pandoraWingsStoryEvent',pandora_wings_2026_ep4:'pandoraWingsStoryEvent',pandora_wings_2026_ep5:'pandoraWingsStoryEvent',pandora_wings_2026_ep6:'pandoraWingsStoryEvent',pandora_wings_2026_ep7:'pandoraWingsStoryEvent',pandora_wings_2026_ep8:'pandoraWingsStoryEvent', kyuko_join_2026_10_22:'kyukoJoinStoryEvent', atsu_join_2026_10_22:'atsuJoinStoryEvent', tactics_types:'tacticsTypesEvent', kiki_intro:'kikiIntro', rhythm_hell_story:'rhythmHellStoryEvent', assistant_chat_story:'assistantChatStoryEvent', momosuke_intro:'momosukeIntro', monbeat_cup_2026_09:'monbeatCupEvent', monbeat_cup_2026_09_thanks:'monbeatCupEvent', symphony_2026_09_17:'symphonyEvent', symphony_2026_09_17_thanks:'symphonyEvent', tactics_intro:'tacticsIntroEvent', beat_point_always_2026_09_24:'monbeatCupEvent', rhythm_six_lane_2026_09_26:'monbeatCupEvent', beat_point_up_2026_09_28:'monbeatCupEvent', rhythm_multi_friends_2026_10_03:'rhythmMultiEvent', rhythm_masu_call_2026_10_07:'masuCallEvent', halloween_night_2026_part1:'halloweenNightEvent', raid_jack_howto_2026_10_04:'halloweenNightEvent', raid_jack_rhythm_story_2026_10_06:'halloweenNightEvent', raid_jack_story_1b:'halloweenNightEvent', raid_jack_story_2:'halloweenNightEvent', raid_jack_story_3:'halloweenNightEvent', raid_jack_story_4:'halloweenNightEvent', raid_jack_story_5:'halloweenNightEvent', raid_jack_story_6:'halloweenNightEvent', raid_jack_ending_cleared:'halloweenNightEvent', raid_jack_ending_notcleared:'halloweenNightEvent' });
+const EVENT_BGM_SCENES = Object.freeze({ flower3_2026_ep1:'flowerTrioStoryEvent', flower3_2026_ep2:'flowerTrioStoryEvent', flower3_2026_ep3:'flowerTrioStoryEvent', flower3_2026_ep4:'flowerTrioStoryEvent', flower3_2026_ep5:'flowerTrioStoryEvent', flower3_2026_ep6:'flowerTrioStoryEvent', flower3_2026_ep7:'flowerTrioStoryEvent', flower3_2026_ep8:'flowerTrioStoryEvent', beyond_same_sky_story:'beyondSameSkyStoryEvent', desert_crown_story:'desertCrownStoryEvent', neji_wa_ippon_story:'nejiWaIpponStoryEvent', rhythm_dungeon_story_1:'rhythmDungeonStoryEvent',rhythm_dungeon_story_2:'rhythmDungeonStoryEvent',rhythm_dungeon_story_3:'rhythmDungeonStoryEvent',rhythm_dungeon_story_4:'rhythmDungeonStoryEvent',rhythm_dungeon_story_5:'rhythmDungeonStoryEvent', sparkling_pink_kiki_story:'sparklingPinkStoryEvent', kiki_twintail_2026_11:'kikiTwintailStoryEvent', erubin_join_2026_11:'erubinJoinStoryEvent', rhythm_grand_open_teaser:'rhythmGrandOpenEvent', rhythm_grand_open:'rhythmGrandOpenEvent', card_battle_intro_2026:'cardBattleIntroEvent', card_cup_2026_10_31:'cardCupStoryEvent', pandora_wings_2026_ep1:'pandoraWingsStoryEvent',pandora_wings_2026_ep2:'pandoraWingsStoryEvent',pandora_wings_2026_ep3:'pandoraWingsStoryEvent',pandora_wings_2026_ep4:'pandoraWingsStoryEvent',pandora_wings_2026_ep5:'pandoraWingsStoryEvent',pandora_wings_2026_ep6:'pandoraWingsStoryEvent',pandora_wings_2026_ep7:'pandoraWingsStoryEvent',pandora_wings_2026_ep8:'pandoraWingsStoryEvent', kyuko_join_2026_10_22:'kyukoJoinStoryEvent', atsu_join_2026_10_22:'atsuJoinStoryEvent', tactics_types:'tacticsTypesEvent', kiki_intro:'kikiIntro', rhythm_hell_story:'rhythmHellStoryEvent', assistant_chat_story:'assistantChatStoryEvent', momosuke_intro:'momosukeIntro', monbeat_cup_2026_09:'monbeatCupEvent', monbeat_cup_2026_09_thanks:'monbeatCupEvent', symphony_2026_09_17:'symphonyEvent', symphony_2026_09_17_thanks:'symphonyEvent', tactics_intro:'tacticsIntroEvent', beat_point_always_2026_09_24:'monbeatCupEvent', rhythm_six_lane_2026_09_26:'monbeatCupEvent', beat_point_up_2026_09_28:'monbeatCupEvent', rhythm_multi_friends_2026_10_03:'rhythmMultiEvent', rhythm_masu_call_2026_10_07:'masuCallEvent', halloween_night_2026_part1:'halloweenNightEvent', raid_jack_howto_2026_10_04:'halloweenNightEvent', raid_jack_rhythm_story_2026_10_06:'halloweenNightEvent', raid_jack_story_1b:'halloweenNightEvent', raid_jack_story_2:'halloweenNightEvent', raid_jack_story_3:'halloweenNightEvent', raid_jack_story_4:'halloweenNightEvent', raid_jack_story_5:'halloweenNightEvent', raid_jack_story_6:'halloweenNightEvent', raid_jack_ending_cleared:'halloweenNightEvent', raid_jack_ending_notcleared:'halloweenNightEvent' });
 const BGM_PRO_DEFAULT_MIGRATION_KEY = 'mh_bgm_pro_default_migrated_v1';
 const BGM_PRO_PREVIOUS_DEFAULTS = Object.freeze({ proBattle:'original_battle', proDullahan:'original_dullahan', proMoo:'original_boss' });
 // 既定曲を入れ替えたときの移行のしかたは毎回同じ(「以前の既定のままの枠だけ新しい既定へ」)なので、
@@ -11611,6 +11615,8 @@ const RELEASE_FLAGS = { speciesChallenge: SPECIES_CHALLENGE_PUBLIC_RELEASE, tact
   // ビートダンジョン(ダンジョン・無限回廊・2026-12-10 r1209-017)。印の本体は 39-rhythm-dungeon.jsx の RHYTHM_DUNGEON_PUBLIC_RELEASE(あとから読み込まれるので呼ばれたときに見る)
   // ★起動の途中(まだ読み込まれていないとき)に呼ばれることがあるので、読めなければ偽(try で包む。typeof だけでは止まる)
   get rhythmDungeon() { try { return typeof rhythmDungeonOpen === 'function' && rhythmDungeonOpen(); } catch (_) { return false; } },
+  // ビートダンジョンのお話(HOME で流れる5話・ダンジョンの中のひとこと・2026-12-10 r1210-091)。印の本体は 39-rhythm-dungeon.jsx の RHYTHM_DUNGEON_STORY_PUBLIC_RELEASE(偽のあいだは端末のデバッグの印だけ)
+  get rhythmDungeonStory() { try { return typeof rhythmDungeonStoryOpen === 'function' && rhythmDungeonStoryOpen(); } catch (_) { return false; } },
   // 新曲「Battle #5」の告知(2026-11-23 社長決定・台帳 r1119-120)。曲のデータは入っているが公開は社長の
   //   タイミングで別途行うため、偽のあいだは更新履歴と助手の告知に出さない。曲そのものの公開は
   //   data/rhythm-mode.js の公開曲の一覧(RHYTHM_DEMO_SONG_IDS)が持つ(この印は告知だけの印)。
@@ -12268,6 +12274,8 @@ const DESERT_CROWN_AFTER_STORY_ID = 'beyond_same_sky_story';
 // イッサ博士の歌のお話「自動アンコール発表会 ～ネジは1本～」(2026-12-07 社長 r1207-007)。新曲「ネジは1本」と一緒に出る。id は data/assistants.js の EVENT_REPLAYS と同じ。
 // 見たかは、ほかのイベントのお話と同じく mh_rhythm_event_story_v1 の id の並びに足す(新しいキーは作らない)
 const NEJI_WA_IPPON_STORY_ID = 'neji_wa_ippon_story';
+// ビートダンジョンのお話 第1〜5話(2026-12-10 r1210-091)。届く条件は 39-rhythm-dungeon.jsx の rhythmDungeonStoryNextId
+const RHYTHM_DUNGEON_STORY_IDS = ['rhythm_dungeon_story_1', 'rhythm_dungeon_story_2', 'rhythm_dungeon_story_3', 'rhythm_dungeon_story_4', 'rhythm_dungeon_story_5'];
 const RHYTHM_GRAND_OPEN_STORY_ID = 'rhythm_grand_open';
 // ソラシドの加入のお話を見終えたら、沖縄のおみやげとして 10,000ビートPをギフトで1回だけ届ける(2026-10-27 社長)。
 // ★届けたかは新しいキー mh_sorashido_gift_v1 に持つ(ギフトの一覧は古いものから消えるので、それだけでは二重を防げない・CLAUDE.md ⑦)。
@@ -43541,6 +43549,77 @@ const rhythmDungeonNormalizeDaily = (raw, dayKey) => {
 const rhythmDungeonLeft = (daily, courseId) => Math.max(0, rhythmDungeonCourse(courseId).perDay - ((daily && daily.counts && daily.counts[courseId]) || 0));
 const rhythmDungeonUseOne = (daily, courseId) => ({ ...daily, counts: { ...daily.counts, [courseId]: ((daily.counts && daily.counts[courseId]) || 0) + 1 } });
 
+// ===== ビートダンジョンのお話(2026-12-10 社長 r1210-084・089・091。台本の全文は docs/progress/beat-dungeon-story-2026-12-10/story-script.md) =====
+// 主になるのは HOME で流れる5話(台本は data/assistants.js の RHYTHM_DUNGEON_STORY_1〜5)。ダンジョンの中は、ボスの階の前の1行と、無限回廊の10階ごとの帯だけ(曲は足さない)。
+// 公開の印: 偽のあいだは、デバッグの「ビートダンジョンのお話を見る」の印(端末だけ・80-screen-rhythm-dungeon.jsx の rhythmDungeonStoryOpen)を入れた人にしか出さない。
+const RHYTHM_DUNGEON_STORY_PUBLIC_RELEASE = false;
+const RHYTHM_DUNGEON_STORY_ID_LIST = Object.freeze(['rhythm_dungeon_story_1', 'rhythm_dungeon_story_2', 'rhythm_dungeon_story_3', 'rhythm_dungeon_story_4', 'rhythm_dungeon_story_5']);
+// 次に HOME で流す1話。第1話はだれにでも。第2〜5話は 初級・中級・上級・HELL の初めての踏破(best の clears)のあと。見ていない最初の1話だけを返す(1回に1話)
+const rhythmDungeonStoryNextId = (seen, best) => {
+  if (!Array.isArray(seen)) return null;
+  const idx = RHYTHM_DUNGEON_STORY_ID_LIST.findIndex((id) => !seen.includes(id));
+  if (idx < 0) return null;
+  if (idx === 0) return RHYTHM_DUNGEON_STORY_ID_LIST[0];
+  const row = best && typeof best === 'object' ? best[RHYTHM_DUNGEON_TIER_IDS[idx - 1]] : null;
+  return row && Number.isFinite(Number(row.clears)) && Number(row.clears) > 0 ? RHYTHM_DUNGEON_STORY_ID_LIST[idx] : null;
+};
+// ③ ボスの階の前の1行(ダンジョンは段と階で決まった1行・無限回廊は5階ごとに4人が順に)
+const RHYTHM_DUNGEON_STORY_BOSS_LINES = Object.freeze({
+  'beginner:5': { who: 'atsu', t: '次はボスだね笑 部屋の主、出てくるかも笑' },
+  'middle:5': { who: 'momosuke', t: 'ここの主、さっきより大きい音してない？ w' },
+  'middle:10': { who: 'kiki', t: '奥から、重い音がしまつ……。気を引きしめて、でつ' },
+  'upper:5': { who: 'mua', t: '影の気配、まぢで近いぢゃん……！' },
+  'upper:10': { who: 'atsu', t: 'ここまで来たら、ボスくらい笑って行こ笑' },
+  'hell:5': { who: 'kiki', t: 'ここは部屋の中心に近いでつ。曲の音が、体にひびきまつ' },
+  'hell:10': { who: 'mua', t: '最後の番人ぢゃん！ ここを越えたら、あの子に会えるかも！' },
+});
+const RHYTHM_DUNGEON_STORY_ENDLESS_BOSS_LINES = Object.freeze([
+  { who: 'mua', t: 'また番人ぢゃん！' },
+  { who: 'momosuke', t: '部屋が増えたぶん、番人も増えた？ w' },
+  { who: 'kiki', t: '気を引きしめまつ、でつ' },
+  { who: 'atsu', t: 'いつもの番人だよ笑 いつも通りいこ笑' },
+]);
+// ④ 無限回廊の10階ごとの帯(10・20・30・40・50 は決まった文。60 以降は みゅあ→きき→もも→あつ の順にくり返し、100階ごとは4人そろえる)
+const RHYTHM_DUNGEON_STORY_MILESTONE_LINES = Object.freeze({
+  10: { who: 'kiki', t: 'もう10階でつ……。部屋が、あとから増えているようでつ' },
+  20: { who: 'mua', t: '20階！ まぢどこまで続くぢゃん！ ……でも曲、ずっと聞こえる！' },
+  30: { who: 'momosuke', t: '30階だって w 部屋、わたしたちが降りるたびに増えてない？' },
+  40: { who: 'atsu', t: '40階か笑 ここまで来たら、もう住めそうだよね笑' },
+  50: { who: 'mua', t: '50階……！ 緑の子も、どこかで聞いててくれてるかな' },
+});
+const RHYTHM_DUNGEON_STORY_MILESTONE_POOL = Object.freeze({
+  kiki: Object.freeze(['{f}階でつ……。曲は、ずっとやさしいままでつね', '部屋の数を、数えるのをやめまちた。……でも、曲は数えられまつ', 'ここまで潜ったことを、ちゃんと覚えておきたいでつ']),
+  momosuke: Object.freeze(['{f}階って w もうただの旅じゃん', 'ねえ、緑の子、どこかで聞いてるかな。聞こえてたらうれしいんだけど', '部屋、増えるの早くない？ w わたしたちが追いつけないじゃん']),
+  atsu: Object.freeze(['{f}階笑 ここまで来たら、もう家だね笑', '曲が鳴ってるかぎり、まだ行けるよね笑', '疲れたら帰ればいいしね笑 でも、あと1階だけ笑']),
+  mua: Object.freeze(['{f}階！ まぢすごいぢゃん、あたしたち！', 'どこまで続くか分かんないけど、この曲があれば怖くないぢゃん！', '曲、さっきよりちょっと嬉しそうぢゃん？ 気のせいかな']),
+});
+const RHYTHM_DUNGEON_STORY_MILESTONE_ORDER = Object.freeze(['kiki', 'momosuke', 'atsu', 'mua']); // 60 階から。50 の みゅあ の次は きき
+const RHYTHM_DUNGEON_STORY_HUNDRED = Object.freeze([
+  { who: 'kiki', t: '{f}階でつ……。みなさんのおかげでつ' },
+  { who: 'momosuke', t: '{f}階だって w ここ、もうわたしたちの部屋じゃん' },
+  { who: 'atsu', t: '{f}階笑 おつかれ笑' },
+  { who: 'mua', t: '全員そろって{f}階ぢゃん！ いえーい！' },
+]);
+// 地図の上に出す帯。nextFloor … これから潜る階。返すのは { kind:'boss'|'milestone', head, rows:[{who,t}] } か null
+const rhythmDungeonStoryBand = (courseId, nextFloor) => {
+  const c = RHYTHM_DUNGEON_COURSES[courseId]; const f = Math.floor(Number(nextFloor));
+  if (!c || !Number.isFinite(f) || f < 1) return null;
+  if (rhythmDungeonIsBoss(f)) {
+    const row = c.kind === 'endless' ? RHYTHM_DUNGEON_STORY_ENDLESS_BOSS_LINES[(f / RHYTHM_DUNGEON_BOSS_EVERY - 1) % RHYTHM_DUNGEON_STORY_ENDLESS_BOSS_LINES.length] : RHYTHM_DUNGEON_STORY_BOSS_LINES[`${courseId}:${f}`];
+    return row ? { kind: 'boss', head: '', rows: [row] } : null;
+  }
+  const done = f - 1;
+  if (c.kind !== 'endless' || done < 10 || done % 10 !== 0) return null;
+  const fill = (t) => String(t).replace('{f}', String(done));
+  if (done % 100 === 0) return { kind: 'milestone', head: `${done}階に到達`, rows: RHYTHM_DUNGEON_STORY_HUNDRED.map((r) => ({ who: r.who, t: fill(r.t) })) };
+  const fixed = RHYTHM_DUNGEON_STORY_MILESTONE_LINES[done];
+  if (fixed) return { kind: 'milestone', head: `${done}階に到達`, rows: [fixed] };
+  const n = done / 10; // 6 から
+  const who = RHYTHM_DUNGEON_STORY_MILESTONE_ORDER[(n - 6) % RHYTHM_DUNGEON_STORY_MILESTONE_ORDER.length];
+  const pool = RHYTHM_DUNGEON_STORY_MILESTONE_POOL[who];
+  return { kind: 'milestone', head: `${done}階に到達`, rows: [{ who, t: fill(pool[Math.floor((n - 6) / RHYTHM_DUNGEON_STORY_MILESTONE_ORDER.length) % pool.length]) }] };
+};
+
 // ---- part: 39-multi-stamp.jsx ----
 // ---- マルチのスタンプ(モンヒロビートのマルチ・MFバトルカードのマルチ。2026-11-11 社長「チャットのほかにスタンプがほしい」) ----
 // 決めごと(台帳 2026-11-11 の2行・案 docs/progress/multi-stamp/PLAN.md):
@@ -70438,6 +70517,20 @@ const RHYTHM_DUNGEON_INTRO_SEEN_KEY = 'mh_rhythm_dungeon_intro_seen_v1'; // 入�
 const RHYTHM_DUNGEON_PREVIEW_KEY = 'mh_rhythm_dungeon_preview_proto';
 const rhythmDungeonPreviewOn = () => { try { return typeof localStorage !== 'undefined' && localStorage.getItem(RHYTHM_DUNGEON_PREVIEW_KEY) === '1'; } catch { return false; } };
 const rhythmDungeonOpen = () => RHYTHM_DUNGEON_PUBLIC_RELEASE || rhythmDungeonPreviewOn();
+// ビートダンジョンのお話(HOME の5話・ダンジョンの中のひとこと)。公開の印が偽のあいだは、デバッグの印を入れた端末だけに出す(2026-12-10 r1210-091)
+const RHYTHM_DUNGEON_STORY_PREVIEW_KEY = 'mh_rhythm_dungeon_story_preview_proto';
+const rhythmDungeonStoryPreviewOn = () => { try { return typeof localStorage !== 'undefined' && localStorage.getItem(RHYTHM_DUNGEON_STORY_PREVIEW_KEY) === '1'; } catch { return false; } };
+const rhythmDungeonStoryOpen = () => RHYTHM_DUNGEON_STORY_PUBLIC_RELEASE || rhythmDungeonStoryPreviewOn();
+function RhythmDungeonStoryPreviewSwitch({ onChange }) {
+  const [on, setOn] = React.useState(() => rhythmDungeonStoryPreviewOn());
+  const set = (v) => { try { if (v) localStorage.setItem(RHYTHM_DUNGEON_STORY_PREVIEW_KEY, '1'); else localStorage.removeItem(RHYTHM_DUNGEON_STORY_PREVIEW_KEY); } catch (e) { /* 入れられなくても止めない */ } setOn(v); onChange && onChange(); };
+  return <div data-rhythm-dungeon-story-preview className="mt-3 border-t border-violet-400/30 pt-2">
+    <p className="text-[10px] font-bold text-violet-200/90">ビートダンジョンのお話を見る(公開の前・この端末だけ)。入にすると、HOME に着いたときにお話が届き、ダンジョンの中にひとことの帯が出ます(回想にも並びます)。</p>
+    <div className="mt-2 grid grid-cols-2 gap-2">
+      <button type="button" data-rhythm-dungeon-story-preview-pick="off" aria-pressed={!on} onClick={() => set(false)} className={`min-h-[44px] rounded-xl text-xs font-black ${!on ? 'bg-violet-700 text-white ring-2 ring-violet-200' : 'bg-slate-800 text-slate-300'}`}>切</button>
+      <button type="button" data-rhythm-dungeon-story-preview-pick="on" aria-pressed={on} onClick={() => set(true)} className={`min-h-[44px] rounded-xl text-xs font-black ${on ? 'bg-violet-700 text-white ring-2 ring-violet-200' : 'bg-slate-800 text-slate-300'}`}>入</button>
+    </div></div>;
+}
 function RhythmDungeonPreviewSwitch({ onChange }) {
   const [on, setOn] = React.useState(() => rhythmDungeonPreviewOn());
   const set = (v) => { try { if (v) localStorage.setItem(RHYTHM_DUNGEON_PREVIEW_KEY, '1'); else localStorage.removeItem(RHYTHM_DUNGEON_PREVIEW_KEY); } catch (e) { /* 入れられなくても止めない */ } setOn(v); onChange && onChange(); };
@@ -70567,6 +70660,16 @@ const rhythmDungeonFinishFloor = async (result) => {
 const rhythmDungeonAbandonFloor = () => RHYTHM_DUNGEON_STORE.update((st) => (st.run && st.run.next ? rhythmDungeonCloseRun(st, rhythmDungeonRetreat({ ...st.run, next: null })) : null));
 
 const RHYTHM_DUNGEON_CSS = `
+.mhdg-sty{flex-shrink:0;display:flex;flex-direction:column;gap:6px;width:100%;text-align:left;margin-bottom:8px;padding:8px 12px;border-radius:14px;border:1px solid #f0abfc88;background:rgba(40,12,70,.92);color:#f1f5f9;font-family:inherit}
+.mhdg-sty.milestone{border-color:#38bdf8;background:linear-gradient(90deg,rgba(8,47,73,.95),rgba(30,27,75,.95))}
+.mhdg-sty .k{font-size:11px;font-weight:900;letter-spacing:.12em;color:#7dd3fc}
+.mhdg-sty .d{display:flex;gap:10px;align-items:center}
+.mhdg-sty img{width:44px;height:44px;border-radius:999px;object-fit:cover;object-position:50% 14%;border:2px solid #f9a8d4;background:#2a1450;flex-shrink:0}
+.mhdg-sty.milestone img{border-color:#7dd3fc}
+.mhdg-sty .p{display:flex;flex-direction:column;min-width:0}
+.mhdg-sty .nm{font-size:11px;font-weight:900;color:#f9a8d4}
+.mhdg-sty.milestone .nm{color:#7dd3fc}
+.mhdg-sty .t{font-size:14px;font-weight:700;line-height:1.45}
 .mhdg{position:relative;display:flex;flex-direction:column;height:100%;min-height:0;color:#f1f5f9;background:radial-gradient(120% 60% at 50% 0%,rgba(168,85,247,.32),transparent 60%),#0b0620}
 .mhdg-hd{display:flex;align-items:center;gap:8px;min-height:52px;padding:4px 12px 0;flex-shrink:0}
 .mhdg-back{display:flex;align-items:center;gap:4px;min-height:44px;padding:0 4px;font-size:13px;font-weight:900;white-space:nowrap}
@@ -70718,6 +70821,7 @@ const RhythmDungeonScreen = ({ kind = 'dungeon', onBack, onPlayFloor, bestRecord
   React.useEffect(() => { setCourse(kind === 'endless' ? 'endless' : (c0) => (c0 === 'endless' ? 'middle' : c0)); }, [kind]);
   const [chosen, setChosen] = React.useState('');
   const [busy, setBusy] = React.useState(false);
+  const [storyBandOff, setStoryBandOff] = React.useState(''); // ひとことの帯をタップで消した階(コースと階のしるし)。階が変わればまた出る
   const run = st.run;
   const unlocked = React.useMemo(() => rhythmDungeonUnlockedFn(bestRecords), [bestRecords]);
   const pickable = React.useMemo(() => rhythmDungeonPickableIds(), []);
@@ -70945,12 +71049,16 @@ const RhythmDungeonScreen = ({ kind = 'dungeon', onBack, onPlayFloor, bestRecord
   }
 
   // ── 階の地図 ──
+  // お話の帯(ボスの階の前の1行・無限回廊の10階ごと)。公開の印(デバッグの印)が立っているときだけ。曲は足さない。帯の分だけ階の数を減らす(小さい縦画面で下のボタンを押し出さない)
+  const storyBand = rhythmDungeonStoryOpen() ? rhythmDungeonStoryBand(run.course, run.floor) : null;
+  const shownRows = storyBand && storyBandOff !== `${run.course}:${run.floor}` ? Math.max(3, 8 - storyBand.rows.length * 2) : 8;
   const from = Math.max(1, run.floor - 3);
   const last = c.floors > 0 ? c.floors : Infinity;
-  const from2 = Math.max(1, Math.min(from, last - 7));
-  const rows = []; for (let f = from2; f < from2 + 8 && f <= last; f++) rows.push(f); // 8階ぶん(越えた階・いまの階・この先。段の最後の階まで)
+  const from2 = Math.max(1, Math.min(from, last - (shownRows - 1)));
+  const rows = []; for (let f = from2; f < from2 + shownRows && f <= last; f++) rows.push(f); // 8階ぶん(越えた階・いまの階・この先。段の最後の階まで)
   const byFloor = Object.fromEntries(run.floors.map((r) => [r.floor, r]));
   const boss = rhythmDungeonIsBoss(run.floor);
+  const storyKey = `${run.course}:${run.floor}`;
   return (
     <div data-mh-screen data-rhythm-dungeon="map" className="mhdg">{css}
       <div className="mhdg-hd"><button type="button" className="mhdg-back" data-rhythm-dungeon-retreat disabled={busy} onClick={retreat}>← 帰還する</button><span className="mhdg-ey">{c.label}</span></div>
@@ -70964,6 +71072,14 @@ const RhythmDungeonScreen = ({ kind = 'dungeon', onBack, onPlayFloor, bestRecord
           <div className="mhdg-boons">強化{run.boons.length ? run.boons.map((id, i) => <RhythmDungeonBoonChip key={`${id}-${i}`} id={id} />) : <span>なし</span>}</div>
         </div>
         <div className="mhdg-col">
+          {storyBand && storyBandOff !== storyKey ? (
+            <button type="button" data-rhythm-dungeon-story-band={storyBand.kind} className={`mhdg-sty ${storyBand.kind}`} onClick={() => setStoryBandOff(storyKey)}>
+              {storyBand.head ? <span className="k">{storyBand.head}</span> : null}
+              {storyBand.rows.map((r, i) => (
+                <span key={i} className="d">{rhythmDungeonFaceSrc(r.who, 'normal') ? <img src={rhythmDungeonFaceSrc(r.who, 'normal')} alt="" /> : null}<span className="p"><span className="nm">{(rhythmDungeonAssistant(r.who) || {}).name || ''}</span><span className="t">{r.t}</span></span></span>
+              ))}
+            </button>
+          ) : null}
           <div className="mhdg-floors">
             {rows.map((f) => { const r = byFloor[f]; const song = r && rhythmDungeonSongOf(r.songId); const thumb = song && typeof rhythmSongArtThumbSrc === 'function' ? rhythmSongArtThumbSrc(song) : '';
               return (
@@ -160428,7 +160544,7 @@ function MonsterHeroGame() {
   const FLOWER3_RANKING_EVENT_ID = 'flower3_2026_11_23'; // data/rhythm-event.js の FLOWER3_EVENT_ID と同じ(閉幕の会話の検査が本体の中で引く)
   const FLOWER3_OPEN_STORY_ID = 'flower3_2026_ep1';
   const FLOWER3_THANKS_STORY_ID = 'flower3_2026_ep8';
-  const RHYTHM_EVENT_STORY_IDS = [...HALLOWEEN_NIGHT_STORY_IDS, ...RAID_JACK_STORY_IDS, ...RAID_XMAS_STORY_IDS, ...PANDORA_WINGS_STORY_IDS, ...FLOWER3_STORY_IDS, FLOWER3_THANKS_STORY_ID, PANDORA_WINGS_THANKS_STORY_ID, MONBEAT_CUP_STORY_ID, MONBEAT_CUP_THANKS_STORY_ID, SYMPHONY_STORY_ID, SYMPHONY_THANKS_STORY_ID, RAID_JACK_RHYTHM_STORY_ID, RHYTHM_MASU_CALL_STORY_ID, BEAT_POINT_ALWAYS_STORY_ID, RHYTHM_SIX_LANE_STORY_ID, BEAT_POINT_UP_STORY_ID, RHYTHM_MULTI_FRIENDS_STORY_ID, RAID_JACK_HOWTO_STORY_ID, ATSU_JOIN_STORY_ID, KYUKO_JOIN_STORY_ID, SORASHIDO_JOIN_STORY_ID, ERUBIN_JOIN_STORY_ID, CARD_CUP_STORY_ID, RHYTHM_GRAND_OPEN_TEASER_STORY_ID, RHYTHM_GRAND_OPEN_STORY_ID, MONSUC_BETA_EP1_STORY_ID, MONSUC_BETA_EP2_STORY_ID, SPARKLING_PINK_STORY_ID, KYUKO_WINTER_STORY_ID, KIKI_TWINTAIL_STORY_ID, BEYOND_SAME_SKY_STORY_ID, DESERT_CROWN_STORY_ID, NEJI_WA_IPPON_STORY_ID];
+  const RHYTHM_EVENT_STORY_IDS = [...HALLOWEEN_NIGHT_STORY_IDS, ...RAID_JACK_STORY_IDS, ...RAID_XMAS_STORY_IDS, ...PANDORA_WINGS_STORY_IDS, ...FLOWER3_STORY_IDS, FLOWER3_THANKS_STORY_ID, PANDORA_WINGS_THANKS_STORY_ID, MONBEAT_CUP_STORY_ID, MONBEAT_CUP_THANKS_STORY_ID, SYMPHONY_STORY_ID, SYMPHONY_THANKS_STORY_ID, RAID_JACK_RHYTHM_STORY_ID, RHYTHM_MASU_CALL_STORY_ID, BEAT_POINT_ALWAYS_STORY_ID, RHYTHM_SIX_LANE_STORY_ID, BEAT_POINT_UP_STORY_ID, RHYTHM_MULTI_FRIENDS_STORY_ID, RAID_JACK_HOWTO_STORY_ID, ATSU_JOIN_STORY_ID, KYUKO_JOIN_STORY_ID, SORASHIDO_JOIN_STORY_ID, ERUBIN_JOIN_STORY_ID, CARD_CUP_STORY_ID, RHYTHM_GRAND_OPEN_TEASER_STORY_ID, RHYTHM_GRAND_OPEN_STORY_ID, MONSUC_BETA_EP1_STORY_ID, MONSUC_BETA_EP2_STORY_ID, SPARKLING_PINK_STORY_ID, KYUKO_WINTER_STORY_ID, KIKI_TWINTAIL_STORY_ID, BEYOND_SAME_SKY_STORY_ID, DESERT_CROWN_STORY_ID, NEJI_WA_IPPON_STORY_ID, ...RHYTHM_DUNGEON_STORY_IDS];
   // ★イベントid → そのイベントの会話id。**イベントを足したらここへ1行足す。**
   //   以前はここが第1回のidの直書きで、第2回が始まっても第1回の会話が流れる形になっていた
   //   (2026-09-17に第2回を足したときに直した)。書かなかったイベントでは会話は流れない。
@@ -160968,6 +161084,23 @@ function MonsterHeroGame() {
     if (!(bootPhase === 'GAME' && gameState === 'HOME') || eventReplay || rhythmEventStoryPending || rhythmHellGuide) return;
     if (rhythmEventStoryStartedRef.current.includes(NEJI_WA_IPPON_STORY_ID)) return;
     setRhythmEventStoryPending(prev => prev || NEJI_WA_IPPON_STORY_ID);
+  }, [rhythmEventStorySeen, bootPhase, gameState, eventReplay, rhythmEventStoryPending, rhythmHellGuide]);
+  // ビートダンジョンのお話(2026-12-10 社長 r1210-089・091)。公開の印 RELEASE_FLAGS.rhythmDungeonStory が真のとき、HOME に着いたら次の1話を流す
+  //   (第1話はだれにでも・第2〜5話は 初級・中級・上級・HELL の初めての踏破のあと。1回に1話。ほかのお話が先に流れようとしていたら待つ)。
+  //   見たかは mh_rhythm_event_story_v1 の id(新しいキーは作らない)。踏破の数は今ある mh_rhythm_dungeon_best_v1 を読むだけ
+  useEffect(() => {
+    if (!Array.isArray(rhythmEventStorySeen)) return;
+    if (!(bootPhase === 'GAME' && gameState === 'HOME') || eventReplay || rhythmEventStoryPending || rhythmHellGuide) return;
+    if (!(typeof RELEASE_FLAGS !== 'undefined' && RELEASE_FLAGS.rhythmDungeonStory === true)) return;
+    if (typeof RHYTHM_DUNGEON_STORE === 'undefined' || typeof rhythmDungeonStoryNextId !== 'function') return;
+    let cancelled = false;
+    RHYTHM_DUNGEON_STORE.load().then(() => {
+      if (cancelled) return;
+      const next = rhythmDungeonStoryNextId(rhythmEventStorySeen, RHYTHM_DUNGEON_STORE.get().best);
+      if (!next || rhythmEventStoryStartedRef.current.includes(next)) return;
+      setRhythmEventStoryPending(prev => prev || next);
+    }).catch(() => {});
+    return () => { cancelled = true; };
   }, [rhythmEventStorySeen, bootPhase, gameState, eventReplay, rhythmEventStoryPending, rhythmHellGuide]);
   // ソラシドの加入のお話を見たら、マーケットにカード「ソラシド」が並ぶ(data/breeder.js の sorashidoCardOnSale。公開の印 assistantSorashido も要る)。
   // お話を流すのは上の加入のお話の所
@@ -164298,6 +164431,11 @@ function MonsterHeroGame() {
     beyondSameSkyStorySeen: Array.isArray(rhythmEventStorySeen) && rhythmEventStorySeen.includes(BEYOND_SAME_SKY_STORY_ID),
     desertCrownStorySeen: Array.isArray(rhythmEventStorySeen) && rhythmEventStorySeen.includes(DESERT_CROWN_STORY_ID),
     nejiWaIpponStorySeen: Array.isArray(rhythmEventStorySeen) && rhythmEventStorySeen.includes(NEJI_WA_IPPON_STORY_ID),
+    rhythmDungeonStory1Seen: Array.isArray(rhythmEventStorySeen) && rhythmEventStorySeen.includes('rhythm_dungeon_story_1'),
+    rhythmDungeonStory2Seen: Array.isArray(rhythmEventStorySeen) && rhythmEventStorySeen.includes('rhythm_dungeon_story_2'),
+    rhythmDungeonStory3Seen: Array.isArray(rhythmEventStorySeen) && rhythmEventStorySeen.includes('rhythm_dungeon_story_3'),
+    rhythmDungeonStory4Seen: Array.isArray(rhythmEventStorySeen) && rhythmEventStorySeen.includes('rhythm_dungeon_story_4'),
+    rhythmDungeonStory5Seen: Array.isArray(rhythmEventStorySeen) && rhythmEventStorySeen.includes('rhythm_dungeon_story_5'),
     // クリスマスの序章(イベントページで読んだら、回想にも並ぶ。読んだ印は mh_xmas_story_v1)
     xmasStory00Seen: Array.isArray(xmasStoryClearedIds) && xmasStoryClearedIds.includes('xs00'),
     symphonyEventSeen: Array.isArray(rhythmEventStorySeen) && rhythmEventStorySeen.includes(SYMPHONY_STORY_ID) };
@@ -175122,7 +175260,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
         // 既定値は今まで鳴っていた曲そのものなので、これまでの音は変わらない
         ['enhance','準備・強化フェーズ BGM'],['result','WAVE後リザルト BGM'],['gameOver','敗北 BGM']]},
       {id:'battle',label:'バトル'},
-      {id:'event',label:'イベント',items:[['kikiIntro','きき加入イベント BGM'],['momosukeIntro','ももすけ登場イベント BGM'],['monbeatCupEvent','モンヒロビート大会イベント BGM'],['rhythmMultiEvent','みんなで対戦のお話 BGM'],['masuCallEvent','マスモンとセッションのお話 BGM'],['halloweenNightEvent','ハロウィン・ナイトのお話 BGM'],['assistantChatStoryEvent','助手とおしゃべりのお話 BGM'],['atsuJoinStoryEvent','あつ加入のお話 BGM'],['kyukoJoinStoryEvent','きゅうこ加入のお話 BGM'],['cardBattleIntroEvent','MFバトルカードのお話 BGM'],['cardCupStoryEvent','個人杯のお話 BGM'],['pandoraWingsStoryEvent','鍵の向こう側へのお話 BGM'],['flowerTrioStoryEvent','咲かせて！ハナウタ・ノートのお話 BGM'],['beyondSameSkyStoryEvent','あつとみゅあの歌のお話 BGM'],['sparklingPinkStoryEvent','ききの「初めての曲」のお話 BGM'],['kikiTwintailStoryEvent','ききの「ツインテール」のお話 BGM'],['desertCrownStoryEvent','えるびんの「砂の向こうの歌」のお話 BGM'],['nejiWaIpponStoryEvent','イッサ博士の「自動アンコール発表会」のお話 BGM']]},
+      {id:'event',label:'イベント',items:[['kikiIntro','きき加入イベント BGM'],['momosukeIntro','ももすけ登場イベント BGM'],['monbeatCupEvent','モンヒロビート大会イベント BGM'],['rhythmMultiEvent','みんなで対戦のお話 BGM'],['masuCallEvent','マスモンとセッションのお話 BGM'],['halloweenNightEvent','ハロウィン・ナイトのお話 BGM'],['assistantChatStoryEvent','助手とおしゃべりのお話 BGM'],['atsuJoinStoryEvent','あつ加入のお話 BGM'],['kyukoJoinStoryEvent','きゅうこ加入のお話 BGM'],['cardBattleIntroEvent','MFバトルカードのお話 BGM'],['cardCupStoryEvent','個人杯のお話 BGM'],['pandoraWingsStoryEvent','鍵の向こう側へのお話 BGM'],['flowerTrioStoryEvent','咲かせて！ハナウタ・ノートのお話 BGM'],['beyondSameSkyStoryEvent','あつとみゅあの歌のお話 BGM'],['sparklingPinkStoryEvent','ききの「初めての曲」のお話 BGM'],['kikiTwintailStoryEvent','ききの「ツインテール」のお話 BGM'],['desertCrownStoryEvent','えるびんの「砂の向こうの歌」のお話 BGM'],['nejiWaIpponStoryEvent','イッサ博士の「自動アンコール発表会」のお話 BGM'],['rhythmDungeonStoryEvent','ビートダンジョンのお話 BGM']]},
       {id:'other',label:'その他',items:[['rhythmModeSelect','モンヒロビート モード選び BGM'],['market','マーケット BGM'],['temple','神殿 BGM'],['trainingMenu','修行メニュー BGM'],['trainingBoard','修行中 BGM']]},
     ];const battleModes=BGM_BATTLE_MODE_TABS;const selected=categories.find(category=>category.id===bgmArrangementCategory)||categories[0];const selectedMode=battleModes.find(mode=>mode.id===bgmArrangementBattleMode)||battleModes[0];const items=selected.id==='battle'?selectedMode.items:selected.items;return <><div role="tablist" aria-label="BGMカテゴリ" className="grid grid-cols-4 gap-1 mb-3">{categories.map(category=><button key={category.id} type="button" role="tab" aria-selected={selected.id===category.id} onClick={()=>setBgmArrangementCategory(category.id)} className={`min-h-[44px] rounded-xl border px-1 text-[10px] font-black ${selected.id===category.id?'bg-indigo-600 border-indigo-300 text-white':'bg-slate-900 border-white/15 text-slate-300'}`}>{category.label}</button>)}</div>{selected.id==='battle'&&<div role="tablist" aria-label="バトルモード" className={`grid ${battleModes.length>=6?'grid-cols-3':battleModes.length>=5?'grid-cols-5':'grid-cols-4'} gap-1 mb-4`}>{battleModes.map(mode=><button key={mode.id} type="button" role="tab" aria-selected={selectedMode.id===mode.id} onClick={()=>setBgmArrangementBattleMode(mode.id)} className={`min-h-[44px] rounded-xl border px-1 text-[10px] font-black ${selectedMode.id===mode.id?'bg-fuchsia-700 border-fuchsia-300 text-white':'bg-slate-900 border-white/15 text-slate-300'}`}>{mode.label}</button>)}</div>}<div className="space-y-4">{selected.id==='other'&&[
       ['autoVictoryJingle','AUTO時 敵撃破ファンファーレ'],
@@ -177712,7 +177850,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
                 デバッグ専用なので更新履歴・ヘルプには載せない */}
             <section data-debug-rhythm-hell-story className="mb-3 rounded-2xl border border-pink-400/50 bg-pink-950/25 p-3"><h3 className="text-xs font-black text-pink-200">HELL のお話と説明（公開前の確認用）</h3><div className="mt-2 grid grid-cols-2 gap-2"><button type="button" data-debug-rhythm-hell-story-play onClick={()=>setEventReplay({id:RHYTHM_HELL_STORY_ID,step:0,debug:true})} className="min-h-[48px] rounded-xl bg-pink-700 px-2 text-xs font-black text-white">お話を見る（→説明）</button><button type="button" data-debug-rhythm-hell-guide-open onClick={()=>setRhythmHellGuide({page:0})} className="min-h-[48px] rounded-xl bg-slate-700 px-2 text-xs font-black text-white">説明だけ見る</button></div><RhythmHellPreviewSwitch onChange={async()=>{try{setRhythmHellStorySeenFlag((await storeGet(rhythmHellStorySeenKey(),false,false))===true);setRhythmHellStorySeenLoaded(true);rhythmEventStoryStartedRef.current=rhythmEventStoryStartedRef.current.filter(id=>id!==RHYTHM_HELL_STORY_ID);}catch{}}}/></section>
             {/* ビートダンジョンを公開の前に見る(端末だけ・2026-12-10) */}
-            {typeof RhythmDungeonPreviewSwitch==='function'&&<section data-debug-rhythm-dungeon className="mb-3 rounded-2xl border border-violet-400/50 bg-violet-950/25 p-3"><h3 className="text-xs font-black text-violet-200">ビートダンジョン</h3><RhythmDungeonPreviewSwitch/></section>}
+            {typeof RhythmDungeonPreviewSwitch==='function'&&<section data-debug-rhythm-dungeon className="mb-3 rounded-2xl border border-violet-400/50 bg-violet-950/25 p-3"><h3 className="text-xs font-black text-violet-200">ビートダンジョン</h3><RhythmDungeonPreviewSwitch/>{typeof RhythmDungeonStoryPreviewSwitch==='function'&&<RhythmDungeonStoryPreviewSwitch/>}</section>}
             {RHYTHM_PROTO_SONGS.map(song=>{const track=rhythmSongTrack(song);return <section key={song.songId} data-rhythm-proto-song={song.songId} className="mb-3 rounded-2xl border border-rose-400/50 bg-rose-950/25 p-3"><div className="mb-2"><small className="text-[8px] text-rose-300">試作・{song.songId}</small><h3 className="font-black">{song.displayName} <span className="text-xs text-rose-200">{song.subtitle}</span></h3>{song.debugDescription&&<p className="mt-1 text-[10px] font-bold text-amber-200">{song.debugDescription}</p>}<p className="break-all text-[9px] text-slate-400">BGM: {song.bgmTrackId} / {track?.src||'未登録'}</p></div><div className="space-y-2">{RHYTHM_PLAY_DIFFICULTIES.filter(difficulty=>song.difficulties[difficulty.id]?.notes?.length>0).map(difficulty=>{const chart=song.difficulties[difficulty.id];return <button key={difficulty.id} type="button" data-rhythm-proto-start={difficulty.id} className={`min-h-[44px] w-full rounded-xl font-black ${difficulty.id==='HELL'?'bg-red-900 ring-1 ring-red-400/70':'bg-rose-700'}`} onClick={()=>{setRhythmPlay({song,difficulty,from:'proto'});setGameState('RHYTHM_PLAY');}}>{difficulty.id==='HELL'?'HELL をプレイ':'試作をプレイ'}（{difficulty.id} Lv.{chart.level}）</button>})}</div></section>})}
             {/* 公開曲を from:'debug' で演奏する古い縦の一覧(「リズムテストプレイ」)は外した(2026-10-11 社長「むしろそれいらない機能じゃない？」)。
                 終わると自己ベストを保存してしまう作りだった。同じことは上の「全解放の曲えらび」(記録しない)でできる。

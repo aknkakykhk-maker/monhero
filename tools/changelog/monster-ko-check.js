@@ -9,7 +9,7 @@
 const fs=require('fs'),path=require('path');
 const ROOT=path.resolve(__dirname,'..','..');
 let parser;try{parser=require(path.join(ROOT,'tools/node_modules/@babel/parser'));}catch{console.log('NG: @babel/parser が無い(cd tools && npm install)');process.exit(1);}
-const DIALOG_FILES=new Set(['monster-hero/data/assistants.js','monster-hero/src/parts/83-card-battle-lines.jsx','monster-hero/src/parts/33-rhythm-buddy-persona.jsx',
+const DIALOG_FILES=new Set(['monster-hero/data/assistants.js','monster-hero/src/parts/39-rhythm-dungeon.jsx','monster-hero/src/parts/83-card-battle-lines.jsx','monster-hero/src/parts/33-rhythm-buddy-persona.jsx',
   'monster-hero/src/parts/32-sorashido-copy.jsx','monster-hero/src/parts/83-card-battle-vs.jsx','monster-hero/src/parts/91-card-battle-multi.jsx',
   'monster-hero/src/parts/56-assistant-life-finds.jsx', // 拾い物・贈り物の助手のひとこと(2026-11-14 ナカヨシ)
   'monster-hero/src/parts/79-xmas-novel-script.jsx']); // クリスマスのノベルの台本(台詞と地の文の生成物・2026-11-26)
