@@ -95,21 +95,28 @@ const PORT=Number(argOf('--port',9411));
     const touch=(tid,x,yy)=>new Touch({identifier:tid,target:area,clientX:x,clientY:yy,radiusX:10,radiusY:10,force:.5});
     const send=(kind,t)=>{if(kind==='touchend')active.delete(t.identifier);else active.set(t.identifier,t);
       area.dispatchEvent(new TouchEvent(kind,{bubbles:true,cancelable:true,touches:[...active.values()],targetTouches:[...active.values()],changedTouches:[t]}));};
-    const swipe=(tid,x,dx,dy,after)=>{setTimeout(()=>send('touchmove',touch(tid,x+dx*25,y+dy*25)),after+12);setTimeout(()=>send('touchmove',touch(tid,x+dx*70,y+dy*70)),after+24);setTimeout(()=>send('touchend',touch(tid,x+dx*70,y+dy*70)),after+40);};
+    const swipe=(tid,x,dx,dy,after,y0=y)=>{setTimeout(()=>send('touchmove',touch(tid,x+dx*25,y0+dy*25)),after+12);setTimeout(()=>send('touchmove',touch(tid,x+dx*70,y0+dy*70)),after+24);setTimeout(()=>send('touchend',touch(tid,x+dx*70,y0+dy*70)),after+40);};
     // なぞる帯(SLIDE・CHAIN SLIDE): 帯の中心を毎コマ追う
     const slides=new Map();
-    const slideX=(n,t)=>{const lane=rhythmSlideExpectedLane(n,t),w=rhythmSlideWidthAt(n,t)/2,c=lane+.5;
-      return r.left+r.width*(rhythmProjectBoundary(c-w/2,yr)+rhythmProjectBoundary(c+w/2,yr))/2;};
+    // 空中のノーツ(HELL)は空中の線の高さで叩く(2026-12-10 MŪ：偽りの凱歌 r1210-100「MISS が出ない形で撮る」)。
+    //   ゲームは指が地上と空中の線の真ん中より上なら空中と見る(rhythmSkyGroundFeedback)。空中のスライドは、その時刻の高さで地上・空中を選ぶ
+    const skyRatio=typeof rhythmSkyLineRatio==='function'?rhythmSkyLineRatio():yr,ySky=r.top+r.height*skyRatio;
+    const skyAt=(n,t)=>{const pts=Array.isArray(n.slidePoints)?n.slidePoints:null;if(!pts||!pts.length)return Number(n.skyHeight)||0;
+      if(t<=pts[0].timeMs)return Number(pts[0].sky)||0;for(let k=1;k<pts.length;k++)if(t<=pts[k].timeMs){const a=pts[k-1],b=pts[k],u=(t-a.timeMs)/Math.max(1,b.timeMs-a.timeMs);return (Number(a.sky)||0)+((Number(b.sky)||0)-(Number(a.sky)||0))*u;}
+      return Number(pts[pts.length-1].sky)||0;};
+    const rowOf=(n,t)=>skyAt(n,t)>=.5?{ry:skyRatio,py:ySky}:{ry:yr,py:y};
+    const slideX=(n,t)=>{const lane=rhythmSlideExpectedLane(n,t),w=rhythmSlideWidthAt(n,t)/2,c=lane+.5,ry=rowOf(n,t).ry;
+      return r.left+r.width*(rhythmProjectBoundary(c-w/2,ry)+rhythmProjectBoundary(c+w/2,ry))/2;};
     const step=()=>{const now=songNow();
-      for(const [tid,n] of slides){if(now>=n.endTimeMs){send('touchend',touch(tid,slideX(n,n.endTimeMs),y));slides.delete(tid);}else send('touchmove',touch(tid,slideX(n,now),y));}
+      for(const [tid,n] of slides){if(now>=n.endTimeMs){send('touchend',touch(tid,slideX(n,n.endTimeMs),rowOf(n,n.endTimeMs).py));slides.delete(tid);}else send('touchmove',touch(tid,slideX(n,now),rowOf(n,now).py));}
       while(i<notes.length&&notes[i].timeMs<=now){const n=notes[i++];
-        if(n.type==='SLIDE'){const tid=id++;send('touchstart',touch(tid,slideX(n,n.timeMs),y));slides.set(tid,n);continue;}
+        if(n.type==='SLIDE'){const tid=id++;send('touchstart',touch(tid,slideX(n,n.timeMs),rowOf(n,n.timeMs).py));slides.set(tid,n);continue;}
         if(!['TAP','HOLD','FLICK'].includes(n.type))continue;
-        const sub=Number.isFinite(n.subLane)?n.subLane:n.lane*2,w=Number(n.subLaneWidth)||2;
-        const x=r.left+r.width*(rhythmProjectBoundary(sub/2,yr)+rhythmProjectBoundary((sub+w)/2,yr))/2;const tid=id++;
+        const sub=Number.isFinite(n.subLane)?n.subLane:n.lane*2,w=Number(n.subLaneWidth)||2,row=rowOf(n,n.timeMs);
+        const x=r.left+r.width*(rhythmProjectBoundary(sub/2,row.ry)+rhythmProjectBoundary((sub+w)/2,row.ry))/2;const tid=id++,y=row.py;
         send('touchstart',touch(tid,x,y));
-        if(n.type==='FLICK'){const dir=typeof rhythmFlickDir==='function'?rhythmFlickDir(n):'';swipe(tid,x,dir==='left'?-1:dir==='right'?1:0,dir?0:-1,0);continue;}
-        if(n.type==='HOLD'){const dur=Math.max(40,n.endTimeMs-n.timeMs);if(n.endFlick)swipe(tid,x,0,-1,dur-30);else setTimeout(()=>send('touchend',touch(tid,x,y)),dur);continue;}
+        if(n.type==='FLICK'){const dir=typeof rhythmFlickDir==='function'?rhythmFlickDir(n):'';swipe(tid,x,dir==='left'?-1:dir==='right'?1:0,dir?0:-1,0,y);continue;}
+        if(n.type==='HOLD'){const dur=Math.max(40,n.endTimeMs-n.timeMs);if(n.endFlick)swipe(tid,x,0,-1,dur-30,y);else setTimeout(()=>send('touchend',touch(tid,x,y)),dur);continue;}
         setTimeout(()=>send('touchend',touch(tid,x,y)),45);}
       requestAnimationFrame(step);};
     requestAnimationFrame(step);
