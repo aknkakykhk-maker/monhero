@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 4e2f89f7d887936b
+// source-sha256: 1d2fb23ede823d8a
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -118105,7 +118105,7 @@ function RhythmMultiScreenBody({
         assistants: beatAssistants,
         max: 3,
         size: 32,
-        className: "flex-col gap-1",
+        className: "flex-col gap-1 max-[359px]:flex-row",
         onPick: setBeatPick,
         onMore: () => setBeatListOpen(true)
       })) : null
@@ -118132,7 +118132,7 @@ function RhythmMultiScreenBody({
       "data-rhythm-mode-solo": true,
       type: "button",
       onClick: ms.onSolo,
-      className: "mhms-card mhms-in flex min-h-[80px] min-w-0 flex-col items-start justify-center gap-1 bg-gradient-to-br from-yellow-200 via-amber-300 to-orange-400 px-3 text-left text-slate-950 active:scale-[.97] landscape:min-h-[76px] landscape:flex-row landscape:items-center landscape:gap-2",
+      className: "mhms-card mhms-in flex min-h-[58px] min-w-0 flex-col items-start justify-center gap-1 bg-gradient-to-br from-yellow-200 via-amber-300 to-orange-400 px-3 text-left text-slate-950 active:scale-[.97] landscape:min-h-[76px] landscape:flex-row landscape:items-center landscape:gap-2",
       style: {
         animationDelay: '.05s'
       }
@@ -118141,7 +118141,7 @@ function RhythmMultiScreenBody({
       className: "mhms-mark"
     }, "SOLO LIVE"), React.createElement("span", {
       "aria-hidden": "true",
-      className: "mhms-ico relative text-3xl leading-none"
+      className: "mhms-ico relative text-3xl leading-none portrait:text-2xl"
     }, "🎵"), React.createElement("span", {
       className: "relative min-w-0"
     }, React.createElement("b", {
@@ -118156,7 +118156,7 @@ function RhythmMultiScreenBody({
         setFreeList(false);
         setFreeOpen(true);
       },
-      className: "mhms-card free mhms-in flex min-h-[80px] min-w-0 flex-col items-start justify-center gap-1 max-[359px]:gap-0.5 bg-gradient-to-br from-pink-300 via-fuchsia-400 to-violet-500 px-3 text-left text-slate-950 active:scale-[.97] landscape:min-h-[76px] landscape:flex-row landscape:items-center landscape:gap-2",
+      className: "mhms-card free mhms-in flex min-h-[58px] min-w-0 flex-col items-start justify-center gap-1 max-[359px]:gap-0.5 bg-gradient-to-br from-pink-300 via-fuchsia-400 to-violet-500 px-3 text-left text-slate-950 active:scale-[.97] landscape:min-h-[76px] landscape:flex-row landscape:items-center landscape:gap-2",
       style: {
         animationDelay: '.12s'
       }
@@ -118176,7 +118176,7 @@ function RhythmMultiScreenBody({
       resolveIconUrl: resolveIconUrl
     }), React.createElement("span", {
       "aria-hidden": "true",
-      className: "mhms-ico relative text-3xl leading-none max-[359px]:text-2xl"
+      className: "mhms-ico relative text-3xl leading-none portrait:text-2xl"
     }, "🎮"), React.createElement("span", {
       className: "relative min-w-0"
     }, React.createElement("b", {
@@ -118205,7 +118205,7 @@ function RhythmMultiScreenBody({
         setMessage('');
         setPrivateOpen(true);
       },
-      className: "mhms-card private mhms-in flex min-h-[80px] min-w-0 flex-col items-start justify-center gap-1 bg-gradient-to-br from-sky-200 via-sky-400 to-blue-500 px-3 text-left text-slate-950 active:scale-[.97] landscape:min-h-[76px] landscape:flex-row landscape:items-center landscape:gap-2",
+      className: "mhms-card private mhms-in flex min-h-[58px] min-w-0 flex-col items-start justify-center gap-1 bg-gradient-to-br from-sky-200 via-sky-400 to-blue-500 px-3 text-left text-slate-950 active:scale-[.97] landscape:min-h-[76px] landscape:flex-row landscape:items-center landscape:gap-2",
       style: {
         animationDelay: '.2s'
       }
@@ -118214,7 +118214,7 @@ function RhythmMultiScreenBody({
       className: "mhms-mark"
     }, "PRIVATE"), React.createElement("span", {
       "aria-hidden": "true",
-      className: "mhms-ico relative text-3xl leading-none"
+      className: "mhms-ico relative text-3xl leading-none portrait:text-2xl"
     }, "🔑"), React.createElement("span", {
       className: "relative min-w-0"
     }, React.createElement("b", {
@@ -118225,7 +118225,7 @@ function RhythmMultiScreenBody({
       "data-rhythm-mode-ranking": true,
       type: "button",
       onClick: () => openRankHub('national'),
-      className: "mhms-card rank mhms-in flex min-h-[80px] min-w-0 flex-col items-start justify-center gap-1 bg-gradient-to-br from-lime-200 via-emerald-300 to-teal-500 px-3 text-left text-slate-950 active:scale-[.97] landscape:min-h-[76px] landscape:flex-row landscape:items-center landscape:gap-2",
+      className: "mhms-card rank mhms-in flex min-h-[58px] min-w-0 flex-col items-start justify-center gap-1 bg-gradient-to-br from-lime-200 via-emerald-300 to-teal-500 px-3 text-left text-slate-950 active:scale-[.97] landscape:min-h-[76px] landscape:flex-row landscape:items-center landscape:gap-2",
       style: {
         animationDelay: '.24s'
       }
@@ -118234,7 +118234,7 @@ function RhythmMultiScreenBody({
       className: "mhms-mark"
     }, "RANKING"), React.createElement("span", {
       "aria-hidden": "true",
-      className: "mhms-ico relative text-3xl leading-none"
+      className: "mhms-ico relative text-3xl leading-none portrait:text-2xl"
     }, "🏆"), React.createElement("span", {
       className: "relative min-w-0"
     }, React.createElement("b", {
@@ -121705,7 +121705,7 @@ const RhythmDungeonModeTiles = ({
   const left = RHYTHM_DUNGEON_TIER_IDS.reduce((n, id) => n + rhythmDungeonLeft(st.daily, id), 0);
   const e = st.best.endless;
   const depth = e && e.week === week ? e.weekDepth : 0;
-  const tile = 'mhms-card mhms-in flex min-h-[64px] min-w-0 flex-col items-start justify-center gap-0.5 px-3 text-left text-white active:scale-[.97]';
+  const tile = 'mhms-card mhms-in flex min-h-[64px] min-w-0 flex-col items-start justify-center gap-0.5 px-3 text-left text-white active:scale-[.97] portrait:min-h-[36px] portrait:flex-row portrait:items-center portrait:gap-1.5 portrait:py-0.5';
   return React.createElement(React.Fragment, null, React.createElement("button", {
     "data-rhythm-mode-dungeon": true,
     type: "button",
@@ -121722,9 +121722,9 @@ const RhythmDungeonModeTiles = ({
       color: 'rgba(196,181,253,.2)'
     }
   }, "DUNGEON"), React.createElement("b", {
-    className: "relative block whitespace-nowrap text-[18px] font-black italic leading-tight text-amber-200"
+    className: "relative block whitespace-nowrap text-[18px] font-black italic leading-tight text-amber-200 portrait:text-[15px]"
   }, "ダンジョン"), React.createElement("small", {
-    className: "relative block whitespace-nowrap text-[10px] font-black leading-tight text-violet-200"
+    className: "relative block whitespace-nowrap text-[10px] font-black leading-tight text-violet-200 portrait:text-[9px]"
   }, "今日あと ", left, "回")), React.createElement("button", {
     "data-rhythm-mode-endless": true,
     type: "button",
@@ -121741,9 +121741,9 @@ const RhythmDungeonModeTiles = ({
       color: 'rgba(94,234,212,.18)'
     }
   }, "ENDLESS"), React.createElement("b", {
-    className: "relative block whitespace-nowrap text-[18px] font-black italic leading-tight text-teal-200"
+    className: "relative block whitespace-nowrap text-[18px] font-black italic leading-tight text-teal-200 portrait:text-[15px]"
   }, "無限回廊"), React.createElement("small", {
-    className: "relative block whitespace-nowrap text-[10px] font-black leading-tight text-teal-100"
+    className: "relative block whitespace-nowrap text-[10px] font-black leading-tight text-teal-100 portrait:text-[9px]"
   }, depth > 0 ? `今週の最深 B${depth}` : 'どこまでも潜る')));
 };
 const RHYTHM_DUNGEON_STORE = (() => {
