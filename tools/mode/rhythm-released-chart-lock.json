@@ -534,8 +534,8 @@
   "matane_no_atode/easy": "729e2890c9c982e9",
   "matane_no_atode/normal": "331f2be590616d2c",
   "matane_no_atode/hard": "3179384053ac88a2",
-  "matane_no_atode/expert": "086b7502f78deb0e",
-  "matane_no_atode/master": "8da79372ce05ba97",
+  "matane_no_atode/expert": "c7e4d06ffe758d22",
+  "matane_no_atode/master": "9e743abdb6d3f9e1",
   "zenbu_hissatsuwaza/easy": "07f646677627ba53",
   "zenbu_hissatsuwaza/normal": "1d1fcd2a2e216f28",
   "zenbu_hissatsuwaza/hard": "1a984063bd072fb0",
@@ -657,7 +657,7 @@
   "sweet_trap_short/hell": "2a2d8160be958509",
   "neji_wa_ippon/hell": "ece4e411bebc50ff",
   "datte_sukidamon/hell": "aa3357e4ad3890e3",
-  "matane_no_atode/hell": "11f056128593fdc2",
+  "matane_no_atode/hell": "69f0ed9504d9b3dd",
   "zenbu_hissatsuwaza/hell": "52af5d2cacf4545f",
   "megalovania_sans/hell": "b54acba215aae1da",
   "megalovania_smash/hell": "2ba3b2a5cd05b394"
@@ -1665,6 +1665,20 @@
    "reason": "CHAIN SLIDE を新曲2曲へ入れる(急にした帯の終点フリックを外す) 台帳「2026-12-10 r1210-013 ビート部(r1209-017 追記・CHAIN SLIDE の急な角度の出し方)」",
    "changed": [
     "matane_no_atode/master"
+   ]
+  },
+  {
+   "at": "2026-12-10 10:23",
+   "reason": "CHAIN SLIDE の節を遅い曲では32分に(社長「ノーツが細かい」) 台帳「2026-12-10 r1210-013 ビート部(r1209-017 追記・CHAIN SLIDE の急な角度の出し方)」",
+   "changed": []
+  },
+  {
+   "at": "2026-12-10 10:24",
+   "reason": "CHAIN SLIDE の節を遅い曲では32分に(社長「ノーツが細かい」) 台帳「2026-12-10 r1210-013 ビート部(r1209-017 追記・CHAIN SLIDE の急な角度の出し方)」",
+   "changed": [
+    "matane_no_atode/expert",
+    "matane_no_atode/master",
+    "matane_no_atode/hell"
    ]
   }
  ]

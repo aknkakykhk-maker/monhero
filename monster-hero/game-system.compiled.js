@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 05da7f894722d80d
+// source-sha256: 45ef935da3cf8bac
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -8222,13 +8222,15 @@ const rhythmCalculateScoreTicks = ({
   const judged = RHYTHM_JUDGMENT_IDS.reduce((sum, id) => sum + (judgments[id] || 0) * rates[id], 0) + RHYTHM_TICK_SCORE_WEIGHT * got;
   return Math.min(maxScore, Math.round((judged / (totalNotes + RHYTHM_TICK_SCORE_WEIGHT * ticks) * RHYTHM_SCORE_WEIGHTS.judgment + maxCombo / (totalNotes + ticks) * RHYTHM_SCORE_WEIGHTS.combo) * maxScore));
 };
-const rhythmResultAchievements = (judgments, totalNotes, tickMiss = 0) => {
+const rhythmResultAchievements = (judgments, totalNotes, tickMiss = 0, nodeBelow = null) => {
   const counts = Object.fromEntries(RHYTHM_JUDGMENT_IDS.map(id => [id, Math.max(0, Number(judgments?.[id]) || 0)]));
   const kept = !(Number(tickMiss) > 0);
+  const nodeExc = !(Number(nodeBelow?.exc) > 0),
+    nodeMarv = !(Number(nodeBelow?.marv) > 0);
   return {
     fullCombo: kept && counts.BAD === 0 && counts.MISS === 0,
-    allExcellent: kept && counts.GREAT === 0 && counts.GOOD === 0 && counts.BAD === 0 && counts.MISS === 0,
-    allMarvelous: kept && totalNotes > 0 && counts.MARVELOUS === totalNotes
+    allExcellent: kept && nodeExc && counts.GREAT === 0 && counts.GOOD === 0 && counts.BAD === 0 && counts.MISS === 0,
+    allMarvelous: kept && nodeMarv && totalNotes > 0 && counts.MARVELOUS === totalNotes
   };
 };
 const mergeRhythmBestRecord = (current, result) => {
@@ -51567,6 +51569,8 @@ const RhythmTapTest = ({
           if (g !== 'MISS') {
             const rate = RHYTHM_JUDGMENTS.find(item => item.id === g)?.scoreRate;
             run.nodeLoss = (Number(run.nodeLoss) || 0) + (1 - (Number.isFinite(rate) ? rate : 1));
+            if (g !== 'MARVELOUS') run.nodeBelowMarv = (Number(run.nodeBelowMarv) || 0) + 1;
+            if (g === 'GREAT' || g === 'GOOD') run.nodeBelowExc = (Number(run.nodeBelowExc) || 0) + 1;
           }
           shown = g;
           if (!judgment && g !== 'MISS') try {
@@ -51847,7 +51851,10 @@ const RhythmTapTest = ({
     const songTimeMs = run.audio?.songTimeMs?.() ?? 0;
     if (!run.fullComboBandShown && !assistOn && !tutorial && !calibrating && !lineAdjustRef.current && chart.totalNotes > 0 && RHYTHM_JUDGMENT_IDS.reduce((sum, id) => sum + (Number(run.counts[id]) || 0), 0) >= chart.totalNotes) {
       run.fullComboBandShown = true;
-      const ach = rhythmResultAchievements(run.counts, chart.totalNotes, run.tickRules ? run.tickMiss : 0);
+      const ach = rhythmResultAchievements(run.counts, chart.totalNotes, run.tickRules ? run.tickMiss : 0, {
+        marv: run.nodeBelowMarv,
+        exc: run.nodeBelowExc
+      });
       const bandMode = rhythmFullComboBandMode(settingsLiveRef.current || settings);
       const bandEl = fullComboBandRef.current;
       if (bandEl && bandMode !== 'off' && (ach.fullCombo || ach.allExcellent || ach.allMarvelous)) {
@@ -52080,7 +52087,10 @@ const RhythmTapTest = ({
       return;
     }
     const score = run.lifeDepleted ? run.lockedScore : run.score;
-    const achievements = rhythmResultAchievements(run.counts, chart.totalNotes, run.tickRules ? run.tickMiss : 0);
+    const achievements = rhythmResultAchievements(run.counts, chart.totalNotes, run.tickRules ? run.tickMiss : 0, {
+      marv: run.nodeBelowMarv,
+      exc: run.nodeBelowExc
+    });
     if (assistOn) {
       achievements.fullCombo = false;
       achievements.allExcellent = false;

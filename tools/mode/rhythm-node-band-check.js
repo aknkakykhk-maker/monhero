@@ -66,6 +66,16 @@ check('頭の板・終わりの横棒が NODE の色', /if\(rhythmNoteIsNodeBand
 check('帯は NODE の色で塗り、紫の区切りの線は描かない', /o\.nodeBand=true;o\.slideRgb=RHYTHM_NOTE_COLORS\.NODE\.rgb;/.test(data) && /opts\.skySlideRgb\|\|opts\.nodeBand\?null:geo\.checkpoints/.test(data) && /!opts\.skySlideRgb&&!opts\.nodeBand&&band\.hasLines/.test(data));
 check('節の印を重ねる(帯を GPU で描くときも)', /if\(o\.nodeBand&&o\.pop===null\)\{if\(o\.nodeSteps\)drawNodeSteps\(note,geo,o\);else drawNodeMarks\(geo,o\);\}/.test(data) && /out\.nodeLines=rhythmSlideCheckpointLines\(/.test(data));
 
+// ===== 称号(台帳 社長「節も判定に入れる」) =====
+const setText = fs.readFileSync(path.join(ROOT, 'monster-hero/src/parts/13-bgm-and-rhythm-settings.jsx'), 'utf8');
+const achSrc = grab(setText, 'const rhythmResultAchievements = ', '\n};');
+const ACH = new Function('RHYTHM_JUDGMENT_IDS', `${achSrc}\nreturn rhythmResultAchievements;`)(['MARVELOUS', 'EXCELLENT', 'GREAT', 'GOOD', 'BAD', 'MISS']);
+const allM = { MARVELOUS: 10 };
+check('節が MARVELOUS より下なら ALL MARVELOUS は付かない(ALL EXCELLENT は付く)', (a => !a.allMarvelous && a.allExcellent && a.fullCombo)(ACH(allM, 10, 0, { marv: 1, exc: 0 })));
+check('節が GREAT 以下なら ALL EXCELLENT も付かない(フルコンボは付く)', (a => !a.allMarvelous && !a.allExcellent && a.fullCombo)(ACH(allM, 10, 0, { marv: 1, exc: 1 })));
+check('節を渡さない呼び出しは今までどおり', (a => a.allMarvelous && a.allExcellent && a.fullCombo)(ACH(allM, 10, 0)));
+check('演奏画面は節の数を称号へ渡す(帯の表示と結果の2か所)', (play.match(/rhythmResultAchievements\(run\.counts,chart\.totalNotes,run\.tickRules\?run\.tickMiss:0,\{marv:run\.nodeBelowMarv,exc:run\.nodeBelowExc\}\)/g) || []).length === 2);
+
 // ===== 音・点数 =====
 check('節の音はタップ音のセットの end(playClear)を段階で鳴らす', /RHYTHM_NOTE_SE_RUNTIME\.playClear\(g\)/.test(play));
 check('節つきの帯では刻みの電子音(playTick)を鳴らさない', /if\(!nodeBand\)RHYTHM_NOTE_SE_RUNTIME\.playTick\(slide\)/.test(play));

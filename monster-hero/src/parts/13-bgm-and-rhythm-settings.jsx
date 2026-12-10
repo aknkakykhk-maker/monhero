@@ -1208,13 +1208,16 @@ const rhythmCalculateScoreTicks = ({judgments,maxCombo,totalNotes,maxScore,tickJ
 };
 // tickMiss … 落とした刻みの数(刻みの数え方のとき)。1つでも落とすと FC・AE・AM は付かない(社長の決定「刻みも落とさないことがフルコンボの条件」)。
 //   渡さない呼び出しは0(今までと同じ)。取った称号は記録の側で下げない(mergeRhythmBestRecord は「前に取った or 今回取った」)
-const rhythmResultAchievements = (judgments,totalNotes,tickMiss=0) => {
+// nodeBelow … CHAIN SLIDE の節(r1209-017・台帳 社長「節も判定に入れる」): {marv: MARVELOUS より下だった節の数, exc: GREAT 以下だった節の数}。
+//   節が1つでも MARVELOUS より下なら ALL MARVELOUS は付かない。GREAT 以下なら ALL EXCELLENT も付かない(外れた節の MISS は tickMiss でフルコンボが付かない)。渡さない呼び出しは今までどおり
+const rhythmResultAchievements = (judgments,totalNotes,tickMiss=0,nodeBelow=null) => {
   const counts=Object.fromEntries(RHYTHM_JUDGMENT_IDS.map(id=>[id,Math.max(0,Number(judgments?.[id])||0)]));
   const kept=!(Number(tickMiss)>0);
+  const nodeExc=!(Number(nodeBelow?.exc)>0),nodeMarv=!(Number(nodeBelow?.marv)>0);
   return {
     fullCombo:kept&&counts.BAD===0&&counts.MISS===0,
-    allExcellent:kept&&counts.GREAT===0&&counts.GOOD===0&&counts.BAD===0&&counts.MISS===0,
-    allMarvelous:kept&&totalNotes>0&&counts.MARVELOUS===totalNotes,
+    allExcellent:kept&&nodeExc&&counts.GREAT===0&&counts.GOOD===0&&counts.BAD===0&&counts.MISS===0,
+    allMarvelous:kept&&nodeMarv&&totalNotes>0&&counts.MARVELOUS===totalNotes,
   };
 };
 // 今回の完走結果を既存BESTへ統合する純粋関数。判定内訳は、そのBESTスコアを
