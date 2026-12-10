@@ -361,7 +361,7 @@ node tools/mode/rhythm-chart-review.js --track <track_id> --picture docs/progres
 引き出し R1〜R5 は曲に合うときだけ)。手本は Against My Own Shadow と ROSE。
 
 1. `data/rhythm-mode.js` に、5難易度の入れ物の後ろへ HELL の入れ物を1つ足す
-   (`const <name>HellNotes=((t,h,f,s,T,F,S)=>[ // <…-v3-hell-notes> … ])(mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);` と
+   (`const <name>HellNotes=mhLazyNotes((t,h,f,s,T,F,S)=>[ // <…-v3-hell-notes> … ],mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);` と
    `const <name>HellChart=mhChart(1,<name>HellNotes,<NAME>_DURATION_MS,6);`)
 2. `RHYTHM_HELL_CHARTS` に `<songId>:<name>HellChart` を足す(曲えらびに HELL が出る)。
    `RHYTHM_PROTO_SONGS` に `<songId>_hell_debug` の枠を足す(`rhythm-hell-mix.js --write` がこの枠で Lv. を測る)

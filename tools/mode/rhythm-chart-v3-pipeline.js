@@ -301,10 +301,10 @@ for(const difficulty of DIFFICULTIES){
   runtimeSource=`${runtimeSource.slice(0,b+begin.length)}\n${lines.join('\n')}\n${runtimeSource.slice(e)}`;
   // 道のレーン数を、その譜面を束ねている mhChart(レベル,ノーツ,長さ,レーン数) の4つ目へ書く。
   // 6レーン(Rev.5)の譜面は 6、5レーンの譜面は書かない(本体が道の真ん中へ寄せて使う)。
-  // マーカーのすぐ上の「const ◯◯Notes=((t,h,f,s)=>[」から名前を拾い、その名前の mhChart だけを直す
+  // マーカーのすぐ上の「const ◯◯Notes=mhLazyNotes((t,h,f,s)=>[」(古い形は mhLazyNotes 無し)から名前を拾い、その名前の mhChart だけを直す
   {
     const head=runtimeSource.slice(0,runtimeSource.indexOf(begin));
-    const found=[...head.matchAll(/const ([A-Za-z0-9_]+)=\(\(t,h,f,s\)=>\[\s*$/gm)].pop();
+    const found=[...head.matchAll(/const ([A-Za-z0-9_]+)=(?:mhLazyNotes)?\(\(t,h,f,s\)=>\[\s*$/gm)].pop();
     const name=found&&found[1];
     const laneCount=Number(chart.laneCount)===6?6:5;
     const pattern=name?new RegExp(`mhChart\\((\\d+),${name},([A-Za-z0-9_]+)(?:,\\d+)?\\)`,'g'):null;
