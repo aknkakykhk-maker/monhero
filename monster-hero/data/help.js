@@ -1004,6 +1004,40 @@ const HELP_CATEGORIES = [
         ],
       },
       {
+        // ビートダンジョン(ダンジョン・無限回廊・2026-12-10 r1209-017)
+        id:'rhythm-dungeon', emoji:'🏰', title:'ダンジョンと無限回廊', releaseFlag:'rhythmDungeon', group:'曲と難易度',
+        assistant:'1曲クリアするたびに強化を1つ選んで、どんどん潜っていくよ！ ライフは次の階へ持ち越しだから気をつけてね〜', expression:'happy',
+        blocks:[
+          {t:'p',text:'モード選びの「ダンジョン」「無限回廊」から遊びます。曲を1つの階として潜り、クリアするたびに強化を1つ選んで、次の階へ進みます。'},
+          {t:'list',items:[
+            '曲は入るまで秘密です。「潜る」を押すと次の階の曲がめくれ、「演奏する」で始まります',
+            'ライフは1000から始まり、次の階へそのまま持ち越します。ライフが0になると、その回は終わりです',
+            '5階ごとにボスの階があります。ボスの階を越えると、強化を2つ選べます',
+            '途中でいつでも、階の地図の左上の「帰還する」で終われます',
+            '越えた階ごとにビートP +40、ボスの階は +100 がもらえます。力尽きても、それまでのぶんはそのままです(ふつうの演奏のビートPも入ります)',
+          ]},
+          {t:'p',text:'ダンジョンの段(1日に各段3回まで・4時に戻ります)。'},
+          {t:'kv',rows:[
+            ['初級','NORMAL〜HARD・5階'],
+            ['中級','HARD〜EXPERT・10階'],
+            ['上級','EXPERT〜MASTER・10階(MASTER を開いた曲が10曲から)'],
+            ['HELL','HELL だけ・10階(HELL を開いた曲が10曲から)'],
+          ]},
+          {t:'p',text:'ダンジョンは段の最後の階を越えると踏破です。'},
+          {t:'p',text:'無限回廊は終わりのないダンジョンです(1日1回)。深くなるほど難しくなり、どこまで潜れたかを週間ランキングで競います(月曜4時に入れ替わり)。'},
+          {t:'p',text:'強化(3枚から1つ選びます)。'},
+          {t:'list',items:[
+            '最大ライフ +200: ライフの上限が上がり、いまのライフも200戻ります',
+            '階ごとに回復 80: 階を越えるたびにライフが80戻ります',
+            '判定の幅 ＋: BAD が GOOD になります(2つめは GOOD が GREAT に)',
+            '点数 ×2: 次の階だけ点数が2倍。そのかわり MISS で減るライフも2倍',
+            'コンボ倍率: 100コンボごとに点数 +5%',
+            '曲の引き直し: めくった曲を1回だけ別の曲に替えます',
+          ]},
+          {t:'note', title:'記録とランキング', text:'ダンジョンと無限回廊の点数は、曲ごとの自己ベストと全国ランキングには入りません。アシストモードを使った回は、ごほうびはもらえますが、記録と週間ランキングには入りません。'},
+        ],
+      },
+      {
         id:'rhythm-demo-song', emoji:'🎼', title:'遊べる曲と曲選びの使い方', releaseFlag:'rhythmMode', group:'曲と難易度',
         assistant:'どの曲もEASYからMASTERまであるよ。まずはLv.のいちばん低いところからね♪', expression:'excited',
         assistantBy:{ atsu:'どの曲もEASYからMASTERまであるよ！ まずはLv.の1番低いとこからね笑', kiki:'どの曲も、EASYからMASTERまであります。まずは、Lv.が1番低いところからどうぞ♪♪', momosuke:'どの曲もEASYからMASTERまであるよ！！ まずはLv.の1番低いとこからねw', dra:'どの曲もEASYからMASTERまであるよ。まずはLv.が1番低いところからだな', kyuko:'どの曲もEASYからMASTERまであるよ。まずはLv.が1番低いところからね笑', sorashido:'どの曲もEASYからMASTERまであります。まずは、Lv.が1番低いところからですね笑', erubin:'どの曲もEASYからMASTERまであるよ。まずはLv.が1番低いところからねw' },
@@ -3989,9 +4023,9 @@ const HELP_SCREEN_COVERAGE = {
   RHYTHM_RANKING:       'rhythm/rhythm-ranking',
   RHYTHM_MULTI:         'rhythm/rhythm-multi',
   RHYTHM_MODE_SELECT:   'rhythm/rhythm-mode-select',
-  // ビートダンジョン(2026-12-10・公開の印は切ったまま)。公開するときに専用の項目を足して差し替える
-  RHYTHM_DUNGEON:       'rhythm/rhythm-mode-select',
-  RHYTHM_ENDLESS:       'rhythm/rhythm-mode-select',
+  // ビートダンジョン(2026-12-10)。ダンジョンと無限回廊
+  RHYTHM_DUNGEON:       'rhythm/rhythm-dungeon',
+  RHYTHM_ENDLESS:       'rhythm/rhythm-dungeon',
   // マスモン一覧(モンヒロビート)。マルチに呼んだマスモンのビートLv(2026-10-07)
   RHYTHM_MASU_BEAT:     'rhythm/rhythm-buddy',
   // デバッグ戦の設定(難易度→敵→勇者モン→開始)。デバッグ設定のメニューから切り出したもの
