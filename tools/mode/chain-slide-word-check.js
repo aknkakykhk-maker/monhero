@@ -3,13 +3,13 @@
 // 白いノーツは、ほかのノーツと同じ判定の1つとして普通の言葉で書く。コードの中の名前(nodeMs など)・コメントはそのままでよい。
 // 見る所: ヘルプ(data/help.js)・あそびかた練習とノーツ図鑑(data/rhythm-mode.js)・助手の台詞(data/assistants.js)・
 //         モンヒロビートの画面の部品(src/parts の 13・28・29・30・33・58・73・80 のモンヒロビートのもの)の、コメントを除いた文字列。
-// 過去の更新履歴(data/changelog.js)は書き換えない決まりなので見ない。季節・小節・節目・節約・調節などの別の語は数えない。
+// 更新履歴(data/changelog.js)も見る(2026-12-10 窓口「更新履歴も含めて」。前の文も言い換え、既読の印は seenAliases で残した)。季節・小節・節目・節約・調節などの別の語は数えない。
 //   node tools/mode/chain-slide-word-check.js
 const fs = require('fs'), path = require('path');
 const ROOT = path.resolve(__dirname, '../..');
 const MH = path.join(ROOT, 'monster-hero');
 const FILES = [
-  'data/help.js', 'data/rhythm-mode.js', 'data/assistants.js',
+  'data/help.js', 'data/rhythm-mode.js', 'data/assistants.js', 'data/changelog.js',
   ...fs.readdirSync(path.join(MH, 'src/parts'))
     .filter((f) => /^(13-bgm-and-rhythm-settings|28-rhythm-|29-rhythm-|30-rhythm-|33-rhythm-|58-screen-rhythm|73-screen-rhythm|80-screen-rhythm-)/.test(f) && f.endsWith('.jsx'))
     .map((f) => `src/parts/${f}`),
