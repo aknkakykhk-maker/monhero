@@ -7,7 +7,7 @@
 //   ・譜面の SLIDE に nodeMs を書くと、その節がその帯の刻みになる(拍の刻みは置かない・始まりと終わりの前後40ms には置かない・重ねない)
 //   ・節の段階は指と帯の中心の距離で MARVELOUS → EXCELLENT → GREAT → GOOD(許し幅の外は GOOD)
 //   ・節の置き方の目安: 16分音符ごと・70ms より詰めない・始まりと終わりの前後40ms には置かない
-//   ・色: ノーツの色の4組すべてに NODE(金橙)がある。帯・頭の板・終わりの横棒が NODE の色。紫の区切りの線は描かない
+//   ・色: ノーツの色の4組すべてに NODE(群青・r1210-047)がある。帯・頭の板・終わりの横棒が NODE の色。紫の区切りの線は描かない
 //   ・節の音はタップ音のセットの end(playClear)を段階で鳴らす。刻みの電子音(playTick)は節つきの帯では鳴らさない
 //   ・公開中の曲の譜面には足さない(rhythm-mode.js に nodeMs: を書いた譜面が無い)
 //   ・デバッグの試しは保存しない(globalThis の MH_NODE_BAND_PROTO だけ)
@@ -60,8 +60,8 @@ check('外れて通った節は MISS', /if\(nodeBand\)rhythmNodeGradePush\(note,
 
 // ===== 色・描き方 =====
 const palettes = grab(data, 'const RHYTHM_NOTE_PALETTES=Object.freeze({', '\n});');
-const nodeCount = (palettes.match(/\bNODE: Object\.freeze\(\{[^}]*label:'金橙'/g) || []).length;
-check('ノーツの色の4組すべてに NODE(金橙)がある', nodeCount === 4, `${nodeCount}組`);
+const nodeCount = (palettes.match(/\bNODE: Object\.freeze\(\{[^}]*label:'群青'/g) || []).length;
+check('ノーツの色の4組すべてに NODE(群青)がある', nodeCount === 4, `${nodeCount}組`);
 check('頭の板・終わりの横棒が NODE の色', /if\(rhythmNoteIsNodeBand\(note\)\)return HEADS\.NODE;/.test(data) && /rhythmNoteIsNodeBand\(note\)\?RHYTHM_NOTE_COLORS\.NODE/.test(data) && /rhythmNoteIsNodeBand\(note\)\?'NODE'/.test(data));
 check('帯は NODE の色で塗り、紫の区切りの線は描かない', /o\.nodeBand=true;o\.slideRgb=RHYTHM_NOTE_COLORS\.NODE\.rgb;/.test(data) && /opts\.skySlideRgb\|\|opts\.nodeBand\?null:geo\.checkpoints/.test(data) && /!opts\.skySlideRgb&&!opts\.nodeBand&&band\.hasLines/.test(data));
 check('節の印を重ねる(帯を GPU で描くときも)', /if\(o\.nodeBand&&o\.pop===null\)\{if\(o\.nodeSteps\)drawNodeSteps\(note,geo,o\);else drawNodeMarks\(geo,o\);\}/.test(data) && /out\.nodeLines=rhythmSlideCheckpointLines\(/.test(data));
@@ -82,11 +82,11 @@ check('節つきの帯では刻みの電子音(playTick)を鳴らさない', /if
 check('MARVELOUS より下の節は点を少し減らす(ノーツの点の割合と同じ)', /run\.nodeLoss=\(Number\(run\.nodeLoss\)\|\|0\)\+\(1-/.test(play) && /tickJust:run\.tickJust-\(Number\(run\.nodeLoss\)\|\|0\)/.test(play));
 
 // ===== 公開中の曲・保存 =====
-// 譜面の CHAIN SLIDE: 社長が指示した曲だけ(台帳 r1210-006・r1210-013・r1210-014)。長さ・横の速さの上限・節の置き方を見る
+// 譜面の CHAIN SLIDE: 社長が指示した曲だけ(台帳 r1210-006・r1210-013・r1210-014。新曲 MAKE ROOM は r1210-035「チェインの特性うまくいかして作ってね」)。長さ・横の速さの上限・節の置き方を見る
 const vmod = require('vm'), ctxR = { console };
 vmod.createContext(ctxR);
 vmod.runInContext(`${data}\nglobalThis.__x={RHYTHM_SONGS,RHYTHM_HELL_CHARTS,rhythmSongBeatGrid,rhythmChainSlideNodeTimes,RHYTHM_CHAIN_SLIDE_MAX_LANE_SPEED,rhythmSlideHasSky};`, ctxR);
-const X = ctxR.__x, ALLOWED = new Set(['datte_sukidamon', 'matane_no_atode']);
+const X = ctxR.__x, ALLOWED = new Set(['datte_sukidamon', 'matane_no_atode', 'make_room']);
 // 譜面を作る道具が CHAIN SLIDE を置いた曲(曲の一覧に chainSlide を書いた曲・Rev.47・2026-12-10)も入れてよい
 {
   const reg = JSON.parse(fs.readFileSync(path.join(__dirname, 'authoring/rhythm-song-registry.json'), 'utf8')).songs || {};

@@ -214,6 +214,7 @@ const Audio_ = (() => {
     "audio/bgm-lamia.mp3": "faaab8302652",
     "audio/bgm-light-player-short.mp3": "5d59fb7eb1fb",
     "audio/bgm-light-player.mp3": "c07830c2e774",
+    "audio/bgm-make-room.mp3": "f592bbc05ada",
     "audio/bgm-makutsu-no-senritsu.mp3": "8db199451f0b",
     "audio/bgm-market.mp3": "a85ba65f90e7",
     "audio/bgm-matane-no-atode.mp3": "33247da28500",
@@ -1379,7 +1380,8 @@ const Audio_ = (() => {
   // tools/audio/audio-output-check.js が、鳴らしてから音量計の値を読む。
   // プレイヤーの画面には何も出ないし、ゲームの動きも変えない
   if (typeof window !== 'undefined') {
-    try { window.__mhAudioDiagnose = () => diagnose(); window.__mhAudioTestTone = () => playTestTone(); } catch (e) {}
+    // __mhAudioMainCtx は検査用: 本体の音の出口(タップ音の出口など、ほかの出口と取り違えないため・audio-return-heal-check)。ここにブロックのコメントを書かない(audio-route-check がコメントを外して読むので、上の説明の字と組になって本文が消える)
+    try { window.__mhAudioDiagnose = () => diagnose(); window.__mhAudioTestTone = () => playTestTone(); window.__mhAudioMainCtx = () => audioCtx; } catch (e) {}
   }
   // 設定画面の「音を鳴らし直す」。出口を作り直して、テスト音まで鳴らす
   const repair = async () => {

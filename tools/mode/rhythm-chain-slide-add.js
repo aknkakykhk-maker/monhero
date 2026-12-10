@@ -3,6 +3,7 @@
 //
 //   node tools/mode/rhythm-chain-slide-add.js --song datte_sukidamon --diffs expert,master,hell            置き換えの案を出すだけ
 //   node tools/mode/rhythm-chain-slide-add.js --song datte_sukidamon --diffs expert,master,hell --write    rhythm-mode.js の譜面の塊へ書く
+//   … --skip 14.54,25.97   始まりがその秒の帯は置き換えない(押せない所ができる帯を外す)
 //
 // 社長の決めごと(台帳 2026-12-10 r1210-006 とその追記):
 //   ・入れ方は今ある短いなぞる帯の置き換え。EXPERT 以上と HELL。ノーツの数・満点・始まりの時刻は変えない
@@ -31,6 +32,8 @@ const rt0 = require('./rhythm-runtime-notes.js');
 const args = process.argv.slice(2), argOf = k => { const i = args.indexOf(k); return i >= 0 ? args[i + 1] : undefined; };
 const SONG = argOf('--song'), DIFFS = String(argOf('--diffs') || 'expert,master').split(',').map(s => s.trim().toLowerCase()).filter(Boolean);
 const WRITE = args.includes('--write');
+// --skip 14.54,25.97 … 始まりがその秒(±0.05秒)の帯は置き換えない(置き換えると親指2本で押せない所ができる帯を外す・2026-12-10 MAKE ROOM の HELL)
+const SKIP = String(argOf('--skip') || '').split(',').map(Number).filter(Number.isFinite);
 if (!SONG) { console.error('--song <曲id> が要る'); process.exit(2); }
 const MARKER = rt0.RELEASED_MARKERS[SONG];
 if (!MARKER) { console.error(`曲の目印が見つからない: ${SONG}`); process.exit(2); }
@@ -122,7 +125,8 @@ for (const diff of DIFFS) {
   const chart = D === 'HELL' ? (rt.RHYTHM_HELL_CHARTS || {})[SONG] : song.difficulties[D];
   if (!chart || !chart.notes || !chart.notes.length) { console.log(`${SONG} ${D}: 譜面が無い`); continue; }
   const notes = chart.notes;
-  const cands = notes.filter(n => n.type === 'SLIDE' && !rt.rhythmSlideHasSky(n) && !Array.isArray(n.nodeMs) && n.endTimeMs - n.timeMs >= 250 && n.endTimeMs - n.timeMs <= 1000);
+  const cands = notes.filter(n => n.type === 'SLIDE' && !rt.rhythmSlideHasSky(n) && !Array.isArray(n.nodeMs) && n.endTimeMs - n.timeMs >= 250 && n.endTimeMs - n.timeMs <= 1000
+    && !SKIP.some(sec => Math.abs(n.timeMs / 1000 - sec) <= 0.05));
   const rows = [], seen = new Set();
   for (const n of cands) {
     if (seen.has(n)) continue;

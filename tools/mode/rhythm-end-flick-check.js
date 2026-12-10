@@ -20,7 +20,7 @@ const context={console,performance:{now:()=>now},requestAnimationFrame:cb=>{rafC
 vm.createContext(context);
 // デバッグ譜面の定義まで読み込む(曲テーブルはdocument前提の処理を含むため手前で切る)。
 const prefix=source.split('const RHYTHM_SONGS',1)[0];
-vm.runInContext(prefix+'\nthis.out={RHYTHM_GESTURE_RUNTIME,rhythmJudgeRelease,rhythmNoteWantsEndFlick,RHYTHM_END_FLICK_ARM_MS,RHYTHM_FLICK_DISTANCE_PX,RHYTHM_RELEASE_MAX_MS,endFlickHoldTestNotes,endFlickSlideTestNotes,endFlickMixTestNotes,monsterHeroEasyNotes,monsterHeroNormalNotes,monsterHeroHardNotes,atsuCupGestureTestNotes,atsuCupHoldTestNotes};',context);
+vm.runInContext(prefix+'\nthis.out={mhLazyNotesList,RHYTHM_GESTURE_RUNTIME,rhythmJudgeRelease,rhythmNoteWantsEndFlick,RHYTHM_END_FLICK_ARM_MS,RHYTHM_FLICK_DISTANCE_PX,RHYTHM_RELEASE_MAX_MS,endFlickHoldTestNotes,endFlickSlideTestNotes,endFlickMixTestNotes,monsterHeroEasyNotes,monsterHeroNormalNotes,monsterHeroHardNotes,atsuCupGestureTestNotes,atsuCupHoldTestNotes};',context);
 const {RHYTHM_GESTURE_RUNTIME:runtime,rhythmJudgeRelease,rhythmNoteWantsEndFlick,
   RHYTHM_END_FLICK_ARM_MS,RHYTHM_FLICK_DISTANCE_PX,RHYTHM_RELEASE_MAX_MS,
   endFlickHoldTestNotes,endFlickSlideTestNotes,endFlickMixTestNotes,
@@ -294,7 +294,9 @@ check('終点フリックの終端はすべて始点より後ろ',
 
 // --- 10. 既存譜面を1ノーツも書き換えていない ---
 check('既存の正式候補v1・既存テスト譜面へ終点フリックを混ぜていない',
+  // 譜面は使うときに組み立てる形(mhLazyNotes・#9487)のことがあるので、組み立ててから見る
   [monsterHeroEasyNotes,monsterHeroNormalNotes,monsterHeroHardNotes,atsuCupGestureTestNotes,atsuCupHoldTestNotes]
+    .map(notes=>notes&&notes.__mhLazyNotes?context.out.mhLazyNotesList(notes):notes)
     .every(notes=>!notes.some(n=>n.endFlick!==undefined)));
 
 // --- 11. 実ブラウザで、本当に矢印が出るか ---

@@ -42,7 +42,7 @@ check('リザルトは再計算せず固定スコアを使う',resultScore===atD
 check('スコアランクは固定スコア基準',rhythmRankForScore(resultScore)===rhythmRankForScore(atDown)&&game.includes('rank=rhythmRankForScore(view.score)'));
 const previousBest=atDown+1,isNewRecord=resultScore>previousBest;
 // アシストモード(2026-09-2x)では新記録にしない条件が前に付いた(!assistOn&&)。どちらの形でも、比べるのは固定スコアと開始時のBEST
-check('DOWN後の判定ではBESTを更新できない',!isNewRecord&&/const isNewRecord=(?:!assistOn&&)?score>run\.startBestScore;/.test(game));
+check('DOWN後の判定ではBESTを更新できない',!isNewRecord&&/const isNewRecord=(?:!assistOn&&|!noBest&&)?score>run\.startBestScore;/.test(game));
 check('ライフ0でもfinishせず曲・判定処理を継続',!game.includes('if(run.life===0)finish')&&!game.includes('if(run.life<=0)finish')&&game.includes('run.lifeDepleted=true;run.lockedScore=run.score;'));
 // モンスターノーツの蘇生でスコア加算を再開できるよう、差し引く量(scoreOffset)も0から始める
 check('run開始時にDOWNと固定スコアを初期化',game.includes('lifeDepleted:false,score:0,lockedScore:0,scoreOffset:0,'));
