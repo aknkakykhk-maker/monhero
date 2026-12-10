@@ -9,6 +9,7 @@
 //             自分の結果 → みんなの結果 → 次へ、を n 曲続ける。曲ごとに部屋の持ち物(参加者・知らせ・結果)の大きさも出す
 //     nav  … HOME ⇄ マーケット・モンヒロバトル・モンヒロビート・設定・カード・ライフ・神殿 を n 周
 //     --retainers <印> … はがれた部品にこの印が出たら、それを根もとから握っている鎖を1回だけ出す(ヒープの写しを取るので重い)
+//     ★部品を待つときは page.waitForSelector を使わない(返る取っ手が部品を握り続け、はがれた部品が曲ごとに増えて見える)。locator().waitFor で待つ
 //     --keep-console … 測る前に開発ツールの console の控えを捨てない(控えが部品を握るので、はがれた部品が実機より多く見える)
 //     --detached … 回ごとに、はがれた部品(画面から外れたのに握られている部品)を根もとの印ごとに数える
 //     --boot … 起動画面の部品と絵が残っているかを回ごとに出す
@@ -426,7 +427,7 @@ const infra = async (browser) => {
     await goHome(); await enterRhythm(page); await enterRhythm(pageB);
     await page.locator('[data-rhythm-mode-private-open]').click();
     await page.locator('[data-rhythm-multi-create]').click();
-    await page.waitForSelector('[data-rhythm-multi-room-code]', { timeout: 15000 });
+    await page.locator('[data-rhythm-multi-room-code]').first().waitFor({ timeout: 15000 });
     const code = (await page.locator('[data-rhythm-multi-room-code]').innerText()).trim();
     await pageB.locator('[data-rhythm-mode-private-open]').click();
     await pageB.locator('[data-rhythm-multi-code-input]').fill(code);
@@ -442,9 +443,9 @@ const infra = async (browser) => {
     const song = await page.evaluate((k) => { const rows = [...document.querySelectorAll('[data-rhythm-song-row]')].filter((b) => !b.querySelector('[data-rhythm-song-row-corner-marks]')); const b = rows[(k * 3) % Math.max(1, rows.length)]; if (!b) return null; b.scrollIntoView({ block: 'center' }); b.click(); return b.getAttribute('data-rhythm-song-row'); }, i);
     await page.waitForTimeout(2500);
     await page.evaluate(() => document.querySelector('[data-rhythm-demo-start]')?.click());
-    await pageB.waitForSelector('[data-rhythm-multi-omakase]', { timeout: 30000 }).then(() => pageB.locator('[data-rhythm-multi-omakase]').click()).catch(() => {});
-    for (const pg of [page, pageB]) { await pg.waitForSelector('[data-rhythm-multi-ready]', { timeout: 40000 }); await pg.locator('[data-rhythm-multi-ready]').click(); }
-    await page.waitForSelector('[data-rhythm-play-area]', { timeout: 40000 });
+    await pageB.locator('[data-rhythm-multi-omakase]').first().waitFor({ timeout: 30000 }).then(() => pageB.locator('[data-rhythm-multi-omakase]').click()).catch(() => {});
+    for (const pg of [page, pageB]) { await pg.locator('[data-rhythm-multi-ready]').first().waitFor({ timeout: 40000 }); await pg.locator('[data-rhythm-multi-ready]').click(); }
+    await page.locator('[data-rhythm-play-area]').first().waitFor({ timeout: 40000 });
     const s0 = Date.now(); let st = 'play';
     while ((Date.now() - s0) / 1000 < SECS && !crashed) { await page.waitForTimeout(2000); st = await stepOf(page); if (st !== 'play') break; }
     const secs = Math.round((Date.now() - s0) / 1000);
