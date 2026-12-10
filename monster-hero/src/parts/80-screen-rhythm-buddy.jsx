@@ -164,7 +164,7 @@ const rhythmBuddyMakeBrain = (songs) => ({
     return rhythmBuddyPlay({
       mon, songId, diffId, totalNotes, maxScore: diffDef ? diffDef.maxScore : 1000000,
       durationMs: (chart && Number(chart.durationMs)) || (song ? Number(song.playDurationMs) || 0 : 0), mood, rand: Math.random,
-      chartLevel: chart ? Number(chart.level) || 0 : 0, humans, nowMs: Date.now(),
+      chartLevel: chart ? (typeof rhythmChartJudgeLevel === 'function' ? rhythmChartJudgeLevel(songId, diffId, chart) : Number(chart.level) || 0) : 0, humans, nowMs: Date.now(), // 相棒の上手さは付け直す前の Lv. の控え(2026-12-10 r1210-090)
     });
   },
   // 部屋のチャットで話す一言(2026-10-07)。性格・その日の調子で変わる。kind='result' のときは、MVP・出来で場面を決める。

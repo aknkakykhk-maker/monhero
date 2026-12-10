@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: c277dc38e5bc9d09
+// source-sha256: 328ed340bb2ff5cb
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -9107,7 +9107,7 @@ const Audio_ = (() => {
     "audio/bgm-monsuc-training.mp3": "9bfeb31fb38a",
     "audio/bgm-monsuc-win.mp3": "b708c1a263da",
     "audio/bgm-mou-hitotsu-no-sekai-e.mp3": "633ed0ee2501",
-    "audio/bgm-mu-itsuwari-no-gaika.mp3": "ece0dcb257ff",
+    "audio/bgm-mu-itsuwari-no-gaika.mp3": "c7e44174c8d4",
     "audio/bgm-neji-wa-ippon.mp3": "d790eb0f03d7",
     "audio/bgm-nnrt.mp3": "994de1aad060",
     "audio/bgm-nothing-without-you.mp3": "4cb261cf1cd9",
@@ -50978,7 +50978,7 @@ const RhythmTapTest = ({
   const emptyCounts = () => Object.fromEntries(RHYTHM_JUDGMENT_IDS.map(id => [id, 0]));
   const makeRuntimeNotes = (tickRules = false) => {
     const tracking = rhythmSlideTrackingFor(difficulty.id);
-    const checkpointIntervalMs = rhythmSlideCheckpointIntervalMs(difficulty.id, chart?.level);
+    const checkpointIntervalMs = rhythmSlideCheckpointIntervalMs(difficulty.id, typeof rhythmChartJudgeLevel === 'function' ? rhythmChartJudgeLevel(song && song.songId, difficulty.id, chart) : chart?.level);
     const tickGrid = tickRules ? rhythmSongBeatGrid(song.songId) : null;
     const protoOn = RHYTHM_NODE_BAND_PROTO.on(),
       protoChain = note => protoOn && RHYTHM_NODE_BAND_PROTO.wants(note);
@@ -71837,6 +71837,8 @@ const rhythmDungeonFloorDepth = (courseId, floor) => {
   const f = Math.max(1, Math.floor(Number(floor) || 1));
   return Math.min(1, (f - 1) / Math.max(1, c.floors - 1));
 };
+const RHYTHM_DUNGEON_NEW_LEVEL_AT = Date.parse('2026-12-13T19:00:00Z');
+const rhythmDungeonOrderLevel = (songId, diffId, chart, nowMs = Date.now()) => Number(nowMs) < RHYTHM_DUNGEON_NEW_LEVEL_AT && typeof rhythmChartJudgeLevel === 'function' ? rhythmChartJudgeLevel(songId, diffId, chart) : Number(chart && chart.level);
 const rhythmDungeonPool = (songs, pickableIds, diffIds, unlocked = null) => {
   const allow = new Set(Array.isArray(pickableIds) ? pickableIds : []);
   const out = [];
@@ -71844,8 +71846,9 @@ const rhythmDungeonPool = (songs, pickableIds, diffIds, unlocked = null) => {
     if (!song || !allow.has(song.songId)) continue;
     for (const diffId of diffIds) {
       const d = song.difficulties && song.difficulties[diffId];
-      const level = Number(d && d.level);
-      if (!d || !Number.isFinite(level) || level <= 0) continue;
+      const level = Number(d && d.level),
+        order = d ? rhythmDungeonOrderLevel(song.songId, diffId, d) : NaN;
+      if (!d || !Number.isFinite(level) || level <= 0 || !Number.isFinite(order) || order <= 0) continue;
       if (Array.isArray(d.notes) && d.notes.length === 0) continue;
       if (typeof unlocked === 'function' && !unlocked(song.songId, diffId)) continue;
       const owner = typeof rhythmSongOwnerId === 'function' ? rhythmSongOwnerId(song.songId) : song.songId;
@@ -71854,11 +71857,12 @@ const rhythmDungeonPool = (songs, pickableIds, diffIds, unlocked = null) => {
         owner,
         diffId,
         level,
+        order,
         durationMs: Number(d.durationMs) || 0
       });
     }
   }
-  return out.sort((a, b) => a.level - b.level || a.songId.localeCompare(b.songId) || a.diffId.localeCompare(b.diffId));
+  return out.sort((a, b) => a.order - b.order || a.songId.localeCompare(b.songId) || a.diffId.localeCompare(b.diffId));
 };
 const rhythmDungeonPickSong = ({
   songs,
@@ -71872,7 +71876,7 @@ const rhythmDungeonPickSong = ({
   let pool = rhythmDungeonPool(songs, pickableIds, rhythmDungeonFloorDiffs(courseId, floor), unlocked);
   if (new Set(pool.map(p => p.owner)).size < RHYTHM_DUNGEON_MIN_SONGS) {
     const low = rhythmDungeonCourse(rhythmDungeonIsEndless(courseId) ? rhythmDungeonEndlessAs(floor).courseId : courseId).low;
-    if (!rhythmDungeonFloorDiffs(courseId, floor).includes(low)) pool = [...pool, ...rhythmDungeonPool(songs, pickableIds, [low], unlocked)].sort((a, b) => a.level - b.level || a.songId.localeCompare(b.songId) || a.diffId.localeCompare(b.diffId));
+    if (!rhythmDungeonFloorDiffs(courseId, floor).includes(low)) pool = [...pool, ...rhythmDungeonPool(songs, pickableIds, [low], unlocked)].sort((a, b) => a.order - b.order || a.songId.localeCompare(b.songId) || a.diffId.localeCompare(b.diffId));
   }
   if (!pool.length) return null;
   const used = new Set(usedOwners);
@@ -117343,7 +117347,7 @@ function RhythmMultiScreenBody({
         diffId: cpuRow.res.diffId,
         durationMs: song ? Number(song.playDurationMs) || 0 : 0,
         teamRank: team.rank,
-        chartLevel: song && song.difficulties && song.difficulties[cpuRow.res.diffId] ? Number(song.difficulties[cpuRow.res.diffId].level) || 0 : 0,
+        chartLevel: song && song.difficulties && song.difficulties[cpuRow.res.diffId] ? typeof rhythmChartJudgeLevel === 'function' ? rhythmChartJudgeLevel(song.songId, cpuRow.res.diffId, song.difficulties[cpuRow.res.diffId]) : Number(song.difficulties[cpuRow.res.diffId].level) || 0 : 0,
         humans: team.rows.filter(row => !row.m.cpu).length,
         score: cpuRow.res.score,
         maxScore: ((typeof RHYTHM_PLAY_DIFFICULTIES !== 'undefined' ? RHYTHM_PLAY_DIFFICULTIES : []).find(d => d.id === cpuRow.res.diffId) || {}).maxScore || 0
@@ -117361,7 +117365,7 @@ function RhythmMultiScreenBody({
         diffId: cpuRow.res.diffId,
         durationMs: song ? Number(song.playDurationMs) || 0 : 0,
         teamRank: team.rank,
-        chartLevel: song && song.difficulties && song.difficulties[cpuRow.res.diffId] ? Number(song.difficulties[cpuRow.res.diffId].level) || 0 : 0,
+        chartLevel: song && song.difficulties && song.difficulties[cpuRow.res.diffId] ? typeof rhythmChartJudgeLevel === 'function' ? rhythmChartJudgeLevel(song.songId, cpuRow.res.diffId, song.difficulties[cpuRow.res.diffId]) : Number(song.difficulties[cpuRow.res.diffId].level) || 0 : 0,
         humans: team.rows.filter(row => !row.m.cpu).length,
         score: cpuRow.res.score,
         maxScore: ((typeof RHYTHM_PLAY_DIFFICULTIES !== 'undefined' ? RHYTHM_PLAY_DIFFICULTIES : []).find(d => d.id === cpuRow.res.diffId) || {}).maxScore || 0
@@ -118010,7 +118014,7 @@ const rhythmBuddyMakeBrain = songs => ({
       durationMs: chart && Number(chart.durationMs) || (song ? Number(song.playDurationMs) || 0 : 0),
       mood,
       rand: Math.random,
-      chartLevel: chart ? Number(chart.level) || 0 : 0,
+      chartLevel: chart ? typeof rhythmChartJudgeLevel === 'function' ? rhythmChartJudgeLevel(songId, diffId, chart) : Number(chart.level) || 0 : 0,
       humans,
       nowMs: Date.now()
     });
@@ -121049,7 +121053,7 @@ const rhythmAssistSessionWrapBrain = (brain, songs) => ({
       maxScore: diffDef ? diffDef.maxScore : 1000000,
       durationMs: chart && Number(chart.durationMs) || (song ? Number(song.playDurationMs) || 0 : 0),
       rand: Math.random,
-      chartLevel: chart ? Number(chart.level) || 0 : 0,
+      chartLevel: chart ? typeof rhythmChartJudgeLevel === 'function' ? rhythmChartJudgeLevel(songId, diffId, chart) : Number(chart.level) || 0 : 0,
       humans,
       nowMs: Date.now()
     });

@@ -168,7 +168,7 @@ const rhythmAssistSessionWrapBrain = (brain, songs) => ({
     return rhythmAssistSessionPlay({
       state: RHYTHM_ASSIST_SESSION_STORE.get(), assistantId: aid, songId, diffId, totalNotes, maxScore: diffDef ? diffDef.maxScore : 1000000,
       durationMs: (chart && Number(chart.durationMs)) || (song ? Number(song.playDurationMs) || 0 : 0), rand: Math.random,
-      chartLevel: chart ? Number(chart.level) || 0 : 0, humans, nowMs: Date.now(),
+      chartLevel: chart ? (typeof rhythmChartJudgeLevel === 'function' ? rhythmChartJudgeLevel(songId, diffId, chart) : Number(chart.level) || 0) : 0, humans, nowMs: Date.now(), // 相棒の上手さは付け直す前の Lv. の控え(2026-12-10 r1210-090)
     });
   },
   talk(args) {
