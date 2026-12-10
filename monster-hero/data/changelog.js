@@ -75,13 +75,15 @@ const CHANGELOG = [
     assistantNotice:{ id:'update_notice_make_room_v1', type:'content' },
   },
   {
-    date: "2026-12-10 18:15", seenAliases:['fix-1rh289w'], type:'fix', group:'rhythm', title:'モンヒロビートが落ちにくくなり、結果の案内なども直しました', status:'new',
+    date: "2026-12-10 18:35", seenAliases:['fix-1rh289w','fix-1b3ofoq','fix-nmarmu'], type:'fix', group:'rhythm', title:'モンヒロビートが落ちにくくなり、結果の案内なども直しました', status:'new',
     items:[
       '■演奏中の印と結果の案内',
       '演奏中に出る「FULL COMBO」「ALL MARVELOUS」の印が、結果の称号と同じ決め方になりました。ホールド・スライドの刻みを落とすと消え、CHAIN SLIDE の節が MARVELOUS より下だと「FULL COMBO」になります。',
       'FAST・SLOW のくせのひとことは、EXCELLENT 以下のずれだけで決めるようになりました。ほとんど MARVELOUS で取れているのに「遅れるくせ」と出ることがなくなります。',
       'アシストモードの結果では、自己ベストとの差と棒を出さないようにしました（アシストの点は自己ベストに入りません）。',
       'あそびかた練習の CHAIN SLIDE の説明が、今の色（群青）になりました。幅の狭い画面で、刻みの「(MISS 3)」や曲の鑑賞の「NORMAL」が切れたり折れたりしないようにしました。',
+      '曲選びで、未クリアの記録の「MAX COMBO」が切れて数字が見えなかったのを直しました。ノーツ図鑑の「流して試す」では、説明を最初の1文だけにして、流れてくるノーツに重ならないようにしました。',
+      'ヘルプ・ノーツ図鑑・あそびかた練習の CHAIN SLIDE の説明を、分かりやすい言い方に直しました。',
       '■ライブログの「1番崩れた区間」',
       'ライフが0になって（DOWN）そのまま曲を終えたとき、DOWNのあとに流れたノーツまで数えて「1番崩れた区間」を選んでいたのを直しました。',
       'DOWNしたまま終えたときは「0:52 でDOWN。DOWNまでで1番崩れたのは…」のように、DOWNまでの中から選びます。棒は曲の最後まで並び、DOWNより後は薄く出ます。',
