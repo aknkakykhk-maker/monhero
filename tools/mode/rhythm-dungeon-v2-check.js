@@ -246,5 +246,6 @@ ok('SQL: 素潜りの表の件数が変わったら止める・鍵は両方の�
 ok('SQL: key_hash は読ませない・表へ直接書かせない', /grant select \(breeder_id, week, user_name, icon, profile_frame, depth, score, updated_at\) on public\.rhythm_dungeon_weekly_gear/.test(sql) && /revoke all on public\.rhythm_dungeon_weekly_gear from anon, authenticated/.test(sql) && !/grant (insert|update|delete)/i.test(sql));
 const app = read('monster-hero/src/parts/60-app.jsx');
 ok('本体: 装備ありの回は endlessGear を装備ありの表へ送る', /const geared = !!\(st && st\.last && st\.last\.geared\);/.test(app) && /score: row\.weekScore, geared \}\)/.test(app));
+ok('保存: 扉が4つ(緑の影のかけら)でも読み直して4つ(ミハリの指摘)', D.rhythmDungeonNormalizeRun({ ...D.rhythmDungeonNewRun('middle', 0, 'd', true), day: 'd', doors: [{ kind: 'normal' }, { kind: 'rest' }, { kind: 'curse', curses: ['mirror'] }, { kind: 'treasure' }] }, 'd').doors.length === 4);
 console.log(ng ? `NG ${ng} 件` : '全部 OK');
 process.exit(ng ? 1 : 0);

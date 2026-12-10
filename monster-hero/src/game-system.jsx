@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: 321ff07c0bb47e64
+// generated-sha256: 28484d422bea1636
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -43971,7 +43971,7 @@ const rhythmDungeonNormalizeRun = (raw, dayKey = '') => {
 // 違う遊びの項目(扉・いまの部屋・前室)。形が違う物は捨てる
 const rhythmDungeonNormalizeCurses = (list) => (Array.isArray(list) ? list.filter((c) => RHYTHM_DUNGEON_CURSE_BY_ID[c]).slice(0, 2) : []);
 const rhythmDungeonNormalizeV2 = (raw) => {
-  const doors = (Array.isArray(raw.doors) ? raw.doors : []).filter((d) => d && typeof d === 'object' && RHYTHM_DUNGEON_ROOMS[d.kind]).slice(0, 3).map((d) => ({
+  const doors = (Array.isArray(raw.doors) ? raw.doors : []).filter((d) => d && typeof d === 'object' && RHYTHM_DUNGEON_ROOMS[d.kind]).slice(0, 4).map((d) => ({
     kind: d.kind,
     ...(d.kind === 'curse' || d.inner === 'curse' ? { curses: rhythmDungeonNormalizeCurses(d.curses) } : {}),
     ...(d.kind === 'mystery' ? { inner: ['normal', 'curse', 'rest', 'treasure'].includes(d.inner) ? d.inner : 'normal' } : {}),

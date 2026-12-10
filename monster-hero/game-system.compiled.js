@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 72fa058077f93e29
+// source-sha256: dfb39aff95d852b0
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -73228,7 +73228,7 @@ const rhythmDungeonNormalizeRun = (raw, dayKey = '') => {
 };
 const rhythmDungeonNormalizeCurses = list => Array.isArray(list) ? list.filter(c => RHYTHM_DUNGEON_CURSE_BY_ID[c]).slice(0, 2) : [];
 const rhythmDungeonNormalizeV2 = raw => {
-  const doors = (Array.isArray(raw.doors) ? raw.doors : []).filter(d => d && typeof d === 'object' && RHYTHM_DUNGEON_ROOMS[d.kind]).slice(0, 3).map(d => ({
+  const doors = (Array.isArray(raw.doors) ? raw.doors : []).filter(d => d && typeof d === 'object' && RHYTHM_DUNGEON_ROOMS[d.kind]).slice(0, 4).map(d => ({
     kind: d.kind,
     ...(d.kind === 'curse' || d.inner === 'curse' ? {
       curses: rhythmDungeonNormalizeCurses(d.curses)
