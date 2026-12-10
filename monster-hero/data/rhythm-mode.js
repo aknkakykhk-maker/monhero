@@ -91476,8 +91476,10 @@ const rhythmNoteDexSong=(id,text='')=>{
   const chart=mhChart(1,notes,endMs,6);  // 6レーン(HELL と同じ道。空のノーツも同じ並びで流れる)
   return Object.freeze({songId:`rhythm_note_dex_${entry.id}`,displayName:'ノーツ図鑑',bgmTrackId:RHYTHM_TUTORIAL_TRACK_ID,playDurationMs:endMs,
     difficulties:Object.freeze({TUTORIAL:rhythmChartOnRoad(chart)}),
-    tutorialSteps:Object.freeze([Object.freeze({fromMs:0,title:entry.name,text:String(text||'')})])});
+    // 試しているあいだの帯は、説明の最初の1文だけにする(長いと流れてくるノーツに重なった。全文は図鑑の一覧にある・2026-12-10 点検 #9・社長が案を選んだ)
+    tutorialSteps:Object.freeze([Object.freeze({fromMs:0,title:entry.name,text:rhythmNoteDexFirstSentence(text)})])});
 };
+const rhythmNoteDexFirstSentence=text=>{const all=String(text||'');const end=all.indexOf('。');return end>0?all.slice(0,end+1):all;};
 // ===== オプションの「▶ 見てみる」の見本(2026-11-11 社長「モンビーのオプションで、現在の設定での画面が分からないから見れるようにしたい」) =====
 // 本物の演奏画面で、保存前の設定のまま流す短い見本。ノーツの種類がひととおり見えるよう、練習と同じ曲・同じ拍で並べる。
 // 自動で叩く(30-rhythm-preview-hands.jsx)。記録・ランキング・ライフには何も残さない(60-app.jsx の from:'preview')。曲の終わりで最初から流し直す
