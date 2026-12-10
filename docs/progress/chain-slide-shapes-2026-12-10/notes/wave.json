@@ -1,0 +1,72 @@
+{
+ "shape": "wave",
+ "name": "S字(なめらかに右へ・左へ)",
+ "difficulty": "MASTER",
+ "notes": [
+  {
+   "type": "SLIDE",
+   "timeMs": 88582,
+   "lane": 2.5,
+   "subLane": 5,
+   "subLaneWidth": 3,
+   "endTimeMs": 89158,
+   "endLane": 2.5,
+   "slidePoints": [
+    {
+     "timeMs": 88582,
+     "lane": 2.5,
+     "subLaneWidth": 3
+    },
+    {
+     "timeMs": 88654,
+     "lane": 3.5,
+     "subLaneWidth": 3
+    },
+    {
+     "timeMs": 88726,
+     "lane": 4,
+     "subLaneWidth": 3
+    },
+    {
+     "timeMs": 88798,
+     "lane": 3.5,
+     "subLaneWidth": 3
+    },
+    {
+     "timeMs": 88870,
+     "lane": 2.5,
+     "subLaneWidth": 3
+    },
+    {
+     "timeMs": 88942,
+     "lane": 1.5,
+     "subLaneWidth": 3
+    },
+    {
+     "timeMs": 89014,
+     "lane": 1,
+     "subLaneWidth": 3
+    },
+    {
+     "timeMs": 89086,
+     "lane": 1.5,
+     "subLaneWidth": 3
+    },
+    {
+     "timeMs": 89158,
+     "lane": 2.5,
+     "subLaneWidth": 3
+    }
+   ],
+   "nodeMs": [
+    88654,
+    88726,
+    88798,
+    88870,
+    88942,
+    89014,
+    89086
+   ]
+  }
+ ]
+}
