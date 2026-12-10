@@ -3541,6 +3541,9 @@ const createAnimationStyle = () => {
        枠は画面の幅に収める。通常絵は枠の半分の大きさで描く(JACK_NORMAL_BATTLE_STYLE)。
        大きさの指定はJSXの style に書いてあり、検査(moo-notice-visibility-check)がそれを読むので、ここで上書きする */
     [data-moo-stage="true"][data-enemy-motion="jack"], [data-moo-stage="true"][data-enemy-motion="pumpkin"], [data-moo-stage="true"][data-enemy-motion="santa"] { width: min(100vw, 400px) !important; height: min(100vw, 400px) !important; }
+    /* 横向きの背の低い画面では、画面が置き場に合わせて測った大きさ(--moo-land-size)を使う(上の帯に隠れていた・2026-12-10) */
+    [data-moo-land="true"] { left: var(--moo-land-x) !important; top: var(--moo-land-y) !important; width: var(--moo-land-size) !important; height: var(--moo-land-size) !important; }
+    [data-moo-land="true"][data-moo-stage="true"][data-enemy-motion] { width: var(--moo-land-size) !important; height: var(--moo-land-size) !important; }
     [data-tactics-look] [data-enemy-skill] { --em-dur: 450ms; }
     [data-tactics-look] [data-enemy-skill="rush"] { --em-dur: 750ms; }
     [data-tactics-look] [data-enemy-skill="pierce"] { --em-dur: 900ms; }
