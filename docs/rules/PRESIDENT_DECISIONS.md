@@ -2954,3 +2954,4 @@
 - 2026-12-11 r1211-001 ビート(MŪ B案・社長 0:05): 「48~51秒ぐらいも低音の止めても良さそうなとこある？」→ 0:48〜0:51 の低音が抜ける所も、音とともに止まって動く演出にする(今の 0:50.7 の2回との合わせ方は音を見て決める)
 - 2026-12-11 r1211-002 ビート(ダンジョンの違う遊び・社長 0:15): 無限回廊のランキングと記録の深さは「演奏した階だけ数える」(休憩所・前室などの歌わない部屋は数えない・地図の階の番号はそのまま)。デバッグの見る印で潜った回は本番の記録と週間ランキングに入れない
 - 2026-12-11 r1211-003 窓口(SQL・0:35): 無限回廊の週間ランキングを装備あり/素潜りに分けるため、rhythm_dungeon_weekly_gear と関数 _gear_put・_gear_place を足した(既存の表は件数確認つきで不変・素潜りは今の rhythm_dungeon_weekly のまま)
+- 2026-12-11 r1211-004 窓口(見回り・1:45): 見回り係22の会話が長くなったので見回り係23(session_0113GBaDLNgTRbdW7hZTZ3xJ)へ作り直し。新しい6本 trig_01Y4M8YFAaPr1vcHYmAwa8YN・trig_0171GccJucCytZHBWwuSm9tV・trig_01AseHnfwmuGvqwd6JrM7TEs・trig_011VL2S3imp4uk3DSZg6HRJp・trig_01SsoaaiqFvNXWeobK4AH5q5・trig_01MAtkZtvrDZDTSciWxVtpZJ。見回り係22の6本は止め、会話はしまった

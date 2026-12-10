@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: f1377b4cfcacb513
+// generated-sha256: 02b017946e46d482
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -43209,7 +43209,7 @@ const RHYTHM_DUNGEON_WEEKLY_SELECT = 'breeder_id,week,user_name,icon,profile_fra
 const RHYTHM_DUNGEON_WEEKLY_SHOW_LIMIT = 100;
 let _rhythmDungeonWeeklyUnavailable = false;
 const rhythmDungeonWeeklyUnavailable = () => _rhythmDungeonWeeklyUnavailable;
-// 装備あり(違う遊び・r1210-104): 表 rhythm_dungeon_weekly_gear と関数 *_gear_put・*_gear_place。素潜りは今の表のまま。
+// 装備あり(違う遊び・r1210-102): 表 rhythm_dungeon_weekly_gear と関数 *_gear_put・*_gear_place。素潜りは今の表のまま。
 // 無い環境(SQL を流す前)では以後アクセスしない(素潜りとは別の印)。SQL: docs/sql/rhythm-dungeon/RHYTHM_DUNGEON_WEEKLY_GEAR_APPLY.sql
 const RHYTHM_DUNGEON_WEEKLY_GEAR_TABLE = 'rhythm_dungeon_weekly_gear';
 let _rhythmDungeonWeeklyGearUnavailable = false;
@@ -43640,7 +43640,7 @@ const rhythmDungeonTransformChart = (chart, curses) => {
   }
   return { ...chart, notes, totalNotes: notes.length };
 };
-// ===== 落とし物(違う遊び 段2・r1210-104)。社長の方向: すべて持ち越し(保存は段3で mh_rhythm_dungeon_gear_v1 に足す) =====
+// ===== 落とし物(違う遊び 段2・r1210-102)。社長の方向: すべて持ち越し(保存は段3で mh_rhythm_dungeon_gear_v1 に足す) =====
 // 1つの形: { uid, base, rarity:'N'|'U'|'R'|'L', affixes:[{k,v}], plus, floor, isNew }。決まった効果は base、刻印は affixes(ふつう0・めずらしい1・レア2・伝説2)
 const RHYTHM_DUNGEON_RARITIES = Object.freeze([
   Object.freeze({ id: 'N', name: 'ふつう', affixes: 0, weight: 60 }),
@@ -158680,7 +158680,7 @@ function MonsterHeroGame() {
   useEffect(() => {
     if (typeof RHYTHM_DUNGEON_STORE === 'undefined' || typeof sbPutRhythmDungeonWeekly !== 'function') return;
     RHYTHM_DUNGEON_STORE.setSubmitter(async (st) => {
-      // 違う遊び(r1210-104): 装備を持ち込んだ回は「装備あり」の表へ(素潜りは今の表)
+      // 違う遊び(r1210-102): 装備を持ち込んだ回は「装備あり」の表へ(素潜りは今の表)
       const geared = !!(st && st.last && st.last.geared);
       const row = st && st.best && (geared ? st.best.endlessGear : st.best.endless);
       const week = typeof rhythmDungeonWeekKey === 'function' ? rhythmDungeonWeekKey(Date.now()) : '';

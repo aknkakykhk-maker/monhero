@@ -338,5 +338,6 @@ ok('本体: 装備ありの回は endlessGear を装備ありの表へ送る', /
   ok('段5 画面: 店はビートPを払ってから潜りを保存・保存できなければ戻す', /rhythmEventPointsQueue = pay\.catch/.test(screen) && /await addRhythmEventPoints\(price\)/.test(screen) && /data-rhythm-dungeon="shop"/.test(screen));
   ok('段5 演奏: 作り変えはダンジョンの呪いのときだけ・助手の手は決めたレーンのノーツだけ', /if\(!dungeonChartCurses\|\|typeof rhythmDungeonTransformChart!=='function'\)return base;/.test(play) && /rhythmPreviewHandsStart\(playAreaRef\.current,\{notes:dungeonBuddyNotes\}\)/.test(play) && /dungeonBuddyShare:dungeonBuddyShareRef\.current/.test(play));
 }
+ok('保存: 扉が4つ(緑の影のかけら)でも読み直して4つ(ミハリの指摘)', D.rhythmDungeonNormalizeRun({ ...D.rhythmDungeonNewRun('middle', 0, 'd', true), day: 'd', doors: [{ kind: 'normal' }, { kind: 'rest' }, { kind: 'curse', curses: ['mirror'] }, { kind: 'treasure' }] }, 'd').doors.length === 4);
 console.log(ng ? `NG ${ng} 件` : '全部 OK');
 process.exit(ng ? 1 : 0);
