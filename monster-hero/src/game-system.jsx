@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: 6d7d3c2339c0c7f8
+// generated-sha256: 9575ac3473f8450d
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -72117,6 +72117,26 @@ const RaidJackScreen = ({ ev = RAID_EVENT_JACK, ways = null, initialTier = 0, on
   const [state, setState] = useState(() => raidJackDefaultState());
   const [totals, setTotalsState] = useState(() => raidJackCachedTotals(eventId));   // undefined=読み込み中 / null=準備中 / object(前回取れた値から描き始める)
   const setTotals = (t) => { raidJackRememberTotals(eventId, t); setTotalsState((prev) => (t || prev === undefined ? t : prev)); };
+  // 開いたときは「いま」の段階を選んでおく(2026-12-10 社長「レイドの初期位置を現在のボスにして。毎回ずらすのめんどい」)。
+  //   レイドバトルは共有の合計が読めたら、まだ倒されていない最初の段階(全部倒したあとは最後)。グランドスラムは自分が開いているいちばん先の段階。
+  //   利用者が段階を選んだら、その回はそれに従う。モンヒロビートの挑戦から戻ったとき(initialTier が 1 以上)は、挑んでいた段階のまま
+  const touchedSel = React.useRef({ a: Number(initialTier) > 0, b: false });
+  const tierListRef = React.useRef(null);
+  const autoSelRef = React.useRef(false);
+  useEffect(() => {
+    if (unlimited || touchedSel.current.a || !totals) return;
+    const n = raidJackNowTierIndex(ev, totals);
+    if (n === null) return;
+    autoSelRef.current = true;
+    setSel((prev) => (prev.a === n ? prev : { ...prev, a: n }));
+  }, [totals, unlimited]);
+  useEffect(() => {
+    if (unlimited || touchedSel.current.b) return;
+    const n = Math.min(raidJackUnlockedCount('b', state.b.defeated) - 1, ev.tiers('b').length - 1);
+    if (!(n >= 0)) return;
+    autoSelRef.current = true;
+    setSel((prev) => (prev.b === n ? prev : { ...prev, b: n }));
+  }, [state.b.defeated, unlimited]);
   const [rows, setRows] = useState(undefined);           // 選択中のランキング(A=その段階の貢献 / B=累計)
   const [self, setSelf] = useState(null);
   const [myId, setMyId] = useState(null);
@@ -72194,6 +72214,15 @@ const RaidJackScreen = ({ ev = RAID_EVENT_JACK, ways = null, initialTier = 0, on
     : (i) => i < raidJackUnlockedCount('b', state.b.defeated);
   const current = Math.min(sel[tab], tiers.length - 1);
   const tier = tiers[current];
+  // 自分で選んだのでなければ、選んだ段階が一覧の外にあるとき見える所まで送る
+  React.useLayoutEffect(() => {
+    if (!autoSelRef.current || touchedSel.current[tab]) return;
+    const btn = tierListRef.current && tierListRef.current.querySelectorAll('[data-raid-jack-tier]')[current];
+    const box = btn && btn.closest('.overflow-y-auto');
+    if (!btn || !box) return;
+    const r = btn.getBoundingClientRect(), b = box.getBoundingClientRect();
+    if (r.top < b.top || r.bottom > b.bottom) box.scrollTop += (r.top - b.top) - (b.height - r.height) / 2;
+  }, [current, tab]);
   const isOpenTier = unlocked(current);
   const bossDownNow = tab === 'a' && !!totals && aDefeated(tiers.length - 1);
   const showAll = bossDownNow && aAll;
@@ -72273,7 +72302,7 @@ const RaidJackScreen = ({ ev = RAID_EVENT_JACK, ways = null, initialTier = 0, on
       {message && <div className="mb-2 shrink-0 text-center text-[11px] font-black text-amber-200" role="status">{message}</div>}
       {totals === null && <div className="mb-2 shrink-0 rounded-xl border border-amber-400/40 bg-amber-950/30 p-2 text-center text-[10px] text-amber-100">サーバーを準備中です。みんなの記録は少し待ってから見られます(戦った記録はあとで自動で送られます)</div>}
 
-      <div className={`${SCREEN_LIST_CLASS} [@media(orientation:landscape)_and_(max-height:520px)]:flex-none [@media(orientation:landscape)_and_(max-height:520px)]:overflow-visible ${compact ? 'space-y-1.5' : 'space-y-2'}`}>
+      <div ref={tierListRef} className={`${SCREEN_LIST_CLASS} [@media(orientation:landscape)_and_(max-height:520px)]:flex-none [@media(orientation:landscape)_and_(max-height:520px)]:overflow-visible ${compact ? 'space-y-1.5' : 'space-y-2'}`}>
         {/* 初めて読み込むあいだは、段階もライフも分からないので一覧を出さない(出すと男爵・満タンから本当の姿へ切り替わって見える) */}
         {tab === 'a' && totals === undefined && <div data-raid-jack-loading className="py-6 text-center text-[11px] text-slate-300">読み込み中…</div>}
         {!(tab === 'a' && totals === undefined) && tiers.map((t, i) => {
@@ -72287,7 +72316,7 @@ const RaidJackScreen = ({ ev = RAID_EVENT_JACK, ways = null, initialTier = 0, on
           const isPumpkin = tab === 'a' && i === tiers.length - 1 && done;
           const on = i === current;
           return (
-            <button type="button" key={t.id} data-raid-jack-tier={t.id} onClick={() => setSel((prev) => ({ ...prev, [tab]: i }))}
+            <button type="button" key={t.id} data-raid-jack-tier={t.id} onClick={() => { touchedSel.current[tab] = true; setSel((prev) => ({ ...prev, [tab]: i })); }}
               className={`flex w-full items-center rounded-2xl text-left active:translate-y-[1px] ${compact ? 'gap-2 px-2 py-1' : 'gap-3 p-2'} ${quiet ? 'min-h-[44px] py-0.5' : ''} ${on ? 'border-2 border-[#fde047] bg-orange-950/40' : 'border border-white/10 bg-slate-900/60'}`}>
               {/* 段階ごとに見た目が変わる(オーラの炎・絵の光の色)。未解放は黒いシルエットのまま */}
               <span data-jack-aura={ev.aura && isOpen && !isPumpkin ? i + 1 : undefined} data-raid-pumpkin={isPumpkin ? 'true' : undefined} className={`relative block shrink-0 ${on ? (compact ? 'h-14 w-16' : 'h-[72px] w-20') : quiet ? (compact ? 'h-8 w-12' : 'h-10 w-16') : compact ? 'h-11 w-12' : 'h-14 w-16'}`}>
