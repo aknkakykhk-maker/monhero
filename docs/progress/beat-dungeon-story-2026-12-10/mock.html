@@ -67,13 +67,23 @@ html,body{width:100%;height:100%;background:#0b0620;color:#f1f5f9;font-family:"H
 .land .top{right:0}
 @media (min-width:600px){.hd,.shaft{} .land .stands{right:52%}}
 </style></head><body>
+<!-- 0 HOME で第1話が始まる(題字) -->
+<section class="scr story" id="title">
+ <div class="bg" style="background-image:url(../../../monster-hero/images/story-bg/monhero_plaza.jpg);filter:brightness(.55)"></div><div class="shade"></div>
+ <div class="top"><span class="chip">HOME</span><span></span><span class="chip">SKIP</span></div>
+ <div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;z-index:3;text-align:center;padding:0 24px">
+  <div style="font-size:12px;font-weight:900;letter-spacing:.2em;color:#f0abfc">ビートダンジョン 第1話</div>
+  <div style="font-size:28px;font-weight:900;font-style:italic;background:linear-gradient(90deg,#fde68a,#f0abfc);-webkit-background-clip:text;background-clip:text;color:transparent">広場にあいた穴</div>
+  <div style="width:64px;height:3px;background:#f0abfc;border-radius:2px"></div>
+ </div>
+</section>
 <!-- 1 初めて入る(案A)。入口に重ねる -->
 <section class="scr story on" id="first">
  <div class="bg"></div><div class="shade"></div>
- <div class="top"><span class="chip">お話 1/4</span><span class="chip mu">♪ MAKE ROOM</span><span class="chip">SKIP</span></div>
+ <div class="top"><span class="chip">HOME</span><span class="chip mu">♪ MAKE ROOM</span><span class="chip">SKIP</span></div>
  <div class="shadow"></div>
  <div class="stands"><img src="../../../monster-hero/images/assistant/stand-normal/myua_surprise.webp" alt=""><img class="dim" src="../../../monster-hero/images/assistant/stand-normal/kiki_normal.webp" alt=""></div>
- <div class="box"><span class="nm">みゅあ</span><p>まぢ！？ この穴の底から、曲が聞こえるぢゃん！ だれかが、ずっと鳴らしてるみたい……</p><span class="nx">▼</span></div>
+ <div class="box"><span class="nm">みゅあ</span><p>曲ぢゃん！ しかもこれ、まぢでノれるやつ！ 穴の底で、だれかが鳴らしてるぢゃん！</p><span class="nx">▼</span></div>
 </section>
 <!-- 2 ボスの階の前(1行) -->
 <section class="scr" id="boss">
@@ -101,18 +111,8 @@ html,body{width:100%;height:100%;background:#0b0620;color:#f1f5f9;font-family:"H
  </div>
  <div class="foot"><div class="plate">B11 へ潜る ▶</div></div>
 </section>
-<!-- 4 入口(お話の読み返し) -->
-<section class="scr" id="entry">
- <div class="hd"><span class="back">← モード選びへ戻る</span></div>
- <div class="hd" style="height:44px"><h1>ダンジョン</h1><span class="read" style="margin-left:auto">お話を読む</span></div>
- <div class="top2"><div class="k">中級の最深</div><div class="v">— / 10</div><img class="f" src="../../../monster-hero/images/assistant/stand-normal/myua_excited.webp" alt=""></div>
- <div class="tier"><div>初級<small>NORMAL〜HARD</small></div><span>5階</span></div>
- <div class="tier sel"><div>中級<small>HARD〜EXPERT</small></div><span>10階</span></div>
- <div class="tier" style="opacity:.55"><div>上級<small>MASTER が開いた曲 10曲から</small></div><span>10階</span></div>
- <div class="foot"><div class="plate">中級に潜る ▶</div></div>
-</section>
 <script>
-const id=(location.hash||'#first').slice(1);document.querySelectorAll('.scr').forEach(e=>e.classList.toggle('on',e.id===id));
+const id=(location.hash||'#title').slice(1);document.querySelectorAll('.scr').forEach(e=>e.classList.toggle('on',e.id===id));
 if(innerWidth>600)document.body.classList.add('land');
 </script>
 </body></html>
