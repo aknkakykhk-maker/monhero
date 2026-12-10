@@ -35,6 +35,13 @@
 // 迷ったら「公開初日に遊ぶ人がこれを読んで意味が分かるか」で決める。
 const CHANGELOG = [
   {
+    date: "2026-12-10 15:04", type:'update', group:'ui', title:'HOMEやマーケットなどの画面を軽くしました', status:'new',
+    items:[
+      'HOMEのボスの絵や、マーケット・神殿・M/B管理の上の絵、助手ライフの部屋の窓の景色を、画面に出す大きさに合った絵で読むようにしました。',
+      'スマホのメモリに余裕ができ、落ちにくくなります。見た目はこれまでと同じです。',
+    ],
+  },
+  {
     date: "2026-12-10 14:05", type:'content', group:'rhythm', status:'new',
     title:'新曲「MAKE ROOM」を追加しました',
     image:'images/song-art/make-room.jpg?v=4c142b301095',

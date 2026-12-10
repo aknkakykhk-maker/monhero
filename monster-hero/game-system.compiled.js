@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: af034c14051f6b37
+// source-sha256: 3ae700745d0010df
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -13,6 +13,27 @@ const {
   useRef,
   useContext
 } = React;
+const MH_SMALL_ART = Object.freeze({
+  'images/enemies/santa-black.png': 'images/small-art/enemies/santa-black.png',
+  'images/enemies/santa-red.png': 'images/small-art/enemies/santa-red.png',
+  'images/story-bg/monhero_plaza.jpg': 'images/small-art/story-bg/monhero_plaza.jpg',
+  'images/story-bg/monhero_plaza_evening.jpg': 'images/small-art/story-bg/monhero_plaza_evening.jpg',
+  'images/story-bg/monhero_night.jpg': 'images/small-art/story-bg/monhero_night.jpg',
+  'images/story-bg/forest_morning.jpg': 'images/small-art/story-bg/forest_morning.jpg',
+  'images/story-bg/forest_deep.jpg': 'images/small-art/story-bg/forest_deep.jpg',
+  'images/story-bg/forest_evening.jpg': 'images/small-art/story-bg/forest_evening.jpg',
+  'images/story-bg/forest_night.jpg': 'images/small-art/story-bg/forest_night.jpg',
+  'images/home/market-scene.webp': 'images/small-art/home/market-scene.webp',
+  'images/home/temple-scene.webp': 'images/small-art/home/temple-scene.webp',
+  'images/home/management-scene.webp': 'images/small-art/home/management-scene.webp',
+  'images/home/temple-altar.webp': 'images/small-art/home/temple-altar.webp',
+  'images/small-art/': 'images/small-art/small-art/'
+});
+const mhSmallArt = src => {
+  if (typeof src !== 'string' || !src) return src;
+  const key = src.split('?')[0].replace(/^\.?\//, '');
+  return MH_SMALL_ART[key] || src;
+};
 const MH_SCREEN_TRAIL_KEY = 'mh_screen_trail_v1';
 const MH_SCREEN_TRAIL = (() => {
   const MAX = 30;
@@ -75006,7 +75027,7 @@ const PlaceHero = ({
 }) => React.createElement("div", _extends({}, rest, {
   className: `mhp-hero${className ? ` ${className}` : ''}`
 }), React.createElement("img", {
-  src: src,
+  src: mhSmallArt(src),
   alt: "",
   draggable: false,
   style: {
@@ -94216,7 +94237,7 @@ const HomeRaidJack = ({
   }) : !isJack ? React.createElement("img", {
     className: "mh-home-raid-jack-img mh-home-raid-boss-tall",
     "data-home-raid-boss": ev.key,
-    src: allDone ? ev.afterBossImg() : ev.bossImg(),
+    src: mhSmallArt(allDone ? ev.afterBossImg() : ev.bossImg()),
     alt: "",
     draggable: false,
     style: {
@@ -211936,7 +211957,7 @@ function AssistantLifeRoom({
   }), React.createElement("div", {
     className: "win"
   }, React.createElement("img", {
-    src: view,
+    src: mhSmallArt(view),
     alt: "",
     loading: "lazy",
     style: {

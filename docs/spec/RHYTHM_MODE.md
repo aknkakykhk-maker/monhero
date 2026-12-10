@@ -8721,7 +8721,7 @@ songId `matane_no_atode`。元の音源(mp3)・ジャケット・歌詞カード
   `sustainScale:{EXPERT:0.85}` は HELL の帯の割合を EXPERT 以上にするため(ココ☆ナツと同じ)。休みなし秒の※(EASY 3.6・MASTER 32.4)は、曲が切れ目なく続くバラードのため
 - **HELL**: `rhythm-hell-mix.js` の variant 0・量そのままで Lv.35(1曲目 BRAND NEW SKY と同じく MASTER+9 前後)。112.63秒のタップを右へ寄せて、空中スライド中の交差を0件にした
 
-## 新曲 MAKE ROOM(2026-12-10・ビートP500・台帳 r1210-035・r1210-044)
+## 新曲 MAKE ROOM(2026-12-10・ビートP500・台帳 r1210-035 とその追記)
 
 社長「新曲 メロソ（メロぱんまん）」「チェインスライド実装後の新曲だからチェインの特性うまくいかして作ってね」。難易度は社長「少し高めにして」。
 songId `make_room`。元の音源(mp3)・ジャケット・歌詞カードは `tools/art-sources/song-audio/make_room/`。作業メモ `docs/progress/make-room-2026-12-10/README.md`。

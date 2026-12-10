@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "id": "870d4c1a1703",
-  "packs": {"beat":{"bytes":392893329,"count":288},"battle":{"bytes":436131477,"count":2283},"card":{"bytes":38085297,"count":1046},"all":{"bytes":867110103,"count":3617},"core":{"bytes":31746849,"count":25}},
+  "id": "a1b5ff58ac00",
+  "packs": {"beat":{"bytes":392893329,"count":288},"battle":{"bytes":437705428,"count":2296},"card":{"bytes":38085297,"count":1046},"all":{"bytes":868684054,"count":3630},"core":{"bytes":31748737,"count":25}},
   "files": {
     "audio/bgm-4u-hitasura.mp3": {"v":"f4fb42472438","size":1446380,"pack":"beat"},
     "audio/bgm-against-my-own-shadow.mp3": {"v":"b43d691d4773","size":2833344,"pack":"beat"},
@@ -2903,6 +2903,19 @@
     "images/rhythm-look/look-light-v2.jpg": {"v":"392cd6dc9703","size":7989,"pack":"beat"},
     "images/rhythm-look/look-standard-v2.jpg": {"v":"e27d011d6dea","size":8204,"pack":"beat"},
     "images/rhythm-look/look-vivid-v2.jpg": {"v":"ed83c0f5ec99","size":10101,"pack":"beat"},
+    "images/small-art/enemies/santa-black.png": {"v":"1607f36c36da","size":220573,"pack":"battle"},
+    "images/small-art/enemies/santa-red.png": {"v":"f88f1e1078a6","size":230988,"pack":"battle"},
+    "images/small-art/home/management-scene.webp": {"v":"5e2e440e764a","size":256262,"pack":"battle"},
+    "images/small-art/home/market-scene.webp": {"v":"11c6629a877e","size":150412,"pack":"battle"},
+    "images/small-art/home/temple-altar.webp": {"v":"05387286b441","size":328954,"pack":"battle"},
+    "images/small-art/home/temple-scene.webp": {"v":"127a90e9659c","size":319416,"pack":"battle"},
+    "images/small-art/story-bg/forest_deep.jpg": {"v":"7de4311b750e","size":8966,"pack":"battle"},
+    "images/small-art/story-bg/forest_evening.jpg": {"v":"94637038cfdc","size":7917,"pack":"battle"},
+    "images/small-art/story-bg/forest_morning.jpg": {"v":"eab6a93c99ee","size":8068,"pack":"battle"},
+    "images/small-art/story-bg/forest_night.jpg": {"v":"063e13ff028f","size":6163,"pack":"battle"},
+    "images/small-art/story-bg/monhero_night.jpg": {"v":"c700dc978fba","size":9324,"pack":"battle"},
+    "images/small-art/story-bg/monhero_plaza.jpg": {"v":"26123c13a0c9","size":14074,"pack":"battle"},
+    "images/small-art/story-bg/monhero_plaza_evening.jpg": {"v":"d594946f8662","size":12834,"pack":"battle"},
     "images/song-art-thumbs/4u-hitasura.jpg": {"v":"67d1b05b7300","size":16542,"pack":"beat"},
     "images/song-art-thumbs/against-my-own-shadow.jpg": {"v":"7bba770a9748","size":14790,"pack":"beat"},
     "images/song-art-thumbs/almagest.jpg": {"v":"993978bc8bc8","size":17044,"pack":"beat"},
@@ -3622,7 +3635,7 @@
     "images/ui/breakthrough-rainbow-star.PNG": {"v":"c0e9259703a7","size":199081,"pack":"battle"},
     "vendor/react.production.min.js": {"v":"18","size":10751,"pack":"core"},
     "vendor/react-dom.production.min.js": {"v":"18","size":131835,"pack":"core"},
-    "tailwind.css": {"v":"72e5a21fe059","size":322279,"pack":"core"},
+    "tailwind.css": {"v":"ebb9ef7e9f05","size":322279,"pack":"core"},
     "data/images/images-ally.js": {"v":"631b7c42036f","size":129584,"pack":"core"},
     "data/images/images-enemy.js": {"v":"fc6148828d29","size":4003,"pack":"core"},
     "data/ally-monsters.js": {"v":"6737b7dced48","size":60894,"pack":"core"},
@@ -3635,7 +3648,7 @@
     "data/rhythm-geometry-calibration.js": {"v":"02534cca12f6","size":15552,"pack":"core"},
     "data/rhythm-result-replay-remount.js": {"v":"381554180360","size":5743,"pack":"core"},
     "data/rhythm-event.js": {"v":"cab7dc3975c8","size":110426,"pack":"core"},
-    "data/changelog.js": {"v":"161b03754922","size":2271315,"pack":"core"},
+    "data/changelog.js": {"v":"9fbe7995e24d","size":2271809,"pack":"core"},
     "data/help.js": {"v":"65cebc132b45","size":1119846,"pack":"core"},
     "data/mhsave-backup.js": {"v":"7845a4fd261f","size":14703,"pack":"core"},
     "data/rhythm-step3-release.js": {"v":"ae1d7f73f23a","size":8517,"pack":"core"},
@@ -3644,6 +3657,6 @@
     "data/assistant-masmon-techs.js": {"v":"843f84ba9d92","size":122170,"pack":"core"},
     "data/assistant-life-rel-talks.js": {"v":"cde51ded5428","size":225977,"pack":"core"},
     "data/success-sounds.js": {"v":"9692dd51493a","size":19367,"pack":"core"},
-    "game-system.compiled.js": {"v":"b71240e41661","size":16164321,"pack":"core"}
+    "game-system.compiled.js": {"v":"1da84be03e7c","size":16165715,"pack":"core"}
   }
 }
