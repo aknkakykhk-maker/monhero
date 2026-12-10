@@ -22,7 +22,7 @@ vm.runInContext(`${src}\nthis.D={RHYTHM_DUNGEON_PUBLIC_RELEASE,RHYTHM_DUNGEON_BE
 const D = ctx.D;
 
 // 公開の印
-ok('公開の印は偽のまま(社長の OK と公開の PR まで)', D.RHYTHM_DUNGEON_PUBLIC_RELEASE === false);
+ok('公開の印は真(2026-12-10 社長の OK・ミハリの確認つきで公開)', D.RHYTHM_DUNGEON_PUBLIC_RELEASE === true);
 const screen = read('monster-hero/src/parts/80-screen-rhythm-dungeon.jsx');
 ok('出すのは 公開の印 か デバッグの見る印(端末だけ)のときだけ', /const rhythmDungeonOpen = \(\) => RHYTHM_DUNGEON_PUBLIC_RELEASE \|\| rhythmDungeonPreviewOn\(\);/.test(screen) && screen.includes("'mh_rhythm_dungeon_preview_proto'"));
 const app = read('monster-hero/src/parts/60-app.jsx');

@@ -11,6 +11,7 @@
 //   4. 形: 地上・長さ 0.3〜0.5 秒・横の速さは普通のスライドの上限より速く、CHAIN SLIDE の上限の9割以下・道の中。同じ解析からは毎回同じ
 //   5. 聞かせ所: 置いた所はサビの頭・細かい言葉の並び・盛り上がりのどれか。CHAIN SLIDE だけの譜面で手の決まり・押さえている帯の中が0件
 //   6. 書き戻しで節が落ちない(rhythm-runtime-notes.js の runtimeRow が nodeMs を書く)
+//   7. 形の語彙(Rev.48): 既定は切・形ごとの入り切り・形の決まり(長さ 0.3〜1秒・動く区間は急・区間の短さ・半レーン・道の中)・時間でとなりの形が違う・手の決まり
 'use strict';
 const fs=require('fs'),path=require('path');
 const CS=require('./rhythm-chart-chain-slide.js');
@@ -95,6 +96,55 @@ for(const [songId,dashed] of TRACKS){
   ok('書き戻しで節が落ちない',R0.runtimeRow(n)==='s(1000,1400,[[1000,4,3],[1400,0,3]],0,[1072,1144,1216,1288])',R0.runtimeRow(n));
   const plain={...n};delete plain.nodeMs;
   ok('節の無い帯の書き方は今までどおり',R0.runtimeRow(plain)==='s(1000,1400,[[1000,4,3],[1400,0,3]])',R0.runtimeRow(plain));
+}
+
+// 7. 形の語彙(Rev.48・rhythm-chart-chain-shapes.js)
+{
+  const SH=require('./rhythm-chart-chain-shapes.js');
+  const src=read('rhythm-chart-v3-generate.js');
+  ok('形の語彙は既定は切(--chain-shapes か曲の一覧の chainShapes のときだけ)',/let CHAIN_SHAPES=process\.argv\.includes\('--no-chain-shapes'\)\?null:/.test(src)&&/if\(entry&&entry\.chainShapes&&/.test(src)&&/shapes:CHAIN_SHAPES\}\)/.test(src));
+  ok('形を渡さなければ Rev.47 の道を通る(形の印が付かない)',CS.applyChainSlides([],JSON.parse(read('authoring/datte-sukidamon-v3-audio.json')),{difficulty:'MASTER'}).placed.every(p=>!p.shape));
+  const onIds=SH.CHAIN_SHAPE_CATALOG.filter(x=>x.on).map(x=>x.id);
+  ok('chainShapes:true は入りの形だけ・並びは書いた形だけ',JSON.stringify(SH.chainShapesOption(true))===JSON.stringify(onIds)&&JSON.stringify(SH.chainShapesOption(['zigzag','nope']))==='["zigzag"]'&&SH.chainShapesOption([])===null);
+  const reg=JSON.parse(read('authoring/rhythm-song-registry.json')).songs||{};
+  ok('曲の一覧の chainShapes は true か形の id の並び',Object.values(reg).filter(e=>e&&e.chainShapes!==undefined).every(e=>e.chainShapes===true||(Array.isArray(e.chainShapes)&&e.chainShapes.every(id=>SH.SHAPE_BY_ID[id]))));
+  const seen=new Set();
+  const toRt=(C,n)=>{const ms=g=>Math.round(C.timing.beatZeroMs+g*C.gridMs);
+    const o={type:n.type,timeMs:ms(n.grid),lane:n.lane,subLane:n.subLane,subLaneWidth:n.subLaneWidth};
+    if(n.type==='HOLD'||n.type==='SLIDE')o.endTimeMs=ms(n.grid+n.durationGrids);
+    if(n.type==='SLIDE')o.slidePoints=n.slidePoints.map(p=>({timeMs:ms(p.grid),lane:p.lane,subLaneWidth:p.subLaneWidth}));
+    return o;};
+  for(const [songId,dashed] of TRACKS){
+    const file=path.join(__dirname,'authoring',`${dashed}-v3-audio.json`);if(!fs.existsSync(file))continue;
+    const audio=JSON.parse(fs.readFileSync(file,'utf8')),C=CS.contextOf(audio),bad=[],counts={};
+    for(const d of D_ORDER){
+      const a=CS.applyChainSlides([],audio,{difficulty:d,shapes:onIds}),b=CS.applyChainSlides([],audio,{difficulty:d,shapes:onIds});
+      if(JSON.stringify(a)!==JSON.stringify(b))bad.push(`${d} 毎回同じでない`);
+      counts[d]=a.placed.length;
+      if(['HARD'].includes(d)&&a.placed.some(p=>p.shape!=='line'))bad.push('HARD に折れのある形');
+      const allowed=new Set(SH.shapesFor(onIds,d));
+      const byTime=[...a.placed].sort((x,y)=>x.grid-y.grid);
+      byTime.forEach((p,i)=>{seen.add(p.shape);if(!allowed.has(p.shape))bad.push(`${d} 使えない形 ${p.shape}`);if(i&&byTime[i-1].shape===p.shape)bad.push(`${d} 同じ形が続く ${p.shape}`);});
+      for(const p of a.placed){
+        const mine=a.notes.filter(n=>n.chainShape===p.shape&&n.grid===p.grid);
+        const need=p.shape==='line'?CS.NORMAL_SPEED[d]+.25:CS.NORMAL_SPEED[d];
+        const probs=SH.shapeProblems(mine,{D:d,gridMs:C.gridMs,need,cap:CS.CHAIN_MAX_SPEED[d]*.9,steep:p.shape==='mirror'?.7:1,wave:p.shape==='wave'});
+        if(probs.length)bad.push(`${d} ${p.shape} ${probs[0]}`);
+        if(p.shape==='mirror'){const [l,r]=mine;if(!r||l.slidePoints.some((q,i)=>Math.abs(q.lane+.5-(6-(r.slidePoints[i].lane+.5)))>1e-9))bad.push(`${d} 鏡が左右で写しでない`);}
+      }
+      const rt=a.notes.map(n=>toRt(C,n));
+      if(rt.length){const rules=H.analyze(rt),hit=Object.entries(rules).filter(([,v])=>v.length);
+        if(hit.length)bad.push(`${d} 手の決まり ${hit.map(([k,v])=>`${k} ${v.length}`).join(' ')}`);
+        if(H.onHeldBand(rt).some(x=>x.blocked))bad.push(`${d} 押さえている帯の中`);}
+    }
+    ok(`${songId}: 形の語彙 — EASY・NORMAL 0本・HARD は1本の斜めだけ・形の決まり・散らす・手の決まり`,!bad.length&&counts.EASY===0&&counts.NORMAL===0,bad.slice(0,4).join(' / ')||JSON.stringify(counts));
+  }
+  const missing=SH.CHAIN_SHAPE_CATALOG.filter(x=>x.on).map(x=>x.id).filter(id=>{
+    // 形を1つだけ入れたときに、3曲のどこかで作れる
+    for(const [,dashed] of TRACKS){const audio=JSON.parse(read(`authoring/${dashed}-v3-audio.json`));
+      for(const d of ['EXPERT','MASTER','HELL'])if(CS.applyChainSlides([],audio,{difficulty:d,shapes:[id]}).placed.some(p=>p.shape===id))return false;}
+    return true;});
+  ok('入りの形はどれも3曲のどこかで作れる',!missing.length,missing.join(','));
 }
 
 console.log(ng?`\n${ng}件NG`:'\nすべてOK');

@@ -717,6 +717,21 @@ const rhythmLiveLogSections = (log,endMs,count=RHYTHM_LIVE_LOG_SECTIONS) => {
   sections.forEach(section=>{section.rate=section.total>0?section.good/section.total:null;});
   return sections;
 };
+// リザルトの「1番崩れた区間」を選ぶ(2026-12-10 社長・台帳 r1210-057)。
+// ・BAD・MISS の回数がいちばん多い区間を選び、その回数を出す(同じ数なら早い区間)
+// ・DOWNしたまま終えた回(downMs あり)は、DOWNした判定までだけを候補にする。DOWN後に流れたノーツは練習のヒントに入れない。
+//   棒(rhythmLiveLogSections)は全曲のまま。根性で生き返った回は downMs が null で、全部が候補
+// ・DOWNを含む区間を選んだときは、区間の終わりをDOWNの時刻で切る
+// 返すのは {downMs,early,worst:{index,fromMs,toMs,count}|null}。early は1つ目の区間の中でDOWNしたとき
+const rhythmLiveLogPick = (log,endMs,downMs=null,count=RHYTHM_LIVE_LOG_SECTIONS) => {
+  const down=downMs==null||!Number.isFinite(Number(downMs))?null:Number(downMs);
+  const entries=(Array.isArray(log)?log:[]).filter(entry=>Array.isArray(entry)&&Number.isFinite(Number(entry[0]))&&(down==null||Number(entry[0])<=down));
+  const sections=rhythmLiveLogSections(entries,endMs,count);
+  let worst=null;
+  sections.forEach((section,index)=>{const n=section.bad+section.miss;if(n>0&&(!worst||n>worst.count))worst={index,fromMs:section.fromMs,toMs:down!=null&&down<section.toMs?Math.max(section.fromMs,down):section.toMs,count:n};});
+  const first=sections[0];
+  return {downMs:down,early:down!=null&&!!first&&down<first.toMs,worst};
+};
 // ===== ラッキーラッシュ(2026-09-25・ユーザー指示。バンドリ！アワーノーツの「LUCK撃奏」を見習ったもの) =====
 // うまく叩くとラッキーゲージがたまり、満タンで抽選する。当たりで「LUCKY RUSH!!」になり、
 // しばらくのあいだゲージが2倍の速さでたまり、次の抽選も当たりやすくなる。抽選のたびにラッキーptが入る。

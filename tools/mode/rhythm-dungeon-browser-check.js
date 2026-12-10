@@ -75,7 +75,8 @@ const click = (page, sel) => page.evaluate((s) => { const el = document.querySel
     await ctx.addInitScript(seed(false));
     const page = await ctx.newPage();
     await openModeSelect(page);
-    check('見る印が無い端末では、モード選びに札が出ない', (await page.$('[data-rhythm-mode-solo]')) && !(await page.$('[data-rhythm-mode-dungeon]')));
+    // 公開した(印が真)ので、デバッグの見る印が無い端末でも出る
+    check('公開の印が真なら、見る印が無い端末でもモード選びに2枚が出る', !!(await page.$('[data-rhythm-mode-solo]')) && !!(await page.$('[data-rhythm-mode-dungeon]')) && !!(await page.$('[data-rhythm-mode-endless]')));
     await ctx.close();
   }
   // 2) 見る印あり: 通して遊ぶ

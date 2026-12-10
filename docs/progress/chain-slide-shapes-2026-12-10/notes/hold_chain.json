@@ -1,0 +1,47 @@
+{
+ "shape": "hold_chain",
+ "name": "片手で端を押さえながら、もう片手でくの字・ジグザグ",
+ "difficulty": "MASTER",
+ "notes": [
+  {
+   "type": "HOLD",
+   "timeMs": 88582,
+   "lane": 0,
+   "subLane": 0,
+   "subLaneWidth": 2,
+   "endTimeMs": 88942
+  },
+  {
+   "type": "SLIDE",
+   "timeMs": 88582,
+   "lane": 2.5,
+   "subLane": 5,
+   "subLaneWidth": 3,
+   "endTimeMs": 88942,
+   "endLane": 2,
+   "slidePoints": [
+    {
+     "timeMs": 88582,
+     "lane": 2.5,
+     "subLaneWidth": 3
+    },
+    {
+     "timeMs": 88726,
+     "lane": 4.5,
+     "subLaneWidth": 3
+    },
+    {
+     "timeMs": 88942,
+     "lane": 2,
+     "subLaneWidth": 3
+    }
+   ],
+   "nodeMs": [
+    88654,
+    88726,
+    88798,
+    88870
+   ]
+  }
+ ]
+}

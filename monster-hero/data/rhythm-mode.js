@@ -81385,7 +81385,7 @@ const NNRT_SCROLL_FX=Object.freeze([
   {at:'1:10.053',kind:'ease',from:1,to:1.4,len:1188},                   // せり上がる1小節でだんだん速く(1:11.2 の落ちで1.4倍)
   {at:'1:14.805',kind:'ease',from:1.4,to:1,len:1188},                   // 落ちの終わりの1小節で元の速さへ
   {at:'1:15.993',kind:'stop',len:594,hold:true,groupSpeed:1,groupTo:'1:17.181'},{at:'1:16.587',kind:'rush',len:594,peak:.3}, // 2拍の抜けで止まる→1:17.2 へ奥から来る
-  {at:'1:36.189',kind:'backHold',len:594,amount:.12,hold:true},{at:'1:36.783',kind:'stop',len:297,hold:true,groupTo:'1:37.377',groupSpeed:1.25},{at:'1:37.080',kind:'rush',len:297,peak:.3,resume:1.25}, // 最後の落ちの前の1小節(キックが抜ける)で戻って止まり、1:37.4 の落ちへ一気に来る
+  {at:'1:36.189',kind:'backHold',len:594,amount:.04,hold:true},{at:'1:36.783',kind:'stop',len:100,hold:true,groupTo:'1:37.377',groupSpeed:1.25},{at:'1:36.883',kind:'rush',len:494,peak:.3,resume:1.25}, // 最後の落ちの前の1小節(キックが抜ける)で少し戻って止まり、1:37.4 の落ちへ流れ込む(2026-12-10 社長の選択 案A: 戻り12%→4%・止まり0.3→0.1秒・来る0.3→0.5秒。山12.8倍→7.7倍・奥の外へ消えるノーツ0)
   {at:'1:57.573',kind:'ease',from:1.25,to:1.5,len:1188},                // 最後のいちばん強い所(1:58.8〜)へだんだん速く
   {at:'2:08.266',kind:'ease',from:1.5,to:0.1,len:1000},                 // 最後の一打で音が切れたら、だんだん遅く(0ではなく0.1)
 ]);
@@ -91406,7 +91406,7 @@ const rhythmTutorialNotes=(()=>{
     mhHoldV2(t(29),3,4,t(32)),
     // ④ スライド … 押さえたまま帯をなぞる。左から右へ
     mhSlideV2(t(37),t(41),[[t(37),0,3],[t(39),2,3],[t(41),4,3]]),
-    // ④-2 CHAIN SLIDE(r1209-017)… 金色の短く急な帯。白い横線(節)を通るたびに判定が出る。右から左へ
+    // ④-2 CHAIN SLIDE(r1209-017)… 群青の短く急な帯。白い横線(節)を通るたびに判定が出る。右から左へ
     mhSlideV2(t(41.75),t(42.5),[[t(41.75),4.5,3],[t(42.5),.5,3]],0,[t(42),t(42.25)]),
     // ⑤ フリック … 上へ払う
     mhFlick(t(46),3,4), mhFlick(t(48),3,4),
@@ -91427,7 +91427,7 @@ const RHYTHM_TUTORIAL_STEPS=Object.freeze([
   {fromMs:0,             title:'まずは「タップ」',       text:'ノーツが下の判定ラインに重なった瞬間に、画面を叩きます。'},
   {fromMs:rhythmTutorialMs(14), title:'2つ同時に「同時押し」', text:'左右に1つずつ出ます。指を2本置いて、同時に叩きます。'},
   {fromMs:rhythmTutorialMs(22), title:'押さえ続ける「ホールド」', text:'叩いたまま押さえて、終わりの光る横棒が判定ラインへ来たら離します。離さないままだとMISSです。'},
-  {fromMs:rhythmTutorialMs(34), title:'なぞる「スライド」',   text:'押さえたまま、帯の道すじを指でなぞります。途中で指を離さないように。終わりは離します。金色の短い帯（CHAIN SLIDE）は、帯の上の白い板が来るたびに判定が出ます。'},
+  {fromMs:rhythmTutorialMs(34), title:'なぞる「スライド」',   text:'押さえたまま、帯の道すじを指でなぞります。途中で指を離さないように。終わりは離します。群青の短い帯（CHAIN SLIDE）は、帯の上に並ぶ白いノーツも、ほかのノーツと同じように判定ラインで取ります。'},
   {fromMs:rhythmTutorialMs(43), title:'払う「フリック」',     text:'ピンクのノーツは、叩いたあと指を上へ払います。MASTERには、矢印の向き（左か右）へ払うノーツも出ます（左はオレンジ・右は黄緑）。'},
   {fromMs:rhythmTutorialMs(50), title:'「終点フリック」',     text:'終わりの横棒がピンクで上向きの矢印が付いているホールドは、離さずにそのまま上へ払って終わります。'},
   {fromMs:rhythmTutorialMs(58), title:'「モンスターノーツ」', text:'金色のノーツです。GREATより良い判定で取ると、設定したマスモンの能力が出ます。'},
@@ -91476,8 +91476,10 @@ const rhythmNoteDexSong=(id,text='')=>{
   const chart=mhChart(1,notes,endMs,6);  // 6レーン(HELL と同じ道。空のノーツも同じ並びで流れる)
   return Object.freeze({songId:`rhythm_note_dex_${entry.id}`,displayName:'ノーツ図鑑',bgmTrackId:RHYTHM_TUTORIAL_TRACK_ID,playDurationMs:endMs,
     difficulties:Object.freeze({TUTORIAL:rhythmChartOnRoad(chart)}),
-    tutorialSteps:Object.freeze([Object.freeze({fromMs:0,title:entry.name,text:String(text||'')})])});
+    // 試しているあいだの帯は、説明の最初の1文だけにする(長いと流れてくるノーツに重なった。全文は図鑑の一覧にある・2026-12-10 点検 #9・社長が案を選んだ)
+    tutorialSteps:Object.freeze([Object.freeze({fromMs:0,title:entry.name,text:rhythmNoteDexFirstSentence(text)})])});
 };
+const rhythmNoteDexFirstSentence=text=>{const all=String(text||'');const end=all.indexOf('。');return end>0?all.slice(0,end+1):all;};
 // ===== オプションの「▶ 見てみる」の見本(2026-11-11 社長「モンビーのオプションで、現在の設定での画面が分からないから見れるようにしたい」) =====
 // 本物の演奏画面で、保存前の設定のまま流す短い見本。ノーツの種類がひととおり見えるよう、練習と同じ曲・同じ拍で並べる。
 // 自動で叩く(30-rhythm-preview-hands.jsx)。記録・ランキング・ライフには何も残さない(60-app.jsx の from:'preview')。曲の終わりで最初から流し直す

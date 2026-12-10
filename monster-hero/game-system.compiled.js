@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 0b4e1f54b36a9bae
+// source-sha256: 57d32853ab46a9ea
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -7591,6 +7591,27 @@ const rhythmLiveLogSections = (log, endMs, count = RHYTHM_LIVE_LOG_SECTIONS) => 
     section.rate = section.total > 0 ? section.good / section.total : null;
   });
   return sections;
+};
+const rhythmLiveLogPick = (log, endMs, downMs = null, count = RHYTHM_LIVE_LOG_SECTIONS) => {
+  const down = downMs == null || !Number.isFinite(Number(downMs)) ? null : Number(downMs);
+  const entries = (Array.isArray(log) ? log : []).filter(entry => Array.isArray(entry) && Number.isFinite(Number(entry[0])) && (down == null || Number(entry[0]) <= down));
+  const sections = rhythmLiveLogSections(entries, endMs, count);
+  let worst = null;
+  sections.forEach((section, index) => {
+    const n = section.bad + section.miss;
+    if (n > 0 && (!worst || n > worst.count)) worst = {
+      index,
+      fromMs: section.fromMs,
+      toMs: down != null && down < section.toMs ? Math.max(section.fromMs, down) : section.toMs,
+      count: n
+    };
+  });
+  const first = sections[0];
+  return {
+    downMs: down,
+    early: down != null && !!first && down < first.toMs,
+    worst
+  };
 };
 const RHYTHM_LUCK_GAUGE_MAX = 100;
 const RHYTHM_LUCK_GAIN = Object.freeze({
@@ -17812,6 +17833,13 @@ const RELEASE_FLAGS = {
   speciesChallenge: SPECIES_CHALLENGE_PUBLIC_RELEASE,
   tactics: TACTICS_MODE_PUBLIC_RELEASE,
   rhythmHell: true,
+  get rhythmDungeon() {
+    try {
+      return typeof rhythmDungeonOpen === 'function' && rhythmDungeonOpen();
+    } catch (_) {
+      return false;
+    }
+  },
   get battle5() {
     return Date.now() >= Date.parse(typeof BATTLE5_RELEASE_AT === 'string' ? BATTLE5_RELEASE_AT : '2026-11-28T10:00:00+09:00');
   },
@@ -44435,6 +44463,7 @@ const RhythmSongSelect = ({
     className: "ml-1 inline-block whitespace-nowrap text-slate-300"
   }, `+ 刻み${rhythmChartTickCount(song, chart, difficulty.id)}`) : null)), React.createElement("div", {
     "data-rhythm-song-stats": true,
+    "data-uncleared": best && best.played && !best.clear ? '1' : undefined,
     style: {
       gridArea: 'stats'
     },
@@ -44824,7 +44853,7 @@ const RhythmSongSelect = ({
         className: "text-[11px] font-black text-teal-100"
       }, "🎧 曲を鑑賞する(ノーツが自動で叩かれます)"), React.createElement("div", {
         "data-rhythm-listen-diffs": true,
-        className: "mt-1.5 flex gap-1"
+        className: "mt-1.5 flex gap-0.5 min-[360px]:gap-1"
       }, listenList.map(item => {
         const on = item === pick;
         const lv = song.difficulties && song.difficulties[item.id] ? song.difficulties[item.id].level : '';
@@ -44834,11 +44863,11 @@ const RhythmSongSelect = ({
           "data-rhythm-listen-diff": item.id,
           "aria-pressed": on,
           onClick: () => setListenDiffId(item.id),
-          className: `min-h-[44px] min-w-0 flex-1 rounded-lg border-2 px-0.5 text-center leading-none ${on ? 'border-amber-300 bg-amber-900/70 text-white' : 'border-slate-500 bg-slate-900/80 text-slate-100'}`
+          className: `min-h-[44px] min-w-0 flex-1 rounded-lg border-2 px-0 text-center leading-none min-[360px]:px-0.5 ${on ? 'border-amber-300 bg-amber-900/70 text-white' : 'border-slate-500 bg-slate-900/80 text-slate-100'}`
         }, React.createElement("b", {
           className: "block text-sm font-black"
         }, lv), React.createElement("small", {
-          className: "mt-0.5 block text-[9px] font-black"
+          className: "mt-0.5 block text-[8px] font-black tracking-tighter min-[360px]:text-[9px] min-[360px]:tracking-normal"
         }, item.id));
       })), rhythmSongMv(song) ? React.createElement("div", {
         "data-rhythm-listen-starts": true,
@@ -48969,7 +48998,9 @@ const rhythmHudInitial = () => ({
   skyFastSlow: '',
   skyDeltaMs: null,
   counts: null,
-  life: RHYTHM_LIFE_MAX
+  life: RHYTHM_LIFE_MAX,
+  tickBroken: false,
+  nodeCap: false
 });
 const rhythmNoteIsSky = note => rhythmNoteSkyHeight(note) > 0 || rhythmSlideHasSky(note);
 const RHYTHM_PLAY_WATCH = {
@@ -49010,10 +49041,11 @@ const rhythmCreateHud = () => {
 };
 const useRhythmHud = hud => React.useSyncExternalStore(hud.subscribe, hud.get);
 const useRhythmHudPick = (hud, pick) => React.useSyncExternalStore(hud.subscribe, () => pick(hud.get()));
-const rhythmHudCountsState = c => {
+const rhythmHudCountsState = (c, h) => {
   if (!c) return '';
+  if (h && h.tickBroken) return 'broken';
   if ((Number(c.BAD) || 0) + (Number(c.MISS) || 0) > 0) return 'broken';
-  return (Number(c.EXCELLENT) || 0) + (Number(c.GREAT) || 0) + (Number(c.GOOD) || 0) > 0 ? 'FC' : 'AM';
+  return (Number(c.EXCELLENT) || 0) + (Number(c.GREAT) || 0) + (Number(c.GOOD) || 0) > 0 || h && h.nodeCap ? 'FC' : 'AM';
 };
 const rhythmHudScoreSize = big => big ? 'clamp(18px,5.4cqw,22px)' : 'clamp(20px,6.2cqw,24px)';
 const RhythmHudScore = ({
@@ -49171,7 +49203,7 @@ const RhythmHudCombo = ({
 }) => {
   const comboOn = useRhythmHudPick(hud, h => h.combo > 0),
     comboTier = useRhythmHudPick(hud, h => h.combo > 0 ? rhythmComboTier(h.combo) : 0),
-    countsState = useRhythmHudPick(hud, h => rhythmHudCountsState(h.counts));
+    countsState = useRhythmHudPick(hud, h => rhythmHudCountsState(h.counts, h));
   const numRef = useRef(null);
   const writeNum = useCallback(() => {
     const el = numRef.current;
@@ -51699,7 +51731,12 @@ const RhythmTapTest = ({
           if (g !== 'MISS') {
             const rate = RHYTHM_JUDGMENTS.find(item => item.id === g)?.scoreRate;
             run.nodeLoss = (Number(run.nodeLoss) || 0) + (1 - (Number.isFinite(rate) ? rate : 1));
-            if (g !== 'MARVELOUS') run.nodeBelowMarv = (Number(run.nodeBelowMarv) || 0) + 1;
+            if (g !== 'MARVELOUS') {
+              run.nodeBelowMarv = (Number(run.nodeBelowMarv) || 0) + 1;
+              hudRef.current.set({
+                nodeCap: true
+              });
+            }
             if (g === 'GREAT' || g === 'GOOD') run.nodeBelowExc = (Number(run.nodeBelowExc) || 0) + 1;
           }
           shown = g;
@@ -51730,6 +51767,9 @@ const RhythmTapTest = ({
     note._rhythmComboSeenDrop = dropNow();
     if (drop > 0) {
       run.tickMiss += drop;
+      if (run.tickRules) hudRef.current.set({
+        tickBroken: true
+      });
       if (!(run.combo > 0 && rhythmItazuraKeepsCombo(run.abilities, 'MISS', run.audio?.songTimeMs?.() ?? 0))) run.combo = 0;
     }
     if (ok > 0) {
@@ -51982,6 +52022,9 @@ const RhythmTapTest = ({
     if (preciseHit) run.precise++;
     const side = judgment === 'MISS' ? null : rhythmFastSlow(deltaMs);
     if (side) run[side.toLowerCase()]++;
+    if (side && judgment !== 'MARVELOUS') {
+      if (side === 'FAST') run.fastLow = (Number(run.fastLow) || 0) + 1;else run.slowLow = (Number(run.slowLow) || 0) + 1;
+    }
     const songTimeMs = run.audio?.songTimeMs?.() ?? 0;
     if (!run.fullComboBandShown && !assistOn && !tutorial && !calibrating && !lineAdjustRef.current && chart.totalNotes > 0 && RHYTHM_JUDGMENT_IDS.reduce((sum, id) => sum + (Number(run.counts[id]) || 0), 0) >= chart.totalNotes) {
       run.fullComboBandShown = true;
@@ -52082,6 +52125,7 @@ const RhythmTapTest = ({
     if (!run.lifeDepleted && run.life === 0) {
       run.lifeDepleted = true;
       run.lockedScore = run.score;
+      run.liveLogDownMs = Number(note.timeMs) || 0;
     }
     if (revived && run.lifeDepleted && run.life > 0) {
       run.scoreOffset = rhythmScoreOffsetAfterRevive(calculatedScore, run.lockedScore);
@@ -52318,6 +52362,8 @@ const RhythmTapTest = ({
     } : null;
     const liveLogEndMs = Number.isFinite(Number(song.playDurationMs)) ? Number(song.playDurationMs) : chart.durationMs;
     const liveLog = rhythmLiveLogSections(run.liveLog, liveLogEndMs);
+    const liveLogDownMs = failed && Number.isFinite(run.liveLogDownMs) ? run.liveLogDownMs : null;
+    const liveLogPick = rhythmLiveLogPick(run.liveLog, liveLogEndMs, liveLogDownMs);
     const celebrateTitle = achievements.allMarvelous ? 'ALL MARVELOUS!!' : achievements.allExcellent ? 'ALL EXCELLENT!!' : achievements.fullCombo ? 'FULL COMBO!' : null;
     const showCelebrate = !!celebrateTitle && !failed && rhythmFxOn(settings, 'fullComboBig', true);
     const previousBestScore = Math.max(0, Math.floor(Number(run.startBestScore) || 0));
@@ -52341,6 +52387,8 @@ const RhythmTapTest = ({
       },
       fast: run.fast,
       slow: run.slow,
+      fastLow: Number(run.fastLow) || 0,
+      slowLow: Number(run.slowLow) || 0,
       precise: run.precise,
       result: {
         ...result,
@@ -52352,6 +52400,8 @@ const RhythmTapTest = ({
         eventPointAward,
         liveLog,
         liveLogEndMs,
+        liveLogDownMs,
+        liveLogPick,
         assistGuarded: assistOn ? run.assistGuarded || 0 : 0,
         mirror: mirrorOn,
         touchReport
@@ -55002,7 +55052,7 @@ const RhythmTapTest = ({
       }, nextId), " まで あと ", need.toLocaleString());
     })(), (() => {
       const prev = prevBest;
-      if (!(prev > 0)) return null;
+      if (!(prev > 0) || result.assist) return null;
       const diff = view.score - prev;
       const max = Math.max(view.score, prev) * 1.004;
       return React.createElement("div", {
@@ -55122,7 +55172,7 @@ const RhythmTapTest = ({
     }, "刻み ", React.createElement("b", {
       className: "tabular-nums text-white"
     }, view.result.tickJust), "/", view.result.tickTotal, view.result.tickMiss > 0 ? React.createElement("span", {
-      className: "text-rose-300"
+      className: "inline-block whitespace-nowrap text-rose-300"
     }, "(MISS ", view.result.tickMiss, ")") : null, React.createElement("span", {
       className: "block text-left text-[9px] font-bold text-slate-400",
       style: JA_WRAP_STYLE
@@ -55139,8 +55189,8 @@ const RhythmTapTest = ({
     }, "SLOW", React.createElement("b", {
       className: "block text-sm tabular-nums text-white"
     }, view.slow))))), (() => {
-      const fast = Number(view.fast) || 0,
-        slow = Number(view.slow) || 0;
+      const fast = Number(view.fastLow) || 0,
+        slow = Number(view.slowLow) || 0;
       if (calibrating || fast + slow < 12) return null;
       const early = fast >= slow * 2,
         late = slow >= fast * 2;
@@ -55289,7 +55339,26 @@ const RhythmTapTest = ({
     }, "イベント開催中はこの5倍もらえます")), (() => {
       const sections = Array.isArray(result.liveLog) ? result.liveLog : [];
       if (!sections.some(section => section.total > 0)) return null;
-      const worst = sections.filter(section => section.total >= 3 && section.bad + section.miss > 0).sort((a, b) => (b.bad + b.miss) / b.total - (a.bad + a.miss) / a.total)[0] || null;
+      const pick = result.liveLogPick && typeof result.liveLogPick === 'object' ? result.liveLogPick : {
+        downMs: null,
+        early: false,
+        worst: sections.reduce((best, section, index) => {
+          const n = section.bad + section.miss;
+          return n > 0 && (!best || n > best.count) ? {
+            index,
+            fromMs: section.fromMs,
+            toMs: section.toMs,
+            count: n
+          } : best;
+        }, null)
+      };
+      const downMs = Number.isFinite(pick.downMs) ? pick.downMs : null;
+      const endMs = Math.max(1, Number(result.liveLogEndMs) || 0);
+      const worstPick = pick.worst && Number.isInteger(pick.worst.index) ? pick.worst : null;
+      const worst = worstPick ? sections[worstPick.index] : null;
+      const afterDown = section => downMs != null && section.fromMs > downMs;
+      const downLabel = downMs != null ? rhythmClockLabel(downMs) : '';
+      const message = downMs == null ? worstPick ? `1番崩れたのは ${rhythmClockLabel(worstPick.fromMs)}〜${rhythmClockLabel(worstPick.toMs)} の区間でした（BAD・MISS ${worstPick.count}回）。` : 'どの区間も BAD・MISS なしで通せました。' : !worstPick ? `${downLabel} でDOWN。` : pick.early ? `${downLabel} でDOWN。曲の始め（0:00〜${downLabel}）で崩れました（DOWNまでの BAD・MISS ${worstPick.count}回）。まずはここを通せるように練習してみましょう。` : `${downLabel} でDOWN。DOWNまでで1番崩れたのは ${rhythmClockLabel(worstPick.fromMs)}〜${rhythmClockLabel(worstPick.toMs)} の区間でした（DOWNまでの BAD・MISS ${worstPick.count}回）。`;
       return React.createElement("div", {
         "data-rhythm-live-log": true,
         className: "mb-2 rounded-2xl border border-white/10 bg-slate-900/70 px-3 py-2"
@@ -55304,7 +55373,9 @@ const RhythmTapTest = ({
       }, "棒＝MARVELOUS・EXCELLENTの割合"), " ", React.createElement("span", {
         className: "inline-block whitespace-nowrap"
       }, "/ 数字＝BAD・MISS"))), React.createElement("div", {
-        className: "mt-2 grid grid-cols-8 items-end gap-1",
+        className: "relative mt-2"
+      }, React.createElement("div", {
+        className: "grid grid-cols-8 items-end gap-1",
         style: {
           height: '44px'
         }
@@ -55314,26 +55385,34 @@ const RhythmTapTest = ({
         return React.createElement("i", {
           key: i,
           "data-rhythm-live-log-bar": String(i),
+          "data-after-down": afterDown(section) ? '1' : undefined,
           className: "block rounded-t",
           style: {
             height: `${Math.max(6, Math.round(rate * 100))}%`,
             background: color,
-            opacity: section.total === 0 ? .4 : section === worst ? 1 : .85,
+            opacity: section.total === 0 ? .4 : afterDown(section) ? .28 : section === worst ? 1 : .85,
             outline: section === worst ? '2px solid rgba(251,113,133,.9)' : 'none'
           }
         });
+      })), downMs != null && React.createElement("i", {
+        "data-rhythm-live-log-down": true,
+        "aria-hidden": "true",
+        className: "pointer-events-none absolute -top-1 bottom-0 w-0.5 rounded bg-rose-400",
+        style: {
+          left: `${Math.min(100, Math.max(0, downMs / endMs * 100))}%`
+        }
       })), React.createElement("div", {
         className: "mt-1 grid grid-cols-8 gap-1 text-center text-[9px] font-black tabular-nums"
       }, sections.map((section, i) => React.createElement("span", {
         key: i,
-        className: section.bad + section.miss > 0 ? 'text-rose-300' : 'text-slate-500'
+        className: afterDown(section) ? 'text-slate-600' : section.bad + section.miss > 0 ? 'text-rose-300' : 'text-slate-500'
       }, section.total === 0 ? '−' : section.bad + section.miss))), React.createElement("div", {
         className: "mt-0.5 flex justify-between text-[8px] font-bold tabular-nums text-slate-500"
       }, React.createElement("span", null, "0:00"), React.createElement("span", null, rhythmClockLabel(result.liveLogEndMs))), React.createElement("p", {
         "data-rhythm-live-log-worst": true,
         className: "mt-1 text-[10px] font-bold leading-relaxed text-slate-300",
         style: JA_WRAP_STYLE
-      }, jaWrap(worst ? `1番崩れたのは ${rhythmClockLabel(worst.fromMs)}〜${rhythmClockLabel(worst.toMs)} の区間でした（BAD・MISS ${worst.bad + worst.miss}回）。` : 'どの区間も BAD・MISS なしで通せました。')));
+      }, jaWrap(message)));
     })(), result.touchReport && React.createElement("div", {
       "data-rhythm-touch-report": true,
       className: "mb-2 text-center"
@@ -71588,7 +71667,7 @@ const sbPutRhythmDungeonWeekly = async ({
     return null;
   }
 };
-const RHYTHM_DUNGEON_PUBLIC_RELEASE = false;
+const RHYTHM_DUNGEON_PUBLIC_RELEASE = true;
 const RHYTHM_DUNGEON_BEST_KEY = 'mh_rhythm_dungeon_best_v1';
 const RHYTHM_DUNGEON_RUN_KEY = 'mh_rhythm_dungeon_run_v1';
 const RHYTHM_DUNGEON_TITLES_KEY = 'mh_rhythm_dungeon_titles_v1';
@@ -119759,6 +119838,7 @@ function RhythmBuddyRankingBoard({
     songName: songName
   }));
 }
+const RHYTHM_DUNGEON_INTRO_SEEN_KEY = 'mh_rhythm_dungeon_intro_seen_v1';
 const RHYTHM_DUNGEON_PREVIEW_KEY = 'mh_rhythm_dungeon_preview_proto';
 const rhythmDungeonPreviewOn = () => {
   try {
@@ -120163,6 +120243,22 @@ const RhythmDungeonScreen = ({
   const [rankPlace, setRankPlace] = React.useState(null);
   const [rankList, setRankList] = React.useState(null);
   const weekNow = rhythmDungeonWeekKey(Date.now());
+  const [introSeen, setIntroSeen] = React.useState(true);
+  React.useEffect(() => {
+    let alive = true;
+    Promise.resolve(storeGet(RHYTHM_DUNGEON_INTRO_SEEN_KEY, false)).then(v => {
+      if (alive) setIntroSeen(v === true);
+    }).catch(() => {});
+    return () => {
+      alive = false;
+    };
+  }, []);
+  const markIntro = () => {
+    if (!introSeen) {
+      setIntroSeen(true);
+      Promise.resolve(storeSet(RHYTHM_DUNGEON_INTRO_SEEN_KEY, true)).catch(() => {});
+    }
+  };
   const st = useRhythmDungeonStore();
   const [course, setCourse] = React.useState(kind === 'endless' ? 'endless' : 'middle');
   React.useEffect(() => {
@@ -120198,6 +120294,7 @@ const RhythmDungeonScreen = ({
   }, [run && run.picksLeft, run && run.floor]);
   const start = act(async () => {
     if (!ready[course]) return;
+    markIntro();
     await RHYTHM_DUNGEON_STORE.update(s => {
       const day = RHYTHM_DUNGEON_STORE.today();
       const daily = s.daily && s.daily.day === day ? s.daily : rhythmDungeonNormalizeDaily(null, day);
@@ -120435,7 +120532,7 @@ const RhythmDungeonScreen = ({
       className: "mhdg-door"
     }), React.createElement("div", {
       className: "mhdg-say"
-    }, "どこまで潜れるかな？"), rhythmDungeonFaceSrc(assistantId) ? React.createElement("img", {
+    }, introSeen ? 'どこまで潜れるかな？' : 'クリアごとに強化を選んで潜るよ！'), rhythmDungeonFaceSrc(assistantId) ? React.createElement("img", {
       className: "mhdg-face",
       src: rhythmDungeonFaceSrc(assistantId),
       alt: ""
@@ -120465,7 +120562,7 @@ const RhythmDungeonScreen = ({
     const b = st.best[course] || rhythmDungeonNormalizeBestRow(null);
     const cc = rhythmDungeonCourse(course);
     const leftNow = rhythmDungeonLeft(st.daily, course);
-    const say = b.clears > 0 ? `${cc.label}は踏破ずみ！` : b.depth > 0 ? `あと${cc.floors - b.depth}階で踏破！` : 'どの段に潜る？';
+    const say = !introSeen ? 'クリアごとに強化を選んで潜るよ！' : b.clears > 0 ? `${cc.label}は踏破ずみ！` : b.depth > 0 ? `あと${cc.floors - b.depth}階で踏破！` : 'どの段に潜る？';
     return React.createElement("div", {
       "data-mh-screen": true,
       "data-rhythm-dungeon": "entry",
