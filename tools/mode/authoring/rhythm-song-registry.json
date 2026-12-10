@@ -2673,7 +2673,7 @@
    "chainShapes": true,
    "energySpread": true,
    "sustainScale": {
-    "EXPERT": 0.7,
+    "EXPERT": 0.55,
     "NORMAL": 0.7
    },
    "masterDensity": 1.15
