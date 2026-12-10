@@ -8720,3 +8720,17 @@ songId `matane_no_atode`。元の音源(mp3)・ジャケット・歌詞カード
   (BPM116 のゆったりした曲で量が少ない)。テンポ感の近い Nothing Without You(7/8/12/18/24)あたりを狙って `rhythm-chart-tune.js` の候補から選び Lv.6/7/12/19/26。
   `sustainScale:{EXPERT:0.85}` は HELL の帯の割合を EXPERT 以上にするため(ココ☆ナツと同じ)。休みなし秒の※(EASY 3.6・MASTER 32.4)は、曲が切れ目なく続くバラードのため
 - **HELL**: `rhythm-hell-mix.js` の variant 0・量そのままで Lv.35(1曲目 BRAND NEW SKY と同じく MASTER+9 前後)。112.63秒のタップを右へ寄せて、空中スライド中の交差を0件にした
+
+## 新曲 MAKE ROOM(2026-12-10・ビートP500・台帳 r1210-035 とその追記)
+
+社長「新曲 メロソ（メロぱんまん）」「チェインスライド実装後の新曲だからチェインの特性うまくいかして作ってね」。難易度は社長「少し高めにして」。
+songId `make_room`。元の音源(mp3)・ジャケット・歌詞カードは `tools/art-sources/song-audio/make_room/`。作業メモ `docs/progress/make-room-2026-12-10/README.md`。
+
+- **音源**: 48kHz・192kbps のまま。頭に無音 +2000ms(音が0.02秒から鳴るので)。×1.17 で -15.07 LUFS / -1.00 dBTP(真のピークの上限で止めた・圧縮なし)
+- **テンポ**: 154.91 BPM・3拍子・拍の頭 2147.7ms(自動の判定のまま)。音は 103.27 BPM の16分の3連の刻みで、154.91 の16分(96.8ms)と同じ格子。
+  打点の強さで重み付けした ±15ms の乗り: 154.91(16分) 0.488(でたらめの1.57倍)/ 103.27(16分) 0.295(1.43倍)/ 206.55(8分) 0.304(1.47倍)。3拍子の1小節が 103BPM の2拍
+- **歯ごたえ**: `challengeFactor:1.18`・`chartIntensity:'mild'`(社長「難易度は少し高めにして」)。自動のままだと Lv.7/8/12/17/25 で、EXPERT・MASTER が公開中の曲の下の4分の1
+  (中央 EXPERT 23・MASTER 30)、HARD→EXPERT のノーツ数の差も帯より小さい。`rhythm-chart-tune.js` の候補から「少し高め」に当たる案を選び Lv.8/10/17/25/31
+- **CHAIN SLIDE**: 曲の一覧に `refShapes:true`(参考の型。CHAIN SLIDE の型4つを含む)。そのあと `rhythm-chain-slide-add.js` で残った短いなぞる帯を急な CHAIN SLIDE に。
+  HARD 以下には入れない。HELL は置き換えると親指2本で押せない所ができる3本(14.54・25.97・81.93秒)を `--skip` で外した
+- **HELL**: `rhythm-hell-mix.js` の variant 1・`hellDensity:0.85`(休みの決まり 1秒以上の休みが1分に3回以上を満たすため)で Lv.44。指が同じ位置に来る形は `rhythm-hell-sameplace-fix.js` で0件
