@@ -156,8 +156,10 @@ for(const s of runtime.RHYTHM_PROTO_SONGS||[])for(const [d,c] of Object.entries(
   const OVER_CAP={monster_hero_another:1,six_eternel_beat:5,stay_with_me:2,kiki_issen:3,sad_song_short:1};
   const bad=[];
   for(const s of runtime.RHYTHM_PROTO_SONGS||[]){const c=(s.difficulties||{}).HELL;if(!c||!Array.isArray(c.notes)||!R.hasSky(c.notes))continue;
-    const id=s.songId.replace(/_hell_debug$/,''),n=SP.skyHits(c.notes).length,cap=Math.max(SP.SAME_PLACE_ALLOW(c.level),OVER_CAP[id]||0);
-    if(n>cap)bad.push(`${id} Lv.${c.level} ${n}件(上限${cap})`);}
+    // 許す数は、譜面を作ったときの Lv.(付け直す前の Lv. の控え・2026-12-10 r1210-090)で決める。控えに無い新しい曲は表示の Lv.
+    const id=s.songId.replace(/_hell_debug$/,''),lv=runtime.chartJudgeLevel?runtime.chartJudgeLevel(id,'HELL',c):c.level;
+    const n=SP.skyHits(c.notes).length,cap=Math.max(SP.SAME_PLACE_ALLOW(lv),OVER_CAP[id]||0);
+    if(n>cap)bad.push(`${id} Lv.${lv} ${n}件(上限${cap})`);}
   ok('HELL の「指が同じ位置に来る形」は Lv. ごとの許す数まで',bad.length===0,bad.slice(0,8).join(' / '));}
 // 8. 押さえ中の交差を控えより増やさない(控えに無い譜面は0)
 {const now=heldCrossCounts(),b=fs.existsSync(HELD_CROSS_BASELINE)?JSON.parse(fs.readFileSync(HELD_CROSS_BASELINE,'utf8')).charts:null;
