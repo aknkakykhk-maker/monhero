@@ -9,6 +9,7 @@
 //             自分の結果 → みんなの結果 → 次へ、を n 曲続ける。曲ごとに部屋の持ち物(参加者・知らせ・結果)の大きさも出す
 //     nav  … HOME ⇄ マーケット・モンヒロバトル・モンヒロビート・設定・カード・ライフ・神殿 を n 周
 //     --retainers <印> … はがれた部品にこの印が出たら、それを根もとから握っている鎖を1回だけ出す(ヒープの写しを取るので重い)
+//     --keep-console … 測る前に開発ツールの console の控えを捨てない(控えが部品を握るので、はがれた部品が実機より多く見える)
 //     --detached … 回ごとに、はがれた部品(画面から外れたのに握られている部品)を根もとの印ごとに数える
 //     --boot … 起動画面の部品と絵が残っているかを回ごとに出す
 //     --novel <回> … 始める前に、事件簿を開いてこの回数送ってから閉じる(開かない回と比べる)
@@ -46,6 +47,7 @@ const IMG_DOM = args.includes('--img-dom'); // 回ごとに、画面の <img>・
 const BOOT = args.includes('--boot'); // 起動画面(静的な #loading・React の起動の画面)の部品と絵が残っているかを回ごとに出す
 const RETAINERS = opt('--retainers', ''); // --detached と一緒に: この印(例 data-rhythm-play-area)のはがれた部品が出たら1回だけ、ヒープの写しから「根もとから握っている鎖」を出す
 const DETACHED = args.includes('--detached') || !!RETAINERS; // 回ごとに、画面から外れたのに握られている部品(はがれた部品)を、根もとの印ごとに数えて出す
+const KEEP_CONSOLE = args.includes('--keep-console'); // 測る前に開発ツールの console の控えを捨てない(2026-12-10 までの測り方。控えが部品を握る)
 const NOVEL = Number(opt('--novel', '0')); // 始める前に事件簿を開いてこの回数送り、閉じる(事件簿が裏で残す物を見る)
 const PORT = 8000 + Math.floor(Math.random() * 900);
 let playwright;
@@ -171,6 +173,9 @@ const infra = async (browser) => {
   let crashed = null; const t0 = Date.now();
   page.on('crash', () => { crashed = crashed || `${Math.round((Date.now() - t0) / 1000)}秒`; });
   const errors = []; page.on('pageerror', (e) => errors.push(String(e).slice(0, 140)));
+  // 部品を添えた console の知らせ(開発ツールの控えが部品を握り続ける。実機のふつうの Chrome には無い握り)
+  const nodeMsgs = {};
+  page.on('console', (m) => { try { if (m.args().some((a) => { const o = a._remoteObject || (a._object && a._object._remoteObject) || {}; return o.subtype === 'node'; }) || /aria-hidden|Element with focus/.test(m.text())) { const k = `${m.type()}: ${m.text().replace(/\s+/g, ' ').slice(0, 90)}`; nodeMsgs[k] = (nodeMsgs[k] || 0) + 1; } } catch (e) {} });
   const seedPage = (pg) => pg.addInitScript(() => {
     const put = (k, v) => localStorage.setItem(k, JSON.stringify(v));
     put('mh_breeder_name', '検査ブリーダー'); put('mh_breeder_icon', '🐣'); put('mh_onboarded', true); put('mh_tutorial_seen_v1', true);
@@ -262,6 +267,8 @@ const infra = async (browser) => {
   const rows = [];
   const mark = async (label) => {
     if (crashed) return null;
+    // 開発ツールの console の控えを捨てる(控えが部品を握っていると、画面から外した部品が残って見える)
+    if (!KEEP_CONSOLE) { await cdp.send('Runtime.discardConsoleEntries').catch(() => {}); await cdp.send('Log.clear').catch(() => {}); }
     if (!NO_GC) {
       await cdp.send('HeapProfiler.collectGarbage').catch(() => {}); await page.waitForTimeout(400);
       await cdp.send('HeapProfiler.collectGarbage').catch(() => {});
@@ -550,6 +557,7 @@ const infra = async (browser) => {
     if (!crashed) { await goHome(); await page.waitForTimeout(6000); await mark('最後の HOME'); }
   } catch (e) { console.log(`止まった: ${String(e.message).split('\n')[0].slice(0, 160)}`); }
   console.log(crashed ? `★ページが落ちた(起動から ${crashed}・${rows.length - 1} 回目のあと)` : 'ページは落ちなかった');
+  if (Object.keys(nodeMsgs).length) console.log(`部品を添えた console の知らせ: ${Object.entries(nodeMsgs).sort((a, b) => b[1] - a[1]).slice(0, 5).map(([k, n]) => `${k} ×${n}`).join(' / ')}`);
   if (errors.length) console.log(`実行時エラー: ${[...new Set(errors)].slice(0, 3).join(' / ')}`);
   if (JSON_OUT) fs.writeFileSync(JSON_OUT, JSON.stringify({ flow: FLOW, n: N, cpu: CPU, memLimit: MEM_LIMIT, crashed, rows }, null, 1));
   await browser.close().catch(() => {}); server.close();
