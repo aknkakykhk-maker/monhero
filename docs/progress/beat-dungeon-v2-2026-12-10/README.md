@@ -39,3 +39,19 @@
 | 落とし物を拾った | ![](v2-6-found-320x568.webp) | ![](v2-6-found-390x844.webp) | ![](v2-6-found-844x390.webp) |
 | 地図の装備の列 | ![](v2-7-map-gear-320x568.webp) | ![](v2-7-map-gear-390x844.webp) | ![](v2-7-map-gear-844x390.webp) |
 | 宝箱・祭壇の扉 | ![](v2-8-doors-treasure-320x568.webp) | ![](v2-8-doors-treasure-390x844.webp) | ![](v2-8-doors-treasure-844x390.webp) |
+
+## 段3: 持ち越しの装備・付け替えの画面・分解と鍛える・ランキングを分ける
+
+- 保存(新しいキー2つ): `mh_rhythm_dungeon_gear_v1`(持ち物 60個まで・音のかけら)・`mh_rhythm_dungeon_loadout_v1`(付けている3つ)。読み込みは正規化。今のキーは `best_v1` に `endlessGear` の行を足し、`run_v1` に項目を足すだけ
+- 潜り始めに付けている3つを持ち込む(最大ライフの差もその場で)。無限回廊は「装備で潜る / 素潜り」を選べる(素潜りは何も持ち込まない)
+- 潜りを終えたら(帰還・力尽きた・踏破のどれでも)拾った物を持ち帰る。入りきらない分は音のかけらへ。持ち込んだ物は二重にしない
+- 装備の画面: 枠3つ・全部/腕/胸/お守りのタブ・持ち物(同じ形の札・付・NEW・+鍛えた数)・中身・分解(2回押す・付けている物と鍵の物は不可)・鍛える(かけら: ふつう4/めずらしい6/レア10/伝説16 × 次の段・+5まで・決まった効果の数字 +10%/段)・付ける/外す
+- 週間ランキング: 素潜りは今の表 `rhythm_dungeon_weekly`(今までの記録もここ)・装備ありは新しい表 `rhythm_dungeon_weekly_gear`。SQL は `docs/sql/rhythm-dungeon/RHYTHM_DUNGEON_WEEKLY_GEAR_APPLY.sql`(足すだけ・**窓口が流す**)。流すまでは装備ありの送り・読みだけ止まる(素潜りは今のまま)
+- 本体(60-app.jsx)は2か所: 送るとき装備ありかを見る・ランキングの読み出しに geared を渡す
+
+| | 縦 320×568 | 縦 390×844 | 横 844×390 |
+|---|---|---|---|
+| 装備の画面 | ![](v2-9-gear-320x568.webp) | ![](v2-9-gear-390x844.webp) | ![](v2-9-gear-844x390.webp) |
+| 無限回廊の入口(装備で潜る / 素潜り) | ![](v2-10-endless-entry-320x568.webp) | ![](v2-10-endless-entry-390x844.webp) | ![](v2-10-endless-entry-844x390.webp) |
+| 持ち帰った結果 | ![](v2-11-endless-result-320x568.webp) | ![](v2-11-endless-result-390x844.webp) | ![](v2-11-endless-result-844x390.webp) |
+| ランキング(素潜り / 装備あり) | ![](v2-12-ranking-320x568.webp) | ![](v2-12-ranking-390x844.webp) | ![](v2-12-ranking-844x390.webp) |

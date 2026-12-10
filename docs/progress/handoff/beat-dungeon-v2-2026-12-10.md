@@ -19,7 +19,7 @@
 |---|---|---|
 | 1 | 分かれ道(普通・呪い・休憩所・謎・番人の前室)・呪い5つ・強化4つ(ボス殺し・予知・呪い返し・完璧の加護) | PR #9590(ミハリ待ち・枝 `claude/beat-dungeon-v2-stage1`) |
 | 2 | 落とし物(持ち越し前提の形)・宝箱の部屋・祭壇・盾・不屈 | 枝 `claude/beat-dungeon-v2-stage2`(段1の上・段1のマージ後に PR) |
-| 3 | 持ち越しの装備(新しいキー2つ)・付け替えの画面・分解と鍛える・ランキング2つ(SQL は窓口へ) | まだ |
+| 3 | 持ち越しの装備(新しいキー2つ)・付け替えの画面・分解と鍛える・ランキング2つ(SQL は窓口へ) | 枝 `claude/beat-dungeon-v2-stage3`(段2の上)。SQL `docs/sql/rhythm-dungeon/RHYTHM_DUNGEON_WEEKLY_GEAR_APPLY.sql` は窓口へ送った |
 | 4 | 判定ごとにライフを足す入口(癒やし・なぞり・吸い取り・背水)・ボスの仕掛け・消える/揺れる/色なし | まだ |
 | 5 | ビートPの店・助手が一緒に叩く・助手の部屋・レーン入れ替え・片手だけ | まだ |
 
@@ -40,3 +40,10 @@
 - 潜りの装備は run.loot(拾った物)と run.gear(枠 → uid)。段3で持ち帰り(`mh_rhythm_dungeon_gear_v1`)・潜り始めに付けた物を持ち込む(`mh_rhythm_dungeon_loadout_v1`)
 - 画面: 「落とし物を拾った」(run.found があるとき・強化を選ぶ前)・地図の装備の列・宝箱と祭壇の扉
 - 検査のブラウザでは落とし物は運しだいなので、越えたあと found を空にしてから進め、最後に拾った画面をわざと出して見る
+
+## 段3の作り
+- 計算: `39-rhythm-dungeon.jsx` の「持ち帰り・持ち込み・分解・鍛える」の節(`rhythmDungeonNormalizeGear`・`rhythmDungeonCarryIn`・`rhythmDungeonBringHome`・`rhythmDungeonSalvage`・`rhythmDungeonForge`・`rhythmDungeonSetLoadout`)。記録は `rhythmDungeonMergeBest` が装備ありの無限回廊を `endlessGear` へ
+- 保存の窓口 `RHYTHM_DUNGEON_STORE` が gear・loadout も読み書きする(patch に gear / loadout)。`rhythmDungeonCloseRun` で持ち帰る
+- 画面: `RhythmDungeonGearScreen`(入口の「装備」)・無限回廊の入口の 装備で潜る / 素潜り・ランキングの 素潜り / 装備あり
+- 通信: `39-rhythm-dungeon-rank-api.jsx` の3つの関数に geared(装備ありは別の表と関数・無い環境では装備ありだけ止める)
+- 本体: 60-app.jsx の setSubmitter(`st.last.geared` を見る)と rhythmDungeonRankApi(geared を渡す)

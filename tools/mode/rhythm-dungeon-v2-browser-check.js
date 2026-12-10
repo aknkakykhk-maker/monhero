@@ -70,7 +70,11 @@ const click = (page, sel) => page.evaluate((s) => { const el = document.querySel
   const ctx = await browser.newContext({ viewport: { width: W, height: H } });
   await ctx.addInitScript(seed(true));
   await ctx.addInitScript(() => { localStorage.setItem('mh_rhythm_dungeon_v2_preview_proto', '1'); });
-  await ctx.route(/\/rest\/v1\/(rpc\/)?rhythm_dungeon_weekly/, (r) => r.fulfill({ status: 200, contentType: 'application/json', body: '[]' }));
+  const gearPuts = [];
+  await ctx.route(/\/rest\/v1\/rpc\/rhythm_dungeon_weekly_gear_put/, (r) => { try { gearPuts.push(JSON.parse(r.request().postData() || '{}')); } catch (_) {} r.fulfill({ status: 200, contentType: 'application/json', body: '"ok"' }); });
+  await ctx.route(/\/rest\/v1\/rpc\/rhythm_dungeon_weekly(_gear)?_place/, (r) => r.fulfill({ status: 200, contentType: 'application/json', body: '12' }));
+  await ctx.route(/\/rest\/v1\/rpc\/rhythm_dungeon_weekly_put/, (r) => r.fulfill({ status: 200, contentType: 'application/json', body: '"ok"' }));
+  await ctx.route(/\/rest\/v1\/rhythm_dungeon_weekly(_gear)?\?/, (r) => r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(['あおぞら', 'こだま', 'ひかり', 'もちもち'].map((n, i) => ({ breeder_id: `bot${i}xxxxx`, week: '2026-12-07', user_name: n, icon: null, profile_frame: null, depth: 30 - i * 4, score: 20000000 - i * 1000000, updated_at: '2026-12-10T00:00:00Z' }))) }));
   const page = await ctx.newPage();
   page.on('pageerror', (e) => errors.push(String(e && e.message || e)));
   await openModeSelect(page);
@@ -158,6 +162,67 @@ const click = (page, sel) => page.evaluate((s) => { const el = document.querySel
   await click(page, '[data-rhythm-dungeon-door="altar"]');
   await click(page, '[data-rhythm-dungeon-enter]');
   check('祭壇: ライフ −300 で落とし物の画面', await screenIs(page, 'found') && await page.evaluate(() => { const r = RHYTHM_DUNGEON_STORE.get().run; return r.life === 600 && r.floor === 8 && ['R', 'L'].includes(r.found.rarity); }));
+  // ── 段3: 装備の画面・持ち込み・持ち帰り・ランキングを分ける ──
+  await page.evaluate(async () => { await RHYTHM_DUNGEON_STORE.update((s) => (s.run ? rhythmDungeonCloseRun(s, rhythmDungeonRetreat({ ...s.run, next: null })) : null)); await RHYTHM_DUNGEON_STORE.update(() => ({ last: null })); });
+  const gearSeed = { items: [
+    { uid: 'seedband01', base: 'mochi_band', rarity: 'N', affixes: [], plus: 2, floor: 3, isNew: false },
+    { uid: 'seedplate1', base: 'golem_plate', rarity: 'R', affixes: [{ k: 'life', v: 60 }, { k: 'boss', v: 10 }], plus: 0, floor: 5, isNew: false },
+    { uid: 'seedmia001', base: 'mia_score', rarity: 'U', affixes: [{ k: 'heal', v: 20 }], plus: 0, floor: 7, isNew: true },
+    { uid: 'seedpix001', base: 'tiger_claw', rarity: 'U', affixes: [{ k: 'score', v: 2 }], plus: 1, floor: 4, isNew: false },
+    { uid: 'seedmono01', base: 'monol_mirror', rarity: 'L', affixes: [{ k: 'curse', v: 20 }, { k: 'life', v: 40 }], plus: 0, floor: 12, isNew: false },
+    { uid: 'seedleaf01', base: 'oboro_leaf', rarity: 'N', affixes: [], plus: 0, floor: 2, isNew: false },
+    { uid: 'seedham001', base: 'ham_pouch', rarity: 'N', affixes: [], plus: 0, floor: 6, isNew: false },
+    { uid: 'seedeye001', base: 'suezo_lens', rarity: 'N', affixes: [], plus: 0, floor: 3, isNew: false },
+    { uid: 'seedmua001', base: 'charm_mua', rarity: 'L', affixes: [{ k: 'heal', v: 15 }, { k: 'score', v: 1 }], plus: 0, floor: 10, isNew: false },
+  ], shards: 46 };
+  await page.evaluate(async (g) => { await RHYTHM_DUNGEON_STORE.update(() => ({ gear: g, loadout: { arm: 'seedband01', chest: 'seedplate1', charm: 'seedmua001' } })); }, gearSeed);
+  check('装備の保存は新しいキー(mh_rhythm_dungeon_gear_v1・loadout_v1)', await page.evaluate(async () => { const g = await storeGet('mh_rhythm_dungeon_gear_v1', null); const l = await storeGet('mh_rhythm_dungeon_loadout_v1', null); return !!g && g.items.length === 9 && l && l.chest === 'seedplate1'; }));
+  await openModeSelect(page);
+  await click(page, '[data-rhythm-mode-dungeon]');
+  await screenIs(page, 'entry');
+  check('入口に「装備」', !!(await page.$('[data-rhythm-dungeon-gear-open]')));
+  await click(page, '[data-rhythm-dungeon-gear-open]');
+  check('装備の画面(枠3つ・持ち物9つ)', await screenIs(page, 'gear') && await page.evaluate(() => document.querySelectorAll('[data-rhythm-dungeon-slot]').length === 3 && document.querySelectorAll('[data-rhythm-dungeon-item]').length === 9));
+  await click(page, '[data-rhythm-dungeon-item="seedmia001"]');
+  check('NEW の物を選ぶと NEW が外れる', await page.waitForFunction(() => !document.querySelector('[data-rhythm-dungeon-item="seedmia001"] .nw'), null, { timeout: 4000 }).then(() => true).catch(() => false));
+  await shot(page, 'v2-9-gear');
+  await click(page, '[data-rhythm-dungeon-wear]');
+  check('付けるとお守りの枠が入れ替わる', await page.waitForFunction(() => RHYTHM_DUNGEON_STORE.get().loadout.charm === 'seedmia001', null, { timeout: 4000 }).then(() => true).catch(() => false));
+  await click(page, '[data-rhythm-dungeon-item="seedleaf01"]');
+  await click(page, '[data-rhythm-dungeon-salvage]');
+  check('分解は2回押すと(1回目は かけら +2 の確かめ)', await page.evaluate(() => /かけら \+2/.test(document.querySelector('[data-rhythm-dungeon-salvage]')?.innerText || '')));
+  await click(page, '[data-rhythm-dungeon-salvage]');
+  check('分解すると持ち物が減り、かけら +2', await page.waitForFunction(() => { const g = RHYTHM_DUNGEON_STORE.get().gear; return g.items.length === 8 && g.shards === 48; }, null, { timeout: 4000 }).then(() => true).catch(() => false));
+  await click(page, '[data-rhythm-dungeon-item="seedband01"]');
+  await click(page, '[data-rhythm-dungeon-forge]');
+  check('鍛える: もち肌 +2 → +3(かけら −12)', await page.waitForFunction(() => { const g = RHYTHM_DUNGEON_STORE.get().gear; return g.items.find((x) => x.uid === 'seedband01').plus === 3 && g.shards === 36; }, null, { timeout: 4000 }).then(() => true).catch(() => false));
+  await page.evaluate(() => [...document.querySelectorAll('button')].find((b) => /入口へ戻る/.test(b.innerText))?.click());
+  // 無限回廊: 装備で潜る(持ち込み)と素潜り
+  await page.evaluate(async () => { await RHYTHM_DUNGEON_STORE.update((s) => ({ daily: { ...s.daily, counts: { ...s.daily.counts, endless: 0 } } })); });
+  await openModeSelect(page);
+  await click(page, '[data-rhythm-mode-endless]');
+  check('無限回廊の入口に 装備で潜る / 素潜り', await screenIs(page, 'entry-endless') && await page.evaluate(() => document.querySelectorAll('[data-rhythm-dungeon-bare]').length === 2));
+  await shot(page, 'v2-10-endless-entry');
+  await click(page, '[data-rhythm-dungeon-start]');
+  // 記録とランキングを見るため、この回は公開した後と同じ扱いにする(見る印の回は記録に入らない・別に確かめる)
+  await page.evaluate(async () => { await RHYTHM_DUNGEON_STORE.update((s) => ({ run: { ...s.run, preview: false } })); });
+  check('装備で潜ると持ち込み(最大ライフ 1000 + 130 + 60)', await screenIs(page, 'map') && await page.evaluate(() => { const r = RHYTHM_DUNGEON_STORE.get().run; return r.geared === true && r.loot.length === 3 && r.maxLife === 1190; }));
+  await click(page, '[data-rhythm-dungeon-dive]'); await screenIs(page, 'reveal');
+  await page.evaluate(async () => { await rhythmDungeonFinishFloor({ score: 900000, maxCombo: 200, cleared: true, dungeonEndLife: 800 }); });
+  await page.evaluate(async () => { await RHYTHM_DUNGEON_STORE.update((s) => ({ run: { ...s.run, picksLeft: 0, offer: [], found: null, loot: [...s.run.loot.filter((x) => s.run.carried.includes(x.uid)), { uid: 'homeclaw01', base: 'tiger_claw', rarity: 'U', affixes: [{ k: 'boss', v: 9 }], plus: 0, floor: 1, isNew: true }] } })); });
+  await screenIs(page, 'map');
+  await click(page, '[data-rhythm-dungeon-retreat]');
+  check('帰還すると拾った物を持ち帰る(結果に1個)', await screenIs(page, 'result') && await page.evaluate(() => /拾った物を 1個 持ち帰った/.test(document.querySelector('[data-rhythm-dungeon="result"]')?.innerText || '') && RHYTHM_DUNGEON_STORE.get().gear.items.some((x) => x.uid === 'homeclaw01' && x.isNew)));
+  check('装備ありの回は記録の endlessGear に入る(素潜りの endless は変えない)', await page.evaluate(() => { const b = RHYTHM_DUNGEON_STORE.get().best; return b.endlessGear && b.endlessGear.weekDepth === 1; }));
+  await shot(page, 'v2-11-endless-result');
+  await page.waitForTimeout(1500);
+  check('装備ありの回は rhythm_dungeon_weekly_gear_put へ送る', gearPuts.length >= 1 && gearPuts[gearPuts.length - 1].p_depth === 1);
+  await click(page, '[data-rhythm-dungeon="result"] .mhg-plate:not(.thin)');
+  await screenIs(page, 'entry-endless');
+  await click(page, '[data-rhythm-dungeon-ranking]');
+  check('ランキングは 素潜り / 装備あり の2つ', await screenIs(page, 'ranking') && await page.evaluate(() => document.querySelectorAll('[data-rhythm-dungeon-rank-kind] button').length === 2));
+  await page.waitForTimeout(600);
+  await shot(page, 'v2-12-ranking');
   check('ページのエラーが無い', errors.length === 0, errors.slice(0, 3).join(' / '));
   await browser.close();
   console.log(ng ? `NG ${ng} 件` : '全部 OK');
