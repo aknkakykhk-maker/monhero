@@ -35,6 +35,17 @@
 // 迷ったら「公開初日に遊ぶ人がこれを読んで意味が分かるか」で決める。
 const CHANGELOG = [
   {
+    date: "2026-12-10 17:23", type:'content', group:'rhythm', title:'「ダンジョン」と「無限回廊」で遊べるようになりました', status:'new',
+    helpId:'rhythm-dungeon', releaseFlag:'rhythmDungeon',
+    assistantNotice:{ id:'update_notice_rhythm_dungeon_v1', type:'content' },
+    items:[
+      'モード選びに「ダンジョン」と「無限回廊」が増えました。曲を1つの階として潜り、クリアするたびに強化を1つ選んで進みます。',
+      'ダンジョンは初級・中級・上級・HELL の4つの段です。1日に各段3回まで遊べて、最後の階を越えると踏破です。',
+      '無限回廊は終わりのないダンジョンです(1日1回)。どこまで潜れたかを週間ランキングで競います。',
+      '越えた階ごとにビートP +40、ボスの階は +100 がもらえます。力尽きても、それまでのぶんはそのままです。',
+    ],
+  },
+  {
     date: "2026-12-10 16:33", type:'update', group:'rhythm', title:'CHAIN SLIDE の色が群青になりました', status:'new',
     helpId:'rhythm-note-types',
     items:[

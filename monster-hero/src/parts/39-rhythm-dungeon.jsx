@@ -14,7 +14,8 @@
 //
 // 公開の印: RHYTHM_DUNGEON_PUBLIC_RELEASE が偽のあいだは、デバッグの「ビートダンジョンを見る」の印(端末だけ)を入れた人にしか出さない。
 
-const RHYTHM_DUNGEON_PUBLIC_RELEASE = false;
+// 2026-12-10 社長「これでよい」(実物の止め絵)・週間ランキングの表を窓口が用意・ミハリの確認つきで公開(r1209-017)
+const RHYTHM_DUNGEON_PUBLIC_RELEASE = true;
 // デバッグで見る印(端末だけ・mh_rhythm_dungeon_preview_proto)と rhythmDungeonOpen は 80-screen-rhythm-dungeon.jsx(ここは計算だけ)
 
 // 保存キー(新しく足すだけ。今の mh_* は変えない)

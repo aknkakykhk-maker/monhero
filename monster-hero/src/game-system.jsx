@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: e026f21dc165e84e
+// generated-sha256: 62c65e9cea366b80
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -43218,7 +43218,8 @@ const sbPutRhythmDungeonWeekly = async ({ breederId, key, week, name, icon, prof
 //
 // 公開の印: RHYTHM_DUNGEON_PUBLIC_RELEASE が偽のあいだは、デバッグの「ビートダンジョンを見る」の印(端末だけ)を入れた人にしか出さない。
 
-const RHYTHM_DUNGEON_PUBLIC_RELEASE = false;
+// 2026-12-10 社長「これでよい」(実物の止め絵)・週間ランキングの表を窓口が用意・ミハリの確認つきで公開(r1209-017)
+const RHYTHM_DUNGEON_PUBLIC_RELEASE = true;
 // デバッグで見る印(端末だけ・mh_rhythm_dungeon_preview_proto)と rhythmDungeonOpen は 80-screen-rhythm-dungeon.jsx(ここは計算だけ)
 
 // 保存キー(新しく足すだけ。今の mh_* は変えない)
