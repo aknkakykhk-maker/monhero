@@ -35,7 +35,7 @@
 // 迷ったら「公開初日に遊ぶ人がこれを読んで意味が分かるか」で決める。
 const CHANGELOG = [
   {
-    date: "2026-12-10 10:27", type:'update', group:'rhythm', title:'新しいノーツ「CHAIN SLIDE」が登場しました', status:'new',
+    date: "2026-12-10 08:24", type:'update', group:'rhythm', title:'新しいノーツ「CHAIN SLIDE」が登場しました', status:'new',
     helpId:'rhythm-note-types',
     assistantNotice:{ id:'update_notice_chain_slide_v1', type:'content' },
     items:[
