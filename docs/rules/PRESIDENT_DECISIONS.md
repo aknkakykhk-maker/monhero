@@ -2933,3 +2933,4 @@
 - 2026-12-10 r1210-085 ビート(ダンジョンのストーリー・社長 20:15): ストーリーの音楽はメロソ(メロぱんまん)の曲を使う(MAKE ROOM など)
 - 2026-12-10 r1210-086 ビート(ノーツ数・社長 20:20): 表示は分けてよいが、管理は合算(ノーツ+刻み・節)で考える。Lv. の計算も合算にし、公開中の曲の Lv. を付け直す(前後の一覧を社長が見てから)。そもそもスライドの難しさを Lv. に入れていないのもおかしい→スライドと CHAIN SLIDE(節・動き・12の形)の難しさも Lv. に入れる(session_0113GBaCYuyZLBjFf4wBDaMD)
 - 2026-12-10 r1210-087 窓口(見回り・20:35): 見回り係21が40回を超えたので見回り係22(session_0113GBaETdHXXd55satHXUTW)へ作り直し。新しい6本 trig_014dyXjYEQB19asJjQ5psSFn・trig_014JT52GRQHtq49Q4UN3ER64・trig_016MR5iowMW9qbMQ5SVW9xvy・trig_01VtJKeZKGhxPK6ZoXiRULne・trig_01CcgegURHBZfACigcjCQBGe・trig_014m98pYCe4FKQwcPup1bz4G。見回り係21の6本は止め、会話はしまった
+- 2026-12-10 r1210-088 開発(起動の暗い画面・社長 20:45): 止め絵とGIFを見て「このまま公開」。モッチーとゲージを先に出す・ぼかした背景・読み込み中の幕 90→50%(枝 claude/boot-dark-first-paint)
