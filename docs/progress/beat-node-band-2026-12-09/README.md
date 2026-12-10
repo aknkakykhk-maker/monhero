@@ -116,3 +116,18 @@
 | 「またね」のあとで EXPERT(0:25.5〜) | [mp4](songs/matane_no_atode-EXPERT.mp4) | [webp](songs/matane_no_atode-EXPERT.webp) |
 | 「またね」のあとで MASTER(0:19〜) | [mp4](songs/matane_no_atode-MASTER.mp4) | [webp](songs/matane_no_atode-MASTER.webp) |
 | 「またね」のあとで HELL(0:35〜) | [mp4](songs/matane_no_atode-HELL.mp4) | [webp](songs/matane_no_atode-HELL.webp) |
+
+## 見た目の比べ: 今の形 と 板の階段(2026-12-10 社長「白いタップが斜めの階段に続いてるのは俺らで言うチェインスライドだよ」)
+
+参考の画面(main の `docs/progress/chart-reference-2026-12-10/` の 04・05・10)では、チェインスライドは帯ではなく、節の1つ1つが平たい板として斜めの階段に並ぶ。
+今の見本と並べて比べられるよう、もう1つの見た目を作った(色は金橙のまま。向こうの白い板は写していない)。
+
+| | 見た目 | GIF(3倍ゆっくり・幅320・音なし) |
+|---|---|---|
+| ① 今の形 | 金橙の帯に、帯を横切る白い横線の節 | [look/1-band.gif](look/1-band.gif) |
+| ② 板の階段 | 帯はうすく、節の位置ごとに金橙の板(ノーツの板と同じ描き方・帯の1.6倍の幅)が階段に並ぶ | [look/2-steps.gif](look/2-steps.gif) |
+
+- 止め絵(上が①・下が②、同じ瞬間を4コマ): [look/compare.webp](look/compare.webp)
+- 曲は「だって、すきだもん…」MASTER の 0:04.9〜0:06.3(急にした CHAIN SLIDE がある所)
+- 判定・音・点数はどちらも同じ。変わるのは見た目だけ
+- ②は今デバッグの試し(`globalThis.MH_CHAIN_LOOK='steps'`)でだけ出る。社長が選んだほうを既定にする

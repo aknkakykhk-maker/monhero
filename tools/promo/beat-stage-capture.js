@@ -140,6 +140,8 @@ const slowClock = () => {
   if (SLOW < 1) await context.addInitScript(slowClock);
   // --node-band … CHAIN SLIDE の見本(r1209-017): 1秒以下の地上のなぞる帯を CHAIN SLIDE として描く・数える(ゲームのデバッグの試し MH_NODE_BAND_PROTO)
   //   --node-band-steep … 同じく、CHAIN SLIDE にした帯をその難易度の横の速さの上限の9割の斜めに引き直す(急な角度の見本)
+  // --chain-look steps … CHAIN SLIDE の見た目の案「板の階段」で撮る(2026-12-10・比べる見本)
+  if (arg('chain-look')) await context.addInitScript((look) => { window.MH_CHAIN_LOOK = look; }, arg('chain-look'));
   if (argv.includes('--node-band-steep')) await context.addInitScript(() => { window.MH_NODE_BAND_PROTO = 'steep'; });
   else if (argv.includes('--node-band')) await context.addInitScript(() => { window.MH_NODE_BAND_PROTO = true; });
   await context.addInitScript(seed(SONG));

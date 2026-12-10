@@ -64,7 +64,7 @@ const nodeCount = (palettes.match(/\bNODE: Object\.freeze\(\{[^}]*label:'金橙'
 check('ノーツの色の4組すべてに NODE(金橙)がある', nodeCount === 4, `${nodeCount}組`);
 check('頭の板・終わりの横棒が NODE の色', /if\(rhythmNoteIsNodeBand\(note\)\)return HEADS\.NODE;/.test(data) && /rhythmNoteIsNodeBand\(note\)\?RHYTHM_NOTE_COLORS\.NODE/.test(data) && /rhythmNoteIsNodeBand\(note\)\?'NODE'/.test(data));
 check('帯は NODE の色で塗り、紫の区切りの線は描かない', /o\.nodeBand=true;o\.slideRgb=RHYTHM_NOTE_COLORS\.NODE\.rgb;/.test(data) && /opts\.skySlideRgb\|\|opts\.nodeBand\?null:geo\.checkpoints/.test(data) && /!opts\.skySlideRgb&&!opts\.nodeBand&&band\.hasLines/.test(data));
-check('節の印を重ねる(帯を GPU で描くときも)', /if\(o\.nodeBand&&o\.pop===null\)drawNodeMarks\(geo,o\);/.test(data) && /out\.nodeLines=rhythmSlideCheckpointLines\(/.test(data));
+check('節の印を重ねる(帯を GPU で描くときも)', /if\(o\.nodeBand&&o\.pop===null\)\{if\(o\.nodeSteps\)drawNodeSteps\(note,geo,o\);else drawNodeMarks\(geo,o\);\}/.test(data) && /out\.nodeLines=rhythmSlideCheckpointLines\(/.test(data));
 
 // ===== 音・点数 =====
 check('節の音はタップ音のセットの end(playClear)を段階で鳴らす', /RHYTHM_NOTE_SE_RUNTIME\.playClear\(g\)/.test(play));

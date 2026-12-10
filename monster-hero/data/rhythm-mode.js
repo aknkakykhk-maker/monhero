@@ -862,6 +862,10 @@ const RHYTHM_NODE_BAND_PROTO=Object.freeze({on:()=>typeof globalThis!=='undefine
   // 'steep' … 急な角度の見本: CHAIN SLIDE にした帯を、その難易度の横の速さの上限の9割の斜めに引き直す(始まりの時刻・長さ・太さは同じ)
   steep:()=>typeof globalThis!=='undefined'&&globalThis.MH_NODE_BAND_PROTO==='steep',
   wants:note=>!!note&&note.type==='SLIDE'&&!rhythmSlideHasSky(note)&&Number(note.endTimeMs)-Number(note.timeMs)<=RHYTHM_CHAIN_SLIDE_PROTO_MAX_MS});
+// CHAIN SLIDE の見た目の案(2026-12-10 社長「白いタップが斜めの階段に続いてるのは俺らで言うチェインスライドだよ」)。
+//   'band' … 今の形(金橙の帯に白い横線の節) / 'steps' … 節の1つ1つを金橙の板にして階段に並べ、帯はうすく(板が主役)
+//   比べる見本のためのデバッグの試し(globalThis.MH_CHAIN_LOOK)。保存はしない。社長が選んだら既定を決める
+const rhythmChainSlideLook=()=>typeof globalThis!=='undefined'&&globalThis.MH_CHAIN_LOOK==='steps'?'steps':'band';
 // 急な角度の見本(デバッグの試し 'steep')。帯を1本の斜めに引き直す。始まりのレーンは元のまま。動く向きは元の帯と同じ
 // (まっすぐな帯は外側へ。並んだ2本が交差しないように)。幅 lo〜hi(その譜面のなぞる帯が使うレーンの範囲)からはみ出さない分だけ動かす
 const rhythmChainSlideProtoSteep=(note,speed,lo,hi)=>{
@@ -102233,6 +102237,15 @@ const rhythmBuildCanvasRenderer=()=>{
       ctx.strokeStyle='#ffffff';ctx.lineWidth=lw;ctx.beginPath();ctx.moveTo(x1-ext,line.y);ctx.lineTo(x2+ext,line.y);ctx.stroke();}
     ctx.lineCap='butt';ctx.globalAlpha=1;
   };
+  // ── CHAIN SLIDE の「板の階段」の案: 節の位置ごとに、金橙の板(ノーツの板と同じ描き方)を帯の幅で置く。奥の板から描く ──
+  const drawNodeSteps=(note,geo,opts)=>{
+    const nodes=geo.nodeLines;
+    if(opts.failed||!nodes||!nodes.length)return;
+    const list=nodes.slice().sort((a,b)=>a.y-b.y);
+    for(const line of list){const [x1,x2]=sizeX(line.x1,line.x2),w=(x2-x1)*1.6;if(!(w>4))continue;
+      const depth=Math.max(.75,Math.min(1,rhythmProjectionDepth(Math.max(0,Math.min(1,line.y/Math.max(1,cssH))))));
+      drawHead(note,{head:{cx:(x1+x2)/2,cy:line.y,w,h:HEAD_H}},{...opts,pressed:false,pop:null,monster:false,wide:false,depthScale:depth,brightness:1});}
+  };
   // ── スライドの帯を GPU で描く(作り替え B の S1)。drawSlide と同じ順・同じ色・同じ太さで、形だけ GPU が作る ──
   // (帯の形は rhythmCreateGpuSlideBand が譜面の座標で一度だけ GPU に置き、毎コマは曲の位置などの値だけ渡す)
   // 押さえている光(明るさの範囲・流れる筋)は判定ライン寄りだけを使うので、その範囲だけ CPU で刻む(travel.window)
@@ -103188,7 +103201,7 @@ const rhythmBuildCanvasRenderer=()=>{
       // 空中の段(試作): 高さのあるスライドは「空中の見せ方」で描く(社長: 左右は位置で分かるので色で分けない・地上のスライドは今の色のまま・空中は見せ方で分ける)
       if(rhythmSlideHasSky(note)){const th=rhythmSkyTheme();o.skySlideRgb=th.rgb;o.skySlideCore=th.core;o.skyHand=rhythmSkyHandOf(note);}
       // CHAIN SLIDE(r1209-017): 帯は金橙。紫の区切りの線は描かず、節の印(白い横線)を重ねる(drawNodeMarks)
-      else if(rhythmNoteIsNodeBand(note)){o.nodeBand=true;o.slideRgb=RHYTHM_NOTE_COLORS.NODE.rgb;}
+      else if(rhythmNoteIsNodeBand(note)){o.nodeBand=true;o.slideRgb=RHYTHM_NOTE_COLORS.NODE.rgb;o.nodeSteps=rhythmChainSlideLook()==='steps';}
       // 空中スライドの印の追従(試作・2026-10-10 社長「空中は…こいつが勝手に動いてる」):
       // 印は「指を置く目標」。指が帯に乗っている間だけ光らせ、外れている間は薄く欠けた見た目にする。
       // 押さえた指の位置には小さな赤い受け(輪)を出し、印と指のずれが見えるようにする。
@@ -103214,8 +103227,10 @@ const rhythmBuildCanvasRenderer=()=>{
         if(geo.skyShadow&&isSlide&&geo.head&&!skyZOn()){const sh=geo.skyShadow,hd=geo.head;ctx.globalAlpha=o.alpha*.7;ctx.strokeStyle=`rgba(${o.slideRgb||RHYTHM_NOTE_COLORS.SLIDE.rgb},.75)`;ctx.lineWidth=1.6;ctx.beginPath();ctx.moveTo(sh.cx,sh.cy);ctx.lineTo(hd.cx,hd.cy);ctx.stroke();ctx.globalAlpha=1;}
         if(geo.band)drawBand(geo,o);
         if(geo.decor)drawDecor(geo,o);
-        if(geo.slide)drawSlide(geo,o,note);
-        else if(geo.slideGpu)drawSlideGpu(note,geo,o);
+        // CHAIN SLIDE の「板の階段」の案は、帯をうすく描く(板が主役)
+        const bandO=o.nodeSteps?{...o,alpha:o.alpha*.22}:o;
+        if(geo.slide)drawSlide(geo,bandO,note);
+        else if(geo.slideGpu)drawSlideGpu(note,geo,bandO);
         drawEndBar(note,geo,o);
         if(holdTrace&&o.pressed&&!o.failed&&!o.slideOff)this.drawHoldTrace(note,geo,o);
       }
@@ -103236,7 +103251,7 @@ const rhythmBuildCanvasRenderer=()=>{
         if(note.type==='FLICK'||note._rhythmOriginalType==='FLICK')drawSkyFlickMark(note,geo.head,o);
       }else if(skyPlate||!(geo.skyShadow&&!isSlide&&o.pop===null))drawHead(note,geo,headOpts);
       // CHAIN SLIDE の節の印は、押さえている光と頭の板の上に描く(押さえている間、頭の板は判定ラインに留まるので、下に描くと重なった瞬間が隠れる)
-      if(o.nodeBand&&o.pop===null)drawNodeMarks(geo,o);
+      if(o.nodeBand&&o.pop===null){if(o.nodeSteps)drawNodeSteps(note,geo,o);else drawNodeMarks(geo,o);}
       // ききノーツ(r1119-141): 頭にききのリボンをぴょこんと付ける。必殺ノーツは上にピンクの剣を置き(リボンは右上へ)、叩いたら消える。顔と同じく最後にまとめて貼る
       if(note._mhCharge&&geo.head&&!o.failed&&o.pop===null&&rhythmNoteVisualType(note)==='TAP'){
         const fin=note._mhCharge===2,nh=HEAD_H*HEAD_THICK*(o.depthScale||1)*sizeScale*(fin?1.9:1),nw=geo.head.w*sizeScale*(fin&&(Number(note.subLaneWidth)||2)<=4?2.6:1),a=Math.min(1,o.alpha);
