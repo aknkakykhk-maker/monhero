@@ -102,6 +102,8 @@ const IMAGE_HOST_FILES = [
   'data/success-items.js',
   // モンヒロサクセスの景色(images/success/scenes/…)。まだ index.html からは読まれない
   'data/success-scenes.js',
+  // 起動の読み込み画面の歩くモッチー(BOOT_MOCCHI_WALK)。本体やデータより先に取るので index.html に直に書いている(2026-12-10 r1210-002)
+  'index.html',
 ];
 let imageCount = 0, imageChanged = 0;
 for (const rel of IMAGE_HOST_FILES) {

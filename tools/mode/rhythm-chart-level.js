@@ -229,7 +229,84 @@ const noteWork=(note,previous,context,WORK)=>{
 // これより少ないノーツの譜面は測らない。数個しか無い確認用の型は、
 // 「いちばん忙しい4秒」を取っても意味のある数字にならない。
 const LEVEL_MIN_NOTES=8;
-const chartStrain=(chart,{formula='v3'}={})=>{
+// --- 刻み(帯の途中のコンボ。CHAIN SLIDE の節を含む)を合算して数える(2026-12-10 r1210-086・社長「表示は分けていいけど、管理的には合算で考えてね」「Lv. の計算も合算に」) ---
+// スコア・コンボ・称号は刻みも1つのノーツとして数えている(13-bgm-and-rhythm-settings.jsx)。Lv. も同じ数え方にそろえるため、
+// 刻み1つを、その時刻に TICK_WORK の仕事として足す(押し始めのノーツの重さには乗せない。帯の途中で起きるので skyCross と同じ足し方)。
+// 刻みの時刻はゲームと同じ関数(rhythmComboTickTimes)で出す(loadRuntimeSongs().chartTickTimes)。ticks を渡さなければ今までと1つも変わらない
+// ★社長が前後の一覧を見て OK するまで、表示の Lv.(--write)は刻みなしのまま。一覧: node tools/mode/rhythm-level-combined-report.js
+const TICK_WORK=1;
+// --- スライドの動きの難しさ(2026-12-10 r1210-086 追記・社長「そもそもスライドを難易度にいれてないのもおかしいね」「チェインスライドもちゃんと入れてね」) ---
+// 今の式は、SLIDE の難しさを「帯の頭のノーツに、折り返し0.2×回数(最大0.8)と、いちばん速い区間の速さ(最大0.9)を足す」だけで見ている。
+//   足りない所: ①動いた区間の数・幅(長く何度も動いても、頭の1回ぶん) ②折り返しの急さ(ゆっくりの折り返しも急な折れも同じ0.2)
+//   ③止まって動くをくり返す(階段) ④両手が同時に動く(鏡) ⑤片手で押さえながら、もう片手で動かす・動いている帯の最中に叩く
+//   ⑥それが起きた**時刻**(頭にまとめて足すので、帯の途中が忙しくても「いちばん忙しい4秒」に乗らない)
+// そこで、帯の各区間(折れ点から折れ点)を、その区間の終わりの時刻の仕事として足す。重さの物差しは今の式の中にある値にそろえる:
+//   move  … 区間の速さ÷快適な速さ(HAND_MODEL.laneSpeedComfort・上限 laneBoostMax)。「同じ距離・時間を跳ぶタップの横移動の重さ」と同じ
+//   turn  … 向きが反対になる折れ1回。急さ(前後の区間の遅いほうの速さ÷快適な速さ・上限1)を掛ける
+//   stopGo… 止まってから同じ向きへまた動く(階段)。止まりが無いまま折れる turn より軽い
+//   twin  … ほかの帯も同時に動いている区間(鏡。2本ぶんの move・turn はもう数えているので、左右対称で読みやすいぶん軽め)。pinned … ほかの帯を押さえたまま動く区間(端を押さえながら)
+//   tapOnMove … 動いている帯の最中に、ほかのノーツを叩く(折れ目でタップ)
+// CHAIN SLIDE は SLIDE と同じ形のデータ(節つき)なので、同じ式で数える。12の形の名前はゲームの譜面に残らないので、形は動きから測る
+// 3つの強さ(SLIDE_MOTION_PRESETS)で比べ、社長が選ぶ。slide を渡さなければ今までと1つも変わらない
+const SLIDE_MOTION_BASE=Object.freeze({move:1,turn:.5,stopGo:.25,twin:.3,pinned:.3,tapOnMove:.4});
+const scaleMotion=k=>Object.freeze(Object.fromEntries(Object.entries(SLIDE_MOTION_BASE).map(([key,v])=>[key,v*k])));
+const SLIDE_MOTION_PRESETS=Object.freeze({mild:scaleMotion(.5),normal:SLIDE_MOTION_BASE,strong:scaleMotion(1.5)});
+const MOTION_EPS=.01,MOTION_FULL_LANES=1;
+// 帯の区間(動く・止まる)。sky は空中の高さ(0〜1)
+const slideSegments=note=>{
+  const p=Array.isArray(note&&note.slidePoints)?note.slidePoints:[];
+  const out=[];
+  for(let i=1;i<p.length;i++){
+    const t0=Number(p[i-1].timeMs)||0,t1=Number(p[i].timeMs)||0;if(!(t1>t0))continue;
+    const dLane=(Number(p[i].lane)||0)-(Number(p[i-1].lane)||0),dSky=clamp(Number(p[i].sky)||0,0,1)-clamp(Number(p[i-1].sky)||0,0,1);
+    const dist=touchDistance(dLane,dSky),moving=dist>MOTION_EPS;
+    out.push({t0,t1,dLane,dist,moving,dir:moving?(Math.abs(dLane)>MOTION_EPS?Math.sign(dLane):0):0,speed:dist/((t1-t0)/1000)});
+  }
+  return out;
+};
+// 譜面全体のスライドの動きの仕事(時刻つき)と、数の内訳
+const slideMotionWorks=(notes,SW)=>{
+  const works=[],count={move:0,turn:0,stopGo:0,twin:0,pinned:0,tapOnMove:0};
+  const bodies=notes.filter(n=>n.type==='HOLD'||n.type==='SLIDE').map(n=>({note:n,startMs:Number(n.timeMs)||0,endMs:Number(n.endTimeMs)||0,segs:n.type==='SLIDE'?slideSegments(n):[]}));
+  const movingAt=(body,t)=>body.segs.some(sg=>sg.moving&&sg.t0<=t&&t<sg.t1);
+  const comfort=HAND_MODEL.laneSpeedComfort;
+  // 同じ向きに続けて動く区間は1つのひと動き(stroke)にまとめる(なめらかな曲線を細かい点で書いても、数が増えないように)。
+  //   折れの急さは、折れ目のすぐ前後の区間の速さで見る(S字は折れ目の近くでゆっくりになるので軽く、くの字・ジグザグは急なので重い)
+  const strokesOf=segs=>{const out=[];let cur=null;
+    for(const sg of segs){
+      if(!sg.moving){if(cur){out.push(cur);cur=null;}if(out.length)out[out.length-1].restAfter=true;continue;}
+      if(cur&&sg.dir===cur.dir){cur.t1=sg.t1;cur.dist+=sg.dist;cur.lastSpeed=sg.speed;continue;}
+      if(cur)out.push(cur);
+      cur={t0:sg.t0,t1:sg.t1,dir:sg.dir,dist:sg.dist,firstSpeed:sg.speed,lastSpeed:sg.speed,restAfter:false};
+    }
+    if(cur)out.push(cur);
+    return out;};
+  for(const body of bodies){
+    let lastMove=null;
+    for(const sg of strokesOf(body.segs)){
+      sg.speed=sg.dist/((sg.t1-sg.t0)/1000);sg.moving=true;
+      // 1レーン(指1本ぶん)より小さいひと動きは、その割合だけ数える(メロディに沿って半レーンずつ揺れる長い帯を、大きく振る帯と同じに数えない)
+      const v=clamp(sg.speed/comfort,0,WORK.laneBoostMax),size=Math.min(1,sg.dist/MOTION_FULL_LANES);
+      works.push({timeMs:sg.t1,work:SW.move*v*size});count.move++;
+      if(lastMove&&sg.dir&&lastMove.dir&&sg.dir!==lastMove.dir&&!lastMove.restAfter){
+        const turnSize=Math.min(1,Math.min(lastMove.dist,sg.dist)/MOTION_FULL_LANES);
+        works.push({timeMs:sg.t0,work:SW.turn*turnSize*Math.min(1,Math.min(lastMove.lastSpeed,sg.firstSpeed)/comfort)});count.turn++;
+      }else if(lastMove&&lastMove.restAfter){works.push({timeMs:sg.t0,work:SW.stopGo*size});count.stopGo++;}
+      // 同じ時刻のほかの帯: 動いていれば鏡(twin)・止まっていれば押さえながら(pinned)
+      const mid=(sg.t0+sg.t1)/2,others=bodies.filter(b=>b!==body&&b.startMs<=mid&&mid<b.endMs);
+      if(others.some(b=>movingAt(b,mid))){works.push({timeMs:sg.t1,work:SW.twin*size});count.twin++;}
+      else if(others.length){works.push({timeMs:sg.t1,work:SW.pinned*size});count.pinned++;}
+      lastMove=sg;
+    }
+  }
+  // 動いている帯の最中に叩く(帯の頭どうしの同時押しは除く)
+  for(const n of notes){
+    const t=Number(n.timeMs)||0;
+    if(bodies.some(b=>b.note!==n&&b.startMs<t-1&&t<b.endMs&&movingAt(b,t))){works.push({timeMs:t,work:SW.tapOnMove});count.tapOnMove++;}
+  }
+  return {works,count};
+};
+const chartStrain=(chart,{formula='v3',ticks=null,tickWork=TICK_WORK,slide=null}={})=>{
   const WORK=formulaWork(formula);
   const notes=(chart&&Array.isArray(chart.notes)?chart.notes:[])
     .slice().sort((a,b)=>(Number(a.timeMs)||0)-(Number(b.timeMs)||0));
@@ -326,6 +403,15 @@ const chartStrain=(chart,{formula='v3'}={})=>{
   }
   // 上下に分かれた交差は、その時刻に1回ぶんの仕事として足す(帯の途中で起きるので、ノーツの重さには乗らない)
   for(const t of skyCrossTimes){works.push({timeMs:t,work:WORK.skyCross});parts.skyCross++;}
+  // 刻み(合算のときだけ)。押し始めのノーツと同じく、窓の中の仕事量に足す
+  //   ticks の1つは時刻(数)か {timeMs,kind}。kind('HOLD'・'SLIDE'・'CHAIN')ごとに重みを変えるときは tickWork に {HOLD:.5,SLIDE:1,CHAIN:1} を渡す
+  const tickList=(Array.isArray(ticks)?ticks:[]).map(t=>typeof t==='object'&&t?{timeMs:Number(t.timeMs),kind:t.kind}:{timeMs:Number(t)}).filter(t=>Number.isFinite(t.timeMs));
+  const tickTimes=tickList.map(t=>t.timeMs);
+  const tickWorkOf=t=>typeof tickWork==='object'&&tickWork?(Number.isFinite(Number(tickWork[t.kind]))?Number(tickWork[t.kind]):TICK_WORK):Number(tickWork);
+  if(tickList.length){for(const t of tickList){const w=tickWorkOf(t);if(w>0)works.push({timeMs:t.timeMs,work:w});}parts.tick=tickList.length;}
+  // スライドの動き(slide に重みを渡したときだけ)
+  const SW=typeof slide==='string'?SLIDE_MOTION_PRESETS[slide]:slide;
+  if(SW&&typeof SW==='object'){const m=slideMotionWorks(notes,SW);for(const w of m.works)if(w.work>0)works.push(w);parts.slideMotion=m.count;}
   // 4秒の窓（1秒ずつずらす）で、毎秒の仕事量を出す
   const step=1000;
   const windows=[];
@@ -343,9 +429,10 @@ const chartStrain=(chart,{formula='v3'}={})=>{
   const peak=sorted.slice(0,peakCount).reduce((a,b)=>a+b,0)/peakCount;
   const average=windows.reduce((a,b)=>a+b,0)/windows.length;
   const raw=peak*WORK.peakWeight+average*(1-WORK.peakWeight);
+  const counted=notes.length+tickTimes.length;
   return {raw:round(raw),peak:round(peak),average:round(average),
-    notes:notes.length,seconds:round(spanMs/1000,1),
-    notesPerSecond:round(notes.length/(spanMs/1000),2),parts};
+    notes:counted,tapNotes:notes.length,ticks:tickTimes.length,seconds:round(spanMs/1000,1),
+    notesPerSecond:round(counted/(spanMs/1000),2),parts};
 };
 
 const levelFromRaw=raw=>{
@@ -364,14 +451,14 @@ const chartHasSky=chart=>(chart&&Array.isArray(chart.notes)?chart.notes:[]).some
 const groundedChart=chart=>({...chart,notes:chart.notes.map(note=>({...note,skyHeight:0,
   ...(Array.isArray(note.slidePoints)?{slidePoints:note.slidePoints.map(point=>({...point,sky:0}))}:{})}))});
 // formula … 'v3'(いちばん新しい測り方・既定)・'v2'・'v1'(前の測り方)。曲ごとの決め方は levelFormulaFor
-const chartLevel=(chart,{formula='v3'}={})=>{
-  const strain=chartStrain(chart,{formula});
+const chartLevel=(chart,{formula='v3',ticks=null,tickWork=TICK_WORK,slide=null}={})=>{
+  const strain=chartStrain(chart,{formula,ticks,tickWork,slide});
   if(!strain)return {level:0,strain:null};
   if(!chartHasSky(chart))return {level:levelFromRaw(strain.raw),strain};
   // 空中のある譜面(HELL)は、空中の難しさを1ノーツの重さに足した生の値をそのまま Lv. にする(2026-10-13 社長「今後作るものは測る形で」)。
   //   一律の SKY_LEVEL_FACTOR 倍はやめた。公開中の HELL 3曲の表示は LEVEL_OVERRIDES で前の値のまま(「今あるものは変えなくていい」)。
   //   groundLevel(空中を地上と見なした Lv.)・skyFactorLevel(前の式の値)は比べるために返す
-  const ground=chartStrain(groundedChart(chart),{formula}),groundLevel=levelFromRaw(ground.raw);
+  const ground=chartStrain(groundedChart(chart),{formula,ticks,tickWork,slide}),groundLevel=levelFromRaw(ground.raw);
   return {level:levelFromRaw(strain.raw),strain,groundLevel,skyFactorLevel:clamp(Math.round(groundLevel*SKY_LEVEL_FACTOR),LEVEL_MIN,LEVEL_MAX)};
 };
 
@@ -467,7 +554,22 @@ const loadRuntimeSongs=()=>{
     __MH_RHYTHM_CHART_SWITCH:process.env.__MH_RHYTHM_CHART_SWITCH||null};
   vm.runInNewContext(`${source}\nthis.out={RHYTHM_SONGS,RHYTHM_DIFFICULTIES,RHYTHM_DEMO_SONG_IDS,
     RHYTHM_PLAY_DIFFICULTIES:typeof RHYTHM_PLAY_DIFFICULTIES!=='undefined'?RHYTHM_PLAY_DIFFICULTIES:RHYTHM_DIFFICULTIES,
-    RHYTHM_PROTO_SONGS:typeof RHYTHM_PROTO_SONGS!=='undefined'?RHYTHM_PROTO_SONGS:[]};`,context);
+    RHYTHM_PROTO_SONGS:typeof RHYTHM_PROTO_SONGS!=='undefined'?RHYTHM_PROTO_SONGS:[],
+    RHYTHM_HELL_CHARTS:typeof RHYTHM_HELL_CHARTS!=='undefined'?RHYTHM_HELL_CHARTS:{},
+    // 刻みの時刻(ゲームの rhythmChartTickCount と同じ数え方)。HELL の試作の枠(〜_hell_debug)は元の曲の拍で数える
+    chartTickTimes:(songId,chart,difficultyId)=>{
+      if(!chart||!Array.isArray(chart.notes)||typeof rhythmComboTickTimes!=='function')return [];
+      const grid=typeof rhythmSongBeatGrid==='function'?(rhythmSongBeatGrid(songId)||rhythmSongBeatGrid(String(songId).replace(/_hell_debug$/,''))):null;
+      return chart.notes.flatMap(note=>rhythmNoteHasBody(note)?rhythmComboTickTimes(note,grid,difficultyId):[]);
+    },
+    // 同じ刻みに、どの帯の刻みか(HOLD・SLIDE・CHAIN=節つきの帯)を付けたもの。重みを帯の種類で変える案を比べるため
+    chartTickList:(songId,chart,difficultyId)=>{
+      if(!chart||!Array.isArray(chart.notes)||typeof rhythmComboTickTimes!=='function')return [];
+      const grid=typeof rhythmSongBeatGrid==='function'?(rhythmSongBeatGrid(songId)||rhythmSongBeatGrid(String(songId).replace(/_hell_debug$/,''))):null;
+      return chart.notes.flatMap(note=>{if(!rhythmNoteHasBody(note))return [];
+        const kind=Array.isArray(note.nodeMs)&&note.nodeMs.length?'CHAIN':rhythmNoteIsSlide(note)?'SLIDE':'HOLD';
+        return rhythmComboTickTimes(note,grid,difficultyId).map(timeMs=>({timeMs,kind}));});
+    }};`,context);
   // HELL(6段目)も測る。譜面の無い曲は chartStrain が null を返して表に載らない
   context.out.RHYTHM_DIFFICULTIES=context.out.RHYTHM_PLAY_DIFFICULTIES;
   return context.out;
@@ -506,7 +608,7 @@ const writeRuntimeLevels=()=>{
   return lines.length;
 };
 
-module.exports={levelFormulaFor,LEVEL_V1_SONGS,WORK_V2,WORK_V3,SKY_CONFUSE_WORK,SKY_NATURAL_RELIEF,SKY_MIX_FACTOR,SAME_SIDE_HELD,chartLevel,chartStrain,songLevels,levelFromRaw,loadRuntimeSongs,writeRuntimeLevels,LEVEL_MIN_NOTES,LEVEL_OVERRIDES,
+module.exports={TICK_WORK,SLIDE_MOTION_BASE,SLIDE_MOTION_PRESETS,slideMotionWorks,slideSegments,levelFormulaFor,LEVEL_V1_SONGS,WORK_V2,WORK_V3,SKY_CONFUSE_WORK,SKY_NATURAL_RELIEF,SKY_MIX_FACTOR,SAME_SIDE_HELD,chartLevel,chartStrain,songLevels,levelFromRaw,loadRuntimeSongs,writeRuntimeLevels,LEVEL_MIN_NOTES,LEVEL_OVERRIDES,
   LEVEL_ANCHOR,LEVEL_SCALE,LEVEL_GAMMA,LEVEL_MIN,LEVEL_MAX,WORK,SKY_LEVEL_FACTOR,chartHasSky,LEVEL_OVERRIDES,shownLevel};
 
 if(require.main===module){
