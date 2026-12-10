@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // ビートダンジョンのお話(2026-12-10 r1210-091)を実際のブラウザで通す。台本の全文は docs/progress/beat-dungeon-story-2026-12-10/story-script.md
-//   ① 公開の印が偽で、デバッグの印も無い端末では、HOME でお話が流れない・ダンジョンの中のひとことも出ない
+//   ① 公開の印が真(2026-12-10 公開)なので、デバッグの印が無い端末でも HOME で第1話が流れる
 //   ② デバッグの印を入れた端末では、HOME に着くと第1話が流れ、最後まで送れて(14行)、見た印(mh_rhythm_event_story_v1 の id)が付く
 //   ③ 初級を踏破していない人には第2話は届かない。踏破した人には第2話(9行)が届く(1回に1話)
 //   ④ ダンジョンの中: 中級B5(ボスの階の前)に1行・無限回廊の次が11階(10階に到達)に帯。ふつうの階には出ない。帯をタップすると消える
@@ -87,8 +87,8 @@ const serve = () => new Promise((r) => { const s = http.createServer((req, res) 
   try {
     // ① 印が無い端末では何も出ない
     { const o = await open({ preview: false }); await o.boot();
-      const s = await waitStory(o.page, 16);
-      check('① 公開の印が偽・デバッグの印も無い端末では、HOME でお話が流れない', !s);
+      const s = await waitStory(o.page, 80);
+      check('① 公開した(印が真)ので、デバッグの印が無い端末でも HOME で第1話が流れる', !!s && await s.getAttribute('data-event-story') === IDS[0]);
       check('① 実行時エラーが無い', o.errors.length === 0, o.errors.join(' / ').slice(0, 200)); await o.ctx.close(); }
     // ② 第1話
     { const o = await open({ preview: true }); await o.boot();
