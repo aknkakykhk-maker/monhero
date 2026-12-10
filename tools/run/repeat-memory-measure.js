@@ -8,6 +8,7 @@
 //     multi … モンヒロビートのマルチ(偽の WebSocket で同じブラウザの2人目のページとつなぐ)。部屋を作り、選曲 → 演奏(曲の終わりまで・最長 --secs 秒) →
 //             自分の結果 → みんなの結果 → 次へ、を n 曲続ける。曲ごとに部屋の持ち物(参加者・知らせ・結果)の大きさも出す
 //     nav  … HOME ⇄ マーケット・モンヒロバトル・モンヒロビート・設定・カード・ライフ・神殿 を n 周
+//     --detached … 回ごとに、はがれた部品(画面から外れたのに握られている部品)を根もとの印ごとに数える
 //     --boot … 起動画面の部品と絵が残っているかを回ごとに出す
 //     --novel <回> … 始める前に、事件簿を開いてこの回数送ってから閉じる(開かない回と比べる)
 //     --mem-limit … ブラウザ全体(描画・GPU・本体)のメモリの上限(MB)。弱い端末のまね。超えるとカーネルがいちばん大きいプロセスを落とす
@@ -42,6 +43,7 @@ const URLS = args.includes('--urls');
 const MARK_EACH = args.includes('--mark-each'); // nav で、画面ごとに入ったところでも測る(--img-dom と一緒に使う)
 const IMG_DOM = args.includes('--img-dom'); // 回ごとに、画面の <img>・背景の絵を「ほどいた大きさ(幅×高さ×4)」の大きい順に出す(どの絵が大きいかを名前で見る) // 回ごとに、新しく読んだ絵の URL(ページの資源の一覧・data:/blob: も)を出す
 const BOOT = args.includes('--boot'); // 起動画面(静的な #loading・React の起動の画面)の部品と絵が残っているかを回ごとに出す
+const DETACHED = args.includes('--detached'); // 回ごとに、画面から外れたのに握られている部品(はがれた部品)を、根もとの印ごとに数えて出す
 const NOVEL = Number(opt('--novel', '0')); // 始める前に事件簿を開いてこの回数送り、閉じる(事件簿が裏で残す物を見る)
 const PORT = 8000 + Math.floor(Math.random() * 900);
 let playwright;
@@ -279,6 +281,18 @@ const infra = async (browser) => {
       const prev = mark.prevBy || {}; mark.prevBy = by;
       const diff = Object.keys({ ...by, ...prev }).map((k) => [k, (by[k] || 0) - (prev[k] || 0), by[k] || 0]).filter((x) => Math.abs(x[1]) >= 20).sort((x, y) => y[1] - x[1]).slice(0, 8);
       if (Object.keys(prev).length) console.log(`      部品の増え(前の回から): ${diff.map(([k, d, v]) => `${k} ${d >= 0 ? '+' : ''}${d}(${v})`).join(' / ') || 'なし'}`);
+    }
+    if (DETACHED) {
+      const res = await cdp.send('DOM.getDetachedDomNodes').catch(() => null);
+      if (res && res.detachedNodes) {
+        const cnt = (n) => 1 + (n.children || []).reduce((t, c) => t + cnt(c), 0);
+        const keyOf = (n) => { for (let x = n, d = 0; x && d < 4; x = (x.children || [])[0], d++) { const at = x.attributes || []; for (let k = 0; k < at.length; k += 2) if (/^data-/.test(at[k])) return `${x.localName}[${at[k]}]`; } return n.localName || n.nodeName; };
+        const by = {}; let total = 0;
+        for (const d of res.detachedNodes) { const k = keyOf(d.treeNode); const c = cnt(d.treeNode); total += c; const e = by[k] = by[k] || { roots: 0, nodes: 0 }; e.roots += 1; e.nodes += c; }
+        r.detached = total;
+        console.log(`      はがれた部品 ${res.detachedNodes.length} 本・${total} 個: ${Object.entries(by).sort((x, y) => y[1].nodes - x[1].nodes).slice(0, 8).map(([k, e]) => `${k} ${e.roots}本/${e.nodes}個`).join(' / ')}`);
+      }
+      await cdp.send('DOM.disable').catch(() => {});
     }
     delete r.js; rows.push(r);
     if (IMG_DOM) {
