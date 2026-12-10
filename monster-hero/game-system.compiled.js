@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 0fd37578a8995a44
+// source-sha256: a79530705ad6417c
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -340291,10 +340291,10 @@ function MonsterHeroGame() {
       maxCombo: result.maxCombo,
       fast: result.fast,
       slow: result.slow,
+      precise: Math.max(0, Math.floor(Number(result.precise) || 0)),
       ...(result.nodeJudgments && typeof result.nodeJudgments === 'object' ? {
         nodeJudgments: Object.fromEntries(RHYTHM_JUDGMENT_IDS.map(id => [id, Math.max(0, Math.floor(Number(result.nodeJudgments[id]) || 0))]))
       } : {}),
-      precise: Math.max(0, Math.floor(Number(result.precise) || 0)),
       fullCombo: !!result.fullCombo,
       allExcellent: !!result.allExcellent,
       allMarvelous: !!result.allMarvelous

@@ -287,7 +287,8 @@ check('詳細ボタンから判定内訳・最大コンボ・達成称号を確�
   //   「判定の内訳を全部回して出している」ことだけを見る
   //   (judgments を引くのはこの詳細だけなので、これで十分)
   &&game.includes('RHYTHM_JUDGMENT_IDS.map(id=>')
-  &&game.includes('rhythmRankingDetail.detail?.judgments?.[id]'));
+  // 2026-12-10: 白いノーツ(CHAIN SLIDE)の判定 nodeJudgments を足して合計で出す(無い古い記録は judgments のまま)
+  &&game.includes('rhythmJudgmentsWithNodes(rhythmRankingDetail.detail?.judgments,rhythmRankingDetail.detail?.nodeJudgments)[id]'));
 // 2026-12-05 r1205-045: 「詳細」の小ボタンをやめ、内訳がある行だけ行そのものを押せる札(TapCard)にした。無い行はただの札
 check('詳細が無い行(送信が古い/失敗した記録等)は押せる札にしない',
   /\{entry\.detail&&<button data-rhythm-ranking-detail/.test(game)

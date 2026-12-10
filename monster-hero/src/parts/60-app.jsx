@@ -4528,14 +4528,14 @@ function MonsterHeroGame() {
       // 刻みの数(新しい物差しのときだけ。判定の内訳 judgments・precise はノーツだけ)
       ...(scoreVersion === 2 ? { scoreVersion: 2, tickTotal: Math.max(0, Math.floor(Number(result.tickTotal) || 0)), tickJust: Math.max(0, Math.floor(Number(result.tickJust) || 0)), tickMiss: Math.max(0, Math.floor(Number(result.tickMiss) || 0)) } : {}),
       judgments: result.judgments, maxCombo: result.maxCombo, fast: result.fast, slow: result.slow,
-      // 白いノーツ(CHAIN SLIDE)の判定の数(2026-12-10 社長「表示は合計、記録は別に足す」)。judgments はノーツだけのまま、項目を足すだけ。
-      // 白いノーツの無い譜面・それより前の記録には無い(読む側は無ければ judgments だけで出す)
-      ...(result.nodeJudgments && typeof result.nodeJudgments === 'object' ? { nodeJudgments: Object.fromEntries(RHYTHM_JUDGMENT_IDS.map((id) => [id, Math.max(0, Math.floor(Number(result.nodeJudgments[id]) || 0))])) } : {}),
       // ぴったりのMARVELOUSの回数(2026-09-13・ユーザー依頼「ランキングからのスコア詳細では
       // JUST Marvelousも見れるようにして」)。party はJSONの列なので**項目を足すだけ**で済み、
       // テーブルの形は変えない。これより前の記録にはこの項目が無いので、
       // 読む側(ランキングの詳細)は「無い」と「0回」を分けて出す。
       precise: Math.max(0, Math.floor(Number(result.precise) || 0)),
+      // 白いノーツ(CHAIN SLIDE)の判定の数(2026-12-10 社長「表示は合計、記録は別に足す」)。judgments はノーツだけのまま、項目を足すだけ。
+      // 白いノーツの無い譜面・それより前の記録には無い(読む側は無ければ judgments だけで出す)
+      ...(result.nodeJudgments && typeof result.nodeJudgments === 'object' ? { nodeJudgments: Object.fromEntries(RHYTHM_JUDGMENT_IDS.map((id) => [id, Math.max(0, Math.floor(Number(result.nodeJudgments[id]) || 0))])) } : {}),
       fullCombo: !!result.fullCombo, allExcellent: !!result.allExcellent, allMarvelous: !!result.allMarvelous,
     };
     // partyは既存モードと同じ「配列」の形で送る(種族チャレンジ等が常に配列で送っているため、
