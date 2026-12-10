@@ -143,7 +143,7 @@ ok('SQL: 既存の表の件数が変わったら止める', /既存の表の件�
 ok('SQL: 週は月曜4時(日本時間)・受け付けは今週と先週だけ', /date_trunc\('week', \(now\(\) at time zone 'Asia\/Tokyo'\) - interval '4 hours'\)/.test(sql) && /p_week not in \(wk, wk - 7\)/.test(sql));
 ok('SQL: 同じ週は良い方(深さ → 合計点)だけを残す', /\(p_depth, p_score\) > \(cur\.depth, cur\.score\)/.test(sql));
 const api = read('monster-hero/src/parts/39-rhythm-dungeon-rank-api.jsx');
-ok('通信: 書くのは rpc/rhythm_dungeon_weekly_put だけ(表へ直接 POST しない)', /rpc\/rhythm_dungeon_weekly_put/.test(api) && !/method: 'POST'[^\n]*rest\/v1\/\$\{RHYTHM_DUNGEON_WEEKLY_TABLE\}/.test(api) && !/rest\/v1\/rankings/.test(api));
+ok('通信: 書くのは rpc の put だけ(素潜り rhythm_dungeon_weekly_put・装備あり rhythm_dungeon_weekly_gear_put。表へ直接 POST しない)', /put: 'rhythm_dungeon_weekly_put'/.test(api) && /put: 'rhythm_dungeon_weekly_gear_put'/.test(api) && /rpc\/\$\{rhythmDungeonWeeklyNames\(geared\)\.put\}/.test(api) && !/method: 'POST'[^\n]*rest\/v1\/\$\{(RHYTHM_DUNGEON_WEEKLY_TABLE|names\.table)\}/.test(api) && !/rest\/v1\/rankings/.test(api));
 ok('通信: 表が無い環境では以後アクセスしない', /_rhythmDungeonWeeklyUnavailable = true/.test(api));
 const kb = D.rhythmDungeonNormalizeBest({ k: 'a'.repeat(30), middle: { depth: 3 } });
 ok('記録: 持ち主の鍵 k を持ち越す・形が違う鍵は捨てる', kb.k === 'a'.repeat(30) && D.rhythmDungeonNormalizeBest({ k: 'x y' }).k === undefined && D.rhythmDungeonMergeBest(kb, { course: 'endless', cleared: 2, score: 1 }, t0).k === 'a'.repeat(30));

@@ -2758,19 +2758,21 @@ function MonsterHeroGame() {
   useEffect(() => {
     if (typeof RHYTHM_DUNGEON_STORE === 'undefined' || typeof sbPutRhythmDungeonWeekly !== 'function') return;
     RHYTHM_DUNGEON_STORE.setSubmitter(async (st) => {
-      const row = st && st.best && st.best.endless;
+      // 違う遊び(r1210-104): 装備を持ち込んだ回は「装備あり」の表へ(素潜りは今の表)
+      const geared = !!(st && st.last && st.last.geared);
+      const row = st && st.best && (geared ? st.best.endlessGear : st.best.endless);
       const week = typeof rhythmDungeonWeekKey === 'function' ? rhythmDungeonWeekKey(Date.now()) : '';
       if (!row || row.week !== week || !(row.weekDepth > 0)) return;
       const breederId = await ensureBreederId();
       if (!breederId) return;
       const key = await RHYTHM_DUNGEON_STORE.ensureKey();
       await sbPutRhythmDungeonWeekly({ breederId, key, week, name: breederName, icon: breederIcon,
-        profileFrame: typeof rankingProfileFrameValue === 'function' ? rankingProfileFrameValue(profileFrameId) : null, depth: row.weekDepth, score: row.weekScore });
+        profileFrame: typeof rankingProfileFrameValue === 'function' ? rankingProfileFrameValue(profileFrameId) : null, depth: row.weekDepth, score: row.weekScore, geared });
     });
   }, [breederName, breederIcon, profileFrameId]);
   const rhythmDungeonRankApi = useMemo(() => (typeof sbFetchRhythmDungeonWeekly === 'function' ? {
-    place: async (week) => { const id = await ensureBreederId(); return id ? sbFetchRhythmDungeonWeeklyPlace(id, week) : null; },
-    list: (week) => sbFetchRhythmDungeonWeekly(week),
+    place: async (week, geared = false) => { const id = await ensureBreederId(); return id ? sbFetchRhythmDungeonWeeklyPlace(id, week, geared) : null; },
+    list: (week, geared = false) => sbFetchRhythmDungeonWeekly(week, geared),
   } : null), []);
   const [showFramePicker, setShowFramePicker] = useState(false);
   // 選択画面の検索・絞り込み(閉じるとき初期へ戻す。保存はしない)
