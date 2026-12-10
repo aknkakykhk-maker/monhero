@@ -37,6 +37,7 @@ const IMG_LIST = args.includes('--img-list'); // 絵の置き場の1枚ずつの
 const HOLD = args.includes('--hold-images'); // 試し: ページが出した絵を JS で握り続ける(読み込んだ資源を捨てさせない)
 const NO_KEEP = args.includes('--no-keep'); // 画面に出た絵を握る仕組み(imageKeepAlive)を止めた版で測る(直す前と比べる)
 const URLS = args.includes('--urls');
+const MARK_EACH = args.includes('--mark-each'); // nav で、画面ごとに入ったところでも測る(--img-dom と一緒に使う)
 const IMG_DOM = args.includes('--img-dom'); // 回ごとに、画面の <img>・背景の絵を「ほどいた大きさ(幅×高さ×4)」の大きい順に出す(どの絵が大きいかを名前で見る) // 回ごとに、新しく読んだ絵の URL(ページの資源の一覧・data:/blob: も)を出す
 const BOOT = args.includes('--boot'); // 起動画面(静的な #loading・React の起動の画面)の部品と絵が残っているかを回ごとに出す
 const NOVEL = Number(opt('--novel', '0')); // 始める前に事件簿を開いてこの回数送り、閉じる(事件簿が裏で残す物を見る)
@@ -241,10 +242,11 @@ const infra = async (browser) => {
     if (IMG_DOM) {
       const list = await page.evaluate(async () => {
         const out = new Map();
-        const add = (url, w, h, vis, r) => { const k = String(url).replace(location.origin, '').split('?')[0]; if (/^data:/.test(k)) return; const e = out.get(k) || { k, n: 0, w, h, vis: 0, sw: 0, sh: 0 }; e.n += 1; if (vis) e.vis += 1; if (r) { e.sw = Math.max(e.sw, r.width); e.sh = Math.max(e.sh, r.height); } out.set(k, e); };
+        const whoOf = (el) => { for (let x = el; x && x !== document.body; x = x.parentElement) { const a = [...(x.attributes || [])].find((t) => /^data-/.test(t.name)); if (a) return a.name; } return ''; };
+        const add = (url, w, h, vis, r, el) => { const k = String(url).replace(location.origin, '').split('?')[0]; if (/^data:/.test(k)) return; const e = out.get(k) || { k, n: 0, w, h, vis: 0, sw: 0, sh: 0 }; e.n += 1; if (vis) e.vis += 1; if (el && !e.who) e.who = whoOf(el); if (r) { e.sw = Math.max(e.sw, r.width); e.sh = Math.max(e.sh, r.height); } out.set(k, e); };
         const seen = (r) => r.bottom > 0 && r.top < innerHeight && r.width > 0;
-        for (const im of document.querySelectorAll('img')) if (im.complete && im.naturalWidth) { const r = im.getBoundingClientRect(); add(im.currentSrc || im.src, im.naturalWidth, im.naturalHeight, seen(r), r); }
-        for (const el of document.querySelectorAll('*')) { const m = String(getComputedStyle(el).backgroundImage || '').match(/url\("([^"]+)"\)/g); if (m) { const r = el.getBoundingClientRect(); for (const u of m) add(u.slice(5, -2), 0, 0, seen(r), r); } }
+        for (const im of document.querySelectorAll('img')) if (im.complete && im.naturalWidth) { const r = im.getBoundingClientRect(); add(im.currentSrc || im.src, im.naturalWidth, im.naturalHeight, seen(r), r, im); }
+        for (const el of document.querySelectorAll('*')) { const m = String(getComputedStyle(el).backgroundImage || '').match(/url\("([^"]+)"\)/g); if (m) { const r = el.getBoundingClientRect(); for (const u of m) add(u.slice(5, -2), 0, 0, seen(r), r, el); } }
         const all = [...out.values()];
         for (const e of all) if (!e.w) await new Promise((ok) => { const im = new Image(); im.onload = () => { e.w = im.naturalWidth; e.h = im.naturalHeight; ok(); }; im.onerror = ok; im.src = e.k; });
         const dpr = devicePixelRatio || 1;
@@ -254,7 +256,7 @@ const infra = async (browser) => {
       }).catch(() => []);
       const sum = (l) => l.reduce((t, e) => t + e.mb, 0).toFixed(0);
       console.log(`      画面の絵 ${list.length} 種・ほどくと ${sum(list)}MB(見えている物 ${sum(list.filter((e) => e.vis))}MB・出している大きさに縮めると ${list.reduce((t, e) => t + e.need, 0).toFixed(0)}MB)`);
-      for (const e of list.slice(0, 12)) console.log(`      ${e.mb.toFixed(1).padStart(6)}MB→${e.need.toFixed(1)} ${e.w}×${e.h}(出す ${Math.round(e.sw)}×${Math.round(e.sh)}) ×${e.n}${e.vis ? '' : '(見えていない)'} ${e.k.slice(0, 70)}`);
+      for (const e of list.slice(0, 12)) console.log(`      ${e.mb.toFixed(1).padStart(6)}MB→${e.need.toFixed(1)} ${e.w}×${e.h}(出す ${Math.round(e.sw)}×${Math.round(e.sh)}) ×${e.n}${e.vis ? '' : '(見えていない)'} ${e.k.slice(0, 70)}${e.who ? ` [${e.who}]` : ''}`);
     }
     if (URLS) {
       const tree = await cdp.send('Page.getResourceTree').catch(() => null);
@@ -374,6 +376,7 @@ const infra = async (browser) => {
           if (crashed) break;
           await page.evaluate((f) => document.querySelector(`[data-home-fac="${f}"]`)?.click(), fac);
           await page.waitForTimeout(2500); await closeAll();
+          if (MARK_EACH) await mark(`${i}周目 ${fac}`);
           await goHome();
         }
         await page.getByRole('button', { name: '設定' }).first().dispatchEvent('click').catch(() => {});
