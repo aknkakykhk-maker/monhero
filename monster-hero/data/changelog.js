@@ -43,7 +43,7 @@ const CHANGELOG = [
       'どの難易度も同じです。叩くタイミング・ノーツの数はこれまでと同じなので、記録とランキングはそのまま続きます。',
       '■CHAIN SLIDE の色が群青になりました',
       'CHAIN SLIDE の帯を、オレンジがかった金から群青（濃い青）に変えました。左向きの横フリックのオレンジと見分けやすくなります。',
-      '節の白い板・音・遊び方はこれまでと同じです。',
+      '帯の上の白いノーツ・音・遊び方はこれまでと同じです。',
       'ノーツの色の組（パステル・ネオン・見分けやすい）でも、それぞれ青の帯になります。「📒 ノーツ図鑑」と「あそびかた練習」の CHAIN SLIDE も同じ色です。',
     ],
   },
@@ -79,10 +79,10 @@ const CHANGELOG = [
     assistantNotice:{ id:'update_notice_make_room_v1', type:'content' },
   },
   {
-    date: "2026-12-10 18:35", seenAliases:['fix-1rh289w','fix-1b3ofoq','fix-nmarmu'], type:'fix', group:'rhythm', title:'モンヒロビートが落ちにくくなり、結果の案内なども直しました', status:'new',
+    date: "2026-12-10 18:35", seenAliases:['fix-1rh289w','fix-1b3ofoq','fix-nmarmu','fix-4ix9iq'], type:'fix', group:'rhythm', title:'モンヒロビートが落ちにくくなり、結果の案内なども直しました', status:'new',
     items:[
       '■演奏中の印と結果の案内',
-      '演奏中に出る「FULL COMBO」「ALL MARVELOUS」の印が、結果の称号と同じ決め方になりました。ホールド・スライドの刻みを落とすと消え、CHAIN SLIDE の節が MARVELOUS より下だと「FULL COMBO」になります。',
+      '演奏中に出る「FULL COMBO」「ALL MARVELOUS」の印が、結果の称号と同じ決め方になりました。ホールド・スライドの刻みを落とすと消え、CHAIN SLIDE の白いノーツが MARVELOUS より下だと「FULL COMBO」になります。',
       'FAST・SLOW のくせのひとことは、EXCELLENT 以下のずれだけで決めるようになりました。ほとんど MARVELOUS で取れているのに「遅れるくせ」と出ることがなくなります。',
       'アシストモードの結果では、自己ベストとの差と棒を出さないようにしました（アシストの点は自己ベストに入りません）。',
       'あそびかた練習の CHAIN SLIDE の説明が、今の色（群青）になりました。幅の狭い画面で、刻みの「(MISS 3)」や曲の鑑賞の「NORMAL」が切れたり折れたりしないようにしました。',
@@ -120,13 +120,13 @@ const CHANGELOG = [
     ],
   },
   {
-    date: "2026-12-10 08:24", seenAliases:['update-155v5xk'], type:'update', group:'rhythm', title:'新しいノーツ「CHAIN SLIDE」が登場しました', status:'new',
+    date: "2026-12-10 08:24", seenAliases:['update-155v5xk','update-9hi57'], type:'update', group:'rhythm', title:'新しいノーツ「CHAIN SLIDE」が登場しました', status:'new',
     helpId:'rhythm-note-types',
     assistantNotice:{ id:'update_notice_chain_slide_v1', type:'content' },
     items:[
       '群青（濃い青）の、短く急なスライドです。押さえたまま帯をなぞります。',
-      '帯の上に細かく並ぶ白い板（節）が下のラインに重なるたびに、MARVELOUS などの文字が出て、音が鳴り、コンボが1つ増えます。指が帯のまん中に近いほど良い結果になります。',
-      '帯から外れて通った節だけが MISS になり、帯は切れません。節も ALL MARVELOUS・ALL EXCELLENT・FULL COMBO に数えます。',
+      '帯の上に細かく並ぶ白いノーツも、ほかのノーツと同じように下のラインで取ります。重なるたびに MARVELOUS などの文字が出て、音が鳴り、コンボが1つ増えます。指が帯のまん中に近いほど良い結果になります。',
+      '帯から外れていた白いノーツだけが MISS になり、帯は切れません。白いノーツも ALL MARVELOUS・ALL EXCELLENT・FULL COMBO に数えます。',
       '「だって、すきだもん…」と「「またね」のあとで」の EXPERT・MASTER・HELL に入りました。ノーツ数はこれまでと同じで、今までの記録やランキングもそのまま続きます。',
       '「📒 ノーツ図鑑」と「あそびかた練習」でも試せます。',
     ],
