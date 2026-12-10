@@ -52,6 +52,9 @@ vm.runInNewContext(`${fs.readFileSync(path.join(ROOT,'monster-hero/data/changelo
 this.out=CHANGELOG;`,changelogCtx);
 const changelog=changelogCtx.out;
 
+// 2026-12-10 社長の決定(r1210-090): Lv. を刻みとスライドの動きも数える測り方で全曲付け直した。それより前のお知らせの Lv. は
+//   「書いた時点の数字」として残し、照合しない(約100曲ぶんの前のお知らせを書き直さない・窓口の判断)。ノーツ数はいつのお知らせも照合する
+const LEVEL_REWRITE_AT='2026-12-10 20:50';
 const wrong=[];
 let compared=0;
 for(const entry of changelog){
@@ -63,7 +66,7 @@ for(const entry of changelog){
     // 「Lv.11→9」のように**変わったことを書いている**行は、古い数字が出て当たり前なので見ない
     const rewritten=/→\s*\d/.test(body)||/Lv\.\d+\s*→/.test(body);
     const levels=[...body.matchAll(/Lv\.(\d+)/g)].map(m=>Number(m[1]));
-    if(levels.length===5&&!rewritten){
+    if(levels.length===5&&!rewritten&&String(entry.date||'')>=LEVEL_REWRITE_AT){
       compared++;
       if(!levels.every((value,i)=>value===song.levels[i])){
         wrong.push(`${entry.date} [${song.name}] レベル ${levels.join('/')} → いまは ${song.levels.join('/')}`);
