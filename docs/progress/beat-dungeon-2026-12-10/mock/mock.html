@@ -210,6 +210,33 @@ button{font:inherit;color:inherit;border:0;background:none}
   .pk-body{padding:0 12px!important}
   .gate{min-height:0}
 }
+
+/* ===== 2026-12-10 案2: 難しさごとのダンジョン + 無限回廊 ===== */
+.ms-grid .pair{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.mt.dun2{min-height:64px;color:#fff;background:linear-gradient(135deg,#4c1d95,#312e81 55%,#1e1b4b);box-shadow:inset 0 0 0 2px #a78bfa,inset 0 1px 0 rgba(255,255,255,.35)}
+.mt.dun2 b{color:#fde68a}.mt.dun2 small{color:#ddd6fe;opacity:1}.mt.dun2 .mk{color:rgba(196,181,253,.2)}
+.mt.inf{min-height:64px;color:#fff;background:linear-gradient(135deg,#134e4a,#0f3d3e 55%,#042f2e);box-shadow:inset 0 0 0 2px #2dd4bf,inset 0 1px 0 rgba(255,255,255,.3)}
+.mt.inf b{color:#99f6e4}.mt.inf small{color:#ccfbf1;opacity:1}.mt.inf .mk{color:rgba(94,234,212,.18)}
+.mt .cnt{position:absolute;right:8px;top:5px;font-size:10px;font-weight:900;font-style:normal;line-height:15px;padding:0 5px;border-radius:5px;background:rgba(0,0,0,.45);color:#fde68a;white-space:nowrap}
+.tiers{display:flex;flex-direction:column;gap:6px}
+.tier{display:flex;align-items:center;gap:8px;min-height:56px;padding:0 10px;border-radius:12px;border:1px solid #475569;background:linear-gradient(#334155 0 50%,#1e293b 50% 100%);box-shadow:0 2px 0 #0f172a;text-align:left}
+.tier.on{border:2px solid #fde047;background:#3b0764;box-shadow:inset 0 2px 4px rgba(0,0,0,.5);transform:translateY(2px)}
+.tier .nm{min-width:0;flex:1}.tier .nm b{display:block;font-size:13px;font-weight:900}.tier .nm small{display:block;font-size:11px;font-weight:700;color:#94a3b8;white-space:nowrap}
+.tier.on .nm small{color:#e9d5ff}
+.tier .fl2{font-size:16px;font-weight:900;font-style:italic;white-space:nowrap}
+.tier .left{display:flex;gap:3px;align-items:center}
+.tier .left i{width:10px;height:10px;border-radius:999px;background:#fde047;box-shadow:0 0 0 1px #713f12}
+.tier .left i.off{background:#334155;box-shadow:0 0 0 1px #475569}
+.tier .clr{font-size:10px;font-weight:900;padding:0 5px;line-height:15px;border-radius:5px;background:#065f46;color:#a7f3d0;white-space:nowrap}
+.tier.lock{opacity:.5}
+.gate.inf{border-color:rgba(45,212,191,.5);background:repeating-linear-gradient(0deg,rgba(255,255,255,.04) 0 1px,transparent 1px 22px),radial-gradient(60% 70% at 50% 100%,#000 0,#042f2e 60%,#134e4a 100%)}
+.gate.inf .door{border-color:#14b8a6;box-shadow:inset 0 0 0 6px #042f2e}
+.gate.inf .rec b{color:#fff}.gate.inf .rec,.gate.inf .rec2{color:#99f6e4}
+.rs-band.clear{background:#422006;border-color:#f59e0b}
+.rs-band.clear b{color:#fde68a}
+.rs-band.inf{background:#042f2e;border-color:#14b8a6}.rs-band.inf b{color:#99f6e4}
+.stamp{display:inline-block;padding:4px 14px;border:3px solid #f59e0b;border-radius:10px;color:#fde68a;font-size:24px;font-weight:900;transform:rotate(-6deg);background:rgba(66,32,6,.6)}
+@media (orientation:landscape){.ms-grid .pair{grid-column:auto;grid-row:span 2;grid-template-columns:1fr;}.ms-grid .pair .mt{min-height:60px}}
 </style></head>
 <body>
 
@@ -343,6 +370,103 @@ button{font:inherit;color:inherit;border:0;background:none}
     <div class="r">
       <div class="rs-card"><div><small>合計の点数</small><b class="num">4,210,900</b></div><div><small>ビートP</small><b class="num">+260</b></div><div><small>今週の順位</small><b class="num">128位</b><i>—</i></div></div>
       <div class="rs-line">越えた階のビートPは全部もらえます</div>
+      <div class="foot" style="padding-left:0;padding-right:0"><button class="plate thin">モード選び</button><button class="plate">もう一度潜る ▶</button></div>
+    </div>
+  </div>
+</section>
+
+
+<!-- ⑧ モード選び(案2): ダンジョンと無限回廊の2枚 -->
+<section class="scr" id="mode2">
+  <div class="hd"><button class="back"><i>←</i></button><div class="tt"><div class="ey">MONBEAT · SELECT MODE</div><h1>モード選び</h1></div></div>
+  <div class="ms-wrap">
+    <div class="ms-art"><img src="../../../../monster-hero/images/assistant/stand-normal/myua_wink.webp" alt="">
+      <div class="ms-say"><em>みゅあ</em> 回廊はどこまでも潜れるよ！</div></div>
+    <div class="ms-right">
+      <div class="ms-grid">
+        <button class="mt solo"><span class="mk">SOLO LIVE</span><b>ソロライブ</b><small>ひとりで好きな曲を演奏</small></button>
+        <button class="mt free"><span class="mk">FREE MATCH</span><b>フリーマッチ</b><small>だれとでも最大5人で協力</small></button>
+        <div class="pair">
+          <button class="mt dun2"><span class="mk">DUNGEON</span><b>ダンジョン</b><small>今日あと 7回</small></button>
+          <button class="mt inf"><span class="mk">ENDLESS</span><b>無限回廊</b><small>今週の最深 B23</small></button>
+        </div>
+        <button class="mt priv"><span class="mk">PRIVATE</span><b>プライベート</b><small>合言葉でフレンドと遊ぶ</small></button>
+        <button class="mt rank"><span class="mk">RANKING</span><b>ランキング</b><small>全国とマスモンの順位</small></button>
+      </div>
+      <div class="ms-row"><span>マスモン</span><span>遊びかた</span><span>記録</span><span>ビートLv</span><span>オプション</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ⑨ ダンジョンの入口(案2): 難しさ3段・階の数・今日の残り -->
+<section class="scr" id="entry2">
+  <div class="hd"><button class="back"><i>←</i>モード選びへ戻る</button></div>
+  <div class="row2 en-body" style="flex:1;min-height:0">
+    <div class="l" style="flex:1;min-height:0;display:flex;flex-direction:column;gap:8px">
+      <h1 style="font-size:20px;font-weight:900;font-style:italic;color:#fde68a">ダンジョン</h1>
+      <div class="gate" style="min-height:110px">
+        <div class="rec">中級の最深<b>B7 / 10</b></div>
+        <div class="door"></div>
+        <div class="say">あと3階で踏破！</div>
+        <img class="face" src="../../../../monster-hero/images/assistant/face/myua_happy.PNG" alt="">
+      </div>
+    </div>
+    <div class="r" style="display:flex;flex-direction:column;gap:8px">
+      <div class="tiers">
+        <button class="tier"><span class="nm"><b>初級</b><small>NORMAL〜HARD</small></span><span class="clr">踏破</span><span class="fl2">5階</span><span class="left"><i></i><i></i><i class="off"></i></span></button>
+        <button class="tier on"><span class="nm"><b>中級</b><small>HARD〜EXPERT</small></span><span class="fl2">10階</span><span class="left"><i></i><i></i><i></i></span></button>
+        <button class="tier"><span class="nm"><b>上級</b><small>EXPERT〜MASTER</small></span><span class="fl2">10階</span><span class="left"><i></i><i></i><i></i></span></button>
+      </div>
+      <div class="note" style="text-align:center">1日に各3回(4時に戻る)・ボスは5階ごと</div>
+      <div class="foot" style="padding-left:0;padding-right:0"><button class="plate">中級に潜る ▶</button></div>
+    </div>
+  </div>
+</section>
+
+<!-- ⑩ 無限回廊の入口 -->
+<section class="scr" id="entry3">
+  <div class="hd"><button class="back"><i>←</i>モード選びへ戻る</button></div>
+  <div class="row2 en-body" style="flex:1;min-height:0">
+    <div class="l" style="flex:1;min-height:0;display:flex;flex-direction:column;gap:8px">
+      <h1 style="font-size:20px;font-weight:900;font-style:italic;color:#99f6e4">無限回廊</h1>
+      <div class="gate inf">
+        <div class="rec">今週の最深<b>B23</b></div>
+        <div class="rec2">今週の順位<b>58位</b></div>
+        <div class="door"></div>
+        <div class="say">どこまで潜れるかな？</div>
+        <img class="face" src="../../../../monster-hero/images/assistant/face/myua_happy.PNG" alt="">
+      </div>
+    </div>
+    <div class="r" style="display:flex;flex-direction:column;gap:8px">
+      <div class="rule"><span><b>終わりなし</b>5階ごとにボス</span><span><b>難しくなる</b>HARD→MASTER</span><span><b>週間順位</b>月曜4時に交代</span></div>
+      <div class="foot" style="padding-left:0;padding-right:0"><button class="plate thin">ランキング</button><button class="plate">潜る ▶</button></div>
+    </div>
+  </div>
+</section>
+
+<!-- ⑪ ダンジョンの結果(踏破) -->
+<section class="scr" id="clear">
+  <div class="rs-band clear" style="margin-top:12px"><b>中級 踏破！</b></div>
+  <div class="row2 rs-body" style="margin-top:8px">
+    <div class="l rs-hero"><div style="text-align:center"><span class="stamp">踏破</span><div class="rs-depth" style="margin-top:8px"><small>中級</small>B10</div></div>
+      <img src="../../../../monster-hero/images/assistant/stand-normal/myua_excited.webp" alt="" style="height:100%;max-height:220px;min-height:0;object-fit:contain;object-position:50% 0"></div>
+    <div class="r">
+      <div class="rs-card"><div><small>合計の点数</small><b class="num">8,904,100</b></div><div><small>ビートP</small><b class="num">+520</b></div><div><small>今日の残り</small><b class="num">2回</b></div></div>
+      <div class="rs-line">初めての踏破で 称号をもらいました</div>
+      <div class="foot" style="padding-left:0;padding-right:0"><button class="plate thin">モード選び</button><button class="plate">ほかの段へ ▶</button></div>
+    </div>
+  </div>
+</section>
+
+<!-- ⑫ 無限回廊の結果 -->
+<section class="scr" id="infres">
+  <div class="rs-band inf" style="margin-top:12px"><b>B24 で力尽きた…</b></div>
+  <div class="row2 rs-body" style="margin-top:8px">
+    <div class="l rs-hero"><div class="rs-depth" style="text-shadow:0 4px 0 #134e4a"><small>到達した階</small>B23</div>
+      <img src="../../../../monster-hero/images/assistant/stand-normal/myua_surprise.webp" alt="" style="height:100%;max-height:220px;min-height:0;object-fit:contain;object-position:50% 0"></div>
+    <div class="r">
+      <div class="rs-card"><div><small>合計の点数</small><b class="num">21,300,500</b></div><div><small>ビートP</small><b class="num">+260</b></div><div><small>今週の順位</small><b class="num">58位</b><i>▲ 12</i></div></div>
+      <div class="rs-line">今週の最深を更新しました</div>
       <div class="foot" style="padding-left:0;padding-right:0"><button class="plate thin">モード選び</button><button class="plate">もう一度潜る ▶</button></div>
     </div>
   </div>
