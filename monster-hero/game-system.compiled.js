@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 690adbee0b0d4d0f
+// source-sha256: 57d32853ab46a9ea
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -17833,6 +17833,13 @@ const RELEASE_FLAGS = {
   speciesChallenge: SPECIES_CHALLENGE_PUBLIC_RELEASE,
   tactics: TACTICS_MODE_PUBLIC_RELEASE,
   rhythmHell: true,
+  get rhythmDungeon() {
+    try {
+      return typeof rhythmDungeonOpen === 'function' && rhythmDungeonOpen();
+    } catch (_) {
+      return false;
+    }
+  },
   get battle5() {
     return Date.now() >= Date.parse(typeof BATTLE5_RELEASE_AT === 'string' ? BATTLE5_RELEASE_AT : '2026-11-28T10:00:00+09:00');
   },
@@ -71660,7 +71667,7 @@ const sbPutRhythmDungeonWeekly = async ({
     return null;
   }
 };
-const RHYTHM_DUNGEON_PUBLIC_RELEASE = false;
+const RHYTHM_DUNGEON_PUBLIC_RELEASE = true;
 const RHYTHM_DUNGEON_BEST_KEY = 'mh_rhythm_dungeon_best_v1';
 const RHYTHM_DUNGEON_RUN_KEY = 'mh_rhythm_dungeon_run_v1';
 const RHYTHM_DUNGEON_TITLES_KEY = 'mh_rhythm_dungeon_titles_v1';
@@ -119831,6 +119838,7 @@ function RhythmBuddyRankingBoard({
     songName: songName
   }));
 }
+const RHYTHM_DUNGEON_INTRO_SEEN_KEY = 'mh_rhythm_dungeon_intro_seen_v1';
 const RHYTHM_DUNGEON_PREVIEW_KEY = 'mh_rhythm_dungeon_preview_proto';
 const rhythmDungeonPreviewOn = () => {
   try {
@@ -120235,6 +120243,22 @@ const RhythmDungeonScreen = ({
   const [rankPlace, setRankPlace] = React.useState(null);
   const [rankList, setRankList] = React.useState(null);
   const weekNow = rhythmDungeonWeekKey(Date.now());
+  const [introSeen, setIntroSeen] = React.useState(true);
+  React.useEffect(() => {
+    let alive = true;
+    Promise.resolve(storeGet(RHYTHM_DUNGEON_INTRO_SEEN_KEY, false)).then(v => {
+      if (alive) setIntroSeen(v === true);
+    }).catch(() => {});
+    return () => {
+      alive = false;
+    };
+  }, []);
+  const markIntro = () => {
+    if (!introSeen) {
+      setIntroSeen(true);
+      Promise.resolve(storeSet(RHYTHM_DUNGEON_INTRO_SEEN_KEY, true)).catch(() => {});
+    }
+  };
   const st = useRhythmDungeonStore();
   const [course, setCourse] = React.useState(kind === 'endless' ? 'endless' : 'middle');
   React.useEffect(() => {
@@ -120270,6 +120294,7 @@ const RhythmDungeonScreen = ({
   }, [run && run.picksLeft, run && run.floor]);
   const start = act(async () => {
     if (!ready[course]) return;
+    markIntro();
     await RHYTHM_DUNGEON_STORE.update(s => {
       const day = RHYTHM_DUNGEON_STORE.today();
       const daily = s.daily && s.daily.day === day ? s.daily : rhythmDungeonNormalizeDaily(null, day);
@@ -120507,7 +120532,7 @@ const RhythmDungeonScreen = ({
       className: "mhdg-door"
     }), React.createElement("div", {
       className: "mhdg-say"
-    }, "どこまで潜れるかな？"), rhythmDungeonFaceSrc(assistantId) ? React.createElement("img", {
+    }, introSeen ? 'どこまで潜れるかな？' : 'クリアごとに強化を選んで潜るよ！'), rhythmDungeonFaceSrc(assistantId) ? React.createElement("img", {
       className: "mhdg-face",
       src: rhythmDungeonFaceSrc(assistantId),
       alt: ""
@@ -120537,7 +120562,7 @@ const RhythmDungeonScreen = ({
     const b = st.best[course] || rhythmDungeonNormalizeBestRow(null);
     const cc = rhythmDungeonCourse(course);
     const leftNow = rhythmDungeonLeft(st.daily, course);
-    const say = b.clears > 0 ? `${cc.label}は踏破ずみ！` : b.depth > 0 ? `あと${cc.floors - b.depth}階で踏破！` : 'どの段に潜る？';
+    const say = !introSeen ? 'クリアごとに強化を選んで潜るよ！' : b.clears > 0 ? `${cc.label}は踏破ずみ！` : b.depth > 0 ? `あと${cc.floors - b.depth}階で踏破！` : 'どの段に潜る？';
     return React.createElement("div", {
       "data-mh-screen": true,
       "data-rhythm-dungeon": "entry",
