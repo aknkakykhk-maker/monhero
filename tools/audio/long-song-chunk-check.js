@@ -23,6 +23,7 @@ const root = path.resolve(__dirname, '..', '..');
 const PORT = 9193;
 const LONG_ID = 'melo_walkure', SHORT_ID = 'melo_walkure_short', LONG_SRC = 'audio/bgm-walkure.mp3';
 const LOWMEM_ID = 'melo_saudade', LOWMEM_SRC = 'audio/bgm-saudade.mp3';
+const ANDROID_ID = 'melo_humanoid'; // Android の見分けを試す曲(まだ手元に無い曲)
 const MIME = { '.html':'text/html', '.js':'text/javascript', '.json':'application/json', '.css':'text/css',
   '.png':'image/png', '.jpg':'image/jpeg', '.webp':'image/webp', '.svg':'image/svg+xml', '.mp3':'audio/mpeg', '.ico':'image/x-icon' };
 const serve = () => new Promise((resolve) => {
@@ -135,6 +136,15 @@ const pageTools = () => {
       finally { window.__mhForceLowMemAudio = false; }
     }, { id: LOWMEM_ID, src: LOWMEM_SRC });
     check('メモリの少ない端末では、8分より短い曲も区切って鳴らす(長さは丸ごとと同じ・差 30ms 未満)', lowShort.ok && lowShort.chunked && Math.abs(lowShort.sec - lowShort.refSec) < 0.03, JSON.stringify(lowShort));
+    // Android は deviceMemory が 8 と出ても区切る(2026-12-10 r1210-027 8GB 未満の Android の Chrome は 32bit 版で、6GB の端末は 8 に丸められる)
+    const android = await page.evaluate(async (id) => {
+      const nav = Object.getPrototypeOf(navigator), ua0 = Object.getOwnPropertyDescriptor(nav, 'userAgent');
+      Object.defineProperty(navigator, 'userAgent', { configurable: true, get: () => 'Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Mobile Safari/537.36' });
+      Object.defineProperty(navigator, 'deviceMemory', { configurable: true, get: () => 8 });
+      try { const h = await Audio_.startRhythmTrack(id, 100, { autoStart: false }); const r = h ? { ok: true, chunked: !!h.info().chunked } : { ok: false }; h && h.stop(); return r; }
+      finally { delete navigator.userAgent; delete navigator.deviceMemory; void ua0; }
+    }, ANDROID_ID);
+    check('Android の端末は deviceMemory が 8 でも、8分より短い曲を区切って鳴らす', android.ok && android.chunked, JSON.stringify(android));
 
     // 手本: 丸ごと広げた原曲(同じ AudioContext で広げる)
     await page.evaluate(async (src) => { window.__ref = await window.__mhCtx.decodeAudioData(await (await fetch(src)).arrayBuffer()); }, LONG_SRC);
