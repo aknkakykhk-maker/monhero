@@ -91124,7 +91124,7 @@ const RHYTHM_SONG_ENTRIES = [
     displayName:'MAKE ROOM',
     bgmTrackId:'melo_make_room',
     // 2026-12-10 追加。メロソ(メロぱんまん)の曲(社長から届いた mp3・約2分00秒・154.91BPM・3拍子=103BPMの3連の刻み)。最初のノーツを2秒より後にするため音源の頭に2秒の無音を足した。CHAIN SLIDE を入れてから初めての新曲(台帳 r1210-035)
-    artwork:'images/song-art/make-room.jpg?v=fe4662d5d584',
+    artwork:'images/song-art/make-room.jpg?v=4c142b301095',
     difficulties:Object.freeze(Object.fromEntries(RHYTHM_DIFFICULTIES.map(({id})=>[
       id,makeRoomCharts[id]||emptyRhythmChart()
     ])))
@@ -98023,7 +98023,7 @@ const RHYTHM_SONG_ART_THUMBS = {
   "kiss-mystery.jpg": "images/song-art-thumbs/kiss-mystery.jpg?v=f2213ba1aa31",
   "lamia.jpg": "images/song-art-thumbs/lamia.jpg?v=41defcab3986",
   "light-player.jpg": "images/song-art-thumbs/light-player.jpg?v=68492aebbc31",
-  "make-room.jpg": "images/song-art-thumbs/make-room.jpg?v=70824220bf16",
+  "make-room.jpg": "images/song-art-thumbs/make-room.jpg?v=6a3d98e8d4bf",
   "makutsu-no-senritsu.jpg": "images/song-art-thumbs/makutsu-no-senritsu.jpg?v=95730e0bb2d2",
   "matane-no-atode.jpg": "images/song-art-thumbs/matane-no-atode.jpg?v=b9bfbcdcf95f",
   "megalovania-sans.jpg": "images/song-art-thumbs/megalovania-sans.jpg?v=ca4ad71e102e",
