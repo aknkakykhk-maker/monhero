@@ -384,7 +384,7 @@ Rev.47 の CHAIN SLIDE は1本の斜め(3本に1本少し曲がる)だけだっ�
 
 - **既定は切**。曲の一覧に `chainShapes:true`(入りの形すべて)か `chainShapes:["kink_shallow","zigzag"]`(書いた形だけ)を書いた曲だけ。CHAIN SLIDE が入りの曲で効く。
   `--chain-shapes all|<id,id>` / `--no-chain-shapes` で試せる。書いていない曲は Rev.47 と1音も同じ(3曲×6難易度で突き合わせた)。
-  **社長が見本を見て OK するまで新曲に書かない**(見本: [`docs/progress/chain-slide-shapes-2026-12-10/`](../progress/chain-slide-shapes-2026-12-10/))
+  **新曲は基本あり**(台帳 r1210-071・社長が12の形の見本を見て「全部使う」。見本: [`docs/progress/chain-slide-shapes-2026-12-10/`](../progress/chain-slide-shapes-2026-12-10/))
 - **形**(`CHAIN_SHAPE_CATALOG`・形ごとに `on` で入り切り): 1本の斜め・浅いくの字・深いくの字・行って戻る・階段(EXPERT から)/ジグザグ・広がるジグザグ・狭まるジグザグ・S字・
   鏡(左右の手で同時に逆向き)・端を押さえながらくの字(MASTER から・HELL は使わない)/折れ目でタップ(EXPERT から・HELL は使わない)。HARD は1本の斜めだけ
 - **ひな形を並べない**: 折れる位置は帯の中の音のある格子(打点)に合わせ、振れ幅は難易度の速さの幅の中で場所ごとに変える。使った形を数え、曲の時間でとなりの帯と同じ形は後回しにする。乱数は使わない
