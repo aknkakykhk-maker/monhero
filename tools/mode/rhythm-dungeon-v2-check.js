@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// ビートダンジョンの「違う遊び」(r1210-101・社長の方向 r1210-104)の計算を確かめる。段1: 呪いの階・分かれ道・遊びの変わる強化
+// ビートダンジョンの「違う遊び」(r1210-101・社長の方向 r1210-102)の計算を確かめる。段1: 呪いの階・分かれ道・遊びの変わる強化
 //   node tools/mode/rhythm-dungeon-v2-check.js
 // 見ること: 公開の印が偽のあいだは出さない・印を入れずに始めた潜りは今と同じ・呪いの効き方・扉の作り方・歌わない部屋・新しい強化・保存の形
 const fs = require('fs');
@@ -13,7 +13,7 @@ const ok = (name, cond, note = '') => { if (!cond) ng++; console.log(`${cond ? '
 const src = read('monster-hero/src/parts/39-rhythm-dungeon.jsx');
 const ctx = { Math, Date, Number, JSON, Object, Array, Set, String };
 vm.createContext(ctx);
-vm.runInContext(`${src}\nthis.D={rhythmDungeonNormalizeGear,rhythmDungeonNormalizeLoadout,rhythmDungeonCarryIn,rhythmDungeonBringHome,rhythmDungeonSalvage,rhythmDungeonForge,rhythmDungeonForgeCost,rhythmDungeonSetLoadout,rhythmDungeonSeeItem,rhythmDungeonToggleLock,rhythmDungeonMergeBest,rhythmDungeonNormalizeBest,RHYTHM_DUNGEON_BAG_MAX,RHYTHM_DUNGEON_GEAR_BASES,RHYTHM_DUNGEON_RARITIES,rhythmDungeonRollItem,rhythmDungeonFloorDrop,rhythmDungeonAddLoot,rhythmDungeonEquip,rhythmDungeonGearStats,rhythmDungeonItemLines,rhythmDungeonNormalizeItem,RHYTHM_DUNGEON_V2_RELEASE,RHYTHM_DUNGEON_BOONS,RHYTHM_DUNGEON_CURSES,RHYTHM_DUNGEON_ROOMS,rhythmDungeonNewRun,rhythmDungeonBoonChoices,rhythmDungeonNeedsDoors,rhythmDungeonDoorChoices,rhythmDungeonChooseDoor,rhythmDungeonSwapBoon,rhythmDungeonSkipSwap,rhythmDungeonCurseSettings,rhythmDungeonPlayConfig,rhythmDungeonScaleLife,rhythmDungeonAfterFloor,rhythmDungeonFloorScore,rhythmDungeonNormalizeRun,rhythmDungeonTakeBoon};`, ctx);
+vm.runInContext(`${src}\nthis.D={rhythmDungeonNewTitles,rhythmDungeonNormalizeGear,rhythmDungeonNormalizeLoadout,rhythmDungeonCarryIn,rhythmDungeonBringHome,rhythmDungeonSalvage,rhythmDungeonForge,rhythmDungeonForgeCost,rhythmDungeonSetLoadout,rhythmDungeonSeeItem,rhythmDungeonToggleLock,rhythmDungeonMergeBest,rhythmDungeonNormalizeBest,RHYTHM_DUNGEON_BAG_MAX,RHYTHM_DUNGEON_GEAR_BASES,RHYTHM_DUNGEON_RARITIES,rhythmDungeonRollItem,rhythmDungeonFloorDrop,rhythmDungeonAddLoot,rhythmDungeonEquip,rhythmDungeonGearStats,rhythmDungeonItemLines,rhythmDungeonNormalizeItem,RHYTHM_DUNGEON_V2_RELEASE,RHYTHM_DUNGEON_BOONS,RHYTHM_DUNGEON_CURSES,RHYTHM_DUNGEON_ROOMS,rhythmDungeonNewRun,rhythmDungeonBoonChoices,rhythmDungeonNeedsDoors,rhythmDungeonDoorChoices,rhythmDungeonChooseDoor,rhythmDungeonSwapBoon,rhythmDungeonSkipSwap,rhythmDungeonCurseSettings,rhythmDungeonPlayConfig,rhythmDungeonScaleLife,rhythmDungeonAfterFloor,rhythmDungeonFloorScore,rhythmDungeonNormalizeRun,rhythmDungeonTakeBoon};`, ctx);
 const D = ctx.D;
 let seed = 11; const rand = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
 
@@ -113,6 +113,21 @@ const play = read('monster-hero/src/parts/30-rhythm-play.jsx');
 ok('演奏: 呪いの設定は dungeon.curses があるときだけ上書き', /dungeon&&Array\.isArray\(dungeon\.curses\)&&dungeon\.curses\.length&&typeof rhythmDungeonCurseSettings==='function'\?rhythmDungeonCurseSettings\(settingsIn,dungeon\.curses,dungeon\.coverHalf===true\):settingsIn/.test(play));
 ok('演奏: 回復なしは dungeon のときだけ', /rhythmDungeonScaleLife\(lifeBefore,run\.life,dungeonRef\.current\.damageScale,dungeonRef\.current\.noHeal===true\)/.test(play));
 
+// ===== ミハリの指摘と社長 r1211-002(深さは演奏した階だけ・見る印の回は記録に入れない) =====
+ok('公開の前の v2 の潜りには preview の印', run.preview === true);
+const er = { ...D.rhythmDungeonNewRun('endless', 0, 'd', true), preview: undefined };
+const e1 = D.rhythmDungeonAfterFloor({ ...er, floor: 2 }, { score: 1, cleared: true }, 500);
+ok('演奏して越えた階を played に数える', e1.state.played === 1);
+const e2 = D.rhythmDungeonChooseDoor({ ...e1.state, floor: 3, picksLeft: 0, doors: [{ kind: 'rest' }] }, 0);
+ok('歌わない部屋は played に数えない(地図の階の番号は進む)', e2.state.played === 1 && e2.state.cleared === 3);
+const tz = Date.parse('2026-12-15T05:00:00+09:00');
+const bp = D.rhythmDungeonMergeBest(null, { ...e2.state, played: 12, cleared: 15, ended: true, preview: false }, tz);
+ok('無限回廊の記録の深さは演奏した階だけ(B15 まで潜って 12 階演奏 → 12)', bp.endless.depth === 12 && bp.endless.weekDepth === 12);
+ok('称号の印も演奏した階で数える', D.rhythmDungeonNewTitles({}, { ...e2.state, played: 9, cleared: 11, preview: false }).length === 0);
+ok('ダンジョン4段の記録は今のまま(地図の階)', D.rhythmDungeonMergeBest(null, { course: 'middle', v2: true, played: 3, cleared: 5, score: 1 }, tz).middle.depth === 5);
+ok('見る印の回は記録・称号に入れない', D.rhythmDungeonMergeBest(null, { ...e2.state, played: 12, cleared: 15, preview: true }, tz).endless.runs === 0 && D.rhythmDungeonNewTitles({}, { ...e2.state, played: 30, preview: true }).length === 0);
+ok('見る印の回は週間ランキングへ送らない', /patch\.last\.course === 'endless' && !patch\.last\.assisted && !patch\.last\.preview && submitter/.test(screen));
+ok('保存: played と preview を持ち越す', D.rhythmDungeonNormalizeRun({ ...e2.state, day: 'd', preview: true }, 'd').played === 1 && D.rhythmDungeonNormalizeRun({ ...e2.state, day: 'd', preview: true }, 'd').preview === true);
 // ===== 段2: 落とし物・宝箱・祭壇・盾・不屈 =====
 ok('落とし物の元は13種類以上・枠は 腕・胸・お守り', D.RHYTHM_DUNGEON_GEAR_BASES.length >= 13 && D.RHYTHM_DUNGEON_GEAR_BASES.every((b) => ['arm', 'chest', 'charm'].includes(b.slot)));
 ok('レア度は4段(ふつう・めずらしい・レア・伝説)', D.RHYTHM_DUNGEON_RARITIES.map((r) => r.name).join() === 'ふつう,めずらしい,レア,伝説');

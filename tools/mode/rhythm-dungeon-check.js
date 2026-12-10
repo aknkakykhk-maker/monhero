@@ -147,7 +147,7 @@ ok('通信: 書くのは rpc の put だけ(素潜り rhythm_dungeon_weekly_put�
 ok('通信: 表が無い環境では以後アクセスしない', /_rhythmDungeonWeeklyUnavailable = true/.test(api));
 const kb = D.rhythmDungeonNormalizeBest({ k: 'a'.repeat(30), middle: { depth: 3 } });
 ok('記録: 持ち主の鍵 k を持ち越す・形が違う鍵は捨てる', kb.k === 'a'.repeat(30) && D.rhythmDungeonNormalizeBest({ k: 'x y' }).k === undefined && D.rhythmDungeonMergeBest(kb, { course: 'endless', cleared: 2, score: 1 }, t0).k === 'a'.repeat(30));
-ok('本体: 送るのは無限回廊を終えたときだけ・今週の記録だけ', /patch\.last && patch\.last\.course === 'endless' && !patch\.last\.assisted && submitter/.test(screen) && /row\.week !== week/.test(app));
+ok('本体: 送るのは無限回廊を終えたときだけ・今週の記録だけ', /patch\.last && patch\.last\.course === 'endless' && !patch\.last\.assisted && !patch\.last\.preview && submitter/.test(screen) && /row\.week !== week/.test(app));
 // アシストモードで遊んだ回(社長 2026-12-10「ランキングへ送らない」・自己ベストもふつうの曲と同じ)
 const as1 = D.rhythmDungeonAfterFloor({ ...D.rhythmDungeonNewRun('endless', 0, 'd'), floor: 12 }, { score: 9, cleared: true, assist: true }, 500);
 ok('アシストの階が1つでもあればその回に印・ごほうびは入る', as1.state.assisted === true && as1.reward === 40);
@@ -156,7 +156,7 @@ ok('印は潜りが終わるまで消えない', as2.state.assisted === true && 
 const asBest = D.rhythmDungeonMergeBest({ endless: { depth: 3, week: 'x' } }, { ...as2.state, ended: true }, t0);
 ok('アシストの回は記録(最深・今週)に入れない', asBest.endless.depth === 3 && asBest.endless.week === 'x' && asBest.endless.runs === 0);
 ok('アシストの回は称号の印も付けない', D.rhythmDungeonNewTitles({}, { ...as2.state, cleared: 30 }).length === 0 && D.rhythmDungeonNewTitles({}, { course: 'middle', conquered: true, cleared: 10, assisted: true }).length === 0);
-ok('アシストの回は週間ランキングへ送らない', /patch\.last\.course === 'endless' && !patch\.last\.assisted && submitter/.test(screen));
+ok('アシストの回は週間ランキングへ送らない', /patch\.last\.course === 'endless' && !patch\.last\.assisted && !patch\.last\.preview && submitter/.test(screen));
 ok('ふつうの回は印なし', D.rhythmDungeonNewRun('endless', 0, 'd').assisted === false && D.rhythmDungeonAfterFloor(D.rhythmDungeonNewRun('endless', 0, 'd'), { score: 1, cleared: true }, 500).state.assisted === false);
 console.log(ng ? `NG ${ng} 件` : '全部 OK');
 process.exit(ng ? 1 : 0);

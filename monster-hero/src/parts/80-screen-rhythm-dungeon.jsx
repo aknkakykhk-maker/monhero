@@ -12,7 +12,7 @@ const rhythmDungeonOpen = () => RHYTHM_DUNGEON_PUBLIC_RELEASE || rhythmDungeonPr
 const RHYTHM_DUNGEON_STORY_PREVIEW_KEY = 'mh_rhythm_dungeon_story_preview_proto';
 const rhythmDungeonStoryPreviewOn = () => { try { return typeof localStorage !== 'undefined' && localStorage.getItem(RHYTHM_DUNGEON_STORY_PREVIEW_KEY) === '1'; } catch { return false; } };
 const rhythmDungeonStoryOpen = () => RHYTHM_DUNGEON_STORY_PUBLIC_RELEASE || rhythmDungeonStoryPreviewOn();
-// 違う遊び(分かれ道・呪い・新しい強化・落とし物・装備 r1210-104)。公開の印が偽のあいだは、デバッグの印を入れた端末だけ。印は潜り始めに読む(途中で変えない)
+// 違う遊び(分かれ道・呪い・新しい強化・落とし物・装備 r1210-102)。公開の印が偽のあいだは、デバッグの印を入れた端末だけ。印は潜り始めに読む(途中で変えない)
 const RHYTHM_DUNGEON_V2_PREVIEW_KEY = 'mh_rhythm_dungeon_v2_preview_proto';
 const rhythmDungeonV2PreviewOn = () => { try { return typeof localStorage !== 'undefined' && localStorage.getItem(RHYTHM_DUNGEON_V2_PREVIEW_KEY) === '1'; } catch { return false; } };
 const rhythmDungeonV2On = () => RHYTHM_DUNGEON_V2_RELEASE || rhythmDungeonV2PreviewOn();
@@ -110,7 +110,7 @@ const RHYTHM_DUNGEON_STORE = (() => {
         if ('loadout' in patch) await storeSet(RHYTHM_DUNGEON_LOADOUT_KEY, patch.loadout);
         state = next; out = patch; emit();
         // 無限回廊を終えたら、今週の記録を週間ランキングへ(待たない・送れなくても遊びは止めない)
-        if (patch.last && patch.last.course === 'endless' && !patch.last.assisted && submitter) { const snap = state; Promise.resolve().then(() => submitter(snap)).catch(() => {}); }
+        if (patch.last && patch.last.course === 'endless' && !patch.last.assisted && !patch.last.preview && submitter) { const snap = state; Promise.resolve().then(() => submitter(snap)).catch(() => {}); }
       });
       return chain.then(() => out);
     },
@@ -610,7 +610,9 @@ const RhythmDungeonScreen = ({ kind = 'dungeon', onBack, onPlayFloor, bestRecord
   if (!run && st.last) {
     const last = st.last; const down = !!last.down; const lc = rhythmDungeonCourse(last.course); const endless = lc.floors === 0;
     const band = last.conquered ? `${lc.label} 踏破！` : down ? `B${last.floor} で力尽きた…` : last.cleared > 0 ? `帰還！ B${last.cleared} まで到達` : '潜らずに帰還';
-    const depthText = last.cleared > 0 ? `B${last.cleared}` : '—';
+    // 無限回廊の違う遊びの潜りは「演奏した階」を大きく出す(記録・ランキングと同じ数・社長 r1211-002)
+    const playedOnly = endless && last.v2;
+    const depthText = playedOnly ? (last.played > 0 ? `${last.played}階` : '—') : last.cleared > 0 ? `B${last.cleared}` : '—';
     const lb = st.best[last.course] || rhythmDungeonNormalizeBestRow(null);
     const third = endless
       ? <div><small>今週の順位</small><b>{rankPlace ? `${rankPlace}位` : '—'}</b></div>
@@ -618,13 +620,14 @@ const RhythmDungeonScreen = ({ kind = 'dungeon', onBack, onPlayFloor, bestRecord
     const note = last.newMarks && last.newMarks.length
       ? (last.newMarks.includes('clear') ? `${lc.label}を初めて踏破しました` : `B${last.newMarks[last.newMarks.length - 1]} を初めて越えました`)
       : last.assisted ? 'アシストを使った回は記録とランキングに入りません'
+      : last.preview ? '公開前の見る印の回は記録とランキングに入りません'
       : last.v2 && last.brought > 0 ? `拾った物を ${last.brought}個 持ち帰った${last.overflow ? `(入りきらない ${last.overflow}個は音のかけらに)` : ''}`
       : '越えた階のビートPは全部もらえます';
     return (
       <div data-mh-screen data-rhythm-dungeon="result" className={`mhdg${endless ? ' inf' : ''}`}>{css}
         <div className={`mhdg-band${last.conquered ? ' clear' : down ? ' down' : ''}`}><b>{band}</b></div>
         <div className="mhdg-body" style={{ paddingTop: 8 }}>
-          <div className="mhdg-col" style={{ flex: 1 }}><div className="mhdg-depth"><span className="mhdg-depth-n">{last.conquered && <span className="mhdg-stamp">踏破</span>}<small>{endless ? '到達した階' : lc.label}</small><b>{depthText}</b></span>
+          <div className="mhdg-col" style={{ flex: 1 }}><div className="mhdg-depth"><span className="mhdg-depth-n">{last.conquered && <span className="mhdg-stamp">踏破</span>}<small>{playedOnly ? `演奏した階(B${last.cleared || 0} まで)` : endless ? '到達した階' : lc.label}</small><b>{depthText}</b></span>
             {rhythmDungeonStandSrc(assistantId, down ? 'troubled' : 'excited') ? <img className="mhdg-stand" src={rhythmDungeonStandSrc(assistantId, down ? 'troubled' : 'excited')} alt="" /> : null}</div></div>
           <div className="mhdg-col">
             <div className="mhdg-sum">

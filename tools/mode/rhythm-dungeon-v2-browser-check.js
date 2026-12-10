@@ -1,5 +1,5 @@
 require('../shared-serve'); // :8899 が無ければ立てる
-// ビートダンジョンの「違う遊び」(r1210-104 段1)を実際のブラウザで通す: 入口 → B1 → 強化 → B2 の分かれ道 → 呪いの部屋 → 曲(呪いの印)→
+// ビートダンジョンの「違う遊び」(r1210-102 段1)を実際のブラウザで通す: 入口 → B1 → 強化 → B2 の分かれ道 → 呪いの部屋 → 曲(呪いの印)→
 // 演奏が始まる → 越える(ビートP ×1.5)→ 休憩所 → 番人の前室(強化の取り替え)。違う遊びの公開の印が偽なので、見る印(mh_rhythm_dungeon_v2_preview_proto)を入れて開く。
 //   node tools/mode/rhythm-dungeon-v2-browser-check.js            縦 390×844
 //   SHOT_DIR=<フォルダ> SHOT_W=320 SHOT_H=568 node …            止め絵も撮る(大きさは SHOT_W・SHOT_H)
@@ -204,6 +204,8 @@ const click = (page, sel) => page.evaluate((s) => { const el = document.querySel
   check('無限回廊の入口に 装備で潜る / 素潜り', await screenIs(page, 'entry-endless') && await page.evaluate(() => document.querySelectorAll('[data-rhythm-dungeon-bare]').length === 2));
   await shot(page, 'v2-10-endless-entry');
   await click(page, '[data-rhythm-dungeon-start]');
+  // 記録とランキングを見るため、この回は公開した後と同じ扱いにする(見る印の回は記録に入らない・別に確かめる)
+  await page.evaluate(async () => { await RHYTHM_DUNGEON_STORE.update((s) => ({ run: { ...s.run, preview: false } })); });
   check('装備で潜ると持ち込み(最大ライフ 1000 + 130 + 60)', await screenIs(page, 'map') && await page.evaluate(() => { const r = RHYTHM_DUNGEON_STORE.get().run; return r.geared === true && r.loot.length === 3 && r.maxLife === 1190; }));
   await click(page, '[data-rhythm-dungeon-dive]'); await screenIs(page, 'reveal');
   await page.evaluate(async () => { await rhythmDungeonFinishFloor({ score: 900000, maxCombo: 200, cleared: true, dungeonEndLife: 800 }); });
