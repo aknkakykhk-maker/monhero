@@ -35,6 +35,26 @@
 // 迷ったら「公開初日に遊ぶ人がこれを読んで意味が分かるか」で決める。
 const CHANGELOG = [
   {
+    date: "2026-12-10 15:04", type:'update', group:'ui', title:'HOMEやマーケットなどの画面を軽くしました', status:'new',
+    items:[
+      'HOMEのボスの絵や、マーケット・神殿・M/B管理の上の絵、助手ライフの部屋の窓の景色を、画面に出す大きさに合った絵で読むようにしました。',
+      'スマホのメモリに余裕ができ、落ちにくくなります。見た目はこれまでと同じです。',
+    ],
+  },
+  {
+    date: "2026-12-10 14:05", type:'content', group:'rhythm', status:'new',
+    title:'新曲「MAKE ROOM」を追加しました',
+    image:'images/song-art/make-room.jpg?v=4c142b301095',
+    items:[
+      'モンヒロビートに、メロソの「MAKE ROOM」（2分02秒・BPM 155）を追加しました。EXPERT・MASTER・HELL では CHAIN SLIDE が見せ場で出てきます。',
+      'レベルは EASY Lv.8 ／ NORMAL Lv.10 ／ HARD Lv.17 ／ EXPERT Lv.25 ／ MASTER Lv.31 ／ HELL Lv.44 です。',
+      'ノーツ数は 210 ／ 253 ／ 346 ／ 451 ／ 496 ／ 477 です。',
+      '曲選びでジャケットを大きく開くと、次のページで歌詞カードが見られます。',
+      'この曲はビートP500で買えます。曲選びの「🔒 500P」か、ビートP交換所の「曲」から買えます。',
+    ],
+    assistantNotice:{ id:'update_notice_make_room_v1', type:'content' },
+  },
+  {
     date: "2026-12-10 13:10", type:'fix', group:'rhythm', title:'Androidで、モンヒロビートの途中に落ちにくくなりました', status:'new',
     items:[
       'Androidのスマホ・タブレットで、モンヒロビートを続けて遊んだときにゲームが閉じてしまうことがあったのを減らしました。',

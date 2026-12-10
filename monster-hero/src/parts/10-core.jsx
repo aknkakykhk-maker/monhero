@@ -14,6 +14,30 @@ const { useState, useEffect, useCallback, useMemo, useRef, useContext } = React;
 //   play … 演奏が始まった・終わった
 // 演奏ごとの診断(rhythm_touch_diagnostics の stats)にも、その演奏のあいだの出来事を短く足す(stats.scr・足すだけ)。
 // 名前・ブリーダーID・セーブデータは入れない。判定・スコア・保存には一切関わらない。読めない・壊れていれば空から始める
+// 小さく出している大きな絵の「出す大きさに合わせた版」(2026-12-10 r1210-027 社長の選択「絵＋事件簿の先読み」)。
+//   作るのは tools/image/make-small-art.js(元の絵は残す・images/small-art/ に別に置く)。使う所でだけ mhSmallArt(src) を通す。
+//   表に無い絵・?v= の付いた元の絵も、表にあれば小さい版を返す。それ以外はそのまま返す
+const MH_SMALL_ART=Object.freeze({
+  'images/enemies/santa-black.png':'images/small-art/enemies/santa-black.png',
+  'images/enemies/santa-red.png':'images/small-art/enemies/santa-red.png',
+  'images/story-bg/monhero_plaza.jpg':'images/small-art/story-bg/monhero_plaza.jpg',
+  'images/story-bg/monhero_plaza_evening.jpg':'images/small-art/story-bg/monhero_plaza_evening.jpg',
+  'images/story-bg/monhero_night.jpg':'images/small-art/story-bg/monhero_night.jpg',
+  'images/story-bg/forest_morning.jpg':'images/small-art/story-bg/forest_morning.jpg',
+  'images/story-bg/forest_deep.jpg':'images/small-art/story-bg/forest_deep.jpg',
+  'images/story-bg/forest_evening.jpg':'images/small-art/story-bg/forest_evening.jpg',
+  'images/story-bg/forest_night.jpg':'images/small-art/story-bg/forest_night.jpg',
+  'images/home/market-scene.webp':'images/small-art/home/market-scene.webp',
+  'images/home/temple-scene.webp':'images/small-art/home/temple-scene.webp',
+  'images/home/management-scene.webp':'images/small-art/home/management-scene.webp',
+  'images/home/temple-altar.webp':'images/small-art/home/temple-altar.webp',
+  'images/small-art/':'images/small-art/small-art/',
+});
+const mhSmallArt=(src)=>{
+  if(typeof src!=='string'||!src)return src;
+  const key=src.split('?')[0].replace(/^\.?\//,'');
+  return MH_SMALL_ART[key]||src;
+};
 const MH_SCREEN_TRAIL_KEY='mh_screen_trail_v1';
 const MH_SCREEN_TRAIL=(()=>{
   const MAX=30;

@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: b3694b6d06075a22
+// source-sha256: 6e2fa285b7e38245
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -13,6 +13,27 @@ const {
   useRef,
   useContext
 } = React;
+const MH_SMALL_ART = Object.freeze({
+  'images/enemies/santa-black.png': 'images/small-art/enemies/santa-black.png',
+  'images/enemies/santa-red.png': 'images/small-art/enemies/santa-red.png',
+  'images/story-bg/monhero_plaza.jpg': 'images/small-art/story-bg/monhero_plaza.jpg',
+  'images/story-bg/monhero_plaza_evening.jpg': 'images/small-art/story-bg/monhero_plaza_evening.jpg',
+  'images/story-bg/monhero_night.jpg': 'images/small-art/story-bg/monhero_night.jpg',
+  'images/story-bg/forest_morning.jpg': 'images/small-art/story-bg/forest_morning.jpg',
+  'images/story-bg/forest_deep.jpg': 'images/small-art/story-bg/forest_deep.jpg',
+  'images/story-bg/forest_evening.jpg': 'images/small-art/story-bg/forest_evening.jpg',
+  'images/story-bg/forest_night.jpg': 'images/small-art/story-bg/forest_night.jpg',
+  'images/home/market-scene.webp': 'images/small-art/home/market-scene.webp',
+  'images/home/temple-scene.webp': 'images/small-art/home/temple-scene.webp',
+  'images/home/management-scene.webp': 'images/small-art/home/management-scene.webp',
+  'images/home/temple-altar.webp': 'images/small-art/home/temple-altar.webp',
+  'images/small-art/': 'images/small-art/small-art/'
+});
+const mhSmallArt = src => {
+  if (typeof src !== 'string' || !src) return src;
+  const key = src.split('?')[0].replace(/^\.?\//, '');
+  return MH_SMALL_ART[key] || src;
+};
 const MH_SCREEN_TRAIL_KEY = 'mh_screen_trail_v1';
 const MH_SCREEN_TRAIL = (() => {
   const MAX = 30;
@@ -6555,6 +6576,13 @@ const BGM_TRACKS = [{
   gain: 1,
   loop: true
 }, {
+  id: 'melo_make_room',
+  name: 'MAKE ROOM',
+  creator: 'メロソ',
+  src: 'audio/bgm-make-room.mp3',
+  gain: 1,
+  loop: true
+}, {
   id: 'melo_emerald_rush',
   name: 'Emerald Rush',
   creator: 'オリジナル',
@@ -9030,6 +9058,7 @@ const Audio_ = (() => {
     "audio/bgm-lamia.mp3": "faaab8302652",
     "audio/bgm-light-player-short.mp3": "5d59fb7eb1fb",
     "audio/bgm-light-player.mp3": "c07830c2e774",
+    "audio/bgm-make-room.mp3": "f592bbc05ada",
     "audio/bgm-makutsu-no-senritsu.mp3": "8db199451f0b",
     "audio/bgm-market.mp3": "a85ba65f90e7",
     "audio/bgm-matane-no-atode.mp3": "33247da28500",
@@ -62478,6 +62507,7 @@ const RHYTHM_ASSIST_SESSION_SOLO_LINES = Object.freeze({
     'listen:senjou_no_shippuu': [['excited', '2:52からのサビ、最後にまぢ盛り上がる♪']],
     'listen:makutsu_no_senritsu': [['excited', '2:18でいちばん強くなるの！ 最後の最後でアゲる♪']],
     'listen:lamia': [['excited', '0:32から一気にいちばん強くなるの！ ここまぢでアガる♪']],
+    'listen:make_room': [['excited', '1:36でいちばん強くなるの！ そこまでためて一気にアガる♪']],
     'listen:matane_no_atode': [['excited', '1:33からいちばん強いとこ！ 2:14でもう1回来るの、まぢエモい〜']],
     'listen:megalovania_sans': [['excited', '0:18からいきなりいちばん強いの！ ずっとドキドキだよ♪']],
     'listen:megalovania_smash': [['excited', '0:10でもういちばん強くなるの！ 2分半にぎゅっと詰まってるよ♪']],
@@ -62591,6 +62621,7 @@ const RHYTHM_ASSIST_SESSION_SOLO_LINES = Object.freeze({
     'listen:senjou_no_shippuu': [['normal', '1:29と2:04に静かなところがありまつ。そこで息を整えましょう']],
     'listen:makutsu_no_senritsu': [['normal', '最初の40秒くらいは静かでつ。ゆっくり入っていけます']],
     'listen:lamia': [['normal', '最初の静かなところから少しずつ大きくなるの、きれいでつ']],
+    'listen:make_room': [['normal', '1:26で静かになって、そのあといちばん強い所が来るんでつ。どきどきでつ']],
     'listen:matane_no_atode': [['normal', '0:19の静かな所がやさしくて、そっと聞いていたくなるでつ']],
     'listen:megalovania_sans': [['normal', '最初の静かなところと、2:26の終わりぎわ、すてきでつ']],
     'listen:megalovania_smash': [['normal', '1:14と1:43の静かなところ、すーっと入ってすてきでつ']],
@@ -62704,6 +62735,7 @@ const RHYTHM_ASSIST_SESSION_SOLO_LINES = Object.freeze({
     'listen:senjou_no_shippuu': [['excited', '最後の2:52から一気に盛り上がるよ！！ ラストが見せ場♡']],
     'listen:makutsu_no_senritsu': [['excited', '2:18からのとこ、短いけどいちばん盛り上がるよ！！']],
     'listen:lamia': [['excited', '0:56でもう1回いちばん強くなるの！！ 最高潮だよ♡']],
+    'listen:make_room': [['excited', '0:07からもう強めなんだよ♡ 最初から乗っていこうね♡']],
     'listen:matane_no_atode': [['excited', '1:33と2:14、いちばん強いところが2回あるよ♡ 最後まで一緒にいこ♡']],
     'listen:megalovania_sans': [['excited', '0:52から1:18までいちばん強いのが続くよ♡ すごいね♡']],
     'listen:megalovania_smash': [['excited', '1:08と1:49でいちばん強くなるよ♡ ぐっとくるね♡']],
@@ -62817,6 +62849,7 @@ const RHYTHM_ASSIST_SESSION_SOLO_LINES = Object.freeze({
     'listen:senjou_no_shippuu': [['happy', 'おでの好きな曲だ。強めと静かが入れ替わって、戦場を駆けてる感じがするんだよ']],
     'listen:makutsu_no_senritsu': [['happy', '静かに始まって、どんどん深くもぐっていく感じだな']],
     'listen:lamia': [['troubled', 'BPM199でLv.51だぞ。速すぎて、おでの冒険も駆け足だな']],
+    'listen:make_room': [['happy', 'BPM155くらいの2分ちょっとだ。山は1:36、そこで全部出しきれよ']],
     'listen:matane_no_atode': [['normal', 'BPM116のゆったりした旅だな。2分半、景色を見ながら進もうぜ']],
     'listen:megalovania_sans': [['happy', '2分39秒、ずっと強い音で押してくるな。戦いの前みたいだぞ']],
     'listen:megalovania_smash': [['happy', 'BPM160で強く打つ音が多いな。長い冒険みたいで元気が出るぞ']],
@@ -62930,6 +62963,7 @@ const RHYTHM_ASSIST_SESSION_SOLO_LINES = Object.freeze({
     'listen:senjou_no_shippuu': [['happy', 'サビは3:12まで！ 最後の20秒でぜんぶ締めよ笑']],
     'listen:makutsu_no_senritsu': [['wink', '2:25で静かになって終わるから、最後はきれいに止めよ笑']],
     'listen:lamia': [['happy', '2:08から静かに締めていくとこ、余韻あっていいよね笑']],
+    'listen:make_room': [['happy', '0:37から1:06までふつうの所が続くから、そこで手を整えとくといいよね笑']],
     'listen:matane_no_atode': [['happy', '2:23ですっと静かに終わるの、余韻が残っていいよね笑']],
     'listen:megalovania_sans': [['happy', '2:26でスッと静かになって終わるの、きれいだよね笑']],
     'listen:megalovania_smash': [['happy', '2:11からすっと落ち着いて終わるの、余韻があっていいよね笑']],
@@ -63043,6 +63077,7 @@ const RHYTHM_ASSIST_SESSION_SOLO_LINES = Object.freeze({
     'listen:senjou_no_shippuu': [['normal', '0:17でもう強め。静かを2回はさんで、2:52で1番上だよぉ']],
     'listen:makutsu_no_senritsu': [['normal', '1:13からずっと強めで、2:18で1番上。最後まで上がり続ける構成だねぇ']],
     'listen:lamia': [['happy', '1:37でいったん落として、1:46でもう1回上げるのがいいんだよね〜']],
+    'listen:make_room': [['happy', '強め→ふつう→強め→静か→いちばん強いって、最後に向けて上げてく流れなんだよね〜']],
     'listen:matane_no_atode': [['happy', '静かに入って0:35で強め、1:33で一番上。ゆっくり積み上げる構成なんだよね〜']],
     'listen:megalovania_sans': [['happy', '1:22でひと息ついて、1:38からまた上げていくのがいいんだよね〜']],
     'listen:megalovania_smash': [['happy', '1:08で上げて、1:14で1回落とす緩急がいいんだよね〜']],
@@ -63156,6 +63191,7 @@ const RHYTHM_ASSIST_SESSION_SOLO_LINES = Object.freeze({
     'listen:senjou_no_shippuu': [['normal', 'BPMおよそ140で661ノーツ。長さのわりに数は多いです笑']],
     'listen:makutsu_no_senritsu': [['normal', 'サビは2:18から2:25の7秒だけです。短いけど濃いです笑']],
     'listen:lamia': [['normal', 'BPM199で797ノーツ、Lv.51。強く打つ音が56%です・・・！']],
+    'listen:make_room': [['normal', 'BPM155、強い音31%・軽い音5%。強い音が多めの曲です・・・！']],
     'listen:matane_no_atode': [['normal', 'BPM116、強い音20%・軽い音12%。強弱の配分がやわらかいです・・・！']],
     'listen:megalovania_sans': [['normal', 'BPM240です。強く打つ音が43%・・・！ 速くて力強いです']],
     'listen:megalovania_smash': [['normal', 'BPM160です。強く打つ音が64%・・・！ かなり力強いです']],
@@ -63269,6 +63305,7 @@ const RHYTHM_ASSIST_SESSION_SOLO_LINES = Object.freeze({
     'listen:senjou_no_shippuu': [['normal', '2:04の静かなところで、ゆっくり落ち着こうか']],
     'listen:makutsu_no_senritsu': [['happy', 'はじめの静かなところで、ゆっくり気持ちを整えようか☺️']],
     'listen:lamia': [['normal', '1:00で少し落ち着く所、ひと息つけるね']],
+    'listen:make_room': [['normal', '1:26の静かな所で一度指を休めて、1:36からの山に備えようかな']],
     'listen:matane_no_atode': [['normal', '2:23の静かな終わりで、ふっと肩の力が抜けるね']],
     'listen:megalovania_sans': [['normal', '1:22と1:26は少し落ち着くから、ひと息つけるね']],
     'listen:megalovania_smash': [['normal', '1:43で1度静かになるから、そこでひと息つけるね']],
@@ -71028,7 +71065,8 @@ const RHYTHM_SONG_PRICES = Object.freeze({
   sweet_trap: 500,
   neji_wa_ippon: 500,
   datte_sukidamon: 500,
-  matane_no_atode: 500
+  matane_no_atode: 500,
+  make_room: 500
 });
 const RHYTHM_SONG_BUNDLE_OWNER = Object.freeze({
   departure_short: 'departure',
@@ -75605,7 +75643,7 @@ const PlaceHero = ({
 }) => React.createElement("div", _extends({}, rest, {
   className: `mhp-hero${className ? ` ${className}` : ''}`
 }), React.createElement("img", {
-  src: src,
+  src: mhSmallArt(src),
   alt: "",
   draggable: false,
   style: {
@@ -94815,7 +94853,7 @@ const HomeRaidJack = ({
   }) : !isJack ? React.createElement("img", {
     className: "mh-home-raid-jack-img mh-home-raid-boss-tall",
     "data-home-raid-boss": ev.key,
-    src: allDone ? ev.afterBossImg() : ev.bossImg(),
+    src: mhSmallArt(allDone ? ev.afterBossImg() : ev.bossImg()),
     alt: "",
     draggable: false,
     style: {
@@ -213505,7 +213543,7 @@ function AssistantLifeRoom({
   }), React.createElement("div", {
     className: "win"
   }, React.createElement("img", {
-    src: view,
+    src: mhSmallArt(view),
     alt: "",
     loading: "lazy",
     style: {
