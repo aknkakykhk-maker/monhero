@@ -35,6 +35,13 @@
 // 迷ったら「公開初日に遊ぶ人がこれを読んで意味が分かるか」で決める。
 const CHANGELOG = [
   {
+    date: "2026-12-11 06:52", type:'fix', group:'battle', title:'レイドを開いたとき、いま戦っている段階が選ばれるようになりました', status:'new',
+    items:[
+      'クリスマスイベントのレイドを開くと、倒された段階ではなく、いま戦っている黒いサンタが選ばれた状態で始まります。',
+      '一覧も、その段階が見える所まで送ってあります。自分で段階を選んだときは、その段階のままです。',
+    ],
+  },
+  {
     date: "2026-12-10 23:56", type:'content', group:'rhythm', status:'new',
     title:'新曲「the kiosk beat」を追加しました',
     image:'images/song-art/the-kiosk-beat.jpg?v=7eb8c1953739',
