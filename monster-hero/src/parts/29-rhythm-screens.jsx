@@ -1886,11 +1886,11 @@ const RhythmSongSelect=({songs,difficulties,bestRecords,onPlay,notice=null,notic
         const pick=listenList.find(item=>item.id===listenDiffId)||(difficulty&&listenList.includes(difficulty)?difficulty:listenList[0]);
         return <div data-rhythm-listen-panel onClick={e=>e.stopPropagation()} className="mt-3 w-full max-w-xs rounded-2xl border border-teal-300/50 bg-teal-950/60 p-2">
           <p className="text-[11px] font-black text-teal-100">🎧 曲を鑑賞する(ノーツが自動で叩かれます)</p>
-          <div data-rhythm-listen-diffs className="mt-1.5 flex gap-1">
+          <div data-rhythm-listen-diffs className="mt-1.5 flex gap-0.5 min-[360px]:gap-1">
             {listenList.map(item=>{const on=item===pick;const lv=song.difficulties&&song.difficulties[item.id]?song.difficulties[item.id].level:'';
               return <button key={item.id} type="button" data-rhythm-listen-diff={item.id} aria-pressed={on} onClick={()=>setListenDiffId(item.id)}
-                className={`min-h-[44px] min-w-0 flex-1 rounded-lg border-2 px-0.5 text-center leading-none ${on?'border-amber-300 bg-amber-900/70 text-white':'border-slate-500 bg-slate-900/80 text-slate-100'}`}>
-                <b className="block text-sm font-black">{lv}</b><small className="mt-0.5 block text-[9px] font-black">{item.id}</small></button>;})}
+                className={`min-h-[44px] min-w-0 flex-1 rounded-lg border-2 px-0 text-center leading-none min-[360px]:px-0.5 ${on?'border-amber-300 bg-amber-900/70 text-white':'border-slate-500 bg-slate-900/80 text-slate-100'}`}>
+                <b className="block text-sm font-black">{lv}</b><small className="mt-0.5 block text-[8px] font-black tracking-tighter min-[360px]:text-[9px] min-[360px]:tracking-normal">{/* 幅320では6つ並ぶと「NORMAL」の L が切れたので1段小さく(2026-12-10 点検 #8) */}{item.id}</small></button>;})}
           </div>
           {/* MV のある曲は「通常鑑賞」と「MV鑑賞」の2つに分ける(r1126-106 追記4・社長「通常鑑賞とMV鑑賞とわけるかんじ」)。MV の無い曲は今までどおり1つ */}
           {rhythmSongMv(song)?<div data-rhythm-listen-starts className="mt-2 flex gap-1.5">
