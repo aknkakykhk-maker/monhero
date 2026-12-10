@@ -195,7 +195,7 @@ const infra = async (browser) => {
     const m = Object.fromEntries(((await cdp.send('Performance.getMetrics').catch(() => ({ metrics: [] }))).metrics || []).map((x) => [x.name, x.value]));
     const p = await page.evaluate(() => ({ canvas: document.querySelectorAll('canvas').length, media: document.querySelectorAll('audio,video').length, img: document.images.length,
       abN: window.__mhLiveAudio ? window.__mhLiveAudio.n : null, abMB: window.__mhLiveAudio ? Math.round(window.__mhLiveAudio.bytes / 1048576) : null,
-      iv: window.__mhLiveIntervals ? window.__mhLiveIntervals.size : null, imLive: window.__mhLiveImages ? window.__mhLiveImages.n : null, js: Math.round(performance.memory.usedJSHeapSize / 1048576) })).catch(() => ({}));
+      iv: window.__mhLiveIntervals ? window.__mhLiveIntervals.size : null, imLive: window.__mhLiveImages ? window.__mhLiveImages.n : null, lz: typeof mhLazyNotesStats === 'function' ? mhLazyNotesStats() : null, js: Math.round(performance.memory.usedJSHeapSize / 1048576) })).catch(() => ({}));
     const r = { label, t: Math.round((Date.now() - t0) / 1000), ...(await infra(browser).catch(() => ({}))), jsUsed: p.js, nodes: m.Nodes, listeners: m.JSEventListeners, ...p };
     if (IMG_LIST && r.imgIds) {
       const ids = r.imgIds, prev = mark.prevIds || {}; mark.prevIds = ids;
@@ -247,7 +247,7 @@ const infra = async (browser) => {
       r.imgUrls = all.length; r.newUrls = fresh;
       console.log(`      絵の URL ${all.length}(新しく ${fresh.length}): ${fresh.slice(0, 25).join(' ')}${fresh.length > 25 ? ' …' : ''}`);
     }
-    console.log(`${String(r.t).padStart(4)}s ${label.padEnd(14)} 絵 ${r.img} 層 ${r.tile} PA ${r.pa} buf ${r.buf} JS ${r.jsUsed}(v8 ${r.v8}) DOM ${r.dom} malloc ${r.malloc} | GPU ${r.gpu} | 部品 ${r.nodes} 監視 ${r.listeners} canvas ${r.canvas} 音 ${r.abN}本 ${r.abMB}MB interval ${r.iv} media ${r.media} Image ${r.imLive}${r.all != null ? ` | 全体(無名+共有) ${r.all} 山(キャッシュ込み) ${r.allPeak} ${JSON.stringify(r.procs || {})}` : ''}`);
+    console.log(`${String(r.t).padStart(4)}s ${label.padEnd(14)} 絵 ${r.img} 層 ${r.tile} PA ${r.pa} buf ${r.buf} JS ${r.jsUsed}(v8 ${r.v8}) DOM ${r.dom} malloc ${r.malloc} | GPU ${r.gpu} | 部品 ${r.nodes} 監視 ${r.listeners} canvas ${r.canvas} 音 ${r.abN}本 ${r.abMB}MB interval ${r.iv} media ${r.media} Image ${r.imLive}${r.lz ? ` 譜面 持つ${r.lz.live}/組み立て${r.lz.builds}` : ''}${r.all != null ? ` | 全体(無名+共有) ${r.all} 山(キャッシュ込み) ${r.allPeak} ${JSON.stringify(r.procs || {})}` : ''}`);
     return r;
   };
 

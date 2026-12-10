@@ -1005,6 +1005,8 @@ const rhythmSortSongs=(songs,{sort='added',desc=false,levelOf=null,difficulties=
 // 譜面が入っている難易度だけを「遊べる」とみなす(押せるのに始まらない状態を作らないため)。
 const rhythmChartPlayable=(song,difficultyId)=>{
   const chart=song&&song.difficulties&&song.difficulties[difficultyId];
+  // 譜面は使うときに組み立てる(data/rhythm-mode.js mhLazyNotes)。ここは数だけで見る
+  if(typeof rhythmChartHasNotes==='function')return rhythmChartHasNotes(chart);
   return !!chart&&Array.isArray(chart.notes)&&chart.notes.length>0;
 };
 

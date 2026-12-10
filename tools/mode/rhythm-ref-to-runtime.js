@@ -4,7 +4,8 @@
 //   node tools/mode/rhythm-ref-to-runtime.js --in tools/mode/ref-work/<曲id>/master.json --marker <マーカー名> [--ground] [--write]
 //     --ground … 空中のタップ・フリックを地上へ、スライドの高さを0にする(地上の5難易度用)
 //     --write  … monster-hero/data/rhythm-mode.js の // <マーカー名> 〜 // </マーカー名> の中身を書き換える(書かなければ件数だけ出す)
-//   入れ物の形: const xxxNotes=((t,h,f,s,T,F,S)=>[ // <マーカー> … // </マーカー> ])(mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
+//   入れ物の形: const xxxNotes=mhLazyNotes((t,h,f,s,T,F,S)=>[ // <マーカー> … // </マーカー> ],mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
+//   (2026-12-10 から使うときに組み立てる形。古い ((…)=>[ … ])(mhTap,…); の形も読める)
 //
 // 下書きの形は rhythm-ref-map.js の冒頭のとおり:
 //   タップ/フリック {k:'t'|'f', t, sub, w, sky:0|1, dir:''|'left'|'right'}  ホールド {k:'h', t, end, sub, w}
