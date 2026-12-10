@@ -7,7 +7,7 @@
 //   ・譜面の SLIDE に nodeMs を書くと、その節がその帯の刻みになる(拍の刻みは置かない・始まりと終わりの前後40ms には置かない・重ねない)
 //   ・節の段階は指と帯の中心の距離で MARVELOUS → EXCELLENT → GREAT → GOOD(許し幅の外は GOOD)
 //   ・節の置き方の目安: 16分音符ごと・70ms より詰めない・始まりと終わりの前後40ms には置かない
-//   ・色: ノーツの色の4組すべてに NODE(金橙)がある。帯・頭の板・終わりの横棒が NODE の色。紫の区切りの線は描かない
+//   ・色: ノーツの色の4組すべてに NODE(群青・r1210-047)がある。帯・頭の板・終わりの横棒が NODE の色。紫の区切りの線は描かない
 //   ・節の音はタップ音のセットの end(playClear)を段階で鳴らす。刻みの電子音(playTick)は節つきの帯では鳴らさない
 //   ・公開中の曲の譜面には足さない(rhythm-mode.js に nodeMs: を書いた譜面が無い)
 //   ・デバッグの試しは保存しない(globalThis の MH_NODE_BAND_PROTO だけ)
@@ -60,8 +60,8 @@ check('外れて通った節は MISS', /if\(nodeBand\)rhythmNodeGradePush\(note,
 
 // ===== 色・描き方 =====
 const palettes = grab(data, 'const RHYTHM_NOTE_PALETTES=Object.freeze({', '\n});');
-const nodeCount = (palettes.match(/\bNODE: Object\.freeze\(\{[^}]*label:'金橙'/g) || []).length;
-check('ノーツの色の4組すべてに NODE(金橙)がある', nodeCount === 4, `${nodeCount}組`);
+const nodeCount = (palettes.match(/\bNODE: Object\.freeze\(\{[^}]*label:'群青'/g) || []).length;
+check('ノーツの色の4組すべてに NODE(群青)がある', nodeCount === 4, `${nodeCount}組`);
 check('頭の板・終わりの横棒が NODE の色', /if\(rhythmNoteIsNodeBand\(note\)\)return HEADS\.NODE;/.test(data) && /rhythmNoteIsNodeBand\(note\)\?RHYTHM_NOTE_COLORS\.NODE/.test(data) && /rhythmNoteIsNodeBand\(note\)\?'NODE'/.test(data));
 check('帯は NODE の色で塗り、紫の区切りの線は描かない', /o\.nodeBand=true;o\.slideRgb=RHYTHM_NOTE_COLORS\.NODE\.rgb;/.test(data) && /opts\.skySlideRgb\|\|opts\.nodeBand\?null:geo\.checkpoints/.test(data) && /!opts\.skySlideRgb&&!opts\.nodeBand&&band\.hasLines/.test(data));
 check('節の印を重ねる(帯を GPU で描くときも)', /if\(o\.nodeBand&&o\.pop===null\)\{if\(o\.nodeSteps\)drawNodeSteps\(note,geo,o\);else drawNodeMarks\(geo,o\);\}/.test(data) && /out\.nodeLines=rhythmSlideCheckpointLines\(/.test(data));
