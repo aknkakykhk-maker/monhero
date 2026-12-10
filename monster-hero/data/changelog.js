@@ -35,6 +35,15 @@
 // 迷ったら「公開初日に遊ぶ人がこれを読んで意味が分かるか」で決める。
 const CHANGELOG = [
   {
+    date: "2026-12-10 16:33", type:'update', group:'rhythm', title:'CHAIN SLIDE の色が群青になりました', status:'new',
+    helpId:'rhythm-note-types',
+    items:[
+      'CHAIN SLIDE の帯を、オレンジがかった金から群青（濃い青）に変えました。左向きの横フリックのオレンジと見分けやすくなります。',
+      '節の白い板・音・遊び方はこれまでと同じです。',
+      'ノーツの色の組（パステル・ネオン・見分けやすい）でも、それぞれ青の帯になります。「📒 ノーツ図鑑」と「あそびかた練習」の CHAIN SLIDE も同じ色です。',
+    ],
+  },
+  {
     date: "2026-12-10 15:04", type:'update', group:'ui', title:'HOMEやマーケットなどの画面を軽くしました', status:'new',
     items:[
       'HOMEのボスの絵や、マーケット・神殿・M/B管理の上の絵、助手ライフの部屋の窓の景色を、画面に出す大きさに合った絵で読むようにしました。',
@@ -81,11 +90,11 @@ const CHANGELOG = [
     ],
   },
   {
-    date: "2026-12-10 08:24", type:'update', group:'rhythm', title:'新しいノーツ「CHAIN SLIDE」が登場しました', status:'new',
+    date: "2026-12-10 08:24", seenAliases:['update-155v5xk'], type:'update', group:'rhythm', title:'新しいノーツ「CHAIN SLIDE」が登場しました', status:'new',
     helpId:'rhythm-note-types',
     assistantNotice:{ id:'update_notice_chain_slide_v1', type:'content' },
     items:[
-      'オレンジがかった金色の、短く急なスライドです。押さえたまま帯をなぞります。',
+      '群青（濃い青）の、短く急なスライドです。押さえたまま帯をなぞります。',
       '帯の上に細かく並ぶ白い板（節）が下のラインに重なるたびに、MARVELOUS などの文字が出て、音が鳴り、コンボが1つ増えます。指が帯のまん中に近いほど良い結果になります。',
       '帯から外れて通った節だけが MISS になり、帯は切れません。節も ALL MARVELOUS・ALL EXCELLENT・FULL COMBO に数えます。',
       '「だって、すきだもん…」と「「またね」のあとで」の EXPERT・MASTER・HELL に入りました。ノーツ数はこれまでと同じで、今までの記録やランキングもそのまま続きます。',

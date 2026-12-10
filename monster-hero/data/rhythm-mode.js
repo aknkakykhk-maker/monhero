@@ -842,7 +842,7 @@ const rhythmNoteIsHold=note=>rhythmNoteVisualType(note)==='HOLD';
 const rhythmNoteHasBody=note=>rhythmNoteIsHold(note)||rhythmNoteIsSlide(note);
 // ===== CHAIN SLIDE(節つきの帯・2026-12-09 r1209-017・社長の決定) =====
 // 短いなぞる帯(SLIDE)に「節」が細かく並ぶ別の種類の帯(社長「短めのスライドで判定もこまめ。1本斜めにとか少し曲がりがあるとか」)。
-// 帯は金橙、節は帯を横切る白い横線(色は RHYTHM_NOTE_PALETTES の NODE)。名前は「CHAIN SLIDE」(ヘルプ・ノーツ図鑑・練習の表示もこの名前)。
+// 帯は群青、節は帯を横切る白い横線(色は RHYTHM_NOTE_PALETTES の NODE)。名前は「CHAIN SLIDE」(ヘルプ・ノーツ図鑑・練習の表示もこの名前)。
 //   ・譜面: SLIDE に nodeMs:[節の時刻(ms)…] を書くと CHAIN SLIDE になる。公開中の曲の譜面には足さない(新曲と社長が指示した曲だけ)
 //   ・形の目安: 長さ 1〜2拍(0.3〜1.0秒)・1本の斜めか少し曲がる程度。節は16分音符ごと(rhythmChainSlideNodeTimes・70ms より詰めない)
 //   ・節はその帯の「刻み」の代わり(rhythmComboTickTimes が nodeMs を返す)。刻みと同じく1節 = 1つとして点数・コンボに入る
@@ -101548,8 +101548,8 @@ const rhythmCreateGL2D=canvas=>{
 // 粒・帯・矢印・終わりの横棒・押さえている最中の光は、どれもこの表から色を取る(色をあちこちに書き写さない)。
 //   hi … いちばん明るい色(粒の上・矢印の芯) / mid … その種類の色 / lo … 暗い側 / rgb … 光(rgba)に使う
 // ★横フリックは左右で色を分ける(左=オレンジ・右=黄緑)。以前は粒が緑のまま矢印だけ左緑・右ピンクで、統一感がなかった
-// NODE … CHAIN SLIDE(節つきの帯・2026-12-09 r1209-017)。社長「オレンジがかった金」(初めの案C 藍の縞は「普通のスライドと違うように見えない」でやめた)。
-//   帯・頭の板・終わりの横棒が金橙。節の印(白い横線)は描き手が重ねる。色はモンスターノーツの金と近いので、形(短い帯に細かい節)で見分ける
+// NODE … CHAIN SLIDE(節つきの帯・2026-12-09 r1209-017)。色は群青(2026-12-10 r1210-047 社長「左フリックの色と似てる」で金橙から変えた。初めの案C 藍の縞は「普通のスライドと違うように見えない」でやめた)。
+//   帯・頭の板・終わりの横棒が群青。節の白い板は描き手が重ねる。左フリックのオレンジの反対の色で、ほかのノーツとも色の差(ΔE2000)25 以上
 // ノーツの色の組(2026-11-07 社長「4つとも入れる」・本オープンの目玉 B5)。演奏の設定 notePalette で選ぶ。既定は STANDARD(これまでの色)。
 //   種類ごとの色分け(TAP=水色・HOLD=緑…)の決まりは変えず、同じ種類の中で色味だけを替える。判定・スコアは変わらない。
 //   noGlow … 粒のまわりの光を出さない(「見分けやすい」。色の見え方に左右されにくい組み合わせ)
@@ -101561,7 +101561,7 @@ const RHYTHM_NOTE_PALETTES=Object.freeze({
   FLICK:RHYTHM_FLICK_UP_COLOR, // ピンク(#f472b6)
   LEFT: Object.freeze({hi:'#fff7ed',mid:'#fb923c',lo:'#ea580c',rgb:'251,146,60',label:'オレンジ'}),
   RIGHT:Object.freeze({hi:'#f7fee7',mid:'#a3e635',lo:'#4d7c0f',rgb:'163,230,53',label:'黄緑'}),
-  NODE: Object.freeze({hi:'#fff7e0',mid:'#f5a524',lo:'#b86e00',rgb:'245,165,36',label:'金橙'}),
+  NODE: Object.freeze({hi:'#e8ecff',mid:'#2a44f5',lo:'#1a2bb0',rgb:'42,68,245',label:'群青'}),
 }),
   PASTEL:Object.freeze({
     TAP:  Object.freeze({hi:'#f0f9ff',mid:'#a5d8ff',lo:'#74b9e8',rgb:'165,216,255',label:'水色'}),
@@ -101570,7 +101570,7 @@ const RHYTHM_NOTE_PALETTES=Object.freeze({
     FLICK:Object.freeze({hi:'#fff1f7',mid:'#ffb3d1',lo:'#f08bb4',rgb:'255,179,209',label:'ピンク'}),
     LEFT: Object.freeze({hi:'#fff7ed',mid:'#ffc999',lo:'#f5a66b',rgb:'255,201,153',label:'オレンジ'}),
     RIGHT:Object.freeze({hi:'#fbffe8',mid:'#d4f59a',lo:'#a8d65e',rgb:'212,245,154',label:'黄緑'}),
-    NODE: Object.freeze({hi:'#fffaeb',mid:'#f5b84a',lo:'#d0901e',rgb:'245,184,74',label:'金橙'}),
+    NODE: Object.freeze({hi:'#eef0ff',mid:'#6a78f0',lo:'#4a56c8',rgb:'106,120,240',label:'群青'}),
   }),
   NEON:Object.freeze({
     TAP:  Object.freeze({hi:'#e0ffff',mid:'#00e5ff',lo:'#0091ea',rgb:'0,229,255',label:'水色'}),
@@ -101579,7 +101579,7 @@ const RHYTHM_NOTE_PALETTES=Object.freeze({
     FLICK:Object.freeze({hi:'#ffe6f5',mid:'#ff2bd6',lo:'#c4009a',rgb:'255,43,214',label:'ピンク'}),
     LEFT: Object.freeze({hi:'#fff2e0',mid:'#ff8c00',lo:'#cc5500',rgb:'255,140,0',label:'オレンジ'}),
     RIGHT:Object.freeze({hi:'#fbffe0',mid:'#e6ff00',lo:'#99b300',rgb:'230,255,0',label:'黄緑'}),
-    NODE: Object.freeze({hi:'#fff6d6',mid:'#ffb000',lo:'#c07800',rgb:'255,176,0',label:'金橙'}),
+    NODE: Object.freeze({hi:'#e6eeff',mid:'#2563ff',lo:'#0a3acc',rgb:'37,99,255',label:'群青'}),
   }),
   CLEAR:Object.freeze({
     TAP:  Object.freeze({hi:'#e6f2fa',mid:'#0072b2',lo:'#004f7c',rgb:'0,114,178',label:'青',noGlow:true}),
@@ -101588,7 +101588,7 @@ const RHYTHM_NOTE_PALETTES=Object.freeze({
     FLICK:Object.freeze({hi:'#fbebe0',mid:'#d55e00',lo:'#963f00',rgb:'213,94,0',label:'朱',noGlow:true}),
     LEFT: Object.freeze({hi:'#fdf3df',mid:'#e69f00',lo:'#a87300',rgb:'230,159,0',label:'橙',noGlow:true}),
     RIGHT:Object.freeze({hi:'#fdfbe6',mid:'#f0e442',lo:'#b0a62a',rgb:'240,228,66',label:'黄',noGlow:true}),
-    NODE: Object.freeze({hi:'#fbf1d8',mid:'#c98a00',lo:'#8a5e00',rgb:'201,138,0',label:'金橙',noGlow:true}),
+    NODE: Object.freeze({hi:'#e6e6f8',mid:'#2b2bb8',lo:'#1c1c80',rgb:'43,43,184',label:'群青',noGlow:true}),
   }),
 });
 const RHYTHM_NOTE_PALETTE_IDS=Object.freeze(Object.keys(RHYTHM_NOTE_PALETTES));
@@ -101647,9 +101647,9 @@ const rhythmBuildCanvasRenderer=()=>{
     HOLD:   headOf(RHYTHM_NOTE_COLORS.HOLD),
     FLICK:  headOf(RHYTHM_NOTE_COLORS.FLICK),
     SLIDE:  headOf(RHYTHM_NOTE_COLORS.SLIDE),
-    // CHAIN SLIDE(r1209-017)の始まりの板は金橙
+    // CHAIN SLIDE(r1209-017)の始まりの板は群青
     NODE:   headOf(RHYTHM_NOTE_COLORS.NODE),
-    // CHAIN SLIDE の節の板(社長「帯に白いノーツがついてる」)。白い板・光は控えめ(帯の金橙の上で見える)
+    // CHAIN SLIDE の節の板(社長「帯に白いノーツがついてる」)。白い板・光は控えめ(帯の群青の上で見える)
     NODE_PLATE:{...headOf({hi:'#ffffff',mid:'#f8fafc',lo:'#cbd5e1',rgb:'255,255,255'}),glow:[[8,'rgba(255,255,255,.55)']]},
     // 横フリック(左・右)。粒も矢印も同じ色
     LEFT:   headOf(RHYTHM_NOTE_COLORS.LEFT),
@@ -103834,7 +103834,7 @@ const rhythmBuildCanvasRenderer=()=>{
         else if(kind==='CHORD'){head({type:'TAP'},19,34,30);head({type:'TAP'},53,34,30);}
         else if(kind==='HOLD'){holdBand({type:'HOLD'},36,10,40,46);head({type:'HOLD'},36,40,46);}
         else if(kind==='SLIDE'){const note={type:'SLIDE'};drawSlide({slide:slideQuads(26,42,48,10,8,0)},o,note);drawEndBar(note,{end:{cx:48,cy:10,w:34,scale:1}},o);head(note,26,42,34);}
-        // CHAIN SLIDE(r1209-017): 金橙の短い急な帯に、白い板の節
+        // CHAIN SLIDE(r1209-017): 群青の短い急な帯に、白い板の節
         else if(kind==='CHAIN_SLIDE'){const note={type:'SLIDE',nodeMs:[1]},oc={...o,nodeBand:true,nodeSteps:true,slideRgb:RHYTHM_NOTE_COLORS.NODE.rgb};drawSlide({slide:slideQuads(16,42,56,10,8,0)},oc,note);drawEndBar(note,{end:{cx:56,cy:10,w:34,scale:1}},oc);head(note,16,42,34);
           drawNodeSteps(note,{nodeLines:[.3,.5,.7].map(t=>{const e=t*t*(3-2*t),x=16+40*e;return {x1:x-8,x2:x+8,y:42-32*t};})},oc);}
         else if(kind==='FLICK')head({type:'FLICK'},36,42,46);
@@ -103902,7 +103902,7 @@ const rhythmBuildCanvasRenderer=()=>{
       // 空中の段(試作): 手の色(左=水色・右=ピンク)。譜面のスライドに hand:'L'|'R' を書いたときだけ
       // 空中の段(試作): 高さのあるスライドは「空中の見せ方」で描く(社長: 左右は位置で分かるので色で分けない・地上のスライドは今の色のまま・空中は見せ方で分ける)
       if(rhythmSlideHasSky(note)){const th=rhythmSkyTheme();o.skySlideRgb=th.rgb;o.skySlideCore=th.core;o.skyHand=rhythmSkyHandOf(note);}
-      // CHAIN SLIDE(r1209-017): 帯は金橙。紫の区切りの線は描かず、節の印(白い横線)を重ねる(drawNodeMarks)
+      // CHAIN SLIDE(r1209-017): 帯は群青。紫の区切りの線は描かず、節の印(白い横線)を重ねる(drawNodeMarks)
       else if(rhythmNoteIsNodeBand(note)){o.nodeBand=true;o.slideRgb=RHYTHM_NOTE_COLORS.NODE.rgb;o.nodeSteps=rhythmChainSlideLook()!=='band';o.nodeFadeBand=rhythmChainSlideLook()==='steps';}
       // 空中スライドの印の追従(試作・2026-10-10 社長「空中は…こいつが勝手に動いてる」):
       // 印は「指を置く目標」。指が帯に乗っている間だけ光らせ、外れている間は薄く欠けた見た目にする。
