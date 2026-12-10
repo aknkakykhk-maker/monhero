@@ -433,7 +433,13 @@ function AssistantLifeTownMap({ life, ids, onPick, onView = null, onBeat = null,
     if (img && !img.complete) img.addEventListener('load', place, { once: true });
     // 全身の絵は測り終わると幅が変わる。少しあとにもう一度
     const t = setTimeout(place, 350);
-    return () => { clearTimeout(t); if (img) img.removeEventListener('load', place); };
+    // 2026-12-11 ナカヨシ(地図の検査 ⑤ が CI だけで落ちる): 全身の絵は子の部品が測り終えてから幅が変わるが、親の置き直しは 350ms 後の1回だけで、
+    //   重い端末では測り終わりがそれより遅く、古い幅のまま並べて札や人が重なっていた。人の並び・札・上の帯・下の案内の大きさが変わったら置き直す
+    //   (置き直しは left・top・transform しか変えないので、大きさの見張りがまた鳴ることはない)
+    let raf = 0;
+    const ro = typeof ResizeObserver === 'function' ? new ResizeObserver(() => { cancelAnimationFrame(raf); raf = requestAnimationFrame(place); }) : null;
+    if (ro) for (const el of S.querySelectorAll('[data-assistant-life-map-crowd],[data-assistant-life-map-town],[data-assistant-life-map-bar],[data-assistant-life-map-hint],[data-assistant-life-map-perk]')) ro.observe(el);
+    return () => { clearTimeout(t); cancelAnimationFrame(raf); if (ro) ro.disconnect(); if (img) img.removeEventListener('load', place); };
   });
   const sceneStyle = { position: 'relative', flex: 'none', width: home.w, height: home.h, margin: '0 auto', ...home.vars };
   // 得の印(2026-11-11 ナカヨシ12の改善案5。判定は「いま行くと得なこと」と同じ assistantLifePerkAt。ナカヨシ10が main に入れるまでは出さない)
