@@ -1,0 +1,83 @@
+{
+ "shape": "mirror",
+ "name": "鏡(左右の手で同時に逆向き)",
+ "difficulty": "MASTER",
+ "notes": [
+  {
+   "type": "SLIDE",
+   "timeMs": 95791,
+   "lane": 0,
+   "subLane": 0,
+   "subLaneWidth": 2,
+   "endTimeMs": 96224,
+   "endLane": 1.5,
+   "slidePoints": [
+    {
+     "timeMs": 95791,
+     "lane": 0,
+     "subLaneWidth": 2
+    },
+    {
+     "timeMs": 95936,
+     "lane": 1.5,
+     "subLaneWidth": 2
+    },
+    {
+     "timeMs": 96080,
+     "lane": 0,
+     "subLaneWidth": 2
+    },
+    {
+     "timeMs": 96224,
+     "lane": 1.5,
+     "subLaneWidth": 2
+    }
+   ],
+   "nodeMs": [
+    95863,
+    95936,
+    96008,
+    96080,
+    96152
+   ]
+  },
+  {
+   "type": "SLIDE",
+   "timeMs": 95791,
+   "lane": 5,
+   "subLane": 10,
+   "subLaneWidth": 2,
+   "endTimeMs": 96224,
+   "endLane": 3.5,
+   "slidePoints": [
+    {
+     "timeMs": 95791,
+     "lane": 5,
+     "subLaneWidth": 2
+    },
+    {
+     "timeMs": 95936,
+     "lane": 3.5,
+     "subLaneWidth": 2
+    },
+    {
+     "timeMs": 96080,
+     "lane": 5,
+     "subLaneWidth": 2
+    },
+    {
+     "timeMs": 96224,
+     "lane": 3.5,
+     "subLaneWidth": 2
+    }
+   ],
+   "nodeMs": [
+    95863,
+    95936,
+    96008,
+    96080,
+    96152
+   ]
+  }
+ ]
+}

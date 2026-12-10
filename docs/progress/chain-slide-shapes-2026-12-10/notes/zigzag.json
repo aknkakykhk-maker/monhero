@@ -1,0 +1,47 @@
+{
+ "shape": "zigzag",
+ "name": "ジグザグ(右左右…2〜4回折れる)",
+ "difficulty": "MASTER",
+ "notes": [
+  {
+   "type": "SLIDE",
+   "timeMs": 88582,
+   "lane": 1.5,
+   "subLane": 3,
+   "subLaneWidth": 3,
+   "endTimeMs": 89158,
+   "endLane": 4.5,
+   "slidePoints": [
+    {
+     "timeMs": 88582,
+     "lane": 1.5,
+     "subLaneWidth": 3
+    },
+    {
+     "timeMs": 88726,
+     "lane": 3.5,
+     "subLaneWidth": 3
+    },
+    {
+     "timeMs": 88870,
+     "lane": 1.5,
+     "subLaneWidth": 3
+    },
+    {
+     "timeMs": 89158,
+     "lane": 4.5,
+     "subLaneWidth": 3
+    }
+   ],
+   "nodeMs": [
+    88654,
+    88726,
+    88798,
+    88870,
+    88942,
+    89014,
+    89086
+   ]
+  }
+ ]
+}

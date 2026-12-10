@@ -1,0 +1,42 @@
+{
+ "shape": "there_back",
+ "name": "行って戻る(同じ速さで往復)",
+ "difficulty": "MASTER",
+ "notes": [
+  {
+   "type": "SLIDE",
+   "timeMs": 88582,
+   "lane": 0.5,
+   "subLane": 1,
+   "subLaneWidth": 3,
+   "endTimeMs": 89158,
+   "endLane": 0.5,
+   "slidePoints": [
+    {
+     "timeMs": 88582,
+     "lane": 0.5,
+     "subLaneWidth": 3
+    },
+    {
+     "timeMs": 88870,
+     "lane": 4.5,
+     "subLaneWidth": 3
+    },
+    {
+     "timeMs": 89158,
+     "lane": 0.5,
+     "subLaneWidth": 3
+    }
+   ],
+   "nodeMs": [
+    88654,
+    88726,
+    88798,
+    88870,
+    88942,
+    89014,
+    89086
+   ]
+  }
+ ]
+}
