@@ -349,14 +349,18 @@ const RaidJackScreen = ({ ev = RAID_EVENT_JACK, ways = null, initialTier = 0, on
   const setTotals = (t) => { raidJackRememberTotals(eventId, t); setTotalsState((prev) => (t || prev === undefined ? t : prev)); };
   // 開いたときは「いま」の段階を選んでおく(2026-12-10 社長「レイドの初期位置を現在のボスにして。毎回ずらすのめんどい」)。
   //   レイドバトルは共有の合計が読めたら、まだ倒されていない最初の段階(全部倒したあとは最後)。グランドスラムは自分が開いているいちばん先の段階。
-  //   利用者が段階を選んだら、その回はそれに従う。モンヒロビートの挑戦から戻ったとき(initialTier が 1 以上)は、挑んでいた段階のまま
-  const touchedSel = React.useRef({ a: Number(initialTier) > 0, b: false });
+  //   利用者が段階を選んだら、その回はそれに従う。挑戦から戻ったとき(initialTier が 1 以上)は、挑んでいた段階のまま
+  //   (戻った段階が、戦っているあいだに倒されていたら「いま」へ)
+  const touchedSel = React.useRef({ a: false, b: false });
+  const returnTierA = Number(initialTier) > 0 ? Math.min(Math.floor(Number(initialTier)), ev.aTiers.length - 1) : -1;
   const tierListRef = React.useRef(null);
   const autoSelRef = React.useRef(false);
   useEffect(() => {
     if (unlimited || touchedSel.current.a || !totals) return;
-    const n = raidJackNowTierIndex(ev, totals);
-    if (n === null) return;
+    const now = raidJackNowTierIndex(ev, totals);
+    if (now === null) return;
+    const returnAlive = returnTierA >= 0 && ((totals.a && totals.a[returnTierA + 1] ? totals.a[returnTierA + 1].total : 0) < ev.aTiers[returnTierA].hp);
+    const n = returnAlive ? returnTierA : now;
     autoSelRef.current = true;
     setSel((prev) => (prev.a === n ? prev : { ...prev, a: n }));
   }, [totals, unlimited]);

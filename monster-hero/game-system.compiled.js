@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 05b2583442a43805
+// source-sha256: 8623fb59d0ee3c67
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -125816,15 +125816,18 @@ const RaidJackScreen = ({
     setTotalsState(prev => t || prev === undefined ? t : prev);
   };
   const touchedSel = React.useRef({
-    a: Number(initialTier) > 0,
+    a: false,
     b: false
   });
+  const returnTierA = Number(initialTier) > 0 ? Math.min(Math.floor(Number(initialTier)), ev.aTiers.length - 1) : -1;
   const tierListRef = React.useRef(null);
   const autoSelRef = React.useRef(false);
   useEffect(() => {
     if (unlimited || touchedSel.current.a || !totals) return;
-    const n = raidJackNowTierIndex(ev, totals);
-    if (n === null) return;
+    const now = raidJackNowTierIndex(ev, totals);
+    if (now === null) return;
+    const returnAlive = returnTierA >= 0 && (totals.a && totals.a[returnTierA + 1] ? totals.a[returnTierA + 1].total : 0) < ev.aTiers[returnTierA].hp;
+    const n = returnAlive ? returnTierA : now;
     autoSelRef.current = true;
     setSel(prev => prev.a === n ? prev : {
       ...prev,
