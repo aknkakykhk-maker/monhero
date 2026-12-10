@@ -212,7 +212,10 @@ const infra = async (browser) => {
   };
   await stubNet(page);
   const cdp = await ctx.newCDPSession(page);
-  await cdp.send('Performance.enable'); await cdp.send('HeapProfiler.enable').catch(() => {});
+  await cdp.send('Performance.enable');
+  // Chrome 自身の注意(Log)。部品を添えて出る物(aria-hidden の注意など)は開発ツールの控えに部品が残る
+  await cdp.send('Log.enable').catch(() => {});
+  cdp.on('Log.entryAdded', (e) => { const en = e.entry || {}; const k = `Log ${en.source}/${en.level}: ${String(en.text || '').replace(/\s+/g, ' ').slice(0, 90)}${en.args && en.args.some((x) => x.subtype === 'node') ? '(部品つき)' : ''}`; nodeMsgs[k] = (nodeMsgs[k] || 0) + 1; }); await cdp.send('HeapProfiler.enable').catch(() => {});
   if (LAYER_TREE) { await cdp.send('LayerTree.enable').catch(() => {}); cdp.on('LayerTree.layerTreeDidChange', () => {}); }
   const clickText = (src) => page.evaluate((s) => { const rx = new RegExp(s); const b = [...document.querySelectorAll('button')].find((x) => x.offsetParent && !x.disabled && rx.test((x.innerText || x.getAttribute('aria-label') || '').replace(/\s+/g, ' ').trim())); if (!b) return false; b.click(); return true; }, src).catch(() => false);
   const closeAll = async () => { for (let i = 0; i < 10; i++) { if (!(await clickText('^(受け取る|閉じる|OK|確認|スキップ|あとで|あとで読む|とじる)$'))) break; await page.waitForTimeout(300); } };
