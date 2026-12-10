@@ -242,6 +242,11 @@
       "role": "モンヒロビートの新曲をビートPで1曲ずつ買う仕組み。有料の曲の表(RHYTHM_SONG_PRICES・いまは空)・持っている曲(mh_rhythm_owned_songs_v1)・買う処理・交換所の「曲」の売り場・助手が選べる曲"
     },
     {
+      "file": "39-rhythm-dungeon.jsx",
+      "role": "ビートダンジョン(モンヒロビート)の決まりの計算だけ。道・階ごとの難易度・曲えらび・強化6種類・演奏へ渡すライフと判定の値・階のごほうび・保存の形(mh_rhythm_dungeon_best_v1・run_v1・titles_v1)。公開の印 RHYTHM_DUNGEON_PUBLIC_RELEASE",
+      "pure": true
+    },
+    {
       "file": "39-multi-stamp.jsx",
       "role": "マルチのスタンプ(顔×言葉)。持ち物・よく使う枠・送る間隔(MULTI_STAMP)・ビートP交換所の品と交換・マイスタンプの画面。ビートのマルチとカードのマルチから使う"
     },
@@ -412,6 +417,10 @@
     {
       "file": "80-screen-rhythm-buddy.jsx",
       "role": "相棒(モンヒロビートのマルチに呼ぶ自分のマスモン)の保存の窓口・呼ぶ画面・一覧と詳しい画面・結果画面での育ち"
+    },
+    {
+      "file": "80-screen-rhythm-dungeon.jsx",
+      "role": "ビートダンジョンの保存の窓口(mh_rhythm_dungeon_best_v1・run_v1・titles_v1)・画面(入口・階の地図・曲をめくる・強化を選ぶ・結果)・モード選びの札・デバッグの見る印。計算は 39-rhythm-dungeon.jsx。今の自己ベスト・全国ランキングには書かない"
     },
     {
       "file": "80-screen-rhythm-assistant-session.jsx",
