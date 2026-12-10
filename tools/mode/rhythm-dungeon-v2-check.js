@@ -13,7 +13,7 @@ const ok = (name, cond, note = '') => { if (!cond) ng++; console.log(`${cond ? '
 const src = read('monster-hero/src/parts/39-rhythm-dungeon.jsx');
 const ctx = { Math, Date, Number, JSON, Object, Array, Set, String };
 vm.createContext(ctx);
-vm.runInContext(`${src}\nthis.D={rhythmDungeonMergeBest,rhythmDungeonNewTitles,RHYTHM_DUNGEON_V2_RELEASE,RHYTHM_DUNGEON_BOONS,RHYTHM_DUNGEON_CURSES,RHYTHM_DUNGEON_ROOMS,rhythmDungeonNewRun,rhythmDungeonBoonChoices,rhythmDungeonNeedsDoors,rhythmDungeonDoorChoices,rhythmDungeonChooseDoor,rhythmDungeonSwapBoon,rhythmDungeonSkipSwap,rhythmDungeonCurseSettings,rhythmDungeonPlayConfig,rhythmDungeonScaleLife,rhythmDungeonAfterFloor,rhythmDungeonFloorScore,rhythmDungeonNormalizeRun,rhythmDungeonTakeBoon};`, ctx);
+vm.runInContext(`${src}\nthis.D={rhythmDungeonMergeBest,rhythmDungeonNewTitles,RHYTHM_DUNGEON_GEAR_BASES,RHYTHM_DUNGEON_RARITIES,rhythmDungeonRollItem,rhythmDungeonFloorDrop,rhythmDungeonAddLoot,rhythmDungeonEquip,rhythmDungeonGearStats,rhythmDungeonItemLines,rhythmDungeonNormalizeItem,RHYTHM_DUNGEON_V2_RELEASE,RHYTHM_DUNGEON_BOONS,RHYTHM_DUNGEON_CURSES,RHYTHM_DUNGEON_ROOMS,rhythmDungeonNewRun,rhythmDungeonBoonChoices,rhythmDungeonNeedsDoors,rhythmDungeonDoorChoices,rhythmDungeonChooseDoor,rhythmDungeonSwapBoon,rhythmDungeonSkipSwap,rhythmDungeonCurseSettings,rhythmDungeonPlayConfig,rhythmDungeonScaleLife,rhythmDungeonAfterFloor,rhythmDungeonFloorScore,rhythmDungeonNormalizeRun,rhythmDungeonTakeBoon};`, ctx);
 const D = ctx.D;
 let seed = 11; const rand = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
 
@@ -106,11 +106,11 @@ const n1 = D.rhythmDungeonNormalizeRun({ ...cursed, day: 'd', doors: [{ kind: 'c
 ok('保存: 知らない扉・知らない呪いは捨てる・謎の中身が壊れていたら普通', n1.v2 === true && n1.doors.length === 2 && n1.doors[0].curses.join() === 'mirror' && n1.doors[1].inner === 'normal' && !('note' in n1));
 ok('保存: 部屋の呪いを持ち越す', n1.room.kind === 'curse' && n1.room.curses.join() === 'mirror');
 ok('保存: 今の潜り(v2 なし)は項目を足さない', !('v2' in D.rhythmDungeonNormalizeRun({ ...old, day: 'd' }, 'd')));
-ok('保存: 新しい保存キーは足していない(段1は mh_rhythm_dungeon_run_v1 に項目を足すだけ)', !/mh_rhythm_dungeon_(gear|loadout)/.test(src));
+ok('保存: 段1・段2は新しい保存キーを足していない(mh_rhythm_dungeon_run_v1 に項目を足すだけ)', !/(KEY|key)\s*=\s*'mh_rhythm_dungeon_(gear|loadout)/.test(src));
 
 // 演奏の口
 const play = read('monster-hero/src/parts/30-rhythm-play.jsx');
-ok('演奏: 呪いの設定は dungeon.curses があるときだけ上書き', /dungeon&&Array\.isArray\(dungeon\.curses\)&&dungeon\.curses\.length&&typeof rhythmDungeonCurseSettings==='function'\?rhythmDungeonCurseSettings\(settingsIn,dungeon\.curses\):settingsIn/.test(play));
+ok('演奏: 呪いの設定は dungeon.curses があるときだけ上書き', /dungeon&&Array\.isArray\(dungeon\.curses\)&&dungeon\.curses\.length&&typeof rhythmDungeonCurseSettings==='function'\?rhythmDungeonCurseSettings\(settingsIn,dungeon\.curses,dungeon\.coverHalf===true\):settingsIn/.test(play));
 ok('演奏: 回復なしは dungeon のときだけ', /rhythmDungeonScaleLife\(lifeBefore,run\.life,dungeonRef\.current\.damageScale,dungeonRef\.current\.noHeal===true\)/.test(play));
 
 // ===== ミハリの指摘と社長 r1211-002(深さは演奏した階だけ・見る印の回は記録に入れない) =====
@@ -128,5 +128,75 @@ ok('ダンジョン4段の記録は今のまま(地図の階)', D.rhythmDungeonM
 ok('見る印の回は記録・称号に入れない', D.rhythmDungeonMergeBest(null, { ...e2.state, played: 12, cleared: 15, preview: true }, tz).endless.runs === 0 && D.rhythmDungeonNewTitles({}, { ...e2.state, played: 30, preview: true }).length === 0);
 ok('見る印の回は週間ランキングへ送らない', /patch\.last\.course === 'endless' && !patch\.last\.assisted && !patch\.last\.preview && submitter/.test(screen));
 ok('保存: played と preview を持ち越す', D.rhythmDungeonNormalizeRun({ ...e2.state, day: 'd', preview: true }, 'd').played === 1 && D.rhythmDungeonNormalizeRun({ ...e2.state, day: 'd', preview: true }, 'd').preview === true);
+// ===== 段2: 落とし物・宝箱・祭壇・盾・不屈 =====
+ok('落とし物の元は13種類以上・枠は 腕・胸・お守り', D.RHYTHM_DUNGEON_GEAR_BASES.length >= 13 && D.RHYTHM_DUNGEON_GEAR_BASES.every((b) => ['arm', 'chest', 'charm'].includes(b.slot)));
+ok('レア度は4段(ふつう・めずらしい・レア・伝説)', D.RHYTHM_DUNGEON_RARITIES.map((r) => r.name).join() === 'ふつう,めずらしい,レア,伝説');
+const v2run = { ...D.rhythmDungeonNewRun('endless', 0, 'd', true), floor: 7 };
+let rc = { N: 0, U: 0, R: 0, L: 0 }, affOk = true, laterOut = true, onlyOk = true;
+for (let i = 0; i < 2000; i++) {
+  const it = D.rhythmDungeonRollItem(v2run, rand);
+  rc[it.rarity]++;
+  const want = D.RHYTHM_DUNGEON_RARITIES.find((r) => r.id === it.rarity).affixes;
+  if (it.affixes.length !== want || new Set(it.affixes.map((a) => a.k)).size !== it.affixes.length) affOk = false;
+  const b = D.RHYTHM_DUNGEON_GEAR_BASES.find((x) => x.id === it.base);
+  if (b.later) laterOut = false;
+  if (b.only) onlyOk = false;
+}
+ok('レア度の出方: ふつう > めずらしい > レア > 伝説', rc.N > rc.U && rc.U > rc.R && rc.R > rc.L && rc.L > 0, JSON.stringify(rc));
+ok('刻印の数: ふつう0・めずらしい1・レア2・伝説2(重ならない)', affOk);
+ok('演奏の入口が要る物(段4)はまだ落とさない', laterOut);
+ok('ボス専用・深い所専用の物は浅い普通の階では落ちない', onlyOk);
+const crowns = Array.from({ length: 400 }, () => D.rhythmDungeonRollItem({ ...v2run, floor: 10, course: 'middle' }, rand, { minRarity: 'R', boss: true, legendChance: 0.25 }));
+ok('ボスはレア以上・B10 のボスは冠が出ることがある', crowns.every((it) => it.rarity === 'R' || it.rarity === 'L') && crowns.some((it) => it.base === 'guard_crown'));
+let drops = 0; for (let i = 0; i < 1000; i++) if (D.rhythmDungeonFloorDrop({ ...v2run, floor: 3 }, rand)) drops++;
+ok('普通の階で落とし物が出るのは 15% くらい', drops > 100 && drops < 200, `${drops}/1000`);
+ok('宝箱の部屋とボスはかならず落ちる', !!D.rhythmDungeonFloorDrop({ ...v2run, floor: 3, room: { kind: 'treasure', curses: [] } }, rand) && !!D.rhythmDungeonFloorDrop({ ...v2run, floor: 5 }, rand));
+ok('今の潜り(v2 なし)では落ちない', D.rhythmDungeonFloorDrop({ ...old, floor: 5 }, rand) === null);
+const af = D.rhythmDungeonAfterFloor({ ...v2run, floor: 5, cleared: 4 }, { score: 1, cleared: true }, 800, null, rand);
+ok('ボスを越えると拾った物が found と loot に入る', af.state.found && af.state.loot.length === 1 && af.state.loot[0].uid === af.state.found.uid);
+// 装備の効き方
+const band = { uid: 'aaaa1', base: 'mochi_band', rarity: 'N', affixes: [], plus: 0 };
+const plate = { uid: 'aaaa2', base: 'golem_plate', rarity: 'R', affixes: [{ k: 'life', v: 50 }, { k: 'boss', v: 10 }], plus: 0 };
+let eq = { ...v2run, loot: [band, plate], gear: {}, life: 900, maxLife: 1000 };
+eq = D.rhythmDungeonEquip(eq, 'aaaa1');
+ok('付けると最大ライフの差がその場で入る(もち肌 +100)', eq.maxLife === 1100 && eq.life === 1000 && eq.gear.arm === 'aaaa1');
+eq = D.rhythmDungeonEquip(eq, 'aaaa2');
+const gs = D.rhythmDungeonGearStats(eq);
+ok('効果を足し合わせる(ライフ 150・盾1・ボスの減り −10%)', gs.life === 150 && gs.shield === 1 && gs.boss === 10 && eq.maxLife === 1150);
+const pc = D.rhythmDungeonPlayConfig({ ...eq, floor: 5, boons: ['shield', 'revive'] });
+ok('演奏へ: 盾は強化と装備の合計・不屈・ボスの階の減り', pc.shield === 2 && pc.revive === true && Math.abs(pc.damageScale - (1000 / 1150) * 0.9) < 1e-9);
+const mirror = { uid: 'aaaa3', base: 'monol_mirror', rarity: 'L', affixes: [], plus: 0 };
+const pc2 = D.rhythmDungeonPlayConfig({ ...v2run, loot: [mirror], gear: { charm: 'aaaa3' }, room: { kind: 'curse', curses: ['mirror', 'heavy'] } });
+ok('黒い鏡: 呪いを1つ跳ね返す', pc2.curses.join() === 'heavy');
+const leaf = { uid: 'aaaa4', base: 'oboro_leaf', rarity: 'N', affixes: [], plus: 0 };
+const pc3 = D.rhythmDungeonPlayConfig({ ...v2run, loot: [leaf], gear: { charm: 'aaaa4' }, room: { kind: 'curse', curses: ['heavy'] } });
+ok('霧の葉: 重い一打が効かない', !pc3.curses && pc3.damageScale === 1);
+const lens = { uid: 'aaaa5', base: 'suezo_lens', rarity: 'N', affixes: [], plus: 0 };
+const pc4 = D.rhythmDungeonPlayConfig({ ...v2run, loot: [lens], gear: { chest: 'aaaa5' }, room: { kind: 'curse', curses: ['sudden'] } });
+ok('大目玉のレンズ: 急に現れるの幕が半分', pc4.coverHalf === true && D.rhythmDungeonCurseSettings({ laneCover: 0 }, ['sudden'], true).laneCover === 20);
+const claw = { uid: 'aaaa6', base: 'tiger_claw', rarity: 'U', affixes: [{ k: 'score', v: 2 }], plus: 0 };
+ok('雷の爪と刻印の点数: 100コンボなら +6% +2%', D.rhythmDungeonFloorScore({ ...v2run, loot: [claw], gear: { arm: 'aaaa6' } }, { score: 1000000, maxCombo: 100 }) === 1080000);
+const mia = { uid: 'aaaa7', base: 'mia_score', rarity: 'U', affixes: [{ k: 'heal', v: 20 }], plus: 0 };
+const am = D.rhythmDungeonAfterFloor({ ...v2run, floor: 3, loot: [mia], gear: { charm: 'aaaa7' }, life: 500 }, { score: 1, cleared: true, judgments: { MARVELOUS: 45 } }, 500, null, () => 0.99);
+ok('ミーアの歌譜: MARVELOUS 20回ごとに +15・刻印の回復 +20', am.state.life === 500 + 30 + 20, `${am.state.life}`);
+const zan = { uid: 'aaaa8', base: 'zan_guard', rarity: 'R', affixes: [], plus: 0 };
+ok('二刀の鍔: ボスを FULL COMBO で越えると強化 3つ', D.rhythmDungeonAfterFloor({ ...v2run, floor: 5, loot: [zan], gear: { arm: 'aaaa8' } }, { score: 1, cleared: true, fullCombo: true }, 500, null, () => 0.99).state.picksLeft === 3);
+ok('不屈: 演奏で使ったら外れる', !D.rhythmDungeonAfterFloor({ ...v2run, floor: 3, boons: ['revive', 'heal80'] }, { score: 1, cleared: true, dungeonRevived: true }, 300, null, () => 0.99).state.boons.includes('revive'));
+// 祭壇・宝箱
+const alt = D.rhythmDungeonChooseDoor({ ...v2run, floor: 3, cleared: 2, life: 800, doors: [{ kind: 'altar' }, { kind: 'normal' }] }, 0, rand);
+ok('祭壇: ライフを 300 払ってレア以上が1つ・1階進む', alt.state.life === 500 && alt.state.floor === 4 && ['R', 'L'].includes(alt.state.found.rarity) && alt.state.loot.length === 1);
+const tre = D.rhythmDungeonChooseDoor({ ...v2run, floor: 3, doors: [{ kind: 'treasure' }, { kind: 'normal' }] }, 0);
+ok('宝箱の部屋: 歌う部屋・短い曲の印', tre.state.room.kind === 'treasure' && tre.state.room.short === true);
+const doorKinds = new Set(); for (let i = 0; i < 300; i++) D.rhythmDungeonDoorChoices({ ...v2run, floor: 3 + (i % 10), life: 900, boons: ['heal80'] }, rand).forEach((d) => doorKinds.add(d.kind));
+ok('扉に宝箱と祭壇も出る', doorKinds.has('treasure') && doorKinds.has('altar'));
+ok('ライフが少ないときは祭壇を出さない', Array.from({ length: 200 }, () => D.rhythmDungeonDoorChoices({ ...v2run, floor: 3, life: 300 }, rand)).every((ds) => !ds.some((d) => d.kind === 'altar')));
+const shard = { uid: 'aaaa9', base: 'green_shard', rarity: 'L', affixes: [], plus: 0 };
+ok('緑の影のかけら: 扉が1つ増える', D.rhythmDungeonDoorChoices({ ...v2run, floor: 3, loot: [shard], gear: { charm: 'aaaa9' } }, rand).length === 4);
+// 保存の形
+const nrun = D.rhythmDungeonNormalizeRun({ ...eq, day: 'd', loot: [band, plate, { uid: 'bad uid', base: 'mochi_band' }, { uid: 'zzzz9', base: 'nope' }], gear: { arm: 'aaaa1', chest: 'nope', charm: 'aaaa1' }, found: { uid: 'aaaa2' } }, 'd');
+ok('保存: 壊れた落とし物は捨てる・枠の合わない装備は外す・found は持ち物の中の物だけ', nrun.loot.length === 2 && nrun.gear.arm === 'aaaa1' && !nrun.gear.charm && !nrun.gear.chest && nrun.found.uid === 'aaaa2');
+ok('保存: 刻印の数字は決まりの範囲へ', D.rhythmDungeonNormalizeItem({ uid: 'cccc1', base: 'mochi_band', rarity: 'U', affixes: [{ k: 'life', v: 9999 }, { k: 'xx', v: 1 }], plus: 99 }).affixes[0].v === 80 && D.rhythmDungeonNormalizeItem({ uid: 'cccc1', base: 'mochi_band', plus: 99 }).plus === 5);
+ok('演奏: 盾は dungeon の shield があるときだけ', /if\(dg&&dg\.shield>0&&judgment==='MISS'&&\(run\.dgShieldUsed\|\|0\)<dg\.shield\)/.test(play));
+ok('演奏: 不屈は dungeon の revive があるときだけ・1度だけ', /dungeonRef\.current\.revive===true&&!run\.dgRevived/.test(play));
 console.log(ng ? `NG ${ng} 件` : '全部 OK');
 process.exit(ng ? 1 : 0);
