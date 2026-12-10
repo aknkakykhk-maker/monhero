@@ -1,0 +1,481 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ビートダンジョンの止め絵</title>
+<style>
+/* 止め絵のための見本(ゲームの画面ではない)。色・札の形・字の段はモンヒロビートのモード選び(77-screen-rhythm-multi.jsx の .mhms-*)に合わせる */
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:100%;height:100%;background:#0b0620;color:#f1f5f9;font-family:"Hiragino Sans","Noto Sans JP","Noto Sans CJK JP",sans-serif;-webkit-font-smoothing:antialiased;overflow:hidden}
+button{font:inherit;color:inherit;border:0;background:none}
+.scr{display:none;position:fixed;inset:0;flex-direction:column;background:
+  radial-gradient(120% 60% at 50% 0%,rgba(168,85,247,.35),transparent 60%),
+  radial-gradient(80% 50% at 80% 100%,rgba(59,130,246,.18),transparent 70%),#0b0620}
+.scr.on{display:flex}
+.ms-wrap{flex:1;min-height:0;display:flex;flex-direction:column}
+/* 見出し */
+.hd{display:flex;align-items:center;gap:8px;height:56px;padding:0 12px;flex-shrink:0}
+.back{display:flex;align-items:center;gap:4px;height:44px;padding:0 4px;font-size:13px;font-weight:900;color:#e2e8f0;white-space:nowrap}
+.back i{font-style:normal;font-size:20px;line-height:1}
+.hd .tt{min-width:0}
+.hd .ey{font-size:10px;font-weight:900;letter-spacing:.18em;color:#f0abfc}
+.hd h1{font-size:20px;font-weight:900;font-style:italic;line-height:1.2;color:#fff;white-space:nowrap;background:linear-gradient(90deg,#fde68a,#f0abfc);-webkit-background-clip:text;background-clip:text;color:transparent}
+/* 板のボタン(主・副) */
+.plate{position:relative;display:flex;align-items:center;justify-content:center;gap:6px;height:50px;border-radius:12px;font-size:16px;font-weight:900;white-space:nowrap;
+  border:2px solid #92400e;color:#3b1d04;background:linear-gradient(#fde68a 0 50%,#f59e0b 50% 100%);box-shadow:inset 0 2px 0 rgba(255,255,255,.7),0 4px 0 #78350f}
+.plate.thin{height:44px;font-size:13px;border:1px solid #475569;color:#e2e8f0;background:linear-gradient(#334155 0 50%,#1e293b 50% 100%);box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 2px 0 #0f172a}
+.plate .gain{font-size:11px;font-weight:700;opacity:.8}
+.foot{display:flex;gap:8px;padding:8px 12px 12px;flex-shrink:0}
+.foot .plate{flex:1}
+.foot .plate.thin{flex:0 0 38%}
+/* 札(モード選びと同じ斜めに切った角) */
+.cut{clip-path:polygon(0 0,calc(100% - 14px) 0,100% 14px,100% 100%,14px 100%,0 calc(100% - 14px))}
+.panel{border:1px solid rgba(255,255,255,.14);background:rgba(18,10,44,.72);border-radius:16px}
+.note{font-size:11px;font-weight:700;color:#cbd5e1}
+.mute{color:#94a3b8}
+.num{font-variant-numeric:tabular-nums}
+/* ライフ */
+.life{display:flex;align-items:center;gap:8px}
+.life b{font-size:11px;font-weight:900;color:#fda4af;white-space:nowrap}
+.bar{position:relative;flex:1;height:12px;border-radius:999px;background:#1e1b3a;border:1px solid rgba(255,255,255,.15);overflow:hidden}
+.bar i{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(90deg,#fb7185,#f472b6)}
+.life .v{font-size:13px;font-weight:900;white-space:nowrap}
+.life .v small{font-size:11px;color:#94a3b8;font-weight:700}
+/* 強化の印(字の印。絵文字は使わない) */
+.boon{display:inline-flex;align-items:center;justify-content:center;min-width:44px;height:28px;padding:0 6px;border-radius:8px;font-size:11px;font-weight:900;white-space:nowrap;border:1px solid}
+.b-life{color:#fecdd3;border-color:#fb7185;background:#4c0519}
+.b-heal{color:#bbf7d0;border-color:#34d399;background:#064e3b}
+.b-wide{color:#bae6fd;border-color:#38bdf8;background:#082f49}
+.b-x2{color:#fde68a;border-color:#f59e0b;background:#451a03}
+.b-combo{color:#f5d0fe;border-color:#d946ef;background:#3b0764}
+.b-redraw{color:#e2e8f0;border-color:#94a3b8;background:#1e293b}
+/* 階の縦穴(主役) */
+.shaft{position:relative;display:flex;flex-direction:column;gap:4px}
+.fl{position:relative;display:flex;align-items:center;gap:8px;height:30px;padding:0 10px;border-radius:8px;font-size:13px;font-weight:900;border:1px solid rgba(255,255,255,.1);background:rgba(30,27,58,.7);color:#64748b}
+.fl .n{width:34px;font-style:italic}
+.fl .s{font-size:11px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;flex:1}
+.fl.done{color:#a7f3d0;border-color:#065f46;background:#022c22}
+.fl.now{color:#0f172a;border:2px solid #fde047;background:linear-gradient(#fef08a 0 50%,#facc15 50% 100%)}
+.fl.boss{border-color:#be123c;color:#fda4af}
+.fl.now.boss{color:#0f172a;border-color:#fde047}
+.fl.boss .n::after{content:"";}
+.fl .tag{font-size:10px;font-weight:900;padding:0 5px;border-radius:6px;line-height:16px;background:#be123c;color:#fff;white-space:nowrap}
+.fl.done .tag{background:#065f46}
+.fl .jk{width:22px;height:22px;border-radius:4px;object-fit:cover;flex-shrink:0}
+/* モード選び */
+.ms-art{position:relative;flex:1 1 0;min-height:120px;overflow:hidden}
+.ms-art img{position:absolute;left:50%;top:6px;width:300px;transform:translateX(-50%)}
+.ms-say{position:absolute;left:10px;right:10px;bottom:6px;padding:6px 10px;border-radius:14px;border:2px solid #f472b6;background:rgba(15,10,35,.92);font-size:11px;font-weight:900;line-height:1.5}
+.ms-say em{font-style:normal;color:#f9a8d4}
+.ms-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:8px 12px 0}
+.mt{position:relative;overflow:hidden;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;min-height:62px;padding:0 10px;color:#0f172a;text-align:left;
+  clip-path:polygon(0 0,calc(100% - 16px) 0,100% 16px,100% 100%,16px 100%,0 calc(100% - 16px));box-shadow:inset 0 1px 0 rgba(255,255,255,.55),inset 0 -3px 0 rgba(0,0,0,.18)}
+.mt b{font-size:16px;font-weight:900;font-style:italic;line-height:1.2;white-space:nowrap}
+.mt small{font-size:10px;font-weight:900;opacity:.8;white-space:nowrap}
+.mt .mk{position:absolute;right:-4px;bottom:-6px;font-size:22px;font-weight:900;font-style:italic;color:rgba(255,255,255,.22);white-space:nowrap}
+.mt.solo{background:linear-gradient(135deg,#fef08a,#fcd34d 40%,#fb923c)}
+.mt.free{background:linear-gradient(135deg,#f9a8d4,#e879f9 45%,#8b5cf6)}
+.mt.priv{background:linear-gradient(135deg,#bae6fd,#38bdf8 45%,#3b82f6)}
+.mt.rank{background:linear-gradient(135deg,#d9f99d,#6ee7b7 45%,#14b8a6)}
+.mt.dun{grid-column:1/-1;min-height:64px;color:#fff;flex-direction:row;align-items:center;justify-content:flex-start;gap:10px;
+  background:linear-gradient(135deg,#4c1d95,#312e81 55%,#1e1b4b);border:0;box-shadow:inset 0 0 0 2px #a78bfa,inset 0 1px 0 rgba(255,255,255,.35)}
+.mt.dun b{color:#fde68a}
+.mt.dun small{color:#ddd6fe;opacity:1}
+.mt.dun .mk{color:rgba(196,181,253,.2)}
+.mt.dun .best{margin-left:auto;text-align:right;font-size:10px;font-weight:900;color:#c4b5fd;line-height:1.3;white-space:nowrap;position:relative;z-index:1;padding-right:6px}
+.mt.dun .best b{display:block;font-size:20px;font-style:italic;color:#fff}
+.mini{width:44px;height:44px;flex-shrink:0;display:grid;grid-template-rows:repeat(4,1fr);gap:2px;padding:4px;border-radius:8px;background:rgba(0,0,0,.35);position:relative;z-index:1}
+.mini i{border-radius:2px;background:#6d28d9}
+.mini i:last-child{background:#fde047}
+.new{position:absolute;left:8px;top:4px;font-size:10px;font-weight:900;line-height:14px;padding:0 5px;border-radius:5px;background:#dc2626;color:#fff;font-style:normal}
+.ms-row{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;padding:8px 12px 12px}
+.ms-row span{height:44px;display:flex;align-items:center;justify-content:center;border-radius:12px;font-size:11px;font-weight:900;color:#e9d5ff;border:1px solid rgba(255,255,255,.14);background:rgba(18,10,44,.6);white-space:nowrap}
+/* 入口 */
+.en-body{flex:1;min-height:0;display:flex;flex-direction:column;gap:8px;padding:0 12px}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.seg button{height:56px;border-radius:12px;border:1px solid #475569;background:linear-gradient(#334155 0 50%,#1e293b 50% 100%);box-shadow:0 2px 0 #0f172a;text-align:center;line-height:1.3}
+.seg button b{display:block;font-size:13px;font-weight:900}
+.seg button small{display:block;font-size:11px;font-weight:700;color:#94a3b8}
+.seg button.on{border:2px solid #fde047;background:#3b0764;box-shadow:inset 0 2px 4px rgba(0,0,0,.5);transform:translateY(2px)}
+.seg button.on small{color:#e9d5ff}
+.gate{position:relative;flex:1;min-height:150px;border-radius:16px;overflow:hidden;border:1px solid rgba(167,139,250,.5);
+  background:repeating-linear-gradient(0deg,rgba(255,255,255,.04) 0 1px,transparent 1px 22px),repeating-linear-gradient(90deg,rgba(255,255,255,.035) 0 1px,transparent 1px 44px),
+  radial-gradient(60% 70% at 50% 100%,#000 0,#1e1b4b 60%,#2e1065 100%)}
+.gate .door{position:absolute;left:50%;bottom:0;width:52%;height:78%;transform:translateX(-50%);border-radius:999px 999px 0 0;border:3px solid #7c3aed;
+  background:radial-gradient(80% 90% at 50% 100%,#000 30%,#1e1b4b 100%);box-shadow:inset 0 0 0 6px #2e1065}
+.gate .steps{position:absolute;left:50%;bottom:0;transform:translateX(-50%);width:40%;display:flex;flex-direction:column;align-items:center;gap:3px;padding-bottom:6px}
+.gate .steps i{display:block;height:5px;border-radius:2px;background:#4c1d95}
+.gate .rec{position:absolute;left:10px;top:10px;font-size:10px;font-weight:700;color:#c4b5fd}
+.gate .rec b{display:block;font-size:20px;font-weight:900;font-style:italic;color:#fff;line-height:1.2}
+.gate .rec2{position:absolute;right:10px;top:10px;text-align:right;font-size:10px;font-weight:700;color:#c4b5fd}
+.gate .rec2 b{display:block;font-size:13px;font-weight:900;color:#fff}
+.gate .face{position:absolute;right:8px;bottom:8px;width:64px;height:64px;border-radius:999px;border:2px solid #f472b6;object-fit:cover;object-position:50% 18%;background:#1e1b4b}
+.gate .say{position:absolute;right:78px;bottom:14px;max-width:46%;padding:5px 8px;border-radius:12px;border:2px solid #f472b6;background:rgba(15,10,35,.92);font-size:11px;font-weight:900;line-height:1.4}
+.rule{display:flex;gap:6px;flex-wrap:nowrap}
+.rule span{flex:1;min-width:0;text-align:center;padding:5px 2px;border-radius:12px;background:rgba(18,10,44,.72);border:1px solid rgba(255,255,255,.12);font-size:10px;font-weight:700;color:#cbd5e1;line-height:1.35}
+.rule span b{display:block;font-size:13px;font-weight:900;color:#fff}
+/* 階の地図 */
+.mp-body{flex:1;min-height:0;display:flex;flex-direction:column;gap:8px;padding:0 12px}
+.mp-top{display:flex;gap:8px;align-items:stretch}
+.mp-hero{flex:1;min-width:0;padding:8px 10px;border-radius:16px;border:2px solid #fde047;background:rgba(66,32,6,.55)}
+.mp-hero .lb{font-size:11px;font-weight:700;color:#fde68a}
+.mp-hero .big{font-size:28px;font-weight:900;font-style:italic;line-height:1.1;color:#fff}
+.mp-hero .big small{font-size:13px;color:#fda4af;font-style:normal;margin-left:6px}
+.mp-next{width:108px;flex-shrink:0;border-radius:16px;border:1px solid #be123c;background:rgba(76,5,25,.6);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:6px}
+.mp-next .q{width:56px;height:56px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:900;color:#fda4af;background:repeating-linear-gradient(45deg,#2a0614 0 6px,#3f0a1f 6px 12px);border:1px solid #9f1239}
+.mp-next b{font-size:11px;font-weight:900;color:#fecdd3;white-space:nowrap}
+.mp-next small{font-size:10px;font-weight:700;color:#fda4af;white-space:nowrap}
+.boons{display:flex;gap:4px;flex-wrap:wrap;align-items:center}
+.boons .lb{font-size:11px;font-weight:700;color:#94a3b8;margin-right:2px}
+/* 強化を選ぶ */
+.pk-body{flex:1;min-height:0;display:flex;flex-direction:column;gap:8px;padding:0 12px}
+.pk-lead{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+.pk-lead b{font-size:16px;font-weight:900;font-style:italic;color:#a7f3d0;white-space:nowrap}
+.pk-cards{flex:1;min-height:0;display:grid;grid-template-rows:repeat(3,1fr);gap:8px}
+.pc{position:relative;display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:14px;border:1px solid rgba(255,255,255,.16);background:rgba(18,10,44,.78);box-shadow:0 3px 0 rgba(0,0,0,.45);text-align:left;overflow:hidden}
+.pc::after{content:"";position:absolute;right:0;bottom:0;width:14px;height:14px;background:linear-gradient(135deg,transparent 50%,#fbbf24 50%)}
+.pc.on{border:2px solid #fde047;background:rgba(66,32,6,.7);transform:translateY(3px);box-shadow:0 0 0 rgba(0,0,0,0),0 0 18px rgba(253,224,71,.35)}
+.pc .sym{width:64px;height:64px;flex-shrink:0;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:900;font-style:italic;border:2px solid}
+.pc .t{min-width:0}
+.pc .t b{display:block;font-size:16px;font-weight:900;line-height:1.3;white-space:nowrap}
+.pc .t small{display:block;font-size:11px;font-weight:700;color:#cbd5e1;line-height:1.45}
+.pc .kind{position:absolute;right:8px;top:6px;font-size:10px;font-weight:900;padding:0 5px;line-height:15px;border-radius:5px}
+.k-heal{background:#065f46;color:#a7f3d0}
+/* 演奏中 */
+.pl{position:fixed;inset:0;display:none;flex-direction:column;background:#07031a}
+.pl.on{display:flex}
+.pl-hud{display:flex;align-items:center;gap:6px;padding:6px 10px;height:44px;flex-shrink:0;background:rgba(10,5,30,.85);border-bottom:1px solid rgba(255,255,255,.08)}
+.pl-hud .fltag{flex-shrink:0;font-size:11px;font-weight:900;font-style:italic;padding:0 6px;line-height:20px;border-radius:6px;background:#be123c;color:#fff;white-space:nowrap}
+.pl-hud .sc{margin-left:auto;font-size:16px;font-weight:900;font-style:italic;white-space:nowrap}
+.pl-sub{display:flex;align-items:center;gap:4px;padding:4px 10px;flex-shrink:0}
+.pl-sub .boon{height:20px;min-width:0;font-size:10px;padding:0 4px}
+.pl-stage{position:relative;flex:1;min-height:0;perspective:420px;overflow:hidden}
+.pl-floor{position:absolute;left:50%;bottom:-6%;width:120%;height:118%;transform:translateX(-50%) rotateX(52deg);transform-origin:50% 100%;
+  background:linear-gradient(90deg,transparent 0 9.5%,rgba(255,255,255,.12) 9.5% 10%,transparent 10% 29.5%,rgba(255,255,255,.12) 29.5% 30%,transparent 30% 49.5%,rgba(255,255,255,.12) 49.5% 50%,transparent 50% 69.5%,rgba(255,255,255,.12) 69.5% 70%,transparent 70% 89.5%,rgba(255,255,255,.12) 89.5% 90%,transparent 90%),
+  linear-gradient(#0f0a2e,#2e1065);border-top:1px solid rgba(255,255,255,.1)}
+.pl-floor .ln{position:absolute;left:10%;right:10%;bottom:12%;height:4px;background:#f0abfc;box-shadow:0 0 10px #e879f9}
+.pl-floor .nt{position:absolute;height:16px;border-radius:6px;background:linear-gradient(#e0f2fe,#38bdf8);border:2px solid #fff}
+.pl-floor .nt.p{background:linear-gradient(#fce7f3,#f472b6)}
+.pl-ban{position:absolute;left:0;right:0;top:12%;text-align:center}
+.pl-ban b{display:inline-block;padding:4px 14px;font-size:20px;font-weight:900;font-style:italic;color:#fff;background:rgba(190,18,60,.85);clip-path:polygon(8px 0,100% 0,calc(100% - 8px) 100%,0 100%)}
+.pl-ban small{display:block;margin-top:4px;font-size:11px;font-weight:900;color:#fecdd3}
+/* 結果 */
+.rs-body{flex:1;min-height:0;display:flex;flex-direction:column;gap:8px;padding:0 12px}
+.rs-band{text-align:center;padding:6px 0;background:#1e1b4b;border-top:2px solid #7c3aed;border-bottom:2px solid #7c3aed}
+.rs-band b{font-size:20px;font-weight:900;font-style:italic;color:#fde68a}
+.rs-band.down{background:#3f0a1f;border-color:#be123c}
+.rs-band.down b{color:#fecdd3}
+.rs-hero{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;gap:12px}
+.rs-depth{font-size:56px;font-weight:900;font-style:italic;line-height:1;color:#fff;text-shadow:0 4px 0 #4c1d95}
+.rs-depth small{display:block;font-size:11px;font-weight:700;color:#c4b5fd;font-style:normal;text-shadow:none;margin-bottom:4px}
+.rs-card{border:2px solid #fde047;border-radius:16px;background:rgba(66,32,6,.45);display:grid;grid-template-columns:repeat(3,1fr);text-align:center;padding:8px 4px}
+.rs-card div{min-width:0}
+.rs-card small{display:block;font-size:11px;font-weight:700;color:#fde68a}
+.rs-card b{display:block;font-size:20px;font-weight:900;line-height:1.3}
+.rs-card i{display:block;font-size:11px;font-style:normal;font-weight:700;color:#fca5a5}
+.rs-line{display:flex;align-items:center;gap:6px;font-size:11px;font-weight:700;color:#cbd5e1;justify-content:center;white-space:nowrap}
+.rs-title{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:999px;border:1px solid #fde047;color:#fde68a;font-size:11px;font-weight:900}
+
+/* ===== 横向き ===== */
+@media (orientation:landscape){
+  .hd{height:48px}
+  .ms-wrap{flex-direction:row}
+  .ms-say{bottom:8px}
+  .mt.dun .new{left:auto;right:10px;top:8px}
+  .ms-row{padding:8px 12px 8px 0}
+  .ms-grid{padding:0 12px 0 0}
+  .ms-art{flex:0 0 32%;min-height:0}
+  .ms-art img{width:260px;top:4px}
+  .ms-right{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center}
+  .ms-grid{grid-template-columns:1fr 1fr 1fr;gap:6px}
+  .mt{min-height:60px}
+  .mt.dun{grid-column:auto;grid-row:span 2;flex-direction:column;align-items:flex-start;justify-content:center;gap:4px;min-height:126px}
+  .mt.dun .best{margin-left:0;text-align:left;padding-right:0}
+  .row2{flex:1;min-height:0;display:flex;gap:12px;padding:0 12px}
+  .row2>.l{flex:0 0 42%;min-width:0;display:flex;flex-direction:column;gap:6px}
+  .row2>.r{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px}
+  .en-body,.mp-body,.pk-body,.rs-body{padding:0}
+  .fl{height:24px}
+  .shaft{gap:3px}
+  .pk-cards{grid-template-rows:none;grid-template-columns:repeat(3,1fr)}
+  .pc{flex-direction:column;align-items:flex-start;gap:6px;padding:10px}
+  .pc .sym{width:56px;height:56px}
+  .foot{padding:6px 0 8px}
+  .rs-depth{font-size:48px}
+}
+@media (orientation:landscape){
+  .row2{flex-direction:row!important;padding:0 12px!important}
+  .shaft{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:repeat(5,auto);grid-auto-flow:column;gap:4px 6px}
+  .pc{justify-content:center}
+  .row2>.l.rs-hero{flex-direction:row;align-items:center;justify-content:center}
+  .rs-hero img{max-height:270px!important;height:270px!important}
+  .pk-body{padding:0 12px!important}
+  .gate{min-height:0}
+}
+
+/* ===== 2026-12-10 案2: 難しさごとのダンジョン + 無限回廊 ===== */
+.ms-grid .pair{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.mt.dun2{min-height:64px;color:#fff;background:linear-gradient(135deg,#4c1d95,#312e81 55%,#1e1b4b);box-shadow:inset 0 0 0 2px #a78bfa,inset 0 1px 0 rgba(255,255,255,.35)}
+.mt.dun2 b{color:#fde68a}.mt.dun2 small{color:#ddd6fe;opacity:1}.mt.dun2 .mk{color:rgba(196,181,253,.2)}
+.mt.inf{min-height:64px;color:#fff;background:linear-gradient(135deg,#134e4a,#0f3d3e 55%,#042f2e);box-shadow:inset 0 0 0 2px #2dd4bf,inset 0 1px 0 rgba(255,255,255,.3)}
+.mt.inf b{color:#99f6e4}.mt.inf small{color:#ccfbf1;opacity:1}.mt.inf .mk{color:rgba(94,234,212,.18)}
+.mt .cnt{position:absolute;right:8px;top:5px;font-size:10px;font-weight:900;font-style:normal;line-height:15px;padding:0 5px;border-radius:5px;background:rgba(0,0,0,.45);color:#fde68a;white-space:nowrap}
+.tiers{display:flex;flex-direction:column;gap:6px}
+.tier{display:flex;align-items:center;gap:8px;min-height:56px;padding:0 10px;border-radius:12px;border:1px solid #475569;background:linear-gradient(#334155 0 50%,#1e293b 50% 100%);box-shadow:0 2px 0 #0f172a;text-align:left}
+.tier.on{border:2px solid #fde047;background:#3b0764;box-shadow:inset 0 2px 4px rgba(0,0,0,.5);transform:translateY(2px)}
+.tier .nm{min-width:0;flex:1}.tier .nm b{display:block;font-size:13px;font-weight:900}.tier .nm small{display:block;font-size:11px;font-weight:700;color:#94a3b8;white-space:nowrap}
+.tier.on .nm small{color:#e9d5ff}
+.tier .fl2{font-size:16px;font-weight:900;font-style:italic;white-space:nowrap}
+.tier .left{display:flex;gap:3px;align-items:center}
+.tier .left i{width:10px;height:10px;border-radius:999px;background:#fde047;box-shadow:0 0 0 1px #713f12}
+.tier .left i.off{background:#334155;box-shadow:0 0 0 1px #475569}
+.tier .clr{font-size:10px;font-weight:900;padding:0 5px;line-height:15px;border-radius:5px;background:#065f46;color:#a7f3d0;white-space:nowrap}
+.tier.lock{opacity:.5}
+.gate.inf{border-color:rgba(45,212,191,.5);background:repeating-linear-gradient(0deg,rgba(255,255,255,.04) 0 1px,transparent 1px 22px),radial-gradient(60% 70% at 50% 100%,#000 0,#042f2e 60%,#134e4a 100%)}
+.gate.inf .door{border-color:#14b8a6;box-shadow:inset 0 0 0 6px #042f2e}
+.gate.inf .rec b{color:#fff}.gate.inf .rec,.gate.inf .rec2{color:#99f6e4}
+.rs-band.clear{background:#422006;border-color:#f59e0b}
+.rs-band.clear b{color:#fde68a}
+.rs-band.inf{background:#042f2e;border-color:#14b8a6}.rs-band.inf b{color:#99f6e4}
+.stamp{display:inline-block;padding:4px 14px;border:3px solid #f59e0b;border-radius:10px;color:#fde68a;font-size:24px;font-weight:900;transform:rotate(-6deg);background:rgba(66,32,6,.6)}
+@media (orientation:landscape){.ms-grid .pair{grid-column:auto;grid-row:span 2;grid-template-columns:1fr;}.ms-grid .pair .mt{min-height:60px}}
+</style></head>
+<body>
+
+<!-- ① モード選び(ビートダンジョンの札を足す) -->
+<section class="scr" id="mode">
+  <div class="hd"><button class="back"><i>←</i></button><div class="tt"><div class="ey">MONBEAT · SELECT MODE</div><h1>モード選び</h1></div></div>
+  <div class="ms-wrap">
+    <div class="ms-art"><img src="../../../../monster-hero/images/assistant/stand-normal/myua_wink.webp" alt="">
+      <div class="ms-say"><em>みゅあ</em> 新しいダンジョンができたの！ どこまで潜れるかな？</div></div>
+    <div class="ms-right">
+      <div class="ms-grid">
+        <button class="mt solo"><span class="mk">SOLO LIVE</span><b>ソロライブ</b><small>ひとりで好きな曲を演奏</small></button>
+        <button class="mt free"><span class="mk">FREE MATCH</span><b>フリーマッチ</b><small>だれとでも最大5人で協力</small></button>
+        <button class="mt dun"><span class="mk">BEAT DUNGEON</span><em class="new">NEW</em>
+          <span class="mini"><i></i><i></i><i></i><i></i></span>
+          <span style="position:relative;z-index:1;min-width:0"><b>ビートダンジョン</b><small>1曲ごとに強化を選んで潜る</small></span>
+          <span class="best">今週の最深<b>B7</b></span></button>
+        <button class="mt priv"><span class="mk">PRIVATE</span><b>プライベート</b><small>合言葉でフレンドと遊ぶ</small></button>
+        <button class="mt rank"><span class="mk">RANKING</span><b>ランキング</b><small>全国とマスモンの順位</small></button>
+      </div>
+      <div class="ms-row"><span>マスモン</span><span>遊びかた</span><span>記録</span><span>ビートLv</span><span>オプション</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ② 入口(道を選んで潜る) -->
+<section class="scr" id="entry">
+  <div class="hd"><button class="back"><i>←</i>モード選びへ戻る</button></div>
+  <div class="row2 en-body" style="flex:1;min-height:0">
+    <div class="l" style="flex:1;min-height:0;display:flex;flex-direction:column;gap:8px">
+      <div style="padding:0 2px"><h1 style="font-size:20px;font-weight:900;font-style:italic;color:#fde68a">ビートダンジョン</h1></div>
+      <div class="gate">
+        <div class="rec">この道の最深<b>B7</b></div>
+        <div class="rec2">今週の順位<b>128位</b></div>
+        <div class="door"></div>
+        <div class="steps"><i style="width:40%"></i><i style="width:60%"></i><i style="width:80%"></i><i style="width:100%"></i></div>
+        <div class="say">どこまで潜れるかな？</div>
+        <img class="face" src="../../../../monster-hero/images/assistant/face/myua_happy.PNG" alt="">
+      </div>
+    </div>
+    <div class="r" style="display:flex;flex-direction:column;gap:8px">
+      <div class="seg"><button class="on"><b>浅い道</b><small>HARD〜EXPERT</small></button><button><b>深い道</b><small>EXPERT〜MASTER</small></button></div>
+      <div class="rule"><span><b>終わりなし</b>5階ごとにボス</span><span><b>ライフ1000</b>次へ持ち越し</span><span><b>曲は秘密</b>入って分かる</span></div>
+      <div class="foot" style="padding-left:0;padding-right:0"><button class="plate thin">記録</button><button class="plate">潜る ▶</button></div>
+    </div>
+  </div>
+</section>
+
+<!-- ③ 階の地図(曲と曲のあいだ) -->
+<section class="scr" id="map">
+  <div class="hd"><button class="back"><i>←</i>帰還する</button><div class="tt" style="margin-left:auto;text-align:right"><div class="ey">BEAT DUNGEON · 浅い道</div></div></div>
+  <div class="row2 mp-body">
+    <div class="l">
+      <div class="mp-top">
+        <div class="mp-hero"><div class="lb">いまのライフ</div><div class="big num">640<small>/ 1000</small></div>
+          <div class="life" style="margin-top:4px"><div class="bar"><i style="width:64%"></i></div></div></div>
+        <div class="mp-next"><div class="q">?</div><b>次は B5</b><small>ボスの階</small></div>
+      </div>
+      <div class="boons"><span class="lb">強化</span><span class="boon b-wide">幅＋</span><span class="boon b-combo">コンボ</span><span class="boon b-heal">回復80</span></div>
+    </div>
+    <div class="r" style="min-height:0">
+      <div class="shaft">
+        <div class="fl done"><span class="n">B1</span><img class="jk" src="../../../../monster-hero/images/song-art-thumbs/almagest.jpg" alt=""><span class="s">HARD Lv.15</span><span class="tag">S</span></div>
+        <div class="fl done"><span class="n">B2</span><img class="jk" src="../../../../monster-hero/images/song-art-thumbs/anima.jpg" alt=""><span class="s">HARD Lv.17</span><span class="tag">A</span></div>
+        <div class="fl done"><span class="n">B3</span><img class="jk" src="../../../../monster-hero/images/song-art-thumbs/black-shout.jpg" alt=""><span class="s">HARD Lv.18</span><span class="tag">AA</span></div>
+        <div class="fl done"><span class="n">B4</span><img class="jk" src="../../../../monster-hero/images/song-art-thumbs/battle-5.jpg" alt=""><span class="s">EXPERT Lv.19</span><span class="tag">A</span></div>
+        <div class="fl now boss"><span class="n">B5</span><span class="s">ボスの階・EXPERT</span><span class="tag">BOSS</span></div>
+        <div class="fl"><span class="n">B6</span><span class="s">？</span></div>
+        <div class="fl"><span class="n">B7</span><span class="s">？</span></div>
+        <div class="fl hide-s"><span class="n">B8</span><span class="s">？</span></div>
+        <div class="fl hide-s"><span class="n">B9</span><span class="s">？</span></div>
+        <div class="fl boss hide-s"><span class="n">B10</span><span class="s">？</span><span class="tag">BOSS</span></div>
+      </div>
+      <div class="foot" style="padding-left:0;padding-right:0;margin-top:auto"><button class="plate">B5 へ潜る ▶</button></div>
+    </div>
+  </div>
+</section>
+
+<!-- ④ 強化を選ぶ -->
+<section class="scr" id="pick">
+  <div class="hd"><div class="tt"><div class="ey">BEAT DUNGEON · B4 突破</div><h1>強化を1つ選ぶ</h1></div></div>
+  <div class="pk-body">
+    <div class="life"><b>ライフ</b><div class="bar"><i style="width:56%"></i></div><span class="v num">560<small> / 1000</small></span></div>
+    <div class="pk-cards">
+      <button class="pc"><span class="kind k-heal">回復</span><span class="sym b-life">+200</span><span class="t"><b>最大ライフ +200</b><small>上限1200に。いまも200戻る</small></span></button>
+      <button class="pc on"><span class="sym b-x2">×2</span><span class="t"><b>点数 ×2</b><small>次の階だけ。MISS の減りも2倍</small></span></button>
+      <button class="pc"><span class="sym b-redraw">引直</span><span class="t"><b>曲の引き直し</b><small>次の階の曲を1回だけ別の曲に</small></span></button>
+    </div>
+    <div class="foot" style="padding-left:0;padding-right:0"><button class="plate">これで B5 へ ▶</button></div>
+  </div>
+</section>
+
+<!-- ⑤ 演奏中(上の帯に階と強化を足すだけ) -->
+<section class="pl" id="play">
+  <div class="pl-hud"><span class="fltag">B5 BOSS</span>
+    <div class="life" style="flex:1;min-width:0"><div class="bar"><i style="width:64%"></i></div><span class="v num" style="font-size:11px">640</span></div>
+    <span class="sc num">412,880</span></div>
+  <div class="pl-sub"><span class="boon b-x2">×2</span><span class="boon b-wide">幅＋</span><span class="boon b-combo">コンボ</span><span class="note" style="margin-left:auto">132 COMBO</span></div>
+  <div class="pl-stage">
+    <div class="pl-ban"><b>B5 ボスの階</b><small>点数 ×2 がかかっています</small></div>
+    <div class="pl-floor">
+      <span class="nt" style="left:12%;width:16%;bottom:62%"></span>
+      <span class="nt p" style="left:52%;width:16%;bottom:44%"></span>
+      <span class="nt" style="left:32%;width:16%;bottom:30%"></span>
+      <span class="nt" style="left:72%;width:16%;bottom:20%"></span>
+      <span class="ln"></span>
+    </div>
+  </div>
+</section>
+
+<!-- ⑥ 結果(帰還) -->
+<section class="scr" id="result">
+  <div class="rs-band" style="margin-top:12px"><b>帰還！ B7 まで到達</b></div>
+  <div class="row2 rs-body" style="margin-top:8px">
+    <div class="l rs-hero"><div class="rs-depth"><small>到達した階</small>B7</div>
+      <img src="../../../../monster-hero/images/assistant/stand-normal/myua_excited.webp" alt="" style="height:100%;max-height:220px;min-height:0;object-fit:contain;object-position:50% 0"></div>
+    <div class="r">
+      <div class="rs-card"><div><small>合計の点数</small><b class="num">5,812,400</b></div><div><small>ビートP</small><b class="num">+340</b></div><div><small>今週の順位</small><b class="num">96位</b><i>▲ 32</i></div></div>
+      <div class="rs-line"><span class="rs-title">称号「B5 突破」</span>をもらいました</div>
+      <div class="foot" style="padding-left:0;padding-right:0"><button class="plate thin">モード選び</button><button class="plate">もう一度潜る ▶</button></div>
+    </div>
+  </div>
+</section>
+
+<!-- ⑦ 結果(倒れた) -->
+<section class="scr" id="down">
+  <div class="rs-band down" style="margin-top:12px"><b>B6 で力尽きた…</b></div>
+  <div class="row2 rs-body" style="margin-top:8px">
+    <div class="l rs-hero"><div class="rs-depth" style="text-shadow:0 4px 0 #881337"><small>到達した階</small>B5</div>
+      <img src="../../../../monster-hero/images/assistant/stand-normal/myua_troubled.webp" alt="" style="height:100%;max-height:220px;min-height:0;object-fit:contain;object-position:50% 0"></div>
+    <div class="r">
+      <div class="rs-card"><div><small>合計の点数</small><b class="num">4,210,900</b></div><div><small>ビートP</small><b class="num">+260</b></div><div><small>今週の順位</small><b class="num">128位</b><i>—</i></div></div>
+      <div class="rs-line">越えた階のビートPは全部もらえます</div>
+      <div class="foot" style="padding-left:0;padding-right:0"><button class="plate thin">モード選び</button><button class="plate">もう一度潜る ▶</button></div>
+    </div>
+  </div>
+</section>
+
+
+<!-- ⑧ モード選び(案2): ダンジョンと無限回廊の2枚 -->
+<section class="scr" id="mode2">
+  <div class="hd"><button class="back"><i>←</i></button><div class="tt"><div class="ey">MONBEAT · SELECT MODE</div><h1>モード選び</h1></div></div>
+  <div class="ms-wrap">
+    <div class="ms-art"><img src="../../../../monster-hero/images/assistant/stand-normal/myua_wink.webp" alt="">
+      <div class="ms-say"><em>みゅあ</em> 回廊はどこまでも潜れるよ！</div></div>
+    <div class="ms-right">
+      <div class="ms-grid">
+        <button class="mt solo"><span class="mk">SOLO LIVE</span><b>ソロライブ</b><small>ひとりで好きな曲を演奏</small></button>
+        <button class="mt free"><span class="mk">FREE MATCH</span><b>フリーマッチ</b><small>だれとでも最大5人で協力</small></button>
+        <div class="pair">
+          <button class="mt dun2"><span class="mk">DUNGEON</span><b>ダンジョン</b><small>今日あと 7回</small></button>
+          <button class="mt inf"><span class="mk">ENDLESS</span><b>無限回廊</b><small>今週の最深 B23</small></button>
+        </div>
+        <button class="mt priv"><span class="mk">PRIVATE</span><b>プライベート</b><small>合言葉でフレンドと遊ぶ</small></button>
+        <button class="mt rank"><span class="mk">RANKING</span><b>ランキング</b><small>全国とマスモンの順位</small></button>
+      </div>
+      <div class="ms-row"><span>マスモン</span><span>遊びかた</span><span>記録</span><span>ビートLv</span><span>オプション</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ⑨ ダンジョンの入口(案2): 難しさ3段・階の数・今日の残り -->
+<section class="scr" id="entry2">
+  <div class="hd"><button class="back"><i>←</i>モード選びへ戻る</button></div>
+  <div class="row2 en-body" style="flex:1;min-height:0">
+    <div class="l" style="flex:1;min-height:0;display:flex;flex-direction:column;gap:8px">
+      <h1 style="font-size:20px;font-weight:900;font-style:italic;color:#fde68a">ダンジョン</h1>
+      <div class="gate" style="min-height:110px">
+        <div class="rec">中級の最深<b>B7 / 10</b></div>
+        <div class="door"></div>
+        <div class="say">あと3階で踏破！</div>
+        <img class="face" src="../../../../monster-hero/images/assistant/face/myua_happy.PNG" alt="">
+      </div>
+    </div>
+    <div class="r" style="display:flex;flex-direction:column;gap:8px">
+      <div class="tiers">
+        <button class="tier"><span class="nm"><b>初級</b><small>NORMAL〜HARD</small></span><span class="clr">踏破</span><span class="fl2">5階</span><span class="left"><i></i><i></i><i class="off"></i></span></button>
+        <button class="tier on"><span class="nm"><b>中級</b><small>HARD〜EXPERT</small></span><span class="fl2">10階</span><span class="left"><i></i><i></i><i></i></span></button>
+        <button class="tier"><span class="nm"><b>上級</b><small>EXPERT〜MASTER</small></span><span class="fl2">10階</span><span class="left"><i></i><i></i><i></i></span></button>
+      </div>
+      <div class="note" style="text-align:center">1日に各3回(4時に戻る)・ボスは5階ごと</div>
+      <div class="foot" style="padding-left:0;padding-right:0"><button class="plate">中級に潜る ▶</button></div>
+    </div>
+  </div>
+</section>
+
+<!-- ⑩ 無限回廊の入口 -->
+<section class="scr" id="entry3">
+  <div class="hd"><button class="back"><i>←</i>モード選びへ戻る</button></div>
+  <div class="row2 en-body" style="flex:1;min-height:0">
+    <div class="l" style="flex:1;min-height:0;display:flex;flex-direction:column;gap:8px">
+      <h1 style="font-size:20px;font-weight:900;font-style:italic;color:#99f6e4">無限回廊</h1>
+      <div class="gate inf">
+        <div class="rec">今週の最深<b>B23</b></div>
+        <div class="rec2">今週の順位<b>58位</b></div>
+        <div class="door"></div>
+        <div class="say">どこまで潜れるかな？</div>
+        <img class="face" src="../../../../monster-hero/images/assistant/face/myua_happy.PNG" alt="">
+      </div>
+    </div>
+    <div class="r" style="display:flex;flex-direction:column;gap:8px">
+      <div class="rule"><span><b>終わりなし</b>5階ごとにボス</span><span><b>難しくなる</b>HARD→MASTER</span><span><b>週間順位</b>月曜4時に交代</span></div>
+      <div class="foot" style="padding-left:0;padding-right:0"><button class="plate thin">ランキング</button><button class="plate">潜る ▶</button></div>
+    </div>
+  </div>
+</section>
+
+<!-- ⑪ ダンジョンの結果(踏破) -->
+<section class="scr" id="clear">
+  <div class="rs-band clear" style="margin-top:12px"><b>中級 踏破！</b></div>
+  <div class="row2 rs-body" style="margin-top:8px">
+    <div class="l rs-hero"><div style="text-align:center"><span class="stamp">踏破</span><div class="rs-depth" style="margin-top:8px"><small>中級</small>B10</div></div>
+      <img src="../../../../monster-hero/images/assistant/stand-normal/myua_excited.webp" alt="" style="height:100%;max-height:220px;min-height:0;object-fit:contain;object-position:50% 0"></div>
+    <div class="r">
+      <div class="rs-card"><div><small>合計の点数</small><b class="num">8,904,100</b></div><div><small>ビートP</small><b class="num">+520</b></div><div><small>今日の残り</small><b class="num">2回</b></div></div>
+      <div class="rs-line">初めての踏破で 称号をもらいました</div>
+      <div class="foot" style="padding-left:0;padding-right:0"><button class="plate thin">モード選び</button><button class="plate">ほかの段へ ▶</button></div>
+    </div>
+  </div>
+</section>
+
+<!-- ⑫ 無限回廊の結果 -->
+<section class="scr" id="infres">
+  <div class="rs-band inf" style="margin-top:12px"><b>B24 で力尽きた…</b></div>
+  <div class="row2 rs-body" style="margin-top:8px">
+    <div class="l rs-hero"><div class="rs-depth" style="text-shadow:0 4px 0 #134e4a"><small>到達した階</small>B23</div>
+      <img src="../../../../monster-hero/images/assistant/stand-normal/myua_surprise.webp" alt="" style="height:100%;max-height:220px;min-height:0;object-fit:contain;object-position:50% 0"></div>
+    <div class="r">
+      <div class="rs-card"><div><small>合計の点数</small><b class="num">21,300,500</b></div><div><small>ビートP</small><b class="num">+260</b></div><div><small>今週の順位</small><b class="num">58位</b><i>▲ 12</i></div></div>
+      <div class="rs-line">今週の最深を更新しました</div>
+      <div class="foot" style="padding-left:0;padding-right:0"><button class="plate thin">モード選び</button><button class="plate">もう一度潜る ▶</button></div>
+    </div>
+  </div>
+</section>
+
+<script>
+const id=(location.hash||'#mode').slice(1);
+document.getElementById(id).classList.add('on');
+/* 縦 320×568 は、階の地図の B8〜B10 をたたむ(B1〜B7 の7行まで出し、残りは下へ送る形) */
+if(innerWidth<=360&&innerHeight>innerWidth)document.querySelectorAll('.hide-s').forEach(e=>e.style.display='none');
+</script>
+</body></html>

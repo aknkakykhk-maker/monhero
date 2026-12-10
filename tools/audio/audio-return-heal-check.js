@@ -46,7 +46,8 @@ const SPOIL = () => {
   Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => vis });
   Object.defineProperty(document, 'hidden', { configurable: true, get: () => vis === 'hidden' });
   window.__setVis = (v) => { vis = v; document.dispatchEvent(new Event('visibilitychange')); };
-  window.__spoil = (kind) => { const c = window.__ctxs[window.__ctxs.length - 1]; window.__spoiled.set(c, kind === 'stall' ? { at: c.currentTime } : { state: 'interrupted' }); };
+  // 止めるのは本体の BGM の出口。タップ音の出口(data/rhythm-mode.js)が後から作られると「最後の出口」が別物になり、CI でだけ落ちていた(2026-12-10)
+  window.__spoil = (kind) => { const c = (typeof window.__mhAudioMainCtx === 'function' && window.__mhAudioMainCtx()) || window.__ctxs[window.__ctxs.length - 1]; window.__spoiled.set(c, kind === 'stall' ? { at: c.currentTime } : { state: 'interrupted' }); };
 };
 (async () => {
   const server = await serve();

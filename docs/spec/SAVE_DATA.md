@@ -391,6 +391,10 @@
 | `mh_rhythm_event_story_v1` | string[] / `[]` | イベントの会話ストーリーを最後まで見たイベントのID(開催中に1度だけ流すためのフラグ。回想からはいつでも見られる) |
 | `mh_rhythm_event_points_v1` | number / `0` | モンヒロビートの共通ビートP残高。プレイヤー向け名称のみ旧「イベントP」から変更し、互換性のため保存キーは維持する。0以上の整数へ正規化し、イベント終了時もリセットせず次回へ持ち越す。2026-10-26 から MFバトルカードの支払い・受け取りもこの残高(書く直前に読み直して差だけ足す)。`docs/spec/RHYTHM_EVENT_POINTS.md` |
 | `mh_rhythm_owned_songs_v1` | string[] / `[]` | モンヒロビートで買った有料の曲の id(2026-11-13・39-rhythm-song-owned.jsx)。有料の印は `RHYTHM_SONG_PRICES`(曲の id → ビートP。いまは空=全曲無料)で、印の付いた曲だけ、持っていなければ演奏できない。買うとビートP(`mh_rhythm_event_points_v1`)と同じ取引で保存する(失敗したら両方戻す)。読みは `normalizeRhythmOwnedSongs`(配列でない・文字でない・重複は捨てる)。マルチの演奏には効かない(持っていない人もその回だけ遊べる)。データ引き継ぎは `mh_` を全部写すので移る。名前・形は変えない |
+| `mh_rhythm_dungeon_best_v1` | `{beginner,middle,upper,hell,endless}` 各 `{depth,score,week,weekDepth,weekScore,runs,clears}` / 0 | ビートダンジョン(2026-12-10・39-rhythm-dungeon.jsx)の段ごと(と無限回廊)の最深の階・合計点(通算と今週・月曜4時で切り替え)・踏破の回数。壊れた値は0へ(`rhythmDungeonNormalizeBest`)。今の自己ベスト・全国ランキングには書かない |
+| `mh_rhythm_dungeon_run_v1` | object / null | ビートダンジョンの潜っている途中の状態(階・ライフ・強化・めくった曲・出した3枚)。その日(4時切り替え)のうちだけ続きから。形が合わない・日が変わった物は捨てる(`rhythmDungeonNormalizeRun`) |
+| `mh_rhythm_dungeon_titles_v1` | `{段:('clear'|10|20|30)[]}` / `[]` | ビートダンジョンを初めて踏破した印(段ごと)・無限回廊で 10・20・30 階を初めて越えた印。二重に渡さないためのもの |
+| `mh_rhythm_dungeon_daily_v1` | `{day,counts:{段:回数}}` / 0 | ビートダンジョンの今日潜った回数(段ごと・無限回廊も)。day(4時切り替え)が今日でなければ0から数える(`rhythmDungeonNormalizeDaily`)。上限はダンジョン各3回・無限回廊1回 |
 | `mh_rhythm_listen_hud_v1` | `'1'` / `'0'` / 無し | 曲鑑賞(🎧)の画面の「判定・コンボ」入/切(2026-11-23 r1119-151 追記・30-rhythm-play.jsx の `rhythmListenHudRead`)。鑑賞のあいだだけ判定の文字とコンボ数をまとめて出す・隠す。ふつうに遊ぶ時のオプション(`mh_rhythm_settings_v1` の `judgmentTextDisplay`・`comboDisplay`)は変えない。無い・壊れているときは、オプションのどちらかが入なら入。2026-11-24 r1119-162 からは書かない(下の2つが無いときに読むだけ) |
 | `mh_rhythm_listen_judge_v1` | `'1'` / `'0'` / 無し | 曲鑑賞の画面の「判定」入/切(2026-11-24 r1119-162・30-rhythm-play.jsx の `rhythmListenFlagRead`)。鑑賞のあいだだけ判定の文字(切なら FAST・SLOW も)を出す・隠す。オプションは変えない。無いときは `mh_rhythm_listen_hud_v1`、それも無ければオプションのどちらかが入なら入 |
 | `mh_rhythm_listen_combo_v1` | `'1'` / `'0'` / 無し | 曲鑑賞の画面の「コンボ」入/切(2026-11-24 r1119-162)。鑑賞のあいだだけコンボ数を出す・隠す。無いときの読み方は上と同じ |
@@ -415,6 +419,7 @@
 | `mh_rhythm_hell_story_seen_preview_proto` | `true` / 未設定 | デバッグの「公開の印が真だったら」で HELL のお話を見たか(2026-10-12)。本番のキー `mh_rhythm_hell_story_seen_v1` とは別にして、試した人が公開のときに見そびれないようにする |
 | `mh_rhythm_hell_best_rescaled_v1` | `true` / 未設定 | 一度きりの移行の完了の印(2026-10-12)。HELL の満点を 110万→105万にしたので、`mh_rhythm_best_v1` の各曲の `HELL.bestScore` を一度だけ 105/110 倍(切り捨て)に縮める。印を先に立ててから書き直すので二重に縮めない。5難易度の記録には触らない。記録が無い端末にも印だけ立つ(起動時の移行・60-app.jsx。計算は `rescaleRhythmHellBestScores`) |
 | `mh_rhythm_hell_preview_proto` | `'1'` / 未設定 | デバッグ専用。HELL の「公開の印が真だったら」を試す(2026-10-12)。本番の印 `RELEASE_FLAGS.rhythmHell` は変えない |
+| `mh_rhythm_dungeon_preview_proto` | `'1'` / 未設定 | デバッグ専用。ビートダンジョンを公開の前に見る(2026-12-10)。本番の印 `RHYTHM_DUNGEON_PUBLIC_RELEASE` は変えない |
 | `mh_sky_box_look_proto` | `'z'`・`'a'`・`'c'` / 未設定 | デバッグ専用。SKY TAP の見た目の案を見比べるための選択(2026-10-11)。未設定なら既定の案B(赤い板・社長の決定)。ふつうのプレイは書かない |
 | `mh_sky_lane_look_proto` | `'none'`・`'a'`〜`'c'`・`'d1l'`・`'d1m'`・`'d2l'`・`'d2m'`・`'el'`・`'elp'` / 未設定 | デバッグ専用。空中のレーンの見せ方の案を見比べるための選択(2026-10-11)。未設定なら案E はっきり(`'em'`・2026-10-12 社長の決定で既定。それまでは「なし」)。ふつうのプレイは書かない **2026-10-13 からは、HELL の公開後にオプションの「表示」タブ「空中の道の見え方」(はっきり=em・控えめ=el・なし=none だけを書く)からも書く**(キー・値の意味・既定は変えない。「保存」を押したときに書く) |
 | `mh_hell_vis_proto` | `'now'`・`'v1'` / 未設定 | デバッグ専用。HELL の見やすさの案(空中の判定線の長さ・空中の板の明るさ・空中スライドの色・板の影)を見比べる(2026-10-12)。未設定なら案2 はっきり(`'v2'`・2026-10-12 社長の決定で既定)。ふつうのプレイは書かない |
