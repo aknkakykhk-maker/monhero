@@ -2668,17 +2668,13 @@
     "subdivisionsPerBeat": 4,
     "source": "detected"
    },
-   "challengeFactor": 1.18,
-   "chartIntensity": "mild",
+   "challengeFactor": 1.14,
+   "chartIntensity": "extreme",
    "chainShapes": true,
-   "energySpread": "strong",
-   "chartIntensityByDifficulty": {
-    "EXPERT": "extreme",
-    "MASTER": "extreme",
-    "HELL": "extreme"
-   },
+   "energySpread": true,
    "sustainScale": {
-    "EXPERT": 0.7
+    "EXPERT": 0.4,
+    "NORMAL": 0.7
    }
   }
  }
