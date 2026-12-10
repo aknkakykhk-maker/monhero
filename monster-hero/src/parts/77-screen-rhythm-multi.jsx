@@ -5095,12 +5095,12 @@ function RhythmMultiScreenBody({ profile, songs, difficultiesOf, difficultyList,
           // 回した画面(375×667)は上の余白 4px のぶん、端の友情Lv の行が 3px 欠けていたので、回したときは上の余白を外す(2026-12-08 夜の全検査)
           return <div data-rhythm-buddy-growth-list className="grid min-h-[44px] shrink grid-cols-1 landscape:min-h-0 content-start gap-1 landscape:gap-0.5 overflow-y-auto px-3 pt-1 landscape:grid-cols-2 [[data-mh-view-rotation=true]_&]:grid-cols-2 [[data-mh-view-rotation=true]_&]:pt-0">{grown.map(({ masu, assistantId, cpuRow }) => (masu ? (
             <RhythmBuddyGrowth key={masu.id} masu={masu} round={room.round} songId={room.songId} diffId={cpuRow.res.diffId} durationMs={song ? Number(song.playDurationMs) || 0 : 0} teamRank={team.rank}
-              chartLevel={song && song.difficulties && song.difficulties[cpuRow.res.diffId] ? Number(song.difficulties[cpuRow.res.diffId].level) || 0 : 0}
+              chartLevel={song && song.difficulties && song.difficulties[cpuRow.res.diffId] ? (typeof rhythmChartJudgeLevel === 'function' ? rhythmChartJudgeLevel(song.songId, cpuRow.res.diffId, song.difficulties[cpuRow.res.diffId]) : Number(song.difficulties[cpuRow.res.diffId].level) || 0) : 0}
               humans={team.rows.filter((row) => !row.m.cpu).length}
               score={cpuRow.res.score} maxScore={((typeof RHYTHM_PLAY_DIFFICULTIES !== 'undefined' ? RHYTHM_PLAY_DIFFICULTIES : []).find((d) => d.id === cpuRow.res.diffId) || {}).maxScore || 0} />
             ) : (
             <RhythmAssistSessionGrowth key={assistantId} assistantId={assistantId} ownerRes={myRow.res} onTickets={(n) => { for (let i = 0; i < n; i += 1) { if (onRefundBuddyTicket) void onRefundBuddyTicket(); } }} round={room.round} songId={room.songId} diffId={cpuRow.res.diffId} durationMs={song ? Number(song.playDurationMs) || 0 : 0} teamRank={team.rank}
-              chartLevel={song && song.difficulties && song.difficulties[cpuRow.res.diffId] ? Number(song.difficulties[cpuRow.res.diffId].level) || 0 : 0}
+              chartLevel={song && song.difficulties && song.difficulties[cpuRow.res.diffId] ? (typeof rhythmChartJudgeLevel === 'function' ? rhythmChartJudgeLevel(song.songId, cpuRow.res.diffId, song.difficulties[cpuRow.res.diffId]) : Number(song.difficulties[cpuRow.res.diffId].level) || 0) : 0}
               humans={team.rows.filter((row) => !row.m.cpu).length}
               score={cpuRow.res.score} maxScore={((typeof RHYTHM_PLAY_DIFFICULTIES !== 'undefined' ? RHYTHM_PLAY_DIFFICULTIES : []).find((d) => d.id === cpuRow.res.diffId) || {}).maxScore || 0} />
             )))}

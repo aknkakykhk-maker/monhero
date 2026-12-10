@@ -35,6 +35,25 @@
 // 迷ったら「公開初日に遊ぶ人がこれを読んで意味が分かるか」で決める。
 const CHANGELOG = [
   {
+    date: "2026-12-10 21:34", type:'update', group:'rhythm', title:'ダンジョンと無限回廊に、お話が加わりました', status:'new', releaseFlag:'rhythmDungeonStory', helpId:'rhythm-dungeon',
+    items:[
+      'ビートダンジョンのお話が、HOME に着くと届くようになりました。',
+      '初級・中級・上級・HELL を初めて踏破するたびに、続きのお話が届きます。',
+      'ダンジョンの中でも、ボスの階の前と、無限回廊の10階ごとに、助手がひとこと声をかけます。',
+      '見たお話は、イベント回想の「遊びの案内」から読み返せます。',
+    ],
+  },
+  {
+    date: "2026-12-10 21:15", type:'update', group:'rhythm', title:'曲の Lv. にスライドの難しさも入るようになりました', status:'new',
+    helpId:'rhythm-chart-design',
+    items:[
+      'ホールド・スライドの刻みと、スライド・CHAIN SLIDE の動き（動く幅・速さ・折れの急さ・両手で同時に動かす所など）も数えて、全曲の Lv. を付け直しました。',
+      'スライドの多い曲は Lv. が上がり、タップ中心の曲は少し下がることがあります。',
+      '難易度ごとの全体の目安は、これまでと同じです。',
+      '譜面や遊び心地は変わりません。自己ベスト・ランキング・フルコンボの記録もそのまま残ります。',
+    ],
+  },
+  {
     date: "2026-12-10 20:10", type:'content', group:'rhythm', title:'「ダンジョン」と「無限回廊」で遊べるようになりました', status:'new',
     helpId:'rhythm-dungeon', releaseFlag:'rhythmDungeon',
     assistantNotice:{ id:'update_notice_rhythm_dungeon_v1', type:'content' },
@@ -59,8 +78,12 @@ const CHANGELOG = [
     ],
   },
   {
-    date: "2026-12-10 15:04", type:'update', group:'ui', title:'HOMEやマーケットなどの画面を軽くしました', status:'new',
+    date: "2026-12-10 20:44", seenAliases:['update-18knw9f'], type:'update', group:'ui', title:'起動の画面をすぐ出し、HOMEなどの画面を軽くしました', status:'new',
     items:[
+      '■起動の画面がすぐ出るようになりました',
+      '更新のあとに開いたときも、読み込みのゲージと歩くモッチーがすぐに出ます。',
+      'タイトルの絵が届くまでは、ぼんやりした絵を先に出します。読み込み中の画面も明るくなりました。',
+      '■HOMEやマーケットなどの画面を軽くしました',
       'HOMEのボスの絵や、マーケット・神殿・M/B管理の上の絵、助手ライフの部屋の窓の景色を、画面に出す大きさに合った絵で読むようにしました。',
       'スマホのメモリに余裕ができ、落ちにくくなります。見た目はこれまでと同じです。',
     ],
