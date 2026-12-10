@@ -39,7 +39,7 @@ const CHANGELOG = [
     title:'新曲「the kiosk beat」を追加しました',
     image:'images/song-art/the-kiosk-beat.jpg?v=7eb8c1953739',
     items:[
-      'モンヒロビートに「the kiosk beat」（3分05秒・BPM 197）を追加しました。ジャケットはプレイヤーのキヨスクです。EXPERT・MASTER・HELL では CHAIN SLIDE も出てきます。',
+      'モンヒロビートに「the kiosk beat」（3分05秒・BPM 197）を追加しました。ジャケットはプレイヤーのキヨスクです。EXPERT 以上では CHAIN SLIDE も出ます。',
       '低音がぱたっと止まる所では道も止まり、その奥にノーツで描いた形が待っています。形が来たら、そのままなぞってください。',
       'レベルは EASY Lv.8 ／ NORMAL Lv.11 ／ HARD Lv.17 ／ EXPERT Lv.27 ／ MASTER Lv.36 ／ HELL Lv.47 です。',
       'ノーツ数は 352 ／ 415 ／ 568 ／ 660 ／ 768 ／ 752 です。',
