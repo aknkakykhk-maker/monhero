@@ -8,6 +8,10 @@
 //     multi … モンヒロビートのマルチ(偽の WebSocket で同じブラウザの2人目のページとつなぐ)。部屋を作り、選曲 → 演奏(曲の終わりまで・最長 --secs 秒) →
 //             自分の結果 → みんなの結果 → 次へ、を n 曲続ける。曲ごとに部屋の持ち物(参加者・知らせ・結果)の大きさも出す
 //     nav  … HOME ⇄ マーケット・モンヒロバトル・モンヒロビート・設定・カード・ライフ・神殿 を n 周
+//     --retainers <印> … はがれた部品にこの印が出たら、それを根もとから握っている鎖を1回だけ出す(ヒープの写しを取るので重い)
+//     ★部品を待つときは page.waitForSelector を使わない(返る取っ手が部品を握り続け、はがれた部品が曲ごとに増えて見える)。locator().waitFor で待つ
+//     --keep-console … 測る前に開発ツールの console の控えを捨てない(控えが部品を握るので、はがれた部品が実機より多く見える)
+//     --detached … 回ごとに、はがれた部品(画面から外れたのに握られている部品)を根もとの印ごとに数える
 //     --boot … 起動画面の部品と絵が残っているかを回ごとに出す
 //     --novel <回> … 始める前に、事件簿を開いてこの回数送ってから閉じる(開かない回と比べる)
 //     --mem-limit … ブラウザ全体(描画・GPU・本体)のメモリの上限(MB)。弱い端末のまね。超えるとカーネルがいちばん大きいプロセスを落とす
@@ -42,6 +46,9 @@ const URLS = args.includes('--urls');
 const MARK_EACH = args.includes('--mark-each'); // nav で、画面ごとに入ったところでも測る(--img-dom と一緒に使う)
 const IMG_DOM = args.includes('--img-dom'); // 回ごとに、画面の <img>・背景の絵を「ほどいた大きさ(幅×高さ×4)」の大きい順に出す(どの絵が大きいかを名前で見る) // 回ごとに、新しく読んだ絵の URL(ページの資源の一覧・data:/blob: も)を出す
 const BOOT = args.includes('--boot'); // 起動画面(静的な #loading・React の起動の画面)の部品と絵が残っているかを回ごとに出す
+const RETAINERS = opt('--retainers', ''); // --detached と一緒に: この印(例 data-rhythm-play-area)のはがれた部品が出たら1回だけ、ヒープの写しから「根もとから握っている鎖」を出す
+const DETACHED = args.includes('--detached') || !!RETAINERS; // 回ごとに、画面から外れたのに握られている部品(はがれた部品)を、根もとの印ごとに数えて出す
+const KEEP_CONSOLE = args.includes('--keep-console'); // 測る前に開発ツールの console の控えを捨てない(2026-12-10 までの測り方。控えが部品を握る)
 const NOVEL = Number(opt('--novel', '0')); // 始める前に事件簿を開いてこの回数送り、閉じる(事件簿が裏で残す物を見る)
 const PORT = 8000 + Math.floor(Math.random() * 900);
 let playwright;
@@ -167,6 +174,9 @@ const infra = async (browser) => {
   let crashed = null; const t0 = Date.now();
   page.on('crash', () => { crashed = crashed || `${Math.round((Date.now() - t0) / 1000)}秒`; });
   const errors = []; page.on('pageerror', (e) => errors.push(String(e).slice(0, 140)));
+  // 部品を添えた console の知らせ(開発ツールの控えが部品を握り続ける。実機のふつうの Chrome には無い握り)
+  const nodeMsgs = {};
+  page.on('console', (m) => { try { if (m.args().some((a) => { const o = a._remoteObject || (a._object && a._object._remoteObject) || {}; return o.subtype === 'node'; }) || /aria-hidden|Element with focus/.test(m.text())) { const k = `${m.type()}: ${m.text().replace(/\s+/g, ' ').slice(0, 90)}`; nodeMsgs[k] = (nodeMsgs[k] || 0) + 1; } } catch (e) {} });
   const seedPage = (pg) => pg.addInitScript(() => {
     const put = (k, v) => localStorage.setItem(k, JSON.stringify(v));
     put('mh_breeder_name', '検査ブリーダー'); put('mh_breeder_icon', '🐣'); put('mh_onboarded', true); put('mh_tutorial_seen_v1', true);
@@ -203,7 +213,10 @@ const infra = async (browser) => {
   };
   await stubNet(page);
   const cdp = await ctx.newCDPSession(page);
-  await cdp.send('Performance.enable'); await cdp.send('HeapProfiler.enable').catch(() => {});
+  await cdp.send('Performance.enable');
+  // Chrome 自身の注意(Log)。部品を添えて出る物(aria-hidden の注意など)は開発ツールの控えに部品が残る
+  await cdp.send('Log.enable').catch(() => {});
+  cdp.on('Log.entryAdded', (e) => { const en = e.entry || {}; const k = `Log ${en.source}/${en.level}: ${String(en.text || '').replace(/\s+/g, ' ').slice(0, 90)}${en.args && en.args.some((x) => x.subtype === 'node') ? '(部品つき)' : ''}`; nodeMsgs[k] = (nodeMsgs[k] || 0) + 1; }); await cdp.send('HeapProfiler.enable').catch(() => {});
   if (LAYER_TREE) { await cdp.send('LayerTree.enable').catch(() => {}); cdp.on('LayerTree.layerTreeDidChange', () => {}); }
   const clickText = (src) => page.evaluate((s) => { const rx = new RegExp(s); const b = [...document.querySelectorAll('button')].find((x) => x.offsetParent && !x.disabled && rx.test((x.innerText || x.getAttribute('aria-label') || '').replace(/\s+/g, ' ').trim())); if (!b) return false; b.click(); return true; }, src).catch(() => false);
   const closeAll = async () => { for (let i = 0; i < 10; i++) { if (!(await clickText('^(受け取る|閉じる|OK|確認|スキップ|あとで|あとで読む|とじる)$'))) break; await page.waitForTimeout(300); } };
@@ -219,9 +232,47 @@ const infra = async (browser) => {
     }
     await page.waitForTimeout(1200); await closeAll();
   };
+  // ヒープの写しを取り、その部品から根もとまでの最短の「握りの鎖」を出す(弱い握りはたどらない)
+  // 写しの中の DOM の部品は '<div data-… …>' の名前で出る。はがれた物を探したいので、名前に印を持つ物のうち、
+  //   いまの画面に付いている物(document から手繰れる物)は CDP で数えて、その数より多く出た物を「はがれた物」の候補にする
+  const retainerChain = async () => {
+    let buf = ''; const onChunk = (e) => { buf += e.chunk; };
+    cdp.on('HeapProfiler.addHeapSnapshotChunk', onChunk);
+    await cdp.send('HeapProfiler.takeHeapSnapshot', { reportProgress: false });
+    cdp.off('HeapProfiler.addHeapSnapshotChunk', onChunk);
+    const snap = JSON.parse(buf); buf = '';
+    const m = snap.snapshot.meta, nf = m.node_fields.length, ef = m.edge_fields.length, str = snap.strings;
+    const nTypes = m.node_types[0], eTypes = m.edge_types[0];
+    const [nT, nN, nId, nE] = ['type', 'name', 'id', 'edge_count'].map((k) => m.node_fields.indexOf(k));
+    const [eT, eN, eTo] = ['type', 'name_or_index', 'to_node'].map((k) => m.edge_fields.indexOf(k));
+    const nodes = snap.nodes, edges = snap.edges, count = nodes.length / nf;
+    const rev = Array.from({ length: count }, () => []);
+    const cands = [];
+    for (let i = 0, e = 0; i < count; i++) {
+      if (String(str[nodes[i * nf + nN]]).includes(` ${RETAINERS}`) && /^</.test(str[nodes[i * nf + nN]])) cands.push(i);
+      for (let k = 0; k < nodes[i * nf + nE]; k++, e += ef) { const et = eTypes[edges[e + eT]]; if (et === 'weak' || et === 'shortcut') continue; rev[edges[e + eTo] / nf].push([i, e]); }
+    }
+    if (!cands.length) { console.log('      鎖: 写しの中に見つからない'); return; }
+    console.log(`      写しの中の ${RETAINERS} の部品 ${cands.length} 個`);
+    // 鎖の途中に「いまの画面の document」が入る物は、画面に付いている部品なので外す(鎖に '<html' や 'HTMLDocument' が入る)
+    let shown = 0;
+    for (const target of cands.slice(0, 20)) {
+    const prev = new Map([[target, null]]); const q = [target]; let found = -1;
+    while (q.length) { const x = q.shift(); if (x === 0) { found = x; break; } for (const [from, e] of rev[x]) if (!prev.has(from)) { prev.set(from, [x, e]); q.push(from); } }
+    if (found < 0) { console.log('      鎖: 根もとまでたどれない(弱い握りだけ)'); continue; }
+    const label = (i) => `${nTypes[nodes[i * nf + nT]]}:${String(str[nodes[i * nf + nN]]).slice(0, 60)}`;
+    const out = []; for (let x = found; x != null && prev.get(x); x = prev.get(x)[0]) { const [, e] = prev.get(x); const et = eTypes[edges[e + eT]]; const en = et === 'element' || et === 'hidden' ? `[${edges[e + eN]}]` : String(str[edges[e + eN]]); out.push(`${label(x)} --${en}-->`); }
+    out.push(label(target));
+    if (out.some((x) => /<html|HTMLDocument|:Document/.test(x))) continue;
+    console.log(`      ${RETAINERS} を握っている鎖(根もとから):\n        ${out.slice(-30).join('\n        ')}`);
+    if (++shown >= 2) break;
+    }
+  };
   const rows = [];
   const mark = async (label) => {
     if (crashed) return null;
+    // 開発ツールの console の控えを捨てる(控えが部品を握っていると、画面から外した部品が残って見える)
+    if (!KEEP_CONSOLE) { await cdp.send('Runtime.discardConsoleEntries').catch(() => {}); await cdp.send('Log.clear').catch(() => {}); }
     if (!NO_GC) {
       await cdp.send('HeapProfiler.collectGarbage').catch(() => {}); await page.waitForTimeout(400);
       await cdp.send('HeapProfiler.collectGarbage').catch(() => {});
@@ -279,6 +330,23 @@ const infra = async (browser) => {
       const prev = mark.prevBy || {}; mark.prevBy = by;
       const diff = Object.keys({ ...by, ...prev }).map((k) => [k, (by[k] || 0) - (prev[k] || 0), by[k] || 0]).filter((x) => Math.abs(x[1]) >= 20).sort((x, y) => y[1] - x[1]).slice(0, 8);
       if (Object.keys(prev).length) console.log(`      部品の増え(前の回から): ${diff.map(([k, d, v]) => `${k} ${d >= 0 ? '+' : ''}${d}(${v})`).join(' / ') || 'なし'}`);
+    }
+    if (DETACHED) {
+      const res = await cdp.send('DOM.getDetachedDomNodes').catch(() => null);
+      if (res && res.detachedNodes) {
+        const cnt = (n) => 1 + (n.children || []).reduce((t, c) => t + cnt(c), 0);
+        const keyOf = (n) => { for (let x = n, d = 0; x && d < 4; x = (x.children || [])[0], d++) { const at = x.attributes || []; for (let k = 0; k < at.length; k += 2) if (/^data-/.test(at[k])) return `${x.localName}[${at[k]}]`; } return n.localName || n.nodeName; };
+        const by = {}; let total = 0;
+        for (const d of res.detachedNodes) { const k = keyOf(d.treeNode); const c = cnt(d.treeNode); total += c; const e = by[k] = by[k] || { roots: 0, nodes: 0 }; e.roots += 1; e.nodes += c; }
+        r.detached = total;
+        if (RETAINERS && !mark.retained) {
+          const hasAttr = (n) => { const at = n.attributes || []; for (let k = 0; k < at.length; k += 2) if (at[k] === RETAINERS) return true; return false; };
+          const hit = res.detachedNodes.map((d) => d.treeNode).find(hasAttr);
+          if (hit) { mark.retained = true; await retainerChain().catch((e) => console.log(`      鎖を出せない: ${String(e.message).slice(0, 120)}`)); }
+        }
+        console.log(`      はがれた部品 ${res.detachedNodes.length} 本・${total} 個: ${Object.entries(by).sort((x, y) => y[1].nodes - x[1].nodes).slice(0, 8).map(([k, e]) => `${k} ${e.roots}本/${e.nodes}個`).join(' / ')}`);
+      }
+      await cdp.send('DOM.disable').catch(() => {});
     }
     delete r.js; rows.push(r);
     if (IMG_DOM) {
@@ -359,7 +427,7 @@ const infra = async (browser) => {
     await goHome(); await enterRhythm(page); await enterRhythm(pageB);
     await page.locator('[data-rhythm-mode-private-open]').click();
     await page.locator('[data-rhythm-multi-create]').click();
-    await page.waitForSelector('[data-rhythm-multi-room-code]', { timeout: 15000 });
+    await page.locator('[data-rhythm-multi-room-code]').first().waitFor({ timeout: 15000 });
     const code = (await page.locator('[data-rhythm-multi-room-code]').innerText()).trim();
     await pageB.locator('[data-rhythm-mode-private-open]').click();
     await pageB.locator('[data-rhythm-multi-code-input]').fill(code);
@@ -375,9 +443,9 @@ const infra = async (browser) => {
     const song = await page.evaluate((k) => { const rows = [...document.querySelectorAll('[data-rhythm-song-row]')].filter((b) => !b.querySelector('[data-rhythm-song-row-corner-marks]')); const b = rows[(k * 3) % Math.max(1, rows.length)]; if (!b) return null; b.scrollIntoView({ block: 'center' }); b.click(); return b.getAttribute('data-rhythm-song-row'); }, i);
     await page.waitForTimeout(2500);
     await page.evaluate(() => document.querySelector('[data-rhythm-demo-start]')?.click());
-    await pageB.waitForSelector('[data-rhythm-multi-omakase]', { timeout: 30000 }).then(() => pageB.locator('[data-rhythm-multi-omakase]').click()).catch(() => {});
-    for (const pg of [page, pageB]) { await pg.waitForSelector('[data-rhythm-multi-ready]', { timeout: 40000 }); await pg.locator('[data-rhythm-multi-ready]').click(); }
-    await page.waitForSelector('[data-rhythm-play-area]', { timeout: 40000 });
+    await pageB.locator('[data-rhythm-multi-omakase]').first().waitFor({ timeout: 30000 }).then(() => pageB.locator('[data-rhythm-multi-omakase]').click()).catch(() => {});
+    for (const pg of [page, pageB]) { await pg.locator('[data-rhythm-multi-ready]').first().waitFor({ timeout: 40000 }); await pg.locator('[data-rhythm-multi-ready]').click(); }
+    await page.locator('[data-rhythm-play-area]').first().waitFor({ timeout: 40000 });
     const s0 = Date.now(); let st = 'play';
     while ((Date.now() - s0) / 1000 < SECS && !crashed) { await page.waitForTimeout(2000); st = await stepOf(page); if (st !== 'play') break; }
     const secs = Math.round((Date.now() - s0) / 1000);
@@ -493,6 +561,7 @@ const infra = async (browser) => {
     if (!crashed) { await goHome(); await page.waitForTimeout(6000); await mark('最後の HOME'); }
   } catch (e) { console.log(`止まった: ${String(e.message).split('\n')[0].slice(0, 160)}`); }
   console.log(crashed ? `★ページが落ちた(起動から ${crashed}・${rows.length - 1} 回目のあと)` : 'ページは落ちなかった');
+  if (Object.keys(nodeMsgs).length) console.log(`部品を添えた console の知らせ: ${Object.entries(nodeMsgs).sort((a, b) => b[1] - a[1]).slice(0, 5).map(([k, n]) => `${k} ×${n}`).join(' / ')}`);
   if (errors.length) console.log(`実行時エラー: ${[...new Set(errors)].slice(0, 3).join(' / ')}`);
   if (JSON_OUT) fs.writeFileSync(JSON_OUT, JSON.stringify({ flow: FLOW, n: N, cpu: CPU, memLimit: MEM_LIMIT, crashed, rows }, null, 1));
   await browser.close().catch(() => {}); server.close();
