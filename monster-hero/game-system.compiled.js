@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 1be2d6c674a32615
+// source-sha256: 1a76c02ea4f3f4c6
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -17880,6 +17880,13 @@ const RELEASE_FLAGS = {
   get rhythmDungeon() {
     try {
       return typeof rhythmDungeonOpen === 'function' && rhythmDungeonOpen();
+    } catch (_) {
+      return false;
+    }
+  },
+  get rhythmDungeonV2() {
+    try {
+      return typeof rhythmDungeonV2On === 'function' && rhythmDungeonV2On();
     } catch (_) {
       return false;
     }
@@ -72012,7 +72019,10 @@ const RHYTHM_DUNGEON_BOONS = Object.freeze([Object.freeze({
   v2: true
 })]);
 const RHYTHM_DUNGEON_BOON_BY_ID = Object.freeze(Object.fromEntries(RHYTHM_DUNGEON_BOONS.map(b => [b.id, b])));
-const RHYTHM_DUNGEON_V2_RELEASE = false;
+const RHYTHM_DUNGEON_V2_RELEASE = true;
+const RHYTHM_DUNGEON_V2_START_AT = Date.parse('2026-12-13T19:00:00Z');
+const rhythmDungeonV2Released = (nowMs = Date.now()) => RHYTHM_DUNGEON_V2_RELEASE === true && Number(nowMs) >= RHYTHM_DUNGEON_V2_START_AT;
+const rhythmDungeonCrossedV2Start = (run, nowMs = Date.now()) => !!run && Number(run.startedAt) > 0 && Number(run.startedAt) < RHYTHM_DUNGEON_V2_START_AT && Number(nowMs) >= RHYTHM_DUNGEON_V2_START_AT;
 const RHYTHM_DUNGEON_CURSES = Object.freeze([Object.freeze({
   id: 'mirror',
   name: '左右反転',
@@ -72123,9 +72133,9 @@ const RHYTHM_DUNGEON_ROOMS = Object.freeze({
 });
 const RHYTHM_DUNGEON_QUIET_ROOMS = Object.freeze(['rest', 'ante', 'altar', 'shop', 'helper']);
 const RHYTHM_DUNGEON_SHOP_PRICES = Object.freeze({
-  heal: 60,
-  boon: 100,
-  item: 150
+  heal: 100,
+  boon: 150,
+  item: 250
 });
 const RHYTHM_DUNGEON_SHOP_HEAL = 300;
 const RHYTHM_DUNGEON_ALTAR_COST = 300;
@@ -73297,7 +73307,7 @@ const rhythmDungeonNewRun = (courseId, nowMs = Date.now(), dayKey = '', v2 = fal
     gear: {},
     found: null,
     played: 0,
-    ...(RHYTHM_DUNGEON_V2_RELEASE ? {} : {
+    ...(rhythmDungeonV2Released(nowMs) ? {} : {
       preview: true
     })
   } : {}),
@@ -73601,6 +73611,7 @@ const rhythmDungeonMergeBest = (best, run, nowMs = Date.now()) => {
   if (!run || !RHYTHM_DUNGEON_COURSES[run.course]) return all;
   if (run.assisted) return all;
   if (run.preview) return all;
+  if (run.crossed) return all;
   const rowKey = run.course === 'endless' && run.geared ? 'endlessGear' : run.course;
   const row = all[rowKey] || {
     ...rhythmDungeonNormalizeBestRow(null),
@@ -121591,7 +121602,7 @@ const rhythmDungeonV2PreviewOn = () => {
     return false;
   }
 };
-const rhythmDungeonV2On = () => RHYTHM_DUNGEON_V2_RELEASE || rhythmDungeonV2PreviewOn();
+const rhythmDungeonV2On = () => rhythmDungeonV2Released() || rhythmDungeonV2PreviewOn();
 function RhythmDungeonV2PreviewSwitch() {
   const [on, setOn] = React.useState(() => rhythmDungeonV2PreviewOn());
   const set = v => {
@@ -121683,7 +121694,7 @@ function RhythmDungeonPreviewSwitch({
     "aria-pressed": on,
     onClick: () => set(true),
     className: `min-h-[44px] rounded-xl text-xs font-black ${on ? 'bg-violet-700 text-white ring-2 ring-violet-200' : 'bg-slate-800 text-slate-300'}`
-  }, "入")), !RHYTHM_DUNGEON_V2_RELEASE && React.createElement(RhythmDungeonV2PreviewSwitch, null));
+  }, "入")), !rhythmDungeonV2Released() && React.createElement(RhythmDungeonV2PreviewSwitch, null));
 }
 const RhythmDungeonModeTiles = ({
   onDungeon,
@@ -121805,7 +121816,7 @@ const RHYTHM_DUNGEON_STORE = (() => {
         state = next;
         out = patch;
         emit();
-        if (patch.last && patch.last.course === 'endless' && !patch.last.assisted && !patch.last.preview && submitter) {
+        if (patch.last && patch.last.course === 'endless' && !patch.last.assisted && !patch.last.preview && !patch.last.crossed && submitter) {
           const snap = state;
           Promise.resolve().then(() => submitter(snap)).catch(() => {});
         }
@@ -121919,7 +121930,11 @@ const rhythmDungeonPickableIds = () => {
 const rhythmDungeonUnlockedFn = bestRecords => (songId, diffId) => typeof rhythmDifficultyUnlocked === 'function' ? rhythmDifficultyUnlocked(songId, diffId, bestRecords) : true;
 const rhythmDungeonSongOf = songId => (RHYTHM_SONGS || []).find(s => s && s.songId === songId) || null;
 const rhythmDungeonDiffOf = diffId => (typeof RHYTHM_PLAY_DIFFICULTIES !== 'undefined' ? RHYTHM_PLAY_DIFFICULTIES : RHYTHM_DIFFICULTIES).find(d => d.id === diffId) || null;
-const rhythmDungeonCloseRun = (st, run) => {
+const rhythmDungeonCloseRun = (st, run0) => {
+  const run = run0 && rhythmDungeonCrossedV2Start(run0, Date.now()) ? {
+    ...run0,
+    crossed: true
+  } : run0;
   const best = rhythmDungeonMergeBest(st.best, run, Date.now());
   const newMarks = rhythmDungeonNewTitles(st.titles, run);
   const titles = newMarks.length ? {
@@ -122877,7 +122892,7 @@ const RhythmDungeonScreen = ({
     const depthText = playedOnly ? last.played > 0 ? `${last.played}階` : '—' : last.cleared > 0 ? `B${last.cleared}` : '—';
     const lb = st.best[last.course] || rhythmDungeonNormalizeBestRow(null);
     const third = endless ? React.createElement("div", null, React.createElement("small", null, "今週の順位"), React.createElement("b", null, rankPlace ? `${rankPlace}位` : '—')) : React.createElement("div", null, React.createElement("small", null, "今日の残り"), React.createElement("b", null, rhythmDungeonLeft(st.daily, last.course), "回"));
-    const note = last.newMarks && last.newMarks.length ? last.newMarks.includes('clear') ? `${lc.label}を初めて踏破しました` : `B${last.newMarks[last.newMarks.length - 1]} を初めて越えました` : last.assisted ? 'アシストを使った回は記録とランキングに入りません' : last.preview ? '公開前の見る印の回は記録とランキングに入りません' : last.v2 && last.brought > 0 ? `拾った物を ${last.brought}個 持ち帰った${last.overflow ? `(入りきらない ${last.overflow}個は音のかけらに)` : ''}` : '越えた階のビートPは全部もらえます';
+    const note = last.newMarks && last.newMarks.length ? last.newMarks.includes('clear') ? `${lc.label}を初めて踏破しました` : `B${last.newMarks[last.newMarks.length - 1]} を初めて越えました` : last.assisted ? 'アシストを使った回は記録とランキングに入りません' : last.preview ? '公開前の見る印の回は記録とランキングに入りません' : last.crossed ? '週の区切り(月曜4時)をまたいだ回は記録とランキングに入りません' : last.v2 && last.brought > 0 ? `拾った物を ${last.brought}個 持ち帰った${last.overflow ? `(入りきらない ${last.overflow}個は音のかけらに)` : ''}` : '越えた階のビートPは全部もらえます';
     return React.createElement("div", {
       "data-mh-screen": true,
       "data-rhythm-dungeon": "result",

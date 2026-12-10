@@ -68,9 +68,15 @@ const RHYTHM_DUNGEON_BOONS = Object.freeze([
 const RHYTHM_DUNGEON_BOON_BY_ID = Object.freeze(Object.fromEntries(RHYTHM_DUNGEON_BOONS.map((b) => [b.id, b])));
 
 // ===== 違う遊び(r1210-101・社長の方向 r1210-102)。段1: 呪いの階・分かれ道・遊びの変わる強化 =====
-// 公開の印: 偽のあいだは、デバッグの「違う遊びを見る」の印(端末だけ・80-screen-rhythm-dungeon.jsx の rhythmDungeonV2On)を入れた人だけ。
-// 段1〜5 を全部そろえてから一度に真にする(社長の OK のあと)。印が偽のときに始めた潜りは今のまま(run.v2 が無い)
-const RHYTHM_DUNGEON_V2_RELEASE = false;
+// 公開(社長 r1211-005): 段1〜5 の止め絵と動画を見て「この中身で公開」。始まりは週間ランキングの区切り 12/14(月)4:00 日本時間。
+// 時刻で切り替える(読み込み時に1回だけ決めない。開きっぱなしの端末も、4時を過ぎてから始めた潜りから違う遊びになる)。
+// 始まる前は、デバッグの「違う遊びを見る」の印(端末だけ・80-screen-rhythm-dungeon.jsx の rhythmDungeonV2On)を入れた人だけ。
+// 始まる前に始めた潜りは今のまま(run.v2 が無い)。4時をまたいだ回は今週の記録とランキングに入れない(rhythmDungeonCrossedV2Start)
+const RHYTHM_DUNGEON_V2_RELEASE = true;
+const RHYTHM_DUNGEON_V2_START_AT = Date.parse('2026-12-13T19:00:00Z'); // 2026-12-14 04:00 JST(rhythmDungeonWeekKey の週の頭)
+const rhythmDungeonV2Released = (nowMs = Date.now()) => RHYTHM_DUNGEON_V2_RELEASE === true && Number(nowMs) >= RHYTHM_DUNGEON_V2_START_AT;
+// 始まりの時刻の前に始めて、後に終えた回(開きっぱなしの端末だけ。日が変わると続きは消えるので、ふつうは起きない)
+const rhythmDungeonCrossedV2Start = (run, nowMs = Date.now()) => !!run && Number(run.startedAt) > 0 && Number(run.startedAt) < RHYTHM_DUNGEON_V2_START_AT && Number(nowMs) >= RHYTHM_DUNGEON_V2_START_AT;
 // 呪い(段1は今ある仕組みで作れる5つ)。演奏へは rhythmDungeonPlayConfig の curses で渡し、設定の上書きは rhythmDungeonCurseSettings
 const RHYTHM_DUNGEON_CURSES = Object.freeze([
   Object.freeze({ id: 'mirror', name: '左右反転', desc: '譜面が左右反対になる' }),
@@ -107,7 +113,7 @@ const RHYTHM_DUNGEON_ROOMS = Object.freeze({
 // 歌わない部屋(地図の行に曲を出さない)
 const RHYTHM_DUNGEON_QUIET_ROOMS = Object.freeze(['rest', 'ante', 'altar', 'shop', 'helper']);
 // ビートPの店(段5)。1回の潜りで1回だけ扉に出る。値段は社長が選ぶ(案A ふつう を仮に入れている)
-const RHYTHM_DUNGEON_SHOP_PRICES = Object.freeze({ heal: 60, boon: 100, item: 150 });
+const RHYTHM_DUNGEON_SHOP_PRICES = Object.freeze({ heal: 100, boon: 150, item: 250 }); // 社長「高め」(r1211-006)
 const RHYTHM_DUNGEON_SHOP_HEAL = 300;
 const RHYTHM_DUNGEON_ALTAR_COST = 300;     // 祭壇で払うライフ
 const RHYTHM_DUNGEON_SINGING_ROOMS = Object.freeze(['normal', 'curse', 'treasure']);
@@ -685,7 +691,7 @@ const rhythmDungeonBoonChoices = (state, rand = Math.random) => {
 // v2 … 違う遊び(分かれ道・呪い・新しい強化)で潜るか。潜り始めに決め、途中で変えない
 const rhythmDungeonNewRun = (courseId, nowMs = Date.now(), dayKey = '', v2 = false) => ({
   // played … 演奏した階の数(歌わない部屋は数えない)。preview … 公開の印の前にデバッグの見る印で潜った回(記録・週間ランキングに入れない・ミハリの指摘)
-  ...(v2 ? { v2: true, doors: [], room: null, swap: false, loot: [], gear: {}, found: null, played: 0, ...(RHYTHM_DUNGEON_V2_RELEASE ? {} : { preview: true }) } : {}),
+  ...(v2 ? { v2: true, doors: [], room: null, swap: false, loot: [], gear: {}, found: null, played: 0, ...(rhythmDungeonV2Released(nowMs) ? {} : { preview: true }) } : {}),
   v: 1, course: rhythmDungeonCourse(courseId).id, startedAt: nowMs, day: String(dayKey || ''),
   floor: 1, cleared: 0, life: RHYTHM_DUNGEON_LIFE, maxLife: RHYTHM_DUNGEON_LIFE, score: 0, boons: [], picksLeft: 0,
   used: [], floors: [], next: null, ended: false, down: false, points: 0, offer: [], assisted: false,
@@ -882,6 +888,7 @@ const rhythmDungeonMergeBest = (best, run, nowMs = Date.now()) => {
   if (!run || !RHYTHM_DUNGEON_COURSES[run.course]) return all;
   if (run.assisted) return all; // アシストを使った回は記録に入れない
   if (run.preview) return all;  // 公開の前にデバッグの見る印で潜った回も入れない
+  if (run.crossed) return all;  // 違う遊びの始まり(週の区切り)をまたいだ回も入れない(週の途中で記録の数え方が混ざらないように)
   const rowKey = run.course === 'endless' && run.geared ? 'endlessGear' : run.course;
   const row = all[rowKey] || { ...rhythmDungeonNormalizeBestRow(null), clears: 0 }; const depth = rhythmDungeonRecordDepth(run); const score = Math.max(0, Math.floor(Number(run.score) || 0));
   const week = rhythmDungeonWeekKey(nowMs);
