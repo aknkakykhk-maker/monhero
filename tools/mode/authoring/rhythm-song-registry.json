@@ -2669,7 +2669,17 @@
     "source": "detected"
    },
    "challengeFactor": 1.18,
-   "chartIntensity": "mild"
+   "chartIntensity": "mild",
+   "chainShapes": true,
+   "energySpread": "strong",
+   "chartIntensityByDifficulty": {
+    "EXPERT": "extreme",
+    "MASTER": "extreme",
+    "HELL": "extreme"
+   },
+   "sustainScale": {
+    "EXPERT": 0.7
+   }
   }
  }
 }
