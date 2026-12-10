@@ -67,3 +67,8 @@
 いま(新しい Lv. の測り方 #9571 で): **12 / 18 / 25 / 36 / 50・HELL 76**(どれも目標の±1以内)
 (`chartIntensity:'extreme'`・`challengeFactor:1.14`・`energySpread:true`・`masterDensity:1.15`・`sustainScale` EXPERT 0.55・NORMAL 0.7)。
 EXPERT が MASTER より叩く回数で上回らないこと(`rhythm-expert-master-order-check.js`)も満たす。
+## 見本の GIF(A案・3倍ゆっくり・幅320・音なし)
+
+- `a-master-slow3x.gif`(MASTER): 笑い2(15.3〜20.5)→ 1:06 の止まる・動く(66.1〜68.3)→ 笑い3からサビの頭・CHAIN SLIDE(77.9〜86.0)→ 笑い4・勇者の3拍・笑い5・最後の一撃(109.1〜116.9)
+- `a-hell-slow3x.gif`(HELL): 上の4か所に、山場の片手空中(99〜104)を足した5か所
+- 見本の中の MISS は、撮る道具の自動の手が空中のノーツを叩けていないもの(譜面の押せない所は検査で0)
