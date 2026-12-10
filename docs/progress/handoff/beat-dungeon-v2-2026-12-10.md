@@ -1,0 +1,35 @@
+# 引き継ぎメモ: ビート部 ダンジョンの違う遊び(r1210-104)(2026-12-10)
+
+次の会話は、CLAUDE.md → `docs/depts/beat.md` → `node tools/ctx.js decisions beat` → このメモ、の順に読んで始める。
+
+## 社長の方向(r1210-104・窓口から)
+1. 落とし物は**すべて持ち越し**(ダンジョン4段も無限回廊も装備を持ち込める)
+2. 無限回廊の週間ランキングは**装備ありと素潜りで分ける**(2つ)。SQL は今の表とデータを壊さない形(新しい表か列)。**SQL 本文は窓口へ送る(流すのは窓口)**
+3. **まとめて出す**: 段1〜5 を全部作り、公開の印 `RHYTHM_DUNGEON_V2_RELEASE` を切ったまま積む。途中の PR は印を切ったまま main へ入れてよい(gate どおり・保存データとランキングはミハリ待ち)
+4. ビートPの店・祭壇は入れる
+- 保存は新しいキー(`mh_rhythm_dungeon_gear_v1`・`mh_rhythm_dungeon_loadout_v1` など)を足すだけ。読み込みは正規化
+- 全部そろったら、印を入れる前に【報告】判断待ち: 実際の画面の止め絵 + 1回潜る音つき動画(普通の速さ・字幕・r1210-100)。社長の OK のあと公開
+- 段ごとにこのメモを書き足す
+
+## 設計案
+枝 `claude/beat-dungeon-hacksla-plan-1210` の `docs/progress/beat-dungeon-hacksla-2026-12-10/README.md`(①〜⑤の候補・落とし物の例・止め絵の見本)
+
+## 段の進み
+| 段 | 中身 | 状態 |
+|---|---|---|
+| 1 | 分かれ道(普通・呪い・休憩所・謎・番人の前室)・呪い5つ・強化4つ(ボス殺し・予知・呪い返し・完璧の加護) | PR #9590(ミハリ待ち・枝 `claude/beat-dungeon-v2-stage1`) |
+| 2 | 落とし物(持ち越し前提の形)・宝箱の部屋・祭壇・盾・不屈 | まだ |
+| 3 | 持ち越しの装備(新しいキー2つ)・付け替えの画面・分解と鍛える・ランキング2つ(SQL は窓口へ) | まだ |
+| 4 | 判定ごとにライフを足す入口(癒やし・なぞり・吸い取り・背水)・ボスの仕掛け・消える/揺れる/色なし | まだ |
+| 5 | ビートPの店・助手が一緒に叩く・助手の部屋・レーン入れ替え・片手だけ | まだ |
+
+## 段1の作り(どこを見るか)
+- 計算: `39-rhythm-dungeon.jsx` の「違う遊び」の節(`RHYTHM_DUNGEON_V2_RELEASE`・`RHYTHM_DUNGEON_CURSES`・`RHYTHM_DUNGEON_ROOMS`・`rhythmDungeonNeedsDoors`・`rhythmDungeonDoorChoices`・`rhythmDungeonChooseDoor`・`rhythmDungeonSwapBoon`・`rhythmDungeonCurseSettings`・`rhythmDungeonNormalizeV2`)
+- 潜りの印 `run.v2` は潜り始めに `rhythmDungeonV2On()` で決まる(途中で変わらない)。印の無い潜りは今と同じ(検査で見張る)
+- 画面: `80-screen-rhythm-dungeon.jsx` の「分かれ道」「番人の前室」・地図の「分かれ道へ」・曲の画面の呪いの札。見る印の切り替えは `RhythmDungeonV2PreviewSwitch`(デバッグの「ビートダンジョン」の欄の中)
+- 演奏: `30-rhythm-play.jsx` は2か所だけ(呪いの設定の上書き `dungeonCursedSettings`・`rhythmDungeonScaleLife` の noHeal)
+- 検査: `tools/mode/rhythm-dungeon-v2-check.js`・`rhythm-dungeon-v2-browser-check.js`(SHOT_DIR・SHOT_W・SHOT_H で止め絵)
+
+## 気をつけること
+- 歌わない部屋(休憩所・前室)も1階として数える(深さに入る)。ビートPと強化は無し
+- 更新履歴・ヘルプは、全部そろえて公開するときに書く(印を切ったままのあいだは書かない)
