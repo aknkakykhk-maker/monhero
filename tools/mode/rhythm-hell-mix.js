@@ -843,7 +843,8 @@ if(require.main===module){
     if(precision&&args.includes('--write')&&!conf.precision)throw new Error('--precision で書くときは、SONGS のその曲に precision:true を書いてから(作り直したとき同じ譜面になるように)');
     if(args.includes('--write')&&args.includes('--level-settle')&&!conf.levelSettle)throw new Error('--level-settle で書くときは、SONGS のその曲に levelSettle:true を書いてから(作り直したとき同じ譜面になるように)');
     const {chartLevel}=require('./rhythm-chart-level.js');
-    const rt=toRuntime(hell),level=chartLevel({notes:rt}).level,mLevel=chartLevel({notes:toRuntime(before)}).level;
+    const lvGrid={beatMs:conf.beat,zeroMs:conf.zero};// 刻みは曲の拍で数える(合算の Lv.・2026-12-10 r1210-090)
+    const rt=toRuntime(hell),level=chartLevel({notes:rt},{songId,difficulty:'HELL',grid:lvGrid}).level,mLevel=chartLevel({notes:toRuntime(before)},{songId,difficulty:'MASTER',grid:lvGrid}).level;
     const windows=[...(conf.showcase||[]),...(hell.crossWindows||[])],inWin=t=>windows.some(([a,b])=>t>=a&&t<=b);
     const th0=thumbCheck(hell,HELL_LANDSCAPE,conf.beat),outside=th0.issues.filter(i=>i.kind!=='busy'&&!inWin(i.t));
     const th={count:{impossible:outside.filter(i=>i.kind==='impossible').length,cross:outside.filter(i=>i.kind==='cross').length,reach:outside.filter(i=>i.kind==='reach').length},issues:outside};

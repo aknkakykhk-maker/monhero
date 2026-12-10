@@ -70,7 +70,7 @@ for(const songId of rt.RHYTHM_DEMO_SONG_IDS){
     const ticks=rt.chartTickList(songId,chart,d);
     // HELL の表示は試作の枠(〜_hell_debug)の名前で測った値なので v3。地上の5難易度は曲ごとの測り方
     const f=hell?'v3':L.levelFormulaFor(songId);
-    const before=L.chartLevel(chart,{formula:f});if(!before.strain)continue;
+    const before=L.chartLevel(chart,{formula:f,combined:false});if(!before.strain)continue;
     const shown=Number(chart.level)||0,pinned=shown!==before.level;
     const slides=chart.notes.filter(n=>n.type==='SLIDE'),chains=slides.filter(n=>Array.isArray(n.nodeMs)&&n.nodeMs.length);
     const row={songId,title:song.displayName+(song.subtitle?` ${song.subtitle}`:''),d,boss:BOSS.has(songId),notes:chart.notes.length,
@@ -82,7 +82,7 @@ for(const songId of rt.RHYTHM_DEMO_SONG_IDS){
       row.plan[p.id]=pinned?Math.max(1,Math.round(shown*after.strain.raw/before.strain.raw)):after.level;
     }
     if(hell&&L.chartHasSky(chart)){const pl=PLANS.find(p=>p.id===planId)||PLANS[4];
-      const a=H.hellLevel(chart),b=H.hellLevel(chart,{ticks,tickWork:pl.tick,slide:pl.slide});if(a&&b)row.v4={before:a.level,after:b.level};}
+      const a=H.hellLevel(chart,{combined:false}),b=H.hellLevel(chart,{ticks,tickWork:pl.tick,slide:pl.slide});if(a&&b)row.v4={before:a.level,after:b.level};}
     rows.push(row);
   }
 }

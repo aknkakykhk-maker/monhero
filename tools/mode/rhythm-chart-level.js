@@ -232,9 +232,11 @@ const LEVEL_MIN_NOTES=8;
 // --- 刻み(帯の途中のコンボ。CHAIN SLIDE の節を含む)を合算して数える(2026-12-10 r1210-086・社長「表示は分けていいけど、管理的には合算で考えてね」「Lv. の計算も合算に」) ---
 // スコア・コンボ・称号は刻みも1つのノーツとして数えている(13-bgm-and-rhythm-settings.jsx)。Lv. も同じ数え方にそろえるため、
 // 刻み1つを、その時刻に TICK_WORK の仕事として足す(押し始めのノーツの重さには乗せない。帯の途中で起きるので skyCross と同じ足し方)。
-// 刻みの時刻はゲームと同じ関数(rhythmComboTickTimes)で出す(loadRuntimeSongs().chartTickTimes)。ticks を渡さなければ今までと1つも変わらない
-// ★社長が前後の一覧を見て OK するまで、表示の Lv.(--write)は刻みなしのまま。一覧: node tools/mode/rhythm-level-combined-report.js
-const TICK_WORK=1;
+// 刻みの時刻はゲームと同じ関数(rhythmComboTickTimes)で出す(loadRuntimeSongs().chartTickList)。
+// ★2026-12-10 社長の決定(r1210-090・一覧 docs/progress/rhythm-level-combined-2026-12-10.md): 刻み1つ=0.5(案B)・スライドの動きは「ふつう」。
+//   これが既定。前の測り方(刻みもスライドの動きも数えない)は {combined:false} で測れる(比べる道具 rhythm-level-combined-report.js が使う)
+//   刻みは曲の拍で数えるので、曲の名前(songId)と難易度(difficulty)を渡す。渡さないときは拍なしの刻み(250ms ごと)・MASTER の刻み方で数える
+const TICK_WORK=.5;
 // --- スライドの動きの難しさ(2026-12-10 r1210-086 追記・社長「そもそもスライドを難易度にいれてないのもおかしいね」「チェインスライドもちゃんと入れてね」) ---
 // 今の式は、SLIDE の難しさを「帯の頭のノーツに、折り返し0.2×回数(最大0.8)と、いちばん速い区間の速さ(最大0.9)を足す」だけで見ている。
 //   足りない所: ①動いた区間の数・幅(長く何度も動いても、頭の1回ぶん) ②折り返しの急さ(ゆっくりの折り返しも急な折れも同じ0.2)
@@ -251,6 +253,18 @@ const TICK_WORK=1;
 const SLIDE_MOTION_BASE=Object.freeze({move:1,turn:.5,stopGo:.25,twin:.3,pinned:.3,tapOnMove:.4});
 const scaleMotion=k=>Object.freeze(Object.fromEntries(Object.entries(SLIDE_MOTION_BASE).map(([key,v])=>[key,v*k])));
 const SLIDE_MOTION_PRESETS=Object.freeze({mild:scaleMotion(.5),normal:SLIDE_MOTION_BASE,strong:scaleMotion(1.5)});
+const SLIDE_MOTION_DEFAULT='normal';   // 2026-12-10 社長の決定(r1210-090)
+// --- 難易度ごとの合わせ(2026-12-10 社長の決定 r1210-092・案Y) ---
+// 刻みとスライドの動きを足すと、帯の多い EXPERT〜HELL ほど Lv. が全体に上がる(平均 EXPERT +1.7・MASTER +1.8・HELL +2.0)。
+// 社長「これって全体的にレベル上がることになる？」→ 案Y「難易度ごとに合わせる」: 測った値に難易度ごとの割合を掛けてから Lv. にし、
+// 難易度ごとの Lv. の平均がこれまでとそろうようにした(公開中111曲で平均の差 ±0.07 以内)。帯の多い曲は上がり、タップ中心の曲は少し下がる。
+// 掛けるのは難易度(difficulty)を渡したときだけ。空中のある譜面は HELL の割合(試作の枠で MASTER の段に置いた HELL も)
+const DIFFICULTY_LEVEL_FACTOR=Object.freeze({EASY:.985,NORMAL:.985,HARD:.968,EXPERT:.935,MASTER:.95,HELL:.96});
+const difficultyFactor=(chart,difficulty)=>{
+  const id=String(difficulty||'').toUpperCase();if(!id)return 1;
+  const key=chartHasSky(chart)?'HELL':id;
+  return DIFFICULTY_LEVEL_FACTOR[key]||1;
+};
 const MOTION_EPS=.01,MOTION_FULL_LANES=1;
 // 帯の区間(動く・止まる)。sky は空中の高さ(0〜1)
 const slideSegments=note=>{
@@ -306,7 +320,14 @@ const slideMotionWorks=(notes,SW)=>{
   }
   return {works,count};
 };
-const chartStrain=(chart,{formula='v3',ticks=null,tickWork=TICK_WORK,slide=null}={})=>{
+// 刻みを数えるための読み込み(ゲームの rhythmComboTickTimes を使う)。1回だけ読む
+let TICK_RUNTIME=null;
+const tickRuntime=()=>TICK_RUNTIME||(TICK_RUNTIME=loadRuntimeSongs());
+const autoTicks=(chart,songId,difficulty,grid=null)=>tickRuntime().chartTickList(songId||'',chart,String(difficulty||chart&&chart.difficulty||'MASTER').toUpperCase(),grid);
+// combined … false なら前の測り方(刻みもスライドの動きも数えない)。ticks を渡さなければ songId・difficulty から数える。slide を渡さなければ既定の強さ
+const chartStrain=(chart,{formula='v3',ticks,tickWork=TICK_WORK,slide,songId='',difficulty=null,grid=null,combined=true}={})=>{
+  if(combined===false){ticks=[];slide=null;}
+  else{if(ticks==null&&chart&&Array.isArray(chart.notes))ticks=autoTicks(chart,songId,difficulty,grid);if(slide===undefined)slide=SLIDE_MOTION_DEFAULT;}
   const WORK=formulaWork(formula);
   const notes=(chart&&Array.isArray(chart.notes)?chart.notes:[])
     .slice().sort((a,b)=>(Number(a.timeMs)||0)-(Number(b.timeMs)||0));
@@ -451,15 +472,19 @@ const chartHasSky=chart=>(chart&&Array.isArray(chart.notes)?chart.notes:[]).some
 const groundedChart=chart=>({...chart,notes:chart.notes.map(note=>({...note,skyHeight:0,
   ...(Array.isArray(note.slidePoints)?{slidePoints:note.slidePoints.map(point=>({...point,sky:0}))}:{})}))});
 // formula … 'v3'(いちばん新しい測り方・既定)・'v2'・'v1'(前の測り方)。曲ごとの決め方は levelFormulaFor
-const chartLevel=(chart,{formula='v3',ticks=null,tickWork=TICK_WORK,slide=null}={})=>{
-  const strain=chartStrain(chart,{formula,ticks,tickWork,slide});
+const chartLevel=(chart,{formula='v3',ticks,tickWork=TICK_WORK,slide,songId='',difficulty=null,grid=null,combined=true}={})=>{
+  // 刻みは元の譜面で1回だけ数え、空中を地上と見なした譜面にも同じものを使う
+  if(combined!==false&&ticks==null&&chart&&Array.isArray(chart.notes))ticks=autoTicks(chart,songId,difficulty,grid);
+  const strain=chartStrain(chart,{formula,ticks,tickWork,slide,combined});
   if(!strain)return {level:0,strain:null};
-  if(!chartHasSky(chart))return {level:levelFromRaw(strain.raw),strain};
+  // 難易度ごとの合わせ(r1210-092)。前の測り方(combined:false)には掛けない
+  const factor=combined===false?1:difficultyFactor(chart,difficulty||chart&&chart.difficulty);
+  if(!chartHasSky(chart))return {level:levelFromRaw(strain.raw*factor),strain,factor};
   // 空中のある譜面(HELL)は、空中の難しさを1ノーツの重さに足した生の値をそのまま Lv. にする(2026-10-13 社長「今後作るものは測る形で」)。
   //   一律の SKY_LEVEL_FACTOR 倍はやめた。公開中の HELL 3曲の表示は LEVEL_OVERRIDES で前の値のまま(「今あるものは変えなくていい」)。
   //   groundLevel(空中を地上と見なした Lv.)・skyFactorLevel(前の式の値)は比べるために返す
-  const ground=chartStrain(groundedChart(chart),{formula,ticks,tickWork,slide}),groundLevel=levelFromRaw(ground.raw);
-  return {level:levelFromRaw(strain.raw),strain,groundLevel,skyFactorLevel:clamp(Math.round(groundLevel*SKY_LEVEL_FACTOR),LEVEL_MIN,LEVEL_MAX)};
+  const ground=chartStrain(groundedChart(chart),{formula,ticks,tickWork,slide,combined}),groundLevel=levelFromRaw(ground.raw*factor);
+  return {level:levelFromRaw(strain.raw*factor),strain,factor,groundLevel,skyFactorLevel:clamp(Math.round(groundLevel*SKY_LEVEL_FACTOR),LEVEL_MIN,LEVEL_MAX)};
 };
 
 // --- 1曲ぶんのレベルを、難易度の順に並べて出す ---
@@ -474,24 +499,28 @@ const chartLevel=(chart,{formula='v3',ticks=null,tickWork=TICK_WORK,slide=null}=
 // 式の数字が手ごたえと大きく外れた譜面だけ、ここに根拠つきで書く。式・物差し(LEVEL_SCALE)・ほかの曲の数字は変えない。
 // 書くときは「人の指のくせのボット」で既存曲と同じ条件で比べ、取りこぼし方が近い曲のレベルに合わせる。
 const LEVEL_OVERRIDES=Object.freeze({
+  // ★2026-12-10 社長の決定(r1210-090): Lv. を刻み(0.5)とスライドの動き(ふつう)の合算で測るようにしたので、ここの値は
+  //   「前の値 × 合算で増えた割合 × 難易度ごとの合わせの割合(DIFFICULTY_LEVEL_FACTOR・r1210-092)」に置き直した(社長が決めた式からのずれを残す・一覧 docs/progress/rhythm-level-combined-2026-12-10.md)。
+  //   前の値: sheriruth MASTER 39・grievous_lady 43・anima 40・rose_short 28・journey EXPERT 30・humanoid 12/19/25/31/50・against_my_own_shadow EXPERT 22・
+  //   HELL stay_with_me 48・stay_with_me_short 44・sad_song 43・six_eternel_remix 44・kiki_issen_short 44・mf_ichika_mix 35・toriko 32・seasons_of_a_little_plaza 44
   // 2026-10-11 社長「MASTER が難易度(Lv.45)ほど難しく感じなかった」→「数字を下げる(譜面は変えない)」。
   // 人の指のくせのボット(横画面・指のくせ3種)で、MISS 0.87%・GREAT以下 2.49%・MARVELOUS未満 15.3%。
   // Journey MASTER(36)・ハルカ MASTER(33)より少なく、ビッグブリッヂの死闘 MASTER(34)より多い → 35。
   // 式が高く出たのは「同時押し」224・「押さえながら叩く」110 を1つずつ重く数えるため(この曲の同時押しは左右に離れた両手で取る形、
   // 押さえているのはゆっくり動く長いスライドが多く、数ほど難しくない)
   // 2026-11-11 社長「Lv. のずれは数字に寄せる」(公開中の譜面の見直し・フメン3): 譜面は変えず、表示を点検(rhythm-chart-audit.js)の「数字からの見込み」へ。35→39
-  sheriruth:Object.freeze({MASTER:39}),
+  sheriruth:Object.freeze({MASTER:40}),
   // 同じ見直しで、表示の Lv. が数字からの見込みと5前後ずれていた7譜面を見込みに寄せた(ヒューマノイド MASTER は社長が 11/07 に決めた値なので除く)。
   //   見込みは作り直し(40曲)のあとで測り直した値。FREEDOM DiVE↓・ANiMA は作り直した譜面の式の値(48・47)から
   grievous_lady:Object.freeze({MASTER:43}),
-  freedom_dive:Object.freeze({MASTER:41}),
-  anima:Object.freeze({MASTER:40}),
+  freedom_dive:Object.freeze({MASTER:39}),
+  anima:Object.freeze({MASTER:39}),
   rose_short:Object.freeze({MASTER:28}),
-  only_my_railgun:Object.freeze({MASTER:23}),
-  close_to_your_heart:Object.freeze({MASTER:23}),
-  journey:Object.freeze({EXPERT:30}),
+  only_my_railgun:Object.freeze({MASTER:22}),
+  close_to_your_heart:Object.freeze({MASTER:22}),
+  journey:Object.freeze({EXPERT:31}),
   // 2026-11-07 社長が決めたヒューマノイドの5難易度の Lv.(11/11 の見直しでは公開中の譜面のまま位置だけ直したので、式が NORMAL 19→20 に動いても社長の値を出す)
-  humanoid:Object.freeze({EASY:12,NORMAL:19,HARD:25,EXPERT:31,MASTER:50}),
+  humanoid:Object.freeze({EASY:12,NORMAL:19,HARD:25,EXPERT:30,MASTER:48}),
   // 2026-10-13 夜 社長「(Against My Own Shadow の)マスターの被りって、さっき決めたルール的にアウトだよね?」→ MASTER と EXPERT の押さえている帯の中のノーツを
   // 帯の外へ置き直した(時刻・幅・ノーツ数は同じ)。帯から外すと横の動きが少し増え、EXPERT の式の値が 22.44→22.58 で丸めると 23 になる。
   // どこへ置いても 22.5 を越える(1か所ずつ候補を比べても 22.53)。直したのは押せなかった所なので、表示は前の Lv.22 のまま(社長「Lv. は変えない」)
@@ -515,25 +544,25 @@ const LEVEL_OVERRIDES=Object.freeze({
   //   式は押さえながら叩く・手が重なる形の重さをほとんど数えない(多さと Lv. の相関 -0.09)。人の指のボット(tools/playbot/feel.js・タッチ・同じ種)で
   //   HELL 24譜面の「正しく押したのに取れない数(千回あたり)」を比べ、近い譜面に合わせた: Stay With Me 162→48(綺季一閃・battle remix 48 より多い)・
   //   Stay With Me short 149→44・SAD SONG 109→43・ドパガキリミックス 97→44・綺季一閃 short 119→44・MF × ICHIKA MIX 150→35(Thorn King 35 と並ぶ)・トリコ 118→32
-  stay_with_me:Object.freeze({HELL:48}),stay_with_me_hell_debug:Object.freeze({HELL:48}),
-  stay_with_me_short:Object.freeze({HELL:44}),stay_with_me_short_hell_debug:Object.freeze({HELL:44}),
-  sad_song:Object.freeze({HELL:43}),sad_song_hell_debug:Object.freeze({HELL:43}),
-  six_eternel_remix:Object.freeze({HELL:44}),six_eternel_remix_hell_debug:Object.freeze({HELL:44}),
-  kiki_issen_short:Object.freeze({HELL:44}),kiki_issen_short_hell_debug:Object.freeze({HELL:44}),
-  mf_ichika_mix:Object.freeze({HELL:35}),mf_ichika_mix_hell_debug:Object.freeze({HELL:35}),
+  stay_with_me:Object.freeze({HELL:50}),stay_with_me_hell_debug:Object.freeze({HELL:50}),
+  stay_with_me_short:Object.freeze({HELL:47}),stay_with_me_short_hell_debug:Object.freeze({HELL:47}),
+  sad_song:Object.freeze({HELL:45}),sad_song_hell_debug:Object.freeze({HELL:45}),
+  six_eternel_remix:Object.freeze({HELL:46}),six_eternel_remix_hell_debug:Object.freeze({HELL:46}),
+  kiki_issen_short:Object.freeze({HELL:45}),kiki_issen_short_hell_debug:Object.freeze({HELL:45}),
+  mf_ichika_mix:Object.freeze({HELL:38}),mf_ichika_mix_hell_debug:Object.freeze({HELL:38}),
   toriko:Object.freeze({HELL:32}),toriko_hell_debug:Object.freeze({HELL:32}),
   // 2026-12-08 社長の決定(案C・夜の全検査 rhythm-hell-level): 僕たちのページは晴れ模様の HELL は Lv.44 のまま固定する(表示も譜面も変えない)。
   //   この曲は v1 の一覧にあり式では 38 と出るが、ゲームの表示は 44。Lv. は判定の区切りの細かさにも使うので、変えると遊ぶ譜面が変わる
   seasons_of_a_little_plaza:Object.freeze({HELL:44}),seasons_of_a_little_plaza_hell_debug:Object.freeze({HELL:44}),
 });
 // 表示に出す Lv.: 上書き(社長の値)があればそれ、無ければ式の値
-const shownLevel=(songId,difficultyId,chart)=>{const o=LEVEL_OVERRIDES[songId];return o&&Number.isFinite(o[difficultyId])?o[difficultyId]:chartLevel(chart,{formula:levelFormulaFor(songId)}).level;};
+const shownLevel=(songId,difficultyId,chart)=>{const o=LEVEL_OVERRIDES[songId];return o&&Number.isFinite(o[difficultyId])?o[difficultyId]:chartLevel(chart,{formula:levelFormulaFor(songId),songId,difficulty:difficultyId}).level;};
 const songLevels=(song,difficulties)=>{
   const out={};
   let previous=null;
   const overrides=song&&LEVEL_OVERRIDES[song.songId]||null;
   for(const difficulty of difficulties){
-    const {level,strain}=chartLevel(song.difficulties[difficulty.id],{formula:levelFormulaFor(song&&song.songId)});
+    const {level,strain}=chartLevel(song.difficulties[difficulty.id],{formula:levelFormulaFor(song&&song.songId),songId:song&&song.songId,difficulty:difficulty.id});
     if(!strain){out[difficulty.id]={level:0,strain:null};continue;}
     let shown=level;
     if(previous&&strain.raw>previous.raw&&shown<=previous.level)shown=Math.min(LEVEL_MAX,previous.level+1);
@@ -556,6 +585,8 @@ const loadRuntimeSongs=()=>{
     RHYTHM_PLAY_DIFFICULTIES:typeof RHYTHM_PLAY_DIFFICULTIES!=='undefined'?RHYTHM_PLAY_DIFFICULTIES:RHYTHM_DIFFICULTIES,
     RHYTHM_PROTO_SONGS:typeof RHYTHM_PROTO_SONGS!=='undefined'?RHYTHM_PROTO_SONGS:[],
     RHYTHM_HELL_CHARTS:typeof RHYTHM_HELL_CHARTS!=='undefined'?RHYTHM_HELL_CHARTS:{},
+    // 付け直す前の Lv. の控え(2026-12-10 r1210-090・判定と相棒が使う)。前の Lv. を前提に作った譜面の決まりを見る検査も使う
+    chartJudgeLevel:typeof rhythmChartJudgeLevel==='function'?rhythmChartJudgeLevel:null,
     // 刻みの時刻(ゲームの rhythmChartTickCount と同じ数え方)。HELL の試作の枠(〜_hell_debug)は元の曲の拍で数える
     chartTickTimes:(songId,chart,difficultyId)=>{
       if(!chart||!Array.isArray(chart.notes)||typeof rhythmComboTickTimes!=='function')return [];
@@ -563,9 +594,12 @@ const loadRuntimeSongs=()=>{
       return chart.notes.flatMap(note=>rhythmNoteHasBody(note)?rhythmComboTickTimes(note,grid,difficultyId):[]);
     },
     // 同じ刻みに、どの帯の刻みか(HOLD・SLIDE・CHAIN=節つきの帯)を付けたもの。重みを帯の種類で変える案を比べるため
-    chartTickList:(songId,chart,difficultyId)=>{
+    // gridOverride … まだゲームに入っていない曲(作っている途中の譜面)は、曲の拍 {beatMs,zeroMs} を渡す
+    chartTickList:(songId,chart,difficultyId,gridOverride)=>{
       if(!chart||!Array.isArray(chart.notes)||typeof rhythmComboTickTimes!=='function')return [];
-      const grid=typeof rhythmSongBeatGrid==='function'?(rhythmSongBeatGrid(songId)||rhythmSongBeatGrid(String(songId).replace(/_hell_debug$/,''))):null;
+      const grid=gridOverride&&Number(gridOverride.beatMs)>50&&Number.isFinite(Number(gridOverride.zeroMs))
+        ?{beatMs:Number(gridOverride.beatMs),zeroMs:Number(gridOverride.zeroMs),bar:Number(gridOverride.bar)||4,splices:[],curve:[]}
+        :typeof rhythmSongBeatGrid==='function'?(rhythmSongBeatGrid(songId)||rhythmSongBeatGrid(String(songId).replace(/_hell_debug$/,''))):null;
       return chart.notes.flatMap(note=>{if(!rhythmNoteHasBody(note))return [];
         const kind=Array.isArray(note.nodeMs)&&note.nodeMs.length?'CHAIN':rhythmNoteIsSlide(note)?'SLIDE':'HOLD';
         return rhythmComboTickTimes(note,grid,difficultyId).map(timeMs=>({timeMs,kind}));});
@@ -608,7 +642,7 @@ const writeRuntimeLevels=()=>{
   return lines.length;
 };
 
-module.exports={TICK_WORK,SLIDE_MOTION_BASE,SLIDE_MOTION_PRESETS,slideMotionWorks,slideSegments,levelFormulaFor,LEVEL_V1_SONGS,WORK_V2,WORK_V3,SKY_CONFUSE_WORK,SKY_NATURAL_RELIEF,SKY_MIX_FACTOR,SAME_SIDE_HELD,chartLevel,chartStrain,songLevels,levelFromRaw,loadRuntimeSongs,writeRuntimeLevels,LEVEL_MIN_NOTES,LEVEL_OVERRIDES,
+module.exports={DIFFICULTY_LEVEL_FACTOR,difficultyFactor,TICK_WORK,SLIDE_MOTION_DEFAULT,autoTicks,SLIDE_MOTION_BASE,SLIDE_MOTION_PRESETS,slideMotionWorks,slideSegments,levelFormulaFor,LEVEL_V1_SONGS,WORK_V2,WORK_V3,SKY_CONFUSE_WORK,SKY_NATURAL_RELIEF,SKY_MIX_FACTOR,SAME_SIDE_HELD,chartLevel,chartStrain,songLevels,levelFromRaw,loadRuntimeSongs,writeRuntimeLevels,LEVEL_MIN_NOTES,LEVEL_OVERRIDES,
   LEVEL_ANCHOR,LEVEL_SCALE,LEVEL_GAMMA,LEVEL_MIN,LEVEL_MAX,WORK,SKY_LEVEL_FACTOR,chartHasSky,LEVEL_OVERRIDES,shownLevel};
 
 if(require.main===module){

@@ -53,9 +53,9 @@ const compare=songId=>{
   const draft=M.audioDraft(track,conf.variant||0,drawersOn,Number.isFinite(conf.hellDensity)?conf.hellDensity:null);
   const run=precision=>{const hell=M.mixBest(JSON.parse(JSON.stringify(draft)),{...conf,precision,mixedWindows:[],audio,drawersOn,drawerIds:null,keepMixed:false}),rt=M.toRuntime(hell);
     const th=thumbCheck(hell,M.HELL_LANDSCAPE,conf.beat).issues.filter(i=>!(hell.crossWindows||[]).some(([a,b])=>i.t>=a&&i.t<=b));
-    const v4=H.hellLevel({notes:rt});
+    const lvGrid={beatMs:conf.beat,zeroMs:conf.zero},v4=H.hellLevel({notes:rt},{songId,grid:lvGrid});
     return {...measure(rt,audio),impossible:th.filter(i=>i.kind==='impossible').length,cross:th.filter(i=>i.kind==='cross').length,crossWindows:(hell.crossWindows||[]).length,
-      v3:L.chartLevel({notes:rt}).level,v4:v4?v4.level:null,settle:hell.settle||null};};
+      v3:L.chartLevel({notes:rt},{songId,difficulty:'HELL',grid:lvGrid}).level,v4:v4?v4.level:null,settle:hell.settle||null};};
   return {songId,off:run(false),on:run(true)};
 };
 

@@ -92,8 +92,10 @@ const simulateRuntimeRaw=notes=>simulateNotes((notes||[]).map(n=>({...n,grid:Mat
   {beatZeroMs:0,gridMs:1,subdivisionsPerBeat:1000,beatsPerBar:4});
 
 // レベル・最密4秒・最短間隔・叩く回数・速い連打
+// Lv. は合算(刻み0.5・スライドの動き・2026-12-10 r1210-090)。刻みは曲の拍で数える(deriveTiers が LEVEL_GRID を入れる。難易度ごとの刻みの細かさは MASTER の数え方の目安)
+let LEVEL_GRID=null;
 const chartStats=notes=>{
-  const rt=toRuntime(notes),{level}=chartLevel({notes:rt});
+  const rt=toRuntime(notes),{level}=chartLevel({notes:rt},{grid:LEVEL_GRID});
   const ts=rt.map(n=>n.timeMs).sort((a,b)=>a-b);let max4s=0;for(let i=0,j=0;i<ts.length;i++){while(ts[i]-ts[j]>4000)j++;max4s=Math.max(max4s,i-j+1);}
   let minGapMs=Infinity;for(let i=1;i<ts.length;i++)if(ts[i]>ts[i-1])minGapMs=Math.min(minGapMs,ts[i]-ts[i-1]);
   const hitsAt=[...new Set(notes.map(startOf))].sort((a,b)=>a-b);let fast=0;for(let i=1;i<hitsAt.length;i++)if(hitsAt[i]-hitsAt[i-1]<=FAST_MS)fast++;
@@ -229,6 +231,7 @@ const dedupeSlidePoints=notes=>notes.map(n=>{if(n.k!=='s')return n;const q=[n.pt
 // ── 難易度を作る ──
 const deriveTiers=(master,{grid,audio,stops=[],levels}={})=>{
   const Z=grid.zero,B=grid.beat,Q=B/(grid.div||4);
+  LEVEL_GRID={beatMs:B,zeroMs:Z};
   const M=dedupeSlidePoints(clearStops(master,stops)).map(n=>{if(!n.mon)return n;const {mon,...rest}=n;return rest;});
   const onsets=(audio&&audio.onsets||[]).map(o=>[o.timeMs,o.strength||0]);
   const strengthAt=t=>{let s=0;for(const [ms,v] of onsets)if(Math.abs(ms-t)<=45)s=Math.max(s,v);return s;};
