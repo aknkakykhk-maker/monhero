@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "id": "6a3e29fc6829",
-  "packs": {"beat":{"bytes":392893329,"count":288},"battle":{"bytes":437705428,"count":2296},"card":{"bytes":38085297,"count":1046},"all":{"bytes":868684054,"count":3630},"core":{"bytes":31811509,"count":25}},
+  "id": "935b7bd25670",
+  "packs": {"beat":{"bytes":392893329,"count":288},"battle":{"bytes":437705428,"count":2296},"card":{"bytes":38085297,"count":1046},"all":{"bytes":868684054,"count":3630},"core":{"bytes":31811900,"count":25}},
   "files": {
     "audio/bgm-4u-hitasura.mp3": {"v":"f4fb42472438","size":1446380,"pack":"beat"},
     "audio/bgm-against-my-own-shadow.mp3": {"v":"b43d691d4773","size":2833344,"pack":"beat"},
@@ -3635,7 +3635,7 @@
     "images/ui/breakthrough-rainbow-star.PNG": {"v":"c0e9259703a7","size":199081,"pack":"battle"},
     "vendor/react.production.min.js": {"v":"18","size":10751,"pack":"core"},
     "vendor/react-dom.production.min.js": {"v":"18","size":131835,"pack":"core"},
-    "tailwind.css": {"v":"c90b2c38a073","size":322374,"pack":"core"},
+    "tailwind.css": {"v":"6fba87e7934c","size":322405,"pack":"core"},
     "data/images/images-ally.js": {"v":"631b7c42036f","size":129584,"pack":"core"},
     "data/images/images-enemy.js": {"v":"fc6148828d29","size":4003,"pack":"core"},
     "data/ally-monsters.js": {"v":"6737b7dced48","size":60894,"pack":"core"},
@@ -3648,7 +3648,7 @@
     "data/rhythm-geometry-calibration.js": {"v":"02534cca12f6","size":15552,"pack":"core"},
     "data/rhythm-result-replay-remount.js": {"v":"381554180360","size":5743,"pack":"core"},
     "data/rhythm-event.js": {"v":"cab7dc3975c8","size":110426,"pack":"core"},
-    "data/changelog.js": {"v":"95062a548228","size":2272508,"pack":"core"},
+    "data/changelog.js": {"v":"a64d84bf4f06","size":2272787,"pack":"core"},
     "data/help.js": {"v":"c103feb0f278","size":1120066,"pack":"core"},
     "data/mhsave-backup.js": {"v":"7845a4fd261f","size":14703,"pack":"core"},
     "data/rhythm-step3-release.js": {"v":"ae1d7f73f23a","size":8517,"pack":"core"},
@@ -3657,6 +3657,6 @@
     "data/assistant-masmon-techs.js": {"v":"843f84ba9d92","size":122170,"pack":"core"},
     "data/assistant-life-rel-talks.js": {"v":"cde51ded5428","size":225977,"pack":"core"},
     "data/success-sounds.js": {"v":"9692dd51493a","size":19367,"pack":"core"},
-    "game-system.compiled.js": {"v":"c0f0bfc14b98","size":16227411,"pack":"core"}
+    "game-system.compiled.js": {"v":"98b43f8b5fe2","size":16227492,"pack":"core"}
   }
 }
