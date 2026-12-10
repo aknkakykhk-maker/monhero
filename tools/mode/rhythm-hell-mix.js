@@ -655,6 +655,41 @@ const sideSwitches=notes=>{const out=[],lv=(n,e)=>n.k==='s'?(n.pts[e?n.pts.lengt
   for(const side of ['L','R']){const l=ev.filter(x=>sideOf(x.n,x.e)===side).sort((a,b)=>a.at-b.at||(a.e?-1:1));
     for(let i=1;i<l.length;i++){const p=l[i-1],x=l[i],d=x.at-p.at;if(p.n!==x.n&&d>0&&d<=SIDE_GAP_MS&&lv(p.n,p.e)!==lv(x.n,x.e))out.push(x.at);}}
   return out.sort((a,b)=>a-b);};
+// 山場で片手空中(peakSky・2026-12-10 社長の決定 r1210-096「山場だけ見分けにくい形を許す」・MŪ の HELL を 76 に)。SONGS に書いた曲だけ。書いていない曲は1音も変わらない。
+//   peakSky:[[開始ms,終わりms,'L'|'R'],…] … 人が選んだ山場の区間(合わせて曲の長さの PEAK_SHARE=12% まで)。区間の中のタップを、書いた手は空中・反対の手は地上にして、
+//   左右の手で高さを交互に叩かせる(地上⇔空中の切り替えで山を重くする。ノーツの数・時刻・位置は変えない=量は増やさない)。
+//   区間は mixedWindows(見分けにくい形を残してよい山場)にもなる。区間の外の見分けにくい所は今までどおり0。
+//   直し: 同じ側の150ms・地上から250ms・区間の外の見分けにくい所・押せない所(横持ち)・水平クロス・帯の中が増えたら、関わる空中のタップを地上へ下ろす
+const PEAK_SKY_GUARD=notes=>{const HR=require('./rhythm-chart-hand-rules.js'),rt=toRuntime(notes);return {fc:HR.flatCross(rt).length,hb:HR.heldBandBlocked(rt).length};};
+const applyPeakSky=(notes,{windows,beat,crossWindows=[]})=>{
+  const HR=require('./rhythm-chart-hand-rules.js');
+  const list=(windows||[]).filter(w=>Array.isArray(w)&&Number.isFinite(Number(w[0]))&&Number.isFinite(Number(w[1]))&&(w[2]==='L'||w[2]==='R'));
+  if(!list.length)return null;
+  const inW=t=>list.some(([a,b])=>t>=a&&t<b),inCross=t=>crossWindows.some(([a,b])=>t>=a&&t<=b);
+  const guard0=PEAK_SKY_GUARD(notes),imp0=thumbCheck(notes,HELL_LANDSCAPE,beat).issues.filter(i=>i.kind==='impossible'&&!inCross(i.t)).length;
+  let raised=0,lowered=0;
+  for(const [a,b,hand] of list)for(const n of notes){if(n.k!=='t'||n.mon||n.t<a||n.t>=b||inCross(n.t))continue;const want=n.hand===hand?1:0;if(want&&!n.sky)raised++;n.sky=want;}
+  const lower=n=>{n.sky=0;lowered++;};
+  const tapAt=(at,sub)=>notes.find(n=>n.k==='t'&&n.sky&&!n.mon&&Math.abs(n.t-at)<=1&&(sub==null||n.sub===sub));
+  for(let r=0;r<1000;r++){
+    const rt=toRuntime(notes),res=HR.analyze(rt);
+    // ① 同じ側で150ms以内に高さが変わる・地上から250ms以内の空中(手の決まり。区間の中でも守る)
+    const sw=[...res.sideHeightSwitch,...res.skyAfterGround];
+    if(sw.length){const v=sw[0];const c=notes.filter(n=>n.k==='t'&&n.sky&&!n.mon&&sideOf(n)===v.side&&n.t<=v.at+2&&n.t>=v.at-Math.max(SIDE_GAP_MS,SKY_RAISE_MS)-2).sort((x,y)=>y.t-x.t)[0];
+      if(c){lower(c);continue;}}
+    // ② 区間の外の見分けにくい所
+    const cf=HR.skyConfusable(rt).filter(v=>!inW(v.at));
+    if(cf.length){let done=false;for(const v of cf){for(const x of [v.note,v.prev]){if(x.type!=='TAP'||!(x.skyHeight>0))continue;const c=tapAt(x.timeMs,x.subLane);if(c){lower(c);done=true;break;}}if(done)break;}if(done)continue;}
+    // ③ 押せない所(横持ち・交差の区間の外)が増えた
+    const imp=thumbCheck(notes,HELL_LANDSCAPE,beat).issues.filter(i=>i.kind==='impossible'&&!inCross(i.t));
+    if(imp.length>imp0){let done=false;for(const i of imp){const c=notes.filter(n=>n.k==='t'&&n.sky&&!n.mon&&Math.abs(n.t-i.t)<=beat).sort((x,y)=>Math.abs(x.t-i.t)-Math.abs(y.t-i.t))[0];if(c){lower(c);done=true;break;}}if(done)continue;}
+    // ④ 水平クロス・帯の中が増えた
+    const g=PEAK_SKY_GUARD(notes);
+    if(g.fc>guard0.fc||g.hb>guard0.hb){const rt2=toRuntime(notes),at=[...HR.flatCross(rt2),...HR.heldBandBlocked(rt2)].map(x=>x.at);
+      const c=notes.filter(n=>n.k==='t'&&n.sky&&!n.mon&&inW(n.t)&&at.some(t=>Math.abs(n.t-t)<=beat)).sort((x,y)=>x.t-y.t)[0];if(c){lower(c);continue;}}
+    break;}
+  const rt=toRuntime(notes);
+  return {windows:list.map(w=>w.slice()),raised,lowered,sky:notes.filter(n=>n.k==='t'&&n.sky&&inW(n.t)).length,confuseIn:HR.skyConfusable(rt).filter(v=>inW(v.at)).length,confuseOut:HR.skyConfusable(rt).filter(v=>!inW(v.at)).length};};
 const counts=notes=>{const slides=notes.filter(n=>n.k==='s');
   const kind=s=>{const hs=s.pts.map(p=>p[3]);return hs.every(x=>x===0)?'地上だけ':hs.every(x=>x>0)?'空だけ':'行き来';};
   const c={地上タップ:notes.filter(n=>n.k==='t'&&!n.sky).length,空タップ:notes.filter(n=>n.k==='t'&&n.sky).length,ホールド:notes.filter(n=>n.k==='h').length,
@@ -829,12 +864,16 @@ if(require.main===module){
     const before=rt0.markerBlock(source,`${conf.marker}-master`)?readBlock(source,`${conf.marker}-master`):master;
     const oldHell=conf.trial?null:rt0.markerBlock(source,`${conf.marker}-hell`);
     // mixedWindows(見分けにくい形を残してよい山場の区間・2026-10-21)。'peak' はいちばん混んだ区間を1つ選ぶ。どちらも合わせて曲の長さの PEAK_SHARE まで
-    const mixedWindows=(args.includes('--peak')?'peak':conf.mixedWindows)==='peak'?peakWindows(master):(conf.mixedWindows||[]);
+    // peakSky(山場で片手空中・r1210-096)を書いた曲は、その区間を mixedWindows にする(--no-peak-sky で試しに切る)
+    const peakSky=args.includes('--no-peak-sky')?null:(Array.isArray(conf.peakSky)&&conf.peakSky.length?conf.peakSky:null);
+    const mixedWindows=peakSky?peakSky.map(w=>[Number(w[0]),Number(w[1])]):(args.includes('--peak')?'peak':conf.mixedWindows)==='peak'?peakWindows(master):(conf.mixedWindows||[]);
     {const span=Math.max(1,Math.max(...master.map(endOf))-Math.min(...master.map(startOf))),used=mixedWindows.reduce((a,[x,y])=>a+(y-x),0);
       if(used>span*PEAK_SHARE+1)throw new Error(`mixedWindows は合わせて曲の長さの${Math.round(PEAK_SHARE*100)}%まで(山場だけ・docs/rules/CHART_ENGINE.md「HELL の地上と空中の入り乱れ」)`);}
     // precision(盛り上がりで回す・交差を盛り上がる所から・速い持ち替えを下ろす)は曲の設定に書いた曲だけ。--precision / --no-precision で試しに入切
     const precision=args.includes('--no-precision')?false:args.includes('--precision')||conf.precision===true;
     const hell=mixBest(master,{...conf,precision,mixedWindows,audio,drawersOn,drawerIds:argOf('--drawers-only')?argOf('--drawers-only').split(','):null,keepMixed:args.includes('--keep-mixed'),levelSettle:args.includes('--level-settle')||conf.levelSettle===true});
+    if(peakSky){const ps=applyPeakSky(hell,{windows:peakSky,beat:conf.beat,crossWindows:hell.crossWindows||[]});
+      if(ps)console.log(`山場で片手空中(peakSky): ${ps.windows.map(([a,b,h])=>`${(a/1000).toFixed(1)}〜${(b/1000).toFixed(1)}秒 ${h==='L'?'左':'右'}手が空中`).join(' / ')} → 区間の空中 ${ps.sky}個(上げた ${ps.raised}・直しで下ろした ${ps.lowered})・見分けにくい所 区間の中 ${ps.confuseIn}・外 ${ps.confuseOut}`);}
     for(const d of hell.drawers||[])console.log(`引き出し ${D.drawerLine(d)}${d.use&&d.lifted!=null?`(空へ上げた ${d.lifted}本・手直しのあと${d.id==='R3'?'区間の中で空を通るスライド':'空で終わる'} ${d.kept}本)`:''}`);
     if(!drawersOn)console.log('引き出し: 使わない(この曲は drawers:false。試すときは --drawers)');
     if(hell.precision)console.log(`精度の強化: 空中・地上の回し方を小節の盛り上がりで決めた(空中のノーツ ${hell.precision.sky}個・順番で回すと ${hell.precision.baseSky}個・両手が空の小節の増やし方 ${hell.precision.bias}/3)`);
@@ -923,4 +962,4 @@ if(require.main===module){
     console.log(`書いた: ${path.relative(rt0.ROOT,rt0.RUNTIME)} の <${conf.marker}-hell-notes> と HELL の Lv.${finalLevel}(ほかのマーカーは1バイトも変えていない)。この後 node tools/build.js`);
   }catch(e){console.error('止まった:',e.message);process.exit(1);}
 }
-module.exports={peakWindows,PEAK_SHARE,mix,mixBest,settleSwitches,settleLevelSwitches,LEVEL_SWITCH_ALLOW,skyCount,PRECISION_SKY_KEEP,handRuleScore,readBlock,audioDraft,render,counts,levelSwitchViolations,sideSwitches,toRuntime,HELL_LANDSCAPE,SONGS};
+module.exports={applyPeakSky,peakWindows,PEAK_SHARE,mix,mixBest,settleSwitches,settleLevelSwitches,LEVEL_SWITCH_ALLOW,skyCount,PRECISION_SKY_KEEP,handRuleScore,readBlock,audioDraft,render,counts,levelSwitchViolations,sideSwitches,toRuntime,HELL_LANDSCAPE,SONGS};
