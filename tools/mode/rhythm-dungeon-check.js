@@ -133,5 +133,30 @@ daily = D.rhythmDungeonUseOne(D.rhythmDungeonUseOne(D.rhythmDungeonUseOne(daily,
 ok('各3回使うと残り0・ほかの段は残る', D.rhythmDungeonLeft(daily, 'middle') === 0 && D.rhythmDungeonLeft(daily, 'upper') === 3);
 ok('無限回廊は1日1回', D.rhythmDungeonLeft(D.rhythmDungeonUseOne(daily, 'endless'), 'endless') === 0);
 ok('回数の値が壊れていても0から', D.rhythmDungeonLeft(D.rhythmDungeonNormalizeDaily({ day: 'd', counts: { middle: 'x' } }, 'd'), 'middle') === 3);
+// 週間ランキング(無限回廊)の SQL と通信
+const sql = read('docs/sql/rhythm-dungeon/RHYTHM_DUNGEON_WEEKLY_APPLY.sql');
+const sqlBody = sql.replace(/--[^\n]*/g, '').replace(/on commit drop/gi, ''); // 一時の表を片づける決まった書き方は除く
+ok('SQL: 足すだけ(DROP・DELETE・TRUNCATE・ALTER TABLE の既存の表を書き換えない)', !/\b(drop|delete|truncate)\b/i.test(sqlBody) && !/alter table public\.(?!rhythm_dungeon_weekly\b)/i.test(sqlBody));
+ok('SQL: 表へ直接書かせず、鍵の指紋(md5)を確かめる関数だけが書く', /revoke all on public\.rhythm_dungeon_weekly from anon, authenticated/.test(sql) && /key_hash <> md5\(p_key\)/.test(sql) && !/grant (insert|update|delete)/i.test(sql));
+ok('SQL: key_hash は読ませない', /grant select \(breeder_id, week, user_name, icon, profile_frame, depth, score, updated_at\)/.test(sql));
+ok('SQL: 既存の表の件数が変わったら止める', /既存の表の件数が変わりました/.test(sql) && /public\.rankings/.test(sql));
+ok('SQL: 週は月曜4時(日本時間)・受け付けは今週と先週だけ', /date_trunc\('week', \(now\(\) at time zone 'Asia\/Tokyo'\) - interval '4 hours'\)/.test(sql) && /p_week not in \(wk, wk - 7\)/.test(sql));
+ok('SQL: 同じ週は良い方(深さ → 合計点)だけを残す', /\(p_depth, p_score\) > \(cur\.depth, cur\.score\)/.test(sql));
+const api = read('monster-hero/src/parts/39-rhythm-dungeon-rank-api.jsx');
+ok('通信: 書くのは rpc/rhythm_dungeon_weekly_put だけ(表へ直接 POST しない)', /rpc\/rhythm_dungeon_weekly_put/.test(api) && !/method: 'POST'[^\n]*rest\/v1\/\$\{RHYTHM_DUNGEON_WEEKLY_TABLE\}/.test(api) && !/rest\/v1\/rankings/.test(api));
+ok('通信: 表が無い環境では以後アクセスしない', /_rhythmDungeonWeeklyUnavailable = true/.test(api));
+const kb = D.rhythmDungeonNormalizeBest({ k: 'a'.repeat(30), middle: { depth: 3 } });
+ok('記録: 持ち主の鍵 k を持ち越す・形が違う鍵は捨てる', kb.k === 'a'.repeat(30) && D.rhythmDungeonNormalizeBest({ k: 'x y' }).k === undefined && D.rhythmDungeonMergeBest(kb, { course: 'endless', cleared: 2, score: 1 }, t0).k === 'a'.repeat(30));
+ok('本体: 送るのは無限回廊を終えたときだけ・今週の記録だけ', /patch\.last && patch\.last\.course === 'endless' && !patch\.last\.assisted && submitter/.test(screen) && /row\.week !== week/.test(app));
+// アシストモードで遊んだ回(社長 2026-12-10「ランキングへ送らない」・自己ベストもふつうの曲と同じ)
+const as1 = D.rhythmDungeonAfterFloor({ ...D.rhythmDungeonNewRun('endless', 0, 'd'), floor: 12 }, { score: 9, cleared: true, assist: true }, 500);
+ok('アシストの階が1つでもあればその回に印・ごほうびは入る', as1.state.assisted === true && as1.reward === 40);
+const as2 = D.rhythmDungeonAfterFloor(as1.state, { score: 9, cleared: true }, 500);
+ok('印は潜りが終わるまで消えない', as2.state.assisted === true && D.rhythmDungeonNormalizeRun({ ...as2.state, day: 'd' }, 'd').assisted === true);
+const asBest = D.rhythmDungeonMergeBest({ endless: { depth: 3, week: 'x' } }, { ...as2.state, ended: true }, t0);
+ok('アシストの回は記録(最深・今週)に入れない', asBest.endless.depth === 3 && asBest.endless.week === 'x' && asBest.endless.runs === 0);
+ok('アシストの回は称号の印も付けない', D.rhythmDungeonNewTitles({}, { ...as2.state, cleared: 30 }).length === 0 && D.rhythmDungeonNewTitles({}, { course: 'middle', conquered: true, cleared: 10, assisted: true }).length === 0);
+ok('アシストの回は週間ランキングへ送らない', /patch\.last\.course === 'endless' && !patch\.last\.assisted && submitter/.test(screen));
+ok('ふつうの回は印なし', D.rhythmDungeonNewRun('endless', 0, 'd').assisted === false && D.rhythmDungeonAfterFloor(D.rhythmDungeonNewRun('endless', 0, 'd'), { score: 1, cleared: true }, 500).state.assisted === false);
 console.log(ng ? `NG ${ng} 件` : '全部 OK');
 process.exit(ng ? 1 : 0);
