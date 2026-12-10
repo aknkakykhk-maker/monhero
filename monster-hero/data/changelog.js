@@ -35,6 +35,13 @@
 // 迷ったら「公開初日に遊ぶ人がこれを読んで意味が分かるか」で決める。
 const CHANGELOG = [
   {
+    date: "2026-12-11 06:52", type:'fix', group:'battle', title:'レイドを開いたとき、いま戦っている段階が選ばれるようになりました', status:'new',
+    items:[
+      'クリスマスイベントのレイドを開くと、倒された段階ではなく、いま戦っている黒いサンタが選ばれた状態で始まります。',
+      '一覧も、その段階が見える所まで送ってあります。自分で段階を選んだときは、その段階のままです。',
+    ],
+  },
+  {
     date: "2026-12-11 05:42", type:'content', group:'rhythm', title:'ダンジョンと無限回廊に、分かれ道・落とし物・装備が加わりました', status:'new',
     visibleFrom:'2026-12-14T04:00:00+09:00', helpId:'rhythm-dungeon', // 違う遊びの始まり(rhythmDungeonV2Released と同じ時刻)
     assistantNotice:{ id:'update_notice_rhythm_dungeon_v2_v1', type:'content', notifyFrom:'2026-12-14T04:00:00+09:00' },

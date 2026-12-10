@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 1d2fb23ede823d8a
+// source-sha256: 1a76c02ea4f3f4c6
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -125830,6 +125830,35 @@ const RaidJackScreen = ({
     raidJackRememberTotals(eventId, t);
     setTotalsState(prev => t || prev === undefined ? t : prev);
   };
+  const touchedSel = React.useRef({
+    a: false,
+    b: false
+  });
+  const returnTierA = Number(initialTier) > 0 ? Math.min(Math.floor(Number(initialTier)), ev.aTiers.length - 1) : -1;
+  const tierListRef = React.useRef(null);
+  const autoSelRef = React.useRef(false);
+  useEffect(() => {
+    if (unlimited || touchedSel.current.a || !totals) return;
+    const now = raidJackNowTierIndex(ev, totals);
+    if (now === null) return;
+    const returnAlive = returnTierA >= 0 && (totals.a && totals.a[returnTierA + 1] ? totals.a[returnTierA + 1].total : 0) < ev.aTiers[returnTierA].hp;
+    const n = returnAlive ? returnTierA : now;
+    autoSelRef.current = true;
+    setSel(prev => prev.a === n ? prev : {
+      ...prev,
+      a: n
+    });
+  }, [totals, unlimited]);
+  useEffect(() => {
+    if (unlimited || touchedSel.current.b) return;
+    const n = Math.min(raidJackUnlockedCount('b', state.b.defeated) - 1, ev.tiers('b').length - 1);
+    if (!(n >= 0)) return;
+    autoSelRef.current = true;
+    setSel(prev => prev.b === n ? prev : {
+      ...prev,
+      b: n
+    });
+  }, [state.b.defeated, unlimited]);
   const [rows, setRows] = useState(undefined);
   const [self, setSelf] = useState(null);
   const [myId, setMyId] = useState(null);
@@ -125905,6 +125934,15 @@ const RaidJackScreen = ({
   const unlocked = unlimited ? () => true : tab === 'a' ? i => i === 0 || aDefeated(i - 1) : i => i < raidJackUnlockedCount('b', state.b.defeated);
   const current = Math.min(sel[tab], tiers.length - 1);
   const tier = tiers[current];
+  React.useLayoutEffect(() => {
+    if (!autoSelRef.current || touchedSel.current[tab]) return;
+    const btn = tierListRef.current && tierListRef.current.querySelectorAll('[data-raid-jack-tier]')[current];
+    const box = btn && btn.closest('.overflow-y-auto');
+    if (!btn || !box) return;
+    const r = btn.getBoundingClientRect(),
+      b = box.getBoundingClientRect();
+    if (r.top < b.top || r.bottom > b.bottom) box.scrollTop += r.top - b.top - (b.height - r.height) / 2;
+  }, [current, tab]);
   const isOpenTier = unlocked(current);
   const bossDownNow = tab === 'a' && !!totals && aDefeated(tiers.length - 1);
   const showAll = bossDownNow && aAll;
@@ -126027,6 +126065,7 @@ const RaidJackScreen = ({
   }, message), totals === null && React.createElement("div", {
     className: "mb-2 shrink-0 rounded-xl border border-amber-400/40 bg-amber-950/30 p-2 text-center text-[10px] text-amber-100"
   }, "サーバーを準備中です。みんなの記録は少し待ってから見られます(戦った記録はあとで自動で送られます)"), React.createElement("div", {
+    ref: tierListRef,
     className: `${SCREEN_LIST_CLASS} [@media(orientation:landscape)_and_(max-height:520px)]:flex-none [@media(orientation:landscape)_and_(max-height:520px)]:overflow-visible ${compact ? 'space-y-1.5' : 'space-y-2'}`
   }, tab === 'a' && totals === undefined && React.createElement("div", {
     "data-raid-jack-loading": true,
@@ -126043,10 +126082,13 @@ const RaidJackScreen = ({
       type: "button",
       key: t.id,
       "data-raid-jack-tier": t.id,
-      onClick: () => setSel(prev => ({
-        ...prev,
-        [tab]: i
-      })),
+      onClick: () => {
+        touchedSel.current[tab] = true;
+        setSel(prev => ({
+          ...prev,
+          [tab]: i
+        }));
+      },
       className: `flex w-full items-center rounded-2xl text-left active:translate-y-[1px] ${compact ? 'gap-2 px-2 py-1' : 'gap-3 p-2'} ${quiet ? 'min-h-[44px] py-0.5' : ''} ${on ? 'border-2 border-[#fde047] bg-orange-950/40' : 'border border-white/10 bg-slate-900/60'}`
     }, React.createElement("span", {
       "data-jack-aura": ev.aura && isOpen && !isPumpkin ? i + 1 : undefined,
