@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: ae8d5663d66e437c
+// generated-sha256: 21019920f8204035
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -6120,13 +6120,16 @@ const rhythmCalculateScoreTicks = ({judgments,maxCombo,totalNotes,maxScore,tickJ
 };
 // tickMiss … 落とした刻みの数(刻みの数え方のとき)。1つでも落とすと FC・AE・AM は付かない(社長の決定「刻みも落とさないことがフルコンボの条件」)。
 //   渡さない呼び出しは0(今までと同じ)。取った称号は記録の側で下げない(mergeRhythmBestRecord は「前に取った or 今回取った」)
-const rhythmResultAchievements = (judgments,totalNotes,tickMiss=0) => {
+// nodeBelow … CHAIN SLIDE の節(r1209-017・台帳 社長「節も判定に入れる」): {marv: MARVELOUS より下だった節の数, exc: GREAT 以下だった節の数}。
+//   節が1つでも MARVELOUS より下なら ALL MARVELOUS は付かない。GREAT 以下なら ALL EXCELLENT も付かない(外れた節の MISS は tickMiss でフルコンボが付かない)。渡さない呼び出しは今までどおり
+const rhythmResultAchievements = (judgments,totalNotes,tickMiss=0,nodeBelow=null) => {
   const counts=Object.fromEntries(RHYTHM_JUDGMENT_IDS.map(id=>[id,Math.max(0,Number(judgments?.[id])||0)]));
   const kept=!(Number(tickMiss)>0);
+  const nodeExc=!(Number(nodeBelow?.exc)>0),nodeMarv=!(Number(nodeBelow?.marv)>0);
   return {
     fullCombo:kept&&counts.BAD===0&&counts.MISS===0,
-    allExcellent:kept&&counts.GREAT===0&&counts.GOOD===0&&counts.BAD===0&&counts.MISS===0,
-    allMarvelous:kept&&totalNotes>0&&counts.MARVELOUS===totalNotes,
+    allExcellent:kept&&nodeExc&&counts.GREAT===0&&counts.GOOD===0&&counts.BAD===0&&counts.MISS===0,
+    allMarvelous:kept&&nodeMarv&&totalNotes>0&&counts.MARVELOUS===totalNotes,
   };
 };
 // 今回の完走結果を既存BESTへ統合する純粋関数。判定内訳は、そのBESTスコアを
@@ -30242,7 +30245,7 @@ const RhythmTapTest=({song,difficulty,settings:settingsIn,bestRecord,monsterEntr
   // チェックポイント(判定線)の間隔は「難易度 × その譜面のレベル」で決まる。
   // 譜面データそのものは触らず、演奏を始めるときにノーツ1つ1つへ焼き込む
   // (追従の許容・猶予と同じやり方。保存データにもランキングにも影響しない)。
-  const makeRuntimeNotes=(tickRules=false)=>{const tracking=rhythmSlideTrackingFor(difficulty.id);const checkpointIntervalMs=rhythmSlideCheckpointIntervalMs(difficulty.id,chart?.level);const tickGrid=tickRules?rhythmSongBeatGrid(song.songId):null;return chart.notes.map((note,index)=>({...note,index,done:false,activePointerId:null,holdJudgment:null,holdDeltaMs:0,_rhythmSlideToleranceBonusLanes:tracking.toleranceBonusLanes,_rhythmTrackingGraceMs:tracking.graceMs,_rhythmCheckpointIntervalMs:checkpointIntervalMs,...(tickRules&&rhythmNoteHasBody(note)?{_rhythmTickRules:true,_rhythmComboTicks:rhythmComboTickTimes(note,tickGrid,difficulty.id)}:{}),...(note.type==='SLIDE'?{_rhythmSlideRenderPoints:rhythmSlidePoints(note),_rhythmSlideCheckpoints:rhythmSlideCheckpointTimes(note,checkpointIntervalMs)}:{})}));};
+  const makeRuntimeNotes=(tickRules=false)=>{const tracking=rhythmSlideTrackingFor(difficulty.id);const checkpointIntervalMs=rhythmSlideCheckpointIntervalMs(difficulty.id,chart?.level);const tickGrid=tickRules?rhythmSongBeatGrid(song.songId):null;/* CHAIN SLIDE のデバッグの試し(r1209-017・保存しない) */const protoOn=RHYTHM_NODE_BAND_PROTO.on(),protoChain=note=>protoOn&&RHYTHM_NODE_BAND_PROTO.wants(note);const steepCap=RHYTHM_NODE_BAND_PROTO.steep()?RHYTHM_CHAIN_SLIDE_MAX_LANE_SPEED[difficulty.id]||10:0,slideLanes=chart.notes.filter(n=>n.type==='SLIDE').flatMap(n=>(n.slidePoints||[]).map(p=>Number(p.lane))).filter(Number.isFinite),laneLo=slideLanes.length?Math.min(...slideLanes):0,laneHi=slideLanes.length?Math.max(...slideLanes):RHYTHM_LANE_COUNT-1;return chart.notes.map(note=>steepCap&&protoChain(note)?rhythmChainSlideProtoSteep(note,steepCap,laneLo,laneHi):note).map((note,index)=>({...note,index,done:false,activePointerId:null,holdJudgment:null,holdDeltaMs:0,_rhythmSlideToleranceBonusLanes:tracking.toleranceBonusLanes,_rhythmTrackingGraceMs:tracking.graceMs,_rhythmCheckpointIntervalMs:checkpointIntervalMs,...(tickRules&&rhythmNoteHasBody(note)?{_rhythmTickRules:true,_rhythmComboTicks:rhythmComboTickTimes(note,tickGrid,difficulty.id)}:{}),...(tickRules&&protoChain(note)?{_rhythmNodeProto:true,_rhythmComboTicks:rhythmChainSlideNodeTimes(note,tickGrid)}:{}),...(note.type==='SLIDE'?{_rhythmSlideRenderPoints:rhythmSlidePoints(note),_rhythmSlideCheckpoints:rhythmSlideCheckpointTimes(note,checkpointIntervalMs)}:{})}));};
   const initialView=()=>({status:lineAdjust&&lineAdjust.phase==='set'?'idle':'loading',score:0,combo:0,maxCombo:0,last:'',lastPrecise:false,fastSlow:'',counts:emptyCounts(),fast:0,slow:0,precise:0,life:RHYTHM_LIFE_MAX,ability:null,result:null});
   const [view,setView]=useState(initialView);
   // 演奏中は左上の曲名とジャケットを薄くする(設定 hudSongFade)。始まって4秒で薄く、ポーズ中(status が playing でない間)は元に戻す
@@ -30717,7 +30720,7 @@ useEffect(()=>{
   // judgment を渡すと押し終わりの清算: まだ通っていない残りの刻みを、GOOD 以上なら取った・BAD/MISS なら落としたとして片付ける
   // (押さえずに終わった帯・指の処理を通らない入力でも、刻みの数が必ずそろう)。
   // 判定の数(run.counts)・遊んだ記録・端末の記録には入れない(社長の決定「遊んだ記録・週次の学習・異変の報告には刻みを入れない」)
-  const tickScoreOf=run=>Math.floor(rhythmCalculateScoreTicks({judgments:run.counts,maxCombo:run.maxCombo,totalNotes:chart.totalNotes,maxScore:difficulty.maxScore,tickJust:run.tickJust,tickTotal:run.tickTotal??(run.tickTotal=rhythmComboTickTotal(run.notes))})*(assistOn?RHYTHM_ASSIST_SCORE_RATE:1));
+  const tickScoreOf=run=>Math.floor(rhythmCalculateScoreTicks({judgments:run.counts,maxCombo:run.maxCombo,totalNotes:chart.totalNotes,maxScore:difficulty.maxScore,tickJust:run.tickJust-(Number(run.nodeLoss)||0),tickTotal:run.tickTotal??(run.tickTotal=rhythmComboTickTotal(run.notes))})*(assistOn?RHYTHM_ASSIST_SCORE_RATE:1));
   const comboTicksRef=useRef(null);
   comboTicksRef.current=(note,judgment=null)=>{
     const run=runRef.current,ticks=note&&note._rhythmComboTicks;
@@ -30726,7 +30729,20 @@ useEffect(()=>{
     // 曲の鑑賞では、外れて通った刻みも通ったとして数える(2026-11-28 台帳 r1126-100 追記1 社長「鑑賞でかくついたときにコンボが切れた。鑑賞なのに切れるのおかしい」)。
     // 自動の手はコマごとに帯をなぞるので、コマが大きく飛ぶと帯から外れて見えることがある。鑑賞の成績はどこにも残さない(今までどおり)
     if(lineAdjustRef.current&&lineAdjustRef.current.listen){const d=dropNow();if(d>0){note._rhythmComboOk=okNow()+d;note._rhythmComboDrop=0;}if(judgment)judgment='MARVELOUS';}
-    if(judgment){const rest=ticks.length-okNow()-dropNow();if(rest>0){if(judgment==='BAD'||judgment==='MISS')note._rhythmComboDrop=dropNow()+rest;else note._rhythmComboOk=okNow()+rest;}note._rhythmComboIdx=ticks.length;}
+    if(judgment){const rest=ticks.length-okNow()-dropNow();if(rest>0){if(judgment==='BAD'||judgment==='MISS')note._rhythmComboDrop=dropNow()+rest;else note._rhythmComboOk=okNow()+rest;
+      // CHAIN SLIDE: 清算した残りの節も、帯の判定と同じ段階で数える
+      if(rhythmNoteIsNodeBand(note))for(let i=0;i<rest;i++)rhythmNodeGradePush(note,judgment==='BAD'||judgment==='MISS'?'MISS':judgment);}note._rhythmComboIdx=ticks.length;}
+    // CHAIN SLIDE(r1209-017): 通った節の段階を読む。MARVELOUS より下の段は点を少し減らし(run.nodeLoss・ノーツの点の割合と同じ)、
+    // 押さえている最中なら、節ごとに判定の文字を出し、タップ音のセットの終わりの音(end)を段階で鳴らす。押し終わりの清算では出さない(帯の判定が出る)
+    {const grades=note._rhythmNodeGrades;let seen=Number(note._rhythmNodeGradesSeen)||0;
+      if(Array.isArray(grades)&&seen<grades.length){let shown=null;
+        for(;seen<grades.length;seen++){let g=grades[seen];if(lineAdjustRef.current&&lineAdjustRef.current.listen&&g==='MISS')g='MARVELOUS';
+          if(g!=='MISS'){const rate=RHYTHM_JUDGMENTS.find(item=>item.id===g)?.scoreRate;run.nodeLoss=(Number(run.nodeLoss)||0)+(1-(Number.isFinite(rate)?rate:1));
+            /* 称号のため(社長「節も判定に入れる」): MARVELOUS より下・GREAT 以下だった節を数える */if(g!=='MARVELOUS')run.nodeBelowMarv=(Number(run.nodeBelowMarv)||0)+1;if(g==='GREAT'||g==='GOOD')run.nodeBelowExc=(Number(run.nodeBelowExc)||0)+1;}
+          shown=g;if(!judgment&&g!=='MISS')try{RHYTHM_NOTE_SE_RUNTIME.playClear(g);}catch{}}
+        note._rhythmNodeGradesSeen=seen;
+        if(!judgment&&shown){hudRef.current.set({last:shown,lastPrecise:false,fastSlow:'',lastDeltaMs:null});scheduleJudgmentClear(false);
+          if(RHYTHM_STAGE_HUD.active)RHYTHM_STAGE_HUD.pop(false);else if(judgmentTextRef.current)rhythmRestartAnimations([{el:judgmentTextRef.current,attr:'rhythmJudgmentPop'}]);}}}
     const ok=okNow()-(Number(note._rhythmComboSeenOk)||0),drop=dropNow()-(Number(note._rhythmComboSeenDrop)||0);
     if(!(ok>0)&&!(drop>0))return 0;
     note._rhythmComboSeenOk=okNow();note._rhythmComboSeenDrop=dropNow();
@@ -30902,7 +30918,7 @@ run.combo=keptCombo;run.maxCombo=Math.max(run.maxCombo,keptCombo);run.counts[jud
 /* 最後のノーツを取りきった瞬間、BAD・MISS・落とした刻みが無ければ演奏画面の上へ「FULL COMBO」の帯を出す(曲の終わりを待たない)。
    判定・スコア・保存には触らない。称号の決め方はリザルトと同じ rhythmResultAchievements。アシスト・練習・タイミング合わせ・判定ラインの調整では出さない */
 if(!run.fullComboBandShown&&!assistOn&&!tutorial&&!calibrating&&!lineAdjustRef.current&&chart.totalNotes>0&&RHYTHM_JUDGMENT_IDS.reduce((sum,id)=>sum+(Number(run.counts[id])||0),0)>=chart.totalNotes){run.fullComboBandShown=true;
-  const ach=rhythmResultAchievements(run.counts,chart.totalNotes,run.tickRules?run.tickMiss:0);const bandMode=rhythmFullComboBandMode(settingsLiveRef.current||settings);const bandEl=fullComboBandRef.current;
+  const ach=rhythmResultAchievements(run.counts,chart.totalNotes,run.tickRules?run.tickMiss:0,{marv:run.nodeBelowMarv,exc:run.nodeBelowExc});const bandMode=rhythmFullComboBandMode(settingsLiveRef.current||settings);const bandEl=fullComboBandRef.current;
   if(bandEl&&bandMode!=='off'&&(ach.fullCombo||ach.allExcellent||ach.allMarvelous)){const tier=ach.allMarvelous?'am':ach.allExcellent?'ae':'fc';const label=bandEl.querySelector('[data-rhythm-fullcombo-title]');if(label)label.textContent=tier==='am'?'ALL MARVELOUS':tier==='ae'?'ALL EXCELLENT':'FULL COMBO';
     bandEl.dataset.tier=tier;bandEl.dataset.mode=bandMode;bandEl.hidden=false;bandEl.dataset.on='1';
     /* 締めの光(③-2): 最後の1打で判定線が幅いっぱいに光り、ふちを大きな光が奥へ駆け上がる */
@@ -30995,7 +31011,7 @@ if(settings.timingDisplay==='METER'&&judgment!=='MISS'&&typeof deltaMs==='number
   const finish=useCallback(()=>{const run=runRef.current;if(!run||run.finished||run.paused)return;run.finished=true;rhythmSongPlaySignal(false,song.songId);stopFrame();RHYTHM_NOTE_SE_RUNTIME.holdStopAll();RHYTHM_GESTURE_RUNTIME.clear();run.activePointers.clear();run.activeTouchInputs?.clear();run.outsideStartInputs?.clear();run.audio?.stop();
     // 判定ラインを合わせる「試す段階」は、曲の終わりで結果へ行かず、最初から流し直す(終わりは「止めて設定に戻る」「保存して戻る」「やめる」だけ。2026-10-14)
     if(lineAdjustRef.current){lineAdjustRef.current.onLoop?.();return;}
-    const score=run.lifeDepleted?run.lockedScore:run.score;const achievements=rhythmResultAchievements(run.counts,chart.totalNotes,run.tickRules?run.tickMiss:0);/* アシストモードでは FULL COMBO 等の称号を付けない(アワーノーツと同じ) */if(assistOn){achievements.fullCombo=false;achievements.allExcellent=false;achievements.allMarvelous=false;}
+    const score=run.lifeDepleted?run.lockedScore:run.score;const achievements=rhythmResultAchievements(run.counts,chart.totalNotes,run.tickRules?run.tickMiss:0,{marv:run.nodeBelowMarv,exc:run.nodeBelowExc});/* アシストモードでは FULL COMBO 等の称号を付けない(アワーノーツと同じ) */if(assistOn){achievements.fullCombo=false;achievements.allExcellent=false;achievements.allMarvelous=false;}
     // ===== クリアか失敗か(2026-09-12・ユーザー指示「終了後にクリアか失敗かもわかるようにして」) =====
     // 失敗＝ライフが0になったまま曲を終えた(不可逆のDOWN)こと。根性で蘇生して0を脱していれば
     // run.lifeDepleted は false に戻っているので、そのときはクリア扱いになる。
@@ -31374,14 +31390,16 @@ if(run.tickRules)for(let i=0;i<heldNotes.length;i++)comboTicksRef.current(heldNo
 // 2026-10-17 社長「全然わかんないし音もないし」で、音を叩いた音の大きさに、光とはねをひとめで分かる強さに作り直した
 // 曲がりの多い帯は線が約45msおきに来るので、1本の帯につき RHYTHM_HOLD_TICK_FX_GAP_MS に1回までにまとめる(光と音が忙しくなりすぎないように)
 for(let i=0;i<heldNotes.length;i++){const note=heldNotes[i],ticks=Number(note._rhythmTicks)||0;if(!(ticks>(Number(note._rhythmTicksSeen)||0)))continue;note._rhythmTicksSeen=ticks;
-  if(frameNowMs-(Number(note._rhythmTickFxAt)||-1e9)<RHYTHM_HOLD_TICK_FX_GAP_MS)continue;note._rhythmTickFxAt=frameNowMs;
+  // CHAIN SLIDE(r1209-017)は節ごとに光らせる(まとめない)。音は節の判定と一緒に鳴らしてあるので、刻みの音は鳴らさない
+  const nodeBand=rhythmNoteIsNodeBand(note);
+  if(!nodeBand){if(frameNowMs-(Number(note._rhythmTickFxAt)||-1e9)<RHYTHM_HOLD_TICK_FX_GAP_MS)continue;}note._rhythmTickFxAt=frameNowMs;
   // 刻みごとの音は設定「刻みの音の大きさ」で鳴らす(既定0=鳴らさない。2026-10-17 社長「ださいからなくしていいよ」→「設定でいじれるように」)
-  const slide=rhythmNoteIsSlide(note);RHYTHM_NOTE_SE_RUNTIME.playTick(slide);
+  const slide=rhythmNoteIsSlide(note);if(!nodeBand)RHYTHM_NOTE_SE_RUNTIME.playTick(slide);
   if(settings.lightweightMode)continue;
   const weak=settings.effectAmount==='MINIMAL';
   const area=playAreaRef.current;
   if(area&&RHYTHM_CANVAS_RENDERER.hitsFor(area)){const at=run.audio?.songTimeMs?.()??note.timeMs,lineY=RHYTHM_JUDGMENT_LINE_Y.ratio,span=slide?rhythmProjectSlideSpan(rhythmSlideExpectedLane(note,at),note,lineY,at):rhythmNoteVisualSpan(note,note.lane,lineY,at);
-    RHYTHM_CANVAS_RENDERER.pushTick({center:span.center,width:span.width,color:slide?'#f0abfc':'#67e8f9',sky:rhythmNoteSkyHeight(note)>0});}
+    RHYTHM_CANVAS_RENDERER.pushTick({center:span.center,width:span.width,color:nodeBand?'#ffffff':slide?'#f0abfc':'#67e8f9',sky:rhythmNoteSkyHeight(note)>0});}
   const combo=comboRef.current;
   if(RHYTHM_STAGE_HUD.active)RHYTHM_STAGE_HUD.tick(weak);
   else if(combo&&typeof combo.animate==='function'){try{combo._rhythmTickAnim?.cancel?.();combo._rhythmTickAnim=combo.animate(weak?[{transform:'scale(1)'},{transform:'scale(1.12)',offset:.25},{transform:'scale(1)'}]:[{transform:'scale(1)',filter:'brightness(1)'},{transform:'scale(1.28)',filter:`brightness(1.9) drop-shadow(0 0 10px ${slide?'#f0abfc':'#67e8f9'})`,offset:.22},{transform:'scale(1)',filter:'brightness(1)'}],{duration:weak?160:240,easing:'ease-out'});}catch(_){}}

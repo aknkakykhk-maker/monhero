@@ -5,6 +5,7 @@
 //     [--speed 10] [--settings '{"effectAmount":"LIGHT","lightweightMode":false,"autoEffectDown":false,"noteSeEnabled":true,"noteSeType":"STANDARD"}']
 //   第3版(2026-11-24)から: --settings で演奏の設定を保存値へ入れる(読み込まれた設定は画面の data-rhythm-effect などで確かめて出す)。
 //   第3版のやり直しから: --listen(曲鑑賞の「操作 隠す」で撮る)と --ui-settings(オプション画面で選んで保存)。撮り方と設定は docs/promo/VIDEOS.md
+//   --node-probe で節の線と判定ラインの重なりを測る(nodeprobe.json)。--node-band で CHAIN SLIDE の見本を撮る(1秒以下の地上のなぞる帯を CHAIN SLIDE にする・r1209-017)
 //   描き方はゲームのおまかせのまま(切り替え・デバッグ用の上書きは使わない)。タップ音の呼び出しを se.json に控える(組み立てで beat-stage-taps.js が鳴らし直して重ねる)
 //
 // 何をするか:
@@ -137,6 +138,12 @@ const slowClock = () => {
   });
   await context.addInitScript(() => { window.__mhSupabaseStubbed = true; });
   if (SLOW < 1) await context.addInitScript(slowClock);
+  // --node-band … CHAIN SLIDE の見本(r1209-017): 1秒以下の地上のなぞる帯を CHAIN SLIDE として描く・数える(ゲームのデバッグの試し MH_NODE_BAND_PROTO)
+  //   --node-band-steep … 同じく、CHAIN SLIDE にした帯をその難易度の横の速さの上限の9割の斜めに引き直す(急な角度の見本)
+  // --chain-look steps … CHAIN SLIDE の見た目の案「板の階段」で撮る(2026-12-10・比べる見本)
+  if (arg('chain-look')) await context.addInitScript((look) => { window.MH_CHAIN_LOOK = look; }, arg('chain-look'));
+  if (argv.includes('--node-band-steep')) await context.addInitScript(() => { window.MH_NODE_BAND_PROTO = 'steep'; });
+  else if (argv.includes('--node-band')) await context.addInitScript(() => { window.MH_NODE_BAND_PROTO = true; });
   await context.addInitScript(seed(SONG));
   await context.addInitScript(eventStorySeed());
   const page = await context.newPage();
@@ -204,6 +211,19 @@ const slowClock = () => {
   await page.waitForFunction(() => !!document.querySelector('[data-rhythm-play-area]') && window.__mhTestHooks?.rhythmNotes?.(), null, { timeout: 30000, polling: 100 });
   const setRate = async (k) => { if (SLOW >= 1) return; await page.evaluate((x) => window.__promoSetRate(x), k); await cdp.send('Animation.enable').catch(() => {}); await cdp.send('Animation.setPlaybackRate', { playbackRate: k }).catch(() => {}); };
   await setRate(PRE);
+  // --node-probe … CHAIN SLIDE の節の線と判定ラインの重なりを測る(r1209-017 社長「ひし形と判定の位置って合ってる？」)。
+  //   描くたびに、節の線(時刻 t と高さ y)と、タップの板の中心(時刻と高さ)を曲の時刻つきで控え、nodeprobe.json に書く
+  if (argv.includes('--node-probe')) await page.evaluate(() => {
+    const log = window.__nodeProbe = [], R = RHYTHM_CANVAS_RENDERER, orig = R.drawNote;
+    const songMs = () => { const v = window.__mhTestHooks?.rhythmSongMs?.(); return Number.isFinite(v) ? Math.round(v * 10) / 10 : null; };
+    R.drawNote = function (note, geo, opts) {
+      try {
+        if (geo && Array.isArray(geo.nodeLines) && geo.nodeLines.length) log.push([songMs(), 'node', note.index, geo.nodeLines.map(l => [l.t, Math.round(l.y * 10) / 10])]);
+        else if (geo && geo.head && note && note.type === 'TAP' && (opts?.pop === null || opts?.pop === undefined)) log.push([songMs(), 'tap', note.index, note.timeMs, Math.round(geo.head.cy * 10) / 10]);
+      } catch (e) {}
+      return orig.call(this, note, geo, opts);
+    };
+  });
   // タップ音(ゲームの RHYTHM_NOTE_SE_RUNTIME)の呼び出しを、曲の時刻つきで控える。組み立てで同じ関数をオフラインで鳴らし直す(beat-stage-taps.js)
   await page.evaluate(() => {
     const R = RHYTHM_NOTE_SE_RUNTIME, log = window.__promoSe = [];
@@ -288,6 +308,7 @@ const slowClock = () => {
   await writing;
   const clock = await page.evaluate(() => window.__promoClock);
   const seLog = await page.evaluate(() => window.__promoSe || []);
+  const nodeProbe = argv.includes('--node-probe') ? await page.evaluate(() => window.__nodeProbe || []) : null;
   const lookEnd = await page.evaluate(() => { const el = document.querySelector('[data-rhythm-effect]'); return el ? { effect: el.getAttribute('data-rhythm-effect'), lightweight: el.getAttribute('data-rhythm-lightweight') } : null; }).catch(() => null);
   await context.close(); await browser.close();
   // 壁の時計 → 曲の時刻(前後の控えで直線に補う)
@@ -300,6 +321,7 @@ const slowClock = () => {
   };
   const list = frames.map(f => ({ file: f.file, songMs: Math.round(songAt(f.wall) * 10) / 10 }));
   fs.writeFileSync(path.join(OUT, 'frames.json'), JSON.stringify({ song: SONG, diff: DIFF, from: FROM, to: TO, size: [W * DPR, H * DPR], noteSpeed: SPEED, settings: Object.assign({}, EXTRA_SETTINGS, { noteSpeed: SPEED }), how: { listen: LISTEN, ui: UI_SETTINGS, clock: 2 }, look: { start: look, end: lookEnd }, frames: list }));
+  if (nodeProbe) fs.writeFileSync(path.join(OUT, 'nodeprobe.json'), JSON.stringify(nodeProbe));
   fs.writeFileSync(path.join(OUT, 'se.json'), JSON.stringify({ song: SONG, settings: Object.assign({}, EXTRA_SETTINGS, { noteSpeed: SPEED }), calls: seLog }));
   const flicks = seLog.filter(c => c[1] === 'playFlick' && c[0] >= FROM && c[0] <= TO).map(c => (c[0] / 1000).toFixed(2));
   console.log(`  タップ音の呼び出し ${seLog.length}件(区間のフリック ${flicks.length}: ${flicks.slice(0, 40).join(' ')})/ 終わりの画面 ${JSON.stringify(lookEnd)}`);

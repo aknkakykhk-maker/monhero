@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 8b719d50ff29e60d
+// source-sha256: 35d2638a3ca846d5
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -8222,13 +8222,15 @@ const rhythmCalculateScoreTicks = ({
   const judged = RHYTHM_JUDGMENT_IDS.reduce((sum, id) => sum + (judgments[id] || 0) * rates[id], 0) + RHYTHM_TICK_SCORE_WEIGHT * got;
   return Math.min(maxScore, Math.round((judged / (totalNotes + RHYTHM_TICK_SCORE_WEIGHT * ticks) * RHYTHM_SCORE_WEIGHTS.judgment + maxCombo / (totalNotes + ticks) * RHYTHM_SCORE_WEIGHTS.combo) * maxScore));
 };
-const rhythmResultAchievements = (judgments, totalNotes, tickMiss = 0) => {
+const rhythmResultAchievements = (judgments, totalNotes, tickMiss = 0, nodeBelow = null) => {
   const counts = Object.fromEntries(RHYTHM_JUDGMENT_IDS.map(id => [id, Math.max(0, Number(judgments?.[id]) || 0)]));
   const kept = !(Number(tickMiss) > 0);
+  const nodeExc = !(Number(nodeBelow?.exc) > 0),
+    nodeMarv = !(Number(nodeBelow?.marv) > 0);
   return {
     fullCombo: kept && counts.BAD === 0 && counts.MISS === 0,
-    allExcellent: kept && counts.GREAT === 0 && counts.GOOD === 0 && counts.BAD === 0 && counts.MISS === 0,
-    allMarvelous: kept && totalNotes > 0 && counts.MARVELOUS === totalNotes
+    allExcellent: kept && nodeExc && counts.GREAT === 0 && counts.GOOD === 0 && counts.BAD === 0 && counts.MISS === 0,
+    allMarvelous: kept && nodeMarv && totalNotes > 0 && counts.MARVELOUS === totalNotes
   };
 };
 const mergeRhythmBestRecord = (current, result) => {
@@ -50807,7 +50809,13 @@ const RhythmTapTest = ({
     const tracking = rhythmSlideTrackingFor(difficulty.id);
     const checkpointIntervalMs = rhythmSlideCheckpointIntervalMs(difficulty.id, chart?.level);
     const tickGrid = tickRules ? rhythmSongBeatGrid(song.songId) : null;
-    return chart.notes.map((note, index) => ({
+    const protoOn = RHYTHM_NODE_BAND_PROTO.on(),
+      protoChain = note => protoOn && RHYTHM_NODE_BAND_PROTO.wants(note);
+    const steepCap = RHYTHM_NODE_BAND_PROTO.steep() ? RHYTHM_CHAIN_SLIDE_MAX_LANE_SPEED[difficulty.id] || 10 : 0,
+      slideLanes = chart.notes.filter(n => n.type === 'SLIDE').flatMap(n => (n.slidePoints || []).map(p => Number(p.lane))).filter(Number.isFinite),
+      laneLo = slideLanes.length ? Math.min(...slideLanes) : 0,
+      laneHi = slideLanes.length ? Math.max(...slideLanes) : RHYTHM_LANE_COUNT - 1;
+    return chart.notes.map(note => steepCap && protoChain(note) ? rhythmChainSlideProtoSteep(note, steepCap, laneLo, laneHi) : note).map((note, index) => ({
       ...note,
       index,
       done: false,
@@ -50820,6 +50828,10 @@ const RhythmTapTest = ({
       ...(tickRules && rhythmNoteHasBody(note) ? {
         _rhythmTickRules: true,
         _rhythmComboTicks: rhythmComboTickTimes(note, tickGrid, difficulty.id)
+      } : {}),
+      ...(tickRules && protoChain(note) ? {
+        _rhythmNodeProto: true,
+        _rhythmComboTicks: rhythmChainSlideNodeTimes(note, tickGrid)
       } : {}),
       ...(note.type === 'SLIDE' ? {
         _rhythmSlideRenderPoints: rhythmSlidePoints(note),
@@ -51520,7 +51532,7 @@ const RhythmTapTest = ({
     maxCombo: run.maxCombo,
     totalNotes: chart.totalNotes,
     maxScore: difficulty.maxScore,
-    tickJust: run.tickJust,
+    tickJust: run.tickJust - (Number(run.nodeLoss) || 0),
     tickTotal: run.tickTotal ?? (run.tickTotal = rhythmComboTickTotal(run.notes))
   }) * (assistOn ? RHYTHM_ASSIST_SCORE_RATE : 1));
   const comboTicksRef = useRef(null);
@@ -51542,8 +51554,44 @@ const RhythmTapTest = ({
       const rest = ticks.length - okNow() - dropNow();
       if (rest > 0) {
         if (judgment === 'BAD' || judgment === 'MISS') note._rhythmComboDrop = dropNow() + rest;else note._rhythmComboOk = okNow() + rest;
+        if (rhythmNoteIsNodeBand(note)) for (let i = 0; i < rest; i++) rhythmNodeGradePush(note, judgment === 'BAD' || judgment === 'MISS' ? 'MISS' : judgment);
       }
       note._rhythmComboIdx = ticks.length;
+    }
+    {
+      const grades = note._rhythmNodeGrades;
+      let seen = Number(note._rhythmNodeGradesSeen) || 0;
+      if (Array.isArray(grades) && seen < grades.length) {
+        let shown = null;
+        for (; seen < grades.length; seen++) {
+          let g = grades[seen];
+          if (lineAdjustRef.current && lineAdjustRef.current.listen && g === 'MISS') g = 'MARVELOUS';
+          if (g !== 'MISS') {
+            const rate = RHYTHM_JUDGMENTS.find(item => item.id === g)?.scoreRate;
+            run.nodeLoss = (Number(run.nodeLoss) || 0) + (1 - (Number.isFinite(rate) ? rate : 1));
+            if (g !== 'MARVELOUS') run.nodeBelowMarv = (Number(run.nodeBelowMarv) || 0) + 1;
+            if (g === 'GREAT' || g === 'GOOD') run.nodeBelowExc = (Number(run.nodeBelowExc) || 0) + 1;
+          }
+          shown = g;
+          if (!judgment && g !== 'MISS') try {
+            RHYTHM_NOTE_SE_RUNTIME.playClear(g);
+          } catch {}
+        }
+        note._rhythmNodeGradesSeen = seen;
+        if (!judgment && shown) {
+          hudRef.current.set({
+            last: shown,
+            lastPrecise: false,
+            fastSlow: '',
+            lastDeltaMs: null
+          });
+          scheduleJudgmentClear(false);
+          if (RHYTHM_STAGE_HUD.active) RHYTHM_STAGE_HUD.pop(false);else if (judgmentTextRef.current) rhythmRestartAnimations([{
+            el: judgmentTextRef.current,
+            attr: 'rhythmJudgmentPop'
+          }]);
+        }
+      }
     }
     const ok = okNow() - (Number(note._rhythmComboSeenOk) || 0),
       drop = dropNow() - (Number(note._rhythmComboSeenDrop) || 0);
@@ -51803,7 +51851,10 @@ const RhythmTapTest = ({
     const songTimeMs = run.audio?.songTimeMs?.() ?? 0;
     if (!run.fullComboBandShown && !assistOn && !tutorial && !calibrating && !lineAdjustRef.current && chart.totalNotes > 0 && RHYTHM_JUDGMENT_IDS.reduce((sum, id) => sum + (Number(run.counts[id]) || 0), 0) >= chart.totalNotes) {
       run.fullComboBandShown = true;
-      const ach = rhythmResultAchievements(run.counts, chart.totalNotes, run.tickRules ? run.tickMiss : 0);
+      const ach = rhythmResultAchievements(run.counts, chart.totalNotes, run.tickRules ? run.tickMiss : 0, {
+        marv: run.nodeBelowMarv,
+        exc: run.nodeBelowExc
+      });
       const bandMode = rhythmFullComboBandMode(settingsLiveRef.current || settings);
       const bandEl = fullComboBandRef.current;
       if (bandEl && bandMode !== 'off' && (ach.fullCombo || ach.allExcellent || ach.allMarvelous)) {
@@ -52036,7 +52087,10 @@ const RhythmTapTest = ({
       return;
     }
     const score = run.lifeDepleted ? run.lockedScore : run.score;
-    const achievements = rhythmResultAchievements(run.counts, chart.totalNotes, run.tickRules ? run.tickMiss : 0);
+    const achievements = rhythmResultAchievements(run.counts, chart.totalNotes, run.tickRules ? run.tickMiss : 0, {
+      marv: run.nodeBelowMarv,
+      exc: run.nodeBelowExc
+    });
     if (assistOn) {
       achievements.fullCombo = false;
       achievements.allExcellent = false;
@@ -52857,10 +52911,13 @@ const RhythmTapTest = ({
           ticks = Number(note._rhythmTicks) || 0;
         if (!(ticks > (Number(note._rhythmTicksSeen) || 0))) continue;
         note._rhythmTicksSeen = ticks;
-        if (frameNowMs - (Number(note._rhythmTickFxAt) || -1e9) < RHYTHM_HOLD_TICK_FX_GAP_MS) continue;
+        const nodeBand = rhythmNoteIsNodeBand(note);
+        if (!nodeBand) {
+          if (frameNowMs - (Number(note._rhythmTickFxAt) || -1e9) < RHYTHM_HOLD_TICK_FX_GAP_MS) continue;
+        }
         note._rhythmTickFxAt = frameNowMs;
         const slide = rhythmNoteIsSlide(note);
-        RHYTHM_NOTE_SE_RUNTIME.playTick(slide);
+        if (!nodeBand) RHYTHM_NOTE_SE_RUNTIME.playTick(slide);
         if (settings.lightweightMode) continue;
         const weak = settings.effectAmount === 'MINIMAL';
         const area = playAreaRef.current;
@@ -52871,7 +52928,7 @@ const RhythmTapTest = ({
           RHYTHM_CANVAS_RENDERER.pushTick({
             center: span.center,
             width: span.width,
-            color: slide ? '#f0abfc' : '#67e8f9',
+            color: nodeBand ? '#ffffff' : slide ? '#f0abfc' : '#67e8f9',
             sky: rhythmNoteSkyHeight(note) > 0
           });
         }

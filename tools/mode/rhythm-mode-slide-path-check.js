@@ -35,7 +35,9 @@ check('SLIDE幅2の許容値と現在幅を使う追従判定',source.includes('
   &&source.includes('const target=rhythmSlideExpectedLane(session.note,chartNow),tolerance=rhythmSlideTrackingTolerance(session.note,chartNow);')
   // 2026-10-16: 空中の段のあるスライドだけ、帯が少し前(RHYTHM_SKY_SLIDE_FINGER_LAG_MS)にいた所も帯の上と見る(lagged)。空中の段の無い曲は lagged が null で今までどおり
   &&(source.includes('const off=actual=>actual===null||Math.abs(actual-target)>tolerance;')
-    ||(source.includes('const lagged=rhythmSlideHasSky(session.note)?rhythmSlideExpectedLane(session.note,chartNow-RHYTHM_SKY_SLIDE_FINGER_LAG_MS):null;')
+    // 2026-12-09 r1209-017: CHAIN SLIDE(急な角度がある)も同じく lagged を使う(RHYTHM_CHAIN_SLIDE_FINGER_LAG_MS)。普通の地上のスライドは今までどおり null
+    ||((source.includes('const lagged=rhythmSlideHasSky(session.note)?rhythmSlideExpectedLane(session.note,chartNow-RHYTHM_SKY_SLIDE_FINGER_LAG_MS):null;')
+        ||source.includes('const lagged=rhythmSlideHasSky(session.note)?rhythmSlideExpectedLane(session.note,chartNow-RHYTHM_SKY_SLIDE_FINGER_LAG_MS)\n      :rhythmNoteIsNodeBand(session.note)?rhythmSlideExpectedLane(session.note,chartNow-RHYTHM_CHAIN_SLIDE_FINGER_LAG_MS):null;'))
       &&source.includes('const off=actual=>actual===null||(Math.abs(actual-target)>tolerance&&(lagged===null||Math.abs(actual-lagged)>tolerance));'))));
 // 2026-09-12: 継ぎ目(10等分の境目)の縁取りをやめ、外周だけを1本の線でなぞる形にした。
 // 継ぎ目は判定と無関係なのに横線として見えていて、チェックポイントと見分けが付かなかったため。

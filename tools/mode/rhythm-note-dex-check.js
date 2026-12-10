@@ -4,7 +4,7 @@
 //   node tools/mode/rhythm-note-dex-check.js            # 確かめる
 //   node tools/mode/rhythm-note-dex-check.js --shots    # 画面の絵も docs/playbot/reports/2026-10-21/note-dex/ へ書く
 //
-// ① データ: 10種類(TAP・同時押し・HOLD・SLIDE・FLICK・横フリック・終点フリック・モンスターノーツ・SKY TAP・SKY SLIDE)が並び、
+// ① データ: 11種類(TAP・同時押し・HOLD・SLIDE・CHAIN SLIDE(2026-12-10 r1209-017)・FLICK・横フリック・終点フリック・モンスターノーツ・SKY TAP・SKY SLIDE)が並び、
 //    どれもその種類のノーツだけの短い譜面で、説明はヘルプの表から引ける(書き写していない)
 // ② 記録に残さない: from:'notedex' は練習と同じく、記録・ランキング・ビートP・ミッションの手前で抜ける。戻り先は図鑑
 // ③ 実際のブラウザで、図鑑を開いて各ノーツを1回ずつ流す: 帯にノーツの名前が出る・判定が出る(叩かないので MISS)・
@@ -24,10 +24,10 @@ const game=fs.readFileSync(path.join(ROOT,'monster-hero/src/game-system.jsx'),'u
 const ctx={Object,Number,Math,JSON,Array,String,Date};vm.createContext(ctx);
 vm.runInContext(`${rhythmSource}\nthis.x={RHYTHM_NOTE_DEX,rhythmNoteDexSong,RHYTHM_DEMO_SONG_IDS};`,ctx);
 const {RHYTHM_NOTE_DEX:dex,rhythmNoteDexSong,RHYTHM_DEMO_SONG_IDS}=ctx.x;
-const WANT=['tap','chord','hold','slide','flick','sideFlick','endFlick','monster','skyTap','skySlide'];
-ok('図鑑に10種類が並ぶ',JSON.stringify(dex.map(e=>e.id))===JSON.stringify(WANT),dex.map(e=>e.id).join(' '));
+const WANT=['tap','chord','hold','slide','chainSlide','flick','sideFlick','endFlick','monster','skyTap','skySlide'];
+ok('図鑑に11種類が並ぶ',JSON.stringify(dex.map(e=>e.id))===JSON.stringify(WANT),dex.map(e=>e.id).join(' '));
 const sky=n=>n.skyHeight>0||(n.slidePoints||[]).some(p=>p.sky>0);
-const kind={tap:n=>n.type==='TAP'&&!n.monsterSlot&&!sky(n),chord:n=>n.type==='TAP'&&!sky(n),hold:n=>n.type==='HOLD'&&!n.endFlick,slide:n=>n.type==='SLIDE'&&!sky(n),
+const kind={tap:n=>n.type==='TAP'&&!n.monsterSlot&&!sky(n),chord:n=>n.type==='TAP'&&!sky(n),hold:n=>n.type==='HOLD'&&!n.endFlick,slide:n=>n.type==='SLIDE'&&!sky(n)&&!Array.isArray(n.nodeMs),chainSlide:n=>n.type==='SLIDE'&&!sky(n)&&Array.isArray(n.nodeMs)&&n.nodeMs.length>0,
   flick:n=>n.type==='FLICK'&&!n.flickDir,sideFlick:n=>n.type==='FLICK'&&(n.flickDir==='left'||n.flickDir==='right'),endFlick:n=>n.type==='HOLD'&&n.endFlick===true,
   monster:n=>n.type==='TAP'&&n.monsterSlot>0,skyTap:n=>n.type==='TAP'&&n.skyHeight>0,skySlide:n=>n.type==='SLIDE'&&sky(n)};
 for(const e of dex){const s=rhythmNoteDexSong(e.id,'説明'),c=s.difficulties.TUTORIAL;
@@ -88,12 +88,12 @@ const serve=()=>new Promise(r=>{const s=http.createServer((req,res)=>{
           try{const d=c.getContext('2d').getImageData(0,0,c.width,c.height).data;for(let i=3;i<d.length;i+=4)if(d[i]>0)return true;}catch{return true;}return false;}).length;
         return {drawn,n:items.length,withText:items.filter(x=>x.querySelector('[data-rhythm-note-dex-text]')&&x.querySelector('[data-rhythm-note-dex-text]').textContent.trim().length>4).length,
           over:document.documentElement.scrollWidth>innerWidth+1};});
-      ok(`${name}: 図鑑に10種類が並び、どれにも説明が付く`,info.n===10&&info.withText===10,`${info.withText}/${info.n}`);
+      ok(`${name}: 図鑑に11種類が並び、どれにも説明が付く`,info.n===11&&info.withText===11,`${info.withText}/${info.n}`);
       ok(`${name}: 横にはみ出さない`,!info.over);
-      ok(`${name}: 10種類とも一覧に絵が出る(演奏画面と同じ描き方)`,info.drawn===10,`${info.drawn}/${info.n}`);
+      ok(`${name}: 11種類とも一覧に絵が出る(演奏画面と同じ描き方)`,info.drawn===11,`${info.drawn}/${info.n}`);
       if(SHOTS){fs.mkdirSync(SHOTS,{recursive:true});await page.screenshot({path:path.join(SHOTS,file)});}
       if(name.startsWith('縦')){
-        for(const id of ['tap','chord','hold','slide','flick','sideFlick','endFlick','monster','skyTap','skySlide']){
+        for(const id of ['tap','chord','hold','slide','chainSlide','flick','sideFlick','endFlick','monster','skyTap','skySlide']){
           await page.evaluate(i=>document.querySelector(`[data-rhythm-note-dex-play="${i}"]`).click(),id);
           await page.waitForSelector('[data-rhythm-tutorial-banner]',{timeout:20000});
           const title=await page.evaluate(()=>document.querySelector('[data-rhythm-tutorial-title]').textContent.trim());

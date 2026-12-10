@@ -45,6 +45,18 @@ const CHANGELOG = [
     ],
   },
   {
+    date: "2026-12-10 08:24", type:'update', group:'rhythm', title:'新しいノーツ「CHAIN SLIDE」が登場しました', status:'new',
+    helpId:'rhythm-note-types',
+    assistantNotice:{ id:'update_notice_chain_slide_v1', type:'content' },
+    items:[
+      'オレンジがかった金色の、短く急なスライドです。押さえたまま帯をなぞります。',
+      '帯の上に細かく並ぶ白い板（節）が下のラインに重なるたびに、MARVELOUS などの文字が出て、音が鳴り、コンボが1つ増えます。指が帯のまん中に近いほど良い結果になります。',
+      '帯から外れて通った節だけが MISS になり、帯は切れません。節も ALL MARVELOUS・ALL EXCELLENT・FULL COMBO に数えます。',
+      '「だって、すきだもん…」と「「またね」のあとで」の EXPERT・MASTER・HELL に入りました。ノーツ数はこれまでと同じで、今までの記録やランキングもそのまま続きます。',
+      '「📒 ノーツ図鑑」と「あそびかた練習」でも試せます。',
+    ],
+  },
+  {
     date: "2026-12-09 22:44", type:'fix', group:'success', status:'new',
     title:'背の低いスマホで、トレーニングに集まった仲間が見えるようになりました',
     items:[
