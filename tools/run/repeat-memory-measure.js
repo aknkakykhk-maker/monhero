@@ -36,7 +36,8 @@ const ALL_ALLOC = args.includes('--all-alloc'); // 描画のプロセスの部�
 const IMG_LIST = args.includes('--img-list'); // 絵の置き場の1枚ずつの大きさを出す
 const HOLD = args.includes('--hold-images'); // 試し: ページが出した絵を JS で握り続ける(読み込んだ資源を捨てさせない)
 const NO_KEEP = args.includes('--no-keep'); // 画面に出た絵を握る仕組み(imageKeepAlive)を止めた版で測る(直す前と比べる)
-const URLS = args.includes('--urls'); // 回ごとに、新しく読んだ絵の URL(ページの資源の一覧・data:/blob: も)を出す
+const URLS = args.includes('--urls');
+const IMG_DOM = args.includes('--img-dom'); // 回ごとに、画面の <img>・背景の絵を「ほどいた大きさ(幅×高さ×4)」の大きい順に出す(どの絵が大きいかを名前で見る) // 回ごとに、新しく読んだ絵の URL(ページの資源の一覧・data:/blob: も)を出す
 const BOOT = args.includes('--boot'); // 起動画面(静的な #loading・React の起動の画面)の部品と絵が残っているかを回ごとに出す
 const NOVEL = Number(opt('--novel', '0')); // 始める前に事件簿を開いてこの回数送り、閉じる(事件簿が裏で残す物を見る)
 const PORT = 8000 + Math.floor(Math.random() * 900);
@@ -237,6 +238,21 @@ const infra = async (browser) => {
       if (b) console.log(`      起動画面: 静的 ${b.stat}・.mhb ${b.mhb} 個・絵 ${b.urls.join(',') || 'なし'}・握る絵 ${b.held}`);
     }
     delete r.js; rows.push(r);
+    if (IMG_DOM) {
+      const list = await page.evaluate(async () => {
+        const out = new Map();
+        const add = (url, w, h, vis) => { const k = String(url).replace(location.origin, '').split('?')[0]; if (/^data:/.test(k)) return; const e = out.get(k) || { k, n: 0, w, h, vis: 0 }; e.n += 1; if (vis) e.vis += 1; out.set(k, e); };
+        const seen = (r) => r.bottom > 0 && r.top < innerHeight && r.width > 0;
+        for (const im of document.querySelectorAll('img')) if (im.complete && im.naturalWidth) add(im.currentSrc || im.src, im.naturalWidth, im.naturalHeight, seen(im.getBoundingClientRect()));
+        for (const el of document.querySelectorAll('*')) { const m = String(getComputedStyle(el).backgroundImage || '').match(/url\("([^"]+)"\)/g); if (m) for (const u of m) add(u.slice(5, -2), 0, 0, seen(el.getBoundingClientRect())); }
+        const all = [...out.values()];
+        for (const e of all) if (!e.w) await new Promise((ok) => { const im = new Image(); im.onload = () => { e.w = im.naturalWidth; e.h = im.naturalHeight; ok(); }; im.onerror = ok; im.src = e.k; });
+        return all.map((e) => ({ ...e, mb: (e.w || 0) * (e.h || 0) * 4 / 1048576 })).sort((a, b) => b.mb - a.mb);
+      }).catch(() => []);
+      const sum = (l) => l.reduce((t, e) => t + e.mb, 0).toFixed(0);
+      console.log(`      画面の絵 ${list.length} 種・ほどくと ${sum(list)}MB(見えている物 ${sum(list.filter((e) => e.vis))}MB)`);
+      for (const e of list.slice(0, 12)) console.log(`      ${e.mb.toFixed(1).padStart(6)}MB ${e.w}×${e.h} ×${e.n}${e.vis ? '' : '(見えていない)'} ${e.k.slice(0, 80)}`);
+    }
     if (URLS) {
       const tree = await cdp.send('Page.getResourceTree').catch(() => null);
       const urls = []; const walk = (f) => { if (!f) return; (f.resources || []).forEach((x) => { if (x.type === 'Image') urls.push(x.url); }); (f.childFrames || []).forEach(walk); }; walk(tree && tree.frameTree);
