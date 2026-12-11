@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // ビートクエスト(r1211-022・段1)の止め絵と、戦いの音つき動画を撮る(見る印 mh_beat_quest_preview_proto を入れたブラウザで)。
-//   node tools/mode/beat-quest-shots.js --out <フォルダ> [--sizes 390x844,320x568] [--video 40] [--from 20] [--fps 20] [--diff HARD]
+//   node tools/mode/beat-quest-shots.js --out <フォルダ> [--sizes 390x844,320x568] [--video 40] [--from 20] [--fps 20] [--diff HARD] [--entry]
 // 【撮る物】
 //   ・mode-select … モード選び(印の端末は「ビートダンジョン」1枚)/ hub … 入口まとめ / quest … ビートクエストの画面 / pick … 隊員を選ぶ窓
 //   ・battle-*  … 戦い(曲の時計を仮想の時間で進め、ノーツの時刻ちょうどに自動で叩く。MISS の出ない撮り方)
@@ -14,6 +14,7 @@ const args = process.argv.slice(2), argOf = (k, d) => { const i = args.indexOf(k
 const OUT = path.resolve(argOf('--out', '.')), PORT = Number(argOf('--port', 9414));
 const SIZES = String(argOf('--sizes', '390x844,320x568')).split(',').map((s) => s.split('x').map(Number));
 const VIDEO = Number(argOf('--video', 0)), FROM_ARG = argOf('--from', 'auto'), FPS = Number(argOf('--fps', 20)), DIFF = argOf('--diff', 'HARD');
+const ENTRY_ONLY = args.includes('--entry'); // 入口の2画面(モード選び・入口まとめ)だけ撮って終える
 const SHOTS_AT = String(argOf('--battle-at', '6,14,26')).split(',').map(Number);
 const TMP = fs.mkdtempSync(path.join(os.tmpdir(), 'mh-beat-quest-'));
 fs.mkdirSync(OUT, { recursive: true });
@@ -121,6 +122,7 @@ const HANDS = ([from, songId, diff]) => {
     await page.evaluate(() => document.querySelector('[data-rhythm-mode-hub]').click());
     await page.waitForSelector('[data-rhythm-hub]', { timeout: 15000 });
     await shot('hub');
+    if (ENTRY_ONLY) { await page.evaluate(() => document.querySelector('[data-rhythm-hub-slot="1"]').click()); await page.waitForSelector('[data-beat-quest-pick]', { timeout: 15000 }); await shot('hub-pick', true); await page.close(); continue; }
     await page.evaluate(() => document.querySelector('[data-rhythm-hub-quest]').click());
     await page.waitForSelector('[data-beat-quest]', { timeout: 15000 });
     await shot('quest');
