@@ -1,3 +1,145 @@
+const RHYTHM_VIEW_BRIGHT_CHOICES = Object.freeze([['AUTO', '100%'], ['70', '70%'], ['40', '40%']]);
+const RhythmViewOptionsSheet = ({
+  value,
+  onChange,
+  onClose,
+  onCopyPlay = null,
+  closeLabel = '閉じる'
+}) => {
+  const v = value || DEFAULT_RHYTHM_SETTINGS;
+  const [askCopy, setAskCopy] = useState(false);
+  const set = (key, next) => onChange({
+    ...v,
+    [key]: next
+  });
+  const setFx = (key, next) => {
+    const fx = {
+      ...(v.fx || {})
+    };
+    if (next === 'AUTO') delete fx[key];else fx[key] = next;
+    onChange({
+      ...v,
+      fx
+    });
+  };
+  const bright = v.fx && ['70', '40'].includes(v.fx.stageBright) ? v.fx.stageBright : 'AUTO';
+  const head = 'mt-3 mb-1 text-[16px] font-black text-cyan-100 first:mt-0';
+  const sub = 'text-[11px] font-bold text-slate-400';
+  const lamps = 'grid grid-cols-2 gap-2';
+  const num = (key, label, min, max, step, fine, coarse, {
+    decimals = 0,
+    suffix = ''
+  } = {}) => {
+    const cur = Number(v[key]);
+    const show = `${decimals ? cur.toFixed(decimals) : cur}${suffix}`;
+    const sign = a => `${a > 0 ? '+' : '−'}${decimals ? Math.abs(a).toFixed(decimals) : Math.abs(a)}`;
+    const b = a => React.createElement("button", {
+      type: "button",
+      "data-rhythm-view-nudge": `${key}${a > 0 ? '+' : ''}${a}`,
+      "aria-label": `${label}を${sign(a)}`,
+      disabled: a < 0 ? cur <= min : cur >= max,
+      onClick: () => set(key, rhythmNudgeOptionValue(cur, min, max, step, a)),
+      className: "min-h-[44px] min-w-0 whitespace-nowrap rounded-xl border border-[#55618a] bg-[#2a3350] px-0.5 text-[13px] font-black tabular-nums text-slate-100 shadow-[0_2px_0_#0c1020] active:translate-y-[2px] active:shadow-none disabled:opacity-35"
+    }, sign(a));
+    return React.createElement("div", {
+      "data-rhythm-view-num": key,
+      className: "py-1.5"
+    }, React.createElement("p", {
+      className: "mb-1 text-[13px] font-black text-slate-100"
+    }, label), React.createElement("div", {
+      className: "grid grid-cols-[1fr_1fr_minmax(56px,1.3fr)_1fr_1fr] items-center gap-1"
+    }, b(-coarse), b(-fine), React.createElement("output", {
+      className: "min-h-[44px] whitespace-nowrap rounded-xl border border-amber-300/50 bg-slate-950 text-center text-[16px] font-black leading-[42px] tabular-nums text-amber-200 min-[360px]:text-[20px]"
+    }, show), b(fine), b(coarse)));
+  };
+  const lamp = (key, label) => React.createElement(LampToggle, {
+    "data-rhythm-view-lamp": key,
+    on: v[key] !== false,
+    onChange: on => set(key, on),
+    label: label
+  });
+  const seg = (key, label, items, pick = null, put = null) => React.createElement("div", {
+    "data-rhythm-view-seg": key,
+    className: "py-1.5"
+  }, React.createElement("p", {
+    className: "mb-1 text-[13px] font-black text-slate-100"
+  }, label), React.createElement("div", {
+    className: `grid gap-1 ${items.length === 3 ? 'grid-cols-3' : items.length === 2 ? 'grid-cols-2' : 'grid-cols-4'}`
+  }, items.map(([id, text]) => {
+    const on = (pick != null ? pick : v[key]) === id;
+    return React.createElement("button", {
+      type: "button",
+      key: id,
+      "data-rhythm-view-choice": `${key}:${id}`,
+      "aria-pressed": on,
+      onClick: () => put ? put(id) : set(key, id),
+      className: `min-h-[44px] min-w-0 rounded-xl border px-0.5 text-[11px] font-black leading-tight ${on ? 'border-[#fde047] bg-[#151b30] text-[#fde047] shadow-[inset_0_3px_0_rgba(0,0,0,.45)]' : 'border-[#55618a] bg-[#2a3350] text-slate-100 shadow-[0_2px_0_#0c1020] active:translate-y-[2px] active:shadow-none'}`,
+      style: JA_WRAP_STYLE
+    }, jaWrap(text));
+  })));
+  const footer = React.createElement(React.Fragment, null, typeof onCopyPlay === 'function' && React.createElement(ModalSheetButton, {
+    "data-rhythm-view-copy": true,
+    onClick: () => setAskCopy(true)
+  }, "演奏から写す"), React.createElement(ModalSheetButton, {
+    back: true,
+    kind: "go",
+    "data-rhythm-view-close": true,
+    onClick: onClose
+  }, closeLabel));
+  return React.createElement(ModalSheet, {
+    title: "鑑賞のオプション",
+    onClose: onClose,
+    footer: footer,
+    zIndex: MODAL_Z.dialog + 5,
+    dataProps: {
+      'data-rhythm-view-options': ''
+    }
+  }, React.createElement("p", {
+    className: sub,
+    style: JA_WRAP_STYLE
+  }, jaWrap('鑑賞だけに効きます(演奏とは別)')), React.createElement("h4", {
+    className: head
+  }, "ノーツの速さ"), num('noteSpeed', '速さ', RHYTHM_NOTE_SPEED_MIN, RHYTHM_NOTE_SPEED_MAX, RHYTHM_NOTE_SPEED_STEP, .1, 1, {
+    decimals: 1
+  }), React.createElement("h4", {
+    className: head
+  }, "画面の表示"), React.createElement("div", {
+    className: lamps
+  }, lamp('judgmentTextDisplay', '判定の文字'), lamp('fastSlowDisplay', 'FAST・SLOW'), lamp('comboDisplay', 'コンボ数'), lamp('viewSongTitle', '曲名')), React.createElement("h4", {
+    className: head
+  }, "音"), num('bgmVolume', '曲の音量', 0, RHYTHM_VOLUME_MAX, 1, 1, 10, {
+    suffix: '%'
+  }), React.createElement("div", {
+    className: "py-1.5"
+  }, lamp('noteSeEnabled', '叩く音')), v.noteSeEnabled !== false && num('noteSeVolume', '叩く音の音量', 0, RHYTHM_NOTE_SE_VOLUME_MAX, 1, 1, 10, {
+    suffix: '%'
+  }), React.createElement("h4", {
+    className: head
+  }, "見た目"), seg('notePalette', 'ノーツの色', RHYTHM_NOTE_PALETTE_CHOICES), seg('noteShape', 'ノーツの形', RHYTHM_NOTE_SHAPE_CHOICES), num('noteSize', 'ノーツの大きさ', 80, 120, 5, 5, 10, {
+    suffix: '%'
+  }), seg('laneGlow', 'レーンの光', RHYTHM_LANE_GLOW_LABELS), seg('stageEffect', '背景の演出', RHYTHM_STAGE_EFFECT_LABELS), seg('stageBright', '背景・MVの明るさ', RHYTHM_VIEW_BRIGHT_CHOICES, bright, id => setFx('stageBright', id)), React.createElement("p", {
+    className: `${sub} mt-1`,
+    style: JA_WRAP_STYLE
+  }, jaWrap('MV鑑賞では明るさだけ効きます')), askCopy && React.createElement(ModalSheet, {
+    title: "演奏の設定を写しますか",
+    onClose: () => setAskCopy(false),
+    zIndex: MODAL_Z.dialog + 6,
+    footer: React.createElement(React.Fragment, null, React.createElement(ModalSheetButton, {
+      back: true,
+      onClick: () => setAskCopy(false)
+    }, "キャンセル"), React.createElement(ModalSheetButton, {
+      kind: "go",
+      "data-rhythm-view-copy-ok": true,
+      onClick: () => {
+        setAskCopy(false);
+        onCopyPlay();
+      }
+    }, "写す"))
+  }, React.createElement("p", {
+    className: "text-[13px] font-bold text-slate-100",
+    style: JA_WRAP_STYLE
+  }, jaWrap('鑑賞のオプションを、いまの演奏の設定に合わせ直します'))));
+};
 const RHYTHM_OPTION_TABS = Object.freeze([['live', '演奏'], ['display', '表示'], ['volume', '音'], ['system', '軽さ・演出']]);
 const RhythmOptions = ({
   value,
@@ -1884,6 +2026,7 @@ const RhythmSongSelect = ({
   scrollToSelected = false,
   detailInfoPanel = false,
   onListen = null,
+  onListenOptions = null,
   squeezeWide = false
 }) => {
   const spot = name => typeof spotClass === 'function' ? spotClass(name) : '';
@@ -3032,9 +3175,12 @@ const RhythmSongSelect = ({
         }, lv), React.createElement("small", {
           className: "mt-0.5 block text-[8px] font-black tracking-tighter min-[360px]:text-[9px] min-[360px]:tracking-normal"
         }, item.id));
-      })), rhythmSongMv(song) ? React.createElement("div", {
+      })), React.createElement("div", {
+        "data-rhythm-listen-actions": true,
+        className: "mt-2 flex flex-col gap-2 [@media(max-height:460px)]:flex-row"
+      }, rhythmSongMv(song) ? React.createElement("div", {
         "data-rhythm-listen-starts": true,
-        className: "mt-2 flex gap-1.5"
+        className: "flex min-w-0 flex-1 gap-1.5"
       }, React.createElement("button", {
         type: "button",
         "data-rhythm-listen-start": true,
@@ -3068,12 +3214,26 @@ const RhythmSongSelect = ({
           setArtZoom(false);
           onListen(song, pick);
         },
-        className: "mt-2 min-h-[52px] w-full rounded-xl text-sm font-black text-white",
+        className: "min-h-[52px] w-full min-w-0 flex-1 whitespace-nowrap rounded-xl text-sm font-black text-white",
         style: {
           minHeight: '52px',
           background: 'linear-gradient(90deg,#14b8a6,#0ea5e9)'
         }
-      }, "🎧 この譜面を鑑賞する"), React.createElement("p", {
+      }, React.createElement("span", {
+        className: "[@media(max-height:460px)]:hidden"
+      }, "🎧 この譜面を鑑賞する"), React.createElement("span", {
+        className: "hidden [@media(max-height:460px)]:inline"
+      }, "鑑賞する")), typeof onListenOptions === 'function' && React.createElement(PlateButton, {
+        thin: true,
+        wide: true,
+        "data-rhythm-listen-options": true,
+        className: "shrink-0 [@media(max-height:460px)]:!w-auto",
+        onClick: () => onListenOptions()
+      }, React.createElement("span", {
+        className: "[@media(max-height:460px)]:hidden"
+      }, "鑑賞のオプション"), React.createElement("span", {
+        className: "hidden [@media(max-height:460px)]:inline"
+      }, "設定"))), React.createElement("p", {
         style: JA_WRAP_STYLE,
         className: "mt-1 text-center text-[10px] font-bold text-teal-100/80"
       }, jaWrap('鑑賞はスコア・ランキング・ビートPに載りません')));
