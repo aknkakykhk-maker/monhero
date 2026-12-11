@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: ffe648ff9800bc09
+// source-sha256: 6bfcffdd4ddd144c
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -75386,6 +75386,22 @@ const BEAT_QUEST_SPECIES = Object.freeze({
     hp: 95,
     skill: 'heal',
     skillName: 'ひと休み'
+  }),
+  Pandora: Object.freeze({
+    id: 'Pandora',
+    el: 'wind',
+    atk: 16,
+    hp: 90,
+    skill: 'blast',
+    skillName: '堕天のデュエット'
+  }),
+  Jack: Object.freeze({
+    id: 'Jack',
+    el: 'fire',
+    atk: 17,
+    hp: 120,
+    skill: 'blast',
+    skillName: 'パンプキングルーヴ'
   })
 });
 const BEAT_QUEST_SPECIES_IDS = Object.freeze(Object.keys(BEAT_QUEST_SPECIES));
@@ -75769,10 +75785,112 @@ const BEAT_QUEST_TURN_LEN_MS = 6000;
 const BEAT_QUEST_TURN_LEAD_BEATS = 2;
 const BEAT_QUEST_TECH_MAX = 4;
 const beatQuestTechTable = () => typeof ASSISTANT_MASMON_TECHS === 'object' && ASSISTANT_MASMON_TECHS && ASSISTANT_MASMON_TECHS.species || {};
+const BEAT_QUEST_MUSIC_TECHS = Object.freeze({
+  Jack: Object.freeze([Object.freeze({
+    id: 'bq-jack-01',
+    name: 'かぼちゃビート',
+    kind: 'pow',
+    dist: [0],
+    power: 11,
+    rank: 1,
+    habit: 'eco'
+  }), Object.freeze({
+    id: 'bq-jack-02',
+    name: 'ドラムロール',
+    kind: 'pow',
+    dist: [1],
+    power: 15,
+    rank: 1,
+    habit: 'crit'
+  }), Object.freeze({
+    id: 'bq-jack-03',
+    name: 'おばけのワルツ',
+    kind: 'wise',
+    dist: [2],
+    power: 16,
+    rank: 2,
+    habit: 'sure'
+  }), Object.freeze({
+    id: 'bq-jack-04',
+    name: '真夜中のベース',
+    kind: 'wise',
+    dist: [3],
+    power: 18,
+    rank: 2,
+    habit: 'drain'
+  }), Object.freeze({
+    id: 'bq-jack-05',
+    name: 'ランタンシャウト',
+    kind: 'pow',
+    dist: [1],
+    power: 26,
+    rank: 3,
+    habit: 'heavy'
+  }), Object.freeze({
+    id: 'bq-jack-06',
+    name: 'パンプキングルーヴ',
+    kind: 'pow',
+    dist: [0],
+    power: 34,
+    rank: 4,
+    habit: 'heavy'
+  }), Object.freeze({
+    id: 'bq-jack-07',
+    name: 'ジャックフィナーレ',
+    kind: 'wise',
+    dist: [3],
+    power: 52,
+    rank: 5,
+    habit: 'crit'
+  })]),
+  Pandora: Object.freeze([Object.freeze({
+    id: 'bq-pandora-m1',
+    name: '天使のアリア',
+    kind: 'wise',
+    dist: [3],
+    power: 14,
+    rank: 1,
+    habit: 'sure'
+  }), Object.freeze({
+    id: 'bq-pandora-m2',
+    name: '悪魔のシャウト',
+    kind: 'pow',
+    dist: [1],
+    power: 20,
+    rank: 2,
+    habit: 'heavy'
+  }), Object.freeze({
+    id: 'bq-pandora-m3',
+    name: '聖と魔のハーモニー',
+    kind: 'wise',
+    dist: [2],
+    power: 22,
+    rank: 3,
+    habit: 'drain'
+  }), Object.freeze({
+    id: 'bq-pandora-m4',
+    name: '堕天のデュエット',
+    kind: 'wise',
+    dist: [3],
+    power: 40,
+    rank: 4,
+    habit: 'crit'
+  })])
+});
 const beatQuestTechsOf = sp => {
   const list = beatQuestTechTable()[sp];
-  return Array.isArray(list) ? list : [];
+  return [...(Array.isArray(list) ? list : []), ...(BEAT_QUEST_MUSIC_TECHS[sp] || [])];
 };
+const BEAT_QUEST_EXTRA_MONS = Object.freeze({
+  Jack: Object.freeze({
+    id: 'Jack',
+    name: 'ジャック',
+    imgUrl: 'images/enemies/jack.png',
+    faceIconUrl: 'images/raid/jack-icon.png',
+    baseGuts: 130
+  })
+});
+const beatQuestMonOf = sp => typeof ALL_PLAYER_MONSTERS === 'object' && ALL_PLAYER_MONSTERS && ALL_PLAYER_MONSTERS[sp] || BEAT_QUEST_EXTRA_MONS[sp] || null;
 const BEAT_QUEST_RANK_LV = Object.freeze({
   1: 1,
   2: 5,
@@ -75981,7 +76099,8 @@ const beatQuestRateOf = result => {
   return n > 0 ? w / n : 0;
 };
 const beatQuestSpeedOf = (sp, lv) => {
-  const base = typeof ALL_PLAYER_MONSTERS === 'object' && ALL_PLAYER_MONSTERS && ALL_PLAYER_MONSTERS[sp] ? Number(ALL_PLAYER_MONSTERS[sp].baseGuts) || 120 : 120;
+  const m = beatQuestMonOf(sp);
+  const base = m ? Number(m.baseGuts) || 120 : 120;
   return Math.round(30 + base / 5 + (Number(lv) || 1));
 };
 const beatQuestTurnStart = ({
@@ -127001,11 +127120,11 @@ const BEAT_QUEST_CSS = `
 .mhbq-res .note{font-size:11px;font-weight:700;color:#fde047;text-align:center}
 `;
 const beatQuestFaceSrc = sp => {
-  const m = typeof ALL_PLAYER_MONSTERS === 'object' && ALL_PLAYER_MONSTERS ? ALL_PLAYER_MONSTERS[sp] : null;
+  const m = beatQuestMonOf(sp);
   return m ? m.faceIconUrl || m.iconUrl || m.imgUrl || '' : '';
 };
 const beatQuestMonName = sp => {
-  const m = typeof ALL_PLAYER_MONSTERS === 'object' && ALL_PLAYER_MONSTERS ? ALL_PLAYER_MONSTERS[sp] : null;
+  const m = beatQuestMonOf(sp);
   return m ? m.name : sp;
 };
 const BEAT_QUEST_POS_LABEL = Object.freeze(['左', '中', '右']);
@@ -127572,7 +127691,7 @@ const BEAT_QUEST_BATTLE_CSS = `
 .mhqb-mem img{width:44px;height:44px;border-radius:12px;object-fit:cover}
 .mhqb-mem b{font-size:13px;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
 .mhqb-mem .mhqb-hp{width:80%}
-.mhqb-log{padding:8px 12px;border-radius:12px;background:#1e1a36;border:1px solid #3b3566;font-size:13px;font-weight:900;text-align:center;line-height:1.5}
+.mhqb-log{word-break:auto-phrase;padding:8px 12px;border-radius:12px;background:#1e1a36;border:1px solid #3b3566;font-size:13px;font-weight:900;text-align:center;line-height:1.5}
 .mhqb-log.foe{border-color:#93c5fd}
 .mhqb-log.ally{border-color:#fde047}
 .mhqb-panel{display:flex;flex-direction:column;gap:8px;padding:8px 16px calc(8px + var(--mh-sa-bottom,0px));border-top:1px solid #3b3566;background:#0f0b22}
@@ -127721,7 +127840,7 @@ const BeatQuestFoeAct = ({
   }) : null);
 };
 const beatQuestMonImg = sp => {
-  const m = typeof ALL_PLAYER_MONSTERS === 'object' && ALL_PLAYER_MONSTERS ? ALL_PLAYER_MONSTERS[sp] : null;
+  const m = beatQuestMonOf(sp);
   return m ? m.imgUrl || '' : '';
 };
 const BeatQuestBattle = ({

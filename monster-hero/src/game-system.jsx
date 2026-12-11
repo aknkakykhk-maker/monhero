@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: 6038ff1afebb987e
+// generated-sha256: e2db2f72b3d052df
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -45285,6 +45285,9 @@ const BEAT_QUEST_SPECIES = Object.freeze({
   Golem: Object.freeze({ id: 'Golem', el: 'earth', atk: 18, hp: 140, skill: 'blast', skillName: '合掌' }),
   Suezo: Object.freeze({ id: 'Suezo', el: 'wind', atk: 13, hp: 85, skill: 'stall', skillName: 'にらみ' }),
   Ham: Object.freeze({ id: 'Ham', el: 'earth', atk: 12, hp: 95, skill: 'heal', skillName: 'ひと休み' }),
+  // 音楽の子(社長「音楽と言ったらジャックとパンドラもいれたい」12/11)。技は 39-beat-quest-turn.jsx の音楽の技
+  Pandora: Object.freeze({ id: 'Pandora', el: 'wind', atk: 16, hp: 90, skill: 'blast', skillName: '堕天のデュエット' }),
+  Jack: Object.freeze({ id: 'Jack', el: 'fire', atk: 17, hp: 120, skill: 'blast', skillName: 'パンプキングルーヴ' }),
 });
 const BEAT_QUEST_SPECIES_IDS = Object.freeze(Object.keys(BEAT_QUEST_SPECIES));
 const BEAT_QUEST_DEFAULT_PARTY = Object.freeze(['Mocchi', 'Tiger', 'Pixie']);
@@ -45501,7 +45504,31 @@ const BEAT_QUEST_TECH_MAX = 4; // 1体に付ける技の数(Q6)
 
 // ── 技 ──
 const beatQuestTechTable = () => (typeof ASSISTANT_MASMON_TECHS === 'object' && ASSISTANT_MASMON_TECHS && ASSISTANT_MASMON_TECHS.species) || {};
-const beatQuestTechsOf = (sp) => { const list = beatQuestTechTable()[sp]; return Array.isArray(list) ? list : []; };
+// ビートクエストだけの音楽の技(社長「音楽と言ったらジャックとパンドラもいれたい」12/11)。技表と同じ形(id・名前・型・威力・rank・届く間合い・かしこさ/ちから)
+//   ジャックは技表に無いので、この技だけを持つ。パンドラは技表の技に足す。名前は技の札に1行で入る9字まで
+const BEAT_QUEST_MUSIC_TECHS = Object.freeze({
+  Jack: Object.freeze([
+    Object.freeze({ id: 'bq-jack-01', name: 'かぼちゃビート', kind: 'pow', dist: [0], power: 11, rank: 1, habit: 'eco' }),
+    Object.freeze({ id: 'bq-jack-02', name: 'ドラムロール', kind: 'pow', dist: [1], power: 15, rank: 1, habit: 'crit' }),
+    Object.freeze({ id: 'bq-jack-03', name: 'おばけのワルツ', kind: 'wise', dist: [2], power: 16, rank: 2, habit: 'sure' }),
+    Object.freeze({ id: 'bq-jack-04', name: '真夜中のベース', kind: 'wise', dist: [3], power: 18, rank: 2, habit: 'drain' }),
+    Object.freeze({ id: 'bq-jack-05', name: 'ランタンシャウト', kind: 'pow', dist: [1], power: 26, rank: 3, habit: 'heavy' }),
+    Object.freeze({ id: 'bq-jack-06', name: 'パンプキングルーヴ', kind: 'pow', dist: [0], power: 34, rank: 4, habit: 'heavy' }),
+    Object.freeze({ id: 'bq-jack-07', name: 'ジャックフィナーレ', kind: 'wise', dist: [3], power: 52, rank: 5, habit: 'crit' }),
+  ]),
+  Pandora: Object.freeze([
+    Object.freeze({ id: 'bq-pandora-m1', name: '天使のアリア', kind: 'wise', dist: [3], power: 14, rank: 1, habit: 'sure' }),
+    Object.freeze({ id: 'bq-pandora-m2', name: '悪魔のシャウト', kind: 'pow', dist: [1], power: 20, rank: 2, habit: 'heavy' }),
+    Object.freeze({ id: 'bq-pandora-m3', name: '聖と魔のハーモニー', kind: 'wise', dist: [2], power: 22, rank: 3, habit: 'drain' }),
+    Object.freeze({ id: 'bq-pandora-m4', name: '堕天のデュエット', kind: 'wise', dist: [3], power: 40, rank: 4, habit: 'crit' }),
+  ]),
+});
+const beatQuestTechsOf = (sp) => { const list = beatQuestTechTable()[sp]; return [...(Array.isArray(list) ? list : []), ...(BEAT_QUEST_MUSIC_TECHS[sp] || [])]; };
+// 技表にも味方モンスターの表にもいない子(ジャック)の名前と絵。ジャックは敵の絵しか無いので、その絵を使う(描き方がほかの立ち絵とそろわない・報告済み)
+const BEAT_QUEST_EXTRA_MONS = Object.freeze({
+  Jack: Object.freeze({ id: 'Jack', name: 'ジャック', imgUrl: 'images/enemies/jack.png', faceIconUrl: 'images/raid/jack-icon.png', baseGuts: 130 }),
+});
+const beatQuestMonOf = (sp) => (typeof ALL_PLAYER_MONSTERS === 'object' && ALL_PLAYER_MONSTERS && ALL_PLAYER_MONSTERS[sp]) || BEAT_QUEST_EXTRA_MONS[sp] || null;
 // レベルで覚える技(rank 1 は初めから・2 は Lv.5・3 は Lv.12・4 は Lv.22・5 は Lv.35)
 const BEAT_QUEST_RANK_LV = Object.freeze({ 1: 1, 2: 5, 3: 12, 4: 22, 5: 35 });
 const beatQuestLearnedTechs = (sp, lv) => beatQuestTechsOf(sp).filter((t) => (Number(lv) || 1) >= (BEAT_QUEST_RANK_LV[t.rank] || 99));
@@ -45615,7 +45642,7 @@ const beatQuestRateOf = (result) => {
 
 // ── 戦いの組み立てと進め方(純粋な関数。状態を返す) ──
 // 味方 3体 + 敵 1体。素早さ: 種族の元のガッツ(足の速さの代わり)とレベルから
-const beatQuestSpeedOf = (sp, lv) => { const base = typeof ALL_PLAYER_MONSTERS === 'object' && ALL_PLAYER_MONSTERS && ALL_PLAYER_MONSTERS[sp] ? Number(ALL_PLAYER_MONSTERS[sp].baseGuts) || 120 : 120; return Math.round(30 + base / 5 + (Number(lv) || 1)); };
+const beatQuestSpeedOf = (sp, lv) => { const m = beatQuestMonOf(sp); const base = m ? Number(m.baseGuts) || 120 : 120; return Math.round(30 + base / 5 + (Number(lv) || 1)); };
 const beatQuestTurnStart = ({ party, boss, tier = 2 }) => {
   const members = party.members.map((m) => {
     const st = typeof beatQuestMemberStats === 'function' ? beatQuestMemberStats(m) : { sp: m.sp, lv: 1, atk: 14, hp: 100 };
@@ -74256,8 +74283,8 @@ const BEAT_QUEST_CSS = `
 `;
 
 // 顔の絵(味方モンスターの顔。無ければ全身)
-const beatQuestFaceSrc = (sp) => { const m = typeof ALL_PLAYER_MONSTERS === 'object' && ALL_PLAYER_MONSTERS ? ALL_PLAYER_MONSTERS[sp] : null; return m ? (m.faceIconUrl || m.iconUrl || m.imgUrl || '') : ''; };
-const beatQuestMonName = (sp) => { const m = typeof ALL_PLAYER_MONSTERS === 'object' && ALL_PLAYER_MONSTERS ? ALL_PLAYER_MONSTERS[sp] : null; return m ? m.name : sp; };
+const beatQuestFaceSrc = (sp) => { const m = beatQuestMonOf(sp); return m ? (m.faceIconUrl || m.iconUrl || m.imgUrl || '') : ''; };
+const beatQuestMonName = (sp) => { const m = beatQuestMonOf(sp); return m ? m.name : sp; };
 const BEAT_QUEST_POS_LABEL = Object.freeze(['左', '中', '右']);
 const beatQuestSongOf = (boss) => (typeof RHYTHM_SONGS !== 'undefined' ? RHYTHM_SONGS.find((s) => s.songId === boss.songId) : null);
 
@@ -74573,7 +74600,7 @@ const BEAT_QUEST_BATTLE_CSS = `
 .mhqb-mem img{width:44px;height:44px;border-radius:12px;object-fit:cover}
 .mhqb-mem b{font-size:13px;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
 .mhqb-mem .mhqb-hp{width:80%}
-.mhqb-log{padding:8px 12px;border-radius:12px;background:#1e1a36;border:1px solid #3b3566;font-size:13px;font-weight:900;text-align:center;line-height:1.5}
+.mhqb-log{word-break:auto-phrase;padding:8px 12px;border-radius:12px;background:#1e1a36;border:1px solid #3b3566;font-size:13px;font-weight:900;text-align:center;line-height:1.5}
 .mhqb-log.foe{border-color:#93c5fd}
 .mhqb-log.ally{border-color:#fde047}
 .mhqb-panel{display:flex;flex-direction:column;gap:8px;padding:8px 16px calc(8px + var(--mh-sa-bottom,0px));border-top:1px solid #3b3566;background:#0f0b22}
@@ -74632,7 +74659,7 @@ const BeatQuestFoeAct = ({ log, aim }) => {
   return <div data-beat-quest-act="orb" className="mhqb-act"><i className="orb" style={{ left: `${x}%`, top: '40%' }} />{ring ? <i className="ring" style={{ left: `${x}%`, top: '40%' }} /> : null}</div>;
 };
 
-const beatQuestMonImg = (sp) => { const m = typeof ALL_PLAYER_MONSTERS === 'object' && ALL_PLAYER_MONSTERS ? ALL_PLAYER_MONSTERS[sp] : null; return m ? m.imgUrl || '' : ''; };
+const beatQuestMonImg = (sp) => { const m = beatQuestMonOf(sp); return m ? m.imgUrl || '' : ''; };
 
 const BeatQuestBattle = ({ st, onBack, onPlay }) => {
   const b = st.battle;

@@ -135,8 +135,8 @@ const BEAT_QUEST_CSS = `
 `;
 
 // 顔の絵(味方モンスターの顔。無ければ全身)
-const beatQuestFaceSrc = (sp) => { const m = typeof ALL_PLAYER_MONSTERS === 'object' && ALL_PLAYER_MONSTERS ? ALL_PLAYER_MONSTERS[sp] : null; return m ? (m.faceIconUrl || m.iconUrl || m.imgUrl || '') : ''; };
-const beatQuestMonName = (sp) => { const m = typeof ALL_PLAYER_MONSTERS === 'object' && ALL_PLAYER_MONSTERS ? ALL_PLAYER_MONSTERS[sp] : null; return m ? m.name : sp; };
+const beatQuestFaceSrc = (sp) => { const m = beatQuestMonOf(sp); return m ? (m.faceIconUrl || m.iconUrl || m.imgUrl || '') : ''; };
+const beatQuestMonName = (sp) => { const m = beatQuestMonOf(sp); return m ? m.name : sp; };
 const BEAT_QUEST_POS_LABEL = Object.freeze(['左', '中', '右']);
 const beatQuestSongOf = (boss) => (typeof RHYTHM_SONGS !== 'undefined' ? RHYTHM_SONGS.find((s) => s.songId === boss.songId) : null);
 
