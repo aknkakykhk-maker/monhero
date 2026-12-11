@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: f8868525aa789b16
+// source-sha256: 3bf29b3108f800b6
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -40522,16 +40522,17 @@ const cloudWriteState = patch => {
   } catch (_) {}
   return next;
 };
+const CLOUD_DEVICE_KEY = 'mhcloud_device_v1';
 const cloudDeviceId = () => {
-  const s = cloudReadState();
-  if (s.deviceId) return s.deviceId;
+  const have = cloudSafeId(cloudLsGet(CLOUD_DEVICE_KEY));
+  if (have) return have;
   const bytes = new Uint8Array(12);
   window.crypto.getRandomValues(bytes);
-  const id = Array.from(bytes, b => (b % 36).toString(36)).join('') + Date.now().toString(36);
-  return cloudWriteState({
-    deviceId: id.slice(0, 32)
-  }).deviceId;
+  const id = (Array.from(bytes, b => (b % 36).toString(36)).join('') + Date.now().toString(36)).slice(0, 32);
+  cloudLsSet(CLOUD_DEVICE_KEY, id);
+  return cloudSafeId(cloudLsGet(CLOUD_DEVICE_KEY)) || id;
 };
+const cloudStateIsMine = (state, session) => !!(state && session && state.userId === session.user_id && state.deviceId && state.deviceId === cloudDeviceId());
 const normalizeCloudRestoreDone = value => {
   const v = value && typeof value === 'object' && !Array.isArray(value) ? value : null;
   if (!v) return null;
@@ -40853,12 +40854,31 @@ async function cloudBackupNowOnce() {
     reason: 'not_signed_in'
   };
   const state = cloudReadState();
-  const expected = state.userId === session.user_id ? state.lastRev : null;
+  const expected = cloudStateIsMine(state, session) ? state.lastRev : null;
+  if (expected !== null) {
+    const pre = await mhCloudReadSlots(session);
+    if (!pre) return {
+      ok: false,
+      reason: 'network'
+    };
+    const cur0 = pre.latest;
+    if (cur0 && Number(cur0.rev) === expected && cloudSafeHash(cur0.hash) !== state.lastHash) {
+      cloudWriteState({
+        conflictRev: Number(cur0.rev)
+      });
+      return {
+        ok: false,
+        reason: 'conflict',
+        cloud: cur0,
+        local: cloudSummaryOf(cloudCollectLocal())
+      };
+    }
+  }
   let r = await cloudPutLocalTo(session, 'latest', expected);
   if (!r.ok && r.reason === 'conflict') {
     const slots = await mhCloudReadSlots(session);
     const cur = slots && slots.latest;
-    const mine = cur && cloudSafeId(cur.device_id) && cloudSafeId(cur.device_id) === cloudReadState().deviceId;
+    const mine = cur && cloudSafeId(cur.device_id) && cloudSafeId(cur.device_id) === cloudDeviceId() && cloudStateIsMine(cloudReadState(), session);
     if (mine) {
       const localHash = await cloudSha256Hex(JSON.stringify(cloudCollectLocal()));
       if (cloudSafeHash(cur.hash) && cur.hash === localHash) {
@@ -40867,7 +40887,8 @@ async function cloudBackupNowOnce() {
           lastRev: Number(cur.rev),
           lastHash: localHash,
           lastAt: Date.now(),
-          conflictRev: null
+          conflictRev: null,
+          deviceId: cloudDeviceId()
         });
         return {
           ok: true,
@@ -40896,7 +40917,8 @@ async function cloudBackupNowOnce() {
       lastRev: r.rev,
       lastHash: r.hash,
       lastAt: Date.now(),
-      conflictRev: null
+      conflictRev: null,
+      deviceId: cloudDeviceId()
     });
     cloudPrune(session);
     return {
@@ -40996,7 +41018,8 @@ async function mhCloudRestore(fromSlot = 'latest', backupSlot = 'before_restore'
     lastRev: Number(row.rev),
     lastHash: cloudSafeHash(row.hash) || decoded.hash,
     lastAt: Date.now(),
-    conflictRev: null
+    conflictRev: null,
+    deviceId: cloudDeviceId()
   });
   cloudPrune(session);
   return {
@@ -41033,7 +41056,8 @@ async function mhCloudKeepLocal() {
     lastRev: r.rev,
     lastHash: r.hash,
     lastAt: Date.now(),
-    conflictRev: null
+    conflictRev: null,
+    deviceId: cloudDeviceId()
   });
   cloudPrune(session);
   return {
@@ -41124,7 +41148,7 @@ async function mhCloudAutoBackup(reason = '') {
     }
     cloudAuto.running = true;
     try {
-      if (state.lastHash && state.userId === (cloudReadSession() || {}).user_id && (await cloudLocalHash()) === state.lastHash) {
+      if (state.lastHash && cloudStateIsMine(state, cloudReadSession()) && (await cloudLocalHash()) === state.lastHash) {
         return cloudAuto.lastResult = {
           ok: false,
           reason: 'same'
@@ -79054,7 +79078,7 @@ function CloudBackupSheet({
       className: "text-[20px] font-black tabular-nums"
     }, latest ? cloudFmtTime(latest.saved_at) : 'まだ預けていません'), latest && React.createElement("div", {
       className: "text-[11px] font-bold text-[var(--mh-muted)]"
-    }, latest.device_id === cloudReadState().deviceId ? 'この端末から' : '別の端末から', " · ", cloudFmtSize(latest.size_bytes))), cstate.conflictRev ? React.createElement(TapCard, {
+    }, latest.device_id === cloudDeviceId() ? 'この端末から' : '別の端末から', " · ", cloudFmtSize(latest.size_bytes))), cstate.conflictRev ? React.createElement(TapCard, {
       "data-cloud-conflict-wait": true,
       onClick: openConflict,
       className: "rounded-2xl border-2 border-[#fde047] bg-[#2a2610] p-3 text-left"

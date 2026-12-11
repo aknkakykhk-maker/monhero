@@ -217,6 +217,33 @@ const run = async () => {
   check('指摘2: 自動で送れなかったら、90 秒後に1回だけ送り直す予約', !gf.ok && G.pendingTimers.length === 1);
   check('指摘3: 止まりを窓の外(どの画面でも上の帯)に知らせる', /function CloudConflictNotice\(/.test(fs.readFileSync(path.join(dir, '41-cloud-backup-ui.jsx'), 'utf8'))
     && /<CloudConflictNotice\/>/.test(fs.readFileSync(path.join(dir, '60-app.jsx'), 'utf8')) && /mh-cloud-state/.test(saveSrc));
+  // ---- ミハリの再確認 NG(2026-12-11): 引き継ぎコードで写した端末が、別の端末のクラウドを上書きしない ----
+  await A.api.mhCloudForget();
+  const P = makeDevice({ mh_gold: '100', mh_masu_mons: '[{"id":1}]' });
+  const p1 = await P.api.mhCloudBackupNow();
+  // 引き継ぎコードと同じく mh_* を全部写す(mh_cloud_backup_v1 も入る。mhcloud_* は入らない)
+  const copied = Object.fromEntries([...P.store].filter(([k]) => k.startsWith('mh_')));
+  const Q = makeDevice(copied);
+  check('写した先の端末は、端末の id が別になる', P.store.get('mhcloud_device_v1') && Q.api.cloudReadState().deviceId === P.store.get('mhcloud_device_v1') && !Q.store.has('mhcloud_device_v1'));
+  P.store.set('mh_gold', '200');
+  const p2 = await P.api.mhCloudBackupNow();
+  const cloudAfterP = JSON.stringify(server.rows.latest);
+  Q.store.set('mh_gold', '999');
+  const q1 = await Q.api.mhCloudBackupNow();
+  check('写した先の端末が預けても、別の端末のクラウドを上書きしない(食い違い)', p1.ok && p2.ok && !q1.ok && q1.reason === 'conflict' && JSON.stringify(server.rows.latest) === cloudAfterP);
+  check('写した先の端末は、止まりの印を持つ', !!JSON.parse(Q.store.get('mh_cloud_backup_v1')).conflictRev);
+  // 版は合っているのに、クラウドの中身の印が最後に預けた印と違う(同じ端末の状態が古い中身を指している)
+  const pState = JSON.parse(P.store.get('mh_cloud_backup_v1'));
+  P.store.set('mh_cloud_backup_v1', JSON.stringify({ ...pState, lastHash: '0123456789abcdef0123456789abcdef' }));
+  P.store.set('mh_gold', '300');
+  const before3 = JSON.stringify(server.rows.latest);
+  const p3 = await P.api.mhCloudBackupNow();
+  check('ミハリの案: 版が合っても中身の印が違えば上から書かない', !p3.ok && p3.reason === 'conflict' && JSON.stringify(server.rows.latest) === before3);
+  // 戻したあとは、戻した印と合うので続けて預けられる
+  const pr = await Q.api.mhCloudRestore('latest', 'not_chosen');
+  Q.store.set('mh_gold', '1000');
+  const q2 = await Q.api.mhCloudBackupNow();
+  check('写した先でもクラウドで戻したあとは続けて預けられる', pr.ok && q2.ok && !JSON.parse(Q.store.get('mh_cloud_backup_v1')).conflictRev);
   check('形の壊れた状態でも自動は入のまま読む', (() => { D.store.set('mh_cloud_backup_v1', '{"auto":"x"}'); return true; })() && D.api.cloudReadState().auto === true);
 };
 
