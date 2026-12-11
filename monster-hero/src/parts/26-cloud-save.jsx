@@ -42,6 +42,8 @@ const cloudReadState = () => normalizeCloudBackupState(cloudParse(cloudLsGet(CLO
 const cloudWriteState = (patch) => {
   const next = normalizeCloudBackupState({ ...cloudReadState(), ...(patch || {}) });
   cloudLsSet(CLOUD_BACKUP_STATE_KEY, JSON.stringify(next));
+  // 窓の外の知らせ(41-cloud-backup-ui.jsx の CloudConflictNotice)が読み直す
+  try { if (typeof window !== 'undefined' && typeof window.dispatchEvent === 'function' && typeof CustomEvent === 'function') window.dispatchEvent(new CustomEvent('mh-cloud-state', { detail: { conflictRev: next.conflictRev } })); } catch (_) {}
   return next;
 };
 const cloudDeviceId = () => {
@@ -254,21 +256,48 @@ const cloudPutLocalTo = async (session, slot, expectedRev) => {
   return { ok: true, rev: put.rev, hash: enc.hash, path, size: enc.bytes.length, data };
 };
 
-// いま預ける(手動)。食い違ったら書かずに { ok:false, reason:'conflict', cloud, local } を返す
-async function mhCloudBackupNow() {
+// いま預ける(手動・自動の両方がここを通る)。食い違ったら書かずに { ok:false, reason:'conflict', cloud, local } を返す
+// ミハリの指摘1(2026-12-11): 「いま預ける」と自動が同時に走ると、同じ版を見て2本書き、後の1本が自分の書いた版と食い違って
+//   止まりが誤って出ていた → 走っている間は同じ結果を返す(1本にまとめる)。さらに、食い違いの相手がこの端末自身の書いた版なら止まりにしない
+let cloudBackupInflight = null;
+function mhCloudBackupNow() {
+  if (cloudBackupInflight) return cloudBackupInflight;
+  cloudBackupInflight = cloudBackupNowOnce().finally(() => { cloudBackupInflight = null; });
+  return cloudBackupInflight;
+}
+async function cloudBackupNowOnce() {
   const session = await mhCloudGetSession();
   if (!session) return { ok: false, reason: 'not_signed_in' };
   const state = cloudReadState();
   const expected = state.userId === session.user_id ? state.lastRev : null;
-  const r = await cloudPutLocalTo(session, 'latest', expected);
+  let r = await cloudPutLocalTo(session, 'latest', expected);
+  if (!r.ok && r.reason === 'conflict') {
+    const slots = await mhCloudReadSlots(session);
+    const cur = slots && slots.latest;
+    const mine = cur && cloudSafeId(cur.device_id) && cloudSafeId(cur.device_id) === cloudReadState().deviceId;
+    if (mine) {
+      // この端末が書いた版(控えを書けずに終わった・別のタブ)。中身が同じなら版を合わせるだけ、違えば1回だけその版の上に書く
+      const localHash = await cloudSha256Hex(JSON.stringify(cloudCollectLocal()));
+      if (cloudSafeHash(cur.hash) && cur.hash === localHash) {
+        cloudWriteState({ userId: session.user_id, lastRev: Number(cur.rev), lastHash: localHash, lastAt: Date.now(), conflictRev: null });
+        return { ok: true, rev: Number(cur.rev), size: cur.size_bytes, at: Date.now(), same: true };
+      }
+      r = await cloudPutLocalTo(session, 'latest', Number(cur.rev));
+    } else {
+      // ほかの端末の版。読み取りに失敗して相手が分からなくても、止まりの印は必ず残す(黙って上書きしない)
+      cloudWriteState({ conflictRev: cur ? Number(cur.rev) : (Number(expected) || 0) + 1 });
+      return { ok: false, reason: 'conflict', cloud: cur || null, local: cloudSummaryOf(cloudCollectLocal()) };
+    }
+  }
   if (r.ok) {
     cloudWriteState({ userId: session.user_id, lastRev: r.rev, lastHash: r.hash, lastAt: Date.now(), conflictRev: null });
     cloudPrune(session);
     return { ok: true, rev: r.rev, size: r.size, at: Date.now() };
   }
   if (r.reason === 'conflict') {
+    // 書き直しの間にほかの端末が書いた
     const slots = await mhCloudReadSlots(session);
-    cloudWriteState({ conflictRev: slots && slots.latest ? Number(slots.latest.rev) : null });
+    cloudWriteState({ conflictRev: slots && slots.latest ? Number(slots.latest.rev) : (Number(expected) || 0) + 1 });
     return { ok: false, reason: 'conflict', cloud: slots && slots.latest, local: cloudSummaryOf(cloudCollectLocal()) };
   }
   return r;
@@ -386,16 +415,25 @@ async function mhCloudAutoBackup(reason = '') {
     }
     cloudAuto.running = true;
     try {
+      // 中身の印が取れない(読み取りの失敗)ときも、送り直しの予約へ回す
       if (state.lastHash && state.userId === (cloudReadSession() || {}).user_id && (await cloudLocalHash()) === state.lastHash) {
         return (cloudAuto.lastResult = { ok: false, reason: 'same' });
       }
       const r = await mhCloudBackupNow();
       cloudAuto.lastResult = { ...r, by: reason, at: Date.now() };
-      if (!r.ok && r.reason !== 'conflict') cloudWriteState({ lastAt: Date.now() }); // 失敗も 90 秒あける(通信を続けて叩かない)
+      if (!r.ok && r.reason !== 'conflict') {
+        // 失敗も 90 秒あける(通信を続けて叩かない)。ミハリの指摘2: 次の区切りを待たず、明けたら1回だけ送り直す
+        cloudWriteState({ lastAt: Date.now() });
+        if (!cloudAuto.timer && r.reason !== 'not_signed_in') cloudAuto.timer = setTimeout(() => { cloudAuto.timer = null; mhCloudAutoBackup('retry'); }, CLOUD_AUTO_GAP_MS + 500);
+      }
       try { window.dispatchEvent(new CustomEvent('mh-cloud-auto', { detail: { ok: r.ok, reason: r.reason || '' } })); } catch (_) {}
       return r;
     } finally { cloudAuto.running = false; }
-  } catch (_) { cloudAuto.running = false; return { ok: false, reason: 'error' }; }
+  } catch (_) {
+    cloudAuto.running = false;
+    try { if (!cloudAuto.timer) cloudAuto.timer = setTimeout(() => { cloudAuto.timer = null; mhCloudAutoBackup('retry'); }, CLOUD_AUTO_GAP_MS + 500); } catch (__) {}
+    return { ok: false, reason: 'error' };
+  }
 }
 
 // 自動の入/切(窓のランプ)

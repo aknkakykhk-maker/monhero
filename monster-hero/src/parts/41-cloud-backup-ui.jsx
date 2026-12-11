@@ -32,7 +32,7 @@ const CloudSummaryCard = ({ title, sub, summary, fresh = false, data }) => (
   </div>
 );
 
-function CloudBackupSheet({ onClose }) {
+function CloudBackupSheet({ onClose, initialView = 'main' }) {
   const [session, setSession] = useState(() => cloudReadSession());
   const [slots, setCloudSlots] = useState(null);
   const [view, setView] = useState('main'); // main / conflict / restore / forget
@@ -59,6 +59,8 @@ function CloudBackupSheet({ onClose }) {
     const sl = s ? await mhCloudReadSlots(s) : null;
     setConflict({ cloud: sl && sl.latest }); setView('conflict');
   });
+  // 窓の外の知らせから開いたときは、すぐ選ぶ窓へ
+  useEffect(() => { if (initialView === 'conflict') openConflict(); }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   const run = async (label, fn) => {
     setBusy(label); setNote('');
@@ -206,4 +208,34 @@ function CloudBackupSheet({ onClose }) {
       <div className="flex flex-col gap-2">{body}</div>
     </ModalSheet>
   );
+}
+
+// ===== 窓の外の知らせ(ミハリの指摘3・2026-12-11) =====
+// 自動で預けようとして別の端末のデータと食い違い、自動が止まったとき、どの画面にいても上に帯を出す。
+// 押すと「どちらのデータで遊びますか」の窓を開く。✕ で閉じても、この起動の間だけ出さない(止まりは残る)
+function CloudConflictNotice() {
+  const [rev, setRev] = useState(() => (cloudReadSession() ? cloudReadState().conflictRev : null));
+  const [hidden, setHidden] = useState(false);
+  const [open, setOpen] = useState(false);
+  useEffect(() => {
+    const read = () => setRev(cloudReadSession() ? cloudReadState().conflictRev : null);
+    window.addEventListener('mh-cloud-state', read);
+    window.addEventListener('mh-cloud-auto', read);
+    return () => { window.removeEventListener('mh-cloud-state', read); window.removeEventListener('mh-cloud-auto', read); };
+  }, []);
+  if (open) return <CloudBackupSheet initialView="conflict" onClose={() => { setOpen(false); setRev(cloudReadState().conflictRev); }}/>;
+  if (!rev || hidden) return null;
+  const node = (
+    <div role="alert" data-cloud-conflict-notice
+      className="fixed left-3 right-3 flex items-center gap-2 rounded-2xl border-2 border-[#fde047] bg-[#2a2610] p-2"
+      style={{ top: 'calc(8px + env(safe-area-inset-top))', zIndex: 2147483646 }}>
+      <TapCard onClick={() => setOpen(true)} className="min-w-0 flex-1 bg-transparent p-1 text-left">
+        <div style={JA_LABEL_STYLE} className="text-[13px] font-black leading-snug">別の端末のデータがあります</div>
+        <div style={JA_LABEL_STYLE} className="text-[11px] font-bold text-[var(--mh-muted)]">選ぶまで、クラウドに自動で預けません</div>
+      </TapCard>
+      <button type="button" aria-label="この知らせを閉じる" onClick={() => setHidden(true)}
+        className="shrink-0 w-11 min-h-[44px] rounded-xl text-[16px] font-black text-[var(--mh-muted)]">✕</button>
+    </div>
+  );
+  return typeof ReactDOM !== 'undefined' && ReactDOM.createPortal ? ReactDOM.createPortal(node, document.body) : node;
 }

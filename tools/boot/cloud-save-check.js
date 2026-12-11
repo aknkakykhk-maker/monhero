@@ -41,6 +41,7 @@ const fakeFetch = async (url, init = {}) => {
     return reply(200, { ok: true, rev });
   }
   if (p === '/rest/v1/rpc/cloud_save_forget') { server.rows = {}; return reply(200, { ok: true }); }
+  if (p === '/rest/v1/cloud_saves' && server.failRead) return reply(503, null);
   if (p === '/rest/v1/cloud_saves') return reply(200, Object.values(server.rows).map(r => ({ ...r })));
   if (p.startsWith('/storage/v1/object/list/cloud-saves')) {
     const prefix = body.prefix + '/';
@@ -189,6 +190,33 @@ const run = async () => {
   check('自動: 止める印があるあいだは送らない', (await D.api.mhCloudAutoBackup('home')).reason === 'conflict_wait' && server.putCalls === putsD);
   const dk = await D.api.mhCloudKeepLocal();
   check('選んだら止める印が消える', dk.ok && !JSON.parse(D.store.get('mh_cloud_backup_v1')).conflictRev);
+  // ---- ミハリの指摘(2026-12-11) ----
+  await A.api.mhCloudForget();
+  const E = makeDevice({ mh_gold: '5', mh_masu_mons: '[]' });
+  await E.api.mhCloudBackupNow();
+  E.store.set('mh_gold', '6');
+  const [m1, m2] = await Promise.all([E.api.mhCloudBackupNow(), E.api.mhCloudAutoBackup('home')]);
+  const eState = JSON.parse(E.store.get('mh_cloud_backup_v1'));
+  check('指摘1: いま預けると自動が同時でも止まりが出ない', m1.ok && !eState.conflictRev && eState.lastRev === server.rows.latest.rev);
+  // 預けたあと控え(状態)を書けずに終わった: クラウドの最新はこの端末の書いた版
+  E.store.set('mh_cloud_backup_v1', JSON.stringify({ ...eState, lastRev: 1 }));
+  E.store.set('mh_gold', '7');
+  const self = await E.api.mhCloudBackupNow();
+  check('指摘1: クラウドの最新がこの端末の書いた版なら、止まりにせず書き直す', self.ok && !JSON.parse(E.store.get('mh_cloud_backup_v1')).conflictRev && (await E.api.cloudDecode(server.objects.get(server.rows.latest.object_path))).data.mh_gold === '7');
+  // 読み取りに失敗しても止まりの印は残す
+  const F = makeDevice({ mh_gold: '8', mh_masu_mons: '[]' });
+  server.failRead = true;
+  const fr = await F.api.mhCloudBackupNow();
+  server.failRead = false;
+  check('指摘2: 食い違いで読み取りに失敗しても止まりの印は残し、上書きしない', !fr.ok && fr.reason === 'conflict' && !!JSON.parse(F.store.get('mh_cloud_backup_v1')).conflictRev);
+  // 自動で失敗したら、明けたら1回だけ送り直す予約
+  const G = makeDevice({ mh_gold: '9', mh_masu_mons: '[]' });
+  server.failUpload = true;
+  const gf = await G.api.mhCloudAutoBackup('home');
+  server.failUpload = false;
+  check('指摘2: 自動で送れなかったら、90 秒後に1回だけ送り直す予約', !gf.ok && G.pendingTimers.length === 1);
+  check('指摘3: 止まりを窓の外(どの画面でも上の帯)に知らせる', /function CloudConflictNotice\(/.test(fs.readFileSync(path.join(dir, '41-cloud-backup-ui.jsx'), 'utf8'))
+    && /<CloudConflictNotice\/>/.test(fs.readFileSync(path.join(dir, '60-app.jsx'), 'utf8')) && /mh-cloud-state/.test(saveSrc));
   check('形の壊れた状態でも自動は入のまま読む', (() => { D.store.set('mh_cloud_backup_v1', '{"auto":"x"}'); return true; })() && D.api.cloudReadState().auto === true);
 };
 
