@@ -2744,6 +2744,132 @@ const RhythmListenMvBack = ({
     className: "absolute inset-x-0 top-1/2 px-4 text-center text-[11px] font-bold text-slate-300"
   }, "MVを読み込めませんでした"));
 };
+const rhythmSongLyricsOf = song => {
+  try {
+    const id = song && song.bgmTrackId;
+    const v = typeof RHYTHM_SONG_LYRICS === 'object' && RHYTHM_SONG_LYRICS && id ? RHYTHM_SONG_LYRICS[id] : null;
+    return Array.isArray(v) && v.length ? v : null;
+  } catch (_) {
+    return null;
+  }
+};
+const RHYTHM_LYRIC_LEAD_MS = 400,
+  RHYTHM_LYRIC_HOLD_MS = 2500;
+const RhythmLyrics = ({
+  runRef,
+  lines,
+  isLandscape
+}) => {
+  const [idx, setIdx] = useState(-1);
+  const boxRef = useRef(null),
+    curRef = useRef(null),
+    doneRef = useRef(-1),
+    idxRef = useRef(-1);
+  const [bottom, setBottom] = useState(null),
+    [top, setTop] = useState(null);
+  useEffect(() => {
+    let raf = 0,
+      lastPos = 0;
+    const loop = now => {
+      raf = requestAnimationFrame(loop);
+      const run = runRef.current,
+        a = run && run.audio;
+      const ms = a && typeof a.songTimeMs === 'function' ? Number(a.songTimeMs()) || 0 : -1;
+      let i = -1;
+      for (let k = 0; k < lines.length; k++) {
+        if (lines[k][0] - RHYTHM_LYRIC_LEAD_MS <= ms) i = k;else break;
+      }
+      if (i >= 0) {
+        const l = lines[i],
+          end = l[0] + (l[2].length ? l[2][l[2].length - 1] : 0) + RHYTHM_LYRIC_HOLD_MS;
+        const nx = lines[i + 1];
+        if (ms > end && (!nx || ms < nx[0] - RHYTHM_LYRIC_LEAD_MS)) i = -1;
+      }
+      if (i !== idxRef.current) {
+        idxRef.current = i;
+        doneRef.current = -1;
+        setIdx(i);
+      }
+      if (i >= 0 && curRef.current) {
+        const l = lines[i];
+        let n = 0;
+        for (let k = 0; k < l[2].length; k++) {
+          if (l[0] + l[2][k] <= ms) n = k + 1;else break;
+        }
+        if (n !== doneRef.current) {
+          doneRef.current = n;
+          const kids = curRef.current.children;
+          for (let k = 0; k < kids.length; k++) {
+            const on = k < n;
+            if (kids[k]._on !== on) {
+              kids[k]._on = on;
+              kids[k].style.color = on ? '#fde047' : '';
+            }
+          }
+        }
+      }
+      if (now - lastPos > 500) {
+        lastPos = now;
+        const bar = document.querySelector('[data-rhythm-listen-bar]:not([data-layout="side"])');
+        const b = bar ? Math.round(window.innerHeight - bar.getBoundingClientRect().top + 8) : null;
+        setBottom(p => p === b ? p : b);
+        if (isLandscape) {
+          const hl = document.querySelector('[data-rhythm-hud]>*');
+          const ck = document.querySelector('[data-rhythm-song-clock]');
+          let t = hl ? hl.getBoundingClientRect().bottom : 0;
+          if (ck) {
+            const r = ck.getBoundingClientRect();
+            if (r.left < window.innerWidth * 0.4 && r.height > 0) t = Math.max(t, r.bottom);
+          }
+          const tt = t > 0 ? Math.round(t + 6) : null;
+          setTop(p => p === tt ? p : tt);
+        }
+      }
+    };
+    raf = requestAnimationFrame(loop);
+    return () => cancelAnimationFrame(raf);
+  }, [runRef, lines, isLandscape]);
+  if (idx < 0) return null;
+  const l = lines[idx],
+    nx = lines[idx + 1];
+  const pos = isLandscape ? {
+    left: 'calc(var(--mh-sa-left,0px) + 12px)',
+    top: top != null ? `${top}px` : 'calc(var(--mh-sa-top,0px) + 64px)',
+    width: '34vw'
+  } : {
+    left: 0,
+    right: 0,
+    bottom: bottom != null ? `${bottom}px` : 'calc(var(--mh-sa-bottom,0px) + 10px)'
+  };
+  return React.createElement("div", {
+    "data-rhythm-lyrics": true,
+    "data-layout": isLandscape ? 'side' : 'bottom',
+    "aria-hidden": "true",
+    className: `pointer-events-none absolute z-[34] flex ${isLandscape ? 'justify-start' : 'justify-center px-3'}`,
+    style: pos
+  }, React.createElement("div", {
+    ref: boxRef,
+    className: `max-w-[min(100%,640px)] rounded-xl border border-white/10 px-3 py-1.5 ${isLandscape ? 'text-left' : 'text-center'}`,
+    style: {
+      background: 'rgba(2,6,23,.72)'
+    }
+  }, React.createElement("div", {
+    ref: curRef,
+    key: idx,
+    "data-rhythm-lyric-now": true,
+    className: `font-black leading-snug text-white ${isLandscape ? 'text-[15px]' : 'text-[16px] max-[359px]:text-[13px]'}`,
+    style: {
+      wordBreak: 'keep-all',
+      overflowWrap: 'anywhere',
+      textShadow: '0 1px 3px rgba(2,6,23,.9)'
+    }
+  }, [...l[1]].map((c, k) => React.createElement("span", {
+    key: k
+  }, c))), nx && React.createElement("div", {
+    "data-rhythm-lyric-next": true,
+    className: "mt-0.5 truncate text-[11px] font-bold leading-tight text-slate-400"
+  }, nx[1])));
+};
 const RhythmListenBar = ({
   runRef,
   song,
@@ -3261,6 +3387,7 @@ const RhythmTapTest = ({
   const listenMode = !!(lineAdjust && lineAdjust.listen);
   const listenMv = listenMode && lineAdjust.mv && typeof rhythmSongMv === 'function' ? rhythmSongMv(song) : null;
   const previewHands = !!(lineAdjust && (lineAdjust.preview || lineAdjust.listen));
+  const lyricLines = useMemo(() => rhythmSongLyricsOf(song), [song]);
   const lineHeightOverride = lineAdjust && Number.isFinite(Number(lineAdjust.ground)) ? Number(lineAdjust.ground) : null;
   const [effectCap, setEffectCap] = useState(() => rhythmAutoEffectMemory.level);
   const listenView = listenMode && lineAdjust.viewOptions ? lineAdjust.viewOptions : null;
@@ -8965,7 +9092,11 @@ const RhythmTapTest = ({
     style: {
       textShadow: '0 1px 4px rgba(2,6,23,.92)'
     }
-  }))), listenMode && settings && settings.viewSongTitle === false && React.createElement("style", null, '[data-rhythm-hud-songline]{visibility:hidden!important}'), listenMode ? listenBarHidden ? React.createElement(RhythmListenReveal, {
+  }))), listenMode && settings && settings.viewSongTitle === false && React.createElement("style", null, '[data-rhythm-hud-songline]{visibility:hidden!important}'), settings && settings.lyricsDisplay === true && lyricLines && React.createElement(RhythmLyrics, {
+    runRef: runRef,
+    lines: lyricLines,
+    isLandscape: isLandscape
+  }), listenMode ? listenBarHidden ? React.createElement(RhythmListenReveal, {
     onShow: () => setListenBarHidden(false),
     paused: view.status === 'paused'
   }) : React.createElement(RhythmListenBar, {

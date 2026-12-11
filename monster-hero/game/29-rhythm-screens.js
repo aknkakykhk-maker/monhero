@@ -105,7 +105,7 @@ const RhythmViewOptionsSheet = ({
     className: head
   }, "画面の表示"), React.createElement("div", {
     className: lamps
-  }, lamp('judgmentTextDisplay', '判定の文字'), lamp('fastSlowDisplay', 'FAST・SLOW'), lamp('comboDisplay', 'コンボ数'), lamp('viewSongTitle', '曲名')), React.createElement("h4", {
+  }, lamp('judgmentTextDisplay', '判定の文字'), lamp('fastSlowDisplay', 'FAST・SLOW'), lamp('comboDisplay', 'コンボ数'), lamp('viewSongTitle', '曲名'), lamp('lyricsDisplay', '歌詞')), React.createElement("h4", {
     className: head
   }, "音"), num('bgmVolume', '曲の音量', 0, RHYTHM_VOLUME_MAX, 1, 1, 10, {
     suffix: '%'
@@ -837,7 +837,7 @@ const RhythmOptions = ({
     suffix: '%'
   }), '画面の右上に出るライフ（♥のゲージと数字）の大きさです。100%が2026-09-13より前の大きさで、既定は150%です。ゲージは長さも太さも倍率どおりに伸び、数字も大きくなります。横画面ではもともとの長さが倍あるので、そのぶん長く伸びます。ハートだけは伸びをゆるめてあります（ここが行の高さを決めていて、大きくするとポーズボタンがレーンの台形へ寄ってしまうため）。ライフの減り方・DOWNの決まりは変わりません。', {
     full: true
-  }), field('演奏中は曲名を薄くする', toggle('hudSongFade'), '演奏が始まって4秒たつと、左上の曲名とジャケットを薄くします。目線を道に集めやすくするためです。既定は「ON」です。\nポーズ中は元の濃さに戻ります。スコア・ランク・ライフの表示は薄くなりません。'), field('レーン発光', segments('laneGlow', RHYTHM_LANE_GLOW_LABELS), null, {
+  }), field('演奏中は曲名を薄くする', toggle('hudSongFade'), '演奏が始まって4秒たつと、左上の曲名とジャケットを薄くします。目線を道に集めやすくするためです。既定は「ON」です。\nポーズ中は元の濃さに戻ります。スコア・ランク・ライフの表示は薄くなりません。'), field('歌詞', toggle('lyricsDisplay'), '歌詞のある曲で、判定ラインの下に今の行と次の行を出します。歌っている所まで1字ずつ色が進みます。既定は「切」です。\n鑑賞のときは、鑑賞のオプションの「歌詞」で出し入れします。'), field('レーン発光', segments('laneGlow', RHYTHM_LANE_GLOW_LABELS), null, {
     full: true
   }), field('ホールド・スライドをなぞる光', toggle('holdTrace'), 'ホールド・スライドを押せているあいだ、押している指の道の光を出さず、代わりに帯そのものを指の所から奥へなぞるように光らせ、指の所に光の玉を出します。上へ立ちのぼる光と左右の光の柱はそのまま出ます。既定は「ON」です。\n指が帯から外れると、帯の光も止まります。タップ・フリック・何もない所を押したときの道の光は、これまでどおりです。演出量「最小」や軽量モードでも出ます。判定・スコアは変わりません。\n「OFF」にすると、これまでの見た目(押している所の道が光る)に戻ります。'), hellReleased && field('空中の道の見え方', hellSegments('lane', [['em', 'はっきり'], ['el', '控えめ'], ['none', 'なし']]), 'HELL で、空中のノーツが流れてくる空中の道をどれくらいはっきり出すかです。既定は「はっきり」です。「なし」にすると、空中の判定線だけになります。判定・スコアは変わりません。', {
     full: true

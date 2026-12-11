@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>歌詞の時刻の手直し</title>
+<!-- 歌詞の時刻を字の単位で手直しする道具(r1211-033)。配信しない(tools/ の下)。
+  開き方: リポジトリの根で  npx http-server -p 8080 .  など → http://localhost:8080/tools/mode/lyrics/editor.html?id=melo_matane_no_atode
+  ・曲を流すと、今の行が字ごとに色が進む(ゲームと同じ時刻の読み方)
+  ・行を選んで「−0.2秒」「+0.05秒」などで行ごと動かす。字を押して選び「この字を今の時刻に」で1字だけ直す
+  ・「叩いて合わせる」: 行を選んで押し、曲を流しながら字が歌われるたびに Space(画面の大きなボタンでも可)。最後の字で終わる
+  ・「保存(JSONを落とす)」で aligned/<id>.json を置き換え、node tools/mode/lyrics/rhythm-lyrics-export.js で書き出す -->
+<style>
+body{margin:0;background:#0b1222;color:#e2e8f0;font:14px/1.5 system-ui,sans-serif}
+header{position:sticky;top:0;background:#111a30;padding:8px 12px;border-bottom:1px solid #334155;display:flex;flex-wrap:wrap;gap:6px;align-items:center;z-index:2}
+button{min-height:36px;border:1px solid #55618a;background:#2a3350;color:#f1f5f9;border-radius:10px;padding:0 10px;font-weight:800}
+button.on{border-color:#fde047;color:#fde047}
+#now{font-variant-numeric:tabular-nums;min-width:80px}
+#karaoke{padding:16px;text-align:center;font-size:22px;font-weight:900;min-height:70px}
+#karaoke .done{color:#fde047}
+ol{margin:0;padding:0 12px 120px 40px}
+li{padding:6px 4px;border-bottom:1px solid #1e293b;cursor:pointer}
+li.sel{background:#1e2a4a}
+li.cur{outline:1px solid #38bdf8}
+li .t{color:#94a3b8;font-variant-numeric:tabular-nums;margin-right:8px}
+li .c{display:inline-block;padding:0 1px;border-radius:3px}
+li .c.pick{background:#7c3aed}
+li .low{color:#f87171;font-size:11px;margin-left:6px}
+#tapbtn{position:fixed;right:12px;bottom:12px;width:120px;height:120px;border-radius:24px;font-size:18px;display:none}
+</style></head><body>
+<header>
+  <b id="title">歌詞</b>
+  <audio id="au" controls preload="auto" style="height:36px"></audio>
+  <span id="now">0.00</span>
+  <button data-shift="-200">行 −0.2秒</button><button data-shift="-50">−0.05</button><button data-shift="50">+0.05</button><button data-shift="200">行 +0.2秒</button>
+  <button id="setchar">この字を今の時刻に</button>
+  <button id="tap">叩いて合わせる</button>
+  <button id="from">この行から流す</button>
+  <button id="save">保存(JSONを落とす)</button>
+</header>
+<div id="karaoke"></div>
+<ol id="list"></ol>
+<button id="tapbtn">叩く</button>
+<script>
+const q=new URLSearchParams(location.search), id=q.get('id')||'melo_matane_no_atode';
+const AUDIO={melo_matane_no_atode:'bgm-matane-no-atode',melo_datte_sukidamon:'bgm-datte-sukidamon',melo_kimimachi_loop:'bgm-kimimachi-loop',melo_make_room:'bgm-make-room',melo_neji_wa_ippon:'bgm-neji-wa-ippon',melo_rebellion:'bgm-rebellion',melo_rebellion_short:'bgm-rebellion-short',melo_stay_with_me_short:'bgm-stay-with-me-short',melo_battle_5:'bgm-battle-5',melo_battle_5_short:'bgm-battle-5-short'};
+const au=document.getElementById('au'), list=document.getElementById('list'), kara=document.getElementById('karaoke');
+let lines=[], sel=0, pick=null, tapping=null;
+document.getElementById('title').textContent=id;
+au.src=`../../../monster-hero/audio/${AUDIO[id]||id}.mp3`;
+fetch(`aligned/${id}.json`).then(r=>r.json()).then(d=>{lines=d;draw();});
+const fmt=ms=>(ms/1000).toFixed(2);
+function draw(){list.innerHTML='';lines.forEach((l,i)=>{const li=document.createElement('li');li.className=i===sel?'sel':'';
+  li.innerHTML=`<span class="t">${fmt(l.k[0])}</span>`+[...l.s].map((c,j)=>`<span class="c${pick&&pick[0]===i&&pick[1]===j?' pick':''}" data-j="${j}">${c===' '?'&nbsp;':c}</span>`).join('')+(l.match<0.5?`<span class="low">合った字 ${Math.round(l.match*100)}%</span>`:'');
+  li.onclick=e=>{sel=i;const j=e.target.dataset.j;pick=j!=null?[i,+j]:null;draw();};list.appendChild(li);});}
+function curLine(ms){let c=-1;for(let i=0;i<lines.length;i++){if(lines[i].k[0]<=ms)c=i;else break;}return c;}
+function tick(){const ms=au.currentTime*1000;document.getElementById('now').textContent=fmt(ms);
+  const c=curLine(ms);if(c>=0){const l=lines[c];kara.innerHTML=[...l.s].map((ch,j)=>`<span class="${l.k[j]<=ms?'done':''}">${ch}</span>`).join('');}
+  [...list.children].forEach((li,i)=>li.classList.toggle('cur',i===c));requestAnimationFrame(tick);}
+requestAnimationFrame(tick);
+document.querySelectorAll('[data-shift]').forEach(b=>b.onclick=()=>{const d=+b.dataset.shift,l=lines[sel];l.k=l.k.map(x=>Math.max(0,x+d));l.t=l.k[0];draw();});
+document.getElementById('setchar').onclick=()=>{if(!pick)return alert('字を押して選んでください');const[i,j]=pick,l=lines[i],ms=Math.round(au.currentTime*1000);l.k[j]=ms;for(let k=j+1;k<l.k.length;k++)if(l.k[k]<ms)l.k[k]=ms;for(let k=0;k<j;k++)if(l.k[k]>ms)l.k[k]=ms;l.t=l.k[0];draw();};
+document.getElementById('from').onclick=()=>{au.currentTime=Math.max(0,lines[sel].k[0]/1000-2);au.play();};
+const tapBtn=document.getElementById('tapbtn');
+function tapOnce(){if(!tapping)return;const l=lines[tapping.i],ms=Math.round(au.currentTime*1000);
+  while(tapping.j<l.s.length&&/[\s　、。「」『』（）()？！?!…—・♡〜]/.test([...l.s][tapping.j]))tapping.j++;
+  for(let k=tapping.j;k<l.k.length;k++)l.k[k]=ms;tapping.j++;l.t=l.k[0];
+  if(tapping.j>=l.s.length){tapping=null;tapBtn.style.display='none';document.getElementById('tap').classList.remove('on');}draw();}
+document.getElementById('tap').onclick=e=>{tapping={i:sel,j:0};tapBtn.style.display='block';e.target.classList.add('on');au.currentTime=Math.max(0,lines[sel].k[0]/1000-3);au.play();};
+tapBtn.onclick=tapOnce;
+addEventListener('keydown',e=>{if(e.code==='Space'&&tapping){e.preventDefault();tapOnce();}});
+document.getElementById('save').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(lines,null,0)],{type:'application/json'}));a.download=`${id}.json`;a.click();};
+</script></body></html>

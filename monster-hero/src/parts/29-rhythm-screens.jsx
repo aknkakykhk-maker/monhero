@@ -66,6 +66,8 @@ const RhythmViewOptionsSheet=({value,onChange,onClose,onCopyPlay=null,closeLabel
     <div className={lamps}>
       {lamp('judgmentTextDisplay','判定の文字')}{lamp('fastSlowDisplay','FAST・SLOW')}
       {lamp('comboDisplay','コンボ数')}{lamp('viewSongTitle','曲名')}
+      {/* 歌詞(r1211-033)。歌詞のある曲だけ出る */}
+      {lamp('lyricsDisplay','歌詞')}
     </div>
     <h4 className={head}>音</h4>
     {num('bgmVolume','曲の音量',0,RHYTHM_VOLUME_MAX,1,1,10,{suffix:'%'})}
@@ -435,6 +437,9 @@ const RhythmOptions=({value,onSave,onBack,onCalibrate=null,onLineAdjust=null,cal
 {/* 演奏中は曲名を薄くする(2026-09-27)。既定は ON */}
 {field('演奏中は曲名を薄くする',toggle('hudSongFade'),
               '演奏が始まって4秒たつと、左上の曲名とジャケットを薄くします。目線を道に集めやすくするためです。既定は「ON」です。\nポーズ中は元の濃さに戻ります。スコア・ランク・ライフの表示は薄くなりません。')}
+{/* 歌詞(2026-12-11 r1211-033)。既定は切。歌詞のある曲だけ、判定ラインの下に出る */}
+{field('歌詞',toggle('lyricsDisplay'),
+              '歌詞のある曲で、判定ラインの下に今の行と次の行を出します。歌っている所まで1字ずつ色が進みます。既定は「切」です。\n鑑賞のときは、鑑賞のオプションの「歌詞」で出し入れします。')}
 {field('レーン発光',segments('laneGlow',RHYTHM_LANE_GLOW_LABELS),null,{full:true})}
 {/* ホールド・スライドをなぞる光(2026-11-02 社長「押せてるときは道の押した光が出なくてホールドとかを綺麗になぞってるように」)。既定は ON */}
 {field('ホールド・スライドをなぞる光',toggle('holdTrace'),
