@@ -17,7 +17,7 @@ const ctx = { Math, Object, Array, JSON, String, Number, Set, RHYTHM_LANE_COUNT:
   beatQuestMemberStats: (m) => ({ sp: m.sp, lv: 1, atk: 14, hp: 100 }) };
 vm.createContext(ctx);
 const src = read('monster-hero/src/parts/39-beat-quest-turn.jsx');
-vm.runInContext(`${read('monster-hero/data/assistant-masmon-techs.js')}\n${src}\nthis.T=ASSISTANT_MASMON_TECHS;this.Q={BEAT_QUEST_SONG_GRID,BEAT_QUEST_TURN_BOSSES,beatQuestTechChart,beatQuestTechSection,beatQuestAutoTechs,beatQuestTurnStart,beatQuestTurnOrder,beatQuestTurnApply,beatQuestTurnNow,beatQuestRateOf,beatQuestTechTarget,beatQuestFoeTechNow,beatQuestTechStars,BEAT_QUEST_MUSIC_TECHS,beatQuestTechsOf,beatQuestMonOf,BEAT_QUEST_RUN_KINDS,beatQuestRunPlan,beatQuestRunStart,beatQuestRunSettle,beatQuestRunNext,beatQuestRunSecondKind,BEAT_QUEST_MINION_SONGS,BEAT_QUEST_MINION_SONG_BY_SP,beatQuestPerfOf,beatQuestTechCost,BEAT_QUEST_REST_ID,beatQuestLoadout,beatQuestShortChart,BEAT_QUEST_GUTS_MAX,beatQuestTechById};`, ctx);
+vm.runInContext(`${read('monster-hero/data/assistant-masmon-techs.js')}\n${src}\nthis.T=ASSISTANT_MASMON_TECHS;this.Q={BEAT_QUEST_SONG_GRID,BEAT_QUEST_TURN_BOSSES,beatQuestTechChart,beatQuestTechSection,beatQuestAutoTechs,beatQuestTurnStart,beatQuestTurnOrder,beatQuestTurnApply,beatQuestTurnNow,beatQuestRateOf,beatQuestTechTarget,beatQuestFoeTechNow,beatQuestTechStars,BEAT_QUEST_MUSIC_TECHS,beatQuestTechsOf,beatQuestMonOf,BEAT_QUEST_RUN_KINDS,beatQuestRunPlan,beatQuestRunStart,beatQuestRunSettle,beatQuestRunNext,beatQuestRunSecondKind,BEAT_QUEST_MINION_SONGS,beatQuestPerfOf,beatQuestTechCost,BEAT_QUEST_REST_ID,beatQuestLoadout,beatQuestShortChart,BEAT_QUEST_GUTS_MAX,beatQuestTechById,BEAT_QUEST_GEAR_BASES,BEAT_QUEST_GEAR_BY_ID,BEAT_QUEST_GEAR_KEY,BEAT_QUEST_LOADOUT_KEY,beatQuestNormalizeGear,beatQuestNormalizeLoadout,beatQuestGearFx,beatQuestGearPerf,beatQuestDropChoices,beatQuestRng,BEAT_QUEST_MINION_SONG_BY_SP};`, ctx);
 const Q = ctx.Q;
 const all = [...Object.values(ctx.T.species).flat(), ...Object.values(Q.BEAT_QUEST_MUSIC_TECHS).flat()];
 ok('技表の技は500本を超える(30種)+音楽の技', all.length >= 500 && Object.keys(ctx.T.species).length === 30, `${all.length}本`);
@@ -171,6 +171,59 @@ ok('計算の部品は保存に触れない', !/storeSet|storeGet|localStorage/.
   let rr = spent; const round0 = rr.round; while (rr.round === round0 && !rr.over) { const n = Q.beatQuestTurnNow(rr); rr = Q.beatQuestTurnApply(rr, 1, n.who === 'ally' ? Q.BEAT_QUEST_REST_ID : null); }
   ok('ラウンドが回るとガッツが戻る', rr.members.every((x) => x.guts > 0));
   ok('重撃は威力が1.2倍', (() => { const bb = JSON.parse(JSON.stringify(b)); const sp = Object.keys(ctx.T.species).find((k) => ctx.T.species[k].some((x) => x.id === heavy.id)); bb.members[now.i].sp = sp; const a = Q.beatQuestTurnApply(bb, 1, heavy.id); return a.dealt - b.dealt === Math.round(m.atk * heavy.power * 0.5 * 1.5 * 1.2); })());
+}
+
+// ③ 装備と落とし物
+{
+  ok('装備の保存は新しいキー2つだけ', Q.BEAT_QUEST_GEAR_KEY === 'mh_beat_quest_gear_v1' && Q.BEAT_QUEST_LOADOUT_KEY === 'mh_beat_quest_loadout_v1');
+  ok('装備は11品・どれも得が書いてあり、数字だけの物は「ふつう」だけ', Q.BEAT_QUEST_GEAR_BASES.length === 11 && Q.BEAT_QUEST_GEAR_BASES.every((b) => b.gain && (b.cost || b.rarity === 'N')));
+  const gear = Q.beatQuestNormalizeGear({ items: [{ uid: 'a1', base: 'twin_bell' }, { uid: 'a1', base: 'plain_sword' }, { uid: 'bad uid', base: 'plain_sword' }, { uid: 'a2', base: 'nope' }, { uid: 'a3', base: 'heavy_shield', rarity: 'L' }, 5] });
+  ok('持ち物: かぶりと壊れた値と知らない元は落とし、レア度は元から決める', JSON.stringify(gear.items) === JSON.stringify([{ uid: 'a1', base: 'twin_bell', rarity: 'U' }, { uid: 'a3', base: 'heavy_shield', rarity: 'R' }]));
+  ok('持ち物: 古い値が無くても空で読める', JSON.stringify(Q.beatQuestNormalizeGear(null)) === '{"items":[]}' && JSON.stringify(Q.beatQuestNormalizeLoadout(null, gear)) === '{}');
+  const lo = Q.beatQuestNormalizeLoadout({ Mocchi: { weapon: 'a1', charm: 'a1', deco: 'zz' }, Tiger: { weapon: 'a1', charm: 'a3' } }, gear);
+  ok('付け方: 持っていない物・枠の違う物は外し、同じ物を2体に付けない', JSON.stringify(lo) === JSON.stringify({ Mocchi: { weapon: 'a1' }, Tiger: { charm: 'a3' } }));
+  const party = { members: [{ sp: 'Mocchi', exp: 0 }, { sp: 'Tiger', exp: 0 }, { sp: 'Pixie', exp: 0 }] };
+  const boss = Q.BEAT_QUEST_TURN_BOSSES[0];
+  const g2 = Q.beatQuestNormalizeGear({ items: [{ uid: 's1', base: 'plain_sword' }, { uid: 'c1', base: 'plain_charm' }] });
+  const st = Q.beatQuestTurnStart({ party, boss, tier: 2, equip: { gear: g2, loadout: { Mocchi: { weapon: 's1', charm: 'c1' } } } });
+  const st0 = Q.beatQuestTurnStart({ party, boss, tier: 2 });
+  ok('装備の攻撃・体力は戦いの始めに足す(装備の無い子は変わらない)', st.members[0].atk > st0.members[0].atk && st.members[0].hpMax > st0.members[0].hpMax && st.members[1].atk === st0.members[1].atk);
+  const notes = [{ lane: 0, type: 'TAP', j: 'MARVELOUS' }, { lane: 2, type: 'TAP', j: 'MARVELOUS' }, { lane: 5, type: 'HOLD', j: 'MARVELOUS' }, { lane: 3, type: 'FLICK', j: 'MISS' }];
+  const base = { rate: 0.75, crit: false };
+  ok('二刀の鈴: 外側は2倍・内側は0に数える', Math.abs(Q.beatQuestGearPerf(base, { outer: 1 }, notes).rate - 1) < 1e-9);
+  ok('長押しの杖: 長押しは2倍・タップは半分に数える', Math.abs(Q.beatQuestGearPerf(base, { hold: 1 }, notes).rate - (0.5 + 0.5 + 2) / 4) < 1e-9);
+  ok('装備の無い子・結果にノーツが無いときは成績を変えない', Q.beatQuestGearPerf(base, {}, notes) === base && Q.beatQuestGearPerf(base, { outer: 1 }, null) === base);
+  let b = Q.beatQuestTurnStart({ party, boss, tier: 2 });
+  while (Q.beatQuestTurnNow(b).who !== 'ally') b = Q.beatQuestTurnApply(b, 1, null);
+  const i = Q.beatQuestTurnNow(b).i, tid = b.members[i].techs[0];
+  const withFx = (fx) => { const x = JSON.parse(JSON.stringify(b)); x.members[i].fx = fx; return x; };
+  const d0 = Q.beatQuestTurnApply(b, 1, tid).dealt - b.dealt;
+  ok('賭けの指輪: 95%以上で ×1.6・未満は半分', Q.beatQuestTurnApply(withFx({ gamble: 1 }), 1, tid).dealt - b.dealt === Math.round(d0 * 1.6) || Math.abs(Q.beatQuestTurnApply(withFx({ gamble: 1 }), 1, tid).dealt - b.dealt - d0 * 1.6) <= 1);
+  const hurtB = JSON.parse(JSON.stringify(b)); hurtB.members.forEach((m) => { m.hp = Math.round(m.hpMax / 2); }); hurtB.members[i].fx = { healer: 1 };
+  const healed = Q.beatQuestTurnApply(hurtB, 1, tid);
+  ok('癒しの花: 攻撃の代わりに全員の体力が戻る', healed.dealt === hurtB.dealt && healed.members.every((m, k) => m.hp > hurtB.members[k].hp) && healed.log.slice(-1)[0].k === 'heal');
+  const sx = withFx({ streak: 1 }); sx.members[i].lastTech = tid;
+  ok('連打の手甲: 同じ技を続けると威力 +20%', Math.abs((Q.beatQuestTurnApply(sx, 1, tid).dealt - b.dealt) - d0 * 1.2) <= 1);
+  // 敵の番
+  let f = Q.beatQuestTurnStart({ party, boss, tier: 2 }); while (Q.beatQuestTurnNow(f).who !== 'foe') f = Q.beatQuestTurnApply(f, 1, f.members[Q.beatQuestTurnNow(f).i].techs[0]);
+  const sumHp = (x) => x.members.reduce((n, m) => n + m.hp, 0);
+  const fx = (o) => { const x = JSON.parse(JSON.stringify(f)); x.members[0].fx = o; return x; };
+  const lost = (x, r) => sumHp(x) - sumHp(Q.beatQuestTurnApply(x, r, null));
+  ok('重い盾: 敵の番の成績 +15%(傷が減る)', lost(fx({ guardUp: 0.15 }), 0.5) < lost(f, 0.5));
+  ok('ムーの角笛・呪いの仮面: 敵の技の傷が増える', lost(fx({ foeHurt: 0.3 }), 0.2) > lost(f, 0.2));
+  // 落とし物
+  const r = Q.beatQuestRng(7);
+  const dc = Q.beatQuestDropChoices({ won: true }, r), dc2 = Q.beatQuestDropChoices({ won: true, extra: 1 }, Q.beatQuestRng(7));
+  ok('落とし物は3つ(呪いの仮面で増える)・かぶらない・知っている元だけ', dc.length === 3 && dc2.length === 4 && new Set(dc).size === 3 && dc.every((x) => Q.BEAT_QUEST_GEAR_BY_ID[x]));
+  const rare = (o) => { let n = 0; const rr = Q.beatQuestRng(11); for (let k = 0; k < 300; k++) n += Q.beatQuestDropChoices(o, rr).filter((x) => Q.BEAT_QUEST_GEAR_BY_ID[x].rarity !== 'N').length; return n; };
+  ok('ミミックを倒すとレア以上が出やすい', rare({ won: true, mimic: true }) > rare({ won: true }) && rare({ won: true }) > rare({ won: false }));
+  let rb = Q.beatQuestRunStart({ party, boss, tier: 2, seed: 3 }); while (!rb.over) { const n = Q.beatQuestTurnNow(rb); rb = Q.beatQuestTurnApply(rb, 1, n.who === 'ally' ? rb.members[n.i].techs[0] : null); }
+  rb = Q.beatQuestRunSettle(rb);
+  ok('戦いが決まると落とし物の候補が出る(同じ遠征・同じ戦いならいつも同じ)', rb.run.drop.length === 3 && rb.run.dropTaken === '' && JSON.stringify(Q.beatQuestRunSettle({ ...rb, run: { ...rb.run, settled: -1 } }).run.drop) === JSON.stringify(rb.run.drop));
+  const nx = Q.beatQuestRunNext(rb, party);
+  ok('次の戦いでは落とし物の候補は空に戻る', Array.isArray(nx.run.drop) && nx.run.drop.length === 0);
+  const play = read('monster-hero/src/parts/30-rhythm-play.jsx');
+  ok('演奏画面: ターン制の番だけ、ノーツごとの判定を結果に添える', play.includes("...(dungeonRef.current&&dungeonRef.current.quest&&dungeonRef.current.quest.turn?{questNotes:run.notes.map(n=>({lane:n.lane,type:n.type,j:n._rhythmFinalJudgment||'MISS'}))}:{}),"));
 }
 
 console.log(ng ? `\nNG ${ng} 件` : '\nすべて OK');
