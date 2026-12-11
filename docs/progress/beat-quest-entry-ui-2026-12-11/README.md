@@ -25,7 +25,7 @@
 
 - 立ち絵: 連れていく3体の味方モンスターの絵(止め絵はモッチー `images/monsters/mocchi.png`・ライガー `tiger.PNG`・ピクシー `pixie.png`。選ぶ窓はゴーレム・スエゾー・ハムを足した6種)
 - パンドラ `images/monsters/pandora.PNG`(味方の絵)・ジャック `images/enemies/jack-pose.png`(今は敵の絵しか無い)
-- ボスの曲のジャケット: `images/song-art/sheriruth.jpg`(今週のボス ナーガの曲。週で替わる)
+- ボスの曲のジャケット: 今週のボス(ターン制のボス・週で替わる。止め絵はウンディーネの曲)の曲の絵 `images/song-art/*`
 - ダンジョンの札: `images/story-bg/xmas_secret_passage.jpg` / 無限回廊の札: `images/story-bg/xmas_mirror_hall.jpg`(クリスマスのお話の背景を借りている。専用の絵ができたら差し替える)
 - レーン・ノーツ・イコライザー・照明・波形は絵でなく CSS と SVG で描いている
 
