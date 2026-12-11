@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: 15c90ff41a533e60
+// generated-sha256: 335169a18e3e299a
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -25037,7 +25037,7 @@ function cloudAuthShowHandoffNote(sent) {
       title.textContent = sent ? 'ログインできました' : 'ログインを渡せませんでした';
       const body = document.createElement('div');
       body.style.cssText = 'margin-top:4px;font-size:13px;font-weight:700;color:#b4c1d5';
-      body.textContent = sent ? 'ホーム画面のアプリに戻ってください。このページは閉じてかまいません。' : 'アプリに戻って、もう一度つないでください。';
+      body.textContent = sent ? 'ホーム画面のアプリに戻ってください。このページは閉じてかまいません。' : 'アプリに戻って、もう一度連携してください。';
       const close = document.createElement('button');
       close.type = 'button';
       close.textContent = '閉じる';
@@ -25098,15 +25098,15 @@ async function mhCloudSignOut() {
 }
 
 const cloudAuthReasonText = (reason) => ({
-  in_app_browser: 'アプリの中のブラウザではつなげません。Safari か Chrome で開いてください',
-  no_crypto: 'このブラウザではつなげません',
+  in_app_browser: 'アプリの中のブラウザでは連携できません。Safari か Chrome で開いてください',
+  no_crypto: 'このブラウザでは連携できません',
   storage: '端末に書き込めませんでした',
   provider_error: 'ログインが取り消されました',
-  expired: '時間がたちすぎました。もう一度つないでください',
+  expired: '時間がたちすぎました。もう一度連携してください',
   exchange_failed: 'ログインを受け取れませんでした',
   bad_provider: '入口の名前がちがいます',
   no_redirect: '戻る先が分かりません',
-}[reason] || 'つなげませんでした');
+}[reason] || '連携できませんでした');
 
 // 起動時に1回だけ: ログインから戻ってきたかを見る(待っている合言葉があるときだけ動く)
 const mhCloudAuthBoot = (() => {
@@ -25534,18 +25534,18 @@ async function mhCloudForget() {
 }
 
 const cloudSaveReasonText = (reason) => ({
-  not_signed_in: 'つないでいません',
-  empty: '預けるデータがありません',
-  upload: '預けられませんでした。通信を確かめてください',
+  not_signed_in: '連携していません',
+  empty: '保存するデータがありません',
+  upload: '保存できませんでした。通信を確かめてください',
   network: '通信できませんでした',
   conflict: '別の端末のデータがあります',
   no_cloud: 'クラウドにデータがありません',
-  already: 'このデータはもう戻してあります',
+  already: 'このデータはもう復元してあります',
   download: 'クラウドから受け取れませんでした',
   broken: 'クラウドのデータが読めませんでした',
-  keep_failed: 'いまのデータを控えられなかったので、戻すのをやめました',
-  apply_failed: '戻せませんでした',
-  no_restore: '戻す仕組みが読み込めていません',
+  keep_failed: 'いまのデータを控えられなかったので、復元をやめました',
+  apply_failed: '復元できませんでした',
+  no_restore: '復元の仕組みが読み込めていません',
   bad_slot: '枠の名前がちがいます',
 }[reason] || '失敗しました');
 
@@ -47797,6 +47797,18 @@ const CloudSummaryCard = ({ title, sub, summary, fresh = false, data }) => (
   </div>
 );
 
+// 連携の説明(社長 2026-12-11「連携とか復元の説明もいれてほしい」)。できること・復元の手順・ファイルやコードとの違いを短く
+const CloudLinkGuide = () => (
+  <div data-cloud-link-guide className="rounded-2xl border border-[var(--mh-border)] bg-[var(--mh-surface-low)] p-3">
+    <div className="text-[11px] font-bold text-[var(--mh-muted)]">連携するとできること</div>
+    <ul className="mt-1 flex flex-col gap-1 text-[13px] font-bold leading-relaxed">
+      <li style={JA_LABEL_STYLE}>・遊びの区切りごとに、セーブを自動で保存</li>
+      <li style={JA_LABEL_STYLE}>・機種変更のときは、新しい端末で同じ Google と連携 →「クラウドから復元」</li>
+    </ul>
+    <div style={JA_LABEL_STYLE} className="mt-2 text-[11px] font-bold leading-relaxed text-[var(--mh-muted)]">「バックアップ」「復元」のタブは、ファイルやコードで自分で控えるやり方です。どちらも使えます。</div>
+  </div>
+);
+
 function CloudBackupSheet({ onClose, initialView = 'main', zIndex }) {
   const [session, setSession] = useState(() => cloudReadSession());
   const [slots, setCloudSlots] = useState(null);
@@ -47832,20 +47844,20 @@ function CloudBackupSheet({ onClose, initialView = 'main', zIndex }) {
     setBusy(label); setNote('');
     try { return await fn(); } finally { setBusy(''); }
   };
-  const backupNow = () => run('預けています…', async () => {
+  const backupNow = () => run('保存しています…', async () => {
     const r = await mhCloudBackupNow();
-    if (r.ok) { setNote(`預けました(${cloudFmtTime(r.at)})`); await reload(); return; }
+    if (r.ok) { setNote(`保存しました(${cloudFmtTime(r.at)})`); await reload(); return; }
     if (r.reason === 'conflict') { setConflict(r); setView('conflict'); return; }
     setNote(cloudSaveReasonText(r.reason));
   });
-  const restore = (fromSlot, backupSlot) => run('戻しています…', async () => {
+  const restore = (fromSlot, backupSlot) => run('復元しています…', async () => {
     const r = await mhCloudRestore(fromSlot, backupSlot);
-    if (r.ok && r.reload) { setNote('戻しました。ゲームを開き直します'); setTimeout(() => window.location.reload(), 900); return; }
+    if (r.ok && r.reload) { setNote('復元しました。ゲームを開き直します'); setTimeout(() => window.location.reload(), 900); return; }
     setNote(cloudSaveReasonText(r.reason)); setView('main');
   });
-  const keepLocal = () => run('預けています…', async () => {
+  const keepLocal = () => run('保存しています…', async () => {
     const r = await mhCloudKeepLocal();
-    setNote(r.ok ? 'この端末のデータを預けました' : cloudSaveReasonText(r.reason));
+    setNote(r.ok ? 'この端末のデータを保存しました' : cloudSaveReasonText(r.reason));
     setView('main'); await reload();
   });
   const forget = () => run('消しています…', async () => {
@@ -47853,8 +47865,8 @@ function CloudBackupSheet({ onClose, initialView = 'main', zIndex }) {
     setNote(r.ok ? 'クラウドのデータを消しました' : cloudSaveReasonText(r.reason));
     setView('main'); await reload();
   });
-  const signOut = () => run('外しています…', async () => {
-    await mhCloudSignOut(); setSession(null); setCloudSlots(null); setNote('つなぎを外しました');
+  const signOut = () => run('解除しています…', async () => {
+    await mhCloudSignOut(); setSession(null); setCloudSlots(null); setNote('連携を解除しました');
   });
   const signIn = () => run('開いています…', async () => {
     const r = await mhCloudSignIn('google');
@@ -47866,16 +47878,17 @@ function CloudBackupSheet({ onClose, initialView = 'main', zIndex }) {
   const disabled = !!busy;
   const msg = (busy || note) && <p data-cloud-note className="text-[11px] font-bold text-amber-200">{busy || note}</p>;
 
-  let title = 'クラウドに預ける';
+  let title = 'アカウント連携';
   let body; let footer;
   if (!session) {
     body = (
       <>
-        <PlateButton wide data-cloud-signin="google" disabled={disabled} onClick={signIn}>Google でつなぐ</PlateButton>
+        <PlateButton wide data-cloud-signin="google" disabled={disabled} onClick={signIn}>Google で連携する</PlateButton>
+        <CloudLinkGuide/>
         <div className="rounded-2xl border border-[var(--mh-border)] bg-[var(--mh-surface-low)] p-3">
-          <div className="text-[11px] font-bold text-[var(--mh-muted)]">預けるもの</div>
+          <div className="text-[11px] font-bold text-[var(--mh-muted)]">保存するもの</div>
           <div className="mt-1 text-[13px] font-black">この端末のセーブデータだけ</div>
-          <div style={JA_LABEL_STYLE} className="mt-1 text-[11px] font-bold leading-relaxed text-[var(--mh-muted)]">メールアドレスや名前はゲームに出しません。いつでも外せます。</div>
+          <div style={JA_LABEL_STYLE} className="mt-1 text-[11px] font-bold leading-relaxed text-[var(--mh-muted)]">メールアドレスや名前はゲームに出しません。連携はいつでも解除できます。</div>
         </div>
         {msg}
       </>
@@ -47885,10 +47898,10 @@ function CloudBackupSheet({ onClose, initialView = 'main', zIndex }) {
     const cloud = conflict && conflict.cloud;
     body = (
       <>
-        <p style={JA_LABEL_STYLE} className="text-[13px] font-bold leading-relaxed">別の端末で預けたデータが、クラウドにあります。</p>
-        <CloudSummaryCard data={{ 'data-cloud-conflict-card': 'cloud' }} title="クラウド" sub={`最後に預けた ${cloudFmtTime(cloud && cloud.saved_at)}`} summary={cloud && cloud.summary} fresh/>
+        <p style={JA_LABEL_STYLE} className="text-[13px] font-bold leading-relaxed">別の端末で保存したデータが、クラウドにあります。</p>
+        <CloudSummaryCard data={{ 'data-cloud-conflict-card': 'cloud' }} title="クラウド" sub={`最後に保存 ${cloudFmtTime(cloud && cloud.saved_at)}`} summary={cloud && cloud.summary} fresh/>
         <CloudSummaryCard data={{ 'data-cloud-conflict-card': 'local' }} title="この端末" sub="いま遊んでいるデータ" summary={local}/>
-        <p style={JA_LABEL_STYLE} className="text-[11px] font-bold leading-relaxed text-[var(--mh-muted)]">選ばなかった方も控えに残るので、あとから戻せます。</p>
+        <p style={JA_LABEL_STYLE} className="text-[11px] font-bold leading-relaxed text-[var(--mh-muted)]">選ばなかった方も控えに残るので、あとから復元できます。</p>
         {msg}
       </>
     );
@@ -47899,34 +47912,34 @@ function CloudBackupSheet({ onClose, initialView = 'main', zIndex }) {
       </div>
     );
   } else if (view === 'restore') {
-    title = 'クラウドのデータで戻します';
+    title = 'クラウドから復元します';
     body = (
       <>
         <div className="rounded-2xl border border-[var(--mh-border)] bg-[var(--mh-surface-low)] p-3">
-          <div className="text-[11px] font-bold text-[var(--mh-muted)]">戻すデータ</div>
+          <div className="text-[11px] font-bold text-[var(--mh-muted)]">復元するデータ</div>
           <div className="text-[20px] font-black tabular-nums">{cloudFmtTime(latest && latest.saved_at)}</div>
           <div className="text-[11px] font-bold text-[var(--mh-muted)]">ブリーダーLv {cloudFmtNum(latest && latest.summary && latest.summary.lv)} · マスモン {cloudFmtNum(latest && latest.summary && latest.summary.mons)}体</div>
         </div>
         <div className="rounded-2xl border border-[var(--mh-border)] bg-[var(--mh-surface-low)] p-3">
           <div className="text-[11px] font-bold text-[var(--mh-muted)]">いまの端末のデータ</div>
-          <div className="mt-1 text-[13px] font-black">戻す前に控えを取ります</div>
+          <div className="mt-1 text-[13px] font-black">復元する前に控えを取ります</div>
           <div style={JA_LABEL_STYLE} className="mt-1 text-[11px] font-bold leading-relaxed text-[var(--mh-muted)]">控えはクラウドと端末の両方に残ります。</div>
         </div>
-        <p style={JA_LABEL_STYLE} className="text-[11px] font-bold text-[var(--mh-muted)]">戻したあと、ゲームを開き直します。</p>
+        <p style={JA_LABEL_STYLE} className="text-[11px] font-bold text-[var(--mh-muted)]">復元したあと、ゲームを開き直します。</p>
         {msg}
       </>
     );
     footer = (
       <div className="flex gap-2 w-full">
         <PlateButton thin className="flex-1" disabled={disabled} onClick={() => setView('main')}>キャンセル</PlateButton>
-        <PlateButton className="flex-1" data-cloud-restore-go disabled={disabled} onClick={() => restore('latest', 'before_restore')}>戻す</PlateButton>
+        <PlateButton className="flex-1" data-cloud-restore-go disabled={disabled} onClick={() => restore('latest', 'before_restore')}>復元する</PlateButton>
       </div>
     );
   } else if (view === 'forget') {
     title = 'クラウドのデータを消します';
     body = (
       <>
-        <p style={JA_LABEL_STYLE} className="text-[13px] font-bold leading-relaxed">預けたデータと控えを、クラウドから全部消します。この端末のデータは消えません。</p>
+        <p style={JA_LABEL_STYLE} className="text-[13px] font-bold leading-relaxed">保存したデータと控えを、クラウドから全部消します。この端末のデータは消えません。</p>
         {msg}
       </>
     );
@@ -47941,25 +47954,29 @@ function CloudBackupSheet({ onClose, initialView = 'main', zIndex }) {
       <>
         <div data-cloud-status className="rounded-2xl border border-[var(--mh-border)] bg-[var(--mh-surface-low)] p-3">
           <div className="flex items-center gap-2">
-            <span className="rounded-lg border border-[#34d399] bg-[#064e3b] px-2 text-[11px] font-black leading-5 text-[#a7f3d0]">つないでいます</span>
-            <span className="ml-auto text-[11px] font-bold text-[var(--mh-muted)]">Google</span>
+            <span className="rounded-lg border border-[#34d399] bg-[#064e3b] px-2 text-[11px] font-black leading-5 text-[#a7f3d0]">Google と連携中</span>
+            
           </div>
-          <div className="mt-2 text-[11px] font-bold text-[var(--mh-muted)]">最後に預けた日時</div>
-          <div className="text-[20px] font-black tabular-nums">{latest ? cloudFmtTime(latest.saved_at) : 'まだ預けていません'}</div>
+          <div className="mt-2 text-[11px] font-bold text-[var(--mh-muted)]">最後に保存した日時</div>
+          <div className="text-[20px] font-black tabular-nums">{latest ? cloudFmtTime(latest.saved_at) : 'まだ保存していません'}</div>
           {latest && <div className="text-[11px] font-bold text-[var(--mh-muted)]">{latest.device_id === cloudDeviceId() ? 'この端末から' : '別の端末から'} · {cloudFmtSize(latest.size_bytes)}</div>}
         </div>
         {cstate.conflictRev ? (
           <TapCard data-cloud-conflict-wait onClick={openConflict} className="rounded-2xl border-2 border-[#fde047] bg-[#2a2610] p-3 text-left">
             <div className="text-[13px] font-black">別の端末のデータがあります</div>
-            <div className="text-[11px] font-bold text-[var(--mh-muted)]">どちらで遊ぶか選ぶまで、自動では預けません</div>
+            <div style={JA_LABEL_STYLE} className="text-[11px] font-bold text-[var(--mh-muted)]">選ぶまで、自動では保存しません</div>
           </TapCard>
         ) : null}
-        <LampToggle data-cloud-auto on={cstate.auto} label="自動で預ける" sub="遊びの区切りごと"
+        <LampToggle data-cloud-auto on={cstate.auto} label="自動で保存" sub="遊びの区切りごと"
           onChange={(on) => { mhCloudSetAuto(on); setCstate(cloudReadState()); }}/>
-        <PlateButton wide data-cloud-backup-now disabled={disabled} onClick={backupNow}>いま預ける</PlateButton>
+        <PlateButton wide data-cloud-backup-now disabled={disabled} onClick={backupNow}>いま保存する</PlateButton>
         <div className="grid grid-cols-2 gap-2">
-          <PlateButton thin data-cloud-restore disabled={disabled || !latest} onClick={() => setView('restore')}>クラウドから戻す</PlateButton>
-          <PlateButton thin data-cloud-signout disabled={disabled} onClick={signOut}>つなぎを外す</PlateButton>
+          <PlateButton thin data-cloud-restore disabled={disabled || !latest} onClick={() => setView('restore')}>クラウドから復元</PlateButton>
+          <PlateButton thin data-cloud-signout disabled={disabled} onClick={signOut}>連携を解除</PlateButton>
+        </div>
+        <div data-cloud-restore-howto className="rounded-2xl border border-[var(--mh-border)] bg-[var(--mh-surface-low)] p-3">
+          <div className="text-[11px] font-bold text-[var(--mh-muted)]">機種変更のとき</div>
+          <div style={JA_LABEL_STYLE} className="mt-1 text-[13px] font-bold leading-relaxed">新しい端末で同じ Google と連携し、「クラウドから復元」を押します。</div>
         </div>
         <button type="button" data-cloud-forget disabled={disabled || !slots || !(slots.latest || slots.before_restore || slots.not_chosen)}
           onClick={() => setView('forget')} className="min-h-[44px] text-[11px] font-bold text-[var(--mh-muted)] underline disabled:opacity-40">クラウドのデータを消す</button>
@@ -47969,7 +47986,7 @@ function CloudBackupSheet({ onClose, initialView = 'main', zIndex }) {
   }
 
   return (
-    <ModalSheet title={title} label="クラウドに預ける" onClose={busy ? null : onClose} dataProps={{ 'data-cloud-backup-sheet': view }} {...(zIndex ? { zIndex } : {})}
+    <ModalSheet title={title} label="アカウント連携" onClose={busy ? null : onClose} dataProps={{ 'data-cloud-backup-sheet': view }} {...(zIndex ? { zIndex } : {})}
       footer={footer || <ModalSheetButton back onClick={busy ? undefined : onClose}>閉じる</ModalSheetButton>}>
       <div className="flex flex-col gap-2">{body}</div>
     </ModalSheet>
@@ -47997,7 +48014,7 @@ function CloudConflictNotice() {
       style={{ top: 'calc(8px + env(safe-area-inset-top))', zIndex: 2147483646 }}>
       <TapCard onClick={() => setOpen(true)} className="min-w-0 flex-1 bg-transparent p-1 text-left">
         <div style={JA_LABEL_STYLE} className="text-[13px] font-black leading-snug">別の端末のデータがあります</div>
-        <div style={JA_LABEL_STYLE} className="text-[11px] font-bold text-[var(--mh-muted)]">選ぶまで、クラウドに自動で預けません</div>
+        <div style={JA_LABEL_STYLE} className="text-[11px] font-bold text-[var(--mh-muted)]">選ぶまで、自動では保存しません</div>
       </TapCard>
       <button type="button" aria-label="この知らせを閉じる" onClick={() => setHidden(true)}
         className="shrink-0 w-11 min-h-[44px] rounded-xl text-[16px] font-black text-[var(--mh-muted)]">✕</button>
@@ -48026,14 +48043,14 @@ function CloudBackupEntry() {
   if (!cloudBackupEntryVisible()) return null;
   const session = cloudReadSession();
   const state = cloudReadState();
-  const line = !session ? 'Google でつなぐと、自動で預けます'
+  const line = !session ? '未連携 · Google と連携すると自動で保存'
     : state.conflictRev ? '別の端末のデータがあります'
-    : state.lastAt ? `最後に預けた ${cloudFmtTime(state.lastAt)}`
-    : 'つないでいます';
+    : state.lastAt ? `Google と連携中 · 最後に保存 ${cloudFmtTime(state.lastAt)}`
+    : 'Google と連携中';
   return (
     <div data-cloud-backup-entry={session ? 'on' : 'off'} data-tick={tick} className="mb-3 flex items-center gap-2 rounded-2xl border border-[var(--mh-border)] bg-[var(--mh-surface-low)] px-3 py-2 text-left">
       <div className="min-w-0 flex-1">
-        <div className="text-[13px] font-black leading-tight text-white">クラウドに預ける</div>
+        <div className="text-[13px] font-black leading-tight text-white">アカウント連携</div>
         <div style={JA_LABEL_STYLE} className="text-[11px] font-bold leading-snug text-[var(--mh-muted)]">{line}</div>
       </div>
       <PlateButton thin className="shrink-0" data-cloud-entry-open onClick={() => setOpen(true)}>開く ▶</PlateButton>
@@ -65762,7 +65779,7 @@ function CloudAuthDebugPanel() {
   }, []);
   // 段4: ホーム画面のアプリへログインが渡ったら読み直す
   useEffect(() => {
-    const onAuth = () => { setSession(cloudReadSession()); setNote('Google でつなぎました'); };
+    const onAuth = () => { setSession(cloudReadSession()); setNote('Google と連携しました'); };
     window.addEventListener('mh-cloud-auth', onAuth);
     return () => window.removeEventListener('mh-cloud-auth', onAuth);
   }, []);
@@ -65775,13 +65792,13 @@ function CloudAuthDebugPanel() {
   const signOut = async () => {
     setBusy(true);
     await mhCloudSignOut();
-    setSession(null); setRows(null); setNote('つなぎを外しました'); setBusy(false);
+    setSession(null); setRows(null); setNote('連携を解除しました'); setBusy(false);
   };
   const readRows = async () => {
     setBusy(true); setNote('');
     const s = await mhCloudGetSession();
     setSession(s);
-    if (!s) { setNote('つないでいません'); setBusy(false); return; }
+    if (!s) { setNote('連携していません'); setBusy(false); return; }
     const res = await cloudAuthFetch('/rest/v1/cloud_saves?select=slot,rev,saved_at', { method: 'GET', token: s.access_token });
     setRows(res.ok && Array.isArray(res.json) ? res.json : null);
     if (!res.ok) setNote(`表を読めませんでした(${res.status})`);
@@ -65792,26 +65809,26 @@ function CloudAuthDebugPanel() {
   const expires = session ? new Date(session.expires_at * 1000).toLocaleTimeString() : '';
   return (
     <section data-cloud-auth-debug className="rounded-2xl border border-cyan-500/40 bg-cyan-950/15 p-3">
-      <h3 className="text-[12px] font-black text-cyan-200">⑤ クラウドに預ける(ログインの試し)</h3>
+      <h3 className="text-[12px] font-black text-cyan-200">⑤ アカウント連携(ログインの試し)</h3>
       <p className="mt-0.5 mb-2 text-[10px] font-bold leading-relaxed text-slate-400">
         まだ公開していません。つなぐ・外すだけで、セーブには触れません。
       </p>
       <p data-cloud-auth-state className="mb-2 rounded-xl bg-black/30 px-2.5 py-2 text-[11px] font-black text-white">
         {session
-          ? `つないでいます(${session.providers.map(p => CLOUD_AUTH_PROVIDER_LABEL[p] || p).join('・') || '—'}・${session.user_id.slice(0, 8)}…・鍵は ${expires} まで)`
-          : 'つないでいません'}
+          ? `Google と連携中(${session.providers.map(p => CLOUD_AUTH_PROVIDER_LABEL[p] || p).join('・') || '—'}・${session.user_id.slice(0, 8)}…・鍵は ${expires} まで)`
+          : '連携していません'}
       </p>
       <div className="grid grid-cols-2 gap-2">
         {/* X ログインはあと回し(r1211-015)。足すときは CLOUD_AUTH_PROVIDERS にある 'x' のボタンをここへ並べるだけ */}
-        <button type="button" data-cloud-signin="google" disabled={busy} onClick={() => signIn('google')} className={`${btn} col-span-2`}>Google でつなぐ</button>
+        <button type="button" data-cloud-signin="google" disabled={busy} onClick={() => signIn('google')} className={`${btn} col-span-2`}>Google で連携する</button>
         <button type="button" data-cloud-read disabled={busy || !session} onClick={readRows} className={btn}>預けた枠を読む</button>
-        <button type="button" data-cloud-signout disabled={busy || !session} onClick={signOut} className={btn}>つなぎを外す</button>
+        <button type="button" data-cloud-signout disabled={busy || !session} onClick={signOut} className={btn}>連携を解除</button>
       </div>
-      <button type="button" data-cloud-open-sheet onClick={() => setSheet(true)} className={`${btn} mt-2 w-full`}>預ける窓を開く(段2)</button>
+      <button type="button" data-cloud-open-sheet onClick={() => setSheet(true)} className={`${btn} mt-2 w-full`}>連携の窓を開く</button>
       {sheet && <CloudBackupSheet onClose={() => { setSheet(false); setSession(cloudReadSession()); }}/>}
       {rows && (
         <p className="mt-2 text-[10px] font-bold text-slate-300">
-          {rows.length ? rows.map(r => `${r.slot} rev${r.rev}`).join(' / ') : '預けた枠はまだありません'}
+          {rows.length ? rows.map(r => `${r.slot} rev${r.rev}`).join(' / ') : '保存した枠はまだありません'}
         </p>
       )}
       {note && <p data-cloud-auth-note className="mt-2 text-[10px] font-bold text-amber-200">{note}</p>}
