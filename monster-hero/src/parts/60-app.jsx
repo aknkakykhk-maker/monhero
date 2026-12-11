@@ -8805,6 +8805,8 @@ function MonsterHeroGame() {
         const k = window.localStorage.key(i);
         if (k && k.startsWith('mh_')) data[k] = window.localStorage.getItem(k);
       }
+      // あつ～るの保存も一緒に(data/mhsave-backup.js の一覧。端末にあるときだけ)
+      try { if (typeof window.mhAddExtraBackupKeys === 'function') window.mhAddExtraBackupKeys(data); } catch {}
       const json = JSON.stringify(data);
       const code = btoa(unescape(encodeURIComponent(json)));
       setBackupCode(code);
@@ -8836,6 +8838,8 @@ function MonsterHeroGame() {
       if (k && k.startsWith('mh_')) data[k] = window.localStorage.getItem(k);
     }
     if (!Object.keys(data).length) return '';
+    // あつ～るの保存も一緒に(mh_ のキーがあるときだけ書き出すのは今までどおり)
+    try { if (typeof window.mhAddExtraBackupKeys === 'function') window.mhAddExtraBackupKeys(data); } catch {}
     return btoa(unescape(encodeURIComponent(JSON.stringify(data))));
   };
   const backupFileStamp = () => {
@@ -20811,6 +20815,8 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
     <><main className={`mh-title-gate ${titleFromBoot?'from-boot':''}`} aria-label="Monster Hero タイトル画面">
       <img className="mh-title-backdrop" src={titleArtSrc(titleArt, titleShape)} alt="" aria-hidden="true"/><img className="mh-title-visual" src={titleArtSrc(titleArt, titleShape)} alt="モンスターヒーロー タイトル画面"/>
       <header className="mh-title-header"><div className="mh-title-build"><b>VERSION</b><span>{BUILD_DATE}</span><b>PLAYER ID</b><span>{titlePlayerId}</span></div><div className="mh-title-actions"><button onPointerDown={e=>e.stopPropagation()} onClick={e=>{e.stopPropagation();openChangelog()}}><Sparkles size={19}/><span>更新履歴</span>{hasUnreadChangelog&&<em data-changelog-entry-count={changelogUnreadCount} aria-label={`未読${changelogUnreadCount}件`}>{changelogUnreadCount>99?'99+':changelogUnreadCount}</em>}</button><button onPointerDown={e=>e.stopPropagation()} onClick={e=>{e.stopPropagation();setShowTitleSettings(true)}}><Settings size={19}/><span>設定</span></button></div></header>
+      {/* ツール「あつ～る」の入口(右下にひっそり・41-atsutool-launch.jsx)。更新履歴・ヘルプには載せない */}
+      {!titleModal&&typeof AtsutoolEntry==='function'&&<AtsutoolEntry/>}
       <button type="button" className="mh-title-start" disabled={!!titleModal || titleStarting} onPointerDown={startGame} aria-label="トップ画面へ進む"></button>{titleModal}
     </main>{updateNotice}{storageTroubleNotice}{typeof CloudConflictNotice==='function'&&<CloudConflictNotice/>}</>
   );
