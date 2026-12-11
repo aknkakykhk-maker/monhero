@@ -88,8 +88,12 @@ const introStoryKeys = (except = []) => {
     .map(([name]) => (src.match(new RegExp(`const ${name} = '([^']+)'`)) || [])[1]).filter(Boolean);
 };
 // except … そのお話を確かめる検査が、自分のお話だけは「見た」にしないための id の一覧(例 ['assistant_chat_story'])
+// 「アカウント連携のおすすめ」(41-cloud-backup-ui.jsx の CloudLinkTip・2026-12-11 r1211-029)も、HOME に入って2.5秒後に画面を覆う一度きりの窓なので見たことにする。
+//   ほかの窓が開いていると出ないため、出るかどうかが検査ごとに揺れ、HOME のボタンを押せずに止まっていた(raid-jack-screen-browser-check など)。
+//   その窓を確かめる検査は except に 'cloud_link_tip' を入れる
+const CLOUD_LINK_TIP_SEEN_KEY = 'mh_cloud_link_tip_seen_v1';
 const eventStorySeed = ({ except = [] } = {}) => ({
-  content: `(() => { try { localStorage.setItem(${JSON.stringify(eventStoryKey())}, ${JSON.stringify(JSON.stringify(eventStoryIds().filter((id) => !except.includes(id))))}); ${introStoryKeys(except).map((k) => `localStorage.setItem(${JSON.stringify(k)}, 'true');`).join(' ')} } catch (e) {} })();`,
+  content: `(() => { try { localStorage.setItem(${JSON.stringify(eventStoryKey())}, ${JSON.stringify(JSON.stringify(eventStoryIds().filter((id) => !except.includes(id))))}); ${introStoryKeys(except).map((k) => `localStorage.setItem(${JSON.stringify(k)}, 'true');`).join(' ')} ${except.includes('cloud_link_tip') ? '' : `if (localStorage.getItem(${JSON.stringify(CLOUD_LINK_TIP_SEEN_KEY)}) === null) localStorage.setItem(${JSON.stringify(CLOUD_LINK_TIP_SEEN_KEY)}, JSON.stringify({ v: 1, at: 0 }));`} } catch (e) {} })();`,
 });
 
 // 起動直後に画面いっぱいへ出る「一度きりの案内」。押さずに進めないので、検査では出さない。
