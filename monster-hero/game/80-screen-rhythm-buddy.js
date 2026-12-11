@@ -4473,6 +4473,26 @@ const beatQuestTurnBegin = tier => BEAT_QUEST_STORE.update(s => {
     last: null
   };
 });
+const beatQuestTurnRest = () => BEAT_QUEST_STORE.update(s => {
+  const now = s.battle ? beatQuestTurnNow(s.battle) : null;
+  if (!now || now.who !== 'ally') return null;
+  return {
+    battle: beatQuestTurnApply(s.battle, 0, BEAT_QUEST_REST_ID)
+  };
+});
+const beatQuestSetTechs = (sp, ids) => BEAT_QUEST_STORE.update(s => {
+  const list = [...new Set((Array.isArray(ids) ? ids : []).filter(x => typeof x === 'string'))].slice(0, BEAT_QUEST_TECH_MAX);
+  const techs = {
+    ...(s.party.techs || {})
+  };
+  if (list.length) techs[sp] = list;else delete techs[sp];
+  return {
+    party: {
+      ...s.party,
+      techs
+    }
+  };
+});
 const beatQuestRunAdvance = () => BEAT_QUEST_STORE.update(s => s.battle ? {
   battle: beatQuestRunNext(s.battle, s.party)
 } : null);
@@ -4481,10 +4501,12 @@ const beatQuestTurnClose = () => BEAT_QUEST_STORE.update(() => ({
 }));
 const beatQuestTurnDone = async (result, quest) => {
   if (!quest || !quest.turn) return;
-  const rate = beatQuestRateOf(result);
   await BEAT_QUEST_STORE.update(s => {
     if (!s.battle || s.battle.over) return null;
-    const battle = beatQuestRunSettle(beatQuestTurnApply(s.battle, rate, quest.techId || null));
+    const now = beatQuestTurnNow(s.battle);
+    const tech = now && now.who === 'ally' && quest.techId ? beatQuestTechById(s.battle.members[now.i].sp, quest.techId) : null;
+    const perf = beatQuestPerfOf(result, tech ? tech.habit : null);
+    const battle = beatQuestRunSettle(beatQuestTurnApply(s.battle, perf, quest.techId || null));
     if (!battle.over || battle.run && !battle.run.ended) return {
       battle
     };
@@ -4512,6 +4534,7 @@ const beatQuestTurnDone = async (result, quest) => {
     return {
       battle,
       party: {
+        ...s.party,
         members,
         bank
       },
@@ -4550,6 +4573,7 @@ const beatQuestFinishBattle = async (result, quest) => {
     const lvUp = members.map((m, i) => beatQuestLevelOf(m.exp).lv - beatQuestLevelOf(s.party.members[i].exp).lv);
     return {
       party: {
+        ...s.party,
         members,
         bank
       },
@@ -4818,6 +4842,7 @@ const beatQuestSetMember = (slot, sp) => BEAT_QUEST_STORE.update(s => {
   };
   return {
     party: {
+      ...s.party,
       members,
       bank
     }
@@ -5026,6 +5051,7 @@ const BeatQuestScreen = ({
   const song = beatQuestSongOf(boss);
   const [diff, setDiff] = React.useState('HARD');
   const [pickSlot, setPickSlot] = React.useState(null);
+  const [techOpen, setTechOpen] = React.useState(false);
   const [showLast, setShowLast] = React.useState(true);
   const party = st.party;
   const el = BEAT_QUEST_ELEMENTS[boss.weak];
@@ -5115,7 +5141,11 @@ const BeatQuestScreen = ({
         width: `${lv.need ? Math.round(lv.into / lv.need * 100) : 100}%`
       }
     })));
-  })), React.createElement("div", {
+  })), React.createElement(PlateButton, {
+    thin: true,
+    "data-beat-quest-techs-open": true,
+    onClick: () => setTechOpen(true)
+  }, "技の付け替え"), React.createElement("div", {
     "data-beat-quest-diff": true,
     className: "mhbq-diff"
   }, BEAT_QUEST_DIFFS.map(d => React.createElement("button", {
@@ -5135,6 +5165,9 @@ const BeatQuestScreen = ({
     slot: pickSlot,
     party: party,
     onClose: () => setPickSlot(null)
+  }) : null, techOpen && typeof BeatQuestTechSheet === 'function' ? React.createElement(BeatQuestTechSheet, {
+    party: party,
+    onClose: () => setTechOpen(false)
   }) : null);
 };
 const BeatQuestPlayFx = ({

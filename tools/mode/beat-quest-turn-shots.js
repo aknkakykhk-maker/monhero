@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // ビートクエストのターン制の戦い(T1・r1211-026)を、見る印の端末で実際に遊んで止め絵(と音つき動画)に撮る。
 //   node tools/mode/beat-quest-turn-shots.js --out <フォルダ> [--sizes 390x844,320x568] [--turns 4] [--video] [--fps 20] [--run]
+// --sheet … 始める前にクエストの画面と技の付け替えの窓を撮る
 // --run … 遠征(3戦)を入口から最後まで通す(勝ったら「次の戦いへ」を押す)。動画は縮める: 演奏を全部入れるのは
 //   各戦いの最初の2番と決着の番だけ。ほかの番は結果の止め絵を一瞬だけ入れる(遠征 約5分 → 動画 約2分)
 // 【撮る物】battle-0(戦いの始まり)・各番の「選ぶ/予告」の画面・技の短い譜面の途中・戻ったあとの結果・終わり
@@ -12,6 +13,7 @@ const ROOT = path.resolve(__dirname, '..', '..');
 const args = process.argv.slice(2), argOf = (k, d) => { const i = args.indexOf(k); return i >= 0 ? args[i + 1] : d; };
 const OUT = path.resolve(argOf('--out', '.')), PORT = Number(argOf('--port', 9416)), FPS = Number(argOf('--fps', 20));
 const SIZES = String(argOf('--sizes', '390x844')).split(',').map((s) => s.split('x').map(Number));
+const SHEET = args.includes('--sheet'); // クエストの画面と技の付け替えの窓も撮る
 const RUN = args.includes('--run'), TURNS = Number(argOf('--turns', RUN ? 80 : 4)), VIDEO = args.includes('--video');
 const PARTY = String(argOf('--party', '')).split(',').filter(Boolean); // 例 Jack,Pandora,Mocchi(撮るブラウザの中だけの隊員)
 const TMP = fs.mkdtempSync(path.join(os.tmpdir(), 'mh-quest-turn-shots-'));
@@ -125,13 +127,23 @@ const HANDS = ([from, notesIn]) => {
       await page.evaluate(() => document.querySelector('[data-rhythm-hub-quest]').click());
       await page.waitForSelector('[data-beat-quest]', { timeout: 15000 });
       if (!state && RUN) await shot(page, 'entry-quest', 2.4);
+      if (!state && SHEET) {
+        await shot(page, 'quest', 0);
+        await page.evaluate(() => document.querySelector('[data-beat-quest-techs-open]').click());
+        await page.waitForSelector('[data-beat-quest-tech-sheet]', { timeout: 15000 });
+        await shot(page, 'tech-sheet', 0, true);
+        await page.evaluate(() => { const x = [...document.querySelectorAll('[data-beat-quest-tech-sheet] .who button')][2]; if (x) x.click(); });
+        await shot(page, 'tech-sheet-3', 0, true);
+        await page.evaluate(() => { const b = [...document.querySelectorAll('[role="dialog"] button')].find((x) => /^閉じる$/.test((x.innerText || '').trim())); if (b) b.click(); });
+        await page.waitForTimeout(400);
+      }
       if (state) await page.evaluate((b) => BEAT_QUEST_STORE.update(() => ({ battle: b })), state);
       else await page.evaluate(() => document.querySelector('[data-beat-quest-start]').click());
       await page.waitForSelector('[data-beat-quest-battle]', { timeout: 15000 });
       return page;
     };
-    const shot = async (page, name, sec = 0) => {
-      await page.closeOverlays(); await page.waitForTimeout(450);
+    const shot = async (page, name, sec = 0, keep = false) => {
+      if (!keep) await page.closeOverlays(); await page.waitForTimeout(450);
       const png = path.join(TMP, `${tag}-${name}.png`); await page.screenshot({ path: png });
       ff(['-i', png, '-quality', '82', path.join(OUT, `${name}-${tag}.webp`)]); console.log(`  ${name}-${tag}`);
       if (VIDEO && first && sec > 0) { const mp4 = path.join(TMP, `c${String(clipNo++).padStart(3, '0')}.mp4`); ff(['-loop', '1', '-framerate', String(FPS), '-t', String(sec), '-i', png, '-f', 'lavfi', '-t', String(sec), '-i', 'anullsrc=r=44100:cl=stereo', '-map', '0:v', '-map', '1:a', ...VOUT, '-shortest', mp4]); clips.push(mp4); }

@@ -57,16 +57,32 @@ const beatQuestTurnBegin = (tier) => BEAT_QUEST_STORE.update((s) => {
   const boss = beatQuestTurnWeeklyBoss();
   return { battle: beatQuestRunStart({ party: s.party, boss, tier, seed: (Date.now() ^ Math.floor(Math.random() * 1e9)) >>> 0 }), last: null };
 });
+// 「ためる」(技を使わずガッツを戻す。譜面は無い)
+const beatQuestTurnRest = () => BEAT_QUEST_STORE.update((s) => {
+  const now = s.battle ? beatQuestTurnNow(s.battle) : null;
+  if (!now || now.who !== 'ally') return null;
+  return { battle: beatQuestTurnApply(s.battle, 0, BEAT_QUEST_REST_ID) };
+});
+// 技の付け替え(②)。種族ごとに4つまで覚える(パーティの保存値に techs を足す。ほかの項目はそのまま)
+const beatQuestSetTechs = (sp, ids) => BEAT_QUEST_STORE.update((s) => {
+  const list = [...new Set((Array.isArray(ids) ? ids : []).filter((x) => typeof x === 'string'))].slice(0, BEAT_QUEST_TECH_MAX);
+  const techs = { ...(s.party.techs || {}) };
+  if (list.length) techs[sp] = list; else delete techs[sp];
+  return { party: { ...s.party, techs } };
+});
 // 勝った戦いのあと、次の戦いへ(体力は持ち越し)
 const beatQuestRunAdvance = () => BEAT_QUEST_STORE.update((s) => (s.battle ? { battle: beatQuestRunNext(s.battle, s.party) } : null));
 const beatQuestTurnClose = () => BEAT_QUEST_STORE.update(() => ({ battle: null }));
 // 1つの技の短い譜面を終えたとき(本体の onComplete から)。成績で戦いを進め、勝ち負けが決まったら経験値と今週の最大ダメージを覚える
 const beatQuestTurnDone = async (result, quest) => {
   if (!quest || !quest.turn) return;
-  const rate = beatQuestRateOf(result);
   await BEAT_QUEST_STORE.update((s) => {
     if (!s.battle || s.battle.over) return null;
-    const battle = beatQuestRunSettle(beatQuestTurnApply(s.battle, rate, quest.techId || null));
+    // 成績は技の型で数え方が変わる(精密・会心)。敵の番はふつうの数え方
+    const now = beatQuestTurnNow(s.battle);
+    const tech = now && now.who === 'ally' && quest.techId ? beatQuestTechById(s.battle.members[now.i].sp, quest.techId) : null;
+    const perf = beatQuestPerfOf(result, tech ? tech.habit : null);
+    const battle = beatQuestRunSettle(beatQuestTurnApply(s.battle, perf, quest.techId || null));
     if (!battle.over || (battle.run && !battle.run.ended)) return { battle };
     // 遠征が終わった(ボスを倒した・倒れた)。経験値は遠征の合計、ランキングの物差しはボスへのダメージだけ
     const won = battle.over === 'win';
@@ -76,7 +92,7 @@ const beatQuestTurnDone = async (result, quest) => {
     const bank = { ...s.party.bank }; members.forEach((m) => { bank[m.sp] = m.exp; });
     const week = beatQuestWeekKey(); const best0 = beatQuestNormalizeBest(s.best, week);
     const best = { ...best0, best: Math.max(best0.best, dealt), wins: best0.wins + (won ? 1 : 0), plays: best0.plays + 1 };
-    return { battle, party: { members, bank }, best, last: { won, dealt, newBest: dealt > best0.best, exp } };
+    return { battle, party: { ...s.party, members, bank }, best, last: { won, dealt, newBest: dealt > best0.best, exp } };
   });
 };
 
@@ -91,7 +107,7 @@ const beatQuestFinishBattle = async (result, quest) => {
     const best0 = beatQuestNormalizeBest(s.best, week);
     const best = { ...best0, best: Math.max(best0.best, sum.dealt), wins: best0.wins + (sum.won ? 1 : 0), plays: best0.plays + 1 };
     const lvUp = members.map((m, i) => beatQuestLevelOf(m.exp).lv - beatQuestLevelOf(s.party.members[i].exp).lv);
-    return { party: { members, bank }, best, last: { ...sum, newBest: sum.dealt > best0.best, lvUp } };
+    return { party: { ...s.party, members, bank }, best, last: { ...sum, newBest: sum.dealt > best0.best, lvUp } };
   });
   return sum;
 };
@@ -278,7 +294,7 @@ const beatQuestSetMember = (slot, sp) => BEAT_QUEST_STORE.update((s) => {
   const other = members.findIndex((m, i) => i !== slot && m.sp === sp);
   if (other >= 0) members[other] = { sp: members[slot].sp, exp: bank[members[slot].sp] || 0 };
   members[slot] = { sp, exp: bank[sp] || 0 };
-  return { party: { members, bank } };
+  return { party: { ...s.party, members, bank } };
 });
 // 隊員を選ぶ窓(入口まとめとビートクエストの画面で同じ物)
 const BeatQuestPickSheet = ({ slot, party, onClose }) => (
@@ -372,6 +388,7 @@ const BeatQuestScreen = ({ onBack, onPlay }) => {
   const song = beatQuestSongOf(boss);
   const [diff, setDiff] = React.useState('HARD');
   const [pickSlot, setPickSlot] = React.useState(null);
+  const [techOpen, setTechOpen] = React.useState(false);
   const [showLast, setShowLast] = React.useState(true);
   const party = st.party;
   const el = BEAT_QUEST_ELEMENTS[boss.weak];
@@ -418,6 +435,7 @@ const BeatQuestScreen = ({ onBack, onPlay }) => {
             );
           })}
         </div>
+        <PlateButton thin data-beat-quest-techs-open onClick={() => setTechOpen(true)}>技の付け替え</PlateButton>
         <div data-beat-quest-diff className="mhbq-diff">
           {BEAT_QUEST_DIFFS.map((d) => <button key={d} type="button" aria-pressed={diff === d} onClick={() => setDiff(d)}>{d}</button>)}
         </div>
@@ -425,6 +443,7 @@ const BeatQuestScreen = ({ onBack, onPlay }) => {
       </div>
       <div className="mhbq-ft"><PlateButton data-beat-quest-start disabled={!song} onClick={start}>遠征に出る ▶</PlateButton></div>
       {pickSlot !== null ? <BeatQuestPickSheet slot={pickSlot} party={party} onClose={() => setPickSlot(null)} /> : null}
+      {techOpen && typeof BeatQuestTechSheet === 'function' ? <BeatQuestTechSheet party={party} onClose={() => setTechOpen(false)} /> : null}
     </div>
   );
 };
