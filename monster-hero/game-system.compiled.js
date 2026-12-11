@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: af14af5078667325
+// source-sha256: 69eedf01493e4337
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -126402,7 +126402,7 @@ const RhythmBeatHubScreen = ({
     onBack: onBack,
     backLabel: "モード選びへ"
   }), React.createElement("style", null, BEAT_QUEST_CSS), React.createElement("div", {
-    className: "mhbq-hub"
+    className: "mhbq-hub overflow-y-auto"
   }, React.createElement("button", {
     type: "button",
     "data-rhythm-hub-quest": true,
@@ -126590,7 +126590,7 @@ const BeatQuestScreen = ({
     backLabel: "ダンジョンへ",
     compact: true
   })), React.createElement("div", {
-    className: "mhbq-body"
+    className: "mhbq-body overflow-y-auto"
   }, last && lastBoss ? React.createElement("div", {
     "data-beat-quest-result": true,
     className: "mhbq-res"
@@ -372128,12 +372128,12 @@ function MonsterHeroGame() {
         });
         setGameState('RHYTHM_PLAY');
       }
-    }), gameState === 'RHYTHM_HUB' && typeof RhythmBeatHubScreen === 'function' && React.createElement(RhythmBeatHubScreen, {
+    }), gameState === 'RHYTHM_HUB' && React.createElement(RhythmBeatHubScreen, {
       onBack: () => setGameState('RHYTHM_MODE_SELECT'),
       onQuest: () => setGameState('RHYTHM_QUEST'),
       onDungeon: () => setGameState('RHYTHM_DUNGEON'),
       onEndless: () => setGameState('RHYTHM_ENDLESS')
-    }), gameState === 'RHYTHM_QUEST' && typeof BeatQuestScreen === 'function' && React.createElement(BeatQuestScreen, {
+    }), gameState === 'RHYTHM_QUEST' && React.createElement(BeatQuestScreen, {
       onBack: () => setGameState('RHYTHM_HUB'),
       onPlay: (song, difficulty, config) => {
         if (rhythmSettings.quietDuringPlay) RHYTHM_QUIET_MODE.enter();
