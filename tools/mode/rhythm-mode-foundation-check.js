@@ -53,7 +53,8 @@ if(logic){const c={...dataValues,RHYTHM_SONGS:D.RHYTHM_SONGS,RHYTHM_DIFFICULTIES
 }
 const index=read('monster-hero/index.html');
 const rhythmScript=index.indexOf('<script src="data/rhythm-mode.js?');
-const gameScript=index.indexOf("script.src = 'game-system.compiled.js");
+// 本体を動かすのは index.html の runGame(切れ端をつないだもの・丸ごとの本体のどちらも。2026-12-11)
+const gameScript=index.indexOf('function runGame(');
 check('データファイルを本体より先に読み込む',rhythmScript>0&&gameScript>rhythmScript);
 check('入口はデバッグ設定だけ',game.includes('data-debug-rhythm-mode')&&game.includes("gameState==='RHYTHM_DEBUG'")&&!/gameState==='HOME'[\s\S]{0,1200}data-debug-rhythm-mode/.test(game));
 // 2026-09-05のプレオープンで公開した。うっかり非公開へ戻っていないかを見張る
