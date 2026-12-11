@@ -65,6 +65,19 @@ const beatQuestAutoTechs = (sp, lv) => {
   for (const t of list) { if (out.length >= BEAT_QUEST_TECH_MAX) break; if (!out.includes(t)) out.push(t); }
   return out;
 };
+// 付けた技(②)。保存した4つのうち、いま覚えている物だけ。1つも無ければ自動で選ぶ
+const beatQuestLoadout = (sp, lv, saved) => {
+  const learned = beatQuestLearnedTechs(sp, lv);
+  const picked = Array.isArray(saved) ? saved.map((id) => learned.find((t) => t.id === id)).filter(Boolean).slice(0, BEAT_QUEST_TECH_MAX) : [];
+  return picked.length ? picked : beatQuestAutoTechs(sp, lv);
+};
+// ── ガッツ(②)。戦いの始めは満タン。技を使うと技表の guts だけ減り、ラウンドが回ると戻る。省エネは半分で済む ──
+const BEAT_QUEST_GUTS_MAX = 100;
+const BEAT_QUEST_GUTS_REGEN = 20; // ラウンドごとに戻る量
+const BEAT_QUEST_GUTS_REST = 45; // 「ためる」で余分に戻る量
+const BEAT_QUEST_REST_ID = '__rest';
+// 使うガッツ = 技表の guts × 1.5(省エネは半分)。大技(guts 40 以上)は続けて撃てない
+const beatQuestTechCost = (t) => { const g = Math.max(8, Math.round((Number(t && t.guts) || 20) * 1.5)); return t && t.habit === 'eco' ? Math.round(g / 2) : g; };
 // 譜面の重さ(★1〜3)。威力と rank から
 const beatQuestTechStars = (t) => Math.max(1, Math.min(3, Math.round(((Number(t.power) || 10) / 15 + (Number(t.rank) || 1) / 2) / 1.4)));
 // 型の呼び名
@@ -144,9 +157,16 @@ const beatQuestTechChart = (tech, songId, tier = 2, foe = false) => {
 };
 
 // 演奏画面へ渡す「曲」(その技の短い譜面だけを持つ)。音は今週のボスの曲。atMs から鳴らし、playDurationMs で終わる
-const beatQuestTechSong = (tech, boss, tier, foe, diffId) => {
+// short … 削られた敵の技(②)。譜面の頭から6割だけ
+const beatQuestShortChart = (chart) => {
+  const cut = chart.section.startMs + (chart.section.endMs - chart.section.startMs) * 0.6;
+  const notes = chart.notes.filter((n) => (Number(n.endTimeMs) || n.timeMs) <= cut);
+  return { ...chart, notes: Object.freeze(notes), totalNotes: notes.length, durationMs: Math.round(cut), section: { ...chart.section, endMs: cut } };
+};
+const beatQuestTechSong = (tech, boss, tier, foe, diffId, short = false) => {
   const song = typeof RHYTHM_SONGS !== 'undefined' ? RHYTHM_SONGS.find((s) => s.songId === boss.songId) : null;
-  const chart = beatQuestTechChart(tech, boss.songId, tier, foe);
+  const full = beatQuestTechChart(tech, boss.songId, tier, foe);
+  const chart = full && short ? beatQuestShortChart(full) : full;
   if (!song || !chart) return null;
   return {
     song: Object.freeze({ songId: `beat_quest_${boss.songId}`, displayName: tech.name, bgmTrackId: song.bgmTrackId, artwork: song.artwork, playDurationMs: chart.section.endMs + 300, difficulties: Object.freeze({ [diffId]: Object.freeze(chart) }) }),
@@ -165,6 +185,17 @@ const beatQuestRateOf = (result) => {
   return n > 0 ? w / n : 0;
 };
 
+// 型ごとの成績(②)。精密は GREAT・GOOD を高く数える。会心は MARVELOUS が7割以上で会心(2倍)
+const BEAT_QUEST_RATE_W_SURE = Object.freeze({ ...BEAT_QUEST_RATE_W, GREAT: 0.85, GOOD: 0.55 });
+const beatQuestPerfOf = (result, habit) => {
+  const j = result && result.judgments && typeof result.judgments === 'object' ? result.judgments : {};
+  const W = habit === 'sure' ? BEAT_QUEST_RATE_W_SURE : BEAT_QUEST_RATE_W;
+  let n = 0, w = 0;
+  for (const [k, v] of Object.entries(W)) { const c = Math.max(0, Number(j[k]) || 0); n += c; w += c * v; }
+  const marv = Math.max(0, Number(j.MARVELOUS) || 0);
+  return { rate: n > 0 ? w / n : 0, crit: habit === 'crit' && n > 0 && marv / n >= 0.7 };
+};
+
 // ── 戦いの組み立てと進め方(純粋な関数。状態を返す) ──
 // 味方 3体 + 敵 1体。素早さ: 種族の元のガッツ(足の速さの代わり)とレベルから
 const beatQuestSpeedOf = (sp, lv) => { const m = beatQuestMonOf(sp); const base = m ? Number(m.baseGuts) || 120 : 120; return Math.round(30 + base / 5 + (Number(lv) || 1)); };
@@ -173,7 +204,8 @@ const beatQuestTurnStart = ({ party, boss, tier = 2, carry = null }) => {
   const members = party.members.map((m, i) => {
     const st = typeof beatQuestMemberStats === 'function' ? beatQuestMemberStats(m) : { sp: m.sp, lv: 1, atk: 14, hp: 100 };
     const c = Array.isArray(carry) && carry[i] && Number.isFinite(carry[i].hp) ? Math.max(0, Math.min(st.hp, Math.round(carry[i].hp))) : st.hp;
-    return { sp: m.sp, name: m.name || '', lv: st.lv, atk: st.atk, hpMax: st.hp, hp: c, speed: beatQuestSpeedOf(m.sp, st.lv), techs: beatQuestAutoTechs(m.sp, st.lv).map((t) => t.id) };
+    const saved = party.techs && party.techs[m.sp];
+    return { sp: m.sp, name: m.name || '', lv: st.lv, atk: st.atk, hpMax: st.hp, hp: c, guts: BEAT_QUEST_GUTS_MAX, speed: beatQuestSpeedOf(m.sp, st.lv), techs: beatQuestLoadout(m.sp, st.lv, saved).map((t) => t.id) };
   });
   const kind = boss.kind || 'boss';
   const maxRank = kind === 'minion' ? tier + 1 : kind === 'boss' ? tier + 2 : tier + 2;
@@ -196,31 +228,44 @@ const beatQuestTurnNow = (st) => (st && !st.over && st.queue.length ? st.queue[0
 const beatQuestFoeTechNow = (st) => { const ids = st.foe.techs; if (!ids.length) return null; const k = beatQuestHash(`${st.bossId}|${st.round}`) % ids.length; return beatQuestTechById(st.foe.sp, ids[k]); };
 // 敵の技の狙い(1体の技のとき・体力の多い子を狙う)
 const beatQuestFoeAim = (st) => { let best = -1, i0 = 0; st.members.forEach((m, i) => { if (m.hp > best) { best = m.hp; i0 = i; } }); return i0; };
-// 番を終える。rate … 0〜1。techId … 味方の技(敵の番は null)
-const beatQuestTurnApply = (st0, rate, techId) => {
+// 番を終える。perf … 成績 0〜1(数)か { rate, crit }。techId … 味方の技(敵の番は null・「ためる」は BEAT_QUEST_REST_ID)
+const beatQuestTurnApply = (st0, perf, techId) => {
   const st = JSON.parse(JSON.stringify(st0));
   const now = beatQuestTurnNow(st); if (!now) return st;
-  const r = Math.max(0, Math.min(1, Number(rate) || 0));
-  if (now.who === 'ally') {
+  const p = perf && typeof perf === 'object' ? perf : { rate: perf, crit: false };
+  const r = Math.max(0, Math.min(1, Number(p.rate) || 0));
+  if (now.who === 'ally' && techId === BEAT_QUEST_REST_ID) {
+    const m = st.members[now.i]; const g0 = Number.isFinite(m.guts) ? m.guts : BEAT_QUEST_GUTS_MAX;
+    m.guts = Math.min(BEAT_QUEST_GUTS_MAX, g0 + BEAT_QUEST_GUTS_REST);
+    st.log.push({ k: 'rest', i: now.i, v: m.guts - g0 });
+  } else if (now.who === 'ally') {
     const m = st.members[now.i]; const t = beatQuestTechById(m.sp, techId);
-    const dmg = Math.round(m.atk * (t ? t.power : 10) * 0.5 * (0.5 + r));
+    if (Number.isFinite(m.guts) && t) m.guts = Math.max(0, m.guts - beatQuestTechCost(t));
+    const habitMul = (t && t.habit === 'heavy' ? 1.2 : 1) * (p.crit ? 2 : 1);
+    const dmg = Math.round(m.atk * (t ? t.power : 10) * 0.5 * (0.5 + r) * habitMul);
     st.foe.hp = Math.max(0, st.foe.hp - dmg); st.dealt += dmg;
-    st.log.push({ k: 'ally', i: now.i, tech: t ? t.name : '', habit: t ? t.habit : '', rate: Math.round(r * 100), v: dmg });
+    const drain = !!(t && t.habit === 'drain' && r >= 0.6);
+    if (drain) st.foe.drained = true;
+    st.log.push({ k: 'ally', i: now.i, tech: t ? t.name : '', habit: t ? t.habit : '', rate: Math.round(r * 100), v: dmg, ...(p.crit ? { crit: true } : {}), ...(drain ? { drain: true } : {}) });
   } else {
     const t = beatQuestFoeTechNow(st); const target = beatQuestTechTarget(t);
-    const power = Math.round((t ? t.power : 15) * 2.2 * st.foe.atk * [0, 0.8, 1, 1.25][st.tier]);
+    const drained = !!st.foe.drained; st.foe.drained = false;
+    const power = Math.round((t ? t.power : 15) * 2.2 * st.foe.atk * [0, 0.8, 1, 1.25][st.tier] * (drained ? 0.75 : 1));
     const hurt = Math.round(power * (1 - r));
     if (target === 'all') { const each = Math.round(hurt / 3); st.members.forEach((m) => { if (m.hp > 0) m.hp = Math.max(0, m.hp - each); }); }
     let aim = -1;
     if (target !== 'all') { aim = beatQuestFoeAim(st); st.members[aim].hp = Math.max(0, st.members[aim].hp - hurt); }
-    st.log.push({ k: 'foe', tech: t ? t.name : '', target, aim, rate: Math.round(r * 100), v: hurt });
+    st.log.push({ k: 'foe', tech: t ? t.name : '', target, aim, rate: Math.round(r * 100), v: hurt, ...(drained ? { drained: true } : {}) });
   }
   st.queue.shift();
   if (st.foe.hp <= 0) st.over = 'win';
   else if (st.members.every((m) => m.hp <= 0)) st.over = 'lose';
   else {
     st.queue = st.queue.filter((q) => (q.who === 'foe' ? st.foe.hp > 0 : st.members[q.i].hp > 0));
-    if (!st.queue.length) { st.round += 1; st.queue = beatQuestTurnOrder(st); }
+    if (!st.queue.length) {
+      st.round += 1; st.queue = beatQuestTurnOrder(st);
+      st.members.forEach((m) => { if (Number.isFinite(m.guts)) m.guts = Math.min(BEAT_QUEST_GUTS_MAX, m.guts + BEAT_QUEST_GUTS_REGEN); });
+    }
   }
   return st;
 };

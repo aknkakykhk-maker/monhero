@@ -93,7 +93,13 @@ const beatQuestNormalizeParty = (raw) => {
   // 種族ごとの経験値(並びを替えても育てた分は残る)
   const bank = {};
   if (raw && raw.bank && typeof raw.bank === 'object') for (const id of BEAT_QUEST_SPECIES_IDS) { const v = Number(raw.bank[id]); if (Number.isFinite(v) && v > 0) bank[id] = Math.floor(v); }
-  return { members, bank };
+  // 種族ごとに付けた技(ターン制・②。2026-12-11 に足した項目。無い・壊れている種族は自動で選ぶ)。技の id の文字だけを4つまで覚える
+  const techs = {};
+  if (raw && raw.techs && typeof raw.techs === 'object') for (const id of BEAT_QUEST_SPECIES_IDS) {
+    const list = Array.isArray(raw.techs[id]) ? [...new Set(raw.techs[id].filter((x) => typeof x === 'string' && x.length > 0 && x.length <= 24))].slice(0, 4) : [];
+    if (list.length) techs[id] = list;
+  }
+  return { members, bank, ...(Object.keys(techs).length ? { techs } : {}) };
 };
 // 自己ベスト: { week, bossId, best(1回の戦いで与えた最大ダメージ), wins, plays }
 const beatQuestNormalizeBest = (raw, week = beatQuestWeekKey()) => {

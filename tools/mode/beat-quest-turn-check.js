@@ -17,7 +17,7 @@ const ctx = { Math, Object, Array, JSON, String, Number, Set, RHYTHM_LANE_COUNT:
   beatQuestMemberStats: (m) => ({ sp: m.sp, lv: 1, atk: 14, hp: 100 }) };
 vm.createContext(ctx);
 const src = read('monster-hero/src/parts/39-beat-quest-turn.jsx');
-vm.runInContext(`${read('monster-hero/data/assistant-masmon-techs.js')}\n${src}\nthis.T=ASSISTANT_MASMON_TECHS;this.Q={BEAT_QUEST_SONG_GRID,BEAT_QUEST_TURN_BOSSES,beatQuestTechChart,beatQuestTechSection,beatQuestAutoTechs,beatQuestTurnStart,beatQuestTurnOrder,beatQuestTurnApply,beatQuestTurnNow,beatQuestRateOf,beatQuestTechTarget,beatQuestFoeTechNow,beatQuestTechStars,BEAT_QUEST_MUSIC_TECHS,beatQuestTechsOf,beatQuestMonOf,BEAT_QUEST_RUN_KINDS,beatQuestRunPlan,beatQuestRunStart,beatQuestRunSettle,beatQuestRunNext,beatQuestRunSecondKind};`, ctx);
+vm.runInContext(`${read('monster-hero/data/assistant-masmon-techs.js')}\n${src}\nthis.T=ASSISTANT_MASMON_TECHS;this.Q={BEAT_QUEST_SONG_GRID,BEAT_QUEST_TURN_BOSSES,beatQuestTechChart,beatQuestTechSection,beatQuestAutoTechs,beatQuestTurnStart,beatQuestTurnOrder,beatQuestTurnApply,beatQuestTurnNow,beatQuestRateOf,beatQuestTechTarget,beatQuestFoeTechNow,beatQuestTechStars,BEAT_QUEST_MUSIC_TECHS,beatQuestTechsOf,beatQuestMonOf,BEAT_QUEST_RUN_KINDS,beatQuestRunPlan,beatQuestRunStart,beatQuestRunSettle,beatQuestRunNext,beatQuestRunSecondKind,beatQuestPerfOf,beatQuestTechCost,BEAT_QUEST_REST_ID,beatQuestLoadout,beatQuestShortChart,BEAT_QUEST_GUTS_MAX,beatQuestTechById};`, ctx);
 const Q = ctx.Q;
 const all = [...Object.values(ctx.T.species).flat(), ...Object.values(Q.BEAT_QUEST_MUSIC_TECHS).flat()];
 ok('技表の技は500本を超える(30種)+音楽の技', all.length >= 500 && Object.keys(ctx.T.species).length === 30, `${all.length}本`);
@@ -125,6 +125,47 @@ ok('計算の部品は保存に触れない', !/storeSet|storeGet|localStorage/.
   ok('全部落とせば途中で倒れて遠征は終わる', bad.b.over === 'lose' && bad.b.run.ended);
   const once = Q.beatQuestRunSettle(Q.beatQuestRunSettle(good.b));
   ok('同じ戦いの勘定は2回足さない', once.run.exp === good.b.run.exp);
+}
+
+// ② 技の付け替え・型の効き方・ガッツ
+{
+  const party = { members: [{ sp: 'Mocchi', exp: 0 }, { sp: 'Tiger', exp: 0 }, { sp: 'Pixie', exp: 0 }] };
+  const boss = Q.BEAT_QUEST_TURN_BOSSES[0];
+  const learned1 = Q.beatQuestAutoTechs('Mocchi', 1);
+  const pickOne = [learned1[learned1.length - 1].id];
+  ok('付けた技: 保存した技のうち覚えている物だけを使う', JSON.stringify(Q.beatQuestLoadout('Mocchi', 1, pickOne).map((t) => t.id)) === JSON.stringify(pickOne));
+  ok('付けた技: まだ覚えていない技・知らない id は外し、何も残らなければ自動', JSON.stringify(Q.beatQuestLoadout('Mocchi', 1, ['nope'])) === JSON.stringify(Q.beatQuestAutoTechs('Mocchi', 1)));
+  const st = Q.beatQuestTurnStart({ party: { ...party, techs: { Mocchi: pickOne } }, boss, tier: 2 });
+  ok('戦いの始めはガッツ満タン・付けた技で戦う', st.members.every((m) => m.guts === Q.BEAT_QUEST_GUTS_MAX) && JSON.stringify(st.members[0].techs) === JSON.stringify(pickOne));
+  const eco = all.find((t) => t.habit === 'eco'), heavy = all.find((t) => t.habit === 'heavy' && t.guts >= 30);
+  ok('省エネはガッツが半分で済む', Q.beatQuestTechCost(eco) === Math.round(Math.max(8, Math.round(eco.guts * 1.5)) / 2));
+  const j = { MARVELOUS: 6, GREAT: 4 };
+  ok('精密は GREAT を高く数える', Q.beatQuestPerfOf({ judgments: j }, 'sure').rate > Q.beatQuestPerfOf({ judgments: j }, 'eco').rate);
+  ok('会心は MARVELOUS が7割以上のときだけ', Q.beatQuestPerfOf({ judgments: { MARVELOUS: 7, GREAT: 3 } }, 'crit').crit && !Q.beatQuestPerfOf({ judgments: { MARVELOUS: 6, GREAT: 4 } }, 'crit').crit && !Q.beatQuestPerfOf({ judgments: { MARVELOUS: 10 } }, 'sure').crit);
+  // 味方の番まで進める
+  let b = Q.beatQuestTurnStart({ party, boss, tier: 2 });
+  while (Q.beatQuestTurnNow(b).who !== 'ally') b = Q.beatQuestTurnApply(b, 1, null);
+  const now = Q.beatQuestTurnNow(b), m = b.members[now.i], t = Q.beatQuestTechById(m.sp, m.techs[0]);
+  const hit = Q.beatQuestTurnApply(b, { rate: 1, crit: false }, t.id), crit = Q.beatQuestTurnApply(b, { rate: 1, crit: true }, t.id);
+  ok('会心はダメージ2倍', crit.dealt === hit.dealt * 2 || Math.abs(crit.dealt - hit.dealt * 2) <= 1, `${hit.dealt}→${crit.dealt}`);
+  ok('技を使うとガッツが減る', hit.members[now.i].guts === Q.BEAT_QUEST_GUTS_MAX - Q.beatQuestTechCost(t));
+  const low = JSON.parse(JSON.stringify(b)); low.members[now.i].guts = 10;
+  const rest = Q.beatQuestTurnApply(low, 0, Q.BEAT_QUEST_REST_ID);
+  ok('ためる: ダメージなしでガッツが戻り、番が進む', rest.dealt === b.dealt && rest.members[now.i].guts > 10 && rest.log[rest.log.length - 1].k === 'rest' && rest.queue.length !== low.queue.length);
+  const drainT = all.find((x) => x.habit === 'drain');
+  const bd = JSON.parse(JSON.stringify(b)); bd.members[now.i].techs = [drainT.id]; bd.members[now.i].sp = Object.keys(ctx.T.species).find((sp) => ctx.T.species[sp].some((x) => x.id === drainT.id));
+  const dr = Q.beatQuestTurnApply(bd, 0.9, drainT.id);
+  ok('削り: 当てると敵が弱る(次の敵の技は短く・弱い)', dr.foe.drained === true);
+  const ch = Q.beatQuestTechChart(drainT, 'sheriruth', 2, true), sh = Q.beatQuestShortChart(ch);
+  ok('削られた敵の技の譜面は短い(頭の6割)', sh.notes.length < ch.notes.length && sh.notes.length > 0 && sh.notes.every((n) => (n.endTimeMs || n.timeMs) <= sh.section.endMs));
+  let f = dr; let g = 0; while (Q.beatQuestTurnNow(f) && Q.beatQuestTurnNow(f).who !== 'foe' && g++ < 10) f = Q.beatQuestTurnApply(f, 1, f.members[Q.beatQuestTurnNow(f).i].techs[0]);
+  const fNot = JSON.parse(JSON.stringify(f)); fNot.foe.drained = false;
+  const hurtD = Q.beatQuestTurnApply(f, 0, null).log.slice(-1)[0], hurtN = Q.beatQuestTurnApply(fNot, 0, null).log.slice(-1)[0];
+  ok('弱った敵の技は傷が小さく、弱りは1回で消える', hurtD.v < hurtN.v && hurtD.drained && !Q.beatQuestTurnApply(f, 0, null).foe.drained);
+  const r1 = Q.beatQuestTurnStart({ party, boss, tier: 2 }); const spent = JSON.parse(JSON.stringify(r1)); spent.members.forEach((x) => { x.guts = 0; });
+  let rr = spent; const round0 = rr.round; while (rr.round === round0 && !rr.over) { const n = Q.beatQuestTurnNow(rr); rr = Q.beatQuestTurnApply(rr, 1, n.who === 'ally' ? Q.BEAT_QUEST_REST_ID : null); }
+  ok('ラウンドが回るとガッツが戻る', rr.members.every((x) => x.guts > 0));
+  ok('重撃は威力が1.2倍', (() => { const bb = JSON.parse(JSON.stringify(b)); const sp = Object.keys(ctx.T.species).find((k) => ctx.T.species[k].some((x) => x.id === heavy.id)); bb.members[now.i].sp = sp; const a = Q.beatQuestTurnApply(bb, 1, heavy.id); return a.dealt - b.dealt === Math.round(m.atk * heavy.power * 0.5 * 1.5 * 1.2); })());
 }
 
 console.log(ng ? `\nNG ${ng} 件` : '\nすべて OK');
