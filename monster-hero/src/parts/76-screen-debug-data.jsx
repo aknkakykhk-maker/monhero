@@ -25,6 +25,74 @@ const DEBUG_MASU_STAGES = Object.freeze([
   { id: 'rebirth', label: '限界突破MAX',    desc: '虹★。転生・超越の条件を満たす' },
 ]);
 
+// クラウドに預ける(段1・26-cloud-auth.jsx の土台を試す札)
+function CloudAuthDebugPanel() {
+  const [session, setSession] = useState(() => cloudReadSession());
+  const [busy, setBusy] = useState(false);
+  const [note, setNote] = useState('');
+  const [rows, setRows] = useState(null);
+
+  useEffect(() => {
+    let alive = true;
+    mhCloudAuthBoot.then((r) => {
+      if (!alive) return;
+      if (r && r.ok) setNote(`${CLOUD_AUTH_PROVIDER_LABEL[r.provider] || ''} でつなぎました`);
+      else if (r && !r.ok) setNote(cloudAuthReasonText(r.reason));
+      setSession(cloudReadSession());
+    });
+    return () => { alive = false; };
+  }, []);
+
+  const signIn = async (provider) => {
+    setBusy(true); setNote('');
+    const r = await mhCloudSignIn(provider);
+    if (!r.ok) { setNote(cloudAuthReasonText(r.reason)); setBusy(false); }
+  };
+  const signOut = async () => {
+    setBusy(true);
+    await mhCloudSignOut();
+    setSession(null); setRows(null); setNote('つなぎを外しました'); setBusy(false);
+  };
+  const readRows = async () => {
+    setBusy(true); setNote('');
+    const s = await mhCloudGetSession();
+    setSession(s);
+    if (!s) { setNote('つないでいません'); setBusy(false); return; }
+    const res = await cloudAuthFetch('/rest/v1/cloud_saves?select=slot,rev,saved_at', { method: 'GET', token: s.access_token });
+    setRows(res.ok && Array.isArray(res.json) ? res.json : null);
+    if (!res.ok) setNote(`表を読めませんでした(${res.status})`);
+    setBusy(false);
+  };
+
+  const btn = 'min-h-[48px] rounded-xl border border-cyan-400/50 bg-cyan-950/40 px-2 text-[11px] font-black active:scale-95 disabled:opacity-40';
+  const expires = session ? new Date(session.expires_at * 1000).toLocaleTimeString() : '';
+  return (
+    <section data-cloud-auth-debug className="rounded-2xl border border-cyan-500/40 bg-cyan-950/15 p-3">
+      <h3 className="text-[12px] font-black text-cyan-200">⑤ クラウドに預ける(ログインの試し)</h3>
+      <p className="mt-0.5 mb-2 text-[10px] font-bold leading-relaxed text-slate-400">
+        まだ公開していません。つなぐ・外すだけで、セーブには触れません。
+      </p>
+      <p data-cloud-auth-state className="mb-2 rounded-xl bg-black/30 px-2.5 py-2 text-[11px] font-black text-white">
+        {session
+          ? `つないでいます(${session.providers.map(p => CLOUD_AUTH_PROVIDER_LABEL[p] || p).join('・') || '—'}・${session.user_id.slice(0, 8)}…・鍵は ${expires} まで)`
+          : 'つないでいません'}
+      </p>
+      <div className="grid grid-cols-2 gap-2">
+        <button type="button" data-cloud-signin="google" disabled={busy} onClick={() => signIn('google')} className={btn}>Google でつなぐ</button>
+        <button type="button" data-cloud-signin="x" disabled={busy} onClick={() => signIn('x')} className={btn}>X でつなぐ</button>
+        <button type="button" data-cloud-read disabled={busy || !session} onClick={readRows} className={btn}>預けた枠を読む</button>
+        <button type="button" data-cloud-signout disabled={busy || !session} onClick={signOut} className={btn}>つなぎを外す</button>
+      </div>
+      {rows && (
+        <p className="mt-2 text-[10px] font-bold text-slate-300">
+          {rows.length ? rows.map(r => `${r.slot} rev${r.rev}`).join(' / ') : '預けた枠はまだありません'}
+        </p>
+      )}
+      {note && <p data-cloud-auth-note className="mt-2 text-[10px] font-bold text-amber-200">{note}</p>}
+    </section>
+  );
+}
+
 function DebugDataScreen({
   gold = 0, breederPoints = 0, ownedItems = {}, masuMons = [],
   itemDefs = [], monsters = [], stageId = 'fresh', monsterId = '',
@@ -110,6 +178,9 @@ function DebugDataScreen({
             {btn('更新履歴を未読へ戻す', onResetChangelogSeen, 'danger', { 'data-debug-reset-changelog': '1' })}
           </div>
         ), 'danger')}
+
+        {/* ⑤ クラウドに預ける(段1・まだ公開していない。26-cloud-auth.jsx) */}
+        <CloudAuthDebugPanel/>
 
         {/* まだ入口が無いものは、黙って落とさず書いておく */}
         <section className="rounded-2xl border border-white/10 bg-slate-900/50 p-3">

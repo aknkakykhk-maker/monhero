@@ -1,0 +1,190 @@
+// ===== クラウドに預ける 段1: ログインとログアウトの土台(2026-12-11 開発部クラフト・台帳 r1211-013/014) =====
+// 案: docs/progress/google-backup-plan-2026-12-11/PLAN.md / SQL: 同じフォルダの sql/01-cloud-saves.sql
+// - 入口は Google と X(Supabase Auth の OAuth・PKCE)。supabase-js は読み込まず REST を直接呼ぶ(外の CDN に頼らない)
+// - 公開の印 CLOUD_BACKUP_PUBLIC_RELEASE が false のあいだは、デバッグ設定の「データを用意する」からだけ触れる
+// - ★ログインの鍵は mh_ で始まらないキー(mhcloud_*)に置く。引き継ぎコード・.mhsave は localStorage の mh_* を全部写すので、
+//   mh_ にすると鍵がコードに混ざって人へ渡ってしまう。既存の mh_* には一切触らない(読みも書きもしない)
+// - 預ける・戻すは段2。ここではまだセーブに触れない
+const CLOUD_BACKUP_PUBLIC_RELEASE = false;
+const CLOUD_AUTH_KEY = 'mhcloud_auth_v1';
+const CLOUD_PKCE_KEY = 'mhcloud_pkce_v1';
+const CLOUD_PKCE_TTL_MS = 15 * 60 * 1000;
+// Supabase の入口の名前。X は新しい OAuth 2.0 の入口('x')。古い OAuth 1.0a の入口('twitter')は使わない
+// (名前は Supabase の画面で確かめる。違っていたらここだけ直す)
+const CLOUD_AUTH_PROVIDERS = Object.freeze({ google: 'google', x: 'x' });
+const CLOUD_AUTH_PROVIDER_LABEL = Object.freeze({ google: 'Google', x: 'X' });
+
+const cloudLsGet = (key) => { try { return window.localStorage.getItem(key); } catch (_) { return null; } };
+const cloudLsSet = (key, value) => { try { window.localStorage.setItem(key, value); return true; } catch (_) { return false; } };
+const cloudLsDel = (key) => { try { window.localStorage.removeItem(key); } catch (_) {} };
+const cloudParse = (raw) => { try { return raw ? JSON.parse(raw) : null; } catch (_) { return null; } };
+
+const cloudB64Url = (bytes) => {
+  let bin = '';
+  for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+  return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+};
+const cloudRandomVerifier = () => {
+  const bytes = new Uint8Array(48);
+  window.crypto.getRandomValues(bytes);
+  return cloudB64Url(bytes);
+};
+const cloudPkceChallenge = async (verifier) => {
+  const digest = await window.crypto.subtle.digest('SHA-256', new TextEncoder().encode(verifier));
+  return cloudB64Url(new Uint8Array(digest));
+};
+
+// ログインから戻る先は、いま開いているゲームの URL(問い合わせ・# を外した物)
+const cloudAuthRedirectUrl = () => {
+  try { return window.location.origin + window.location.pathname; } catch (_) { return ''; }
+};
+
+// LINE・Instagram などのアプリ内ブラウザは Google がログインを断るので、押す前に止めて知らせる
+const cloudAuthInAppBrowser = () => {
+  try { return /\bLine\/|Instagram|FBAN|FBAV|FB_IAB|MicroMessenger/i.test(navigator.userAgent || ''); } catch (_) { return false; }
+};
+
+// 保存する形: { v:1, access_token, refresh_token, expires_at(秒), user_id, providers:[...], at }
+// メールアドレス・名前は持たない(画面にも出さない)
+const normalizeCloudSession = (value) => {
+  if (!value || typeof value !== 'object') return null;
+  const access = typeof value.access_token === 'string' ? value.access_token : '';
+  const refresh = typeof value.refresh_token === 'string' ? value.refresh_token : '';
+  const userId = typeof value.user_id === 'string' && /^[0-9a-f-]{36}$/i.test(value.user_id) ? value.user_id : '';
+  const expiresAt = Number(value.expires_at);
+  if (!access || !refresh || !userId || !Number.isFinite(expiresAt)) return null;
+  const providers = Array.isArray(value.providers) ? value.providers.filter(p => typeof p === 'string').slice(0, 4) : [];
+  return { v: 1, access_token: access, refresh_token: refresh, expires_at: expiresAt, user_id: userId, providers, at: Number.isFinite(Number(value.at)) ? Number(value.at) : 0 };
+};
+
+// Supabase の /auth/v1/token の答え → 保存する形
+const cloudSessionFromToken = (body) => {
+  if (!body || typeof body !== 'object') return null;
+  const user = body.user && typeof body.user === 'object' ? body.user : {};
+  const expiresIn = Number(body.expires_in);
+  const expiresAt = Number.isFinite(Number(body.expires_at)) ? Number(body.expires_at)
+    : Math.floor(Date.now() / 1000) + (Number.isFinite(expiresIn) ? expiresIn : 3600);
+  const providers = Array.isArray(user.identities)
+    ? user.identities.map(i => i && i.provider).filter(p => typeof p === 'string')
+    : (user.app_metadata && Array.isArray(user.app_metadata.providers) ? user.app_metadata.providers : []);
+  return normalizeCloudSession({
+    access_token: body.access_token, refresh_token: body.refresh_token, expires_at: expiresAt,
+    user_id: user.id, providers, at: Date.now(),
+  });
+};
+
+const cloudReadSession = () => normalizeCloudSession(cloudParse(cloudLsGet(CLOUD_AUTH_KEY)));
+const cloudWriteSession = (session) => {
+  const s = normalizeCloudSession(session);
+  if (!s) { cloudLsDel(CLOUD_AUTH_KEY); return null; }
+  cloudLsSet(CLOUD_AUTH_KEY, JSON.stringify(s));
+  return s;
+};
+
+const cloudAuthFetch = async (path, { method = 'POST', body, token, timeoutMs = 15000 } = {}) => {
+  const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+  const timer = controller ? setTimeout(() => controller.abort(), timeoutMs) : null;
+  try {
+    const headers = { apikey: SUPABASE_KEY, 'Content-Type': 'application/json' };
+    if (token) headers.Authorization = `Bearer ${token}`;
+    const res = await fetch(`${SUPABASE_URL}${path}`, {
+      method, headers, body: body === undefined ? undefined : JSON.stringify(body), signal: controller ? controller.signal : undefined,
+    });
+    let json = null;
+    try { json = await res.json(); } catch (_) {}
+    return { ok: res.ok, status: res.status, json };
+  } catch (e) {
+    return { ok: false, status: 0, json: null, error: (e && e.name) || 'network' };
+  } finally {
+    if (timer) clearTimeout(timer);
+  }
+};
+
+// つなぐ: 合言葉(PKCE)を作ってから、Supabase のログインの入口へ移る
+async function mhCloudSignIn(provider) {
+  const name = CLOUD_AUTH_PROVIDERS[provider];
+  if (!name) return { ok: false, reason: 'bad_provider' };
+  if (cloudAuthInAppBrowser()) return { ok: false, reason: 'in_app_browser' };
+  if (!(window.crypto && window.crypto.subtle && window.crypto.getRandomValues)) return { ok: false, reason: 'no_crypto' };
+  const redirect = cloudAuthRedirectUrl();
+  if (!redirect) return { ok: false, reason: 'no_redirect' };
+  const verifier = cloudRandomVerifier();
+  const challenge = await cloudPkceChallenge(verifier);
+  if (!cloudLsSet(CLOUD_PKCE_KEY, JSON.stringify({ v: 1, verifier, provider, at: Date.now() }))) return { ok: false, reason: 'storage' };
+  const q = new URLSearchParams({ provider: name, redirect_to: redirect, code_challenge: challenge, code_challenge_method: 's256' });
+  window.location.assign(`${SUPABASE_URL}/auth/v1/authorize?${q.toString()}`);
+  return { ok: true };
+}
+
+// 戻ってきたとき: ?code= を受け取って鍵に替える。待っている合言葉が無ければ何もしない(ほかの用の ?code= には触れない)
+async function mhCloudHandleRedirect() {
+  let params;
+  try { params = new URLSearchParams(window.location.search); } catch (_) { return null; }
+  const pending = cloudParse(cloudLsGet(CLOUD_PKCE_KEY));
+  if (!pending || typeof pending.verifier !== 'string') return null;
+  const code = params.get('code');
+  const err = params.get('error_description') || params.get('error');
+  if (!code && !err) {
+    if (!(Number(pending.at) > Date.now() - CLOUD_PKCE_TTL_MS)) cloudLsDel(CLOUD_PKCE_KEY);
+    return null;
+  }
+  // URL から印を外す(再読み込みで二度受け取らない)
+  try {
+    const url = new URL(window.location.href);
+    ['code', 'error', 'error_code', 'error_description', 'state'].forEach(k => url.searchParams.delete(k));
+    window.history.replaceState(window.history.state, '', url.pathname + (url.search || '') + url.hash);
+  } catch (_) {}
+  cloudLsDel(CLOUD_PKCE_KEY);
+  if (err || !(Number(pending.at) > Date.now() - CLOUD_PKCE_TTL_MS)) {
+    return { ok: false, reason: err ? 'provider_error' : 'expired', detail: err ? String(err).slice(0, 160) : '' };
+  }
+  const res = await cloudAuthFetch('/auth/v1/token?grant_type=pkce', { body: { auth_code: code, code_verifier: pending.verifier } });
+  const session = res.ok ? cloudSessionFromToken(res.json) : null;
+  if (!session) return { ok: false, reason: 'exchange_failed', status: res.status };
+  cloudWriteSession(session);
+  return { ok: true, provider: pending.provider };
+}
+
+// 鍵を返す。切れる1分前なら取り直す。取り直せない(つなぎが切れた)ときは消して null
+async function mhCloudGetSession({ refresh = true } = {}) {
+  const s = cloudReadSession();
+  if (!s) return null;
+  if (!refresh || s.expires_at - 60 > Math.floor(Date.now() / 1000)) return s;
+  const res = await cloudAuthFetch('/auth/v1/token?grant_type=refresh_token', { body: { refresh_token: s.refresh_token } });
+  if (res.ok) {
+    const next = cloudSessionFromToken(res.json);
+    if (next) return cloudWriteSession(next);
+  }
+  // 通信できないだけのときは、鍵を消さずに古いまま返す(次の機会に取り直す)
+  if (res.status === 400 || res.status === 401) { cloudLsDel(CLOUD_AUTH_KEY); return null; }
+  return s;
+}
+
+// つなぎを外す: サーバーへ知らせ(失敗してもよい)、端末の鍵を消す。預けた物は消さない
+async function mhCloudSignOut() {
+  const s = cloudReadSession();
+  if (s) await cloudAuthFetch('/auth/v1/logout', { token: s.access_token, timeoutMs: 8000 });
+  cloudLsDel(CLOUD_AUTH_KEY);
+  cloudLsDel(CLOUD_PKCE_KEY);
+  return { ok: true };
+}
+
+const cloudAuthReasonText = (reason) => ({
+  in_app_browser: 'アプリの中のブラウザではつなげません。Safari か Chrome で開いてください',
+  no_crypto: 'このブラウザではつなげません',
+  storage: '端末に書き込めませんでした',
+  provider_error: 'ログインが取り消されました',
+  expired: '時間がたちすぎました。もう一度つないでください',
+  exchange_failed: 'ログインを受け取れませんでした',
+  bad_provider: '入口の名前がちがいます',
+  no_redirect: '戻る先が分かりません',
+}[reason] || 'つなげませんでした');
+
+// 起動時に1回だけ: ログインから戻ってきたかを見る(待っている合言葉があるときだけ動く)
+const mhCloudAuthBoot = (() => {
+  if (typeof window === 'undefined') return Promise.resolve(null);
+  try { return mhCloudHandleRedirect().catch(() => null); } catch (_) { return Promise.resolve(null); }
+})();
+
+// デバッグの札 CloudAuthDebugPanel は 76-screen-debug-data.jsx に置く
+// (この範囲は tools/ranking/ranking-request-check.js が JSX なしの JS として動かすため)

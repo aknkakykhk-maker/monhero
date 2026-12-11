@@ -116,6 +116,10 @@
       "role": "全国ランキング(Supabase REST)。難易度キー、取得、送信、絆Lv、周回ID"
     },
     {
+      "file": "26-cloud-auth.jsx",
+      "role": "クラウドに預ける 段1: Google・X のログインとログアウト(Supabase Auth・PKCE)。鍵は mhcloud_* に置く。公開の印 CLOUD_BACKUP_PUBLIC_RELEASE"
+    },
+    {
       "file": "27-result-widgets.jsx",
       "role": "リザルト部品(LevelGrowthBar・CountUpNumber・RewardSummaryCard)、起動ゲージ連携、染色マスクの手動エディタ、長押しボタン"
     },
