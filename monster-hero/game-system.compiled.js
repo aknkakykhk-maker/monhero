@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 4383bb68fd0a06e4
+// source-sha256: 408252e6d7734007
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -77172,7 +77172,7 @@ const BEAT_QUEST_BATTLE_CSS = `
 .mhqb-tsheet .cnt{font-size:13px;font-weight:900;display:flex;gap:8px;align-items:baseline}
 .mhqb-tsheet .cnt small{font-size:11px;font-weight:700;color:#cbd5e1}
 .mhqb-tsheet .who b.eq{font-size:11px;color:#fde68a}
-.mhqb-drops{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px}
+.mhqb-drops{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));grid-auto-rows:1fr;gap:8px}
 .mhqb-gear{display:flex;flex-direction:column;gap:2px;min-width:0;padding:6px 8px;border-radius:12px;border:1px solid #3b3566;border-left:4px solid;background:#1e1a36;color:#fff;text-align:left;box-shadow:0 3px 0 #0e0a20}
 .mhqb-gear:active{transform:translateY(3px);box-shadow:none}
 .mhqb-gear[aria-pressed="true"]{border-top:2px solid #fde047;border-right:2px solid #fde047;border-bottom:2px solid #fde047}
@@ -77391,7 +77391,7 @@ const BeatQuestGearCard = ({
     }
   }, r.name)), React.createElement("small", {
     className: "slot"
-  }, slot ? slot.name : '', owner ? `・${owner}が付けている` : ''), React.createElement("small", {
+  }, slot ? slot.name : '', owner ? `・${owner}` : ''), React.createElement("small", {
     className: "gain"
   }, base.gain), React.createElement("small", {
     className: "cost"
@@ -77411,7 +77411,7 @@ const BeatQuestGearSheet = ({
     const k = Object.keys(st.loadout || {}).find(x => Object.values(st.loadout[x]).includes(uid));
     if (!k || k === key) return '';
     const mm = party.members.find(x => beatQuestMemberKey(x) === k);
-    return mm ? mm.name || beatQuestMonName(mm.sp) : 'ほかの子';
+    return mm ? mm.name || beatQuestMonName(mm.sp) : 'ほかのマスモン';
   };
   const items = st.gear.items.filter(it => BEAT_QUEST_GEAR_BY_ID[it.base] && BEAT_QUEST_GEAR_BY_ID[it.base].slot === part);
   return React.createElement(ModalSheet, {
