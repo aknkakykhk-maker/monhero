@@ -1,3 +1,654 @@
+const MH_HOME_SCREEN_GUIDE_KEY = 'mh_home_screen_guide_v1';
+const MH_HOME_SCREEN_GUIDE_GAP_MS = 14 * 24 * 60 * 60 * 1000;
+const MH_HOME_SCREEN_GUIDE_MAX_AUTO = 3;
+const MH_HOME_SCREEN_GUIDE_FIRST_WAIT_MS = 60 * 60 * 1000;
+function mhIsIphoneSafariBrowser(ua) {
+  try {
+    if (typeof window === 'undefined' || !window.navigator) return false;
+    if (typeof mhIsIosHomeScreenApp === 'function' && mhIsIosHomeScreenApp()) return false;
+    const text = String(ua == null ? window.navigator.userAgent || '' : ua);
+    if (!/iPhone|iPod/.test(text)) return false;
+    if (!/Safari\//.test(text) || !/Version\//.test(text)) return false;
+    if (/CriOS|FxiOS|EdgiOS|OPiOS|OPT\/|GSA\/|YJApp|DuckDuckGo|Line\/|FBAN|FBAV|Instagram|Twitter|MicroMessenger|KAKAOTALK/i.test(text)) return false;
+    return true;
+  } catch (_) {
+    return false;
+  }
+}
+function mhIsIphoneInAppBrowser(ua) {
+  try {
+    if (typeof window === 'undefined' || !window.navigator) return false;
+    if (typeof mhIsIosHomeScreenApp === 'function' && mhIsIosHomeScreenApp()) return false;
+    const text = String(ua == null ? window.navigator.userAgent || '' : ua);
+    if (!/iPhone|iPod/.test(text)) return false;
+    if (/CriOS|FxiOS|EdgiOS|OPiOS|OPT\/|DuckDuckGo/i.test(text)) return false;
+    if (/Line\/|FBAN|FBAV|Instagram|Twitter|MicroMessenger|KAKAOTALK|GSA\/|YJApp/i.test(text)) return true;
+    return !(/Safari\//.test(text) && /Version\//.test(text));
+  } catch (_) {
+    return false;
+  }
+}
+function mhHomeScreenGuideMode(ua) {
+  if (mhIsIphoneSafariBrowser(ua)) return 'safari';
+  if (mhIsIphoneInAppBrowser(ua)) return 'inapp';
+  return null;
+}
+const MH_HOME_SCREEN_HOWTO_STEPS_IMAGE = 'images/guide/home-screen-howto-steps.jpg';
+const MH_HOME_SCREEN_HOWTO_ADD_IMAGE = 'images/guide/home-screen-howto-add.jpg';
+const MH_HOME_SCREEN_RESTORE_TEXT = '遊び始める前に、タイトルの設定から戻します。ホーム画面のアイコンから開き、タイトル画面の「設定」→「データ引き継ぎ」→「復元」で、保存したファイル(またはコピーしたコード)を読み込みます。';
+function normalizeHomeScreenGuideState(value) {
+  const src = value && typeof value === 'object' && !Array.isArray(value) ? value : {};
+  const num = v => Number.isFinite(Number(v)) && Number(v) > 0 ? Number(v) : 0;
+  return {
+    firstSeenAt: num(src.firstSeenAt),
+    lastShownAt: num(src.lastShownAt),
+    autoCount: Math.min(99, Math.floor(num(src.autoCount))),
+    never: src.never === true
+  };
+}
+function readHomeScreenGuideState() {
+  try {
+    return normalizeHomeScreenGuideState(JSON.parse(window.localStorage.getItem(MH_HOME_SCREEN_GUIDE_KEY) || 'null'));
+  } catch (_) {
+    return normalizeHomeScreenGuideState(null);
+  }
+}
+function writeHomeScreenGuideState(next) {
+  try {
+    window.localStorage.setItem(MH_HOME_SCREEN_GUIDE_KEY, JSON.stringify(normalizeHomeScreenGuideState(next)));
+  } catch (_) {}
+}
+function homeScreenGuideAutoDue(state, now) {
+  const s = normalizeHomeScreenGuideState(state);
+  if (s.never || s.autoCount >= MH_HOME_SCREEN_GUIDE_MAX_AUTO) return false;
+  if (!s.firstSeenAt || now - s.firstSeenAt < MH_HOME_SCREEN_GUIDE_FIRST_WAIT_MS) return false;
+  if (s.lastShownAt && now - s.lastShownAt < MH_HOME_SCREEN_GUIDE_GAP_MS) return false;
+  return true;
+}
+function HomeScreenGuideSheet({
+  onClose,
+  onNever = null,
+  onOpenBackup,
+  mode = null
+}) {
+  const kind = mode || mhHomeScreenGuideMode() || 'safari';
+  const inApp = kind === 'inapp';
+  const w = x => typeof x === 'string' && typeof jaWrap === 'function' ? React.createElement("span", {
+    style: typeof JA_WRAP_STYLE !== 'undefined' ? JA_WRAP_STYLE : undefined
+  }, jaWrap(x)) : x;
+  const step = (no, title, body) => React.createElement("li", {
+    "data-home-screen-guide-step": no,
+    className: "flex gap-2.5 rounded-2xl border border-white/10 bg-slate-950/70 p-3 text-left"
+  }, React.createElement("span", {
+    className: "flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-amber-400 text-[12px] font-black text-slate-950"
+  }, no), React.createElement("div", {
+    className: "min-w-0"
+  }, React.createElement("div", {
+    className: "text-[12px] font-black leading-snug text-white"
+  }, w(title)), React.createElement("div", {
+    className: "mt-1 text-[11px] font-bold leading-relaxed text-slate-300"
+  }, w(body))));
+  const backupText = inApp ? ['「データ引き継ぎ」の「バックアップコードを作成」→「コードをコピー」で控え、メモなどに貼って残します。', '(「バックアップファイルを保存(.mhsave)」でも作れます)'] : ['「データ引き継ぎ」の「バックアップファイルを保存(.mhsave)」を押し、「ファイルに保存」を選びます。', '(「バックアップコードを作成」→「コードをコピー」でも作れます)'];
+  const backupBody = React.createElement(React.Fragment, null, w(backupText[0]), React.createElement("br", null), w(backupText[1]), React.createElement("button", {
+    type: "button",
+    "data-home-screen-guide-backup": true,
+    onClick: onOpenBackup,
+    className: "mt-2 block min-h-[44px] w-full rounded-xl bg-indigo-600 px-3 text-[12px] font-black text-white active:scale-95"
+  }, "💾 データ引き継ぎを開く"));
+  const addBody = 'Safari の下にある共有ボタン(四角から上向きの矢印)を押し、「ホーム画面に追加」→ 右上の「追加」。';
+  return React.createElement("div", {
+    "data-home-screen-guide": kind,
+    role: "dialog",
+    "aria-modal": "true",
+    "aria-label": "ホーム画面に追加",
+    className: "fixed inset-0 flex items-center justify-center p-4",
+    style: {
+      position: 'fixed',
+      inset: 0,
+      zIndex: 85000,
+      backgroundColor: 'rgba(0,0,0,0.82)'
+    }
+  }, React.createElement("div", {
+    className: "w-full max-w-sm max-h-full overflow-y-auto mh-scroll rounded-3xl border border-amber-300/60 bg-slate-900 p-4 shadow-2xl"
+  }, React.createElement("div", {
+    className: "mh-dialog-head flex items-start justify-between gap-2"
+  }, React.createElement("h3", {
+    className: "text-[16px] font-black leading-snug text-white"
+  }, w(inApp ? '📲 Safari で開いて、ホーム画面に追加しよう' : '📲 ホーム画面に追加して遊ぼう'))), React.createElement("p", {
+    className: "mt-1 text-[11px] font-bold leading-relaxed text-slate-300"
+  }, w(inApp ? 'いまは X や LINE などのアプリの中で開いています。Safari で開いてホーム画面に追加すると、アプリのように画面が広くなり、ブラウザの操作が出なくなります。' : 'アプリのように画面が広くなり、ブラウザの操作(画面の左端をなぞると戻る、など)が出なくなります。')), React.createElement("div", {
+    "data-home-screen-guide-warning": true,
+    className: "mt-3 rounded-2xl border border-red-300/70 bg-red-950/60 p-3 text-left"
+  }, React.createElement("div", {
+    className: "text-[12px] font-black text-red-200"
+  }, w(inApp ? '⚠ 開き直す前に、必ずバックアップを作ってください' : '⚠ 追加する前に、必ずバックアップを作ってください')), React.createElement("div", {
+    className: "mt-1 text-[11px] font-bold leading-relaxed text-red-100/90"
+  }, w(inApp ? 'アプリの中の画面と、Safari・ホーム画面のアプリでは、保存データが別々です。そのまま開き直すと、初めからになります。' : 'iPhone では、ホーム画面のアプリと Safari で保存データが別々です。そのまま追加すると、アプリのほうは 初めからになります。'))), inApp && React.createElement("img", {
+    "data-home-screen-guide-image": "steps",
+    src: MH_HOME_SCREEN_HOWTO_STEPS_IMAGE,
+    alt: "ホーム画面に追加する方法(リンクを押す → ブラウザで開く → ホーム画面に追加)",
+    loading: "lazy",
+    className: "mt-3 block w-full rounded-2xl"
+  }), React.createElement("ol", {
+    className: "mt-3 space-y-2"
+  }, inApp ? React.createElement(React.Fragment, null, step(1, 'いまの画面でバックアップを作る', backupBody), step(2, 'ブラウザ(Safari)で開く', 'アプリの画面の「⋮」や共有のボタンから「ブラウザで開く」(または「Safari で開く」)を選びます。X なら、画面の下の「github.io」の右にある「⋮」から選べます(絵の③)。'), step(3, 'ホーム画面に追加する', addBody + '(絵の④)'), step(4, '追加したアイコンから開いて、データを戻す', MH_HOME_SCREEN_RESTORE_TEXT)) : React.createElement(React.Fragment, null, step(1, 'いまの Safari でバックアップを作る', backupBody), step(2, 'ホーム画面に追加する', React.createElement(React.Fragment, null, addBody, React.createElement("img", {
+    "data-home-screen-guide-image": "add",
+    src: MH_HOME_SCREEN_HOWTO_ADD_IMAGE,
+    alt: "共有ボタンから「ホーム画面に追加」を選ぶ",
+    loading: "lazy",
+    className: "mx-auto mt-2 block w-full max-w-[220px] rounded-xl"
+  }))), step(3, '追加したアイコンから開いて、データを戻す', MH_HOME_SCREEN_RESTORE_TEXT))), React.createElement("p", {
+    className: "mt-3 text-[10px] font-bold leading-relaxed text-slate-400"
+  }, w(inApp ? '戻したあとは、ホーム画面のアイコンから遊んでください。アプリの中の画面とホーム画面のアプリの両方で遊ぶと、進み方が別々になります。' : '戻したあとは、ホーム画面のアイコンから遊んでください。Safari とアプリの両方で遊ぶと、進み方が別々になります。')), React.createElement("div", {
+    className: "mt-3 flex gap-2"
+  }, onNever && React.createElement("button", {
+    type: "button",
+    "data-home-screen-guide-never": true,
+    onClick: onNever,
+    className: "min-h-[44px] flex-1 rounded-xl border border-white/10 bg-slate-800 px-2 text-[11px] font-black text-slate-300 active:scale-95"
+  }, "もう表示しない"), React.createElement("button", {
+    type: "button",
+    "data-home-screen-guide-close": true,
+    onClick: onClose,
+    className: "mh-button min-h-[44px] flex-1 rounded-xl bg-amber-400 px-2 text-[12px] font-black text-slate-950 active:scale-95"
+  }, "閉じる"))));
+}
+function HomeScreenGuideAuto({
+  onOpenBackup
+}) {
+  const [open, setOpen] = useState(false);
+  useEffect(() => {
+    if (!mhHomeScreenGuideMode()) return undefined;
+    const first = readHomeScreenGuideState();
+    if (!first.firstSeenAt) writeHomeScreenGuideState({
+      ...first,
+      firstSeenAt: Date.now()
+    });
+    let tries = 0,
+      timer = null,
+      alive = true;
+    const busy = () => {
+      try {
+        return [...document.querySelectorAll('.fixed, [role="dialog"], .mh-title-modal')].some(el => {
+          if (el.closest('[data-home-screen-guide]')) return false;
+          const st = window.getComputedStyle(el);
+          if (st.display === 'none' || st.visibility === 'hidden' || Number(st.opacity) === 0) return false;
+          const z = Number(st.zIndex);
+          const r = el.getBoundingClientRect();
+          return Number.isFinite(z) && z >= 40 && r.width * r.height >= window.innerWidth * window.innerHeight * 0.3;
+        });
+      } catch (_) {
+        return true;
+      }
+    };
+    const tick = () => {
+      if (!alive) return;
+      const now = Date.now();
+      if (!homeScreenGuideAutoDue(readHomeScreenGuideState(), now)) return;
+      if (busy()) {
+        if (++tries < 20) timer = setTimeout(tick, 3000);
+        return;
+      }
+      const s = readHomeScreenGuideState();
+      writeHomeScreenGuideState({
+        ...s,
+        lastShownAt: now,
+        autoCount: s.autoCount + 1
+      });
+      setOpen(true);
+    };
+    timer = setTimeout(tick, 4000);
+    return () => {
+      alive = false;
+      if (timer) clearTimeout(timer);
+    };
+  }, []);
+  if (!open) return null;
+  return React.createElement(HomeScreenGuideSheet, {
+    onClose: () => setOpen(false),
+    onNever: () => {
+      writeHomeScreenGuideState({
+        ...readHomeScreenGuideState(),
+        never: true
+      });
+      setOpen(false);
+    },
+    onOpenBackup: onOpenBackup
+  });
+}
+const MISSION_PROGRESS_EVENT = 'mh:mission-progress';
+const missionNotify = (event, amount = 1) => {
+  try {
+    if (typeof window !== 'undefined' && typeof CustomEvent === 'function') window.dispatchEvent(new CustomEvent(MISSION_PROGRESS_EVENT, {
+      detail: {
+        event,
+        amount
+      }
+    }));
+  } catch (_) {}
+};
+const MISSION_DAILY_LINE_URL = `${typeof SUPABASE_URL !== 'undefined' ? SUPABASE_URL : ''}/functions/v1/mission-daily-line`;
+const MISSION_DAILY_LINE_KEY = 'mh_mission_daily_line_v1';
+const MISSION_DAILY_LINE_IDS = Object.freeze(['mua', 'kiki', 'momosuke', 'dra', 'atsu', 'kyuko', 'sorashido', 'erubin']);
+const MISSION_DAILY_LINE_TRIES = 3,
+  MISSION_DAILY_LINE_RETRY_MS = 10 * 60 * 1000,
+  MISSION_DAILY_LINE_WAIT_MS = 8000;
+const MISSION_WEEKDAY_NAMES = Object.freeze(['日', '月', '火', '水', '木', '金', '土']);
+const MISSION_DAILY_LINE_TASKS = Object.freeze({
+  0: 'フレンドの家へ行く',
+  1: 'モンヒロビートを1曲クリアする',
+  2: 'MFバトルカードで1回勝つ',
+  3: 'クイックモードを1回クリアする',
+  4: 'プロモードを1回クリアする',
+  5: '種族チャレンジを1回クリアする',
+  6: 'アイテムを1個使う'
+});
+const MISSION_DAILY_LINE_FALLBACK = Object.freeze({
+  mua: '今日は{day}曜日！{task}と、{reward}がもらえるよ♪',
+  kiki: '今日は{day}曜日でつ。{task}と、{reward}がもらえまつよ♪',
+  momosuke: '今日は{day}曜日！！ {task}と{reward}もらえるよ♡ ももと一緒にやろ！！',
+  dra: '今日は{day}曜日だな。{task}と、{reward}がもらえるからな。えへへ',
+  atsu: '今日は{day}曜日！ とりあえず{task}と{reward}もらえるよ笑',
+  kyuko: 'ほい！ 今日は{day}曜日ぃ。{task}と{reward}もらえるよ〜',
+  sorashido: '今日は{day}曜日ですねー！ {task}と{reward}がもらえます笑',
+  erubin: '今日は{day}曜日だね。{task}と、{reward}がもらえるよ。無理しない程度にね'
+});
+const missionLineRewardText = r => {
+  const n = Math.max(0, Math.floor(Number(r && r.amount) || 0)).toLocaleString();
+  if (!r) return '';
+  if (r.type === 'diamond') return `ダイヤ${n}`;
+  if (r.type === 'beatPoint') return `ビートP${n}`;
+  const name = r.type === 'gameItem' ? (typeof giftItemRewardInfo === 'function' && giftItemRewardInfo(r.itemId) || {}).name || '' : typeof GIFT_REWARD_LABELS !== 'undefined' && GIFT_REWARD_LABELS[r.type] || '';
+  if (!name) return '';
+  return `${name}${n}${/(券|チケット)$/.test(name) ? '枚' : '個'}`;
+};
+const missionDailyLineFacts = (now = Date.now()) => {
+  const wd = typeof missionPeriodWeekday === 'function' ? missionPeriodWeekday(now) : new Date(Number(now) + 5 * 3600000).getUTCDay();
+  const m = typeof DAILY_ROTATION_MISSIONS !== 'undefined' ? DAILY_ROTATION_MISSIONS[wd] : null;
+  const reward = m ? m.rewards.map(missionLineRewardText).filter(Boolean).join('と') : '';
+  return {
+    weekday: wd,
+    day: MISSION_WEEKDAY_NAMES[wd] || '',
+    task: MISSION_DAILY_LINE_TASKS[wd] || '',
+    reward
+  };
+};
+const missionDailyLineValid = t => typeof t === 'string' && t.length > 0 && t.length <= 90 && t.split('{task}').length === 2 && t.split('{reward}').length === 2 && !/[0-9０-９]/.test(t) && !/[\r\n]/.test(t) && !/https?:|www\./i.test(t) && !/[<>]/.test(t);
+const missionDailyLineFill = (template, facts) => String(template).split('{day}').join(facts.day).split('{task}').join(facts.task).split('{reward}').join(facts.reward);
+const missionDailyLineFor = (who, aiLines, facts = missionDailyLineFacts()) => {
+  const id = MISSION_DAILY_LINE_IDS.includes(who) ? who : 'mua';
+  if (!facts.task || !facts.reward) return null;
+  const ai = aiLines && typeof aiLines === 'object' ? aiLines[id] : null;
+  return {
+    who: id,
+    text: missionDailyLineFill(missionDailyLineValid(ai) ? ai : MISSION_DAILY_LINE_FALLBACK[id], facts),
+    ai: missionDailyLineValid(ai)
+  };
+};
+const normalizeMissionDailyLine = v => {
+  const r = v && typeof v === 'object' && !Array.isArray(v) ? v : {};
+  const lines = {};
+  if (r.lines && typeof r.lines === 'object' && !Array.isArray(r.lines)) MISSION_DAILY_LINE_IDS.forEach(id => {
+    if (missionDailyLineValid(r.lines[id])) lines[id] = r.lines[id];
+  });
+  const tries = Number.isFinite(Number(r.tries)) ? Math.max(0, Math.floor(Number(r.tries))) : 0;
+  return {
+    day: typeof r.day === 'string' ? r.day : '',
+    lines,
+    tries,
+    at: Number.isFinite(Number(r.at)) ? Number(r.at) : 0
+  };
+};
+const missionDailyLineShouldFetch = (saved, today, now = Date.now()) => {
+  const s = normalizeMissionDailyLine(saved);
+  if (s.day !== today) return true;
+  if (Object.keys(s.lines).length) return false;
+  return s.tries < MISSION_DAILY_LINE_TRIES && now - s.at >= MISSION_DAILY_LINE_RETRY_MS;
+};
+const missionDailyLineOpen = () => typeof RELEASE_FLAGS !== 'undefined' && RELEASE_FLAGS.missionDailyLine === true;
+const missionDailyLineFetch = async () => {
+  if (!missionDailyLineOpen() || typeof fetch === 'undefined') return null;
+  const ac = typeof AbortController !== 'undefined' ? new AbortController() : null;
+  const timer = setTimeout(() => {
+    if (ac) ac.abort();
+  }, MISSION_DAILY_LINE_WAIT_MS);
+  try {
+    const r = await fetch(MISSION_DAILY_LINE_URL, {
+      method: 'POST',
+      headers: typeof SB_HEADERS !== 'undefined' ? SB_HEADERS : {
+        'Content-Type': 'application/json'
+      },
+      body: '{}',
+      signal: ac ? ac.signal : undefined
+    });
+    const res = r.ok ? await r.json() : null;
+    return res && res.ok === true && res.lines && typeof res.lines === 'object' ? normalizeMissionDailyLine({
+      lines: res.lines
+    }).lines : null;
+  } catch (e) {
+    return null;
+  } finally {
+    clearTimeout(timer);
+  }
+};
+const useMissionDailyLines = () => {
+  const [lines, setLines] = useState({});
+  useEffect(() => {
+    let live = true;
+    (async () => {
+      const today = typeof jstDayKey4 === 'function' ? jstDayKey4() : '';
+      let saved = null;
+      try {
+        saved = await storeGet(MISSION_DAILY_LINE_KEY, null, false);
+      } catch (e) {
+        saved = null;
+      }
+      const s = normalizeMissionDailyLine(saved);
+      if (s.day === today && live) setLines(s.lines);
+      if (!missionDailyLineOpen() || !missionDailyLineShouldFetch(saved, today)) return;
+      const got = await missionDailyLineFetch();
+      const next = got && Object.keys(got).length ? {
+        day: today,
+        lines: got,
+        tries: (s.day === today ? s.tries : 0) + 1,
+        at: Date.now()
+      } : {
+        day: today,
+        lines: {},
+        tries: (s.day === today ? s.tries : 0) + 1,
+        at: Date.now()
+      };
+      try {
+        await storeSet(MISSION_DAILY_LINE_KEY, next, false);
+      } catch (e) {}
+      if (live) setLines(next.lines);
+    })();
+    return () => {
+      live = false;
+    };
+  }, []);
+  return lines;
+};
+const missionRewardChipText = r => giftRewardText(r);
+function MissionsScreen({
+  gifts,
+  missions,
+  missionTab,
+  onSelectTab,
+  onBack,
+  onClaim,
+  onClaimAll,
+  ownedItems = null
+}) {
+  const state = normalizeMissions(missions),
+    defs = MISSION_DEFS[missionTab];
+  const bond = typeof useAssistantBond === 'function' ? useAssistantBond() : null;
+  const aiLines = useMissionDailyLines();
+  const dailyLine = missionDailyLineFor(bond && bond.assistantId, aiLines);
+  const [room, setRoom] = useState(() => typeof ASSISTANT_LIFE_GIFT_STORE !== 'undefined' && ASSISTANT_LIFE_GIFT_STORE.loaded ? ASSISTANT_LIFE_GIFT_STORE.state.room : null);
+  useEffect(() => {
+    let live = true;
+    if (typeof ASSISTANT_LIFE_GIFT_STORE !== 'undefined') void ASSISTANT_LIFE_GIFT_STORE.load().then(st => {
+      if (live) setRoom(st.room || null);
+    }).catch(() => {});
+    return () => {
+      live = false;
+    };
+  }, []);
+  const sent = missionTab === 'daily' ? state.sentDaily : missionTab === 'weekly' ? state.sentWeekly : state.sentMonthly;
+  const resetAt = missionNextReset(missionTab);
+  const periodNow = missionTab === 'daily' ? state.dailyPeriod : missionTab === 'weekly' ? state.weeklyPeriod : state.monthlyPeriod;
+  const inGiftBox = m => (Array.isArray(gifts) ? gifts : []).some(g => g?.id === `gift_mission_${missionTab}_${periodNow}_${m.id}` && !g.claimedAt);
+  return React.createElement("div", {
+    "data-mh-screen": true,
+    className: SCREEN_SHELL_CLASS
+  }, React.createElement(ScreenHead, {
+    title: "ミッション",
+    onBack: onBack,
+    backLabel: "ホームへ戻る"
+  }), (() => {
+    const claimable = missionClaimableCount(state) > 0;
+    const allDone = ['daily', 'weekly', 'monthly'].every(t => MISSION_DEFS[t].every(m => missionValue(state, t, m) >= m.target));
+    return React.createElement("div", {
+      className: "shrink-0 w-full max-w-md mx-auto mb-2"
+    }, dailyLine && missionTab === 'daily' ? React.createElement("div", {
+      "data-mission-daily-line": true
+    }, React.createElement(AssistantBubble, {
+      key: `line-${dailyLine.who}`,
+      assistantId: dailyLine.who,
+      line: dailyLine.text,
+      helpRef: "items/missions",
+      expression: "happy",
+      compact: true,
+      collapseKey: "screen:missions"
+    })) : React.createElement(AssistantBubble, {
+      key: claimable ? 'claim' : 'normal',
+      scene: claimable ? 'missionsClaimable' : 'missionsNormal',
+      condition: claimable && allDone ? 'allDone' : null,
+      compact: true
+    }));
+  })(), React.createElement(ScreenTabs, {
+    value: missionTab,
+    onChange: onSelectTab,
+    items: [{
+      id: 'daily',
+      label: React.createElement(React.Fragment, null, "デイリー", tabCountBadge(missionClaimableList(state, 'daily').length))
+    }, {
+      id: 'weekly',
+      label: React.createElement(React.Fragment, null, "ウィークリー", tabCountBadge(missionClaimableList(state, 'weekly').length))
+    }, {
+      id: 'monthly',
+      label: React.createElement(React.Fragment, null, "マンスリー", tabCountBadge(missionClaimableList(state, 'monthly').length))
+    }]
+  }), (() => {
+    const nowMs = Date.now();
+    const backlog = (Array.isArray(gifts) ? gifts : []).filter(g => g?.source === 'mission' && !g.claimedAt && giftIsClaimable(g, nowMs)).length;
+    const total = missionClaimableCount(state) + backlog;
+    return React.createElement("div", {
+      className: "shrink-0 mb-1"
+    }, React.createElement(PlateButton, {
+      wide: true,
+      "data-mission-claim-all": true,
+      disabled: !total,
+      onClick: () => onClaimAll()
+    }, total > 0 ? `${total}件まとめて受け取る` : '全て受け取る'));
+  })(), React.createElement("p", {
+    className: "mb-2 shrink-0 text-right text-[11px] font-bold tabular-nums text-slate-400"
+  }, "次回更新 ", new Date(resetAt).toLocaleString('ja-JP', {
+    timeZone: 'Asia/Tokyo',
+    month: 'numeric',
+    day: 'numeric',
+    weekday: 'short',
+    hour: '2-digit',
+    minute: '2-digit'
+  })), React.createElement("div", {
+    className: `${SCREEN_LIST_CLASS} space-y-2 pb-4`
+  }, defs.length === 0 ? React.createElement(ScreenEmpty, {
+    emoji: "🗒️",
+    lines: ['このタブのミッションはありません', 'ほかのタブに受け取れるものがあるかもしれません']
+  }) : [...defs].map((m, i) => ({
+    m,
+    i,
+    rank: missionValue(state, missionTab, m) >= m.target && !sent.includes(m.id) ? 0 : 1
+  })).sort((a, b) => a.rank - b.rank || a.i - b.i).map(({
+    m
+  }) => {
+    const shownRewards = missionRewardsFor(m.rewards, {
+        ownedItems,
+        room
+      }),
+      swapped = shownRewards.filter(r => r.swappedFrom),
+      value = missionValue(state, missionTab, m),
+      done = value >= m.target,
+      isSent = sent.includes(m.id),
+      ready = done && !isSent,
+      pct = Math.min(100, Math.floor(value / m.target * 100));
+    return React.createElement("article", {
+      key: m.id,
+      "data-mission-state": isSent ? 'sent' : ready ? 'ready' : 'open',
+      className: `rounded-2xl p-3 ${ready ? 'border-2 border-[#fde047] bg-amber-950/40' : isSent ? 'border border-white/5 bg-slate-950/60 opacity-70' : 'border border-white/10 bg-slate-900'}`
+    }, React.createElement("div", {
+      className: "flex items-baseline justify-between gap-2"
+    }, React.createElement("h3", {
+      className: "min-w-0 text-[13px] font-black leading-snug text-white",
+      style: JA_WRAP_STYLE
+    }, jaWrap(m.name)), React.createElement("b", {
+      className: `shrink-0 text-[13px] font-black tabular-nums ${ready ? 'text-[#fde047]' : 'text-slate-300'}`
+    }, Math.min(value, m.target), React.createElement("span", {
+      className: "text-[11px] text-slate-500"
+    }, " / ", m.target))), React.createElement("p", {
+      className: "mt-0.5 text-[11px] font-bold leading-snug text-slate-400",
+      style: JA_WRAP_STYLE
+    }, m.tag && React.createElement("span", {
+      "data-mission-tag": true,
+      className: "mr-1 whitespace-nowrap text-slate-300"
+    }, m.tag), jaWrap(m.condition)), React.createElement("div", {
+      className: "my-2 h-1.5 overflow-hidden rounded-full bg-black/50"
+    }, React.createElement("div", {
+      className: `h-full rounded-full transition-[width] ease-out ${done ? 'bg-[#fde047]' : 'bg-cyan-500'}`,
+      style: {
+        width: `${pct}%`
+      }
+    })), React.createElement("div", {
+      className: "flex items-center justify-between gap-2"
+    }, React.createElement("div", {
+      className: "min-w-0 flex-1",
+      "data-mission-rewards": true
+    }, React.createElement("div", {
+      className: "flex flex-wrap items-center gap-1"
+    }, shownRewards.map((r, i) => React.createElement("span", {
+      key: i,
+      "data-mission-reward-chip": true,
+      className: "whitespace-nowrap rounded-lg border border-white/10 bg-black/30 px-2 py-0.5 text-[11px] font-black text-amber-100"
+    }, missionRewardChipText(r)))), swapped.length > 0 && React.createElement("p", {
+      "data-mission-furniture-swap": true,
+      className: "mt-1 text-[10px] font-bold leading-snug text-slate-400"
+    }, swapped.map(r => giftItemRewardInfo(r.swappedFrom)?.name || '家具').join('・'), "は持っているので、ビートPに替えて届きます")), isSent ? React.createElement("button", {
+      type: "button",
+      disabled: true,
+      "data-mission-sent": true,
+      className: "shrink-0 min-h-[44px] px-1 text-[11px] font-black text-slate-400"
+    }, inGiftBox(m) ? 'ギフトボックスに届いています' : '受け取り済み') : ready ? React.createElement(PlateButton, {
+      thin: true,
+      className: "fit shrink-0",
+      style: {
+        minWidth: 96
+      },
+      onClick: () => onClaim(missionTab, m)
+    }, "受け取る") : null));
+  })));
+}
+function GiftBoxScreen({
+  gifts,
+  giftTab,
+  onSelectTab,
+  onBack,
+  onClaim,
+  onOpenLoginBonusList
+}) {
+  const now = Date.now();
+  const unclaimed = gifts.filter(g => !g?.claimedAt);
+  const history = gifts.filter(g => g?.claimedAt);
+  const shown = giftTab === 'unclaimed' ? unclaimed : history;
+  const claimable = unclaimed.filter(g => giftIsClaimable(g, now));
+  return React.createElement("div", {
+    "data-mh-screen": true,
+    className: SCREEN_SHELL_CLASS
+  }, React.createElement(ScreenHead, {
+    title: "ギフトボックス",
+    onBack: onBack,
+    backLabel: "ホームへ戻る"
+  }), React.createElement("div", {
+    className: "shrink-0 w-full max-w-md mx-auto mb-2"
+  }, React.createElement(AssistantBubble, {
+    key: claimable.length > 0 ? 'claim' : 'empty',
+    scene: claimable.length > 0 ? 'giftClaimable' : 'giftEmpty',
+    compact: true
+  })), React.createElement(ScreenTabs, {
+    value: giftTab,
+    onChange: onSelectTab,
+    items: [{
+      id: 'unclaimed',
+      label: React.createElement(React.Fragment, null, "未受取", tabCountBadge(claimable.length))
+    }, {
+      id: 'history',
+      label: `受取済み (${history.length})`
+    }]
+  }), React.createElement("div", {
+    className: "mb-2 grid shrink-0 gap-2",
+    style: {
+      gridTemplateColumns: giftTab === 'unclaimed' ? 'minmax(0,1.4fr) minmax(0,1fr)' : 'minmax(0,1fr)'
+    }
+  }, giftTab === 'unclaimed' && React.createElement(PlateButton, {
+    wide: true,
+    "data-gift-claim-all": true,
+    disabled: !claimable.length,
+    onClick: () => onClaim(claimable.map(g => g.id))
+  }, claimable.length > 0 ? `${claimable.length}件 全て受け取る` : '全て受け取る'), React.createElement(PlateButton, {
+    thin: true,
+    wide: true,
+    className: "fit",
+    style: {
+      minHeight: 48
+    },
+    onClick: onOpenLoginBonusList
+  }, "ログインボーナス")), React.createElement("div", {
+    className: `mh-gift-list ${SCREEN_LIST_CLASS} pb-4`
+  }, shown.length === 0 ? React.createElement(ScreenEmpty, {
+    emoji: "🎁",
+    lines: giftTab === 'unclaimed' ? ['未受取のギフトはありません', 'ミッションやログインボーナスを達成すると、ここに届きます'] : ['受取済みのギフトはありません', '受け取ったギフトは、ここに残ります']
+  }) : shown.map(g => {
+    const expired = giftIsExpired(g, now);
+    const valid = !!normalizeGiftRewards(g);
+    const display = giftTitleDisplay(g);
+    return React.createElement("article", {
+      key: g.id,
+      title: g.description || g.title || undefined,
+      className: `mh-gift-card rounded-2xl border ${g.claimedAt ? 'bg-[#111329] border-white/10' : expired ? 'bg-[#250a1e] border-red-500/60' : 'bg-[#131630] border-cyan-400/60'}`
+    }, React.createElement("div", {
+      className: "mh-gift-heading"
+    }, React.createElement("h3", null, display.label && React.createElement("span", null, display.label), React.createElement("b", {
+      style: JA_WRAP_STYLE
+    }, typeof display.title === 'string' && /\s/.test(display.title.trim()) ? display.title.trim().split(/\s+/).map((seg, i) => React.createElement(React.Fragment, {
+      key: i
+    }, i > 0 && ' ', React.createElement("i", {
+      style: {
+        display: 'inline-block',
+        maxWidth: '100%',
+        fontStyle: 'normal'
+      }
+    }, jaWrap(seg)))) : jaWrap(display.title))), (() => {
+      if (!g.claimedAt && !expired && valid) {
+        const left = (g.expiresAt ? new Date(g.expiresAt).getTime() : NaN) - now;
+        if (!Number.isFinite(left) || left <= 0 || left > 3 * 86400000) return null;
+        const hours = Math.ceil(left / 3600000);
+        return React.createElement("em", {
+          "data-gift-deadline-soon": true,
+          className: "bg-red-700 text-white"
+        }, hours < 24 ? `あと${hours}時間` : `あと${Math.ceil(left / 86400000)}日`);
+      }
+      return React.createElement("em", {
+        className: `${g.claimedAt ? 'bg-slate-700 text-slate-300' : expired ? 'bg-red-900 text-red-200' : 'bg-amber-900 text-amber-200'}`
+      }, g.claimedAt ? '受取済み' : expired ? '期限切れ' : '要確認');
+    })()), React.createElement("div", {
+      className: "mh-gift-main"
+    }, React.createElement("div", {
+      className: "mh-gift-rewards"
+    }, Array.isArray(g.rewards) && g.rewards.map((r, i) => React.createElement("span", {
+      key: i
+    }, giftRewardText(r)))), !g.claimedAt && React.createElement(PlateButton, {
+      thin: true,
+      className: "fit",
+      style: {
+        minWidth: 96
+      },
+      disabled: expired || !valid,
+      onClick: () => onClaim([g.id])
+    }, "受け取る")), React.createElement("div", {
+      className: "mh-gift-deadline"
+    }, g.claimedAt ? `受取日時: ${new Date(g.claimedAt).toLocaleString('ja-JP')}` : `受取期限: ${g.expiresAt ? new Date(g.expiresAt).toLocaleString('ja-JP') : '期限なし'}`));
+  })));
+}
 function ItemInventoryScreen({
   ownedItems,
   onBack,
@@ -120,6 +771,20 @@ function BreederMarketScreen({
     t: ''
   });
   const [sheet, setSheet] = useState(null);
+  const shortLandscapeQuery = '(orientation: landscape) and (max-height: 600px)';
+  const [shortLandscape, setShortLandscape] = useState(() => typeof window !== 'undefined' && typeof window.matchMedia === 'function' && window.matchMedia(shortLandscapeQuery).matches);
+  React.useEffect(() => {
+    if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return undefined;
+    const mql = window.matchMedia(shortLandscapeQuery);
+    const on = () => setShortLandscape(mql.matches);
+    on();
+    if (mql.addEventListener) {
+      mql.addEventListener('change', on);
+      return () => mql.removeEventListener('change', on);
+    }
+    mql.addListener(on);
+    return () => mql.removeListener(on);
+  }, []);
   const [sheetQuantity, setSheetQuantity] = useState(1);
   const [sheetPending, setSheetPending] = useState(false);
   const [perkTick, setPerkTick] = useState(0);
@@ -602,17 +1267,46 @@ function BreederMarketScreen({
     }
     onBack();
   };
-  return React.createElement("div", {
-    "data-mh-screen": true,
-    className: SCREEN_SHELL_CLASS
-  }, React.createElement(ScreenHead, {
-    title: headerTitle,
-    accent: "text-amber-400",
-    onBack: handleBack,
-    icon: marketSection ? React.createElement("span", {
-      "aria-hidden": "true"
-    }, sectionMeta[marketSection].emoji) : null
-  }), React.createElement("div", {
+  const eventFlow = marketSection === 'event' && !shortLandscape;
+  const [eventBubbleCollapsed, setEventBubbleCollapsed] = useBubbleCollapse('market:event');
+  const eventTopEl = React.createElement(React.Fragment, null, !eventBubbleCollapsed && React.createElement("div", {
+    className: "w-full max-w-md mx-auto mb-2"
+  }, React.createElement(AssistantBubble, {
+    key: "market-event",
+    scene: "market",
+    compact: true,
+    collapseKey: "market:event",
+    collapseHidden: true,
+    condition: "shopEvent"
+  })), React.createElement("div", {
+    "data-market-balances": true,
+    "data-market-event-balance-line": true,
+    className: "mb-1 flex min-h-[44px] w-full items-center gap-2 rounded-xl border border-white/10 bg-slate-900/70 pl-3 pr-1"
+  }, React.createElement("span", {
+    "data-market-balance": "beatPoint",
+    className: "flex min-w-0 flex-1 items-center gap-1.5 whitespace-nowrap"
+  }, React.createElement("span", {
+    className: "text-[11px] font-bold text-slate-400"
+  }, MARKET_CURRENCY_META.beatPoint.have), React.createElement("span", {
+    "aria-hidden": "true",
+    className: "text-[13px]"
+  }, MARKET_CURRENCY_META.beatPoint.emoji), React.createElement("b", {
+    className: "text-[16px] font-black tabular-nums text-violet-100"
+  }, safeEventPoints.toLocaleString())), typeof BubbleFoldButton === 'function' && React.createElement(BubbleFoldButton, {
+    open: !eventBubbleCollapsed,
+    onToggle: () => setEventBubbleCollapsed(!eventBubbleCollapsed),
+    size: "sm",
+    "data-bubble-collapse": eventBubbleCollapsed ? undefined : ''
+  })));
+  const eventListRef = React.useRef(null);
+  const eventTabsRef = React.useRef(null);
+  React.useEffect(() => {
+    const list = eventListRef.current;
+    if (!list) return;
+    const tabsTop = eventFlow && eventTabsRef.current ? eventTabsRef.current.offsetTop : 0;
+    if (list.scrollTop > tabsTop) list.scrollTop = tabsTop;
+  }, [eventTab]);
+  const assistantBubbleEl = React.createElement("div", {
     className: "shrink-0 w-full max-w-md mx-auto mb-2"
   }, marketSection === 'card' ? React.createElement(AssistantBubble, {
     key: "card-shop",
@@ -631,7 +1325,39 @@ function BreederMarketScreen({
       exchange: 'shopExchange',
       event: 'shopEvent'
     }[marketSection] || (Number.isFinite(CHEAPEST_GOLD_ITEM_COST) && gold < CHEAPEST_GOLD_ITEM_COST ? 'lowGold' : null)
-  })), !marketSection && React.createElement(PlaceHero, {
+  }));
+  const balanceBarEl = marketSection && marketSection !== 'card' ? React.createElement(MarketBalanceBar, {
+    balances: marketSection === 'diamond' ? [{
+      currency: 'diamond',
+      value: gold
+    }] : marketSection === 'breeder' ? [{
+      currency: 'breederPoint',
+      value: breederPoints
+    }] : marketSection === 'exchange' ? [{
+      currency: 'psyche',
+      value: psycheHave
+    }, {
+      currency: 'heroProofShard',
+      value: shardHave
+    }, {
+      currency: 'heroProof',
+      value: proofHave
+    }] : [{
+      currency: 'beatPoint',
+      value: safeEventPoints
+    }]
+  }) : null;
+  return React.createElement("div", {
+    "data-mh-screen": true,
+    className: SCREEN_SHELL_CLASS
+  }, React.createElement(ScreenHead, {
+    title: headerTitle,
+    accent: "text-amber-400",
+    onBack: handleBack,
+    icon: marketSection ? React.createElement("span", {
+      "aria-hidden": "true"
+    }, sectionMeta[marketSection].emoji) : null
+  }), marketSection !== 'event' && assistantBubbleEl, !marketSection && React.createElement(PlaceHero, {
     src: "images/home/market-scene.webp",
     pos: "50% 42%",
     className: "short w-full max-w-md mx-auto",
@@ -690,27 +1416,9 @@ function BreederMarketScreen({
     }, MARKET_CURRENCY_META.diamond.emoji))), React.createElement(PlaceRow, {
       cols: shops.length <= 3 ? shops.length : 2
     }, shops.map(x => tile(x, 'small')))));
-  })(), marketSection && React.createElement(React.Fragment, null, marketSection !== 'card' && React.createElement(MarketBalanceBar, {
-    balances: marketSection === 'diamond' ? [{
-      currency: 'diamond',
-      value: gold
-    }] : marketSection === 'breeder' ? [{
-      currency: 'breederPoint',
-      value: breederPoints
-    }] : marketSection === 'exchange' ? [{
-      currency: 'psyche',
-      value: psycheHave
-    }, {
-      currency: 'heroProofShard',
-      value: shardHave
-    }, {
-      currency: 'heroProof',
-      value: proofHave
-    }] : [{
-      currency: 'beatPoint',
-      value: safeEventPoints
-    }]
-  }), marketExchangeError && !sheet && React.createElement(MarketNotice, null, marketExchangeError)), marketSection === 'diamond' && React.createElement(React.Fragment, null, React.createElement(ScreenTabs, {
+  })(), marketSection && React.createElement(React.Fragment, null, marketSection !== 'event' && balanceBarEl, marketSection === 'event' && !eventFlow && React.createElement("div", {
+    className: "mb-1 w-full max-w-md mx-auto shrink-0"
+  }, eventTopEl), !eventFlow && marketExchangeError && !sheet && React.createElement(MarketNotice, null, marketExchangeError)), marketSection === 'diamond' && React.createElement(React.Fragment, null, React.createElement(ScreenTabs, {
     value: activeDiamondTab,
     onChange: onSelectTab,
     items: diamondTabs.map(tab => ({
@@ -896,9 +1604,21 @@ function BreederMarketScreen({
         onDetail: () => teaching && onOpenDetail(card || item, null, teaching)
       });
     }))));
-  })(), marketSection === 'event' && React.createElement(React.Fragment, null, renderSectionTabs('event', true), React.createElement("div", {
-    className: SCREEN_LIST_CLASS
-  }, (() => {
+  })(), marketSection === 'event' && React.createElement(React.Fragment, null, !eventFlow && renderSectionTabs('event', true), React.createElement("div", {
+    ref: eventListRef,
+    className: `${SCREEN_LIST_CLASS} relative`,
+    "data-market-event-flow": eventFlow ? '' : undefined
+  }, eventFlow && React.createElement(React.Fragment, null, eventTopEl, marketExchangeError && !sheet && React.createElement(MarketNotice, null, marketExchangeError), React.createElement("div", {
+    ref: eventTabsRef,
+    "aria-hidden": "true",
+    className: "h-0"
+  }), React.createElement("div", {
+    "data-market-event-tabs-sticky": true,
+    className: "sticky top-0 z-10 pt-1",
+    style: {
+      background: 'var(--mh-bg, #0b1020)'
+    }
+  }, renderSectionTabs('event', true))), (() => {
     const campaign = typeof rhythmEventPointCampaignAt === 'function' && !rhythmLimitedEventAt(Date.now()) ? rhythmEventPointCampaignAt(Date.now()) : null;
     return campaign ? React.createElement(MarketNotice, {
       tone: "info",
