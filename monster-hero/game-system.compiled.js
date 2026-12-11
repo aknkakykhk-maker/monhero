@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: b5ec1389f7cea20e
+// source-sha256: 0044e11fba384303
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -76418,99 +76418,306 @@ const beatQuestTechSection = (tech, songId) => {
     bars
   };
 };
+const BEAT_QUEST_TIER_SHAPE = Object.freeze({
+  1: Object.freeze({
+    light: 0.42,
+    up16: 0,
+    air: 0,
+    accent: 0.4
+  }),
+  2: Object.freeze({
+    light: 0.28,
+    up16: 0.1,
+    air: 0.08,
+    accent: 0.6
+  }),
+  3: Object.freeze({
+    light: 0.15,
+    up16: 0.22,
+    air: 0.14,
+    accent: 0.8
+  })
+});
+const BEAT_QUEST_HABIT_CELLS = Object.freeze({
+  eco: Object.freeze({
+    alt16: 4,
+    alt8: 3,
+    chord8: 2,
+    tri: 2,
+    off: 1
+  }),
+  sure: Object.freeze({
+    off: 4,
+    trill: 4,
+    gallop: 3,
+    alt8: 2,
+    chord8: 1
+  }),
+  crit: Object.freeze({
+    tri: 4,
+    flick: 4,
+    alt16: 2,
+    chord8: 2,
+    gallop: 1
+  }),
+  heavy: Object.freeze({
+    hold: 5,
+    chord8: 4,
+    alt8: 1,
+    alt16: 2,
+    flick: 1
+  }),
+  drain: Object.freeze({
+    slide: 4,
+    zig: 4,
+    flick: 2,
+    alt8: 1,
+    off: 1
+  })
+});
 const beatQuestTechChart = (tech, songId, tier = 2, foe = false) => {
   const sec = beatQuestTechSection(tech, songId);
   if (!sec) return null;
-  const rnd = beatQuestRng(beatQuestHash(`${tech.id}|${songId}|${tier}|${foe ? 'f' : 'a'}`));
+  const T = Math.max(1, Math.min(3, Number(tier) || 2));
+  const rnd = beatQuestRng(beatQuestHash(`${tech.id}|${songId}|${T}|${foe ? 'f' : 'a'}`));
   const b = sec.beatMs,
     t0 = sec.startMs + BEAT_QUEST_TURN_LEAD_BEATS * b,
     tEnd = sec.endMs - b;
-  const dens = [0, 0.55, 0.8, 1][Math.max(1, Math.min(3, tier))] * (0.8 + beatQuestTechStars(tech) * 0.12);
+  const stars = beatQuestTechStars(tech),
+    big = stars >= 3 || (Number(tech.rank) || 1) >= 4;
+  const shape = BEAT_QUEST_TIER_SHAPE[T];
+  const airP = T === 1 ? 0 : T === 3 || big || foe ? shape.air : 0;
   const notes = [];
   const side = l => l < 3 ? 0 : 1;
-  const busy = [0, 0];
-  const lanePick = s => s === 0 ? Math.floor(rnd() * 3) : 3 + Math.floor(rnd() * 3);
-  const put = (type, t, lane, extra = {}) => {
-    if (t > tEnd) return;
-    notes.push({
+  const last = [-1e9, -1e9],
+    busy = [-1e9, -1e9],
+    lastSky = [false, false],
+    lastLane = [1, 4];
+  const lanePick = (s, near = false) => {
+    const lo = s === 0 ? 0 : 3;
+    let l = lo + Math.floor(rnd() * 3);
+    if (!near && l === lastLane[s] && rnd() < 0.7) l = lo + (l - lo + 1 + Math.floor(rnd() * 2)) % 3;
+    return l;
+  };
+  const hit = (t, s, o = {}) => {
+    t = Math.round(t);
+    const type = o.type || 'TAP';
+    const endT = o.endT ? Math.round(Math.min(tEnd, o.endT)) : 0;
+    if (t < t0 - 1 || t > tEnd) return false;
+    if (busy[s] > t - 40 || t - last[s] < 95) return false;
+    const sky = !!o.sky;
+    if (sky !== lastSky[s] && t - Math.max(last[s], busy[s]) < 160) return false;
+    if ((type === 'HOLD' || type === 'SLIDE') && endT - t < b * 0.75) return false;
+    const lane = Number.isFinite(o.lane) ? o.lane : lanePick(s);
+    const n = {
       type,
-      timeMs: Math.round(t),
+      timeMs: t,
       lane,
       subLane: lane * 2,
-      subLaneWidth: 2,
-      ...extra
-    });
+      subLaneWidth: 2
+    };
+    if (type === 'HOLD') n.endTimeMs = endT;
+    if (type === 'SLIDE') {
+      const to = o.to;
+      Object.assign(n, {
+        endTimeMs: endT,
+        endLane: to,
+        slidePoints: [{
+          timeMs: t,
+          lane,
+          subLaneWidth: 2
+        }, ...(o.mid ? [{
+          timeMs: Math.round((t + endT) / 2),
+          lane: o.mid,
+          subLaneWidth: 2
+        }] : []), {
+          timeMs: endT,
+          lane: to,
+          subLaneWidth: 2
+        }]
+      });
+      delete n.subLane;
+    }
+    if (type === 'FLICK' && o.dir) {
+      n.flickDir = o.dir;
+      n.subLane = s === 0 ? 1 + Math.floor(rnd() * 3) : 6 + Math.floor(rnd() * 3);
+      n.subLaneWidth = 3;
+      n.lane = Math.floor((n.subLane + 1) / 2);
+    }
+    if (sky) n.skyHeight = 1;
+    notes.push(n);
+    last[s] = t;
+    lastSky[s] = sky;
+    lastLane[s] = type === 'SLIDE' ? o.to : lane;
+    if (endT) busy[s] = endT;
+    return true;
   };
-  const free = (s, t) => busy[s] <= t - 40;
-  let s = rnd() < 0.5 ? 0 : 1;
-  const habit = tech.habit;
-  for (let t = t0; t <= tEnd;) {
-    if (habit === 'eco') {
-      if (rnd() < 0.85 * dens + 0.15 && free(s, t)) put('TAP', t, lanePick(s));
-      s = 1 - s;
-      t += b;
-    } else if (habit === 'sure') {
-      const base = s === 0 ? 1 : 3;
-      for (let k = 0; k < 4 && t <= tEnd; k++) {
-        if (rnd() < dens && free(s, t)) put('TAP', t, base + k % 2);
-        t += b / 2;
-      }
-      s = 1 - s;
-    } else if (habit === 'crit') {
-      if (free(s, t)) {
-        const l = lanePick(s);
-        for (let k = 0; k < 3; k++) put('TAP', t + k * b / 3, Math.max(0, Math.min(5, l + (s === 0 ? k % 2 : -(k % 2)))));
-      }
-      if (rnd() < 0.5 * dens && free(1 - s, t + b)) put('FLICK', t + b, lanePick(1 - s));
-      s = 1 - s;
-      t += 2 * b;
-    } else if (habit === 'heavy') {
-      const hl = 1 + Math.floor(rnd() * 2),
-        lane = lanePick(s);
-      if (free(s, t)) {
-        put('HOLD', t, lane, {
-          endTimeMs: Math.round(Math.min(tEnd, t + hl * b))
+  const other = s => 1 - s;
+  const cells = {
+    alt8: (t, s, sky) => {
+      hit(t, s, {
+        sky
+      });
+      hit(t + b / 2, other(s), {
+        sky
+      });
+    },
+    alt16: (t, s, sky) => {
+      for (let k = 0; k < 4; k++) hit(t + k * b / 4, k % 2 ? other(s) : s, {
+        sky
+      });
+    },
+    chord8: (t, s, sky) => {
+      hit(t, s, {
+        sky
+      });
+      hit(t, other(s), {
+        sky
+      });
+      hit(t + b / 2, s, {
+        sky
+      });
+    },
+    tri: (t, s, sky) => {
+      for (let k = 0; k < 3; k++) hit(t + k * b / 3, k % 2 ? other(s) : s, {
+        sky
+      });
+    },
+    off: (t, s, sky) => {
+      hit(t + b / 4, other(s), {
+        sky
+      });
+      hit(t + b / 2, s, {
+        sky
+      });
+      hit(t + 3 * b / 4, other(s), {
+        sky
+      });
+    },
+    gallop: (t, s, sky) => {
+      hit(t, s, {
+        sky
+      });
+      hit(t + 3 * b / 4, other(s), {
+        sky
+      });
+    },
+    trill: (t, s, sky) => {
+      const a = s === 0 ? 2 : 3,
+        z = s === 0 ? 3 : 2;
+      for (let k = 0; k < 4; k++) hit(t + k * b / 4, k % 2 ? other(s) : s, {
+        lane: k % 2 ? z : a,
+        sky
+      });
+    },
+    zig: (t, s, sky) => {
+      const seq = s === 0 ? [0, 3, 1, 4] : [5, 2, 4, 1];
+      for (let k = 0; k < 4; k++) {
+        const l = seq[k];
+        hit(t + k * b / 4, side(l), {
+          lane: l,
+          sky
         });
-        busy[s] = t + hl * b;
       }
-      for (let k = 0; k <= hl; k++) {
-        const tt = t + k * b;
-        if (rnd() < dens && free(1 - s, tt)) put('TAP', tt, lanePick(1 - s));
-      }
-      s = 1 - s;
-      t += (hl + 1) * b;
-    } else {
-      const dir = s === 0 ? 1 : -1;
-      let l = s === 0 ? 0 : 5;
-      for (let k = 0; k < 4 && t <= tEnd; k++) {
-        if (rnd() < dens + 0.1) put('TAP', t, l);
-        l = Math.max(0, Math.min(5, l + dir));
-        t += b / 2;
-      }
-      if (rnd() < 0.6) put('FLICK', t, l);
-      s = 1 - s;
-      t += b;
+    },
+    flick: (t, s, sky) => {
+      const dir = s === 0 ? 'left' : 'right';
+      hit(t, s, {
+        type: 'FLICK',
+        dir,
+        sky
+      });
+      if (T >= 2 && rnd() < 0.4 + 0.2 * T) hit(t, other(s), {
+        type: 'FLICK',
+        dir: dir === 'left' ? 'right' : 'left',
+        sky
+      });else hit(t + b / 2, other(s), {
+        sky
+      });
+      if (T === 3) hit(t + 3 * b / 4, s, {
+        sky
+      });
+    },
+    hold: (t, s) => {
+      const hl = T === 3 ? 2 : 1 + Math.floor(rnd() * 2);
+      const ok = hit(t, s, {
+        type: 'HOLD',
+        endT: t + hl * b
+      });
+      const step = T >= 2 ? b / 2 : b / 2;
+      for (let x = t; x < t + hl * b + 1; x += step) hit(x, other(s), {});
+      if (ok && T >= 2) hit(t + hl * b + b / 2, s, {});
+      return hl;
+    },
+    slide: (t, s) => {
+      const lo = s === 0 ? 0 : 3,
+        from = s === 0 ? lo : lo + 2,
+        to = s === 0 ? lo + 2 : lo;
+      const len = T === 1 ? 1 : 2;
+      hit(t, s, {
+        type: 'SLIDE',
+        lane: from,
+        to,
+        mid: T === 3 ? from : undefined,
+        endT: t + len * b
+      });
+      for (let x = t + b / 2; x < t + len * b + 1; x += b / 2) hit(x, other(s), {});
+      return len;
     }
-    if (foe && rnd() < 0.25 * dens) {
-      const tt = Math.round(t);
-      if (tt <= tEnd && free(0, tt) && free(1, tt) && !notes.some(n => Math.abs(n.timeMs - tt) < 40)) {
-        put('TAP', tt, lanePick(0));
-        put('TAP', tt, lanePick(1));
-      }
+  };
+  const weights = BEAT_QUEST_HABIT_CELLS[tech.habit] || BEAT_QUEST_HABIT_CELLS.eco;
+  const pick = () => {
+    const list = Object.entries(weights).map(([k, w]) => [k, w + (foe && k === 'chord8' ? 3 : 0)]);
+    let r = rnd() * list.reduce((s0, [, w]) => s0 + w, 0);
+    for (const [k, w] of list) {
+      r -= w;
+      if (r < 0) return k;
     }
+    return list[0][0];
+  };
+  let s = rnd() < 0.5 ? 0 : 1;
+  const beats = Math.floor((tEnd - t0) / b + 1e-6);
+  const DENSE = new Set(['alt16', 'trill', 'zig', 'tri', 'off']);
+  const airMax = [0, 0, 3, 5][T];
+  let prevDense = false,
+    airBeats = 0;
+  for (let k = 0; k <= beats;) {
+    const t = t0 + k * b;
+    const accent = k % 4 === 0 && k > 0 && rnd() < shape.accent;
+    if (rnd() < shape.light) {
+      hit(t, s);
+      s = other(s);
+      k += 1;
+      prevDense = false;
+      continue;
+    }
+    let c = pick();
+    if ((c === 'alt8' || c === 'gallop') && rnd() < shape.up16) c = c === 'alt8' ? 'alt16' : 'off';
+    if (c === 'alt16' && b < 335 && rnd() < 0.35) c = 'tri';
+    if (prevDense && DENSE.has(c) && rnd() < [0, 0.75, 0.6, 0.5][T]) c = 'alt8';
+    prevDense = DENSE.has(c);
+    const sky = airP > 0 && airBeats < airMax && !DENSE.has(c) && c !== 'hold' && c !== 'slide' && rnd() < airP * 1.6;
+    if (sky) airBeats++;
+    if (accent && c !== 'hold' && c !== 'slide') {
+      hit(t, other(s), {
+        sky
+      });
+    }
+    const used = cells[c](t, s, sky);
+    s = other(s);
+    k += Number.isFinite(used) ? used + (c === 'hold' && T < 2 ? 1 : 0) : 1;
+  }
+  if (foe) {
+    const t = t0 + beats * b;
+    hit(t, 0, {});
+    hit(t, 1, {});
   }
   notes.sort((a, z) => a.timeMs - z.timeMs || a.lane - z.lane);
-  const out = [];
-  for (const n of notes) {
-    const same = out.filter(o => Math.abs(o.timeMs - n.timeMs) < 30);
-    if (same.length >= 2 || same.some(o => side(o.lane) === side(n.lane))) continue;
-    if (out.some(o => o.type === 'HOLD' && side(o.lane) === side(n.lane) && n.timeMs > o.timeMs - 30 && n.timeMs < o.endTimeMs + 40)) continue;
-    out.push(n);
-  }
+  const out = notes;
   for (let t = t0, k = 0; out.length < 4 && t <= tEnd; t += b, k++) {
     const lane = k % 2 === 0 ? 1 : 4,
       sd = side(lane);
-    if (out.some(o => Math.abs(o.timeMs - t) < 150 || o.type === 'HOLD' && side(o.lane) === sd && t > o.timeMs - 30 && t < o.endTimeMs + 40)) continue;
+    if (out.some(o => Math.abs(o.timeMs - t) < 150 || (o.type === 'HOLD' || o.type === 'SLIDE') && side(o.lane) === sd && t > o.timeMs - 30 && t < o.endTimeMs + 40)) continue;
     out.push({
       type: 'TAP',
       timeMs: Math.round(t),
@@ -76520,19 +76727,135 @@ const beatQuestTechChart = (tech, songId, tier = 2, foe = false) => {
     });
     out.sort((a, z) => a.timeMs - z.timeMs || a.lane - z.lane);
   }
-  const level = [0, 8, 14, 20][Math.max(1, Math.min(3, tier))] + beatQuestTechStars(tech) * 2;
+  const level = [0, 28, 36, 44][T] + stars * 2;
+  const fx = beatQuestTechFx(tech, sec, T, foe, stars);
   return {
     notes: Object.freeze(out.map(n => Object.freeze(n))),
     totalNotes: out.length,
     durationMs: Math.round(sec.endMs),
     laneCount: 6,
     level,
-    section: sec
+    section: sec,
+    fx
   };
+};
+const beatQuestTechFx = (tech, sec, T, foe, stars) => {
+  const b = sec.beatMs,
+    base = sec.startMs + BEAT_QUEST_TURN_LEAD_BEATS * b;
+  const at = k => Math.round(base + k * b);
+  const span = Math.floor((sec.endMs - b - base) / b);
+  const score = T - 1 + (stars - 1) + ((Number(tech.rank) || 1) >= 4 ? 1 : 0) + (foe ? 1 : 0);
+  const fx = [];
+  const theme = (k, strong) => {
+    if (k + 4 > span) return;
+    const h = tech.habit;
+    if (h === 'sure') {
+      fx.push({
+        at: at(k),
+        kind: 'ease',
+        from: 1,
+        to: strong ? 1.6 : 1.4,
+        len: Math.round(2 * b)
+      }, {
+        at: at(k + 3),
+        kind: 'ease',
+        from: strong ? 1.6 : 1.4,
+        to: 1,
+        len: Math.round(b)
+      });
+    } else if (h === 'eco') {
+      fx.push({
+        at: at(k),
+        kind: 'speed',
+        to: 1.45
+      }, {
+        at: at(k + 1),
+        kind: 'speed',
+        to: 0.7
+      }, {
+        at: at(k + 2),
+        kind: 'speed',
+        to: strong ? 1.55 : 1.3
+      }, {
+        at: at(k + 3),
+        kind: 'speed',
+        to: 1
+      });
+    } else if (h === 'drain') {
+      fx.push({
+        at: at(k),
+        kind: 'back',
+        len: Math.round(3 * b),
+        amount: strong ? 0.12 : 0.08
+      });
+    } else if (h === 'heavy') {
+      fx.push(strong ? {
+        at: at(k),
+        kind: 'stop',
+        len: Math.round(b)
+      } : {
+        at: at(k),
+        kind: 'ease',
+        from: 1,
+        to: 0.6,
+        len: Math.round(b)
+      });
+      if (!strong) fx.push({
+        at: at(k + 2),
+        kind: 'ease',
+        from: 0.6,
+        to: 1,
+        len: Math.round(b)
+      });
+    } else {
+      fx.push({
+        at: at(k),
+        kind: 'stop',
+        len: Math.round(1.75 * b),
+        hold: true
+      }, {
+        at: Math.round(base + (k + 1.75) * b),
+        kind: 'rush',
+        len: Math.round(0.9 * b)
+      });
+    }
+  };
+  const wild = k => {
+    if (k + 4 > span) return;
+    fx.push({
+      at: at(k),
+      kind: 'backHold',
+      len: Math.round(b),
+      amount: 0.25,
+      hold: true
+    }, {
+      at: at(k + 1),
+      kind: 'stop',
+      len: Math.round(b),
+      hold: true
+    }, {
+      at: at(k + 2),
+      kind: 'rush',
+      len: Math.round(0.9 * b)
+    });
+  };
+  if (score <= 1) theme(Math.max(2, Math.floor(span / 2) - 2), false);else if (score <= 3) {
+    theme(2, false);
+    theme(Math.max(8, span - 6), score === 3);
+  } else {
+    theme(2, true);
+    if (foe || score >= 5) wild(Math.max(8, span - 6));else theme(Math.max(8, span - 6), true);
+  }
+  return Object.freeze(fx.filter(f => f.at >= sec.startMs && f.at < sec.endMs - b).map(f => Object.freeze(f)));
+};
+const beatQuestWithFx = chart => {
+  if (!chart || !Array.isArray(chart.fx) || !chart.fx.length || typeof rhythmScrollFxChart !== 'function') return chart;
+  return rhythmScrollFxChart(chart, chart.fx);
 };
 const beatQuestShortChart = chart => {
   const cut = chart.section.startMs + (chart.section.endMs - chart.section.startMs) * 0.6;
   const notes = chart.notes.filter(n => (Number(n.endTimeMs) || n.timeMs) <= cut);
+  const fx = Array.isArray(chart.fx) ? chart.fx.filter(f => f.at < cut - chart.section.beatMs * 3) : [];
   return {
     ...chart,
     notes: Object.freeze(notes),
@@ -76541,7 +76864,8 @@ const beatQuestShortChart = chart => {
     section: {
       ...chart.section,
       endMs: cut
-    }
+    },
+    fx: Object.freeze(fx)
   };
 };
 const beatQuestTechSong = (tech, boss, tier, foe, diffId, short = false) => {
@@ -76552,7 +76876,7 @@ const beatQuestTechSong = (tech, boss, tier, foe, diffId, short = false) => {
     artwork: ''
   } : null);
   const full = beatQuestTechChart(tech, boss.songId, tier, foe);
-  const chart = full && short ? beatQuestShortChart(full) : full;
+  const chart = beatQuestWithFx(full && short ? beatQuestShortChart(full) : full);
   if (!song || !chart) return null;
   return {
     song: Object.freeze({
@@ -76588,6 +76912,12 @@ const beatQuestRateOf = result => {
   }
   return n > 0 ? w / n : 0;
 };
+const BEAT_QUEST_CRIT_MARV = 0.55;
+const beatQuestEffOf = rate => {
+  const r = Math.max(0, Math.min(1, Number(rate) || 0));
+  const x = Math.max(0, Math.min(1, (r - 0.15) / 0.75));
+  return Math.round(Math.pow(x, 0.8) * 1000) / 1000;
+};
 const BEAT_QUEST_RATE_W_SURE = Object.freeze({
   ...BEAT_QUEST_RATE_W,
   GREAT: 0.85,
@@ -76611,7 +76941,7 @@ const beatQuestPerfOf = (result, habit) => {
   }
   return {
     rate: n > 0 ? w / n : 0,
-    crit: habit === 'crit' && n > 0 && marv / n >= 0.7,
+    crit: habit === 'crit' && n > 0 && marv / n >= BEAT_QUEST_CRIT_MARV,
     jc
   };
 };
@@ -76738,7 +77068,8 @@ const beatQuestTurnApply = (st0, perf, techId) => {
     rate: perf,
     crit: false
   };
-  const r = Math.max(0, Math.min(1, Number(p.rate) || 0));
+  const r = beatQuestEffOf(p.rate);
+  const raw = Math.max(0, Math.min(1, Number(p.rate) || 0));
   if (now.who === 'ally' && techId === BEAT_QUEST_REST_ID) {
     const m = st.members[now.i];
     const g0 = Number.isFinite(m.guts) ? m.guts : BEAT_QUEST_GUTS_MAX;
@@ -76756,7 +77087,7 @@ const beatQuestTurnApply = (st0, perf, techId) => {
     const streak = fx.streak && t && m.lastTech === t.id ? Math.min(3, (m.streak || 0) + 1) : 0;
     m.lastTech = t ? t.id : '';
     m.streak = streak;
-    const gearMul = (1 + streak * 0.2) * (fx.gamble ? r >= 0.95 ? 1.6 : 0.5 : 1);
+    const gearMul = (1 + streak * 0.2) * (fx.gamble ? raw >= 0.95 ? 1.6 : 0.5 : 1);
     const habitMul = (t && t.habit === 'heavy' ? 1.2 : 1) * (p.crit ? 2 : 1);
     if (fx.healer) {
       let healed = 0;
@@ -76771,7 +77102,7 @@ const beatQuestTurnApply = (st0, perf, techId) => {
         k: 'heal',
         i: now.i,
         tech: t ? t.name : '',
-        rate: Math.round(r * 100),
+        rate: Math.round(raw * 100),
         v: healed
       });
     } else {
@@ -76785,7 +77116,7 @@ const beatQuestTurnApply = (st0, perf, techId) => {
         i: now.i,
         tech: t ? t.name : '',
         habit: t ? t.habit : '',
-        rate: Math.round(r * 100),
+        rate: Math.round(raw * 100),
         v: dmg,
         ...(p.jc ? {
           jc: p.jc
