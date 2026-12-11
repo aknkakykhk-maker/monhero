@@ -202,13 +202,16 @@ const waitFor = async (page, fn, arg, timeout = 120000) => page.waitForFunction(
       // 版のない取得(古い作りの <img>)でも、新しい中身が返る
       const got = await page.evaluate(async (p) => (await (await fetch(encodeURI(p))).arrayBuffer()).byteLength, target.path);
       check('版のない取得でも新しい中身が返る(古い絵が残らない)', got === newBody.length, `${got} / 新${newBody.length} / 旧${target.size}`);
-      const left = await page.evaluate(async (t) => {
+      // 古いものの掃除は、起動と取り合わないよう SW が一覧の変化から 15 秒ほど待って裏でする(2026-12-11 r1211-031)。消えるまで待つ
+      const look = () => page.evaluate(async (t) => {
         const cache = await caches.open('mh-assets-v1');
         return {
           old: !!(await cache.match(new URL(`${encodeURI(t.path)}?v=${t.v}`, location.href).href)),
           neu: !!(await cache.match(new URL(`${encodeURI(t.path)}?v=abcdef123456`, location.href).href)),
         };
       }, target);
+      let left = await look();
+      for (let i = 0; i < 30 && left.old; i++) { await page.waitForTimeout(1000); left = await look(); }
       check('古い版は自動で消える', !left.old);
       check('新しい版は使った時点で入る', left.neu);
       overrides.clear();
