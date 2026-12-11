@@ -1965,7 +1965,9 @@ const RhythmSongSelect=({songs,difficulties,bestRecords,onPlay,notice=null,notic
                 <b className="block text-sm font-black">{lv}</b><small className="mt-0.5 block text-[8px] font-black tracking-tighter min-[360px]:text-[9px] min-[360px]:tracking-normal">{/* 幅320では6つ並ぶと「NORMAL」の L が切れたので1段小さく(2026-12-10 点検 #8) */}{item.id}</small></button>;})}
           </div>
           {/* MV のある曲は「通常鑑賞」と「MV鑑賞」の2つに分ける(r1126-106 追記4・社長「通常鑑賞とMV鑑賞とわけるかんじ」)。MV の無い曲は今までどおり1つ */}
-          {rhythmSongMv(song)?<div data-rhythm-listen-starts className="mt-2 flex gap-1.5">
+          {/* 始めるボタンと「鑑賞のオプション」(r1211-028)。縦は上下に、横の低い画面(高さ460以下)は横に並べて窓の高さを増やさない(曲名が上へ押し出されないように) */}
+          <div data-rhythm-listen-actions className="mt-2 flex flex-col gap-2 [@media(max-height:460px)]:flex-row">
+          {rhythmSongMv(song)?<div data-rhythm-listen-starts className="flex min-w-0 flex-1 gap-1.5">
             <button type="button" data-rhythm-listen-start onClick={()=>{setArtZoom(false);onListen(song,pick);}}
               className="min-h-[52px] min-w-0 flex-1 rounded-xl px-1 text-sm font-black leading-tight text-white"
               style={{minHeight:'52px',background:'linear-gradient(90deg,#14b8a6,#0ea5e9)'}}>🎧 通常鑑賞</button>
@@ -1973,10 +1975,11 @@ const RhythmSongSelect=({songs,difficulties,bestRecords,onPlay,notice=null,notic
               className="min-h-[52px] min-w-0 flex-1 rounded-xl px-1 text-sm font-black leading-tight text-white"
               style={{minHeight:'52px',background:'linear-gradient(90deg,#c026d3,#7c3aed)'}}>🎬 MV鑑賞</button>
           </div>:<button type="button" data-rhythm-listen-start onClick={()=>{setArtZoom(false);onListen(song,pick);}}
-            className="mt-2 min-h-[52px] w-full rounded-xl text-sm font-black text-white"
-            style={{minHeight:'52px',background:'linear-gradient(90deg,#14b8a6,#0ea5e9)'}}>🎧 この譜面を鑑賞する</button>}
-          {/* 鑑賞専用のオプション(r1211-028)。始める前にここから開ける(鑑賞中は操作の帯の「設定」から) */}
-          {typeof onListenOptions==='function'&&<PlateButton thin wide data-rhythm-listen-options className="mt-2" onClick={()=>onListenOptions()}>鑑賞のオプション</PlateButton>}
+            className="min-h-[52px] w-full min-w-0 flex-1 whitespace-nowrap rounded-xl text-sm font-black text-white"
+            style={{minHeight:'52px',background:'linear-gradient(90deg,#14b8a6,#0ea5e9)'}}><span className="[@media(max-height:460px)]:hidden">🎧 この譜面を鑑賞する</span><span className="hidden [@media(max-height:460px)]:inline">鑑賞する</span></button>}
+          {/* 鑑賞専用のオプション(r1211-028)。始める前にここから開ける(鑑賞中は操作の帯の「設定」から)。横の低い画面では短く「設定」 */}
+          {typeof onListenOptions==='function'&&<PlateButton thin wide data-rhythm-listen-options className="shrink-0 [@media(max-height:460px)]:!w-auto" onClick={()=>onListenOptions()}><span className="[@media(max-height:460px)]:hidden">鑑賞のオプション</span><span className="hidden [@media(max-height:460px)]:inline">設定</span></PlateButton>}
+          </div>
           <p style={JA_WRAP_STYLE} className="mt-1 text-center text-[10px] font-bold text-teal-100/80">{jaWrap('鑑賞はスコア・ランキング・ビートPに載りません')}</p>
         </div>;})()}
       <button type="button" data-rhythm-song-art-close onClick={()=>setArtZoom(false)}

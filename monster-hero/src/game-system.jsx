@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: 17bd03815703b6cd
+// generated-sha256: 9c9a2942f6594137
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -28538,7 +28538,9 @@ const RhythmSongSelect=({songs,difficulties,bestRecords,onPlay,notice=null,notic
                 <b className="block text-sm font-black">{lv}</b><small className="mt-0.5 block text-[8px] font-black tracking-tighter min-[360px]:text-[9px] min-[360px]:tracking-normal">{/* 幅320では6つ並ぶと「NORMAL」の L が切れたので1段小さく(2026-12-10 点検 #8) */}{item.id}</small></button>;})}
           </div>
           {/* MV のある曲は「通常鑑賞」と「MV鑑賞」の2つに分ける(r1126-106 追記4・社長「通常鑑賞とMV鑑賞とわけるかんじ」)。MV の無い曲は今までどおり1つ */}
-          {rhythmSongMv(song)?<div data-rhythm-listen-starts className="mt-2 flex gap-1.5">
+          {/* 始めるボタンと「鑑賞のオプション」(r1211-028)。縦は上下に、横の低い画面(高さ460以下)は横に並べて窓の高さを増やさない(曲名が上へ押し出されないように) */}
+          <div data-rhythm-listen-actions className="mt-2 flex flex-col gap-2 [@media(max-height:460px)]:flex-row">
+          {rhythmSongMv(song)?<div data-rhythm-listen-starts className="flex min-w-0 flex-1 gap-1.5">
             <button type="button" data-rhythm-listen-start onClick={()=>{setArtZoom(false);onListen(song,pick);}}
               className="min-h-[52px] min-w-0 flex-1 rounded-xl px-1 text-sm font-black leading-tight text-white"
               style={{minHeight:'52px',background:'linear-gradient(90deg,#14b8a6,#0ea5e9)'}}>🎧 通常鑑賞</button>
@@ -28546,10 +28548,11 @@ const RhythmSongSelect=({songs,difficulties,bestRecords,onPlay,notice=null,notic
               className="min-h-[52px] min-w-0 flex-1 rounded-xl px-1 text-sm font-black leading-tight text-white"
               style={{minHeight:'52px',background:'linear-gradient(90deg,#c026d3,#7c3aed)'}}>🎬 MV鑑賞</button>
           </div>:<button type="button" data-rhythm-listen-start onClick={()=>{setArtZoom(false);onListen(song,pick);}}
-            className="mt-2 min-h-[52px] w-full rounded-xl text-sm font-black text-white"
-            style={{minHeight:'52px',background:'linear-gradient(90deg,#14b8a6,#0ea5e9)'}}>🎧 この譜面を鑑賞する</button>}
-          {/* 鑑賞専用のオプション(r1211-028)。始める前にここから開ける(鑑賞中は操作の帯の「設定」から) */}
-          {typeof onListenOptions==='function'&&<PlateButton thin wide data-rhythm-listen-options className="mt-2" onClick={()=>onListenOptions()}>鑑賞のオプション</PlateButton>}
+            className="min-h-[52px] w-full min-w-0 flex-1 whitespace-nowrap rounded-xl text-sm font-black text-white"
+            style={{minHeight:'52px',background:'linear-gradient(90deg,#14b8a6,#0ea5e9)'}}><span className="[@media(max-height:460px)]:hidden">🎧 この譜面を鑑賞する</span><span className="hidden [@media(max-height:460px)]:inline">鑑賞する</span></button>}
+          {/* 鑑賞専用のオプション(r1211-028)。始める前にここから開ける(鑑賞中は操作の帯の「設定」から)。横の低い画面では短く「設定」 */}
+          {typeof onListenOptions==='function'&&<PlateButton thin wide data-rhythm-listen-options className="shrink-0 [@media(max-height:460px)]:!w-auto" onClick={()=>onListenOptions()}><span className="[@media(max-height:460px)]:hidden">鑑賞のオプション</span><span className="hidden [@media(max-height:460px)]:inline">設定</span></PlateButton>}
+          </div>
           <p style={JA_WRAP_STYLE} className="mt-1 text-center text-[10px] font-bold text-teal-100/80">{jaWrap('鑑賞はスコア・ランキング・ビートPに載りません')}</p>
         </div>;})()}
       <button type="button" data-rhythm-song-art-close onClick={()=>setArtZoom(false)}
@@ -30649,10 +30652,9 @@ const RhythmListenBar=({runRef,song,difficulty,mv=null,onSeek,onPause,onClose,is
         <button type="button" data-rhythm-listen-seek="10000" onClick={()=>onSeek(10000)} aria-label="10秒送る" className={`${btn} min-w-0 px-0.5 text-[11px]`}>+10秒</button>
       </div>
       <button type="button" data-rhythm-listen-pause onClick={onPause} aria-label="止める" className="flex h-12 items-center justify-center rounded-xl border border-teal-300/60 text-lg font-black text-white" style={{background:'linear-gradient(180deg,#14b8a6,#0e7490)'}}>Ⅱ</button>
-      {/* 鑑賞専用のオプション(r1211-028)。押すと止めて窓を開く */}
-      {typeof onOptions==='function'&&<button type="button" data-rhythm-listen-options onClick={onOptions} aria-label="鑑賞のオプションを開く" className={`${btn} min-w-0 px-0.5 text-[11px]`}>設定</button>}
       <div className="flex gap-1">{judgeToggle}{comboToggle}</div>
-      <div className="flex">{hideBtn}</div>
+      {/* 鑑賞専用のオプション(r1211-028)。押すと止めて窓を開く。横の低い画面(高さ320)でも列が伸びないよう「操作 隠す」と横に並べる */}
+      <div className="flex gap-1">{typeof onOptions==='function'&&<button type="button" data-rhythm-listen-options onClick={onOptions} aria-label="鑑賞のオプションを開く" className={`${btn} min-w-0 flex-1 px-0.5 text-[11px]`}>設定</button>}{hideBtn}</div>
     </div>
     :<div data-rhythm-listen-bar className="pointer-events-auto absolute z-[35] rounded-2xl border border-slate-600 bg-slate-900/90 px-3 py-2" style={{left:'10px',right:'10px',bottom:'calc(var(--mh-sa-bottom,0px) + 8px)'}}>
       <div className="flex items-center gap-2 text-[10px] font-black tabular-nums text-slate-200">

@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 9603ab776152e3e2
+// source-sha256: 4d116517f21cadc1
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -46304,9 +46304,12 @@ const RhythmSongSelect = ({
         }, lv), React.createElement("small", {
           className: "mt-0.5 block text-[8px] font-black tracking-tighter min-[360px]:text-[9px] min-[360px]:tracking-normal"
         }, item.id));
-      })), rhythmSongMv(song) ? React.createElement("div", {
+      })), React.createElement("div", {
+        "data-rhythm-listen-actions": true,
+        className: "mt-2 flex flex-col gap-2 [@media(max-height:460px)]:flex-row"
+      }, rhythmSongMv(song) ? React.createElement("div", {
         "data-rhythm-listen-starts": true,
-        className: "mt-2 flex gap-1.5"
+        className: "flex min-w-0 flex-1 gap-1.5"
       }, React.createElement("button", {
         type: "button",
         "data-rhythm-listen-start": true,
@@ -46340,18 +46343,26 @@ const RhythmSongSelect = ({
           setArtZoom(false);
           onListen(song, pick);
         },
-        className: "mt-2 min-h-[52px] w-full rounded-xl text-sm font-black text-white",
+        className: "min-h-[52px] w-full min-w-0 flex-1 whitespace-nowrap rounded-xl text-sm font-black text-white",
         style: {
           minHeight: '52px',
           background: 'linear-gradient(90deg,#14b8a6,#0ea5e9)'
         }
-      }, "🎧 この譜面を鑑賞する"), typeof onListenOptions === 'function' && React.createElement(PlateButton, {
+      }, React.createElement("span", {
+        className: "[@media(max-height:460px)]:hidden"
+      }, "🎧 この譜面を鑑賞する"), React.createElement("span", {
+        className: "hidden [@media(max-height:460px)]:inline"
+      }, "鑑賞する")), typeof onListenOptions === 'function' && React.createElement(PlateButton, {
         thin: true,
         wide: true,
         "data-rhythm-listen-options": true,
-        className: "mt-2",
+        className: "shrink-0 [@media(max-height:460px)]:!w-auto",
         onClick: () => onListenOptions()
-      }, "鑑賞のオプション"), React.createElement("p", {
+      }, React.createElement("span", {
+        className: "[@media(max-height:460px)]:hidden"
+      }, "鑑賞のオプション"), React.createElement("span", {
+        className: "hidden [@media(max-height:460px)]:inline"
+      }, "設定"))), React.createElement("p", {
         style: JA_WRAP_STYLE,
         className: "mt-1 text-center text-[10px] font-bold text-teal-100/80"
       }, jaWrap('鑑賞はスコア・ランキング・ビートPに載りません')));
@@ -51243,17 +51254,17 @@ const RhythmListenBar = ({
     style: {
       background: 'linear-gradient(180deg,#14b8a6,#0e7490)'
     }
-  }, "Ⅱ"), typeof onOptions === 'function' && React.createElement("button", {
+  }, "Ⅱ"), React.createElement("div", {
+    className: "flex gap-1"
+  }, judgeToggle, comboToggle), React.createElement("div", {
+    className: "flex gap-1"
+  }, typeof onOptions === 'function' && React.createElement("button", {
     type: "button",
     "data-rhythm-listen-options": true,
     onClick: onOptions,
     "aria-label": "鑑賞のオプションを開く",
-    className: `${btn} min-w-0 px-0.5 text-[11px]`
-  }, "設定"), React.createElement("div", {
-    className: "flex gap-1"
-  }, judgeToggle, comboToggle), React.createElement("div", {
-    className: "flex"
-  }, hideBtn)) : React.createElement("div", {
+    className: `${btn} min-w-0 flex-1 px-0.5 text-[11px]`
+  }, "設定"), hideBtn)) : React.createElement("div", {
     "data-rhythm-listen-bar": true,
     className: "pointer-events-auto absolute z-[35] rounded-2xl border border-slate-600 bg-slate-900/90 px-3 py-2",
     style: {
