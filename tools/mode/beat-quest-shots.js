@@ -127,6 +127,9 @@ const HANDS = ([from, songId, diff]) => {
     await page.waitForSelector('[data-beat-quest]', { timeout: 15000 });
     await shot('quest');
     await page.evaluate(() => document.querySelector('[data-beat-quest-slot="1"]').click());
+    await page.waitForSelector('[data-beat-quest-member]', { timeout: 15000 });
+    await shot('member', true);
+    await page.evaluate(() => document.querySelector('[data-beat-quest-swap]').click());
     await page.waitForSelector('[data-beat-quest-pick]', { timeout: 15000 });
     await shot('pick', true);
     // 育てたマスモンがいれば、中のレーンに1体連れてくる(いなければ閉じる)
@@ -176,7 +179,27 @@ const HANDS = ([from, songId, diff]) => {
     await page.evaluate(() => document.querySelector('[data-rhythm-pause-exit]')?.click());
     await page.waitForTimeout(600);
     await clickText('^(はい|やめる|OK|終了する)$');
-    if (await page.waitForSelector('[data-beat-quest-result]', { timeout: 15000 }).then(() => true).catch(() => false)) await shot('result');
+    if (await page.waitForSelector('[data-beat-quest-result]', { timeout: 15000 }).then(() => true).catch(() => false)) {
+      await shot('result');
+      // 落とし物を1つ受け取り、左のマスモンの窓で付ける(段3)
+      if (await page.evaluate(() => { const b = document.querySelector('[data-beat-quest-drops] button'); if (b) { b.click(); return true; } return false; })) {
+        await page.waitForTimeout(500); await shot('result-drop');
+        await page.evaluate(() => document.querySelector('[data-beat-quest-slot="0"]').click());
+        await page.waitForSelector('[data-beat-quest-member]', { timeout: 10000 });
+        const slotId = await page.evaluate(() => { const it = document.querySelector('[data-beat-quest-drops] .mhbq-gear.on small'); return it ? it.innerText : ''; });
+        void slotId;
+        // 受け取った物の枠を開いて付ける(どの枠か分からないので、持っている物が出る枠を順に試す)
+        for (const sl of ['weapon', 'charm', 'deco']) {
+          await page.evaluate((x) => document.querySelector(`[data-beat-quest-gear-slot="${x}"]`)?.click(), sl);
+          await page.waitForTimeout(300);
+          const put = await page.evaluate(() => { const b = document.querySelector('[data-beat-quest-member] .list button.mhbq-gear'); if (b) { b.click(); return true; } return false; });
+          await page.waitForTimeout(400);
+          if (put) break;
+          await page.evaluate((x) => document.querySelector(`[data-beat-quest-gear-slot="${x}"]`)?.click(), sl);
+        }
+        await shot('member-gear', true);
+      }
+    }
     else console.log('  結果の札が撮れなかった(演奏をやめるボタンが見つからない)');
     await page.close();
   }

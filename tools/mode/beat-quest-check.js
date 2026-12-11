@@ -17,7 +17,7 @@ const src = read('monster-hero/src/parts/39-beat-quest.jsx');
 const store = {};
 const ctx = { localStorage: { getItem: (k) => (k in store ? store[k] : null), setItem: (k, v) => { store[k] = String(v); } }, Math, Date, Number, JSON, Object, Array, Set, String, RHYTHM_LANE_COUNT: 6, RHYTHM_LIFE_MAX: 1000 };
 vm.createContext(ctx);
-vm.runInContext(`${src}\n${read('monster-hero/src/parts/80-screen-rhythm-quest.jsx').split('\n').filter((l) => /^const (BEAT_QUEST_PREVIEW_KEY|beatQuestPreviewOn|beatQuestOpen) /.test(l)).join('\n')}\nthis.Q={BEAT_QUEST_RELEASE,BEAT_QUEST_PARTY_KEY,BEAT_QUEST_BEST_KEY,BEAT_QUEST_SPECIES,BEAT_QUEST_BOSSES,BEAT_QUEST_DEFAULT_PARTY,beatQuestOpen,beatQuestNormalizeParty,beatQuestNormalizeBest,beatQuestWeeklyBoss,beatQuestWeekKey,beatQuestLevelOf,beatQuestSlotOfNote,beatQuestGuardWindows,beatQuestBattleConfig,beatQuestLiveStart,beatQuestOnJudge,beatQuestSummarize,beatQuestComboMul};this.Q2={beatQuestMemberStats,beatQuestMemberKey,beatQuestArtsAt,beatQuestSpeciesOf};`, ctx);
+vm.runInContext(`${src}\n${read('monster-hero/src/parts/80-screen-rhythm-quest.jsx').split('\n').filter((l) => /^const (BEAT_QUEST_PREVIEW_KEY|beatQuestPreviewOn|beatQuestOpen) /.test(l)).join('\n')}\nthis.Q={BEAT_QUEST_RELEASE,BEAT_QUEST_PARTY_KEY,BEAT_QUEST_BEST_KEY,BEAT_QUEST_SPECIES,BEAT_QUEST_BOSSES,BEAT_QUEST_DEFAULT_PARTY,beatQuestOpen,beatQuestNormalizeParty,beatQuestNormalizeBest,beatQuestWeeklyBoss,beatQuestWeekKey,beatQuestLevelOf,beatQuestSlotOfNote,beatQuestGuardWindows,beatQuestBattleConfig,beatQuestLiveStart,beatQuestOnJudge,beatQuestSummarize,beatQuestComboMul};this.Q2={beatQuestMemberStats,beatQuestMemberKey,beatQuestArtsAt,beatQuestSpeciesOf};this.Q3={BEAT_QUEST_GEAR_BASES,BEAT_QUEST_GEAR_BY_ID,BEAT_QUEST_GEAR_KEY,BEAT_QUEST_LOADOUT_KEY,beatQuestNormalizeGear,beatQuestNormalizeLoadout,beatQuestGearFx,beatQuestDropChoices,beatQuestGearMul};`, ctx);
 const Q = ctx.Q;
 
 // 公開の印・見る印
@@ -30,6 +30,7 @@ ok('見る印が入ると開く', Q.beatQuestOpen() === true);
 ok('保存のキーは mh_beat_quest_*_v1(新しいキー)', Q.BEAT_QUEST_PARTY_KEY === 'mh_beat_quest_party_v1' && Q.BEAT_QUEST_BEST_KEY === 'mh_beat_quest_best_v1');
 const keys = [...src.matchAll(/'(mh_[a-z0-9_]+)'/g)].map((m) => m[1]);
 ok('既存の mh_* のキーを書かない(この部品に出てくるキーは新しい物だけ)', keys.every((k) => k.startsWith('mh_beat_quest_')), keys.join(','));
+ok('装備のキーも新しいキー', ctx.Q3.BEAT_QUEST_GEAR_KEY === 'mh_beat_quest_gear_v1' && ctx.Q3.BEAT_QUEST_LOADOUT_KEY === 'mh_beat_quest_loadout_v1');
 ok('キー名に dex・zukan を入れない(図鑑の検査と取り違えない)', keys.every((k) => !/dex|zukan/.test(k)));
 
 // 保存の形を整える
@@ -132,6 +133,31 @@ ok('技は Lv.5・15・30 で覚える', ctx.Q2.beatQuestArtsAt(4).length === 0 
   ok('技「かえし」: 守るノーツを叩くと小さく反撃', lv.guarded === 1 && lv.bossHp < cfgA.bossMax);
 }
 
+
+// 段3: 装備
+{
+  const Q3 = ctx.Q3;
+  ok('装備の元の絵が有る', Q3.BEAT_QUEST_GEAR_BASES.every((b) => fs.existsSync(path.join(root, 'monster-hero', b.art))), Q3.BEAT_QUEST_GEAR_BASES.filter((b) => !fs.existsSync(path.join(root, 'monster-hero', b.art))).map((b) => b.id).join(','));
+  ok('数字だけの装備は「ふつう」だけ(めずらしい以上は必ず引き換えがある)', Q3.BEAT_QUEST_GEAR_BASES.every((b) => b.rarity === 'N' || (b.cost && b.cost.length > 0)));
+  const g = Q3.beatQuestNormalizeGear({ items: [{ uid: 'a1', base: 'twin_bell' }, { uid: 'a1', base: 'gamble_ring' }, { uid: 'bad uid!', base: 'twin_bell' }, { uid: 'a2', base: 'nope' }, { uid: 'a3', base: 'heavy_shield', rarity: 'L' }] });
+  ok('持ち物を整える(同じ uid・壊れた uid・知らない元は落とす・レア度は元のまま)', g.items.length === 2 && g.items[1].rarity === 'R');
+  const lo = Q3.beatQuestNormalizeLoadout({ Mocchi: { weapon: 'a1', charm: 'a1' }, Tiger: { weapon: 'a1' }, 'm:x1': { charm: 'a3', deco: 'zz' }, 'bad key': { weapon: 'a1' } }, g);
+  ok('付け方を整える(枠の違う物・2体に同じ物・持っていない物は外す)', lo.Mocchi.weapon === 'a1' && !lo.Mocchi.charm && !lo.Tiger && lo['m:x1'].charm === 'a3' && !lo['m:x1'].deco && !lo['bad key']);
+  const fx = Q3.beatQuestGearFx(lo, g, 'Mocchi');
+  ok('付けた装備の効き目が取れる', fx.outer === 1.5 && fx.inner === 0);
+  const tap = (sub, type = 'TAP') => ({ type, subLane: sub, subLaneWidth: 2 });
+  ok('二刀の鈴: 外側のレーン ×1.5・内側 0・中のレーンでは効かない', Q3.beatQuestGearMul({ outer: 1.5, inner: 0 }, tap(0), 'EXCELLENT', 0, null) === 1.5 && Q3.beatQuestGearMul({ outer: 1.5, inner: 0 }, tap(2), 'EXCELLENT', 0, null) === 0 && Q3.beatQuestGearMul({ outer: 1.5, inner: 0 }, tap(4), 'EXCELLENT', 1, null) === 1);
+  ok('賭けの指輪: EXCELLENT 以上だけ ×1.6・GREAT は 0', Q3.beatQuestGearMul({ gamble: 1.6 }, tap(0), 'MARVELOUS', 0, null) === 1.6 && Q3.beatQuestGearMul({ gamble: 1.6 }, tap(0), 'GREAT', 0, null) === 0);
+  const sk = { lane: -1, n: 0 }; [0, 0, 0].forEach(() => Q3.beatQuestGearMul({ streak: 1 }, tap(0), 'GREAT', 0, sk)); const up = Q3.beatQuestGearMul({ streak: 1 }, tap(0), 'GREAT', 0, sk); const back = Q3.beatQuestGearMul({ streak: 1 }, tap(2), 'GREAT', 0, sk);
+  ok('連打の手甲: 同じレーンを続けると上がり、別のレーンで戻る', up > 1.1 && back === 1);
+  const cfgG = Q.beatQuestBattleConfig({ party, boss, chart: { notes }, difficultyId: 'HARD', gearFx: [{ atk: -0.2, guardHurt: 0.5 }, { curse: 1, drop: 1 }, {}] });
+  const cfg0 = Q.beatQuestBattleConfig({ party, boss, chart: { notes }, difficultyId: 'HARD' });
+  ok('重い盾: 攻撃 −20%', cfgG.members[0].atk < cfg0.members[0].atk);
+  ok('呪いの仮面: 守るノーツの時間が長く、落とし物が1つ増える', cfgG.guards[0].b - cfgG.guards[0].a > cfg0.guards[0].b - cfg0.guards[0].a && cfgG.drop === 1);
+  let i = 0; const rnd = () => [0.01, 0.5, 0.99, 0.3, 0.7, 0.2][i++ % 6];
+  const d = Q3.beatQuestDropChoices(false, 0, rnd), d2 = Q3.beatQuestDropChoices(true, 1, rnd);
+  ok('落とし物の候補は3つ(仮面で4つ)・同じ物は並べない', d.length === 3 && new Set(d).size === 3 && d2.length === 4 && new Set(d2).size === 4);
+}
 
 console.log(ng ? `\nNG ${ng} 件` : '\nすべて OK');
 process.exit(ng ? 1 : 0);
