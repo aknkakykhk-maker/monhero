@@ -17,7 +17,7 @@ const src = read('monster-hero/src/parts/39-beat-quest.jsx');
 const store = {};
 const ctx = { localStorage: { getItem: (k) => (k in store ? store[k] : null), setItem: (k, v) => { store[k] = String(v); } }, Math, Date, Number, JSON, Object, Array, Set, String, RHYTHM_LANE_COUNT: 6, RHYTHM_LIFE_MAX: 1000 };
 vm.createContext(ctx);
-vm.runInContext(`${src}\n${read('monster-hero/src/parts/80-screen-rhythm-quest.jsx').split('\n').filter((l) => /^const (BEAT_QUEST_PREVIEW_KEY|beatQuestPreviewOn|beatQuestOpen) /.test(l)).join('\n')}\nthis.Q={BEAT_QUEST_RELEASE,BEAT_QUEST_PARTY_KEY,BEAT_QUEST_BEST_KEY,BEAT_QUEST_SPECIES,BEAT_QUEST_BOSSES,BEAT_QUEST_DEFAULT_PARTY,beatQuestOpen,beatQuestNormalizeParty,beatQuestNormalizeBest,beatQuestWeeklyBoss,beatQuestWeekKey,beatQuestLevelOf,beatQuestSlotOfNote,beatQuestGuardWindows,beatQuestBattleConfig,beatQuestLiveStart,beatQuestOnJudge,beatQuestSummarize,beatQuestComboMul};`, ctx);
+vm.runInContext(`${src}\n${read('monster-hero/src/parts/80-screen-rhythm-quest.jsx').split('\n').filter((l) => /^const (BEAT_QUEST_PREVIEW_KEY|beatQuestPreviewOn|beatQuestOpen) /.test(l)).join('\n')}\nthis.Q={BEAT_QUEST_RELEASE,BEAT_QUEST_PARTY_KEY,BEAT_QUEST_BEST_KEY,BEAT_QUEST_SPECIES,BEAT_QUEST_BOSSES,BEAT_QUEST_DEFAULT_PARTY,beatQuestOpen,beatQuestNormalizeParty,beatQuestNormalizeBest,beatQuestWeeklyBoss,beatQuestWeekKey,beatQuestLevelOf,beatQuestSlotOfNote,beatQuestGuardWindows,beatQuestBattleConfig,beatQuestLiveStart,beatQuestOnJudge,beatQuestSummarize,beatQuestComboMul};this.Q2={beatQuestMemberStats,beatQuestMemberKey,beatQuestArtsAt,beatQuestSpeciesOf};`, ctx);
 const Q = ctx.Q;
 
 // 公開の印・見る印
@@ -114,7 +114,24 @@ const multi = read('monster-hero/src/parts/77-screen-rhythm-multi.jsx');
 ok('印の無い端末は今の2枚(RhythmDungeonModeTiles)のまま', multi.includes(": ms.multi && ms.onDungeon && typeof RhythmDungeonModeTiles === 'function' && <RhythmDungeonModeTiles onDungeon={ms.onDungeon} onEndless={ms.onEndless} />}") && multi.includes('ms.onHub && typeof RhythmBeatHubTile'));
 const screen = read('monster-hero/src/parts/80-screen-rhythm-quest.jsx');
 const sKeys = [...screen.matchAll(/'(mh_[a-z0-9_]+)'/g)].map((m) => m[1]);
-ok('画面の部品も既存の mh_* を直接書かない(出てくるのは新しい見る印だけ)', sKeys.every((k) => k === 'mh_beat_quest_preview_proto'), sKeys.join(','));
+ok('画面の部品に出てくる既存のキーは、マスモン一覧(読むだけ)と見る印だけ', sKeys.every((k) => k === 'mh_beat_quest_preview_proto' || k === 'mh_masu_mons'), sKeys.join(','));
+ok('マスモン一覧は読むだけ(storeSet で書かない)', !/storeSet\(\s*'mh_masu_mons'/.test(screen) && /storeGet\('mh_masu_mons', \[\]\)/.test(screen));
+
+// 段2: 育てたマスモンを連れてくる(見た目と名前だけ)・技
+const p2 = Q.beatQuestNormalizeParty({ members: [{ sp: 'Mocchi', exp: 10, from: 'abc-1', name: '  もちお  ', colors: ['#ff0000', 3, 'x'.repeat(40)] }, { sp: 'Tiger', from: 'bad id!' }, { sp: 'Pixie' }], bank: { 'm:abc-1': 30, 'm:bad id': 5, Pixie: 7 } });
+ok('連れてきた子は 種族・名前・染めた色(部位の並びは詰めない)・元の id だけを持つ(壊れた値は落とす)', p2.members[0].from === 'abc-1' && p2.members[0].name === 'もちお' && p2.members[0].colors.length === 3 && p2.members[0].colors[0] === '#ff0000' && p2.members[0].colors[1] === null && !('from' in p2.members[1]) && p2.bank['m:abc-1'] === 30 && !('m:bad id' in p2.bank) && p2.bank.Pixie === 7);
+const st2 = ctx.Q2.beatQuestMemberStats({ sp: 'Mocchi', exp: 0, from: 'abc-1', name: 'もちお' });
+ok('連れてきた子も強さは Lv.1 から(育てた能力値は使わない)', st2.lv === 1 && st2.atk === Q.BEAT_QUEST_SPECIES.Mocchi.atk && st2.name === 'もちお');
+ok('経験値のしまい場所は、連れてきた子は「m:元の id」・種族の子は種族', ctx.Q2.beatQuestMemberKey({ sp: 'Mocchi', from: 'abc-1' }) === 'm:abc-1' && ctx.Q2.beatQuestMemberKey({ sp: 'Mocchi' }) === 'Mocchi');
+ok('技は Lv.5・15・30 で覚える', ctx.Q2.beatQuestArtsAt(4).length === 0 && ctx.Q2.beatQuestArtsAt(5).join() === 'rally' && ctx.Q2.beatQuestArtsAt(30).length === 3);
+{
+  const cfgA = Q.beatQuestBattleConfig({ party, boss, chart: { notes }, difficultyId: 'HARD' });
+  cfgA.members = cfgA.members.map((m) => ({ ...m, arts: ['counter'] }));
+  const lv = Q.beatQuestLiveStart(cfgA); const g = cfgA.guards[0]; const n = notes.find((x) => x.timeMs >= g.a && x.timeMs < g.b);
+  Q.beatQuestOnJudge(cfgA, lv, n, 'GREAT', n.timeMs);
+  ok('技「かえし」: 守るノーツを叩くと小さく反撃', lv.guarded === 1 && lv.bossHp < cfgA.bossMax);
+}
+
 
 console.log(ng ? `\nNG ${ng} 件` : '\nすべて OK');
 process.exit(ng ? 1 : 0);

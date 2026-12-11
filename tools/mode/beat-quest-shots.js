@@ -27,6 +27,8 @@ const INIT = () => {
   put('mh_quick_rhythm_intro_seen_v1', true); put('mh_quick_rhythm_bg_seen_v1', true); put('mh_inherited_unique_level_compensation_v1', true);
   put('mh_rhythm_dungeon_intro_seen_v1', true);
   localStorage.setItem('mh_beat_quest_preview_proto', '1');
+  // 撮るブラウザの中だけ: 育てたマスモンの見本(名前と染めた色)
+  if (localStorage.getItem('mh_masu_mons') === null) put('mh_masu_mons', [{ id: 'm1', baseId: 'Golem', name: 'ゴロすけ', colors: ['blue', null, 'white'], createdAt: 2 }, { id: 'm2', baseId: 'Suezo', name: 'めだまん', colors: ['red@90'], createdAt: 1 }]);
   { const raf = window.requestAnimationFrame.bind(window); window.requestAnimationFrame = (cb) => raf(() => cb(performance.now())); }
   const proto = BaseAudioContext.prototype, desc = Object.getOwnPropertyDescriptor(proto, 'currentTime');
   Object.defineProperty(proto, 'currentTime', { configurable: true, get() { const f = window.__mhFrozen; if (f && f.ctx === this) return f.base != null ? f.base + (performance.now() - f.p0) / 1000 : f.t; return desc.get.call(this); } });
@@ -127,8 +129,10 @@ const HANDS = ([from, songId, diff]) => {
     await page.evaluate(() => document.querySelector('[data-beat-quest-slot="1"]').click());
     await page.waitForSelector('[data-beat-quest-pick]', { timeout: 15000 });
     await shot('pick', true);
-    await page.evaluate(() => { const b = [...document.querySelectorAll('.mh-msheet button')].find((x) => /閉じる/.test(x.innerText)); if (b) b.click(); });
-    await page.waitForTimeout(300);
+    // 育てたマスモンがいれば、中のレーンに1体連れてくる(いなければ閉じる)
+    const brought = await page.evaluate(() => { const b = document.querySelector('[data-beat-quest-pick-masu] button'); if (b) { b.click(); return true; } const c = [...document.querySelectorAll('.mh-msheet button')].find((x) => /閉じる/.test(x.innerText)); if (c) c.click(); return false; });
+    await page.waitForTimeout(500);
+    if (brought) await shot('quest-masmon');
     // 戦い
     await page.evaluate((d) => { const b = [...document.querySelectorAll('[data-beat-quest-diff] button')].find((x) => x.innerText.trim() === d); if (b) b.click(); }, DIFF);
     const songId = await page.evaluate(() => beatQuestWeeklyBoss().songId);

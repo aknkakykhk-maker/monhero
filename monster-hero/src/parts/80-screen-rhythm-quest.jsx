@@ -56,7 +56,7 @@ const beatQuestFinishBattle = async (result, quest) => {
   const sum = beatQuestSummarize(quest.cfg, quest.live, result);
   await BEAT_QUEST_STORE.update((s) => {
     const members = s.party.members.map((m, i) => ({ ...m, exp: m.exp + (sum.exp[i] || 0) }));
-    const bank = { ...s.party.bank }; members.forEach((m) => { bank[m.sp] = m.exp; });
+    const bank = { ...s.party.bank }; members.forEach((m) => { bank[beatQuestMemberKey(m)] = m.exp; });
     const week = beatQuestWeekKey();
     const best0 = beatQuestNormalizeBest(s.best, week);
     const best = { ...best0, best: Math.max(best0.best, sum.dealt), wins: best0.wins + (sum.won ? 1 : 0), plays: best0.plays + 1 };
@@ -98,6 +98,9 @@ const BEAT_QUEST_CSS = `
 .mhbq-hubcard:active{transform:translateY(4px);box-shadow:none}
 .mhbq-boss .tag .title{font-size:20px;color:#fde68a;font-style:italic;margin-bottom:8px}
 .mhbq-hubcard .go{position:absolute;left:12px;bottom:12px;padding:0 12px;border-radius:12px;background:#f59e0b;color:#2a0e02;font-size:13px;font-weight:900;line-height:32px;box-shadow:0 3px 0 #7a3412}
+.mhbq-art{display:block;width:44px;height:44px;border-radius:12px;border:2px solid;background:#0f0b22;overflow:hidden}
+.mhbq-pick-h{margin:8px 0 4px;font-size:11px;font-weight:700;color:#cbd5e1}
+.mhbq-pick-h:first-child{margin-top:0}
 .mhbq-pick{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .mhbq-res{display:flex;flex-direction:column;gap:8px;align-items:stretch}
 .mhbq-res .band{padding:8px 12px;border-radius:14px;text-align:center;font-size:24px;font-weight:900;background:#3b0d0d;border:2px solid #fde047}
@@ -158,6 +161,31 @@ const RhythmBeatHubScreen = ({ onBack, onQuest, onDungeon, onEndless }) => {
   );
 };
 
+// 隊員の絵。育てたマスモンから連れてきた子は染めた色のまま全身、種族の子は顔
+const BeatQuestMemberArt = ({ m, color }) => {
+  const mon = typeof ALL_PLAYER_MONSTERS === 'object' && ALL_PLAYER_MONSTERS ? ALL_PLAYER_MONSTERS[m.sp] : null;
+  if (m.colors && m.colors.length && mon && typeof DyedMonsterImage === 'function') {
+    return <span className="mhbq-art" style={{ borderColor: color }}><DyedMonsterImage baseId={m.sp} src={mon.imgUrl} masuColors={m.colors} alt="" draggable={false} style={{ width: '100%', height: '100%', objectFit: 'contain' }} /></span>;
+  }
+  return <img src={beatQuestFaceSrc(m.sp)} alt="" draggable={false} style={{ borderColor: color }} />;
+};
+// 選ぶ窓の1枚(どの札も 絵・名前・Lv と属性・必殺の名前 の4行)
+const BeatQuestPickCard = ({ pick, party, slot, onPick }) => {
+  const key = beatQuestMemberKey(pick);
+  const now = party.members.find((m) => beatQuestMemberKey(m) === key);
+  const lv = beatQuestLevelOf(now ? now.exp : party.bank[key] || 0).lv;
+  const sp = beatQuestSpeciesOf(pick.sp); const e = BEAT_QUEST_ELEMENTS[sp.el];
+  const on = beatQuestMemberKey(party.members[slot]) === key;
+  return (
+    <button type="button" className="mhbq-mem" aria-pressed={on} style={on ? { border: '2px solid #fde047' } : null} onClick={() => onPick(pick)}>
+      <BeatQuestMemberArt m={pick} color={e.color} />
+      <b>{pick.name || beatQuestMonName(pick.sp)}</b>
+      <small>Lv.{lv} {e.label}</small>
+      <small>{sp.skillName}</small>
+    </button>
+  );
+};
+
 // ── ビートクエストの画面 ──
 const BeatQuestScreen = ({ onBack, onPlay }) => {
   const st = useBeatQuestStore();
@@ -168,16 +196,32 @@ const BeatQuestScreen = ({ onBack, onPlay }) => {
   const [showLast, setShowLast] = React.useState(true);
   const party = st.party;
   const el = BEAT_QUEST_ELEMENTS[boss.weak];
-  const setMember = (slot, sp) => BEAT_QUEST_STORE.update((s) => {
+  // pick … { sp } (種族)か { sp, from, name, colors }(育てたマスモンの見た目と名前の写し)
+  const setMember = (slot, pick) => BEAT_QUEST_STORE.update((s) => {
     const members = s.party.members.map((m) => ({ ...m }));
     const bank = { ...s.party.bank };
-    members.forEach((m) => { bank[m.sp] = Math.max(bank[m.sp] || 0, m.exp); });
-    const other = members.findIndex((m, i) => i !== slot && m.sp === sp);
-    // 同じ種族は1体まで。もう並んでいたら入れ替える
-    if (other >= 0) members[other] = { sp: members[slot].sp, exp: bank[members[slot].sp] || 0 };
-    members[slot] = { sp, exp: bank[sp] || 0 };
+    members.forEach((m) => { const k = beatQuestMemberKey(m); bank[k] = Math.max(bank[k] || 0, m.exp); });
+    const key = beatQuestMemberKey(pick);
+    const other = members.findIndex((m, i) => i !== slot && beatQuestMemberKey(m) === key);
+    // 同じ子は1体まで。もう並んでいたら入れ替える
+    if (other >= 0) members[other] = { ...members[slot] };
+    members[slot] = { ...pick, exp: bank[key] || 0 };
     return { party: { members, bank } };
   });
+  // 育てたマスモン(バトルの保存 mh_masu_mons は読むだけ。写すのは種族・名前・染めた色だけ)
+  const [masu, setMasu] = React.useState([]);
+  React.useEffect(() => {
+    if (pickSlot === null) return undefined;
+    let alive = true;
+    storeGet('mh_masu_mons', []).then((list) => {
+      if (!alive) return;
+      const out = (Array.isArray(list) ? list : []).filter((x) => x && typeof x.id === 'string' && beatQuestSpeciesOf(x.baseId))
+        .sort((a, b) => (Number(b.createdAt) || 0) - (Number(a.createdAt) || 0)).slice(0, 30)
+        .map((x) => ({ sp: x.baseId, from: String(x.id).slice(0, 64), name: typeof x.name === 'string' ? x.name.trim().slice(0, 12) : '', colors: typeof getMasuColors === 'function' ? getMasuColors(x) : [] }));
+      setMasu(out);
+    }).catch(() => {});
+    return () => { alive = false; };
+  }, [pickSlot]);
   const start = () => {
     if (!song) return;
     const chart = song.difficulties && song.difficulties[diff];
@@ -216,8 +260,8 @@ const BeatQuestScreen = ({ onBack, onPlay }) => {
             return (
               <button key={i} type="button" data-beat-quest-slot={i} className="mhbq-mem" onClick={() => setPickSlot(i)}>
                 <span className="pos">{BEAT_QUEST_POS_LABEL[i]}のレーン</span>
-                <img src={beatQuestFaceSrc(m.sp)} alt="" draggable={false} style={{ borderColor: e.color }} />
-                <b>{beatQuestMonName(m.sp)}</b>
+                <BeatQuestMemberArt m={m} color={e.color} />
+                <b>{m.name || beatQuestMonName(m.sp)}</b>
                 <small>Lv.{lv.lv} {e.label}</small>
                 <span className="bar"><i style={{ width: `${lv.need ? Math.round((lv.into / lv.need) * 100) : 100}%` }} /></span>
               </button>
@@ -232,21 +276,15 @@ const BeatQuestScreen = ({ onBack, onPlay }) => {
       <div className="mhbq-ft"><PlateButton data-beat-quest-start disabled={!song} onClick={start}>戦う ▶</PlateButton></div>
       {pickSlot !== null ? (
         <ModalSheet title={`${BEAT_QUEST_POS_LABEL[pickSlot]}のレーンのマスモン`} onClose={() => setPickSlot(null)}>
+          {masu.length ? <p className="mhbq-pick-h">育てたマスモン(見た目と名前だけ・強さは Lv.1 から)</p> : null}
+          {masu.length ? (
+            <div data-beat-quest-pick-masu className="mhbq-pick">
+              {masu.map((x) => <BeatQuestPickCard key={x.from} pick={x} party={party} slot={pickSlot} onPick={(p) => { void setMember(pickSlot, p); setPickSlot(null); }} />)}
+            </div>
+          ) : null}
+          <p className="mhbq-pick-h">種族から</p>
           <div data-beat-quest-pick className="mhbq-pick">
-            {BEAT_QUEST_SPECIES_IDS.map((sp) => {
-              const lv = beatQuestLevelOf(party.members.find((m) => m.sp === sp)?.exp ?? party.bank[sp] ?? 0).lv;
-              const e = BEAT_QUEST_ELEMENTS[BEAT_QUEST_SPECIES[sp].el];
-              return (
-                <button key={sp} type="button" className="mhbq-mem" aria-pressed={party.members[pickSlot].sp === sp}
-                  style={party.members[pickSlot].sp === sp ? { border: '2px solid #fde047' } : null}
-                  onClick={() => { void setMember(pickSlot, sp); setPickSlot(null); }}>
-                  <img src={beatQuestFaceSrc(sp)} alt="" draggable={false} style={{ borderColor: e.color }} />
-                  <b>{beatQuestMonName(sp)}</b>
-                  <small>Lv.{lv} {e.label}</small>
-                  <small>{BEAT_QUEST_SPECIES[sp].skillName}</small>
-                </button>
-              );
-            })}
+            {BEAT_QUEST_SPECIES_IDS.map((sp) => <BeatQuestPickCard key={sp} pick={{ sp }} party={party} slot={pickSlot} onPick={(p) => { void setMember(pickSlot, p); setPickSlot(null); }} />)}
           </div>
         </ModalSheet>
       ) : null}
@@ -288,7 +326,7 @@ const BeatQuestPlayFx = ({ quest, getMs, light = false }) => {
       const d = mk('div', 'position:absolute;width:96px;margin-left:-48px;text-align:center',
         `<div data-f style="width:44px;height:44px;margin:0 auto;border-radius:12px;border:2px solid ${e.color};background:#1e1a36;overflow:hidden"><img src="${beatQuestFaceSrc(m.sp)}" alt="" style="width:100%;height:100%;object-fit:cover"></div>
          <div style="height:6px;margin:4px 24px 0;border-radius:999px;background:#2a2340;overflow:hidden"><i data-g style="display:block;height:100%;width:0;background:${e.color}"></i></div>
-         <div style="color:#e2e8f0;font:700 10px/1.4 sans-serif;white-space:nowrap">${beatQuestMonName(m.sp)} Lv.${m.lv}</div>`);
+         <div style="color:#e2e8f0;font:700 10px/1.4 sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${String(m.name || beatQuestMonName(m.sp)).replace(/[<>&"]/g, '')} Lv.${m.lv}</div>`);
       party.appendChild(d); return { d, f: d.querySelector('[data-f]'), g: d.querySelector('[data-g]') };
     });
     const php = mk('div', 'position:absolute;left:16px;right:104px;height:10px;border-radius:999px;background:#2a2340;border:1px solid #4b4370;overflow:hidden', '<i data-q-php style="display:block;height:100%;width:100%;background:#34d399"></i>');

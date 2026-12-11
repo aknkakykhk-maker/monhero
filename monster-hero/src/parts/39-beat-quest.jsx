@@ -40,6 +40,27 @@ const BEAT_QUEST_SPECIES = Object.freeze({
   Ham: Object.freeze({ id: 'Ham', el: 'earth', atk: 12, hp: 95, skill: 'heal', skillName: 'ひと休み' }),
 });
 const BEAT_QUEST_SPECIES_IDS = Object.freeze(Object.keys(BEAT_QUEST_SPECIES));
+// 表に無い種族(育てたマスモンを連れてきたとき・段2)は、種族の元の数字の比だけを使ってこのモードの数字を作る。
+//   育てた能力値・ランク・レベルは使わない(r1211-020「強さは1から」)。属性は種族の名前から決める
+const BEAT_QUEST_ELEMENT_IDS = Object.freeze(['fire', 'water', 'wind', 'earth']);
+const beatQuestSpeciesOf = (id) => {
+  if (BEAT_QUEST_SPECIES[id]) return BEAT_QUEST_SPECIES[id];
+  const base = typeof ALL_PLAYER_MONSTERS === 'object' && ALL_PLAYER_MONSTERS ? ALL_PLAYER_MONSTERS[id] : null;
+  if (!base || base.debugOnly) return null;
+  let h = 0; for (const c of String(id)) h = (h * 31 + c.charCodeAt(0)) >>> 0;
+  const atk = Math.max(10, Math.min(20, Math.round(8 + (Number(base.baseAtk) || 140) / 18)));
+  const hp = Math.max(70, Math.min(150, Math.round(50 + (Number(base.baseHp) || 500) / 10)));
+  const skill = (Number(base.baseHp) || 0) >= 700 ? 'heal' : (Number(base.baseGuts) || 0) >= 160 ? 'stall' : 'blast';
+  const skillName = base.unique && typeof base.unique.name === 'string' ? base.unique.name.slice(0, 10) : '必殺';
+  return Object.freeze({ id, el: BEAT_QUEST_ELEMENT_IDS[h % 4], atk, hp, skill, skillName });
+};
+// レベルで覚える技(段2)。覚えた技はいつも効く。数字だけでなく、戦い方が変わる物にする
+const BEAT_QUEST_ARTS = Object.freeze([
+  Object.freeze({ id: 'rally', lv: 5, name: 'のりのり', note: '30コンボから、この子の攻撃 1.2倍' }),
+  Object.freeze({ id: 'counter', lv: 15, name: 'かえし', note: '守るノーツを叩くと、小さく反撃' }),
+  Object.freeze({ id: 'charge', lv: 30, name: 'ためる', note: '必殺のゲージが 1.3倍たまる' }),
+]);
+const beatQuestArtsAt = (lv) => BEAT_QUEST_ARTS.filter((a) => lv >= a.lv).map((a) => a.id);
 const BEAT_QUEST_DEFAULT_PARTY = Object.freeze(['Mocchi', 'Tiger', 'Pixie']);
 
 // ボス(週替わり・月曜4時)。曲は無料のボス曲から。絵は敵の絵。弱点の属性が1つ
@@ -82,14 +103,19 @@ const beatQuestNormalizeParty = (raw) => {
   const list = raw && Array.isArray(raw.members) ? raw.members : [];
   const members = Array.from({ length: BEAT_QUEST_SLOTS }, (_, i) => {
     const m = list[i] && typeof list[i] === 'object' ? list[i] : null;
-    const sp = m && BEAT_QUEST_SPECIES[m.sp] ? m.sp : BEAT_QUEST_DEFAULT_PARTY[i];
-    const exp = m && Number.isFinite(Number(m.exp)) ? Math.max(0, Math.floor(Number(m.exp))) : 0;
-    const name = m && typeof m.name === 'string' && m.name.trim() ? m.name.trim().slice(0, 12) : '';
-    return { sp, exp, ...(name ? { name } : {}) };
+    const okSp = m && typeof m.sp === 'string' && beatQuestSpeciesOf(m.sp);
+    const sp = okSp ? m.sp : BEAT_QUEST_DEFAULT_PARTY[i];
+    const exp = okSp && Number.isFinite(Number(m.exp)) ? Math.max(0, Math.floor(Number(m.exp))) : 0;
+    // 育てたマスモンから連れてきた子(段2): 写すのは見た目(種族・染めた色)と名前だけ。from は元のマスモンの id(読むだけ・書かない)
+    const from = okSp && typeof m.from === 'string' && /^[\w:.-]{1,64}$/.test(m.from) ? m.from : '';
+    const name = okSp && typeof m.name === 'string' && m.name.trim() ? m.name.trim().slice(0, 12) : '';
+    // 染めた色は部位ごとの並び(空きの null にも意味がある)。並びを詰めずに、字でない物は null にする
+    const colors = okSp && Array.isArray(m.colors) ? m.colors.slice(0, 8).map((c) => (typeof c === 'string' && c.length <= 32 ? c : null)) : [];
+    return { sp, exp, ...(from ? { from } : {}), ...(name ? { name } : {}), ...(colors.some((c) => c !== null) ? { colors } : {}) };
   });
-  // 種族ごとの経験値(並びを替えても育てた分は残る)
+  // 経験値のしまい場所(並びを替えても育てた分は残る)。種族の子は種族の名前、連れてきた子は「m:元の id」
   const bank = {};
-  if (raw && raw.bank && typeof raw.bank === 'object') for (const id of BEAT_QUEST_SPECIES_IDS) { const v = Number(raw.bank[id]); if (Number.isFinite(v) && v > 0) bank[id] = Math.floor(v); }
+  if (raw && raw.bank && typeof raw.bank === 'object') for (const [k, x] of Object.entries(raw.bank)) { const v = Number(x); if ((beatQuestSpeciesOf(k) || /^m:[\w:.-]{1,64}$/.test(k)) && Number.isFinite(v) && v > 0) bank[k] = Math.floor(v); }
   return { members, bank };
 };
 // 自己ベスト: { week, bossId, best(1回の戦いで与えた最大ダメージ), wins, plays }
@@ -99,11 +125,13 @@ const beatQuestNormalizeBest = (raw, week = beatQuestWeekKey()) => {
   return { week, bossId: ok && BEAT_QUEST_BOSS_BY_ID[raw.bossId] ? raw.bossId : beatQuestWeeklyBoss(week).id, best: ok ? n(raw.best) : 0, wins: ok ? n(raw.wins) : 0, plays: ok ? n(raw.plays) : 0 };
 };
 
-// 隊員の今の強さ(種族の数字 × レベル)
+// 隊員の経験値のしまい場所の名前
+const beatQuestMemberKey = (m) => (m && m.from ? `m:${m.from}` : (m && m.sp) || '');
+// 隊員の今の強さ(種族の数字 × レベル)と覚えた技
 const beatQuestMemberStats = (m) => {
-  const sp = BEAT_QUEST_SPECIES[m && m.sp] || BEAT_QUEST_SPECIES.Mocchi;
+  const sp = beatQuestSpeciesOf(m && m.sp) || BEAT_QUEST_SPECIES.Mocchi;
   const lv = beatQuestLevelOf(m && m.exp).lv;
-  return { sp: sp.id, el: sp.el, lv, atk: beatQuestStatAt(sp.atk, lv), hp: beatQuestStatAt(sp.hp, lv), skill: sp.skill, skillName: sp.skillName };
+  return { sp: sp.id, el: sp.el, lv, atk: beatQuestStatAt(sp.atk, lv), hp: beatQuestStatAt(sp.hp, lv), skill: sp.skill, skillName: sp.skillName, arts: beatQuestArtsAt(lv), ...(m && m.name ? { name: m.name } : {}), ...(m && m.colors ? { colors: m.colors } : {}) };
 };
 
 // ── 1回の戦いの組み立て(曲の譜面から。譜面は読むだけ) ──
@@ -180,15 +208,22 @@ const beatQuestOnJudge = (cfg, live, note, judgment, ms, lifeMax = typeof RHYTHM
   const guard = beatQuestGuardAt(cfg, live, ms);
   if (hit) { live.combo += 1; live.hits += 1; live.maxCombo = Math.max(live.maxCombo, live.combo); } else live.combo = 0;
   if (guard) {
-    if (hit) { live.guarded += 1; beatQuestPush(live, { k: 'guard', slot }); }
+    if (hit) {
+      live.guarded += 1; beatQuestPush(live, { k: 'guard', slot });
+      // 技「かえし」: 守るノーツを叩くと小さく反撃
+      const m = cfg.members[slot];
+      if (m && Array.isArray(m.arts) && m.arts.includes('counter')) { const v = m.atk * 0.8; live.bossHp = Math.max(0, live.bossHp - v); live.dealt += v; beatQuestPush(live, { k: 'hit', slot, v: Math.max(1, Math.round(v)), weak: false }); }
+    }
     else { live.guardMissed += 1; live.partyHp = Math.max(0, live.partyHp - cfg.bossHit); beatQuestPush(live, { k: 'hurt', slot, v: cfg.bossHit }); }
   } else if (hit) {
     const m = cfg.members[slot] || cfg.members[0];
     const boss = BEAT_QUEST_BOSS_BY_ID[cfg.bossId];
     const weak = boss && boss.weak === m.el ? BEAT_QUEST_WEAK_MUL : 1;
     const rage = ms >= cfg.rageAt ? 0.85 : 1;
-    let v = m.atk * (BEAT_QUEST_JUDGE_MUL[judgment] || 0) * beatQuestComboMul(live.combo) * weak * rage;
-    live.gauges[slot] = Math.min(1, live.gauges[slot] + 0.03);
+    const arts = Array.isArray(m.arts) ? m.arts : [];
+    const rally = arts.includes('rally') && live.combo >= 30 ? 1.2 : 1; // 技「のりのり」
+    let v = m.atk * (BEAT_QUEST_JUDGE_MUL[judgment] || 0) * beatQuestComboMul(live.combo) * weak * rage * rally;
+    live.gauges[slot] = Math.min(1, live.gauges[slot] + 0.03 * (arts.includes('charge') ? 1.3 : 1)); // 技「ためる」
     if (live.gauges[slot] >= 1) {
       // 必殺(ゲージが満ちた子が、次に自分の所を叩いたとき)
       live.gauges[slot] = 0; live.skills += 1;
