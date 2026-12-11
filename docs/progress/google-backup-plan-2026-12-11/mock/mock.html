@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>クラウドバックアップの止め絵(試しの見た目)</title>
+<style>
+/* 試しの見た目だけ。本体(src/parts)には入れない。色と板の形は index.html の --mh-* と .mhg-plate を写した物 */
+:root{--mh-bg:#0b1224;--mh-surface:#15213a;--mh-surface-low:#101a2e;--mh-border:#354660;--mh-text:#edf2fa;--mh-muted:#b4c1d5;--mh-gold:#e8bc62;--mh-gold-light:#f3d494}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--mh-bg);color:var(--mh-text);font-family:"Hiragino Sans","Noto Sans JP",sans-serif;-webkit-font-smoothing:antialiased}
+body{word-break:auto-phrase;line-break:strict}
+.scr{display:none;height:100%;flex-direction:column}
+.scr.on{display:flex}
+.back{position:absolute;inset:0;background:rgba(3,6,14,.72)}
+.home{position:absolute;inset:0;background:url(../../../../monster-hero/images/home/management-scene.webp) center/cover;filter:brightness(.55)}
+.sheet{position:relative;margin:auto 12px;max-height:calc(100% - 24px);display:flex;flex-direction:column;background:var(--mh-surface);border:2px solid var(--mh-border);border-radius:22px;box-shadow:0 16px 40px rgba(0,0,0,.6);overflow:hidden}
+.sh-h{padding:14px 16px 10px;border-bottom:1px solid var(--mh-border);font-size:16px;font-weight:900;line-height:1.3}
+.sh-b{padding:12px 16px;overflow:auto;display:flex;flex-direction:column;gap:8px}
+.sh-f{padding:10px 16px 12px;border-top:1px solid var(--mh-border);display:flex;gap:8px}
+.sh-f > *{flex:1 1 0}
+.plate{--pl-face:var(--mh-gold-light);--pl-face2:var(--mh-gold);--pl-edge:#fff3c9;--pl-under:#6b4a12;--pl-ink:#211a0c;position:relative;display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:48px;margin:0 0 4px;padding:0 12px;border:2px solid var(--pl-edge);border-radius:12px;background:linear-gradient(180deg,var(--pl-face) 0 54%,var(--pl-face2) 54% 100%);color:var(--pl-ink);font-size:16px;font-weight:900;line-height:1;white-space:nowrap;box-shadow:0 4px 0 var(--pl-under);font-family:inherit}
+.plate::before{content:'';position:absolute;left:10px;right:10px;top:3px;height:2px;border-radius:2px;background:#fff;opacity:.5}
+.plate.thin{--pl-face:#2a3350;--pl-face2:#222a44;--pl-edge:#55618a;--pl-under:#0c1020;--pl-ink:#eef2ff;min-height:44px;margin-bottom:2px;border-width:1px;font-size:13px;box-shadow:0 2px 0 var(--pl-under)}
+.plate.thin::before{opacity:.16}
+.plate.wide{display:flex;width:100%}
+.plate .gm{width:20px;height:20px;border-radius:999px;background:#fff;color:#1f2937;font-size:13px;font-weight:900;display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto}
+.plate .xm{width:20px;height:20px;border-radius:4px;background:#000;color:#fff;font-size:12px;font-weight:900;display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto}
+.gain{font-size:11px;font-weight:700;opacity:.8}
+.card{background:var(--mh-surface-low);border:1px solid var(--mh-border);border-radius:16px;padding:12px}
+.card.hi{border:2px solid #fde047;background:#2a2610}
+.lbl{font-size:11px;font-weight:700;color:var(--mh-muted)}
+.val{font-size:13px;font-weight:900}
+.big{font-size:20px;font-weight:900;font-variant-numeric:tabular-nums}
+.note{font-size:11px;font-weight:700;color:var(--mh-muted);line-height:1.5}
+.row{display:flex;align-items:center;gap:8px;min-width:0}
+.row > .grow{flex:1 1 auto;min-width:0}
+.sec{font-size:11px;font-weight:700;color:var(--mh-muted);margin-top:4px}
+.say{display:flex;gap:8px;align-items:flex-start}
+.say img{width:44px;height:44px;border-radius:999px;border:2px solid #f9a8d4;object-fit:cover;object-position:50% 15%;background:#2a1830;flex:0 0 auto}
+.say p{margin:0;flex:1 1 auto;min-width:0;background:#241a33;border:1px solid #f9a8d4;border-radius:12px;padding:8px 12px;font-size:13px;font-weight:700;line-height:1.5}
+.tag{display:inline-flex;align-items:center;height:20px;padding:0 8px;border-radius:8px;font-size:11px;font-weight:900;white-space:nowrap}
+.tag.new{background:#fde047;color:#3b2f00}
+.tag.ok{background:#064e3b;color:#a7f3d0;border:1px solid #34d399}
+.lamp{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 12px;background:#1a2340;border:1px solid #55618a;border-radius:12px;box-shadow:inset 0 2px 0 #0c1020;font-size:13px;font-weight:900}
+.lamp i{width:14px;height:14px;border-radius:999px;background:radial-gradient(circle at 35% 30%,#fff 0 18%,#fde047 19% 100%);box-shadow:inset 0 0 0 1px #a16207,0 0 6px 1px #fde04799;flex:0 0 auto}
+.lamp .sub{margin-left:auto;font-size:11px;font-weight:700;color:var(--mh-muted);white-space:nowrap}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:8px}
+.grid3 > div{background:#0c1426;border:1px solid var(--mh-border);border-radius:12px;padding:6px 4px;text-align:center}
+.grid3 .lbl{font-size:10px}
+.newbox{border:2px solid #fde047;background:#2a2610}
+.side{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.side .val{font-size:16px}
+.pl{display:flex;flex-direction:column;gap:6px}
+.res{position:absolute;inset:0;background:url(../../../../monster-hero/images/song-art/almagest.jpg) center/cover;filter:brightness(.35) blur(2px)}
+.res-wrap{position:relative;margin:auto 12px;display:flex;flex-direction:column;gap:8px}
+.jk{display:flex;gap:12px;align-items:center}
+.jk img{width:72px;height:72px;border-radius:12px;object-fit:cover;border:1px solid var(--mh-border);flex:0 0 auto}
+.rank{font-size:48px;font-weight:900;color:#fde047;line-height:1;-webkit-text-stroke:1px #6b4a12}
+.xpost{background:#000;border:1px solid #2f3336;border-radius:16px;padding:12px;color:#e7e9ea;font-size:13px;line-height:1.6;font-weight:500}
+.xpost .h{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;font-size:13px;font-weight:700}
+.xpost .tw{display:inline-flex;align-items:center;justify-content:center;min-height:32px;padding:0 16px;border-radius:999px;background:#eff3f4;color:#0f1419;font-weight:900;font-size:13px}
+.xpost .lnk{color:#1d9bf0}
+.mark{position:absolute;right:8px;top:8px;z-index:5;font-size:10px;font-weight:700;background:#7f1d1d;color:#fecaca;border-radius:8px;padding:2px 8px}
+.menu{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.menu .plate{font-size:13px}
+@media (max-width:340px){.sh-b{padding:10px 12px}.sh-h,.sh-f{padding-left:12px;padding-right:12px}.plate{font-size:13px}.grid3 .val{font-size:13px}.rank{font-size:40px}}
+</style></head><body>
+
+<!-- 1 入口: 設定の「データ引き継ぎ」窓。今のボタンはそのまま、いちばん上にクラウドの札を足す -->
+<section class="scr" id="s1"><div class="home"></div><div class="back"></div><span class="mark">試しの見た目</span>
+<div class="sheet">
+  <div class="sh-h">データ引き継ぎ</div>
+  <div class="sh-b">
+    <div class="card hi">
+      <div class="row"><div class="grow"><div class="val" style="font-size:16px">クラウドに預ける</div><div class="note">Google でつなぐと自動で預けます</div></div><span class="tag new">NEW</span></div>
+      <button class="plate wide" style="margin-top:8px">ひらく ▶</button>
+    </div>
+    <div class="sec">これまでの引き継ぎ(そのまま使えます)</div>
+    <div class="menu">
+      <button class="plate thin">コードを作る</button>
+      <button class="plate thin">コードで戻す</button>
+      <button class="plate thin">ファイルに保存</button>
+      <button class="plate thin">ファイルで戻す</button>
+    </div>
+    <div class="card"><div class="side"><span class="lbl">保存データの大きさ</span><span class="val">0.6 MB</span></div></div>
+  </div>
+  <div class="sh-f"><button class="plate thin">閉じる</button></div>
+</div></section>
+
+<!-- 2 ログイン前 -->
+<section class="scr" id="s2"><div class="home"></div><div class="back"></div><span class="mark">試しの見た目</span>
+<div class="sheet">
+  <div class="sh-h">クラウドに預ける</div>
+  <div class="sh-b">
+    <div class="say"><img src="../../../../monster-hero/images/assistant/face/myua_happy.PNG" alt=""><p>つないでおけば、機種変更しても続きから遊べるよ！</p></div>
+    <button class="plate wide"><span class="gm">G</span>Google でつなぐ</button>
+    <button class="plate thin wide"><span class="xm">X</span>X でつなぐ</button>
+    <div class="card">
+      <div class="lbl">預けるもの</div>
+      <div class="val" style="margin-top:4px">この端末のセーブデータだけ</div>
+      <div class="note" style="margin-top:4px">メールアドレスや名前はゲームに出しません。いつでも外せます。</div>
+    </div>
+  </div>
+  <div class="sh-f"><button class="plate thin">閉じる</button></div>
+</div></section>
+
+<!-- 3 ログイン後 -->
+<section class="scr" id="s3"><div class="home"></div><div class="back"></div><span class="mark">試しの見た目</span>
+<div class="sheet">
+  <div class="sh-h">クラウドに預ける</div>
+  <div class="sh-b">
+    <div class="card">
+      <div class="row"><span class="tag ok">つないでいます</span><span class="note grow" style="text-align:right">Google</span></div>
+      <div class="lbl" style="margin-top:8px">最後に預けた日時</div>
+      <div class="big">12/11 21:04</div>
+      <div class="note">この端末から · 0.2 MB</div>
+    </div>
+    <div class="lamp"><i></i>自動で預ける<span class="sub">遊びの区切りごと</span></div>
+    <button class="plate wide">いま預ける</button>
+    <div class="menu">
+      <button class="plate thin">クラウドから戻す</button>
+      <button class="plate thin">つなぎを外す</button>
+    </div>
+    <div class="note">預けた回は新しい3つまで残ります。</div>
+  </div>
+  <div class="sh-f"><button class="plate thin">閉じる</button></div>
+</div></section>
+
+<!-- 4 食い違い -->
+<section class="scr" id="s4"><div class="home"></div><div class="back"></div><span class="mark">試しの見た目</span>
+<div class="sheet">
+  <div class="sh-h">どちらのデータで遊びますか</div>
+  <div class="sh-b">
+    <div class="say"><img src="../../../../monster-hero/images/assistant/face/myua_normal.PNG" alt=""><p>別の端末で遊んだデータがクラウドにあるよ。</p></div>
+    <div class="card newbox">
+      <div class="row"><div class="grow"><div class="val" style="font-size:16px">クラウド</div><div class="note">最後に遊んだ 12/11 20:30</div></div><span class="tag new">新しい</span></div>
+      <div class="grid3">
+        <div><div class="lbl">ブリーダーLv</div><div class="val">58</div></div>
+        <div><div class="lbl">マスモン</div><div class="val">142体</div></div>
+        <div><div class="lbl">ダイヤ</div><div class="val">3,250</div></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="row"><div class="grow"><div class="val" style="font-size:16px">この端末</div><div class="note">最後に遊んだ 12/09 23:12</div></div></div>
+      <div class="grid3">
+        <div><div class="lbl">ブリーダーLv</div><div class="val">57</div></div>
+        <div><div class="lbl">マスモン</div><div class="val">139体</div></div>
+        <div><div class="lbl">ダイヤ</div><div class="val">2,980</div></div>
+      </div>
+    </div>
+    <div class="note">選ばなかった方も控えに残るので、あとから戻せます。</div>
+  </div>
+  <div class="sh-f"><button class="plate thin">この端末</button><button class="plate">クラウド ▶</button></div>
+</div></section>
+
+<!-- 5 戻す前の確認 -->
+<section class="scr" id="s5"><div class="home"></div><div class="back"></div><span class="mark">試しの見た目</span>
+<div class="sheet">
+  <div class="sh-h">クラウドのデータで戻します</div>
+  <div class="sh-b">
+    <div class="card">
+      <div class="lbl">戻すデータ</div>
+      <div class="big">12/11 20:30</div>
+      <div class="note">ブリーダーLv 58 · マスモン 142体</div>
+    </div>
+    <div class="card">
+      <div class="lbl">いまの端末のデータ</div>
+      <div class="val" style="margin-top:4px">戻す前に控えを取ります</div>
+      <div class="note" style="margin-top:4px">控えは端末とクラウドの両方に残ります。設定の「データ引き継ぎ」から戻せます。</div>
+    </div>
+    <div class="note">戻したあと、ゲームを開き直します。</div>
+  </div>
+  <div class="sh-f"><button class="plate thin">キャンセル</button><button class="plate">戻す</button></div>
+</div></section>
+
+<!-- 6 X に投稿(ログインなし): モンヒロビートのリザルトの下 -->
+<section class="scr" id="s6" style="position:relative"><div class="res"></div><span class="mark">試しの見た目</span>
+<div class="res-wrap">
+  <div class="card">
+    <div class="jk"><img src="../../../../monster-hero/images/song-art-thumbs/almagest.jpg" alt=""><div style="min-width:0"><div class="val" style="font-size:16px">ALMAGEST</div><div class="note">EXPERT Lv.28</div></div><div class="rank" style="margin-left:auto">S</div></div>
+    <div class="grid3">
+      <div><div class="lbl">スコア</div><div class="val">982,410</div></div>
+      <div><div class="lbl">コンボ</div><div class="val">1,204</div></div>
+      <div><div class="lbl">ミス</div><div class="val">3</div></div>
+    </div>
+  </div>
+  <div class="menu">
+    <button class="plate thin"><span class="xm">X</span>X に投稿</button>
+    <button class="plate thin">もう一度</button>
+  </div>
+  <button class="plate wide">つぎへ ▶</button>
+</div></section>
+
+<!-- 7 X の投稿画面(X が開く画面の見本。ゲームが作るのは文面とリンクだけ) -->
+<section class="scr" id="s7"><div class="res"></div><span class="mark">試しの見た目</span>
+<div class="res-wrap">
+  <div class="xpost">
+    <div class="h"><span>キャンセル</span><span class="tw">ポストする</span></div>
+    モンヒロビート「ALMAGEST」EXPERT で S を取った！ スコア 982,410<br>
+    <span class="lnk">#モンスターヒーロー #モンヒロビート</span><br>
+    <span class="lnk">aknkakykhk-maker.github.io/monhero/</span>
+  </div>
+  <div class="xpost">
+    <div class="h"><span>キャンセル</span><span class="tw">ポストする</span></div>
+    モンヒロビートのダンジョン、無限回廊を 37 階まで潜った！<br>
+    <span class="lnk">#モンスターヒーロー #モンヒロビート</span><br>
+    <span class="lnk">aknkakykhk-maker.github.io/monhero/</span>
+  </div>
+  <div class="note" style="text-align:center">X の画面で文を直してから投稿できます</div>
+</div></section>
+
+<script>
+const n=(new URLSearchParams(location.search).get('s'))||'1';
+document.getElementById('s'+n).classList.add('on');
+</script>
+</body></html>
