@@ -28,7 +28,10 @@ if(process.argv.includes('--update')){
 }
 
 // ①
-const anchors=rows.filter(r=>r.shown!==r.v3);
+// 表示を抑えるためだけの固定(手ごたえの値ではない)は、物差しの合わせ先から外す
+//   MŪ：偽りの凱歌 HELL(2026-12-11 r1211-027 社長「むずくていいけどレベル表記はもっと抑えてよさそう」): 難しくした譜面(式の値93)のまま表示を80に固定
+const DISPLAY_ONLY=new Set(['mu_itsuwari_no_gaika']);
+const anchors=rows.filter(r=>r.shown!==r.v3&&!DISPLAY_ONLY.has(short(r.id)));
 ok('社長の値がある HELL が7譜面以上ある',anchors.length>=7,`${anchors.length}譜面`);
 for(const r of anchors)ok(`${short(r.id)}: v4 は社長の値 Lv.${r.shown} の ±2 以内`,Math.abs(r.v4.level-r.shown)<=2,`v3 ${r.v3} / v4 ${r.v4.level}`);
 {const e3=Math.max(...anchors.map(r=>Math.abs(r.v3-r.shown))),e4=Math.max(...anchors.map(r=>Math.abs(r.v4.level-r.shown)));

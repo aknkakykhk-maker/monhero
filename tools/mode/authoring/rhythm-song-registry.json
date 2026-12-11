@@ -2675,7 +2675,8 @@
     "NORMAL": 0.6,
     "HARD": 0.3,
     "EXPERT": 0.2,
-    "MASTER": 0.3
+    "MASTER": 0.3,
+    "HELL": 0.3
    },
    "masterDensity": 1.75
   },
