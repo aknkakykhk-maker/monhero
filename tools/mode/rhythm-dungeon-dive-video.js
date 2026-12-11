@@ -62,7 +62,7 @@ const caption = (page, text) => page.evaluate((t) => {
   const ctx = await browser.newContext({ viewport: { width: W, height: H }, deviceScaleFactor: 1, hasTouch: true, isMobile: true });
   await ctx.route(/supabase\.co/, (r) => r.abort());
   await ctx.addInitScript(INIT);
-  if (HS) await ctx.addInitScript(() => { localStorage.setItem('mh_rhythm_dungeon_hs_preview_proto', '1'); if (localStorage.getItem('mh_rhythm_dungeon_collection_v1') === null) localStorage.setItem('mh_rhythm_dungeon_collection_v1', JSON.stringify({ seen: { mochi_band: 4, suezo_lens: 2, ham_pouch: 3, tiger_claw: 1 } })); });
+  if (HS) await ctx.addInitScript(() => { localStorage.setItem('mh_rhythm_dungeon_hs_preview_proto', '1'); if (localStorage.getItem('mh_rhythm_dungeon_collection_v1') === null) localStorage.setItem('mh_rhythm_dungeon_collection_v1', JSON.stringify({ seen: { mochi_band: 4, suezo_lens: 2, ham_pouch: 3, tiger_claw: 1 } })); if (localStorage.getItem('mh_rhythm_dungeon_gear_v1') === null) localStorage.setItem('mh_rhythm_dungeon_gear_v1', JSON.stringify({ items: [], shards: 60 })); });
   const clickText = (page, p) => page.evaluate((s) => { const rx = new RegExp(s); const x = [...document.querySelectorAll('button')].find((b) => rx.test((b.innerText || '').replace(/\s+/g, ' ').trim())); if (!x) return false; x.click(); return true; }, p);
   const click = (page, sel) => page.evaluate((s) => { const el = document.querySelector(s); if (el) el.click(); return !!el; }, sel);
   const screenIs = (page, id) => page.waitForSelector(`[data-rhythm-dungeon="${id}"]`, { timeout: 15000 }).then(() => true).catch(() => false);
@@ -325,6 +325,13 @@ const caption = (page, text) => page.evaluate((t) => {
     await screenIs(page, 'entry');
     await click(page, '[data-rhythm-dungeon-gear-open]');
     await screenIs(page, 'gear');
+    // 作り直し: 持ち帰った「番人の石の胸当て」(レア)の刻印を1つ振り直す
+    await click(page, '[data-rhythm-dungeon-item="videogolem1"]');
+    await click(page, '[data-rhythm-dungeon-reforge="1"]');
+    await still(page, '作り直し: 音のかけらで刻印を1つ振り直す', 3);
+    await click(page, '[data-rhythm-dungeon-reforge="1"]');
+    await page.waitForTimeout(500);
+    await still(page, '刻印が変わった(名前も変わる)', 3);
     await click(page, '[data-rhythm-dungeon-gear-tab="codex"]');
     await click(page, '[data-rhythm-dungeon-codex="golem_plate"]');
     await still(page, '図鑑: 拾った装備が載る(拾った数も)', 3.5);

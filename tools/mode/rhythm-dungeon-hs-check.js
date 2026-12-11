@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// ビートダンジョンのハクスラの追加(台帳 r1211-012)を確かめる。その1: 図鑑 / その2: 刻印の名前とレア度の見た目 / その3: 付けている物との比べ
+// ビートダンジョンのハクスラの追加(台帳 r1211-012)を確かめる。その1: 図鑑 / その2: 刻印の名前とレア度の見た目 / その3: 付けている物との比べ / その4: 作り直し
 //   node tools/mode/rhythm-dungeon-hs-check.js
 // 見ること: 公開の印が偽のあいだは見る印の人だけ・保存は新しいキーに足すだけ・前からの持ち物も図鑑に載る・持ち込んだ物は数えない・手がかりに数字を書かない
 const fs = require('fs');
@@ -14,7 +14,7 @@ const src = read('monster-hero/src/parts/39-rhythm-dungeon.jsx');
 const screen = read('monster-hero/src/parts/80-screen-rhythm-dungeon.jsx');
 const ctx = { Math, Date, Number, JSON, Object, Array, Set, String };
 vm.createContext(ctx);
-vm.runInContext(`${src}\nthis.D={RHYTHM_DUNGEON_CODEX_KEY,rhythmDungeonCodexBases,rhythmDungeonNormalizeCodex,rhythmDungeonCodexAddRun,rhythmDungeonCodexCount,rhythmDungeonCodexHint,RHYTHM_DUNGEON_GEAR_BASES,rhythmDungeonItemName,RHYTHM_DUNGEON_AFFIX_NAMES,RHYTHM_DUNGEON_AFFIXES,rhythmDungeonGearStats,rhythmDungeonCompareItems};`, ctx);
+vm.runInContext(`${src}\nthis.D={RHYTHM_DUNGEON_CODEX_KEY,rhythmDungeonCodexBases,rhythmDungeonNormalizeCodex,rhythmDungeonCodexAddRun,rhythmDungeonCodexCount,rhythmDungeonCodexHint,RHYTHM_DUNGEON_GEAR_BASES,rhythmDungeonItemName,RHYTHM_DUNGEON_AFFIX_NAMES,RHYTHM_DUNGEON_AFFIXES,rhythmDungeonGearStats,rhythmDungeonCompareItems,rhythmDungeonReforge,rhythmDungeonReforgeCost,RHYTHM_DUNGEON_REFORGE_COST,RHYTHM_DUNGEON_SHARD_GAIN};`, ctx);
 const D = ctx.D;
 
 // 図鑑
@@ -75,6 +75,25 @@ const c4 = D.rhythmDungeonCompareItems(lens, plate);
 ok('比べ: 数字でない効果は説明の文で ▲▼', c4.some((r) => r.up && /幕が半分/.test(r.text)) && c4.some((r) => !r.up && /MISS を GOOD に/.test(r.text)), JSON.stringify(c4));
 ok('比べ: ボスの階の減りは数字が大きいほど ▲(減りが少ない)', D.rhythmDungeonCompareItems({ uid: 'x1', base: 'mochi_band', affixes: [{ k: 'boss', v: 10 }], plus: 0 }, { uid: 'x2', base: 'mochi_band', affixes: [], plus: 0 })[0].text === 'ボスの階の減り −10%');
 ok('公開の印: 比べは偽', /const RHYTHM_DUNGEON_COMPARE_RELEASE = false;/.test(screen) && /rhythmDungeonCompareOn = \(\) => RHYTHM_DUNGEON_COMPARE_RELEASE === true \|\| rhythmDungeonHsPreviewOn\(\)/.test(screen));
+
+// その4: 作り直し(社長 r1211-018 Q2: 分解でもらう数の3倍)
+ok('作り直し: 値段は分解でもらう数の3倍(6/12/24/45)', ['N', 'U', 'R', 'L'].every((r) => D.RHYTHM_DUNGEON_REFORGE_COST[r] === D.RHYTHM_DUNGEON_SHARD_GAIN[r] * 3) && D.RHYTHM_DUNGEON_REFORGE_COST.L === 45);
+const rg = { items: [
+  { uid: 'rf0001', base: 'golem_plate', rarity: 'R', affixes: [{ k: 'life', v: 60 }, { k: 'boss', v: 10 }], plus: 1, floor: 5 },
+  { uid: 'rf0002', base: 'mochi_band', rarity: 'N', affixes: [], plus: 0, floor: 1 },
+], shards: 30 };
+ok('作り直し: 刻印の無い物は作れない(値段 0)', D.rhythmDungeonReforgeCost(rg.items[1]) === 0 && D.rhythmDungeonReforge(rg, 'rf0002', 0).ok === false);
+const seq = (arr) => { let i = 0; return () => arr[i++ % arr.length]; };
+const r1 = D.rhythmDungeonReforge(rg, 'rf0001', 1, seq([0, 0.999]));
+ok('作り直し: 選んだ刻印だけ変わり、ほかの刻印と同じ種類にならない・かけら −24', r1.ok && r1.gear.shards === 6 && r1.gear.items[0].affixes[0].k === 'life' && r1.gear.items[0].affixes[0].v === 60 && r1.gear.items[0].affixes[1].k !== 'life', JSON.stringify(r1.gear.items[0].affixes));
+ok('作り直し: 数字は落とし物と同じ幅', r1.after && (() => { const a = D.RHYTHM_DUNGEON_AFFIXES.find((x) => x.k === r1.after.k); return r1.after.v >= a.lo && r1.after.v <= a.hi; })());
+ok('作り直し: 鍛えた数・元・レア度は変わらない', r1.gear.items[0].plus === 1 && r1.gear.items[0].base === 'golem_plate' && r1.gear.items[0].rarity === 'R');
+ok('作り直し: かけらが足りなければ何もしない', D.rhythmDungeonReforge({ ...rg, shards: 23 }, 'rf0001', 0).ok === false && D.rhythmDungeonReforge({ ...rg, shards: 23 }, 'rf0001', 0).gear.shards === 23);
+ok('作り直し: 番号が範囲外なら何もしない', D.rhythmDungeonReforge(rg, 'rf0001', 2).ok === false && D.rhythmDungeonReforge(rg, 'rf0001', -1).ok === false);
+const many = new Set(); for (let t = 0; t < 200; t++) { const r = D.rhythmDungeonReforge(rg, 'rf0001', 0); many.add(r.after.k); if (r.after.k === 'boss') ng++; }
+ok('作り直し: いろいろな種類が出る(同じ物と重ならない)', many.size >= 3 && !many.has('boss'), [...many].join());
+ok('公開の印: 作り直しは偽', /const RHYTHM_DUNGEON_REFORGE_RELEASE = false;/.test(screen) && /rhythmDungeonReforgeOn = \(\) => RHYTHM_DUNGEON_REFORGE_RELEASE === true \|\| rhythmDungeonHsPreviewOn\(\)/.test(screen));
+ok('画面: 作り直すは2回押す(1回目は値段)', /armed \? `かけら \$\{rc\}` : '作り直す'/.test(screen));
 
 console.log(ng ? `NG ${ng} 件` : '全部 OK');
 process.exit(ng ? 1 : 0);

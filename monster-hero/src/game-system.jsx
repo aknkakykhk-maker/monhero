@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: 4f8f01507319f1a1
+// generated-sha256: efb3e3d8859c47fa
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -44480,6 +44480,25 @@ const rhythmDungeonForge = (gear, uid) => {
   if (!it || !cost || g.shards < cost) return g;
   return { items: g.items.map((x) => (x.uid === uid ? { ...x, plus: x.plus + 1 } : x)), shards: g.shards - cost };
 };
+// ===== 作り直し(ハクスラの追加 その4・社長 r1211-018 Q2) =====
+// 音のかけらを払って、刻印を1つ選んで振り直す。値段は分解でもらう数の3倍(ふつう6・めずらしい12・レア24・伝説45)。
+// 新しい刻印は、ほかの刻印と同じ種類にならない物から選ぶ(いま選んだ物と同じ種類は出てよい)。数字の幅は落とし物と同じ
+const RHYTHM_DUNGEON_REFORGE_COST = Object.freeze({ N: 6, U: 12, R: 24, L: 45 });
+const rhythmDungeonReforgeCost = (it) => (it && Array.isArray(it.affixes) && it.affixes.length ? RHYTHM_DUNGEON_REFORGE_COST[it.rarity] || 0 : 0);
+// 戻り値 { gear, ok, before, after }。払えない・刻印が無いときは ok:false で gear はそのまま
+const rhythmDungeonReforge = (gear, uid, idx, rand = Math.random) => {
+  const g = rhythmDungeonNormalizeGear(gear);
+  const it = g.items.find((x) => x.uid === uid); const cost = rhythmDungeonReforgeCost(it);
+  const i = Math.floor(Number(idx));
+  if (!it || !cost || g.shards < cost || !(i >= 0 && i < it.affixes.length)) return { gear: g, ok: false };
+  const r = () => { const v = Number(rand()); return Number.isFinite(v) ? Math.min(0.999999, Math.max(0, v)) : 0; };
+  const others = new Set(it.affixes.filter((_, j) => j !== i).map((a) => a.k));
+  const pool = RHYTHM_DUNGEON_AFFIXES.filter((a) => !others.has(a.k));
+  const a = pool[rhythmDungeonRandIndex(r, pool.length)];
+  const next = { k: a.k, v: a.lo + Math.floor(r() * (a.hi - a.lo + 1)) };
+  const affixes = it.affixes.map((x, j) => (j === i ? next : x));
+  return { gear: { items: g.items.map((x) => (x.uid === uid ? { ...x, affixes } : x)), shards: g.shards - cost }, ok: true, before: it.affixes[i], after: next };
+};
 // 持ち物の物を付ける・外す(付け替えの画面)
 const rhythmDungeonSetLoadout = (gear, loadout, uid) => {
   const g = rhythmDungeonNormalizeGear(gear); const lo = rhythmDungeonNormalizeLoadout(loadout, g);
@@ -72191,6 +72210,8 @@ const rhythmDungeonCodexOn = () => RHYTHM_DUNGEON_CODEX_RELEASE === true || rhyt
 const RHYTHM_DUNGEON_NAMES_RELEASE = false; // 刻印の名前(接頭語・接尾語)とレア度の見た目(その2)
 const rhythmDungeonNamesOn = () => RHYTHM_DUNGEON_NAMES_RELEASE === true || rhythmDungeonHsPreviewOn();
 const rhythmDungeonShownName = (it) => rhythmDungeonItemName(it, rhythmDungeonNamesOn());
+const RHYTHM_DUNGEON_REFORGE_RELEASE = false; // 作り直し(刻印の振り直し・その4)
+const rhythmDungeonReforgeOn = () => RHYTHM_DUNGEON_REFORGE_RELEASE === true || rhythmDungeonHsPreviewOn();
 const RHYTHM_DUNGEON_COMPARE_RELEASE = false; // 付けている物との比べ ▲▼(その3)
 const rhythmDungeonCompareOn = () => RHYTHM_DUNGEON_COMPARE_RELEASE === true || rhythmDungeonHsPreviewOn();
 // 比べの行(上がる ▲ 黄・下がる ▼ 赤)。4行まで、残りは「ほか n」
@@ -72513,6 +72534,10 @@ const RHYTHM_DUNGEON_CSS = `
 .mhdg-dt h3 em.lk{background:#1e293b;color:#cbd5e1}
 .mhdg-dt p{font-size:11px;font-weight:700;line-height:1.55;color:#e2e8f0}
 .mhdg-dt p.cmp{color:#c4b5fd}
+.mhdg-dt p.rf{display:flex;align-items:center;gap:6px;min-height:36px}
+.mhdg-dt p.rf .tx{flex:1;min-width:0}
+.mhdg-dt p.rf .mhg-chip{flex-shrink:0;font-size:11px}
+.mhdg-dt p.rf .mhg-chip.armed{border-color:#fde047;color:#fde047}
 .mhdg-cmp{margin-top:4px;padding-top:4px;border-top:1px solid rgba(255,255,255,.12)}
 .mhdg-cmp p{display:flex;align-items:center;gap:4px;font-size:11px;font-weight:700;line-height:1.55;color:#e2e8f0}
 .mhdg-cmp p.hd{color:#c4b5fd;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
@@ -72737,6 +72762,7 @@ const RhythmDungeonGearScreen = ({ st, onBack, css, endless = false }) => {
   const [salvageArm, setSalvageArm] = React.useState('');
   const [busy, setBusy] = React.useState(false);
   const [codexPick, setCodexPick] = React.useState('');
+  const [reforgeArm, setReforgeArm] = React.useState(''); // `${uid}:${刻印の番号}`。1回目で値段を見せ、2回目で作り直す
   const codexOn = rhythmDungeonCodexOn();
   const gear = st.gear || rhythmDungeonNormalizeGear(null); const lo = st.loadout || {};
   const codex = rhythmDungeonNormalizeCodex(st.codex, gear);
@@ -72748,7 +72774,7 @@ const RhythmDungeonGearScreen = ({ st, onBack, css, endless = false }) => {
   const nowIt = sel && !worn && lo[selBase.slot] ? gear.items.find((x) => x.uid === lo[selBase.slot]) : null;
   const cost = rhythmDungeonForgeCost(sel);
   const run = (fn) => async () => { if (busy) return; setBusy(true); try { await RHYTHM_DUNGEON_STORE.update(fn); } finally { setBusy(false); } };
-  const choose = (uid) => { setPick(uid); setSalvageArm(''); const it = gear.items.find((x) => x.uid === uid); if (it && it.isNew) RHYTHM_DUNGEON_STORE.update((s0) => ({ gear: rhythmDungeonSeeItem(s0.gear, uid) })); };
+  const choose = (uid) => { setPick(uid); setSalvageArm(''); setReforgeArm(''); const it = gear.items.find((x) => x.uid === uid); if (it && it.isNew) RHYTHM_DUNGEON_STORE.update((s0) => ({ gear: rhythmDungeonSeeItem(s0.gear, uid) })); };
   return (
     <div data-mh-screen data-rhythm-dungeon="gear" className={`mhdg${endless ? ' inf' : ''}`}>{css}
       <div className="mhdg-hd"><button type="button" className="mhdg-back" onClick={onBack}>← 入口へ戻る</button><span className="mhdg-h1">装備</span><span className="mhdg-ey" style={{ letterSpacing: 0 }}>音のかけら {rhythmDungeonNum(gear.shards)} ・ {gear.items.length}/{RHYTHM_DUNGEON_BAG_MAX}</span></div>
@@ -72771,7 +72797,13 @@ const RhythmDungeonGearScreen = ({ st, onBack, css, endless = false }) => {
           <div className="mhdg-dt">
             {sel ? <>
               <h3><span className="t" data-rhythm-dungeon-item-name>{rhythmDungeonShownName(sel)}{sel.plus > 0 ? ` +${sel.plus}` : ''}</span><em className={`r-${sel.rarity}`}>{RHYTHM_DUNGEON_RARITY_BY_ID[sel.rarity].name}</em>{sel.lock ? <em className="lk">鍵</em> : null}</h3>
-              {rhythmDungeonItemLines(sel).map((l, i) => <p key={i} className={l.kind}>{l.kind === 'sub' ? '刻印: ' : ''}{l.text}</p>)}
+              {rhythmDungeonItemLines(sel).map((l, i) => {
+                if (l.kind !== 'sub' || !rhythmDungeonReforgeOn()) return <p key={i} className={l.kind}>{l.kind === 'sub' ? '刻印: ' : ''}{l.text}</p>;
+                const key = `${sel.uid}:${i - 1}`; const rc = rhythmDungeonReforgeCost(sel); const armed = reforgeArm === key;
+                return <p key={i} className="sub rf" data-rhythm-dungeon-affix={i - 1}><span className="tx">刻印: {l.text}</span>
+                  <ChipButton data-rhythm-dungeon-reforge={i - 1} className={armed ? 'armed' : ''} disabled={busy || gear.shards < rc}
+                    onClick={armed ? run((s0) => { setReforgeArm(''); const r = rhythmDungeonReforge(s0.gear, sel.uid, i - 1); return r.ok ? { gear: r.gear } : null; }) : () => setReforgeArm(key)}>{armed ? `かけら ${rc}` : '作り直す'}</ChipButton></p>;
+              })}
               {rhythmDungeonCompareOn() && !worn ? <RhythmDungeonCompareRows next={sel} now={nowIt} slotName={RHYTHM_DUNGEON_SLOTS.find((x) => x.id === selBase.slot).name} />
                 : nowIt ? <p className="cmp">いまの{RHYTHM_DUNGEON_SLOTS.find((x) => x.id === selBase.slot).name}: {RHYTHM_DUNGEON_GEAR_BY_ID[nowIt.base].name}</p> : null}
               {endless ? <p className="cmp">素潜りで潜ると持ち込まない</p> : null}

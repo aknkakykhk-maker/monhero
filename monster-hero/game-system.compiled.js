@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: f450635c90d48ec7
+// source-sha256: 08684f1acc60fa1a
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -74069,6 +74069,47 @@ const rhythmDungeonForge = (gear, uid) => {
     shards: g.shards - cost
   };
 };
+const RHYTHM_DUNGEON_REFORGE_COST = Object.freeze({
+  N: 6,
+  U: 12,
+  R: 24,
+  L: 45
+});
+const rhythmDungeonReforgeCost = it => it && Array.isArray(it.affixes) && it.affixes.length ? RHYTHM_DUNGEON_REFORGE_COST[it.rarity] || 0 : 0;
+const rhythmDungeonReforge = (gear, uid, idx, rand = Math.random) => {
+  const g = rhythmDungeonNormalizeGear(gear);
+  const it = g.items.find(x => x.uid === uid);
+  const cost = rhythmDungeonReforgeCost(it);
+  const i = Math.floor(Number(idx));
+  if (!it || !cost || g.shards < cost || !(i >= 0 && i < it.affixes.length)) return {
+    gear: g,
+    ok: false
+  };
+  const r = () => {
+    const v = Number(rand());
+    return Number.isFinite(v) ? Math.min(0.999999, Math.max(0, v)) : 0;
+  };
+  const others = new Set(it.affixes.filter((_, j) => j !== i).map(a => a.k));
+  const pool = RHYTHM_DUNGEON_AFFIXES.filter(a => !others.has(a.k));
+  const a = pool[rhythmDungeonRandIndex(r, pool.length)];
+  const next = {
+    k: a.k,
+    v: a.lo + Math.floor(r() * (a.hi - a.lo + 1))
+  };
+  const affixes = it.affixes.map((x, j) => j === i ? next : x);
+  return {
+    gear: {
+      items: g.items.map(x => x.uid === uid ? {
+        ...x,
+        affixes
+      } : x),
+      shards: g.shards - cost
+    },
+    ok: true,
+    before: it.affixes[i],
+    after: next
+  };
+};
 const rhythmDungeonSetLoadout = (gear, loadout, uid) => {
   const g = rhythmDungeonNormalizeGear(gear);
   const lo = rhythmDungeonNormalizeLoadout(loadout, g);
@@ -123035,6 +123076,8 @@ const rhythmDungeonCodexOn = () => RHYTHM_DUNGEON_CODEX_RELEASE === true || rhyt
 const RHYTHM_DUNGEON_NAMES_RELEASE = false;
 const rhythmDungeonNamesOn = () => RHYTHM_DUNGEON_NAMES_RELEASE === true || rhythmDungeonHsPreviewOn();
 const rhythmDungeonShownName = it => rhythmDungeonItemName(it, rhythmDungeonNamesOn());
+const RHYTHM_DUNGEON_REFORGE_RELEASE = false;
+const rhythmDungeonReforgeOn = () => RHYTHM_DUNGEON_REFORGE_RELEASE === true || rhythmDungeonHsPreviewOn();
 const RHYTHM_DUNGEON_COMPARE_RELEASE = false;
 const rhythmDungeonCompareOn = () => RHYTHM_DUNGEON_COMPARE_RELEASE === true || rhythmDungeonHsPreviewOn();
 const RhythmDungeonCompareRows = ({
@@ -123572,6 +123615,10 @@ const RHYTHM_DUNGEON_CSS = `
 .mhdg-dt h3 em.lk{background:#1e293b;color:#cbd5e1}
 .mhdg-dt p{font-size:11px;font-weight:700;line-height:1.55;color:#e2e8f0}
 .mhdg-dt p.cmp{color:#c4b5fd}
+.mhdg-dt p.rf{display:flex;align-items:center;gap:6px;min-height:36px}
+.mhdg-dt p.rf .tx{flex:1;min-width:0}
+.mhdg-dt p.rf .mhg-chip{flex-shrink:0;font-size:11px}
+.mhdg-dt p.rf .mhg-chip.armed{border-color:#fde047;color:#fde047}
 .mhdg-cmp{margin-top:4px;padding-top:4px;border-top:1px solid rgba(255,255,255,.12)}
 .mhdg-cmp p{display:flex;align-items:center;gap:4px;font-size:11px;font-weight:700;line-height:1.55;color:#e2e8f0}
 .mhdg-cmp p.hd{color:#c4b5fd;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
@@ -123953,6 +124000,7 @@ const RhythmDungeonGearScreen = ({
   const [salvageArm, setSalvageArm] = React.useState('');
   const [busy, setBusy] = React.useState(false);
   const [codexPick, setCodexPick] = React.useState('');
+  const [reforgeArm, setReforgeArm] = React.useState('');
   const codexOn = rhythmDungeonCodexOn();
   const gear = st.gear || rhythmDungeonNormalizeGear(null);
   const lo = st.loadout || {};
@@ -123975,6 +124023,7 @@ const RhythmDungeonGearScreen = ({
   const choose = uid => {
     setPick(uid);
     setSalvageArm('');
+    setReforgeArm('');
     const it = gear.items.find(x => x.uid === uid);
     if (it && it.isNew) RHYTHM_DUNGEON_STORE.update(s0 => ({
       gear: rhythmDungeonSeeItem(s0.gear, uid)
@@ -124075,10 +124124,33 @@ const RhythmDungeonGearScreen = ({
     className: `r-${sel.rarity}`
   }, RHYTHM_DUNGEON_RARITY_BY_ID[sel.rarity].name), sel.lock ? React.createElement("em", {
     className: "lk"
-  }, "鍵") : null), rhythmDungeonItemLines(sel).map((l, i) => React.createElement("p", {
-    key: i,
-    className: l.kind
-  }, l.kind === 'sub' ? '刻印: ' : '', l.text)), rhythmDungeonCompareOn() && !worn ? React.createElement(RhythmDungeonCompareRows, {
+  }, "鍵") : null), rhythmDungeonItemLines(sel).map((l, i) => {
+    if (l.kind !== 'sub' || !rhythmDungeonReforgeOn()) return React.createElement("p", {
+      key: i,
+      className: l.kind
+    }, l.kind === 'sub' ? '刻印: ' : '', l.text);
+    const key = `${sel.uid}:${i - 1}`;
+    const rc = rhythmDungeonReforgeCost(sel);
+    const armed = reforgeArm === key;
+    return React.createElement("p", {
+      key: i,
+      className: "sub rf",
+      "data-rhythm-dungeon-affix": i - 1
+    }, React.createElement("span", {
+      className: "tx"
+    }, "刻印: ", l.text), React.createElement(ChipButton, {
+      "data-rhythm-dungeon-reforge": i - 1,
+      className: armed ? 'armed' : '',
+      disabled: busy || gear.shards < rc,
+      onClick: armed ? run(s0 => {
+        setReforgeArm('');
+        const r = rhythmDungeonReforge(s0.gear, sel.uid, i - 1);
+        return r.ok ? {
+          gear: r.gear
+        } : null;
+      }) : () => setReforgeArm(key)
+    }, armed ? `かけら ${rc}` : '作り直す'));
+  }), rhythmDungeonCompareOn() && !worn ? React.createElement(RhythmDungeonCompareRows, {
     next: sel,
     now: nowIt,
     slotName: RHYTHM_DUNGEON_SLOTS.find(x => x.id === selBase.slot).name

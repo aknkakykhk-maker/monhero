@@ -1,5 +1,5 @@
 require('../shared-serve'); // :8899 が無ければ立てる
-// ビートダンジョンのハクスラの追加(台帳 r1211-012)を実際のブラウザで通す。その1: 図鑑(装備の画面のタブ)/ その2: 刻印の名前とレア度の見た目 / その3: 付けている物との比べ
+// ビートダンジョンのハクスラの追加(台帳 r1211-012)を実際のブラウザで通す。その1: 図鑑(装備の画面のタブ)/ その2: 刻印の名前とレア度の見た目 / その3: 付けている物との比べ / その4: 作り直し
 // 公開の印が偽なので、見る印(mh_rhythm_dungeon_v2_preview_proto・mh_rhythm_dungeon_hs_preview_proto)を入れて開く。
 //   node tools/mode/rhythm-dungeon-hs-browser-check.js            縦 390×844
 //   SHOT_DIR=<フォルダ> SHOT_W=320 SHOT_H=568 node …            止め絵も撮る
@@ -113,6 +113,15 @@ const click = (page, sel) => page.evaluate((s) => { const el = document.querySel
     const cmp = await page.evaluate(() => [...document.querySelectorAll('[data-rhythm-dungeon-compare] p')].map((p) => p.innerText.replace(/\s+/g, ' ').trim()));
     check('比べ: いまの腕と比べて ▼ 最大ライフ・▲ 点数', cmp.some((t) => /いまの腕「頑丈な もち肌の腕輪」と比べて|いまの腕「もち肌の腕輪」と比べて/.test(t)) && cmp.includes('▼ 最大ライフ −20') && cmp.includes('▲ 点数 +2%'), JSON.stringify(cmp));
     await shot(page, 'hs3-gear-compare');
+    // その4: 作り直し(番人の石の胸当て レア・刻印1つ → かけら 24)
+    await click(page, '[data-rhythm-dungeon-item="seedplate1"]');
+    check('作り直し: 刻印の行に「作り直す」', await page.evaluate(() => /作り直す/.test(document.querySelector('[data-rhythm-dungeon-reforge="0"]')?.innerText || '')));
+    await click(page, '[data-rhythm-dungeon-reforge="0"]');
+    check('作り直し: 1回目は値段(かけら 24)', await page.evaluate(() => /かけら 24/.test(document.querySelector('[data-rhythm-dungeon-reforge="0"]')?.innerText || '')));
+    await shot(page, 'hs4-reforge-armed');
+    await click(page, '[data-rhythm-dungeon-reforge="0"]');
+    check('作り直し: 2回目で刻印が変わり、かけら −24(保存も)', await page.waitForFunction(async () => { const g = await storeGet('mh_rhythm_dungeon_gear_v1', null); return g && g.shards === 22 && g.items.find((x) => x.uid === 'seedplate1').affixes.length === 1; }, null, { timeout: 4000 }).then(() => true).catch(() => false));
+    await shot(page, 'hs4-reforge-done');
     check('潜りを終えると拾った物が図鑑に足される(持ち込んだ物は数えない)', await page.evaluate(async () => { const c = await storeGet('mh_rhythm_dungeon_collection_v1', null); return c.seen.oboro_leaf === 1 && c.seen.mochi_band === 5; }));
     // 拾った画面(伝説・刻印2つ)
     await page.evaluate(async () => {

@@ -610,6 +610,25 @@ const rhythmDungeonForge = (gear, uid) => {
   if (!it || !cost || g.shards < cost) return g;
   return { items: g.items.map((x) => (x.uid === uid ? { ...x, plus: x.plus + 1 } : x)), shards: g.shards - cost };
 };
+// ===== 作り直し(ハクスラの追加 その4・社長 r1211-018 Q2) =====
+// 音のかけらを払って、刻印を1つ選んで振り直す。値段は分解でもらう数の3倍(ふつう6・めずらしい12・レア24・伝説45)。
+// 新しい刻印は、ほかの刻印と同じ種類にならない物から選ぶ(いま選んだ物と同じ種類は出てよい)。数字の幅は落とし物と同じ
+const RHYTHM_DUNGEON_REFORGE_COST = Object.freeze({ N: 6, U: 12, R: 24, L: 45 });
+const rhythmDungeonReforgeCost = (it) => (it && Array.isArray(it.affixes) && it.affixes.length ? RHYTHM_DUNGEON_REFORGE_COST[it.rarity] || 0 : 0);
+// 戻り値 { gear, ok, before, after }。払えない・刻印が無いときは ok:false で gear はそのまま
+const rhythmDungeonReforge = (gear, uid, idx, rand = Math.random) => {
+  const g = rhythmDungeonNormalizeGear(gear);
+  const it = g.items.find((x) => x.uid === uid); const cost = rhythmDungeonReforgeCost(it);
+  const i = Math.floor(Number(idx));
+  if (!it || !cost || g.shards < cost || !(i >= 0 && i < it.affixes.length)) return { gear: g, ok: false };
+  const r = () => { const v = Number(rand()); return Number.isFinite(v) ? Math.min(0.999999, Math.max(0, v)) : 0; };
+  const others = new Set(it.affixes.filter((_, j) => j !== i).map((a) => a.k));
+  const pool = RHYTHM_DUNGEON_AFFIXES.filter((a) => !others.has(a.k));
+  const a = pool[rhythmDungeonRandIndex(r, pool.length)];
+  const next = { k: a.k, v: a.lo + Math.floor(r() * (a.hi - a.lo + 1)) };
+  const affixes = it.affixes.map((x, j) => (j === i ? next : x));
+  return { gear: { items: g.items.map((x) => (x.uid === uid ? { ...x, affixes } : x)), shards: g.shards - cost }, ok: true, before: it.affixes[i], after: next };
+};
 // 持ち物の物を付ける・外す(付け替えの画面)
 const rhythmDungeonSetLoadout = (gear, loadout, uid) => {
   const g = rhythmDungeonNormalizeGear(gear); const lo = rhythmDungeonNormalizeLoadout(loadout, g);
