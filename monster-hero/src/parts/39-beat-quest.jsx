@@ -1,0 +1,223 @@
+// ==================== ビートクエスト(モンヒロビートの新しい遊び・完全ハクスラ型)の計算(2026-12-11 段1) ====================
+// 台帳 r1211-019・r1211-020・r1211-022。案: docs/progress/beat-hackslash-mode-2026-12-11/PLAN.md
+// 芯は「ノーツを叩くこと自体が攻撃になる」: 6レーンを左・中・右の2レーンずつに分け、マスモンを1体ずつ置く(3体)。
+//   叩いた所の子がボスを攻撃し、コンボで倍率が上がる(MISS で戻る)。ボスの攻撃は「守るノーツ」の時間として来て、叩けば防ぎ、落とすと傷。
+//   ゲージが満ちた子は、次に自分の所を叩いたときに必殺を出す。曲の盛り上がり(後半)でボスが本気になる。
+// 譜面・判定・点数・自己ベスト・全国ランキングには触れない。演奏画面のライフを「パーティの体力」に置きかえるだけ(30-rhythm-play.jsx の dungeon.quest)。
+// マスモンのレベルと強さはこのモードだけの物(バトルの能力値は使わない・r1211-020)。保存は新しいキー mh_beat_quest_*_v1 だけ。
+// 公開の印は偽。見る印 mh_beat_quest_preview_proto を入れた端末だけに出る(入口まとめも同じ印・12/14 4時のダンジョン v2 の見え方は変えない)。
+
+// 見る印(mh_beat_quest_preview_proto)を読むのは画面の部品(80-screen-rhythm-quest.jsx の beatQuestOpen)。ここは計算だけ
+const BEAT_QUEST_RELEASE = false;
+
+const BEAT_QUEST_PARTY_KEY = 'mh_beat_quest_party_v1';
+const BEAT_QUEST_BEST_KEY = 'mh_beat_quest_best_v1';
+const BEAT_QUEST_SLOTS = 3; // 左・中・右
+
+// このモードだけの4属性。弱点を突くと 1.3倍
+const BEAT_QUEST_ELEMENTS = Object.freeze({
+  fire: Object.freeze({ id: 'fire', label: '火', color: '#f87171' }),
+  water: Object.freeze({ id: 'water', label: '水', color: '#60a5fa' }),
+  wind: Object.freeze({ id: 'wind', label: '風', color: '#4ade80' }),
+  earth: Object.freeze({ id: 'earth', label: '土', color: '#facc15' }),
+});
+const BEAT_QUEST_WEAK_MUL = 1.3;
+
+// 必殺の種類。blast = 大きな一撃 / heal = パーティの体力を戻す / stall = 次のボスの攻撃を止める
+const BEAT_QUEST_SKILL_KINDS = Object.freeze({
+  blast: Object.freeze({ id: 'blast', note: '大きな一撃' }),
+  heal: Object.freeze({ id: 'heal', note: '体力を戻す' }),
+  stall: Object.freeze({ id: 'stall', note: '次の攻撃を止める' }),
+});
+
+// 隊員にできる種族(段1は6種。見た目と名前はゲームの味方モンスターの絵を使う)。強さはこのモードだけの数字
+const BEAT_QUEST_SPECIES = Object.freeze({
+  Mocchi: Object.freeze({ id: 'Mocchi', el: 'fire', atk: 14, hp: 110, skill: 'blast', skillName: 'モッチ砲' }),
+  Tiger: Object.freeze({ id: 'Tiger', el: 'water', atk: 16, hp: 90, skill: 'blast', skillName: '雷撃' }),
+  Pixie: Object.freeze({ id: 'Pixie', el: 'wind', atk: 12, hp: 80, skill: 'heal', skillName: 'いやしの風' }),
+  Golem: Object.freeze({ id: 'Golem', el: 'earth', atk: 18, hp: 140, skill: 'blast', skillName: '合掌' }),
+  Suezo: Object.freeze({ id: 'Suezo', el: 'wind', atk: 13, hp: 85, skill: 'stall', skillName: 'にらみ' }),
+  Ham: Object.freeze({ id: 'Ham', el: 'earth', atk: 12, hp: 95, skill: 'heal', skillName: 'ひと休み' }),
+});
+const BEAT_QUEST_SPECIES_IDS = Object.freeze(Object.keys(BEAT_QUEST_SPECIES));
+const BEAT_QUEST_DEFAULT_PARTY = Object.freeze(['Mocchi', 'Tiger', 'Pixie']);
+
+// ボス(週替わり・月曜4時)。曲は無料のボス曲から。絵は敵の絵。弱点の属性が1つ
+const BEAT_QUEST_BOSSES = Object.freeze([
+  Object.freeze({ id: 'lamia', name: 'ラミア', songId: 'lamia', img: 'images/enemies/lamia.png', weak: 'fire', atk: 0.07 }),
+  Object.freeze({ id: 'durahan', name: 'デュラハン', songId: 'grievous_lady', img: 'images/enemies/durahan.png', weak: 'water', atk: 0.08 }),
+  Object.freeze({ id: 'naga', name: 'ナーガ', songId: 'sheriruth', img: 'images/enemies/naga.png', weak: 'earth', atk: 0.08 }),
+]);
+const BEAT_QUEST_BOSS_BY_ID = Object.freeze(Object.fromEntries(BEAT_QUEST_BOSSES.map((b) => [b.id, b])));
+// 選べる難易度(段1)。ボスの体力はノーツ数から決まるので、難しいほど体力も多い
+const BEAT_QUEST_DIFFS = Object.freeze(['NORMAL', 'HARD', 'EXPERT']);
+
+// 週の区切り(月曜4時 JST)。今のダンジョンと同じ区切り(rhythmDungeonWeekKey)があればそれを使う
+const beatQuestWeekKey = (nowMs = Date.now()) => {
+  if (typeof rhythmDungeonWeekKey === 'function') return rhythmDungeonWeekKey(nowMs);
+  const d = new Date(Number(nowMs) + 9 * 3600000 - 4 * 3600000); const day = (d.getUTCDay() + 6) % 7;
+  const m = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate() - day));
+  return m.toISOString().slice(0, 10);
+};
+// 今週のボス(週の文字から決める。同じ週はだれでも同じボス)
+const beatQuestWeeklyBoss = (week = beatQuestWeekKey()) => {
+  let h = 0; for (const c of String(week)) h = (h * 31 + c.charCodeAt(0)) >>> 0;
+  return BEAT_QUEST_BOSSES[h % BEAT_QUEST_BOSSES.length];
+};
+
+// ── レベル(このモードだけ・Lv.1〜50) ──
+const BEAT_QUEST_LEVEL_MAX = 50;
+const beatQuestExpToNext = (lv) => Math.round(40 + 18 * Math.pow(Math.max(1, lv), 1.35));
+const beatQuestLevelOf = (exp) => {
+  let lv = 1, need = beatQuestExpToNext(1), left = Math.max(0, Math.floor(Number(exp) || 0));
+  while (lv < BEAT_QUEST_LEVEL_MAX && left >= need) { left -= need; lv += 1; need = beatQuestExpToNext(lv); }
+  return { lv, into: left, need: lv >= BEAT_QUEST_LEVEL_MAX ? 0 : need };
+};
+// レベルで伸びる攻撃・体力(1レベルで約 4%)
+const beatQuestStatAt = (base, lv) => Math.round(base * (1 + 0.04 * (Math.max(1, lv) - 1)));
+
+// ── 保存の形(読むときは必ず整える) ──
+// 隊員: { members: [{ sp: 種族, exp, name? }] ×3 } 。並びが左・中・右
+const beatQuestNormalizeParty = (raw) => {
+  const list = raw && Array.isArray(raw.members) ? raw.members : [];
+  const members = Array.from({ length: BEAT_QUEST_SLOTS }, (_, i) => {
+    const m = list[i] && typeof list[i] === 'object' ? list[i] : null;
+    const sp = m && BEAT_QUEST_SPECIES[m.sp] ? m.sp : BEAT_QUEST_DEFAULT_PARTY[i];
+    const exp = m && Number.isFinite(Number(m.exp)) ? Math.max(0, Math.floor(Number(m.exp))) : 0;
+    const name = m && typeof m.name === 'string' && m.name.trim() ? m.name.trim().slice(0, 12) : '';
+    return { sp, exp, ...(name ? { name } : {}) };
+  });
+  // 種族ごとの経験値(並びを替えても育てた分は残る)
+  const bank = {};
+  if (raw && raw.bank && typeof raw.bank === 'object') for (const id of BEAT_QUEST_SPECIES_IDS) { const v = Number(raw.bank[id]); if (Number.isFinite(v) && v > 0) bank[id] = Math.floor(v); }
+  return { members, bank };
+};
+// 自己ベスト: { week, bossId, best(1回の戦いで与えた最大ダメージ), wins, plays }
+const beatQuestNormalizeBest = (raw, week = beatQuestWeekKey()) => {
+  const ok = raw && typeof raw === 'object' && raw.week === week;
+  const n = (v) => (Number.isFinite(Number(v)) && Number(v) > 0 ? Math.floor(Number(v)) : 0);
+  return { week, bossId: ok && BEAT_QUEST_BOSS_BY_ID[raw.bossId] ? raw.bossId : beatQuestWeeklyBoss(week).id, best: ok ? n(raw.best) : 0, wins: ok ? n(raw.wins) : 0, plays: ok ? n(raw.plays) : 0 };
+};
+
+// 隊員の今の強さ(種族の数字 × レベル)
+const beatQuestMemberStats = (m) => {
+  const sp = BEAT_QUEST_SPECIES[m && m.sp] || BEAT_QUEST_SPECIES.Mocchi;
+  const lv = beatQuestLevelOf(m && m.exp).lv;
+  return { sp: sp.id, el: sp.el, lv, atk: beatQuestStatAt(sp.atk, lv), hp: beatQuestStatAt(sp.hp, lv), skill: sp.skill, skillName: sp.skillName };
+};
+
+// ── 1回の戦いの組み立て(曲の譜面から。譜面は読むだけ) ──
+const BEAT_QUEST_GUARD_FIRST_MS = 15000; // 最初の攻撃は始まってから約15秒後
+const BEAT_QUEST_GUARD_EVERY_MS = 22000; // 攻撃の間隔(本気になると 15秒)
+const BEAT_QUEST_GUARD_EVERY_RAGE_MS = 15000;
+const BEAT_QUEST_GUARD_LEN_MS = 3600; // 守るノーツの時間
+const BEAT_QUEST_WARN_MS = 2600; // 来る前に知らせる長さ
+const BEAT_QUEST_RAGE_AT = 0.62; // 曲の 62% を過ぎたら本気
+const beatQuestComboMul = (combo) => 1 + Math.min(Math.max(0, combo), 60) / 40; // ×1.0 → 60コンボで ×2.5
+const BEAT_QUEST_JUDGE_MUL = Object.freeze({ MARVELOUS: 1.1, EXCELLENT: 1, GREAT: 0.7, GOOD: 0.3, BAD: 0, MISS: 0 });
+const beatQuestJudgeHit = (j) => j === 'MARVELOUS' || j === 'EXCELLENT' || j === 'GREAT' || j === 'GOOD';
+// ノーツがどの子の受け持ちか(0 左・1 中・2 右)。6レーンを2レーンずつ
+const beatQuestSlotOfNote = (note, laneCount = typeof RHYTHM_LANE_COUNT === 'number' ? RHYTHM_LANE_COUNT : 6) => {
+  if (!note) return 1;
+  const sub = Number.isFinite(Number(note.subLane)) ? Number(note.subLane) : Number(note.lane) * 2;
+  const w = Number(note.subLaneWidth) > 0 ? Number(note.subLaneWidth) : 2;
+  const center = (sub + w / 2) / 2; // レーンの単位
+  return Math.max(0, Math.min(BEAT_QUEST_SLOTS - 1, Math.floor(center / (laneCount / BEAT_QUEST_SLOTS))));
+};
+
+// 守るノーツの時間を、譜面のノーツの時刻から決める(ノーツのある所に合わせる)
+const beatQuestGuardWindows = (times, endMs) => {
+  const out = [];
+  if (!times.length) return out;
+  const first = times[0], rageAt = first + (endMs - first) * BEAT_QUEST_RAGE_AT;
+  let t = first + BEAT_QUEST_GUARD_FIRST_MS;
+  while (t < endMs - 4000) {
+    // t より後で最初のノーツから始める
+    const k = times.findIndex((x) => x >= t);
+    if (k < 0) break;
+    const a = times[k], b = a + BEAT_QUEST_GUARD_LEN_MS;
+    const count = times.filter((x) => x >= a && x < b).length;
+    if (count >= 3) out.push({ a, b, count });
+    t = a + (a >= rageAt ? BEAT_QUEST_GUARD_EVERY_RAGE_MS : BEAT_QUEST_GUARD_EVERY_MS);
+  }
+  return out;
+};
+
+// 戦いの設定(曲を選んだ所で作り、演奏画面へ渡す)。live は演奏の間だけ書き換わる入れ物
+const beatQuestBattleConfig = ({ party, boss, chart, difficultyId }) => {
+  const notes = chart && Array.isArray(chart.notes) ? chart.notes : [];
+  const times = notes.map((n) => Number(n.timeMs)).filter(Number.isFinite).sort((a, b) => a - b);
+  const endMs = times.length ? Math.max(...notes.map((n) => Number(n.endTimeMs) || Number(n.timeMs) || 0)) : 0;
+  const members = party.members.map(beatQuestMemberStats);
+  const partyMax = members.reduce((s, m) => s + m.hp, 0);
+  // ボスの体力: ノーツ数 × パーティの平均の攻撃 × 2.2(Lv.1 で上手につなげ続けると曲の終わり近くで倒せる。育てると早くなる)
+  const avgAtk = members.reduce((s, m) => s + m.atk, 0) / members.length;
+  const bossMax = Math.max(1000, Math.round(times.length * avgAtk * 2.2));
+  const guards = beatQuestGuardWindows(times, endMs);
+  const rageAt = times.length ? times[0] + (endMs - times[0]) * BEAT_QUEST_RAGE_AT : 0;
+  return {
+    v: 1, bossId: boss.id, difficultyId, members, partyMax, bossMax, guards, rageAt,
+    bossHit: Math.max(1, Math.round(partyMax * boss.atk)), // 守るノーツを1つ落としたときの傷
+    chipHit: Math.max(1, Math.round(partyMax * boss.atk * 0.2)), // 攻撃の外で落としたときの小さな傷
+    noteCount: times.length,
+  };
+};
+
+// 演奏の間だけ使う入れ物(演奏画面が作る)。演出は fx に積み、絵の部品が読み出して消す
+const beatQuestLiveStart = (cfg) => ({
+  bossHp: cfg.bossMax, partyHp: cfg.partyMax, combo: 0, maxCombo: 0, dealt: 0, guarded: 0, guardMissed: 0, hits: 0,
+  gauges: cfg.members.map(() => 0), skills: 0, stalled: new Set(), fx: [], seq: 0, ended: false,
+});
+const beatQuestGuardAt = (cfg, live, ms) => { for (let i = 0; i < cfg.guards.length; i++) { const g = cfg.guards[i]; if (ms >= g.a && ms < g.b) return live.stalled.has(i) ? null : { i, g }; } return null; };
+const beatQuestNextGuard = (cfg, live, ms) => { for (let i = 0; i < cfg.guards.length; i++) { const g = cfg.guards[i]; if (g.b > ms && !live.stalled.has(i)) return { i, g }; } return null; };
+const beatQuestPush = (live, fx) => { live.seq += 1; live.fx.push({ ...fx, id: live.seq }); if (live.fx.length > 40) live.fx.splice(0, live.fx.length - 40); };
+
+// 1つの判定で戦いを進める。戻り値は演奏画面のライフ(0〜lifeMax)
+const beatQuestOnJudge = (cfg, live, note, judgment, ms, lifeMax = typeof RHYTHM_LIFE_MAX === 'number' ? RHYTHM_LIFE_MAX : 1000) => {
+  if (!cfg || !live) return lifeMax;
+  const hit = beatQuestJudgeHit(judgment);
+  const slot = beatQuestSlotOfNote(note);
+  const guard = beatQuestGuardAt(cfg, live, ms);
+  if (hit) { live.combo += 1; live.hits += 1; live.maxCombo = Math.max(live.maxCombo, live.combo); } else live.combo = 0;
+  if (guard) {
+    if (hit) { live.guarded += 1; beatQuestPush(live, { k: 'guard', slot }); }
+    else { live.guardMissed += 1; live.partyHp = Math.max(0, live.partyHp - cfg.bossHit); beatQuestPush(live, { k: 'hurt', slot, v: cfg.bossHit }); }
+  } else if (hit) {
+    const m = cfg.members[slot] || cfg.members[0];
+    const boss = BEAT_QUEST_BOSS_BY_ID[cfg.bossId];
+    const weak = boss && boss.weak === m.el ? BEAT_QUEST_WEAK_MUL : 1;
+    const rage = ms >= cfg.rageAt ? 0.85 : 1;
+    let v = m.atk * (BEAT_QUEST_JUDGE_MUL[judgment] || 0) * beatQuestComboMul(live.combo) * weak * rage;
+    live.gauges[slot] = Math.min(1, live.gauges[slot] + 0.03);
+    if (live.gauges[slot] >= 1) {
+      // 必殺(ゲージが満ちた子が、次に自分の所を叩いたとき)
+      live.gauges[slot] = 0; live.skills += 1;
+      if (m.skill === 'heal') { const h = Math.round(cfg.partyMax * 0.25); live.partyHp = Math.min(cfg.partyMax, live.partyHp + h); beatQuestPush(live, { k: 'skill', slot, kind: 'heal', v: h }); }
+      else if (m.skill === 'stall') { const ng = beatQuestNextGuard(cfg, live, ms); if (ng) live.stalled.add(ng.i); beatQuestPush(live, { k: 'skill', slot, kind: 'stall' }); }
+      else { const big = m.atk * 12 * beatQuestComboMul(live.combo) * weak; v += big; beatQuestPush(live, { k: 'skill', slot, kind: 'blast', v: Math.round(big) }); }
+    }
+    // 倒した後も「追い討ち」でダメージは伸びる(ランキングは今週のボスへ与えた最大ダメージ・r1211-022 Q5)
+    const wasUp = live.bossHp > 0;
+    live.bossHp = Math.max(0, live.bossHp - v); live.dealt += v;
+    beatQuestPush(live, { k: 'hit', slot, v: Math.max(1, Math.round(v)), weak: weak > 1 });
+    if (wasUp && live.bossHp <= 0) beatQuestPush(live, { k: 'down' });
+  } else if (!hit) {
+    live.partyHp = Math.max(0, live.partyHp - cfg.chipHit);
+    beatQuestPush(live, { k: 'chip', slot });
+  }
+  return Math.max(0, Math.min(lifeMax, Math.round((live.partyHp / Math.max(1, cfg.partyMax)) * lifeMax)));
+};
+
+// 戦いの後の経験値: 叩いた数(途中でやめた戦いは、そこまでの分)。倒したら少し足す。3体に同じだけ入る
+const beatQuestExpGain = (cfg, live, won) => {
+  const hits = live && Number.isFinite(Number(live.hits)) ? Number(live.hits) : 0;
+  const base = Math.round(hits * 0.4 + (won ? 60 : 0));
+  return cfg.members.map(() => base);
+};
+
+// 戦いの結果をまとめる(演奏の結果と live から)
+const beatQuestSummarize = (cfg, live, result) => {
+  const won = !!live && live.bossHp <= 0 && result && result.cleared !== false;
+  const dealt = live ? Math.round(live.dealt) : 0;
+  return { bossId: cfg.bossId, difficultyId: cfg.difficultyId, won, dealt, bossMax: cfg.bossMax, guarded: live ? live.guarded : 0, guardMissed: live ? live.guardMissed : 0, skills: live ? live.skills : 0, maxCombo: live ? live.maxCombo : 0, exp: beatQuestExpGain(cfg, live || {}, won) };
+};

@@ -58,7 +58,8 @@ for (const file of files) {
     // マスモン一覧(RHYTHM_MASU_BEAT・2026-10-07・ユーザー指示「マスモン一覧(モンヒロビート)のBGM」)も自分の曲を鳴らす(いまは M/B管理と同じ曲)。
     // 演奏の画面ではなく、モードえらびと同じく戻ったときは鳴らし直すので壊れない
     // ビートダンジョン(RHYTHM_DUNGEON・2026-12-10)の入口・地図・強化・結果も、モードえらびと同じ曲を鳴らす(演奏の画面ではない)
-    const RHYTHM_KEYS_WITH_BGM = ['RHYTHM_HISTORY', 'RHYTHM_MODE_SELECT', 'RHYTHM_MASU_BEAT', 'RHYTHM_DUNGEON', 'RHYTHM_ENDLESS'];
+    // 入口まとめ(RHYTHM_HUB)とビートクエスト(RHYTHM_QUEST・2026-12-11)の画面も、ダンジョンと同じ曲を鳴らす(演奏の画面ではない)
+    const RHYTHM_KEYS_WITH_BGM = ['RHYTHM_HISTORY', 'RHYTHM_MODE_SELECT', 'RHYTHM_MASU_BEAT', 'RHYTHM_DUNGEON', 'RHYTHM_ENDLESS', 'RHYTHM_HUB', 'RHYTHM_QUEST'];
     const rhythmKeys = [...map.matchAll(/\b(RHYTHM_[A-Z_]+)\s*:/g)].map(m => m[1]).filter(k => !RHYTHM_KEYS_WITH_BGM.includes(k));
     check(`${rel}: モンビーの画面はBGMのキーを持たない（止まるのが前提）`, rhythmKeys.length === 0, rhythmKeys.join(', '));
   }
