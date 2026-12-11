@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 0044e11fba384303
+// source-sha256: cdcfa6ce657dbfac
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -7753,6 +7753,7 @@ const DEFAULT_RHYTHM_SETTINGS = Object.freeze({
   climaxFx: false,
   judgmentAtTap: false,
   hudSongFade: true,
+  lyricsDisplay: false,
   holdTrace: true,
   autoEffectDown: true,
   tapLight: 'AUTO',
@@ -7942,6 +7943,7 @@ const RHYTHM_OPTION_HINTS = Object.freeze({
   'フルコンボ表示': 'フルコンボ中はコンボの上に出す',
   '自己ベスト比': 'ベストより上か下かを数字で出す',
   '演奏中は曲名を薄くする': '始まって4秒で左上を薄く',
+  '歌詞': '歌詞のある曲だけ・判定ラインの下に出る',
   'ホールド・スライドをなぞる光': '押している帯を光でなぞる',
   '両サイドのマスモン｜濃さ': '見づらい・重いときは薄く',
   '両サイドのマスモン｜動き': '演出量とは別に決まる',
@@ -8181,6 +8183,7 @@ const normalizeRhythmSettings = value => {
     climaxFx: typeof source.climaxFx === 'boolean' ? source.climaxFx : DEFAULT_RHYTHM_SETTINGS.climaxFx,
     judgmentAtTap: typeof source.judgmentAtTap === 'boolean' ? source.judgmentAtTap : DEFAULT_RHYTHM_SETTINGS.judgmentAtTap,
     hudSongFade: typeof source.hudSongFade === 'boolean' ? source.hudSongFade : DEFAULT_RHYTHM_SETTINGS.hudSongFade,
+    lyricsDisplay: typeof source.lyricsDisplay === 'boolean' ? source.lyricsDisplay : DEFAULT_RHYTHM_SETTINGS.lyricsDisplay,
     holdTrace: typeof source.holdTrace === 'boolean' ? source.holdTrace : DEFAULT_RHYTHM_SETTINGS.holdTrace,
     autoEffectDown: typeof source.autoEffectDown === 'boolean' ? source.autoEffectDown : DEFAULT_RHYTHM_SETTINGS.autoEffectDown,
     tapLight: RHYTHM_TAP_LIGHT_MODES.includes(source.tapLight) ? source.tapLight : DEFAULT_RHYTHM_SETTINGS.tapLight,
@@ -8203,7 +8206,8 @@ const normalizeRhythmViewOptions = value => {
   const source = value && typeof value === 'object' && !Array.isArray(value) ? value : {};
   return {
     ...normalizeRhythmSettings(source),
-    viewSongTitle: source.viewSongTitle !== false
+    viewSongTitle: source.viewSongTitle !== false,
+    lyricsDisplay: source.lyricsDisplay !== false
   };
 };
 const rhythmViewOptionsSaved = value => !!value && typeof value === 'object' && !Array.isArray(value) && Object.keys(value).length > 0;
@@ -8211,7 +8215,8 @@ const rhythmViewOptionsFromPlay = (play, flags = {}) => {
   const base = play && typeof play === 'object' ? play : {};
   const out = {
     ...base,
-    viewSongTitle: true
+    viewSongTitle: true,
+    lyricsDisplay: true
   };
   if (typeof flags.judge === 'boolean') {
     out.judgmentTextDisplay = flags.judge;
@@ -43234,7 +43239,7 @@ const RhythmViewOptionsSheet = ({
     className: head
   }, "画面の表示"), React.createElement("div", {
     className: lamps
-  }, lamp('judgmentTextDisplay', '判定の文字'), lamp('fastSlowDisplay', 'FAST・SLOW'), lamp('comboDisplay', 'コンボ数'), lamp('viewSongTitle', '曲名')), React.createElement("h4", {
+  }, lamp('judgmentTextDisplay', '判定の文字'), lamp('fastSlowDisplay', 'FAST・SLOW'), lamp('comboDisplay', 'コンボ数'), lamp('viewSongTitle', '曲名'), lamp('lyricsDisplay', '歌詞')), React.createElement("h4", {
     className: head
   }, "音"), num('bgmVolume', '曲の音量', 0, RHYTHM_VOLUME_MAX, 1, 1, 10, {
     suffix: '%'
@@ -43966,7 +43971,7 @@ const RhythmOptions = ({
     suffix: '%'
   }), '画面の右上に出るライフ（♥のゲージと数字）の大きさです。100%が2026-09-13より前の大きさで、既定は150%です。ゲージは長さも太さも倍率どおりに伸び、数字も大きくなります。横画面ではもともとの長さが倍あるので、そのぶん長く伸びます。ハートだけは伸びをゆるめてあります（ここが行の高さを決めていて、大きくするとポーズボタンがレーンの台形へ寄ってしまうため）。ライフの減り方・DOWNの決まりは変わりません。', {
     full: true
-  }), field('演奏中は曲名を薄くする', toggle('hudSongFade'), '演奏が始まって4秒たつと、左上の曲名とジャケットを薄くします。目線を道に集めやすくするためです。既定は「ON」です。\nポーズ中は元の濃さに戻ります。スコア・ランク・ライフの表示は薄くなりません。'), field('レーン発光', segments('laneGlow', RHYTHM_LANE_GLOW_LABELS), null, {
+  }), field('演奏中は曲名を薄くする', toggle('hudSongFade'), '演奏が始まって4秒たつと、左上の曲名とジャケットを薄くします。目線を道に集めやすくするためです。既定は「ON」です。\nポーズ中は元の濃さに戻ります。スコア・ランク・ライフの表示は薄くなりません。'), field('歌詞', toggle('lyricsDisplay'), '歌詞のある曲で、判定ラインの下に今の行と次の行を出します。歌っている所まで1字ずつ色が進みます。既定は「切」です。\n鑑賞のときは、鑑賞のオプションの「歌詞」で出し入れします。'), field('レーン発光', segments('laneGlow', RHYTHM_LANE_GLOW_LABELS), null, {
     full: true
   }), field('ホールド・スライドをなぞる光', toggle('holdTrace'), 'ホールド・スライドを押せているあいだ、押している指の道の光を出さず、代わりに帯そのものを指の所から奥へなぞるように光らせ、指の所に光の玉を出します。上へ立ちのぼる光と左右の光の柱はそのまま出ます。既定は「ON」です。\n指が帯から外れると、帯の光も止まります。タップ・フリック・何もない所を押したときの道の光は、これまでどおりです。演出量「最小」や軽量モードでも出ます。判定・スコアは変わりません。\n「OFF」にすると、これまでの見た目(押している所の道が光る)に戻ります。'), hellReleased && field('空中の道の見え方', hellSegments('lane', [['em', 'はっきり'], ['el', '控えめ'], ['none', 'なし']]), 'HELL で、空中のノーツが流れてくる空中の道をどれくらいはっきり出すかです。既定は「はっきり」です。「なし」にすると、空中の判定線だけになります。判定・スコアは変わりません。', {
     full: true
@@ -51132,6 +51137,132 @@ const RhythmListenMvBack = ({
     className: "absolute inset-x-0 top-1/2 px-4 text-center text-[11px] font-bold text-slate-300"
   }, "MVを読み込めませんでした"));
 };
+const rhythmSongLyricsOf = song => {
+  try {
+    const id = song && song.bgmTrackId;
+    const v = typeof RHYTHM_SONG_LYRICS === 'object' && RHYTHM_SONG_LYRICS && id ? RHYTHM_SONG_LYRICS[id] : null;
+    return Array.isArray(v) && v.length ? v : null;
+  } catch (_) {
+    return null;
+  }
+};
+const RHYTHM_LYRIC_LEAD_MS = 400,
+  RHYTHM_LYRIC_HOLD_MS = 2500;
+const RhythmLyrics = ({
+  runRef,
+  lines,
+  isLandscape
+}) => {
+  const [idx, setIdx] = useState(-1);
+  const boxRef = useRef(null),
+    curRef = useRef(null),
+    doneRef = useRef(-1),
+    idxRef = useRef(-1);
+  const [bottom, setBottom] = useState(null),
+    [top, setTop] = useState(null);
+  useEffect(() => {
+    let raf = 0,
+      lastPos = 0;
+    const loop = now => {
+      raf = requestAnimationFrame(loop);
+      const run = runRef.current,
+        a = run && run.audio;
+      const ms = a && typeof a.songTimeMs === 'function' ? Number(a.songTimeMs()) || 0 : -1;
+      let i = -1;
+      for (let k = 0; k < lines.length; k++) {
+        if (lines[k][0] - RHYTHM_LYRIC_LEAD_MS <= ms) i = k;else break;
+      }
+      if (i >= 0) {
+        const l = lines[i],
+          end = l[0] + (l[2].length ? l[2][l[2].length - 1] : 0) + RHYTHM_LYRIC_HOLD_MS;
+        const nx = lines[i + 1];
+        if (ms > end && (!nx || ms < nx[0] - RHYTHM_LYRIC_LEAD_MS)) i = -1;
+      }
+      if (i !== idxRef.current) {
+        idxRef.current = i;
+        doneRef.current = -1;
+        setIdx(i);
+      }
+      if (i >= 0 && curRef.current) {
+        const l = lines[i];
+        let n = 0;
+        for (let k = 0; k < l[2].length; k++) {
+          if (l[0] + l[2][k] <= ms) n = k + 1;else break;
+        }
+        if (n !== doneRef.current) {
+          doneRef.current = n;
+          const kids = curRef.current.children;
+          for (let k = 0; k < kids.length; k++) {
+            const on = k < n;
+            if (kids[k]._on !== on) {
+              kids[k]._on = on;
+              kids[k].style.color = on ? '#fde047' : '';
+            }
+          }
+        }
+      }
+      if (now - lastPos > 500) {
+        lastPos = now;
+        const bar = document.querySelector('[data-rhythm-listen-bar]:not([data-layout="side"])');
+        const b = bar ? Math.round(window.innerHeight - bar.getBoundingClientRect().top + 8) : null;
+        setBottom(p => p === b ? p : b);
+        if (isLandscape) {
+          const hl = document.querySelector('[data-rhythm-hud]>*');
+          const ck = document.querySelector('[data-rhythm-song-clock]');
+          let t = hl ? hl.getBoundingClientRect().bottom : 0;
+          if (ck) {
+            const r = ck.getBoundingClientRect();
+            if (r.left < window.innerWidth * 0.4 && r.height > 0) t = Math.max(t, r.bottom);
+          }
+          const tt = t > 0 ? Math.round(t + 6) : null;
+          setTop(p => p === tt ? p : tt);
+        }
+      }
+    };
+    raf = requestAnimationFrame(loop);
+    return () => cancelAnimationFrame(raf);
+  }, [runRef, lines, isLandscape]);
+  if (idx < 0) return null;
+  const l = lines[idx],
+    nx = lines[idx + 1];
+  const pos = isLandscape ? {
+    left: 'calc(var(--mh-sa-left,0px) + 12px)',
+    top: top != null ? `${top}px` : 'calc(var(--mh-sa-top,0px) + 64px)',
+    width: '34vw'
+  } : {
+    left: 0,
+    right: 0,
+    bottom: bottom != null ? `${bottom}px` : 'calc(var(--mh-sa-bottom,0px) + 10px)'
+  };
+  return React.createElement("div", {
+    "data-rhythm-lyrics": true,
+    "data-layout": isLandscape ? 'side' : 'bottom',
+    "aria-hidden": "true",
+    className: `pointer-events-none absolute z-[34] flex ${isLandscape ? 'justify-start' : 'justify-center px-3'}`,
+    style: pos
+  }, React.createElement("div", {
+    ref: boxRef,
+    className: `max-w-[min(100%,640px)] rounded-xl border border-white/10 px-3 py-1.5 ${isLandscape ? 'text-left' : 'text-center'}`,
+    style: {
+      background: 'rgba(2,6,23,.72)'
+    }
+  }, React.createElement("div", {
+    ref: curRef,
+    key: idx,
+    "data-rhythm-lyric-now": true,
+    className: `font-black leading-snug text-white ${isLandscape ? 'text-[15px]' : 'text-[16px] max-[359px]:text-[13px]'}`,
+    style: {
+      wordBreak: 'keep-all',
+      overflowWrap: 'anywhere',
+      textShadow: '0 1px 3px rgba(2,6,23,.9)'
+    }
+  }, [...l[1]].map((c, k) => React.createElement("span", {
+    key: k
+  }, c))), nx && React.createElement("div", {
+    "data-rhythm-lyric-next": true,
+    className: "mt-0.5 truncate text-[11px] font-bold leading-tight text-slate-400"
+  }, nx[1])));
+};
 const RhythmListenBar = ({
   runRef,
   song,
@@ -51649,6 +51780,7 @@ const RhythmTapTest = ({
   const listenMode = !!(lineAdjust && lineAdjust.listen);
   const listenMv = listenMode && lineAdjust.mv && typeof rhythmSongMv === 'function' ? rhythmSongMv(song) : null;
   const previewHands = !!(lineAdjust && (lineAdjust.preview || lineAdjust.listen));
+  const lyricLines = useMemo(() => rhythmSongLyricsOf(song), [song]);
   const lineHeightOverride = lineAdjust && Number.isFinite(Number(lineAdjust.ground)) ? Number(lineAdjust.ground) : null;
   const [effectCap, setEffectCap] = useState(() => rhythmAutoEffectMemory.level);
   const listenView = listenMode && lineAdjust.viewOptions ? lineAdjust.viewOptions : null;
@@ -57353,7 +57485,11 @@ const RhythmTapTest = ({
     style: {
       textShadow: '0 1px 4px rgba(2,6,23,.92)'
     }
-  }))), listenMode && settings && settings.viewSongTitle === false && React.createElement("style", null, '[data-rhythm-hud-songline]{visibility:hidden!important}'), listenMode ? listenBarHidden ? React.createElement(RhythmListenReveal, {
+  }))), listenMode && settings && settings.viewSongTitle === false && React.createElement("style", null, '[data-rhythm-hud-songline]{visibility:hidden!important}'), settings && settings.lyricsDisplay === true && lyricLines && React.createElement(RhythmLyrics, {
+    runRef: runRef,
+    lines: lyricLines,
+    isLandscape: isLandscape
+  }), listenMode ? listenBarHidden ? React.createElement(RhythmListenReveal, {
     onShow: () => setListenBarHidden(false),
     paused: view.status === 'paused'
   }) : React.createElement(RhythmListenBar, {
