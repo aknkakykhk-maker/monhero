@@ -26,7 +26,7 @@ const SB_WRITE_RPCS = Object.freeze(['card_battle_pvp_report', 'rhythm_beat_rank
   // モンサクのランキング・事件簿のランキング(2026-12-05 r1205-006: 撮影の道具の試しの記録が β2 のランキングに80件入っていた)
   'monsuc_rank_submit', 'monsuc_rank_submit_beta2', 'monsuc_rank_submit_beta3', 'xmas_novel_rank_submit',
   // クラウドに預ける「比べて書く」(2026-12-11 r1211-014・26-cloud-auth.jsx)
-  'cloud_save_put', 'cloud_save_forget']);
+  'cloud_save_put', 'cloud_save_forget', 'cloud_handoff_put', 'cloud_handoff_take']);
 const sbAutomationWriteBlocked = (url, method) => {
   try {
     if (typeof navigator === 'undefined' || navigator.webdriver !== true) return false;

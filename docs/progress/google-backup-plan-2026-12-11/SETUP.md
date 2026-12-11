@@ -26,7 +26,7 @@ Google Cloud の登録は、普段使いのアカウントでもできます。�
 | --- | --- |
 | ゲームの入口 | `https://aknkakykhk-maker.github.io/monhero/monster-hero/` |
 | サイトの元(Google の「生成元」) | `https://aknkakykhk-maker.github.io` |
-| プライバシーのページ | `https://aknkakykhk-maker.github.io/monhero/monster-hero/privacy.html`(段1の PR で置きます) |
+| プライバシーのページ | `https://aknkakykhk-maker.github.io/monhero/monster-hero/privacy.html`(2026-12-11 に置いた) |
 | ログインから戻る先(コールバック) | `https://zrzevudkbgtxlbvmuziy.supabase.co/auth/v1/callback` |
 
 ## 2. Google Cloud(OAuth の同意画面とクライアント)

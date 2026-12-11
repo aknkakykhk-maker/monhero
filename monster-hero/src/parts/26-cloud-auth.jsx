@@ -50,6 +50,17 @@ const cloudAuthRedirectUrl = () => {
   } catch (_) { return ''; }
 };
 
+// ホーム画面に追加したアプリ(iPhone の navigator.standalone・Android の display-mode: standalone)
+// 段4(2026-12-11): ここから開いたときだけ、ログインの戻る先に使い捨ての印 ?mhh= を付ける(PLAN.md §7)
+const cloudAuthStandalone = () => {
+  try {
+    if (window.navigator && window.navigator.standalone === true) return true;
+    return !!(window.matchMedia && window.matchMedia('(display-mode: standalone)').matches);
+  } catch (_) { return false; }
+};
+const CLOUD_HANDOFF_PARAM = 'mhh';
+const cloudSafeNonce = (v) => (typeof v === 'string' && /^[A-Za-z0-9_-]{32,64}$/.test(v) ? v : '');
+
 // LINE・Instagram などのアプリ内ブラウザは Google がログインを断るので、押す前に止めて知らせる
 const cloudAuthInAppBrowser = () => {
   try { return /\bLine\/|Instagram|FBAN|FBAV|FB_IAB|MicroMessenger/i.test(navigator.userAgent || ''); } catch (_) { return false; }
@@ -121,8 +132,11 @@ async function mhCloudSignIn(provider) {
   if (!redirect) return { ok: false, reason: 'no_redirect' };
   const verifier = cloudRandomVerifier();
   const challenge = await cloudPkceChallenge(verifier);
-  if (!cloudLsSet(CLOUD_PKCE_KEY, JSON.stringify({ v: 1, verifier, provider, at: Date.now() }))) return { ok: false, reason: 'storage' };
-  const q = new URLSearchParams({ provider: name, redirect_to: redirect, code_challenge: challenge, code_challenge_method: 's256' });
+  // ホーム画面のアプリ: ログインが Safari 側に戻ってもアプリへ渡せるよう、使い捨ての印を付ける
+  const nonce = cloudAuthStandalone() ? cloudRandomVerifier().slice(0, 40) : '';
+  if (!cloudLsSet(CLOUD_PKCE_KEY, JSON.stringify({ v: 1, verifier, provider, at: Date.now(), nonce }))) return { ok: false, reason: 'storage' };
+  const redirectTo = nonce ? `${redirect}?${CLOUD_HANDOFF_PARAM}=${nonce}` : redirect;
+  const q = new URLSearchParams({ provider: name, redirect_to: redirectTo, code_challenge: challenge, code_challenge_method: 's256' });
   window.location.assign(`${SUPABASE_URL}/auth/v1/authorize?${q.toString()}`);
   return { ok: true };
 }
@@ -132,19 +146,25 @@ async function mhCloudHandleRedirect() {
   let params;
   try { params = new URLSearchParams(window.location.search); } catch (_) { return null; }
   const pending = cloudParse(cloudLsGet(CLOUD_PKCE_KEY));
-  if (!pending || typeof pending.verifier !== 'string') return null;
   const code = params.get('code');
   const err = params.get('error_description') || params.get('error');
+  const handoff = cloudSafeNonce(params.get(CLOUD_HANDOFF_PARAM));
+  // 段4: 印つきで戻ってきたのに、ここには同じ印の合言葉が無い = ホーム画面のアプリとは別の置き場(Safari 側)。
+  //   code をアプリへ渡す置き場に預け、「アプリに戻って」と出す。ここでは鍵に替えない(合言葉はアプリの中だけにある)
+  if (handoff && code && !(pending && pending.nonce === handoff)) {
+    cloudAuthCleanUrl();
+    const put = await cloudAuthFetch('/rest/v1/rpc/cloud_handoff_put', { body: { p_nonce: handoff, p_code: code } });
+    const sent = !!(put.ok && put.json && put.json.ok);
+    cloudAuthShowHandoffNote(sent);
+    return { ok: false, reason: sent ? 'handoff_sent' : 'handoff_failed', handoff: true };
+  }
+  if (!pending || typeof pending.verifier !== 'string') return null;
   if (!code && !err) {
     if (!(Number(pending.at) > Date.now() - CLOUD_PKCE_TTL_MS)) cloudLsDel(CLOUD_PKCE_KEY);
     return null;
   }
   // URL から印を外す(再読み込みで二度受け取らない)
-  try {
-    const url = new URL(window.location.href);
-    ['code', 'error', 'error_code', 'error_description', 'state'].forEach(k => url.searchParams.delete(k));
-    window.history.replaceState(window.history.state, '', url.pathname + (url.search || '') + url.hash);
-  } catch (_) {}
+  cloudAuthCleanUrl();
   cloudLsDel(CLOUD_PKCE_KEY);
   if (err || !(Number(pending.at) > Date.now() - CLOUD_PKCE_TTL_MS)) {
     return { ok: false, reason: err ? 'provider_error' : 'expired', detail: err ? String(err).slice(0, 160) : '' };
@@ -154,6 +174,65 @@ async function mhCloudHandleRedirect() {
   if (!session) return { ok: false, reason: 'exchange_failed', status: res.status };
   cloudWriteSession(session);
   return { ok: true, provider: pending.provider };
+}
+
+function cloudAuthCleanUrl() {
+  try {
+    const url = new URL(window.location.href);
+    ['code', 'error', 'error_code', 'error_description', 'state', CLOUD_HANDOFF_PARAM].forEach(k => url.searchParams.delete(k));
+    window.history.replaceState(window.history.state, '', url.pathname + (url.search || '') + url.hash);
+  } catch (_) {}
+}
+
+// Safari 側に戻ったページに出す知らせ(ゲームの画面より上・閉じるボタンつき)。JSX を使わず DOM で出す
+function cloudAuthShowHandoffNote(sent) {
+  try {
+    const show = () => {
+      if (document.querySelector('[data-cloud-handoff-note]')) return;
+      const box = document.createElement('div');
+      box.setAttribute('data-cloud-handoff-note', sent ? 'sent' : 'failed');
+      box.setAttribute('role', 'alert');
+      box.style.cssText = 'position:fixed;left:12px;right:12px;top:calc(12px + env(safe-area-inset-top));z-index:2147483647;'
+        + 'background:#15213a;border:2px solid #fde047;border-radius:16px;padding:12px;color:#edf2fa;font-weight:900;'
+        + 'font-size:16px;line-height:1.4;word-break:auto-phrase;box-shadow:0 8px 28px rgba(0,0,0,.6)';
+      const title = document.createElement('div');
+      title.textContent = sent ? 'ログインできました' : 'ログインを渡せませんでした';
+      const body = document.createElement('div');
+      body.style.cssText = 'margin-top:4px;font-size:13px;font-weight:700;color:#b4c1d5';
+      body.textContent = sent ? 'ホーム画面のアプリに戻ってください。このページは閉じてかまいません。' : 'アプリに戻って、もう一度つないでください。';
+      const close = document.createElement('button');
+      close.type = 'button';
+      close.textContent = '閉じる';
+      close.style.cssText = 'margin-top:8px;width:100%;min-height:44px;border-radius:12px;border:1px solid #55618a;background:#2a3350;color:#eef2ff;font-size:13px;font-weight:900';
+      close.onclick = () => box.remove();
+      box.append(title, body, close);
+      document.body.appendChild(box);
+    };
+    if (document.body) show(); else window.addEventListener('DOMContentLoaded', show, { once: true });
+  } catch (_) {}
+}
+
+// アプリ側: 印で code を受け取り、アプリの中の合言葉で鍵に替える(Safari 側が置いたとき)
+let cloudHandoffBusy = false;
+async function mhCloudTakeHandoff() {
+  if (cloudHandoffBusy) return null;
+  const pending = cloudParse(cloudLsGet(CLOUD_PKCE_KEY));
+  const nonce = pending && cloudSafeNonce(pending.nonce);
+  if (!nonce || typeof pending.verifier !== 'string') return null;
+  if (!(Number(pending.at) > Date.now() - CLOUD_PKCE_TTL_MS)) { cloudLsDel(CLOUD_PKCE_KEY); return null; }
+  cloudHandoffBusy = true;
+  try {
+    const got = await cloudAuthFetch('/rest/v1/rpc/cloud_handoff_take', { body: { p_nonce: nonce } });
+    const code = got.ok && got.json && got.json.ok && typeof got.json.code === 'string' ? got.json.code : '';
+    if (!code) return null;
+    cloudLsDel(CLOUD_PKCE_KEY);
+    const res = await cloudAuthFetch('/auth/v1/token?grant_type=pkce', { body: { auth_code: code, code_verifier: pending.verifier } });
+    const session = res.ok ? cloudSessionFromToken(res.json) : null;
+    if (!session) return { ok: false, reason: 'exchange_failed', status: res.status };
+    cloudWriteSession(session);
+    try { window.dispatchEvent(new CustomEvent('mh-cloud-auth', { detail: { ok: true, provider: pending.provider } })); } catch (_) {}
+    return { ok: true, provider: pending.provider, handoff: true };
+  } finally { cloudHandoffBusy = false; }
 }
 
 // 鍵を返す。切れる1分前なら取り直す。取り直せない(つなぎが切れた)ときは消して null
@@ -194,8 +273,30 @@ const cloudAuthReasonText = (reason) => ({
 // 起動時に1回だけ: ログインから戻ってきたかを見る(待っている合言葉があるときだけ動く)
 const mhCloudAuthBoot = (() => {
   if (typeof window === 'undefined') return Promise.resolve(null);
-  try { return mhCloudHandleRedirect().catch(() => null); } catch (_) { return Promise.resolve(null); }
+  try {
+    return mhCloudHandleRedirect()
+      .then(r => (r === null ? mhCloudTakeHandoff() : r))
+      .catch(() => null);
+  } catch (_) { return Promise.resolve(null); }
 })();
+// 段4: ホーム画面のアプリで待っているあいだ(合言葉に印があるとき)だけ、前に戻ったとき・4 秒ごとに受け渡しを見る
+try {
+  if (typeof window !== 'undefined' && typeof document !== 'undefined' && !window.__mhCloudHandoffHook) {
+    window.__mhCloudHandoffHook = true;
+    const waiting = () => { const p = cloudParse(cloudLsGet(CLOUD_PKCE_KEY)); return !!(p && cloudSafeNonce(p.nonce)); };
+    // 4 秒ごとの見回りは、待っているあいだだけ動かし、待ち終えたら止める(止まらないタイマーを残さない)
+    let poll = null;
+    const startPoll = () => {
+      if (poll || !waiting()) return;
+      poll = setInterval(() => {
+        if (!waiting()) { clearInterval(poll); poll = null; return; }
+        if (document.visibilityState === 'visible') mhCloudTakeHandoff();
+      }, 4000);
+    };
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && waiting()) { mhCloudTakeHandoff(); startPoll(); } });
+    mhCloudAuthBoot.then(startPoll, startPoll);
+  }
+} catch (_) {}
 
 // デバッグの札 CloudAuthDebugPanel は 76-screen-debug-data.jsx に置く
 // (この範囲は tools/ranking/ranking-request-check.js が JSX なしの JS として動かすため)

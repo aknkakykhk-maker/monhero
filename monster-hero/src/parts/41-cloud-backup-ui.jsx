@@ -51,7 +51,8 @@ function CloudBackupSheet({ onClose, initialView = 'main' }) {
   useEffect(() => {
     const onAuto = () => reload();
     window.addEventListener('mh-cloud-auto', onAuto);
-    return () => window.removeEventListener('mh-cloud-auto', onAuto);
+    window.addEventListener('mh-cloud-auth', onAuto);
+    return () => { window.removeEventListener('mh-cloud-auto', onAuto); window.removeEventListener('mh-cloud-auth', onAuto); };
   }, [reload]);
   // 食い違いで自動が止まっているとき、選ぶ窓を開く
   const openConflict = () => run('読んでいます…', async () => {
