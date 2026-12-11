@@ -32,20 +32,35 @@ const CloudSummaryCard = ({ title, sub, summary, fresh = false, data }) => (
   </div>
 );
 
-function CloudBackupSheet({ onClose }) {
+function CloudBackupSheet({ onClose, initialView = 'main' }) {
   const [session, setSession] = useState(() => cloudReadSession());
   const [slots, setCloudSlots] = useState(null);
   const [view, setView] = useState('main'); // main / conflict / restore / forget
   const [conflict, setConflict] = useState(null);
   const [busy, setBusy] = useState('');
+  const [cstate, setCstate] = useState(() => cloudReadState());
   const [note, setNote] = useState('');
 
   const reload = useCallback(async () => {
     const s = await mhCloudGetSession();
     setSession(s);
     setCloudSlots(s ? await mhCloudReadSlots(s) : null);
+    setCstate(cloudReadState());
   }, []);
   useEffect(() => { reload(); }, [reload]);
+  useEffect(() => {
+    const onAuto = () => reload();
+    window.addEventListener('mh-cloud-auto', onAuto);
+    return () => window.removeEventListener('mh-cloud-auto', onAuto);
+  }, [reload]);
+  // 食い違いで自動が止まっているとき、選ぶ窓を開く
+  const openConflict = () => run('読んでいます…', async () => {
+    const s = await mhCloudGetSession();
+    const sl = s ? await mhCloudReadSlots(s) : null;
+    setConflict({ cloud: sl && sl.latest }); setView('conflict');
+  });
+  // 窓の外の知らせから開いたときは、すぐ選ぶ窓へ
+  useEffect(() => { if (initialView === 'conflict') openConflict(); }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   const run = async (label, fn) => {
     setBusy(label); setNote('');
@@ -165,8 +180,16 @@ function CloudBackupSheet({ onClose }) {
           </div>
           <div className="mt-2 text-[11px] font-bold text-[var(--mh-muted)]">最後に預けた日時</div>
           <div className="text-[20px] font-black tabular-nums">{latest ? cloudFmtTime(latest.saved_at) : 'まだ預けていません'}</div>
-          {latest && <div className="text-[11px] font-bold text-[var(--mh-muted)]">{latest.device_id === cloudReadState().deviceId ? 'この端末から' : '別の端末から'} · {cloudFmtSize(latest.size_bytes)}</div>}
+          {latest && <div className="text-[11px] font-bold text-[var(--mh-muted)]">{latest.device_id === cloudDeviceId() ? 'この端末から' : '別の端末から'} · {cloudFmtSize(latest.size_bytes)}</div>}
         </div>
+        {cstate.conflictRev ? (
+          <TapCard data-cloud-conflict-wait onClick={openConflict} className="rounded-2xl border-2 border-[#fde047] bg-[#2a2610] p-3 text-left">
+            <div className="text-[13px] font-black">別の端末のデータがあります</div>
+            <div className="text-[11px] font-bold text-[var(--mh-muted)]">どちらで遊ぶか選ぶまで、自動では預けません</div>
+          </TapCard>
+        ) : null}
+        <LampToggle data-cloud-auto on={cstate.auto} label="自動で預ける" sub="遊びの区切りごと"
+          onChange={(on) => { mhCloudSetAuto(on); setCstate(cloudReadState()); }}/>
         <PlateButton wide data-cloud-backup-now disabled={disabled} onClick={backupNow}>いま預ける</PlateButton>
         <div className="grid grid-cols-2 gap-2">
           <PlateButton thin data-cloud-restore disabled={disabled || !latest} onClick={() => setView('restore')}>クラウドから戻す</PlateButton>
@@ -185,4 +208,35 @@ function CloudBackupSheet({ onClose }) {
       <div className="flex flex-col gap-2">{body}</div>
     </ModalSheet>
   );
+}
+
+// ===== 窓の外の知らせ(ミハリの指摘3・2026-12-11) =====
+// 自動で預けようとして別の端末のデータと食い違い、自動が止まったとき、どの画面にいても上に帯を出す。
+// 押すと「どちらのデータで遊びますか」の窓を開く。✕ で閉じても、この起動の間だけ出さない(止まりは残る)
+function CloudConflictNotice() {
+  const [rev, setRev] = useState(() => (cloudReadSession() ? cloudReadState().conflictRev : null));
+  const [hidden, setHidden] = useState(false);
+  const [open, setOpen] = useState(false);
+  useEffect(() => {
+    const read = () => setRev(cloudReadSession() ? cloudReadState().conflictRev : null);
+    window.addEventListener('mh-cloud-state', read);
+    window.addEventListener('mh-cloud-auto', read);
+    return () => { window.removeEventListener('mh-cloud-state', read); window.removeEventListener('mh-cloud-auto', read); };
+  }, []);
+  if (open) return <CloudBackupSheet initialView="conflict" onClose={() => { setOpen(false); setRev(cloudReadState().conflictRev); }}/>;
+  if (!rev || hidden) return null;
+  const node = (
+    <div role="alert" data-cloud-conflict-notice
+      className="fixed left-3 right-3 flex items-center gap-2 rounded-2xl border-2 border-[#fde047] bg-[#2a2610] p-2"
+      style={{ top: 'calc(8px + env(safe-area-inset-top))', zIndex: 2147483646 }}>
+      <TapCard onClick={() => setOpen(true)} className="min-w-0 flex-1 bg-transparent p-1 text-left">
+        <div style={JA_LABEL_STYLE} className="text-[13px] font-black leading-snug">別の端末のデータがあります</div>
+        <div style={JA_LABEL_STYLE} className="text-[11px] font-bold text-[var(--mh-muted)]">選ぶまで、クラウドに自動で預けません</div>
+      </TapCard>
+      <button type="button" aria-label="この知らせを閉じる" onClick={() => setHidden(true)}
+        className="shrink-0 w-11 min-h-[44px] rounded-xl text-[16px] font-black text-[var(--mh-muted)]">✕</button>
+    </div>
+  );
+  const target = typeof rotationAwarePortalTarget === 'function' ? rotationAwarePortalTarget() : null;
+  return target && typeof ReactDOM !== 'undefined' && ReactDOM.createPortal ? ReactDOM.createPortal(node, target) : node;
 }
