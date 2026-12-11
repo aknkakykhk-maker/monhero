@@ -11,13 +11,15 @@ const ctx = { console, Math, JSON, Object, Number, String, Array, Set, Map, Date
   ALL_PLAYER_MONSTERS: require(path.join(root, 'tools/masmon-battle/load.js')).load().data.ALL_PLAYER_MONSTERS };
 vm.createContext(ctx);
 // 案の式(--plan)は、本体の式に社長の決め(r1211-038 の前提)を差し込んで回す:
-//   与えるダメージ (0.5+成績) → (0.75+0.65×成績)・防ぐのは 成績×1.1(r1211-037 の後の式・枝 claude/beat-quest-t8)
+//   成績は効き目に直して使う(r1211-037・PR #9689 の beatQuestEffOf に一本化 = 社長の決め): 効き目 = ((成績−0.15)÷0.75)^0.8
+//   与えるダメージ ×(0.5+効き目)・受ける傷 ×(1−効き目)
 //   敵の技の傷 ×1.6・(案)ボスは1ラウンドに2回動く(BOSS2=0 で切る)・ボス戦は4ラウンドの勝負(体力0で撃破の印・残りのラウンドも追い打ちで数える。4ラウンドで撃破できなければ負け)
 let turnSrc = rd('monster-hero/src/parts/39-beat-quest-turn.jsx');
 if (PLAN) {
   const rep = (a, b) => { if (!turnSrc.includes(a)) throw new Error('差し込む所が無い: ' + a); turnSrc = turnSrc.replace(a, b); };
-  rep('* 0.5 * (0.5 + r) * habitMul', '* 0.5 * (0.75 + 0.65 * r) * habitMul');
-  rep('const hurt = Math.round(power * (1 - r));', 'const hurt = Math.round(power * 1.6 * (1 - Math.min(1, r * 1.1)));');
+  // 成績を読む所で効き目に直す(#9689 と同じ)。ダメージ (0.5+効き目)・防ぎ (1−効き目)・敵の技の傷 ×1.6
+  rep('const r = Math.max(0, Math.min(1, Number(p.rate) || 0));', 'const r = Math.round(Math.pow(Math.max(0, Math.min(1, ((Math.max(0, Math.min(1, Number(p.rate) || 0))) - 0.15) / 0.75)), 0.8) * 1000) / 1000;');
+  rep('const hurt = Math.round(power * (1 - rg));', 'const hurt = Math.round(power * 1.6 * (1 - rg));');
   rep("  if (st.foe.hp <= 0) st.over = 'win';", "  if (st.foe.hp <= 0) st.foe.broken = true;\n  if (st.foe.hp <= 0 && st.foe.kind !== 'boss') st.over = 'win';");
   if (process.env.BOSS2 !== '0') rep("{ who: 'foe', i: 0, speed: st.foe.speed, up: st.foe.hp > 0 }]", "{ who: 'foe', i: 0, speed: st.foe.speed, up: st.foe.hp > 0 }, ...(st.foe.kind === 'boss' ? [{ who: 'foe', i: 0, speed: Math.round(st.foe.speed / 2), up: st.foe.hp > 0 }] : [])]"); // 案: ボスは1ラウンドに2回動く
   rep('  return st;\n};\n\n// ── 遠征', "  if (!st.over && st.foe.kind === 'boss' && st.round > 4) st.over = st.foe.broken ? 'win' : 'lose';\n  return st;\n};\n\n// ── 遠征");
