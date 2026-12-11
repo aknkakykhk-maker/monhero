@@ -492,6 +492,24 @@ const rhythmDungeonItemLines = (it) => {
   if (!b) return [];
   return [{ kind: 'main', text: b.desc }, ...(Array.isArray(it.affixes) ? it.affixes : []).filter((a) => a && RHYTHM_DUNGEON_AFFIX_BY_K[a.k]).map((a) => ({ kind: 'sub', text: RHYTHM_DUNGEON_AFFIX_BY_K[a.k].label(a.v) }))];
 };
+// ===== 刻印の名前(ハクスラの追加 その2・台帳 r1211-012)。数字は変えず、名前だけ付ける =====
+// 1つめの刻印 → 頭に付く言葉(接頭語)、2つめの刻印 → 後ろに付く言葉(接尾語)。保存はしない(刻印から毎回作る)
+const RHYTHM_DUNGEON_AFFIX_NAMES = Object.freeze({ // 頭は4字まで・後ろは2字まで(拾った画面の題が 320 幅に収まるように)
+  life: Object.freeze({ pre: '頑丈な', suf: '不屈' }),
+  heal: Object.freeze({ pre: '癒やしの', suf: '泉' }),
+  score: Object.freeze({ pre: '冴えた', suf: '星' }),
+  boss: Object.freeze({ pre: '狩人の', suf: '討伐' }),
+  curse: Object.freeze({ pre: '魔除けの', suf: '破魔' }),
+});
+// named … 名前を付けるか(公開の印。偽なら元の名前だけ)
+const rhythmDungeonItemName = (it, named = true) => {
+  const b = it && RHYTHM_DUNGEON_GEAR_BY_ID[it.base];
+  if (!b) return '';
+  const af = named && Array.isArray(it.affixes) ? it.affixes.filter((a) => a && RHYTHM_DUNGEON_AFFIX_NAMES[a.k]) : [];
+  const pre = af[0] ? `${RHYTHM_DUNGEON_AFFIX_NAMES[af[0].k].pre} ` : '';
+  const suf = af[1] && af[1].k !== af[0].k ? `・${RHYTHM_DUNGEON_AFFIX_NAMES[af[1].k].suf}` : '';
+  return `${pre}${b.name}${suf}`;
+};
 const rhythmDungeonNormalizeItem = (raw) => {
   if (!raw || typeof raw !== 'object' || !RHYTHM_DUNGEON_GEAR_BY_ID[raw.base] || typeof raw.uid !== 'string' || !/^[A-Za-z0-9]{4,40}$/.test(raw.uid)) return null;
   const rarity = RHYTHM_DUNGEON_RARITY_BY_ID[raw.rarity] ? raw.rarity : RHYTHM_DUNGEON_GEAR_BY_ID[raw.base].rarity;
