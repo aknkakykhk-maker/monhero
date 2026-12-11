@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: cdcfa6ce657dbfac
+// source-sha256: 3368880f2b3160b0
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -52748,10 +52748,17 @@ const RhythmTapTest = ({
       timer = 0,
       lastKey = '';
     const toUrl = canvas => new Promise(resolve => {
+      const done = url => {
+        try {
+          canvas.width = 0;
+          canvas.height = 0;
+        } catch (e) {}
+        resolve(url);
+      };
       try {
-        canvas.toBlob(blob => resolve(blob ? URL.createObjectURL(blob) : null), 'image/png');
+        canvas.toBlob(blob => done(blob ? URL.createObjectURL(blob) : null), 'image/png');
       } catch (e) {
-        resolve(null);
+        done(null);
       }
     });
     const bake = async () => {
@@ -52760,7 +52767,7 @@ const RhythmTapTest = ({
       if (!(w > 0 && h > 0)) return;
       const cap = renderQualityStill === 'STANDARD' ? 1.25 : rhythmRenderQualityCap(renderQualityStill, 1.5);
       const scale = Math.min(cap, Math.max(1, Number(window.devicePixelRatio) || 1));
-      const key = `${w}x${h}@${scale}`;
+      const key = `${w}x${h}@${scale}/${stageBeamOn ? 1 : 0}${stageSparks}`;
       if (key === lastKey) return;
       lastKey = key;
       const canvasOf = (cw, ch) => {
@@ -52773,13 +52780,15 @@ const RhythmTapTest = ({
       };
       const bw = .38 * w,
         bh = 1.35 * h;
-      const beams = await Promise.all(RHYTHM_STAGE_BEAM_COLORS.map(color => {
+      const beams = stageBeamOn ? await Promise.all(RHYTHM_STAGE_BEAM_COLORS.map(color => {
         const [c, g] = canvasOf(bw, bh);
         if (!g) return null;
         rhythmDrawStageBeam(g, 0, 0, bw, bh, 0, color, 1);
         return toUrl(c);
-      }));
-      const sparks = await Promise.all(RHYTHM_STAGE_SPARKS.map(layer => {
+      })) : [];
+      const sparkWant = [stageSparks === 'MANY', stageSparks !== 'NONE'];
+      const sparks = await Promise.all(RHYTHM_STAGE_SPARKS.map((layer, i) => {
+        if (!sparkWant[i]) return '';
         const [c, g] = canvasOf(w, h * 2);
         if (!g) return null;
         const sprite = rhythmStageSparkSprite(layer, scale),
@@ -52787,7 +52796,7 @@ const RhythmTapTest = ({
         for (const [px, py] of layer.dots) for (const k of [0, 1]) g.drawImage(sprite, px / 100 * w - size / 2, py / 100 * h + k * h - size / 2, size, size);
         return toUrl(c);
       }));
-      const urls = [...beams, ...sparks];
+      const urls = [...beams, ...sparks.filter((u, i) => sparkWant[i])];
       if (!alive || urls.some(url => !url)) {
         urls.forEach(url => {
           if (url) URL.revokeObjectURL(url);
@@ -52815,7 +52824,7 @@ const RhythmTapTest = ({
       setStageImages(null);
       made.forEach(url => URL.revokeObjectURL(url));
     };
-  }, [stageFxOn, stageGl, renderQualityStill]);
+  }, [stageFxOn, stageGl, renderQualityStill, stageBeamOn, stageSparks]);
   const stageGlLiveRef = useRef(null);
   stageGlLiveRef.current = {
     tier: stageTierNow,
