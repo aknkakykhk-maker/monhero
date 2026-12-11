@@ -21,21 +21,29 @@ comment on table public.cloud_saves is 'クラウドに預けたセーブの要�
 
 alter table public.cloud_saves enable row level security;
 
--- 自分の行だけ読める。ゲームは下の「比べて書く」関数で書く(じかに書けても RLS で自分の行にしか届かない)
+-- 自分の行だけ読める。表には select だけ渡す。書くのは下の「比べて書く」関数だけ
+-- (関数は security definer で、auth.uid() の本人の行だけを書く。じかの insert / update / delete はさせない)
 drop policy if exists cloud_saves_select_own on public.cloud_saves;
 create policy cloud_saves_select_own on public.cloud_saves
   for select to authenticated
   using (user_id = auth.uid());
 
+-- 前の版で作った書く権限・policy が残っていれば外す(何度流しても同じ形になるように)
+drop policy if exists cloud_saves_insert_own on public.cloud_saves;
+drop policy if exists cloud_saves_update_own on public.cloud_saves;
+
 revoke all on public.cloud_saves from anon;
-revoke delete on public.cloud_saves from authenticated;
+revoke insert, update, delete, truncate, references, trigger on public.cloud_saves from authenticated;
 grant select on public.cloud_saves to authenticated;
 
 -- ===== 2. 比べて書く(食い違い防止) =====
 -- p_expected_rev: この端末が最後に見た「最新」の rev。まだ無いと思っているときは null。
 -- 'latest' は、クラウドの rev と p_expected_rev が同じときだけ書く。違えば書かずに ok=false と今の rev を返す
 --   (呼んだ端末は「どちらのデータで遊びますか」の窓を出す)。
+--   行がまだ無いとき(初回)は on conflict do nothing で入れ、入らなかった(同時に別の端末が先に入れた)ら conflict を返す。
+--   2台が同時に初回を書いても、後の端末は黙って上書きしない。
 -- 'before_restore' と 'not_chosen' は控えなので、比べずに上書きする。
+-- security definer: 表へじかに書く権限を authenticated に渡さないため。書く行は必ず auth.uid() の本人の行。
 create or replace function public.cloud_save_put(
   p_slot           text,
   p_expected_rev   bigint,
@@ -47,18 +55,20 @@ create or replace function public.cloud_save_put(
   p_summary        jsonb
 ) returns jsonb
 language plpgsql
-security invoker
-set search_path = public
+security definer
+set search_path = pg_catalog, public, pg_temp
 as $$
 declare
   v_uid uuid := auth.uid();
   v_cur public.cloud_saves%rowtype;
+  v_found boolean;
   v_new bigint;
+  v_summary jsonb := coalesce(p_summary, '{}'::jsonb);
 begin
   if v_uid is null then
     return jsonb_build_object('ok', false, 'reason', 'not_signed_in');
   end if;
-  if p_slot not in ('latest', 'before_restore', 'not_chosen') then
+  if p_slot is null or p_slot not in ('latest', 'before_restore', 'not_chosen') then
     return jsonb_build_object('ok', false, 'reason', 'bad_slot');
   end if;
   -- 中身の置き場は自分のフォルダの中だけ
@@ -69,48 +79,57 @@ begin
   select * into v_cur from public.cloud_saves
    where user_id = v_uid and slot = p_slot
    for update;
+  v_found := found;
 
-  if p_slot = 'latest' and (
-       (found and (p_expected_rev is null or p_expected_rev <> v_cur.rev))
-    or (not found and p_expected_rev is not null)
-  ) then
-    return jsonb_build_object('ok', false, 'reason', 'conflict',
-      'current_rev', case when found then v_cur.rev else null end,
-      'current_saved_at', case when found then v_cur.saved_at else null end,
-      'current_device_id', case when found then v_cur.device_id else null end,
-      'current_summary', case when found then v_cur.summary else null end);
+  if p_slot = 'latest' then
+    if not v_found then
+      if p_expected_rev is not null then
+        return jsonb_build_object('ok', false, 'reason', 'conflict', 'current_rev', null);
+      end if;
+      -- 初回: 入れられたときだけ書けたことにする
+      insert into public.cloud_saves
+        (user_id, slot, rev, object_path, saved_at, device_id, last_played_at, size_bytes, hash, summary)
+      values
+        (v_uid, 'latest', 1, p_object_path, now(), p_device_id, p_last_played_at, p_size_bytes, p_hash, v_summary)
+      on conflict (user_id, slot) do nothing
+      returning rev into v_new;
+      if v_new is null then
+        select * into v_cur from public.cloud_saves where user_id = v_uid and slot = 'latest';
+        return jsonb_build_object('ok', false, 'reason', 'conflict',
+          'current_rev', v_cur.rev, 'current_saved_at', v_cur.saved_at,
+          'current_device_id', v_cur.device_id, 'current_summary', v_cur.summary);
+      end if;
+      return jsonb_build_object('ok', true, 'rev', v_new);
+    end if;
+    if p_expected_rev is null or p_expected_rev <> v_cur.rev then
+      return jsonb_build_object('ok', false, 'reason', 'conflict',
+        'current_rev', v_cur.rev, 'current_saved_at', v_cur.saved_at,
+        'current_device_id', v_cur.device_id, 'current_summary', v_cur.summary);
+    end if;
+    update public.cloud_saves set
+      rev = v_cur.rev + 1, object_path = p_object_path, saved_at = now(), device_id = p_device_id,
+      last_played_at = p_last_played_at, size_bytes = p_size_bytes, hash = p_hash, summary = v_summary
+    where user_id = v_uid and slot = 'latest'
+    returning rev into v_new;
+    return jsonb_build_object('ok', true, 'rev', v_new);
   end if;
 
-  v_new := case when found then v_cur.rev + 1 else 1 end;
-
+  -- 控えの枠('before_restore' / 'not_chosen'): 比べずに上書き
   insert into public.cloud_saves as c
     (user_id, slot, rev, object_path, saved_at, device_id, last_played_at, size_bytes, hash, summary)
   values
-    (v_uid, p_slot, v_new, p_object_path, now(), p_device_id, p_last_played_at, p_size_bytes, p_hash, coalesce(p_summary, '{}'::jsonb))
+    (v_uid, p_slot, 1, p_object_path, now(), p_device_id, p_last_played_at, p_size_bytes, p_hash, v_summary)
   on conflict (user_id, slot) do update set
-    rev = excluded.rev, object_path = excluded.object_path, saved_at = excluded.saved_at,
+    rev = c.rev + 1, object_path = excluded.object_path, saved_at = excluded.saved_at,
     device_id = excluded.device_id, last_played_at = excluded.last_played_at,
-    size_bytes = excluded.size_bytes, hash = excluded.hash, summary = excluded.summary;
-
+    size_bytes = excluded.size_bytes, hash = excluded.hash, summary = excluded.summary
+  returning rev into v_new;
   return jsonb_build_object('ok', true, 'rev', v_new);
 end;
 $$;
 
 revoke all on function public.cloud_save_put(text, bigint, text, text, timestamptz, integer, text, jsonb) from public, anon;
 grant execute on function public.cloud_save_put(text, bigint, text, text, timestamptz, integer, text, jsonb) to authenticated;
-
--- 関数の中から表へ書けるよう、関数の持ち主の権限ではなく「呼んだ人(authenticated)の RLS」で書く形にしている。
--- そのため authenticated に insert / update を戻し、RLS で「自分の行だけ」に絞る(じかに書かれても他人の行には届かない)。
-grant insert, update on public.cloud_saves to authenticated;
-drop policy if exists cloud_saves_insert_own on public.cloud_saves;
-create policy cloud_saves_insert_own on public.cloud_saves
-  for insert to authenticated
-  with check (user_id = auth.uid());
-drop policy if exists cloud_saves_update_own on public.cloud_saves;
-create policy cloud_saves_update_own on public.cloud_saves
-  for update to authenticated
-  using (user_id = auth.uid())
-  with check (user_id = auth.uid());
 -- delete の権限・policy は作らない(枠は上書きで回す)。預けた物を消す口は段2で別の関数として足す。
 
 -- ===== 3. 中身の置き場(Storage の非公開バケット) =====
@@ -144,6 +163,8 @@ create policy cloud_saves_obj_delete_own on storage.objects
 
 -- ===== 4. 確かめ(流したあとに見る) =====
 -- select relrowsecurity from pg_class where oid = 'public.cloud_saves'::regclass;        -- true
--- select policyname, cmd from pg_policies where tablename = 'cloud_saves' order by 1;     -- select / insert / update の3つ
+-- select policyname, cmd from pg_policies where tablename = 'cloud_saves' order by 1;     -- select の1つだけ
+-- select privilege_type from information_schema.role_table_grants where table_name = 'cloud_saves' and grantee = 'authenticated';  -- SELECT だけ
+-- select prosecdef, proconfig from pg_proc where proname = 'cloud_save_put';             -- t / {search_path=pg_catalog, public, pg_temp}
 -- select id, public, file_size_limit from storage.buckets where id = 'cloud-saves';      -- public = false
 -- select policyname, cmd from pg_policies where schemaname = 'storage' and policyname like 'cloud_saves_obj_%' order by 1;  -- 4つ
