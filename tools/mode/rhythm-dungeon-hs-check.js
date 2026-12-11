@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// ビートダンジョンのハクスラの追加(台帳 r1211-012)を確かめる。その1: 図鑑
+// ビートダンジョンのハクスラの追加(台帳 r1211-012)を確かめる。その1: 図鑑 / その2: 刻印の名前とレア度の見た目
 //   node tools/mode/rhythm-dungeon-hs-check.js
 // 見ること: 公開の印が偽のあいだは見る印の人だけ・保存は新しいキーに足すだけ・前からの持ち物も図鑑に載る・持ち込んだ物は数えない・手がかりに数字を書かない
 const fs = require('fs');
@@ -14,7 +14,7 @@ const src = read('monster-hero/src/parts/39-rhythm-dungeon.jsx');
 const screen = read('monster-hero/src/parts/80-screen-rhythm-dungeon.jsx');
 const ctx = { Math, Date, Number, JSON, Object, Array, Set, String };
 vm.createContext(ctx);
-vm.runInContext(`${src}\nthis.D={RHYTHM_DUNGEON_CODEX_KEY,rhythmDungeonCodexBases,rhythmDungeonNormalizeCodex,rhythmDungeonCodexAddRun,rhythmDungeonCodexCount,rhythmDungeonCodexHint,RHYTHM_DUNGEON_GEAR_BASES};`, ctx);
+vm.runInContext(`${src}\nthis.D={RHYTHM_DUNGEON_CODEX_KEY,rhythmDungeonCodexBases,rhythmDungeonNormalizeCodex,rhythmDungeonCodexAddRun,rhythmDungeonCodexCount,rhythmDungeonCodexHint,RHYTHM_DUNGEON_GEAR_BASES,rhythmDungeonItemName,RHYTHM_DUNGEON_AFFIX_NAMES,RHYTHM_DUNGEON_AFFIXES,rhythmDungeonGearStats};`, ctx);
 const D = ctx.D;
 
 // 図鑑
@@ -43,6 +43,22 @@ ok('公開の前: 見る印(端末だけ)を入れた人だけにタブを出す
 ok('保存の窓口: 読む・書くのは図鑑のキーだけ足す', /storeGet\(RHYTHM_DUNGEON_CODEX_KEY, null\)/.test(screen) && /if \('codex' in patch\) await storeSet\(RHYTHM_DUNGEON_CODEX_KEY, patch\.codex\)/.test(screen));
 ok('潜りの終わり: 違う遊びの潜りだけ図鑑へ足す', /if \(run && run\.v2\) \{[\s\S]{0,200}codex: rhythmDungeonNormalizeCodex\(rhythmDungeonCodexAddRun\(st\.codex, run\), home\.gear\)/.test(screen));
 ok('画面: まだの物は名前を出さない(？？？)', /got \? b\.name : '？？？'/.test(screen));
+
+// その2: 刻印の名前
+const it0 = { base: 'mochi_band', affixes: [] };
+const it1 = { base: 'mochi_band', affixes: [{ k: 'life', v: 50 }] };
+const it2 = { base: 'golem_plate', affixes: [{ k: 'boss', v: 10 }, { k: 'heal', v: 20 }] };
+ok('名前: 刻印なしは元の名前のまま', D.rhythmDungeonItemName(it0) === 'もち肌の腕輪');
+ok('名前: 1つめの刻印が頭・2つめが後ろ', D.rhythmDungeonItemName(it1) === '頑丈な もち肌の腕輪' && D.rhythmDungeonItemName(it2) === '狩人の 番人の石の胸当て・泉');
+ok('名前: 公開の印が偽(named=false)なら元の名前', D.rhythmDungeonItemName(it2, false) === '番人の石の胸当て');
+ok('名前: 刻印の種類すべてに言葉がある(頭4字・後ろ2字まで)', D.RHYTHM_DUNGEON_AFFIXES.every((a) => { const n = D.RHYTHM_DUNGEON_AFFIX_NAMES[a.k]; return n && n.pre.length <= 4 && n.suf.length <= 2; }));
+const longest = Math.max(...D.RHYTHM_DUNGEON_GEAR_BASES.map((b) => b.name.length)) + 4 + 1 + 3;
+ok('名前: いちばん長い名前でも 16 字まで', longest <= 16, `${longest}字`);
+ok('名前: 知らない元は空', D.rhythmDungeonItemName({ base: 'zzz', affixes: [] }) === '');
+const st = { loot: [{ uid: 'a', base: 'mochi_band', affixes: [{ k: 'life', v: 50 }], plus: 0 }], gear: { arm: 'a' } };
+ok('数字: 名前を付けても効果は同じ(名前は保存しない)', D.rhythmDungeonGearStats(st).life === 150 && !/rhythmDungeonItemName[^\n]*storeSet/.test(src));
+ok('公開の印: 刻印の名前は偽', /const RHYTHM_DUNGEON_NAMES_RELEASE = false;/.test(screen) && /rhythmDungeonNamesOn = \(\) => RHYTHM_DUNGEON_NAMES_RELEASE === true \|\| rhythmDungeonHsPreviewOn\(\)/.test(screen));
+ok('画面: 拾った画面・装備の中身・店で同じ名前を出す', (screen.match(/rhythmDungeonShownName\((it|sel)\)/g) || []).length >= 3);
 
 console.log(ng ? `NG ${ng} 件` : '全部 OK');
 process.exit(ng ? 1 : 0);

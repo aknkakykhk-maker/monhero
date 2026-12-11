@@ -1,5 +1,5 @@
 require('../shared-serve'); // :8899 が無ければ立てる
-// ビートダンジョンのハクスラの追加(台帳 r1211-012)を実際のブラウザで通す。その1: 図鑑(装備の画面のタブ)
+// ビートダンジョンのハクスラの追加(台帳 r1211-012)を実際のブラウザで通す。その1: 図鑑(装備の画面のタブ)/ その2: 刻印の名前とレア度の見た目
 // 公開の印が偽なので、見る印(mh_rhythm_dungeon_v2_preview_proto・mh_rhythm_dungeon_hs_preview_proto)を入れて開く。
 //   node tools/mode/rhythm-dungeon-hs-browser-check.js            縦 390×844
 //   SHOT_DIR=<フォルダ> SHOT_W=320 SHOT_H=568 node …            止め絵も撮る
@@ -101,7 +101,34 @@ const click = (page, sel) => page.evaluate((s) => { const el = document.querySel
       const run = { ...rhythmDungeonNewRun('middle', Date.now(), RHYTHM_DUNGEON_STORE.today(), true), carried: ['seedband01'], loot: [{ uid: 'seedband01', base: 'mochi_band', rarity: 'N', affixes: [], plus: 2, floor: 1 }, { uid: 'newgreen01', base: 'oboro_leaf', rarity: 'N', affixes: [], plus: 0, floor: 2, isNew: true }] };
       await RHYTHM_DUNGEON_STORE.update((s) => rhythmDungeonCloseRun(s, rhythmDungeonRetreat({ ...run, next: null })));
     });
+    // その2: 刻印の名前(装備の中身)とレア度の枠
+    await click(page, '[data-rhythm-dungeon-gear-tab="all"]');
+    await click(page, '[data-rhythm-dungeon-item="seedmua001"]');
+    check('装備の中身: 刻印の名前(癒やしの みゅあのお守り・星)', await page.evaluate(() => (document.querySelector('[data-rhythm-dungeon-item-name]')?.innerText || '') === '癒やしの みゅあのお守り・星'));
+    check('持ち物の札: 伝説は金の枠・レアは紫の枠', await page.evaluate(() => !!document.querySelector('[data-rhythm-dungeon-item="seedmua001"].rf-L') && !!document.querySelector('[data-rhythm-dungeon-item="seedplate1"].rf-R')));
+    await shot(page, 'hs2-gear-names');
     check('潜りを終えると拾った物が図鑑に足される(持ち込んだ物は数えない)', await page.evaluate(async () => { const c = await storeGet('mh_rhythm_dungeon_collection_v1', null); return c.seen.oboro_leaf === 1 && c.seen.mochi_band === 5; }));
+    // 拾った画面(伝説・刻印2つ)
+    await page.evaluate(async () => {
+      const it = { uid: 'hsfoundL01', base: 'guard_crown', rarity: 'L', affixes: [{ k: 'curse', v: 25 }, { k: 'boss', v: 12 }], plus: 0, floor: 10, isNew: true };
+      const run = { ...rhythmDungeonNewRun('middle', Date.now(), RHYTHM_DUNGEON_STORE.today(), true), floor: 10, cleared: 10, loot: [it], found: it };
+      await RHYTHM_DUNGEON_STORE.update(() => ({ run, last: null }));
+    });
+    await openModeSelect(page);
+    await click(page, '[data-rhythm-mode-dungeon]');
+    check('拾った画面: 名前に刻印の言葉・伝説の光', await screenIs(page, 'found') && await page.evaluate(() => (document.querySelector('[data-rhythm-dungeon-item-name]')?.innerText || '') === '魔除けの 欠けた番人の冠・討伐' && !!document.querySelector('.mhdg-loot-art.shine-L')));
+    check('拾った画面: 名前が枠からはみ出さない', await page.evaluate(() => { const e = document.querySelector('[data-rhythm-dungeon-item-name]'); return !!e && e.scrollWidth <= e.clientWidth + 1; }));
+    await shot(page, 'hs2-found-legend');
+  }
+  if (HS_OFF) {
+    await page.evaluate(async () => {
+      const it = { uid: 'hsfoundL02', base: 'guard_crown', rarity: 'L', affixes: [{ k: 'curse', v: 25 }, { k: 'boss', v: 12 }], plus: 0, floor: 10, isNew: true };
+      const run = { ...rhythmDungeonNewRun('middle', Date.now(), RHYTHM_DUNGEON_STORE.today(), true), floor: 10, cleared: 10, loot: [it], found: it };
+      await RHYTHM_DUNGEON_STORE.update(() => ({ run, last: null }));
+    });
+    await openModeSelect(page);
+    await click(page, '[data-rhythm-mode-dungeon]');
+    check('見る印が無いときは元の名前・光も無し', await screenIs(page, 'found') && await page.evaluate(() => (document.querySelector('[data-rhythm-dungeon-item-name]')?.innerText || '') === '欠けた番人の冠' && !document.querySelector('.mhdg-loot-art.shine-L')));
   }
   check('画面の失敗が出ない', errors.length === 0, errors.slice(0, 3).join(' / '));
   await browser.close();

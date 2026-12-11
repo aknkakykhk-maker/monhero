@@ -31,6 +31,9 @@ const RHYTHM_DUNGEON_CODEX_RELEASE = false; // 図鑑(装備の画面のタブ)
 const RHYTHM_DUNGEON_HS_PREVIEW_KEY = 'mh_rhythm_dungeon_hs_preview_proto';
 const rhythmDungeonHsPreviewOn = () => { try { return typeof localStorage !== 'undefined' && localStorage.getItem(RHYTHM_DUNGEON_HS_PREVIEW_KEY) === '1'; } catch { return false; } };
 const rhythmDungeonCodexOn = () => RHYTHM_DUNGEON_CODEX_RELEASE === true || rhythmDungeonHsPreviewOn();
+const RHYTHM_DUNGEON_NAMES_RELEASE = false; // 刻印の名前(接頭語・接尾語)とレア度の見た目(その2)
+const rhythmDungeonNamesOn = () => RHYTHM_DUNGEON_NAMES_RELEASE === true || rhythmDungeonHsPreviewOn();
+const rhythmDungeonShownName = (it) => rhythmDungeonItemName(it, rhythmDungeonNamesOn());
 function RhythmDungeonHsPreviewSwitch() {
   const [on, setOn] = React.useState(() => rhythmDungeonHsPreviewOn());
   const set = (v) => { try { if (v) localStorage.setItem(RHYTHM_DUNGEON_HS_PREVIEW_KEY, '1'); else localStorage.removeItem(RHYTHM_DUNGEON_HS_PREVIEW_KEY); } catch (e) { /* 入れられなくても止めない */ } setOn(v); };
@@ -364,6 +367,16 @@ const RHYTHM_DUNGEON_CSS = `
 .mhdg-rar.r-N{border-color:#94a3b8;background:#1e293b;color:#e2e8f0}.mhdg-rar.r-U{border-color:#38bdf8;background:#082f49;color:#bae6fd}
 .mhdg-rar.r-R{border-color:#c084fc;background:#3b0764;color:#f5d0fe}.mhdg-rar.r-L{border-color:#facc15;background:#422006;color:#fde68a}
 .mhdg-loot-nm{font-size:20px;font-weight:900;line-height:1.2;text-align:center;white-space:nowrap}
+.mhdg-loot-nm{max-width:100%;overflow:hidden;text-overflow:ellipsis}.mhdg-loot-nm.s16{font-size:16px}.mhdg-loot-nm.s13{font-size:13px}
+.mhdg-loot-art.shine-R::before{width:220px;height:220px;background:radial-gradient(closest-side,rgba(192,132,252,.75),rgba(192,132,252,0))}
+.mhdg-loot-art.shine-L::before{width:240px;height:240px;background:radial-gradient(closest-side,rgba(250,204,21,.8),rgba(250,204,21,0))}
+.mhdg-loot-art.shine-L::after{content:"";position:absolute;width:250px;height:250px;border-radius:999px;background:repeating-conic-gradient(rgba(253,224,71,.35) 0 8deg,rgba(253,224,71,0) 8deg 30deg);-webkit-mask:radial-gradient(closest-side,#000 40%,transparent);mask:radial-gradient(closest-side,#000 40%,transparent);animation:mhdg-rays 9s linear infinite}
+@keyframes mhdg-rays{to{transform:rotate(360deg)}}
+.mhdg-loot-art.shine-L::after{z-index:0}.mhdg-loot-art.shine-L .mhdg-gic{z-index:1}
+@media (prefers-reduced-motion:reduce){.mhdg-loot-art.shine-L::after{animation:none}}
+.mhdg-it.rf-R{border-color:#c084fc}
+.mhdg-it.rf-L{border-color:#facc15;background:linear-gradient(180deg,rgba(66,32,6,.85),rgba(18,10,44,.7))}
+.mhdg-it.rf-L.on,.mhdg-it.rf-R.on{border:2px solid #fde047}
 .mhdg-loot-sl{font-size:11px;font-weight:700;color:#c4b5fd}
 .mhdg-fx{width:100%;border-radius:16px;border:2px solid #c084fc;background:rgba(18,10,44,.85);padding:8px 12px;display:flex;flex-direction:column;gap:4px}
 .mhdg-fx.r-N{border-color:#94a3b8}.mhdg-fx.r-U{border-color:#38bdf8}.mhdg-fx.r-L{border-color:#facc15}
@@ -572,7 +585,7 @@ const RhythmDungeonGearScreen = ({ st, onBack, css, endless = false }) => {
           <div className={`mhdg-seg ${codexOn ? 'mhdg-tabs5' : 'mhdg-tabs4'}`}>{[['all', '全部'], ...RHYTHM_DUNGEON_SLOTS.map((x) => [x.id, x.name]), ...(codexOn ? [['codex', '図鑑']] : [])].map(([id, lb]) => <button key={id} type="button" data-rhythm-dungeon-gear-tab={id} className={tab === id ? 'on' : ''} onClick={() => setTab(id)}><b>{lb}</b></button>)}</div>
           {tab === 'codex' ? <RhythmDungeonCodexGrid codex={codex} pick={codexPick} onPick={setCodexPick} /> : items.length ? <div className="mhdg-inv">
             {items.map((it) => (
-              <button key={it.uid} type="button" data-rhythm-dungeon-item={it.uid} className={`mhdg-it${pick === it.uid ? ' on' : ''}`} onClick={() => choose(it.uid)}>
+              <button key={it.uid} type="button" data-rhythm-dungeon-item={it.uid} className={`mhdg-it${pick === it.uid ? ' on' : ''}${rhythmDungeonNamesOn() ? ` rf-${it.rarity}` : ''}`} onClick={() => choose(it.uid)}>
                 {Object.values(lo).includes(it.uid) ? <span className="eq">付</span> : null}{it.isNew ? <span className="nw">NEW</span> : null}
                 <RhythmDungeonGearArt item={it} size={44} /><span className="nm">{RHYTHM_DUNGEON_GEAR_BY_ID[it.base].name}</span></button>))}
           </div> : <p className="mhdg-note" style={{ padding: '16px 0' }}>{gear.items.length ? 'この枠の物はまだ無い' : 'ダンジョンで拾った物がここに並ぶ'}</p>}
@@ -580,7 +593,7 @@ const RhythmDungeonGearScreen = ({ st, onBack, css, endless = false }) => {
         {tab === 'codex' ? <div className="mhdg-col"><RhythmDungeonCodexDetail codex={codex} baseId={codexPick} /></div> : <div className="mhdg-col">
           <div className="mhdg-dt">
             {sel ? <>
-              <h3><span className="t">{selBase.name}{sel.plus > 0 ? ` +${sel.plus}` : ''}</span><em className={`r-${sel.rarity}`}>{RHYTHM_DUNGEON_RARITY_BY_ID[sel.rarity].name}</em>{sel.lock ? <em className="lk">鍵</em> : null}</h3>
+              <h3><span className="t" data-rhythm-dungeon-item-name>{rhythmDungeonShownName(sel)}{sel.plus > 0 ? ` +${sel.plus}` : ''}</span><em className={`r-${sel.rarity}`}>{RHYTHM_DUNGEON_RARITY_BY_ID[sel.rarity].name}</em>{sel.lock ? <em className="lk">鍵</em> : null}</h3>
               {rhythmDungeonItemLines(sel).map((l, i) => <p key={i} className={l.kind}>{l.kind === 'sub' ? '刻印: ' : ''}{l.text}</p>)}
               {nowIt ? <p className="cmp">いまの{RHYTHM_DUNGEON_SLOTS.find((x) => x.id === selBase.slot).name}: {RHYTHM_DUNGEON_GEAR_BY_ID[nowIt.base].name}</p> : null}
               {endless ? <p className="cmp">素潜りで潜ると持ち込まない</p> : null}
@@ -882,8 +895,8 @@ const RhythmDungeonScreen = ({ kind = 'dungeon', onBack, onPlayFloor, bestRecord
         <div className="mhdg-band"><b>落とし物を拾った</b></div>
         <div className="mhdg-body mhdg-found">
           <div className="mhdg-col" style={{ flex: 1, alignItems: 'center' }}>
-            <div className="mhdg-loot-art"><RhythmDungeonGearArt item={it} size={132} /><span className={`mhdg-rar r-${it.rarity}`}>{rr.name}</span></div>
-            <h2 className="mhdg-loot-nm">{b.name}</h2>
+            <div className={`mhdg-loot-art${rhythmDungeonNamesOn() ? ` shine-${it.rarity}` : ''}`}><RhythmDungeonGearArt item={it} size={132} /><span className={`mhdg-rar r-${it.rarity}`}>{rr.name}</span></div>
+            {(() => { const nm = rhythmDungeonShownName(it); return <h2 className={`mhdg-loot-nm${nm.length > 18 ? ' s13' : nm.length > 13 ? ' s16' : ''}`} data-rhythm-dungeon-item-name>{nm}</h2>; })()}
             <span className="mhdg-loot-sl">{slot.name}の枠 ・ B{it.floor} で拾った</span>
           </div>
           <div className="mhdg-col" style={{ justifyContent: 'center' }}>
@@ -944,7 +957,7 @@ const RhythmDungeonScreen = ({ kind = 'dungeon', onBack, onPlayFloor, bestRecord
                   <RhythmDungeonBoonChip id={id} /><span style={{ minWidth: 0 }}><b>{bo.name}</b><small>{bo.desc}</small></span>{price('boon')}</button>) : null; })}
               {it && ib ? (
                 <button type="button" data-rhythm-dungeon-shop="item" className={`mhdg-card${shopPick === 'item' ? ' on' : ''}`} disabled={!rhythmDungeonShopCan(run, 'item')} onClick={() => setShopPick('item')}>
-                  <RhythmDungeonGearArt item={it} size={40} /><span style={{ minWidth: 0 }}><b>{ib.name}</b><small>{ir ? ir.name : ''} ・ {ib.desc}</small></span>{price('item')}</button>) : null}
+                  <RhythmDungeonGearArt item={it} size={40} /><span style={{ minWidth: 0 }}><b>{rhythmDungeonShownName(it)}</b><small>{ir ? ir.name : ''} ・ {ib.desc}</small></span>{price('item')}</button>) : null}
             </div>
             <div className="mhdg-foot" style={{ paddingLeft: 0, paddingRight: 0 }}>
               <PlateButton thin data-rhythm-dungeon-shop-leave disabled={busy} onClick={shopLeave}>店を出る</PlateButton>
