@@ -80,6 +80,7 @@ function RhythmSongSelectScreen({
   onOpenRanking,
   onPlaySong,
   onListenSong = null,
+  onListenOptions = null,
   onToggleRhythmSetting,
   quickClearCounts,
   quickRhythmBackgroundVisible,
@@ -623,6 +624,7 @@ function RhythmSongSelectScreen({
     spotClass: spotClass,
     onPlay: onPlaySong,
     onListen: debugAll || raidChallenge ? null : onListenSong,
+    onListenOptions: debugAll || raidChallenge ? null : onListenOptions,
     notice: debugAll ? null : React.createElement(AssistantBubble, {
       scene: "rhythmHome",
       compact: true

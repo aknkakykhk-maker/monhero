@@ -699,6 +699,7 @@ const serve = () => new Promise((r) => { const s = http.createServer((req, res) 
       const page = await (await browser.newContext({ viewport: sh.vp || (sh.land ? { width: 844, height: 390 } : { width: 390, height: 844 }), hasTouch: true, isMobile: true, deviceScaleFactor: 2 })).newPage();
       const errors = []; page.on('pageerror', (e) => errors.push(String(e)));
       await page.route(/supabase\.co/, (route) => route.fulfill({ status: 200, contentType: 'application/json', body: '[]' }));
+      if (sh.ax || sh.frame) await require('../boot/lib/whole-game').useWholeGame(page); // 本体を切れ端でなく丸ごと読ませる(書き換えを効かせる)
       if (sh.ax) { // 台本は変えずに、撮るときだけ行に〔演出〕(ax)を差し込む(配信JSの XMAS_NOVEL_AX_MOMENT の前で台本の行へ足す)
         await page.route(/game-system\.compiled\.js/, async (route) => {
           const res = await route.fetch();
