@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: aeae2fe7b400bd92
+// source-sha256: 65067ff3567662dc
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -40879,26 +40879,23 @@ async function cloudBackupNowOnce() {
     const slots = await mhCloudReadSlots(session);
     const cur = slots && slots.latest;
     const mine = cur && cloudSafeId(cur.device_id) && cloudSafeId(cur.device_id) === cloudDeviceId() && cloudStateIsMine(cloudReadState(), session);
-    if (mine) {
-      const localHash = await cloudSha256Hex(JSON.stringify(cloudCollectLocal()));
-      if (cloudSafeHash(cur.hash) && cur.hash === localHash) {
-        cloudWriteState({
-          userId: session.user_id,
-          lastRev: Number(cur.rev),
-          lastHash: localHash,
-          lastAt: Date.now(),
-          conflictRev: null,
-          deviceId: cloudDeviceId()
-        });
-        return {
-          ok: true,
-          rev: Number(cur.rev),
-          size: cur.size_bytes,
-          at: Date.now(),
-          same: true
-        };
-      }
-      r = await cloudPutLocalTo(session, 'latest', Number(cur.rev));
+    const localHash = mine ? await cloudSha256Hex(JSON.stringify(cloudCollectLocal())) : '';
+    if (mine && cloudSafeHash(cur.hash) && cur.hash === localHash) {
+      cloudWriteState({
+        userId: session.user_id,
+        lastRev: Number(cur.rev),
+        lastHash: localHash,
+        lastAt: Date.now(),
+        conflictRev: null,
+        deviceId: cloudDeviceId()
+      });
+      return {
+        ok: true,
+        rev: Number(cur.rev),
+        size: cur.size_bytes,
+        at: Date.now(),
+        same: true
+      };
     } else {
       cloudWriteState({
         conflictRev: cur ? Number(cur.rev) : (Number(expected) || 0) + 1

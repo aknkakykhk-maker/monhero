@@ -293,14 +293,13 @@ async function cloudBackupNowOnce() {
     const slots = await mhCloudReadSlots(session);
     const cur = slots && slots.latest;
     const mine = cur && cloudSafeId(cur.device_id) && cloudSafeId(cur.device_id) === cloudDeviceId() && cloudStateIsMine(cloudReadState(), session);
-    if (mine) {
-      // この端末が書いた版(控えを書けずに終わった・別のタブ)。中身が同じなら版を合わせるだけ、違えば1回だけその版の上に書く
-      const localHash = await cloudSha256Hex(JSON.stringify(cloudCollectLocal()));
-      if (cloudSafeHash(cur.hash) && cur.hash === localHash) {
-        cloudWriteState({ userId: session.user_id, lastRev: Number(cur.rev), lastHash: localHash, lastAt: Date.now(), conflictRev: null, deviceId: cloudDeviceId() });
-        return { ok: true, rev: Number(cur.rev), size: cur.size_bytes, at: Date.now(), same: true };
-      }
-      r = await cloudPutLocalTo(session, 'latest', Number(cur.rev));
+    // この端末が書いた版(控えを書けずに終わった・別のタブ)で、中身が同じなら版を合わせるだけ。
+    // 中身が違うときは書き直さない(ミハリの再確認・2026-12-11): 端末の保存領域を丸ごと移すと、端末の id も状態も同じになり、
+    // 「この端末の版」に見えても実は別の端末の版のことがある。そのときは下の止まりへ回し、選ぶ窓で決めてもらう
+    const localHash = mine ? await cloudSha256Hex(JSON.stringify(cloudCollectLocal())) : '';
+    if (mine && cloudSafeHash(cur.hash) && cur.hash === localHash) {
+      cloudWriteState({ userId: session.user_id, lastRev: Number(cur.rev), lastHash: localHash, lastAt: Date.now(), conflictRev: null, deviceId: cloudDeviceId() });
+      return { ok: true, rev: Number(cur.rev), size: cur.size_bytes, at: Date.now(), same: true };
     } else {
       // ほかの端末の版。読み取りに失敗して相手が分からなくても、止まりの印は必ず残す(黙って上書きしない)
       cloudWriteState({ conflictRev: cur ? Number(cur.rev) : (Number(expected) || 0) + 1 });

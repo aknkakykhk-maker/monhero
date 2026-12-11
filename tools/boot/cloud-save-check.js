@@ -202,7 +202,12 @@ const run = async () => {
   E.store.set('mh_cloud_backup_v1', JSON.stringify({ ...eState, lastRev: 1 }));
   E.store.set('mh_gold', '7');
   const self = await E.api.mhCloudBackupNow();
-  check('指摘1: クラウドの最新がこの端末の書いた版なら、止まりにせず書き直す', self.ok && !JSON.parse(E.store.get('mh_cloud_backup_v1')).conflictRev && (await E.api.cloudDecode(server.objects.get(server.rows.latest.object_path))).data.mh_gold === '7');
+  check('状態が古いだけでも中身が違えば書き直さず、止めて選ばせる(上書きしない)', !self.ok && self.reason === 'conflict' && (await E.api.cloudDecode(server.objects.get(server.rows.latest.object_path))).data.mh_gold === '6');
+  // 中身が同じなら止めずに版を合わせる
+  E.store.set('mh_gold', '6');
+  E.store.set('mh_cloud_backup_v1', JSON.stringify({ ...JSON.parse(E.store.get('mh_cloud_backup_v1')), lastRev: 1, conflictRev: null }));
+  const same = await E.api.mhCloudBackupNow();
+  check('この端末の版で中身も同じなら、止めずに版を合わせる', same.ok && same.same && JSON.parse(E.store.get('mh_cloud_backup_v1')).lastRev === server.rows.latest.rev);
   // 読み取りに失敗しても止まりの印は残す
   const F = makeDevice({ mh_gold: '8', mh_masu_mons: '[]' });
   server.failRead = true;
@@ -244,6 +249,18 @@ const run = async () => {
   Q.store.set('mh_gold', '1000');
   const q2 = await Q.api.mhCloudBackupNow();
   check('写した先でもクラウドで戻したあとは続けて預けられる', pr.ok && q2.ok && !JSON.parse(Q.store.get('mh_cloud_backup_v1')).conflictRev);
+  // ---- ミハリの再確認(残り1点): 端末の保存領域を丸ごと移した(mhcloud_device_v1 も同じ) ----
+  await A.api.mhCloudForget();
+  const R = makeDevice({ mh_gold: '10', mh_masu_mons: '[]' });
+  await R.api.mhCloudBackupNow();
+  const S = makeDevice(Object.fromEntries([...R.store]));
+  check('丸ごと移すと端末の id も同じ(この場面を作れている)', S.store.get('mhcloud_device_v1') === R.store.get('mhcloud_device_v1'));
+  R.store.set('mh_gold', '20');
+  const r2 = await R.api.mhCloudBackupNow();
+  const cloudR = JSON.stringify(server.rows.latest);
+  S.store.set('mh_gold', '30');
+  const s1 = await S.api.mhCloudBackupNow();
+  check('丸ごと移した端末が預けても、もう一方の端末のクラウドを上書きしない', r2.ok && !s1.ok && s1.reason === 'conflict' && JSON.stringify(server.rows.latest) === cloudR);
   check('形の壊れた状態でも自動は入のまま読む', (() => { D.store.set('mh_cloud_backup_v1', '{"auto":"x"}'); return true; })() && D.api.cloudReadState().auto === true);
 };
 
