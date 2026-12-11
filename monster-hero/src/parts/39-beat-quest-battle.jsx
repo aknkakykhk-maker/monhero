@@ -140,11 +140,12 @@ const BeatQuestTechSheet = ({ party, onClose }) => {
   const [slot, setSlot] = React.useState(0);
   const m = party.members[slot] || party.members[0];
   const lv = beatQuestLevelOf(m.exp).lv;
-  const on = beatQuestLoadout(m.sp, lv, party.techs && party.techs[m.sp]).map((t) => t.id);
+  const key = beatQuestMemberKey(m);
+  const on = beatQuestLoadout(m.sp, lv, party.techs && party.techs[key]).map((t) => t.id);
   const all = [...beatQuestTechsOf(m.sp)].sort((a, b) => a.rank - b.rank || a.power - b.power);
   const toggle = (t) => {
-    if (on.includes(t.id)) { if (on.length > 1) void beatQuestSetTechs(m.sp, on.filter((x) => x !== t.id)); return; }
-    if (on.length < BEAT_QUEST_TECH_MAX) void beatQuestSetTechs(m.sp, [...on, t.id]);
+    if (on.includes(t.id)) { if (on.length > 1) void beatQuestSetTechs(key, on.filter((x) => x !== t.id)); return; }
+    if (on.length < BEAT_QUEST_TECH_MAX) void beatQuestSetTechs(key, [...on, t.id]);
   };
   return (
     <ModalSheet title="技の付け替え" onClose={onClose}>
@@ -153,7 +154,7 @@ const BeatQuestTechSheet = ({ party, onClose }) => {
         <div className="who">
           {party.members.map((x, i) => (
             <button key={i} type="button" aria-pressed={i === slot} onClick={() => setSlot(i)}>
-              <img src={beatQuestFaceSrc(x.sp)} alt="" draggable={false} /><b>{beatQuestMonName(x.sp)}</b>
+              <img src={beatQuestFaceSrc(x.sp)} alt="" draggable={false} /><b>{x.name || beatQuestMonName(x.sp)}</b>
             </button>
           ))}
         </div>
@@ -238,7 +239,7 @@ const BeatQuestBattle = ({ st, onBack, onPlay }) => {
           <BeatQuestFoeAct key={`fact${b.log.length}`} log={last} aim={last && last.k === 'foe' ? last.aim : -1} />
           {b.members.map((m, i) => (
             <div key={`${i}-${b.log.length}`} className={`mhqb-mem${now && now.who === 'ally' && now.i === i ? ' now' : ''}${m.hp <= 0 ? ' down' : ''}${last && last.k === 'foe' && last.v > 0 && (last.target === 'all' || last.aim === i) ? ' hurt' : ''}`}>
-              <img src={beatQuestFaceSrc(m.sp)} alt="" draggable={false} />
+              {m.colors && typeof BeatQuestMemberArt === 'function' ? <BeatQuestMemberArt m={m} color="#3b3566" /> : <img src={beatQuestFaceSrc(m.sp)} alt="" draggable={false} />}
               <b>{nameOf(m)}</b>
               <div className="mhqb-hp"><i style={{ width: `${(m.hp / m.hpMax) * 100}%`, background: '#34d399' }} /></div>
               <span className="mhqb-num">{m.hp} / {m.hpMax}</span>

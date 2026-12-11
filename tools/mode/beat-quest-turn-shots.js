@@ -13,7 +13,7 @@ const ROOT = path.resolve(__dirname, '..', '..');
 const args = process.argv.slice(2), argOf = (k, d) => { const i = args.indexOf(k); return i >= 0 ? args[i + 1] : d; };
 const OUT = path.resolve(argOf('--out', '.')), PORT = Number(argOf('--port', 9416)), FPS = Number(argOf('--fps', 20));
 const SIZES = String(argOf('--sizes', '390x844')).split(',').map((s) => s.split('x').map(Number));
-const SHEET = args.includes('--sheet'); // クエストの画面と技の付け替えの窓も撮る
+const SHEET = args.includes('--sheet'), MASU = args.includes('--masu'); // --masu … 撮るブラウザに育てたマスモン2体を置き、選ぶ窓で連れてくる // クエストの画面と技の付け替えの窓も撮る
 const RUN = args.includes('--run'), TURNS = Number(argOf('--turns', RUN ? 80 : 4)), VIDEO = args.includes('--video');
 const PARTY = String(argOf('--party', '')).split(',').filter(Boolean); // 例 Jack,Pandora,Mocchi(撮るブラウザの中だけの隊員)
 const TMP = fs.mkdtempSync(path.join(os.tmpdir(), 'mh-quest-turn-shots-'));
@@ -96,6 +96,7 @@ const HANDS = ([from, notesIn]) => {
       page.on('pageerror', (e) => errors.push(`${tag} ${String((e && e.message) || e).slice(0, 200)}`));
       await page.route(/supabase\.co/, (r) => r.abort());
       await page.addInitScript(INIT);
+      if (MASU) await page.addInitScript(() => { localStorage.setItem('mh_masu_mons', JSON.stringify([{ id: 'mm-shot-1', baseId: 'Golem', name: 'ゴロすけ', colors: ['#ff6b9d', '#ffd166', null], createdAt: 2 }, { id: 'mm-shot-2', baseId: 'Kyubi', name: 'こんこん', colors: ['#7dd3fc'], createdAt: 1 }])); });
       if (PARTY.length === 3) await page.addInitScript((sp) => { localStorage.setItem('mh_beat_quest_party_v1', JSON.stringify({ members: sp.map((x) => ({ sp: x, exp: 0 })), bank: {} })); }, PARTY);
       const clickText = (p) => page.evaluate((s) => { const rx = new RegExp(s); const x = [...document.querySelectorAll('button')].find((b) => rx.test((b.innerText || '').replace(/\s+/g, ' ').trim())); if (!x) return false; x.click(); return true; }, p);
       page.closeOverlays = async () => {
@@ -136,6 +137,14 @@ const HANDS = ([from, notesIn]) => {
         await shot(page, 'tech-sheet-3', 0, true);
         await page.evaluate(() => { const b = [...document.querySelectorAll('[role="dialog"] button')].find((x) => /^閉じる$/.test((x.innerText || '').trim())); if (b) b.click(); });
         await page.waitForTimeout(400);
+      }
+      if (!state && MASU) {
+        await page.evaluate(() => document.querySelector('[data-beat-quest-slot="0"]').click());
+        await page.waitForSelector('[data-beat-quest-pick-masu]', { timeout: 15000 });
+        await shot(page, 'pick-masu', 0, true);
+        await page.evaluate(() => document.querySelector('[data-beat-quest-pick-masu] button').click());
+        await page.waitForTimeout(600);
+        await shot(page, 'quest-masu', 0);
       }
       if (state) await page.evaluate((b) => BEAT_QUEST_STORE.update(() => ({ battle: b })), state);
       else await page.evaluate(() => document.querySelector('[data-beat-quest-start]').click());

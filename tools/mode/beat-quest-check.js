@@ -41,6 +41,10 @@ ok('付けた技(techs)が無い古い保存値は、項目を足さずにその
 const p2 = Q.beatQuestNormalizeParty({ members: [{ sp: 'Mocchi', exp: 5 }], techs: { Mocchi: ['sk-1', 'sk-1', 3, '', 'sk-2', 'sk-3', 'sk-4', 'sk-5'], Nope: ['sk-9'], Tiger: 'x' } });
 ok('付けた技: 種族ごとに文字の id を4つまで・かぶりと壊れた値と知らない種族は外す', JSON.stringify(p2.techs) === JSON.stringify({ Mocchi: ['sk-1', 'sk-2', 'sk-3', 'sk-4'] }) && p2.members[0].exp === 5);
 ok('付けた技: 正規化をもう一度通しても変わらない', JSON.stringify(Q.beatQuestNormalizeParty(p2)) === JSON.stringify(p2));
+const p3 = Q.beatQuestNormalizeParty({ members: [{ sp: 'Golem', from: 'mm-1', name: ' ゴロ ', colors: ['#f00', 5, null], exp: 30 }, { sp: 'Nope', from: 'mm-2' }, { sp: 'Pixie', from: 'bad id!' }], bank: { 'm:mm-1': 40, 'm:bad id': 3, Tiger: 2 }, techs: { 'm:mm-1': ['sk-1'], 'm:!!': ['x'] } });
+ok('育てたマスモン: 種族・名前・染めた色・元の id だけを写す(壊れた色は null・知らない種族と壊れた id は戻す)', p3.members[0].from === 'mm-1' && p3.members[0].name === 'ゴロ' && JSON.stringify(p3.members[0].colors) === JSON.stringify(['#f00', null, null]) && p3.members[1].sp === 'Tiger' && !p3.members[1].from && !p3.members[2].from);
+ok('育てたマスモン: 経験値と付けた技は「m:元の id」でしまう(壊れた名前は外す)', p3.bank['m:mm-1'] === 40 && !('m:bad id' in p3.bank) && p3.bank.Tiger === 2 && JSON.stringify(p3.techs) === JSON.stringify({ 'm:mm-1': ['sk-1'] }));
+ok('育てたマスモン: 正規化をもう一度通しても変わらない', JSON.stringify(Q.beatQuestNormalizeParty(p3)) === JSON.stringify(p3));
 const week = Q.beatQuestWeekKey(Date.UTC(2026, 11, 16, 3));
 const b0 = Q.beatQuestNormalizeBest({ week: '2000-01-03', best: 999, wins: 3 }, week);
 ok('自己ベストは週が替わると0から', b0.best === 0 && b0.wins === 0 && b0.week === week);
@@ -118,7 +122,8 @@ const multi = read('monster-hero/src/parts/77-screen-rhythm-multi.jsx');
 ok('印の無い端末は今の2枚(RhythmDungeonModeTiles)のまま', multi.includes(": ms.multi && ms.onDungeon && typeof RhythmDungeonModeTiles === 'function' && <RhythmDungeonModeTiles onDungeon={ms.onDungeon} onEndless={ms.onEndless} />}") && multi.includes('ms.onHub && typeof RhythmBeatHubTile'));
 const screen = read('monster-hero/src/parts/80-screen-rhythm-quest.jsx');
 const sKeys = [...screen.matchAll(/'(mh_[a-z0-9_]+)'/g)].map((m) => m[1]);
-ok('画面の部品も既存の mh_* を直接書かない(出てくるのは新しい見る印だけ)', sKeys.every((k) => k === 'mh_beat_quest_preview_proto'), sKeys.join(','));
+ok('画面の部品も既存の mh_* を直接書かない(出てくるのは新しい見る印と、読むだけの育てたマスモン)', sKeys.every((k) => k === 'mh_beat_quest_preview_proto' || k === 'mh_masu_mons'), sKeys.join(','));
+ok('育てたマスモン(mh_masu_mons)は読むだけ(storeGet だけ・storeSet しない)', !/storeSet\(\s*'mh_masu_mons'/.test(screen) && /storeGet\('mh_masu_mons'/.test(screen));
 
 console.log(ng ? `\nNG ${ng} 件` : '\nすべて OK');
 process.exit(ng ? 1 : 0);

@@ -107,6 +107,30 @@ const BEAT_QUEST_SPECIES = Object.freeze({
 });
 const BEAT_QUEST_SPECIES_IDS = Object.freeze(Object.keys(BEAT_QUEST_SPECIES));
 const BEAT_QUEST_DEFAULT_PARTY = Object.freeze(['Mocchi', 'Tiger', 'Pixie']);
+const BEAT_QUEST_ELEMENT_IDS = Object.freeze(['fire', 'water', 'wind', 'earth']);
+const beatQuestSpeciesOf = id => {
+  if (typeof id !== 'string') return null;
+  if (BEAT_QUEST_SPECIES[id]) return BEAT_QUEST_SPECIES[id];
+  const base = typeof ALL_PLAYER_MONSTERS === 'object' && ALL_PLAYER_MONSTERS ? ALL_PLAYER_MONSTERS[id] : null;
+  if (!base || base.debugOnly) return null;
+  let h = 0;
+  for (const c of id) h = h * 31 + c.charCodeAt(0) >>> 0;
+  const atk = Math.max(10, Math.min(20, Math.round(8 + (Number(base.baseAtk) || 140) / 18)));
+  const hp = Math.max(70, Math.min(150, Math.round(50 + (Number(base.baseHp) || 500) / 10)));
+  const skill = (Number(base.baseHp) || 0) >= 700 ? 'heal' : (Number(base.baseGuts) || 0) >= 160 ? 'stall' : 'blast';
+  const skillName = base.unique && typeof base.unique.name === 'string' ? base.unique.name.slice(0, 10) : '必殺';
+  return Object.freeze({
+    id,
+    el: BEAT_QUEST_ELEMENT_IDS[h % 4],
+    atk,
+    hp,
+    skill,
+    skillName
+  });
+};
+const BEAT_QUEST_FROM_RE = /^[\w:.-]{1,64}$/;
+const beatQuestMemberKey = m => m && m.from ? `m:${m.from}` : m && m.sp || '';
+const beatQuestKeyOk = k => typeof k === 'string' && (!!BEAT_QUEST_SPECIES[k] || /^m:/.test(k) && BEAT_QUEST_FROM_RE.test(k.slice(2)));
 const BEAT_QUEST_BOSSES = Object.freeze([Object.freeze({
   id: 'lamia',
   name: 'ラミア',
@@ -167,26 +191,36 @@ const beatQuestNormalizeParty = raw => {
     length: BEAT_QUEST_SLOTS
   }, (_, i) => {
     const m = list[i] && typeof list[i] === 'object' ? list[i] : null;
-    const sp = m && BEAT_QUEST_SPECIES[m.sp] ? m.sp : BEAT_QUEST_DEFAULT_PARTY[i];
-    const exp = m && Number.isFinite(Number(m.exp)) ? Math.max(0, Math.floor(Number(m.exp))) : 0;
-    const name = m && typeof m.name === 'string' && m.name.trim() ? m.name.trim().slice(0, 12) : '';
+    const from = m && typeof m.from === 'string' && BEAT_QUEST_FROM_RE.test(m.from) ? m.from : '';
+    const okSp = m && (BEAT_QUEST_SPECIES[m.sp] || from && beatQuestSpeciesOf(m.sp));
+    const sp = okSp ? m.sp : BEAT_QUEST_DEFAULT_PARTY[i];
+    const exp = okSp && Number.isFinite(Number(m.exp)) ? Math.max(0, Math.floor(Number(m.exp))) : 0;
+    const name = okSp && typeof m.name === 'string' && m.name.trim() ? m.name.trim().slice(0, 12) : '';
+    const colors = okSp && from && Array.isArray(m.colors) ? m.colors.slice(0, 8).map(c => typeof c === 'string' && c.length <= 32 ? c : null) : [];
     return {
       sp,
       exp,
+      ...(okSp && from ? {
+        from
+      } : {}),
       ...(name ? {
         name
+      } : {}),
+      ...(colors.some(c => c !== null) ? {
+        colors
       } : {})
     };
   });
   const bank = {};
-  if (raw && raw.bank && typeof raw.bank === 'object') for (const id of BEAT_QUEST_SPECIES_IDS) {
-    const v = Number(raw.bank[id]);
-    if (Number.isFinite(v) && v > 0) bank[id] = Math.floor(v);
+  if (raw && raw.bank && typeof raw.bank === 'object') for (const [k, x] of Object.entries(raw.bank)) {
+    const v = Number(x);
+    if (beatQuestKeyOk(k) && Number.isFinite(v) && v > 0) bank[k] = Math.floor(v);
   }
   const techs = {};
-  if (raw && raw.techs && typeof raw.techs === 'object') for (const id of BEAT_QUEST_SPECIES_IDS) {
-    const list = Array.isArray(raw.techs[id]) ? [...new Set(raw.techs[id].filter(x => typeof x === 'string' && x.length > 0 && x.length <= 24))].slice(0, 4) : [];
-    if (list.length) techs[id] = list;
+  if (raw && raw.techs && typeof raw.techs === 'object') for (const [k, x] of Object.entries(raw.techs)) {
+    if (!beatQuestKeyOk(k)) continue;
+    const list = Array.isArray(x) ? [...new Set(x.filter(y => typeof y === 'string' && y.length > 0 && y.length <= 24))].slice(0, 4) : [];
+    if (list.length) techs[k] = list;
   }
   return {
     members,
@@ -208,7 +242,7 @@ const beatQuestNormalizeBest = (raw, week = beatQuestWeekKey()) => {
   };
 };
 const beatQuestMemberStats = m => {
-  const sp = BEAT_QUEST_SPECIES[m && m.sp] || BEAT_QUEST_SPECIES.Mocchi;
+  const sp = beatQuestSpeciesOf(m && m.sp) || BEAT_QUEST_SPECIES.Mocchi;
   const lv = beatQuestLevelOf(m && m.exp).lv;
   return {
     sp: sp.id,
@@ -875,10 +909,17 @@ const beatQuestTurnStart = ({
       hp: 100
     };
     const c = Array.isArray(carry) && carry[i] && Number.isFinite(carry[i].hp) ? Math.max(0, Math.min(st.hp, Math.round(carry[i].hp))) : st.hp;
-    const saved = party.techs && party.techs[m.sp];
+    const key = typeof beatQuestMemberKey === 'function' ? beatQuestMemberKey(m) : m.sp;
+    const saved = party.techs && party.techs[key];
     return {
       sp: m.sp,
       name: m.name || '',
+      ...(m.from ? {
+        from: m.from
+      } : {}),
+      ...(m.colors ? {
+        colors: m.colors
+      } : {}),
       lv: st.lv,
       atk: st.atk,
       hpMax: st.hp,
@@ -1434,14 +1475,15 @@ const BeatQuestTechSheet = ({
   const [slot, setSlot] = React.useState(0);
   const m = party.members[slot] || party.members[0];
   const lv = beatQuestLevelOf(m.exp).lv;
-  const on = beatQuestLoadout(m.sp, lv, party.techs && party.techs[m.sp]).map(t => t.id);
+  const key = beatQuestMemberKey(m);
+  const on = beatQuestLoadout(m.sp, lv, party.techs && party.techs[key]).map(t => t.id);
   const all = [...beatQuestTechsOf(m.sp)].sort((a, b) => a.rank - b.rank || a.power - b.power);
   const toggle = t => {
     if (on.includes(t.id)) {
-      if (on.length > 1) void beatQuestSetTechs(m.sp, on.filter(x => x !== t.id));
+      if (on.length > 1) void beatQuestSetTechs(key, on.filter(x => x !== t.id));
       return;
     }
-    if (on.length < BEAT_QUEST_TECH_MAX) void beatQuestSetTechs(m.sp, [...on, t.id]);
+    if (on.length < BEAT_QUEST_TECH_MAX) void beatQuestSetTechs(key, [...on, t.id]);
   };
   return React.createElement(ModalSheet, {
     title: "技の付け替え",
@@ -1460,7 +1502,7 @@ const BeatQuestTechSheet = ({
     src: beatQuestFaceSrc(x.sp),
     alt: "",
     draggable: false
-  }), React.createElement("b", null, beatQuestMonName(x.sp))))), React.createElement("p", {
+  }), React.createElement("b", null, x.name || beatQuestMonName(x.sp))))), React.createElement("p", {
     className: "cnt"
   }, "付けた技 ", on.length, " / ", BEAT_QUEST_TECH_MAX, React.createElement("small", null, on.length >= BEAT_QUEST_TECH_MAX ? '外してから付ける' : '')), React.createElement("div", {
     className: "mhqb-techs"
@@ -1614,7 +1656,10 @@ const BeatQuestBattle = ({
   }), b.members.map((m, i) => React.createElement("div", {
     key: `${i}-${b.log.length}`,
     className: `mhqb-mem${now && now.who === 'ally' && now.i === i ? ' now' : ''}${m.hp <= 0 ? ' down' : ''}${last && last.k === 'foe' && last.v > 0 && (last.target === 'all' || last.aim === i) ? ' hurt' : ''}`
-  }, React.createElement("img", {
+  }, m.colors && typeof BeatQuestMemberArt === 'function' ? React.createElement(BeatQuestMemberArt, {
+    m: m,
+    color: "#3b3566"
+  }) : React.createElement("img", {
     src: beatQuestFaceSrc(m.sp),
     alt: "",
     draggable: false
