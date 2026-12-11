@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: ae20ed7d1be556df
+// source-sha256: d61855c9b62009c5
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -668,6 +668,8 @@ const EMPTY_TACTICS_RECORD = Object.freeze({
 });
 const SPECIES_CHALLENGE_PUBLIC_RELEASE = true;
 const TACTICS_MODE_PUBLIC_RELEASE = false;
+const CLOUD_BACKUP_PUBLIC_RELEASE = true;
+const CLOUD_BACKUP_NOTICE_RELEASE = true;
 const TACTICS_BETA_PRO_RELEASE = true;
 const EVENT_REPLAY_RELEASE_FLAGS = Object.freeze({
   tacticsBattle: TACTICS_MODE_PUBLIC_RELEASE || TACTICS_BETA_PRO_RELEASE,
@@ -17931,14 +17933,14 @@ const RELEASE_FLAGS = {
   },
   get cloudBackup() {
     try {
-      return typeof CLOUD_BACKUP_PUBLIC_RELEASE !== 'undefined' && CLOUD_BACKUP_PUBLIC_RELEASE === true;
+      return CLOUD_BACKUP_PUBLIC_RELEASE === true;
     } catch (_) {
       return false;
     }
   },
   get cloudBackupNotice() {
     try {
-      return typeof CLOUD_BACKUP_NOTICE_RELEASE !== 'undefined' && CLOUD_BACKUP_NOTICE_RELEASE === true;
+      return CLOUD_BACKUP_NOTICE_RELEASE === true;
     } catch (_) {
       return false;
     }
@@ -40221,8 +40223,6 @@ const sbSendRhythmPlayLog = async row => {
     if (timer) clearTimeout(timer);
   }
 };
-const CLOUD_BACKUP_PUBLIC_RELEASE = true;
-const CLOUD_BACKUP_NOTICE_RELEASE = true;
 const CLOUD_AUTH_KEY = 'mhcloud_auth_v1';
 const CLOUD_PKCE_KEY = 'mhcloud_pkce_v1';
 const CLOUD_PKCE_TTL_MS = 15 * 60 * 1000;

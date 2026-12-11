@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: c1b52b8408084562
+// generated-sha256: 56476b1c2354a503
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -497,6 +497,10 @@ const SPECIES_CHALLENGE_PUBLIC_RELEASE = true;
 // 一度 true にしたあとは、実装側から勝手に false へ戻さない
 // (戻すと、すでに遊んだ人の全国ランキングだけが止まる)。
 const TACTICS_MODE_PUBLIC_RELEASE = false;
+// アカウント連携(Google でクラウドに保存・26-cloud-auth.jsx ほか)。ヘルプの一覧(19-difficulties-and-rules.jsx)が読み込みのときに印を読むので、ここ(前のほう)に置く
+// 2026-12-11 社長の決め r1211-024: 止め絵を見せずにサイレント公開(更新履歴・ヘルプ・助手の告知はまだ出さない → CLOUD_BACKUP_NOTICE_RELEASE)
+const CLOUD_BACKUP_PUBLIC_RELEASE = true;
+const CLOUD_BACKUP_NOTICE_RELEASE = true; // 2026-12-11 社長の決め r1211-029: 説明がそろったのでお知らせ(更新履歴・ヘルプ・HOME のおすすめ)も出す
 // タクティクスバトルの公開は2段階。β版では**タクティクスプロだけ**遊べるようにする
 // (2026-09-20 ユーザー指示「公開の前にβ版としてプロモードだけ出来るようにして」)。
 // true のあいだは
@@ -11662,9 +11666,9 @@ const RELEASE_FLAGS = { speciesChallenge: SPECIES_CHALLENGE_PUBLIC_RELEASE, tact
   get rhythmDungeonV2() { try { return typeof rhythmDungeonV2On === 'function' && rhythmDungeonV2On(); } catch (_) { return false; } },
   get rhythmDungeonStory() { try { return typeof rhythmDungeonStoryOpen === 'function' && rhythmDungeonStoryOpen(); } catch (_) { return false; } },
   // クラウドに預ける(Google でつなぐ・2026-12-11 r1211-013)。印の本体は 26-cloud-auth.jsx の CLOUD_BACKUP_PUBLIC_RELEASE(あとから読み込まれるので呼ばれたときに見る)
-  get cloudBackup() { try { return typeof CLOUD_BACKUP_PUBLIC_RELEASE !== 'undefined' && CLOUD_BACKUP_PUBLIC_RELEASE === true; } catch (_) { return false; } },
+  get cloudBackup() { try { return CLOUD_BACKUP_PUBLIC_RELEASE === true; } catch (_) { return false; } },
   // クラウドに預けるのお知らせ(更新履歴・ヘルプ)。機能はサイレント公開(r1211-024)で、お知らせはまだ出さない
-  get cloudBackupNotice() { try { return typeof CLOUD_BACKUP_NOTICE_RELEASE !== 'undefined' && CLOUD_BACKUP_NOTICE_RELEASE === true; } catch (_) { return false; } },
+  get cloudBackupNotice() { try { return CLOUD_BACKUP_NOTICE_RELEASE === true; } catch (_) { return false; } },
   // 新曲「Battle #5」の告知(2026-11-23 社長決定・台帳 r1119-120)。曲のデータは入っているが公開は社長の
   //   タイミングで別途行うため、偽のあいだは更新履歴と助手の告知に出さない。曲そのものの公開は
   //   data/rhythm-mode.js の公開曲の一覧(RHYTHM_DEMO_SONG_IDS)が持つ(この印は告知だけの印)。
@@ -24859,9 +24863,8 @@ const sbSendRhythmPlayLog = async (row) => {
 // - ★ログインの鍵は mh_ で始まらないキー(mhcloud_*)に置く。引き継ぎコード・.mhsave は localStorage の mh_* を全部写すので、
 //   mh_ にすると鍵がコードに混ざって人へ渡ってしまう。既存の mh_* には一切触らない(読みも書きもしない)
 // - 預ける・戻すは段2。ここではまだセーブに触れない
-// 2026-12-11 社長の決め r1211-024: 止め絵を見せずにサイレント公開(更新履歴・ヘルプ・助手の告知はまだ出さない → CLOUD_BACKUP_NOTICE_RELEASE)
-const CLOUD_BACKUP_PUBLIC_RELEASE = true;
-const CLOUD_BACKUP_NOTICE_RELEASE = true; // 2026-12-11 社長の決め r1211-029: 説明がそろったのでお知らせ(更新履歴・ヘルプ・HOME のおすすめ)も出す
+// 公開の印 CLOUD_BACKUP_PUBLIC_RELEASE・お知らせの印 CLOUD_BACKUP_NOTICE_RELEASE の本体は 10-core.jsx(2026-12-11 ミハリの指摘:
+//   ヘルプの一覧は 19-difficulties-and-rules.jsx の読み込みのときに1回だけ作られるので、印がそれより後ろにあると読めず、ヘルプの注が出なかった)
 const CLOUD_AUTH_KEY = 'mhcloud_auth_v1';
 const CLOUD_PKCE_KEY = 'mhcloud_pkce_v1';
 const CLOUD_PKCE_TTL_MS = 15 * 60 * 1000;

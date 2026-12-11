@@ -490,6 +490,10 @@ const SPECIES_CHALLENGE_PUBLIC_RELEASE = true;
 // 一度 true にしたあとは、実装側から勝手に false へ戻さない
 // (戻すと、すでに遊んだ人の全国ランキングだけが止まる)。
 const TACTICS_MODE_PUBLIC_RELEASE = false;
+// アカウント連携(Google でクラウドに保存・26-cloud-auth.jsx ほか)。ヘルプの一覧(19-difficulties-and-rules.jsx)が読み込みのときに印を読むので、ここ(前のほう)に置く
+// 2026-12-11 社長の決め r1211-024: 止め絵を見せずにサイレント公開(更新履歴・ヘルプ・助手の告知はまだ出さない → CLOUD_BACKUP_NOTICE_RELEASE)
+const CLOUD_BACKUP_PUBLIC_RELEASE = true;
+const CLOUD_BACKUP_NOTICE_RELEASE = true; // 2026-12-11 社長の決め r1211-029: 説明がそろったのでお知らせ(更新履歴・ヘルプ・HOME のおすすめ)も出す
 // タクティクスバトルの公開は2段階。β版では**タクティクスプロだけ**遊べるようにする
 // (2026-09-20 ユーザー指示「公開の前にβ版としてプロモードだけ出来るようにして」)。
 // true のあいだは

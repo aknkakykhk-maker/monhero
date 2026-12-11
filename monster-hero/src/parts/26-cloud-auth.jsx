@@ -6,9 +6,8 @@
 // - ★ログインの鍵は mh_ で始まらないキー(mhcloud_*)に置く。引き継ぎコード・.mhsave は localStorage の mh_* を全部写すので、
 //   mh_ にすると鍵がコードに混ざって人へ渡ってしまう。既存の mh_* には一切触らない(読みも書きもしない)
 // - 預ける・戻すは段2。ここではまだセーブに触れない
-// 2026-12-11 社長の決め r1211-024: 止め絵を見せずにサイレント公開(更新履歴・ヘルプ・助手の告知はまだ出さない → CLOUD_BACKUP_NOTICE_RELEASE)
-const CLOUD_BACKUP_PUBLIC_RELEASE = true;
-const CLOUD_BACKUP_NOTICE_RELEASE = true; // 2026-12-11 社長の決め r1211-029: 説明がそろったのでお知らせ(更新履歴・ヘルプ・HOME のおすすめ)も出す
+// 公開の印 CLOUD_BACKUP_PUBLIC_RELEASE・お知らせの印 CLOUD_BACKUP_NOTICE_RELEASE の本体は 10-core.jsx(2026-12-11 ミハリの指摘:
+//   ヘルプの一覧は 19-difficulties-and-rules.jsx の読み込みのときに1回だけ作られるので、印がそれより後ろにあると読めず、ヘルプの注が出なかった)
 const CLOUD_AUTH_KEY = 'mhcloud_auth_v1';
 const CLOUD_PKCE_KEY = 'mhcloud_pkce_v1';
 const CLOUD_PKCE_TTL_MS = 15 * 60 * 1000;
