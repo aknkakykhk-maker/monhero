@@ -5,6 +5,9 @@ const Audio_ = (() => {
   // 動画(お知らせの予告動画など)を再生しているあいだ、ゲームの音を出口(masterOut)で絞る(2026-11-02 社長「BGMを止めて公開」)。
   // 曲は止めずに音量だけ0にするので、再生を終える・一時停止する・枠を閉じると、いま鳴っている曲がそのまま戻る
   let videoHold = false;
+  // ツール「あつ～る」をゲームの上に開いているあいだ、音を全部止める(2026-12-11 社長の依頼)。
+  //   BGM は videoHold と同じ出口(masterOut)で絞り、効果音(Tone の出口)は消音、タップ音は鳴らさない。閉じたら開く前に戻す
+  let toolHold = false, toolHoldPrevToneMute = null;
   // AudioContextが「動いているつもりで止まっていないか」を見るための控え。
   // Androidでは state が running のままでも音が出なくなることがあり、state だけでは気づけない
   let ctxTimeMark = null, ctxRebuildCount = 0, toneLoadFailed = false;
@@ -1739,7 +1742,7 @@ const Audio_ = (() => {
   };
   const nvAmbientResume = () => { if (nvAmbWant !== 'none' && nvAmb.kind !== nvAmbWant) void nvAmbient(nvAmbWant); };
   // ボタンのタップ音(音は fgSe.tap と同じ。通る口だけが uiBus)。全体ミュート(enabled)には従う。裏のバトルの音を止める印は見ない
-  const uiTap = async () => { if (!enabled) return; await ensure(); if (!Tone || !uiBus) return; const t = Tone.now(); const s = new Tone.Synth({ oscillator: { type: 'sine' }, envelope: { attack: 0.001, decay: 0.04, sustain: 0, release: 0.02 }, volume: -16 }).connect(uiBus); s.triggerAttackRelease('C6', '64n', t); setTimeout(() => { try { s.dispose(); } catch (e) {} }, 200); };
+  const uiTap = async () => { if (!enabled || toolHold) return; await ensure(); if (!Tone || !uiBus) return; const t = Tone.now(); const s = new Tone.Synth({ oscillator: { type: 'sine' }, envelope: { attack: 0.001, decay: 0.04, sustain: 0, release: 0.02 }, volume: -16 }).connect(uiBus); s.triggerAttackRelease('C6', '64n', t); setTimeout(() => { try { s.dispose(); } catch (e) {} }, 200); };
   const se = Object.fromEntries(Object.entries(fgSe).map(([name, play]) => [name, (...args) => (backgroundSeQuiet ? Promise.resolve() : play(...args))]));
 
   const setVideoHold = (on) => {
@@ -1752,6 +1755,20 @@ const Audio_ = (() => {
       masterOut.gain.linearRampToValueAtTime(videoHold ? 0 : 1, at + 0.25);
     } catch (e) { masterOut.gain.value = videoHold ? 0 : 1; }
   };
+  const setToolHold = (on) => {
+    const next = !!on;
+    if (next === toolHold) return;
+    toolHold = next;
+    setVideoHold(next);
+    try {
+      const dest = Tone && Tone.Destination ? Tone.Destination : (Tone && Tone.getDestination ? Tone.getDestination() : null);
+      if (dest) {
+        if (next) { toolHoldPrevToneMute = !!dest.mute; dest.mute = true; }
+        else { dest.mute = toolHoldPrevToneMute === true; toolHoldPrevToneMute = null; }
+      }
+    } catch (e) {}
+  };
+  const isToolHold = () => toolHold;
   // お話の締め(終わりの札)のあいだ、BGM も効果音もゆっくり小さくする(2026-11-03 社長「最後のページが終わるとあっけない」)。
   //   on で 2.5秒かけて 0 へ、off で 0.25秒で元へ。予告動画の setVideoHold と同じ出口(masterOut)を使う
   const setStoryEndFade = (on) => {
@@ -1799,5 +1816,5 @@ const Audio_ = (() => {
     enabled,
     ambient: { kind: nvAmb.kind, clockOnClockBus: !!nvAmb.clockOnClockBus },
   });
-  return { nvAmbient, nvSynthOut, setNovelVolume, novelOutLevels, nvMeter, novelVolume: () => (nvVol ? { ...nvVol } : null), currentBgmKey: () => currentKey, isBackgroundSeQuiet, setVideoHold, videoGain, setStoryEndFade, setStoryOpenFade, playSeFile, fgPlaySeFile, preloadSE, playBGM, fadeToBGM, fadeOutBGM, stopBGM, setBgmOnce, startRhythmTrack, previewBGM, stopPreview, setEnabled, isEnabled, setSeVolume, setUiSeVolume, uiSeVolume, uiTap, setBgmVolume, unlock, resumeIfNeeded, setPageHidden, preloadBGM, prepareBGM, prepareSE, playJingle, ensurePlaying, isContextRunning, diagnose, playTestTone, repair, se, fgSe, setBackgroundSeQuiet };
+  return { nvAmbient, nvSynthOut, setNovelVolume, novelOutLevels, nvMeter, novelVolume: () => (nvVol ? { ...nvVol } : null), currentBgmKey: () => currentKey, isBackgroundSeQuiet, setVideoHold, setToolHold, isToolHold, videoGain, setStoryEndFade, setStoryOpenFade, playSeFile, fgPlaySeFile, preloadSE, playBGM, fadeToBGM, fadeOutBGM, stopBGM, setBgmOnce, startRhythmTrack, previewBGM, stopPreview, setEnabled, isEnabled, setSeVolume, setUiSeVolume, uiSeVolume, uiTap, setBgmVolume, unlock, resumeIfNeeded, setPageHidden, preloadBGM, prepareBGM, prepareSE, playJingle, ensurePlaying, isContextRunning, diagnose, playTestTone, repair, se, fgSe, setBackgroundSeQuiet };
 })();

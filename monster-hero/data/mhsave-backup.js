@@ -5,6 +5,18 @@
   const FILE_EXT = '.mhsave';
   const MAX_FILE_BYTES = 20 * 1024 * 1024;
 
+  // ツール「あつ～る」(monster-hero/atsutool/)の保存キー(2026-12-11 社長の依頼)。mh_ ではないが、引き継ぎに一緒に入れる。
+  //   書き出し: 端末にあれば入れる / 戻す: セーブにあれば書き戻す(無い古いセーブなら何もしない・消さない)。mh_* と保存形式は変えない
+  const EXTRA_BACKUP_KEYS = Object.freeze(['lmf_aisho_v1', 'lmf_hiden_v1', 'lmf_hiden_seeded']);
+  function addExtraBackupKeys(data){
+    try {
+      EXTRA_BACKUP_KEYS.forEach(key => { const v = window.localStorage.getItem(key); if (typeof v === 'string') data[key] = v; });
+    } catch (_) {}
+    return data;
+  }
+  window.MH_EXTRA_BACKUP_KEYS = EXTRA_BACKUP_KEYS;
+  window.mhAddExtraBackupKeys = addExtraBackupKeys;
+
   function collectBackupCode(){
     try {
       const data = {};
@@ -12,6 +24,7 @@
         const key = window.localStorage.key(i);
         if (key && key.startsWith('mh_')) data[key] = window.localStorage.getItem(key);
       }
+      addExtraBackupKeys(data);
       return btoa(unescape(encodeURIComponent(JSON.stringify(data))));
     } catch (_) { return ''; }
   }
@@ -62,6 +75,8 @@
     try { freshDevice = parseStored(storage.getItem('mh_story_one_at_a_time_v1')) === true; } catch (_) { freshDevice = false; }
     const veteran = isVeteranBackup(data);
     keys.forEach(key => storage.setItem(key, data[key]));
+    // あつ～るの保存(セーブにあるときだけ)。mh_ のキーの一覧(keys)には入れない(はじめての人の判定などに混ぜない)
+    EXTRA_BACKUP_KEYS.forEach(key => { if (typeof data[key] === 'string') { try { storage.setItem(key, data[key]); } catch (_) {} } });
     const cleared = [];
     if (veteran && freshDevice) {
       FIRST_TIMER_MARK_KEYS.forEach(key => {
@@ -203,10 +218,13 @@
     }
     if (backup) {
       backup.assistant = 'ここが一番大事かも…！ ファイルでバックアップしておけば、長いコードを控えなくても復元できるよ。';
+      // アカウント連携の注(help.js の releaseFlag:'cloudBackupNotice' の3つ・2026-12-11)は、置きかえても後ろに残す
+      const keepCloudNotes = (Array.isArray(backup.blocks) ? backup.blocks : []).filter(block => block && block.releaseFlag === 'cloudBackupNotice');
       backup.blocks = [
         { t:'note', title:'定期的にバックアップしましょう', text:'HOMEの「設定」内にある「データ引き継ぎ」で、バックアップファイル（.mhsave）を保存しておくと安心です。' },
         { t:'p', text:'「バックアップファイルを保存（.mhsave）」なら、長い引き継ぎコードをコピーせず端末のファイルとして保管できます。iPhone / iPadは共有メニューから「ファイルに保存」、Android / PCはダウンロードフォルダへ直接保存されます。端末を替えるときは同じ.mhsaveファイルをGoogle Driveなどで受け渡し、「バックアップファイルから復元」で開きます。' },
         { t:'note', title:'従来のコード方式も使えます', text:'これまでの引き継ぎコードも引き続き作成・復元できます。.mhsaveファイルの中身は従来のバックアップコードと同じデータなので、保存対象のmh_*データや復元結果は変わりません。' },
+        ...keepCloudNotes,
       ];
     }
   } catch (_) {}

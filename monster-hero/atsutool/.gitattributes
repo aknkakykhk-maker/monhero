@@ -1,0 +1,4 @@
+# 生成物・大きいデータは差分を畳む（中身の編集は src/ 側で行う）
+index.html        -diff linguist-generated
+ocr/**            -diff linguist-generated binary
+src/*.json        -diff linguist-generated

@@ -8805,6 +8805,8 @@ function MonsterHeroGame() {
         const k = window.localStorage.key(i);
         if (k && k.startsWith('mh_')) data[k] = window.localStorage.getItem(k);
       }
+      // あつ～るの保存も一緒に(data/mhsave-backup.js の一覧。端末にあるときだけ)
+      try { if (typeof window.mhAddExtraBackupKeys === 'function') window.mhAddExtraBackupKeys(data); } catch {}
       const json = JSON.stringify(data);
       const code = btoa(unescape(encodeURIComponent(json)));
       setBackupCode(code);
@@ -8836,6 +8838,8 @@ function MonsterHeroGame() {
       if (k && k.startsWith('mh_')) data[k] = window.localStorage.getItem(k);
     }
     if (!Object.keys(data).length) return '';
+    // あつ～るの保存も一緒に(mh_ のキーがあるときだけ書き出すのは今までどおり)
+    try { if (typeof window.mhAddExtraBackupKeys === 'function') window.mhAddExtraBackupKeys(data); } catch {}
     return btoa(unescape(encodeURIComponent(JSON.stringify(data))));
   };
   const backupFileStamp = () => {
@@ -20811,6 +20815,8 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
     <><main className={`mh-title-gate ${titleFromBoot?'from-boot':''}`} aria-label="Monster Hero タイトル画面">
       <img className="mh-title-backdrop" src={titleArtSrc(titleArt, titleShape)} alt="" aria-hidden="true"/><img className="mh-title-visual" src={titleArtSrc(titleArt, titleShape)} alt="モンスターヒーロー タイトル画面"/>
       <header className="mh-title-header"><div className="mh-title-build"><b>VERSION</b><span>{BUILD_DATE}</span><b>PLAYER ID</b><span>{titlePlayerId}</span></div><div className="mh-title-actions"><button onPointerDown={e=>e.stopPropagation()} onClick={e=>{e.stopPropagation();openChangelog()}}><Sparkles size={19}/><span>更新履歴</span>{hasUnreadChangelog&&<em data-changelog-entry-count={changelogUnreadCount} aria-label={`未読${changelogUnreadCount}件`}>{changelogUnreadCount>99?'99+':changelogUnreadCount}</em>}</button><button onPointerDown={e=>e.stopPropagation()} onClick={e=>{e.stopPropagation();setShowTitleSettings(true)}}><Settings size={19}/><span>設定</span></button></div></header>
+      {/* ツール「あつ～る」の入口(右下にひっそり・41-atsutool-launch.jsx)。更新履歴・ヘルプには載せない */}
+      {!titleModal&&typeof AtsutoolEntry==='function'&&<AtsutoolEntry/>}
       <button type="button" className="mh-title-start" disabled={!!titleModal || titleStarting} onPointerDown={startGame} aria-label="トップ画面へ進む"></button>{titleModal}
     </main>{updateNotice}{storageTroubleNotice}{typeof CloudConflictNotice==='function'&&<CloudConflictNotice/>}</>
   );
@@ -20833,6 +20839,8 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
       {/* 時間帯で変わる雰囲気(44-time-of-day.jsx)。<html data-mh-tod> を付け替えるだけ */}
       <TimeOfDayRoot/>
       {updateNotice}{storageTroubleNotice}{typeof CloudConflictNotice==='function'&&<CloudConflictNotice/>}
+      {/* アカウント連携のおすすめ(HOME で1回だけ・まだ連携していない人だけ・41-cloud-backup-ui.jsx) */}
+      {gameState==='HOME'&&typeof CloudLinkTip==='function'&&<CloudLinkTip/>}
       {/* ランの途中ならどの画面でも出し続ける。gameState==='BATTLE' に限っていたため、
           敵を倒してWAVE_RESULTへ移った瞬間に消えて、曲を選べなくなっていた */}
       {showAutoBgmPicker&&isRunStage(gameState)&&<div data-auto-bgm-picker className="fixed inset-0 flex items-end justify-center bg-black/55 p-3" style={{zIndex:2147483647}} onClick={()=>setShowAutoBgmPicker(false)}><div className="w-full max-w-sm rounded-2xl border border-indigo-300/40 bg-slate-950 p-4 text-left shadow-2xl" onClick={e=>e.stopPropagation()}><div className="flex items-center justify-between gap-2 mb-3"><div><div className="text-sm font-black text-white">BGM / 音量</div><div className="text-[10px] text-slate-400">{ultraEcoSession?'超省エネ中：SEはOFF固定':(autoBattle||autoRepeat)?'AUTO中のBGMを一時変更':'このバトル中のBGMを一時変更'}</div></div></div><div className="mb-2">{ultraEcoSession?<div className="rounded-xl border border-white/10 bg-slate-900 px-3 py-2 text-xs font-black text-slate-400">🔕 SE 0　超省エネ中はOFF固定</div>:<VolumeSlider label="SE" icon="🔔" value={seVolume} onChange={changeSeVolume} gradient="from-cyan-500 to-indigo-500" thumbRing="border-indigo-400"/>}</div><div className="mb-3"><VolumeSlider label="BGM" icon="🎵" value={bgmVolume} onChange={changeBgmVolume} gradient="from-fuchsia-500 to-pink-500" thumbRing="border-fuchsia-400"/></div><label className="block"><span className="text-xs font-black text-slate-300">再生するBGM</span><select aria-label="バトル中に再生するBGM" value={autoBgmOverride||(autoBattle||autoRepeat?bgmArrangement.autoBattle:bgmKeyForState(gameState,wave,enemy?.id,(waveHistory||[]).length>0,hp<=0||gaveUp))} onChange={e=>selectAutoRuntimeBgm(e.target.value)} className="mt-1 w-full min-h-[48px] rounded-xl border border-white/15 bg-slate-900 px-3 text-sm text-white"><option value="__none__">BGMなし</option>{bgmListedTracks().map(track=><option key={track.id} value={track.id}>{track.name}</option>)}</select></label><p className="mt-2 text-[10px] leading-relaxed text-slate-400">BGMの一時選択は保存済みBGMアレンジを変更しません。SE/BGM音量はHOMEの音量設定と共通です。</p><button type="button" onClick={()=>setShowAutoBgmPicker(false)} className="mt-3 min-h-[48px] w-full rounded-xl bg-slate-800 text-[13px] font-black text-slate-200 active:scale-[.98]">閉じる</button></div></div>}
@@ -22636,6 +22644,8 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
           // ビートクエスト(2026-12-11 段1): ダンジョンと同じく、ビートランク・ミッション・クリア回数だけ入れ、戦いの結果を覚える。
           // 自己ベスト・全国ランキング・実績には入れない(CLAUDE.md ⑦)
           if(rhythmPlay.from==='quest'){
+            // ターン制(T1): 1つの技の短い譜面ごとに戦いを進めるだけ(ビートランク・ミッション・記録には入れない)
+            if(rhythmPlay.dungeon&&rhythmPlay.dungeon.quest&&rhythmPlay.dungeon.quest.turn){if(typeof beatQuestTurnDone==='function')await beatQuestTurnDone(result,rhythmPlay.dungeon.quest);return;}
             if(result?.assist!==true){
               await grantBeatRankForResult(result,rhythmPlay);
               await saveMissionProgress('beatPlay'); if(result?.cleared!==false)await saveMissionProgress('beatClear');

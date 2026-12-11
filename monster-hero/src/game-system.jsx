@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: dd68fee4b6e837db
+// generated-sha256: 747b764c3404cfe1
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -497,6 +497,10 @@ const SPECIES_CHALLENGE_PUBLIC_RELEASE = true;
 // 一度 true にしたあとは、実装側から勝手に false へ戻さない
 // (戻すと、すでに遊んだ人の全国ランキングだけが止まる)。
 const TACTICS_MODE_PUBLIC_RELEASE = false;
+// アカウント連携(Google でクラウドに保存・26-cloud-auth.jsx ほか)。ヘルプの一覧(19-difficulties-and-rules.jsx)が読み込みのときに印を読むので、ここ(前のほう)に置く
+// 2026-12-11 社長の決め r1211-024: 止め絵を見せずにサイレント公開(更新履歴・ヘルプ・助手の告知はまだ出さない → CLOUD_BACKUP_NOTICE_RELEASE)
+const CLOUD_BACKUP_PUBLIC_RELEASE = true;
+const CLOUD_BACKUP_NOTICE_RELEASE = true; // 2026-12-11 社長の決め r1211-029: 説明がそろったのでお知らせ(更新履歴・ヘルプ・HOME のおすすめ)も出す
 // タクティクスバトルの公開は2段階。β版では**タクティクスプロだけ**遊べるようにする
 // (2026-09-20 ユーザー指示「公開の前にβ版としてプロモードだけ出来るようにして」)。
 // true のあいだは
@@ -6602,6 +6606,9 @@ const Audio_ = (() => {
   // 動画(お知らせの予告動画など)を再生しているあいだ、ゲームの音を出口(masterOut)で絞る(2026-11-02 社長「BGMを止めて公開」)。
   // 曲は止めずに音量だけ0にするので、再生を終える・一時停止する・枠を閉じると、いま鳴っている曲がそのまま戻る
   let videoHold = false;
+  // ツール「あつ～る」をゲームの上に開いているあいだ、音を全部止める(2026-12-11 社長の依頼)。
+  //   BGM は videoHold と同じ出口(masterOut)で絞り、効果音(Tone の出口)は消音、タップ音は鳴らさない。閉じたら開く前に戻す
+  let toolHold = false, toolHoldPrevToneMute = null;
   // AudioContextが「動いているつもりで止まっていないか」を見るための控え。
   // Androidでは state が running のままでも音が出なくなることがあり、state だけでは気づけない
   let ctxTimeMark = null, ctxRebuildCount = 0, toneLoadFailed = false;
@@ -8336,7 +8343,7 @@ const Audio_ = (() => {
   };
   const nvAmbientResume = () => { if (nvAmbWant !== 'none' && nvAmb.kind !== nvAmbWant) void nvAmbient(nvAmbWant); };
   // ボタンのタップ音(音は fgSe.tap と同じ。通る口だけが uiBus)。全体ミュート(enabled)には従う。裏のバトルの音を止める印は見ない
-  const uiTap = async () => { if (!enabled) return; await ensure(); if (!Tone || !uiBus) return; const t = Tone.now(); const s = new Tone.Synth({ oscillator: { type: 'sine' }, envelope: { attack: 0.001, decay: 0.04, sustain: 0, release: 0.02 }, volume: -16 }).connect(uiBus); s.triggerAttackRelease('C6', '64n', t); setTimeout(() => { try { s.dispose(); } catch (e) {} }, 200); };
+  const uiTap = async () => { if (!enabled || toolHold) return; await ensure(); if (!Tone || !uiBus) return; const t = Tone.now(); const s = new Tone.Synth({ oscillator: { type: 'sine' }, envelope: { attack: 0.001, decay: 0.04, sustain: 0, release: 0.02 }, volume: -16 }).connect(uiBus); s.triggerAttackRelease('C6', '64n', t); setTimeout(() => { try { s.dispose(); } catch (e) {} }, 200); };
   const se = Object.fromEntries(Object.entries(fgSe).map(([name, play]) => [name, (...args) => (backgroundSeQuiet ? Promise.resolve() : play(...args))]));
 
   const setVideoHold = (on) => {
@@ -8349,6 +8356,20 @@ const Audio_ = (() => {
       masterOut.gain.linearRampToValueAtTime(videoHold ? 0 : 1, at + 0.25);
     } catch (e) { masterOut.gain.value = videoHold ? 0 : 1; }
   };
+  const setToolHold = (on) => {
+    const next = !!on;
+    if (next === toolHold) return;
+    toolHold = next;
+    setVideoHold(next);
+    try {
+      const dest = Tone && Tone.Destination ? Tone.Destination : (Tone && Tone.getDestination ? Tone.getDestination() : null);
+      if (dest) {
+        if (next) { toolHoldPrevToneMute = !!dest.mute; dest.mute = true; }
+        else { dest.mute = toolHoldPrevToneMute === true; toolHoldPrevToneMute = null; }
+      }
+    } catch (e) {}
+  };
+  const isToolHold = () => toolHold;
   // お話の締め(終わりの札)のあいだ、BGM も効果音もゆっくり小さくする(2026-11-03 社長「最後のページが終わるとあっけない」)。
   //   on で 2.5秒かけて 0 へ、off で 0.25秒で元へ。予告動画の setVideoHold と同じ出口(masterOut)を使う
   const setStoryEndFade = (on) => {
@@ -8396,7 +8417,7 @@ const Audio_ = (() => {
     enabled,
     ambient: { kind: nvAmb.kind, clockOnClockBus: !!nvAmb.clockOnClockBus },
   });
-  return { nvAmbient, nvSynthOut, setNovelVolume, novelOutLevels, nvMeter, novelVolume: () => (nvVol ? { ...nvVol } : null), currentBgmKey: () => currentKey, isBackgroundSeQuiet, setVideoHold, videoGain, setStoryEndFade, setStoryOpenFade, playSeFile, fgPlaySeFile, preloadSE, playBGM, fadeToBGM, fadeOutBGM, stopBGM, setBgmOnce, startRhythmTrack, previewBGM, stopPreview, setEnabled, isEnabled, setSeVolume, setUiSeVolume, uiSeVolume, uiTap, setBgmVolume, unlock, resumeIfNeeded, setPageHidden, preloadBGM, prepareBGM, prepareSE, playJingle, ensurePlaying, isContextRunning, diagnose, playTestTone, repair, se, fgSe, setBackgroundSeQuiet };
+  return { nvAmbient, nvSynthOut, setNovelVolume, novelOutLevels, nvMeter, novelVolume: () => (nvVol ? { ...nvVol } : null), currentBgmKey: () => currentKey, isBackgroundSeQuiet, setVideoHold, setToolHold, isToolHold, videoGain, setStoryEndFade, setStoryOpenFade, playSeFile, fgPlaySeFile, preloadSE, playBGM, fadeToBGM, fadeOutBGM, stopBGM, setBgmOnce, startRhythmTrack, previewBGM, stopPreview, setEnabled, isEnabled, setSeVolume, setUiSeVolume, uiSeVolume, uiTap, setBgmVolume, unlock, resumeIfNeeded, setPageHidden, preloadBGM, prepareBGM, prepareSE, playJingle, ensurePlaying, isContextRunning, diagnose, playTestTone, repair, se, fgSe, setBackgroundSeQuiet };
 })();
 
 // ---- part: 14-success-sound.jsx ----
@@ -11645,9 +11666,9 @@ const RELEASE_FLAGS = { speciesChallenge: SPECIES_CHALLENGE_PUBLIC_RELEASE, tact
   get rhythmDungeonV2() { try { return typeof rhythmDungeonV2On === 'function' && rhythmDungeonV2On(); } catch (_) { return false; } },
   get rhythmDungeonStory() { try { return typeof rhythmDungeonStoryOpen === 'function' && rhythmDungeonStoryOpen(); } catch (_) { return false; } },
   // クラウドに預ける(Google でつなぐ・2026-12-11 r1211-013)。印の本体は 26-cloud-auth.jsx の CLOUD_BACKUP_PUBLIC_RELEASE(あとから読み込まれるので呼ばれたときに見る)
-  get cloudBackup() { try { return typeof CLOUD_BACKUP_PUBLIC_RELEASE !== 'undefined' && CLOUD_BACKUP_PUBLIC_RELEASE === true; } catch (_) { return false; } },
+  get cloudBackup() { try { return CLOUD_BACKUP_PUBLIC_RELEASE === true; } catch (_) { return false; } },
   // クラウドに預けるのお知らせ(更新履歴・ヘルプ)。機能はサイレント公開(r1211-024)で、お知らせはまだ出さない
-  get cloudBackupNotice() { try { return typeof CLOUD_BACKUP_NOTICE_RELEASE !== 'undefined' && CLOUD_BACKUP_NOTICE_RELEASE === true; } catch (_) { return false; } },
+  get cloudBackupNotice() { try { return CLOUD_BACKUP_NOTICE_RELEASE === true; } catch (_) { return false; } },
   // 新曲「Battle #5」の告知(2026-11-23 社長決定・台帳 r1119-120)。曲のデータは入っているが公開は社長の
   //   タイミングで別途行うため、偽のあいだは更新履歴と助手の告知に出さない。曲そのものの公開は
   //   data/rhythm-mode.js の公開曲の一覧(RHYTHM_DEMO_SONG_IDS)が持つ(この印は告知だけの印)。
@@ -24842,9 +24863,8 @@ const sbSendRhythmPlayLog = async (row) => {
 // - ★ログインの鍵は mh_ で始まらないキー(mhcloud_*)に置く。引き継ぎコード・.mhsave は localStorage の mh_* を全部写すので、
 //   mh_ にすると鍵がコードに混ざって人へ渡ってしまう。既存の mh_* には一切触らない(読みも書きもしない)
 // - 預ける・戻すは段2。ここではまだセーブに触れない
-// 2026-12-11 社長の決め r1211-024: 止め絵を見せずにサイレント公開(更新履歴・ヘルプ・助手の告知はまだ出さない → CLOUD_BACKUP_NOTICE_RELEASE)
-const CLOUD_BACKUP_PUBLIC_RELEASE = true;
-const CLOUD_BACKUP_NOTICE_RELEASE = false;
+// 公開の印 CLOUD_BACKUP_PUBLIC_RELEASE・お知らせの印 CLOUD_BACKUP_NOTICE_RELEASE の本体は 10-core.jsx(2026-12-11 ミハリの指摘:
+//   ヘルプの一覧は 19-difficulties-and-rules.jsx の読み込みのときに1回だけ作られるので、印がそれより後ろにあると読めず、ヘルプの注が出なかった)
 const CLOUD_AUTH_KEY = 'mhcloud_auth_v1';
 const CLOUD_PKCE_KEY = 'mhcloud_pkce_v1';
 const CLOUD_PKCE_TTL_MS = 15 * 60 * 1000;
@@ -25037,7 +25057,7 @@ function cloudAuthShowHandoffNote(sent) {
       title.textContent = sent ? 'ログインできました' : 'ログインを渡せませんでした';
       const body = document.createElement('div');
       body.style.cssText = 'margin-top:4px;font-size:13px;font-weight:700;color:#b4c1d5';
-      body.textContent = sent ? 'ホーム画面のアプリに戻ってください。このページは閉じてかまいません。' : 'アプリに戻って、もう一度つないでください。';
+      body.textContent = sent ? 'ホーム画面のアプリに戻ってください。このページは閉じてかまいません。' : 'アプリに戻って、もう一度連携してください。';
       const close = document.createElement('button');
       close.type = 'button';
       close.textContent = '閉じる';
@@ -25098,15 +25118,15 @@ async function mhCloudSignOut() {
 }
 
 const cloudAuthReasonText = (reason) => ({
-  in_app_browser: 'アプリの中のブラウザではつなげません。Safari か Chrome で開いてください',
-  no_crypto: 'このブラウザではつなげません',
+  in_app_browser: 'アプリの中のブラウザでは連携できません。Safari か Chrome で開いてください',
+  no_crypto: 'このブラウザでは連携できません',
   storage: '端末に書き込めませんでした',
   provider_error: 'ログインが取り消されました',
-  expired: '時間がたちすぎました。もう一度つないでください',
+  expired: '時間がたちすぎました。もう一度連携してください',
   exchange_failed: 'ログインを受け取れませんでした',
   bad_provider: '入口の名前がちがいます',
   no_redirect: '戻る先が分かりません',
-}[reason] || 'つなげませんでした');
+}[reason] || '連携できませんでした');
 
 // 起動時に1回だけ: ログインから戻ってきたかを見る(待っている合言葉があるときだけ動く)
 const mhCloudAuthBoot = (() => {
@@ -25225,6 +25245,8 @@ const cloudCollectLocal = () => {
       if (key && key.startsWith('mh_') && !cloudIsOwnKey(key)) data[key] = ls.getItem(key);
     }
   } catch (_) {}
+  // あつ～るの保存も一緒に預ける(引き継ぎのファイルと同じ。戻すときは mhApplyBackupRestore がセーブにあれば書き戻す)
+  try { if (typeof window.mhAddExtraBackupKeys === 'function') window.mhAddExtraBackupKeys(data); } catch (_) {}
   return data;
 };
 
@@ -25534,18 +25556,18 @@ async function mhCloudForget() {
 }
 
 const cloudSaveReasonText = (reason) => ({
-  not_signed_in: 'つないでいません',
-  empty: '預けるデータがありません',
-  upload: '預けられませんでした。通信を確かめてください',
+  not_signed_in: '連携していません',
+  empty: '保存するデータがありません',
+  upload: '保存できませんでした。通信を確かめてください',
   network: '通信できませんでした',
   conflict: '別の端末のデータがあります',
   no_cloud: 'クラウドにデータがありません',
-  already: 'このデータはもう戻してあります',
+  already: 'このデータはもう復元してあります',
   download: 'クラウドから受け取れませんでした',
   broken: 'クラウドのデータが読めませんでした',
-  keep_failed: 'いまのデータを控えられなかったので、戻すのをやめました',
-  apply_failed: '戻せませんでした',
-  no_restore: '戻す仕組みが読み込めていません',
+  keep_failed: 'いまのデータを控えられなかったので、復元をやめました',
+  apply_failed: '復元できませんでした',
+  no_restore: '復元の仕組みが読み込めていません',
   bad_slot: '枠の名前がちがいます',
 }[reason] || '失敗しました');
 
@@ -32090,6 +32112,9 @@ if(settings.timingDisplay==='METER'&&judgment!=='MISS'&&typeof deltaMs==='number
     celebrateTimerRef.current=setTimeout(()=>{setView(v=>v.status==='celebrate'?{...v,status:'result'}:v);},RHYTHM_CELEBRATE_MS);
     return ()=>{if(celebrateTimerRef.current){clearTimeout(celebrateTimerRef.current);celebrateTimerRef.current=null;}};
   },[view.status]);
+  /* ビートクエストのターン制(T1): 6秒の譜面を終えたら、お祝い・結果の画面を出さずにすぐクエストの画面へ戻る(結果は onComplete で渡し済み) */
+  const questTurnExitRef=useRef(false);
+  useEffect(()=>{if(!(dungeon&&dungeon.quest&&dungeon.quest.turn))return;if((view.status==='celebrate'||view.status==='result')&&!questTurnExitRef.current){questTurnExitRef.current=true;const t=setTimeout(()=>{if(typeof onExit==='function')onExit();},350);return ()=>clearTimeout(t);}return undefined;},[view.status]);
   const skipCelebrate=()=>{if(celebrateTimerRef.current){clearTimeout(celebrateTimerRef.current);celebrateTimerRef.current=null;}setView(v=>v.status==='celebrate'?{...v,status:'result'}:v);};
   const scheduleTick=useCallback(()=>{stopFrame();
 /* 省電力(settings.frameRateMode='POWER_SAVE')のときは、120Hz以上の画面で1回おきに描く。
@@ -32523,7 +32548,7 @@ if(RHYTHM_PERF.enabled)RHYTHM_PERF.tick(performance.now()-perfTickStart,perfTick
 /* 曲が始まる前の幕。読み込みと同時に上げ、カウントダウンの前で閉じる(RHYTHM_SONG_INTRO_MS)。
    チュートリアル・タイミング調整は曲を見せる場面ではないので出さない */
 {const introKey=`${song.songId}|${difficulty.id}`;
-const introMs=tutorial||calibrating?0:(!multi&&rhythmSongIntroLastKey===introKey?RHYTHM_SONG_INTRO_RETRY_MS:RHYTHM_SONG_INTRO_MS);
+const introMs=tutorial||calibrating||(dungeon&&dungeon.quest&&dungeon.quest.turn)?0:(!multi&&rhythmSongIntroLastKey===introKey?RHYTHM_SONG_INTRO_RETRY_MS:RHYTHM_SONG_INTRO_MS);
 const introShown=introMs>0&&rhythmSongIntroVisible(settings);
 if(introMs>0)rhythmSongIntroLastKey=introKey;
 // 演奏前の準備の受付を、この回のぶんとして開け直す(前の回の受付は捨てる)
@@ -32586,6 +32611,7 @@ if(!await runCountdown(generation)){audio.stop();return;}
 if(!mountedRef.current||generation!==generationRef.current){audio.stop();return;}
 rhythmSongPrepSignal(false,song.songId);
 audio.start();
+/* ビートクエストのターン制(T1・r1211-026): 技の短い譜面は、ボスの曲の決まった区間から鳴らす(39-beat-quest-turn.jsx) */if(dungeonRef.current&&dungeonRef.current.quest&&dungeonRef.current.quest.turn&&Number(dungeonRef.current.quest.atMs)>0&&typeof audio.seek==='function'){try{await audio.seek(Number(dungeonRef.current.quest.atMs));}catch{}}
 rhythmSongPlaySignal(true,song.songId);
 scheduleTick();};
   // rhythmChartSwitchHold: 演奏のあいだは「時刻で入れ替わる譜面」の答えを固定する。
@@ -45446,6 +45472,332 @@ const beatQuestSummarize = (cfg, live, result) => {
   return { bossId: cfg.bossId, difficultyId: cfg.difficultyId, won, dealt, bossMax: cfg.bossMax, guarded: live ? live.guarded : 0, guardMissed: live ? live.guardMissed : 0, skills: live ? live.skills : 0, maxCombo: live ? live.maxCombo : 0, exp: beatQuestExpGain(cfg, live || {}, won) };
 };
 
+// ---- part: 39-beat-quest-turn.jsx ----
+// ==================== ビートクエストのターン制の戦い(T1・2026-12-11)の計算 ====================
+// 台帳 r1211-023・r1211-026。案: docs/progress/beat-quest-turn-2026-12-11/PLAN.md
+// ・技ごと・敵の技ごとに、約6秒の短い譜面を「新しく作る」(r1211-026 Q1)。曲から切り出さない。
+//   作り手(beatQuestTechChart)は、技の id・型(habit)・威力・rank・段から、いつも同じ譜面を作る(同じ技は同じ譜面・覚えて上手くなれる)。
+//   譜面は今週のボスの曲の拍に合わせて置く(音はその曲の、技ごとに決まった区間)
+// ・ターン順は素早さ順・敵も含めて(Q3)。番が来た子の技(4つまで・Q6)を選ぶ
+// ・成績 = 判定の重みの平均。味方: ダメージ = 攻撃 × 威力 × (0.5 + 成績)。敵: 傷 = 威力 × (1 − 成績)。全体の技と1体の技がある(Q5)
+// 技のデータは今ある技表(monster-hero/data/assistant-masmon-techs.js)を読むだけ。保存はしない(戦いの途中は画面が持つ)。
+
+// ── 曲の拍(今週のボスの曲)。解析(tools/mode/authoring/*-v3-audio.json の timing)から写した値 ──
+const BEAT_QUEST_SONG_GRID = Object.freeze({
+  sheriruth: Object.freeze({ bpm: 184.99, zeroMs: 711.6, endMs: 127000 }),
+  humanoid: Object.freeze({ bpm: 159.005, zeroMs: 1267.2, endMs: 95000 }),
+  evans: Object.freeze({ bpm: 184.975, zeroMs: 2135, endMs: 104000 }),
+});
+// ターン制の敵役(今週のボス)。実装済みのマスモン(絵と技表がそろう)と曲
+const BEAT_QUEST_TURN_BOSSES = Object.freeze([
+  Object.freeze({ id: 'kyubi', sp: 'Kyubi', name: 'キュービ', songId: 'sheriruth', hp: 1200, atk: 1.0, speed: 62 }),
+  Object.freeze({ id: 'pandora', sp: 'Pandora', name: 'パンドラ', songId: 'humanoid', hp: 1300, atk: 1.05, speed: 58 }),
+  Object.freeze({ id: 'undine', sp: 'Undine', name: 'ウンディーネ', songId: 'evans', hp: 1250, atk: 0.95, speed: 66 }),
+]);
+const beatQuestTurnWeeklyBoss = (week = typeof beatQuestWeekKey === 'function' ? beatQuestWeekKey() : '') => {
+  let h = 0; for (const c of String(week)) h = (h * 31 + c.charCodeAt(0)) >>> 0;
+  return BEAT_QUEST_TURN_BOSSES[h % BEAT_QUEST_TURN_BOSSES.length];
+};
+const BEAT_QUEST_TURN_LEN_MS = 6000; // 1つの技の譜面の長さの目安(Q2)
+const BEAT_QUEST_TURN_LEAD_BEATS = 2; // 区間の頭から最初のノーツまでの助走(拍)
+const BEAT_QUEST_TECH_MAX = 4; // 1体に付ける技の数(Q6)
+
+// ── 技 ──
+const beatQuestTechTable = () => (typeof ASSISTANT_MASMON_TECHS === 'object' && ASSISTANT_MASMON_TECHS && ASSISTANT_MASMON_TECHS.species) || {};
+const beatQuestTechsOf = (sp) => { const list = beatQuestTechTable()[sp]; return Array.isArray(list) ? list : []; };
+// レベルで覚える技(rank 1 は初めから・2 は Lv.5・3 は Lv.12・4 は Lv.22・5 は Lv.35)
+const BEAT_QUEST_RANK_LV = Object.freeze({ 1: 1, 2: 5, 3: 12, 4: 22, 5: 35 });
+const beatQuestLearnedTechs = (sp, lv) => beatQuestTechsOf(sp).filter((t) => (Number(lv) || 1) >= (BEAT_QUEST_RANK_LV[t.rank] || 99));
+// 付ける4つ(段1は自動: 覚えた中から威力の大きい順に、型がかぶらないように)
+const beatQuestAutoTechs = (sp, lv) => {
+  const list = [...beatQuestLearnedTechs(sp, lv)].sort((a, b) => b.power - a.power);
+  const out = []; const habits = new Set();
+  for (const t of list) { if (out.length >= BEAT_QUEST_TECH_MAX) break; if (!habits.has(t.habit)) { out.push(t); habits.add(t.habit); } }
+  for (const t of list) { if (out.length >= BEAT_QUEST_TECH_MAX) break; if (!out.includes(t)) out.push(t); }
+  return out;
+};
+// 譜面の重さ(★1〜3)。威力と rank から
+const beatQuestTechStars = (t) => Math.max(1, Math.min(3, Math.round(((Number(t.power) || 10) / 15 + (Number(t.rank) || 1) / 2) / 1.4)));
+// 型の呼び名
+const BEAT_QUEST_HABIT_NAME = Object.freeze({ sure: '精密', crit: '会心', heavy: '重撃', drain: '削り', eco: '省エネ' });
+// 敵の技の当たり方(Q5): 遠い間合い・かしこさ技は全体に少しずつ / 近い・ちから技は1体に大きく
+const beatQuestTechTarget = (t) => (t && (t.kind === 'wise' || (Array.isArray(t.dist) && t.dist.includes(3))) ? 'all' : 'one');
+
+// ── 決まった乱数(同じ種からはいつも同じ並び) ──
+const beatQuestHash = (s) => { let h = 2166136261; for (const c of String(s)) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return h >>> 0; };
+const beatQuestRng = (seed) => { let a = seed >>> 0; return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; };
+
+// 技の区間(曲のどこを鳴らすか)。2小節の頭から。同じ技はいつも同じ区間
+const beatQuestTechSection = (tech, songId) => {
+  const g = BEAT_QUEST_SONG_GRID[songId]; if (!g) return null;
+  const beatMs = 60000 / g.bpm, barMs = beatMs * 4;
+  const firstBar = Math.ceil((8000 - g.zeroMs) / barMs), lastBar = Math.floor((g.endMs - BEAT_QUEST_TURN_LEN_MS - 2000 - g.zeroMs) / barMs);
+  const count = Math.max(1, Math.floor((lastBar - firstBar) / 2));
+  const k = beatQuestHash(`${tech.id}|${songId}`) % count;
+  const startMs = g.zeroMs + (firstBar + k * 2) * barMs;
+  const bars = Math.max(2, Math.round(BEAT_QUEST_TURN_LEN_MS / barMs));
+  return { startMs, endMs: startMs + bars * barMs, beatMs, bars };
+};
+
+// ── 技の短い譜面の作り手(型ごとの形) ──
+// tier … 段(1 やさしい〜3 むずかしい)。foe … 敵の技(左右の手で受ける形を多めに)
+// 守る決まり: 同じ時刻は2つまで・同時の2つは左右に分ける・長押しの間はその側に置かない・最後のノーツは区間の終わりの1拍前まで
+const beatQuestTechChart = (tech, songId, tier = 2, foe = false) => {
+  const sec = beatQuestTechSection(tech, songId); if (!sec) return null;
+  const rnd = beatQuestRng(beatQuestHash(`${tech.id}|${songId}|${tier}|${foe ? 'f' : 'a'}`));
+  const b = sec.beatMs, t0 = sec.startMs + BEAT_QUEST_TURN_LEAD_BEATS * b, tEnd = sec.endMs - b;
+  const dens = [0, 0.55, 0.8, 1][Math.max(1, Math.min(3, tier))] * (0.8 + beatQuestTechStars(tech) * 0.12);
+  const notes = [];
+  const side = (l) => (l < 3 ? 0 : 1);
+  const busy = [0, 0]; // その側の長押しが終わる時刻
+  const lanePick = (s) => (s === 0 ? Math.floor(rnd() * 3) : 3 + Math.floor(rnd() * 3));
+  const put = (type, t, lane, extra = {}) => { if (t > tEnd) return; notes.push({ type, timeMs: Math.round(t), lane, subLane: lane * 2, subLaneWidth: 2, ...extra }); };
+  const free = (s, t) => busy[s] <= t - 40;
+  let s = rnd() < 0.5 ? 0 : 1;
+  const habit = tech.habit;
+  for (let t = t0; t <= tEnd;) {
+    if (habit === 'eco') { // 省エネ: 4分のタップを左右に
+      if (rnd() < 0.85 * dens + 0.15 && free(s, t)) put('TAP', t, lanePick(s));
+      s = 1 - s; t += b;
+    } else if (habit === 'sure') { // 精密: 8分の刻みを、隣り合う2レーンで正確に
+      const base = s === 0 ? 1 : 3;
+      for (let k = 0; k < 4 && t <= tEnd; k++) { if (rnd() < dens && free(s, t)) put('TAP', t, base + (k % 2)); t += b / 2; }
+      s = 1 - s;
+    } else if (habit === 'crit') { // 会心: 3連符の3連打の山と、締めのフリック(同じ側の押し始めは 90ms 以上あける・手の決まり)
+      if (free(s, t)) { const l = lanePick(s); for (let k = 0; k < 3; k++) put('TAP', t + (k * b) / 3, Math.max(0, Math.min(5, l + (s === 0 ? k % 2 : -(k % 2))))); }
+      if (rnd() < 0.5 * dens && free(1 - s, t + b)) put('FLICK', t + b, lanePick(1 - s)); // フリックは向き無し(上へ払う・今の譜面でいちばん多い形)
+      s = 1 - s; t += 2 * b;
+    } else if (habit === 'heavy') { // 重撃: 長押しと、反対の手の同時押し
+      const hl = 1 + Math.floor(rnd() * 2), lane = lanePick(s);
+      if (free(s, t)) { put('HOLD', t, lane, { endTimeMs: Math.round(Math.min(tEnd, t + hl * b)) }); busy[s] = t + hl * b; }
+      for (let k = 0; k <= hl; k++) { const tt = t + k * b; if (rnd() < dens && free(1 - s, tt)) put('TAP', tt, lanePick(1 - s)); }
+      s = 1 - s; t += (hl + 1) * b;
+    } else { // 削り(drain): 端から端へ渡るジグザグと、終わりのフリック
+      const dir = s === 0 ? 1 : -1; let l = s === 0 ? 0 : 5;
+      for (let k = 0; k < 4 && t <= tEnd; k++) { if (rnd() < dens + 0.1) put('TAP', t, l); l = Math.max(0, Math.min(5, l + dir)); t += b / 2; }
+      if (rnd() < 0.6) put('FLICK', t, l);
+      s = 1 - s; t += b;
+    }
+    // 敵の技: 両手で受ける同時押しを少し足す
+    if (foe && rnd() < 0.25 * dens) { const tt = Math.round(t); if (tt <= tEnd && free(0, tt) && free(1, tt) && !notes.some((n) => Math.abs(n.timeMs - tt) < 40)) { put('TAP', tt, lanePick(0)); put('TAP', tt, lanePick(1)); } }
+  }
+  // 同じ時刻は2つまで・同じ側に2つ並ばない(作り手の決まりの念押し)
+  notes.sort((a, z) => a.timeMs - z.timeMs || a.lane - z.lane);
+  const out = [];
+  for (const n of notes) {
+    const same = out.filter((o) => Math.abs(o.timeMs - n.timeMs) < 30);
+    if (same.length >= 2 || same.some((o) => side(o.lane) === side(n.lane))) continue;
+    if (out.some((o) => o.type === 'HOLD' && side(o.lane) === side(n.lane) && n.timeMs > o.timeMs - 30 && n.timeMs < o.endTimeMs + 40)) continue;
+    out.push(n);
+  }
+  const level = [0, 8, 14, 20][Math.max(1, Math.min(3, tier))] + beatQuestTechStars(tech) * 2;
+  return { notes: Object.freeze(out.map((n) => Object.freeze(n))), totalNotes: out.length, durationMs: Math.round(sec.endMs), laneCount: 6, level, section: sec };
+};
+
+// 演奏画面へ渡す「曲」(その技の短い譜面だけを持つ)。音は今週のボスの曲。atMs から鳴らし、playDurationMs で終わる
+const beatQuestTechSong = (tech, boss, tier, foe, diffId) => {
+  const song = typeof RHYTHM_SONGS !== 'undefined' ? RHYTHM_SONGS.find((s) => s.songId === boss.songId) : null;
+  const chart = beatQuestTechChart(tech, boss.songId, tier, foe);
+  if (!song || !chart) return null;
+  return {
+    song: Object.freeze({ songId: `beat_quest_${boss.songId}`, displayName: tech.name, bgmTrackId: song.bgmTrackId, artwork: song.artwork, playDurationMs: chart.section.endMs + 300, difficulties: Object.freeze({ [diffId]: Object.freeze(chart) }) }),
+    atMs: Math.max(0, Math.round(chart.section.startMs - 400)),
+    chart,
+  };
+};
+
+// ── 成績 ──
+const BEAT_QUEST_RATE_W = Object.freeze({ MARVELOUS: 1, EXCELLENT: 0.95, GREAT: 0.7, GOOD: 0.4, BAD: 0, MISS: 0 });
+// 演奏の結果(result.judgments は判定ごとの数)から成績 0〜1
+const beatQuestRateOf = (result) => {
+  const j = result && result.judgments && typeof result.judgments === 'object' ? result.judgments : {};
+  let n = 0, w = 0;
+  for (const [k, v] of Object.entries(BEAT_QUEST_RATE_W)) { const c = Math.max(0, Number(j[k]) || 0); n += c; w += c * v; }
+  return n > 0 ? w / n : 0;
+};
+
+// ── 戦いの組み立てと進め方(純粋な関数。状態を返す) ──
+// 味方 3体 + 敵 1体。素早さ: 種族の元のガッツ(足の速さの代わり)とレベルから
+const beatQuestSpeedOf = (sp, lv) => { const base = typeof ALL_PLAYER_MONSTERS === 'object' && ALL_PLAYER_MONSTERS && ALL_PLAYER_MONSTERS[sp] ? Number(ALL_PLAYER_MONSTERS[sp].baseGuts) || 120 : 120; return Math.round(30 + base / 5 + (Number(lv) || 1)); };
+const beatQuestTurnStart = ({ party, boss, tier = 2 }) => {
+  const members = party.members.map((m) => {
+    const st = typeof beatQuestMemberStats === 'function' ? beatQuestMemberStats(m) : { sp: m.sp, lv: 1, atk: 14, hp: 100 };
+    return { sp: m.sp, name: m.name || '', lv: st.lv, atk: st.atk, hpMax: st.hp, hp: st.hp, speed: beatQuestSpeedOf(m.sp, st.lv), techs: beatQuestAutoTechs(m.sp, st.lv).map((t) => t.id) };
+  });
+  const foeTechs = [...beatQuestTechsOf(boss.sp)].filter((t) => t.rank <= 3 + tier - 1).sort((a, b) => a.rank - b.rank || a.power - b.power).slice(-5).map((t) => t.id);
+  const foe = { sp: boss.sp, name: boss.name, hpMax: Math.round(boss.hp * [0, 0.7, 1, 1.35][tier]), hp: 0, speed: boss.speed, techs: foeTechs, atk: boss.atk };
+  foe.hp = foe.hpMax;
+  const st = { v: 1, bossId: boss.id, tier, members, foe, round: 1, queue: [], log: [], dealt: 0, over: null };
+  st.queue = beatQuestTurnOrder(st);
+  return st;
+};
+// 素早さ順(同じなら味方が先)。倒れた子は飛ばす
+const beatQuestTurnOrder = (st) => {
+  const list = [...st.members.map((m, i) => ({ who: 'ally', i, speed: m.speed, up: m.hp > 0 })), { who: 'foe', i: 0, speed: st.foe.speed, up: st.foe.hp > 0 }];
+  return list.filter((x) => x.up).sort((a, b) => b.speed - a.speed || (a.who === 'ally' ? -1 : 1)).map(({ who, i }) => ({ who, i }));
+};
+const beatQuestTechById = (sp, id) => beatQuestTechsOf(sp).find((t) => t.id === id) || null;
+// いまの番(だれ)
+const beatQuestTurnNow = (st) => (st && !st.over && st.queue.length ? st.queue[0] : null);
+// 敵が使う技(決まった順で回す。予告に出す)
+const beatQuestFoeTechNow = (st) => { const ids = st.foe.techs; if (!ids.length) return null; const k = beatQuestHash(`${st.bossId}|${st.round}`) % ids.length; return beatQuestTechById(st.foe.sp, ids[k]); };
+// 敵の技の狙い(1体の技のとき・体力の多い子を狙う)
+const beatQuestFoeAim = (st) => { let best = -1, i0 = 0; st.members.forEach((m, i) => { if (m.hp > best) { best = m.hp; i0 = i; } }); return i0; };
+// 番を終える。rate … 0〜1。techId … 味方の技(敵の番は null)
+const beatQuestTurnApply = (st0, rate, techId) => {
+  const st = JSON.parse(JSON.stringify(st0));
+  const now = beatQuestTurnNow(st); if (!now) return st;
+  const r = Math.max(0, Math.min(1, Number(rate) || 0));
+  if (now.who === 'ally') {
+    const m = st.members[now.i]; const t = beatQuestTechById(m.sp, techId);
+    const dmg = Math.round(m.atk * (t ? t.power : 10) * 0.5 * (0.5 + r));
+    st.foe.hp = Math.max(0, st.foe.hp - dmg); st.dealt += dmg;
+    st.log.push({ k: 'ally', i: now.i, tech: t ? t.name : '', habit: t ? t.habit : '', rate: Math.round(r * 100), v: dmg });
+  } else {
+    const t = beatQuestFoeTechNow(st); const target = beatQuestTechTarget(t);
+    const power = Math.round((t ? t.power : 15) * 2.2 * st.foe.atk * [0, 0.8, 1, 1.25][st.tier]);
+    const hurt = Math.round(power * (1 - r));
+    if (target === 'all') { const each = Math.round(hurt / 3); st.members.forEach((m) => { if (m.hp > 0) m.hp = Math.max(0, m.hp - each); }); }
+    else { const i = beatQuestFoeAim(st); st.members[i].hp = Math.max(0, st.members[i].hp - hurt); }
+    st.log.push({ k: 'foe', tech: t ? t.name : '', target, rate: Math.round(r * 100), v: hurt });
+  }
+  st.queue.shift();
+  if (st.foe.hp <= 0) st.over = 'win';
+  else if (st.members.every((m) => m.hp <= 0)) st.over = 'lose';
+  else {
+    st.queue = st.queue.filter((q) => (q.who === 'foe' ? st.foe.hp > 0 : st.members[q.i].hp > 0));
+    if (!st.queue.length) { st.round += 1; st.queue = beatQuestTurnOrder(st); }
+  }
+  return st;
+};
+
+// ---- part: 39-beat-quest-battle.jsx ----
+// ==================== ビートクエストのターン制の戦いの部品(T1・2026-12-11) ====================
+// クエストの画面(80-screen-rhythm-quest.jsx の BeatQuestScreen)の中で、戦いの途中だけ出す部品。画面そのものではないので 39 番台に置く
+// 計算は 39-beat-quest-turn.jsx、戦いの状態(保存しない)は 80-screen-rhythm-quest.jsx の BEAT_QUEST_STORE.battle。台帳 r1211-023・r1211-026。
+// 画面: 上に敵(実装済みのマスモンの全身の絵・体力)・番の順(素早さ順・敵も含む)・3体のパーティ・下の板
+//   味方の番 … 技を4つから選んで「この技で攻撃 ▶」→ 技の短い譜面(演奏画面)
+//   敵の番   … 敵の技の予告(全体に少しずつ / 1体に大きく)→「防ぐ ▶」→ 敵の技の短い譜面
+//   終わり   … 勝ち負け・与えたダメージ・経験値 →「戻る」
+// 技を叩き終えて戻ると、直前の番の結果(成績・ダメージ / 防いだ割合・傷)と当たりの動きを出す。
+
+const BEAT_QUEST_BATTLE_CSS = `
+.mhqb-foe{position:relative;flex:1 0 200px;min-height:200px;border-radius:16px;border:1px solid #3b3566;background:radial-gradient(90% 70% at 50% 60%,#2a1650,#140f2a);overflow:hidden}
+.mhqb-foe img.art{position:absolute;left:50%;bottom:0;height:92%;max-width:80%;transform:translateX(-50%);object-fit:contain}
+.mhqb-foe img.art.hit{animation:mhqbHit .6s ease-out}
+@keyframes mhqbHit{0%{filter:brightness(2.2)}20%{transform:translateX(calc(-50% - 10px))}40%{transform:translateX(calc(-50% + 8px))}60%{transform:translateX(calc(-50% - 4px))}100%{transform:translateX(-50%);filter:none}}
+.mhqb-foe .tag{position:absolute;left:12px;top:12px;right:12px}
+.mhqb-foe .tag b{font-size:16px;font-weight:900}
+.mhqb-foe .tag small{margin-left:6px;font-size:11px;font-weight:700;color:#fca5a5}
+.mhqb-hp{height:8px;margin-top:4px;border-radius:999px;background:#2a2340;border:1px solid #4b4370;overflow:hidden}
+.mhqb-hp i{display:block;height:100%}
+.mhqb-num{font-size:11px;font-weight:700;color:#e2e8f0;font-variant-numeric:tabular-nums}
+.mhqb-order{display:flex;align-items:center;gap:4px;min-height:36px}
+.mhqb-order small{font-size:11px;font-weight:700;color:#cbd5e1;margin-right:4px}
+.mhqb-order img{width:32px;height:32px;border-radius:8px;border:1px solid #3b3566;background:#1e1a36;object-fit:cover}
+.mhqb-order img.now{border:2px solid #fde047}
+.mhqb-order img.foe{border-color:#f87171}
+.mhqb-party{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.mhqb-mem{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 4px;border-radius:14px;border:1px solid #3b3566;background:#1e1a36}
+.mhqb-mem.now{border:2px solid #fde047}
+.mhqb-mem.down{opacity:.4}
+.mhqb-mem.hurt{animation:mhqbHurt .5s ease-out}
+@keyframes mhqbHurt{0%{background:#7f1d1d}30%{transform:translateX(-6px)}60%{transform:translateX(5px)}100%{transform:none;background:#1e1a36}}
+.mhqb-mem img{width:44px;height:44px;border-radius:12px;object-fit:cover}
+.mhqb-mem b{font-size:13px;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.mhqb-mem .mhqb-hp{width:80%}
+.mhqb-log{padding:8px 12px;border-radius:12px;background:#1e1a36;border:1px solid #3b3566;font-size:13px;font-weight:900;text-align:center;line-height:1.5}
+.mhqb-log.foe{border-color:#93c5fd}
+.mhqb-log.ally{border-color:#fde047}
+.mhqb-panel{display:flex;flex-direction:column;gap:8px;padding:8px 16px calc(8px + var(--mh-sa-bottom,0px));border-top:1px solid #3b3566;background:#0f0b22}
+.mhqb-panel h3{font-size:16px;font-weight:900}
+.mhqb-panel .warn{font-size:13px;font-weight:700;color:#fca5a5}
+.mhqb-techs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.mhqb-tech{min-height:64px;padding:8px;border-radius:12px;border:1px solid #3b3566;background:#1e1a36;color:#fff;text-align:left;box-shadow:0 3px 0 #0e0a20}
+.mhqb-tech:active{transform:translateY(3px);box-shadow:none}
+.mhqb-tech[aria-pressed="true"]{border:2px solid #fde047}
+.mhqb-tech b{display:block;font-size:13px;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mhqb-tech small{display:block;font-size:11px;font-weight:700;color:#fde68a}
+.mhqb-tech span{display:block;font-size:11px;font-weight:700;color:#cbd5e1}
+`;
+
+const beatQuestMonImg = (sp) => { const m = typeof ALL_PLAYER_MONSTERS === 'object' && ALL_PLAYER_MONSTERS ? ALL_PLAYER_MONSTERS[sp] : null; return m ? m.imgUrl || '' : ''; };
+
+const BeatQuestBattle = ({ st, onBack, onPlay }) => {
+  const b = st.battle;
+  const boss = BEAT_QUEST_TURN_BOSSES.find((x) => x.id === b.bossId) || BEAT_QUEST_TURN_BOSSES[0];
+  const now = beatQuestTurnNow(b);
+  const [pick, setPick] = React.useState(0);
+  React.useEffect(() => { setPick(0); }, [now && now.who, now && now.i, b.round]);
+  const last = b.log.length ? b.log[b.log.length - 1] : null;
+  const diffId = BEAT_QUEST_TIER_DIFF[b.tier] || 'HARD';
+  const difficulty = typeof RHYTHM_DIFFICULTIES !== 'undefined' ? RHYTHM_DIFFICULTIES.find((d) => d.id === diffId) : null;
+  const play = (tech, foe) => {
+    const ts = beatQuestTechSong(tech, boss, b.tier, foe, diffId);
+    if (!ts || !difficulty) return;
+    onPlay(ts.song, difficulty, { damageScale: 1, quest: { turn: true, atMs: ts.atMs, techId: foe ? null : tech.id } });
+  };
+  const back = () => { void beatQuestTurnClose(); onBack(); };
+  const mem = now && now.who === 'ally' ? b.members[now.i] : null;
+  const techs = mem ? mem.techs.map((id) => beatQuestTechById(mem.sp, id)).filter(Boolean) : [];
+  const foeTech = now && now.who === 'foe' ? beatQuestFoeTechNow(b) : null;
+  const aim = foeTech && beatQuestTechTarget(foeTech) === 'one' ? beatQuestFoeAim(b) : -1;
+  const nameOf = (m) => m.name || beatQuestMonName(m.sp);
+  const orderIcons = (b.over ? [] : b.queue).map((q, k) => (q.who === 'foe'
+    ? <img key={`f${k}`} className={`foe${k === 0 ? ' now' : ''}`} src={beatQuestFaceSrc(b.foe.sp)} alt="" />
+    : <img key={`a${k}`} className={k === 0 ? 'now' : ''} src={beatQuestFaceSrc(b.members[q.i].sp)} alt="" />));
+  return (
+    <div data-mh-screen data-beat-quest data-beat-quest-battle className="mhbq"><style>{BEAT_QUEST_CSS + BEAT_QUEST_BATTLE_CSS}</style>
+      <div style={{ padding: '8px 16px 0' }}><ScreenHead title="ビートクエスト" onBack={back} backLabel="ダンジョンへ" compact /></div>
+      <div className="mhbq-body overflow-y-auto">
+        <div data-beat-quest-foe className="mhqb-foe">
+          <img key={`art${b.log.length}`} className={`art${last && last.k === 'ally' ? ' hit' : ''}`} src={beatQuestMonImg(b.foe.sp)} alt="" draggable={false} />
+          <div className="tag"><b>{b.foe.name}</b><small>ボス・ラウンド {b.round}</small>
+            <div className="mhqb-hp"><i style={{ width: `${(b.foe.hp / b.foe.hpMax) * 100}%`, background: '#ef4444' }} /></div>
+            <div className="mhqb-num">{b.foe.hp.toLocaleString()} / {b.foe.hpMax.toLocaleString()}</div></div>
+        </div>
+        {orderIcons.length ? <div data-beat-quest-order className="mhqb-order"><small>番の順</small>{orderIcons}</div> : null}
+        <div className="mhqb-party">
+          {b.members.map((m, i) => (
+            <div key={`${i}-${b.log.length}`} className={`mhqb-mem${now && now.who === 'ally' && now.i === i ? ' now' : ''}${m.hp <= 0 ? ' down' : ''}${last && last.k === 'foe' && last.v > 0 && (last.target === 'all' || aim === i) ? ' hurt' : ''}`}>
+              <img src={beatQuestFaceSrc(m.sp)} alt="" draggable={false} />
+              <b>{nameOf(m)}</b>
+              <div className="mhqb-hp"><i style={{ width: `${(m.hp / m.hpMax) * 100}%`, background: '#34d399' }} /></div>
+              <span className="mhqb-num">{m.hp} / {m.hpMax}</span>
+            </div>
+          ))}
+        </div>
+        {last ? (
+          <p data-beat-quest-log className={`mhqb-log ${last.k}`}>
+            {last.k === 'ally' ? `「${last.tech}」 成績 ${last.rate}% → ${last.v.toLocaleString()} ダメージ` : `「${last.tech}」を ${last.rate}% 防いだ → 傷 ${last.v}`}
+          </p>
+        ) : null}
+      </div>
+      <div className="mhqb-panel">
+        {b.over ? (<>
+          <h3 data-beat-quest-over>{b.over === 'win' ? `${b.foe.name} 撃破!` : 'パーティが倒れた'}</h3>
+          <p className="mhqb-num">与えたダメージ {b.dealt.toLocaleString()}{st.last && st.last.newBest ? '(今週の最大を更新)' : ''}・経験値 +{st.last ? st.last.exp : 0}</p>
+          <PlateButton data-beat-quest-close onClick={() => { void beatQuestTurnClose(); }}>戻る</PlateButton>
+        </>) : mem ? (<>
+          <h3>{nameOf(mem)}の番</h3>
+          <div data-beat-quest-techs className="mhqb-techs">
+            {techs.map((t, k) => (
+              <button key={t.id} type="button" className="mhqb-tech" aria-pressed={pick === k} onClick={() => setPick(k)}>
+                <b>{t.name}</b><small>威力 {t.power}・{BEAT_QUEST_HABIT_NAME[t.habit] || ''}</small><span>譜面 {'★'.repeat(beatQuestTechStars(t))}{'☆'.repeat(3 - beatQuestTechStars(t))}</span>
+              </button>
+            ))}
+          </div>
+          <PlateButton data-beat-quest-attack disabled={!techs[pick]} onClick={() => play(techs[pick], false)}>この技で攻撃 ▶</PlateButton>
+        </>) : foeTech ? (<>
+          <h3>{b.foe.name}の「{foeTech.name}」</h3>
+          <p className="warn">{aim >= 0 ? `${nameOf(b.members[aim])}に大きく` : '全員に少しずつ'}・叩いた成績で防ぐ</p>
+          <PlateButton data-beat-quest-guard onClick={() => play(foeTech, true)}>防ぐ ▶</PlateButton>
+        </>) : null}
+      </div>
+    </div>
+  );
+};
+
 // ---- part: 39-multi-stamp.jsx ----
 // ---- マルチのスタンプ(モンヒロビートのマルチ・MFバトルカードのマルチ。2026-11-11 社長「チャットのほかにスタンプがほしい」) ----
 // 決めごと(台帳 2026-11-11 の2行・案 docs/progress/multi-stamp/PLAN.md):
@@ -48025,6 +48377,18 @@ const CloudSummaryCard = ({ title, sub, summary, fresh = false, data }) => (
   </div>
 );
 
+// 連携の説明(社長 2026-12-11「連携とか復元の説明もいれてほしい」)。できること・復元の手順・ファイルやコードとの違いを短く
+const CloudLinkGuide = () => (
+  <div data-cloud-link-guide className="rounded-2xl border border-[var(--mh-border)] bg-[var(--mh-surface-low)] p-3">
+    <div className="text-[11px] font-bold text-[var(--mh-muted)]">連携するとできること</div>
+    <ul className="mt-1 flex flex-col gap-1 text-[13px] font-bold leading-relaxed">
+      <li style={JA_LABEL_STYLE}>・遊びの区切りごとに、セーブを自動で保存</li>
+      <li style={JA_LABEL_STYLE}>・機種変更のときは、新しい端末で同じ Google と連携 →「クラウドから復元」</li>
+    </ul>
+    <div style={JA_LABEL_STYLE} className="mt-2 text-[11px] font-bold leading-relaxed text-[var(--mh-muted)]">「バックアップ」「復元」のタブは、ファイルやコードで自分で控えるやり方です。どちらも使えます。</div>
+  </div>
+);
+
 function CloudBackupSheet({ onClose, initialView = 'main', zIndex }) {
   const [session, setSession] = useState(() => cloudReadSession());
   const [slots, setCloudSlots] = useState(null);
@@ -48060,20 +48424,20 @@ function CloudBackupSheet({ onClose, initialView = 'main', zIndex }) {
     setBusy(label); setNote('');
     try { return await fn(); } finally { setBusy(''); }
   };
-  const backupNow = () => run('預けています…', async () => {
+  const backupNow = () => run('保存しています…', async () => {
     const r = await mhCloudBackupNow();
-    if (r.ok) { setNote(`預けました(${cloudFmtTime(r.at)})`); await reload(); return; }
+    if (r.ok) { setNote(`保存しました(${cloudFmtTime(r.at)})`); await reload(); return; }
     if (r.reason === 'conflict') { setConflict(r); setView('conflict'); return; }
     setNote(cloudSaveReasonText(r.reason));
   });
-  const restore = (fromSlot, backupSlot) => run('戻しています…', async () => {
+  const restore = (fromSlot, backupSlot) => run('復元しています…', async () => {
     const r = await mhCloudRestore(fromSlot, backupSlot);
-    if (r.ok && r.reload) { setNote('戻しました。ゲームを開き直します'); setTimeout(() => window.location.reload(), 900); return; }
+    if (r.ok && r.reload) { setNote('復元しました。ゲームを開き直します'); setTimeout(() => window.location.reload(), 900); return; }
     setNote(cloudSaveReasonText(r.reason)); setView('main');
   });
-  const keepLocal = () => run('預けています…', async () => {
+  const keepLocal = () => run('保存しています…', async () => {
     const r = await mhCloudKeepLocal();
-    setNote(r.ok ? 'この端末のデータを預けました' : cloudSaveReasonText(r.reason));
+    setNote(r.ok ? 'この端末のデータを保存しました' : cloudSaveReasonText(r.reason));
     setView('main'); await reload();
   });
   const forget = () => run('消しています…', async () => {
@@ -48081,8 +48445,8 @@ function CloudBackupSheet({ onClose, initialView = 'main', zIndex }) {
     setNote(r.ok ? 'クラウドのデータを消しました' : cloudSaveReasonText(r.reason));
     setView('main'); await reload();
   });
-  const signOut = () => run('外しています…', async () => {
-    await mhCloudSignOut(); setSession(null); setCloudSlots(null); setNote('つなぎを外しました');
+  const signOut = () => run('解除しています…', async () => {
+    await mhCloudSignOut(); setSession(null); setCloudSlots(null); setNote('連携を解除しました');
   });
   const signIn = () => run('開いています…', async () => {
     const r = await mhCloudSignIn('google');
@@ -48094,16 +48458,17 @@ function CloudBackupSheet({ onClose, initialView = 'main', zIndex }) {
   const disabled = !!busy;
   const msg = (busy || note) && <p data-cloud-note className="text-[11px] font-bold text-amber-200">{busy || note}</p>;
 
-  let title = 'クラウドに預ける';
+  let title = 'アカウント連携';
   let body; let footer;
   if (!session) {
     body = (
       <>
-        <PlateButton wide data-cloud-signin="google" disabled={disabled} onClick={signIn}>Google でつなぐ</PlateButton>
+        <PlateButton wide data-cloud-signin="google" disabled={disabled} onClick={signIn}>Google で連携する</PlateButton>
+        <CloudLinkGuide/>
         <div className="rounded-2xl border border-[var(--mh-border)] bg-[var(--mh-surface-low)] p-3">
-          <div className="text-[11px] font-bold text-[var(--mh-muted)]">預けるもの</div>
+          <div className="text-[11px] font-bold text-[var(--mh-muted)]">保存するもの</div>
           <div className="mt-1 text-[13px] font-black">この端末のセーブデータだけ</div>
-          <div style={JA_LABEL_STYLE} className="mt-1 text-[11px] font-bold leading-relaxed text-[var(--mh-muted)]">メールアドレスや名前はゲームに出しません。いつでも外せます。</div>
+          <div style={JA_LABEL_STYLE} className="mt-1 text-[11px] font-bold leading-relaxed text-[var(--mh-muted)]">メールアドレスや名前はゲームに出しません。連携はいつでも解除できます。</div>
         </div>
         {msg}
       </>
@@ -48113,10 +48478,10 @@ function CloudBackupSheet({ onClose, initialView = 'main', zIndex }) {
     const cloud = conflict && conflict.cloud;
     body = (
       <>
-        <p style={JA_LABEL_STYLE} className="text-[13px] font-bold leading-relaxed">別の端末で預けたデータが、クラウドにあります。</p>
-        <CloudSummaryCard data={{ 'data-cloud-conflict-card': 'cloud' }} title="クラウド" sub={`最後に預けた ${cloudFmtTime(cloud && cloud.saved_at)}`} summary={cloud && cloud.summary} fresh/>
+        <p style={JA_LABEL_STYLE} className="text-[13px] font-bold leading-relaxed">別の端末で保存したデータが、クラウドにあります。</p>
+        <CloudSummaryCard data={{ 'data-cloud-conflict-card': 'cloud' }} title="クラウド" sub={`最後に保存 ${cloudFmtTime(cloud && cloud.saved_at)}`} summary={cloud && cloud.summary} fresh/>
         <CloudSummaryCard data={{ 'data-cloud-conflict-card': 'local' }} title="この端末" sub="いま遊んでいるデータ" summary={local}/>
-        <p style={JA_LABEL_STYLE} className="text-[11px] font-bold leading-relaxed text-[var(--mh-muted)]">選ばなかった方も控えに残るので、あとから戻せます。</p>
+        <p style={JA_LABEL_STYLE} className="text-[11px] font-bold leading-relaxed text-[var(--mh-muted)]">選ばなかった方も控えに残るので、あとから復元できます。</p>
         {msg}
       </>
     );
@@ -48127,34 +48492,34 @@ function CloudBackupSheet({ onClose, initialView = 'main', zIndex }) {
       </div>
     );
   } else if (view === 'restore') {
-    title = 'クラウドのデータで戻します';
+    title = 'クラウドから復元します';
     body = (
       <>
         <div className="rounded-2xl border border-[var(--mh-border)] bg-[var(--mh-surface-low)] p-3">
-          <div className="text-[11px] font-bold text-[var(--mh-muted)]">戻すデータ</div>
+          <div className="text-[11px] font-bold text-[var(--mh-muted)]">復元するデータ</div>
           <div className="text-[20px] font-black tabular-nums">{cloudFmtTime(latest && latest.saved_at)}</div>
           <div className="text-[11px] font-bold text-[var(--mh-muted)]">ブリーダーLv {cloudFmtNum(latest && latest.summary && latest.summary.lv)} · マスモン {cloudFmtNum(latest && latest.summary && latest.summary.mons)}体</div>
         </div>
         <div className="rounded-2xl border border-[var(--mh-border)] bg-[var(--mh-surface-low)] p-3">
           <div className="text-[11px] font-bold text-[var(--mh-muted)]">いまの端末のデータ</div>
-          <div className="mt-1 text-[13px] font-black">戻す前に控えを取ります</div>
+          <div className="mt-1 text-[13px] font-black">復元する前に控えを取ります</div>
           <div style={JA_LABEL_STYLE} className="mt-1 text-[11px] font-bold leading-relaxed text-[var(--mh-muted)]">控えはクラウドと端末の両方に残ります。</div>
         </div>
-        <p style={JA_LABEL_STYLE} className="text-[11px] font-bold text-[var(--mh-muted)]">戻したあと、ゲームを開き直します。</p>
+        <p style={JA_LABEL_STYLE} className="text-[11px] font-bold text-[var(--mh-muted)]">復元したあと、ゲームを開き直します。</p>
         {msg}
       </>
     );
     footer = (
       <div className="flex gap-2 w-full">
         <PlateButton thin className="flex-1" disabled={disabled} onClick={() => setView('main')}>キャンセル</PlateButton>
-        <PlateButton className="flex-1" data-cloud-restore-go disabled={disabled} onClick={() => restore('latest', 'before_restore')}>戻す</PlateButton>
+        <PlateButton className="flex-1" data-cloud-restore-go disabled={disabled} onClick={() => restore('latest', 'before_restore')}>復元する</PlateButton>
       </div>
     );
   } else if (view === 'forget') {
     title = 'クラウドのデータを消します';
     body = (
       <>
-        <p style={JA_LABEL_STYLE} className="text-[13px] font-bold leading-relaxed">預けたデータと控えを、クラウドから全部消します。この端末のデータは消えません。</p>
+        <p style={JA_LABEL_STYLE} className="text-[13px] font-bold leading-relaxed">保存したデータと控えを、クラウドから全部消します。この端末のデータは消えません。</p>
         {msg}
       </>
     );
@@ -48169,25 +48534,29 @@ function CloudBackupSheet({ onClose, initialView = 'main', zIndex }) {
       <>
         <div data-cloud-status className="rounded-2xl border border-[var(--mh-border)] bg-[var(--mh-surface-low)] p-3">
           <div className="flex items-center gap-2">
-            <span className="rounded-lg border border-[#34d399] bg-[#064e3b] px-2 text-[11px] font-black leading-5 text-[#a7f3d0]">つないでいます</span>
-            <span className="ml-auto text-[11px] font-bold text-[var(--mh-muted)]">Google</span>
+            <span className="rounded-lg border border-[#34d399] bg-[#064e3b] px-2 text-[11px] font-black leading-5 text-[#a7f3d0]">Google と連携中</span>
+            
           </div>
-          <div className="mt-2 text-[11px] font-bold text-[var(--mh-muted)]">最後に預けた日時</div>
-          <div className="text-[20px] font-black tabular-nums">{latest ? cloudFmtTime(latest.saved_at) : 'まだ預けていません'}</div>
+          <div className="mt-2 text-[11px] font-bold text-[var(--mh-muted)]">最後に保存した日時</div>
+          <div className="text-[20px] font-black tabular-nums">{latest ? cloudFmtTime(latest.saved_at) : 'まだ保存していません'}</div>
           {latest && <div className="text-[11px] font-bold text-[var(--mh-muted)]">{latest.device_id === cloudDeviceId() ? 'この端末から' : '別の端末から'} · {cloudFmtSize(latest.size_bytes)}</div>}
         </div>
         {cstate.conflictRev ? (
           <TapCard data-cloud-conflict-wait onClick={openConflict} className="rounded-2xl border-2 border-[#fde047] bg-[#2a2610] p-3 text-left">
             <div className="text-[13px] font-black">別の端末のデータがあります</div>
-            <div className="text-[11px] font-bold text-[var(--mh-muted)]">どちらで遊ぶか選ぶまで、自動では預けません</div>
+            <div style={JA_LABEL_STYLE} className="text-[11px] font-bold text-[var(--mh-muted)]">選ぶまで、自動では保存しません</div>
           </TapCard>
         ) : null}
-        <LampToggle data-cloud-auto on={cstate.auto} label="自動で預ける" sub="遊びの区切りごと"
+        <LampToggle data-cloud-auto on={cstate.auto} label="自動で保存" sub="遊びの区切りごと"
           onChange={(on) => { mhCloudSetAuto(on); setCstate(cloudReadState()); }}/>
-        <PlateButton wide data-cloud-backup-now disabled={disabled} onClick={backupNow}>いま預ける</PlateButton>
+        <PlateButton wide data-cloud-backup-now disabled={disabled} onClick={backupNow}>いま保存する</PlateButton>
         <div className="grid grid-cols-2 gap-2">
-          <PlateButton thin data-cloud-restore disabled={disabled || !latest} onClick={() => setView('restore')}>クラウドから戻す</PlateButton>
-          <PlateButton thin data-cloud-signout disabled={disabled} onClick={signOut}>つなぎを外す</PlateButton>
+          <PlateButton thin data-cloud-restore disabled={disabled || !latest} onClick={() => setView('restore')}>クラウドから復元</PlateButton>
+          <PlateButton thin data-cloud-signout disabled={disabled} onClick={signOut}>連携を解除</PlateButton>
+        </div>
+        <div data-cloud-restore-howto className="rounded-2xl border border-[var(--mh-border)] bg-[var(--mh-surface-low)] p-3">
+          <div className="text-[11px] font-bold text-[var(--mh-muted)]">機種変更のとき</div>
+          <div style={JA_LABEL_STYLE} className="mt-1 text-[13px] font-bold leading-relaxed">新しい端末で同じ Google と連携し、「クラウドから復元」を押します。</div>
         </div>
         <button type="button" data-cloud-forget disabled={disabled || !slots || !(slots.latest || slots.before_restore || slots.not_chosen)}
           onClick={() => setView('forget')} className="min-h-[44px] text-[11px] font-bold text-[var(--mh-muted)] underline disabled:opacity-40">クラウドのデータを消す</button>
@@ -48197,7 +48566,7 @@ function CloudBackupSheet({ onClose, initialView = 'main', zIndex }) {
   }
 
   return (
-    <ModalSheet title={title} label="クラウドに預ける" onClose={busy ? null : onClose} dataProps={{ 'data-cloud-backup-sheet': view }} {...(zIndex ? { zIndex } : {})}
+    <ModalSheet title={title} label="アカウント連携" onClose={busy ? null : onClose} dataProps={{ 'data-cloud-backup-sheet': view }} {...(zIndex ? { zIndex } : {})}
       footer={footer || <ModalSheetButton back onClick={busy ? undefined : onClose}>閉じる</ModalSheetButton>}>
       <div className="flex flex-col gap-2">{body}</div>
     </ModalSheet>
@@ -48225,7 +48594,7 @@ function CloudConflictNotice() {
       style={{ top: 'calc(8px + env(safe-area-inset-top))', zIndex: 2147483646 }}>
       <TapCard onClick={() => setOpen(true)} className="min-w-0 flex-1 bg-transparent p-1 text-left">
         <div style={JA_LABEL_STYLE} className="text-[13px] font-black leading-snug">別の端末のデータがあります</div>
-        <div style={JA_LABEL_STYLE} className="text-[11px] font-bold text-[var(--mh-muted)]">選ぶまで、クラウドに自動で預けません</div>
+        <div style={JA_LABEL_STYLE} className="text-[11px] font-bold text-[var(--mh-muted)]">選ぶまで、自動では保存しません</div>
       </TapCard>
       <button type="button" aria-label="この知らせを閉じる" onClick={() => setHidden(true)}
         className="shrink-0 w-11 min-h-[44px] rounded-xl text-[16px] font-black text-[var(--mh-muted)]">✕</button>
@@ -48254,19 +48623,140 @@ function CloudBackupEntry() {
   if (!cloudBackupEntryVisible()) return null;
   const session = cloudReadSession();
   const state = cloudReadState();
-  const line = !session ? 'Google でつなぐと、自動で預けます'
+  const line = !session ? '未連携 · Google と連携すると自動で保存'
     : state.conflictRev ? '別の端末のデータがあります'
-    : state.lastAt ? `最後に預けた ${cloudFmtTime(state.lastAt)}`
-    : 'つないでいます';
+    : state.lastAt ? `Google と連携中 · 最後に保存 ${cloudFmtTime(state.lastAt)}`
+    : 'Google と連携中';
   return (
     <div data-cloud-backup-entry={session ? 'on' : 'off'} data-tick={tick} className="mb-3 flex items-center gap-2 rounded-2xl border border-[var(--mh-border)] bg-[var(--mh-surface-low)] px-3 py-2 text-left">
       <div className="min-w-0 flex-1">
-        <div className="text-[13px] font-black leading-tight text-white">クラウドに預ける</div>
+        <div className="text-[13px] font-black leading-tight text-white">アカウント連携</div>
         <div style={JA_LABEL_STYLE} className="text-[11px] font-bold leading-snug text-[var(--mh-muted)]">{line}</div>
       </div>
       <PlateButton thin className="shrink-0" data-cloud-entry-open onClick={() => setOpen(true)}>開く ▶</PlateButton>
       {open && <CloudBackupSheet zIndex={90010} onClose={() => { setOpen(false); setTick(n => n + 1); }}/>}
     </div>
+  );
+}
+
+// ===== HOME で1回だけ出す「アカウント連携のおすすめ」(2026-12-11 社長の決め r1211-029) =====
+// 社長「連携推奨として1度ホームでも注意書きみたいに出したい」。まだ連携していない人にだけ、HOME で1回だけ出す。
+// 「連携する」で連携の窓(CloudBackupSheet)を開き、「あとで」で閉じる。出したら新しいキー mh_cloud_link_tip_seen_v1 を書き、二度と出さない。
+// はじめての人の案内の途中(mh_onboarded が true でない)・お知らせの印が切れているとき・ほかの窓が開いているときは出さない
+const CLOUD_LINK_TIP_KEY = 'mh_cloud_link_tip_seen_v1';
+const cloudLinkTipSeen = () => {
+  try { return !!cloudParse(window.localStorage.getItem(CLOUD_LINK_TIP_KEY)); } catch (_) { return true; }
+};
+const cloudLinkTipShouldShow = () => {
+  try {
+    if (!CLOUD_BACKUP_PUBLIC_RELEASE || !CLOUD_BACKUP_NOTICE_RELEASE) return false;
+    if (cloudLinkTipSeen() || cloudReadSession()) return false;
+    if (cloudParse(window.localStorage.getItem('mh_onboarded')) !== true) return false;
+    return true;
+  } catch (_) { return false; }
+};
+function CloudLinkTip() {
+  const [show, setShow] = useState(false);
+  const [sheet, setSheet] = useState(false);
+  useEffect(() => {
+    if (!cloudLinkTipShouldShow()) return undefined;
+    // HOME の始まりのお知らせ(ログイン報酬・お話)と重ならないよう、少し待ってから、ほかの窓が無いときだけ出す
+    const t = setTimeout(() => {
+      if (!cloudLinkTipShouldShow()) return;
+      if (document.querySelector('.mh-msheet, [role="dialog"][aria-modal="true"]')) return;
+      cloudLsSet(CLOUD_LINK_TIP_KEY, JSON.stringify({ v: 1, at: Date.now() }));
+      setShow(true);
+    }, 2500);
+    return () => clearTimeout(t);
+  }, []);
+  if (sheet) return <CloudBackupSheet onClose={() => setSheet(false)}/>;
+  if (!show) return null;
+  return (
+    <ModalSheet title="アカウント連携のおすすめ" label="アカウント連携のおすすめ" onClose={() => setShow(false)} dataProps={{ 'data-cloud-link-tip': '1' }}
+      footer={(
+        <div className="flex gap-2 w-full">
+          <PlateButton thin className="flex-1" data-cloud-link-tip-later onClick={() => setShow(false)}>あとで</PlateButton>
+          <PlateButton className="flex-1" data-cloud-link-tip-go onClick={() => { setShow(false); setSheet(true); }}>連携する</PlateButton>
+        </div>
+      )}>
+      <div className="flex flex-col gap-2">
+        <p style={JA_LABEL_STYLE} className="text-[13px] font-bold leading-relaxed">Google と連携しておくと、セーブを自動で保存できます。</p>
+        <p style={JA_LABEL_STYLE} className="text-[13px] font-bold leading-relaxed">機種変更やアプリの入れ直しのときも、同じ Google と連携すれば続きから遊べます。</p>
+        <p style={JA_LABEL_STYLE} className="text-[11px] font-bold leading-relaxed text-[var(--mh-muted)]">あとからでも、設定の「データ引き継ぎ」→「アカウント連携」で連携できます。</p>
+      </div>
+    </ModalSheet>
+  );
+}
+
+// ---- part: 41-atsutool-launch.jsx ----
+// ===== ツール「あつ～る」の入口と重ね表示(2026-12-11 開発部クラフト・社長の依頼) =====
+// あつ～る本体は monster-hero/atsutool/index.html(独立した1ページの静的HTML。ゲームの parts とは混ぜない)。
+// - 入口: タイトル画面の右下に小さく薄く(ひっそり)。タイトル画面は全面が「始める」なので、押しても始まらないよう知らせを止める
+// - 重ね表示: 全画面に iframe で開く。上に細い帯「あつ～る」「閉じる」。開いている間は下の画面を送らせない
+// - 音: 開いている間は Audio_.setToolHold(true) で全部止め、閉じたら開く前の状態に戻す(もともとミュートなら鳴らないまま)
+// - 更新履歴・ヘルプ・助手の告知には載せない(社長の決め)
+// 版を付けて、公開のたびに新しい本体を読む(GitHub Pages のふつうのキャッシュで古いまま開かないように。sw.js は atsutool/ に手を出さない)
+const ATSUTOOL_URL = 'atsutool/index.html';
+const atsutoolSrc = () => { try { return `${ATSUTOOL_URL}?v=${encodeURIComponent(String(typeof BUILD_DATE !== 'undefined' ? BUILD_DATE : ''))}`; } catch (_) { return ATSUTOOL_URL; } };
+
+const atsutoolHoldSound = (on) => {
+  try { if (typeof Audio_ !== 'undefined' && Audio_ && typeof Audio_.setToolHold === 'function') Audio_.setToolHold(on); } catch (_) {}
+};
+
+function AtsutoolOverlay({ onClose }) {
+  useEffect(() => {
+    atsutoolHoldSound(true);
+    const html = document.documentElement;
+    const body = document.body;
+    const prev = { html: html.style.overflow, body: body.style.overflow };
+    html.style.overflow = 'hidden';
+    body.style.overflow = 'hidden';
+    const onKey = (e) => { if (e.key === 'Escape') onClose(); };
+    window.addEventListener('keydown', onKey);
+    return () => {
+      window.removeEventListener('keydown', onKey);
+      html.style.overflow = prev.html;
+      body.style.overflow = prev.body;
+      atsutoolHoldSound(false);
+    };
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const stop = (e) => e.stopPropagation();
+  const node = (
+    <div data-atsutool-overlay role="dialog" aria-modal="true" aria-label="あつ～る"
+      onPointerDown={stop} onClick={stop}
+      style={{ position: 'fixed', inset: 0, zIndex: 2147483000, display: 'flex', flexDirection: 'column', background: '#0b1224' }}>
+      <div style={{ flex: '0 0 auto', paddingTop: 'env(safe-area-inset-top)', paddingLeft: 'env(safe-area-inset-left)', paddingRight: 'env(safe-area-inset-right)', background: '#15213a', borderBottom: '1px solid #354660' }}>
+        <div style={{ height: 44, display: 'flex', alignItems: 'center', gap: 8, padding: '0 8px 0 16px' }}>
+          <b style={{ flex: '1 1 auto', minWidth: 0, fontSize: 16, fontWeight: 900, color: '#edf2fa', whiteSpace: 'nowrap' }}>あつ～る</b>
+          <button type="button" data-atsutool-close onClick={onClose}
+            style={{ flex: '0 0 auto', minHeight: 44, minWidth: 72, padding: '0 12px', borderRadius: 12, border: '1px solid #55618a', background: '#2a3350', color: '#eef2ff', fontSize: 13, fontWeight: 900 }}>閉じる</button>
+        </div>
+      </div>
+      <iframe data-atsutool-frame title="あつ～る" src={atsutoolSrc()}
+        style={{ flex: '1 1 auto', width: '100%', minHeight: 0, border: 0, background: '#ffffff' }}/>
+    </div>
+  );
+  const target = typeof rotationAwarePortalTarget === 'function' ? rotationAwarePortalTarget() : null;
+  return target && typeof ReactDOM !== 'undefined' && ReactDOM.createPortal ? ReactDOM.createPortal(node, target) : node;
+}
+
+function AtsutoolEntry() {
+  const [open, setOpen] = useState(false);
+  const stop = (e) => e.stopPropagation();
+  return (
+    <>
+      <button type="button" data-atsutool-entry aria-label="あつ～るを開く"
+        onPointerDown={stop} onClick={(e) => { e.stopPropagation(); setOpen(true); }}
+        style={{
+          position: 'absolute', zIndex: 40,
+          right: 'calc(8px + env(safe-area-inset-right))', bottom: 'calc(8px + env(safe-area-inset-bottom))',
+          minWidth: 44, minHeight: 44, padding: '0 10px', borderRadius: 12,
+          border: '1px solid rgba(255,255,255,0.16)', background: 'rgba(11,18,36,0.38)',
+          color: 'rgba(237,242,250,0.6)', fontSize: 11, fontWeight: 700, whiteSpace: 'nowrap',
+        }}>あつ～る</button>
+      {open && <AtsutoolOverlay onClose={() => setOpen(false)}/>}
+    </>
   );
 }
 
@@ -65990,7 +66480,7 @@ function CloudAuthDebugPanel() {
   }, []);
   // 段4: ホーム画面のアプリへログインが渡ったら読み直す
   useEffect(() => {
-    const onAuth = () => { setSession(cloudReadSession()); setNote('Google でつなぎました'); };
+    const onAuth = () => { setSession(cloudReadSession()); setNote('Google と連携しました'); };
     window.addEventListener('mh-cloud-auth', onAuth);
     return () => window.removeEventListener('mh-cloud-auth', onAuth);
   }, []);
@@ -66003,13 +66493,13 @@ function CloudAuthDebugPanel() {
   const signOut = async () => {
     setBusy(true);
     await mhCloudSignOut();
-    setSession(null); setRows(null); setNote('つなぎを外しました'); setBusy(false);
+    setSession(null); setRows(null); setNote('連携を解除しました'); setBusy(false);
   };
   const readRows = async () => {
     setBusy(true); setNote('');
     const s = await mhCloudGetSession();
     setSession(s);
-    if (!s) { setNote('つないでいません'); setBusy(false); return; }
+    if (!s) { setNote('連携していません'); setBusy(false); return; }
     const res = await cloudAuthFetch('/rest/v1/cloud_saves?select=slot,rev,saved_at', { method: 'GET', token: s.access_token });
     setRows(res.ok && Array.isArray(res.json) ? res.json : null);
     if (!res.ok) setNote(`表を読めませんでした(${res.status})`);
@@ -66020,26 +66510,26 @@ function CloudAuthDebugPanel() {
   const expires = session ? new Date(session.expires_at * 1000).toLocaleTimeString() : '';
   return (
     <section data-cloud-auth-debug className="rounded-2xl border border-cyan-500/40 bg-cyan-950/15 p-3">
-      <h3 className="text-[12px] font-black text-cyan-200">⑤ クラウドに預ける(ログインの試し)</h3>
+      <h3 className="text-[12px] font-black text-cyan-200">⑤ アカウント連携(ログインの試し)</h3>
       <p className="mt-0.5 mb-2 text-[10px] font-bold leading-relaxed text-slate-400">
         まだ公開していません。つなぐ・外すだけで、セーブには触れません。
       </p>
       <p data-cloud-auth-state className="mb-2 rounded-xl bg-black/30 px-2.5 py-2 text-[11px] font-black text-white">
         {session
-          ? `つないでいます(${session.providers.map(p => CLOUD_AUTH_PROVIDER_LABEL[p] || p).join('・') || '—'}・${session.user_id.slice(0, 8)}…・鍵は ${expires} まで)`
-          : 'つないでいません'}
+          ? `Google と連携中(${session.providers.map(p => CLOUD_AUTH_PROVIDER_LABEL[p] || p).join('・') || '—'}・${session.user_id.slice(0, 8)}…・鍵は ${expires} まで)`
+          : '連携していません'}
       </p>
       <div className="grid grid-cols-2 gap-2">
         {/* X ログインはあと回し(r1211-015)。足すときは CLOUD_AUTH_PROVIDERS にある 'x' のボタンをここへ並べるだけ */}
-        <button type="button" data-cloud-signin="google" disabled={busy} onClick={() => signIn('google')} className={`${btn} col-span-2`}>Google でつなぐ</button>
+        <button type="button" data-cloud-signin="google" disabled={busy} onClick={() => signIn('google')} className={`${btn} col-span-2`}>Google で連携する</button>
         <button type="button" data-cloud-read disabled={busy || !session} onClick={readRows} className={btn}>預けた枠を読む</button>
-        <button type="button" data-cloud-signout disabled={busy || !session} onClick={signOut} className={btn}>つなぎを外す</button>
+        <button type="button" data-cloud-signout disabled={busy || !session} onClick={signOut} className={btn}>連携を解除</button>
       </div>
-      <button type="button" data-cloud-open-sheet onClick={() => setSheet(true)} className={`${btn} mt-2 w-full`}>預ける窓を開く(段2)</button>
+      <button type="button" data-cloud-open-sheet onClick={() => setSheet(true)} className={`${btn} mt-2 w-full`}>連携の窓を開く</button>
       {sheet && <CloudBackupSheet onClose={() => { setSheet(false); setSession(cloudReadSession()); }}/>}
       {rows && (
         <p className="mt-2 text-[10px] font-bold text-slate-300">
-          {rows.length ? rows.map(r => `${r.slot} rev${r.rev}`).join(' / ') : '預けた枠はまだありません'}
+          {rows.length ? rows.map(r => `${r.slot} rev${r.rev}`).join(' / ') : '保存した枠はまだありません'}
         </p>
       )}
       {note && <p data-cloud-auth-note className="mt-2 text-[10px] font-bold text-amber-200">{note}</p>}
@@ -73839,7 +74329,7 @@ const beatQuestOpen = () => BEAT_QUEST_RELEASE === true || beatQuestPreviewOn();
 
 // ── 保存の窓口(読み書きは1本の列に並べる) ──
 const BEAT_QUEST_STORE = (() => {
-  let state = { party: beatQuestNormalizeParty(null), best: beatQuestNormalizeBest(null), last: null };
+  let state = { party: beatQuestNormalizeParty(null), best: beatQuestNormalizeBest(null), last: null, battle: null };
   let loaded = false;
   let chain = Promise.resolve();
   const listeners = new Set();
@@ -73849,7 +74339,7 @@ const BEAT_QUEST_STORE = (() => {
       storeGet(BEAT_QUEST_PARTY_KEY, null).catch(() => null),
       storeGet(BEAT_QUEST_BEST_KEY, null).catch(() => null),
     ]);
-    return { party: beatQuestNormalizeParty(party), best: beatQuestNormalizeBest(best), last: state.last };
+    return { party: beatQuestNormalizeParty(party), best: beatQuestNormalizeBest(best), last: state.last, battle: state.battle };
   };
   return {
     get: () => state,
@@ -73874,6 +74364,31 @@ const useBeatQuestStore = () => {
   const [s, setS] = React.useState(BEAT_QUEST_STORE.get());
   React.useEffect(() => { const off = BEAT_QUEST_STORE.subscribe(setS); BEAT_QUEST_STORE.load(); return off; }, []);
   return s;
+};
+
+// ── ターン制の戦い(T1・r1211-026)。戦いの途中の状態は保存しない(画面を閉じたら戦いは無かったことになる) ──
+const BEAT_QUEST_TIER_DIFF = Object.freeze({ 1: 'NORMAL', 2: 'HARD', 3: 'EXPERT' });
+const beatQuestTurnBegin = (tier) => BEAT_QUEST_STORE.update((s) => {
+  const boss = beatQuestTurnWeeklyBoss();
+  return { battle: beatQuestTurnStart({ party: s.party, boss, tier }), last: null };
+});
+const beatQuestTurnClose = () => BEAT_QUEST_STORE.update(() => ({ battle: null }));
+// 1つの技の短い譜面を終えたとき(本体の onComplete から)。成績で戦いを進め、勝ち負けが決まったら経験値と今週の最大ダメージを覚える
+const beatQuestTurnDone = async (result, quest) => {
+  if (!quest || !quest.turn) return;
+  const rate = beatQuestRateOf(result);
+  await BEAT_QUEST_STORE.update((s) => {
+    if (!s.battle || s.battle.over) return null;
+    const battle = beatQuestTurnApply(s.battle, rate, quest.techId || null);
+    if (!battle.over) return { battle };
+    const won = battle.over === 'win';
+    const exp = Math.round(battle.log.filter((x) => x.k === 'ally').length * 12 + (won ? 60 : 0));
+    const members = s.party.members.map((m) => ({ ...m, exp: m.exp + exp }));
+    const bank = { ...s.party.bank }; members.forEach((m) => { bank[m.sp] = m.exp; });
+    const week = beatQuestWeekKey(); const best0 = beatQuestNormalizeBest(s.best, week);
+    const best = { ...best0, best: Math.max(best0.best, battle.dealt), wins: best0.wins + (won ? 1 : 0), plays: best0.plays + 1 };
+    return { battle, party: { members, bank }, best, last: { won, dealt: battle.dealt, newBest: battle.dealt > best0.best, exp } };
+  });
 };
 
 // 戦いを終えたとき(本体の onComplete から)。経験値を足し、今週の最大ダメージを覚え、結果を画面へ渡す
@@ -74104,7 +74619,9 @@ const RhythmBeatHubScreen = ({ onBack, onQuest, onDungeon, onEndless }) => {
   const week = typeof rhythmDungeonWeekKey === 'function' ? rhythmDungeonWeekKey(Date.now()) : beatQuestWeekKey();
   const left = st && typeof rhythmDungeonLeft === 'function' && typeof RHYTHM_DUNGEON_TIER_IDS !== 'undefined' ? RHYTHM_DUNGEON_TIER_IDS.reduce((n, id) => n + rhythmDungeonLeft(st.daily, id), 0) : null;
   const e = st && st.best ? st.best.endless : null; const depth = e && e.week === week ? e.weekDepth : 0;
-  const boss = beatQuestWeeklyBoss();
+  // 今週のボスはターン制のボス(ビートクエストの画面と同じ物)。弱点はまだ無いので、あるときだけ出す
+  const tboss = typeof beatQuestTurnWeeklyBoss === 'function' ? beatQuestTurnWeeklyBoss() : null;
+  const boss = tboss ? { id: tboss.id, name: tboss.name, songId: tboss.songId, img: (ALL_PLAYER_MONSTERS[tboss.sp] || {}).imgUrl || '', weak: '' } : beatQuestWeeklyBoss();
   const weak = BEAT_QUEST_ELEMENTS[boss.weak];
   const song = beatQuestSongOf(boss);
   const q = useBeatQuestStore();
@@ -74160,7 +74677,9 @@ const RhythmBeatHubScreen = ({ onBack, onQuest, onDungeon, onEndless }) => {
 // ── ビートクエストの画面 ──
 const BeatQuestScreen = ({ onBack, onPlay }) => {
   const st = useBeatQuestStore();
-  const boss = beatQuestWeeklyBoss();
+  // ターン制(T1): 今週のボスは実装済みのマスモン(絵と技表がそろう)と曲
+  const tboss = beatQuestTurnWeeklyBoss();
+  const boss = { id: tboss.id, name: tboss.name, songId: tboss.songId, img: (ALL_PLAYER_MONSTERS[tboss.sp] || {}).imgUrl || '', weak: '' };
   const song = beatQuestSongOf(boss);
   const [diff, setDiff] = React.useState('HARD');
   const [pickSlot, setPickSlot] = React.useState(null);
@@ -74169,15 +74688,12 @@ const BeatQuestScreen = ({ onBack, onPlay }) => {
   const el = BEAT_QUEST_ELEMENTS[boss.weak];
   const start = () => {
     if (!song) return;
-    const chart = song.difficulties && song.difficulties[diff];
-    const difficulty = typeof RHYTHM_DIFFICULTIES !== 'undefined' ? RHYTHM_DIFFICULTIES.find((d) => d.id === diff) : { id: diff };
-    if (!chart || !difficulty) return;
-    const cfg = beatQuestBattleConfig({ party, boss, chart, difficultyId: diff });
     setShowLast(false);
-    onPlay(song, difficulty, { damageScale: 1, quest: { cfg, live: beatQuestLiveStart(cfg) } });
+    void beatQuestTurnBegin({ NORMAL: 1, HARD: 2, EXPERT: 3 }[diff] || 2);
   };
   const last = showLast ? st.last : null;
   const lastBoss = last ? BEAT_QUEST_BOSS_BY_ID[last.bossId] : null;
+  if (st.battle && typeof BeatQuestBattle === 'function') return <BeatQuestBattle st={st} onBack={onBack} onPlay={onPlay} />;
   return (
     <div data-mh-screen data-beat-quest className="mhbq"><style>{BEAT_QUEST_CSS}</style>
       <div style={{ padding: '8px 16px 0' }}><ScreenHead title="ビートクエスト" onBack={onBack} backLabel="ダンジョンへ" compact /></div>
@@ -166892,6 +167408,8 @@ function MonsterHeroGame() {
         const k = window.localStorage.key(i);
         if (k && k.startsWith('mh_')) data[k] = window.localStorage.getItem(k);
       }
+      // あつ～るの保存も一緒に(data/mhsave-backup.js の一覧。端末にあるときだけ)
+      try { if (typeof window.mhAddExtraBackupKeys === 'function') window.mhAddExtraBackupKeys(data); } catch {}
       const json = JSON.stringify(data);
       const code = btoa(unescape(encodeURIComponent(json)));
       setBackupCode(code);
@@ -166923,6 +167441,8 @@ function MonsterHeroGame() {
       if (k && k.startsWith('mh_')) data[k] = window.localStorage.getItem(k);
     }
     if (!Object.keys(data).length) return '';
+    // あつ～るの保存も一緒に(mh_ のキーがあるときだけ書き出すのは今までどおり)
+    try { if (typeof window.mhAddExtraBackupKeys === 'function') window.mhAddExtraBackupKeys(data); } catch {}
     return btoa(unescape(encodeURIComponent(JSON.stringify(data))));
   };
   const backupFileStamp = () => {
@@ -178898,6 +179418,8 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
     <><main className={`mh-title-gate ${titleFromBoot?'from-boot':''}`} aria-label="Monster Hero タイトル画面">
       <img className="mh-title-backdrop" src={titleArtSrc(titleArt, titleShape)} alt="" aria-hidden="true"/><img className="mh-title-visual" src={titleArtSrc(titleArt, titleShape)} alt="モンスターヒーロー タイトル画面"/>
       <header className="mh-title-header"><div className="mh-title-build"><b>VERSION</b><span>{BUILD_DATE}</span><b>PLAYER ID</b><span>{titlePlayerId}</span></div><div className="mh-title-actions"><button onPointerDown={e=>e.stopPropagation()} onClick={e=>{e.stopPropagation();openChangelog()}}><Sparkles size={19}/><span>更新履歴</span>{hasUnreadChangelog&&<em data-changelog-entry-count={changelogUnreadCount} aria-label={`未読${changelogUnreadCount}件`}>{changelogUnreadCount>99?'99+':changelogUnreadCount}</em>}</button><button onPointerDown={e=>e.stopPropagation()} onClick={e=>{e.stopPropagation();setShowTitleSettings(true)}}><Settings size={19}/><span>設定</span></button></div></header>
+      {/* ツール「あつ～る」の入口(右下にひっそり・41-atsutool-launch.jsx)。更新履歴・ヘルプには載せない */}
+      {!titleModal&&typeof AtsutoolEntry==='function'&&<AtsutoolEntry/>}
       <button type="button" className="mh-title-start" disabled={!!titleModal || titleStarting} onPointerDown={startGame} aria-label="トップ画面へ進む"></button>{titleModal}
     </main>{updateNotice}{storageTroubleNotice}{typeof CloudConflictNotice==='function'&&<CloudConflictNotice/>}</>
   );
@@ -178920,6 +179442,8 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
       {/* 時間帯で変わる雰囲気(44-time-of-day.jsx)。<html data-mh-tod> を付け替えるだけ */}
       <TimeOfDayRoot/>
       {updateNotice}{storageTroubleNotice}{typeof CloudConflictNotice==='function'&&<CloudConflictNotice/>}
+      {/* アカウント連携のおすすめ(HOME で1回だけ・まだ連携していない人だけ・41-cloud-backup-ui.jsx) */}
+      {gameState==='HOME'&&typeof CloudLinkTip==='function'&&<CloudLinkTip/>}
       {/* ランの途中ならどの画面でも出し続ける。gameState==='BATTLE' に限っていたため、
           敵を倒してWAVE_RESULTへ移った瞬間に消えて、曲を選べなくなっていた */}
       {showAutoBgmPicker&&isRunStage(gameState)&&<div data-auto-bgm-picker className="fixed inset-0 flex items-end justify-center bg-black/55 p-3" style={{zIndex:2147483647}} onClick={()=>setShowAutoBgmPicker(false)}><div className="w-full max-w-sm rounded-2xl border border-indigo-300/40 bg-slate-950 p-4 text-left shadow-2xl" onClick={e=>e.stopPropagation()}><div className="flex items-center justify-between gap-2 mb-3"><div><div className="text-sm font-black text-white">BGM / 音量</div><div className="text-[10px] text-slate-400">{ultraEcoSession?'超省エネ中：SEはOFF固定':(autoBattle||autoRepeat)?'AUTO中のBGMを一時変更':'このバトル中のBGMを一時変更'}</div></div></div><div className="mb-2">{ultraEcoSession?<div className="rounded-xl border border-white/10 bg-slate-900 px-3 py-2 text-xs font-black text-slate-400">🔕 SE 0　超省エネ中はOFF固定</div>:<VolumeSlider label="SE" icon="🔔" value={seVolume} onChange={changeSeVolume} gradient="from-cyan-500 to-indigo-500" thumbRing="border-indigo-400"/>}</div><div className="mb-3"><VolumeSlider label="BGM" icon="🎵" value={bgmVolume} onChange={changeBgmVolume} gradient="from-fuchsia-500 to-pink-500" thumbRing="border-fuchsia-400"/></div><label className="block"><span className="text-xs font-black text-slate-300">再生するBGM</span><select aria-label="バトル中に再生するBGM" value={autoBgmOverride||(autoBattle||autoRepeat?bgmArrangement.autoBattle:bgmKeyForState(gameState,wave,enemy?.id,(waveHistory||[]).length>0,hp<=0||gaveUp))} onChange={e=>selectAutoRuntimeBgm(e.target.value)} className="mt-1 w-full min-h-[48px] rounded-xl border border-white/15 bg-slate-900 px-3 text-sm text-white"><option value="__none__">BGMなし</option>{bgmListedTracks().map(track=><option key={track.id} value={track.id}>{track.name}</option>)}</select></label><p className="mt-2 text-[10px] leading-relaxed text-slate-400">BGMの一時選択は保存済みBGMアレンジを変更しません。SE/BGM音量はHOMEの音量設定と共通です。</p><button type="button" onClick={()=>setShowAutoBgmPicker(false)} className="mt-3 min-h-[48px] w-full rounded-xl bg-slate-800 text-[13px] font-black text-slate-200 active:scale-[.98]">閉じる</button></div></div>}
@@ -180723,6 +181247,8 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
           // ビートクエスト(2026-12-11 段1): ダンジョンと同じく、ビートランク・ミッション・クリア回数だけ入れ、戦いの結果を覚える。
           // 自己ベスト・全国ランキング・実績には入れない(CLAUDE.md ⑦)
           if(rhythmPlay.from==='quest'){
+            // ターン制(T1): 1つの技の短い譜面ごとに戦いを進めるだけ(ビートランク・ミッション・記録には入れない)
+            if(rhythmPlay.dungeon&&rhythmPlay.dungeon.quest&&rhythmPlay.dungeon.quest.turn){if(typeof beatQuestTurnDone==='function')await beatQuestTurnDone(result,rhythmPlay.dungeon.quest);return;}
             if(result?.assist!==true){
               await grantBeatRankForResult(result,rhythmPlay);
               await saveMissionProgress('beatPlay'); if(result?.cleared!==false)await saveMissionProgress('beatClear');

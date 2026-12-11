@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 0e0291bb6c3a30d0
+// source-sha256: 6985381d6452072f
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -668,6 +668,8 @@ const EMPTY_TACTICS_RECORD = Object.freeze({
 });
 const SPECIES_CHALLENGE_PUBLIC_RELEASE = true;
 const TACTICS_MODE_PUBLIC_RELEASE = false;
+const CLOUD_BACKUP_PUBLIC_RELEASE = true;
+const CLOUD_BACKUP_NOTICE_RELEASE = true;
 const TACTICS_BETA_PRO_RELEASE = true;
 const EVENT_REPLAY_RELEASE_FLAGS = Object.freeze({
   tacticsBattle: TACTICS_MODE_PUBLIC_RELEASE || TACTICS_BETA_PRO_RELEASE,
@@ -8908,6 +8910,8 @@ const Audio_ = (() => {
     analyser = null,
     analyserData = null;
   let videoHold = false;
+  let toolHold = false,
+    toolHoldPrevToneMute = null;
   let ctxTimeMark = null,
     ctxRebuildCount = 0,
     toneLoadFailed = false;
@@ -13192,7 +13196,7 @@ const Audio_ = (() => {
     if (nvAmbWant !== 'none' && nvAmb.kind !== nvAmbWant) void nvAmbient(nvAmbWant);
   };
   const uiTap = async () => {
-    if (!enabled) return;
+    if (!enabled || toolHold) return;
     await ensure();
     if (!Tone || !uiBus) return;
     const t = Tone.now();
@@ -13228,6 +13232,25 @@ const Audio_ = (() => {
       masterOut.gain.value = videoHold ? 0 : 1;
     }
   };
+  const setToolHold = on => {
+    const next = !!on;
+    if (next === toolHold) return;
+    toolHold = next;
+    setVideoHold(next);
+    try {
+      const dest = Tone && Tone.Destination ? Tone.Destination : Tone && Tone.getDestination ? Tone.getDestination() : null;
+      if (dest) {
+        if (next) {
+          toolHoldPrevToneMute = !!dest.mute;
+          dest.mute = true;
+        } else {
+          dest.mute = toolHoldPrevToneMute === true;
+          toolHoldPrevToneMute = null;
+        }
+      }
+    } catch (e) {}
+  };
+  const isToolHold = () => toolHold;
   const setStoryEndFade = on => {
     if (!masterOut || !audioCtx) return;
     try {
@@ -13317,6 +13340,8 @@ const Audio_ = (() => {
     currentBgmKey: () => currentKey,
     isBackgroundSeQuiet,
     setVideoHold,
+    setToolHold,
+    isToolHold,
     videoGain,
     setStoryEndFade,
     setStoryOpenFade,
@@ -17908,14 +17933,14 @@ const RELEASE_FLAGS = {
   },
   get cloudBackup() {
     try {
-      return typeof CLOUD_BACKUP_PUBLIC_RELEASE !== 'undefined' && CLOUD_BACKUP_PUBLIC_RELEASE === true;
+      return CLOUD_BACKUP_PUBLIC_RELEASE === true;
     } catch (_) {
       return false;
     }
   },
   get cloudBackupNotice() {
     try {
-      return typeof CLOUD_BACKUP_NOTICE_RELEASE !== 'undefined' && CLOUD_BACKUP_NOTICE_RELEASE === true;
+      return CLOUD_BACKUP_NOTICE_RELEASE === true;
     } catch (_) {
       return false;
     }
@@ -40198,8 +40223,6 @@ const sbSendRhythmPlayLog = async row => {
     if (timer) clearTimeout(timer);
   }
 };
-const CLOUD_BACKUP_PUBLIC_RELEASE = true;
-const CLOUD_BACKUP_NOTICE_RELEASE = false;
 const CLOUD_AUTH_KEY = 'mhcloud_auth_v1';
 const CLOUD_PKCE_KEY = 'mhcloud_pkce_v1';
 const CLOUD_PKCE_TTL_MS = 15 * 60 * 1000;
@@ -40486,7 +40509,7 @@ function cloudAuthShowHandoffNote(sent) {
       title.textContent = sent ? 'ログインできました' : 'ログインを渡せませんでした';
       const body = document.createElement('div');
       body.style.cssText = 'margin-top:4px;font-size:13px;font-weight:700;color:#b4c1d5';
-      body.textContent = sent ? 'ホーム画面のアプリに戻ってください。このページは閉じてかまいません。' : 'アプリに戻って、もう一度つないでください。';
+      body.textContent = sent ? 'ホーム画面のアプリに戻ってください。このページは閉じてかまいません。' : 'アプリに戻って、もう一度連携してください。';
       const close = document.createElement('button');
       close.type = 'button';
       close.textContent = '閉じる';
@@ -40584,15 +40607,15 @@ async function mhCloudSignOut() {
   };
 }
 const cloudAuthReasonText = reason => ({
-  in_app_browser: 'アプリの中のブラウザではつなげません。Safari か Chrome で開いてください',
-  no_crypto: 'このブラウザではつなげません',
+  in_app_browser: 'アプリの中のブラウザでは連携できません。Safari か Chrome で開いてください',
+  no_crypto: 'このブラウザでは連携できません',
   storage: '端末に書き込めませんでした',
   provider_error: 'ログインが取り消されました',
-  expired: '時間がたちすぎました。もう一度つないでください',
+  expired: '時間がたちすぎました。もう一度連携してください',
   exchange_failed: 'ログインを受け取れませんでした',
   bad_provider: '入口の名前がちがいます',
   no_redirect: '戻る先が分かりません'
-})[reason] || 'つなげませんでした';
+})[reason] || '連携できませんでした';
 const mhCloudAuthBoot = (() => {
   if (typeof window === 'undefined') return Promise.resolve(null);
   try {
@@ -40707,6 +40730,9 @@ const cloudCollectLocal = () => {
       const key = ls.key(i);
       if (key && key.startsWith('mh_') && !cloudIsOwnKey(key)) data[key] = ls.getItem(key);
     }
+  } catch (_) {}
+  try {
+    if (typeof window.mhAddExtraBackupKeys === 'function') window.mhAddExtraBackupKeys(data);
   } catch (_) {}
   return data;
 };
@@ -41244,18 +41270,18 @@ async function mhCloudForget() {
   };
 }
 const cloudSaveReasonText = reason => ({
-  not_signed_in: 'つないでいません',
-  empty: '預けるデータがありません',
-  upload: '預けられませんでした。通信を確かめてください',
+  not_signed_in: '連携していません',
+  empty: '保存するデータがありません',
+  upload: '保存できませんでした。通信を確かめてください',
   network: '通信できませんでした',
   conflict: '別の端末のデータがあります',
   no_cloud: 'クラウドにデータがありません',
-  already: 'このデータはもう戻してあります',
+  already: 'このデータはもう復元してあります',
   download: 'クラウドから受け取れませんでした',
   broken: 'クラウドのデータが読めませんでした',
-  keep_failed: 'いまのデータを控えられなかったので、戻すのをやめました',
-  apply_failed: '戻せませんでした',
-  no_restore: '戻す仕組みが読み込めていません',
+  keep_failed: 'いまのデータを控えられなかったので、復元をやめました',
+  apply_failed: '復元できませんでした',
+  no_restore: '復元の仕組みが読み込めていません',
   bad_slot: '枠の名前がちがいます'
 })[reason] || '失敗しました';
 const CLOUD_AUTO_GAP_MS = 90 * 1000;
@@ -53868,6 +53894,18 @@ const RhythmTapTest = ({
       }
     };
   }, [view.status]);
+  const questTurnExitRef = useRef(false);
+  useEffect(() => {
+    if (!(dungeon && dungeon.quest && dungeon.quest.turn)) return;
+    if ((view.status === 'celebrate' || view.status === 'result') && !questTurnExitRef.current) {
+      questTurnExitRef.current = true;
+      const t = setTimeout(() => {
+        if (typeof onExit === 'function') onExit();
+      }, 350);
+      return () => clearTimeout(t);
+    }
+    return undefined;
+  }, [view.status]);
   const skipCelebrate = () => {
     if (celebrateTimerRef.current) {
       clearTimeout(celebrateTimerRef.current);
@@ -54790,7 +54828,7 @@ const RhythmTapTest = ({
     hudRef.current.set(rhythmHudInitial());
     {
       const introKey = `${song.songId}|${difficulty.id}`;
-      const introMs = tutorial || calibrating ? 0 : !multi && rhythmSongIntroLastKey === introKey ? RHYTHM_SONG_INTRO_RETRY_MS : RHYTHM_SONG_INTRO_MS;
+      const introMs = tutorial || calibrating || dungeon && dungeon.quest && dungeon.quest.turn ? 0 : !multi && rhythmSongIntroLastKey === introKey ? RHYTHM_SONG_INTRO_RETRY_MS : RHYTHM_SONG_INTRO_MS;
       const introShown = introMs > 0 && rhythmSongIntroVisible(settings);
       if (introMs > 0) rhythmSongIntroLastKey = introKey;
       const holds = new Set();
@@ -55019,6 +55057,11 @@ const RhythmTapTest = ({
     }
     rhythmSongPrepSignal(false, song.songId);
     audio.start();
+    if (dungeonRef.current && dungeonRef.current.quest && dungeonRef.current.quest.turn && Number(dungeonRef.current.quest.atMs) > 0 && typeof audio.seek === 'function') {
+      try {
+        await audio.seek(Number(dungeonRef.current.quest.atMs));
+      } catch {}
+    }
     rhythmSongPlaySignal(true, song.songId);
     scheduleTick();
   };
@@ -75675,6 +75718,592 @@ const beatQuestSummarize = (cfg, live, result) => {
     exp: beatQuestExpGain(cfg, live || {}, won)
   };
 };
+const BEAT_QUEST_SONG_GRID = Object.freeze({
+  sheriruth: Object.freeze({
+    bpm: 184.99,
+    zeroMs: 711.6,
+    endMs: 127000
+  }),
+  humanoid: Object.freeze({
+    bpm: 159.005,
+    zeroMs: 1267.2,
+    endMs: 95000
+  }),
+  evans: Object.freeze({
+    bpm: 184.975,
+    zeroMs: 2135,
+    endMs: 104000
+  })
+});
+const BEAT_QUEST_TURN_BOSSES = Object.freeze([Object.freeze({
+  id: 'kyubi',
+  sp: 'Kyubi',
+  name: 'キュービ',
+  songId: 'sheriruth',
+  hp: 1200,
+  atk: 1.0,
+  speed: 62
+}), Object.freeze({
+  id: 'pandora',
+  sp: 'Pandora',
+  name: 'パンドラ',
+  songId: 'humanoid',
+  hp: 1300,
+  atk: 1.05,
+  speed: 58
+}), Object.freeze({
+  id: 'undine',
+  sp: 'Undine',
+  name: 'ウンディーネ',
+  songId: 'evans',
+  hp: 1250,
+  atk: 0.95,
+  speed: 66
+})]);
+const beatQuestTurnWeeklyBoss = (week = typeof beatQuestWeekKey === 'function' ? beatQuestWeekKey() : '') => {
+  let h = 0;
+  for (const c of String(week)) h = h * 31 + c.charCodeAt(0) >>> 0;
+  return BEAT_QUEST_TURN_BOSSES[h % BEAT_QUEST_TURN_BOSSES.length];
+};
+const BEAT_QUEST_TURN_LEN_MS = 6000;
+const BEAT_QUEST_TURN_LEAD_BEATS = 2;
+const BEAT_QUEST_TECH_MAX = 4;
+const beatQuestTechTable = () => typeof ASSISTANT_MASMON_TECHS === 'object' && ASSISTANT_MASMON_TECHS && ASSISTANT_MASMON_TECHS.species || {};
+const beatQuestTechsOf = sp => {
+  const list = beatQuestTechTable()[sp];
+  return Array.isArray(list) ? list : [];
+};
+const BEAT_QUEST_RANK_LV = Object.freeze({
+  1: 1,
+  2: 5,
+  3: 12,
+  4: 22,
+  5: 35
+});
+const beatQuestLearnedTechs = (sp, lv) => beatQuestTechsOf(sp).filter(t => (Number(lv) || 1) >= (BEAT_QUEST_RANK_LV[t.rank] || 99));
+const beatQuestAutoTechs = (sp, lv) => {
+  const list = [...beatQuestLearnedTechs(sp, lv)].sort((a, b) => b.power - a.power);
+  const out = [];
+  const habits = new Set();
+  for (const t of list) {
+    if (out.length >= BEAT_QUEST_TECH_MAX) break;
+    if (!habits.has(t.habit)) {
+      out.push(t);
+      habits.add(t.habit);
+    }
+  }
+  for (const t of list) {
+    if (out.length >= BEAT_QUEST_TECH_MAX) break;
+    if (!out.includes(t)) out.push(t);
+  }
+  return out;
+};
+const beatQuestTechStars = t => Math.max(1, Math.min(3, Math.round(((Number(t.power) || 10) / 15 + (Number(t.rank) || 1) / 2) / 1.4)));
+const BEAT_QUEST_HABIT_NAME = Object.freeze({
+  sure: '精密',
+  crit: '会心',
+  heavy: '重撃',
+  drain: '削り',
+  eco: '省エネ'
+});
+const beatQuestTechTarget = t => t && (t.kind === 'wise' || Array.isArray(t.dist) && t.dist.includes(3)) ? 'all' : 'one';
+const beatQuestHash = s => {
+  let h = 2166136261;
+  for (const c of String(s)) {
+    h ^= c.charCodeAt(0);
+    h = Math.imul(h, 16777619);
+  }
+  return h >>> 0;
+};
+const beatQuestRng = seed => {
+  let a = seed >>> 0;
+  return () => {
+    a = a + 0x6D2B79F5 >>> 0;
+    let t = a;
+    t = Math.imul(t ^ t >>> 15, t | 1);
+    t ^= t + Math.imul(t ^ t >>> 7, t | 61);
+    return ((t ^ t >>> 14) >>> 0) / 4294967296;
+  };
+};
+const beatQuestTechSection = (tech, songId) => {
+  const g = BEAT_QUEST_SONG_GRID[songId];
+  if (!g) return null;
+  const beatMs = 60000 / g.bpm,
+    barMs = beatMs * 4;
+  const firstBar = Math.ceil((8000 - g.zeroMs) / barMs),
+    lastBar = Math.floor((g.endMs - BEAT_QUEST_TURN_LEN_MS - 2000 - g.zeroMs) / barMs);
+  const count = Math.max(1, Math.floor((lastBar - firstBar) / 2));
+  const k = beatQuestHash(`${tech.id}|${songId}`) % count;
+  const startMs = g.zeroMs + (firstBar + k * 2) * barMs;
+  const bars = Math.max(2, Math.round(BEAT_QUEST_TURN_LEN_MS / barMs));
+  return {
+    startMs,
+    endMs: startMs + bars * barMs,
+    beatMs,
+    bars
+  };
+};
+const beatQuestTechChart = (tech, songId, tier = 2, foe = false) => {
+  const sec = beatQuestTechSection(tech, songId);
+  if (!sec) return null;
+  const rnd = beatQuestRng(beatQuestHash(`${tech.id}|${songId}|${tier}|${foe ? 'f' : 'a'}`));
+  const b = sec.beatMs,
+    t0 = sec.startMs + BEAT_QUEST_TURN_LEAD_BEATS * b,
+    tEnd = sec.endMs - b;
+  const dens = [0, 0.55, 0.8, 1][Math.max(1, Math.min(3, tier))] * (0.8 + beatQuestTechStars(tech) * 0.12);
+  const notes = [];
+  const side = l => l < 3 ? 0 : 1;
+  const busy = [0, 0];
+  const lanePick = s => s === 0 ? Math.floor(rnd() * 3) : 3 + Math.floor(rnd() * 3);
+  const put = (type, t, lane, extra = {}) => {
+    if (t > tEnd) return;
+    notes.push({
+      type,
+      timeMs: Math.round(t),
+      lane,
+      subLane: lane * 2,
+      subLaneWidth: 2,
+      ...extra
+    });
+  };
+  const free = (s, t) => busy[s] <= t - 40;
+  let s = rnd() < 0.5 ? 0 : 1;
+  const habit = tech.habit;
+  for (let t = t0; t <= tEnd;) {
+    if (habit === 'eco') {
+      if (rnd() < 0.85 * dens + 0.15 && free(s, t)) put('TAP', t, lanePick(s));
+      s = 1 - s;
+      t += b;
+    } else if (habit === 'sure') {
+      const base = s === 0 ? 1 : 3;
+      for (let k = 0; k < 4 && t <= tEnd; k++) {
+        if (rnd() < dens && free(s, t)) put('TAP', t, base + k % 2);
+        t += b / 2;
+      }
+      s = 1 - s;
+    } else if (habit === 'crit') {
+      if (free(s, t)) {
+        const l = lanePick(s);
+        for (let k = 0; k < 3; k++) put('TAP', t + k * b / 3, Math.max(0, Math.min(5, l + (s === 0 ? k % 2 : -(k % 2)))));
+      }
+      if (rnd() < 0.5 * dens && free(1 - s, t + b)) put('FLICK', t + b, lanePick(1 - s));
+      s = 1 - s;
+      t += 2 * b;
+    } else if (habit === 'heavy') {
+      const hl = 1 + Math.floor(rnd() * 2),
+        lane = lanePick(s);
+      if (free(s, t)) {
+        put('HOLD', t, lane, {
+          endTimeMs: Math.round(Math.min(tEnd, t + hl * b))
+        });
+        busy[s] = t + hl * b;
+      }
+      for (let k = 0; k <= hl; k++) {
+        const tt = t + k * b;
+        if (rnd() < dens && free(1 - s, tt)) put('TAP', tt, lanePick(1 - s));
+      }
+      s = 1 - s;
+      t += (hl + 1) * b;
+    } else {
+      const dir = s === 0 ? 1 : -1;
+      let l = s === 0 ? 0 : 5;
+      for (let k = 0; k < 4 && t <= tEnd; k++) {
+        if (rnd() < dens + 0.1) put('TAP', t, l);
+        l = Math.max(0, Math.min(5, l + dir));
+        t += b / 2;
+      }
+      if (rnd() < 0.6) put('FLICK', t, l);
+      s = 1 - s;
+      t += b;
+    }
+    if (foe && rnd() < 0.25 * dens) {
+      const tt = Math.round(t);
+      if (tt <= tEnd && free(0, tt) && free(1, tt) && !notes.some(n => Math.abs(n.timeMs - tt) < 40)) {
+        put('TAP', tt, lanePick(0));
+        put('TAP', tt, lanePick(1));
+      }
+    }
+  }
+  notes.sort((a, z) => a.timeMs - z.timeMs || a.lane - z.lane);
+  const out = [];
+  for (const n of notes) {
+    const same = out.filter(o => Math.abs(o.timeMs - n.timeMs) < 30);
+    if (same.length >= 2 || same.some(o => side(o.lane) === side(n.lane))) continue;
+    if (out.some(o => o.type === 'HOLD' && side(o.lane) === side(n.lane) && n.timeMs > o.timeMs - 30 && n.timeMs < o.endTimeMs + 40)) continue;
+    out.push(n);
+  }
+  const level = [0, 8, 14, 20][Math.max(1, Math.min(3, tier))] + beatQuestTechStars(tech) * 2;
+  return {
+    notes: Object.freeze(out.map(n => Object.freeze(n))),
+    totalNotes: out.length,
+    durationMs: Math.round(sec.endMs),
+    laneCount: 6,
+    level,
+    section: sec
+  };
+};
+const beatQuestTechSong = (tech, boss, tier, foe, diffId) => {
+  const song = typeof RHYTHM_SONGS !== 'undefined' ? RHYTHM_SONGS.find(s => s.songId === boss.songId) : null;
+  const chart = beatQuestTechChart(tech, boss.songId, tier, foe);
+  if (!song || !chart) return null;
+  return {
+    song: Object.freeze({
+      songId: `beat_quest_${boss.songId}`,
+      displayName: tech.name,
+      bgmTrackId: song.bgmTrackId,
+      artwork: song.artwork,
+      playDurationMs: chart.section.endMs + 300,
+      difficulties: Object.freeze({
+        [diffId]: Object.freeze(chart)
+      })
+    }),
+    atMs: Math.max(0, Math.round(chart.section.startMs - 400)),
+    chart
+  };
+};
+const BEAT_QUEST_RATE_W = Object.freeze({
+  MARVELOUS: 1,
+  EXCELLENT: 0.95,
+  GREAT: 0.7,
+  GOOD: 0.4,
+  BAD: 0,
+  MISS: 0
+});
+const beatQuestRateOf = result => {
+  const j = result && result.judgments && typeof result.judgments === 'object' ? result.judgments : {};
+  let n = 0,
+    w = 0;
+  for (const [k, v] of Object.entries(BEAT_QUEST_RATE_W)) {
+    const c = Math.max(0, Number(j[k]) || 0);
+    n += c;
+    w += c * v;
+  }
+  return n > 0 ? w / n : 0;
+};
+const beatQuestSpeedOf = (sp, lv) => {
+  const base = typeof ALL_PLAYER_MONSTERS === 'object' && ALL_PLAYER_MONSTERS && ALL_PLAYER_MONSTERS[sp] ? Number(ALL_PLAYER_MONSTERS[sp].baseGuts) || 120 : 120;
+  return Math.round(30 + base / 5 + (Number(lv) || 1));
+};
+const beatQuestTurnStart = ({
+  party,
+  boss,
+  tier = 2
+}) => {
+  const members = party.members.map(m => {
+    const st = typeof beatQuestMemberStats === 'function' ? beatQuestMemberStats(m) : {
+      sp: m.sp,
+      lv: 1,
+      atk: 14,
+      hp: 100
+    };
+    return {
+      sp: m.sp,
+      name: m.name || '',
+      lv: st.lv,
+      atk: st.atk,
+      hpMax: st.hp,
+      hp: st.hp,
+      speed: beatQuestSpeedOf(m.sp, st.lv),
+      techs: beatQuestAutoTechs(m.sp, st.lv).map(t => t.id)
+    };
+  });
+  const foeTechs = [...beatQuestTechsOf(boss.sp)].filter(t => t.rank <= 3 + tier - 1).sort((a, b) => a.rank - b.rank || a.power - b.power).slice(-5).map(t => t.id);
+  const foe = {
+    sp: boss.sp,
+    name: boss.name,
+    hpMax: Math.round(boss.hp * [0, 0.7, 1, 1.35][tier]),
+    hp: 0,
+    speed: boss.speed,
+    techs: foeTechs,
+    atk: boss.atk
+  };
+  foe.hp = foe.hpMax;
+  const st = {
+    v: 1,
+    bossId: boss.id,
+    tier,
+    members,
+    foe,
+    round: 1,
+    queue: [],
+    log: [],
+    dealt: 0,
+    over: null
+  };
+  st.queue = beatQuestTurnOrder(st);
+  return st;
+};
+const beatQuestTurnOrder = st => {
+  const list = [...st.members.map((m, i) => ({
+    who: 'ally',
+    i,
+    speed: m.speed,
+    up: m.hp > 0
+  })), {
+    who: 'foe',
+    i: 0,
+    speed: st.foe.speed,
+    up: st.foe.hp > 0
+  }];
+  return list.filter(x => x.up).sort((a, b) => b.speed - a.speed || (a.who === 'ally' ? -1 : 1)).map(({
+    who,
+    i
+  }) => ({
+    who,
+    i
+  }));
+};
+const beatQuestTechById = (sp, id) => beatQuestTechsOf(sp).find(t => t.id === id) || null;
+const beatQuestTurnNow = st => st && !st.over && st.queue.length ? st.queue[0] : null;
+const beatQuestFoeTechNow = st => {
+  const ids = st.foe.techs;
+  if (!ids.length) return null;
+  const k = beatQuestHash(`${st.bossId}|${st.round}`) % ids.length;
+  return beatQuestTechById(st.foe.sp, ids[k]);
+};
+const beatQuestFoeAim = st => {
+  let best = -1,
+    i0 = 0;
+  st.members.forEach((m, i) => {
+    if (m.hp > best) {
+      best = m.hp;
+      i0 = i;
+    }
+  });
+  return i0;
+};
+const beatQuestTurnApply = (st0, rate, techId) => {
+  const st = JSON.parse(JSON.stringify(st0));
+  const now = beatQuestTurnNow(st);
+  if (!now) return st;
+  const r = Math.max(0, Math.min(1, Number(rate) || 0));
+  if (now.who === 'ally') {
+    const m = st.members[now.i];
+    const t = beatQuestTechById(m.sp, techId);
+    const dmg = Math.round(m.atk * (t ? t.power : 10) * 0.5 * (0.5 + r));
+    st.foe.hp = Math.max(0, st.foe.hp - dmg);
+    st.dealt += dmg;
+    st.log.push({
+      k: 'ally',
+      i: now.i,
+      tech: t ? t.name : '',
+      habit: t ? t.habit : '',
+      rate: Math.round(r * 100),
+      v: dmg
+    });
+  } else {
+    const t = beatQuestFoeTechNow(st);
+    const target = beatQuestTechTarget(t);
+    const power = Math.round((t ? t.power : 15) * 2.2 * st.foe.atk * [0, 0.8, 1, 1.25][st.tier]);
+    const hurt = Math.round(power * (1 - r));
+    if (target === 'all') {
+      const each = Math.round(hurt / 3);
+      st.members.forEach(m => {
+        if (m.hp > 0) m.hp = Math.max(0, m.hp - each);
+      });
+    } else {
+      const i = beatQuestFoeAim(st);
+      st.members[i].hp = Math.max(0, st.members[i].hp - hurt);
+    }
+    st.log.push({
+      k: 'foe',
+      tech: t ? t.name : '',
+      target,
+      rate: Math.round(r * 100),
+      v: hurt
+    });
+  }
+  st.queue.shift();
+  if (st.foe.hp <= 0) st.over = 'win';else if (st.members.every(m => m.hp <= 0)) st.over = 'lose';else {
+    st.queue = st.queue.filter(q => q.who === 'foe' ? st.foe.hp > 0 : st.members[q.i].hp > 0);
+    if (!st.queue.length) {
+      st.round += 1;
+      st.queue = beatQuestTurnOrder(st);
+    }
+  }
+  return st;
+};
+const BEAT_QUEST_BATTLE_CSS = `
+.mhqb-foe{position:relative;flex:1 0 200px;min-height:200px;border-radius:16px;border:1px solid #3b3566;background:radial-gradient(90% 70% at 50% 60%,#2a1650,#140f2a);overflow:hidden}
+.mhqb-foe img.art{position:absolute;left:50%;bottom:0;height:92%;max-width:80%;transform:translateX(-50%);object-fit:contain}
+.mhqb-foe img.art.hit{animation:mhqbHit .6s ease-out}
+@keyframes mhqbHit{0%{filter:brightness(2.2)}20%{transform:translateX(calc(-50% - 10px))}40%{transform:translateX(calc(-50% + 8px))}60%{transform:translateX(calc(-50% - 4px))}100%{transform:translateX(-50%);filter:none}}
+.mhqb-foe .tag{position:absolute;left:12px;top:12px;right:12px}
+.mhqb-foe .tag b{font-size:16px;font-weight:900}
+.mhqb-foe .tag small{margin-left:6px;font-size:11px;font-weight:700;color:#fca5a5}
+.mhqb-hp{height:8px;margin-top:4px;border-radius:999px;background:#2a2340;border:1px solid #4b4370;overflow:hidden}
+.mhqb-hp i{display:block;height:100%}
+.mhqb-num{font-size:11px;font-weight:700;color:#e2e8f0;font-variant-numeric:tabular-nums}
+.mhqb-order{display:flex;align-items:center;gap:4px;min-height:36px}
+.mhqb-order small{font-size:11px;font-weight:700;color:#cbd5e1;margin-right:4px}
+.mhqb-order img{width:32px;height:32px;border-radius:8px;border:1px solid #3b3566;background:#1e1a36;object-fit:cover}
+.mhqb-order img.now{border:2px solid #fde047}
+.mhqb-order img.foe{border-color:#f87171}
+.mhqb-party{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.mhqb-mem{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 4px;border-radius:14px;border:1px solid #3b3566;background:#1e1a36}
+.mhqb-mem.now{border:2px solid #fde047}
+.mhqb-mem.down{opacity:.4}
+.mhqb-mem.hurt{animation:mhqbHurt .5s ease-out}
+@keyframes mhqbHurt{0%{background:#7f1d1d}30%{transform:translateX(-6px)}60%{transform:translateX(5px)}100%{transform:none;background:#1e1a36}}
+.mhqb-mem img{width:44px;height:44px;border-radius:12px;object-fit:cover}
+.mhqb-mem b{font-size:13px;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.mhqb-mem .mhqb-hp{width:80%}
+.mhqb-log{padding:8px 12px;border-radius:12px;background:#1e1a36;border:1px solid #3b3566;font-size:13px;font-weight:900;text-align:center;line-height:1.5}
+.mhqb-log.foe{border-color:#93c5fd}
+.mhqb-log.ally{border-color:#fde047}
+.mhqb-panel{display:flex;flex-direction:column;gap:8px;padding:8px 16px calc(8px + var(--mh-sa-bottom,0px));border-top:1px solid #3b3566;background:#0f0b22}
+.mhqb-panel h3{font-size:16px;font-weight:900}
+.mhqb-panel .warn{font-size:13px;font-weight:700;color:#fca5a5}
+.mhqb-techs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.mhqb-tech{min-height:64px;padding:8px;border-radius:12px;border:1px solid #3b3566;background:#1e1a36;color:#fff;text-align:left;box-shadow:0 3px 0 #0e0a20}
+.mhqb-tech:active{transform:translateY(3px);box-shadow:none}
+.mhqb-tech[aria-pressed="true"]{border:2px solid #fde047}
+.mhqb-tech b{display:block;font-size:13px;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mhqb-tech small{display:block;font-size:11px;font-weight:700;color:#fde68a}
+.mhqb-tech span{display:block;font-size:11px;font-weight:700;color:#cbd5e1}
+`;
+const beatQuestMonImg = sp => {
+  const m = typeof ALL_PLAYER_MONSTERS === 'object' && ALL_PLAYER_MONSTERS ? ALL_PLAYER_MONSTERS[sp] : null;
+  return m ? m.imgUrl || '' : '';
+};
+const BeatQuestBattle = ({
+  st,
+  onBack,
+  onPlay
+}) => {
+  const b = st.battle;
+  const boss = BEAT_QUEST_TURN_BOSSES.find(x => x.id === b.bossId) || BEAT_QUEST_TURN_BOSSES[0];
+  const now = beatQuestTurnNow(b);
+  const [pick, setPick] = React.useState(0);
+  React.useEffect(() => {
+    setPick(0);
+  }, [now && now.who, now && now.i, b.round]);
+  const last = b.log.length ? b.log[b.log.length - 1] : null;
+  const diffId = BEAT_QUEST_TIER_DIFF[b.tier] || 'HARD';
+  const difficulty = typeof RHYTHM_DIFFICULTIES !== 'undefined' ? RHYTHM_DIFFICULTIES.find(d => d.id === diffId) : null;
+  const play = (tech, foe) => {
+    const ts = beatQuestTechSong(tech, boss, b.tier, foe, diffId);
+    if (!ts || !difficulty) return;
+    onPlay(ts.song, difficulty, {
+      damageScale: 1,
+      quest: {
+        turn: true,
+        atMs: ts.atMs,
+        techId: foe ? null : tech.id
+      }
+    });
+  };
+  const back = () => {
+    void beatQuestTurnClose();
+    onBack();
+  };
+  const mem = now && now.who === 'ally' ? b.members[now.i] : null;
+  const techs = mem ? mem.techs.map(id => beatQuestTechById(mem.sp, id)).filter(Boolean) : [];
+  const foeTech = now && now.who === 'foe' ? beatQuestFoeTechNow(b) : null;
+  const aim = foeTech && beatQuestTechTarget(foeTech) === 'one' ? beatQuestFoeAim(b) : -1;
+  const nameOf = m => m.name || beatQuestMonName(m.sp);
+  const orderIcons = (b.over ? [] : b.queue).map((q, k) => q.who === 'foe' ? React.createElement("img", {
+    key: `f${k}`,
+    className: `foe${k === 0 ? ' now' : ''}`,
+    src: beatQuestFaceSrc(b.foe.sp),
+    alt: ""
+  }) : React.createElement("img", {
+    key: `a${k}`,
+    className: k === 0 ? 'now' : '',
+    src: beatQuestFaceSrc(b.members[q.i].sp),
+    alt: ""
+  }));
+  return React.createElement("div", {
+    "data-mh-screen": true,
+    "data-beat-quest": true,
+    "data-beat-quest-battle": true,
+    className: "mhbq"
+  }, React.createElement("style", null, BEAT_QUEST_CSS + BEAT_QUEST_BATTLE_CSS), React.createElement("div", {
+    style: {
+      padding: '8px 16px 0'
+    }
+  }, React.createElement(ScreenHead, {
+    title: "ビートクエスト",
+    onBack: back,
+    backLabel: "ダンジョンへ",
+    compact: true
+  })), React.createElement("div", {
+    className: "mhbq-body overflow-y-auto"
+  }, React.createElement("div", {
+    "data-beat-quest-foe": true,
+    className: "mhqb-foe"
+  }, React.createElement("img", {
+    key: `art${b.log.length}`,
+    className: `art${last && last.k === 'ally' ? ' hit' : ''}`,
+    src: beatQuestMonImg(b.foe.sp),
+    alt: "",
+    draggable: false
+  }), React.createElement("div", {
+    className: "tag"
+  }, React.createElement("b", null, b.foe.name), React.createElement("small", null, "ボス・ラウンド ", b.round), React.createElement("div", {
+    className: "mhqb-hp"
+  }, React.createElement("i", {
+    style: {
+      width: `${b.foe.hp / b.foe.hpMax * 100}%`,
+      background: '#ef4444'
+    }
+  })), React.createElement("div", {
+    className: "mhqb-num"
+  }, b.foe.hp.toLocaleString(), " / ", b.foe.hpMax.toLocaleString()))), orderIcons.length ? React.createElement("div", {
+    "data-beat-quest-order": true,
+    className: "mhqb-order"
+  }, React.createElement("small", null, "番の順"), orderIcons) : null, React.createElement("div", {
+    className: "mhqb-party"
+  }, b.members.map((m, i) => React.createElement("div", {
+    key: `${i}-${b.log.length}`,
+    className: `mhqb-mem${now && now.who === 'ally' && now.i === i ? ' now' : ''}${m.hp <= 0 ? ' down' : ''}${last && last.k === 'foe' && last.v > 0 && (last.target === 'all' || aim === i) ? ' hurt' : ''}`
+  }, React.createElement("img", {
+    src: beatQuestFaceSrc(m.sp),
+    alt: "",
+    draggable: false
+  }), React.createElement("b", null, nameOf(m)), React.createElement("div", {
+    className: "mhqb-hp"
+  }, React.createElement("i", {
+    style: {
+      width: `${m.hp / m.hpMax * 100}%`,
+      background: '#34d399'
+    }
+  })), React.createElement("span", {
+    className: "mhqb-num"
+  }, m.hp, " / ", m.hpMax)))), last ? React.createElement("p", {
+    "data-beat-quest-log": true,
+    className: `mhqb-log ${last.k}`
+  }, last.k === 'ally' ? `「${last.tech}」 成績 ${last.rate}% → ${last.v.toLocaleString()} ダメージ` : `「${last.tech}」を ${last.rate}% 防いだ → 傷 ${last.v}`) : null), React.createElement("div", {
+    className: "mhqb-panel"
+  }, b.over ? React.createElement(React.Fragment, null, React.createElement("h3", {
+    "data-beat-quest-over": true
+  }, b.over === 'win' ? `${b.foe.name} 撃破!` : 'パーティが倒れた'), React.createElement("p", {
+    className: "mhqb-num"
+  }, "与えたダメージ ", b.dealt.toLocaleString(), st.last && st.last.newBest ? '(今週の最大を更新)' : '', "・経験値 +", st.last ? st.last.exp : 0), React.createElement(PlateButton, {
+    "data-beat-quest-close": true,
+    onClick: () => {
+      void beatQuestTurnClose();
+    }
+  }, "戻る")) : mem ? React.createElement(React.Fragment, null, React.createElement("h3", null, nameOf(mem), "の番"), React.createElement("div", {
+    "data-beat-quest-techs": true,
+    className: "mhqb-techs"
+  }, techs.map((t, k) => React.createElement("button", {
+    key: t.id,
+    type: "button",
+    className: "mhqb-tech",
+    "aria-pressed": pick === k,
+    onClick: () => setPick(k)
+  }, React.createElement("b", null, t.name), React.createElement("small", null, "威力 ", t.power, "・", BEAT_QUEST_HABIT_NAME[t.habit] || ''), React.createElement("span", null, "譜面 ", '★'.repeat(beatQuestTechStars(t)), '☆'.repeat(3 - beatQuestTechStars(t)))))), React.createElement(PlateButton, {
+    "data-beat-quest-attack": true,
+    disabled: !techs[pick],
+    onClick: () => play(techs[pick], false)
+  }, "この技で攻撃 ▶")) : foeTech ? React.createElement(React.Fragment, null, React.createElement("h3", null, b.foe.name, "の「", foeTech.name, "」"), React.createElement("p", {
+    className: "warn"
+  }, aim >= 0 ? `${nameOf(b.members[aim])}に大きく` : '全員に少しずつ', "・叩いた成績で防ぐ"), React.createElement(PlateButton, {
+    "data-beat-quest-guard": true,
+    onClick: () => play(foeTech, true)
+  }, "防ぐ ▶")) : null));
+};
 const MULTI_STAMP_KEY = 'mh_multi_stamps_v1';
 const MULTI_STAMP_PREFS_KEY = 'mh_multi_stamp_prefs_v1';
 const MULTI_STAMP_SEND_GAP_MS = 2000;
@@ -79499,6 +80128,21 @@ const CloudSummaryCard = ({
 }, k), React.createElement("div", {
   className: "text-[13px] font-black tabular-nums truncate"
 }, v)))));
+const CloudLinkGuide = () => React.createElement("div", {
+  "data-cloud-link-guide": true,
+  className: "rounded-2xl border border-[var(--mh-border)] bg-[var(--mh-surface-low)] p-3"
+}, React.createElement("div", {
+  className: "text-[11px] font-bold text-[var(--mh-muted)]"
+}, "連携するとできること"), React.createElement("ul", {
+  className: "mt-1 flex flex-col gap-1 text-[13px] font-bold leading-relaxed"
+}, React.createElement("li", {
+  style: JA_LABEL_STYLE
+}, "・遊びの区切りごとに、セーブを自動で保存"), React.createElement("li", {
+  style: JA_LABEL_STYLE
+}, "・機種変更のときは、新しい端末で同じ Google と連携 →「クラウドから復元」")), React.createElement("div", {
+  style: JA_LABEL_STYLE,
+  className: "mt-2 text-[11px] font-bold leading-relaxed text-[var(--mh-muted)]"
+}, "「バックアップ」「復元」のタブは、ファイルやコードで自分で控えるやり方です。どちらも使えます。"));
 function CloudBackupSheet({
   onClose,
   initialView = 'main',
@@ -79549,10 +80193,10 @@ function CloudBackupSheet({
       setBusy('');
     }
   };
-  const backupNow = () => run('預けています…', async () => {
+  const backupNow = () => run('保存しています…', async () => {
     const r = await mhCloudBackupNow();
     if (r.ok) {
-      setNote(`預けました(${cloudFmtTime(r.at)})`);
+      setNote(`保存しました(${cloudFmtTime(r.at)})`);
       await reload();
       return;
     }
@@ -79563,19 +80207,19 @@ function CloudBackupSheet({
     }
     setNote(cloudSaveReasonText(r.reason));
   });
-  const restore = (fromSlot, backupSlot) => run('戻しています…', async () => {
+  const restore = (fromSlot, backupSlot) => run('復元しています…', async () => {
     const r = await mhCloudRestore(fromSlot, backupSlot);
     if (r.ok && r.reload) {
-      setNote('戻しました。ゲームを開き直します');
+      setNote('復元しました。ゲームを開き直します');
       setTimeout(() => window.location.reload(), 900);
       return;
     }
     setNote(cloudSaveReasonText(r.reason));
     setView('main');
   });
-  const keepLocal = () => run('預けています…', async () => {
+  const keepLocal = () => run('保存しています…', async () => {
     const r = await mhCloudKeepLocal();
-    setNote(r.ok ? 'この端末のデータを預けました' : cloudSaveReasonText(r.reason));
+    setNote(r.ok ? 'この端末のデータを保存しました' : cloudSaveReasonText(r.reason));
     setView('main');
     await reload();
   });
@@ -79585,11 +80229,11 @@ function CloudBackupSheet({
     setView('main');
     await reload();
   });
-  const signOut = () => run('外しています…', async () => {
+  const signOut = () => run('解除しています…', async () => {
     await mhCloudSignOut();
     setSession(null);
     setCloudSlots(null);
-    setNote('つなぎを外しました');
+    setNote('連携を解除しました');
   });
   const signIn = () => run('開いています…', async () => {
     const r = await mhCloudSignIn('google');
@@ -79602,7 +80246,7 @@ function CloudBackupSheet({
     "data-cloud-note": true,
     className: "text-[11px] font-bold text-amber-200"
   }, busy || note);
-  let title = 'クラウドに預ける';
+  let title = 'アカウント連携';
   let body;
   let footer;
   if (!session) {
@@ -79611,28 +80255,28 @@ function CloudBackupSheet({
       "data-cloud-signin": "google",
       disabled: disabled,
       onClick: signIn
-    }, "Google でつなぐ"), React.createElement("div", {
+    }, "Google で連携する"), React.createElement(CloudLinkGuide, null), React.createElement("div", {
       className: "rounded-2xl border border-[var(--mh-border)] bg-[var(--mh-surface-low)] p-3"
     }, React.createElement("div", {
       className: "text-[11px] font-bold text-[var(--mh-muted)]"
-    }, "預けるもの"), React.createElement("div", {
+    }, "保存するもの"), React.createElement("div", {
       className: "mt-1 text-[13px] font-black"
     }, "この端末のセーブデータだけ"), React.createElement("div", {
       style: JA_LABEL_STYLE,
       className: "mt-1 text-[11px] font-bold leading-relaxed text-[var(--mh-muted)]"
-    }, "メールアドレスや名前はゲームに出しません。いつでも外せます。")), msg);
+    }, "メールアドレスや名前はゲームに出しません。連携はいつでも解除できます。")), msg);
   } else if (view === 'conflict') {
     title = 'どちらのデータで遊びますか';
     const cloud = conflict && conflict.cloud;
     body = React.createElement(React.Fragment, null, React.createElement("p", {
       style: JA_LABEL_STYLE,
       className: "text-[13px] font-bold leading-relaxed"
-    }, "別の端末で預けたデータが、クラウドにあります。"), React.createElement(CloudSummaryCard, {
+    }, "別の端末で保存したデータが、クラウドにあります。"), React.createElement(CloudSummaryCard, {
       data: {
         'data-cloud-conflict-card': 'cloud'
       },
       title: "クラウド",
-      sub: `最後に預けた ${cloudFmtTime(cloud && cloud.saved_at)}`,
+      sub: `最後に保存 ${cloudFmtTime(cloud && cloud.saved_at)}`,
       summary: cloud && cloud.summary,
       fresh: true
     }), React.createElement(CloudSummaryCard, {
@@ -79645,7 +80289,7 @@ function CloudBackupSheet({
     }), React.createElement("p", {
       style: JA_LABEL_STYLE,
       className: "text-[11px] font-bold leading-relaxed text-[var(--mh-muted)]"
-    }, "選ばなかった方も控えに残るので、あとから戻せます。"), msg);
+    }, "選ばなかった方も控えに残るので、あとから復元できます。"), msg);
     footer = React.createElement("div", {
       className: "flex gap-2 w-full"
     }, React.createElement(PlateButton, {
@@ -79661,12 +80305,12 @@ function CloudBackupSheet({
       onClick: () => restore('latest', 'not_chosen')
     }, "クラウド ▶"));
   } else if (view === 'restore') {
-    title = 'クラウドのデータで戻します';
+    title = 'クラウドから復元します';
     body = React.createElement(React.Fragment, null, React.createElement("div", {
       className: "rounded-2xl border border-[var(--mh-border)] bg-[var(--mh-surface-low)] p-3"
     }, React.createElement("div", {
       className: "text-[11px] font-bold text-[var(--mh-muted)]"
-    }, "戻すデータ"), React.createElement("div", {
+    }, "復元するデータ"), React.createElement("div", {
       className: "text-[20px] font-black tabular-nums"
     }, cloudFmtTime(latest && latest.saved_at)), React.createElement("div", {
       className: "text-[11px] font-bold text-[var(--mh-muted)]"
@@ -79676,13 +80320,13 @@ function CloudBackupSheet({
       className: "text-[11px] font-bold text-[var(--mh-muted)]"
     }, "いまの端末のデータ"), React.createElement("div", {
       className: "mt-1 text-[13px] font-black"
-    }, "戻す前に控えを取ります"), React.createElement("div", {
+    }, "復元する前に控えを取ります"), React.createElement("div", {
       style: JA_LABEL_STYLE,
       className: "mt-1 text-[11px] font-bold leading-relaxed text-[var(--mh-muted)]"
     }, "控えはクラウドと端末の両方に残ります。")), React.createElement("p", {
       style: JA_LABEL_STYLE,
       className: "text-[11px] font-bold text-[var(--mh-muted)]"
-    }, "戻したあと、ゲームを開き直します。"), msg);
+    }, "復元したあと、ゲームを開き直します。"), msg);
     footer = React.createElement("div", {
       className: "flex gap-2 w-full"
     }, React.createElement(PlateButton, {
@@ -79695,13 +80339,13 @@ function CloudBackupSheet({
       "data-cloud-restore-go": true,
       disabled: disabled,
       onClick: () => restore('latest', 'before_restore')
-    }, "戻す"));
+    }, "復元する"));
   } else if (view === 'forget') {
     title = 'クラウドのデータを消します';
     body = React.createElement(React.Fragment, null, React.createElement("p", {
       style: JA_LABEL_STYLE,
       className: "text-[13px] font-bold leading-relaxed"
-    }, "預けたデータと控えを、クラウドから全部消します。この端末のデータは消えません。"), msg);
+    }, "保存したデータと控えを、クラウドから全部消します。この端末のデータは消えません。"), msg);
     footer = React.createElement("div", {
       className: "flex gap-2 w-full"
     }, React.createElement(PlateButton, {
@@ -79724,13 +80368,11 @@ function CloudBackupSheet({
       className: "flex items-center gap-2"
     }, React.createElement("span", {
       className: "rounded-lg border border-[#34d399] bg-[#064e3b] px-2 text-[11px] font-black leading-5 text-[#a7f3d0]"
-    }, "つないでいます"), React.createElement("span", {
-      className: "ml-auto text-[11px] font-bold text-[var(--mh-muted)]"
-    }, "Google")), React.createElement("div", {
+    }, "Google と連携中")), React.createElement("div", {
       className: "mt-2 text-[11px] font-bold text-[var(--mh-muted)]"
-    }, "最後に預けた日時"), React.createElement("div", {
+    }, "最後に保存した日時"), React.createElement("div", {
       className: "text-[20px] font-black tabular-nums"
-    }, latest ? cloudFmtTime(latest.saved_at) : 'まだ預けていません'), latest && React.createElement("div", {
+    }, latest ? cloudFmtTime(latest.saved_at) : 'まだ保存していません'), latest && React.createElement("div", {
       className: "text-[11px] font-bold text-[var(--mh-muted)]"
     }, latest.device_id === cloudDeviceId() ? 'この端末から' : '別の端末から', " · ", cloudFmtSize(latest.size_bytes))), cstate.conflictRev ? React.createElement(TapCard, {
       "data-cloud-conflict-wait": true,
@@ -79739,11 +80381,12 @@ function CloudBackupSheet({
     }, React.createElement("div", {
       className: "text-[13px] font-black"
     }, "別の端末のデータがあります"), React.createElement("div", {
+      style: JA_LABEL_STYLE,
       className: "text-[11px] font-bold text-[var(--mh-muted)]"
-    }, "どちらで遊ぶか選ぶまで、自動では預けません")) : null, React.createElement(LampToggle, {
+    }, "選ぶまで、自動では保存しません")) : null, React.createElement(LampToggle, {
       "data-cloud-auto": true,
       on: cstate.auto,
-      label: "自動で預ける",
+      label: "自動で保存",
       sub: "遊びの区切りごと",
       onChange: on => {
         mhCloudSetAuto(on);
@@ -79754,19 +80397,27 @@ function CloudBackupSheet({
       "data-cloud-backup-now": true,
       disabled: disabled,
       onClick: backupNow
-    }, "いま預ける"), React.createElement("div", {
+    }, "いま保存する"), React.createElement("div", {
       className: "grid grid-cols-2 gap-2"
     }, React.createElement(PlateButton, {
       thin: true,
       "data-cloud-restore": true,
       disabled: disabled || !latest,
       onClick: () => setView('restore')
-    }, "クラウドから戻す"), React.createElement(PlateButton, {
+    }, "クラウドから復元"), React.createElement(PlateButton, {
       thin: true,
       "data-cloud-signout": true,
       disabled: disabled,
       onClick: signOut
-    }, "つなぎを外す")), React.createElement("button", {
+    }, "連携を解除")), React.createElement("div", {
+      "data-cloud-restore-howto": true,
+      className: "rounded-2xl border border-[var(--mh-border)] bg-[var(--mh-surface-low)] p-3"
+    }, React.createElement("div", {
+      className: "text-[11px] font-bold text-[var(--mh-muted)]"
+    }, "機種変更のとき"), React.createElement("div", {
+      style: JA_LABEL_STYLE,
+      className: "mt-1 text-[13px] font-bold leading-relaxed"
+    }, "新しい端末で同じ Google と連携し、「クラウドから復元」を押します。")), React.createElement("button", {
       type: "button",
       "data-cloud-forget": true,
       disabled: disabled || !slots || !(slots.latest || slots.before_restore || slots.not_chosen),
@@ -79776,7 +80427,7 @@ function CloudBackupSheet({
   }
   return React.createElement(ModalSheet, _extends({
     title: title,
-    label: "クラウドに預ける",
+    label: "アカウント連携",
     onClose: busy ? null : onClose,
     dataProps: {
       'data-cloud-backup-sheet': view
@@ -79830,7 +80481,7 @@ function CloudConflictNotice() {
   }, "別の端末のデータがあります"), React.createElement("div", {
     style: JA_LABEL_STYLE,
     className: "text-[11px] font-bold text-[var(--mh-muted)]"
-  }, "選ぶまで、クラウドに自動で預けません")), React.createElement("button", {
+  }, "選ぶまで、自動では保存しません")), React.createElement("button", {
     type: "button",
     "aria-label": "この知らせを閉じる",
     onClick: () => setHidden(true),
@@ -79862,7 +80513,7 @@ function CloudBackupEntry() {
   if (!cloudBackupEntryVisible()) return null;
   const session = cloudReadSession();
   const state = cloudReadState();
-  const line = !session ? 'Google でつなぐと、自動で預けます' : state.conflictRev ? '別の端末のデータがあります' : state.lastAt ? `最後に預けた ${cloudFmtTime(state.lastAt)}` : 'つないでいます';
+  const line = !session ? '未連携 · Google と連携すると自動で保存' : state.conflictRev ? '別の端末のデータがあります' : state.lastAt ? `Google と連携中 · 最後に保存 ${cloudFmtTime(state.lastAt)}` : 'Google と連携中';
   return React.createElement("div", {
     "data-cloud-backup-entry": session ? 'on' : 'off',
     "data-tick": tick,
@@ -79871,7 +80522,7 @@ function CloudBackupEntry() {
     className: "min-w-0 flex-1"
   }, React.createElement("div", {
     className: "text-[13px] font-black leading-tight text-white"
-  }, "クラウドに預ける"), React.createElement("div", {
+  }, "アカウント連携"), React.createElement("div", {
     style: JA_LABEL_STYLE,
     className: "text-[11px] font-bold leading-snug text-[var(--mh-muted)]"
   }, line)), React.createElement(PlateButton, {
@@ -79885,6 +80536,221 @@ function CloudBackupEntry() {
       setOpen(false);
       setTick(n => n + 1);
     }
+  }));
+}
+const CLOUD_LINK_TIP_KEY = 'mh_cloud_link_tip_seen_v1';
+const cloudLinkTipSeen = () => {
+  try {
+    return !!cloudParse(window.localStorage.getItem(CLOUD_LINK_TIP_KEY));
+  } catch (_) {
+    return true;
+  }
+};
+const cloudLinkTipShouldShow = () => {
+  try {
+    if (!CLOUD_BACKUP_PUBLIC_RELEASE || !CLOUD_BACKUP_NOTICE_RELEASE) return false;
+    if (cloudLinkTipSeen() || cloudReadSession()) return false;
+    if (cloudParse(window.localStorage.getItem('mh_onboarded')) !== true) return false;
+    return true;
+  } catch (_) {
+    return false;
+  }
+};
+function CloudLinkTip() {
+  const [show, setShow] = useState(false);
+  const [sheet, setSheet] = useState(false);
+  useEffect(() => {
+    if (!cloudLinkTipShouldShow()) return undefined;
+    const t = setTimeout(() => {
+      if (!cloudLinkTipShouldShow()) return;
+      if (document.querySelector('.mh-msheet, [role="dialog"][aria-modal="true"]')) return;
+      cloudLsSet(CLOUD_LINK_TIP_KEY, JSON.stringify({
+        v: 1,
+        at: Date.now()
+      }));
+      setShow(true);
+    }, 2500);
+    return () => clearTimeout(t);
+  }, []);
+  if (sheet) return React.createElement(CloudBackupSheet, {
+    onClose: () => setSheet(false)
+  });
+  if (!show) return null;
+  return React.createElement(ModalSheet, {
+    title: "アカウント連携のおすすめ",
+    label: "アカウント連携のおすすめ",
+    onClose: () => setShow(false),
+    dataProps: {
+      'data-cloud-link-tip': '1'
+    },
+    footer: React.createElement("div", {
+      className: "flex gap-2 w-full"
+    }, React.createElement(PlateButton, {
+      thin: true,
+      className: "flex-1",
+      "data-cloud-link-tip-later": true,
+      onClick: () => setShow(false)
+    }, "あとで"), React.createElement(PlateButton, {
+      className: "flex-1",
+      "data-cloud-link-tip-go": true,
+      onClick: () => {
+        setShow(false);
+        setSheet(true);
+      }
+    }, "連携する"))
+  }, React.createElement("div", {
+    className: "flex flex-col gap-2"
+  }, React.createElement("p", {
+    style: JA_LABEL_STYLE,
+    className: "text-[13px] font-bold leading-relaxed"
+  }, "Google と連携しておくと、セーブを自動で保存できます。"), React.createElement("p", {
+    style: JA_LABEL_STYLE,
+    className: "text-[13px] font-bold leading-relaxed"
+  }, "機種変更やアプリの入れ直しのときも、同じ Google と連携すれば続きから遊べます。"), React.createElement("p", {
+    style: JA_LABEL_STYLE,
+    className: "text-[11px] font-bold leading-relaxed text-[var(--mh-muted)]"
+  }, "あとからでも、設定の「データ引き継ぎ」→「アカウント連携」で連携できます。")));
+}
+const ATSUTOOL_URL = 'atsutool/index.html';
+const atsutoolSrc = () => {
+  try {
+    return `${ATSUTOOL_URL}?v=${encodeURIComponent(String(typeof BUILD_DATE !== 'undefined' ? BUILD_DATE : ''))}`;
+  } catch (_) {
+    return ATSUTOOL_URL;
+  }
+};
+const atsutoolHoldSound = on => {
+  try {
+    if (typeof Audio_ !== 'undefined' && Audio_ && typeof Audio_.setToolHold === 'function') Audio_.setToolHold(on);
+  } catch (_) {}
+};
+function AtsutoolOverlay({
+  onClose
+}) {
+  useEffect(() => {
+    atsutoolHoldSound(true);
+    const html = document.documentElement;
+    const body = document.body;
+    const prev = {
+      html: html.style.overflow,
+      body: body.style.overflow
+    };
+    html.style.overflow = 'hidden';
+    body.style.overflow = 'hidden';
+    const onKey = e => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => {
+      window.removeEventListener('keydown', onKey);
+      html.style.overflow = prev.html;
+      body.style.overflow = prev.body;
+      atsutoolHoldSound(false);
+    };
+  }, []);
+  const stop = e => e.stopPropagation();
+  const node = React.createElement("div", {
+    "data-atsutool-overlay": true,
+    role: "dialog",
+    "aria-modal": "true",
+    "aria-label": "あつ～る",
+    onPointerDown: stop,
+    onClick: stop,
+    style: {
+      position: 'fixed',
+      inset: 0,
+      zIndex: 2147483000,
+      display: 'flex',
+      flexDirection: 'column',
+      background: '#0b1224'
+    }
+  }, React.createElement("div", {
+    style: {
+      flex: '0 0 auto',
+      paddingTop: 'env(safe-area-inset-top)',
+      paddingLeft: 'env(safe-area-inset-left)',
+      paddingRight: 'env(safe-area-inset-right)',
+      background: '#15213a',
+      borderBottom: '1px solid #354660'
+    }
+  }, React.createElement("div", {
+    style: {
+      height: 44,
+      display: 'flex',
+      alignItems: 'center',
+      gap: 8,
+      padding: '0 8px 0 16px'
+    }
+  }, React.createElement("b", {
+    style: {
+      flex: '1 1 auto',
+      minWidth: 0,
+      fontSize: 16,
+      fontWeight: 900,
+      color: '#edf2fa',
+      whiteSpace: 'nowrap'
+    }
+  }, "あつ～る"), React.createElement("button", {
+    type: "button",
+    "data-atsutool-close": true,
+    onClick: onClose,
+    style: {
+      flex: '0 0 auto',
+      minHeight: 44,
+      minWidth: 72,
+      padding: '0 12px',
+      borderRadius: 12,
+      border: '1px solid #55618a',
+      background: '#2a3350',
+      color: '#eef2ff',
+      fontSize: 13,
+      fontWeight: 900
+    }
+  }, "閉じる"))), React.createElement("iframe", {
+    "data-atsutool-frame": true,
+    title: "あつ～る",
+    src: atsutoolSrc(),
+    style: {
+      flex: '1 1 auto',
+      width: '100%',
+      minHeight: 0,
+      border: 0,
+      background: '#ffffff'
+    }
+  }));
+  const target = typeof rotationAwarePortalTarget === 'function' ? rotationAwarePortalTarget() : null;
+  return target && typeof ReactDOM !== 'undefined' && ReactDOM.createPortal ? ReactDOM.createPortal(node, target) : node;
+}
+function AtsutoolEntry() {
+  const [open, setOpen] = useState(false);
+  const stop = e => e.stopPropagation();
+  return React.createElement(React.Fragment, null, React.createElement("button", {
+    type: "button",
+    "data-atsutool-entry": true,
+    "aria-label": "あつ～るを開く",
+    onPointerDown: stop,
+    onClick: e => {
+      e.stopPropagation();
+      setOpen(true);
+    },
+    style: {
+      position: 'absolute',
+      zIndex: 40,
+      right: 'calc(8px + env(safe-area-inset-right))',
+      bottom: 'calc(8px + env(safe-area-inset-bottom))',
+      minWidth: 44,
+      minHeight: 44,
+      padding: '0 10px',
+      borderRadius: 12,
+      border: '1px solid rgba(255,255,255,0.16)',
+      background: 'rgba(11,18,36,0.38)',
+      color: 'rgba(237,242,250,0.6)',
+      fontSize: 11,
+      fontWeight: 700,
+      whiteSpace: 'nowrap'
+    }
+  }, "あつ～る"), open && React.createElement(AtsutoolOverlay, {
+    onClose: () => setOpen(false)
   }));
 }
 const PickerSheet = ({
@@ -112652,7 +113518,7 @@ function CloudAuthDebugPanel() {
   useEffect(() => {
     const onAuth = () => {
       setSession(cloudReadSession());
-      setNote('Google でつなぎました');
+      setNote('Google と連携しました');
     };
     window.addEventListener('mh-cloud-auth', onAuth);
     return () => window.removeEventListener('mh-cloud-auth', onAuth);
@@ -112671,7 +113537,7 @@ function CloudAuthDebugPanel() {
     await mhCloudSignOut();
     setSession(null);
     setRows(null);
-    setNote('つなぎを外しました');
+    setNote('連携を解除しました');
     setBusy(false);
   };
   const readRows = async () => {
@@ -112680,7 +113546,7 @@ function CloudAuthDebugPanel() {
     const s = await mhCloudGetSession();
     setSession(s);
     if (!s) {
-      setNote('つないでいません');
+      setNote('連携していません');
       setBusy(false);
       return;
     }
@@ -112699,12 +113565,12 @@ function CloudAuthDebugPanel() {
     className: "rounded-2xl border border-cyan-500/40 bg-cyan-950/15 p-3"
   }, React.createElement("h3", {
     className: "text-[12px] font-black text-cyan-200"
-  }, "⑤ クラウドに預ける(ログインの試し)"), React.createElement("p", {
+  }, "⑤ アカウント連携(ログインの試し)"), React.createElement("p", {
     className: "mt-0.5 mb-2 text-[10px] font-bold leading-relaxed text-slate-400"
   }, "まだ公開していません。つなぐ・外すだけで、セーブには触れません。"), React.createElement("p", {
     "data-cloud-auth-state": true,
     className: "mb-2 rounded-xl bg-black/30 px-2.5 py-2 text-[11px] font-black text-white"
-  }, session ? `つないでいます(${session.providers.map(p => CLOUD_AUTH_PROVIDER_LABEL[p] || p).join('・') || '—'}・${session.user_id.slice(0, 8)}…・鍵は ${expires} まで)` : 'つないでいません'), React.createElement("div", {
+  }, session ? `Google と連携中(${session.providers.map(p => CLOUD_AUTH_PROVIDER_LABEL[p] || p).join('・') || '—'}・${session.user_id.slice(0, 8)}…・鍵は ${expires} まで)` : '連携していません'), React.createElement("div", {
     className: "grid grid-cols-2 gap-2"
   }, React.createElement("button", {
     type: "button",
@@ -112712,7 +113578,7 @@ function CloudAuthDebugPanel() {
     disabled: busy,
     onClick: () => signIn('google'),
     className: `${btn} col-span-2`
-  }, "Google でつなぐ"), React.createElement("button", {
+  }, "Google で連携する"), React.createElement("button", {
     type: "button",
     "data-cloud-read": true,
     disabled: busy || !session,
@@ -112724,19 +113590,19 @@ function CloudAuthDebugPanel() {
     disabled: busy || !session,
     onClick: signOut,
     className: btn
-  }, "つなぎを外す")), React.createElement("button", {
+  }, "連携を解除")), React.createElement("button", {
     type: "button",
     "data-cloud-open-sheet": true,
     onClick: () => setSheet(true),
     className: `${btn} mt-2 w-full`
-  }, "預ける窓を開く(段2)"), sheet && React.createElement(CloudBackupSheet, {
+  }, "連携の窓を開く"), sheet && React.createElement(CloudBackupSheet, {
     onClose: () => {
       setSheet(false);
       setSession(cloudReadSession());
     }
   }), rows && React.createElement("p", {
     className: "mt-2 text-[10px] font-bold text-slate-300"
-  }, rows.length ? rows.map(r => `${r.slot} rev${r.rev}`).join(' / ') : '預けた枠はまだありません'), note && React.createElement("p", {
+  }, rows.length ? rows.map(r => `${r.slot} rev${r.rev}`).join(' / ') : '保存した枠はまだありません'), note && React.createElement("p", {
     "data-cloud-auth-note": true,
     className: "mt-2 text-[10px] font-bold text-amber-200"
   }, note));
@@ -126195,7 +127061,8 @@ const BEAT_QUEST_STORE = (() => {
   let state = {
     party: beatQuestNormalizeParty(null),
     best: beatQuestNormalizeBest(null),
-    last: null
+    last: null,
+    battle: null
   };
   let loaded = false;
   let chain = Promise.resolve();
@@ -126210,7 +127077,8 @@ const BEAT_QUEST_STORE = (() => {
     return {
       party: beatQuestNormalizeParty(party),
       best: beatQuestNormalizeBest(best),
-      last: state.last
+      last: state.last,
+      battle: state.battle
     };
   };
   return {
@@ -126260,6 +127128,70 @@ const useBeatQuestStore = () => {
     return off;
   }, []);
   return s;
+};
+const BEAT_QUEST_TIER_DIFF = Object.freeze({
+  1: 'NORMAL',
+  2: 'HARD',
+  3: 'EXPERT'
+});
+const beatQuestTurnBegin = tier => BEAT_QUEST_STORE.update(s => {
+  const boss = beatQuestTurnWeeklyBoss();
+  return {
+    battle: beatQuestTurnStart({
+      party: s.party,
+      boss,
+      tier
+    }),
+    last: null
+  };
+});
+const beatQuestTurnClose = () => BEAT_QUEST_STORE.update(() => ({
+  battle: null
+}));
+const beatQuestTurnDone = async (result, quest) => {
+  if (!quest || !quest.turn) return;
+  const rate = beatQuestRateOf(result);
+  await BEAT_QUEST_STORE.update(s => {
+    if (!s.battle || s.battle.over) return null;
+    const battle = beatQuestTurnApply(s.battle, rate, quest.techId || null);
+    if (!battle.over) return {
+      battle
+    };
+    const won = battle.over === 'win';
+    const exp = Math.round(battle.log.filter(x => x.k === 'ally').length * 12 + (won ? 60 : 0));
+    const members = s.party.members.map(m => ({
+      ...m,
+      exp: m.exp + exp
+    }));
+    const bank = {
+      ...s.party.bank
+    };
+    members.forEach(m => {
+      bank[m.sp] = m.exp;
+    });
+    const week = beatQuestWeekKey();
+    const best0 = beatQuestNormalizeBest(s.best, week);
+    const best = {
+      ...best0,
+      best: Math.max(best0.best, battle.dealt),
+      wins: best0.wins + (won ? 1 : 0),
+      plays: best0.plays + 1
+    };
+    return {
+      battle,
+      party: {
+        members,
+        bank
+      },
+      best,
+      last: {
+        won,
+        dealt: battle.dealt,
+        newBest: battle.dealt > best0.best,
+        exp
+      }
+    };
+  });
 };
 const beatQuestFinishBattle = async (result, quest) => {
   if (!quest || !quest.cfg) return null;
@@ -126604,7 +127536,14 @@ const RhythmBeatHubScreen = ({
   const left = st && typeof rhythmDungeonLeft === 'function' && typeof RHYTHM_DUNGEON_TIER_IDS !== 'undefined' ? RHYTHM_DUNGEON_TIER_IDS.reduce((n, id) => n + rhythmDungeonLeft(st.daily, id), 0) : null;
   const e = st && st.best ? st.best.endless : null;
   const depth = e && e.week === week ? e.weekDepth : 0;
-  const boss = beatQuestWeeklyBoss();
+  const tboss = typeof beatQuestTurnWeeklyBoss === 'function' ? beatQuestTurnWeeklyBoss() : null;
+  const boss = tboss ? {
+    id: tboss.id,
+    name: tboss.name,
+    songId: tboss.songId,
+    img: (ALL_PLAYER_MONSTERS[tboss.sp] || {}).imgUrl || '',
+    weak: ''
+  } : beatQuestWeeklyBoss();
   const weak = BEAT_QUEST_ELEMENTS[boss.weak];
   const song = beatQuestSongOf(boss);
   const q = useBeatQuestStore();
@@ -126744,7 +127683,14 @@ const BeatQuestScreen = ({
   onPlay
 }) => {
   const st = useBeatQuestStore();
-  const boss = beatQuestWeeklyBoss();
+  const tboss = beatQuestTurnWeeklyBoss();
+  const boss = {
+    id: tboss.id,
+    name: tboss.name,
+    songId: tboss.songId,
+    img: (ALL_PLAYER_MONSTERS[tboss.sp] || {}).imgUrl || '',
+    weak: ''
+  };
   const song = beatQuestSongOf(boss);
   const [diff, setDiff] = React.useState('HARD');
   const [pickSlot, setPickSlot] = React.useState(null);
@@ -126753,28 +127699,20 @@ const BeatQuestScreen = ({
   const el = BEAT_QUEST_ELEMENTS[boss.weak];
   const start = () => {
     if (!song) return;
-    const chart = song.difficulties && song.difficulties[diff];
-    const difficulty = typeof RHYTHM_DIFFICULTIES !== 'undefined' ? RHYTHM_DIFFICULTIES.find(d => d.id === diff) : {
-      id: diff
-    };
-    if (!chart || !difficulty) return;
-    const cfg = beatQuestBattleConfig({
-      party,
-      boss,
-      chart,
-      difficultyId: diff
-    });
     setShowLast(false);
-    onPlay(song, difficulty, {
-      damageScale: 1,
-      quest: {
-        cfg,
-        live: beatQuestLiveStart(cfg)
-      }
-    });
+    void beatQuestTurnBegin({
+      NORMAL: 1,
+      HARD: 2,
+      EXPERT: 3
+    }[diff] || 2);
   };
   const last = showLast ? st.last : null;
   const lastBoss = last ? BEAT_QUEST_BOSS_BY_ID[last.bossId] : null;
+  if (st.battle && typeof BeatQuestBattle === 'function') return React.createElement(BeatQuestBattle, {
+    st: st,
+    onBack: onBack,
+    onPlay: onPlay
+  });
   return React.createElement("div", {
     "data-mh-screen": true,
     "data-beat-quest": true,
@@ -350629,6 +351567,9 @@ function MonsterHeroGame() {
         const k = window.localStorage.key(i);
         if (k && k.startsWith('mh_')) data[k] = window.localStorage.getItem(k);
       }
+      try {
+        if (typeof window.mhAddExtraBackupKeys === 'function') window.mhAddExtraBackupKeys(data);
+      } catch {}
       const json = JSON.stringify(data);
       const code = btoa(unescape(encodeURIComponent(json)));
       setBackupCode(code);
@@ -350669,6 +351610,9 @@ function MonsterHeroGame() {
       if (k && k.startsWith('mh_')) data[k] = window.localStorage.getItem(k);
     }
     if (!Object.keys(data).length) return '';
+    try {
+      if (typeof window.mhAddExtraBackupKeys === 'function') window.mhAddExtraBackupKeys(data);
+    } catch {}
     return btoa(unescape(encodeURIComponent(JSON.stringify(data))));
   };
   const backupFileStamp = () => {
@@ -367549,7 +368493,7 @@ function MonsterHeroGame() {
     }
   }, React.createElement(Settings, {
     size: 19
-  }), React.createElement("span", null, "設定")))), React.createElement("button", {
+  }), React.createElement("span", null, "設定")))), !titleModal && typeof AtsutoolEntry === 'function' && React.createElement(AtsutoolEntry, null), React.createElement("button", {
     type: "button",
     className: "mh-title-start",
     disabled: !!titleModal || titleStarting,
@@ -367602,7 +368546,7 @@ function MonsterHeroGame() {
     }), React.createElement(GrowthFxLayer, {
       screen: gameState,
       load: battleFxSettings.load
-    }), React.createElement(TimeOfDayRoot, null), updateNotice, storageTroubleNotice, typeof CloudConflictNotice === 'function' && React.createElement(CloudConflictNotice, null), showAutoBgmPicker && isRunStage(gameState) && React.createElement("div", {
+    }), React.createElement(TimeOfDayRoot, null), updateNotice, storageTroubleNotice, typeof CloudConflictNotice === 'function' && React.createElement(CloudConflictNotice, null), gameState === 'HOME' && typeof CloudLinkTip === 'function' && React.createElement(CloudLinkTip, null), showAutoBgmPicker && isRunStage(gameState) && React.createElement("div", {
       "data-auto-bgm-picker": true,
       className: "fixed inset-0 flex items-end justify-center bg-black/55 p-3",
       style: {
@@ -372080,6 +373024,10 @@ function MonsterHeroGame() {
         if (rhythmPlay.from === 'preview') return;
         if (rhythmPlay.from === 'listen') return;
         if (rhythmPlay.from === 'quest') {
+          if (rhythmPlay.dungeon && rhythmPlay.dungeon.quest && rhythmPlay.dungeon.quest.turn) {
+            if (typeof beatQuestTurnDone === 'function') await beatQuestTurnDone(result, rhythmPlay.dungeon.quest);
+            return;
+          }
           if (result?.assist !== true) {
             await grantBeatRankForResult(result, rhythmPlay);
             await saveMissionProgress('beatPlay');

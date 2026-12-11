@@ -264,6 +264,15 @@
       "pure": true
     },
     {
+      "file": "39-beat-quest-turn.jsx",
+      "role": "ビートクエストのターン制の戦い(T1・r1211-026)の計算だけ。技ごとの短い譜面の作り手(型ごとの形・段・いつも同じ譜面)・ボスの曲の拍・素早さ順のターン・成績→ダメージ/防ぐ・全体と1体の技。技表 assistant-masmon-techs.js は読むだけ",
+      "pure": true
+    },
+    {
+      "file": "39-beat-quest-battle.jsx",
+      "role": "ビートクエストのターン制の戦いの部品 BeatQuestBattle(クエストの画面 BeatQuestScreen の中で使う・敵・番の順・パーティ・技を選ぶ・敵の予告・結果・攻撃の動き)。戦いの状態は BEAT_QUEST_STORE.battle(保存しない)"
+    },
+    {
       "file": "39-multi-stamp.jsx",
       "role": "マルチのスタンプ(顔×言葉)。持ち物・よく使う枠・送る間隔(MULTI_STAMP)・ビートP交換所の品と交換・マイスタンプの画面。ビートのマルチとカードのマルチから使う"
     },
@@ -290,6 +299,10 @@
     {
       "file": "41-cloud-backup-ui.jsx",
       "role": "クラウドに預ける 段2 の窓 CloudBackupSheet(ログイン前・ログイン後・食い違い・戻す前の確認・消す)"
+    },
+    {
+      "file": "41-atsutool-launch.jsx",
+      "role": "ツール「あつ～る」(monster-hero/atsutool/)の入口(タイトル画面の右下)と全画面の重ね表示(iframe)。開いている間は音を止める"
     },
     {
       "file": "42-picker-sheet.jsx",

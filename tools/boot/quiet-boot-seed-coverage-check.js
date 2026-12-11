@@ -31,6 +31,10 @@ const STORY_TESTERS = Object.freeze({
 
 // 種に入れない印と、その理由(足すときは理由を書く)
 const NOT_SEED = Object.freeze({
+  // ビートダンジョン(80-screen-rhythm-dungeon.jsx・2026-12-10)。入口の最初のひとことはダンジョンの中だけで出る(HOME で画面いっぱいに流れない)
+  RHYTHM_DUNGEON_INTRO_SEEN_KEY: 'ダンジョンの入口の中だけのひとこと(HOME では流れない)',
+  // お話を公開の前に見るためのデバッグの印('1' のときだけ)。既読の印ではない
+  RHYTHM_DUNGEON_STORY_PREVIEW_KEY: 'デバッグの印(既読ではない)',
   // モンサクのお話の既読は mh_rhythm_event_story_v1(RHYTHM_EVENT_STORY_KEY と同じキー)。eventStorySeed が入れる
   MSX_STORY_SEEN_KEY: 'RHYTHM_EVENT_STORY_KEY と同じキー(eventStorySeed が入れる)',
   // 第2話を本編で飛ばした人だけに出る、みゅあの1回きりの知らせ(飛ばした印 skippedAt が無いと出ない)。HOME で流れるお話ではない
