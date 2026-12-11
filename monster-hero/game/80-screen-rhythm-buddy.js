@@ -4521,7 +4521,7 @@ const beatQuestTurnDone = async (result, quest) => {
       ...s.party.bank
     };
     members.forEach(m => {
-      bank[m.sp] = m.exp;
+      bank[beatQuestMemberKey(m)] = m.exp;
     });
     const week = beatQuestWeekKey();
     const best0 = beatQuestNormalizeBest(s.best, week);
@@ -4560,7 +4560,7 @@ const beatQuestFinishBattle = async (result, quest) => {
       ...s.party.bank
     };
     members.forEach(m => {
-      bank[m.sp] = m.exp;
+      bank[beatQuestMemberKey(m)] = m.exp;
     });
     const week = beatQuestWeekKey();
     const best0 = beatQuestNormalizeBest(s.best, week);
@@ -4604,6 +4604,9 @@ const BEAT_QUEST_CSS = `
 .mhbq-mem img{width:44px;height:44px;border-radius:12px;border:2px solid;background:#0f0b22;object-fit:cover}
 .mhbq-mem b{max-width:100%;font-size:13px;font-weight:900;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .mhbq-mem small{font-size:11px;font-weight:700;color:#cbd5e1;white-space:nowrap}
+.mhbq-art{display:block;flex:0 0 auto;width:44px;height:44px;border-radius:12px;border:2px solid;background:#0f0b22;overflow:hidden}
+.mhbq-art img{display:block;width:100%;height:100%;border:0!important;border-radius:0!important;object-fit:contain}
+.mhbq-pick-h{font-size:11px;font-weight:700;color:#cbd5e1;margin:8px 0 4px}
 .mhbq-mem .bar{width:70%;height:4px;border-radius:999px;background:#2a2340;overflow:hidden}
 .mhbq-mem .bar i{display:block;height:100%;background:#a78bfa}
 .mhbq-diff{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
@@ -4821,7 +4824,12 @@ const RhythmBeatHubTile = ({
     className: "new"
   }, "NEW"), "ノーツで戦う")));
 };
-const beatQuestSetMember = (slot, sp) => BEAT_QUEST_STORE.update(s => {
+const beatQuestSetMember = (slot, pick) => BEAT_QUEST_STORE.update(s => {
+  const p = typeof pick === 'string' ? {
+    sp: pick
+  } : {
+    ...pick
+  };
   const members = s.party.members.map(m => ({
     ...m
   }));
@@ -4829,59 +4837,148 @@ const beatQuestSetMember = (slot, sp) => BEAT_QUEST_STORE.update(s => {
     ...s.party.bank
   };
   members.forEach(m => {
-    bank[m.sp] = Math.max(bank[m.sp] || 0, m.exp);
+    const k = beatQuestMemberKey(m);
+    bank[k] = Math.max(bank[k] || 0, m.exp);
   });
-  const other = members.findIndex((m, i) => i !== slot && m.sp === sp);
+  const key = beatQuestMemberKey(p);
+  const other = members.findIndex((m, i) => i !== slot && beatQuestMemberKey(m) === key);
   if (other >= 0) members[other] = {
-    sp: members[slot].sp,
-    exp: bank[members[slot].sp] || 0
+    ...members[slot]
   };
+  const {
+    exp: _e,
+    ...look
+  } = p;
   members[slot] = {
-    sp,
-    exp: bank[sp] || 0
+    ...look,
+    exp: bank[key] || 0
   };
   return {
-    party: {
+    party: beatQuestNormalizeParty({
       ...s.party,
       members,
       bank
-    }
+    })
   };
 });
+const useBeatQuestMasu = open => {
+  const [masu, setMasu] = React.useState([]);
+  React.useEffect(() => {
+    if (!open) return undefined;
+    let alive = true;
+    storeGet('mh_masu_mons', []).then(list => {
+      if (!alive) return;
+      const out = (Array.isArray(list) ? list : []).filter(x => x && typeof x.id === 'string' && typeof x.baseId === 'string' && beatQuestSpeciesOf(x.baseId) && beatQuestTechsOf(x.baseId).length >= 4).sort((a, b) => (Number(b.createdAt) || 0) - (Number(a.createdAt) || 0)).slice(0, 30).map(x => ({
+        sp: x.baseId,
+        from: String(x.id).slice(0, 64),
+        name: typeof x.name === 'string' ? x.name.trim().slice(0, 12) : '',
+        colors: typeof getMasuColors === 'function' ? getMasuColors(x) : []
+      })).filter(x => BEAT_QUEST_FROM_RE.test(x.from));
+      setMasu(out);
+    }).catch(() => {});
+    return () => {
+      alive = false;
+    };
+  }, [open]);
+  return masu;
+};
+const BeatQuestMemberArt = ({
+  m,
+  color
+}) => {
+  const mon = typeof ALL_PLAYER_MONSTERS === 'object' && ALL_PLAYER_MONSTERS ? ALL_PLAYER_MONSTERS[m.sp] : null;
+  if (m.colors && m.colors.length && mon && typeof DyedMonsterImage === 'function') {
+    return React.createElement("span", {
+      className: "mhbq-art",
+      style: {
+        borderColor: color
+      }
+    }, React.createElement(DyedMonsterImage, {
+      baseId: m.sp,
+      src: mon.imgUrl,
+      masuColors: m.colors,
+      alt: "",
+      draggable: false,
+      style: {
+        width: '100%',
+        height: '100%',
+        objectFit: 'contain'
+      }
+    }));
+  }
+  return React.createElement("img", {
+    src: beatQuestFaceSrc(m.sp),
+    alt: "",
+    draggable: false,
+    style: {
+      borderColor: color
+    }
+  });
+};
+const BeatQuestPickCard = ({
+  pick,
+  party,
+  slot,
+  onPick
+}) => {
+  const key = beatQuestMemberKey(pick);
+  const now = party.members.find(m => beatQuestMemberKey(m) === key);
+  const lv = beatQuestLevelOf(now ? now.exp : party.bank[key] || 0).lv;
+  const sp = beatQuestSpeciesOf(pick.sp);
+  const e = BEAT_QUEST_ELEMENTS[sp.el];
+  const on = beatQuestMemberKey(party.members[slot]) === key;
+  return React.createElement("button", {
+    type: "button",
+    className: "mhbq-mem",
+    "aria-pressed": on,
+    style: on ? {
+      border: '2px solid #fde047'
+    } : null,
+    onClick: () => onPick(pick)
+  }, React.createElement(BeatQuestMemberArt, {
+    m: pick,
+    color: e.color
+  }), React.createElement("b", null, pick.name || beatQuestMonName(pick.sp)), React.createElement("small", null, "Lv.", lv, " ", e.label));
+};
 const BeatQuestPickSheet = ({
   slot,
   party,
   onClose
-}) => React.createElement(ModalSheet, {
-  title: `${BEAT_QUEST_POS_LABEL[slot]}のレーンのマスモン`,
-  onClose: onClose
-}, React.createElement("div", {
-  "data-beat-quest-pick": true,
-  className: "mhbq-pick"
-}, BEAT_QUEST_SPECIES_IDS.map(sp => {
-  const lv = beatQuestLevelOf(party.members.find(m => m.sp === sp)?.exp ?? party.bank[sp] ?? 0).lv;
-  const e = BEAT_QUEST_ELEMENTS[BEAT_QUEST_SPECIES[sp].el];
-  return React.createElement("button", {
+}) => {
+  const masu = useBeatQuestMasu(true);
+  const pick = p => {
+    void beatQuestSetMember(slot, p);
+    onClose();
+  };
+  return React.createElement(ModalSheet, {
+    title: `${BEAT_QUEST_POS_LABEL[slot]}のレーンのマスモン`,
+    onClose: onClose
+  }, masu.length ? React.createElement("p", {
+    className: "mhbq-pick-h"
+  }, "育てたマスモン(見た目と名前だけ・強さは Lv.1 から)") : null, masu.length ? React.createElement("div", {
+    "data-beat-quest-pick-masu": true,
+    className: "mhbq-pick"
+  }, masu.map(x => React.createElement(BeatQuestPickCard, {
+    key: x.from,
+    pick: x,
+    party: party,
+    slot: slot,
+    onPick: pick
+  }))) : null, React.createElement("p", {
+    className: "mhbq-pick-h"
+  }, "種族から"), React.createElement("div", {
+    "data-beat-quest-pick": true,
+    className: "mhbq-pick"
+  }, BEAT_QUEST_SPECIES_IDS.map(sp => React.createElement(BeatQuestPickCard, {
     key: sp,
-    type: "button",
-    className: "mhbq-mem",
-    "aria-pressed": party.members[slot].sp === sp,
-    style: party.members[slot].sp === sp ? {
-      border: '2px solid #fde047'
-    } : null,
-    onClick: () => {
-      void beatQuestSetMember(slot, sp);
-      onClose();
-    }
-  }, React.createElement("img", {
-    src: beatQuestFaceSrc(sp),
-    alt: "",
-    draggable: false,
-    style: {
-      borderColor: e.color
-    }
-  }), React.createElement("b", null, beatQuestMonName(sp)), React.createElement("small", null, "Lv.", lv, " ", e.label), React.createElement("small", null, BEAT_QUEST_SPECIES[sp].skillName));
-})));
+    pick: {
+      sp
+    },
+    party: party,
+    slot: slot,
+    onPick: pick
+  }))));
+};
 const RhythmBeatHubScreen = ({
   onBack,
   onQuest,
@@ -5127,14 +5224,10 @@ const BeatQuestScreen = ({
       onClick: () => setPickSlot(i)
     }, React.createElement("span", {
       className: "pos"
-    }, BEAT_QUEST_POS_LABEL[i], "のレーン"), React.createElement("img", {
-      src: beatQuestFaceSrc(m.sp),
-      alt: "",
-      draggable: false,
-      style: {
-        borderColor: e.color
-      }
-    }), React.createElement("b", null, beatQuestMonName(m.sp)), React.createElement("small", null, "Lv.", lv.lv, " ", e.label), React.createElement("span", {
+    }, BEAT_QUEST_POS_LABEL[i], "のレーン"), React.createElement(BeatQuestMemberArt, {
+      m: m,
+      color: e.color
+    }), React.createElement("b", null, m.name || beatQuestMonName(m.sp)), React.createElement("small", null, "Lv.", lv.lv, " ", e.label), React.createElement("span", {
       className: "bar"
     }, React.createElement("i", {
       style: {

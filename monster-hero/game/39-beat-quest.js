@@ -107,6 +107,30 @@ const BEAT_QUEST_SPECIES = Object.freeze({
 });
 const BEAT_QUEST_SPECIES_IDS = Object.freeze(Object.keys(BEAT_QUEST_SPECIES));
 const BEAT_QUEST_DEFAULT_PARTY = Object.freeze(['Mocchi', 'Tiger', 'Pixie']);
+const BEAT_QUEST_ELEMENT_IDS = Object.freeze(['fire', 'water', 'wind', 'earth']);
+const beatQuestSpeciesOf = id => {
+  if (typeof id !== 'string') return null;
+  if (BEAT_QUEST_SPECIES[id]) return BEAT_QUEST_SPECIES[id];
+  const base = typeof ALL_PLAYER_MONSTERS === 'object' && ALL_PLAYER_MONSTERS ? ALL_PLAYER_MONSTERS[id] : null;
+  if (!base || base.debugOnly) return null;
+  let h = 0;
+  for (const c of id) h = h * 31 + c.charCodeAt(0) >>> 0;
+  const atk = Math.max(10, Math.min(20, Math.round(8 + (Number(base.baseAtk) || 140) / 18)));
+  const hp = Math.max(70, Math.min(150, Math.round(50 + (Number(base.baseHp) || 500) / 10)));
+  const skill = (Number(base.baseHp) || 0) >= 700 ? 'heal' : (Number(base.baseGuts) || 0) >= 160 ? 'stall' : 'blast';
+  const skillName = base.unique && typeof base.unique.name === 'string' ? base.unique.name.slice(0, 10) : '必殺';
+  return Object.freeze({
+    id,
+    el: BEAT_QUEST_ELEMENT_IDS[h % 4],
+    atk,
+    hp,
+    skill,
+    skillName
+  });
+};
+const BEAT_QUEST_FROM_RE = /^[\w:.-]{1,64}$/;
+const beatQuestMemberKey = m => m && m.from ? `m:${m.from}` : m && m.sp || '';
+const beatQuestKeyOk = k => typeof k === 'string' && (!!BEAT_QUEST_SPECIES[k] || /^m:/.test(k) && BEAT_QUEST_FROM_RE.test(k.slice(2)));
 const BEAT_QUEST_BOSSES = Object.freeze([Object.freeze({
   id: 'lamia',
   name: 'ラミア',
@@ -167,26 +191,36 @@ const beatQuestNormalizeParty = raw => {
     length: BEAT_QUEST_SLOTS
   }, (_, i) => {
     const m = list[i] && typeof list[i] === 'object' ? list[i] : null;
-    const sp = m && BEAT_QUEST_SPECIES[m.sp] ? m.sp : BEAT_QUEST_DEFAULT_PARTY[i];
-    const exp = m && Number.isFinite(Number(m.exp)) ? Math.max(0, Math.floor(Number(m.exp))) : 0;
-    const name = m && typeof m.name === 'string' && m.name.trim() ? m.name.trim().slice(0, 12) : '';
+    const from = m && typeof m.from === 'string' && BEAT_QUEST_FROM_RE.test(m.from) ? m.from : '';
+    const okSp = m && (BEAT_QUEST_SPECIES[m.sp] || from && beatQuestSpeciesOf(m.sp));
+    const sp = okSp ? m.sp : BEAT_QUEST_DEFAULT_PARTY[i];
+    const exp = okSp && Number.isFinite(Number(m.exp)) ? Math.max(0, Math.floor(Number(m.exp))) : 0;
+    const name = okSp && typeof m.name === 'string' && m.name.trim() ? m.name.trim().slice(0, 12) : '';
+    const colors = okSp && from && Array.isArray(m.colors) ? m.colors.slice(0, 8).map(c => typeof c === 'string' && c.length <= 32 ? c : null) : [];
     return {
       sp,
       exp,
+      ...(okSp && from ? {
+        from
+      } : {}),
       ...(name ? {
         name
+      } : {}),
+      ...(colors.some(c => c !== null) ? {
+        colors
       } : {})
     };
   });
   const bank = {};
-  if (raw && raw.bank && typeof raw.bank === 'object') for (const id of BEAT_QUEST_SPECIES_IDS) {
-    const v = Number(raw.bank[id]);
-    if (Number.isFinite(v) && v > 0) bank[id] = Math.floor(v);
+  if (raw && raw.bank && typeof raw.bank === 'object') for (const [k, x] of Object.entries(raw.bank)) {
+    const v = Number(x);
+    if (beatQuestKeyOk(k) && Number.isFinite(v) && v > 0) bank[k] = Math.floor(v);
   }
   const techs = {};
-  if (raw && raw.techs && typeof raw.techs === 'object') for (const id of BEAT_QUEST_SPECIES_IDS) {
-    const list = Array.isArray(raw.techs[id]) ? [...new Set(raw.techs[id].filter(x => typeof x === 'string' && x.length > 0 && x.length <= 24))].slice(0, 4) : [];
-    if (list.length) techs[id] = list;
+  if (raw && raw.techs && typeof raw.techs === 'object') for (const [k, x] of Object.entries(raw.techs)) {
+    if (!beatQuestKeyOk(k)) continue;
+    const list = Array.isArray(x) ? [...new Set(x.filter(y => typeof y === 'string' && y.length > 0 && y.length <= 24))].slice(0, 4) : [];
+    if (list.length) techs[k] = list;
   }
   return {
     members,
@@ -208,7 +242,7 @@ const beatQuestNormalizeBest = (raw, week = beatQuestWeekKey()) => {
   };
 };
 const beatQuestMemberStats = m => {
-  const sp = BEAT_QUEST_SPECIES[m && m.sp] || BEAT_QUEST_SPECIES.Mocchi;
+  const sp = beatQuestSpeciesOf(m && m.sp) || BEAT_QUEST_SPECIES.Mocchi;
   const lv = beatQuestLevelOf(m && m.exp).lv;
   return {
     sp: sp.id,
@@ -458,8 +492,156 @@ const BEAT_QUEST_SONG_GRID = Object.freeze({
     bpm: 184.975,
     zeroMs: 2135,
     endMs: 104000
+  }),
+  sweet_trap: Object.freeze({
+    bpm: 170,
+    zeroMs: 2072.6,
+    endMs: 254000
+  }),
+  midnight_studio: Object.freeze({
+    bpm: 147.969,
+    zeroMs: 1490,
+    endMs: 213000
+  }),
+  nothing_without_you: Object.freeze({
+    bpm: 194.005,
+    zeroMs: 83.1,
+    endMs: 186000
+  }),
+  thunderbolt: Object.freeze({
+    bpm: 188.004,
+    zeroMs: 280,
+    endMs: 120000
+  }),
+  eiki_boss_remix: Object.freeze({
+    bpm: 154.164,
+    zeroMs: 992.5,
+    endMs: 214000
+  }),
+  haruka: Object.freeze({
+    bpm: 199.96,
+    zeroMs: 104,
+    endMs: 94000
+  }),
+  rising_hope: Object.freeze({
+    bpm: 190,
+    zeroMs: 551.7,
+    endMs: 86000
+  }),
+  coconatsu: Object.freeze({
+    bpm: 174.94,
+    zeroMs: 3492,
+    endMs: 95000
+  }),
+  neji_wa_ippon: Object.freeze({
+    bpm: 148.701,
+    zeroMs: 1477.5,
+    endMs: 139000
+  }),
+  dr_wily_stage_1: Object.freeze({
+    bpm: 179.989,
+    zeroMs: 2377.8,
+    endMs: 162000
+  }),
+  battle_5: Object.freeze({
+    bpm: 170.001,
+    zeroMs: 423.9,
+    endMs: 248000
+  }),
+  light_player: Object.freeze({
+    bpm: 187.995,
+    zeroMs: 1116.6,
+    endMs: 265000
+  }),
+  hopes_and_dreams: Object.freeze({
+    bpm: 170.68,
+    zeroMs: 2057.8,
+    endMs: 179000
+  }),
+  sad_song: Object.freeze({
+    bpm: 172.009,
+    zeroMs: 99.5,
+    endMs: 215000
+  }),
+  zenbu_hissatsuwaza: Object.freeze({
+    bpm: 193.367,
+    zeroMs: 1236.1,
+    endMs: 114000
+  }),
+  dullahan_clockwork: Object.freeze({
+    bpm: 152.002,
+    zeroMs: 99.8,
+    endMs: 288000
+  }),
+  three_y_three_s: Object.freeze({
+    bpm: 190.981,
+    zeroMs: 1010.4,
+    endMs: 121000
+  }),
+  '4u_hitasura': Object.freeze({
+    bpm: 144.993,
+    zeroMs: 1442.8,
+    endMs: 116000
+  }),
+  rpg: Object.freeze({
+    bpm: 174.998,
+    zeroMs: 575.6,
+    endMs: 241000
+  }),
+  almagest: Object.freeze({
+    bpm: 178.028,
+    zeroMs: 18.6,
+    endMs: 96000
+  }),
+  bq_pro2: Object.freeze({
+    bpm: 173.86,
+    zeroMs: 1230,
+    endMs: 163000,
+    bgm: 'original_pro_battle_02',
+    name: 'プロ戦闘BGM 2'
+  }),
+  bq_battle: Object.freeze({
+    bpm: 152.99,
+    zeroMs: 625,
+    endMs: 58000,
+    bgm: 'original_battle',
+    name: 'バトルテーマ'
   })
 });
+const BEAT_QUEST_MINION_SONG_BY_SP = Object.freeze({
+  Ark: 'almagest',
+  Dreamy: 'midnight_studio',
+  Eiki: 'eiki_boss_remix',
+  Ghost: 'dullahan_clockwork',
+  Golem: 'neji_wa_ippon',
+  Ham: 'coconatsu',
+  Iblis: 'nothing_without_you',
+  Illumine: 'light_player',
+  KenshiMocchi: 'zenbu_hissatsuwaza',
+  Kuromy: 'sweet_trap',
+  Kyubi: 'three_y_three_s',
+  MelWhip: 'hopes_and_dreams',
+  Melody: 'haruka',
+  Mia: 'rpg',
+  Mitarashi: 'rising_hope',
+  Mocchi: 'bq_battle',
+  Monol: 'dr_wily_stage_1',
+  Oboro: 'sad_song',
+  Orihime: 'haruka',
+  Pandora: 'battle_5',
+  Pixie: '4u_hitasura',
+  Plant: 'bq_pro2',
+  Snegurochka: 'coconatsu',
+  Spooky: 'dullahan_clockwork',
+  Suezo: 'rpg',
+  Tiger: 'thunderbolt',
+  Undine: 'rising_hope',
+  Yaobikuni: 'sad_song',
+  Yggdrasil: 'neji_wa_ippon',
+  Zan: 'zenbu_hissatsuwaza'
+});
+const BEAT_QUEST_MINION_SONGS = Object.freeze([...new Set(Object.values(BEAT_QUEST_MINION_SONG_BY_SP))]);
+const beatQuestMinionSongOf = sp => BEAT_QUEST_MINION_SONG_BY_SP[sp] || BEAT_QUEST_MINION_SONGS[beatQuestHash(String(sp)) % BEAT_QUEST_MINION_SONGS.length];
 const BEAT_QUEST_TURN_BOSSES = Object.freeze([Object.freeze({
   id: 'kyubi',
   sp: 'Kyubi',
@@ -772,6 +954,19 @@ const beatQuestTechChart = (tech, songId, tier = 2, foe = false) => {
     if (out.some(o => o.type === 'HOLD' && side(o.lane) === side(n.lane) && n.timeMs > o.timeMs - 30 && n.timeMs < o.endTimeMs + 40)) continue;
     out.push(n);
   }
+  for (let t = t0, k = 0; out.length < 4 && t <= tEnd; t += b, k++) {
+    const lane = k % 2 === 0 ? 1 : 4,
+      sd = side(lane);
+    if (out.some(o => Math.abs(o.timeMs - t) < 150 || o.type === 'HOLD' && side(o.lane) === sd && t > o.timeMs - 30 && t < o.endTimeMs + 40)) continue;
+    out.push({
+      type: 'TAP',
+      timeMs: Math.round(t),
+      lane,
+      subLane: lane * 2,
+      subLaneWidth: 2
+    });
+    out.sort((a, z) => a.timeMs - z.timeMs || a.lane - z.lane);
+  }
   const level = [0, 8, 14, 20][Math.max(1, Math.min(3, tier))] + beatQuestTechStars(tech) * 2;
   return {
     notes: Object.freeze(out.map(n => Object.freeze(n))),
@@ -797,7 +992,12 @@ const beatQuestShortChart = chart => {
   };
 };
 const beatQuestTechSong = (tech, boss, tier, foe, diffId, short = false) => {
-  const song = typeof RHYTHM_SONGS !== 'undefined' ? RHYTHM_SONGS.find(s => s.songId === boss.songId) : null;
+  const rs = typeof RHYTHM_SONGS !== 'undefined' ? RHYTHM_SONGS.find(s => s.songId === boss.songId) : null;
+  const g = BEAT_QUEST_SONG_GRID[boss.songId];
+  const song = rs || (g && g.bgm ? {
+    bgmTrackId: g.bgm,
+    artwork: ''
+  } : null);
   const full = beatQuestTechChart(tech, boss.songId, tier, foe);
   const chart = full && short ? beatQuestShortChart(full) : full;
   if (!song || !chart) return null;
@@ -875,10 +1075,17 @@ const beatQuestTurnStart = ({
       hp: 100
     };
     const c = Array.isArray(carry) && carry[i] && Number.isFinite(carry[i].hp) ? Math.max(0, Math.min(st.hp, Math.round(carry[i].hp))) : st.hp;
-    const saved = party.techs && party.techs[m.sp];
+    const key = typeof beatQuestMemberKey === 'function' ? beatQuestMemberKey(m) : m.sp;
+    const saved = party.techs && party.techs[key];
     return {
       sp: m.sp,
       name: m.name || '',
+      ...(m.from ? {
+        from: m.from
+      } : {}),
+      ...(m.colors ? {
+        colors: m.colors
+      } : {}),
       lv: st.lv,
       atk: st.atk,
       hpMax: st.hp,
@@ -1100,12 +1307,13 @@ const beatQuestRunPlan = ({
     const sp = pickSp();
     const k = BEAT_QUEST_RUN_KINDS[kind];
     const m = beatQuestMonOf(sp);
+    const songId = beatQuestMinionSongOf(sp);
     return {
       kind,
       id: `${kind}-${sp}`,
       sp,
       name: m && m.name || sp,
-      songId: boss.songId,
+      songId,
       hp: Math.round(boss.hp * k.hp),
       atk: Math.round(boss.atk * k.atk * 100) / 100,
       speed: beatQuestSpeedOf(sp, 1) + k.speed
@@ -1434,14 +1642,15 @@ const BeatQuestTechSheet = ({
   const [slot, setSlot] = React.useState(0);
   const m = party.members[slot] || party.members[0];
   const lv = beatQuestLevelOf(m.exp).lv;
-  const on = beatQuestLoadout(m.sp, lv, party.techs && party.techs[m.sp]).map(t => t.id);
+  const key = beatQuestMemberKey(m);
+  const on = beatQuestLoadout(m.sp, lv, party.techs && party.techs[key]).map(t => t.id);
   const all = [...beatQuestTechsOf(m.sp)].sort((a, b) => a.rank - b.rank || a.power - b.power);
   const toggle = t => {
     if (on.includes(t.id)) {
-      if (on.length > 1) void beatQuestSetTechs(m.sp, on.filter(x => x !== t.id));
+      if (on.length > 1) void beatQuestSetTechs(key, on.filter(x => x !== t.id));
       return;
     }
-    if (on.length < BEAT_QUEST_TECH_MAX) void beatQuestSetTechs(m.sp, [...on, t.id]);
+    if (on.length < BEAT_QUEST_TECH_MAX) void beatQuestSetTechs(key, [...on, t.id]);
   };
   return React.createElement(ModalSheet, {
     title: "技の付け替え",
@@ -1460,7 +1669,7 @@ const BeatQuestTechSheet = ({
     src: beatQuestFaceSrc(x.sp),
     alt: "",
     draggable: false
-  }), React.createElement("b", null, beatQuestMonName(x.sp))))), React.createElement("p", {
+  }), React.createElement("b", null, x.name || beatQuestMonName(x.sp))))), React.createElement("p", {
     className: "cnt"
   }, "付けた技 ", on.length, " / ", BEAT_QUEST_TECH_MAX, React.createElement("small", null, on.length >= BEAT_QUEST_TECH_MAX ? '外してから付ける' : '')), React.createElement("div", {
     className: "mhqb-techs"
@@ -1614,7 +1823,10 @@ const BeatQuestBattle = ({
   }), b.members.map((m, i) => React.createElement("div", {
     key: `${i}-${b.log.length}`,
     className: `mhqb-mem${now && now.who === 'ally' && now.i === i ? ' now' : ''}${m.hp <= 0 ? ' down' : ''}${last && last.k === 'foe' && last.v > 0 && (last.target === 'all' || last.aim === i) ? ' hurt' : ''}`
-  }, React.createElement("img", {
+  }, m.colors && typeof BeatQuestMemberArt === 'function' ? React.createElement(BeatQuestMemberArt, {
+    m: m,
+    color: "#3b3566"
+  }) : React.createElement("img", {
     src: beatQuestFaceSrc(m.sp),
     alt: "",
     draggable: false
@@ -5235,245 +5447,3 @@ const SegSwitch = ({
   "aria-pressed": it.id === value,
   onClick: () => onChange && onChange(it.id)
 }), it.label)));
-const PlaceHero = ({
-  src,
-  pos = '50% 40%',
-  className = '',
-  children = null,
-  ...rest
-}) => React.createElement("div", _extends({}, rest, {
-  className: `mhp-hero${className ? ` ${className}` : ''}`
-}), React.createElement("img", {
-  src: mhSmallArt(src),
-  alt: "",
-  draggable: false,
-  style: {
-    objectPosition: pos
-  }
-}), children);
-const PlaceTile = ({
-  tone = 'stone',
-  shape = 'small',
-  pic = null,
-  label,
-  sub = '',
-  className = '',
-  ...rest
-}) => React.createElement("button", _extends({
-  type: "button"
-}, rest, {
-  className: `mhp-tile ${tone} ${shape}${className ? ` ${className}` : ''}`
-}), pic ? React.createElement("span", {
-  className: "mhp-tile-pic",
-  "aria-hidden": "true"
-}, pic) : null, React.createElement("span", {
-  className: "mhp-tile-text"
-}, React.createElement("b", null, label), sub ? React.createElement("small", null, sub) : null));
-const PlaceRow = ({
-  cols = 2,
-  className = '',
-  children,
-  ...rest
-}) => React.createElement("div", _extends({}, rest, {
-  className: `mhp-row${className ? ` ${className}` : ''}`,
-  style: {
-    gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))`
-  }
-}), children);
-const PlaceSteps = ({
-  className = '',
-  children,
-  ...rest
-}) => {
-  const n = React.Children.count(children);
-  return React.createElement("div", _extends({}, rest, {
-    className: `mhp-steps${className ? ` ${className}` : ''}`,
-    style: {
-      gridTemplateColumns: `repeat(${n}, minmax(0, 1fr))`
-    }
-  }), children);
-};
-const PlacePair = ({
-  a,
-  b
-}) => React.createElement("span", {
-  className: "mhp-pair"
-}, React.createElement("img", {
-  src: a,
-  alt: "",
-  draggable: false
-}), React.createElement("img", {
-  src: b,
-  alt: "",
-  draggable: false
-}));
-const PlaceCard = ({
-  tone = 'stone',
-  art = null,
-  label,
-  sub = null,
-  className = '',
-  ...rest
-}) => React.createElement("button", _extends({
-  type: "button"
-}, rest, {
-  className: `mhp-card ${tone}${className ? ` ${className}` : ''}`
-}), React.createElement("span", {
-  className: "mhp-card-art",
-  "aria-hidden": "true"
-}, art), React.createElement("b", {
-  className: "mhp-card-name"
-}, label), sub != null ? React.createElement("small", {
-  className: "mhp-card-sub"
-}, sub) : null);
-const TEMPLE_SCENE_SRC = 'images/home/temple-scene.webp';
-const TEMPLE_ALTAR_SRC = 'images/home/temple-altar.webp';
-const TempleBand = ({
-  plate = null,
-  mon = null
-}) => React.createElement(PlaceHero, {
-  src: mon ? TEMPLE_ALTAR_SRC : TEMPLE_SCENE_SRC,
-  pos: "50% 45%",
-  className: `band${mon ? ' has-mon' : ''} w-full max-w-md mx-auto`,
-  "data-temple-hero": true
-}, mon ? React.createElement("span", {
-  className: "mhp-band-mon",
-  "aria-hidden": "true"
-}, mon) : null, plate ? React.createElement("div", {
-  className: "mhp-hero-plate"
-}, plate) : null);
-const TempleStage = ({
-  mon = null,
-  pair = null,
-  plate = null,
-  tall = false,
-  xl = false,
-  ...rest
-}) => React.createElement(PlaceHero, _extends({
-  src: TEMPLE_ALTAR_SRC,
-  pos: "50% 70%",
-  className: `stage${xl ? ' xl' : tall ? ' tall' : ''} w-full max-w-md mx-auto`,
-  "data-temple-hero": true
-}, rest), mon ? React.createElement("span", {
-  className: "mhp-stage-mon",
-  "aria-hidden": "true"
-}, mon) : null, pair ? React.createElement("span", {
-  className: "mhp-stage-mon pair",
-  "aria-hidden": "true"
-}, pair) : null, plate ? React.createElement("div", {
-  className: "mhp-hero-plate"
-}, plate) : null);
-const TEMPLE_CARD_CLASS = 'mh-temple-card';
-const MB_SCENE_SRC = 'images/home/management-scene.webp';
-const MbBand = ({
-  plate = null
-}) => React.createElement(PlaceHero, {
-  src: MB_SCENE_SRC,
-  pos: "50% 14%",
-  className: "band w-full max-w-md mx-auto",
-  "data-mb-hero": true
-}, plate ? React.createElement("div", {
-  className: "mhp-hero-plate wood"
-}, plate) : null);
-const MB_CARD_CLASS = 'mh-mb-card w-full rounded-2xl border p-2 flex flex-col items-center gap-1 select-none';
-const PLACE_ROOM_CSS = `
-  /* 場所の中の画面(2026-12-06 r1206-003): 絵の帯と、素材の色の選ぶ札(PlaceCard)。色は .mhp-tile の --pt-* と同じ */
-  .mhp-hero.band { height: clamp(84px, 14vh, 120px); }
-  /* 絵の帯の下の端に敷く石の札(所持・必要な物を1行で。字を絵にじかに置かない) */
-  .mhp-hero-plate { position: absolute; left: 8px; right: 8px; bottom: 8px; display: flex; align-items: center; justify-content: center; gap: 4px 12px; flex-wrap: wrap;
-    box-sizing: border-box; min-height: 32px; padding: 4px 10px; border: 2px solid #fbf6e3; border-radius: 12px; background: #e9dfc3; color: #2c2413; box-shadow: 0 3px 0 #75663f;
-    font-size: 11px; font-weight: 700; line-height: 1.3; white-space: nowrap; font-variant-numeric: tabular-nums; }
-  .mhp-hero-plate b { font-size: 13px; font-weight: 900; }
-  .mhp-hero-plate .is-short { color: #b91c1c; }
-  .mhp-hero-plate > span { display: inline-flex; align-items: center; gap: 4px; }
-  /* 低い縦の画面(320×568 など)では一覧を広く取るため、帯の絵を外して石の札だけを1行で置く(札の無い帯は出さない) */
-  @media (orientation: portrait) and (max-height: 640px) {
-    .mhp-hero.band { height: auto; overflow: visible; border: 0; background: none; box-shadow: none; margin-bottom: 8px; }
-    .mhp-hero.band > img { display: none; }
-    .mhp-hero.band .mhp-hero-plate { position: static; }
-    .mhp-hero.band:not(:has(.mhp-hero-plate)) { display: none; }
-  }
-  /* 横の低い画面: 札のある帯は札だけを並びの順に置く(絵は左の列の下に押し出されるので外す)。札の無い帯(再生)は左の列を絵で埋めたまま */
-  @media (orientation: landscape) and (max-height: 600px) {
-    [data-mh-screen] > .mhp-hero.band:has(.mhp-hero-plate) { grid-row-end: auto !important; align-self: auto !important; height: auto; overflow: visible; border: 0; background: none; box-shadow: none; margin-bottom: 8px; }
-    .mhp-hero.band:has(.mhp-hero-plate) > img { display: none; }
-    .mhp-hero.band .mhp-hero-plate { position: static; }
-  }
-  /* 神殿の中の一覧の札(2026-12-06 r1206-003): ふちを石の色に・地を少し温かい暗さに。選んだ札は黄(決まり §6) */
-  /* マーケットの中の札(2026-12-06 r1206-003): 所持の札は屋台の木の色・札のふちを木の色に・地を少し温かい暗さに。買うボタンは板(下のべた影・押すと沈む) */
-  .mhp-hero-plate.wood { border-color: #f3d3a4; background: #d9a566; color: #2b1605; box-shadow: 0 3px 0 #5d3713; }
-  .mh-market-card-face { border-color: rgba(243, 211, 164, .32); background: #1c1714; }
-  .mh-market-buybtn { box-shadow: inset 0 -2px 0 #0000001f, 0 3px 0 #92400e; transition: transform 60ms ease-out, box-shadow 60ms ease-out; }
-  .mh-market-buybtn.psyche { box-shadow: inset 0 -2px 0 #0000001f, 0 3px 0 #701a75; }
-  .mh-market-buybtn:enabled:active { transform: translateY(2px); box-shadow: inset 0 -2px 0 #0000001f, 0 1px 0 #92400e; }
-  /* 選んだ後の画面の主役: 場所の絵の上にモンスターを全身で立たせる(.stage・帯の左 .mhp-band-mon)・費用の石の札(.mhp-plate-row) */
-  .mhp-hero.stage { height: clamp(180px, 34vh, 300px); }
-  .mhp-hero > img.mhp-hero-mon { position: absolute; left: 50%; bottom: 44px; width: auto; max-width: 80%; height: calc(100% - 56px); transform: translateX(-50%); object-fit: contain; object-position: 50% 100%; }
-  .mhp-stage-mon { position: absolute; left: 50%; bottom: 60px; width: 80%; height: calc(100% - 68px); transform: translateX(-50%); display: flex; align-items: flex-end; justify-content: center; pointer-events: none; }
-  /* 札が2〜3行に折れる狭い画面は、モンスターを札の上へ上げる。下の一覧が短い画面(tall)は、高い縦の画面だけ舞台を伸ばして空きを吸う */
-  @media (max-width: 360px) { .mhp-stage-mon { bottom: 78px; height: calc(100% - 86px); } }
-  @media (orientation: portrait) and (min-height: 700px) { .mhp-hero.stage.tall { height: clamp(180px, 46vh, 400px); } }
-  @media (orientation: portrait) and (min-height: 700px) { .mhp-hero.stage.xl { height: clamp(180px, 58vh, 500px); } }
-  @media (orientation: portrait) and (max-height: 699px) { .mhp-hero.stage.xl { height: clamp(180px, 44vh, 300px); } }
-  .mhp-stage-mon > * { width: 100% !important; height: 100% !important; object-fit: contain; object-position: 50% 100%; }
-  /* 2体を並べる舞台(合体の確認): 左に主を大きく・右に副を少し小さく。どちらも下合わせ */
-  .mhp-stage-mon.pair { gap: 4px; }
-  .mhp-stage-mon.pair > * { flex: 1 1 0; min-width: 0; display: flex; align-items: flex-end; justify-content: center; object-fit: initial; }
-  .mhp-stage-mon.pair > .sub { height: 74% !important; }
-  .mhp-stage-mon.pair > * > * { width: 100% !important; height: 100% !important; object-fit: contain; object-position: 50% 100%; }
-  .mhp-band-mon { position: absolute; left: 8px; bottom: 0; width: 30%; height: 100%; display: flex; align-items: flex-end; justify-content: center; pointer-events: none; }
-  .mhp-band-mon > img, .mhp-band-mon > canvas { width: 100% !important; height: 100% !important; object-fit: contain; object-position: 50% 100%; }
-  .mhp-hero.band.has-mon .mhp-hero-plate { left: 34%; flex-direction: column; align-items: flex-start; gap: 0; bottom: 50%; transform: translateY(50%); }
-  @media (orientation: portrait) and (max-height: 640px) { .mhp-hero.band .mhp-band-mon { display: none; } .mhp-hero.band.has-mon .mhp-hero-plate { flex-direction: row; gap: 4px 12px; transform: none; } }
-  @media (orientation: landscape) and (max-height: 600px) { .mhp-hero.band:has(.mhp-hero-plate) .mhp-band-mon { display: none; } .mhp-hero.band.has-mon .mhp-hero-plate { flex-direction: row; gap: 4px 12px; transform: none; } }
-  .mhp-plate-row { display: flex; align-items: center; justify-content: space-between; gap: 4px 12px; flex-wrap: wrap; box-sizing: border-box; min-height: 36px; padding: 4px 12px;
-    border: 2px solid #fbf6e3; border-radius: 12px; background: #e9dfc3; color: #2c2413; box-shadow: 0 3px 0 #75663f;
-    font-size: 11px; font-weight: 700; line-height: 1.3; white-space: nowrap; font-variant-numeric: tabular-nums; }
-  .mhp-plate-row b { font-size: 13px; font-weight: 900; }
-  .mhp-plate-row .is-short { color: #b91c1c; }
-  .mhp-plate-row > span { display: inline-flex; align-items: center; gap: 4px; }
-  /* M/B管理の中の一覧の札(2026-12-06 r1206-006): ふちを木の色に・地を温かい暗さに。押すと沈む(縮まない)。選んだ札は黄(決まり §6) */
-  .mh-mb-card { position: relative; border-color: rgba(243, 211, 164, .30); background: #1c1714; box-shadow: 0 3px 0 #0b0806; margin-bottom: 3px;
-    transition: transform 60ms ease-out, box-shadow 60ms ease-out; -webkit-tap-highlight-color: transparent; touch-action: manipulation; overflow: hidden; }
-  .mh-mb-card:enabled:active { transform: translateY(2px); box-shadow: 0 1px 0 #0b0806; }
-  .mh-mb-card.is-tap::after { content: ''; position: absolute; right: 0; bottom: 0; width: 16px; height: 16px; background: linear-gradient(135deg, transparent 0 50%, #f3d3a4 50% 100%); pointer-events: none; }
-  .mh-mb-card[aria-pressed="true"], .mh-mb-card.is-on { border-width: 2px; padding: 7px; border-color: #fde047; background: #2a2618; }
-  .mh-mb-card.is-masu:not([aria-pressed="true"]) { border-color: rgba(244, 114, 182, .38); }
-  .mh-mb-check { position: absolute; left: 4px; top: 4px; z-index: 10; display: flex; width: 20px; height: 20px; align-items: center; justify-content: center; border-radius: 999px; background: #fde047; color: #1c1714; }
-  .mh-mb-box { border-color: rgba(243, 211, 164, .30); background: #1c1714; }
-  .mh-mb-info { background: #2a2118; border: 1px solid rgba(243, 211, 164, .45); color: #f3d3a4; box-shadow: 0 2px 0 #0b0806; }
-  .mh-mb-info:active { transform: translateY(2px); box-shadow: none; }
-  .mh-mb-plate-ink, .mh-mb-plate-ink b, .mh-mb-plate-ink span { color: #2b1605 !important; }
-  /* 低い縦の画面(320×568 など)は札を背低くして、一覧が2段見えるように(絵は 48px に戻す) */
-  @media (orientation: portrait) and (max-height: 640px) { .mh-mb-art { width: 48px !important; height: 48px !important; } .mh-mb-art-l { width: 64px !important; height: 64px !important; } .mh-mb-art-l > img, .mh-mb-art-l > span { width: 100% !important; height: 100% !important; } }
-  .mh-mb-slot { box-sizing: border-box; border: 1px solid rgba(243, 211, 164, .30); background: #1c1714; box-shadow: inset 0 2px 0 #00000059; color: rgba(243, 211, 164, .55); }
-  .mh-temple-card { border-color: rgba(233, 223, 195, .38); background: #19171f; }
-  .mh-temple-card.is-on,
-  .mh-temple-card[aria-pressed="true"] { border-color: #fde047; background: #2a2618; }
-  .mhp-card {
-    --pt-face: #e9dfc3; --pt-edge: #fbf6e3; --pt-under: #75663f; --pt-ink: #2c2413; --pt-sub: #6b5b36; --pt-pic: #d2c49d;
-    position: relative; display: flex; flex-direction: column; align-items: stretch; box-sizing: border-box; min-width: 0; margin: 0 0 4px; padding: 6px 6px 8px;
-    border: 2px solid var(--pt-edge); border-radius: 12px; background: var(--pt-face); color: var(--pt-ink); text-align: center;
-    box-shadow: inset 0 -3px 0 #0000001a, 0 4px 0 var(--pt-under); transition: transform 60ms ease-out, box-shadow 60ms ease-out;
-    -webkit-tap-highlight-color: transparent; touch-action: manipulation; cursor: pointer;
-  }
-  .mhp-card.wood { --pt-face: #d9a566; --pt-edge: #f3d3a4; --pt-under: #5d3713; --pt-ink: #2b1605; --pt-sub: #6a4318; --pt-pic: #c28a4a; }
-  .mhp-card:enabled:active { transform: translateY(3px); box-shadow: inset 0 -3px 0 #0000001a, 0 1px 0 var(--pt-under); }
-  .mhp-card:focus-visible { outline: 2px solid var(--mh-gold-light, #f3d494); outline-offset: 2px; }
-  .mhp-card-art { position: relative; display: block; width: 100%; aspect-ratio: 1 / 1; border-radius: 8px; background: var(--pt-pic); box-shadow: inset 0 2px 0 #00000026; overflow: hidden; }
-  .mhp-card-art > img { position: absolute; inset: 6% 6% 0; width: 88%; height: 94%; object-fit: contain; object-position: 50% 100%; pointer-events: none; -webkit-user-drag: none; }
-  .mhp-card-name { display: block; margin-top: 4px; font-size: 13px; font-weight: 900; line-height: 1.3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-shadow: 0 1px 0 #ffffff80; }
-  .mhp-card-sub { display: block; font-size: 11px; font-weight: 700; line-height: 1.3; white-space: nowrap; color: var(--pt-sub); font-variant-numeric: tabular-nums; }
-  .mhp-card-sub > b { font-weight: 900; color: var(--pt-ink); }
-  @media (max-width: 340px) { .mhp-card-name { font-size: 11px; } }
-`;
-const ensurePlaceRoomCss = () => {
-  try {
-    if (typeof document === 'undefined' || document.getElementById('mh-place-room-css')) return;
-    const el = document.createElement('style');
-    el.id = 'mh-place-room-css';
-    el.textContent = PLACE_ROOM_CSS;
-    document.head.appendChild(el);
-  } catch (_) {}
-};
-ensurePlaceRoomCss();

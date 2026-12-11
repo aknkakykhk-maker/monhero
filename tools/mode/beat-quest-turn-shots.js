@@ -13,7 +13,8 @@ const ROOT = path.resolve(__dirname, '..', '..');
 const args = process.argv.slice(2), argOf = (k, d) => { const i = args.indexOf(k); return i >= 0 ? args[i + 1] : d; };
 const OUT = path.resolve(argOf('--out', '.')), PORT = Number(argOf('--port', 9416)), FPS = Number(argOf('--fps', 20));
 const SIZES = String(argOf('--sizes', '390x844')).split(',').map((s) => s.split('x').map(Number));
-const SHEET = args.includes('--sheet'); // クエストの画面と技の付け替えの窓も撮る
+const FOE = argOf('--foe', ''); // 1戦目の敵の種族(例 Eiki)。手下戦の曲を撮るとき
+const SHEET = args.includes('--sheet'), MASU = args.includes('--masu'); // --masu … 撮るブラウザに育てたマスモン2体を置き、選ぶ窓で連れてくる // クエストの画面と技の付け替えの窓も撮る
 const RUN = args.includes('--run'), TURNS = Number(argOf('--turns', RUN ? 80 : 4)), VIDEO = args.includes('--video');
 const PARTY = String(argOf('--party', '')).split(',').filter(Boolean); // 例 Jack,Pandora,Mocchi(撮るブラウザの中だけの隊員)
 const TMP = fs.mkdtempSync(path.join(os.tmpdir(), 'mh-quest-turn-shots-'));
@@ -96,6 +97,7 @@ const HANDS = ([from, notesIn]) => {
       page.on('pageerror', (e) => errors.push(`${tag} ${String((e && e.message) || e).slice(0, 200)}`));
       await page.route(/supabase\.co/, (r) => r.abort());
       await page.addInitScript(INIT);
+      if (MASU) await page.addInitScript(() => { localStorage.setItem('mh_masu_mons', JSON.stringify([{ id: 'mm-shot-1', baseId: 'Golem', name: 'ゴロすけ', colors: ['#ff6b9d', '#ffd166', null], createdAt: 2 }, { id: 'mm-shot-2', baseId: 'Kyubi', name: 'こんこん', colors: ['#7dd3fc'], createdAt: 1 }])); });
       if (PARTY.length === 3) await page.addInitScript((sp) => { localStorage.setItem('mh_beat_quest_party_v1', JSON.stringify({ members: sp.map((x) => ({ sp: x, exp: 0 })), bank: {} })); }, PARTY);
       const clickText = (p) => page.evaluate((s) => { const rx = new RegExp(s); const x = [...document.querySelectorAll('button')].find((b) => rx.test((b.innerText || '').replace(/\s+/g, ' ').trim())); if (!x) return false; x.click(); return true; }, p);
       page.closeOverlays = async () => {
@@ -137,8 +139,21 @@ const HANDS = ([from, notesIn]) => {
         await page.evaluate(() => { const b = [...document.querySelectorAll('[role="dialog"] button')].find((x) => /^閉じる$/.test((x.innerText || '').trim())); if (b) b.click(); });
         await page.waitForTimeout(400);
       }
+      if (!state && MASU) {
+        await page.evaluate(() => document.querySelector('[data-beat-quest-slot="0"]').click());
+        await page.waitForSelector('[data-beat-quest-pick-masu]', { timeout: 15000 });
+        await shot(page, 'pick-masu', 0, true);
+        await page.evaluate(() => document.querySelector('[data-beat-quest-pick-masu] button').click());
+        await page.waitForTimeout(600);
+        await shot(page, 'quest-masu', 0);
+      }
       if (state) await page.evaluate((b) => BEAT_QUEST_STORE.update(() => ({ battle: b })), state);
       else await page.evaluate(() => document.querySelector('[data-beat-quest-start]').click());
+      if (!state && FOE) { // 1戦目の敵を決める(手下戦の曲を確かめる)
+        await page.waitForSelector('[data-beat-quest-battle]', { timeout: 15000 });
+        await page.evaluate((sp) => { const s = BEAT_QUEST_STORE.get(); const b = s.battle; const f = { ...b.run.foes[0], sp, id: `minion-${sp}`, name: beatQuestMonName(sp), songId: beatQuestMinionSongOf(sp) }; const nb = beatQuestTurnStart({ party: s.party, boss: f, tier: b.tier }); nb.run = { ...b.run, foes: [f, ...b.run.foes.slice(1)] }; return BEAT_QUEST_STORE.update(() => ({ battle: nb })); }, FOE);
+        await page.waitForTimeout(500);
+      }
       await page.waitForSelector('[data-beat-quest-battle]', { timeout: 15000 });
       return page;
     };
@@ -163,8 +178,9 @@ const HANDS = ([from, notesIn]) => {
       // ボスの曲は区間から鳴る(seek)。鳴り始めた区間の頭で曲の時計を止める
       await page.waitForFunction(() => { const s = window.__mhSong; return s && s.offset > 0; }, null, { timeout: 60000, polling: 50 });
       const info = await page.evaluate(() => { const s = window.__mhSong; const q = (window.__mhTestHooks && window.__mhTestHooks.rhythmNotes ? window.__mhTestHooks.rhythmNotes() : []); return { offset: s.offset, notes: q.map((n) => JSON.parse(JSON.stringify(n))) }; });
-      if (!audioFile) {
-        const src = await page.evaluate(() => { const b = beatQuestTurnWeeklyBoss(); const song = RHYTHM_SONGS.find((x) => x.songId === b.songId); const t = song && typeof BGM_TRACK_BY_ID !== 'undefined' ? BGM_TRACK_BY_ID[song.bgmTrackId] : null; return t && t.src ? String(t.src) : ''; });
+      { // 音はその戦いの曲(手下戦はゲームにある戦いの曲・ボス戦はボスの曲)
+        const src = await page.evaluate(() => { const st = BEAT_QUEST_STORE.get().battle; const id = (st && st.songId) || beatQuestTurnWeeklyBoss().songId; const song = RHYTHM_SONGS.find((x) => x.songId === id); const g = BEAT_QUEST_SONG_GRID[id]; const tid = song ? song.bgmTrackId : g && g.bgm; const t = tid && typeof BGM_TRACK_BY_ID !== 'undefined' ? BGM_TRACK_BY_ID[tid] : null; return t && t.src ? String(t.src) : ''; });
+        if (path.join(ROOT, 'monster-hero', src) !== audioFile) console.log(`  曲: ${src}`);
         audioFile = path.join(ROOT, 'monster-hero', src);
       }
       const from = info.offset + 0.2;
