@@ -18,13 +18,21 @@ const CACHE_NAME = 'mh-assets-v1';
 const CODE_CACHE = 'mh-code-v1';
 // 止め札。本体・データをためる仕組みで困ったら、この1行を true にして公開する(次に開いたときから素通しになり、mh-code-v1 を消す)
 const CODE_CACHE_OFF = false;
-const CODE_PATH_RE = /^(game-system\.compiled\.js|tailwind\.css|data\/[a-z0-9_\/.-]+\.js|vendor\/[a-z0-9_.-]+\.js)$/i;
+// game/*.js は本体の切れ端(index.html の GAME_CHUNKS・2026-12-11 r1211-031)。変わった切れ端だけ取り直す
+const CODE_PATH_RE = /^(game-system\.compiled\.js|game\/[a-z0-9_.-]+\.js|tailwind\.css|data\/[a-z0-9_\/.-]+\.js|vendor\/[a-z0-9_.-]+\.js)$/i;
 const META_CACHE = 'mh-assets-meta-v1';
 const META_KEY = 'manifest.json';
 const SCOPE = self.registration.scope; // 例: https://…/monhero/monster-hero/
 
 let manifest = null;        // { id, files: { path: { v, size, pack } } }
-let manifestReady = null;   // 読み込み中の Promise(ナビゲーションのたびに作り直す)
+let manifestReady = null;   // 一覧を取り直している Promise(ナビゲーションのたびに作り直す)。★取得を返すときは長く待たない
+// 端末に保存した一覧を読む Promise(起きてすぐ1回。手元だけなので速い)。取得を返すときに待つのは基本これだけ(2026-12-11 r1211-031)。
+//   以前は、起きたばかりの SW(iPhone はアプリを開くたびに起き直す)が、ネットから一覧(約350KB)を取り直し、
+//   公開の直後は古いものの掃除まで終えるのを待ってから、絵・CSS・データを返していた。そのあいだ起動の読み込み画面が出ず暗いままだった
+let storedReady = null;
+const ensureStored = () => (manifest ? Promise.resolve(manifest) : (storedReady || (storedReady = loadStoredManifest())));
+// 取り直しを待つのは、この長さまで(それを過ぎたら手元の一覧で決める)
+const waitRefresh = (ms) => (manifestReady ? Promise.race([manifestReady.catch(() => null), new Promise((r) => setTimeout(r, ms))]) : Promise.resolve());
 let disabled = false;       // 設定で切にされた(外れるまでのあいだ、何もためず何も返さない)
 
 const relPath = (url) => (url.href.startsWith(SCOPE) ? decodeURIComponent(url.pathname.slice(new URL(SCOPE).pathname.length)) : null);
@@ -47,6 +55,7 @@ async function refreshManifest() {
     if (res.ok) next = await res.json();
   } catch (e) { /* 通信できないときは手元の一覧のまま */ }
   if (!next || !next.files || typeof next.id !== 'string') return manifest || loadStoredManifest();
+  if (!manifest) await ensureStored();
   const changed = !manifest || manifest.id !== next.id;
   manifest = next;
   if (changed) {
@@ -54,10 +63,16 @@ async function refreshManifest() {
       const meta = await caches.open(META_CACHE);
       await meta.put(META_KEY, new Response(JSON.stringify(next), { headers: { 'Content-Type': 'application/json' } }));
     } catch (e) { /* 保存できなくても、この起動のあいだは使える */ }
-    await pruneCache();
-    await pruneCode();
+    pruneLater();
   }
   return manifest;
+}
+
+// 古いものの掃除は、起動の取得と取り合わないよう少し待ってから裏でする(ためた数が多いと、iPhone では数秒かかる)
+let pruneTimer = null;
+function pruneLater() {
+  if (pruneTimer) return;
+  pruneTimer = new Promise((resolve) => setTimeout(resolve, 15000)).then(() => pruneCache()).then(() => pruneCode()).catch(() => {}).then(() => { pruneTimer = null; });
 }
 
 // 一覧に無いもの・版の違うものを消す
@@ -104,9 +119,9 @@ self.addEventListener('activate', (event) => {
       if (name.startsWith('mh-assets-') && name !== CACHE_NAME && name !== META_CACHE) await caches.delete(name);
       if (name.startsWith('mh-code-') && (name !== CODE_CACHE || CODE_CACHE_OFF)) await caches.delete(name);
     }
-    manifestReady = refreshManifest();
-    await manifestReady;
+    // 一覧の取り直しは待たない(待つと、そのあいだページの取得が全部止まる)。取り直しはナビゲーションのたびにもする
     await self.clients.claim();
+    manifestReady = refreshManifest();
   })());
 });
 
@@ -132,7 +147,7 @@ self.addEventListener('fetch', (event) => {
   // ページを開くたびに一覧を取り直す。ページ本体の応答には手を出さない(respondWith しない)
   if (req.mode === 'navigate') {
     manifestReady = refreshManifest();
-    event.waitUntil(manifestReady);
+    event.waitUntil(manifestReady.then(() => pruneTimer));
     return;
   }
   if (req.headers.has('range')) return;
@@ -150,10 +165,11 @@ self.addEventListener('fetch', (event) => {
 });
 
 async function serveAsset(event, req, url, path) {
-  if (!manifest) await (manifestReady || (manifestReady = loadStoredManifest().then(m => m || refreshManifest())));
+  if (!manifest) { try { await ensureStored(); } catch (e) {} }
   const v = url.searchParams.get('v');
-  // ?v= の無い取得は、開いたばかりのページの一覧がそろうまで待ってから判断する(古い一覧で古い絵を返さない)
-  if (!v && manifestReady) { try { await manifestReady; } catch (e) {} }
+  // ?v= の無い取得は、開いたばかりのページの一覧がそろうのを少しだけ待つ(古い一覧で古い絵を返さないため)。
+  //   一覧の取り直しは約350KB なので、遅い回線では待ち切らずに手元の一覧で決める(起動の背景の絵がこれに当たる。2026-12-11 r1211-031)
+  if (!v) await waitRefresh(1200);
   const entry = manifest && manifest.files[path];
   // 一覧に無い・版が一覧と違う → ためない。ふつうに取りに行く
   if (!entry || (v && v !== entry.v)) return fetch(req);
@@ -177,7 +193,7 @@ async function serveAsset(event, req, url, path) {
 
 // 本体・データの JS・CSS を返す。URL の版が一覧とぴったり同じときだけ、ためた物を返す・ためる
 async function serveCode(event, req, url, path) {
-  if (!manifest) { try { await (manifestReady || (manifestReady = loadStoredManifest().then(m => m || refreshManifest()))); } catch (e) {} }
+  if (!manifest) { try { await ensureStored(); } catch (e) {} }
   const v = url.searchParams.get('v');
   const key = cacheKey(path, v);
   const sameAs = (m) => { const e = m && m.files[path]; return !!(e && e.pack === 'core' && e.v === v); };

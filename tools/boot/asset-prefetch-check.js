@@ -125,8 +125,9 @@ const waitFor = async (page, fn, arg, timeout = 120000) => page.waitForFunction(
     check('SW が返した JS・CSS は、どれも一覧の版とぴったり同じ', badCode.length === 0, badCode.slice(0, 3).join(' '));
     await page.reload({ waitUntil: 'load' });
     await waitFor(page, () => typeof ASSET_CACHE !== 'undefined');
-    const codeHits = fromSw.filter(u => /game-system\.compiled\.js\?v=/.test(u)).length;
-    check('2回目に開くと、本体(game-system.compiled.js)が SW の置き場から返る', codeHits > 0, `${codeHits}回`);
+    // 本体は切れ端(game/*.js・2026-12-11)で読む。丸ごとの本体か切れ端のどちらかが置き場から返ればよい
+    const codeHits = fromSw.filter(u => /(game-system\.compiled\.js|\/game\/[^?]+\.js)\?v=/.test(u)).length;
+    check('2回目に開くと、本体(game-system.compiled.js か切れ端 game/*.js)が SW の置き場から返る', codeHits > 0, `${codeHits}回`);
     // 設定の「ダウンロード」が出る
     const opened = await page.evaluate(() => typeof ASSET_PACKS !== 'undefined' && ASSET_PACKS.map(p => p.id).join(','));
     check('まとまりは モンヒロビート・バトル・バトルカード・全部', opened === 'beat,battle,card,all', opened);

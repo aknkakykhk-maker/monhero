@@ -138,6 +138,11 @@ if (process.argv.includes('--check')) {
     const r = require('./stamp-game-build').checkGameBuild();
     if (!r.ok) { console.error(`NG: ${r.reason}。node tools/build.js を実行してください`); process.exit(1); }
   }
+  // 本体の切れ端(monster-hero/game/)をつなぐと本体と同じか・index.html の GAME_CHUNKS と合っているか
+  {
+    const r = require('./game-chunks').checkChunks();
+    if (!r.ok) { console.error(`NG: ${r.reason}。node tools/build.js を実行してください`); process.exit(1); }
+  }
   console.log('OK: game-system.compiled.js は game-system.jsx の正規ビルドと一致しています');
   process.exit(0);
 }
@@ -252,6 +257,13 @@ console.log(`source-sha256: ${hash}`);
 {
   const r = require('./stamp-game-build').stampGameBuild();
   console.log(`本体JSのキャッシュキー: ${r.value}`);
+}
+
+// 本体を部品の境目で切れ端に分け、index.html の GAME_CHUNKS を打つ(tools/game-chunks.js・2026-12-11 r1211-031)。
+// 公開で変わった切れ端だけを遊ぶ人が取り直せばよいようにする。一覧(asset-manifest)より前に置く
+{
+  const r = require('./game-chunks').writeChunks();
+  console.log(`本体の切れ端: ${r.count} 個${r.removed ? `(古い切れ端 ${r.removed} 個を消した)` : ''}`);
 }
 
 // 事前ダウンロード(Service Worker)が使う音源・画像と、本体・データ(core)の一覧と版の印を作り直す(build-asset-manifest.js)。
