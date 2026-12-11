@@ -16,7 +16,8 @@ const src = fs.readFileSync(file, 'utf8');
 let ng = 0;
 const check = (name, ok) => { if (!ok) ng++; console.log(`  ${ok ? 'OK' : 'NG'}  ${name}`); };
 
-check('お知らせの印 CLOUD_BACKUP_NOTICE_RELEASE は false(サイレント公開・r1211-024)', /const CLOUD_BACKUP_NOTICE_RELEASE = false;/.test(src));
+const coreSrc = fs.readFileSync(path.join(__dirname, '..', '..', 'monster-hero', 'src', 'parts', '10-core.jsx'), 'utf8');
+check('公開の印とお知らせの印は true で、ヘルプの一覧より前(10-core.jsx)にある(r1211-024・r1211-029・ミハリの指摘)', /const CLOUD_BACKUP_PUBLIC_RELEASE = true;/.test(coreSrc) && /const CLOUD_BACKUP_NOTICE_RELEASE = true;/.test(coreSrc) && !/const CLOUD_BACKUP_(PUBLIC|NOTICE)_RELEASE/.test(src));
 const keys = [...src.matchAll(/const CLOUD_[A-Z_]*KEY = '([^']+)'/g)].map(m => m[1]);
 check(`鍵のキー(${keys.join(', ')})は mh_ で始まらない`, keys.length >= 2 && keys.every(k => !k.startsWith('mh_')));
 check('部品の中で mh_ のキーを書いていない', !/['"`]mh_/.test(src));

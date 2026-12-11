@@ -394,18 +394,18 @@ async function mhCloudForget() {
 }
 
 const cloudSaveReasonText = (reason) => ({
-  not_signed_in: 'つないでいません',
-  empty: '預けるデータがありません',
-  upload: '預けられませんでした。通信を確かめてください',
+  not_signed_in: '連携していません',
+  empty: '保存するデータがありません',
+  upload: '保存できませんでした。通信を確かめてください',
   network: '通信できませんでした',
   conflict: '別の端末のデータがあります',
   no_cloud: 'クラウドにデータがありません',
-  already: 'このデータはもう戻してあります',
+  already: 'このデータはもう復元してあります',
   download: 'クラウドから受け取れませんでした',
   broken: 'クラウドのデータが読めませんでした',
-  keep_failed: 'いまのデータを控えられなかったので、戻すのをやめました',
-  apply_failed: '戻せませんでした',
-  no_restore: '戻す仕組みが読み込めていません',
+  keep_failed: 'いまのデータを控えられなかったので、復元をやめました',
+  apply_failed: '復元できませんでした',
+  no_restore: '復元の仕組みが読み込めていません',
   bad_slot: '枠の名前がちがいます',
 }[reason] || '失敗しました');
 
