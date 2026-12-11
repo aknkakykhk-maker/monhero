@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: e653c9e809d35dd8
+// generated-sha256: d91b523d85f000c0
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -32090,6 +32090,9 @@ if(settings.timingDisplay==='METER'&&judgment!=='MISS'&&typeof deltaMs==='number
     celebrateTimerRef.current=setTimeout(()=>{setView(v=>v.status==='celebrate'?{...v,status:'result'}:v);},RHYTHM_CELEBRATE_MS);
     return ()=>{if(celebrateTimerRef.current){clearTimeout(celebrateTimerRef.current);celebrateTimerRef.current=null;}};
   },[view.status]);
+  /* ビートクエストのターン制(T1): 6秒の譜面を終えたら、お祝い・結果の画面を出さずにすぐクエストの画面へ戻る(結果は onComplete で渡し済み) */
+  const questTurnExitRef=useRef(false);
+  useEffect(()=>{if(!(dungeon&&dungeon.quest&&dungeon.quest.turn))return;if((view.status==='celebrate'||view.status==='result')&&!questTurnExitRef.current){questTurnExitRef.current=true;const t=setTimeout(()=>{if(typeof onExit==='function')onExit();},350);return ()=>clearTimeout(t);}return undefined;},[view.status]);
   const skipCelebrate=()=>{if(celebrateTimerRef.current){clearTimeout(celebrateTimerRef.current);celebrateTimerRef.current=null;}setView(v=>v.status==='celebrate'?{...v,status:'result'}:v);};
   const scheduleTick=useCallback(()=>{stopFrame();
 /* 省電力(settings.frameRateMode='POWER_SAVE')のときは、120Hz以上の画面で1回おきに描く。
@@ -32523,7 +32526,7 @@ if(RHYTHM_PERF.enabled)RHYTHM_PERF.tick(performance.now()-perfTickStart,perfTick
 /* 曲が始まる前の幕。読み込みと同時に上げ、カウントダウンの前で閉じる(RHYTHM_SONG_INTRO_MS)。
    チュートリアル・タイミング調整は曲を見せる場面ではないので出さない */
 {const introKey=`${song.songId}|${difficulty.id}`;
-const introMs=tutorial||calibrating?0:(!multi&&rhythmSongIntroLastKey===introKey?RHYTHM_SONG_INTRO_RETRY_MS:RHYTHM_SONG_INTRO_MS);
+const introMs=tutorial||calibrating||(dungeon&&dungeon.quest&&dungeon.quest.turn)?0:(!multi&&rhythmSongIntroLastKey===introKey?RHYTHM_SONG_INTRO_RETRY_MS:RHYTHM_SONG_INTRO_MS);
 const introShown=introMs>0&&rhythmSongIntroVisible(settings);
 if(introMs>0)rhythmSongIntroLastKey=introKey;
 // 演奏前の準備の受付を、この回のぶんとして開け直す(前の回の受付は捨てる)
@@ -32586,6 +32589,7 @@ if(!await runCountdown(generation)){audio.stop();return;}
 if(!mountedRef.current||generation!==generationRef.current){audio.stop();return;}
 rhythmSongPrepSignal(false,song.songId);
 audio.start();
+/* ビートクエストのターン制(T1・r1211-026): 技の短い譜面は、ボスの曲の決まった区間から鳴らす(39-beat-quest-turn.jsx) */if(dungeonRef.current&&dungeonRef.current.quest&&dungeonRef.current.quest.turn&&Number(dungeonRef.current.quest.atMs)>0&&typeof audio.seek==='function'){try{await audio.seek(Number(dungeonRef.current.quest.atMs));}catch{}}
 rhythmSongPlaySignal(true,song.songId);
 scheduleTick();};
   // rhythmChartSwitchHold: 演奏のあいだは「時刻で入れ替わる譜面」の答えを固定する。
@@ -45444,6 +45448,205 @@ const beatQuestSummarize = (cfg, live, result) => {
   const won = !!live && live.bossHp <= 0 && result && result.cleared !== false;
   const dealt = live ? Math.round(live.dealt) : 0;
   return { bossId: cfg.bossId, difficultyId: cfg.difficultyId, won, dealt, bossMax: cfg.bossMax, guarded: live ? live.guarded : 0, guardMissed: live ? live.guardMissed : 0, skills: live ? live.skills : 0, maxCombo: live ? live.maxCombo : 0, exp: beatQuestExpGain(cfg, live || {}, won) };
+};
+
+// ---- part: 39-beat-quest-turn.jsx ----
+// ==================== ビートクエストのターン制の戦い(T1・2026-12-11)の計算 ====================
+// 台帳 r1211-023・r1211-026。案: docs/progress/beat-quest-turn-2026-12-11/PLAN.md
+// ・技ごと・敵の技ごとに、約6秒の短い譜面を「新しく作る」(r1211-026 Q1)。曲から切り出さない。
+//   作り手(beatQuestTechChart)は、技の id・型(habit)・威力・rank・段から、いつも同じ譜面を作る(同じ技は同じ譜面・覚えて上手くなれる)。
+//   譜面は今週のボスの曲の拍に合わせて置く(音はその曲の、技ごとに決まった区間)
+// ・ターン順は素早さ順・敵も含めて(Q3)。番が来た子の技(4つまで・Q6)を選ぶ
+// ・成績 = 判定の重みの平均。味方: ダメージ = 攻撃 × 威力 × (0.5 + 成績)。敵: 傷 = 威力 × (1 − 成績)。全体の技と1体の技がある(Q5)
+// 技のデータは今ある技表(monster-hero/data/assistant-masmon-techs.js)を読むだけ。保存はしない(戦いの途中は画面が持つ)。
+
+// ── 曲の拍(今週のボスの曲)。解析(tools/mode/authoring/*-v3-audio.json の timing)から写した値 ──
+const BEAT_QUEST_SONG_GRID = Object.freeze({
+  sheriruth: Object.freeze({ bpm: 184.99, zeroMs: 711.6, endMs: 127000 }),
+  humanoid: Object.freeze({ bpm: 159.005, zeroMs: 1267.2, endMs: 95000 }),
+  evans: Object.freeze({ bpm: 184.975, zeroMs: 2135, endMs: 104000 }),
+});
+// ターン制の敵役(今週のボス)。実装済みのマスモン(絵と技表がそろう)と曲
+const BEAT_QUEST_TURN_BOSSES = Object.freeze([
+  Object.freeze({ id: 'kyubi', sp: 'Kyubi', name: 'キュービ', songId: 'sheriruth', hp: 1200, atk: 1.0, speed: 62 }),
+  Object.freeze({ id: 'pandora', sp: 'Pandora', name: 'パンドラ', songId: 'humanoid', hp: 1300, atk: 1.05, speed: 58 }),
+  Object.freeze({ id: 'undine', sp: 'Undine', name: 'ウンディーネ', songId: 'evans', hp: 1250, atk: 0.95, speed: 66 }),
+]);
+const beatQuestTurnWeeklyBoss = (week = typeof beatQuestWeekKey === 'function' ? beatQuestWeekKey() : '') => {
+  let h = 0; for (const c of String(week)) h = (h * 31 + c.charCodeAt(0)) >>> 0;
+  return BEAT_QUEST_TURN_BOSSES[h % BEAT_QUEST_TURN_BOSSES.length];
+};
+const BEAT_QUEST_TURN_LEN_MS = 6000; // 1つの技の譜面の長さの目安(Q2)
+const BEAT_QUEST_TURN_LEAD_BEATS = 2; // 区間の頭から最初のノーツまでの助走(拍)
+const BEAT_QUEST_TECH_MAX = 4; // 1体に付ける技の数(Q6)
+
+// ── 技 ──
+const beatQuestTechTable = () => (typeof ASSISTANT_MASMON_TECHS === 'object' && ASSISTANT_MASMON_TECHS && ASSISTANT_MASMON_TECHS.species) || {};
+const beatQuestTechsOf = (sp) => { const list = beatQuestTechTable()[sp]; return Array.isArray(list) ? list : []; };
+// レベルで覚える技(rank 1 は初めから・2 は Lv.5・3 は Lv.12・4 は Lv.22・5 は Lv.35)
+const BEAT_QUEST_RANK_LV = Object.freeze({ 1: 1, 2: 5, 3: 12, 4: 22, 5: 35 });
+const beatQuestLearnedTechs = (sp, lv) => beatQuestTechsOf(sp).filter((t) => (Number(lv) || 1) >= (BEAT_QUEST_RANK_LV[t.rank] || 99));
+// 付ける4つ(段1は自動: 覚えた中から威力の大きい順に、型がかぶらないように)
+const beatQuestAutoTechs = (sp, lv) => {
+  const list = [...beatQuestLearnedTechs(sp, lv)].sort((a, b) => b.power - a.power);
+  const out = []; const habits = new Set();
+  for (const t of list) { if (out.length >= BEAT_QUEST_TECH_MAX) break; if (!habits.has(t.habit)) { out.push(t); habits.add(t.habit); } }
+  for (const t of list) { if (out.length >= BEAT_QUEST_TECH_MAX) break; if (!out.includes(t)) out.push(t); }
+  return out;
+};
+// 譜面の重さ(★1〜3)。威力と rank から
+const beatQuestTechStars = (t) => Math.max(1, Math.min(3, Math.round(((Number(t.power) || 10) / 15 + (Number(t.rank) || 1) / 2) / 1.4)));
+// 型の呼び名
+const BEAT_QUEST_HABIT_NAME = Object.freeze({ sure: '精密', crit: '会心', heavy: '重撃', drain: '削り', eco: '省エネ' });
+// 敵の技の当たり方(Q5): 遠い間合い・かしこさ技は全体に少しずつ / 近い・ちから技は1体に大きく
+const beatQuestTechTarget = (t) => (t && (t.kind === 'wise' || (Array.isArray(t.dist) && t.dist.includes(3))) ? 'all' : 'one');
+
+// ── 決まった乱数(同じ種からはいつも同じ並び) ──
+const beatQuestHash = (s) => { let h = 2166136261; for (const c of String(s)) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return h >>> 0; };
+const beatQuestRng = (seed) => { let a = seed >>> 0; return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; };
+
+// 技の区間(曲のどこを鳴らすか)。2小節の頭から。同じ技はいつも同じ区間
+const beatQuestTechSection = (tech, songId) => {
+  const g = BEAT_QUEST_SONG_GRID[songId]; if (!g) return null;
+  const beatMs = 60000 / g.bpm, barMs = beatMs * 4;
+  const firstBar = Math.ceil((8000 - g.zeroMs) / barMs), lastBar = Math.floor((g.endMs - BEAT_QUEST_TURN_LEN_MS - 2000 - g.zeroMs) / barMs);
+  const count = Math.max(1, Math.floor((lastBar - firstBar) / 2));
+  const k = beatQuestHash(`${tech.id}|${songId}`) % count;
+  const startMs = g.zeroMs + (firstBar + k * 2) * barMs;
+  const bars = Math.max(2, Math.round(BEAT_QUEST_TURN_LEN_MS / barMs));
+  return { startMs, endMs: startMs + bars * barMs, beatMs, bars };
+};
+
+// ── 技の短い譜面の作り手(型ごとの形) ──
+// tier … 段(1 やさしい〜3 むずかしい)。foe … 敵の技(左右の手で受ける形を多めに)
+// 守る決まり: 同じ時刻は2つまで・同時の2つは左右に分ける・長押しの間はその側に置かない・最後のノーツは区間の終わりの1拍前まで
+const beatQuestTechChart = (tech, songId, tier = 2, foe = false) => {
+  const sec = beatQuestTechSection(tech, songId); if (!sec) return null;
+  const rnd = beatQuestRng(beatQuestHash(`${tech.id}|${songId}|${tier}|${foe ? 'f' : 'a'}`));
+  const b = sec.beatMs, t0 = sec.startMs + BEAT_QUEST_TURN_LEAD_BEATS * b, tEnd = sec.endMs - b;
+  const dens = [0, 0.55, 0.8, 1][Math.max(1, Math.min(3, tier))] * (0.8 + beatQuestTechStars(tech) * 0.12);
+  const notes = [];
+  const side = (l) => (l < 3 ? 0 : 1);
+  const busy = [0, 0]; // その側の長押しが終わる時刻
+  const lanePick = (s) => (s === 0 ? Math.floor(rnd() * 3) : 3 + Math.floor(rnd() * 3));
+  const put = (type, t, lane, extra = {}) => { if (t > tEnd) return; notes.push({ type, timeMs: Math.round(t), lane, subLane: lane * 2, subLaneWidth: 2, ...extra }); };
+  const free = (s, t) => busy[s] <= t - 40;
+  let s = rnd() < 0.5 ? 0 : 1;
+  const habit = tech.habit;
+  for (let t = t0; t <= tEnd;) {
+    if (habit === 'eco') { // 省エネ: 4分のタップを左右に
+      if (rnd() < 0.85 * dens + 0.15 && free(s, t)) put('TAP', t, lanePick(s));
+      s = 1 - s; t += b;
+    } else if (habit === 'sure') { // 精密: 8分の刻みを、隣り合う2レーンで正確に
+      const base = s === 0 ? 1 : 3;
+      for (let k = 0; k < 4 && t <= tEnd; k++) { if (rnd() < dens && free(s, t)) put('TAP', t, base + (k % 2)); t += b / 2; }
+      s = 1 - s;
+    } else if (habit === 'crit') { // 会心: 3連符の3連打の山と、締めのフリック(同じ側の押し始めは 90ms 以上あける・手の決まり)
+      if (free(s, t)) { const l = lanePick(s); for (let k = 0; k < 3; k++) put('TAP', t + (k * b) / 3, Math.max(0, Math.min(5, l + (s === 0 ? k % 2 : -(k % 2))))); }
+      if (rnd() < 0.5 * dens && free(1 - s, t + b)) put('FLICK', t + b, lanePick(1 - s)); // フリックは向き無し(上へ払う・今の譜面でいちばん多い形)
+      s = 1 - s; t += 2 * b;
+    } else if (habit === 'heavy') { // 重撃: 長押しと、反対の手の同時押し
+      const hl = 1 + Math.floor(rnd() * 2), lane = lanePick(s);
+      if (free(s, t)) { put('HOLD', t, lane, { endTimeMs: Math.round(Math.min(tEnd, t + hl * b)) }); busy[s] = t + hl * b; }
+      for (let k = 0; k <= hl; k++) { const tt = t + k * b; if (rnd() < dens && free(1 - s, tt)) put('TAP', tt, lanePick(1 - s)); }
+      s = 1 - s; t += (hl + 1) * b;
+    } else { // 削り(drain): 端から端へ渡るジグザグと、終わりのフリック
+      const dir = s === 0 ? 1 : -1; let l = s === 0 ? 0 : 5;
+      for (let k = 0; k < 4 && t <= tEnd; k++) { if (rnd() < dens + 0.1) put('TAP', t, l); l = Math.max(0, Math.min(5, l + dir)); t += b / 2; }
+      if (rnd() < 0.6) put('FLICK', t, l);
+      s = 1 - s; t += b;
+    }
+    // 敵の技: 両手で受ける同時押しを少し足す
+    if (foe && rnd() < 0.25 * dens) { const tt = Math.round(t); if (tt <= tEnd && free(0, tt) && free(1, tt) && !notes.some((n) => Math.abs(n.timeMs - tt) < 40)) { put('TAP', tt, lanePick(0)); put('TAP', tt, lanePick(1)); } }
+  }
+  // 同じ時刻は2つまで・同じ側に2つ並ばない(作り手の決まりの念押し)
+  notes.sort((a, z) => a.timeMs - z.timeMs || a.lane - z.lane);
+  const out = [];
+  for (const n of notes) {
+    const same = out.filter((o) => Math.abs(o.timeMs - n.timeMs) < 30);
+    if (same.length >= 2 || same.some((o) => side(o.lane) === side(n.lane))) continue;
+    if (out.some((o) => o.type === 'HOLD' && side(o.lane) === side(n.lane) && n.timeMs > o.timeMs - 30 && n.timeMs < o.endTimeMs + 40)) continue;
+    out.push(n);
+  }
+  const level = [0, 8, 14, 20][Math.max(1, Math.min(3, tier))] + beatQuestTechStars(tech) * 2;
+  return { notes: Object.freeze(out.map((n) => Object.freeze(n))), totalNotes: out.length, durationMs: Math.round(sec.endMs), laneCount: 6, level, section: sec };
+};
+
+// 演奏画面へ渡す「曲」(その技の短い譜面だけを持つ)。音は今週のボスの曲。atMs から鳴らし、playDurationMs で終わる
+const beatQuestTechSong = (tech, boss, tier, foe, diffId) => {
+  const song = typeof RHYTHM_SONGS !== 'undefined' ? RHYTHM_SONGS.find((s) => s.songId === boss.songId) : null;
+  const chart = beatQuestTechChart(tech, boss.songId, tier, foe);
+  if (!song || !chart) return null;
+  return {
+    song: Object.freeze({ songId: `beat_quest_${boss.songId}`, displayName: tech.name, bgmTrackId: song.bgmTrackId, artwork: song.artwork, playDurationMs: chart.section.endMs + 300, difficulties: Object.freeze({ [diffId]: Object.freeze(chart) }) }),
+    atMs: Math.max(0, Math.round(chart.section.startMs - 400)),
+    chart,
+  };
+};
+
+// ── 成績 ──
+const BEAT_QUEST_RATE_W = Object.freeze({ MARVELOUS: 1, EXCELLENT: 0.95, GREAT: 0.7, GOOD: 0.4, BAD: 0, MISS: 0 });
+// 演奏の結果(result.judgments は判定ごとの数)から成績 0〜1
+const beatQuestRateOf = (result) => {
+  const j = result && result.judgments && typeof result.judgments === 'object' ? result.judgments : {};
+  let n = 0, w = 0;
+  for (const [k, v] of Object.entries(BEAT_QUEST_RATE_W)) { const c = Math.max(0, Number(j[k]) || 0); n += c; w += c * v; }
+  return n > 0 ? w / n : 0;
+};
+
+// ── 戦いの組み立てと進め方(純粋な関数。状態を返す) ──
+// 味方 3体 + 敵 1体。素早さ: 種族の元のガッツ(足の速さの代わり)とレベルから
+const beatQuestSpeedOf = (sp, lv) => { const base = typeof ALL_PLAYER_MONSTERS === 'object' && ALL_PLAYER_MONSTERS && ALL_PLAYER_MONSTERS[sp] ? Number(ALL_PLAYER_MONSTERS[sp].baseGuts) || 120 : 120; return Math.round(30 + base / 5 + (Number(lv) || 1)); };
+const beatQuestTurnStart = ({ party, boss, tier = 2 }) => {
+  const members = party.members.map((m) => {
+    const st = typeof beatQuestMemberStats === 'function' ? beatQuestMemberStats(m) : { sp: m.sp, lv: 1, atk: 14, hp: 100 };
+    return { sp: m.sp, name: m.name || '', lv: st.lv, atk: st.atk, hpMax: st.hp, hp: st.hp, speed: beatQuestSpeedOf(m.sp, st.lv), techs: beatQuestAutoTechs(m.sp, st.lv).map((t) => t.id) };
+  });
+  const foeTechs = [...beatQuestTechsOf(boss.sp)].filter((t) => t.rank <= 3 + tier - 1).sort((a, b) => a.rank - b.rank || a.power - b.power).slice(-5).map((t) => t.id);
+  const foe = { sp: boss.sp, name: boss.name, hpMax: Math.round(boss.hp * [0, 0.7, 1, 1.35][tier]), hp: 0, speed: boss.speed, techs: foeTechs, atk: boss.atk };
+  foe.hp = foe.hpMax;
+  const st = { v: 1, bossId: boss.id, tier, members, foe, round: 1, queue: [], log: [], dealt: 0, over: null };
+  st.queue = beatQuestTurnOrder(st);
+  return st;
+};
+// 素早さ順(同じなら味方が先)。倒れた子は飛ばす
+const beatQuestTurnOrder = (st) => {
+  const list = [...st.members.map((m, i) => ({ who: 'ally', i, speed: m.speed, up: m.hp > 0 })), { who: 'foe', i: 0, speed: st.foe.speed, up: st.foe.hp > 0 }];
+  return list.filter((x) => x.up).sort((a, b) => b.speed - a.speed || (a.who === 'ally' ? -1 : 1)).map(({ who, i }) => ({ who, i }));
+};
+const beatQuestTechById = (sp, id) => beatQuestTechsOf(sp).find((t) => t.id === id) || null;
+// いまの番(だれ)
+const beatQuestTurnNow = (st) => (st && !st.over && st.queue.length ? st.queue[0] : null);
+// 敵が使う技(決まった順で回す。予告に出す)
+const beatQuestFoeTechNow = (st) => { const ids = st.foe.techs; if (!ids.length) return null; const k = beatQuestHash(`${st.bossId}|${st.round}`) % ids.length; return beatQuestTechById(st.foe.sp, ids[k]); };
+// 敵の技の狙い(1体の技のとき・体力の多い子を狙う)
+const beatQuestFoeAim = (st) => { let best = -1, i0 = 0; st.members.forEach((m, i) => { if (m.hp > best) { best = m.hp; i0 = i; } }); return i0; };
+// 番を終える。rate … 0〜1。techId … 味方の技(敵の番は null)
+const beatQuestTurnApply = (st0, rate, techId) => {
+  const st = JSON.parse(JSON.stringify(st0));
+  const now = beatQuestTurnNow(st); if (!now) return st;
+  const r = Math.max(0, Math.min(1, Number(rate) || 0));
+  if (now.who === 'ally') {
+    const m = st.members[now.i]; const t = beatQuestTechById(m.sp, techId);
+    const dmg = Math.round(m.atk * (t ? t.power : 10) * 0.5 * (0.5 + r));
+    st.foe.hp = Math.max(0, st.foe.hp - dmg); st.dealt += dmg;
+    st.log.push({ k: 'ally', i: now.i, tech: t ? t.name : '', habit: t ? t.habit : '', rate: Math.round(r * 100), v: dmg });
+  } else {
+    const t = beatQuestFoeTechNow(st); const target = beatQuestTechTarget(t);
+    const power = Math.round((t ? t.power : 15) * 2.2 * st.foe.atk * [0, 0.8, 1, 1.25][st.tier]);
+    const hurt = Math.round(power * (1 - r));
+    if (target === 'all') { const each = Math.round(hurt / 3); st.members.forEach((m) => { if (m.hp > 0) m.hp = Math.max(0, m.hp - each); }); }
+    else { const i = beatQuestFoeAim(st); st.members[i].hp = Math.max(0, st.members[i].hp - hurt); }
+    st.log.push({ k: 'foe', tech: t ? t.name : '', target, rate: Math.round(r * 100), v: hurt });
+  }
+  st.queue.shift();
+  if (st.foe.hp <= 0) st.over = 'win';
+  else if (st.members.every((m) => m.hp <= 0)) st.over = 'lose';
+  else {
+    st.queue = st.queue.filter((q) => (q.who === 'foe' ? st.foe.hp > 0 : st.members[q.i].hp > 0));
+    if (!st.queue.length) { st.round += 1; st.queue = beatQuestTurnOrder(st); }
+  }
+  return st;
 };
 
 // ---- part: 39-multi-stamp.jsx ----
@@ -73839,7 +74042,7 @@ const beatQuestOpen = () => BEAT_QUEST_RELEASE === true || beatQuestPreviewOn();
 
 // ── 保存の窓口(読み書きは1本の列に並べる) ──
 const BEAT_QUEST_STORE = (() => {
-  let state = { party: beatQuestNormalizeParty(null), best: beatQuestNormalizeBest(null), last: null };
+  let state = { party: beatQuestNormalizeParty(null), best: beatQuestNormalizeBest(null), last: null, battle: null };
   let loaded = false;
   let chain = Promise.resolve();
   const listeners = new Set();
@@ -73849,7 +74052,7 @@ const BEAT_QUEST_STORE = (() => {
       storeGet(BEAT_QUEST_PARTY_KEY, null).catch(() => null),
       storeGet(BEAT_QUEST_BEST_KEY, null).catch(() => null),
     ]);
-    return { party: beatQuestNormalizeParty(party), best: beatQuestNormalizeBest(best), last: state.last };
+    return { party: beatQuestNormalizeParty(party), best: beatQuestNormalizeBest(best), last: state.last, battle: state.battle };
   };
   return {
     get: () => state,
@@ -73874,6 +74077,31 @@ const useBeatQuestStore = () => {
   const [s, setS] = React.useState(BEAT_QUEST_STORE.get());
   React.useEffect(() => { const off = BEAT_QUEST_STORE.subscribe(setS); BEAT_QUEST_STORE.load(); return off; }, []);
   return s;
+};
+
+// ── ターン制の戦い(T1・r1211-026)。戦いの途中の状態は保存しない(画面を閉じたら戦いは無かったことになる) ──
+const BEAT_QUEST_TIER_DIFF = Object.freeze({ 1: 'NORMAL', 2: 'HARD', 3: 'EXPERT' });
+const beatQuestTurnBegin = (tier) => BEAT_QUEST_STORE.update((s) => {
+  const boss = beatQuestTurnWeeklyBoss();
+  return { battle: beatQuestTurnStart({ party: s.party, boss, tier }), last: null };
+});
+const beatQuestTurnClose = () => BEAT_QUEST_STORE.update(() => ({ battle: null }));
+// 1つの技の短い譜面を終えたとき(本体の onComplete から)。成績で戦いを進め、勝ち負けが決まったら経験値と今週の最大ダメージを覚える
+const beatQuestTurnDone = async (result, quest) => {
+  if (!quest || !quest.turn) return;
+  const rate = beatQuestRateOf(result);
+  await BEAT_QUEST_STORE.update((s) => {
+    if (!s.battle || s.battle.over) return null;
+    const battle = beatQuestTurnApply(s.battle, rate, quest.techId || null);
+    if (!battle.over) return { battle };
+    const won = battle.over === 'win';
+    const exp = Math.round(battle.log.filter((x) => x.k === 'ally').length * 12 + (won ? 60 : 0));
+    const members = s.party.members.map((m) => ({ ...m, exp: m.exp + exp }));
+    const bank = { ...s.party.bank }; members.forEach((m) => { bank[m.sp] = m.exp; });
+    const week = beatQuestWeekKey(); const best0 = beatQuestNormalizeBest(s.best, week);
+    const best = { ...best0, best: Math.max(best0.best, battle.dealt), wins: best0.wins + (won ? 1 : 0), plays: best0.plays + 1 };
+    return { battle, party: { members, bank }, best, last: { won, dealt: battle.dealt, newBest: battle.dealt > best0.best, exp } };
+  });
 };
 
 // 戦いを終えたとき(本体の onComplete から)。経験値を足し、今週の最大ダメージを覚え、結果を画面へ渡す
@@ -73987,7 +74215,9 @@ const RhythmBeatHubScreen = ({ onBack, onQuest, onDungeon, onEndless }) => {
 // ── ビートクエストの画面 ──
 const BeatQuestScreen = ({ onBack, onPlay }) => {
   const st = useBeatQuestStore();
-  const boss = beatQuestWeeklyBoss();
+  // ターン制(T1): 今週のボスは実装済みのマスモン(絵と技表がそろう)と曲
+  const tboss = beatQuestTurnWeeklyBoss();
+  const boss = { id: tboss.id, name: tboss.name, songId: tboss.songId, img: (ALL_PLAYER_MONSTERS[tboss.sp] || {}).imgUrl || '', weak: '' };
   const song = beatQuestSongOf(boss);
   const [diff, setDiff] = React.useState('HARD');
   const [pickSlot, setPickSlot] = React.useState(null);
@@ -74004,17 +74234,15 @@ const BeatQuestScreen = ({ onBack, onPlay }) => {
     members[slot] = { sp, exp: bank[sp] || 0 };
     return { party: { members, bank } };
   });
+  // ターン制(T1): 戦いを始める(難易度の選びは段 1〜3 になる)
   const start = () => {
     if (!song) return;
-    const chart = song.difficulties && song.difficulties[diff];
-    const difficulty = typeof RHYTHM_DIFFICULTIES !== 'undefined' ? RHYTHM_DIFFICULTIES.find((d) => d.id === diff) : { id: diff };
-    if (!chart || !difficulty) return;
-    const cfg = beatQuestBattleConfig({ party, boss, chart, difficultyId: diff });
     setShowLast(false);
-    onPlay(song, difficulty, { damageScale: 1, quest: { cfg, live: beatQuestLiveStart(cfg) } });
+    void beatQuestTurnBegin({ NORMAL: 1, HARD: 2, EXPERT: 3 }[diff] || 2);
   };
   const last = showLast ? st.last : null;
   const lastBoss = last ? BEAT_QUEST_BOSS_BY_ID[last.bossId] : null;
+  if (st.battle && typeof BeatQuestBattle === 'function') return <BeatQuestBattle st={st} onBack={onBack} onPlay={onPlay} />;
   return (
     <div data-mh-screen data-beat-quest className="mhbq"><style>{BEAT_QUEST_CSS}</style>
       <div style={{ padding: '8px 16px 0' }}><ScreenHead title="ビートクエスト" onBack={onBack} backLabel="ダンジョンへ" compact /></div>
@@ -74217,6 +74445,132 @@ const BeatQuestPlayFx = ({ quest, getMs, light = false }) => {
     return () => { stop = true; cancelAnimationFrame(raf); if (ro) ro.disconnect(); art.remove(); ui.remove(); };
   }, [quest, getMs, light]);
   return <div ref={hostRef} data-beat-quest-fx aria-hidden="true" style={{ position: 'absolute', inset: 0, pointerEvents: 'none', zIndex: 30 }} />;
+};
+
+// ---- part: 80-screen-rhythm-quest-battle.jsx ----
+// ==================== ビートクエストのターン制の戦いの画面(T1・2026-12-11) ====================
+// 計算は 39-beat-quest-turn.jsx、戦いの状態(保存しない)は 80-screen-rhythm-quest.jsx の BEAT_QUEST_STORE.battle。台帳 r1211-023・r1211-026。
+// 画面: 上に敵(実装済みのマスモンの全身の絵・体力)・番の順(素早さ順・敵も含む)・3体のパーティ・下の板
+//   味方の番 … 技を4つから選んで「この技で攻撃 ▶」→ 技の短い譜面(演奏画面)
+//   敵の番   … 敵の技の予告(全体に少しずつ / 1体に大きく)→「防ぐ ▶」→ 敵の技の短い譜面
+//   終わり   … 勝ち負け・与えたダメージ・経験値 →「戻る」
+// 技を叩き終えて戻ると、直前の番の結果(成績・ダメージ / 防いだ割合・傷)と当たりの動きを出す。
+
+const BEAT_QUEST_BATTLE_CSS = `
+.mhqb-foe{position:relative;flex:1 0 200px;min-height:200px;border-radius:16px;border:1px solid #3b3566;background:radial-gradient(90% 70% at 50% 60%,#2a1650,#140f2a);overflow:hidden}
+.mhqb-foe img.art{position:absolute;left:50%;bottom:0;height:92%;max-width:80%;transform:translateX(-50%);object-fit:contain}
+.mhqb-foe img.art.hit{animation:mhqbHit .6s ease-out}
+@keyframes mhqbHit{0%{filter:brightness(2.2)}20%{transform:translateX(calc(-50% - 10px))}40%{transform:translateX(calc(-50% + 8px))}60%{transform:translateX(calc(-50% - 4px))}100%{transform:translateX(-50%);filter:none}}
+.mhqb-foe .tag{position:absolute;left:12px;top:12px;right:12px}
+.mhqb-foe .tag b{font-size:16px;font-weight:900}
+.mhqb-foe .tag small{margin-left:6px;font-size:11px;font-weight:700;color:#fca5a5}
+.mhqb-hp{height:8px;margin-top:4px;border-radius:999px;background:#2a2340;border:1px solid #4b4370;overflow:hidden}
+.mhqb-hp i{display:block;height:100%}
+.mhqb-num{font-size:11px;font-weight:700;color:#e2e8f0;font-variant-numeric:tabular-nums}
+.mhqb-order{display:flex;align-items:center;gap:4px;min-height:36px}
+.mhqb-order small{font-size:11px;font-weight:700;color:#cbd5e1;margin-right:4px}
+.mhqb-order img{width:32px;height:32px;border-radius:8px;border:1px solid #3b3566;background:#1e1a36;object-fit:cover}
+.mhqb-order img.now{border:2px solid #fde047}
+.mhqb-order img.foe{border-color:#f87171}
+.mhqb-party{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.mhqb-mem{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 4px;border-radius:14px;border:1px solid #3b3566;background:#1e1a36}
+.mhqb-mem.now{border:2px solid #fde047}
+.mhqb-mem.down{opacity:.4}
+.mhqb-mem.hurt{animation:mhqbHurt .5s ease-out}
+@keyframes mhqbHurt{0%{background:#7f1d1d}30%{transform:translateX(-6px)}60%{transform:translateX(5px)}100%{transform:none;background:#1e1a36}}
+.mhqb-mem img{width:44px;height:44px;border-radius:12px;object-fit:cover}
+.mhqb-mem b{font-size:13px;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.mhqb-mem .mhqb-hp{width:80%}
+.mhqb-log{padding:8px 12px;border-radius:12px;background:#1e1a36;border:1px solid #3b3566;font-size:13px;font-weight:900;text-align:center;line-height:1.5}
+.mhqb-log.foe{border-color:#93c5fd}
+.mhqb-log.ally{border-color:#fde047}
+.mhqb-panel{display:flex;flex-direction:column;gap:8px;padding:8px 16px calc(8px + var(--mh-sa-bottom,0px));border-top:1px solid #3b3566;background:#0f0b22}
+.mhqb-panel h3{font-size:16px;font-weight:900}
+.mhqb-panel .warn{font-size:13px;font-weight:700;color:#fca5a5}
+.mhqb-techs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.mhqb-tech{min-height:64px;padding:8px;border-radius:12px;border:1px solid #3b3566;background:#1e1a36;color:#fff;text-align:left;box-shadow:0 3px 0 #0e0a20}
+.mhqb-tech:active{transform:translateY(3px);box-shadow:none}
+.mhqb-tech[aria-pressed="true"]{border:2px solid #fde047}
+.mhqb-tech b{display:block;font-size:13px;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mhqb-tech small{display:block;font-size:11px;font-weight:700;color:#fde68a}
+.mhqb-tech span{display:block;font-size:11px;font-weight:700;color:#cbd5e1}
+`;
+
+const beatQuestMonImg = (sp) => { const m = typeof ALL_PLAYER_MONSTERS === 'object' && ALL_PLAYER_MONSTERS ? ALL_PLAYER_MONSTERS[sp] : null; return m ? m.imgUrl || '' : ''; };
+
+const BeatQuestBattle = ({ st, onBack, onPlay }) => {
+  const b = st.battle;
+  const boss = BEAT_QUEST_TURN_BOSSES.find((x) => x.id === b.bossId) || BEAT_QUEST_TURN_BOSSES[0];
+  const now = beatQuestTurnNow(b);
+  const [pick, setPick] = React.useState(0);
+  React.useEffect(() => { setPick(0); }, [now && now.who, now && now.i, b.round]);
+  const last = b.log.length ? b.log[b.log.length - 1] : null;
+  const diffId = BEAT_QUEST_TIER_DIFF[b.tier] || 'HARD';
+  const difficulty = typeof RHYTHM_DIFFICULTIES !== 'undefined' ? RHYTHM_DIFFICULTIES.find((d) => d.id === diffId) : null;
+  const play = (tech, foe) => {
+    const ts = beatQuestTechSong(tech, boss, b.tier, foe, diffId);
+    if (!ts || !difficulty) return;
+    onPlay(ts.song, difficulty, { damageScale: 1, quest: { turn: true, atMs: ts.atMs, techId: foe ? null : tech.id } });
+  };
+  const back = () => { void beatQuestTurnClose(); onBack(); };
+  const mem = now && now.who === 'ally' ? b.members[now.i] : null;
+  const techs = mem ? mem.techs.map((id) => beatQuestTechById(mem.sp, id)).filter(Boolean) : [];
+  const foeTech = now && now.who === 'foe' ? beatQuestFoeTechNow(b) : null;
+  const aim = foeTech && beatQuestTechTarget(foeTech) === 'one' ? beatQuestFoeAim(b) : -1;
+  const nameOf = (m) => m.name || beatQuestMonName(m.sp);
+  const orderIcons = (b.over ? [] : b.queue).map((q, k) => (q.who === 'foe'
+    ? <img key={`f${k}`} className={`foe${k === 0 ? ' now' : ''}`} src={beatQuestFaceSrc(b.foe.sp)} alt="" />
+    : <img key={`a${k}`} className={k === 0 ? 'now' : ''} src={beatQuestFaceSrc(b.members[q.i].sp)} alt="" />));
+  return (
+    <div data-mh-screen data-beat-quest data-beat-quest-battle className="mhbq"><style>{BEAT_QUEST_CSS + BEAT_QUEST_BATTLE_CSS}</style>
+      <div style={{ padding: '8px 16px 0' }}><ScreenHead title="ビートクエスト" onBack={back} backLabel="ダンジョンへ" compact /></div>
+      <div className="mhbq-body overflow-y-auto">
+        <div data-beat-quest-foe className="mhqb-foe">
+          <img key={`art${b.log.length}`} className={`art${last && last.k === 'ally' ? ' hit' : ''}`} src={beatQuestMonImg(b.foe.sp)} alt="" draggable={false} />
+          <div className="tag"><b>{b.foe.name}</b><small>ボス・ラウンド {b.round}</small>
+            <div className="mhqb-hp"><i style={{ width: `${(b.foe.hp / b.foe.hpMax) * 100}%`, background: '#ef4444' }} /></div>
+            <div className="mhqb-num">{b.foe.hp.toLocaleString()} / {b.foe.hpMax.toLocaleString()}</div></div>
+        </div>
+        {orderIcons.length ? <div data-beat-quest-order className="mhqb-order"><small>番の順</small>{orderIcons}</div> : null}
+        <div className="mhqb-party">
+          {b.members.map((m, i) => (
+            <div key={`${i}-${b.log.length}`} className={`mhqb-mem${now && now.who === 'ally' && now.i === i ? ' now' : ''}${m.hp <= 0 ? ' down' : ''}${last && last.k === 'foe' && last.v > 0 && (last.target === 'all' || aim === i) ? ' hurt' : ''}`}>
+              <img src={beatQuestFaceSrc(m.sp)} alt="" draggable={false} />
+              <b>{nameOf(m)}</b>
+              <div className="mhqb-hp"><i style={{ width: `${(m.hp / m.hpMax) * 100}%`, background: '#34d399' }} /></div>
+              <span className="mhqb-num">{m.hp} / {m.hpMax}</span>
+            </div>
+          ))}
+        </div>
+        {last ? (
+          <p data-beat-quest-log className={`mhqb-log ${last.k}`}>
+            {last.k === 'ally' ? `「${last.tech}」 成績 ${last.rate}% → ${last.v.toLocaleString()} ダメージ` : `「${last.tech}」を ${last.rate}% 防いだ → 傷 ${last.v}`}
+          </p>
+        ) : null}
+      </div>
+      <div className="mhqb-panel">
+        {b.over ? (<>
+          <h3 data-beat-quest-over>{b.over === 'win' ? `${b.foe.name} 撃破!` : 'パーティが倒れた'}</h3>
+          <p className="mhqb-num">与えたダメージ {b.dealt.toLocaleString()}{st.last && st.last.newBest ? '(今週の最大を更新)' : ''}・経験値 +{st.last ? st.last.exp : 0}</p>
+          <PlateButton data-beat-quest-close onClick={() => { void beatQuestTurnClose(); }}>戻る</PlateButton>
+        </>) : mem ? (<>
+          <h3>{nameOf(mem)}の番</h3>
+          <div data-beat-quest-techs className="mhqb-techs">
+            {techs.map((t, k) => (
+              <button key={t.id} type="button" className="mhqb-tech" aria-pressed={pick === k} onClick={() => setPick(k)}>
+                <b>{t.name}</b><small>威力 {t.power}・{BEAT_QUEST_HABIT_NAME[t.habit] || ''}</small><span>譜面 {'★'.repeat(beatQuestTechStars(t))}{'☆'.repeat(3 - beatQuestTechStars(t))}</span>
+              </button>
+            ))}
+          </div>
+          <PlateButton data-beat-quest-attack disabled={!techs[pick]} onClick={() => play(techs[pick], false)}>この技で攻撃 ▶</PlateButton>
+        </>) : foeTech ? (<>
+          <h3>{b.foe.name}の「{foeTech.name}」</h3>
+          <p className="warn">{aim >= 0 ? `${nameOf(b.members[aim])}に大きく` : '全員に少しずつ'}・叩いた成績で防ぐ</p>
+          <PlateButton data-beat-quest-guard onClick={() => play(foeTech, true)}>防ぐ ▶</PlateButton>
+        </>) : null}
+      </div>
+    </div>
+  );
 };
 
 // ---- part: 80-screen-rhythm-assistant-session.jsx ----
@@ -180579,6 +180933,8 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
           // ビートクエスト(2026-12-11 段1): ダンジョンと同じく、ビートランク・ミッション・クリア回数だけ入れ、戦いの結果を覚える。
           // 自己ベスト・全国ランキング・実績には入れない(CLAUDE.md ⑦)
           if(rhythmPlay.from==='quest'){
+            // ターン制(T1): 1つの技の短い譜面ごとに戦いを進めるだけ(ビートランク・ミッション・記録には入れない)
+            if(rhythmPlay.dungeon&&rhythmPlay.dungeon.quest&&rhythmPlay.dungeon.quest.turn){if(typeof beatQuestTurnDone==='function')await beatQuestTurnDone(result,rhythmPlay.dungeon.quest);return;}
             if(result?.assist!==true){
               await grantBeatRankForResult(result,rhythmPlay);
               await saveMissionProgress('beatPlay'); if(result?.cleared!==false)await saveMissionProgress('beatClear');

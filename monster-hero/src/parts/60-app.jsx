@@ -22636,6 +22636,8 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
           // ビートクエスト(2026-12-11 段1): ダンジョンと同じく、ビートランク・ミッション・クリア回数だけ入れ、戦いの結果を覚える。
           // 自己ベスト・全国ランキング・実績には入れない(CLAUDE.md ⑦)
           if(rhythmPlay.from==='quest'){
+            // ターン制(T1): 1つの技の短い譜面ごとに戦いを進めるだけ(ビートランク・ミッション・記録には入れない)
+            if(rhythmPlay.dungeon&&rhythmPlay.dungeon.quest&&rhythmPlay.dungeon.quest.turn){if(typeof beatQuestTurnDone==='function')await beatQuestTurnDone(result,rhythmPlay.dungeon.quest);return;}
             if(result?.assist!==true){
               await grantBeatRankForResult(result,rhythmPlay);
               await saveMissionProgress('beatPlay'); if(result?.cleared!==false)await saveMissionProgress('beatClear');

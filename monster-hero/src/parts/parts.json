@@ -264,6 +264,11 @@
       "pure": true
     },
     {
+      "file": "39-beat-quest-turn.jsx",
+      "role": "ビートクエストのターン制の戦い(T1・r1211-026)の計算だけ。技ごとの短い譜面の作り手(型ごとの形・段・いつも同じ譜面)・ボスの曲の拍・素早さ順のターン・成績→ダメージ/防ぐ・全体と1体の技。技表 assistant-masmon-techs.js は読むだけ",
+      "pure": true
+    },
+    {
       "file": "39-multi-stamp.jsx",
       "role": "マルチのスタンプ(顔×言葉)。持ち物・よく使う枠・送る間隔(MULTI_STAMP)・ビートP交換所の品と交換・マイスタンプの画面。ビートのマルチとカードのマルチから使う"
     },
@@ -446,6 +451,10 @@
     {
       "file": "80-screen-rhythm-quest.jsx",
       "role": "ビートクエストの保存の窓口(mh_beat_quest_party_v1・best_v1)・画面(入口まとめ RhythmBeatHubScreen・モード選びの1枚 RhythmBeatHubTile・BeatQuestScreen)・演奏の上の戦いの絵 BeatQuestPlayFx。計算は 39-beat-quest.jsx。今の自己ベスト・全国ランキング・バトルのマスモンには書かない"
+    },
+    {
+      "file": "80-screen-rhythm-quest-battle.jsx",
+      "role": "ビートクエストのターン制の戦いの画面 BeatQuestBattle(敵・番の順・パーティ・技を選ぶ・敵の予告・結果)。戦いの状態は BEAT_QUEST_STORE.battle(保存しない)"
     },
     {
       "file": "80-screen-rhythm-assistant-session.jsx",
