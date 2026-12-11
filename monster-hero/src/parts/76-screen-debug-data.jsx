@@ -31,6 +31,7 @@ function CloudAuthDebugPanel() {
   const [busy, setBusy] = useState(false);
   const [note, setNote] = useState('');
   const [rows, setRows] = useState(null);
+  const [sheet, setSheet] = useState(false);
 
   useEffect(() => {
     let alive = true;
@@ -83,6 +84,8 @@ function CloudAuthDebugPanel() {
         <button type="button" data-cloud-read disabled={busy || !session} onClick={readRows} className={btn}>預けた枠を読む</button>
         <button type="button" data-cloud-signout disabled={busy || !session} onClick={signOut} className={btn}>つなぎを外す</button>
       </div>
+      <button type="button" data-cloud-open-sheet onClick={() => setSheet(true)} className={`${btn} mt-2 w-full`}>預ける窓を開く(段2)</button>
+      {sheet && <CloudBackupSheet onClose={() => { setSheet(false); setSession(cloudReadSession()); }}/>}
       {rows && (
         <p className="mt-2 text-[10px] font-bold text-slate-300">
           {rows.length ? rows.map(r => `${r.slot} rev${r.rev}`).join(' / ') : '預けた枠はまだありません'}
