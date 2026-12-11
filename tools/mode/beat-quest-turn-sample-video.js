@@ -28,11 +28,11 @@ const PARTY = [
 ];
 const FOE = { name: 'キュービ', img: 'images/monsters/kyubi.png', hp: 2400 };
 const TURNS = [
-  { who: 'ally', slot: 0, tech: 'モッチ砲', power: 20, stars: 2, habit: '精密', from: 5, len: 6, menu: [['モッチ砲', 20, 2, '精密'], ['もちき', 19, 1, '会心'], ['もっちゃん', 22, 3, '重撃'], ['さくら吹雪', 10, 1, '精密']] },
-  { who: 'foe', tech: '狐火', from: 13, len: 6, hit: 36 },
-  { who: 'ally', slot: 1, tech: 'コンビネーション', power: 35, stars: 3, habit: '重撃', from: 33, len: 6, menu: [['コンビネーション', 35, 3, '重撃'], ['雷撃', 10, 1, '削り'], ['ワンツー', 23, 2, '省エネ'], ['体当たり', 18, 1, '精密']] },
-  { who: 'foe', tech: '火炎車', from: 95, len: 6, hit: 52 },
-  { who: 'ally', slot: 2, tech: 'バン', power: 23, stars: 3, habit: '会心', from: 117, len: 6, menu: [['バン', 23, 3, '会心'], ['メガレイ', 15, 2, '重撃'], ['ハイキック', 17, 2, '省エネ'], ['レイ', 9, 1, '会心']], finish: true },
+  { who: 'ally', slot: 0, tech: 'モッチ砲', power: 20, stars: 2, habit: '精密', act: 'beam', from: 5, len: 6, menu: [['モッチ砲', 20, 2, '精密'], ['もちき', 19, 1, '会心'], ['もっちゃん', 22, 3, '重撃'], ['さくら吹雪', 10, 1, '精密']] },
+  { who: 'foe', tech: '狐火', act: 'fire', from: 13, len: 6, hit: 36 },
+  { who: 'ally', slot: 1, tech: 'コンビネーション', power: 35, stars: 3, habit: '重撃', act: 'dash', from: 33, len: 6, menu: [['コンビネーション', 35, 3, '重撃'], ['雷撃', 10, 1, '削り'], ['ワンツー', 23, 2, '省エネ'], ['体当たり', 18, 1, '精密']] },
+  { who: 'foe', tech: '火炎車', act: 'wheel', from: 95, len: 6, hit: 52 },
+  { who: 'ally', slot: 2, tech: 'バン', power: 23, stars: 3, habit: '会心', act: 'slash', from: 117, len: 6, menu: [['バン', 23, 3, '会心'], ['メガレイ', 15, 2, '重撃'], ['ハイキック', 17, 2, '省エネ'], ['レイ', 9, 1, '会心']], finish: true },
 ];
 
 const INIT = (song) => {
@@ -94,6 +94,61 @@ const HUD = (P) => {
       <div style="color:${s.red ? '#93c5fd' : '#fde047'};font:900 13px/1.4 sans-serif">${s.note}</div></div>` : ''}
   `;
   function H0() { return window.innerHeight; }
+};
+
+// 技の攻撃の動き(譜面を叩き終えた直後の約1秒)。u … 0〜1。絵は images/fx/battle の効果の絵とマスモンの全身の絵
+//   beam 光線(精密)/ slash 斬撃(会心)/ dash 体当たり(重撃)/ fire 火の玉が降る(敵)/ wheel 火炎車が転がって来る(敵)
+const ACT = (P) => {
+  const area = document.querySelector('[data-rhythm-play-area]');
+  const r = area.getBoundingClientRect(); const line = area.querySelector('[data-rhythm-judgment-line]').getBoundingClientRect();
+  const y = line.top + line.height / 2, yr = (y - r.top) / r.height;
+  const bx = (k) => r.left + r.width * rhythmProjectBoundary(k, yr);
+  const slotX = (i) => (bx(i * 2) + bx(i * 2 + 2)) / 2;
+  const art = document.getElementById('__tqArt'); const a = art.getBoundingClientRect();
+  const ex = a.left + a.width / 2, ey = a.top + a.height * 0.5;
+  let el = document.getElementById('__tqAct'); if (!el) { el = document.createElement('div'); el.id = '__tqAct'; el.style.cssText = 'position:fixed;inset:0;z-index:2147483645;pointer-events:none;overflow:hidden'; document.body.appendChild(el); }
+  const u = Math.max(0, Math.min(1, P.u)), out = (k) => Math.max(0, Math.min(1, k));
+  const img = (src, x, yy, w, extra = '') => `<img src="${src}" style="position:absolute;left:${x - w / 2}px;top:${yy - w / 2}px;width:${w}px;height:${w}px;object-fit:contain;${extra}">`;
+  const FX = 'images/fx/battle/';
+  let h = '', shake = 0, flash = 0;
+  const px = P.slot != null ? slotX(P.slot) : r.left + r.width / 2, py = y + 36;
+  if (P.kind === 'beam') {
+    const g = out(u / 0.35), f = out((u - 0.35) / 0.65);
+    const x1 = px + (ex - px) * g, y1 = py + (ey - py) * g;
+    h += `<svg style="position:absolute;inset:0;width:100%;height:100%"><line x1="${px}" y1="${py}" x2="${x1}" y2="${y1}" stroke="#fde68a" stroke-width="${10 * (1 - f) + 2}" stroke-linecap="round" opacity="${1 - f * 0.8}"/><line x1="${px}" y1="${py}" x2="${x1}" y2="${y1}" stroke="#fff" stroke-width="${4 * (1 - f) + 1}" stroke-linecap="round" opacity="${1 - f}"/></svg>`;
+    h += img(FX + 'thunder-ball.webp', x1, y1, 70 + 40 * f, `opacity:${1 - f * 0.6}`);
+    if (g >= 1) { h += img(FX + 'holy-glow.webp', ex, ey, 140 + 160 * f, `opacity:${1 - f}`); flash = 1 - f; shake = (1 - f) * 0.6; }
+  } else if (P.kind === 'slash') {
+    const g1 = out(u / 0.25), g2 = out((u - 0.2) / 0.25), f = out((u - 0.5) / 0.5);
+    h += img(FX + 'slash-cyan.webp', ex - 20, ey, 220 * g1, `transform:rotate(-35deg);opacity:${1 - f}`);
+    h += img(FX + 'slash-cyan.webp', ex + 20, ey, 220 * g2, `transform:rotate(35deg) scaleX(-1);opacity:${1 - f}`);
+    const L = 120;
+    h += `<svg style="position:absolute;inset:0;width:100%;height:100%"><line x1="${ex - L}" y1="${ey - L}" x2="${ex - L + 2 * L * g1}" y2="${ey - L + 2 * L * g1}" stroke="#a5f3fc" stroke-width="14" stroke-linecap="round" opacity="${(1 - f) * 0.7}"/><line x1="${ex - L}" y1="${ey - L}" x2="${ex - L + 2 * L * g1}" y2="${ey - L + 2 * L * g1}" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity="${1 - f}"/>`
+      + `<line x1="${ex + L}" y1="${ey - L}" x2="${ex + L - 2 * L * g2}" y2="${ey - L + 2 * L * g2}" stroke="#a5f3fc" stroke-width="14" stroke-linecap="round" opacity="${(1 - f) * 0.7}"/><line x1="${ex + L}" y1="${ey - L}" x2="${ex + L - 2 * L * g2}" y2="${ey - L + 2 * L * g2}" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity="${1 - f}"/></svg>`;
+    if (u > 0.45) { h += img(FX + 'sparkle-cyan.webp', ex, ey, 120 + 140 * f, `opacity:${1 - f}`); h += img(FX + 'spark-rise.webp', ex, ey - 30 * f, 180, `opacity:${1 - f}`); shake = (1 - f) * 0.8; flash = (1 - f) * 0.7; }
+  } else if (P.kind === 'dash') {
+    const g = out(u / 0.45), back = out((u - 0.55) / 0.45);
+    const t = g * (1 - back), mx = px + (ex - px) * t, my = py + (ey + 40 - py) * t, sc = 0.6 + 0.9 * t;
+    h += `<img src="${P.monImg}" style="position:absolute;left:${mx - 60}px;top:${my - 60}px;width:120px;height:120px;object-fit:contain;transform:scale(${sc}) rotate(${-8 * t}deg);opacity:${u < 0.95 ? 1 : 0}">`;
+    if (g >= 1 && back < 0.6) { const f = out((u - 0.45) / 0.4); h += img(FX + 'toon-star.webp', ex, ey, 120 + 120 * f, `opacity:${1 - f}`); shake = 1 - f; flash = (1 - f) * 0.5; }
+  } else if (P.kind === 'fire') {
+    for (let k = 0; k < 3; k++) {
+      const g = out((u - k * 0.12) / 0.45), tx = slotX(k), fx0 = ex + (k - 1) * 40;
+      const x = fx0 + (tx - fx0) * g, yy = ey + (py - ey) * g;
+      if (g > 0 && g < 1) { h += `<div style="position:absolute;left:${x - 26}px;top:${yy - 26}px;width:52px;height:52px;border-radius:999px;background:radial-gradient(circle,#fff7cc 0,#fdba74 35%,#f97316 60%,rgba(249,115,22,0) 72%)"></div>`; h += img(FX + 'flame-swirl.webp', x, yy, 90, ''); }
+      if (g >= 1) { const f = out((u - k * 0.12 - 0.45) / 0.3); h += `<div style="position:absolute;left:${tx - 32}px;top:${py - 32}px;width:64px;height:64px;border-radius:999px;border:4px solid #93c5fd;opacity:${1 - f};transform:scale(${0.8 + f * 0.6})"></div>`; }
+    }
+  } else if (P.kind === 'wheel') {
+    const g = out(u / 0.6), f = out((u - 0.6) / 0.4);
+    const x = ex, yy = ey + (py - ey) * g;
+    const R = 60 + 70 * g;
+    h += `<div style="position:absolute;left:${x - R}px;top:${yy - R}px;width:${2 * R}px;height:${2 * R}px;border-radius:999px;border:10px solid #fb923c;box-shadow:0 0 24px 8px rgba(249,115,22,.7),inset 0 0 24px 8px rgba(253,186,116,.6);opacity:${1 - f};transform:rotate(${u * 900}deg)"></div>`;
+    h += img(FX + 'flame-swirl.webp', x, yy, 2 * R + 40, `transform:rotate(${u * 900}deg);opacity:${1 - f}`);
+    if (g >= 1) { for (let k = 0; k < 3; k++) h += `<div style="position:absolute;left:${slotX(k) - 32}px;top:${py - 32}px;width:64px;height:64px;border-radius:999px;border:4px solid #93c5fd;opacity:${1 - f};transform:scale(${0.8 + f * 0.6})"></div>`; shake = (1 - f) * 0.7; }
+  }
+  el.innerHTML = h + (flash > 0 ? `<div style="position:absolute;left:${a.left}px;top:${a.top}px;width:${a.width}px;height:${a.height}px;background:radial-gradient(circle,rgba(255,255,255,${0.55 * flash}),transparent 65%)"></div>` : '');
+  art.style.transform = `translateX(-50%) translate(${Math.sin(u * 60) * 10 * shake}px,${Math.cos(u * 50) * 6 * shake}px)`;
+  if (P.u >= 1) { el.innerHTML = ''; art.style.transform = 'translateX(-50%)'; }
 };
 
 // 自動の叩き手(区間の頭から len 秒・rhythm-chart-sample-video.js と同じ叩き方)
@@ -205,22 +260,26 @@ const HANDS = ([from, songId, diff]) => {
     await closeOverlays();
     await page.waitForTimeout(300);
     // 番の始まり(止め絵)
-    if (k === 0) { state.phase = ''; state.actor = -1; state.text = '技を選ぶと、その技の短い譜面が出る'; await still(page, 2.0, 'intro'); }
-    if (T.who === 'ally') { state.phase = 'menu'; state.actor = T.slot; state.text = ''; state.menu = T.menu; await still(page, k === 0 ? 2.6 : 2.0, k === 0 ? 'menu' : ''); }
-    else { state.phase = ''; state.actor = -1; state.red = true; state.text = `${FOE.name}の「${T.tech}」! 叩いて防ぐ`; await still(page, 1.5, k === 1 ? 'foe-warn' : ''); }
+    if (k === 0) { state.phase = ''; state.actor = -1; state.text = '技を選ぶと、その技の短い譜面が出る'; await still(page, 1.5, 'intro'); }
+    if (T.who === 'ally') { state.phase = 'menu'; state.actor = T.slot; state.text = ''; state.menu = T.menu; await still(page, k === 0 ? 2.4 : 1.6, k === 0 ? 'menu' : ''); }
+    else { state.phase = ''; state.actor = -1; state.red = true; state.text = `${FOE.name}の「${T.tech}」! 叩いて防ぐ`; await still(page, 1.2, k === 1 ? 'foe-warn' : ''); }
     // 演奏(区間)
     state.phase = T.who === 'ally' ? 'play' : 'foe'; state.rate = 0; state.red = T.who !== 'ally';
     state.text = T.who === 'ally' ? `${PARTY[T.slot].name}「${T.tech}」 叩いた成績でダメージ` : `${FOE.name}「${T.tech}」 叩いた成績で防ぐ`;
     await page.evaluate(HANDS, [from, SONG, DIFF]);
     const cdp = await page.context().newCDPSession(page);
     const advance = (ms) => new Promise((res) => { cdp.once('Emulation.virtualTimeBudgetExpired', res); cdp.send('Emulation.setVirtualTimePolicy', { policy: 'advance', budget: ms }); });
-    const len = T.len + lead, frames = Math.round(len * FPS), dir = path.join(TMP, `p${k}`); fs.mkdirSync(dir, { recursive: true });
+    const ACT_SEC = 1.0, len = T.len + lead + ACT_SEC, frames = Math.round(len * FPS), actFrom = Math.round((T.len + lead) * FPS), dir = path.join(TMP, `p${k}`); fs.mkdirSync(dir, { recursive: true });
     const rateNow = () => page.evaluate(([a, b]) => { const h = window.__mhTestHooks; const rs = h && h.rhythmNoteResults ? h.rhythmNoteResults() : []; const ns = h && h.rhythmNotes ? h.rhythmNotes() : []; const W8 = { MARVELOUS: 1, EXCELLENT: 0.95, GREAT: 0.7, GOOD: 0.4, BAD: 0, MISS: 0 };
       const got = rs.map((x) => ({ j: x.judgment, n: ns.find((m) => m.index === x.index) || {} })).filter((o) => o.j && Number(o.n.timeMs) >= a && Number(o.n.timeMs) < b);
       return { n: got.length, rate: got.length ? Math.round((got.reduce((s, o) => s + (W8[o.j] || 0), 0) / got.length) * 100) : 0, miss: got.filter((o) => o.j === 'MISS').length }; }, [T.from * 1000, (T.from + T.len) * 1000]);
     for (let q = 0; q < frames; q++) {
       await advance(1000 / FPS);
-      if (q % 4 === 0) { const rr = await rateNow(); state.rate = rr.rate; await page.evaluate(HUD, { foe: FOE, party: PARTY, state }); }
+      if (q < actFrom && q % 4 === 0) { const rr = await rateNow(); state.rate = rr.rate; await page.evaluate(HUD, { foe: FOE, party: PARTY, state }); }
+      // 叩き終えたら技の攻撃の動き(約1秒)。字幕は技の名前だけ
+      if (q === actFrom) { state.text = T.who === 'ally' ? `${PARTY[T.slot].name}の「${T.tech}」!` : `${FOE.name}の「${T.tech}」!`; await page.evaluate(HUD, { foe: FOE, party: PARTY, state }); }
+      if (q >= actFrom) await page.evaluate(ACT, { kind: T.act, u: (q - actFrom + 1) / (frames - actFrom), slot: T.who === 'ally' ? T.slot : null, monImg: T.who === 'ally' ? `images/monsters/${PARTY[T.slot].id.toLowerCase()}.png` : '' });
+      if (q >= actFrom && q === actFrom + Math.round(0.45 * FPS)) ff(['-i', path.join(dir, `${String(q - 1).padStart(5, '0')}.png`), '-quality', '82', path.join(OUT, `${NAME}-act-${T.act}-${W}x${H}.webp`)]);
       await page.screenshot({ path: path.join(dir, `${String(q).padStart(5, '0')}.png`) });
       if (k === 0 && q === Math.round(4 * FPS)) ff(['-i', path.join(dir, `${String(q).padStart(5, '0')}.png`), '-quality', '82', path.join(OUT, `${NAME}-ally-play-${W}x${H}.webp`)]);
       if (k === 1 && q === Math.round(4 * FPS)) ff(['-i', path.join(dir, `${String(q).padStart(5, '0')}.png`), '-quality', '82', path.join(OUT, `${NAME}-foe-play-${W}x${H}.webp`)]);
@@ -242,7 +301,7 @@ const HANDS = ([from, songId, diff]) => {
       state.partyHp = state.partyHp.map((v) => Math.max(0, v - hurt)); state.red = true;
       state.sub = `「${T.tech}」 威力 ${T.hit} を ${block}% 防いだ`; state.big = `受けた傷 ${hurt}`; state.note = '次は味方の番';
     }
-    await still(page, T.finish ? 3.0 : 1.8, k === 0 ? 'ally-result' : k === 1 ? 'foe-result' : T.finish ? 'finish' : '');
+    await still(page, T.finish ? 2.6 : 1.4, k === 0 ? 'ally-result' : k === 1 ? 'foe-result' : T.finish ? 'finish' : '');
     state.turn += T.who === 'foe' ? 1 : 0;
     await page.close();
   }
