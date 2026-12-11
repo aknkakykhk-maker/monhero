@@ -13,7 +13,7 @@
 // つまむスライダーも残す。指で大きく動かすときはこちらのほうが速い。
 // タブは4つ(2026-10-13 社長の選択「案1 タブ4つ+よく触るものを上」)。保存キー・値は変えず、並べ替えと見出しだけ。
 // id は前のまま使う(live=演奏 / volume=音 / system=軽さ・演出)。display(表示)はライブにあった表示の項目を分けたもの
-// ===== 鑑賞専用のオプションの窓(2026-12-11 r1211-028 社長「モンビーの鑑賞でもオプション設定がほしい。鑑賞専用のオプションとして扱いたい」) =====
+// ===== 鑑賞専用のオプションの窓(2026-12-11 r1211-032 社長「モンビーの鑑賞でもオプション設定がほしい。鑑賞専用のオプションとして扱いたい」) =====
 // 曲えらびの鑑賞の札(始める前)と、鑑賞中の操作の帯から開く。値は鑑賞専用のキー(mh_rhythm_view_options_v1)にだけ書き、演奏の設定は変えない。
 // 項目は社長が選んだ4つのまとまり: ①ノーツの速さ ②画面の表示 ③音 ④見た目。変えるとその場で保存する(onChange)。
 //   mv … MV鑑賞の曲か(明るさの注に使う)・onCopyPlay … 演奏の設定を写し直す(押すと確かめてから)
@@ -1965,7 +1965,7 @@ const RhythmSongSelect=({songs,difficulties,bestRecords,onPlay,notice=null,notic
                 <b className="block text-sm font-black">{lv}</b><small className="mt-0.5 block text-[8px] font-black tracking-tighter min-[360px]:text-[9px] min-[360px]:tracking-normal">{/* 幅320では6つ並ぶと「NORMAL」の L が切れたので1段小さく(2026-12-10 点検 #8) */}{item.id}</small></button>;})}
           </div>
           {/* MV のある曲は「通常鑑賞」と「MV鑑賞」の2つに分ける(r1126-106 追記4・社長「通常鑑賞とMV鑑賞とわけるかんじ」)。MV の無い曲は今までどおり1つ */}
-          {/* 始めるボタンと「鑑賞のオプション」(r1211-028)。縦は上下に、横の低い画面(高さ460以下)は横に並べて窓の高さを増やさない(曲名が上へ押し出されないように) */}
+          {/* 始めるボタンと「鑑賞のオプション」(r1211-032)。縦は上下に、横の低い画面(高さ460以下)は横に並べて窓の高さを増やさない(曲名が上へ押し出されないように) */}
           <div data-rhythm-listen-actions className="mt-2 flex flex-col gap-2 [@media(max-height:460px)]:flex-row">
           {rhythmSongMv(song)?<div data-rhythm-listen-starts className="flex min-w-0 flex-1 gap-1.5">
             <button type="button" data-rhythm-listen-start onClick={()=>{setArtZoom(false);onListen(song,pick);}}
@@ -1977,7 +1977,7 @@ const RhythmSongSelect=({songs,difficulties,bestRecords,onPlay,notice=null,notic
           </div>:<button type="button" data-rhythm-listen-start onClick={()=>{setArtZoom(false);onListen(song,pick);}}
             className="min-h-[52px] w-full min-w-0 flex-1 whitespace-nowrap rounded-xl text-sm font-black text-white"
             style={{minHeight:'52px',background:'linear-gradient(90deg,#14b8a6,#0ea5e9)'}}><span className="[@media(max-height:460px)]:hidden">🎧 この譜面を鑑賞する</span><span className="hidden [@media(max-height:460px)]:inline">鑑賞する</span></button>}
-          {/* 鑑賞専用のオプション(r1211-028)。始める前にここから開ける(鑑賞中は操作の帯の「設定」から)。横の低い画面では短く「設定」 */}
+          {/* 鑑賞専用のオプション(r1211-032)。始める前にここから開ける(鑑賞中は操作の帯の「設定」から)。横の低い画面では短く「設定」 */}
           {typeof onListenOptions==='function'&&<PlateButton thin wide data-rhythm-listen-options className="shrink-0 [@media(max-height:460px)]:!w-auto" onClick={()=>onListenOptions()}><span className="[@media(max-height:460px)]:hidden">鑑賞のオプション</span><span className="hidden [@media(max-height:460px)]:inline">設定</span></PlateButton>}
           </div>
           <p style={JA_WRAP_STYLE} className="mt-1 text-center text-[10px] font-bold text-teal-100/80">{jaWrap('鑑賞はスコア・ランキング・ビートPに載りません')}</p>

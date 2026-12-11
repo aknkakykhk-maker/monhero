@@ -12874,9 +12874,9 @@ function MonsterHeroGame() {
   //   from:'listen' は記録を何も残さない: スコア・自己ベスト・全国ランキング・ビートP・周回・ミッション・日課・実績・相棒のどれにも入れない
   //   (曲の終わりは結果の画面へ行かず曲えらびへ戻る。onComplete も呼ばれないが、念のため受け口でも弾く)。保存するキーは増やさない
   // opts.mv … MV鑑賞(r1126-106 追記4)。MV のある曲だけ。背景に MV を音なしで流し、曲の時刻に合わせる(30-rhythm-play.jsx の RhythmListenMvBack)
-  // ===== 鑑賞専用のオプション(2026-12-11 r1211-028) =====
+  // ===== 鑑賞専用のオプション(2026-12-11 r1211-032) =====
   // 鑑賞のときだけ、演奏の設定の代わりにこの値を演奏画面へ渡す。保存は新しいキー(RHYTHM_VIEW_OPTIONS_KEY)だけ。
-  // 初めて使うとき(キーが無い・壊れている)は、その時の演奏の設定を写して保存する(写したあとは別々・r1211-028)
+  // 初めて使うとき(キーが無い・壊れている)は、その時の演奏の設定を写して保存する(写したあとは別々・r1211-032)
   const [rhythmViewOptions, setRhythmViewOptions] = useState(null);
   const rhythmViewOptionsRef = useRef(null);
   // 窓: null / { from:'select' } / { from:'listen', resumeMs, before }(鑑賞中に開いた時は、曲の位置と開く前の値を持つ)
@@ -12932,7 +12932,7 @@ function MonsterHeroGame() {
   };
   const leaveRhythmListen = () => { setRhythmPlay(null); setGameState('RHYTHM_DEMO_HOME'); };
   const rhythmListenProps = { phase:'try', listen:true, mv: !!(rhythmPlay && rhythmPlay.mv), onEnd: leaveRhythmListen, onFix: leaveRhythmListen, onLoop: leaveRhythmListen,
-    // 鑑賞専用のオプション(r1211-028)。viewOptions … 演奏画面が判定・コンボの入/切の初めの値に使う / onViewPatch … 帯の「判定」「コンボ」の入/切を鑑賞のオプションへ書く
+    // 鑑賞専用のオプション(r1211-032)。viewOptions … 演奏画面が判定・コンボの入/切の初めの値に使う / onViewPatch … 帯の「判定」「コンボ」の入/切を鑑賞のオプションへ書く
     viewOptions: rhythmViewOptions, resumeMs: rhythmListenResumeMs,
     onViewPatch: patch => { const cur = rhythmViewOptionsRef.current; if (cur) changeRhythmViewOptions({ ...cur, ...patch }); },
     onViewOptions: ms => { void openRhythmViewSheet(ms); } };
@@ -22904,7 +22904,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
           {/* 部屋の上に重ねるソロと同じオプション。タイミング調整・判定ラインを実際の画面で合わせる、は演奏を始めるので部屋の中では出さない */}
           <RhythmOptions value={rhythmSettings} onBack={()=>setRhythmMultiOptionsOpen(false)} onSave={async draft=>{const saved=await saveRhythmSettings(draft);setRhythmSettings(saved);rhythmResetAutoEffect();return saved;}}/>
         </div>}
-        {/* 鑑賞専用のオプションの窓(r1211-028)。曲えらび・鑑賞中のどちらから開いても同じ窓 */}
+        {/* 鑑賞専用のオプションの窓(r1211-032)。曲えらび・鑑賞中のどちらから開いても同じ窓 */}
         {rhythmViewSheet&&rhythmViewOptions&&(gameState==='RHYTHM_DEMO_HOME'||gameState==='RHYTHM_PLAY')&&<RhythmViewOptionsSheet value={rhythmViewOptions} onChange={changeRhythmViewOptions} onClose={closeRhythmViewSheet}
           onCopyPlay={()=>changeRhythmViewOptions(rhythmViewFromPlay())}/>}
         {gameState==='RHYTHM_OPTIONS'&&<RhythmOptions value={rhythmSettings} initialDraft={rhythmOptionsDraft} onPreview={startRhythmOptionPreview} onBack={()=>{setRhythmOptionsDraft(null);setGameState(rhythmOptionsBack);}} onCalibrate={()=>{setRhythmOptionsDraft(null);startRhythmCalibration();}} onLineAdjust={()=>{setRhythmOptionsDraft(null);startRhythmLineAdjust();}} calibrationResult={rhythmCalibrationResult} onClearCalibration={()=>setRhythmCalibrationResult(null)} onSave={async draft=>{const saved=await saveRhythmSettings(draft);setRhythmSettings(saved);setRhythmOptionsDraft(null);rhythmResetAutoEffect();return saved;}}/>}

@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: 668686fa8e4b8a4f
+// generated-sha256: 56c71946f2406a80
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -6105,7 +6105,7 @@ const normalizeRhythmSettings = value => {
     noteShape:RHYTHM_NOTE_SHAPE_CHOICES.some(([id])=>id===source.noteShape)?source.noteShape:DEFAULT_RHYTHM_SETTINGS.noteShape,
   };
 };
-// ===== 鑑賞専用のオプション(2026-12-11 r1211-028 社長「モンビーの鑑賞でもオプション設定がほしい。鑑賞専用のオプションとして扱いたい」) =====
+// ===== 鑑賞専用のオプション(2026-12-11 r1211-032 社長「モンビーの鑑賞でもオプション設定がほしい。鑑賞専用のオプションとして扱いたい」) =====
 // 曲えらびの「🎧 この譜面を鑑賞する」(通常鑑賞・MV鑑賞)のときだけ効く。演奏の設定(mh_rhythm_settings_v1)とは別の新しいキーに持ち、
 // 鑑賞で変えても演奏の設定は変わらない(逆も同じ)。中身は演奏の設定と同じ形(normalizeRhythmSettings を通す)+ 鑑賞だけの項目。
 //   viewSongTitle … 左上の曲名とジャケットを出すか(鑑賞だけ・既定は出す)
@@ -22042,7 +22042,7 @@ const restoreRhythmPlayDefaultsOnce = async raw => {
 const saveRhythmSettings = async value => {
   const normalized=normalizeRhythmSettings(value); await storeSet(RHYTHM_SETTINGS_KEY,normalized,false); return normalized;
 };
-// 鑑賞専用のオプション(r1211-028)。新しいキーにだけ書く。演奏の設定(RHYTHM_SETTINGS_KEY)には触らない
+// 鑑賞専用のオプション(r1211-032)。新しいキーにだけ書く。演奏の設定(RHYTHM_SETTINGS_KEY)には触らない
 const saveRhythmViewOptions = async value => {
   const normalized=normalizeRhythmViewOptions(value); await storeSet(RHYTHM_VIEW_OPTIONS_KEY,normalized,false); return normalized;
 };
@@ -26589,7 +26589,7 @@ const rhythmScoreFitSize=(text,maxPx,minPx)=>{
 // つまむスライダーも残す。指で大きく動かすときはこちらのほうが速い。
 // タブは4つ(2026-10-13 社長の選択「案1 タブ4つ+よく触るものを上」)。保存キー・値は変えず、並べ替えと見出しだけ。
 // id は前のまま使う(live=演奏 / volume=音 / system=軽さ・演出)。display(表示)はライブにあった表示の項目を分けたもの
-// ===== 鑑賞専用のオプションの窓(2026-12-11 r1211-028 社長「モンビーの鑑賞でもオプション設定がほしい。鑑賞専用のオプションとして扱いたい」) =====
+// ===== 鑑賞専用のオプションの窓(2026-12-11 r1211-032 社長「モンビーの鑑賞でもオプション設定がほしい。鑑賞専用のオプションとして扱いたい」) =====
 // 曲えらびの鑑賞の札(始める前)と、鑑賞中の操作の帯から開く。値は鑑賞専用のキー(mh_rhythm_view_options_v1)にだけ書き、演奏の設定は変えない。
 // 項目は社長が選んだ4つのまとまり: ①ノーツの速さ ②画面の表示 ③音 ④見た目。変えるとその場で保存する(onChange)。
 //   mv … MV鑑賞の曲か(明るさの注に使う)・onCopyPlay … 演奏の設定を写し直す(押すと確かめてから)
@@ -28541,7 +28541,7 @@ const RhythmSongSelect=({songs,difficulties,bestRecords,onPlay,notice=null,notic
                 <b className="block text-sm font-black">{lv}</b><small className="mt-0.5 block text-[8px] font-black tracking-tighter min-[360px]:text-[9px] min-[360px]:tracking-normal">{/* 幅320では6つ並ぶと「NORMAL」の L が切れたので1段小さく(2026-12-10 点検 #8) */}{item.id}</small></button>;})}
           </div>
           {/* MV のある曲は「通常鑑賞」と「MV鑑賞」の2つに分ける(r1126-106 追記4・社長「通常鑑賞とMV鑑賞とわけるかんじ」)。MV の無い曲は今までどおり1つ */}
-          {/* 始めるボタンと「鑑賞のオプション」(r1211-028)。縦は上下に、横の低い画面(高さ460以下)は横に並べて窓の高さを増やさない(曲名が上へ押し出されないように) */}
+          {/* 始めるボタンと「鑑賞のオプション」(r1211-032)。縦は上下に、横の低い画面(高さ460以下)は横に並べて窓の高さを増やさない(曲名が上へ押し出されないように) */}
           <div data-rhythm-listen-actions className="mt-2 flex flex-col gap-2 [@media(max-height:460px)]:flex-row">
           {rhythmSongMv(song)?<div data-rhythm-listen-starts className="flex min-w-0 flex-1 gap-1.5">
             <button type="button" data-rhythm-listen-start onClick={()=>{setArtZoom(false);onListen(song,pick);}}
@@ -28553,7 +28553,7 @@ const RhythmSongSelect=({songs,difficulties,bestRecords,onPlay,notice=null,notic
           </div>:<button type="button" data-rhythm-listen-start onClick={()=>{setArtZoom(false);onListen(song,pick);}}
             className="min-h-[52px] w-full min-w-0 flex-1 whitespace-nowrap rounded-xl text-sm font-black text-white"
             style={{minHeight:'52px',background:'linear-gradient(90deg,#14b8a6,#0ea5e9)'}}><span className="[@media(max-height:460px)]:hidden">🎧 この譜面を鑑賞する</span><span className="hidden [@media(max-height:460px)]:inline">鑑賞する</span></button>}
-          {/* 鑑賞専用のオプション(r1211-028)。始める前にここから開ける(鑑賞中は操作の帯の「設定」から)。横の低い画面では短く「設定」 */}
+          {/* 鑑賞専用のオプション(r1211-032)。始める前にここから開ける(鑑賞中は操作の帯の「設定」から)。横の低い画面では短く「設定」 */}
           {typeof onListenOptions==='function'&&<PlateButton thin wide data-rhythm-listen-options className="shrink-0 [@media(max-height:460px)]:!w-auto" onClick={()=>onListenOptions()}><span className="[@media(max-height:460px)]:hidden">鑑賞のオプション</span><span className="hidden [@media(max-height:460px)]:inline">設定</span></PlateButton>}
           </div>
           <p style={JA_WRAP_STYLE} className="mt-1 text-center text-[10px] font-bold text-teal-100/80">{jaWrap('鑑賞はスコア・ランキング・ビートPに載りません')}</p>
@@ -30610,7 +30610,7 @@ const RhythmListenMvBack=({runRef,mv,bright='AUTO'})=>{
         遠近のレーン(data/rhythm-lane-svg.js)の道の黒(50%)とレーンの地(80%)、レーンの地(::before)も薄くする(線とノーツはそのまま) */}
     <style>{'main[data-rhythm-listen-mv-on],main[data-rhythm-listen-mv-on] [data-rhythm-play-area]{background:none!important}main[data-rhythm-listen-mv-on] [data-rhythm-play-area]::before{opacity:.5}main[data-rhythm-listen-mv-on] [data-rhythm-lane-svg]>polygon:first-of-type{fill-opacity:.08}main[data-rhythm-listen-mv-on] [data-rhythm-lane-svg]>polygon[fill="url(#rhythmLaneSvgFill)"]{fill-opacity:.3}'}</style>
     {/* ノーツが見やすいよう、MV の上に薄い暗幕を1枚(動画に filter は掛けない。重くなるため) */}
-    {/* 鑑賞のオプションの「背景・MVの明るさ」(r1211-028)で幕を濃くする。100%(おまかせ)は今までどおり */}
+    {/* 鑑賞のオプションの「背景・MVの明るさ」(r1211-032)で幕を濃くする。100%(おまかせ)は今までどおり */}
     <div data-rhythm-listen-mv-dim={bright} className="absolute inset-0" style={{background:`rgba(2,6,23,${bright==='40'?.62:bright==='70'?.36:.12})`}}/>
     {/* 操作を隠して演奏と同じ画面にしても作り手が分かるよう、右下にも小さく出す */}
     <p data-rhythm-listen-mv-by className="absolute whitespace-nowrap text-[9px] font-black text-white/70" style={{right:'calc(var(--mh-sa-right,0px) + 6px)',bottom:'calc(var(--mh-sa-bottom,0px) + 4px)',textShadow:'0 1px 3px #000'}}>MV:{mv.by}</p>
@@ -30656,7 +30656,7 @@ const RhythmListenBar=({runRef,song,difficulty,mv=null,onSeek,onPause,onClose,is
       </div>
       <button type="button" data-rhythm-listen-pause onClick={onPause} aria-label="止める" className="flex h-12 items-center justify-center rounded-xl border border-teal-300/60 text-lg font-black text-white" style={{background:'linear-gradient(180deg,#14b8a6,#0e7490)'}}>Ⅱ</button>
       <div className="flex gap-1">{judgeToggle}{comboToggle}</div>
-      {/* 鑑賞専用のオプション(r1211-028)。押すと止めて窓を開く。横の低い画面(高さ320)でも列が伸びないよう「操作 隠す」と横に並べる */}
+      {/* 鑑賞専用のオプション(r1211-032)。押すと止めて窓を開く。横の低い画面(高さ320)でも列が伸びないよう「操作 隠す」と横に並べる */}
       <div className="flex gap-1">{typeof onOptions==='function'&&<button type="button" data-rhythm-listen-options onClick={onOptions} aria-label="鑑賞のオプションを開く" className={`${btn} min-w-0 flex-1 px-0.5 text-[11px]`}>設定</button>}{hideBtn}</div>
     </div>
     :<div data-rhythm-listen-bar className="pointer-events-auto absolute z-[35] rounded-2xl border border-slate-600 bg-slate-900/90 px-3 py-2" style={{left:'10px',right:'10px',bottom:'calc(var(--mh-sa-bottom,0px) + 8px)'}}>
@@ -30664,7 +30664,7 @@ const RhythmListenBar=({runRef,song,difficulty,mv=null,onSeek,onPause,onClose,is
         <span data-rhythm-listen-time>{rhythmListenClock(now.ms)}</span>
         <div className="relative h-1.5 flex-1 rounded-full bg-slate-700"><div className="absolute inset-y-0 left-0 rounded-full bg-teal-400" style={{width:`${pct}%`}}/></div>
         <span>{rhythmListenClock(now.total)}</span>
-        {/* 鑑賞専用のオプション(r1211-028)。下の列は320幅でいっぱいなので、時間の行の右に置く。押すと止めて窓を開く */}
+        {/* 鑑賞専用のオプション(r1211-032)。下の列は320幅でいっぱいなので、時間の行の右に置く。押すと止めて窓を開く */}
         {typeof onOptions==='function'&&<button type="button" data-rhythm-listen-options onClick={onOptions} aria-label="鑑賞のオプションを開く" className="flex min-h-[44px] shrink-0 items-center justify-center rounded-xl border border-slate-500 bg-slate-800 px-3 text-[11px] font-black text-white">設定</button>}
       </div>
       {/* 判定・コンボ・操作を隠すのボタンが増えたので、1行に並べて幅を分け合う(320幅でも1行・r1119-162) */}
@@ -30835,7 +30835,7 @@ const RhythmTapTest=({song,difficulty,settings:settingsIn,bestRecord,monsterEntr
   const [effectCap,setEffectCap]=useState(()=>rhythmAutoEffectMemory.level);
   // 鑑賞の「判定・コンボ」入/切(r1119-151 追記)。鑑賞のあいだだけ、判定の文字とコンボ数の設定をこの値で上書きする(オプションの保存値は変えない)
   // 判定とコンボは別々に入/切する(2026-11-24 r1119-162)。覚え先は新しいキー(前のまとめたキーは読むだけ)
-  // 鑑賞専用のオプション(r1211-028)があるときは、その値(判定の文字・コンボ数)から始め、入/切を押したらそちらへ書く(前のキーにも今までどおり書く)
+  // 鑑賞専用のオプション(r1211-032)があるときは、その値(判定の文字・コンボ数)から始め、入/切を押したらそちらへ書く(前のキーにも今までどおり書く)
   const listenView=listenMode&&lineAdjust.viewOptions?lineAdjust.viewOptions:null;
   const listenViewPatchRef=useRef(null);listenViewPatchRef.current=listenMode&&typeof lineAdjust.onViewPatch==='function'?lineAdjust.onViewPatch:null;
   const [listenJudge,setListenJudge]=useState(()=>listenView?listenView.judgmentTextDisplay!==false:rhythmListenFlagRead(RHYTHM_LISTEN_JUDGE_KEY,settingsIn));
@@ -32796,7 +32796,7 @@ scheduleTick();};
     if(canvasNotes)RHYTHM_CANVAS_RENDERER.warmSlideBands(notes);
     await run.audio.seek(target);
   };
-  // 鑑賞のオプションを変えて作り直した時(r1211-028)は、曲が鳴りはじめたら開いた時の位置へ移る(1回だけ)
+  // 鑑賞のオプションを変えて作り直した時(r1211-032)は、曲が鳴りはじめたら開いた時の位置へ移る(1回だけ)
   const listenSeekRef=useRef(listenSeek);listenSeekRef.current=listenSeek;
   const listenResumeMs=listenMode&&Number(lineAdjust.resumeMs)>0?Number(lineAdjust.resumeMs):0;
   useEffect(()=>{if(!listenResumeMs)return;let done=false;
@@ -32804,7 +32804,7 @@ scheduleTick();};
       const now=Number(a.songTimeMs&&a.songTimeMs())||0;if(now<=50)return;
       done=true;clearInterval(id);void listenSeekRef.current(listenResumeMs-now);},150);
     return()=>{done=true;clearInterval(id);};},[listenResumeMs]);
-  // 鑑賞中の「設定」(r1211-028): 止めてから、いまの曲の位置を持って鑑賞のオプションの窓を開く
+  // 鑑賞中の「設定」(r1211-032): 止めてから、いまの曲の位置を持って鑑賞のオプションの窓を開く
   const openListenOptions=listenMode&&typeof lineAdjust.onViewOptions==='function'?()=>{const run=runRef.current;
     if(countdownStep!==null||songIntroRef.current||!run||run.finished)return;
     const ms=Number(run.audio&&run.audio.songTimeMs&&run.audio.songTimeMs())||0;
@@ -170473,9 +170473,9 @@ function MonsterHeroGame() {
   //   from:'listen' は記録を何も残さない: スコア・自己ベスト・全国ランキング・ビートP・周回・ミッション・日課・実績・相棒のどれにも入れない
   //   (曲の終わりは結果の画面へ行かず曲えらびへ戻る。onComplete も呼ばれないが、念のため受け口でも弾く)。保存するキーは増やさない
   // opts.mv … MV鑑賞(r1126-106 追記4)。MV のある曲だけ。背景に MV を音なしで流し、曲の時刻に合わせる(30-rhythm-play.jsx の RhythmListenMvBack)
-  // ===== 鑑賞専用のオプション(2026-12-11 r1211-028) =====
+  // ===== 鑑賞専用のオプション(2026-12-11 r1211-032) =====
   // 鑑賞のときだけ、演奏の設定の代わりにこの値を演奏画面へ渡す。保存は新しいキー(RHYTHM_VIEW_OPTIONS_KEY)だけ。
-  // 初めて使うとき(キーが無い・壊れている)は、その時の演奏の設定を写して保存する(写したあとは別々・r1211-028)
+  // 初めて使うとき(キーが無い・壊れている)は、その時の演奏の設定を写して保存する(写したあとは別々・r1211-032)
   const [rhythmViewOptions, setRhythmViewOptions] = useState(null);
   const rhythmViewOptionsRef = useRef(null);
   // 窓: null / { from:'select' } / { from:'listen', resumeMs, before }(鑑賞中に開いた時は、曲の位置と開く前の値を持つ)
@@ -170531,7 +170531,7 @@ function MonsterHeroGame() {
   };
   const leaveRhythmListen = () => { setRhythmPlay(null); setGameState('RHYTHM_DEMO_HOME'); };
   const rhythmListenProps = { phase:'try', listen:true, mv: !!(rhythmPlay && rhythmPlay.mv), onEnd: leaveRhythmListen, onFix: leaveRhythmListen, onLoop: leaveRhythmListen,
-    // 鑑賞専用のオプション(r1211-028)。viewOptions … 演奏画面が判定・コンボの入/切の初めの値に使う / onViewPatch … 帯の「判定」「コンボ」の入/切を鑑賞のオプションへ書く
+    // 鑑賞専用のオプション(r1211-032)。viewOptions … 演奏画面が判定・コンボの入/切の初めの値に使う / onViewPatch … 帯の「判定」「コンボ」の入/切を鑑賞のオプションへ書く
     viewOptions: rhythmViewOptions, resumeMs: rhythmListenResumeMs,
     onViewPatch: patch => { const cur = rhythmViewOptionsRef.current; if (cur) changeRhythmViewOptions({ ...cur, ...patch }); },
     onViewOptions: ms => { void openRhythmViewSheet(ms); } };
@@ -180503,7 +180503,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
           {/* 部屋の上に重ねるソロと同じオプション。タイミング調整・判定ラインを実際の画面で合わせる、は演奏を始めるので部屋の中では出さない */}
           <RhythmOptions value={rhythmSettings} onBack={()=>setRhythmMultiOptionsOpen(false)} onSave={async draft=>{const saved=await saveRhythmSettings(draft);setRhythmSettings(saved);rhythmResetAutoEffect();return saved;}}/>
         </div>}
-        {/* 鑑賞専用のオプションの窓(r1211-028)。曲えらび・鑑賞中のどちらから開いても同じ窓 */}
+        {/* 鑑賞専用のオプションの窓(r1211-032)。曲えらび・鑑賞中のどちらから開いても同じ窓 */}
         {rhythmViewSheet&&rhythmViewOptions&&(gameState==='RHYTHM_DEMO_HOME'||gameState==='RHYTHM_PLAY')&&<RhythmViewOptionsSheet value={rhythmViewOptions} onChange={changeRhythmViewOptions} onClose={closeRhythmViewSheet}
           onCopyPlay={()=>changeRhythmViewOptions(rhythmViewFromPlay())}/>}
         {gameState==='RHYTHM_OPTIONS'&&<RhythmOptions value={rhythmSettings} initialDraft={rhythmOptionsDraft} onPreview={startRhythmOptionPreview} onBack={()=>{setRhythmOptionsDraft(null);setGameState(rhythmOptionsBack);}} onCalibrate={()=>{setRhythmOptionsDraft(null);startRhythmCalibration();}} onLineAdjust={()=>{setRhythmOptionsDraft(null);startRhythmLineAdjust();}} calibrationResult={rhythmCalibrationResult} onClearCalibration={()=>setRhythmCalibrationResult(null)} onSave={async draft=>{const saved=await saveRhythmSettings(draft);setRhythmSettings(saved);setRhythmOptionsDraft(null);rhythmResetAutoEffect();return saved;}}/>}

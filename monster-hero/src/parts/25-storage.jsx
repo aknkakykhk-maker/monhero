@@ -165,7 +165,7 @@ const restoreRhythmPlayDefaultsOnce = async raw => {
 const saveRhythmSettings = async value => {
   const normalized=normalizeRhythmSettings(value); await storeSet(RHYTHM_SETTINGS_KEY,normalized,false); return normalized;
 };
-// 鑑賞専用のオプション(r1211-028)。新しいキーにだけ書く。演奏の設定(RHYTHM_SETTINGS_KEY)には触らない
+// 鑑賞専用のオプション(r1211-032)。新しいキーにだけ書く。演奏の設定(RHYTHM_SETTINGS_KEY)には触らない
 const saveRhythmViewOptions = async value => {
   const normalized=normalizeRhythmViewOptions(value); await storeSet(RHYTHM_VIEW_OPTIONS_KEY,normalized,false); return normalized;
 };

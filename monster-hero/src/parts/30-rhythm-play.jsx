@@ -1286,7 +1286,7 @@ const RhythmListenMvBack=({runRef,mv,bright='AUTO'})=>{
         遠近のレーン(data/rhythm-lane-svg.js)の道の黒(50%)とレーンの地(80%)、レーンの地(::before)も薄くする(線とノーツはそのまま) */}
     <style>{'main[data-rhythm-listen-mv-on],main[data-rhythm-listen-mv-on] [data-rhythm-play-area]{background:none!important}main[data-rhythm-listen-mv-on] [data-rhythm-play-area]::before{opacity:.5}main[data-rhythm-listen-mv-on] [data-rhythm-lane-svg]>polygon:first-of-type{fill-opacity:.08}main[data-rhythm-listen-mv-on] [data-rhythm-lane-svg]>polygon[fill="url(#rhythmLaneSvgFill)"]{fill-opacity:.3}'}</style>
     {/* ノーツが見やすいよう、MV の上に薄い暗幕を1枚(動画に filter は掛けない。重くなるため) */}
-    {/* 鑑賞のオプションの「背景・MVの明るさ」(r1211-028)で幕を濃くする。100%(おまかせ)は今までどおり */}
+    {/* 鑑賞のオプションの「背景・MVの明るさ」(r1211-032)で幕を濃くする。100%(おまかせ)は今までどおり */}
     <div data-rhythm-listen-mv-dim={bright} className="absolute inset-0" style={{background:`rgba(2,6,23,${bright==='40'?.62:bright==='70'?.36:.12})`}}/>
     {/* 操作を隠して演奏と同じ画面にしても作り手が分かるよう、右下にも小さく出す */}
     <p data-rhythm-listen-mv-by className="absolute whitespace-nowrap text-[9px] font-black text-white/70" style={{right:'calc(var(--mh-sa-right,0px) + 6px)',bottom:'calc(var(--mh-sa-bottom,0px) + 4px)',textShadow:'0 1px 3px #000'}}>MV:{mv.by}</p>
@@ -1332,7 +1332,7 @@ const RhythmListenBar=({runRef,song,difficulty,mv=null,onSeek,onPause,onClose,is
       </div>
       <button type="button" data-rhythm-listen-pause onClick={onPause} aria-label="止める" className="flex h-12 items-center justify-center rounded-xl border border-teal-300/60 text-lg font-black text-white" style={{background:'linear-gradient(180deg,#14b8a6,#0e7490)'}}>Ⅱ</button>
       <div className="flex gap-1">{judgeToggle}{comboToggle}</div>
-      {/* 鑑賞専用のオプション(r1211-028)。押すと止めて窓を開く。横の低い画面(高さ320)でも列が伸びないよう「操作 隠す」と横に並べる */}
+      {/* 鑑賞専用のオプション(r1211-032)。押すと止めて窓を開く。横の低い画面(高さ320)でも列が伸びないよう「操作 隠す」と横に並べる */}
       <div className="flex gap-1">{typeof onOptions==='function'&&<button type="button" data-rhythm-listen-options onClick={onOptions} aria-label="鑑賞のオプションを開く" className={`${btn} min-w-0 flex-1 px-0.5 text-[11px]`}>設定</button>}{hideBtn}</div>
     </div>
     :<div data-rhythm-listen-bar className="pointer-events-auto absolute z-[35] rounded-2xl border border-slate-600 bg-slate-900/90 px-3 py-2" style={{left:'10px',right:'10px',bottom:'calc(var(--mh-sa-bottom,0px) + 8px)'}}>
@@ -1340,7 +1340,7 @@ const RhythmListenBar=({runRef,song,difficulty,mv=null,onSeek,onPause,onClose,is
         <span data-rhythm-listen-time>{rhythmListenClock(now.ms)}</span>
         <div className="relative h-1.5 flex-1 rounded-full bg-slate-700"><div className="absolute inset-y-0 left-0 rounded-full bg-teal-400" style={{width:`${pct}%`}}/></div>
         <span>{rhythmListenClock(now.total)}</span>
-        {/* 鑑賞専用のオプション(r1211-028)。下の列は320幅でいっぱいなので、時間の行の右に置く。押すと止めて窓を開く */}
+        {/* 鑑賞専用のオプション(r1211-032)。下の列は320幅でいっぱいなので、時間の行の右に置く。押すと止めて窓を開く */}
         {typeof onOptions==='function'&&<button type="button" data-rhythm-listen-options onClick={onOptions} aria-label="鑑賞のオプションを開く" className="flex min-h-[44px] shrink-0 items-center justify-center rounded-xl border border-slate-500 bg-slate-800 px-3 text-[11px] font-black text-white">設定</button>}
       </div>
       {/* 判定・コンボ・操作を隠すのボタンが増えたので、1行に並べて幅を分け合う(320幅でも1行・r1119-162) */}
@@ -1511,7 +1511,7 @@ const RhythmTapTest=({song,difficulty,settings:settingsIn,bestRecord,monsterEntr
   const [effectCap,setEffectCap]=useState(()=>rhythmAutoEffectMemory.level);
   // 鑑賞の「判定・コンボ」入/切(r1119-151 追記)。鑑賞のあいだだけ、判定の文字とコンボ数の設定をこの値で上書きする(オプションの保存値は変えない)
   // 判定とコンボは別々に入/切する(2026-11-24 r1119-162)。覚え先は新しいキー(前のまとめたキーは読むだけ)
-  // 鑑賞専用のオプション(r1211-028)があるときは、その値(判定の文字・コンボ数)から始め、入/切を押したらそちらへ書く(前のキーにも今までどおり書く)
+  // 鑑賞専用のオプション(r1211-032)があるときは、その値(判定の文字・コンボ数)から始め、入/切を押したらそちらへ書く(前のキーにも今までどおり書く)
   const listenView=listenMode&&lineAdjust.viewOptions?lineAdjust.viewOptions:null;
   const listenViewPatchRef=useRef(null);listenViewPatchRef.current=listenMode&&typeof lineAdjust.onViewPatch==='function'?lineAdjust.onViewPatch:null;
   const [listenJudge,setListenJudge]=useState(()=>listenView?listenView.judgmentTextDisplay!==false:rhythmListenFlagRead(RHYTHM_LISTEN_JUDGE_KEY,settingsIn));
@@ -3472,7 +3472,7 @@ scheduleTick();};
     if(canvasNotes)RHYTHM_CANVAS_RENDERER.warmSlideBands(notes);
     await run.audio.seek(target);
   };
-  // 鑑賞のオプションを変えて作り直した時(r1211-028)は、曲が鳴りはじめたら開いた時の位置へ移る(1回だけ)
+  // 鑑賞のオプションを変えて作り直した時(r1211-032)は、曲が鳴りはじめたら開いた時の位置へ移る(1回だけ)
   const listenSeekRef=useRef(listenSeek);listenSeekRef.current=listenSeek;
   const listenResumeMs=listenMode&&Number(lineAdjust.resumeMs)>0?Number(lineAdjust.resumeMs):0;
   useEffect(()=>{if(!listenResumeMs)return;let done=false;
@@ -3480,7 +3480,7 @@ scheduleTick();};
       const now=Number(a.songTimeMs&&a.songTimeMs())||0;if(now<=50)return;
       done=true;clearInterval(id);void listenSeekRef.current(listenResumeMs-now);},150);
     return()=>{done=true;clearInterval(id);};},[listenResumeMs]);
-  // 鑑賞中の「設定」(r1211-028): 止めてから、いまの曲の位置を持って鑑賞のオプションの窓を開く
+  // 鑑賞中の「設定」(r1211-032): 止めてから、いまの曲の位置を持って鑑賞のオプションの窓を開く
   const openListenOptions=listenMode&&typeof lineAdjust.onViewOptions==='function'?()=>{const run=runRef.current;
     if(countdownStep!==null||songIntroRef.current||!run||run.finished)return;
     const ms=Number(run.audio&&run.audio.songTimeMs&&run.audio.songTimeMs())||0;

@@ -1161,7 +1161,7 @@ const normalizeRhythmSettings = value => {
     noteShape:RHYTHM_NOTE_SHAPE_CHOICES.some(([id])=>id===source.noteShape)?source.noteShape:DEFAULT_RHYTHM_SETTINGS.noteShape,
   };
 };
-// ===== 鑑賞専用のオプション(2026-12-11 r1211-028 社長「モンビーの鑑賞でもオプション設定がほしい。鑑賞専用のオプションとして扱いたい」) =====
+// ===== 鑑賞専用のオプション(2026-12-11 r1211-032 社長「モンビーの鑑賞でもオプション設定がほしい。鑑賞専用のオプションとして扱いたい」) =====
 // 曲えらびの「🎧 この譜面を鑑賞する」(通常鑑賞・MV鑑賞)のときだけ効く。演奏の設定(mh_rhythm_settings_v1)とは別の新しいキーに持ち、
 // 鑑賞で変えても演奏の設定は変わらない(逆も同じ)。中身は演奏の設定と同じ形(normalizeRhythmSettings を通す)+ 鑑賞だけの項目。
 //   viewSongTitle … 左上の曲名とジャケットを出すか(鑑賞だけ・既定は出す)
