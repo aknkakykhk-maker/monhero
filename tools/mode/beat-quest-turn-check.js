@@ -17,7 +17,7 @@ const ctx = { Math, Object, Array, JSON, String, Number, Set, RHYTHM_LANE_COUNT:
   beatQuestMemberStats: (m) => ({ sp: m.sp, lv: 1, atk: 14, hp: 100 }) };
 vm.createContext(ctx);
 const src = read('monster-hero/src/parts/39-beat-quest-turn.jsx');
-vm.runInContext(`${read('monster-hero/data/assistant-masmon-techs.js')}\n${src}\nthis.T=ASSISTANT_MASMON_TECHS;this.Q={BEAT_QUEST_SONG_GRID,BEAT_QUEST_TURN_BOSSES,beatQuestTechChart,beatQuestTechSection,beatQuestAutoTechs,beatQuestTurnStart,beatQuestTurnOrder,beatQuestTurnApply,beatQuestTurnNow,beatQuestRateOf,beatQuestTechTarget,beatQuestFoeTechNow,beatQuestTechStars,BEAT_QUEST_MUSIC_TECHS,beatQuestTechsOf,beatQuestMonOf};`, ctx);
+vm.runInContext(`${read('monster-hero/data/assistant-masmon-techs.js')}\n${src}\nthis.T=ASSISTANT_MASMON_TECHS;this.Q={BEAT_QUEST_SONG_GRID,BEAT_QUEST_TURN_BOSSES,beatQuestTechChart,beatQuestTechSection,beatQuestAutoTechs,beatQuestTurnStart,beatQuestTurnOrder,beatQuestTurnApply,beatQuestTurnNow,beatQuestRateOf,beatQuestTechTarget,beatQuestFoeTechNow,beatQuestTechStars,BEAT_QUEST_MUSIC_TECHS,beatQuestTechsOf,beatQuestMonOf,BEAT_QUEST_RUN_KINDS,beatQuestRunPlan,beatQuestRunStart,beatQuestRunSettle,beatQuestRunNext,beatQuestRunSecondKind};`, ctx);
 const Q = ctx.Q;
 const all = [...Object.values(ctx.T.species).flat(), ...Object.values(Q.BEAT_QUEST_MUSIC_TECHS).flat()];
 ok('技表の技は500本を超える(30種)+音楽の技', all.length >= 500 && Object.keys(ctx.T.species).length === 30, `${all.length}本`);
@@ -94,6 +94,38 @@ ok('演奏画面: ターン制のときだけ、終えたらすぐ戻る', play.
 const app = read('monster-hero/src/parts/60-app.jsx');
 ok('本体: ターン制の番は、ビートランク・ミッション・記録に入れずに戦いを進めるだけ', /if\(rhythmPlay\.dungeon&&rhythmPlay\.dungeon\.quest&&rhythmPlay\.dungeon\.quest\.turn\)\{if\(typeof beatQuestTurnDone==='function'\)await beatQuestTurnDone\(result,rhythmPlay\.dungeon\.quest\);return;\}/.test(app));
 ok('計算の部品は保存に触れない', !/storeSet|storeGet|localStorage/.test(src));
+
+// 遠征(3戦・r1211-022 Q4)
+{
+  const party = { members: [{ sp: 'Mocchi', exp: 0 }, { sp: 'Tiger', exp: 0 }, { sp: 'Pixie', exp: 0 }] };
+  const boss = Q.BEAT_QUEST_TURN_BOSSES[0];
+  const plan = Q.beatQuestRunPlan({ party, boss, seed: 7 });
+  ok('遠征は3戦: 手下 → 手下かエリートかミミック → 今週のボス', plan.length === 3 && plan[0].kind === 'minion' && ['minion', 'elite', 'mimic'].includes(plan[1].kind) && plan[2].kind === 'boss' && plan[2].id === boss.id, plan.map((f) => f.kind).join('→'));
+  ok('手下はボスともパーティの子とも違う種族で、1戦目と2戦目もかぶらない', plan[0].sp !== boss.sp && plan[1].sp !== boss.sp && plan[0].sp !== plan[1].sp && !party.members.some((m) => m.sp === plan[0].sp || m.sp === plan[1].sp));
+  ok('遠征のあいだ、音は今週のボスの曲', plan.every((f) => f.songId === boss.songId));
+  const kinds = new Set(); for (let i = 0; i < 100; i++) kinds.add(Q.beatQuestRunSecondKind(i / 100));
+  ok('2戦目はエリートやミミックになることがある', kinds.has('elite') && kinds.has('mimic') && kinds.has('minion'));
+  ok('同じ seed なら同じ顔ぶれ', JSON.stringify(Q.beatQuestRunPlan({ party, boss, seed: 7 })) === JSON.stringify(plan));
+  ok('手下はボスより体力が少ない', plan[0].hp < boss.hp && Q.BEAT_QUEST_RUN_KINDS.minion.hp < Q.BEAT_QUEST_RUN_KINDS.elite.hp);
+  const play = (rate, tier = 2) => {
+    let b = Q.beatQuestRunStart({ party, boss, tier, seed: 7 }); let n = 0; const hpAt = [];
+    for (let g = 0; g < 500; g++) {
+      if (b.over) { b = Q.beatQuestRunSettle(b); if (b.run.ended) break; hpAt.push(b.members.map((m) => m.hp)); b = Q.beatQuestRunNext(b, party); hpAt.push(b.members.map((m) => m.hp)); continue; }
+      const now = Q.beatQuestTurnNow(b); b = Q.beatQuestTurnApply(b, rate, now.who === 'ally' ? b.members[now.i].techs[0] : null); n++;
+    }
+    return { b, n, hpAt };
+  };
+  const good = play(0.85);
+  ok('上手なら3戦を勝ち抜いてボスを倒す', good.b.over === 'win' && good.b.run.step === 2 && good.b.run.ended, `譜面 ${good.n}本`);
+  ok('遠征は譜面 20〜40本(約5〜6分)', good.n >= 20 && good.n <= 40, `${good.n}本`);
+  ok('体力は次の戦いへ持ち越し、合間に少し戻る(最大を超えない)', good.hpAt.length >= 4 && good.hpAt[1].every((h, i) => h >= good.hpAt[0][i]) && good.hpAt[1].some((h, i) => h > good.hpAt[0][i] || h === good.b.members[i].hpMax));
+  ok('ボスへのダメージはボス戦の分だけ数える', good.b.run.bossDealt === good.b.dealt && good.b.run.bossDealt > 0);
+  ok('経験値は3戦の合計', good.b.run.exp > good.b.run.gained);
+  const bad = play(0);
+  ok('全部落とせば途中で倒れて遠征は終わる', bad.b.over === 'lose' && bad.b.run.ended);
+  const once = Q.beatQuestRunSettle(Q.beatQuestRunSettle(good.b));
+  ok('同じ戦いの勘定は2回足さない', once.run.exp === good.b.run.exp);
+}
 
 console.log(ng ? `\nNG ${ng} 件` : '\nすべて OK');
 process.exit(ng ? 1 : 0);

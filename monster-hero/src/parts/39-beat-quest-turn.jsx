@@ -168,15 +168,19 @@ const beatQuestRateOf = (result) => {
 // ── 戦いの組み立てと進め方(純粋な関数。状態を返す) ──
 // 味方 3体 + 敵 1体。素早さ: 種族の元のガッツ(足の速さの代わり)とレベルから
 const beatQuestSpeedOf = (sp, lv) => { const m = beatQuestMonOf(sp); const base = m ? Number(m.baseGuts) || 120 : 120; return Math.round(30 + base / 5 + (Number(lv) || 1)); };
-const beatQuestTurnStart = ({ party, boss, tier = 2 }) => {
-  const members = party.members.map((m) => {
+// boss … 敵(今週のボス、または遠征の手下など。kind が無ければボス)。carry … 前の戦いから持ち越す体力([{hp}])
+const beatQuestTurnStart = ({ party, boss, tier = 2, carry = null }) => {
+  const members = party.members.map((m, i) => {
     const st = typeof beatQuestMemberStats === 'function' ? beatQuestMemberStats(m) : { sp: m.sp, lv: 1, atk: 14, hp: 100 };
-    return { sp: m.sp, name: m.name || '', lv: st.lv, atk: st.atk, hpMax: st.hp, hp: st.hp, speed: beatQuestSpeedOf(m.sp, st.lv), techs: beatQuestAutoTechs(m.sp, st.lv).map((t) => t.id) };
+    const c = Array.isArray(carry) && carry[i] && Number.isFinite(carry[i].hp) ? Math.max(0, Math.min(st.hp, Math.round(carry[i].hp))) : st.hp;
+    return { sp: m.sp, name: m.name || '', lv: st.lv, atk: st.atk, hpMax: st.hp, hp: c, speed: beatQuestSpeedOf(m.sp, st.lv), techs: beatQuestAutoTechs(m.sp, st.lv).map((t) => t.id) };
   });
-  const foeTechs = [...beatQuestTechsOf(boss.sp)].filter((t) => t.rank <= 3 + tier - 1).sort((a, b) => a.rank - b.rank || a.power - b.power).slice(-5).map((t) => t.id);
-  const foe = { sp: boss.sp, name: boss.name, hpMax: Math.round(boss.hp * [0, 0.7, 1, 1.35][tier]), hp: 0, speed: boss.speed, techs: foeTechs, atk: boss.atk };
+  const kind = boss.kind || 'boss';
+  const maxRank = kind === 'minion' ? tier + 1 : kind === 'boss' ? tier + 2 : tier + 2;
+  const foeTechs = [...beatQuestTechsOf(boss.sp)].filter((t) => t.rank <= maxRank).sort((a, b) => a.rank - b.rank || a.power - b.power).slice(kind === 'minion' ? -3 : -5).map((t) => t.id);
+  const foe = { sp: boss.sp, name: boss.name, kind, hpMax: Math.round(boss.hp * [0, 0.7, 1, 1.35][tier]), hp: 0, speed: boss.speed, techs: foeTechs, atk: boss.atk };
   foe.hp = foe.hpMax;
-  const st = { v: 1, bossId: boss.id, tier, members, foe, round: 1, queue: [], log: [], dealt: 0, over: null };
+  const st = { v: 1, bossId: boss.id, songId: boss.songId, tier, members, foe, round: 1, queue: [], log: [], dealt: 0, over: null };
   st.queue = beatQuestTurnOrder(st);
   return st;
 };
@@ -219,4 +223,57 @@ const beatQuestTurnApply = (st0, rate, techId) => {
     if (!st.queue.length) { st.round += 1; st.queue = beatQuestTurnOrder(st); }
   }
   return st;
+};
+
+// ── 遠征(3戦・r1211-022 Q4・約5〜6分)。1戦目 手下 → 2戦目 手下かエリートかミミック → 3戦目 今週のボス ──
+// 体力は次の戦いへ持ち越し、合間に少し戻る。倒れたらそこで遠征は終わり(そこまでの経験値はもらえる)。
+// ランキングの物差しは今週のボスへのダメージ(Q5)なので、ボス戦で与えた分だけを数える。遠征の途中は保存しない。
+const BEAT_QUEST_RUN_KINDS = Object.freeze({
+  minion: Object.freeze({ label: '手下', hp: 0.48, atk: 0.8, speed: 0, exp: 30 }),
+  elite: Object.freeze({ label: 'エリート', hp: 0.75, atk: 1.1, speed: 6, exp: 60 }),
+  mimic: Object.freeze({ label: 'ミミック', hp: 0.58, atk: 0.95, speed: 10, exp: 100 }),
+  boss: Object.freeze({ label: 'ボス', hp: 1, atk: 1, speed: 0, exp: 60 }),
+});
+const BEAT_QUEST_RUN_HEAL = 0.25; // 戦いの合間に戻る体力(最大の割合)。倒れた子もこの分で起き上がる
+// 2戦目の顔ぶれの出やすさ(エリート 3割・ミミック 2割・残りは手下)
+const beatQuestRunSecondKind = (r) => (r < 0.2 ? 'mimic' : r < 0.5 ? 'elite' : 'minion');
+// 3戦の敵を決める。手下はボスとパーティの子以外の、実装済みのマスモンから
+const beatQuestRunPlan = ({ party, boss, seed = 1 }) => {
+  const rnd = beatQuestRng(seed);
+  const mine = new Set(party.members.map((m) => m.sp));
+  const table = Object.keys(beatQuestTechTable());
+  let pool = table.filter((sp) => sp !== boss.sp && !mine.has(sp) && beatQuestMonOf(sp) && beatQuestTechsOf(sp).length >= 3);
+  if (pool.length < 2) pool = table.filter((sp) => sp !== boss.sp && !mine.has(sp));
+  if (pool.length < 2) pool = table.filter((sp) => sp !== boss.sp);
+  const pickSp = () => (pool.length ? pool.splice(Math.floor(rnd() * pool.length), 1)[0] : boss.sp);
+  const mk = (kind) => {
+    if (kind === 'boss') return { kind, id: boss.id, sp: boss.sp, name: boss.name, songId: boss.songId, hp: boss.hp, atk: boss.atk, speed: boss.speed };
+    const sp = pickSp(); const k = BEAT_QUEST_RUN_KINDS[kind]; const m = beatQuestMonOf(sp);
+    return { kind, id: `${kind}-${sp}`, sp, name: (m && m.name) || sp, songId: boss.songId, hp: Math.round(boss.hp * k.hp), atk: Math.round(boss.atk * k.atk * 100) / 100, speed: beatQuestSpeedOf(sp, 1) + k.speed };
+  };
+  return [mk('minion'), mk(beatQuestRunSecondKind(rnd())), mk('boss')];
+};
+const beatQuestRunStart = ({ party, boss, tier = 2, seed = 1 }) => {
+  const foes = beatQuestRunPlan({ party, boss, seed });
+  const battle = beatQuestTurnStart({ party, boss: foes[0], tier });
+  battle.run = { step: 0, foes, exp: 0, bossDealt: 0, ended: false, gained: 0 };
+  return battle;
+};
+// 戦いが決まったとき: この戦いの経験値とボスへのダメージを遠征に足し、遠征が終わったかを決める
+const beatQuestRunSettle = (st) => {
+  if (!st.over || !st.run || st.run.settled === st.run.step) return st;
+  const kind = BEAT_QUEST_RUN_KINDS[st.foe.kind] || BEAT_QUEST_RUN_KINDS.boss;
+  const gained = Math.round(st.log.filter((x) => x.k === 'ally').length * 12 + (st.over === 'win' ? kind.exp : 0));
+  const last = st.run.step >= st.run.foes.length - 1;
+  const run = { ...st.run, exp: st.run.exp + gained, gained, bossDealt: st.run.bossDealt + (st.foe.kind === 'boss' ? st.dealt : 0), ended: st.over === 'lose' || last, settled: st.run.step };
+  return { ...st, run };
+};
+// 勝った戦いの次へ(体力は持ち越し、少し戻る)
+const beatQuestRunNext = (st, party) => {
+  const run = st && st.run;
+  if (!run || st.over !== 'win' || run.ended) return st;
+  const carry = st.members.map((m) => ({ hp: Math.min(m.hpMax, m.hp + Math.round(m.hpMax * BEAT_QUEST_RUN_HEAL)) }));
+  const next = beatQuestTurnStart({ party, boss: run.foes[run.step + 1], tier: st.tier, carry });
+  next.run = { ...run, step: run.step + 1, gained: 0 };
+  return next;
 };

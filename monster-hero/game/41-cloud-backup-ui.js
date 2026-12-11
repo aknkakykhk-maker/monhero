@@ -1,3 +1,523 @@
+const cloudFmtTime = value => {
+  const t = typeof value === 'number' ? value : Date.parse(value);
+  if (!Number.isFinite(t) || t <= 0) return '—';
+  const d = new Date(t);
+  const p = n => String(n).padStart(2, '0');
+  return `${d.getMonth() + 1}/${d.getDate()} ${p(d.getHours())}:${p(d.getMinutes())}`;
+};
+const cloudFmtNum = n => Number.isFinite(Number(n)) && n !== null ? Math.floor(Number(n)).toLocaleString() : '—';
+const cloudFmtSize = n => Number.isFinite(Number(n)) && n > 0 ? `${(Number(n) / 1048576).toFixed(2)} MB` : '—';
+const CloudSummaryCard = ({
+  title,
+  sub,
+  summary,
+  fresh = false,
+  data
+}) => React.createElement("div", _extends({}, data || {}, {
+  className: `rounded-2xl p-3 ${fresh ? 'border-2 border-[#fde047] bg-[#2a2610]' : 'border border-[var(--mh-border)] bg-[var(--mh-surface-low)]'}`
+}), React.createElement("div", {
+  className: "flex items-center gap-2 min-w-0"
+}, React.createElement("div", {
+  className: "min-w-0 flex-1"
+}, React.createElement("div", {
+  className: "text-[16px] font-black leading-tight truncate"
+}, title), React.createElement("div", {
+  className: "text-[11px] font-bold text-[var(--mh-muted)] truncate"
+}, sub)), fresh && React.createElement("span", {
+  className: "shrink-0 rounded-lg bg-[#fde047] px-2 text-[11px] font-black leading-5 text-[#3b2f00]"
+}, "新しい")), React.createElement("div", {
+  className: "mt-2 grid grid-cols-3 gap-1.5"
+}, [['ブリーダーLv', cloudFmtNum(summary && summary.lv)], ['マスモン', summary && summary.mons !== null && summary.mons !== undefined ? `${cloudFmtNum(summary.mons)}体` : '—'], ['ダイヤ', cloudFmtNum(summary && summary.gold)]].map(([k, v]) => React.createElement("div", {
+  key: k,
+  className: "min-w-0 rounded-xl border border-[var(--mh-border)] bg-black/20 px-1 py-1.5 text-center"
+}, React.createElement("div", {
+  className: "text-[10px] font-bold text-[var(--mh-muted)] truncate"
+}, k), React.createElement("div", {
+  className: "text-[13px] font-black tabular-nums truncate"
+}, v)))));
+const CloudLinkGuide = () => React.createElement("div", {
+  "data-cloud-link-guide": true,
+  className: "rounded-2xl border border-[var(--mh-border)] bg-[var(--mh-surface-low)] p-3"
+}, React.createElement("div", {
+  className: "text-[11px] font-bold text-[var(--mh-muted)]"
+}, "連携するとできること"), React.createElement("ul", {
+  className: "mt-1 flex flex-col gap-1 text-[13px] font-bold leading-relaxed"
+}, React.createElement("li", {
+  style: JA_LABEL_STYLE
+}, "・遊びの区切りごとに、セーブを自動で保存"), React.createElement("li", {
+  style: JA_LABEL_STYLE
+}, "・機種変更のときは、新しい端末で同じ Google と連携 →「クラウドから復元」")), React.createElement("div", {
+  style: JA_LABEL_STYLE,
+  className: "mt-2 text-[11px] font-bold leading-relaxed text-[var(--mh-muted)]"
+}, "「バックアップ」「復元」のタブは、ファイルやコードで自分で控えるやり方です。どちらも使えます。"));
+function CloudBackupSheet({
+  onClose,
+  initialView = 'main',
+  zIndex
+}) {
+  const [session, setSession] = useState(() => cloudReadSession());
+  const [slots, setCloudSlots] = useState(null);
+  const [view, setView] = useState('main');
+  const [conflict, setConflict] = useState(null);
+  const [busy, setBusy] = useState('');
+  const [cstate, setCstate] = useState(() => cloudReadState());
+  const [note, setNote] = useState('');
+  const reload = useCallback(async () => {
+    const s = await mhCloudGetSession();
+    setSession(s);
+    setCloudSlots(s ? await mhCloudReadSlots(s) : null);
+    setCstate(cloudReadState());
+  }, []);
+  useEffect(() => {
+    reload();
+  }, [reload]);
+  useEffect(() => {
+    const onAuto = () => reload();
+    window.addEventListener('mh-cloud-auto', onAuto);
+    window.addEventListener('mh-cloud-auth', onAuto);
+    return () => {
+      window.removeEventListener('mh-cloud-auto', onAuto);
+      window.removeEventListener('mh-cloud-auth', onAuto);
+    };
+  }, [reload]);
+  const openConflict = () => run('読んでいます…', async () => {
+    const s = await mhCloudGetSession();
+    const sl = s ? await mhCloudReadSlots(s) : null;
+    setConflict({
+      cloud: sl && sl.latest
+    });
+    setView('conflict');
+  });
+  useEffect(() => {
+    if (initialView === 'conflict') openConflict();
+  }, []);
+  const run = async (label, fn) => {
+    setBusy(label);
+    setNote('');
+    try {
+      return await fn();
+    } finally {
+      setBusy('');
+    }
+  };
+  const backupNow = () => run('保存しています…', async () => {
+    const r = await mhCloudBackupNow();
+    if (r.ok) {
+      setNote(`保存しました(${cloudFmtTime(r.at)})`);
+      await reload();
+      return;
+    }
+    if (r.reason === 'conflict') {
+      setConflict(r);
+      setView('conflict');
+      return;
+    }
+    setNote(cloudSaveReasonText(r.reason));
+  });
+  const restore = (fromSlot, backupSlot) => run('復元しています…', async () => {
+    const r = await mhCloudRestore(fromSlot, backupSlot);
+    if (r.ok && r.reload) {
+      setNote('復元しました。ゲームを開き直します');
+      setTimeout(() => window.location.reload(), 900);
+      return;
+    }
+    setNote(cloudSaveReasonText(r.reason));
+    setView('main');
+  });
+  const keepLocal = () => run('保存しています…', async () => {
+    const r = await mhCloudKeepLocal();
+    setNote(r.ok ? 'この端末のデータを保存しました' : cloudSaveReasonText(r.reason));
+    setView('main');
+    await reload();
+  });
+  const forget = () => run('消しています…', async () => {
+    const r = await mhCloudForget();
+    setNote(r.ok ? 'クラウドのデータを消しました' : cloudSaveReasonText(r.reason));
+    setView('main');
+    await reload();
+  });
+  const signOut = () => run('解除しています…', async () => {
+    await mhCloudSignOut();
+    setSession(null);
+    setCloudSlots(null);
+    setNote('連携を解除しました');
+  });
+  const signIn = () => run('開いています…', async () => {
+    const r = await mhCloudSignIn('google');
+    if (!r.ok) setNote(cloudAuthReasonText(r.reason));
+  });
+  const latest = slots && slots.latest;
+  const local = cloudSummaryOf(cloudCollectLocal());
+  const disabled = !!busy;
+  const msg = (busy || note) && React.createElement("p", {
+    "data-cloud-note": true,
+    className: "text-[11px] font-bold text-amber-200"
+  }, busy || note);
+  let title = 'アカウント連携';
+  let body;
+  let footer;
+  if (!session) {
+    body = React.createElement(React.Fragment, null, React.createElement(PlateButton, {
+      wide: true,
+      "data-cloud-signin": "google",
+      disabled: disabled,
+      onClick: signIn
+    }, "Google で連携する"), React.createElement(CloudLinkGuide, null), React.createElement("div", {
+      className: "rounded-2xl border border-[var(--mh-border)] bg-[var(--mh-surface-low)] p-3"
+    }, React.createElement("div", {
+      className: "text-[11px] font-bold text-[var(--mh-muted)]"
+    }, "保存するもの"), React.createElement("div", {
+      className: "mt-1 text-[13px] font-black"
+    }, "この端末のセーブデータだけ"), React.createElement("div", {
+      style: JA_LABEL_STYLE,
+      className: "mt-1 text-[11px] font-bold leading-relaxed text-[var(--mh-muted)]"
+    }, "メールアドレスや名前はゲームに出しません。連携はいつでも解除できます。")), msg);
+  } else if (view === 'conflict') {
+    title = 'どちらのデータで遊びますか';
+    const cloud = conflict && conflict.cloud;
+    body = React.createElement(React.Fragment, null, React.createElement("p", {
+      style: JA_LABEL_STYLE,
+      className: "text-[13px] font-bold leading-relaxed"
+    }, "別の端末で保存したデータが、クラウドにあります。"), React.createElement(CloudSummaryCard, {
+      data: {
+        'data-cloud-conflict-card': 'cloud'
+      },
+      title: "クラウド",
+      sub: `最後に保存 ${cloudFmtTime(cloud && cloud.saved_at)}`,
+      summary: cloud && cloud.summary,
+      fresh: true
+    }), React.createElement(CloudSummaryCard, {
+      data: {
+        'data-cloud-conflict-card': 'local'
+      },
+      title: "この端末",
+      sub: "いま遊んでいるデータ",
+      summary: local
+    }), React.createElement("p", {
+      style: JA_LABEL_STYLE,
+      className: "text-[11px] font-bold leading-relaxed text-[var(--mh-muted)]"
+    }, "選ばなかった方も控えに残るので、あとから復元できます。"), msg);
+    footer = React.createElement("div", {
+      className: "flex gap-2 w-full"
+    }, React.createElement(PlateButton, {
+      thin: true,
+      className: "flex-1",
+      "data-cloud-keep": "local",
+      disabled: disabled,
+      onClick: keepLocal
+    }, "この端末"), React.createElement(PlateButton, {
+      className: "flex-1",
+      "data-cloud-keep": "cloud",
+      disabled: disabled,
+      onClick: () => restore('latest', 'not_chosen')
+    }, "クラウド ▶"));
+  } else if (view === 'restore') {
+    title = 'クラウドから復元します';
+    body = React.createElement(React.Fragment, null, React.createElement("div", {
+      className: "rounded-2xl border border-[var(--mh-border)] bg-[var(--mh-surface-low)] p-3"
+    }, React.createElement("div", {
+      className: "text-[11px] font-bold text-[var(--mh-muted)]"
+    }, "復元するデータ"), React.createElement("div", {
+      className: "text-[20px] font-black tabular-nums"
+    }, cloudFmtTime(latest && latest.saved_at)), React.createElement("div", {
+      className: "text-[11px] font-bold text-[var(--mh-muted)]"
+    }, "ブリーダーLv ", cloudFmtNum(latest && latest.summary && latest.summary.lv), " · マスモン ", cloudFmtNum(latest && latest.summary && latest.summary.mons), "体")), React.createElement("div", {
+      className: "rounded-2xl border border-[var(--mh-border)] bg-[var(--mh-surface-low)] p-3"
+    }, React.createElement("div", {
+      className: "text-[11px] font-bold text-[var(--mh-muted)]"
+    }, "いまの端末のデータ"), React.createElement("div", {
+      className: "mt-1 text-[13px] font-black"
+    }, "復元する前に控えを取ります"), React.createElement("div", {
+      style: JA_LABEL_STYLE,
+      className: "mt-1 text-[11px] font-bold leading-relaxed text-[var(--mh-muted)]"
+    }, "控えはクラウドと端末の両方に残ります。")), React.createElement("p", {
+      style: JA_LABEL_STYLE,
+      className: "text-[11px] font-bold text-[var(--mh-muted)]"
+    }, "復元したあと、ゲームを開き直します。"), msg);
+    footer = React.createElement("div", {
+      className: "flex gap-2 w-full"
+    }, React.createElement(PlateButton, {
+      thin: true,
+      className: "flex-1",
+      disabled: disabled,
+      onClick: () => setView('main')
+    }, "キャンセル"), React.createElement(PlateButton, {
+      className: "flex-1",
+      "data-cloud-restore-go": true,
+      disabled: disabled,
+      onClick: () => restore('latest', 'before_restore')
+    }, "復元する"));
+  } else if (view === 'forget') {
+    title = 'クラウドのデータを消します';
+    body = React.createElement(React.Fragment, null, React.createElement("p", {
+      style: JA_LABEL_STYLE,
+      className: "text-[13px] font-bold leading-relaxed"
+    }, "保存したデータと控えを、クラウドから全部消します。この端末のデータは消えません。"), msg);
+    footer = React.createElement("div", {
+      className: "flex gap-2 w-full"
+    }, React.createElement(PlateButton, {
+      thin: true,
+      className: "flex-1",
+      disabled: disabled,
+      onClick: () => setView('main')
+    }, "キャンセル"), React.createElement(PlateButton, {
+      tone: "danger",
+      className: "flex-1",
+      "data-cloud-forget-go": true,
+      disabled: disabled,
+      onClick: forget
+    }, "消す"));
+  } else {
+    body = React.createElement(React.Fragment, null, React.createElement("div", {
+      "data-cloud-status": true,
+      className: "rounded-2xl border border-[var(--mh-border)] bg-[var(--mh-surface-low)] p-3"
+    }, React.createElement("div", {
+      className: "flex items-center gap-2"
+    }, React.createElement("span", {
+      className: "rounded-lg border border-[#34d399] bg-[#064e3b] px-2 text-[11px] font-black leading-5 text-[#a7f3d0]"
+    }, "Google と連携中")), React.createElement("div", {
+      className: "mt-2 text-[11px] font-bold text-[var(--mh-muted)]"
+    }, "最後に保存した日時"), React.createElement("div", {
+      className: "text-[20px] font-black tabular-nums"
+    }, latest ? cloudFmtTime(latest.saved_at) : 'まだ保存していません'), latest && React.createElement("div", {
+      className: "text-[11px] font-bold text-[var(--mh-muted)]"
+    }, latest.device_id === cloudDeviceId() ? 'この端末から' : '別の端末から', " · ", cloudFmtSize(latest.size_bytes))), cstate.conflictRev ? React.createElement(TapCard, {
+      "data-cloud-conflict-wait": true,
+      onClick: openConflict,
+      className: "rounded-2xl border-2 border-[#fde047] bg-[#2a2610] p-3 text-left"
+    }, React.createElement("div", {
+      className: "text-[13px] font-black"
+    }, "別の端末のデータがあります"), React.createElement("div", {
+      style: JA_LABEL_STYLE,
+      className: "text-[11px] font-bold text-[var(--mh-muted)]"
+    }, "選ぶまで、自動では保存しません")) : null, React.createElement(LampToggle, {
+      "data-cloud-auto": true,
+      on: cstate.auto,
+      label: "自動で保存",
+      sub: "遊びの区切りごと",
+      onChange: on => {
+        mhCloudSetAuto(on);
+        setCstate(cloudReadState());
+      }
+    }), React.createElement(PlateButton, {
+      wide: true,
+      "data-cloud-backup-now": true,
+      disabled: disabled,
+      onClick: backupNow
+    }, "いま保存する"), React.createElement("div", {
+      className: "grid grid-cols-2 gap-2"
+    }, React.createElement(PlateButton, {
+      thin: true,
+      "data-cloud-restore": true,
+      disabled: disabled || !latest,
+      onClick: () => setView('restore')
+    }, "クラウドから復元"), React.createElement(PlateButton, {
+      thin: true,
+      "data-cloud-signout": true,
+      disabled: disabled,
+      onClick: signOut
+    }, "連携を解除")), React.createElement("div", {
+      "data-cloud-restore-howto": true,
+      className: "rounded-2xl border border-[var(--mh-border)] bg-[var(--mh-surface-low)] p-3"
+    }, React.createElement("div", {
+      className: "text-[11px] font-bold text-[var(--mh-muted)]"
+    }, "機種変更のとき"), React.createElement("div", {
+      style: JA_LABEL_STYLE,
+      className: "mt-1 text-[13px] font-bold leading-relaxed"
+    }, "新しい端末で同じ Google と連携し、「クラウドから復元」を押します。")), React.createElement("button", {
+      type: "button",
+      "data-cloud-forget": true,
+      disabled: disabled || !slots || !(slots.latest || slots.before_restore || slots.not_chosen),
+      onClick: () => setView('forget'),
+      className: "min-h-[44px] text-[11px] font-bold text-[var(--mh-muted)] underline disabled:opacity-40"
+    }, "クラウドのデータを消す"), msg);
+  }
+  return React.createElement(ModalSheet, _extends({
+    title: title,
+    label: "アカウント連携",
+    onClose: busy ? null : onClose,
+    dataProps: {
+      'data-cloud-backup-sheet': view
+    }
+  }, zIndex ? {
+    zIndex
+  } : {}, {
+    footer: footer || React.createElement(ModalSheetButton, {
+      back: true,
+      onClick: busy ? undefined : onClose
+    }, "閉じる")
+  }), React.createElement("div", {
+    className: "flex flex-col gap-2"
+  }, body));
+}
+function CloudConflictNotice() {
+  const [rev, setRev] = useState(() => cloudReadSession() ? cloudReadState().conflictRev : null);
+  const [hidden, setHidden] = useState(false);
+  const [open, setOpen] = useState(false);
+  useEffect(() => {
+    const read = () => setRev(cloudReadSession() ? cloudReadState().conflictRev : null);
+    window.addEventListener('mh-cloud-state', read);
+    window.addEventListener('mh-cloud-auto', read);
+    return () => {
+      window.removeEventListener('mh-cloud-state', read);
+      window.removeEventListener('mh-cloud-auto', read);
+    };
+  }, []);
+  if (open) return React.createElement(CloudBackupSheet, {
+    initialView: "conflict",
+    onClose: () => {
+      setOpen(false);
+      setRev(cloudReadState().conflictRev);
+    }
+  });
+  if (!rev || hidden) return null;
+  const node = React.createElement("div", {
+    role: "alert",
+    "data-cloud-conflict-notice": true,
+    className: "fixed left-3 right-3 flex items-center gap-2 rounded-2xl border-2 border-[#fde047] bg-[#2a2610] p-2",
+    style: {
+      top: 'calc(8px + env(safe-area-inset-top))',
+      zIndex: 2147483646
+    }
+  }, React.createElement(TapCard, {
+    onClick: () => setOpen(true),
+    className: "min-w-0 flex-1 bg-transparent p-1 text-left"
+  }, React.createElement("div", {
+    style: JA_LABEL_STYLE,
+    className: "text-[13px] font-black leading-snug"
+  }, "別の端末のデータがあります"), React.createElement("div", {
+    style: JA_LABEL_STYLE,
+    className: "text-[11px] font-bold text-[var(--mh-muted)]"
+  }, "選ぶまで、自動では保存しません")), React.createElement("button", {
+    type: "button",
+    "aria-label": "この知らせを閉じる",
+    onClick: () => setHidden(true),
+    className: "shrink-0 w-11 min-h-[44px] rounded-xl text-[16px] font-black text-[var(--mh-muted)]"
+  }, "✕"));
+  const target = typeof rotationAwarePortalTarget === 'function' ? rotationAwarePortalTarget() : null;
+  return target && typeof ReactDOM !== 'undefined' && ReactDOM.createPortal ? ReactDOM.createPortal(node, target) : node;
+}
+const cloudBackupEntryVisible = () => {
+  if (CLOUD_BACKUP_PUBLIC_RELEASE) return true;
+  try {
+    return window.localStorage.getItem('mh_debug_entry_v1') === '1';
+  } catch (_) {
+    return false;
+  }
+};
+function CloudBackupEntry() {
+  const [open, setOpen] = useState(false);
+  const [tick, setTick] = useState(0);
+  useEffect(() => {
+    const bump = () => setTick(n => n + 1);
+    window.addEventListener('mh-cloud-state', bump);
+    window.addEventListener('mh-cloud-auth', bump);
+    return () => {
+      window.removeEventListener('mh-cloud-state', bump);
+      window.removeEventListener('mh-cloud-auth', bump);
+    };
+  }, []);
+  if (!cloudBackupEntryVisible()) return null;
+  const session = cloudReadSession();
+  const state = cloudReadState();
+  const line = !session ? '未連携 · Google と連携すると自動で保存' : state.conflictRev ? '別の端末のデータがあります' : state.lastAt ? `Google と連携中 · 最後に保存 ${cloudFmtTime(state.lastAt)}` : 'Google と連携中';
+  return React.createElement("div", {
+    "data-cloud-backup-entry": session ? 'on' : 'off',
+    "data-tick": tick,
+    className: "mb-3 flex items-center gap-2 rounded-2xl border border-[var(--mh-border)] bg-[var(--mh-surface-low)] px-3 py-2 text-left"
+  }, React.createElement("div", {
+    className: "min-w-0 flex-1"
+  }, React.createElement("div", {
+    className: "text-[13px] font-black leading-tight text-white"
+  }, "アカウント連携"), React.createElement("div", {
+    style: JA_LABEL_STYLE,
+    className: "text-[11px] font-bold leading-snug text-[var(--mh-muted)]"
+  }, line)), React.createElement(PlateButton, {
+    thin: true,
+    className: "shrink-0",
+    "data-cloud-entry-open": true,
+    onClick: () => setOpen(true)
+  }, "開く ▶"), open && React.createElement(CloudBackupSheet, {
+    zIndex: 90010,
+    onClose: () => {
+      setOpen(false);
+      setTick(n => n + 1);
+    }
+  }));
+}
+const CLOUD_LINK_TIP_KEY = 'mh_cloud_link_tip_seen_v1';
+const cloudLinkTipSeen = () => {
+  try {
+    return !!cloudParse(window.localStorage.getItem(CLOUD_LINK_TIP_KEY));
+  } catch (_) {
+    return true;
+  }
+};
+const cloudLinkTipShouldShow = () => {
+  try {
+    if (!CLOUD_BACKUP_PUBLIC_RELEASE || !CLOUD_BACKUP_NOTICE_RELEASE) return false;
+    if (cloudLinkTipSeen() || cloudReadSession()) return false;
+    if (cloudParse(window.localStorage.getItem('mh_onboarded')) !== true) return false;
+    return true;
+  } catch (_) {
+    return false;
+  }
+};
+function CloudLinkTip() {
+  const [show, setShow] = useState(false);
+  const [sheet, setSheet] = useState(false);
+  useEffect(() => {
+    if (!cloudLinkTipShouldShow()) return undefined;
+    const t = setTimeout(() => {
+      if (!cloudLinkTipShouldShow()) return;
+      if (document.querySelector('.mh-msheet, [role="dialog"][aria-modal="true"]')) return;
+      cloudLsSet(CLOUD_LINK_TIP_KEY, JSON.stringify({
+        v: 1,
+        at: Date.now()
+      }));
+      setShow(true);
+    }, 2500);
+    return () => clearTimeout(t);
+  }, []);
+  if (sheet) return React.createElement(CloudBackupSheet, {
+    onClose: () => setSheet(false)
+  });
+  if (!show) return null;
+  return React.createElement(ModalSheet, {
+    title: "アカウント連携のおすすめ",
+    label: "アカウント連携のおすすめ",
+    onClose: () => setShow(false),
+    dataProps: {
+      'data-cloud-link-tip': '1'
+    },
+    footer: React.createElement("div", {
+      className: "flex gap-2 w-full"
+    }, React.createElement(PlateButton, {
+      thin: true,
+      className: "flex-1",
+      "data-cloud-link-tip-later": true,
+      onClick: () => setShow(false)
+    }, "あとで"), React.createElement(PlateButton, {
+      className: "flex-1",
+      "data-cloud-link-tip-go": true,
+      onClick: () => {
+        setShow(false);
+        setSheet(true);
+      }
+    }, "連携する"))
+  }, React.createElement("div", {
+    className: "flex flex-col gap-2"
+  }, React.createElement("p", {
+    style: JA_LABEL_STYLE,
+    className: "text-[13px] font-bold leading-relaxed"
+  }, "Google と連携しておくと、セーブを自動で保存できます。"), React.createElement("p", {
+    style: JA_LABEL_STYLE,
+    className: "text-[13px] font-bold leading-relaxed"
+  }, "機種変更やアプリの入れ直しのときも、同じ Google と連携すれば続きから遊べます。"), React.createElement("p", {
+    style: JA_LABEL_STYLE,
+    className: "text-[11px] font-bold leading-relaxed text-[var(--mh-muted)]"
+  }, "あとからでも、設定の「データ引き継ぎ」→「アカウント連携」で連携できます。")));
+}
 const ATSUTOOL_URL = 'atsutool/index.html';
 const atsutoolSrc = () => {
   try {
@@ -4790,283 +5310,3 @@ const useMissionDailyLines = () => {
   }, []);
   return lines;
 };
-const missionRewardChipText = r => giftRewardText(r);
-function MissionsScreen({
-  gifts,
-  missions,
-  missionTab,
-  onSelectTab,
-  onBack,
-  onClaim,
-  onClaimAll,
-  ownedItems = null
-}) {
-  const state = normalizeMissions(missions),
-    defs = MISSION_DEFS[missionTab];
-  const bond = typeof useAssistantBond === 'function' ? useAssistantBond() : null;
-  const aiLines = useMissionDailyLines();
-  const dailyLine = missionDailyLineFor(bond && bond.assistantId, aiLines);
-  const [room, setRoom] = useState(() => typeof ASSISTANT_LIFE_GIFT_STORE !== 'undefined' && ASSISTANT_LIFE_GIFT_STORE.loaded ? ASSISTANT_LIFE_GIFT_STORE.state.room : null);
-  useEffect(() => {
-    let live = true;
-    if (typeof ASSISTANT_LIFE_GIFT_STORE !== 'undefined') void ASSISTANT_LIFE_GIFT_STORE.load().then(st => {
-      if (live) setRoom(st.room || null);
-    }).catch(() => {});
-    return () => {
-      live = false;
-    };
-  }, []);
-  const sent = missionTab === 'daily' ? state.sentDaily : missionTab === 'weekly' ? state.sentWeekly : state.sentMonthly;
-  const resetAt = missionNextReset(missionTab);
-  const periodNow = missionTab === 'daily' ? state.dailyPeriod : missionTab === 'weekly' ? state.weeklyPeriod : state.monthlyPeriod;
-  const inGiftBox = m => (Array.isArray(gifts) ? gifts : []).some(g => g?.id === `gift_mission_${missionTab}_${periodNow}_${m.id}` && !g.claimedAt);
-  return React.createElement("div", {
-    "data-mh-screen": true,
-    className: SCREEN_SHELL_CLASS
-  }, React.createElement(ScreenHead, {
-    title: "ミッション",
-    onBack: onBack,
-    backLabel: "ホームへ戻る"
-  }), (() => {
-    const claimable = missionClaimableCount(state) > 0;
-    const allDone = ['daily', 'weekly', 'monthly'].every(t => MISSION_DEFS[t].every(m => missionValue(state, t, m) >= m.target));
-    return React.createElement("div", {
-      className: "shrink-0 w-full max-w-md mx-auto mb-2"
-    }, dailyLine && missionTab === 'daily' ? React.createElement("div", {
-      "data-mission-daily-line": true
-    }, React.createElement(AssistantBubble, {
-      key: `line-${dailyLine.who}`,
-      assistantId: dailyLine.who,
-      line: dailyLine.text,
-      helpRef: "items/missions",
-      expression: "happy",
-      compact: true,
-      collapseKey: "screen:missions"
-    })) : React.createElement(AssistantBubble, {
-      key: claimable ? 'claim' : 'normal',
-      scene: claimable ? 'missionsClaimable' : 'missionsNormal',
-      condition: claimable && allDone ? 'allDone' : null,
-      compact: true
-    }));
-  })(), React.createElement(ScreenTabs, {
-    value: missionTab,
-    onChange: onSelectTab,
-    items: [{
-      id: 'daily',
-      label: React.createElement(React.Fragment, null, "デイリー", tabCountBadge(missionClaimableList(state, 'daily').length))
-    }, {
-      id: 'weekly',
-      label: React.createElement(React.Fragment, null, "ウィークリー", tabCountBadge(missionClaimableList(state, 'weekly').length))
-    }, {
-      id: 'monthly',
-      label: React.createElement(React.Fragment, null, "マンスリー", tabCountBadge(missionClaimableList(state, 'monthly').length))
-    }]
-  }), (() => {
-    const nowMs = Date.now();
-    const backlog = (Array.isArray(gifts) ? gifts : []).filter(g => g?.source === 'mission' && !g.claimedAt && giftIsClaimable(g, nowMs)).length;
-    const total = missionClaimableCount(state) + backlog;
-    return React.createElement("div", {
-      className: "shrink-0 mb-1"
-    }, React.createElement(PlateButton, {
-      wide: true,
-      "data-mission-claim-all": true,
-      disabled: !total,
-      onClick: () => onClaimAll()
-    }, total > 0 ? `${total}件まとめて受け取る` : '全て受け取る'));
-  })(), React.createElement("p", {
-    className: "mb-2 shrink-0 text-right text-[11px] font-bold tabular-nums text-slate-400"
-  }, "次回更新 ", new Date(resetAt).toLocaleString('ja-JP', {
-    timeZone: 'Asia/Tokyo',
-    month: 'numeric',
-    day: 'numeric',
-    weekday: 'short',
-    hour: '2-digit',
-    minute: '2-digit'
-  })), React.createElement("div", {
-    className: `${SCREEN_LIST_CLASS} space-y-2 pb-4`
-  }, defs.length === 0 ? React.createElement(ScreenEmpty, {
-    emoji: "🗒️",
-    lines: ['このタブのミッションはありません', 'ほかのタブに受け取れるものがあるかもしれません']
-  }) : [...defs].map((m, i) => ({
-    m,
-    i,
-    rank: missionValue(state, missionTab, m) >= m.target && !sent.includes(m.id) ? 0 : 1
-  })).sort((a, b) => a.rank - b.rank || a.i - b.i).map(({
-    m
-  }) => {
-    const shownRewards = missionRewardsFor(m.rewards, {
-        ownedItems,
-        room
-      }),
-      swapped = shownRewards.filter(r => r.swappedFrom),
-      value = missionValue(state, missionTab, m),
-      done = value >= m.target,
-      isSent = sent.includes(m.id),
-      ready = done && !isSent,
-      pct = Math.min(100, Math.floor(value / m.target * 100));
-    return React.createElement("article", {
-      key: m.id,
-      "data-mission-state": isSent ? 'sent' : ready ? 'ready' : 'open',
-      className: `rounded-2xl p-3 ${ready ? 'border-2 border-[#fde047] bg-amber-950/40' : isSent ? 'border border-white/5 bg-slate-950/60 opacity-70' : 'border border-white/10 bg-slate-900'}`
-    }, React.createElement("div", {
-      className: "flex items-baseline justify-between gap-2"
-    }, React.createElement("h3", {
-      className: "min-w-0 text-[13px] font-black leading-snug text-white",
-      style: JA_WRAP_STYLE
-    }, jaWrap(m.name)), React.createElement("b", {
-      className: `shrink-0 text-[13px] font-black tabular-nums ${ready ? 'text-[#fde047]' : 'text-slate-300'}`
-    }, Math.min(value, m.target), React.createElement("span", {
-      className: "text-[11px] text-slate-500"
-    }, " / ", m.target))), React.createElement("p", {
-      className: "mt-0.5 text-[11px] font-bold leading-snug text-slate-400",
-      style: JA_WRAP_STYLE
-    }, m.tag && React.createElement("span", {
-      "data-mission-tag": true,
-      className: "mr-1 whitespace-nowrap text-slate-300"
-    }, m.tag), jaWrap(m.condition)), React.createElement("div", {
-      className: "my-2 h-1.5 overflow-hidden rounded-full bg-black/50"
-    }, React.createElement("div", {
-      className: `h-full rounded-full transition-[width] ease-out ${done ? 'bg-[#fde047]' : 'bg-cyan-500'}`,
-      style: {
-        width: `${pct}%`
-      }
-    })), React.createElement("div", {
-      className: "flex items-center justify-between gap-2"
-    }, React.createElement("div", {
-      className: "min-w-0 flex-1",
-      "data-mission-rewards": true
-    }, React.createElement("div", {
-      className: "flex flex-wrap items-center gap-1"
-    }, shownRewards.map((r, i) => React.createElement("span", {
-      key: i,
-      "data-mission-reward-chip": true,
-      className: "whitespace-nowrap rounded-lg border border-white/10 bg-black/30 px-2 py-0.5 text-[11px] font-black text-amber-100"
-    }, missionRewardChipText(r)))), swapped.length > 0 && React.createElement("p", {
-      "data-mission-furniture-swap": true,
-      className: "mt-1 text-[10px] font-bold leading-snug text-slate-400"
-    }, swapped.map(r => giftItemRewardInfo(r.swappedFrom)?.name || '家具').join('・'), "は持っているので、ビートPに替えて届きます")), isSent ? React.createElement("button", {
-      type: "button",
-      disabled: true,
-      "data-mission-sent": true,
-      className: "shrink-0 min-h-[44px] px-1 text-[11px] font-black text-slate-400"
-    }, inGiftBox(m) ? 'ギフトボックスに届いています' : '受け取り済み') : ready ? React.createElement(PlateButton, {
-      thin: true,
-      className: "fit shrink-0",
-      style: {
-        minWidth: 96
-      },
-      onClick: () => onClaim(missionTab, m)
-    }, "受け取る") : null));
-  })));
-}
-function GiftBoxScreen({
-  gifts,
-  giftTab,
-  onSelectTab,
-  onBack,
-  onClaim,
-  onOpenLoginBonusList
-}) {
-  const now = Date.now();
-  const unclaimed = gifts.filter(g => !g?.claimedAt);
-  const history = gifts.filter(g => g?.claimedAt);
-  const shown = giftTab === 'unclaimed' ? unclaimed : history;
-  const claimable = unclaimed.filter(g => giftIsClaimable(g, now));
-  return React.createElement("div", {
-    "data-mh-screen": true,
-    className: SCREEN_SHELL_CLASS
-  }, React.createElement(ScreenHead, {
-    title: "ギフトボックス",
-    onBack: onBack,
-    backLabel: "ホームへ戻る"
-  }), React.createElement("div", {
-    className: "shrink-0 w-full max-w-md mx-auto mb-2"
-  }, React.createElement(AssistantBubble, {
-    key: claimable.length > 0 ? 'claim' : 'empty',
-    scene: claimable.length > 0 ? 'giftClaimable' : 'giftEmpty',
-    compact: true
-  })), React.createElement(ScreenTabs, {
-    value: giftTab,
-    onChange: onSelectTab,
-    items: [{
-      id: 'unclaimed',
-      label: React.createElement(React.Fragment, null, "未受取", tabCountBadge(claimable.length))
-    }, {
-      id: 'history',
-      label: `受取済み (${history.length})`
-    }]
-  }), React.createElement("div", {
-    className: "mb-2 grid shrink-0 gap-2",
-    style: {
-      gridTemplateColumns: giftTab === 'unclaimed' ? 'minmax(0,1.4fr) minmax(0,1fr)' : 'minmax(0,1fr)'
-    }
-  }, giftTab === 'unclaimed' && React.createElement(PlateButton, {
-    wide: true,
-    "data-gift-claim-all": true,
-    disabled: !claimable.length,
-    onClick: () => onClaim(claimable.map(g => g.id))
-  }, claimable.length > 0 ? `${claimable.length}件 全て受け取る` : '全て受け取る'), React.createElement(PlateButton, {
-    thin: true,
-    wide: true,
-    className: "fit",
-    style: {
-      minHeight: 48
-    },
-    onClick: onOpenLoginBonusList
-  }, "ログインボーナス")), React.createElement("div", {
-    className: `mh-gift-list ${SCREEN_LIST_CLASS} pb-4`
-  }, shown.length === 0 ? React.createElement(ScreenEmpty, {
-    emoji: "🎁",
-    lines: giftTab === 'unclaimed' ? ['未受取のギフトはありません', 'ミッションやログインボーナスを達成すると、ここに届きます'] : ['受取済みのギフトはありません', '受け取ったギフトは、ここに残ります']
-  }) : shown.map(g => {
-    const expired = giftIsExpired(g, now);
-    const valid = !!normalizeGiftRewards(g);
-    const display = giftTitleDisplay(g);
-    return React.createElement("article", {
-      key: g.id,
-      title: g.description || g.title || undefined,
-      className: `mh-gift-card rounded-2xl border ${g.claimedAt ? 'bg-[#111329] border-white/10' : expired ? 'bg-[#250a1e] border-red-500/60' : 'bg-[#131630] border-cyan-400/60'}`
-    }, React.createElement("div", {
-      className: "mh-gift-heading"
-    }, React.createElement("h3", null, display.label && React.createElement("span", null, display.label), React.createElement("b", {
-      style: JA_WRAP_STYLE
-    }, typeof display.title === 'string' && /\s/.test(display.title.trim()) ? display.title.trim().split(/\s+/).map((seg, i) => React.createElement(React.Fragment, {
-      key: i
-    }, i > 0 && ' ', React.createElement("i", {
-      style: {
-        display: 'inline-block',
-        maxWidth: '100%',
-        fontStyle: 'normal'
-      }
-    }, jaWrap(seg)))) : jaWrap(display.title))), (() => {
-      if (!g.claimedAt && !expired && valid) {
-        const left = (g.expiresAt ? new Date(g.expiresAt).getTime() : NaN) - now;
-        if (!Number.isFinite(left) || left <= 0 || left > 3 * 86400000) return null;
-        const hours = Math.ceil(left / 3600000);
-        return React.createElement("em", {
-          "data-gift-deadline-soon": true,
-          className: "bg-red-700 text-white"
-        }, hours < 24 ? `あと${hours}時間` : `あと${Math.ceil(left / 86400000)}日`);
-      }
-      return React.createElement("em", {
-        className: `${g.claimedAt ? 'bg-slate-700 text-slate-300' : expired ? 'bg-red-900 text-red-200' : 'bg-amber-900 text-amber-200'}`
-      }, g.claimedAt ? '受取済み' : expired ? '期限切れ' : '要確認');
-    })()), React.createElement("div", {
-      className: "mh-gift-main"
-    }, React.createElement("div", {
-      className: "mh-gift-rewards"
-    }, Array.isArray(g.rewards) && g.rewards.map((r, i) => React.createElement("span", {
-      key: i
-    }, giftRewardText(r)))), !g.claimedAt && React.createElement(PlateButton, {
-      thin: true,
-      className: "fit",
-      style: {
-        minWidth: 96
-      },
-      disabled: expired || !valid,
-      onClick: () => onClaim([g.id])
-    }, "受け取る")), React.createElement("div", {
-      className: "mh-gift-deadline"
-    }, g.claimedAt ? `受取日時: ${new Date(g.claimedAt).toLocaleString('ja-JP')}` : `受取期限: ${g.expiresAt ? new Date(g.expiresAt).toLocaleString('ja-JP') : '期限なし'}`));
-  })));
-}

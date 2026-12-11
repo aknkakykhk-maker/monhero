@@ -4464,14 +4464,18 @@ const BEAT_QUEST_TIER_DIFF = Object.freeze({
 const beatQuestTurnBegin = tier => BEAT_QUEST_STORE.update(s => {
   const boss = beatQuestTurnWeeklyBoss();
   return {
-    battle: beatQuestTurnStart({
+    battle: beatQuestRunStart({
       party: s.party,
       boss,
-      tier
+      tier,
+      seed: (Date.now() ^ Math.floor(Math.random() * 1e9)) >>> 0
     }),
     last: null
   };
 });
+const beatQuestRunAdvance = () => BEAT_QUEST_STORE.update(s => s.battle ? {
+  battle: beatQuestRunNext(s.battle, s.party)
+} : null);
 const beatQuestTurnClose = () => BEAT_QUEST_STORE.update(() => ({
   battle: null
 }));
@@ -4480,12 +4484,13 @@ const beatQuestTurnDone = async (result, quest) => {
   const rate = beatQuestRateOf(result);
   await BEAT_QUEST_STORE.update(s => {
     if (!s.battle || s.battle.over) return null;
-    const battle = beatQuestTurnApply(s.battle, rate, quest.techId || null);
-    if (!battle.over) return {
+    const battle = beatQuestRunSettle(beatQuestTurnApply(s.battle, rate, quest.techId || null));
+    if (!battle.over || battle.run && !battle.run.ended) return {
       battle
     };
     const won = battle.over === 'win';
-    const exp = Math.round(battle.log.filter(x => x.k === 'ally').length * 12 + (won ? 60 : 0));
+    const exp = battle.run ? battle.run.exp : Math.round(battle.log.filter(x => x.k === 'ally').length * 12 + (won ? 60 : 0));
+    const dealt = battle.run ? battle.run.bossDealt : battle.dealt;
     const members = s.party.members.map(m => ({
       ...m,
       exp: m.exp + exp
@@ -4500,7 +4505,7 @@ const beatQuestTurnDone = async (result, quest) => {
     const best0 = beatQuestNormalizeBest(s.best, week);
     const best = {
       ...best0,
-      best: Math.max(best0.best, battle.dealt),
+      best: Math.max(best0.best, dealt),
       wins: best0.wins + (won ? 1 : 0),
       plays: best0.plays + 1
     };
@@ -4513,8 +4518,8 @@ const beatQuestTurnDone = async (result, quest) => {
       best,
       last: {
         won,
-        dealt: battle.dealt,
-        newBest: battle.dealt > best0.best,
+        dealt,
+        newBest: dealt > best0.best,
         exp
       }
     };
@@ -5126,7 +5131,7 @@ const BeatQuestScreen = ({
     "data-beat-quest-start": true,
     disabled: !song,
     onClick: start
-  }, "戦う ▶")), pickSlot !== null ? React.createElement(BeatQuestPickSheet, {
+  }, "遠征に出る ▶")), pickSlot !== null ? React.createElement(BeatQuestPickSheet, {
     slot: pickSlot,
     party: party,
     onClose: () => setPickSlot(null)
