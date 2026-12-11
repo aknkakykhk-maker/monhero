@@ -510,6 +510,38 @@ const rhythmDungeonItemName = (it, named = true) => {
   const suf = af[1] && af[1].k !== af[0].k ? `・${RHYTHM_DUNGEON_AFFIX_NAMES[af[1].k].suf}` : '';
   return `${pre}${b.name}${suf}`;
 };
+// ===== 付けている物との比べ(ハクスラの追加 その3) =====
+// 1つだけ付けたときの効果を比べ、上がる所・下がる所を返す。[{ up: true|false, text }](数字の効果を先に・大きい順は付けない)
+const RHYTHM_DUNGEON_COMPARE_NUM = Object.freeze([
+  Object.freeze({ k: 'life', label: (v) => `最大ライフ ${v > 0 ? '+' : '−'}${Math.abs(v)}` }),
+  Object.freeze({ k: 'heal', label: (v) => `階ごとの回復 ${v > 0 ? '+' : '−'}${Math.abs(v)}` }),
+  Object.freeze({ k: 'score', label: (v) => `点数 ${v > 0 ? '+' : '−'}${Math.abs(v)}%` }),
+  Object.freeze({ k: 'boss', label: (v) => `ボスの階の減り ${v > 0 ? '−' : '+'}${Math.abs(v)}%` }),
+  Object.freeze({ k: 'curse', label: (v) => `呪いのほうび ${v > 0 ? '+' : '−'}${Math.abs(v)}%` }),
+  Object.freeze({ k: 'drop', label: (v) => `落とし物の見込み ${v > 0 ? '+' : '−'}${Math.abs(v)}%` }),
+  Object.freeze({ k: 'shield', label: (v) => `MISS を GOOD に ${v > 0 ? '+' : '−'}${Math.abs(v)}回` }),
+  Object.freeze({ k: 'claw', label: (v) => `50コンボごとの点数 ${v > 0 ? '+' : '−'}${Math.abs(v)}%` }),
+  Object.freeze({ k: 'marvHeal', label: (v) => `MARVELOUS の回復 ${v > 0 ? '+' : '−'}${Math.abs(v)}` }),
+  Object.freeze({ k: 'chainHeal', label: (v) => `なぞり切りの回復 ${v > 0 ? '+' : '−'}${Math.abs(v)}` }),
+]);
+const RHYTHM_DUNGEON_COMPARE_FLAGS = Object.freeze(['coverHalf', 'heavyImmune', 'zanBoss', 'reflect', 'crown', 'extraDoor']);
+const rhythmDungeonItemAlone = (it) => {
+  const b = it && RHYTHM_DUNGEON_GEAR_BY_ID[it.base];
+  return rhythmDungeonGearStats(b ? { loot: [it], gear: { [b.slot]: it.uid } } : {});
+};
+// next … 付けようとしている物 / now … いま付けている物(無ければ null)
+const rhythmDungeonCompareItems = (next, now) => {
+  const a = rhythmDungeonItemAlone(next), z = rhythmDungeonItemAlone(now);
+  const out = [];
+  for (const c of RHYTHM_DUNGEON_COMPARE_NUM) { const d = (a[c.k] || 0) - (z[c.k] || 0); if (d) out.push({ up: d > 0, text: c.label(d) }); }
+  const nb = next && RHYTHM_DUNGEON_GEAR_BY_ID[next.base], zb = now && RHYTHM_DUNGEON_GEAR_BY_ID[now.base];
+  const flagOf = (st) => RHYTHM_DUNGEON_COMPARE_FLAGS.filter((k) => st[k] > 0).join();
+  if (flagOf(a) !== flagOf(z)) {
+    if (nb && RHYTHM_DUNGEON_COMPARE_FLAGS.some((k) => a[k] > 0 && !(z[k] > 0))) out.push({ up: true, text: nb.desc });
+    if (zb && RHYTHM_DUNGEON_COMPARE_FLAGS.some((k) => z[k] > 0 && !(a[k] > 0))) out.push({ up: false, text: zb.desc });
+  }
+  return out;
+};
 const rhythmDungeonNormalizeItem = (raw) => {
   if (!raw || typeof raw !== 'object' || !RHYTHM_DUNGEON_GEAR_BY_ID[raw.base] || typeof raw.uid !== 'string' || !/^[A-Za-z0-9]{4,40}$/.test(raw.uid)) return null;
   const rarity = RHYTHM_DUNGEON_RARITY_BY_ID[raw.rarity] ? raw.rarity : RHYTHM_DUNGEON_GEAR_BY_ID[raw.base].rarity;
