@@ -32,7 +32,7 @@ const CloudSummaryCard = ({ title, sub, summary, fresh = false, data }) => (
   </div>
 );
 
-function CloudBackupSheet({ onClose, initialView = 'main' }) {
+function CloudBackupSheet({ onClose, initialView = 'main', zIndex }) {
   const [session, setSession] = useState(() => cloudReadSession());
   const [slots, setCloudSlots] = useState(null);
   const [view, setView] = useState('main'); // main / conflict / restore / forget
@@ -204,7 +204,7 @@ function CloudBackupSheet({ onClose, initialView = 'main' }) {
   }
 
   return (
-    <ModalSheet title={title} label="クラウドに預ける" onClose={busy ? null : onClose} dataProps={{ 'data-cloud-backup-sheet': view }}
+    <ModalSheet title={title} label="クラウドに預ける" onClose={busy ? null : onClose} dataProps={{ 'data-cloud-backup-sheet': view }} {...(zIndex ? { zIndex } : {})}
       footer={footer || <ModalSheetButton back onClick={busy ? undefined : onClose}>閉じる</ModalSheetButton>}>
       <div className="flex flex-col gap-2">{body}</div>
     </ModalSheet>
@@ -240,4 +240,39 @@ function CloudConflictNotice() {
   );
   const target = typeof rotationAwarePortalTarget === 'function' ? rotationAwarePortalTarget() : null;
   return target && typeof ReactDOM !== 'undefined' && ReactDOM.createPortal ? ReactDOM.createPortal(node, target) : node;
+}
+
+// ===== 段5: 設定の「データ引き継ぎ」の窓の入口(2026-12-11) =====
+// 公開の印 CLOUD_BACKUP_PUBLIC_RELEASE が true なら全員に出す(2026-12-11 サイレント公開)。false に戻すと、デバッグ設定を開いたことのある端末(mh_debug_entry_v1)にだけ出る。
+// 今までの引き継ぎ(コード・.mhsave)はそのまま。この札はその上に足すだけ
+const cloudBackupEntryVisible = () => {
+  if (CLOUD_BACKUP_PUBLIC_RELEASE) return true;
+  try { return window.localStorage.getItem('mh_debug_entry_v1') === '1'; } catch (_) { return false; }
+};
+function CloudBackupEntry() {
+  const [open, setOpen] = useState(false);
+  const [tick, setTick] = useState(0);
+  useEffect(() => {
+    const bump = () => setTick(n => n + 1);
+    window.addEventListener('mh-cloud-state', bump);
+    window.addEventListener('mh-cloud-auth', bump);
+    return () => { window.removeEventListener('mh-cloud-state', bump); window.removeEventListener('mh-cloud-auth', bump); };
+  }, []);
+  if (!cloudBackupEntryVisible()) return null;
+  const session = cloudReadSession();
+  const state = cloudReadState();
+  const line = !session ? 'Google でつなぐと、自動で預けます'
+    : state.conflictRev ? '別の端末のデータがあります'
+    : state.lastAt ? `最後に預けた ${cloudFmtTime(state.lastAt)}`
+    : 'つないでいます';
+  return (
+    <div data-cloud-backup-entry={session ? 'on' : 'off'} data-tick={tick} className="mb-3 flex items-center gap-2 rounded-2xl border border-[var(--mh-border)] bg-[var(--mh-surface-low)] px-3 py-2 text-left">
+      <div className="min-w-0 flex-1">
+        <div className="text-[13px] font-black leading-tight text-white">クラウドに預ける</div>
+        <div style={JA_LABEL_STYLE} className="text-[11px] font-bold leading-snug text-[var(--mh-muted)]">{line}</div>
+      </div>
+      <PlateButton thin className="shrink-0" data-cloud-entry-open onClick={() => setOpen(true)}>開く ▶</PlateButton>
+      {open && <CloudBackupSheet zIndex={90010} onClose={() => { setOpen(false); setTick(n => n + 1); }}/>}
+    </div>
+  );
 }

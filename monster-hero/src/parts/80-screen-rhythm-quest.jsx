@@ -277,7 +277,7 @@ const RhythmBeatHubScreen = ({ onBack, onQuest, onDungeon, onEndless }) => {
     <div data-mh-screen data-rhythm-hub className={SCREEN_SHELL_CLASS}>
       <ScreenHead title="ビートダンジョン" onBack={onBack} backLabel="モード選びへ" />
       <style>{BEAT_QUEST_CSS}{BEAT_HUB_CSS}</style>
-      <div className="mhbh">
+      <div className="mhbh overflow-y-auto">
         {/* 主役: 演奏のレーンの判定線に立つ、連れていく3体(押すと入れ替え)。今週のボスは右上の札(曲のジャケット・曲名・弱点) */}
         <div data-rhythm-hub-stage className="mhbh-stage">
           <BeatStageBackdrop colors={beatQuestPartyColors(q.party)} />
@@ -344,7 +344,7 @@ const BeatQuestScreen = ({ onBack, onPlay }) => {
   return (
     <div data-mh-screen data-beat-quest className="mhbq"><style>{BEAT_QUEST_CSS}</style>
       <div style={{ padding: '8px 16px 0' }}><ScreenHead title="ビートクエスト" onBack={onBack} backLabel="ダンジョンへ" compact /></div>
-      <div className="mhbq-body">
+      <div className="mhbq-body overflow-y-auto">
         {last && lastBoss ? (
           <div data-beat-quest-result className="mhbq-res">
             <div className={`band${last.won ? '' : ' lose'}`}>{last.won ? `${lastBoss.name} 撃破!` : `${lastBoss.name} に逃げられた`}</div>
