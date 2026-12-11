@@ -2099,6 +2099,28 @@ const normalizeRhythmSettings = value => {
     noteShape: RHYTHM_NOTE_SHAPE_CHOICES.some(([id]) => id === source.noteShape) ? source.noteShape : DEFAULT_RHYTHM_SETTINGS.noteShape
   };
 };
+const RHYTHM_VIEW_OPTIONS_KEY = 'mh_rhythm_view_options_v1';
+const normalizeRhythmViewOptions = value => {
+  const source = value && typeof value === 'object' && !Array.isArray(value) ? value : {};
+  return {
+    ...normalizeRhythmSettings(source),
+    viewSongTitle: source.viewSongTitle !== false
+  };
+};
+const rhythmViewOptionsSaved = value => !!value && typeof value === 'object' && !Array.isArray(value) && Object.keys(value).length > 0;
+const rhythmViewOptionsFromPlay = (play, flags = {}) => {
+  const base = play && typeof play === 'object' ? play : {};
+  const out = {
+    ...base,
+    viewSongTitle: true
+  };
+  if (typeof flags.judge === 'boolean') {
+    out.judgmentTextDisplay = flags.judge;
+    if (!flags.judge) out.fastSlowDisplay = false;
+  }
+  if (typeof flags.combo === 'boolean') out.comboDisplay = flags.combo;
+  return normalizeRhythmViewOptions(out);
+};
 const emptyRhythmBestRecord = () => ({
   bestScore: 0,
   maxCombo: 0,

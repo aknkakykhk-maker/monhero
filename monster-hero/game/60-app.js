@@ -14738,8 +14738,69 @@ function MonsterHeroGame() {
       key: p.key + 1
     } : p)
   } : null;
-  const startRhythmListen = (song, difficulty, opts = null) => {
+  const [rhythmViewOptions, setRhythmViewOptions] = useState(null);
+  const rhythmViewOptionsRef = useRef(null);
+  const [rhythmViewSheet, setRhythmViewSheet] = useState(null);
+  const [rhythmListenGen, setRhythmListenGen] = useState(0);
+  const [rhythmListenResumeMs, setRhythmListenResumeMs] = useState(0);
+  const rhythmViewFromPlay = () => {
+    const flags = {};
+    try {
+      if (typeof rhythmListenFlagRead === 'function') {
+        flags.judge = rhythmListenFlagRead(RHYTHM_LISTEN_JUDGE_KEY, rhythmSettings);
+        flags.combo = rhythmListenFlagRead(RHYTHM_LISTEN_COMBO_KEY, rhythmSettings);
+      }
+    } catch (e) {}
+    return rhythmViewOptionsFromPlay(rhythmSettings, flags);
+  };
+  const ensureRhythmViewOptions = async () => {
+    if (rhythmViewOptionsRef.current) return rhythmViewOptionsRef.current;
+    let saved = null;
+    try {
+      saved = await storeGet(RHYTHM_VIEW_OPTIONS_KEY, null, false);
+    } catch (e) {
+      saved = null;
+    }
+    let value;
+    if (rhythmViewOptionsSaved(saved)) value = normalizeRhythmViewOptions(saved);else {
+      value = rhythmViewFromPlay();
+      try {
+        await saveRhythmViewOptions(value);
+      } catch (e) {}
+    }
+    rhythmViewOptionsRef.current = value;
+    setRhythmViewOptions(value);
+    return value;
+  };
+  const changeRhythmViewOptions = next => {
+    const value = normalizeRhythmViewOptions(next);
+    rhythmViewOptionsRef.current = value;
+    setRhythmViewOptions(value);
+    void saveRhythmViewOptions(value);
+    return value;
+  };
+  const openRhythmViewSheet = async (resumeMs = null) => {
+    const value = await ensureRhythmViewOptions();
+    setRhythmViewSheet(resumeMs === null ? {
+      from: 'select'
+    } : {
+      from: 'listen',
+      resumeMs: Math.max(0, Number(resumeMs) || 0),
+      before: JSON.stringify(value)
+    });
+  };
+  const closeRhythmViewSheet = () => {
+    const sheet = rhythmViewSheet;
+    setRhythmViewSheet(null);
+    if (sheet && sheet.from === 'listen' && sheet.before !== JSON.stringify(rhythmViewOptionsRef.current)) {
+      setRhythmListenResumeMs(sheet.resumeMs);
+      setRhythmListenGen(g => g + 1);
+    }
+  };
+  const startRhythmListen = async (song, difficulty, opts = null) => {
     if (!song || !difficulty) return;
+    await ensureRhythmViewOptions();
+    setRhythmListenResumeMs(0);
     if (rhythmSongLocked(song.songId, RHYTHM_SONG_OWNED.get())) return;
     if (!rhythmChartPlayable(song, difficulty.id)) return;
     if (rhythmSettings.quietDuringPlay) RHYTHM_QUIET_MODE.enter();
@@ -14762,7 +14823,19 @@ function MonsterHeroGame() {
     mv: !!(rhythmPlay && rhythmPlay.mv),
     onEnd: leaveRhythmListen,
     onFix: leaveRhythmListen,
-    onLoop: leaveRhythmListen
+    onLoop: leaveRhythmListen,
+    viewOptions: rhythmViewOptions,
+    resumeMs: rhythmListenResumeMs,
+    onViewPatch: patch => {
+      const cur = rhythmViewOptionsRef.current;
+      if (cur) changeRhythmViewOptions({
+        ...cur,
+        ...patch
+      });
+    },
+    onViewOptions: ms => {
+      void openRhythmViewSheet(ms);
+    }
   };
   const saveAndTryRhythmLineAdjust = async () => {
     const cur = rhythmLineAdjust;
@@ -30386,12 +30459,12 @@ function MonsterHeroGame() {
       onClose: () => setBeatRankFx(null)
     }), gameState === 'RHYTHM_PLAY' && rhythmPlay && React.createElement(RhythmTapTest, {
       dungeon: rhythmPlay.from === 'dungeon' || rhythmPlay.from === 'quest' ? rhythmPlay.dungeon || null : null,
-      key: rhythmPlay.from === 'lineAdjust' && rhythmLineAdjust ? `line-adjust-${rhythmLineAdjust.key}` : rhythmPlay.from === 'preview' && rhythmPreview ? `option-preview-${rhythmPreview.key}` : undefined,
+      key: rhythmPlay.from === 'lineAdjust' && rhythmLineAdjust ? `line-adjust-${rhythmLineAdjust.key}` : rhythmPlay.from === 'preview' && rhythmPreview ? `option-preview-${rhythmPreview.key}` : rhythmPlay.from === 'listen' ? `listen-${rhythmListenGen}` : undefined,
       raidPlay: rhythmPlay.from === 'raid',
       holdResultCount: rhythmPlay.from === 'raid' && !!raidDamageFx,
       song: rhythmPlay.song,
       difficulty: rhythmPlay.difficulty,
-      settings: rhythmPlay.from === 'multi' ? rhythmMultiPlaySettings : rhythmPlay.from === 'preview' && rhythmPreview ? rhythmPreview.draft : rhythmSettings,
+      settings: rhythmPlay.from === 'listen' && rhythmViewOptions ? rhythmViewOptions : rhythmPlay.from === 'multi' ? rhythmMultiPlaySettings : rhythmPlay.from === 'preview' && rhythmPreview ? rhythmPreview.draft : rhythmSettings,
       monsterEntries: rhythmMonsterNoteEntries,
       breederName: breederName,
       multi: rhythmPlay.from === 'multi',
@@ -30819,7 +30892,12 @@ function MonsterHeroGame() {
         rhythmResetAutoEffect();
         return saved;
       }
-    })), gameState === 'RHYTHM_OPTIONS' && React.createElement(RhythmOptions, {
+    })), rhythmViewSheet && rhythmViewOptions && (gameState === 'RHYTHM_DEMO_HOME' || gameState === 'RHYTHM_PLAY') && React.createElement(RhythmViewOptionsSheet, {
+      value: rhythmViewOptions,
+      onChange: changeRhythmViewOptions,
+      onClose: closeRhythmViewSheet,
+      onCopyPlay: () => changeRhythmViewOptions(rhythmViewFromPlay())
+    }), gameState === 'RHYTHM_OPTIONS' && React.createElement(RhythmOptions, {
       value: rhythmSettings,
       initialDraft: rhythmOptionsDraft,
       onPreview: startRhythmOptionPreview,
@@ -30902,6 +30980,9 @@ function MonsterHeroGame() {
         setGameState('RHYTHM_RANKING');
       },
       onListenSong: startRhythmListen,
+      onListenOptions: () => {
+        void openRhythmViewSheet();
+      },
       onPlaySong: (song, difficulty) => {
         if (rhythmSongLocked(song.songId, RHYTHM_SONG_OWNED.get())) return;
         if (rhythmSettings.quietDuringPlay) RHYTHM_QUIET_MODE.enter();
