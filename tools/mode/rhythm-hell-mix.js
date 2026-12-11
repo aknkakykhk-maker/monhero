@@ -128,7 +128,7 @@ const SONGS={sheriruth:{marker:'sheriruth-v3',zero:711.6-2594.75,beat:324.342,le
   matane_no_atode:{marker:'matane-no-atode-v3',zero:65.5,beat:516.9294,levelRe:/const mataneNoAtodeHellChart=mhChart\((\d+),/,source:'audio',variant:0,crosses:'auto',crossUpper:'mover',crossDepth:-1,precision:true},
   make_room:{marker:'make-room-v3',zero:2147.7,beat:387.3117,levelRe:/const makeRoomHellChart=mhChart\((\d+),/,source:'audio',variant:1,crosses:'auto',crossUpper:'mover',crossDepth:-1,precision:true,hellDensity:0.85},
   // 2026-12-11 r1211-027 社長「ムー曲難易度の割に少し簡単かもね」→「もっと難しく」: variant 3→2・hellDensity 1→1.2(1.15 以上は同じ)・phrases は両手とも地上の小節を作らない(L・R・both)・precision は外す(小節の盛り上がりで地上へ戻さない)・曲の一覧の sustainScale HELL 0.3(長押しを減らしてその間をタップへ)
-  mu_itsuwari_no_gaika:{marker:'mu-itsuwari-no-gaika-v3',zero:311.2,beat:316.9998,levelRe:/const muItsuwariNoGaikaHellChart=(?:rhythmScrollFxChart|muItsuwariNoGaikaFxChart)\(mhChart\((\d+),/,source:'audio',variant:2,hellDensity:1.2,phrases:['L','R','both'],peakSky:[[80200,86000,'R'],[96400,104200,'L']],crosses:'auto',crossUpper:'mover',crossDepth:-1,precision:false},
+  mu_itsuwari_no_gaika:{marker:'mu-itsuwari-no-gaika-v3',zero:311.2,beat:316.9998,levelRe:/const muItsuwariNoGaikaHellChart=(?:rhythmScrollFxChart|muItsuwariNoGaikaFxChart)\(mhChart\((\d+),/,source:'audio',variant:2,hellDensity:1.2,phrases:['L','R','both'],peakSky:[[80200,86000,'R'],[96400,104200,'L']],crosses:'auto',crossUpper:'mover',crossDepth:-1,precision:false,tapShareMax:0.885},
   the_kiosk_beat:{marker:'the-kiosk-beat-v3',zero:1082.2,beat:304.6,levelRe:/const theKioskBeatHellChart=rhythmScrollFxChart\(rhythmDecorChart\(mhChart\((\d+),/,source:'audio',variant:2,crosses:'auto',crossUpper:'mover',crossDepth:-1,precision:true,hellDensity:0.85},
   megalovania_sans:{marker:'megalovania-sans-v3',zero:200.5,beat:250,levelRe:/const megalovaniaSansHellChart=mhChart\((\d+),/,source:'audio',variant:0,crosses:'auto',crossUpper:'mover',crossDepth:-1,precision:true},
   megalovania_smash:{marker:'megalovania-smash-v3',zero:761,beat:375,levelRe:/const megalovaniaSmashHellChart=mhChart\((\d+),/,source:'audio',variant:0,crosses:'auto',crossUpper:'mover',crossDepth:-1,precision:true},
@@ -877,6 +877,15 @@ if(require.main===module){
     const hell=mixBest(master,{...conf,precision,mixedWindows,audio,drawersOn,drawerIds:argOf('--drawers-only')?argOf('--drawers-only').split(','):null,keepMixed:args.includes('--keep-mixed'),levelSettle:args.includes('--level-settle')||conf.levelSettle===true});
     if(peakSky){const ps=applyPeakSky(hell,{windows:peakSky,beat:conf.beat,crossWindows:hell.crossWindows||[]});
       if(ps)console.log(`山場で片手空中(peakSky): ${ps.windows.map(([a,b,h])=>`${(a/1000).toFixed(1)}〜${(b/1000).toFixed(1)}秒 ${h==='L'?'左':'右'}手が空中`).join(' / ')} → 区間の空中 ${ps.sky}個(上げた ${ps.raised}・直しで下ろした ${ps.lowered})・見分けにくい所 区間の中 ${ps.confuseIn}・外 ${ps.confuseOut}`);}
+    // tapShareMax(2026-12-11 r1211-027 MŪ・社長の選択 B「約20個をフリックに替えて、タップ9割以下の決まり(r1119-116)を守る」)。SONGS に書いた曲だけ。
+    //   地上の単押しのタップ(モンスターノーツ・同時押しを除く)を、次のノーツまでの間があいている順(句の終わり)にフリックへ替え、
+    //   タップの割合(長押し・スライド・フリック以外 ÷ 全部)が tapShareMax 以下になるまで。書いていない曲は1音も変わらない
+    if(Number(conf.tapShareMax)>0){const all=hell.slice?hell:[];const isTap=n=>n.k==='t'||n.k==='T';
+      const share=()=>all.filter(isTap).length/all.length,starts=all.map(startOf).sort((a,b)=>a-b),same=new Map();for(const s of starts)same.set(s,(same.get(s)||0)+1);
+      const nextAfter=t=>{for(const s of starts)if(s>t)return s;return Infinity;},prevBefore=t=>{let p=-Infinity;for(const s of starts){if(s>=t)break;p=s;}return p;};
+      const cands=all.filter(n=>n.k==='t'&&!(n.sky>0)&&!n.mon&&same.get(n.t)===1&&n.t-prevBefore(n.t)>=conf.beat*.25).map(n=>({n,gap:nextAfter(n.t)-n.t})).sort((a,b)=>b.gap-a.gap||a.n.t-b.n.t);
+      let made=0;for(const c of cands){if(share()<=Number(conf.tapShareMax))break;const n=c.n;n.k='f';n.args=[n.t,n.sub,n.w];made++;}
+      console.log(`タップの割合: フリックへ替えた ${made}個 → タップ ${(share()*100).toFixed(1)}%(上限 ${(Number(conf.tapShareMax)*100).toFixed(1)}%)`);}
     for(const d of hell.drawers||[])console.log(`引き出し ${D.drawerLine(d)}${d.use&&d.lifted!=null?`(空へ上げた ${d.lifted}本・手直しのあと${d.id==='R3'?'区間の中で空を通るスライド':'空で終わる'} ${d.kept}本)`:''}`);
     if(!drawersOn)console.log('引き出し: 使わない(この曲は drawers:false。試すときは --drawers)');
     if(hell.precision)console.log(`精度の強化: 空中・地上の回し方を小節の盛り上がりで決めた(空中のノーツ ${hell.precision.sky}個・順番で回すと ${hell.precision.baseSky}個・両手が空の小節の増やし方 ${hell.precision.bias}/3)`);
