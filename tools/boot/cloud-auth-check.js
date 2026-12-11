@@ -16,7 +16,7 @@ const src = fs.readFileSync(file, 'utf8');
 let ng = 0;
 const check = (name, ok) => { if (!ok) ng++; console.log(`  ${ok ? 'OK' : 'NG'}  ${name}`); };
 
-check('公開の印 CLOUD_BACKUP_PUBLIC_RELEASE は false', /const CLOUD_BACKUP_PUBLIC_RELEASE = false;/.test(src));
+check('お知らせの印 CLOUD_BACKUP_NOTICE_RELEASE は false(サイレント公開・r1211-024)', /const CLOUD_BACKUP_NOTICE_RELEASE = false;/.test(src));
 const keys = [...src.matchAll(/const CLOUD_[A-Z_]*KEY = '([^']+)'/g)].map(m => m[1]);
 check(`鍵のキー(${keys.join(', ')})は mh_ で始まらない`, keys.length >= 2 && keys.every(k => !k.startsWith('mh_')));
 check('部品の中で mh_ のキーを書いていない', !/['"`]mh_/.test(src));

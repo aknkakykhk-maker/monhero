@@ -35,7 +35,7 @@
 // 迷ったら「公開初日に遊ぶ人がこれを読んで意味が分かるか」で決める。
 const CHANGELOG = [
   {
-    date: "2026-12-11 16:11", type:'update', group:'other', releaseFlag:'cloudBackup', helpId:'backup',
+    date: "2026-12-11 16:11", type:'update', group:'other', releaseFlag:'cloudBackupNotice', helpId:'backup',
     title:'Google でつないで、セーブデータをクラウドに預けられます',
     items:[
       '「データ引き継ぎ」に「クラウドに預ける」を足しました。Google とつなぐと、遊びの区切りごとにセーブデータを自動で預けます。',

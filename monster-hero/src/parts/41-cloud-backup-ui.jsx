@@ -243,7 +243,7 @@ function CloudConflictNotice() {
 }
 
 // ===== 段5: 設定の「データ引き継ぎ」の窓の入口(2026-12-11) =====
-// 公開の印 CLOUD_BACKUP_PUBLIC_RELEASE が false のあいだは、デバッグ設定を開いたことのある端末(mh_debug_entry_v1)にだけ出す。
+// 公開の印 CLOUD_BACKUP_PUBLIC_RELEASE が true なら全員に出す(2026-12-11 サイレント公開)。false に戻すと、デバッグ設定を開いたことのある端末(mh_debug_entry_v1)にだけ出る。
 // 今までの引き継ぎ(コード・.mhsave)はそのまま。この札はその上に足すだけ
 const cloudBackupEntryVisible = () => {
   if (CLOUD_BACKUP_PUBLIC_RELEASE) return true;
