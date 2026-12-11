@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: c81279e009e9aa72
+// source-sha256: 4d223704a8ea0c4c
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -76368,6 +76368,8 @@ const beatQuestLoadout = (sp, lv, saved) => {
 const BEAT_QUEST_GUTS_MAX = 100;
 const BEAT_QUEST_GUTS_REGEN = 20;
 const BEAT_QUEST_GUTS_REST = 45;
+const BEAT_QUEST_BOSS_ROUNDS = 4;
+const BEAT_QUEST_FOE_HURT = 1.6;
 const BEAT_QUEST_REST_ID = '__rest';
 const beatQuestTechCost = t => {
   const g = Math.max(8, Math.round((Number(t && t.guts) || 20) * 1.5));
@@ -76810,7 +76812,7 @@ const beatQuestTurnApply = (st0, perf, techId) => {
     const guardUp = Math.max(0, ...up.map(x => x.fx && x.fx.guardUp || 0));
     const foeHurt = up.reduce((n, x) => n + (x.fx && x.fx.foeHurt || 0), 0);
     const rg = Math.min(1, r + guardUp);
-    const power = Math.round((t ? t.power : 15) * 2.2 * st.foe.atk * [0, 0.8, 1, 1.25][st.tier] * (drained ? 0.75 : 1) * (1 + foeHurt));
+    const power = Math.round((t ? t.power : 15) * 2.2 * BEAT_QUEST_FOE_HURT * st.foe.atk * [0, 0.8, 1, 1.25][st.tier] * (drained ? 0.75 : 1) * (1 + foeHurt));
     const hurt = Math.round(power * (1 - rg));
     if (target === 'all') {
       const each = Math.round(hurt / 3);
@@ -76839,9 +76841,11 @@ const beatQuestTurnApply = (st0, perf, techId) => {
     });
   }
   st.queue.shift();
-  if (st.foe.hp <= 0) st.over = 'win';else if (st.members.every(m => m.hp <= 0)) st.over = 'lose';else {
+  const bossFight = (st.foe.kind || 'boss') === 'boss';
+  if (st.foe.hp <= 0 && !st.killed) st.killed = true;
+  if (st.foe.hp <= 0 && !bossFight) st.over = 'win';else if (st.members.every(m => m.hp <= 0)) st.over = 'lose';else {
     st.queue = st.queue.filter(q => q.who === 'foe' ? st.foe.hp > 0 : st.members[q.i].hp > 0);
-    if (!st.queue.length) {
+    if (!st.queue.length && bossFight && st.round >= BEAT_QUEST_BOSS_ROUNDS) st.over = st.killed ? 'win' : 'time';else if (!st.queue.length) {
       st.round += 1;
       st.queue = beatQuestTurnOrder(st);
       st.members.forEach(m => {
@@ -77248,6 +77252,7 @@ const BEAT_QUEST_BATTLE_CSS = `
 .mhqb-foe{position:relative;flex:1 0 200px;min-height:200px;border-radius:16px;border:1px solid #3b3566;background:radial-gradient(90% 70% at 50% 60%,#2a1650,#140f2a);overflow:hidden}
 .mhqb-foe img.art{position:absolute;left:50%;bottom:0;height:92%;max-width:80%;transform:translateX(-50%);object-fit:contain}
 .mhqb-foe img.art.hit{animation:mhqbHit .6s ease-out}
+.mhqb-foe img.art.down{opacity:.45;filter:grayscale(.6)}
 @keyframes mhqbHit{0%{filter:brightness(2.2)}20%{transform:translateX(calc(-50% - 10px))}40%{transform:translateX(calc(-50% + 8px))}60%{transform:translateX(calc(-50% - 4px))}100%{transform:translateX(-50%);filter:none}}
 .mhqb-foe .tag{position:absolute;left:12px;top:12px;right:12px}
 .mhqb-foe .tag b{font-size:16px;font-weight:900}
@@ -78186,7 +78191,7 @@ const BeatQuestBattle = ({
     className: "mhqb-foe"
   }, React.createElement("img", {
     key: `art${b.log.length}`,
-    className: `art${last && last.k === 'ally' ? ' hit' : ''}`,
+    className: `art${last && last.k === 'ally' ? ' hit' : ''}${b.killed ? ' down' : ''}`,
     src: beatQuestMonImg(b.foe.sp),
     alt: "",
     draggable: false
@@ -78198,7 +78203,7 @@ const BeatQuestBattle = ({
     className: "tag"
   }, React.createElement("b", null, b.foe.name), React.createElement("small", {
     className: `k-${b.foe.kind || 'boss'}`
-  }, kind.label, "・ラウンド ", b.round), React.createElement("div", {
+  }, kind.label, "・ラウンド ", b.round, (b.foe.kind || 'boss') === 'boss' ? `/${BEAT_QUEST_BOSS_ROUNDS}` : '', b.killed ? '・撃破・追い打ち' : ''), React.createElement("div", {
     className: "mhqb-hp"
   }, React.createElement("i", {
     style: {
@@ -78252,7 +78257,7 @@ const BeatQuestBattle = ({
     className: "mhqb-panel"
   }, b.over && run && Array.isArray(run.drop) && run.drop.length && !run.dropTaken ? React.createElement(React.Fragment, null, React.createElement("h3", {
     "data-beat-quest-over": true
-  }, b.over === 'win' ? `${b.foe.name} 撃破!${b.foe.kind === 'mimic' ? ' 宝箱だった' : ''}` : `パーティが倒れた(${run.step + 1}戦目)`), React.createElement("p", {
+  }, b.over === 'win' ? `${b.foe.name} 撃破!${b.foe.kind === 'mimic' ? ' 宝箱だった' : ''}` : b.over === 'time' ? `${b.foe.name}に逃げられた(${BEAT_QUEST_BOSS_ROUNDS}ラウンド)` : `パーティが倒れた(${run.step + 1}戦目)`), React.createElement("p", {
     className: "mhqb-num"
   }, "落とし物を1つ選ぶ"), React.createElement("div", {
     "data-beat-quest-drops": true,
@@ -78274,7 +78279,7 @@ const BeatQuestBattle = ({
     }
   }, "次の戦いへ ▶")) : b.over ? React.createElement(React.Fragment, null, React.createElement("h3", {
     "data-beat-quest-over": true
-  }, b.over === 'win' ? `${b.foe.name} 撃破! 遠征成功` : `パーティが倒れた(${run ? run.step + 1 : 1}戦目)`), React.createElement("p", {
+  }, b.over === 'win' ? `${b.foe.name} 撃破! 遠征成功` : b.over === 'time' ? `${b.foe.name}に逃げられた(${BEAT_QUEST_BOSS_ROUNDS}ラウンド)` : `パーティが倒れた(${run ? run.step + 1 : 1}戦目)`), React.createElement("p", {
     className: "mhqb-num"
   }, run && run.dropTaken ? `${BEAT_QUEST_GEAR_BY_ID[run.dropTaken].name}を手に入れた・` : '', "ボスへのダメージ ", (st.last ? st.last.dealt : b.dealt).toLocaleString(), st.last && st.last.newBest ? '(今週の最大を更新)' : '', "・経験値 +", st.last ? st.last.exp : 0), React.createElement(PlateButton, {
     "data-beat-quest-close": true,
