@@ -141,7 +141,7 @@ const RhythmBeatHubScreen = ({ onBack, onQuest, onDungeon, onEndless }) => {
     <div data-mh-screen data-rhythm-hub className={SCREEN_SHELL_CLASS}>
       <ScreenHead title="ビートダンジョン" onBack={onBack} backLabel="モード選びへ" />
       <style>{BEAT_QUEST_CSS}</style>
-      <div className="mhbq-hub">
+      <div className="mhbq-hub overflow-y-auto">
         {/* 主役: 今週のボスの大きな札(押すとビートクエスト) */}
         <button type="button" data-rhythm-hub-quest className="mhbq-boss mhbq-hubcard" onClick={onQuest}>
           <img className="art" src={boss.img} alt="" draggable={false} />
@@ -192,7 +192,7 @@ const BeatQuestScreen = ({ onBack, onPlay }) => {
   return (
     <div data-mh-screen data-beat-quest className="mhbq"><style>{BEAT_QUEST_CSS}</style>
       <div style={{ padding: '8px 16px 0' }}><ScreenHead title="ビートクエスト" onBack={onBack} backLabel="ダンジョンへ" compact /></div>
-      <div className="mhbq-body">
+      <div className="mhbq-body overflow-y-auto">
         {last && lastBoss ? (
           <div data-beat-quest-result className="mhbq-res">
             <div className={`band${last.won ? '' : ' lose'}`}>{last.won ? `${lastBoss.name} 撃破!` : `${lastBoss.name} に逃げられた`}</div>
