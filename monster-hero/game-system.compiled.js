@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 435dd1b6d0a8344d
+// source-sha256: b612c56afc7be389
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -87365,6 +87365,20 @@ function BreederMarketScreen({
     t: ''
   });
   const [sheet, setSheet] = useState(null);
+  const shortLandscapeQuery = '(orientation: landscape) and (max-height: 600px)';
+  const [shortLandscape, setShortLandscape] = useState(() => typeof window !== 'undefined' && typeof window.matchMedia === 'function' && window.matchMedia(shortLandscapeQuery).matches);
+  React.useEffect(() => {
+    if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return undefined;
+    const mql = window.matchMedia(shortLandscapeQuery);
+    const on = () => setShortLandscape(mql.matches);
+    on();
+    if (mql.addEventListener) {
+      mql.addEventListener('change', on);
+      return () => mql.removeEventListener('change', on);
+    }
+    mql.addListener(on);
+    return () => mql.removeListener(on);
+  }, []);
   const [sheetQuantity, setSheetQuantity] = useState(1);
   const [sheetPending, setSheetPending] = useState(false);
   const [perkTick, setPerkTick] = useState(0);
@@ -87847,17 +87861,46 @@ function BreederMarketScreen({
     }
     onBack();
   };
-  return React.createElement("div", {
-    "data-mh-screen": true,
-    className: SCREEN_SHELL_CLASS
-  }, React.createElement(ScreenHead, {
-    title: headerTitle,
-    accent: "text-amber-400",
-    onBack: handleBack,
-    icon: marketSection ? React.createElement("span", {
-      "aria-hidden": "true"
-    }, sectionMeta[marketSection].emoji) : null
-  }), React.createElement("div", {
+  const eventFlow = marketSection === 'event' && !shortLandscape;
+  const [eventBubbleCollapsed, setEventBubbleCollapsed] = useBubbleCollapse('market:event');
+  const eventTopEl = React.createElement(React.Fragment, null, !eventBubbleCollapsed && React.createElement("div", {
+    className: "w-full max-w-md mx-auto mb-2"
+  }, React.createElement(AssistantBubble, {
+    key: "market-event",
+    scene: "market",
+    compact: true,
+    collapseKey: "market:event",
+    collapseHidden: true,
+    condition: "shopEvent"
+  })), React.createElement("div", {
+    "data-market-balances": true,
+    "data-market-event-balance-line": true,
+    className: "mb-1 flex min-h-[44px] w-full items-center gap-2 rounded-xl border border-white/10 bg-slate-900/70 pl-3 pr-1"
+  }, React.createElement("span", {
+    "data-market-balance": "beatPoint",
+    className: "flex min-w-0 flex-1 items-center gap-1.5 whitespace-nowrap"
+  }, React.createElement("span", {
+    className: "text-[11px] font-bold text-slate-400"
+  }, MARKET_CURRENCY_META.beatPoint.have), React.createElement("span", {
+    "aria-hidden": "true",
+    className: "text-[13px]"
+  }, MARKET_CURRENCY_META.beatPoint.emoji), React.createElement("b", {
+    className: "text-[16px] font-black tabular-nums text-violet-100"
+  }, safeEventPoints.toLocaleString())), typeof BubbleFoldButton === 'function' && React.createElement(BubbleFoldButton, {
+    open: !eventBubbleCollapsed,
+    onToggle: () => setEventBubbleCollapsed(!eventBubbleCollapsed),
+    size: "sm",
+    "data-bubble-collapse": eventBubbleCollapsed ? undefined : ''
+  })));
+  const eventListRef = React.useRef(null);
+  const eventTabsRef = React.useRef(null);
+  React.useEffect(() => {
+    const list = eventListRef.current;
+    if (!list) return;
+    const tabsTop = eventFlow && eventTabsRef.current ? eventTabsRef.current.offsetTop : 0;
+    if (list.scrollTop > tabsTop) list.scrollTop = tabsTop;
+  }, [eventTab]);
+  const assistantBubbleEl = React.createElement("div", {
     className: "shrink-0 w-full max-w-md mx-auto mb-2"
   }, marketSection === 'card' ? React.createElement(AssistantBubble, {
     key: "card-shop",
@@ -87876,7 +87919,39 @@ function BreederMarketScreen({
       exchange: 'shopExchange',
       event: 'shopEvent'
     }[marketSection] || (Number.isFinite(CHEAPEST_GOLD_ITEM_COST) && gold < CHEAPEST_GOLD_ITEM_COST ? 'lowGold' : null)
-  })), !marketSection && React.createElement(PlaceHero, {
+  }));
+  const balanceBarEl = marketSection && marketSection !== 'card' ? React.createElement(MarketBalanceBar, {
+    balances: marketSection === 'diamond' ? [{
+      currency: 'diamond',
+      value: gold
+    }] : marketSection === 'breeder' ? [{
+      currency: 'breederPoint',
+      value: breederPoints
+    }] : marketSection === 'exchange' ? [{
+      currency: 'psyche',
+      value: psycheHave
+    }, {
+      currency: 'heroProofShard',
+      value: shardHave
+    }, {
+      currency: 'heroProof',
+      value: proofHave
+    }] : [{
+      currency: 'beatPoint',
+      value: safeEventPoints
+    }]
+  }) : null;
+  return React.createElement("div", {
+    "data-mh-screen": true,
+    className: SCREEN_SHELL_CLASS
+  }, React.createElement(ScreenHead, {
+    title: headerTitle,
+    accent: "text-amber-400",
+    onBack: handleBack,
+    icon: marketSection ? React.createElement("span", {
+      "aria-hidden": "true"
+    }, sectionMeta[marketSection].emoji) : null
+  }), marketSection !== 'event' && assistantBubbleEl, !marketSection && React.createElement(PlaceHero, {
     src: "images/home/market-scene.webp",
     pos: "50% 42%",
     className: "short w-full max-w-md mx-auto",
@@ -87935,27 +88010,9 @@ function BreederMarketScreen({
     }, MARKET_CURRENCY_META.diamond.emoji))), React.createElement(PlaceRow, {
       cols: shops.length <= 3 ? shops.length : 2
     }, shops.map(x => tile(x, 'small')))));
-  })(), marketSection && React.createElement(React.Fragment, null, marketSection !== 'card' && React.createElement(MarketBalanceBar, {
-    balances: marketSection === 'diamond' ? [{
-      currency: 'diamond',
-      value: gold
-    }] : marketSection === 'breeder' ? [{
-      currency: 'breederPoint',
-      value: breederPoints
-    }] : marketSection === 'exchange' ? [{
-      currency: 'psyche',
-      value: psycheHave
-    }, {
-      currency: 'heroProofShard',
-      value: shardHave
-    }, {
-      currency: 'heroProof',
-      value: proofHave
-    }] : [{
-      currency: 'beatPoint',
-      value: safeEventPoints
-    }]
-  }), marketExchangeError && !sheet && React.createElement(MarketNotice, null, marketExchangeError)), marketSection === 'diamond' && React.createElement(React.Fragment, null, React.createElement(ScreenTabs, {
+  })(), marketSection && React.createElement(React.Fragment, null, marketSection !== 'event' && balanceBarEl, marketSection === 'event' && !eventFlow && React.createElement("div", {
+    className: "mb-1 w-full max-w-md mx-auto shrink-0"
+  }, eventTopEl), !eventFlow && marketExchangeError && !sheet && React.createElement(MarketNotice, null, marketExchangeError)), marketSection === 'diamond' && React.createElement(React.Fragment, null, React.createElement(ScreenTabs, {
     value: activeDiamondTab,
     onChange: onSelectTab,
     items: diamondTabs.map(tab => ({
@@ -88141,9 +88198,21 @@ function BreederMarketScreen({
         onDetail: () => teaching && onOpenDetail(card || item, null, teaching)
       });
     }))));
-  })(), marketSection === 'event' && React.createElement(React.Fragment, null, renderSectionTabs('event', true), React.createElement("div", {
-    className: SCREEN_LIST_CLASS
-  }, (() => {
+  })(), marketSection === 'event' && React.createElement(React.Fragment, null, !eventFlow && renderSectionTabs('event', true), React.createElement("div", {
+    ref: eventListRef,
+    className: `${SCREEN_LIST_CLASS} relative`,
+    "data-market-event-flow": eventFlow ? '' : undefined
+  }, eventFlow && React.createElement(React.Fragment, null, eventTopEl, marketExchangeError && !sheet && React.createElement(MarketNotice, null, marketExchangeError), React.createElement("div", {
+    ref: eventTabsRef,
+    "aria-hidden": "true",
+    className: "h-0"
+  }), React.createElement("div", {
+    "data-market-event-tabs-sticky": true,
+    className: "sticky top-0 z-10 pt-1",
+    style: {
+      background: 'var(--mh-bg, #0b1020)'
+    }
+  }, renderSectionTabs('event', true))), (() => {
     const campaign = typeof rhythmEventPointCampaignAt === 'function' && !rhythmLimitedEventAt(Date.now()) ? rhythmEventPointCampaignAt(Date.now()) : null;
     return campaign ? React.createElement(MarketNotice, {
       tone: "info",
