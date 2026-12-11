@@ -12,7 +12,13 @@ const BEAT_QUEST_SONG_GRID = Object.freeze({
   sheriruth: Object.freeze({ bpm: 184.99, zeroMs: 711.6, endMs: 127000 }),
   humanoid: Object.freeze({ bpm: 159.005, zeroMs: 1267.2, endMs: 95000 }),
   evans: Object.freeze({ bpm: 184.975, zeroMs: 2135, endMs: 104000 }),
+  // 手下戦の曲(社長の決め r1211-035「ゲームにある戦いの曲を使う」)。モンヒロビートの曲ではないので、BGM の id(bgm)で鳴らす。
+  //   拍は tools/mode/rhythm-audio-tempo-v3.js で測った値(確からしさの低い「バトルテーマ by いちか」は外した)
+  bq_battle5: Object.freeze({ bpm: 170.0, zeroMs: 424, endMs: 245000, bgm: 'melo_battle_5', name: 'Battle #5' }),
+  bq_pro2: Object.freeze({ bpm: 173.86, zeroMs: 1230, endMs: 163000, bgm: 'original_pro_battle_02', name: 'プロ戦闘BGM 2' }),
+  bq_battle: Object.freeze({ bpm: 152.99, zeroMs: 625, endMs: 60000, bgm: 'original_battle', name: 'バトルテーマ' }),
 });
+const BEAT_QUEST_MINION_SONGS = Object.freeze(['bq_battle5', 'bq_pro2', 'bq_battle']);
 // ターン制の敵役(今週のボス)。実装済みのマスモン(絵と技表がそろう)と曲
 const BEAT_QUEST_TURN_BOSSES = Object.freeze([
   Object.freeze({ id: 'kyubi', sp: 'Kyubi', name: 'キュービ', songId: 'sheriruth', hp: 1200, atk: 1.0, speed: 62 }),
@@ -152,6 +158,13 @@ const beatQuestTechChart = (tech, songId, tier = 2, foe = false) => {
     if (out.some((o) => o.type === 'HOLD' && side(o.lane) === side(n.lane) && n.timeMs > o.timeMs - 30 && n.timeMs < o.endTimeMs + 40)) continue;
     out.push(n);
   }
+  // くじで間引かれすぎて4つに満たないときだけ、空いた拍へ左右交互にタップを足す(4つ以上ある譜面は変わらない)
+  for (let t = t0, k = 0; out.length < 4 && t <= tEnd; t += b, k++) {
+    const lane = k % 2 === 0 ? 1 : 4, sd = side(lane);
+    if (out.some((o) => Math.abs(o.timeMs - t) < 150 || (o.type === 'HOLD' && side(o.lane) === sd && t > o.timeMs - 30 && t < o.endTimeMs + 40))) continue;
+    out.push({ type: 'TAP', timeMs: Math.round(t), lane, subLane: lane * 2, subLaneWidth: 2 });
+    out.sort((a, z) => a.timeMs - z.timeMs || a.lane - z.lane);
+  }
   const level = [0, 8, 14, 20][Math.max(1, Math.min(3, tier))] + beatQuestTechStars(tech) * 2;
   return { notes: Object.freeze(out.map((n) => Object.freeze(n))), totalNotes: out.length, durationMs: Math.round(sec.endMs), laneCount: 6, level, section: sec };
 };
@@ -164,7 +177,10 @@ const beatQuestShortChart = (chart) => {
   return { ...chart, notes: Object.freeze(notes), totalNotes: notes.length, durationMs: Math.round(cut), section: { ...chart.section, endMs: cut } };
 };
 const beatQuestTechSong = (tech, boss, tier, foe, diffId, short = false) => {
-  const song = typeof RHYTHM_SONGS !== 'undefined' ? RHYTHM_SONGS.find((s) => s.songId === boss.songId) : null;
+  const rs = typeof RHYTHM_SONGS !== 'undefined' ? RHYTHM_SONGS.find((s) => s.songId === boss.songId) : null;
+  const g = BEAT_QUEST_SONG_GRID[boss.songId];
+  // 手下戦の曲はモンヒロビートの曲ではないので、BGM の id で鳴らす(ジャケットは無し)
+  const song = rs || (g && g.bgm ? { bgmTrackId: g.bgm, artwork: '' } : null);
   const full = beatQuestTechChart(tech, boss.songId, tier, foe);
   const chart = full && short ? beatQuestShortChart(full) : full;
   if (!song || !chart) return null;
@@ -272,6 +288,7 @@ const beatQuestTurnApply = (st0, perf, techId) => {
 };
 
 // ── 遠征(3戦・r1211-022 Q4・約5〜6分)。1戦目 手下 → 2戦目 手下かエリートかミミック → 3戦目 今週のボス ──
+// 曲は、手下戦(エリート・ミミックも)はゲームにある戦いの曲(BEAT_QUEST_MINION_SONGS から1つ・r1211-035)、ボス戦はボスの曲
 // 体力は次の戦いへ持ち越し、合間に少し戻る。倒れたらそこで遠征は終わり(そこまでの経験値はもらえる)。
 // ランキングの物差しは今週のボスへのダメージ(Q5)なので、ボス戦で与えた分だけを数える。遠征の途中は保存しない。
 const BEAT_QUEST_RUN_KINDS = Object.freeze({
@@ -295,7 +312,8 @@ const beatQuestRunPlan = ({ party, boss, seed = 1 }) => {
   const mk = (kind) => {
     if (kind === 'boss') return { kind, id: boss.id, sp: boss.sp, name: boss.name, songId: boss.songId, hp: boss.hp, atk: boss.atk, speed: boss.speed };
     const sp = pickSp(); const k = BEAT_QUEST_RUN_KINDS[kind]; const m = beatQuestMonOf(sp);
-    return { kind, id: `${kind}-${sp}`, sp, name: (m && m.name) || sp, songId: boss.songId, hp: Math.round(boss.hp * k.hp), atk: Math.round(boss.atk * k.atk * 100) / 100, speed: beatQuestSpeedOf(sp, 1) + k.speed };
+    const songId = BEAT_QUEST_MINION_SONGS[Math.floor(rnd() * BEAT_QUEST_MINION_SONGS.length)];
+    return { kind, id: `${kind}-${sp}`, sp, name: (m && m.name) || sp, songId, hp: Math.round(boss.hp * k.hp), atk: Math.round(boss.atk * k.atk * 100) / 100, speed: beatQuestSpeedOf(sp, 1) + k.speed };
   };
   return [mk('minion'), mk(beatQuestRunSecondKind(rnd())), mk('boss')];
 };

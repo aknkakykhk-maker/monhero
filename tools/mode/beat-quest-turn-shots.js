@@ -172,8 +172,9 @@ const HANDS = ([from, notesIn]) => {
       // ボスの曲は区間から鳴る(seek)。鳴り始めた区間の頭で曲の時計を止める
       await page.waitForFunction(() => { const s = window.__mhSong; return s && s.offset > 0; }, null, { timeout: 60000, polling: 50 });
       const info = await page.evaluate(() => { const s = window.__mhSong; const q = (window.__mhTestHooks && window.__mhTestHooks.rhythmNotes ? window.__mhTestHooks.rhythmNotes() : []); return { offset: s.offset, notes: q.map((n) => JSON.parse(JSON.stringify(n))) }; });
-      if (!audioFile) {
-        const src = await page.evaluate(() => { const b = beatQuestTurnWeeklyBoss(); const song = RHYTHM_SONGS.find((x) => x.songId === b.songId); const t = song && typeof BGM_TRACK_BY_ID !== 'undefined' ? BGM_TRACK_BY_ID[song.bgmTrackId] : null; return t && t.src ? String(t.src) : ''; });
+      { // 音はその戦いの曲(手下戦はゲームにある戦いの曲・ボス戦はボスの曲)
+        const src = await page.evaluate(() => { const st = BEAT_QUEST_STORE.get().battle; const id = (st && st.songId) || beatQuestTurnWeeklyBoss().songId; const song = RHYTHM_SONGS.find((x) => x.songId === id); const g = BEAT_QUEST_SONG_GRID[id]; const tid = song ? song.bgmTrackId : g && g.bgm; const t = tid && typeof BGM_TRACK_BY_ID !== 'undefined' ? BGM_TRACK_BY_ID[tid] : null; return t && t.src ? String(t.src) : ''; });
+        if (path.join(ROOT, 'monster-hero', src) !== audioFile) console.log(`  曲: ${src}`);
         audioFile = path.join(ROOT, 'monster-hero', src);
       }
       const from = info.offset + 0.2;

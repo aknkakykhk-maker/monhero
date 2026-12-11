@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: ff586f3210147643
+// source-sha256: d246e814f2b64a83
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -75793,8 +75793,30 @@ const BEAT_QUEST_SONG_GRID = Object.freeze({
     bpm: 184.975,
     zeroMs: 2135,
     endMs: 104000
+  }),
+  bq_battle5: Object.freeze({
+    bpm: 170.0,
+    zeroMs: 424,
+    endMs: 245000,
+    bgm: 'melo_battle_5',
+    name: 'Battle #5'
+  }),
+  bq_pro2: Object.freeze({
+    bpm: 173.86,
+    zeroMs: 1230,
+    endMs: 163000,
+    bgm: 'original_pro_battle_02',
+    name: 'プロ戦闘BGM 2'
+  }),
+  bq_battle: Object.freeze({
+    bpm: 152.99,
+    zeroMs: 625,
+    endMs: 60000,
+    bgm: 'original_battle',
+    name: 'バトルテーマ'
   })
 });
+const BEAT_QUEST_MINION_SONGS = Object.freeze(['bq_battle5', 'bq_pro2', 'bq_battle']);
 const BEAT_QUEST_TURN_BOSSES = Object.freeze([Object.freeze({
   id: 'kyubi',
   sp: 'Kyubi',
@@ -76107,6 +76129,19 @@ const beatQuestTechChart = (tech, songId, tier = 2, foe = false) => {
     if (out.some(o => o.type === 'HOLD' && side(o.lane) === side(n.lane) && n.timeMs > o.timeMs - 30 && n.timeMs < o.endTimeMs + 40)) continue;
     out.push(n);
   }
+  for (let t = t0, k = 0; out.length < 4 && t <= tEnd; t += b, k++) {
+    const lane = k % 2 === 0 ? 1 : 4,
+      sd = side(lane);
+    if (out.some(o => Math.abs(o.timeMs - t) < 150 || o.type === 'HOLD' && side(o.lane) === sd && t > o.timeMs - 30 && t < o.endTimeMs + 40)) continue;
+    out.push({
+      type: 'TAP',
+      timeMs: Math.round(t),
+      lane,
+      subLane: lane * 2,
+      subLaneWidth: 2
+    });
+    out.sort((a, z) => a.timeMs - z.timeMs || a.lane - z.lane);
+  }
   const level = [0, 8, 14, 20][Math.max(1, Math.min(3, tier))] + beatQuestTechStars(tech) * 2;
   return {
     notes: Object.freeze(out.map(n => Object.freeze(n))),
@@ -76132,7 +76167,12 @@ const beatQuestShortChart = chart => {
   };
 };
 const beatQuestTechSong = (tech, boss, tier, foe, diffId, short = false) => {
-  const song = typeof RHYTHM_SONGS !== 'undefined' ? RHYTHM_SONGS.find(s => s.songId === boss.songId) : null;
+  const rs = typeof RHYTHM_SONGS !== 'undefined' ? RHYTHM_SONGS.find(s => s.songId === boss.songId) : null;
+  const g = BEAT_QUEST_SONG_GRID[boss.songId];
+  const song = rs || (g && g.bgm ? {
+    bgmTrackId: g.bgm,
+    artwork: ''
+  } : null);
   const full = beatQuestTechChart(tech, boss.songId, tier, foe);
   const chart = full && short ? beatQuestShortChart(full) : full;
   if (!song || !chart) return null;
@@ -76442,12 +76482,13 @@ const beatQuestRunPlan = ({
     const sp = pickSp();
     const k = BEAT_QUEST_RUN_KINDS[kind];
     const m = beatQuestMonOf(sp);
+    const songId = BEAT_QUEST_MINION_SONGS[Math.floor(rnd() * BEAT_QUEST_MINION_SONGS.length)];
     return {
       kind,
       id: `${kind}-${sp}`,
       sp,
       name: m && m.name || sp,
-      songId: boss.songId,
+      songId,
       hp: Math.round(boss.hp * k.hp),
       atk: Math.round(boss.atk * k.atk * 100) / 100,
       speed: beatQuestSpeedOf(sp, 1) + k.speed
