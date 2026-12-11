@@ -11575,7 +11575,7 @@ const STORY_GUEST_SPEAKERS = [
   { id: 'ichika', name: 'イチーカ', role: 'ゲスト', speakBottom: true, emoji: '❄️', accent: '#93c5fd', image: 'images/monster-icons/face/snegurochka.png', expressions: [], defaultExpression: 'normal' },
   // ビートクエストの劇中のイチーカ(章9 霧の墓所の墓守・r1211-047「ゲームの中のゲーム」のそっくりな別人)。8表情の絵(2026-12-11 社長「これで入れる」)。
   //   上の ichika(クリスマスのレイド・事件簿)とは別の話し手にして、今までの見え方を変えない。
-  //   顔は助手と同じ並べ方(imageDir/face/ichika_<表情>.PNG)で表情ごとに選ばれる。全身の絵は imageDir/ichika_<表情>.PNG(1152x1600・尾びれの先と顔の真ん中をそろえた)
+  //   顔は助手と同じ並べ方(imageDir/face/ichika_<表情>.PNG)で表情ごとに選ばれる。全身の絵は imageDir/ichika_<表情>.PNG(1200x1600・尾びれの先の高さと体の中心をそろえた)
   //   元の絵: tools/art-sources/beat-quest/received/guests/ichika/v2/
   { id: 'ichika_bq', name: 'イチーカ', role: 'ゲスト', speakBottom: true, emoji: '❄️', accent: '#93c5fd', imageDir: 'images/story-guests/ichika-bq', imagePrefix: 'ichika', image: 'images/story-guests/ichika-bq/face/ichika_normal.PNG', expressions: ASSISTANT_EXPRESSIONS, defaultExpression: 'normal' },
   { id: 'mochimaru', name: 'もちまる', role: 'ゲスト', speakBottom: true, emoji: '🍡', accent: '#fca5a5', image: 'images/monster-icons/face/mocchi.png', expressions: [], defaultExpression: 'normal' },
