@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: 225d6f31e86be32e
+// generated-sha256: 065f16e9a956e5c2
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -24867,9 +24867,19 @@ const cloudPkceChallenge = async (verifier) => {
   return cloudB64Url(new Uint8Array(digest));
 };
 
-// ログインから戻る先は、いま開いているゲームの URL(問い合わせ・# を外した物)
+// ログインから戻る先は「ゲームの入口」(フォルダの URL)に決める(2026-12-11 窓口: Site URL に頼らない)。
+// Supabase は Redirect URLs に無い戻る先を Site URL へ置きかえるので、.../index.html で開いた人も
+// 入口 https://aknkakykhk-maker.github.io/monhero/monster-hero/ へ戻す(ファイル名・問い合わせ・# を外す)
+const CLOUD_AUTH_ENTRY_URL = 'https://aknkakykhk-maker.github.io/monhero/monster-hero/';
 const cloudAuthRedirectUrl = () => {
-  try { return window.location.origin + window.location.pathname; } catch (_) { return ''; }
+  try {
+    const origin = window.location.origin;
+    const dir = String(window.location.pathname || '/').replace(/[^/]*$/, '');
+    const here = origin + dir;
+    // 本番ではいつも決まった入口(Redirect URLs に入れた物と1字も違わない)
+    if (CLOUD_AUTH_ENTRY_URL.startsWith(origin + '/')) return CLOUD_AUTH_ENTRY_URL;
+    return here;
+  } catch (_) { return ''; }
 };
 
 // LINE・Instagram などのアプリ内ブラウザは Google がログインを断るので、押す前に止めて知らせる

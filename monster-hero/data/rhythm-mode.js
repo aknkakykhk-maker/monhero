@@ -88336,12 +88336,28 @@ const MU_ITSUWARI_NO_GAIKA_HELL_SCROLL_FX=Object.freeze([
   {at:'1:54.000',kind:'rush',len:480,reach:0.22,peak:0.3,quiet:true}, // 1:54.0 から降りてきて、1:54.49 のとどめの一打へ
   {at:'1:57.500',kind:'ease',from:1,to:0.1,len:1000}, // 最後の音が消えたら、だんだん遅く(0 ではなく 0.1)
 ]);
+// 止まりの間に判定のあるノーツだけ組1(ふつうの速さ)で流れ、止まっている画面の中を動いて見えていた(r1211-016 社長「止まるのも動くのも同時にしてほしい」)。
+// ノーツを抜かない止まり(ドンの切れ間・低音が抜ける所)は、その譜面のノーツの判定の前 MU_GAIKA_STOP_PRE ms〜後 MU_GAIKA_STOP_POST ms だけ動くように切り分け、
+// 組を付けない(全部のノーツが本体の表に乗ったまま、一緒に止まって一緒に動き出す)。ノーツの数・時刻は変えない
+const MU_GAIKA_STOP_PRE=60,MU_GAIKA_STOP_POST=20,MU_GAIKA_STOP_MIN=40;
+const muItsuwariNoGaikaFxChart=(chart,fx)=>{
+  const heads=chart.notes.map(n=>Number(n.timeMs)).filter(Number.isFinite).sort((a,b)=>a-b);
+  const out=[];
+  for(const f of fx){
+    if(f.kind!=='stop'||f.quiet){out.push(f);continue;}
+    const a=rhythmScrollFxMs(f.at),b=a+f.len;let pieces=[[a,b]];
+    for(const t of heads){if(t+MU_GAIKA_STOP_POST<=a||t-MU_GAIKA_STOP_PRE>=b)continue;
+      pieces=pieces.flatMap(([x,y])=>{const r=[];if(t-MU_GAIKA_STOP_PRE>x)r.push([x,Math.min(y,t-MU_GAIKA_STOP_PRE)]);if(t+MU_GAIKA_STOP_POST<y)r.push([Math.max(x,t+MU_GAIKA_STOP_POST),y]);return r;});}
+    for(const [x,y] of pieces)if(y-x>=MU_GAIKA_STOP_MIN)out.push({...f,at:x,len:y-x,group:false});
+  }
+  return rhythmScrollFxChart(chart,out);
+};
 const muItsuwariNoGaikaCharts=Object.freeze({
-  EASY:rhythmScrollFxChart(mhChart(1,muItsuwariNoGaikaEasyNotes,MU_ITSUWARI_NO_GAIKA_DURATION_MS,6),MU_ITSUWARI_NO_GAIKA_SCROLL_FX),
-  NORMAL:rhythmScrollFxChart(mhChart(3,muItsuwariNoGaikaNormalNotes,MU_ITSUWARI_NO_GAIKA_DURATION_MS,6),MU_ITSUWARI_NO_GAIKA_SCROLL_FX),
-  HARD:rhythmScrollFxChart(mhChart(5,muItsuwariNoGaikaHardNotes,MU_ITSUWARI_NO_GAIKA_DURATION_MS,6),MU_ITSUWARI_NO_GAIKA_SCROLL_FX),
-  EXPERT:rhythmScrollFxChart(mhChart(7,muItsuwariNoGaikaExpertNotes,MU_ITSUWARI_NO_GAIKA_DURATION_MS,6),MU_ITSUWARI_NO_GAIKA_SCROLL_FX),
-  MASTER:rhythmScrollFxChart(mhChart(9,muItsuwariNoGaikaMasterNotes,MU_ITSUWARI_NO_GAIKA_DURATION_MS,6),MU_ITSUWARI_NO_GAIKA_SCROLL_FX),
+  EASY:muItsuwariNoGaikaFxChart(mhChart(1,muItsuwariNoGaikaEasyNotes,MU_ITSUWARI_NO_GAIKA_DURATION_MS,6),MU_ITSUWARI_NO_GAIKA_SCROLL_FX),
+  NORMAL:muItsuwariNoGaikaFxChart(mhChart(3,muItsuwariNoGaikaNormalNotes,MU_ITSUWARI_NO_GAIKA_DURATION_MS,6),MU_ITSUWARI_NO_GAIKA_SCROLL_FX),
+  HARD:muItsuwariNoGaikaFxChart(mhChart(5,muItsuwariNoGaikaHardNotes,MU_ITSUWARI_NO_GAIKA_DURATION_MS,6),MU_ITSUWARI_NO_GAIKA_SCROLL_FX),
+  EXPERT:muItsuwariNoGaikaFxChart(mhChart(7,muItsuwariNoGaikaExpertNotes,MU_ITSUWARI_NO_GAIKA_DURATION_MS,6),MU_ITSUWARI_NO_GAIKA_SCROLL_FX),
+  MASTER:muItsuwariNoGaikaFxChart(mhChart(9,muItsuwariNoGaikaMasterNotes,MU_ITSUWARI_NO_GAIKA_DURATION_MS,6),MU_ITSUWARI_NO_GAIKA_SCROLL_FX),
 });
 // tools/mode/rhythm-hell-mix.js --song mu_itsuwari_no_gaika --write で目印の内側と Lv. を書く(手で書き換えない)
 const muItsuwariNoGaikaHellNotes=mhLazyNotes((t,h,f,s,T,F,S)=>[
@@ -88506,7 +88522,7 @@ const muItsuwariNoGaikaHellNotes=mhLazyNotes((t,h,f,s,T,F,S)=>[
   f(117662,8,2),
 // </mu-itsuwari-no-gaika-v3-hell-notes>
 ],mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
-const muItsuwariNoGaikaHellChart=rhythmScrollFxChart(mhChart(76,muItsuwariNoGaikaHellNotes,MU_ITSUWARI_NO_GAIKA_DURATION_MS,6),MU_ITSUWARI_NO_GAIKA_HELL_SCROLL_FX);
+const muItsuwariNoGaikaHellChart=muItsuwariNoGaikaFxChart(mhChart(76,muItsuwariNoGaikaHellNotes,MU_ITSUWARI_NO_GAIKA_DURATION_MS,6),MU_ITSUWARI_NO_GAIKA_HELL_SCROLL_FX);
 // the kiosk beat(2026-12-10・台帳 r1210-097)。tools/mode/rhythm-chart-v3-pipeline.js --track the_kiosk_beat --release が目印の内側を書く
 const THE_KIOSK_BEAT_DURATION_MS=185760;
 const theKioskBeatEasyNotes=mhLazyNotes((t,h,f,s)=>[
