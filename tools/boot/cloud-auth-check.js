@@ -26,6 +26,8 @@ const run = async () => {
   const store = new Map([['mh_gold', '123'], ['mh_masu_mons', '[{"id":1}]']]);
   const before = JSON.stringify([...store]);
   const calls = [];
+  const handoffs = new Map();
+  const nav = { standalone: false };
   let href = 'https://example.test/monhero/monster-hero/?code=abc123&keep=1';
   const tokenBody = { access_token: 'AT', refresh_token: 'RT', expires_in: 3600,
     user: { id: '11111111-2222-3333-4444-555555555555', email: 'x@example.test', identities: [{ provider: 'google' }] } };
@@ -33,9 +35,16 @@ const run = async () => {
     console, URL, URLSearchParams, TextEncoder, Promise, setTimeout, clearTimeout, AbortController, btoa: s => Buffer.from(s, 'binary').toString('base64'),
     SUPABASE_URL: 'https://sb.test', SUPABASE_KEY: 'sb_publishable_test',
     navigator: { userAgent: 'Mozilla/5.0 Safari' },
-    fetch: async (url, init) => { calls.push({ url, init }); return { ok: true, status: 200, json: async () => tokenBody }; },
+    fetch: async (url, init) => {
+      calls.push({ url, init });
+      if (url.includes('/rpc/cloud_handoff_put')) { const b = JSON.parse(init.body); handoffs.set(b.p_nonce, b.p_code); return { ok: true, status: 200, json: async () => ({ ok: true }) }; }
+      if (url.includes('/rpc/cloud_handoff_take')) { const b = JSON.parse(init.body); const c = handoffs.get(b.p_nonce); handoffs.delete(b.p_nonce); return { ok: true, status: 200, json: async () => (c ? { ok: true, code: c } : { ok: false, reason: 'none' }) }; }
+      return { ok: true, status: 200, json: async () => tokenBody };
+    },
+    CustomEvent: class { constructor(t, o) { this.type = t; this.detail = o && o.detail; } },
   };
   ctx.window = {
+    navigator: nav, dispatchEvent: () => true,
     localStorage: { getItem: k => (store.has(k) ? store.get(k) : null), setItem: (k, v) => store.set(k, String(v)), removeItem: k => store.delete(k) },
     get location() { const u = new URL(href); return { href, origin: u.origin, pathname: u.pathname, search: u.search, assign: (x) => { ctx.assigned = x; } }; },
     history: { state: null, replaceState: (_s, _t, url) => { href = new URL(url, href).href; } },
@@ -43,7 +52,7 @@ const run = async () => {
   };
   vm.createContext(ctx);
   // 起動時の受け取りは、合言葉が無いので何もしないはず
-  vm.runInContext(src + '\nthis.api={mhCloudSignIn,mhCloudHandleRedirect,mhCloudGetSession,mhCloudSignOut,normalizeCloudSession,cloudReadSession,boot:mhCloudAuthBoot};', ctx);
+  vm.runInContext(src + '\nthis.api={mhCloudTakeHandoff,mhCloudSignIn,mhCloudHandleRedirect,mhCloudGetSession,mhCloudSignOut,normalizeCloudSession,cloudReadSession,boot:mhCloudAuthBoot};', ctx);
   const api = ctx.api;
   check('合言葉が無い ?code= には触れない', (await api.boot) === null && href.includes('code=abc123') && calls.length === 0);
 
@@ -86,6 +95,44 @@ const run = async () => {
   store.set('mhcloud_auth_v1', JSON.stringify({ v: 1, access_token: 'A', refresh_token: 'R', expires_at: 9e9, user_id: '11111111-2222-3333-4444-555555555555', providers: [] }));
   await api.mhCloudSignOut();
   check('つなぎを外すと鍵を消す', !store.has('mhcloud_auth_v1'));
+
+  // ---- 段4: ホーム画面のアプリ(印 ?mhh= の受け渡し) ----
+  store.delete('mhcloud_auth_v1');
+  href = 'https://example.test/monhero/monster-hero/';
+  await api.mhCloudSignIn('google');
+  const plainTo = new URL(ctx.assigned).searchParams.get('redirect_to');
+  check('段4: ふつうのブラウザでは戻る先に印を付けない', !plainTo.includes('mhh='));
+  nav.standalone = true;
+  await api.mhCloudSignIn('google');
+  const appTo = new URL(new URL(ctx.assigned).searchParams.get('redirect_to'));
+  const nonce = appTo.searchParams.get('mhh');
+  const pk4 = JSON.parse(store.get('mhcloud_pkce_v1'));
+  check('段4: ホーム画面のアプリでは戻る先に使い捨ての印を付け、合言葉と一緒に控える', /^[A-Za-z0-9_-]{32,64}$/.test(nonce || '') && pk4.nonce === nonce && appTo.origin + appTo.pathname === 'https://example.test/monhero/monster-hero/');
+  // Safari 側: 同じ置き場を持たない(合言葉なし)ページに戻った
+  const appStore = new Map(store);
+  store.delete('mhcloud_pkce_v1');
+  href = `https://example.test/monhero/monster-hero/?mhh=${nonce}&code=CODE123`;
+  const callsBefore = calls.length;
+  const sent = await api.mhCloudHandleRedirect();
+  const newCalls = calls.slice(callsBefore).map(c => c.url);
+  check('段4: Safari 側は code を受け渡しの置き場へ預け、鍵には替えない', sent && sent.reason === 'handoff_sent' && handoffs.get(nonce) === 'CODE123' && !newCalls.some(u => u.includes('/auth/v1/token')) && !store.has('mhcloud_auth_v1'));
+  check('段4: Safari 側の URL から code と印を外す', !href.includes('code=') && !href.includes('mhh='));
+  // アプリへ戻った: 印で受け取り、アプリの合言葉で鍵に替える
+  store.clear(); appStore.forEach((v, k) => store.set(k, v));
+  href = 'https://example.test/monhero/monster-hero/';
+  const took = await api.mhCloudTakeHandoff();
+  const ex = calls.filter(c => c.url.includes('grant_type=pkce')).pop();
+  check('段4: アプリは印で受け取り、アプリの合言葉で鍵に替える', took && took.ok && JSON.parse(ex.init.body).auth_code === 'CODE123' && JSON.parse(ex.init.body).code_verifier === pk4.verifier && !!api.cloudReadSession());
+  check('段4: 受け取ったら合言葉も置き場も消える(二度受け取らない)', !store.has('mhcloud_pkce_v1') && !handoffs.has(nonce) && (await api.mhCloudTakeHandoff()) === null);
+  // 同じ置き場(アプリの中)に戻ってきたときは、ふつうに受け取る
+  store.delete('mhcloud_auth_v1');
+  await api.mhCloudSignIn('google');
+  const n2 = new URL(new URL(ctx.assigned).searchParams.get('redirect_to')).searchParams.get('mhh');
+  href = `https://example.test/monhero/monster-hero/?mhh=${n2}&code=CODE456`;
+  const direct = await api.mhCloudHandleRedirect();
+  check('段4: アプリの中に戻ってきたら、置き場を通さずそのまま受け取る', direct && direct.ok && !handoffs.has(n2) && !href.includes('mhh='));
+  nav.standalone = false;
+  store.delete('mhcloud_auth_v1');
 
   const after = JSON.stringify([...store].filter(([k]) => k.startsWith('mh_')));
   check('既存の mh_* は1つも変わっていない', after === before);

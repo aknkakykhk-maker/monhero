@@ -43,6 +43,12 @@ function CloudAuthDebugPanel() {
     });
     return () => { alive = false; };
   }, []);
+  // 段4: ホーム画面のアプリへログインが渡ったら読み直す
+  useEffect(() => {
+    const onAuth = () => { setSession(cloudReadSession()); setNote('Google でつなぎました'); };
+    window.addEventListener('mh-cloud-auth', onAuth);
+    return () => window.removeEventListener('mh-cloud-auth', onAuth);
+  }, []);
 
   const signIn = async (provider) => {
     setBusy(true); setNote('');
