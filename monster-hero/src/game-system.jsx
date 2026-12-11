@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: 4a2954f78cfa570a
+// generated-sha256: 8966b95d221e2aed
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -6603,7 +6603,7 @@ const Audio_ = (() => {
   // 曲は止めずに音量だけ0にするので、再生を終える・一時停止する・枠を閉じると、いま鳴っている曲がそのまま戻る
   let videoHold = false;
   // ツール「あつ～る」をゲームの上に開いているあいだ、音を全部止める(2026-12-11 社長の依頼)。
-  //   BGM は videoHold と同じ出口(masterOut)で絞り、効果音(Tone の出口)は消音、効果音・タップ音は鳴らさない。閉じたら開く前に戻す
+  //   BGM は videoHold と同じ出口(masterOut)で絞り、効果音(Tone の出口)は消音、タップ音は鳴らさない。閉じたら開く前に戻す
   let toolHold = false, toolHoldPrevToneMute = null;
   // AudioContextが「動いているつもりで止まっていないか」を見るための控え。
   // Androidでは state が running のままでも音が出なくなることがあり、state だけでは気づけない
@@ -8340,7 +8340,7 @@ const Audio_ = (() => {
   const nvAmbientResume = () => { if (nvAmbWant !== 'none' && nvAmb.kind !== nvAmbWant) void nvAmbient(nvAmbWant); };
   // ボタンのタップ音(音は fgSe.tap と同じ。通る口だけが uiBus)。全体ミュート(enabled)には従う。裏のバトルの音を止める印は見ない
   const uiTap = async () => { if (!enabled || toolHold) return; await ensure(); if (!Tone || !uiBus) return; const t = Tone.now(); const s = new Tone.Synth({ oscillator: { type: 'sine' }, envelope: { attack: 0.001, decay: 0.04, sustain: 0, release: 0.02 }, volume: -16 }).connect(uiBus); s.triggerAttackRelease('C6', '64n', t); setTimeout(() => { try { s.dispose(); } catch (e) {} }, 200); };
-  const se = Object.fromEntries(Object.entries(fgSe).map(([name, play]) => [name, (...args) => (backgroundSeQuiet || toolHold ? Promise.resolve() : play(...args))]));
+  const se = Object.fromEntries(Object.entries(fgSe).map(([name, play]) => [name, (...args) => (backgroundSeQuiet ? Promise.resolve() : play(...args))]));
 
   const setVideoHold = (on) => {
     videoHold = !!on;
