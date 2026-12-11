@@ -2171,10 +2171,11 @@ const BeatQuestScene = ({
   }[last.habit] || 'bob';
   const label = last.k === 'foe' ? `${b.foe.name}の「${last.tech}」` : `${who ? who.name || beatQuestMonName(who.sp) : ''}の「${last.tech}」`;
   const hurtEach = last.k === 'foe' ? last.target === 'all' ? Math.round(last.v / 3) : last.v : 0;
+  const sparkN = Math.round(10 + 14 * Math.min(1, amp));
   const sparks = last.k === 'ally' ? Array.from({
-    length: Math.round(10 + 14 * Math.min(1, amp))
-  }, (_, k, arr) => {
-    const ang = k / arr.length * Math.PI * 2 + k % 3 * 0.2;
+    length: sparkN
+  }, (_, k) => {
+    const ang = k / sparkN * Math.PI * 2 + k % 3 * 0.2;
     const d = 90 + k % 4 * 30;
     return {
       x: `${Math.cos(ang) * d}px`,

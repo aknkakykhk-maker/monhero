@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 513c7ae4dfe602f7
+// source-sha256: b527b70992ce8927
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -77723,10 +77723,11 @@ const BeatQuestScene = ({
   }[last.habit] || 'bob';
   const label = last.k === 'foe' ? `${b.foe.name}の「${last.tech}」` : `${who ? who.name || beatQuestMonName(who.sp) : ''}の「${last.tech}」`;
   const hurtEach = last.k === 'foe' ? last.target === 'all' ? Math.round(last.v / 3) : last.v : 0;
+  const sparkN = Math.round(10 + 14 * Math.min(1, amp));
   const sparks = last.k === 'ally' ? Array.from({
-    length: Math.round(10 + 14 * Math.min(1, amp))
-  }, (_, k, arr) => {
-    const ang = k / arr.length * Math.PI * 2 + k % 3 * 0.2;
+    length: sparkN
+  }, (_, k) => {
+    const ang = k / sparkN * Math.PI * 2 + k % 3 * 0.2;
     const d = 90 + k % 4 * 30;
     return {
       x: `${Math.cos(ang) * d}px`,

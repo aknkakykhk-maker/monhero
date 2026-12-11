@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: 5548beed5ea7f0ed
+// generated-sha256: b20d84097e20f587
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -46432,7 +46432,8 @@ const BeatQuestScene = ({ b, onDone }) => {
   const label = last.k === 'foe' ? `${b.foe.name}の「${last.tech}」` : `${who ? who.name || beatQuestMonName(who.sp) : ''}の「${last.tech}」`;
   const hurtEach = last.k === 'foe' ? (last.target === 'all' ? Math.round(last.v / 3) : last.v) : 0;
   // 当たった所から飛び散る粒(成績が良いほど多い)
-  const sparks = last.k === 'ally' ? Array.from({ length: Math.round(10 + 14 * Math.min(1, amp)) }, (_, k, arr) => { const ang = (k / arr.length) * Math.PI * 2 + (k % 3) * 0.2; const d = 90 + (k % 4) * 30; return { x: `${Math.cos(ang) * d}px`, y: `${Math.sin(ang) * d}px`, c: ['#fde047', '#fff', '#f9a8d4', '#7dd3fc'][k % 4] }; }) : [];
+  const sparkN = Math.round(10 + 14 * Math.min(1, amp));
+  const sparks = last.k === 'ally' ? Array.from({ length: sparkN }, (_, k) => { const ang = (k / sparkN) * Math.PI * 2 + (k % 3) * 0.2; const d = 90 + (k % 4) * 30; return { x: `${Math.cos(ang) * d}px`, y: `${Math.sin(ang) * d}px`, c: ['#fde047', '#fff', '#f9a8d4', '#7dd3fc'][k % 4] }; }) : [];
   return (
     <div data-beat-quest-scene={last.k} data-beat-quest-scene-big={big ? '1' : undefined} className={`mhqs mhqs-${last.k}${big ? ' big' : ''}`} style={{ '--amp': amp }} onClick={finish}>
       <div className="shake">

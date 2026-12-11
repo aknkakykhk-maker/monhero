@@ -198,12 +198,13 @@ const HANDS = ([from, notesIn]) => {
       await page.closeOverlays();
       await page.evaluate(HANDS, [from, info.notes]);
       const cdp = await page.context().newCDPSession(page);
-      const advance = (ms) => new Promise((res) => { cdp.once('Emulation.virtualTimeBudgetExpired', res); cdp.send('Emulation.setVirtualTimePolicy', { policy: 'advance', budget: ms }); });
+      const advance = (ms) => new Promise((res) => { const t = setTimeout(res, 5000); cdp.once('Emulation.virtualTimeBudgetExpired', () => { clearTimeout(t); res(); }); cdp.send('Emulation.setVirtualTimePolicy', { policy: 'advance', budget: ms }).catch(() => {}); }); // 演奏が終わって画面が替わると知らせが来ないことがあるので、5秒で諦める
       const lastMs = Math.max(...info.notes.map((n) => Number(n.endTimeMs) || Number(n.timeMs)));
       const len = Math.max(2, (lastMs / 1000 - from) + 0.2), frames = Math.round(len * FPS), dir = path.join(TMP, `${tag}-p${k}`); fs.mkdirSync(dir, { recursive: true });
       for (let q = 0; q < frames; q++) {
         await advance(1000 / FPS);
-        if (VIDEO && first) await page.screenshot({ path: path.join(dir, `${String(q).padStart(5, '0')}.png`) }); else await page.screenshot({ clip: { x: 0, y: 0, width: 2, height: 2 } });
+        if (await page.evaluate(() => !document.querySelector('[data-rhythm-play-area]')).catch(() => true)) break; // 演奏が終わって戻った
+        if (VIDEO && first) await page.screenshot({ path: path.join(dir, `${String(q).padStart(5, '0')}.png`), timeout: 8000 }).catch(() => {}); else await page.screenshot({ clip: { x: 0, y: 0, width: 2, height: 2 }, timeout: 8000 }).catch(() => {});
         if (q === Math.round(frames / 2)) await page.screenshot({ path: path.join(TMP, 'mid.png') }).then(() => ff(['-i', path.join(TMP, 'mid.png'), '-quality', '82', path.join(OUT, `turn${k + 1}-play-${tag}.webp`)]));
       }
       const playDir = dir; let sceneClip = '';
@@ -211,8 +212,11 @@ const HANDS = ([from, notesIn]) => {
       missTotal += Math.max(0, miss);
       const playClip = () => { if (!(VIDEO && first)) return; const mp4 = path.join(TMP, `c${String(clipNo++).padStart(3, '0')}.mp4`); ff(['-framerate', String(FPS), '-i', path.join(playDir, '%05d.png'), '-ss', String(from), '-t', String(len), '-i', audioFile, '-map', '0:v', '-map', '1:a', ...VOUT, '-shortest', mp4]); clips.push(mp4); };
       // 終わると自動でクエストの画面へ戻る(戻るまで時間を少しずつ進める。戻ると画面の曲を取ってくるので、通信の間は時間を進める設定にする)
-      const advanceNet = (ms) => new Promise((res) => { cdp.once('Emulation.virtualTimeBudgetExpired', res); cdp.send('Emulation.setVirtualTimePolicy', { policy: 'pauseIfNetworkFetchesPending', budget: ms }); });
+      const advanceNet = (ms) => new Promise((res) => { const t = setTimeout(res, 3000); cdp.once('Emulation.virtualTimeBudgetExpired', () => { clearTimeout(t); res(); }); cdp.send('Emulation.setVirtualTimePolicy', { policy: 'pauseIfNetworkFetchesPending', budget: ms }).catch(() => {}); });
       const tick = async () => { await advanceNet(100); await page.screenshot({ clip: { x: 0, y: 0, width: 2, height: 2 }, timeout: 8000 }).catch(() => {}); };
+      // 演奏は最後のノーツのすぐあとで終わる(r1211-036)。戻りは時間を普通に流して待つ(仮想の時間のままだと、画面の曲の通信で止まることがある)
+      await cdp.send('Emulation.setVirtualTimePolicy', { policy: 'advance' }).catch(() => {});
+      await page.waitForSelector('[data-beat-quest-battle]', { timeout: 30000 }).catch(() => {});
       for (let t = 0; t < 200; t++) { if (await page.evaluate(() => !!document.querySelector('[data-beat-quest-battle]'))) break; await tick(); }
       // 戻ってからの攻撃の場面(--scene: 約2.6秒を動画のコマで撮る。ほかは約0.4秒の1枚)
       {
@@ -244,7 +248,7 @@ const HANDS = ([from, notesIn]) => {
           const ins = [], fl = [];
           ses.forEach((se, q) => { const f = path.join(ROOT, 'monster-hero', se.src); if (!fs.existsSync(f)) return; ins.push('-i', f); fl.push(`[${ins.length / 2 + 1}:a]adelay=${se.at}|${se.at},aresample=44100[s${q}]`); });
           const labels = fl.map((x) => x.match(/\[(s\d+)\]$/)[1]);
-          const graph = labels.length ? `${fl.join(';')};[1:a]${labels.map((l) => `[${l}]`).join('')}amix=inputs=${labels.length + 1}:normalize=0:duration=first[aout]` : '[1:a]anull[aout]';
+          const graph = labels.length ? `${fl.join(';')};[1:a]${labels.map((l) => `[${l}]`).join('')}amix=inputs=${labels.length + 1}:normalize=0:duration=first,volume=0.55[aout]` : '[1:a]anull[aout]';
           ff(['-framerate', String(FPS), '-i', path.join(sdir, '%05d.png'), '-f', 'lavfi', '-t', String(n / FPS), '-i', 'anullsrc=r=44100:cl=stereo', ...ins, '-filter_complex', graph, '-map', '0:v', '-map', '[aout]', '-vf', `scale=${W}:${H}`, ...VOUT, '-t', String(n / FPS), sceneClip]);
         }
         console.log(`  場面のコマ: ${frames.length}`);
