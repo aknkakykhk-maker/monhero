@@ -101,6 +101,7 @@ const toJpeg = async (buf, name) => {
     if (PREVIEW) {
       fs.mkdirSync(PREVIEW, { recursive: true });
       // 確かめる用: ヘルプの一覧は読み込み時に決まるので、配信用JSの印をこの読み込みだけ真にする(ファイルは書き換えない)
+      await require('../boot/lib/whole-game').useWholeGame(page); // 本体を切れ端でなく丸ごと読ませる(書き換えを効かせる)
       await page.route(/game-system\.compiled\.js/, async (r) => {
         const body = fs.readFileSync(path.join(ROOT, 'monster-hero', 'game-system.compiled.js'), 'utf8').replace('monsucBeta3: false', 'monsucBeta3: true');
         await r.fulfill({ status: 200, contentType: 'text/javascript', body });

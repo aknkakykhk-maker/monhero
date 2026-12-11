@@ -59,6 +59,7 @@ const CLIMAX = 'ヒーローズファイナル';
         put('mh_inherited_unique_level_compensation_v1', true); put('mh_inherited_unique_level_compensation_pending_v1', false);
         put('mh_first_battle_done_v1', true);
       });
+      await require('./lib/whole-game').useWholeGame(page); // 本体を切れ端でなく丸ごと読ませる(書き換えを効かせる)
       await page.route(/game-system\.compiled\.js/, (route) => route.fulfill({ status: 200, contentType: 'application/javascript; charset=utf-8', body: compiledCupClosed }));
       await page.addInitScript(seedOnce);
       await page.addInitScript(([key, add, drop]) => {
