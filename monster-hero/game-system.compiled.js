@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 06c2690dd18978e6
+// source-sha256: 84e9f365e9295b37
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -8930,6 +8930,8 @@ const Audio_ = (() => {
     analyser = null,
     analyserData = null;
   let videoHold = false;
+  let toolHold = false,
+    toolHoldPrevToneMute = null;
   let ctxTimeMark = null,
     ctxRebuildCount = 0,
     toneLoadFailed = false;
@@ -13214,7 +13216,7 @@ const Audio_ = (() => {
     if (nvAmbWant !== 'none' && nvAmb.kind !== nvAmbWant) void nvAmbient(nvAmbWant);
   };
   const uiTap = async () => {
-    if (!enabled) return;
+    if (!enabled || toolHold) return;
     await ensure();
     if (!Tone || !uiBus) return;
     const t = Tone.now();
@@ -13250,6 +13252,25 @@ const Audio_ = (() => {
       masterOut.gain.value = videoHold ? 0 : 1;
     }
   };
+  const setToolHold = on => {
+    const next = !!on;
+    if (next === toolHold) return;
+    toolHold = next;
+    setVideoHold(next);
+    try {
+      const dest = Tone && Tone.Destination ? Tone.Destination : Tone && Tone.getDestination ? Tone.getDestination() : null;
+      if (dest) {
+        if (next) {
+          toolHoldPrevToneMute = !!dest.mute;
+          dest.mute = true;
+        } else {
+          dest.mute = toolHoldPrevToneMute === true;
+          toolHoldPrevToneMute = null;
+        }
+      }
+    } catch (e) {}
+  };
+  const isToolHold = () => toolHold;
   const setStoryEndFade = on => {
     if (!masterOut || !audioCtx) return;
     try {
@@ -13339,6 +13360,8 @@ const Audio_ = (() => {
     currentBgmKey: () => currentKey,
     isBackgroundSeQuiet,
     setVideoHold,
+    setToolHold,
+    isToolHold,
     videoGain,
     setStoryEndFade,
     setStoryOpenFade,
@@ -40734,6 +40757,9 @@ const cloudCollectLocal = () => {
       const key = ls.key(i);
       if (key && key.startsWith('mh_') && !cloudIsOwnKey(key)) data[key] = ls.getItem(key);
     }
+  } catch (_) {}
+  try {
+    if (typeof window.mhAddExtraBackupKeys === 'function') window.mhAddExtraBackupKeys(data);
   } catch (_) {}
   return data;
 };
@@ -79682,6 +79708,148 @@ function CloudBackupEntry() {
       setOpen(false);
       setTick(n => n + 1);
     }
+  }));
+}
+const ATSUTOOL_URL = 'atsutool/index.html';
+const atsutoolSrc = () => {
+  try {
+    return `${ATSUTOOL_URL}?v=${encodeURIComponent(String(typeof BUILD_DATE !== 'undefined' ? BUILD_DATE : ''))}`;
+  } catch (_) {
+    return ATSUTOOL_URL;
+  }
+};
+const atsutoolHoldSound = on => {
+  try {
+    if (typeof Audio_ !== 'undefined' && Audio_ && typeof Audio_.setToolHold === 'function') Audio_.setToolHold(on);
+  } catch (_) {}
+};
+function AtsutoolOverlay({
+  onClose
+}) {
+  useEffect(() => {
+    atsutoolHoldSound(true);
+    const html = document.documentElement;
+    const body = document.body;
+    const prev = {
+      html: html.style.overflow,
+      body: body.style.overflow
+    };
+    html.style.overflow = 'hidden';
+    body.style.overflow = 'hidden';
+    const onKey = e => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => {
+      window.removeEventListener('keydown', onKey);
+      html.style.overflow = prev.html;
+      body.style.overflow = prev.body;
+      atsutoolHoldSound(false);
+    };
+  }, []);
+  const stop = e => e.stopPropagation();
+  const node = React.createElement("div", {
+    "data-atsutool-overlay": true,
+    role: "dialog",
+    "aria-modal": "true",
+    "aria-label": "あつ～る",
+    onPointerDown: stop,
+    onClick: stop,
+    style: {
+      position: 'fixed',
+      inset: 0,
+      zIndex: 2147483000,
+      display: 'flex',
+      flexDirection: 'column',
+      background: '#0b1224'
+    }
+  }, React.createElement("div", {
+    style: {
+      flex: '0 0 auto',
+      paddingTop: 'env(safe-area-inset-top)',
+      paddingLeft: 'env(safe-area-inset-left)',
+      paddingRight: 'env(safe-area-inset-right)',
+      background: '#15213a',
+      borderBottom: '1px solid #354660'
+    }
+  }, React.createElement("div", {
+    style: {
+      height: 44,
+      display: 'flex',
+      alignItems: 'center',
+      gap: 8,
+      padding: '0 8px 0 16px'
+    }
+  }, React.createElement("b", {
+    style: {
+      flex: '1 1 auto',
+      minWidth: 0,
+      fontSize: 16,
+      fontWeight: 900,
+      color: '#edf2fa',
+      whiteSpace: 'nowrap'
+    }
+  }, "あつ～る"), React.createElement("button", {
+    type: "button",
+    "data-atsutool-close": true,
+    onClick: onClose,
+    style: {
+      flex: '0 0 auto',
+      minHeight: 44,
+      minWidth: 72,
+      padding: '0 12px',
+      borderRadius: 12,
+      border: '1px solid #55618a',
+      background: '#2a3350',
+      color: '#eef2ff',
+      fontSize: 13,
+      fontWeight: 900
+    }
+  }, "閉じる"))), React.createElement("iframe", {
+    "data-atsutool-frame": true,
+    title: "あつ～る",
+    src: atsutoolSrc(),
+    style: {
+      flex: '1 1 auto',
+      width: '100%',
+      minHeight: 0,
+      border: 0,
+      background: '#ffffff'
+    }
+  }));
+  const target = typeof rotationAwarePortalTarget === 'function' ? rotationAwarePortalTarget() : null;
+  return target && typeof ReactDOM !== 'undefined' && ReactDOM.createPortal ? ReactDOM.createPortal(node, target) : node;
+}
+function AtsutoolEntry() {
+  const [open, setOpen] = useState(false);
+  const stop = e => e.stopPropagation();
+  return React.createElement(React.Fragment, null, React.createElement("button", {
+    type: "button",
+    "data-atsutool-entry": true,
+    "aria-label": "あつ～るを開く",
+    onPointerDown: stop,
+    onClick: e => {
+      e.stopPropagation();
+      setOpen(true);
+    },
+    style: {
+      position: 'absolute',
+      zIndex: 40,
+      right: 'calc(8px + env(safe-area-inset-right))',
+      bottom: 'calc(8px + env(safe-area-inset-bottom))',
+      minWidth: 44,
+      minHeight: 44,
+      padding: '0 10px',
+      borderRadius: 12,
+      border: '1px solid rgba(255,255,255,0.16)',
+      background: 'rgba(11,18,36,0.38)',
+      color: 'rgba(237,242,250,0.6)',
+      fontSize: 11,
+      fontWeight: 700,
+      whiteSpace: 'nowrap'
+    }
+  }, "あつ～る"), open && React.createElement(AtsutoolOverlay, {
+    onClose: () => setOpen(false)
   }));
 }
 const PickerSheet = ({
@@ -349462,6 +349630,9 @@ function MonsterHeroGame() {
         const k = window.localStorage.key(i);
         if (k && k.startsWith('mh_')) data[k] = window.localStorage.getItem(k);
       }
+      try {
+        if (typeof window.mhAddExtraBackupKeys === 'function') window.mhAddExtraBackupKeys(data);
+      } catch {}
       const json = JSON.stringify(data);
       const code = btoa(unescape(encodeURIComponent(json)));
       setBackupCode(code);
@@ -349502,6 +349673,9 @@ function MonsterHeroGame() {
       if (k && k.startsWith('mh_')) data[k] = window.localStorage.getItem(k);
     }
     if (!Object.keys(data).length) return '';
+    try {
+      if (typeof window.mhAddExtraBackupKeys === 'function') window.mhAddExtraBackupKeys(data);
+    } catch {}
     return btoa(unescape(encodeURIComponent(JSON.stringify(data))));
   };
   const backupFileStamp = () => {
@@ -366455,7 +366629,7 @@ function MonsterHeroGame() {
     }
   }, React.createElement(Settings, {
     size: 19
-  }), React.createElement("span", null, "設定")))), React.createElement("button", {
+  }), React.createElement("span", null, "設定")))), !titleModal && typeof AtsutoolEntry === 'function' && React.createElement(AtsutoolEntry, null), React.createElement("button", {
     type: "button",
     className: "mh-title-start",
     disabled: !!titleModal || titleStarting,

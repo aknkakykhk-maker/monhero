@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: 8cf7d952947da59f
+// generated-sha256: 1b5ae14f81922792
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -6622,6 +6622,9 @@ const Audio_ = (() => {
   // 動画(お知らせの予告動画など)を再生しているあいだ、ゲームの音を出口(masterOut)で絞る(2026-11-02 社長「BGMを止めて公開」)。
   // 曲は止めずに音量だけ0にするので、再生を終える・一時停止する・枠を閉じると、いま鳴っている曲がそのまま戻る
   let videoHold = false;
+  // ツール「あつ～る」をゲームの上に開いているあいだ、音を全部止める(2026-12-11 社長の依頼)。
+  //   BGM は videoHold と同じ出口(masterOut)で絞り、効果音(Tone の出口)は消音、タップ音は鳴らさない。閉じたら開く前に戻す
+  let toolHold = false, toolHoldPrevToneMute = null;
   // AudioContextが「動いているつもりで止まっていないか」を見るための控え。
   // Androidでは state が running のままでも音が出なくなることがあり、state だけでは気づけない
   let ctxTimeMark = null, ctxRebuildCount = 0, toneLoadFailed = false;
@@ -8356,7 +8359,7 @@ const Audio_ = (() => {
   };
   const nvAmbientResume = () => { if (nvAmbWant !== 'none' && nvAmb.kind !== nvAmbWant) void nvAmbient(nvAmbWant); };
   // ボタンのタップ音(音は fgSe.tap と同じ。通る口だけが uiBus)。全体ミュート(enabled)には従う。裏のバトルの音を止める印は見ない
-  const uiTap = async () => { if (!enabled) return; await ensure(); if (!Tone || !uiBus) return; const t = Tone.now(); const s = new Tone.Synth({ oscillator: { type: 'sine' }, envelope: { attack: 0.001, decay: 0.04, sustain: 0, release: 0.02 }, volume: -16 }).connect(uiBus); s.triggerAttackRelease('C6', '64n', t); setTimeout(() => { try { s.dispose(); } catch (e) {} }, 200); };
+  const uiTap = async () => { if (!enabled || toolHold) return; await ensure(); if (!Tone || !uiBus) return; const t = Tone.now(); const s = new Tone.Synth({ oscillator: { type: 'sine' }, envelope: { attack: 0.001, decay: 0.04, sustain: 0, release: 0.02 }, volume: -16 }).connect(uiBus); s.triggerAttackRelease('C6', '64n', t); setTimeout(() => { try { s.dispose(); } catch (e) {} }, 200); };
   const se = Object.fromEntries(Object.entries(fgSe).map(([name, play]) => [name, (...args) => (backgroundSeQuiet ? Promise.resolve() : play(...args))]));
 
   const setVideoHold = (on) => {
@@ -8369,6 +8372,20 @@ const Audio_ = (() => {
       masterOut.gain.linearRampToValueAtTime(videoHold ? 0 : 1, at + 0.25);
     } catch (e) { masterOut.gain.value = videoHold ? 0 : 1; }
   };
+  const setToolHold = (on) => {
+    const next = !!on;
+    if (next === toolHold) return;
+    toolHold = next;
+    setVideoHold(next);
+    try {
+      const dest = Tone && Tone.Destination ? Tone.Destination : (Tone && Tone.getDestination ? Tone.getDestination() : null);
+      if (dest) {
+        if (next) { toolHoldPrevToneMute = !!dest.mute; dest.mute = true; }
+        else { dest.mute = toolHoldPrevToneMute === true; toolHoldPrevToneMute = null; }
+      }
+    } catch (e) {}
+  };
+  const isToolHold = () => toolHold;
   // お話の締め(終わりの札)のあいだ、BGM も効果音もゆっくり小さくする(2026-11-03 社長「最後のページが終わるとあっけない」)。
   //   on で 2.5秒かけて 0 へ、off で 0.25秒で元へ。予告動画の setVideoHold と同じ出口(masterOut)を使う
   const setStoryEndFade = (on) => {
@@ -8416,7 +8433,7 @@ const Audio_ = (() => {
     enabled,
     ambient: { kind: nvAmb.kind, clockOnClockBus: !!nvAmb.clockOnClockBus },
   });
-  return { nvAmbient, nvSynthOut, setNovelVolume, novelOutLevels, nvMeter, novelVolume: () => (nvVol ? { ...nvVol } : null), currentBgmKey: () => currentKey, isBackgroundSeQuiet, setVideoHold, videoGain, setStoryEndFade, setStoryOpenFade, playSeFile, fgPlaySeFile, preloadSE, playBGM, fadeToBGM, fadeOutBGM, stopBGM, setBgmOnce, startRhythmTrack, previewBGM, stopPreview, setEnabled, isEnabled, setSeVolume, setUiSeVolume, uiSeVolume, uiTap, setBgmVolume, unlock, resumeIfNeeded, setPageHidden, preloadBGM, prepareBGM, prepareSE, playJingle, ensurePlaying, isContextRunning, diagnose, playTestTone, repair, se, fgSe, setBackgroundSeQuiet };
+  return { nvAmbient, nvSynthOut, setNovelVolume, novelOutLevels, nvMeter, novelVolume: () => (nvVol ? { ...nvVol } : null), currentBgmKey: () => currentKey, isBackgroundSeQuiet, setVideoHold, setToolHold, isToolHold, videoGain, setStoryEndFade, setStoryOpenFade, playSeFile, fgPlaySeFile, preloadSE, playBGM, fadeToBGM, fadeOutBGM, stopBGM, setBgmOnce, startRhythmTrack, previewBGM, stopPreview, setEnabled, isEnabled, setSeVolume, setUiSeVolume, uiSeVolume, uiTap, setBgmVolume, unlock, resumeIfNeeded, setPageHidden, preloadBGM, prepareBGM, prepareSE, playJingle, ensurePlaying, isContextRunning, diagnose, playTestTone, repair, se, fgSe, setBackgroundSeQuiet };
 })();
 
 // ---- part: 14-success-sound.jsx ----
@@ -25249,6 +25266,8 @@ const cloudCollectLocal = () => {
       if (key && key.startsWith('mh_') && !cloudIsOwnKey(key)) data[key] = ls.getItem(key);
     }
   } catch (_) {}
+  // あつ～るの保存も一緒に預ける(引き継ぎのファイルと同じ。戻すときは mhApplyBackupRestore がセーブにあれば書き戻す)
+  try { if (typeof window.mhAddExtraBackupKeys === 'function') window.mhAddExtraBackupKeys(data); } catch (_) {}
   return data;
 };
 
@@ -48159,6 +48178,78 @@ function CloudBackupEntry() {
       <PlateButton thin className="shrink-0" data-cloud-entry-open onClick={() => setOpen(true)}>開く ▶</PlateButton>
       {open && <CloudBackupSheet zIndex={90010} onClose={() => { setOpen(false); setTick(n => n + 1); }}/>}
     </div>
+  );
+}
+
+// ---- part: 41-atsutool-launch.jsx ----
+// ===== ツール「あつ～る」の入口と重ね表示(2026-12-11 開発部クラフト・社長の依頼) =====
+// あつ～る本体は monster-hero/atsutool/index.html(独立した1ページの静的HTML。ゲームの parts とは混ぜない)。
+// - 入口: タイトル画面の右下に小さく薄く(ひっそり)。タイトル画面は全面が「始める」なので、押しても始まらないよう知らせを止める
+// - 重ね表示: 全画面に iframe で開く。上に細い帯「あつ～る」「閉じる」。開いている間は下の画面を送らせない
+// - 音: 開いている間は Audio_.setToolHold(true) で全部止め、閉じたら開く前の状態に戻す(もともとミュートなら鳴らないまま)
+// - 更新履歴・ヘルプ・助手の告知には載せない(社長の決め)
+// 版を付けて、公開のたびに新しい本体を読む(GitHub Pages のふつうのキャッシュで古いまま開かないように。sw.js は atsutool/ に手を出さない)
+const ATSUTOOL_URL = 'atsutool/index.html';
+const atsutoolSrc = () => { try { return `${ATSUTOOL_URL}?v=${encodeURIComponent(String(typeof BUILD_DATE !== 'undefined' ? BUILD_DATE : ''))}`; } catch (_) { return ATSUTOOL_URL; } };
+
+const atsutoolHoldSound = (on) => {
+  try { if (typeof Audio_ !== 'undefined' && Audio_ && typeof Audio_.setToolHold === 'function') Audio_.setToolHold(on); } catch (_) {}
+};
+
+function AtsutoolOverlay({ onClose }) {
+  useEffect(() => {
+    atsutoolHoldSound(true);
+    const html = document.documentElement;
+    const body = document.body;
+    const prev = { html: html.style.overflow, body: body.style.overflow };
+    html.style.overflow = 'hidden';
+    body.style.overflow = 'hidden';
+    const onKey = (e) => { if (e.key === 'Escape') onClose(); };
+    window.addEventListener('keydown', onKey);
+    return () => {
+      window.removeEventListener('keydown', onKey);
+      html.style.overflow = prev.html;
+      body.style.overflow = prev.body;
+      atsutoolHoldSound(false);
+    };
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const stop = (e) => e.stopPropagation();
+  const node = (
+    <div data-atsutool-overlay role="dialog" aria-modal="true" aria-label="あつ～る"
+      onPointerDown={stop} onClick={stop}
+      style={{ position: 'fixed', inset: 0, zIndex: 2147483000, display: 'flex', flexDirection: 'column', background: '#0b1224' }}>
+      <div style={{ flex: '0 0 auto', paddingTop: 'env(safe-area-inset-top)', paddingLeft: 'env(safe-area-inset-left)', paddingRight: 'env(safe-area-inset-right)', background: '#15213a', borderBottom: '1px solid #354660' }}>
+        <div style={{ height: 44, display: 'flex', alignItems: 'center', gap: 8, padding: '0 8px 0 16px' }}>
+          <b style={{ flex: '1 1 auto', minWidth: 0, fontSize: 16, fontWeight: 900, color: '#edf2fa', whiteSpace: 'nowrap' }}>あつ～る</b>
+          <button type="button" data-atsutool-close onClick={onClose}
+            style={{ flex: '0 0 auto', minHeight: 44, minWidth: 72, padding: '0 12px', borderRadius: 12, border: '1px solid #55618a', background: '#2a3350', color: '#eef2ff', fontSize: 13, fontWeight: 900 }}>閉じる</button>
+        </div>
+      </div>
+      <iframe data-atsutool-frame title="あつ～る" src={atsutoolSrc()}
+        style={{ flex: '1 1 auto', width: '100%', minHeight: 0, border: 0, background: '#ffffff' }}/>
+    </div>
+  );
+  const target = typeof rotationAwarePortalTarget === 'function' ? rotationAwarePortalTarget() : null;
+  return target && typeof ReactDOM !== 'undefined' && ReactDOM.createPortal ? ReactDOM.createPortal(node, target) : node;
+}
+
+function AtsutoolEntry() {
+  const [open, setOpen] = useState(false);
+  const stop = (e) => e.stopPropagation();
+  return (
+    <>
+      <button type="button" data-atsutool-entry aria-label="あつ～るを開く"
+        onPointerDown={stop} onClick={(e) => { e.stopPropagation(); setOpen(true); }}
+        style={{
+          position: 'absolute', zIndex: 40,
+          right: 'calc(8px + env(safe-area-inset-right))', bottom: 'calc(8px + env(safe-area-inset-bottom))',
+          minWidth: 44, minHeight: 44, padding: '0 10px', borderRadius: 12,
+          border: '1px solid rgba(255,255,255,0.16)', background: 'rgba(11,18,36,0.38)',
+          color: 'rgba(237,242,250,0.6)', fontSize: 11, fontWeight: 700, whiteSpace: 'nowrap',
+        }}>あつ～る</button>
+      {open && <AtsutoolOverlay onClose={() => setOpen(false)}/>}
+    </>
   );
 }
 
@@ -166241,6 +166332,8 @@ function MonsterHeroGame() {
         const k = window.localStorage.key(i);
         if (k && k.startsWith('mh_')) data[k] = window.localStorage.getItem(k);
       }
+      // あつ～るの保存も一緒に(data/mhsave-backup.js の一覧。端末にあるときだけ)
+      try { if (typeof window.mhAddExtraBackupKeys === 'function') window.mhAddExtraBackupKeys(data); } catch {}
       const json = JSON.stringify(data);
       const code = btoa(unescape(encodeURIComponent(json)));
       setBackupCode(code);
@@ -166272,6 +166365,8 @@ function MonsterHeroGame() {
       if (k && k.startsWith('mh_')) data[k] = window.localStorage.getItem(k);
     }
     if (!Object.keys(data).length) return '';
+    // あつ～るの保存も一緒に(mh_ のキーがあるときだけ書き出すのは今までどおり)
+    try { if (typeof window.mhAddExtraBackupKeys === 'function') window.mhAddExtraBackupKeys(data); } catch {}
     return btoa(unescape(encodeURIComponent(JSON.stringify(data))));
   };
   const backupFileStamp = () => {
@@ -178297,6 +178392,8 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
     <><main className={`mh-title-gate ${titleFromBoot?'from-boot':''}`} aria-label="Monster Hero タイトル画面">
       <img className="mh-title-backdrop" src={titleArtSrc(titleArt, titleShape)} alt="" aria-hidden="true"/><img className="mh-title-visual" src={titleArtSrc(titleArt, titleShape)} alt="モンスターヒーロー タイトル画面"/>
       <header className="mh-title-header"><div className="mh-title-build"><b>VERSION</b><span>{BUILD_DATE}</span><b>PLAYER ID</b><span>{titlePlayerId}</span></div><div className="mh-title-actions"><button onPointerDown={e=>e.stopPropagation()} onClick={e=>{e.stopPropagation();openChangelog()}}><Sparkles size={19}/><span>更新履歴</span>{hasUnreadChangelog&&<em data-changelog-entry-count={changelogUnreadCount} aria-label={`未読${changelogUnreadCount}件`}>{changelogUnreadCount>99?'99+':changelogUnreadCount}</em>}</button><button onPointerDown={e=>e.stopPropagation()} onClick={e=>{e.stopPropagation();setShowTitleSettings(true)}}><Settings size={19}/><span>設定</span></button></div></header>
+      {/* ツール「あつ～る」の入口(右下にひっそり・41-atsutool-launch.jsx)。更新履歴・ヘルプには載せない */}
+      {!titleModal&&typeof AtsutoolEntry==='function'&&<AtsutoolEntry/>}
       <button type="button" className="mh-title-start" disabled={!!titleModal || titleStarting} onPointerDown={startGame} aria-label="トップ画面へ進む"></button>{titleModal}
     </main>{updateNotice}{storageTroubleNotice}{typeof CloudConflictNotice==='function'&&<CloudConflictNotice/>}</>
   );

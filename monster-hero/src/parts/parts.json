@@ -287,6 +287,10 @@
       "role": "クラウドに預ける 段2 の窓 CloudBackupSheet(ログイン前・ログイン後・食い違い・戻す前の確認・消す)"
     },
     {
+      "file": "41-atsutool-launch.jsx",
+      "role": "ツール「あつ～る」(monster-hero/atsutool/)の入口(タイトル画面の右下)と全画面の重ね表示(iframe)。開いている間は音を止める"
+    },
+    {
       "file": "42-picker-sheet.jsx",
       "role": "共通部品: 一覧から選ぶ窓(PickerSheet)。アイコン・フレーム・好きなモンスターなど、増えていく一覧から選ぶ窓の共通の形(いまの選択を固定・検索・絞り込み・一覧だけスクロール)"
     },
