@@ -56,6 +56,7 @@ const CARD_CUP_STORY = 'card_cup_2026_10_31';
       await page.route(/supabase\.co/, (route) => route.fulfill({ status: 200, contentType: 'application/json', body: '[]' }));
       // 個人杯を公開したあと(2026-10-31)は、起動の HOME で個人杯のお話が流れ、見たことになってしまう(するとあつの行が出る)。
       // この検査では個人杯を公開前に戻して、HOME で流れないようにする
+      await require('./lib/whole-game').useWholeGame(page); // 本体を切れ端でなく丸ごと読ませる(書き換えを効かせる)
       await page.route(/game-system\.compiled\.js/, (route) => route.fulfill({ status: 200, contentType: 'application/javascript; charset=utf-8', body: compiledCupClosed }));
       await page.addInitScript(() => {
         const put = (k, v) => localStorage.setItem(k, JSON.stringify(v));
