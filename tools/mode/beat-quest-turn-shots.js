@@ -14,6 +14,7 @@ const args = process.argv.slice(2), argOf = (k, d) => { const i = args.indexOf(k
 const OUT = path.resolve(argOf('--out', '.')), PORT = Number(argOf('--port', 9416)), FPS = Number(argOf('--fps', 20));
 const SIZES = String(argOf('--sizes', '390x844')).split(',').map((s) => s.split('x').map(Number));
 const SCENE = args.includes('--scene'); // 戻ってからの攻撃の場面を動画に入れる(演出の前後を比べる)
+const DROPFULL = args.includes('--drop-full'); // 持ち物60個で落とし物の画面を撮る(いっぱいのときの扱い)
 const FOE = argOf('--foe', ''); // 1戦目の敵の種族(例 Eiki)。手下戦の曲を撮るとき
 const SHEET = args.includes('--sheet'), MASU = args.includes('--masu'), GEAR = args.includes('--gear'); // --gear … 見本の装備を置き、装備の窓を撮る // --masu … 撮るブラウザに育てたマスモン2体を置き、選ぶ窓で連れてくる // クエストの画面と技の付け替えの窓も撮る
 const RUN = args.includes('--run'), TURNS = Number(argOf('--turns', RUN ? 80 : 4)), VIDEO = args.includes('--video');
@@ -99,6 +100,7 @@ const HANDS = ([from, notesIn]) => {
       await page.route(/supabase\.co/, (r) => r.abort());
       await page.addInitScript(INIT);
       if (GEAR) await page.addInitScript(() => { localStorage.setItem('mh_beat_quest_gear_v1', JSON.stringify({ items: [{ uid: 'gs1', base: 'twin_bell' }, { uid: 'gs2', base: 'plain_sword' }, { uid: 'gs3', base: 'heavy_shield' }, { uid: 'gs4', base: 'mu_horn' }, { uid: 'gs5', base: 'hold_staff' }] })); localStorage.setItem('mh_beat_quest_loadout_v1', JSON.stringify({ Mocchi: { weapon: 'gs1', charm: 'gs3' }, Tiger: { weapon: 'gs2' } })); });
+      if (DROPFULL) await page.addInitScript(() => { const ids = ['plain_sword', 'plain_charm', 'twin_bell', 'heavy_shield', 'mu_horn']; localStorage.setItem('mh_beat_quest_gear_v1', JSON.stringify({ items: Array.from({ length: 60 }, (_, k) => ({ uid: `full${k}`, base: ids[k % ids.length] })) })); localStorage.setItem('mh_beat_quest_loadout_v1', JSON.stringify({ Mocchi: { weapon: 'full0' } })); });
       if (MASU) await page.addInitScript(() => { localStorage.setItem('mh_masu_mons', JSON.stringify([{ id: 'mm-shot-1', baseId: 'Golem', name: 'ゴロすけ', colors: ['#ff6b9d', '#ffd166', null], createdAt: 2 }, { id: 'mm-shot-2', baseId: 'Kyubi', name: 'こんこん', colors: ['#7dd3fc'], createdAt: 1 }])); });
       if (PARTY.length === 3) await page.addInitScript((sp) => { localStorage.setItem('mh_beat_quest_party_v1', JSON.stringify({ members: sp.map((x) => ({ sp: x, exp: 0 })), bank: {} })); }, PARTY);
       const clickText = (p) => page.evaluate((s) => { const rx = new RegExp(s); const x = [...document.querySelectorAll('button')].find((b) => rx.test((b.innerText || '').replace(/\s+/g, ' ').trim())); if (!x) return false; x.click(); return true; }, p);
@@ -158,6 +160,26 @@ const HANDS = ([from, notesIn]) => {
       }
       if (state) await page.evaluate(([b, rp]) => { if (!rp && typeof BEAT_QUEST_SCENE_SEEN === 'object') BEAT_QUEST_SCENE_SEEN.key = beatQuestSceneKey(b); return BEAT_QUEST_STORE.update(() => ({ battle: b })); }, [state, replay]); // 前の番の攻撃の場面は、新しいページで流し直さない
       else await page.evaluate(() => document.querySelector('[data-beat-quest-start]').click());
+      if (!state && DROPFULL) { // 持ち物がいっぱいのときの落とし物の画面
+        await page.waitForSelector('[data-beat-quest-battle]', { timeout: 15000 });
+        await page.evaluate(() => { const s = BEAT_QUEST_STORE.get(); const b = s.battle; BEAT_QUEST_SCENE_SEEN.key = beatQuestSceneKey(b); return BEAT_QUEST_STORE.update(() => ({ battle: { ...b, over: 'win', run: { ...b.run, drop: ['twin_bell', 'gamble_ring', 'mu_horn'], dropTaken: '' } } })); });
+        await page.waitForSelector('[data-beat-quest-drops]', { timeout: 15000 });
+        await shot(page, 'drop-full', 0);
+        await page.evaluate(() => document.querySelector('[data-beat-quest-drop-gear]').click());
+        await page.waitForSelector('[data-beat-quest-gear-sheet]', { timeout: 15000 });
+        await page.evaluate(() => document.querySelector('[data-beat-quest-discard]').click());
+        await page.waitForTimeout(300);
+        await shot(page, 'drop-full-discard', 0, true);
+        await page.evaluate(() => { const c = [...document.querySelectorAll('[data-beat-quest-gear-sheet] .mhqb-gear.drop')]; if (c[0]) c[0].click(); });
+        await page.waitForTimeout(500);
+        console.log(`  持ち物: ${await page.evaluate(() => BEAT_QUEST_STORE.get().gear.items.length)}`);
+        await page.evaluate(() => { const b = [...document.querySelectorAll('[role="dialog"] button')].find((x) => /^閉じる$/.test((x.innerText || '').trim())); if (b) b.click(); });
+        await page.waitForTimeout(300);
+        await page.evaluate(() => document.querySelector('[data-beat-quest-drops] button').click());
+        await page.waitForTimeout(500);
+        console.log(`  受け取った: ${await page.evaluate(() => BEAT_QUEST_STORE.get().battle.run.dropTaken)}・持ち物: ${await page.evaluate(() => BEAT_QUEST_STORE.get().gear.items.length)}`);
+        await shot(page, 'drop-full-after', 0);
+      }
       if (!state && FOE) { // 1戦目の敵を決める(手下戦の曲を確かめる)
         await page.waitForSelector('[data-beat-quest-battle]', { timeout: 15000 });
         await page.evaluate((sp) => { const s = BEAT_QUEST_STORE.get(); const b = s.battle; const f = { ...b.run.foes[0], sp, id: `minion-${sp}`, name: beatQuestMonName(sp), songId: beatQuestMinionSongOf(sp), speed: beatQuestSpeedOf(sp, 1) + 20 }; const nb = beatQuestTurnStart({ party: s.party, boss: f, tier: b.tier }); nb.run = { ...b.run, foes: [f, ...b.run.foes.slice(1)] }; return BEAT_QUEST_STORE.update(() => ({ battle: nb })); }, FOE);

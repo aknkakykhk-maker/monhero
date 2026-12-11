@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: f09fb13a6e4d5270
+// generated-sha256: 9815b702ad05463e
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -46245,6 +46245,8 @@ const BEAT_QUEST_BATTLE_CSS = `
 .mhqb-gear small.slot{color:#cbd5e1}
 .mhqb-gear small.gain{color:#a7f3d0}
 .mhqb-gear small.cost{color:#fca5a5}
+.mhqb-gear:disabled{opacity:.45;box-shadow:none}
+.mhqb-gear.drop{border-top-color:#ef4444;border-right-color:#ef4444;border-bottom-color:#ef4444}
 .mhqb-tech small{display:block;font-size:11px;font-weight:700;color:#fde68a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .mhqb-act{position:absolute;inset:0;pointer-events:none;overflow:hidden}
 .mhqb-act img,.mhqb-act i{position:absolute;opacity:0}
@@ -46519,12 +46521,12 @@ const BeatQuestTurnFx = ({ quest }) => {
 const beatQuestMonImg = (sp) => { const m = beatQuestMonOf(sp); return m ? m.imgUrl || '' : ''; };
 
 // ── 装備の札(③)。名前・レア度・枠・得・引き換え(無ければ「—」)の同じ4行。左の色の帯がレア度 ──
-const BeatQuestGearCard = ({ base, on = false, owner = '', onClick }) => {
+const BeatQuestGearCard = ({ base, on = false, owner = '', drop = false, off = false, onClick }) => {
   if (!base) return null;
   const r = BEAT_QUEST_RARITY_BY_ID[base.rarity] || BEAT_QUEST_RARITIES[0];
   const slot = BEAT_QUEST_GEAR_SLOTS.find((x) => x.id === base.slot);
   return (
-    <button type="button" className="mhqb-gear" aria-pressed={on} style={{ borderLeftColor: r.color }} onClick={onClick}>
+    <button type="button" className={`mhqb-gear${drop ? ' drop' : ''}`} aria-pressed={on} disabled={off} style={{ borderLeftColor: r.color }} onClick={onClick}>
       <b><em>{base.name}</em><i style={{ color: r.color }}>{r.name}</i></b>
       <small className="slot">{slot ? slot.name : ''}{owner ? `・${owner}` : ''}</small>
       <small className="gain">{base.gain}</small>
@@ -46536,6 +46538,7 @@ const BeatQuestGearCard = ({ base, on = false, owner = '', onClick }) => {
 const BeatQuestGearSheet = ({ st, onClose }) => {
   const [slot, setSlot] = React.useState(0);
   const [part, setPart] = React.useState('weapon');
+  const [discard, setDiscard] = React.useState(false); // 捨てる物を選ぶとき
   const party = st.party, m = party.members[slot] || party.members[0], key = beatQuestMemberKey(m);
   const mine = (st.loadout && st.loadout[key]) || {};
   const ownerOf = (uid) => { const k = Object.keys(st.loadout || {}).find((x) => Object.values(st.loadout[x]).includes(uid)); if (!k || k === key) return ''; const mm = party.members.find((x) => beatQuestMemberKey(x) === k); return mm ? (mm.name || beatQuestMonName(mm.sp)) : 'ほかのマスモン'; };
@@ -46559,9 +46562,14 @@ const BeatQuestGearSheet = ({ st, onClose }) => {
         </div>
         {items.length ? (
           <div className="mhqb-drops">
-            {items.map((it) => <BeatQuestGearCard key={it.uid} base={BEAT_QUEST_GEAR_BY_ID[it.base]} on={mine[part] === it.uid} owner={ownerOf(it.uid)} onClick={() => { void beatQuestEquip(key, part, mine[part] === it.uid ? null : it.uid); }} />)}
+            {items.map((it) => {
+              const worn = Object.values(st.loadout || {}).some((v) => Object.values(v).includes(it.uid));
+              return <BeatQuestGearCard key={it.uid} base={BEAT_QUEST_GEAR_BY_ID[it.base]} on={!discard && mine[part] === it.uid} owner={ownerOf(it.uid)} drop={discard && !worn} onClick={() => { if (discard) { if (!worn) void beatQuestDiscardGear(it.uid); return; } void beatQuestEquip(key, part, mine[part] === it.uid ? null : it.uid); }} />;
+            })}
           </div>
         ) : <p className="cnt"><small>この枠の装備はまだ無い。遠征の落とし物で手に入る</small></p>}
+        <p className="cnt">持ち物 {st.gear.items.length} / {BEAT_QUEST_GEAR_MAX}<small>{discard ? '押すと捨てる(付けている物は捨てない)' : ''}</small></p>
+        <PlateButton thin tone={discard ? 'danger' : undefined} data-beat-quest-discard onClick={() => setDiscard(!discard)}>{discard ? '捨てるのをやめる' : '捨てる物を選ぶ'}</PlateButton>
       </div>
     </ModalSheet>
   );
@@ -46634,6 +46642,8 @@ const BeatQuestBattle = ({ st, onBack, onPlay }) => {
   };
   const back = () => { beatQuestCarryStop(); void beatQuestTurnClose(); onBack(); };
   const mem = now && now.who === 'ally' ? b.members[now.i] : null;
+  const full = !!(st.gear && st.gear.items.length >= BEAT_QUEST_GEAR_MAX);
+  const [gearOpen, setGearOpen] = React.useState(false);
   const techs = mem ? mem.techs.map((id) => beatQuestTechById(mem.sp, id)).filter(Boolean) : [];
   const foeTech = now && now.who === 'foe' ? beatQuestFoeTechNow(b) : null;
   const aim = foeTech && beatQuestTechTarget(foeTech) === 'one' ? beatQuestFoeAim(b) : -1;
@@ -46698,17 +46708,21 @@ const BeatQuestBattle = ({ st, onBack, onPlay }) => {
       <div className="mhqb-panel">
         {b.over && run && Array.isArray(run.drop) && run.drop.length && !run.dropTaken ? (<>
           <h3 data-beat-quest-over>{b.over === 'win' ? `${b.foe.name} 撃破!${b.foe.kind === 'mimic' ? ' 宝箱だった' : ''}` : b.over === 'time' ? `${b.foe.name}に逃げられた(${BEAT_QUEST_BOSS_ROUNDS}ラウンド)` : `パーティが倒れた(${run.step + 1}戦目)`}</h3>
-          <p className="mhqb-num">落とし物を1つ選ぶ</p>
+          <p className="mhqb-num">{full ? `持ち物がいっぱい(${BEAT_QUEST_GEAR_MAX})。捨ててから受け取る` : '落とし物を1つ選ぶ'}</p>
           <div data-beat-quest-drops className="mhqb-drops">
-            {run.drop.map((id) => <BeatQuestGearCard key={id} base={BEAT_QUEST_GEAR_BY_ID[id]} onClick={() => { void beatQuestTakeDrop(id); }} />)}
+            {run.drop.map((id) => <BeatQuestGearCard key={id} base={BEAT_QUEST_GEAR_BY_ID[id]} off={full} onClick={() => { if (!full) void beatQuestTakeDrop(id); }} />)}
           </div>
+          {full ? <div className="mhqb-acts">
+            <PlateButton thin data-beat-quest-drop-skip onClick={() => { void beatQuestSkipDrop(); }}>受け取らない</PlateButton>
+            <PlateButton data-beat-quest-drop-gear onClick={() => setGearOpen(true)}>捨てる物を選ぶ ▶</PlateButton>
+          </div> : null}
         </>) : b.over && run && !run.ended ? (<>
           <h3 data-beat-quest-over>{b.foe.name} 撃破!</h3>
-          <p className="mhqb-num">{run.dropTaken ? `${BEAT_QUEST_GEAR_BY_ID[run.dropTaken].name}を手に入れた・` : ''}経験値 +{run.gained}・次の戦いの前に体力が少し戻る</p>
+          <p className="mhqb-num">{run.dropTaken && BEAT_QUEST_GEAR_BY_ID[run.dropTaken] ? `${BEAT_QUEST_GEAR_BY_ID[run.dropTaken].name}を手に入れた・` : ''}経験値 +{run.gained}・次の戦いの前に体力が少し戻る</p>
           <PlateButton data-beat-quest-next onClick={() => { void beatQuestRunAdvance(); }}>次の戦いへ ▶</PlateButton>
         </>) : b.over ? (<>
           <h3 data-beat-quest-over>{b.over === 'win' ? `${b.foe.name} 撃破! 遠征成功` : b.over === 'time' ? `${b.foe.name}に逃げられた(${BEAT_QUEST_BOSS_ROUNDS}ラウンド)` : `パーティが倒れた(${run ? run.step + 1 : 1}戦目)`}</h3>
-          <p className="mhqb-num">{run && run.dropTaken ? `${BEAT_QUEST_GEAR_BY_ID[run.dropTaken].name}を手に入れた・` : ''}ボスへのダメージ {(st.last ? st.last.dealt : b.dealt).toLocaleString()}{st.last && st.last.newBest ? '(今週の最大を更新)' : ''}・経験値 +{st.last ? st.last.exp : 0}</p>
+          <p className="mhqb-num">{run && run.dropTaken && BEAT_QUEST_GEAR_BY_ID[run.dropTaken] ? `${BEAT_QUEST_GEAR_BY_ID[run.dropTaken].name}を手に入れた・` : ''}ボスへのダメージ {(st.last ? st.last.dealt : b.dealt).toLocaleString()}{st.last && st.last.newBest ? '(今週の最大を更新)' : ''}・経験値 +{st.last ? st.last.exp : 0}</p>
           <PlateButton data-beat-quest-close onClick={() => { beatQuestCarryStop(); void beatQuestTurnClose(); }}>戻る</PlateButton>
         </>) : mem ? (<>
           <div className="head"><h3>{nameOf(mem)}の番</h3><small>ガッツ {gutsOf(mem)}</small></div>
@@ -46731,6 +46745,7 @@ const BeatQuestBattle = ({ st, onBack, onPlay }) => {
         </>) : null}
       </div>
       {scene && sceneLog ? <BeatQuestScene key={sceneKey} b={b} onDone={sceneDone} /> : null}
+      {gearOpen ? <BeatQuestGearSheet st={st} onClose={() => setGearOpen(false)} /> : null}
     </div>
   );
 };
@@ -75330,19 +75345,27 @@ const beatQuestSetTechs = (sp, ids) => BEAT_QUEST_STORE.update((s) => {
 });
 // 勝った戦いのあと、次の戦いへ(体力は持ち越し)
 const beatQuestRunAdvance = () => BEAT_QUEST_STORE.update((s) => (s.battle ? { battle: beatQuestRunNext(s.battle, s.party, { gear: s.gear, loadout: s.loadout }) } : null));
-// 落とし物を1つ受け取る(戦いのあと・1回だけ)。持ち物が上限なら、いちばん古い「ふつう」から外す
+// 落とし物を1つ受け取る(戦いのあと・1回だけ)。持ち物が上限なら受け取らない(勝手に外さない・ミハリの指摘)。捨ててから受け取るか、受け取らずに進む
 const beatQuestTakeDrop = (baseId) => BEAT_QUEST_STORE.update((s) => {
   const b = s.battle; const run = b && b.run;
   if (!run || !Array.isArray(run.drop) || !run.drop.includes(baseId) || run.dropTaken || !BEAT_QUEST_GEAR_BY_ID[baseId]) return null;
+  if (s.gear.items.length >= BEAT_QUEST_GEAR_MAX) return null;
   const uid = `g${Date.now().toString(36)}${Math.floor(Math.random() * 1e6).toString(36)}`;
-  let items = [...s.gear.items, { uid, base: baseId, rarity: BEAT_QUEST_GEAR_BY_ID[baseId].rarity }];
-  if (items.length > BEAT_QUEST_GEAR_MAX) {
-    const used = new Set(Object.values(s.loadout).flatMap((v) => Object.values(v)));
-    const k = items.findIndex((it) => it.rarity === 'N' && !used.has(it.uid));
-    items.splice(k >= 0 ? k : 0, 1);
-  }
-  const gear = beatQuestNormalizeGear({ items });
+  const gear = beatQuestNormalizeGear({ items: [...s.gear.items, { uid, base: baseId, rarity: BEAT_QUEST_GEAR_BY_ID[baseId].rarity }] });
   return { gear, loadout: beatQuestNormalizeLoadout(s.loadout, gear), battle: { ...b, run: { ...run, dropTaken: baseId } } };
+});
+// 落とし物を受け取らずに進む
+const beatQuestSkipDrop = () => BEAT_QUEST_STORE.update((s) => {
+  const b = s.battle; const run = b && b.run;
+  if (!run || run.dropTaken) return null;
+  return { battle: { ...b, run: { ...run, dropTaken: 'skip' } } };
+});
+// 持ち物を捨てる(付けている物は捨てない)
+const beatQuestDiscardGear = (uid) => BEAT_QUEST_STORE.update((s) => {
+  const used = new Set(Object.values(s.loadout).flatMap((v) => Object.values(v)));
+  if (used.has(uid) || !s.gear.items.some((it) => it.uid === uid)) return null;
+  const gear = beatQuestNormalizeGear({ items: s.gear.items.filter((it) => it.uid !== uid) });
+  return { gear, loadout: beatQuestNormalizeLoadout(s.loadout, gear) };
 });
 // 装備を付ける・外す(uid が null なら外す)。同じ物を別の子が付けていたら、そちらは外れる
 const beatQuestEquip = (key, slot, uid) => BEAT_QUEST_STORE.update((s) => {
