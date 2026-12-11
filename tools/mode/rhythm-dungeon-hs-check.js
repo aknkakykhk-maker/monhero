@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// ビートダンジョンのハクスラの追加(台帳 r1211-012)を確かめる。その1: 図鑑 / その2: 刻印の名前とレア度の見た目
+// ビートダンジョンのハクスラの追加(台帳 r1211-012)を確かめる。その1: 図鑑 / その2: 刻印の名前とレア度の見た目 / その3: 付けている物との比べ
 //   node tools/mode/rhythm-dungeon-hs-check.js
 // 見ること: 公開の印が偽のあいだは見る印の人だけ・保存は新しいキーに足すだけ・前からの持ち物も図鑑に載る・持ち込んだ物は数えない・手がかりに数字を書かない
 const fs = require('fs');
@@ -14,7 +14,7 @@ const src = read('monster-hero/src/parts/39-rhythm-dungeon.jsx');
 const screen = read('monster-hero/src/parts/80-screen-rhythm-dungeon.jsx');
 const ctx = { Math, Date, Number, JSON, Object, Array, Set, String };
 vm.createContext(ctx);
-vm.runInContext(`${src}\nthis.D={RHYTHM_DUNGEON_CODEX_KEY,rhythmDungeonCodexBases,rhythmDungeonNormalizeCodex,rhythmDungeonCodexAddRun,rhythmDungeonCodexCount,rhythmDungeonCodexHint,RHYTHM_DUNGEON_GEAR_BASES,rhythmDungeonItemName,RHYTHM_DUNGEON_AFFIX_NAMES,RHYTHM_DUNGEON_AFFIXES,rhythmDungeonGearStats};`, ctx);
+vm.runInContext(`${src}\nthis.D={RHYTHM_DUNGEON_CODEX_KEY,rhythmDungeonCodexBases,rhythmDungeonNormalizeCodex,rhythmDungeonCodexAddRun,rhythmDungeonCodexCount,rhythmDungeonCodexHint,RHYTHM_DUNGEON_GEAR_BASES,rhythmDungeonItemName,RHYTHM_DUNGEON_AFFIX_NAMES,RHYTHM_DUNGEON_AFFIXES,rhythmDungeonGearStats,rhythmDungeonCompareItems};`, ctx);
 const D = ctx.D;
 
 // 図鑑
@@ -59,6 +59,22 @@ const st = { loot: [{ uid: 'a', base: 'mochi_band', affixes: [{ k: 'life', v: 50
 ok('数字: 名前を付けても効果は同じ(名前は保存しない)', D.rhythmDungeonGearStats(st).life === 150 && !/rhythmDungeonItemName[^\n]*storeSet/.test(src));
 ok('公開の印: 刻印の名前は偽', /const RHYTHM_DUNGEON_NAMES_RELEASE = false;/.test(screen) && /rhythmDungeonNamesOn = \(\) => RHYTHM_DUNGEON_NAMES_RELEASE === true \|\| rhythmDungeonHsPreviewOn\(\)/.test(screen));
 ok('画面: 拾った画面・装備の中身・店で同じ名前を出す', (screen.match(/rhythmDungeonShownName\((it|sel)\)/g) || []).length >= 3);
+
+// その3: 比べ
+const band = { uid: 'b1', base: 'mochi_band', affixes: [{ k: 'life', v: 50 }], plus: 0 };     // 最大ライフ 150
+const band2 = { uid: 'b2', base: 'mochi_band', affixes: [{ k: 'score', v: 2 }], plus: 2 };     // 最大ライフ 120・点数 2
+const claw = { uid: 'c1', base: 'tiger_claw', affixes: [], plus: 0 };                            // 50コンボ 3
+const c1 = D.rhythmDungeonCompareItems(band2, band);
+ok('比べ: 下がる所は ▼・上がる所は ▲', JSON.stringify(c1.map((r) => [r.up, r.text])) === JSON.stringify([[false, '最大ライフ −30'], [true, '点数 +2%']]), JSON.stringify(c1));
+ok('比べ: 枠があいていれば全部 ▲', D.rhythmDungeonCompareItems(band, null).every((r) => r.up) && D.rhythmDungeonCompareItems(band, null)[0].text === '最大ライフ +150');
+ok('比べ: 同じ物なら何も出ない', D.rhythmDungeonCompareItems(band, band).length === 0);
+const c3 = D.rhythmDungeonCompareItems(claw, band);
+ok('比べ: 違う種類の効果も数字で並ぶ', c3.some((r) => !r.up && r.text === '最大ライフ −150') && c3.some((r) => r.up && r.text === '50コンボごとの点数 +3%'));
+const lens = { uid: 'l1', base: 'suezo_lens', affixes: [], plus: 0 }, plate = { uid: 'p1', base: 'golem_plate', affixes: [], plus: 0 };
+const c4 = D.rhythmDungeonCompareItems(lens, plate);
+ok('比べ: 数字でない効果は説明の文で ▲▼', c4.some((r) => r.up && /幕が半分/.test(r.text)) && c4.some((r) => !r.up && /MISS を GOOD に/.test(r.text)), JSON.stringify(c4));
+ok('比べ: ボスの階の減りは数字が大きいほど ▲(減りが少ない)', D.rhythmDungeonCompareItems({ uid: 'x1', base: 'mochi_band', affixes: [{ k: 'boss', v: 10 }], plus: 0 }, { uid: 'x2', base: 'mochi_band', affixes: [], plus: 0 })[0].text === 'ボスの階の減り −10%');
+ok('公開の印: 比べは偽', /const RHYTHM_DUNGEON_COMPARE_RELEASE = false;/.test(screen) && /rhythmDungeonCompareOn = \(\) => RHYTHM_DUNGEON_COMPARE_RELEASE === true \|\| rhythmDungeonHsPreviewOn\(\)/.test(screen));
 
 console.log(ng ? `NG ${ng} 件` : '全部 OK');
 process.exit(ng ? 1 : 0);

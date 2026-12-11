@@ -34,6 +34,18 @@ const rhythmDungeonCodexOn = () => RHYTHM_DUNGEON_CODEX_RELEASE === true || rhyt
 const RHYTHM_DUNGEON_NAMES_RELEASE = false; // 刻印の名前(接頭語・接尾語)とレア度の見た目(その2)
 const rhythmDungeonNamesOn = () => RHYTHM_DUNGEON_NAMES_RELEASE === true || rhythmDungeonHsPreviewOn();
 const rhythmDungeonShownName = (it) => rhythmDungeonItemName(it, rhythmDungeonNamesOn());
+const RHYTHM_DUNGEON_COMPARE_RELEASE = false; // 付けている物との比べ ▲▼(その3)
+const rhythmDungeonCompareOn = () => RHYTHM_DUNGEON_COMPARE_RELEASE === true || rhythmDungeonHsPreviewOn();
+// 比べの行(上がる ▲ 黄・下がる ▼ 赤)。4行まで、残りは「ほか n」
+const RhythmDungeonCompareRows = ({ next, now, slotName }) => {
+  const rows = rhythmDungeonCompareItems(next, now);
+  const head = now ? `いまの${slotName}「${rhythmDungeonShownName(now)}」と比べて` : `${slotName}の枠はあいている`;
+  return <div className="mhdg-cmp" data-rhythm-dungeon-compare>
+    <p className="hd">{head}</p>
+    {rows.length ? rows.slice(0, 4).map((r, i) => <p key={i} className={r.up ? 'up' : 'dn'} data-up={r.up ? '1' : '0'}><b>{r.up ? '▲' : '▼'}</b><span>{r.text}</span></p>) : <p className="eq">効果は同じ</p>}
+    {rows.length > 4 ? <p className="more">ほか {rows.length - 4}</p> : null}
+  </div>;
+};
 function RhythmDungeonHsPreviewSwitch() {
   const [on, setOn] = React.useState(() => rhythmDungeonHsPreviewOn());
   const set = (v) => { try { if (v) localStorage.setItem(RHYTHM_DUNGEON_HS_PREVIEW_KEY, '1'); else localStorage.removeItem(RHYTHM_DUNGEON_HS_PREVIEW_KEY); } catch (e) { /* 入れられなくても止めない */ } setOn(v); };
@@ -344,6 +356,14 @@ const RHYTHM_DUNGEON_CSS = `
 .mhdg-dt h3 em.lk{background:#1e293b;color:#cbd5e1}
 .mhdg-dt p{font-size:11px;font-weight:700;line-height:1.55;color:#e2e8f0}
 .mhdg-dt p.cmp{color:#c4b5fd}
+.mhdg-cmp{margin-top:4px;padding-top:4px;border-top:1px solid rgba(255,255,255,.12)}
+.mhdg-cmp p{display:flex;align-items:center;gap:4px;font-size:11px;font-weight:700;line-height:1.55;color:#e2e8f0}
+.mhdg-cmp p.hd{color:#c4b5fd;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+.mhdg-cmp p b{width:14px;flex-shrink:0;text-align:center}
+.mhdg-cmp p.up b,.mhdg-cmp p.up span{color:#fde047}
+.mhdg-cmp p.dn b,.mhdg-cmp p.dn span{color:#f87171}
+.mhdg-cmp p.eq,.mhdg-cmp p.more{color:#cbd5e1}
+.mhdg-found .mhdg-cmp{border:1px solid rgba(255,255,255,.16);border-radius:12px;background:rgba(18,10,44,.85);padding:4px 10px;margin:6px 0 2px}
 .mhdg-foot3>.mhg-plate.thin{flex:1 1 0}
 .mhdg-foot3>.mhg-plate:not(.thin){flex:1.3 1 0}
 .mhdg-dr.treasure{border-color:#b45309;background:linear-gradient(#451a03 0 60%,#2a1002 60%)}
@@ -595,7 +615,8 @@ const RhythmDungeonGearScreen = ({ st, onBack, css, endless = false }) => {
             {sel ? <>
               <h3><span className="t" data-rhythm-dungeon-item-name>{rhythmDungeonShownName(sel)}{sel.plus > 0 ? ` +${sel.plus}` : ''}</span><em className={`r-${sel.rarity}`}>{RHYTHM_DUNGEON_RARITY_BY_ID[sel.rarity].name}</em>{sel.lock ? <em className="lk">鍵</em> : null}</h3>
               {rhythmDungeonItemLines(sel).map((l, i) => <p key={i} className={l.kind}>{l.kind === 'sub' ? '刻印: ' : ''}{l.text}</p>)}
-              {nowIt ? <p className="cmp">いまの{RHYTHM_DUNGEON_SLOTS.find((x) => x.id === selBase.slot).name}: {RHYTHM_DUNGEON_GEAR_BY_ID[nowIt.base].name}</p> : null}
+              {rhythmDungeonCompareOn() && !worn ? <RhythmDungeonCompareRows next={sel} now={nowIt} slotName={RHYTHM_DUNGEON_SLOTS.find((x) => x.id === selBase.slot).name} />
+                : nowIt ? <p className="cmp">いまの{RHYTHM_DUNGEON_SLOTS.find((x) => x.id === selBase.slot).name}: {RHYTHM_DUNGEON_GEAR_BY_ID[nowIt.base].name}</p> : null}
               {endless ? <p className="cmp">素潜りで潜ると持ち込まない</p> : null}
             </> : <p className="mhdg-note">持ち物を選ぶと中身が出る</p>}
           </div>
@@ -903,7 +924,8 @@ const RhythmDungeonScreen = ({ kind = 'dungeon', onBack, onPlayFloor, bestRecord
             <div className={`mhdg-fx r-${it.rarity}`}>
               {rhythmDungeonItemLines(it).map((l, i) => <div key={i} className={`r ${l.kind}`}><span className="t">{l.kind === 'main' ? '効果' : '刻印'}</span><span>{l.text}</span></div>)}
             </div>
-            <p className="mhdg-note">{now ? `いま付けている「${nowName}」と入れ替えられる` : `${slot.name}の枠はあいている`} ・ 拾った物 {(run.loot || []).length}</p>
+            {rhythmDungeonCompareOn() ? <><RhythmDungeonCompareRows next={it} now={now} slotName={slot.name} /><p className="mhdg-note">拾った物 {(run.loot || []).length}</p></>
+              : <p className="mhdg-note">{now ? `いま付けている「${nowName}」と入れ替えられる` : `${slot.name}の枠はあいている`} ・ 拾った物 {(run.loot || []).length}</p>}
           </div>
         </div>
         <div className="mhdg-foot"><PlateButton thin data-rhythm-dungeon-found-equip disabled={busy} onClick={closeFound(true)}>すぐ付ける</PlateButton><PlateButton data-rhythm-dungeon-found-next disabled={busy} onClick={closeFound(false)}>次へ ▶</PlateButton></div>
