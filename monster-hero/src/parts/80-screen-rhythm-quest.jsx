@@ -13,17 +13,20 @@ const beatQuestOpen = () => BEAT_QUEST_RELEASE === true || beatQuestPreviewOn();
 
 // ── 保存の窓口(読み書きは1本の列に並べる) ──
 const BEAT_QUEST_STORE = (() => {
-  let state = { party: beatQuestNormalizeParty(null), best: beatQuestNormalizeBest(null), last: null, battle: null };
+  let state = { party: beatQuestNormalizeParty(null), best: beatQuestNormalizeBest(null), gear: { items: [] }, loadout: {}, last: null, battle: null };
   let loaded = false;
   let chain = Promise.resolve();
   const listeners = new Set();
   const emit = () => listeners.forEach((fn) => { try { fn(state); } catch (_) { /* 画面側の失敗で保存を止めない */ } });
   const readAll = async () => {
-    const [party, best] = await Promise.all([
+    const [party, best, gearRaw, loadoutRaw] = await Promise.all([
       storeGet(BEAT_QUEST_PARTY_KEY, null).catch(() => null),
       storeGet(BEAT_QUEST_BEST_KEY, null).catch(() => null),
+      storeGet(BEAT_QUEST_GEAR_KEY, null).catch(() => null),
+      storeGet(BEAT_QUEST_LOADOUT_KEY, null).catch(() => null),
     ]);
-    return { party: beatQuestNormalizeParty(party), best: beatQuestNormalizeBest(best), last: state.last, battle: state.battle };
+    const gear = beatQuestNormalizeGear(gearRaw);
+    return { party: beatQuestNormalizeParty(party), best: beatQuestNormalizeBest(best), gear, loadout: beatQuestNormalizeLoadout(loadoutRaw, gear), last: state.last, battle: state.battle };
   };
   return {
     get: () => state,
@@ -37,6 +40,8 @@ const BEAT_QUEST_STORE = (() => {
         const next = { ...state, ...patch };
         if ('party' in patch) await storeSet(BEAT_QUEST_PARTY_KEY, patch.party);
         if ('best' in patch) await storeSet(BEAT_QUEST_BEST_KEY, patch.best);
+        if ('gear' in patch) await storeSet(BEAT_QUEST_GEAR_KEY, patch.gear);
+        if ('loadout' in patch) await storeSet(BEAT_QUEST_LOADOUT_KEY, patch.loadout);
         state = next; emit();
       });
       return chain;
@@ -55,7 +60,7 @@ const BEAT_QUEST_TIER_DIFF = Object.freeze({ 1: 'NORMAL', 2: 'HARD', 3: 'EXPERT'
 // 遠征(3戦)を始める。敵の顔ぶれは毎回変わる(seed)
 const beatQuestTurnBegin = (tier) => BEAT_QUEST_STORE.update((s) => {
   const boss = beatQuestTurnWeeklyBoss();
-  return { battle: beatQuestRunStart({ party: s.party, boss, tier, seed: (Date.now() ^ Math.floor(Math.random() * 1e9)) >>> 0 }), last: null };
+  return { battle: beatQuestRunStart({ party: s.party, boss, tier, seed: (Date.now() ^ Math.floor(Math.random() * 1e9)) >>> 0, equip: { gear: s.gear, loadout: s.loadout } }), last: null };
 });
 // 「ためる」(技を使わずガッツを戻す。譜面は無い)
 const beatQuestTurnRest = () => BEAT_QUEST_STORE.update((s) => {
@@ -71,7 +76,28 @@ const beatQuestSetTechs = (sp, ids) => BEAT_QUEST_STORE.update((s) => {
   return { party: { ...s.party, techs } };
 });
 // 勝った戦いのあと、次の戦いへ(体力は持ち越し)
-const beatQuestRunAdvance = () => BEAT_QUEST_STORE.update((s) => (s.battle ? { battle: beatQuestRunNext(s.battle, s.party) } : null));
+const beatQuestRunAdvance = () => BEAT_QUEST_STORE.update((s) => (s.battle ? { battle: beatQuestRunNext(s.battle, s.party, { gear: s.gear, loadout: s.loadout }) } : null));
+// 落とし物を1つ受け取る(戦いのあと・1回だけ)。持ち物が上限なら、いちばん古い「ふつう」から外す
+const beatQuestTakeDrop = (baseId) => BEAT_QUEST_STORE.update((s) => {
+  const b = s.battle; const run = b && b.run;
+  if (!run || !Array.isArray(run.drop) || !run.drop.includes(baseId) || run.dropTaken || !BEAT_QUEST_GEAR_BY_ID[baseId]) return null;
+  const uid = `g${Date.now().toString(36)}${Math.floor(Math.random() * 1e6).toString(36)}`;
+  let items = [...s.gear.items, { uid, base: baseId, rarity: BEAT_QUEST_GEAR_BY_ID[baseId].rarity }];
+  if (items.length > BEAT_QUEST_GEAR_MAX) {
+    const used = new Set(Object.values(s.loadout).flatMap((v) => Object.values(v)));
+    const k = items.findIndex((it) => it.rarity === 'N' && !used.has(it.uid));
+    items.splice(k >= 0 ? k : 0, 1);
+  }
+  const gear = beatQuestNormalizeGear({ items });
+  return { gear, loadout: beatQuestNormalizeLoadout(s.loadout, gear), battle: { ...b, run: { ...run, dropTaken: baseId } } };
+});
+// 装備を付ける・外す(uid が null なら外す)。同じ物を別の子が付けていたら、そちらは外れる
+const beatQuestEquip = (key, slot, uid) => BEAT_QUEST_STORE.update((s) => {
+  const raw = {};
+  for (const [k, v] of Object.entries(s.loadout)) raw[k] = Object.fromEntries(Object.entries(v).filter(([sl, u]) => !(uid && u === uid) && !(k === key && sl === slot)));
+  if (uid) raw[key] = { ...(raw[key] || {}), [slot]: uid };
+  return { loadout: beatQuestNormalizeLoadout(raw, s.gear) };
+});
 const beatQuestTurnClose = () => BEAT_QUEST_STORE.update(() => ({ battle: null }));
 // 1つの技の短い譜面を終えたとき(本体の onComplete から)。成績で戦いを進め、勝ち負けが決まったら経験値と今週の最大ダメージを覚える
 const beatQuestTurnDone = async (result, quest) => {
@@ -81,7 +107,8 @@ const beatQuestTurnDone = async (result, quest) => {
     // 成績は技の型で数え方が変わる(精密・会心)。敵の番はふつうの数え方
     const now = beatQuestTurnNow(s.battle);
     const tech = now && now.who === 'ally' && quest.techId ? beatQuestTechById(s.battle.members[now.i].sp, quest.techId) : null;
-    const perf = beatQuestPerfOf(result, tech ? tech.habit : null);
+    const mem = now && now.who === 'ally' ? s.battle.members[now.i] : null;
+    const perf = beatQuestGearPerf(beatQuestPerfOf(result, tech ? tech.habit : null), mem && mem.fx, result && result.questNotes);
     const battle = beatQuestRunSettle(beatQuestTurnApply(s.battle, perf, quest.techId || null));
     if (!battle.over || (battle.run && !battle.run.ended)) return { battle };
     // 遠征が終わった(ボスを倒した・倒れた)。経験値は遠征の合計、ランキングの物差しはボスへのダメージだけ
@@ -131,6 +158,7 @@ const BEAT_QUEST_CSS = `
 .mhbq-mem small{font-size:11px;font-weight:700;color:#cbd5e1;white-space:nowrap}
 .mhbq-art{display:block;flex:0 0 auto;width:44px;height:44px;border-radius:12px;border:2px solid;background:#0f0b22;overflow:hidden}
 .mhbq-art img{display:block;width:100%;height:100%;border:0!important;border-radius:0!important;object-fit:contain}
+.mhbq-two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
 .mhbq-pick-h{font-size:11px;font-weight:700;color:#cbd5e1;margin:8px 0 4px}
 .mhbq-mem .bar{width:70%;height:4px;border-radius:999px;background:#2a2340;overflow:hidden}
 .mhbq-mem .bar i{display:block;height:100%;background:#a78bfa}
@@ -435,6 +463,7 @@ const BeatQuestScreen = ({ onBack, onPlay }) => {
   const [diff, setDiff] = React.useState('HARD');
   const [pickSlot, setPickSlot] = React.useState(null);
   const [techOpen, setTechOpen] = React.useState(false);
+  const [gearOpen, setGearOpen] = React.useState(false);
   const [showLast, setShowLast] = React.useState(true);
   const party = st.party;
   const el = BEAT_QUEST_ELEMENTS[boss.weak];
@@ -481,7 +510,10 @@ const BeatQuestScreen = ({ onBack, onPlay }) => {
             );
           })}
         </div>
-        <PlateButton thin data-beat-quest-techs-open onClick={() => setTechOpen(true)}>技の付け替え</PlateButton>
+        <div className="mhbq-two">
+          <PlateButton thin data-beat-quest-techs-open onClick={() => setTechOpen(true)}>技の付け替え</PlateButton>
+          <PlateButton thin data-beat-quest-gear-open onClick={() => setGearOpen(true)}>装備</PlateButton>
+        </div>
         <div data-beat-quest-diff className="mhbq-diff">
           {BEAT_QUEST_DIFFS.map((d) => <button key={d} type="button" aria-pressed={diff === d} onClick={() => setDiff(d)}>{d}</button>)}
         </div>
@@ -490,6 +522,7 @@ const BeatQuestScreen = ({ onBack, onPlay }) => {
       <div className="mhbq-ft"><PlateButton data-beat-quest-start disabled={!song} onClick={start}>遠征に出る ▶</PlateButton></div>
       {pickSlot !== null ? <BeatQuestPickSheet slot={pickSlot} party={party} onClose={() => setPickSlot(null)} /> : null}
       {techOpen && typeof BeatQuestTechSheet === 'function' ? <BeatQuestTechSheet party={party} onClose={() => setTechOpen(false)} /> : null}
+      {gearOpen && typeof BeatQuestGearSheet === 'function' ? <BeatQuestGearSheet st={st} onClose={() => setGearOpen(false)} /> : null}
     </div>
   );
 };

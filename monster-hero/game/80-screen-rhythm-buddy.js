@@ -4388,6 +4388,10 @@ const BEAT_QUEST_STORE = (() => {
   let state = {
     party: beatQuestNormalizeParty(null),
     best: beatQuestNormalizeBest(null),
+    gear: {
+      items: []
+    },
+    loadout: {},
     last: null,
     battle: null
   };
@@ -4400,10 +4404,13 @@ const BEAT_QUEST_STORE = (() => {
     } catch (_) {}
   });
   const readAll = async () => {
-    const [party, best] = await Promise.all([storeGet(BEAT_QUEST_PARTY_KEY, null).catch(() => null), storeGet(BEAT_QUEST_BEST_KEY, null).catch(() => null)]);
+    const [party, best, gearRaw, loadoutRaw] = await Promise.all([storeGet(BEAT_QUEST_PARTY_KEY, null).catch(() => null), storeGet(BEAT_QUEST_BEST_KEY, null).catch(() => null), storeGet(BEAT_QUEST_GEAR_KEY, null).catch(() => null), storeGet(BEAT_QUEST_LOADOUT_KEY, null).catch(() => null)]);
+    const gear = beatQuestNormalizeGear(gearRaw);
     return {
       party: beatQuestNormalizeParty(party),
       best: beatQuestNormalizeBest(best),
+      gear,
+      loadout: beatQuestNormalizeLoadout(loadoutRaw, gear),
       last: state.last,
       battle: state.battle
     };
@@ -4436,6 +4443,8 @@ const BEAT_QUEST_STORE = (() => {
         };
         if ('party' in patch) await storeSet(BEAT_QUEST_PARTY_KEY, patch.party);
         if ('best' in patch) await storeSet(BEAT_QUEST_BEST_KEY, patch.best);
+        if ('gear' in patch) await storeSet(BEAT_QUEST_GEAR_KEY, patch.gear);
+        if ('loadout' in patch) await storeSet(BEAT_QUEST_LOADOUT_KEY, patch.loadout);
         state = next;
         emit();
       });
@@ -4468,7 +4477,11 @@ const beatQuestTurnBegin = tier => BEAT_QUEST_STORE.update(s => {
       party: s.party,
       boss,
       tier,
-      seed: (Date.now() ^ Math.floor(Math.random() * 1e9)) >>> 0
+      seed: (Date.now() ^ Math.floor(Math.random() * 1e9)) >>> 0,
+      equip: {
+        gear: s.gear,
+        loadout: s.loadout
+      }
     }),
     last: null
   };
@@ -4494,8 +4507,52 @@ const beatQuestSetTechs = (sp, ids) => BEAT_QUEST_STORE.update(s => {
   };
 });
 const beatQuestRunAdvance = () => BEAT_QUEST_STORE.update(s => s.battle ? {
-  battle: beatQuestRunNext(s.battle, s.party)
+  battle: beatQuestRunNext(s.battle, s.party, {
+    gear: s.gear,
+    loadout: s.loadout
+  })
 } : null);
+const beatQuestTakeDrop = baseId => BEAT_QUEST_STORE.update(s => {
+  const b = s.battle;
+  const run = b && b.run;
+  if (!run || !Array.isArray(run.drop) || !run.drop.includes(baseId) || run.dropTaken || !BEAT_QUEST_GEAR_BY_ID[baseId]) return null;
+  const uid = `g${Date.now().toString(36)}${Math.floor(Math.random() * 1e6).toString(36)}`;
+  let items = [...s.gear.items, {
+    uid,
+    base: baseId,
+    rarity: BEAT_QUEST_GEAR_BY_ID[baseId].rarity
+  }];
+  if (items.length > BEAT_QUEST_GEAR_MAX) {
+    const used = new Set(Object.values(s.loadout).flatMap(v => Object.values(v)));
+    const k = items.findIndex(it => it.rarity === 'N' && !used.has(it.uid));
+    items.splice(k >= 0 ? k : 0, 1);
+  }
+  const gear = beatQuestNormalizeGear({
+    items
+  });
+  return {
+    gear,
+    loadout: beatQuestNormalizeLoadout(s.loadout, gear),
+    battle: {
+      ...b,
+      run: {
+        ...run,
+        dropTaken: baseId
+      }
+    }
+  };
+});
+const beatQuestEquip = (key, slot, uid) => BEAT_QUEST_STORE.update(s => {
+  const raw = {};
+  for (const [k, v] of Object.entries(s.loadout)) raw[k] = Object.fromEntries(Object.entries(v).filter(([sl, u]) => !(uid && u === uid) && !(k === key && sl === slot)));
+  if (uid) raw[key] = {
+    ...(raw[key] || {}),
+    [slot]: uid
+  };
+  return {
+    loadout: beatQuestNormalizeLoadout(raw, s.gear)
+  };
+});
 const beatQuestTurnClose = () => BEAT_QUEST_STORE.update(() => ({
   battle: null
 }));
@@ -4505,7 +4562,8 @@ const beatQuestTurnDone = async (result, quest) => {
     if (!s.battle || s.battle.over) return null;
     const now = beatQuestTurnNow(s.battle);
     const tech = now && now.who === 'ally' && quest.techId ? beatQuestTechById(s.battle.members[now.i].sp, quest.techId) : null;
-    const perf = beatQuestPerfOf(result, tech ? tech.habit : null);
+    const mem = now && now.who === 'ally' ? s.battle.members[now.i] : null;
+    const perf = beatQuestGearPerf(beatQuestPerfOf(result, tech ? tech.habit : null), mem && mem.fx, result && result.questNotes);
     const battle = beatQuestRunSettle(beatQuestTurnApply(s.battle, perf, quest.techId || null));
     if (!battle.over || battle.run && !battle.run.ended) return {
       battle
@@ -4606,6 +4664,7 @@ const BEAT_QUEST_CSS = `
 .mhbq-mem small{font-size:11px;font-weight:700;color:#cbd5e1;white-space:nowrap}
 .mhbq-art{display:block;flex:0 0 auto;width:44px;height:44px;border-radius:12px;border:2px solid;background:#0f0b22;overflow:hidden}
 .mhbq-art img{display:block;width:100%;height:100%;border:0!important;border-radius:0!important;object-fit:contain}
+.mhbq-two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
 .mhbq-pick-h{font-size:11px;font-weight:700;color:#cbd5e1;margin:8px 0 4px}
 .mhbq-mem .bar{width:70%;height:4px;border-radius:999px;background:#2a2340;overflow:hidden}
 .mhbq-mem .bar i{display:block;height:100%;background:#a78bfa}
@@ -5149,6 +5208,7 @@ const BeatQuestScreen = ({
   const [diff, setDiff] = React.useState('HARD');
   const [pickSlot, setPickSlot] = React.useState(null);
   const [techOpen, setTechOpen] = React.useState(false);
+  const [gearOpen, setGearOpen] = React.useState(false);
   const [showLast, setShowLast] = React.useState(true);
   const party = st.party;
   const el = BEAT_QUEST_ELEMENTS[boss.weak];
@@ -5234,11 +5294,17 @@ const BeatQuestScreen = ({
         width: `${lv.need ? Math.round(lv.into / lv.need * 100) : 100}%`
       }
     })));
-  })), React.createElement(PlateButton, {
+  })), React.createElement("div", {
+    className: "mhbq-two"
+  }, React.createElement(PlateButton, {
     thin: true,
     "data-beat-quest-techs-open": true,
     onClick: () => setTechOpen(true)
-  }, "技の付け替え"), React.createElement("div", {
+  }, "技の付け替え"), React.createElement(PlateButton, {
+    thin: true,
+    "data-beat-quest-gear-open": true,
+    onClick: () => setGearOpen(true)
+  }, "装備")), React.createElement("div", {
     "data-beat-quest-diff": true,
     className: "mhbq-diff"
   }, BEAT_QUEST_DIFFS.map(d => React.createElement("button", {
@@ -5261,6 +5327,9 @@ const BeatQuestScreen = ({
   }) : null, techOpen && typeof BeatQuestTechSheet === 'function' ? React.createElement(BeatQuestTechSheet, {
     party: party,
     onClose: () => setTechOpen(false)
+  }) : null, gearOpen && typeof BeatQuestGearSheet === 'function' ? React.createElement(BeatQuestGearSheet, {
+    st: st,
+    onClose: () => setGearOpen(false)
   }) : null);
 };
 const BeatQuestPlayFx = ({
