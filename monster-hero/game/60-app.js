@@ -5520,6 +5520,8 @@ function MonsterHeroGame() {
     RHYTHM_MODE_SELECT: 'rhythmModeSelect',
     RHYTHM_DUNGEON: 'rhythmModeSelect',
     RHYTHM_ENDLESS: 'rhythmModeSelect',
+    RHYTHM_HUB: 'rhythmModeSelect',
+    RHYTHM_QUEST: 'rhythmModeSelect',
     RAID_JACK: 'home',
     RAID_JACK_PREP: 'home',
     FRIENDS: 'home',
@@ -30383,7 +30385,7 @@ function MonsterHeroGame() {
       gains: beatRankFx.gains,
       onClose: () => setBeatRankFx(null)
     }), gameState === 'RHYTHM_PLAY' && rhythmPlay && React.createElement(RhythmTapTest, {
-      dungeon: rhythmPlay.from === 'dungeon' ? rhythmPlay.dungeon || null : null,
+      dungeon: rhythmPlay.from === 'dungeon' || rhythmPlay.from === 'quest' ? rhythmPlay.dungeon || null : null,
       key: rhythmPlay.from === 'lineAdjust' && rhythmLineAdjust ? `line-adjust-${rhythmLineAdjust.key}` : rhythmPlay.from === 'preview' && rhythmPreview ? `option-preview-${rhythmPreview.key}` : undefined,
       raidPlay: rhythmPlay.from === 'raid',
       holdResultCount: rhythmPlay.from === 'raid' && !!raidDamageFx,
@@ -30411,6 +30413,24 @@ function MonsterHeroGame() {
         if (rhythmPlay.from === 'lineAdjust') return;
         if (rhythmPlay.from === 'preview') return;
         if (rhythmPlay.from === 'listen') return;
+        if (rhythmPlay.from === 'quest') {
+          if (rhythmPlay.dungeon && rhythmPlay.dungeon.quest && rhythmPlay.dungeon.quest.turn) {
+            if (typeof beatQuestTurnDone === 'function') await beatQuestTurnDone(result, rhythmPlay.dungeon.quest);
+            return;
+          }
+          if (result?.assist !== true) {
+            await grantBeatRankForResult(result, rhythmPlay);
+            await saveMissionProgress('beatPlay');
+            if (result?.cleared !== false) await saveMissionProgress('beatClear');
+            if (result?.cleared !== false) {
+              try {
+                setRhythmClearTotal(await addRhythmClearTotal());
+              } catch {}
+            }
+          }
+          if (typeof beatQuestFinishBattle === 'function') await beatQuestFinishBattle(result, rhythmPlay.dungeon && rhythmPlay.dungeon.quest);
+          return;
+        }
         if (rhythmPlay.from === 'raid') void completeRaidJackRhythm(result, rhythmPlay.song, rhythmPlay.difficulty);
         const assistBonus = rhythmPlay.from === 'multi' && rhythmAssistSessionEnabled() ? rhythmAssistSessionRewardBonusNow() : 0;
         const multiScale = rhythmPlay.from === 'multi' ? Math.round(rhythmMultiTotalScale(rhythmPlay.multiCount, rhythmPlay.multiStreak, rhythmPlay.multiCpus) * (1 + assistBonus) * 100) / 100 : 1;
@@ -30532,6 +30552,11 @@ function MonsterHeroGame() {
           exitRaidJackRhythmPlay();
           return;
         }
+        if (rhythmPlay.from === 'quest') {
+          setRhythmPlay(null);
+          setGameState('RHYTHM_QUEST');
+          return;
+        }
         if (rhythmPlay.from === 'dungeon') {
           if (typeof rhythmDungeonAbandonFloor === 'function') void rhythmDungeonAbandonFloor();
           setRhythmPlay(null);
@@ -30603,7 +30628,7 @@ function MonsterHeroGame() {
       kind: gameState === 'RHYTHM_ENDLESS' ? 'endless' : 'dungeon',
       bestRecords: rhythmBestRecords,
       rank: rhythmDungeonRankApi,
-      onBack: () => setGameState('RHYTHM_MODE_SELECT'),
+      onBack: () => setGameState(typeof beatQuestOpen === 'function' && beatQuestOpen() ? 'RHYTHM_HUB' : 'RHYTHM_MODE_SELECT'),
       onPlayFloor: (song, difficulty, config) => {
         if (rhythmSettings.quietDuringPlay) RHYTHM_QUIET_MODE.enter();
         setRhythmPlay({
@@ -30612,6 +30637,23 @@ function MonsterHeroGame() {
           from: 'dungeon',
           dungeon: config,
           dungeonBack: gameState
+        });
+        setGameState('RHYTHM_PLAY');
+      }
+    }), gameState === 'RHYTHM_HUB' && React.createElement(RhythmBeatHubScreen, {
+      onBack: () => setGameState('RHYTHM_MODE_SELECT'),
+      onQuest: () => setGameState('RHYTHM_QUEST'),
+      onDungeon: () => setGameState('RHYTHM_DUNGEON'),
+      onEndless: () => setGameState('RHYTHM_ENDLESS')
+    }), gameState === 'RHYTHM_QUEST' && React.createElement(BeatQuestScreen, {
+      onBack: () => setGameState('RHYTHM_HUB'),
+      onPlay: (song, difficulty, config) => {
+        if (rhythmSettings.quietDuringPlay) RHYTHM_QUIET_MODE.enter();
+        setRhythmPlay({
+          song,
+          difficulty,
+          from: 'quest',
+          dungeon: config
         });
         setGameState('RHYTHM_PLAY');
       }
@@ -30714,6 +30756,7 @@ function MonsterHeroGame() {
         onSolo: () => setGameState('RHYTHM_DEMO_HOME'),
         onDungeon: typeof rhythmDungeonOpen === 'function' && rhythmDungeonOpen() ? () => setGameState('RHYTHM_DUNGEON') : null,
         onEndless: () => setGameState('RHYTHM_ENDLESS'),
+        onHub: typeof rhythmDungeonOpen === 'function' && rhythmDungeonOpen() && typeof beatQuestOpen === 'function' && beatQuestOpen() ? () => setGameState('RHYTHM_HUB') : null,
         onHelp: () => {
           setRhythmHelpTopicId(null);
           setGameState('RHYTHM_DEMO_HELP');

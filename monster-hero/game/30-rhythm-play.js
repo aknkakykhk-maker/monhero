@@ -3234,6 +3234,10 @@ const RhythmTapTest = ({
   settingsIn = dungeonCursedSettings;
   const dungeonRef = useRef(dungeon);
   dungeonRef.current = dungeon;
+  const questMsGetter = useCallback(() => {
+    const r = runRef.current;
+    return r && r.audio && typeof r.audio.songTimeMs === 'function' ? r.audio.songTimeMs() : 0;
+  }, []);
   const dungeonStartLife = dungeon && Number.isFinite(Number(dungeon.startLife)) ? Math.max(1, Math.min(RHYTHM_LIFE_MAX, Number(dungeon.startLife))) : RHYTHM_LIFE_MAX;
   const tutorialProp = tutorial;
   tutorial = tutorial || !!lineAdjust;
@@ -5132,6 +5136,10 @@ const RhythmTapTest = ({
       const g = rhythmDungeonPlayGain(dg, run, judgment, rhythmNoteIsNodeBand(note) && judgment !== 'MISS' && !(Array.isArray(note._rhythmNodeGrades) && note._rhythmNodeGrades.includes('MISS')));
       if (g > 0 && dg.noHeal !== true) run.life = Math.min(RHYTHM_LIFE_MAX, run.life + g);else if (g < 0) run.life = Math.max(0, run.life + g);
     }
+    if (!tutorial && !calibrating && dungeonRef.current && dungeonRef.current.quest && typeof beatQuestOnJudge === 'function') {
+      const q = dungeonRef.current.quest;
+      run.life = beatQuestOnJudge(q.cfg, q.live, note, judgment, Number.isFinite(Number(note.timeMs)) ? Number(note.timeMs) : songTimeMs);
+    }
     let revived = false,
       abilityFlash = null;
     const stockRevive = rhythmConsumeKonjoStock(run.abilities, run.life);
@@ -5684,6 +5692,18 @@ const RhythmTapTest = ({
         celebrateTimerRef.current = null;
       }
     };
+  }, [view.status]);
+  const questTurnExitRef = useRef(false);
+  useEffect(() => {
+    if (!(dungeon && dungeon.quest && dungeon.quest.turn)) return;
+    if ((view.status === 'celebrate' || view.status === 'result') && !questTurnExitRef.current) {
+      questTurnExitRef.current = true;
+      const t = setTimeout(() => {
+        if (typeof onExit === 'function') onExit();
+      }, 350);
+      return () => clearTimeout(t);
+    }
+    return undefined;
   }, [view.status]);
   const skipCelebrate = () => {
     if (celebrateTimerRef.current) {
@@ -6607,7 +6627,7 @@ const RhythmTapTest = ({
     hudRef.current.set(rhythmHudInitial());
     {
       const introKey = `${song.songId}|${difficulty.id}`;
-      const introMs = tutorial || calibrating ? 0 : !multi && rhythmSongIntroLastKey === introKey ? RHYTHM_SONG_INTRO_RETRY_MS : RHYTHM_SONG_INTRO_MS;
+      const introMs = tutorial || calibrating || dungeon && dungeon.quest && dungeon.quest.turn ? 0 : !multi && rhythmSongIntroLastKey === introKey ? RHYTHM_SONG_INTRO_RETRY_MS : RHYTHM_SONG_INTRO_MS;
       const introShown = introMs > 0 && rhythmSongIntroVisible(settings);
       if (introMs > 0) rhythmSongIntroLastKey = introKey;
       const holds = new Set();
@@ -6836,6 +6856,11 @@ const RhythmTapTest = ({
     }
     rhythmSongPrepSignal(false, song.songId);
     audio.start();
+    if (dungeonRef.current && dungeonRef.current.quest && dungeonRef.current.quest.turn && Number(dungeonRef.current.quest.atMs) > 0 && typeof audio.seek === 'function') {
+      try {
+        await audio.seek(Number(dungeonRef.current.quest.atMs));
+      } catch {}
+    }
     rhythmSongPlaySignal(true, song.songId);
     scheduleTick();
   };
@@ -9368,6 +9393,12 @@ const RhythmTapTest = ({
     line: RHYTHM_JUDGMENT_LINE_Y.ratio,
     buddyLane: dungeonBuddyLane,
     buddyFace: dungeon.buddyFace || ''
+  }), dungeon && dungeon.quest && !tutorial && !calibrating && typeof BeatQuestPlayFx === 'function' && React.createElement(BeatQuestPlayFx, {
+    quest: dungeon.quest,
+    getMs: questMsGetter,
+    light: !!settings.lightweightMode
+  }), dungeon && dungeon.quest && dungeon.quest.turn && typeof BeatQuestTurnFx === 'function' && React.createElement(BeatQuestTurnFx, {
+    quest: dungeon.quest
   }), lineAdjust && lineAdjust.phase === 'set' && React.createElement(RhythmLineAdjustBands, {
     tick: skyLineTick
   }), calibrating && React.createElement("div", {

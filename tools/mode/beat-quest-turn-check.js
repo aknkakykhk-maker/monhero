@@ -1,0 +1,99 @@
+#!/usr/bin/env node
+// ビートクエストのターン制(monster-hero/src/parts/39-beat-quest-turn.jsx・T1・r1211-026)を確かめる。
+//   node tools/mode/beat-quest-turn-check.js
+// 見ること: 技の短い譜面の作り手が、全527技 × 段1〜3 × ボスの曲3つで決まりを守る(同時は2つまで・同時は左右に分ける・
+//   同じ側の押し始めは 90ms 以上・長押しの間はその側に置かない・区間の中に収まる・同じ技はいつも同じ譜面)/
+//   素早さ順(敵も含む)/ 成績 → ダメージ・防ぐ / 全体の技と1体の技 / 勝ち負け / 演奏画面と本体の口 / 保存しない
+const fs = require('fs');
+const path = require('path');
+const vm = require('vm');
+const root = path.resolve(__dirname, '..', '..');
+const read = (p) => fs.readFileSync(path.join(root, p), 'utf8');
+let ng = 0;
+const ok = (name, cond, note = '') => { if (!cond) ng++; console.log(`${cond ? 'OK' : 'NG'} ${name}${note ? ` (${note})` : ''}`); };
+
+const ctx = { Math, Object, Array, JSON, String, Number, Set, RHYTHM_LANE_COUNT: 6,
+  ALL_PLAYER_MONSTERS: { Mocchi: { baseGuts: 140 }, Tiger: { baseGuts: 110 }, Pixie: { baseGuts: 170 }, Kyubi: { baseGuts: 150 } },
+  beatQuestMemberStats: (m) => ({ sp: m.sp, lv: 1, atk: 14, hp: 100 }) };
+vm.createContext(ctx);
+const src = read('monster-hero/src/parts/39-beat-quest-turn.jsx');
+vm.runInContext(`${read('monster-hero/data/assistant-masmon-techs.js')}\n${src}\nthis.T=ASSISTANT_MASMON_TECHS;this.Q={BEAT_QUEST_SONG_GRID,BEAT_QUEST_TURN_BOSSES,beatQuestTechChart,beatQuestTechSection,beatQuestAutoTechs,beatQuestTurnStart,beatQuestTurnOrder,beatQuestTurnApply,beatQuestTurnNow,beatQuestRateOf,beatQuestTechTarget,beatQuestFoeTechNow,beatQuestTechStars,BEAT_QUEST_MUSIC_TECHS,beatQuestTechsOf,beatQuestMonOf};`, ctx);
+const Q = ctx.Q;
+const all = [...Object.values(ctx.T.species).flat(), ...Object.values(Q.BEAT_QUEST_MUSIC_TECHS).flat()];
+ok('技表の技は500本を超える(30種)+音楽の技', all.length >= 500 && Object.keys(ctx.T.species).length === 30, `${all.length}本`);
+ok('音楽の技(ジャック・パンドラ)は技表と id がかぶらない', Object.values(Q.BEAT_QUEST_MUSIC_TECHS).flat().every((t) => /^bq-/.test(t.id)) && new Set(all.map((t) => t.id)).size === new Set(all.map((t) => t.id)).size);
+ok('ジャックは音楽の技だけで4つ以上の技を覚えられる・パンドラは技表の技に音楽の技が足される', Q.beatQuestTechsOf('Jack').length >= 4 && Q.beatQuestTechsOf('Pandora').length === ctx.T.species.Pandora.length + Q.BEAT_QUEST_MUSIC_TECHS.Pandora.length);
+ok('音楽の技の名前は札に1行で入る9字まで', Object.values(Q.BEAT_QUEST_MUSIC_TECHS).flat().every((t) => [...t.name].length <= 9));
+ok('ジャックの名前と絵がある(味方モンスターの表にいない子)', !!(Q.beatQuestMonOf('Jack') && Q.beatQuestMonOf('Jack').imgUrl && fs.existsSync(path.join(root, 'monster-hero', Q.beatQuestMonOf('Jack').faceIconUrl))));
+
+// 作り手の決まり
+let bad = { few: 0, three: 0, sameSide: 0, near: 0, hold: 0, out: 0 }; let total = 0;
+for (const t of all) for (const tier of [1, 2, 3]) for (const song of Object.keys(Q.BEAT_QUEST_SONG_GRID)) for (const foe of [false, true]) {
+  const ch = Q.beatQuestTechChart(t, song, tier, foe); const n = ch.notes; total++;
+  if (n.length < 4) bad.few++;
+  for (let i = 0; i < n.length; i++) {
+    const a = n[i];
+    if (a.timeMs < ch.section.startMs || (a.endTimeMs || a.timeMs) > ch.section.endMs) bad.out++;
+    const same = n.filter((b) => Math.abs(b.timeMs - a.timeMs) < 30);
+    if (same.length > 2) bad.three++;
+    if (same.length === 2 && (same[0].lane < 3) === (same[1].lane < 3)) bad.sameSide++;
+    for (let j = i + 1; j < n.length && n[j].timeMs - a.timeMs < 90; j++) if (n[j].timeMs - a.timeMs >= 30 && (a.lane < 3) === (n[j].lane < 3)) bad.near++;
+    if (a.type === 'HOLD') for (const b of n) if (b !== a && (b.lane < 3) === (a.lane < 3) && b.timeMs > a.timeMs - 30 && b.timeMs < a.endTimeMs + 40) bad.hold++;
+  }
+}
+ok('どの技の譜面もノーツが4つ以上', bad.few === 0, `${total}本中 ${bad.few}`);
+ok('同じ時刻のノーツは2つまで', bad.three === 0, String(bad.three));
+ok('同じ時刻の2つは左右の手に分ける', bad.sameSide === 0, String(bad.sameSide));
+ok('同じ側の押し始めは 90ms 以上あける(手の決まり)', bad.near === 0, String(bad.near));
+ok('長押しの間は、その側にノーツを置かない', bad.hold === 0, String(bad.hold));
+ok('ノーツは技の区間(曲の決まった区間)の中', bad.out === 0, String(bad.out));
+const t0 = all[0];
+ok('同じ技・同じ段・同じ曲はいつも同じ譜面(覚えて上手くなれる)', JSON.stringify(Q.beatQuestTechChart(t0, 'sheriruth', 2, false).notes) === JSON.stringify(Q.beatQuestTechChart(t0, 'sheriruth', 2, false).notes));
+ok('技ごとに譜面が違う', JSON.stringify(Q.beatQuestTechChart(all[0], 'sheriruth', 2, false).notes) !== JSON.stringify(Q.beatQuestTechChart(all[5], 'sheriruth', 2, false).notes));
+const sec = Q.beatQuestTechSection(t0, 'sheriruth');
+ok('区間は約6秒(2小節以上)', sec.endMs - sec.startMs >= 5000 && sec.endMs - sec.startMs <= 8000, `${Math.round(sec.endMs - sec.startMs)}ms`);
+const dens = (tier) => all.reduce((s, t) => s + Q.beatQuestTechChart(t, 'sheriruth', tier, false).notes.length, 0);
+ok('段が上がるとノーツが増える(難しさは段で上げる)', dens(1) < dens(2) && dens(2) < dens(3));
+
+// 技の選び方
+ok('1体に付ける技は4つまで(Lv.1 でも初めから覚えている技がある)', Q.beatQuestAutoTechs('Mocchi', 1).length >= 1 && Q.beatQuestAutoTechs('Mocchi', 50).length === 4);
+
+// ターン
+const party = { members: [{ sp: 'Mocchi', exp: 0 }, { sp: 'Tiger', exp: 0 }, { sp: 'Pixie', exp: 0 }] };
+const boss = Q.BEAT_QUEST_TURN_BOSSES[0];
+let st = Q.beatQuestTurnStart({ party, boss, tier: 2 });
+const order = st.queue.map((q) => (q.who === 'foe' ? 'foe' : st.members[q.i].sp));
+ok('番の順は素早さ順で、敵も入る', order.length === 4 && order.includes('foe') && st.queue.every((q, k) => k === 0 || (q.who === 'foe' ? st.foe.speed : st.members[q.i].speed) <= (st.queue[k - 1].who === 'foe' ? st.foe.speed : st.members[st.queue[k - 1].i].speed)), order.join('→'));
+ok('成績は判定の重みの平均', Math.abs(Q.beatQuestRateOf({ judgments: { MARVELOUS: 2, GREAT: 1, MISS: 1 } }) - (2 + 0.7) / 4) < 1e-9 && Q.beatQuestRateOf({}) === 0);
+const hp0 = st.foe.hp;
+let guard = 0;
+while (Q.beatQuestTurnNow(st).who !== 'ally' && guard++ < 5) st = Q.beatQuestTurnApply(st, 1, null);
+const m0 = Q.beatQuestTurnNow(st); const mem = st.members[m0.i];
+const a1 = Q.beatQuestTurnApply(st, 1, mem.techs[0]), a0 = Q.beatQuestTurnApply(st, 0, mem.techs[0]);
+ok('味方の番: 成績が高いほどダメージが大きい(0% でも少しは当たる)', hp0 - a1.foe.hp > hp0 - a0.foe.hp && hp0 - a0.foe.hp > 0);
+let sf = Q.beatQuestTurnStart({ party, boss, tier: 2 }); guard = 0;
+while (Q.beatQuestTurnNow(sf).who !== 'foe' && guard++ < 5) sf = Q.beatQuestTurnApply(sf, 1, sf.members[Q.beatQuestTurnNow(sf).i].techs[0]);
+const f1 = Q.beatQuestTurnApply(sf, 1, null), f0 = Q.beatQuestTurnApply(sf, 0, null);
+const sumHp = (x) => x.members.reduce((s, m) => s + m.hp, 0);
+ok('敵の番: 成績 100% なら傷なし・0% なら傷', sumHp(f1) === sumHp(sf) && sumHp(f0) < sumHp(sf));
+const ft = Q.beatQuestFoeTechNow(sf); const hurtN = sf.members.filter((m, i) => f0.members[i].hp < m.hp).length;
+ok('敵の技は全体(全員に少しずつ)か1体(1体に大きく)', (Q.beatQuestTechTarget(ft) === 'all' && hurtN === 3) || (Q.beatQuestTechTarget(ft) === 'one' && hurtN === 1), `${ft && ft.name} ${Q.beatQuestTechTarget(ft)}`);
+let sw = Q.beatQuestTurnStart({ party, boss, tier: 1 }); guard = 0;
+while (!sw.over && guard++ < 200) { const n = Q.beatQuestTurnNow(sw); sw = Q.beatQuestTurnApply(sw, 1, n.who === 'ally' ? sw.members[n.i].techs[0] : null); }
+ok('全部上手に叩けば勝つ', sw.over === 'win', `${guard}番`);
+ok('ボスは数ラウンドで倒せる(長すぎない)', sw.round <= 8, `ラウンド ${sw.round}`);
+let sl = Q.beatQuestTurnStart({ party, boss, tier: 3 }); guard = 0;
+while (!sl.over && guard++ < 300) { const n = Q.beatQuestTurnNow(sl); sl = Q.beatQuestTurnApply(sl, 0, n.who === 'ally' ? sl.members[n.i].techs[0] : null); }
+ok('全部落とせば負ける', sl.over === 'lose');
+
+// 口
+const play = read('monster-hero/src/parts/30-rhythm-play.jsx');
+ok('演奏画面: ターン制のときだけ、ボスの曲の区間から鳴らす', play.includes("if(dungeonRef.current&&dungeonRef.current.quest&&dungeonRef.current.quest.turn&&Number(dungeonRef.current.quest.atMs)>0&&typeof audio.seek==='function')"));
+ok('演奏画面: ターン制のときだけ、曲名の幕を出さない', play.includes("const introMs=tutorial||calibrating||(dungeon&&dungeon.quest&&dungeon.quest.turn)?0:"));
+ok('演奏画面: ターン制のときだけ、終えたらすぐ戻る', play.includes("useEffect(()=>{if(!(dungeon&&dungeon.quest&&dungeon.quest.turn))return;"));
+const app = read('monster-hero/src/parts/60-app.jsx');
+ok('本体: ターン制の番は、ビートランク・ミッション・記録に入れずに戦いを進めるだけ', /if\(rhythmPlay\.dungeon&&rhythmPlay\.dungeon\.quest&&rhythmPlay\.dungeon\.quest\.turn\)\{if\(typeof beatQuestTurnDone==='function'\)await beatQuestTurnDone\(result,rhythmPlay\.dungeon\.quest\);return;\}/.test(app));
+ok('計算の部品は保存に触れない', !/storeSet|storeGet|localStorage/.test(src));
+
+console.log(ng ? `\nNG ${ng} 件` : '\nすべて OK');
+process.exit(ng ? 1 : 0);

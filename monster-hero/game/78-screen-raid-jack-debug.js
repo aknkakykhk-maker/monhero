@@ -1,3 +1,423 @@
+const RAID_JACK_DEBUG_NOW_CHOICES = Object.freeze([{
+  id: 'real',
+  label: 'いま(本物)'
+}, {
+  id: 'before',
+  label: '開始の1分前',
+  at: () => Date.parse(RAID_JACK_EVENT.startAt) - 60000
+}, {
+  id: 'open',
+  label: '開始の1分後',
+  at: () => Date.parse(RAID_JACK_EVENT.startAt) + 60000
+}, {
+  id: 'after',
+  label: '終了の1分後',
+  at: () => Date.parse(RAID_JACK_EVENT.endAt) + 60000
+}]);
+const RaidJackDebugScreen = ({
+  onBack,
+  onStartBattle,
+  raidForce = false,
+  onToggleRaidForce,
+  realRules = false,
+  onToggleRealRules,
+  onOpenRaid,
+  onGoHome,
+  onPreviewDamageFx,
+  onPreviewRhythmResult,
+  onOpenRaidXmas,
+  onPreviewRaidXmasResult
+}) => {
+  const [nowChoice, setNowChoice] = useState('real');
+  const [state, setState] = useState(() => raidJackDefaultState());
+  const [log, setLog] = useState([]);
+  const [busy, setBusy] = useState(false);
+  const [totals, setTotals] = useState(undefined);
+  const [ranking, setRanking] = useState(undefined);
+  const [testDamage, setTestDamage] = useState(1000);
+  const [testKind, setTestKind] = useState('a');
+  const [testTier, setTestTier] = useState(1);
+  const [fightKind, setFightKind] = useState('a');
+  const [fightTier, setFightTier] = useState(1);
+  const say = text => setLog(prev => [`${new Date().toLocaleTimeString('ja-JP')} ${text}`, ...prev].slice(0, 12));
+  useEffect(() => {
+    let alive = true;
+    raidJackLoadState().then(loaded => {
+      if (alive) setState(loaded);
+    });
+    return () => {
+      alive = false;
+    };
+  }, []);
+  const choice = RAID_JACK_DEBUG_NOW_CHOICES.find(c => c.id === nowChoice) || RAID_JACK_DEBUG_NOW_CHOICES[0];
+  const nowMs = choice.at ? choice.at() : Date.now();
+  const windowLabel = {
+    before: '開始前',
+    open: '開催中',
+    after: '終了後'
+  }[raidJackWindowAt(nowMs)];
+  const save = async next => {
+    const ok = await raidJackSaveState(next);
+    setState(raidJackNormalizeState(next));
+    say(ok ? '端末の記録を保存しました' : '保存できませんでした');
+  };
+  const withBusy = async fn => {
+    setBusy(true);
+    try {
+      await fn();
+    } finally {
+      setBusy(false);
+    }
+  };
+  const sendTest = () => withBusy(async () => {
+    const breederId = await ensureBreederId();
+    if (!breederId) {
+      say('ブリーダーIDが作れず、送れません');
+      return;
+    }
+    const hit = {
+      hitId: raidJackMakeHitId(),
+      kind: testKind,
+      tier: testTier,
+      damage: Math.max(0, Math.floor(Number(testDamage) || 0)),
+      defeated: false
+    };
+    const {
+      state: next,
+      outcome
+    } = await raidJackSubmitHit(state, hit, breederId, RAID_JACK_DEBUG_EVENT_ID);
+    await raidJackSaveState(next);
+    setState(next);
+    say(`テスト送信(${testKind.toUpperCase()}${testTier}・${hit.damage}): ${{
+      sent: '送れました',
+      notready: '準備中(SQL未適用)',
+      invalid: '形が違うので送りません',
+      error: '通信できず再送待ちへ'
+    }[outcome] || outcome}`);
+  });
+  const flush = () => withBusy(async () => {
+    const breederId = await ensureBreederId();
+    const next = await raidJackFlushPending(state, breederId, RAID_JACK_DEBUG_EVENT_ID);
+    await raidJackSaveState(next);
+    setState(next);
+    say(`再送待ちを送り直しました(残り ${next.pending.length} 件)`);
+  });
+  const fetchAll = () => withBusy(async () => {
+    const t = await sbFetchRaidJackTierTotals(RAID_JACK_DEBUG_EVENT_ID);
+    setTotals(t);
+    const r = await sbFetchRaidJackBRanking(100, RAID_JACK_DEBUG_EVENT_ID);
+    setRanking(r);
+    say(t === null ? '取得できません(準備中か通信エラー)' : '段階ごとの合計とBの上位を取得しました');
+  });
+  const cell = 'border border-white/10 px-1.5 py-1 text-[10px]';
+  const tierTable = (label, tiers) => React.createElement("div", {
+    className: "overflow-x-auto"
+  }, React.createElement("div", {
+    className: "mb-1 text-[11px] font-black text-cyan-200"
+  }, label), React.createElement("table", {
+    className: "w-full border-collapse text-slate-100"
+  }, React.createElement("thead", null, React.createElement("tr", {
+    className: "bg-white/10"
+  }, React.createElement("th", {
+    className: cell
+  }, "段階"), React.createElement("th", {
+    className: cell
+  }, "名前"), React.createElement("th", {
+    className: cell
+  }, "倍率"), React.createElement("th", {
+    className: cell
+  }, "ライフ"), React.createElement("th", {
+    className: cell
+  }, "技"), totals ? React.createElement("th", {
+    className: cell
+  }, "削った量") : null)), React.createElement("tbody", null, tiers.map((t, i) => React.createElement("tr", {
+    key: t.id
+  }, React.createElement("td", {
+    className: cell
+  }, i + 1), React.createElement("td", {
+    className: cell
+  }, t.name), React.createElement("td", {
+    className: cell
+  }, t.power), React.createElement("td", {
+    className: `${cell} text-right`
+  }, t.hp.toLocaleString()), React.createElement("td", {
+    className: cell
+  }, t.actionCount, "本"), totals ? React.createElement("td", {
+    className: `${cell} text-right`
+  }, ((totals[t.id[0]] || {})[i + 1]?.total || 0).toLocaleString()) : null)))));
+  const btn = 'min-h-[44px] rounded-xl border px-2 text-center text-[11px] font-black leading-tight active:scale-95 disabled:opacity-40';
+  return React.createElement("div", {
+    className: `${SCREEN_SHELL_CLASS} overflow-y-auto`,
+    "data-raid-jack-debug": true
+  }, React.createElement(DebugScreenHead, {
+    title: "ジャック確認",
+    note: "イベント・レイドボス「ジャック」の確認。サーバーへのテスト送信は別のイベントID(raid_jack_debug)で、本番の集計に入りません",
+    saves: true,
+    onBack: onBack
+  }), React.createElement("div", {
+    className: "space-y-3 pb-8"
+  }, React.createElement("section", {
+    className: "rounded-2xl border border-white/10 bg-black/30 p-3 text-[11px] text-slate-100"
+  }, React.createElement("div", {
+    className: "mb-1 font-black text-amber-200"
+  }, "① 公開フラグと期間"), React.createElement("div", null, "公開フラグ(RAID_JACK_PUBLIC_RELEASE): ", React.createElement("b", null, RELEASE_FLAGS.raidJack === true ? 'true(公開中)' : 'false(公開前)')), React.createElement("div", {
+    className: "mt-1"
+  }, "期間: ", RAID_JACK_EVENT.startAt.replace('T', ' ').slice(0, 16), " 〜 ", RAID_JACK_EVENT.endAt.replace('T', ' ').slice(0, 16), "(仮)"), React.createElement("div", {
+    className: "mt-2 flex flex-wrap gap-1.5"
+  }, RAID_JACK_DEBUG_NOW_CHOICES.map(c => React.createElement("button", {
+    key: c.id,
+    onClick: () => setNowChoice(c.id),
+    className: `${btn} ${nowChoice === c.id ? 'border-amber-300 bg-amber-900/50 text-amber-50' : 'border-white/20 bg-white/5 text-slate-200'}`
+  }, c.label))), React.createElement("div", {
+    className: "mt-2"
+  }, "この時刻の判定: ", React.createElement("b", {
+    className: "text-amber-200"
+  }, windowLabel), "(日付キー ", raidJackDayKey(nowMs), ")")), React.createElement("section", {
+    className: "space-y-2 rounded-2xl border border-white/10 bg-black/30 p-3"
+  }, React.createElement("div", {
+    className: "text-[11px] font-black text-amber-200"
+  }, "② 段階の定義(ライフ = 35,000×倍率×10)"), tierTable('A: ベースモン協力戦(共有HP)', RAID_JACK_A_TIERS), tierTable('B: マスモンの累計ダメージ(ランキングは共有)', RAID_JACK_B_TIERS), React.createElement("div", {
+    className: "text-[10px] text-slate-300"
+  }, "技名: ", Object.entries(RAID_JACK_SKILL_NAMES).map(([k, v]) => `${k}=${v}`).join(' / '))), React.createElement("section", {
+    className: "rounded-2xl border border-rose-400/40 bg-rose-950/20 p-3 text-[11px] text-slate-100"
+  }, React.createElement("div", {
+    className: "mb-1 font-black text-rose-200"
+  }, "③ 端末の記録(mh_raid_jack_v1)★保存します"), React.createElement("div", null, "今日の残り回数: A ", raidJackRemaining(state.a, nowMs), " / B ", raidJackRemaining(state.b, nowMs), "(無料", RAID_JACK_FREE_PER_DAY, "回+買い足し)"), React.createElement("div", null, "倒した段階: A [", state.a.defeated.join(','), "] / B [", state.b.defeated.join(','), "]・開いている段階: A ", raidJackUnlockedCount('a', state.a.defeated), " / B ", raidJackUnlockedCount('b', state.b.defeated)), React.createElement("div", null, "Bの自分用の累計: ", state.b.total.toLocaleString(), "・再送待ち: ", state.pending.length, "件・受け取り済み報酬: ", state.claimed.length, "件"), React.createElement("div", {
+    className: "mt-2 grid grid-cols-2 gap-1.5"
+  }, React.createElement("button", {
+    className: `${btn} border-rose-400/60 bg-rose-950/40`,
+    onClick: () => save(raidJackDefaultState())
+  }, "記録を初期化"), React.createElement("button", {
+    className: `${btn} border-rose-400/60 bg-rose-950/40`,
+    onClick: () => save({
+      ...state,
+      a: {
+        ...state.a,
+        day: raidJackDayKey(nowMs),
+        used: RAID_JACK_FREE_PER_DAY
+      },
+      b: {
+        ...state.b,
+        day: raidJackDayKey(nowMs),
+        used: RAID_JACK_FREE_PER_DAY
+      }
+    })
+  }, "今日の無料回数を使い切る"), React.createElement("button", {
+    className: `${btn} border-rose-400/60 bg-rose-950/40`,
+    onClick: () => save({
+      ...state,
+      a: {
+        ...state.a,
+        defeated: []
+      },
+      b: {
+        ...state.b,
+        defeated: []
+      }
+    })
+  }, "倒した段階をリセット"), React.createElement("button", {
+    className: `${btn} border-rose-400/60 bg-rose-950/40`,
+    onClick: () => save({
+      ...state,
+      b: {
+        ...state.b,
+        defeated: RAID_JACK_B_TIERS.slice(0, 4).map(t => t.id)
+      },
+      a: {
+        ...state.a,
+        defeated: RAID_JACK_A_TIERS.slice(0, 4).map(t => t.id)
+      }
+    })
+  }, "手前4段階を倒した状態にする"))), React.createElement("section", {
+    className: "rounded-2xl border border-cyan-400/40 bg-cyan-950/20 p-3 text-[11px] text-slate-100"
+  }, React.createElement("div", {
+    className: "mb-1 font-black text-cyan-200"
+  }, "④ サーバー(別のイベントID raid_jack_debug)"), React.createElement("div", {
+    className: "flex flex-wrap items-center gap-1.5"
+  }, React.createElement("select", {
+    value: testKind,
+    onChange: e => setTestKind(e.target.value),
+    className: "rounded border border-white/20 bg-slate-900 px-1 py-2 text-[11px]"
+  }, React.createElement("option", {
+    value: "a"
+  }, "A(協力)"), React.createElement("option", {
+    value: "b"
+  }, "B(累計)")), React.createElement("select", {
+    value: testTier,
+    onChange: e => setTestTier(Number(e.target.value)),
+    className: "rounded border border-white/20 bg-slate-900 px-1 py-2 text-[11px]"
+  }, [1, 2, 3, 4, 5].map(n => React.createElement("option", {
+    key: n,
+    value: n
+  }, "段階", n))), React.createElement("input", {
+    type: "number",
+    min: "0",
+    max: "100000000",
+    value: testDamage,
+    onChange: e => setTestDamage(e.target.value),
+    className: "w-28 rounded border border-white/20 bg-slate-900 px-1 py-2 text-[11px]"
+  })), React.createElement("div", {
+    className: "mt-2 grid grid-cols-3 gap-1.5"
+  }, React.createElement("button", {
+    disabled: busy,
+    className: `${btn} border-cyan-400/60 bg-cyan-950/40`,
+    onClick: sendTest
+  }, "テスト送信"), React.createElement("button", {
+    disabled: busy,
+    className: `${btn} border-cyan-400/60 bg-cyan-950/40`,
+    onClick: flush
+  }, "再送待ちを送る"), React.createElement("button", {
+    disabled: busy,
+    className: `${btn} border-cyan-400/60 bg-cyan-950/40`,
+    onClick: fetchAll
+  }, "合計と上位を取得")), totals === null && React.createElement("div", {
+    className: "mt-2 text-amber-200"
+  }, "準備中(docs/sql/raid/ のSQLが未適用か、通信できません)"), Array.isArray(ranking) && React.createElement("div", {
+    className: "mt-2"
+  }, "Bの上位(デバッグ分): ", ranking.length === 0 ? 'まだありません' : ranking.slice(0, 10).map((r, i) => `${i + 1}位 ${r.breederId.slice(0, 6)}… ${r.total.toLocaleString()}`).join(' / '))), React.createElement("section", {
+    className: "rounded-2xl border border-orange-400/40 bg-orange-950/20 p-3 text-[11px] text-slate-100"
+  }, React.createElement("div", {
+    className: "mb-1 font-black text-orange-200"
+  }, "⑦ HOMEのジャックとレイド画面(公開フラグ・期間を待たずに)"), React.createElement("div", {
+    className: "text-[10px] text-slate-300"
+  }, "強制表示を入れると、HOMEの真ん中にジャックが出ます。レイド画面・編成・追加購入・戦闘が、別のイベントID(raid_jack_debug)の記録で動きます。追加購入でビートPは減りません。初めは何度でも挑め、全段階を選べます(本番どおりの回数・解放で見たいときは下のボタン)。"), React.createElement("div", {
+    className: "mt-2 grid grid-cols-2 gap-1.5"
+  }, React.createElement("button", {
+    "data-raid-force-toggle": true,
+    className: `${btn} ${raidForce ? 'border-amber-300 bg-amber-900/50 text-amber-50' : 'border-orange-400/60 bg-orange-950/40'}`,
+    onClick: () => onToggleRaidForce && onToggleRaidForce()
+  }, "HOMEに出す: ", raidForce ? 'ON' : 'OFF'), React.createElement("button", {
+    "data-raid-real-rules-toggle": true,
+    className: `${btn} col-span-2 ${realRules ? 'border-amber-300 bg-amber-900/50 text-amber-50' : 'border-orange-400/60 bg-orange-950/40'}`,
+    onClick: () => onToggleRealRules && onToggleRealRules()
+  }, "本番どおりの回数・解放で確認: ", realRules ? 'ON' : 'OFF', "(OFFは何度でも・全段階)"), React.createElement("button", {
+    "data-raid-open": true,
+    className: `${btn} border-orange-400/60 bg-orange-950/40`,
+    onClick: () => onOpenRaid && onOpenRaid()
+  }, "レイド画面を開く"), React.createElement("button", {
+    "data-raid-xmas-open": true,
+    className: `${btn} border-emerald-400/60 bg-emerald-950/40`,
+    onClick: () => onOpenRaidXmas && onOpenRaidXmas()
+  }, "🎅 クリスマスのレイド画面を開く"), React.createElement("button", {
+    "data-raid-xmas-card-result": true,
+    className: `${btn} border-emerald-400/60 bg-emerald-950/40`,
+    onClick: () => onPreviewRaidXmasResult && onPreviewRaidXmasResult('card')
+  }, "🎅 結果画面(バトルカード)"), React.createElement("button", {
+    "data-raid-go-home": true,
+    className: `${btn} col-span-2 border-orange-400/60 bg-orange-950/40`,
+    onClick: () => onGoHome && onGoHome()
+  }, "HOMEを見る(ジャックが出ているか確認)"), React.createElement("button", {
+    "data-raid-damage-fx-hit": true,
+    className: `${btn} border-fuchsia-400/60 bg-fuchsia-950/40`,
+    onClick: () => onPreviewDamageFx && onPreviewDamageFx('hit')
+  }, "ダメージ演出(ヒット)"), React.createElement("button", {
+    "data-raid-damage-fx-down": true,
+    className: `${btn} border-fuchsia-400/60 bg-fuchsia-950/40`,
+    onClick: () => onPreviewDamageFx && onPreviewDamageFx('down')
+  }, "ダメージ演出(撃破)"), React.createElement("button", {
+    "data-raid-damage-fx-none": true,
+    className: `${btn} col-span-2 border-fuchsia-400/60 bg-fuchsia-950/40`,
+    onClick: () => onPreviewDamageFx && onPreviewDamageFx('none')
+  }, "ダメージ演出(ダメージなし・アシスト)"), React.createElement("button", {
+    "data-raid-rhythm-result-hit": true,
+    className: `${btn} border-sky-400/60 bg-sky-950/40`,
+    onClick: () => onPreviewRhythmResult && onPreviewRhythmResult('hit')
+  }, "結果画面(モンヒロビート)"), React.createElement("button", {
+    "data-raid-rhythm-result-pumpkin": true,
+    className: `${btn} border-sky-400/60 bg-sky-950/40`,
+    onClick: () => onPreviewRhythmResult && onPreviewRhythmResult('pumpkin')
+  }, "結果画面(ぱんぷきん)"))), React.createElement("section", {
+    className: "rounded-2xl border border-orange-400/40 bg-orange-950/20 p-3 text-[11px] text-slate-100"
+  }, React.createElement("div", {
+    className: "mb-1 font-black text-orange-200"
+  }, "⑥ ジャックと戦う(回数は使わない・別のイベントIDで送る)"), React.createElement("div", {
+    className: "flex flex-wrap items-center gap-1.5"
+  }, React.createElement("select", {
+    "data-raid-fight-kind": true,
+    value: fightKind,
+    onChange: e => setFightKind(e.target.value),
+    className: "rounded border border-white/20 bg-slate-900 px-1 py-2 text-[11px]"
+  }, React.createElement("option", {
+    value: "a"
+  }, "A(ベースモン・協力戦)"), React.createElement("option", {
+    value: "b"
+  }, "B(マスモン・累計ダメージ)")), React.createElement("select", {
+    "data-raid-fight-tier": true,
+    value: fightTier,
+    onChange: e => setFightTier(Number(e.target.value)),
+    className: "rounded border border-white/20 bg-slate-900 px-1 py-2 text-[11px]"
+  }, raidJackTiers(fightKind).map((t, i) => React.createElement("option", {
+    key: t.id,
+    value: i + 1
+  }, i + 1, ": ", t.name)), fightKind === 'a' && React.createElement("option", {
+    value: RAID_JACK_A_TIERS.length + 1
+  }, RAID_JACK_A_TIERS.length + 1, ": ", RAID_JACK_PUMPKIN.name, "(大王を倒したあと)"))), React.createElement("div", {
+    className: "mt-1 text-[10px] text-slate-300"
+  }, (() => {
+    const pk = fightKind === 'a' && fightTier === RAID_JACK_A_TIERS.length + 1;
+    const t = pk ? RAID_JACK_PUMPKIN : raidJackTierAt(fightKind, fightTier - 1);
+    return `${t.name}${pk ? '(共有ライフは無限・毎回ぜんかいから)' : ''}: ライフ ${t.hp.toLocaleString()} / 攻撃 ${t.atk.toLocaleString()} / 技 ${t.actionCount}本 / ${RAID_JACK_TURNS}ターン${fightKind === 'a' ? '(3・5・8・11ターン目に固有技が2段階、3・5ターン目にアシカが1段階成長)' : '(成長なし・アシカは最大Lv)'}`;
+  })()), React.createElement("button", {
+    "data-raid-fight-start": true,
+    className: `${btn} mt-2 w-full border-orange-400/60 bg-orange-950/40`,
+    onClick: () => {
+      const pk = fightKind === 'a' && fightTier === RAID_JACK_A_TIERS.length + 1;
+      if (onStartBattle && (pk ? onStartBattle('a', RAID_JACK_A_TIERS.length - 1, {
+        pumpkin: true
+      }) : onStartBattle(fightKind, fightTier - 1)) === false) say('編成できるモンスターがいません');
+    }
+  }, "この条件でジャックと戦う"), fightKind === 'a' && React.createElement("button", {
+    "data-raid-xmas-fight-start": true,
+    className: `${btn} mt-1 w-full border-rose-400/60 bg-rose-950/40`,
+    onClick: () => {
+      const pk = fightTier === RAID_XMAS_A_TIERS.length + 1;
+      if (onStartBattle) onStartBattle('a', pk ? RAID_XMAS_A_TIERS.length - 1 : fightTier - 1, {
+        ev: 'xmas',
+        pumpkin: pk
+      });
+    }
+  }, "🎅 黒いサンタの段階", Math.min(fightTier, RAID_XMAS_A_TIERS.length), "で戦う", fightTier === RAID_XMAS_A_TIERS.length + 1 ? '(倒したあとのサンタ)' : '')), React.createElement("section", {
+    className: "space-y-2 rounded-2xl border border-white/10 bg-black/30 p-3"
+  }, React.createElement("div", {
+    className: "text-[11px] font-black text-amber-200"
+  }, "⑤ 絵と、段階ごとに使う技"), React.createElement("div", {
+    className: "flex items-end justify-around gap-2 rounded-xl bg-slate-900/70 p-2"
+  }, React.createElement("figure", {
+    className: "text-center text-[9px] text-slate-300"
+  }, React.createElement("img", {
+    src: JACK_IMG,
+    alt: "ジャック(通常)",
+    className: "mx-auto h-24 object-contain"
+  }), "通常"), React.createElement("figure", {
+    className: "text-center text-[9px] text-slate-300"
+  }, React.createElement("img", {
+    src: JACK_POSE_IMG,
+    alt: "ジャック(ポーズ)",
+    className: "mx-auto h-24 object-contain"
+  }), "両腕ポーズ"), React.createElement("figure", {
+    className: "text-center text-[9px] text-slate-300"
+  }, React.createElement("img", {
+    src: JACK_ICON_IMG,
+    alt: "ジャック(顔アイコン)",
+    className: "mx-auto h-16 object-contain"
+  }), "顔アイコン")), React.createElement("div", {
+    className: "text-[10px] text-slate-200"
+  }, [...RAID_JACK_A_TIERS, ...RAID_JACK_B_TIERS].map(t => React.createElement("div", {
+    key: t.id,
+    className: "mt-1"
+  }, React.createElement("b", null, t.name), "(", t.actionCount, "本): ", tacticsEnemyActionIds('Jack', 'Normal', t.actionCount).map(id => TACTICS_ENEMY_DATA.Jack.actions[id] || id).join(' / '))), React.createElement("div", {
+    className: "mt-1 text-slate-400"
+  }, "通常攻撃「", TACTICS_ENEMY_DATA.Jack.normal, "」・必殺技「", TACTICS_ENEMY_DATA.Jack.special, "」は全段階で使う(再生なし)"))), React.createElement("section", {
+    className: "rounded-2xl border border-white/10 bg-black/30 p-3"
+  }, React.createElement("div", {
+    className: "mb-1 text-[11px] font-black text-slate-200"
+  }, "ログ"), log.length === 0 ? React.createElement("div", {
+    className: "text-[10px] text-slate-400"
+  }, "まだ何もしていません") : log.map((l, i) => React.createElement("div", {
+    key: i,
+    className: "text-[10px] text-slate-300"
+  }, l)))));
+};
 const raidJackNameOf = breederId => {
   const profile = typeof latestBreederProfileFor === 'function' ? latestBreederProfileFor({
     breederId

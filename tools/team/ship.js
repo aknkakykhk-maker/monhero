@@ -140,6 +140,13 @@ function perfNote() {
 // ---- 本体 ---------------------------------------------------------------
 function main() {
   const o = parse(process.argv.slice(2));
+  // --help / -h は何もせず使い方だけ出す(2026-12-11 ship --help のまま公開の手順が走り、CI を待たずにマージされた)
+  if (process.argv.slice(2).some(a => a === '--help' || a === '-h')) {
+    const head = fs.readFileSync(__filename, 'utf8').split('\n').slice(1).filter(l => l.startsWith('//')).map(l => l.replace(/^\/\/ ?/, ''));
+    const end = head.findIndex(l => l.startsWith('【'));
+    console.log((end > 0 ? head.slice(0, end) : head).join('\n'));
+    process.exit(0);
+  }
   const slug = (git('remote', 'get-url', 'origin').out.match(/github\.com[:/]([^/]+\/[^/.]+)/) || [])[1];
   if (!slug) stop('origin が GitHub ではありません');
   const owner = slug.split('/')[0];

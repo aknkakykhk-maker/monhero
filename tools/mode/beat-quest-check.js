@@ -1,0 +1,120 @@
+#!/usr/bin/env node
+// ビートクエスト(monster-hero/src/parts/39-beat-quest.jsx・2026-12-11 段1・r1211-022)の計算と、差し込み口を確かめる。
+//   node tools/mode/beat-quest-check.js
+// 見ること: 公開の印は偽で見る印の端末だけ / 保存は新しいキーだけ(壊れた値でも既定へ)/ 6レーンを3体で分ける /
+//   叩くと攻撃・守るノーツ・必殺・パーティの体力 / ボスは週で決まる / 経験値は叩いた数から /
+//   演奏(30-rhythm-play.jsx)は dungeon.quest があるときだけ動く / 本体は自己ベスト・全国ランキングの前で抜ける /
+//   入口まとめは見る印の端末だけ(印の無い端末は今の2枚のまま)
+const fs = require('fs');
+const path = require('path');
+const vm = require('vm');
+const root = path.resolve(__dirname, '..', '..');
+const read = (p) => fs.readFileSync(path.join(root, p), 'utf8');
+let ng = 0;
+const ok = (name, cond, note = '') => { if (!cond) ng++; console.log(`${cond ? 'OK' : 'NG'} ${name}${note ? ` (${note})` : ''}`); };
+
+const src = read('monster-hero/src/parts/39-beat-quest.jsx');
+const store = {};
+const ctx = { localStorage: { getItem: (k) => (k in store ? store[k] : null), setItem: (k, v) => { store[k] = String(v); } }, Math, Date, Number, JSON, Object, Array, Set, String, RHYTHM_LANE_COUNT: 6, RHYTHM_LIFE_MAX: 1000 };
+vm.createContext(ctx);
+vm.runInContext(`${src}\n${read('monster-hero/src/parts/80-screen-rhythm-quest.jsx').split('\n').filter((l) => /^const (BEAT_QUEST_PREVIEW_KEY|beatQuestPreviewOn|beatQuestOpen) /.test(l)).join('\n')}\nthis.Q={BEAT_QUEST_RELEASE,BEAT_QUEST_PARTY_KEY,BEAT_QUEST_BEST_KEY,BEAT_QUEST_SPECIES,BEAT_QUEST_BOSSES,BEAT_QUEST_DEFAULT_PARTY,beatQuestOpen,beatQuestNormalizeParty,beatQuestNormalizeBest,beatQuestWeeklyBoss,beatQuestWeekKey,beatQuestLevelOf,beatQuestSlotOfNote,beatQuestGuardWindows,beatQuestBattleConfig,beatQuestLiveStart,beatQuestOnJudge,beatQuestSummarize,beatQuestComboMul};`, ctx);
+const Q = ctx.Q;
+
+// 公開の印・見る印
+ok('公開の印は偽(段1は見る印の端末だけ)', Q.BEAT_QUEST_RELEASE === false);
+ok('見る印が無ければ開かない', Q.beatQuestOpen() === false);
+store.mh_beat_quest_preview_proto = '1';
+ok('見る印が入ると開く', Q.beatQuestOpen() === true);
+
+// 保存は新しいキーだけ
+ok('保存のキーは mh_beat_quest_*_v1(新しいキー)', Q.BEAT_QUEST_PARTY_KEY === 'mh_beat_quest_party_v1' && Q.BEAT_QUEST_BEST_KEY === 'mh_beat_quest_best_v1');
+const keys = [...src.matchAll(/'(mh_[a-z0-9_]+)'/g)].map((m) => m[1]);
+ok('既存の mh_* のキーを書かない(この部品に出てくるキーは新しい物だけ)', keys.every((k) => k.startsWith('mh_beat_quest_')), keys.join(','));
+ok('キー名に dex・zukan を入れない(図鑑の検査と取り違えない)', keys.every((k) => !/dex|zukan/.test(k)));
+
+// 保存の形を整える
+const p0 = Q.beatQuestNormalizeParty(null);
+ok('隊員が無ければ既定の3体(モッチー・ライガー・ピクシー)・経験値0', p0.members.length === 3 && p0.members.map((m) => m.sp).join() === Q.BEAT_QUEST_DEFAULT_PARTY.join() && p0.members.every((m) => m.exp === 0));
+const p1 = Q.beatQuestNormalizeParty({ members: [{ sp: 'Nope', exp: 'x' }, { sp: 'Golem', exp: -5 }, 3, { sp: 'Ham', exp: 9 }], bank: { Golem: 12, Nope: 4, Ham: 'a' } });
+ok('壊れた隊員は既定へ・知らない種族は戻す・経験値は0以上の整数・3体まで', p1.members.length === 3 && p1.members[0].sp === 'Mocchi' && p1.members[1].sp === 'Golem' && p1.members[1].exp === 0 && p1.members[2].sp === 'Pixie' && p1.bank.Golem === 12 && !('Nope' in p1.bank) && !('Ham' in p1.bank));
+const week = Q.beatQuestWeekKey(Date.UTC(2026, 11, 16, 3));
+const b0 = Q.beatQuestNormalizeBest({ week: '2000-01-03', best: 999, wins: 3 }, week);
+ok('自己ベストは週が替わると0から', b0.best === 0 && b0.wins === 0 && b0.week === week);
+const b1 = Q.beatQuestNormalizeBest({ week, bossId: 'lamia', best: '1234.7', wins: -2, plays: 4 }, week);
+ok('同じ週の自己ベストは残る(壊れた値は0)', b1.best === 1234 && b1.wins === 0 && b1.plays === 4);
+
+// ボスは週で決まり、曲は無料のボス曲
+ok('同じ週は同じボス', Q.beatQuestWeeklyBoss(week).id === Q.beatQuestWeeklyBoss(week).id);
+const prices = read('monster-hero/src/parts/39-rhythm-song-owned.jsx');
+const priceLine = prices.split('\n').find((l) => l.startsWith('const RHYTHM_SONG_PRICES')) || '';
+ok('ボスの曲は無料の曲(有料の曲を買わずに遊べる形にしない)', Q.BEAT_QUEST_BOSSES.every((b) => !priceLine.includes(`${b.songId}:`)), Q.BEAT_QUEST_BOSSES.map((b) => b.songId).join(','));
+ok('ボスの絵は有る', Q.BEAT_QUEST_BOSSES.every((b) => fs.existsSync(path.join(root, 'monster-hero', b.img))));
+
+// 6レーンを3体で分ける
+const slotOf = (sub, w = 2) => Q.beatQuestSlotOfNote({ subLane: sub, subLaneWidth: w });
+ok('左の2レーン=0・中の2レーン=1・右の2レーン=2', [0, 2].every((s) => slotOf(s) === 0) && [4, 6].every((s) => slotOf(s) === 1) && [8, 10].every((s) => slotOf(s) === 2));
+ok('幅の広いノーツは真ん中で決める', slotOf(2, 4) === 1 && slotOf(6, 4) === 2);
+
+// レベル
+ok('経験値0は Lv.1', Q.beatQuestLevelOf(0).lv === 1);
+ok('レベルは経験値で上がり、上限は50', Q.beatQuestLevelOf(200).lv > 1 && Q.beatQuestLevelOf(1e9).lv === 50);
+
+// 戦いの組み立て
+const notes = Array.from({ length: 400 }, (_, i) => ({ type: 'TAP', timeMs: 2000 + i * 300, subLane: (i % 6) * 2, subLaneWidth: 2 }));
+const party = Q.beatQuestNormalizeParty(null);
+const boss = Q.BEAT_QUEST_BOSSES[0];
+const cfg = Q.beatQuestBattleConfig({ party, boss, chart: { notes }, difficultyId: 'HARD' });
+ok('守るノーツの時間がある(曲の頭の15秒より後)', cfg.guards.length >= 3 && cfg.guards[0].a >= 2000 + 15000, `${cfg.guards.length}か所`);
+ok('守るノーツの時間は重ならず、短い', cfg.guards.every((g, i) => g.b - g.a <= 4000 && (i === 0 || g.a >= cfg.guards[i - 1].b)));
+ok('本気は曲の後半から', cfg.rageAt > notes[200].timeMs);
+
+// 判定で戦いが進む
+const live = Q.beatQuestLiveStart(cfg);
+const outside = notes.find((n) => !cfg.guards.some((g) => n.timeMs >= g.a && n.timeMs < g.b) && n.timeMs < cfg.guards[0].a);
+let life = Q.beatQuestOnJudge(cfg, live, outside, 'EXCELLENT', outside.timeMs);
+ok('攻撃の外で叩くとボスの体力が減り、パーティは減らない', live.bossHp < cfg.bossMax && live.partyHp === cfg.partyMax && life === 1000);
+const hp1 = live.bossHp;
+Q.beatQuestOnJudge(cfg, live, outside, 'MISS', outside.timeMs);
+ok('攻撃の外で落とすと、コンボが切れ、小さな傷', live.combo === 0 && live.partyHp === cfg.partyMax - cfg.chipHit && live.bossHp === hp1);
+const g0 = cfg.guards[0];
+const inGuard = notes.find((n) => n.timeMs >= g0.a && n.timeMs < g0.b);
+const php = live.partyHp, bhp = live.bossHp;
+Q.beatQuestOnJudge(cfg, live, inGuard, 'GREAT', inGuard.timeMs);
+ok('守るノーツを叩くと防ぐ(攻撃にならない・傷もない)', live.guarded === 1 && live.partyHp === php && live.bossHp === bhp);
+life = Q.beatQuestOnJudge(cfg, live, inGuard, 'MISS', inGuard.timeMs);
+ok('守るノーツを落とすと傷(ライフはパーティの体力の割合)', live.guardMissed === 1 && live.partyHp === php - cfg.bossHit && life === Math.round((live.partyHp / cfg.partyMax) * 1000));
+ok('コンボの倍率は ×1.0 → 60コンボで ×2.5 が上限', Q.beatQuestComboMul(0) === 1 && Q.beatQuestComboMul(60) === 2.5 && Q.beatQuestComboMul(200) === 2.5);
+// 必殺: ゲージが満ちると出る
+const live2 = Q.beatQuestLiveStart(cfg);
+const left = notes.filter((n) => n.subLane <= 2 && !cfg.guards.some((g) => n.timeMs >= g.a && n.timeMs < g.b));
+for (let k = 0; k < 40 && k < left.length; k++) Q.beatQuestOnJudge(cfg, live2, left[k], 'EXCELLENT', left[k].timeMs);
+ok('左の子のゲージが満ちると必殺が出る(モッチー = 大きな一撃)', live2.skills >= 1 && live2.fx.some((f) => f.k === 'skill' && f.kind === 'blast'), `必殺${live2.skills}回`);
+// 撃破と結果
+const live3 = Q.beatQuestLiveStart(cfg);
+for (const n of notes) Q.beatQuestOnJudge(cfg, live3, n, 'MARVELOUS', n.timeMs);
+const sum = Q.beatQuestSummarize(cfg, live3, { cleared: true });
+ok('全部 MARVELOUS で叩けば倒せる(ボスの体力は叩いて届く数)', live3.bossHp <= 0 && sum.won === true, `与えた ${sum.dealt} / ${cfg.bossMax}`);
+const live4 = Q.beatQuestLiveStart(cfg);
+for (const n of notes.slice(0, 60)) Q.beatQuestOnJudge(cfg, live4, n, 'GOOD', n.timeMs);
+const sum4 = Q.beatQuestSummarize(cfg, live4, { cleared: true });
+ok('GOOD ばかりでは倒せない(腕前の手応え)', live4.bossHp > 0 && sum4.won === false);
+ok('経験値は叩いた数から(途中でやめた戦いはそこまで)', sum4.exp.every((x) => x === Math.round(60 * 0.4)) && sum.exp[0] > sum4.exp[0]);
+ok('倒した後も追い討ちでダメージが伸びる(ランキングの物差し)', sum.dealt > cfg.bossMax, `${sum.dealt} > ${cfg.bossMax}`);
+ok('体力が0のまま終えたら倒していない扱い(演奏の失敗)', Q.beatQuestSummarize(cfg, live3, { cleared: false }).won === false);
+
+// 差し込み口
+const play = read('monster-hero/src/parts/30-rhythm-play.jsx');
+ok('演奏は dungeon.quest があるときだけ戦いを進める', /if\(!tutorial&&!calibrating&&dungeonRef\.current&&dungeonRef\.current\.quest&&typeof beatQuestOnJudge==='function'\)/.test(play));
+ok('戦いの絵は dungeon.quest があるときだけ出す', /\{dungeon&&dungeon\.quest&&!tutorial&&!calibrating&&typeof BeatQuestPlayFx==='function'&&<BeatQuestPlayFx /.test(play));
+const app = read('monster-hero/src/parts/60-app.jsx');
+ok('クエストの演奏は自己ベスト・全国ランキングの前で抜ける', (() => { const i = app.indexOf("if(rhythmPlay.from==='quest'){"); const j = app.indexOf('saveRhythmBestRecord(rhythmBestRecords'); return i > 0 && (j < 0 || i < j) && app.slice(i, i + 900).includes('return;'); })());
+ok('演奏の口へ渡すのはダンジョンとクエストのときだけ', app.includes("<RhythmTapTest dungeon={rhythmPlay.from==='dungeon'||rhythmPlay.from==='quest'?rhythmPlay.dungeon||null:null}"));
+ok('入口まとめはダンジョンが開いていて、見る印の端末だけ', app.includes("onHub:(typeof rhythmDungeonOpen==='function'&&rhythmDungeonOpen()&&typeof beatQuestOpen==='function'&&beatQuestOpen())?()=>setGameState('RHYTHM_HUB'):null,"));
+const multi = read('monster-hero/src/parts/77-screen-rhythm-multi.jsx');
+ok('印の無い端末は今の2枚(RhythmDungeonModeTiles)のまま', multi.includes(": ms.multi && ms.onDungeon && typeof RhythmDungeonModeTiles === 'function' && <RhythmDungeonModeTiles onDungeon={ms.onDungeon} onEndless={ms.onEndless} />}") && multi.includes('ms.onHub && typeof RhythmBeatHubTile'));
+const screen = read('monster-hero/src/parts/80-screen-rhythm-quest.jsx');
+const sKeys = [...screen.matchAll(/'(mh_[a-z0-9_]+)'/g)].map((m) => m[1]);
+ok('画面の部品も既存の mh_* を直接書かない(出てくるのは新しい見る印だけ)', sKeys.every((k) => k === 'mh_beat_quest_preview_proto'), sKeys.join(','));
+
+console.log(ng ? `\nNG ${ng} 件` : '\nすべて OK');
+process.exit(ng ? 1 : 0);
