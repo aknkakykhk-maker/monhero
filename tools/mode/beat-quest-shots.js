@@ -132,7 +132,7 @@ const HANDS = ([from, songId, diff]) => {
       }
       execFileSync('ffmpeg', ['-y', '-loglevel', 'error', ...pngs.flatMap((x) => ['-i', x]), '-filter_complex', `${pngs.map((_, k) => `[${k}:v]pad=iw:ih+8:0:0:color=0x334155[p${k}]`).join(';')};${pngs.map((_, k) => `[p${k}]`).join('')}vstack=inputs=${pngs.length}`, '-quality', '86', path.join(OUT, `go-names-${tag}.webp`)]);
       console.log(`  go-names-${tag}`);
-      await page.evaluate((t) => { const el = document.querySelector('[data-rhythm-hub-quest] .in'); [...el.childNodes].filter((n) => n.nodeType === 3).forEach((n) => { n.textContent = t; }); }, '戦いへ ▶');
+      await page.evaluate((t) => { const el = document.querySelector('[data-rhythm-hub-quest] .in'); [...el.childNodes].filter((n) => n.nodeType === 3).forEach((n) => { n.textContent = t; }); }, 'ビートバトル ▶');
     }
     if (ENTRY_ONLY) { await page.evaluate(() => document.querySelector('[data-rhythm-hub-slot="1"]').click()); await page.waitForSelector('[data-beat-quest-pick]', { timeout: 15000 }); await shot('hub-pick', true); await page.close(); continue; }
     await page.evaluate(() => document.querySelector('[data-rhythm-hub-quest]').click());

@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 4d1523f604cf8ed8
+// source-sha256: 590ed1ccda85eeac
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -126371,20 +126371,23 @@ const BEAT_HUB_CSS = `
 @keyframes mhbhEq{from{transform:scaleY(.35)}to{transform:scaleY(1)}}
 @keyframes mhbhNote{0%{transform:scale(.24);opacity:0}12%{opacity:1}90%{opacity:1}100%{transform:scale(1);opacity:0}}
 @media (prefers-reduced-motion:reduce){.mhbh-bd .beam,.mhbh-eq i{animation:none}.mhbh-bd .hw .nl{animation:none;opacity:1;transform:scale(calc(.4 + var(--k,0)*.12))}}
-.mhbh-band{position:relative;grid-column:span 2;display:block;min-width:0;height:76px;padding:0;text-align:left;color:#fff;background:#0b0620;box-shadow:inset 0 0 0 2px #fcd34d,inset 0 -4px 0 rgba(0,0,0,.35)}
+.mhbh-band{position:relative;grid-column:span 2;display:block;min-width:0;height:76px;padding:0;text-align:left;color:#fff;background:linear-gradient(135deg,#fda4af,#ef4444 55%,#b91c1c)}
+.mhbh-band .mhbh-bd{left:auto;width:60%;clip-path:polygon(26px 0,100% 0,100% 100%,0 100%);background:linear-gradient(160deg,#6d28d9,#4338ca 60%,#312e81)}
+.mhbh-band .frame{position:absolute;inset:0;z-index:2;pointer-events:none;box-shadow:inset 0 0 0 3px #fecdd3,inset 0 -6px 0 rgba(0,0,0,.22)}
 .mhbh-band:active{transform:translateY(2px)}
-.mhbh-band .mhbh-bd .hw{left:auto;right:0;width:236px;top:-6px;bottom:8px}
-.mhbh-band .mhbh-bd>.mhbh-eq{left:8px;right:auto;width:44%;top:auto;bottom:4px;height:56px;opacity:.28}
+.mhbh-band .mhbh-bd .hw{left:20px;right:0;top:-6px;bottom:8px}
+.mhbh-band .mhbh-bd>.mhbh-eq{display:none}
 .mhbh-band .mhbh-bd .beam{width:30%}
+.mhbh-band .mhbh-bd .hw .fade{background:linear-gradient(#5b21b6 0,rgba(91,33,182,0) 55%)}
 .mhbh-band .mhbh-bd .hw .nl i{height:6px;box-shadow:inset 0 0 0 2px #38bdf8}
 .mhbh-band .mons{position:absolute;right:6px;top:0;bottom:8px;display:flex;justify-content:flex-end;align-items:flex-end}
 .mhbh-band .mons img{flex:0 0 auto;max-width:none;width:78px;height:78px;margin:0 0 0 -22px;object-fit:contain;object-position:50% 100%;filter:drop-shadow(0 2px 0 rgba(0,0,0,.45))}
 .mhbh-band .mons img:nth-child(2){z-index:1}
 .mhbh-band .txt{position:absolute;left:12px;top:0;bottom:0;display:flex;flex-direction:column;justify-content:center;gap:2px;max-width:60%}
-.mhbh-band .txt b{font-size:20px;font-weight:900;font-style:italic;line-height:1.3;white-space:nowrap;color:#fde68a;-webkit-text-stroke:4px #1a1030;paint-order:stroke}
+.mhbh-band .txt b{font-size:20px;font-weight:900;font-style:italic;line-height:1.3;white-space:nowrap;color:#fff;-webkit-text-stroke:4px #7f1d1d;paint-order:stroke}
 .mhbh-band .txt small{display:flex;align-items:center;gap:4px;font-size:11px;font-weight:900;line-height:16px;white-space:nowrap;color:#fff}
-.mhbh-band .new{flex:0 0 auto;padding:0 6px;border-radius:8px;background:#dc2626;color:#fff;font-size:10px;font-weight:900;line-height:16px}
-@media (max-width:359px),(orientation:portrait) and (max-height:600px){.mhbh-band{height:62px}.mhbh-band .mons img{width:62px;height:62px;margin-left:-18px}.mhbh-band .txt b{font-size:16px}.mhbh-band .mhbh-bd .hw{width:186px}}
+.mhbh-band .new{flex:0 0 auto;padding:0 6px;border-radius:8px;background:#fff;color:#b91c1c;font-size:10px;font-weight:900;line-height:16px}
+@media (max-width:359px),(orientation:portrait) and (max-height:600px){.mhbh-band{height:62px}.mhbh-band .mons img{width:62px;height:62px;margin-left:-18px}.mhbh-band .txt b{font-size:16px}}
 .mhbh{flex:1;min-height:0;display:flex;flex-direction:column;gap:8px;padding-bottom:calc(8px + var(--mh-sa-bottom,0px))}
 .mhbh-stage{position:relative;flex:1 0 236px;min-height:236px;border-radius:16px;border:2px solid #fcd34d;background:#0b0620;overflow:hidden;box-shadow:0 4px 0 #0a0f24}
 .mhbh-title{position:absolute;left:12px;top:10px;max-width:52%}
@@ -126518,6 +126521,9 @@ const RhythmBeatHubTile = ({
     alt: "",
     draggable: false
   }))), React.createElement("span", {
+    className: "frame",
+    "aria-hidden": "true"
+  }), React.createElement("span", {
     className: "txt"
   }, React.createElement("b", null, "ビートダンジョン"), React.createElement("small", null, React.createElement("span", {
     className: "new"
@@ -126663,7 +126669,7 @@ const RhythmBeatHubScreen = ({
     onClick: onQuest
   }, React.createElement("span", {
     className: "in"
-  }, React.createElement(BeatWave, null), "戦いへ ▶", React.createElement(BeatWave, null))), React.createElement(PlaceRow, {
+  }, React.createElement(BeatWave, null), "ビートバトル ▶", React.createElement(BeatWave, null))), React.createElement(PlaceRow, {
     cols: 2
   }, React.createElement(PlaceTile, {
     "data-rhythm-hub-masmon": true,
