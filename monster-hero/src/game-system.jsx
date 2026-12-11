@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: 846a1ba6fd6041a1
+// generated-sha256: 9391b296301d34a8
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -33391,7 +33391,7 @@ current.missingHeld?.delete(inputKey);current.activeTouchInputs.delete(inputKey)
     隠すのはレーンの台形の中だけ(laneCoverStyle の clip-path)。左右の空きにあるコンボ数・マスモン・背景は隠さない。
     ノーツ(z-5)より前、判定ライン(z-6)より前(上端から伸びるので判定ラインとは重ならない)、HUD(z-30)より後ろ。
     ★隠すだけで、ノーツが流れる速さ・判定のタイミングは変わらない */}
-{laneCoverStyle&&<div data-rhythm-lane-cover aria-hidden="true" style={laneCoverStyle}/>}{dungeon&&((Array.isArray(dungeon.fx)&&dungeon.fx.length>0)||dungeonBuddyLane!==null)&&typeof RhythmDungeonPlayFx==='function'&&<RhythmDungeonPlayFx fx={Array.isArray(dungeon.fx)?dungeon.fx:[]} line={RHYTHM_JUDGMENT_LINE_Y.ratio} buddyLane={dungeonBuddyLane} buddyFace={dungeon.buddyFace||''}/>}{dungeon&&dungeon.quest&&!tutorial&&!calibrating&&typeof BeatQuestPlayFx==='function'&&<BeatQuestPlayFx quest={dungeon.quest} getMs={questMsGetter} light={!!settings.lightweightMode}/>}{lineAdjust&&lineAdjust.phase==='set'&&<RhythmLineAdjustBands tick={skyLineTick}/>}{calibrating&&<div ref={calibrationBannerRef} data-rhythm-calibration-banner className="pointer-events-none absolute z-20 rounded-2xl border border-amber-300/60 bg-slate-950/92 text-center shadow-[0_0_18px_rgba(251,191,36,.18)]" style={isLandscape
+{laneCoverStyle&&<div data-rhythm-lane-cover aria-hidden="true" style={laneCoverStyle}/>}{dungeon&&((Array.isArray(dungeon.fx)&&dungeon.fx.length>0)||dungeonBuddyLane!==null)&&typeof RhythmDungeonPlayFx==='function'&&<RhythmDungeonPlayFx fx={Array.isArray(dungeon.fx)?dungeon.fx:[]} line={RHYTHM_JUDGMENT_LINE_Y.ratio} buddyLane={dungeonBuddyLane} buddyFace={dungeon.buddyFace||''}/>}{dungeon&&dungeon.quest&&!tutorial&&!calibrating&&typeof BeatQuestPlayFx==='function'&&<BeatQuestPlayFx quest={dungeon.quest} getMs={questMsGetter} light={!!settings.lightweightMode}/>}{dungeon&&dungeon.quest&&dungeon.quest.turn&&typeof BeatQuestTurnFx==='function'&&<BeatQuestTurnFx quest={dungeon.quest}/>}{lineAdjust&&lineAdjust.phase==='set'&&<RhythmLineAdjustBands tick={skyLineTick}/>}{calibrating&&<div ref={calibrationBannerRef} data-rhythm-calibration-banner className="pointer-events-none absolute z-20 rounded-2xl border border-amber-300/60 bg-slate-950/92 text-center shadow-[0_0_18px_rgba(251,191,36,.18)]" style={isLandscape
       // 横持ち: HUDの左(スコア)と右(ライフ・ポーズ)にはさまれた上の空きへ。
       //   器を自前で回しているのでCSSの landscape: は効かない(@media が成立しない)。向きはJSで見る。
       //   ★真ん中に置かない。ライフ表示は設定で最大200%まで伸びて左へせり出すので、
@@ -45790,6 +45790,18 @@ const BeatQuestFoeAct = ({ log, aim }) => {
   return <div data-beat-quest-act="orb" className="mhqb-act"><i className="orb" style={{ left: `${x}%`, top: '40%' }} />{ring ? <i className="ring" style={{ left: `${x}%`, top: '40%' }} /> : null}</div>;
 };
 
+// 演奏中の帯(ターン制のときだけ・判定線の下)。だれの何の技かと、攻撃か防ぐか。譜面の上には何も重ねない
+const BeatQuestTurnFx = ({ quest }) => {
+  if (!quest || !quest.turn || !quest.label) return null;
+  const foe = !!quest.foe;
+  return (
+    <div data-beat-quest-turn-band aria-hidden="true" style={{ position: 'absolute', left: 12, right: 12, bottom: 'calc(var(--mh-sa-bottom,0px) + 10px)', zIndex: 30, pointerEvents: 'none', display: 'flex', alignItems: 'center', gap: 8, padding: '4px 10px', borderRadius: 12, background: foe ? 'rgba(127,29,29,.9)' : 'rgba(10,8,24,.86)', border: `1px solid ${foe ? '#fca5a5' : '#fde047'}` }}>
+      {quest.face ? <img src={quest.face} alt="" style={{ width: 32, height: 32, borderRadius: 8, objectFit: 'cover', flex: '0 0 32px' }} /> : null}
+      <span style={{ minWidth: 0, color: '#fff', font: '900 13px/1.3 sans-serif', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{quest.label}</span>
+    </div>
+  );
+};
+
 const beatQuestMonImg = (sp) => { const m = beatQuestMonOf(sp); return m ? m.imgUrl || '' : ''; };
 
 const BeatQuestBattle = ({ st, onBack, onPlay }) => {
@@ -45804,7 +45816,9 @@ const BeatQuestBattle = ({ st, onBack, onPlay }) => {
   const play = (tech, foe) => {
     const ts = beatQuestTechSong(tech, boss, b.tier, foe, diffId);
     if (!ts || !difficulty) return;
-    onPlay(ts.song, difficulty, { damageScale: 1, quest: { turn: true, atMs: ts.atMs, techId: foe ? null : tech.id } });
+    const who = foe ? b.foe : b.members[now.i];
+    const label = foe ? `${b.foe.name}の「${tech.name}」 叩いて防ぐ` : `${who.name || beatQuestMonName(who.sp)}の「${tech.name}」 叩いて攻撃`;
+    onPlay(ts.song, difficulty, { damageScale: 1, quest: { turn: true, atMs: ts.atMs, techId: foe ? null : tech.id, label, foe: !!foe, face: beatQuestFaceSrc(who.sp) } });
   };
   const back = () => { void beatQuestTurnClose(); onBack(); };
   const mem = now && now.who === 'ally' ? b.members[now.i] : null;

@@ -91,6 +91,18 @@ const BeatQuestFoeAct = ({ log, aim }) => {
   return <div data-beat-quest-act="orb" className="mhqb-act"><i className="orb" style={{ left: `${x}%`, top: '40%' }} />{ring ? <i className="ring" style={{ left: `${x}%`, top: '40%' }} /> : null}</div>;
 };
 
+// 演奏中の帯(ターン制のときだけ・判定線の下)。だれの何の技かと、攻撃か防ぐか。譜面の上には何も重ねない
+const BeatQuestTurnFx = ({ quest }) => {
+  if (!quest || !quest.turn || !quest.label) return null;
+  const foe = !!quest.foe;
+  return (
+    <div data-beat-quest-turn-band aria-hidden="true" style={{ position: 'absolute', left: 12, right: 12, bottom: 'calc(var(--mh-sa-bottom,0px) + 10px)', zIndex: 30, pointerEvents: 'none', display: 'flex', alignItems: 'center', gap: 8, padding: '4px 10px', borderRadius: 12, background: foe ? 'rgba(127,29,29,.9)' : 'rgba(10,8,24,.86)', border: `1px solid ${foe ? '#fca5a5' : '#fde047'}` }}>
+      {quest.face ? <img src={quest.face} alt="" style={{ width: 32, height: 32, borderRadius: 8, objectFit: 'cover', flex: '0 0 32px' }} /> : null}
+      <span style={{ minWidth: 0, color: '#fff', font: '900 13px/1.3 sans-serif', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{quest.label}</span>
+    </div>
+  );
+};
+
 const beatQuestMonImg = (sp) => { const m = beatQuestMonOf(sp); return m ? m.imgUrl || '' : ''; };
 
 const BeatQuestBattle = ({ st, onBack, onPlay }) => {
@@ -105,7 +117,9 @@ const BeatQuestBattle = ({ st, onBack, onPlay }) => {
   const play = (tech, foe) => {
     const ts = beatQuestTechSong(tech, boss, b.tier, foe, diffId);
     if (!ts || !difficulty) return;
-    onPlay(ts.song, difficulty, { damageScale: 1, quest: { turn: true, atMs: ts.atMs, techId: foe ? null : tech.id } });
+    const who = foe ? b.foe : b.members[now.i];
+    const label = foe ? `${b.foe.name}の「${tech.name}」 叩いて防ぐ` : `${who.name || beatQuestMonName(who.sp)}の「${tech.name}」 叩いて攻撃`;
+    onPlay(ts.song, difficulty, { damageScale: 1, quest: { turn: true, atMs: ts.atMs, techId: foe ? null : tech.id, label, foe: !!foe, face: beatQuestFaceSrc(who.sp) } });
   };
   const back = () => { void beatQuestTurnClose(); onBack(); };
   const mem = now && now.who === 'ally' ? b.members[now.i] : null;

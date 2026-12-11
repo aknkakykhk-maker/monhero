@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 9c210f14ae9f4c14
+// source-sha256: 6e51cab65bacceca
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -57598,6 +57598,8 @@ const RhythmTapTest = ({
     quest: dungeon.quest,
     getMs: questMsGetter,
     light: !!settings.lightweightMode
+  }), dungeon && dungeon.quest && dungeon.quest.turn && typeof BeatQuestTurnFx === 'function' && React.createElement(BeatQuestTurnFx, {
+    quest: dungeon.quest
   }), lineAdjust && lineAdjust.phase === 'set' && React.createElement(RhythmLineAdjustBands, {
     tick: skyLineTick
   }), calibrating && React.createElement("div", {
@@ -76418,6 +76420,50 @@ const BeatQuestFoeAct = ({
     }
   }) : null);
 };
+const BeatQuestTurnFx = ({
+  quest
+}) => {
+  if (!quest || !quest.turn || !quest.label) return null;
+  const foe = !!quest.foe;
+  return React.createElement("div", {
+    "data-beat-quest-turn-band": true,
+    "aria-hidden": "true",
+    style: {
+      position: 'absolute',
+      left: 12,
+      right: 12,
+      bottom: 'calc(var(--mh-sa-bottom,0px) + 10px)',
+      zIndex: 30,
+      pointerEvents: 'none',
+      display: 'flex',
+      alignItems: 'center',
+      gap: 8,
+      padding: '4px 10px',
+      borderRadius: 12,
+      background: foe ? 'rgba(127,29,29,.9)' : 'rgba(10,8,24,.86)',
+      border: `1px solid ${foe ? '#fca5a5' : '#fde047'}`
+    }
+  }, quest.face ? React.createElement("img", {
+    src: quest.face,
+    alt: "",
+    style: {
+      width: 32,
+      height: 32,
+      borderRadius: 8,
+      objectFit: 'cover',
+      flex: '0 0 32px'
+    }
+  }) : null, React.createElement("span", {
+    style: {
+      minWidth: 0,
+      color: '#fff',
+      font: '900 13px/1.3 sans-serif',
+      whiteSpace: 'nowrap',
+      overflow: 'hidden',
+      textOverflow: 'ellipsis'
+    }
+  }, quest.label));
+};
 const beatQuestMonImg = sp => {
   const m = beatQuestMonOf(sp);
   return m ? m.imgUrl || '' : '';
@@ -76440,12 +76486,17 @@ const BeatQuestBattle = ({
   const play = (tech, foe) => {
     const ts = beatQuestTechSong(tech, boss, b.tier, foe, diffId);
     if (!ts || !difficulty) return;
+    const who = foe ? b.foe : b.members[now.i];
+    const label = foe ? `${b.foe.name}の「${tech.name}」 叩いて防ぐ` : `${who.name || beatQuestMonName(who.sp)}の「${tech.name}」 叩いて攻撃`;
     onPlay(ts.song, difficulty, {
       damageScale: 1,
       quest: {
         turn: true,
         atMs: ts.atMs,
-        techId: foe ? null : tech.id
+        techId: foe ? null : tech.id,
+        label,
+        foe: !!foe,
+        face: beatQuestFaceSrc(who.sp)
       }
     });
   };
