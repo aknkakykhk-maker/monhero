@@ -75,7 +75,7 @@ const probe = () => {
     if (ready && R.marks.ready == null) {
       mark('ready');
       for (const e of performance.getEntriesByType('resource')) {
-        const n = e.name; const k = /boot-mocchi-walk/.test(n) ? 'walkImg' : /monsters\/mocchi\.png/.test(n) ? 'frontImg' : /title-screen-/.test(n) ? 'artImg' : /game-system\.compiled/.test(n) ? 'gameJs' : /tailwind\.css/.test(n) ? 'css' : null;
+        const n = e.name; const k = /boot-mocchi-walk/.test(n) ? 'walkImg' : /monsters\/mocchi\.png/.test(n) ? 'frontImg' : /title-screen-/.test(n) ? 'artImg' : /game-system\.compiled|\/game\/70-bootstrap/.test(n) ? 'gameJs' : /tailwind\.css/.test(n) ? 'css' : null;
         if (k && R.marks[k] == null) R.marks[k] = Math.round(e.responseEnd);
       }
     }

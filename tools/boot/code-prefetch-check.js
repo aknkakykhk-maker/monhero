@@ -46,7 +46,9 @@ const hash12 = (buf) => crypto.createHash('sha256').update(buf).digest('hex').sl
 const makeVersion = (mark) => {
   const body = Buffer.concat([gameSrc, Buffer.from(`\n;window.__mhCodeMark = ${JSON.stringify(mark)};\n`)]);
   const v = hash12(body);
-  const html = indexSrc.replace(/var GAME_BUILD = '[^']*';/, `var GAME_BUILD = '${v}';`);
+  // 本体の切れ端(GAME_CHUNKS・2026-12-11)は空にして、本体を丸ごと読む道(切れ端が使えないときの予備)をここで確かめる。
+  //   切れ端で読む道は tools/boot/game-chunks-browser-check.js が確かめる
+  const html = indexSrc.replace(/var GAME_BUILD = '[^']*';/, `var GAME_BUILD = '${v}';`).replace(/^var GAME_CHUNKS = .*;$/m, 'var GAME_CHUNKS = [];');
   const manifest = JSON.parse(JSON.stringify(manifestSrc));
   if (manifest.files && manifest.files[GAME_JS]) manifest.files[GAME_JS] = { ...manifest.files[GAME_JS], v, size: body.length };
   manifest.id = hash12(Buffer.from(JSON.stringify(manifest.files)));
@@ -126,7 +128,9 @@ const publish = (ver, sw = null) => {
     check('開き直しても B のまま', (await boot(B)) === 'B');
     check('もう一度開き直しても B のまま', (await boot(B)) === 'B');
     if (built) {
-      const keys = await codeKeys();
+      // 古いものの掃除は、起動と取り合わないよう SW が 15 秒ほど待ってから裏でする(2026-12-11 r1211-031)。消えるまで待つ
+      let keys = await codeKeys();
+      for (let i = 0; i < 30 && keys && keys.some(k => k.includes(GAME_JS) && k.includes(A.v)); i++) { await page.waitForTimeout(1000); keys = await codeKeys(); }
       check(`一覧から消えた A の本体が置き場 ${CODE_CACHE} から消える`, !!keys && !keys.some(k => k.includes(GAME_JS) && k.includes(A.v)), (keys || []).filter(k => k.includes(GAME_JS)).join(' '));
       check(`B の本体が置き場に入る`, !!keys && keys.some(k => k.includes(GAME_JS) && k.includes(B.v)));
     } else { notYet('古い版の本体が置き場から消える'); }

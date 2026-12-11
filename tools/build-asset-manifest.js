@@ -84,6 +84,9 @@ function coreFiles() {
   for (const m of index.matchAll(/(?:src|href)="([a-z0-9][a-z0-9_\/.-]*\.(?:js|css))\?v=([0-9A-Za-z._-]+)"/gi)) add(m[1], m[2]);
   const build = (index.match(/var GAME_BUILD = '([^']+)';/) || [])[1];
   add('game-system.compiled.js', build);
+  // 本体の切れ端(GAME_CHUNKS・tools/game-chunks.js)。[ファイル, 版, 大きさ](2026-12-11 r1211-031)
+  const chunks = index.match(/^var GAME_CHUNKS = (.*);$/m);
+  if (chunks) { try { for (const [rel, v] of JSON.parse(chunks[1])) add(rel, v); } catch (e) { /* 読めなければ載せない(SW は素通し) */ } }
   return out;
 }
 
