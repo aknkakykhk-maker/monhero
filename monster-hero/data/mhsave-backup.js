@@ -218,10 +218,13 @@
     }
     if (backup) {
       backup.assistant = 'ここが一番大事かも…！ ファイルでバックアップしておけば、長いコードを控えなくても復元できるよ。';
+      // アカウント連携の注(help.js の releaseFlag:'cloudBackupNotice' の3つ・2026-12-11)は、置きかえても後ろに残す
+      const keepCloudNotes = (Array.isArray(backup.blocks) ? backup.blocks : []).filter(block => block && block.releaseFlag === 'cloudBackupNotice');
       backup.blocks = [
         { t:'note', title:'定期的にバックアップしましょう', text:'HOMEの「設定」内にある「データ引き継ぎ」で、バックアップファイル（.mhsave）を保存しておくと安心です。' },
         { t:'p', text:'「バックアップファイルを保存（.mhsave）」なら、長い引き継ぎコードをコピーせず端末のファイルとして保管できます。iPhone / iPadは共有メニューから「ファイルに保存」、Android / PCはダウンロードフォルダへ直接保存されます。端末を替えるときは同じ.mhsaveファイルをGoogle Driveなどで受け渡し、「バックアップファイルから復元」で開きます。' },
         { t:'note', title:'従来のコード方式も使えます', text:'これまでの引き継ぎコードも引き続き作成・復元できます。.mhsaveファイルの中身は従来のバックアップコードと同じデータなので、保存対象のmh_*データや復元結果は変わりません。' },
+        ...keepCloudNotes,
       ];
     }
   } catch (_) {}

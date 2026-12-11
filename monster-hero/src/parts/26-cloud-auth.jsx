@@ -6,9 +6,8 @@
 // - ★ログインの鍵は mh_ で始まらないキー(mhcloud_*)に置く。引き継ぎコード・.mhsave は localStorage の mh_* を全部写すので、
 //   mh_ にすると鍵がコードに混ざって人へ渡ってしまう。既存の mh_* には一切触らない(読みも書きもしない)
 // - 預ける・戻すは段2。ここではまだセーブに触れない
-// 2026-12-11 社長の決め r1211-024: 止め絵を見せずにサイレント公開(更新履歴・ヘルプ・助手の告知はまだ出さない → CLOUD_BACKUP_NOTICE_RELEASE)
-const CLOUD_BACKUP_PUBLIC_RELEASE = true;
-const CLOUD_BACKUP_NOTICE_RELEASE = false;
+// 公開の印 CLOUD_BACKUP_PUBLIC_RELEASE・お知らせの印 CLOUD_BACKUP_NOTICE_RELEASE の本体は 10-core.jsx(2026-12-11 ミハリの指摘:
+//   ヘルプの一覧は 19-difficulties-and-rules.jsx の読み込みのときに1回だけ作られるので、印がそれより後ろにあると読めず、ヘルプの注が出なかった)
 const CLOUD_AUTH_KEY = 'mhcloud_auth_v1';
 const CLOUD_PKCE_KEY = 'mhcloud_pkce_v1';
 const CLOUD_PKCE_TTL_MS = 15 * 60 * 1000;
@@ -201,7 +200,7 @@ function cloudAuthShowHandoffNote(sent) {
       title.textContent = sent ? 'ログインできました' : 'ログインを渡せませんでした';
       const body = document.createElement('div');
       body.style.cssText = 'margin-top:4px;font-size:13px;font-weight:700;color:#b4c1d5';
-      body.textContent = sent ? 'ホーム画面のアプリに戻ってください。このページは閉じてかまいません。' : 'アプリに戻って、もう一度つないでください。';
+      body.textContent = sent ? 'ホーム画面のアプリに戻ってください。このページは閉じてかまいません。' : 'アプリに戻って、もう一度連携してください。';
       const close = document.createElement('button');
       close.type = 'button';
       close.textContent = '閉じる';
@@ -262,15 +261,15 @@ async function mhCloudSignOut() {
 }
 
 const cloudAuthReasonText = (reason) => ({
-  in_app_browser: 'アプリの中のブラウザではつなげません。Safari か Chrome で開いてください',
-  no_crypto: 'このブラウザではつなげません',
+  in_app_browser: 'アプリの中のブラウザでは連携できません。Safari か Chrome で開いてください',
+  no_crypto: 'このブラウザでは連携できません',
   storage: '端末に書き込めませんでした',
   provider_error: 'ログインが取り消されました',
-  expired: '時間がたちすぎました。もう一度つないでください',
+  expired: '時間がたちすぎました。もう一度連携してください',
   exchange_failed: 'ログインを受け取れませんでした',
   bad_provider: '入口の名前がちがいます',
   no_redirect: '戻る先が分かりません',
-}[reason] || 'つなげませんでした');
+}[reason] || '連携できませんでした');
 
 // 起動時に1回だけ: ログインから戻ってきたかを見る(待っている合言葉があるときだけ動く)
 const mhCloudAuthBoot = (() => {

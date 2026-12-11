@@ -45,7 +45,7 @@ function CloudAuthDebugPanel() {
   }, []);
   // 段4: ホーム画面のアプリへログインが渡ったら読み直す
   useEffect(() => {
-    const onAuth = () => { setSession(cloudReadSession()); setNote('Google でつなぎました'); };
+    const onAuth = () => { setSession(cloudReadSession()); setNote('Google と連携しました'); };
     window.addEventListener('mh-cloud-auth', onAuth);
     return () => window.removeEventListener('mh-cloud-auth', onAuth);
   }, []);
@@ -58,13 +58,13 @@ function CloudAuthDebugPanel() {
   const signOut = async () => {
     setBusy(true);
     await mhCloudSignOut();
-    setSession(null); setRows(null); setNote('つなぎを外しました'); setBusy(false);
+    setSession(null); setRows(null); setNote('連携を解除しました'); setBusy(false);
   };
   const readRows = async () => {
     setBusy(true); setNote('');
     const s = await mhCloudGetSession();
     setSession(s);
-    if (!s) { setNote('つないでいません'); setBusy(false); return; }
+    if (!s) { setNote('連携していません'); setBusy(false); return; }
     const res = await cloudAuthFetch('/rest/v1/cloud_saves?select=slot,rev,saved_at', { method: 'GET', token: s.access_token });
     setRows(res.ok && Array.isArray(res.json) ? res.json : null);
     if (!res.ok) setNote(`表を読めませんでした(${res.status})`);
@@ -75,26 +75,26 @@ function CloudAuthDebugPanel() {
   const expires = session ? new Date(session.expires_at * 1000).toLocaleTimeString() : '';
   return (
     <section data-cloud-auth-debug className="rounded-2xl border border-cyan-500/40 bg-cyan-950/15 p-3">
-      <h3 className="text-[12px] font-black text-cyan-200">⑤ クラウドに預ける(ログインの試し)</h3>
+      <h3 className="text-[12px] font-black text-cyan-200">⑤ アカウント連携(ログインの試し)</h3>
       <p className="mt-0.5 mb-2 text-[10px] font-bold leading-relaxed text-slate-400">
         まだ公開していません。つなぐ・外すだけで、セーブには触れません。
       </p>
       <p data-cloud-auth-state className="mb-2 rounded-xl bg-black/30 px-2.5 py-2 text-[11px] font-black text-white">
         {session
-          ? `つないでいます(${session.providers.map(p => CLOUD_AUTH_PROVIDER_LABEL[p] || p).join('・') || '—'}・${session.user_id.slice(0, 8)}…・鍵は ${expires} まで)`
-          : 'つないでいません'}
+          ? `Google と連携中(${session.providers.map(p => CLOUD_AUTH_PROVIDER_LABEL[p] || p).join('・') || '—'}・${session.user_id.slice(0, 8)}…・鍵は ${expires} まで)`
+          : '連携していません'}
       </p>
       <div className="grid grid-cols-2 gap-2">
         {/* X ログインはあと回し(r1211-015)。足すときは CLOUD_AUTH_PROVIDERS にある 'x' のボタンをここへ並べるだけ */}
-        <button type="button" data-cloud-signin="google" disabled={busy} onClick={() => signIn('google')} className={`${btn} col-span-2`}>Google でつなぐ</button>
+        <button type="button" data-cloud-signin="google" disabled={busy} onClick={() => signIn('google')} className={`${btn} col-span-2`}>Google で連携する</button>
         <button type="button" data-cloud-read disabled={busy || !session} onClick={readRows} className={btn}>預けた枠を読む</button>
-        <button type="button" data-cloud-signout disabled={busy || !session} onClick={signOut} className={btn}>つなぎを外す</button>
+        <button type="button" data-cloud-signout disabled={busy || !session} onClick={signOut} className={btn}>連携を解除</button>
       </div>
-      <button type="button" data-cloud-open-sheet onClick={() => setSheet(true)} className={`${btn} mt-2 w-full`}>預ける窓を開く(段2)</button>
+      <button type="button" data-cloud-open-sheet onClick={() => setSheet(true)} className={`${btn} mt-2 w-full`}>連携の窓を開く</button>
       {sheet && <CloudBackupSheet onClose={() => { setSheet(false); setSession(cloudReadSession()); }}/>}
       {rows && (
         <p className="mt-2 text-[10px] font-bold text-slate-300">
-          {rows.length ? rows.map(r => `${r.slot} rev${r.rev}`).join(' / ') : '預けた枠はまだありません'}
+          {rows.length ? rows.map(r => `${r.slot} rev${r.rev}`).join(' / ') : '保存した枠はまだありません'}
         </p>
       )}
       {note && <p data-cloud-auth-note className="mt-2 text-[10px] font-bold text-amber-200">{note}</p>}
