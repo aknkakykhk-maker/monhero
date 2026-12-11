@@ -1293,6 +1293,41 @@ const RhythmListenMvBack=({runRef,mv,bright='AUTO'})=>{
     {failed&&<p className="absolute inset-x-0 top-1/2 px-4 text-center text-[11px] font-bold text-slate-300">MVを読み込めませんでした</p>}
   </div>;
 };
+// ===== 歌詞(2026-12-11 r1211-033 社長「歌詞も表示できるようにしたい」・下に出す・鑑賞と演奏の両方・カラオケのように1字ずつ) =====
+// data/rhythm-lyrics.js の RHYTHM_SONG_LYRICS[音源id] = [[行の頭ms, '行', [字ごとの、行の頭からのms]], …](音源の頭からの時刻=曲の時刻)。
+// 画面の下(鑑賞は操作の帯の上・演奏は判定ラインの下の帯)に、今の行を大きく・次の行を小さく出し、歌った字まで黄色にする。
+// 毎フレーム曲の時刻を読むが、行が替わったときだけ描き直し、字の色は数が変わったときだけ付け替える(重くしない)。判定・スコアには何も触れない
+const rhythmSongLyricsOf=song=>{try{const id=song&&song.bgmTrackId;const v=typeof RHYTHM_SONG_LYRICS==='object'&&RHYTHM_SONG_LYRICS&&id?RHYTHM_SONG_LYRICS[id]:null;return Array.isArray(v)&&v.length?v:null;}catch(_){return null;}};
+const RHYTHM_LYRIC_LEAD_MS=400, RHYTHM_LYRIC_HOLD_MS=2500;
+const RhythmLyrics=({runRef,lines,isLandscape})=>{
+  const [idx,setIdx]=useState(-1);
+  const boxRef=useRef(null),curRef=useRef(null),doneRef=useRef(-1),idxRef=useRef(-1);
+  const [bottom,setBottom]=useState(null);
+  useEffect(()=>{let raf=0,lastPos=0;
+    const loop=now=>{raf=requestAnimationFrame(loop);const run=runRef.current,a=run&&run.audio;
+      const ms=a&&typeof a.songTimeMs==='function'?Number(a.songTimeMs())||0:-1;
+      // 出す行: 頭の少し前から、次の行の頭まで(最後の字のあと少しで消す)
+      let i=-1;for(let k=0;k<lines.length;k++){if(lines[k][0]-RHYTHM_LYRIC_LEAD_MS<=ms)i=k;else break;}
+      if(i>=0){const l=lines[i],end=l[0]+(l[2].length?l[2][l[2].length-1]:0)+RHYTHM_LYRIC_HOLD_MS;const nx=lines[i+1];if(ms>end&&(!nx||ms<nx[0]-RHYTHM_LYRIC_LEAD_MS))i=-1;}
+      if(i!==idxRef.current){idxRef.current=i;doneRef.current=-1;setIdx(i);}
+      if(i>=0&&curRef.current){const l=lines[i];let n=0;for(let k=0;k<l[2].length;k++){if(l[0]+l[2][k]<=ms)n=k+1;else break;}
+        if(n!==doneRef.current){doneRef.current=n;const kids=curRef.current.children;for(let k=0;k<kids.length;k++){const on=k<n;if(kids[k]._on!==on){kids[k]._on=on;kids[k].style.color=on?'#fde047':'';}}}}
+      // 鑑賞の操作の帯があるときはその上へ(0.5秒ごとに測る)
+      if(now-lastPos>500){lastPos=now;const bar=document.querySelector('[data-rhythm-listen-bar]:not([data-layout="side"])');
+        const b=bar?Math.round(window.innerHeight-bar.getBoundingClientRect().top+8):null;setBottom(p=>p===b?p:b);}};
+    raf=requestAnimationFrame(loop);return()=>cancelAnimationFrame(raf);},[runRef,lines]);
+  if(idx<0)return null;
+  const l=lines[idx],nx=lines[idx+1];
+  return <div data-rhythm-lyrics aria-hidden="true" className="pointer-events-none absolute z-[34] flex justify-center px-3"
+    style={{left:0,right:0,bottom:bottom!=null?`${bottom}px`:'calc(var(--mh-sa-bottom,0px) + 10px)'}}>
+    <div ref={boxRef} className="max-w-[min(100%,640px)] rounded-xl border border-white/10 px-3 py-1.5 text-center" style={{background:'rgba(2,6,23,.72)'}}>
+      <div ref={curRef} key={idx} data-rhythm-lyric-now className={`font-black leading-snug text-white ${isLandscape?'text-[16px]':'text-[16px] max-[359px]:text-[13px]'}`} style={{wordBreak:'keep-all',overflowWrap:'anywhere',textShadow:'0 1px 3px rgba(2,6,23,.9)'}}>
+        {[...l[1]].map((c,k)=><span key={k}>{c}</span>)}
+      </div>
+      {nx&&<div data-rhythm-lyric-next className="mt-0.5 truncate text-[11px] font-bold leading-tight text-slate-400">{nx[1]}</div>}
+    </div>
+  </div>;
+};
 const RhythmListenBar=({runRef,song,difficulty,mv=null,onSeek,onPause,onClose,isLandscape,paused=false,judgeOn=true,comboOn=true,onToggleJudge=null,onToggleCombo=null,onHide=null,onOptions=null})=>{
   const [now,setNow]=useState({ms:0,total:0});
   useEffect(()=>{const id=setInterval(()=>{const run=runRef.current;const a=run&&run.audio;if(!a)return;const ms=Number(a.songTimeMs&&a.songTimeMs())||0;const total=Number(a.durationMs)||0;setNow(p=>Math.abs(p.ms-ms)<120&&p.total===total?p:{ms,total});},250);return()=>clearInterval(id);},[runRef]);
@@ -1507,6 +1542,8 @@ const RhythmTapTest=({song,difficulty,settings:settingsIn,bestRecord,monsterEntr
   // MV鑑賞(r1126-106 追記4)。MV のある曲だけ。背景を MV にするので、ジャケットのライブ背景は出さない(stageLevel を SIMPLE に)
   const listenMv=listenMode&&lineAdjust.mv&&typeof rhythmSongMv==='function'?rhythmSongMv(song):null;
   const previewHands=!!(lineAdjust&&(lineAdjust.preview||lineAdjust.listen));
+  // 歌詞(r1211-033)。歌詞のある曲だけ。オプションの「歌詞」(鑑賞は鑑賞のオプション)が入のときに出す
+  const lyricLines=useMemo(()=>rhythmSongLyricsOf(song),[song]);
   const lineHeightOverride=lineAdjust&&Number.isFinite(Number(lineAdjust.ground))?Number(lineAdjust.ground):null;
   // 重いときは演出を自動で控えめにする(設定 autoEffectDown・rhythmCapEffects)。この部品の中の settings は、下げた段を当てたもの
   const [effectCap,setEffectCap]=useState(()=>rhythmAutoEffectMemory.level);
@@ -4080,7 +4117,7 @@ current.missingHeld?.delete(inputKey);current.activeTouchInputs.delete(inputKey)
     演奏中の G・スコア・ライフ・一時停止は縦 y=10・横 x=12 のままで切り欠きに隠れていた)。absolute は親の padding を無視するので、ここで足す。🔄横では --mh-sa-* が0 */}<header data-rhythm-hud className="pointer-events-none absolute inset-x-0 top-0 z-30 flex items-start justify-between gap-2 px-3 pt-1.5" style={{paddingTop:'calc(0.375rem + var(--mh-sa-top, 0px))',paddingLeft:'calc(0.75rem + var(--mh-sa-left, 0px))',paddingRight:'calc(0.75rem + var(--mh-sa-right, 0px))'}}><div ref={hudLeftRef} data-rhythm-hud-left className="min-w-0 max-w-[44cqw] text-left landscape:max-w-[30cqw]" style={listenLook?(isLandscape?{maxWidth:'38cqw',width:'38cqw'}:{maxWidth:'calc(100cqw - 84px)',width:'calc(100cqw - 84px)'}):undefined}><div><RhythmHudScore hud={hudRef.current} maxScore={difficulty.maxScore} bestScore={bestRecord?.bestScore} rankFx={!settings.lightweightMode&&settings.effectAmount!=='MINIMAL'}/>{/* 2段目: 難易度・Lv.・曲名(1行)。2026-12-06 案B(台帳 r1205-070 追記3)で、ジャケットと複数行の曲名をやめてここへまとめた(ジャケットは始まりの札で見せる)。
     字は11px(見た目の決まりの下限10px より上)。曲名は1行で、入らない分は「…」。幅の上限 37cqw は、この高さの道の台形にかからない幅(rhythm-hud-wedge-check が測る)。横持ちも点数の下の段に置き、左上の幅いっぱい(30cqw)を曲名に使う(点数の横に並べると曲名が2文字まで縮んでいた・ミハリの指摘 2026-12-06)。設定「演奏中は曲名を薄くする」は曲名だけを薄くする。タイミング合わせ(決まった練習の曲)では曲名を出さない(横向きで案内の札に重なるため) */}{!listenLook&&<div data-rhythm-hud-row2 className="mt-1.5 flex min-w-0 max-w-[37cqw] flex-nowrap items-center gap-1 landscape:mt-1 landscape:max-w-none"><span className={`shrink-0 rounded ${difficulty.id==='HELL'?'bg-red-900/90 text-red-200 ring-1 ring-red-500/70':'bg-fuchsia-700/85'} px-1.5 py-0.5 text-[10px] font-black leading-none`}>{difficulty.id}</span><small data-rhythm-mode-label className={`shrink-0 text-[11px] font-black leading-none tracking-[0.04em] text-cyan-200 ${calibrating?'landscape:hidden':''}`} style={{textShadow:'0 1px 0 rgba(2,6,23,.95)'}}>{calibrating?'タイミング合わせ':tutorial?'れんしゅう':debugPlay?debugChartLabel:`Lv.${chart.level}`}</small>{!calibrating&&<span data-rhythm-hud-songline data-rhythm-hud-song data-hud-song-dim={hudSongDim?'1':undefined} className="min-w-0 truncate text-[11px] font-black leading-none text-slate-100" style={{textShadow:'0 1px 0 rgba(2,6,23,.95)'}}>{rhythmSongFullName(song)}</span>}</div>}</div>{/* 聞くだけの画面は、曲名のとなりに大きくジャケットを出す(2026-09-26・ユーザー指示「ジャケットは置くにもレーン外の曲名のあたりがいい」)。演奏中の左上からはジャケットを外した(2026-12-06 案B) */}
 {listenLook&&<div data-rhythm-hud-songline data-hud-song-dim={hudSongDim?'1':undefined} className="mt-1 flex items-center gap-1.5 landscape:mt-0.5 landscape:min-w-0">{hudArtSrc&&<img data-rhythm-hud-art src={hudArtSrc} alt="" aria-hidden="true" decoding="async" draggable={false} className="h-16 w-16 shrink-0 rounded-lg border border-white/30 object-cover landscape:h-14 landscape:w-14" style={{boxShadow:'0 1px 6px rgba(2,6,23,.8)'}}/>}<RhythmListenSongTitle song={song} difficulty={difficulty} isLandscape={isLandscape} mv={listenMv}/></div>}</div><div data-rhythm-hud-right className="flex w-[33cqw] max-w-[33cqw] flex-col items-end gap-1.5">{/* ★縦持ちでも中身を右へそろえる(flex-col items-end)。ブロックのままだとポーズがライフの行の**左端**に並び、
-    ライフ表示を大きくして行が左へ伸びると、ポーズもいっしょにレーンの上へ出ていた(2026-09-24・ユーザーの実機の指摘) */}<div className="flex flex-col items-end landscape:flex-row landscape:items-center landscape:gap-2"><RhythmHudLife hud={hudRef.current} settings={settings} isLandscape={isLandscape} lifeBoxRef={lifeBoxRef} lifeDamageRef={lifeDamageRef}/><button data-rhythm-pause aria-label="ポーズ" className="pointer-events-auto mt-1 flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center rounded-full border border-white/30 bg-slate-900/90 text-2xl font-black text-white shadow-[0_3px_0_rgba(2,6,23,0.95)] landscape:mt-0" onClick={pause}>Ⅱ</button></div><b ref={abilityBadgeRef} data-rhythm-ability-badge hidden className="mt-1 block text-right text-[9px] font-black leading-none tracking-[0.06em] text-amber-200 landscape:inline-block landscape:mt-0.5" style={{textShadow:'0 1px 4px rgba(2,6,23,.92)'}}/></div></header>{listenMode&&settings&&settings.viewSongTitle===false&&<style>{'[data-rhythm-hud-songline]{visibility:hidden!important}'}</style>}{listenMode?(listenBarHidden?<RhythmListenReveal onShow={()=>setListenBarHidden(false)} paused={view.status==='paused'}/>:<RhythmListenBar runRef={runRef} song={song} difficulty={difficulty} mv={listenMv} onSeek={listenSeek} onPause={pause} onClose={onExit} isLandscape={isLandscape} paused={view.status==='paused'} judgeOn={listenJudge} comboOn={listenCombo} onToggleJudge={toggleListenJudge} onToggleCombo={toggleListenCombo} onHide={()=>setListenBarHidden(true)} onOptions={openListenOptions}/>):lineAdjust&&<RhythmLineAdjustPanel adjust={lineAdjust} onBump={()=>setSkyLineTick(n=>n+1)} isLandscape={isLandscape}/>}{/* ===== 曲の進みぐあい・経過時間・自己ベスト比(2026-09-24) =====
+    ライフ表示を大きくして行が左へ伸びると、ポーズもいっしょにレーンの上へ出ていた(2026-09-24・ユーザーの実機の指摘) */}<div className="flex flex-col items-end landscape:flex-row landscape:items-center landscape:gap-2"><RhythmHudLife hud={hudRef.current} settings={settings} isLandscape={isLandscape} lifeBoxRef={lifeBoxRef} lifeDamageRef={lifeDamageRef}/><button data-rhythm-pause aria-label="ポーズ" className="pointer-events-auto mt-1 flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center rounded-full border border-white/30 bg-slate-900/90 text-2xl font-black text-white shadow-[0_3px_0_rgba(2,6,23,0.95)] landscape:mt-0" onClick={pause}>Ⅱ</button></div><b ref={abilityBadgeRef} data-rhythm-ability-badge hidden className="mt-1 block text-right text-[9px] font-black leading-none tracking-[0.06em] text-amber-200 landscape:inline-block landscape:mt-0.5" style={{textShadow:'0 1px 4px rgba(2,6,23,.92)'}}/></div></header>{listenMode&&settings&&settings.viewSongTitle===false&&<style>{'[data-rhythm-hud-songline]{visibility:hidden!important}'}</style>}{settings&&settings.lyricsDisplay===true&&lyricLines&&<RhythmLyrics runRef={runRef} lines={lyricLines} isLandscape={isLandscape}/>}{listenMode?(listenBarHidden?<RhythmListenReveal onShow={()=>setListenBarHidden(false)} paused={view.status==='paused'}/>:<RhythmListenBar runRef={runRef} song={song} difficulty={difficulty} mv={listenMv} onSeek={listenSeek} onPause={pause} onClose={onExit} isLandscape={isLandscape} paused={view.status==='paused'} judgeOn={listenJudge} comboOn={listenCombo} onToggleJudge={toggleListenJudge} onToggleCombo={toggleListenCombo} onHide={()=>setListenBarHidden(true)} onOptions={openListenOptions}/>):lineAdjust&&<RhythmLineAdjustPanel adjust={lineAdjust} onBump={()=>setSkyLineTick(n=>n+1)} isLandscape={isLandscape}/>}{/* ===== 曲の進みぐあい・経過時間・自己ベスト比(2026-09-24) =====
     ★レーン(台形)の右のふちに寄せて置く。音ゲーは目線がレーンに集まるので、レーンから遠いほど読みにくい
       (ユーザー指摘「残り時間がちょっと目に入りづらい / レーンより遠くなればなるほど目線的にきつくなる」)。
       それまではHUDの右の列の右はしにあり、「🔄 横」で回した横画面では画面のいちばん端まで離れていた。

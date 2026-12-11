@@ -1654,6 +1654,7 @@ const DEFAULT_RHYTHM_SETTINGS = Object.freeze({
   climaxFx: false,
   judgmentAtTap: false,
   hudSongFade: true,
+  lyricsDisplay: false,
   holdTrace: true,
   autoEffectDown: true,
   tapLight: 'AUTO',
@@ -1843,6 +1844,7 @@ const RHYTHM_OPTION_HINTS = Object.freeze({
   'フルコンボ表示': 'フルコンボ中はコンボの上に出す',
   '自己ベスト比': 'ベストより上か下かを数字で出す',
   '演奏中は曲名を薄くする': '始まって4秒で左上を薄く',
+  '歌詞': '歌詞のある曲だけ・判定ラインの下に出る',
   'ホールド・スライドをなぞる光': '押している帯を光でなぞる',
   '両サイドのマスモン｜濃さ': '見づらい・重いときは薄く',
   '両サイドのマスモン｜動き': '演出量とは別に決まる',
@@ -2082,6 +2084,7 @@ const normalizeRhythmSettings = value => {
     climaxFx: typeof source.climaxFx === 'boolean' ? source.climaxFx : DEFAULT_RHYTHM_SETTINGS.climaxFx,
     judgmentAtTap: typeof source.judgmentAtTap === 'boolean' ? source.judgmentAtTap : DEFAULT_RHYTHM_SETTINGS.judgmentAtTap,
     hudSongFade: typeof source.hudSongFade === 'boolean' ? source.hudSongFade : DEFAULT_RHYTHM_SETTINGS.hudSongFade,
+    lyricsDisplay: typeof source.lyricsDisplay === 'boolean' ? source.lyricsDisplay : DEFAULT_RHYTHM_SETTINGS.lyricsDisplay,
     holdTrace: typeof source.holdTrace === 'boolean' ? source.holdTrace : DEFAULT_RHYTHM_SETTINGS.holdTrace,
     autoEffectDown: typeof source.autoEffectDown === 'boolean' ? source.autoEffectDown : DEFAULT_RHYTHM_SETTINGS.autoEffectDown,
     tapLight: RHYTHM_TAP_LIGHT_MODES.includes(source.tapLight) ? source.tapLight : DEFAULT_RHYTHM_SETTINGS.tapLight,
@@ -2104,7 +2107,8 @@ const normalizeRhythmViewOptions = value => {
   const source = value && typeof value === 'object' && !Array.isArray(value) ? value : {};
   return {
     ...normalizeRhythmSettings(source),
-    viewSongTitle: source.viewSongTitle !== false
+    viewSongTitle: source.viewSongTitle !== false,
+    lyricsDisplay: source.lyricsDisplay !== false
   };
 };
 const rhythmViewOptionsSaved = value => !!value && typeof value === 'object' && !Array.isArray(value) && Object.keys(value).length > 0;
@@ -2112,7 +2116,8 @@ const rhythmViewOptionsFromPlay = (play, flags = {}) => {
   const base = play && typeof play === 'object' ? play : {};
   const out = {
     ...base,
-    viewSongTitle: true
+    viewSongTitle: true,
+    lyricsDisplay: true
   };
   if (typeof flags.judge === 'boolean') {
     out.judgmentTextDisplay = flags.judge;
