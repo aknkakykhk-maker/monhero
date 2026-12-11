@@ -546,6 +546,11 @@
   "mu_itsuwari_no_gaika/hard": "9f3d4a8bccddbe39",
   "mu_itsuwari_no_gaika/expert": "1fcd87b8fc92689d",
   "mu_itsuwari_no_gaika/master": "1d7e9ec8bc45848b",
+  "the_kiosk_beat/easy": "a85a7f9b5cc6b3ca",
+  "the_kiosk_beat/normal": "3dd0a11188d3280c",
+  "the_kiosk_beat/hard": "e2ce4c779c26db85",
+  "the_kiosk_beat/expert": "57ab9e968becb0e3",
+  "the_kiosk_beat/master": "3cb89a578e7670e6",
   "zenbu_hissatsuwaza/easy": "07f646677627ba53",
   "zenbu_hissatsuwaza/normal": "1d1fcd2a2e216f28",
   "zenbu_hissatsuwaza/hard": "1a984063bd072fb0",
@@ -669,16 +674,11 @@
   "datte_sukidamon/hell": "aa3357e4ad3890e3",
   "matane_no_atode/hell": "69f0ed9504d9b3dd",
   "make_room/hell": "91c4dfac18aab8c3",
-  "mu_itsuwari_no_gaika/hell": "55bc7698578d3ff4",
+  "mu_itsuwari_no_gaika/hell": "b56032db7cb50121",
+  "the_kiosk_beat/hell": "6b4486f264c2de92",
   "zenbu_hissatsuwaza/hell": "52af5d2cacf4545f",
   "megalovania_sans/hell": "b54acba215aae1da",
-  "megalovania_smash/hell": "2ba3b2a5cd05b394",
-  "the_kiosk_beat/easy": "a85a7f9b5cc6b3ca",
-  "the_kiosk_beat/normal": "3dd0a11188d3280c",
-  "the_kiosk_beat/hard": "e2ce4c779c26db85",
-  "the_kiosk_beat/expert": "57ab9e968becb0e3",
-  "the_kiosk_beat/master": "3cb89a578e7670e6",
-  "the_kiosk_beat/hell": "6b4486f264c2de92"
+  "megalovania_smash/hell": "2ba3b2a5cd05b394"
  },
  "history": [
   {
@@ -1740,6 +1740,34 @@
     "the_kiosk_beat/expert",
     "the_kiosk_beat/master",
     "the_kiosk_beat/hell"
+   ]
+  },
+  {
+   "at": "2026-12-11 17:44",
+   "reason": "台帳「2026-12-11 r1211-027 ビート部(MŪ：偽りの凱歌の HELL を難しく・社長 17時29分「ムー曲難易度の割に少し簡単かもね」→ 対象 HELL・選択「譜面を難しくする」): HELL の譜面をレベルに見合う難しさに上げる(ほかのボス曲の HELL と比べて決める)。止まる・動く演出と笑い声の所にノーツを置かない形はそのまま。今までの記録はそのまま残す。直す前後の比べと音つき動画を社長に見せ、OK のあとに公開。」",
+   "changed": [
+    "mu_itsuwari_no_gaika/hell"
+   ]
+  },
+  {
+   "at": "2026-12-11 18:57",
+   "reason": "台帳「2026-12-11 r1211-027 ビート部(MŪ：偽りの凱歌の HELL を難しく・社長 17時29分「ムー曲難易度の割に少し簡単かもね」→ 対象 HELL・選択「譜面を難しくする」): HELL の譜面をレベルに見合う難しさに上げる(ほかのボス曲の HELL と比べて決める)。止まる・動く演出と笑い声の所にノーツを置かない形はそのまま。今までの記録はそのまま残す。直す前後の比べと音つき動画を社長に見せ、OK のあとに公開。」",
+   "changed": [
+    "mu_itsuwari_no_gaika/hell"
+   ]
+  },
+  {
+   "at": "2026-12-11 19:17",
+   "reason": "台帳「2026-12-11 r1211-027 ビート部(MŪ：偽りの凱歌の HELL を難しく・社長 17時29分「ムー曲難易度の割に少し簡単かもね」→ 対象 HELL・選択「譜面を難しくする」): HELL の譜面をレベルに見合う難しさに上げる(ほかのボス曲の HELL と比べて決める)。止まる・動く演出と笑い声の所にノーツを置かない形はそのまま。今までの記録はそのまま残す。直す前後の比べと音つき動画を社長に見せ、OK のあとに公開。」",
+   "changed": [
+    "mu_itsuwari_no_gaika/hell"
+   ]
+  },
+  {
+   "at": "2026-12-11 19:33",
+   "reason": "台帳「2026-12-11 r1211-027 ビート部(MŪ：偽りの凱歌の HELL を難しく・社長 17時29分「ムー曲難易度の割に少し簡単かもね」→ 対象 HELL・選択「譜面を難しくする」): HELL の譜面をレベルに見合う難しさに上げる(ほかのボス曲の HELL と比べて決める)。止まる・動く演出と笑い声の所にノーツを置かない形はそのまま。今までの記録はそのまま残す。直す前後の比べと音つき動画を社長に見せ、OK のあとに公開。」",
+   "changed": [
+    "mu_itsuwari_no_gaika/hell"
    ]
   }
  ]

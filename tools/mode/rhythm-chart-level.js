@@ -546,6 +546,8 @@ const LEVEL_OVERRIDES=Object.freeze({
   //   Stay With Me short 149→44・SAD SONG 109→43・ドパガキリミックス 97→44・綺季一閃 short 119→44・MF × ICHIKA MIX 150→35(Thorn King 35 と並ぶ)・トリコ 118→32
   stay_with_me:Object.freeze({HELL:50}),stay_with_me_hell_debug:Object.freeze({HELL:50}),
   stay_with_me_short:Object.freeze({HELL:47}),stay_with_me_short_hell_debug:Object.freeze({HELL:47}),
+  // 2026-12-11 r1211-027 社長「むずくていいけどレベル表記はもっと抑えてよさそう」: MŪ：偽りの凱歌の HELL は難しくした譜面(684ノーツ・式の値93)のまま、表示を 80 に固定(社長の選択)
+  mu_itsuwari_no_gaika:Object.freeze({HELL:80}),mu_itsuwari_no_gaika_hell_debug:Object.freeze({HELL:80}),
   sad_song:Object.freeze({HELL:45}),sad_song_hell_debug:Object.freeze({HELL:45}),
   six_eternel_remix:Object.freeze({HELL:46}),six_eternel_remix_hell_debug:Object.freeze({HELL:46}),
   kiki_issen_short:Object.freeze({HELL:45}),kiki_issen_short_hell_debug:Object.freeze({HELL:45}),
