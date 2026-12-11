@@ -5,6 +5,18 @@
   const FILE_EXT = '.mhsave';
   const MAX_FILE_BYTES = 20 * 1024 * 1024;
 
+  // ツール「あつ～る」(monster-hero/atsutool/)の保存キー(2026-12-11 社長の依頼)。mh_ ではないが、引き継ぎに一緒に入れる。
+  //   書き出し: 端末にあれば入れる / 戻す: セーブにあれば書き戻す(無い古いセーブなら何もしない・消さない)。mh_* と保存形式は変えない
+  const EXTRA_BACKUP_KEYS = Object.freeze(['lmf_aisho_v1', 'lmf_hiden_v1', 'lmf_hiden_seeded']);
+  function addExtraBackupKeys(data){
+    try {
+      EXTRA_BACKUP_KEYS.forEach(key => { const v = window.localStorage.getItem(key); if (typeof v === 'string') data[key] = v; });
+    } catch (_) {}
+    return data;
+  }
+  window.MH_EXTRA_BACKUP_KEYS = EXTRA_BACKUP_KEYS;
+  window.mhAddExtraBackupKeys = addExtraBackupKeys;
+
   function collectBackupCode(){
     try {
       const data = {};
@@ -12,6 +24,7 @@
         const key = window.localStorage.key(i);
         if (key && key.startsWith('mh_')) data[key] = window.localStorage.getItem(key);
       }
+      addExtraBackupKeys(data);
       return btoa(unescape(encodeURIComponent(JSON.stringify(data))));
     } catch (_) { return ''; }
   }
@@ -62,6 +75,8 @@
     try { freshDevice = parseStored(storage.getItem('mh_story_one_at_a_time_v1')) === true; } catch (_) { freshDevice = false; }
     const veteran = isVeteranBackup(data);
     keys.forEach(key => storage.setItem(key, data[key]));
+    // あつ～るの保存(セーブにあるときだけ)。mh_ のキーの一覧(keys)には入れない(はじめての人の判定などに混ぜない)
+    EXTRA_BACKUP_KEYS.forEach(key => { if (typeof data[key] === 'string') { try { storage.setItem(key, data[key]); } catch (_) {} } });
     const cleared = [];
     if (veteran && freshDevice) {
       FIRST_TIMER_MARK_KEYS.forEach(key => {
