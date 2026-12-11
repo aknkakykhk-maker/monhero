@@ -164,63 +164,104 @@ const beatQuestTechSection = (tech, songId) => {
 // ── 技の短い譜面の作り手(型ごとの形) ──
 // tier … 段(1 やさしい〜3 むずかしい)。foe … 敵の技(左右の手で受ける形を多めに)
 // 守る決まり: 同じ時刻は2つまで・同時の2つは左右に分ける・長押しの間はその側に置かない・最後のノーツは区間の終わりの1拍前まで
+// 技の短い譜面を作る(r1211-037 社長「技の譜面はもっと全体的にむずく」「変な動きするとボス曲みたいのいれたり」で作り直し)。
+// 同じ技・同じ曲・同じ段なら、いつも同じ譜面(覚えて上手くなれる)。通常の演奏の同じ段の譜面より明らかに難しく、段1でも気を抜くと崩れる程度。
+// 刻み(4拍の中): 段1 = 4分・4分・8分・8分 / 段2 = 8分 / 段3 = 8分・8分・8分・16分。同時押しと空中は段が上がるほど多い。型ごとの形:
+//   省エネ = 左右の手を持ち替えながらレーンを大きく跳ぶ連打 / 精密 = 隣り合う2レーンのトリル+拍の頭の同時押し
+//   会心 = 3連符の山+空中のタップ+締めのフリック / 重撃 = 長押しの間に反対の手が刻む+同時押し / 削り = 片手のスライド+反対の手の刻み
+// 手の決まり(rhythm-chart-hand-rules-check と同じ考え): 同時は2つまで・同時は左右に分ける・同じ側の押し始めは 90ms 以上・
+//   同じ側の地上⇔空中は 150ms 以上・押さえている(長押し・スライドの)間はその側に置かない
+// 変な動き(ボス曲の流れ方の演出 rhythmScrollFxChart): 型と技の強さで、止まる→一気に来る・行って戻る・遅く→速く・速さの段差を付ける。強い技・敵の大技ほど激しい
+const BEAT_QUEST_HAND_GAP = 90, BEAT_QUEST_SKY_GAP = 150;
+const beatQuestTechHeat = (tech, tier, foe) => Math.max(1, Math.min(3, tier)) + (beatQuestTechStars(tech) - 1) * 0.5 + (foe && (Number(tech.rank) || 1) >= 3 ? 0.5 : 0);
+const beatQuestTechFx = (tech, sec, heat, foe, rnd) => {
+  const b = sec.beatMs, mid = sec.startMs + (BEAT_QUEST_TURN_LEAD_BEATS + 4) * b, late = sec.startMs + (BEAT_QUEST_TURN_LEAD_BEATS + 8) * b;
+  if (heat < 1.8 && !foe) return [];
+  const k = Math.min(1, (heat - 1) / 3); const r = (x) => Math.round(x);
+  const habit = tech.habit; const fx = [];
+  if (foe && heat >= 3) { fx.push({ at: r(mid), kind: 'stop', len: r(b), hold: true }); fx.push({ at: r(mid + b), kind: 'rush', len: r(b * 0.6), peak: 0.3 }); fx.push({ at: r(late), kind: 'back', len: r(b * 2), amount: 0.18 + 0.1 * k }); return fx; }
+  if (habit === 'crit') { fx.push({ at: r(mid), kind: 'stop', len: r(b * (0.6 + 0.4 * k)), hold: true }); fx.push({ at: r(mid + b * (0.6 + 0.4 * k)), kind: 'rush', len: r(b * 0.55), peak: 0.3 }); }
+  else if (habit === 'heavy') fx.push({ at: r(mid), kind: 'back', len: r(b * 2), amount: 0.14 + 0.12 * k });
+  else if (habit === 'drain') { fx.push({ at: r(mid), kind: 'ease', from: 1, to: 0.55, len: r(b) }); fx.push({ at: r(mid + b), kind: 'ease', from: 0.55, to: 1.35 + 0.35 * k, len: r(b), hold: true }); fx.push({ at: r(mid + b * 3), kind: 'speed', to: 1 }); }
+  else if (habit === 'sure') { fx.push({ at: r(mid), kind: 'speed', to: 1.3 + 0.4 * k }); fx.push({ at: r(mid + b * 2), kind: 'speed', to: 1 }); }
+  else if (heat >= 2.5) { fx.push({ at: r(mid), kind: 'speed', to: 1.5 + 0.3 * k }); fx.push({ at: r(mid + b * 1.5), kind: 'speed', to: 1 }); }
+  if (foe && heat >= 2 && !fx.length) fx.push({ at: r(mid), kind: 'stop', len: r(b * 0.75) });
+  return fx;
+};
 const beatQuestTechChart = (tech, songId, tier = 2, foe = false) => {
   const sec = beatQuestTechSection(tech, songId); if (!sec) return null;
-  const rnd = beatQuestRng(beatQuestHash(`${tech.id}|${songId}|${tier}|${foe ? 'f' : 'a'}`));
-  const b = sec.beatMs, t0 = sec.startMs + BEAT_QUEST_TURN_LEAD_BEATS * b, tEnd = sec.endMs - b;
-  const dens = [0, 0.55, 0.8, 1][Math.max(1, Math.min(3, tier))] * (0.8 + beatQuestTechStars(tech) * 0.12);
+  const rnd = beatQuestRng(beatQuestHash(`${tech.id}|${songId}|${tier}|${foe ? 'f' : 'a'}|v2`));
+  const lv = Math.max(1, Math.min(3, tier));
+  const heat = beatQuestTechHeat(tech, lv, foe);
+  const b = sec.beatMs, t0 = sec.startMs + BEAT_QUEST_TURN_LEAD_BEATS * b, tEnd = sec.endMs - b / 2;
+  const s16 = b / 4, s8 = b / 2;
+  const sideOf = (l) => (l < 3 ? 0 : 1);
   const notes = [];
-  const side = (l) => (l < 3 ? 0 : 1);
-  const busy = [0, 0]; // その側の長押しが終わる時刻
-  const lanePick = (s) => (s === 0 ? Math.floor(rnd() * 3) : 3 + Math.floor(rnd() * 3));
-  const put = (type, t, lane, extra = {}) => { if (t > tEnd) return; notes.push({ type, timeMs: Math.round(t), lane, subLane: lane * 2, subLaneWidth: 2, ...extra }); };
-  const free = (s, t) => busy[s] <= t - 40;
-  let s = rnd() < 0.5 ? 0 : 1;
+  const lastT = [-1e9, -1e9], lastSky = [null, null], busy = [-1e9, -1e9];
+  const can = (side, t, sky) => {
+    if (t > tEnd || t < t0 - 1) return false;
+    if (busy[side] > t - 40) return false;
+    if (t - lastT[side] < BEAT_QUEST_HAND_GAP) return false;
+    if (lastSky[side] !== null && lastSky[side] !== sky && t - lastT[side] < BEAT_QUEST_SKY_GAP) return false;
+    const same = notes.filter((n) => Math.abs(n.timeMs - t) < 30);
+    if (same.length >= 2 || same.some((n) => sideOf(n.lane) === side)) return false;
+    return true;
+  };
+  const put = (type, t, lane, extra = {}) => {
+    const side = sideOf(lane), sky = !!extra.skyHeight; t = Math.round(t);
+    if (!can(side, t, sky)) return false;
+    notes.push({ type, timeMs: t, lane, subLane: lane * 2, subLaneWidth: 2, ...extra });
+    lastT[side] = t; lastSky[side] = sky;
+    if ((type === 'HOLD' || type === 'SLIDE') && extra.endTimeMs) busy[side] = extra.endTimeMs;
+    return true;
+  };
+  const laneOn = (side, k) => (side === 0 ? 0 : 3) + (((k % 3) + 3) % 3);
   const habit = tech.habit;
-  for (let t = t0; t <= tEnd;) {
-    if (habit === 'eco') { // 省エネ: 4分のタップを左右に
-      if (rnd() < 0.85 * dens + 0.15 && free(s, t)) put('TAP', t, lanePick(s));
-      s = 1 - s; t += b;
-    } else if (habit === 'sure') { // 精密: 8分の刻みを、隣り合う2レーンで正確に
-      const base = s === 0 ? 1 : 3;
-      for (let k = 0; k < 4 && t <= tEnd; k++) { if (rnd() < dens && free(s, t)) put('TAP', t, base + (k % 2)); t += b / 2; }
-      s = 1 - s;
-    } else if (habit === 'crit') { // 会心: 3連符の3連打の山と、締めのフリック(同じ側の押し始めは 90ms 以上あける・手の決まり)
-      if (free(s, t)) { const l = lanePick(s); for (let k = 0; k < 3; k++) put('TAP', t + (k * b) / 3, Math.max(0, Math.min(5, l + (s === 0 ? k % 2 : -(k % 2))))); }
-      if (rnd() < 0.5 * dens && free(1 - s, t + b)) put('FLICK', t + b, lanePick(1 - s)); // フリックは向き無し(上へ払う・今の譜面でいちばん多い形)
-      s = 1 - s; t += 2 * b;
-    } else if (habit === 'heavy') { // 重撃: 長押しと、反対の手の同時押し
-      const hl = 1 + Math.floor(rnd() * 2), lane = lanePick(s);
-      if (free(s, t)) { put('HOLD', t, lane, { endTimeMs: Math.round(Math.min(tEnd, t + hl * b)) }); busy[s] = t + hl * b; }
-      for (let k = 0; k <= hl; k++) { const tt = t + k * b; if (rnd() < dens && free(1 - s, tt)) put('TAP', tt, lanePick(1 - s)); }
-      s = 1 - s; t += (hl + 1) * b;
-    } else { // 削り(drain): 端から端へ渡るジグザグと、終わりのフリック
-      const dir = s === 0 ? 1 : -1; let l = s === 0 ? 0 : 5;
-      for (let k = 0; k < 4 && t <= tEnd; k++) { if (rnd() < dens + 0.1) put('TAP', t, l); l = Math.max(0, Math.min(5, l + dir)); t += b / 2; }
-      if (rnd() < 0.6) put('FLICK', t, l);
-      s = 1 - s; t += b;
+  // 段の刻みの速さ: 段1 は 8分の中に 16分の山、段2・3 は 16分の流れ(片手は 8分 = 左右交互)
+  // 4拍の中の刻み: 段1 = 4分・4分・8分・8分 / 段2 = 8分 / 段3 = 8分・8分・8分・16分
+  const stepAt = (t) => { const beat = Math.floor((t - t0) / b + 1e-6) % 4; if (lv === 1) return beat < 2 ? b : s8; if (lv === 2) return s8; return beat === 3 ? s16 : s8; };
+  const chord = (t) => { const l = laneOn(0, Math.floor(rnd() * 3)), r = laneOn(1, Math.floor(rnd() * 3)); put('TAP', t, l); put('TAP', t, r); };
+  let side = rnd() < 0.5 ? 0 : 1, k = 0;
+  for (let t = t0; t <= tEnd; k++) {
+    const step = stepAt(t);
+    if (habit === 'eco') { // 持ち替えの連打: 左右交互・同じ手はレーンを大きく跳ぶ
+      put('TAP', t, laneOn(side, (k % 2) * 2 + Math.floor(k / 4)));
+      if (lv >= 3 && k % 8 === 7) put('FLICK', t + step, laneOn(1 - side, 1));
+      side = 1 - side; t += step;
+    } else if (habit === 'sure') { // トリル: 片手ずつ隣り合う2レーンを行き来・拍の頭は同時押し
+      if (lv >= 2 && Math.abs(((t - t0) / b) % 1) < 0.01 && k % 2 === 0) { chord(t); t += step; continue; }
+      put('TAP', t, side === 0 ? 1 + (k % 2) : 3 + (k % 2)); side = 1 - side; t += step;
+    } else if (habit === 'crit') { // 3連符の山・空中・締めのフリック
+      const tri = b / 3;
+      for (let q = 0; q < 3; q++) { const sd = (side + q) % 2; const sky = lv >= 2 && q === 1 ? { skyHeight: 1 } : {}; put('TAP', t + q * tri, laneOn(sd, q + k), sky); }
+      put('FLICK', t + b, laneOn(side, k + 2));
+      if (lv >= 2) put('TAP', t + b + s8, laneOn(1 - side, k), { skyHeight: 1 });
+      side = 1 - side; t += b + (lv >= 3 ? b / 2 : lv === 2 ? b : 2 * b);
+    } else if (habit === 'heavy') { // 長押しの間に反対の手が刻む・始まりは同時押し
+      const hl = 2 * b, l = laneOn(side, k);
+      put('TAP', t, laneOn(1 - side, k + 1));
+      put('HOLD', t, l, { endTimeMs: Math.round(Math.min(tEnd, t + hl)) });
+      const g = lv >= 3 ? b / 3 : lv === 2 ? s8 : b;
+      for (let tt = t + g; tt < t + hl; tt += g) put('TAP', tt, laneOn(1 - side, Math.round((tt - t) / g) + k), lv >= 2 && Math.round((tt - t) / g) % 3 === 2 ? { skyHeight: 1 } : {});
+      side = 1 - side; t += hl + s8;
+    } else { // 削り: 片手のスライド(端から端へ)・反対の手の刻み
+      const sl = 2 * b, from = side === 0 ? 0 : 5, to = side === 0 ? 2 : 3;
+      const pts = [0, 0.5, 1].map((u) => ({ timeMs: Math.round(t + sl * u), lane: from + (to - from) * u, subLaneWidth: 2 }));
+      put('SLIDE', t, from, { endTimeMs: Math.round(Math.min(tEnd, t + sl)), endLane: to, slidePoints: pts });
+      for (let tt = t + s8; tt < t + sl; tt += lv >= 2 ? s8 : b) put('TAP', tt, laneOn(1 - side, Math.round((tt - t) / s8) + k));
+      put('FLICK', t + sl + s8, laneOn(side, 1));
+      side = 1 - side; t += sl + b;
     }
-    // 敵の技: 両手で受ける同時押しを少し足す
-    if (foe && rnd() < 0.25 * dens) { const tt = Math.round(t); if (tt <= tEnd && free(0, tt) && free(1, tt) && !notes.some((n) => Math.abs(n.timeMs - tt) < 40)) { put('TAP', tt, lanePick(0)); put('TAP', tt, lanePick(1)); } }
+    if (foe && k % (lv >= 2 ? 4 : 8) === 3) chord(t); // 敵の技: 両手で受ける同時押しが多い
   }
-  // 同じ時刻は2つまで・同じ側に2つ並ばない(作り手の決まりの念押し)
+  // 4つに満たないときだけ、空いた拍へ左右交互にタップを足す
+  for (let t = t0, q = 0; notes.length < 4 && t <= tEnd; t += b, q++) put('TAP', t, q % 2 === 0 ? 1 : 4);
   notes.sort((a, z) => a.timeMs - z.timeMs || a.lane - z.lane);
-  const out = [];
-  for (const n of notes) {
-    const same = out.filter((o) => Math.abs(o.timeMs - n.timeMs) < 30);
-    if (same.length >= 2 || same.some((o) => side(o.lane) === side(n.lane))) continue;
-    if (out.some((o) => o.type === 'HOLD' && side(o.lane) === side(n.lane) && n.timeMs > o.timeMs - 30 && n.timeMs < o.endTimeMs + 40)) continue;
-    out.push(n);
-  }
-  // くじで間引かれすぎて4つに満たないときだけ、空いた拍へ左右交互にタップを足す(4つ以上ある譜面は変わらない)
-  for (let t = t0, k = 0; out.length < 4 && t <= tEnd; t += b, k++) {
-    const lane = k % 2 === 0 ? 1 : 4, sd = side(lane);
-    if (out.some((o) => Math.abs(o.timeMs - t) < 150 || (o.type === 'HOLD' && side(o.lane) === sd && t > o.timeMs - 30 && t < o.endTimeMs + 40))) continue;
-    out.push({ type: 'TAP', timeMs: Math.round(t), lane, subLane: lane * 2, subLaneWidth: 2 });
-    out.sort((a, z) => a.timeMs - z.timeMs || a.lane - z.lane);
-  }
-  const level = [0, 8, 14, 20][Math.max(1, Math.min(3, tier))] + beatQuestTechStars(tech) * 2;
-  return { notes: Object.freeze(out.map((n) => Object.freeze(n))), totalNotes: out.length, durationMs: Math.round(sec.endMs), laneCount: 6, level, section: sec };
+  const level = [0, 12, 18, 24][lv] + beatQuestTechStars(tech) * 2;
+  let chart = { notes: Object.freeze(notes.map((n) => Object.freeze(n))), totalNotes: notes.length, durationMs: Math.round(sec.endMs), laneCount: 6, level, section: sec };
+  const fx = beatQuestTechFx(tech, sec, heat, foe, rnd);
+  if (fx.length && typeof rhythmScrollFxChart === 'function') { const c2 = rhythmScrollFxChart(chart, fx); if (c2 && Array.isArray(c2.notes)) chart = { ...c2, section: sec, totalNotes: c2.notes.length }; }
+  return Object.freeze({ ...chart, fx: Object.freeze(fx) });
 };
 
 // 演奏画面へ渡す「曲」(その技の短い譜面だけを持つ)。音は今週のボスの曲。atMs から鳴らし、playDurationMs で終わる
@@ -328,7 +369,8 @@ const beatQuestTurnApply = (st0, perf, techId) => {
       st.members.forEach((x) => { if (x.hp > 0) { const h = Math.min(x.hpMax - x.hp, Math.round(x.hpMax * 0.12 * (0.5 + Math.min(1, r)))); x.hp += h; healed += h; } });
       st.log.push({ k: 'heal', i: now.i, tech: t ? t.name : '', rate: Math.round(r * 100), v: healed });
     } else {
-      const dmg = Math.round(m.atk * (t ? t.power : 10) * 0.5 * (0.5 + r) * habitMul * gearMul);
+      // 成績の効き方(r1211-037): 譜面を難しくしたので、満点でなくても戦えるよう差を縮めた(前は 0.5 + 成績)
+    const dmg = Math.round(m.atk * (t ? t.power : 10) * 0.5 * (0.75 + 0.65 * r) * habitMul * gearMul);
       st.foe.hp = Math.max(0, st.foe.hp - dmg); st.dealt += dmg;
       const drain = !!(t && t.habit === 'drain' && r >= 0.6);
       if (drain) st.foe.drained = true;
@@ -341,7 +383,7 @@ const beatQuestTurnApply = (st0, perf, techId) => {
     const up = st.members.filter((x) => x.hp > 0);
     const guardUp = Math.max(0, ...up.map((x) => (x.fx && x.fx.guardUp) || 0));
     const foeHurt = up.reduce((n, x) => n + ((x.fx && x.fx.foeHurt) || 0), 0);
-    const rg = Math.min(1, r + guardUp);
+    const rg = Math.min(1, r * 1.1 + guardUp); // 防ぐ: 9割ほどでほぼ防ぎきれる(r1211-037)
     const power = Math.round((t ? t.power : 15) * 2.2 * st.foe.atk * [0, 0.8, 1, 1.25][st.tier] * (drained ? 0.75 : 1) * (1 + foeHurt));
     const hurt = Math.round(power * (1 - rg));
     if (target === 'all') { const each = Math.round(hurt / 3); st.members.forEach((m) => { if (m.hp > 0) m.hp = Math.max(0, m.hp - each); }); }

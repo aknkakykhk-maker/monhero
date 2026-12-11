@@ -170,7 +170,7 @@ ok('計算の部品は保存に触れない', !/storeSet|storeGet|localStorage/.
   const r1 = Q.beatQuestTurnStart({ party, boss, tier: 2 }); const spent = JSON.parse(JSON.stringify(r1)); spent.members.forEach((x) => { x.guts = 0; });
   let rr = spent; const round0 = rr.round; while (rr.round === round0 && !rr.over) { const n = Q.beatQuestTurnNow(rr); rr = Q.beatQuestTurnApply(rr, 1, n.who === 'ally' ? Q.BEAT_QUEST_REST_ID : null); }
   ok('ラウンドが回るとガッツが戻る', rr.members.every((x) => x.guts > 0));
-  ok('重撃は威力が1.2倍', (() => { const bb = JSON.parse(JSON.stringify(b)); const sp = Object.keys(ctx.T.species).find((k) => ctx.T.species[k].some((x) => x.id === heavy.id)); bb.members[now.i].sp = sp; const a = Q.beatQuestTurnApply(bb, 1, heavy.id); return a.dealt - b.dealt === Math.round(m.atk * heavy.power * 0.5 * 1.5 * 1.2); })());
+  ok('重撃は威力が1.2倍', (() => { const bb = JSON.parse(JSON.stringify(b)); const sp = Object.keys(ctx.T.species).find((k) => ctx.T.species[k].some((x) => x.id === heavy.id)); bb.members[now.i].sp = sp; const a = Q.beatQuestTurnApply(bb, 1, heavy.id); return a.dealt - b.dealt === Math.round(m.atk * heavy.power * 0.5 * 1.4 * 1.2); })());
 }
 
 // ③ 装備と落とし物
@@ -224,6 +224,37 @@ ok('計算の部品は保存に触れない', !/storeSet|storeGet|localStorage/.
   ok('次の戦いでは落とし物の候補は空に戻る', Array.isArray(nx.run.drop) && nx.run.drop.length === 0);
   const play = read('monster-hero/src/parts/30-rhythm-play.jsx');
   ok('演奏画面: ターン制の番だけ、ノーツごとの判定を結果に添える', play.includes("...(dungeonRef.current&&dungeonRef.current.quest&&dungeonRef.current.quest.turn?{questNotes:run.notes.map(n=>({lane:n.lane,type:n.type,j:n._rhythmFinalJudgment||'MISS'}))}:{}),"));
+}
+
+// r1211-037 技の譜面を大きく難しく・変な動き・釣り合い
+{
+  const sideOf = (l) => (l < 3 ? 0 : 1);
+  let skyBad = 0, slideBad = 0, n = 0; const dens = { 1: [], 2: [], 3: [] }; const fxBy = { weak: 0, weakN: 0, strong: 0, strongN: 0 };
+  for (const t of all) for (const tier of [1, 2, 3]) for (const foe of [false, true]) {
+    const ch = Q.beatQuestTechChart(t, 'sheriruth', tier, foe); const ns = ch.notes; n++;
+    if (!foe) dens[tier].push(ns.length / ((ch.section.endMs - ch.section.startMs) / 1000));
+    for (let i = 0; i < ns.length; i++) {
+      const a = ns[i];
+      for (let j = i + 1; j < ns.length && ns[j].timeMs - a.timeMs < 150; j++) if (ns[j].timeMs - a.timeMs >= 30 && sideOf(a.lane) === sideOf(ns[j].lane) && !!a.skyHeight !== !!ns[j].skyHeight) skyBad++;
+      if (a.type === 'SLIDE') for (const x of ns) if (x !== a && sideOf(x.lane) === sideOf(a.lane) && x.timeMs > a.timeMs - 30 && x.timeMs < a.endTimeMs + 40) slideBad++;
+    }
+    if (tier === 1 && !foe) { const strong = Q.beatQuestTechStars(t) >= 3; const has = Array.isArray(ch.fx) && ch.fx.length > 0; if (strong) { fxBy.strongN++; if (has) fxBy.strong++; } else { fxBy.weakN++; if (has) fxBy.weak++; } }
+  }
+  const med = (a) => { const b = [...a].sort((x, y) => x - y); return b[Math.floor(b.length / 2)]; };
+  ok('同じ側の地上⇔空中は 150ms 以上', skyBad === 0, `${skyBad}`);
+  ok('スライドの間はその側に置かない', slideBad === 0, `${slideBad}`);
+  ok('技の譜面は通常の同じ段より明らかに密(段1 > 通常 NORMAL 1.95 の1.8倍・段3 > 通常 EXPERT 3.28 の1.8倍・段で増える)', med(dens[1]) > 1.95 * 1.8 && med(dens[3]) > 3.28 * 1.8 && med(dens[1]) < med(dens[2]) && med(dens[2]) < med(dens[3]), `${med(dens[1]).toFixed(2)} / ${med(dens[2]).toFixed(2)} / ${med(dens[3]).toFixed(2)}`);
+  ok('空中・スライド・長押し・フリックが混ざる', (() => { const c = {}; for (const t of all) for (const x of Q.beatQuestTechChart(t, 'evans', 3, false).notes) { const k = x.skyHeight ? 'SKY' : x.type; c[k] = (c[k] || 0) + 1; } return ['TAP', 'FLICK', 'HOLD', 'SLIDE', 'SKY'].every((k) => c[k] > 0); })());
+  ok('変な動き: 段1では強い技(★3)に付き、弱い技には付かない(段が上がると全部に付く)', fxBy.strong > 0 && fxBy.strong / fxBy.strongN > fxBy.weak / Math.max(1, fxBy.weakN) && all.every((t) => (Q.beatQuestTechChart(t, 'evans', 3, false).fx || []).length > 0), `★3 ${fxBy.strong}/${fxBy.strongN}・ほか ${fxBy.weak}/${fxBy.weakN}`);
+  ok('変な動きはボス曲と同じ書き方(止まる・一気・戻る・速さ)', all.every((t) => (Q.beatQuestTechChart(t, 'humanoid', 3, true).fx || []).every((f) => ['stop', 'rush', 'back', 'ease', 'speed'].includes(f.kind) && Number.isFinite(f.at))));
+  const tt = all.find((x) => x.habit === 'eco');
+  ok('同じ技・同じ曲・同じ段ならいつも同じ譜面', JSON.stringify(Q.beatQuestTechChart(tt, 'evans', 2, false)) === JSON.stringify(Q.beatQuestTechChart(tt, 'evans', 2, false)));
+  // 釣り合い: 成績 0.6 でも満点の8割以上のダメージ
+  const party = { members: [{ sp: 'Mocchi', exp: 0 }, { sp: 'Tiger', exp: 0 }, { sp: 'Pixie', exp: 0 }] };
+  let b = Q.beatQuestTurnStart({ party, boss: Q.BEAT_QUEST_TURN_BOSSES[0], tier: 2 }); while (Q.beatQuestTurnNow(b).who !== 'ally') b = Q.beatQuestTurnApply(b, 1, null);
+  const i = Q.beatQuestTurnNow(b).i, id = b.members[i].techs[0];
+  const d = (r) => Q.beatQuestTurnApply(b, r, id).dealt - b.dealt;
+  ok('釣り合い: 成績 60% でも満点の8割のダメージ(満点でなくても戦える)', d(0.6) >= d(1) * 0.8 && d(1) > d(0.6), `${d(0.6)} / ${d(1)}`);
 }
 
 console.log(ng ? `\nNG ${ng} 件` : '\nすべて OK');
