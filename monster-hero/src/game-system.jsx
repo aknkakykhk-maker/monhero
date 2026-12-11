@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: 30cf155ba55b711f
+// generated-sha256: 4a2954f78cfa570a
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -48068,7 +48068,9 @@ function CloudBackupEntry() {
 // - 重ね表示: 全画面に iframe で開く。上に細い帯「あつ～る」「閉じる」。開いている間は下の画面を送らせない
 // - 音: 開いている間は Audio_.setToolHold(true) で全部止め、閉じたら開く前の状態に戻す(もともとミュートなら鳴らないまま)
 // - 更新履歴・ヘルプ・助手の告知には載せない(社長の決め)
+// 版を付けて、公開のたびに新しい本体を読む(GitHub Pages のふつうのキャッシュで古いまま開かないように。sw.js は atsutool/ に手を出さない)
 const ATSUTOOL_URL = 'atsutool/index.html';
+const atsutoolSrc = () => { try { return `${ATSUTOOL_URL}?v=${encodeURIComponent(String(typeof BUILD_DATE !== 'undefined' ? BUILD_DATE : ''))}`; } catch (_) { return ATSUTOOL_URL; } };
 
 const atsutoolHoldSound = (on) => {
   try { if (typeof Audio_ !== 'undefined' && Audio_ && typeof Audio_.setToolHold === 'function') Audio_.setToolHold(on); } catch (_) {}
@@ -48104,7 +48106,7 @@ function AtsutoolOverlay({ onClose }) {
             style={{ flex: '0 0 auto', minHeight: 44, minWidth: 72, padding: '0 12px', borderRadius: 12, border: '1px solid #55618a', background: '#2a3350', color: '#eef2ff', fontSize: 13, fontWeight: 900 }}>閉じる</button>
         </div>
       </div>
-      <iframe data-atsutool-frame title="あつ～る" src={ATSUTOOL_URL}
+      <iframe data-atsutool-frame title="あつ～る" src={atsutoolSrc()}
         style={{ flex: '1 1 auto', width: '100%', minHeight: 0, border: 0, background: '#ffffff' }}/>
     </div>
   );
