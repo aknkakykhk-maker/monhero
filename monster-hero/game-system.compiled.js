@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: a9f401103d643ed7
+// source-sha256: a6a0225c4f6872c1
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -37909,7 +37909,7 @@ const SB_HEADERS = {
   'apikey': SUPABASE_KEY,
   'Content-Type': 'application/json'
 };
-const SB_WRITE_RPCS = Object.freeze(['card_battle_pvp_report', 'rhythm_beat_rank_put', 'card_rank_put', 'card_deck_replay_put', 'card_cup_deposit', 'card_cup_join_pay', 'card_cup_claim', 'card_cup_prize_set', 'card_cup_cohost_invite', 'card_cup_cohost_answer', 'card_cup_cohost_remove', 'monsuc_rank_submit', 'monsuc_rank_submit_beta2', 'monsuc_rank_submit_beta3', 'xmas_novel_rank_submit']);
+const SB_WRITE_RPCS = Object.freeze(['card_battle_pvp_report', 'rhythm_beat_rank_put', 'card_rank_put', 'card_deck_replay_put', 'card_cup_deposit', 'card_cup_join_pay', 'card_cup_claim', 'card_cup_prize_set', 'card_cup_cohost_invite', 'card_cup_cohost_answer', 'card_cup_cohost_remove', 'monsuc_rank_submit', 'monsuc_rank_submit_beta2', 'monsuc_rank_submit_beta3', 'xmas_novel_rank_submit', 'cloud_save_put']);
 const sbAutomationWriteBlocked = (url, method) => {
   try {
     if (typeof navigator === 'undefined' || navigator.webdriver !== true) return false;
@@ -40184,6 +40184,294 @@ const sbSendRhythmPlayLog = async row => {
     if (timer) clearTimeout(timer);
   }
 };
+const CLOUD_BACKUP_PUBLIC_RELEASE = false;
+const CLOUD_AUTH_KEY = 'mhcloud_auth_v1';
+const CLOUD_PKCE_KEY = 'mhcloud_pkce_v1';
+const CLOUD_PKCE_TTL_MS = 15 * 60 * 1000;
+const CLOUD_AUTH_PROVIDERS = Object.freeze({
+  google: 'google',
+  x: 'x'
+});
+const CLOUD_AUTH_PROVIDER_LABEL = Object.freeze({
+  google: 'Google',
+  x: 'X'
+});
+const cloudLsGet = key => {
+  try {
+    return window.localStorage.getItem(key);
+  } catch (_) {
+    return null;
+  }
+};
+const cloudLsSet = (key, value) => {
+  try {
+    window.localStorage.setItem(key, value);
+    return true;
+  } catch (_) {
+    return false;
+  }
+};
+const cloudLsDel = key => {
+  try {
+    window.localStorage.removeItem(key);
+  } catch (_) {}
+};
+const cloudParse = raw => {
+  try {
+    return raw ? JSON.parse(raw) : null;
+  } catch (_) {
+    return null;
+  }
+};
+const cloudB64Url = bytes => {
+  let bin = '';
+  for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+  return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+};
+const cloudRandomVerifier = () => {
+  const bytes = new Uint8Array(48);
+  window.crypto.getRandomValues(bytes);
+  return cloudB64Url(bytes);
+};
+const cloudPkceChallenge = async verifier => {
+  const digest = await window.crypto.subtle.digest('SHA-256', new TextEncoder().encode(verifier));
+  return cloudB64Url(new Uint8Array(digest));
+};
+const cloudAuthRedirectUrl = () => {
+  try {
+    return window.location.origin + window.location.pathname;
+  } catch (_) {
+    return '';
+  }
+};
+const cloudAuthInAppBrowser = () => {
+  try {
+    return /\bLine\/|Instagram|FBAN|FBAV|FB_IAB|MicroMessenger/i.test(navigator.userAgent || '');
+  } catch (_) {
+    return false;
+  }
+};
+const normalizeCloudSession = value => {
+  if (!value || typeof value !== 'object') return null;
+  const access = typeof value.access_token === 'string' ? value.access_token : '';
+  const refresh = typeof value.refresh_token === 'string' ? value.refresh_token : '';
+  const userId = typeof value.user_id === 'string' && /^[0-9a-f-]{36}$/i.test(value.user_id) ? value.user_id : '';
+  const expiresAt = Number(value.expires_at);
+  if (!access || !refresh || !userId || !Number.isFinite(expiresAt)) return null;
+  const providers = Array.isArray(value.providers) ? value.providers.filter(p => typeof p === 'string').slice(0, 4) : [];
+  return {
+    v: 1,
+    access_token: access,
+    refresh_token: refresh,
+    expires_at: expiresAt,
+    user_id: userId,
+    providers,
+    at: Number.isFinite(Number(value.at)) ? Number(value.at) : 0
+  };
+};
+const cloudSessionFromToken = body => {
+  if (!body || typeof body !== 'object') return null;
+  const user = body.user && typeof body.user === 'object' ? body.user : {};
+  const expiresIn = Number(body.expires_in);
+  const expiresAt = Number.isFinite(Number(body.expires_at)) ? Number(body.expires_at) : Math.floor(Date.now() / 1000) + (Number.isFinite(expiresIn) ? expiresIn : 3600);
+  const providers = Array.isArray(user.identities) ? user.identities.map(i => i && i.provider).filter(p => typeof p === 'string') : user.app_metadata && Array.isArray(user.app_metadata.providers) ? user.app_metadata.providers : [];
+  return normalizeCloudSession({
+    access_token: body.access_token,
+    refresh_token: body.refresh_token,
+    expires_at: expiresAt,
+    user_id: user.id,
+    providers,
+    at: Date.now()
+  });
+};
+const cloudReadSession = () => normalizeCloudSession(cloudParse(cloudLsGet(CLOUD_AUTH_KEY)));
+const cloudWriteSession = session => {
+  const s = normalizeCloudSession(session);
+  if (!s) {
+    cloudLsDel(CLOUD_AUTH_KEY);
+    return null;
+  }
+  cloudLsSet(CLOUD_AUTH_KEY, JSON.stringify(s));
+  return s;
+};
+const cloudAuthFetch = async (path, {
+  method = 'POST',
+  body,
+  token,
+  timeoutMs = 15000
+} = {}) => {
+  const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+  const timer = controller ? setTimeout(() => controller.abort(), timeoutMs) : null;
+  try {
+    const headers = {
+      apikey: SUPABASE_KEY,
+      'Content-Type': 'application/json'
+    };
+    if (token) headers.Authorization = `Bearer ${token}`;
+    const res = await fetch(`${SUPABASE_URL}${path}`, {
+      method,
+      headers,
+      body: body === undefined ? undefined : JSON.stringify(body),
+      signal: controller ? controller.signal : undefined
+    });
+    let json = null;
+    try {
+      json = await res.json();
+    } catch (_) {}
+    return {
+      ok: res.ok,
+      status: res.status,
+      json
+    };
+  } catch (e) {
+    return {
+      ok: false,
+      status: 0,
+      json: null,
+      error: e && e.name || 'network'
+    };
+  } finally {
+    if (timer) clearTimeout(timer);
+  }
+};
+async function mhCloudSignIn(provider) {
+  const name = CLOUD_AUTH_PROVIDERS[provider];
+  if (!name) return {
+    ok: false,
+    reason: 'bad_provider'
+  };
+  if (cloudAuthInAppBrowser()) return {
+    ok: false,
+    reason: 'in_app_browser'
+  };
+  if (!(window.crypto && window.crypto.subtle && window.crypto.getRandomValues)) return {
+    ok: false,
+    reason: 'no_crypto'
+  };
+  const redirect = cloudAuthRedirectUrl();
+  if (!redirect) return {
+    ok: false,
+    reason: 'no_redirect'
+  };
+  const verifier = cloudRandomVerifier();
+  const challenge = await cloudPkceChallenge(verifier);
+  if (!cloudLsSet(CLOUD_PKCE_KEY, JSON.stringify({
+    v: 1,
+    verifier,
+    provider,
+    at: Date.now()
+  }))) return {
+    ok: false,
+    reason: 'storage'
+  };
+  const q = new URLSearchParams({
+    provider: name,
+    redirect_to: redirect,
+    code_challenge: challenge,
+    code_challenge_method: 's256'
+  });
+  window.location.assign(`${SUPABASE_URL}/auth/v1/authorize?${q.toString()}`);
+  return {
+    ok: true
+  };
+}
+async function mhCloudHandleRedirect() {
+  let params;
+  try {
+    params = new URLSearchParams(window.location.search);
+  } catch (_) {
+    return null;
+  }
+  const pending = cloudParse(cloudLsGet(CLOUD_PKCE_KEY));
+  if (!pending || typeof pending.verifier !== 'string') return null;
+  const code = params.get('code');
+  const err = params.get('error_description') || params.get('error');
+  if (!code && !err) {
+    if (!(Number(pending.at) > Date.now() - CLOUD_PKCE_TTL_MS)) cloudLsDel(CLOUD_PKCE_KEY);
+    return null;
+  }
+  try {
+    const url = new URL(window.location.href);
+    ['code', 'error', 'error_code', 'error_description', 'state'].forEach(k => url.searchParams.delete(k));
+    window.history.replaceState(window.history.state, '', url.pathname + (url.search || '') + url.hash);
+  } catch (_) {}
+  cloudLsDel(CLOUD_PKCE_KEY);
+  if (err || !(Number(pending.at) > Date.now() - CLOUD_PKCE_TTL_MS)) {
+    return {
+      ok: false,
+      reason: err ? 'provider_error' : 'expired',
+      detail: err ? String(err).slice(0, 160) : ''
+    };
+  }
+  const res = await cloudAuthFetch('/auth/v1/token?grant_type=pkce', {
+    body: {
+      auth_code: code,
+      code_verifier: pending.verifier
+    }
+  });
+  const session = res.ok ? cloudSessionFromToken(res.json) : null;
+  if (!session) return {
+    ok: false,
+    reason: 'exchange_failed',
+    status: res.status
+  };
+  cloudWriteSession(session);
+  return {
+    ok: true,
+    provider: pending.provider
+  };
+}
+async function mhCloudGetSession({
+  refresh = true
+} = {}) {
+  const s = cloudReadSession();
+  if (!s) return null;
+  if (!refresh || s.expires_at - 60 > Math.floor(Date.now() / 1000)) return s;
+  const res = await cloudAuthFetch('/auth/v1/token?grant_type=refresh_token', {
+    body: {
+      refresh_token: s.refresh_token
+    }
+  });
+  if (res.ok) {
+    const next = cloudSessionFromToken(res.json);
+    if (next) return cloudWriteSession(next);
+  }
+  if (res.status === 400 || res.status === 401) {
+    cloudLsDel(CLOUD_AUTH_KEY);
+    return null;
+  }
+  return s;
+}
+async function mhCloudSignOut() {
+  const s = cloudReadSession();
+  if (s) await cloudAuthFetch('/auth/v1/logout', {
+    token: s.access_token,
+    timeoutMs: 8000
+  });
+  cloudLsDel(CLOUD_AUTH_KEY);
+  cloudLsDel(CLOUD_PKCE_KEY);
+  return {
+    ok: true
+  };
+}
+const cloudAuthReasonText = reason => ({
+  in_app_browser: 'アプリの中のブラウザではつなげません。Safari か Chrome で開いてください',
+  no_crypto: 'このブラウザではつなげません',
+  storage: '端末に書き込めませんでした',
+  provider_error: 'ログインが取り消されました',
+  expired: '時間がたちすぎました。もう一度つないでください',
+  exchange_failed: 'ログインを受け取れませんでした',
+  bad_provider: '入口の名前がちがいます',
+  no_redirect: '戻る先が分かりません'
+})[reason] || 'つなげませんでした';
+const mhCloudAuthBoot = (() => {
+  if (typeof window === 'undefined') return Promise.resolve(null);
+  try {
+    return mhCloudHandleRedirect().catch(() => null);
+  } catch (_) {
+    return Promise.resolve(null);
+  }
+})();
 const LevelGrowthBar = ({
   levelBefore,
   levelAfter,
@@ -110505,6 +110793,96 @@ const DEBUG_MASU_STAGES = Object.freeze([{
   label: '限界突破MAX',
   desc: '虹★。転生・超越の条件を満たす'
 }]);
+function CloudAuthDebugPanel() {
+  const [session, setSession] = useState(() => cloudReadSession());
+  const [busy, setBusy] = useState(false);
+  const [note, setNote] = useState('');
+  const [rows, setRows] = useState(null);
+  useEffect(() => {
+    let alive = true;
+    mhCloudAuthBoot.then(r => {
+      if (!alive) return;
+      if (r && r.ok) setNote(`${CLOUD_AUTH_PROVIDER_LABEL[r.provider] || ''} でつなぎました`);else if (r && !r.ok) setNote(cloudAuthReasonText(r.reason));
+      setSession(cloudReadSession());
+    });
+    return () => {
+      alive = false;
+    };
+  }, []);
+  const signIn = async provider => {
+    setBusy(true);
+    setNote('');
+    const r = await mhCloudSignIn(provider);
+    if (!r.ok) {
+      setNote(cloudAuthReasonText(r.reason));
+      setBusy(false);
+    }
+  };
+  const signOut = async () => {
+    setBusy(true);
+    await mhCloudSignOut();
+    setSession(null);
+    setRows(null);
+    setNote('つなぎを外しました');
+    setBusy(false);
+  };
+  const readRows = async () => {
+    setBusy(true);
+    setNote('');
+    const s = await mhCloudGetSession();
+    setSession(s);
+    if (!s) {
+      setNote('つないでいません');
+      setBusy(false);
+      return;
+    }
+    const res = await cloudAuthFetch('/rest/v1/cloud_saves?select=slot,rev,saved_at', {
+      method: 'GET',
+      token: s.access_token
+    });
+    setRows(res.ok && Array.isArray(res.json) ? res.json : null);
+    if (!res.ok) setNote(`表を読めませんでした(${res.status})`);
+    setBusy(false);
+  };
+  const btn = 'min-h-[48px] rounded-xl border border-cyan-400/50 bg-cyan-950/40 px-2 text-[11px] font-black active:scale-95 disabled:opacity-40';
+  const expires = session ? new Date(session.expires_at * 1000).toLocaleTimeString() : '';
+  return React.createElement("section", {
+    "data-cloud-auth-debug": true,
+    className: "rounded-2xl border border-cyan-500/40 bg-cyan-950/15 p-3"
+  }, React.createElement("h3", {
+    className: "text-[12px] font-black text-cyan-200"
+  }, "⑤ クラウドに預ける(ログインの試し)"), React.createElement("p", {
+    className: "mt-0.5 mb-2 text-[10px] font-bold leading-relaxed text-slate-400"
+  }, "まだ公開していません。つなぐ・外すだけで、セーブには触れません。"), React.createElement("p", {
+    "data-cloud-auth-state": true,
+    className: "mb-2 rounded-xl bg-black/30 px-2.5 py-2 text-[11px] font-black text-white"
+  }, session ? `つないでいます(${session.providers.map(p => CLOUD_AUTH_PROVIDER_LABEL[p] || p).join('・') || '—'}・${session.user_id.slice(0, 8)}…・鍵は ${expires} まで)` : 'つないでいません'), React.createElement("div", {
+    className: "grid grid-cols-2 gap-2"
+  }, React.createElement("button", {
+    type: "button",
+    "data-cloud-signin": "google",
+    disabled: busy,
+    onClick: () => signIn('google'),
+    className: `${btn} col-span-2`
+  }, "Google でつなぐ"), React.createElement("button", {
+    type: "button",
+    "data-cloud-read": true,
+    disabled: busy || !session,
+    onClick: readRows,
+    className: btn
+  }, "預けた枠を読む"), React.createElement("button", {
+    type: "button",
+    "data-cloud-signout": true,
+    disabled: busy || !session,
+    onClick: signOut,
+    className: btn
+  }, "つなぎを外す")), rows && React.createElement("p", {
+    className: "mt-2 text-[10px] font-bold text-slate-300"
+  }, rows.length ? rows.map(r => `${r.slot} rev${r.rev}`).join(' / ') : '預けた枠はまだありません'), note && React.createElement("p", {
+    "data-cloud-auth-note": true,
+    className: "mt-2 text-[10px] font-bold text-amber-200"
+  }, note));
+}
 function DebugDataScreen({
   gold = 0,
   breederPoints = 0,
@@ -110617,7 +110995,7 @@ function DebugDataScreen({
     'data-debug-reset-missions': '1'
   }), btn('更新履歴を未読へ戻す', onResetChangelogSeen, 'danger', {
     'data-debug-reset-changelog': '1'
-  })), 'danger'), React.createElement("section", {
+  })), 'danger'), React.createElement(CloudAuthDebugPanel, null), React.createElement("section", {
     className: "rounded-2xl border border-white/10 bg-slate-900/50 p-3"
   }, React.createElement("h3", {
     className: "text-[11px] font-black text-slate-300"
