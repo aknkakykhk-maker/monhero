@@ -293,3 +293,52 @@ function CloudBackupEntry() {
     </div>
   );
 }
+
+// ===== HOME で1回だけ出す「アカウント連携のおすすめ」(2026-12-11 社長の決め r1211-029) =====
+// 社長「連携推奨として1度ホームでも注意書きみたいに出したい」。まだ連携していない人にだけ、HOME で1回だけ出す。
+// 「連携する」で連携の窓(CloudBackupSheet)を開き、「あとで」で閉じる。出したら新しいキー mh_cloud_link_tip_seen_v1 を書き、二度と出さない。
+// はじめての人の案内の途中(mh_onboarded が true でない)・お知らせの印が切れているとき・ほかの窓が開いているときは出さない
+const CLOUD_LINK_TIP_KEY = 'mh_cloud_link_tip_seen_v1';
+const cloudLinkTipSeen = () => {
+  try { return !!cloudParse(window.localStorage.getItem(CLOUD_LINK_TIP_KEY)); } catch (_) { return true; }
+};
+const cloudLinkTipShouldShow = () => {
+  try {
+    if (!CLOUD_BACKUP_PUBLIC_RELEASE || !CLOUD_BACKUP_NOTICE_RELEASE) return false;
+    if (cloudLinkTipSeen() || cloudReadSession()) return false;
+    if (cloudParse(window.localStorage.getItem('mh_onboarded')) !== true) return false;
+    return true;
+  } catch (_) { return false; }
+};
+function CloudLinkTip() {
+  const [show, setShow] = useState(false);
+  const [sheet, setSheet] = useState(false);
+  useEffect(() => {
+    if (!cloudLinkTipShouldShow()) return undefined;
+    // HOME の始まりのお知らせ(ログイン報酬・お話)と重ならないよう、少し待ってから、ほかの窓が無いときだけ出す
+    const t = setTimeout(() => {
+      if (!cloudLinkTipShouldShow()) return;
+      if (document.querySelector('.mh-msheet, [role="dialog"][aria-modal="true"]')) return;
+      cloudLsSet(CLOUD_LINK_TIP_KEY, JSON.stringify({ v: 1, at: Date.now() }));
+      setShow(true);
+    }, 2500);
+    return () => clearTimeout(t);
+  }, []);
+  if (sheet) return <CloudBackupSheet onClose={() => setSheet(false)}/>;
+  if (!show) return null;
+  return (
+    <ModalSheet title="アカウント連携のおすすめ" label="アカウント連携のおすすめ" onClose={() => setShow(false)} dataProps={{ 'data-cloud-link-tip': '1' }}
+      footer={(
+        <div className="flex gap-2 w-full">
+          <PlateButton thin className="flex-1" data-cloud-link-tip-later onClick={() => setShow(false)}>あとで</PlateButton>
+          <PlateButton className="flex-1" data-cloud-link-tip-go onClick={() => { setShow(false); setSheet(true); }}>連携する</PlateButton>
+        </div>
+      )}>
+      <div className="flex flex-col gap-2">
+        <p style={JA_LABEL_STYLE} className="text-[13px] font-bold leading-relaxed">Google と連携しておくと、セーブを自動で保存できます。</p>
+        <p style={JA_LABEL_STYLE} className="text-[13px] font-bold leading-relaxed">機種変更やアプリの入れ直しのときも、同じ Google と連携すれば続きから遊べます。</p>
+        <p style={JA_LABEL_STYLE} className="text-[11px] font-bold leading-relaxed text-[var(--mh-muted)]">あとからでも、設定の「データ引き継ぎ」→「アカウント連携」で連携できます。</p>
+      </div>
+    </ModalSheet>
+  );
+}

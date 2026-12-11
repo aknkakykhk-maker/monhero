@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: 335169a18e3e299a
+// generated-sha256: fd6eecd4ec6157ab
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -24844,7 +24844,7 @@ const sbSendRhythmPlayLog = async (row) => {
 // - 預ける・戻すは段2。ここではまだセーブに触れない
 // 2026-12-11 社長の決め r1211-024: 止め絵を見せずにサイレント公開(更新履歴・ヘルプ・助手の告知はまだ出さない → CLOUD_BACKUP_NOTICE_RELEASE)
 const CLOUD_BACKUP_PUBLIC_RELEASE = true;
-const CLOUD_BACKUP_NOTICE_RELEASE = false;
+const CLOUD_BACKUP_NOTICE_RELEASE = true; // 2026-12-11 社長の決め r1211-029: 説明がそろったのでお知らせ(更新履歴・ヘルプ・HOME のおすすめ)も出す
 const CLOUD_AUTH_KEY = 'mhcloud_auth_v1';
 const CLOUD_PKCE_KEY = 'mhcloud_pkce_v1';
 const CLOUD_PKCE_TTL_MS = 15 * 60 * 1000;
@@ -48056,6 +48056,55 @@ function CloudBackupEntry() {
       <PlateButton thin className="shrink-0" data-cloud-entry-open onClick={() => setOpen(true)}>開く ▶</PlateButton>
       {open && <CloudBackupSheet zIndex={90010} onClose={() => { setOpen(false); setTick(n => n + 1); }}/>}
     </div>
+  );
+}
+
+// ===== HOME で1回だけ出す「アカウント連携のおすすめ」(2026-12-11 社長の決め r1211-029) =====
+// 社長「連携推奨として1度ホームでも注意書きみたいに出したい」。まだ連携していない人にだけ、HOME で1回だけ出す。
+// 「連携する」で連携の窓(CloudBackupSheet)を開き、「あとで」で閉じる。出したら新しいキー mh_cloud_link_tip_seen_v1 を書き、二度と出さない。
+// はじめての人の案内の途中(mh_onboarded が true でない)・お知らせの印が切れているとき・ほかの窓が開いているときは出さない
+const CLOUD_LINK_TIP_KEY = 'mh_cloud_link_tip_seen_v1';
+const cloudLinkTipSeen = () => {
+  try { return !!cloudParse(window.localStorage.getItem(CLOUD_LINK_TIP_KEY)); } catch (_) { return true; }
+};
+const cloudLinkTipShouldShow = () => {
+  try {
+    if (!CLOUD_BACKUP_PUBLIC_RELEASE || !CLOUD_BACKUP_NOTICE_RELEASE) return false;
+    if (cloudLinkTipSeen() || cloudReadSession()) return false;
+    if (cloudParse(window.localStorage.getItem('mh_onboarded')) !== true) return false;
+    return true;
+  } catch (_) { return false; }
+};
+function CloudLinkTip() {
+  const [show, setShow] = useState(false);
+  const [sheet, setSheet] = useState(false);
+  useEffect(() => {
+    if (!cloudLinkTipShouldShow()) return undefined;
+    // HOME の始まりのお知らせ(ログイン報酬・お話)と重ならないよう、少し待ってから、ほかの窓が無いときだけ出す
+    const t = setTimeout(() => {
+      if (!cloudLinkTipShouldShow()) return;
+      if (document.querySelector('.mh-msheet, [role="dialog"][aria-modal="true"]')) return;
+      cloudLsSet(CLOUD_LINK_TIP_KEY, JSON.stringify({ v: 1, at: Date.now() }));
+      setShow(true);
+    }, 2500);
+    return () => clearTimeout(t);
+  }, []);
+  if (sheet) return <CloudBackupSheet onClose={() => setSheet(false)}/>;
+  if (!show) return null;
+  return (
+    <ModalSheet title="アカウント連携のおすすめ" label="アカウント連携のおすすめ" onClose={() => setShow(false)} dataProps={{ 'data-cloud-link-tip': '1' }}
+      footer={(
+        <div className="flex gap-2 w-full">
+          <PlateButton thin className="flex-1" data-cloud-link-tip-later onClick={() => setShow(false)}>あとで</PlateButton>
+          <PlateButton className="flex-1" data-cloud-link-tip-go onClick={() => { setShow(false); setSheet(true); }}>連携する</PlateButton>
+        </div>
+      )}>
+      <div className="flex flex-col gap-2">
+        <p style={JA_LABEL_STYLE} className="text-[13px] font-bold leading-relaxed">Google と連携しておくと、セーブを自動で保存できます。</p>
+        <p style={JA_LABEL_STYLE} className="text-[13px] font-bold leading-relaxed">機種変更やアプリの入れ直しのときも、同じ Google と連携すれば続きから遊べます。</p>
+        <p style={JA_LABEL_STYLE} className="text-[11px] font-bold leading-relaxed text-[var(--mh-muted)]">あとからでも、設定の「データ引き継ぎ」→「アカウント連携」で連携できます。</p>
+      </div>
+    </ModalSheet>
   );
 }
 
@@ -178166,6 +178215,8 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
       {/* 時間帯で変わる雰囲気(44-time-of-day.jsx)。<html data-mh-tod> を付け替えるだけ */}
       <TimeOfDayRoot/>
       {updateNotice}{storageTroubleNotice}{typeof CloudConflictNotice==='function'&&<CloudConflictNotice/>}
+      {/* アカウント連携のおすすめ(HOME で1回だけ・まだ連携していない人だけ・41-cloud-backup-ui.jsx) */}
+      {gameState==='HOME'&&typeof CloudLinkTip==='function'&&<CloudLinkTip/>}
       {/* ランの途中ならどの画面でも出し続ける。gameState==='BATTLE' に限っていたため、
           敵を倒してWAVE_RESULTへ移った瞬間に消えて、曲を選べなくなっていた */}
       {showAutoBgmPicker&&isRunStage(gameState)&&<div data-auto-bgm-picker className="fixed inset-0 flex items-end justify-center bg-black/55 p-3" style={{zIndex:2147483647}} onClick={()=>setShowAutoBgmPicker(false)}><div className="w-full max-w-sm rounded-2xl border border-indigo-300/40 bg-slate-950 p-4 text-left shadow-2xl" onClick={e=>e.stopPropagation()}><div className="flex items-center justify-between gap-2 mb-3"><div><div className="text-sm font-black text-white">BGM / 音量</div><div className="text-[10px] text-slate-400">{ultraEcoSession?'超省エネ中：SEはOFF固定':(autoBattle||autoRepeat)?'AUTO中のBGMを一時変更':'このバトル中のBGMを一時変更'}</div></div></div><div className="mb-2">{ultraEcoSession?<div className="rounded-xl border border-white/10 bg-slate-900 px-3 py-2 text-xs font-black text-slate-400">🔕 SE 0　超省エネ中はOFF固定</div>:<VolumeSlider label="SE" icon="🔔" value={seVolume} onChange={changeSeVolume} gradient="from-cyan-500 to-indigo-500" thumbRing="border-indigo-400"/>}</div><div className="mb-3"><VolumeSlider label="BGM" icon="🎵" value={bgmVolume} onChange={changeBgmVolume} gradient="from-fuchsia-500 to-pink-500" thumbRing="border-fuchsia-400"/></div><label className="block"><span className="text-xs font-black text-slate-300">再生するBGM</span><select aria-label="バトル中に再生するBGM" value={autoBgmOverride||(autoBattle||autoRepeat?bgmArrangement.autoBattle:bgmKeyForState(gameState,wave,enemy?.id,(waveHistory||[]).length>0,hp<=0||gaveUp))} onChange={e=>selectAutoRuntimeBgm(e.target.value)} className="mt-1 w-full min-h-[48px] rounded-xl border border-white/15 bg-slate-900 px-3 text-sm text-white"><option value="__none__">BGMなし</option>{bgmListedTracks().map(track=><option key={track.id} value={track.id}>{track.name}</option>)}</select></label><p className="mt-2 text-[10px] leading-relaxed text-slate-400">BGMの一時選択は保存済みBGMアレンジを変更しません。SE/BGM音量はHOMEの音量設定と共通です。</p><button type="button" onClick={()=>setShowAutoBgmPicker(false)} className="mt-3 min-h-[48px] w-full rounded-xl bg-slate-800 text-[13px] font-black text-slate-200 active:scale-[.98]">閉じる</button></div></div>}

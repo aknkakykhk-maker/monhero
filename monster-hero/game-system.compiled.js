@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 1d21123191e9abe5
+// source-sha256: 5865c9c874fc58ab
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -40199,7 +40199,7 @@ const sbSendRhythmPlayLog = async row => {
   }
 };
 const CLOUD_BACKUP_PUBLIC_RELEASE = true;
-const CLOUD_BACKUP_NOTICE_RELEASE = false;
+const CLOUD_BACKUP_NOTICE_RELEASE = true;
 const CLOUD_AUTH_KEY = 'mhcloud_auth_v1';
 const CLOUD_PKCE_KEY = 'mhcloud_pkce_v1';
 const CLOUD_PKCE_TTL_MS = 15 * 60 * 1000;
@@ -79475,6 +79475,79 @@ function CloudBackupEntry() {
       setTick(n => n + 1);
     }
   }));
+}
+const CLOUD_LINK_TIP_KEY = 'mh_cloud_link_tip_seen_v1';
+const cloudLinkTipSeen = () => {
+  try {
+    return !!cloudParse(window.localStorage.getItem(CLOUD_LINK_TIP_KEY));
+  } catch (_) {
+    return true;
+  }
+};
+const cloudLinkTipShouldShow = () => {
+  try {
+    if (!CLOUD_BACKUP_PUBLIC_RELEASE || !CLOUD_BACKUP_NOTICE_RELEASE) return false;
+    if (cloudLinkTipSeen() || cloudReadSession()) return false;
+    if (cloudParse(window.localStorage.getItem('mh_onboarded')) !== true) return false;
+    return true;
+  } catch (_) {
+    return false;
+  }
+};
+function CloudLinkTip() {
+  const [show, setShow] = useState(false);
+  const [sheet, setSheet] = useState(false);
+  useEffect(() => {
+    if (!cloudLinkTipShouldShow()) return undefined;
+    const t = setTimeout(() => {
+      if (!cloudLinkTipShouldShow()) return;
+      if (document.querySelector('.mh-msheet, [role="dialog"][aria-modal="true"]')) return;
+      cloudLsSet(CLOUD_LINK_TIP_KEY, JSON.stringify({
+        v: 1,
+        at: Date.now()
+      }));
+      setShow(true);
+    }, 2500);
+    return () => clearTimeout(t);
+  }, []);
+  if (sheet) return React.createElement(CloudBackupSheet, {
+    onClose: () => setSheet(false)
+  });
+  if (!show) return null;
+  return React.createElement(ModalSheet, {
+    title: "アカウント連携のおすすめ",
+    label: "アカウント連携のおすすめ",
+    onClose: () => setShow(false),
+    dataProps: {
+      'data-cloud-link-tip': '1'
+    },
+    footer: React.createElement("div", {
+      className: "flex gap-2 w-full"
+    }, React.createElement(PlateButton, {
+      thin: true,
+      className: "flex-1",
+      "data-cloud-link-tip-later": true,
+      onClick: () => setShow(false)
+    }, "あとで"), React.createElement(PlateButton, {
+      className: "flex-1",
+      "data-cloud-link-tip-go": true,
+      onClick: () => {
+        setShow(false);
+        setSheet(true);
+      }
+    }, "連携する"))
+  }, React.createElement("div", {
+    className: "flex flex-col gap-2"
+  }, React.createElement("p", {
+    style: JA_LABEL_STYLE,
+    className: "text-[13px] font-bold leading-relaxed"
+  }, "Google と連携しておくと、セーブを自動で保存できます。"), React.createElement("p", {
+    style: JA_LABEL_STYLE,
+    className: "text-[13px] font-bold leading-relaxed"
+  }, "機種変更やアプリの入れ直しのときも、同じ Google と連携すれば続きから遊べます。"), React.createElement("p", {
+    style: JA_LABEL_STYLE,
+    className: "text-[11px] font-bold leading-relaxed text-[var(--mh-muted)]"
+  }, "あとからでも、設定の「データ引き継ぎ」→「アカウント連携」で連携できます。")));
 }
 const PickerSheet = ({
   title,
@@ -366225,7 +366298,7 @@ function MonsterHeroGame() {
     }), React.createElement(GrowthFxLayer, {
       screen: gameState,
       load: battleFxSettings.load
-    }), React.createElement(TimeOfDayRoot, null), updateNotice, storageTroubleNotice, typeof CloudConflictNotice === 'function' && React.createElement(CloudConflictNotice, null), showAutoBgmPicker && isRunStage(gameState) && React.createElement("div", {
+    }), React.createElement(TimeOfDayRoot, null), updateNotice, storageTroubleNotice, typeof CloudConflictNotice === 'function' && React.createElement(CloudConflictNotice, null), gameState === 'HOME' && typeof CloudLinkTip === 'function' && React.createElement(CloudLinkTip, null), showAutoBgmPicker && isRunStage(gameState) && React.createElement("div", {
       "data-auto-bgm-picker": true,
       className: "fixed inset-0 flex items-end justify-center bg-black/55 p-3",
       style: {

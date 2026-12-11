@@ -35,7 +35,7 @@
 // 迷ったら「公開初日に遊ぶ人がこれを読んで意味が分かるか」で決める。
 const CHANGELOG = [
   {
-    date: "2026-12-11 16:11", type:'update', group:'other', releaseFlag:'cloudBackupNotice', helpId:'backup',
+    date: "2026-12-11 18:01", type:'update', group:'other', releaseFlag:'cloudBackupNotice', helpId:'backup',
     title:'Google とアカウント連携できるようになりました',
     items:[
       '「データ引き継ぎ」に「アカウント連携」を足しました。Google と連携すると、遊びの区切りごとにセーブデータを自動で保存します。',
