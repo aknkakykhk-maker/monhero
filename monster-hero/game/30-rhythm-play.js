@@ -5415,6 +5415,13 @@ const RhythmTapTest = ({
       judgments: {
         ...run.counts
       },
+      ...(dungeonRef.current && dungeonRef.current.quest && dungeonRef.current.quest.turn ? {
+        questNotes: run.notes.map(n => ({
+          lane: n.lane,
+          type: n.type,
+          j: n._rhythmFinalJudgment || 'MISS'
+        }))
+      } : {}),
       ...(nodeJudgments ? {
         nodeJudgments
       } : {}),

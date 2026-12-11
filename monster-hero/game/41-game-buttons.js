@@ -1,3 +1,392 @@
+const GameIcon = ({
+  src,
+  mark,
+  size = 20,
+  round = false
+}) => React.createElement("span", {
+  "aria-hidden": "true",
+  className: `mhg-ico${round ? ' round' : ''}`,
+  style: {
+    '--ico': `${size}px`
+  }
+}, src ? React.createElement("img", {
+  src: src,
+  alt: "",
+  draggable: false
+}) : mark);
+const PlateButton = ({
+  tone = 'gold',
+  thin = false,
+  wide = false,
+  icon = null,
+  gain = '',
+  className = '',
+  children,
+  ...rest
+}) => React.createElement("button", _extends({
+  type: "button"
+}, rest, {
+  className: `mhg-plate${thin ? ' thin' : tone !== 'gold' ? ` ${tone}` : ''}${wide ? ' wide' : ''}${className ? ` ${className}` : ''}`
+}), icon, React.createElement("span", null, children), gain ? React.createElement("small", {
+  className: "mhg-gain"
+}, gain) : null);
+const StampToggle = ({
+  on,
+  onChange,
+  label,
+  sub = '',
+  mark = '済',
+  icon = null,
+  disabled = false,
+  ...rest
+}) => React.createElement("button", _extends({
+  type: "button"
+}, rest, {
+  className: "mhg-tag stamp",
+  "aria-pressed": !!on,
+  disabled: disabled,
+  onClick: () => onChange && onChange(!on)
+}), icon, React.createElement("span", {
+  className: "mhg-tag-text"
+}, React.createElement("b", null, label), sub ? React.createElement("small", null, sub) : null), React.createElement("span", {
+  className: "mhg-stamp-slot",
+  "aria-hidden": "true"
+}, React.createElement("span", {
+  className: "mhg-stamp-ink"
+}, mark)));
+const LampToggle = ({
+  on,
+  onChange,
+  label,
+  sub = '',
+  icon = null,
+  disabled = false,
+  ...rest
+}) => React.createElement("button", _extends({
+  type: "button"
+}, rest, {
+  className: "mhg-tag lamp",
+  "aria-pressed": !!on,
+  disabled: disabled,
+  onClick: () => onChange && onChange(!on)
+}), React.createElement("span", {
+  className: "mhg-lamp-dot",
+  "aria-hidden": "true"
+}), icon, React.createElement("span", {
+  className: "mhg-tag-text"
+}, React.createElement("b", null, label), sub ? React.createElement("small", null, sub) : null));
+const FlipTag = ({
+  on,
+  onChange,
+  back,
+  front,
+  tone = 'orange',
+  disabled = false,
+  style,
+  ...rest
+}) => React.createElement("button", _extends({
+  type: "button"
+}, rest, {
+  className: `mhg-flip ${tone}`,
+  style: style,
+  "aria-pressed": !!on,
+  disabled: disabled,
+  onClick: () => onChange && onChange(!on)
+}), React.createElement("span", {
+  className: "mhg-flip-in"
+}, React.createElement("span", {
+  className: "mhg-flip-face back",
+  "aria-hidden": !!on
+}, back), React.createElement("span", {
+  className: "mhg-flip-face front",
+  "aria-hidden": !on
+}, front)));
+const TapCard = ({
+  className = '',
+  markColor = '',
+  style,
+  children,
+  ...rest
+}) => React.createElement("button", _extends({
+  type: "button"
+}, rest, {
+  className: `mhg-tap${className ? ` ${className}` : ''}`,
+  style: {
+    ...(markColor ? {
+      '--tap-mark': markColor
+    } : {}),
+    ...(style || {})
+  }
+}), children);
+const ChipButton = ({
+  icon = null,
+  className = '',
+  children,
+  ...rest
+}) => React.createElement("button", _extends({
+  type: "button"
+}, rest, {
+  className: `mhg-chip${className ? ` ${className}` : ''}`
+}), icon, React.createElement("span", null, children));
+const SegSwitch = ({
+  items,
+  value,
+  onChange,
+  style,
+  ...rest
+}) => React.createElement("div", _extends({}, rest, {
+  className: "mhg-seg",
+  style: style,
+  role: "group"
+}), (Array.isArray(items) ? items : []).map(it => React.createElement("button", _extends({
+  key: it.id,
+  type: "button"
+}, it.attrs || {}, {
+  "aria-pressed": it.id === value,
+  onClick: () => onChange && onChange(it.id)
+}), it.label)));
+const PlaceHero = ({
+  src,
+  pos = '50% 40%',
+  className = '',
+  children = null,
+  ...rest
+}) => React.createElement("div", _extends({}, rest, {
+  className: `mhp-hero${className ? ` ${className}` : ''}`
+}), React.createElement("img", {
+  src: mhSmallArt(src),
+  alt: "",
+  draggable: false,
+  style: {
+    objectPosition: pos
+  }
+}), children);
+const PlaceTile = ({
+  tone = 'stone',
+  shape = 'small',
+  pic = null,
+  label,
+  sub = '',
+  className = '',
+  ...rest
+}) => React.createElement("button", _extends({
+  type: "button"
+}, rest, {
+  className: `mhp-tile ${tone} ${shape}${className ? ` ${className}` : ''}`
+}), pic ? React.createElement("span", {
+  className: "mhp-tile-pic",
+  "aria-hidden": "true"
+}, pic) : null, React.createElement("span", {
+  className: "mhp-tile-text"
+}, React.createElement("b", null, label), sub ? React.createElement("small", null, sub) : null));
+const PlaceRow = ({
+  cols = 2,
+  className = '',
+  children,
+  ...rest
+}) => React.createElement("div", _extends({}, rest, {
+  className: `mhp-row${className ? ` ${className}` : ''}`,
+  style: {
+    gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))`
+  }
+}), children);
+const PlaceSteps = ({
+  className = '',
+  children,
+  ...rest
+}) => {
+  const n = React.Children.count(children);
+  return React.createElement("div", _extends({}, rest, {
+    className: `mhp-steps${className ? ` ${className}` : ''}`,
+    style: {
+      gridTemplateColumns: `repeat(${n}, minmax(0, 1fr))`
+    }
+  }), children);
+};
+const PlacePair = ({
+  a,
+  b
+}) => React.createElement("span", {
+  className: "mhp-pair"
+}, React.createElement("img", {
+  src: a,
+  alt: "",
+  draggable: false
+}), React.createElement("img", {
+  src: b,
+  alt: "",
+  draggable: false
+}));
+const PlaceCard = ({
+  tone = 'stone',
+  art = null,
+  label,
+  sub = null,
+  className = '',
+  ...rest
+}) => React.createElement("button", _extends({
+  type: "button"
+}, rest, {
+  className: `mhp-card ${tone}${className ? ` ${className}` : ''}`
+}), React.createElement("span", {
+  className: "mhp-card-art",
+  "aria-hidden": "true"
+}, art), React.createElement("b", {
+  className: "mhp-card-name"
+}, label), sub != null ? React.createElement("small", {
+  className: "mhp-card-sub"
+}, sub) : null);
+const TEMPLE_SCENE_SRC = 'images/home/temple-scene.webp';
+const TEMPLE_ALTAR_SRC = 'images/home/temple-altar.webp';
+const TempleBand = ({
+  plate = null,
+  mon = null
+}) => React.createElement(PlaceHero, {
+  src: mon ? TEMPLE_ALTAR_SRC : TEMPLE_SCENE_SRC,
+  pos: "50% 45%",
+  className: `band${mon ? ' has-mon' : ''} w-full max-w-md mx-auto`,
+  "data-temple-hero": true
+}, mon ? React.createElement("span", {
+  className: "mhp-band-mon",
+  "aria-hidden": "true"
+}, mon) : null, plate ? React.createElement("div", {
+  className: "mhp-hero-plate"
+}, plate) : null);
+const TempleStage = ({
+  mon = null,
+  pair = null,
+  plate = null,
+  tall = false,
+  xl = false,
+  ...rest
+}) => React.createElement(PlaceHero, _extends({
+  src: TEMPLE_ALTAR_SRC,
+  pos: "50% 70%",
+  className: `stage${xl ? ' xl' : tall ? ' tall' : ''} w-full max-w-md mx-auto`,
+  "data-temple-hero": true
+}, rest), mon ? React.createElement("span", {
+  className: "mhp-stage-mon",
+  "aria-hidden": "true"
+}, mon) : null, pair ? React.createElement("span", {
+  className: "mhp-stage-mon pair",
+  "aria-hidden": "true"
+}, pair) : null, plate ? React.createElement("div", {
+  className: "mhp-hero-plate"
+}, plate) : null);
+const TEMPLE_CARD_CLASS = 'mh-temple-card';
+const MB_SCENE_SRC = 'images/home/management-scene.webp';
+const MbBand = ({
+  plate = null
+}) => React.createElement(PlaceHero, {
+  src: MB_SCENE_SRC,
+  pos: "50% 14%",
+  className: "band w-full max-w-md mx-auto",
+  "data-mb-hero": true
+}, plate ? React.createElement("div", {
+  className: "mhp-hero-plate wood"
+}, plate) : null);
+const MB_CARD_CLASS = 'mh-mb-card w-full rounded-2xl border p-2 flex flex-col items-center gap-1 select-none';
+const PLACE_ROOM_CSS = `
+  /* 場所の中の画面(2026-12-06 r1206-003): 絵の帯と、素材の色の選ぶ札(PlaceCard)。色は .mhp-tile の --pt-* と同じ */
+  .mhp-hero.band { height: clamp(84px, 14vh, 120px); }
+  /* 絵の帯の下の端に敷く石の札(所持・必要な物を1行で。字を絵にじかに置かない) */
+  .mhp-hero-plate { position: absolute; left: 8px; right: 8px; bottom: 8px; display: flex; align-items: center; justify-content: center; gap: 4px 12px; flex-wrap: wrap;
+    box-sizing: border-box; min-height: 32px; padding: 4px 10px; border: 2px solid #fbf6e3; border-radius: 12px; background: #e9dfc3; color: #2c2413; box-shadow: 0 3px 0 #75663f;
+    font-size: 11px; font-weight: 700; line-height: 1.3; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .mhp-hero-plate b { font-size: 13px; font-weight: 900; }
+  .mhp-hero-plate .is-short { color: #b91c1c; }
+  .mhp-hero-plate > span { display: inline-flex; align-items: center; gap: 4px; }
+  /* 低い縦の画面(320×568 など)では一覧を広く取るため、帯の絵を外して石の札だけを1行で置く(札の無い帯は出さない) */
+  @media (orientation: portrait) and (max-height: 640px) {
+    .mhp-hero.band { height: auto; overflow: visible; border: 0; background: none; box-shadow: none; margin-bottom: 8px; }
+    .mhp-hero.band > img { display: none; }
+    .mhp-hero.band .mhp-hero-plate { position: static; }
+    .mhp-hero.band:not(:has(.mhp-hero-plate)) { display: none; }
+  }
+  /* 横の低い画面: 札のある帯は札だけを並びの順に置く(絵は左の列の下に押し出されるので外す)。札の無い帯(再生)は左の列を絵で埋めたまま */
+  @media (orientation: landscape) and (max-height: 600px) {
+    [data-mh-screen] > .mhp-hero.band:has(.mhp-hero-plate) { grid-row-end: auto !important; align-self: auto !important; height: auto; overflow: visible; border: 0; background: none; box-shadow: none; margin-bottom: 8px; }
+    .mhp-hero.band:has(.mhp-hero-plate) > img { display: none; }
+    .mhp-hero.band .mhp-hero-plate { position: static; }
+  }
+  /* 神殿の中の一覧の札(2026-12-06 r1206-003): ふちを石の色に・地を少し温かい暗さに。選んだ札は黄(決まり §6) */
+  /* マーケットの中の札(2026-12-06 r1206-003): 所持の札は屋台の木の色・札のふちを木の色に・地を少し温かい暗さに。買うボタンは板(下のべた影・押すと沈む) */
+  .mhp-hero-plate.wood { border-color: #f3d3a4; background: #d9a566; color: #2b1605; box-shadow: 0 3px 0 #5d3713; }
+  .mh-market-card-face { border-color: rgba(243, 211, 164, .32); background: #1c1714; }
+  .mh-market-buybtn { box-shadow: inset 0 -2px 0 #0000001f, 0 3px 0 #92400e; transition: transform 60ms ease-out, box-shadow 60ms ease-out; }
+  .mh-market-buybtn.psyche { box-shadow: inset 0 -2px 0 #0000001f, 0 3px 0 #701a75; }
+  .mh-market-buybtn:enabled:active { transform: translateY(2px); box-shadow: inset 0 -2px 0 #0000001f, 0 1px 0 #92400e; }
+  /* 選んだ後の画面の主役: 場所の絵の上にモンスターを全身で立たせる(.stage・帯の左 .mhp-band-mon)・費用の石の札(.mhp-plate-row) */
+  .mhp-hero.stage { height: clamp(180px, 34vh, 300px); }
+  .mhp-hero > img.mhp-hero-mon { position: absolute; left: 50%; bottom: 44px; width: auto; max-width: 80%; height: calc(100% - 56px); transform: translateX(-50%); object-fit: contain; object-position: 50% 100%; }
+  .mhp-stage-mon { position: absolute; left: 50%; bottom: 60px; width: 80%; height: calc(100% - 68px); transform: translateX(-50%); display: flex; align-items: flex-end; justify-content: center; pointer-events: none; }
+  /* 札が2〜3行に折れる狭い画面は、モンスターを札の上へ上げる。下の一覧が短い画面(tall)は、高い縦の画面だけ舞台を伸ばして空きを吸う */
+  @media (max-width: 360px) { .mhp-stage-mon { bottom: 78px; height: calc(100% - 86px); } }
+  @media (orientation: portrait) and (min-height: 700px) { .mhp-hero.stage.tall { height: clamp(180px, 46vh, 400px); } }
+  @media (orientation: portrait) and (min-height: 700px) { .mhp-hero.stage.xl { height: clamp(180px, 58vh, 500px); } }
+  @media (orientation: portrait) and (max-height: 699px) { .mhp-hero.stage.xl { height: clamp(180px, 44vh, 300px); } }
+  .mhp-stage-mon > * { width: 100% !important; height: 100% !important; object-fit: contain; object-position: 50% 100%; }
+  /* 2体を並べる舞台(合体の確認): 左に主を大きく・右に副を少し小さく。どちらも下合わせ */
+  .mhp-stage-mon.pair { gap: 4px; }
+  .mhp-stage-mon.pair > * { flex: 1 1 0; min-width: 0; display: flex; align-items: flex-end; justify-content: center; object-fit: initial; }
+  .mhp-stage-mon.pair > .sub { height: 74% !important; }
+  .mhp-stage-mon.pair > * > * { width: 100% !important; height: 100% !important; object-fit: contain; object-position: 50% 100%; }
+  .mhp-band-mon { position: absolute; left: 8px; bottom: 0; width: 30%; height: 100%; display: flex; align-items: flex-end; justify-content: center; pointer-events: none; }
+  .mhp-band-mon > img, .mhp-band-mon > canvas { width: 100% !important; height: 100% !important; object-fit: contain; object-position: 50% 100%; }
+  .mhp-hero.band.has-mon .mhp-hero-plate { left: 34%; flex-direction: column; align-items: flex-start; gap: 0; bottom: 50%; transform: translateY(50%); }
+  @media (orientation: portrait) and (max-height: 640px) { .mhp-hero.band .mhp-band-mon { display: none; } .mhp-hero.band.has-mon .mhp-hero-plate { flex-direction: row; gap: 4px 12px; transform: none; } }
+  @media (orientation: landscape) and (max-height: 600px) { .mhp-hero.band:has(.mhp-hero-plate) .mhp-band-mon { display: none; } .mhp-hero.band.has-mon .mhp-hero-plate { flex-direction: row; gap: 4px 12px; transform: none; } }
+  .mhp-plate-row { display: flex; align-items: center; justify-content: space-between; gap: 4px 12px; flex-wrap: wrap; box-sizing: border-box; min-height: 36px; padding: 4px 12px;
+    border: 2px solid #fbf6e3; border-radius: 12px; background: #e9dfc3; color: #2c2413; box-shadow: 0 3px 0 #75663f;
+    font-size: 11px; font-weight: 700; line-height: 1.3; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .mhp-plate-row b { font-size: 13px; font-weight: 900; }
+  .mhp-plate-row .is-short { color: #b91c1c; }
+  .mhp-plate-row > span { display: inline-flex; align-items: center; gap: 4px; }
+  /* M/B管理の中の一覧の札(2026-12-06 r1206-006): ふちを木の色に・地を温かい暗さに。押すと沈む(縮まない)。選んだ札は黄(決まり §6) */
+  .mh-mb-card { position: relative; border-color: rgba(243, 211, 164, .30); background: #1c1714; box-shadow: 0 3px 0 #0b0806; margin-bottom: 3px;
+    transition: transform 60ms ease-out, box-shadow 60ms ease-out; -webkit-tap-highlight-color: transparent; touch-action: manipulation; overflow: hidden; }
+  .mh-mb-card:enabled:active { transform: translateY(2px); box-shadow: 0 1px 0 #0b0806; }
+  .mh-mb-card.is-tap::after { content: ''; position: absolute; right: 0; bottom: 0; width: 16px; height: 16px; background: linear-gradient(135deg, transparent 0 50%, #f3d3a4 50% 100%); pointer-events: none; }
+  .mh-mb-card[aria-pressed="true"], .mh-mb-card.is-on { border-width: 2px; padding: 7px; border-color: #fde047; background: #2a2618; }
+  .mh-mb-card.is-masu:not([aria-pressed="true"]) { border-color: rgba(244, 114, 182, .38); }
+  .mh-mb-check { position: absolute; left: 4px; top: 4px; z-index: 10; display: flex; width: 20px; height: 20px; align-items: center; justify-content: center; border-radius: 999px; background: #fde047; color: #1c1714; }
+  .mh-mb-box { border-color: rgba(243, 211, 164, .30); background: #1c1714; }
+  .mh-mb-info { background: #2a2118; border: 1px solid rgba(243, 211, 164, .45); color: #f3d3a4; box-shadow: 0 2px 0 #0b0806; }
+  .mh-mb-info:active { transform: translateY(2px); box-shadow: none; }
+  .mh-mb-plate-ink, .mh-mb-plate-ink b, .mh-mb-plate-ink span { color: #2b1605 !important; }
+  /* 低い縦の画面(320×568 など)は札を背低くして、一覧が2段見えるように(絵は 48px に戻す) */
+  @media (orientation: portrait) and (max-height: 640px) { .mh-mb-art { width: 48px !important; height: 48px !important; } .mh-mb-art-l { width: 64px !important; height: 64px !important; } .mh-mb-art-l > img, .mh-mb-art-l > span { width: 100% !important; height: 100% !important; } }
+  .mh-mb-slot { box-sizing: border-box; border: 1px solid rgba(243, 211, 164, .30); background: #1c1714; box-shadow: inset 0 2px 0 #00000059; color: rgba(243, 211, 164, .55); }
+  .mh-temple-card { border-color: rgba(233, 223, 195, .38); background: #19171f; }
+  .mh-temple-card.is-on,
+  .mh-temple-card[aria-pressed="true"] { border-color: #fde047; background: #2a2618; }
+  .mhp-card {
+    --pt-face: #e9dfc3; --pt-edge: #fbf6e3; --pt-under: #75663f; --pt-ink: #2c2413; --pt-sub: #6b5b36; --pt-pic: #d2c49d;
+    position: relative; display: flex; flex-direction: column; align-items: stretch; box-sizing: border-box; min-width: 0; margin: 0 0 4px; padding: 6px 6px 8px;
+    border: 2px solid var(--pt-edge); border-radius: 12px; background: var(--pt-face); color: var(--pt-ink); text-align: center;
+    box-shadow: inset 0 -3px 0 #0000001a, 0 4px 0 var(--pt-under); transition: transform 60ms ease-out, box-shadow 60ms ease-out;
+    -webkit-tap-highlight-color: transparent; touch-action: manipulation; cursor: pointer;
+  }
+  .mhp-card.wood { --pt-face: #d9a566; --pt-edge: #f3d3a4; --pt-under: #5d3713; --pt-ink: #2b1605; --pt-sub: #6a4318; --pt-pic: #c28a4a; }
+  .mhp-card:enabled:active { transform: translateY(3px); box-shadow: inset 0 -3px 0 #0000001a, 0 1px 0 var(--pt-under); }
+  .mhp-card:focus-visible { outline: 2px solid var(--mh-gold-light, #f3d494); outline-offset: 2px; }
+  .mhp-card-art { position: relative; display: block; width: 100%; aspect-ratio: 1 / 1; border-radius: 8px; background: var(--pt-pic); box-shadow: inset 0 2px 0 #00000026; overflow: hidden; }
+  .mhp-card-art > img { position: absolute; inset: 6% 6% 0; width: 88%; height: 94%; object-fit: contain; object-position: 50% 100%; pointer-events: none; -webkit-user-drag: none; }
+  .mhp-card-name { display: block; margin-top: 4px; font-size: 13px; font-weight: 900; line-height: 1.3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-shadow: 0 1px 0 #ffffff80; }
+  .mhp-card-sub { display: block; font-size: 11px; font-weight: 700; line-height: 1.3; white-space: nowrap; color: var(--pt-sub); font-variant-numeric: tabular-nums; }
+  .mhp-card-sub > b { font-weight: 900; color: var(--pt-ink); }
+  @media (max-width: 340px) { .mhp-card-name { font-size: 11px; } }
+`;
+const ensurePlaceRoomCss = () => {
+  try {
+    if (typeof document === 'undefined' || document.getElementById('mh-place-room-css')) return;
+    const el = document.createElement('style');
+    el.id = 'mh-place-room-css';
+    el.textContent = PLACE_ROOM_CSS;
+    document.head.appendChild(el);
+  } catch (_) {}
+};
+ensurePlaceRoomCss();
 const cloudFmtTime = value => {
   const t = typeof value === 'number' ? value : Date.parse(value);
   if (!Number.isFinite(t) || t <= 0) return '—';
@@ -4939,374 +5328,3 @@ function ScreenThemeModal({
     className: chip(row.value === choice.id)
   }, choice.label)))))));
 }
-const MH_HOME_SCREEN_GUIDE_KEY = 'mh_home_screen_guide_v1';
-const MH_HOME_SCREEN_GUIDE_GAP_MS = 14 * 24 * 60 * 60 * 1000;
-const MH_HOME_SCREEN_GUIDE_MAX_AUTO = 3;
-const MH_HOME_SCREEN_GUIDE_FIRST_WAIT_MS = 60 * 60 * 1000;
-function mhIsIphoneSafariBrowser(ua) {
-  try {
-    if (typeof window === 'undefined' || !window.navigator) return false;
-    if (typeof mhIsIosHomeScreenApp === 'function' && mhIsIosHomeScreenApp()) return false;
-    const text = String(ua == null ? window.navigator.userAgent || '' : ua);
-    if (!/iPhone|iPod/.test(text)) return false;
-    if (!/Safari\//.test(text) || !/Version\//.test(text)) return false;
-    if (/CriOS|FxiOS|EdgiOS|OPiOS|OPT\/|GSA\/|YJApp|DuckDuckGo|Line\/|FBAN|FBAV|Instagram|Twitter|MicroMessenger|KAKAOTALK/i.test(text)) return false;
-    return true;
-  } catch (_) {
-    return false;
-  }
-}
-function mhIsIphoneInAppBrowser(ua) {
-  try {
-    if (typeof window === 'undefined' || !window.navigator) return false;
-    if (typeof mhIsIosHomeScreenApp === 'function' && mhIsIosHomeScreenApp()) return false;
-    const text = String(ua == null ? window.navigator.userAgent || '' : ua);
-    if (!/iPhone|iPod/.test(text)) return false;
-    if (/CriOS|FxiOS|EdgiOS|OPiOS|OPT\/|DuckDuckGo/i.test(text)) return false;
-    if (/Line\/|FBAN|FBAV|Instagram|Twitter|MicroMessenger|KAKAOTALK|GSA\/|YJApp/i.test(text)) return true;
-    return !(/Safari\//.test(text) && /Version\//.test(text));
-  } catch (_) {
-    return false;
-  }
-}
-function mhHomeScreenGuideMode(ua) {
-  if (mhIsIphoneSafariBrowser(ua)) return 'safari';
-  if (mhIsIphoneInAppBrowser(ua)) return 'inapp';
-  return null;
-}
-const MH_HOME_SCREEN_HOWTO_STEPS_IMAGE = 'images/guide/home-screen-howto-steps.jpg';
-const MH_HOME_SCREEN_HOWTO_ADD_IMAGE = 'images/guide/home-screen-howto-add.jpg';
-const MH_HOME_SCREEN_RESTORE_TEXT = '遊び始める前に、タイトルの設定から戻します。ホーム画面のアイコンから開き、タイトル画面の「設定」→「データ引き継ぎ」→「復元」で、保存したファイル(またはコピーしたコード)を読み込みます。';
-function normalizeHomeScreenGuideState(value) {
-  const src = value && typeof value === 'object' && !Array.isArray(value) ? value : {};
-  const num = v => Number.isFinite(Number(v)) && Number(v) > 0 ? Number(v) : 0;
-  return {
-    firstSeenAt: num(src.firstSeenAt),
-    lastShownAt: num(src.lastShownAt),
-    autoCount: Math.min(99, Math.floor(num(src.autoCount))),
-    never: src.never === true
-  };
-}
-function readHomeScreenGuideState() {
-  try {
-    return normalizeHomeScreenGuideState(JSON.parse(window.localStorage.getItem(MH_HOME_SCREEN_GUIDE_KEY) || 'null'));
-  } catch (_) {
-    return normalizeHomeScreenGuideState(null);
-  }
-}
-function writeHomeScreenGuideState(next) {
-  try {
-    window.localStorage.setItem(MH_HOME_SCREEN_GUIDE_KEY, JSON.stringify(normalizeHomeScreenGuideState(next)));
-  } catch (_) {}
-}
-function homeScreenGuideAutoDue(state, now) {
-  const s = normalizeHomeScreenGuideState(state);
-  if (s.never || s.autoCount >= MH_HOME_SCREEN_GUIDE_MAX_AUTO) return false;
-  if (!s.firstSeenAt || now - s.firstSeenAt < MH_HOME_SCREEN_GUIDE_FIRST_WAIT_MS) return false;
-  if (s.lastShownAt && now - s.lastShownAt < MH_HOME_SCREEN_GUIDE_GAP_MS) return false;
-  return true;
-}
-function HomeScreenGuideSheet({
-  onClose,
-  onNever = null,
-  onOpenBackup,
-  mode = null
-}) {
-  const kind = mode || mhHomeScreenGuideMode() || 'safari';
-  const inApp = kind === 'inapp';
-  const w = x => typeof x === 'string' && typeof jaWrap === 'function' ? React.createElement("span", {
-    style: typeof JA_WRAP_STYLE !== 'undefined' ? JA_WRAP_STYLE : undefined
-  }, jaWrap(x)) : x;
-  const step = (no, title, body) => React.createElement("li", {
-    "data-home-screen-guide-step": no,
-    className: "flex gap-2.5 rounded-2xl border border-white/10 bg-slate-950/70 p-3 text-left"
-  }, React.createElement("span", {
-    className: "flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-amber-400 text-[12px] font-black text-slate-950"
-  }, no), React.createElement("div", {
-    className: "min-w-0"
-  }, React.createElement("div", {
-    className: "text-[12px] font-black leading-snug text-white"
-  }, w(title)), React.createElement("div", {
-    className: "mt-1 text-[11px] font-bold leading-relaxed text-slate-300"
-  }, w(body))));
-  const backupText = inApp ? ['「データ引き継ぎ」の「バックアップコードを作成」→「コードをコピー」で控え、メモなどに貼って残します。', '(「バックアップファイルを保存(.mhsave)」でも作れます)'] : ['「データ引き継ぎ」の「バックアップファイルを保存(.mhsave)」を押し、「ファイルに保存」を選びます。', '(「バックアップコードを作成」→「コードをコピー」でも作れます)'];
-  const backupBody = React.createElement(React.Fragment, null, w(backupText[0]), React.createElement("br", null), w(backupText[1]), React.createElement("button", {
-    type: "button",
-    "data-home-screen-guide-backup": true,
-    onClick: onOpenBackup,
-    className: "mt-2 block min-h-[44px] w-full rounded-xl bg-indigo-600 px-3 text-[12px] font-black text-white active:scale-95"
-  }, "💾 データ引き継ぎを開く"));
-  const addBody = 'Safari の下にある共有ボタン(四角から上向きの矢印)を押し、「ホーム画面に追加」→ 右上の「追加」。';
-  return React.createElement("div", {
-    "data-home-screen-guide": kind,
-    role: "dialog",
-    "aria-modal": "true",
-    "aria-label": "ホーム画面に追加",
-    className: "fixed inset-0 flex items-center justify-center p-4",
-    style: {
-      position: 'fixed',
-      inset: 0,
-      zIndex: 85000,
-      backgroundColor: 'rgba(0,0,0,0.82)'
-    }
-  }, React.createElement("div", {
-    className: "w-full max-w-sm max-h-full overflow-y-auto mh-scroll rounded-3xl border border-amber-300/60 bg-slate-900 p-4 shadow-2xl"
-  }, React.createElement("div", {
-    className: "mh-dialog-head flex items-start justify-between gap-2"
-  }, React.createElement("h3", {
-    className: "text-[16px] font-black leading-snug text-white"
-  }, w(inApp ? '📲 Safari で開いて、ホーム画面に追加しよう' : '📲 ホーム画面に追加して遊ぼう'))), React.createElement("p", {
-    className: "mt-1 text-[11px] font-bold leading-relaxed text-slate-300"
-  }, w(inApp ? 'いまは X や LINE などのアプリの中で開いています。Safari で開いてホーム画面に追加すると、アプリのように画面が広くなり、ブラウザの操作が出なくなります。' : 'アプリのように画面が広くなり、ブラウザの操作(画面の左端をなぞると戻る、など)が出なくなります。')), React.createElement("div", {
-    "data-home-screen-guide-warning": true,
-    className: "mt-3 rounded-2xl border border-red-300/70 bg-red-950/60 p-3 text-left"
-  }, React.createElement("div", {
-    className: "text-[12px] font-black text-red-200"
-  }, w(inApp ? '⚠ 開き直す前に、必ずバックアップを作ってください' : '⚠ 追加する前に、必ずバックアップを作ってください')), React.createElement("div", {
-    className: "mt-1 text-[11px] font-bold leading-relaxed text-red-100/90"
-  }, w(inApp ? 'アプリの中の画面と、Safari・ホーム画面のアプリでは、保存データが別々です。そのまま開き直すと、初めからになります。' : 'iPhone では、ホーム画面のアプリと Safari で保存データが別々です。そのまま追加すると、アプリのほうは 初めからになります。'))), inApp && React.createElement("img", {
-    "data-home-screen-guide-image": "steps",
-    src: MH_HOME_SCREEN_HOWTO_STEPS_IMAGE,
-    alt: "ホーム画面に追加する方法(リンクを押す → ブラウザで開く → ホーム画面に追加)",
-    loading: "lazy",
-    className: "mt-3 block w-full rounded-2xl"
-  }), React.createElement("ol", {
-    className: "mt-3 space-y-2"
-  }, inApp ? React.createElement(React.Fragment, null, step(1, 'いまの画面でバックアップを作る', backupBody), step(2, 'ブラウザ(Safari)で開く', 'アプリの画面の「⋮」や共有のボタンから「ブラウザで開く」(または「Safari で開く」)を選びます。X なら、画面の下の「github.io」の右にある「⋮」から選べます(絵の③)。'), step(3, 'ホーム画面に追加する', addBody + '(絵の④)'), step(4, '追加したアイコンから開いて、データを戻す', MH_HOME_SCREEN_RESTORE_TEXT)) : React.createElement(React.Fragment, null, step(1, 'いまの Safari でバックアップを作る', backupBody), step(2, 'ホーム画面に追加する', React.createElement(React.Fragment, null, addBody, React.createElement("img", {
-    "data-home-screen-guide-image": "add",
-    src: MH_HOME_SCREEN_HOWTO_ADD_IMAGE,
-    alt: "共有ボタンから「ホーム画面に追加」を選ぶ",
-    loading: "lazy",
-    className: "mx-auto mt-2 block w-full max-w-[220px] rounded-xl"
-  }))), step(3, '追加したアイコンから開いて、データを戻す', MH_HOME_SCREEN_RESTORE_TEXT))), React.createElement("p", {
-    className: "mt-3 text-[10px] font-bold leading-relaxed text-slate-400"
-  }, w(inApp ? '戻したあとは、ホーム画面のアイコンから遊んでください。アプリの中の画面とホーム画面のアプリの両方で遊ぶと、進み方が別々になります。' : '戻したあとは、ホーム画面のアイコンから遊んでください。Safari とアプリの両方で遊ぶと、進み方が別々になります。')), React.createElement("div", {
-    className: "mt-3 flex gap-2"
-  }, onNever && React.createElement("button", {
-    type: "button",
-    "data-home-screen-guide-never": true,
-    onClick: onNever,
-    className: "min-h-[44px] flex-1 rounded-xl border border-white/10 bg-slate-800 px-2 text-[11px] font-black text-slate-300 active:scale-95"
-  }, "もう表示しない"), React.createElement("button", {
-    type: "button",
-    "data-home-screen-guide-close": true,
-    onClick: onClose,
-    className: "mh-button min-h-[44px] flex-1 rounded-xl bg-amber-400 px-2 text-[12px] font-black text-slate-950 active:scale-95"
-  }, "閉じる"))));
-}
-function HomeScreenGuideAuto({
-  onOpenBackup
-}) {
-  const [open, setOpen] = useState(false);
-  useEffect(() => {
-    if (!mhHomeScreenGuideMode()) return undefined;
-    const first = readHomeScreenGuideState();
-    if (!first.firstSeenAt) writeHomeScreenGuideState({
-      ...first,
-      firstSeenAt: Date.now()
-    });
-    let tries = 0,
-      timer = null,
-      alive = true;
-    const busy = () => {
-      try {
-        return [...document.querySelectorAll('.fixed, [role="dialog"], .mh-title-modal')].some(el => {
-          if (el.closest('[data-home-screen-guide]')) return false;
-          const st = window.getComputedStyle(el);
-          if (st.display === 'none' || st.visibility === 'hidden' || Number(st.opacity) === 0) return false;
-          const z = Number(st.zIndex);
-          const r = el.getBoundingClientRect();
-          return Number.isFinite(z) && z >= 40 && r.width * r.height >= window.innerWidth * window.innerHeight * 0.3;
-        });
-      } catch (_) {
-        return true;
-      }
-    };
-    const tick = () => {
-      if (!alive) return;
-      const now = Date.now();
-      if (!homeScreenGuideAutoDue(readHomeScreenGuideState(), now)) return;
-      if (busy()) {
-        if (++tries < 20) timer = setTimeout(tick, 3000);
-        return;
-      }
-      const s = readHomeScreenGuideState();
-      writeHomeScreenGuideState({
-        ...s,
-        lastShownAt: now,
-        autoCount: s.autoCount + 1
-      });
-      setOpen(true);
-    };
-    timer = setTimeout(tick, 4000);
-    return () => {
-      alive = false;
-      if (timer) clearTimeout(timer);
-    };
-  }, []);
-  if (!open) return null;
-  return React.createElement(HomeScreenGuideSheet, {
-    onClose: () => setOpen(false),
-    onNever: () => {
-      writeHomeScreenGuideState({
-        ...readHomeScreenGuideState(),
-        never: true
-      });
-      setOpen(false);
-    },
-    onOpenBackup: onOpenBackup
-  });
-}
-const MISSION_PROGRESS_EVENT = 'mh:mission-progress';
-const missionNotify = (event, amount = 1) => {
-  try {
-    if (typeof window !== 'undefined' && typeof CustomEvent === 'function') window.dispatchEvent(new CustomEvent(MISSION_PROGRESS_EVENT, {
-      detail: {
-        event,
-        amount
-      }
-    }));
-  } catch (_) {}
-};
-const MISSION_DAILY_LINE_URL = `${typeof SUPABASE_URL !== 'undefined' ? SUPABASE_URL : ''}/functions/v1/mission-daily-line`;
-const MISSION_DAILY_LINE_KEY = 'mh_mission_daily_line_v1';
-const MISSION_DAILY_LINE_IDS = Object.freeze(['mua', 'kiki', 'momosuke', 'dra', 'atsu', 'kyuko', 'sorashido', 'erubin']);
-const MISSION_DAILY_LINE_TRIES = 3,
-  MISSION_DAILY_LINE_RETRY_MS = 10 * 60 * 1000,
-  MISSION_DAILY_LINE_WAIT_MS = 8000;
-const MISSION_WEEKDAY_NAMES = Object.freeze(['日', '月', '火', '水', '木', '金', '土']);
-const MISSION_DAILY_LINE_TASKS = Object.freeze({
-  0: 'フレンドの家へ行く',
-  1: 'モンヒロビートを1曲クリアする',
-  2: 'MFバトルカードで1回勝つ',
-  3: 'クイックモードを1回クリアする',
-  4: 'プロモードを1回クリアする',
-  5: '種族チャレンジを1回クリアする',
-  6: 'アイテムを1個使う'
-});
-const MISSION_DAILY_LINE_FALLBACK = Object.freeze({
-  mua: '今日は{day}曜日！{task}と、{reward}がもらえるよ♪',
-  kiki: '今日は{day}曜日でつ。{task}と、{reward}がもらえまつよ♪',
-  momosuke: '今日は{day}曜日！！ {task}と{reward}もらえるよ♡ ももと一緒にやろ！！',
-  dra: '今日は{day}曜日だな。{task}と、{reward}がもらえるからな。えへへ',
-  atsu: '今日は{day}曜日！ とりあえず{task}と{reward}もらえるよ笑',
-  kyuko: 'ほい！ 今日は{day}曜日ぃ。{task}と{reward}もらえるよ〜',
-  sorashido: '今日は{day}曜日ですねー！ {task}と{reward}がもらえます笑',
-  erubin: '今日は{day}曜日だね。{task}と、{reward}がもらえるよ。無理しない程度にね'
-});
-const missionLineRewardText = r => {
-  const n = Math.max(0, Math.floor(Number(r && r.amount) || 0)).toLocaleString();
-  if (!r) return '';
-  if (r.type === 'diamond') return `ダイヤ${n}`;
-  if (r.type === 'beatPoint') return `ビートP${n}`;
-  const name = r.type === 'gameItem' ? (typeof giftItemRewardInfo === 'function' && giftItemRewardInfo(r.itemId) || {}).name || '' : typeof GIFT_REWARD_LABELS !== 'undefined' && GIFT_REWARD_LABELS[r.type] || '';
-  if (!name) return '';
-  return `${name}${n}${/(券|チケット)$/.test(name) ? '枚' : '個'}`;
-};
-const missionDailyLineFacts = (now = Date.now()) => {
-  const wd = typeof missionPeriodWeekday === 'function' ? missionPeriodWeekday(now) : new Date(Number(now) + 5 * 3600000).getUTCDay();
-  const m = typeof DAILY_ROTATION_MISSIONS !== 'undefined' ? DAILY_ROTATION_MISSIONS[wd] : null;
-  const reward = m ? m.rewards.map(missionLineRewardText).filter(Boolean).join('と') : '';
-  return {
-    weekday: wd,
-    day: MISSION_WEEKDAY_NAMES[wd] || '',
-    task: MISSION_DAILY_LINE_TASKS[wd] || '',
-    reward
-  };
-};
-const missionDailyLineValid = t => typeof t === 'string' && t.length > 0 && t.length <= 90 && t.split('{task}').length === 2 && t.split('{reward}').length === 2 && !/[0-9０-９]/.test(t) && !/[\r\n]/.test(t) && !/https?:|www\./i.test(t) && !/[<>]/.test(t);
-const missionDailyLineFill = (template, facts) => String(template).split('{day}').join(facts.day).split('{task}').join(facts.task).split('{reward}').join(facts.reward);
-const missionDailyLineFor = (who, aiLines, facts = missionDailyLineFacts()) => {
-  const id = MISSION_DAILY_LINE_IDS.includes(who) ? who : 'mua';
-  if (!facts.task || !facts.reward) return null;
-  const ai = aiLines && typeof aiLines === 'object' ? aiLines[id] : null;
-  return {
-    who: id,
-    text: missionDailyLineFill(missionDailyLineValid(ai) ? ai : MISSION_DAILY_LINE_FALLBACK[id], facts),
-    ai: missionDailyLineValid(ai)
-  };
-};
-const normalizeMissionDailyLine = v => {
-  const r = v && typeof v === 'object' && !Array.isArray(v) ? v : {};
-  const lines = {};
-  if (r.lines && typeof r.lines === 'object' && !Array.isArray(r.lines)) MISSION_DAILY_LINE_IDS.forEach(id => {
-    if (missionDailyLineValid(r.lines[id])) lines[id] = r.lines[id];
-  });
-  const tries = Number.isFinite(Number(r.tries)) ? Math.max(0, Math.floor(Number(r.tries))) : 0;
-  return {
-    day: typeof r.day === 'string' ? r.day : '',
-    lines,
-    tries,
-    at: Number.isFinite(Number(r.at)) ? Number(r.at) : 0
-  };
-};
-const missionDailyLineShouldFetch = (saved, today, now = Date.now()) => {
-  const s = normalizeMissionDailyLine(saved);
-  if (s.day !== today) return true;
-  if (Object.keys(s.lines).length) return false;
-  return s.tries < MISSION_DAILY_LINE_TRIES && now - s.at >= MISSION_DAILY_LINE_RETRY_MS;
-};
-const missionDailyLineOpen = () => typeof RELEASE_FLAGS !== 'undefined' && RELEASE_FLAGS.missionDailyLine === true;
-const missionDailyLineFetch = async () => {
-  if (!missionDailyLineOpen() || typeof fetch === 'undefined') return null;
-  const ac = typeof AbortController !== 'undefined' ? new AbortController() : null;
-  const timer = setTimeout(() => {
-    if (ac) ac.abort();
-  }, MISSION_DAILY_LINE_WAIT_MS);
-  try {
-    const r = await fetch(MISSION_DAILY_LINE_URL, {
-      method: 'POST',
-      headers: typeof SB_HEADERS !== 'undefined' ? SB_HEADERS : {
-        'Content-Type': 'application/json'
-      },
-      body: '{}',
-      signal: ac ? ac.signal : undefined
-    });
-    const res = r.ok ? await r.json() : null;
-    return res && res.ok === true && res.lines && typeof res.lines === 'object' ? normalizeMissionDailyLine({
-      lines: res.lines
-    }).lines : null;
-  } catch (e) {
-    return null;
-  } finally {
-    clearTimeout(timer);
-  }
-};
-const useMissionDailyLines = () => {
-  const [lines, setLines] = useState({});
-  useEffect(() => {
-    let live = true;
-    (async () => {
-      const today = typeof jstDayKey4 === 'function' ? jstDayKey4() : '';
-      let saved = null;
-      try {
-        saved = await storeGet(MISSION_DAILY_LINE_KEY, null, false);
-      } catch (e) {
-        saved = null;
-      }
-      const s = normalizeMissionDailyLine(saved);
-      if (s.day === today && live) setLines(s.lines);
-      if (!missionDailyLineOpen() || !missionDailyLineShouldFetch(saved, today)) return;
-      const got = await missionDailyLineFetch();
-      const next = got && Object.keys(got).length ? {
-        day: today,
-        lines: got,
-        tries: (s.day === today ? s.tries : 0) + 1,
-        at: Date.now()
-      } : {
-        day: today,
-        lines: {},
-        tries: (s.day === today ? s.tries : 0) + 1,
-        at: Date.now()
-      };
-      try {
-        await storeSet(MISSION_DAILY_LINE_KEY, next, false);
-      } catch (e) {}
-      if (live) setLines(next.lines);
-    })();
-    return () => {
-      live = false;
-    };
-  }, []);
-  return lines;
-};
