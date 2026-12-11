@@ -13,6 +13,7 @@ const ROOT = path.resolve(__dirname, '..', '..');
 const args = process.argv.slice(2), argOf = (k, d) => { const i = args.indexOf(k); return i >= 0 ? args[i + 1] : d; };
 const OUT = path.resolve(argOf('--out', '.')), PORT = Number(argOf('--port', 9416)), FPS = Number(argOf('--fps', 20));
 const SIZES = String(argOf('--sizes', '390x844')).split(',').map((s) => s.split('x').map(Number));
+const FOE = argOf('--foe', ''); // 1戦目の敵の種族(例 Eiki)。手下戦の曲を撮るとき
 const SHEET = args.includes('--sheet'), MASU = args.includes('--masu'), GEAR = args.includes('--gear'); // --gear … 見本の装備を置き、装備の窓を撮る // --masu … 撮るブラウザに育てたマスモン2体を置き、選ぶ窓で連れてくる // クエストの画面と技の付け替えの窓も撮る
 const RUN = args.includes('--run'), TURNS = Number(argOf('--turns', RUN ? 80 : 4)), VIDEO = args.includes('--video');
 const PARTY = String(argOf('--party', '')).split(',').filter(Boolean); // 例 Jack,Pandora,Mocchi(撮るブラウザの中だけの隊員)
@@ -156,6 +157,11 @@ const HANDS = ([from, notesIn]) => {
       }
       if (state) await page.evaluate((b) => BEAT_QUEST_STORE.update(() => ({ battle: b })), state);
       else await page.evaluate(() => document.querySelector('[data-beat-quest-start]').click());
+      if (!state && FOE) { // 1戦目の敵を決める(手下戦の曲を確かめる)
+        await page.waitForSelector('[data-beat-quest-battle]', { timeout: 15000 });
+        await page.evaluate((sp) => { const s = BEAT_QUEST_STORE.get(); const b = s.battle; const f = { ...b.run.foes[0], sp, id: `minion-${sp}`, name: beatQuestMonName(sp), songId: beatQuestMinionSongOf(sp) }; const nb = beatQuestTurnStart({ party: s.party, boss: f, tier: b.tier }); nb.run = { ...b.run, foes: [f, ...b.run.foes.slice(1)] }; return BEAT_QUEST_STORE.update(() => ({ battle: nb })); }, FOE);
+        await page.waitForTimeout(500);
+      }
       await page.waitForSelector('[data-beat-quest-battle]', { timeout: 15000 });
       return page;
     };

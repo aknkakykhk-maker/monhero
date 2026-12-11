@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 408252e6d7734007
+// source-sha256: 435dd1b6d0a8344d
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -76045,12 +76045,105 @@ const BEAT_QUEST_SONG_GRID = Object.freeze({
     zeroMs: 2135,
     endMs: 104000
   }),
-  bq_battle5: Object.freeze({
-    bpm: 170.0,
-    zeroMs: 424,
-    endMs: 245000,
-    bgm: 'melo_battle_5',
-    name: 'Battle #5'
+  sweet_trap: Object.freeze({
+    bpm: 170,
+    zeroMs: 2072.6,
+    endMs: 254000
+  }),
+  midnight_studio: Object.freeze({
+    bpm: 147.969,
+    zeroMs: 1490,
+    endMs: 213000
+  }),
+  nothing_without_you: Object.freeze({
+    bpm: 194.005,
+    zeroMs: 83.1,
+    endMs: 186000
+  }),
+  thunderbolt: Object.freeze({
+    bpm: 188.004,
+    zeroMs: 280,
+    endMs: 120000
+  }),
+  eiki_boss_remix: Object.freeze({
+    bpm: 154.164,
+    zeroMs: 992.5,
+    endMs: 214000
+  }),
+  haruka: Object.freeze({
+    bpm: 199.96,
+    zeroMs: 104,
+    endMs: 94000
+  }),
+  rising_hope: Object.freeze({
+    bpm: 190,
+    zeroMs: 551.7,
+    endMs: 86000
+  }),
+  coconatsu: Object.freeze({
+    bpm: 174.94,
+    zeroMs: 3492,
+    endMs: 95000
+  }),
+  neji_wa_ippon: Object.freeze({
+    bpm: 148.701,
+    zeroMs: 1477.5,
+    endMs: 139000
+  }),
+  dr_wily_stage_1: Object.freeze({
+    bpm: 179.989,
+    zeroMs: 2377.8,
+    endMs: 162000
+  }),
+  battle_5: Object.freeze({
+    bpm: 170.001,
+    zeroMs: 423.9,
+    endMs: 248000
+  }),
+  light_player: Object.freeze({
+    bpm: 187.995,
+    zeroMs: 1116.6,
+    endMs: 265000
+  }),
+  hopes_and_dreams: Object.freeze({
+    bpm: 170.68,
+    zeroMs: 2057.8,
+    endMs: 179000
+  }),
+  sad_song: Object.freeze({
+    bpm: 172.009,
+    zeroMs: 99.5,
+    endMs: 215000
+  }),
+  zenbu_hissatsuwaza: Object.freeze({
+    bpm: 193.367,
+    zeroMs: 1236.1,
+    endMs: 114000
+  }),
+  dullahan_clockwork: Object.freeze({
+    bpm: 152.002,
+    zeroMs: 99.8,
+    endMs: 288000
+  }),
+  three_y_three_s: Object.freeze({
+    bpm: 190.981,
+    zeroMs: 1010.4,
+    endMs: 121000
+  }),
+  '4u_hitasura': Object.freeze({
+    bpm: 144.993,
+    zeroMs: 1442.8,
+    endMs: 116000
+  }),
+  rpg: Object.freeze({
+    bpm: 174.998,
+    zeroMs: 575.6,
+    endMs: 241000
+  }),
+  almagest: Object.freeze({
+    bpm: 178.028,
+    zeroMs: 18.6,
+    endMs: 96000
   }),
   bq_pro2: Object.freeze({
     bpm: 173.86,
@@ -76062,12 +76155,45 @@ const BEAT_QUEST_SONG_GRID = Object.freeze({
   bq_battle: Object.freeze({
     bpm: 152.99,
     zeroMs: 625,
-    endMs: 60000,
+    endMs: 58000,
     bgm: 'original_battle',
     name: 'バトルテーマ'
   })
 });
-const BEAT_QUEST_MINION_SONGS = Object.freeze(['bq_battle5', 'bq_pro2', 'bq_battle']);
+const BEAT_QUEST_MINION_SONG_BY_SP = Object.freeze({
+  Ark: 'almagest',
+  Dreamy: 'midnight_studio',
+  Eiki: 'eiki_boss_remix',
+  Ghost: 'dullahan_clockwork',
+  Golem: 'neji_wa_ippon',
+  Ham: 'coconatsu',
+  Iblis: 'nothing_without_you',
+  Illumine: 'light_player',
+  KenshiMocchi: 'zenbu_hissatsuwaza',
+  Kuromy: 'sweet_trap',
+  Kyubi: 'three_y_three_s',
+  MelWhip: 'hopes_and_dreams',
+  Melody: 'haruka',
+  Mia: 'rpg',
+  Mitarashi: 'rising_hope',
+  Mocchi: 'bq_battle',
+  Monol: 'dr_wily_stage_1',
+  Oboro: 'sad_song',
+  Orihime: 'haruka',
+  Pandora: 'battle_5',
+  Pixie: '4u_hitasura',
+  Plant: 'bq_pro2',
+  Snegurochka: 'coconatsu',
+  Spooky: 'dullahan_clockwork',
+  Suezo: 'rpg',
+  Tiger: 'thunderbolt',
+  Undine: 'rising_hope',
+  Yaobikuni: 'sad_song',
+  Yggdrasil: 'neji_wa_ippon',
+  Zan: 'zenbu_hissatsuwaza'
+});
+const BEAT_QUEST_MINION_SONGS = Object.freeze([...new Set(Object.values(BEAT_QUEST_MINION_SONG_BY_SP))]);
+const beatQuestMinionSongOf = sp => BEAT_QUEST_MINION_SONG_BY_SP[sp] || BEAT_QUEST_MINION_SONGS[beatQuestHash(String(sp)) % BEAT_QUEST_MINION_SONGS.length];
 const BEAT_QUEST_TURN_BOSSES = Object.freeze([Object.freeze({
   id: 'kyubi',
   sp: 'Kyubi',
@@ -76770,7 +76896,7 @@ const beatQuestRunPlan = ({
     const sp = pickSp();
     const k = BEAT_QUEST_RUN_KINDS[kind];
     const m = beatQuestMonOf(sp);
-    const songId = BEAT_QUEST_MINION_SONGS[Math.floor(rnd() * BEAT_QUEST_MINION_SONGS.length)];
+    const songId = beatQuestMinionSongOf(sp);
     return {
       kind,
       id: `${kind}-${sp}`,

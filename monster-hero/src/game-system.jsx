@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: d22f087121218d27
+// generated-sha256: 41cb058311ece52a
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -45643,13 +45643,67 @@ const BEAT_QUEST_SONG_GRID = Object.freeze({
   sheriruth: Object.freeze({ bpm: 184.99, zeroMs: 711.6, endMs: 127000 }),
   humanoid: Object.freeze({ bpm: 159.005, zeroMs: 1267.2, endMs: 95000 }),
   evans: Object.freeze({ bpm: 184.975, zeroMs: 2135, endMs: 104000 }),
-  // 手下戦の曲(社長の決め r1211-035「ゲームにある戦いの曲を使う」)。モンヒロビートの曲ではないので、BGM の id(bgm)で鳴らす。
-  //   拍は tools/mode/rhythm-audio-tempo-v3.js で測った値(確からしさの低い「バトルテーマ by いちか」は外した)
-  bq_battle5: Object.freeze({ bpm: 170.0, zeroMs: 424, endMs: 245000, bgm: 'melo_battle_5', name: 'Battle #5' }),
+  // 手下戦の曲(社長の決め r1211-035・追記「敵ごとに曲を変える」)。ゲームにある戦い向きの曲を、敵の種族ごとに決める(BEAT_QUEST_MINION_SONG_BY_SP)。
+  //   配信中のモンヒロビートの曲は、解析(tools/mode/authoring/*-v3-audio.json の timing)の値を写した。拍の確からしさ 0.8 以上・4拍子・BPM 140〜200・80秒以上・短い版とボスの曲は外す
+  sweet_trap: Object.freeze({ bpm: 170, zeroMs: 2072.6, endMs: 254000 }),
+  midnight_studio: Object.freeze({ bpm: 147.969, zeroMs: 1490, endMs: 213000 }),
+  nothing_without_you: Object.freeze({ bpm: 194.005, zeroMs: 83.1, endMs: 186000 }),
+  thunderbolt: Object.freeze({ bpm: 188.004, zeroMs: 280, endMs: 120000 }),
+  eiki_boss_remix: Object.freeze({ bpm: 154.164, zeroMs: 992.5, endMs: 214000 }),
+  haruka: Object.freeze({ bpm: 199.96, zeroMs: 104, endMs: 94000 }),
+  rising_hope: Object.freeze({ bpm: 190, zeroMs: 551.7, endMs: 86000 }),
+  coconatsu: Object.freeze({ bpm: 174.94, zeroMs: 3492, endMs: 95000 }),
+  neji_wa_ippon: Object.freeze({ bpm: 148.701, zeroMs: 1477.5, endMs: 139000 }),
+  dr_wily_stage_1: Object.freeze({ bpm: 179.989, zeroMs: 2377.8, endMs: 162000 }),
+  battle_5: Object.freeze({ bpm: 170.001, zeroMs: 423.9, endMs: 248000 }),
+  light_player: Object.freeze({ bpm: 187.995, zeroMs: 1116.6, endMs: 265000 }),
+  hopes_and_dreams: Object.freeze({ bpm: 170.68, zeroMs: 2057.8, endMs: 179000 }),
+  sad_song: Object.freeze({ bpm: 172.009, zeroMs: 99.5, endMs: 215000 }),
+  zenbu_hissatsuwaza: Object.freeze({ bpm: 193.367, zeroMs: 1236.1, endMs: 114000 }),
+  dullahan_clockwork: Object.freeze({ bpm: 152.002, zeroMs: 99.8, endMs: 288000 }),
+  three_y_three_s: Object.freeze({ bpm: 190.981, zeroMs: 1010.4, endMs: 121000 }),
+  '4u_hitasura': Object.freeze({ bpm: 144.993, zeroMs: 1442.8, endMs: 116000 }),
+  rpg: Object.freeze({ bpm: 174.998, zeroMs: 575.6, endMs: 241000 }),
+  almagest: Object.freeze({ bpm: 178.028, zeroMs: 18.6, endMs: 96000 }),
+  //   モンヒロバトルの戦いの曲(モンヒロビートの曲ではないので BGM の id で鳴らす)。拍は tools/mode/rhythm-audio-tempo-v3.js で測った値
   bq_pro2: Object.freeze({ bpm: 173.86, zeroMs: 1230, endMs: 163000, bgm: 'original_pro_battle_02', name: 'プロ戦闘BGM 2' }),
-  bq_battle: Object.freeze({ bpm: 152.99, zeroMs: 625, endMs: 60000, bgm: 'original_battle', name: 'バトルテーマ' }),
+  bq_battle: Object.freeze({ bpm: 152.99, zeroMs: 625, endMs: 58000, bgm: 'original_battle', name: 'バトルテーマ' }),
 });
-const BEAT_QUEST_MINION_SONGS = Object.freeze(['bq_battle5', 'bq_pro2', 'bq_battle']);
+// 敵の種族 → 手下戦の曲(同じ敵はいつも同じ曲)。表に無い種族は種族の名前から決まった1曲
+const BEAT_QUEST_MINION_SONG_BY_SP = Object.freeze({
+  Ark: 'almagest',
+  Dreamy: 'midnight_studio',
+  Eiki: 'eiki_boss_remix',
+  Ghost: 'dullahan_clockwork',
+  Golem: 'neji_wa_ippon',
+  Ham: 'coconatsu',
+  Iblis: 'nothing_without_you',
+  Illumine: 'light_player',
+  KenshiMocchi: 'zenbu_hissatsuwaza',
+  Kuromy: 'sweet_trap',
+  Kyubi: 'three_y_three_s',
+  MelWhip: 'hopes_and_dreams',
+  Melody: 'haruka',
+  Mia: 'rpg',
+  Mitarashi: 'rising_hope',
+  Mocchi: 'bq_battle',
+  Monol: 'dr_wily_stage_1',
+  Oboro: 'sad_song',
+  Orihime: 'haruka',
+  Pandora: 'battle_5',
+  Pixie: '4u_hitasura',
+  Plant: 'bq_pro2',
+  Snegurochka: 'coconatsu',
+  Spooky: 'dullahan_clockwork',
+  Suezo: 'rpg',
+  Tiger: 'thunderbolt',
+  Undine: 'rising_hope',
+  Yaobikuni: 'sad_song',
+  Yggdrasil: 'neji_wa_ippon',
+  Zan: 'zenbu_hissatsuwaza',
+});
+const BEAT_QUEST_MINION_SONGS = Object.freeze([...new Set(Object.values(BEAT_QUEST_MINION_SONG_BY_SP))]);
+const beatQuestMinionSongOf = (sp) => BEAT_QUEST_MINION_SONG_BY_SP[sp] || BEAT_QUEST_MINION_SONGS[beatQuestHash(String(sp)) % BEAT_QUEST_MINION_SONGS.length];
 // ターン制の敵役(今週のボス)。実装済みのマスモン(絵と技表がそろう)と曲
 const BEAT_QUEST_TURN_BOSSES = Object.freeze([
   Object.freeze({ id: 'kyubi', sp: 'Kyubi', name: 'キュービ', songId: 'sheriruth', hp: 1200, atk: 1.0, speed: 62 }),
@@ -45961,7 +46015,7 @@ const beatQuestRunPlan = ({ party, boss, seed = 1 }) => {
   const mk = (kind) => {
     if (kind === 'boss') return { kind, id: boss.id, sp: boss.sp, name: boss.name, songId: boss.songId, hp: boss.hp, atk: boss.atk, speed: boss.speed };
     const sp = pickSp(); const k = BEAT_QUEST_RUN_KINDS[kind]; const m = beatQuestMonOf(sp);
-    const songId = BEAT_QUEST_MINION_SONGS[Math.floor(rnd() * BEAT_QUEST_MINION_SONGS.length)];
+    const songId = beatQuestMinionSongOf(sp);
     return { kind, id: `${kind}-${sp}`, sp, name: (m && m.name) || sp, songId, hp: Math.round(boss.hp * k.hp), atk: Math.round(boss.atk * k.atk * 100) / 100, speed: beatQuestSpeedOf(sp, 1) + k.speed };
   };
   return [mk('minion'), mk(beatQuestRunSecondKind(rnd())), mk('boss')];
