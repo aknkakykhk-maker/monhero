@@ -5733,7 +5733,7 @@ const RhythmTapTest = ({
       questTurnExitRef.current = true;
       const t = setTimeout(() => {
         if (typeof onExit === 'function') onExit();
-      }, 350);
+      }, 60);
       return () => clearTimeout(t);
     }
     return undefined;

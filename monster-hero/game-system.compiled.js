@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 435dd1b6d0a8344d
+// source-sha256: 7c00775fcc6bbbe1
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -54121,7 +54121,7 @@ const RhythmTapTest = ({
       questTurnExitRef.current = true;
       const t = setTimeout(() => {
         if (typeof onExit === 'function') onExit();
-      }, 350);
+      }, 60);
       return () => clearTimeout(t);
     }
     return undefined;
@@ -76559,7 +76559,7 @@ const beatQuestTechSong = (tech, boss, tier, foe, diffId, short = false) => {
       displayName: tech.name,
       bgmTrackId: song.bgmTrackId,
       artwork: song.artwork,
-      playDurationMs: chart.section.endMs + 300,
+      playDurationMs: Math.min(chart.section.endMs + 300, Math.max(0, ...chart.notes.map(n => Number(n.endTimeMs) || n.timeMs)) + 260),
       difficulties: Object.freeze({
         [diffId]: Object.freeze(chart)
       })
@@ -76603,9 +76603,15 @@ const beatQuestPerfOf = (result, habit) => {
     w += c * v;
   }
   const marv = Math.max(0, Number(j.MARVELOUS) || 0);
+  const jc = {};
+  for (const k of Object.keys(BEAT_QUEST_RATE_W)) {
+    const c = Math.max(0, Math.floor(Number(j[k]) || 0));
+    if (c) jc[k] = c;
+  }
   return {
     rate: n > 0 ? w / n : 0,
-    crit: habit === 'crit' && n > 0 && marv / n >= 0.7
+    crit: habit === 'crit' && n > 0 && marv / n >= 0.7,
+    jc
   };
 };
 const beatQuestSpeedOf = (sp, lv) => {
@@ -76780,6 +76786,9 @@ const beatQuestTurnApply = (st0, perf, techId) => {
         habit: t ? t.habit : '',
         rate: Math.round(r * 100),
         v: dmg,
+        ...(p.jc ? {
+          jc: p.jc
+        } : {}),
         ...(p.crit ? {
           crit: true
         } : {}),
@@ -76820,6 +76829,9 @@ const beatQuestTurnApply = (st0, perf, techId) => {
       aim,
       rate: Math.round(r * 100),
       v: hurt,
+      ...(p.jc ? {
+        jc: p.jc
+      } : {}),
       ...(drained ? {
         drained: true
       } : {})
@@ -77331,6 +77343,66 @@ const BEAT_QUEST_BATTLE_CSS = `
 .mhqb-act .wave{left:-20%;right:-20%;top:-40px;height:60px;border-radius:999px;background:linear-gradient(90deg,rgba(249,115,22,0),#fb923c 30%,#fde68a 50%,#fb923c 70%,rgba(249,115,22,0));animation:mhqbWave .8s ease-in forwards}
 @keyframes mhqbWave{0%{opacity:1;transform:translateY(0)}100%{opacity:0;transform:translateY(160px)}}
 @media (max-height:640px){.mhqb-order{display:none}.mhqb-foe{flex-basis:130px;min-height:130px}.mhqb-foe img.art{height:70%}.mhqb-run .step{padding:2px}.mhqb-run .step small{display:none}.mhqb-run .step img,.mhqb-run .step i{width:28px;height:28px;flex-basis:28px}}
+
+.mhqs{position:fixed;inset:0;z-index:60;overflow:hidden;background:radial-gradient(80% 60% at 50% 35%,#2a1650,#0b0820);animation:mhqsIn .18s ease-out,mhqsOut .2s 2s ease-in forwards}
+.mhqs .band{position:absolute;left:16px;right:16px;top:calc(12px + var(--mh-sa-top,0px));display:flex;align-items:baseline;justify-content:center;gap:8px;padding:8px 12px;border-radius:12px;background:#0f0b22;border:1px solid #3b3566;font-size:16px;font-weight:900;white-space:nowrap;min-width:0}
+.mhqs .band em{font-style:normal;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.mhqs .band small{font-size:11px;color:#fde68a;flex:0 0 auto}
+.mhqs .foe{position:absolute;left:34%;right:4%;top:12%;height:38%}
+.mhqs .foe img.art{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.mhqs .foe img.art.hit{animation:mhqsShake .45s 1.35s ease-out}
+.mhqs .foe img.art.m-lunge{animation:mhqsLunge .7s .25s ease-in-out}
+.mhqs .foe .flash{position:absolute;inset:10%;border-radius:50%;background:radial-gradient(circle,#fff 0,#fde04788 35%,transparent 70%);opacity:0;animation:mhqsFlash .5s 1.3s ease-out}
+.mhqs .hp{height:8px;border-radius:999px;background:#2a2450;overflow:hidden;position:relative}
+.mhqs .foe .hp{position:absolute;left:8%;right:8%;bottom:-16px}
+.mhqs .hp i{position:absolute;left:0;top:0;bottom:0;width:var(--b)}
+.mhqs .hp i.ghost{background:#fff;animation:mhqsCut .5s 1.75s ease-out forwards}
+.mhqs .hp i.cur{background:#ef4444;animation:mhqsCut 0s 1.35s forwards}
+.mhqs .hp i.cur.g{background:#34d399}
+.mhqs .num{position:absolute;left:50%;top:40%;transform:translate(-50%,-50%) scale(.6);font-size:32px;font-weight:900;color:#fff;-webkit-text-stroke:2px #1e1a36;paint-order:stroke;opacity:0;animation:mhqsNum .9s 1.35s ease-out forwards;font-variant-numeric:tabular-nums;white-space:nowrap}
+.mhqs-foe .party .num{top:-28px;color:#fca5a5}
+.mhqs-heal .party .num{top:-28px;color:#a7f3d0}
+.mhqs .hero{position:absolute;left:2%;bottom:14%;width:52%;height:40%;object-fit:contain;display:block;animation:mhqsEnter .3s ease-out both}
+.mhqs .hero.m-aim,.mhqs .hero.m-pray{animation:mhqsEnter .3s ease-out both,mhqsAim .55s .55s ease-in-out}
+.mhqs .hero.m-dash{animation:mhqsEnter .3s ease-out both,mhqsDash .55s .7s cubic-bezier(.3,1.4,.5,1)}
+.mhqs .hero.m-jump{animation:mhqsEnter .3s ease-out both,mhqsJump .7s .55s ease-in-out}
+.mhqs .hero.m-sway{animation:mhqsEnter .3s ease-out both,mhqsSway .6s .55s ease-in-out}
+.mhqs .hero.m-bob{animation:mhqsEnter .3s ease-out both,mhqsBob .6s .55s ease-in-out}
+.mhqs .orbs{position:absolute;left:8%;right:8%;bottom:4%;height:10%}
+.mhqs .orbs i{position:absolute;left:var(--x);bottom:0;width:12px;height:12px;border-radius:50%;background:var(--c);box-shadow:0 0 10px var(--c);opacity:0;animation:mhqsOrb .6s ease-in forwards}
+.mhqs .fx{position:absolute;width:44%;opacity:0;pointer-events:none}
+.mhqs .burst{position:absolute;left:50%;top:30%;width:70%;transform:translate(-50%,-50%);opacity:0;pointer-events:none;animation:mhqsBurst .6s 1.35s ease-out forwards}
+.mhqs .fx-up{left:10%;top:56%;animation:mhqsFly .42s .95s ease-in forwards}
+.mhqs .fx-down{left:40%;top:24%;animation:mhqsDrop .45s .95s ease-in forwards}
+.mhqs .fx-heal{left:30%;top:60%;animation:mhqsHeal .8s .9s ease-out forwards}
+.mhqs .fx.slash2{left:46%;top:22%;width:34%;animation:mhqsSlash .35s 1.3s ease-out forwards}
+.mhqs .party{position:absolute;left:16px;right:16px;bottom:calc(16px + var(--mh-sa-bottom,0px));display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.mhqs .pm{display:flex;flex-direction:column;align-items:center;gap:4px;position:relative}
+.mhqs .pm img{width:64px;height:64px;border-radius:12px;object-fit:cover}
+.mhqs .pm .hp{width:80%}
+.mhqs .pm.hit img{animation:mhqsShake .45s 1.35s ease-out}
+.mhqs .pm .shield{position:absolute;left:50%;top:32px;width:96px;height:96px;transform:translate(-50%,-50%);border-radius:50%;border:3px solid #7dd3fc;box-shadow:0 0 24px #7dd3fc;animation:mhqsShield .6s 1.15s ease-out both}
+@keyframes mhqsIn{from{opacity:0}to{opacity:1}}
+@keyframes mhqsOut{to{opacity:0}}
+@keyframes mhqsEnter{from{transform:translateX(-40%);opacity:0}to{transform:none;opacity:1}}
+@keyframes mhqsAim{0%,100%{transform:none}40%{transform:scale(1.08);filter:drop-shadow(0 0 calc(18px * var(--amp)) #fde047)}}
+@keyframes mhqsDash{0%{transform:none}45%{transform:translate(70%,-34%) scale(1.08)}100%{transform:none}}
+@keyframes mhqsJump{0%{transform:none}50%{transform:translate(20%,-38%) rotate(-8deg)}80%{transform:translate(26%,4%) scale(1.06,.94)}100%{transform:none}}
+@keyframes mhqsSway{0%,100%{transform:none}30%{transform:rotate(-6deg)}70%{transform:rotate(6deg)}}
+@keyframes mhqsBob{0%,100%{transform:none}17%,50%,83%{transform:translateY(-10%)}33%,67%{transform:none}}
+@keyframes mhqsLunge{0%,100%{transform:none}45%{transform:translateY(18%) scale(1.12)}}
+@keyframes mhqsOrb{0%{opacity:0;transform:none}20%{opacity:1}100%{opacity:0;transform:translate(calc(20% - var(--x)),-300%) scale(.4)}}
+@keyframes mhqsFly{0%{opacity:1;transform:scale(.7) rotate(-20deg)}90%{opacity:1}100%{opacity:0;transform:translate(95%,-190%) scale(calc(1 + .5 * var(--amp))) rotate(10deg)}}
+@keyframes mhqsBurst{0%{opacity:0;transform:translate(-50%,-50%) scale(.3)}25%{opacity:1;transform:translate(-50%,-50%) scale(calc(.9 + .6 * var(--amp)))}100%{opacity:0;transform:translate(-50%,-50%) scale(calc(1.2 + .8 * var(--amp)))}}
+@keyframes mhqsDrop{0%{opacity:1;transform:scale(.8)}100%{opacity:0;transform:translate(0,180%) scale(1.3)}}
+@keyframes mhqsHeal{0%{opacity:0;transform:scale(.6)}40%{opacity:1}100%{opacity:0;transform:translateY(60%) scale(1.6)}}
+@keyframes mhqsSlash{0%{opacity:0;transform:rotate(35deg) scale(.5)}40%{opacity:1}100%{opacity:0;transform:rotate(35deg) scale(1.3)}}
+@keyframes mhqsFlash{0%{opacity:0;transform:scale(.4)}30%{opacity:calc(.5 + .5 * var(--amp));transform:scale(calc(.8 + .5 * var(--amp)))}100%{opacity:0;transform:scale(1.4)}}
+@keyframes mhqsShake{0%,100%{transform:none}20%{transform:translate(calc(-10px * var(--amp)),calc(4px * var(--amp)))}40%{transform:translate(calc(9px * var(--amp)),calc(-3px * var(--amp)))}60%{transform:translate(calc(-6px * var(--amp)),0)}80%{transform:translate(calc(3px * var(--amp)),0)}}
+@keyframes mhqsNum{0%{opacity:1;transform:translate(-50%,-50%) scale(.6)}45%{opacity:1;transform:translate(-50%,-50%) scale(.9)}60%{transform:translate(-50%,-60%) scale(calc(1.4 + .4 * var(--amp)))}75%{transform:translate(-50%,-55%) scale(1.25)}100%{opacity:1;transform:translate(-50%,-55%) scale(1.25)}}
+@keyframes mhqsCut{to{width:var(--a)}}
+@keyframes mhqsShield{0%{transform:translate(-50%,-50%) scale(.4);opacity:0}50%{opacity:1}100%{transform:translate(-50%,-50%) scale(1)}}
+@media (prefers-reduced-motion:reduce){.mhqs *{animation-duration:.01s!important;animation-delay:0s!important}}
 `;
 const BEAT_QUEST_FX = 'images/fx/battle/';
 const BeatQuestAllyAct = ({
@@ -77445,6 +77517,200 @@ const BeatQuestFoeAct = ({
       top: '40%'
     }
   }) : null);
+};
+const BEAT_QUEST_SCENE_MS = 2200;
+const BEAT_QUEST_SCENE_SEEN = {
+  key: ''
+};
+const BEAT_QUEST_JUDGE_COLOR = Object.freeze({
+  MARVELOUS: '#fde047',
+  EXCELLENT: '#f9a8d4',
+  GREAT: '#7dd3fc',
+  GOOD: '#a7f3d0',
+  BAD: '#94a3b8',
+  MISS: '#475569'
+});
+const BEAT_QUEST_SCENE_FX = Object.freeze({
+  sure: 'holy-glow',
+  crit: 'slash-cyan',
+  heavy: 'toon-star',
+  drain: 'leaf-green',
+  eco: 'toon-star'
+});
+const beatQuestSceneKey = b => `${b.run ? b.run.seed : ''}|${b.run ? b.run.step : 0}|${b.log.length}`;
+const BeatQuestSceneArt = ({
+  m,
+  className
+}) => {
+  const mon = beatQuestMonOf(m.sp);
+  const src = mon ? mon.imgUrl || '' : '';
+  if (m.colors && m.colors.length && typeof DyedMonsterImage === 'function' && src) return React.createElement("span", {
+    className: className
+  }, React.createElement(DyedMonsterImage, {
+    baseId: m.sp,
+    src: src,
+    masuColors: m.colors,
+    alt: "",
+    draggable: false,
+    style: {
+      width: '100%',
+      height: '100%',
+      objectFit: 'contain'
+    }
+  }));
+  return React.createElement("img", {
+    className: className,
+    src: src,
+    alt: "",
+    draggable: false
+  });
+};
+const BeatQuestScene = ({
+  b,
+  onDone
+}) => {
+  const last = b.log[b.log.length - 1];
+  const numRef = React.useRef(null);
+  const doneRef = React.useRef(false);
+  const finish = () => {
+    if (doneRef.current) return;
+    doneRef.current = true;
+    onDone();
+  };
+  const amp = Math.max(0.35, Math.min(1.2, (last.rate || 0) / 100));
+  React.useEffect(() => {
+    let raf = 0;
+    const t0 = performance.now();
+    const from = 1350,
+      to = 1750;
+    const step = () => {
+      const t = performance.now() - t0;
+      if (numRef.current) {
+        const u = Math.max(0, Math.min(1, (t - from) / (to - from)));
+        numRef.current.textContent = last.v === 0 && last.k !== 'heal' ? u > 0 ? 'ノーダメージ' : '' : `${last.k === 'heal' ? '+' : last.k === 'foe' ? '−' : ''}${Math.round(last.v * u).toLocaleString()}`;
+      }
+      if (t < BEAT_QUEST_SCENE_MS) raf = requestAnimationFrame(step);else finish();
+    };
+    raf = requestAnimationFrame(step);
+    return () => cancelAnimationFrame(raf);
+  }, []);
+  const jc = last.jc || {};
+  const total = Object.values(jc).reduce((n, v) => n + v, 0) || 1;
+  const orbs = [];
+  for (const [k, v] of Object.entries(jc)) {
+    const n = Math.round(v / total * 14);
+    for (let q = 0; q < n && orbs.length < 14; q++) orbs.push(BEAT_QUEST_JUDGE_COLOR[k] || '#fff');
+  }
+  const ally = last.k === 'ally' || last.k === 'heal';
+  const who = ally ? b.members[last.i] : null;
+  const pct = (v, max) => `${Math.max(0, Math.min(100, v / max * 100))}%`;
+  const foeAfter = b.foe.hp,
+    foeBefore = last.k === 'ally' ? Math.min(b.foe.hpMax, b.foe.hp + last.v) : b.foe.hp;
+  const fxName = last.k === 'heal' ? 'leaf-green' : last.k === 'foe' ? last.target === 'all' ? 'flame-swirl' : 'thunder-ball' : BEAT_QUEST_SCENE_FX[last.habit] || 'toon-star';
+  const motion = last.k === 'foe' ? 'lunge' : last.k === 'heal' ? 'pray' : {
+    sure: 'aim',
+    crit: 'dash',
+    heavy: 'jump',
+    drain: 'sway',
+    eco: 'bob'
+  }[last.habit] || 'bob';
+  const label = last.k === 'foe' ? `${b.foe.name}の「${last.tech}」` : `${who ? who.name || beatQuestMonName(who.sp) : ''}の「${last.tech}」`;
+  const hurtEach = last.k === 'foe' ? last.target === 'all' ? Math.round(last.v / 3) : last.v : 0;
+  return React.createElement("div", {
+    "data-beat-quest-scene": last.k,
+    className: `mhqs mhqs-${last.k}`,
+    style: {
+      '--amp': amp
+    },
+    onClick: finish
+  }, React.createElement("div", {
+    className: "band"
+  }, React.createElement("em", null, label), React.createElement("small", null, last.k === 'foe' ? `${last.rate}% 防いだ` : `成績 ${last.rate}%`, last.crit ? '・会心' : '')), React.createElement("div", {
+    className: "foe"
+  }, React.createElement("img", {
+    className: `art ${last.k === 'foe' ? 'm-lunge' : last.k === 'ally' ? 'hit' : ''}`,
+    src: beatQuestMonImg(b.foe.sp),
+    alt: "",
+    draggable: false
+  }), last.k === 'ally' ? React.createElement(React.Fragment, null, React.createElement("i", {
+    className: "flash"
+  }), React.createElement("img", {
+    className: "burst",
+    src: `${BEAT_QUEST_FX}${fxName}.webp`,
+    alt: ""
+  }), React.createElement("b", {
+    className: "num",
+    ref: numRef
+  }, "0")) : null, React.createElement("div", {
+    className: "hp"
+  }, React.createElement("i", {
+    className: "ghost",
+    style: {
+      '--b': pct(foeBefore, b.foe.hpMax),
+      '--a': pct(foeAfter, b.foe.hpMax)
+    }
+  }), React.createElement("i", {
+    className: "cur",
+    style: {
+      '--b': pct(foeBefore, b.foe.hpMax),
+      '--a': pct(foeAfter, b.foe.hpMax)
+    }
+  }))), ally && who ? React.createElement(BeatQuestSceneArt, {
+    m: who,
+    className: `hero m-${motion}`
+  }) : null, ally ? React.createElement("div", {
+    className: "orbs"
+  }, orbs.map((c, k) => React.createElement("i", {
+    key: k,
+    style: {
+      '--c': c,
+      '--x': `${k % 6 * 16 + 10}%`,
+      animationDelay: `${k % 7 * 40}ms`
+    }
+  }))) : null, React.createElement("img", {
+    className: `fx fx-${last.k === 'foe' ? 'down' : last.k === 'heal' ? 'heal' : 'up'}`,
+    src: `${BEAT_QUEST_FX}${fxName}.webp`,
+    alt: ""
+  }), last.k === 'ally' && last.habit === 'crit' ? React.createElement("img", {
+    className: "fx slash2",
+    src: `${BEAT_QUEST_FX}slash-cyan.webp`,
+    alt: ""
+  }) : null, last.k === 'foe' || last.k === 'heal' ? React.createElement("div", {
+    className: "party"
+  }, b.members.map((m, i) => {
+    const hit = last.k === 'foe' && (last.target === 'all' || last.aim === i);
+    const before = hit ? Math.min(m.hpMax, m.hp + hurtEach) : m.hp;
+    return React.createElement("div", {
+      key: i,
+      className: `pm${hit ? ' hit' : ''}`
+    }, React.createElement("img", {
+      src: beatQuestFaceSrc(m.sp),
+      alt: "",
+      draggable: false
+    }), hit ? React.createElement("i", {
+      className: "shield",
+      style: {
+        opacity: 0.25 + 0.75 * (last.rate / 100)
+      }
+    }) : null, React.createElement("div", {
+      className: "hp"
+    }, React.createElement("i", {
+      className: "ghost",
+      style: {
+        '--b': pct(before, m.hpMax),
+        '--a': pct(m.hp, m.hpMax)
+      }
+    }), React.createElement("i", {
+      className: "cur g",
+      style: {
+        '--b': pct(before, m.hpMax),
+        '--a': pct(m.hp, m.hpMax)
+      }
+    })));
+  }), React.createElement("b", {
+    className: "num",
+    ref: numRef
+  }, "0")) : null);
 };
 const BeatQuestTurnFx = ({
   quest
@@ -77701,6 +77967,17 @@ const BeatQuestBattle = ({
     src: beatQuestFaceSrc(b.members[q.i].sp),
     alt: ""
   }));
+  const sceneKey = beatQuestSceneKey(b);
+  const sceneLog = b.log.length ? b.log[b.log.length - 1] : null;
+  const sceneWant = !!(sceneLog && sceneLog.k !== 'rest' && BEAT_QUEST_SCENE_SEEN.key !== sceneKey);
+  const [scene, setScene] = React.useState(sceneWant);
+  React.useEffect(() => {
+    if (sceneWant) setScene(true);
+  }, [sceneKey]);
+  const sceneDone = () => {
+    BEAT_QUEST_SCENE_SEEN.key = sceneKey;
+    setScene(false);
+  };
   return React.createElement("div", {
     "data-mh-screen": true,
     "data-beat-quest": true,
@@ -77862,7 +78139,11 @@ const BeatQuestBattle = ({
   }, aim >= 0 ? `${nameOf(b.members[aim])}に大きく` : '全員に少しずつ', "・叩いた成績で防ぐ", b.foe.drained ? '(弱って短い)' : ''), React.createElement(PlateButton, {
     "data-beat-quest-guard": true,
     onClick: () => play(foeTech, true)
-  }, "防ぐ ▶")) : null));
+  }, "防ぐ ▶")) : null), scene && sceneLog ? React.createElement(BeatQuestScene, {
+    key: sceneKey,
+    b: b,
+    onDone: sceneDone
+  }) : null);
 };
 const MULTI_STAMP_KEY = 'mh_multi_stamps_v1';
 const MULTI_STAMP_PREFS_KEY = 'mh_multi_stamp_prefs_v1';
