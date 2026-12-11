@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: b527b70992ce8927
+// source-sha256: c81279e009e9aa72
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -53771,7 +53771,7 @@ const RhythmTapTest = ({
     run.activePointers.clear();
     run.activeTouchInputs?.clear();
     run.outsideStartInputs?.clear();
-    run.audio?.stop();
+    if (dungeonRef.current && dungeonRef.current.quest && dungeonRef.current.quest.turn && typeof beatQuestCarrySong === 'function' && beatQuestCarrySong(run.audio)) run.audioCarried = true;else run.audio?.stop();
     if (lineAdjustRef.current) {
       lineAdjustRef.current.onLoop?.();
       return;
@@ -54824,7 +54824,7 @@ const RhythmTapTest = ({
       run.activeTouchInputs?.clear();
       run.outsideStartInputs?.clear();
       run.inputFeedbackState?.clear();
-      run.audio?.stop();
+      if (!run.audioCarried) run.audio?.stop();
     }
     runRef.current = null;
     setPressedLanes([]);
@@ -55278,6 +55278,7 @@ const RhythmTapTest = ({
     rhythmSongPrepSignal(false, song.songId);
     audio.start();
     if (dungeonRef.current && dungeonRef.current.quest && dungeonRef.current.quest.turn && Number(dungeonRef.current.quest.atMs) > 0 && typeof audio.seek === 'function') {
+      if (typeof beatQuestCarryStop === 'function') beatQuestCarryStop();
       try {
         await audio.seek(Number(dungeonRef.current.quest.atMs));
       } catch {}
@@ -77535,6 +77536,31 @@ const BeatQuestFoeAct = ({
     }
   }) : null);
 };
+const BEAT_QUEST_CARRY = {
+  audio: null,
+  timer: 0
+};
+const beatQuestCarryStop = () => {
+  const a = BEAT_QUEST_CARRY.audio;
+  BEAT_QUEST_CARRY.audio = null;
+  if (BEAT_QUEST_CARRY.timer) {
+    clearTimeout(BEAT_QUEST_CARRY.timer);
+    BEAT_QUEST_CARRY.timer = 0;
+  }
+  if (a && typeof a.stop === 'function') {
+    try {
+      a.stop();
+    } catch (_) {}
+  }
+};
+const beatQuestCarrySong = audio => {
+  beatQuestCarryStop();
+  if (!audio || typeof audio.stop !== 'function') return false;
+  BEAT_QUEST_CARRY.audio = audio;
+  BEAT_QUEST_CARRY.count = (BEAT_QUEST_CARRY.count || 0) + 1;
+  BEAT_QUEST_CARRY.timer = setTimeout(beatQuestCarryStop, 30000);
+  return true;
+};
 const BEAT_QUEST_SCENE_MS = 2400;
 const BEAT_QUEST_SCENE_SEEN = {
   key: ''
@@ -78094,6 +78120,7 @@ const BeatQuestBattle = ({
     });
   };
   const back = () => {
+    beatQuestCarryStop();
     void beatQuestTurnClose();
     onBack();
   };
@@ -78252,6 +78279,7 @@ const BeatQuestBattle = ({
   }, run && run.dropTaken ? `${BEAT_QUEST_GEAR_BY_ID[run.dropTaken].name}を手に入れた・` : '', "ボスへのダメージ ", (st.last ? st.last.dealt : b.dealt).toLocaleString(), st.last && st.last.newBest ? '(今週の最大を更新)' : '', "・経験値 +", st.last ? st.last.exp : 0), React.createElement(PlateButton, {
     "data-beat-quest-close": true,
     onClick: () => {
+      beatQuestCarryStop();
       void beatQuestTurnClose();
     }
   }, "戻る")) : mem ? React.createElement(React.Fragment, null, React.createElement("div", {

@@ -210,6 +210,23 @@ const BeatQuestFoeAct = ({ log, aim }) => {
   return <div data-beat-quest-act="orb" className="mhqb-act"><i className="orb" style={{ left: `${x}%`, top: '40%' }} />{ring ? <i className="ring" style={{ left: `${x}%`, top: '40%' }} /> : null}</div>;
 };
 
+// ── 曲を止めずに鳴らし続ける(r1211-036・社長「曲も鳴らし続ける」) ──
+// ターン制の番の演奏が終わったら、演奏画面は曲を止めずにここへ預ける(曲は区間の終わりからそのまま流れ続ける)。
+// 攻撃の場面と次の技を選ぶ間も曲が途切れない。次の番の演奏が曲を鳴らし始めるとき・戦いを抜けるとき・30秒たったときに止める
+const BEAT_QUEST_CARRY = { audio: null, timer: 0 };
+const beatQuestCarryStop = () => {
+  const a = BEAT_QUEST_CARRY.audio; BEAT_QUEST_CARRY.audio = null;
+  if (BEAT_QUEST_CARRY.timer) { clearTimeout(BEAT_QUEST_CARRY.timer); BEAT_QUEST_CARRY.timer = 0; }
+  if (a && typeof a.stop === 'function') { try { a.stop(); } catch (_) { /* 止められなくても先へ進む */ } }
+};
+const beatQuestCarrySong = (audio) => {
+  beatQuestCarryStop();
+  if (!audio || typeof audio.stop !== 'function') return false;
+  BEAT_QUEST_CARRY.audio = audio; BEAT_QUEST_CARRY.count = (BEAT_QUEST_CARRY.count || 0) + 1; // count … 預けた回数(撮る道具が確かめる)
+  BEAT_QUEST_CARRY.timer = setTimeout(beatQuestCarryStop, 30000);
+  return true;
+};
+
 // ── 攻撃の場面(r1211-036)。短い譜面から戻った直後に、全身の絵が動いて技を放ち、効果が敵に当たり、数字と体力の帯が出るまでを1つの流れで見せる ──
 // 叩いた成績(判定の数)が光になって技を出す子へ集まる → 型ごとの大きな動き(構える・踏み込む・跳ぶ・揺れる・連打)→ 効果が飛ぶ
 // → 当たった所で爆発・飛び散る粒・画面全体の光と揺れ → 数字が数え上がって最後にドン → 体力の帯は残像を残して減る。
@@ -455,7 +472,7 @@ const BeatQuestBattle = ({ st, onBack, onPlay }) => {
     const label = foe ? `${b.foe.name}の「${tech.name}」 叩いて防ぐ` : `${who.name || beatQuestMonName(who.sp)}の「${tech.name}」 叩いて攻撃`;
     onPlay(ts.song, difficulty, { damageScale: 1, quest: { turn: true, atMs: ts.atMs, techId: foe ? null : tech.id, label, foe: !!foe, face: beatQuestFaceSrc(who.sp) } });
   };
-  const back = () => { void beatQuestTurnClose(); onBack(); };
+  const back = () => { beatQuestCarryStop(); void beatQuestTurnClose(); onBack(); };
   const mem = now && now.who === 'ally' ? b.members[now.i] : null;
   const techs = mem ? mem.techs.map((id) => beatQuestTechById(mem.sp, id)).filter(Boolean) : [];
   const foeTech = now && now.who === 'foe' ? beatQuestFoeTechNow(b) : null;
@@ -532,7 +549,7 @@ const BeatQuestBattle = ({ st, onBack, onPlay }) => {
         </>) : b.over ? (<>
           <h3 data-beat-quest-over>{b.over === 'win' ? `${b.foe.name} 撃破! 遠征成功` : `パーティが倒れた(${run ? run.step + 1 : 1}戦目)`}</h3>
           <p className="mhqb-num">{run && run.dropTaken ? `${BEAT_QUEST_GEAR_BY_ID[run.dropTaken].name}を手に入れた・` : ''}ボスへのダメージ {(st.last ? st.last.dealt : b.dealt).toLocaleString()}{st.last && st.last.newBest ? '(今週の最大を更新)' : ''}・経験値 +{st.last ? st.last.exp : 0}</p>
-          <PlateButton data-beat-quest-close onClick={() => { void beatQuestTurnClose(); }}>戻る</PlateButton>
+          <PlateButton data-beat-quest-close onClick={() => { beatQuestCarryStop(); void beatQuestTurnClose(); }}>戻る</PlateButton>
         </>) : mem ? (<>
           <div className="head"><h3>{nameOf(mem)}の番</h3><small>ガッツ {gutsOf(mem)}</small></div>
           <div data-beat-quest-techs className="mhqb-techs">

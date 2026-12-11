@@ -5383,7 +5383,7 @@ const RhythmTapTest = ({
     run.activePointers.clear();
     run.activeTouchInputs?.clear();
     run.outsideStartInputs?.clear();
-    run.audio?.stop();
+    if (dungeonRef.current && dungeonRef.current.quest && dungeonRef.current.quest.turn && typeof beatQuestCarrySong === 'function' && beatQuestCarrySong(run.audio)) run.audioCarried = true;else run.audio?.stop();
     if (lineAdjustRef.current) {
       lineAdjustRef.current.onLoop?.();
       return;
@@ -6436,7 +6436,7 @@ const RhythmTapTest = ({
       run.activeTouchInputs?.clear();
       run.outsideStartInputs?.clear();
       run.inputFeedbackState?.clear();
-      run.audio?.stop();
+      if (!run.audioCarried) run.audio?.stop();
     }
     runRef.current = null;
     setPressedLanes([]);
@@ -6890,6 +6890,7 @@ const RhythmTapTest = ({
     rhythmSongPrepSignal(false, song.songId);
     audio.start();
     if (dungeonRef.current && dungeonRef.current.quest && dungeonRef.current.quest.turn && Number(dungeonRef.current.quest.atMs) > 0 && typeof audio.seek === 'function') {
+      if (typeof beatQuestCarryStop === 'function') beatQuestCarryStop();
       try {
         await audio.seek(Number(dungeonRef.current.quest.atMs));
       } catch {}

@@ -217,6 +217,7 @@ const HANDS = ([from, notesIn]) => {
       // 演奏は最後のノーツのすぐあとで終わる(r1211-036)。戻りは時間を普通に流して待つ(仮想の時間のままだと、画面の曲の通信で止まることがある)
       await cdp.send('Emulation.setVirtualTimePolicy', { policy: 'advance' }).catch(() => {});
       await page.waitForSelector('[data-beat-quest-battle]', { timeout: 30000 }).catch(() => {});
+      const carried = await page.evaluate(() => (typeof BEAT_QUEST_CARRY === 'object' && BEAT_QUEST_CARRY.count > 0 ? '演奏画面から預かった' : '預かっていない')).catch(() => '?'); // 鳴り続ける長さは本物の時間で決まる(撮る道具の仮想の時間では見ない)
       for (let t = 0; t < 200; t++) { if (await page.evaluate(() => !!document.querySelector('[data-beat-quest-battle]'))) break; await tick(); }
       // 戻ってからの攻撃の場面(--scene: 約2.6秒を動画のコマで撮る。ほかは約0.4秒の1枚)
       {
@@ -228,7 +229,7 @@ const HANDS = ([from, notesIn]) => {
       await page.waitForTimeout(900);
       const log = await page.evaluate(() => (document.querySelector('[data-beat-quest-log]') || {}).innerText || '');
       battle = await page.evaluate(() => BEAT_QUEST_STORE.get().battle);
-      console.log(`  番${k + 1}: ${ally ? '味方' : '敵'} ノーツ ${info.notes.length} MISS ${miss} → ${log}`);
+      console.log(`  番${k + 1}: ${ally ? '味方' : '敵'} ノーツ ${info.notes.length} MISS ${miss} → ${log}・戻ったあとの曲: ${typeof carried === 'string' ? carried : '?'}`);
       // 攻撃の場面(--scene): 番を終えたあとの状態で新しいページを開き、普通の時間で流れる場面を映し出し(screencast)で撮る
       if (SCENE && VIDEO && first) {
         const p2 = await openBattle(battle, true); const c2 = await p2.context().newCDPSession(p2);
@@ -245,9 +246,10 @@ const HANDS = ([from, notesIn]) => {
           ff(['-i', path.join(sdir, `${String(Math.round(n * 0.6)).padStart(5, '0')}.png`), '-quality', '82', path.join(OUT, `turn${k + 1}-scene-${tag}.webp`)]);
           sceneClip = path.join(TMP, `sc${k}.mp4`);
           // 場面の音(ゲームと同じ表・同じ時刻)を重ねる
-          const ins = [], fl = [];
-          ses.forEach((se, q) => { const f = path.join(ROOT, 'monster-hero', se.src); if (!fs.existsSync(f)) return; ins.push('-i', f); fl.push(`[${ins.length / 2 + 1}:a]adelay=${se.at}|${se.at},aresample=44100[s${q}]`); });
-          const labels = fl.map((x) => x.match(/\[(s\d+)\]$/)[1]);
+          // 曲の続き(演奏の終わりから・r1211-036「曲も鳴らし続ける」)を下に敷く
+          const ins = ['-ss', String(from + len), '-t', '2.6', '-i', audioFile], fl = ['[2:a]aresample=44100,volume=0.8[song]'];
+          ses.forEach((se, q) => { const f = path.join(ROOT, 'monster-hero', se.src); if (!fs.existsSync(f)) return; ins.push('-i', f); fl.push(`[${(ins.length - 6) / 2 + 2}:a]adelay=${se.at}|${se.at},aresample=44100[s${q}]`); });
+          const labels = fl.map((x) => x.match(/\[(s\d+|song)\]$/)[1]);
           const graph = labels.length ? `${fl.join(';')};[1:a]${labels.map((l) => `[${l}]`).join('')}amix=inputs=${labels.length + 1}:normalize=0:duration=first,volume=0.55[aout]` : '[1:a]anull[aout]';
           ff(['-framerate', String(FPS), '-i', path.join(sdir, '%05d.png'), '-f', 'lavfi', '-t', String(n / FPS), '-i', 'anullsrc=r=44100:cl=stereo', ...ins, '-filter_complex', graph, '-map', '0:v', '-map', '[aout]', '-vf', `scale=${W}:${H}`, ...VOUT, '-t', String(n / FPS), sceneClip]);
         }
@@ -259,7 +261,7 @@ const HANDS = ([from, notesIn]) => {
       if (sceneClip && keepPlay) clips.push(sceneClip);
       const png = path.join(TMP, `${tag}-after${k}.png`); await page.screenshot({ path: png, timeout: 60000 }); ff(['-i', png, '-quality', '82', path.join(OUT, `turn${k + 1}-after-${tag}.webp`)]);
       const still = battle && battle.over ? 3.0 : keepPlay ? 1.6 : 0.9;
-      if (VIDEO && first) { const mp4 = path.join(TMP, `c${String(clipNo++).padStart(3, '0')}.mp4`); ff(['-loop', '1', '-framerate', String(FPS), '-t', String(still), '-i', png, '-f', 'lavfi', '-t', String(still), '-i', 'anullsrc=r=44100:cl=stereo', '-map', '0:v', '-map', '1:a', ...VOUT, '-shortest', mp4]); clips.push(mp4); }
+      if (VIDEO && first) { const mp4 = path.join(TMP, `c${String(clipNo++).padStart(3, '0')}.mp4`); const aud = SCENE && sceneClip ? ['-ss', String(from + len + 2.6), '-t', String(still), '-i', audioFile] : ['-f', 'lavfi', '-t', String(still), '-i', 'anullsrc=r=44100:cl=stereo']; ff(['-loop', '1', '-framerate', String(FPS), '-t', String(still), '-i', png, ...aud, '-map', '0:v', '-map', '1:a', ...(SCENE && sceneClip ? ['-af', 'volume=0.44'] : []), ...VOUT, '-shortest', mp4]); clips.push(mp4); }
       // 遠征の途中の勝ち: 「次の戦いへ」を押して、次の戦いの状態を持って次のページへ
       // 落とし物(③): 候補の止め絵を撮り、いちばん左を受け取る
       if (battle && battle.over && battle.run && Array.isArray(battle.run.drop) && battle.run.drop.length && !battle.run.dropTaken) {

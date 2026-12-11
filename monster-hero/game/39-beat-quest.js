@@ -1983,6 +1983,31 @@ const BeatQuestFoeAct = ({
     }
   }) : null);
 };
+const BEAT_QUEST_CARRY = {
+  audio: null,
+  timer: 0
+};
+const beatQuestCarryStop = () => {
+  const a = BEAT_QUEST_CARRY.audio;
+  BEAT_QUEST_CARRY.audio = null;
+  if (BEAT_QUEST_CARRY.timer) {
+    clearTimeout(BEAT_QUEST_CARRY.timer);
+    BEAT_QUEST_CARRY.timer = 0;
+  }
+  if (a && typeof a.stop === 'function') {
+    try {
+      a.stop();
+    } catch (_) {}
+  }
+};
+const beatQuestCarrySong = audio => {
+  beatQuestCarryStop();
+  if (!audio || typeof audio.stop !== 'function') return false;
+  BEAT_QUEST_CARRY.audio = audio;
+  BEAT_QUEST_CARRY.count = (BEAT_QUEST_CARRY.count || 0) + 1;
+  BEAT_QUEST_CARRY.timer = setTimeout(beatQuestCarryStop, 30000);
+  return true;
+};
 const BEAT_QUEST_SCENE_MS = 2400;
 const BEAT_QUEST_SCENE_SEEN = {
   key: ''
@@ -2542,6 +2567,7 @@ const BeatQuestBattle = ({
     });
   };
   const back = () => {
+    beatQuestCarryStop();
     void beatQuestTurnClose();
     onBack();
   };
@@ -2700,6 +2726,7 @@ const BeatQuestBattle = ({
   }, run && run.dropTaken ? `${BEAT_QUEST_GEAR_BY_ID[run.dropTaken].name}を手に入れた・` : '', "ボスへのダメージ ", (st.last ? st.last.dealt : b.dealt).toLocaleString(), st.last && st.last.newBest ? '(今週の最大を更新)' : '', "・経験値 +", st.last ? st.last.exp : 0), React.createElement(PlateButton, {
     "data-beat-quest-close": true,
     onClick: () => {
+      beatQuestCarryStop();
       void beatQuestTurnClose();
     }
   }, "戻る")) : mem ? React.createElement(React.Fragment, null, React.createElement("div", {
