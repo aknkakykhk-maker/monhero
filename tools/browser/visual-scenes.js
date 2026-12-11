@@ -387,6 +387,18 @@ const SCENES = [
     .map(([id, tab]) => ({ id: `market-diamond-${id}`, area: 'マーケット', name: `ダイヤショップ → ${tab}`, group: 'inner', go: via([/^マーケット$/, /^ダイヤショップ$/, new RegExp(`^${tab}$`)]) })),
   ...[['breeder', 'ブリーダーP交換所'], ['exchange', 'アイテム交換所'], ['event', 'ビートP交換所']]
     .map(([id, label]) => ({ id: `market-${id}`, area: 'マーケット', name: label, group: 'inner', go: via([/^マーケット$/, new RegExp(`^${label}$`)]) })),
+  // ビートP交換所のタブの中(2026-12-11 r1211-034 品物の一覧を広く)。既定では撮らない
+  ...[['song', '曲'], ['item', 'アイテム']]
+    .map(([id, tab]) => ({ id: `market-event-${id}`, area: 'マーケット', name: `ビートP交換所 → ${tab}`, group: 'inner', go: via([/^マーケット$/, /^ビートP交換所$/, new RegExp(`^${tab}$`)]) })),
+  // 曲のタブを下まで送ってからアイテムへ替えた所(タブが貼り付いたまま、品物の先頭から出るか)
+  { id: 'market-event-switch', area: 'マーケット', name: 'ビートP交換所 → 曲を送ってアイテムへ', group: 'inner',
+    go: via([/^マーケット$/, /^ビートP交換所$/, /^曲$/]),
+    afterTop: async (s) => {
+      await s.page.evaluate(() => { const l = document.querySelector('[data-market-event-flow]'); if (l) l.scrollTop = l.scrollHeight; });
+      await s.wait(300);
+      await s.page.evaluate(() => { const b = [...document.querySelectorAll('[data-market-event-tabs-sticky] [role="tab"]')].find((x) => x.textContent.trim() === 'アイテム'); if (b) b.click(); });
+      await s.wait(600);
+    } },
   // ---- カードバトル(モンヒロバトル) ----
   { id: 'battle-menu', area: 'カードバトル', name: 'モンヒロバトル(仕組みを選ぶ)', go: homeBtn('モンヒロバトル') },
   { id: 'battle-rule', area: 'カードバトル', name: 'クラシックバトルの詳しいルール', go: async (s) => {

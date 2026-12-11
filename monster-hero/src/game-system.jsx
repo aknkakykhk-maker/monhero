@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: bbf9d944037e40a4
+// generated-sha256: 211ca60cabde0b24
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -51865,6 +51865,17 @@ function BreederMarketScreen({
   const [cardShopLine]=useState(()=>typeof MUA_CARD_SHOP_LINES!=='undefined'&&MUA_CARD_SHOP_LINES.length?MUA_CARD_SHOP_LINES[Math.floor(Math.random()*MUA_CARD_SHOP_LINES.length)]:{e:'normal',t:''});
   // 開いている購入/交換の確認窓。{ item, balance, stackable, countUnit, grantAmount, grantUnit, confirm(count) }
   const [sheet,setSheet]=useState(null);
+  // 横の低い画面(index.html の左右2列の組み替えと同じ条件)かどうか。ビートP交換所の縦の形を切り替えるのに使う
+  const shortLandscapeQuery='(orientation: landscape) and (max-height: 600px)';
+  const [shortLandscape,setShortLandscape]=useState(()=>typeof window!=='undefined'&&typeof window.matchMedia==='function'&&window.matchMedia(shortLandscapeQuery).matches);
+  React.useEffect(()=>{
+    if(typeof window==='undefined'||typeof window.matchMedia!=='function') return undefined;
+    const mql=window.matchMedia(shortLandscapeQuery);
+    const on=()=>setShortLandscape(mql.matches);
+    on();
+    if(mql.addEventListener){ mql.addEventListener('change',on); return ()=>mql.removeEventListener('change',on); }
+    mql.addListener(on); return ()=>mql.removeListener(on);
+  },[]);
   const [sheetQuantity,setSheetQuantity]=useState(1);
   const [sheetPending,setSheetPending]=useState(false);
   // 助手がマーケットにいるときの「今日のおすすめ品1割引き」(20-market-notices-help.jsx の assistantMarketPerkToday)。
@@ -52117,14 +52128,33 @@ function BreederMarketScreen({
     onBack();
   };
 
+  // ビートP交換所の縦の形(2026-12-11 社長 r1211-034「選択欄が狭い」): 助手のひとこと・所持ビートPの帯・タブを品物の一覧と一緒に送り、
+  //   タブだけ一覧の上に貼り付ける。前は上の3つ(タブ4列×3段)が固まって画面の半分を使い、品物が下の狭い枠でしか送れなかった。
+  //   横の低い画面は左右2列の組み替え(左に帯とタブ・右に一覧)のまま
+  const eventFlow = marketSection==='event' && !shortLandscape;
+  // タブを替えたら、その品物の先頭から見せる(タブが貼り付いた所まで送ってあれば、タブのすぐ下へ戻す)
+  const eventListRef = React.useRef(null);
+  const eventTabsRef = React.useRef(null);
+  React.useEffect(()=>{
+    const list=eventListRef.current; if(!list) return;
+    const tabsTop=eventFlow&&eventTabsRef.current?eventTabsRef.current.offsetTop:0;
+    if(list.scrollTop>tabsTop) list.scrollTop=tabsTop;
+  },[eventTab]);
+  const assistantBubbleEl = <div className="shrink-0 w-full max-w-md mx-auto mb-2">{marketSection==='card'
+        ? <AssistantBubble key="card-shop" assistantId="mua" line={cardShopLine.t} expression={cardShopLine.e} compact collapseKey="market:card"/>
+        // 売り場ごとにひとことを変える(ダイヤが足りない話は、入口とダイヤショップだけ。2026-10-26)。key で売り場を替えたときに選び直す
+        : <AssistantBubble key={`market-${marketSection||'top'}`} scene="market" compact collapseKey={`market:${marketSection||'top'}`} condition={({breeder:'shopBreeder',exchange:'shopExchange',event:'shopEvent'})[marketSection]||(Number.isFinite(CHEAPEST_GOLD_ITEM_COST)&&gold<CHEAPEST_GOLD_ITEM_COST?'lowGold':null)}/>}</div>;
+  const balanceBarEl = marketSection&&marketSection!=='card' ? <MarketBalanceBar balances={
+    marketSection==='diamond'?[{currency:'diamond',value:gold}]
+    :marketSection==='breeder'?[{currency:'breederPoint',value:breederPoints}]
+    :marketSection==='exchange'?[{currency:'psyche',value:psycheHave},{currency:'heroProofShard',value:shardHave},{currency:'heroProof',value:proofHave}]
+    :[{currency:'beatPoint',value:safeEventPoints}]}/> : null;
+
   return (
     <div data-mh-screen className={SCREEN_SHELL_CLASS}>
       <ScreenHead title={headerTitle} accent="text-amber-400" onBack={handleBack}
         icon={marketSection?<span aria-hidden="true">{sectionMeta[marketSection].emoji}</span>:null}/>
-      <div className="shrink-0 w-full max-w-md mx-auto mb-2">{marketSection==='card'
-        ? <AssistantBubble key="card-shop" assistantId="mua" line={cardShopLine.t} expression={cardShopLine.e} compact collapseKey="market:card"/>
-        // 売り場ごとにひとことを変える(ダイヤが足りない話は、入口とダイヤショップだけ。2026-10-26)。key で売り場を替えたときに選び直す
-        : <AssistantBubble key={`market-${marketSection||'top'}`} scene="market" compact collapseKey={`market:${marketSection||'top'}`} condition={({breeder:'shopBreeder',exchange:'shopExchange',event:'shopEvent'})[marketSection]||(Number.isFinite(CHEAPEST_GOLD_ITEM_COST)&&gold<CHEAPEST_GOLD_ITEM_COST?'lowGold':null)}/>}</div>
+      {!eventFlow&&assistantBubbleEl}
 
       {/* マーケットの入口(2026-12-05 r1205-045・神殿の手本に当てはめた)。前は絵文字 + 名前 + 説明 + 所持 + 「›」の同じ札が4つと、
           紫〜水色のぼかしだった。市場の絵(HOME の看板の原本)を主役に置き、入口は屋台と同じ木の板にした:
@@ -52153,12 +52183,8 @@ function BreederMarketScreen({
 
       {marketSection&&<>
         {/* カード売り場の所持ビートPは、タブの下へ(パックのタブはガチャポイントと同じ帯。2026-10-29 社長 案B) */}
-        {marketSection!=='card'&&<MarketBalanceBar balances={
-          marketSection==='diamond'?[{currency:'diamond',value:gold}]
-          :marketSection==='breeder'?[{currency:'breederPoint',value:breederPoints}]
-          :marketSection==='exchange'?[{currency:'psyche',value:psycheHave},{currency:'heroProofShard',value:shardHave},{currency:'heroProof',value:proofHave}]
-          :[{currency:'beatPoint',value:safeEventPoints}]}/>}
-        {marketExchangeError&&!sheet&&<MarketNotice>{marketExchangeError}</MarketNotice>}
+        {!eventFlow&&balanceBarEl}
+        {!eventFlow&&marketExchangeError&&!sheet&&<MarketNotice>{marketExchangeError}</MarketNotice>}
       </>}
 
       {marketSection==='diamond'&&<>
@@ -52256,8 +52282,17 @@ function BreederMarketScreen({
       })()}
 
       {marketSection==='event'&&<>
-        {renderSectionTabs('event', true)}
-        <div className={SCREEN_LIST_CLASS}>
+        {!eventFlow&&renderSectionTabs('event', true)}
+        <div ref={eventListRef} className={`${SCREEN_LIST_CLASS} relative`} data-market-event-flow={eventFlow?'':undefined}>
+        {eventFlow&&<>
+          {assistantBubbleEl}
+          {balanceBarEl}
+          {marketExchangeError&&!sheet&&<MarketNotice>{marketExchangeError}</MarketNotice>}
+          {/* 送っても上に貼り付く。下の品物が透けないよう画面の地の色を敷く */}
+          {/* 貼り付く前のタブの位置の目印(貼り付いたタブ自身の位置は送った量で動くので、こちらで測る) */}
+          <div ref={eventTabsRef} aria-hidden="true" className="h-0"/>
+          <div data-market-event-tabs-sticky className="sticky top-0 z-10 pt-1" style={{background:'var(--mh-bg, #0b1020)'}}>{renderSectionTabs('event', true)}</div>
+        </>}
         {/* ビートPアップキャンペーン中の知らせ(2026-09-28)。開いたときの時刻で数え直す。
             品物の一覧の先頭に置く(上の固まった所に置くと、320×568 で品物が1段の半分しか見えなかった。2026-10-26 ダメダシくん) */}
         {(()=>{const campaign=typeof rhythmEventPointCampaignAt==='function'&&!rhythmLimitedEventAt(Date.now())?rhythmEventPointCampaignAt(Date.now()):null;
