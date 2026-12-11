@@ -675,6 +675,7 @@ HP、ガッツ、現在WAVE、手札、山札、バフ、技強化、スコア�
 - 復元は既存の `mh_` キーを全消去せず、コードに含まれるキーだけ上書きする。
 - 例外(2026-11-12・社長の選択 案1): 3か所の復元は共通の口 `mhApplyBackupRestore`(`data/mhsave-backup.js`)を通り、「バックアップが前から遊んでいる人のもの(`mh_onboarded` が true・`mh_story_one_at_a_time_v1` が true でない)」かつ「戻す前の端末が新しく始めた端末(`mh_story_one_at_a_time_v1` が true)」のときだけ、はじめての人の印の一覧 `MH_FIRST_TIMER_MARK_KEYS`(17キー)のうちバックアップに無いものを消す。遊んだ記録・一覧の外は消さない。印を増やしたら一覧へ足す(見張り `tools/boot/restore-first-timer-marks-check.js`)。
 - バックアップコードには進行データと表示名が含まれるため、公開場所へ貼らない。
+- クラウドに預ける(2026-12-11 段1・まだ公開していない・`26-cloud-auth.jsx`): Google・X のログインの鍵は `mhcloud_auth_v1`、ログイン中の合言葉は `mhcloud_pkce_v1` に置く。**わざと `mh_` で始めない**(引き継ぎコード・.mhsave は `mh_*` を全部写すので、`mh_` にすると鍵がコードに混ざって人へ渡る)。既存の `mh_*` には触れない。中身は `{ v:1, access_token, refresh_token, expires_at, user_id, providers, at }` で、読むときは `normalizeCloudSession` を通す(形が違えば「つないでいない」)。メールアドレス・名前は持たない。案は `docs/progress/google-backup-plan-2026-12-11/PLAN.md`
 
 ## 7. ランキングデータ
 
