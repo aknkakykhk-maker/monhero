@@ -56,6 +56,12 @@ const run = async () => {
     r.ok && pk && q.get('provider') === 'google' && q.get('code_challenge_method') === 's256' && q.get('redirect_to') === 'https://example.test/monhero/monster-hero/');
   const expect = Buffer.from(crypto.createHash('sha256').update(pk.verifier).digest()).toString('base64').replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
   check('合言葉の印(code_challenge)が合言葉の SHA-256', q.get('code_challenge') === expect);
+  href = 'https://example.test/monhero/monster-hero/index.html?x=1#y';
+  await api.mhCloudSignIn('google');
+  check('戻る先はファイル名・問い合わせ・# を外したフォルダ', new URL(ctx.assigned).searchParams.get('redirect_to') === 'https://example.test/monhero/monster-hero/');
+  check('本番の戻る先は決まった入口', /const CLOUD_AUTH_ENTRY_URL = 'https:\/\/aknkakykhk-maker\.github\.io\/monhero\/monster-hero\/';/.test(src)
+    && /if \(CLOUD_AUTH_ENTRY_URL\.startsWith\(origin \+ '\/'\)\) return CLOUD_AUTH_ENTRY_URL;/.test(src));
+  href = 'https://example.test/monhero/monster-hero/';
   check('X の入口の名前は x', (await api.mhCloudSignIn('x')).ok && new URL(ctx.assigned).searchParams.get('provider') === 'x');
   check('知らない入口は断る', (await api.mhCloudSignIn('facebook')).ok === false);
 
