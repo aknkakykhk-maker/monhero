@@ -5878,6 +5878,8 @@ function MonsterHeroGame() {
     return () => { document.removeEventListener('visibilitychange', onHide); window.removeEventListener('pagehide', flushAssistantCardUses); };
   }, []);
   useEffect(() => { if (gameState === 'HOME') { assistantPartnerRunUsesRef.current = {}; assistantPartnerRunUnlockedRef.current = []; } }, [gameState]);
+  // クラウドに預ける 段3: 遊びが終わって HOME に戻ったら自動で預ける(つないでいる人だけ・90秒あける・26-cloud-save.jsx)
+  useEffect(() => { if (gameState === 'HOME' && typeof mhCloudAutoBackup === 'function') mhCloudAutoBackup('home'); }, [gameState]);
   // はじめての人が最初の助手を決めた(判定ずみなら何もしない)
   const startAssistantPartnerEarn = (firstId) => {
     const r = assistantPartnerStartEarn(assistantPartnerRef.current, firstId);

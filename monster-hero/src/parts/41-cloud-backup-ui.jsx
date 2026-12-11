@@ -38,14 +38,27 @@ function CloudBackupSheet({ onClose }) {
   const [view, setView] = useState('main'); // main / conflict / restore / forget
   const [conflict, setConflict] = useState(null);
   const [busy, setBusy] = useState('');
+  const [cstate, setCstate] = useState(() => cloudReadState());
   const [note, setNote] = useState('');
 
   const reload = useCallback(async () => {
     const s = await mhCloudGetSession();
     setSession(s);
     setCloudSlots(s ? await mhCloudReadSlots(s) : null);
+    setCstate(cloudReadState());
   }, []);
   useEffect(() => { reload(); }, [reload]);
+  useEffect(() => {
+    const onAuto = () => reload();
+    window.addEventListener('mh-cloud-auto', onAuto);
+    return () => window.removeEventListener('mh-cloud-auto', onAuto);
+  }, [reload]);
+  // 食い違いで自動が止まっているとき、選ぶ窓を開く
+  const openConflict = () => run('読んでいます…', async () => {
+    const s = await mhCloudGetSession();
+    const sl = s ? await mhCloudReadSlots(s) : null;
+    setConflict({ cloud: sl && sl.latest }); setView('conflict');
+  });
 
   const run = async (label, fn) => {
     setBusy(label); setNote('');
@@ -167,6 +180,14 @@ function CloudBackupSheet({ onClose }) {
           <div className="text-[20px] font-black tabular-nums">{latest ? cloudFmtTime(latest.saved_at) : 'まだ預けていません'}</div>
           {latest && <div className="text-[11px] font-bold text-[var(--mh-muted)]">{latest.device_id === cloudReadState().deviceId ? 'この端末から' : '別の端末から'} · {cloudFmtSize(latest.size_bytes)}</div>}
         </div>
+        {cstate.conflictRev ? (
+          <TapCard data-cloud-conflict-wait onClick={openConflict} className="rounded-2xl border-2 border-[#fde047] bg-[#2a2610] p-3 text-left">
+            <div className="text-[13px] font-black">別の端末のデータがあります</div>
+            <div className="text-[11px] font-bold text-[var(--mh-muted)]">どちらで遊ぶか選ぶまで、自動では預けません</div>
+          </TapCard>
+        ) : null}
+        <LampToggle data-cloud-auto on={cstate.auto} label="自動で預ける" sub="遊びの区切りごと"
+          onChange={(on) => { mhCloudSetAuto(on); setCstate(cloudReadState()); }}/>
         <PlateButton wide data-cloud-backup-now disabled={disabled} onClick={backupNow}>いま預ける</PlateButton>
         <div className="grid grid-cols-2 gap-2">
           <PlateButton thin data-cloud-restore disabled={disabled || !latest} onClick={() => setView('restore')}>クラウドから戻す</PlateButton>

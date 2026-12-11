@@ -69,8 +69,11 @@ const makeDevice = (initial) => {
     getItem: k => (store.has(k) ? store.get(k) : null), setItem: (k, v) => store.set(k, String(v)), removeItem: k => store.delete(k),
   };
   const applied = [];
+  const pendingTimers = [];
   const ctx = {
-    console, URL, URLSearchParams, TextEncoder, TextDecoder, Promise, setTimeout, clearTimeout, AbortController, Blob, Response,
+    console, URL, URLSearchParams, TextEncoder, TextDecoder, Promise, clearTimeout, AbortController, Blob, Response, CustomEvent: class { constructor(t, o) { this.type = t; this.detail = o && o.detail; } },
+    // 90 秒の待ちは本当には待たない(控えて、検査から呼ぶ)
+    setTimeout: (fn, ms) => { if (ms > 60000) { pendingTimers.push(fn); return 1000 + pendingTimers.length; } return setTimeout(fn, ms); },
     CompressionStream, DecompressionStream, btoa: s => Buffer.from(s, 'binary').toString('base64'),
     SUPABASE_URL: 'https://sb.test', SUPABASE_KEY: 'sb_publishable_test', navigator: { userAgent: 'test' },
     fetch: fakeFetch, levelInfo: (xp) => ({ level: Math.floor(Number(xp) / 100) + 1 }),
@@ -78,12 +81,13 @@ const makeDevice = (initial) => {
   ctx.window = {
     localStorage: ls, crypto: { getRandomValues: a => crypto.randomFillSync(a), subtle: crypto.webcrypto.subtle },
     location: { href: 'https://x.test/', origin: 'https://x.test', pathname: '/', search: '' }, history: { replaceState() {} },
+    dispatchEvent: () => true,
     mhApplyBackupRestore: (data, keys) => { applied.push(keys.slice()); keys.forEach(k => ls.setItem(k, data[k])); return { veteran: true }; },
   };
   vm.createContext(ctx);
-  vm.runInContext(authSrc + '\n' + saveSrc + '\nthis.api={mhCloudBackupNow,mhCloudRestore,mhCloudKeepLocal,mhCloudForget,mhCloudReadSlots,cloudReadState,cloudEncode,cloudDecode,cloudCollectLocal};', ctx);
+  vm.runInContext(authSrc + '\n' + saveSrc + '\nthis.api={mhCloudAutoBackup,mhCloudSetAuto,mhCloudBackupNow,mhCloudRestore,mhCloudKeepLocal,mhCloudForget,mhCloudReadSlots,cloudReadState,cloudEncode,cloudDecode,cloudCollectLocal};', ctx);
   ls.setItem('mhcloud_auth_v1', JSON.stringify({ v: 1, access_token: 'AT', refresh_token: 'RT', expires_at: 9e9, user_id: UID, providers: ['google'] }));
-  return { api: ctx.api, store, applied };
+  return { api: ctx.api, store, applied, pendingTimers };
 };
 const mhOnly = (store) => JSON.stringify([...store].filter(([k]) => k.startsWith('mh_') && !k.startsWith('mh_cloud_')).sort());
 
@@ -151,9 +155,44 @@ const run = async () => {
   const aBefore = mhOnly(A.store);
   const f = await A.api.mhCloudForget();
   check('消す: 枠と中身が消え、端末は変わらない', f.ok && !Object.keys(server.rows).length && server.objects.size === 0 && mhOnly(A.store) === aBefore);
+
+  // ---- 段3: 区切りごとに自動で預ける ----
+  const C = makeDevice({ mh_gold: '1', mh_masu_mons: '[]' });
+  const D = makeDevice({ mh_gold: '2', mh_masu_mons: '[]' });
+  const putsBefore = server.putCalls;
+  C.api.mhCloudSetAuto(false);
+  check('自動が切なら預けない', (await C.api.mhCloudAutoBackup('home')).reason === 'auto_off' && server.putCalls === putsBefore);
+  C.api.mhCloudSetAuto(true);
+  const c1 = await C.api.mhCloudAutoBackup('home');
+  check('自動: はじめての区切りで預ける', c1.ok && server.rows.latest.rev === 1);
+  const c2 = await C.api.mhCloudAutoBackup('hidden');
+  check('自動: 90 秒の内は送らず、明けたら1回だけの予約', c2.reason === 'wait' && C.pendingTimers.length === 1);
+  await C.api.mhCloudAutoBackup('home');
+  check('自動: 待ちの内の区切りが続いても予約は1つ', C.pendingTimers.length === 1);
+  const stAt = JSON.parse(C.store.get('mh_cloud_backup_v1'));
+  C.store.set('mh_cloud_backup_v1', JSON.stringify({ ...stAt, lastAt: Date.now() - 91000 }));
+  const putsMid = server.putCalls;
+  check('自動: 中身が変わっていなければ送らない', (await C.api.mhCloudAutoBackup('home')).reason === 'same' && server.putCalls === putsMid);
+  C.store.set('mh_gold', '99');
+  const st2 = JSON.parse(C.store.get('mh_cloud_backup_v1'));
+  C.store.set('mh_cloud_backup_v1', JSON.stringify({ ...st2, lastAt: Date.now() - 91000 }));
+  const c3 = await C.api.mhCloudAutoBackup('home');
+  check('自動: 中身が変わっていれば預ける(rev2)', c3.ok && server.rows.latest.rev === 2);
+
+  // 別の端末 D が自動で預けようとすると食い違い → 止めて、選ぶまで送らない
+  const latestC = JSON.stringify(server.rows.latest);
+  const d1 = await D.api.mhCloudAutoBackup('home');
+  const dState = JSON.parse(D.store.get('mh_cloud_backup_v1'));
+  check('自動: 食い違ったら上書きせず、止める印を残す', !d1.ok && d1.reason === 'conflict' && JSON.stringify(server.rows.latest) === latestC && dState.conflictRev === 2);
+  D.store.set('mh_cloud_backup_v1', JSON.stringify({ ...dState, lastAt: 0 }));
+  const putsD = server.putCalls;
+  check('自動: 止める印があるあいだは送らない', (await D.api.mhCloudAutoBackup('home')).reason === 'conflict_wait' && server.putCalls === putsD);
+  const dk = await D.api.mhCloudKeepLocal();
+  check('選んだら止める印が消える', dk.ok && !JSON.parse(D.store.get('mh_cloud_backup_v1')).conflictRev);
+  check('形の壊れた状態でも自動は入のまま読む', (() => { D.store.set('mh_cloud_backup_v1', '{"auto":"x"}'); return true; })() && D.api.cloudReadState().auto === true);
 };
 
 run().then(() => {
-  if (ng) { console.log(`NG: クラウドに預ける(段2)に ${ng} 件の問題`); process.exit(1); }
-  console.log('OK: クラウドに預ける(段2)— 食い違いで上書きしない・控えてから戻す・二度戻さない・mh_cloud_* は写さない');
+  if (ng) { console.log(`NG: クラウドに預ける(段2・段3)に ${ng} 件の問題`); process.exit(1); }
+  console.log('OK: クラウドに預ける(段2・段3)— 自動は区切りごと・90秒あける・食い違いで上書きしない・控えてから戻す・二度戻さない・mh_cloud_* は写さない');
 }).catch((e) => { console.log('NG: 検査が落ちた', e && e.stack); process.exit(1); });
