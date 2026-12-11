@@ -38,6 +38,9 @@ const BEAT_QUEST_SPECIES = Object.freeze({
   Golem: Object.freeze({ id: 'Golem', el: 'earth', atk: 18, hp: 140, skill: 'blast', skillName: '合掌' }),
   Suezo: Object.freeze({ id: 'Suezo', el: 'wind', atk: 13, hp: 85, skill: 'stall', skillName: 'にらみ' }),
   Ham: Object.freeze({ id: 'Ham', el: 'earth', atk: 12, hp: 95, skill: 'heal', skillName: 'ひと休み' }),
+  // 音楽の子(社長「音楽と言ったらジャックとパンドラもいれたい」12/11)。技は 39-beat-quest-turn.jsx の音楽の技
+  Pandora: Object.freeze({ id: 'Pandora', el: 'wind', atk: 16, hp: 90, skill: 'blast', skillName: '堕天のデュエット' }),
+  Jack: Object.freeze({ id: 'Jack', el: 'fire', atk: 17, hp: 120, skill: 'blast', skillName: 'パンプキングルーヴ' }),
 });
 const BEAT_QUEST_SPECIES_IDS = Object.freeze(Object.keys(BEAT_QUEST_SPECIES));
 const BEAT_QUEST_DEFAULT_PARTY = Object.freeze(['Mocchi', 'Tiger', 'Pixie']);
