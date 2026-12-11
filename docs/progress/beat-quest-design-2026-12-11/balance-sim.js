@@ -10,8 +10,20 @@ const PLAN = process.argv.includes('--plan');
 const ctx = { console, Math, JSON, Object, Number, String, Array, Set, Map, Date,
   ALL_PLAYER_MONSTERS: require(path.join(root, 'tools/masmon-battle/load.js')).load().data.ALL_PLAYER_MONSTERS };
 vm.createContext(ctx);
+// 案の式(--plan)は、本体の式に社長の決め(r1211-038 の前提)を差し込んで回す:
+//   与えるダメージ (0.5+成績) → (0.75+0.65×成績)・防ぐのは 成績×1.1(r1211-037 の後の式・枝 claude/beat-quest-t8)
+//   敵の技の傷 ×1.6・(案)ボスは1ラウンドに2回動く(BOSS2=0 で切る)・ボス戦は4ラウンドの勝負(体力0で撃破の印・残りのラウンドも追い打ちで数える。4ラウンドで撃破できなければ負け)
+let turnSrc = rd('monster-hero/src/parts/39-beat-quest-turn.jsx');
+if (PLAN) {
+  const rep = (a, b) => { if (!turnSrc.includes(a)) throw new Error('差し込む所が無い: ' + a); turnSrc = turnSrc.replace(a, b); };
+  rep('* 0.5 * (0.5 + r) * habitMul', '* 0.5 * (0.75 + 0.65 * r) * habitMul');
+  rep('const hurt = Math.round(power * (1 - r));', 'const hurt = Math.round(power * 1.6 * (1 - Math.min(1, r * 1.1)));');
+  rep("  if (st.foe.hp <= 0) st.over = 'win';", "  if (st.foe.hp <= 0) st.foe.broken = true;\n  if (st.foe.hp <= 0 && st.foe.kind !== 'boss') st.over = 'win';");
+  if (process.env.BOSS2 !== '0') rep("{ who: 'foe', i: 0, speed: st.foe.speed, up: st.foe.hp > 0 }]", "{ who: 'foe', i: 0, speed: st.foe.speed, up: st.foe.hp > 0 }, ...(st.foe.kind === 'boss' ? [{ who: 'foe', i: 0, speed: Math.round(st.foe.speed / 2), up: st.foe.hp > 0 }] : [])]"); // 案: ボスは1ラウンドに2回動く
+  rep('  return st;\n};\n\n// ── 遠征', "  if (!st.over && st.foe.kind === 'boss' && st.round > 4) st.over = st.foe.broken ? 'win' : 'lose';\n  return st;\n};\n\n// ── 遠征");
+}
 const src = [rd('monster-hero/data/assistant-masmon-techs.js'),
-  rd('monster-hero/src/parts/39-beat-quest.jsx'), rd('monster-hero/src/parts/39-beat-quest-turn.jsx')].join('\n;\n')
+  rd('monster-hero/src/parts/39-beat-quest.jsx'), turnSrc].join('\n;\n')
   + '\n;globalThis.__q = { beatQuestRunStart, beatQuestTurnNow, beatQuestTurnApply, beatQuestRunSettle, beatQuestRunNext, beatQuestTechById, beatQuestTechCost, beatQuestLevelOf, beatQuestExpToNext, beatQuestMemberStats, beatQuestLoadoutOf: (sp, lv) => beatQuestLoadout(sp, lv, null), BEAT_QUEST_TURN_BOSSES, BEAT_QUEST_REST_ID, BEAT_QUEST_RUN_KINDS };';
 vm.runInContext(src, ctx);
 const Q = ctx.__q;
@@ -23,14 +35,14 @@ const party = (lv) => ({ members: ['Mocchi', 'Tiger', 'Pixie'].map((sp) => ({ sp
 // 成績の揺れ: 平均 mean・技ごとに ±0.08 の揺れ(1〜100% に切る)
 const rng = (seed) => { let a = seed >>> 0; return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; };
 // 案の式(--plan): 章 c の敵の強さ = 元 × 章の倍率。gear = { atk: 攻撃の倍率, def: 受ける傷を割る数 }
-const PLAN_CH = { 1: { lv: 1 }, 2: { lv: 10 }, 3: { lv: 20 }, 4: { lv: 30 }, 5: { lv: 40 } };
-const GEAR_CH = { 1: 1.0, 2: 1.15, 3: 1.3, 4: 1.45, 5: 1.6 }; // その章で「ふつうに拾える装備」を付けた強さ(敵はこれを前提に作る)
-const K_HP = Number(process.env.K_HP || 20); // ボスの体力 = 推奨Lvの1発の平均(成績80%) × K_HP × 装備の目安
-const K_ATK = Number(process.env.K_ATK || 2.5); // 敵の攻撃 = 元 × K_ATK × (推奨Lvのパーティの体力 / Lv1 のパーティの体力)
-// 推奨Lvの「1発の平均」: 3体の攻撃 × 付ける4技の威力の平均 × 0.5 × 1.3(成績80%)
+const PLAN_CH = { 1: { lv: 1 }, 2: { lv: 8 }, 3: { lv: 15 }, 4: { lv: 28 }, 5: { lv: 40, hpMul: 0.9 } };
+const GEAR_CH = { 1: 1.0, 2: 1.15, 3: 1.3, 4: 1.45, 5: 1.5 }; // その章で「ふつうに拾える装備」を付けた強さ(敵はこれを前提に作る)
+const K_HP = Number(process.env.K_HP || 12); // ボスの体力 = 推奨Lvの1発の平均(成績80%) × K_HP × 装備の目安
+const K_ATK = Number(process.env.K_ATK || 1.5); // 敵の攻撃 = 元 × K_ATK × (推奨Lvのパーティの体力 / Lv1 のパーティの体力)
+// 推奨Lvの「1発の平均」: 3体の攻撃 × 付ける4技の威力の平均 × 0.5 × 1.3(成績80%・いまの式で測る物差し)
 const hitRef = (lv) => { const p = party(lv); let s = 0; for (const m of p.members) { const st = Q.beatQuestMemberStats(m); const ts = Q.beatQuestLoadoutOf(m.sp, st.lv); const pw = ts.reduce((a, t) => a + t.power, 0) / ts.length; s += st.atk * pw * 0.5 * 1.3; } return s / 3; };
 const hpRef = (lv) => party(lv).members.reduce((a, m) => a + Q.beatQuestMemberStats(m).hp, 0);
-const chScale = (c) => { const R = PLAN_CH[c].lv; return { hpAbs: Math.round(hitRef(R) * K_HP * GEAR_CH[c]), atk: K_ATK * hpRef(R) / hpRef(1) }; };
+const chScale = (c) => { const R = PLAN_CH[c].lv; return { hpAbs: Math.round(hitRef(R) * K_HP * GEAR_CH[c] * (PLAN_CH[c].hpMul || 1)), atk: K_ATK * hpRef(R) / hpRef(1) }; };
 const applyGear = (st, gear) => { if (!gear) return st; st.members.forEach((m) => { m.atk = Math.round(m.atk * gear.atk); }); st.foe.atk = st.foe.atk / gear.def; return st; };
 const runOnce = (lv, mean, tier, seed, ch = 0, gear = null) => {
   const r = rng(seed * 7919 + 13);
