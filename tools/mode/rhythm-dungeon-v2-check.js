@@ -113,7 +113,7 @@ const n1 = D.rhythmDungeonNormalizeRun({ ...cursed, day: 'd', doors: [{ kind: 'c
 ok('保存: 知らない扉・知らない呪いは捨てる・謎の中身が壊れていたら普通', n1.v2 === true && n1.doors.length === 2 && n1.doors[0].curses.join() === 'mirror' && n1.doors[1].inner === 'normal' && !('note' in n1));
 ok('保存: 部屋の呪いを持ち越す', n1.room.kind === 'curse' && n1.room.curses.join() === 'mirror');
 ok('保存: 今の潜り(v2 なし)は項目を足さない', !('v2' in D.rhythmDungeonNormalizeRun({ ...old, day: 'd' }, 'd')));
-ok('保存: 新しい保存キーは mh_rhythm_dungeon_gear_v1・mh_rhythm_dungeon_loadout_v1 の2つだけ(段3)', /RHYTHM_DUNGEON_GEAR_KEY = 'mh_rhythm_dungeon_gear_v1'/.test(src) && /RHYTHM_DUNGEON_LOADOUT_KEY = 'mh_rhythm_dungeon_loadout_v1'/.test(src) && (src.match(/_KEY = 'mh_/g) || []).length === 6);
+ok('保存: 新しい保存キーは mh_rhythm_dungeon_gear_v1・mh_rhythm_dungeon_loadout_v1 の2つ(段3)と図鑑 mh_rhythm_dungeon_collection_v1(ハクスラの追加 r1211-012)だけ', /RHYTHM_DUNGEON_GEAR_KEY = 'mh_rhythm_dungeon_gear_v1'/.test(src) && /RHYTHM_DUNGEON_LOADOUT_KEY = 'mh_rhythm_dungeon_loadout_v1'/.test(src) && /RHYTHM_DUNGEON_CODEX_KEY = 'mh_rhythm_dungeon_collection_v1'/.test(src) && (src.match(/_KEY = 'mh_/g) || []).length === 7);
 
 // 演奏の口
 const play = read('monster-hero/src/parts/30-rhythm-play.jsx');

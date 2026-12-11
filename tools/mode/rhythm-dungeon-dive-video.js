@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // ビートダンジョンの「違う遊び」(r1210-102)を1回潜る様子を、音つきの動画(普通の速さ・字幕つき・MISS の出ない撮り方)に撮る(2026-12-11 段5)。
-//   node tools/mode/rhythm-dungeon-dive-video.js --out <フォルダ> [--name dungeon-dive] [--fps 20] [--w 390 --h 844] [--clip 8]
+//   node tools/mode/rhythm-dungeon-dive-video.js --out <フォルダ> [--name dungeon-dive] [--fps 20] [--w 390 --h 844] [--clip 8] [--hs]
+//   --hs … ハクスラの追加(r1211-012)の見る印も入れ、潜りの後に装備の画面の図鑑を見せる
 // 【やること】
 //   ・このリポジトリのゲームを手元で配り、見る印(mh_rhythm_dungeon_v2_preview_proto)を入れたブラウザで中級に潜る
 //   ・画面の場面(入口・強化・分かれ道・店・落とし物・結果)は止め絵を数秒ずつ、演奏の場面は曲の時計を仮想の時間で進めてコマを撮り、
@@ -15,6 +16,7 @@ const args = process.argv.slice(2), argOf = (k, d) => { const i = args.indexOf(k
 const OUT = path.resolve(argOf('--out', '.')), NAME = argOf('--name', 'dungeon-dive');
 const FPS = Number(argOf('--fps', 20)), W = Number(argOf('--w', 390)), H = Number(argOf('--h', 844)), CLIP = Number(argOf('--clip', 8));
 const PORT = Number(argOf('--port', 9412));
+const HS = args.includes('--hs');
 const TMP = fs.mkdtempSync(path.join(os.tmpdir(), 'mh-dungeon-video-'));
 fs.mkdirSync(OUT, { recursive: true });
 const clips = [];
@@ -60,6 +62,7 @@ const caption = (page, text) => page.evaluate((t) => {
   const ctx = await browser.newContext({ viewport: { width: W, height: H }, deviceScaleFactor: 1, hasTouch: true, isMobile: true });
   await ctx.route(/supabase\.co/, (r) => r.abort());
   await ctx.addInitScript(INIT);
+  if (HS) await ctx.addInitScript(() => { localStorage.setItem('mh_rhythm_dungeon_hs_preview_proto', '1'); if (localStorage.getItem('mh_rhythm_dungeon_collection_v1') === null) localStorage.setItem('mh_rhythm_dungeon_collection_v1', JSON.stringify({ seen: { mochi_band: 4, suezo_lens: 2, ham_pouch: 3, tiger_claw: 1 } })); });
   const clickText = (page, p) => page.evaluate((s) => { const rx = new RegExp(s); const x = [...document.querySelectorAll('button')].find((b) => rx.test((b.innerText || '').replace(/\s+/g, ' ').trim())); if (!x) return false; x.click(); return true; }, p);
   const click = (page, sel) => page.evaluate((s) => { const el = document.querySelector(s); if (el) el.click(); return !!el; }, sel);
   const screenIs = (page, id) => page.waitForSelector(`[data-rhythm-dungeon="${id}"]`, { timeout: 15000 }).then(() => true).catch(() => false);
@@ -315,6 +318,19 @@ const caption = (page, text) => page.evaluate((t) => {
   // 結果は保存しない(読み直すと消える)ので、開いたままの画面で結果を待つ
   if (!(await screenIs(page, 'result'))) throw new Error('結果の画面になっていません');
   await still(page, '中級を踏破！ 拾った物は持ち帰る', 3.5);
+  if (HS) {
+    // 図鑑: 持ち帰った「番人の石の胸当て」が載る
+    await update(page, 'return { last: null };');
+    await openDungeon(page);
+    await screenIs(page, 'entry');
+    await click(page, '[data-rhythm-dungeon-gear-open]');
+    await screenIs(page, 'gear');
+    await click(page, '[data-rhythm-dungeon-gear-tab="codex"]');
+    await click(page, '[data-rhythm-dungeon-codex="golem_plate"]');
+    await still(page, '図鑑: 拾った装備が載る(拾った数も)', 3.5);
+    await click(page, '[data-rhythm-dungeon-codex="guard_crown"]');
+    await still(page, 'まだの物は「？？？」と見つかる場所の手がかり', 3.5);
+  }
   await page.close();
 
   const list = path.join(TMP, 'list.txt'); fs.writeFileSync(list, clips.map((f) => `file '${f}'`).join('\n'));
