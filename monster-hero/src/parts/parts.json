@@ -259,6 +259,11 @@
       "pure": true
     },
     {
+      "file": "39-beat-quest.jsx",
+      "role": "ビートクエスト(モンヒロビートの新しい遊び・ノーツを叩くとマスモンが攻撃する)の計算だけ。種族・属性・ボス(週替わり)・レベル・戦いの組み立て(守るノーツの時間・本気)・判定ごとの戦い・保存の形(mh_beat_quest_party_v1・best_v1)。公開の印 BEAT_QUEST_RELEASE(偽)・見る印 mh_beat_quest_preview_proto",
+      "pure": true
+    },
+    {
       "file": "39-multi-stamp.jsx",
       "role": "マルチのスタンプ(顔×言葉)。持ち物・よく使う枠・送る間隔(MULTI_STAMP)・ビートP交換所の品と交換・マイスタンプの画面。ビートのマルチとカードのマルチから使う"
     },
@@ -437,6 +442,10 @@
     {
       "file": "80-screen-rhythm-dungeon.jsx",
       "role": "ビートダンジョンの保存の窓口(mh_rhythm_dungeon_best_v1・run_v1・titles_v1・daily_v1)・画面(ダンジョンの入口・無限回廊の入口・階の地図・曲をめくる・強化を選ぶ・結果)・モード選びの2枚・デバッグの見る印。計算は 39-rhythm-dungeon.jsx。今の自己ベスト・全国ランキングには書かない"
+    },
+    {
+      "file": "80-screen-rhythm-quest.jsx",
+      "role": "ビートクエストの保存の窓口(mh_beat_quest_party_v1・best_v1)・画面(入口まとめ RhythmBeatHubScreen・モード選びの1枚 RhythmBeatHubTile・BeatQuestScreen)・演奏の上の戦いの絵 BeatQuestPlayFx。計算は 39-beat-quest.jsx。今の自己ベスト・全国ランキング・バトルのマスモンには書かない"
     },
     {
       "file": "80-screen-rhythm-assistant-session.jsx",
