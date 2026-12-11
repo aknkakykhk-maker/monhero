@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 787c197edcf4a69f
+// source-sha256: 06c2690dd18978e6
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -8195,6 +8195,28 @@ const normalizeRhythmSettings = value => {
     stageTheme: RHYTHM_STAGE_THEME_CHOICES.some(([id]) => id === source.stageTheme) ? source.stageTheme : DEFAULT_RHYTHM_SETTINGS.stageTheme,
     noteShape: RHYTHM_NOTE_SHAPE_CHOICES.some(([id]) => id === source.noteShape) ? source.noteShape : DEFAULT_RHYTHM_SETTINGS.noteShape
   };
+};
+const RHYTHM_VIEW_OPTIONS_KEY = 'mh_rhythm_view_options_v1';
+const normalizeRhythmViewOptions = value => {
+  const source = value && typeof value === 'object' && !Array.isArray(value) ? value : {};
+  return {
+    ...normalizeRhythmSettings(source),
+    viewSongTitle: source.viewSongTitle !== false
+  };
+};
+const rhythmViewOptionsSaved = value => !!value && typeof value === 'object' && !Array.isArray(value) && Object.keys(value).length > 0;
+const rhythmViewOptionsFromPlay = (play, flags = {}) => {
+  const base = play && typeof play === 'object' ? play : {};
+  const out = {
+    ...base,
+    viewSongTitle: true
+  };
+  if (typeof flags.judge === 'boolean') {
+    out.judgmentTextDisplay = flags.judge;
+    if (!flags.judge) out.fastSlowDisplay = false;
+  }
+  if (typeof flags.combo === 'boolean') out.comboDisplay = flags.combo;
+  return normalizeRhythmViewOptions(out);
 };
 const emptyRhythmBestRecord = () => ({
   bestScore: 0,
@@ -37165,6 +37187,11 @@ const saveRhythmSettings = async value => {
   await storeSet(RHYTHM_SETTINGS_KEY, normalized, false);
   return normalized;
 };
+const saveRhythmViewOptions = async value => {
+  const normalized = normalizeRhythmViewOptions(value);
+  await storeSet(RHYTHM_VIEW_OPTIONS_KEY, normalized, false);
+  return normalized;
+};
 const saveRhythmMonsterSlots = async value => {
   const normalized = sanitizeRhythmMonsterSlotIds(value);
   await storeSet(RHYTHM_MONSTER_SLOT_KEY, normalized, false);
@@ -43074,6 +43101,145 @@ const rhythmScoreFitSize = (text, maxPx, minPx) => {
   for (const ch of String(text ?? '')) em += /[0-9]/.test(ch) ? .62 : ch === ',' || ch === '.' ? .3 : .62;
   return `clamp(${minPx}px, calc(100cqw / ${Math.max(1, em * 1.06).toFixed(2)}), ${maxPx}px)`;
 };
+const RHYTHM_VIEW_BRIGHT_CHOICES = Object.freeze([['AUTO', '100%'], ['70', '70%'], ['40', '40%']]);
+const RhythmViewOptionsSheet = ({
+  value,
+  onChange,
+  onClose,
+  onCopyPlay = null,
+  closeLabel = '閉じる'
+}) => {
+  const v = value || DEFAULT_RHYTHM_SETTINGS;
+  const [askCopy, setAskCopy] = useState(false);
+  const set = (key, next) => onChange({
+    ...v,
+    [key]: next
+  });
+  const setFx = (key, next) => {
+    const fx = {
+      ...(v.fx || {})
+    };
+    if (next === 'AUTO') delete fx[key];else fx[key] = next;
+    onChange({
+      ...v,
+      fx
+    });
+  };
+  const bright = v.fx && ['70', '40'].includes(v.fx.stageBright) ? v.fx.stageBright : 'AUTO';
+  const head = 'mt-3 mb-1 text-[16px] font-black text-cyan-100 first:mt-0';
+  const sub = 'text-[11px] font-bold text-slate-400';
+  const lamps = 'grid grid-cols-2 gap-2';
+  const num = (key, label, min, max, step, fine, coarse, {
+    decimals = 0,
+    suffix = ''
+  } = {}) => {
+    const cur = Number(v[key]);
+    const show = `${decimals ? cur.toFixed(decimals) : cur}${suffix}`;
+    const sign = a => `${a > 0 ? '+' : '−'}${decimals ? Math.abs(a).toFixed(decimals) : Math.abs(a)}`;
+    const b = a => React.createElement("button", {
+      type: "button",
+      "data-rhythm-view-nudge": `${key}${a > 0 ? '+' : ''}${a}`,
+      "aria-label": `${label}を${sign(a)}`,
+      disabled: a < 0 ? cur <= min : cur >= max,
+      onClick: () => set(key, rhythmNudgeOptionValue(cur, min, max, step, a)),
+      className: "min-h-[44px] min-w-0 whitespace-nowrap rounded-xl border border-[#55618a] bg-[#2a3350] px-0.5 text-[13px] font-black tabular-nums text-slate-100 shadow-[0_2px_0_#0c1020] active:translate-y-[2px] active:shadow-none disabled:opacity-35"
+    }, sign(a));
+    return React.createElement("div", {
+      "data-rhythm-view-num": key,
+      className: "py-1.5"
+    }, React.createElement("p", {
+      className: "mb-1 text-[13px] font-black text-slate-100"
+    }, label), React.createElement("div", {
+      className: "grid grid-cols-[1fr_1fr_minmax(56px,1.3fr)_1fr_1fr] items-center gap-1"
+    }, b(-coarse), b(-fine), React.createElement("output", {
+      className: "min-h-[44px] whitespace-nowrap rounded-xl border border-amber-300/50 bg-slate-950 text-center text-[16px] font-black leading-[42px] tabular-nums text-amber-200 min-[360px]:text-[20px]"
+    }, show), b(fine), b(coarse)));
+  };
+  const lamp = (key, label) => React.createElement(LampToggle, {
+    "data-rhythm-view-lamp": key,
+    on: v[key] !== false,
+    onChange: on => set(key, on),
+    label: label
+  });
+  const seg = (key, label, items, pick = null, put = null) => React.createElement("div", {
+    "data-rhythm-view-seg": key,
+    className: "py-1.5"
+  }, React.createElement("p", {
+    className: "mb-1 text-[13px] font-black text-slate-100"
+  }, label), React.createElement("div", {
+    className: `grid gap-1 ${items.length === 3 ? 'grid-cols-3' : items.length === 2 ? 'grid-cols-2' : 'grid-cols-4'}`
+  }, items.map(([id, text]) => {
+    const on = (pick != null ? pick : v[key]) === id;
+    return React.createElement("button", {
+      type: "button",
+      key: id,
+      "data-rhythm-view-choice": `${key}:${id}`,
+      "aria-pressed": on,
+      onClick: () => put ? put(id) : set(key, id),
+      className: `min-h-[44px] min-w-0 rounded-xl border px-0.5 text-[11px] font-black leading-tight ${on ? 'border-[#fde047] bg-[#151b30] text-[#fde047] shadow-[inset_0_3px_0_rgba(0,0,0,.45)]' : 'border-[#55618a] bg-[#2a3350] text-slate-100 shadow-[0_2px_0_#0c1020] active:translate-y-[2px] active:shadow-none'}`,
+      style: JA_WRAP_STYLE
+    }, jaWrap(text));
+  })));
+  const footer = React.createElement(React.Fragment, null, typeof onCopyPlay === 'function' && React.createElement(ModalSheetButton, {
+    "data-rhythm-view-copy": true,
+    onClick: () => setAskCopy(true)
+  }, "演奏から写す"), React.createElement(ModalSheetButton, {
+    back: true,
+    kind: "go",
+    "data-rhythm-view-close": true,
+    onClick: onClose
+  }, closeLabel));
+  return React.createElement(ModalSheet, {
+    title: "鑑賞のオプション",
+    onClose: onClose,
+    footer: footer,
+    zIndex: MODAL_Z.dialog + 5,
+    dataProps: {
+      'data-rhythm-view-options': ''
+    }
+  }, React.createElement("p", {
+    className: sub
+  }, "鑑賞だけに効きます(演奏とは別)"), React.createElement("h4", {
+    className: head
+  }, "ノーツの速さ"), num('noteSpeed', '速さ', RHYTHM_NOTE_SPEED_MIN, RHYTHM_NOTE_SPEED_MAX, RHYTHM_NOTE_SPEED_STEP, .1, 1, {
+    decimals: 1
+  }), React.createElement("h4", {
+    className: head
+  }, "画面の表示"), React.createElement("div", {
+    className: lamps
+  }, lamp('judgmentTextDisplay', '判定の文字'), lamp('fastSlowDisplay', 'FAST・SLOW'), lamp('comboDisplay', 'コンボ数'), lamp('viewSongTitle', '曲名')), React.createElement("h4", {
+    className: head
+  }, "音"), num('bgmVolume', '曲の音量', 0, RHYTHM_VOLUME_MAX, 1, 1, 10, {
+    suffix: '%'
+  }), React.createElement("div", {
+    className: "py-1.5"
+  }, lamp('noteSeEnabled', '叩く音')), v.noteSeEnabled !== false && num('noteSeVolume', '叩く音の音量', 0, RHYTHM_NOTE_SE_VOLUME_MAX, 1, 1, 10, {
+    suffix: '%'
+  }), React.createElement("h4", {
+    className: head
+  }, "見た目"), seg('notePalette', 'ノーツの色', RHYTHM_NOTE_PALETTE_CHOICES), seg('noteShape', 'ノーツの形', RHYTHM_NOTE_SHAPE_CHOICES), num('noteSize', 'ノーツの大きさ', 80, 120, 5, 5, 10, {
+    suffix: '%'
+  }), seg('laneGlow', 'レーンの光', RHYTHM_LANE_GLOW_LABELS), seg('stageEffect', '背景の演出', RHYTHM_STAGE_EFFECT_LABELS), seg('stageBright', '背景・MVの明るさ', RHYTHM_VIEW_BRIGHT_CHOICES, bright, id => setFx('stageBright', id)), React.createElement("p", {
+    className: `${sub} mt-1`
+  }, "MV鑑賞では明るさだけ効きます"), askCopy && React.createElement(ModalSheet, {
+    title: "演奏の設定を写しますか",
+    onClose: () => setAskCopy(false),
+    zIndex: MODAL_Z.dialog + 6,
+    footer: React.createElement(React.Fragment, null, React.createElement(ModalSheetButton, {
+      back: true,
+      onClick: () => setAskCopy(false)
+    }, "キャンセル"), React.createElement(ModalSheetButton, {
+      kind: "go",
+      "data-rhythm-view-copy-ok": true,
+      onClick: () => {
+        setAskCopy(false);
+        onCopyPlay();
+      }
+    }, "写す"))
+  }, React.createElement("p", {
+    className: "text-[13px] font-bold text-slate-100"
+  }, "鑑賞のオプションを、いまの演奏の設定に合わせ直します")));
+};
 const RHYTHM_OPTION_TABS = Object.freeze([['live', '演奏'], ['display', '表示'], ['volume', '音'], ['system', '軽さ・演出']]);
 const RhythmOptions = ({
   value,
@@ -44960,6 +45126,7 @@ const RhythmSongSelect = ({
   scrollToSelected = false,
   detailInfoPanel = false,
   onListen = null,
+  onListenOptions = null,
   squeezeWide = false
 }) => {
   const spot = name => typeof spotClass === 'function' ? spotClass(name) : '';
@@ -46149,7 +46316,13 @@ const RhythmSongSelect = ({
           minHeight: '52px',
           background: 'linear-gradient(90deg,#14b8a6,#0ea5e9)'
         }
-      }, "🎧 この譜面を鑑賞する"), React.createElement("p", {
+      }, "🎧 この譜面を鑑賞する"), typeof onListenOptions === 'function' && React.createElement(PlateButton, {
+        thin: true,
+        wide: true,
+        "data-rhythm-listen-options": true,
+        className: "mt-2",
+        onClick: () => onListenOptions()
+      }, "鑑賞のオプション"), React.createElement("p", {
         style: JA_WRAP_STYLE,
         className: "mt-1 text-center text-[10px] font-bold text-teal-100/80"
       }, jaWrap('鑑賞はスコア・ランキング・ビートPに載りません')));
@@ -50824,7 +50997,8 @@ const RhythmListenSongTitle = ({
 };
 const RhythmListenMvBack = ({
   runRef,
-  mv
+  mv,
+  bright = 'AUTO'
 }) => {
   const ref = useRef(null);
   const [failed, setFailed] = useState(false);
@@ -50901,9 +51075,10 @@ const RhythmListenMvBack = ({
       objectFit: 'contain'
     }
   }), React.createElement("style", null, 'main[data-rhythm-listen-mv-on],main[data-rhythm-listen-mv-on] [data-rhythm-play-area]{background:none!important}main[data-rhythm-listen-mv-on] [data-rhythm-play-area]::before{opacity:.5}main[data-rhythm-listen-mv-on] [data-rhythm-lane-svg]>polygon:first-of-type{fill-opacity:.08}main[data-rhythm-listen-mv-on] [data-rhythm-lane-svg]>polygon[fill="url(#rhythmLaneSvgFill)"]{fill-opacity:.3}'), React.createElement("div", {
+    "data-rhythm-listen-mv-dim": bright,
     className: "absolute inset-0",
     style: {
-      background: 'rgba(2,6,23,.12)'
+      background: `rgba(2,6,23,${bright === '40' ? .62 : bright === '70' ? .36 : .12})`
     }
   }), React.createElement("p", {
     "data-rhythm-listen-mv-by": true,
@@ -50931,7 +51106,8 @@ const RhythmListenBar = ({
   comboOn = true,
   onToggleJudge = null,
   onToggleCombo = null,
-  onHide = null
+  onHide = null,
+  onOptions = null
 }) => {
   const [now, setNow] = useState({
     ms: 0,
@@ -51038,7 +51214,13 @@ const RhythmListenBar = ({
     style: {
       background: 'linear-gradient(180deg,#14b8a6,#0e7490)'
     }
-  }, "Ⅱ"), React.createElement("div", {
+  }, "Ⅱ"), typeof onOptions === 'function' && React.createElement("button", {
+    type: "button",
+    "data-rhythm-listen-options": true,
+    onClick: onOptions,
+    "aria-label": "鑑賞のオプションを開く",
+    className: `${btn} min-w-0 px-0.5 text-[11px]`
+  }, "設定"), React.createElement("div", {
     className: "flex gap-1"
   }, judgeToggle, comboToggle), React.createElement("div", {
     className: "flex"
@@ -51061,7 +51243,13 @@ const RhythmListenBar = ({
     style: {
       width: `${pct}%`
     }
-  })), React.createElement("span", null, rhythmListenClock(now.total))), React.createElement("div", {
+  })), React.createElement("span", null, rhythmListenClock(now.total)), typeof onOptions === 'function' && React.createElement("button", {
+    type: "button",
+    "data-rhythm-listen-options": true,
+    onClick: onOptions,
+    "aria-label": "鑑賞のオプションを開く",
+    className: "flex min-h-[44px] shrink-0 items-center justify-center rounded-xl border border-slate-500 bg-slate-800 px-3 text-[11px] font-black text-white"
+  }, "設定")), React.createElement("div", {
     className: "mt-1.5 flex items-center justify-center gap-1.5"
   }, React.createElement("button", {
     type: "button",
@@ -51419,16 +51607,27 @@ const RhythmTapTest = ({
   const previewHands = !!(lineAdjust && (lineAdjust.preview || lineAdjust.listen));
   const lineHeightOverride = lineAdjust && Number.isFinite(Number(lineAdjust.ground)) ? Number(lineAdjust.ground) : null;
   const [effectCap, setEffectCap] = useState(() => rhythmAutoEffectMemory.level);
-  const [listenJudge, setListenJudge] = useState(() => rhythmListenFlagRead(RHYTHM_LISTEN_JUDGE_KEY, settingsIn));
-  const [listenCombo, setListenCombo] = useState(() => rhythmListenFlagRead(RHYTHM_LISTEN_COMBO_KEY, settingsIn));
+  const listenView = listenMode && lineAdjust.viewOptions ? lineAdjust.viewOptions : null;
+  const listenViewPatchRef = useRef(null);
+  listenViewPatchRef.current = listenMode && typeof lineAdjust.onViewPatch === 'function' ? lineAdjust.onViewPatch : null;
+  const [listenJudge, setListenJudge] = useState(() => listenView ? listenView.judgmentTextDisplay !== false : rhythmListenFlagRead(RHYTHM_LISTEN_JUDGE_KEY, settingsIn));
+  const [listenCombo, setListenCombo] = useState(() => listenView ? listenView.comboDisplay !== false : rhythmListenFlagRead(RHYTHM_LISTEN_COMBO_KEY, settingsIn));
   const toggleListenJudge = useCallback(() => setListenJudge(v => {
     const next = !v;
     rhythmListenFlagWrite(RHYTHM_LISTEN_JUDGE_KEY, next);
+    const put = listenViewPatchRef.current;
+    if (put) setTimeout(() => put({
+      judgmentTextDisplay: next
+    }), 0);
     return next;
   }), []);
   const toggleListenCombo = useCallback(() => setListenCombo(v => {
     const next = !v;
     rhythmListenFlagWrite(RHYTHM_LISTEN_COMBO_KEY, next);
+    const put = listenViewPatchRef.current;
+    if (put) setTimeout(() => put({
+      comboDisplay: next
+    }), 0);
     return next;
   }), []);
   const [listenBarHidden, setListenBarHidden] = useState(false);
@@ -55205,6 +55404,35 @@ const RhythmTapTest = ({
     if (canvasNotes) RHYTHM_CANVAS_RENDERER.warmSlideBands(notes);
     await run.audio.seek(target);
   };
+  const listenSeekRef = useRef(listenSeek);
+  listenSeekRef.current = listenSeek;
+  const listenResumeMs = listenMode && Number(lineAdjust.resumeMs) > 0 ? Number(lineAdjust.resumeMs) : 0;
+  useEffect(() => {
+    if (!listenResumeMs) return;
+    let done = false;
+    const id = setInterval(() => {
+      if (done) return;
+      const run = runRef.current;
+      const a = run && run.audio;
+      if (!a || run.paused || run.finished) return;
+      const now = Number(a.songTimeMs && a.songTimeMs()) || 0;
+      if (now <= 50) return;
+      done = true;
+      clearInterval(id);
+      void listenSeekRef.current(listenResumeMs - now);
+    }, 150);
+    return () => {
+      done = true;
+      clearInterval(id);
+    };
+  }, [listenResumeMs]);
+  const openListenOptions = listenMode && typeof lineAdjust.onViewOptions === 'function' ? () => {
+    const run = runRef.current;
+    if (countdownStep !== null || songIntroRef.current || !run || run.finished) return;
+    const ms = Number(run.audio && run.audio.songTimeMs && run.audio.songTimeMs()) || 0;
+    if (!run.paused) pause();
+    lineAdjust.onViewOptions(ms);
+  } : null;
   const pause = () => {
     const run = runRef.current;
     if (countdownStep !== null) return;
@@ -56796,7 +57024,8 @@ const RhythmTapTest = ({
     }
   }), listenMv && React.createElement(RhythmListenMvBack, {
     runRef: runRef,
-    mv: listenMv
+    mv: listenMv,
+    bright: rhythmFxPick(settings, 'stageBright')
   }), songIntro && (() => {
     const introTitle = rhythmSongFullName(song),
       introTitleFont = (() => {
@@ -57051,7 +57280,7 @@ const RhythmTapTest = ({
     style: {
       textShadow: '0 1px 4px rgba(2,6,23,.92)'
     }
-  }))), listenMode ? listenBarHidden ? React.createElement(RhythmListenReveal, {
+  }))), listenMode && settings && settings.viewSongTitle === false && React.createElement("style", null, '[data-rhythm-hud-songline]{visibility:hidden!important}'), listenMode ? listenBarHidden ? React.createElement(RhythmListenReveal, {
     onShow: () => setListenBarHidden(false),
     paused: view.status === 'paused'
   }) : React.createElement(RhythmListenBar, {
@@ -57068,7 +57297,8 @@ const RhythmTapTest = ({
     comboOn: listenCombo,
     onToggleJudge: toggleListenJudge,
     onToggleCombo: toggleListenCombo,
-    onHide: () => setListenBarHidden(true)
+    onHide: () => setListenBarHidden(true),
+    onOptions: openListenOptions
   }) : lineAdjust && React.createElement(RhythmLineAdjustPanel, {
     adjust: lineAdjust,
     onBump: () => setSkyLineTick(n => n + 1),
@@ -87725,6 +87955,7 @@ function RhythmSongSelectScreen({
   onOpenRanking,
   onPlaySong,
   onListenSong = null,
+  onListenOptions = null,
   onToggleRhythmSetting,
   quickClearCounts,
   quickRhythmBackgroundVisible,
@@ -88268,6 +88499,7 @@ function RhythmSongSelectScreen({
     spotClass: spotClass,
     onPlay: onPlaySong,
     onListen: debugAll || raidChallenge ? null : onListenSong,
+    onListenOptions: debugAll || raidChallenge ? null : onListenOptions,
     notice: debugAll ? null : React.createElement(AssistantBubble, {
       scene: "rhythmHome",
       compact: true
@@ -355005,8 +355237,69 @@ function MonsterHeroGame() {
       key: p.key + 1
     } : p)
   } : null;
-  const startRhythmListen = (song, difficulty, opts = null) => {
+  const [rhythmViewOptions, setRhythmViewOptions] = useState(null);
+  const rhythmViewOptionsRef = useRef(null);
+  const [rhythmViewSheet, setRhythmViewSheet] = useState(null);
+  const [rhythmListenGen, setRhythmListenGen] = useState(0);
+  const [rhythmListenResumeMs, setRhythmListenResumeMs] = useState(0);
+  const rhythmViewFromPlay = () => {
+    const flags = {};
+    try {
+      if (typeof rhythmListenFlagRead === 'function') {
+        flags.judge = rhythmListenFlagRead(RHYTHM_LISTEN_JUDGE_KEY, rhythmSettings);
+        flags.combo = rhythmListenFlagRead(RHYTHM_LISTEN_COMBO_KEY, rhythmSettings);
+      }
+    } catch (e) {}
+    return rhythmViewOptionsFromPlay(rhythmSettings, flags);
+  };
+  const ensureRhythmViewOptions = async () => {
+    if (rhythmViewOptionsRef.current) return rhythmViewOptionsRef.current;
+    let saved = null;
+    try {
+      saved = await storeGet(RHYTHM_VIEW_OPTIONS_KEY, null, false);
+    } catch (e) {
+      saved = null;
+    }
+    let value;
+    if (rhythmViewOptionsSaved(saved)) value = normalizeRhythmViewOptions(saved);else {
+      value = rhythmViewFromPlay();
+      try {
+        await saveRhythmViewOptions(value);
+      } catch (e) {}
+    }
+    rhythmViewOptionsRef.current = value;
+    setRhythmViewOptions(value);
+    return value;
+  };
+  const changeRhythmViewOptions = next => {
+    const value = normalizeRhythmViewOptions(next);
+    rhythmViewOptionsRef.current = value;
+    setRhythmViewOptions(value);
+    void saveRhythmViewOptions(value);
+    return value;
+  };
+  const openRhythmViewSheet = async (resumeMs = null) => {
+    const value = await ensureRhythmViewOptions();
+    setRhythmViewSheet(resumeMs === null ? {
+      from: 'select'
+    } : {
+      from: 'listen',
+      resumeMs: Math.max(0, Number(resumeMs) || 0),
+      before: JSON.stringify(value)
+    });
+  };
+  const closeRhythmViewSheet = () => {
+    const sheet = rhythmViewSheet;
+    setRhythmViewSheet(null);
+    if (sheet && sheet.from === 'listen' && sheet.before !== JSON.stringify(rhythmViewOptionsRef.current)) {
+      setRhythmListenResumeMs(sheet.resumeMs);
+      setRhythmListenGen(g => g + 1);
+    }
+  };
+  const startRhythmListen = async (song, difficulty, opts = null) => {
     if (!song || !difficulty) return;
+    await ensureRhythmViewOptions();
+    setRhythmListenResumeMs(0);
     if (rhythmSongLocked(song.songId, RHYTHM_SONG_OWNED.get())) return;
     if (!rhythmChartPlayable(song, difficulty.id)) return;
     if (rhythmSettings.quietDuringPlay) RHYTHM_QUIET_MODE.enter();
@@ -355029,7 +355322,19 @@ function MonsterHeroGame() {
     mv: !!(rhythmPlay && rhythmPlay.mv),
     onEnd: leaveRhythmListen,
     onFix: leaveRhythmListen,
-    onLoop: leaveRhythmListen
+    onLoop: leaveRhythmListen,
+    viewOptions: rhythmViewOptions,
+    resumeMs: rhythmListenResumeMs,
+    onViewPatch: patch => {
+      const cur = rhythmViewOptionsRef.current;
+      if (cur) changeRhythmViewOptions({
+        ...cur,
+        ...patch
+      });
+    },
+    onViewOptions: ms => {
+      void openRhythmViewSheet(ms);
+    }
   };
   const saveAndTryRhythmLineAdjust = async () => {
     const cur = rhythmLineAdjust;
@@ -370653,12 +370958,12 @@ function MonsterHeroGame() {
       onClose: () => setBeatRankFx(null)
     }), gameState === 'RHYTHM_PLAY' && rhythmPlay && React.createElement(RhythmTapTest, {
       dungeon: rhythmPlay.from === 'dungeon' ? rhythmPlay.dungeon || null : null,
-      key: rhythmPlay.from === 'lineAdjust' && rhythmLineAdjust ? `line-adjust-${rhythmLineAdjust.key}` : rhythmPlay.from === 'preview' && rhythmPreview ? `option-preview-${rhythmPreview.key}` : undefined,
+      key: rhythmPlay.from === 'lineAdjust' && rhythmLineAdjust ? `line-adjust-${rhythmLineAdjust.key}` : rhythmPlay.from === 'preview' && rhythmPreview ? `option-preview-${rhythmPreview.key}` : rhythmPlay.from === 'listen' ? `listen-${rhythmListenGen}` : undefined,
       raidPlay: rhythmPlay.from === 'raid',
       holdResultCount: rhythmPlay.from === 'raid' && !!raidDamageFx,
       song: rhythmPlay.song,
       difficulty: rhythmPlay.difficulty,
-      settings: rhythmPlay.from === 'multi' ? rhythmMultiPlaySettings : rhythmPlay.from === 'preview' && rhythmPreview ? rhythmPreview.draft : rhythmSettings,
+      settings: rhythmPlay.from === 'listen' && rhythmViewOptions ? rhythmViewOptions : rhythmPlay.from === 'multi' ? rhythmMultiPlaySettings : rhythmPlay.from === 'preview' && rhythmPreview ? rhythmPreview.draft : rhythmSettings,
       monsterEntries: rhythmMonsterNoteEntries,
       breederName: breederName,
       multi: rhythmPlay.from === 'multi',
@@ -371045,7 +371350,12 @@ function MonsterHeroGame() {
         rhythmResetAutoEffect();
         return saved;
       }
-    })), gameState === 'RHYTHM_OPTIONS' && React.createElement(RhythmOptions, {
+    })), rhythmViewSheet && rhythmViewOptions && (gameState === 'RHYTHM_DEMO_HOME' || gameState === 'RHYTHM_PLAY') && React.createElement(RhythmViewOptionsSheet, {
+      value: rhythmViewOptions,
+      onChange: changeRhythmViewOptions,
+      onClose: closeRhythmViewSheet,
+      onCopyPlay: () => changeRhythmViewOptions(rhythmViewFromPlay())
+    }), gameState === 'RHYTHM_OPTIONS' && React.createElement(RhythmOptions, {
       value: rhythmSettings,
       initialDraft: rhythmOptionsDraft,
       onPreview: startRhythmOptionPreview,
@@ -371128,6 +371438,9 @@ function MonsterHeroGame() {
         setGameState('RHYTHM_RANKING');
       },
       onListenSong: startRhythmListen,
+      onListenOptions: () => {
+        void openRhythmViewSheet();
+      },
       onPlaySong: (song, difficulty) => {
         if (rhythmSongLocked(song.songId, RHYTHM_SONG_OWNED.get())) return;
         if (rhythmSettings.quietDuringPlay) RHYTHM_QUIET_MODE.enter();

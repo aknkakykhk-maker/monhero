@@ -13,6 +13,78 @@
 // つまむスライダーも残す。指で大きく動かすときはこちらのほうが速い。
 // タブは4つ(2026-10-13 社長の選択「案1 タブ4つ+よく触るものを上」)。保存キー・値は変えず、並べ替えと見出しだけ。
 // id は前のまま使う(live=演奏 / volume=音 / system=軽さ・演出)。display(表示)はライブにあった表示の項目を分けたもの
+// ===== 鑑賞専用のオプションの窓(2026-12-11 r1211-028 社長「モンビーの鑑賞でもオプション設定がほしい。鑑賞専用のオプションとして扱いたい」) =====
+// 曲えらびの鑑賞の札(始める前)と、鑑賞中の操作の帯から開く。値は鑑賞専用のキー(mh_rhythm_view_options_v1)にだけ書き、演奏の設定は変えない。
+// 項目は社長が選んだ4つのまとまり: ①ノーツの速さ ②画面の表示 ③音 ④見た目。変えるとその場で保存する(onChange)。
+//   mv … MV鑑賞の曲か(明るさの注に使う)・onCopyPlay … 演奏の設定を写し直す(押すと確かめてから)
+const RHYTHM_VIEW_BRIGHT_CHOICES=Object.freeze([['AUTO','100%'],['70','70%'],['40','40%']]);
+const RhythmViewOptionsSheet=({value,onChange,onClose,onCopyPlay=null,closeLabel='閉じる'})=>{
+  const v=value||DEFAULT_RHYTHM_SETTINGS;
+  const [askCopy,setAskCopy]=useState(false);
+  const set=(key,next)=>onChange({...v,[key]:next});
+  const setFx=(key,next)=>{const fx={...(v.fx||{})};if(next==='AUTO')delete fx[key];else fx[key]=next;onChange({...v,fx});};
+  const bright=(v.fx&&['70','40'].includes(v.fx.stageBright))?v.fx.stageBright:'AUTO';
+  const head='mt-3 mb-1 text-[16px] font-black text-cyan-100 first:mt-0';
+  const sub='text-[11px] font-bold text-slate-400';
+  const lamps='grid grid-cols-2 gap-2';
+  // 数値: 「−粗」「−細」大きな数字「＋細」「＋粗」(演奏のオプションと同じ形・44px)
+  const num=(key,label,min,max,step,fine,coarse,{decimals=0,suffix=''}={})=>{
+    const cur=Number(v[key]);const show=`${decimals?cur.toFixed(decimals):cur}${suffix}`;
+    const sign=a=>`${a>0?'+':'−'}${decimals?Math.abs(a).toFixed(decimals):Math.abs(a)}`;
+    const b=a=><button type="button" data-rhythm-view-nudge={`${key}${a>0?'+':''}${a}`} aria-label={`${label}を${sign(a)}`} disabled={a<0?cur<=min:cur>=max}
+      onClick={()=>set(key,rhythmNudgeOptionValue(cur,min,max,step,a))}
+      className="min-h-[44px] min-w-0 whitespace-nowrap rounded-xl border border-[#55618a] bg-[#2a3350] px-0.5 text-[13px] font-black tabular-nums text-slate-100 shadow-[0_2px_0_#0c1020] active:translate-y-[2px] active:shadow-none disabled:opacity-35">{sign(a)}</button>;
+    return <div data-rhythm-view-num={key} className="py-1.5">
+      <p className="mb-1 text-[13px] font-black text-slate-100">{label}</p>
+      <div className="grid grid-cols-[1fr_1fr_minmax(56px,1.3fr)_1fr_1fr] items-center gap-1">
+        {b(-coarse)}{b(-fine)}
+        <output className="min-h-[44px] whitespace-nowrap rounded-xl border border-amber-300/50 bg-slate-950 text-center text-[16px] font-black leading-[42px] tabular-nums text-amber-200 min-[360px]:text-[20px]">{show}</output>
+        {b(fine)}{b(coarse)}
+      </div>
+    </div>;
+  };
+  const lamp=(key,label)=><LampToggle data-rhythm-view-lamp={key} on={v[key]!==false} onChange={on=>set(key,on)} label={label}/>;
+  const seg=(key,label,items,pick=null,put=null)=><div data-rhythm-view-seg={key} className="py-1.5">
+    <p className="mb-1 text-[13px] font-black text-slate-100">{label}</p>
+    {/* 4つまでは1段、それより多いときは4つずつの段に折る(320幅でも字が切れない) */}
+    <div className={`grid gap-1 ${items.length===3?'grid-cols-3':items.length===2?'grid-cols-2':'grid-cols-4'}`}>
+      {items.map(([id,text])=>{const on=(pick!=null?pick:v[key])===id;
+        return <button type="button" key={id} data-rhythm-view-choice={`${key}:${id}`} aria-pressed={on} onClick={()=>put?put(id):set(key,id)}
+          className={`min-h-[44px] min-w-0 rounded-xl border px-0.5 text-[11px] font-black leading-tight ${on?'border-[#fde047] bg-[#151b30] text-[#fde047] shadow-[inset_0_3px_0_rgba(0,0,0,.45)]':'border-[#55618a] bg-[#2a3350] text-slate-100 shadow-[0_2px_0_#0c1020] active:translate-y-[2px] active:shadow-none'}`}
+          style={JA_WRAP_STYLE}>{jaWrap(text)}</button>;})}
+    </div>
+  </div>;
+  const footer=<>
+    {typeof onCopyPlay==='function'&&<ModalSheetButton data-rhythm-view-copy onClick={()=>setAskCopy(true)}>演奏から写す</ModalSheetButton>}
+    <ModalSheetButton back kind="go" data-rhythm-view-close onClick={onClose}>{closeLabel}</ModalSheetButton>
+  </>;
+  return <ModalSheet title="鑑賞のオプション" onClose={onClose} footer={footer} zIndex={MODAL_Z.dialog+5} dataProps={{'data-rhythm-view-options':''}}>
+    <p className={sub}>鑑賞だけに効きます(演奏とは別)</p>
+    <h4 className={head}>ノーツの速さ</h4>
+    {num('noteSpeed','速さ',RHYTHM_NOTE_SPEED_MIN,RHYTHM_NOTE_SPEED_MAX,RHYTHM_NOTE_SPEED_STEP,.1,1,{decimals:1})}
+    <h4 className={head}>画面の表示</h4>
+    <div className={lamps}>
+      {lamp('judgmentTextDisplay','判定の文字')}{lamp('fastSlowDisplay','FAST・SLOW')}
+      {lamp('comboDisplay','コンボ数')}{lamp('viewSongTitle','曲名')}
+    </div>
+    <h4 className={head}>音</h4>
+    {num('bgmVolume','曲の音量',0,RHYTHM_VOLUME_MAX,1,1,10,{suffix:'%'})}
+    <div className="py-1.5">{lamp('noteSeEnabled','叩く音')}</div>
+    {v.noteSeEnabled!==false&&num('noteSeVolume','叩く音の音量',0,RHYTHM_NOTE_SE_VOLUME_MAX,1,1,10,{suffix:'%'})}
+    <h4 className={head}>見た目</h4>
+    {seg('notePalette','ノーツの色',RHYTHM_NOTE_PALETTE_CHOICES)}
+    {seg('noteShape','ノーツの形',RHYTHM_NOTE_SHAPE_CHOICES)}
+    {num('noteSize','ノーツの大きさ',80,120,5,5,10,{suffix:'%'})}
+    {seg('laneGlow','レーンの光',RHYTHM_LANE_GLOW_LABELS)}
+    {seg('stageEffect','背景の演出',RHYTHM_STAGE_EFFECT_LABELS)}
+    {seg('stageBright','背景・MVの明るさ',RHYTHM_VIEW_BRIGHT_CHOICES,bright,id=>setFx('stageBright',id))}
+    <p className={`${sub} mt-1`}>MV鑑賞では明るさだけ効きます</p>
+    {askCopy&&<ModalSheet title="演奏の設定を写しますか" onClose={()=>setAskCopy(false)} zIndex={MODAL_Z.dialog+6}
+      footer={<><ModalSheetButton back onClick={()=>setAskCopy(false)}>キャンセル</ModalSheetButton><ModalSheetButton kind="go" data-rhythm-view-copy-ok onClick={()=>{setAskCopy(false);onCopyPlay();}}>写す</ModalSheetButton></>}>
+      <p className="text-[13px] font-bold text-slate-100">鑑賞のオプションを、いまの演奏の設定に合わせ直します</p>
+    </ModalSheet>}
+  </ModalSheet>;
+};
 const RHYTHM_OPTION_TABS=Object.freeze([['live','演奏'],['display','表示'],['volume','音'],['system','軽さ・演出']]);
 const RhythmOptions=({value,onSave,onBack,onCalibrate=null,onLineAdjust=null,calibrationResult=null,onClearCalibration=null,onPreview=null,initialDraft=null})=>{
   // 「▶ 見てみる」の見本から戻ったときは、そのときの下書き(initialDraft)から続ける(保存前の変更を消さない。2026-11-11)
@@ -1058,7 +1130,7 @@ const rhythmSelectNoticeOpen=(state,playedSongCount,isShortScreen)=>isShortScree
   :(!state.noticeTouched&&playedSongCount>=RHYTHM_NOTICE_FOLD_PLAYED_SONGS?false:state.noticeOpen);
 const RhythmSongSelect=({songs,difficulties,bestRecords,onPlay,notice=null,noticeHidden=0,footer=null,actionExtra=null,emptyText='遊べる譜面がまだありません。',spotClass=null,
   songId='',difficultyId='',onSongId=null,onDifficultyId=null,view=null,onView=null,
-  listScrollTop=null,onListScrollTop=null,toolbarExtra=null,playLabel='決定',playDisabled=false,hideRandom=false,unlockAll=false,songLock=null,scrollToSelected=false,detailInfoPanel=false,onListen=null,squeezeWide=false})=>{
+  listScrollTop=null,onListScrollTop=null,toolbarExtra=null,playLabel='決定',playDisabled=false,hideRandom=false,unlockAll=false,songLock=null,scrollToSelected=false,detailInfoPanel=false,onListen=null,onListenOptions=null,squeezeWide=false})=>{
   const spot=name=>(typeof spotClass==='function'?spotClass(name):'');
   // 演奏へ入る前に、タップ音を作り置きしておく
   useEffect(()=>{RHYTHM_NOTE_SE_RUNTIME.prepare?.();},[]);
@@ -1903,6 +1975,8 @@ const RhythmSongSelect=({songs,difficulties,bestRecords,onPlay,notice=null,notic
           </div>:<button type="button" data-rhythm-listen-start onClick={()=>{setArtZoom(false);onListen(song,pick);}}
             className="mt-2 min-h-[52px] w-full rounded-xl text-sm font-black text-white"
             style={{minHeight:'52px',background:'linear-gradient(90deg,#14b8a6,#0ea5e9)'}}>🎧 この譜面を鑑賞する</button>}
+          {/* 鑑賞専用のオプション(r1211-028)。始める前にここから開ける(鑑賞中は操作の帯の「設定」から) */}
+          {typeof onListenOptions==='function'&&<PlateButton thin wide data-rhythm-listen-options className="mt-2" onClick={()=>onListenOptions()}>鑑賞のオプション</PlateButton>}
           <p style={JA_WRAP_STYLE} className="mt-1 text-center text-[10px] font-bold text-teal-100/80">{jaWrap('鑑賞はスコア・ランキング・ビートPに載りません')}</p>
         </div>;})()}
       <button type="button" data-rhythm-song-art-close onClick={()=>setArtZoom(false)}

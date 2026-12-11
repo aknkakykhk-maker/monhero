@@ -12870,8 +12870,54 @@ function MonsterHeroGame() {
   //   from:'listen' は記録を何も残さない: スコア・自己ベスト・全国ランキング・ビートP・周回・ミッション・日課・実績・相棒のどれにも入れない
   //   (曲の終わりは結果の画面へ行かず曲えらびへ戻る。onComplete も呼ばれないが、念のため受け口でも弾く)。保存するキーは増やさない
   // opts.mv … MV鑑賞(r1126-106 追記4)。MV のある曲だけ。背景に MV を音なしで流し、曲の時刻に合わせる(30-rhythm-play.jsx の RhythmListenMvBack)
-  const startRhythmListen = (song, difficulty, opts = null) => {
+  // ===== 鑑賞専用のオプション(2026-12-11 r1211-028) =====
+  // 鑑賞のときだけ、演奏の設定の代わりにこの値を演奏画面へ渡す。保存は新しいキー(RHYTHM_VIEW_OPTIONS_KEY)だけ。
+  // 初めて使うとき(キーが無い・壊れている)は、その時の演奏の設定を写して保存する(写したあとは別々・r1211-028)
+  const [rhythmViewOptions, setRhythmViewOptions] = useState(null);
+  const rhythmViewOptionsRef = useRef(null);
+  // 窓: null / { from:'select' } / { from:'listen', resumeMs, before }(鑑賞中に開いた時は、曲の位置と開く前の値を持つ)
+  const [rhythmViewSheet, setRhythmViewSheet] = useState(null);
+  // 鑑賞中に設定を変えて閉じたら、演奏画面を作り直して同じ位置から続ける(ノーツの色・形などは始める時にしか当てないため)
+  const [rhythmListenGen, setRhythmListenGen] = useState(0);
+  const [rhythmListenResumeMs, setRhythmListenResumeMs] = useState(0);
+  const rhythmViewFromPlay = () => {
+    const flags = {};
+    try { if (typeof rhythmListenFlagRead === 'function') { flags.judge = rhythmListenFlagRead(RHYTHM_LISTEN_JUDGE_KEY, rhythmSettings); flags.combo = rhythmListenFlagRead(RHYTHM_LISTEN_COMBO_KEY, rhythmSettings); } } catch (e) {}
+    return rhythmViewOptionsFromPlay(rhythmSettings, flags);
+  };
+  const ensureRhythmViewOptions = async () => {
+    if (rhythmViewOptionsRef.current) return rhythmViewOptionsRef.current;
+    let saved = null;
+    try { saved = await storeGet(RHYTHM_VIEW_OPTIONS_KEY, null, false); } catch (e) { saved = null; }
+    let value;
+    if (rhythmViewOptionsSaved(saved)) value = normalizeRhythmViewOptions(saved);
+    else { value = rhythmViewFromPlay(); try { await saveRhythmViewOptions(value); } catch (e) {} }
+    rhythmViewOptionsRef.current = value; setRhythmViewOptions(value);
+    return value;
+  };
+  const changeRhythmViewOptions = next => {
+    const value = normalizeRhythmViewOptions(next);
+    rhythmViewOptionsRef.current = value; setRhythmViewOptions(value);
+    void saveRhythmViewOptions(value);
+    return value;
+  };
+  const openRhythmViewSheet = async (resumeMs = null) => {
+    const value = await ensureRhythmViewOptions();
+    setRhythmViewSheet(resumeMs === null ? { from:'select' } : { from:'listen', resumeMs: Math.max(0, Number(resumeMs) || 0), before: JSON.stringify(value) });
+  };
+  const closeRhythmViewSheet = () => {
+    const sheet = rhythmViewSheet;
+    setRhythmViewSheet(null);
+    // 鑑賞中に開いて値を変えたら、同じ位置から作り直す。変えていなければ一時停止の窓のまま(再開はいつもどおり)
+    if (sheet && sheet.from === 'listen' && sheet.before !== JSON.stringify(rhythmViewOptionsRef.current)) {
+      setRhythmListenResumeMs(sheet.resumeMs);
+      setRhythmListenGen(g => g + 1);
+    }
+  };
+  const startRhythmListen = async (song, difficulty, opts = null) => {
     if (!song || !difficulty) return;
+    await ensureRhythmViewOptions();
+    setRhythmListenResumeMs(0);
     if (rhythmSongLocked(song.songId, RHYTHM_SONG_OWNED.get())) return; // 買っていない曲は流さない
     // 難易度の鍵は見ない(2026-11-24 r1119-168: 鑑賞ははじめから HELL まで。記録は何も残さないので演奏の解放には響かない)
     if (!rhythmChartPlayable(song, difficulty.id)) return; // 譜面の無い難易度は流さない
@@ -12881,7 +12927,11 @@ function MonsterHeroGame() {
     setGameState('RHYTHM_PLAY');
   };
   const leaveRhythmListen = () => { setRhythmPlay(null); setGameState('RHYTHM_DEMO_HOME'); };
-  const rhythmListenProps = { phase:'try', listen:true, mv: !!(rhythmPlay && rhythmPlay.mv), onEnd: leaveRhythmListen, onFix: leaveRhythmListen, onLoop: leaveRhythmListen };
+  const rhythmListenProps = { phase:'try', listen:true, mv: !!(rhythmPlay && rhythmPlay.mv), onEnd: leaveRhythmListen, onFix: leaveRhythmListen, onLoop: leaveRhythmListen,
+    // 鑑賞専用のオプション(r1211-028)。viewOptions … 演奏画面が判定・コンボの入/切の初めの値に使う / onViewPatch … 帯の「判定」「コンボ」の入/切を鑑賞のオプションへ書く
+    viewOptions: rhythmViewOptions, resumeMs: rhythmListenResumeMs,
+    onViewPatch: patch => { const cur = rhythmViewOptionsRef.current; if (cur) changeRhythmViewOptions({ ...cur, ...patch }); },
+    onViewOptions: ms => { void openRhythmViewSheet(ms); } };
   const saveAndTryRhythmLineAdjust = async () => {
     const cur = rhythmLineAdjust;
     if (!cur) return;
@@ -22621,7 +22671,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
 
         {raidDamageFx&&((gameState==='RHYTHM_PLAY'&&rhythmPlay&&rhythmPlay.from==='raid')||gameState==='RAID_JACK_DEBUG')&&<RaidJackDamageFx key={raidDamageFx.key} fx={raidDamageFx} onDone={()=>setRaidDamageFx(null)}/>}
         {beatRankFx&&beatRankFx.ready&&gameState==='RHYTHM_PLAY'&&<PlayerRankUpFx kind="beat" from={beatRankFx.from} to={beatRankFx.to} gains={beatRankFx.gains} onClose={()=>setBeatRankFx(null)}/>}
-        {gameState==='RHYTHM_PLAY'&&rhythmPlay&&<RhythmTapTest dungeon={rhythmPlay.from==='dungeon'?rhythmPlay.dungeon||null:null} key={rhythmPlay.from==='lineAdjust'&&rhythmLineAdjust?`line-adjust-${rhythmLineAdjust.key}`:rhythmPlay.from==='preview'&&rhythmPreview?`option-preview-${rhythmPreview.key}`:undefined} raidPlay={rhythmPlay.from==='raid'} holdResultCount={rhythmPlay.from==='raid'&&!!raidDamageFx} song={rhythmPlay.song} difficulty={rhythmPlay.difficulty} settings={rhythmPlay.from==='multi'?rhythmMultiPlaySettings:rhythmPlay.from==='preview'&&rhythmPreview?rhythmPreview.draft:rhythmSettings} monsterEntries={rhythmMonsterNoteEntries} breederName={breederName} multi={rhythmPlay.from==='multi'} multiRewardScale={rhythmPlay.from==='multi'?rhythmMultiTotalScale(rhythmPlay.multiCount,rhythmPlay.multiStreak,rhythmPlay.multiCpus):1} bestRecord={rhythmBestRecord(rhythmBestRecords,rhythmPlay.song.songId,rhythmPlay.difficulty.id)} quickRunAward={rhythmPlayRunAward} beatRankAward={beatRankAward}
+        {gameState==='RHYTHM_PLAY'&&rhythmPlay&&<RhythmTapTest dungeon={rhythmPlay.from==='dungeon'?rhythmPlay.dungeon||null:null} key={rhythmPlay.from==='lineAdjust'&&rhythmLineAdjust?`line-adjust-${rhythmLineAdjust.key}`:rhythmPlay.from==='preview'&&rhythmPreview?`option-preview-${rhythmPreview.key}`:rhythmPlay.from==='listen'?`listen-${rhythmListenGen}`:undefined} raidPlay={rhythmPlay.from==='raid'} holdResultCount={rhythmPlay.from==='raid'&&!!raidDamageFx} song={rhythmPlay.song} difficulty={rhythmPlay.difficulty} settings={rhythmPlay.from==='listen'&&rhythmViewOptions?rhythmViewOptions:rhythmPlay.from==='multi'?rhythmMultiPlaySettings:rhythmPlay.from==='preview'&&rhythmPreview?rhythmPreview.draft:rhythmSettings} monsterEntries={rhythmMonsterNoteEntries} breederName={breederName} multi={rhythmPlay.from==='multi'} multiRewardScale={rhythmPlay.from==='multi'?rhythmMultiTotalScale(rhythmPlay.multiCount,rhythmPlay.multiStreak,rhythmPlay.multiCpus):1} bestRecord={rhythmBestRecord(rhythmBestRecords,rhythmPlay.song.songId,rhythmPlay.difficulty.id)} quickRunAward={rhythmPlayRunAward} beatRankAward={beatRankAward}
           onRankBarFull={()=>setBeatRankFx(f=>f&&!f.ready?{...f,ready:true}:f)} onRankBarStart={()=>setBeatRankFx(f=>f&&!f.started?{...f,started:true}:f)} onRankBarDone={()=>setBeatRankBarPlaying(false)} onComplete={async(result,merged)=>{
           // デバッグ画面の試作曲(RHYTHM_PROTO_SONGS)は、何も残さない。周回の報酬・経験値・自己ベスト・クリア回数・
           // 実績・全国ランキングのどれにも入れない(CLAUDE.md ⑦。試作は公開しない曲なので、記録に混ぜない)
@@ -22846,6 +22896,9 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
           {/* 部屋の上に重ねるソロと同じオプション。タイミング調整・判定ラインを実際の画面で合わせる、は演奏を始めるので部屋の中では出さない */}
           <RhythmOptions value={rhythmSettings} onBack={()=>setRhythmMultiOptionsOpen(false)} onSave={async draft=>{const saved=await saveRhythmSettings(draft);setRhythmSettings(saved);rhythmResetAutoEffect();return saved;}}/>
         </div>}
+        {/* 鑑賞専用のオプションの窓(r1211-028)。曲えらび・鑑賞中のどちらから開いても同じ窓 */}
+        {rhythmViewSheet&&rhythmViewOptions&&(gameState==='RHYTHM_DEMO_HOME'||gameState==='RHYTHM_PLAY')&&<RhythmViewOptionsSheet value={rhythmViewOptions} onChange={changeRhythmViewOptions} onClose={closeRhythmViewSheet}
+          onCopyPlay={()=>changeRhythmViewOptions(rhythmViewFromPlay())}/>}
         {gameState==='RHYTHM_OPTIONS'&&<RhythmOptions value={rhythmSettings} initialDraft={rhythmOptionsDraft} onPreview={startRhythmOptionPreview} onBack={()=>{setRhythmOptionsDraft(null);setGameState(rhythmOptionsBack);}} onCalibrate={()=>{setRhythmOptionsDraft(null);startRhythmCalibration();}} onLineAdjust={()=>{setRhythmOptionsDraft(null);startRhythmLineAdjust();}} calibrationResult={rhythmCalibrationResult} onClearCalibration={()=>setRhythmCalibrationResult(null)} onSave={async draft=>{const saved=await saveRhythmSettings(draft);setRhythmSettings(saved);setRhythmOptionsDraft(null);rhythmResetAutoEffect();return saved;}}/>}
 
         {/* 音ゲー体験版のホーム。デバッグ画面をそのまま公開しないために作った、正式導線の最小構成。
@@ -22886,6 +22939,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
             onOpenOptions={()=>{setRhythmOptionsBack('RHYTHM_DEMO_HOME');setGameState('RHYTHM_OPTIONS');}}
             onOpenRanking={(song)=>{loadRhythmRanking(song);setGameState('RHYTHM_RANKING');}}
             onListenSong={startRhythmListen}
+            onListenOptions={()=>{void openRhythmViewSheet();}}
             onPlaySong={(song,difficulty)=>{/* 全画面へ入れるのは「指で押した直後」だけなので、決定を押したこの場で頼む。\n              画面が変わってから頼むと、ブラウザに断られる */if(rhythmSongLocked(song.songId,RHYTHM_SONG_OWNED.get()))return;/* 買っていない有料の曲は始めない(画面でも止めているが、ここでも止める) */if(rhythmSettings.quietDuringPlay)RHYTHM_QUIET_MODE.enter();if(raidRhythm){void startRaidJackRhythmPlay(song,difficulty);return;}setRhythmPlay({song,difficulty,from:'demo'});setGameState('RHYTHM_PLAY');}}
             quickClearCounts={quickClearCounts}
             quickRhythmBackgroundVisible={quickRhythmBackgroundVisible}

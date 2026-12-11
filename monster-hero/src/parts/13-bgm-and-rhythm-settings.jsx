@@ -1161,6 +1161,26 @@ const normalizeRhythmSettings = value => {
     noteShape:RHYTHM_NOTE_SHAPE_CHOICES.some(([id])=>id===source.noteShape)?source.noteShape:DEFAULT_RHYTHM_SETTINGS.noteShape,
   };
 };
+// ===== 鑑賞専用のオプション(2026-12-11 r1211-028 社長「モンビーの鑑賞でもオプション設定がほしい。鑑賞専用のオプションとして扱いたい」) =====
+// 曲えらびの「🎧 この譜面を鑑賞する」(通常鑑賞・MV鑑賞)のときだけ効く。演奏の設定(mh_rhythm_settings_v1)とは別の新しいキーに持ち、
+// 鑑賞で変えても演奏の設定は変わらない(逆も同じ)。中身は演奏の設定と同じ形(normalizeRhythmSettings を通す)+ 鑑賞だけの項目。
+//   viewSongTitle … 左上の曲名とジャケットを出すか(鑑賞だけ・既定は出す)
+// 初めて使うとき(キーが無い・壊れている)は、その時の演奏の設定を写して保存する(写したあとは別々)。
+// 判定の文字・コンボ数は、前からある鑑賞の入/切(mh_rhythm_listen_judge_v1 / combo_v1)を引き継ぐ(そのキーは読むだけ)
+const RHYTHM_VIEW_OPTIONS_KEY = 'mh_rhythm_view_options_v1';
+const normalizeRhythmViewOptions = value => {
+  const source=value&&typeof value==='object'&&!Array.isArray(value)?value:{};
+  return {...normalizeRhythmSettings(source), viewSongTitle:source.viewSongTitle!==false};
+};
+// 保存値が鑑賞のオプションとして読めるか(読めないときは演奏の設定から作り直す)
+const rhythmViewOptionsSaved = value => !!value&&typeof value==='object'&&!Array.isArray(value)&&Object.keys(value).length>0;
+const rhythmViewOptionsFromPlay = (play, flags = {}) => {
+  const base=play&&typeof play==='object'?play:{};
+  const out={...base, viewSongTitle:true};
+  if(typeof flags.judge==='boolean'){out.judgmentTextDisplay=flags.judge;if(!flags.judge)out.fastSlowDisplay=false;}
+  if(typeof flags.combo==='boolean')out.comboDisplay=flags.combo;
+  return normalizeRhythmViewOptions(out);
+};
 const emptyRhythmBestRecord = () => ({bestScore:0,maxCombo:0,played:false,clear:false,fullCombo:false,allExcellent:false,allMarvelous:false,judgments:Object.fromEntries(RHYTHM_JUDGMENT_IDS.map(id=>[id,0]))});
 const normalizeRhythmBestRecord = value => {
   const source=value&&typeof value==='object'&&!Array.isArray(value)?value:{};
