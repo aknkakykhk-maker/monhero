@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // ビートクエストのターン制の戦い(T1・r1211-026)を、見る印の端末で実際に遊んで止め絵(と音つき動画)に撮る。
-//   node tools/mode/beat-quest-turn-shots.js --out <フォルダ> [--sizes 390x844,320x568] [--turns 4] [--video] [--fps 20] [--run]
+//   node tools/mode/beat-quest-turn-shots.js --out <フォルダ> [--sizes 390x844,320x568] [--turns 4] [--video] [--fps 20] [--run] [--boss --tier 3 --habits crit,heavy,drain --foe-big]
 // --sheet … 始める前にクエストの画面と技の付け替えの窓を撮る
 // --run … 遠征(3戦)を入口から最後まで通す(勝ったら「次の戦いへ」を押す)。動画は縮める: 演奏を全部入れるのは
 //   各戦いの最初の2番と決着の番だけ。ほかの番は結果の止め絵を一瞬だけ入れる(遠征 約5分 → 動画 約2分)
@@ -17,6 +17,9 @@ const FOE = argOf('--foe', ''); // 1戦目の敵の種族(例 Eiki)。手下戦�
 const SHEET = args.includes('--sheet'), MASU = args.includes('--masu'); // --masu … 撮るブラウザに育てたマスモン2体を置き、選ぶ窓で連れてくる // クエストの画面と技の付け替えの窓も撮る
 const RUN = args.includes('--run'), TURNS = Number(argOf('--turns', RUN ? 80 : 4)), VIDEO = args.includes('--video');
 const PARTY = String(argOf('--party', '')).split(',').filter(Boolean); // 例 Jack,Pandora,Mocchi(撮るブラウザの中だけの隊員)
+// --boss … いきなり今週のボス戦(遠征なし)。--tier N … 段(1〜3)。--habits crit,heavy,drain … 3体それぞれ、その型のいちばん強い技を先頭に付ける(技の譜面と演出を見せる・r1211-037)
+//   --foe-big … 敵は大技(rank の高い2つ)だけを使う
+const BOSS = args.includes('--boss'), TIER = Number(argOf('--tier', 0)), HABITS = String(argOf('--habits', '')).split(',').filter(Boolean), FOE_BIG = args.includes('--foe-big');
 const TMP = fs.mkdtempSync(path.join(os.tmpdir(), 'mh-quest-turn-shots-'));
 fs.mkdirSync(OUT, { recursive: true });
 const ff = (a) => execFileSync('ffmpeg', ['-y', '-loglevel', 'error', ...a]);
@@ -149,6 +152,17 @@ const HANDS = ([from, notesIn]) => {
       }
       if (state) await page.evaluate((b) => BEAT_QUEST_STORE.update(() => ({ battle: b })), state);
       else await page.evaluate(() => document.querySelector('[data-beat-quest-start]').click());
+      if (!state && (BOSS || TIER || HABITS.length || FOE_BIG)) { // 撮るブラウザの中だけ: 段・ボス戦・付ける技を決める
+        await page.waitForSelector('[data-beat-quest-battle]', { timeout: 15000 });
+        await page.evaluate(([boss, tier, habits, foeBig]) => {
+          const s = BEAT_QUEST_STORE.get(); const b0 = s.battle;
+          let nb = boss ? beatQuestTurnStart({ party: s.party, boss: beatQuestTurnWeeklyBoss(), tier: tier || b0.tier }) : (tier ? beatQuestRunStart({ party: s.party, boss: beatQuestTurnWeeklyBoss(), tier, seed: 7 }) : JSON.parse(JSON.stringify(b0)));
+          nb.members.forEach((m, i) => { const h = habits[i]; if (!h) return; const t = beatQuestTechsOf(m.sp).filter((x) => x.habit === h).sort((a, z) => z.rank - a.rank || z.power - a.power)[0]; if (t) m.techs = [t.id, ...m.techs.filter((id) => id !== t.id)].slice(0, 4); m.guts = BEAT_QUEST_GUTS_MAX; });
+          if (foeBig) nb.foe.techs = [...beatQuestTechsOf(nb.foe.sp)].sort((a, z) => z.rank - a.rank || z.power - a.power).slice(0, 2).map((t) => t.id);
+          return BEAT_QUEST_STORE.update(() => ({ battle: nb }));
+        }, [BOSS, TIER, HABITS, FOE_BIG]);
+        await page.waitForTimeout(500);
+      }
       if (!state && FOE) { // 1戦目の敵を決める(手下戦の曲を確かめる)
         await page.waitForSelector('[data-beat-quest-battle]', { timeout: 15000 });
         await page.evaluate((sp) => { const s = BEAT_QUEST_STORE.get(); const b = s.battle; const f = { ...b.run.foes[0], sp, id: `minion-${sp}`, name: beatQuestMonName(sp), songId: beatQuestMinionSongOf(sp) }; const nb = beatQuestTurnStart({ party: s.party, boss: f, tier: b.tier }); nb.run = { ...b.run, foes: [f, ...b.run.foes.slice(1)] }; return BEAT_QUEST_STORE.update(() => ({ battle: nb })); }, FOE);
@@ -173,6 +187,15 @@ const HANDS = ([from, notesIn]) => {
       const keepPre = !RUN || tib < 2; tib++;
       const ally = await page.evaluate(() => !!document.querySelector('[data-beat-quest-attack]'));
       await shot(page, `turn${k + 1}-${ally ? 'pick' : 'foe'}`, keepPre ? 1.8 : 0);
+      // 払う向き(flickDir)は読み取り口 rhythmNotes の控えに無いので、技の譜面から補う(向きのあるフリックを上へ払って MISS にしない)
+      const dirs = await page.evaluate(() => {
+        const st = BEAT_QUEST_STORE.get().battle; const now = beatQuestTurnNow(st); if (!now) return [];
+        let tech = null, foe = now.who === 'foe';
+        if (foe) tech = beatQuestFoeTechNow(st);
+        else { const m = st.members[now.i]; const g = Number.isFinite(m.guts) ? m.guts : BEAT_QUEST_GUTS_MAX; tech = m.techs.map((id) => beatQuestTechById(m.sp, id)).find((t) => t && beatQuestTechCost(t) <= g) || null; }
+        const ts = tech ? beatQuestTechSong(tech, { songId: st.songId }, st.tier, foe, 'HARD', !!(foe && st.foe.drained)) : null;
+        return ts ? ts.chart.notes.filter((n) => n.flickDir).map((n) => [n.timeMs, n.subLane, n.flickDir]) : [];
+      }).catch(() => []);
       await page.evaluate(() => { window.__mhSong = null; (document.querySelector('[data-beat-quest-attack]') || document.querySelector('[data-beat-quest-guard]')).click(); });
       await page.waitForSelector('[data-rhythm-play-area]', { timeout: 30000 });
       // ボスの曲は区間から鳴る(seek)。鳴り始めた区間の頭で曲の時計を止める
@@ -187,6 +210,7 @@ const HANDS = ([from, notesIn]) => {
       await page.evaluate((sec) => window.__mhFreezeSong(sec), from);
       await page.waitForTimeout(500);
       await page.closeOverlays();
+      for (const n of info.notes) { const d = dirs.find(([t, sub]) => Math.abs(t - n.timeMs) < 2 && sub === n.subLane); if (d) { n.flickDir = d[2]; n.type = 'FLICK'; } }
       await page.evaluate(HANDS, [from, info.notes]);
       const cdp = await page.context().newCDPSession(page);
       const advance = (ms) => new Promise((res) => { cdp.once('Emulation.virtualTimeBudgetExpired', res); cdp.send('Emulation.setVirtualTimePolicy', { policy: 'advance', budget: ms }); });
@@ -200,6 +224,8 @@ const HANDS = ([from, notesIn]) => {
       const playDir = dir;
       const miss = await page.evaluate(() => { const h = window.__mhTestHooks; const rs = h && h.rhythmNoteResults ? h.rhythmNoteResults() : []; return rs.filter((x) => x.judgment === 'MISS').length; }).catch(() => -1);
       missTotal += Math.max(0, miss);
+      if (process.env.MISS_DETAIL) console.log('    フリック', await page.evaluate(() => { const rs = window.__mhTestHooks.rhythmNoteResults(); const ns = window.__mhTestHooks.rhythmNotes(); const fl = ns.filter((n) => n.endTimeMs - n.timeMs === 60000); return `${fl.length}本・MISS ${fl.filter((n) => (rs[n.index] || {}).judgment === 'MISS').length}`; }).catch(() => '?'));
+      if (miss > 0 && process.env.MISS_DETAIL) { const d = await page.evaluate(() => { const h = window.__mhTestHooks; const ns = h.rhythmNotes(); return h.rhythmNoteResults().filter((x) => x.judgment === 'MISS').map((x) => JSON.stringify(ns[x.index])); }).catch(() => []); d.forEach((x) => console.log('    MISS', x.slice(0, 260))); }
       const playClip = () => { if (!(VIDEO && first)) return; const mp4 = path.join(TMP, `c${String(clipNo++).padStart(3, '0')}.mp4`); ff(['-framerate', String(FPS), '-i', path.join(playDir, '%05d.png'), '-ss', String(from), '-t', String(len), '-i', audioFile, '-map', '0:v', '-map', '1:a', ...VOUT, '-shortest', mp4]); clips.push(mp4); };
       // 終わると自動でクエストの画面へ戻る(戻るまで時間を少しずつ進める。戻ると画面の曲を取ってくるので、通信の間は時間を進める設定にする)
       const advanceNet = (ms) => new Promise((res) => { cdp.once('Emulation.virtualTimeBudgetExpired', res); cdp.send('Emulation.setVirtualTimePolicy', { policy: 'pauseIfNetworkFetchesPending', budget: ms }); });

@@ -17,7 +17,7 @@ const ctx = { Math, Object, Array, JSON, String, Number, Set, RHYTHM_LANE_COUNT:
   beatQuestMemberStats: (m) => ({ sp: m.sp, lv: 1, atk: 14, hp: 100 }) };
 vm.createContext(ctx);
 const src = read('monster-hero/src/parts/39-beat-quest-turn.jsx');
-vm.runInContext(`${read('monster-hero/data/assistant-masmon-techs.js')}\n${src}\nthis.T=ASSISTANT_MASMON_TECHS;this.Q={BEAT_QUEST_SONG_GRID,BEAT_QUEST_TURN_BOSSES,beatQuestTechChart,beatQuestTechSection,beatQuestAutoTechs,beatQuestTurnStart,beatQuestTurnOrder,beatQuestTurnApply,beatQuestTurnNow,beatQuestRateOf,beatQuestTechTarget,beatQuestFoeTechNow,beatQuestTechStars,BEAT_QUEST_MUSIC_TECHS,beatQuestTechsOf,beatQuestMonOf,BEAT_QUEST_RUN_KINDS,beatQuestRunPlan,beatQuestRunStart,beatQuestRunSettle,beatQuestRunNext,beatQuestRunSecondKind,BEAT_QUEST_MINION_SONGS,BEAT_QUEST_MINION_SONG_BY_SP,beatQuestPerfOf,beatQuestTechCost,BEAT_QUEST_REST_ID,beatQuestLoadout,beatQuestShortChart,BEAT_QUEST_GUTS_MAX,beatQuestTechById};`, ctx);
+vm.runInContext(`${read('monster-hero/data/assistant-masmon-techs.js')}\n${src}\nthis.T=ASSISTANT_MASMON_TECHS;this.Q={BEAT_QUEST_SONG_GRID,BEAT_QUEST_TURN_BOSSES,beatQuestTechChart,beatQuestTechSection,beatQuestAutoTechs,beatQuestTurnStart,beatQuestTurnOrder,beatQuestTurnApply,beatQuestTurnNow,beatQuestRateOf,beatQuestTechTarget,beatQuestFoeTechNow,beatQuestTechStars,BEAT_QUEST_MUSIC_TECHS,beatQuestTechsOf,beatQuestMonOf,BEAT_QUEST_RUN_KINDS,beatQuestRunPlan,beatQuestRunStart,beatQuestRunSettle,beatQuestRunNext,beatQuestRunSecondKind,BEAT_QUEST_MINION_SONGS,BEAT_QUEST_MINION_SONG_BY_SP,beatQuestPerfOf,beatQuestTechCost,BEAT_QUEST_REST_ID,beatQuestLoadout,beatQuestShortChart,BEAT_QUEST_GUTS_MAX,beatQuestTechById,beatQuestEffOf};`, ctx);
 const Q = ctx.Q;
 const all = [...Object.values(ctx.T.species).flat(), ...Object.values(Q.BEAT_QUEST_MUSIC_TECHS).flat()];
 ok('技表の技は500本を超える(30種)+音楽の技', all.length >= 500 && Object.keys(ctx.T.species).length === 30, `${all.length}本`);
@@ -38,14 +38,18 @@ for (const t of all) for (const tier of [1, 2, 3]) for (const song of Object.key
     if (same.length > 2) bad.three++;
     if (same.length === 2 && (same[0].lane < 3) === (same[1].lane < 3)) bad.sameSide++;
     for (let j = i + 1; j < n.length && n[j].timeMs - a.timeMs < 90; j++) if (n[j].timeMs - a.timeMs >= 30 && (a.lane < 3) === (n[j].lane < 3)) bad.near++;
-    if (a.type === 'HOLD') for (const b of n) if (b !== a && (b.lane < 3) === (a.lane < 3) && b.timeMs > a.timeMs - 30 && b.timeMs < a.endTimeMs + 40) bad.hold++;
+    if (a.type === 'HOLD' || a.type === 'SLIDE') for (const b of n) if (b !== a && (b.lane < 3) === (a.lane < 3) && b.timeMs > a.timeMs - 30 && b.timeMs < a.endTimeMs + 40) bad.hold++;
+    if (a.type === 'SLIDE' && !a.slidePoints.every((p) => (p.lane < 3) === (a.lane < 3))) bad.hold++; // なぞる手は片側の中だけ
+    // 同じ側で地上⇔空中は 150ms 以上(手の決まり)
+    for (let j = i + 1; j < n.length && n[j].timeMs - a.timeMs < 150; j++) if ((a.lane < 3) === (n[j].lane < 3) && !!a.skyHeight !== !!n[j].skyHeight && n[j].timeMs - (a.endTimeMs || a.timeMs) < 150) bad.sky = (bad.sky || 0) + 1;
   }
 }
 ok('どの技の譜面もノーツが4つ以上', bad.few === 0, `${total}本中 ${bad.few}`);
 ok('同じ時刻のノーツは2つまで', bad.three === 0, String(bad.three));
 ok('同じ時刻の2つは左右の手に分ける', bad.sameSide === 0, String(bad.sameSide));
 ok('同じ側の押し始めは 90ms 以上あける(手の決まり)', bad.near === 0, String(bad.near));
-ok('長押しの間は、その側にノーツを置かない', bad.hold === 0, String(bad.hold));
+ok('長押し・スライドの間は、その側にノーツを置かない(なぞるのは片側の中)', bad.hold === 0, String(bad.hold));
+ok('同じ側で地上⇔空中の持ち替えは 150ms 以上(手の決まり)', !bad.sky, String(bad.sky || 0));
 ok('ノーツは技の区間(曲の決まった区間)の中', bad.out === 0, String(bad.out));
 const t0 = all[0];
 ok('同じ技・同じ段・同じ曲はいつも同じ譜面(覚えて上手くなれる)', JSON.stringify(Q.beatQuestTechChart(t0, 'sheriruth', 2, false).notes) === JSON.stringify(Q.beatQuestTechChart(t0, 'sheriruth', 2, false).notes));
@@ -146,7 +150,7 @@ ok('計算の部品は保存に触れない', !/storeSet|storeGet|localStorage/.
   ok('省エネはガッツが半分で済む', Q.beatQuestTechCost(eco) === Math.round(Math.max(8, Math.round(eco.guts * 1.5)) / 2));
   const j = { MARVELOUS: 6, GREAT: 4 };
   ok('精密は GREAT を高く数える', Q.beatQuestPerfOf({ judgments: j }, 'sure').rate > Q.beatQuestPerfOf({ judgments: j }, 'eco').rate);
-  ok('会心は MARVELOUS が7割以上のときだけ', Q.beatQuestPerfOf({ judgments: { MARVELOUS: 7, GREAT: 3 } }, 'crit').crit && !Q.beatQuestPerfOf({ judgments: { MARVELOUS: 6, GREAT: 4 } }, 'crit').crit && !Q.beatQuestPerfOf({ judgments: { MARVELOUS: 10 } }, 'sure').crit);
+  ok('会心は MARVELOUS が55%以上のときだけ(r1211-037 で7割から下げた)', Q.beatQuestPerfOf({ judgments: { MARVELOUS: 11, GREAT: 9 } }, 'crit').crit && !Q.beatQuestPerfOf({ judgments: { MARVELOUS: 5, GREAT: 5 } }, 'crit').crit && !Q.beatQuestPerfOf({ judgments: { MARVELOUS: 10 } }, 'sure').crit);
   // 味方の番まで進める
   let b = Q.beatQuestTurnStart({ party, boss, tier: 2 });
   while (Q.beatQuestTurnNow(b).who !== 'ally') b = Q.beatQuestTurnApply(b, 1, null);
@@ -171,6 +175,70 @@ ok('計算の部品は保存に触れない', !/storeSet|storeGet|localStorage/.
   let rr = spent; const round0 = rr.round; while (rr.round === round0 && !rr.over) { const n = Q.beatQuestTurnNow(rr); rr = Q.beatQuestTurnApply(rr, 1, n.who === 'ally' ? Q.BEAT_QUEST_REST_ID : null); }
   ok('ラウンドが回るとガッツが戻る', rr.members.every((x) => x.guts > 0));
   ok('重撃は威力が1.2倍', (() => { const bb = JSON.parse(JSON.stringify(b)); const sp = Object.keys(ctx.T.species).find((k) => ctx.T.species[k].some((x) => x.id === heavy.id)); bb.members[now.i].sp = sp; const a = Q.beatQuestTurnApply(bb, 1, heavy.id); return a.dealt - b.dealt === Math.round(m.atk * heavy.power * 0.5 * 1.5 * 1.2); })());
+}
+
+// r1211-037 技の譜面を大きく難しく・変な動き・成績の効き目
+{
+  const L = require('./rhythm-chart-level.js');
+  const DIFF = { 1: 'NORMAL', 2: 'HARD', 3: 'EXPERT' };
+  const med = (a) => { const z = [...a].sort((x, y) => x - y); return z[z.length >> 1]; };
+  const lvOf = (tier, foe) => { const a = []; for (let i = 0; i < all.length; i += 4) { const c = Q.beatQuestTechChart(all[i], 'sheriruth', tier, foe); a.push(L.chartLevel({ notes: c.notes.map((n) => ({ ...n })), durationMs: c.section.endMs, laneCount: 6 }, { difficulty: DIFF[tier] }).level); } return med(a); };
+  const lv = [1, 2, 3].map((t) => lvOf(t, false)), lvF = [1, 2, 3].map((t) => lvOf(t, true));
+  // 通常の演奏の表示 Lv. の中央: NORMAL 9・HARD 15・EXPERT 23・MASTER 30・HELL 47(2026-12-11 測定)
+  ok('段1でも通常の MASTER(中央 Lv.30)より難しい', lv[0] >= 32 && lvF[0] >= 32, `味方 ${lv[0]} / 敵 ${lvF[0]}`);
+  ok('段が上がるほど難しい・段3は HELL(中央 Lv.47)級', lv[0] < lv[1] && lv[1] < lv[2] && lv[2] >= 47 && lvF[2] >= 47, `味方 ${lv.join('→')} / 敵 ${lvF.join('→')}`);
+  const kinds = (tier) => { const k = new Set(); for (let i = 0; i < all.length; i += 3) for (const n of Q.beatQuestTechChart(all[i], 'sheriruth', tier, true).notes) k.add(n.type + (n.skyHeight ? '空' : '') + (n.flickDir ? '向き' : '')); return k; };
+  const k1 = kinds(1), k3 = kinds(3);
+  ok('長押し・スライド・向きのあるフリックが出る', ['HOLD', 'SLIDE', 'FLICK向き'].every((x) => k1.has(x)), [...k1].join(','));
+  ok('空中は段2から(段3で多く)・段1には出ない', ![...k1].some((x) => x.includes('空')) && k3.has('TAP空'), [...k3].join(','));
+  // 変な動き: 全部の技に型ごとの演出。強い技・敵の技・段が上がるほど激しく
+  ok('どの技にも演出がある', all.every((t) => Q.beatQuestTechChart(t, 'sheriruth', 1, false).fx.length > 0));
+  const strong = all.filter((t) => t.rank >= 4);
+  ok('敵の大技(段3)は「逆へ戻って止まり、奥から一気に来る」', strong.every((t) => Q.beatQuestTechChart(t, 'sheriruth', 3, true).fx.some((f) => f.kind === 'rush')));
+  const cnt = (tier, foe) => all.reduce((s, t) => s + Q.beatQuestTechChart(t, 'sheriruth', tier, foe).fx.length, 0);
+  ok('段が上がる・敵の技ほど演出が多い', cnt(1, false) < cnt(3, false) && cnt(3, false) <= cnt(3, true), `${cnt(1, false)} → ${cnt(3, false)} / 敵 ${cnt(3, true)}`);
+  ok('型ごとに演出が違う(精密=だんだん速く・省エネ=速さが揺れる・削り=行って戻る・重撃=遅く/止まる・会心=止まって一気に来る)', (() => {
+    const want = { sure: 'ease', eco: 'speed', drain: 'back', heavy: 'ease', crit: 'rush' };
+    return Object.entries(want).every(([h, kind]) => { const t = all.find((x) => x.habit === h && x.rank === 1); return t && Q.beatQuestTechChart(t, 'sheriruth', 1, false).fx.some((f) => f.kind === kind); });
+  })());
+  // 公開中のボス曲と同じ物差し(rhythm-scroll-fx-check.js ⑧): 一気に来るのは止まり始めから2.5拍以上・山15倍まで・叩く直前0.3秒は15倍まで・続ける速さ0.5〜1.6倍・判定より前に判定線へ触れない
+  const rctx = { Math, Object, Array, JSON, String, Number, Set, Date, Infinity, NaN, console, RHYTHM_LANE_COUNT: 6, ALL_PLAYER_MONSTERS: {} };
+  vm.createContext(rctx);
+  vm.runInContext(`${read('monster-hero/data/rhythm-mode.js')}\n${read('monster-hero/data/assistant-masmon-techs.js')}\n${src}\nthis.X={C:beatQuestTechChart,W:beatQuestWithFx,S:beatQuestTechSong,rhythmScrollSet,rhythmScrollPos,rhythmScrollEarlyTouches,PROBE:RHYTHM_SCROLL_FX_PROBE_TRAVEL};`, rctx);
+  const X = rctx.X;
+  const RULE = { travel: 2150, slow: 0.5, fast: 1.8, rushMinBeats: 2.5, rushMaxPeak: 15, hitLookMs: 300, holdMin: 0.5, holdMax: 1.6 };
+  const judge = (c, beat, a0, a1) => {
+    const DT = 1000 / 120, vs = [], errs = [];
+    X.rhythmScrollSet(c.scrollChanges, RULE.travel, c.scrollGroups);
+    for (let t = a0; t < a1; t += DT) vs.push((X.rhythmScrollPos(t + DT / 2) - X.rhythmScrollPos(t - DT / 2)) / DT);
+    const evs = []; let e = null;
+    for (let i = 0; i < vs.length; i++) { const v = vs[i]; if (v < RULE.slow || v > RULE.fast) { if (!e || (i - e.b) * DT > 150) { e = { a: i, b: i, peak: v }; evs.push(e); } e.b = i; e.peak = Math.max(e.peak, v); } }
+    for (const x of evs) if (x.peak > RULE.fast) { const beats = ((x.b + 1 - x.a) * DT) / beat; if (beats < RULE.rushMinBeats) errs.push(`来るまでが短い ${beats.toFixed(1)}拍`); if (x.peak > RULE.rushMaxPeak) errs.push(`山 ${x.peak.toFixed(1)}倍`); }
+    for (const n of c.notes) { let mx = 0; for (let t = n.timeMs - RULE.hitLookMs; t <= n.timeMs; t += DT) mx = Math.max(mx, (X.rhythmScrollPos(t + DT / 2, n.scrollGroup) - X.rhythmScrollPos(t - DT / 2, n.scrollGroup)) / DT); if (mx > RULE.rushMaxPeak) errs.push(`叩く直前 ${mx.toFixed(0)}倍`); }
+    const k = Math.round(beat / DT);
+    for (let i = 0; i + k < vs.length;) { let j = i; while (j + 1 < vs.length && Math.abs(vs[j + 1] - vs[i]) < 0.002) j++; if (j - i >= k && vs[i] > 0.05 && (vs[i] < RULE.holdMin - 1e-6 || vs[i] > RULE.holdMax + 1e-6)) errs.push(`${vs[i].toFixed(2)}倍を続ける`); i = j + 1; }
+    let early = 0; for (const tr of X.PROBE) early += X.rhythmScrollEarlyTouches(c.scrollChanges, c.notes, tr, c.scrollGroups).length; if (early) errs.push(`判定より前に触れる ${early}`);
+    X.rhythmScrollSet(null);
+    return errs;
+  };
+  let judged = 0; const fxBad = [];
+  for (let i = 0; i < all.length; i++) for (const song of i % 3 === 0 ? ['sheriruth', 'thunderbolt', 'midnight_studio'] : ['sheriruth', 'thunderbolt']) for (const tier of [1, 2, 3]) for (const foe of [false, true]) {
+    const c0 = X.C(all[i], song, tier, foe), c = X.W(c0); judged++;
+    const errs = judge(c, c0.section.beatMs, c0.section.startMs - 2500, c0.section.endMs);
+    if (errs.length) fxBad.push(`${all[i].id} ${song} 段${tier}${foe ? '敵' : ''}: ${errs.slice(0, 2).join(' ')}`);
+  }
+  ok('技の演出はボス曲と同じ物差しの中(理不尽でない・目で追える)', !fxBad.length && judged > 3000, fxBad.length ? fxBad.slice(0, 3).join(' / ') : `${judged}譜面`);
+  const ts = X.S(all[0], { songId: 'sheriruth' }, 3, true, 'EXPERT');
+  ok('演奏画面へ渡す譜面に速さの表が付く(変動の口を通る)', !!ts && (Array.isArray(ts.chart.scrollChanges) && ts.chart.scrollChanges.length > 0 && ts.chart.section && ts.chart.notes.length > 0));
+  const drainT = all.find((x) => x.habit === 'crit' && x.rank >= 4), sh = Q.beatQuestShortChart(Q.beatQuestTechChart(drainT, 'sheriruth', 3, true));
+  ok('削られた短い譜面には、切れ目より後の演出を残さない', sh.fx.every((f) => f.at < sh.section.endMs));
+  // 成績の効き目(満点でなくても戦える)
+  ok('効き目: 成績 90% 以上は満点と同じ・50% で約半分・15% 以下は 0・上がるほど大きい', Q.beatQuestEffOf(0.9) === 1 && Q.beatQuestEffOf(1) === 1 && Q.beatQuestEffOf(0.15) === 0 && Math.abs(Q.beatQuestEffOf(0.5) - 0.54) < 0.02 && [0.2, 0.4, 0.6, 0.8].every((r) => Q.beatQuestEffOf(r) < Q.beatQuestEffOf(r + 0.05)));
+  const party = { members: [{ sp: 'Mocchi', exp: 0 }, { sp: 'Tiger', exp: 0 }, { sp: 'Pixie', exp: 0 }] };
+  const boss = Q.BEAT_QUEST_TURN_BOSSES[0];
+  const run = (rate) => { let b = Q.beatQuestRunStart({ party, boss, tier: 2, seed: 7 }); for (let g = 0; g < 500; g++) { if (b.over) { b = Q.beatQuestRunSettle(b); if (b.run.ended) break; b = Q.beatQuestRunNext(b, party); continue; } const now = Q.beatQuestTurnNow(b); b = Q.beatQuestTurnApply(b, rate, now.who === 'ally' ? b.members[now.i].techs[0] : null); } return b; };
+  ok('成績 75% でも3戦を勝ち抜ける(満点でなくても戦える)', run(0.75).over === 'win' && run(0.75).run.step === 2);
+  ok('成績 30% では勝ち抜けない', run(0.3).over === 'lose');
 }
 
 console.log(ng ? `\nNG ${ng} 件` : '\nすべて OK');
