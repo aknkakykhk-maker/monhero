@@ -17,7 +17,7 @@ const ctx = { Math, Object, Array, JSON, String, Number, Set, RHYTHM_LANE_COUNT:
   beatQuestMemberStats: (m) => ({ sp: m.sp, lv: 1, atk: 14, hp: 100 }) };
 vm.createContext(ctx);
 const src = read('monster-hero/src/parts/39-beat-quest-turn.jsx');
-vm.runInContext(`${read('monster-hero/data/assistant-masmon-techs.js')}\n${src}\nthis.T=ASSISTANT_MASMON_TECHS;this.Q={BEAT_QUEST_SONG_GRID,BEAT_QUEST_TURN_BOSSES,beatQuestTechChart,beatQuestTechSection,beatQuestAutoTechs,beatQuestTurnStart,beatQuestTurnOrder,beatQuestTurnApply,beatQuestTurnNow,beatQuestRateOf,beatQuestTechTarget,beatQuestFoeTechNow,beatQuestTechStars,BEAT_QUEST_MUSIC_TECHS,beatQuestTechsOf,beatQuestMonOf,BEAT_QUEST_RUN_KINDS,beatQuestRunPlan,beatQuestRunStart,beatQuestRunSettle,beatQuestRunNext,beatQuestRunSecondKind,BEAT_QUEST_MINION_SONGS,beatQuestPerfOf,beatQuestTechCost,BEAT_QUEST_REST_ID,beatQuestLoadout,beatQuestShortChart,BEAT_QUEST_GUTS_MAX,beatQuestTechById,BEAT_QUEST_GEAR_BASES,BEAT_QUEST_GEAR_BY_ID,BEAT_QUEST_GEAR_KEY,BEAT_QUEST_LOADOUT_KEY,beatQuestNormalizeGear,beatQuestNormalizeLoadout,beatQuestGearFx,beatQuestGearPerf,beatQuestDropChoices,beatQuestRng,BEAT_QUEST_MINION_SONG_BY_SP};`, ctx);
+vm.runInContext(`${read('monster-hero/data/assistant-masmon-techs.js')}\n${src}\nthis.T=ASSISTANT_MASMON_TECHS;this.Q={BEAT_QUEST_SONG_GRID,BEAT_QUEST_TURN_BOSSES,beatQuestTechChart,beatQuestTechSection,beatQuestAutoTechs,beatQuestTurnStart,beatQuestTurnOrder,beatQuestTurnApply,beatQuestTurnNow,beatQuestRateOf,beatQuestTechTarget,beatQuestFoeTechNow,beatQuestTechStars,BEAT_QUEST_MUSIC_TECHS,beatQuestTechsOf,beatQuestMonOf,BEAT_QUEST_RUN_KINDS,beatQuestRunPlan,beatQuestRunStart,beatQuestRunSettle,beatQuestRunNext,beatQuestRunSecondKind,BEAT_QUEST_MINION_SONGS,beatQuestPerfOf,beatQuestTechCost,BEAT_QUEST_REST_ID,beatQuestLoadout,beatQuestShortChart,BEAT_QUEST_GUTS_MAX,BEAT_QUEST_BOSS_ROUNDS,BEAT_QUEST_FOE_HURT,beatQuestTechById,BEAT_QUEST_GEAR_BASES,BEAT_QUEST_GEAR_BY_ID,BEAT_QUEST_GEAR_KEY,BEAT_QUEST_LOADOUT_KEY,beatQuestNormalizeGear,beatQuestNormalizeLoadout,beatQuestGearFx,beatQuestGearPerf,beatQuestDropChoices,beatQuestRng,BEAT_QUEST_MINION_SONG_BY_SP};`, ctx);
 const Q = ctx.Q;
 const all = [...Object.values(ctx.T.species).flat(), ...Object.values(Q.BEAT_QUEST_MUSIC_TECHS).flat()];
 ok('技表の技は500本を超える(30種)+音楽の技', all.length >= 500 && Object.keys(ctx.T.species).length === 30, `${all.length}本`);
@@ -224,6 +224,21 @@ ok('計算の部品は保存に触れない', !/storeSet|storeGet|localStorage/.
   ok('次の戦いでは落とし物の候補は空に戻る', Array.isArray(nx.run.drop) && nx.run.drop.length === 0);
   const play = read('monster-hero/src/parts/30-rhythm-play.jsx');
   ok('演奏画面: ターン制の番だけ、ノーツごとの判定を結果に添える', play.includes("...(dungeonRef.current&&dungeonRef.current.quest&&dungeonRef.current.quest.turn?{questNotes:run.notes.map(n=>({lane:n.lane,type:n.type,j:n._rhythmFinalJudgment||'MISS'}))}:{}),"));
+}
+
+// 社長の決め・バランス: ボス戦は4ラウンドの勝負(撃破後も追い打ち)・敵の技の傷 ×1.6
+{
+  const party = { members: [{ sp: 'Mocchi', exp: 0 }, { sp: 'Tiger', exp: 0 }, { sp: 'Pixie', exp: 0 }] };
+  const boss = Q.BEAT_QUEST_TURN_BOSSES[0];
+  const runFight = (kindFoe, rate) => { let b = Q.beatQuestTurnStart({ party, boss: kindFoe, tier: 1 }); let killedAt = 0; for (let g = 0; g < 300 && !b.over; g++) { const n = Q.beatQuestTurnNow(b); b = Q.beatQuestTurnApply(b, rate, n.who === 'ally' ? b.members[n.i].techs[0] : null); if (b.killed && !killedAt) killedAt = b.dealt; } return { b, killedAt }; };
+  const strong = { ...boss, hp: 200 };
+  const r1 = runFight(strong, 1);
+  ok('ボス戦: 倒したあとも4ラウンド目の終わりまで追い打ちで数える', r1.b.over === 'win' && r1.b.killed && r1.b.round === Q.BEAT_QUEST_BOSS_ROUNDS && r1.b.dealt > r1.killedAt && r1.b.foe.hp === 0, `${r1.killedAt}→${r1.b.dealt}`);
+  const r2 = runFight({ ...boss, hp: 999999 }, 1);
+  ok('ボス戦: 4ラウンドで倒せなければ時間切れ(負けではない・遠征は終わる)', r2.b.over === 'time' && !r2.b.killed && r2.b.round === Q.BEAT_QUEST_BOSS_ROUNDS);
+  const r3 = runFight({ ...boss, kind: 'minion', hp: 200 }, 1);
+  ok('手下戦は倒したらすぐ終わる', r3.b.over === 'win' && r3.b.round < Q.BEAT_QUEST_BOSS_ROUNDS);
+  ok('敵の技の傷の倍率は 1.6', Q.BEAT_QUEST_FOE_HURT === 1.6);
 }
 
 console.log(ng ? `\nNG ${ng} 件` : '\nすべて OK');
