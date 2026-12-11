@@ -4057,6 +4057,8 @@ const HELP_SCREEN_COVERAGE = {
   // ビートダンジョン(2026-12-10)。ダンジョンと無限回廊
   RHYTHM_DUNGEON:       'rhythm/rhythm-dungeon',
   RHYTHM_ENDLESS:       'rhythm/rhythm-dungeon',
+  RHYTHM_HUB:           'rhythm/rhythm-dungeon',
+  RHYTHM_QUEST:         'rhythm/rhythm-dungeon',
   // マスモン一覧(モンヒロビート)。マルチに呼んだマスモンのビートLv(2026-10-07)
   RHYTHM_MASU_BEAT:     'rhythm/rhythm-buddy',
   // デバッグ戦の設定(難易度→敵→勇者モン→開始)。デバッグ設定のメニューから切り出したもの

@@ -401,6 +401,8 @@
 | `mh_rhythm_dungeon_intro_seen_v1` | `true` / 未設定 | ビートダンジョンの入口で、助手が遊び方をひとこと言う案内を見た印(一度きり・2026-12-10) |
 | `mh_rhythm_dungeon_gear_v1` | `{items:[{uid,base,rarity,affixes:[{k,v}],plus,floor,isNew,lock?}],shards}` / 空 | ビートダンジョンの違う遊び(r1210-102・段3)で持ち帰った落とし物(60個まで)と音のかけら。読み込みは `rhythmDungeonNormalizeGear`(知らない物・重なり・範囲外の数字は捨てる・整える)。入りきらない分は持ち帰るときに音のかけらへ |
 | `mh_rhythm_dungeon_collection_v1` | `{seen:{[base]:数}}` / 空 | ビートダンジョンの図鑑(ハクスラの追加 その1・r1211-012・2026-12-11)。拾ったことのある装備の元ごとの拾った数。潜りを終えたときに足すだけ。読み込みは `rhythmDungeonNormalizeCodex`(知らない元・数でない値は捨てる・持ち物 `mh_rhythm_dungeon_gear_v1` にある物は1として足す) |
+| `mh_beat_quest_party_v1` | `{members:[{sp,exp,name?}]×3,bank:{[種族]:経験値}}` / 既定の3体 | ビートクエスト(モンヒロビートの新しい遊び・r1211-022・2026-12-11 段1)の隊員。並びは左・中・右のレーン。レベルと強さはこのモードだけの物(バトルのマスモンの能力値は読まない・書かない)。読むときは `beatQuestNormalizeParty` で整える |
+| `mh_beat_quest_best_v1` | `{week,bossId,best,wins,plays}` / 0 | ビートクエストの今週の記録(今週のボスへ1回の戦いで与えた最大ダメージ・倒した回数・遊んだ回数)。週(月曜4時)が替わると0から。今の自己ベスト・全国ランキングには書かない |
 | `mh_rhythm_dungeon_loadout_v1` | `{arm?,chest?,charm?}`(uid) / `{}` | ビートダンジョンの違う遊びで付けている3つ。持ち物に無い・枠の合わない物は読み込みで外す(`rhythmDungeonNormalizeLoadout`)。潜り始めに潜りへ持ち込む(無限回廊の素潜りでは持ち込まない) |
 | `mh_rhythm_listen_hud_v1` | `'1'` / `'0'` / 無し | 曲鑑賞(🎧)の画面の「判定・コンボ」入/切(2026-11-23 r1119-151 追記・30-rhythm-play.jsx の `rhythmListenHudRead`)。鑑賞のあいだだけ判定の文字とコンボ数をまとめて出す・隠す。ふつうに遊ぶ時のオプション(`mh_rhythm_settings_v1` の `judgmentTextDisplay`・`comboDisplay`)は変えない。無い・壊れているときは、オプションのどちらかが入なら入。2026-11-24 r1119-162 からは書かない(下の2つが無いときに読むだけ) |
 | `mh_rhythm_listen_judge_v1` | `'1'` / `'0'` / 無し | 曲鑑賞の画面の「判定」入/切(2026-11-24 r1119-162・30-rhythm-play.jsx の `rhythmListenFlagRead`)。鑑賞のあいだだけ判定の文字(切なら FAST・SLOW も)を出す・隠す。オプションは変えない。無いときは `mh_rhythm_listen_hud_v1`、それも無ければオプションのどちらかが入なら入 |
@@ -431,6 +433,7 @@
 | `mh_rhythm_dungeon_preview_proto` | `'1'` / 未設定 | デバッグ専用。ビートダンジョンを公開の前に見る(2026-12-10)。本番の印 `RHYTHM_DUNGEON_PUBLIC_RELEASE` は変えない |
 | `mh_rhythm_dungeon_v2_preview_proto` | `'1'` / 未設定 | デバッグ専用。ビートダンジョンの「違う遊び」(分かれ道・呪いの階・新しい強化・落とし物・装備 r1210-102)を公開の前に見る(2026-12-10)。潜り始めに読む。本番の印 `RHYTHM_DUNGEON_V2_RELEASE` は変えない |
 | `mh_rhythm_dungeon_hs_preview_proto` | `'1'` / 未設定 | デバッグ専用。ビートダンジョンのハクスラの追加(図鑑など r1211-012)を公開の前に見る(2026-12-11)。本番の印 `RHYTHM_DUNGEON_CODEX_RELEASE` などは変えない |
+| `mh_beat_quest_preview_proto` | `'1'` / 未設定 | デバッグ専用。ビートクエストと入口まとめ(モード選びのダンジョン・無限回廊を1枚にまとめる)を公開の前に見る(2026-12-11 段1)。本番の印 `BEAT_QUEST_RELEASE` は偽 |
 | `mh_sky_box_look_proto` | `'z'`・`'a'`・`'c'` / 未設定 | デバッグ専用。SKY TAP の見た目の案を見比べるための選択(2026-10-11)。未設定なら既定の案B(赤い板・社長の決定)。ふつうのプレイは書かない |
 | `mh_sky_lane_look_proto` | `'none'`・`'a'`〜`'c'`・`'d1l'`・`'d1m'`・`'d2l'`・`'d2m'`・`'el'`・`'elp'` / 未設定 | デバッグ専用。空中のレーンの見せ方の案を見比べるための選択(2026-10-11)。未設定なら案E はっきり(`'em'`・2026-10-12 社長の決定で既定。それまでは「なし」)。ふつうのプレイは書かない **2026-10-13 からは、HELL の公開後にオプションの「表示」タブ「空中の道の見え方」(はっきり=em・控えめ=el・なし=none だけを書く)からも書く**(キー・値の意味・既定は変えない。「保存」を押したときに書く) |
 | `mh_hell_vis_proto` | `'now'`・`'v1'` / 未設定 | デバッグ専用。HELL の見やすさの案(空中の判定線の長さ・空中の板の明るさ・空中スライドの色・板の影)を見比べる(2026-10-12)。未設定なら案2 はっきり(`'v2'`・2026-10-12 社長の決定で既定)。ふつうのプレイは書かない |

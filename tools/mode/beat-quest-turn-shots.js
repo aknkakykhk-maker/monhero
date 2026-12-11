@@ -1,0 +1,185 @@
+#!/usr/bin/env node
+// ビートクエストのターン制の戦い(T1・r1211-026)を、見る印の端末で実際に遊んで止め絵(と音つき動画)に撮る。
+//   node tools/mode/beat-quest-turn-shots.js --out <フォルダ> [--sizes 390x844,320x568] [--turns 4] [--video] [--fps 20]
+// 【撮る物】battle-0(戦いの始まり)・各番の「選ぶ/予告」の画面・技の短い譜面の途中・戻ったあとの結果・終わり
+//   技の短い譜面は、曲の時計を仮想の時間で進めてノーツの時刻ちょうどに自動で叩く(MISS の出ない撮り方)。--video で最初の大きさを音つき動画にもする
+// 保存データ(mh_*)は撮るブラウザの中だけ。本物の Supabase へは送らない(通信は止める)
+'use strict';
+const path = require('path'), http = require('http'), fs = require('fs'), os = require('os'), { execFileSync } = require('child_process');
+const ROOT = path.resolve(__dirname, '..', '..');
+const args = process.argv.slice(2), argOf = (k, d) => { const i = args.indexOf(k); return i >= 0 ? args[i + 1] : d; };
+const OUT = path.resolve(argOf('--out', '.')), PORT = Number(argOf('--port', 9416)), FPS = Number(argOf('--fps', 20));
+const SIZES = String(argOf('--sizes', '390x844')).split(',').map((s) => s.split('x').map(Number));
+const TURNS = Number(argOf('--turns', 4)), VIDEO = args.includes('--video');
+const TMP = fs.mkdtempSync(path.join(os.tmpdir(), 'mh-quest-turn-shots-'));
+fs.mkdirSync(OUT, { recursive: true });
+const ff = (a) => execFileSync('ffmpeg', ['-y', '-loglevel', 'error', ...a]);
+const VOUT = ['-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-r', String(FPS), '-crf', '24', '-c:a', 'aac', '-b:a', '128k', '-ar', '44100', '-ac', '2'];
+
+const INIT = () => {
+  const put = (k, v) => localStorage.setItem(k, JSON.stringify(v));
+  put('mh_breeder_name', 'テスト'); put('mh_breeder_icon', 'Mocchi'); put('mh_intro_done', true); put('mh_onboarded', true);
+  put('mh_tutorial_seen_v1', true); put('mh_battle_tutorial_seen_v1', true); put('mh_battle_tutorial_guide_shown_v1', true);
+  put('mh_assistant_selected_v1', 'mua'); put('mh_assistant_unlock_seen_v1', true); put('mh_update_notice_seen_v1', true);
+  put('mh_rhythm_tutorial_seen_v1', true); put('mh_rhythm_play_defaults_restored_v1', true); put('mh_rhythm_six_lane_seen_v1', true); put('mh_rhythm_look_intro_seen_v1', true);
+  put('mh_quick_rhythm_intro_seen_v1', true); put('mh_quick_rhythm_bg_seen_v1', true); put('mh_inherited_unique_level_compensation_v1', true);
+  put('mh_rhythm_dungeon_intro_seen_v1', true);
+  localStorage.setItem('mh_beat_quest_preview_proto', '1');
+  { const raf = window.requestAnimationFrame.bind(window); window.requestAnimationFrame = (cb) => raf(() => cb(performance.now())); }
+  const proto = BaseAudioContext.prototype, desc = Object.getOwnPropertyDescriptor(proto, 'currentTime');
+  Object.defineProperty(proto, 'currentTime', { configurable: true, get() { const f = window.__mhFrozen; if (f && f.ctx === this) return f.base != null ? f.base + (performance.now() - f.p0) / 1000 : f.t; return desc.get.call(this); } });
+  const start = AudioBufferSourceNode.prototype.start;
+  AudioBufferSourceNode.prototype.start = function (...a) { if (this.buffer && this.buffer.duration > 30 && document.querySelector('[data-rhythm-play-area]')) { const now = desc.get.call(this.context), when = Number(a[0]) || 0; window.__mhSong = { ctx: this.context, t: when > now ? when : now, offset: Number(a[1]) || 0 }; this.loop = true; } return start.apply(this, a); };
+  window.__mhFreezeSong = (sec) => { const s = window.__mhSong; if (!s) return false; const lat = typeof rhythmAudioOutputLatencyMs === 'function' ? rhythmAudioOutputLatencyMs(s.ctx) / 1000 : 0; window.__mhFrozen = { ctx: s.ctx, t: s.t + (sec - s.offset) + lat }; return true; };
+};
+
+const HANDS = ([from, notesIn]) => {
+  const f = window.__mhFrozen; f.base = f.t; f.p0 = performance.now(); f.song = from;
+  const songNow = () => f.song * 1000 + (performance.now() - f.p0);
+  const notes = [...notesIn].sort((a, b) => a.timeMs - b.timeMs);
+  const area = document.querySelector('[data-rhythm-play-area]');
+  const r = area.getBoundingClientRect(); const line = area.querySelector('[data-rhythm-judgment-line]').getBoundingClientRect();
+  const y = line.top + line.height / 2, yr = (y - r.top) / r.height;
+  let i = notes.findIndex((n) => n.timeMs >= songNow() - 5); if (i < 0) i = notes.length; let id = 900; const active = new Map();
+  const touch = (tid, x, yy) => new Touch({ identifier: tid, target: area, clientX: x, clientY: yy, radiusX: 10, radiusY: 10, force: 0.5 });
+  const send = (kind, t) => { if (kind === 'touchend') active.delete(t.identifier); else active.set(t.identifier, t); area.dispatchEvent(new TouchEvent(kind, { bubbles: true, cancelable: true, touches: [...active.values()], targetTouches: [...active.values()], changedTouches: [t] })); };
+  const swipe = (tid, x, dx, dy, after, y0 = y) => { setTimeout(() => send('touchmove', touch(tid, x + dx * 25, y0 + dy * 25)), after + 12); setTimeout(() => send('touchmove', touch(tid, x + dx * 70, y0 + dy * 70)), after + 24); setTimeout(() => send('touchend', touch(tid, x + dx * 70, y0 + dy * 70)), after + 40); };
+  const slides = new Map();
+  const skyRatio = typeof rhythmSkyLineRatio === 'function' ? rhythmSkyLineRatio() : yr, ySky = r.top + r.height * skyRatio;
+  const skyAt = (n, t) => { const pts = Array.isArray(n.slidePoints) ? n.slidePoints : null; if (!pts || !pts.length) return Number(n.skyHeight) || 0;
+    if (t <= pts[0].timeMs) return Number(pts[0].sky) || 0; for (let k = 1; k < pts.length; k++) if (t <= pts[k].timeMs) { const a = pts[k - 1], b = pts[k], u = (t - a.timeMs) / Math.max(1, b.timeMs - a.timeMs); return (Number(a.sky) || 0) + ((Number(b.sky) || 0) - (Number(a.sky) || 0)) * u; }
+    return Number(pts[pts.length - 1].sky) || 0; };
+  const rowOf = (n, t) => (skyAt(n, t) >= 0.5 ? { ry: skyRatio, py: ySky } : { ry: yr, py: y });
+  const slideX = (n, t) => { const lane = rhythmSlideExpectedLane(n, t), w = rhythmSlideWidthAt(n, t) / 2, c = lane + 0.5, ry = rowOf(n, t).ry; return r.left + r.width * (rhythmProjectBoundary(c - w / 2, ry) + rhythmProjectBoundary(c + w / 2, ry)) / 2; };
+  const step = () => {
+    const now = songNow();
+    for (const [tid, n] of slides) { if (now >= n.endTimeMs) { send('touchend', touch(tid, slideX(n, n.endTimeMs), rowOf(n, n.endTimeMs).py)); slides.delete(tid); } else send('touchmove', touch(tid, slideX(n, now), rowOf(n, now).py)); }
+    while (i < notes.length && notes[i].timeMs <= now) {
+      const n = notes[i++];
+      if (n.type === 'SLIDE') { const tid = id++; send('touchstart', touch(tid, slideX(n, n.timeMs), rowOf(n, n.timeMs).py)); slides.set(tid, n); continue; }
+      if (!['TAP', 'HOLD', 'FLICK'].includes(n.type)) continue;
+      const sub = Number.isFinite(n.subLane) ? n.subLane : n.lane * 2, w = Number(n.subLaneWidth) || 2, row = rowOf(n, n.timeMs);
+      const x = r.left + r.width * (rhythmProjectBoundary(sub / 2, row.ry) + rhythmProjectBoundary((sub + w) / 2, row.ry)) / 2; const tid = id++, yy = row.py;
+      send('touchstart', touch(tid, x, yy));
+      if (n.type === 'FLICK') { const dir = typeof rhythmFlickDir === 'function' ? rhythmFlickDir(n) : ''; swipe(tid, x, dir === 'left' ? -1 : dir === 'right' ? 1 : 0, dir ? 0 : -1, 0, yy); continue; }
+      if (n.type === 'HOLD') { const dur = Math.max(40, n.endTimeMs - n.timeMs); if (n.endFlick) swipe(tid, x, 0, -1, dur - 30, yy); else setTimeout(() => send('touchend', touch(tid, x, yy)), dur); continue; }
+      setTimeout(() => send('touchend', touch(tid, x, yy)), 45);
+    }
+    requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
+};
+
+
+(async () => {
+  const server = http.createServer((req, res) => {
+    const url = decodeURIComponent(req.url.split('?')[0]);
+    const f = path.join(ROOT, url);
+    if (!f.startsWith(ROOT) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { res.writeHead(404); res.end(); return; }
+    const t = { '.js': 'text/javascript', '.html': 'text/html', '.css': 'text/css', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.mp3': 'audio/mpeg', '.m4a': 'audio/mp4', '.json': 'application/json', '.svg': 'image/svg+xml' }[path.extname(f)] || 'application/octet-stream';
+    res.writeHead(200, { 'Content-Type': t }); fs.createReadStream(f).pipe(res);
+  }).listen(PORT);
+  const { chromium } = require(path.join(__dirname, '..', 'node_modules', 'playwright'));
+  const browser = await chromium.launch({ executablePath: fs.existsSync('/opt/pw-browsers/chromium') ? '/opt/pw-browsers/chromium' : undefined, args: ['--autoplay-policy=no-user-gesture-required', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
+  const errors = [];
+  for (const [W, H] of SIZES) {
+    const tag = `${W}x${H}`, first = SIZES[0][0] === W && SIZES[0][1] === H, clips = []; let clipNo = 0;
+    let battle = null, missTotal = 0, audioFile = '';
+    // 1ページでクエストの画面(戦い)まで開く。battle があれば、その戦いの続きを入れる
+    const openBattle = async (state) => {
+      const page = await browser.newPage({ viewport: { width: W, height: H }, deviceScaleFactor: 1, hasTouch: true, isMobile: true });
+      page.on('pageerror', (e) => errors.push(`${tag} ${String((e && e.message) || e).slice(0, 200)}`));
+      await page.route(/supabase\.co/, (r) => r.abort());
+      await page.addInitScript(INIT);
+      const clickText = (p) => page.evaluate((s) => { const rx = new RegExp(s); const x = [...document.querySelectorAll('button')].find((b) => rx.test((b.innerText || '').replace(/\s+/g, ' ').trim())); if (!x) return false; x.click(); return true; }, p);
+      page.closeOverlays = async () => {
+        for (let i = 0; i < 24; i++) {
+          const closed = await page.evaluate(() => {
+            const mine = (x) => !!x.closest('[data-rhythm-hub],[data-beat-quest],[data-rhythm-mode-select],[data-rhythm-play-area],[data-rhythm-pause-menu]');
+            const b = [...document.querySelectorAll('button')].find((x) => !mine(x) && x.offsetParent !== null && /^(確認|受け取る|閉じる|とじる|OK|あとで読む|スキップ)$/.test((x.innerText || x.getAttribute('aria-label') || '').trim()));
+            if (b) { b.click(); return true; }
+            const dialog = document.querySelector('[role="dialog"]');
+            if (dialog && !mine(dialog)) { const bs = [...dialog.querySelectorAll('button')], lb = (x) => (x.innerText || x.getAttribute('aria-label') || '').trim(); (bs.find((x) => !/(へ行く|を見る|くわしく|詳しく)/.test(lb(x))) || dialog).click(); return true; }
+            return false;
+          });
+          if (!closed) break;
+          await page.waitForTimeout(400);
+        }
+      };
+      await page.goto(`http://localhost:${PORT}/monster-hero/index.html`, { waitUntil: 'load', timeout: 90000 });
+      await page.getByRole('button', { name: 'TAP TO START' }).click({ force: true, timeout: 90000 });
+      await page.getByRole('button', { name: 'トップ画面へ進む' }).click({ timeout: 30000 });
+      await page.waitForFunction(() => !!document.querySelector('main.mh-home-scene'), null, { timeout: 60000 });
+      for (let i = 0; i < 8; i++) { if (!(await clickText('^(確認|受け取る|閉じる|OK|あとで読む|スキップ)$'))) break; await page.waitForTimeout(300); }
+      await page.evaluate(() => document.querySelector('[data-home-fac="rhythm"]')?.click());
+      await page.waitForSelector('[data-rhythm-mode-hub]', { timeout: 30000 });
+      await page.closeOverlays();
+      await page.evaluate(() => document.querySelector('[data-rhythm-mode-hub]').click());
+      await page.waitForSelector('[data-rhythm-hub]', { timeout: 15000 });
+      await page.closeOverlays();
+      await page.evaluate(() => document.querySelector('[data-rhythm-hub-quest]').click());
+      await page.waitForSelector('[data-beat-quest]', { timeout: 15000 });
+      if (state) await page.evaluate((b) => BEAT_QUEST_STORE.update(() => ({ battle: b })), state);
+      else await page.evaluate(() => document.querySelector('[data-beat-quest-start]').click());
+      await page.waitForSelector('[data-beat-quest-battle]', { timeout: 15000 });
+      return page;
+    };
+    const shot = async (page, name, sec = 0) => {
+      await page.closeOverlays(); await page.waitForTimeout(450);
+      const png = path.join(TMP, `${tag}-${name}.png`); await page.screenshot({ path: png });
+      ff(['-i', png, '-quality', '82', path.join(OUT, `${name}-${tag}.webp`)]); console.log(`  ${name}-${tag}`);
+      if (VIDEO && first && sec > 0) { const mp4 = path.join(TMP, `c${String(clipNo++).padStart(3, '0')}.mp4`); ff(['-loop', '1', '-framerate', String(FPS), '-t', String(sec), '-i', png, '-f', 'lavfi', '-t', String(sec), '-i', 'anullsrc=r=44100:cl=stereo', '-map', '0:v', '-map', '1:a', ...VOUT, '-shortest', mp4]); clips.push(mp4); }
+    };
+    for (let k = 0; k < TURNS; k++) {
+      const page = await openBattle(battle);
+      if (k === 0) await shot(page, 'battle-0', 2.0);
+      if (await page.evaluate(() => !!document.querySelector('[data-beat-quest-over]'))) { await page.close(); break; }
+      const ally = await page.evaluate(() => !!document.querySelector('[data-beat-quest-attack]'));
+      await shot(page, `turn${k + 1}-${ally ? 'pick' : 'foe'}`, 1.8);
+      await page.evaluate(() => { window.__mhSong = null; (document.querySelector('[data-beat-quest-attack]') || document.querySelector('[data-beat-quest-guard]')).click(); });
+      await page.waitForSelector('[data-rhythm-play-area]', { timeout: 30000 });
+      // ボスの曲は区間から鳴る(seek)。鳴り始めた区間の頭で曲の時計を止める
+      await page.waitForFunction(() => { const s = window.__mhSong; return s && s.offset > 0; }, null, { timeout: 60000, polling: 50 });
+      const info = await page.evaluate(() => { const s = window.__mhSong; const q = (window.__mhTestHooks && window.__mhTestHooks.rhythmNotes ? window.__mhTestHooks.rhythmNotes() : []); return { offset: s.offset, notes: q.map((n) => JSON.parse(JSON.stringify(n))) }; });
+      if (!audioFile) {
+        const src = await page.evaluate(() => { const b = beatQuestTurnWeeklyBoss(); const song = RHYTHM_SONGS.find((x) => x.songId === b.songId); const t = song && typeof BGM_TRACK_BY_ID !== 'undefined' ? BGM_TRACK_BY_ID[song.bgmTrackId] : null; return t && t.src ? String(t.src) : ''; });
+        audioFile = path.join(ROOT, 'monster-hero', src);
+      }
+      const from = info.offset + 0.2;
+      await page.evaluate((sec) => window.__mhFreezeSong(sec), from);
+      await page.waitForTimeout(500);
+      await page.closeOverlays();
+      await page.evaluate(HANDS, [from, info.notes]);
+      const cdp = await page.context().newCDPSession(page);
+      const advance = (ms) => new Promise((res) => { cdp.once('Emulation.virtualTimeBudgetExpired', res); cdp.send('Emulation.setVirtualTimePolicy', { policy: 'advance', budget: ms }); });
+      const lastMs = Math.max(...info.notes.map((n) => Number(n.endTimeMs) || Number(n.timeMs)));
+      const len = Math.max(2, (lastMs / 1000 - from) + 1.0), frames = Math.round(len * FPS), dir = path.join(TMP, `${tag}-p${k}`); fs.mkdirSync(dir, { recursive: true });
+      for (let q = 0; q < frames; q++) {
+        await advance(1000 / FPS);
+        if (VIDEO && first) await page.screenshot({ path: path.join(dir, `${String(q).padStart(5, '0')}.png`) }); else await page.screenshot({ clip: { x: 0, y: 0, width: 2, height: 2 } });
+        if (q === Math.round(frames / 2)) await page.screenshot({ path: path.join(TMP, 'mid.png') }).then(() => ff(['-i', path.join(TMP, 'mid.png'), '-quality', '82', path.join(OUT, `turn${k + 1}-play-${tag}.webp`)]));
+      }
+      const miss = await page.evaluate(() => { const h = window.__mhTestHooks; const rs = h && h.rhythmNoteResults ? h.rhythmNoteResults() : []; return rs.filter((x) => x.judgment === 'MISS').length; }).catch(() => -1);
+      missTotal += Math.max(0, miss);
+      if (VIDEO && first) { const mp4 = path.join(TMP, `c${String(clipNo++).padStart(3, '0')}.mp4`); ff(['-framerate', String(FPS), '-i', path.join(dir, '%05d.png'), '-ss', String(from), '-t', String(len), '-i', audioFile, '-map', '0:v', '-map', '1:a', ...VOUT, '-shortest', mp4]); clips.push(mp4); }
+      // 終わると自動でクエストの画面へ戻る(戻るまで時間を少しずつ進める。戻ると画面の曲を取ってくるので、通信の間は時間を進める設定にする)
+      const advanceNet = (ms) => new Promise((res) => { cdp.once('Emulation.virtualTimeBudgetExpired', res); cdp.send('Emulation.setVirtualTimePolicy', { policy: 'pauseIfNetworkFetchesPending', budget: ms }); });
+      const tick = async () => { await advanceNet(100); await page.screenshot({ clip: { x: 0, y: 0, width: 2, height: 2 }, timeout: 8000 }).catch(() => {}); };
+      for (let t = 0; t < 200; t++) { if (await page.evaluate(() => !!document.querySelector('[data-beat-quest-battle]'))) break; await tick(); }
+      // 戻ったら時間を止めずに進める(このページはこのあと閉じるので、一気に進んでも次の番に響かない)
+      await cdp.send('Emulation.setVirtualTimePolicy', { policy: 'advance' }).catch(() => {});
+      await page.waitForTimeout(900);
+      const log = await page.evaluate(() => (document.querySelector('[data-beat-quest-log]') || {}).innerText || '');
+      battle = await page.evaluate(() => BEAT_QUEST_STORE.get().battle);
+      console.log(`  番${k + 1}: ${ally ? '味方' : '敵'} ノーツ ${info.notes.length} MISS ${miss} → ${log}`);
+      const png = path.join(TMP, `${tag}-after${k}.png`); await page.screenshot({ path: png, timeout: 60000 }); ff(['-i', png, '-quality', '82', path.join(OUT, `turn${k + 1}-after-${tag}.webp`)]);
+      if (VIDEO && first) { const mp4 = path.join(TMP, `c${String(clipNo++).padStart(3, '0')}.mp4`); ff(['-loop', '1', '-framerate', String(FPS), '-t', '1.6', '-i', png, '-f', 'lavfi', '-t', '1.6', '-i', 'anullsrc=r=44100:cl=stereo', '-map', '0:v', '-map', '1:a', ...VOUT, '-shortest', mp4]); clips.push(mp4); }
+      await page.close();
+      if (battle && battle.over) { console.log(`  戦いの終わり: ${battle.over}`); break; }
+    }
+    console.log(`  ${tag}: MISS ${missTotal}`);
+    if (VIDEO && first && clips.length) { const list = path.join(TMP, 'list.txt'); fs.writeFileSync(list, clips.map((f) => `file '${f}'`).join('\n')); ff(['-f', 'concat', '-safe', '0', '-i', list, '-c', 'copy', path.join(OUT, 'turn-battle.mp4')]); console.log('  動画 turn-battle.mp4'); }
+  }
+  if (errors.length) { console.log('ページのエラー:'); errors.slice(0, 10).forEach((e) => console.log('  ' + e)); }
+  await browser.close(); server.close();
+})().catch((e) => { console.error(String((e && e.stack) || e)); process.exit(1); });
