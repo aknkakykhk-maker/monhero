@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: f450635c90d48ec7
+// source-sha256: 65067ff3567662dc
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -40501,7 +40501,9 @@ const normalizeCloudBackupState = value => {
     userId: cloudSafeUid(v.userId),
     lastRev: cloudSafeRev(v.lastRev),
     lastHash: cloudSafeHash(v.lastHash),
-    lastAt: Number.isFinite(lastAt) && lastAt > 0 ? lastAt : 0
+    lastAt: Number.isFinite(lastAt) && lastAt > 0 ? lastAt : 0,
+    auto: v.auto !== false,
+    conflictRev: cloudSafeRev(v.conflictRev)
   };
 };
 const cloudReadState = () => normalizeCloudBackupState(cloudParse(cloudLsGet(CLOUD_BACKUP_STATE_KEY)));
@@ -40511,18 +40513,26 @@ const cloudWriteState = patch => {
     ...(patch || {})
   });
   cloudLsSet(CLOUD_BACKUP_STATE_KEY, JSON.stringify(next));
+  try {
+    if (typeof window !== 'undefined' && typeof window.dispatchEvent === 'function' && typeof CustomEvent === 'function') window.dispatchEvent(new CustomEvent('mh-cloud-state', {
+      detail: {
+        conflictRev: next.conflictRev
+      }
+    }));
+  } catch (_) {}
   return next;
 };
+const CLOUD_DEVICE_KEY = 'mhcloud_device_v1';
 const cloudDeviceId = () => {
-  const s = cloudReadState();
-  if (s.deviceId) return s.deviceId;
+  const have = cloudSafeId(cloudLsGet(CLOUD_DEVICE_KEY));
+  if (have) return have;
   const bytes = new Uint8Array(12);
   window.crypto.getRandomValues(bytes);
-  const id = Array.from(bytes, b => (b % 36).toString(36)).join('') + Date.now().toString(36);
-  return cloudWriteState({
-    deviceId: id.slice(0, 32)
-  }).deviceId;
+  const id = (Array.from(bytes, b => (b % 36).toString(36)).join('') + Date.now().toString(36)).slice(0, 32);
+  cloudLsSet(CLOUD_DEVICE_KEY, id);
+  return cloudSafeId(cloudLsGet(CLOUD_DEVICE_KEY)) || id;
 };
+const cloudStateIsMine = (state, session) => !!(state && session && state.userId === session.user_id && state.deviceId && state.deviceId === cloudDeviceId());
 const normalizeCloudRestoreDone = value => {
   const v = value && typeof value === 'object' && !Array.isArray(value) ? value : null;
   if (!v) return null;
@@ -40829,21 +40839,83 @@ const cloudPutLocalTo = async (session, slot, expectedRev) => {
     data
   };
 };
-async function mhCloudBackupNow() {
+let cloudBackupInflight = null;
+function mhCloudBackupNow() {
+  if (cloudBackupInflight) return cloudBackupInflight;
+  cloudBackupInflight = cloudBackupNowOnce().finally(() => {
+    cloudBackupInflight = null;
+  });
+  return cloudBackupInflight;
+}
+async function cloudBackupNowOnce() {
   const session = await mhCloudGetSession();
   if (!session) return {
     ok: false,
     reason: 'not_signed_in'
   };
   const state = cloudReadState();
-  const expected = state.userId === session.user_id ? state.lastRev : null;
-  const r = await cloudPutLocalTo(session, 'latest', expected);
+  const expected = cloudStateIsMine(state, session) ? state.lastRev : null;
+  if (expected !== null) {
+    const pre = await mhCloudReadSlots(session);
+    if (!pre) return {
+      ok: false,
+      reason: 'network'
+    };
+    const cur0 = pre.latest;
+    if (cur0 && Number(cur0.rev) === expected && cloudSafeHash(cur0.hash) !== state.lastHash) {
+      cloudWriteState({
+        conflictRev: Number(cur0.rev)
+      });
+      return {
+        ok: false,
+        reason: 'conflict',
+        cloud: cur0,
+        local: cloudSummaryOf(cloudCollectLocal())
+      };
+    }
+  }
+  let r = await cloudPutLocalTo(session, 'latest', expected);
+  if (!r.ok && r.reason === 'conflict') {
+    const slots = await mhCloudReadSlots(session);
+    const cur = slots && slots.latest;
+    const mine = cur && cloudSafeId(cur.device_id) && cloudSafeId(cur.device_id) === cloudDeviceId() && cloudStateIsMine(cloudReadState(), session);
+    const localHash = mine ? await cloudSha256Hex(JSON.stringify(cloudCollectLocal())) : '';
+    if (mine && cloudSafeHash(cur.hash) && cur.hash === localHash) {
+      cloudWriteState({
+        userId: session.user_id,
+        lastRev: Number(cur.rev),
+        lastHash: localHash,
+        lastAt: Date.now(),
+        conflictRev: null,
+        deviceId: cloudDeviceId()
+      });
+      return {
+        ok: true,
+        rev: Number(cur.rev),
+        size: cur.size_bytes,
+        at: Date.now(),
+        same: true
+      };
+    } else {
+      cloudWriteState({
+        conflictRev: cur ? Number(cur.rev) : (Number(expected) || 0) + 1
+      });
+      return {
+        ok: false,
+        reason: 'conflict',
+        cloud: cur || null,
+        local: cloudSummaryOf(cloudCollectLocal())
+      };
+    }
+  }
   if (r.ok) {
     cloudWriteState({
       userId: session.user_id,
       lastRev: r.rev,
       lastHash: r.hash,
-      lastAt: Date.now()
+      lastAt: Date.now(),
+      conflictRev: null,
+      deviceId: cloudDeviceId()
     });
     cloudPrune(session);
     return {
@@ -40855,6 +40927,9 @@ async function mhCloudBackupNow() {
   }
   if (r.reason === 'conflict') {
     const slots = await mhCloudReadSlots(session);
+    cloudWriteState({
+      conflictRev: slots && slots.latest ? Number(slots.latest.rev) : (Number(expected) || 0) + 1
+    });
     return {
       ok: false,
       reason: 'conflict',
@@ -40939,7 +41014,9 @@ async function mhCloudRestore(fromSlot = 'latest', backupSlot = 'before_restore'
     userId: session.user_id,
     lastRev: Number(row.rev),
     lastHash: cloudSafeHash(row.hash) || decoded.hash,
-    lastAt: Date.now()
+    lastAt: Date.now(),
+    conflictRev: null,
+    deviceId: cloudDeviceId()
   });
   cloudPrune(session);
   return {
@@ -40975,7 +41052,9 @@ async function mhCloudKeepLocal() {
     userId: session.user_id,
     lastRev: r.rev,
     lastHash: r.hash,
-    lastAt: Date.now()
+    lastAt: Date.now(),
+    conflictRev: null,
+    deviceId: cloudDeviceId()
   });
   cloudPrune(session);
   return {
@@ -41005,7 +41084,8 @@ async function mhCloudForget() {
     userId: '',
     lastRev: null,
     lastHash: '',
-    lastAt: 0
+    lastAt: 0,
+    conflictRev: null
   });
   return {
     ok: true
@@ -41026,6 +41106,104 @@ const cloudSaveReasonText = reason => ({
   no_restore: '戻す仕組みが読み込めていません',
   bad_slot: '枠の名前がちがいます'
 })[reason] || '失敗しました';
+const CLOUD_AUTO_GAP_MS = 90 * 1000;
+const cloudAuto = {
+  running: false,
+  timer: null,
+  lastResult: null
+};
+const cloudLocalHash = async () => cloudSha256Hex(JSON.stringify(cloudCollectLocal()));
+async function mhCloudAutoBackup(reason = '') {
+  try {
+    if (typeof window === 'undefined' || cloudAuto.running) return {
+      ok: false,
+      reason: 'busy'
+    };
+    const state = cloudReadState();
+    if (!state.auto) return {
+      ok: false,
+      reason: 'auto_off'
+    };
+    if (state.conflictRev) return {
+      ok: false,
+      reason: 'conflict_wait'
+    };
+    if (!cloudReadSession()) return {
+      ok: false,
+      reason: 'not_signed_in'
+    };
+    const wait = state.lastAt + CLOUD_AUTO_GAP_MS - Date.now();
+    if (wait > 0) {
+      if (!cloudAuto.timer) cloudAuto.timer = setTimeout(() => {
+        cloudAuto.timer = null;
+        mhCloudAutoBackup('after_wait');
+      }, wait + 500);
+      return {
+        ok: false,
+        reason: 'wait'
+      };
+    }
+    cloudAuto.running = true;
+    try {
+      if (state.lastHash && cloudStateIsMine(state, cloudReadSession()) && (await cloudLocalHash()) === state.lastHash) {
+        return cloudAuto.lastResult = {
+          ok: false,
+          reason: 'same'
+        };
+      }
+      const r = await mhCloudBackupNow();
+      cloudAuto.lastResult = {
+        ...r,
+        by: reason,
+        at: Date.now()
+      };
+      if (!r.ok && r.reason !== 'conflict') {
+        cloudWriteState({
+          lastAt: Date.now()
+        });
+        if (!cloudAuto.timer && r.reason !== 'not_signed_in') cloudAuto.timer = setTimeout(() => {
+          cloudAuto.timer = null;
+          mhCloudAutoBackup('retry');
+        }, CLOUD_AUTO_GAP_MS + 500);
+      }
+      try {
+        window.dispatchEvent(new CustomEvent('mh-cloud-auto', {
+          detail: {
+            ok: r.ok,
+            reason: r.reason || ''
+          }
+        }));
+      } catch (_) {}
+      return r;
+    } finally {
+      cloudAuto.running = false;
+    }
+  } catch (_) {
+    cloudAuto.running = false;
+    try {
+      if (!cloudAuto.timer) cloudAuto.timer = setTimeout(() => {
+        cloudAuto.timer = null;
+        mhCloudAutoBackup('retry');
+      }, CLOUD_AUTO_GAP_MS + 500);
+    } catch (__) {}
+    return {
+      ok: false,
+      reason: 'error'
+    };
+  }
+}
+const mhCloudSetAuto = on => cloudWriteState({
+  auto: !!on
+});
+try {
+  if (typeof document !== 'undefined' && typeof window !== 'undefined' && !window.__mhCloudAutoHook) {
+    window.__mhCloudAutoHook = true;
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'hidden') mhCloudAutoBackup('hidden');
+    });
+    window.addEventListener('pagehide', () => mhCloudAutoBackup('pagehide'));
+  }
+} catch (_) {}
 const LevelGrowthBar = ({
   levelBefore,
   levelAfter,
@@ -78737,22 +78915,41 @@ const CloudSummaryCard = ({
   className: "text-[13px] font-black tabular-nums truncate"
 }, v)))));
 function CloudBackupSheet({
-  onClose
+  onClose,
+  initialView = 'main'
 }) {
   const [session, setSession] = useState(() => cloudReadSession());
   const [slots, setCloudSlots] = useState(null);
   const [view, setView] = useState('main');
   const [conflict, setConflict] = useState(null);
   const [busy, setBusy] = useState('');
+  const [cstate, setCstate] = useState(() => cloudReadState());
   const [note, setNote] = useState('');
   const reload = useCallback(async () => {
     const s = await mhCloudGetSession();
     setSession(s);
     setCloudSlots(s ? await mhCloudReadSlots(s) : null);
+    setCstate(cloudReadState());
   }, []);
   useEffect(() => {
     reload();
   }, [reload]);
+  useEffect(() => {
+    const onAuto = () => reload();
+    window.addEventListener('mh-cloud-auto', onAuto);
+    return () => window.removeEventListener('mh-cloud-auto', onAuto);
+  }, [reload]);
+  const openConflict = () => run('読んでいます…', async () => {
+    const s = await mhCloudGetSession();
+    const sl = s ? await mhCloudReadSlots(s) : null;
+    setConflict({
+      cloud: sl && sl.latest
+    });
+    setView('conflict');
+  });
+  useEffect(() => {
+    if (initialView === 'conflict') openConflict();
+  }, []);
   const run = async (label, fn) => {
     setBusy(label);
     setNote('');
@@ -78945,7 +79142,24 @@ function CloudBackupSheet({
       className: "text-[20px] font-black tabular-nums"
     }, latest ? cloudFmtTime(latest.saved_at) : 'まだ預けていません'), latest && React.createElement("div", {
       className: "text-[11px] font-bold text-[var(--mh-muted)]"
-    }, latest.device_id === cloudReadState().deviceId ? 'この端末から' : '別の端末から', " · ", cloudFmtSize(latest.size_bytes))), React.createElement(PlateButton, {
+    }, latest.device_id === cloudDeviceId() ? 'この端末から' : '別の端末から', " · ", cloudFmtSize(latest.size_bytes))), cstate.conflictRev ? React.createElement(TapCard, {
+      "data-cloud-conflict-wait": true,
+      onClick: openConflict,
+      className: "rounded-2xl border-2 border-[#fde047] bg-[#2a2610] p-3 text-left"
+    }, React.createElement("div", {
+      className: "text-[13px] font-black"
+    }, "別の端末のデータがあります"), React.createElement("div", {
+      className: "text-[11px] font-bold text-[var(--mh-muted)]"
+    }, "どちらで遊ぶか選ぶまで、自動では預けません")) : null, React.createElement(LampToggle, {
+      "data-cloud-auto": true,
+      on: cstate.auto,
+      label: "自動で預ける",
+      sub: "遊びの区切りごと",
+      onChange: on => {
+        mhCloudSetAuto(on);
+        setCstate(cloudReadState());
+      }
+    }), React.createElement(PlateButton, {
       wide: true,
       "data-cloud-backup-now": true,
       disabled: disabled,
@@ -78984,6 +79198,53 @@ function CloudBackupSheet({
   }, React.createElement("div", {
     className: "flex flex-col gap-2"
   }, body));
+}
+function CloudConflictNotice() {
+  const [rev, setRev] = useState(() => cloudReadSession() ? cloudReadState().conflictRev : null);
+  const [hidden, setHidden] = useState(false);
+  const [open, setOpen] = useState(false);
+  useEffect(() => {
+    const read = () => setRev(cloudReadSession() ? cloudReadState().conflictRev : null);
+    window.addEventListener('mh-cloud-state', read);
+    window.addEventListener('mh-cloud-auto', read);
+    return () => {
+      window.removeEventListener('mh-cloud-state', read);
+      window.removeEventListener('mh-cloud-auto', read);
+    };
+  }, []);
+  if (open) return React.createElement(CloudBackupSheet, {
+    initialView: "conflict",
+    onClose: () => {
+      setOpen(false);
+      setRev(cloudReadState().conflictRev);
+    }
+  });
+  if (!rev || hidden) return null;
+  const node = React.createElement("div", {
+    role: "alert",
+    "data-cloud-conflict-notice": true,
+    className: "fixed left-3 right-3 flex items-center gap-2 rounded-2xl border-2 border-[#fde047] bg-[#2a2610] p-2",
+    style: {
+      top: 'calc(8px + env(safe-area-inset-top))',
+      zIndex: 2147483646
+    }
+  }, React.createElement(TapCard, {
+    onClick: () => setOpen(true),
+    className: "min-w-0 flex-1 bg-transparent p-1 text-left"
+  }, React.createElement("div", {
+    style: JA_LABEL_STYLE,
+    className: "text-[13px] font-black leading-snug"
+  }, "別の端末のデータがあります"), React.createElement("div", {
+    style: JA_LABEL_STYLE,
+    className: "text-[11px] font-bold text-[var(--mh-muted)]"
+  }, "選ぶまで、クラウドに自動で預けません")), React.createElement("button", {
+    type: "button",
+    "aria-label": "この知らせを閉じる",
+    onClick: () => setHidden(true),
+    className: "shrink-0 w-11 min-h-[44px] rounded-xl text-[16px] font-black text-[var(--mh-muted)]"
+  }, "✕"));
+  const target = typeof rotationAwarePortalTarget === 'function' ? rotationAwarePortalTarget() : null;
+  return target && typeof ReactDOM !== 'undefined' && ReactDOM.createPortal ? ReactDOM.createPortal(node, target) : node;
 }
 const PickerSheet = ({
   title,
@@ -345933,6 +346194,9 @@ function MonsterHeroGame() {
       assistantPartnerRunUnlockedRef.current = [];
     }
   }, [gameState]);
+  useEffect(() => {
+    if (gameState === 'HOME' && typeof mhCloudAutoBackup === 'function') mhCloudAutoBackup('home');
+  }, [gameState]);
   const startAssistantPartnerEarn = firstId => {
     const r = assistantPartnerStartEarn(assistantPartnerRef.current, firstId);
     if (r.changed) saveAssistantPartner(r.state);
@@ -365148,7 +365412,7 @@ function MonsterHeroGame() {
     className: "mhb-ver"
   }, "VERSION ", BUILD_DATE))), React.createElement("div", {
     className: "mhb-flash"
-  })), updateNotice, storageTroubleNotice);
+  })), updateNotice, storageTroubleNotice, typeof CloudConflictNotice === 'function' && React.createElement(CloudConflictNotice, null));
   const rankingPlace = index => React.createElement("div", {
     className: `w-7 h-7 rounded-full flex items-center justify-center font-black text-[9px] shrink-0 ${index === 0 ? 'bg-amber-500 text-black' : index === 1 ? 'bg-slate-300 text-black' : index === 2 ? 'bg-orange-600 text-white' : 'bg-slate-800 text-slate-400'}`
   }, index + 1);
@@ -365676,7 +365940,7 @@ function MonsterHeroGame() {
     disabled: !!titleModal || titleStarting,
     onPointerDown: startGame,
     "aria-label": "トップ画面へ進む"
-  }), titleModal), updateNotice, storageTroubleNotice);
+  }), titleModal), updateNotice, storageTroubleNotice, typeof CloudConflictNotice === 'function' && React.createElement(CloudConflictNotice, null));
   if (bootPhase === 'ENTERING_GAME') return React.createElement(React.Fragment, null, React.createElement("main", {
     className: "mh-entering"
   }, React.createElement("img", {
@@ -365723,7 +365987,7 @@ function MonsterHeroGame() {
     }), React.createElement(GrowthFxLayer, {
       screen: gameState,
       load: battleFxSettings.load
-    }), React.createElement(TimeOfDayRoot, null), updateNotice, storageTroubleNotice, showAutoBgmPicker && isRunStage(gameState) && React.createElement("div", {
+    }), React.createElement(TimeOfDayRoot, null), updateNotice, storageTroubleNotice, typeof CloudConflictNotice === 'function' && React.createElement(CloudConflictNotice, null), showAutoBgmPicker && isRunStage(gameState) && React.createElement("div", {
       "data-auto-bgm-picker": true,
       className: "fixed inset-0 flex items-end justify-center bg-black/55 p-3",
       style: {
