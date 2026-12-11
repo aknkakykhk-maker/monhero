@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: b70fbd4196dd9b96
+// source-sha256: 787c197edcf4a69f
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -17902,6 +17902,20 @@ const RELEASE_FLAGS = {
   get rhythmDungeonStory() {
     try {
       return typeof rhythmDungeonStoryOpen === 'function' && rhythmDungeonStoryOpen();
+    } catch (_) {
+      return false;
+    }
+  },
+  get cloudBackup() {
+    try {
+      return typeof CLOUD_BACKUP_PUBLIC_RELEASE !== 'undefined' && CLOUD_BACKUP_PUBLIC_RELEASE === true;
+    } catch (_) {
+      return false;
+    }
+  },
+  get cloudBackupNotice() {
+    try {
+      return typeof CLOUD_BACKUP_NOTICE_RELEASE !== 'undefined' && CLOUD_BACKUP_NOTICE_RELEASE === true;
     } catch (_) {
       return false;
     }
@@ -40184,7 +40198,8 @@ const sbSendRhythmPlayLog = async row => {
     if (timer) clearTimeout(timer);
   }
 };
-const CLOUD_BACKUP_PUBLIC_RELEASE = false;
+const CLOUD_BACKUP_PUBLIC_RELEASE = true;
+const CLOUD_BACKUP_NOTICE_RELEASE = false;
 const CLOUD_AUTH_KEY = 'mhcloud_auth_v1';
 const CLOUD_PKCE_KEY = 'mhcloud_pkce_v1';
 const CLOUD_PKCE_TTL_MS = 15 * 60 * 1000;
@@ -79053,7 +79068,8 @@ const CloudSummaryCard = ({
 }, v)))));
 function CloudBackupSheet({
   onClose,
-  initialView = 'main'
+  initialView = 'main',
+  zIndex
 }) {
   const [session, setSession] = useState(() => cloudReadSession());
   const [slots, setCloudSlots] = useState(null);
@@ -79325,18 +79341,21 @@ function CloudBackupSheet({
       className: "min-h-[44px] text-[11px] font-bold text-[var(--mh-muted)] underline disabled:opacity-40"
     }, "クラウドのデータを消す"), msg);
   }
-  return React.createElement(ModalSheet, {
+  return React.createElement(ModalSheet, _extends({
     title: title,
     label: "クラウドに預ける",
     onClose: busy ? null : onClose,
     dataProps: {
       'data-cloud-backup-sheet': view
-    },
+    }
+  }, zIndex ? {
+    zIndex
+  } : {}, {
     footer: footer || React.createElement(ModalSheetButton, {
       back: true,
       onClick: busy ? undefined : onClose
     }, "閉じる")
-  }, React.createElement("div", {
+  }), React.createElement("div", {
     className: "flex flex-col gap-2"
   }, body));
 }
@@ -79386,6 +79405,54 @@ function CloudConflictNotice() {
   }, "✕"));
   const target = typeof rotationAwarePortalTarget === 'function' ? rotationAwarePortalTarget() : null;
   return target && typeof ReactDOM !== 'undefined' && ReactDOM.createPortal ? ReactDOM.createPortal(node, target) : node;
+}
+const cloudBackupEntryVisible = () => {
+  if (CLOUD_BACKUP_PUBLIC_RELEASE) return true;
+  try {
+    return window.localStorage.getItem('mh_debug_entry_v1') === '1';
+  } catch (_) {
+    return false;
+  }
+};
+function CloudBackupEntry() {
+  const [open, setOpen] = useState(false);
+  const [tick, setTick] = useState(0);
+  useEffect(() => {
+    const bump = () => setTick(n => n + 1);
+    window.addEventListener('mh-cloud-state', bump);
+    window.addEventListener('mh-cloud-auth', bump);
+    return () => {
+      window.removeEventListener('mh-cloud-state', bump);
+      window.removeEventListener('mh-cloud-auth', bump);
+    };
+  }, []);
+  if (!cloudBackupEntryVisible()) return null;
+  const session = cloudReadSession();
+  const state = cloudReadState();
+  const line = !session ? 'Google でつなぐと、自動で預けます' : state.conflictRev ? '別の端末のデータがあります' : state.lastAt ? `最後に預けた ${cloudFmtTime(state.lastAt)}` : 'つないでいます';
+  return React.createElement("div", {
+    "data-cloud-backup-entry": session ? 'on' : 'off',
+    "data-tick": tick,
+    className: "mb-3 flex items-center gap-2 rounded-2xl border border-[var(--mh-border)] bg-[var(--mh-surface-low)] px-3 py-2 text-left"
+  }, React.createElement("div", {
+    className: "min-w-0 flex-1"
+  }, React.createElement("div", {
+    className: "text-[13px] font-black leading-tight text-white"
+  }, "クラウドに預ける"), React.createElement("div", {
+    style: JA_LABEL_STYLE,
+    className: "text-[11px] font-bold leading-snug text-[var(--mh-muted)]"
+  }, line)), React.createElement(PlateButton, {
+    thin: true,
+    className: "shrink-0",
+    "data-cloud-entry-open": true,
+    onClick: () => setOpen(true)
+  }, "開く ▶"), open && React.createElement(CloudBackupSheet, {
+    zIndex: 90010,
+    onClose: () => {
+      setOpen(false);
+      setTick(n => n + 1);
+    }
+  }));
 }
 const PickerSheet = ({
   title,
@@ -365369,7 +365436,7 @@ function MonsterHeroGame() {
     className: "mh-title-dialog"
   }, React.createElement("div", {
     className: "mh-dialog-head"
-  }, React.createElement("h3", null, "データ引き継ぎ")), React.createElement("div", {
+  }, React.createElement("h3", null, "データ引き継ぎ")), typeof CloudBackupEntry === 'function' && React.createElement(CloudBackupEntry, null), React.createElement("div", {
     className: "mh-changelog-tabs"
   }, React.createElement("button", {
     className: backupTab === 'export' ? 'active' : '',
@@ -376546,7 +376613,7 @@ function MonsterHeroGame() {
       className: "text-emerald-400"
     }), "データのバックアップ"), React.createElement("p", {
       className: "text-[9px] text-slate-500 text-center mb-4 leading-tight"
-    }, "ホーム画面のアイコンを作り直すとデータが引き継がれないことがあります。バックアップコードを控えておけば、新しいアイコンから復元できます。"), (() => {
+    }, "ホーム画面のアイコンを作り直すとデータが引き継がれないことがあります。バックアップコードを控えておけば、新しいアイコンから復元できます。"), typeof CloudBackupEntry === 'function' && React.createElement(CloudBackupEntry, null), (() => {
       const usage = storageUsageReport();
       if (!usage) return null;
       const mb = usage.total * 2 / 1024 / 1024;
