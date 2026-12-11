@@ -317,6 +317,21 @@ function BreederMarketScreen({
   //   タブだけ一覧の上に貼り付ける。前は上の3つ(タブ4列×3段)が固まって画面の半分を使い、品物が下の狭い枠でしか送れなかった。
   //   横の低い画面は左右2列の組み替え(左に帯とタブ・右に一覧)のまま
   const eventFlow = marketSection==='event' && !shortLandscape;
+  // ビートP交換所の助手のひとことを、たたんでいるか(覚える名前は今までと同じ market:event)
+  const [eventBubbleCollapsed,setEventBubbleCollapsed]=useBubbleCollapse('market:event');
+  // 2026-12-11 社長「中途半端なマーケット画像出すくらいならないほうがよくない？」: ビートP交換所は市場の絵の帯をやめ、所持ビートPを細い1行に。
+  //   助手のひとことをたたむ・開くボタンはその行の右へ(たたんだときに「開く」だけで1段使わない)。縦も横も同じ形
+  const eventTopEl = <>
+    {!eventBubbleCollapsed&&<div className="w-full max-w-md mx-auto mb-2"><AssistantBubble key="market-event" scene="market" compact collapseKey="market:event" collapseHidden condition="shopEvent"/></div>}
+          <div data-market-balances data-market-event-balance-line className="mb-1 flex min-h-[44px] w-full items-center gap-2 rounded-xl border border-white/10 bg-slate-900/70 pl-3 pr-1">
+            <span data-market-balance="beatPoint" className="flex min-w-0 flex-1 items-center gap-1.5 whitespace-nowrap">
+              <span className="text-[11px] font-bold text-slate-400">{MARKET_CURRENCY_META.beatPoint.have}</span>
+              <span aria-hidden="true" className="text-[13px]">{MARKET_CURRENCY_META.beatPoint.emoji}</span>
+              <b className="text-[16px] font-black tabular-nums text-violet-100">{safeEventPoints.toLocaleString()}</b>
+            </span>
+            {typeof BubbleFoldButton==='function'&&<BubbleFoldButton open={!eventBubbleCollapsed} onToggle={()=>setEventBubbleCollapsed(!eventBubbleCollapsed)} size="sm" data-bubble-collapse={eventBubbleCollapsed?undefined:''}/>}
+          </div>
+  </>;
   // タブを替えたら、その品物の先頭から見せる(タブが貼り付いた所まで送ってあれば、タブのすぐ下へ戻す)
   const eventListRef = React.useRef(null);
   const eventTabsRef = React.useRef(null);
@@ -339,7 +354,7 @@ function BreederMarketScreen({
     <div data-mh-screen className={SCREEN_SHELL_CLASS}>
       <ScreenHead title={headerTitle} accent="text-amber-400" onBack={handleBack}
         icon={marketSection?<span aria-hidden="true">{sectionMeta[marketSection].emoji}</span>:null}/>
-      {!eventFlow&&assistantBubbleEl}
+      {marketSection!=='event'&&assistantBubbleEl}
 
       {/* マーケットの入口(2026-12-05 r1205-045・神殿の手本に当てはめた)。前は絵文字 + 名前 + 説明 + 所持 + 「›」の同じ札が4つと、
           紫〜水色のぼかしだった。市場の絵(HOME の看板の原本)を主役に置き、入口は屋台と同じ木の板にした:
@@ -368,7 +383,8 @@ function BreederMarketScreen({
 
       {marketSection&&<>
         {/* カード売り場の所持ビートPは、タブの下へ(パックのタブはガチャポイントと同じ帯。2026-10-29 社長 案B) */}
-        {!eventFlow&&balanceBarEl}
+        {marketSection!=='event'&&balanceBarEl}
+        {marketSection==='event'&&!eventFlow&&<div className="mb-1 w-full max-w-md mx-auto shrink-0">{eventTopEl}</div>}
         {!eventFlow&&marketExchangeError&&!sheet&&<MarketNotice>{marketExchangeError}</MarketNotice>}
       </>}
 
@@ -470,8 +486,9 @@ function BreederMarketScreen({
         {!eventFlow&&renderSectionTabs('event', true)}
         <div ref={eventListRef} className={`${SCREEN_LIST_CLASS} relative`} data-market-event-flow={eventFlow?'':undefined}>
         {eventFlow&&<>
-          {assistantBubbleEl}
-          {balanceBarEl}
+          {/* 2026-12-11 社長「中途半端なマーケット画像出すくらいならないほうがよくない？」: 市場の絵の帯をやめ、所持ビートPは細い1行に。
+              助手のひとことをたたむ・開くボタンはその行の右へ(たたんだときに「開く」だけで1段使わない) */}
+          {eventTopEl}
           {marketExchangeError&&!sheet&&<MarketNotice>{marketExchangeError}</MarketNotice>}
           {/* 送っても上に貼り付く。下の品物が透けないよう画面の地の色を敷く */}
           {/* 貼り付く前のタブの位置の目印(貼り付いたタブ自身の位置は送った量で動くので、こちらで測る) */}

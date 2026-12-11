@@ -391,6 +391,13 @@ const SCENES = [
   ...[['song', '曲'], ['item', 'アイテム']]
     .map(([id, tab]) => ({ id: `market-event-${id}`, area: 'マーケット', name: `ビートP交換所 → ${tab}`, group: 'inner', go: via([/^マーケット$/, /^ビートP交換所$/, new RegExp(`^${tab}$`)]) })),
   // 曲のタブを下まで送ってからアイテムへ替えた所(タブが貼り付いたまま、品物の先頭から出るか)
+  // 助手のひとことをたたんだ所(所持ビートPの行の右の「開く」だけになる)。撮ったあとは開き直す
+  { id: 'market-event-folded', area: 'マーケット', name: 'ビートP交換所 → ひとことをたたんだ所', group: 'inner',
+    go: via([/^マーケット$/, /^ビートP交換所$/, /^曲$/]),
+    afterTop: async (s) => {
+      await s.page.evaluate(() => { const b = document.querySelector('[data-market-event-balance-line] .mh-bubble-fold'); if (b && b.getAttribute('aria-pressed') === 'true') b.click(); });
+      await s.wait(600);
+    } },
   { id: 'market-event-switch', area: 'マーケット', name: 'ビートP交換所 → 曲を送ってアイテムへ', group: 'inner',
     go: via([/^マーケット$/, /^ビートP交換所$/, /^曲$/]),
     afterTop: async (s) => {

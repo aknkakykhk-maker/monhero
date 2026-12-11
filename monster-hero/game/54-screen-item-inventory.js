@@ -617,6 +617,36 @@ function BreederMarketScreen({
     onBack();
   };
   const eventFlow = marketSection === 'event' && !shortLandscape;
+  const [eventBubbleCollapsed, setEventBubbleCollapsed] = useBubbleCollapse('market:event');
+  const eventTopEl = React.createElement(React.Fragment, null, !eventBubbleCollapsed && React.createElement("div", {
+    className: "w-full max-w-md mx-auto mb-2"
+  }, React.createElement(AssistantBubble, {
+    key: "market-event",
+    scene: "market",
+    compact: true,
+    collapseKey: "market:event",
+    collapseHidden: true,
+    condition: "shopEvent"
+  })), React.createElement("div", {
+    "data-market-balances": true,
+    "data-market-event-balance-line": true,
+    className: "mb-1 flex min-h-[44px] w-full items-center gap-2 rounded-xl border border-white/10 bg-slate-900/70 pl-3 pr-1"
+  }, React.createElement("span", {
+    "data-market-balance": "beatPoint",
+    className: "flex min-w-0 flex-1 items-center gap-1.5 whitespace-nowrap"
+  }, React.createElement("span", {
+    className: "text-[11px] font-bold text-slate-400"
+  }, MARKET_CURRENCY_META.beatPoint.have), React.createElement("span", {
+    "aria-hidden": "true",
+    className: "text-[13px]"
+  }, MARKET_CURRENCY_META.beatPoint.emoji), React.createElement("b", {
+    className: "text-[16px] font-black tabular-nums text-violet-100"
+  }, safeEventPoints.toLocaleString())), typeof BubbleFoldButton === 'function' && React.createElement(BubbleFoldButton, {
+    open: !eventBubbleCollapsed,
+    onToggle: () => setEventBubbleCollapsed(!eventBubbleCollapsed),
+    size: "sm",
+    "data-bubble-collapse": eventBubbleCollapsed ? undefined : ''
+  })));
   const eventListRef = React.useRef(null);
   const eventTabsRef = React.useRef(null);
   React.useEffect(() => {
@@ -676,7 +706,7 @@ function BreederMarketScreen({
     icon: marketSection ? React.createElement("span", {
       "aria-hidden": "true"
     }, sectionMeta[marketSection].emoji) : null
-  }), !eventFlow && assistantBubbleEl, !marketSection && React.createElement(PlaceHero, {
+  }), marketSection !== 'event' && assistantBubbleEl, !marketSection && React.createElement(PlaceHero, {
     src: "images/home/market-scene.webp",
     pos: "50% 42%",
     className: "short w-full max-w-md mx-auto",
@@ -735,7 +765,9 @@ function BreederMarketScreen({
     }, MARKET_CURRENCY_META.diamond.emoji))), React.createElement(PlaceRow, {
       cols: shops.length <= 3 ? shops.length : 2
     }, shops.map(x => tile(x, 'small')))));
-  })(), marketSection && React.createElement(React.Fragment, null, !eventFlow && balanceBarEl, !eventFlow && marketExchangeError && !sheet && React.createElement(MarketNotice, null, marketExchangeError)), marketSection === 'diamond' && React.createElement(React.Fragment, null, React.createElement(ScreenTabs, {
+  })(), marketSection && React.createElement(React.Fragment, null, marketSection !== 'event' && balanceBarEl, marketSection === 'event' && !eventFlow && React.createElement("div", {
+    className: "mb-1 w-full max-w-md mx-auto shrink-0"
+  }, eventTopEl), !eventFlow && marketExchangeError && !sheet && React.createElement(MarketNotice, null, marketExchangeError)), marketSection === 'diamond' && React.createElement(React.Fragment, null, React.createElement(ScreenTabs, {
     value: activeDiamondTab,
     onChange: onSelectTab,
     items: diamondTabs.map(tab => ({
@@ -925,7 +957,7 @@ function BreederMarketScreen({
     ref: eventListRef,
     className: `${SCREEN_LIST_CLASS} relative`,
     "data-market-event-flow": eventFlow ? '' : undefined
-  }, eventFlow && React.createElement(React.Fragment, null, assistantBubbleEl, balanceBarEl, marketExchangeError && !sheet && React.createElement(MarketNotice, null, marketExchangeError), React.createElement("div", {
+  }, eventFlow && React.createElement(React.Fragment, null, eventTopEl, marketExchangeError && !sheet && React.createElement(MarketNotice, null, marketExchangeError), React.createElement("div", {
     ref: eventTabsRef,
     "aria-hidden": "true",
     className: "h-0"
