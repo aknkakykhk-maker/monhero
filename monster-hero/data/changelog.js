@@ -35,6 +35,13 @@
 // 迷ったら「公開初日に遊ぶ人がこれを読んで意味が分かるか」で決める。
 const CHANGELOG = [
   {
+    date: "2026-12-11 20:08", type:'update', group:'ui', title:'更新のあとの起動をはやくしました', status:'new',
+    items:[
+      'ゲームが更新されたあとに開いたとき、読み込みの画面がすぐに出るようになりました。iPhone で暗い画面のまま待つことがあったのを直しました。',
+      '更新のあとに取り直すのを、変わった所だけにしました。更新の直後の起動がはやくなり、通信量も少なくなります。',
+    ],
+  },
+  {
     date: "2026-12-11 18:55", type:'update', group:'other', releaseFlag:'cloudBackupNotice', helpId:'backup',
     title:'Google とアカウント連携できるようになりました',
     items:[
