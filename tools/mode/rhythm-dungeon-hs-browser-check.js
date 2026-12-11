@@ -1,5 +1,5 @@
 require('../shared-serve'); // :8899 が無ければ立てる
-// ビートダンジョンのハクスラの追加(台帳 r1211-012)を実際のブラウザで通す。その1: 図鑑(装備の画面のタブ)/ その2: 刻印の名前とレア度の見た目
+// ビートダンジョンのハクスラの追加(台帳 r1211-012)を実際のブラウザで通す。その1: 図鑑(装備の画面のタブ)/ その2: 刻印の名前とレア度の見た目 / その3: 付けている物との比べ
 // 公開の印が偽なので、見る印(mh_rhythm_dungeon_v2_preview_proto・mh_rhythm_dungeon_hs_preview_proto)を入れて開く。
 //   node tools/mode/rhythm-dungeon-hs-browser-check.js            縦 390×844
 //   SHOT_DIR=<フォルダ> SHOT_W=320 SHOT_H=568 node …            止め絵も撮る
@@ -66,6 +66,7 @@ const click = (page, sel) => page.evaluate((s) => { const el = document.querySel
     { uid: 'seedband01', base: 'mochi_band', rarity: 'N', affixes: [], plus: 2, floor: 3, isNew: false },
     { uid: 'seedplate1', base: 'golem_plate', rarity: 'R', affixes: [{ k: 'life', v: 60 }], plus: 0, floor: 5, isNew: false },
     { uid: 'seedmua001', base: 'charm_mua', rarity: 'L', affixes: [{ k: 'heal', v: 15 }, { k: 'score', v: 1 }], plus: 0, floor: 10, isNew: false },
+    { uid: 'seedband02', base: 'mochi_band', rarity: 'N', affixes: [{ k: 'score', v: 2 }], plus: 0, floor: 4, isNew: false },
   ], shards: 46 };
   await page.evaluate(async (g) => {
     await RHYTHM_DUNGEON_STORE.update(() => ({ gear: g, loadout: { arm: 'seedband01', chest: 'seedplate1', charm: 'seedmua001' }, codex: { seen: { mochi_band: 5, suezo_lens: 2, ham_pouch: 3, tiger_claw: 1, mia_score: 1 } } }));
@@ -107,11 +108,17 @@ const click = (page, sel) => page.evaluate((s) => { const el = document.querySel
     check('装備の中身: 刻印の名前(癒やしの みゅあのお守り・星)', await page.evaluate(() => (document.querySelector('[data-rhythm-dungeon-item-name]')?.innerText || '') === '癒やしの みゅあのお守り・星'));
     check('持ち物の札: 伝説は金の枠・レアは紫の枠', await page.evaluate(() => !!document.querySelector('[data-rhythm-dungeon-item="seedmua001"].rf-L') && !!document.querySelector('[data-rhythm-dungeon-item="seedplate1"].rf-R')));
     await shot(page, 'hs2-gear-names');
+    // その3: 付けていない物を選ぶと、いまの腕と比べた ▲▼
+    await click(page, '[data-rhythm-dungeon-item="seedband02"]');
+    const cmp = await page.evaluate(() => [...document.querySelectorAll('[data-rhythm-dungeon-compare] p')].map((p) => p.innerText.replace(/\s+/g, ' ').trim()));
+    check('比べ: いまの腕と比べて ▼ 最大ライフ・▲ 点数', cmp.some((t) => /いまの腕「頑丈な もち肌の腕輪」と比べて|いまの腕「もち肌の腕輪」と比べて/.test(t)) && cmp.includes('▼ 最大ライフ −20') && cmp.includes('▲ 点数 +2%'), JSON.stringify(cmp));
+    await shot(page, 'hs3-gear-compare');
     check('潜りを終えると拾った物が図鑑に足される(持ち込んだ物は数えない)', await page.evaluate(async () => { const c = await storeGet('mh_rhythm_dungeon_collection_v1', null); return c.seen.oboro_leaf === 1 && c.seen.mochi_band === 5; }));
     // 拾った画面(伝説・刻印2つ)
     await page.evaluate(async () => {
       const it = { uid: 'hsfoundL01', base: 'guard_crown', rarity: 'L', affixes: [{ k: 'curse', v: 25 }, { k: 'boss', v: 12 }], plus: 0, floor: 10, isNew: true };
-      const run = { ...rhythmDungeonNewRun('middle', Date.now(), RHYTHM_DUNGEON_STORE.today(), true), floor: 10, cleared: 10, loot: [it], found: it };
+      const worn = { uid: 'hswornP01', base: 'golem_plate', rarity: 'R', affixes: [{ k: 'life', v: 60 }], plus: 0, floor: 5, isNew: false };
+      const run = { ...rhythmDungeonNewRun('middle', Date.now(), RHYTHM_DUNGEON_STORE.today(), true), floor: 10, cleared: 10, loot: [worn, it], gear: { chest: worn.uid }, found: it };
       await RHYTHM_DUNGEON_STORE.update(() => ({ run, last: null }));
     });
     await openModeSelect(page);
@@ -119,6 +126,8 @@ const click = (page, sel) => page.evaluate((s) => { const el = document.querySel
     check('拾った画面: 名前に刻印の言葉・伝説の光', await screenIs(page, 'found') && await page.evaluate(() => (document.querySelector('[data-rhythm-dungeon-item-name]')?.innerText || '') === '魔除けの 欠けた番人の冠・討伐' && !!document.querySelector('.mhdg-loot-art.shine-L')));
     check('拾った画面: 名前が枠からはみ出さない', await page.evaluate(() => { const e = document.querySelector('[data-rhythm-dungeon-item-name]'); return !!e && e.scrollWidth <= e.clientWidth + 1; }));
     await shot(page, 'hs2-found-legend');
+    check('拾った画面: いまの胸と比べた ▲▼', await page.evaluate(() => { const t = document.querySelector('[data-rhythm-dungeon-compare]')?.innerText || ''; return /いまの胸「頑丈な 番人の石の胸当て」と比べて/.test(t) && /▼\s*最大ライフ −60/.test(t) && /▲\s*ボスの階の減り −12%/.test(t); }));
+    check('拾った画面: 比べの行が枠からはみ出さない', await page.evaluate(() => [...document.querySelectorAll('[data-rhythm-dungeon-compare] p')].every((e) => e.scrollWidth <= e.clientWidth + 1 || getComputedStyle(e).textOverflow === 'ellipsis')));
   }
   if (HS_OFF) {
     await page.evaluate(async () => {
