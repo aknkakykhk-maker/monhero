@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: 1b5ae14f81922792
+// generated-sha256: 17bd03815703b6cd
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -26632,7 +26632,7 @@ const RhythmViewOptionsSheet=({value,onChange,onClose,onCopyPlay=null,closeLabel
     <ModalSheetButton back kind="go" data-rhythm-view-close onClick={onClose}>{closeLabel}</ModalSheetButton>
   </>;
   return <ModalSheet title="鑑賞のオプション" onClose={onClose} footer={footer} zIndex={MODAL_Z.dialog+5} dataProps={{'data-rhythm-view-options':''}}>
-    <p className={sub}>鑑賞だけに効きます(演奏とは別)</p>
+    <p className={sub} style={JA_WRAP_STYLE}>{jaWrap('鑑賞だけに効きます(演奏とは別)')}</p>
     <h4 className={head}>ノーツの速さ</h4>
     {num('noteSpeed','速さ',RHYTHM_NOTE_SPEED_MIN,RHYTHM_NOTE_SPEED_MAX,RHYTHM_NOTE_SPEED_STEP,.1,1,{decimals:1})}
     <h4 className={head}>画面の表示</h4>
@@ -26651,10 +26651,10 @@ const RhythmViewOptionsSheet=({value,onChange,onClose,onCopyPlay=null,closeLabel
     {seg('laneGlow','レーンの光',RHYTHM_LANE_GLOW_LABELS)}
     {seg('stageEffect','背景の演出',RHYTHM_STAGE_EFFECT_LABELS)}
     {seg('stageBright','背景・MVの明るさ',RHYTHM_VIEW_BRIGHT_CHOICES,bright,id=>setFx('stageBright',id))}
-    <p className={`${sub} mt-1`}>MV鑑賞では明るさだけ効きます</p>
+    <p className={`${sub} mt-1`} style={JA_WRAP_STYLE}>{jaWrap('MV鑑賞では明るさだけ効きます')}</p>
     {askCopy&&<ModalSheet title="演奏の設定を写しますか" onClose={()=>setAskCopy(false)} zIndex={MODAL_Z.dialog+6}
       footer={<><ModalSheetButton back onClick={()=>setAskCopy(false)}>キャンセル</ModalSheetButton><ModalSheetButton kind="go" data-rhythm-view-copy-ok onClick={()=>{setAskCopy(false);onCopyPlay();}}>写す</ModalSheetButton></>}>
-      <p className="text-[13px] font-bold text-slate-100">鑑賞のオプションを、いまの演奏の設定に合わせ直します</p>
+      <p className="text-[13px] font-bold text-slate-100" style={JA_WRAP_STYLE}>{jaWrap('鑑賞のオプションを、いまの演奏の設定に合わせ直します')}</p>
     </ModalSheet>}
   </ModalSheet>;
 };

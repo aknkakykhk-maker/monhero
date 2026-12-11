@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 84e9f365e9295b37
+// source-sha256: 9603ab776152e3e2
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -43224,8 +43224,9 @@ const RhythmViewOptionsSheet = ({
       'data-rhythm-view-options': ''
     }
   }, React.createElement("p", {
-    className: sub
-  }, "鑑賞だけに効きます(演奏とは別)"), React.createElement("h4", {
+    className: sub,
+    style: JA_WRAP_STYLE
+  }, jaWrap('鑑賞だけに効きます(演奏とは別)')), React.createElement("h4", {
     className: head
   }, "ノーツの速さ"), num('noteSpeed', '速さ', RHYTHM_NOTE_SPEED_MIN, RHYTHM_NOTE_SPEED_MAX, RHYTHM_NOTE_SPEED_STEP, .1, 1, {
     decimals: 1
@@ -43246,8 +43247,9 @@ const RhythmViewOptionsSheet = ({
   }, "見た目"), seg('notePalette', 'ノーツの色', RHYTHM_NOTE_PALETTE_CHOICES), seg('noteShape', 'ノーツの形', RHYTHM_NOTE_SHAPE_CHOICES), num('noteSize', 'ノーツの大きさ', 80, 120, 5, 5, 10, {
     suffix: '%'
   }), seg('laneGlow', 'レーンの光', RHYTHM_LANE_GLOW_LABELS), seg('stageEffect', '背景の演出', RHYTHM_STAGE_EFFECT_LABELS), seg('stageBright', '背景・MVの明るさ', RHYTHM_VIEW_BRIGHT_CHOICES, bright, id => setFx('stageBright', id)), React.createElement("p", {
-    className: `${sub} mt-1`
-  }, "MV鑑賞では明るさだけ効きます"), askCopy && React.createElement(ModalSheet, {
+    className: `${sub} mt-1`,
+    style: JA_WRAP_STYLE
+  }, jaWrap('MV鑑賞では明るさだけ効きます')), askCopy && React.createElement(ModalSheet, {
     title: "演奏の設定を写しますか",
     onClose: () => setAskCopy(false),
     zIndex: MODAL_Z.dialog + 6,
@@ -43263,8 +43265,9 @@ const RhythmViewOptionsSheet = ({
       }
     }, "写す"))
   }, React.createElement("p", {
-    className: "text-[13px] font-bold text-slate-100"
-  }, "鑑賞のオプションを、いまの演奏の設定に合わせ直します")));
+    className: "text-[13px] font-bold text-slate-100",
+    style: JA_WRAP_STYLE
+  }, jaWrap('鑑賞のオプションを、いまの演奏の設定に合わせ直します'))));
 };
 const RHYTHM_OPTION_TABS = Object.freeze([['live', '演奏'], ['display', '表示'], ['volume', '音'], ['system', '軽さ・演出']]);
 const RhythmOptions = ({
