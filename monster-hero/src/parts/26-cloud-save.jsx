@@ -83,6 +83,8 @@ const cloudCollectLocal = () => {
       if (key && key.startsWith('mh_') && !cloudIsOwnKey(key)) data[key] = ls.getItem(key);
     }
   } catch (_) {}
+  // あつ～るの保存も一緒に預ける(引き継ぎのファイルと同じ。戻すときは mhApplyBackupRestore がセーブにあれば書き戻す)
+  try { if (typeof window.mhAddExtraBackupKeys === 'function') window.mhAddExtraBackupKeys(data); } catch (_) {}
   return data;
 };
 
