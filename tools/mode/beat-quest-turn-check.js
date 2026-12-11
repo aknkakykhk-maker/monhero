@@ -17,7 +17,7 @@ const ctx = { Math, Object, Array, JSON, String, Number, Set, RHYTHM_LANE_COUNT:
   beatQuestMemberStats: (m) => ({ sp: m.sp, lv: 1, atk: 14, hp: 100 }) };
 vm.createContext(ctx);
 const src = read('monster-hero/src/parts/39-beat-quest-turn.jsx');
-vm.runInContext(`${read('monster-hero/data/assistant-masmon-techs.js')}\n${src}\nthis.T=ASSISTANT_MASMON_TECHS;this.Q={BEAT_QUEST_SONG_GRID,BEAT_QUEST_TURN_BOSSES,beatQuestTechChart,beatQuestTechSection,beatQuestAutoTechs,beatQuestTurnStart,beatQuestTurnOrder,beatQuestTurnApply,beatQuestTurnNow,beatQuestRateOf,beatQuestTechTarget,beatQuestFoeTechNow,beatQuestTechStars,BEAT_QUEST_MUSIC_TECHS,beatQuestTechsOf,beatQuestMonOf,BEAT_QUEST_RUN_KINDS,beatQuestRunPlan,beatQuestRunStart,beatQuestRunSettle,beatQuestRunNext,beatQuestRunSecondKind,BEAT_QUEST_MINION_SONGS,beatQuestPerfOf,beatQuestTechCost,BEAT_QUEST_REST_ID,beatQuestLoadout,beatQuestShortChart,BEAT_QUEST_GUTS_MAX,beatQuestTechById};`, ctx);
+vm.runInContext(`${read('monster-hero/data/assistant-masmon-techs.js')}\n${src}\nthis.T=ASSISTANT_MASMON_TECHS;this.Q={BEAT_QUEST_SONG_GRID,BEAT_QUEST_TURN_BOSSES,beatQuestTechChart,beatQuestTechSection,beatQuestAutoTechs,beatQuestTurnStart,beatQuestTurnOrder,beatQuestTurnApply,beatQuestTurnNow,beatQuestRateOf,beatQuestTechTarget,beatQuestFoeTechNow,beatQuestTechStars,BEAT_QUEST_MUSIC_TECHS,beatQuestTechsOf,beatQuestMonOf,BEAT_QUEST_RUN_KINDS,beatQuestRunPlan,beatQuestRunStart,beatQuestRunSettle,beatQuestRunNext,beatQuestRunSecondKind,BEAT_QUEST_MINION_SONGS,BEAT_QUEST_MINION_SONG_BY_SP,beatQuestPerfOf,beatQuestTechCost,BEAT_QUEST_REST_ID,beatQuestLoadout,beatQuestShortChart,BEAT_QUEST_GUTS_MAX,beatQuestTechById};`, ctx);
 const Q = ctx.Q;
 const all = [...Object.values(ctx.T.species).flat(), ...Object.values(Q.BEAT_QUEST_MUSIC_TECHS).flat()];
 ok('技表の技は500本を超える(30種)+音楽の技', all.length >= 500 && Object.keys(ctx.T.species).length === 30, `${all.length}本`);
@@ -103,9 +103,11 @@ ok('計算の部品は保存に触れない', !/storeSet|storeGet|localStorage/.
   ok('遠征は3戦: 手下 → 手下かエリートかミミック → 今週のボス', plan.length === 3 && plan[0].kind === 'minion' && ['minion', 'elite', 'mimic'].includes(plan[1].kind) && plan[2].kind === 'boss' && plan[2].id === boss.id, plan.map((f) => f.kind).join('→'));
   ok('手下はボスともパーティの子とも違う種族で、1戦目と2戦目もかぶらない', plan[0].sp !== boss.sp && plan[1].sp !== boss.sp && plan[0].sp !== plan[1].sp && !party.members.some((m) => m.sp === plan[0].sp || m.sp === plan[1].sp));
   ok('曲: 手下戦はゲームにある戦いの曲(r1211-035)・ボス戦はボスの曲', plan.slice(0, 2).every((f) => Q.BEAT_QUEST_MINION_SONGS.includes(f.songId)) && plan[2].songId === boss.songId);
-  ok('手下戦の曲は BGM の id で鳴らし、拍が分かる', Q.BEAT_QUEST_MINION_SONGS.length >= 2 && Q.BEAT_QUEST_MINION_SONGS.every((id) => { const g = Q.BEAT_QUEST_SONG_GRID[id]; return g && typeof g.bgm === 'string' && g.bpm > 100 && g.zeroMs >= 0 && g.endMs > 40000; }));
-  const bgmSrc = read('monster-hero/src/parts/13-bgm-and-rhythm-settings.jsx');
-  ok('手下戦の曲は、ゲームにある BGM(新しく作らない)', Q.BEAT_QUEST_MINION_SONGS.every((id) => bgmSrc.includes(`id:'${Q.BEAT_QUEST_SONG_GRID[id].bgm}'`)));
+  ok('手下戦の曲は拍が分かる', Q.BEAT_QUEST_MINION_SONGS.length >= 20 && Q.BEAT_QUEST_MINION_SONGS.every((id) => { const g = Q.BEAT_QUEST_SONG_GRID[id]; return g && g.bpm >= 140 && g.bpm <= 200 && g.zeroMs >= 0 && g.endMs > 40000; }), `${Q.BEAT_QUEST_MINION_SONGS.length}曲`);
+  const bgmSrc = read('monster-hero/src/parts/13-bgm-and-rhythm-settings.jsx'), modeSrc = read('monster-hero/data/rhythm-mode.js');
+  ok('手下戦の曲は、ゲームにある曲(配信中のモンヒロビートの曲か、BGM)。新しく作らない', Q.BEAT_QUEST_MINION_SONGS.every((id) => { const g = Q.BEAT_QUEST_SONG_GRID[id]; return g.bgm ? bgmSrc.includes(`id:'${g.bgm}'`) : modeSrc.includes(`songId:'${id}'`) || modeSrc.includes(`songId: '${id}'`) || modeSrc.includes(`"songId":"${id}"`); }));
+  ok('敵の種族ごとに曲が決まる(技表の30種すべて・同じ敵はいつも同じ曲)', Object.keys(ctx.T.species).every((sp) => Q.BEAT_QUEST_MINION_SONG_BY_SP[sp] && Q.BEAT_QUEST_SONG_GRID[Q.BEAT_QUEST_MINION_SONG_BY_SP[sp]]) && plan.slice(0, 2).every((f) => f.songId === Q.BEAT_QUEST_MINION_SONG_BY_SP[f.sp]));
+  ok('ボスの曲は手下戦に使わない', !['sheriruth', 'humanoid', 'evans'].some((x) => Q.BEAT_QUEST_MINION_SONGS.includes(x)));
   const kinds = new Set(); for (let i = 0; i < 100; i++) kinds.add(Q.beatQuestRunSecondKind(i / 100));
   ok('2戦目はエリートやミミックになることがある', kinds.has('elite') && kinds.has('mimic') && kinds.has('minion'));
   ok('同じ seed なら同じ顔ぶれ', JSON.stringify(Q.beatQuestRunPlan({ party, boss, seed: 7 })) === JSON.stringify(plan));
