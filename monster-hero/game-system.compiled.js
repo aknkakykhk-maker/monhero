@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 9e9bb1db39021030
+// source-sha256: a9f401103d643ed7
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -73171,6 +73171,53 @@ const rhythmDungeonToggleLock = (gear, uid) => {
     } : x)
   };
 };
+const RHYTHM_DUNGEON_CODEX_KEY = 'mh_rhythm_dungeon_collection_v1';
+const RHYTHM_DUNGEON_CODEX_COUNT_MAX = 99999;
+const rhythmDungeonCodexBases = () => RHYTHM_DUNGEON_GEAR_BASES.filter(b => !b.later).slice().sort((a, b) => RHYTHM_DUNGEON_RARITY_ORDER.indexOf(a.rarity) - RHYTHM_DUNGEON_RARITY_ORDER.indexOf(b.rarity) || RHYTHM_DUNGEON_SLOTS.findIndex(x => x.id === a.slot) - RHYTHM_DUNGEON_SLOTS.findIndex(x => x.id === b.slot));
+const rhythmDungeonNormalizeCodex = (raw, gear = null) => {
+  const src = raw && typeof raw === 'object' && raw.seen && typeof raw.seen === 'object' && !Array.isArray(raw.seen) ? raw.seen : {};
+  const seen = {};
+  for (const [k, v] of Object.entries(src)) {
+    if (!RHYTHM_DUNGEON_GEAR_BY_ID[k]) continue;
+    const n = Number(v);
+    if (Number.isFinite(n) && n >= 1) seen[k] = Math.min(RHYTHM_DUNGEON_CODEX_COUNT_MAX, Math.floor(n));
+  }
+  for (const it of gear && Array.isArray(gear.items) ? gear.items : []) if (it && RHYTHM_DUNGEON_GEAR_BY_ID[it.base] && !seen[it.base]) seen[it.base] = 1;
+  return {
+    seen
+  };
+};
+const rhythmDungeonCodexAddRun = (codex, run) => {
+  const c = rhythmDungeonNormalizeCodex(codex);
+  if (!run || !run.v2) return c;
+  const carried = new Set(Array.isArray(run.carried) ? run.carried : []);
+  const seen = {
+    ...c.seen
+  };
+  for (const it of Array.isArray(run.loot) ? run.loot : []) {
+    if (!it || carried.has(it.uid) || !RHYTHM_DUNGEON_GEAR_BY_ID[it.base]) continue;
+    seen[it.base] = Math.min(RHYTHM_DUNGEON_CODEX_COUNT_MAX, (seen[it.base] || 0) + 1);
+  }
+  return {
+    seen
+  };
+};
+const rhythmDungeonCodexCount = codex => {
+  const all = rhythmDungeonCodexBases();
+  const seen = codex && codex.seen || {};
+  return {
+    have: all.filter(b => seen[b.id] > 0).length,
+    all: all.length
+  };
+};
+const rhythmDungeonCodexHint = b => {
+  if (!b) return '';
+  if (b.only === 'boss10') return 'B10 から先のボスの階で見つかる';
+  if (b.only === 'deep50') return '無限回廊の B50 から先で見つかる';
+  if (b.rarity === 'L') return 'ごくまれ。B10 から先のボスで出やすい';
+  if (b.rarity === 'R') return 'ボスの階・祭壇で見つかりやすい';
+  return 'どの階でも見つかる';
+};
 const rhythmDungeonCurseSettings = (settings, curses, coverHalf = false) => {
   const list = Array.isArray(curses) ? curses : [];
   if (!settings || !list.length) return settings;
@@ -121649,6 +121696,45 @@ function RhythmDungeonV2PreviewSwitch() {
     className: `min-h-[44px] rounded-xl text-xs font-black ${on ? 'bg-violet-700 text-white ring-2 ring-violet-200' : 'bg-slate-800 text-slate-300'}`
   }, "入")));
 }
+const RHYTHM_DUNGEON_CODEX_RELEASE = false;
+const RHYTHM_DUNGEON_HS_PREVIEW_KEY = 'mh_rhythm_dungeon_hs_preview_proto';
+const rhythmDungeonHsPreviewOn = () => {
+  try {
+    return typeof localStorage !== 'undefined' && localStorage.getItem(RHYTHM_DUNGEON_HS_PREVIEW_KEY) === '1';
+  } catch {
+    return false;
+  }
+};
+const rhythmDungeonCodexOn = () => RHYTHM_DUNGEON_CODEX_RELEASE === true || rhythmDungeonHsPreviewOn();
+function RhythmDungeonHsPreviewSwitch() {
+  const [on, setOn] = React.useState(() => rhythmDungeonHsPreviewOn());
+  const set = v => {
+    try {
+      if (v) localStorage.setItem(RHYTHM_DUNGEON_HS_PREVIEW_KEY, '1');else localStorage.removeItem(RHYTHM_DUNGEON_HS_PREVIEW_KEY);
+    } catch (e) {}
+    setOn(v);
+  };
+  return React.createElement("div", {
+    "data-rhythm-dungeon-hs-preview": true,
+    className: "mt-3 border-t border-violet-400/30 pt-2"
+  }, React.createElement("p", {
+    className: "text-[10px] font-bold text-violet-200/90"
+  }, "ダンジョンのハクスラの追加を見る(公開の前・この端末だけ)。入にすると、装備の画面に図鑑が出ます。"), React.createElement("div", {
+    className: "mt-2 grid grid-cols-2 gap-2"
+  }, React.createElement("button", {
+    type: "button",
+    "data-rhythm-dungeon-hs-preview-pick": "off",
+    "aria-pressed": !on,
+    onClick: () => set(false),
+    className: `min-h-[44px] rounded-xl text-xs font-black ${!on ? 'bg-violet-700 text-white ring-2 ring-violet-200' : 'bg-slate-800 text-slate-300'}`
+  }, "切"), React.createElement("button", {
+    type: "button",
+    "data-rhythm-dungeon-hs-preview-pick": "on",
+    "aria-pressed": on,
+    onClick: () => set(true),
+    className: `min-h-[44px] rounded-xl text-xs font-black ${on ? 'bg-violet-700 text-white ring-2 ring-violet-200' : 'bg-slate-800 text-slate-300'}`
+  }, "入")));
+}
 function RhythmDungeonStoryPreviewSwitch({
   onChange
 }) {
@@ -121711,7 +121797,7 @@ function RhythmDungeonPreviewSwitch({
     "aria-pressed": on,
     onClick: () => set(true),
     className: `min-h-[44px] rounded-xl text-xs font-black ${on ? 'bg-violet-700 text-white ring-2 ring-violet-200' : 'bg-slate-800 text-slate-300'}`
-  }, "入")), !rhythmDungeonV2Released() && React.createElement(RhythmDungeonV2PreviewSwitch, null));
+  }, "入")), !rhythmDungeonV2Released() && React.createElement(RhythmDungeonV2PreviewSwitch, null), !RHYTHM_DUNGEON_CODEX_RELEASE && React.createElement(RhythmDungeonHsPreviewSwitch, null));
 }
 const RhythmDungeonModeTiles = ({
   onDungeon,
@@ -121771,7 +121857,8 @@ const RHYTHM_DUNGEON_STORE = (() => {
     daily: rhythmDungeonNormalizeDaily(null, ''),
     last: null,
     gear: rhythmDungeonNormalizeGear(null),
-    loadout: {}
+    loadout: {},
+    codex: rhythmDungeonNormalizeCodex(null)
   };
   let loaded = false;
   let chain = Promise.resolve();
@@ -121784,7 +121871,7 @@ const RHYTHM_DUNGEON_STORE = (() => {
   });
   const today = () => typeof rhythmBuddyDayKey === 'function' ? rhythmBuddyDayKey(Date.now()) : '';
   const readAll = async () => {
-    const [best, run, titles, daily, gearRaw, loadoutRaw] = await Promise.all([storeGet(RHYTHM_DUNGEON_BEST_KEY, null).catch(() => null), storeGet(RHYTHM_DUNGEON_RUN_KEY, null).catch(() => null), storeGet(RHYTHM_DUNGEON_TITLES_KEY, null).catch(() => null), storeGet(RHYTHM_DUNGEON_DAILY_KEY, null).catch(() => null), storeGet(RHYTHM_DUNGEON_GEAR_KEY, null).catch(() => null), storeGet(RHYTHM_DUNGEON_LOADOUT_KEY, null).catch(() => null)]);
+    const [best, run, titles, daily, gearRaw, loadoutRaw, codexRaw] = await Promise.all([storeGet(RHYTHM_DUNGEON_BEST_KEY, null).catch(() => null), storeGet(RHYTHM_DUNGEON_RUN_KEY, null).catch(() => null), storeGet(RHYTHM_DUNGEON_TITLES_KEY, null).catch(() => null), storeGet(RHYTHM_DUNGEON_DAILY_KEY, null).catch(() => null), storeGet(RHYTHM_DUNGEON_GEAR_KEY, null).catch(() => null), storeGet(RHYTHM_DUNGEON_LOADOUT_KEY, null).catch(() => null), storeGet(RHYTHM_DUNGEON_CODEX_KEY, null).catch(() => null)]);
     const gear = rhythmDungeonNormalizeGear(gearRaw);
     return {
       best: rhythmDungeonNormalizeBest(best),
@@ -121793,7 +121880,8 @@ const RHYTHM_DUNGEON_STORE = (() => {
       daily: rhythmDungeonNormalizeDaily(daily, today()),
       last: state.last,
       gear,
-      loadout: rhythmDungeonNormalizeLoadout(loadoutRaw, gear)
+      loadout: rhythmDungeonNormalizeLoadout(loadoutRaw, gear),
+      codex: rhythmDungeonNormalizeCodex(codexRaw, gear)
     };
   };
   const api = {
@@ -121830,6 +121918,7 @@ const RHYTHM_DUNGEON_STORE = (() => {
         if ('daily' in patch) await storeSet(RHYTHM_DUNGEON_DAILY_KEY, patch.daily);
         if ('gear' in patch) await storeSet(RHYTHM_DUNGEON_GEAR_KEY, patch.gear);
         if ('loadout' in patch) await storeSet(RHYTHM_DUNGEON_LOADOUT_KEY, patch.loadout);
+        if ('codex' in patch) await storeSet(RHYTHM_DUNGEON_CODEX_KEY, patch.codex);
         state = next;
         out = patch;
         emit();
@@ -121965,6 +122054,7 @@ const rhythmDungeonCloseRun = (st, run0) => {
       best,
       titles,
       gear: home.gear,
+      codex: rhythmDungeonNormalizeCodex(rhythmDungeonCodexAddRun(st.codex, run), home.gear),
       last: {
         ...run,
         newMarks,
@@ -122104,6 +122194,16 @@ const RHYTHM_DUNGEON_CSS = `
 .mhdg-slot .nm,.mhdg-it .nm{display:block;max-width:100%;font-size:11px;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;height:16px;line-height:16px}
 .mhdg-tabs4{grid-template-columns:repeat(4,minmax(0,1fr))}
 .mhdg-tabs4 button{min-height:44px}
+.mhdg-tabs5{grid-template-columns:repeat(5,minmax(0,1fr))}
+.mhdg-tabs5 button{min-height:44px}
+.mhdg-cdx{flex:1 1 0;min-height:0;display:flex;flex-direction:column;gap:6px}
+.mhdg-cdx-n{display:flex;align-items:baseline;gap:4px;font-size:13px;font-weight:900;color:#e2e8f0}
+.mhdg-cdx-n b{font-size:20px;color:#fde047;font-variant-numeric:tabular-nums}
+.mhdg-cdx-n span{font-size:13px;color:#c4b5fd}
+.mhdg-cdx-n em{margin-left:auto;font-style:normal;font-size:11px;padding:0 8px;line-height:20px;border-radius:8px;background:#064e3b;color:#a7f3d0;border:1px solid #34d399}
+.mhdg-it.unk .nm{color:#64748b}
+.mhdg-gic.unk{opacity:.55}
+.mhdg-gic.unk b{position:relative;z-index:1;font-size:16px;font-weight:900;color:#94a3b8}
 .mhdg-inv{flex:1 1 0;min-height:0;overflow-y:auto;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:min-content;align-content:start;gap:6px;padding-bottom:4px}
 .mhdg-it{position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px 2px;border-radius:12px;border:1px solid rgba(255,255,255,.12);background:rgba(18,10,44,.7);color:#e2e8f0;font-family:inherit;min-height:72px}
 .mhdg-it.on{border:2px solid #fde047}
@@ -122400,6 +122500,77 @@ const RhythmDungeonGearArt = ({
     className: "pl"
   }, "+", item.plus) : null);
 };
+const RhythmDungeonCodexGrid = ({
+  codex,
+  pick,
+  onPick
+}) => {
+  const bases = rhythmDungeonCodexBases();
+  const c = rhythmDungeonCodexCount(codex);
+  return React.createElement("div", {
+    className: "mhdg-cdx"
+  }, React.createElement("p", {
+    className: "mhdg-cdx-n"
+  }, "集めた ", React.createElement("b", null, c.have), React.createElement("span", null, "/", c.all), c.have >= c.all ? React.createElement("em", null, "全部そろった") : null), React.createElement("div", {
+    className: "mhdg-inv"
+  }, bases.map(b => {
+    const got = codex.seen[b.id] > 0;
+    return React.createElement("button", {
+      key: b.id,
+      type: "button",
+      "data-rhythm-dungeon-codex": b.id,
+      "data-got": got ? '1' : '0',
+      className: `mhdg-it${pick === b.id ? ' on' : ''}${got ? '' : ' unk'}`,
+      onClick: () => onPick(b.id)
+    }, got ? React.createElement(RhythmDungeonGearArt, {
+      item: {
+        base: b.id,
+        rarity: b.rarity,
+        plus: 0
+      },
+      size: 44
+    }) : React.createElement("span", {
+      className: `mhdg-gic r-${b.rarity} unk`,
+      style: {
+        width: 44,
+        height: 44
+      }
+    }, React.createElement("b", null, "?")), React.createElement("span", {
+      className: "nm"
+    }, got ? b.name : '？？？'));
+  })));
+};
+const RhythmDungeonCodexDetail = ({
+  codex,
+  baseId
+}) => {
+  const b = RHYTHM_DUNGEON_GEAR_BY_ID[baseId];
+  if (!b) return React.createElement("div", {
+    className: "mhdg-dt"
+  }, React.createElement("p", {
+    className: "mhdg-note"
+  }, "図鑑の物を選ぶと中身が出る"));
+  const n = codex.seen[b.id] || 0;
+  const slot = RHYTHM_DUNGEON_SLOTS.find(x => x.id === b.slot);
+  return React.createElement("div", {
+    className: "mhdg-dt",
+    "data-rhythm-dungeon-codex-detail": b.id
+  }, React.createElement("h3", null, React.createElement("span", {
+    className: "t"
+  }, n ? b.name : '？？？'), React.createElement("em", {
+    className: `r-${b.rarity}`
+  }, RHYTHM_DUNGEON_RARITY_BY_ID[b.rarity].name), React.createElement("em", {
+    className: "lk"
+  }, slot ? slot.name : '')), n ? React.createElement(React.Fragment, null, React.createElement("p", {
+    className: "main"
+  }, b.desc), React.createElement("p", {
+    className: "cmp"
+  }, "拾った数 ", rhythmDungeonNum(n))) : React.createElement(React.Fragment, null, React.createElement("p", {
+    className: "main"
+  }, "まだ拾っていない"), React.createElement("p", {
+    className: "cmp"
+  }, rhythmDungeonCodexHint(b))));
+};
 const RhythmDungeonGearScreen = ({
   st,
   onBack,
@@ -122410,8 +122581,11 @@ const RhythmDungeonGearScreen = ({
   const [pick, setPick] = React.useState('');
   const [salvageArm, setSalvageArm] = React.useState('');
   const [busy, setBusy] = React.useState(false);
+  const [codexPick, setCodexPick] = React.useState('');
+  const codexOn = rhythmDungeonCodexOn();
   const gear = st.gear || rhythmDungeonNormalizeGear(null);
   const lo = st.loadout || {};
+  const codex = rhythmDungeonNormalizeCodex(st.codex, gear);
   const items = gear.items.filter(it => tab === 'all' || RHYTHM_DUNGEON_GEAR_BY_ID[it.base].slot === tab).sort((a, b) => RHYTHM_DUNGEON_RARITY_ORDER.indexOf(b.rarity) - RHYTHM_DUNGEON_RARITY_ORDER.indexOf(a.rarity) || b.plus - a.plus || a.base.localeCompare(b.base));
   const sel = gear.items.find(x => x.uid === pick) || null;
   const selBase = sel && RHYTHM_DUNGEON_GEAR_BY_ID[sel.base];
@@ -122481,14 +122655,18 @@ const RhythmDungeonGearScreen = ({
       className: "nm"
     }, it ? RHYTHM_DUNGEON_GEAR_BY_ID[it.base].name : 'なし'));
   })), React.createElement("div", {
-    className: "mhdg-seg mhdg-tabs4"
-  }, [['all', '全部'], ...RHYTHM_DUNGEON_SLOTS.map(x => [x.id, x.name])].map(([id, lb]) => React.createElement("button", {
+    className: `mhdg-seg ${codexOn ? 'mhdg-tabs5' : 'mhdg-tabs4'}`
+  }, [['all', '全部'], ...RHYTHM_DUNGEON_SLOTS.map(x => [x.id, x.name]), ...(codexOn ? [['codex', '図鑑']] : [])].map(([id, lb]) => React.createElement("button", {
     key: id,
     type: "button",
     "data-rhythm-dungeon-gear-tab": id,
     className: tab === id ? 'on' : '',
     onClick: () => setTab(id)
-  }, React.createElement("b", null, lb)))), items.length ? React.createElement("div", {
+  }, React.createElement("b", null, lb)))), tab === 'codex' ? React.createElement(RhythmDungeonCodexGrid, {
+    codex: codex,
+    pick: codexPick,
+    onPick: setCodexPick
+  }) : items.length ? React.createElement("div", {
     className: "mhdg-inv"
   }, items.map(it => React.createElement("button", {
     key: it.uid,
@@ -122510,7 +122688,12 @@ const RhythmDungeonGearScreen = ({
     style: {
       padding: '16px 0'
     }
-  }, gear.items.length ? 'この枠の物はまだ無い' : 'ダンジョンで拾った物がここに並ぶ')), React.createElement("div", {
+  }, gear.items.length ? 'この枠の物はまだ無い' : 'ダンジョンで拾った物がここに並ぶ')), tab === 'codex' ? React.createElement("div", {
+    className: "mhdg-col"
+  }, React.createElement(RhythmDungeonCodexDetail, {
+    codex: codex,
+    baseId: codexPick
+  })) : React.createElement("div", {
     className: "mhdg-col"
   }, React.createElement("div", {
     className: "mhdg-dt"

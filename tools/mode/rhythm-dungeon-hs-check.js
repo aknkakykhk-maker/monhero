@@ -1,0 +1,48 @@
+#!/usr/bin/env node
+// ビートダンジョンのハクスラの追加(台帳 r1211-012)を確かめる。その1: 図鑑
+//   node tools/mode/rhythm-dungeon-hs-check.js
+// 見ること: 公開の印が偽のあいだは見る印の人だけ・保存は新しいキーに足すだけ・前からの持ち物も図鑑に載る・持ち込んだ物は数えない・手がかりに数字を書かない
+const fs = require('fs');
+const path = require('path');
+const vm = require('vm');
+const root = path.resolve(__dirname, '..', '..');
+const read = (p) => fs.readFileSync(path.join(root, p), 'utf8');
+let ng = 0;
+const ok = (name, cond, note = '') => { if (!cond) ng++; console.log(`${cond ? 'OK' : 'NG'} ${name}${note ? ` (${note})` : ''}`); };
+
+const src = read('monster-hero/src/parts/39-rhythm-dungeon.jsx');
+const screen = read('monster-hero/src/parts/80-screen-rhythm-dungeon.jsx');
+const ctx = { Math, Date, Number, JSON, Object, Array, Set, String };
+vm.createContext(ctx);
+vm.runInContext(`${src}\nthis.D={RHYTHM_DUNGEON_CODEX_KEY,rhythmDungeonCodexBases,rhythmDungeonNormalizeCodex,rhythmDungeonCodexAddRun,rhythmDungeonCodexCount,rhythmDungeonCodexHint,RHYTHM_DUNGEON_GEAR_BASES};`, ctx);
+const D = ctx.D;
+
+// 図鑑
+ok('保存: 新しいキー mh_rhythm_dungeon_collection_v1(図鑑の検査の語 dex を名前に入れない)', D.RHYTHM_DUNGEON_CODEX_KEY === 'mh_rhythm_dungeon_collection_v1');
+const bases = D.rhythmDungeonCodexBases();
+ok('図鑑: 落ちない物(later)は並べず、レア度の順', bases.every((b) => !b.later) && bases.length === D.RHYTHM_DUNGEON_GEAR_BASES.filter((b) => !b.later).length
+  && bases.map((b) => 'NURL'.indexOf(b.rarity)).every((v, i, a) => i === 0 || a[i - 1] <= v));
+const empty = D.rhythmDungeonNormalizeCodex(null);
+ok('読み込み: 無い・壊れているときは空', Object.keys(empty.seen).length === 0 && Object.keys(D.rhythmDungeonNormalizeCodex({ seen: [1, 2] }).seen).length === 0 && Object.keys(D.rhythmDungeonNormalizeCodex('x').seen).length === 0);
+const n1 = D.rhythmDungeonNormalizeCodex({ seen: { mochi_band: 3.7, zzz: 5, ham_pouch: 'a', tiger_claw: -1, golem_plate: 1e9 } });
+ok('読み込み: 知らない元・数でない値・0以下は捨てる・上限で止める', n1.seen.mochi_band === 3 && !('zzz' in n1.seen) && !('ham_pouch' in n1.seen) && !('tiger_claw' in n1.seen) && n1.seen.golem_plate === 99999);
+const gear = { items: [{ uid: 'aaaa1', base: 'suezo_lens' }, { uid: 'aaaa2', base: 'mochi_band' }], shards: 0 };
+const n2 = D.rhythmDungeonNormalizeCodex({ seen: { mochi_band: 4 } }, gear);
+ok('読み込み: 前からの持ち物も1として載る(記録がある物はそのまま)', n2.seen.suezo_lens === 1 && n2.seen.mochi_band === 4);
+const run = { v2: true, carried: ['c1'], loot: [{ uid: 'c1', base: 'golem_plate' }, { uid: 'n1', base: 'mochi_band' }, { uid: 'n2', base: 'mochi_band' }, { uid: 'n3', base: 'nope' }] };
+const a1 = D.rhythmDungeonCodexAddRun({ seen: { mochi_band: 1 } }, run);
+ok('潜りの終わり: 拾った物だけ数える(持ち込んだ物・知らない物は数えない)', a1.seen.mochi_band === 3 && !('golem_plate' in a1.seen) && !('nope' in a1.seen));
+ok('潜りの終わり: 今の潜り(v2 なし)は数えない', Object.keys(D.rhythmDungeonCodexAddRun(null, { loot: [{ uid: 'x', base: 'mochi_band' }] }).seen).length === 0);
+const cnt = D.rhythmDungeonCodexCount({ seen: { mochi_band: 2, monol_mirror: 1 } });
+ok('数: 集めた数 / 全部の数', cnt.have === 2 && cnt.all === bases.length);
+ok('手がかり: どの元にも1行あり、数字の確率を書かない', bases.every((b) => { const h = D.rhythmDungeonCodexHint(b); return h && !/%|％/.test(h) && h.length <= 24; }));
+
+// 画面と保存の窓口
+ok('公開の印: 図鑑は偽(社長の OK のあとに入れる)', /const RHYTHM_DUNGEON_CODEX_RELEASE = false;/.test(screen));
+ok('公開の前: 見る印(端末だけ)を入れた人だけにタブを出す', /rhythmDungeonCodexOn = \(\) => RHYTHM_DUNGEON_CODEX_RELEASE === true \|\| rhythmDungeonHsPreviewOn\(\)/.test(screen) && /codexOn \? \[\['codex', '図鑑'\]\] : \[\]/.test(screen));
+ok('保存の窓口: 読む・書くのは図鑑のキーだけ足す', /storeGet\(RHYTHM_DUNGEON_CODEX_KEY, null\)/.test(screen) && /if \('codex' in patch\) await storeSet\(RHYTHM_DUNGEON_CODEX_KEY, patch\.codex\)/.test(screen));
+ok('潜りの終わり: 違う遊びの潜りだけ図鑑へ足す', /if \(run && run\.v2\) \{[\s\S]{0,200}codex: rhythmDungeonNormalizeCodex\(rhythmDungeonCodexAddRun\(st\.codex, run\), home\.gear\)/.test(screen));
+ok('画面: まだの物は名前を出さない(？？？)', /got \? b\.name : '？？？'/.test(screen));
+
+console.log(ng ? `NG ${ng} 件` : '全部 OK');
+process.exit(ng ? 1 : 0);
