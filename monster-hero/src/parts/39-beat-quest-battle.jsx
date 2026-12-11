@@ -25,6 +25,7 @@ const BEAT_QUEST_BATTLE_CSS = `
 .mhqb-run .step small{font-size:11px;font-weight:900;color:#cbd5e1;white-space:nowrap;line-height:1.3}
 .mhqb-run .step.now{border:2px solid #fde047}
 .mhqb-run .step.done{opacity:.55}
+@media (max-height:640px){.mhqb-foe{flex-basis:150px;min-height:150px}.mhqb-foe img.art{height:70%}.mhqb-run .step{padding:2px}.mhqb-run .step small{display:none}.mhqb-run .step img,.mhqb-run .step i{width:28px;height:28px;flex-basis:28px}}
 .mhqb-foe .tag small.k-elite{color:#d8b4fe}
 .mhqb-foe .tag small.k-mimic{color:#fde047}
 .mhqb-foe .tag small.k-minion{color:#cbd5e1}

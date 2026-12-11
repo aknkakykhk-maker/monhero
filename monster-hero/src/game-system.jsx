@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: e10c575eaed49e9b
+// generated-sha256: aadca5ee3ef8ab55
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -45721,7 +45721,8 @@ const beatQuestRunPlan = ({ party, boss, seed = 1 }) => {
   const mine = new Set(party.members.map((m) => m.sp));
   const table = Object.keys(beatQuestTechTable());
   let pool = table.filter((sp) => sp !== boss.sp && !mine.has(sp) && beatQuestMonOf(sp) && beatQuestTechsOf(sp).length >= 3);
-  if (!pool.length) pool = table.filter((sp) => sp !== boss.sp);
+  if (pool.length < 2) pool = table.filter((sp) => sp !== boss.sp && !mine.has(sp));
+  if (pool.length < 2) pool = table.filter((sp) => sp !== boss.sp);
   const pickSp = () => (pool.length ? pool.splice(Math.floor(rnd() * pool.length), 1)[0] : boss.sp);
   const mk = (kind) => {
     if (kind === 'boss') return { kind, id: boss.id, sp: boss.sp, name: boss.name, songId: boss.songId, hp: boss.hp, atk: boss.atk, speed: boss.speed };
@@ -45783,6 +45784,7 @@ const BEAT_QUEST_BATTLE_CSS = `
 .mhqb-run .step small{font-size:11px;font-weight:900;color:#cbd5e1;white-space:nowrap;line-height:1.3}
 .mhqb-run .step.now{border:2px solid #fde047}
 .mhqb-run .step.done{opacity:.55}
+@media (max-height:640px){.mhqb-foe{flex-basis:150px;min-height:150px}.mhqb-foe img.art{height:70%}.mhqb-run .step{padding:2px}.mhqb-run .step small{display:none}.mhqb-run .step img,.mhqb-run .step i{width:28px;height:28px;flex-basis:28px}}
 .mhqb-foe .tag small.k-elite{color:#d8b4fe}
 .mhqb-foe .tag small.k-mimic{color:#fde047}
 .mhqb-foe .tag small.k-minion{color:#cbd5e1}
