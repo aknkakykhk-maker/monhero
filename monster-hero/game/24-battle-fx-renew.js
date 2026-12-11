@@ -1602,6 +1602,11 @@ const saveRhythmSettings = async value => {
   await storeSet(RHYTHM_SETTINGS_KEY, normalized, false);
   return normalized;
 };
+const saveRhythmViewOptions = async value => {
+  const normalized = normalizeRhythmViewOptions(value);
+  await storeSet(RHYTHM_VIEW_OPTIONS_KEY, normalized, false);
+  return normalized;
+};
 const saveRhythmMonsterSlots = async value => {
   const normalized = sanitizeRhythmMonsterSlotIds(value);
   await storeSet(RHYTHM_MONSTER_SLOT_KEY, normalized, false);

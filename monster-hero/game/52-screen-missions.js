@@ -1,3 +1,283 @@
+const missionRewardChipText = r => giftRewardText(r);
+function MissionsScreen({
+  gifts,
+  missions,
+  missionTab,
+  onSelectTab,
+  onBack,
+  onClaim,
+  onClaimAll,
+  ownedItems = null
+}) {
+  const state = normalizeMissions(missions),
+    defs = MISSION_DEFS[missionTab];
+  const bond = typeof useAssistantBond === 'function' ? useAssistantBond() : null;
+  const aiLines = useMissionDailyLines();
+  const dailyLine = missionDailyLineFor(bond && bond.assistantId, aiLines);
+  const [room, setRoom] = useState(() => typeof ASSISTANT_LIFE_GIFT_STORE !== 'undefined' && ASSISTANT_LIFE_GIFT_STORE.loaded ? ASSISTANT_LIFE_GIFT_STORE.state.room : null);
+  useEffect(() => {
+    let live = true;
+    if (typeof ASSISTANT_LIFE_GIFT_STORE !== 'undefined') void ASSISTANT_LIFE_GIFT_STORE.load().then(st => {
+      if (live) setRoom(st.room || null);
+    }).catch(() => {});
+    return () => {
+      live = false;
+    };
+  }, []);
+  const sent = missionTab === 'daily' ? state.sentDaily : missionTab === 'weekly' ? state.sentWeekly : state.sentMonthly;
+  const resetAt = missionNextReset(missionTab);
+  const periodNow = missionTab === 'daily' ? state.dailyPeriod : missionTab === 'weekly' ? state.weeklyPeriod : state.monthlyPeriod;
+  const inGiftBox = m => (Array.isArray(gifts) ? gifts : []).some(g => g?.id === `gift_mission_${missionTab}_${periodNow}_${m.id}` && !g.claimedAt);
+  return React.createElement("div", {
+    "data-mh-screen": true,
+    className: SCREEN_SHELL_CLASS
+  }, React.createElement(ScreenHead, {
+    title: "ミッション",
+    onBack: onBack,
+    backLabel: "ホームへ戻る"
+  }), (() => {
+    const claimable = missionClaimableCount(state) > 0;
+    const allDone = ['daily', 'weekly', 'monthly'].every(t => MISSION_DEFS[t].every(m => missionValue(state, t, m) >= m.target));
+    return React.createElement("div", {
+      className: "shrink-0 w-full max-w-md mx-auto mb-2"
+    }, dailyLine && missionTab === 'daily' ? React.createElement("div", {
+      "data-mission-daily-line": true
+    }, React.createElement(AssistantBubble, {
+      key: `line-${dailyLine.who}`,
+      assistantId: dailyLine.who,
+      line: dailyLine.text,
+      helpRef: "items/missions",
+      expression: "happy",
+      compact: true,
+      collapseKey: "screen:missions"
+    })) : React.createElement(AssistantBubble, {
+      key: claimable ? 'claim' : 'normal',
+      scene: claimable ? 'missionsClaimable' : 'missionsNormal',
+      condition: claimable && allDone ? 'allDone' : null,
+      compact: true
+    }));
+  })(), React.createElement(ScreenTabs, {
+    value: missionTab,
+    onChange: onSelectTab,
+    items: [{
+      id: 'daily',
+      label: React.createElement(React.Fragment, null, "デイリー", tabCountBadge(missionClaimableList(state, 'daily').length))
+    }, {
+      id: 'weekly',
+      label: React.createElement(React.Fragment, null, "ウィークリー", tabCountBadge(missionClaimableList(state, 'weekly').length))
+    }, {
+      id: 'monthly',
+      label: React.createElement(React.Fragment, null, "マンスリー", tabCountBadge(missionClaimableList(state, 'monthly').length))
+    }]
+  }), (() => {
+    const nowMs = Date.now();
+    const backlog = (Array.isArray(gifts) ? gifts : []).filter(g => g?.source === 'mission' && !g.claimedAt && giftIsClaimable(g, nowMs)).length;
+    const total = missionClaimableCount(state) + backlog;
+    return React.createElement("div", {
+      className: "shrink-0 mb-1"
+    }, React.createElement(PlateButton, {
+      wide: true,
+      "data-mission-claim-all": true,
+      disabled: !total,
+      onClick: () => onClaimAll()
+    }, total > 0 ? `${total}件まとめて受け取る` : '全て受け取る'));
+  })(), React.createElement("p", {
+    className: "mb-2 shrink-0 text-right text-[11px] font-bold tabular-nums text-slate-400"
+  }, "次回更新 ", new Date(resetAt).toLocaleString('ja-JP', {
+    timeZone: 'Asia/Tokyo',
+    month: 'numeric',
+    day: 'numeric',
+    weekday: 'short',
+    hour: '2-digit',
+    minute: '2-digit'
+  })), React.createElement("div", {
+    className: `${SCREEN_LIST_CLASS} space-y-2 pb-4`
+  }, defs.length === 0 ? React.createElement(ScreenEmpty, {
+    emoji: "🗒️",
+    lines: ['このタブのミッションはありません', 'ほかのタブに受け取れるものがあるかもしれません']
+  }) : [...defs].map((m, i) => ({
+    m,
+    i,
+    rank: missionValue(state, missionTab, m) >= m.target && !sent.includes(m.id) ? 0 : 1
+  })).sort((a, b) => a.rank - b.rank || a.i - b.i).map(({
+    m
+  }) => {
+    const shownRewards = missionRewardsFor(m.rewards, {
+        ownedItems,
+        room
+      }),
+      swapped = shownRewards.filter(r => r.swappedFrom),
+      value = missionValue(state, missionTab, m),
+      done = value >= m.target,
+      isSent = sent.includes(m.id),
+      ready = done && !isSent,
+      pct = Math.min(100, Math.floor(value / m.target * 100));
+    return React.createElement("article", {
+      key: m.id,
+      "data-mission-state": isSent ? 'sent' : ready ? 'ready' : 'open',
+      className: `rounded-2xl p-3 ${ready ? 'border-2 border-[#fde047] bg-amber-950/40' : isSent ? 'border border-white/5 bg-slate-950/60 opacity-70' : 'border border-white/10 bg-slate-900'}`
+    }, React.createElement("div", {
+      className: "flex items-baseline justify-between gap-2"
+    }, React.createElement("h3", {
+      className: "min-w-0 text-[13px] font-black leading-snug text-white",
+      style: JA_WRAP_STYLE
+    }, jaWrap(m.name)), React.createElement("b", {
+      className: `shrink-0 text-[13px] font-black tabular-nums ${ready ? 'text-[#fde047]' : 'text-slate-300'}`
+    }, Math.min(value, m.target), React.createElement("span", {
+      className: "text-[11px] text-slate-500"
+    }, " / ", m.target))), React.createElement("p", {
+      className: "mt-0.5 text-[11px] font-bold leading-snug text-slate-400",
+      style: JA_WRAP_STYLE
+    }, m.tag && React.createElement("span", {
+      "data-mission-tag": true,
+      className: "mr-1 whitespace-nowrap text-slate-300"
+    }, m.tag), jaWrap(m.condition)), React.createElement("div", {
+      className: "my-2 h-1.5 overflow-hidden rounded-full bg-black/50"
+    }, React.createElement("div", {
+      className: `h-full rounded-full transition-[width] ease-out ${done ? 'bg-[#fde047]' : 'bg-cyan-500'}`,
+      style: {
+        width: `${pct}%`
+      }
+    })), React.createElement("div", {
+      className: "flex items-center justify-between gap-2"
+    }, React.createElement("div", {
+      className: "min-w-0 flex-1",
+      "data-mission-rewards": true
+    }, React.createElement("div", {
+      className: "flex flex-wrap items-center gap-1"
+    }, shownRewards.map((r, i) => React.createElement("span", {
+      key: i,
+      "data-mission-reward-chip": true,
+      className: "whitespace-nowrap rounded-lg border border-white/10 bg-black/30 px-2 py-0.5 text-[11px] font-black text-amber-100"
+    }, missionRewardChipText(r)))), swapped.length > 0 && React.createElement("p", {
+      "data-mission-furniture-swap": true,
+      className: "mt-1 text-[10px] font-bold leading-snug text-slate-400"
+    }, swapped.map(r => giftItemRewardInfo(r.swappedFrom)?.name || '家具').join('・'), "は持っているので、ビートPに替えて届きます")), isSent ? React.createElement("button", {
+      type: "button",
+      disabled: true,
+      "data-mission-sent": true,
+      className: "shrink-0 min-h-[44px] px-1 text-[11px] font-black text-slate-400"
+    }, inGiftBox(m) ? 'ギフトボックスに届いています' : '受け取り済み') : ready ? React.createElement(PlateButton, {
+      thin: true,
+      className: "fit shrink-0",
+      style: {
+        minWidth: 96
+      },
+      onClick: () => onClaim(missionTab, m)
+    }, "受け取る") : null));
+  })));
+}
+function GiftBoxScreen({
+  gifts,
+  giftTab,
+  onSelectTab,
+  onBack,
+  onClaim,
+  onOpenLoginBonusList
+}) {
+  const now = Date.now();
+  const unclaimed = gifts.filter(g => !g?.claimedAt);
+  const history = gifts.filter(g => g?.claimedAt);
+  const shown = giftTab === 'unclaimed' ? unclaimed : history;
+  const claimable = unclaimed.filter(g => giftIsClaimable(g, now));
+  return React.createElement("div", {
+    "data-mh-screen": true,
+    className: SCREEN_SHELL_CLASS
+  }, React.createElement(ScreenHead, {
+    title: "ギフトボックス",
+    onBack: onBack,
+    backLabel: "ホームへ戻る"
+  }), React.createElement("div", {
+    className: "shrink-0 w-full max-w-md mx-auto mb-2"
+  }, React.createElement(AssistantBubble, {
+    key: claimable.length > 0 ? 'claim' : 'empty',
+    scene: claimable.length > 0 ? 'giftClaimable' : 'giftEmpty',
+    compact: true
+  })), React.createElement(ScreenTabs, {
+    value: giftTab,
+    onChange: onSelectTab,
+    items: [{
+      id: 'unclaimed',
+      label: React.createElement(React.Fragment, null, "未受取", tabCountBadge(claimable.length))
+    }, {
+      id: 'history',
+      label: `受取済み (${history.length})`
+    }]
+  }), React.createElement("div", {
+    className: "mb-2 grid shrink-0 gap-2",
+    style: {
+      gridTemplateColumns: giftTab === 'unclaimed' ? 'minmax(0,1.4fr) minmax(0,1fr)' : 'minmax(0,1fr)'
+    }
+  }, giftTab === 'unclaimed' && React.createElement(PlateButton, {
+    wide: true,
+    "data-gift-claim-all": true,
+    disabled: !claimable.length,
+    onClick: () => onClaim(claimable.map(g => g.id))
+  }, claimable.length > 0 ? `${claimable.length}件 全て受け取る` : '全て受け取る'), React.createElement(PlateButton, {
+    thin: true,
+    wide: true,
+    className: "fit",
+    style: {
+      minHeight: 48
+    },
+    onClick: onOpenLoginBonusList
+  }, "ログインボーナス")), React.createElement("div", {
+    className: `mh-gift-list ${SCREEN_LIST_CLASS} pb-4`
+  }, shown.length === 0 ? React.createElement(ScreenEmpty, {
+    emoji: "🎁",
+    lines: giftTab === 'unclaimed' ? ['未受取のギフトはありません', 'ミッションやログインボーナスを達成すると、ここに届きます'] : ['受取済みのギフトはありません', '受け取ったギフトは、ここに残ります']
+  }) : shown.map(g => {
+    const expired = giftIsExpired(g, now);
+    const valid = !!normalizeGiftRewards(g);
+    const display = giftTitleDisplay(g);
+    return React.createElement("article", {
+      key: g.id,
+      title: g.description || g.title || undefined,
+      className: `mh-gift-card rounded-2xl border ${g.claimedAt ? 'bg-[#111329] border-white/10' : expired ? 'bg-[#250a1e] border-red-500/60' : 'bg-[#131630] border-cyan-400/60'}`
+    }, React.createElement("div", {
+      className: "mh-gift-heading"
+    }, React.createElement("h3", null, display.label && React.createElement("span", null, display.label), React.createElement("b", {
+      style: JA_WRAP_STYLE
+    }, typeof display.title === 'string' && /\s/.test(display.title.trim()) ? display.title.trim().split(/\s+/).map((seg, i) => React.createElement(React.Fragment, {
+      key: i
+    }, i > 0 && ' ', React.createElement("i", {
+      style: {
+        display: 'inline-block',
+        maxWidth: '100%',
+        fontStyle: 'normal'
+      }
+    }, jaWrap(seg)))) : jaWrap(display.title))), (() => {
+      if (!g.claimedAt && !expired && valid) {
+        const left = (g.expiresAt ? new Date(g.expiresAt).getTime() : NaN) - now;
+        if (!Number.isFinite(left) || left <= 0 || left > 3 * 86400000) return null;
+        const hours = Math.ceil(left / 3600000);
+        return React.createElement("em", {
+          "data-gift-deadline-soon": true,
+          className: "bg-red-700 text-white"
+        }, hours < 24 ? `あと${hours}時間` : `あと${Math.ceil(left / 86400000)}日`);
+      }
+      return React.createElement("em", {
+        className: `${g.claimedAt ? 'bg-slate-700 text-slate-300' : expired ? 'bg-red-900 text-red-200' : 'bg-amber-900 text-amber-200'}`
+      }, g.claimedAt ? '受取済み' : expired ? '期限切れ' : '要確認');
+    })()), React.createElement("div", {
+      className: "mh-gift-main"
+    }, React.createElement("div", {
+      className: "mh-gift-rewards"
+    }, Array.isArray(g.rewards) && g.rewards.map((r, i) => React.createElement("span", {
+      key: i
+    }, giftRewardText(r)))), !g.claimedAt && React.createElement(PlateButton, {
+      thin: true,
+      className: "fit",
+      style: {
+        minWidth: 96
+      },
+      disabled: expired || !valid,
+      onClick: () => onClaim([g.id])
+    }, "受け取る")), React.createElement("div", {
+      className: "mh-gift-deadline"
+    }, g.claimedAt ? `受取日時: ${new Date(g.claimedAt).toLocaleString('ja-JP')}` : `受取期限: ${g.expiresAt ? new Date(g.expiresAt).toLocaleString('ja-JP') : '期限なし'}`));
+  })));
+}
 function ItemInventoryScreen({
   ownedItems,
   onBack,

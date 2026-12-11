@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 2a4d17d0b8324f62
+// source-sha256: e539bddd2b739879
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -8197,6 +8197,28 @@ const normalizeRhythmSettings = value => {
     stageTheme: RHYTHM_STAGE_THEME_CHOICES.some(([id]) => id === source.stageTheme) ? source.stageTheme : DEFAULT_RHYTHM_SETTINGS.stageTheme,
     noteShape: RHYTHM_NOTE_SHAPE_CHOICES.some(([id]) => id === source.noteShape) ? source.noteShape : DEFAULT_RHYTHM_SETTINGS.noteShape
   };
+};
+const RHYTHM_VIEW_OPTIONS_KEY = 'mh_rhythm_view_options_v1';
+const normalizeRhythmViewOptions = value => {
+  const source = value && typeof value === 'object' && !Array.isArray(value) ? value : {};
+  return {
+    ...normalizeRhythmSettings(source),
+    viewSongTitle: source.viewSongTitle !== false
+  };
+};
+const rhythmViewOptionsSaved = value => !!value && typeof value === 'object' && !Array.isArray(value) && Object.keys(value).length > 0;
+const rhythmViewOptionsFromPlay = (play, flags = {}) => {
+  const base = play && typeof play === 'object' ? play : {};
+  const out = {
+    ...base,
+    viewSongTitle: true
+  };
+  if (typeof flags.judge === 'boolean') {
+    out.judgmentTextDisplay = flags.judge;
+    if (!flags.judge) out.fastSlowDisplay = false;
+  }
+  if (typeof flags.combo === 'boolean') out.comboDisplay = flags.combo;
+  return normalizeRhythmViewOptions(out);
 };
 const emptyRhythmBestRecord = () => ({
   bestScore: 0,
@@ -37190,6 +37212,11 @@ const saveRhythmSettings = async value => {
   await storeSet(RHYTHM_SETTINGS_KEY, normalized, false);
   return normalized;
 };
+const saveRhythmViewOptions = async value => {
+  const normalized = normalizeRhythmViewOptions(value);
+  await storeSet(RHYTHM_VIEW_OPTIONS_KEY, normalized, false);
+  return normalized;
+};
 const saveRhythmMonsterSlots = async value => {
   const normalized = sanitizeRhythmMonsterSlotIds(value);
   await storeSet(RHYTHM_MONSTER_SLOT_KEY, normalized, false);
@@ -43100,6 +43127,148 @@ const rhythmScoreFitSize = (text, maxPx, minPx) => {
   for (const ch of String(text ?? '')) em += /[0-9]/.test(ch) ? .62 : ch === ',' || ch === '.' ? .3 : .62;
   return `clamp(${minPx}px, calc(100cqw / ${Math.max(1, em * 1.06).toFixed(2)}), ${maxPx}px)`;
 };
+const RHYTHM_VIEW_BRIGHT_CHOICES = Object.freeze([['AUTO', '100%'], ['70', '70%'], ['40', '40%']]);
+const RhythmViewOptionsSheet = ({
+  value,
+  onChange,
+  onClose,
+  onCopyPlay = null,
+  closeLabel = '閉じる'
+}) => {
+  const v = value || DEFAULT_RHYTHM_SETTINGS;
+  const [askCopy, setAskCopy] = useState(false);
+  const set = (key, next) => onChange({
+    ...v,
+    [key]: next
+  });
+  const setFx = (key, next) => {
+    const fx = {
+      ...(v.fx || {})
+    };
+    if (next === 'AUTO') delete fx[key];else fx[key] = next;
+    onChange({
+      ...v,
+      fx
+    });
+  };
+  const bright = v.fx && ['70', '40'].includes(v.fx.stageBright) ? v.fx.stageBright : 'AUTO';
+  const head = 'mt-3 mb-1 text-[16px] font-black text-cyan-100 first:mt-0';
+  const sub = 'text-[11px] font-bold text-slate-400';
+  const lamps = 'grid grid-cols-2 gap-2';
+  const num = (key, label, min, max, step, fine, coarse, {
+    decimals = 0,
+    suffix = ''
+  } = {}) => {
+    const cur = Number(v[key]);
+    const show = `${decimals ? cur.toFixed(decimals) : cur}${suffix}`;
+    const sign = a => `${a > 0 ? '+' : '−'}${decimals ? Math.abs(a).toFixed(decimals) : Math.abs(a)}`;
+    const b = a => React.createElement("button", {
+      type: "button",
+      "data-rhythm-view-nudge": `${key}${a > 0 ? '+' : ''}${a}`,
+      "aria-label": `${label}を${sign(a)}`,
+      disabled: a < 0 ? cur <= min : cur >= max,
+      onClick: () => set(key, rhythmNudgeOptionValue(cur, min, max, step, a)),
+      className: "min-h-[44px] min-w-0 whitespace-nowrap rounded-xl border border-[#55618a] bg-[#2a3350] px-0.5 text-[13px] font-black tabular-nums text-slate-100 shadow-[0_2px_0_#0c1020] active:translate-y-[2px] active:shadow-none disabled:opacity-35"
+    }, sign(a));
+    return React.createElement("div", {
+      "data-rhythm-view-num": key,
+      className: "py-1.5"
+    }, React.createElement("p", {
+      className: "mb-1 text-[13px] font-black text-slate-100"
+    }, label), React.createElement("div", {
+      className: "grid grid-cols-[1fr_1fr_minmax(56px,1.3fr)_1fr_1fr] items-center gap-1"
+    }, b(-coarse), b(-fine), React.createElement("output", {
+      className: "min-h-[44px] whitespace-nowrap rounded-xl border border-amber-300/50 bg-slate-950 text-center text-[16px] font-black leading-[42px] tabular-nums text-amber-200 min-[360px]:text-[20px]"
+    }, show), b(fine), b(coarse)));
+  };
+  const lamp = (key, label) => React.createElement(LampToggle, {
+    "data-rhythm-view-lamp": key,
+    on: v[key] !== false,
+    onChange: on => set(key, on),
+    label: label
+  });
+  const seg = (key, label, items, pick = null, put = null) => React.createElement("div", {
+    "data-rhythm-view-seg": key,
+    className: "py-1.5"
+  }, React.createElement("p", {
+    className: "mb-1 text-[13px] font-black text-slate-100"
+  }, label), React.createElement("div", {
+    className: `grid gap-1 ${items.length === 3 ? 'grid-cols-3' : items.length === 2 ? 'grid-cols-2' : 'grid-cols-4'}`
+  }, items.map(([id, text]) => {
+    const on = (pick != null ? pick : v[key]) === id;
+    return React.createElement("button", {
+      type: "button",
+      key: id,
+      "data-rhythm-view-choice": `${key}:${id}`,
+      "aria-pressed": on,
+      onClick: () => put ? put(id) : set(key, id),
+      className: `min-h-[44px] min-w-0 rounded-xl border px-0.5 text-[11px] font-black leading-tight ${on ? 'border-[#fde047] bg-[#151b30] text-[#fde047] shadow-[inset_0_3px_0_rgba(0,0,0,.45)]' : 'border-[#55618a] bg-[#2a3350] text-slate-100 shadow-[0_2px_0_#0c1020] active:translate-y-[2px] active:shadow-none'}`,
+      style: JA_WRAP_STYLE
+    }, jaWrap(text));
+  })));
+  const footer = React.createElement(React.Fragment, null, typeof onCopyPlay === 'function' && React.createElement(ModalSheetButton, {
+    "data-rhythm-view-copy": true,
+    onClick: () => setAskCopy(true)
+  }, "演奏から写す"), React.createElement(ModalSheetButton, {
+    back: true,
+    kind: "go",
+    "data-rhythm-view-close": true,
+    onClick: onClose
+  }, closeLabel));
+  return React.createElement(ModalSheet, {
+    title: "鑑賞のオプション",
+    onClose: onClose,
+    footer: footer,
+    zIndex: MODAL_Z.dialog + 5,
+    dataProps: {
+      'data-rhythm-view-options': ''
+    }
+  }, React.createElement("p", {
+    className: sub,
+    style: JA_WRAP_STYLE
+  }, jaWrap('鑑賞だけに効きます(演奏とは別)')), React.createElement("h4", {
+    className: head
+  }, "ノーツの速さ"), num('noteSpeed', '速さ', RHYTHM_NOTE_SPEED_MIN, RHYTHM_NOTE_SPEED_MAX, RHYTHM_NOTE_SPEED_STEP, .1, 1, {
+    decimals: 1
+  }), React.createElement("h4", {
+    className: head
+  }, "画面の表示"), React.createElement("div", {
+    className: lamps
+  }, lamp('judgmentTextDisplay', '判定の文字'), lamp('fastSlowDisplay', 'FAST・SLOW'), lamp('comboDisplay', 'コンボ数'), lamp('viewSongTitle', '曲名')), React.createElement("h4", {
+    className: head
+  }, "音"), num('bgmVolume', '曲の音量', 0, RHYTHM_VOLUME_MAX, 1, 1, 10, {
+    suffix: '%'
+  }), React.createElement("div", {
+    className: "py-1.5"
+  }, lamp('noteSeEnabled', '叩く音')), v.noteSeEnabled !== false && num('noteSeVolume', '叩く音の音量', 0, RHYTHM_NOTE_SE_VOLUME_MAX, 1, 1, 10, {
+    suffix: '%'
+  }), React.createElement("h4", {
+    className: head
+  }, "見た目"), seg('notePalette', 'ノーツの色', RHYTHM_NOTE_PALETTE_CHOICES), seg('noteShape', 'ノーツの形', RHYTHM_NOTE_SHAPE_CHOICES), num('noteSize', 'ノーツの大きさ', 80, 120, 5, 5, 10, {
+    suffix: '%'
+  }), seg('laneGlow', 'レーンの光', RHYTHM_LANE_GLOW_LABELS), seg('stageEffect', '背景の演出', RHYTHM_STAGE_EFFECT_LABELS), seg('stageBright', '背景・MVの明るさ', RHYTHM_VIEW_BRIGHT_CHOICES, bright, id => setFx('stageBright', id)), React.createElement("p", {
+    className: `${sub} mt-1`,
+    style: JA_WRAP_STYLE
+  }, jaWrap('MV鑑賞では明るさだけ効きます')), askCopy && React.createElement(ModalSheet, {
+    title: "演奏の設定を写しますか",
+    onClose: () => setAskCopy(false),
+    zIndex: MODAL_Z.dialog + 6,
+    footer: React.createElement(React.Fragment, null, React.createElement(ModalSheetButton, {
+      back: true,
+      onClick: () => setAskCopy(false)
+    }, "キャンセル"), React.createElement(ModalSheetButton, {
+      kind: "go",
+      "data-rhythm-view-copy-ok": true,
+      onClick: () => {
+        setAskCopy(false);
+        onCopyPlay();
+      }
+    }, "写す"))
+  }, React.createElement("p", {
+    className: "text-[13px] font-bold text-slate-100",
+    style: JA_WRAP_STYLE
+  }, jaWrap('鑑賞のオプションを、いまの演奏の設定に合わせ直します'))));
+};
 const RHYTHM_OPTION_TABS = Object.freeze([['live', '演奏'], ['display', '表示'], ['volume', '音'], ['system', '軽さ・演出']]);
 const RhythmOptions = ({
   value,
@@ -44986,6 +45155,7 @@ const RhythmSongSelect = ({
   scrollToSelected = false,
   detailInfoPanel = false,
   onListen = null,
+  onListenOptions = null,
   squeezeWide = false
 }) => {
   const spot = name => typeof spotClass === 'function' ? spotClass(name) : '';
@@ -46134,9 +46304,12 @@ const RhythmSongSelect = ({
         }, lv), React.createElement("small", {
           className: "mt-0.5 block text-[8px] font-black tracking-tighter min-[360px]:text-[9px] min-[360px]:tracking-normal"
         }, item.id));
-      })), rhythmSongMv(song) ? React.createElement("div", {
+      })), React.createElement("div", {
+        "data-rhythm-listen-actions": true,
+        className: "mt-2 flex flex-col gap-2 [@media(max-height:460px)]:flex-row"
+      }, rhythmSongMv(song) ? React.createElement("div", {
         "data-rhythm-listen-starts": true,
-        className: "mt-2 flex gap-1.5"
+        className: "flex min-w-0 flex-1 gap-1.5"
       }, React.createElement("button", {
         type: "button",
         "data-rhythm-listen-start": true,
@@ -46170,12 +46343,26 @@ const RhythmSongSelect = ({
           setArtZoom(false);
           onListen(song, pick);
         },
-        className: "mt-2 min-h-[52px] w-full rounded-xl text-sm font-black text-white",
+        className: "min-h-[52px] w-full min-w-0 flex-1 whitespace-nowrap rounded-xl text-sm font-black text-white",
         style: {
           minHeight: '52px',
           background: 'linear-gradient(90deg,#14b8a6,#0ea5e9)'
         }
-      }, "🎧 この譜面を鑑賞する"), React.createElement("p", {
+      }, React.createElement("span", {
+        className: "[@media(max-height:460px)]:hidden"
+      }, "🎧 この譜面を鑑賞する"), React.createElement("span", {
+        className: "hidden [@media(max-height:460px)]:inline"
+      }, "鑑賞する")), typeof onListenOptions === 'function' && React.createElement(PlateButton, {
+        thin: true,
+        wide: true,
+        "data-rhythm-listen-options": true,
+        className: "shrink-0 [@media(max-height:460px)]:!w-auto",
+        onClick: () => onListenOptions()
+      }, React.createElement("span", {
+        className: "[@media(max-height:460px)]:hidden"
+      }, "鑑賞のオプション"), React.createElement("span", {
+        className: "hidden [@media(max-height:460px)]:inline"
+      }, "設定"))), React.createElement("p", {
         style: JA_WRAP_STYLE,
         className: "mt-1 text-center text-[10px] font-bold text-teal-100/80"
       }, jaWrap('鑑賞はスコア・ランキング・ビートPに載りません')));
@@ -50850,7 +51037,8 @@ const RhythmListenSongTitle = ({
 };
 const RhythmListenMvBack = ({
   runRef,
-  mv
+  mv,
+  bright = 'AUTO'
 }) => {
   const ref = useRef(null);
   const [failed, setFailed] = useState(false);
@@ -50927,9 +51115,10 @@ const RhythmListenMvBack = ({
       objectFit: 'contain'
     }
   }), React.createElement("style", null, 'main[data-rhythm-listen-mv-on],main[data-rhythm-listen-mv-on] [data-rhythm-play-area]{background:none!important}main[data-rhythm-listen-mv-on] [data-rhythm-play-area]::before{opacity:.5}main[data-rhythm-listen-mv-on] [data-rhythm-lane-svg]>polygon:first-of-type{fill-opacity:.08}main[data-rhythm-listen-mv-on] [data-rhythm-lane-svg]>polygon[fill="url(#rhythmLaneSvgFill)"]{fill-opacity:.3}'), React.createElement("div", {
+    "data-rhythm-listen-mv-dim": bright,
     className: "absolute inset-0",
     style: {
-      background: 'rgba(2,6,23,.12)'
+      background: `rgba(2,6,23,${bright === '40' ? .62 : bright === '70' ? .36 : .12})`
     }
   }), React.createElement("p", {
     "data-rhythm-listen-mv-by": true,
@@ -50957,7 +51146,8 @@ const RhythmListenBar = ({
   comboOn = true,
   onToggleJudge = null,
   onToggleCombo = null,
-  onHide = null
+  onHide = null,
+  onOptions = null
 }) => {
   const [now, setNow] = useState({
     ms: 0,
@@ -51067,8 +51257,14 @@ const RhythmListenBar = ({
   }, "Ⅱ"), React.createElement("div", {
     className: "flex gap-1"
   }, judgeToggle, comboToggle), React.createElement("div", {
-    className: "flex"
-  }, hideBtn)) : React.createElement("div", {
+    className: "flex gap-1"
+  }, typeof onOptions === 'function' && React.createElement("button", {
+    type: "button",
+    "data-rhythm-listen-options": true,
+    onClick: onOptions,
+    "aria-label": "鑑賞のオプションを開く",
+    className: `${btn} min-w-0 flex-1 px-0.5 text-[11px]`
+  }, "設定"), hideBtn)) : React.createElement("div", {
     "data-rhythm-listen-bar": true,
     className: "pointer-events-auto absolute z-[35] rounded-2xl border border-slate-600 bg-slate-900/90 px-3 py-2",
     style: {
@@ -51087,7 +51283,13 @@ const RhythmListenBar = ({
     style: {
       width: `${pct}%`
     }
-  })), React.createElement("span", null, rhythmListenClock(now.total))), React.createElement("div", {
+  })), React.createElement("span", null, rhythmListenClock(now.total)), typeof onOptions === 'function' && React.createElement("button", {
+    type: "button",
+    "data-rhythm-listen-options": true,
+    onClick: onOptions,
+    "aria-label": "鑑賞のオプションを開く",
+    className: "flex min-h-[44px] shrink-0 items-center justify-center rounded-xl border border-slate-500 bg-slate-800 px-3 text-[11px] font-black text-white"
+  }, "設定")), React.createElement("div", {
     className: "mt-1.5 flex items-center justify-center gap-1.5"
   }, React.createElement("button", {
     type: "button",
@@ -51449,16 +51651,27 @@ const RhythmTapTest = ({
   const previewHands = !!(lineAdjust && (lineAdjust.preview || lineAdjust.listen));
   const lineHeightOverride = lineAdjust && Number.isFinite(Number(lineAdjust.ground)) ? Number(lineAdjust.ground) : null;
   const [effectCap, setEffectCap] = useState(() => rhythmAutoEffectMemory.level);
-  const [listenJudge, setListenJudge] = useState(() => rhythmListenFlagRead(RHYTHM_LISTEN_JUDGE_KEY, settingsIn));
-  const [listenCombo, setListenCombo] = useState(() => rhythmListenFlagRead(RHYTHM_LISTEN_COMBO_KEY, settingsIn));
+  const listenView = listenMode && lineAdjust.viewOptions ? lineAdjust.viewOptions : null;
+  const listenViewPatchRef = useRef(null);
+  listenViewPatchRef.current = listenMode && typeof lineAdjust.onViewPatch === 'function' ? lineAdjust.onViewPatch : null;
+  const [listenJudge, setListenJudge] = useState(() => listenView ? listenView.judgmentTextDisplay !== false : rhythmListenFlagRead(RHYTHM_LISTEN_JUDGE_KEY, settingsIn));
+  const [listenCombo, setListenCombo] = useState(() => listenView ? listenView.comboDisplay !== false : rhythmListenFlagRead(RHYTHM_LISTEN_COMBO_KEY, settingsIn));
   const toggleListenJudge = useCallback(() => setListenJudge(v => {
     const next = !v;
     rhythmListenFlagWrite(RHYTHM_LISTEN_JUDGE_KEY, next);
+    const put = listenViewPatchRef.current;
+    if (put) setTimeout(() => put({
+      judgmentTextDisplay: next
+    }), 0);
     return next;
   }), []);
   const toggleListenCombo = useCallback(() => setListenCombo(v => {
     const next = !v;
     rhythmListenFlagWrite(RHYTHM_LISTEN_COMBO_KEY, next);
+    const put = listenViewPatchRef.current;
+    if (put) setTimeout(() => put({
+      comboDisplay: next
+    }), 0);
     return next;
   }), []);
   const [listenBarHidden, setListenBarHidden] = useState(false);
@@ -55256,6 +55469,35 @@ const RhythmTapTest = ({
     if (canvasNotes) RHYTHM_CANVAS_RENDERER.warmSlideBands(notes);
     await run.audio.seek(target);
   };
+  const listenSeekRef = useRef(listenSeek);
+  listenSeekRef.current = listenSeek;
+  const listenResumeMs = listenMode && Number(lineAdjust.resumeMs) > 0 ? Number(lineAdjust.resumeMs) : 0;
+  useEffect(() => {
+    if (!listenResumeMs) return;
+    let done = false;
+    const id = setInterval(() => {
+      if (done) return;
+      const run = runRef.current;
+      const a = run && run.audio;
+      if (!a || run.paused || run.finished) return;
+      const now = Number(a.songTimeMs && a.songTimeMs()) || 0;
+      if (now <= 50) return;
+      done = true;
+      clearInterval(id);
+      void listenSeekRef.current(listenResumeMs - now);
+    }, 150);
+    return () => {
+      done = true;
+      clearInterval(id);
+    };
+  }, [listenResumeMs]);
+  const openListenOptions = listenMode && typeof lineAdjust.onViewOptions === 'function' ? () => {
+    const run = runRef.current;
+    if (countdownStep !== null || songIntroRef.current || !run || run.finished) return;
+    const ms = Number(run.audio && run.audio.songTimeMs && run.audio.songTimeMs()) || 0;
+    if (!run.paused) pause();
+    lineAdjust.onViewOptions(ms);
+  } : null;
   const pause = () => {
     const run = runRef.current;
     if (countdownStep !== null) return;
@@ -56847,7 +57089,8 @@ const RhythmTapTest = ({
     }
   }), listenMv && React.createElement(RhythmListenMvBack, {
     runRef: runRef,
-    mv: listenMv
+    mv: listenMv,
+    bright: rhythmFxPick(settings, 'stageBright')
   }), songIntro && (() => {
     const introTitle = rhythmSongFullName(song),
       introTitleFont = (() => {
@@ -57102,7 +57345,7 @@ const RhythmTapTest = ({
     style: {
       textShadow: '0 1px 4px rgba(2,6,23,.92)'
     }
-  }))), listenMode ? listenBarHidden ? React.createElement(RhythmListenReveal, {
+  }))), listenMode && settings && settings.viewSongTitle === false && React.createElement("style", null, '[data-rhythm-hud-songline]{visibility:hidden!important}'), listenMode ? listenBarHidden ? React.createElement(RhythmListenReveal, {
     onShow: () => setListenBarHidden(false),
     paused: view.status === 'paused'
   }) : React.createElement(RhythmListenBar, {
@@ -57119,7 +57362,8 @@ const RhythmTapTest = ({
     comboOn: listenCombo,
     onToggleJudge: toggleListenJudge,
     onToggleCombo: toggleListenCombo,
-    onHide: () => setListenBarHidden(true)
+    onHide: () => setListenBarHidden(true),
+    onOptions: openListenOptions
   }) : lineAdjust && React.createElement(RhythmLineAdjustPanel, {
     adjust: lineAdjust,
     onBump: () => setSkyLineTick(n => n + 1),
@@ -76108,30 +76352,35 @@ const beatQuestSpeedOf = (sp, lv) => {
 const beatQuestTurnStart = ({
   party,
   boss,
-  tier = 2
+  tier = 2,
+  carry = null
 }) => {
-  const members = party.members.map(m => {
+  const members = party.members.map((m, i) => {
     const st = typeof beatQuestMemberStats === 'function' ? beatQuestMemberStats(m) : {
       sp: m.sp,
       lv: 1,
       atk: 14,
       hp: 100
     };
+    const c = Array.isArray(carry) && carry[i] && Number.isFinite(carry[i].hp) ? Math.max(0, Math.min(st.hp, Math.round(carry[i].hp))) : st.hp;
     return {
       sp: m.sp,
       name: m.name || '',
       lv: st.lv,
       atk: st.atk,
       hpMax: st.hp,
-      hp: st.hp,
+      hp: c,
       speed: beatQuestSpeedOf(m.sp, st.lv),
       techs: beatQuestAutoTechs(m.sp, st.lv).map(t => t.id)
     };
   });
-  const foeTechs = [...beatQuestTechsOf(boss.sp)].filter(t => t.rank <= 3 + tier - 1).sort((a, b) => a.rank - b.rank || a.power - b.power).slice(-5).map(t => t.id);
+  const kind = boss.kind || 'boss';
+  const maxRank = kind === 'minion' ? tier + 1 : kind === 'boss' ? tier + 2 : tier + 2;
+  const foeTechs = [...beatQuestTechsOf(boss.sp)].filter(t => t.rank <= maxRank).sort((a, b) => a.rank - b.rank || a.power - b.power).slice(kind === 'minion' ? -3 : -5).map(t => t.id);
   const foe = {
     sp: boss.sp,
     name: boss.name,
+    kind,
     hpMax: Math.round(boss.hp * [0, 0.7, 1, 1.35][tier]),
     hp: 0,
     speed: boss.speed,
@@ -76142,6 +76391,7 @@ const beatQuestTurnStart = ({
   const st = {
     v: 1,
     bossId: boss.id,
+    songId: boss.songId,
     tier,
     members,
     foe,
@@ -76247,6 +76497,140 @@ const beatQuestTurnApply = (st0, rate, techId) => {
   }
   return st;
 };
+const BEAT_QUEST_RUN_KINDS = Object.freeze({
+  minion: Object.freeze({
+    label: '手下',
+    hp: 0.48,
+    atk: 0.8,
+    speed: 0,
+    exp: 30
+  }),
+  elite: Object.freeze({
+    label: 'エリート',
+    hp: 0.75,
+    atk: 1.1,
+    speed: 6,
+    exp: 60
+  }),
+  mimic: Object.freeze({
+    label: 'ミミック',
+    hp: 0.58,
+    atk: 0.95,
+    speed: 10,
+    exp: 100
+  }),
+  boss: Object.freeze({
+    label: 'ボス',
+    hp: 1,
+    atk: 1,
+    speed: 0,
+    exp: 60
+  })
+});
+const BEAT_QUEST_RUN_HEAL = 0.25;
+const beatQuestRunSecondKind = r => r < 0.2 ? 'mimic' : r < 0.5 ? 'elite' : 'minion';
+const beatQuestRunPlan = ({
+  party,
+  boss,
+  seed = 1
+}) => {
+  const rnd = beatQuestRng(seed);
+  const mine = new Set(party.members.map(m => m.sp));
+  const table = Object.keys(beatQuestTechTable());
+  let pool = table.filter(sp => sp !== boss.sp && !mine.has(sp) && beatQuestMonOf(sp) && beatQuestTechsOf(sp).length >= 3);
+  if (pool.length < 2) pool = table.filter(sp => sp !== boss.sp && !mine.has(sp));
+  if (pool.length < 2) pool = table.filter(sp => sp !== boss.sp);
+  const pickSp = () => pool.length ? pool.splice(Math.floor(rnd() * pool.length), 1)[0] : boss.sp;
+  const mk = kind => {
+    if (kind === 'boss') return {
+      kind,
+      id: boss.id,
+      sp: boss.sp,
+      name: boss.name,
+      songId: boss.songId,
+      hp: boss.hp,
+      atk: boss.atk,
+      speed: boss.speed
+    };
+    const sp = pickSp();
+    const k = BEAT_QUEST_RUN_KINDS[kind];
+    const m = beatQuestMonOf(sp);
+    return {
+      kind,
+      id: `${kind}-${sp}`,
+      sp,
+      name: m && m.name || sp,
+      songId: boss.songId,
+      hp: Math.round(boss.hp * k.hp),
+      atk: Math.round(boss.atk * k.atk * 100) / 100,
+      speed: beatQuestSpeedOf(sp, 1) + k.speed
+    };
+  };
+  return [mk('minion'), mk(beatQuestRunSecondKind(rnd())), mk('boss')];
+};
+const beatQuestRunStart = ({
+  party,
+  boss,
+  tier = 2,
+  seed = 1
+}) => {
+  const foes = beatQuestRunPlan({
+    party,
+    boss,
+    seed
+  });
+  const battle = beatQuestTurnStart({
+    party,
+    boss: foes[0],
+    tier
+  });
+  battle.run = {
+    step: 0,
+    foes,
+    exp: 0,
+    bossDealt: 0,
+    ended: false,
+    gained: 0
+  };
+  return battle;
+};
+const beatQuestRunSettle = st => {
+  if (!st.over || !st.run || st.run.settled === st.run.step) return st;
+  const kind = BEAT_QUEST_RUN_KINDS[st.foe.kind] || BEAT_QUEST_RUN_KINDS.boss;
+  const gained = Math.round(st.log.filter(x => x.k === 'ally').length * 12 + (st.over === 'win' ? kind.exp : 0));
+  const last = st.run.step >= st.run.foes.length - 1;
+  const run = {
+    ...st.run,
+    exp: st.run.exp + gained,
+    gained,
+    bossDealt: st.run.bossDealt + (st.foe.kind === 'boss' ? st.dealt : 0),
+    ended: st.over === 'lose' || last,
+    settled: st.run.step
+  };
+  return {
+    ...st,
+    run
+  };
+};
+const beatQuestRunNext = (st, party) => {
+  const run = st && st.run;
+  if (!run || st.over !== 'win' || run.ended) return st;
+  const carry = st.members.map(m => ({
+    hp: Math.min(m.hpMax, m.hp + Math.round(m.hpMax * BEAT_QUEST_RUN_HEAL))
+  }));
+  const next = beatQuestTurnStart({
+    party,
+    boss: run.foes[run.step + 1],
+    tier: st.tier,
+    carry
+  });
+  next.run = {
+    ...run,
+    step: run.step + 1,
+    gained: 0
+  };
+  return next;
+};
 const BEAT_QUEST_BATTLE_CSS = `
 .mhqb-foe{position:relative;flex:1 0 200px;min-height:200px;border-radius:16px;border:1px solid #3b3566;background:radial-gradient(90% 70% at 50% 60%,#2a1650,#140f2a);overflow:hidden}
 .mhqb-foe img.art{position:absolute;left:50%;bottom:0;height:92%;max-width:80%;transform:translateX(-50%);object-fit:contain}
@@ -76258,6 +76642,17 @@ const BEAT_QUEST_BATTLE_CSS = `
 .mhqb-hp{height:8px;margin-top:4px;border-radius:999px;background:#2a2340;border:1px solid #4b4370;overflow:hidden}
 .mhqb-hp i{display:block;height:100%}
 .mhqb-num{font-size:11px;font-weight:700;color:#e2e8f0;font-variant-numeric:tabular-nums}
+.mhqb-run{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.mhqb-run .step{display:flex;flex-direction:column;align-items:center;gap:2px;min-width:0;padding:4px;border-radius:12px;border:1px solid #3b3566;background:#1e1a36}
+.mhqb-run .step img,.mhqb-run .step i{width:32px;height:32px;flex:0 0 32px;border-radius:8px;object-fit:cover;background:#140f2a}
+.mhqb-run .step i{display:flex;align-items:center;justify-content:center;font-style:normal;font-size:16px;font-weight:900;color:#94a3b8}
+.mhqb-run .step small{font-size:11px;font-weight:900;color:#cbd5e1;white-space:nowrap;line-height:1.3}
+.mhqb-run .step.now{border:2px solid #fde047}
+.mhqb-run .step.done{opacity:.55}
+@media (max-height:640px){.mhqb-foe{flex-basis:150px;min-height:150px}.mhqb-foe img.art{height:70%}.mhqb-run .step{padding:2px}.mhqb-run .step small{display:none}.mhqb-run .step img,.mhqb-run .step i{width:28px;height:28px;flex-basis:28px}}
+.mhqb-foe .tag small.k-elite{color:#d8b4fe}
+.mhqb-foe .tag small.k-mimic{color:#fde047}
+.mhqb-foe .tag small.k-minion{color:#cbd5e1}
 .mhqb-order{display:flex;align-items:center;gap:4px;min-height:36px}
 .mhqb-order small{font-size:11px;font-weight:700;color:#cbd5e1;margin-right:4px}
 .mhqb-order img{width:32px;height:32px;border-radius:8px;border:1px solid #3b3566;background:#1e1a36;object-fit:cover}
@@ -76474,7 +76869,13 @@ const BeatQuestBattle = ({
   onPlay
 }) => {
   const b = st.battle;
-  const boss = BEAT_QUEST_TURN_BOSSES.find(x => x.id === b.bossId) || BEAT_QUEST_TURN_BOSSES[0];
+  const boss0 = BEAT_QUEST_TURN_BOSSES.find(x => x.id === b.bossId) || beatQuestTurnWeeklyBoss();
+  const boss = {
+    ...boss0,
+    songId: b.songId || boss0.songId
+  };
+  const run = b.run || null;
+  const kind = BEAT_QUEST_RUN_KINDS[b.foe.kind || 'boss'] || BEAT_QUEST_RUN_KINDS.boss;
   const now = beatQuestTurnNow(b);
   const [pick, setPick] = React.useState(0);
   React.useEffect(() => {
@@ -76536,7 +76937,21 @@ const BeatQuestBattle = ({
     compact: true
   })), React.createElement("div", {
     className: "mhbq-body overflow-y-auto"
-  }, React.createElement("div", {
+  }, run ? React.createElement("div", {
+    "data-beat-quest-run": true,
+    className: "mhqb-run"
+  }, run.foes.map((f, k) => {
+    const state = k < run.step ? 'done' : k === run.step ? 'now' : 'next';
+    const open = state !== 'next' || f.kind === 'boss';
+    return React.createElement("div", {
+      key: k,
+      className: `step ${state}`
+    }, open ? React.createElement("img", {
+      src: beatQuestFaceSrc(f.sp),
+      alt: "",
+      draggable: false
+    }) : React.createElement("i", null, "?"), React.createElement("small", null, open ? (BEAT_QUEST_RUN_KINDS[f.kind] || {}).label : '—'));
+  })) : null, React.createElement("div", {
     "data-beat-quest-foe": true,
     className: "mhqb-foe"
   }, React.createElement("img", {
@@ -76551,7 +76966,9 @@ const BeatQuestBattle = ({
     sp: last && last.k === 'ally' ? b.members[last.i].sp : ''
   }), React.createElement("div", {
     className: "tag"
-  }, React.createElement("b", null, b.foe.name), React.createElement("small", null, "ボス・ラウンド ", b.round), React.createElement("div", {
+  }, React.createElement("b", null, b.foe.name), React.createElement("small", {
+    className: `k-${b.foe.kind || 'boss'}`
+  }, kind.label, "・ラウンド ", b.round), React.createElement("div", {
     className: "mhqb-hp"
   }, React.createElement("i", {
     style: {
@@ -76593,11 +77010,20 @@ const BeatQuestBattle = ({
     className: `mhqb-log ${last.k}`
   }, last.k === 'ally' ? `「${last.tech}」 成績 ${last.rate}% → ${last.v.toLocaleString()} ダメージ` : `「${last.tech}」を ${last.rate}% 防いだ → 傷 ${last.v}`) : null), React.createElement("div", {
     className: "mhqb-panel"
-  }, b.over ? React.createElement(React.Fragment, null, React.createElement("h3", {
+  }, b.over && run && !run.ended ? React.createElement(React.Fragment, null, React.createElement("h3", {
     "data-beat-quest-over": true
-  }, b.over === 'win' ? `${b.foe.name} 撃破!` : 'パーティが倒れた'), React.createElement("p", {
+  }, b.foe.name, " 撃破!"), React.createElement("p", {
     className: "mhqb-num"
-  }, "与えたダメージ ", b.dealt.toLocaleString(), st.last && st.last.newBest ? '(今週の最大を更新)' : '', "・経験値 +", st.last ? st.last.exp : 0), React.createElement(PlateButton, {
+  }, b.foe.kind === 'mimic' ? '宝箱に化けていた! ' : '', "経験値 +", run.gained, "・次の戦いの前に体力が少し戻る"), React.createElement(PlateButton, {
+    "data-beat-quest-next": true,
+    onClick: () => {
+      void beatQuestRunAdvance();
+    }
+  }, "次の戦いへ ▶")) : b.over ? React.createElement(React.Fragment, null, React.createElement("h3", {
+    "data-beat-quest-over": true
+  }, b.over === 'win' ? `${b.foe.name} 撃破! 遠征成功` : `パーティが倒れた(${run ? run.step + 1 : 1}戦目)`), React.createElement("p", {
+    className: "mhqb-num"
+  }, "ボスへのダメージ ", (st.last ? st.last.dealt : b.dealt).toLocaleString(), st.last && st.last.newBest ? '(今週の最大を更新)' : '', "・経験値 +", st.last ? st.last.exp : 0), React.createElement(PlateButton, {
     "data-beat-quest-close": true,
     onClick: () => {
       void beatQuestTurnClose();
@@ -89411,6 +89837,7 @@ function RhythmSongSelectScreen({
   onOpenRanking,
   onPlaySong,
   onListenSong = null,
+  onListenOptions = null,
   onToggleRhythmSetting,
   quickClearCounts,
   quickRhythmBackgroundVisible,
@@ -89954,6 +90381,7 @@ function RhythmSongSelectScreen({
     spotClass: spotClass,
     onPlay: onPlaySong,
     onListen: debugAll || raidChallenge ? null : onListenSong,
+    onListenOptions: debugAll || raidChallenge ? null : onListenOptions,
     notice: debugAll ? null : React.createElement(AssistantBubble, {
       scene: "rhythmHome",
       compact: true
@@ -127524,14 +127952,18 @@ const BEAT_QUEST_TIER_DIFF = Object.freeze({
 const beatQuestTurnBegin = tier => BEAT_QUEST_STORE.update(s => {
   const boss = beatQuestTurnWeeklyBoss();
   return {
-    battle: beatQuestTurnStart({
+    battle: beatQuestRunStart({
       party: s.party,
       boss,
-      tier
+      tier,
+      seed: (Date.now() ^ Math.floor(Math.random() * 1e9)) >>> 0
     }),
     last: null
   };
 });
+const beatQuestRunAdvance = () => BEAT_QUEST_STORE.update(s => s.battle ? {
+  battle: beatQuestRunNext(s.battle, s.party)
+} : null);
 const beatQuestTurnClose = () => BEAT_QUEST_STORE.update(() => ({
   battle: null
 }));
@@ -127540,12 +127972,13 @@ const beatQuestTurnDone = async (result, quest) => {
   const rate = beatQuestRateOf(result);
   await BEAT_QUEST_STORE.update(s => {
     if (!s.battle || s.battle.over) return null;
-    const battle = beatQuestTurnApply(s.battle, rate, quest.techId || null);
-    if (!battle.over) return {
+    const battle = beatQuestRunSettle(beatQuestTurnApply(s.battle, rate, quest.techId || null));
+    if (!battle.over || battle.run && !battle.run.ended) return {
       battle
     };
     const won = battle.over === 'win';
-    const exp = Math.round(battle.log.filter(x => x.k === 'ally').length * 12 + (won ? 60 : 0));
+    const exp = battle.run ? battle.run.exp : Math.round(battle.log.filter(x => x.k === 'ally').length * 12 + (won ? 60 : 0));
+    const dealt = battle.run ? battle.run.bossDealt : battle.dealt;
     const members = s.party.members.map(m => ({
       ...m,
       exp: m.exp + exp
@@ -127560,7 +127993,7 @@ const beatQuestTurnDone = async (result, quest) => {
     const best0 = beatQuestNormalizeBest(s.best, week);
     const best = {
       ...best0,
-      best: Math.max(best0.best, battle.dealt),
+      best: Math.max(best0.best, dealt),
       wins: best0.wins + (won ? 1 : 0),
       plays: best0.plays + 1
     };
@@ -127573,8 +128006,8 @@ const beatQuestTurnDone = async (result, quest) => {
       best,
       last: {
         won,
-        dealt: battle.dealt,
-        newBest: battle.dealt > best0.best,
+        dealt,
+        newBest: dealt > best0.best,
         exp
       }
     };
@@ -128186,7 +128619,7 @@ const BeatQuestScreen = ({
     "data-beat-quest-start": true,
     disabled: !song,
     onClick: start
-  }, "戦う ▶")), pickSlot !== null ? React.createElement(BeatQuestPickSheet, {
+  }, "遠征に出る ▶")), pickSlot !== null ? React.createElement(BeatQuestPickSheet, {
     slot: pickSlot,
     party: party,
     onClose: () => setPickSlot(null)
@@ -357735,8 +358168,69 @@ function MonsterHeroGame() {
       key: p.key + 1
     } : p)
   } : null;
-  const startRhythmListen = (song, difficulty, opts = null) => {
+  const [rhythmViewOptions, setRhythmViewOptions] = useState(null);
+  const rhythmViewOptionsRef = useRef(null);
+  const [rhythmViewSheet, setRhythmViewSheet] = useState(null);
+  const [rhythmListenGen, setRhythmListenGen] = useState(0);
+  const [rhythmListenResumeMs, setRhythmListenResumeMs] = useState(0);
+  const rhythmViewFromPlay = () => {
+    const flags = {};
+    try {
+      if (typeof rhythmListenFlagRead === 'function') {
+        flags.judge = rhythmListenFlagRead(RHYTHM_LISTEN_JUDGE_KEY, rhythmSettings);
+        flags.combo = rhythmListenFlagRead(RHYTHM_LISTEN_COMBO_KEY, rhythmSettings);
+      }
+    } catch (e) {}
+    return rhythmViewOptionsFromPlay(rhythmSettings, flags);
+  };
+  const ensureRhythmViewOptions = async () => {
+    if (rhythmViewOptionsRef.current) return rhythmViewOptionsRef.current;
+    let saved = null;
+    try {
+      saved = await storeGet(RHYTHM_VIEW_OPTIONS_KEY, null, false);
+    } catch (e) {
+      saved = null;
+    }
+    let value;
+    if (rhythmViewOptionsSaved(saved)) value = normalizeRhythmViewOptions(saved);else {
+      value = rhythmViewFromPlay();
+      try {
+        await saveRhythmViewOptions(value);
+      } catch (e) {}
+    }
+    rhythmViewOptionsRef.current = value;
+    setRhythmViewOptions(value);
+    return value;
+  };
+  const changeRhythmViewOptions = next => {
+    const value = normalizeRhythmViewOptions(next);
+    rhythmViewOptionsRef.current = value;
+    setRhythmViewOptions(value);
+    void saveRhythmViewOptions(value);
+    return value;
+  };
+  const openRhythmViewSheet = async (resumeMs = null) => {
+    const value = await ensureRhythmViewOptions();
+    setRhythmViewSheet(resumeMs === null ? {
+      from: 'select'
+    } : {
+      from: 'listen',
+      resumeMs: Math.max(0, Number(resumeMs) || 0),
+      before: JSON.stringify(value)
+    });
+  };
+  const closeRhythmViewSheet = () => {
+    const sheet = rhythmViewSheet;
+    setRhythmViewSheet(null);
+    if (sheet && sheet.from === 'listen' && sheet.before !== JSON.stringify(rhythmViewOptionsRef.current)) {
+      setRhythmListenResumeMs(sheet.resumeMs);
+      setRhythmListenGen(g => g + 1);
+    }
+  };
+  const startRhythmListen = async (song, difficulty, opts = null) => {
     if (!song || !difficulty) return;
+    await ensureRhythmViewOptions();
+    setRhythmListenResumeMs(0);
     if (rhythmSongLocked(song.songId, RHYTHM_SONG_OWNED.get())) return;
     if (!rhythmChartPlayable(song, difficulty.id)) return;
     if (rhythmSettings.quietDuringPlay) RHYTHM_QUIET_MODE.enter();
@@ -357759,7 +358253,19 @@ function MonsterHeroGame() {
     mv: !!(rhythmPlay && rhythmPlay.mv),
     onEnd: leaveRhythmListen,
     onFix: leaveRhythmListen,
-    onLoop: leaveRhythmListen
+    onLoop: leaveRhythmListen,
+    viewOptions: rhythmViewOptions,
+    resumeMs: rhythmListenResumeMs,
+    onViewPatch: patch => {
+      const cur = rhythmViewOptionsRef.current;
+      if (cur) changeRhythmViewOptions({
+        ...cur,
+        ...patch
+      });
+    },
+    onViewOptions: ms => {
+      void openRhythmViewSheet(ms);
+    }
   };
   const saveAndTryRhythmLineAdjust = async () => {
     const cur = rhythmLineAdjust;
@@ -373383,12 +373889,12 @@ function MonsterHeroGame() {
       onClose: () => setBeatRankFx(null)
     }), gameState === 'RHYTHM_PLAY' && rhythmPlay && React.createElement(RhythmTapTest, {
       dungeon: rhythmPlay.from === 'dungeon' || rhythmPlay.from === 'quest' ? rhythmPlay.dungeon || null : null,
-      key: rhythmPlay.from === 'lineAdjust' && rhythmLineAdjust ? `line-adjust-${rhythmLineAdjust.key}` : rhythmPlay.from === 'preview' && rhythmPreview ? `option-preview-${rhythmPreview.key}` : undefined,
+      key: rhythmPlay.from === 'lineAdjust' && rhythmLineAdjust ? `line-adjust-${rhythmLineAdjust.key}` : rhythmPlay.from === 'preview' && rhythmPreview ? `option-preview-${rhythmPreview.key}` : rhythmPlay.from === 'listen' ? `listen-${rhythmListenGen}` : undefined,
       raidPlay: rhythmPlay.from === 'raid',
       holdResultCount: rhythmPlay.from === 'raid' && !!raidDamageFx,
       song: rhythmPlay.song,
       difficulty: rhythmPlay.difficulty,
-      settings: rhythmPlay.from === 'multi' ? rhythmMultiPlaySettings : rhythmPlay.from === 'preview' && rhythmPreview ? rhythmPreview.draft : rhythmSettings,
+      settings: rhythmPlay.from === 'listen' && rhythmViewOptions ? rhythmViewOptions : rhythmPlay.from === 'multi' ? rhythmMultiPlaySettings : rhythmPlay.from === 'preview' && rhythmPreview ? rhythmPreview.draft : rhythmSettings,
       monsterEntries: rhythmMonsterNoteEntries,
       breederName: breederName,
       multi: rhythmPlay.from === 'multi',
@@ -373816,7 +374322,12 @@ function MonsterHeroGame() {
         rhythmResetAutoEffect();
         return saved;
       }
-    })), gameState === 'RHYTHM_OPTIONS' && React.createElement(RhythmOptions, {
+    })), rhythmViewSheet && rhythmViewOptions && (gameState === 'RHYTHM_DEMO_HOME' || gameState === 'RHYTHM_PLAY') && React.createElement(RhythmViewOptionsSheet, {
+      value: rhythmViewOptions,
+      onChange: changeRhythmViewOptions,
+      onClose: closeRhythmViewSheet,
+      onCopyPlay: () => changeRhythmViewOptions(rhythmViewFromPlay())
+    }), gameState === 'RHYTHM_OPTIONS' && React.createElement(RhythmOptions, {
       value: rhythmSettings,
       initialDraft: rhythmOptionsDraft,
       onPreview: startRhythmOptionPreview,
@@ -373899,6 +374410,9 @@ function MonsterHeroGame() {
         setGameState('RHYTHM_RANKING');
       },
       onListenSong: startRhythmListen,
+      onListenOptions: () => {
+        void openRhythmViewSheet();
+      },
       onPlaySong: (song, difficulty) => {
         if (rhythmSongLocked(song.songId, RHYTHM_SONG_OWNED.get())) return;
         if (rhythmSettings.quietDuringPlay) RHYTHM_QUIET_MODE.enter();
