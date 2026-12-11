@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 2531e57b1a283146
+// source-sha256: 8958244b43525b51
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -51158,7 +51158,8 @@ const RhythmLyrics = ({
     curRef = useRef(null),
     doneRef = useRef(-1),
     idxRef = useRef(-1);
-  const [bottom, setBottom] = useState(null);
+  const [bottom, setBottom] = useState(null),
+    [top, setTop] = useState(null);
   useEffect(() => {
     let raf = 0,
       lastPos = 0;
@@ -51205,26 +51206,43 @@ const RhythmLyrics = ({
         const bar = document.querySelector('[data-rhythm-listen-bar]:not([data-layout="side"])');
         const b = bar ? Math.round(window.innerHeight - bar.getBoundingClientRect().top + 8) : null;
         setBottom(p => p === b ? p : b);
+        if (isLandscape) {
+          const hl = document.querySelector('[data-rhythm-hud]>*');
+          const ck = document.querySelector('[data-rhythm-song-clock]');
+          let t = hl ? hl.getBoundingClientRect().bottom : 0;
+          if (ck) {
+            const r = ck.getBoundingClientRect();
+            if (r.left < window.innerWidth * 0.4 && r.height > 0) t = Math.max(t, r.bottom);
+          }
+          const tt = t > 0 ? Math.round(t + 6) : null;
+          setTop(p => p === tt ? p : tt);
+        }
       }
     };
     raf = requestAnimationFrame(loop);
     return () => cancelAnimationFrame(raf);
-  }, [runRef, lines]);
+  }, [runRef, lines, isLandscape]);
   if (idx < 0) return null;
   const l = lines[idx],
     nx = lines[idx + 1];
+  const pos = isLandscape ? {
+    left: 'calc(var(--mh-sa-left,0px) + 12px)',
+    top: top != null ? `${top}px` : 'calc(var(--mh-sa-top,0px) + 64px)',
+    width: '34vw'
+  } : {
+    left: 0,
+    right: 0,
+    bottom: bottom != null ? `${bottom}px` : 'calc(var(--mh-sa-bottom,0px) + 10px)'
+  };
   return React.createElement("div", {
     "data-rhythm-lyrics": true,
+    "data-layout": isLandscape ? 'side' : 'bottom',
     "aria-hidden": "true",
-    className: "pointer-events-none absolute z-[34] flex justify-center px-3",
-    style: {
-      left: 0,
-      right: 0,
-      bottom: bottom != null ? `${bottom}px` : 'calc(var(--mh-sa-bottom,0px) + 10px)'
-    }
+    className: `pointer-events-none absolute z-[34] flex ${isLandscape ? 'justify-start' : 'justify-center px-3'}`,
+    style: pos
   }, React.createElement("div", {
     ref: boxRef,
-    className: "max-w-[min(100%,640px)] rounded-xl border border-white/10 px-3 py-1.5 text-center",
+    className: `max-w-[min(100%,640px)] rounded-xl border border-white/10 px-3 py-1.5 ${isLandscape ? 'text-left' : 'text-center'}`,
     style: {
       background: 'rgba(2,6,23,.72)'
     }
@@ -51232,7 +51250,7 @@ const RhythmLyrics = ({
     ref: curRef,
     key: idx,
     "data-rhythm-lyric-now": true,
-    className: `font-black leading-snug text-white ${isLandscape ? 'text-[16px]' : 'text-[16px] max-[359px]:text-[13px]'}`,
+    className: `font-black leading-snug text-white ${isLandscape ? 'text-[15px]' : 'text-[16px] max-[359px]:text-[13px]'}`,
     style: {
       wordBreak: 'keep-all',
       overflowWrap: 'anywhere',

@@ -1302,7 +1302,7 @@ const RHYTHM_LYRIC_LEAD_MS=400, RHYTHM_LYRIC_HOLD_MS=2500;
 const RhythmLyrics=({runRef,lines,isLandscape})=>{
   const [idx,setIdx]=useState(-1);
   const boxRef=useRef(null),curRef=useRef(null),doneRef=useRef(-1),idxRef=useRef(-1);
-  const [bottom,setBottom]=useState(null);
+  const [bottom,setBottom]=useState(null),[top,setTop]=useState(null);
   useEffect(()=>{let raf=0,lastPos=0;
     const loop=now=>{raf=requestAnimationFrame(loop);const run=runRef.current,a=run&&run.audio;
       const ms=a&&typeof a.songTimeMs==='function'?Number(a.songTimeMs())||0:-1;
@@ -1314,14 +1314,21 @@ const RhythmLyrics=({runRef,lines,isLandscape})=>{
         if(n!==doneRef.current){doneRef.current=n;const kids=curRef.current.children;for(let k=0;k<kids.length;k++){const on=k<n;if(kids[k]._on!==on){kids[k]._on=on;kids[k].style.color=on?'#fde047':'';}}}}
       // 鑑賞の操作の帯があるときはその上へ(0.5秒ごとに測る)
       if(now-lastPos>500){lastPos=now;const bar=document.querySelector('[data-rhythm-listen-bar]:not([data-layout="side"])');
-        const b=bar?Math.round(window.innerHeight-bar.getBoundingClientRect().top+8):null;setBottom(p=>p===b?p:b);}};
-    raf=requestAnimationFrame(loop);return()=>cancelAnimationFrame(raf);},[runRef,lines]);
+        const b=bar?Math.round(window.innerHeight-bar.getBoundingClientRect().top+8):null;setBottom(p=>p===b?p:b);
+        // 横向き: HUD の左の固まりと、左へ回った時計の行の下に置く(狭い横画面では時計が2段目に下がる)
+        if(isLandscape){const hl=document.querySelector('[data-rhythm-hud]>*');const ck=document.querySelector('[data-rhythm-song-clock]');
+          let t=hl?hl.getBoundingClientRect().bottom:0;if(ck){const r=ck.getBoundingClientRect();if(r.left<window.innerWidth*0.4&&r.height>0)t=Math.max(t,r.bottom);}
+          const tt=t>0?Math.round(t+6):null;setTop(p=>p===tt?p:tt);}}};
+    raf=requestAnimationFrame(loop);return()=>cancelAnimationFrame(raf);},[runRef,lines,isLandscape]);
   if(idx<0)return null;
   const l=lines[idx],nx=lines[idx+1];
-  return <div data-rhythm-lyrics aria-hidden="true" className="pointer-events-none absolute z-[34] flex justify-center px-3"
-    style={{left:0,right:0,bottom:bottom!=null?`${bottom}px`:'calc(var(--mh-sa-bottom,0px) + 10px)'}}>
-    <div ref={boxRef} className="max-w-[min(100%,640px)] rounded-xl border border-white/10 px-3 py-1.5 text-center" style={{background:'rgba(2,6,23,.72)'}}>
-      <div ref={curRef} key={idx} data-rhythm-lyric-now className={`font-black leading-snug text-white ${isLandscape?'text-[16px]':'text-[16px] max-[359px]:text-[13px]'}`} style={{wordBreak:'keep-all',overflowWrap:'anywhere',textShadow:'0 1px 3px rgba(2,6,23,.9)'}}>
+  // 横向きは下がレーンで埋まるので、HUD の下の左上(レーンの外の暗い所)へ左寄せで出す(2026-12-11 r1211-033 社長「横向きの重なりを直して」)
+  const pos=isLandscape?{left:'calc(var(--mh-sa-left,0px) + 12px)',top:top!=null?`${top}px`:'calc(var(--mh-sa-top,0px) + 64px)',width:'34vw'}
+    :{left:0,right:0,bottom:bottom!=null?`${bottom}px`:'calc(var(--mh-sa-bottom,0px) + 10px)'};
+  return <div data-rhythm-lyrics data-layout={isLandscape?'side':'bottom'} aria-hidden="true" className={`pointer-events-none absolute z-[34] flex ${isLandscape?'justify-start':'justify-center px-3'}`}
+    style={pos}>
+    <div ref={boxRef} className={`max-w-[min(100%,640px)] rounded-xl border border-white/10 px-3 py-1.5 ${isLandscape?'text-left':'text-center'}`} style={{background:'rgba(2,6,23,.72)'}}>
+      <div ref={curRef} key={idx} data-rhythm-lyric-now className={`font-black leading-snug text-white ${isLandscape?'text-[15px]':'text-[16px] max-[359px]:text-[13px]'}`} style={{wordBreak:'keep-all',overflowWrap:'anywhere',textShadow:'0 1px 3px rgba(2,6,23,.9)'}}>
         {[...l[1]].map((c,k)=><span key={k}>{c}</span>)}
       </div>
       {nx&&<div data-rhythm-lyric-next className="mt-0.5 truncate text-[11px] font-bold leading-tight text-slate-400">{nx[1]}</div>}
