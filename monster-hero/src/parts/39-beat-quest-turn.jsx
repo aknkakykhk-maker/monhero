@@ -183,8 +183,9 @@ const beatQuestTurnApply = (st0, rate, techId) => {
     const power = Math.round((t ? t.power : 15) * 2.2 * st.foe.atk * [0, 0.8, 1, 1.25][st.tier]);
     const hurt = Math.round(power * (1 - r));
     if (target === 'all') { const each = Math.round(hurt / 3); st.members.forEach((m) => { if (m.hp > 0) m.hp = Math.max(0, m.hp - each); }); }
-    else { const i = beatQuestFoeAim(st); st.members[i].hp = Math.max(0, st.members[i].hp - hurt); }
-    st.log.push({ k: 'foe', tech: t ? t.name : '', target, rate: Math.round(r * 100), v: hurt });
+    let aim = -1;
+    if (target !== 'all') { aim = beatQuestFoeAim(st); st.members[aim].hp = Math.max(0, st.members[aim].hp - hurt); }
+    st.log.push({ k: 'foe', tech: t ? t.name : '', target, aim, rate: Math.round(r * 100), v: hurt });
   }
   st.queue.shift();
   if (st.foe.hp <= 0) st.over = 'win';

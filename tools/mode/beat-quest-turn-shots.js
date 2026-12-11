@@ -166,6 +166,9 @@ const HANDS = ([from, notesIn]) => {
       const advanceNet = (ms) => new Promise((res) => { cdp.once('Emulation.virtualTimeBudgetExpired', res); cdp.send('Emulation.setVirtualTimePolicy', { policy: 'pauseIfNetworkFetchesPending', budget: ms }); });
       const tick = async () => { await advanceNet(100); await page.screenshot({ clip: { x: 0, y: 0, width: 2, height: 2 }, timeout: 8000 }).catch(() => {}); };
       for (let t = 0; t < 200; t++) { if (await page.evaluate(() => !!document.querySelector('[data-beat-quest-battle]'))) break; await tick(); }
+      // 攻撃の動きの途中(戻って約0.4秒)を1枚
+      for (let t = 0; t < 4; t++) await tick();
+      await page.screenshot({ path: path.join(TMP, 'act.png'), timeout: 30000 }).then(() => ff(['-i', path.join(TMP, 'act.png'), '-quality', '82', path.join(OUT, `turn${k + 1}-act-${tag}.webp`)])).catch(() => {});
       // 戻ったら時間を止めずに進める(このページはこのあと閉じるので、一気に進んでも次の番に響かない)
       await cdp.send('Emulation.setVirtualTimePolicy', { policy: 'advance' }).catch(() => {});
       await page.waitForTimeout(900);
