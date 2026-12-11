@@ -55,6 +55,7 @@ const FAKE = "\n;if (!ASSISTANTS.some((a) => a.id === 'sorashido')) ASSISTANTS.p
         await r.fulfill({ status: 200, contentType: 'text/javascript', body: body + FAKE });
       });
       // 印は、ファイルの値(公開の前は false・公開のあとは true)にかかわらず、配信する JS の中で回ごとに決める(2026-10-27 公開のあとも両方を確かめるため)
+      await require('../boot/lib/whole-game').useWholeGame(ctx); // 本体を切れ端でなく丸ごと読ませる(書き換えを効かせる)
       await ctx.route(/game-system\.compiled\.js/, async (r) => {
         const body = fs.readFileSync(path.join(root, 'monster-hero', 'game-system.compiled.js'), 'utf8');
         const re = /assistantSorashido:\s*(?:true|false)/;
