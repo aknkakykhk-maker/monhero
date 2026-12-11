@@ -21,7 +21,7 @@ const cloudSafeRev = (v) => { const n = Number(v); return Number.isInteger(n) &&
 const cloudSafeHash = (v) => (typeof v === 'string' && /^[0-9a-f]{16,64}$/.test(v) ? v : '');
 const cloudSafeUid = (v) => (typeof v === 'string' && /^[0-9a-f-]{36}$/i.test(v) ? v : '');
 
-// mh_cloud_backup_v1: { v:1, deviceId, userId, lastRev, lastHash, lastAt }
+// mh_cloud_backup_v1: { v:1, deviceId, userId, lastRev, lastHash, lastAt, auto, conflictRev }
 // 引き継ぎコードで別の端末へ写っても、userId が違えば「まだ預けていない」と読む(rev は比べて書くので、古い rev で上書きはできない)
 const normalizeCloudBackupState = (value) => {
   const v = value && typeof value === 'object' && !Array.isArray(value) ? value : {};
@@ -33,22 +33,35 @@ const normalizeCloudBackupState = (value) => {
     lastRev: cloudSafeRev(v.lastRev),
     lastHash: cloudSafeHash(v.lastHash),
     lastAt: Number.isFinite(lastAt) && lastAt > 0 ? lastAt : 0,
+    // 段3(自動): 入/切(初めは入)・食い違いで止めている版(選ぶまで自動は預けない)
+    auto: v.auto !== false,
+    conflictRev: cloudSafeRev(v.conflictRev),
   };
 };
 const cloudReadState = () => normalizeCloudBackupState(cloudParse(cloudLsGet(CLOUD_BACKUP_STATE_KEY)));
 const cloudWriteState = (patch) => {
   const next = normalizeCloudBackupState({ ...cloudReadState(), ...(patch || {}) });
   cloudLsSet(CLOUD_BACKUP_STATE_KEY, JSON.stringify(next));
+  // 窓の外の知らせ(41-cloud-backup-ui.jsx の CloudConflictNotice)が読み直す
+  try { if (typeof window !== 'undefined' && typeof window.dispatchEvent === 'function' && typeof CustomEvent === 'function') window.dispatchEvent(new CustomEvent('mh-cloud-state', { detail: { conflictRev: next.conflictRev } })); } catch (_) {}
   return next;
 };
+// 端末の id(ミハリの再確認 NG・2026-12-11): mh_ で始まらないキーに置く。引き継ぎコード・.mhsave は mh_* を全部写すので、
+// mh_cloud_backup_v1 に置くと写した先の端末も同じ id になり、別の端末のクラウドを黙って上書きしていた。
+// mhcloud_device_v1 は写らないので、写した先では新しい id になる。mh_cloud_backup_v1.deviceId は「この状態を書いた端末」の印として残し、
+// いまの端末の id と違えば、その状態(版・印)は使わない(cloudStateIsMine)
+const CLOUD_DEVICE_KEY = 'mhcloud_device_v1';
 const cloudDeviceId = () => {
-  const s = cloudReadState();
-  if (s.deviceId) return s.deviceId;
+  const have = cloudSafeId(cloudLsGet(CLOUD_DEVICE_KEY));
+  if (have) return have;
   const bytes = new Uint8Array(12);
   window.crypto.getRandomValues(bytes);
-  const id = Array.from(bytes, b => (b % 36).toString(36)).join('') + Date.now().toString(36);
-  return cloudWriteState({ deviceId: id.slice(0, 32) }).deviceId;
+  const id = (Array.from(bytes, b => (b % 36).toString(36)).join('') + Date.now().toString(36)).slice(0, 32);
+  cloudLsSet(CLOUD_DEVICE_KEY, id);
+  return cloudSafeId(cloudLsGet(CLOUD_DEVICE_KEY)) || id;
 };
+// 状態がこの端末・この人の物か(写ってきた状態なら false)
+const cloudStateIsMine = (state, session) => !!(state && session && state.userId === session.user_id && state.deviceId && state.deviceId === cloudDeviceId());
 
 // mh_cloud_restore_done_v1: { v:1, slot, rev, path, at }
 const normalizeCloudRestoreDone = (value) => {
@@ -251,20 +264,57 @@ const cloudPutLocalTo = async (session, slot, expectedRev) => {
   return { ok: true, rev: put.rev, hash: enc.hash, path, size: enc.bytes.length, data };
 };
 
-// いま預ける(手動)。食い違ったら書かずに { ok:false, reason:'conflict', cloud, local } を返す
-async function mhCloudBackupNow() {
+// いま預ける(手動・自動の両方がここを通る)。食い違ったら書かずに { ok:false, reason:'conflict', cloud, local } を返す
+// ミハリの指摘1(2026-12-11): 「いま預ける」と自動が同時に走ると、同じ版を見て2本書き、後の1本が自分の書いた版と食い違って
+//   止まりが誤って出ていた → 走っている間は同じ結果を返す(1本にまとめる)。さらに、食い違いの相手がこの端末自身の書いた版なら止まりにしない
+let cloudBackupInflight = null;
+function mhCloudBackupNow() {
+  if (cloudBackupInflight) return cloudBackupInflight;
+  cloudBackupInflight = cloudBackupNowOnce().finally(() => { cloudBackupInflight = null; });
+  return cloudBackupInflight;
+}
+async function cloudBackupNowOnce() {
   const session = await mhCloudGetSession();
   if (!session) return { ok: false, reason: 'not_signed_in' };
   const state = cloudReadState();
-  const expected = state.userId === session.user_id ? state.lastRev : null;
-  const r = await cloudPutLocalTo(session, 'latest', expected);
+  const expected = cloudStateIsMine(state, session) ? state.lastRev : null;
+  // ミハリの案(2026-12-11): 版が合っていても、クラウドの中身の印が「この端末が最後に預けた・戻した印」と違えば上から書かない
+  if (expected !== null) {
+    const pre = await mhCloudReadSlots(session);
+    if (!pre) return { ok: false, reason: 'network' };
+    const cur0 = pre.latest;
+    if (cur0 && Number(cur0.rev) === expected && cloudSafeHash(cur0.hash) !== state.lastHash) {
+      cloudWriteState({ conflictRev: Number(cur0.rev) });
+      return { ok: false, reason: 'conflict', cloud: cur0, local: cloudSummaryOf(cloudCollectLocal()) };
+    }
+  }
+  let r = await cloudPutLocalTo(session, 'latest', expected);
+  if (!r.ok && r.reason === 'conflict') {
+    const slots = await mhCloudReadSlots(session);
+    const cur = slots && slots.latest;
+    const mine = cur && cloudSafeId(cur.device_id) && cloudSafeId(cur.device_id) === cloudDeviceId() && cloudStateIsMine(cloudReadState(), session);
+    // この端末が書いた版(控えを書けずに終わった・別のタブ)で、中身が同じなら版を合わせるだけ。
+    // 中身が違うときは書き直さない(ミハリの再確認・2026-12-11): 端末の保存領域を丸ごと移すと、端末の id も状態も同じになり、
+    // 「この端末の版」に見えても実は別の端末の版のことがある。そのときは下の止まりへ回し、選ぶ窓で決めてもらう
+    const localHash = mine ? await cloudSha256Hex(JSON.stringify(cloudCollectLocal())) : '';
+    if (mine && cloudSafeHash(cur.hash) && cur.hash === localHash) {
+      cloudWriteState({ userId: session.user_id, lastRev: Number(cur.rev), lastHash: localHash, lastAt: Date.now(), conflictRev: null, deviceId: cloudDeviceId() });
+      return { ok: true, rev: Number(cur.rev), size: cur.size_bytes, at: Date.now(), same: true };
+    } else {
+      // ほかの端末の版。読み取りに失敗して相手が分からなくても、止まりの印は必ず残す(黙って上書きしない)
+      cloudWriteState({ conflictRev: cur ? Number(cur.rev) : (Number(expected) || 0) + 1 });
+      return { ok: false, reason: 'conflict', cloud: cur || null, local: cloudSummaryOf(cloudCollectLocal()) };
+    }
+  }
   if (r.ok) {
-    cloudWriteState({ userId: session.user_id, lastRev: r.rev, lastHash: r.hash, lastAt: Date.now() });
+    cloudWriteState({ userId: session.user_id, lastRev: r.rev, lastHash: r.hash, lastAt: Date.now(), conflictRev: null, deviceId: cloudDeviceId() });
     cloudPrune(session);
     return { ok: true, rev: r.rev, size: r.size, at: Date.now() };
   }
   if (r.reason === 'conflict') {
+    // 書き直しの間にほかの端末が書いた
     const slots = await mhCloudReadSlots(session);
+    cloudWriteState({ conflictRev: slots && slots.latest ? Number(slots.latest.rev) : (Number(expected) || 0) + 1 });
     return { ok: false, reason: 'conflict', cloud: slots && slots.latest, local: cloudSummaryOf(cloudCollectLocal()) };
   }
   return r;
@@ -302,7 +352,7 @@ async function mhCloudRestore(fromSlot = 'latest', backupSlot = 'before_restore'
   let applied;
   try { applied = window.mhApplyBackupRestore(decoded.data, decoded.keys); } catch (_) { return { ok: false, reason: 'apply_failed' }; }
   cloudLsSet(CLOUD_RESTORE_DONE_KEY, JSON.stringify({ v: 1, slot: fromSlot, rev: Number(row.rev), path: row.object_path, at: Date.now() }));
-  if (fromSlot === 'latest') cloudWriteState({ userId: session.user_id, lastRev: Number(row.rev), lastHash: cloudSafeHash(row.hash) || decoded.hash, lastAt: Date.now() });
+  if (fromSlot === 'latest') cloudWriteState({ userId: session.user_id, lastRev: Number(row.rev), lastHash: cloudSafeHash(row.hash) || decoded.hash, lastAt: Date.now(), conflictRev: null, deviceId: cloudDeviceId() });
   cloudPrune(session);
   return { ok: true, reload: true, applied };
 }
@@ -322,7 +372,7 @@ async function mhCloudKeepLocal() {
   }
   const r = await cloudPutLocalTo(session, 'latest', cur ? Number(cur.rev) : null);
   if (!r.ok) return r;
-  cloudWriteState({ userId: session.user_id, lastRev: r.rev, lastHash: r.hash, lastAt: Date.now() });
+  cloudWriteState({ userId: session.user_id, lastRev: r.rev, lastHash: r.hash, lastAt: Date.now(), conflictRev: null, deviceId: cloudDeviceId() });
   cloudPrune(session);
   return { ok: true, rev: r.rev };
 }
@@ -337,7 +387,7 @@ async function mhCloudForget() {
   const all = [];
   for (const s of CLOUD_SAVE_SLOTS) all.push(...await cloudListObjects(session, s));
   await cloudDeleteObjects(session, all);
-  cloudWriteState({ userId: '', lastRev: null, lastHash: '', lastAt: 0 });
+  cloudWriteState({ userId: '', lastRev: null, lastHash: '', lastAt: 0, conflictRev: null });
   return { ok: true };
 }
 
@@ -356,3 +406,61 @@ const cloudSaveReasonText = (reason) => ({
   no_restore: '戻す仕組みが読み込めていません',
   bad_slot: '枠の名前がちがいます',
 }[reason] || '失敗しました');
+
+// ===== 段3: 区切りごとに自動で預ける(2026-12-11 r1211-014) =====
+// 社長の決め: 遊びが終わったとき(HOME に戻ったとき)・アプリを裏に回したとき。続けて送らないよう 90 秒あける。
+// 90 秒の内に次の区切りが来たら、待ちが明けたときに1回だけ送る。中身が変わっていなければ送らない。
+// つないでいない・自動が切・食い違いで止めている(conflictRev)ときは何もしない。失敗しても遊びは止めない(次の区切りで)
+const CLOUD_AUTO_GAP_MS = 90 * 1000;
+const cloudAuto = { running: false, timer: null, lastResult: null };
+
+// いまの中身の印(預けたときの hash と同じ作り)
+const cloudLocalHash = async () => cloudSha256Hex(JSON.stringify(cloudCollectLocal()));
+
+async function mhCloudAutoBackup(reason = '') {
+  try {
+    if (typeof window === 'undefined' || cloudAuto.running) return { ok: false, reason: 'busy' };
+    const state = cloudReadState();
+    if (!state.auto) return { ok: false, reason: 'auto_off' };
+    if (state.conflictRev) return { ok: false, reason: 'conflict_wait' };
+    if (!cloudReadSession()) return { ok: false, reason: 'not_signed_in' };
+    const wait = state.lastAt + CLOUD_AUTO_GAP_MS - Date.now();
+    if (wait > 0) {
+      // 待ちが明けたら1回だけ(裏に回したときは時計が止まることがある。そのときは次の区切りで)
+      if (!cloudAuto.timer) cloudAuto.timer = setTimeout(() => { cloudAuto.timer = null; mhCloudAutoBackup('after_wait'); }, wait + 500);
+      return { ok: false, reason: 'wait' };
+    }
+    cloudAuto.running = true;
+    try {
+      // 中身の印が取れない(読み取りの失敗)ときも、送り直しの予約へ回す
+      if (state.lastHash && cloudStateIsMine(state, cloudReadSession()) && (await cloudLocalHash()) === state.lastHash) {
+        return (cloudAuto.lastResult = { ok: false, reason: 'same' });
+      }
+      const r = await mhCloudBackupNow();
+      cloudAuto.lastResult = { ...r, by: reason, at: Date.now() };
+      if (!r.ok && r.reason !== 'conflict') {
+        // 失敗も 90 秒あける(通信を続けて叩かない)。ミハリの指摘2: 次の区切りを待たず、明けたら1回だけ送り直す
+        cloudWriteState({ lastAt: Date.now() });
+        if (!cloudAuto.timer && r.reason !== 'not_signed_in') cloudAuto.timer = setTimeout(() => { cloudAuto.timer = null; mhCloudAutoBackup('retry'); }, CLOUD_AUTO_GAP_MS + 500);
+      }
+      try { window.dispatchEvent(new CustomEvent('mh-cloud-auto', { detail: { ok: r.ok, reason: r.reason || '' } })); } catch (_) {}
+      return r;
+    } finally { cloudAuto.running = false; }
+  } catch (_) {
+    cloudAuto.running = false;
+    try { if (!cloudAuto.timer) cloudAuto.timer = setTimeout(() => { cloudAuto.timer = null; mhCloudAutoBackup('retry'); }, CLOUD_AUTO_GAP_MS + 500); } catch (__) {}
+    return { ok: false, reason: 'error' };
+  }
+}
+
+// 自動の入/切(窓のランプ)
+const mhCloudSetAuto = (on) => cloudWriteState({ auto: !!on });
+
+// アプリを裏に回したとき(iPhone は pagehide も)
+try {
+  if (typeof document !== 'undefined' && typeof window !== 'undefined' && !window.__mhCloudAutoHook) {
+    window.__mhCloudAutoHook = true;
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') mhCloudAutoBackup('hidden'); });
+    window.addEventListener('pagehide', () => mhCloudAutoBackup('pagehide'));
+  }
+} catch (_) {}

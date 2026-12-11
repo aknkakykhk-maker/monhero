@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: 4f8f01507319f1a1
+// generated-sha256: 4380274cbc51caf5
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -25056,7 +25056,7 @@ const cloudSafeRev = (v) => { const n = Number(v); return Number.isInteger(n) &&
 const cloudSafeHash = (v) => (typeof v === 'string' && /^[0-9a-f]{16,64}$/.test(v) ? v : '');
 const cloudSafeUid = (v) => (typeof v === 'string' && /^[0-9a-f-]{36}$/i.test(v) ? v : '');
 
-// mh_cloud_backup_v1: { v:1, deviceId, userId, lastRev, lastHash, lastAt }
+// mh_cloud_backup_v1: { v:1, deviceId, userId, lastRev, lastHash, lastAt, auto, conflictRev }
 // 引き継ぎコードで別の端末へ写っても、userId が違えば「まだ預けていない」と読む(rev は比べて書くので、古い rev で上書きはできない)
 const normalizeCloudBackupState = (value) => {
   const v = value && typeof value === 'object' && !Array.isArray(value) ? value : {};
@@ -25068,22 +25068,35 @@ const normalizeCloudBackupState = (value) => {
     lastRev: cloudSafeRev(v.lastRev),
     lastHash: cloudSafeHash(v.lastHash),
     lastAt: Number.isFinite(lastAt) && lastAt > 0 ? lastAt : 0,
+    // 段3(自動): 入/切(初めは入)・食い違いで止めている版(選ぶまで自動は預けない)
+    auto: v.auto !== false,
+    conflictRev: cloudSafeRev(v.conflictRev),
   };
 };
 const cloudReadState = () => normalizeCloudBackupState(cloudParse(cloudLsGet(CLOUD_BACKUP_STATE_KEY)));
 const cloudWriteState = (patch) => {
   const next = normalizeCloudBackupState({ ...cloudReadState(), ...(patch || {}) });
   cloudLsSet(CLOUD_BACKUP_STATE_KEY, JSON.stringify(next));
+  // 窓の外の知らせ(41-cloud-backup-ui.jsx の CloudConflictNotice)が読み直す
+  try { if (typeof window !== 'undefined' && typeof window.dispatchEvent === 'function' && typeof CustomEvent === 'function') window.dispatchEvent(new CustomEvent('mh-cloud-state', { detail: { conflictRev: next.conflictRev } })); } catch (_) {}
   return next;
 };
+// 端末の id(ミハリの再確認 NG・2026-12-11): mh_ で始まらないキーに置く。引き継ぎコード・.mhsave は mh_* を全部写すので、
+// mh_cloud_backup_v1 に置くと写した先の端末も同じ id になり、別の端末のクラウドを黙って上書きしていた。
+// mhcloud_device_v1 は写らないので、写した先では新しい id になる。mh_cloud_backup_v1.deviceId は「この状態を書いた端末」の印として残し、
+// いまの端末の id と違えば、その状態(版・印)は使わない(cloudStateIsMine)
+const CLOUD_DEVICE_KEY = 'mhcloud_device_v1';
 const cloudDeviceId = () => {
-  const s = cloudReadState();
-  if (s.deviceId) return s.deviceId;
+  const have = cloudSafeId(cloudLsGet(CLOUD_DEVICE_KEY));
+  if (have) return have;
   const bytes = new Uint8Array(12);
   window.crypto.getRandomValues(bytes);
-  const id = Array.from(bytes, b => (b % 36).toString(36)).join('') + Date.now().toString(36);
-  return cloudWriteState({ deviceId: id.slice(0, 32) }).deviceId;
+  const id = (Array.from(bytes, b => (b % 36).toString(36)).join('') + Date.now().toString(36)).slice(0, 32);
+  cloudLsSet(CLOUD_DEVICE_KEY, id);
+  return cloudSafeId(cloudLsGet(CLOUD_DEVICE_KEY)) || id;
 };
+// 状態がこの端末・この人の物か(写ってきた状態なら false)
+const cloudStateIsMine = (state, session) => !!(state && session && state.userId === session.user_id && state.deviceId && state.deviceId === cloudDeviceId());
 
 // mh_cloud_restore_done_v1: { v:1, slot, rev, path, at }
 const normalizeCloudRestoreDone = (value) => {
@@ -25286,20 +25299,57 @@ const cloudPutLocalTo = async (session, slot, expectedRev) => {
   return { ok: true, rev: put.rev, hash: enc.hash, path, size: enc.bytes.length, data };
 };
 
-// いま預ける(手動)。食い違ったら書かずに { ok:false, reason:'conflict', cloud, local } を返す
-async function mhCloudBackupNow() {
+// いま預ける(手動・自動の両方がここを通る)。食い違ったら書かずに { ok:false, reason:'conflict', cloud, local } を返す
+// ミハリの指摘1(2026-12-11): 「いま預ける」と自動が同時に走ると、同じ版を見て2本書き、後の1本が自分の書いた版と食い違って
+//   止まりが誤って出ていた → 走っている間は同じ結果を返す(1本にまとめる)。さらに、食い違いの相手がこの端末自身の書いた版なら止まりにしない
+let cloudBackupInflight = null;
+function mhCloudBackupNow() {
+  if (cloudBackupInflight) return cloudBackupInflight;
+  cloudBackupInflight = cloudBackupNowOnce().finally(() => { cloudBackupInflight = null; });
+  return cloudBackupInflight;
+}
+async function cloudBackupNowOnce() {
   const session = await mhCloudGetSession();
   if (!session) return { ok: false, reason: 'not_signed_in' };
   const state = cloudReadState();
-  const expected = state.userId === session.user_id ? state.lastRev : null;
-  const r = await cloudPutLocalTo(session, 'latest', expected);
+  const expected = cloudStateIsMine(state, session) ? state.lastRev : null;
+  // ミハリの案(2026-12-11): 版が合っていても、クラウドの中身の印が「この端末が最後に預けた・戻した印」と違えば上から書かない
+  if (expected !== null) {
+    const pre = await mhCloudReadSlots(session);
+    if (!pre) return { ok: false, reason: 'network' };
+    const cur0 = pre.latest;
+    if (cur0 && Number(cur0.rev) === expected && cloudSafeHash(cur0.hash) !== state.lastHash) {
+      cloudWriteState({ conflictRev: Number(cur0.rev) });
+      return { ok: false, reason: 'conflict', cloud: cur0, local: cloudSummaryOf(cloudCollectLocal()) };
+    }
+  }
+  let r = await cloudPutLocalTo(session, 'latest', expected);
+  if (!r.ok && r.reason === 'conflict') {
+    const slots = await mhCloudReadSlots(session);
+    const cur = slots && slots.latest;
+    const mine = cur && cloudSafeId(cur.device_id) && cloudSafeId(cur.device_id) === cloudDeviceId() && cloudStateIsMine(cloudReadState(), session);
+    // この端末が書いた版(控えを書けずに終わった・別のタブ)で、中身が同じなら版を合わせるだけ。
+    // 中身が違うときは書き直さない(ミハリの再確認・2026-12-11): 端末の保存領域を丸ごと移すと、端末の id も状態も同じになり、
+    // 「この端末の版」に見えても実は別の端末の版のことがある。そのときは下の止まりへ回し、選ぶ窓で決めてもらう
+    const localHash = mine ? await cloudSha256Hex(JSON.stringify(cloudCollectLocal())) : '';
+    if (mine && cloudSafeHash(cur.hash) && cur.hash === localHash) {
+      cloudWriteState({ userId: session.user_id, lastRev: Number(cur.rev), lastHash: localHash, lastAt: Date.now(), conflictRev: null, deviceId: cloudDeviceId() });
+      return { ok: true, rev: Number(cur.rev), size: cur.size_bytes, at: Date.now(), same: true };
+    } else {
+      // ほかの端末の版。読み取りに失敗して相手が分からなくても、止まりの印は必ず残す(黙って上書きしない)
+      cloudWriteState({ conflictRev: cur ? Number(cur.rev) : (Number(expected) || 0) + 1 });
+      return { ok: false, reason: 'conflict', cloud: cur || null, local: cloudSummaryOf(cloudCollectLocal()) };
+    }
+  }
   if (r.ok) {
-    cloudWriteState({ userId: session.user_id, lastRev: r.rev, lastHash: r.hash, lastAt: Date.now() });
+    cloudWriteState({ userId: session.user_id, lastRev: r.rev, lastHash: r.hash, lastAt: Date.now(), conflictRev: null, deviceId: cloudDeviceId() });
     cloudPrune(session);
     return { ok: true, rev: r.rev, size: r.size, at: Date.now() };
   }
   if (r.reason === 'conflict') {
+    // 書き直しの間にほかの端末が書いた
     const slots = await mhCloudReadSlots(session);
+    cloudWriteState({ conflictRev: slots && slots.latest ? Number(slots.latest.rev) : (Number(expected) || 0) + 1 });
     return { ok: false, reason: 'conflict', cloud: slots && slots.latest, local: cloudSummaryOf(cloudCollectLocal()) };
   }
   return r;
@@ -25337,7 +25387,7 @@ async function mhCloudRestore(fromSlot = 'latest', backupSlot = 'before_restore'
   let applied;
   try { applied = window.mhApplyBackupRestore(decoded.data, decoded.keys); } catch (_) { return { ok: false, reason: 'apply_failed' }; }
   cloudLsSet(CLOUD_RESTORE_DONE_KEY, JSON.stringify({ v: 1, slot: fromSlot, rev: Number(row.rev), path: row.object_path, at: Date.now() }));
-  if (fromSlot === 'latest') cloudWriteState({ userId: session.user_id, lastRev: Number(row.rev), lastHash: cloudSafeHash(row.hash) || decoded.hash, lastAt: Date.now() });
+  if (fromSlot === 'latest') cloudWriteState({ userId: session.user_id, lastRev: Number(row.rev), lastHash: cloudSafeHash(row.hash) || decoded.hash, lastAt: Date.now(), conflictRev: null, deviceId: cloudDeviceId() });
   cloudPrune(session);
   return { ok: true, reload: true, applied };
 }
@@ -25357,7 +25407,7 @@ async function mhCloudKeepLocal() {
   }
   const r = await cloudPutLocalTo(session, 'latest', cur ? Number(cur.rev) : null);
   if (!r.ok) return r;
-  cloudWriteState({ userId: session.user_id, lastRev: r.rev, lastHash: r.hash, lastAt: Date.now() });
+  cloudWriteState({ userId: session.user_id, lastRev: r.rev, lastHash: r.hash, lastAt: Date.now(), conflictRev: null, deviceId: cloudDeviceId() });
   cloudPrune(session);
   return { ok: true, rev: r.rev };
 }
@@ -25372,7 +25422,7 @@ async function mhCloudForget() {
   const all = [];
   for (const s of CLOUD_SAVE_SLOTS) all.push(...await cloudListObjects(session, s));
   await cloudDeleteObjects(session, all);
-  cloudWriteState({ userId: '', lastRev: null, lastHash: '', lastAt: 0 });
+  cloudWriteState({ userId: '', lastRev: null, lastHash: '', lastAt: 0, conflictRev: null });
   return { ok: true };
 }
 
@@ -25391,6 +25441,64 @@ const cloudSaveReasonText = (reason) => ({
   no_restore: '戻す仕組みが読み込めていません',
   bad_slot: '枠の名前がちがいます',
 }[reason] || '失敗しました');
+
+// ===== 段3: 区切りごとに自動で預ける(2026-12-11 r1211-014) =====
+// 社長の決め: 遊びが終わったとき(HOME に戻ったとき)・アプリを裏に回したとき。続けて送らないよう 90 秒あける。
+// 90 秒の内に次の区切りが来たら、待ちが明けたときに1回だけ送る。中身が変わっていなければ送らない。
+// つないでいない・自動が切・食い違いで止めている(conflictRev)ときは何もしない。失敗しても遊びは止めない(次の区切りで)
+const CLOUD_AUTO_GAP_MS = 90 * 1000;
+const cloudAuto = { running: false, timer: null, lastResult: null };
+
+// いまの中身の印(預けたときの hash と同じ作り)
+const cloudLocalHash = async () => cloudSha256Hex(JSON.stringify(cloudCollectLocal()));
+
+async function mhCloudAutoBackup(reason = '') {
+  try {
+    if (typeof window === 'undefined' || cloudAuto.running) return { ok: false, reason: 'busy' };
+    const state = cloudReadState();
+    if (!state.auto) return { ok: false, reason: 'auto_off' };
+    if (state.conflictRev) return { ok: false, reason: 'conflict_wait' };
+    if (!cloudReadSession()) return { ok: false, reason: 'not_signed_in' };
+    const wait = state.lastAt + CLOUD_AUTO_GAP_MS - Date.now();
+    if (wait > 0) {
+      // 待ちが明けたら1回だけ(裏に回したときは時計が止まることがある。そのときは次の区切りで)
+      if (!cloudAuto.timer) cloudAuto.timer = setTimeout(() => { cloudAuto.timer = null; mhCloudAutoBackup('after_wait'); }, wait + 500);
+      return { ok: false, reason: 'wait' };
+    }
+    cloudAuto.running = true;
+    try {
+      // 中身の印が取れない(読み取りの失敗)ときも、送り直しの予約へ回す
+      if (state.lastHash && cloudStateIsMine(state, cloudReadSession()) && (await cloudLocalHash()) === state.lastHash) {
+        return (cloudAuto.lastResult = { ok: false, reason: 'same' });
+      }
+      const r = await mhCloudBackupNow();
+      cloudAuto.lastResult = { ...r, by: reason, at: Date.now() };
+      if (!r.ok && r.reason !== 'conflict') {
+        // 失敗も 90 秒あける(通信を続けて叩かない)。ミハリの指摘2: 次の区切りを待たず、明けたら1回だけ送り直す
+        cloudWriteState({ lastAt: Date.now() });
+        if (!cloudAuto.timer && r.reason !== 'not_signed_in') cloudAuto.timer = setTimeout(() => { cloudAuto.timer = null; mhCloudAutoBackup('retry'); }, CLOUD_AUTO_GAP_MS + 500);
+      }
+      try { window.dispatchEvent(new CustomEvent('mh-cloud-auto', { detail: { ok: r.ok, reason: r.reason || '' } })); } catch (_) {}
+      return r;
+    } finally { cloudAuto.running = false; }
+  } catch (_) {
+    cloudAuto.running = false;
+    try { if (!cloudAuto.timer) cloudAuto.timer = setTimeout(() => { cloudAuto.timer = null; mhCloudAutoBackup('retry'); }, CLOUD_AUTO_GAP_MS + 500); } catch (__) {}
+    return { ok: false, reason: 'error' };
+  }
+}
+
+// 自動の入/切(窓のランプ)
+const mhCloudSetAuto = (on) => cloudWriteState({ auto: !!on });
+
+// アプリを裏に回したとき(iPhone は pagehide も)
+try {
+  if (typeof document !== 'undefined' && typeof window !== 'undefined' && !window.__mhCloudAutoHook) {
+    window.__mhCloudAutoHook = true;
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') mhCloudAutoBackup('hidden'); });
+    window.addEventListener('pagehide', () => mhCloudAutoBackup('pagehide'));
+  }
+} catch (_) {}
 
 // ---- part: 27-result-widgets.jsx ----
 // 最終リザルト画面(CHAMPION/敗北)共通: レベルの経験値バーが直前の進捗から今回の獲得分まで伸びる演出。
@@ -47582,20 +47690,35 @@ const CloudSummaryCard = ({ title, sub, summary, fresh = false, data }) => (
   </div>
 );
 
-function CloudBackupSheet({ onClose }) {
+function CloudBackupSheet({ onClose, initialView = 'main' }) {
   const [session, setSession] = useState(() => cloudReadSession());
   const [slots, setCloudSlots] = useState(null);
   const [view, setView] = useState('main'); // main / conflict / restore / forget
   const [conflict, setConflict] = useState(null);
   const [busy, setBusy] = useState('');
+  const [cstate, setCstate] = useState(() => cloudReadState());
   const [note, setNote] = useState('');
 
   const reload = useCallback(async () => {
     const s = await mhCloudGetSession();
     setSession(s);
     setCloudSlots(s ? await mhCloudReadSlots(s) : null);
+    setCstate(cloudReadState());
   }, []);
   useEffect(() => { reload(); }, [reload]);
+  useEffect(() => {
+    const onAuto = () => reload();
+    window.addEventListener('mh-cloud-auto', onAuto);
+    return () => window.removeEventListener('mh-cloud-auto', onAuto);
+  }, [reload]);
+  // 食い違いで自動が止まっているとき、選ぶ窓を開く
+  const openConflict = () => run('読んでいます…', async () => {
+    const s = await mhCloudGetSession();
+    const sl = s ? await mhCloudReadSlots(s) : null;
+    setConflict({ cloud: sl && sl.latest }); setView('conflict');
+  });
+  // 窓の外の知らせから開いたときは、すぐ選ぶ窓へ
+  useEffect(() => { if (initialView === 'conflict') openConflict(); }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   const run = async (label, fn) => {
     setBusy(label); setNote('');
@@ -47715,8 +47838,16 @@ function CloudBackupSheet({ onClose }) {
           </div>
           <div className="mt-2 text-[11px] font-bold text-[var(--mh-muted)]">最後に預けた日時</div>
           <div className="text-[20px] font-black tabular-nums">{latest ? cloudFmtTime(latest.saved_at) : 'まだ預けていません'}</div>
-          {latest && <div className="text-[11px] font-bold text-[var(--mh-muted)]">{latest.device_id === cloudReadState().deviceId ? 'この端末から' : '別の端末から'} · {cloudFmtSize(latest.size_bytes)}</div>}
+          {latest && <div className="text-[11px] font-bold text-[var(--mh-muted)]">{latest.device_id === cloudDeviceId() ? 'この端末から' : '別の端末から'} · {cloudFmtSize(latest.size_bytes)}</div>}
         </div>
+        {cstate.conflictRev ? (
+          <TapCard data-cloud-conflict-wait onClick={openConflict} className="rounded-2xl border-2 border-[#fde047] bg-[#2a2610] p-3 text-left">
+            <div className="text-[13px] font-black">別の端末のデータがあります</div>
+            <div className="text-[11px] font-bold text-[var(--mh-muted)]">どちらで遊ぶか選ぶまで、自動では預けません</div>
+          </TapCard>
+        ) : null}
+        <LampToggle data-cloud-auto on={cstate.auto} label="自動で預ける" sub="遊びの区切りごと"
+          onChange={(on) => { mhCloudSetAuto(on); setCstate(cloudReadState()); }}/>
         <PlateButton wide data-cloud-backup-now disabled={disabled} onClick={backupNow}>いま預ける</PlateButton>
         <div className="grid grid-cols-2 gap-2">
           <PlateButton thin data-cloud-restore disabled={disabled || !latest} onClick={() => setView('restore')}>クラウドから戻す</PlateButton>
@@ -47735,6 +47866,37 @@ function CloudBackupSheet({ onClose }) {
       <div className="flex flex-col gap-2">{body}</div>
     </ModalSheet>
   );
+}
+
+// ===== 窓の外の知らせ(ミハリの指摘3・2026-12-11) =====
+// 自動で預けようとして別の端末のデータと食い違い、自動が止まったとき、どの画面にいても上に帯を出す。
+// 押すと「どちらのデータで遊びますか」の窓を開く。✕ で閉じても、この起動の間だけ出さない(止まりは残る)
+function CloudConflictNotice() {
+  const [rev, setRev] = useState(() => (cloudReadSession() ? cloudReadState().conflictRev : null));
+  const [hidden, setHidden] = useState(false);
+  const [open, setOpen] = useState(false);
+  useEffect(() => {
+    const read = () => setRev(cloudReadSession() ? cloudReadState().conflictRev : null);
+    window.addEventListener('mh-cloud-state', read);
+    window.addEventListener('mh-cloud-auto', read);
+    return () => { window.removeEventListener('mh-cloud-state', read); window.removeEventListener('mh-cloud-auto', read); };
+  }, []);
+  if (open) return <CloudBackupSheet initialView="conflict" onClose={() => { setOpen(false); setRev(cloudReadState().conflictRev); }}/>;
+  if (!rev || hidden) return null;
+  const node = (
+    <div role="alert" data-cloud-conflict-notice
+      className="fixed left-3 right-3 flex items-center gap-2 rounded-2xl border-2 border-[#fde047] bg-[#2a2610] p-2"
+      style={{ top: 'calc(8px + env(safe-area-inset-top))', zIndex: 2147483646 }}>
+      <TapCard onClick={() => setOpen(true)} className="min-w-0 flex-1 bg-transparent p-1 text-left">
+        <div style={JA_LABEL_STYLE} className="text-[13px] font-black leading-snug">別の端末のデータがあります</div>
+        <div style={JA_LABEL_STYLE} className="text-[11px] font-bold text-[var(--mh-muted)]">選ぶまで、クラウドに自動で預けません</div>
+      </TapCard>
+      <button type="button" aria-label="この知らせを閉じる" onClick={() => setHidden(true)}
+        className="shrink-0 w-11 min-h-[44px] rounded-xl text-[16px] font-black text-[var(--mh-muted)]">✕</button>
+    </div>
+  );
+  const target = typeof rotationAwarePortalTarget === 'function' ? rotationAwarePortalTarget() : null;
+  return target && typeof ReactDOM !== 'undefined' && ReactDOM.createPortal ? ReactDOM.createPortal(node, target) : node;
 }
 
 // ---- part: 42-picker-sheet.jsx ----
@@ -162884,6 +163046,8 @@ function MonsterHeroGame() {
     return () => { document.removeEventListener('visibilitychange', onHide); window.removeEventListener('pagehide', flushAssistantCardUses); };
   }, []);
   useEffect(() => { if (gameState === 'HOME') { assistantPartnerRunUsesRef.current = {}; assistantPartnerRunUnlockedRef.current = []; } }, [gameState]);
+  // クラウドに預ける 段3: 遊びが終わって HOME に戻ったら自動で預ける(つないでいる人だけ・90秒あける・26-cloud-save.jsx)
+  useEffect(() => { if (gameState === 'HOME' && typeof mhCloudAutoBackup === 'function') mhCloudAutoBackup('home'); }, [gameState]);
   // はじめての人が最初の助手を決めた(判定ずみなら何もしない)
   const startAssistantPartnerEarn = (firstId) => {
     const r = assistantPartnerStartEarn(assistantPartnerRef.current, firstId);
@@ -177511,7 +177675,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
         <div className="mhb-foot">{bootPhase==='LOADING'?<><div className="mhb-gauge" data-boot-gauge><span></span></div><div className="mhb-row"><p data-boot-label>{bootProgress.label}</p><strong data-boot-pct>{pct}%</strong></div></>:<><button type="button" className={`mhg-plate wide mhb-start ${entryAnimating?'is-down':''}`} aria-disabled={entryAnimating} onPointerDown={unlockBootSound}>TAP TO START</button></>}</div>
         <small className="mhb-ver">VERSION {BUILD_DATE}</small>
       </div></div><div className="mhb-flash"></div>
-    </main>{updateNotice}{storageTroubleNotice}</>
+    </main>{updateNotice}{storageTroubleNotice}{typeof CloudConflictNotice==='function'&&<CloudConflictNotice/>}</>
   );
   const rankingPlace = index => <div className={`w-7 h-7 rounded-full flex items-center justify-center font-black text-[9px] shrink-0 ${index===0?'bg-amber-500 text-black':index===1?'bg-slate-300 text-black':index===2?'bg-orange-600 text-white':'bg-slate-800 text-slate-400'}`}>{index+1}</div>;
   // ランキングのブリーダーアイコン。全ランキング画面(スコア・ブリーダーLv・絆Lv・総合力・
@@ -177815,7 +177979,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
       <img className="mh-title-backdrop" src={titleArtSrc(titleArt, titleShape)} alt="" aria-hidden="true"/><img className="mh-title-visual" src={titleArtSrc(titleArt, titleShape)} alt="モンスターヒーロー タイトル画面"/>
       <header className="mh-title-header"><div className="mh-title-build"><b>VERSION</b><span>{BUILD_DATE}</span><b>PLAYER ID</b><span>{titlePlayerId}</span></div><div className="mh-title-actions"><button onPointerDown={e=>e.stopPropagation()} onClick={e=>{e.stopPropagation();openChangelog()}}><Sparkles size={19}/><span>更新履歴</span>{hasUnreadChangelog&&<em data-changelog-entry-count={changelogUnreadCount} aria-label={`未読${changelogUnreadCount}件`}>{changelogUnreadCount>99?'99+':changelogUnreadCount}</em>}</button><button onPointerDown={e=>e.stopPropagation()} onClick={e=>{e.stopPropagation();setShowTitleSettings(true)}}><Settings size={19}/><span>設定</span></button></div></header>
       <button type="button" className="mh-title-start" disabled={!!titleModal || titleStarting} onPointerDown={startGame} aria-label="トップ画面へ進む"></button>{titleModal}
-    </main>{updateNotice}{storageTroubleNotice}</>
+    </main>{updateNotice}{storageTroubleNotice}{typeof CloudConflictNotice==='function'&&<CloudConflictNotice/>}</>
   );
   if (bootPhase === 'ENTERING_GAME') return <><main className="mh-entering"><img src={titleArtSrc(titleArt, titleShape)} alt=""/><div className="mh-gate-core"></div><div className="mh-gate-particles"></div><div className="mh-gate-flash"></div>{enteringSlow&&<p>世界を構築しています…</p>}</main>{updateNotice}{storageTroubleNotice}</>;
 
@@ -177835,7 +177999,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
       <GrowthFxLayer screen={gameState} load={battleFxSettings.load}/>
       {/* 時間帯で変わる雰囲気(44-time-of-day.jsx)。<html data-mh-tod> を付け替えるだけ */}
       <TimeOfDayRoot/>
-      {updateNotice}{storageTroubleNotice}
+      {updateNotice}{storageTroubleNotice}{typeof CloudConflictNotice==='function'&&<CloudConflictNotice/>}
       {/* ランの途中ならどの画面でも出し続ける。gameState==='BATTLE' に限っていたため、
           敵を倒してWAVE_RESULTへ移った瞬間に消えて、曲を選べなくなっていた */}
       {showAutoBgmPicker&&isRunStage(gameState)&&<div data-auto-bgm-picker className="fixed inset-0 flex items-end justify-center bg-black/55 p-3" style={{zIndex:2147483647}} onClick={()=>setShowAutoBgmPicker(false)}><div className="w-full max-w-sm rounded-2xl border border-indigo-300/40 bg-slate-950 p-4 text-left shadow-2xl" onClick={e=>e.stopPropagation()}><div className="flex items-center justify-between gap-2 mb-3"><div><div className="text-sm font-black text-white">BGM / 音量</div><div className="text-[10px] text-slate-400">{ultraEcoSession?'超省エネ中：SEはOFF固定':(autoBattle||autoRepeat)?'AUTO中のBGMを一時変更':'このバトル中のBGMを一時変更'}</div></div></div><div className="mb-2">{ultraEcoSession?<div className="rounded-xl border border-white/10 bg-slate-900 px-3 py-2 text-xs font-black text-slate-400">🔕 SE 0　超省エネ中はOFF固定</div>:<VolumeSlider label="SE" icon="🔔" value={seVolume} onChange={changeSeVolume} gradient="from-cyan-500 to-indigo-500" thumbRing="border-indigo-400"/>}</div><div className="mb-3"><VolumeSlider label="BGM" icon="🎵" value={bgmVolume} onChange={changeBgmVolume} gradient="from-fuchsia-500 to-pink-500" thumbRing="border-fuchsia-400"/></div><label className="block"><span className="text-xs font-black text-slate-300">再生するBGM</span><select aria-label="バトル中に再生するBGM" value={autoBgmOverride||(autoBattle||autoRepeat?bgmArrangement.autoBattle:bgmKeyForState(gameState,wave,enemy?.id,(waveHistory||[]).length>0,hp<=0||gaveUp))} onChange={e=>selectAutoRuntimeBgm(e.target.value)} className="mt-1 w-full min-h-[48px] rounded-xl border border-white/15 bg-slate-900 px-3 text-sm text-white"><option value="__none__">BGMなし</option>{bgmListedTracks().map(track=><option key={track.id} value={track.id}>{track.name}</option>)}</select></label><p className="mt-2 text-[10px] leading-relaxed text-slate-400">BGMの一時選択は保存済みBGMアレンジを変更しません。SE/BGM音量はHOMEの音量設定と共通です。</p><button type="button" onClick={()=>setShowAutoBgmPicker(false)} className="mt-3 min-h-[48px] w-full rounded-xl bg-slate-800 text-[13px] font-black text-slate-200 active:scale-[.98]">閉じる</button></div></div>}
