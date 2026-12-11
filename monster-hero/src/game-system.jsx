@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: ea5f38d75d1aab54
+// generated-sha256: 02150269326ba655
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -24832,7 +24832,8 @@ const sbSendRhythmPlayLog = async (row) => {
 // ---- part: 26-cloud-auth.jsx ----
 // ===== クラウドに預ける 段1: ログインとログアウトの土台(2026-12-11 開発部クラフト・台帳 r1211-013/014) =====
 // 案: docs/progress/google-backup-plan-2026-12-11/PLAN.md / SQL: 同じフォルダの sql/01-cloud-saves.sql
-// - 入口は Google と X(Supabase Auth の OAuth・PKCE)。supabase-js は読み込まず REST を直接呼ぶ(外の CDN に頼らない)
+// - 入口は Google(Supabase Auth の OAuth・PKCE)。X ログインはあと回し(r1211-015・使った分だけ払う形のため)。
+//   入口の表 CLOUD_AUTH_PROVIDERS には 'x' を残し、あとから画面にボタンを足すだけで並べられるようにしてある。supabase-js は読み込まず REST を直接呼ぶ(外の CDN に頼らない)
 // - 公開の印 CLOUD_BACKUP_PUBLIC_RELEASE が false のあいだは、デバッグ設定の「データを用意する」からだけ触れる
 // - ★ログインの鍵は mh_ で始まらないキー(mhcloud_*)に置く。引き継ぎコード・.mhsave は localStorage の mh_* を全部写すので、
 //   mh_ にすると鍵がコードに混ざって人へ渡ってしまう。既存の mh_* には一切触らない(読みも書きもしない)
@@ -64879,8 +64880,8 @@ function CloudAuthDebugPanel() {
           : 'つないでいません'}
       </p>
       <div className="grid grid-cols-2 gap-2">
-        <button type="button" data-cloud-signin="google" disabled={busy} onClick={() => signIn('google')} className={btn}>Google でつなぐ</button>
-        <button type="button" data-cloud-signin="x" disabled={busy} onClick={() => signIn('x')} className={btn}>X でつなぐ</button>
+        {/* X ログインはあと回し(r1211-015)。足すときは CLOUD_AUTH_PROVIDERS にある 'x' のボタンをここへ並べるだけ */}
+        <button type="button" data-cloud-signin="google" disabled={busy} onClick={() => signIn('google')} className={`${btn} col-span-2`}>Google でつなぐ</button>
         <button type="button" data-cloud-read disabled={busy || !session} onClick={readRows} className={btn}>預けた枠を読む</button>
         <button type="button" data-cloud-signout disabled={busy || !session} onClick={signOut} className={btn}>つなぎを外す</button>
       </div>

@@ -1,6 +1,7 @@
 // ===== クラウドに預ける 段1: ログインとログアウトの土台(2026-12-11 開発部クラフト・台帳 r1211-013/014) =====
 // 案: docs/progress/google-backup-plan-2026-12-11/PLAN.md / SQL: 同じフォルダの sql/01-cloud-saves.sql
-// - 入口は Google と X(Supabase Auth の OAuth・PKCE)。supabase-js は読み込まず REST を直接呼ぶ(外の CDN に頼らない)
+// - 入口は Google(Supabase Auth の OAuth・PKCE)。X ログインはあと回し(r1211-015・使った分だけ払う形のため)。
+//   入口の表 CLOUD_AUTH_PROVIDERS には 'x' を残し、あとから画面にボタンを足すだけで並べられるようにしてある。supabase-js は読み込まず REST を直接呼ぶ(外の CDN に頼らない)
 // - 公開の印 CLOUD_BACKUP_PUBLIC_RELEASE が false のあいだは、デバッグ設定の「データを用意する」からだけ触れる
 // - ★ログインの鍵は mh_ で始まらないキー(mhcloud_*)に置く。引き継ぎコード・.mhsave は localStorage の mh_* を全部写すので、
 //   mh_ にすると鍵がコードに混ざって人へ渡ってしまう。既存の mh_* には一切触らない(読みも書きもしない)

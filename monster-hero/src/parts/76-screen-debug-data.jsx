@@ -78,8 +78,8 @@ function CloudAuthDebugPanel() {
           : 'つないでいません'}
       </p>
       <div className="grid grid-cols-2 gap-2">
-        <button type="button" data-cloud-signin="google" disabled={busy} onClick={() => signIn('google')} className={btn}>Google でつなぐ</button>
-        <button type="button" data-cloud-signin="x" disabled={busy} onClick={() => signIn('x')} className={btn}>X でつなぐ</button>
+        {/* X ログインはあと回し(r1211-015)。足すときは CLOUD_AUTH_PROVIDERS にある 'x' のボタンをここへ並べるだけ */}
+        <button type="button" data-cloud-signin="google" disabled={busy} onClick={() => signIn('google')} className={`${btn} col-span-2`}>Google でつなぐ</button>
         <button type="button" data-cloud-read disabled={busy || !session} onClick={readRows} className={btn}>預けた枠を読む</button>
         <button type="button" data-cloud-signout disabled={busy || !session} onClick={signOut} className={btn}>つなぎを外す</button>
       </div>
