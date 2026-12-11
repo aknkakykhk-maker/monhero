@@ -571,6 +571,49 @@ const rhythmDungeonSetLoadout = (gear, loadout, uid) => {
 const rhythmDungeonSeeItem = (gear, uid) => { const g = rhythmDungeonNormalizeGear(gear); return { ...g, items: g.items.map((x) => (x.uid === uid && x.isNew ? { ...x, isNew: false } : x)) }; };
 const rhythmDungeonToggleLock = (gear, uid) => { const g = rhythmDungeonNormalizeGear(gear); return { ...g, items: g.items.map((x) => (x.uid === uid ? (x.lock ? (({ lock, ...rest }) => rest)(x) : { ...x, lock: true }) : x)) }; };
 
+// ===== 図鑑(ハクスラの追加 その1・台帳 r1211-012) =====
+// 拾ったことのある装備の元(base)ごとに、拾った数を持つ。新しいキー mh_rhythm_dungeon_collection_v1 に { seen: { base: 数 } } だけ。
+// 今の持ち物(mh_rhythm_dungeon_gear_v1)にある物は、記録が無くても拾ったことにして数える(前からの持ち物も図鑑に載る)
+const RHYTHM_DUNGEON_CODEX_KEY = 'mh_rhythm_dungeon_collection_v1';
+const RHYTHM_DUNGEON_CODEX_COUNT_MAX = 99999;
+// 図鑑に並べる元(落ちない物 later は出さない)。レア度の順 → 枠の順
+const rhythmDungeonCodexBases = () => RHYTHM_DUNGEON_GEAR_BASES.filter((b) => !b.later)
+  .slice().sort((a, b) => RHYTHM_DUNGEON_RARITY_ORDER.indexOf(a.rarity) - RHYTHM_DUNGEON_RARITY_ORDER.indexOf(b.rarity)
+    || RHYTHM_DUNGEON_SLOTS.findIndex((x) => x.id === a.slot) - RHYTHM_DUNGEON_SLOTS.findIndex((x) => x.id === b.slot));
+const rhythmDungeonNormalizeCodex = (raw, gear = null) => {
+  const src = raw && typeof raw === 'object' && raw.seen && typeof raw.seen === 'object' && !Array.isArray(raw.seen) ? raw.seen : {};
+  const seen = {};
+  for (const [k, v] of Object.entries(src)) {
+    if (!RHYTHM_DUNGEON_GEAR_BY_ID[k]) continue;
+    const n = Number(v);
+    if (Number.isFinite(n) && n >= 1) seen[k] = Math.min(RHYTHM_DUNGEON_CODEX_COUNT_MAX, Math.floor(n));
+  }
+  for (const it of gear && Array.isArray(gear.items) ? gear.items : []) if (it && RHYTHM_DUNGEON_GEAR_BY_ID[it.base] && !seen[it.base]) seen[it.base] = 1;
+  return { seen };
+};
+// 潜りを終えたら、拾った物(持ち込んだ物は除く・入りきらずかけらにした物も含む)を図鑑へ数える
+const rhythmDungeonCodexAddRun = (codex, run) => {
+  const c = rhythmDungeonNormalizeCodex(codex);
+  if (!run || !run.v2) return c;
+  const carried = new Set(Array.isArray(run.carried) ? run.carried : []);
+  const seen = { ...c.seen };
+  for (const it of Array.isArray(run.loot) ? run.loot : []) {
+    if (!it || carried.has(it.uid) || !RHYTHM_DUNGEON_GEAR_BY_ID[it.base]) continue;
+    seen[it.base] = Math.min(RHYTHM_DUNGEON_CODEX_COUNT_MAX, (seen[it.base] || 0) + 1);
+  }
+  return { seen };
+};
+const rhythmDungeonCodexCount = (codex) => { const all = rhythmDungeonCodexBases(); const seen = (codex && codex.seen) || {}; return { have: all.filter((b) => seen[b.id] > 0).length, all: all.length }; };
+// まだ拾っていない物の手がかり(どこで出るか)。数字や確率は書かない
+const rhythmDungeonCodexHint = (b) => {
+  if (!b) return '';
+  if (b.only === 'boss10') return 'B10 から先のボスの階で見つかる';
+  if (b.only === 'deep50') return '無限回廊の B50 から先で見つかる';
+  if (b.rarity === 'L') return 'ごくまれ。B10 から先のボスで出やすい';
+  if (b.rarity === 'R') return 'ボスの階・祭壇で見つかりやすい';
+  return 'どの階でも見つかる';
+};
+
 // 呪いの演奏の設定(元の設定は書き換えず新しい物を返す)
 // coverHalf … 大目玉のレンズ(装備)で「急に現れる」の幕が半分
 const rhythmDungeonCurseSettings = (settings, curses, coverHalf = false) => {
