@@ -111,72 +111,121 @@ const BEAT_QUEST_POS_LABEL = Object.freeze(['左', '中', '右']);
 const beatQuestSongOf = (boss) => (typeof RHYTHM_SONGS !== 'undefined' ? RHYTHM_SONGS.find((s) => s.songId === boss.songId) : null);
 
 // ── 入口の2画面の見た目(2026-12-11 社長「両方しょぼすぎる」「敵キャラじゃなくて実装されてるモンスターのほうが見た目安定する」) ──
-// 主役は連れていく3体(味方モンスターの立ち絵)。今週のボスは小さな札の脇役。絵は今ゲームにある物だけ(新しく作らない)
-const BEAT_HUB_STAGE_BG = 'images/story-bg/forest_night.jpg';
+// 主役は連れていく3体(味方モンスターの立ち絵)。今週のボスは「ボスの曲」のジャケットと一緒に小さな札で。絵は今ゲームにある物だけ(新しく作らない)
+// 社長「もうちょい音楽とバトルと取り入れてるオリジナルな感じ」: 舞台は演奏のレーン(6レーンが奥のボスの曲へ伸びる)。3体は判定線の上に立ち、足元の2レーンがその子の色。
+//   奥からノーツが流れ、後ろにイコライザーと照明。動きは transform と opacity だけ(重くしない・動きを減らす設定では止める)
 const BEAT_HUB_DUNGEON_PIC = 'images/story-bg/xmas_secret_passage.jpg';
 const BEAT_HUB_ENDLESS_PIC = 'images/story-bg/xmas_mirror_hall.jpg';
 const beatQuestStandSrc = (sp) => { const m = typeof ALL_PLAYER_MONSTERS === 'object' && ALL_PLAYER_MONSTERS ? ALL_PLAYER_MONSTERS[sp] : null; return m ? (m.imgUrl || m.iconUrl || m.faceIconUrl || '') : ''; };
 const BEAT_HUB_CSS = `
-.mhbh-band{position:relative;grid-column:span 2;display:block;min-width:0;height:72px;padding:0;text-align:left;color:#fff;background:#0f1d3a;box-shadow:inset 0 0 0 2px #fcd34d,inset 0 -4px 0 rgba(0,0,0,.35)}
+.mhbh-bd{position:absolute;inset:0;overflow:hidden;--hz:max(26%,84px);background:radial-gradient(120% 70% at 50% -10%,rgba(217,70,239,.32),transparent 60%),linear-gradient(160deg,#0b0620 0%,#1d0b3a 45%,#0a1030 100%)}
+.mhbh-bd .beam{position:absolute;top:-10%;width:44%;height:125%;transform-origin:50% 0;clip-path:polygon(44% 0,56% 0,100% 100%,0 100%);opacity:.55;animation:mhbhSway 8s ease-in-out infinite}
+.mhbh-bd .beam.b1{left:-8%;background:linear-gradient(rgba(244,114,182,.5),rgba(244,114,182,0) 80%)}
+.mhbh-bd .beam.b2{right:-8%;background:linear-gradient(rgba(125,211,252,.45),rgba(125,211,252,0) 80%);animation-direction:reverse;animation-duration:10s}
+.mhbh-eq{display:flex;align-items:flex-end;gap:3px}
+.mhbh-eq i{flex:1;min-width:0;border-radius:2px 2px 0 0;background:#c084fc;transform-origin:50% 100%;animation:mhbhEq .9s ease-in-out infinite alternate}
+.mhbh-eq i:nth-child(odd){background:#f472b6}
+.mhbh-bd>.mhbh-eq{position:absolute;left:6px;right:6px;top:calc(var(--hz) - 44px);height:44px;opacity:.5}
+.mhbh-bd .hw{position:absolute;left:0;right:0;top:var(--hz);bottom:50px}
+.mhbh-bd .hw svg{position:absolute;inset:0;width:100%;height:100%}
+.mhbh-bd .hw .fade{position:absolute;inset:0;background:linear-gradient(#150a30 0,rgba(21,10,48,0) 65%)}
+.mhbh-bd .hw .nl{position:absolute;inset:0;transform-origin:50% -31.6%;opacity:0;animation:mhbhNote 2.6s cubic-bezier(.45,0,1,.7) infinite}
+.mhbh-bd .hw .nl i{position:absolute;bottom:0;width:16.66%;height:12px;border-radius:4px;background:#e0f2fe;box-shadow:inset 0 0 0 3px #38bdf8}
+.mhbh-bd .hw .jl{position:absolute;left:0;right:0;bottom:-2px;height:4px;border-radius:2px;background:#f3e8ff;box-shadow:0 0 0 2px rgba(168,85,247,.7)}
+@keyframes mhbhSway{0%,100%{transform:rotate(-10deg)}50%{transform:rotate(10deg)}}
+@keyframes mhbhEq{from{transform:scaleY(.35)}to{transform:scaleY(1)}}
+@keyframes mhbhNote{0%{transform:scale(.24);opacity:0}12%{opacity:1}90%{opacity:1}100%{transform:scale(1);opacity:0}}
+@media (prefers-reduced-motion:reduce){.mhbh-bd .beam,.mhbh-eq i{animation:none}.mhbh-bd .hw .nl{animation:none;opacity:1;transform:scale(calc(.4 + var(--k,0)*.12))}}
+.mhbh-band{position:relative;grid-column:span 2;display:block;min-width:0;height:76px;padding:0;text-align:left;color:#fff;background:#0b0620;box-shadow:inset 0 0 0 2px #fcd34d,inset 0 -4px 0 rgba(0,0,0,.35)}
 .mhbh-band:active{transform:translateY(2px)}
-.mhbh-band .bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 62%}
-.mhbh-band .shade{position:absolute;inset:0;background:linear-gradient(90deg,rgba(8,10,30,.92) 0,rgba(8,10,30,.78) 44%,rgba(8,10,30,0) 70%)}
-.mhbh-band .mons{position:absolute;right:4px;top:0;bottom:0;display:flex;justify-content:flex-end;align-items:flex-start}
-.mhbh-band .mons img{flex:0 0 auto;width:80px;height:80px;margin:4px 0 0 -24px;object-fit:contain;object-position:50% 0;filter:drop-shadow(0 2px 0 rgba(0,0,0,.45))}
+.mhbh-band .mhbh-bd .hw{left:auto;right:0;width:236px;top:-6px;bottom:8px}
+.mhbh-band .mhbh-bd>.mhbh-eq{left:8px;right:auto;width:44%;top:auto;bottom:4px;height:56px;opacity:.28}
+.mhbh-band .mhbh-bd .beam{width:30%}
+.mhbh-band .mhbh-bd .hw .nl i{height:6px;box-shadow:inset 0 0 0 2px #38bdf8}
+.mhbh-band .mons{position:absolute;right:6px;top:0;bottom:8px;display:flex;justify-content:flex-end;align-items:flex-end}
+.mhbh-band .mons img{flex:0 0 auto;max-width:none;width:78px;height:78px;margin:0 0 0 -22px;object-fit:contain;object-position:50% 100%;filter:drop-shadow(0 2px 0 rgba(0,0,0,.45))}
 .mhbh-band .mons img:nth-child(2){z-index:1}
 .mhbh-band .txt{position:absolute;left:12px;top:0;bottom:0;display:flex;flex-direction:column;justify-content:center;gap:2px;max-width:60%}
 .mhbh-band .txt b{font-size:20px;font-weight:900;font-style:italic;line-height:1.3;white-space:nowrap;color:#fde68a;-webkit-text-stroke:4px #1a1030;paint-order:stroke}
 .mhbh-band .txt small{display:flex;align-items:center;gap:4px;font-size:11px;font-weight:900;line-height:16px;white-space:nowrap;color:#fff}
 .mhbh-band .new{flex:0 0 auto;padding:0 6px;border-radius:8px;background:#dc2626;color:#fff;font-size:10px;font-weight:900;line-height:16px}
-@media (max-width:359px),(orientation:portrait) and (max-height:600px){.mhbh-band{height:60px}.mhbh-band .mons img{width:64px;height:64px;margin-left:-20px}.mhbh-band .txt b{font-size:16px}}
+@media (max-width:359px),(orientation:portrait) and (max-height:600px){.mhbh-band{height:62px}.mhbh-band .mons img{width:62px;height:62px;margin-left:-18px}.mhbh-band .txt b{font-size:16px}.mhbh-band .mhbh-bd .hw{width:186px}}
 .mhbh{flex:1;min-height:0;display:flex;flex-direction:column;gap:8px;padding-bottom:calc(8px + var(--mh-sa-bottom,0px))}
-.mhbh-stage{position:relative;flex:1 0 236px;min-height:236px;border-radius:16px;border:2px solid #fcd34d;background:#0f1d3a;overflow:hidden;box-shadow:0 4px 0 #0a0f24}
-.mhbh-stage>.bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 70%}
-.mhbh-stage>.floor{position:absolute;left:0;right:0;bottom:0;height:46%;background:linear-gradient(rgba(8,10,30,0),rgba(8,10,30,.88) 70%)}
+.mhbh-stage{position:relative;flex:1 0 236px;min-height:236px;border-radius:16px;border:2px solid #fcd34d;background:#0b0620;overflow:hidden;box-shadow:0 4px 0 #0a0f24}
 .mhbh-title{position:absolute;left:12px;top:10px;max-width:52%}
 .mhbh-title b{display:block;font-size:20px;font-weight:900;font-style:italic;line-height:1.3;white-space:nowrap;color:#fde68a;-webkit-text-stroke:4px #1a1030;paint-order:stroke}
 .mhbh-title small{display:inline-block;margin-top:4px;padding:0 8px;border-radius:8px;background:rgba(8,10,30,.82);font-size:11px;font-weight:700;line-height:20px;white-space:nowrap;color:#fff;font-variant-numeric:tabular-nums}
-.mhbh-boss{position:absolute;right:8px;top:8px;display:flex;align-items:center;gap:6px;max-width:46%;padding:4px 8px 4px 4px;border-radius:12px;border:1px solid #7f1d1d;background:#1c0d14}
-.mhbh-boss img{flex:0 0 auto;width:44px;height:44px;border-radius:8px;background:#2a121c;object-fit:contain}
+.mhbh-boss{position:absolute;right:8px;top:8px;display:flex;align-items:center;gap:6px;max-width:50%;padding:4px 8px 4px 4px;border-radius:12px;border:1px solid #7f1d1d;background:#1c0d14}
+.mhbh-boss img{flex:0 0 auto;width:56px;height:56px;border-radius:8px;border:1px solid #fca5a5;background:#2a121c;object-fit:cover}
+.mhbh-boss em{font-size:11px;font-weight:700;font-style:normal;line-height:1.3;color:#e2e8f0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .mhbh-boss span{display:flex;flex-direction:column;min-width:0}
 .mhbh-boss small{font-size:10px;font-weight:700;line-height:1.3;color:#fca5a5;white-space:nowrap}
 .mhbh-boss b{font-size:13px;font-weight:900;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.mhbh-boss i{align-self:flex-start;padding:0 6px;border-radius:8px;font-size:10px;font-weight:900;font-style:normal;line-height:16px;color:#0b0620;white-space:nowrap}
-.mhbh-party{position:absolute;left:4px;right:4px;top:70px;bottom:6px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
+.mhbh-boss i{align-self:flex-start;margin-top:2px;padding:0 6px;border-radius:8px;font-size:10px;font-weight:900;font-style:normal;line-height:16px;color:#0b0620;white-space:nowrap}
+.mhbh-party{position:absolute;left:4px;right:4px;top:78px;bottom:6px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
 .mhbh-mem{position:relative;min-width:0;padding:0;border:0;background:none;color:#fff;-webkit-tap-highlight-color:transparent}
 .mhbh-mem:active{transform:translateY(3px)}
-.mhbh-mem .art{max-width:none;position:absolute;left:50%;bottom:46px;width:195%;height:calc(88% - 46px);transform:translateX(-50%);object-fit:contain;object-position:50% 100%;pointer-events:none;filter:drop-shadow(0 4px 0 rgba(0,0,0,.35))}
+.mhbh-mem .art{max-width:none;position:absolute;left:50%;bottom:46px;width:160%;height:calc(80% - 46px);transform:translateX(-50%);object-fit:contain;object-position:50% 100%;pointer-events:none;filter:drop-shadow(0 4px 0 rgba(0,0,0,.35))}
 .mhbh-mem.mid{z-index:1}
-.mhbh-mem.mid .art{width:225%;height:calc(100% - 46px)}
-.mhbh-mem .sh{position:absolute;left:8%;right:8%;bottom:40px;height:14px;border-radius:50%;background:rgba(0,0,0,.5)}
+.mhbh-mem.mid .art{width:185%;height:calc(92% - 46px)}
+.mhbh-mem .sh{position:absolute;left:10%;right:10%;bottom:42px;height:16px;border-radius:50%;opacity:.7;box-shadow:inset 0 0 0 2px rgba(255,255,255,.7)}
 .mhbh-mem .plate{position:absolute;left:0;right:0;bottom:0;height:44px;display:flex;flex-direction:column;align-items:center;justify-content:center;border-radius:12px;border:1px solid #4b5a8c;background:#141a36;box-shadow:0 3px 0 #070a1a}
 .mhbh-mem .plate b{max-width:100%;padding:0 4px;font-size:13px;font-weight:900;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .mhbh-mem .plate small{display:flex;align-items:center;gap:4px;font-size:11px;font-weight:700;line-height:1.3;color:#cbd5e1;white-space:nowrap;font-variant-numeric:tabular-nums}
 .mhbh-mem .plate small i{width:8px;height:8px;border-radius:999px}
 .mhbh-go.mhg-plate{width:100%;min-height:52px;font-size:16px}
+.mhbh-go .in{display:inline-flex;align-items:center;gap:12px}
+.mhbh-go .wv{flex:0 0 auto;width:54px;height:22px;fill:currentColor;opacity:.45}
 .mhbh-pics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .mhbh-pic{position:relative;min-width:0;height:84px;margin-bottom:4px;padding:0;border-radius:12px;border:2px solid #5d669c;background:#10132a;color:#fff;overflow:hidden;text-align:left;box-shadow:0 4px 0 #10132a}
 .mhbh-pic:active{transform:translateY(4px);box-shadow:none}
 .mhbh-pic img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.mhbh-pic span{position:absolute;left:0;right:0;bottom:0;display:flex;align-items:baseline;justify-content:space-between;gap:4px;padding:4px 8px;background:rgba(8,10,30,.86)}
+.mhbh-pic .mhbh-eq{position:absolute;right:8px;bottom:32px;width:34px;height:22px;gap:2px}
+.mhbh-pic.dg{border-color:#a78bfa}.mhbh-pic.dg .mhbh-eq i{background:#c4b5fd}
+.mhbh-pic.en{border-color:#2dd4bf}.mhbh-pic.en .mhbh-eq i{background:#5eead4}
+.mhbh-pic .lb{position:absolute;left:0;right:0;bottom:0;display:flex;align-items:baseline;justify-content:space-between;gap:4px;padding:4px 8px;background:rgba(8,10,30,.86)}
 .mhbh-pic b{font-size:13px;font-weight:900;line-height:1.3;white-space:nowrap}
 .mhbh-pic small{font-size:11px;font-weight:700;line-height:1.3;white-space:nowrap;color:#cbd5e1;font-variant-numeric:tabular-nums}
-@media (orientation:portrait) and (max-height:600px){.mhbh-stage{flex-basis:212px;min-height:212px}.mhbh-party{top:62px}.mhbh-pic{height:60px}.mhbh-go.mhg-plate{min-height:48px}}
+@media (max-width:359px){.mhbh-title b{font-size:16px}.mhbh-boss{max-width:48%}}
+@media (orientation:portrait) and (max-height:600px){.mhbh-stage{flex-basis:212px;min-height:212px}.mhbh-party{top:70px}.mhbh-pic{height:60px}.mhbh-boss img{width:44px;height:44px}.mhbh-go.mhg-plate{min-height:48px}}
 @media (orientation:landscape) and (max-height:500px){.mhbh{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);grid-auto-rows:min-content;align-content:center;column-gap:12px}.mhbh-stage{grid-row:1 / span 3;min-height:0;height:100%}.mhbh-pic{height:64px}}
 `;
 
+// イコライザー(棒が上下する)と、波形(止まった棒)。どちらも飾りで、読み上げない
+const BEAT_HUB_EQ = Object.freeze([40, 72, 55, 92, 36, 66, 82, 46, 76, 52, 88, 60, 38, 74, 58, 90, 44, 68]);
+const BeatEq = ({ n = 18 }) => <span className="mhbh-eq" aria-hidden="true">{BEAT_HUB_EQ.slice(0, n).map((h, i) => <i key={i} style={{ height: `${h}%`, animationDelay: `${-((i * 370) % 900)}ms` }} />)}</span>;
+const BEAT_HUB_WAVE = Object.freeze([6, 12, 20, 10, 16, 22, 8, 14, 18, 6, 12]);
+const BeatWave = () => <svg className="wv" viewBox="0 0 54 22" aria-hidden="true">{BEAT_HUB_WAVE.map((h, i) => <rect key={i} x={i * 5} y={11 - h / 2} width="3" height={h} rx="1.5" />)}</svg>;
+// 演奏のレーンの舞台(入口まとめの舞台と、モード選びの帯で同じ物)。colors … 左・中・右の子の色(足元の2レーンずつ)
+const BEAT_HUB_NOTES = Object.freeze([[0, 0], [3, -500], [5, -1000], [2, -1500], [4, -2100], [1, -1800]]); // [レーン, 出る時刻のずれ]
+const BeatStageBackdrop = ({ colors }) => (
+  <span className="mhbh-bd" aria-hidden="true">
+    <i className="beam b1" /><i className="beam b2" />
+    <BeatEq />
+    <span className="hw">
+      <svg viewBox="0 0 100 100" preserveAspectRatio="none">
+        {colors.map((c, i) => <polygon key={i} points={`${i * 100 / 3},100 ${(i + 1) * 100 / 3},100 ${38 + (i + 1) * 8},0 ${38 + i * 8},0`} fill={c} fillOpacity=".42" />)}
+        {[0, 1, 2, 3, 4, 5, 6].map((k) => <line key={k} x1={k * 100 / 6} y1="100" x2={38 + k * 4} y2="0" stroke="#fff" strokeOpacity={k % 2 ? 0.22 : 0.75} strokeWidth={k % 6 ? 1 : 2} vectorEffect="non-scaling-stroke" />)}
+      </svg>
+      <span className="fade" />
+      {BEAT_HUB_NOTES.map(([lane, d], i) => <span key={i} className="nl" style={{ animationDelay: `${d}ms`, '--k': i }}><i style={{ left: `${lane * 100 / 6}%` }} /></span>)}
+      <span className="jl" />
+    </span>
+  </span>
+);
+const beatQuestPartyColors = (party) => party.members.map((m) => BEAT_QUEST_ELEMENTS[beatQuestMemberStats(m).el].color);
+
 // ── 入口まとめ(モード選びの帯) ──
 // 見る印の端末だけ、RhythmDungeonModeTiles の代わりに出す(77-screen-rhythm-multi.jsx は今のまま RhythmDungeonModeTiles を呼ぶ)
-// 太い帯に、連れていく3体の立ち絵を並べる(「戦いに行く」入口)
+// 太い帯に、演奏のレーンと、判定線の上に立つ連れていく3体(「演奏して戦いに行く」入口)
 const RhythmBeatHubTile = ({ onHub }) => {
   const q = useBeatQuestStore();
   return (
     <button data-rhythm-mode-hub type="button" onClick={onHub} className="mhms-card mhms-in mhbh-band">
       <style>{BEAT_HUB_CSS}</style>
-      <img className="bg" src={BEAT_HUB_STAGE_BG} alt="" draggable={false} />
-      <span className="shade" aria-hidden="true" />
+      <BeatStageBackdrop colors={beatQuestPartyColors(q.party)} />
       <span className="mons" aria-hidden="true">{q.party.members.map((m, i) => <img key={i} src={beatQuestStandSrc(m.sp)} alt="" draggable={false} />)}</span>
-      <span className="txt"><b>ビートダンジョン</b><small><span className="new">NEW</span>マスモンと戦いへ</small></span>
+      <span className="txt"><b>ビートダンジョン</b><small><span className="new">NEW</span>ノーツで戦う</small></span>
     </button>
   );
 };
@@ -221,6 +270,7 @@ const RhythmBeatHubScreen = ({ onBack, onQuest, onDungeon, onEndless }) => {
   const e = st && st.best ? st.best.endless : null; const depth = e && e.week === week ? e.weekDepth : 0;
   const boss = beatQuestWeeklyBoss();
   const weak = BEAT_QUEST_ELEMENTS[boss.weak];
+  const song = beatQuestSongOf(boss);
   const q = useBeatQuestStore();
   const [pickSlot, setPickSlot] = React.useState(null);
   return (
@@ -228,21 +278,20 @@ const RhythmBeatHubScreen = ({ onBack, onQuest, onDungeon, onEndless }) => {
       <ScreenHead title="ビートダンジョン" onBack={onBack} backLabel="モード選びへ" />
       <style>{BEAT_QUEST_CSS}{BEAT_HUB_CSS}</style>
       <div className="mhbh">
-        {/* 主役: 戦いの舞台に並ぶ、連れていく3体(押すと入れ替え)。今週のボスは右上の小さな札 */}
+        {/* 主役: 演奏のレーンの判定線に立つ、連れていく3体(押すと入れ替え)。今週のボスは右上の札(曲のジャケット・曲名・弱点) */}
         <div data-rhythm-hub-stage className="mhbh-stage">
-          <img className="bg" src={BEAT_HUB_STAGE_BG} alt="" draggable={false} />
-          <span className="floor" aria-hidden="true" />
+          <BeatStageBackdrop colors={beatQuestPartyColors(q.party)} />
           <div className="mhbh-title"><b>ビートクエスト</b><small>今週の最大 {q.best.best.toLocaleString()}</small></div>
           <div data-rhythm-hub-boss className="mhbh-boss">
-            <img src={boss.img} alt="" draggable={false} />
-            <span><small>今週のボス</small><b>{boss.name}</b>{weak ? <i style={{ background: weak.color }}>弱点 {weak.label}</i> : null}</span>
+            <img src={(song && song.artwork) || boss.img} alt="" draggable={false} />
+            <span><small>今週のボスの曲</small><b>{boss.name}</b><em>{song ? song.displayName : ''}</em>{weak ? <i style={{ background: weak.color }}>弱点 {weak.label}</i> : null}</span>
           </div>
           <div data-rhythm-hub-party className="mhbh-party">
             {q.party.members.map((m, i) => {
               const lv = beatQuestLevelOf(m.exp), el = BEAT_QUEST_ELEMENTS[beatQuestMemberStats(m).el];
               return (
                 <button key={i} type="button" data-rhythm-hub-slot={i} className={`mhbh-mem${i === 1 ? ' mid' : ''}`} onClick={() => setPickSlot(i)}>
-                  <span className="sh" aria-hidden="true" />
+                  <span className="sh" aria-hidden="true" style={{ background: el.color }} />
                   <img className="art" src={beatQuestStandSrc(m.sp)} alt="" draggable={false} />
                   <span className="plate"><b>{beatQuestMonName(m.sp)}</b><small><i style={{ background: el.color }} />{el.label} Lv.{lv.lv}</small></span>
                 </button>
@@ -250,19 +299,19 @@ const RhythmBeatHubScreen = ({ onBack, onQuest, onDungeon, onEndless }) => {
             })}
           </div>
         </div>
-        <PlateButton data-rhythm-hub-quest className="mhbh-go" onClick={onQuest}>戦いへ ▶</PlateButton>
+        <PlateButton data-rhythm-hub-quest className="mhbh-go" onClick={onQuest}><span className="in"><BeatWave />戦いへ ▶<BeatWave /></span></PlateButton>
         <PlaceRow cols={2}>
           <PlaceTile data-rhythm-hub-masmon tone="navy" shape="small" onClick={() => setPickSlot(0)} pic={<img src={beatQuestFaceSrc(q.party.members[0].sp)} alt="" draggable={false} />} label="マスモン" sub="3体を選ぶ" />
           <PlaceTile data-rhythm-hub-gear tone="navy" shape="small" disabled className="is-soon" label="装備" sub="準備中" />
         </PlaceRow>
         <div className="mhbh-pics">
-          <button type="button" data-rhythm-hub-dungeon className="mhbh-pic" onClick={onDungeon}>
-            <img src={BEAT_HUB_DUNGEON_PIC} alt="" draggable={false} />
-            <span><b>ダンジョン</b><small>{left === null ? '' : `あと ${left}回`}</small></span>
+          <button type="button" data-rhythm-hub-dungeon className="mhbh-pic dg" onClick={onDungeon}>
+            <img src={BEAT_HUB_DUNGEON_PIC} alt="" draggable={false} /><BeatEq n={5} />
+            <span className="lb"><b>ダンジョン</b><small>{left === null ? '' : `あと ${left}回`}</small></span>
           </button>
-          <button type="button" data-rhythm-hub-endless className="mhbh-pic" onClick={onEndless}>
-            <img src={BEAT_HUB_ENDLESS_PIC} alt="" draggable={false} />
-            <span><b>無限回廊</b><small>{depth > 0 ? `最深 B${depth}` : '最深 —'}</small></span>
+          <button type="button" data-rhythm-hub-endless className="mhbh-pic en" onClick={onEndless}>
+            <img src={BEAT_HUB_ENDLESS_PIC} alt="" draggable={false} /><BeatEq n={5} />
+            <span className="lb"><b>無限回廊</b><small>{depth > 0 ? `最深 B${depth}` : '最深 —'}</small></span>
           </button>
         </div>
       </div>
