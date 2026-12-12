@@ -19926,7 +19926,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
         // ほかの子は今までどおり raidExDefOf(mon.id)(レイドの回数の上書きを含む)
         const roleSupportDef=tacticsExRoleDefOf(mon.id,false);
         const supportExDef=roleSupportDef&&roleSupportDef.id!==heroExDef.id?roleSupportDef:null;
-        const exRows=supportExDef?[[heroExDef,'勇者のとき'],[supportExDef,'共モンのとき']]:[[raidExDefOf(mon.id),'']];
+        const exRows=supportExDef?[[heroExDef,'勇者のとき'],[supportExDef,'供モンのとき']]:[[raidExDefOf(mon.id),'']];
         return <div className="flex flex-col gap-2 min-w-0">{exRows.map(([exDef,roleLabel])=>{
         const durationLabel=exDef.duration==='turns'?`${exDef.turns}ターン`:({turn:'そのターン',wave:'そのWAVE',style:'再使用まで'}[exDef.duration]||String(exDef.duration||'—'));
         return <div key={exDef.id||exDef.name} data-monster-detail-ex data-monster-detail-ex-role={roleLabel||undefined} className="rounded-xl border border-violet-400/40 bg-violet-950/25 p-2 min-w-0">

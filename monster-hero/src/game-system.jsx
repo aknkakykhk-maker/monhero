@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: 5bcd71791228b451
+// generated-sha256: 63cccc31a4a76b94
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -16305,7 +16305,7 @@ const helpDataRows = (id) => {
             `${d.unlimited ? '無制限' : `1ラン${d.maxUses}回`} ／ ${d.withCards ? 'カードと併用可' : 'そのモンスターはカード不可'} ／ ${duration}`];
         };
         const support = def.supportKey && TACTICS_EX_SKILLS[def.supportKey] ? tacticsExDefOf(def.supportKey) : null;
-        return support ? [rowOf(def, '(勇者のとき)'), rowOf(support, '(共モンのとき)')] : [rowOf(def, '')];
+        return support ? [rowOf(def, '(勇者のとき)'), rowOf(support, '(供モンのとき)')] : [rowOf(def, '')];
       });
     // タクティクスの狙われやすさ(🔥・ヘイト)の仕組みの数字(2026-10-22 社長「こういう質問とかにもおしゃべりで答えられたらいいね」→「ヘルプに目安の表を足す」)。
     // ★数字は TACTICS_HATE・MONSTER_TYPES・TACTICS_TARGET_LOW_HP_BIAS から作り、目安の確率はゲームの狙いの関数(tacticsTargetWeights)で計算する。
@@ -56009,7 +56009,7 @@ function MonsterDexDetailScreen({ dexMonsterId, dexTab, unlockedMonsterIds, masu
                     // 勇者モンでないときに別のEXになる子(supportKey。2026-10-28 社長「オリヒメの共モンの時のEXスキルの内容がちが〜う」)は、
                     // 「勇者のとき」「共モンのとき」の2段で並べる。バトルで使う引き替えは 32-tactics-units.jsx の tacticsExRoleDefOf
                     const supportExDef=heroExDef.supportKey?tacticsExDefOf(heroExDef.supportKey):null;
-                    const exRows=supportExDef?[[heroExDef,'勇者のとき'],[supportExDef,'共モンのとき']]:[[heroExDef,'']];
+                    const exRows=supportExDef?[[heroExDef,'勇者のとき'],[supportExDef,'供モンのとき']]:[[heroExDef,'']];
                     return <div className="flex flex-col gap-2">{exRows.map(([exDef,roleLabel])=>{
                     const durationLabel=exDef.duration==='turns'?`${exDef.turns}ターン`:({turn:'そのターン',wave:'そのWAVE',style:'再使用まで'}[exDef.duration]||String(exDef.duration||'—'));
                     return <div key={exDef.id||exDef.name} data-dex-ex-skill data-dex-ex-role={roleLabel||undefined} className="rounded-xl border border-violet-400/40 bg-violet-950/25 p-2"><div className="flex items-center justify-between gap-2"><div className="text-[10px] font-black text-violet-300 tracking-widest">EXスキル{roleLabel&&<span className="ml-1.5 rounded-full bg-violet-800/60 px-1.5 py-0.5 text-[9px] text-violet-100 tracking-normal">{roleLabel}</span>}</div><div className="text-[9px] font-black text-violet-200/80">タクティクス専用</div></div><div className="mt-0.5 text-[12px] font-black text-white">EX《{exDef.name}》</div><div className="mt-1 text-[10px] font-bold text-slate-200"><ExDescText text={exDef.desc}/></div><div className="mt-1.5 flex flex-wrap gap-1 text-[9px] font-black text-slate-300"><span className="rounded-lg bg-black/30 px-1.5 py-1">回数 <b className="text-white">{exDef.unlimited?'無制限':`${exDef.usesPerWave?'各WAVE ':'ラン'}${exDef.maxUses}回`}</b></span><span className="rounded-lg bg-black/30 px-1.5 py-1">効果時間 <b className="text-white">{durationLabel}</b></span><span className="rounded-lg bg-black/30 px-1.5 py-1">通常カード <b className="text-white">{exDef.withCards?'併用可':'併用不可'}</b></span></div></div>;
@@ -181615,7 +181615,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
         // ほかの子は今までどおり raidExDefOf(mon.id)(レイドの回数の上書きを含む)
         const roleSupportDef=tacticsExRoleDefOf(mon.id,false);
         const supportExDef=roleSupportDef&&roleSupportDef.id!==heroExDef.id?roleSupportDef:null;
-        const exRows=supportExDef?[[heroExDef,'勇者のとき'],[supportExDef,'共モンのとき']]:[[raidExDefOf(mon.id),'']];
+        const exRows=supportExDef?[[heroExDef,'勇者のとき'],[supportExDef,'供モンのとき']]:[[raidExDefOf(mon.id),'']];
         return <div className="flex flex-col gap-2 min-w-0">{exRows.map(([exDef,roleLabel])=>{
         const durationLabel=exDef.duration==='turns'?`${exDef.turns}ターン`:({turn:'そのターン',wave:'そのWAVE',style:'再使用まで'}[exDef.duration]||String(exDef.duration||'—'));
         return <div key={exDef.id||exDef.name} data-monster-detail-ex data-monster-detail-ex-role={roleLabel||undefined} className="rounded-xl border border-violet-400/40 bg-violet-950/25 p-2 min-w-0">
