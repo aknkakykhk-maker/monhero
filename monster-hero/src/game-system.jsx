@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: 96c1581c4bb03a54
+// generated-sha256: 507bf6f586790c36
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -560,6 +560,8 @@ const EVENT_REPLAY_RELEASE_FLAGS = Object.freeze({
   // クリスマスのレイド「もうひとつの聖夜」のお話(raid_xmas_story_*・r1126-026)。レイドの開始 11/28 10:00 から(17-release の RELEASE_FLAGS.raidXmas・見るたびに時刻で決める)
   // ビートダンジョンのお話(rhythm_dungeon_story_1〜5・2026-12-10)。公開の印は 17-release の RELEASE_FLAGS.rhythmDungeonStory
   get rhythmDungeonStory() { return typeof RELEASE_FLAGS !== 'undefined' && RELEASE_FLAGS.rhythmDungeonStory === true; },
+  // ビートクエスト第1章のお話(bq_ch1_ep1〜10・2026-12-12 r1212-002)。公開の印は 17-release の RELEASE_FLAGS.beatQuestStory(ビートクエスト本体の印と同じ)
+  get beatQuestStory() { return typeof RELEASE_FLAGS !== 'undefined' && RELEASE_FLAGS.beatQuestStory === true; },
   get raidXmas() { return typeof RELEASE_FLAGS !== 'undefined' && RELEASE_FLAGS.raidXmas === true; },
 });
 const eventReplayReleased = (event) => !event?.releaseFlag || EVENT_REPLAY_RELEASE_FLAGS[event.releaseFlag] === true;
@@ -653,6 +655,8 @@ const EVENT_REPLAY_GROUPS = Object.freeze([
   // イッサ博士の歌のお話(2026-12-07 社長 r1207-007。新曲「ネジは1本」と一緒に出る)
   // ビートダンジョンのお話(2026-12-10 社長 r1210-089・091)。公開の印 RELEASE_FLAGS.rhythmDungeonStory が立つまで回想にも出さない
   { id:'beat_dungeon', genre:'play', label:'ビートダンジョン', note:'穴の底の曲のお話', color:'#c084fc' },
+  // ビートクエスト第1章のお話(2026-12-12 r1212-002・ゲームの中のゲーム)。公開の印 RELEASE_FLAGS.beatQuestStory(ビートクエスト本体の印と同じ)が立つまで回想にも出さない
+  { id:'beat_quest', genre:'play', label:'ビートクエスト', note:'消えた歌を探す旅のお話', color:'#f5c542' },
   { id:'issa_song', genre:'song', label:'イッサ博士の歌', note:'時計塔の自動アンコール発表会のお話', color:'#e2e8f0' },
   { id:'wof_song', genre:'song', emoji:'🌌', label:'あつとみゅあの歌', note:'W.o.F のころの思い出の歌のお話', color:'#a78bfa' },
   // えるびんの歌のお話(2026-11-21 社長 r1119-079。新曲 Desert Crown と一緒に出る)
@@ -11691,6 +11695,8 @@ const RELEASE_FLAGS = { speciesChallenge: SPECIES_CHALLENGE_PUBLIC_RELEASE, tact
   // ビートダンジョンの違う遊び(分かれ道・呪い・落とし物・装備・店 r1210-102)。12/14 4:00 から時刻で(39-rhythm-dungeon.jsx の rhythmDungeonV2Released)
   get rhythmDungeonV2() { try { return typeof rhythmDungeonV2On === 'function' && rhythmDungeonV2On(); } catch (_) { return false; } },
   get rhythmDungeonStory() { try { return typeof rhythmDungeonStoryOpen === 'function' && rhythmDungeonStoryOpen(); } catch (_) { return false; } },
+  // ビートクエスト第1章のお話(2026-12-12 r1212-002)。ビートクエスト本体の印(80-screen-rhythm-quest.jsx の beatQuestOpen・公開の印か見る印)と同じ時に出る
+  get beatQuestStory() { try { return typeof beatQuestOpen === 'function' && beatQuestOpen(); } catch (_) { return false; } },
   // クラウドに預ける(Google でつなぐ・2026-12-11 r1211-013)。印の本体は 26-cloud-auth.jsx の CLOUD_BACKUP_PUBLIC_RELEASE(あとから読み込まれるので呼ばれたときに見る)
   get cloudBackup() { try { return CLOUD_BACKUP_PUBLIC_RELEASE === true; } catch (_) { return false; } },
   // クラウドに預けるのお知らせ(更新履歴・ヘルプ)。機能はサイレント公開(r1211-024)で、お知らせはまだ出さない
@@ -45509,6 +45515,9 @@ const rhythmDungeonStoryBand = (courseId, nextFloor) => {
 
 // 見る印(mh_beat_quest_preview_proto)を読むのは画面の部品(80-screen-rhythm-quest.jsx の beatQuestOpen)。ここは計算だけ
 const BEAT_QUEST_RELEASE = false;
+// 体験版(r1212-001 追記「体験版は装備なし」)。真のあいだは装備の入口(クエストの画面の「装備」の札)を出さず、戦いの合間の落とし物も出さない。
+//   装備まわりは別の会話が印を切ったまま作っている。装備を出すときにこれを偽にする
+const BEAT_QUEST_TRIAL_NO_GEAR = true;
 
 const BEAT_QUEST_PARTY_KEY = 'mh_beat_quest_party_v1';
 const BEAT_QUEST_BEST_KEY = 'mh_beat_quest_best_v1';
@@ -46451,7 +46460,8 @@ const beatQuestRunSettle = (st) => {
   const last = st.run.step >= st.run.foes.length - 1;
   // 落とし物の候補(戦いのたび・③)。倒れたときもそこまでの分を1つ選べる。呪いの仮面で候補が増える
   const extra = st.members.reduce((n, m) => n + ((m.fx && m.fx.drop) || 0), 0);
-  const drop = beatQuestDropChoices({ won: st.over === 'win', mimic: st.over === 'win' && st.foe.kind === 'mimic', extra }, beatQuestRng(((st.run.seed || 1) ^ (st.run.step + 1) * 2654435761) >>> 0));
+  // 体験版(BEAT_QUEST_TRIAL_NO_GEAR・39-beat-quest.jsx)では落とし物を出さない
+  const drop = (typeof BEAT_QUEST_TRIAL_NO_GEAR !== 'undefined' && BEAT_QUEST_TRIAL_NO_GEAR) ? [] : beatQuestDropChoices({ won: st.over === 'win', mimic: st.over === 'win' && st.foe.kind === 'mimic', extra }, beatQuestRng(((st.run.seed || 1) ^ (st.run.step + 1) * 2654435761) >>> 0));
   const run = { ...st.run, exp: st.run.exp + gained, gained, bossDealt: st.run.bossDealt + (st.foe.kind === 'boss' ? st.dealt : 0), ended: st.over === 'lose' || last, settled: st.run.step, drop, dropTaken: '' };
   return { ...st, run };
 };
@@ -77032,15 +77042,137 @@ const beatQuestTurnDone = async (result, quest) => {
     const dealt = battle.run ? battle.run.bossDealt : battle.dealt;
     const members = s.party.members.map((m) => ({ ...m, exp: m.exp + exp }));
     const bank = { ...s.party.bank }; members.forEach((m) => { bank[beatQuestMemberKey(m)] = m.exp; });
+    // 物語の遠征(run.story)は、今週の最大ダメージ・ランキングに数えない(r1212-002)。経験値だけ足す
+    if (battle.run && battle.run.story) return { battle, party: { ...s.party, members, bank }, last: { won, dealt, newBest: false, exp, story: battle.run.story } };
     const week = beatQuestWeekKey(); const best0 = beatQuestNormalizeBest(s.best, week);
     const best = { ...best0, best: Math.max(best0.best, dealt), wins: best0.wins + (won ? 1 : 0), plays: best0.plays + 1 };
     return { battle, party: { ...s.party, members, bank }, best, last: { won, dealt, newBest: dealt > best0.best, exp } };
   });
-  // 自己ベストを更新したら、ランキングへ送る(裏で・失敗しても遊びは止めない)
   const st = BEAT_QUEST_STORE.get();
+  // 物語の遠征が終わった: 勝てば次の話を開き、終わりのお話を流す
+  if (st.last && st.last.story && st.battle && st.battle.over && (!st.battle.run || st.battle.run.ended)) { beatQuestStoryFinish(st.last.story, st.last.won); return; }
+  // 自己ベストを更新したら、ランキングへ送る(裏で・失敗しても遊びは止めない)
   if (st.last && st.last.newBest && st.battle && st.battle.over && (!st.battle.run || st.battle.run.ended)) {
     void beatQuestRankPut({ kind: 'boss', score: st.last.dealt, bossId: beatQuestTurnWeeklyBoss().id, party: st.party.members.map((m) => m.sp) });
   }
+};
+
+// ── 物語(体験版・2026-12-12 r1212-002 社長の決め A): 物語の札 → 話の一覧 → 題の札 → 始まり → その話の山場の敵との遠征 → 勝つと終わり → 次の話が開く ──
+// 台本は data/assistants.js の BEAT_QUEST_STORY_CH1(台本の正本は docs/progress/beat-quest-story-2026-12-11/ch1-script.md)。
+// 今週のボスの遠征・今週の最大ダメージ・ランキングには触れない(物語の遠征は別に数える)。
+// 進み具合は新しいキー mh_beat_quest_story_v1 { v:1, started:[始まりを見た話の番号], cleared:[山場に勝った話の番号] }。壊れていれば空から(既存のキーは触らない)
+const BEAT_QUEST_STORY_KEY = 'mh_beat_quest_story_v1';
+const beatQuestStoryNormalize = (raw) => {
+  const nums = (a) => [...new Set((Array.isArray(a) ? a : []).map(Number).filter((n) => Number.isInteger(n) && n >= 1 && n <= 99))].sort((x, y) => x - y);
+  const o = raw && typeof raw === 'object' ? raw : {};
+  return { v: 1, started: nums(o.started), cleared: nums(o.cleared) };
+};
+// 話ごとの山場の敵(実装済みのマスモンか、ビートクエストだけの敵)。強さは話の番号で上がる(第1話 0.45倍 → 第10話 約0.95倍 / 今週のボスの体力 1250・攻撃 1.0 を1とする)
+const BEAT_QUEST_STORY_FOES = Object.freeze({
+  1: Object.freeze({ sp: 'Ham', name: '大きなハム' }),
+  2: Object.freeze({ sp: 'Mocchi', name: '大きなモッチー' }),
+  3: Object.freeze({ sp: 'Plant', name: '村はずれの手下' }),
+  4: Object.freeze({ sp: 'Pixie', name: 'ピクシー' }),
+  5: Object.freeze({ sp: 'Suezo', name: '迷路の主スエゾー' }),
+  6: Object.freeze({ sp: 'Spooky', name: '記録帳どろぼう' }),
+  7: Object.freeze({ sp: 'BqDrum', name: '太鼓の付喪神' }),
+  8: Object.freeze({ sp: 'BqBandMember', name: '下っぱ隊長' }),
+  9: Object.freeze({ sp: 'Tiger', name: '村1番の力自慢' }),
+  10: Object.freeze({ sp: 'Golem', name: 'ゴーレム' }),
+});
+const beatQuestStoryChapter = () => (typeof BEAT_QUEST_STORY_CH1 === 'object' && BEAT_QUEST_STORY_CH1) || null;
+const beatQuestStoryEpisode = (no) => { const ch = beatQuestStoryChapter(); return (ch && ch.episodes.find((e) => e.no === no)) || null; };
+const beatQuestStoryBossOf = (no) => {
+  const f = BEAT_QUEST_STORY_FOES[no]; if (!f) return null;
+  const k = 0.45 + 0.055 * (no - 1);
+  return { kind: 'boss', id: `bq_story_${no}`, sp: f.sp, name: f.name, songId: beatQuestMinionSongOf(f.sp), hp: Math.round(1250 * k), atk: Math.round(k * 100) / 100, speed: beatQuestSpeedOf(f.sp, no) };
+};
+// 開いている話: 第1話は初めから。ほかは前の話の山場に勝ったら
+const beatQuestStoryOpenNo = (p, no) => no === 1 || p.cleared.includes(no - 1);
+// お話の画面(60-app.jsx)へ渡す、回想の一覧に載せない台本(id: bq_ch1_ep<番号>_start / _end)。
+//   始まり = 題の札(第1話は届いたソフトから)+始まり+宝箱・宿屋・寄り道・仲間の話+ボスの前 / 終わり = 終わり(第10話は章末まで)
+//   replayId … 最後まで見たら回想を開く id(終わりだけ)。noEnding … 終わりの札を出さない(遊びの途中で流すので)
+const beatQuestLiveStoryOf = (id) => {
+  const m = /^bq_ch1_ep(\d+)_(start|end)$/.exec(String(id || ''));
+  const ch = beatQuestStoryChapter(); if (!m || !ch) return null;
+  const no = Number(m[1]), ep = beatQuestStoryEpisode(no); if (!ep) return null;
+  const pick = (k) => (Array.isArray(ep[k]) ? ep[k] : []);
+  const script = m[2] === 'start'
+    ? [...(no === 1 ? ch.out0 : pick('card')), ...pick('start'), ...pick('chest'), ...pick('inn'), ...pick('side'), ...pick('companion'), ...pick('boss')]
+    : [...pick('end'), ...(no === ch.episodes.length ? ch.outEnd : [])];
+  return { id, title: `ビートクエスト 第1章 第${no}話 ～${ep.title}～`, script, noEnding: true, ...(m[2] === 'end' ? { replayId: `bq_ch1_ep${no}` } : {}) };
+};
+// お話を流して、閉じたら after を呼ぶ(60-app.jsx が window.mhBeatQuestPlayStory を置く。無いときはすぐ after)
+let beatQuestStoryAfter = null;
+const beatQuestPlayStory = (id, after) => {
+  if (typeof window === 'undefined' || typeof window.mhBeatQuestPlayStory !== 'function' || !beatQuestLiveStoryOf(id)) { if (after) after(); return; }
+  beatQuestStoryAfter = { id, after };
+  window.mhBeatQuestPlayStory(id);
+};
+// お話の画面が閉じたとき(最後まで見た・スキップした)に 60-app.jsx が呼ぶ
+const beatQuestStoryClosed = (id) => {
+  const a = beatQuestStoryAfter; if (!a || a.id !== id) return;
+  beatQuestStoryAfter = null;
+  try { if (a.after) a.after(); } catch (_) { /* 遊びは止めない */ }
+};
+const beatQuestStoryLoad = async () => beatQuestStoryNormalize(await storeGet(BEAT_QUEST_STORY_KEY, null, false).catch(() => null));
+const beatQuestStoryMark = async (field, no) => {
+  const p = await beatQuestStoryLoad();
+  if (p[field].includes(no)) return p;
+  const next = beatQuestStoryNormalize({ ...p, [field]: [...p[field], no] });
+  await storeSet(BEAT_QUEST_STORY_KEY, next, false);
+  return next;
+};
+// 物語の遠征を始める(3戦目がその話の山場の敵)。始まりのお話を初めてのときだけ流してから
+const beatQuestStoryBegin = (no, tier) => {
+  const boss = beatQuestStoryBossOf(no); if (!boss) return;
+  const go = () => BEAT_QUEST_STORE.update((s) => {
+    const battle = beatQuestRunStart({ party: s.party, boss, tier, seed: (Date.now() ^ Math.floor(Math.random() * 1e9)) >>> 0, equip: { gear: s.gear, loadout: s.loadout } });
+    battle.run = { ...battle.run, story: no };
+    return { battle, last: null };
+  });
+  void beatQuestStoryLoad().then((p) => {
+    if (p.started.includes(no)) { void go(); return; }
+    beatQuestPlayStory(`bq_ch1_ep${no}_start`, () => { void beatQuestStoryMark('started', no).then(() => go()); });
+  });
+};
+// 物語の遠征が終わったとき(beatQuestTurnDone から)。勝てば印を付け、終わりのお話を流す
+const beatQuestStoryFinish = (no, won) => {
+  if (!won) return;
+  void beatQuestStoryMark('cleared', no).then(() => { beatQuestPlayStory(`bq_ch1_ep${no}_end`, null); if (typeof window !== 'undefined') window.dispatchEvent(new Event('mh-beat-quest-story')); });
+};
+// 話の一覧の窓(クエストの画面の「物語」の札から)
+const BeatQuestStorySheet = ({ tier, onClose }) => {
+  const [p, setP] = React.useState(null);
+  React.useEffect(() => {
+    let alive = true;
+    const load = () => { void beatQuestStoryLoad().then((v) => { if (alive) setP(v); }); };
+    load(); window.addEventListener('mh-beat-quest-story', load);
+    return () => { alive = false; window.removeEventListener('mh-beat-quest-story', load); };
+  }, []);
+  const ch = beatQuestStoryChapter();
+  if (!ch) return null;
+  return (
+    <ModalSheet title={`第${ch.chapter}章 ${ch.title}`} onClose={onClose}>
+      <div data-beat-quest-story-sheet>
+        <div className="mhbq-story-list">
+          {ch.episodes.map((ep) => {
+            const open = p ? beatQuestStoryOpenNo(p, ep.no) : ep.no === 1;
+            const done = !!(p && p.cleared.includes(ep.no));
+            const foe = BEAT_QUEST_STORY_FOES[ep.no];
+            return (
+              <button key={ep.no} type="button" data-beat-quest-story-ep={ep.no} data-open={open ? '1' : undefined} disabled={!open}
+                className={`mhbq-story-ep${done ? ' done' : ''}`} onClick={() => { onClose(); beatQuestStoryBegin(ep.no, tier); }}>
+                <span className="no">第{ep.no}話</span>
+                <b>{open ? ep.title : '？？？'}</b>
+                <small>{done ? 'クリア' : open && foe ? `山場 ${foe.name}・推奨 Lv.${ep.no}` : '前の話をクリアすると開く'}</small>
+              </button>
+            );
+          })}
+        </div>
+      </div>
+    </ModalSheet>
+  );
 };
 
 // ── ランキング(④・設計 r1211-039): 今週のボス(4ラウンドで与えた合計ダメージ)と深層の最深到達階の2本 ──
@@ -77116,6 +77248,15 @@ const BEAT_QUEST_CSS = `
 .mhbq-art img{display:block;width:100%;height:100%;border:0!important;border-radius:0!important;object-fit:contain}
 .mhbq-two{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .mhbq-pick-h{font-size:11px;font-weight:700;color:#cbd5e1;margin:8px 0 4px}
+.mhbq-story-list{display:grid;gap:8px}
+.mhbq-story-ep{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto auto;column-gap:10px;align-items:center;text-align:left;min-height:56px;padding:8px 12px;border-radius:14px;border:1.5px solid #f5c542;background:#1e1b3a;color:#fff}
+.mhbq-story-ep .no{grid-row:1/3;font-size:12px;font-weight:900;color:#f5c542;white-space:nowrap}
+.mhbq-story-ep b{font-size:14px;line-height:1.3}
+.mhbq-story-ep small{font-size:11px;color:#cbd5e1}
+.mhbq-story-ep.done{border-color:#4ade80}
+.mhbq-story-ep.done .no{color:#4ade80}
+.mhbq-story-ep:disabled{border-color:#475569;background:#111827;color:#64748b}
+.mhbq-story-ep:disabled .no{color:#64748b}
 .mhbq-mem .bar{width:70%;height:4px;border-radius:999px;background:#2a2340;overflow:hidden}
 .mhbq-mem .bar i{display:block;height:100%;background:#a78bfa}
 .mhbq-diff{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
@@ -77421,6 +77562,7 @@ const BeatQuestScreen = ({ onBack, onPlay }) => {
   const [techOpen, setTechOpen] = React.useState(false);
   const [gearOpen, setGearOpen] = React.useState(false);
   const [rankOpen, setRankOpen] = React.useState(false);
+  const [storyOpen, setStoryOpen] = React.useState(false);
   const [showLast, setShowLast] = React.useState(true);
   const party = st.party;
   const el = BEAT_QUEST_ELEMENTS[boss.weak];
@@ -77470,7 +77612,8 @@ const BeatQuestScreen = ({ onBack, onPlay }) => {
         </div>
         <div className="mhbq-two">
           <PlateButton thin data-beat-quest-techs-open onClick={() => setTechOpen(true)}>技の付け替え</PlateButton>
-          <PlateButton thin data-beat-quest-gear-open onClick={() => setGearOpen(true)}>装備</PlateButton>
+          <PlateButton thin data-beat-quest-story-open onClick={() => setStoryOpen(true)}>物語</PlateButton>
+          {BEAT_QUEST_TRIAL_NO_GEAR ? null : <PlateButton thin data-beat-quest-gear-open onClick={() => setGearOpen(true)}>装備</PlateButton>}
           <PlateButton thin data-beat-quest-rank-open onClick={() => setRankOpen(true)}>ランキング</PlateButton>
         </div>
         <div data-beat-quest-diff className="mhbq-diff">
@@ -77482,6 +77625,7 @@ const BeatQuestScreen = ({ onBack, onPlay }) => {
       {pickSlot !== null ? <BeatQuestPickSheet slot={pickSlot} party={party} onClose={() => setPickSlot(null)} /> : null}
       {techOpen && typeof BeatQuestTechSheet === 'function' ? <BeatQuestTechSheet party={party} onClose={() => setTechOpen(false)} /> : null}
       {rankOpen && typeof BeatQuestRankSheet === 'function' ? <BeatQuestRankSheet st={st} onClose={() => setRankOpen(false)} /> : null}
+      {storyOpen ? <BeatQuestStorySheet tier={{ NORMAL: 1, HARD: 2, EXPERT: 3 }[diff] || 2} onClose={() => setStoryOpen(false)} /> : null}
     </div>
   );
 };
@@ -167411,6 +167555,12 @@ function MonsterHeroGame() {
   // この起動で一度でも流し始めた会話。二度目を並べないための歯止め(下の useEffect の説明を参照)。
   // 「見た」の記録(rhythmEventStorySeenRef)とは別に持つ。あちらは最後まで見ないと付かない
   const rhythmEventStoryStartedRef = useRef([]);
+  // ビートクエストの画面から物語を流す橋渡し(80-screen-rhythm-quest.jsx の beatQuestPlayStory が呼ぶ・r1212-002)。幕開けの題字は飛ばす(台本の題の札があるため)
+  useEffect(() => {
+    if (typeof window === 'undefined') return undefined;
+    window.mhBeatQuestPlayStory = (id) => setEventReplay({ id, step: 0, live: true, opened: true });
+    return () => { try { delete window.mhBeatQuestPlayStory; } catch (_) { /* 何もしない */ } };
+  }, []);
   const markRhythmEventStorySeen = async (storyId) => {
     const seen = normalizeRhythmEventRewardClaims(rhythmEventStorySeenRef.current);
     if (seen.includes(storyId)) return;
@@ -171015,6 +171165,8 @@ function MonsterHeroGame() {
     rhythmDungeonStory3Seen: Array.isArray(rhythmEventStorySeen) && rhythmEventStorySeen.includes('rhythm_dungeon_story_3'),
     rhythmDungeonStory4Seen: Array.isArray(rhythmEventStorySeen) && rhythmEventStorySeen.includes('rhythm_dungeon_story_4'),
     rhythmDungeonStory5Seen: Array.isArray(rhythmEventStorySeen) && rhythmEventStorySeen.includes('rhythm_dungeon_story_5'),
+    // ビートクエスト第1章のお話(bq_ch1_ep1〜10)。見た印は mh_rhythm_event_story_v1 の id、回想の unlockedKey は EVENT_REPLAYS の行(beatQuestCh1Ep1Seen など)
+    ...Object.fromEntries((typeof EVENT_REPLAYS !== 'undefined' && Array.isArray(EVENT_REPLAYS) ? EVENT_REPLAYS : []).filter(ev => ev && ev.group === 'beat_quest').map(ev => [ev.unlockedKey, Array.isArray(rhythmEventStorySeen) && rhythmEventStorySeen.includes(ev.id)])),
     // クリスマスの序章(イベントページで読んだら、回想にも並ぶ。読んだ印は mh_xmas_story_v1)
     xmasStory00Seen: Array.isArray(xmasStoryClearedIds) && xmasStoryClearedIds.includes('xs00'),
     symphonyEventSeen: Array.isArray(rhythmEventStorySeen) && rhythmEventStorySeen.includes(SYMPHONY_STORY_ID) };
@@ -187239,7 +187391,8 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
         </div>);})()}
       {eventReplay!=null&&(()=>{
         const list=eventReplay.debug?eventReplayAllList():eventReplayList();
-        const event=list.find(ev=>ev.id===eventReplay.id);
+        // ビートクエストの物語は、遊びの途中で流す台本(回想の一覧に載せない bq_ch1_ep<番号>_start / _end)を 80-screen-rhythm-quest.jsx から引く(r1212-002)
+        const event=list.find(ev=>ev.id===eventReplay.id)||(typeof beatQuestLiveStoryOf==='function'?beatQuestLiveStoryOf(eventReplay.id):null);
         // あつを解放しているかで行を選んでから再生する(atsu:'with'/'without'・2026-10-23)。曲の切り替え(eventLineBgm)も同じ台本を見る
         const script=event?eventScriptForPlayer(event.script,rhythmEventStorySeen):[];
         if(script.length===0) return null;
@@ -187258,7 +187411,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
         let last=step===script.length-1;
         // お話の締め(終わりの札)を出すお話か。続きもの(…_ep1 〜)だけ。スキップしたときは出さない(skip は札を通らない)
         //   2026-11-03 社長「全てのイベントを変えてほしい」: イベント回想に並ぶお話すべてに出す(続きものは次のお話の題名も。単発は「おわり」だけ)
-        const storyEnding=!!event&&typeof STORY_ENDING_STYLE!=='undefined'&&STORY_ENDING_STYLE!=='none';
+        const storyEnding=!!event&&!event.noEnding&&typeof STORY_ENDING_STYLE!=='undefined'&&STORY_ENDING_STYLE!=='none';
         // お話の始まり(題字の幕開け)。開いた最初だけ(1ページ目・まだ幕を開けていないとき)。タップか、題字が出終わったら最初のページへ
         const storyOpeningStyle=typeof STORY_OPENING_STYLE!=='undefined'?STORY_OPENING_STYLE:'none';
         const storyOpening=!!event&&storyOpeningStyle!=='none'&&!eventReplay.opened&&step===0&&!eventReplay.ending;
@@ -187272,6 +187425,9 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
         //   クリスマスの序章(2026-11-26 r1126-022 追記7): 助手たちが遊ぶゲームの中の場面は、古いゲームの画面のわくの中に背景を出す(外側の場面と分ける・70-bootstrap.jsx)
         let storyFrame=null;
         for(let i=step;i>=0;i--){const l=script[i];if(l&&typeof l.frame==='string'){storyFrame=l.frame==='none'?null:l.frame;break;}}
+        // わくの見出し(台本の行の frameLabel。ビートクエストは「ビートクエスト」・r1212-002)。書いていない台本は今までどおり「モンヒロ事件簿」
+        let storyFrameLabel='モンヒロ事件簿';
+        for(let i=step;i>=0;i--){const l=script[i];if(l&&typeof l.frameLabel==='string'){storyFrameLabel=l.frameLabel;break;}}
         // 絵は data/breeder.js の STORY_SCENE_IMAGES(名前 → 絵)。表に無い名前は出さない
         //   クリスマスのレイドのお話(bg:'xmas_…@色')は、事件簿と同じ絵の表と色(35-raid-xmas.jsx の raidXmasSceneBgOf・r1126-090)
         const storyXmasBg=storyScene&&typeof raidXmasSceneBgOf==='function'?raidXmasSceneBgOf(storyScene):null;
@@ -187445,6 +187601,9 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
           if(event&&event.id==='tactics_intro'&&!eventReplay.debug) markTacticsIntroSeen();
           // イベントの会話も、最後まで見たら「見た」にする(次の起動で重ねて流さない)
           if(event&&RHYTHM_EVENT_STORY_IDS.includes(event.id)&&!eventReplay.debug) void markRhythmEventStorySeen(event.id);
+          // ビートクエストの物語(r1212-002): 話の終わりを見たら回想を開く id(replayId)に見た印。閉じたことを遊びの側へ知らせる(次へ進む)
+          if(event&&event.replayId&&eventReplay.live&&!eventReplay.debug) void markRhythmEventStorySeen(event.replayId);
+          if(event&&typeof beatQuestStoryClosed==='function'&&/^bq_ch\d+_ep\d+_(start|end)$/.test(event.id)) beatQuestStoryClosed(event.id);
           // 順番は 第1部 → 第1.5部(ふくれあがる影) → レイドの遊び方。本編で見終えたら、次を続けて流す
           // (公開前・見たあと・回想からのときは流さない)
           if(event&&event.id===RAID_JACK_HOWTO_AFTER_STORY_ID&&eventReplay.live&&!eventReplay.debug&&RELEASE_FLAGS.raidJack===true
@@ -187483,6 +187642,8 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
              飛ばしたぶんはプロフィールの「イベント回想」からいつでも見られる */
         const skip=()=>{
           if(eventReplay.live&&!eventReplay.debug&&event&&RHYTHM_EVENT_STORY_IDS.includes(event.id)) void markRhythmEventStorySeen(event.id);
+          if(eventReplay.live&&!eventReplay.debug&&event&&event.replayId) void markRhythmEventStorySeen(event.replayId);
+          if(event&&typeof beatQuestStoryClosed==='function'&&/^bq_ch\d+_ep\d+_(start|end)$/.test(event.id)) beatQuestStoryClosed(event.id);
           if(eventReplay.live&&!eventReplay.debug&&event&&event.id==='tactics_intro') markTacticsIntroSeen();
           // モンヒロサクセス 第2話を本編で飛ばした人には、あとで HOME でみゅあが1回だけ知らせる(mh_monsuc_story_skip_seen_v1)
           if(eventReplay.live&&!eventReplay.debug&&event&&event.id===MONSUC_BETA_EP2_STORY_ID) markMonsucStorySkip('skippedAt');
@@ -187510,7 +187671,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
           {/* 場面の背景(台本の行の bg)。場面が替わると key が替わり、ふわっと切り替わる。fx:'fall' の行では、
               穴へ落ちていくように背景が上へ流れて暗くなる(70-bootstrap.jsx の [data-story-bg]) */}
           {storySceneImg&&<div key={`${storyScene}:${storyFrame||''}`} data-story-bg={storyScene} data-story-bg-frame={storyFrame||undefined} data-story-bg-fx={fx==='fall'?'fall':undefined} aria-hidden="true"
-            style={{'--story-bg':`url("${storySceneImg}")`}}>{storyXmasBg&&storyXmasBg.tint&&<span data-story-bg-tint style={{position:'absolute',inset:0,zIndex:1,background:storyXmasBg.tint}}/>}{storyFrame==='game'&&<span data-story-bg-frame-label>モンヒロ事件簿</span>}</div>}
+            style={{'--story-bg':`url("${storySceneImg}")`}}>{storyXmasBg&&storyXmasBg.tint&&<span data-story-bg-tint style={{position:'absolute',inset:0,zIndex:1,background:storyXmasBg.tint}}/>}{storyFrame==='game'&&<span data-story-bg-frame-label>{storyFrameLabel}</span>}</div>}
           {storyStillImg&&<div key={`still:${storyStill}`} data-story-still={storyStill} data-story-still-has-tate={storyStillTate?'':undefined} aria-hidden="true"
             style={{'--story-still':`url("${storyStillImg}")`,...(storyStillTate?{'--story-still-tate':`url("${storyStillTate}")`}:{})}}><div data-story-still-area><img data-story-still-img src={storyStillImg} alt="" draggable={false}/></div>
             {storyStillTate&&<img data-story-still-tate src={storyStillTate} alt="" draggable={false}/>}</div>}
