@@ -1,7 +1,9 @@
 const fs=require('fs');
-const md=fs.readFileSync('/home/user/monhero/docs/progress/beat-quest-story-2026-12-11/ch1-script.md','utf8');
-const NAMES={mua:'みゅあ',kiki:'きき',atsu:'あつ',dra:'ドラ',issa:'イッサ博士',takt:'タクト',npc_king:'王様',npc_chief:'村長',npc_minion:'黒い楽団の下っぱ',npc_minion_boss:'下っぱ隊長',mochimaru:'もちまる',shirase:'白瀬',kuroba:'黒羽',momosuke:'もも',sorashido:'ソラシド'};
-const COL={mua:'#d9467a',kiki:'#3b5bdb',atsu:'#e8590c',dra:'#2f9e44',issa:'#868e96',takt:'#b08900',npc_king:'#7048e8',npc_chief:'#795548',npc_minion:'#495057',npc_minion_boss:'#212529',mochimaru:'#e64980',shirase:'#c92a2a',kuroba:'#343a40',momosuke:'#f06595',sorashido:'#1098ad'};
+// 使い方: node script-page-gen.js <出力.html> [ch2](第2章は ch2-script.md から作る・2026-12-12)
+const CH=process.argv[3]==='ch2'?2:1;
+const md=fs.readFileSync(require('path').join(__dirname,CH===2?'ch2-script.md':'ch1-script.md'),'utf8');
+const NAMES={mua:'みゅあ',kiki:'きき',atsu:'あつ',dra:'ドラ',issa:'イッサ博士',takt:'タクト',npc_king:'王様',npc_chief:'村長',npc_minion:'黒い楽団の下っぱ',npc_minion_boss:'下っぱ隊長',mochimaru:'もちまる',shirase:'白瀬',kuroba:'黒羽',momosuke:'もも',sorashido:'ソラシド',watson:'ワトソンくん',npc_inn:'あつの父',npc_net:'漁師',npc_mia:'歌姫ミーア'};
+const COL={mua:'#d9467a',kiki:'#3b5bdb',atsu:'#e8590c',dra:'#2f9e44',issa:'#868e96',takt:'#b08900',npc_king:'#7048e8',npc_chief:'#795548',npc_minion:'#495057',npc_minion_boss:'#212529',mochimaru:'#e64980',shirase:'#c92a2a',kuroba:'#343a40',momosuke:'#f06595',sorashido:'#1098ad',watson:'#0c8599',npc_inn:'#a0522d',npc_net:'#5c7cfa',npc_mia:'#be4bdb'};
 const EXP={normal:'',happy:'うれしい',wink:'ウインク',surprise:'おどろき',troubled:'こまる',angry:'おこる',crying:'なく',excited:'はしゃぐ'};
 const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
 const fld=(l,k)=>{const m=l.match(new RegExp('(?<![A-Za-z])'+k+":'((?:[^'\\\\]|\\\\.)*)'"));return m?m[1].replace(/\\n/g,'\n').replace(/\\'/g,"'"):null;};
@@ -19,7 +21,7 @@ for(const raw of lines){
     if(t&&who){const c=COL[who]||'#555';html+=`<div class="ln"><div class="who" style="--c:${c}">${esc(NAMES[who]||who)}${EXP[e]?`<small>${EXP[e]}</small>`:''}</div><div class="say">${esc(nm(t))}</div></div>`;}
     continue;}
   let m;
-  if((m=raw.match(/^## (OUT-0.*|OUT-章末.*|第\d+話.*)$/))){started=true;sid++;const id='s'+sid;const title=m[1];const out=/^OUT/.test(title);toc.push({id,title,out});html+=`${sid>1?'</section>':''}<section id="${id}" class="${out?'outer':''}"><h2>${esc(title)}</h2>`;continue;}
+  if((m=raw.match(/^## (OUT-.*|第\d+話.*)$/))){started=true;sid++;const id='s'+sid;const title=m[1];const out=/^OUT/.test(title);toc.push({id,title,out});html+=`${sid>1?'</section>':''}<section id="${id}" class="${out?'outer':''}"><h2>${esc(title)}</h2>`;continue;}
   if(raw.startsWith('## ')&&started){started=false;html+='</section>';continue;}
   if(!started)continue;
   if((m=raw.match(/^### (.*)$/))){html+=`<h3>${esc(m[1])}</h3>`;continue;}
@@ -27,8 +29,8 @@ for(const raw of lines){
 }
 if(started)html+='</section>';
 const tocHtml=toc.map(t=>`<a href="#${t.id}" class="${t.out?'o':''}">${esc(t.title.replace(/\(.*$/,''))}</a>`).join('');
-const page=`<title>ビートクエスト第1章 台本</title>
-<meta name="claude:search" content="ゲームの中のゲーム『ビートクエスト』第1章の台本(第3稿)を、話ごとに読めるようにまとめた読み物のページ。話し手の名前を色分けし、場面の文と題の札を区別して並べている。芝居の台本のような縦に読む一覧。">
+const page=`<title>ビートクエスト第${CH}章 台本</title>
+<meta name="claude:search" content="ゲームの中のゲーム『ビートクエスト』第${CH}章の台本を、話ごとに読めるようにまとめた読み物のページ。話し手の名前を色分けし、場面の文と題の札を区別して並べている。芝居の台本のような縦に読む一覧。">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&family=Noto+Sans+JP:wght@400;700&display=swap" rel="stylesheet">
 <style>
@@ -70,8 +72,8 @@ h3{font-size:15px;color:var(--mute);margin:24px 0 8px;font-weight:700;border-top
 @media(max-width:600px){.ln{grid-template-columns:1fr;gap:2px}.who{border-left-width:3px}}
 </style>
 <div class="wrap">
-<h1>ビートクエスト 第1章 台本</h1>
-<p class="lead">第3稿・ゲームの中のゲーム(口調直し 12/12: 劇中の子も助手と同じ話し方に)。「画面の前(外側)」は助手たち本人、「ゲームの中」はそっくりな別人の劇中です。〈あなた〉はプレイヤーの名前が入る所。</p>
+<h1>ビートクエスト 第${CH}章 台本</h1>
+<p class="lead">${CH===2?'第1稿(12/12)・アストラの下書きを元に社内で書き上げ、全台詞を口調の決まりと突き合わせた稿。':'第3稿・ゲームの中のゲーム(口調直し 12/12: 劇中の子も助手と同じ話し方に)。'}「画面の前(外側)」は助手たち本人、「ゲームの中」はそっくりな別人の劇中です。〈あなた〉はプレイヤーの名前が入る所。</p>
 <div class="legend">${Object.entries(NAMES).map(([k,v])=>`<span><i style="background:${COL[k]}"></i>${esc(v)}</span>`).join('')}</div>
 <nav>${tocHtml}</nav>
 ${html}
