@@ -815,6 +815,8 @@ const beatQuestLoadout = (sp, lv, saved) => {
 const BEAT_QUEST_GUTS_MAX = 100;
 const BEAT_QUEST_GUTS_REGEN = 20;
 const BEAT_QUEST_GUTS_REST = 45;
+const BEAT_QUEST_BOSS_ROUNDS = 4;
+const BEAT_QUEST_FOE_HURT = 1.6;
 const BEAT_QUEST_REST_ID = '__rest';
 const beatQuestTechCost = t => {
   const g = Math.max(8, Math.round((Number(t && t.guts) || 20) * 1.5));
@@ -1588,7 +1590,7 @@ const beatQuestTurnApply = (st0, perf, techId) => {
     const guardUp = Math.max(0, ...up.map(x => x.fx && x.fx.guardUp || 0));
     const foeHurt = up.reduce((n, x) => n + (x.fx && x.fx.foeHurt || 0), 0);
     const rg = Math.min(1, r + guardUp);
-    const power = Math.round((t ? t.power : 15) * 2.2 * st.foe.atk * [0, 0.8, 1, 1.25][st.tier] * (drained ? 0.75 : 1) * (1 + foeHurt));
+    const power = Math.round((t ? t.power : 15) * 2.2 * BEAT_QUEST_FOE_HURT * st.foe.atk * [0, 0.8, 1, 1.25][st.tier] * (drained ? 0.75 : 1) * (1 + foeHurt));
     const hurt = Math.round(power * (1 - rg));
     if (target === 'all') {
       const each = Math.round(hurt / 3);
@@ -1617,9 +1619,11 @@ const beatQuestTurnApply = (st0, perf, techId) => {
     });
   }
   st.queue.shift();
-  if (st.foe.hp <= 0) st.over = 'win';else if (st.members.every(m => m.hp <= 0)) st.over = 'lose';else {
+  const bossFight = (st.foe.kind || 'boss') === 'boss';
+  if (st.foe.hp <= 0 && !st.killed) st.killed = true;
+  if (st.foe.hp <= 0 && !bossFight) st.over = 'win';else if (st.members.every(m => m.hp <= 0)) st.over = 'lose';else {
     st.queue = st.queue.filter(q => q.who === 'foe' ? st.foe.hp > 0 : st.members[q.i].hp > 0);
-    if (!st.queue.length) {
+    if (!st.queue.length && bossFight && st.round >= BEAT_QUEST_BOSS_ROUNDS) st.over = st.killed ? 'win' : 'time';else if (!st.queue.length) {
       st.round += 1;
       st.queue = beatQuestTurnOrder(st);
       st.members.forEach(m => {
@@ -2026,6 +2030,7 @@ const BEAT_QUEST_BATTLE_CSS = `
 .mhqb-foe{position:relative;flex:1 0 200px;min-height:200px;border-radius:16px;border:1px solid #3b3566;background:radial-gradient(90% 70% at 50% 60%,#2a1650,#140f2a);overflow:hidden}
 .mhqb-foe img.art{position:absolute;left:50%;bottom:0;height:92%;max-width:80%;transform:translateX(-50%);object-fit:contain}
 .mhqb-foe img.art.hit{animation:mhqbHit .6s ease-out}
+.mhqb-foe img.art.down{opacity:.45;filter:grayscale(.6)}
 @keyframes mhqbHit{0%{filter:brightness(2.2)}20%{transform:translateX(calc(-50% - 10px))}40%{transform:translateX(calc(-50% + 8px))}60%{transform:translateX(calc(-50% - 4px))}100%{transform:translateX(-50%);filter:none}}
 .mhqb-foe .tag{position:absolute;left:12px;top:12px;right:12px}
 .mhqb-foe .tag b{font-size:16px;font-weight:900}
@@ -2100,6 +2105,8 @@ const BEAT_QUEST_BATTLE_CSS = `
 .mhqb-gear small.slot{color:#cbd5e1}
 .mhqb-gear small.gain{color:#a7f3d0}
 .mhqb-gear small.cost{color:#fca5a5}
+.mhqb-gear:disabled{opacity:.45;box-shadow:none}
+.mhqb-gear.drop{border-top-color:#ef4444;border-right-color:#ef4444;border-bottom-color:#ef4444}
 .mhqb-tech small{display:block;font-size:11px;font-weight:700;color:#fde68a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .mhqb-act{position:absolute;inset:0;pointer-events:none;overflow:hidden}
 .mhqb-act img,.mhqb-act i{position:absolute;opacity:0}
@@ -2714,6 +2721,8 @@ const BeatQuestGearCard = ({
   base,
   on = false,
   owner = '',
+  drop = false,
+  off = false,
   onClick
 }) => {
   if (!base) return null;
@@ -2721,8 +2730,9 @@ const BeatQuestGearCard = ({
   const slot = BEAT_QUEST_GEAR_SLOTS.find(x => x.id === base.slot);
   return React.createElement("button", {
     type: "button",
-    className: "mhqb-gear",
+    className: `mhqb-gear${drop ? ' drop' : ''}`,
     "aria-pressed": on,
+    disabled: off,
     style: {
       borderLeftColor: r.color
     },
@@ -2745,6 +2755,7 @@ const BeatQuestGearSheet = ({
 }) => {
   const [slot, setSlot] = React.useState(0);
   const [part, setPart] = React.useState('weapon');
+  const [discard, setDiscard] = React.useState(false);
   const party = st.party,
     m = party.members[slot] || party.members[0],
     key = beatQuestMemberKey(m);
@@ -2788,17 +2799,32 @@ const BeatQuestGearSheet = ({
     }, b ? b.name : 'なし'));
   })), items.length ? React.createElement("div", {
     className: "mhqb-drops"
-  }, items.map(it => React.createElement(BeatQuestGearCard, {
-    key: it.uid,
-    base: BEAT_QUEST_GEAR_BY_ID[it.base],
-    on: mine[part] === it.uid,
-    owner: ownerOf(it.uid),
-    onClick: () => {
-      void beatQuestEquip(key, part, mine[part] === it.uid ? null : it.uid);
-    }
-  }))) : React.createElement("p", {
+  }, items.map(it => {
+    const worn = Object.values(st.loadout || {}).some(v => Object.values(v).includes(it.uid));
+    return React.createElement(BeatQuestGearCard, {
+      key: it.uid,
+      base: BEAT_QUEST_GEAR_BY_ID[it.base],
+      on: !discard && mine[part] === it.uid,
+      owner: ownerOf(it.uid),
+      drop: discard && !worn,
+      onClick: () => {
+        if (discard) {
+          if (!worn) void beatQuestDiscardGear(it.uid);
+          return;
+        }
+        void beatQuestEquip(key, part, mine[part] === it.uid ? null : it.uid);
+      }
+    });
+  })) : React.createElement("p", {
     className: "cnt"
-  }, React.createElement("small", null, "この枠の装備はまだ無い。遠征の落とし物で手に入る"))));
+  }, React.createElement("small", null, "この枠の装備はまだ無い。遠征の落とし物で手に入る")), React.createElement("p", {
+    className: "cnt"
+  }, "持ち物 ", st.gear.items.length, " / ", BEAT_QUEST_GEAR_MAX, React.createElement("small", null, discard ? '押すと捨てる(付けている物は捨てない)' : '')), React.createElement(PlateButton, {
+    thin: true,
+    tone: discard ? 'danger' : undefined,
+    "data-beat-quest-discard": true,
+    onClick: () => setDiscard(!discard)
+  }, discard ? '捨てるのをやめる' : '捨てる物を選ぶ')));
 };
 const BeatQuestTechSheet = ({
   party,
@@ -2903,6 +2929,8 @@ const BeatQuestBattle = ({
     onBack();
   };
   const mem = now && now.who === 'ally' ? b.members[now.i] : null;
+  const full = !!(st.gear && st.gear.items.length >= BEAT_QUEST_GEAR_MAX);
+  const [gearOpen, setGearOpen] = React.useState(false);
   const techs = mem ? mem.techs.map(id => beatQuestTechById(mem.sp, id)).filter(Boolean) : [];
   const foeTech = now && now.who === 'foe' ? beatQuestFoeTechNow(b) : null;
   const aim = foeTech && beatQuestTechTarget(foeTech) === 'one' ? beatQuestFoeAim(b) : -1;
@@ -2964,7 +2992,7 @@ const BeatQuestBattle = ({
     className: "mhqb-foe"
   }, React.createElement("img", {
     key: `art${b.log.length}`,
-    className: `art${last && last.k === 'ally' ? ' hit' : ''}`,
+    className: `art${last && last.k === 'ally' ? ' hit' : ''}${b.killed ? ' down' : ''}`,
     src: beatQuestMonImg(b.foe.sp),
     alt: "",
     draggable: false
@@ -2976,7 +3004,7 @@ const BeatQuestBattle = ({
     className: "tag"
   }, React.createElement("b", null, b.foe.name), React.createElement("small", {
     className: `k-${b.foe.kind || 'boss'}`
-  }, kind.label, "・ラウンド ", b.round), React.createElement("div", {
+  }, kind.label, "・ラウンド ", b.round, (b.foe.kind || 'boss') === 'boss' ? `/${BEAT_QUEST_BOSS_ROUNDS}` : '', b.killed ? '・撃破・追い打ち' : ''), React.createElement("div", {
     className: "mhqb-hp"
   }, React.createElement("i", {
     style: {
@@ -3030,31 +3058,43 @@ const BeatQuestBattle = ({
     className: "mhqb-panel"
   }, b.over && run && Array.isArray(run.drop) && run.drop.length && !run.dropTaken ? React.createElement(React.Fragment, null, React.createElement("h3", {
     "data-beat-quest-over": true
-  }, b.over === 'win' ? `${b.foe.name} 撃破!${b.foe.kind === 'mimic' ? ' 宝箱だった' : ''}` : `パーティが倒れた(${run.step + 1}戦目)`), React.createElement("p", {
+  }, b.over === 'win' ? `${b.foe.name} 撃破!${b.foe.kind === 'mimic' ? ' 宝箱だった' : ''}` : b.over === 'time' ? `${b.foe.name}に逃げられた(${BEAT_QUEST_BOSS_ROUNDS}ラウンド)` : `パーティが倒れた(${run.step + 1}戦目)`), React.createElement("p", {
     className: "mhqb-num"
-  }, "落とし物を1つ選ぶ"), React.createElement("div", {
+  }, full ? `持ち物がいっぱい(${BEAT_QUEST_GEAR_MAX})。捨ててから受け取る` : '落とし物を1つ選ぶ'), React.createElement("div", {
     "data-beat-quest-drops": true,
     className: "mhqb-drops"
   }, run.drop.map(id => React.createElement(BeatQuestGearCard, {
     key: id,
     base: BEAT_QUEST_GEAR_BY_ID[id],
+    off: full,
     onClick: () => {
-      void beatQuestTakeDrop(id);
+      if (!full) void beatQuestTakeDrop(id);
     }
-  })))) : b.over && run && !run.ended ? React.createElement(React.Fragment, null, React.createElement("h3", {
+  }))), full ? React.createElement("div", {
+    className: "mhqb-acts"
+  }, React.createElement(PlateButton, {
+    thin: true,
+    "data-beat-quest-drop-skip": true,
+    onClick: () => {
+      void beatQuestSkipDrop();
+    }
+  }, "受け取らない"), React.createElement(PlateButton, {
+    "data-beat-quest-drop-gear": true,
+    onClick: () => setGearOpen(true)
+  }, "捨てる物を選ぶ ▶")) : null) : b.over && run && !run.ended ? React.createElement(React.Fragment, null, React.createElement("h3", {
     "data-beat-quest-over": true
   }, b.foe.name, " 撃破!"), React.createElement("p", {
     className: "mhqb-num"
-  }, run.dropTaken ? `${BEAT_QUEST_GEAR_BY_ID[run.dropTaken].name}を手に入れた・` : '', "経験値 +", run.gained, "・次の戦いの前に体力が少し戻る"), React.createElement(PlateButton, {
+  }, run.dropTaken && BEAT_QUEST_GEAR_BY_ID[run.dropTaken] ? `${BEAT_QUEST_GEAR_BY_ID[run.dropTaken].name}を手に入れた・` : '', "経験値 +", run.gained, "・次の戦いの前に体力が少し戻る"), React.createElement(PlateButton, {
     "data-beat-quest-next": true,
     onClick: () => {
       void beatQuestRunAdvance();
     }
   }, "次の戦いへ ▶")) : b.over ? React.createElement(React.Fragment, null, React.createElement("h3", {
     "data-beat-quest-over": true
-  }, b.over === 'win' ? `${b.foe.name} 撃破! 遠征成功` : `パーティが倒れた(${run ? run.step + 1 : 1}戦目)`), React.createElement("p", {
+  }, b.over === 'win' ? `${b.foe.name} 撃破! 遠征成功` : b.over === 'time' ? `${b.foe.name}に逃げられた(${BEAT_QUEST_BOSS_ROUNDS}ラウンド)` : `パーティが倒れた(${run ? run.step + 1 : 1}戦目)`), React.createElement("p", {
     className: "mhqb-num"
-  }, run && run.dropTaken ? `${BEAT_QUEST_GEAR_BY_ID[run.dropTaken].name}を手に入れた・` : '', "ボスへのダメージ ", (st.last ? st.last.dealt : b.dealt).toLocaleString(), st.last && st.last.newBest ? '(今週の最大を更新)' : '', "・経験値 +", st.last ? st.last.exp : 0), React.createElement(PlateButton, {
+  }, run && run.dropTaken && BEAT_QUEST_GEAR_BY_ID[run.dropTaken] ? `${BEAT_QUEST_GEAR_BY_ID[run.dropTaken].name}を手に入れた・` : '', "ボスへのダメージ ", (st.last ? st.last.dealt : b.dealt).toLocaleString(), st.last && st.last.newBest ? '(今週の最大を更新)' : '', "・経験値 +", st.last ? st.last.exp : 0), React.createElement(PlateButton, {
     "data-beat-quest-close": true,
     onClick: () => {
       beatQuestCarryStop();
@@ -3095,6 +3135,9 @@ const BeatQuestBattle = ({
     key: sceneKey,
     b: b,
     onDone: sceneDone
+  }) : null, gearOpen ? React.createElement(BeatQuestGearSheet, {
+    st: st,
+    onClose: () => setGearOpen(false)
   }) : null);
 };
 const MULTI_STAMP_KEY = 'mh_multi_stamps_v1';
