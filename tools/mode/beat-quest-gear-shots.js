@@ -24,11 +24,11 @@ const INIT = () => {
 };
 // 見本の持ち物: 11品ぜんぶ + かぶり。付け方には、楽器の枠を足す前の形(武器の枠に二刀の鈴)も混ぜて、読み直しで楽器へ寄るのを確かめる
 const SEED = () => {
-  const ids = ['plain_sword', 'plain_charm', 'twin_bell', 'combo_gauntlet', 'hold_staff', 'flick_wing', 'heavy_shield', 'gamble_ring', 'heal_flower', 'mu_horn', 'cursed_mask', 'plain_sword', 'plain_charm', 'plain_sword', 'flick_wing', 'gamble_ring', 'plain_charm', 'heavy_shield'];
+  const ids = ['plain_sword', 'plain_charm', 'twin_bell', 'combo_gauntlet', 'hold_staff', 'flick_wing', 'heavy_shield', 'gamble_ring', 'heal_flower', 'mu_horn', 'cursed_mask', 'plain_sword', 'plain_charm', 'plain_sword', 'flick_wing', 'gamble_ring', 'plain_charm', 'heavy_shield', 'drum_stick', 'stone_pendant', 'metronome'];
   // 刻印つきの見本(項目の無い物は、刻印を足す前に拾った装備として読まれる)
   const INSC = { 2: [{ id: 'hold', v: 18 }], 3: [{ id: 'atk', v: 12 }, { id: 'flick', v: 20 }], 6: [{ id: 'guard', v: 9 }, { id: 'hp', v: 21 }], 7: [{ id: 'atk', v: 16 }, { id: 'outer', v: 22 }], 9: [{ id: 'atk', v: 22 }, { id: 'hold', v: 30 }, { id: 'hp', v: 25 }], 10: [{ id: 'flick', v: 31 }, { id: 'guard', v: 13 }, { id: 'outer', v: 24 }], 12: [{ id: 'hp', v: 14 }], 17: [{ id: 'guard', v: 12 }, { id: 'atk', v: 15 }] };
   localStorage.setItem('mh_beat_quest_gear_v1', JSON.stringify({ items: ids.map((base, i) => ({ uid: `gs${i + 1}`, base, ...(i === 9 || i === 10 ? { lock: true } : {}), ...(i === 17 ? { plus: 5 } : i === 0 ? { plus: 3 } : i === 6 ? { plus: 10 } : {}), ...(INSC[i] ? { insc: INSC[i] } : {}) })) }));
-  localStorage.setItem('mh_beat_quest_loadout_v1', JSON.stringify({ Mocchi: { weapon: 'gs3', charm: 'gs2', deco: 'gs8' }, Tiger: { weapon: 'gs4', charm: 'gs7' }, Pixie: { charm: 'gs9', deco: 'gs10' } }));
+  localStorage.setItem('mh_beat_quest_loadout_v1', JSON.stringify({ Mocchi: { weapon: 'gs3', charm: 'gs2', deco: 'gs8' }, Tiger: { weapon: 'gs4', charm: 'gs7' }, Pixie: { weapon: 'gs19', charm: 'gs9', deco: 'gs10', inst: 'gs21' } }));
   localStorage.setItem('mh_beat_quest_gear_book_v1', JSON.stringify({ got: { plain_sword: 5, plain_charm: 3, drum_stick: 1, future_base_ch2: 2, 'bad id': 9, twin_bell: 'x' } }));
   localStorage.setItem('mh_beat_quest_mats_v1', JSON.stringify({ shard: 128, stone: 5 }));
   localStorage.setItem('mh_beat_quest_ui_v1', JSON.stringify({ sort: 'new', seen: ids.slice(0, 14).map((_, i) => `gs${i + 1}`) }));
@@ -105,6 +105,10 @@ const MEASURE = () => {
     await page.evaluate(() => [...document.querySelectorAll('[role="dialog"] button')].find((x) => /^閉じる$/.test((x.innerText || '').trim())).click());
     await page.waitForTimeout(300);
     await click('[data-beat-quest-gear-item="plain_sword"]'); await page.waitForSelector('[data-beat-quest-gear-detail]'); await shot('06-detail-plain');
+    await page.evaluate(() => [...document.querySelectorAll('[role="dialog"] button')].find((x) => /^閉じる$/.test((x.innerText || '').trim())).click());
+    await page.waitForTimeout(300);
+    // セットの物の詳細(組の行: モッチーは 0/3 → 1/3)
+    await click('[data-beat-quest-gear-item="stone_pendant"]'); await page.waitForSelector('[data-beat-quest-gear-set-row]'); await shot('06b-detail-set');
     await page.evaluate(() => [...document.querySelectorAll('[role="dialog"] button')].find((x) => /^閉じる$/.test((x.innerText || '').trim())).click());
     await page.waitForTimeout(300);
     // 絞り込み(エピック・伝説 + 付けていない物)→ 絞った後 → 図鑑
@@ -189,6 +193,8 @@ const MEASURE = () => {
     await click('[data-beat-quest-gear-who] button:nth-child(2)'); await page.waitForSelector('[data-beat-quest-awake-why="max"]'); await shot('36-awake-max');
     await click('[data-beat-quest-gear-who] button:nth-child(3)'); await page.waitForSelector('[data-beat-quest-awake-why="lv"]'); await shot('37-awake-notyet');
     await back(); await page.waitForSelector('[data-beat-quest-gear="loadout"]');
+    // セット: ピクシーに打楽器の組を2つ(ばち・メトロノーム)付けた見本 → 線が灯り「打楽器の組 2/3」
+    await page.waitForSelector('[data-beat-quest-gear-set]'); await shot('38-loadout-set');
     if (W === SIZES[0][0] && H === SIZES[0][1]) { // 装備の絵 40個の一覧(小さい札の大きさと、鍛冶場で出す大きさ)
       await page.setViewportSize({ width: 900, height: 730 });
       await page.evaluate(() => {
