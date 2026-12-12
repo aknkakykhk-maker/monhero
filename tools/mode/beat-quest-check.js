@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // ビートクエスト(monster-hero/src/parts/39-beat-quest.jsx・2026-12-11 段1・r1211-022)の計算と、差し込み口を確かめる。
 //   node tools/mode/beat-quest-check.js
-// 見ること: 公開の印は偽で見る印の端末だけ / 保存は新しいキーだけ(壊れた値でも既定へ)/ 6レーンを3体で分ける /
+// 見ること: 公開の印(2026-12-12 体験版で真)・装備は出さない / 保存は新しいキーだけ(壊れた値でも既定へ)/ 6レーンを3体で分ける /
 //   叩くと攻撃・守るノーツ・必殺・パーティの体力 / ボスは週で決まる / 経験値は叩いた数から /
 //   演奏(30-rhythm-play.jsx)は dungeon.quest があるときだけ動く / 本体は自己ベスト・全国ランキングの前で抜ける /
 //   入口まとめは見る印の端末だけ(印の無い端末は今の2枚のまま)
@@ -17,12 +17,13 @@ const src = read('monster-hero/src/parts/39-beat-quest.jsx');
 const store = {};
 const ctx = { localStorage: { getItem: (k) => (k in store ? store[k] : null), setItem: (k, v) => { store[k] = String(v); } }, Math, Date, Number, JSON, Object, Array, Set, String, RHYTHM_LANE_COUNT: 6, RHYTHM_LIFE_MAX: 1000 };
 vm.createContext(ctx);
-vm.runInContext(`${src}\n${read('monster-hero/src/parts/80-screen-rhythm-quest.jsx').split('\n').filter((l) => /^const (BEAT_QUEST_PREVIEW_KEY|beatQuestPreviewOn|beatQuestOpen) /.test(l)).join('\n')}\nthis.Q={BEAT_QUEST_RELEASE,BEAT_QUEST_PARTY_KEY,BEAT_QUEST_BEST_KEY,BEAT_QUEST_SPECIES,BEAT_QUEST_BOSSES,BEAT_QUEST_DEFAULT_PARTY,beatQuestOpen,beatQuestNormalizeParty,beatQuestNormalizeBest,beatQuestWeeklyBoss,beatQuestWeekKey,beatQuestLevelOf,BEAT_QUEST_AWAKE,beatQuestLevelCap,beatQuestAwakeOf,beatQuestAwakenCheck,beatQuestAwaken,beatQuestMemberStats,beatQuestMemberKey,beatQuestExpToNext,beatQuestSlotOfNote,beatQuestGuardWindows,beatQuestBattleConfig,beatQuestLiveStart,beatQuestOnJudge,beatQuestSummarize,beatQuestComboMul};`, ctx);
+vm.runInContext(`${src}\n${read('monster-hero/src/parts/80-screen-rhythm-quest.jsx').split('\n').filter((l) => /^const (BEAT_QUEST_PREVIEW_KEY|beatQuestPreviewOn|beatQuestOpen) /.test(l)).join('\n')}\nthis.Q={BEAT_QUEST_RELEASE, BEAT_QUEST_TRIAL_NO_GEAR,BEAT_QUEST_PARTY_KEY,BEAT_QUEST_BEST_KEY,BEAT_QUEST_SPECIES,BEAT_QUEST_BOSSES,BEAT_QUEST_DEFAULT_PARTY,beatQuestOpen,beatQuestNormalizeParty,beatQuestNormalizeBest,beatQuestWeeklyBoss,beatQuestWeekKey,beatQuestLevelOf,BEAT_QUEST_AWAKE,beatQuestLevelCap,beatQuestAwakeOf,beatQuestAwakenCheck,beatQuestAwaken,beatQuestMemberStats,beatQuestMemberKey,beatQuestExpToNext,beatQuestSlotOfNote,beatQuestGuardWindows,beatQuestBattleConfig,beatQuestLiveStart,beatQuestOnJudge,beatQuestSummarize,beatQuestComboMul};`, ctx);
 const Q = ctx.Q;
 
 // 公開の印・見る印
-ok('公開の印は偽(段1は見る印の端末だけ)', Q.BEAT_QUEST_RELEASE === false);
-ok('見る印が無ければ開かない', Q.beatQuestOpen() === false);
+// 2026-12-12 体験版(第1章・装備なし)を公開(r1212-001 追記8)。装備はまだ出さない
+ok('公開の印は真(体験版)・装備は出さない', Q.BEAT_QUEST_RELEASE === true && Q.BEAT_QUEST_TRIAL_NO_GEAR === true);
+ok('公開の印が入っていれば、見る印が無くても開く(体験版)', Q.beatQuestOpen() === true);
 store.mh_beat_quest_preview_proto = '1';
 ok('見る印が入ると開く', Q.beatQuestOpen() === true);
 
@@ -158,7 +159,7 @@ ok('育てたマスモン(mh_masu_mons)は読むだけ(storeGet だけ・storeSe
   ok('ランキング: 週はサーバが決める(月曜4:00 JST)・上限と回数の制限がある', /date_trunc\('week', \(now\(\) at time zone 'Asia\/Tokyo'\) - interval '4 hours'\)/.test(sql) && /over_cap/.test(sql) && /'busy'/.test(sql));
   const sb = read('monster-hero/src/parts/26-supabase.jsx');
   ok('ランキング: 書く関数は検査のブラウザから本物へ届かない一覧に入っている', /SB_WRITE_RPCS[\s\S]*'beat_quest_rank_put'/.test(sb));
-  ok('ランキング: 公開の印を入れるまで送らない(試しの記録を入れない)', /const beatQuestRankOn = \(\) => typeof BEAT_QUEST_RELEASE !== 'undefined' && BEAT_QUEST_RELEASE === true;/.test(screen) && /if \(!beatQuestRankOn\(\)\) return \{ ok: false, reason: 'off' \};/.test(screen) && Q.BEAT_QUEST_RELEASE === false);
+  ok('ランキング: 公開の印を入れるまで送らない(試しの記録を入れない)', /const beatQuestRankOn = \(\) => typeof BEAT_QUEST_RELEASE !== 'undefined' && BEAT_QUEST_RELEASE === true;/.test(screen) && /if \(!beatQuestRankOn\(\)\) return \{ ok: false, reason: 'off' \};/.test(screen));
   ok('ランキング: 送るのはランキング用の記録(新しいキー)を更新したときだけ', /if \(st\.last && st\.last\.rankNew && st\.battle && st\.battle\.over/.test(screen) && /const BEAT_QUEST_RANK_KEY = 'mh_beat_quest_rank_v1';/.test(screen));
   // 指摘3: 段・敵・週は始めたときに固定し、終わりに照合する。決まった段(HARD)だけ
   ok('ランキング: 決まった段は HARD(段2)', /const BEAT_QUEST_RANK_TIER = 2;/.test(screen) && /const BEAT_QUEST_RANK_DIFF = 'HARD';/.test(screen));

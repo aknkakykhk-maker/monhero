@@ -4432,6 +4432,14 @@ const beatQuestPreviewOn = () => {
     return false;
   }
 };
+const BeatQuestTrialTag = ({
+  className = '',
+  style = null
+}) => typeof BEAT_QUEST_TRIAL_NO_GEAR !== 'undefined' && BEAT_QUEST_TRIAL_NO_GEAR ? React.createElement("span", {
+  "data-beat-quest-trial": true,
+  className: `inline-block shrink-0 whitespace-nowrap rounded-lg border border-amber-300/70 bg-slate-950/80 px-1.5 text-[11px] font-black not-italic leading-5 text-amber-200 ${className}`,
+  style: style || undefined
+}, "体験版") : null;
 const beatQuestOpen = () => BEAT_QUEST_RELEASE === true || beatQuestPreviewOn();
 const BEAT_QUEST_RANK_KEY = 'mh_beat_quest_rank_v1';
 const BEAT_QUEST_RANK_TIER = 2;
@@ -5903,7 +5911,12 @@ const RhythmBeatHubScreen = ({
     draggable: false
   }), React.createElement("div", {
     className: "mhbh-title"
-  }, React.createElement("b", null, "ビートクエスト"), React.createElement("small", null, "今週の最大 ", q.best.best.toLocaleString())), React.createElement("div", {
+  }, React.createElement("b", null, "ビートクエスト"), React.createElement(BeatQuestTrialTag, {
+    className: "mr-1 align-top",
+    style: {
+      marginTop: 4
+    }
+  }), React.createElement("small", null, "今週の最大 ", q.best.best.toLocaleString())), React.createElement("div", {
     "data-rhythm-hub-boss": true,
     className: "mhbh-boss"
   }, React.createElement("img", {
@@ -5953,7 +5966,7 @@ const RhythmBeatHubScreen = ({
     onClick: onQuest
   }, React.createElement("span", {
     className: "in"
-  }, React.createElement(BeatWave, null), "ビートバトル ▶", React.createElement(BeatWave, null))), React.createElement(PlaceRow, {
+  }, React.createElement(BeatWave, null), "ビートクエスト ▶", React.createElement(BeatWave, null))), React.createElement(PlaceRow, {
     cols: 2
   }, React.createElement(PlaceTile, {
     "data-rhythm-hub-masmon": true,
@@ -6061,7 +6074,8 @@ const BeatQuestScreen = ({
       padding: '8px 16px 0'
     }
   }, React.createElement(ScreenHead, {
-    title: "ビートクエスト",
+    title: React.createElement(React.Fragment, null, "ビートクエスト", React.createElement(BeatQuestTrialTag, null)),
+    accent: "text-white max-[359px]:text-base",
     onBack: onBack,
     backLabel: "ダンジョンへ",
     compact: true

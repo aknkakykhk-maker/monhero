@@ -9,7 +9,8 @@
 
 const BEAT_QUEST_BATTLE_CSS = `
 .mhqb-foe{position:relative;flex:1 0 200px;min-height:200px;border-radius:16px;border:1px solid #3b3566;background:radial-gradient(90% 70% at 50% 60%,#2a1650,#140f2a);overflow:hidden}
-.mhqb-foe img.art{position:absolute;left:50%;bottom:0;height:92%;max-width:80%;transform:translateX(-50%);object-fit:contain}
+.mhqb-foe img.art{position:absolute;left:50%;bottom:0;top:var(--mhqb-tag-h,76px);height:calc(100% - var(--mhqb-tag-h,76px));max-height:none;width:80%;max-width:80%;transform:translateX(-50%);object-fit:contain;object-position:50% 100%}
+/* 絵の枠は名前・体力の帯・数字の段の下から(社長 12/12「ライフバーが表に出てない？」)。段の高さは画面で測って --mhqb-tag-h に入れる */
 .mhqb-foe img.art.hit{animation:mhqbHit .6s ease-out}
 .mhqb-foe img.art.down{opacity:.45;filter:grayscale(.6)}
 @keyframes mhqbHit{0%{filter:brightness(2.2)}20%{transform:translateX(calc(-50% - 10px))}40%{transform:translateX(calc(-50% + 8px))}60%{transform:translateX(calc(-50% - 4px))}100%{transform:translateX(-50%);filter:none}}
@@ -68,6 +69,18 @@ const BEAT_QUEST_BATTLE_CSS = `
 .mhqb-panel .head small{font-size:11px;font-weight:900;color:#fbbf24;white-space:nowrap}
 .mhqb-acts{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:8px;align-items:end}
 .mhqb-log.rest{border-color:#fbbf24}
+/* 横(r1212-001 追記10・モンヒロビートと同じ縦横): 左に敵と味方、右に技の窓。向きは JS で決める(器を回したときは CSS の landscape が当たらない) */
+.mhbq.mhqb-wide{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,42%);grid-template-rows:auto minmax(0,1fr)}
+.mhbq.mhqb-wide>.mhqb-headrow{grid-column:1/-1}
+.mhbq.mhqb-wide>.mhbq-body{grid-column:1;grid-row:2;padding-bottom:8px}
+.mhbq.mhqb-wide>.mhqb-panel{grid-column:2;grid-row:2;min-height:0;overflow-y:auto;justify-content:flex-end;border-top:0;border-left:1px solid #3b3566;padding:8px 12px calc(8px + var(--mh-sa-bottom,0px))}
+.mhbq.mhqb-wide .mhqb-run{display:none}
+.mhbq.mhqb-wide .mhqb-foe{flex:1 0 112px;min-height:112px}
+.mhbq.mhqb-wide .mhqb-order{min-height:32px}
+.mhbq.mhqb-wide .mhqb-mem{flex-direction:row;flex-wrap:wrap;justify-content:center;gap:2px 6px;padding:4px}
+.mhbq.mhqb-wide .mhqb-mem img{width:32px;height:32px;border-radius:8px}
+.mhbq.mhqb-wide .mhqb-mem b{max-width:calc(100% - 40px)}
+.mhbq.mhqb-wide .mhqb-techs{grid-template-columns:minmax(0,1fr)}
 .mhqb-tsheet{display:flex;flex-direction:column;gap:8px}
 .mhqb-tsheet .who{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .mhqb-tsheet .who button{display:flex;flex-direction:column;align-items:center;gap:2px;min-height:44px;padding:4px;border-radius:12px;border:1px solid #3b3566;background:#1e1a36;color:#fff}
@@ -122,7 +135,7 @@ const BEAT_QUEST_BATTLE_CSS = `
 .mhqb-act .ring{width:64px;height:64px;margin:-32px 0 0 -32px;border-radius:999px;border:4px solid #93c5fd;animation:mhqbPop .5s ease-out .65s forwards}
 .mhqb-act .wave{left:-20%;right:-20%;top:-40px;height:60px;border-radius:999px;background:linear-gradient(90deg,rgba(249,115,22,0),#fb923c 30%,#fde68a 50%,#fb923c 70%,rgba(249,115,22,0));animation:mhqbWave .8s ease-in forwards}
 @keyframes mhqbWave{0%{opacity:1;transform:translateY(0)}100%{opacity:0;transform:translateY(160px)}}
-@media (max-height:640px){.mhqb-order{display:none}.mhqb-foe{flex-basis:130px;min-height:130px}.mhqb-foe img.art{height:70%}.mhqb-run .step{padding:2px}.mhqb-run .step small{display:none}.mhqb-run .step img,.mhqb-run .step i{width:28px;height:28px;flex-basis:28px}}
+@media (max-height:640px){.mhqb-order{display:none}.mhqb-foe{flex-basis:130px;min-height:130px}.mhbq:not(.mhqb-wide) .mhqb-foe .tag .mhqb-num{display:none}.mhqb-run .step{padding:2px}.mhqb-run .step small{display:none}.mhqb-run .step img,.mhqb-run .step i{width:28px;height:28px;flex-basis:28px}}
 
 .mhqs{position:fixed;inset:0;z-index:60;overflow:hidden;background:radial-gradient(80% 60% at 50% 35%,#2a1650,#0b0820);animation:mhqsIn .16s ease-out,mhqsOut .2s 2.2s ease-in forwards}
 .mhqs.big{animation:mhqsIn .16s ease-out,mhqsBg 1.3s .4s ease-out,mhqsOut .2s 2.2s ease-in forwards}
@@ -513,8 +526,40 @@ const BeatQuestTechSheet = ({ party, onClose }) => {
   );
 };
 
+// いま横に見えているか(端末を横にした・「横画面」ボタンで器を回した の両方。モンヒロビートの縦横と同じ値を読む)
+const useBeatQuestWide = () => {
+  const read = () => (typeof orientationIsLandscape === 'function' ? !!orientationIsLandscape() : false);
+  const [wide, setWide] = React.useState(read);
+  React.useEffect(() => {
+    const on = () => setWide(read());
+    on();
+    const off = typeof RHYTHM_VIEW_ROTATION !== 'undefined' && RHYTHM_VIEW_ROTATION && typeof RHYTHM_VIEW_ROTATION.subscribe === 'function' ? RHYTHM_VIEW_ROTATION.subscribe(on) : null;
+    const mql = typeof window !== 'undefined' && typeof window.matchMedia === 'function' ? window.matchMedia('(orientation: landscape)') : null;
+    if (mql) { if (mql.addEventListener) mql.addEventListener('change', on); else if (mql.addListener) mql.addListener(on); }
+    if (typeof window !== 'undefined') window.addEventListener('resize', on);
+    return () => {
+      if (typeof off === 'function') off();
+      if (mql) { if (mql.removeEventListener) mql.removeEventListener('change', on); else if (mql.removeListener) mql.removeListener(on); }
+      if (typeof window !== 'undefined') window.removeEventListener('resize', on);
+    };
+  }, []);
+  return wide;
+};
 const BeatQuestBattle = ({ st, onBack, onPlay }) => {
   const b = st.battle;
+  const wide = useBeatQuestWide();
+  // 敵の名前・体力の帯の段の下端(絵の枠の上端にする)。幅や名前の長さで段の高さが変わるので測る
+  const tagRef = React.useRef(null);
+  const [tagH, setTagH] = React.useState(76);
+  React.useLayoutEffect(() => {
+    const el = tagRef.current; if (!el) return undefined;
+    const fit = () => { const h = Math.ceil(el.offsetTop + el.offsetHeight + 6); setTagH((h0) => (h0 === h ? h0 : h)); };
+    fit();
+    const ro = typeof ResizeObserver === 'function' ? new ResizeObserver(fit) : null;
+    if (ro) ro.observe(el);
+    if (typeof window !== 'undefined') window.addEventListener('resize', fit);
+    return () => { if (ro) ro.disconnect(); if (typeof window !== 'undefined') window.removeEventListener('resize', fit); };
+  }, [wide]);
   const boss0 = BEAT_QUEST_TURN_BOSSES.find((x) => x.id === b.bossId) || beatQuestTurnWeeklyBoss();
   const boss = { ...boss0, songId: b.songId || boss0.songId }; // 譜面の音は遠征のあいだ今週のボスの曲
   const run = b.run || null;
@@ -557,8 +602,8 @@ const BeatQuestBattle = ({ st, onBack, onPlay }) => {
   React.useEffect(() => { if (sceneWant) setScene(true); }, [sceneKey]);
   const sceneDone = () => { BEAT_QUEST_SCENE_SEEN.key = sceneKey; setScene(false); };
   return (
-    <div data-mh-screen data-beat-quest data-beat-quest-battle className="mhbq"><style>{BEAT_QUEST_CSS + BEAT_QUEST_BATTLE_CSS}</style>
-      <div style={{ padding: '8px 16px 0' }}><ScreenHead title="ビートクエスト" onBack={back} backLabel="ダンジョンへ" compact /></div>
+    <div data-mh-screen data-beat-quest data-beat-quest-battle data-beat-quest-wide={wide ? '1' : '0'} className={`mhbq${wide ? ' mhqb-wide' : ''}`}><style>{BEAT_QUEST_CSS + BEAT_QUEST_BATTLE_CSS}</style>
+      <div className="mhqb-headrow" style={{ padding: '8px 16px 0' }}><ScreenHead title="ビートクエスト" onBack={back} backLabel="ダンジョンへ" compact right={typeof RhythmOrientationButton === 'function' ? <RhythmOrientationButton /> : null} /></div>
       <div className="mhbq-body overflow-y-auto">
         {run ? (
           <div data-beat-quest-run className="mhqb-run">
@@ -574,10 +619,10 @@ const BeatQuestBattle = ({ st, onBack, onPlay }) => {
             })}
           </div>
         ) : null}
-        <div data-beat-quest-foe className="mhqb-foe">
+        <div data-beat-quest-foe className="mhqb-foe" style={{ '--mhqb-tag-h': `${tagH}px` }}>
           <img key={`art${b.log.length}`} className={`art${last && last.k === 'ally' ? ' hit' : ''}${b.killed ? ' down' : ''}`} src={beatQuestMonImg(b.foe.sp)} alt="" draggable={false} />
           <BeatQuestAllyAct key={`act${b.log.length}`} log={last} sp={last && last.k === 'ally' ? b.members[last.i].sp : ''} />
-          <div className="tag"><b>{b.foe.name}</b><small className={`k-${b.foe.kind || 'boss'}`}>{kind.label}・ラウンド {b.round}{(b.foe.kind || 'boss') === 'boss' ? `/${BEAT_QUEST_BOSS_ROUNDS}` : ''}{b.killed ? '・撃破・追い打ち' : ''}</small>
+          <div ref={tagRef} className="tag"><b>{b.foe.name}</b><small className={`k-${b.foe.kind || 'boss'}`}>{kind.label}・ラウンド {b.round}{(b.foe.kind || 'boss') === 'boss' ? `/${BEAT_QUEST_BOSS_ROUNDS}` : ''}{b.killed ? '・撃破・追い打ち' : ''}</small>
             <div className="mhqb-hp"><i style={{ width: `${(b.foe.hp / b.foe.hpMax) * 100}%`, background: '#ef4444' }} /></div>
             <div className="mhqb-num">{b.foe.hp.toLocaleString()} / {b.foe.hpMax.toLocaleString()}<span data-beat-quest-spd className="mhqb-spd">速さ {b.foe.speed}</span></div></div>
         </div>
