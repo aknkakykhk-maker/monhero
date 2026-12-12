@@ -146,7 +146,7 @@ const multi = read('monster-hero/src/parts/77-screen-rhythm-multi.jsx');
 ok('印の無い端末は今の2枚(RhythmDungeonModeTiles)のまま', multi.includes(": ms.multi && ms.onDungeon && typeof RhythmDungeonModeTiles === 'function' && <RhythmDungeonModeTiles onDungeon={ms.onDungeon} onEndless={ms.onEndless} />}") && multi.includes('ms.onHub && typeof RhythmBeatHubTile'));
 const screen = read('monster-hero/src/parts/80-screen-rhythm-quest.jsx');
 const sKeys = [...screen.matchAll(/'(mh_[a-z0-9_]+)'/g)].map((m) => m[1]);
-ok('画面の部品も既存の mh_* を直接書かない(出てくるのは新しい見る印と、読むだけの育てたマスモン・ブリーダーの名前・物語の進み具合の新しいキー)', sKeys.every((k) => k === 'mh_beat_quest_preview_proto' || k === 'mh_masu_mons' || k === 'mh_breeder_name' || k === 'mh_beat_quest_story_v1'), sKeys.join(','));
+ok('画面の部品も既存の mh_* を直接書かない(出てくるのは新しい見る印と、読むだけの育てたマスモン・ブリーダーの名前・物語の進み具合とランキング用の記録の新しいキー)', sKeys.every((k) => k === 'mh_beat_quest_preview_proto' || k === 'mh_masu_mons' || k === 'mh_breeder_name' || k === 'mh_beat_quest_story_v1' || k === 'mh_beat_quest_rank_v1'), sKeys.join(','));
 ok('ブリーダーの名前(mh_breeder_name)は読むだけ(ランキングに出す名前)', !/storeSet\(\s*'mh_breeder_name'/.test(screen));
 ok('育てたマスモン(mh_masu_mons)は読むだけ(storeGet だけ・storeSet しない)', !/storeSet\(\s*'mh_masu_mons'/.test(screen) && /storeGet\('mh_masu_mons'/.test(screen));
 
@@ -159,7 +159,15 @@ ok('育てたマスモン(mh_masu_mons)は読むだけ(storeGet だけ・storeSe
   const sb = read('monster-hero/src/parts/26-supabase.jsx');
   ok('ランキング: 書く関数は検査のブラウザから本物へ届かない一覧に入っている', /SB_WRITE_RPCS[\s\S]*'beat_quest_rank_put'/.test(sb));
   ok('ランキング: 公開の印を入れるまで送らない(試しの記録を入れない)', /const beatQuestRankOn = \(\) => typeof BEAT_QUEST_RELEASE !== 'undefined' && BEAT_QUEST_RELEASE === true;/.test(screen) && /if \(!beatQuestRankOn\(\)\) return \{ ok: false, reason: 'off' \};/.test(screen) && Q.BEAT_QUEST_RELEASE === false);
-  ok('ランキング: 送るのは自己ベストを更新したときだけ', /if \(st\.last && st\.last\.newBest && st\.battle && st\.battle\.over/.test(screen));
+  ok('ランキング: 送るのはランキング用の記録(新しいキー)を更新したときだけ', /if \(st\.last && st\.last\.rankNew && st\.battle && st\.battle\.over/.test(screen) && /const BEAT_QUEST_RANK_KEY = 'mh_beat_quest_rank_v1';/.test(screen));
+  // 指摘3: 段・敵・週は始めたときに固定し、終わりに照合する。決まった段(HARD)だけ
+  ok('ランキング: 決まった段は HARD(段2)', /const BEAT_QUEST_RANK_TIER = 2;/.test(screen) && /const BEAT_QUEST_RANK_DIFF = 'HARD';/.test(screen));
+  ok('ランキング: 遠征を始めたときに段・敵・週を run.cond に固定する', /battle\.run = \{ \.\.\.battle\.run, cond: beatQuestRankCond\(tier, boss, now\) \}/.test(screen));
+  ok('ランキング: 終わりは始めたときの条件で照合する(週・敵を引き直さない)', /beatQuestRankOn\(\) && beatQuestRankCondOk\(cond, battle\)/.test(screen) && !/bossId: beatQuestTurnWeeklyBoss\(\)\.id/.test(screen) && /period: r\.week/.test(screen));
+  // 指摘9: 送れなかった記録は開いたときに一度だけ送り直す
+  ok('ランキング: 送れなかった記録は開いたときに一度だけ送り直す', /beatQuestRankRetryOnce/.test(screen) && /let beatQuestRankRetried = false;/.test(screen) && /beatQuestRankRetried = true;/.test(screen));
+  const sql2 = read('supabase/migrations/202612120002_beat_quest_rank_period.sql');
+  ok('ランキング: 始めた週(period)を受ける関数は差し替えだけ(表に触らない)・先週は1時間以内だけ・それ以外は late', /create or replace function public\.beat_quest_rank_put/.test(sql2) && !/create table|alter table|drop |truncate|delete from/i.test(sql2) && /interval '1 hour'/.test(sql2) && /'late'/.test(sql2));
 }
 
 console.log(ng ? `\nNG ${ng} 件` : '\nすべて OK');
