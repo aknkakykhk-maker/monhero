@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: f316960945bf8592
+// generated-sha256: 27de7a5363f24eab
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -16126,7 +16126,8 @@ const imageKeepAlive = (() => {
     } catch (e) { return; }
     while (held.size > IMAGE_KEEP_MAX) held.delete(held.keys().next().value);
   };
-  const fromImg = (im) => keep(im.currentSrc || im.src, im.getAttribute('crossorigin'));
+  // loading="lazy" でまだ読んでいない絵は握らない(握ると画面の外の絵まで先に読んでしまう)。読み終わりの load で握る(2026-12-12)
+  const fromImg = (im) => { if (im.loading === 'lazy' && !im.complete) return; keep(im.currentSrc || im.src, im.getAttribute('crossorigin')); };
   const URL_IN_STYLE = /url\(\s*["']?([^"')]+)["']?\s*\)/g;
   const fromStyle = (el) => {
     const st = el.getAttribute('style');
@@ -21458,6 +21459,8 @@ const BattleFxRenewMark = () => (
 // ★保存は新しいキーだけ(CLAUDE.md ⑦)。既存のキーは読まない・書かない。読み込みは壊れた値でも既定値へ落とす
 //   mh_crash_watch_v1 … いまの様子 { v:1, open, screen, mode, since, beat }(1つだけ・上書き)
 //   mh_crash_log_v1   … 落ちた記録の一覧(新しい順・最大 CRASH_LOG_MAX 件){ at, screen, mode, playedSec, mem, device, seen }
+//   (2026-12-12 r1210-002 社長「パソコンとつなぐのは無理」→ 落ちる直前の足あと trail を、上の2つの値に項目として足した。
+//    古い記録に trail が無くても読める。送るときは crash_reports の trail 列。列がまだ無ければ trail を外して送り直す)
 // ★ゲームの数字・セーブデータ・ランキングには触れない
 // ★落ちた記録は、次に起動したときに1件ずつサーバーの crash_reports 表へ送る(2026-12-10 r1210-027 窓口・社長「落ちた記録を集める仕組みは必ず作る」)。
 //   送るのは 時刻・画面・遊んでいた時間・JS のメモリ・端末の種類(OS と Chrome の版)・端末のメモリの量・JS の上限・最後に鳴らした曲・ゲームの版 だけ。
@@ -21482,7 +21485,8 @@ const crashLogNormalize = (v) => (Array.isArray(v) ? v : []).filter((e) => e && 
     playedSec: Number.isFinite(Number(e.playedSec)) ? Math.max(0, Math.round(Number(e.playedSec))) : 0,
     mem: Number.isFinite(Number(e.mem)) ? Math.round(Number(e.mem)) : null, device: typeof e.device === 'string' ? e.device.slice(0, 60) : '', seen: e.seen === true,
     song: typeof e.song === 'string' ? e.song.slice(0, 60) : '', gb: Number.isFinite(Number(e.gb)) && Number(e.gb) > 0 ? Number(e.gb) : null,
-    heap: Number.isFinite(Number(e.heap)) && Number(e.heap) > 0 ? Math.round(Number(e.heap)) : null, ver: typeof e.ver === 'string' ? e.ver.slice(0, 20) : '', sent: e.sent === true }))
+    heap: Number.isFinite(Number(e.heap)) && Number(e.heap) > 0 ? Math.round(Number(e.heap)) : null, ver: typeof e.ver === 'string' ? e.ver.slice(0, 20) : '', sent: e.sent === true,
+    trail: crashTrailText(e.trail) }))
   .slice(0, CRASH_LOG_MAX);
 // 端末の種類(知らせの中に出して、テスターさんが送ってくれたときに分かるように)。名前と OS の版だけ
 const crashWatchDevice = () => {
@@ -21505,10 +21509,31 @@ const crashWatchMem = () => {
 // 端末のメモリの量(GB・Android の Chrome などが教える)と、JS が使える上限(MB・32bit 版の Chrome は小さい)。分からなければ null
 const crashWatchDeviceGb = () => { try { const v = Number(typeof navigator !== 'undefined' && navigator.deviceMemory); return Number.isFinite(v) && v > 0 ? v : null; } catch (e) { return null; } };
 const crashWatchHeapLimit = () => { try { const m = typeof performance !== 'undefined' && performance.memory; return m && Number.isFinite(m.jsHeapSizeLimit) ? Math.round(m.jsHeapSizeLimit / 1048576) : null; } catch (e) { return null; } };
+// 落ちる直前の足あと(2026-12-12 r1210-002)。画面・曲が変わったときと、前に出ている間の15秒ごとに1つ足し、新しい CRASH_TRAIL_MAX 個だけ持つ。
+//   1つは「起動からの秒 画面 m:JSのMB n:部品の数 i:絵の数 c:canvasの画素(百万)」の短い文字(曲が変わったときは「秒 ♪曲」)。
+//   頭に画面の大きさと画素の密度を1つ置く。名前・ID・セーブデータは入れない
+const CRASH_TRAIL_MAX = 30;
+const crashTrailHead = () => { try { return `${Math.round(window.innerWidth)}x${Math.round(window.innerHeight)}@${Math.round((Number(window.devicePixelRatio) || 1) * 100) / 100}`; } catch (e) { return ''; } };
+const crashTrailSample = () => {
+  const out = {};
+  try {
+    if (typeof document === 'undefined') return out;
+    out.n = document.getElementsByTagName('*').length;
+    out.i = document.images.length;
+    let px = 0; const cs = document.getElementsByTagName('canvas');
+    for (let k = 0; k < cs.length; k++) px += (cs[k].width || 0) * (cs[k].height || 0);
+    out.c = Math.round(px / 100000) / 10;
+  } catch (e) {}
+  return out;
+};
+const crashTrailText = (v) => (typeof v === 'string' ? v.slice(0, 1500) : '');
 const crashWatchBuild = () => { try { return typeof window !== 'undefined' && typeof window.__mhBuildDate === 'string' ? window.__mhBuildDate.slice(0, 20) : ''; } catch (e) { return ''; } };
 // 起動したときに1回だけ: 前回の「開いている」が残っていれば記録に足す。そのあと今回の分を書き始める
 const CRASH_WATCH = (() => {
-  const state = { screen: '', mode: '', since: Date.now(), open: true, mem: null, song: '', ver: crashWatchBuild() };
+  const state = { screen: '', mode: '', since: Date.now(), open: true, mem: null, song: '', ver: crashWatchBuild(), trail: [] };
+  const sec = () => Math.round((Date.now() - state.since) / 1000);
+  const step = (text) => { state.trail.push(text); if (state.trail.length > CRASH_TRAIL_MAX) state.trail.splice(0, state.trail.length - CRASH_TRAIL_MAX); };
+  const stepNow = () => { const x = crashTrailSample(); step(`${sec()} ${(state.screen + (state.mode ? '/' + state.mode : '')).slice(0, 28) || '-'} m${state.mem == null ? '?' : state.mem} n${x.n == null ? '?' : x.n} i${x.i == null ? '?' : x.i} c${x.c == null ? '?' : x.c}`); };
   try {
     const prev = crashWatchRead(CRASH_WATCH_KEY, null);
     const beat = prev && Number(prev.beat);
@@ -21518,11 +21543,13 @@ const CRASH_WATCH = (() => {
       log.unshift({ at: beat, screen: typeof prev.screen === 'string' ? prev.screen : '', mode: typeof prev.mode === 'string' ? prev.mode : '',
         playedSec: Number.isFinite(since) ? Math.max(0, Math.round((beat - since) / 1000)) : 0,
         mem: Number.isFinite(Number(prev.mem)) ? Number(prev.mem) : null, device: crashWatchDevice(), seen: false,
-        song: typeof prev.song === 'string' ? prev.song : '', gb: crashWatchDeviceGb(), heap: crashWatchHeapLimit(), ver: typeof prev.ver === 'string' ? prev.ver : '', sent: false });
+        song: typeof prev.song === 'string' ? prev.song : '', gb: crashWatchDeviceGb(), heap: crashWatchHeapLimit(), ver: typeof prev.ver === 'string' ? prev.ver : '', sent: false,
+        trail: crashTrailText(prev.trail) });
       crashWatchWrite(CRASH_LOG_KEY, crashLogNormalize(log));
     }
   } catch (e) {}
-  const save = () => crashWatchWrite(CRASH_WATCH_KEY, { v: 1, open: state.open, screen: state.screen, mode: state.mode, since: state.since, beat: Date.now(), mem: state.mem, song: state.song, ver: state.ver });
+  const save = () => crashWatchWrite(CRASH_WATCH_KEY, { v: 1, open: state.open, screen: state.screen, mode: state.mode, since: state.since, beat: Date.now(), mem: state.mem, song: state.song, ver: state.ver,
+    trail: crashTrailText([crashTrailHead(), ...state.trail].join(';')) });
   const visible = () => typeof document === 'undefined' || document.visibilityState !== 'hidden';
   state.open = visible();
   save();
@@ -21532,7 +21559,7 @@ const CRASH_WATCH = (() => {
   if (typeof window !== 'undefined') {
     window.addEventListener('pagehide', () => { state.open = false; save(); });
     window.addEventListener('pageshow', () => { state.open = visible(); save(); });
-    const beat = setInterval(() => { if (!state.open) return; state.mem = crashWatchMem(); save(); }, CRASH_WATCH_BEAT_MS);
+    const beat = setInterval(() => { if (!state.open) return; state.mem = crashWatchMem(); stepNow(); save(); }, CRASH_WATCH_BEAT_MS);
     // 検査の中(node)では、この繰り返しがプロセスを抜けさせないので unref する(10-core.jsx と同じ扱い)
     if (beat && typeof beat.unref === 'function') beat.unref();
   }
@@ -21542,6 +21569,7 @@ const CRASH_WATCH = (() => {
       const s = String(screen || ''), m = String(mode || '');
       if (s === state.screen && m === state.mode) return;
       state.screen = s; state.mode = m; state.mem = crashWatchMem();
+      stepNow();
       if (state.open) save();
     },
     // モンヒロビートの曲を鳴らし始めた(14-audio.jsx の startRhythmTrack が呼ぶ。試聴も含む)
@@ -21549,6 +21577,7 @@ const CRASH_WATCH = (() => {
       const s = String(id || '').slice(0, 60);
       if (s === state.song) return;
       state.song = s;
+      step(`${sec()} ♪${s.slice(0, 30)}`);
       if (state.open) save();
     },
     // まだ知らせていない記録(新しい順)
@@ -21560,14 +21589,17 @@ const CRASH_WATCH = (() => {
 // まだ送っていない落ちた記録を crash_reports 表へ送る(起動して少し待ってから1回。表が無い・通信できないときは次の起動で)
 const CRASH_REPORT_MAX_AGE_MS = 14 * 86400000;
 const crashReportRow = (e) => ({ crashed_at: new Date(e.at).toISOString(), screen: e.screen, mode: e.mode, played_sec: e.playedSec,
-  mem_mb: e.mem, device: e.device, device_gb: e.gb, heap_limit_mb: e.heap, song: e.song, build: e.ver });
+  mem_mb: e.mem, device: e.device, device_gb: e.gb, heap_limit_mb: e.heap, song: e.song, build: e.ver, trail: e.trail || null });
 const crashReportSend = async () => {
   try {
     if (typeof fetch !== 'function' || typeof SUPABASE_URL !== 'string') return;
     const log = crashLogNormalize(crashWatchRead(CRASH_LOG_KEY, []));
     const todo = log.filter((e) => !e.sent && Date.now() - e.at < CRASH_REPORT_MAX_AGE_MS);
     if (!todo.length) return;
-    const res = await fetch(`${SUPABASE_URL}/rest/v1/crash_reports`, { method: 'POST', headers: { ...SB_HEADERS, Prefer: 'return=minimal' }, body: JSON.stringify(todo.map(crashReportRow)) });
+    const post = (rows) => fetch(`${SUPABASE_URL}/rest/v1/crash_reports`, { method: 'POST', headers: { ...SB_HEADERS, Prefer: 'return=minimal' }, body: JSON.stringify(rows) });
+    let res = await post(todo.map(crashReportRow));
+    // trail の列がまだ表に無い(400)ときは、trail を外して前と同じ形で送る。列は全部の行でそろえる(PostgREST は行ごとに違う列を受けない)
+    if (res && res.status === 400) res = await post(todo.map((e) => { const r = crashReportRow(e); delete r.trail; return r; }));
     if (!res || !res.ok) return;
     const sentAt = new Set(todo.map((e) => e.at));
     crashWatchWrite(CRASH_LOG_KEY, crashLogNormalize(crashWatchRead(CRASH_LOG_KEY, [])).map((e) => (sentAt.has(e.at) ? { ...e, sent: true } : e)));
@@ -27590,7 +27622,8 @@ const RhythmSongArt=({song,large=false,marked=true,onZoom=null,listenMark=false,
   const zoomable=!!src&&typeof onZoom==='function';
   const inner=<>
     {src
-      ?<img src={shownSrc} alt="" className="absolute inset-0 h-full w-full object-cover" onError={shownSrc!==src?e=>{const el=e.currentTarget;if(el&&el.getAttribute('src')!==src)el.setAttribute('src',src);}:undefined}/>
+      // 小さい札は画面に近づいてから読む・解く(2026-12-12 r1210-002 曲えらびの一覧で、画面の外のジャケットまで読んでいた)。箱の大きさは決まっているので並びは動かない
+      ?<img src={shownSrc} alt="" {...(large?{}:{loading:'lazy',decoding:'async'})} className="absolute inset-0 h-full w-full object-cover" onError={shownSrc!==src?e=>{const el=e.currentTarget;if(el&&el.getAttribute('src')!==src)el.setAttribute('src',src);}:undefined}/>
       :<b aria-hidden="true" className={`absolute inset-0 flex items-center justify-center font-black text-white/90 ${large?'text-5xl':'text-xl'}`}
         style={{textShadow:'0 2px 8px rgba(2,6,23,.55)'}}>{initial}</b>}
     {/* まだ一度も遊んでいない曲は、ジャケットの左上の角に「NEW」の小さな帯を出す(行の字・曲の時間・BPM には重ならない) */}
@@ -28021,6 +28054,7 @@ const RhythmSongSelect=({songs,difficulties,bestRecords,onPlay,notice=null,notic
         if(row){const nb=node.getBoundingClientRect(),rb=row.getBoundingClientRect();node.scrollTop+=Math.round(rb.top-nb.top-(node.clientHeight-rb.height)/2);}
       }
       loopReadyRef.current=true;
+      updateShadowLive();
     };
     put();
     // 一覧の高さは外部CDNのTailwindが届いてから決まる。最初に測った時点ではまだ
@@ -28032,9 +28066,32 @@ const RhythmSongSelect=({songs,difficulties,bestRecords,onPlay,notice=null,notic
     }
     return ()=>{if(observer)observer.disconnect();loopReadyRef.current=false;};
   },[loopEnabled,rows.length,state.sort,state.desc]);
+  // 輪の前と後ろの組(影)は、本体の組の端が画面に近づくまで、同じ高さの空の箱にしておく
+  //   (2026-12-12 r1210-002 Android で曲えらびの最中に落ちる件・3組ぶんの部品 約8,700個をいつも作っていた)。
+  //   箱の高さは本体の組の実の高さ(mainBlockH)なので、一覧の全体の高さ・輪の継ぎ目の位置は前と同じ。測る前は今までどおり全部作る
+  const mainBlockRef=React.useRef(null);
+  const [mainBlockH,setMainBlockH]=React.useState(0);
+  const [shadowLive,setShadowLive]=React.useState('11'); // 前の影・後ろの影を作るか('1'=作る)
+  const updateShadowLive=()=>{
+    const el=listRef.current,main=mainBlockRef.current;
+    if(!el||!main)return;
+    const lr=el.getBoundingClientRect(),mr=main.getBoundingClientRect();
+    const near=Math.max(1200,el.clientHeight*2); // 速く払っても、見える前に作り終える幅
+    const next=`${mr.top>lr.top-near?1:0}${mr.bottom<lr.bottom+near?1:0}`;
+    setShadowLive(old=>old===next?old:next);
+  };
+  React.useEffect(()=>{
+    const el=mainBlockRef.current;
+    if(!el||!loopEnabled||typeof ResizeObserver!=='function')return undefined;
+    const measure=()=>{const h=Math.round(el.getBoundingClientRect().height);setMainBlockH(old=>Math.abs(old-h)>=1?h:old);updateShadowLive();};
+    measure();
+    let ro=null;try{ro=new ResizeObserver(measure);ro.observe(el);}catch(e){ro=null;}
+    return()=>{if(ro)ro.disconnect();};
+  },[loopEnabled,rows.length]);
   const handleListScroll=()=>{
     const el=listRef.current;
     rememberTop();
+    updateShadowLive();
     if(!el||!loopEnabled)return;
     // ResizeObserver が無い端末でも、動かし始めた時点で輪に入れるようにしておく
     if(!loopReadyRef.current){
@@ -28049,9 +28106,14 @@ const RhythmSongSelect=({songs,difficulties,bestRecords,onPlay,notice=null,notic
       const block=blockHeight(node);
       if(block<=0)return;
       const top=node.scrollTop;
-      if(top<block*0.5)node.scrollTop=top+block;
-      else if(top>block*1.5)node.scrollTop=top-block;
+      if(top<block*0.5||top>block*1.5){
+        // 飛んだ先の影を先に作ってから飛ぶ(作る前に飛ぶと、一瞬空の箱が見える)
+        const sync=typeof ReactDOM!=='undefined'&&ReactDOM&&typeof ReactDOM.flushSync==='function'?ReactDOM.flushSync:(f=>f());
+        try{sync(()=>setShadowLive('11'));}catch(e){setShadowLive('11');}
+        node.scrollTop=top<block*0.5?top+block:top-block;
+      }
       rememberTop();
+      updateShadowLive();
     },140);
   };
   React.useEffect(()=>()=>{if(settleRef.current)clearTimeout(settleRef.current);},[]);
@@ -28121,7 +28183,11 @@ const RhythmSongSelect=({songs,difficulties,bestRecords,onPlay,notice=null,notic
   // 曲の一覧の行(2026-11-28 r1126-104 案A)。中身を決める値(行・選んでいる曲・自己ベスト・難易度・イベント・お気に入り・はじめての1曲・
   //   買った曲・案内の目印)が変わったときだけ作り直す。裏クイックの WAVE が進んだだけでは作り直さない(見え方は前と同じ)
   const songRowsSpotKey=['achievement','songLevel'].map(spot).join('|');
-  const songRowsList=React.useMemo(()=><ul className="space-y-0.5">{blocks.map(copy=>rows.map(row=>{
+  // 影の組は、作るときも画面の外にある間は描かない(content-visibility)。作らないときは同じ高さの空の箱
+  const songRowsList=React.useMemo(()=><div className="space-y-0.5">{blocks.map(copy=>copy!==1&&mainBlockH>0&&shadowLive[copy===0?0:1]!=='1'
+    ?<div key={copy} aria-hidden="true" data-rhythm-song-block="shadow-idle" style={{height:`${mainBlockH}px`}}/>
+    :<ul key={copy} ref={copy===1?mainBlockRef:undefined} data-rhythm-song-block={copy===1?'main':'shadow'} className="space-y-0.5"
+    style={copy!==1&&mainBlockH>0?{contentVisibility:'auto',containIntrinsicSize:`${mainBlockH}px`}:undefined}>{rows.map(row=>{
           const entry=row.entry;
           const main=copy===1;
           const selected=!!song&&entry.songId===song.songId;
@@ -28214,8 +28280,8 @@ const RhythmSongSelect=({songs,difficulties,bestRecords,onPlay,notice=null,notic
               </span>
             </button>
           </li>;
-        }))}</ul>,
-    [rows,blocks.length,song?song.songId:'',bestRecords,difficultiesKey,difficulty?difficulty.id:'',eventKey,favoritesKey,firstSongId,songLock?songLock.owned:null,unlockAll,songRowsSpotKey,RHYTHM_BEAT_RANK_PASS.on]);
+        })}</ul>)}</div>,
+    [mainBlockH,shadowLive,rows,blocks.length,song?song.songId:'',bestRecords,difficultiesKey,difficulty?difficulty.id:'',eventKey,favoritesKey,firstSongId,songLock?songLock.owned:null,unlockAll,songRowsSpotKey,RHYTHM_BEAT_RANK_PASS.on]);
   return <div data-rhythm-song-select data-rhythm-song-genre={genre?genre.id:'all'} className="flex min-h-0 flex-1 flex-col landscape:flex-row">
     {/* 曲の一覧。案内(notice)はスクロールの**外**へ置き、動くのは曲の並びだけにする。
         中に入れていたときは、曲を探して指を動かすと案内も一緒に流れて場所を食っていた
@@ -31460,7 +31526,8 @@ const RhythmTapTest=({song,difficulty,settings:settingsIn,bestRecord,monsterEntr
     const host=stageHostRef.current;
     if(!host||!stageFxOn||stageGl||typeof window==='undefined'||typeof document==='undefined')return undefined;
     let alive=true,made=[],timer=0,lastKey='';
-    const toUrl=canvas=>new Promise(resolve=>{try{canvas.toBlob(blob=>resolve(blob?URL.createObjectURL(blob):null),'image/png');}catch(e){resolve(null);}});
+    // 焼き終えた板は大きさ0にして、ごみ集めを待たずに中身を手放す(画面の2倍の高さの板が曲ごとに残らないように)
+    const toUrl=canvas=>new Promise(resolve=>{const done=url=>{try{canvas.width=0;canvas.height=0;}catch(e){}resolve(url);};try{canvas.toBlob(blob=>done(blob?URL.createObjectURL(blob):null),'image/png');}catch(e){done(null);}});
     const bake=async()=>{
       const w=host.clientWidth,h=host.clientHeight;
       if(!(w>0&&h>0))return;
@@ -31468,19 +31535,23 @@ const RhythmTapTest=({song,difficulty,settings:settingsIn,bestRecord,monsterEntr
       // 画質「標準」は1.25倍、「省電力」は1倍
       const cap=renderQualityStill==='STANDARD'?1.25:rhythmRenderQualityCap(renderQualityStill,1.5);
       const scale=Math.min(cap,Math.max(1,Number(window.devicePixelRatio)||1));
-      const key=`${w}x${h}@${scale}`;
+      // 出す物だけ焼く(2026-12-11 r1210-002 Android で落ちる件): 光だけなら粒を、粒が「少し」なら奥の粒を作らない。
+      //   粒の板は画面の2倍の高さで、出さない分まで作ると GPU の置き場を無駄に使う
+      const key=`${w}x${h}@${scale}/${stageBeamOn?1:0}${stageSparks}`;
       if(key===lastKey)return;
       lastKey=key;
       const canvasOf=(cw,ch)=>{const c=document.createElement('canvas');c.width=Math.max(1,Math.round(cw*scale));c.height=Math.max(1,Math.round(ch*scale));const g=c.getContext('2d');if(g)g.setTransform(scale,0,0,scale,0,0);return [c,g];};
       const bw=.38*w,bh=1.35*h;
-      const beams=await Promise.all(RHYTHM_STAGE_BEAM_COLORS.map(color=>{const [c,g]=canvasOf(bw,bh);if(!g)return null;rhythmDrawStageBeam(g,0,0,bw,bh,0,color,1);return toUrl(c);}));
-      const sparks=await Promise.all(RHYTHM_STAGE_SPARKS.map(layer=>{
+      const beams=stageBeamOn?await Promise.all(RHYTHM_STAGE_BEAM_COLORS.map(color=>{const [c,g]=canvasOf(bw,bh);if(!g)return null;rhythmDrawStageBeam(g,0,0,bw,bh,0,color,1);return toUrl(c);})):[];
+      const sparkWant=[stageSparks==='MANY',stageSparks!=='NONE'];
+      const sparks=await Promise.all(RHYTHM_STAGE_SPARKS.map((layer,i)=>{
+        if(!sparkWant[i])return '';
         const [c,g]=canvasOf(w,h*2);if(!g)return null;
         const sprite=rhythmStageSparkSprite(layer,scale),size=sprite.width/scale;
         for(const [px,py] of layer.dots)for(const k of [0,1])g.drawImage(sprite,px/100*w-size/2,py/100*h+k*h-size/2,size,size);
         return toUrl(c);
       }));
-      const urls=[...beams,...sparks];
+      const urls=[...beams,...sparks.filter((u,i)=>sparkWant[i])];
       if(!alive||urls.some(url=>!url)){urls.forEach(url=>{if(url)URL.revokeObjectURL(url);});return;}
       const old=made;made=urls;
       setStageImages({beams,sparks});
@@ -31491,7 +31562,7 @@ const RhythmTapTest=({song,difficulty,settings:settingsIn,bestRecord,monsterEntr
     const observer=typeof ResizeObserver!=='undefined'?new ResizeObserver(()=>{clearTimeout(timer);timer=setTimeout(bake,150);}):null;
     if(observer)observer.observe(host);
     return()=>{alive=false;clearTimeout(timer);if(observer)observer.disconnect();setStageImages(null);made.forEach(url=>URL.revokeObjectURL(url));};
-  },[stageFxOn,stageGl,renderQualityStill]);
+  },[stageFxOn,stageGl,renderQualityStill,stageBeamOn,stageSparks]);
   // WebGL 版のライブ背景を動かす。色の段と演出の有無は毎回の描画でここから読む(描き直しの輪を作り直さない)
   // live … 「ライブ」のとき、曲の拍(RHYTHM_SONG_BEATS)。曲の時刻は毎フレームの処理(tick)が stageClockRef へ書く
   // art … 背景の絵の濃さ(「おだやか」は薄め)。これも毎回の描画で読むので、演出の段階が変わっても背景を作り直さない(2026-09-27)。
