@@ -449,7 +449,7 @@ const BeatQuestRankSheet = ({ st, onClose }) => {
         </div>
         <div className="rank-h">
           <b>{tab === 'boss' ? `${boss.name}へのダメージ` : '深層の最深到達階'}</b>
-          <small>{tab === 'boss' ? `4ラウンドの合計・自己ベスト ${(st.best && st.best.best ? st.best.best : 0).toLocaleString()}` : '装備とマスモンを育てて潜る'}</small>
+          <small>{tab === 'boss' ? `${BEAT_QUEST_RANK_DIFF} の4ラウンドの合計・自己ベスト ${(st.rank && st.rank.week === week ? st.rank.best : 0).toLocaleString()}` : '装備とマスモンを育てて潜る'}</small>
         </div>
         {rows === undefined ? <p className="cnt"><small>読み込み中</small></p>
           : !rows || !rows.length ? <p className="cnt"><small>{tab === 'depth' ? '深層はまだ開いていない' : 'まだ記録が無い'}</small></p>
