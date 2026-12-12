@@ -11580,6 +11580,12 @@ const STORY_GUEST_SPEAKERS = [
   { id: 'ichika_bq', name: 'イチーカ', role: 'ゲスト', speakBottom: true, emoji: '❄️', accent: '#93c5fd', imageDir: 'images/story-guests/ichika-bq', imagePrefix: 'ichika', image: 'images/story-guests/ichika-bq/face/ichika_normal.PNG', expressions: ASSISTANT_EXPRESSIONS, defaultExpression: 'normal' },
   // ビートクエストの劇中の話し手「タクト」(しゃべる指揮棒の光・r1212-002)。絵はチャッピー作の原本 tools/art-sources/beat-quest/received/guests/takt/takt.png から、光の玉を真ん中に420四方を切り出した(縮めていない)。表情は1枚
   { id: 'takt', name: 'タクト', role: 'ゲスト', speakBottom: true, emoji: '✨', accent: '#f5c542', image: 'images/story-guests/takt_face.png', expressions: [], defaultExpression: 'normal' },
+  // ビートクエスト第1章の黒い楽団の下っぱ・下っぱ隊長(r1212-001 体験版)。顔は敵の全身の絵 images/monsters/bq-blackband-member.png・bq-blackband-conductor.png から
+  //   頭のまわりを、ほかの話し手の顔(kuroba_face など)と同じ寄りで正方形に切り出した(縮めていない・380四方と280四方)
+  { id: 'npc_minion', name: '黒い楽団の下っぱ', role: 'ゲスト', speakBottom: true, emoji: '🎻', accent: '#8b5cf6', image: 'images/story-guests/bq_blackband_member_face.png', expressions: [], defaultExpression: 'normal' },
+  { id: 'npc_minion_boss', name: '下っぱ隊長', role: 'ゲスト', speakBottom: true, emoji: '🎼', accent: '#a855f7', image: 'images/story-guests/bq_blackband_conductor_face.png', expressions: [], defaultExpression: 'normal' },
+  // ビートクエスト第1章のハーモニア城の王様。新しい絵は作らず、冠をかぶったアークの顔アイコン(味方モンスターと同じ絵)に名札「王様」で出す
+  { id: 'npc_king', name: '王様', role: 'ゲスト', speakBottom: true, emoji: '👑', accent: '#facc15', image: 'images/monster-icons/face/ark.png', expressions: [], defaultExpression: 'normal' },
   { id: 'mochimaru', name: 'もちまる', role: 'ゲスト', speakBottom: true, emoji: '🍡', accent: '#fca5a5', image: 'images/monster-icons/face/mocchi.png', expressions: [], defaultExpression: 'normal' },
   { id: 'kuroba', name: '黒羽', role: 'ゲスト', speakBottom: true, emoji: '🕰️', accent: '#94a3b8', image: 'images/story-guests/kuroba_face.png', expressions: [], defaultExpression: 'normal' },
   { id: 'shirase', name: '白瀬', role: 'ゲスト', speakBottom: true, emoji: '🧤', accent: '#f87171', image: 'images/story-guests/shirase_face.png', expressions: [], defaultExpression: 'normal' },

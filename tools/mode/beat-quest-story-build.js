@@ -12,7 +12,7 @@ const EXPR = ['normal', 'happy', 'wink', 'surprise', 'troubled', 'angry', 'cryin
 // 今いる話し手(助手と、data/assistants.js の STORY_GUEST_SPEAKERS)。台本にしか出ない新しい話し手は NEW に並べ、データへ入れる段で足す
 const asText = fs.readFileSync(path.join(ROOT, 'monster-hero/data/assistants.js'), 'utf8');
 const known = new Set([...asText.matchAll(/^\s*\{?\s*id:\s*'([a-z_]+)',\s*name:/gm)].map((m) => m[1]));
-const NEW = new Set(['takt', 'npc_king', 'npc_chief', 'npc_minion', 'npc_minion_boss']);
+const NEW = new Set(['npc_chief']);
 const field = (line, key) => { const m = line.match(new RegExp(`(?<![A-Za-z])${key}:'((?:[^'\\\\]|\\\\.)*)'`)); return m ? m[1] : null; };
 const sceneKey = (h) => {
   if (/^題の札/.test(h)) return 'card';
