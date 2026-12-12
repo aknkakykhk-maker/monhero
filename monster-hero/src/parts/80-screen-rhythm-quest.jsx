@@ -11,6 +11,40 @@ const BEAT_QUEST_PREVIEW_KEY = 'mh_beat_quest_preview_proto';
 const beatQuestPreviewOn = () => { try { return typeof localStorage !== 'undefined' && localStorage.getItem(BEAT_QUEST_PREVIEW_KEY) === '1'; } catch (_) { return false; } };
 const beatQuestOpen = () => BEAT_QUEST_RELEASE === true || beatQuestPreviewOn();
 
+// ── 保存の確定(複数のキーを1つの印でまとめて確定する・2026-12-12) ──
+// 分解(装備が減る + かけらが増える)のように2つ以上のキーを書く更新は、途中で止まると片方だけ残る。
+//   先に「これから書く中身」を印 mh_beat_quest_tx_v1(新しいキー)へ書き、全部書けたら印を消す。
+//   途中で書けなければ、書いた分を前の値へ戻して false(何も変わらない)。途中でアプリが落ちたら、次に読む時に印から書き切る。
+//   既存のキーの名前・形は変えない。印の中身は、書くはずだった値そのまま(読む時はいつもの正規化を通る)
+const BEAT_QUEST_TX_KEY = 'mh_beat_quest_tx_v1';
+const BEAT_QUEST_SAVE_KEYS = Object.freeze({ party: BEAT_QUEST_PARTY_KEY, best: BEAT_QUEST_BEST_KEY, gear: BEAT_QUEST_GEAR_KEY, loadout: BEAT_QUEST_LOADOUT_KEY, ui: BEAT_QUEST_UI_KEY, codex: BEAT_QUEST_CODEX_KEY, mats: BEAT_QUEST_MATS_KEY });
+// io … { get(key, 既定), set(key, 値) → 書けなければ false }。投げても「書けなかった」と読む
+const beatQuestSaveOne = async (io, k, v) => { try { return (await io.set(k, v)) !== false; } catch (_) { return false; } };
+// writes … [[キー, 新しい値, 前の値]]。全部書けたら true。書けなければ前の値へ戻して false
+const beatQuestSaveKeys = async (writes, io) => {
+  if (!writes.length) return true;
+  if (writes.length === 1) { if (await beatQuestSaveOne(io, writes[0][0], writes[0][1])) return true; await beatQuestSaveOne(io, writes[0][0], writes[0][2]); return false; }
+  if (!(await beatQuestSaveOne(io, BEAT_QUEST_TX_KEY, { v: 1, set: Object.fromEntries(writes.map(([k, v]) => [k, v])) }))) { await beatQuestSaveOne(io, BEAT_QUEST_TX_KEY, null); return false; }
+  const done = [];
+  for (const w of writes) {
+    if (await beatQuestSaveOne(io, w[0], w[1])) { done.push(w); continue; }
+    for (const d of [...done, w]) await beatQuestSaveOne(io, d[0], d[2]); // 戻す(戻せなかった時は印が残り、次に読む時に新しい値で書き切る。どちらでも片方だけにはならない)
+    await beatQuestSaveOne(io, BEAT_QUEST_TX_KEY, null);
+    return false;
+  }
+  await beatQuestSaveOne(io, BEAT_QUEST_TX_KEY, null);
+  return true;
+};
+// 読む前に: 印が残っていれば(前の更新の途中で落ちた)、その中身を書き切ってから印を消す。知らないキーは書かない
+const beatQuestSaveReplay = async (io) => {
+  let tx = null; try { tx = await io.get(BEAT_QUEST_TX_KEY, null); } catch (_) { return false; }
+  if (!tx || typeof tx !== 'object' || tx.v !== 1 || !tx.set || typeof tx.set !== 'object' || Array.isArray(tx.set)) return false;
+  const allowed = new Set(Object.values(BEAT_QUEST_SAVE_KEYS));
+  for (const [k, v] of Object.entries(tx.set)) if (allowed.has(k) && !(await beatQuestSaveOne(io, k, v))) return false; // 書けなければ印は残す
+  await beatQuestSaveOne(io, BEAT_QUEST_TX_KEY, null);
+  return true;
+};
+
 // ── 保存の窓口(読み書きは1本の列に並べる) ──
 const BEAT_QUEST_STORE = (() => {
   let state = { party: beatQuestNormalizeParty(null), best: beatQuestNormalizeBest(null), gear: { items: [] }, loadout: {}, ui: beatQuestNormalizeUi(null), codex: beatQuestNormalizeCodex(null), mats: beatQuestNormalizeMats(null), forge: null, last: null, battle: null };
@@ -18,7 +52,9 @@ const BEAT_QUEST_STORE = (() => {
   let chain = Promise.resolve();
   const listeners = new Set();
   const emit = () => listeners.forEach((fn) => { try { fn(state); } catch (_) { /* 画面側の失敗で保存を止めない */ } });
+  const io = { get: (k, d) => storeGet(k, d), set: (k, v) => storeSet(k, v) };
   const readAll = async () => {
+    await beatQuestSaveReplay(io);
     const [party, best, gearRaw, loadoutRaw, uiRaw, codexRaw, matsRaw] = await Promise.all([
       storeGet(BEAT_QUEST_PARTY_KEY, null).catch(() => null),
       storeGet(BEAT_QUEST_BEST_KEY, null).catch(() => null),
@@ -33,23 +69,20 @@ const BEAT_QUEST_STORE = (() => {
   };
   return {
     get: () => state,
-    load() { chain = chain.then(async () => { try { state = await readAll(); } catch (_) { /* 既定のまま */ } loaded = true; emit(); }); return chain; },
-    // fn(いまの状態) → { party?, best?, last? }(書き換える物だけ)
+    // 読めなかった時は「読めた」ことにしない(既定のままの状態を保存へ書かない)。次の load・update でもう一度読む
+    load() { chain = chain.then(async () => { try { state = await readAll(); loaded = true; } catch (_) { /* 既定のまま・読めていない */ } emit(); }).catch(() => {}); return chain; },
+    // fn(いまの状態) → { party?, best?, last? }(書き換える物だけ)。返すのは、確定できたら true・何もしなかった/書けなかったら false
+    //   保存に書けなかった更新は、画面の状態にも入れない(装備だけ消えてかけらが増えない、を作らない)。1つの失敗で後ろの更新を止めない
     update(fn) {
       chain = chain.then(async () => {
-        if (!loaded) { try { state = await readAll(); } catch (_) { /* 既定のまま */ } loaded = true; }
+        if (!loaded) { state = await readAll(); loaded = true; }
         const patch = fn(state);
-        if (!patch) return;
-        const next = { ...state, ...patch };
-        if ('party' in patch) await storeSet(BEAT_QUEST_PARTY_KEY, patch.party);
-        if ('best' in patch) await storeSet(BEAT_QUEST_BEST_KEY, patch.best);
-        if ('gear' in patch) await storeSet(BEAT_QUEST_GEAR_KEY, patch.gear);
-        if ('loadout' in patch) await storeSet(BEAT_QUEST_LOADOUT_KEY, patch.loadout);
-        if ('ui' in patch) await storeSet(BEAT_QUEST_UI_KEY, patch.ui);
-        if ('codex' in patch) await storeSet(BEAT_QUEST_CODEX_KEY, patch.codex);
-        if ('mats' in patch) await storeSet(BEAT_QUEST_MATS_KEY, patch.mats);
-        state = next; emit();
-      });
+        if (!patch) return false;
+        const writes = Object.entries(BEAT_QUEST_SAVE_KEYS).filter(([f]) => f in patch).map(([f, k]) => [k, patch[f], state[f]]);
+        if (!(await beatQuestSaveKeys(writes, io))) { emit(); return false; }
+        state = { ...state, ...patch }; emit();
+        return true;
+      }).catch(() => false);
       return chain;
     },
     subscribe(fn) { listeners.add(fn); return () => listeners.delete(fn); },
