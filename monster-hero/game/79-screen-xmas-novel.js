@@ -2,6 +2,8 @@ const XMAS_NOVEL_PAPER_FONT_V = '5ae2820a27';
 const XMAS_NOVEL_CSS = `
 /* 事件簿を開いているあいだ、下に隠れた画面(HOME・イベントページ)のアニメを止める(台帳 r1126-115 追記11③)。
    見えないのに毎コマ動いて、送りのたびのスタイルの計算を重くしていた。閉じれば続きから動く */
+/* 全面を覆った後だけ、背後のイベントを描画対象から外す。DOM・スクロール位置・アニメの停止位置はそのまま。 */
+html.mh-nv-open body:has(> [data-xmas-novel-host] > .mh-nv) .mh-xmas-shell { visibility: hidden; }
 html.mh-nv-open body > :not([data-xmas-novel-host]), html.mh-nv-open body > :not([data-xmas-novel-host]) *,
 html.mh-nv-open body > :not([data-xmas-novel-host]) *::before, html.mh-nv-open body > :not([data-xmas-novel-host]) *::after { animation-play-state: paused !important; }
 .mh-nv { --nv-sat: env(safe-area-inset-top, 0px); --nv-top: max(16px, calc(var(--nv-sat) + 4px)); /* 上の帯の上端。ノッチ・ステータスバーの下に4px、安全域が0の端末でも16px(手がかりの数の印が上にはみ出す分も欠けない) */ position: fixed; inset: 0; z-index: 140; background: #02050d; color: #eef2ff; overflow: hidden; user-select: none; -webkit-user-select: none;
@@ -44,13 +46,15 @@ html.mh-nv-open body > :not([data-xmas-novel-host]) *::before, html.mh-nv-open b
 @keyframes mh-nv-ghost-breath { 0%, 100% { opacity: .9; } 50% { opacity: .68; } }
 @media (prefers-reduced-motion: reduce) { .mh-nv-fig.ghostsil img { animation: none !important; opacity: .88; } }
 .mh-nv-bg::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, transparent 55%, rgba(0,0,0,.42) 100%), radial-gradient(130% 90% at 50% 40%, transparent 40%, rgba(0,0,0,.72) 100%); }
-.mh-nv-snow { position: absolute; inset: -10% 0 0 0; pointer-events: none; opacity: .55;
+/* 雪は background-position を動かすと毎コマ全面を描き直す(Android の描画が重くなる・r1210-002 追記)。
+   層ごと transform で動かす。左へ40px・上へ260px広げ、模様の原点を background-position で戻すので、見える雪の位置は前と同じ */
+.mh-nv-snow { position: absolute; inset: calc(-10% - 260px) 0 0 -40px; background-position: 40px 260px; pointer-events: none; opacity: .55;
   background-image: radial-gradient(1.6px 1.6px at 10% 20%, #fff 50%, transparent 51%), radial-gradient(1.2px 1.2px at 30% 70%, #fff 50%, transparent 51%),
     radial-gradient(2px 2px at 55% 35%, #fff 50%, transparent 51%), radial-gradient(1.3px 1.3px at 75% 80%, #fff 50%, transparent 51%),
     radial-gradient(1.8px 1.8px at 90% 15%, #fff 50%, transparent 51%), radial-gradient(1.1px 1.1px at 45% 90%, #fff 50%, transparent 51%);
   background-size: 260px 260px; animation: mh-nv-snow 14s linear infinite; }
 .mh-nv-snow.b { background-size: 170px 170px; opacity: .35; animation-duration: 9s; }
-@keyframes mh-nv-snow { from { background-position: 0 0; } to { background-position: 40px 260px; } }
+@keyframes mh-nv-snow { from { transform: translate(0, 0); } to { transform: translate(40px, 260px); } }
 /* 立ち絵の置き場(r1126-067)。上の端から文字の箱の上(名札の上)までの帯で、絵はその中に場面の見せ方(寄り・ふだん・引き)で置き、下の縁で切ってぼかす。
    大きさと位置は useXmasNovelPlace が決める(置くまでは見せない) */
 .mh-nv-fig { position: absolute; left: 0; right: 0; top: 0; height: 78%; overflow: hidden; pointer-events: none;
@@ -336,10 +340,12 @@ html.mh-nv-open body > :not([data-xmas-novel-host]) *::before, html.mh-nv-open b
 @keyframes mh-nv-gameover { 0% { opacity: 0; filter: blur(6px); transform: scale(1.3); } 60% { opacity: 1; filter: blur(0); transform: none; } }
 .mh-nv-red { color: #ff5a64; text-shadow: 0 0 12px rgba(255,0,30,.45), 0 2px 2px rgba(0,0,0,.6); }
 .mh-nv-boot { background: #030407; }
-.mh-nv-noise { position: absolute; inset: -20%; pointer-events: none; opacity: .13; z-index: 1;
+/* 最大移動幅は親の9.8%。余白20%→10%。160pxタイルの原点は親の-10%だけ補正。
+   背景位置の%は「幅 - 160px」基準なので160pxを加味する。移動率は140/120倍。 */
+.mh-nv-noise { position: absolute; inset: -10%; background-position: calc((-100% - 160px) / 12) calc((-100% - 160px) / 12); pointer-events: none; opacity: .13; z-index: 1;
   background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='160' height='160' filter='url(%23n)' opacity='.9'/></svg>");
   animation: mh-nv-noise .35s steps(3) infinite; }
-@keyframes mh-nv-noise { 0% { transform: translate(0, 0); } 33% { transform: translate(-7%, 4%); } 66% { transform: translate(5%, -6%); } 100% { transform: translate(0, 0); } }
+@keyframes mh-nv-noise { 0% { transform: translate(0, 0); } 33% { transform: translate(-8.166667%, 4.666667%); } 66% { transform: translate(5.833333%, -7%); } 100% { transform: translate(0, 0); } }
 .mh-nv-scan { position: absolute; inset: 0; pointer-events: none; z-index: 2; background: repeating-linear-gradient(0deg, rgba(0,0,0,.38) 0 1px, transparent 1px 3px); }
 .mh-nv-boot > .absolute { z-index: 3; }
 .mh-nv-boot .mh-nv-top { z-index: 6; } /* 閉じるボタンを本文の層より上に(押せるように) */
@@ -526,10 +532,12 @@ html.mh-nv-open body > :not([data-xmas-novel-host]) *::before, html.mh-nv-open b
    墨の黒・暗い紙・にじむ暗い赤・ちらつき・傷んだ紙・ゆっくり寄る黒いサンタの影。字の大きさ・押せる大きさは変えない(色・縁・背景・動きだけ)。
    明るく光らせない(r1126-093 追記1)。動きを減らす設定では、ちらつき・影の寄り・垂れる赤・闇の息・ざらつきの動きを止める */
 .mh-nv { --hr-ink: #030304; --hr-paper: #120e0b; --hr-paper2: #18120f; --hr-bone: #e2d9c4; --hr-bone2: #a59c87; --hr-red: #6d0b12; --hr-red2: #a3161f; background: var(--hr-ink); }
-.mh-nv::before { content: ''; position: absolute; inset: -10%; z-index: 30; pointer-events: none; opacity: .14;
+.mh-nv::before { content: ''; position: absolute; inset: -3%; z-index: 30; pointer-events: none; opacity: .14;
+  /* 最大移動幅2.4%。余白10%→3%。原点を親の-7%だけ補正し、移動率は120/106倍。 */
+  background-position: calc((-100% - 160px) * 7 / 106) calc((-100% - 160px) * 7 / 106);
   background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2'/></filter><rect width='160' height='160' filter='url(%23n)'/></svg>");
   animation: mh-hr-grain .45s steps(3) infinite; }
-@keyframes mh-hr-grain { 33% { transform: translate(-2%, 1%); } 66% { transform: translate(1%, -2%); } }
+@keyframes mh-hr-grain { 33% { transform: translate(-2.264151%, 1.132075%); } 66% { transform: translate(1.132075%, -2.264151%); } }
 .mh-nv-stage::after { content: ''; position: absolute; inset: 0; z-index: 3; pointer-events: none;
   background: linear-gradient(180deg, rgba(0,0,0,.5), transparent 28%, transparent 62%, rgba(0,0,0,.6)), radial-gradient(40% 25% at 0% 0%, rgba(110,8,14,.30), transparent 70%), radial-gradient(45% 30% at 100% 100%, rgba(110,8,14,.26), transparent 70%);
   animation: mh-hr-breathe 7s ease-in-out infinite; }

@@ -70,38 +70,56 @@ const crashTrailSample = () => {
     let px = 0; const cs = document.getElementsByTagName('canvas');
     for (let k = 0; k < cs.length; k++) px += (cs[k].width || 0) * (cs[k].height || 0);
     out.c = Math.round(px / 100000) / 10;
+    // RAID_JACK はイベントの親画面。属性値や内容は記録せず、固定の印だけを足す。
+    if (document.querySelector('[data-xmas-novel="read"]')) out.layer = 'read';
+    else if (document.querySelector('[data-xmas-novel]')) out.layer = 'book';
+    else if (document.querySelector('[data-raid-jack-screen]')) out.layer = 'raid';
+    else if (document.querySelector('[data-xmas-event]')) out.layer = 'event';
   } catch (e) {}
   return out;
 };
-const crashTrailText = (v) => (typeof v === 'string' ? v.slice(0, 1500) : '');
+const CRASH_TRAIL_CHARS = 1500;
+const crashTrailText = (v) => (typeof v === 'string' ? v.slice(0, CRASH_TRAIL_CHARS) : '');
 const crashWatchBuild = () => { try { return typeof window !== 'undefined' && typeof window.__mhBuildDate === 'string' ? window.__mhBuildDate.slice(0, 20) : ''; } catch (e) { return ''; } };
 // 起動したときに1回だけ: 前回の「開いている」が残っていれば記録に足す。そのあと今回の分を書き始める
 const CRASH_WATCH = (() => {
   const state = { screen: '', mode: '', since: Date.now(), open: true, mem: null, song: '', ver: crashWatchBuild(), trail: [] };
   const sec = () => Math.round((Date.now() - state.since) / 1000);
   const step = (text) => { state.trail.push(text); if (state.trail.length > CRASH_TRAIL_MAX) state.trail.splice(0, state.trail.length - CRASH_TRAIL_MAX); };
-  const stepNow = () => { const x = crashTrailSample(); step(`${sec()} ${(state.screen + (state.mode ? '/' + state.mode : '')).slice(0, 28) || '-'} m${state.mem == null ? '?' : state.mem} n${x.n == null ? '?' : x.n} i${x.i == null ? '?' : x.i} c${x.c == null ? '?' : x.c}`); };
+  const stepNow = () => { const x = crashTrailSample(); step(`${sec()} ${(state.screen + (state.mode ? '/' + state.mode : '')).slice(0, 28) || '-'} m${state.mem == null ? '?' : state.mem} n${x.n == null ? '?' : x.n} i${x.i == null ? '?' : x.i} c${x.c == null ? '?' : x.c}${x.layer ? ' ' + x.layer : ''}`); };
   try {
     const prev = crashWatchRead(CRASH_WATCH_KEY, null);
     const beat = prev && Number(prev.beat);
+    // タブ破棄後の再読み込み(document.wasDiscarded)は、本当に落ちたのかを見分けきれない(Android で描画のプロセスが落とされたあとの読み直しに付かないとは確かめられていない)。
+    //   記録は捨てずに残して送り、足あとの頭に「discarded」の印を付ける。プレイヤーへの「落ちた」の知らせは出さない(seen)
+    const discarded = typeof document !== 'undefined' && document.wasDiscarded === true;
     if (prev && typeof prev === 'object' && prev.open === true && Number.isFinite(beat) && Date.now() - beat >= 0 && Date.now() - beat < CRASH_WATCH_STALE_MS) {
       const since = Number(prev.since);
       const log = crashLogNormalize(crashWatchRead(CRASH_LOG_KEY, []));
       log.unshift({ at: beat, screen: typeof prev.screen === 'string' ? prev.screen : '', mode: typeof prev.mode === 'string' ? prev.mode : '',
         playedSec: Number.isFinite(since) ? Math.max(0, Math.round((beat - since) / 1000)) : 0,
-        mem: Number.isFinite(Number(prev.mem)) ? Number(prev.mem) : null, device: crashWatchDevice(), seen: false,
+        mem: Number.isFinite(Number(prev.mem)) ? Number(prev.mem) : null, device: crashWatchDevice(), seen: discarded,
         song: typeof prev.song === 'string' ? prev.song : '', gb: crashWatchDeviceGb(), heap: crashWatchHeapLimit(), ver: typeof prev.ver === 'string' ? prev.ver : '', sent: false,
-        trail: crashTrailText(prev.trail) });
+        trail: crashTrailText(discarded ? `discarded;${typeof prev.trail === 'string' ? prev.trail : ''}` : prev.trail) });
       crashWatchWrite(CRASH_LOG_KEY, crashLogNormalize(log));
     }
   } catch (e) {}
+  // 古い行から外し、最後の足あとを途中で切らない。
+  const trailText = () => {
+    const head = crashTrailHead();
+    while (state.trail.length && (head + ';' + state.trail.join(';')).length > CRASH_TRAIL_CHARS) state.trail.shift();
+    return [head, ...state.trail].join(';');
+  };
   const save = () => crashWatchWrite(CRASH_WATCH_KEY, { v: 1, open: state.open, screen: state.screen, mode: state.mode, since: state.since, beat: Date.now(), mem: state.mem, song: state.song, ver: state.ver,
-    trail: crashTrailText([crashTrailHead(), ...state.trail].join(';')) });
+    trail: trailText() });
   const visible = () => typeof document === 'undefined' || document.visibilityState !== 'hidden';
   state.open = visible();
   save();
   if (typeof document !== 'undefined') {
-    document.addEventListener('visibilitychange', () => { state.open = visible(); save(); });
+    const sync = () => { state.open = visible(); save(); };
+    document.addEventListener('visibilitychange', sync);
+    document.addEventListener('freeze', () => { state.open = false; save(); });
+    document.addEventListener('resume', sync);
   }
   if (typeof window !== 'undefined') {
     window.addEventListener('pagehide', () => { state.open = false; save(); });

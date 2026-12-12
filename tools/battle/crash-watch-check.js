@@ -5,6 +5,7 @@
 //   ③ 前回がふつうに離れた(open:false)なら知らせない
 //   ④ 保存値が壊れていても(JSON でない・形が違う)画面は落ちず、知らせも出ない
 //   ⑤ 既存のキーを書き換えない(このしくみが書くのは mh_crash_watch_v1・mh_crash_log_v1 だけ)
+//   ⑨ タブ破棄のあとの読み直し(document.wasDiscarded)は、記録を捨てずに足あとの頭へ discarded の印を付けて残し、知らせは出さない
 //   node tools/battle/crash-watch-check.js   最後の行に OK/NG
 'use strict';
 const http = require('http'), path = require('path'), fs = require('fs');
@@ -141,6 +142,17 @@ const ok = (cond, msg) => { console.log(`${cond ? 'OK' : 'NG'}: ${msg}`); if (!c
       await toHome();
       ok(await page.locator('[data-crash-notice]').count() === 0, '③ 前回ふつうに離れていたら知らせない');
       ok(!errors.length, '③ 実行時エラーなし');
+      await ctx.close();
+    }
+    // ⑨ タブ破棄のあとの読み直し(document.wasDiscarded)は、記録は捨てずに印付きで残し、プレイヤーには知らせない(2026-12-12 r1210-002 追記・PR #9774 の点検)
+    {
+      const { ctx, page, errors, toHome } = await boot({ v: 1, open: true, screen: 'RAID_JACK', mode: '', since: now - 600000, beat: now - 60000, mem: 54, trail: '707x739@2.63;30 RAID_JACK m54 n288 i3 c0' });
+      await page.addInitScript(() => { try { Object.defineProperty(document, 'wasDiscarded', { get: () => true, configurable: true }); } catch (e) {} });
+      await toHome();
+      const log = await page.evaluate(() => JSON.parse(localStorage.getItem('mh_crash_log_v1') || '[]'));
+      ok(await page.locator('[data-crash-notice]').count() === 0, '⑨ タブ破棄のあとの読み直しでは「落ちた」と知らせない');
+      ok(log.length === 1 && log[0].seen === true && /^discarded;707x739@2\.63;30 RAID_JACK/.test(log[0].trail), `⑨ 記録は捨てずに残し、足あとの頭に discarded の印(${log[0] && String(log[0].trail).slice(0, 50)})`);
+      ok(!errors.length, '⑨ 実行時エラーなし');
       await ctx.close();
     }
     // ④

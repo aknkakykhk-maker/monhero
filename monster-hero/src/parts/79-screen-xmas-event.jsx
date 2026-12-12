@@ -63,12 +63,17 @@ const XMAS_EVENT_BONUSES = Object.freeze([
 //  動きは prefers-reduced-motion で止める。CSS は <head> に1回だけ入れる(画面の DOM に <style> を混ぜない)
 const XMAS_EVENT_CSS = `
 .mh-xmas-shell { position: relative; isolation: isolate; background: radial-gradient(120% 60% at 50% 0%, #17305f 0%, #0b1733 45%, #060b1c 100%); }
-.mh-xmas-shell::before { content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none; opacity: .55;
+/* 雪は層ごと transform で動かす(background-position を動かすと画面全体を毎コマ描き直す・r1210-002 追記)。
+   左へ40px・上へ260px広げ、模様の原点を background-position で戻す。見える雪の位置は前と同じ */
+.mh-xmas-shell::before { content: ''; position: absolute; inset: -260px 0 0 -40px; background-position: 40px 260px; z-index: -1; pointer-events: none; opacity: .55;
   background-image: radial-gradient(1.6px 1.6px at 12% 18%, #fff 50%, transparent 51%), radial-gradient(1.2px 1.2px at 32% 62%, #fff 50%, transparent 51%),
     radial-gradient(2px 2px at 58% 28%, #fff 50%, transparent 51%), radial-gradient(1.3px 1.3px at 78% 74%, #fff 50%, transparent 51%),
     radial-gradient(1.7px 1.7px at 90% 12%, #fff 50%, transparent 51%), radial-gradient(1.1px 1.1px at 45% 90%, #fff 50%, transparent 51%);
   background-size: 220px 260px; animation: mh-xmas-snow 26s linear infinite; }
-@keyframes mh-xmas-snow { from { background-position: 0 0; } to { background-position: 40px 260px; } }
+@keyframes mh-xmas-snow { from { transform: translate(0, 0); } to { transform: translate(40px, 260px); } }
+/* 横の低い画面は外枠がスクロールするので、動く層が下へはみ出してスクロールが伸びないよう、前の動かし方のまま */
+@keyframes mh-xmas-snow-bg { from { background-position: 0 0; } to { background-position: 40px 260px; } }
+@media (orientation: landscape) and (max-height: 520px) { .mh-xmas-shell::before { inset: 0; background-position: 0 0; animation-name: mh-xmas-snow-bg; } }
 .mh-xmas-title { background: linear-gradient(180deg, #fff6d6 0%, #f3cf72 55%, #c8923a 100%); -webkit-background-clip: text; background-clip: text; color: transparent; text-shadow: none; letter-spacing: .04em; }
 .mh-xmas-frame { border: 2px solid #e6c068; box-shadow: 0 0 0 2px #5c1414, 0 0 0 3px #e6c06866, 0 6px 16px #0008; }
 .mh-xmas-ribbon { position: relative; background: #9b1c24; border-top: 1.5px solid #f0c96c; border-bottom: 1.5px solid #f0c96c;
