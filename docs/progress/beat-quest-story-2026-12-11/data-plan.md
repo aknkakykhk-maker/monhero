@@ -45,9 +45,9 @@
 | 話し手 | 絵(体験版) | 状態 |
 | --- | --- | --- |
 | `takt` タクト | 光の玉の小さな絵1枚(顔の枠に入れる) | 社長の答え Q1: チャッピーに頼む(頼み文 [`art-requests/PROMPTS.md`](art-requests/PROMPTS.md) の 0) |
-| `npc_king` 王様 | モッチーの絵に名札(社長の決め Q3) | 今ある絵で足りる |
+| `npc_king` 王様 | 冠をかぶったアークの顔アイコンに名札(村長と同じモッチーだと見分けがつかないため・2026-12-12) | 登録済み([`speaker-faces/`](speaker-faces/ch1-new-speakers.png)) |
 | `npc_chief` 村長 | モッチーの絵に名札(社長の答え Q2) | 今ある絵で足りる |
-| `npc_minion` / `npc_minion_boss` 黒い楽団の下っぱ・隊長 | 設計の新しい絵「黒い楽団の団員」とその色替え | 設計の会話の絵の頼み(9体)の届き次第。届かなければ影絵で代える |
+| `npc_minion` / `npc_minion_boss` 黒い楽団の下っぱ・隊長 | 敵の全身の絵 bq-blackband-member / -conductor から顔のまわりを切り出した(縮めていない) | 登録済み([`speaker-faces/`](speaker-faces/ch1-new-speakers.png)) |
 | `mochimaru`・`shirase`・`kuroba`・`issa` | 今の登録のまま | 済み |
 | 劇中のイチーカ `ichika_bq` | 章9 で使う | 済み(#9712) |
 
