@@ -77,19 +77,27 @@ const beatQuestSetTechs = (sp, ids) => BEAT_QUEST_STORE.update((s) => {
 });
 // 勝った戦いのあと、次の戦いへ(体力は持ち越し)
 const beatQuestRunAdvance = () => BEAT_QUEST_STORE.update((s) => (s.battle ? { battle: beatQuestRunNext(s.battle, s.party, { gear: s.gear, loadout: s.loadout }) } : null));
-// 落とし物を1つ受け取る(戦いのあと・1回だけ)。持ち物が上限なら、いちばん古い「ふつう」から外す
+// 落とし物を1つ受け取る(戦いのあと・1回だけ)。持ち物が上限なら受け取らない(勝手に外さない・ミハリの指摘)。捨ててから受け取るか、受け取らずに進む
 const beatQuestTakeDrop = (baseId) => BEAT_QUEST_STORE.update((s) => {
   const b = s.battle; const run = b && b.run;
   if (!run || !Array.isArray(run.drop) || !run.drop.includes(baseId) || run.dropTaken || !BEAT_QUEST_GEAR_BY_ID[baseId]) return null;
+  if (s.gear.items.length >= BEAT_QUEST_GEAR_MAX) return null;
   const uid = `g${Date.now().toString(36)}${Math.floor(Math.random() * 1e6).toString(36)}`;
-  let items = [...s.gear.items, { uid, base: baseId, rarity: BEAT_QUEST_GEAR_BY_ID[baseId].rarity }];
-  if (items.length > BEAT_QUEST_GEAR_MAX) {
-    const used = new Set(Object.values(s.loadout).flatMap((v) => Object.values(v)));
-    const k = items.findIndex((it) => it.rarity === 'N' && !used.has(it.uid));
-    items.splice(k >= 0 ? k : 0, 1);
-  }
-  const gear = beatQuestNormalizeGear({ items });
+  const gear = beatQuestNormalizeGear({ items: [...s.gear.items, { uid, base: baseId, rarity: BEAT_QUEST_GEAR_BY_ID[baseId].rarity }] });
   return { gear, loadout: beatQuestNormalizeLoadout(s.loadout, gear), battle: { ...b, run: { ...run, dropTaken: baseId } } };
+});
+// 落とし物を受け取らずに進む
+const beatQuestSkipDrop = () => BEAT_QUEST_STORE.update((s) => {
+  const b = s.battle; const run = b && b.run;
+  if (!run || run.dropTaken) return null;
+  return { battle: { ...b, run: { ...run, dropTaken: 'skip' } } };
+});
+// 持ち物を捨てる(付けている物は捨てない)
+const beatQuestDiscardGear = (uid) => BEAT_QUEST_STORE.update((s) => {
+  const used = new Set(Object.values(s.loadout).flatMap((v) => Object.values(v)));
+  if (used.has(uid) || !s.gear.items.some((it) => it.uid === uid)) return null;
+  const gear = beatQuestNormalizeGear({ items: s.gear.items.filter((it) => it.uid !== uid) });
+  return { gear, loadout: beatQuestNormalizeLoadout(s.loadout, gear) };
 });
 // 装備を付ける・外す(uid が null なら外す)。同じ物を別の子が付けていたら、そちらは外れる
 const beatQuestEquip = (key, slot, uid) => BEAT_QUEST_STORE.update((s) => {
