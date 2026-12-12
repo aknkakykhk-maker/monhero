@@ -120,6 +120,25 @@ const beatQuestEnhanceGear = (uid) => BEAT_QUEST_STORE.update((s) => {
   const r = beatQuestEnhance(s.gear, s.mats, uid); if (!r) return null;
   return { gear: beatQuestNormalizeGear(r.gear), mats: beatQuestNormalizeMats(r.mats), forge: { uid, result: r.result, n: ((s.forge && s.forge.n) || 0) + 1 } };
 });
+// 進化(+10 → ★)。結果は forge に置く(画面の演出用・保存しない)
+const beatQuestEvolveGear = (uid) => BEAT_QUEST_STORE.update((s) => {
+  const r = beatQuestEvolve(s.gear, s.mats, uid); if (!r) return null;
+  return { gear: beatQuestNormalizeGear(r.gear), mats: beatQuestNormalizeMats(r.mats), forge: { uid, result: 'evolve', n: ((s.forge && s.forge.n) || 0) + 1 } };
+});
+// 限界突破(同じ土台を1つ重ねる)
+const beatQuestLimitGear = (uid) => BEAT_QUEST_STORE.update((s) => {
+  const r = beatQuestLimitBreak(s.gear, s.loadout, uid); if (!r) return null;
+  const gear = beatQuestNormalizeGear(r.gear);
+  return { gear, loadout: beatQuestNormalizeLoadout(s.loadout, gear), forge: { uid, result: 'limit', n: ((s.forge && s.forge.n) || 0) + 1 } };
+});
+// 合成(同じレア度3つ → 1つ上の物)。できた物は図鑑にも数える
+const beatQuestFuseGear = (uids, slot) => BEAT_QUEST_STORE.update((s) => {
+  const uid = `g${Date.now().toString(36)}${Math.floor(Math.random() * 1e6).toString(36)}`;
+  const r = beatQuestFuse(s.gear, s.loadout, uids, slot, uid); if (!r) return null;
+  const gear = beatQuestNormalizeGear(r.gear);
+  const codex = beatQuestNormalizeCodex({ got: { ...s.codex.got, [r.base]: (s.codex.got[r.base] || 0) + 1 } });
+  return { gear, codex, loadout: beatQuestNormalizeLoadout(s.loadout, gear), forge: { uid, result: 'fuse', n: ((s.forge && s.forge.n) || 0) + 1 } };
+});
 // まとめて分解(付けている物・鍵のある物は残る)
 const beatQuestSalvageGear = (uids) => BEAT_QUEST_STORE.update((s) => {
   const r = beatQuestSalvage(s.gear, s.loadout, s.mats, uids); if (!r) return null;

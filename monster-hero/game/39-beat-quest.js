@@ -1968,18 +1968,34 @@ const BEAT_QUEST_FORGE = Object.freeze({
     U: 4,
     R: 8,
     L: 15
+  }),
+  starMax: 3,
+  starUp: 0.3,
+  evolve: Object.freeze([Object.freeze({
+    stone: 2,
+    shard: 40
+  }), Object.freeze({
+    stone: 4,
+    shard: 80
+  })]),
+  fuseNeed: 3,
+  fuseUp: Object.freeze({
+    N: 'U',
+    U: 'R'
   })
 });
 const BEAT_QUEST_MATS_KEY = 'mh_beat_quest_mats_v1';
+const beatQuestMatNum = v => Number.isFinite(v) ? Math.max(0, Math.min(9999999, Math.floor(v))) : 0;
 const beatQuestNormalizeMats = raw => ({
-  shard: raw && Number.isFinite(raw.shard) ? Math.max(0, Math.min(9999999, Math.floor(raw.shard))) : 0
+  shard: beatQuestMatNum(raw && raw.shard),
+  stone: beatQuestMatNum(raw && raw.stone)
 });
 const BEAT_QUEST_PLUS_KEYS = Object.freeze(['atk', 'hp', 'guardUp']);
 const beatQuestPlusMul = plus => 1 + BEAT_QUEST_FORGE.stepUp * Math.max(0, Math.min(BEAT_QUEST_FORGE.plusMax, Math.floor(Number(plus) || 0)));
 const beatQuestItemFx = it => {
   const b = it && BEAT_QUEST_GEAR_BY_ID[it.base];
   if (!b) return {};
-  const mul = beatQuestPlusMul(it.plus),
+  const mul = beatQuestPlusMul(it.plus) * (1 + BEAT_QUEST_FORGE.starUp * ((it.star || 1) - 1)),
     fx = {};
   for (const [k, v] of Object.entries(b.fx)) fx[k] = BEAT_QUEST_PLUS_KEYS.includes(k) && v > 0 ? Math.round(v * mul * 1000) / 1000 : v;
   return fx;
@@ -2030,6 +2046,83 @@ const beatQuestSalvage = (gear, loadout, mats, uids) => {
     count: gone.length
   };
 };
+const beatQuestItemName = it => {
+  const b = it && BEAT_QUEST_GEAR_BY_ID[it.base];
+  return b ? `${it.star === 3 ? '極・' : it.star === 2 ? '真・' : ''}${b.name}` : '';
+};
+const beatQuestEvolveCost = it => it ? BEAT_QUEST_FORGE.evolve[(it.star || 1) - 1] || null : null;
+const beatQuestEvolve = (gear, mats, uid) => {
+  const it = gear.items.find(x => x.uid === uid),
+    cost = beatQuestEvolveCost(it);
+  if (!it || !cost || !beatQuestCanEnhance(it) || (it.plus || 0) < BEAT_QUEST_FORGE.plusMax || mats.stone < cost.stone || mats.shard < cost.shard) return null;
+  return {
+    gear: {
+      items: gear.items.map(x => {
+        if (x.uid !== uid) return x;
+        const {
+          plus,
+          ...rest
+        } = x;
+        return {
+          ...rest,
+          star: (x.star || 1) + 1
+        };
+      })
+    },
+    mats: {
+      ...mats,
+      stone: mats.stone - cost.stone,
+      shard: mats.shard - cost.shard
+    }
+  };
+};
+const beatQuestLimitFodder = (gear, loadout, uid) => {
+  const it = gear.items.find(x => x.uid === uid);
+  if (!it || it.lb) return null;
+  const worn = new Set(Object.values(loadout || {}).flatMap(v => Object.values(v)));
+  const pool = gear.items.filter(x => x.uid !== uid && x.base === it.base && !x.lock && !worn.has(x.uid) && !x.lb);
+  pool.sort((a, c) => (a.star || 1) - (c.star || 1) || (a.plus || 0) - (c.plus || 0));
+  return pool[0] || null;
+};
+const beatQuestLimitBreak = (gear, loadout, uid) => {
+  const f = beatQuestLimitFodder(gear, loadout, uid);
+  if (!f) return null;
+  return {
+    gear: {
+      items: gear.items.filter(x => x.uid !== f.uid).map(x => x.uid === uid ? {
+        ...x,
+        lb: true
+      } : x)
+    },
+    used: f.uid
+  };
+};
+const beatQuestFuseSlots = rarity => {
+  const up = BEAT_QUEST_FORGE.fuseUp[rarity];
+  return up ? BEAT_QUEST_GEAR_SLOTS.filter(s => BEAT_QUEST_GEAR_BASES.some(b => b.rarity === up && b.slot === s.id)).map(s => s.id) : [];
+};
+const beatQuestFuse = (gear, loadout, uids, slot, newUid, rnd = Math.random) => {
+  const worn = new Set(Object.values(loadout || {}).flatMap(v => Object.values(v)));
+  const ids = [...new Set(uids)],
+    src = ids.map(u => gear.items.find(x => x.uid === u));
+  if (ids.length !== BEAT_QUEST_FORGE.fuseNeed || src.some(x => !x || x.lock || worn.has(x.uid)) || !src.every(x => x.rarity === src[0].rarity)) return null;
+  const up = BEAT_QUEST_FORGE.fuseUp[src[0].rarity],
+    pool = BEAT_QUEST_GEAR_BASES.filter(b => b.rarity === up && b.slot === slot);
+  if (!up || !pool.length || typeof newUid !== 'string' || !BEAT_QUEST_UID_RE.test(newUid) || gear.items.some(x => x.uid === newUid)) return null;
+  const base = pool[Math.floor(rnd() * pool.length) % pool.length],
+    gone = new Set(ids);
+  return {
+    gear: {
+      items: [...gear.items.filter(x => !gone.has(x.uid)), {
+        uid: newUid,
+        base: base.id,
+        rarity: base.rarity
+      }]
+    },
+    base: base.id,
+    uid: newUid
+  };
+};
 const BEAT_QUEST_UID_RE = /^[\w-]{1,40}$/;
 const beatQuestNormalizeGear = raw => {
   const list = raw && Array.isArray(raw.items) ? raw.items : [];
@@ -2040,6 +2133,7 @@ const beatQuestNormalizeGear = raw => {
     const b = BEAT_QUEST_GEAR_BY_ID[it.base];
     if (!b) continue;
     const plus = Number.isFinite(it.plus) ? Math.max(0, Math.min(BEAT_QUEST_FORGE.plusMax, Math.floor(it.plus))) : 0;
+    const star = Number.isFinite(it.star) ? Math.max(1, Math.min(BEAT_QUEST_FORGE.starMax, Math.floor(it.star))) : 1;
     seen.add(it.uid);
     items.push({
       uid: it.uid,
@@ -2050,6 +2144,12 @@ const beatQuestNormalizeGear = raw => {
       } : {}),
       ...(plus ? {
         plus
+      } : {}),
+      ...(star > 1 ? {
+        star
+      } : {}),
+      ...(it.lb === true ? {
+        lb: true
       } : {})
     });
     if (items.length >= BEAT_QUEST_GEAR_MAX) break;
@@ -2112,7 +2212,7 @@ const beatQuestAutoEquip = (loadout, gear, memberKey) => {
     ...(loadout && loadout[memberKey] || {})
   };
   for (const s of BEAT_QUEST_GEAR_SLOTS) {
-    const scoreOf = x => beatQuestGearScore(BEAT_QUEST_GEAR_BY_ID[x.base]) + (x.plus || 0);
+    const scoreOf = x => beatQuestGearScore(BEAT_QUEST_GEAR_BY_ID[x.base]) + (x.plus || 0) + ((x.star || 1) - 1) * 20;
     const cur = byUid.get(mine[s.id]);
     let best = cur || null,
       bestScore = cur ? scoreOf(cur) : -1;
@@ -3988,6 +4088,22 @@ const BEAT_QUEST_GEAR_CSS = `
 .mhqg-mats small{display:block;font-size:10px;color:#9aa6c8;line-height:1.2}
 .mhqg-mats small b{color:#eef2ff}.mhqg-mats small b.down{color:#f87171}
 .mhqg-warn{margin:0;font-size:11px;color:#fca5a5;text-align:center;white-space:nowrap;flex:none}
+.mhqg-tile .st{position:absolute;left:2px;top:2px;font-style:normal;font-size:11px;font-weight:900;line-height:14px;padding:0 3px;border-radius:6px;background:rgba(5,7,15,.85);color:#fb923c}
+.mhqg-stage.lit{background:repeating-conic-gradient(from 0deg at 50% 55%,rgba(253,224,71,.14) 0 10deg,transparent 10deg 30deg),#0a0f20}
+.mhqg-pair{display:grid;grid-template-columns:64px minmax(0,1fr);gap:10px;align-items:center;flex:none}
+.mhqg-pair small{display:block;font-size:10px;color:#9aa6c8;line-height:14px}
+.mhqg-pair b{display:block;font-size:13px;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mhqg-pair .cost{display:block;font-size:11px;color:#fca5a5}
+.mhqg-boxes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) 20px minmax(0,1fr);gap:8px;align-items:center;flex:none}
+.mhqg-boxes .arrow{text-align:center;color:#9aa6c8;font-size:16px}
+.mhqg-boxes .mhqg-tile.empty::after{content:''}
+.mhqg-boxes > .mhqg-tile > svg{position:absolute;left:11%;top:9%;width:78%;height:78%}
+.mhqg-line{display:flex;align-items:center;gap:8px;flex:none;white-space:nowrap}
+.mhqg-line small{font-size:11px;color:#9aa6c8;flex:none;width:92px}
+.mhqg-line .mhg-seg > button{flex:0 0 auto;padding:0 10px}
+.mhqg-list.inner{border:1px solid #343e66;border-radius:12px;background:#10162c;flex:1 1 0;min-height:60px;padding-bottom:0}
+.mhqg-forge .mhqg-grid{padding:8px}
+@media (max-width:340px){.mhqg-line small{width:auto}.mhqg-forge{gap:6px}}
 @media (max-width:340px){.mhqg-rate b{font-size:20px}}
 @media (max-width:340px){.mhqg-grid.g5{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media (max-width:340px){.mhqg{--g:10px}.mhqg-who button{min-height:48px;font-size:11px;padding:0 6px;gap:4px}.mhqg-who img{width:30px;height:30px}.mhqg-stats b{font-size:16px;line-height:20px}.mhqg-slots p{font-size:10px;letter-spacing:-.5px}.mhqg-d .top .mhqg-tile{width:60px}}
@@ -4022,6 +4138,50 @@ const BQG_SHARD = React.createElement("svg", {
 }), React.createElement("polygon", {
   points: "14,2 14,26 4,12",
   fill: "#dbeafe"
+}));
+const BQG_STONE = React.createElement("svg", {
+  className: "shard",
+  viewBox: "0 0 28 28",
+  "aria-hidden": "true"
+}, React.createElement("polygon", {
+  points: "14,2 25,8 25,20 14,26 3,20 3,8",
+  fill: "#f0abfc",
+  stroke: "#05070f",
+  strokeWidth: "1.5"
+}), React.createElement("polygon", {
+  points: "14,8 20,11 20,17 14,20 8,17 8,11",
+  fill: "#fdf4ff"
+}));
+const BQG_BOX = React.createElement("svg", {
+  viewBox: "-2 -2 68 68",
+  "aria-hidden": "true"
+}, React.createElement("g", {
+  stroke: "#2b1a10",
+  strokeWidth: "2.6",
+  strokeLinejoin: "round"
+}, React.createElement("rect", {
+  x: "9",
+  y: "24",
+  width: "46",
+  height: "32",
+  rx: "4",
+  fill: "#f5f0e5"
+}), React.createElement("path", {
+  d: "M6 12H58V26H6Z",
+  fill: "var(--rc)"
+}), React.createElement("rect", {
+  x: "27",
+  y: "19",
+  width: "10",
+  height: "14",
+  rx: "3",
+  fill: "#2b1a10"
+})), React.createElement("path", {
+  d: "M12 16H30",
+  stroke: "#fff",
+  strokeOpacity: ".55",
+  strokeWidth: "2.4",
+  strokeLinecap: "round"
 }));
 const BQG_NUM_FX = Object.freeze([['atk', '攻撃'], ['hp', '体力'], ['guardUp', '防ぎ']]);
 const bqgPct = v => Math.round((Number(v) || 0) * 100);
@@ -4064,7 +4224,9 @@ const BeatQuestGearTile = ({
     className: `cmp num ${cmp > 0 ? 'up' : 'down'}`
   }, cmp > 0 ? '▲' : '▼', Math.abs(cmp)) : null, it.plus ? React.createElement("i", {
     className: "pl num"
-  }, "+", it.plus) : null, it.lock ? BQG_LOCK : null, isNew ? React.createElement("i", {
+  }, "+", it.plus) : null, it.star > 1 ? React.createElement("i", {
+    className: "st num"
+  }, "★", it.star) : null, it.lock ? BQG_LOCK : null, isNew ? React.createElement("i", {
     className: "dot"
   }) : null, chk ? React.createElement("i", {
     className: "chk"
@@ -4370,7 +4532,7 @@ const BeatQuestGearDetail = ({
     }
   }), React.createElement("div", {
     className: "nm"
-  }, React.createElement("b", null, b.name), React.createElement("span", null, r.name, "・", slot ? slot.name : '', it.plus ? `・+${it.plus}` : ''), React.createElement("span", null, owner ? `${owner.name || beatQuestMonName(owner.sp)}が装備中` : '誰も付けていない')), React.createElement("div", {
+  }, React.createElement("b", null, beatQuestItemName(it)), React.createElement("span", null, r.name, "・", slot ? slot.name : '', it.star > 1 ? `・★${it.star}` : '', it.plus ? `・+${it.plus}` : '', it.lb ? '・限界突破' : ''), React.createElement("span", null, owner ? `${owner.name || beatQuestMonName(owner.sp)}が装備中` : '誰も付けていない')), React.createElement("div", {
     className: "ops"
   }, onForge ? React.createElement(ChipButton, {
     "data-beat-quest-gear-forge-open": true,
@@ -4472,6 +4634,28 @@ const BeatQuestGearForge = ({
     }
   };
   const result = flash && flash.n > shown ? flash.result : '';
+  const [mode, setMode] = React.useState('plus');
+  const star = it.star || 1,
+    starMax = star >= BEAT_QUEST_FORGE.starMax,
+    ecost = beatQuestEvolveCost(it);
+  const evNext = beatQuestItemFx({
+    ...it,
+    plus: 0,
+    star: star + 1
+  });
+  const evOk = can && !starMax && plus >= BEAT_QUEST_FORGE.plusMax && ecost && st.mats.stone >= ecost.stone && st.mats.shard >= ecost.shard;
+  const fodder = beatQuestLimitFodder(st.gear, st.loadout, it.uid);
+  const stamp = {
+    ok: '成功',
+    fail: '失敗',
+    evolve: '進化',
+    limit: '突破'
+  }[result] || '';
+  const mat = (icon, name, have, need) => React.createElement("div", null, icon, React.createElement("span", null, name, React.createElement("small", {
+    className: "num"
+  }, React.createElement("b", {
+    className: have < need ? 'down' : ''
+  }, have.toLocaleString()), " / ", need)));
   return React.createElement("div", {
     "data-mh-screen": true,
     "data-beat-quest-gear": "forge",
@@ -4486,24 +4670,38 @@ const BeatQuestGearForge = ({
     right: React.createElement("span", {
       className: "mhqg-mat",
       "data-beat-quest-gear-shard": true
-    }, BQG_SHARD, React.createElement("b", {
+    }, mode === 'star' ? React.createElement(React.Fragment, null, BQG_STONE, React.createElement("b", {
+      className: "num"
+    }, st.mats.stone.toLocaleString())) : null, BQG_SHARD, React.createElement("b", {
       className: "num"
     }, st.mats.shard.toLocaleString()))
   })), React.createElement("div", {
+    className: "mhqg-tabs",
+    "data-beat-quest-gear-forge-tabs": true
+  }, [['plus', '強化'], ['star', '進化'], ['limit', '限界突破']].map(([id, name]) => React.createElement("button", {
+    key: id,
+    type: "button",
+    "data-beat-quest-gear-forge-tab": id,
+    "aria-pressed": mode === id,
+    onClick: () => {
+      stop();
+      setMode(id);
+    }
+  }, name))), React.createElement("div", {
     className: "mhqg-forge"
   }, React.createElement("div", {
-    className: "mhqg-stage",
+    className: `mhqg-stage${star > 1 ? ' lit' : ''}`,
     "data-beat-quest-gear-stage": true
   }, React.createElement("p", {
     className: "cap"
-  }, React.createElement("b", null, b.name), React.createElement("span", null, r.name)), React.createElement(BeatQuestGearIcon, {
+  }, React.createElement("b", null, beatQuestItemName(it)), React.createElement("span", null, r.name, star > 1 ? `・★${star}` : '')), React.createElement(BeatQuestGearIcon, {
     baseId: b.id,
-    className: result === 'ok' ? 'pop' : '',
+    className: result && result !== 'fail' ? 'pop' : '',
     key: flash ? flash.n : 0
-  }), result ? React.createElement("i", {
-    className: `res ${result}`,
+  }), stamp ? React.createElement("i", {
+    className: `res ${result === 'fail' ? 'fail' : 'ok'}`,
     "data-beat-quest-gear-result": result
-  }, result === 'ok' ? '成功' : '失敗') : null), React.createElement("div", {
+  }, stamp) : null), mode === 'plus' ? React.createElement(React.Fragment, null, React.createElement("div", {
     className: "mhqg-step"
   }, React.createElement("small", null, "強化"), React.createElement("span", {
     className: "num"
@@ -4527,15 +4725,64 @@ const BeatQuestGearForge = ({
     className: "num"
   }, rate >= 1 ? '必ず' : `${Math.round(rate * 100)}%`), React.createElement("p", null, rate >= 1 ? '失敗しない' : React.createElement(React.Fragment, null, "失敗しても失うのは", React.createElement("br", null), "かけら ", cost, " だけ"))), can && !max ? React.createElement("div", {
     className: "mhqg-mats"
-  }, React.createElement("div", null, BQG_SHARD, React.createElement("span", null, "かけら", React.createElement("small", {
-    className: "num"
-  }, React.createElement("b", {
-    className: lack ? 'down' : ''
-  }, st.mats.shard.toLocaleString()), " / ", cost)))) : null, can && !max && lack ? React.createElement("p", {
+  }, mat(BQG_SHARD, 'かけら', st.mats.shard, cost)) : null, can && !max && lack ? React.createElement("p", {
     className: "mhqg-warn"
-  }, "かけらが ", cost - st.mats.shard, " 足りない(装備を分解するともらえる)") : null), React.createElement("div", {
+  }, "かけらが ", cost - st.mats.shard, " 足りない(装備を分解するともらえる)") : null) : mode === 'star' ? React.createElement(React.Fragment, null, React.createElement("div", {
+    className: "mhqg-step"
+  }, React.createElement("small", null, "進化"), React.createElement("span", {
+    className: "num"
+  }, "★", star), !can ? null : starMax ? React.createElement("span", {
+    className: "to"
+  }, "これ以上は進化しない") : React.createElement(React.Fragment, null, React.createElement("span", null, "▶"), React.createElement("span", {
+    className: "to num"
+  }, "★", star + 1))), React.createElement("div", {
+    className: "mhqg-rows"
+  }, can && !starMax ? React.createElement(React.Fragment, null, rows.map(([k, label]) => React.createElement("div", {
+    key: k
+  }, React.createElement("span", null, label, "(+0 の時)"), React.createElement("b", {
+    className: "num"
+  }, "+", bqgPct(beatQuestItemFx({
+    ...it,
+    plus: 0
+  })[k]), "%", React.createElement("em", {
+    className: "up"
+  }, " ▶ +", bqgPct(evNext[k]), "%")))), React.createElement("div", null, React.createElement("span", null, "強化"), React.createElement("b", {
+    className: "num"
+  }, "+", plus, React.createElement("em", null, " ▶ +0(鍛え直せる)")))) : React.createElement("div", null, React.createElement("span", null, "伸びる数字"), React.createElement("b", null, can ? `★${star} が上限` : 'なし'))), can && !starMax && ecost ? React.createElement("div", {
+    className: "mhqg-mats"
+  }, mat(BQG_STONE, '進化の石', st.mats.stone, ecost.stone), mat(BQG_SHARD, 'かけら', st.mats.shard, ecost.shard)) : null, !can ? React.createElement("p", {
+    className: "mhqg-warn"
+  }, "この装備は、進化で伸びる数字を持っていない") : starMax ? null : plus < BEAT_QUEST_FORGE.plusMax ? React.createElement("p", {
+    className: "mhqg-warn"
+  }, "+", BEAT_QUEST_FORGE.plusMax, " まで鍛えると進化できる(いま +", plus, ")") : !evOk ? React.createElement("p", {
+    className: "mhqg-warn"
+  }, "素材が足りない(進化の石はボスが落とす)") : null) : React.createElement(React.Fragment, null, React.createElement("div", {
+    className: "mhqg-step"
+  }, React.createElement("small", null, "限界突破"), it.lb ? React.createElement("span", {
+    className: "to"
+  }, "済み") : React.createElement(React.Fragment, null, React.createElement("span", null, "まだ"), React.createElement("span", null, "▶"), React.createElement("span", {
+    className: "to"
+  }, "済み"))), React.createElement("div", {
+    className: "mhqg-rows"
+  }, React.createElement("div", null, React.createElement("span", null, "刻印の枠"), React.createElement("b", {
+    className: "num"
+  }, it.lb ? '+1' : React.createElement(React.Fragment, null, "+0", React.createElement("em", {
+    className: "up"
+  }, " ▶ +1"))))), it.lb ? null : fodder ? React.createElement("div", {
+    className: "mhqg-pair",
+    "data-beat-quest-gear-fodder": true
+  }, React.createElement(BeatQuestGearTile, {
+    it: {
+      ...fodder,
+      lock: false
+    }
+  }), React.createElement("div", null, React.createElement("small", null, "重ねる装備(同じ物・1回だけ)"), React.createElement("b", null, beatQuestItemName(fodder), fodder.plus ? ` +${fodder.plus}` : ''), React.createElement("span", {
+    className: "cost"
+  }, "重ねた装備は消える"))) : React.createElement("p", {
+    className: "mhqg-warn"
+  }, "同じ装備がもう1つ要る(付けていない・鍵なしの物)"))), React.createElement("div", {
     className: "mhqg-ft"
-  }, React.createElement(PlateButton, {
+  }, mode === 'plus' ? React.createElement(PlateButton, {
     "data-beat-quest-gear-enhance": true,
     disabled: !ok,
     onPointerDown: press,
@@ -4548,7 +4795,147 @@ const BeatQuestGearForge = ({
         if (ok) void beatQuestEnhanceGear(it.uid);
       }
     }
-  }, "鍛える")));
+  }, "鍛える") : mode === 'star' ? React.createElement(PlateButton, {
+    "data-beat-quest-gear-evolve": true,
+    disabled: !evOk,
+    onClick: () => void beatQuestEvolveGear(it.uid)
+  }, "進化する") : React.createElement(PlateButton, {
+    "data-beat-quest-gear-limit": true,
+    disabled: !!it.lb || !fodder,
+    onClick: () => void beatQuestLimitGear(it.uid)
+  }, "限界突破する")));
+};
+const BeatQuestGearFuse = ({
+  st,
+  onBack
+}) => {
+  const need = BEAT_QUEST_FORGE.fuseNeed;
+  const [rar, setRar] = React.useState('N');
+  const slots = beatQuestFuseSlots(rar);
+  const [slot, setSlot] = React.useState(slots[0] || '');
+  const [picks, setPicks] = React.useState([]);
+  const [shown, setShown] = React.useState(0);
+  React.useEffect(() => {
+    setShown(st.forge && st.forge.n || 0);
+  }, []);
+  const worn = new Set(Object.values(st.loadout || {}).flatMap(v => Object.values(v)));
+  const pool = st.gear.items.filter(it => it.rarity === rar && !it.lock && !worn.has(it.uid));
+  const byUid = new Map(st.gear.items.map(it => [it.uid, it]));
+  const chosen = picks.map(u => byUid.get(u)).filter(Boolean);
+  const up = BEAT_QUEST_FORGE.fuseUp[rar],
+    upR = BEAT_QUEST_RARITY_BY_ID[up];
+  const made = st.forge && st.forge.result === 'fuse' && st.forge.n > shown && !chosen.length ? byUid.get(st.forge.uid) : null;
+  const pickRar = id => {
+    setRar(id);
+    setPicks([]);
+    const sl = beatQuestFuseSlots(id);
+    setSlot(sl[0] || '');
+  };
+  const toggle = it => setPicks(picks.includes(it.uid) ? picks.filter(u => u !== it.uid) : picks.length < need ? [...picks, it.uid] : picks);
+  const auto = () => {
+    const cnt = {};
+    pool.forEach(it => {
+      cnt[it.base] = (cnt[it.base] || 0) + 1;
+    });
+    setPicks([...pool].filter(it => !it.plus && !(it.star > 1) && !it.lb).sort((a, c) => cnt[c.base] - cnt[a.base]).slice(0, need).map(it => it.uid));
+  };
+  const ok = chosen.length === need && !!slot && slots.includes(slot);
+  const slotName = id => (BEAT_QUEST_GEAR_SLOTS.find(x => x.id === id) || {}).name || '';
+  return React.createElement("div", {
+    "data-mh-screen": true,
+    "data-beat-quest-gear": "fuse",
+    className: "mhqg"
+  }, React.createElement("style", null, BEAT_QUEST_GEAR_CSS), React.createElement("div", {
+    className: "mhqg-hd"
+  }, React.createElement(ScreenHead, {
+    title: "合成",
+    onBack: onBack,
+    backLabel: "持ち物へ",
+    compact: true
+  })), React.createElement("div", {
+    className: "mhqg-forge"
+  }, React.createElement("div", {
+    className: `mhqg-stage r${made ? made.rarity : up}`,
+    "data-beat-quest-gear-stage": true
+  }, React.createElement("p", {
+    className: "cap"
+  }, React.createElement("b", null, made ? beatQuestItemName(made) : `${upR ? upR.name : ''}の箱`), React.createElement("span", null, made ? 'できた' : slotName(slot))), made ? React.createElement(BeatQuestGearIcon, {
+    baseId: made.base,
+    className: "pop",
+    key: st.forge.n
+  }) : BQG_BOX), React.createElement("div", {
+    className: "mhqg-boxes",
+    "data-beat-quest-gear-fuse-boxes": true
+  }, Array.from({
+    length: need
+  }, (_, i) => chosen[i] ? React.createElement(BeatQuestGearTile, {
+    key: i,
+    it: {
+      ...chosen[i],
+      lock: false
+    },
+    onClick: () => toggle(chosen[i])
+  }) : React.createElement("span", {
+    key: i,
+    className: "mhqg-tile empty"
+  })), React.createElement("span", {
+    className: "arrow"
+  }, "▶"), React.createElement("span", {
+    className: `mhqg-tile r${up}`,
+    style: {
+      display: 'block'
+    }
+  }, BQG_BOX)), React.createElement("div", {
+    className: "mhqg-line"
+  }, React.createElement("small", null, "入れるレア度"), React.createElement(SegSwitch, {
+    "data-beat-quest-gear-fuse-rar": true,
+    items: Object.keys(BEAT_QUEST_FORGE.fuseUp).map(id => ({
+      id,
+      label: BEAT_QUEST_RARITY_BY_ID[id].name
+    })),
+    value: rar,
+    onChange: pickRar
+  })), React.createElement("div", {
+    className: "mhqg-line"
+  }, React.createElement("small", null, "できる物の部位"), React.createElement(SegSwitch, {
+    "data-beat-quest-gear-fuse-slot": true,
+    items: slots.map(id => ({
+      id,
+      label: slotName(id)
+    })),
+    value: slot,
+    onChange: setSlot
+  })), React.createElement("div", {
+    className: "mhqg-list inner"
+  }, pool.length ? React.createElement("div", {
+    className: "mhqg-grid"
+  }, pool.map(it => React.createElement(BeatQuestGearTile, {
+    key: it.uid,
+    "data-beat-quest-gear-uid": it.uid,
+    it: it,
+    dim: !picks.includes(it.uid) && picks.length >= need,
+    chk: picks.includes(it.uid),
+    onClick: () => toggle(it)
+  }))) : React.createElement("p", {
+    className: "mhqg-none"
+  }, "入れられる装備が無い(付けている物・鍵のある物は入れられない)"))), React.createElement("div", {
+    className: "mhqg-ft two"
+  }, React.createElement(PlateButton, {
+    thin: true,
+    "data-beat-quest-gear-fuse-auto": true,
+    disabled: pool.length < need,
+    onClick: auto
+  }, "おまかせ"), React.createElement(PlateButton, {
+    "data-beat-quest-gear-fuse-go": true,
+    disabled: !ok,
+    style: {
+      flex: '1 1 auto'
+    },
+    onClick: () => {
+      void beatQuestFuseGear(picks, slot);
+      setPicks([]);
+    }
+  }, "合成する")));
 };
 const BeatQuestGearScreen = ({
   st,
@@ -4640,6 +5027,10 @@ const BeatQuestGearScreen = ({
   if (view === 'forge' && byUid.get(forge)) return React.createElement(BeatQuestGearForge, {
     st: st,
     it: byUid.get(forge),
+    onBack: () => setView('inv')
+  });
+  if (view === 'fuse') return React.createElement(BeatQuestGearFuse, {
+    st: st,
     onBack: () => setView('inv')
   });
   if (view === 'codex') return React.createElement(BeatQuestGearCodex, {
@@ -4816,6 +5207,11 @@ const BeatQuestGearScreen = ({
     }, BQG_SHARD, React.createElement("b", {
       className: "num"
     }, st.mats.shard.toLocaleString())), React.createElement(PlateButton, {
+      thin: true,
+      "data-beat-quest-gear-fuse-open": true,
+      disabled: !st.gear.items.length,
+      onClick: () => setView('fuse')
+    }, "合成"), React.createElement(PlateButton, {
       thin: true,
       "data-beat-quest-gear-salv-open": true,
       disabled: !st.gear.items.length,
@@ -6312,2051 +6708,3 @@ const raidRhythmAdapter = (key, ctx) => {
   const make = RAID_RHYTHM_ADAPTERS[key] || RAID_RHYTHM_ADAPTERS.jack;
   return make(ctx || {});
 };
-const SCREEN_EFFECT_SCOPES = {
-  SCREEN: 'screen',
-  PROGRESS: 'progress'
-};
-const SCREEN_EFFECTS_DEFAULT_SCOPE = '__app__';
-function createScreenEffectsRegistry(host) {
-  const env = host || (typeof window !== 'undefined' ? window : globalThis);
-  const pick = (name, fallback) => {
-    const fn = env && env[name];
-    if (typeof fn !== 'function') return fallback;
-    return (...args) => fn.apply(env, args);
-  };
-  const _setTimeout = pick('setTimeout', (fn, ms) => setTimeout(fn, ms));
-  const _clearTimeout = pick('clearTimeout', id => clearTimeout(id));
-  const _setInterval = pick('setInterval', (fn, ms) => setInterval(fn, ms));
-  const _clearInterval = pick('clearInterval', id => clearInterval(id));
-  const _raf = pick('requestAnimationFrame', cb => _setTimeout(() => cb(Date.now()), 16));
-  const _cancelRaf = pick('cancelAnimationFrame', id => _clearTimeout(id));
-  let nextId = 1;
-  let currentScope = SCREEN_EFFECTS_DEFAULT_SCOPE;
-  const live = new Map();
-  const tokens = new Map();
-  const report = message => {
-    try {
-      if (typeof window !== 'undefined' && window.__mhErr) window.__mhErr('[screen-effects] ' + message);
-    } catch (e) {}
-  };
-  const normalizeScope = scope => {
-    if (scope === SCREEN_EFFECT_SCOPES.SCREEN) return SCREEN_EFFECT_SCOPES.SCREEN;
-    if (scope === SCREEN_EFFECT_SCOPES.PROGRESS) return SCREEN_EFFECT_SCOPES.PROGRESS;
-    if (scope !== undefined && scope !== null) report('種別が不正: ' + String(scope) + ' → progress として扱う');
-    return SCREEN_EFFECT_SCOPES.PROGRESS;
-  };
-  const add = (scope, kind) => {
-    const id = nextId++;
-    live.set(id, {
-      scope,
-      kind,
-      stop: () => {}
-    });
-    return id;
-  };
-  const setStop = (id, stop) => {
-    const entry = live.get(id);
-    if (entry) entry.stop = stop;
-  };
-  const timeout = (fn, ms, scope) => {
-    const id = add(currentScope, normalizeScope(scope));
-    const handle = _setTimeout(() => {
-      live.delete(id);
-      fn();
-    }, ms);
-    setStop(id, () => _clearTimeout(handle));
-    return id;
-  };
-  const interval = (fn, ms) => {
-    const id = add(currentScope, SCREEN_EFFECT_SCOPES.SCREEN);
-    const handle = _setInterval(fn, ms);
-    setStop(id, () => _clearInterval(handle));
-    return id;
-  };
-  const raf = fn => {
-    const id = add(currentScope, SCREEN_EFFECT_SCOPES.SCREEN);
-    const handle = _raf(t => {
-      live.delete(id);
-      fn(t);
-    });
-    setStop(id, () => _cancelRaf(handle));
-    return id;
-  };
-  const listen = (target, type, handler, options) => {
-    if (!target || typeof target.addEventListener !== 'function') return 0;
-    const scopeKey = currentScope;
-    target.addEventListener(type, handler, options);
-    const id = add(scopeKey, SCREEN_EFFECT_SCOPES.SCREEN);
-    setStop(id, () => {
-      try {
-        target.removeEventListener(type, handler, options);
-      } catch (e) {}
-    });
-    return id;
-  };
-  const token = () => {
-    const scopeKey = currentScope;
-    const t = {
-      alive: true,
-      scope: scopeKey
-    };
-    if (!tokens.has(scopeKey)) tokens.set(scopeKey, new Set());
-    tokens.get(scopeKey).add(t);
-    return t;
-  };
-  const cancel = id => {
-    const entry = live.get(id);
-    if (!entry) return false;
-    live.delete(id);
-    try {
-      entry.stop();
-    } catch (e) {}
-    return true;
-  };
-  const releaseScope = scopeKey => {
-    const key = scopeKey === undefined || scopeKey === null ? currentScope : String(scopeKey);
-    let stopped = 0,
-      kept = 0;
-    Array.from(live.keys()).forEach(id => {
-      const entry = live.get(id);
-      if (!entry || entry.scope !== key) return;
-      live.delete(id);
-      if (entry.kind === SCREEN_EFFECT_SCOPES.SCREEN) {
-        stopped++;
-        try {
-          entry.stop();
-        } catch (e) {}
-      } else kept++;
-    });
-    const set = tokens.get(key);
-    if (set) {
-      set.forEach(t => {
-        t.alive = false;
-      });
-      tokens.delete(key);
-    }
-    return {
-      stopped,
-      kept
-    };
-  };
-  const releaseAll = () => {
-    const keys = new Set();
-    live.forEach(entry => keys.add(entry.scope));
-    tokens.forEach((_set, key) => keys.add(key));
-    let stopped = 0,
-      kept = 0;
-    keys.forEach(key => {
-      const r = releaseScope(key);
-      stopped += r.stopped;
-      kept += r.kept;
-    });
-    return {
-      stopped,
-      kept
-    };
-  };
-  const stats = () => {
-    let screen = 0,
-      progress = 0,
-      tokenCount = 0;
-    live.forEach(entry => {
-      if (entry.kind === SCREEN_EFFECT_SCOPES.SCREEN) screen++;else progress++;
-    });
-    tokens.forEach(set => {
-      tokenCount += set.size;
-    });
-    return {
-      scope: currentScope,
-      screen,
-      progress,
-      tokens: tokenCount,
-      total: live.size
-    };
-  };
-  const setCurrentScope = key => {
-    currentScope = key === undefined || key === null ? SCREEN_EFFECTS_DEFAULT_SCOPE : String(key);
-    return currentScope;
-  };
-  const api = {
-    timeout,
-    interval,
-    raf,
-    listen,
-    token,
-    cancel,
-    stats,
-    get scope() {
-      return currentScope;
-    }
-  };
-  return {
-    api,
-    setCurrentScope,
-    releaseScope,
-    releaseAll,
-    stats,
-    timeout,
-    interval,
-    raf,
-    listen,
-    token,
-    cancel
-  };
-}
-function useScreenEffects(scopeKey) {
-  const key = scopeKey === undefined || scopeKey === null ? SCREEN_EFFECTS_DEFAULT_SCOPE : String(scopeKey);
-  const registryRef = useRef(null);
-  if (!registryRef.current) registryRef.current = createScreenEffectsRegistry();
-  const registry = registryRef.current;
-  registry.setCurrentScope(key);
-  useEffect(() => {
-    registry.setCurrentScope(key);
-    return () => {
-      registry.releaseScope(key);
-    };
-  }, [key]);
-  useEffect(() => () => {
-    registry.releaseAll();
-  }, []);
-  return registry.api;
-}
-const SCREEN_SHELL_CLASS = 'mh-screen-shell flex-1 flex flex-col h-full min-h-0 p-4';
-const SCREEN_PANEL_CLASS = 'mh-panel rounded-2xl border border-white/10 bg-slate-900/70 p-3';
-const SCREEN_PANEL_FLAT_CLASS = 'mh-panel-flat rounded-xl border border-white/10 bg-black/30 px-3 py-2';
-const SCREEN_LIST_CLASS = 'flex-1 min-h-0 overflow-y-auto mh-scroll';
-const SCREEN_FOOTER_CLASS = 'mh-screen-footer shrink-0 mt-2 border-t border-white/10 pt-2';
-const SCREEN_LIST_PANE_CLASS = 'mh-scroll mh-scroll-pane flex-1 min-h-0 flex flex-col';
-const ScreenHead = ({
-  title,
-  icon = null,
-  accent = 'text-white',
-  accentStyle = null,
-  note = '',
-  onBack = null,
-  backLabel = '戻る',
-  right = null,
-  disabled = false,
-  compact = false,
-  wrapTitle = false
-}) => React.createElement("header", {
-  className: `mh-screen-head ${compact ? 'mb-1 pb-1' : 'mb-3 pb-2'} flex shrink-0 items-center gap-1.5 border-b border-white/10`
-}, onBack && React.createElement("button", {
-  type: "button",
-  "aria-label": backLabel,
-  onClick: onBack,
-  disabled: disabled,
-  className: "mh-button mh-button-secondary -ml-1 flex shrink-0 items-center gap-0.5 p-3 text-slate-400 active:scale-90 disabled:opacity-30"
-}, React.createElement(ArrowLeft, {
-  size: 20
-}), React.createElement("span", {
-  className: "whitespace-nowrap text-[11px] font-black"
-}, backLabel)), React.createElement("div", {
-  className: "min-w-0 flex-1"
-}, React.createElement("h2", {
-  className: `flex items-center gap-1.5 ${wrapTitle ? 'break-words' : 'truncate'} text-xl font-black italic leading-tight ${accent}`,
-  style: accentStyle || undefined
-}, icon, wrapTitle && typeof title === 'string' ? React.createElement("span", {
-  className: "min-w-0",
-  style: JA_WRAP_STYLE
-}, jaWrap(title)) : title), note && React.createElement("p", {
-  className: "mh-screen-note mt-0.5 text-[10px] font-bold leading-snug text-slate-400",
-  style: typeof note === 'string' ? JA_LABEL_STYLE : undefined
-}, typeof note === 'string' ? jaWrap(note) : note)), right && React.createElement("div", {
-  className: "shrink-0"
-}, right));
-const ScreenLead = ({
-  children
-}) => React.createElement("p", {
-  className: "mh-screen-note mb-2 shrink-0 px-0.5 text-[10px] font-bold leading-relaxed text-slate-400",
-  style: typeof children === 'string' ? JA_LABEL_STYLE : undefined
-}, typeof children === 'string' ? jaWrap(children) : children);
-const ScreenEmpty = ({
-  emoji = '📭',
-  lines = [],
-  action = null
-}) => React.createElement("div", {
-  className: "mx-auto flex w-full max-w-xs flex-col items-center justify-center gap-1.5 px-4 py-12 text-center"
-}, React.createElement("span", {
-  "aria-hidden": "true",
-  className: "leading-none",
-  style: {
-    fontSize: '40px'
-  }
-}, emoji), (Array.isArray(lines) ? lines : [lines]).filter(Boolean).map((line, index) => React.createElement("p", {
-  key: index,
-  className: index === 0 ? 'text-[12px] font-black leading-relaxed text-slate-300' : 'text-[10px] font-bold leading-relaxed text-slate-500'
-}, React.createElement("span", {
-  className: "inline-block max-w-full text-left align-top"
-}, line))), action && React.createElement("div", {
-  className: "mt-2 w-full"
-}, action));
-const SCREEN_TAB_ACTIVE_FALLBACK = 'var(--mh-gold, #e8bc62)';
-const tabColumnCount = count => count > 5 ? Math.ceil(count / 2) : Math.max(1, count);
-const ScreenTabs = ({
-  items = [],
-  value,
-  onChange,
-  className = ''
-}) => React.createElement("div", {
-  role: "tablist",
-  className: `mb-2 grid shrink-0 gap-2 ${className}`,
-  style: {
-    gridTemplateColumns: `repeat(${tabColumnCount(items.length)},minmax(0,1fr))`
-  }
-}, items.map(tab => {
-  const on = tab.id === value;
-  return React.createElement("button", {
-    key: tab.id,
-    type: "button",
-    role: "tab",
-    "aria-selected": on,
-    onClick: () => onChange(tab.id),
-    className: `mh-tab relative min-h-[44px] rounded-xl px-1 text-[11px] font-black leading-tight active:scale-95 ${on ? 'text-white' : 'border border-white/10 bg-slate-900 text-slate-400'}`,
-    style: on ? {
-      background: tab.color || SCREEN_TAB_ACTIVE_FALLBACK,
-      color: tab.color ? undefined : 'var(--mh-on-gold, #211a0c)'
-    } : undefined
-  }, tab.label, tab.badge > 0 && typeof tabCountBadge === 'function' ? tabCountBadge(tab.badge) : null);
-}));
-const ENHANCE_MODE_TABS = Object.freeze([{
-  id: 'normal',
-  label: '通常強化',
-  color: '#f59e0b',
-  idle: 'text-amber-200'
-}, {
-  id: 'transcend',
-  label: '超越強化',
-  color: '#0ea5e9',
-  idle: 'text-sky-200'
-}, {
-  id: 'auto',
-  label: 'オート強化',
-  color: '#84cc16',
-  idle: 'text-lime-200'
-}]);
-const EnhanceModeTabs = ({
-  current,
-  onNormal,
-  onTranscend,
-  onAuto,
-  autoOn = false
-}) => {
-  const handlers = {
-    normal: onNormal,
-    transcend: onTranscend,
-    auto: onAuto
-  };
-  return React.createElement("div", {
-    "data-transcend-enhance-tabs": true,
-    role: "tablist",
-    className: "shrink-0 w-full max-w-md mx-auto mb-2 grid grid-cols-3 gap-2"
-  }, ENHANCE_MODE_TABS.map(tab => {
-    const on = tab.id === current;
-    return React.createElement("button", {
-      key: tab.id,
-      type: "button",
-      role: "tab",
-      "aria-selected": on,
-      onClick: on ? undefined : handlers[tab.id],
-      className: `mh-tab min-h-[44px] rounded-xl px-1 text-[11px] font-black leading-tight flex items-center justify-center gap-1 ${on ? '' : `border border-white/10 bg-slate-900 active:scale-95 ${tab.idle}`}`,
-      style: on ? {
-        background: tab.color,
-        color: '#0f172a'
-      } : undefined
-    }, tab.label, tab.id === 'auto' && autoOn && React.createElement("span", {
-      "aria-hidden": "true",
-      className: "w-1.5 h-1.5 rounded-full bg-lime-400"
-    }));
-  }));
-};
-const CostRow = ({
-  needLabel,
-  haveLabel,
-  shortLabel,
-  need,
-  have,
-  icon = null,
-  okClass = 'text-amber-300',
-  note = null
-}) => {
-  const needCount = Math.max(0, Number(need) || 0),
-    haveCount = Math.max(0, Number(have) || 0);
-  return React.createElement(React.Fragment, null, React.createElement("div", {
-    className: "flex justify-between text-[10px] font-bold"
-  }, React.createElement("span", {
-    className: "text-slate-400"
-  }, needLabel), React.createElement("span", {
-    className: `font-black flex items-center gap-1 ${haveCount >= needCount ? okClass : 'text-red-400'}`
-  }, icon, needCount.toLocaleString())), note, React.createElement("div", {
-    className: "flex justify-between text-[10px] font-bold"
-  }, React.createElement("span", {
-    className: "text-slate-400"
-  }, haveLabel), React.createElement("span", {
-    className: "text-slate-300 font-black"
-  }, haveCount.toLocaleString())), haveCount < needCount && React.createElement("div", {
-    className: "text-[10px] text-red-400 font-black"
-  }, shortLabel, "（あと ", (needCount - haveCount).toLocaleString(), "）"));
-};
-const ScreenSectionLabel = ({
-  children,
-  note = ''
-}) => React.createElement("div", {
-  className: "flex items-baseline gap-2 px-0.5 pt-1"
-}, React.createElement("span", {
-  className: "text-[10px] font-black uppercase tracking-widest text-slate-300"
-}, children), note && React.createElement("span", {
-  className: "truncate text-[9px] font-bold text-slate-500"
-}, note));
-const MODAL_Z = Object.freeze({
-  dialog: 42000,
-  confirm: 43000
-});
-const rotationAwarePortalTarget = () => {
-  if (typeof document === 'undefined') return null;
-  const rotated = typeof RHYTHM_VIEW_ROTATION === 'object' && !!RHYTHM_VIEW_ROTATION && typeof RHYTHM_VIEW_ROTATION.active === 'function' && RHYTHM_VIEW_ROTATION.active();
-  return rotated && document.querySelector('[data-mh-view-rotation="true"]') || document.body;
-};
-const ModalFrame = ({
-  label,
-  border = 'border-amber-400/70',
-  onClose,
-  children,
-  narrow = false,
-  zIndex = MODAL_Z.dialog
-}) => React.createElement("div", {
-  onClick: onClose || undefined,
-  className: "fixed inset-0 flex items-center justify-center overflow-y-auto px-4",
-  style: {
-    position: 'fixed',
-    inset: 0,
-    paddingTop: 'max(16px, env(safe-area-inset-top))',
-    paddingBottom: 'max(16px, env(safe-area-inset-bottom))',
-    backgroundColor: 'rgba(2,6,23,0.94)',
-    zIndex
-  },
-  role: "dialog",
-  "aria-modal": "true",
-  "aria-label": label
-}, React.createElement("div", {
-  onClick: e => e.stopPropagation(),
-  className: `w-full ${narrow ? 'max-w-[280px]' : 'max-w-sm'} rounded-3xl border-2 ${border} bg-slate-950 p-4 shadow-2xl`
-}, children));
-const ModalCloseButton = ({
-  onClick,
-  label = '閉じる',
-  disabled = false
-}) => React.createElement(PlateButton, {
-  thin: true,
-  wide: true,
-  disabled: disabled,
-  onClick: onClick,
-  "data-mh-back": true,
-  style: {
-    minHeight: 48
-  }
-}, label);
-const MODAL_SHEET_CSS = `
-.mh-msheet{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding:max(14px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(14px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));background:rgba(2,6,23,.84);overscroll-behavior:contain}
-.mh-msheet-box{display:flex;flex-direction:column;width:100%;max-width:400px;max-height:100%;min-height:0;border:2px solid var(--mh-msheet-rim,#8b7cf6aa);border-radius:22px;background:#0f172a;color:#fff;box-shadow:0 18px 50px rgba(0,0,0,.6);overflow:hidden}
-.mh-msheet-box.wide{max-width:600px}
-.mh-msheet-box.narrow{max-width:320px}
-.mh-msheet-hd{flex:none;display:flex;align-items:center;justify-content:center;min-height:42px;padding:8px 16px;background:linear-gradient(180deg,#2b3150,#1b2036);border-bottom:1px solid rgba(255,255,255,.12)}
-.mh-msheet-hd h3{margin:0;font-size:14px;font-weight:900;line-height:1.35;text-align:center;letter-spacing:.02em}
-.mh-msheet-bd{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:12px 14px}
-.mh-msheet-ft{flex:none;display:flex;justify-content:center;gap:10px;padding:10px 14px 12px;border-top:1px solid rgba(255,255,255,.1);background:#0b1222}
-.mh-msheet-btn{flex:0 1 168px;min-width:0;min-height:44px;padding:0 16px;border:1px solid rgba(255,255,255,.22);border-radius:999px;background:#334155;color:#f1f5f9;font-size:13px;font-weight:900;line-height:1.2;box-shadow:0 3px 0 rgba(0,0,0,.35)}
-.mh-msheet-btn.go{border-color:#fde68a;background:linear-gradient(180deg,#fcd34d,#f59e0b);color:#3b1d02}
-.mh-msheet-btn.danger{border-color:#fca5a5;background:linear-gradient(180deg,#ef4444,#b91c1c);color:#fff}
-.mh-msheet-btn:active{transform:translateY(1px) scale(.98);box-shadow:0 1px 0 rgba(0,0,0,.35)}
-.mh-msheet-btn:disabled{opacity:.4}
-@media (max-height:460px){.mh-msheet{padding-top:max(6px,env(safe-area-inset-top));padding-bottom:max(6px,env(safe-area-inset-bottom))}.mh-msheet-box{max-width:min(640px,100%)}.mh-msheet-box.narrow{max-width:360px}.mh-msheet-hd{min-height:36px;padding:5px 16px}.mh-msheet-bd{padding:8px 14px}.mh-msheet-ft{padding:6px 14px 8px}}
-@media (max-height:340px){.mh-msheet{padding:0}.mh-msheet-box,.mh-msheet-box.wide,.mh-msheet-box.narrow{max-width:none;height:100%;border-width:0;border-radius:0;padding:0 env(safe-area-inset-right) 0 env(safe-area-inset-left)}.mh-msheet-ft{padding-bottom:max(6px,env(safe-area-inset-bottom))}}
-`;
-const ensureModalSheetCss = () => {
-  try {
-    if (typeof document === 'undefined' || document.getElementById('mh-modal-sheet-css')) return;
-    const el = document.createElement('style');
-    el.id = 'mh-modal-sheet-css';
-    el.textContent = MODAL_SHEET_CSS;
-    document.head.appendChild(el);
-  } catch (_) {}
-};
-const ModalSheetButton = ({
-  kind = '',
-  back = false,
-  className = '',
-  children,
-  ...rest
-}) => React.createElement("button", _extends({
-  type: "button",
-  className: `mh-msheet-btn ${kind} ${className}`
-}, back ? {
-  'data-mh-back': ''
-} : {}, rest), children);
-const ModalSheet = ({
-  title = null,
-  label = '',
-  onClose = null,
-  footer = null,
-  closeLabel = '閉じる',
-  size = '',
-  rim = null,
-  zIndex = MODAL_Z.dialog,
-  dataProps = null,
-  bodyClassName = '',
-  bodyStyle = null,
-  children
-}) => {
-  ensureModalSheetCss();
-  const node = React.createElement("div", _extends({
-    className: "mh-msheet",
-    role: "dialog",
-    "aria-modal": "true",
-    "aria-label": label || (typeof title === 'string' ? title : ''),
-    style: {
-      zIndex
-    },
-    onClick: onClose || undefined
-  }, dataProps || {}), React.createElement("div", {
-    className: `mh-msheet-box ${size}`,
-    onClick: event => event.stopPropagation(),
-    style: rim ? {
-      '--mh-msheet-rim': rim
-    } : undefined
-  }, title != null && React.createElement("div", {
-    className: "mh-msheet-hd"
-  }, React.createElement("h3", null, title)), React.createElement("div", {
-    className: `mh-msheet-bd ${bodyClassName}`,
-    style: bodyStyle || undefined
-  }, children), (footer || onClose) && React.createElement("div", {
-    className: "mh-msheet-ft"
-  }, footer || React.createElement(ModalSheetButton, {
-    back: true,
-    onClick: onClose
-  }, closeLabel))));
-  const target = rotationAwarePortalTarget();
-  return target && typeof ReactDOM !== 'undefined' && ReactDOM.createPortal ? ReactDOM.createPortal(node, target) : node;
-};
-const MH_BACK_WORDS = /^\s*(?:[←✕×✖]|閉じる|とじる|キャンセル|戻る|やめる)/;
-const mhBackRankOf = el => {
-  const mark = el.getAttribute('data-mh-back');
-  if (mark === 'off') return 0;
-  if (mark != null) return 3;
-  if (el.matches('header.mh-screen-head > button[aria-label]')) return 2;
-  const words = (el.getAttribute('aria-label') || el.textContent || '').slice(0, 24);
-  return MH_BACK_WORDS.test(words) ? 1 : 0;
-};
-const mhBackHittable = el => {
-  if (el.disabled || el.getAttribute('aria-disabled') === 'true') return false;
-  const r = el.getBoundingClientRect();
-  const vw = window.innerWidth || 0,
-    vh = window.innerHeight || 0;
-  if (r.width < 1 || r.height < 1 || r.bottom <= 0 || r.right <= 0 || r.top >= vh || r.left >= vw) return false;
-  const x = Math.min(vw - 1, Math.max(0, r.left + r.width / 2)),
-    y = Math.min(vh - 1, Math.max(0, r.top + r.height / 2));
-  const hit = document.elementFromPoint(x, y);
-  return !!hit && (hit === el || el.contains(hit));
-};
-const mhBrowserBackTarget = () => {
-  if (typeof document === 'undefined' || typeof window === 'undefined') return null;
-  let best = null,
-    bestRank = 0,
-    bestModal = false;
-  for (const el of document.querySelectorAll('button,[role="button"]')) {
-    const rank = mhBackRankOf(el);
-    if (!rank) continue;
-    const inModal = !!el.closest('[aria-modal="true"]');
-    if (best && (bestModal && !inModal || bestModal === inModal && rank < bestRank)) continue;
-    if (!mhBackHittable(el)) continue;
-    best = el;
-    bestRank = rank;
-    bestModal = inModal;
-  }
-  if (best) return best;
-  return Array.from(document.querySelectorAll('header.mh-screen-head > button[aria-label]')).find(el => !el.disabled && mhBackRankOf(el)) || null;
-};
-let _jaSegmenter;
-const JA_WRAP_LINE = 10;
-const JA_PARTICLE_END = /(?:は|が|を|に|で|と|も|へ|や|から|まで|より|けど|ので|のに|ても|でも|には|では|とは|ね|よ|ぞ|の)$|[、。！？!?」』…‥〜～・)）》〉】〕%％\s]$/;
-const JA_WORDS_KEEP = ['ひととおり', 'やさし', 'はね返', 'しとけ', 'しとく', 'ちょっと', 'いっしょ', 'やっぱ', 'おねがい', 'ありがと', 'ひとつ', 'ふたつ', 'みんな', 'ぜったい', 'いっぱい', 'もっと', 'ずっと', 'きっと', 'たくさん'];
-const JA_KANA_RUN = /[ぁ-ゖゝゞ][ぁ-ゖゝゞー]*/g;
-const jaKeepKanaRuns = (s, chunks, segs, {
-  visible,
-  letters,
-  inKeepWord,
-  keepWordEnds = new Set()
-}) => {
-  const breaks = new Set();
-  let at = 0;
-  for (let k = 0; k < chunks.length - 1; k++) {
-    at += chunks[k].length;
-    breaks.add(at);
-  }
-  const runs = [];
-  for (const m of s.matchAll(JA_KANA_RUN)) runs.push([m.index, m.index + m[0].length]);
-  const runOf = p => runs.find(([a, b]) => p > a && p < b);
-  const sureParticle = p => /^[はがをにもへとでの]$/.test(s[p - 1]) && /[A-Za-z0-9０-９ァ-ヶー」』）)]/.test(s[p - 2] || '');
-  for (const p of [...breaks]) if (runOf(p) && !sureParticle(p)) breaks.delete(p);
-  const segEndAt = new Map(),
-    segStartAt = new Map();
-  at = 0;
-  for (const seg of segs) {
-    segStartAt.set(at, seg);
-    at += seg.length;
-    segEndAt.set(at, seg);
-  }
-  const afterTeDe = p => /て$/.test(s.slice(0, p)) && /^[^るたはぁぃぅぇぉっゃゅょー]/.test(s[p]) && !/^も(?:[いうよ、。！？!?…]|$)/.test(s.slice(p, p + 2)) || /で$/.test(s.slice(0, p)) && /^[^すしきもはるぁぃぅぇぉっゃゅょー]/.test(s[p]);
-  const okInside = p => segEndAt.has(p) && !/^[ぁぃぅぇぉっゃゅょゎゕゖー]/.test(s[p]) && !/っ$/.test(s[p - 1]) && !inKeepWord(p);
-  const isHira = c => /[ぁ-ゖゝゞ]/.test(c || '');
-  const score = (p, a, b) => {
-    const prev = segEndAt.get(p) || '',
-      next = segStartAt.get(p) || '';
-    let sc;
-    if (!isHira(s[p - 1]) && isHira(s[p])) sc = /^[はがをにもへとでのや][ぁ-ゖ]/.test(s.slice(p)) ? 30 : 180;else if (isHira(s[p - 1]) && !isHira(s[p])) sc = /(?:^|[^ぁ-ゖ])[おご]$/.test(s.slice(0, p)) ? -100 : 180;else if (afterTeDe(p)) sc = 300;else if (/^[おご]/.test(s[p]) && /[ぁ-ゖ一-龯]/.test(s[p + 1] || '') && segStartAt.has(p)) sc = 280;else if (/[一-龯々]/.test(s[p - 2] || '') && /^[ぁ-ゖ]$/.test(s[p - 1]) && !/[はがをにもへとでのや]/.test(s[p - 1])) sc = /[きしちひみりっ]/.test(s[p - 1]) || /^[いくけかさきっ]/.test(s[p]) ? -100 : 100;else if (/(?:から|まで|けど|ので|のに|ても|でも|には|では|とは|って|たら|だら|れば|ながら|けれど)$/.test(prev) && !(/[てで]$/.test(prev) && /^[るた]/.test(s[p]))) sc = 260;else if (/^[はがをにもとへやの]$/.test(next) || /^[はがをにもとへやの][一-龯]/.test(next)) sc = 120;else if (/^[はがをにでとものへや]$/.test(prev)) sc = (/[一-龯々ァ-ヶA-Za-z0-9]/.test(s[p - 2] || '') || keepWordEnds.has(p - 1)) && prev !== 'は' ? 150 : 40;else if (/[たいるうだくすつむぶぐぬ]$/.test(s.slice(0, p)) && /^[んのよねわかさぞでじ]/.test(s[p])) sc = 110;else sc = prev.length === 1 || next.length === 1 ? 20 : 60;
-    return sc - Math.abs(visible(s.slice(a, p)) - visible(s.slice(p, b)));
-  };
-  const pick = (a, b, cand) => {
-    let best = -1,
-      bestScore = -Infinity;
-    for (const p of cand) {
-      const l = letters(s.slice(a, p)),
-        r = letters(s.slice(p, b));
-      if (p <= a || p >= b || l < 2 || r < 2) continue;
-      if (letters(s.slice(p)) <= 2) continue;
-      const sc = score(p, a, b) - (l < 3 ? 30 : 0) - (r < 3 ? 30 : 0);
-      if (sc > bestScore) {
-        bestScore = sc;
-        best = p;
-      }
-    }
-    return best;
-  };
-  for (const [a, b] of runs) {
-    if (visible(s.slice(a, b)) <= JA_WRAP_LINE) continue;
-    const cut = (x, y) => {
-      if (visible(s.slice(x, y)) <= JA_WRAP_LINE) return;
-      const cand = [];
-      for (let p = x + 1; p < y; p++) if (okInside(p)) cand.push(p);
-      const p = pick(x, y, cand);
-      if (p < 0) return;
-      breaks.add(p);
-      cut(x, p);
-      cut(p, y);
-    };
-    cut(a, b);
-  }
-  const sorted = () => [0, ...[...breaks].sort((x, y) => x - y), s.length];
-  for (let guard = 0; guard < 50; guard++) {
-    const bs = sorted();
-    let added = false;
-    for (let i = 0; i + 1 < bs.length && !added; i++) {
-      const x = bs[i],
-        y = bs[i + 1];
-      if (Math.max(...s.slice(x, y).split(/\s+/).map(visible)) <= JA_WRAP_LINE) continue;
-      const cand = [];
-      for (const [a, b] of runs) for (const p of [a, b]) {
-        if (p <= x || p >= y || inKeepWord(p) || !segEndAt.has(p)) continue;
-        if (p === a && /^[ぁ-ゖ](?:[^ぁ-ゖ]|$)/.test(s.slice(a, a + 2)) && b - a <= 2) continue;
-        if (/^[ぁぃぅぇぉっゃゅょゎー、。！？!?」』）)…‥〜～・]/.test(s[p] || '')) continue;
-        if (p === a && /^[てでくいしきっ]/.test(s[p]) && /[一-龯]$/.test(s[p - 1] || '')) continue;
-        if (p === b && b - a <= 2 && /[一-龯々]/.test(s[a - 1] || '') && /^[一-龯]/.test(s[p] || '')) continue;
-        if (/[「『（(【〔〈《\s]/.test(s[p - 1] || '') || /\s/.test(s[p] || '')) continue;
-        cand.push(p);
-      }
-      const inner = [];
-      for (let q = x + 1; q < y; q++) if (runOf(q) && okInside(q)) inner.push(q);
-      const gramOk = q => {
-        const b = s.slice(0, q),
-          n = s[q];
-        return /て$/.test(b) && /^[^るたはぁぃぅぇぉっゃゅょー]/.test(n) && !/^も(?:[いうよ、。！？!?…]|$)/.test(s.slice(q, q + 2)) || /[A-Za-z0-9０-９ァ-ヶー」』）)][はがをにもへとでの]$/.test(b) || /[一-龯々][がをにもへとでの]$/.test(b) || /^[はがをにもへのとや]/.test(n) && /[ぁ-ゖー]{2}$/.test(b) && !/[はがをにもへ]$/.test(b) || /で$/.test(b) && /^[^すしきもはるぁぃぅぇぉっゃゅょー]/.test(n) || /(?:から|まで|けど|ので|のに|ても|でも|には|では|とは|って|たら|れば|ながら|けれど|より|だけ|ほど|など)$/.test(b) || /^[おご]/.test(n) && /[ぁ-ゖ一-龯]/.test(s[q + 1] || '');
-      };
-      const fits = q => {
-        const r = runOf(q);
-        return visible(s.slice(r[0], r[1])) <= JA_WRAP_LINE && !gramOk(q) && /[ァ-ヶーA-Za-z0-9０-９]/.test(s[r[0] - 1] || '');
-      };
-      const p0 = pick(x, y, [...cand, ...inner.filter(q => !fits(q))]);
-      const p = p0 >= 0 ? p0 : pick(x, y, [...cand, ...inner]);
-      if (p >= 0) {
-        breaks.add(p);
-        added = true;
-      }
-    }
-    if (!added) break;
-  }
-  const bs = sorted();
-  const out = [];
-  for (let i = 0; i + 1 < bs.length; i++) out.push(s.slice(bs[i], bs[i + 1]));
-  for (let k = 1; k < out.length; k++) {
-    const c = out[k],
-      v = out[k - 1];
-    if (letters(c) > 2 || !/^[ぁ-ゖァ-ヶ一-龯]/.test(c) || !/[、。！？!?…‥]$/.test(c) || !/[ぁ-ゖァ-ヶ一-龯]$/.test(v) || /\s/.test(v + c)) continue;
-    const x = out.slice(0, k - 1).join('').length,
-      y = x + v.length + c.length;
-    if (visible(v + c) <= JA_WRAP_LINE) continue;
-    const strong = q => score(q, q, q) >= 150;
-    const shortRun = q => {
-      const r = runOf(q);
-      return !!r && visible(s.slice(r[0], r[1])) <= JA_WRAP_LINE;
-    };
-    const edge = q => isHira(s[q - 1]) !== isHira(s[q]) && segEndAt.has(q) && /[ぁ-ゖ一-龯ァ-ヶ]/.test(s[q - 1]) && !/^[ぁぃぅぇぉっゃゅょゎー]/.test(s[q]) && !inKeepWord(q) && !(/[一-龯々][きしちひみりっ]$/.test(s.slice(0, q)) && /^[一-龯]/.test(s[q]));
-    const cand = [];
-    for (let q = x + 1; q < x + v.length; q++) if ((runOf(q) && okInside(q) && !shortRun(q) || edge(q)) && strong(q) && letters(s.slice(x, q)) >= 2 && letters(s.slice(q, x + v.length)) >= 2 && visible(s.slice(q, y)) <= JA_WRAP_LINE) cand.push(q);
-    const q = pick(x, y, cand);
-    if (q >= 0) out.splice(k - 1, 2, s.slice(x, q), s.slice(q, y));
-  }
-  for (let k = 0; k + 1 < out.length; k++) {
-    const c = out[k],
-      n = out[k + 1];
-    if (letters(c) > 2 || !/[ぁ-ゖァ-ヶ一-龯]$/.test(c) || !/^[ぁ-ゖァ-ヶ一-龯]/.test(n) || /\s/.test(c)) continue;
-    if (Math.max(...(c + n).split(/\s+/).map(visible)) > JA_WRAP_LINE || !/^[^\s]*[ぁ-ゖァ-ヶ一-龯]$/.test(c + n.split(/[\s、。，．！？!?「」『』（）()…‥〜～・♪♡✨]/)[0])) continue;
-    out.splice(k, 2, c + n);
-    k -= 1;
-  }
-  for (let k = 1; k < out.length; k++) {
-    const c = out[k],
-      v = out[k - 1];
-    if (letters(c) > 2 || !/^[ぁ-ゖァ-ヶ一-龯]/.test(c) || !/[ぁ-ゖァ-ヶ一-龯]$/.test(v) || /\s/.test(c)) continue;
-    const head = c.split(/[\s、。，．！？!?「」『』（）()…‥〜～・♪♡✨]/)[0];
-    if (head !== c.replace(/[、。，．！？!?…‥〜～]+$/, '') || visible(v.split(/\s+/).pop() + c) > JA_WRAP_LINE) continue;
-    out.splice(k - 1, 2, v + c);
-    k -= 1;
-  }
-  for (let k = 0; k + 1 < out.length; k++) {
-    const c = out[k],
-      n = out[k + 1];
-    if (letters(c) > 2 || !/[ぁ-ゖァ-ヶ一-龯]$/.test(c) || !/^[ぁ-ゖァ-ヶ一-龯]/.test(n) || /\s/.test(c + n)) continue;
-    const x = out.slice(0, k).join('').length,
-      y = x + c.length + n.length;
-    const cand = [];
-    const strong = q => score(q, q, q) >= 150;
-    const edge = q => isHira(s[q - 1]) !== isHira(s[q]) && segEndAt.has(q) && /[ぁ-ゖ一-龯ァ-ヶ]/.test(s[q - 1]) && /^[一-龯ァ-ヶ]|^[ぁ-ゖ]/.test(s[q]) && !/^[ぁぃぅぇぉっゃゅょゎー]/.test(s[q]) && !inKeepWord(q) && !(/[一-龯々][きしちひみりっ]$/.test(s.slice(0, q)) && /^[一-龯]/.test(s[q]));
-    for (let q = x + c.length + 1; q < y; q++) if ((runOf(q) && okInside(q) || edge(q)) && strong(q) && letters(s.slice(x, q)) >= 3 && letters(s.slice(q, y)) >= 3 && visible(s.slice(x, q)) <= JA_WRAP_LINE && visible(s.slice(q, y)) <= JA_WRAP_LINE) cand.push(q);
-    const q = pick(x, y, cand);
-    if (q >= 0) out.splice(k, 2, s.slice(x, q), s.slice(q, y));
-  }
-  return out.join('​');
-};
-const JA_WRAP_NO_BREAK = [/\d{1,4}\/\d{1,2}(?:\/\d{1,2})?(?:[(（][月火水木金土日](?:・祝)?[)）])?/g, /\d{1,2}:\d{2}/g, /聖夜の名探偵|名探偵|エンドヒストリー|綴じた結末|ほかの探偵たち|しおりから|手がかり帳|鐘が鳴る夜/g, /黒いサンタ|聖夜のロンド|十三番目の鐘|十二の鐘|招待状|ワトソンくん|ペンション・シュプール|クリスマス会|呪いのセーブデータ|モンヒロ事件簿/g, /—{2,}|―{2,}|…{2,}/g];
-const JA_WRAP_NAME_KEEP = /ペンション・シュプール|呪いのセーブデータ|聖夜の名探偵/;
-const JA_WRAP_NAME_SPLIT = /(ペンション・シュプール|呪いのセーブデータ|聖夜の名探偵)/;
-const jaWrapUnbreak = marked => {
-  if (typeof marked !== 'string' || !marked.includes('​')) return marked;
-  const plain = marked.replace(/​/g, '');
-  const spans = [];
-  for (const re of JA_WRAP_NO_BREAK) for (const m of plain.matchAll(re)) spans.push([m.index, m.index + m[0].length]);
-  if (!spans.length) return marked;
-  let pos = 0,
-    out = '';
-  for (const ch of marked) {
-    if (ch === '​') {
-      if (!spans.some(([a, b]) => pos > a && pos < b)) out += ch;
-      continue;
-    }
-    out += ch;
-    pos += ch.length;
-  }
-  return out;
-};
-const jaWrapPoints = text => {
-  const s = String(text ?? '');
-  if (!s) return s;
-  try {
-    if (_jaSegmenter === undefined) _jaSegmenter = typeof Intl !== 'undefined' && Intl.Segmenter ? new Intl.Segmenter('ja', {
-      granularity: 'word'
-    }) : null;
-    if (!_jaSegmenter) return s;
-    const visible = t => [...t.replace(/\s/g, '')].length;
-    const letters = t => (t.match(/[ぁ-ゖァ-ヶ一-龯ーA-Za-z0-9０-９Ａ-Ｚａ-ｖｘ-ｚ]/g) || []).length;
-    const kao = [];
-    for (const m of s.matchAll(/(?:ε-|[٩«ヾ＼ｦ-ﾟ])*[(（][^()（）\n]{1,14}[)）][っو۶»ﾉﾞ✧･‼❗!！\uFE0F]*/g)) {
-      if (/[^ぁ-ゖァ-ヶ一-龯ーA-Za-z0-9０-９\s、。・！？!?()（）]/.test(m[0])) kao.push([m.index, m.index + m[0].length]);
-    }
-    const inKao = pos => kao.some(([a, b]) => pos > a && pos < b);
-    const keepWords = [];
-    for (const w of JA_WORDS_KEEP) for (let i = s.indexOf(w); i >= 0; i = s.indexOf(w, i + 1)) keepWords.push([i, i + w.length]);
-    for (const re of JA_WRAP_NO_BREAK) for (const m of s.matchAll(re)) keepWords.push([m.index, m.index + m[0].length]);
-    const inKeepWord = pos => keepWords.some(([a, b]) => pos > a && pos < b);
-    const kaoStart = pos => kao.some(([a]) => pos === a || a > pos && /^\s+$/.test(s.slice(pos, a)));
-    const segs = [];
-    for (const {
-      segment
-    } of _jaSegmenter.segment(s)) {
-      if (/^は[ぁ-ゖ]/.test(segment) && /^(?:これ|それ|あれ|どれ|ここ|そこ|あそこ|わたし|あたし|ワシ|吾輩|余)$/.test(segs[segs.length - 1] || '')) segs.push('は', segment.slice(1));else if (segment === 'どういたしまして') segs.push('どう', 'いたしまして');else segs.push(segment);
-    }
-    const groups = [];
-    let pos = 0;
-    for (let i = 0; i < segs.length; i++) {
-      const seg = segs[i];
-      if (i === 0) {
-        groups.push({
-          parts: [seg],
-          hard: []
-        });
-        pos += seg.length;
-        continue;
-      }
-      const prev = segs[i - 1],
-        g = groups[groups.length - 1],
-        cur = g.parts.join('');
-      const hard = inKao(pos) || inKeepWord(pos) || !kaoStart(pos) && (/^[\s、。，．,.！？!?」』）)】〕〉》…‥ー〜～・：:；;ぁぃぅぇぉっゃゅょゎァィゥェォッャュョヮヵヶ]/.test(seg) || /[\s「『（(【〔〈《]$/.test(prev) || /^[ごお]$/.test(prev) && /^[ぁ-ゖ一-龯]/.test(seg) || /^(?:笑+|[ｗwW]+)$/.test(seg) && /^(?:$|[\s！？!?。、♪✨ｗwW〜～…)）])/.test(s.slice(pos + seg.length)) || /[一-龯][きしちひみりっ]$/.test(cur) && !/少し$/.test(cur) && /^[一-龯]/.test(seg) || /[」』？！?!]$/.test(prev) && /^[ぁ-ゖ笑ｗwW]/.test(seg) || /[0-9０-９]$/.test(prev) && /^(?:[曲回枚人体つ個周倍秒分日週件位番本段字連万千百年月時%％列行戦着歩杯匹頭色種点部話期歳才冊台組品円]|時間|ターン|ms|px|P|G|Lv|コンボ|ノーツ|ビートP)/.test(seg) || /[0-9０-９][回人体個枚曲周倍つ番件位本段連]$/.test(cur) && /^目/.test(seg) || /(?:Lv\.?|LV\.?|×|x|約|第|全|各|計|最大|最高)$/.test(cur) && /^[0-9０-９]/.test(seg) || /[ァ-ヶー]$/.test(prev) && /^[ァ-ヶ]/.test(seg) && !/[「『][^」』]*$/.test(cur) && (cur.match(/[ァ-ヶー]+$/) || [''])[0].length + (seg.match(/^[ァ-ヶー]+/) || [''])[0].length <= 7);
-      const soft = !hard && !kaoStart(pos) && (/[0-9０-９]・$/.test(cur) && /^[0-9０-９]/.test(seg) || /^[ぁ-ゖ]$/.test(seg) && /[一-龯ァ-ヶー]$/.test(prev) && letters(cur) + 1 <= 6 || /^[はがをにでとものへ]$/.test(seg) && /[ぁ-ゖ]$/.test(prev) || /^[ぁ-ゖ]/.test(seg) && !JA_PARTICLE_END.test(prev) || /^[ァ-ヶー]+$/.test(seg) && /^[ァ-ヶー]+$/.test(prev) && (seg.length === 1 || prev.length === 1) || /(?:カード|ビート|ブリーダー)$/.test(prev) && /^ポイント/.test(seg) || /(?:ビート|ブリーダー)$/.test(prev) && /^P/.test(seg) || /[ァ-ヶー]$/.test(prev) && /^[A-Za-zＡ-Ｚ]/.test(seg) || /^[ぁ-ゖ]/.test(seg) && /^[ぁ-ゖ]$/.test(prev) && /^[一-龯]$/.test(segs[i - 2] || '') || /で$/.test(prev) && /^(?:す|つ|しょ)/.test(seg));
-      if (hard || soft) {
-        g.parts.push(seg);
-        g.hard.push(hard);
-      } else groups.push({
-        parts: [seg],
-        hard: []
-      });
-      pos += seg.length;
-    }
-    {
-      const gText = g => g.parts.join('');
-      let at = s.length,
-        k = groups.length - 1,
-        sawKao = false;
-      while (k > 0) {
-        const t = gText(groups[k]),
-          from = at - t.length;
-        if (kaoStart(from)) sawKao = true;else if (/[ぁ-ゖァ-ヶ一-龯]/.test(t)) break;
-        at = from;
-        k--;
-      }
-      let end = sawKao ? k : groups.length - 1;
-      while (end > 0 && letters(gText(groups[end])) <= 2 && !(/^[一-龯]/.test(gText(groups[end])) && visible(gText(groups[end - 1]) + gText(groups[end])) > JA_WRAP_LINE)) {
-        const t = groups[end],
-          h = groups[end - 1];
-        h.hard.push(false, ...t.hard);
-        h.parts.push(...t.parts);
-        groups.splice(end, 1);
-        end--;
-      }
-    }
-    const runLetters = parts => Math.max(...parts.join('').split(/\s+/).map(visible));
-    const midSokuon = (parts, k) => /っ$/.test(parts[k - 1]) && /^[ぁ-ゖ]/.test(parts[k]);
-    const chunks = [];
-    const split = g => {
-      if (runLetters(g.parts) <= JA_WRAP_LINE || g.parts.length < 2) {
-        chunks.push(g.parts.join(''));
-        return;
-      }
-      const total = visible(g.parts.join(''));
-      let best = -1,
-        bestScore = -1;
-      for (let k = 1; k < g.parts.length; k++) {
-        if (g.hard[k - 1] || midSokuon(g.parts, k)) continue;
-        const left = visible(g.parts.slice(0, k).join('')),
-          right = total - left;
-        if (letters(g.parts.slice(0, k).join('')) < 3 || letters(g.parts.slice(k).join('')) < 3 || /^らっしゃ/.test(g.parts.slice(k).join(''))) continue;
-        const score = (/[てで]$/.test(g.parts[k - 1]) ? 300 : /^[一-龯ァ-ヶ]/.test(g.parts[k]) ? 200 : 100) - Math.abs(left - right);
-        if (score > bestScore) {
-          bestScore = score;
-          best = k;
-        }
-      }
-      if (best < 0) for (let k = 1; k < g.parts.length; k++) {
-        if (g.hard[k - 1] || midSokuon(g.parts, k)) continue;
-        const left = visible(g.parts.slice(0, k).join('')),
-          right = total - left;
-        if (letters(g.parts.slice(0, k).join('')) < 2 || letters(g.parts.slice(k).join('')) < 3 && right < 4 || /^らっしゃ/.test(g.parts.slice(k).join(''))) continue;
-        if (100 - Math.abs(left - right) > bestScore) {
-          bestScore = 100 - Math.abs(left - right);
-          best = k;
-        }
-      }
-      if (best < 0) {
-        chunks.push(g.parts.join(''));
-        return;
-      }
-      split({
-        parts: g.parts.slice(0, best),
-        hard: g.hard.slice(0, best - 1)
-      });
-      split({
-        parts: g.parts.slice(best),
-        hard: g.hard.slice(best)
-      });
-    };
-    groups.forEach(split);
-    for (let k = 0; k < chunks.length; k++) {
-      const m = chunks[k].match(/^(.*[ァ-ヶー])([ぁ-ゖ].*)$/s);
-      if (m && visible(m[1].split(/\s/).pop() + m[2].split(/\s/)[0]) > 7 && letters(m[1]) >= 2 && letters(m[2]) >= 2) chunks.splice(k, 1, m[1], m[2]);
-    }
-    return jaWrapUnbreak(jaKeepKanaRuns(s, chunks, segs, {
-      visible,
-      letters,
-      inKeepWord,
-      keepWordEnds: new Set(keepWords.map(([, b]) => b))
-    }));
-  } catch {
-    return s;
-  }
-};
-const jaKeepWhole = seg => ([...seg].length <= JA_WRAP_LINE || !/[ぁ-ゖァ-ヶ一-龯A-Za-z0-9]/.test(seg) && seg.length <= 14) && (/[…‥～〜♡]/u.test(seg) || /[0-9０-９]・[0-9０-９]/.test(seg) || /[A-Za-z0-9][.,:][ぁ-ゖァ-ヶ一-龯]/.test(seg) || /[—―]{2}[ぁ-ゖァ-ヶ一-龯]/.test(seg) || /\p{Extended_Pictographic}/u.test(seg) || /[」』？！?!][ぁ-ゖ笑ｗwW]/.test(seg) || /[。、][ぁぃぅぇぉっゃゅょ]/.test(seg) || !/[ぁ-ゖァ-ヶ一-龯A-Za-z0-9]/.test(seg) || /[(（][^()（）]*[^ぁ-ゖァ-ヶ一-龯ーA-Za-z0-9０-９\s、。・！？!?()（）][^()（）]*[)）]/.test(seg));
-const JA_WRAP_TIGHT = /([「『][^「」『』\s]{1,8}[」』][ぁ-ゖ]{0,6}[！？!?、。…‥]*|(?:[ァ-ヶー]+|.)[」』？！?!][ぁ-ゖ笑ｗwW]{1,6}[！？!?、。…‥]*|.[。、][ぁぃぅぇぉっゃゅょ][ぁ-ゖ]{0,5}[！？!?、。…‥]*|[^\s…‥]{1,6}[…‥]+[。、！？!?]*(?:\p{Extended_Pictographic}|[♪♡✨])*\uFE0F?|[^\s]{1,3}[！？!?…]*(?:\p{Extended_Pictographic}|[♪♡✨])+\uFE0F?)/u;
-const jaWrapPieces = seg => {
-  const out = [];
-  for (const part of String(seg).split(/(\s+)(?![^(（]*[)）])/)) {
-    if (!part) continue;
-    if (/^\s+$/.test(part)) out.push([part, false]);else if (jaKeepWhole(part)) out.push([part, true]);else if (/[」』？！?!][ぁ-ゖ笑ｗwW]|[。、][ぁぃぅぇぉっゃゅょ]|[…‥]|\p{Extended_Pictographic}|[♪♡✨]/u.test(part)) part.split(JA_WRAP_TIGHT).forEach((t, k) => {
-      if (!t) return;
-      if (k % 2 === 0 || [...t].length <= JA_WRAP_LINE) {
-        out.push([t, k % 2 === 1]);
-        return;
-      }
-      const m = t.match(/^([「『][^「」『』]+[」』])(.*)$/s);
-      if (m && [...m[1]].length <= JA_WRAP_LINE) out.push([m[1], true], [m[2], false]);else out.push([t, false]);
-    });else out.push([part, false]);
-  }
-  return out;
-};
-const jaWrapNamePieces = t => {
-  if (!JA_WRAP_NAME_KEEP.test(t)) return [[t, false]];
-  const xs = t.split(JA_WRAP_NAME_SPLIT),
-    out = [];
-  for (let j = 0; j < xs.length; j++) {
-    if (j % 2 === 0) {
-      if (xs[j]) out.push([xs[j], false]);
-      continue;
-    }
-    const tail = ((xs[j + 1] || '').match(/^(?:[はがをにでとものへや](?![ぁ-ゖ]))?[、。！？!?」』）)]*/) || [''])[0];
-    if (tail) xs[j + 1] = xs[j + 1].slice(tail.length);
-    out.push([xs[j] + tail, true]);
-  }
-  return out;
-};
-const jaWrap = text => {
-  if (text && typeof text === 'object') {
-    if (React.isValidElement(text) || Array.isArray(text)) return text;
-    text = typeof text.text === 'string' ? text.text : '';
-  }
-  const s = jaWrapPoints(text);
-  if (typeof s !== 'string' || !s.includes('\u200B')) return s;
-  const keep = (t, k) => React.createElement("span", {
-    key: k,
-    "data-ja-keep": true,
-    style: {
-      whiteSpace: 'nowrap'
-    }
-  }, t);
-  const names = (t, k) => JA_WRAP_NAME_KEEP.test(t) ? jaWrapNamePieces(t).map(([x, isName], j) => isName ? React.createElement("span", {
-    key: `${k}n${j}`,
-    "data-ja-keep": true,
-    style: {
-      display: 'inline-block',
-      width: 'max-content',
-      maxWidth: 'calc(100% + 1px)'
-    }
-  }, x.split(/(?<=・)/).map((y, q) => React.createElement(React.Fragment, {
-    key: q
-  }, q > 0 && React.createElement("wbr", null), React.createElement("span", {
-    style: {
-      whiteSpace: 'nowrap'
-    }
-  }, y)))) : x) : t;
-  return s.split('\u200B').map((seg, i) => React.createElement(React.Fragment, {
-    key: i
-  }, i > 0 && !/^\s/.test(seg) && React.createElement("wbr", null), jaWrapPieces(seg).map(([t, kp], k) => kp ? keep(t, k) : names(t, k))));
-};
-const jaWrapParts = (...parts) => parts.map((p, i) => React.createElement(React.Fragment, {
-  key: i
-}, typeof p === 'string' ? jaWrap(p) : p));
-const JA_WRAP_STYLE = Object.freeze({
-  wordBreak: 'keep-all',
-  overflowWrap: 'anywhere',
-  textWrap: 'wrap'
-});
-const JA_LABEL_STYLE = Object.freeze({
-  ...JA_WRAP_STYLE,
-  textWrap: 'balance'
-});
-let compactCountFmt = null;
-const compactCount = value => {
-  const n = Math.floor(Number(value));
-  if (!Number.isFinite(n)) return '0';
-  const a = Math.abs(n);
-  if (a < 1e8) {
-    try {
-      if (!compactCountFmt) compactCountFmt = new Intl.NumberFormat();
-      return compactCountFmt.format(n);
-    } catch (_) {
-      return n.toLocaleString();
-    }
-  }
-  const [unit, div] = a >= 1e12 ? ['兆', 1e12] : ['億', 1e8];
-  const v = a / div,
-    digits = v >= 100 ? 0 : v >= 10 ? 1 : 2,
-    f = Math.pow(10, digits);
-  return `${n < 0 ? '-' : ''}${(Math.floor(v * f) / f).toLocaleString(undefined, {
-    maximumFractionDigits: digits
-  })}${unit}`;
-};
-const CompactCount = ({
-  value,
-  className = '',
-  style
-}) => {
-  const [open, setOpen] = React.useState(false);
-  React.useEffect(() => {
-    if (!open) return undefined;
-    const t = setTimeout(() => setOpen(false), 2500);
-    return () => clearTimeout(t);
-  }, [open]);
-  const exact = (Math.floor(Number(value)) || 0).toLocaleString();
-  const text = compactCount(value);
-  if (text === exact) return React.createElement("b", {
-    className: className,
-    style: style
-  }, text);
-  return React.createElement("b", {
-    role: "button",
-    tabIndex: 0,
-    "data-compact-count": exact,
-    "aria-label": exact,
-    title: exact,
-    className: `${className} relative cursor-pointer`,
-    style: style,
-    onClick: e => {
-      e.stopPropagation();
-      setOpen(o => !o);
-    },
-    onKeyDown: e => {
-      if (e.key === 'Enter' || e.key === ' ') {
-        e.preventDefault();
-        setOpen(o => !o);
-      }
-    }
-  }, text, open && React.createElement("span", {
-    "data-compact-count-exact": true,
-    className: "absolute right-0 top-full z-50 mt-1 whitespace-nowrap rounded-lg border border-amber-300/60 bg-slate-950 px-2 py-1 text-[12px] font-black text-amber-200 shadow-lg"
-  }, exact));
-};
-const RhythmNoteSwatch = ({
-  kind,
-  width = 54,
-  height = 42,
-  className = '',
-  look = null
-}) => {
-  const ref = React.useRef(null);
-  React.useEffect(() => {
-    const c = ref.current;
-    if (!c || typeof rhythmDrawNoteSwatch !== 'function') return;
-    const dpr = Math.max(1, Math.min(3, window.devicePixelRatio || 1));
-    c.width = Math.round(width * dpr);
-    c.height = Math.round(height * dpr);
-    const g = c.getContext('2d');
-    if (!g) return;
-    g.setTransform(dpr, 0, 0, dpr, 0, 0);
-    g.clearRect(0, 0, width, height);
-    if (look && typeof rhythmDrawNoteSwatchWith === 'function') rhythmDrawNoteSwatchWith(look, g, kind, width, height);else rhythmDrawNoteSwatch(g, kind, width, height);
-  }, [kind, width, height, look ? JSON.stringify(look) : '']);
-  const label = ((typeof RHYTHM_NOTE_SWATCH_KINDS !== 'undefined' ? RHYTHM_NOTE_SWATCH_KINDS : []).find(k => k.id === kind) || {}).label || kind;
-  return React.createElement("canvas", {
-    ref: ref,
-    "data-rhythm-note-swatch": kind,
-    role: "img",
-    "aria-label": `${label}の見た目`,
-    className: className,
-    style: {
-      display: 'block',
-      width,
-      height
-    }
-  });
-};
-const countInputClamp = (n, min, max) => Math.min(Math.max(min, n), Math.max(min, max));
-const CountInput = ({
-  value,
-  max,
-  min = 1,
-  onChange,
-  unit = '',
-  label = '数',
-  className = '',
-  disabled = false,
-  dataAttrs = {}
-}) => {
-  const safeMin = Math.max(0, Math.floor(Number(min) || 0));
-  const safeMax = Math.max(0, Math.floor(Number(max) || 0));
-  const current = countInputClamp(Math.floor(Number(value) || safeMin), safeMin, safeMax);
-  const [draft, setDraft] = React.useState(null);
-  const readDraft = raw => {
-    const digits = String(raw || '').split(/[.,．。]/)[0].replace(/[０-９]/g, c => String.fromCharCode(c.charCodeAt(0) - 0xFEE0)).replace(/[^0-9]/g, '');
-    const n = parseInt(digits, 10);
-    return {
-      digits,
-      n: Number.isFinite(n) ? n : null
-    };
-  };
-  const type = raw => {
-    const {
-      digits,
-      n
-    } = readDraft(raw);
-    if (n !== null && n > Math.max(safeMin, safeMax)) {
-      const top = Math.max(safeMin, safeMax);
-      setDraft(String(top));
-      onChange && onChange(top);
-      return;
-    }
-    setDraft(digits);
-    onChange && onChange(countInputClamp(n === null ? safeMin : n, safeMin, safeMax));
-  };
-  const draftMatches = draft !== null && countInputClamp(readDraft(draft).n ?? safeMin, safeMin, safeMax) === current;
-  return React.createElement("input", _extends({
-    type: "text",
-    inputMode: "numeric",
-    pattern: "[0-9]*",
-    enterKeyHint: "done",
-    autoComplete: "off",
-    "data-quantity-input": true
-  }, dataAttrs, {
-    "aria-label": `${label}（${safeMin.toLocaleString()}〜${Math.max(safeMin, safeMax).toLocaleString()}${unit}）`,
-    disabled: disabled || safeMax < safeMin || safeMax <= 0,
-    value: draftMatches ? draft : String(current),
-    onChange: e => type(e.target.value),
-    onFocus: e => e.target.select(),
-    onBlur: () => setDraft(null),
-    onKeyDown: e => {
-      if (e.key === 'Enter') e.currentTarget.blur();
-    },
-    style: {
-      fontSize: 20
-    },
-    className: `min-h-[44px] min-w-0 rounded-xl border border-white/20 bg-black/40 px-1 text-center font-black font-mono text-white outline-none focus:border-amber-300 disabled:opacity-40 ${className}`
-  }));
-};
-const QuantityStepper = ({
-  value,
-  max,
-  onChange,
-  unit = '個',
-  maxClass = ''
-}) => {
-  const safeMax = Math.max(0, Math.floor(Number(max) || 0));
-  const count = Math.min(Math.max(1, Math.floor(Number(value) || 1)), Math.max(1, safeMax));
-  const setCount = next => onChange && onChange(Math.min(Math.max(1, next), Math.max(1, safeMax)));
-  const stepClass = 'mh-button mh-button-secondary min-h-[44px] rounded-xl bg-slate-800 font-black active:scale-95 disabled:opacity-30';
-  return React.createElement(React.Fragment, null, React.createElement("div", {
-    className: "mt-2 grid grid-cols-5 items-center gap-1.5"
-  }, React.createElement("button", {
-    type: "button",
-    disabled: count <= 1,
-    onClick: () => setCount(count - 10),
-    className: stepClass
-  }, "-10"), React.createElement("button", {
-    type: "button",
-    disabled: count <= 1,
-    onClick: () => setCount(count - 1),
-    className: stepClass
-  }, "-1"), React.createElement(CountInput, {
-    value: count,
-    max: safeMax,
-    onChange: setCount,
-    unit: unit,
-    className: "w-full"
-  }), React.createElement("button", {
-    type: "button",
-    disabled: count >= safeMax,
-    onClick: () => setCount(count + 1),
-    className: stepClass
-  }, "+1"), React.createElement("button", {
-    type: "button",
-    disabled: count >= safeMax,
-    onClick: () => setCount(count + 10),
-    className: stepClass
-  }, "+10")), React.createElement("button", {
-    type: "button",
-    disabled: safeMax <= 0,
-    onClick: () => setCount(safeMax),
-    className: `mh-button mh-button-secondary mt-2 min-h-[44px] w-full rounded-xl font-black active:scale-95 disabled:opacity-30 ${maxClass}`
-  }, "MAX（", safeMax.toLocaleString(), unit, "）"));
-};
-const NameEditModal = ({
-  title,
-  value,
-  onChange,
-  maxLength,
-  onCancel,
-  onSave,
-  border = 'border-indigo-400/70',
-  zIndex = MODAL_Z.dialog
-}) => React.createElement(ModalFrame, {
-  label: title,
-  border: border,
-  onClose: onCancel,
-  narrow: true,
-  zIndex: zIndex
-}, React.createElement("h3", {
-  className: "text-center text-base font-black text-white"
-}, title), React.createElement("input", {
-  type: "text",
-  value: value,
-  onChange: e => onChange(e.target.value),
-  maxLength: maxLength,
-  "aria-label": title,
-  onKeyDown: e => {
-    if (e.key === 'Enter') onSave();
-  },
-  className: "mt-3 w-full min-h-[48px] rounded-xl border border-slate-600 bg-black/50 p-3 text-center font-bold text-white outline-none focus:border-amber-300"
-}), React.createElement("p", {
-  className: "mt-1 text-right text-[10px] font-bold text-slate-500"
-}, String(value || '').length, " / ", maxLength, "文字"), React.createElement("div", {
-  className: "mt-3 grid grid-cols-2 gap-2"
-}, React.createElement(ModalCloseButton, {
-  onClick: onCancel,
-  label: "キャンセル"
-}), React.createElement("button", {
-  type: "button",
-  onClick: onSave,
-  className: "mh-button mh-button-primary min-h-[48px] rounded-2xl font-black active:scale-[.98]"
-}, "保存")));
-const ConfirmSheet = ({
-  title,
-  message = '',
-  confirmLabel = 'OK',
-  danger = false,
-  onConfirm,
-  onCancel
-}) => React.createElement(ModalFrame, {
-  label: title,
-  border: danger ? 'border-red-400/70' : 'border-amber-400/70',
-  onClose: onCancel,
-  zIndex: MODAL_Z.confirm
-}, React.createElement("h3", {
-  "data-confirm-sheet": true,
-  className: `text-center text-base font-black leading-snug ${danger ? 'text-red-200' : 'text-amber-200'}`,
-  style: JA_LABEL_STYLE
-}, typeof title === 'string' ? jaWrap(title) : title), message && React.createElement("p", {
-  className: "mt-3 whitespace-pre-line text-[13px] font-bold leading-relaxed text-slate-200",
-  style: JA_WRAP_STYLE
-}, typeof message === 'string' ? jaWrap(message) : message), String(confirmLabel).length > 6 ? React.createElement("div", {
-  className: "mt-4 grid grid-cols-1 gap-2"
-}, React.createElement(PlateButton, {
-  wide: true,
-  tone: danger ? 'danger' : 'gold',
-  onClick: onConfirm
-}, confirmLabel), React.createElement(ModalCloseButton, {
-  onClick: onCancel,
-  label: "キャンセル"
-})) : React.createElement("div", {
-  className: "mt-4 grid gap-2",
-  style: {
-    gridTemplateColumns: 'minmax(0,1fr) minmax(0,1.3fr)'
-  }
-}, React.createElement(ModalCloseButton, {
-  onClick: onCancel,
-  label: "キャンセル"
-}), React.createElement(PlateButton, {
-  wide: true,
-  tone: danger ? 'danger' : 'gold',
-  onClick: onConfirm
-}, confirmLabel)));
-const PHASE_STEP_LABELS = Object.freeze({
-  training: 'トレーニング',
-  growth: '自動成長',
-  ally: '供モン',
-  slot: '配置',
-  skill: '固有技',
-  teaching: 'アシストカード',
-  hero: '勇者モン'
-});
-const PHASE_ACCENT_RGB = Object.freeze({
-  training: '251,191,36',
-  growth: '45,212,191',
-  ally: '129,140,248',
-  slot: '129,140,248',
-  skill: '245,158,11',
-  teaching: '192,132,252',
-  hero: '129,140,248'
-});
-const phaseAccentRgb = id => PHASE_ACCENT_RGB[id] || '148,163,184';
-const TRAINING_FX_STATS = {
-  hp: {
-    tint: 'text-pink-300',
-    bar: 'bg-pink-400',
-    glow: '244,114,182',
-    Icon: 'Heart'
-  },
-  atk: {
-    tint: 'text-red-300',
-    bar: 'bg-red-400',
-    glow: '248,113,113',
-    Icon: 'Sword'
-  },
-  def: {
-    tint: 'text-emerald-300',
-    bar: 'bg-emerald-400',
-    glow: '52,211,153',
-    Icon: 'ShieldCheck'
-  },
-  guts: {
-    tint: 'text-amber-300',
-    bar: 'bg-amber-400',
-    glow: '251,191,36',
-    Icon: 'Sparkles'
-  }
-};
-const TrainingCountUp = ({
-  from,
-  to,
-  delay = 0,
-  duration = 900,
-  format = null
-}) => {
-  const [value, setValue] = React.useState(from);
-  const holderRef = React.useRef(null);
-  React.useEffect(() => {
-    let reduce = false;
-    try {
-      reduce = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
-    } catch (e) {}
-    try {
-      if (holderRef.current && holderRef.current.closest('[data-mh-count-up="OFF"]')) reduce = true;
-    } catch (e) {}
-    if (reduce || from === to) {
-      setValue(to);
-      return undefined;
-    }
-    setValue(from);
-    let raf = 0;
-    let startAt = 0;
-    const fmt = v => String(format ? format(v) : v);
-    const timer = setTimeout(() => {
-      const tick = now => {
-        if (!startAt) startAt = now;
-        const t = Math.min(1, (now - startAt) / Math.max(1, duration));
-        const eased = 1 - Math.pow(1 - t, 3);
-        const v = Math.round(from + (to - from) * eased);
-        const node = holderRef.current && holderRef.current.firstChild;
-        if (!node || node.nodeType !== 3) {
-          setValue(v);
-          if (t < 1) raf = requestAnimationFrame(tick);
-          return;
-        }
-        if (t >= 1) {
-          node.nodeValue = fmt(to);
-          setValue(to);
-          return;
-        }
-        const text = fmt(v);
-        if (node.nodeValue !== text) node.nodeValue = text;
-        raf = requestAnimationFrame(tick);
-      };
-      raf = requestAnimationFrame(tick);
-    }, Math.max(0, delay));
-    return () => {
-      clearTimeout(timer);
-      if (raf) cancelAnimationFrame(raf);
-    };
-  }, [from, to, delay, duration]);
-  return React.createElement("span", {
-    ref: holderRef
-  }, format ? format(value) : value);
-};
-const FitNumber = ({
-  finalText,
-  children,
-  className = '',
-  style = null
-}) => {
-  const outerRef = React.useRef(null);
-  const sizerRef = React.useRef(null);
-  const [scale, setScale] = React.useState(1);
-  const text = String(finalText == null ? '' : finalText);
-  React.useLayoutEffect(() => {
-    const fit = () => {
-      const o = outerRef.current,
-        z = sizerRef.current;
-      if (!o || !z) return;
-      const avail = o.clientWidth,
-        need = z.scrollWidth;
-      if (!(avail > 0) || !(need > 0)) return;
-      const next = need > avail ? Math.max(0.05, Math.floor(avail / need * 1000) / 1000) : 1;
-      setScale(prev => Math.abs(prev - next) < 0.002 ? prev : next);
-    };
-    fit();
-    let ro = null;
-    try {
-      if (typeof ResizeObserver === 'function') {
-        ro = new ResizeObserver(fit);
-        ro.observe(outerRef.current);
-      }
-    } catch (e) {}
-    window.addEventListener('resize', fit);
-    return () => {
-      window.removeEventListener('resize', fit);
-      if (ro) ro.disconnect();
-    };
-  }, [text]);
-  return React.createElement("div", {
-    ref: outerRef,
-    "data-fit-number": true,
-    className: `relative w-full min-w-0 ${className}`,
-    style: style || undefined
-  }, React.createElement("span", {
-    ref: sizerRef,
-    "aria-hidden": "true",
-    style: {
-      position: 'absolute',
-      left: 0,
-      top: 0,
-      width: 0,
-      height: 0,
-      overflow: 'hidden',
-      visibility: 'hidden',
-      whiteSpace: 'nowrap',
-      pointerEvents: 'none'
-    }
-  }, text), React.createElement("div", {
-    "data-fit-number-inner": true,
-    style: {
-      fontSize: `${scale}em`,
-      whiteSpace: 'nowrap',
-      lineHeight: 1.1
-    }
-  }, children));
-};
-const PhaseGrowthCell = ({
-  row,
-  d = 0,
-  countMs = 900,
-  compact = false,
-  single = false
-}) => {
-  const st = TRAINING_FX_STATS[row.key] || TRAINING_FX_STATS.hp;
-  const Icon = {
-    Heart,
-    Sword,
-    ShieldCheck,
-    Sparkles
-  }[st.Icon];
-  const diff = row.after - row.before;
-  if (single) return React.createElement("div", {
-    className: "mh-ph-cell rounded-lg px-1 py-1.5 text-center font-mono"
-  }, React.createElement("span", {
-    className: "flex items-center justify-center gap-0.5 text-[8px] font-black text-slate-400 leading-none"
-  }, React.createElement("span", {
-    className: st.tint
-  }, React.createElement(Icon, {
-    size: 9
-  })), row.label), React.createElement("span", {
-    className: `mh-train-num block mt-1 font-black leading-tight ${compact ? 'text-[15px]' : 'text-[22px]'} ${st.tint}`,
-    style: {
-      '--d': `${d + countMs}ms`,
-      '--glow': st.glow
-    }
-  }, React.createElement(TrainingCountUp, {
-    from: 0,
-    to: row.after,
-    delay: d,
-    duration: countMs
-  })));
-  return React.createElement("div", {
-    className: "mh-ph-cell rounded-lg px-1 py-1 text-center font-mono"
-  }, React.createElement("span", {
-    className: "flex items-center justify-center gap-0.5 text-[8px] font-black text-slate-400 leading-none"
-  }, React.createElement("span", {
-    className: st.tint
-  }, React.createElement(Icon, {
-    size: 9
-  })), row.label), React.createElement("span", {
-    className: "block text-[9px] font-black text-slate-500 leading-tight mt-0.5"
-  }, row.before, React.createElement("span", {
-    className: "text-slate-600"
-  }, " →")), React.createElement("span", {
-    className: `${diff > 0 ? 'mh-train-num ' : ''}block font-black leading-tight ${compact ? 'text-[15px]' : 'text-[22px]'} ${diff > 0 ? st.tint : 'text-slate-300'}`,
-    style: diff > 0 ? {
-      '--d': `${d + countMs}ms`,
-      '--glow': st.glow
-    } : undefined
-  }, diff > 0 ? React.createElement(TrainingCountUp, {
-    from: row.before,
-    to: row.after,
-    delay: d,
-    duration: countMs
-  }) : row.after), diff > 0 ? React.createElement("span", {
-    className: `mh-train-gain mt-0.5 mx-auto block w-fit rounded-full border border-white/20 bg-black/50 px-2 py-px text-[11px] font-black leading-tight ${st.tint}`,
-    style: {
-      '--d': `${d}ms`
-    }
-  }, "+", diff) : React.createElement("span", {
-    className: "block text-[9px] font-black text-slate-600 leading-none mt-0.5"
-  }, "±0"));
-};
-const TrainingResultFx = ({
-  effect
-}) => {
-  const entries = Array.isArray(effect?.entries) ? effect.entries : [];
-  const total = Math.max(600, Number(effect?.ms) || 2600);
-  const countMs = Math.max(250, Math.min(1100, Math.round(total * 0.4)));
-  const compact = entries.length >= 3;
-  const gained = entries.reduce((sum, entry) => sum + entry.rows.filter(row => row.after > row.before).length, 0);
-  return React.createElement("div", {
-    "data-training-result-fx": true,
-    className: "mh-phase mh-ph-bg absolute inset-0 flex flex-col items-center justify-center gap-2 p-3 overflow-hidden",
-    style: {
-      '--ph': '251,191,36'
-    }
-  }, React.createElement("div", {
-    className: "shrink-0 flex flex-col items-center gap-1"
-  }, effect.wave > 0 && React.createElement("span", {
-    className: "mh-ph-plate"
-  }, "WAVE ", effect.wave, " CLEAR"), React.createElement("div", {
-    className: "mh-ph-heading"
-  }, React.createElement("h2", {
-    className: "mh-ph-title mh-train-title text-2xl font-black italic uppercase tracking-tighter leading-none"
-  }, "TRAINING COMPLETE")), React.createElement("div", {
-    className: "mh-train-sub text-[10px] font-black text-[#f3d27a]"
-  }, gained > 0 ? 'ステータスが成長しました！' : 'トレーニング完了')), React.createElement("div", {
-    className: `w-full max-w-sm min-h-0 flex flex-col ${compact ? 'gap-1.5' : 'gap-2.5'}`
-  }, entries.map((entry, ei) => {
-    const base = 350 + ei * 260;
-    return React.createElement("div", {
-      key: entry.key,
-      className: "mh-train-card mh-ph-panel relative overflow-hidden rounded-2xl px-2.5 py-2",
-      style: {
-        '--d': `${ei * 260}ms`
-      }
-    }, React.createElement("span", {
-      "aria-hidden": "true",
-      className: "mh-train-sweep",
-      style: {
-        '--d': `${base + 150}ms`
-      }
-    }), React.createElement("div", {
-      className: "relative flex items-center gap-2 mb-1.5"
-    }, React.createElement("span", {
-      className: `${compact ? 'h-8 w-8' : 'h-14 w-14'} shrink-0 overflow-hidden rounded-full border border-white/15 bg-black/40 flex items-center justify-center`
-    }, entry.imgUrl ? React.createElement(DyedMonsterImage, {
-      baseId: entry.baseId,
-      src: entry.imgUrl,
-      alt: "",
-      masuColors: entry.colors,
-      className: "h-full w-full object-contain"
-    }) : React.createElement("span", {
-      className: "text-xl"
-    }, entry.emoji)), React.createElement("b", {
-      className: `min-w-0 truncate font-black text-white ${compact ? 'text-[12px]' : 'text-[16px]'}`
-    }, entry.name)), React.createElement("div", {
-      className: "relative grid grid-cols-4 gap-1.5"
-    }, entry.rows.map((row, ri) => React.createElement(PhaseGrowthCell, {
-      key: row.key,
-      row: row,
-      d: base + ri * 110,
-      countMs: countMs,
-      compact: compact
-    }))));
-  })), effect.guard && React.createElement("div", {
-    className: "mh-train-guard shrink-0 w-full max-w-sm rounded-2xl border border-sky-300/50 bg-sky-950/70 px-3 py-1.5 text-center",
-    style: {
-      '--d': `${350 + entries.length * 260 + 300}ms`
-    }
-  }, React.createElement("div", {
-    className: "text-[13px] font-black text-sky-200"
-  }, "🛡️ ", effect.guard.title), React.createElement("div", {
-    className: "text-[9px] font-bold text-sky-100/80 leading-snug whitespace-pre-line"
-  }, helpWrap(effect.guard.text))));
-};
-const AllyJoinFx = ({
-  effect
-}) => {
-  const total = Math.max(600, Number(effect?.ms) || 2600);
-  const countMs = Math.max(250, Math.min(1100, Math.round(total * 0.4)));
-  const rows = Array.isArray(effect?.rows) ? effect.rows : [];
-  return React.createElement("div", {
-    "data-ally-join-fx": true,
-    className: "mh-phase mh-ph-bg absolute inset-0 flex flex-col items-center justify-center gap-3 p-4 overflow-hidden",
-    style: {
-      '--ph': '129,140,248'
-    }
-  }, React.createElement("div", {
-    className: "shrink-0 flex flex-col items-center gap-1"
-  }, React.createElement("span", {
-    className: "mh-ph-plate"
-  }, effect.wave > 0 ? `WAVE ${effect.wave} CLEAR ・ ` : '', "新しい仲間が合流"), React.createElement("div", {
-    className: "mh-ph-heading"
-  }, React.createElement("h2", {
-    className: "mh-ph-title mh-train-title text-3xl font-black italic uppercase tracking-tighter leading-none"
-  }, "JOIN!"))), React.createElement("div", {
-    className: "relative shrink-0 flex items-center justify-center",
-    style: {
-      '--ph': '243,210,122'
-    }
-  }, React.createElement("span", {
-    "aria-hidden": "true",
-    className: "mh-ph-rune"
-  }), React.createElement("span", {
-    "aria-hidden": "true",
-    className: "mh-ph-floor"
-  }), React.createElement("div", {
-    className: "mh-phase-pop relative z-10 h-32 w-32 flex items-center justify-center",
-    style: {
-      animationDelay: '.15s'
-    }
-  }, effect.imgUrl ? React.createElement(DyedMonsterImage, {
-    baseId: effect.baseId,
-    src: effect.imgUrl,
-    alt: "",
-    masuColors: effect.colors,
-    className: "h-full w-full object-contain drop-shadow-[0_0_24px_rgba(129,140,248,0.75)]"
-  }) : React.createElement("span", {
-    className: "text-7xl"
-  }, effect.emoji))), React.createElement("div", {
-    className: "mh-train-sub shrink-0 text-xl font-black text-white"
-  }, effect.name, React.createElement("span", {
-    className: "text-slate-300 text-sm"
-  }, "が仲間になった！")), React.createElement("div", {
-    className: "mh-train-card mh-ph-panel relative w-full max-w-sm overflow-hidden rounded-2xl px-2.5 py-2",
-    style: {
-      '--d': '350ms'
-    }
-  }, React.createElement("span", {
-    "aria-hidden": "true",
-    className: "mh-train-sweep",
-    style: {
-      '--d': '500ms'
-    }
-  }), React.createElement("div", {
-    className: "relative mb-1 text-left text-[9px] font-black text-[#f3d27a]"
-  }, effect.single ? `${effect.name}のステータス` : 'パーティのステータス'), React.createElement("div", {
-    className: "relative grid grid-cols-4 gap-1.5"
-  }, rows.map((row, ri) => React.createElement(PhaseGrowthCell, {
-    key: row.key,
-    row: row,
-    d: 450 + ri * 110,
-    countMs: countMs,
-    single: !!effect.single
-  }))), effect.apt && React.createElement("div", {
-    className: "mh-train-gain relative mt-1.5 text-center text-[10px] font-black text-cyan-300",
-    style: {
-      '--d': '1000ms'
-    }
-  }, effect.single ? 'このモンスターの間合い適性' : '間合い適性', " ", effect.apt)));
-};
-const TeachingResultFx = ({
-  effect
-}) => {
-  const isUpgrade = effect.fromLevel >= 0;
-  return React.createElement("div", {
-    "data-teaching-result-fx": true,
-    className: "mh-phase mh-ph-bg absolute inset-0 flex flex-col items-center justify-center gap-3 p-4 overflow-hidden",
-    style: {
-      '--ph': '192,132,252'
-    }
-  }, React.createElement("span", {
-    className: "mh-ph-plate"
-  }, "ASSIST CARD"), React.createElement("div", {
-    className: "mh-ph-heading"
-  }, React.createElement("h2", {
-    className: "mh-ph-title mh-train-title text-3xl font-black italic uppercase tracking-tighter leading-none"
-  }, isUpgrade ? 'POWER UP!' : 'NEW CARD!')), React.createElement("div", {
-    className: "relative shrink-0 flex items-center justify-center",
-    style: {
-      '--ph': '243,210,122'
-    }
-  }, React.createElement("span", {
-    "aria-hidden": "true",
-    className: "mh-ph-rune"
-  }), React.createElement("span", {
-    className: "mh-phase-pop mh-ph-medal relative z-10 rounded-3xl p-2 leading-none",
-    style: {
-      animationDelay: '.15s'
-    }
-  }, cardIconNode(effect.icon, 84, effect.id))), React.createElement("div", {
-    className: "mh-train-sub text-lg font-black text-white"
-  }, effect.name), React.createElement("div", {
-    className: "flex items-center gap-2",
-    "aria-hidden": "true",
-    style: {
-      '--mh-rc': '192,132,252',
-      '--mh-rc2': '233,213,255'
-    }
-  }, Array.from({
-    length: (effect.maxLevel || 2) + 1
-  }).map((_, i) => React.createElement("i", {
-    key: i,
-    className: `mh-ph-pip${i === effect.toLevel ? ' mh-train-gain' : ''}`,
-    "data-on": i <= effect.toLevel ? '' : undefined,
-    style: i === effect.toLevel ? {
-      '--d': '450ms'
-    } : undefined
-  }))), React.createElement("div", {
-    className: "mh-train-gain text-[12px] font-black text-purple-200",
-    style: {
-      '--d': '450ms'
-    }
-  }, isUpgrade ? `Lv.${effect.fromLevel} → Lv.${effect.toLevel} に強化！` : '新しく習得しました！'), effect.desc && React.createElement("div", {
-    className: "mh-train-card mh-ph-panel w-full max-w-sm rounded-2xl px-3 py-2 text-[11px] font-bold leading-snug text-slate-100",
-    style: {
-      '--d': '300ms'
-    }
-  }, helpWrap(effect.desc)));
-};
-const SkillResultFx = ({
-  effect
-}) => {
-  const changes = Array.isArray(effect?.changes) ? effect.changes : [];
-  const total = Math.max(600, Number(effect?.ms) || 2200);
-  const countMs = Math.max(250, Math.min(900, Math.round(total * 0.35)));
-  const compact = changes.length >= 3;
-  return React.createElement("div", {
-    "data-skill-result-fx": true,
-    className: "mh-phase mh-ph-bg absolute inset-0 flex flex-col items-center justify-center gap-3 p-3 overflow-hidden",
-    style: {
-      '--ph': '245,158,11'
-    }
-  }, React.createElement("div", {
-    className: "shrink-0 flex flex-col items-center gap-1"
-  }, React.createElement("span", {
-    className: "mh-ph-plate"
-  }, "UNIQUE SKILL"), React.createElement("div", {
-    className: "mh-ph-heading"
-  }, React.createElement("h2", {
-    className: "mh-ph-title mh-train-title text-3xl font-black italic uppercase tracking-tighter leading-none"
-  }, "SKILL UP!"))), React.createElement("div", {
-    className: `w-full max-w-sm min-h-0 flex flex-col ${compact ? 'gap-1.5' : 'gap-2.5'}`
-  }, changes.map((c, ci) => {
-    const base = 300 + ci * 260;
-    return React.createElement("div", {
-      key: c.key,
-      className: "mh-train-card mh-ph-panel relative overflow-hidden rounded-2xl px-3 py-2",
-      style: {
-        '--d': `${ci * 260}ms`
-      }
-    }, React.createElement("span", {
-      "aria-hidden": "true",
-      className: "mh-train-sweep",
-      style: {
-        '--d': `${base + 150}ms`
-      }
-    }), React.createElement("div", {
-      className: "relative flex items-center gap-2.5"
-    }, React.createElement("span", {
-      className: `${compact ? 'h-9 w-9' : 'h-12 w-12'} shrink-0 overflow-hidden rounded-full border border-white/15 bg-black/40 flex items-center justify-center`
-    }, c.iconUrl ? React.createElement("img", {
-      src: c.iconUrl,
-      alt: "",
-      className: "h-full w-full object-cover"
-    }) : React.createElement("span", {
-      className: "text-xl"
-    }, c.emoji || '⚡')), React.createElement("div", {
-      className: "min-w-0 flex-1 text-left"
-    }, React.createElement("div", {
-      className: "truncate text-[9px] font-black text-amber-300 leading-tight"
-    }, c.monName), React.createElement("div", {
-      className: `truncate font-black text-white leading-tight ${compact ? 'text-[12px]' : 'text-[14px]'}`
-    }, c.skillName)), React.createElement("div", {
-      className: "shrink-0 text-right font-mono"
-    }, React.createElement("div", {
-      className: "text-[9px] font-black text-slate-500 leading-tight"
-    }, "Lv.", c.from, " →"), React.createElement("div", {
-      className: "mh-train-num text-[20px] font-black text-amber-300 leading-tight",
-      style: {
-        '--d': `${base + 500}ms`,
-        '--glow': '251,191,36'
-      }
-    }, "Lv.", c.to))), React.createElement("div", {
-      className: "relative mt-1.5 flex items-center gap-[6px] pl-0.5",
-      "aria-hidden": "true",
-      style: {
-        '--mh-rc': '245,158,11',
-        '--mh-rc2': '255,240,160'
-      }
-    }, Array.from({
-      length: 8
-    }).map((_, i) => React.createElement("i", {
-      key: i,
-      className: `mh-ph-pip${i >= c.from && i < c.to ? ' mh-train-gain' : ''}`,
-      "data-on": i < c.to ? '' : undefined,
-      style: i >= c.from && i < c.to ? {
-        '--d': `${base + 200 + (i - c.from) * 150}ms`
-      } : undefined
-    }))), React.createElement("div", {
-      className: "relative mt-1.5 grid grid-cols-2 gap-1.5 font-mono"
-    }, React.createElement("div", {
-      className: "mh-ph-cell rounded-lg px-1.5 py-1 text-center"
-    }, React.createElement("span", {
-      className: "block text-[8px] font-black text-slate-400 leading-none"
-    }, "技威力"), React.createElement("span", {
-      className: "block text-[9px] font-black text-slate-500 leading-tight mt-0.5"
-    }, c.powerBefore, " →"), React.createElement("span", {
-      className: "mh-train-num block text-[17px] font-black text-red-300 leading-tight",
-      style: {
-        '--d': `${base + 300 + countMs}ms`,
-        '--glow': '248,113,113'
-      }
-    }, React.createElement(TrainingCountUp, {
-      from: c.powerBefore,
-      to: c.powerAfter,
-      delay: base + 300,
-      duration: countMs
-    }))), React.createElement("div", {
-      className: "mh-ph-cell rounded-lg px-1.5 py-1 text-center"
-    }, React.createElement("span", {
-      className: "block text-[8px] font-black text-slate-400 leading-none"
-    }, "消費ガッツ"), React.createElement("span", {
-      className: "block text-[9px] font-black text-slate-500 leading-tight mt-0.5"
-    }, c.gutsBefore, " →"), React.createElement("span", {
-      className: "block text-[17px] font-black text-amber-300 leading-tight"
-    }, c.gutsAfter))));
-  })));
-};
-const PHASE_BANNER_TITLES = Object.freeze({
-  training: 'TRAINING',
-  growth: 'AUTO GROWTH',
-  ally: 'NEW ALLY',
-  slot: 'FORMATION',
-  skill: 'UNIQUE SKILL',
-  teaching: 'ASSIST CARD',
-  hero: 'SELECT HERO'
-});
-const PhaseBanner = ({
-  phase,
-  enabled
-}) => {
-  const [shown, setShown] = React.useState(null);
-  const lastRef = React.useRef(null);
-  React.useEffect(() => {
-    if (!phase || !enabled) {
-      lastRef.current = phase || null;
-      setShown(null);
-      return undefined;
-    }
-    if (lastRef.current === phase) return undefined;
-    lastRef.current = phase;
-    setShown({
-      phase,
-      key: Date.now()
-    });
-    const timer = setTimeout(() => setShown(null), 950);
-    return () => clearTimeout(timer);
-  }, [phase, enabled]);
-  if (!shown) return null;
-  return React.createElement("div", {
-    key: shown.key,
-    "data-phase-banner": shown.phase,
-    "aria-hidden": "true",
-    className: "mh-banner",
-    style: {
-      '--ph': phaseAccentRgb(shown.phase)
-    }
-  }, React.createElement("div", {
-    className: "mh-banner-band"
-  }, React.createElement("span", {
-    className: "mh-banner-sub"
-  }, PHASE_STEP_LABELS[shown.phase] || ''), React.createElement("b", {
-    className: "mh-banner-title"
-  }, PHASE_BANNER_TITLES[shown.phase] || '')));
-};
-const WaveIntro = ({
-  enabled,
-  wave,
-  enemyName,
-  title = ''
-}) => {
-  const [shown, setShown] = React.useState(null);
-  const lastRef = React.useRef(null);
-  React.useEffect(() => {
-    if (!enabled || !(wave > 0)) {
-      lastRef.current = null;
-      setShown(null);
-      return undefined;
-    }
-    const key = `${wave}:${enemyName || ''}:${title}`;
-    if (lastRef.current === key) return undefined;
-    lastRef.current = key;
-    setShown({
-      wave,
-      name: enemyName || '',
-      title,
-      key: Date.now()
-    });
-    const timer = setTimeout(() => setShown(null), 1500);
-    return () => clearTimeout(timer);
-  }, [enabled, wave, enemyName, title]);
-  if (!shown) return null;
-  const boss = !shown.title && shown.wave >= 10;
-  return React.createElement("div", {
-    key: shown.key,
-    "data-wave-intro": shown.wave,
-    "aria-hidden": "true",
-    className: `mh-waveintro${boss ? ' mh-waveintro-boss' : ''}`
-  }, React.createElement("div", {
-    className: "mh-waveintro-line"
-  }), React.createElement("div", {
-    className: "mh-waveintro-body"
-  }, React.createElement("span", {
-    className: "mh-waveintro-sub"
-  }, boss ? 'FINAL BOSS' : 'BATTLE START'), React.createElement("b", {
-    className: "mh-waveintro-title"
-  }, shown.title || `WAVE ${shown.wave}`), shown.name && React.createElement("span", {
-    className: "mh-waveintro-name"
-  }, "VS ", shown.name)), React.createElement("div", {
-    className: "mh-waveintro-line"
-  }));
-};
-const EndConfetti = ({
-  count = 22
-}) => React.createElement("div", {
-  "aria-hidden": "true",
-  className: "mh-confetti"
-}, Array.from({
-  length: count
-}).map((_, i) => React.createElement("i", {
-  key: i,
-  style: {
-    '--x': `${i * 37 % 100}%`,
-    '--d': `${i % 7 * 140}ms`,
-    '--r': `${i % 5 * 140 - 280}deg`,
-    '--c': ['#fde68a', '#f9a8d4', '#a5f3fc', '#fff', '#fdba74'][i % 5]
-  }
-})));
-const QuickGrowthRow = ({
-  st,
-  index
-}) => {
-  const diff = st.after - st.before;
-  const d = 250 + index * 130;
-  return React.createElement("div", {
-    className: `flex items-center gap-2 px-4 py-2 ${index > 0 ? 'border-t border-white/5' : ''}`
-  }, React.createElement("span", {
-    className: "w-14 shrink-0 text-left text-[11px] font-black text-slate-400"
-  }, st.label), React.createElement("span", {
-    className: "flex-1 text-right font-mono text-[13px] text-slate-300"
-  }, st.before.toLocaleString()), React.createElement("span", {
-    className: "shrink-0 text-[11px]",
-    style: {
-      color: '#2dd4bf'
-    }
-  }, "→"), React.createElement("span", {
-    className: `${diff > 0 ? 'mh-train-num ' : ''}flex-1 text-left font-mono text-[15px] font-black text-white`,
-    style: diff > 0 ? {
-      '--d': `${d + 800}ms`,
-      '--glow': '45,212,191'
-    } : undefined
-  }, diff > 0 ? React.createElement(TrainingCountUp, {
-    from: st.before,
-    to: st.after,
-    delay: d,
-    duration: 800,
-    format: v => v.toLocaleString()
-  }) : st.after.toLocaleString()), React.createElement("span", {
-    className: `${diff > 0 ? 'mh-train-gain ' : ''}w-16 shrink-0 text-right font-mono text-[11px] font-black`,
-    style: {
-      color: diff > 0 ? '#5eead4' : '#64748b',
-      ...(diff > 0 ? {
-        '--d': `${d}ms`
-      } : {})
-    }
-  }, diff > 0 ? `+${diff.toLocaleString()}` : '±0'));
-};
-const EnemyDefeatFx = ({
-  fx
-}) => {
-  if (!fx) return null;
-  return React.createElement("div", {
-    key: fx.key,
-    "data-enemy-defeat-fx": true,
-    "aria-hidden": "true"
-  }, typeof battleFxRenewOn === 'function' && battleFxRenewOn() ? React.createElement(BattleFxRenewKoBurst, null) : React.createElement("div", {
-    className: "mh-defeat-flash"
-  }), React.createElement("div", {
-    className: `mh-waveintro mh-defeat${fx.boss ? ' mh-defeat-boss' : ''}`
-  }, React.createElement("div", {
-    className: "mh-waveintro-line"
-  }), React.createElement("div", {
-    className: "mh-waveintro-body"
-  }, React.createElement("span", {
-    className: "mh-waveintro-sub"
-  }, fx.name, "を倒した！"), React.createElement("b", {
-    className: "mh-waveintro-title"
-  }, fx.boss ? 'BOSS DOWN!' : 'VICTORY!')), React.createElement("div", {
-    className: "mh-waveintro-line"
-  })));
-};
-const PhaseSteps = ({
-  plan,
-  current,
-  nextWave = null,
-  className = ''
-}) => {
-  if (!Array.isArray(plan) || !plan.includes(current)) return null;
-  const at = plan.indexOf(current);
-  const showNext = Number(nextWave) > 0 && plan.length <= 3;
-  const line = (on, key) => React.createElement("span", {
-    key: key,
-    "aria-hidden": "true",
-    className: `block h-px w-1.5 shrink-0${on ? ' mh-ph-step-line' : ''}`,
-    style: on ? undefined : {
-      background: 'rgba(243,210,122,.16)'
-    }
-  });
-  return React.createElement("nav", {
-    "aria-label": `強化フェーズ ${at + 1}/${plan.length}：${PHASE_STEP_LABELS[current] || current}`,
-    "data-phase-steps": `${current}:${at + 1}/${plan.length}`,
-    className: `flex flex-wrap items-center justify-center gap-x-1 gap-y-1 ${className}`,
-    style: {
-      '--ph': phaseAccentRgb(current)
-    }
-  }, plan.map((id, i) => {
-    const state = i < at ? 'done' : i === at ? 'now' : 'todo';
-    return React.createElement(React.Fragment, {
-      key: id
-    }, i > 0 && line(i <= at, `line-${id}`), state === 'done' ? React.createElement("span", {
-      title: PHASE_STEP_LABELS[id] || id,
-      "aria-label": `${PHASE_STEP_LABELS[id] || id}（済み）`,
-      className: "mh-ph-step-done mx-0.5 flex h-3.5 w-3.5 shrink-0 items-center justify-center text-[8px] font-black"
-    }, React.createElement("span", null, "✓")) : React.createElement("span", {
-      "aria-current": state === 'now' ? 'step' : undefined,
-      className: `shrink-0 whitespace-nowrap rounded-full px-1.5 py-0.5 text-[9px] font-black leading-tight ${state === 'now' ? 'mh-ph-step-now' : 'mh-ph-step-todo'}`
-    }, PHASE_STEP_LABELS[id] || id));
-  }), showNext && React.createElement(React.Fragment, null, line(false, 'line-next'), React.createElement("span", {
-    className: "shrink-0 whitespace-nowrap text-[9px] font-black text-[#c9ae6a]"
-  }, "⚔ WAVE ", nextWave)));
-};
-const OVERLAY_WAIT_SELECTOR = '[data-story-stage],[aria-modal="true"]:not([data-monhero-success]),[role="dialog"]:not([data-monhero-success])';
-const overlayOpenNow = () => typeof document !== 'undefined' && !!document.querySelector(OVERLAY_WAIT_SELECTOR);
-function WaitForOverlayClose({
-  children
-}) {
-  const [blocked, setBlocked] = useState(overlayOpenNow);
-  useEffect(() => {
-    const tick = () => setBlocked(overlayOpenNow());
-    tick();
-    const id = setInterval(tick, 1000);
-    return () => clearInterval(id);
-  }, []);
-  return blocked ? null : children;
-}
-function ScrollMoreList({
-  className = '',
-  moreText,
-  children,
-  ...rest
-}) {
-  const ref = useRef(null);
-  const [more, setMore] = useState(false);
-  useEffect(() => {
-    const el = ref.current;
-    if (!el) return undefined;
-    const measure = () => setMore(el.scrollHeight - el.clientHeight - el.scrollTop > 4);
-    measure();
-    el.addEventListener('scroll', measure, {
-      passive: true
-    });
-    window.addEventListener('resize', measure);
-    return () => {
-      el.removeEventListener('scroll', measure);
-      window.removeEventListener('resize', measure);
-    };
-  }, []);
-  return React.createElement(React.Fragment, null, React.createElement("div", _extends({
-    ref: ref,
-    className: className
-  }, rest), children), more && React.createElement("div", {
-    "data-scroll-more": true,
-    className: "mt-1.5 text-center text-[10px] font-black text-amber-200"
-  }, moreText));
-}
