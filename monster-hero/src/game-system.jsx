@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: 98a3c102495f32ac
+// generated-sha256: 507bf6f586790c36
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -77077,7 +77077,7 @@ const BEAT_QUEST_STORY_FOES = Object.freeze({
   6: Object.freeze({ sp: 'Spooky', name: '記録帳どろぼう' }),
   7: Object.freeze({ sp: 'BqDrum', name: '太鼓の付喪神' }),
   8: Object.freeze({ sp: 'BqBandMember', name: '下っぱ隊長' }),
-  9: Object.freeze({ sp: 'Tiger', name: '村いちばんの力自慢' }),
+  9: Object.freeze({ sp: 'Tiger', name: '村1番の力自慢' }),
   10: Object.freeze({ sp: 'Golem', name: 'ゴーレム' }),
 });
 const beatQuestStoryChapter = () => (typeof BEAT_QUEST_STORY_CH1 === 'object' && BEAT_QUEST_STORY_CH1) || null;

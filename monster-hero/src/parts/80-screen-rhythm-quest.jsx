@@ -229,7 +229,7 @@ const BEAT_QUEST_STORY_FOES = Object.freeze({
   6: Object.freeze({ sp: 'Spooky', name: '記録帳どろぼう' }),
   7: Object.freeze({ sp: 'BqDrum', name: '太鼓の付喪神' }),
   8: Object.freeze({ sp: 'BqBandMember', name: '下っぱ隊長' }),
-  9: Object.freeze({ sp: 'Tiger', name: '村いちばんの力自慢' }),
+  9: Object.freeze({ sp: 'Tiger', name: '村1番の力自慢' }),
   10: Object.freeze({ sp: 'Golem', name: 'ゴーレム' }),
 });
 const beatQuestStoryChapter = () => (typeof BEAT_QUEST_STORY_CH1 === 'object' && BEAT_QUEST_STORY_CH1) || null;

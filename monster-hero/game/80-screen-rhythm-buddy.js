@@ -4865,7 +4865,7 @@ const BEAT_QUEST_STORY_FOES = Object.freeze({
   }),
   9: Object.freeze({
     sp: 'Tiger',
-    name: '村いちばんの力自慢'
+    name: '村1番の力自慢'
   }),
   10: Object.freeze({
     sp: 'Golem',
