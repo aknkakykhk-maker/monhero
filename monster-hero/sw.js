@@ -138,6 +138,20 @@ self.addEventListener('message', (event) => {
     })());
   } else if (data.type === 'mh-asset-prune') {
     event.waitUntil(pruneCache());
+  } else if (data.type === 'mh-game-assemble' && event.ports && event.ports[0]) {
+    // ページが「本体を切れ端から組み立てられるか」を聞く(2026-12-12 r1211-031 続き)。
+    //   ok: この版の切れ端の並びを知っている / have: 組み立てた本体がもう置き場にある(切れ端を取り直さなくてよい)
+    const port = event.ports[0], v = String(data.v || '');
+    event.waitUntil((async () => {
+      let ok = false, have = false;
+      try {
+        if (!manifest) await ensureStored();
+        if (!(manifest && manifest.game && manifest.game.v === v)) await waitRefresh(2000);
+        ok = !disabled && !CODE_CACHE_OFF && !!(manifest && manifest.game && manifest.game.v === v);
+        if (ok) have = !!(await (await caches.open(CODE_CACHE)).match(cacheKey(GAME_WHOLE, v)));
+      } catch (e) { ok = false; }
+      port.postMessage({ type: 'mh-game-assemble', ok, have });
+    })());
   }
 });
 
@@ -192,10 +206,48 @@ async function serveAsset(event, req, url, path) {
 
 
 // 本体・データの JS・CSS を返す。URL の版が一覧とぴったり同じときだけ、ためた物を返す・ためる
+// 本体(game-system.compiled.js)を、置き場の切れ端(一覧の game.chunks)から組み立てる(2026-12-12 r1211-031 続き)。
+//   ページは本体を URL の決まった <script src="game-system.compiled.js?v=…"> で1本読む(端末がコンパイルの結果を使い回せる)。
+//   置き場に本体が無ければ、ここで切れ端をつないで作り、置き場に入れて返す。ネットから取るのは置き場に無い切れ端だけ。
+//   切れ端をつなぐと本体と1バイトも違わない(tools/game-chunks.js --check)。大きさが合わない・取れないときは null(ふつうにネットから取る)
+const GAME_WHOLE = 'game-system.compiled.js';
+const putting = new Map();     // 置き場へ入れている最中の取得(鍵 → Promise)。入れ終わる前に同じ物を取りに来たら待つ
+const assembling = new Map();  // 組み立て中の本体(鍵 → Promise)
+function assembleGame(v) {
+  const g = manifest && manifest.game;
+  if (!g || g.v !== v || !Array.isArray(g.chunks) || disabled || CODE_CACHE_OFF) return Promise.resolve(null);
+  const key = cacheKey(GAME_WHOLE, v);
+  if (assembling.has(key)) return assembling.get(key);
+  const job = (async () => {
+    try {
+      const cache = await caches.open(CODE_CACHE);
+      const parts = await Promise.all(g.chunks.map(async ([rel, cv, size]) => {
+        const k = cacheKey(rel, cv);
+        if (putting.has(k)) { try { await putting.get(k); } catch (e) {} }
+        let res = await cache.match(k), fromNet = false;
+        if (!res) { res = await fetch(`${SCOPE}${encodeURI(rel)}?v=${cv}`, { credentials: 'same-origin' }); fromNet = true; }
+        if (!res || !res.ok) throw new Error('chunk');
+        const b = await res.blob();
+        if (b.size !== size) throw new Error('chunk size');
+        if (fromNet) { try { await cache.put(k, new Response(b, { status: 200, headers: { 'Content-Type': 'text/javascript' } })); } catch (e) {} }
+        return b;
+      }));
+      const whole = new Blob(parts, { type: 'text/javascript' });
+      if (whole.size !== g.size) return null;
+      try { await cache.put(key, new Response(whole, { status: 200, headers: { 'Content-Type': 'text/javascript' } })); } catch (e) {}
+      return (await cache.match(key)) || new Response(whole, { status: 200, headers: { 'Content-Type': 'text/javascript' } });
+    } catch (e) { return null; }
+  })();
+  assembling.set(key, job);
+  job.then(() => assembling.delete(key), () => assembling.delete(key));
+  return job;
+}
+
 async function serveCode(event, req, url, path) {
   if (!manifest) { try { await ensureStored(); } catch (e) {} }
   const v = url.searchParams.get('v');
   const key = cacheKey(path, v);
+  if (putting.has(key)) { try { await putting.get(key); } catch (e) {} }
   const sameAs = (m) => { const e = m && m.files[path]; return !!(e && e.pack === 'core' && e.v === v); };
   let cache = null;
   if (sameAs(manifest)) {
@@ -205,12 +257,16 @@ async function serveCode(event, req, url, path) {
       if (hit) return hit;
     } catch (e) { cache = null; }
   }
+  if (path === GAME_WHOLE) {
+    const made = await assembleGame(v);
+    if (made) return made;
+  }
   const res = await fetch(req);
   if (!res.ok || res.status !== 200 || res.type !== 'basic') return res;
   // ためるのは返したあと。新しい版を出した直後は手元の一覧が古いことがあるので、ページを開いたときの一覧の取り直しを待ってから決める。
   // 一覧の版とぴったり同じで、中身の大きさも一覧と同じときだけためる(途中で切れた物をためない)
   const copy = res.clone();
-  event.waitUntil((async () => {
+  const put = (async () => {
     try {
       if (!sameAs(manifest) && manifestReady) await manifestReady;
       if (disabled || CODE_CACHE_OFF || !sameAs(manifest)) return;
@@ -220,6 +276,9 @@ async function serveCode(event, req, url, path) {
       // 見出しは種類だけ写す(content-encoding などを写すと、もう元に戻した中身を読み違える端末がある)
       await c.put(key, new Response(body, { status: 200, headers: { 'Content-Type': copy.headers.get('Content-Type') || (path.endsWith('.css') ? 'text/css' : 'text/javascript') } }));
     } catch (e) { /* 容量いっぱいなどは、ためずに返すだけ */ }
-  })());
+  })();
+  putting.set(key, put);
+  put.then(() => { if (putting.get(key) === put) putting.delete(key); });
+  event.waitUntil(put);
   return res;
 }
