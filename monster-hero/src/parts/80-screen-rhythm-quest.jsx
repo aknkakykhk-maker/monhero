@@ -866,7 +866,6 @@ const BEAT_QUEST_WIDE_CSS = `
 .mh-msheet-bd .mhbq-story-list{grid-template-columns:repeat(auto-fit,minmax(234px,1fr));gap:6px}
 .mh-msheet-bd .mhqb-tsheet .who button{flex-direction:row;justify-content:center;gap:8px}
 .mh-msheet-bd .mhqb-tsheet .mhqb-techs{grid-template-columns:repeat(auto-fit,minmax(172px,1fr))}
-.mh-msheet-bd .mhqb-rank{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
 `;
 const RhythmBeatHubScreen = ({ onBack, onQuest, onDungeon, onEndless }) => {
   const wide = useBeatQuestWide();

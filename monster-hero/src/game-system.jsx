@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: bec17751fff349cf
+// generated-sha256: b9876bb5afb6cc48
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -46882,14 +46882,14 @@ const BEAT_QUEST_BATTLE_CSS = `
 .mhqb-run .step:not(.now) small{display:none}
 .mhqb-order img.foe{border-color:#f87171}
 .mhqb-order img.now,.mhqb-run .step.now img{border:2px solid #fde047}
-.mhqb-info{grid-area:info;align-self:center;overflow-wrap:anywhere;text-shadow:0 2px 2px #100923;font-size:13px;font-weight:900}
-.mhqb-info h3{font-size:16px;color:#ffe68d}
+.mhqb-info{grid-area:info;align-self:center;word-break:auto-phrase;text-shadow:0 2px 2px #100923;font-size:13px;font-weight:900}
+.mhqb-info h3{font-size:clamp(14px,4.4vw,16px);color:#ffe68d}
 .mhqb-info .warn{color:#ffcdc5}
 .mhqb-log{font-size:12px;color:#fff;margin-top:4px}
 .mhqb-foe{grid-area:foe;position:relative;display:flex;flex-direction:column;min-height:0;text-align:center}
 .mhqb-foe .tag{margin:0 auto;width:100%;max-width:340px;text-shadow:0 1px 3px #100923}
 .mhqb-foe .tag b{display:block;font-size:15px;font-weight:900}
-.mhqb-foe .tag small{display:block;font-size:11px;font-weight:700;color:#ffcac9}
+.mhqb-foe .tag small{display:block;font-size:11px;font-weight:700;color:#ffcac9;word-break:auto-phrase}
 .mhqb-foe img.art{position:relative;left:50%;transform:translateX(-50%);flex:1;min-height:0;width:100%;height:0;object-fit:contain}
 .mhqb-party{grid-area:party;position:relative;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;min-height:0}
 .mhqb-mem{display:flex;flex-direction:column;position:relative;min-height:0;min-width:0;text-align:center;text-shadow:0 1px 3px #100923}
@@ -77884,7 +77884,6 @@ const BEAT_QUEST_WIDE_CSS = `
 .mh-msheet-bd .mhbq-story-list{grid-template-columns:repeat(auto-fit,minmax(234px,1fr));gap:6px}
 .mh-msheet-bd .mhqb-tsheet .who button{flex-direction:row;justify-content:center;gap:8px}
 .mh-msheet-bd .mhqb-tsheet .mhqb-techs{grid-template-columns:repeat(auto-fit,minmax(172px,1fr))}
-.mh-msheet-bd .mhqb-rank{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
 `;
 const RhythmBeatHubScreen = ({ onBack, onQuest, onDungeon, onEndless }) => {
   const wide = useBeatQuestWide();
