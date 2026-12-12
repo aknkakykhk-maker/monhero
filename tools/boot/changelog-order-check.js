@@ -116,6 +116,12 @@ try {
     for (const m2 of diff.matchAll(/^\+.*?title:'((?:[^'\\]|\\.)*)'/gm)) {
       if (!timeOf.has(m2[1])) timeOf.set(m2[1], when);
     }
+    // 日時と題の組が初めて書かれた時刻も覚える。公開の時に日時を実時刻へ書き直した項目(社長の合図を待って出す体験版など)は、
+    //   題が初めて現れた時刻ではなく、その日時を書いた時刻と比べる(2026-12-13 #9773 で踏んだ)
+    for (const m2 of diff.matchAll(/^\+.*?date: "([^"]+)".*?title:'((?:[^'\\]|\\.)*)'/gm)) {
+      const k = `${m2[2]}\u0000${m2[1]}`;
+      if (!timeOf.has(k)) timeOf.set(k, when);
+    }
   }
   // ★すでに公開済み(origin/main にある)の項目は照合しない。
   //   他のブランチで書かれた項目は、こちらの履歴では「取り込んだとき」に現れるので、
@@ -127,7 +133,7 @@ try {
   const drift = [];
   for (const m2 of changelog.matchAll(/(date: "([^"]+)"[^\n]*?)title:'((?:[^'\\]|\\.)*)'/g)) {
     const [, head, date, title] = m2;
-    const real = timeOf.get(title);
+    const real = timeOf.has(`${title}\u0000${date}`) ? timeOf.get(`${title}\u0000${date}`) : timeOf.get(title);
     if (!real) continue;
     if (published && published.includes(`title:'${title}'`)) continue;
     // ★公開済みの項目のタイトルを直しただけのもの(CLAUDE.md ⑤「前に書いたお知らせも直す」)は、
