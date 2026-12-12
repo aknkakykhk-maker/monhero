@@ -930,7 +930,9 @@ const useXmasNovelCss = () => {
     if (typeof document === 'undefined' || document.getElementById('mh-xmas-novel-css')) return;
     const tag = document.createElement('style');
     tag.id = 'mh-xmas-novel-css';
-    tag.textContent = XMAS_NOVEL_CSS;
+    // Android の軽い表示(79-screen-xmas-event.jsx の mhLiteFxCss)。Android 以外は今までと同じ
+    tag.textContent = XMAS_NOVEL_CSS + (MH_LITE_FX ? `\n${mhLiteFxCss(XMAS_NOVEL_CSS)}\n${MH_LITE_FX_EXTRA_CSS}` : '');
+    mhLiteFxMark();
     document.head.appendChild(tag);
   }, []);
 };

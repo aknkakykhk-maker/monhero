@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: 4979895152e01921
+// generated-sha256: a796e3830d1b2076
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -79891,6 +79891,48 @@ const XMAS_EVENT_BONUSES = Object.freeze([
 // ---- 見た目(クリスマスの飾り・台帳 r1126-006 社長「作りをもっと丁寧に」) ----
 //  雪(背景の粒・ゆっくり落ちる)・柊・金の縁・リボンの帯。ハロウィンのレイド画面と同じ画面の骨組み(SCREEN_SHELL_CLASS・ScreenHead・ScreenTabs)の上に飾りだけ足す。
 //  動きは prefers-reduced-motion で止める。CSS は <head> に1回だけ入れる(画面の DOM に <style> を混ぜない)
+// ---- Android の軽い表示(2026-12-12 r1210-002 追記4・社長「事件簿で落ちまくってゲームになってない」) ----
+//  Android の Chrome では、事件簿とクリスマスのイベント画面を開いたままにすると描画(GPU・合成)が重くなって落ちる。
+//  JS のメモリは横ばいなので、常に動く全面の飾りが疑わしい。Android では最初から html に mh-lite-fx を付け、
+//  ①「動きを減らす」設定のときと同じ止め方 ②ずっと繰り返す(infinite)動き ③ざらつき・ノイズの層・背景をぼかす層 を止める。
+//  字・絵・押せる物・話の中身は変えない。Android 以外は何も変わらない
+const MH_LITE_FX = (() => { try { return typeof navigator !== 'undefined' && /Android/i.test(String(navigator.userAgent || '')); } catch (e) { return false; } })();
+const mhLiteFxMark = () => { try { if (MH_LITE_FX && typeof document !== 'undefined') document.documentElement.classList.add('mh-lite-fx'); } catch (e) { /* 印が付かなくても遊べる */ } };
+// CSS の文字から、軽い表示で上に重ねる規則を作る(html.mh-lite-fx が付いているときだけ当たる)
+const mhLiteFxScope = (sel) => {
+  const out = []; let depth = 0, cur = '';
+  for (const ch of sel) { if (ch === '(') depth++; if (ch === ')') depth--; if (ch === ',' && depth === 0) { out.push(cur); cur = ''; } else cur += ch; }
+  out.push(cur);
+  return out.map((x) => x.trim()).filter(Boolean).map((x) => (/^html(?![\w-])/.test(x) ? x.replace(/^html/, 'html.mh-lite-fx') : `html.mh-lite-fx ${x}`)).join(', ');
+};
+const mhLiteFxBlocks = (css) => {
+  const list = []; let i = 0;
+  while (i < css.length) {
+    const open = css.indexOf('{', i); if (open < 0) break;
+    let depth = 1, j = open + 1;
+    while (j < css.length && depth > 0) { if (css[j] === '{') depth++; else if (css[j] === '}') depth--; j++; }
+    list.push({ pre: css.slice(i, open).trim(), body: css.slice(open + 1, j - 1) }); i = j;
+  }
+  return list;
+};
+const mhLiteFxCss = (css) => {
+  const src = String(css || '').replace(/\/\*[\s\S]*?\*\//g, '');
+  const out = [];
+  const walk = (text, reduced) => mhLiteFxBlocks(text).forEach(({ pre, body }) => {
+    if (/^@keyframes/i.test(pre)) return;
+    if (/^@media/i.test(pre)) { walk(body, reduced || /prefers-reduced-motion\s*:\s*reduce/i.test(pre)); return; }
+    if (!pre || pre[0] === '@') return;
+    if (reduced) out.push(`${mhLiteFxScope(pre)} {${body}}`);
+    else if (/\binfinite\b/.test(body)) out.push(`${mhLiteFxScope(pre)} { animation: none !important; }`);
+  });
+  walk(src, false);
+  return out.join('\n');
+};
+const MH_LITE_FX_EXTRA_CSS = `
+html.mh-lite-fx .mh-nv-noise, html.mh-lite-fx .mh-nv::before { display: none !important; }
+html.mh-lite-fx .mh-nv-vision .blur { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+html.mh-lite-fx .mh-nv-body-dim { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; background-color: rgba(0,0,0,.45); }
+`;
 const XMAS_EVENT_CSS = `
 .mh-xmas-shell { position: relative; isolation: isolate; background: radial-gradient(120% 60% at 50% 0%, #17305f 0%, #0b1733 45%, #060b1c 100%); }
 /* 雪は層ごと transform で動かす(background-position を動かすと画面全体を毎コマ描き直す・r1210-002 追記)。
@@ -79949,7 +79991,7 @@ const XMAS_EVENT_CSS = `
 const useXmasEventCss = () => {
   useEffect(() => {
     if (typeof document === 'undefined' || document.getElementById('mh-xmas-event-css')) return;
-    const tag = document.createElement('style'); tag.id = 'mh-xmas-event-css'; tag.textContent = XMAS_EVENT_CSS; document.head.appendChild(tag);
+    const tag = document.createElement('style'); tag.id = 'mh-xmas-event-css'; tag.textContent = XMAS_EVENT_CSS + (MH_LITE_FX ? `\n${mhLiteFxCss(XMAS_EVENT_CSS)}` : ''); document.head.appendChild(tag); mhLiteFxMark();
   }, []);
 };
 // 柊(葉2枚と実3つ)。飾りなので読み上げない
@@ -90544,7 +90586,9 @@ const useXmasNovelCss = () => {
     if (typeof document === 'undefined' || document.getElementById('mh-xmas-novel-css')) return;
     const tag = document.createElement('style');
     tag.id = 'mh-xmas-novel-css';
-    tag.textContent = XMAS_NOVEL_CSS;
+    // Android の軽い表示(79-screen-xmas-event.jsx の mhLiteFxCss)。Android 以外は今までと同じ
+    tag.textContent = XMAS_NOVEL_CSS + (MH_LITE_FX ? `\n${mhLiteFxCss(XMAS_NOVEL_CSS)}\n${MH_LITE_FX_EXTRA_CSS}` : '');
+    mhLiteFxMark();
     document.head.appendChild(tag);
   }, []);
 };

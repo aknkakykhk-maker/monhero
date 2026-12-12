@@ -3031,6 +3031,76 @@ const XMAS_EVENT_BONUSES = Object.freeze([{
   big: '',
   body: 'ホームとタイトルがクリスマスの絵になります(設定の「ホーム画面アレンジ」で選べます)'
 }]);
+const MH_LITE_FX = (() => {
+  try {
+    return typeof navigator !== 'undefined' && /Android/i.test(String(navigator.userAgent || ''));
+  } catch (e) {
+    return false;
+  }
+})();
+const mhLiteFxMark = () => {
+  try {
+    if (MH_LITE_FX && typeof document !== 'undefined') document.documentElement.classList.add('mh-lite-fx');
+  } catch (e) {}
+};
+const mhLiteFxScope = sel => {
+  const out = [];
+  let depth = 0,
+    cur = '';
+  for (const ch of sel) {
+    if (ch === '(') depth++;
+    if (ch === ')') depth--;
+    if (ch === ',' && depth === 0) {
+      out.push(cur);
+      cur = '';
+    } else cur += ch;
+  }
+  out.push(cur);
+  return out.map(x => x.trim()).filter(Boolean).map(x => /^html(?![\w-])/.test(x) ? x.replace(/^html/, 'html.mh-lite-fx') : `html.mh-lite-fx ${x}`).join(', ');
+};
+const mhLiteFxBlocks = css => {
+  const list = [];
+  let i = 0;
+  while (i < css.length) {
+    const open = css.indexOf('{', i);
+    if (open < 0) break;
+    let depth = 1,
+      j = open + 1;
+    while (j < css.length && depth > 0) {
+      if (css[j] === '{') depth++;else if (css[j] === '}') depth--;
+      j++;
+    }
+    list.push({
+      pre: css.slice(i, open).trim(),
+      body: css.slice(open + 1, j - 1)
+    });
+    i = j;
+  }
+  return list;
+};
+const mhLiteFxCss = css => {
+  const src = String(css || '').replace(/\/\*[\s\S]*?\*\//g, '');
+  const out = [];
+  const walk = (text, reduced) => mhLiteFxBlocks(text).forEach(({
+    pre,
+    body
+  }) => {
+    if (/^@keyframes/i.test(pre)) return;
+    if (/^@media/i.test(pre)) {
+      walk(body, reduced || /prefers-reduced-motion\s*:\s*reduce/i.test(pre));
+      return;
+    }
+    if (!pre || pre[0] === '@') return;
+    if (reduced) out.push(`${mhLiteFxScope(pre)} {${body}}`);else if (/\binfinite\b/.test(body)) out.push(`${mhLiteFxScope(pre)} { animation: none !important; }`);
+  });
+  walk(src, false);
+  return out.join('\n');
+};
+const MH_LITE_FX_EXTRA_CSS = `
+html.mh-lite-fx .mh-nv-noise, html.mh-lite-fx .mh-nv::before { display: none !important; }
+html.mh-lite-fx .mh-nv-vision .blur { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+html.mh-lite-fx .mh-nv-body-dim { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; background-color: rgba(0,0,0,.45); }
+`;
 const XMAS_EVENT_CSS = `
 .mh-xmas-shell { position: relative; isolation: isolate; background: radial-gradient(120% 60% at 50% 0%, #17305f 0%, #0b1733 45%, #060b1c 100%); }
 /* 雪は層ごと transform で動かす(background-position を動かすと画面全体を毎コマ描き直す・r1210-002 追記)。
@@ -3091,8 +3161,9 @@ const useXmasEventCss = () => {
     if (typeof document === 'undefined' || document.getElementById('mh-xmas-event-css')) return;
     const tag = document.createElement('style');
     tag.id = 'mh-xmas-event-css';
-    tag.textContent = XMAS_EVENT_CSS;
+    tag.textContent = XMAS_EVENT_CSS + (MH_LITE_FX ? `\n${mhLiteFxCss(XMAS_EVENT_CSS)}` : '');
     document.head.appendChild(tag);
+    mhLiteFxMark();
   }, []);
 };
 const XmasHolly = ({
