@@ -1879,6 +1879,8 @@ const beatQuestRateOf = result => {
   return n > 0 ? w / n : 0;
 };
 const BEAT_QUEST_CRIT_MARV = 0.55;
+const BEAT_QUEST_DEAL_MAX = 1.5;
+const beatQuestDealMul = eff => BEAT_QUEST_DEAL_MAX * Math.max(0, Math.min(1, Number(eff) || 0));
 const beatQuestEffOf = rate => {
   const r = Math.max(0, Math.min(1, Number(rate) || 0));
   const x = Math.max(0, Math.min(1, (r - 0.15) / 0.75));
@@ -2100,7 +2102,7 @@ const beatQuestTurnApply = (st0, perf, techId) => {
       let healed = 0;
       st.members.forEach(x => {
         if (x.hp > 0) {
-          const h = Math.min(x.hpMax - x.hp, Math.round(x.hpMax * 0.12 * (0.5 + Math.min(1, r))));
+          const h = Math.min(x.hpMax - x.hp, Math.round(x.hpMax * 0.12 * beatQuestDealMul(r)));
           x.hp += h;
           healed += h;
         }
@@ -2113,7 +2115,7 @@ const beatQuestTurnApply = (st0, perf, techId) => {
         v: healed
       });
     } else {
-      const dmg = Math.round(m.atk * (t ? t.power : 10) * 0.5 * (0.5 + r) * habitMul * gearMul);
+      const dmg = Math.round(m.atk * (t ? t.power : 10) * 0.5 * beatQuestDealMul(r) * habitMul * gearMul);
       st.foe.hp = Math.max(0, st.foe.hp - dmg);
       st.dealt += dmg;
       const drain = !!(t && t.habit === 'drain' && r >= 0.6);
@@ -2230,7 +2232,8 @@ const beatQuestRunPlan = ({
   const rnd = beatQuestRng(seed);
   const mine = new Set(party.members.map(m => m.sp));
   const table = Object.keys(beatQuestTechTable());
-  let pool = table.filter(sp => sp !== boss.sp && !mine.has(sp) && beatQuestMonOf(sp) && beatQuestTechsOf(sp).length >= 3);
+  const own = Array.isArray(boss.minions) ? boss.minions.filter(sp => sp !== boss.sp && !mine.has(sp) && beatQuestMonOf(sp) && beatQuestTechsOf(sp).length >= 3) : [];
+  let pool = own.length >= 2 ? own : table.filter(sp => sp !== boss.sp && !mine.has(sp) && beatQuestMonOf(sp) && beatQuestTechsOf(sp).length >= 3);
   if (pool.length < 2) pool = table.filter(sp => sp !== boss.sp && !mine.has(sp));
   if (pool.length < 2) pool = table.filter(sp => sp !== boss.sp);
   const pickSp = () => pool.length ? pool.splice(Math.floor(rnd() * pool.length), 1)[0] : boss.sp;
@@ -2245,7 +2248,7 @@ const beatQuestRunPlan = ({
       atk: boss.atk,
       speed: boss.speed
     };
-    const sp = kind === 'mimic' ? BEAT_QUEST_MIMIC_SP : kind === 'minion' && rnd() < BEAT_QUEST_RARE_MINION.rate ? BEAT_QUEST_RARE_MINION.sp : pickSp();
+    const sp = kind === 'mimic' ? BEAT_QUEST_MIMIC_SP : kind === 'minion' && !own.length && rnd() < BEAT_QUEST_RARE_MINION.rate ? BEAT_QUEST_RARE_MINION.sp : pickSp();
     const k = BEAT_QUEST_RUN_KINDS[kind];
     const m = beatQuestMonOf(sp);
     const songId = beatQuestMinionSongOf(sp);
@@ -2260,7 +2263,8 @@ const beatQuestRunPlan = ({
       speed: beatQuestSpeedOf(sp, 1) + k.speed
     };
   };
-  return [mk('minion'), mk(beatQuestRunSecondKind(rnd())), mk('boss')];
+  const second = beatQuestRunSecondKind(rnd());
+  return [mk('minion'), mk(BEAT_QUEST_RUN_KINDS[boss.second] && boss.second !== 'boss' ? boss.second : second), mk('boss')];
 };
 const beatQuestRunStart = ({
   party,
@@ -4231,7 +4235,14 @@ const BeatQuestBattle = ({
     "data-beat-quest-over": true
   }, b.over === 'win' ? `${b.foe.name} 撃破! 遠征成功` : b.over === 'time' ? `${b.foe.name}に逃げられた(${BEAT_QUEST_BOSS_ROUNDS}ラウンド)` : `パーティが倒れた(${run ? run.step + 1 : 1}戦目)`), React.createElement("p", {
     className: "mhqb-num"
-  }, run && run.dropTaken && BEAT_QUEST_GEAR_BY_ID[run.dropTaken] ? `${BEAT_QUEST_GEAR_BY_ID[run.dropTaken].name}を手に入れた・` : '', "ボスへのダメージ ", (st.last ? st.last.dealt : b.dealt).toLocaleString(), st.last && st.last.newBest ? '(今週の最大を更新)' : '', "・経験値 +", st.last ? st.last.exp : 0), React.createElement(PlateButton, {
+  }, run && run.dropTaken && BEAT_QUEST_GEAR_BY_ID[run.dropTaken] ? `${BEAT_QUEST_GEAR_BY_ID[run.dropTaken].name}を手に入れた・` : '', "ボスへのダメージ ", (st.last ? st.last.dealt : b.dealt).toLocaleString(), st.last && st.last.newBest ? '(今週の最大を更新)' : '', "・経験値 +", st.last ? st.last.exp : 0), st.last && st.last.story && typeof beatQuestStoryBegin === 'function' && (!st.last.won || BEAT_QUEST_STORY_FOES[st.last.story + 1]) ? React.createElement(PlateButton, {
+    "data-beat-quest-story-next": true,
+    onClick: () => {
+      const no = st.last.won ? st.last.story + 1 : st.last.story;
+      beatQuestCarryStop();
+      void beatQuestTurnClose().then(() => beatQuestStoryBegin(no, b.tier));
+    }
+  }, st.last.won ? '次の話へ ▶' : 'もう一度 ▶') : null, React.createElement(PlateButton, {
     "data-beat-quest-close": true,
     onClick: () => {
       beatQuestCarryStop();

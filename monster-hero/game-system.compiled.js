@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: b367be99a949a993
+// source-sha256: 59296e7cef999054
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -77727,6 +77727,8 @@ const beatQuestRateOf = result => {
   return n > 0 ? w / n : 0;
 };
 const BEAT_QUEST_CRIT_MARV = 0.55;
+const BEAT_QUEST_DEAL_MAX = 1.5;
+const beatQuestDealMul = eff => BEAT_QUEST_DEAL_MAX * Math.max(0, Math.min(1, Number(eff) || 0));
 const beatQuestEffOf = rate => {
   const r = Math.max(0, Math.min(1, Number(rate) || 0));
   const x = Math.max(0, Math.min(1, (r - 0.15) / 0.75));
@@ -77948,7 +77950,7 @@ const beatQuestTurnApply = (st0, perf, techId) => {
       let healed = 0;
       st.members.forEach(x => {
         if (x.hp > 0) {
-          const h = Math.min(x.hpMax - x.hp, Math.round(x.hpMax * 0.12 * (0.5 + Math.min(1, r))));
+          const h = Math.min(x.hpMax - x.hp, Math.round(x.hpMax * 0.12 * beatQuestDealMul(r)));
           x.hp += h;
           healed += h;
         }
@@ -77961,7 +77963,7 @@ const beatQuestTurnApply = (st0, perf, techId) => {
         v: healed
       });
     } else {
-      const dmg = Math.round(m.atk * (t ? t.power : 10) * 0.5 * (0.5 + r) * habitMul * gearMul);
+      const dmg = Math.round(m.atk * (t ? t.power : 10) * 0.5 * beatQuestDealMul(r) * habitMul * gearMul);
       st.foe.hp = Math.max(0, st.foe.hp - dmg);
       st.dealt += dmg;
       const drain = !!(t && t.habit === 'drain' && r >= 0.6);
@@ -78078,7 +78080,8 @@ const beatQuestRunPlan = ({
   const rnd = beatQuestRng(seed);
   const mine = new Set(party.members.map(m => m.sp));
   const table = Object.keys(beatQuestTechTable());
-  let pool = table.filter(sp => sp !== boss.sp && !mine.has(sp) && beatQuestMonOf(sp) && beatQuestTechsOf(sp).length >= 3);
+  const own = Array.isArray(boss.minions) ? boss.minions.filter(sp => sp !== boss.sp && !mine.has(sp) && beatQuestMonOf(sp) && beatQuestTechsOf(sp).length >= 3) : [];
+  let pool = own.length >= 2 ? own : table.filter(sp => sp !== boss.sp && !mine.has(sp) && beatQuestMonOf(sp) && beatQuestTechsOf(sp).length >= 3);
   if (pool.length < 2) pool = table.filter(sp => sp !== boss.sp && !mine.has(sp));
   if (pool.length < 2) pool = table.filter(sp => sp !== boss.sp);
   const pickSp = () => pool.length ? pool.splice(Math.floor(rnd() * pool.length), 1)[0] : boss.sp;
@@ -78093,7 +78096,7 @@ const beatQuestRunPlan = ({
       atk: boss.atk,
       speed: boss.speed
     };
-    const sp = kind === 'mimic' ? BEAT_QUEST_MIMIC_SP : kind === 'minion' && rnd() < BEAT_QUEST_RARE_MINION.rate ? BEAT_QUEST_RARE_MINION.sp : pickSp();
+    const sp = kind === 'mimic' ? BEAT_QUEST_MIMIC_SP : kind === 'minion' && !own.length && rnd() < BEAT_QUEST_RARE_MINION.rate ? BEAT_QUEST_RARE_MINION.sp : pickSp();
     const k = BEAT_QUEST_RUN_KINDS[kind];
     const m = beatQuestMonOf(sp);
     const songId = beatQuestMinionSongOf(sp);
@@ -78108,7 +78111,8 @@ const beatQuestRunPlan = ({
       speed: beatQuestSpeedOf(sp, 1) + k.speed
     };
   };
-  return [mk('minion'), mk(beatQuestRunSecondKind(rnd())), mk('boss')];
+  const second = beatQuestRunSecondKind(rnd());
+  return [mk('minion'), mk(BEAT_QUEST_RUN_KINDS[boss.second] && boss.second !== 'boss' ? boss.second : second), mk('boss')];
 };
 const beatQuestRunStart = ({
   party,
@@ -80079,7 +80083,14 @@ const BeatQuestBattle = ({
     "data-beat-quest-over": true
   }, b.over === 'win' ? `${b.foe.name} 撃破! 遠征成功` : b.over === 'time' ? `${b.foe.name}に逃げられた(${BEAT_QUEST_BOSS_ROUNDS}ラウンド)` : `パーティが倒れた(${run ? run.step + 1 : 1}戦目)`), React.createElement("p", {
     className: "mhqb-num"
-  }, run && run.dropTaken && BEAT_QUEST_GEAR_BY_ID[run.dropTaken] ? `${BEAT_QUEST_GEAR_BY_ID[run.dropTaken].name}を手に入れた・` : '', "ボスへのダメージ ", (st.last ? st.last.dealt : b.dealt).toLocaleString(), st.last && st.last.newBest ? '(今週の最大を更新)' : '', "・経験値 +", st.last ? st.last.exp : 0), React.createElement(PlateButton, {
+  }, run && run.dropTaken && BEAT_QUEST_GEAR_BY_ID[run.dropTaken] ? `${BEAT_QUEST_GEAR_BY_ID[run.dropTaken].name}を手に入れた・` : '', "ボスへのダメージ ", (st.last ? st.last.dealt : b.dealt).toLocaleString(), st.last && st.last.newBest ? '(今週の最大を更新)' : '', "・経験値 +", st.last ? st.last.exp : 0), st.last && st.last.story && typeof beatQuestStoryBegin === 'function' && (!st.last.won || BEAT_QUEST_STORY_FOES[st.last.story + 1]) ? React.createElement(PlateButton, {
+    "data-beat-quest-story-next": true,
+    onClick: () => {
+      const no = st.last.won ? st.last.story + 1 : st.last.story;
+      beatQuestCarryStop();
+      void beatQuestTurnClose().then(() => beatQuestStoryBegin(no, b.tier));
+    }
+  }, st.last.won ? '次の話へ ▶' : 'もう一度 ▶') : null, React.createElement(PlateButton, {
     "data-beat-quest-close": true,
     onClick: () => {
       beatQuestCarryStop();
@@ -133853,43 +133864,84 @@ const beatQuestStoryNormalize = raw => {
 const BEAT_QUEST_STORY_FOES = Object.freeze({
   1: Object.freeze({
     sp: 'Ham',
-    name: '大きなハム'
+    name: '大きなハム',
+    hp: 1535,
+    atk: 0.62,
+    lv: 1,
+    minions: Object.freeze(['Ham', 'Plant', 'Suezo', 'Mocchi'])
   }),
   2: Object.freeze({
     sp: 'Mocchi',
-    name: '大きなモッチー'
+    name: '大きなモッチー',
+    hp: 1620,
+    atk: 0.65,
+    lv: 2,
+    minions: Object.freeze(['Ham', 'Plant', 'Suezo', 'Monol'])
   }),
   3: Object.freeze({
     sp: 'Plant',
-    name: '村はずれの手下'
+    name: '村はずれの手下',
+    hp: 1660,
+    atk: 0.67,
+    lv: 3,
+    minions: Object.freeze(['Plant', 'Ham', 'Monol', 'Suezo'])
   }),
   4: Object.freeze({
     sp: 'Pixie',
-    name: 'ピクシー'
+    name: 'ピクシー',
+    hp: 1740,
+    atk: 0.7,
+    lv: 4,
+    minions: Object.freeze(['Plant', 'Ham', 'Suezo', 'Mia'])
   }),
   5: Object.freeze({
     sp: 'Suezo',
-    name: '迷路の主スエゾー'
+    name: '迷路の主スエゾー',
+    hp: 2330,
+    atk: 0.94,
+    lv: 5,
+    minions: Object.freeze(['Plant', 'Ham', 'Monol', 'Mocchi'])
   }),
   6: Object.freeze({
     sp: 'Spooky',
-    name: '記録帳どろぼう'
+    name: '記録帳どろぼう',
+    hp: 2350,
+    atk: 0.94,
+    lv: 5,
+    minions: Object.freeze(['Ghost', 'Plant', 'Suezo', 'Ham'])
   }),
   7: Object.freeze({
     sp: 'BqDrum',
-    name: '太鼓の付喪神'
+    name: '太鼓の付喪神',
+    hp: 2400,
+    atk: 0.96,
+    lv: 6,
+    minions: Object.freeze(['Golem', 'Monol', 'Ghost', 'Suezo'])
   }),
   8: Object.freeze({
     sp: 'BqBandMember',
-    name: '下っぱ隊長'
+    name: '下っぱ隊長',
+    hp: 2410,
+    atk: 0.97,
+    lv: 6,
+    second: 'mimic',
+    minions: Object.freeze(['BqBandMember', 'Monol', 'Golem', 'Suezo'])
   }),
   9: Object.freeze({
     sp: 'Tiger',
-    name: '村1番の力自慢'
+    name: '村1番の力自慢',
+    hp: 2480,
+    atk: 1.0,
+    lv: 7,
+    minions: Object.freeze(['Golem', 'Mocchi', 'Zan', 'Monol'])
   }),
   10: Object.freeze({
     sp: 'Golem',
-    name: 'ゴーレム'
+    name: 'ゴーレム',
+    hp: 2530,
+    atk: 1.02,
+    lv: 8,
+    minions: Object.freeze(['Monol', 'Zan', 'Ham', 'Suezo'])
   })
 });
 const beatQuestStoryChapter = () => typeof BEAT_QUEST_STORY_CH1 === 'object' && BEAT_QUEST_STORY_CH1 || null;
@@ -133900,17 +133952,24 @@ const beatQuestStoryEpisode = no => {
 const beatQuestStoryBossOf = no => {
   const f = BEAT_QUEST_STORY_FOES[no];
   if (!f) return null;
-  const k = 0.45 + 0.055 * (no - 1);
   return {
     kind: 'boss',
     id: `bq_story_${no}`,
     sp: f.sp,
     name: f.name,
     songId: beatQuestMinionSongOf(f.sp),
-    hp: Math.round(1250 * k),
-    atk: Math.round(k * 100) / 100,
-    speed: beatQuestSpeedOf(f.sp, no)
+    hp: f.hp,
+    atk: f.atk,
+    speed: beatQuestSpeedOf(f.sp, no),
+    minions: f.minions,
+    ...(f.second ? {
+      second: f.second
+    } : {})
   };
+};
+const beatQuestStoryRecLv = no => {
+  const f = BEAT_QUEST_STORY_FOES[no];
+  return f ? f.lv : 1;
 };
 const beatQuestStoryOpenNo = (p, no) => no === 1 || p.cleared.includes(no - 1);
 const beatQuestLiveStoryOf = id => {
@@ -133921,7 +133980,8 @@ const beatQuestLiveStoryOf = id => {
     ep = beatQuestStoryEpisode(no);
   if (!ep) return null;
   const pick = k => Array.isArray(ep[k]) ? ep[k] : [];
-  const script = m[2] === 'start' ? [...(no === 1 ? ch.out0 : pick('card')), ...pick('start'), ...pick('chest'), ...pick('inn'), ...pick('side'), ...pick('companion'), ...pick('boss')] : [...pick('end'), ...(no === ch.episodes.length ? ch.outEnd : [])];
+  const mapAt = top => typeof beatQuestStoryMapLines === 'function' ? beatQuestStoryMapLines(ep, top) : [];
+  const script = m[2] === 'start' ? [...(no === 1 ? ch.out0 : pick('card')), ...pick('start'), ...mapAt(false), ...pick('chest'), ...pick('inn'), ...pick('side'), ...pick('companion'), ...mapAt(true), ...pick('boss')] : [...pick('end'), ...(no === ch.episodes.length ? ch.outEnd : [])];
   return {
     id,
     title: `ビートクエスト 第1章 第${no}話 ～${ep.title}～`,
@@ -134060,7 +134120,10 @@ const BeatQuestStorySheet = ({
       setFail(false);
       setTick(n => n + 1);
     }
-  }, "もう一度読み込む")) : React.createElement("div", {
+  }, "もう一度読み込む")) : React.createElement(React.Fragment, null, React.createElement("p", {
+    "data-beat-quest-story-tier": BEAT_QUEST_TIER_DIFF[tier] || 'HARD',
+    className: "mhbq-story-tier"
+  }, "この難しさで遊ぶ: ", React.createElement("b", null, BEAT_QUEST_TIER_DIFF[tier] || 'HARD'), React.createElement("small", null, "推奨 Lv は HARD の目安")), React.createElement("div", {
     className: "mhbq-story-list"
   }, ch.episodes.map(ep => {
     const open = p ? beatQuestStoryOpenNo(p, ep.no) : false;
@@ -134080,8 +134143,8 @@ const BeatQuestStorySheet = ({
       }
     }, React.createElement("span", {
       className: "no"
-    }, "第", ep.no, "話"), React.createElement("b", null, open ? ep.title : '？？？'), React.createElement("small", null, done ? 'クリア' : open && foe ? `山場 ${foe.name}・推奨 Lv.${ep.no}` : '前の話をクリアすると開く'));
-  }))));
+    }, "第", ep.no, "話"), React.createElement("b", null, open ? ep.title : '？？？'), React.createElement("small", null, done ? 'クリア' : open && foe ? `山場 ${foe.name}・推奨 Lv.${beatQuestStoryRecLv(ep.no)}` : '前の話をクリアすると開く'));
+  })))));
 };
 const BEAT_QUEST_RANK_TIMEOUT_MS = 8000;
 const beatQuestRankOn = () => typeof BEAT_QUEST_RELEASE !== 'undefined' && BEAT_QUEST_RELEASE === true;
@@ -134267,6 +134330,7 @@ const BEAT_QUEST_CSS = `
 .mhbq-two{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .mhbq-pick-h{font-size:11px;font-weight:700;color:#cbd5e1;margin:8px 0 4px}
 .mhbq-story-list{display:grid;gap:8px}
+.mhbq-story-tier{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 8px;margin:0 0 10px;font-size:13px}.mhbq-story-tier b{font-size:15px}.mhbq-story-tier small{font-size:11px;opacity:.7}
 .mhbq-story-fail{display:grid;gap:12px;justify-items:center;padding:16px 4px;text-align:center}.mhbq-story-fail p{margin:0;font-size:14px}
 .mhbq-story-ep{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto auto;column-gap:10px;align-items:center;text-align:left;min-height:56px;padding:8px 12px;border-radius:14px;border:1.5px solid #f5c542;background:#1e1b3a;color:#fff}
 .mhbq-story-ep .no{grid-row:1/3;font-size:12px;font-weight:900;color:#f5c542;white-space:nowrap}

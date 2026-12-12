@@ -100,6 +100,9 @@ const serve = () => new Promise((r) => { const s = http.createServer((req, res) 
     await shot(page, '6-ep1-end');
     await page.evaluate(() => { const b = [...document.querySelectorAll('[data-event-story] button')].find((x) => /^スキップ/.test((x.textContent || '').trim())); if (b) b.click(); });
     await page.waitForTimeout(800);
+    // 結果の画面: 物語の遠征だけ「次の話へ ▶」(体験版の通し点検 #9)
+    check('⑥ 物語の結果に「次の話へ ▶」が出る', await page.evaluate(() => /次の話へ/.test((document.querySelector('[data-beat-quest-story-next]') || {}).textContent || '')));
+    await shot(page, '6b-result');
     check('⑥ 物語の遠征は今週の最大ダメージに数えない', bestBefore === await page.evaluate(() => JSON.stringify(BEAT_QUEST_STORE.get().best)));
     const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('mh_beat_quest_story_v1') || 'null'));
     check('⑦ 進み具合が新しいキーに残る(始まりを見た・山場に勝った)', !!saved && saved.v === 1 && saved.started.includes(1) && saved.cleared.includes(1), JSON.stringify(saved));

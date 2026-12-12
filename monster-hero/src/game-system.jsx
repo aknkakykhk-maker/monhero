@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: 9db0a5e0c0dc1b31
+// generated-sha256: 372e8bffaaf00b7a
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -45832,7 +45832,7 @@ const beatQuestSummarize = (cfg, live, result) => {
 //   作り手(beatQuestTechChart)は、技の id・型(habit)・威力・rank・段から、いつも同じ譜面を作る(同じ技は同じ譜面・覚えて上手くなれる)。
 //   譜面は今週のボスの曲の拍に合わせて置く(音はその曲の、技ごとに決まった区間)
 // ・ターン順は素早さ順・敵も含めて(Q3)。番が来た子の技(4つまで・Q6)を選ぶ
-// ・成績 = 判定の重みの平均。効き目 = beatQuestEffOf(成績)(r1211-037・90% 以上で満点と同じ)。味方: ダメージ = 攻撃 × 威力 × (0.5 + 効き目)。敵: 傷 = 威力 × (1 − 効き目)。全体の技と1体の技がある(Q5)
+// ・成績 = 判定の重みの平均。効き目 = beatQuestEffOf(成績)(r1211-037・90% 以上で満点と同じ)。味方: ダメージ = 攻撃 × 威力 × 1.5 × 効き目(2026-12-12「きびしめ」。叩かなければ効かない)。敵: 傷 = 威力 × (1 − 効き目)。全体の技と1体の技がある(Q5)
 // ・技の譜面は通常の演奏より大きく難しく、型ごとの「変な動き」(止まる・速くなる・戻る)が付く(r1211-037・docs/progress/beat-quest-tech-hard-2026-12-11/README.md)
 // 技のデータは今ある技表(monster-hero/data/assistant-masmon-techs.js)を読むだけ。保存はしない(戦いの途中は画面が持つ)。
 
@@ -46306,6 +46306,10 @@ const BEAT_QUEST_CRIT_MARV = 0.55;
 // 効き目(r1211-037): 譜面を大きく難しくしたので、満点でなくても戦えるよう、成績をそのまま使わず効き目へ直す。
 //   成績 15% 以下は 0・90% 以上で満点と同じ効き目。その間はゆるい曲線(中くらいの成績でも効きやすい)。
 //   例: 成績 50% → 効き目 0.54 / 70% → 0.78 / 80% → 0.89 / 85% → 0.95
+// 与える量の倍率(体験版の通し点検 #1・社長の決め「きびしめ」2026-12-12): 前の (0.5 + 効き目) は成績0%でも半分通ったのでやめ、1.5×効き目にする。
+//   満点(効き目1)は前と同じ 1.5 倍なので、上手な人の今週のボスへのダメージ(ランキング)は変わらない。成績15%以下は 0(叩かなければ効かない)
+const BEAT_QUEST_DEAL_MAX = 1.5;
+const beatQuestDealMul = (eff) => BEAT_QUEST_DEAL_MAX * Math.max(0, Math.min(1, Number(eff) || 0));
 const beatQuestEffOf = (rate) => { const r = Math.max(0, Math.min(1, Number(rate) || 0)); const x = Math.max(0, Math.min(1, (r - 0.15) / 0.75)); return Math.round(Math.pow(x, 0.8) * 1000) / 1000; };
 const BEAT_QUEST_RATE_W_SURE = Object.freeze({ ...BEAT_QUEST_RATE_W, GREAT: 0.85, GOOD: 0.55 });
 const beatQuestPerfOf = (result, habit) => {
@@ -46406,10 +46410,10 @@ const beatQuestTurnApply = (st0, perf, techId) => {
     const habitMul = (t && t.habit === 'heavy' ? 1.2 : 1) * (p.crit ? 2 : 1);
     if (fx.healer) { // 癒しの花: 攻撃の代わりに全員の体力が戻る
       let healed = 0;
-      st.members.forEach((x) => { if (x.hp > 0) { const h = Math.min(x.hpMax - x.hp, Math.round(x.hpMax * 0.12 * (0.5 + Math.min(1, r)))); x.hp += h; healed += h; } });
+      st.members.forEach((x) => { if (x.hp > 0) { const h = Math.min(x.hpMax - x.hp, Math.round(x.hpMax * 0.12 * beatQuestDealMul(r))); x.hp += h; healed += h; } });
       st.log.push({ k: 'heal', i: now.i, tech: t ? t.name : '', rate: Math.round(raw * 100), v: healed });
     } else {
-      const dmg = Math.round(m.atk * (t ? t.power : 10) * 0.5 * (0.5 + r) * habitMul * gearMul);
+      const dmg = Math.round(m.atk * (t ? t.power : 10) * 0.5 * beatQuestDealMul(r) * habitMul * gearMul);
       st.foe.hp = Math.max(0, st.foe.hp - dmg); st.dealt += dmg;
       const drain = !!(t && t.habit === 'drain' && r >= 0.6);
       if (drain) st.foe.drained = true;
@@ -46465,19 +46469,22 @@ const beatQuestRunPlan = ({ party, boss, seed = 1 }) => {
   const rnd = beatQuestRng(seed);
   const mine = new Set(party.members.map((m) => m.sp));
   const table = Object.keys(beatQuestTechTable());
-  let pool = table.filter((sp) => sp !== boss.sp && !mine.has(sp) && beatQuestMonOf(sp) && beatQuestTechsOf(sp).length >= 3);
+  // 物語の遠征(体験版の通し点検 #6): boss.minions があれば、手下はその話の顔ぶれから選ぶ(今週のボスの種族などが草原に出ない)
+  const own = Array.isArray(boss.minions) ? boss.minions.filter((sp) => sp !== boss.sp && !mine.has(sp) && beatQuestMonOf(sp) && beatQuestTechsOf(sp).length >= 3) : [];
+  let pool = own.length >= 2 ? own : table.filter((sp) => sp !== boss.sp && !mine.has(sp) && beatQuestMonOf(sp) && beatQuestTechsOf(sp).length >= 3);
   if (pool.length < 2) pool = table.filter((sp) => sp !== boss.sp && !mine.has(sp));
   if (pool.length < 2) pool = table.filter((sp) => sp !== boss.sp);
   const pickSp = () => (pool.length ? pool.splice(Math.floor(rnd() * pool.length), 1)[0] : boss.sp);
   const mk = (kind) => {
     if (kind === 'boss') return { kind, id: boss.id, sp: boss.sp, name: boss.name, songId: boss.songId, hp: boss.hp, atk: boss.atk, speed: boss.speed };
     // ミミック戦はいつも宝箱。手下はまれに音を食べる影(§E-3)
-    const sp = kind === 'mimic' ? BEAT_QUEST_MIMIC_SP : kind === 'minion' && rnd() < BEAT_QUEST_RARE_MINION.rate ? BEAT_QUEST_RARE_MINION.sp : pickSp();
+    const sp = kind === 'mimic' ? BEAT_QUEST_MIMIC_SP : kind === 'minion' && !own.length && rnd() < BEAT_QUEST_RARE_MINION.rate ? BEAT_QUEST_RARE_MINION.sp : pickSp();
     const k = BEAT_QUEST_RUN_KINDS[kind]; const m = beatQuestMonOf(sp);
     const songId = beatQuestMinionSongOf(sp);
     return { kind, id: `${kind}-${sp}`, sp, name: (m && m.name) || sp, songId, hp: Math.round(boss.hp * k.hp), atk: Math.round(boss.atk * k.atk * 100) / 100, speed: beatQuestSpeedOf(sp, 1) + k.speed };
   };
-  return [mk('minion'), mk(beatQuestRunSecondKind(rnd())), mk('boss')];
+  const second = beatQuestRunSecondKind(rnd());
+  return [mk('minion'), mk(BEAT_QUEST_RUN_KINDS[boss.second] && boss.second !== 'boss' ? boss.second : second), mk('boss')];
 };
 const beatQuestRunStart = ({ party, boss, tier = 2, seed = 1, equip = null }) => {
   const foes = beatQuestRunPlan({ party, boss, seed });
@@ -47483,6 +47490,8 @@ const BeatQuestBattle = ({ st, onBack, onPlay }) => {
         </>) : b.over ? (<>
           <h3 data-beat-quest-over>{b.over === 'win' ? `${b.foe.name} 撃破! 遠征成功` : b.over === 'time' ? `${b.foe.name}に逃げられた(${BEAT_QUEST_BOSS_ROUNDS}ラウンド)` : `パーティが倒れた(${run ? run.step + 1 : 1}戦目)`}</h3>
           <p className="mhqb-num">{run && run.dropTaken && BEAT_QUEST_GEAR_BY_ID[run.dropTaken] ? `${BEAT_QUEST_GEAR_BY_ID[run.dropTaken].name}を手に入れた・` : ''}ボスへのダメージ {(st.last ? st.last.dealt : b.dealt).toLocaleString()}{st.last && st.last.newBest ? '(今週の最大を更新)' : ''}・経験値 +{st.last ? st.last.exp : 0}</p>
+          {/* 物語の遠征だけ: 勝てば次の話へ・負ければ同じ話にもう一度(体験版の通し点検 #9・ボタン1つの最小の直し) */}
+          {st.last && st.last.story && typeof beatQuestStoryBegin === 'function' && (!st.last.won || BEAT_QUEST_STORY_FOES[st.last.story + 1]) ? <PlateButton data-beat-quest-story-next onClick={() => { const no = st.last.won ? st.last.story + 1 : st.last.story; beatQuestCarryStop(); void beatQuestTurnClose().then(() => beatQuestStoryBegin(no, b.tier)); }}>{st.last.won ? '次の話へ ▶' : 'もう一度 ▶'}</PlateButton> : null}
           <PlateButton data-beat-quest-close onClick={() => { beatQuestCarryStop(); void beatQuestTurnClose(); }}>戻る</PlateButton>
         </>) : mem ? (<>
           <div className="head"><h3>{nameOf(mem)}の番</h3><small>ガッツ {gutsOf(mem)}</small></div>
@@ -77277,26 +77286,31 @@ const beatQuestStoryNormalize = (raw) => {
   const o = raw && typeof raw === 'object' ? raw : {};
   return { v: 1, started: nums(o.started), cleared: nums(o.cleared) };
 };
-// 話ごとの山場の敵(実装済みのマスモンか、ビートクエストだけの敵)。強さは話の番号で上がる(第1話 0.45倍 → 第10話 約0.95倍 / 今週のボスの体力 1250・攻撃 1.0 を1とする)
+// 話ごとの山場の敵(実装済みのマスモンか、ビートクエストだけの敵)と、手下の顔ぶれ(minions・その話の場所に合う子)。
+//   強さ(hp・atk)は HARD の値(NORMAL ×0.7・EXPERT ×1.35 は戦いの側)。lv は話の札に出す推奨 Lv(HARD・装備なし・3体とも同じ Lv の目安)
+//   釣り合い(体験版の通し点検・社長の決め「きびしめ」2026-12-12): 推奨 Lv・成績7割で勝ったり負けたり / 推奨 Lv+数レベルか成績8割台で安定 / Lv.1 のままでは第3話あたりから勝てない。
+//   表は docs/progress/beat-quest-trial-strict-2026-12-12/REPORT.md(道具 tools/sim-strict.js)。攻撃は今週のボス(体力 1250・攻撃 1.0 前後)と同じ幅に収め、体力で絞る(敵の攻撃を上げると、守るノーツが上手な Lv.1 でも勝ててしまうため)。今週のボスは変えていない
+//   second … 2戦目を決める(第8話の宝箱の場面に合わせてミミック)
 const BEAT_QUEST_STORY_FOES = Object.freeze({
-  1: Object.freeze({ sp: 'Ham', name: '大きなハム' }),
-  2: Object.freeze({ sp: 'Mocchi', name: '大きなモッチー' }),
-  3: Object.freeze({ sp: 'Plant', name: '村はずれの手下' }),
-  4: Object.freeze({ sp: 'Pixie', name: 'ピクシー' }),
-  5: Object.freeze({ sp: 'Suezo', name: '迷路の主スエゾー' }),
-  6: Object.freeze({ sp: 'Spooky', name: '記録帳どろぼう' }),
-  7: Object.freeze({ sp: 'BqDrum', name: '太鼓の付喪神' }),
-  8: Object.freeze({ sp: 'BqBandMember', name: '下っぱ隊長' }),
-  9: Object.freeze({ sp: 'Tiger', name: '村1番の力自慢' }),
-  10: Object.freeze({ sp: 'Golem', name: 'ゴーレム' }),
+  1: Object.freeze({ sp: 'Ham', name: '大きなハム', hp: 1535, atk: 0.62, lv: 1, minions: Object.freeze(['Ham', 'Plant', 'Suezo', 'Mocchi']) }),
+  2: Object.freeze({ sp: 'Mocchi', name: '大きなモッチー', hp: 1620, atk: 0.65, lv: 2, minions: Object.freeze(['Ham', 'Plant', 'Suezo', 'Monol']) }),
+  3: Object.freeze({ sp: 'Plant', name: '村はずれの手下', hp: 1660, atk: 0.67, lv: 3, minions: Object.freeze(['Plant', 'Ham', 'Monol', 'Suezo']) }),
+  4: Object.freeze({ sp: 'Pixie', name: 'ピクシー', hp: 1740, atk: 0.7, lv: 4, minions: Object.freeze(['Plant', 'Ham', 'Suezo', 'Mia']) }),
+  5: Object.freeze({ sp: 'Suezo', name: '迷路の主スエゾー', hp: 2330, atk: 0.94, lv: 5, minions: Object.freeze(['Plant', 'Ham', 'Monol', 'Mocchi']) }),
+  6: Object.freeze({ sp: 'Spooky', name: '記録帳どろぼう', hp: 2350, atk: 0.94, lv: 5, minions: Object.freeze(['Ghost', 'Plant', 'Suezo', 'Ham']) }),
+  7: Object.freeze({ sp: 'BqDrum', name: '太鼓の付喪神', hp: 2400, atk: 0.96, lv: 6, minions: Object.freeze(['Golem', 'Monol', 'Ghost', 'Suezo']) }),
+  8: Object.freeze({ sp: 'BqBandMember', name: '下っぱ隊長', hp: 2410, atk: 0.97, lv: 6, second: 'mimic', minions: Object.freeze(['BqBandMember', 'Monol', 'Golem', 'Suezo']) }),
+  9: Object.freeze({ sp: 'Tiger', name: '村1番の力自慢', hp: 2480, atk: 1.0, lv: 7, minions: Object.freeze(['Golem', 'Mocchi', 'Zan', 'Monol']) }),
+  10: Object.freeze({ sp: 'Golem', name: 'ゴーレム', hp: 2530, atk: 1.02, lv: 8, minions: Object.freeze(['Monol', 'Zan', 'Ham', 'Suezo']) }),
 });
 const beatQuestStoryChapter = () => (typeof BEAT_QUEST_STORY_CH1 === 'object' && BEAT_QUEST_STORY_CH1) || null;
 const beatQuestStoryEpisode = (no) => { const ch = beatQuestStoryChapter(); return (ch && ch.episodes.find((e) => e.no === no)) || null; };
 const beatQuestStoryBossOf = (no) => {
   const f = BEAT_QUEST_STORY_FOES[no]; if (!f) return null;
-  const k = 0.45 + 0.055 * (no - 1);
-  return { kind: 'boss', id: `bq_story_${no}`, sp: f.sp, name: f.name, songId: beatQuestMinionSongOf(f.sp), hp: Math.round(1250 * k), atk: Math.round(k * 100) / 100, speed: beatQuestSpeedOf(f.sp, no) };
+  return { kind: 'boss', id: `bq_story_${no}`, sp: f.sp, name: f.name, songId: beatQuestMinionSongOf(f.sp), hp: f.hp, atk: f.atk, speed: beatQuestSpeedOf(f.sp, no), minions: f.minions, ...(f.second ? { second: f.second } : {}) };
 };
+// 話の札に出す推奨 Lv(HARD の目安)
+const beatQuestStoryRecLv = (no) => { const f = BEAT_QUEST_STORY_FOES[no]; return f ? f.lv : 1; };
 // 開いている話: 第1話は初めから。ほかは前の話の山場に勝ったら
 const beatQuestStoryOpenNo = (p, no) => no === 1 || p.cleared.includes(no - 1);
 // お話の画面(60-app.jsx)へ渡す、回想の一覧に載せない台本(id: bq_ch1_ep<番号>_start / _end)。
@@ -77307,8 +77321,10 @@ const beatQuestLiveStoryOf = (id) => {
   const ch = beatQuestStoryChapter(); if (!m || !ch) return null;
   const no = Number(m[1]), ep = beatQuestStoryEpisode(no); if (!ep) return null;
   const pick = (k) => (Array.isArray(ep[k]) ? ep[k] : []);
+  // 地図の1行(体験版の通し点検 #3): 地図の画面はまだ無いので、始まりのお話の中に入れる。1〜3階は始まりの後ろ・4階(奥)はボスの前
+  const mapAt = (top) => (typeof beatQuestStoryMapLines === 'function' ? beatQuestStoryMapLines(ep, top) : []);
   const script = m[2] === 'start'
-    ? [...(no === 1 ? ch.out0 : pick('card')), ...pick('start'), ...pick('chest'), ...pick('inn'), ...pick('side'), ...pick('companion'), ...pick('boss')]
+    ? [...(no === 1 ? ch.out0 : pick('card')), ...pick('start'), ...mapAt(false), ...pick('chest'), ...pick('inn'), ...pick('side'), ...pick('companion'), ...mapAt(true), ...pick('boss')]
     : [...pick('end'), ...(no === ch.episodes.length ? ch.outEnd : [])];
   return { id, title: `ビートクエスト 第1章 第${no}話 ～${ep.title}～`, script, noEnding: true, ...(m[2] === 'end' ? { replayId: `bq_ch1_ep${no}` } : {}) };
 };
@@ -77392,6 +77408,9 @@ const BeatQuestStorySheet = ({ tier, onClose }) => {
             <PlateButton onClick={() => { setFail(false); setTick((n) => n + 1); }}>もう一度読み込む</PlateButton>
           </div>
         ) : (
+        <>
+        {/* どの難しさで遊ぶか(体験版の通し点検 #5)。物語の遠征の強さはクエストの画面で選んだ段で決まる。推奨 Lv は HARD の目安 */}
+        <p data-beat-quest-story-tier={BEAT_QUEST_TIER_DIFF[tier] || 'HARD'} className="mhbq-story-tier">この難しさで遊ぶ: <b>{BEAT_QUEST_TIER_DIFF[tier] || 'HARD'}</b><small>推奨 Lv は HARD の目安</small></p>
         <div className="mhbq-story-list">
           {ch.episodes.map((ep) => {
             const open = p ? beatQuestStoryOpenNo(p, ep.no) : false;
@@ -77402,11 +77421,12 @@ const BeatQuestStorySheet = ({ tier, onClose }) => {
                 className={`mhbq-story-ep${done ? ' done' : ''}`} onClick={() => { void beatQuestStoryBegin(ep.no, tier).then((ok) => { if (ok) onClose(); else setFail(true); }); }}>
                 <span className="no">第{ep.no}話</span>
                 <b>{open ? ep.title : '？？？'}</b>
-                <small>{done ? 'クリア' : open && foe ? `山場 ${foe.name}・推奨 Lv.${ep.no}` : '前の話をクリアすると開く'}</small>
+                <small>{done ? 'クリア' : open && foe ? `山場 ${foe.name}・推奨 Lv.${beatQuestStoryRecLv(ep.no)}` : '前の話をクリアすると開く'}</small>
               </button>
             );
           })}
         </div>
+        </>
         )}
       </div>
     </ModalSheet>
@@ -77511,6 +77531,7 @@ const BEAT_QUEST_CSS = `
 .mhbq-two{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .mhbq-pick-h{font-size:11px;font-weight:700;color:#cbd5e1;margin:8px 0 4px}
 .mhbq-story-list{display:grid;gap:8px}
+.mhbq-story-tier{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 8px;margin:0 0 10px;font-size:13px}.mhbq-story-tier b{font-size:15px}.mhbq-story-tier small{font-size:11px;opacity:.7}
 .mhbq-story-fail{display:grid;gap:12px;justify-items:center;padding:16px 4px;text-align:center}.mhbq-story-fail p{margin:0;font-size:14px}
 .mhbq-story-ep{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto auto;column-gap:10px;align-items:center;text-align:left;min-height:56px;padding:8px 12px;border-radius:14px;border:1.5px solid #f5c542;background:#1e1b3a;color:#fff}
 .mhbq-story-ep .no{grid-row:1/3;font-size:12px;font-weight:900;color:#f5c542;white-space:nowrap}

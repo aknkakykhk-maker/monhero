@@ -311,26 +311,31 @@ const beatQuestStoryNormalize = (raw) => {
   const o = raw && typeof raw === 'object' ? raw : {};
   return { v: 1, started: nums(o.started), cleared: nums(o.cleared) };
 };
-// 話ごとの山場の敵(実装済みのマスモンか、ビートクエストだけの敵)。強さは話の番号で上がる(第1話 0.45倍 → 第10話 約0.95倍 / 今週のボスの体力 1250・攻撃 1.0 を1とする)
+// 話ごとの山場の敵(実装済みのマスモンか、ビートクエストだけの敵)と、手下の顔ぶれ(minions・その話の場所に合う子)。
+//   強さ(hp・atk)は HARD の値(NORMAL ×0.7・EXPERT ×1.35 は戦いの側)。lv は話の札に出す推奨 Lv(HARD・装備なし・3体とも同じ Lv の目安)
+//   釣り合い(体験版の通し点検・社長の決め「きびしめ」2026-12-12): 推奨 Lv・成績7割で勝ったり負けたり / 推奨 Lv+数レベルか成績8割台で安定 / Lv.1 のままでは第3話あたりから勝てない。
+//   表は docs/progress/beat-quest-trial-strict-2026-12-12/REPORT.md(道具 tools/sim-strict.js)。攻撃は今週のボス(体力 1250・攻撃 1.0 前後)と同じ幅に収め、体力で絞る(敵の攻撃を上げると、守るノーツが上手な Lv.1 でも勝ててしまうため)。今週のボスは変えていない
+//   second … 2戦目を決める(第8話の宝箱の場面に合わせてミミック)
 const BEAT_QUEST_STORY_FOES = Object.freeze({
-  1: Object.freeze({ sp: 'Ham', name: '大きなハム' }),
-  2: Object.freeze({ sp: 'Mocchi', name: '大きなモッチー' }),
-  3: Object.freeze({ sp: 'Plant', name: '村はずれの手下' }),
-  4: Object.freeze({ sp: 'Pixie', name: 'ピクシー' }),
-  5: Object.freeze({ sp: 'Suezo', name: '迷路の主スエゾー' }),
-  6: Object.freeze({ sp: 'Spooky', name: '記録帳どろぼう' }),
-  7: Object.freeze({ sp: 'BqDrum', name: '太鼓の付喪神' }),
-  8: Object.freeze({ sp: 'BqBandMember', name: '下っぱ隊長' }),
-  9: Object.freeze({ sp: 'Tiger', name: '村1番の力自慢' }),
-  10: Object.freeze({ sp: 'Golem', name: 'ゴーレム' }),
+  1: Object.freeze({ sp: 'Ham', name: '大きなハム', hp: 1535, atk: 0.62, lv: 1, minions: Object.freeze(['Ham', 'Plant', 'Suezo', 'Mocchi']) }),
+  2: Object.freeze({ sp: 'Mocchi', name: '大きなモッチー', hp: 1620, atk: 0.65, lv: 2, minions: Object.freeze(['Ham', 'Plant', 'Suezo', 'Monol']) }),
+  3: Object.freeze({ sp: 'Plant', name: '村はずれの手下', hp: 1660, atk: 0.67, lv: 3, minions: Object.freeze(['Plant', 'Ham', 'Monol', 'Suezo']) }),
+  4: Object.freeze({ sp: 'Pixie', name: 'ピクシー', hp: 1740, atk: 0.7, lv: 4, minions: Object.freeze(['Plant', 'Ham', 'Suezo', 'Mia']) }),
+  5: Object.freeze({ sp: 'Suezo', name: '迷路の主スエゾー', hp: 2330, atk: 0.94, lv: 5, minions: Object.freeze(['Plant', 'Ham', 'Monol', 'Mocchi']) }),
+  6: Object.freeze({ sp: 'Spooky', name: '記録帳どろぼう', hp: 2350, atk: 0.94, lv: 5, minions: Object.freeze(['Ghost', 'Plant', 'Suezo', 'Ham']) }),
+  7: Object.freeze({ sp: 'BqDrum', name: '太鼓の付喪神', hp: 2400, atk: 0.96, lv: 6, minions: Object.freeze(['Golem', 'Monol', 'Ghost', 'Suezo']) }),
+  8: Object.freeze({ sp: 'BqBandMember', name: '下っぱ隊長', hp: 2410, atk: 0.97, lv: 6, second: 'mimic', minions: Object.freeze(['BqBandMember', 'Monol', 'Golem', 'Suezo']) }),
+  9: Object.freeze({ sp: 'Tiger', name: '村1番の力自慢', hp: 2480, atk: 1.0, lv: 7, minions: Object.freeze(['Golem', 'Mocchi', 'Zan', 'Monol']) }),
+  10: Object.freeze({ sp: 'Golem', name: 'ゴーレム', hp: 2530, atk: 1.02, lv: 8, minions: Object.freeze(['Monol', 'Zan', 'Ham', 'Suezo']) }),
 });
 const beatQuestStoryChapter = () => (typeof BEAT_QUEST_STORY_CH1 === 'object' && BEAT_QUEST_STORY_CH1) || null;
 const beatQuestStoryEpisode = (no) => { const ch = beatQuestStoryChapter(); return (ch && ch.episodes.find((e) => e.no === no)) || null; };
 const beatQuestStoryBossOf = (no) => {
   const f = BEAT_QUEST_STORY_FOES[no]; if (!f) return null;
-  const k = 0.45 + 0.055 * (no - 1);
-  return { kind: 'boss', id: `bq_story_${no}`, sp: f.sp, name: f.name, songId: beatQuestMinionSongOf(f.sp), hp: Math.round(1250 * k), atk: Math.round(k * 100) / 100, speed: beatQuestSpeedOf(f.sp, no) };
+  return { kind: 'boss', id: `bq_story_${no}`, sp: f.sp, name: f.name, songId: beatQuestMinionSongOf(f.sp), hp: f.hp, atk: f.atk, speed: beatQuestSpeedOf(f.sp, no), minions: f.minions, ...(f.second ? { second: f.second } : {}) };
 };
+// 話の札に出す推奨 Lv(HARD の目安)
+const beatQuestStoryRecLv = (no) => { const f = BEAT_QUEST_STORY_FOES[no]; return f ? f.lv : 1; };
 // 開いている話: 第1話は初めから。ほかは前の話の山場に勝ったら
 const beatQuestStoryOpenNo = (p, no) => no === 1 || p.cleared.includes(no - 1);
 // お話の画面(60-app.jsx)へ渡す、回想の一覧に載せない台本(id: bq_ch1_ep<番号>_start / _end)。
@@ -341,8 +346,10 @@ const beatQuestLiveStoryOf = (id) => {
   const ch = beatQuestStoryChapter(); if (!m || !ch) return null;
   const no = Number(m[1]), ep = beatQuestStoryEpisode(no); if (!ep) return null;
   const pick = (k) => (Array.isArray(ep[k]) ? ep[k] : []);
+  // 地図の1行(体験版の通し点検 #3): 地図の画面はまだ無いので、始まりのお話の中に入れる。1〜3階は始まりの後ろ・4階(奥)はボスの前
+  const mapAt = (top) => (typeof beatQuestStoryMapLines === 'function' ? beatQuestStoryMapLines(ep, top) : []);
   const script = m[2] === 'start'
-    ? [...(no === 1 ? ch.out0 : pick('card')), ...pick('start'), ...pick('chest'), ...pick('inn'), ...pick('side'), ...pick('companion'), ...pick('boss')]
+    ? [...(no === 1 ? ch.out0 : pick('card')), ...pick('start'), ...mapAt(false), ...pick('chest'), ...pick('inn'), ...pick('side'), ...pick('companion'), ...mapAt(true), ...pick('boss')]
     : [...pick('end'), ...(no === ch.episodes.length ? ch.outEnd : [])];
   return { id, title: `ビートクエスト 第1章 第${no}話 ～${ep.title}～`, script, noEnding: true, ...(m[2] === 'end' ? { replayId: `bq_ch1_ep${no}` } : {}) };
 };
@@ -426,6 +433,9 @@ const BeatQuestStorySheet = ({ tier, onClose }) => {
             <PlateButton onClick={() => { setFail(false); setTick((n) => n + 1); }}>もう一度読み込む</PlateButton>
           </div>
         ) : (
+        <>
+        {/* どの難しさで遊ぶか(体験版の通し点検 #5)。物語の遠征の強さはクエストの画面で選んだ段で決まる。推奨 Lv は HARD の目安 */}
+        <p data-beat-quest-story-tier={BEAT_QUEST_TIER_DIFF[tier] || 'HARD'} className="mhbq-story-tier">この難しさで遊ぶ: <b>{BEAT_QUEST_TIER_DIFF[tier] || 'HARD'}</b><small>推奨 Lv は HARD の目安</small></p>
         <div className="mhbq-story-list">
           {ch.episodes.map((ep) => {
             const open = p ? beatQuestStoryOpenNo(p, ep.no) : false;
@@ -436,11 +446,12 @@ const BeatQuestStorySheet = ({ tier, onClose }) => {
                 className={`mhbq-story-ep${done ? ' done' : ''}`} onClick={() => { void beatQuestStoryBegin(ep.no, tier).then((ok) => { if (ok) onClose(); else setFail(true); }); }}>
                 <span className="no">第{ep.no}話</span>
                 <b>{open ? ep.title : '？？？'}</b>
-                <small>{done ? 'クリア' : open && foe ? `山場 ${foe.name}・推奨 Lv.${ep.no}` : '前の話をクリアすると開く'}</small>
+                <small>{done ? 'クリア' : open && foe ? `山場 ${foe.name}・推奨 Lv.${beatQuestStoryRecLv(ep.no)}` : '前の話をクリアすると開く'}</small>
               </button>
             );
           })}
         </div>
+        </>
         )}
       </div>
     </ModalSheet>
@@ -545,6 +556,7 @@ const BEAT_QUEST_CSS = `
 .mhbq-two{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .mhbq-pick-h{font-size:11px;font-weight:700;color:#cbd5e1;margin:8px 0 4px}
 .mhbq-story-list{display:grid;gap:8px}
+.mhbq-story-tier{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 8px;margin:0 0 10px;font-size:13px}.mhbq-story-tier b{font-size:15px}.mhbq-story-tier small{font-size:11px;opacity:.7}
 .mhbq-story-fail{display:grid;gap:12px;justify-items:center;padding:16px 4px;text-align:center}.mhbq-story-fail p{margin:0;font-size:14px}
 .mhbq-story-ep{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto auto;column-gap:10px;align-items:center;text-align:left;min-height:56px;padding:8px 12px;border-radius:14px;border:1.5px solid #f5c542;background:#1e1b3a;color:#fff}
 .mhbq-story-ep .no{grid-row:1/3;font-size:12px;font-weight:900;color:#f5c542;white-space:nowrap}

@@ -5009,43 +5009,84 @@ const beatQuestStoryNormalize = raw => {
 const BEAT_QUEST_STORY_FOES = Object.freeze({
   1: Object.freeze({
     sp: 'Ham',
-    name: '大きなハム'
+    name: '大きなハム',
+    hp: 1535,
+    atk: 0.62,
+    lv: 1,
+    minions: Object.freeze(['Ham', 'Plant', 'Suezo', 'Mocchi'])
   }),
   2: Object.freeze({
     sp: 'Mocchi',
-    name: '大きなモッチー'
+    name: '大きなモッチー',
+    hp: 1620,
+    atk: 0.65,
+    lv: 2,
+    minions: Object.freeze(['Ham', 'Plant', 'Suezo', 'Monol'])
   }),
   3: Object.freeze({
     sp: 'Plant',
-    name: '村はずれの手下'
+    name: '村はずれの手下',
+    hp: 1660,
+    atk: 0.67,
+    lv: 3,
+    minions: Object.freeze(['Plant', 'Ham', 'Monol', 'Suezo'])
   }),
   4: Object.freeze({
     sp: 'Pixie',
-    name: 'ピクシー'
+    name: 'ピクシー',
+    hp: 1740,
+    atk: 0.7,
+    lv: 4,
+    minions: Object.freeze(['Plant', 'Ham', 'Suezo', 'Mia'])
   }),
   5: Object.freeze({
     sp: 'Suezo',
-    name: '迷路の主スエゾー'
+    name: '迷路の主スエゾー',
+    hp: 2330,
+    atk: 0.94,
+    lv: 5,
+    minions: Object.freeze(['Plant', 'Ham', 'Monol', 'Mocchi'])
   }),
   6: Object.freeze({
     sp: 'Spooky',
-    name: '記録帳どろぼう'
+    name: '記録帳どろぼう',
+    hp: 2350,
+    atk: 0.94,
+    lv: 5,
+    minions: Object.freeze(['Ghost', 'Plant', 'Suezo', 'Ham'])
   }),
   7: Object.freeze({
     sp: 'BqDrum',
-    name: '太鼓の付喪神'
+    name: '太鼓の付喪神',
+    hp: 2400,
+    atk: 0.96,
+    lv: 6,
+    minions: Object.freeze(['Golem', 'Monol', 'Ghost', 'Suezo'])
   }),
   8: Object.freeze({
     sp: 'BqBandMember',
-    name: '下っぱ隊長'
+    name: '下っぱ隊長',
+    hp: 2410,
+    atk: 0.97,
+    lv: 6,
+    second: 'mimic',
+    minions: Object.freeze(['BqBandMember', 'Monol', 'Golem', 'Suezo'])
   }),
   9: Object.freeze({
     sp: 'Tiger',
-    name: '村1番の力自慢'
+    name: '村1番の力自慢',
+    hp: 2480,
+    atk: 1.0,
+    lv: 7,
+    minions: Object.freeze(['Golem', 'Mocchi', 'Zan', 'Monol'])
   }),
   10: Object.freeze({
     sp: 'Golem',
-    name: 'ゴーレム'
+    name: 'ゴーレム',
+    hp: 2530,
+    atk: 1.02,
+    lv: 8,
+    minions: Object.freeze(['Monol', 'Zan', 'Ham', 'Suezo'])
   })
 });
 const beatQuestStoryChapter = () => typeof BEAT_QUEST_STORY_CH1 === 'object' && BEAT_QUEST_STORY_CH1 || null;
@@ -5056,17 +5097,24 @@ const beatQuestStoryEpisode = no => {
 const beatQuestStoryBossOf = no => {
   const f = BEAT_QUEST_STORY_FOES[no];
   if (!f) return null;
-  const k = 0.45 + 0.055 * (no - 1);
   return {
     kind: 'boss',
     id: `bq_story_${no}`,
     sp: f.sp,
     name: f.name,
     songId: beatQuestMinionSongOf(f.sp),
-    hp: Math.round(1250 * k),
-    atk: Math.round(k * 100) / 100,
-    speed: beatQuestSpeedOf(f.sp, no)
+    hp: f.hp,
+    atk: f.atk,
+    speed: beatQuestSpeedOf(f.sp, no),
+    minions: f.minions,
+    ...(f.second ? {
+      second: f.second
+    } : {})
   };
+};
+const beatQuestStoryRecLv = no => {
+  const f = BEAT_QUEST_STORY_FOES[no];
+  return f ? f.lv : 1;
 };
 const beatQuestStoryOpenNo = (p, no) => no === 1 || p.cleared.includes(no - 1);
 const beatQuestLiveStoryOf = id => {
@@ -5077,7 +5125,8 @@ const beatQuestLiveStoryOf = id => {
     ep = beatQuestStoryEpisode(no);
   if (!ep) return null;
   const pick = k => Array.isArray(ep[k]) ? ep[k] : [];
-  const script = m[2] === 'start' ? [...(no === 1 ? ch.out0 : pick('card')), ...pick('start'), ...pick('chest'), ...pick('inn'), ...pick('side'), ...pick('companion'), ...pick('boss')] : [...pick('end'), ...(no === ch.episodes.length ? ch.outEnd : [])];
+  const mapAt = top => typeof beatQuestStoryMapLines === 'function' ? beatQuestStoryMapLines(ep, top) : [];
+  const script = m[2] === 'start' ? [...(no === 1 ? ch.out0 : pick('card')), ...pick('start'), ...mapAt(false), ...pick('chest'), ...pick('inn'), ...pick('side'), ...pick('companion'), ...mapAt(true), ...pick('boss')] : [...pick('end'), ...(no === ch.episodes.length ? ch.outEnd : [])];
   return {
     id,
     title: `ビートクエスト 第1章 第${no}話 ～${ep.title}～`,
@@ -5216,7 +5265,10 @@ const BeatQuestStorySheet = ({
       setFail(false);
       setTick(n => n + 1);
     }
-  }, "もう一度読み込む")) : React.createElement("div", {
+  }, "もう一度読み込む")) : React.createElement(React.Fragment, null, React.createElement("p", {
+    "data-beat-quest-story-tier": BEAT_QUEST_TIER_DIFF[tier] || 'HARD',
+    className: "mhbq-story-tier"
+  }, "この難しさで遊ぶ: ", React.createElement("b", null, BEAT_QUEST_TIER_DIFF[tier] || 'HARD'), React.createElement("small", null, "推奨 Lv は HARD の目安")), React.createElement("div", {
     className: "mhbq-story-list"
   }, ch.episodes.map(ep => {
     const open = p ? beatQuestStoryOpenNo(p, ep.no) : false;
@@ -5236,8 +5288,8 @@ const BeatQuestStorySheet = ({
       }
     }, React.createElement("span", {
       className: "no"
-    }, "第", ep.no, "話"), React.createElement("b", null, open ? ep.title : '？？？'), React.createElement("small", null, done ? 'クリア' : open && foe ? `山場 ${foe.name}・推奨 Lv.${ep.no}` : '前の話をクリアすると開く'));
-  }))));
+    }, "第", ep.no, "話"), React.createElement("b", null, open ? ep.title : '？？？'), React.createElement("small", null, done ? 'クリア' : open && foe ? `山場 ${foe.name}・推奨 Lv.${beatQuestStoryRecLv(ep.no)}` : '前の話をクリアすると開く'));
+  })))));
 };
 const BEAT_QUEST_RANK_TIMEOUT_MS = 8000;
 const beatQuestRankOn = () => typeof BEAT_QUEST_RELEASE !== 'undefined' && BEAT_QUEST_RELEASE === true;
@@ -5423,6 +5475,7 @@ const BEAT_QUEST_CSS = `
 .mhbq-two{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .mhbq-pick-h{font-size:11px;font-weight:700;color:#cbd5e1;margin:8px 0 4px}
 .mhbq-story-list{display:grid;gap:8px}
+.mhbq-story-tier{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 8px;margin:0 0 10px;font-size:13px}.mhbq-story-tier b{font-size:15px}.mhbq-story-tier small{font-size:11px;opacity:.7}
 .mhbq-story-fail{display:grid;gap:12px;justify-items:center;padding:16px 4px;text-align:center}.mhbq-story-fail p{margin:0;font-size:14px}
 .mhbq-story-ep{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto auto;column-gap:10px;align-items:center;text-align:left;min-height:56px;padding:8px 12px;border-radius:14px;border:1.5px solid #f5c542;background:#1e1b3a;color:#fff}
 .mhbq-story-ep .no{grid-row:1/3;font-size:12px;font-weight:900;color:#f5c542;white-space:nowrap}
