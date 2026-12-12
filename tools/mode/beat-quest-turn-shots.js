@@ -14,6 +14,7 @@ const args = process.argv.slice(2), argOf = (k, d) => { const i = args.indexOf(k
 const OUT = path.resolve(argOf('--out', '.')), PORT = Number(argOf('--port', 9416)), FPS = Number(argOf('--fps', 20));
 const SIZES = String(argOf('--sizes', '390x844')).split(',').map((s) => s.split('x').map(Number));
 const SCENE = args.includes('--scene'); // 戻ってからの攻撃の場面を動画に入れる(演出の前後を比べる)
+const RANK = args.includes('--rank'); // ランキングの窓を撮る(見本の順位を返す)
 const DROPFULL = args.includes('--drop-full'); // 持ち物60個で落とし物の画面を撮る(いっぱいのときの扱い)
 const FOE = argOf('--foe', ''); // 1戦目の敵の種族(例 Eiki)。手下戦の曲を撮るとき
 const SHEET = args.includes('--sheet'), MASU = args.includes('--masu'), GEAR = args.includes('--gear'); // --gear … 見本の装備を置き、装備の窓を撮る // --masu … 撮るブラウザに育てたマスモン2体を置き、選ぶ窓で連れてくる // クエストの画面と技の付け替えの窓も撮る
@@ -101,6 +102,7 @@ const HANDS = ([from, notesIn]) => {
       const page = await browser.newPage({ viewport: { width: W, height: H }, deviceScaleFactor: 1, hasTouch: true, isMobile: true });
       page.on('pageerror', (e) => errors.push(`${tag} ${String((e && e.message) || e).slice(0, 200)}`));
       await page.route(/supabase\.co/, (r) => r.abort());
+      if (RANK) await page.route(/beat_quest_rank_boss/, (r) => r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify([['ゆうき', ['Mocchi', 'Tiger', 'Pixie'], 15513], ['みお', ['Jack', 'Pandora', 'Kyubi'], 12387], ['テスト', ['Golem', 'Suezo', 'Ham'], 9870], ['名前がとても長いブリーダーさん', ['Mocchi', 'Pixie', 'Golem'], 6420], ['', ['Tiger'], 3012]].map(([n, p, sc], k) => ({ place: k + 1, user_name: n, party: p, score: sc, boss_id: 'undine' }))) })); // 見本の順位(撮るブラウザの中だけ・後から足した経路が先に効く)
       await page.addInitScript(INIT);
       if (GEAR) await page.addInitScript(() => { localStorage.setItem('mh_beat_quest_gear_v1', JSON.stringify({ items: [{ uid: 'gs1', base: 'twin_bell' }, { uid: 'gs2', base: 'plain_sword' }, { uid: 'gs3', base: 'heavy_shield' }, { uid: 'gs4', base: 'mu_horn' }, { uid: 'gs5', base: 'hold_staff' }] })); localStorage.setItem('mh_beat_quest_loadout_v1', JSON.stringify({ Mocchi: { weapon: 'gs1', charm: 'gs3' }, Tiger: { weapon: 'gs2' } })); });
       if (DROPFULL) await page.addInitScript(() => { const ids = ['plain_sword', 'plain_charm', 'twin_bell', 'heavy_shield', 'mu_horn']; localStorage.setItem('mh_beat_quest_gear_v1', JSON.stringify({ items: Array.from({ length: 60 }, (_, k) => ({ uid: `full${k}`, base: ids[k % ids.length] })) })); localStorage.setItem('mh_beat_quest_loadout_v1', JSON.stringify({ Mocchi: { weapon: 'full0' } })); });
@@ -150,6 +152,17 @@ const HANDS = ([from, notesIn]) => {
         await page.evaluate(() => document.querySelector('[data-beat-quest-gear-open]').click());
         await page.waitForSelector('[data-beat-quest-gear-sheet]', { timeout: 15000 });
         await shot(page, 'gear-sheet', 0, true);
+        await page.evaluate(() => { const b = [...document.querySelectorAll('[role="dialog"] button')].find((x) => /^閉じる$/.test((x.innerText || '').trim())); if (b) b.click(); });
+        await page.waitForTimeout(400);
+      }
+      if (!state && RANK) {
+        await shot(page, 'quest-rank-buttons', 0);
+        await page.evaluate(() => document.querySelector('[data-beat-quest-rank-open]').click());
+        await page.waitForSelector('[data-beat-quest-rank] .mhqb-rank', { timeout: 15000 });
+        await shot(page, 'rank-boss', 0, true);
+        await page.evaluate(() => { const b = [...document.querySelectorAll('[data-beat-quest-rank] .who button')][1]; if (b) b.click(); });
+        await page.waitForTimeout(800);
+        await shot(page, 'rank-depth', 0, true);
         await page.evaluate(() => { const b = [...document.querySelectorAll('[role="dialog"] button')].find((x) => /^閉じる$/.test((x.innerText || '').trim())); if (b) b.click(); });
         await page.waitForTimeout(400);
       }
