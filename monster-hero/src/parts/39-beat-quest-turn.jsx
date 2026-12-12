@@ -136,6 +136,8 @@ const beatQuestLoadout = (sp, lv, saved) => {
 const BEAT_QUEST_GUTS_MAX = 100;
 const BEAT_QUEST_GUTS_REGEN = 20; // ラウンドごとに戻る量
 const BEAT_QUEST_GUTS_REST = 45; // 「ためる」で余分に戻る量
+const BEAT_QUEST_BOSS_ROUNDS = 4; // ボス戦のラウンド数(社長の決め・バランス)
+const BEAT_QUEST_FOE_HURT = 1.6; // 敵の技の傷の倍率(社長の決め・バランス「易しすぎる」)
 const BEAT_QUEST_REST_ID = '__rest';
 // 使うガッツ = 技表の guts × 1.5(省エネは半分)。大技(guts 40 以上)は続けて撃てない
 const beatQuestTechCost = (t) => { const g = Math.max(8, Math.round((Number(t && t.guts) || 20) * 1.5)); return t && t.habit === 'eco' ? Math.round(g / 2) : g; };
@@ -463,7 +465,7 @@ const beatQuestTurnApply = (st0, perf, techId) => {
     const guardUp = Math.max(0, ...up.map((x) => (x.fx && x.fx.guardUp) || 0));
     const foeHurt = up.reduce((n, x) => n + ((x.fx && x.fx.foeHurt) || 0), 0);
     const rg = Math.min(1, r + guardUp);
-    const power = Math.round((t ? t.power : 15) * 2.2 * st.foe.atk * [0, 0.8, 1, 1.25][st.tier] * (drained ? 0.75 : 1) * (1 + foeHurt));
+    const power = Math.round((t ? t.power : 15) * 2.2 * BEAT_QUEST_FOE_HURT * st.foe.atk * [0, 0.8, 1, 1.25][st.tier] * (drained ? 0.75 : 1) * (1 + foeHurt));
     const hurt = Math.round(power * (1 - rg));
     if (target === 'all') { const each = Math.round(hurt / 3); st.members.forEach((m) => { if (m.hp > 0) m.hp = Math.max(0, m.hp - each); }); }
     let aim = -1;
@@ -471,11 +473,16 @@ const beatQuestTurnApply = (st0, perf, techId) => {
     st.log.push({ k: 'foe', tech: t ? t.name : '', target, aim, rate: Math.round(r * 100), /* 敵の番は「〜% 防いだ」と出すので効き目 */ v: hurt, ...(p.jc ? { jc: p.jc } : {}), ...(drained ? { drained: true } : {}) });
   }
   st.queue.shift();
-  if (st.foe.hp <= 0) st.over = 'win';
+  // ボス戦は4ラウンドの勝負(社長の決め・バランス): 体力が0になったら撃破の印を付け、4ラウンド目の終わりまで追い打ちで数え続ける
+  //   (ランキングの「ボスへの最大ダメージ」がボスの体力で頭打ちにならない)。倒せずに4ラウンドが終わったら 'time'
+  const bossFight = (st.foe.kind || 'boss') === 'boss';
+  if (st.foe.hp <= 0 && !st.killed) st.killed = true;
+  if (st.foe.hp <= 0 && !bossFight) st.over = 'win';
   else if (st.members.every((m) => m.hp <= 0)) st.over = 'lose';
   else {
     st.queue = st.queue.filter((q) => (q.who === 'foe' ? st.foe.hp > 0 : st.members[q.i].hp > 0));
-    if (!st.queue.length) {
+    if (!st.queue.length && bossFight && st.round >= BEAT_QUEST_BOSS_ROUNDS) st.over = st.killed ? 'win' : 'time';
+    else if (!st.queue.length) {
       st.round += 1; st.queue = beatQuestTurnOrder(st);
       st.members.forEach((m) => { if (Number.isFinite(m.guts)) m.guts = Math.min(BEAT_QUEST_GUTS_MAX, m.guts + Math.round(BEAT_QUEST_GUTS_REGEN * ((m.fx && m.fx.gutsUp) || 1))); });
     }
