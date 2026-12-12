@@ -86,6 +86,50 @@ try{
     (out.match(/失格（押せない箇所あり）: .*/)||['失格は今回なし'])[0]);
   ok('ランタイムへ勝手に反映しない',
     out.includes('ランタイムへは反映しません')&&!out.includes('rhythm-mode.js へ書き'));
+  // ④ 生成と採点だけを子プロセス内で固定し、選考・表示・コピーは実際のCLIを通す。
+  function fixture(){
+    const fs=require('fs'),path=require('path');
+    const quality=require('./rhythm-chart-quality-report.js');
+    require('child_process').spawnSync=(_,args)=>{
+      const dir=args[args.indexOf('--output-dir')+1];
+      fs.writeFileSync(path.join(dir,'chart.json'),JSON.stringify(path.basename(dir)));
+      return {status:0};
+    };
+    quality.reportFor=(_,{dir})=>{
+      const first=path.basename(dir)==='v0';
+      const scores=Object.fromEntries(quality.AXES.map(axis=>[axis,first?100:90]));
+      const difficulties={};
+      for(const d of ['EASY','NORMAL','HARD','EXPERT','MASTER']){
+        if(process.argv[1]==='missing'&&first&&d==='MASTER')continue;
+        const blocked=process.argv[1]==='blocked'&&d===(first?'HARD':'EXPERT');
+        const issues=blocked?[{severity:'impossible',timeMs:1234,type:'同時押し',detail:'近すぎる'}]:[];
+        difficulties[d]={scores,gate:{impossible:issues.length},hand:{issues}};
+      }
+      return {difficulties};
+    };
+    require('./rhythm-chart-v3-candidates.js');
+  }
+  const trial=name=>{
+    const dir=path.join(tmp,name);
+    fs.mkdirSync(dir);
+    const run=spawnSync(process.execPath,['-e',`(${fixture.toString()})()`,name,
+      '--count','2','--write','--input-dir',dir],{cwd:__dirname,encoding:'utf8'});
+    return {dir,status:run.status,log:run.stdout+run.stderr};
+  };
+  const blocked=trial('blocked');
+  ok('全部失格なら勝者なし・終了コード1で何も書き出さない',
+    blocked.status===1&&!/★|勝った候補/.test(blocked.log)&&fs.readdirSync(blocked.dir).length===0);
+  ok('失格の理由を候補・難易度・時刻ごとに表示する',
+    blocked.log.includes('v0 HARD: 押せない箇所 1件')&&blocked.log.includes('v1 EXPERT: 押せない箇所 1件')
+    &&(blocked.log.match(/1234ms 同時押し 近すぎる/g)||[]).length===2);
+
+  // ⑤ 残り4難易度が満点でも、5難易度そろった候補だけが勝てる。
+  const missing=trial('missing');
+  ok('測れなかった難易度を表示し、部分平均を出さない',
+    missing.log.includes('v0  測れなかった難易度: MASTER')&&!/v0\s+\d+\.\d/.test(missing.log));
+  const written=path.join(missing.dir,'chart.json');
+  ok('全難易度を採点できた候補を書き出す',missing.status===0&&missing.log.includes('勝った候補: v1')
+    &&fs.existsSync(written)&&fs.readFileSync(written,'utf8')==='"v1"');
 }finally{
   fs.rmSync(tmp,{recursive:true,force:true});
 }

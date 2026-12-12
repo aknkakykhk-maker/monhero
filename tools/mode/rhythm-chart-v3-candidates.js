@@ -60,45 +60,65 @@ try{
   const scored=[];
   for(const {variant,dir} of dirs){
     const report=reportFor(trackId,{source:'v3',dir,audioDir:inputDir||undefined});
-    if(!report){console.error(`✗ 候補${variant}を採点できませんでした`);process.exit(1);}
-    const rows={};
-    let total=0,impossible=0,measured=0;
+    const rows={},missing=[];
+    let total=0,impossible=0;
     for(const difficulty of DIFFICULTIES){
-      const m=report.difficulties[difficulty];
-      if(!m)continue;
-      measured++;
-      impossible+=Number(m.gate?.impossible)||0;
-      const sum=AXES.reduce((acc,axis)=>acc+(Number(m.scores?.[axis])||0),0);
+      const m=report?.difficulties?.[difficulty];
+      if(!Number.isFinite(m?.gate?.impossible)||!AXES.every(axis=>Number.isFinite(m.scores?.[axis]))){
+        missing.push(difficulty);
+        continue;
+      }
+      impossible+=m.gate.impossible;
+      const sum=AXES.reduce((acc,axis)=>acc+m.scores[axis],0);
       total+=sum;
-      rows[difficulty]={sum,scores:m.scores,impossible:Number(m.gate?.impossible)||0};
+      rows[difficulty]=m;
     }
-    scored.push({variant,total:measured?total/measured:0,impossible,rows});
+    scored.push({variant,total:missing.length?null:total/DIFFICULTIES.length,impossible,rows,missing});
   }
 
   // 押せない箇所があるものは失格。そのうえで合計の高い順。同点は variant の小さい順
   scored.sort((a,b)=>
-    (a.impossible>0?1:0)-(b.impossible>0?1:0)
+    Number(a.total===null)-Number(b.total===null)
+    ||(a.impossible>0?1:0)-(b.impossible>0?1:0)
     ||b.total-a.total
     ||a.variant-b.variant);
 
+  const winner=scored.find(entry=>entry.total!==null&&entry.impossible===0);
   // ── 表に出す ──────────────────────────────────────────────────────────────
   console.log(`\n■ ${trackId} の候補 ${count}本（6軸の合計・難易度ごとの平均）\n`);
   const header=['候補','合計',...AXES.map(a=>AXIS_LABEL[a]),'押せない'];
   console.log('  '+header.map((h,i)=>String(h).padEnd(i===0?6:7)).join(''));
   for(const entry of scored){
+    if(entry.missing.length){
+      console.log(`    v${entry.variant}  測れなかった難易度: ${entry.missing.join(' / ')}（選考外）`);
+      continue;
+    }
     // 表に出す軸の値は、難易度ごとの平均
     const perAxis=AXES.map(axis=>{
       const values=Object.values(entry.rows).map(row=>Number(row.scores?.[axis])||0);
       return values.length?Math.round(values.reduce((a,b)=>a+b,0)/values.length):0;
     });
-    const mark=entry===scored[0]?'★':'  ';
+    const mark=entry===winner?'★':'  ';
     console.log('  '+[`${mark}v${entry.variant}`,entry.total.toFixed(1),...perAxis,
       entry.impossible>0?`${entry.impossible}件`:'0']
       .map((v,i)=>String(v).padEnd(i===0?6:7)).join(''));
   }
-  const winner=scored[0];
+  if(!winner){
+    console.error('✗ 採用できる候補がありません。書き出しません。');
+    for(const {variant,rows} of scored){
+      for(const [difficulty,row] of Object.entries(rows)){
+        if(!row.gate.impossible)continue;
+        console.error(`  v${variant} ${difficulty}: 押せない箇所 ${row.gate.impossible}件`);
+        for(const issue of row.hand?.issues||[]){
+          if(issue.severity==='impossible')console.error(`    ${issue.timeMs}ms ${issue.type} ${issue.detail}`);
+        }
+      }
+    }
+    process.exitCode=1;
+    return;
+  }
   console.log(`\n  勝った候補: v${winner.variant}（合計 ${winner.total.toFixed(1)}）`);
-  if(scored.length>1){
+  if(scored.length>1&&scored[1].total!==null){
     const runnerUp=scored[1];
     console.log(`  2位との差: ${(winner.total-runnerUp.total).toFixed(1)}点（v${runnerUp.variant}）`);
   }
