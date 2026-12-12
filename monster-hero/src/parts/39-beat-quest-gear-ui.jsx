@@ -355,6 +355,14 @@ const BEAT_QUEST_GEAR_WIDE_CSS = `
 .mh-msheet-bd .mhqg-d .top{grid-area:1/1/4/2}
 .mh-msheet-bd .mhqg-d .top .mhqg-tile{width:112px}
 .mh-msheet-bd .mhqg-d :is(.tbl,.insc,.fx){margin-top:0}
+/* 器を回しても、疑似要素の外側に頼らずボタン本体で44pxを取る。 */
+.mhqg .mhg-chip{height:44px}
+.mhqg .mhg-chip::before{inset:0}
+.mhqg .mhqg-grid.g5{grid-template-columns:repeat(10,minmax(0,1fr));gap:4px;padding:4px}
+.mhqg .mhqg-cx .mhqg-tile{width:50px;margin:auto}
+.mhqg .mhqg-cx p{white-space:normal;height:auto;overflow-wrap:anywhere}
+.mhqg[data-beat-quest-gear="codex"] .mhqg-list{margin-right:20%}
+.mhqg[data-beat-quest-gear="codex"] .mhqg-hint{width:32%}
 `;
 const BeatQuestGearStyle = () => {
   const read = () => typeof orientationIsLandscape === 'function' && orientationIsLandscape();
