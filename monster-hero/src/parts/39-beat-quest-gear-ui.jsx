@@ -184,6 +184,10 @@ const BEAT_QUEST_GEAR_CSS = `
 .mhqg-d .tbl span{text-align:right;overflow:hidden;text-overflow:ellipsis}
 .mhqg-d .tbl span:first-child{text-align:left;font-size:11px;color:#9aa6c8}
 .mhqg-d .tbl em{font-style:normal;font-size:11px;margin-left:3px}
+.mhqg-d .insc{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:8px}
+.mhqg-d .insc i{font-style:normal;font-size:11px;color:#9aa6c8;width:100%;line-height:14px}
+.mhqg-d .insc span{font-size:11px;line-height:24px;height:24px;padding:0 8px;border:1px solid var(--rc);border-radius:8px;background:#10162c;white-space:nowrap}
+.mhqg-d .insc span.none{border-color:#343e66;color:#9aa6c8;min-width:44px;text-align:center}
 .mhqg-d .fx{margin-top:8px;padding:8px 10px;border:1px solid var(--rc);border-radius:12px;background:#10162c;font-size:13px}
 .mhqg-d .fx p{display:flex;gap:6px;margin:0;line-height:20px}
 .mhqg-d .fx i{font-style:normal;font-size:11px;flex:none;width:50px;color:#9aa6c8;white-space:nowrap}
@@ -286,7 +290,7 @@ const BQG_BOX = (
   <svg viewBox="-2 -2 68 68" aria-hidden="true"><g stroke="#2b1a10" strokeWidth="2.6" strokeLinejoin="round"><rect x="9" y="24" width="46" height="32" rx="4" fill="#f5f0e5" /><path d="M6 12H58V26H6Z" fill="var(--rc)" /><rect x="27" y="19" width="10" height="14" rx="3" fill="#2b1a10" /></g><path d="M12 16H30" stroke="#fff" strokeOpacity=".55" strokeWidth="2.4" strokeLinecap="round" /></svg>
 );
 // 数字で比べられる効き目(攻撃・体力・防ぎ)。割合を % の整数で返す
-const BQG_NUM_FX = Object.freeze([['atk', '攻撃'], ['hp', '体力'], ['guardUp', '防ぎ']]);
+const BQG_NUM_FX = Object.freeze([['atk', '攻撃'], ['hp', '体力'], ['guardUp', '防ぎ'], ['holdUp', '長押し'], ['flickUp', 'フリック'], ['outerUp', '外側レーン']]);
 const bqgPct = (v) => Math.round((Number(v) || 0) * 100);
 // 札の右下に出す差(その子がいま付けている物に対して)。攻撃の差を先に、無ければ体力・防ぎ。差が無ければ 0
 const bqgCmp = (it, curIt) => { const a = beatQuestItemFx(it), c = curIt ? beatQuestItemFx(curIt) : {}; for (const [k] of BQG_NUM_FX) { const d = bqgPct(a[k]) - bqgPct(c[k]); if (d) return d; } return 0; };
@@ -323,9 +327,9 @@ const BQG_CODEX = Object.freeze(Object.keys(BEAT_QUEST_GEAR_LOOKS).map((id) => {
   const slot = Object.keys(BQG_CODEX_EXTRA).find((k) => BQG_CODEX_EXTRA[k][id]); return slot ? { id, slot, name: BQG_CODEX_EXTRA[slot][id], rarity: 'N' } : null;
 }).filter(Boolean));
 // 持ち物の絞り込み(その場だけ・保存しない)。rar … 選んだレア度の id / free … 付けていない物 / fresh … 新着 / open … 鍵なし
-const BQG_FILTER_NONE = Object.freeze({ rar: [], free: false, fresh: false, open: false });
-const bqgFilterCount = (f) => (f.rar.length ? 1 : 0) + (f.free ? 1 : 0) + (f.fresh ? 1 : 0) + (f.open ? 1 : 0);
-const bqgFilterHit = (f, it, worn, seen) => (!f.rar.length || f.rar.includes(BEAT_QUEST_GEAR_BY_ID[it.base].rarity)) && (!f.free || !worn.has(it.uid)) && (!f.fresh || !seen.has(it.uid)) && (!f.open || !it.lock);
+const BQG_FILTER_NONE = Object.freeze({ rar: [], insc: [], free: false, fresh: false, open: false });
+const bqgFilterCount = (f) => (f.rar.length ? 1 : 0) + (f.insc.length ? 1 : 0) + (f.free ? 1 : 0) + (f.fresh ? 1 : 0) + (f.open ? 1 : 0);
+const bqgFilterHit = (f, it, worn, seen) => (!f.rar.length || f.rar.includes(BEAT_QUEST_GEAR_BY_ID[it.base].rarity)) && (!f.insc.length || (it.insc || []).some((x) => f.insc.includes(x.id))) && (!f.free || !worn.has(it.uid)) && (!f.fresh || !seen.has(it.uid)) && (!f.open || !it.lock);
 const BQG_FILTER_FLAGS = Object.freeze([['free', '付けていない物'], ['fresh', '新着'], ['open', '鍵なし']]);
 // 絞り込みの窓。count(f) … その条件で残る数
 const BeatQuestGearFilter = ({ value, count, onApply, onClose }) => {
@@ -338,6 +342,8 @@ const BeatQuestGearFilter = ({ value, count, onApply, onClose }) => {
       <div className="mhqg mhqg-f" style={{ height: 'auto', background: 'none' }}>
         <h4>レア度</h4>
         <div className="cs">{BEAT_QUEST_RARITIES.map((r) => <ChipButton key={r.id} data-beat-quest-gear-filter-rar={r.id} className={`rc r${r.id}`} aria-pressed={f.rar.includes(r.id)} onClick={() => tog(r.id)}>{r.name}</ChipButton>)}</div>
+        <h4>刻印</h4>
+        <div className="cs">{BEAT_QUEST_INSCS.filter((x) => x.live).map((x) => <ChipButton key={x.id} data-beat-quest-gear-filter-insc={x.id} aria-pressed={f.insc.includes(x.id)} onClick={() => setF({ ...f, insc: f.insc.includes(x.id) ? f.insc.filter((y) => y !== x.id) : [...f.insc, x.id] })}>{x.name}</ChipButton>)}</div>
         <h4>そのほか</h4>
         <div className="cs" style={{ marginBottom: 0 }}>{BQG_FILTER_FLAGS.map(([k, label]) => <ChipButton key={k} data-beat-quest-gear-filter-flag={k} aria-pressed={!!f[k]} onClick={() => setF({ ...f, [k]: !f[k] })}>{label}</ChipButton>)}</div>
       </div>
@@ -429,6 +435,10 @@ const BeatQuestGearDetail = ({ st, it, m, onClose, onForge = null }) => {
             {rows.map(([k, label]) => { const a = bqgPct(fxC[k]), z = bqgPct(fxB[k]), d = z - a; return <div key={k}><span>{label}</span><span className="num">{pct(a)}</span><span className="num">{pct(z)}{d ? <em className={d > 0 ? 'up' : 'down'}>{d > 0 ? '▲' : '▼'}{Math.abs(d)}</em> : null}</span></div>; })}
           </div>
         ) : null}
+        <div className="insc" data-beat-quest-gear-insc>
+          <i>刻印</i>
+          {Array.from({ length: BEAT_QUEST_INSC_SLOTS + (it.lb ? 1 : 0) }, (_, i) => { const x = (it.insc || [])[i], d = x && BEAT_QUEST_INSC_BY_ID[x.id]; return d ? <span key={i} className="num">{d.name} +{x.v}%</span> : <span key={i} className="none">—</span>; })}
+        </div>
         <div className="fx"><p><i>力</i><span>{b.gain}</span></p><p><i>引き換え</i><span className="cost">{b.cost || '—'}</span></p></div>
         {cur ? <div className="fx cur"><p><i>今の物</i><span>{cur.name}</span></p><p><i>力</i><span>{cur.gain}</span></p><p><i>引き換え</i><span className="cost">{cur.cost || '—'}</span></p></div> : null}
       </div>
@@ -442,7 +452,7 @@ const BeatQuestGearForge = ({ st, it, onBack }) => {
   const plus = it.plus || 0, max = plus >= BEAT_QUEST_FORGE.plusMax, can = beatQuestCanEnhance(it);
   const cost = max ? 0 : BEAT_QUEST_FORGE.cost[plus], rate = max ? 0 : BEAT_QUEST_FORGE.rate[plus], lack = st.mats.shard < cost;
   const now = beatQuestItemFx(it), next = beatQuestItemFx({ ...it, plus: plus + 1 });
-  const rows = BQG_NUM_FX.filter(([k]) => b.fx[k] > 0);
+  const rows = BQG_NUM_FX.filter(([k]) => now[k] > 0);
   const flash = st.forge && st.forge.uid === it.uid ? st.forge : null;
   const [shown, setShown] = React.useState(0); // 見せ終えた結果の通し番号(画面を開いた時の古い結果は出さない)
   React.useEffect(() => { setShown((st.forge && st.forge.n) || 0); }, []);
@@ -639,6 +649,7 @@ const BeatQuestGearScreen = ({ st, onBack }) => {
         </div>
         {fCount ? (
           <div className="mhqg-active" data-beat-quest-gear-filter-active>
+            {filter.insc.length ? <ChipButton onClick={() => setFilter({ ...filter, insc: [] })}>{BEAT_QUEST_INSCS.filter((x) => filter.insc.includes(x.id)).map((x) => x.name).join('・')}<span className="x">✕</span></ChipButton> : null}
             {filter.rar.length ? <ChipButton onClick={() => setFilter({ ...filter, rar: [] })}>{BEAT_QUEST_RARITIES.filter((r) => filter.rar.includes(r.id)).map((r) => r.name).join('・')}<span className="x">✕</span></ChipButton> : null}
             {BQG_FILTER_FLAGS.filter(([k]) => filter[k]).map(([k, label]) => <ChipButton key={k} onClick={() => setFilter({ ...filter, [k]: false })}>{label}<span className="x">✕</span></ChipButton>)}
             <span className="cnt num">{list.length}個</span>

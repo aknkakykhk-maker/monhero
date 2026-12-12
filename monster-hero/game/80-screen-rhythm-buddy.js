@@ -4534,6 +4534,7 @@ const beatQuestTakeDrop = baseId => BEAT_QUEST_STORE.update(s => {
       uid,
       base: baseId,
       rarity: BEAT_QUEST_GEAR_BY_ID[baseId].rarity,
+      insc: beatQuestRollInsc(BEAT_QUEST_GEAR_BY_ID[baseId].rarity),
       ...(BEAT_QUEST_GEAR_BY_ID[baseId].rarity === 'L' ? {
         lock: true
       } : {})
