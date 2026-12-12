@@ -11578,6 +11578,8 @@ const STORY_GUEST_SPEAKERS = [
   //   顔は助手と同じ並べ方(imageDir/face/ichika_<表情>.PNG)で表情ごとに選ばれる。全身の絵は imageDir/ichika_<表情>.PNG(1200x1600・尾びれの先の高さと体の中心をそろえた)
   //   元の絵: tools/art-sources/beat-quest/received/guests/ichika/v2/
   { id: 'ichika_bq', name: 'イチーカ', role: 'ゲスト', speakBottom: true, emoji: '❄️', accent: '#93c5fd', imageDir: 'images/story-guests/ichika-bq', imagePrefix: 'ichika', image: 'images/story-guests/ichika-bq/face/ichika_normal.PNG', expressions: ASSISTANT_EXPRESSIONS, defaultExpression: 'normal' },
+  // ビートクエストの劇中の話し手「タクト」(しゃべる指揮棒の光・r1212-002)。絵はチャッピー作の原本 tools/art-sources/beat-quest/received/guests/takt/takt.png から、光の玉を真ん中に420四方を切り出した(縮めていない)。表情は1枚
+  { id: 'takt', name: 'タクト', role: 'ゲスト', speakBottom: true, emoji: '✨', accent: '#f5c542', image: 'images/story-guests/takt_face.png', expressions: [], defaultExpression: 'normal' },
   { id: 'mochimaru', name: 'もちまる', role: 'ゲスト', speakBottom: true, emoji: '🍡', accent: '#fca5a5', image: 'images/monster-icons/face/mocchi.png', expressions: [], defaultExpression: 'normal' },
   { id: 'kuroba', name: '黒羽', role: 'ゲスト', speakBottom: true, emoji: '🕰️', accent: '#94a3b8', image: 'images/story-guests/kuroba_face.png', expressions: [], defaultExpression: 'normal' },
   { id: 'shirase', name: '白瀬', role: 'ゲスト', speakBottom: true, emoji: '🧤', accent: '#f87171', image: 'images/story-guests/shirase_face.png', expressions: [], defaultExpression: 'normal' },
