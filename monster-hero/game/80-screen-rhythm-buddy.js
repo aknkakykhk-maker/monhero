@@ -6140,7 +6140,7 @@ const BeatQuestScreen = ({
     thin: true,
     "data-beat-quest-techs-open": true,
     onClick: () => setTechOpen(true)
-  }, "技の付け替え"), React.createElement(PlateButton, {
+  }, "技セット"), React.createElement(PlateButton, {
     thin: true,
     "data-beat-quest-story-open": true,
     onClick: () => setStoryOpen(true)

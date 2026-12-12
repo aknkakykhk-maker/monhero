@@ -497,7 +497,7 @@ const BeatQuestTechSheet = ({ party, onClose }) => {
     if (on.length < BEAT_QUEST_TECH_MAX) void beatQuestSetTechs(key, [...on, t.id]);
   };
   return (
-    <ModalSheet title="技の付け替え" onClose={onClose}>
+    <ModalSheet title="技セット" onClose={onClose}>
       <style>{BEAT_QUEST_BATTLE_CSS}</style>
       <div data-beat-quest-tech-sheet className="mhqb-tsheet">
         <div className="who">

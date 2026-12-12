@@ -925,7 +925,7 @@ const BeatQuestScreen = ({ onBack, onPlay }) => {
           })}
         </div>
         <div className="mhbq-two">
-          <PlateButton thin data-beat-quest-techs-open onClick={() => setTechOpen(true)}>技の付け替え</PlateButton>
+          <PlateButton thin data-beat-quest-techs-open onClick={() => setTechOpen(true)}>技セット</PlateButton>
           <PlateButton thin data-beat-quest-story-open onClick={() => setStoryOpen(true)}>物語</PlateButton>
           {BEAT_QUEST_TRIAL_NO_GEAR ? null : <PlateButton thin data-beat-quest-gear-open onClick={() => setGearOpen(true)}>装備</PlateButton>}
           <PlateButton thin data-beat-quest-rank-open onClick={() => setRankOpen(true)}>ランキング</PlateButton>

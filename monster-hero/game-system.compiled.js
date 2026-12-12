@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 4df7c61724dfc0fd
+// source-sha256: b1e14dad824fc134
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -79771,7 +79771,7 @@ const BeatQuestTechSheet = ({
     if (on.length < BEAT_QUEST_TECH_MAX) void beatQuestSetTechs(key, [...on, t.id]);
   };
   return React.createElement(ModalSheet, {
-    title: "技の付け替え",
+    title: "技セット",
     onClose: onClose
   }, React.createElement("style", null, BEAT_QUEST_BATTLE_CSS), React.createElement("div", {
     "data-beat-quest-tech-sheet": true,
@@ -134974,7 +134974,7 @@ const BeatQuestScreen = ({
     thin: true,
     "data-beat-quest-techs-open": true,
     onClick: () => setTechOpen(true)
-  }, "技の付け替え"), React.createElement(PlateButton, {
+  }, "技セット"), React.createElement(PlateButton, {
     thin: true,
     "data-beat-quest-story-open": true,
     onClick: () => setStoryOpen(true)

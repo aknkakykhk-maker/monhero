@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: e2929f1c8867ddcf
+// generated-sha256: 807d319041a706b7
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -47300,7 +47300,7 @@ const BeatQuestTechSheet = ({ party, onClose }) => {
     if (on.length < BEAT_QUEST_TECH_MAX) void beatQuestSetTechs(key, [...on, t.id]);
   };
   return (
-    <ModalSheet title="技の付け替え" onClose={onClose}>
+    <ModalSheet title="技セット" onClose={onClose}>
       <style>{BEAT_QUEST_BATTLE_CSS}</style>
       <div data-beat-quest-tech-sheet className="mhqb-tsheet">
         <div className="who">
@@ -77875,7 +77875,7 @@ const BeatQuestScreen = ({ onBack, onPlay }) => {
           })}
         </div>
         <div className="mhbq-two">
-          <PlateButton thin data-beat-quest-techs-open onClick={() => setTechOpen(true)}>技の付け替え</PlateButton>
+          <PlateButton thin data-beat-quest-techs-open onClick={() => setTechOpen(true)}>技セット</PlateButton>
           <PlateButton thin data-beat-quest-story-open onClick={() => setStoryOpen(true)}>物語</PlateButton>
           {BEAT_QUEST_TRIAL_NO_GEAR ? null : <PlateButton thin data-beat-quest-gear-open onClick={() => setGearOpen(true)}>装備</PlateButton>}
           <PlateButton thin data-beat-quest-rank-open onClick={() => setRankOpen(true)}>ランキング</PlateButton>
