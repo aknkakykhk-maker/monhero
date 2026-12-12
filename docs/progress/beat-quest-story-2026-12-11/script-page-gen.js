@@ -71,7 +71,7 @@ h3{font-size:15px;color:var(--mute);margin:24px 0 8px;font-weight:700;border-top
 </style>
 <div class="wrap">
 <h1>ビートクエスト 第1章 台本</h1>
-<p class="lead">第3稿・ゲームの中のゲーム。「画面の前(外側)」は助手たち本人、「ゲームの中」はそっくりな別人の劇中です。〈あなた〉はプレイヤーの名前が入る所。</p>
+<p class="lead">第3稿・ゲームの中のゲーム(口調直し 12/12: 劇中の子も助手と同じ話し方に)。「画面の前(外側)」は助手たち本人、「ゲームの中」はそっくりな別人の劇中です。〈あなた〉はプレイヤーの名前が入る所。</p>
 <div class="legend">${Object.entries(NAMES).map(([k,v])=>`<span><i style="background:${COL[k]}"></i>${esc(v)}</span>`).join('')}</div>
 <nav>${tocHtml}</nav>
 ${html}
