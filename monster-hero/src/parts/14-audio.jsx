@@ -1070,10 +1070,11 @@ const Audio_ = (() => {
         return;
       }
       live = live.filter((x) => { if (x.loopNew) return true; if (x.k < cur && s > seamSec(x.k + 1) + LONG_FADE_SEC + 0.2) { dropLive(x); return false; } return true; });
-      for (const k of Array.from(chunks.keys())) if (k !== 0 && (k < cur || k > next) && !live.some((x) => x.k === k)) chunks.delete(k);
+      for (const k of Array.from(chunks.keys())) if ((k !== 0 || play.freeHead) && (k < cur || k > next) && !live.some((x) => x.k === k)) chunks.delete(k);
     };
     return {
-      duration, head, stats: () => ({ ...stats, held: chunks.size }),
+      // 診断用の頭を別の参照で保持しない。再生済みなら解放できるようにする。
+      duration, get head() { return chunks.get(0)?.buffer; }, stats: () => ({ ...stats, held: chunks.size }),
       ready: (o) => getChunk(chunkIndexAt(o)),
       // o 秒の位置から鳴らし始め、鳴り始める ctx の時刻を返す(曲の時刻の起点にする)。区切りがまだ広がっていなければ false。
       // 「いまの時刻」で入れると、ブラウザがその時刻をもう過ぎていて数ms〜十数ms遅れて鳴り始めることがある
@@ -1083,7 +1084,7 @@ const Audio_ = (() => {
       playFrom: (o, out, onEnd, opts = null) => {
         halt(); const k = chunkIndexAt(o); if (!chunks.has(k)) return false;
         const t0 = Math.ceil((ctx.currentTime + LONG_START_LEAD_SEC) * ctx.sampleRate) / ctx.sampleRate;
-        play = { t0, o, out, onEnd, loop: !!(opts && opts.loop), loopAt: null }; scheduleChunk(k, true);
+        play = { t0, o, out, onEnd, freeHead: !!opts?.freeHead && !opts.loop, loop: !!(opts && opts.loop), loopAt: null }; scheduleChunk(k, true);
         timer = setInterval(tick, 250); tick(); return t0;
       },
       halt,
@@ -1136,14 +1137,14 @@ const Audio_ = (() => {
       // outputLatencySeconds … 音が耳へ届くまでの遅れ。曲を鳴らしはじめるたびに1回だけ測って固定する
       // (data/rhythm-mode.js の rhythmAudioOutputLatencyMs。鳴っている最中に読み直すと曲の時刻が飛ぶ)
       let source=null,startedAt=ctx.currentTime,offsetSeconds=0,playing=false,stopped=false,naturallyEnded=false,gainEntry=null,outputLatencySeconds=0;
-      const dropGainEntry=()=>{if(gainEntry){activeRhythmGains.delete(gainEntry);gainEntry=null;}};
+      const dropGainEntry=()=>{if(gainEntry){activeRhythmGains.delete(gainEntry);try{gainEntry.node.disconnect();}catch{}gainEntry=null;}};
       // いま鳴らしている音を止める(区切って鳴らす曲は、区切りの音をまとめて止める)
       const haltSource=()=>{const old=source;source=null;stopSource(old);if(long)long.halt();};
       // 区切って鳴らす曲は、鳴らし始める位置の区切りを先に広げておく(丸ごとの曲は何もしない)
       const prepareAt=async(offset)=>{if(long){try{await long.ready(offset);}catch{}}};
       const startSource=offset=>{
         if(stopped||offset>=duration){naturallyEnded=true;return false;}
-        const nextSource=ctx.createBufferSource(),rhythmGain=ctx.createGain();
+        const rhythmGain=ctx.createGain();
         // 上限は RHYTHM_VOLUME_MAX(=200)ぶん。100までは今までとまったく同じ値。
         // ★100より上は曲の波形をそのまま持ち上げるので、音源のピーク(-1 dBTP)を
         //   超えるところから割れる。承知のうえで使う範囲として開けてある(2026-09-12)。
@@ -1157,11 +1158,14 @@ const Audio_ = (() => {
         if(long){
           rhythmGain.connect(masterOut||ctx.destination);
           // 曲の終わりまで鳴ったら、輪にする試聴は頭から鳴らし直す。演奏は終わりにする
-          const t0=long.playFrom(offset,rhythmGain,()=>{if(!playing||stopped)return;if(loop){startSource(0);return;}playing=false;naturallyEnded=true;});
+          // Android の単発演奏だけ先頭を解放。試聴・BGM の周回は頭が必要。
+          // 巻き戻しは seek / restart / resume の prepareAt が再度用意する。
+          const t0=long.playFrom(offset,rhythmGain,()=>{if(!playing||stopped)return;if(loop){startSource(0);return;}playing=false;naturallyEnded=true;},{freeHead:!loop&&androidDevice()});
           if(t0===false){dropGainEntry();return false;}
           offsetSeconds=offset; startedAt=t0; playing=true;
           return true;
         }
+        const nextSource=ctx.createBufferSource();
         nextSource.buffer=buffer; nextSource.loop=loop; nextSource.connect(rhythmGain);rhythmGain.connect(masterOut||ctx.destination);
         source=nextSource; offsetSeconds=offset; startedAt=ctx.currentTime; playing=true;
         nextSource.onended=()=>{if(source===nextSource&&playing){playing=false;naturallyEnded=true;source=null;}};

@@ -35,6 +35,10 @@ returns jsonb language plpgsql security definer set search_path = public as $$
 declare
   v_day    date := ((now() at time zone 'Asia/Tokyo') - interval '4 hours')::date;
   v_week   text := to_char(date_trunc('week', (now() at time zone 'Asia/Tokyo') - interval '4 hours'), 'YYYY-MM-DD');
+  -- 先週(月曜4時をまたいで1時間以内だけ受ける)
+  v_prev   text := case when (now() at time zone 'Asia/Tokyo') - interval '4 hours' < date_trunc('week', (now() at time zone 'Asia/Tokyo') - interval '4 hours') + interval '1 hour'
+                        then to_char(date_trunc('week', (now() at time zone 'Asia/Tokyo') - interval '4 hours') - interval '7 days', 'YYYY-MM-DD') else '' end;
+  v_want   text;
   v_chk    text; v_kind text; v_period text; v_score int; v_cap int; v_name text; v_boss text; v_party jsonb;
   u record; r_score int; r_at timestamptz; v_place int;
 begin
@@ -45,11 +49,18 @@ begin
   v_kind := p_row->>'kind';
   if v_kind is null or v_kind not in ('boss', 'depth') then return jsonb_build_object('ok', false, 'reason', 'bad'); end if;
   v_period := case when v_kind = 'boss' then v_week else 'all' end;
+  -- 端末が遠征を始めた週(period)を付けてきたら、今週か、またいで1時間以内の先週だけ受ける。それ以外は 'late'(付けない古い端末は今週)
+  v_want := p_row->>'period';
+  if v_kind = 'boss' and v_want is not null then
+    if v_want = v_week then v_period := v_week;
+    elsif v_prev <> '' and v_want = v_prev then v_period := v_prev;
+    else return jsonb_build_object('ok', false, 'reason', 'late');
+    end if;
+  end if;
   if jsonb_typeof(p_row->'score') <> 'number' then return jsonb_build_object('ok', false, 'reason', 'bad'); end if;
   v_score := floor((p_row->>'score')::numeric)::int;
   -- 上限: ボスへのダメージは 4ラウンド・3体・装備込みでも届かない大きさ / 深層は 9,999 階
-  --   2,000,000 … Lv の上限を 100(覚醒 120)へ上げる時の値。変えるのはこの1行だけ
-  v_cap := case when v_kind = 'boss' then 2000000 else 9999 end;
+  v_cap := case when v_kind = 'boss' then 2000000 else 9999 end; -- 変えるのはこの数字だけ(今は 500000)
   if v_score < 0 then return jsonb_build_object('ok', false, 'reason', 'bad'); end if;
   if v_score > v_cap then return jsonb_build_object('ok', false, 'reason', 'over_cap'); end if;
   v_name := left(coalesce(p_row->>'user_name', ''), 40);
@@ -87,4 +98,17 @@ revoke all on function public.beat_quest_rank_put(text, text, jsonb) from public
 grant execute on function public.beat_quest_rank_put(text, text, jsonb) to anon, authenticated;
 ```
 
-今の関数(`supabase/migrations/202612120001_beat_quest_rank.sql`)との違いは、上限の行とその上の注釈1行だけ。
+今の関数は `supabase/migrations/202612120002_beat_quest_rank_period.sql`(#9757 で、遠征を始めた週 `period` を受ける形に差し替えた物)。上の本文はそれと同じ中身で、違いは上限の行の数字と行末の注釈だけ。
+**2026-12-12 夜に作り直した**: 前の版のこの資料は1本目(`202612120001`)の関数を元にしていて、流すと #9757 の直し(始めた週で受ける)が巻き戻る形だった。流していないので実害は無い。
+
+## 上限をどうするかの選択肢(社長・窓口の判断)
+
+| 案 | 上限 | 良い所 | 気になる所 |
+| --- | --- | --- | --- |
+| **A(推奨)今のまま** | 500,000 | SQL を流さなくてよい。いちばん上の見積もり 167,244 の約3倍の余裕 | 見積もりの3倍までの作った記録は通る(今も同じ) |
+| B 絞る | 250,000(見積もりの約1.5倍) | 作った記録が入りにくい | Lv の上限・技・敵を足すたびに見直しが要る。見直しを忘れると本物の記録が `over_cap` で落ちる |
+| C 先に広げる | 2,000,000 | Lv の上限を 100 にしても足りる | 今は広げる理由が無い(作った記録が入りやすくなるだけ) |
+
+B・C のどちらも、上の SQL の数字1つを変えて流す(B は `250000`)。確かめは `select prosrc like '%<その数字>%' from pg_proc where proname = 'beat_quest_rank_put';`。
+
+2026-12-12 夜に main(#9747・#9757・#9760 が入った後)で測り直して、表の数字は同じ。ランキングに載るのは段2(HARD)で始めた遠征だけ(#9757)で、見積もりも段2。

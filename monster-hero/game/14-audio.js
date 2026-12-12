@@ -1566,11 +1566,13 @@ const Audio_ = (() => {
         }
         return true;
       });
-      for (const k of Array.from(chunks.keys())) if (k !== 0 && (k < cur || k > next) && !live.some(x => x.k === k)) chunks.delete(k);
+      for (const k of Array.from(chunks.keys())) if ((k !== 0 || play.freeHead) && (k < cur || k > next) && !live.some(x => x.k === k)) chunks.delete(k);
     };
     return {
       duration,
-      head,
+      get head() {
+        return chunks.get(0)?.buffer;
+      },
       stats: () => ({
         ...stats,
         held: chunks.size
@@ -1586,6 +1588,7 @@ const Audio_ = (() => {
           o,
           out,
           onEnd,
+          freeHead: !!opts?.freeHead && !opts.loop,
           loop: !!(opts && opts.loop),
           loopAt: null
         };
@@ -1661,6 +1664,9 @@ const Audio_ = (() => {
       const dropGainEntry = () => {
         if (gainEntry) {
           activeRhythmGains.delete(gainEntry);
+          try {
+            gainEntry.node.disconnect();
+          } catch {}
           gainEntry = null;
         }
       };
@@ -1682,8 +1688,7 @@ const Audio_ = (() => {
           naturallyEnded = true;
           return false;
         }
-        const nextSource = ctx.createBufferSource(),
-          rhythmGain = ctx.createGain();
+        const rhythmGain = ctx.createGain();
         const raw = Math.max(0, Math.min(RHYTHM_VOLUME_MAX / 100, Number(rhythmVolumePct) / 100)) * safeTrackGain(track);
         dropGainEntry();
         gainEntry = {
@@ -1703,6 +1708,8 @@ const Audio_ = (() => {
             }
             playing = false;
             naturallyEnded = true;
+          }, {
+            freeHead: !loop && androidDevice()
           });
           if (t0 === false) {
             dropGainEntry();
@@ -1713,6 +1720,7 @@ const Audio_ = (() => {
           playing = true;
           return true;
         }
+        const nextSource = ctx.createBufferSource();
         nextSource.buffer = buffer;
         nextSource.loop = loop;
         nextSource.connect(rhythmGain);
