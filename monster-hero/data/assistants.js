@@ -11573,6 +11573,11 @@ const STORY_GUEST_SPEAKERS = [
   //   speakBottom: 上の段(ボスの舞台)ではなく、助手と同じ下の欄で話す(ゲストが話す間、下に前の人の台詞が残って、だれが話しているか分かりにくかった・2026-11-26 窓口)
   //   絵が読めないときは AssistantFace が絵文字で出す(謎の客2人の顔は、社長が渡した顔の絵からほかの助手と同じ寄り具合に切り出した物・r1126-033)
   { id: 'ichika', name: 'イチーカ', role: 'ゲスト', speakBottom: true, emoji: '❄️', accent: '#93c5fd', image: 'images/monster-icons/face/snegurochka.png', expressions: [], defaultExpression: 'normal' },
+  // ビートクエストの劇中のイチーカ(章9 霧の墓所の墓守・r1211-047「ゲームの中のゲーム」のそっくりな別人)。8表情の絵(2026-12-11 社長「これで入れる」)。
+  //   上の ichika(クリスマスのレイド・事件簿)とは別の話し手にして、今までの見え方を変えない。
+  //   顔は助手と同じ並べ方(imageDir/face/ichika_<表情>.PNG)で表情ごとに選ばれる。全身の絵は imageDir/ichika_<表情>.PNG(1200x1600・尾びれの先の高さと体の中心をそろえた)
+  //   元の絵: tools/art-sources/beat-quest/received/guests/ichika/v2/
+  { id: 'ichika_bq', name: 'イチーカ', role: 'ゲスト', speakBottom: true, emoji: '❄️', accent: '#93c5fd', imageDir: 'images/story-guests/ichika-bq', imagePrefix: 'ichika', image: 'images/story-guests/ichika-bq/face/ichika_normal.PNG', expressions: ASSISTANT_EXPRESSIONS, defaultExpression: 'normal' },
   { id: 'mochimaru', name: 'もちまる', role: 'ゲスト', speakBottom: true, emoji: '🍡', accent: '#fca5a5', image: 'images/monster-icons/face/mocchi.png', expressions: [], defaultExpression: 'normal' },
   { id: 'kuroba', name: '黒羽', role: 'ゲスト', speakBottom: true, emoji: '🕰️', accent: '#94a3b8', image: 'images/story-guests/kuroba_face.png', expressions: [], defaultExpression: 'normal' },
   { id: 'shirase', name: '白瀬', role: 'ゲスト', speakBottom: true, emoji: '🧤', accent: '#f87171', image: 'images/story-guests/shirase_face.png', expressions: [], defaultExpression: 'normal' },

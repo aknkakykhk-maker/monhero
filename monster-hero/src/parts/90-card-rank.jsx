@@ -343,7 +343,7 @@ const cardStatsOfFriend = async (breederId) => {
 // 戦績の表(自分のプロフィールとフレンドのプロフィールで共用。見た目はモンヒロビートの実績の表にそろえる)
 const CardBattleStatsPanel = ({ stats, who = 'self' }) => {
   if (!stats || !stats.played) return null;
-  const cell = 'rounded-lg bg-black/30 px-1 py-1';
+  const cell = 'rounded-lg bg-black/30 px-0.5 py-1';
   const val = (n) => `text-[13px] font-black tabular-nums ${n > 0 ? 'text-white' : 'text-slate-500'}`;
   return (
     <section data-card-stats={who} className={`${SCREEN_PANEL_FLAT_CLASS} mb-3`}>
@@ -352,7 +352,8 @@ const CardBattleStatsPanel = ({ stats, who = 'self' }) => {
       <div className="grid grid-cols-5 gap-1 text-center">
         {CARD_LEVEL_ORDER.map((lv) => (
           <div key={lv} data-card-stats-level={lv} className={cell}>
-            <span className="block whitespace-nowrap text-[9px] font-black text-slate-300">{CARD_LEVEL_LABEL[lv]}</span>
+            {/* 320px 幅では「NORMAL」が欄ぎりぎりで、CI の字では切れた(2026-12-12)。字の間を詰めて余白を持たせる */}
+            <span className="block whitespace-nowrap text-[9px] font-black tracking-tighter text-slate-300">{CARD_LEVEL_LABEL[lv]}</span>
             <b className={`block ${val(stats.wins[lv] || 0)}`}>{stats.wins[lv] || 0}</b>
           </div>
         ))}
