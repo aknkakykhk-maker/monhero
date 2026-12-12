@@ -97,6 +97,9 @@ const waitFor = async (page, fn, arg, timeout = 120000) => page.waitForFunction(
     const control1 = await snapshotSave();
     const diffKeys = (x, y) => { const a = new Map(JSON.parse(x)), b = new Map(JSON.parse(y)); return [...new Set([...a.keys(), ...b.keys()])].filter(k => a.get(k) !== b.get(k)); };
     const selfWritten = new Set(diffKeys(control0, control1));
+    // 時間で書くキーは、比べる窓の長さしだいで拾ったり拾わなかったりする(2026-12-12 CI で交互に NG)。いつもひとりでに書く物として扱う
+    //   mhdev_playtime_device_v1 … 遊んだ時間を数えて一定ごとに書く / mh_rhythm_event_reward_v1 … 開催中のイベントの報酬の受け取りを起動のあとに書く
+    for (const k of ['mhdev_playtime_device_v1', 'mh_rhythm_event_reward_v1']) selfWritten.add(k);
     const save0 = await snapshotSave();
 
     console.log('② ONで登録・ゲーム本体には手を出さない');
