@@ -1,4 +1,4 @@
-const BEAT_QUEST_RELEASE = false;
+const BEAT_QUEST_RELEASE = true;
 const BEAT_QUEST_TRIAL_NO_GEAR = true;
 const BEAT_QUEST_PARTY_KEY = 'mh_beat_quest_party_v1';
 const BEAT_QUEST_BEST_KEY = 'mh_beat_quest_best_v1';
