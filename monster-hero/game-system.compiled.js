@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: b1054fc1584408ff
+// source-sha256: 4df7c61724dfc0fd
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -77182,7 +77182,7 @@ const BEAT_QUEST_HABIT_NAME = Object.freeze({
   sure: '精密',
   crit: '会心',
   heavy: '重撃',
-  drain: '削り',
+  drain: '弱体',
   eco: '省エネ'
 });
 const beatQuestTechTarget = t => t && (t.kind === 'wise' || Array.isArray(t.dist) && t.dist.includes(3)) ? 'all' : 'one';
@@ -78880,8 +78880,6 @@ const BEAT_QUEST_BATTLE_CSS = `
 .mhqb-hp{height:8px;margin-top:4px;border-radius:999px;background:#2a2340;border:1px solid #4b4370;overflow:hidden}
 .mhqb-hp i{display:block;height:100%}
 .mhqb-num{font-size:11px;font-weight:700;color:#e2e8f0;font-variant-numeric:tabular-nums}
-.mhqb-spd{color:#94a3b8}
-.mhqb-foe .mhqb-spd{margin-left:8px}
 .mhqb-run{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .mhqb-run .step{display:flex;flex-direction:column;align-items:center;gap:2px;min-width:0;padding:4px;border-radius:12px;border:1px solid #3b3566;background:#1e1a36}
 .mhqb-run .step img,.mhqb-run .step i{width:32px;height:32px;flex:0 0 32px;border-radius:8px;object-fit:cover;background:#140f2a}
@@ -79990,10 +79988,7 @@ const BeatQuestBattle = ({
     }
   })), React.createElement("div", {
     className: "mhqb-num"
-  }, b.foe.hp.toLocaleString(), " / ", b.foe.hpMax.toLocaleString(), React.createElement("span", {
-    "data-beat-quest-spd": true,
-    className: "mhqb-spd"
-  }, "速さ ", b.foe.speed)))), orderIcons.length ? React.createElement("div", {
+  }, b.foe.hp.toLocaleString(), " / ", b.foe.hpMax.toLocaleString()))), orderIcons.length ? React.createElement("div", {
     "data-beat-quest-order": true,
     className: "mhqb-order"
   }, React.createElement("small", null, "番の順"), orderIcons) : null, React.createElement("div", {
@@ -80031,10 +80026,7 @@ const BeatQuestBattle = ({
     style: {
       width: `${gutsOf(m)}%`
     }
-  })), React.createElement("span", {
-    "data-beat-quest-spd": true,
-    className: "mhqb-num mhqb-spd"
-  }, "速さ ", m.speed)))), last ? React.createElement("p", {
+  }))))), last ? React.createElement("p", {
     "data-beat-quest-log": true,
     className: `mhqb-log ${last.k}`
   }, last.k === 'rest' ? `${nameOf(b.members[last.i])}はガッツをためた(+${last.v})` : last.k === 'heal' ? `「${last.tech}」 成績 ${last.rate}% → 全員の体力 +${last.v}` : last.k === 'ally' ? `${last.crit ? '会心! ' : ''}「${last.tech}」 成績 ${last.rate}% → ${last.v.toLocaleString()} ダメージ${last.drain ? '・敵を弱らせた' : ''}${last.streak ? `・連打 ${last.streak}` : ''}` : `${last.drained ? '弱った' : ''}「${last.tech}」を ${last.rate}% 防いだ → 傷 ${last.v}`) : null), React.createElement("div", {

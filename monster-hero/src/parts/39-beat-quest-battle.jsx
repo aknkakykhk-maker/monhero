@@ -20,8 +20,6 @@ const BEAT_QUEST_BATTLE_CSS = `
 .mhqb-hp{height:8px;margin-top:4px;border-radius:999px;background:#2a2340;border:1px solid #4b4370;overflow:hidden}
 .mhqb-hp i{display:block;height:100%}
 .mhqb-num{font-size:11px;font-weight:700;color:#e2e8f0;font-variant-numeric:tabular-nums}
-.mhqb-spd{color:#94a3b8}
-.mhqb-foe .mhqb-spd{margin-left:8px}
 .mhqb-run{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .mhqb-run .step{display:flex;flex-direction:column;align-items:center;gap:2px;min-width:0;padding:4px;border-radius:12px;border:1px solid #3b3566;background:#1e1a36}
 .mhqb-run .step img,.mhqb-run .step i{width:32px;height:32px;flex:0 0 32px;border-radius:8px;object-fit:cover;background:#140f2a}
@@ -624,7 +622,7 @@ const BeatQuestBattle = ({ st, onBack, onPlay }) => {
           <BeatQuestAllyAct key={`act${b.log.length}`} log={last} sp={last && last.k === 'ally' ? b.members[last.i].sp : ''} />
           <div ref={tagRef} className="tag"><b>{b.foe.name}</b><small className={`k-${b.foe.kind || 'boss'}`}>{kind.label}・ラウンド {b.round}{(b.foe.kind || 'boss') === 'boss' ? `/${BEAT_QUEST_BOSS_ROUNDS}` : ''}{b.killed ? '・撃破・追い打ち' : ''}</small>
             <div className="mhqb-hp"><i style={{ width: `${(b.foe.hp / b.foe.hpMax) * 100}%`, background: '#ef4444' }} /></div>
-            <div className="mhqb-num">{b.foe.hp.toLocaleString()} / {b.foe.hpMax.toLocaleString()}<span data-beat-quest-spd className="mhqb-spd">速さ {b.foe.speed}</span></div></div>
+            <div className="mhqb-num">{b.foe.hp.toLocaleString()} / {b.foe.hpMax.toLocaleString()}</div></div>
         </div>
         {orderIcons.length ? <div data-beat-quest-order className="mhqb-order"><small>番の順</small>{orderIcons}</div> : null}
         <div className="mhqb-party" style={{ position: 'relative' }}>
@@ -636,7 +634,6 @@ const BeatQuestBattle = ({ st, onBack, onPlay }) => {
               <div className="mhqb-hp"><i style={{ width: `${(m.hp / m.hpMax) * 100}%`, background: '#34d399' }} /></div>
               <span className="mhqb-num">{m.hp} / {m.hpMax}</span>
               <div className="mhqb-gut" aria-label={`ガッツ ${gutsOf(m)}`}><i style={{ width: `${gutsOf(m)}%` }} /></div>
-              <span data-beat-quest-spd className="mhqb-num mhqb-spd">速さ {m.speed}</span>
             </div>
           ))}
         </div>

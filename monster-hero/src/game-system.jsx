@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: aa7bc4b2df17aacd
+// generated-sha256: e2929f1c8867ddcf
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -46055,7 +46055,7 @@ const beatQuestTechCost = (t) => { const g = Math.max(8, Math.round((Number(t &&
 // 譜面の重さ(★1〜3)。威力と rank から
 const beatQuestTechStars = (t) => Math.max(1, Math.min(3, Math.round(((Number(t.power) || 10) / 15 + (Number(t.rank) || 1) / 2) / 1.4)));
 // 型の呼び名
-const BEAT_QUEST_HABIT_NAME = Object.freeze({ sure: '精密', crit: '会心', heavy: '重撃', drain: '削り', eco: '省エネ' });
+const BEAT_QUEST_HABIT_NAME = Object.freeze({ sure: '精密', crit: '会心', heavy: '重撃', drain: '弱体', eco: '省エネ' }); // 表示名だけ(id 'drain' は今のまま)。「削り」→「弱体」は r1212-001 追記14
 // 敵の技の当たり方(Q5): 遠い間合い・かしこさ技は全体に少しずつ / 近い・ちから技は1体に大きく
 const beatQuestTechTarget = (t) => (t && (t.kind === 'wise' || (Array.isArray(t.dist) && t.dist.includes(3))) ? 'all' : 'one');
 
@@ -46823,8 +46823,6 @@ const BEAT_QUEST_BATTLE_CSS = `
 .mhqb-hp{height:8px;margin-top:4px;border-radius:999px;background:#2a2340;border:1px solid #4b4370;overflow:hidden}
 .mhqb-hp i{display:block;height:100%}
 .mhqb-num{font-size:11px;font-weight:700;color:#e2e8f0;font-variant-numeric:tabular-nums}
-.mhqb-spd{color:#94a3b8}
-.mhqb-foe .mhqb-spd{margin-left:8px}
 .mhqb-run{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .mhqb-run .step{display:flex;flex-direction:column;align-items:center;gap:2px;min-width:0;padding:4px;border-radius:12px;border:1px solid #3b3566;background:#1e1a36}
 .mhqb-run .step img,.mhqb-run .step i{width:32px;height:32px;flex:0 0 32px;border-radius:8px;object-fit:cover;background:#140f2a}
@@ -47427,7 +47425,7 @@ const BeatQuestBattle = ({ st, onBack, onPlay }) => {
           <BeatQuestAllyAct key={`act${b.log.length}`} log={last} sp={last && last.k === 'ally' ? b.members[last.i].sp : ''} />
           <div ref={tagRef} className="tag"><b>{b.foe.name}</b><small className={`k-${b.foe.kind || 'boss'}`}>{kind.label}・ラウンド {b.round}{(b.foe.kind || 'boss') === 'boss' ? `/${BEAT_QUEST_BOSS_ROUNDS}` : ''}{b.killed ? '・撃破・追い打ち' : ''}</small>
             <div className="mhqb-hp"><i style={{ width: `${(b.foe.hp / b.foe.hpMax) * 100}%`, background: '#ef4444' }} /></div>
-            <div className="mhqb-num">{b.foe.hp.toLocaleString()} / {b.foe.hpMax.toLocaleString()}<span data-beat-quest-spd className="mhqb-spd">速さ {b.foe.speed}</span></div></div>
+            <div className="mhqb-num">{b.foe.hp.toLocaleString()} / {b.foe.hpMax.toLocaleString()}</div></div>
         </div>
         {orderIcons.length ? <div data-beat-quest-order className="mhqb-order"><small>番の順</small>{orderIcons}</div> : null}
         <div className="mhqb-party" style={{ position: 'relative' }}>
@@ -47439,7 +47437,6 @@ const BeatQuestBattle = ({ st, onBack, onPlay }) => {
               <div className="mhqb-hp"><i style={{ width: `${(m.hp / m.hpMax) * 100}%`, background: '#34d399' }} /></div>
               <span className="mhqb-num">{m.hp} / {m.hpMax}</span>
               <div className="mhqb-gut" aria-label={`ガッツ ${gutsOf(m)}`}><i style={{ width: `${gutsOf(m)}%` }} /></div>
-              <span data-beat-quest-spd className="mhqb-num mhqb-spd">速さ {m.speed}</span>
             </div>
           ))}
         </div>
