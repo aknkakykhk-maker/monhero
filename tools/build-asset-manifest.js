@@ -117,13 +117,28 @@ function buildManifest() {
   const id = crypto.createHash('sha256')
     .update(Object.entries(files).map(([k, f]) => `${k}=${f.v}`).join('\n'))
     .digest('hex').slice(0, 12);
-  return { manifest: { version: 1, id, packs, files }, beat };
+  // 本体の切れ端の並び(index.html の GAME_CHUNKS)。SW がこれを見て、置き場の切れ端から本体を組み立てる(2026-12-12 r1211-031 続き)
+  const game = gameChunkList();
+  return { manifest: { version: 1, id, packs, files, ...(game ? { game } : {}) }, beat };
+}
+
+// { v: 本体の版, size: 本体の大きさ, chunks: [[ファイル, 版, 大きさ], …] }。切れ端が無ければ null
+function gameChunkList() {
+  const index = fs.readFileSync(path.join(GAME_DIR, 'index.html'), 'utf8');
+  const m = index.match(/^var GAME_CHUNKS = (.*);$/m);
+  const v = (index.match(/var GAME_BUILD = '([^']+)';/) || [])[1];
+  const whole = path.join(GAME_DIR, 'game-system.compiled.js');
+  if (!m || !v || !fs.existsSync(whole)) return null;
+  let chunks; try { chunks = JSON.parse(m[1]); } catch (e) { return null; }
+  if (!Array.isArray(chunks) || !chunks.length) return null;
+  return { v, size: fs.statSync(whole).size, chunks };
 }
 
 function serialize(manifest) {
   // 1ファイル1行にして、差分が読める形にする
   const lines = Object.entries(manifest.files).map(([k, f]) => `    ${JSON.stringify(k)}: ${JSON.stringify(f)}`);
-  return `{\n  "version": ${manifest.version},\n  "id": ${JSON.stringify(manifest.id)},\n  "packs": ${JSON.stringify(manifest.packs)},\n  "files": {\n${lines.join(',\n')}\n  }\n}\n`;
+  const game = manifest.game ? `,\n  "game": ${JSON.stringify(manifest.game)}` : '';
+  return `{\n  "version": ${manifest.version},\n  "id": ${JSON.stringify(manifest.id)},\n  "packs": ${JSON.stringify(manifest.packs)},\n  "files": {\n${lines.join(',\n')}\n  }${game}\n}\n`;
 }
 
 function run({ check = false } = {}) {
