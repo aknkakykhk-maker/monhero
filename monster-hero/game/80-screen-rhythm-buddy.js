@@ -4432,6 +4432,14 @@ const beatQuestPreviewOn = () => {
     return false;
   }
 };
+const BeatQuestTrialTag = ({
+  className = '',
+  style = null
+}) => typeof BEAT_QUEST_TRIAL_NO_GEAR !== 'undefined' && BEAT_QUEST_TRIAL_NO_GEAR ? React.createElement("span", {
+  "data-beat-quest-trial": true,
+  className: `inline-block shrink-0 whitespace-nowrap rounded-lg border border-amber-300/70 bg-slate-950/80 px-1.5 text-[11px] font-black not-italic leading-5 text-amber-200 ${className}`,
+  style: style || undefined
+}, "体験版") : null;
 const beatQuestOpen = () => BEAT_QUEST_RELEASE === true || beatQuestPreviewOn();
 const BEAT_QUEST_RANK_KEY = 'mh_beat_quest_rank_v1';
 const BEAT_QUEST_RANK_TIER = 2;
@@ -5517,11 +5525,11 @@ const BEAT_HUB_CSS = `
 .mhbh-party{position:absolute;left:4px;right:4px;top:78px;bottom:6px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
 .mhbh-mem{position:relative;min-width:0;padding:0;border:0;background:none;color:#fff;-webkit-tap-highlight-color:transparent}
 .mhbh-mem:active{transform:translateY(3px)}
-.mhbh-mem .art{max-width:none;position:absolute;left:50%;bottom:46px;width:160%;height:calc(80% - 46px);transform:translateX(-50%);object-fit:contain;object-position:50% 100%;pointer-events:none;filter:drop-shadow(0 4px 0 rgba(0,0,0,.35))}
+.mhbh-mem .art{max-width:none;position:absolute;left:50%;bottom:74px;width:160%;height:calc(80% - 74px);transform:translateX(-50%);object-fit:contain;object-position:50% 100%;pointer-events:none;filter:drop-shadow(0 4px 0 rgba(0,0,0,.35))}
 .mhbh-mem.mid{z-index:1}
-.mhbh-mem.mid .art{width:185%;height:calc(92% - 46px)}
-.mhbh-mem .sh{position:absolute;left:10%;right:10%;bottom:42px;height:16px;border-radius:50%;opacity:.7;box-shadow:inset 0 0 0 2px rgba(255,255,255,.7)}
-.mhbh-mem .plate{position:absolute;left:0;right:0;bottom:0;height:44px;display:flex;flex-direction:column;align-items:center;justify-content:center;border-radius:12px;border:1px solid #4b5a8c;background:#141a36;box-shadow:0 3px 0 #070a1a}
+.mhbh-mem.mid .art{width:185%;height:calc(92% - 74px)}
+.mhbh-mem .sh{position:absolute;left:10%;right:10%;bottom:70px;height:16px;border-radius:50%;opacity:.7;box-shadow:inset 0 0 0 2px rgba(255,255,255,.7)}
+.mhbh-mem .plate{position:absolute;left:0;right:0;bottom:0;height:72px;display:flex;flex-direction:column;align-items:center;justify-content:center;border-radius:12px;border:1px solid #4b5a8c;background:#141a36;box-shadow:0 3px 0 #070a1a}
 .mhbh-mem .plate b{max-width:100%;padding:0 4px;font-size:13px;font-weight:900;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .mhbh-mem .plate small{display:flex;align-items:center;gap:4px;font-size:11px;font-weight:700;line-height:1.3;color:#cbd5e1;white-space:nowrap;font-variant-numeric:tabular-nums}
 .mhbh-mem .plate small i{width:8px;height:8px;border-radius:999px}
@@ -5734,6 +5742,59 @@ const BeatQuestMemberArt = ({
     }
   });
 };
+const BEAT_QUEST_STAT_ROW_STYLE = Object.freeze({
+  display: 'grid',
+  gridTemplateColumns: 'repeat(3,minmax(0,1fr))',
+  width: '100%',
+  maxWidth: 120,
+  textAlign: 'center',
+  whiteSpace: 'nowrap',
+  fontVariantNumeric: 'tabular-nums'
+});
+const BEAT_QUEST_STAT_KEY_STYLE = Object.freeze({
+  display: 'block',
+  fontStyle: 'normal',
+  fontSize: 10,
+  fontWeight: 700,
+  lineHeight: 1.2,
+  color: '#94a3b8'
+});
+const BEAT_QUEST_STAT_NUM_STYLE = Object.freeze({
+  display: 'block',
+  fontSize: 11,
+  fontStyle: 'normal',
+  fontWeight: 900,
+  lineHeight: 1.3,
+  color: '#e2e8f0'
+});
+const beatQuestStatsAtLv = (spId, lv) => {
+  const sp = beatQuestSpeciesOf(spId) || BEAT_QUEST_SPECIES.Mocchi;
+  return {
+    atk: beatQuestStatAt(sp.atk, lv),
+    hp: beatQuestStatAt(sp.hp, lv),
+    spd: beatQuestSpeedAt(sp.spd, lv)
+  };
+};
+const BeatQuestStatRow = ({
+  s
+}) => React.createElement("span", {
+  "data-beat-quest-stats": true,
+  style: BEAT_QUEST_STAT_ROW_STYLE
+}, React.createElement("span", null, React.createElement("i", {
+  style: BEAT_QUEST_STAT_KEY_STYLE
+}, "攻撃"), React.createElement("em", {
+  style: BEAT_QUEST_STAT_NUM_STYLE
+}, s.atk)), React.createElement("span", null, React.createElement("i", {
+  style: BEAT_QUEST_STAT_KEY_STYLE
+}, "体力"), React.createElement("em", {
+  style: BEAT_QUEST_STAT_NUM_STYLE
+}, s.hp)), React.createElement("span", {
+  "data-beat-quest-spd": true
+}, React.createElement("i", {
+  style: BEAT_QUEST_STAT_KEY_STYLE
+}, "速さ"), React.createElement("em", {
+  style: BEAT_QUEST_STAT_NUM_STYLE
+}, s.spd)));
 const BeatQuestPickCard = ({
   pick,
   party,
@@ -5757,7 +5818,9 @@ const BeatQuestPickCard = ({
   }, React.createElement(BeatQuestMemberArt, {
     m: pick,
     color: e.color
-  }), React.createElement("b", null, pick.name || beatQuestMonName(pick.sp)), React.createElement("small", null, "Lv.", lv, " ", e.label));
+  }), React.createElement("b", null, pick.name || beatQuestMonName(pick.sp)), React.createElement("small", null, "Lv.", lv, " ", e.label), React.createElement(BeatQuestStatRow, {
+    s: beatQuestStatsAtLv(pick.sp, lv)
+  }));
 };
 const BeatQuestPickSheet = ({
   slot,
@@ -5848,7 +5911,12 @@ const RhythmBeatHubScreen = ({
     draggable: false
   }), React.createElement("div", {
     className: "mhbh-title"
-  }, React.createElement("b", null, "ビートクエスト"), React.createElement("small", null, "今週の最大 ", q.best.best.toLocaleString())), React.createElement("div", {
+  }, React.createElement("b", null, "ビートクエスト"), React.createElement(BeatQuestTrialTag, {
+    className: "mr-1 align-top",
+    style: {
+      marginTop: 4
+    }
+  }), React.createElement("small", null, "今週の最大 ", q.best.best.toLocaleString())), React.createElement("div", {
     "data-rhythm-hub-boss": true,
     className: "mhbh-boss"
   }, React.createElement("img", {
@@ -5864,7 +5932,8 @@ const RhythmBeatHubScreen = ({
     className: "mhbh-party"
   }, q.party.members.map((m, i) => {
     const lv = beatQuestLevelOf(m.exp, m.aw),
-      el = BEAT_QUEST_ELEMENTS[beatQuestMemberStats(m).el];
+      ms = beatQuestMemberStats(m),
+      el = BEAT_QUEST_ELEMENTS[ms.el];
     return React.createElement("button", {
       key: i,
       type: "button",
@@ -5888,14 +5957,16 @@ const RhythmBeatHubScreen = ({
       style: {
         background: el.color
       }
-    }), el.label, " Lv.", lv.lv)));
+    }), el.label, " Lv.", lv.lv), React.createElement(BeatQuestStatRow, {
+      s: ms
+    })));
   }))), React.createElement(PlateButton, {
     "data-rhythm-hub-quest": true,
     className: "mhbh-go",
     onClick: onQuest
   }, React.createElement("span", {
     className: "in"
-  }, React.createElement(BeatWave, null), "ビートバトル ▶", React.createElement(BeatWave, null))), React.createElement(PlaceRow, {
+  }, React.createElement(BeatWave, null), "ビートクエスト ▶", React.createElement(BeatWave, null))), React.createElement(PlaceRow, {
     cols: 2
   }, React.createElement(PlaceTile, {
     "data-rhythm-hub-masmon": true,
@@ -6003,7 +6074,8 @@ const BeatQuestScreen = ({
       padding: '8px 16px 0'
     }
   }, React.createElement(ScreenHead, {
-    title: "ビートクエスト",
+    title: React.createElement(React.Fragment, null, "ビートクエスト", React.createElement(BeatQuestTrialTag, null)),
+    accent: "text-white max-[359px]:text-base",
     onBack: onBack,
     backLabel: "ダンジョンへ",
     compact: true
@@ -6053,7 +6125,9 @@ const BeatQuestScreen = ({
     }, BEAT_QUEST_POS_LABEL[i], "のレーン"), React.createElement(BeatQuestMemberArt, {
       m: m,
       color: e.color
-    }), React.createElement("b", null, m.name || beatQuestMonName(m.sp)), React.createElement("small", null, "Lv.", lv.lv, " ", e.label), React.createElement("span", {
+    }), React.createElement("b", null, m.name || beatQuestMonName(m.sp)), React.createElement("small", null, "Lv.", lv.lv, " ", e.label), React.createElement(BeatQuestStatRow, {
+      s: s
+    }), React.createElement("span", {
       className: "bar"
     }, React.createElement("i", {
       style: {
@@ -6066,7 +6140,7 @@ const BeatQuestScreen = ({
     thin: true,
     "data-beat-quest-techs-open": true,
     onClick: () => setTechOpen(true)
-  }, "技の付け替え"), React.createElement(PlateButton, {
+  }, "技セット"), React.createElement(PlateButton, {
     thin: true,
     "data-beat-quest-story-open": true,
     onClick: () => setStoryOpen(true)

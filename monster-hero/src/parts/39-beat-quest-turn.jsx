@@ -244,7 +244,7 @@ const beatQuestTechCost = (t) => { const g = Math.max(8, Math.round((Number(t &&
 // 譜面の重さ(★1〜3)。威力と rank から
 const beatQuestTechStars = (t) => Math.max(1, Math.min(3, Math.round(((Number(t.power) || 10) / 15 + (Number(t.rank) || 1) / 2) / 1.4)));
 // 型の呼び名
-const BEAT_QUEST_HABIT_NAME = Object.freeze({ sure: '精密', crit: '会心', heavy: '重撃', drain: '削り', eco: '省エネ' });
+const BEAT_QUEST_HABIT_NAME = Object.freeze({ sure: '精密', crit: '会心', heavy: '重撃', drain: '弱体', eco: '省エネ' }); // 表示名だけ(id 'drain' は今のまま)。「削り」→「弱体」は r1212-001 追記14
 // 敵の技の当たり方(Q5): 遠い間合い・かしこさ技は全体に少しずつ / 近い・ちから技は1体に大きく
 const beatQuestTechTarget = (t) => (t && (t.kind === 'wise' || (Array.isArray(t.dist) && t.dist.includes(3))) ? 'all' : 'one');
 
@@ -492,7 +492,8 @@ const beatQuestPerfOf = (result, habit) => {
 };
 
 // ── 戦いの組み立てと進め方(純粋な関数。状態を返す) ──
-// 味方 3体 + 敵 1体。素早さ: 種族の元のガッツ(足の速さの代わり)とレベルから
+// 味方 3体 + 敵 1体。味方の素早さは種族のビートクエストの数字(beatQuestMemberStats の spd)。
+// 敵(手下・物語の敵)の素早さ: 種族の元のガッツ(足の速さの代わり)とレベルから
 const beatQuestSpeedOf = (sp, lv) => { const m = beatQuestMonOf(sp); const base = m ? Number(m.baseGuts) || 120 : 120; return Math.round(30 + base / 5 + (Number(lv) || 1)); };
 // boss … 敵(今週のボス、または遠征の手下など。kind が無ければボス)。carry … 前の戦いから持ち越す体力([{hp}])
 // 装備の重なりの上限と、攻撃の固有効果の数字(設計書 PLAN.md §B-4「いちばん強い組み合わせ」・窓口の答え 2026-12-12)。**数字はこの表だけから読む**。
@@ -531,7 +532,7 @@ const beatQuestTurnStart = ({ party, boss, tier = 2, carry = null, equip = null 
     const atk = Math.max(1, Math.round(st.atk * beatQuestGearAtkMul(fx))), hpMax = Math.max(1, Math.round(st.hp * (1 + (fx.hp || 0))));
     const c = Array.isArray(carry) && carry[i] && Number.isFinite(carry[i].hp) ? Math.max(0, Math.min(hpMax, Math.round(carry[i].hp))) : hpMax;
     const saved = party.techs && party.techs[key];
-    return { sp: m.sp, name: m.name || '', ...(m.from ? { from: m.from } : {}), ...(m.colors ? { colors: m.colors } : {}), ...(Object.keys(fx).length ? { fx } : {}), lv: st.lv, atk, hpMax, hp: c, guts: BEAT_QUEST_GUTS_MAX, speed: beatQuestSpeedOf(m.sp, st.lv), techs: beatQuestLoadout(m.sp, st.lv, saved).map((t) => t.id) };
+    return { sp: m.sp, name: m.name || '', ...(m.from ? { from: m.from } : {}), ...(m.colors ? { colors: m.colors } : {}), ...(Object.keys(fx).length ? { fx } : {}), lv: st.lv, atk, hpMax, hp: c, guts: BEAT_QUEST_GUTS_MAX, speed: Number.isFinite(st.spd) ? st.spd : beatQuestSpeedOf(m.sp, st.lv), techs: beatQuestLoadout(m.sp, st.lv, saved).map((t) => t.id) };
   });
   const kind = boss.kind || 'boss';
   const maxRank = kind === 'minion' ? tier + 1 : kind === 'boss' ? tier + 2 : tier + 2;

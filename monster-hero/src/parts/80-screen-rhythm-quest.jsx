@@ -10,6 +10,10 @@
 // 公開の印(BEAT_QUEST_RELEASE・39-beat-quest.jsx)か、デバッグの見る印を入れた端末だけ開く
 const BEAT_QUEST_PREVIEW_KEY = 'mh_beat_quest_preview_proto';
 const beatQuestPreviewOn = () => { try { return typeof localStorage !== 'undefined' && localStorage.getItem(BEAT_QUEST_PREVIEW_KEY) === '1'; } catch (_) { return false; } };
+// 体験版の印(社長 r1212-001 追記9「札と画面の題の両方」)。装備を出さないあいだ(BEAT_QUEST_TRIAL_NO_GEAR)だけ出し、製品版で消える
+const BeatQuestTrialTag = ({ className = '', style = null }) => ((typeof BEAT_QUEST_TRIAL_NO_GEAR !== 'undefined' && BEAT_QUEST_TRIAL_NO_GEAR)
+  ? <span data-beat-quest-trial className={`inline-block shrink-0 whitespace-nowrap rounded-lg border border-amber-300/70 bg-slate-950/80 px-1.5 text-[11px] font-black not-italic leading-5 text-amber-200 ${className}`} style={style || undefined}>体験版</span>
+  : null);
 const beatQuestOpen = () => BEAT_QUEST_RELEASE === true || beatQuestPreviewOn();
 
 // ── ランキング用の記録(2026-12-12 指摘3・9・設計 PLAN C-5)。ふつうの遠征の記録(mh_beat_quest_best_v1)とは別の新しいキー ──
@@ -643,11 +647,11 @@ const BEAT_HUB_CSS = `
 .mhbh-party{position:absolute;left:4px;right:4px;top:78px;bottom:6px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
 .mhbh-mem{position:relative;min-width:0;padding:0;border:0;background:none;color:#fff;-webkit-tap-highlight-color:transparent}
 .mhbh-mem:active{transform:translateY(3px)}
-.mhbh-mem .art{max-width:none;position:absolute;left:50%;bottom:46px;width:160%;height:calc(80% - 46px);transform:translateX(-50%);object-fit:contain;object-position:50% 100%;pointer-events:none;filter:drop-shadow(0 4px 0 rgba(0,0,0,.35))}
+.mhbh-mem .art{max-width:none;position:absolute;left:50%;bottom:74px;width:160%;height:calc(80% - 74px);transform:translateX(-50%);object-fit:contain;object-position:50% 100%;pointer-events:none;filter:drop-shadow(0 4px 0 rgba(0,0,0,.35))}
 .mhbh-mem.mid{z-index:1}
-.mhbh-mem.mid .art{width:185%;height:calc(92% - 46px)}
-.mhbh-mem .sh{position:absolute;left:10%;right:10%;bottom:42px;height:16px;border-radius:50%;opacity:.7;box-shadow:inset 0 0 0 2px rgba(255,255,255,.7)}
-.mhbh-mem .plate{position:absolute;left:0;right:0;bottom:0;height:44px;display:flex;flex-direction:column;align-items:center;justify-content:center;border-radius:12px;border:1px solid #4b5a8c;background:#141a36;box-shadow:0 3px 0 #070a1a}
+.mhbh-mem.mid .art{width:185%;height:calc(92% - 74px)}
+.mhbh-mem .sh{position:absolute;left:10%;right:10%;bottom:70px;height:16px;border-radius:50%;opacity:.7;box-shadow:inset 0 0 0 2px rgba(255,255,255,.7)}
+.mhbh-mem .plate{position:absolute;left:0;right:0;bottom:0;height:72px;display:flex;flex-direction:column;align-items:center;justify-content:center;border-radius:12px;border:1px solid #4b5a8c;background:#141a36;box-shadow:0 3px 0 #070a1a}
 .mhbh-mem .plate b{max-width:100%;padding:0 4px;font-size:13px;font-weight:900;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .mhbh-mem .plate small{display:flex;align-items:center;gap:4px;font-size:11px;font-weight:700;line-height:1.3;color:#cbd5e1;white-space:nowrap;font-variant-numeric:tabular-nums}
 .mhbh-mem .plate small i{width:8px;height:8px;border-radius:999px}
@@ -750,6 +754,19 @@ const BeatQuestMemberArt = ({ m, color }) => {
   return <img src={beatQuestFaceSrc(m.sp)} alt="" draggable={false} style={{ borderColor: color }} />;
 };
 // 選ぶ窓の1枚(どの札も 絵・名前・Lv と属性 の3行)
+// 隊員の強さの1行(攻撃・体力・すばやさ)。編成の札(入口まとめ・ビートクエストの画面・選ぶ窓)はどれもこの順・この形で出す(ui-rules §8)
+const BEAT_QUEST_STAT_ROW_STYLE = Object.freeze({ display: 'grid', gridTemplateColumns: 'repeat(3,minmax(0,1fr))', width: '100%', maxWidth: 120, textAlign: 'center', whiteSpace: 'nowrap', fontVariantNumeric: 'tabular-nums' });
+const BEAT_QUEST_STAT_KEY_STYLE = Object.freeze({ display: 'block', fontStyle: 'normal', fontSize: 10, fontWeight: 700, lineHeight: 1.2, color: '#94a3b8' });
+const BEAT_QUEST_STAT_NUM_STYLE = Object.freeze({ display: 'block', fontSize: 11, fontStyle: 'normal', fontWeight: 900, lineHeight: 1.3, color: '#e2e8f0' });
+const beatQuestStatsAtLv = (spId, lv) => { const sp = beatQuestSpeciesOf(spId) || BEAT_QUEST_SPECIES.Mocchi; return { atk: beatQuestStatAt(sp.atk, lv), hp: beatQuestStatAt(sp.hp, lv), spd: beatQuestSpeedAt(sp.spd, lv) }; };
+// 字の幅を取らないよう、項目名(10px)の下に数字(11px)を置く3列。Lv.50 の3けたでも 320 幅の札に収まる
+const BeatQuestStatRow = ({ s }) => (
+  <span data-beat-quest-stats style={BEAT_QUEST_STAT_ROW_STYLE}>
+    <span><i style={BEAT_QUEST_STAT_KEY_STYLE}>攻撃</i><em style={BEAT_QUEST_STAT_NUM_STYLE}>{s.atk}</em></span>
+    <span><i style={BEAT_QUEST_STAT_KEY_STYLE}>体力</i><em style={BEAT_QUEST_STAT_NUM_STYLE}>{s.hp}</em></span>
+    <span data-beat-quest-spd><i style={BEAT_QUEST_STAT_KEY_STYLE}>速さ</i><em style={BEAT_QUEST_STAT_NUM_STYLE}>{s.spd}</em></span>
+  </span>
+);
 const BeatQuestPickCard = ({ pick, party, slot, onPick }) => {
   const key = beatQuestMemberKey(pick);
   const now = party.members.find((m) => beatQuestMemberKey(m) === key);
@@ -761,6 +778,7 @@ const BeatQuestPickCard = ({ pick, party, slot, onPick }) => {
       <BeatQuestMemberArt m={pick} color={e.color} />
       <b>{pick.name || beatQuestMonName(pick.sp)}</b>
       <small>Lv.{lv} {e.label}</small>
+      <BeatQuestStatRow s={beatQuestStatsAtLv(pick.sp, lv)} />
     </button>
   );
 };
@@ -806,25 +824,25 @@ const RhythmBeatHubScreen = ({ onBack, onQuest, onDungeon, onEndless }) => {
         <div data-rhythm-hub-stage className="mhbh-stage">
           <BeatStageBackdrop colors={beatQuestPartyColors(q.party)} />
           <img className="mhbh-guest l" src={BEAT_HUB_JACK} alt="" draggable={false} /><img className="mhbh-guest r" src={BEAT_HUB_PANDORA} alt="" draggable={false} />
-          <div className="mhbh-title"><b>ビートクエスト</b><small>今週の最大 {q.best.best.toLocaleString()}</small></div>
+          <div className="mhbh-title"><b>ビートクエスト</b><BeatQuestTrialTag className="mr-1 align-top" style={{ marginTop: 4 }} /><small>今週の最大 {q.best.best.toLocaleString()}</small></div>
           <div data-rhythm-hub-boss className="mhbh-boss">
             <img src={(song && song.artwork) || boss.img} alt="" draggable={false} />
             <span><small>今週のボスの曲</small><b>{boss.name}</b><em>{song ? song.displayName : ''}</em>{weak ? <i style={{ background: weak.color }}>弱点 {weak.label}</i> : null}</span>
           </div>
           <div data-rhythm-hub-party className="mhbh-party">
             {q.party.members.map((m, i) => {
-              const lv = beatQuestLevelOf(m.exp, m.aw), el = BEAT_QUEST_ELEMENTS[beatQuestMemberStats(m).el];
+              const lv = beatQuestLevelOf(m.exp, m.aw), ms = beatQuestMemberStats(m), el = BEAT_QUEST_ELEMENTS[ms.el];
               return (
                 <button key={i} type="button" data-rhythm-hub-slot={i} className={`mhbh-mem${i === 1 ? ' mid' : ''}`} onClick={() => setPickSlot(i)}>
                   <span className="sh" aria-hidden="true" style={{ background: el.color }} />
                   <img className="art" src={beatQuestStandSrc(m.sp)} alt="" draggable={false} />
-                  <span className="plate"><b>{beatQuestMonName(m.sp)}</b><small><i style={{ background: el.color }} />{el.label} Lv.{lv.lv}</small></span>
+                  <span className="plate"><b>{beatQuestMonName(m.sp)}</b><small><i style={{ background: el.color }} />{el.label} Lv.{lv.lv}</small><BeatQuestStatRow s={ms} /></span>
                 </button>
               );
             })}
           </div>
         </div>
-        <PlateButton data-rhythm-hub-quest className="mhbh-go" onClick={onQuest}><span className="in"><BeatWave />ビートバトル ▶<BeatWave /></span></PlateButton>
+        <PlateButton data-rhythm-hub-quest className="mhbh-go" onClick={onQuest}><span className="in"><BeatWave />ビートクエスト ▶<BeatWave /></span></PlateButton>
         <PlaceRow cols={2}>
           <PlaceTile data-rhythm-hub-masmon tone="navy" shape="small" onClick={() => setPickSlot(0)} pic={<img src={beatQuestFaceSrc(q.party.members[0].sp)} alt="" draggable={false} />} label="マスモン" sub="3体を選ぶ" />
           <PlaceTile data-rhythm-hub-gear tone="navy" shape="small" disabled className="is-soon" label="装備" sub="準備中" />
@@ -872,7 +890,7 @@ const BeatQuestScreen = ({ onBack, onPlay }) => {
   if (gearOpen && typeof BeatQuestGearScreen === 'function') return <BeatQuestGearScreen st={st} onBack={() => setGearOpen(false)} />;
   return (
     <div data-mh-screen data-beat-quest className="mhbq"><style>{BEAT_QUEST_CSS}</style>
-      <div style={{ padding: '8px 16px 0' }}><ScreenHead title="ビートクエスト" onBack={onBack} backLabel="ダンジョンへ" compact /></div>
+      <div style={{ padding: '8px 16px 0' }}><ScreenHead title={<>ビートクエスト<BeatQuestTrialTag /></>} accent="text-white max-[359px]:text-base" onBack={onBack} backLabel="ダンジョンへ" compact /></div>
       <div className="mhbq-body overflow-y-auto">
         {last && lastBoss ? (
           <div data-beat-quest-result className="mhbq-res">
@@ -900,13 +918,14 @@ const BeatQuestScreen = ({ onBack, onPlay }) => {
                 <BeatQuestMemberArt m={m} color={e.color} />
                 <b>{m.name || beatQuestMonName(m.sp)}</b>
                 <small>Lv.{lv.lv} {e.label}</small>
+                <BeatQuestStatRow s={s} />
                 <span className="bar"><i style={{ width: `${lv.need ? Math.round((lv.into / lv.need) * 100) : 100}%` }} /></span>
               </button>
             );
           })}
         </div>
         <div className="mhbq-two">
-          <PlateButton thin data-beat-quest-techs-open onClick={() => setTechOpen(true)}>技の付け替え</PlateButton>
+          <PlateButton thin data-beat-quest-techs-open onClick={() => setTechOpen(true)}>技セット</PlateButton>
           <PlateButton thin data-beat-quest-story-open onClick={() => setStoryOpen(true)}>物語</PlateButton>
           {BEAT_QUEST_TRIAL_NO_GEAR ? null : <PlateButton thin data-beat-quest-gear-open onClick={() => setGearOpen(true)}>装備</PlateButton>}
           <PlateButton thin data-beat-quest-rank-open onClick={() => setRankOpen(true)}>ランキング</PlateButton>

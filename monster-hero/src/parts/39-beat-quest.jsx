@@ -5,10 +5,10 @@
 //   ゲージが満ちた子は、次に自分の所を叩いたときに必殺を出す。曲の盛り上がり(後半)でボスが本気になる。
 // 譜面・判定・点数・自己ベスト・全国ランキングには触れない。演奏画面のライフを「パーティの体力」に置きかえるだけ(30-rhythm-play.jsx の dungeon.quest)。
 // マスモンのレベルと強さはこのモードだけの物(バトルの能力値は使わない・r1211-020)。保存は新しいキー mh_beat_quest_*_v1 だけ。
-// 公開の印は偽。見る印 mh_beat_quest_preview_proto を入れた端末だけに出る(入口まとめも同じ印・12/14 4時のダンジョン v2 の見え方は変えない)。
+// 公開の印は真(2026-12-12 体験版・第1章・装備なし)。見る印 mh_beat_quest_preview_proto は公開前の試し用に残す。
 
 // 見る印(mh_beat_quest_preview_proto)を読むのは画面の部品(80-screen-rhythm-quest.jsx の beatQuestOpen)。ここは計算だけ
-const BEAT_QUEST_RELEASE = false;
+const BEAT_QUEST_RELEASE = true; // 体験版(第1章・装備なし)を全員に(r1212-001 追記8・社長「台本はおっけー」)
 // 体験版(r1212-001 追記「体験版は装備なし」)。真のあいだは装備の入口(クエストの画面の「装備」の札)を出さず、戦いの合間の落とし物も出さない。
 //   装備まわりは別の会話が印を切ったまま作っている。装備を出すときにこれを偽にする
 const BEAT_QUEST_TRIAL_NO_GEAR = true;
@@ -34,16 +34,18 @@ const BEAT_QUEST_SKILL_KINDS = Object.freeze({
 });
 
 // 隊員にできる種族(段1は6種。見た目と名前はゲームの味方モンスターの絵を使う)。強さはこのモードだけの数字
+// spd … すばやさ(Lv.1 の値・1レベルで +1。r1212-001 追記・社長「すばやさも表示して、ビークエ用の数字にして」)。
+//   今週のボスは 58〜66。低いレベルではボスが先に動きやすく、育てると先に動ける釣り合い(速い ピクシー・ライガー/遅い ゴーレム・ジャック)
 const BEAT_QUEST_SPECIES = Object.freeze({
-  Mocchi: Object.freeze({ id: 'Mocchi', el: 'fire', atk: 14, hp: 110, skill: 'blast', skillName: 'モッチ砲' }),
-  Tiger: Object.freeze({ id: 'Tiger', el: 'water', atk: 16, hp: 90, skill: 'blast', skillName: '雷撃' }),
-  Pixie: Object.freeze({ id: 'Pixie', el: 'wind', atk: 12, hp: 80, skill: 'heal', skillName: 'いやしの風' }),
-  Golem: Object.freeze({ id: 'Golem', el: 'earth', atk: 18, hp: 140, skill: 'blast', skillName: '合掌' }),
-  Suezo: Object.freeze({ id: 'Suezo', el: 'wind', atk: 13, hp: 85, skill: 'stall', skillName: 'にらみ' }),
-  Ham: Object.freeze({ id: 'Ham', el: 'earth', atk: 12, hp: 95, skill: 'heal', skillName: 'ひと休み' }),
+  Mocchi: Object.freeze({ id: 'Mocchi', el: 'fire', atk: 14, hp: 110, spd: 52, skill: 'blast', skillName: 'モッチ砲' }),
+  Tiger: Object.freeze({ id: 'Tiger', el: 'water', atk: 16, hp: 90, spd: 58, skill: 'blast', skillName: '雷撃' }),
+  Pixie: Object.freeze({ id: 'Pixie', el: 'wind', atk: 12, hp: 80, spd: 60, skill: 'heal', skillName: 'いやしの風' }),
+  Golem: Object.freeze({ id: 'Golem', el: 'earth', atk: 18, hp: 140, spd: 42, skill: 'blast', skillName: '合掌' }),
+  Suezo: Object.freeze({ id: 'Suezo', el: 'wind', atk: 13, hp: 85, spd: 54, skill: 'stall', skillName: 'にらみ' }),
+  Ham: Object.freeze({ id: 'Ham', el: 'earth', atk: 12, hp: 95, spd: 50, skill: 'heal', skillName: 'ひと休み' }),
   // 音楽の子(社長「音楽と言ったらジャックとパンドラもいれたい」12/11)。技は 39-beat-quest-turn.jsx の音楽の技
-  Pandora: Object.freeze({ id: 'Pandora', el: 'wind', atk: 16, hp: 90, skill: 'blast', skillName: '堕天のデュエット' }),
-  Jack: Object.freeze({ id: 'Jack', el: 'fire', atk: 17, hp: 120, skill: 'blast', skillName: 'パンプキングルーヴ' }),
+  Pandora: Object.freeze({ id: 'Pandora', el: 'wind', atk: 16, hp: 90, spd: 56, skill: 'blast', skillName: '堕天のデュエット' }),
+  Jack: Object.freeze({ id: 'Jack', el: 'fire', atk: 17, hp: 120, spd: 48, skill: 'blast', skillName: 'パンプキングルーヴ' }),
 });
 const BEAT_QUEST_SPECIES_IDS = Object.freeze(Object.keys(BEAT_QUEST_SPECIES));
 const BEAT_QUEST_DEFAULT_PARTY = Object.freeze(['Mocchi', 'Tiger', 'Pixie']);
@@ -58,9 +60,10 @@ const beatQuestSpeciesOf = (id) => {
   let h = 0; for (const c of id) h = (h * 31 + c.charCodeAt(0)) >>> 0;
   const atk = Math.max(10, Math.min(20, Math.round(8 + (Number(base.baseAtk) || 140) / 18)));
   const hp = Math.max(70, Math.min(150, Math.round(50 + (Number(base.baseHp) || 500) / 10)));
+  const spd = Math.max(42, Math.min(60, Math.round(28 + (Number(base.baseGuts) || 120) / 5)));
   const skill = (Number(base.baseHp) || 0) >= 700 ? 'heal' : (Number(base.baseGuts) || 0) >= 160 ? 'stall' : 'blast';
   const skillName = base.unique && typeof base.unique.name === 'string' ? base.unique.name.slice(0, 10) : '必殺';
-  return Object.freeze({ id, el: BEAT_QUEST_ELEMENT_IDS[h % 4], atk, hp, skill, skillName });
+  return Object.freeze({ id, el: BEAT_QUEST_ELEMENT_IDS[h % 4], atk, hp, spd, skill, skillName });
 };
 // 隊員の経験値・付けた技のしまい場所の名前。種族の子は種族の名前、育てたマスモンから連れてきた子は「m:元の id」
 const BEAT_QUEST_FROM_RE = /^[\w:.-]{1,64}$/;
@@ -112,6 +115,8 @@ const beatQuestLevelOf = (exp, aw = 0) => {
 };
 // レベルで伸びる攻撃・体力(1レベルで約 4%)
 const beatQuestStatAt = (base, lv) => Math.round(base * (1 + 0.04 * (Math.max(1, lv) - 1)));
+// すばやさは1レベルで +1(攻撃・体力と同じ 4% だと Lv.5〜8 で全員がボスより先に動き、番の順の駆け引きが無くなる)
+const beatQuestSpeedAt = (base, lv) => Math.round((Number.isFinite(base) ? base : 50) + (Math.max(1, lv) - 1));
 
 // ── 保存の形(読むときは必ず整える) ──
 // 隊員: { members: [{ sp: 種族, exp, name? }] ×3 } 。並びが左・中・右
@@ -176,7 +181,7 @@ const beatQuestNormalizeBest = (raw, week = beatQuestWeekKey()) => {
 const beatQuestMemberStats = (m) => {
   const sp = beatQuestSpeciesOf(m && m.sp) || BEAT_QUEST_SPECIES.Mocchi;
   const lv = beatQuestLevelOf(m && m.exp, m && m.aw).lv;
-  return { sp: sp.id, el: sp.el, lv, atk: beatQuestStatAt(sp.atk, lv), hp: beatQuestStatAt(sp.hp, lv), skill: sp.skill, skillName: sp.skillName };
+  return { sp: sp.id, el: sp.el, lv, atk: beatQuestStatAt(sp.atk, lv), hp: beatQuestStatAt(sp.hp, lv), spd: beatQuestSpeedAt(sp.spd, lv), skill: sp.skill, skillName: sp.skillName };
 };
 
 // ── 1回の戦いの組み立て(曲の譜面から。譜面は読むだけ) ──
