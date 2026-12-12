@@ -28,6 +28,9 @@ for (const line of read(SRC).split('\n')) {
   if (m) rows.push({ ch: Number(m[1]), slot: m[2], id: m[3], name: m[4], look: m[5], note: m[6] });
 }
 
+// 長い名前の直し(窓口の OK・2026-12-12): 届いた資料(received/)はそのまま残し、取り込む時の名前はこの表で読み替える
+const FIXES = JSON.parse(read('docs/progress/beat-quest-astra-2026-12-12/NAME-FIXES.json'));
+let fixed = 0; rows.forEach((r) => { if (FIXES[r.id]) { r.name0 = r.name; r.name = FIXES[r.id]; fixed++; } });
 const issues = []; // { w: 重さ(大きいほど先), t: 文 }
 const add = (w, t) => issues.push({ w, t });
 const dup = (list, key) => { const seen = new Map(), out = []; for (const x of list) { const k = key(x); if (seen.has(k)) out.push([seen.get(k), x]); else seen.set(k, x); } return out; };
@@ -60,11 +63,27 @@ rows.filter((r) => /[0-9０-９]+\s*[%％]|[+＋]\s*[0-9０-９]/.test(`${r.look
 const INST = /長押し|フリック|タップ|同時|叩|連打|外側|内側|レーン|譜面|リズム|拍|短打|押/;
 rows.filter((r) => r.slot === '楽器' && !INST.test(r.note)).forEach((r) => add(25, `楽器なのに「叩き方」の語が無い: ${r.name}「${r.note}」`));
 
+Object.keys(FIXES).filter((id) => !rows.some((r) => r.id === id)).forEach((id) => add(70, `名前の直しの表に、案に無い id がある: ${id}`));
+// 資料②(伝説24・セット12): 土台の id が案(第1章の40 + 第2〜12章の260)にある・伝説の部位が土台と同じ・セットは同じ章の違う部位の3品
+{
+  const src2 = read('docs/progress/beat-quest-astra-2026-12-12/received/inscriptions-legends-sets.md');
+  const ch1Slot = new Map(); { let slot = ''; for (const line of read('docs/progress/beat-quest-gear-ui-2026-12-12/GEAR-BASES.md').split('\n')) { const h = line.match(/^#+\s*.*?(武器|お守り|飾り|楽器)/); if (h) slot = h[1]; const m = line.match(/^\|\s*\d+\s*\|\s*`([a-z_0-9]+)`/); if (m) ch1Slot.set(m[1], slot); } }
+  const slotOf = (id) => { const r = rows.find((x) => x.id === id); return r ? { ch: r.ch, slot: r.slot } : ch1Slot.has(id) ? { ch: 1, slot: ch1Slot.get(id) } : null; };
+  const legends = [...src2.matchAll(/^\|\s*(\d+)\s*\|\s*([^|]+?)\s*\|\s*(武器|お守り|飾り|楽器)・[^|]*?（`([a-z_]+)`）\s*\|/gm)].map((m) => ({ ch: Number(m[1]), name: m[2], slot: m[3], id: m[4] }));
+  const sets = [...src2.matchAll(/^\|\s*(\d+)\s*\|\s*([^|]+?)\s*\|\s*`([a-z_]+)`・`([a-z_]+)`・`([a-z_]+)`\s*\|/gm)].map((m) => ({ ch: Number(m[1]), name: m[2], ids: [m[3], m[4], m[5]] }));
+  if (legends.length !== 24) add(90, `資料②の伝説の数が ${legends.length}(頼んだのは 24)`);
+  if (sets.length !== 12) add(90, `資料②のセットの数が ${sets.length}(頼んだのは 12)`);
+  for (const l of legends) { const b = slotOf(l.id); if (!b) add(85, `資料②の伝説「${l.name}」の土台 ${l.id} が案に無い`); else if (b.slot && b.slot !== l.slot) add(75, `資料②の伝説「${l.name}」の部位(${l.slot})が土台 ${l.id}(${b.slot})と違う`); else if (b.ch !== l.ch) add(65, `資料②の伝説「${l.name}」の章(${l.ch})が土台 ${l.id}(第${b.ch}章)と違う`); }
+  dup(legends, (l) => l.id).forEach(([a, b]) => add(75, `資料②の伝説が同じ土台を2回使う: ${a.id}(${a.name} / ${b.name})`));
+  for (const st of sets) { const bs = st.ids.map(slotOf); if (bs.some((b) => !b)) { add(85, `資料②のセット「${st.name}」の土台が案に無い: ${st.ids.filter((_, i) => !bs[i]).join('・')}`); continue; } if (new Set(bs.map((b) => b.slot)).size !== 3 && bs.every((b) => b.slot)) add(75, `資料②のセット「${st.name}」の3品の部位が重なる(${bs.map((b) => b.slot).join('・')})`); if (bs.some((b) => b.ch !== st.ch)) add(65, `資料②のセット「${st.name}」に違う章の土台が混じる(第${bs.map((b) => b.ch).join('・')}章)`); }
+  var part2 = `資料②: 伝説 ${legends.length}・セット ${sets.length}(土台の id・部位・章を案と突き合わせた)`;
+}
 issues.sort((a, b) => b.w - a.w);
 const per = SLOTS.map((s) => `${s} ${rows.filter((r) => r.slot === s).length}`).join('・');
 const lens = {}; rows.forEach((r) => { const n = [...r.name].length; lens[n] = (lens[n] || 0) + 1; });
 console.log(`読んだ行: ${rows.length}(頼んだのは 260)/ ${per}`);
 console.log(`第1章の一覧: ${ch1.length} 個・本体の見た目の表: ${codeIds.size} 個`);
+console.log(`名前を短くした物: ${fixed}(NAME-FIXES.json)`); console.log(part2);
 console.log(`名前の字数: ${Object.keys(lens).sort((a, b) => a - b).map((n) => `${n}字 ${lens[n]}`).join('・')}`);
 const hard = issues.filter((x) => x.w >= 60).length;
 console.log(`指摘: ${issues.length} 件(取り込む前に直す物 ${hard}・気をつける物 ${issues.length - hard})`);
