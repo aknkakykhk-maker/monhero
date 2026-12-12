@@ -4236,7 +4236,10 @@ const imageKeepAlive = (() => {
     }
     while (held.size > IMAGE_KEEP_MAX) held.delete(held.keys().next().value);
   };
-  const fromImg = im => keep(im.currentSrc || im.src, im.getAttribute('crossorigin'));
+  const fromImg = im => {
+    if (im.loading === 'lazy' && !im.complete) return;
+    keep(im.currentSrc || im.src, im.getAttribute('crossorigin'));
+  };
   const URL_IN_STYLE = /url\(\s*["']?([^"')]+)["']?\s*\)/g;
   const fromStyle = el => {
     const st = el.getAttribute('style');

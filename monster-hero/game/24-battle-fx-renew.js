@@ -790,7 +790,8 @@ const crashLogNormalize = v => (Array.isArray(v) ? v : []).filter(e => e && type
   gb: Number.isFinite(Number(e.gb)) && Number(e.gb) > 0 ? Number(e.gb) : null,
   heap: Number.isFinite(Number(e.heap)) && Number(e.heap) > 0 ? Math.round(Number(e.heap)) : null,
   ver: typeof e.ver === 'string' ? e.ver.slice(0, 20) : '',
-  sent: e.sent === true
+  sent: e.sent === true,
+  trail: crashTrailText(e.trail)
 })).slice(0, CRASH_LOG_MAX);
 const crashWatchDevice = () => {
   try {
@@ -831,6 +832,28 @@ const crashWatchHeapLimit = () => {
     return null;
   }
 };
+const CRASH_TRAIL_MAX = 30;
+const crashTrailHead = () => {
+  try {
+    return `${Math.round(window.innerWidth)}x${Math.round(window.innerHeight)}@${Math.round((Number(window.devicePixelRatio) || 1) * 100) / 100}`;
+  } catch (e) {
+    return '';
+  }
+};
+const crashTrailSample = () => {
+  const out = {};
+  try {
+    if (typeof document === 'undefined') return out;
+    out.n = document.getElementsByTagName('*').length;
+    out.i = document.images.length;
+    let px = 0;
+    const cs = document.getElementsByTagName('canvas');
+    for (let k = 0; k < cs.length; k++) px += (cs[k].width || 0) * (cs[k].height || 0);
+    out.c = Math.round(px / 100000) / 10;
+  } catch (e) {}
+  return out;
+};
+const crashTrailText = v => typeof v === 'string' ? v.slice(0, 1500) : '';
 const crashWatchBuild = () => {
   try {
     return typeof window !== 'undefined' && typeof window.__mhBuildDate === 'string' ? window.__mhBuildDate.slice(0, 20) : '';
@@ -846,7 +869,17 @@ const CRASH_WATCH = (() => {
     open: true,
     mem: null,
     song: '',
-    ver: crashWatchBuild()
+    ver: crashWatchBuild(),
+    trail: []
+  };
+  const sec = () => Math.round((Date.now() - state.since) / 1000);
+  const step = text => {
+    state.trail.push(text);
+    if (state.trail.length > CRASH_TRAIL_MAX) state.trail.splice(0, state.trail.length - CRASH_TRAIL_MAX);
+  };
+  const stepNow = () => {
+    const x = crashTrailSample();
+    step(`${sec()} ${(state.screen + (state.mode ? '/' + state.mode : '')).slice(0, 28) || '-'} m${state.mem == null ? '?' : state.mem} n${x.n == null ? '?' : x.n} i${x.i == null ? '?' : x.i} c${x.c == null ? '?' : x.c}`);
   };
   try {
     const prev = crashWatchRead(CRASH_WATCH_KEY, null);
@@ -866,7 +899,8 @@ const CRASH_WATCH = (() => {
         gb: crashWatchDeviceGb(),
         heap: crashWatchHeapLimit(),
         ver: typeof prev.ver === 'string' ? prev.ver : '',
-        sent: false
+        sent: false,
+        trail: crashTrailText(prev.trail)
       });
       crashWatchWrite(CRASH_LOG_KEY, crashLogNormalize(log));
     }
@@ -880,7 +914,8 @@ const CRASH_WATCH = (() => {
     beat: Date.now(),
     mem: state.mem,
     song: state.song,
-    ver: state.ver
+    ver: state.ver,
+    trail: crashTrailText([crashTrailHead(), ...state.trail].join(';'))
   });
   const visible = () => typeof document === 'undefined' || document.visibilityState !== 'hidden';
   state.open = visible();
@@ -903,6 +938,7 @@ const CRASH_WATCH = (() => {
     const beat = setInterval(() => {
       if (!state.open) return;
       state.mem = crashWatchMem();
+      stepNow();
       save();
     }, CRASH_WATCH_BEAT_MS);
     if (beat && typeof beat.unref === 'function') beat.unref();
@@ -915,12 +951,14 @@ const CRASH_WATCH = (() => {
       state.screen = s;
       state.mode = m;
       state.mem = crashWatchMem();
+      stepNow();
       if (state.open) save();
     },
     song: id => {
       const s = String(id || '').slice(0, 60);
       if (s === state.song) return;
       state.song = s;
+      step(`${sec()} ♪${s.slice(0, 30)}`);
       if (state.open) save();
     },
     unseen: () => crashLogNormalize(crashWatchRead(CRASH_LOG_KEY, [])).filter(e => !e.seen),
@@ -941,7 +979,8 @@ const crashReportRow = e => ({
   device_gb: e.gb,
   heap_limit_mb: e.heap,
   song: e.song,
-  build: e.ver
+  build: e.ver,
+  trail: e.trail || null
 });
 const crashReportSend = async () => {
   try {
@@ -949,14 +988,20 @@ const crashReportSend = async () => {
     const log = crashLogNormalize(crashWatchRead(CRASH_LOG_KEY, []));
     const todo = log.filter(e => !e.sent && Date.now() - e.at < CRASH_REPORT_MAX_AGE_MS);
     if (!todo.length) return;
-    const res = await fetch(`${SUPABASE_URL}/rest/v1/crash_reports`, {
+    const post = rows => fetch(`${SUPABASE_URL}/rest/v1/crash_reports`, {
       method: 'POST',
       headers: {
         ...SB_HEADERS,
         Prefer: 'return=minimal'
       },
-      body: JSON.stringify(todo.map(crashReportRow))
+      body: JSON.stringify(rows)
     });
+    let res = await post(todo.map(crashReportRow));
+    if (res && res.status === 400) res = await post(todo.map(e => {
+      const r = crashReportRow(e);
+      delete r.trail;
+      return r;
+    }));
     if (!res || !res.ok) return;
     const sentAt = new Set(todo.map(e => e.at));
     crashWatchWrite(CRASH_LOG_KEY, crashLogNormalize(crashWatchRead(CRASH_LOG_KEY, [])).map(e => sentAt.has(e.at) ? {
