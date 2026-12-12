@@ -23693,7 +23693,7 @@ function MonsterHeroGame() {
       if (!heroExDef) return null;
       const roleSupportDef = tacticsExRoleDefOf(mon.id, false);
       const supportExDef = roleSupportDef && roleSupportDef.id !== heroExDef.id ? roleSupportDef : null;
-      const exRows = supportExDef ? [[heroExDef, '勇者のとき'], [supportExDef, '共モンのとき']] : [[raidExDefOf(mon.id), '']];
+      const exRows = supportExDef ? [[heroExDef, '勇者のとき'], [supportExDef, '供モンのとき']] : [[raidExDefOf(mon.id), '']];
       return React.createElement("div", {
         className: "flex flex-col gap-2 min-w-0"
       }, exRows.map(([exDef, roleLabel]) => {
