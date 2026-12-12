@@ -48,8 +48,38 @@ const STORY_BG_MONSUC_HOME = "images/success/scenes/home-autumn-day.png?v=a1663d
 const STORY_BG_MONSUC_WATERFALL = "images/success/scenes/training-waterfall.png?v=a5dd08d94443"; // 修行の大滝
 const STORY_BG_MONSUC_DEBUT = "images/success/scenes/venue-debut.png?v=d2380d73411c";            // デビュー戦の会場
 const STORY_BG_MONSUC_ARENA = "images/success/arena/arena-hero.png?v=cb3d50e8c8de";              // 闘技場(横長。縦長の画面では左右が切れる)
+// ビートクエスト第1章の劇中の背景(2026-12-12 r1212-002 社長「体験版の背景は新しく描く」・チャッピー作。原本 tools/art-sources/beat-quest/received/backgrounds/bq_bg_*.png 1254四方→1080四方の JPEG)
+const STORY_BG_BQ_ROOM = "images/story-bg/bq_room.jpg?v=b9573ba845d4"; // {name}の部屋(朝)
+const STORY_BG_BQ_CASTLE_HALL = "images/story-bg/bq_castle_hall.jpg?v=d60766faa7fd"; // ハーモニア城 王様の間
+const STORY_BG_BQ_TOWN_SHOP = "images/story-bg/bq_town_shop.jpg?v=fb4dc34aa2cd"; // 城下町の道具屋
+const STORY_BG_BQ_CASTLE_CELLAR = "images/story-bg/bq_castle_cellar.jpg?v=0310dd9dd996"; // 城の地下
+const STORY_BG_BQ_FIELD_GATE = "images/story-bg/bq_field_gate.jpg?v=59af4ed334e8"; // 城の門と色の抜けた草原
+const STORY_BG_BQ_VILLAGE_DAY = "images/story-bg/bq_village_day.jpg?v=58d9f30f8fe4"; // タンバリン村(昼)
+const STORY_BG_BQ_VILLAGE_NIGHT = "images/story-bg/bq_village_night.jpg?v=12ba818603f3"; // タンバリン村(夜・前夜祭)
+const STORY_BG_BQ_VILLAGE_FESTIVAL = "images/story-bg/bq_village_festival.jpg?v=a02ab4335a17"; // タンバリン村(収穫祭)
+const STORY_BG_BQ_INN_ROOM = "images/story-bg/bq_inn_room.jpg?v=af6b34bae515"; // 村の宿屋
+const STORY_BG_BQ_WINDMILL_HILL = "images/story-bg/bq_windmill_hill.jpg?v=c1d39856228f"; // 風車の丘
+const STORY_BG_BQ_WHEAT_MAZE = "images/story-bg/bq_wheat_maze.jpg?v=22787612c3a0"; // 麦畑の迷路
+const STORY_BG_BQ_WHISPER_CAVE = "images/story-bg/bq_whisper_cave.jpg?v=1cbc24193051"; // ささやきの洞くつ
+const STORY_BG_BQ_WATCHTOWER = "images/story-bg/bq_watchtower.jpg?v=cda61e868914"; // 岩の原と見張り塔
+const STORY_BG_BQ_GREAT_ROCK = "images/story-bg/bq_great_rock.jpg?v=73b81bcf3fbe"; // 草原の大岩
 const STORY_SCENE_IMAGES = Object.freeze({
   monsuc_gate: STORY_BG_MONSUC_GATE,
+  // ビートクエスト第1章(台本の bg は bq_<名前>)
+  bq_room: STORY_BG_BQ_ROOM,
+  bq_castle_hall: STORY_BG_BQ_CASTLE_HALL,
+  bq_town_shop: STORY_BG_BQ_TOWN_SHOP,
+  bq_castle_cellar: STORY_BG_BQ_CASTLE_CELLAR,
+  bq_field_gate: STORY_BG_BQ_FIELD_GATE,
+  bq_village_day: STORY_BG_BQ_VILLAGE_DAY,
+  bq_village_night: STORY_BG_BQ_VILLAGE_NIGHT,
+  bq_village_festival: STORY_BG_BQ_VILLAGE_FESTIVAL,
+  bq_inn_room: STORY_BG_BQ_INN_ROOM,
+  bq_windmill_hill: STORY_BG_BQ_WINDMILL_HILL,
+  bq_wheat_maze: STORY_BG_BQ_WHEAT_MAZE,
+  bq_whisper_cave: STORY_BG_BQ_WHISPER_CAVE,
+  bq_watchtower: STORY_BG_BQ_WATCHTOWER,
+  bq_great_rock: STORY_BG_BQ_GREAT_ROCK,
   monsuc_home: STORY_BG_MONSUC_HOME,
   monsuc_waterfall: STORY_BG_MONSUC_WATERFALL,
   monsuc_debut: STORY_BG_MONSUC_DEBUT,
