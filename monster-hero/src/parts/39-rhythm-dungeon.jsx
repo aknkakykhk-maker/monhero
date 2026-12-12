@@ -924,7 +924,8 @@ const rhythmDungeonAfterFloor = (state, result, endLife, pick = null, rand = Mat
   const g = state.v2 ? rhythmDungeonGearStats(state) : null;
   if (!noHeal) life = Math.min(maxLife, life + 80 * rhythmDungeonBoonCount(state.boons, 'heal80') + (g ? g.heal : 0)
     + (g && g.marvHeal > 0 ? g.marvHeal * Math.floor((Number(result && result.judgments && result.judgments.MARVELOUS) || 0) / 20) : 0));
-  if (rhythmDungeonBoonCount(state.boons, 'perfect') > 0 && result && result.fullCombo === true) life = maxLife; // 完璧の加護
+  // 完璧の加護。呪い「回復なし」の階では満タンにもしない(呪いの説明「この階はライフが戻らない」が先・アストラ第4弾 7)
+  if (!noHeal && rhythmDungeonBoonCount(state.boons, 'perfect') > 0 && result && result.fullCombo === true) life = maxLife;
   // 不屈を使った(演奏の中で立ち上がった)ら外す
   let boons = state.boons.filter((b) => !RHYTHM_DUNGEON_BOON_BY_ID[b] || !RHYTHM_DUNGEON_BOON_BY_ID[b].once);
   if (result && result.dungeonRevived === true) { const i = boons.indexOf('revive'); if (i >= 0) boons = [...boons.slice(0, i), ...boons.slice(i + 1)]; }
@@ -1048,7 +1049,8 @@ const rhythmDungeonNormalizeTitles = (raw) => {
 };
 const rhythmDungeonNewTitles = (titles, run) => {
   const t = rhythmDungeonNormalizeTitles(titles);
-  if (!run || !RHYTHM_DUNGEON_COURSES[run.course] || run.assisted || run.preview) return [];
+  // 公開の区切りをまたいだ回(crossed)も、記録と同じく称号に入れない(アストラ第4弾 8)
+  if (!run || !RHYTHM_DUNGEON_COURSES[run.course] || run.assisted || run.preview || run.crossed) return [];
   if (!rhythmDungeonIsEndless(run.course)) return run.conquered && !t[run.course].includes('clear') ? ['clear'] : [];
   return [10, 20, 30].filter((m) => rhythmDungeonRecordDepth(run) >= m && !t[run.course].includes(m));
 };
