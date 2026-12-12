@@ -346,6 +346,8 @@ ok('計算の部品は保存に触れない', !/storeSet|storeGet|localStorage/.
     const dg = read('monster-hero/src/parts/80-screen-rhythm-dungeon.jsx'), qs = read('monster-hero/src/parts/80-screen-rhythm-quest.jsx');
     const fn = qs.slice(qs.indexOf('const beatQuestEndlessKeeper = '), qs.indexOf('const BeatQuestKeeperNote'));
     ok('番人の石: 無限回廊からは印が切れている間は何も読まず何も書かない(最初の行で返す)', /^const beatQuestEndlessKeeper = \(last\) => \{\n  if \(!beatQuestAwakeMatsOn\(\) \|\| !beatQuestEndlessKeeperOk\(last\)\) return Promise\.resolve\(false\);/.test(fn) && dg.includes("typeof beatQuestEndlessKeeper === 'function') void beatQuestEndlessKeeper(patch.last)") && /beatQuestAwakeMatsOn\(\) \? <BeatQuestKeeperNote last=\{last\} \/> : null/.test(dg));
+    const gu = read('monster-hero/src/parts/39-beat-quest-gear-ui.jsx');
+    ok('覚醒の画面: 素材の札に今週あと何個(週の数の正規化を通す)・石の出どころは無限回廊', /beatQuestNormalizeWeekly\(st\.weekly, beatQuestWeekKey\(\)\)/.test(gu) && gu.includes('data-beat-quest-awake-week={k}') && gu.includes("'soul', 'ボス')") && gu.includes("'keeper', '回廊')") && !gu.includes('石は深層の番人'));
     ok('覚醒の素材: 保存の確定の一覧に週の数のキーが入っている', /weekly: BEAT_QUEST_WEEKLY_KEY \}\);/.test(qs) && /beatQuestAwakeGrant\(s\.mats, s\.weekly, cond\.week, 'soul'\)/.test(qs) && /won && beatQuestAwakeMatsOn\(\)/.test(qs));
   }
   const looks = read('monster-hero/src/parts/39-beat-quest-gear-ui.jsx');
