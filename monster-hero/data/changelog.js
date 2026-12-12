@@ -35,7 +35,7 @@
 // 迷ったら「公開初日に遊ぶ人がこれを読んで意味が分かるか」で決める。
 const CHANGELOG = [
   {
-    date: "2026-12-12 19:15", type:'content', group:'rhythm', title:'ノーツで戦うRPG「ビートクエスト」の体験版を遊べるようになりました', status:'new', helpId:'beat-quest',
+    date: "2026-12-12 19:15", type:'content', group:'rhythm', title:'ノーツで戦う冒険「ビートクエスト」の体験版を遊べるようになりました', status:'new', helpId:'beat-quest',
     assistantNotice:{ id:'update_notice_beat_quest_trial_v1', type:'content' },
     items:[
       'モード選びの「ビートダンジョン」から「ビートクエスト」へ入れます。マスモン3体で遠征に出て、ノーツを叩いて敵と戦います。',
