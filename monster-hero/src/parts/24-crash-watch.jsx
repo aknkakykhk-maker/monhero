@@ -90,16 +90,17 @@ const CRASH_WATCH = (() => {
   try {
     const prev = crashWatchRead(CRASH_WATCH_KEY, null);
     const beat = prev && Number(prev.beat);
-    // タブ破棄後の再読み込みでは、離れた印を書けずに残った open を数えない。
+    // タブ破棄後の再読み込み(document.wasDiscarded)は、本当に落ちたのかを見分けきれない(Android で描画のプロセスが落とされたあとの読み直しに付かないとは確かめられていない)。
+    //   記録は捨てずに残して送り、足あとの頭に「discarded」の印を付ける。プレイヤーへの「落ちた」の知らせは出さない(seen)
     const discarded = typeof document !== 'undefined' && document.wasDiscarded === true;
-    if (!discarded && prev && typeof prev === 'object' && prev.open === true && Number.isFinite(beat) && Date.now() - beat >= 0 && Date.now() - beat < CRASH_WATCH_STALE_MS) {
+    if (prev && typeof prev === 'object' && prev.open === true && Number.isFinite(beat) && Date.now() - beat >= 0 && Date.now() - beat < CRASH_WATCH_STALE_MS) {
       const since = Number(prev.since);
       const log = crashLogNormalize(crashWatchRead(CRASH_LOG_KEY, []));
       log.unshift({ at: beat, screen: typeof prev.screen === 'string' ? prev.screen : '', mode: typeof prev.mode === 'string' ? prev.mode : '',
         playedSec: Number.isFinite(since) ? Math.max(0, Math.round((beat - since) / 1000)) : 0,
-        mem: Number.isFinite(Number(prev.mem)) ? Number(prev.mem) : null, device: crashWatchDevice(), seen: false,
+        mem: Number.isFinite(Number(prev.mem)) ? Number(prev.mem) : null, device: crashWatchDevice(), seen: discarded,
         song: typeof prev.song === 'string' ? prev.song : '', gb: crashWatchDeviceGb(), heap: crashWatchHeapLimit(), ver: typeof prev.ver === 'string' ? prev.ver : '', sent: false,
-        trail: crashTrailText(prev.trail) });
+        trail: crashTrailText(discarded ? `discarded;${typeof prev.trail === 'string' ? prev.trail : ''}` : prev.trail) });
       crashWatchWrite(CRASH_LOG_KEY, crashLogNormalize(log));
     }
   } catch (e) {}

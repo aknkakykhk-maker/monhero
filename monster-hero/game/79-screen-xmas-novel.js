@@ -46,13 +46,15 @@ html.mh-nv-open body > :not([data-xmas-novel-host]) *::before, html.mh-nv-open b
 @keyframes mh-nv-ghost-breath { 0%, 100% { opacity: .9; } 50% { opacity: .68; } }
 @media (prefers-reduced-motion: reduce) { .mh-nv-fig.ghostsil img { animation: none !important; opacity: .88; } }
 .mh-nv-bg::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, transparent 55%, rgba(0,0,0,.42) 100%), radial-gradient(130% 90% at 50% 40%, transparent 40%, rgba(0,0,0,.72) 100%); }
-.mh-nv-snow { position: absolute; inset: -10% 0 0 0; pointer-events: none; opacity: .55;
+/* 雪は background-position を動かすと毎コマ全面を描き直す(Android の描画が重くなる・r1210-002 追記)。
+   層ごと transform で動かす。左へ40px・上へ260px広げ、模様の原点を background-position で戻すので、見える雪の位置は前と同じ */
+.mh-nv-snow { position: absolute; inset: calc(-10% - 260px) 0 0 -40px; background-position: 40px 260px; pointer-events: none; opacity: .55;
   background-image: radial-gradient(1.6px 1.6px at 10% 20%, #fff 50%, transparent 51%), radial-gradient(1.2px 1.2px at 30% 70%, #fff 50%, transparent 51%),
     radial-gradient(2px 2px at 55% 35%, #fff 50%, transparent 51%), radial-gradient(1.3px 1.3px at 75% 80%, #fff 50%, transparent 51%),
     radial-gradient(1.8px 1.8px at 90% 15%, #fff 50%, transparent 51%), radial-gradient(1.1px 1.1px at 45% 90%, #fff 50%, transparent 51%);
   background-size: 260px 260px; animation: mh-nv-snow 14s linear infinite; }
 .mh-nv-snow.b { background-size: 170px 170px; opacity: .35; animation-duration: 9s; }
-@keyframes mh-nv-snow { from { background-position: 0 0; } to { background-position: 40px 260px; } }
+@keyframes mh-nv-snow { from { transform: translate(0, 0); } to { transform: translate(40px, 260px); } }
 /* 立ち絵の置き場(r1126-067)。上の端から文字の箱の上(名札の上)までの帯で、絵はその中に場面の見せ方(寄り・ふだん・引き)で置き、下の縁で切ってぼかす。
    大きさと位置は useXmasNovelPlace が決める(置くまでは見せない) */
 .mh-nv-fig { position: absolute; left: 0; right: 0; top: 0; height: 78%; overflow: hidden; pointer-events: none;

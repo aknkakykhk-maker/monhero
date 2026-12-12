@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: 4d8e8adcd90b43c3
+// generated-sha256: 4979895152e01921
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -21553,16 +21553,17 @@ const CRASH_WATCH = (() => {
   try {
     const prev = crashWatchRead(CRASH_WATCH_KEY, null);
     const beat = prev && Number(prev.beat);
-    // タブ破棄後の再読み込みでは、離れた印を書けずに残った open を数えない。
+    // タブ破棄後の再読み込み(document.wasDiscarded)は、本当に落ちたのかを見分けきれない(Android で描画のプロセスが落とされたあとの読み直しに付かないとは確かめられていない)。
+    //   記録は捨てずに残して送り、足あとの頭に「discarded」の印を付ける。プレイヤーへの「落ちた」の知らせは出さない(seen)
     const discarded = typeof document !== 'undefined' && document.wasDiscarded === true;
-    if (!discarded && prev && typeof prev === 'object' && prev.open === true && Number.isFinite(beat) && Date.now() - beat >= 0 && Date.now() - beat < CRASH_WATCH_STALE_MS) {
+    if (prev && typeof prev === 'object' && prev.open === true && Number.isFinite(beat) && Date.now() - beat >= 0 && Date.now() - beat < CRASH_WATCH_STALE_MS) {
       const since = Number(prev.since);
       const log = crashLogNormalize(crashWatchRead(CRASH_LOG_KEY, []));
       log.unshift({ at: beat, screen: typeof prev.screen === 'string' ? prev.screen : '', mode: typeof prev.mode === 'string' ? prev.mode : '',
         playedSec: Number.isFinite(since) ? Math.max(0, Math.round((beat - since) / 1000)) : 0,
-        mem: Number.isFinite(Number(prev.mem)) ? Number(prev.mem) : null, device: crashWatchDevice(), seen: false,
+        mem: Number.isFinite(Number(prev.mem)) ? Number(prev.mem) : null, device: crashWatchDevice(), seen: discarded,
         song: typeof prev.song === 'string' ? prev.song : '', gb: crashWatchDeviceGb(), heap: crashWatchHeapLimit(), ver: typeof prev.ver === 'string' ? prev.ver : '', sent: false,
-        trail: crashTrailText(prev.trail) });
+        trail: crashTrailText(discarded ? `discarded;${typeof prev.trail === 'string' ? prev.trail : ''}` : prev.trail) });
       crashWatchWrite(CRASH_LOG_KEY, crashLogNormalize(log));
     }
   } catch (e) {}
@@ -79892,12 +79893,17 @@ const XMAS_EVENT_BONUSES = Object.freeze([
 //  動きは prefers-reduced-motion で止める。CSS は <head> に1回だけ入れる(画面の DOM に <style> を混ぜない)
 const XMAS_EVENT_CSS = `
 .mh-xmas-shell { position: relative; isolation: isolate; background: radial-gradient(120% 60% at 50% 0%, #17305f 0%, #0b1733 45%, #060b1c 100%); }
-.mh-xmas-shell::before { content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none; opacity: .55;
+/* 雪は層ごと transform で動かす(background-position を動かすと画面全体を毎コマ描き直す・r1210-002 追記)。
+   左へ40px・上へ260px広げ、模様の原点を background-position で戻す。見える雪の位置は前と同じ */
+.mh-xmas-shell::before { content: ''; position: absolute; inset: -260px 0 0 -40px; background-position: 40px 260px; z-index: -1; pointer-events: none; opacity: .55;
   background-image: radial-gradient(1.6px 1.6px at 12% 18%, #fff 50%, transparent 51%), radial-gradient(1.2px 1.2px at 32% 62%, #fff 50%, transparent 51%),
     radial-gradient(2px 2px at 58% 28%, #fff 50%, transparent 51%), radial-gradient(1.3px 1.3px at 78% 74%, #fff 50%, transparent 51%),
     radial-gradient(1.7px 1.7px at 90% 12%, #fff 50%, transparent 51%), radial-gradient(1.1px 1.1px at 45% 90%, #fff 50%, transparent 51%);
   background-size: 220px 260px; animation: mh-xmas-snow 26s linear infinite; }
-@keyframes mh-xmas-snow { from { background-position: 0 0; } to { background-position: 40px 260px; } }
+@keyframes mh-xmas-snow { from { transform: translate(0, 0); } to { transform: translate(40px, 260px); } }
+/* 横の低い画面は外枠がスクロールするので、動く層が下へはみ出してスクロールが伸びないよう、前の動かし方のまま */
+@keyframes mh-xmas-snow-bg { from { background-position: 0 0; } to { background-position: 40px 260px; } }
+@media (orientation: landscape) and (max-height: 520px) { .mh-xmas-shell::before { inset: 0; background-position: 0 0; animation-name: mh-xmas-snow-bg; } }
 .mh-xmas-title { background: linear-gradient(180deg, #fff6d6 0%, #f3cf72 55%, #c8923a 100%); -webkit-background-clip: text; background-clip: text; color: transparent; text-shadow: none; letter-spacing: .04em; }
 .mh-xmas-frame { border: 2px solid #e6c068; box-shadow: 0 0 0 2px #5c1414, 0 0 0 3px #e6c06866, 0 6px 16px #0008; }
 .mh-xmas-ribbon { position: relative; background: #9b1c24; border-top: 1.5px solid #f0c96c; border-bottom: 1.5px solid #f0c96c;
@@ -89663,13 +89669,15 @@ html.mh-nv-open body > :not([data-xmas-novel-host]) *::before, html.mh-nv-open b
 @keyframes mh-nv-ghost-breath { 0%, 100% { opacity: .9; } 50% { opacity: .68; } }
 @media (prefers-reduced-motion: reduce) { .mh-nv-fig.ghostsil img { animation: none !important; opacity: .88; } }
 .mh-nv-bg::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, transparent 55%, rgba(0,0,0,.42) 100%), radial-gradient(130% 90% at 50% 40%, transparent 40%, rgba(0,0,0,.72) 100%); }
-.mh-nv-snow { position: absolute; inset: -10% 0 0 0; pointer-events: none; opacity: .55;
+/* 雪は background-position を動かすと毎コマ全面を描き直す(Android の描画が重くなる・r1210-002 追記)。
+   層ごと transform で動かす。左へ40px・上へ260px広げ、模様の原点を background-position で戻すので、見える雪の位置は前と同じ */
+.mh-nv-snow { position: absolute; inset: calc(-10% - 260px) 0 0 -40px; background-position: 40px 260px; pointer-events: none; opacity: .55;
   background-image: radial-gradient(1.6px 1.6px at 10% 20%, #fff 50%, transparent 51%), radial-gradient(1.2px 1.2px at 30% 70%, #fff 50%, transparent 51%),
     radial-gradient(2px 2px at 55% 35%, #fff 50%, transparent 51%), radial-gradient(1.3px 1.3px at 75% 80%, #fff 50%, transparent 51%),
     radial-gradient(1.8px 1.8px at 90% 15%, #fff 50%, transparent 51%), radial-gradient(1.1px 1.1px at 45% 90%, #fff 50%, transparent 51%);
   background-size: 260px 260px; animation: mh-nv-snow 14s linear infinite; }
 .mh-nv-snow.b { background-size: 170px 170px; opacity: .35; animation-duration: 9s; }
-@keyframes mh-nv-snow { from { background-position: 0 0; } to { background-position: 40px 260px; } }
+@keyframes mh-nv-snow { from { transform: translate(0, 0); } to { transform: translate(40px, 260px); } }
 /* 立ち絵の置き場(r1126-067)。上の端から文字の箱の上(名札の上)までの帯で、絵はその中に場面の見せ方(寄り・ふだん・引き)で置き、下の縁で切ってぼかす。
    大きさと位置は useXmasNovelPlace が決める(置くまでは見せない) */
 .mh-nv-fig { position: absolute; left: 0; right: 0; top: 0; height: 78%; overflow: hidden; pointer-events: none;

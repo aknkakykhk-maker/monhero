@@ -887,7 +887,7 @@ const CRASH_WATCH = (() => {
     const prev = crashWatchRead(CRASH_WATCH_KEY, null);
     const beat = prev && Number(prev.beat);
     const discarded = typeof document !== 'undefined' && document.wasDiscarded === true;
-    if (!discarded && prev && typeof prev === 'object' && prev.open === true && Number.isFinite(beat) && Date.now() - beat >= 0 && Date.now() - beat < CRASH_WATCH_STALE_MS) {
+    if (prev && typeof prev === 'object' && prev.open === true && Number.isFinite(beat) && Date.now() - beat >= 0 && Date.now() - beat < CRASH_WATCH_STALE_MS) {
       const since = Number(prev.since);
       const log = crashLogNormalize(crashWatchRead(CRASH_LOG_KEY, []));
       log.unshift({
@@ -897,13 +897,13 @@ const CRASH_WATCH = (() => {
         playedSec: Number.isFinite(since) ? Math.max(0, Math.round((beat - since) / 1000)) : 0,
         mem: Number.isFinite(Number(prev.mem)) ? Number(prev.mem) : null,
         device: crashWatchDevice(),
-        seen: false,
+        seen: discarded,
         song: typeof prev.song === 'string' ? prev.song : '',
         gb: crashWatchDeviceGb(),
         heap: crashWatchHeapLimit(),
         ver: typeof prev.ver === 'string' ? prev.ver : '',
         sent: false,
-        trail: crashTrailText(prev.trail)
+        trail: crashTrailText(discarded ? `discarded;${typeof prev.trail === 'string' ? prev.trail : ''}` : prev.trail)
       });
       crashWatchWrite(CRASH_LOG_KEY, crashLogNormalize(log));
     }
