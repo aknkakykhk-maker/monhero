@@ -4917,6 +4917,8 @@ const BEAT_QUEST_GEAR_CSS = `
 .mhqg-mats .shard{width:28px;height:28px}
 .mhqg-mats small{display:block;font-size:10px;color:#9aa6c8;line-height:1.2}
 .mhqg-mats small b{color:#eef2ff}.mhqg-mats small b.down{color:#f87171}
+.mhqg-mats small.wk{color:#7dd3fc;overflow:hidden;text-overflow:ellipsis}
+.mhqg-mats > div > span{min-width:0}
 .mhqg-warn{margin:0;font-size:11px;color:#fca5a5;text-align:center;white-space:nowrap;flex:none}
 .mhqg-tile .st{position:absolute;left:2px;top:2px;font-style:normal;font-size:11px;font-weight:900;line-height:14px;padding:0 3px;border-radius:6px;background:rgba(5,7,15,.85);color:#fb923c}
 .mhqg-stage.lit{background:repeating-conic-gradient(from 0deg at 50% 55%,rgba(253,224,71,.14) 0 10deg,transparent 10deg 30deg),#0a0f20}
@@ -6121,11 +6123,16 @@ const BeatQuestAwakeScreen = ({
     setSure(false);
     void beatQuestAwakenMember(key);
   };
-  const mat = (icon, name, have, need) => React.createElement("div", null, icon, React.createElement("span", null, name, React.createElement("small", {
+  const wk = beatQuestNormalizeWeekly(st.weekly, beatQuestWeekKey());
+  const left = k => Math.max(0, BEAT_QUEST_AWAKE_WEEKLY[k] - wk[k]);
+  const mat = (icon, name, have, need, k, from) => React.createElement("div", null, icon, React.createElement("span", null, name, React.createElement("small", {
     className: "num"
   }, React.createElement("b", {
     className: have < need ? 'down' : ''
-  }, have.toLocaleString()), " / ", need)));
+  }, have.toLocaleString()), " / ", need), React.createElement("small", {
+    className: "wk",
+    "data-beat-quest-awake-week": k
+  }, left(k) > 0 ? `今週あと${left(k)}(${from})` : '今週の分は受け取り済み')));
   const at = (base, cap) => beatQuestStatAt(base, cap).toLocaleString();
   return React.createElement("div", {
     "data-mh-screen": true,
@@ -6186,10 +6193,10 @@ const BeatQuestAwakeScreen = ({
   }, " ▶ ", at(sp.hp, nextCap)) : null))), c.cost ? React.createElement("div", {
     className: "mhqg-mats",
     "data-beat-quest-awake-mats": true
-  }, mat(BQG_SOUL, '覚醒の魂', st.mats.soul, c.cost.soul), mat(BQG_KEEPER, '番人の石', st.mats.keeper, c.cost.keeper)) : null, React.createElement("p", {
+  }, mat(BQG_SOUL, '覚醒の魂', st.mats.soul, c.cost.soul, 'soul', 'ボス'), mat(BQG_KEEPER, '番人の石', st.mats.keeper, c.cost.keeper, 'keeper', '回廊')) : null, React.createElement("p", {
     className: c.why === 'lv' || c.why === 'mats' ? 'mhqg-warn' : 'mhqg-note',
     "data-beat-quest-awake-why": c.why
-  }, c.why === 'max' ? '覚醒の段はここまで' : c.why === 'lv' ? `Lv.${c.cap} になると覚醒できる` : c.why === 'mats' ? '素材が足りない(魂は今週のボス・石は深層の番人)' : sure ? '素材は戻らない。もう一度押すと覚醒する' : '素材を使って Lv の上限を上げる')), React.createElement("div", {
+  }, c.why === 'max' ? '覚醒の段はここまで' : c.why === 'lv' ? `Lv.${c.cap} になると覚醒できる` : c.why === 'mats' ? '素材が足りない(魂は今週のボス・石は無限回廊の20階)' : sure ? '素材は戻らない。もう一度押すと覚醒する' : '素材を使って Lv の上限を上げる')), React.createElement("div", {
     className: "mhqg-ft"
   }, React.createElement(PlateButton, {
     "data-beat-quest-awake-go": true,
