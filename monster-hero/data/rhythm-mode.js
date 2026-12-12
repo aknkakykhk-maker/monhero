@@ -1919,19 +1919,23 @@ const rhythmScrollLocal=(chart,travelMs)=>{
 //   EASY:rhythmScrollFxChart(rhythmDecorChart(mhChart(…),COCONATSU_DECOR.EASY),FX)
 // at と lane は付けるスライドの始まり(時刻と最初の点のレーン)。飾りの時刻はそのスライドの始まりから終わりの間に収める(tools/mode/rhythm-note-decor-check.js)。
 // 書かない曲(既存の全曲)は今までとまったく同じ
+// ★ノーツを並べ直すのは、譜面を使うとき(mhLazyDerived)。起動のときに全部の飾り付きの譜面を組み立てていた(2026-12-12 r1211-031 続き 社長「まだ起動重い」)。
+//   中身・項目の並びは前と同じ(tools/mode/rhythm-chart-snapshot.js で確かめた)
 const rhythmDecorChart=(chart,list)=>{
   if(!chart||!Array.isArray(list)||!list.length)return chart;
-  const notes=chart.notes.map(note=>{
+  const notes=mhLazyDerived(()=>chart.notes.map(note=>{
     if(note.type!=='SLIDE'||!Array.isArray(note.slidePoints))return note;
     const hit=list.find(d=>Number(d.at)===Number(note.timeMs)&&Math.abs(Number(d.lane)-Number(note.slidePoints[0].lane))<1e-6);
     if(!hit||!Array.isArray(hit.strokes))return note;
     const decor=Object.freeze(hit.strokes.filter(st=>Array.isArray(st)&&st.length>=2).map(st=>Object.freeze(st.map(([timeMs,lane,subLaneWidth,easeCode])=>Object.freeze({timeMs,lane,subLaneWidth,
       ...(easeCode>0&&RHYTHM_SLIDE_EASES[easeCode]?{ease:RHYTHM_SLIDE_EASES[easeCode]}:{})})))));
     return decor.length?Object.freeze({...note,decor}):note;
-  });
-  const {level,durationMs,laneCount,notes:_n,totalNotes:_t,...rest}=chart;
+  }),()=>chart.totalNotes);
+  const {level,durationMs,laneCount,notes:_n,totalNotes:_t,...rest}=mhChartFields(chart);
   return mhChart(level,notes,durationMs,laneCount,rest);
 };
+// ★ノーツを並べ直す(組を決める・判定線に先に触れるノーツを移す)のは、譜面を使うとき(mhLazyDerived)。
+//   起動のときに演出のある譜面を全部組み立てていて、遅い端末で1秒近くかかっていた(2026-12-12 r1211-031 続き)。中身・項目の並びは前と同じ
 const rhythmScrollFxChart=(chart,fx)=>{
   if(!chart||!Array.isArray(fx)||!fx.length)return chart;
   const {changes,windows,quiet}=rhythmScrollFxBuild(fx);
@@ -1943,17 +1947,22 @@ const rhythmScrollFxChart=(chart,fx)=>{
   const follow=windows.filter(w=>w.speed>0);
   const groups=follow.length?Object.freeze({...RHYTHM_SCROLL_FX_GROUPS,[RHYTHM_SCROLL_FX_GROUP_FOLLOW]:Object.freeze(
     [...changes.filter(r=>!follow.some(w=>r[0]>=w[0]&&r[0]<w[1])),...follow.map(w=>[w[0],w.speed])].sort((x,y)=>x[0]-y[0]).map(r=>Object.freeze(r)))}):RHYTHM_SCROLL_FX_GROUPS;
-  let notes=chart.notes.filter(note=>!hits(quiet,note))
-    .map(note=>hits(follow,note)?{...note,scrollGroup:RHYTHM_SCROLL_FX_GROUP_FOLLOW}:hits(windows,note)?{...note,scrollGroup:RHYTHM_SCROLL_FX_GROUP}:note);
-  // 判定より前に判定線へ触れてしまうノーツを組1へ移す(移すと周りが変わらないので、1回で足りる。念のため3回まで)
-  for(let round=0;round<3;round++){
-    const early=new Set();
-    for(const travel of RHYTHM_SCROLL_FX_PROBE_TRAVEL)for(const n of rhythmScrollEarlyTouches(changes,notes,travel,groups))early.add(n);
-    if(!early.size)break;
-    notes=notes.map(note=>early.has(note)?{...note,scrollGroup:RHYTHM_SCROLL_FX_GROUP}:note);
-  }
-  const {level,durationMs,laneCount,notes:_n,totalNotes:_t,scrollChanges:_c,scrollGroups:_g,...rest}=chart;
-  return mhChart(level,notes.map(note=>Object.freeze(note)),durationMs,laneCount,{...rest,scrollChanges:Object.freeze(changes.map(r=>Object.freeze(r))),scrollGroups:groups,scrollFx:Object.freeze(fx.slice())});
+  const build=()=>{
+    let notes=chart.notes.filter(note=>!hits(quiet,note))
+      .map(note=>hits(follow,note)?{...note,scrollGroup:RHYTHM_SCROLL_FX_GROUP_FOLLOW}:hits(windows,note)?{...note,scrollGroup:RHYTHM_SCROLL_FX_GROUP}:note);
+    // 判定より前に判定線へ触れてしまうノーツを組1へ移す(移すと周りが変わらないので、1回で足りる。念のため3回まで)
+    for(let round=0;round<3;round++){
+      const early=new Set();
+      for(const travel of RHYTHM_SCROLL_FX_PROBE_TRAVEL)for(const n of rhythmScrollEarlyTouches(changes,notes,travel,groups))early.add(n);
+      if(!early.size)break;
+      notes=notes.map(note=>early.has(note)?{...note,scrollGroup:RHYTHM_SCROLL_FX_GROUP}:note);
+    }
+    return notes.map(note=>Object.freeze(note));
+  };
+  // 数は、静かにする区間のノーツを除いた数(組み立てずに数える)
+  const count=quiet.length?null:()=>chart.totalNotes;
+  const {level,durationMs,laneCount,notes:_n,totalNotes:_t,scrollChanges:_c,scrollGroups:_g,...rest}=mhChartFields(chart);
+  return mhChart(level,mhLazyDerived(build,count),durationMs,laneCount,{...rest,scrollChanges:Object.freeze(changes.map(r=>Object.freeze(r))),scrollGroups:groups,scrollFx:Object.freeze(fx.slice())});
 };
 // 空中のノーツの手ごたえ(試作・2026-10-10・社長「見た目にもっと力いれてほしい」)。色は "r,g,b" の文字列。
 // ピンセットくんの色の案で差し替えるのはここだけ(core=芯の白っぽい光・main=金・accent=差し色の水色)
@@ -6079,6 +6088,8 @@ const mhChartWith=(chart,over,z)=>{
 const rhythmChartHasNotes=chart=>!!chart&&(mhChartLazyOf(chart)?chart.totalNotes>0:Array.isArray(chart.notes)&&chart.notes.length>0);
 // いま持っている組み立て済みの譜面(検査・測り用)
 const mhLazyNotesStats=()=>({live:mhLazyNotesLive.length,builds:mhLazyNotesBuilds,keep:MH_LAZY_NOTES_KEEP});
+// 譜面の項目を写す。notes・totalNotes は取り出さない(組み立てを待つ譜面の getter を呼ぶと、その場で組み立ててしまう)
+const mhChartFields=chart=>{const out={};for(const k of Object.keys(chart))if(k!=='notes'&&k!=='totalNotes')out[k]=chart[k];return out;};
 const mhChart=(level,notes,durationMs,laneCount,extra)=>{
   if(notes&&notes.__mhLazyNotes===true){
     const z=notes;

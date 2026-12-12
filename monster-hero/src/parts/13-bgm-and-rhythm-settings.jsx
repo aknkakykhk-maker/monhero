@@ -863,6 +863,9 @@ const DEFAULT_RHYTHM_SETTINGS = Object.freeze({
   judgmentAtTap:false,
   // 演奏中は左上の曲名とジャケットを薄くする(2026-09-27)。始まって4秒で薄くなり、ポーズ中は元に戻る。目線を道に集めるため。既定は ON
   hudSongFade:true,
+  // 歌詞(2026-12-11 r1211-033 社長「歌詞も表示できるようにしたい」・演奏にも出す・既定は切)。歌詞のある曲だけ、判定ラインの下に今の行と次の行を出し、
+  // 歌っている所まで1字ずつ色が進む。新しい項目なので、保存値に無い人は既定(切)で補う。鑑賞のオプションでは既定が入(normalizeRhythmViewOptions)
+  lyricsDisplay:false,
   // ホールド・スライドを押せている指は、その指の道の光を出さず、帯を指の所からなぞるように光らせる(2026-11-02 社長・既定 ON)
   holdTrace:true,
   // 重いときは演出を自動で控えめにする(2026-09-27)。演奏中にカクつき続けたら、重い演出から一段ずつ下げる(保存値は変えない)。既定は ON
@@ -957,6 +960,7 @@ const RHYTHM_OPTION_HINTS = Object.freeze({
   'フルコンボ表示':'フルコンボ中はコンボの上に出す',
   '自己ベスト比':'ベストより上か下かを数字で出す',
   '演奏中は曲名を薄くする':'始まって4秒で左上を薄く',
+  '歌詞':'歌詞のある曲だけ・判定ラインの下に出る',
   'ホールド・スライドをなぞる光':'押している帯を光でなぞる',
   '両サイドのマスモン｜濃さ':'見づらい・重いときは薄く',
   '両サイドのマスモン｜動き':'演出量とは別に決まる',
@@ -1146,6 +1150,7 @@ const normalizeRhythmSettings = value => {
     climaxFx:typeof source.climaxFx==='boolean'?source.climaxFx:DEFAULT_RHYTHM_SETTINGS.climaxFx,
     judgmentAtTap:typeof source.judgmentAtTap==='boolean'?source.judgmentAtTap:DEFAULT_RHYTHM_SETTINGS.judgmentAtTap,
     hudSongFade:typeof source.hudSongFade==='boolean'?source.hudSongFade:DEFAULT_RHYTHM_SETTINGS.hudSongFade,
+    lyricsDisplay:typeof source.lyricsDisplay==='boolean'?source.lyricsDisplay:DEFAULT_RHYTHM_SETTINGS.lyricsDisplay,
     holdTrace:typeof source.holdTrace==='boolean'?source.holdTrace:DEFAULT_RHYTHM_SETTINGS.holdTrace,
     autoEffectDown:typeof source.autoEffectDown==='boolean'?source.autoEffectDown:DEFAULT_RHYTHM_SETTINGS.autoEffectDown,
     tapLight:RHYTHM_TAP_LIGHT_MODES.includes(source.tapLight)?source.tapLight:DEFAULT_RHYTHM_SETTINGS.tapLight,
@@ -1160,6 +1165,27 @@ const normalizeRhythmSettings = value => {
     stageTheme:RHYTHM_STAGE_THEME_CHOICES.some(([id])=>id===source.stageTheme)?source.stageTheme:DEFAULT_RHYTHM_SETTINGS.stageTheme,
     noteShape:RHYTHM_NOTE_SHAPE_CHOICES.some(([id])=>id===source.noteShape)?source.noteShape:DEFAULT_RHYTHM_SETTINGS.noteShape,
   };
+};
+// ===== 鑑賞専用のオプション(2026-12-11 r1211-032 社長「モンビーの鑑賞でもオプション設定がほしい。鑑賞専用のオプションとして扱いたい」) =====
+// 曲えらびの「🎧 この譜面を鑑賞する」(通常鑑賞・MV鑑賞)のときだけ効く。演奏の設定(mh_rhythm_settings_v1)とは別の新しいキーに持ち、
+// 鑑賞で変えても演奏の設定は変わらない(逆も同じ)。中身は演奏の設定と同じ形(normalizeRhythmSettings を通す)+ 鑑賞だけの項目。
+//   viewSongTitle … 左上の曲名とジャケットを出すか(鑑賞だけ・既定は出す)
+// 初めて使うとき(キーが無い・壊れている)は、その時の演奏の設定を写して保存する(写したあとは別々)。
+// 判定の文字・コンボ数は、前からある鑑賞の入/切(mh_rhythm_listen_judge_v1 / combo_v1)を引き継ぐ(そのキーは読むだけ)
+const RHYTHM_VIEW_OPTIONS_KEY = 'mh_rhythm_view_options_v1';
+const normalizeRhythmViewOptions = value => {
+  const source=value&&typeof value==='object'&&!Array.isArray(value)?value:{};
+  // 歌詞(r1211-033)は鑑賞では既定で出す。保存値に無い(この項目より前に作った鑑賞のオプション)ときも出す
+  return {...normalizeRhythmSettings(source), viewSongTitle:source.viewSongTitle!==false, lyricsDisplay:source.lyricsDisplay!==false};
+};
+// 保存値が鑑賞のオプションとして読めるか(読めないときは演奏の設定から作り直す)
+const rhythmViewOptionsSaved = value => !!value&&typeof value==='object'&&!Array.isArray(value)&&Object.keys(value).length>0;
+const rhythmViewOptionsFromPlay = (play, flags = {}) => {
+  const base=play&&typeof play==='object'?play:{};
+  const out={...base, viewSongTitle:true, lyricsDisplay:true};
+  if(typeof flags.judge==='boolean'){out.judgmentTextDisplay=flags.judge;if(!flags.judge)out.fastSlowDisplay=false;}
+  if(typeof flags.combo==='boolean')out.comboDisplay=flags.combo;
+  return normalizeRhythmViewOptions(out);
 };
 const emptyRhythmBestRecord = () => ({bestScore:0,maxCombo:0,played:false,clear:false,fullCombo:false,allExcellent:false,allMarvelous:false,judgments:Object.fromEntries(RHYTHM_JUDGMENT_IDS.map(id=>[id,0]))});
 const normalizeRhythmBestRecord = value => {

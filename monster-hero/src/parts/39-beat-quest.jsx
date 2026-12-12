@@ -44,6 +44,25 @@ const BEAT_QUEST_SPECIES = Object.freeze({
 });
 const BEAT_QUEST_SPECIES_IDS = Object.freeze(Object.keys(BEAT_QUEST_SPECIES));
 const BEAT_QUEST_DEFAULT_PARTY = Object.freeze(['Mocchi', 'Tiger', 'Pixie']);
+// 表に無い種族(育てたマスモンを連れてきたとき・段2を③で入れ直し)は、種族の元の数字の比だけを使ってこのモードの数字を作る。
+//   育てた能力値・ランク・レベルは使わない(r1211-022 Q3「見た目と名前だけ」)。属性は種族の名前から決める
+const BEAT_QUEST_ELEMENT_IDS = Object.freeze(['fire', 'water', 'wind', 'earth']);
+const beatQuestSpeciesOf = (id) => {
+  if (typeof id !== 'string') return null;
+  if (BEAT_QUEST_SPECIES[id]) return BEAT_QUEST_SPECIES[id];
+  const base = typeof ALL_PLAYER_MONSTERS === 'object' && ALL_PLAYER_MONSTERS ? ALL_PLAYER_MONSTERS[id] : null;
+  if (!base || base.debugOnly) return null;
+  let h = 0; for (const c of id) h = (h * 31 + c.charCodeAt(0)) >>> 0;
+  const atk = Math.max(10, Math.min(20, Math.round(8 + (Number(base.baseAtk) || 140) / 18)));
+  const hp = Math.max(70, Math.min(150, Math.round(50 + (Number(base.baseHp) || 500) / 10)));
+  const skill = (Number(base.baseHp) || 0) >= 700 ? 'heal' : (Number(base.baseGuts) || 0) >= 160 ? 'stall' : 'blast';
+  const skillName = base.unique && typeof base.unique.name === 'string' ? base.unique.name.slice(0, 10) : '必殺';
+  return Object.freeze({ id, el: BEAT_QUEST_ELEMENT_IDS[h % 4], atk, hp, skill, skillName });
+};
+// 隊員の経験値・付けた技のしまい場所の名前。種族の子は種族の名前、育てたマスモンから連れてきた子は「m:元の id」
+const BEAT_QUEST_FROM_RE = /^[\w:.-]{1,64}$/;
+const beatQuestMemberKey = (m) => (m && m.from ? `m:${m.from}` : (m && m.sp) || '');
+const beatQuestKeyOk = (k) => typeof k === 'string' && (!!BEAT_QUEST_SPECIES[k] || (/^m:/.test(k) && BEAT_QUEST_FROM_RE.test(k.slice(2))));
 
 // ボス(週替わり・月曜4時)。曲は無料のボス曲から。絵は敵の絵。弱点の属性が1つ
 const BEAT_QUEST_BOSSES = Object.freeze([
@@ -85,15 +104,27 @@ const beatQuestNormalizeParty = (raw) => {
   const list = raw && Array.isArray(raw.members) ? raw.members : [];
   const members = Array.from({ length: BEAT_QUEST_SLOTS }, (_, i) => {
     const m = list[i] && typeof list[i] === 'object' ? list[i] : null;
-    const sp = m && BEAT_QUEST_SPECIES[m.sp] ? m.sp : BEAT_QUEST_DEFAULT_PARTY[i];
-    const exp = m && Number.isFinite(Number(m.exp)) ? Math.max(0, Math.floor(Number(m.exp))) : 0;
-    const name = m && typeof m.name === 'string' && m.name.trim() ? m.name.trim().slice(0, 12) : '';
-    return { sp, exp, ...(name ? { name } : {}) };
+    // 育てたマスモンから連れてきた子(段2): 写すのは見た目(種族・染めた色)と名前だけ。from は元のマスモンの id(読むだけ・書かない)
+    const from = m && typeof m.from === 'string' && BEAT_QUEST_FROM_RE.test(m.from) ? m.from : '';
+    const okSp = m && (BEAT_QUEST_SPECIES[m.sp] || (from && beatQuestSpeciesOf(m.sp)));
+    const sp = okSp ? m.sp : BEAT_QUEST_DEFAULT_PARTY[i];
+    const exp = okSp && Number.isFinite(Number(m.exp)) ? Math.max(0, Math.floor(Number(m.exp))) : 0;
+    const name = okSp && typeof m.name === 'string' && m.name.trim() ? m.name.trim().slice(0, 12) : '';
+    // 染めた色は部位ごとの並び(空きの null にも意味がある)。並びを詰めずに、字でない物は null にする
+    const colors = okSp && from && Array.isArray(m.colors) ? m.colors.slice(0, 8).map((c) => (typeof c === 'string' && c.length <= 32 ? c : null)) : [];
+    return { sp, exp, ...(okSp && from ? { from } : {}), ...(name ? { name } : {}), ...(colors.some((c) => c !== null) ? { colors } : {}) };
   });
-  // 種族ごとの経験値(並びを替えても育てた分は残る)
+  // 経験値のしまい場所(並びを替えても育てた分は残る)。種族の名前か「m:元の id」
   const bank = {};
-  if (raw && raw.bank && typeof raw.bank === 'object') for (const id of BEAT_QUEST_SPECIES_IDS) { const v = Number(raw.bank[id]); if (Number.isFinite(v) && v > 0) bank[id] = Math.floor(v); }
-  return { members, bank };
+  if (raw && raw.bank && typeof raw.bank === 'object') for (const [k, x] of Object.entries(raw.bank)) { const v = Number(x); if (beatQuestKeyOk(k) && Number.isFinite(v) && v > 0) bank[k] = Math.floor(v); }
+  // 付けた技(ターン制・②。2026-12-11 に足した項目。無い・壊れている子は自動で選ぶ)。しまい場所ごとに技の id の文字だけを4つまで覚える
+  const techs = {};
+  if (raw && raw.techs && typeof raw.techs === 'object') for (const [k, x] of Object.entries(raw.techs)) {
+    if (!beatQuestKeyOk(k)) continue;
+    const list = Array.isArray(x) ? [...new Set(x.filter((y) => typeof y === 'string' && y.length > 0 && y.length <= 24))].slice(0, 4) : [];
+    if (list.length) techs[k] = list;
+  }
+  return { members, bank, ...(Object.keys(techs).length ? { techs } : {}) };
 };
 // 自己ベスト: { week, bossId, best(1回の戦いで与えた最大ダメージ), wins, plays }
 const beatQuestNormalizeBest = (raw, week = beatQuestWeekKey()) => {
@@ -104,7 +135,7 @@ const beatQuestNormalizeBest = (raw, week = beatQuestWeekKey()) => {
 
 // 隊員の今の強さ(種族の数字 × レベル)
 const beatQuestMemberStats = (m) => {
-  const sp = BEAT_QUEST_SPECIES[m && m.sp] || BEAT_QUEST_SPECIES.Mocchi;
+  const sp = beatQuestSpeciesOf(m && m.sp) || BEAT_QUEST_SPECIES.Mocchi;
   const lv = beatQuestLevelOf(m && m.exp).lv;
   return { sp: sp.id, el: sp.el, lv, atk: beatQuestStatAt(sp.atk, lv), hp: beatQuestStatAt(sp.hp, lv), skill: sp.skill, skillName: sp.skillName };
 };

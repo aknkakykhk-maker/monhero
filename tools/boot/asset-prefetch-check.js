@@ -125,8 +125,9 @@ const waitFor = async (page, fn, arg, timeout = 120000) => page.waitForFunction(
     check('SW が返した JS・CSS は、どれも一覧の版とぴったり同じ', badCode.length === 0, badCode.slice(0, 3).join(' '));
     await page.reload({ waitUntil: 'load' });
     await waitFor(page, () => typeof ASSET_CACHE !== 'undefined');
-    const codeHits = fromSw.filter(u => /game-system\.compiled\.js\?v=/.test(u)).length;
-    check('2回目に開くと、本体(game-system.compiled.js)が SW の置き場から返る', codeHits > 0, `${codeHits}回`);
+    // 本体は切れ端(game/*.js・2026-12-11)で読む。丸ごとの本体か切れ端のどちらかが置き場から返ればよい
+    const codeHits = fromSw.filter(u => /(game-system\.compiled\.js|\/game\/[^?]+\.js)\?v=/.test(u)).length;
+    check('2回目に開くと、本体(game-system.compiled.js か切れ端 game/*.js)が SW の置き場から返る', codeHits > 0, `${codeHits}回`);
     // 設定の「ダウンロード」が出る
     const opened = await page.evaluate(() => typeof ASSET_PACKS !== 'undefined' && ASSET_PACKS.map(p => p.id).join(','));
     check('まとまりは モンヒロビート・バトル・バトルカード・全部', opened === 'beat,battle,card,all', opened);
@@ -201,13 +202,16 @@ const waitFor = async (page, fn, arg, timeout = 120000) => page.waitForFunction(
       // 版のない取得(古い作りの <img>)でも、新しい中身が返る
       const got = await page.evaluate(async (p) => (await (await fetch(encodeURI(p))).arrayBuffer()).byteLength, target.path);
       check('版のない取得でも新しい中身が返る(古い絵が残らない)', got === newBody.length, `${got} / 新${newBody.length} / 旧${target.size}`);
-      const left = await page.evaluate(async (t) => {
+      // 古いものの掃除は、起動と取り合わないよう SW が一覧の変化から 15 秒ほど待って裏でする(2026-12-11 r1211-031)。消えるまで待つ
+      const look = () => page.evaluate(async (t) => {
         const cache = await caches.open('mh-assets-v1');
         return {
           old: !!(await cache.match(new URL(`${encodeURI(t.path)}?v=${t.v}`, location.href).href)),
           neu: !!(await cache.match(new URL(`${encodeURI(t.path)}?v=abcdef123456`, location.href).href)),
         };
       }, target);
+      let left = await look();
+      for (let i = 0; i < 30 && left.old; i++) { await page.waitForTimeout(1000); left = await look(); }
       check('古い版は自動で消える', !left.old);
       check('新しい版は使った時点で入る', left.neu);
       overrides.clear();

@@ -22,6 +22,7 @@
 | --- | --- | --- |
 | `monster-hero/src/game-system.jsx` | 3.5MB | 自動生成物。**読む必要がない**。直すのは `src/parts/*.jsx` |
 | `monster-hero/game-system.compiled.js` | 3.8MB | 同上。`node tools/build.js` が作る |
+| `monster-hero/game/*.js` | 合計16MB(60-app.js は2MB) | 本体の切れ端。`node tools/build.js`(`tools/game-chunks.js`)が作る |
 | `monster-hero/src/parts/60-app.jsx` | 1.4MB | `node tools/ctx.js read 60-app.jsx <名前>` で定義だけ切り出す |
 | `monster-hero/data/rhythm-mode.js` | 1.3MB | 譜面データ。曲IDで `node tools/ctx.js text <曲ID>` |
 | `monster-hero/data/changelog.js` | 0.7MB | 新しい項目は**先頭に足す**規則なので `head -80` で足りる |

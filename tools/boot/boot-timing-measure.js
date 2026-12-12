@@ -15,6 +15,7 @@
 //   止  = いちばん長くコマが止まった時間(本体の読み込みなどで画面が固まる)
 // --h2: HTTP/2 で配る(GitHub Pages に近い)。キャッシュありは測れないので --cold-only と組む。最初の1回はブラウザが温まらず遅いので、先頭に「ならし」の版を置く
 // GIF_DIR=<置き場>(FRAMES=1 と組む): 各版の1回目の動くGIF(幅320・GIF_SEC 秒)と 1〜20 秒の止め絵を書く
+// WARM=N: 2回目以降の起動を N 回くり返し、最後の回の数字を出す(コンパイルのキャッシュが効いた状態を見る)
 // FRAMES=1 で画面を毎コマ撮って明るさ(0〜255)を記録する(RAW=1 の JSON の film)。FRAMES_DIR=<置き場> でコマの絵も残す。
 // 版の取り出し方の例: git archive <コミット> monster-hero/index.html monster-hero/tailwind.css monster-hero/game-system.compiled.js monster-hero/data monster-hero/vendor | tar -x -C tools/out/bootver/<名前>
 const http = require('http'), http2 = require('http2'), path = require('path'), fs = require('fs');
@@ -75,7 +76,7 @@ const probe = () => {
     if (ready && R.marks.ready == null) {
       mark('ready');
       for (const e of performance.getEntriesByType('resource')) {
-        const n = e.name; const k = /boot-mocchi-walk/.test(n) ? 'walkImg' : /monsters\/mocchi\.png/.test(n) ? 'frontImg' : /title-screen-/.test(n) ? 'artImg' : /game-system\.compiled/.test(n) ? 'gameJs' : /tailwind\.css/.test(n) ? 'css' : null;
+        const n = e.name; const k = /boot-mocchi-walk/.test(n) ? 'walkImg' : /monsters\/mocchi\.png/.test(n) ? 'frontImg' : /title-screen-/.test(n) ? 'artImg' : /game-system\.compiled|\/game\/70-bootstrap/.test(n) ? 'gameJs' : /tailwind\.css/.test(n) ? 'css' : null;
         if (k && R.marks[k] == null) R.marks[k] = Math.round(e.responseEnd);
       }
     }
@@ -146,7 +147,9 @@ const seed = () => {
       const ctx = await browser.newContext({ ignoreHTTPSErrors: H2, viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, deviceScaleFactor: 2.75 });
       await ctx.addInitScript(seed);
       TAGNOW = `${v.name}-${i}-cold`; const cold = await once(ctx);
-      TAGNOW = `${v.name}-${i}-warm`; const warm = COLD_ONLY ? { marks: {} } : await once(ctx);
+      // WARM=N: 2回目以降を N 回くり返し、最後の回を「2回目」として出す(コンパイルのキャッシュは2〜3回目から効く)
+      let warm = { marks: {} };
+      if (!COLD_ONLY) for (let w = 0; w < Math.max(1, Number(process.env.WARM || 1)); w++) { TAGNOW = `${v.name}-${i}-warm`; warm = await once(ctx); }
       await ctx.close();
       for (const [kind, r] of [['1回目', cold], ['2回目', warm]]) out.push({ ver: v.name, kind, ...r.marks, dark: Math.round(r.dark), gap: r.maxGap, film: r.film });
       process.stderr.write(`${v.name} ${i + 1}/${RUNS}\n`);

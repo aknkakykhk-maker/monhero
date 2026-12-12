@@ -4,7 +4,8 @@
 //   作り手(beatQuestTechChart)は、技の id・型(habit)・威力・rank・段から、いつも同じ譜面を作る(同じ技は同じ譜面・覚えて上手くなれる)。
 //   譜面は今週のボスの曲の拍に合わせて置く(音はその曲の、技ごとに決まった区間)
 // ・ターン順は素早さ順・敵も含めて(Q3)。番が来た子の技(4つまで・Q6)を選ぶ
-// ・成績 = 判定の重みの平均。味方: ダメージ = 攻撃 × 威力 × (0.5 + 成績)。敵: 傷 = 威力 × (1 − 成績)。全体の技と1体の技がある(Q5)
+// ・成績 = 判定の重みの平均。効き目 = beatQuestEffOf(成績)(r1211-037・90% 以上で満点と同じ)。味方: ダメージ = 攻撃 × 威力 × (0.5 + 効き目)。敵: 傷 = 威力 × (1 − 効き目)。全体の技と1体の技がある(Q5)
+// ・技の譜面は通常の演奏より大きく難しく、型ごとの「変な動き」(止まる・速くなる・戻る)が付く(r1211-037・docs/progress/beat-quest-tech-hard-2026-12-11/README.md)
 // 技のデータは今ある技表(monster-hero/data/assistant-masmon-techs.js)を読むだけ。保存はしない(戦いの途中は画面が持つ)。
 
 // ── 曲の拍(今週のボスの曲)。解析(tools/mode/authoring/*-v3-audio.json の timing)から写した値 ──
@@ -12,7 +13,67 @@ const BEAT_QUEST_SONG_GRID = Object.freeze({
   sheriruth: Object.freeze({ bpm: 184.99, zeroMs: 711.6, endMs: 127000 }),
   humanoid: Object.freeze({ bpm: 159.005, zeroMs: 1267.2, endMs: 95000 }),
   evans: Object.freeze({ bpm: 184.975, zeroMs: 2135, endMs: 104000 }),
+  // 手下戦の曲(社長の決め r1211-035・追記「敵ごとに曲を変える」)。ゲームにある戦い向きの曲を、敵の種族ごとに決める(BEAT_QUEST_MINION_SONG_BY_SP)。
+  //   配信中のモンヒロビートの曲は、解析(tools/mode/authoring/*-v3-audio.json の timing)の値を写した。拍の確からしさ 0.8 以上・4拍子・BPM 140〜200・80秒以上・短い版とボスの曲は外す
+  sweet_trap: Object.freeze({ bpm: 170, zeroMs: 2072.6, endMs: 254000 }),
+  midnight_studio: Object.freeze({ bpm: 147.969, zeroMs: 1490, endMs: 213000 }),
+  nothing_without_you: Object.freeze({ bpm: 194.005, zeroMs: 83.1, endMs: 186000 }),
+  thunderbolt: Object.freeze({ bpm: 188.004, zeroMs: 280, endMs: 120000 }),
+  eiki_boss_remix: Object.freeze({ bpm: 154.164, zeroMs: 992.5, endMs: 214000 }),
+  haruka: Object.freeze({ bpm: 199.96, zeroMs: 104, endMs: 94000 }),
+  rising_hope: Object.freeze({ bpm: 190, zeroMs: 551.7, endMs: 86000 }),
+  coconatsu: Object.freeze({ bpm: 174.94, zeroMs: 3492, endMs: 95000 }),
+  neji_wa_ippon: Object.freeze({ bpm: 148.701, zeroMs: 1477.5, endMs: 139000 }),
+  dr_wily_stage_1: Object.freeze({ bpm: 179.989, zeroMs: 2377.8, endMs: 162000 }),
+  battle_5: Object.freeze({ bpm: 170.001, zeroMs: 423.9, endMs: 248000 }),
+  light_player: Object.freeze({ bpm: 187.995, zeroMs: 1116.6, endMs: 265000 }),
+  hopes_and_dreams: Object.freeze({ bpm: 170.68, zeroMs: 2057.8, endMs: 179000 }),
+  sad_song: Object.freeze({ bpm: 172.009, zeroMs: 99.5, endMs: 215000 }),
+  zenbu_hissatsuwaza: Object.freeze({ bpm: 193.367, zeroMs: 1236.1, endMs: 114000 }),
+  dullahan_clockwork: Object.freeze({ bpm: 152.002, zeroMs: 99.8, endMs: 288000 }),
+  three_y_three_s: Object.freeze({ bpm: 190.981, zeroMs: 1010.4, endMs: 121000 }),
+  '4u_hitasura': Object.freeze({ bpm: 144.993, zeroMs: 1442.8, endMs: 116000 }),
+  rpg: Object.freeze({ bpm: 174.998, zeroMs: 575.6, endMs: 241000 }),
+  almagest: Object.freeze({ bpm: 178.028, zeroMs: 18.6, endMs: 96000 }),
+  //   モンヒロバトルの戦いの曲(モンヒロビートの曲ではないので BGM の id で鳴らす)。拍は tools/mode/rhythm-audio-tempo-v3.js で測った値
+  bq_pro2: Object.freeze({ bpm: 173.86, zeroMs: 1230, endMs: 163000, bgm: 'original_pro_battle_02', name: 'プロ戦闘BGM 2' }),
+  bq_battle: Object.freeze({ bpm: 152.99, zeroMs: 625, endMs: 58000, bgm: 'original_battle', name: 'バトルテーマ' }),
 });
+// 敵の種族 → 手下戦の曲(同じ敵はいつも同じ曲)。表に無い種族は種族の名前から決まった1曲
+const BEAT_QUEST_MINION_SONG_BY_SP = Object.freeze({
+  Ark: 'almagest',
+  Dreamy: 'midnight_studio',
+  Eiki: 'eiki_boss_remix',
+  Ghost: 'dullahan_clockwork',
+  Golem: 'neji_wa_ippon',
+  Ham: 'coconatsu',
+  Iblis: 'nothing_without_you',
+  Illumine: 'light_player',
+  KenshiMocchi: 'zenbu_hissatsuwaza',
+  Kuromy: 'sweet_trap',
+  Kyubi: 'three_y_three_s',
+  MelWhip: 'hopes_and_dreams',
+  Melody: 'haruka',
+  Mia: 'rpg',
+  Mitarashi: 'rising_hope',
+  Mocchi: 'bq_battle',
+  Monol: 'dr_wily_stage_1',
+  Oboro: 'sad_song',
+  Orihime: 'haruka',
+  Pandora: 'battle_5',
+  Pixie: '4u_hitasura',
+  Plant: 'bq_pro2',
+  Snegurochka: 'coconatsu',
+  Spooky: 'dullahan_clockwork',
+  Suezo: 'rpg',
+  Tiger: 'thunderbolt',
+  Undine: 'rising_hope',
+  Yaobikuni: 'sad_song',
+  Yggdrasil: 'neji_wa_ippon',
+  Zan: 'zenbu_hissatsuwaza',
+});
+const BEAT_QUEST_MINION_SONGS = Object.freeze([...new Set(Object.values(BEAT_QUEST_MINION_SONG_BY_SP))]);
+const beatQuestMinionSongOf = (sp) => BEAT_QUEST_MINION_SONG_BY_SP[sp] || BEAT_QUEST_MINION_SONGS[beatQuestHash(String(sp)) % BEAT_QUEST_MINION_SONGS.length];
 // ターン制の敵役(今週のボス)。実装済みのマスモン(絵と技表がそろう)と曲
 const BEAT_QUEST_TURN_BOSSES = Object.freeze([
   Object.freeze({ id: 'kyubi', sp: 'Kyubi', name: 'キュービ', songId: 'sheriruth', hp: 1200, atk: 1.0, speed: 62 }),
@@ -65,6 +126,19 @@ const beatQuestAutoTechs = (sp, lv) => {
   for (const t of list) { if (out.length >= BEAT_QUEST_TECH_MAX) break; if (!out.includes(t)) out.push(t); }
   return out;
 };
+// 付けた技(②)。保存した4つのうち、いま覚えている物だけ。1つも無ければ自動で選ぶ
+const beatQuestLoadout = (sp, lv, saved) => {
+  const learned = beatQuestLearnedTechs(sp, lv);
+  const picked = Array.isArray(saved) ? saved.map((id) => learned.find((t) => t.id === id)).filter(Boolean).slice(0, BEAT_QUEST_TECH_MAX) : [];
+  return picked.length ? picked : beatQuestAutoTechs(sp, lv);
+};
+// ── ガッツ(②)。戦いの始めは満タン。技を使うと技表の guts だけ減り、ラウンドが回ると戻る。省エネは半分で済む ──
+const BEAT_QUEST_GUTS_MAX = 100;
+const BEAT_QUEST_GUTS_REGEN = 20; // ラウンドごとに戻る量
+const BEAT_QUEST_GUTS_REST = 45; // 「ためる」で余分に戻る量
+const BEAT_QUEST_REST_ID = '__rest';
+// 使うガッツ = 技表の guts × 1.5(省エネは半分)。大技(guts 40 以上)は続けて撃てない
+const beatQuestTechCost = (t) => { const g = Math.max(8, Math.round((Number(t && t.guts) || 20) * 1.5)); return t && t.habit === 'eco' ? Math.round(g / 2) : g; };
 // 譜面の重さ(★1〜3)。威力と rank から
 const beatQuestTechStars = (t) => Math.max(1, Math.min(3, Math.round(((Number(t.power) || 10) / 15 + (Number(t.rank) || 1) / 2) / 1.4)));
 // 型の呼び名
@@ -88,68 +162,200 @@ const beatQuestTechSection = (tech, songId) => {
   return { startMs, endMs: startMs + bars * barMs, beatMs, bars };
 };
 
-// ── 技の短い譜面の作り手(型ごとの形) ──
-// tier … 段(1 やさしい〜3 むずかしい)。foe … 敵の技(左右の手で受ける形を多めに)
-// 守る決まり: 同じ時刻は2つまで・同時の2つは左右に分ける・長押しの間はその側に置かない・最後のノーツは区間の終わりの1拍前まで
+// ── 技の短い譜面の作り手(型ごとの形・r1211-037 で難しくした) ──
+// 社長「技の譜面はもっと全体的にむずくしたほうがいい。基本オールエクセレントは当たり前ぐらいになっちゃうから、通常の譜面よりがっつりむずくしたほうがいい。
+//   変な動きするとボス曲みたいのいれたりとか」(r1211-037)。段1でも通常の演奏の MASTER 級、段3は HELL 級(空中つき)。
+// tier … 段(1〜3)。foe … 敵の技(両手で受ける同時押しを多めに)
+// 1拍ずつ「形」を選んで置く。形は型(habit)ごとの得意な物を多めに: 省エネ=16分の連打 / 精密=裏拍と隣り合う2レーンのトリル /
+//   会心=3連符と向きのあるフリック / 重撃=長押しと反対の手の刻み・同時押し / 削り=端から端へのスライドとジグザグ。段が上がると軽い拍が減り、16分と空中が増える
+// 守る決まり(手の決まり・tools/mode/CLAUDE.md): 同じ時刻は2つまで・同時の2つは左右の手に分ける・同じ側の押し始めは 95ms 以上・
+//   長押しとスライドの間はその側に置かない・同じ側で地上⇔空中は 160ms 以上・最後のノーツは区間の終わりの1拍前まで
+const BEAT_QUEST_TIER_SHAPE = Object.freeze({
+  1: Object.freeze({ light: 0.42, up16: 0, air: 0, accent: 0.4 }),
+  2: Object.freeze({ light: 0.28, up16: 0.1, air: 0.08, accent: 0.6 }),
+  3: Object.freeze({ light: 0.15, up16: 0.22, air: 0.14, accent: 0.8 }),
+});
+// 型ごとの形の出やすさ
+const BEAT_QUEST_HABIT_CELLS = Object.freeze({
+  eco: Object.freeze({ alt16: 4, alt8: 3, chord8: 2, tri: 2, off: 1 }),
+  sure: Object.freeze({ off: 4, trill: 4, gallop: 3, alt8: 2, chord8: 1 }),
+  crit: Object.freeze({ tri: 4, flick: 4, alt16: 2, chord8: 2, gallop: 1 }),
+  heavy: Object.freeze({ hold: 5, chord8: 4, alt8: 1, alt16: 2, flick: 1 }),
+  drain: Object.freeze({ slide: 4, zig: 4, flick: 2, alt8: 1, off: 1 }),
+});
 const beatQuestTechChart = (tech, songId, tier = 2, foe = false) => {
   const sec = beatQuestTechSection(tech, songId); if (!sec) return null;
-  const rnd = beatQuestRng(beatQuestHash(`${tech.id}|${songId}|${tier}|${foe ? 'f' : 'a'}`));
+  const T = Math.max(1, Math.min(3, Number(tier) || 2));
+  const rnd = beatQuestRng(beatQuestHash(`${tech.id}|${songId}|${T}|${foe ? 'f' : 'a'}`));
   const b = sec.beatMs, t0 = sec.startMs + BEAT_QUEST_TURN_LEAD_BEATS * b, tEnd = sec.endMs - b;
-  const dens = [0, 0.55, 0.8, 1][Math.max(1, Math.min(3, tier))] * (0.8 + beatQuestTechStars(tech) * 0.12);
+  const stars = beatQuestTechStars(tech), big = stars >= 3 || (Number(tech.rank) || 1) >= 4;
+  const shape = BEAT_QUEST_TIER_SHAPE[T];
+  const airP = T === 1 ? 0 : (T === 3 || big || foe ? shape.air : 0);
   const notes = [];
   const side = (l) => (l < 3 ? 0 : 1);
-  const busy = [0, 0]; // その側の長押しが終わる時刻
-  const lanePick = (s) => (s === 0 ? Math.floor(rnd() * 3) : 3 + Math.floor(rnd() * 3));
-  const put = (type, t, lane, extra = {}) => { if (t > tEnd) return; notes.push({ type, timeMs: Math.round(t), lane, subLane: lane * 2, subLaneWidth: 2, ...extra }); };
-  const free = (s, t) => busy[s] <= t - 40;
+  const last = [-1e9, -1e9], busy = [-1e9, -1e9], lastSky = [false, false], lastLane = [1, 4];
+  const lanePick = (s, near = false) => {
+    const lo = s === 0 ? 0 : 3;
+    let l = lo + Math.floor(rnd() * 3);
+    if (!near && l === lastLane[s] && rnd() < 0.7) l = lo + ((l - lo + 1 + Math.floor(rnd() * 2)) % 3); // 同じレーンの続けすぎを避け、手を動かす
+    return l;
+  };
+  // 1つ置く(手の決まりに合わない物は置かない)
+  const hit = (t, s, o = {}) => {
+    t = Math.round(t); const type = o.type || 'TAP'; const endT = o.endT ? Math.round(Math.min(tEnd, o.endT)) : 0;
+    if (t < t0 - 1 || t > tEnd) return false;
+    if (busy[s] > t - 40 || t - last[s] < 95) return false;
+    const sky = !!o.sky;
+    if (sky !== lastSky[s] && t - Math.max(last[s], busy[s]) < 160) return false;
+    if ((type === 'HOLD' || type === 'SLIDE') && endT - t < b * 0.75) return false;
+    const lane = Number.isFinite(o.lane) ? o.lane : lanePick(s);
+    const n = { type, timeMs: t, lane, subLane: lane * 2, subLaneWidth: 2 };
+    if (type === 'HOLD') n.endTimeMs = endT;
+    if (type === 'SLIDE') { const to = o.to; Object.assign(n, { endTimeMs: endT, endLane: to, slidePoints: [{ timeMs: t, lane, subLaneWidth: 2 }, ...(o.mid ? [{ timeMs: Math.round((t + endT) / 2), lane: o.mid, subLaneWidth: 2 }] : []), { timeMs: endT, lane: to, subLaneWidth: 2 }] }); delete n.subLane; }
+    if (type === 'FLICK' && o.dir) { n.flickDir = o.dir; n.subLane = s === 0 ? 1 + Math.floor(rnd() * 3) : 6 + Math.floor(rnd() * 3); n.subLaneWidth = 3; n.lane = Math.floor((n.subLane + 1) / 2); } // 向きのあるフリックは公開中の譜面と同じく幅3(端に寄せすぎない)
+    if (sky) n.skyHeight = 1;
+    notes.push(n);
+    last[s] = t; lastSky[s] = sky; lastLane[s] = type === 'SLIDE' ? o.to : lane;
+    if (endT) busy[s] = endT;
+    return true;
+  };
+  const other = (s) => 1 - s;
+  // 1拍の形。t … 拍の頭。s … 先に打つ手。sky … 空中で打つか
+  const cells = {
+    alt8: (t, s, sky) => { hit(t, s, { sky }); hit(t + b / 2, other(s), { sky }); },
+    alt16: (t, s, sky) => { for (let k = 0; k < 4; k++) hit(t + (k * b) / 4, k % 2 ? other(s) : s, { sky }); },
+    chord8: (t, s, sky) => { hit(t, s, { sky }); hit(t, other(s), { sky }); hit(t + b / 2, s, { sky }); },
+    tri: (t, s, sky) => { for (let k = 0; k < 3; k++) hit(t + (k * b) / 3, k % 2 ? other(s) : s, { sky }); },
+    off: (t, s, sky) => { hit(t + b / 4, other(s), { sky }); hit(t + b / 2, s, { sky }); hit(t + (3 * b) / 4, other(s), { sky }); },
+    gallop: (t, s, sky) => { hit(t, s, { sky }); hit(t + (3 * b) / 4, other(s), { sky }); },
+    trill: (t, s, sky) => { const a = s === 0 ? 2 : 3, z = s === 0 ? 3 : 2; for (let k = 0; k < 4; k++) hit(t + (k * b) / 4, k % 2 ? other(s) : s, { lane: k % 2 ? z : a, sky }); },
+    zig: (t, s, sky) => { // 端から端へ、左右の手で渡す
+      const seq = s === 0 ? [0, 3, 1, 4] : [5, 2, 4, 1];
+      for (let k = 0; k < 4; k++) { const l = seq[k]; hit(t + (k * b) / 4, side(l), { lane: l, sky }); }
+    },
+    flick: (t, s, sky) => {
+      const dir = s === 0 ? 'left' : 'right';
+      hit(t, s, { type: 'FLICK', dir, sky });
+      if (T >= 2 && rnd() < 0.4 + 0.2 * T) hit(t, other(s), { type: 'FLICK', dir: dir === 'left' ? 'right' : 'left', sky }); // 両手で外へ払う
+      else hit(t + b / 2, other(s), { sky });
+      if (T === 3) hit(t + (3 * b) / 4, s, { sky });
+    },
+    hold: (t, s) => { // 長押しのあいだ、反対の手で刻む
+      const hl = T === 3 ? 2 : 1 + Math.floor(rnd() * 2);
+      const ok = hit(t, s, { type: 'HOLD', endT: t + hl * b });
+      const step = T >= 2 ? b / 2 : b / 2;
+      for (let x = t; x < t + hl * b + 1; x += step) hit(x, other(s), {});
+      if (ok && T >= 2) hit(t + hl * b + b / 2, s, {}); // 離した後すぐに次
+      return hl;
+    },
+    slide: (t, s) => { // 片手は端から端へなぞり、反対の手で刻む
+      const lo = s === 0 ? 0 : 3, from = s === 0 ? lo : lo + 2, to = s === 0 ? lo + 2 : lo;
+      const len = T === 1 ? 1 : 2;
+      hit(t, s, { type: 'SLIDE', lane: from, to, mid: T === 3 ? from : undefined, endT: t + len * b });
+      for (let x = t + b / 2; x < t + len * b + 1; x += b / 2) hit(x, other(s), {});
+      return len;
+    },
+  };
+  const weights = BEAT_QUEST_HABIT_CELLS[tech.habit] || BEAT_QUEST_HABIT_CELLS.eco;
+  const pick = () => {
+    const list = Object.entries(weights).map(([k, w]) => [k, w + (foe && k === 'chord8' ? 3 : 0)]);
+    let r = rnd() * list.reduce((s0, [, w]) => s0 + w, 0);
+    for (const [k, w] of list) { r -= w; if (r < 0) return k; }
+    return list[0][0];
+  };
   let s = rnd() < 0.5 ? 0 : 1;
-  const habit = tech.habit;
-  for (let t = t0; t <= tEnd;) {
-    if (habit === 'eco') { // 省エネ: 4分のタップを左右に
-      if (rnd() < 0.85 * dens + 0.15 && free(s, t)) put('TAP', t, lanePick(s));
-      s = 1 - s; t += b;
-    } else if (habit === 'sure') { // 精密: 8分の刻みを、隣り合う2レーンで正確に
-      const base = s === 0 ? 1 : 3;
-      for (let k = 0; k < 4 && t <= tEnd; k++) { if (rnd() < dens && free(s, t)) put('TAP', t, base + (k % 2)); t += b / 2; }
-      s = 1 - s;
-    } else if (habit === 'crit') { // 会心: 3連符の3連打の山と、締めのフリック(同じ側の押し始めは 90ms 以上あける・手の決まり)
-      if (free(s, t)) { const l = lanePick(s); for (let k = 0; k < 3; k++) put('TAP', t + (k * b) / 3, Math.max(0, Math.min(5, l + (s === 0 ? k % 2 : -(k % 2))))); }
-      if (rnd() < 0.5 * dens && free(1 - s, t + b)) put('FLICK', t + b, lanePick(1 - s)); // フリックは向き無し(上へ払う・今の譜面でいちばん多い形)
-      s = 1 - s; t += 2 * b;
-    } else if (habit === 'heavy') { // 重撃: 長押しと、反対の手の同時押し
-      const hl = 1 + Math.floor(rnd() * 2), lane = lanePick(s);
-      if (free(s, t)) { put('HOLD', t, lane, { endTimeMs: Math.round(Math.min(tEnd, t + hl * b)) }); busy[s] = t + hl * b; }
-      for (let k = 0; k <= hl; k++) { const tt = t + k * b; if (rnd() < dens && free(1 - s, tt)) put('TAP', tt, lanePick(1 - s)); }
-      s = 1 - s; t += (hl + 1) * b;
-    } else { // 削り(drain): 端から端へ渡るジグザグと、終わりのフリック
-      const dir = s === 0 ? 1 : -1; let l = s === 0 ? 0 : 5;
-      for (let k = 0; k < 4 && t <= tEnd; k++) { if (rnd() < dens + 0.1) put('TAP', t, l); l = Math.max(0, Math.min(5, l + dir)); t += b / 2; }
-      if (rnd() < 0.6) put('FLICK', t, l);
-      s = 1 - s; t += b;
-    }
-    // 敵の技: 両手で受ける同時押しを少し足す
-    if (foe && rnd() < 0.25 * dens) { const tt = Math.round(t); if (tt <= tEnd && free(0, tt) && free(1, tt) && !notes.some((n) => Math.abs(n.timeMs - tt) < 40)) { put('TAP', tt, lanePick(0)); put('TAP', tt, lanePick(1)); } }
+  const beats = Math.floor((tEnd - t0) / b + 1e-6);
+  // 濃い形(1拍に3〜4つ)は続けすぎない(息つぎ)。空中の拍は段ごとに上限(固まって極端に重い技を作らない)
+  const DENSE = new Set(['alt16', 'trill', 'zig', 'tri', 'off']);
+  const airMax = [0, 0, 3, 5][T];
+  let prevDense = false, airBeats = 0;
+  for (let k = 0; k <= beats;) {
+    const t = t0 + k * b;
+    const accent = (k % 4 === 0 && k > 0) && rnd() < shape.accent; // 小節の頭は両手の同時押し
+    if (rnd() < shape.light) { hit(t, s); s = other(s); k += 1; prevDense = false; continue; }
+    let c = pick();
+    if ((c === 'alt8' || c === 'gallop') && rnd() < shape.up16) c = c === 'alt8' ? 'alt16' : 'off';
+    if (c === 'alt16' && b < 335 && rnd() < 0.35) c = 'tri'; // 速い曲(約180BPM 以上)の16分は少し控える
+    if (prevDense && DENSE.has(c) && rnd() < [0, 0.75, 0.6, 0.5][T]) c = 'alt8';
+    prevDense = DENSE.has(c);
+    const sky = airP > 0 && airBeats < airMax && !DENSE.has(c) && c !== 'hold' && c !== 'slide' && rnd() < airP * 1.6; // 空中は8分・同時押し・フリックの形だけ
+    if (sky) airBeats++;
+    if (accent && c !== 'hold' && c !== 'slide') { hit(t, other(s), { sky }); }
+    const used = cells[c](t, s, sky);
+    s = other(s); k += Number.isFinite(used) ? used + (c === 'hold' && T < 2 ? 1 : 0) : 1;
   }
-  // 同じ時刻は2つまで・同じ側に2つ並ばない(作り手の決まりの念押し)
+  // 敵の技: 締めに両手で受ける同時押し
+  if (foe) { const t = t0 + beats * b; hit(t, 0, {}); hit(t, 1, {}); }
   notes.sort((a, z) => a.timeMs - z.timeMs || a.lane - z.lane);
-  const out = [];
-  for (const n of notes) {
-    const same = out.filter((o) => Math.abs(o.timeMs - n.timeMs) < 30);
-    if (same.length >= 2 || same.some((o) => side(o.lane) === side(n.lane))) continue;
-    if (out.some((o) => o.type === 'HOLD' && side(o.lane) === side(n.lane) && n.timeMs > o.timeMs - 30 && n.timeMs < o.endTimeMs + 40)) continue;
-    out.push(n);
+  const out = notes;
+  // くじで間引かれすぎて4つに満たないときだけ、空いた拍へ左右交互にタップを足す
+  for (let t = t0, k = 0; out.length < 4 && t <= tEnd; t += b, k++) {
+    const lane = k % 2 === 0 ? 1 : 4, sd = side(lane);
+    if (out.some((o) => Math.abs(o.timeMs - t) < 150 || ((o.type === 'HOLD' || o.type === 'SLIDE') && side(o.lane) === sd && t > o.timeMs - 30 && t < o.endTimeMs + 40))) continue;
+    out.push({ type: 'TAP', timeMs: Math.round(t), lane, subLane: lane * 2, subLaneWidth: 2 });
+    out.sort((a, z) => a.timeMs - z.timeMs || a.lane - z.lane);
   }
-  const level = [0, 8, 14, 20][Math.max(1, Math.min(3, tier))] + beatQuestTechStars(tech) * 2;
-  return { notes: Object.freeze(out.map((n) => Object.freeze(n))), totalNotes: out.length, durationMs: Math.round(sec.endMs), laneCount: 6, level, section: sec };
+  const level = [0, 28, 36, 44][T] + stars * 2;
+  const fx = beatQuestTechFx(tech, sec, T, foe, stars);
+  return { notes: Object.freeze(out.map((n) => Object.freeze(n))), totalNotes: out.length, durationMs: Math.round(sec.endMs), laneCount: 6, level, section: sec, fx };
+};
+
+// ── 技の「変な動き」(ボス曲のような流れの演出・r1211-037)。今ある変動の口(rhythmScrollFxChart)の書き方で返す ──
+// 型ごとの持ち味: 精密=だんだん速く(速さが変わる) / 省エネ=速い・遅いが拍ごとに揺れる / 削り=行って戻る(揺れる) / 重撃=重く遅く・止まる / 会心=止まって一気に来る。
+// 強い技(★3・rank 4 以上)・敵の技・段が上がるほど激しく(重ねる・止まって一気に来る・逆へ戻ってから来る)。
+// 範囲は公開中のボス曲と同じ物差し(rhythm-scroll-fx-check.js ⑧): 一気に来るのは止まり始めから2.5拍以上・山15倍まで・続ける速さ0.5〜1.6倍。
+//   なので「一気に来る」は長めに止まって(1.75拍)短く来る(0.9拍)。beat-quest-turn-check.js が全技で同じ物差しを当てる
+const beatQuestTechFx = (tech, sec, T, foe, stars) => {
+  const b = sec.beatMs, base = sec.startMs + BEAT_QUEST_TURN_LEAD_BEATS * b;
+  const at = (k) => Math.round(base + k * b);
+  const span = Math.floor((sec.endMs - b - base) / b); // 使える拍の数
+  const score = (T - 1) + (stars - 1) + ((Number(tech.rank) || 1) >= 4 ? 1 : 0) + (foe ? 1 : 0);
+  const fx = [];
+  const theme = (k, strong) => {
+    if (k + 4 > span) return;
+    const h = tech.habit;
+    if (h === 'sure') { fx.push({ at: at(k), kind: 'ease', from: 1, to: strong ? 1.6 : 1.4, len: Math.round(2 * b) }, { at: at(k + 3), kind: 'ease', from: strong ? 1.6 : 1.4, to: 1, len: Math.round(b) }); }
+    else if (h === 'eco') { fx.push({ at: at(k), kind: 'speed', to: 1.45 }, { at: at(k + 1), kind: 'speed', to: 0.7 }, { at: at(k + 2), kind: 'speed', to: strong ? 1.55 : 1.3 }, { at: at(k + 3), kind: 'speed', to: 1 }); }
+    else if (h === 'drain') { fx.push({ at: at(k), kind: 'back', len: Math.round(3 * b), amount: strong ? 0.12 : 0.08 }); }
+    else if (h === 'heavy') { fx.push(strong ? { at: at(k), kind: 'stop', len: Math.round(b) } : { at: at(k), kind: 'ease', from: 1, to: 0.6, len: Math.round(b) }); if (!strong) fx.push({ at: at(k + 2), kind: 'ease', from: 0.6, to: 1, len: Math.round(b) }); }
+    else { fx.push({ at: at(k), kind: 'stop', len: Math.round(1.75 * b), hold: true }, { at: Math.round(base + (k + 1.75) * b), kind: 'rush', len: Math.round(0.9 * b) }); }
+  };
+  // 激しい大技: 逆へ戻ったまま止まり、奥から一気に来る(LAMIA の書き方と同じ並び)
+  const wild = (k) => {
+    if (k + 4 > span) return;
+    fx.push({ at: at(k), kind: 'backHold', len: Math.round(b), amount: 0.25, hold: true }, { at: at(k + 1), kind: 'stop', len: Math.round(b), hold: true }, { at: at(k + 2), kind: 'rush', len: Math.round(0.9 * b) });
+  };
+  if (score <= 1) theme(Math.max(2, Math.floor(span / 2) - 2), false);
+  else if (score <= 3) { theme(2, false); theme(Math.max(8, span - 6), score === 3); }
+  else { theme(2, true); if (foe || score >= 5) wild(Math.max(8, span - 6)); else theme(Math.max(8, span - 6), true); }
+  // 重ならない物だけ(念のため)
+  return Object.freeze(fx.filter((f) => f.at >= sec.startMs && f.at < sec.endMs - b).map((f) => Object.freeze(f)));
+};
+// 演出を譜面へ付ける(ゲームでは rhythm-mode.js の変動の口がある。無いとき・演出が無いときはそのまま)
+const beatQuestWithFx = (chart) => {
+  if (!chart || !Array.isArray(chart.fx) || !chart.fx.length || typeof rhythmScrollFxChart !== 'function') return chart;
+  return rhythmScrollFxChart(chart, chart.fx);
 };
 
 // 演奏画面へ渡す「曲」(その技の短い譜面だけを持つ)。音は今週のボスの曲。atMs から鳴らし、playDurationMs で終わる
-const beatQuestTechSong = (tech, boss, tier, foe, diffId) => {
-  const song = typeof RHYTHM_SONGS !== 'undefined' ? RHYTHM_SONGS.find((s) => s.songId === boss.songId) : null;
-  const chart = beatQuestTechChart(tech, boss.songId, tier, foe);
+// short … 削られた敵の技(②)。譜面の頭から6割だけ
+const beatQuestShortChart = (chart) => {
+  const cut = chart.section.startMs + (chart.section.endMs - chart.section.startMs) * 0.6;
+  const notes = chart.notes.filter((n) => (Number(n.endTimeMs) || n.timeMs) <= cut);
+  const fx = Array.isArray(chart.fx) ? chart.fx.filter((f) => f.at < cut - chart.section.beatMs * 3) : [];
+  return { ...chart, notes: Object.freeze(notes), totalNotes: notes.length, durationMs: Math.round(cut), section: { ...chart.section, endMs: cut }, fx: Object.freeze(fx) };
+};
+const beatQuestTechSong = (tech, boss, tier, foe, diffId, short = false) => {
+  const rs = typeof RHYTHM_SONGS !== 'undefined' ? RHYTHM_SONGS.find((s) => s.songId === boss.songId) : null;
+  const g = BEAT_QUEST_SONG_GRID[boss.songId];
+  // 手下戦の曲はモンヒロビートの曲ではないので、BGM の id で鳴らす(ジャケットは無し)
+  const song = rs || (g && g.bgm ? { bgmTrackId: g.bgm, artwork: '' } : null);
+  const full = beatQuestTechChart(tech, boss.songId, tier, foe);
+  const chart = beatQuestWithFx(full && short ? beatQuestShortChart(full) : full);
   if (!song || !chart) return null;
+  // 演奏は最後のノーツのすぐあとで終える(r1211-036・間を空けずに戦いの画面へ戻る)
   return {
-    song: Object.freeze({ songId: `beat_quest_${boss.songId}`, displayName: tech.name, bgmTrackId: song.bgmTrackId, artwork: song.artwork, playDurationMs: chart.section.endMs + 300, difficulties: Object.freeze({ [diffId]: Object.freeze(chart) }) }),
+    song: Object.freeze({ songId: `beat_quest_${boss.songId}`, displayName: tech.name, bgmTrackId: song.bgmTrackId, artwork: song.artwork, playDurationMs: Math.min(chart.section.endMs + 300, Math.max(0, ...chart.notes.map((n) => Number(n.endTimeMs) || n.timeMs)) + 260), difficulties: Object.freeze({ [diffId]: Object.freeze(chart) }) }),
     atMs: Math.max(0, Math.round(chart.section.startMs - 400)),
     chart,
   };
@@ -165,18 +371,45 @@ const beatQuestRateOf = (result) => {
   return n > 0 ? w / n : 0;
 };
 
+// 型ごとの成績(②)。精密は GREAT・GOOD を高く数える。会心は MARVELOUS が55%以上で会心(2倍・r1211-037 で譜面が難しくなったので7割から下げた)
+const BEAT_QUEST_CRIT_MARV = 0.55;
+// 効き目(r1211-037): 譜面を大きく難しくしたので、満点でなくても戦えるよう、成績をそのまま使わず効き目へ直す。
+//   成績 15% 以下は 0・90% 以上で満点と同じ効き目。その間はゆるい曲線(中くらいの成績でも効きやすい)。
+//   例: 成績 50% → 効き目 0.54 / 70% → 0.78 / 80% → 0.89 / 85% → 0.95
+const beatQuestEffOf = (rate) => { const r = Math.max(0, Math.min(1, Number(rate) || 0)); const x = Math.max(0, Math.min(1, (r - 0.15) / 0.75)); return Math.round(Math.pow(x, 0.8) * 1000) / 1000; };
+const BEAT_QUEST_RATE_W_SURE = Object.freeze({ ...BEAT_QUEST_RATE_W, GREAT: 0.85, GOOD: 0.55 });
+const beatQuestPerfOf = (result, habit) => {
+  const j = result && result.judgments && typeof result.judgments === 'object' ? result.judgments : {};
+  const W = habit === 'sure' ? BEAT_QUEST_RATE_W_SURE : BEAT_QUEST_RATE_W;
+  let n = 0, w = 0;
+  for (const [k, v] of Object.entries(W)) { const c = Math.max(0, Number(j[k]) || 0); n += c; w += c * v; }
+  const marv = Math.max(0, Number(j.MARVELOUS) || 0);
+  // 判定ごとの数(攻撃の場面で「集まる光」に使う・r1211-036)
+  const jc = {}; for (const k of Object.keys(BEAT_QUEST_RATE_W)) { const c = Math.max(0, Math.floor(Number(j[k]) || 0)); if (c) jc[k] = c; }
+  return { rate: n > 0 ? w / n : 0, crit: habit === 'crit' && n > 0 && marv / n >= BEAT_QUEST_CRIT_MARV, jc };
+};
+
 // ── 戦いの組み立てと進め方(純粋な関数。状態を返す) ──
 // 味方 3体 + 敵 1体。素早さ: 種族の元のガッツ(足の速さの代わり)とレベルから
 const beatQuestSpeedOf = (sp, lv) => { const m = beatQuestMonOf(sp); const base = m ? Number(m.baseGuts) || 120 : 120; return Math.round(30 + base / 5 + (Number(lv) || 1)); };
-const beatQuestTurnStart = ({ party, boss, tier = 2 }) => {
-  const members = party.members.map((m) => {
+// boss … 敵(今週のボス、または遠征の手下など。kind が無ければボス)。carry … 前の戦いから持ち越す体力([{hp}])
+// equip … { gear, loadout }(装備・③)。無ければ装備なし
+const beatQuestTurnStart = ({ party, boss, tier = 2, carry = null, equip = null }) => {
+  const members = party.members.map((m, i) => {
     const st = typeof beatQuestMemberStats === 'function' ? beatQuestMemberStats(m) : { sp: m.sp, lv: 1, atk: 14, hp: 100 };
-    return { sp: m.sp, name: m.name || '', lv: st.lv, atk: st.atk, hpMax: st.hp, hp: st.hp, speed: beatQuestSpeedOf(m.sp, st.lv), techs: beatQuestAutoTechs(m.sp, st.lv).map((t) => t.id) };
+    const key = typeof beatQuestMemberKey === 'function' ? beatQuestMemberKey(m) : m.sp;
+    const fx = equip ? beatQuestGearFx(equip.loadout, equip.gear, key) : {};
+    const atk = Math.max(1, Math.round(st.atk * (1 + (fx.atk || 0)))), hpMax = Math.max(1, Math.round(st.hp * (1 + (fx.hp || 0))));
+    const c = Array.isArray(carry) && carry[i] && Number.isFinite(carry[i].hp) ? Math.max(0, Math.min(hpMax, Math.round(carry[i].hp))) : hpMax;
+    const saved = party.techs && party.techs[key];
+    return { sp: m.sp, name: m.name || '', ...(m.from ? { from: m.from } : {}), ...(m.colors ? { colors: m.colors } : {}), ...(Object.keys(fx).length ? { fx } : {}), lv: st.lv, atk, hpMax, hp: c, guts: BEAT_QUEST_GUTS_MAX, speed: beatQuestSpeedOf(m.sp, st.lv), techs: beatQuestLoadout(m.sp, st.lv, saved).map((t) => t.id) };
   });
-  const foeTechs = [...beatQuestTechsOf(boss.sp)].filter((t) => t.rank <= 3 + tier - 1).sort((a, b) => a.rank - b.rank || a.power - b.power).slice(-5).map((t) => t.id);
-  const foe = { sp: boss.sp, name: boss.name, hpMax: Math.round(boss.hp * [0, 0.7, 1, 1.35][tier]), hp: 0, speed: boss.speed, techs: foeTechs, atk: boss.atk };
+  const kind = boss.kind || 'boss';
+  const maxRank = kind === 'minion' ? tier + 1 : kind === 'boss' ? tier + 2 : tier + 2;
+  const foeTechs = [...beatQuestTechsOf(boss.sp)].filter((t) => t.rank <= maxRank).sort((a, b) => a.rank - b.rank || a.power - b.power).slice(kind === 'minion' ? -3 : -5).map((t) => t.id);
+  const foe = { sp: boss.sp, name: boss.name, kind, hpMax: Math.round(boss.hp * [0, 0.7, 1, 1.35][tier]), hp: 0, speed: boss.speed, techs: foeTechs, atk: boss.atk };
   foe.hp = foe.hpMax;
-  const st = { v: 1, bossId: boss.id, tier, members, foe, round: 1, queue: [], log: [], dealt: 0, over: null };
+  const st = { v: 1, bossId: boss.id, songId: boss.songId, tier, members, foe, round: 1, queue: [], log: [], dealt: 0, over: null };
   st.queue = beatQuestTurnOrder(st);
   return st;
 };
@@ -192,31 +425,216 @@ const beatQuestTurnNow = (st) => (st && !st.over && st.queue.length ? st.queue[0
 const beatQuestFoeTechNow = (st) => { const ids = st.foe.techs; if (!ids.length) return null; const k = beatQuestHash(`${st.bossId}|${st.round}`) % ids.length; return beatQuestTechById(st.foe.sp, ids[k]); };
 // 敵の技の狙い(1体の技のとき・体力の多い子を狙う)
 const beatQuestFoeAim = (st) => { let best = -1, i0 = 0; st.members.forEach((m, i) => { if (m.hp > best) { best = m.hp; i0 = i; } }); return i0; };
-// 番を終える。rate … 0〜1。techId … 味方の技(敵の番は null)
-const beatQuestTurnApply = (st0, rate, techId) => {
+// 番を終える。perf … 成績 0〜1(数)か { rate, crit }。techId … 味方の技(敵の番は null・「ためる」は BEAT_QUEST_REST_ID)
+const beatQuestTurnApply = (st0, perf, techId) => {
   const st = JSON.parse(JSON.stringify(st0));
   const now = beatQuestTurnNow(st); if (!now) return st;
-  const r = Math.max(0, Math.min(1, Number(rate) || 0));
-  if (now.who === 'ally') {
-    const m = st.members[now.i]; const t = beatQuestTechById(m.sp, techId);
-    const dmg = Math.round(m.atk * (t ? t.power : 10) * 0.5 * (0.5 + r));
-    st.foe.hp = Math.max(0, st.foe.hp - dmg); st.dealt += dmg;
-    st.log.push({ k: 'ally', i: now.i, tech: t ? t.name : '', habit: t ? t.habit : '', rate: Math.round(r * 100), v: dmg });
+  const p = perf && typeof perf === 'object' ? perf : { rate: perf, crit: false };
+  const r = beatQuestEffOf(p.rate); // 効き目(成績そのものは log.rate に出す)
+  const raw = Math.max(0, Math.min(1, Number(p.rate) || 0));
+  if (now.who === 'ally' && techId === BEAT_QUEST_REST_ID) {
+    const m = st.members[now.i]; const g0 = Number.isFinite(m.guts) ? m.guts : BEAT_QUEST_GUTS_MAX;
+    m.guts = Math.min(BEAT_QUEST_GUTS_MAX, g0 + BEAT_QUEST_GUTS_REST);
+    st.log.push({ k: 'rest', i: now.i, v: m.guts - g0 });
+  } else if (now.who === 'ally') {
+    const m = st.members[now.i]; const t = beatQuestTechById(m.sp, techId); const fx = m.fx || {};
+    if (Number.isFinite(m.guts) && t) m.guts = Math.max(0, m.guts - beatQuestTechCost(t));
+    // 装備: 連打の手甲(同じ技を続けると +20%ずつ・3回まで)・賭けの指輪(95%以上で ×1.6・未満は半分)
+    const streak = fx.streak && t && m.lastTech === t.id ? Math.min(3, (m.streak || 0) + 1) : 0;
+    m.lastTech = t ? t.id : ''; m.streak = streak;
+    const gearMul = (1 + streak * 0.2) * (fx.gamble ? (raw >= 0.95 ? 1.6 : 0.5) : 1); // 賭けの指輪は叩いた成績そのもの(効き目ではなく)で見る
+    const habitMul = (t && t.habit === 'heavy' ? 1.2 : 1) * (p.crit ? 2 : 1);
+    if (fx.healer) { // 癒しの花: 攻撃の代わりに全員の体力が戻る
+      let healed = 0;
+      st.members.forEach((x) => { if (x.hp > 0) { const h = Math.min(x.hpMax - x.hp, Math.round(x.hpMax * 0.12 * (0.5 + Math.min(1, r)))); x.hp += h; healed += h; } });
+      st.log.push({ k: 'heal', i: now.i, tech: t ? t.name : '', rate: Math.round(raw * 100), v: healed });
+    } else {
+      const dmg = Math.round(m.atk * (t ? t.power : 10) * 0.5 * (0.5 + r) * habitMul * gearMul);
+      st.foe.hp = Math.max(0, st.foe.hp - dmg); st.dealt += dmg;
+      const drain = !!(t && t.habit === 'drain' && r >= 0.6);
+      if (drain) st.foe.drained = true;
+      st.log.push({ k: 'ally', i: now.i, tech: t ? t.name : '', habit: t ? t.habit : '', rate: Math.round(raw * 100), v: dmg, ...(p.jc ? { jc: p.jc } : {}), ...(p.crit ? { crit: true } : {}), ...(drain ? { drain: true } : {}), ...(streak ? { streak } : {}) });
+    }
   } else {
     const t = beatQuestFoeTechNow(st); const target = beatQuestTechTarget(t);
-    const power = Math.round((t ? t.power : 15) * 2.2 * st.foe.atk * [0, 0.8, 1, 1.25][st.tier]);
-    const hurt = Math.round(power * (1 - r));
+    const drained = !!st.foe.drained; st.foe.drained = false;
+    // 装備: 重い盾(敵の番の成績 +15%)・ムーの角笛と呪いの仮面(敵の技の傷が増える)。倒れた子の装備は効かない
+    const up = st.members.filter((x) => x.hp > 0);
+    const guardUp = Math.max(0, ...up.map((x) => (x.fx && x.fx.guardUp) || 0));
+    const foeHurt = up.reduce((n, x) => n + ((x.fx && x.fx.foeHurt) || 0), 0);
+    const rg = Math.min(1, r + guardUp);
+    const power = Math.round((t ? t.power : 15) * 2.2 * st.foe.atk * [0, 0.8, 1, 1.25][st.tier] * (drained ? 0.75 : 1) * (1 + foeHurt));
+    const hurt = Math.round(power * (1 - rg));
     if (target === 'all') { const each = Math.round(hurt / 3); st.members.forEach((m) => { if (m.hp > 0) m.hp = Math.max(0, m.hp - each); }); }
     let aim = -1;
     if (target !== 'all') { aim = beatQuestFoeAim(st); st.members[aim].hp = Math.max(0, st.members[aim].hp - hurt); }
-    st.log.push({ k: 'foe', tech: t ? t.name : '', target, aim, rate: Math.round(r * 100), v: hurt });
+    st.log.push({ k: 'foe', tech: t ? t.name : '', target, aim, rate: Math.round(r * 100), /* 敵の番は「〜% 防いだ」と出すので効き目 */ v: hurt, ...(p.jc ? { jc: p.jc } : {}), ...(drained ? { drained: true } : {}) });
   }
   st.queue.shift();
   if (st.foe.hp <= 0) st.over = 'win';
   else if (st.members.every((m) => m.hp <= 0)) st.over = 'lose';
   else {
     st.queue = st.queue.filter((q) => (q.who === 'foe' ? st.foe.hp > 0 : st.members[q.i].hp > 0));
-    if (!st.queue.length) { st.round += 1; st.queue = beatQuestTurnOrder(st); }
+    if (!st.queue.length) {
+      st.round += 1; st.queue = beatQuestTurnOrder(st);
+      st.members.forEach((m) => { if (Number.isFinite(m.guts)) m.guts = Math.min(BEAT_QUEST_GUTS_MAX, m.guts + Math.round(BEAT_QUEST_GUTS_REGEN * ((m.fx && m.fx.gutsUp) || 1))); });
+    }
   }
   return st;
+};
+
+// ── 遠征(3戦・r1211-022 Q4・約5〜6分)。1戦目 手下 → 2戦目 手下かエリートかミミック → 3戦目 今週のボス ──
+// 曲は、手下戦(エリート・ミミックも)はゲームにある戦いの曲(BEAT_QUEST_MINION_SONGS から1つ・r1211-035)、ボス戦はボスの曲
+// 体力は次の戦いへ持ち越し、合間に少し戻る。倒れたらそこで遠征は終わり(そこまでの経験値はもらえる)。
+// ランキングの物差しは今週のボスへのダメージ(Q5)なので、ボス戦で与えた分だけを数える。遠征の途中は保存しない。
+const BEAT_QUEST_RUN_KINDS = Object.freeze({
+  minion: Object.freeze({ label: '手下', hp: 0.48, atk: 0.8, speed: 0, exp: 30 }),
+  elite: Object.freeze({ label: 'エリート', hp: 0.75, atk: 1.1, speed: 6, exp: 60 }),
+  mimic: Object.freeze({ label: 'ミミック', hp: 0.58, atk: 0.95, speed: 10, exp: 100 }),
+  boss: Object.freeze({ label: 'ボス', hp: 1, atk: 1, speed: 0, exp: 60 }),
+});
+const BEAT_QUEST_RUN_HEAL = 0.25; // 戦いの合間に戻る体力(最大の割合)。倒れた子もこの分で起き上がる
+// 2戦目の顔ぶれの出やすさ(エリート 3割・ミミック 2割・残りは手下)
+const beatQuestRunSecondKind = (r) => (r < 0.2 ? 'mimic' : r < 0.5 ? 'elite' : 'minion');
+// 3戦の敵を決める。手下はボスとパーティの子以外の、実装済みのマスモンから
+const beatQuestRunPlan = ({ party, boss, seed = 1 }) => {
+  const rnd = beatQuestRng(seed);
+  const mine = new Set(party.members.map((m) => m.sp));
+  const table = Object.keys(beatQuestTechTable());
+  let pool = table.filter((sp) => sp !== boss.sp && !mine.has(sp) && beatQuestMonOf(sp) && beatQuestTechsOf(sp).length >= 3);
+  if (pool.length < 2) pool = table.filter((sp) => sp !== boss.sp && !mine.has(sp));
+  if (pool.length < 2) pool = table.filter((sp) => sp !== boss.sp);
+  const pickSp = () => (pool.length ? pool.splice(Math.floor(rnd() * pool.length), 1)[0] : boss.sp);
+  const mk = (kind) => {
+    if (kind === 'boss') return { kind, id: boss.id, sp: boss.sp, name: boss.name, songId: boss.songId, hp: boss.hp, atk: boss.atk, speed: boss.speed };
+    const sp = pickSp(); const k = BEAT_QUEST_RUN_KINDS[kind]; const m = beatQuestMonOf(sp);
+    const songId = beatQuestMinionSongOf(sp);
+    return { kind, id: `${kind}-${sp}`, sp, name: (m && m.name) || sp, songId, hp: Math.round(boss.hp * k.hp), atk: Math.round(boss.atk * k.atk * 100) / 100, speed: beatQuestSpeedOf(sp, 1) + k.speed };
+  };
+  return [mk('minion'), mk(beatQuestRunSecondKind(rnd())), mk('boss')];
+};
+const beatQuestRunStart = ({ party, boss, tier = 2, seed = 1, equip = null }) => {
+  const foes = beatQuestRunPlan({ party, boss, seed });
+  const battle = beatQuestTurnStart({ party, boss: foes[0], tier, equip });
+  battle.run = { step: 0, foes, exp: 0, bossDealt: 0, ended: false, gained: 0, seed: seed >>> 0 };
+  return battle;
+};
+// 戦いが決まったとき: この戦いの経験値とボスへのダメージを遠征に足し、遠征が終わったかを決める
+const beatQuestRunSettle = (st) => {
+  if (!st.over || !st.run || st.run.settled === st.run.step) return st;
+  const kind = BEAT_QUEST_RUN_KINDS[st.foe.kind] || BEAT_QUEST_RUN_KINDS.boss;
+  const gained = Math.round(st.log.filter((x) => x.k === 'ally').length * 12 + (st.over === 'win' ? kind.exp : 0));
+  const last = st.run.step >= st.run.foes.length - 1;
+  // 落とし物の候補(戦いのたび・③)。倒れたときもそこまでの分を1つ選べる。呪いの仮面で候補が増える
+  const extra = st.members.reduce((n, m) => n + ((m.fx && m.fx.drop) || 0), 0);
+  const drop = beatQuestDropChoices({ won: st.over === 'win', mimic: st.over === 'win' && st.foe.kind === 'mimic', extra }, beatQuestRng(((st.run.seed || 1) ^ (st.run.step + 1) * 2654435761) >>> 0));
+  const run = { ...st.run, exp: st.run.exp + gained, gained, bossDealt: st.run.bossDealt + (st.foe.kind === 'boss' ? st.dealt : 0), ended: st.over === 'lose' || last, settled: st.run.step, drop, dropTaken: '' };
+  return { ...st, run };
+};
+// 勝った戦いの次へ(体力は持ち越し、少し戻る)
+const beatQuestRunNext = (st, party, equip = null) => {
+  const run = st && st.run;
+  if (!run || st.over !== 'win' || run.ended) return st;
+  const carry = st.members.map((m) => ({ hp: Math.min(m.hpMax, m.hp + Math.round(m.hpMax * BEAT_QUEST_RUN_HEAL)) }));
+  const next = beatQuestTurnStart({ party, boss: run.foes[run.step + 1], tier: st.tier, carry, equip });
+  next.run = { ...run, step: run.step + 1, gained: 0, drop: [], dropTaken: '' };
+  return next;
+};
+
+// ── 装備(③で段3をターン制に入れ直し・r1211-022 Q6): 1体に3枠(武器・お守り・飾り) ──
+// 効き目は「譜面の成績の数え方を変える」物と「得と引き換え」の物(PLAN.md §7)。数字だけ楽になる物は「ふつう」に少しだけ。
+// 保存は新しいキー2つ(既存のキーは触らない): 持ち物 mh_beat_quest_gear_v1 { items:[{ uid, base, rarity }] } /
+//   付け方 mh_beat_quest_loadout_v1 { [隊員のしまい場所]: { weapon?, charm?, deco? } }
+const BEAT_QUEST_GEAR_KEY = 'mh_beat_quest_gear_v1';
+const BEAT_QUEST_LOADOUT_KEY = 'mh_beat_quest_loadout_v1';
+const BEAT_QUEST_GEAR_MAX = 60;
+const BEAT_QUEST_GEAR_SLOTS = Object.freeze([
+  Object.freeze({ id: 'weapon', name: '武器' }), Object.freeze({ id: 'charm', name: 'お守り' }), Object.freeze({ id: 'deco', name: '飾り' }),
+]);
+const BEAT_QUEST_RARITIES = Object.freeze([
+  Object.freeze({ id: 'N', name: 'ふつう', weight: 55, color: '#94a3b8' }), Object.freeze({ id: 'U', name: 'めずらしい', weight: 30, color: '#34d399' }),
+  Object.freeze({ id: 'R', name: 'レア', weight: 12, color: '#60a5fa' }), Object.freeze({ id: 'L', name: '伝説', weight: 3, color: '#fbbf24' }),
+]);
+const BEAT_QUEST_RARITY_BY_ID = Object.freeze(Object.fromEntries(BEAT_QUEST_RARITIES.map((r) => [r.id, r])));
+// fx の読み方は beatQuestGearPerf・beatQuestTurnApply。gain … 得 / cost … 引き換え(無い物は数字だけの物)
+const BEAT_QUEST_GEAR_BASES = Object.freeze([
+  Object.freeze({ id: 'plain_sword', slot: 'weapon', rarity: 'N', name: '木の剣', fx: { atk: 0.08 }, gain: '攻撃 +8%', cost: '' }),
+  Object.freeze({ id: 'plain_charm', slot: 'charm', rarity: 'N', name: '草のお守り', fx: { hp: 0.1 }, gain: '体力 +10%', cost: '' }),
+  Object.freeze({ id: 'twin_bell', slot: 'weapon', rarity: 'U', name: '二刀の鈴', fx: { outer: 1 }, gain: '外側のレーンの成績を2倍に数える', cost: '内側のレーンは0に数える' }),
+  Object.freeze({ id: 'combo_gauntlet', slot: 'weapon', rarity: 'U', name: '連打の手甲', fx: { streak: 1 }, gain: '同じ技を続けると威力 +20%ずつ', cost: '別の技で戻る' }),
+  Object.freeze({ id: 'hold_staff', slot: 'weapon', rarity: 'U', name: '長押しの杖', fx: { hold: 1 }, gain: '長押しの成績を2倍に数える', cost: 'タップは半分に数える' }),
+  Object.freeze({ id: 'flick_wing', slot: 'deco', rarity: 'U', name: 'フリックの羽', fx: { flick: 1 }, gain: 'フリックの成績を2倍に数える', cost: 'ほかは 0.8倍に数える' }),
+  Object.freeze({ id: 'heavy_shield', slot: 'charm', rarity: 'R', name: '重い盾', fx: { guardUp: 0.15, atk: -0.2 }, gain: '敵の番の成績 +15%', cost: '攻撃 −20%' }),
+  Object.freeze({ id: 'gamble_ring', slot: 'deco', rarity: 'R', name: '賭けの指輪', fx: { gamble: 1 }, gain: '成績95%以上でダメージ ×1.6', cost: '未満は半分' }),
+  Object.freeze({ id: 'heal_flower', slot: 'charm', rarity: 'R', name: '癒しの花', fx: { healer: 1 }, gain: '技で全員の体力が戻る', cost: '攻撃できない' }),
+  Object.freeze({ id: 'mu_horn', slot: 'deco', rarity: 'L', name: 'ムーの角笛', fx: { gutsUp: 1.5, foeHurt: 0.2 }, gain: 'ガッツの戻り 1.5倍', cost: '敵の技の傷 +20%' }),
+  Object.freeze({ id: 'cursed_mask', slot: 'deco', rarity: 'L', name: '呪いの仮面', fx: { drop: 1, foeHurt: 0.3 }, gain: '落とし物の候補が1つ増える', cost: '敵の技の傷 +30%(呪い)' }),
+]);
+const BEAT_QUEST_GEAR_BY_ID = Object.freeze(Object.fromEntries(BEAT_QUEST_GEAR_BASES.map((b) => [b.id, b])));
+const BEAT_QUEST_UID_RE = /^[\w-]{1,40}$/;
+// 持ち物を整える(知らない元・壊れた値は落とす・数の上限)
+const beatQuestNormalizeGear = (raw) => {
+  const list = raw && Array.isArray(raw.items) ? raw.items : [];
+  const seen = new Set(); const items = [];
+  for (const it of list) {
+    if (!it || typeof it !== 'object' || typeof it.uid !== 'string' || !BEAT_QUEST_UID_RE.test(it.uid) || seen.has(it.uid)) continue;
+    const b = BEAT_QUEST_GEAR_BY_ID[it.base]; if (!b) continue;
+    seen.add(it.uid); items.push({ uid: it.uid, base: b.id, rarity: b.rarity });
+    if (items.length >= BEAT_QUEST_GEAR_MAX) break;
+  }
+  return { items };
+};
+// 付け方を整える(持っていない物・枠の違う物は外す・同じ物を2体に付けない)
+const beatQuestNormalizeLoadout = (raw, gear) => {
+  const byUid = new Map((gear && gear.items ? gear.items : []).map((it) => [it.uid, it]));
+  const used = new Set(); const out = {};
+  if (raw && typeof raw === 'object') for (const [k, v] of Object.entries(raw)) {
+    const keyOk = typeof beatQuestKeyOk === 'function' ? beatQuestKeyOk(k) : typeof k === 'string';
+    if (!keyOk || !v || typeof v !== 'object') continue;
+    const slots = {};
+    for (const s of BEAT_QUEST_GEAR_SLOTS) { const it = byUid.get(v[s.id]); if (it && !used.has(it.uid) && BEAT_QUEST_GEAR_BY_ID[it.base].slot === s.id) { slots[s.id] = it.uid; used.add(it.uid); } }
+    if (Object.keys(slots).length) out[k] = slots;
+  }
+  return out;
+};
+// 隊員1体が付けている装備の効き目をまとめる(数は足し、ほかは付けた物の値)
+const beatQuestGearFx = (loadout, gear, memberKey) => {
+  const slots = (loadout && loadout[memberKey]) || {};
+  const byUid = new Map((gear && gear.items ? gear.items : []).map((it) => [it.uid, it]));
+  const fx = {};
+  for (const s of BEAT_QUEST_GEAR_SLOTS) {
+    const it = byUid.get(slots[s.id]); const b = it && BEAT_QUEST_GEAR_BY_ID[it.base]; if (!b) continue;
+    for (const [k, v] of Object.entries(b.fx)) fx[k] = ['atk', 'hp', 'drop', 'foeHurt', 'guardUp'].includes(k) ? (fx[k] || 0) + v : v;
+  }
+  return fx;
+};
+// 装備で成績の数え方を変える(味方の番)。notes … 演奏の結果のノーツごとの判定 [{ lane, type, j }]。成績は 0〜1.5
+const beatQuestGearPerf = (perf, fx, notes) => {
+  if (!fx || !Array.isArray(notes) || !notes.length || !(fx.outer || fx.hold || fx.flick)) return perf;
+  const W = BEAT_QUEST_RATE_W;
+  let sum = 0;
+  for (const n of notes) {
+    let v = W[n.j] || 0;
+    if (fx.outer) v *= n.lane === 0 || n.lane === 5 ? 2 : n.lane === 2 || n.lane === 3 ? 0 : 1;
+    if (fx.hold) v *= n.type === 'HOLD' ? 2 : n.type === 'TAP' ? 0.5 : 1;
+    if (fx.flick) v *= n.type === 'FLICK' ? 2 : 0.8;
+    sum += v;
+  }
+  return { ...perf, rate: Math.max(0, Math.min(1.5, sum / notes.length)) };
+};
+// 落とし物の候補(3つ・呪いの仮面で増える)。勝ったら・ミミックならレア以上が出やすい。rnd は 0〜1 を返す関数
+const beatQuestDropChoices = ({ won = true, mimic = false, extra = 0 } = {}, rnd = Math.random) => {
+  const n = 3 + Math.max(0, Math.min(2, Math.floor(Number(extra) || 0)));
+  const boost = mimic ? 3 : won ? 1.8 : 1;
+  const weights = BEAT_QUEST_RARITIES.map((r) => (r.id !== 'N' ? r.weight * boost : r.weight));
+  const total = weights.reduce((a, b) => a + b, 0);
+  const out = [];
+  for (let i = 0; i < n; i++) {
+    let x = rnd() * total, rid = 'N';
+    for (let k = 0; k < weights.length; k++) { if (x < weights[k]) { rid = BEAT_QUEST_RARITIES[k].id; break; } x -= weights[k]; }
+    const pool = BEAT_QUEST_GEAR_BASES.filter((b) => b.rarity === rid && !out.includes(b.id));
+    const pick = pool.length ? pool[Math.floor(rnd() * pool.length) % pool.length] : BEAT_QUEST_GEAR_BASES.find((b) => !out.includes(b.id));
+    if (pick) out.push(pick.id);
+  }
+  return out;
 };

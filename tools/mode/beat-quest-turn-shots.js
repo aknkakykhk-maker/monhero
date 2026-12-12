@@ -1,6 +1,9 @@
 #!/usr/bin/env node
 // ビートクエストのターン制の戦い(T1・r1211-026)を、見る印の端末で実際に遊んで止め絵(と音つき動画)に撮る。
-//   node tools/mode/beat-quest-turn-shots.js --out <フォルダ> [--sizes 390x844,320x568] [--turns 4] [--video] [--fps 20]
+//   node tools/mode/beat-quest-turn-shots.js --out <フォルダ> [--sizes 390x844,320x568] [--turns 4] [--video] [--fps 20] [--run] [--boss --tier 3 --habits crit,heavy,drain --foe-big]
+// --sheet … 始める前にクエストの画面と技の付け替えの窓を撮る
+// --run … 遠征(3戦)を入口から最後まで通す(勝ったら「次の戦いへ」を押す)。動画は縮める: 演奏を全部入れるのは
+//   各戦いの最初の2番と決着の番だけ。ほかの番は結果の止め絵を一瞬だけ入れる(遠征 約5分 → 動画 約2分)
 // 【撮る物】battle-0(戦いの始まり)・各番の「選ぶ/予告」の画面・技の短い譜面の途中・戻ったあとの結果・終わり
 //   技の短い譜面は、曲の時計を仮想の時間で進めてノーツの時刻ちょうどに自動で叩く(MISS の出ない撮り方)。--video で最初の大きさを音つき動画にもする
 // 保存データ(mh_*)は撮るブラウザの中だけ。本物の Supabase へは送らない(通信は止める)
@@ -10,8 +13,14 @@ const ROOT = path.resolve(__dirname, '..', '..');
 const args = process.argv.slice(2), argOf = (k, d) => { const i = args.indexOf(k); return i >= 0 ? args[i + 1] : d; };
 const OUT = path.resolve(argOf('--out', '.')), PORT = Number(argOf('--port', 9416)), FPS = Number(argOf('--fps', 20));
 const SIZES = String(argOf('--sizes', '390x844')).split(',').map((s) => s.split('x').map(Number));
-const TURNS = Number(argOf('--turns', 4)), VIDEO = args.includes('--video');
+const SCENE = args.includes('--scene'); // 戻ってからの攻撃の場面を動画に入れる(演出の前後を比べる)
+const FOE = argOf('--foe', ''); // 1戦目の敵の種族(例 Eiki)。手下戦の曲を撮るとき
+const SHEET = args.includes('--sheet'), MASU = args.includes('--masu'), GEAR = args.includes('--gear'); // --gear … 見本の装備を置き、装備の窓を撮る // --masu … 撮るブラウザに育てたマスモン2体を置き、選ぶ窓で連れてくる // クエストの画面と技の付け替えの窓も撮る
+const RUN = args.includes('--run'), TURNS = Number(argOf('--turns', RUN ? 80 : 4)), VIDEO = args.includes('--video');
 const PARTY = String(argOf('--party', '')).split(',').filter(Boolean); // 例 Jack,Pandora,Mocchi(撮るブラウザの中だけの隊員)
+// --boss … いきなり今週のボス戦(遠征なし)。--tier N … 段(1〜3)。--habits crit,heavy,drain … 3体それぞれ、その型のいちばん強い技を先頭に付ける(技の譜面と演出を見せる・r1211-037)
+//   --foe-big … 敵は大技(rank の高い2つ)だけを使う
+const BOSS = args.includes('--boss'), TIER = Number(argOf('--tier', 0)), HABITS = String(argOf('--habits', '')).split(',').filter(Boolean), FOE_BIG = args.includes('--foe-big');
 const TMP = fs.mkdtempSync(path.join(os.tmpdir(), 'mh-quest-turn-shots-'));
 fs.mkdirSync(OUT, { recursive: true });
 const ff = (a) => execFileSync('ffmpeg', ['-y', '-loglevel', 'error', ...a]);
@@ -87,11 +96,13 @@ const HANDS = ([from, notesIn]) => {
     const tag = `${W}x${H}`, first = SIZES[0][0] === W && SIZES[0][1] === H, clips = []; let clipNo = 0;
     let battle = null, missTotal = 0, audioFile = '';
     // 1ページでクエストの画面(戦い)まで開く。battle があれば、その戦いの続きを入れる
-    const openBattle = async (state) => {
+    const openBattle = async (state, replay = false) => {
       const page = await browser.newPage({ viewport: { width: W, height: H }, deviceScaleFactor: 1, hasTouch: true, isMobile: true });
       page.on('pageerror', (e) => errors.push(`${tag} ${String((e && e.message) || e).slice(0, 200)}`));
       await page.route(/supabase\.co/, (r) => r.abort());
       await page.addInitScript(INIT);
+      if (GEAR) await page.addInitScript(() => { localStorage.setItem('mh_beat_quest_gear_v1', JSON.stringify({ items: [{ uid: 'gs1', base: 'twin_bell' }, { uid: 'gs2', base: 'plain_sword' }, { uid: 'gs3', base: 'heavy_shield' }, { uid: 'gs4', base: 'mu_horn' }, { uid: 'gs5', base: 'hold_staff' }] })); localStorage.setItem('mh_beat_quest_loadout_v1', JSON.stringify({ Mocchi: { weapon: 'gs1', charm: 'gs3' }, Tiger: { weapon: 'gs2' } })); });
+      if (MASU) await page.addInitScript(() => { localStorage.setItem('mh_masu_mons', JSON.stringify([{ id: 'mm-shot-1', baseId: 'Golem', name: 'ゴロすけ', colors: ['#ff6b9d', '#ffd166', null], createdAt: 2 }, { id: 'mm-shot-2', baseId: 'Kyubi', name: 'こんこん', colors: ['#7dd3fc'], createdAt: 1 }])); });
       if (PARTY.length === 3) await page.addInitScript((sp) => { localStorage.setItem('mh_beat_quest_party_v1', JSON.stringify({ members: sp.map((x) => ({ sp: x, exp: 0 })), bank: {} })); }, PARTY);
       const clickText = (p) => page.evaluate((s) => { const rx = new RegExp(s); const x = [...document.querySelectorAll('button')].find((b) => rx.test((b.innerText || '').replace(/\s+/g, ' ').trim())); if (!x) return false; x.click(); return true; }, p);
       page.closeOverlays = async () => {
@@ -119,71 +130,187 @@ const HANDS = ([from, notesIn]) => {
       await page.evaluate(() => document.querySelector('[data-rhythm-mode-hub]').click());
       await page.waitForSelector('[data-rhythm-hub]', { timeout: 15000 });
       await page.closeOverlays();
+      if (!state && RUN) await shot(page, 'entry-hub', 2.2);
       await page.evaluate(() => document.querySelector('[data-rhythm-hub-quest]').click());
       await page.waitForSelector('[data-beat-quest]', { timeout: 15000 });
-      if (state) await page.evaluate((b) => BEAT_QUEST_STORE.update(() => ({ battle: b })), state);
+      if (!state && RUN) await shot(page, 'entry-quest', 2.4);
+      if (!state && SHEET) {
+        await shot(page, 'quest', 0);
+        await page.evaluate(() => document.querySelector('[data-beat-quest-techs-open]').click());
+        await page.waitForSelector('[data-beat-quest-tech-sheet]', { timeout: 15000 });
+        await shot(page, 'tech-sheet', 0, true);
+        await page.evaluate(() => { const x = [...document.querySelectorAll('[data-beat-quest-tech-sheet] .who button')][2]; if (x) x.click(); });
+        await shot(page, 'tech-sheet-3', 0, true);
+        await page.evaluate(() => { const b = [...document.querySelectorAll('[role="dialog"] button')].find((x) => /^閉じる$/.test((x.innerText || '').trim())); if (b) b.click(); });
+        await page.waitForTimeout(400);
+      }
+      if (!state && GEAR) {
+        await page.evaluate(() => document.querySelector('[data-beat-quest-gear-open]').click());
+        await page.waitForSelector('[data-beat-quest-gear-sheet]', { timeout: 15000 });
+        await shot(page, 'gear-sheet', 0, true);
+        await page.evaluate(() => { const b = [...document.querySelectorAll('[role="dialog"] button')].find((x) => /^閉じる$/.test((x.innerText || '').trim())); if (b) b.click(); });
+        await page.waitForTimeout(400);
+      }
+      if (!state && MASU) {
+        await page.evaluate(() => document.querySelector('[data-beat-quest-slot="0"]').click());
+        await page.waitForSelector('[data-beat-quest-pick-masu]', { timeout: 15000 });
+        await shot(page, 'pick-masu', 0, true);
+        await page.evaluate(() => document.querySelector('[data-beat-quest-pick-masu] button').click());
+        await page.waitForTimeout(600);
+        await shot(page, 'quest-masu', 0);
+      }
+      if (state) await page.evaluate(([b, rp]) => { if (!rp && typeof BEAT_QUEST_SCENE_SEEN === 'object') BEAT_QUEST_SCENE_SEEN.key = beatQuestSceneKey(b); return BEAT_QUEST_STORE.update(() => ({ battle: b })); }, [state, replay]); // 前の番の攻撃の場面は、新しいページで流し直さない
       else await page.evaluate(() => document.querySelector('[data-beat-quest-start]').click());
+      if (!state && (BOSS || TIER || HABITS.length || FOE_BIG)) { // 撮るブラウザの中だけ: 段・ボス戦・付ける技を決める
+        await page.waitForSelector('[data-beat-quest-battle]', { timeout: 15000 });
+        await page.evaluate(([boss, tier, habits, foeBig]) => {
+          const s = BEAT_QUEST_STORE.get(); const b0 = s.battle;
+          let nb = boss ? beatQuestTurnStart({ party: s.party, boss: beatQuestTurnWeeklyBoss(), tier: tier || b0.tier }) : (tier ? beatQuestRunStart({ party: s.party, boss: beatQuestTurnWeeklyBoss(), tier, seed: 7 }) : JSON.parse(JSON.stringify(b0)));
+          nb.members.forEach((m, i) => { const h = habits[i]; if (!h) return; const t = beatQuestTechsOf(m.sp).filter((x) => x.habit === h).sort((a, z) => z.rank - a.rank || z.power - a.power)[0]; if (t) m.techs = [t.id, ...m.techs.filter((id) => id !== t.id)].slice(0, 4); m.guts = BEAT_QUEST_GUTS_MAX; });
+          if (foeBig) nb.foe.techs = [...beatQuestTechsOf(nb.foe.sp)].sort((a, z) => z.rank - a.rank || z.power - a.power).slice(0, 2).map((t) => t.id);
+          return BEAT_QUEST_STORE.update(() => ({ battle: nb }));
+        }, [BOSS, TIER, HABITS, FOE_BIG]);
+        await page.waitForTimeout(500);
+      }
+      if (!state && FOE) { // 1戦目の敵を決める(手下戦の曲を確かめる)
+        await page.waitForSelector('[data-beat-quest-battle]', { timeout: 15000 });
+        await page.evaluate((sp) => { const s = BEAT_QUEST_STORE.get(); const b = s.battle; const f = { ...b.run.foes[0], sp, id: `minion-${sp}`, name: beatQuestMonName(sp), songId: beatQuestMinionSongOf(sp), speed: beatQuestSpeedOf(sp, 1) + 20 }; const nb = beatQuestTurnStart({ party: s.party, boss: f, tier: b.tier }); nb.run = { ...b.run, foes: [f, ...b.run.foes.slice(1)] }; return BEAT_QUEST_STORE.update(() => ({ battle: nb })); }, FOE);
+        await page.waitForTimeout(500);
+      }
       await page.waitForSelector('[data-beat-quest-battle]', { timeout: 15000 });
       return page;
     };
-    const shot = async (page, name, sec = 0) => {
-      await page.closeOverlays(); await page.waitForTimeout(450);
+    const shot = async (page, name, sec = 0, keep = false) => {
+      if (!keep) await page.closeOverlays(); await page.waitForTimeout(450);
       const png = path.join(TMP, `${tag}-${name}.png`); await page.screenshot({ path: png });
       ff(['-i', png, '-quality', '82', path.join(OUT, `${name}-${tag}.webp`)]); console.log(`  ${name}-${tag}`);
       if (VIDEO && first && sec > 0) { const mp4 = path.join(TMP, `c${String(clipNo++).padStart(3, '0')}.mp4`); ff(['-loop', '1', '-framerate', String(FPS), '-t', String(sec), '-i', png, '-f', 'lavfi', '-t', String(sec), '-i', 'anullsrc=r=44100:cl=stereo', '-map', '0:v', '-map', '1:a', ...VOUT, '-shortest', mp4]); clips.push(mp4); }
     };
+    let stepAt = -1, tib = 0; // いまの戦い(遠征の何戦目)と、その戦いで何番目か
     for (let k = 0; k < TURNS; k++) {
       const page = await openBattle(battle);
       if (k === 0) await shot(page, 'battle-0', 2.0);
       if (await page.evaluate(() => !!document.querySelector('[data-beat-quest-over]'))) { await page.close(); break; }
+      const step = battle && battle.run ? battle.run.step : 0;
+      if (step !== stepAt) { stepAt = step; tib = 0; if (RUN && k > 0) await shot(page, `run${step + 1}-start`, 2.0); }
+      const keepPre = !RUN || tib < 2; tib++;
       const ally = await page.evaluate(() => !!document.querySelector('[data-beat-quest-attack]'));
-      await shot(page, `turn${k + 1}-${ally ? 'pick' : 'foe'}`, 1.8);
+      await shot(page, `turn${k + 1}-${ally ? 'pick' : 'foe'}`, keepPre ? 1.8 : 0);
+      // 払う向き(flickDir)は読み取り口 rhythmNotes の控えに無いので、技の譜面から補う(向きのあるフリックを上へ払って MISS にしない)
+      const dirs = await page.evaluate(() => {
+        const st = BEAT_QUEST_STORE.get().battle; const now = beatQuestTurnNow(st); if (!now) return [];
+        let tech = null, foe = now.who === 'foe';
+        if (foe) tech = beatQuestFoeTechNow(st);
+        else { const m = st.members[now.i]; const g = Number.isFinite(m.guts) ? m.guts : BEAT_QUEST_GUTS_MAX; tech = m.techs.map((id) => beatQuestTechById(m.sp, id)).find((t) => t && beatQuestTechCost(t) <= g) || null; }
+        const ts = tech ? beatQuestTechSong(tech, { songId: st.songId }, st.tier, foe, 'HARD', !!(foe && st.foe.drained)) : null;
+        return ts ? ts.chart.notes.filter((n) => n.flickDir).map((n) => [n.timeMs, n.subLane, n.flickDir]) : [];
+      }).catch(() => []);
       await page.evaluate(() => { window.__mhSong = null; (document.querySelector('[data-beat-quest-attack]') || document.querySelector('[data-beat-quest-guard]')).click(); });
       await page.waitForSelector('[data-rhythm-play-area]', { timeout: 30000 });
       // ボスの曲は区間から鳴る(seek)。鳴り始めた区間の頭で曲の時計を止める
       await page.waitForFunction(() => { const s = window.__mhSong; return s && s.offset > 0; }, null, { timeout: 60000, polling: 50 });
       const info = await page.evaluate(() => { const s = window.__mhSong; const q = (window.__mhTestHooks && window.__mhTestHooks.rhythmNotes ? window.__mhTestHooks.rhythmNotes() : []); return { offset: s.offset, notes: q.map((n) => JSON.parse(JSON.stringify(n))) }; });
-      if (!audioFile) {
-        const src = await page.evaluate(() => { const b = beatQuestTurnWeeklyBoss(); const song = RHYTHM_SONGS.find((x) => x.songId === b.songId); const t = song && typeof BGM_TRACK_BY_ID !== 'undefined' ? BGM_TRACK_BY_ID[song.bgmTrackId] : null; return t && t.src ? String(t.src) : ''; });
+      { // 音はその戦いの曲(手下戦はゲームにある戦いの曲・ボス戦はボスの曲)
+        const src = await page.evaluate(() => { const st = BEAT_QUEST_STORE.get().battle; const id = (st && st.songId) || beatQuestTurnWeeklyBoss().songId; const song = RHYTHM_SONGS.find((x) => x.songId === id); const g = BEAT_QUEST_SONG_GRID[id]; const tid = song ? song.bgmTrackId : g && g.bgm; const t = tid && typeof BGM_TRACK_BY_ID !== 'undefined' ? BGM_TRACK_BY_ID[tid] : null; return t && t.src ? String(t.src) : ''; });
+        if (path.join(ROOT, 'monster-hero', src) !== audioFile) console.log(`  曲: ${src}`);
         audioFile = path.join(ROOT, 'monster-hero', src);
       }
       const from = info.offset + 0.2;
       await page.evaluate((sec) => window.__mhFreezeSong(sec), from);
       await page.waitForTimeout(500);
       await page.closeOverlays();
+      for (const n of info.notes) { const d = dirs.find(([t, sub]) => Math.abs(t - n.timeMs) < 2 && sub === n.subLane); if (d) { n.flickDir = d[2]; n.type = 'FLICK'; } }
       await page.evaluate(HANDS, [from, info.notes]);
       const cdp = await page.context().newCDPSession(page);
-      const advance = (ms) => new Promise((res) => { cdp.once('Emulation.virtualTimeBudgetExpired', res); cdp.send('Emulation.setVirtualTimePolicy', { policy: 'advance', budget: ms }); });
+      const advance = (ms) => new Promise((res) => { const t = setTimeout(res, 5000); cdp.once('Emulation.virtualTimeBudgetExpired', () => { clearTimeout(t); res(); }); cdp.send('Emulation.setVirtualTimePolicy', { policy: 'advance', budget: ms }).catch(() => {}); }); // 演奏が終わって画面が替わると知らせが来ないことがあるので、5秒で諦める
       const lastMs = Math.max(...info.notes.map((n) => Number(n.endTimeMs) || Number(n.timeMs)));
-      const len = Math.max(2, (lastMs / 1000 - from) + 1.0), frames = Math.round(len * FPS), dir = path.join(TMP, `${tag}-p${k}`); fs.mkdirSync(dir, { recursive: true });
+      const len = Math.max(2, (lastMs / 1000 - from) + 0.2), frames = Math.round(len * FPS), dir = path.join(TMP, `${tag}-p${k}`); fs.mkdirSync(dir, { recursive: true });
       for (let q = 0; q < frames; q++) {
         await advance(1000 / FPS);
-        if (VIDEO && first) await page.screenshot({ path: path.join(dir, `${String(q).padStart(5, '0')}.png`) }); else await page.screenshot({ clip: { x: 0, y: 0, width: 2, height: 2 } });
+        if (await page.evaluate(() => !document.querySelector('[data-rhythm-play-area]')).catch(() => true)) break; // 演奏が終わって戻った
+        if (VIDEO && first) await page.screenshot({ path: path.join(dir, `${String(q).padStart(5, '0')}.png`), timeout: 8000 }).catch(() => {}); else await page.screenshot({ clip: { x: 0, y: 0, width: 2, height: 2 }, timeout: 8000 }).catch(() => {});
         if (q === Math.round(frames / 2)) await page.screenshot({ path: path.join(TMP, 'mid.png') }).then(() => ff(['-i', path.join(TMP, 'mid.png'), '-quality', '82', path.join(OUT, `turn${k + 1}-play-${tag}.webp`)]));
       }
+      const playDir = dir; let sceneClip = '';
       const miss = await page.evaluate(() => { const h = window.__mhTestHooks; const rs = h && h.rhythmNoteResults ? h.rhythmNoteResults() : []; return rs.filter((x) => x.judgment === 'MISS').length; }).catch(() => -1);
       missTotal += Math.max(0, miss);
-      if (VIDEO && first) { const mp4 = path.join(TMP, `c${String(clipNo++).padStart(3, '0')}.mp4`); ff(['-framerate', String(FPS), '-i', path.join(dir, '%05d.png'), '-ss', String(from), '-t', String(len), '-i', audioFile, '-map', '0:v', '-map', '1:a', ...VOUT, '-shortest', mp4]); clips.push(mp4); }
+      if (process.env.MISS_DETAIL) console.log('    フリック', await page.evaluate(() => { const rs = window.__mhTestHooks.rhythmNoteResults(); const ns = window.__mhTestHooks.rhythmNotes(); const fl = ns.filter((n) => n.endTimeMs - n.timeMs === 60000); return `${fl.length}本・MISS ${fl.filter((n) => (rs[n.index] || {}).judgment === 'MISS').length}`; }).catch(() => '?'));
+      if (miss > 0 && process.env.MISS_DETAIL) { const d = await page.evaluate(() => { const h = window.__mhTestHooks; const ns = h.rhythmNotes(); return h.rhythmNoteResults().filter((x) => x.judgment === 'MISS').map((x) => JSON.stringify(ns[x.index])); }).catch(() => []); d.forEach((x) => console.log('    MISS', x.slice(0, 260))); }
+      const playClip = () => { if (!(VIDEO && first)) return; const mp4 = path.join(TMP, `c${String(clipNo++).padStart(3, '0')}.mp4`); ff(['-framerate', String(FPS), '-i', path.join(playDir, '%05d.png'), '-ss', String(from), '-t', String(len), '-i', audioFile, '-map', '0:v', '-map', '1:a', ...VOUT, '-shortest', mp4]); clips.push(mp4); };
       // 終わると自動でクエストの画面へ戻る(戻るまで時間を少しずつ進める。戻ると画面の曲を取ってくるので、通信の間は時間を進める設定にする)
-      const advanceNet = (ms) => new Promise((res) => { cdp.once('Emulation.virtualTimeBudgetExpired', res); cdp.send('Emulation.setVirtualTimePolicy', { policy: 'pauseIfNetworkFetchesPending', budget: ms }); });
+      const advanceNet = (ms) => new Promise((res) => { const t = setTimeout(res, 3000); cdp.once('Emulation.virtualTimeBudgetExpired', () => { clearTimeout(t); res(); }); cdp.send('Emulation.setVirtualTimePolicy', { policy: 'pauseIfNetworkFetchesPending', budget: ms }).catch(() => {}); });
       const tick = async () => { await advanceNet(100); await page.screenshot({ clip: { x: 0, y: 0, width: 2, height: 2 }, timeout: 8000 }).catch(() => {}); };
+      // 演奏は最後のノーツのすぐあとで終わる(r1211-036)。戻りは時間を普通に流して待つ(仮想の時間のままだと、画面の曲の通信で止まることがある)
+      await cdp.send('Emulation.setVirtualTimePolicy', { policy: 'advance' }).catch(() => {});
+      await page.waitForSelector('[data-beat-quest-battle]', { timeout: 30000 }).catch(() => {});
+      const carried = await page.evaluate(() => (typeof BEAT_QUEST_CARRY === 'object' && BEAT_QUEST_CARRY.count > 0 ? '演奏画面から預かった' : '預かっていない')).catch(() => '?'); // 鳴り続ける長さは本物の時間で決まる(撮る道具の仮想の時間では見ない)
       for (let t = 0; t < 200; t++) { if (await page.evaluate(() => !!document.querySelector('[data-beat-quest-battle]'))) break; await tick(); }
-      // 攻撃の動きの途中(戻って約0.4秒)を1枚
-      for (let t = 0; t < 4; t++) await tick();
-      await page.screenshot({ path: path.join(TMP, 'act.png'), timeout: 30000 }).then(() => ff(['-i', path.join(TMP, 'act.png'), '-quality', '82', path.join(OUT, `turn${k + 1}-act-${tag}.webp`)])).catch(() => {});
+      // 戻ってからの攻撃の場面(--scene: 約2.6秒を動画のコマで撮る。ほかは約0.4秒の1枚)
+      {
+        for (let t = 0; t < 4; t++) await tick();
+        await page.screenshot({ path: path.join(TMP, 'act.png'), timeout: 30000 }).then(() => ff(['-i', path.join(TMP, 'act.png'), '-quality', '82', path.join(OUT, `turn${k + 1}-act-${tag}.webp`)])).catch(() => {});
+      }
       // 戻ったら時間を止めずに進める(このページはこのあと閉じるので、一気に進んでも次の番に響かない)
       await cdp.send('Emulation.setVirtualTimePolicy', { policy: 'advance' }).catch(() => {});
       await page.waitForTimeout(900);
       const log = await page.evaluate(() => (document.querySelector('[data-beat-quest-log]') || {}).innerText || '');
       battle = await page.evaluate(() => BEAT_QUEST_STORE.get().battle);
-      console.log(`  番${k + 1}: ${ally ? '味方' : '敵'} ノーツ ${info.notes.length} MISS ${miss} → ${log}`);
+      console.log(`  番${k + 1}: ${ally ? '味方' : '敵'} ノーツ ${info.notes.length} MISS ${miss} → ${log}・戻ったあとの曲: ${typeof carried === 'string' ? carried : '?'}`);
+      // 攻撃の場面(--scene): 番を終えたあとの状態で新しいページを開き、普通の時間で流れる場面を映し出し(screencast)で撮る
+      if (SCENE && VIDEO && first) {
+        const p2 = await openBattle(battle, true); const c2 = await p2.context().newCDPSession(p2);
+        const ses = await p2.evaluate((b) => (typeof beatQuestSceneSe === 'function' ? beatQuestSceneSe(b.log[b.log.length - 1]) : []), battle).catch(() => []);
+        const sdir = path.join(TMP, `${tag}-s${k}`); fs.mkdirSync(sdir, { recursive: true });
+        const frames = [];
+        c2.on('Page.screencastFrame', (f) => { frames.push({ data: f.data, t: f.metadata.timestamp }); c2.send('Page.screencastFrameAck', { sessionId: f.sessionId }).catch(() => {}); });
+        await c2.send('Page.startScreencast', { format: 'png', everyNthFrame: 1 });
+        await p2.waitForTimeout(2700);
+        await c2.send('Page.stopScreencast').catch(() => {});
+        const n = Math.round(2.6 * FPS), t0 = frames.length ? frames[0].t : 0;
+        for (let q = 0; q < n; q++) { const want = t0 + q / FPS; let f = frames[0]; for (const x of frames) { if (x.t <= want) f = x; else break; } if (f) fs.writeFileSync(path.join(sdir, `${String(q).padStart(5, '0')}.png`), Buffer.from(f.data, 'base64')); }
+        if (frames.length) {
+          ff(['-i', path.join(sdir, `${String(Math.round(n * 0.6)).padStart(5, '0')}.png`), '-quality', '82', path.join(OUT, `turn${k + 1}-scene-${tag}.webp`)]);
+          sceneClip = path.join(TMP, `sc${k}.mp4`);
+          // 場面の音(ゲームと同じ表・同じ時刻)を重ねる
+          // 曲の続き(演奏の終わりから・r1211-036「曲も鳴らし続ける」)を下に敷く
+          const ins = ['-ss', String(from + len), '-t', '2.6', '-i', audioFile], fl = ['[2:a]aresample=44100,volume=0.8[song]'];
+          ses.forEach((se, q) => { const f = path.join(ROOT, 'monster-hero', se.src); if (!fs.existsSync(f)) return; ins.push('-i', f); fl.push(`[${(ins.length - 6) / 2 + 2}:a]adelay=${se.at}|${se.at},aresample=44100[s${q}]`); });
+          const labels = fl.map((x) => x.match(/\[(s\d+|song)\]$/)[1]);
+          const graph = labels.length ? `${fl.join(';')};[1:a]${labels.map((l) => `[${l}]`).join('')}amix=inputs=${labels.length + 1}:normalize=0:duration=first,volume=0.55[aout]` : '[1:a]anull[aout]';
+          ff(['-framerate', String(FPS), '-i', path.join(sdir, '%05d.png'), '-f', 'lavfi', '-t', String(n / FPS), '-i', 'anullsrc=r=44100:cl=stereo', ...ins, '-filter_complex', graph, '-map', '0:v', '-map', '[aout]', '-vf', `scale=${W}:${H}`, ...VOUT, '-t', String(n / FPS), sceneClip]);
+        }
+        console.log(`  場面のコマ: ${frames.length}`);
+        await p2.close();
+      }
+      const keepPlay = keepPre || !!(battle && battle.over);
+      if (keepPlay) playClip();
+      if (sceneClip && keepPlay) clips.push(sceneClip);
       const png = path.join(TMP, `${tag}-after${k}.png`); await page.screenshot({ path: png, timeout: 60000 }); ff(['-i', png, '-quality', '82', path.join(OUT, `turn${k + 1}-after-${tag}.webp`)]);
-      if (VIDEO && first) { const mp4 = path.join(TMP, `c${String(clipNo++).padStart(3, '0')}.mp4`); ff(['-loop', '1', '-framerate', String(FPS), '-t', '1.6', '-i', png, '-f', 'lavfi', '-t', '1.6', '-i', 'anullsrc=r=44100:cl=stereo', '-map', '0:v', '-map', '1:a', ...VOUT, '-shortest', mp4]); clips.push(mp4); }
+      const still = battle && battle.over ? 3.0 : keepPlay ? 1.6 : 0.9;
+      if (VIDEO && first) { const mp4 = path.join(TMP, `c${String(clipNo++).padStart(3, '0')}.mp4`); const aud = SCENE && sceneClip ? ['-ss', String(from + len + 2.6), '-t', String(still), '-i', audioFile] : ['-f', 'lavfi', '-t', String(still), '-i', 'anullsrc=r=44100:cl=stereo']; ff(['-loop', '1', '-framerate', String(FPS), '-t', String(still), '-i', png, ...aud, '-map', '0:v', '-map', '1:a', ...(SCENE && sceneClip ? ['-af', 'volume=0.44'] : []), ...VOUT, '-shortest', mp4]); clips.push(mp4); }
+      // 遠征の途中の勝ち: 「次の戦いへ」を押して、次の戦いの状態を持って次のページへ
+      // 落とし物(③): 候補の止め絵を撮り、いちばん左を受け取る
+      if (battle && battle.over && battle.run && Array.isArray(battle.run.drop) && battle.run.drop.length && !battle.run.dropTaken) {
+        await page.waitForSelector('[data-beat-quest-drops]', { timeout: 15000 });
+        await shot(page, `drop${battle.run.step + 1}`, VIDEO && first ? 2.4 : 0);
+        await page.evaluate(() => document.querySelector('[data-beat-quest-drops] button').click());
+        await page.waitForTimeout(600);
+        battle = await page.evaluate(() => BEAT_QUEST_STORE.get().battle);
+        console.log(`  落とし物: ${battle.run.dropTaken}`);
+      }
+      if (RUN && battle && battle.over && battle.run && !battle.run.ended) {
+        console.log(`  ${battle.run.step + 1}戦目 勝ち(${battle.foe.name}・${battle.foe.kind})`);
+        await page.evaluate(() => document.querySelector('[data-beat-quest-next]').click());
+        await page.waitForTimeout(600);
+        battle = await page.evaluate(() => BEAT_QUEST_STORE.get().battle);
+        await page.close();
+        continue;
+      }
       await page.close();
-      if (battle && battle.over) { console.log(`  戦いの終わり: ${battle.over}`); break; }
+      if (battle && battle.over) { console.log(`  戦いの終わり: ${battle.over}${battle.run ? `(${battle.run.step + 1}戦目・ボスへ ${battle.run.bossDealt})` : ''}`); break; }
     }
     console.log(`  ${tag}: MISS ${missTotal}`);
-    if (VIDEO && first && clips.length) { const list = path.join(TMP, 'list.txt'); fs.writeFileSync(list, clips.map((f) => `file '${f}'`).join('\n')); ff(['-f', 'concat', '-safe', '0', '-i', list, '-c', 'copy', path.join(OUT, 'turn-battle.mp4')]); console.log('  動画 turn-battle.mp4'); }
+    if (VIDEO && first && clips.length) { const list = path.join(TMP, 'list.txt'); fs.writeFileSync(list, clips.map((f) => `file '${f}'`).join('\n')); ff(['-f', 'concat', '-safe', '0', '-i', list, '-c', 'copy', path.join(OUT, RUN ? 'quest-run.mp4' : 'turn-battle.mp4')]); console.log(`  動画 ${RUN ? 'quest-run.mp4' : 'turn-battle.mp4'}`); }
   }
   if (errors.length) { console.log('ページのエラー:'); errors.slice(0, 10).forEach((e) => console.log('  ' + e)); }
   await browser.close(); server.close();
