@@ -13,20 +13,21 @@ const beatQuestOpen = () => BEAT_QUEST_RELEASE === true || beatQuestPreviewOn();
 
 // ── 保存の窓口(読み書きは1本の列に並べる) ──
 const BEAT_QUEST_STORE = (() => {
-  let state = { party: beatQuestNormalizeParty(null), best: beatQuestNormalizeBest(null), gear: { items: [] }, loadout: {}, last: null, battle: null };
+  let state = { party: beatQuestNormalizeParty(null), best: beatQuestNormalizeBest(null), gear: { items: [] }, loadout: {}, ui: beatQuestNormalizeUi(null), last: null, battle: null };
   let loaded = false;
   let chain = Promise.resolve();
   const listeners = new Set();
   const emit = () => listeners.forEach((fn) => { try { fn(state); } catch (_) { /* 画面側の失敗で保存を止めない */ } });
   const readAll = async () => {
-    const [party, best, gearRaw, loadoutRaw] = await Promise.all([
+    const [party, best, gearRaw, loadoutRaw, uiRaw] = await Promise.all([
       storeGet(BEAT_QUEST_PARTY_KEY, null).catch(() => null),
       storeGet(BEAT_QUEST_BEST_KEY, null).catch(() => null),
       storeGet(BEAT_QUEST_GEAR_KEY, null).catch(() => null),
       storeGet(BEAT_QUEST_LOADOUT_KEY, null).catch(() => null),
+      storeGet(BEAT_QUEST_UI_KEY, null).catch(() => null),
     ]);
     const gear = beatQuestNormalizeGear(gearRaw);
-    return { party: beatQuestNormalizeParty(party), best: beatQuestNormalizeBest(best), gear, loadout: beatQuestNormalizeLoadout(loadoutRaw, gear), last: state.last, battle: state.battle };
+    return { party: beatQuestNormalizeParty(party), best: beatQuestNormalizeBest(best), gear, loadout: beatQuestNormalizeLoadout(loadoutRaw, gear), ui: beatQuestNormalizeUi(uiRaw), last: state.last, battle: state.battle };
   };
   return {
     get: () => state,
@@ -42,6 +43,7 @@ const BEAT_QUEST_STORE = (() => {
         if ('best' in patch) await storeSet(BEAT_QUEST_BEST_KEY, patch.best);
         if ('gear' in patch) await storeSet(BEAT_QUEST_GEAR_KEY, patch.gear);
         if ('loadout' in patch) await storeSet(BEAT_QUEST_LOADOUT_KEY, patch.loadout);
+        if ('ui' in patch) await storeSet(BEAT_QUEST_UI_KEY, patch.ui);
         state = next; emit();
       });
       return chain;
@@ -83,7 +85,8 @@ const beatQuestTakeDrop = (baseId) => BEAT_QUEST_STORE.update((s) => {
   if (!run || !Array.isArray(run.drop) || !run.drop.includes(baseId) || run.dropTaken || !BEAT_QUEST_GEAR_BY_ID[baseId]) return null;
   if (s.gear.items.length >= BEAT_QUEST_GEAR_MAX) return null;
   const uid = `g${Date.now().toString(36)}${Math.floor(Math.random() * 1e6).toString(36)}`;
-  const gear = beatQuestNormalizeGear({ items: [...s.gear.items, { uid, base: baseId, rarity: BEAT_QUEST_GEAR_BY_ID[baseId].rarity }] });
+  // 伝説は拾った時に鍵を掛ける(まちがえて捨てない)
+  const gear = beatQuestNormalizeGear({ items: [...s.gear.items, { uid, base: baseId, rarity: BEAT_QUEST_GEAR_BY_ID[baseId].rarity, ...(BEAT_QUEST_GEAR_BY_ID[baseId].rarity === 'L' ? { lock: true } : {}) }] });
   return { gear, loadout: beatQuestNormalizeLoadout(s.loadout, gear), battle: { ...b, run: { ...run, dropTaken: baseId } } };
 });
 // 落とし物を受け取らずに進む
@@ -95,7 +98,7 @@ const beatQuestSkipDrop = () => BEAT_QUEST_STORE.update((s) => {
 // 持ち物を捨てる(付けている物は捨てない)
 const beatQuestDiscardGear = (uid) => BEAT_QUEST_STORE.update((s) => {
   const used = new Set(Object.values(s.loadout).flatMap((v) => Object.values(v)));
-  if (used.has(uid) || !s.gear.items.some((it) => it.uid === uid)) return null;
+  if (used.has(uid) || !s.gear.items.some((it) => it.uid === uid && !it.lock)) return null; // 鍵を掛けた物は捨てない
   const gear = beatQuestNormalizeGear({ items: s.gear.items.filter((it) => it.uid !== uid) });
   return { gear, loadout: beatQuestNormalizeLoadout(s.loadout, gear) };
 });
@@ -105,6 +108,20 @@ const beatQuestEquip = (key, slot, uid) => BEAT_QUEST_STORE.update((s) => {
   for (const [k, v] of Object.entries(s.loadout)) raw[k] = Object.fromEntries(Object.entries(v).filter(([sl, u]) => !(uid && u === uid) && !(k === key && sl === slot)));
   if (uid) raw[key] = { ...(raw[key] || {}), [slot]: uid };
   return { loadout: beatQuestNormalizeLoadout(raw, s.gear) };
+});
+// 装備に鍵を掛ける・外す(鍵のある物は捨てられない)
+const beatQuestSetGearLock = (uid, on) => BEAT_QUEST_STORE.update((s) => {
+  if (!s.gear.items.some((it) => it.uid === uid)) return null;
+  return { gear: beatQuestNormalizeGear({ items: s.gear.items.map((it) => (it.uid === uid ? { ...it, lock: !!on } : it)) }) };
+});
+// おすすめで付ける(その子の4枠)
+const beatQuestEquipAuto = (key) => BEAT_QUEST_STORE.update((s) => ({ loadout: beatQuestAutoEquip(s.loadout, s.gear, key) }));
+// 持ち物の画面の覚え(並べ替え・見た物)。patch … { sort? , seen?: 足す uid の並び }
+const beatQuestUiPatch = (patch) => BEAT_QUEST_STORE.update((s) => {
+  const have = new Set(s.gear.items.map((it) => it.uid));
+  const seen = [...new Set([...s.ui.seen, ...((patch && patch.seen) || [])])].filter((u) => have.has(u));
+  const next = beatQuestNormalizeUi({ ...s.ui, ...(patch && patch.sort ? { sort: patch.sort } : {}), seen });
+  return JSON.stringify(next) === JSON.stringify(s.ui) ? null : { ui: next };
 });
 const beatQuestTurnClose = () => BEAT_QUEST_STORE.update(() => ({ battle: null }));
 // 1つの技の短い譜面を終えたとき(本体の onComplete から)。成績で戦いを進め、勝ち負けが決まったら経験値と今週の最大ダメージを覚える
@@ -483,6 +500,7 @@ const BeatQuestScreen = ({ onBack, onPlay }) => {
   const last = showLast ? st.last : null;
   const lastBoss = last ? BEAT_QUEST_BOSS_BY_ID[last.bossId] : null;
   if (st.battle && typeof BeatQuestBattle === 'function') return <BeatQuestBattle st={st} onBack={onBack} onPlay={onPlay} />;
+  if (gearOpen && typeof BeatQuestGearScreen === 'function') return <BeatQuestGearScreen st={st} onBack={() => setGearOpen(false)} />;
   return (
     <div data-mh-screen data-beat-quest className="mhbq"><style>{BEAT_QUEST_CSS}</style>
       <div style={{ padding: '8px 16px 0' }}><ScreenHead title="ビートクエスト" onBack={onBack} backLabel="ダンジョンへ" compact /></div>
@@ -530,7 +548,6 @@ const BeatQuestScreen = ({ onBack, onPlay }) => {
       <div className="mhbq-ft"><PlateButton data-beat-quest-start disabled={!song} onClick={start}>遠征に出る ▶</PlateButton></div>
       {pickSlot !== null ? <BeatQuestPickSheet slot={pickSlot} party={party} onClose={() => setPickSlot(null)} /> : null}
       {techOpen && typeof BeatQuestTechSheet === 'function' ? <BeatQuestTechSheet party={party} onClose={() => setTechOpen(false)} /> : null}
-      {gearOpen && typeof BeatQuestGearSheet === 'function' ? <BeatQuestGearSheet st={st} onClose={() => setGearOpen(false)} /> : null}
     </div>
   );
 };

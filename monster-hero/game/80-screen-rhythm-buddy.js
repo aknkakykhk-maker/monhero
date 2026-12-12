@@ -4392,6 +4392,7 @@ const BEAT_QUEST_STORE = (() => {
       items: []
     },
     loadout: {},
+    ui: beatQuestNormalizeUi(null),
     last: null,
     battle: null
   };
@@ -4404,13 +4405,14 @@ const BEAT_QUEST_STORE = (() => {
     } catch (_) {}
   });
   const readAll = async () => {
-    const [party, best, gearRaw, loadoutRaw] = await Promise.all([storeGet(BEAT_QUEST_PARTY_KEY, null).catch(() => null), storeGet(BEAT_QUEST_BEST_KEY, null).catch(() => null), storeGet(BEAT_QUEST_GEAR_KEY, null).catch(() => null), storeGet(BEAT_QUEST_LOADOUT_KEY, null).catch(() => null)]);
+    const [party, best, gearRaw, loadoutRaw, uiRaw] = await Promise.all([storeGet(BEAT_QUEST_PARTY_KEY, null).catch(() => null), storeGet(BEAT_QUEST_BEST_KEY, null).catch(() => null), storeGet(BEAT_QUEST_GEAR_KEY, null).catch(() => null), storeGet(BEAT_QUEST_LOADOUT_KEY, null).catch(() => null), storeGet(BEAT_QUEST_UI_KEY, null).catch(() => null)]);
     const gear = beatQuestNormalizeGear(gearRaw);
     return {
       party: beatQuestNormalizeParty(party),
       best: beatQuestNormalizeBest(best),
       gear,
       loadout: beatQuestNormalizeLoadout(loadoutRaw, gear),
+      ui: beatQuestNormalizeUi(uiRaw),
       last: state.last,
       battle: state.battle
     };
@@ -4445,6 +4447,7 @@ const BEAT_QUEST_STORE = (() => {
         if ('best' in patch) await storeSet(BEAT_QUEST_BEST_KEY, patch.best);
         if ('gear' in patch) await storeSet(BEAT_QUEST_GEAR_KEY, patch.gear);
         if ('loadout' in patch) await storeSet(BEAT_QUEST_LOADOUT_KEY, patch.loadout);
+        if ('ui' in patch) await storeSet(BEAT_QUEST_UI_KEY, patch.ui);
         state = next;
         emit();
       });
@@ -4522,7 +4525,10 @@ const beatQuestTakeDrop = baseId => BEAT_QUEST_STORE.update(s => {
     items: [...s.gear.items, {
       uid,
       base: baseId,
-      rarity: BEAT_QUEST_GEAR_BY_ID[baseId].rarity
+      rarity: BEAT_QUEST_GEAR_BY_ID[baseId].rarity,
+      ...(BEAT_QUEST_GEAR_BY_ID[baseId].rarity === 'L' ? {
+        lock: true
+      } : {})
     }]
   });
   return {
@@ -4553,7 +4559,7 @@ const beatQuestSkipDrop = () => BEAT_QUEST_STORE.update(s => {
 });
 const beatQuestDiscardGear = uid => BEAT_QUEST_STORE.update(s => {
   const used = new Set(Object.values(s.loadout).flatMap(v => Object.values(v)));
-  if (used.has(uid) || !s.gear.items.some(it => it.uid === uid)) return null;
+  if (used.has(uid) || !s.gear.items.some(it => it.uid === uid && !it.lock)) return null;
   const gear = beatQuestNormalizeGear({
     items: s.gear.items.filter(it => it.uid !== uid)
   });
@@ -4571,6 +4577,34 @@ const beatQuestEquip = (key, slot, uid) => BEAT_QUEST_STORE.update(s => {
   };
   return {
     loadout: beatQuestNormalizeLoadout(raw, s.gear)
+  };
+});
+const beatQuestSetGearLock = (uid, on) => BEAT_QUEST_STORE.update(s => {
+  if (!s.gear.items.some(it => it.uid === uid)) return null;
+  return {
+    gear: beatQuestNormalizeGear({
+      items: s.gear.items.map(it => it.uid === uid ? {
+        ...it,
+        lock: !!on
+      } : it)
+    })
+  };
+});
+const beatQuestEquipAuto = key => BEAT_QUEST_STORE.update(s => ({
+  loadout: beatQuestAutoEquip(s.loadout, s.gear, key)
+}));
+const beatQuestUiPatch = patch => BEAT_QUEST_STORE.update(s => {
+  const have = new Set(s.gear.items.map(it => it.uid));
+  const seen = [...new Set([...s.ui.seen, ...(patch && patch.seen || [])])].filter(u => have.has(u));
+  const next = beatQuestNormalizeUi({
+    ...s.ui,
+    ...(patch && patch.sort ? {
+      sort: patch.sort
+    } : {}),
+    seen
+  });
+  return JSON.stringify(next) === JSON.stringify(s.ui) ? null : {
+    ui: next
   };
 });
 const beatQuestTurnClose = () => BEAT_QUEST_STORE.update(() => ({
@@ -5248,6 +5282,10 @@ const BeatQuestScreen = ({
     onBack: onBack,
     onPlay: onPlay
   });
+  if (gearOpen && typeof BeatQuestGearScreen === 'function') return React.createElement(BeatQuestGearScreen, {
+    st: st,
+    onBack: () => setGearOpen(false)
+  });
   return React.createElement("div", {
     "data-mh-screen": true,
     "data-beat-quest": true,
@@ -5347,9 +5385,6 @@ const BeatQuestScreen = ({
   }) : null, techOpen && typeof BeatQuestTechSheet === 'function' ? React.createElement(BeatQuestTechSheet, {
     party: party,
     onClose: () => setTechOpen(false)
-  }) : null, gearOpen && typeof BeatQuestGearSheet === 'function' ? React.createElement(BeatQuestGearSheet, {
-    st: st,
-    onClose: () => setGearOpen(false)
   }) : null);
 };
 const BeatQuestPlayFx = ({

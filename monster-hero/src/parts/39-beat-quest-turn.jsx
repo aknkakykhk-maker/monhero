@@ -548,29 +548,39 @@ const beatQuestRunNext = (st, party, equip = null) => {
   return next;
 };
 
-// ── 装備(③で段3をターン制に入れ直し・r1211-022 Q6): 1体に3枠(武器・お守り・飾り) ──
+// ── 装備(③で段3をターン制に入れ直し・r1211-022 Q6): 1体に4枠(武器・お守り・飾り・楽器。r1211-038) ──
 // 効き目は「譜面の成績の数え方を変える」物と「得と引き換え」の物(PLAN.md §7)。数字だけ楽になる物は「ふつう」に少しだけ。
 // 保存は新しいキー2つ(既存のキーは触らない): 持ち物 mh_beat_quest_gear_v1 { items:[{ uid, base, rarity }] } /
-//   付け方 mh_beat_quest_loadout_v1 { [隊員のしまい場所]: { weapon?, charm?, deco? } }
+//   付け方 mh_beat_quest_loadout_v1 { [隊員のしまい場所]: { weapon?, charm?, deco?, inst? } }(inst は足した項目。古い値に無くてよい)
+//   持ち物の1品には lock(鍵・true のときだけ持つ)を足した。無い物は鍵なし
 const BEAT_QUEST_GEAR_KEY = 'mh_beat_quest_gear_v1';
 const BEAT_QUEST_LOADOUT_KEY = 'mh_beat_quest_loadout_v1';
 const BEAT_QUEST_GEAR_MAX = 60;
+// 持ち物の画面の覚え(新しいキー): { sort: 'new'|'rarity'|'power', seen: [見た物の uid] }。壊れていれば既定値
+const BEAT_QUEST_UI_KEY = 'mh_beat_quest_ui_v1';
+const BEAT_QUEST_GEAR_SORTS = Object.freeze(['new', 'rarity', 'power']);
+const beatQuestNormalizeUi = (raw) => {
+  const sort = raw && BEAT_QUEST_GEAR_SORTS.includes(raw.sort) ? raw.sort : 'new';
+  const seen = raw && Array.isArray(raw.seen) ? [...new Set(raw.seen.filter((u) => typeof u === 'string' && /^[\w-]{1,40}$/.test(u)))].slice(-400) : [];
+  return { sort, seen };
+};
 const BEAT_QUEST_GEAR_SLOTS = Object.freeze([
-  Object.freeze({ id: 'weapon', name: '武器' }), Object.freeze({ id: 'charm', name: 'お守り' }), Object.freeze({ id: 'deco', name: '飾り' }),
+  Object.freeze({ id: 'weapon', name: '武器' }), Object.freeze({ id: 'charm', name: 'お守り' }), Object.freeze({ id: 'deco', name: '飾り' }), Object.freeze({ id: 'inst', name: '楽器' }),
 ]);
 const BEAT_QUEST_RARITIES = Object.freeze([
-  Object.freeze({ id: 'N', name: 'ふつう', weight: 55, color: '#94a3b8' }), Object.freeze({ id: 'U', name: 'めずらしい', weight: 30, color: '#34d399' }),
-  Object.freeze({ id: 'R', name: 'レア', weight: 12, color: '#60a5fa' }), Object.freeze({ id: 'L', name: '伝説', weight: 3, color: '#fbbf24' }),
+  // id はそのまま(保存を壊さない)。名前と色だけ r1211-038 の4段階に: ふつう 白 / レア 青 / エピック 紫 / 伝説 橙
+  Object.freeze({ id: 'N', name: 'ふつう', weight: 55, color: '#e2e8f0' }), Object.freeze({ id: 'U', name: 'レア', weight: 30, color: '#60a5fa' }),
+  Object.freeze({ id: 'R', name: 'エピック', weight: 12, color: '#c084fc' }), Object.freeze({ id: 'L', name: '伝説', weight: 3, color: '#fb923c' }),
 ]);
 const BEAT_QUEST_RARITY_BY_ID = Object.freeze(Object.fromEntries(BEAT_QUEST_RARITIES.map((r) => [r.id, r])));
 // fx の読み方は beatQuestGearPerf・beatQuestTurnApply。gain … 得 / cost … 引き換え(無い物は数字だけの物)
 const BEAT_QUEST_GEAR_BASES = Object.freeze([
   Object.freeze({ id: 'plain_sword', slot: 'weapon', rarity: 'N', name: '木の剣', fx: { atk: 0.08 }, gain: '攻撃 +8%', cost: '' }),
   Object.freeze({ id: 'plain_charm', slot: 'charm', rarity: 'N', name: '草のお守り', fx: { hp: 0.1 }, gain: '体力 +10%', cost: '' }),
-  Object.freeze({ id: 'twin_bell', slot: 'weapon', rarity: 'U', name: '二刀の鈴', fx: { outer: 1 }, gain: '外側のレーンの成績を2倍に数える', cost: '内側のレーンは0に数える' }),
+  Object.freeze({ id: 'twin_bell', slot: 'inst', rarity: 'U', name: '二刀の鈴', fx: { outer: 1 }, gain: '外側のレーンの成績を2倍に数える', cost: '内側のレーンは0に数える' }),
   Object.freeze({ id: 'combo_gauntlet', slot: 'weapon', rarity: 'U', name: '連打の手甲', fx: { streak: 1 }, gain: '同じ技を続けると威力 +20%ずつ', cost: '別の技で戻る' }),
-  Object.freeze({ id: 'hold_staff', slot: 'weapon', rarity: 'U', name: '長押しの杖', fx: { hold: 1 }, gain: '長押しの成績を2倍に数える', cost: 'タップは半分に数える' }),
-  Object.freeze({ id: 'flick_wing', slot: 'deco', rarity: 'U', name: 'フリックの羽', fx: { flick: 1 }, gain: 'フリックの成績を2倍に数える', cost: 'ほかは 0.8倍に数える' }),
+  Object.freeze({ id: 'hold_staff', slot: 'inst', rarity: 'U', name: '長押しの杖', fx: { hold: 1 }, gain: '長押しの成績を2倍に数える', cost: 'タップは半分に数える' }),
+  Object.freeze({ id: 'flick_wing', slot: 'inst', rarity: 'U', name: 'フリックの羽', fx: { flick: 1 }, gain: 'フリックの成績を2倍に数える', cost: 'ほかは 0.8倍に数える' }),
   Object.freeze({ id: 'heavy_shield', slot: 'charm', rarity: 'R', name: '重い盾', fx: { guardUp: 0.15, atk: -0.2 }, gain: '敵の番の成績 +15%', cost: '攻撃 −20%' }),
   Object.freeze({ id: 'gamble_ring', slot: 'deco', rarity: 'R', name: '賭けの指輪', fx: { gamble: 1 }, gain: '成績95%以上でダメージ ×1.6', cost: '未満は半分' }),
   Object.freeze({ id: 'heal_flower', slot: 'charm', rarity: 'R', name: '癒しの花', fx: { healer: 1 }, gain: '技で全員の体力が戻る', cost: '攻撃できない' }),
@@ -586,12 +596,12 @@ const beatQuestNormalizeGear = (raw) => {
   for (const it of list) {
     if (!it || typeof it !== 'object' || typeof it.uid !== 'string' || !BEAT_QUEST_UID_RE.test(it.uid) || seen.has(it.uid)) continue;
     const b = BEAT_QUEST_GEAR_BY_ID[it.base]; if (!b) continue;
-    seen.add(it.uid); items.push({ uid: it.uid, base: b.id, rarity: b.rarity });
+    seen.add(it.uid); items.push({ uid: it.uid, base: b.id, rarity: b.rarity, ...(it.lock === true ? { lock: true } : {}) });
     if (items.length >= BEAT_QUEST_GEAR_MAX) break;
   }
   return { items };
 };
-// 付け方を整える(持っていない物・枠の違う物は外す・同じ物を2体に付けない)
+// 付け方を整える(持っていない物は外す・同じ物を2体に付けない)。枠の違う物は、その物の枠が空いていればそこへ寄せる(楽器の枠を足す前の値を読むため)
 const beatQuestNormalizeLoadout = (raw, gear) => {
   const byUid = new Map((gear && gear.items ? gear.items : []).map((it) => [it.uid, it]));
   const used = new Set(); const out = {};
@@ -600,6 +610,7 @@ const beatQuestNormalizeLoadout = (raw, gear) => {
     if (!keyOk || !v || typeof v !== 'object') continue;
     const slots = {};
     for (const s of BEAT_QUEST_GEAR_SLOTS) { const it = byUid.get(v[s.id]); if (it && !used.has(it.uid) && BEAT_QUEST_GEAR_BY_ID[it.base].slot === s.id) { slots[s.id] = it.uid; used.add(it.uid); } }
+    for (const s of BEAT_QUEST_GEAR_SLOTS) { const it = byUid.get(v[s.id]); const to = it && BEAT_QUEST_GEAR_BY_ID[it.base].slot; if (it && !used.has(it.uid) && to !== s.id && !slots[to]) { slots[to] = it.uid; used.add(it.uid); } }
     if (Object.keys(slots).length) out[k] = slots;
   }
   return out;
@@ -614,6 +625,22 @@ const beatQuestGearFx = (loadout, gear, memberKey) => {
     for (const [k, v] of Object.entries(b.fx)) fx[k] = ['atk', 'hp', 'drop', 'foeHurt', 'guardUp'].includes(k) ? (fx[k] || 0) + v : v;
   }
   return fx;
+};
+// 装備の強さの目安(おすすめで付ける・並べ替えの「強さ」)。レア度が上の物を先に、同じなら数字の大きい物
+const BEAT_QUEST_RARITY_RANK = Object.freeze({ N: 0, U: 1, R: 2, L: 3 });
+const beatQuestGearScore = (base) => (base ? (BEAT_QUEST_RARITY_RANK[base.rarity] || 0) * 100 + Math.round(((base.fx.atk || 0) + (base.fx.hp || 0) * 0.5 + (base.fx.guardUp || 0) * 0.5) * 100) : -1);
+// おすすめで付ける: その子の空いている枠・今より弱い枠に、ほかの子が付けていない物からいちばん強い物を入れる。返すのは新しい付け方
+const beatQuestAutoEquip = (loadout, gear, memberKey) => {
+  const items = gear && Array.isArray(gear.items) ? gear.items : [];
+  const byUid = new Map(items.map((it) => [it.uid, it]));
+  const others = new Set(Object.entries(loadout || {}).filter(([k]) => k !== memberKey).flatMap(([, v]) => Object.values(v)));
+  const mine = { ...((loadout && loadout[memberKey]) || {}) };
+  for (const s of BEAT_QUEST_GEAR_SLOTS) {
+    const cur = byUid.get(mine[s.id]); let best = cur || null, bestScore = cur ? beatQuestGearScore(BEAT_QUEST_GEAR_BY_ID[cur.base]) : -1;
+    for (const it of items) { const b = BEAT_QUEST_GEAR_BY_ID[it.base]; if (!b || b.slot !== s.id || others.has(it.uid)) continue; const sc = beatQuestGearScore(b); if (sc > bestScore) { best = it; bestScore = sc; } }
+    if (best) mine[s.id] = best.uid;
+  }
+  return beatQuestNormalizeLoadout({ ...(loadout || {}), [memberKey]: mine }, gear);
 };
 // 装備で成績の数え方を変える(味方の番)。notes … 演奏の結果のノーツごとの判定 [{ lane, type, j }]。成績は 0〜1.5
 const beatQuestGearPerf = (perf, fx, notes) => {

@@ -273,6 +273,10 @@
       "role": "ビートクエストのターン制の戦いの部品 BeatQuestBattle(クエストの画面 BeatQuestScreen の中で使う・敵・番の順・パーティ・技を選ぶ・敵の予告・結果・攻撃の動き)。戦いの状態は BEAT_QUEST_STORE.battle(保存しない)"
     },
     {
+      "file": "39-beat-quest-gear-ui.jsx",
+      "role": "ビートクエストの装備まわりの画面(r1211-038): 装備の絵 BeatQuestGearIcon(絵のファイルを持たず、形×素材の色を組み合わせて SVG で描く・土台の見た目の表 BEAT_QUEST_GEAR_LOOKS)・付け替えと持ち物と詳細の画面 BeatQuestGearScreen。計算は 39-beat-quest-turn.jsx・保存は 80-screen-rhythm-quest.jsx の BEAT_QUEST_STORE"
+    },
+    {
       "file": "39-multi-stamp.jsx",
       "role": "マルチのスタンプ(顔×言葉)。持ち物・よく使う枠・送る間隔(MULTI_STAMP)・ビートP交換所の品と交換・マイスタンプの画面。ビートのマルチとカードのマルチから使う"
     },
