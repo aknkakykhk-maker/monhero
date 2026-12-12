@@ -1581,6 +1581,12 @@ const Audio_ = (() => {
   //   同じ kind なら何もしない。続けて呼ばれても、いちばんあとの kind だけが鳴る(待っている間に替わった物は作らない)
   let nvAmb = { kind: 'none', stop: null };
   let nvAmbWant = 'none'; // 頼まれている環境音(音がまだ使えず鳴らせなかった物も覚えておき、nvAmbientResume で鳴らし直す)
+  // 場所の音の録音(ほどくと1本 20〜35MB)を、Android では場所が変わったら手放す(r1210-002 追記5・事件簿を読み進めると描画のメモリがたまって落ちていた)
+  const dropNvAmbRecs = (old) => {
+    if (!androidDevice() || !old || !Array.isArray(old.recSrcs)) return;
+    const keep = (nvAmb && nvAmb.recSrcs) || [];
+    old.recSrcs.forEach((src) => { if (!keep.includes(src) && !loadingBuffers.has(src)) buffers.delete(src); });
+  };
   const nvAmbient = async (kindIn) => {
     const kind = kindIn || 'none';
     nvAmbWant = kind;
@@ -1737,15 +1743,12 @@ const Audio_ = (() => {
       });
       [g, gc].forEach((x) => { if (x) { const top = x === g ? gTop : 1; try { x.gain.rampTo(top, 1.5); } catch (e) { x.gain.value = top; } } });
       me.clockOnClockBus = !!gc; // 検査が見る印(柱時計の層が「時計の音」の口を通っているか)
-      // 録音の層の音(ほどくと1本 20〜35MB)。Android では場所が変わったら手放す(r1210-002 追記5・事件簿を読み進めると描画のメモリがたまって落ちていた)
+      // 録音の層の音。Android では場所が変わったら手放す(dropNvAmbRecs)
       me.recSrcs = layers.map((n) => n.replace(/-$/, '')).filter((n) => /^rec:/.test(n)).map((n) => NV_AMB_REC[n.slice(4)]).filter(Boolean);
       me.stop = () => {
         timers.forEach((id) => { clearTimeout(id); clearInterval(id); });
         [g, gc].forEach((x) => { if (x) { try { x.gain.rampTo(0, 1.2); } catch (e) { x.gain.value = 0; } } });
-        setTimeout(() => {
-          nodes.forEach((x) => { try { if (x.stop) x.stop(); } catch (e) {} try { x.dispose(); } catch (e) {} });
-          if (androidDevice()) { const keep = (nvAmb && nvAmb.recSrcs) || []; me.recSrcs.forEach((src) => { if (!keep.includes(src) && !loadingBuffers.has(src)) buffers.delete(src); }); }
-        }, 1400);
+        setTimeout(() => { nodes.forEach((x) => { try { if (x.stop) x.stop(); } catch (e) {} try { x.dispose(); } catch (e) {} }); dropNvAmbRecs(me); }, 1400);
       };
     } catch (e) { nodes.forEach((x) => { try { x.dispose(); } catch (e2) {} }); if (nvAmb === me) nvAmb = { kind: 'none', stop: null }; }
   };

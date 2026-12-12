@@ -3854,6 +3854,13 @@ const Audio_ = (() => {
     stop: null
   };
   let nvAmbWant = 'none';
+  const dropNvAmbRecs = old => {
+    if (!androidDevice() || !old || !Array.isArray(old.recSrcs)) return;
+    const keep = nvAmb && nvAmb.recSrcs || [];
+    old.recSrcs.forEach(src => {
+      if (!keep.includes(src) && !loadingBuffers.has(src)) buffers.delete(src);
+    });
+  };
   const nvAmbient = async kindIn => {
     const kind = kindIn || 'none';
     nvAmbWant = kind;
@@ -4288,12 +4295,7 @@ const Audio_ = (() => {
               x.dispose();
             } catch (e) {}
           });
-          if (androidDevice()) {
-            const keep = nvAmb && nvAmb.recSrcs || [];
-            me.recSrcs.forEach(src => {
-              if (!keep.includes(src) && !loadingBuffers.has(src)) buffers.delete(src);
-            });
-          }
+          dropNvAmbRecs(me);
         }, 1400);
       };
     } catch (e) {

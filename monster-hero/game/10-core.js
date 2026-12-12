@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: e6dba14787dd0caf
+// source-sha256: 4bcdf34797433a9d
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -13,7 +13,9 @@ const {
   useRef,
   useContext
 } = React;
+const MH_SMALL_ART_NOVEL = ['images/small-art/assistant/stand-santa/atsu_angry.webp', 'images/small-art/assistant/stand-santa/atsu_crying.webp', 'images/small-art/assistant/stand-santa/atsu_excited.webp', 'images/small-art/assistant/stand-santa/atsu_happy.webp', 'images/small-art/assistant/stand-santa/atsu_normal.webp', 'images/small-art/assistant/stand-santa/atsu_surprise.webp', 'images/small-art/assistant/stand-santa/atsu_troubled.webp', 'images/small-art/assistant/stand-santa/atsu_wink.webp', 'images/small-art/assistant/stand-santa/erubin_angry.webp', 'images/small-art/assistant/stand-santa/erubin_crying.webp', 'images/small-art/assistant/stand-santa/erubin_excited.webp', 'images/small-art/assistant/stand-santa/erubin_happy.webp', 'images/small-art/assistant/stand-santa/erubin_normal.webp', 'images/small-art/assistant/stand-santa/erubin_surprise.webp', 'images/small-art/assistant/stand-santa/erubin_troubled.webp', 'images/small-art/assistant/stand-santa/erubin_wink.webp', 'images/small-art/assistant/stand-santa/kiki_angry.webp', 'images/small-art/assistant/stand-santa/kiki_crying.webp', 'images/small-art/assistant/stand-santa/kiki_excited.webp', 'images/small-art/assistant/stand-santa/kiki_happy.webp', 'images/small-art/assistant/stand-santa/kiki_normal.webp', 'images/small-art/assistant/stand-santa/kiki_surprise.webp', 'images/small-art/assistant/stand-santa/kiki_troubled.webp', 'images/small-art/assistant/stand-santa/kiki_wink.webp', 'images/small-art/assistant/stand-santa/kyuko_angry.webp', 'images/small-art/assistant/stand-santa/kyuko_crying.webp', 'images/small-art/assistant/stand-santa/kyuko_excited.webp', 'images/small-art/assistant/stand-santa/kyuko_happy.webp', 'images/small-art/assistant/stand-santa/kyuko_normal.webp', 'images/small-art/assistant/stand-santa/kyuko_surprise.webp', 'images/small-art/assistant/stand-santa/kyuko_troubled.webp', 'images/small-art/assistant/stand-santa/kyuko_wink.webp', 'images/small-art/assistant/stand-santa/momosuke_angry.webp', 'images/small-art/assistant/stand-santa/momosuke_crying.webp', 'images/small-art/assistant/stand-santa/momosuke_excited.webp', 'images/small-art/assistant/stand-santa/momosuke_happy.webp', 'images/small-art/assistant/stand-santa/momosuke_normal.webp', 'images/small-art/assistant/stand-santa/momosuke_surprise.webp', 'images/small-art/assistant/stand-santa/momosuke_troubled.webp', 'images/small-art/assistant/stand-santa/momosuke_wink.webp', 'images/small-art/assistant/stand-santa/myua_angry.webp', 'images/small-art/assistant/stand-santa/myua_crying.webp', 'images/small-art/assistant/stand-santa/myua_excited.webp', 'images/small-art/assistant/stand-santa/myua_happy.webp', 'images/small-art/assistant/stand-santa/myua_normal.webp', 'images/small-art/assistant/stand-santa/myua_surprise.webp', 'images/small-art/assistant/stand-santa/myua_troubled.webp', 'images/small-art/assistant/stand-santa/myua_wink.webp', 'images/small-art/assistant/stand-santa/sorashido_angry.webp', 'images/small-art/assistant/stand-santa/sorashido_crying.webp', 'images/small-art/assistant/stand-santa/sorashido_excited.webp', 'images/small-art/assistant/stand-santa/sorashido_happy.webp', 'images/small-art/assistant/stand-santa/sorashido_normal.webp', 'images/small-art/assistant/stand-santa/sorashido_surprise.webp', 'images/small-art/assistant/stand-santa/sorashido_troubled.webp', 'images/small-art/assistant/stand-santa/sorashido_wink.webp', 'images/small-art/assistant/santa/dra_angry.webp', 'images/small-art/assistant/santa/dra_crying.webp', 'images/small-art/assistant/santa/dra_excited.webp', 'images/small-art/assistant/santa/dra_happy.webp', 'images/small-art/assistant/santa/dra_normal.webp', 'images/small-art/assistant/santa/dra_sleep.webp', 'images/small-art/assistant/santa/dra_surprise.webp', 'images/small-art/assistant/santa/dra_troubled.webp', 'images/small-art/assistant/santa/dra_wink.webp'];
 const MH_SMALL_ART = Object.freeze({
+  ...Object.fromEntries(MH_SMALL_ART_NOVEL.map(v => [v.split('?')[0].replace(/^images\/small-art\//, 'images/'), v])),
   'images/enemies/santa-black.png': 'images/small-art/enemies/santa-black.png',
   'images/enemies/santa-red.png': 'images/small-art/enemies/santa-red.png',
   'images/story-bg/monhero_plaza.jpg': 'images/small-art/story-bg/monhero_plaza.jpg',
@@ -27,71 +29,6 @@ const MH_SMALL_ART = Object.freeze({
   'images/home/temple-scene.webp': 'images/small-art/home/temple-scene.webp',
   'images/home/management-scene.webp': 'images/small-art/home/management-scene.webp',
   'images/home/temple-altar.webp': 'images/small-art/home/temple-altar.webp',
-  'images/assistant/stand-santa/atsu_angry.webp': 'images/small-art/assistant/stand-santa/atsu_angry.webp',
-  'images/assistant/stand-santa/atsu_crying.webp': 'images/small-art/assistant/stand-santa/atsu_crying.webp',
-  'images/assistant/stand-santa/atsu_excited.webp': 'images/small-art/assistant/stand-santa/atsu_excited.webp',
-  'images/assistant/stand-santa/atsu_happy.webp': 'images/small-art/assistant/stand-santa/atsu_happy.webp',
-  'images/assistant/stand-santa/atsu_normal.webp': 'images/small-art/assistant/stand-santa/atsu_normal.webp',
-  'images/assistant/stand-santa/atsu_surprise.webp': 'images/small-art/assistant/stand-santa/atsu_surprise.webp',
-  'images/assistant/stand-santa/atsu_troubled.webp': 'images/small-art/assistant/stand-santa/atsu_troubled.webp',
-  'images/assistant/stand-santa/atsu_wink.webp': 'images/small-art/assistant/stand-santa/atsu_wink.webp',
-  'images/assistant/stand-santa/erubin_angry.webp': 'images/small-art/assistant/stand-santa/erubin_angry.webp',
-  'images/assistant/stand-santa/erubin_crying.webp': 'images/small-art/assistant/stand-santa/erubin_crying.webp',
-  'images/assistant/stand-santa/erubin_excited.webp': 'images/small-art/assistant/stand-santa/erubin_excited.webp',
-  'images/assistant/stand-santa/erubin_happy.webp': 'images/small-art/assistant/stand-santa/erubin_happy.webp',
-  'images/assistant/stand-santa/erubin_normal.webp': 'images/small-art/assistant/stand-santa/erubin_normal.webp',
-  'images/assistant/stand-santa/erubin_surprise.webp': 'images/small-art/assistant/stand-santa/erubin_surprise.webp',
-  'images/assistant/stand-santa/erubin_troubled.webp': 'images/small-art/assistant/stand-santa/erubin_troubled.webp',
-  'images/assistant/stand-santa/erubin_wink.webp': 'images/small-art/assistant/stand-santa/erubin_wink.webp',
-  'images/assistant/stand-santa/kiki_angry.webp': 'images/small-art/assistant/stand-santa/kiki_angry.webp',
-  'images/assistant/stand-santa/kiki_crying.webp': 'images/small-art/assistant/stand-santa/kiki_crying.webp',
-  'images/assistant/stand-santa/kiki_excited.webp': 'images/small-art/assistant/stand-santa/kiki_excited.webp',
-  'images/assistant/stand-santa/kiki_happy.webp': 'images/small-art/assistant/stand-santa/kiki_happy.webp',
-  'images/assistant/stand-santa/kiki_normal.webp': 'images/small-art/assistant/stand-santa/kiki_normal.webp',
-  'images/assistant/stand-santa/kiki_surprise.webp': 'images/small-art/assistant/stand-santa/kiki_surprise.webp',
-  'images/assistant/stand-santa/kiki_troubled.webp': 'images/small-art/assistant/stand-santa/kiki_troubled.webp',
-  'images/assistant/stand-santa/kiki_wink.webp': 'images/small-art/assistant/stand-santa/kiki_wink.webp',
-  'images/assistant/stand-santa/kyuko_angry.webp': 'images/small-art/assistant/stand-santa/kyuko_angry.webp',
-  'images/assistant/stand-santa/kyuko_crying.webp': 'images/small-art/assistant/stand-santa/kyuko_crying.webp',
-  'images/assistant/stand-santa/kyuko_excited.webp': 'images/small-art/assistant/stand-santa/kyuko_excited.webp',
-  'images/assistant/stand-santa/kyuko_happy.webp': 'images/small-art/assistant/stand-santa/kyuko_happy.webp',
-  'images/assistant/stand-santa/kyuko_normal.webp': 'images/small-art/assistant/stand-santa/kyuko_normal.webp',
-  'images/assistant/stand-santa/kyuko_surprise.webp': 'images/small-art/assistant/stand-santa/kyuko_surprise.webp',
-  'images/assistant/stand-santa/kyuko_troubled.webp': 'images/small-art/assistant/stand-santa/kyuko_troubled.webp',
-  'images/assistant/stand-santa/kyuko_wink.webp': 'images/small-art/assistant/stand-santa/kyuko_wink.webp',
-  'images/assistant/stand-santa/momosuke_angry.webp': 'images/small-art/assistant/stand-santa/momosuke_angry.webp',
-  'images/assistant/stand-santa/momosuke_crying.webp': 'images/small-art/assistant/stand-santa/momosuke_crying.webp',
-  'images/assistant/stand-santa/momosuke_excited.webp': 'images/small-art/assistant/stand-santa/momosuke_excited.webp',
-  'images/assistant/stand-santa/momosuke_happy.webp': 'images/small-art/assistant/stand-santa/momosuke_happy.webp',
-  'images/assistant/stand-santa/momosuke_normal.webp': 'images/small-art/assistant/stand-santa/momosuke_normal.webp',
-  'images/assistant/stand-santa/momosuke_surprise.webp': 'images/small-art/assistant/stand-santa/momosuke_surprise.webp',
-  'images/assistant/stand-santa/momosuke_troubled.webp': 'images/small-art/assistant/stand-santa/momosuke_troubled.webp',
-  'images/assistant/stand-santa/momosuke_wink.webp': 'images/small-art/assistant/stand-santa/momosuke_wink.webp',
-  'images/assistant/stand-santa/myua_angry.webp': 'images/small-art/assistant/stand-santa/myua_angry.webp',
-  'images/assistant/stand-santa/myua_crying.webp': 'images/small-art/assistant/stand-santa/myua_crying.webp',
-  'images/assistant/stand-santa/myua_excited.webp': 'images/small-art/assistant/stand-santa/myua_excited.webp',
-  'images/assistant/stand-santa/myua_happy.webp': 'images/small-art/assistant/stand-santa/myua_happy.webp',
-  'images/assistant/stand-santa/myua_normal.webp': 'images/small-art/assistant/stand-santa/myua_normal.webp',
-  'images/assistant/stand-santa/myua_surprise.webp': 'images/small-art/assistant/stand-santa/myua_surprise.webp',
-  'images/assistant/stand-santa/myua_troubled.webp': 'images/small-art/assistant/stand-santa/myua_troubled.webp',
-  'images/assistant/stand-santa/myua_wink.webp': 'images/small-art/assistant/stand-santa/myua_wink.webp',
-  'images/assistant/stand-santa/sorashido_angry.webp': 'images/small-art/assistant/stand-santa/sorashido_angry.webp',
-  'images/assistant/stand-santa/sorashido_crying.webp': 'images/small-art/assistant/stand-santa/sorashido_crying.webp',
-  'images/assistant/stand-santa/sorashido_excited.webp': 'images/small-art/assistant/stand-santa/sorashido_excited.webp',
-  'images/assistant/stand-santa/sorashido_happy.webp': 'images/small-art/assistant/stand-santa/sorashido_happy.webp',
-  'images/assistant/stand-santa/sorashido_normal.webp': 'images/small-art/assistant/stand-santa/sorashido_normal.webp',
-  'images/assistant/stand-santa/sorashido_surprise.webp': 'images/small-art/assistant/stand-santa/sorashido_surprise.webp',
-  'images/assistant/stand-santa/sorashido_troubled.webp': 'images/small-art/assistant/stand-santa/sorashido_troubled.webp',
-  'images/assistant/stand-santa/sorashido_wink.webp': 'images/small-art/assistant/stand-santa/sorashido_wink.webp',
-  'images/assistant/santa/dra_angry.webp': 'images/small-art/assistant/santa/dra_angry.webp',
-  'images/assistant/santa/dra_crying.webp': 'images/small-art/assistant/santa/dra_crying.webp',
-  'images/assistant/santa/dra_excited.webp': 'images/small-art/assistant/santa/dra_excited.webp',
-  'images/assistant/santa/dra_happy.webp': 'images/small-art/assistant/santa/dra_happy.webp',
-  'images/assistant/santa/dra_normal.webp': 'images/small-art/assistant/santa/dra_normal.webp',
-  'images/assistant/santa/dra_sleep.webp': 'images/small-art/assistant/santa/dra_sleep.webp',
-  'images/assistant/santa/dra_surprise.webp': 'images/small-art/assistant/santa/dra_surprise.webp',
-  'images/assistant/santa/dra_troubled.webp': 'images/small-art/assistant/santa/dra_troubled.webp',
-  'images/assistant/santa/dra_wink.webp': 'images/small-art/assistant/santa/dra_wink.webp',
   'images/small-art/': 'images/small-art/small-art/'
 });
 const mhSmallArt = src => {
