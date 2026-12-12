@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: cdcfa6ce657dbfac
+// source-sha256: 93fd785e8cbd9b61
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -89624,7 +89624,7 @@ const profilePageMemo = {
   page: 'top'
 };
 const PROFILE_HEAD_STYLE = Object.freeze({
-  fontSize: '16px',
+  fontSize: '15px',
   paddingRight: '2px'
 });
 const PROFILE_SUB_PAGES = Object.freeze({
@@ -89902,6 +89902,7 @@ function ProfileScreen({
     title: subPage ? subPage.title : 'プロフィール',
     accent: subPage ? subPage.accent : 'text-indigo-400',
     accentStyle: PROFILE_HEAD_STYLE,
+    wrapTitle: true,
     right: typeof TimeOfDayClock === 'function' ? React.createElement(TimeOfDayClock, null) : null,
     onBack: onboarded && !onboardingPreview ? subPage ? () => setPage('top') : () => {
       profilePageMemo.page = 'top';
@@ -329222,7 +329223,7 @@ const CardBattleStatsPanel = ({
   who = 'self'
 }) => {
   if (!stats || !stats.played) return null;
-  const cell = 'rounded-lg bg-black/30 px-1 py-1';
+  const cell = 'rounded-lg bg-black/30 px-0.5 py-1';
   const val = n => `text-[13px] font-black tabular-nums ${n > 0 ? 'text-white' : 'text-slate-500'}`;
   return React.createElement("section", {
     "data-card-stats": who,
@@ -329238,7 +329239,7 @@ const CardBattleStatsPanel = ({
     "data-card-stats-level": lv,
     className: cell
   }, React.createElement("span", {
-    className: "block whitespace-nowrap text-[9px] font-black text-slate-300"
+    className: "block whitespace-nowrap text-[9px] font-black tracking-tighter text-slate-300"
   }, CARD_LEVEL_LABEL[lv]), React.createElement("b", {
     className: `block ${val(stats.wins[lv] || 0)}`
   }, stats.wins[lv] || 0)))), React.createElement("div", {

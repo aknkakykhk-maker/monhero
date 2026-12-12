@@ -2108,7 +2108,7 @@ const profilePageMemo = {
   page: 'top'
 };
 const PROFILE_HEAD_STYLE = Object.freeze({
-  fontSize: '16px',
+  fontSize: '15px',
   paddingRight: '2px'
 });
 const PROFILE_SUB_PAGES = Object.freeze({
@@ -2386,6 +2386,7 @@ function ProfileScreen({
     title: subPage ? subPage.title : 'プロフィール',
     accent: subPage ? subPage.accent : 'text-indigo-400',
     accentStyle: PROFILE_HEAD_STYLE,
+    wrapTitle: true,
     right: typeof TimeOfDayClock === 'function' ? React.createElement(TimeOfDayClock, null) : null,
     onBack: onboarded && !onboardingPreview ? subPage ? () => setPage('top') : () => {
       profilePageMemo.page = 'top';

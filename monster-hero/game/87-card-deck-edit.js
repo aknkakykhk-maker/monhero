@@ -3674,7 +3674,7 @@ const CardBattleStatsPanel = ({
   who = 'self'
 }) => {
   if (!stats || !stats.played) return null;
-  const cell = 'rounded-lg bg-black/30 px-1 py-1';
+  const cell = 'rounded-lg bg-black/30 px-0.5 py-1';
   const val = n => `text-[13px] font-black tabular-nums ${n > 0 ? 'text-white' : 'text-slate-500'}`;
   return React.createElement("section", {
     "data-card-stats": who,
@@ -3690,7 +3690,7 @@ const CardBattleStatsPanel = ({
     "data-card-stats-level": lv,
     className: cell
   }, React.createElement("span", {
-    className: "block whitespace-nowrap text-[9px] font-black text-slate-300"
+    className: "block whitespace-nowrap text-[9px] font-black tracking-tighter text-slate-300"
   }, CARD_LEVEL_LABEL[lv]), React.createElement("b", {
     className: `block ${val(stats.wins[lv] || 0)}`
   }, stats.wins[lv] || 0)))), React.createElement("div", {
