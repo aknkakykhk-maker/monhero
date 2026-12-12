@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 66166adc003eee59
+// source-sha256: ecdd062a8517cd35
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -80648,6 +80648,10 @@ const BEAT_QUEST_GEAR_CSS = `
 .mhqg-line .mhg-seg > button{flex:0 0 auto;padding:0 10px}
 .mhqg-list.inner{border:1px solid #343e66;border-radius:12px;background:#10162c;flex:1 1 0;min-height:60px;padding-bottom:0}
 .mhqg-forge .mhqg-grid{padding:8px}
+.mhqg-list.inner.fit{flex:0 1 auto;max-height:42%}
+.mhqg-recv{flex:none;text-align:center}
+.mhqg-recv small{display:block;font-size:10px;color:#9aa6c8;line-height:14px}
+.mhqg-recv .mhqg-chips{justify-content:center}
 @media (max-width:340px){.mhqg-line small{width:auto}.mhqg-forge{gap:6px}}
 .mhqg-chips{display:flex;flex-wrap:wrap;gap:4px;margin:3px 0 0}
 .mhqg-chips span,.mhqg-chips button{font-size:11px;font-weight:700;line-height:24px;height:24px;padding:0 6px;border:1px solid #55618a;border-radius:8px;background:#10162c;color:#eef2ff;white-space:nowrap;position:relative}
@@ -81339,7 +81343,7 @@ const BeatQuestGearForge = ({
     }
   }, name))), React.createElement("div", {
     className: "mhqg-forge"
-  }, mode === 'inherit' ? null : React.createElement("div", {
+  }, React.createElement("div", {
     className: `mhqg-stage${star > 1 ? ' lit' : ''}`,
     "data-beat-quest-gear-stage": true
   }, React.createElement("p", {
@@ -81431,14 +81435,9 @@ const BeatQuestGearForge = ({
   }, "重ねた装備は消える"))) : React.createElement("p", {
     className: "mhqg-warn"
   }, "同じ装備がもう1つ要る(付けていない・鍵なしの物)")) : mode === 'inherit' ? React.createElement(React.Fragment, null, React.createElement("div", {
-    className: "mhqg-pair",
+    className: "mhqg-recv",
     "data-beat-quest-gear-inherit-to": true
-  }, React.createElement(BeatQuestGearTile, {
-    it: {
-      ...it,
-      lock: false
-    }
-  }), React.createElement("div", null, React.createElement("small", null, "受ける装備(空き枠 ", slotsN - insc.length, ")"), React.createElement("b", null, beatQuestItemName(it)), React.createElement("p", {
+  }, React.createElement("small", null, "受ける装備の刻印(空き枠 ", slotsN - insc.length, ")"), React.createElement("p", {
     className: "mhqg-chips"
   }, insc.map(x => inscChip(x, {
     hot: result === 'inherit' && flash.made === x.id
@@ -81453,7 +81452,7 @@ const BeatQuestGearForge = ({
   }, (_, i) => React.createElement("span", {
     key: `e${i}`,
     className: "none"
-  }, "—"))))), !free ? React.createElement("p", {
+  }, "—")))), !free ? React.createElement("p", {
     className: "mhqg-warn"
   }, "刻印の空き枠が無い(限界突破で1つ増える)") : donor ? React.createElement("div", {
     className: "mhqg-pair",
@@ -81484,7 +81483,7 @@ const BeatQuestGearForge = ({
   }, "渡す装備「", beatQuestItemName(donor), "」は消える") : null, free && donor ? React.createElement("div", {
     className: "mhqg-mats"
   }, mat(BQG_SHARD, 'かけら', st.mats.shard, inhCost)) : null, free ? React.createElement("div", {
-    className: "mhqg-list inner"
+    className: "mhqg-list inner fit"
   }, donors.length ? React.createElement("div", {
     className: "mhqg-grid"
   }, donors.map(x => React.createElement(BeatQuestGearTile, {
