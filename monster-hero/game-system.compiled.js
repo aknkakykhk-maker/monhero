@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: c0c287f131f7a501
+// source-sha256: 8889e86ff815386a
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -78857,7 +78857,8 @@ const beatQuestDropChoices = ({
 };
 const BEAT_QUEST_BATTLE_CSS = `
 .mhqb-foe{position:relative;flex:1 0 200px;min-height:200px;border-radius:16px;border:1px solid #3b3566;background:radial-gradient(90% 70% at 50% 60%,#2a1650,#140f2a);overflow:hidden}
-.mhqb-foe img.art{position:absolute;left:50%;bottom:0;height:92%;max-width:80%;transform:translateX(-50%);object-fit:contain}
+.mhqb-foe img.art{position:absolute;left:50%;bottom:0;top:var(--mhqb-tag-h,76px);height:calc(100% - var(--mhqb-tag-h,76px));max-height:none;width:80%;max-width:80%;transform:translateX(-50%);object-fit:contain;object-position:50% 100%}
+/* 絵の枠は名前・体力の帯・数字の段の下から(社長 12/12「ライフバーが表に出てない？」)。段の高さは画面で測って --mhqb-tag-h に入れる */
 .mhqb-foe img.art.hit{animation:mhqbHit .6s ease-out}
 .mhqb-foe img.art.down{opacity:.45;filter:grayscale(.6)}
 @keyframes mhqbHit{0%{filter:brightness(2.2)}20%{transform:translateX(calc(-50% - 10px))}40%{transform:translateX(calc(-50% + 8px))}60%{transform:translateX(calc(-50% - 4px))}100%{transform:translateX(-50%);filter:none}}
@@ -78980,7 +78981,7 @@ const BEAT_QUEST_BATTLE_CSS = `
 .mhqb-act .ring{width:64px;height:64px;margin:-32px 0 0 -32px;border-radius:999px;border:4px solid #93c5fd;animation:mhqbPop .5s ease-out .65s forwards}
 .mhqb-act .wave{left:-20%;right:-20%;top:-40px;height:60px;border-radius:999px;background:linear-gradient(90deg,rgba(249,115,22,0),#fb923c 30%,#fde68a 50%,#fb923c 70%,rgba(249,115,22,0));animation:mhqbWave .8s ease-in forwards}
 @keyframes mhqbWave{0%{opacity:1;transform:translateY(0)}100%{opacity:0;transform:translateY(160px)}}
-@media (max-height:640px){.mhqb-order{display:none}.mhqb-foe{flex-basis:130px;min-height:130px}.mhqb-foe img.art{height:70%}.mhqb-run .step{padding:2px}.mhqb-run .step small{display:none}.mhqb-run .step img,.mhqb-run .step i{width:28px;height:28px;flex-basis:28px}}
+@media (max-height:640px){.mhqb-order{display:none}.mhqb-foe{flex-basis:130px;min-height:130px}.mhbq:not(.mhqb-wide) .mhqb-foe .tag .mhqb-num{display:none}.mhqb-run .step{padding:2px}.mhqb-run .step small{display:none}.mhqb-run .step img,.mhqb-run .step i{width:28px;height:28px;flex-basis:28px}}
 
 .mhqs{position:fixed;inset:0;z-index:60;overflow:hidden;background:radial-gradient(80% 60% at 50% 35%,#2a1650,#0b0820);animation:mhqsIn .16s ease-out,mhqsOut .2s 2.2s ease-in forwards}
 .mhqs.big{animation:mhqsIn .16s ease-out,mhqsBg 1.3s .4s ease-out,mhqsOut .2s 2.2s ease-in forwards}
@@ -79823,6 +79824,24 @@ const BeatQuestBattle = ({
 }) => {
   const b = st.battle;
   const wide = useBeatQuestWide();
+  const tagRef = React.useRef(null);
+  const [tagH, setTagH] = React.useState(76);
+  React.useLayoutEffect(() => {
+    const el = tagRef.current;
+    if (!el) return undefined;
+    const fit = () => {
+      const h = Math.ceil(el.offsetTop + el.offsetHeight + 6);
+      setTagH(h0 => h0 === h ? h0 : h);
+    };
+    fit();
+    const ro = typeof ResizeObserver === 'function' ? new ResizeObserver(fit) : null;
+    if (ro) ro.observe(el);
+    if (typeof window !== 'undefined') window.addEventListener('resize', fit);
+    return () => {
+      if (ro) ro.disconnect();
+      if (typeof window !== 'undefined') window.removeEventListener('resize', fit);
+    };
+  }, [wide]);
   const boss0 = BEAT_QUEST_TURN_BOSSES.find(x => x.id === b.bossId) || beatQuestTurnWeeklyBoss();
   const boss = {
     ...boss0,
@@ -79929,7 +79948,10 @@ const BeatQuestBattle = ({
     }) : React.createElement("i", null, "?"), React.createElement("small", null, open ? (BEAT_QUEST_RUN_KINDS[f.kind] || {}).label : '—'));
   })) : null, React.createElement("div", {
     "data-beat-quest-foe": true,
-    className: "mhqb-foe"
+    className: "mhqb-foe",
+    style: {
+      '--mhqb-tag-h': `${tagH}px`
+    }
   }, React.createElement("img", {
     key: `art${b.log.length}`,
     className: `art${last && last.k === 'ally' ? ' hit' : ''}${b.killed ? ' down' : ''}`,
@@ -79941,6 +79963,7 @@ const BeatQuestBattle = ({
     log: last,
     sp: last && last.k === 'ally' ? b.members[last.i].sp : ''
   }), React.createElement("div", {
+    ref: tagRef,
     className: "tag"
   }, React.createElement("b", null, b.foe.name), React.createElement("small", {
     className: `k-${b.foe.kind || 'boss'}`
