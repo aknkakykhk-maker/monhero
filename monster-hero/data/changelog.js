@@ -35,6 +35,14 @@
 // 迷ったら「公開初日に遊ぶ人がこれを読んで意味が分かるか」で決める。
 const CHANGELOG = [
   {
+    date: "2026-12-12 21:08", type:'update', group:'rhythm', title:'ビートクエストで、マスモンのすばやさが見えるようになりました', status:'new', helpId:'beat-quest',
+    items:[
+      'マスモンを選ぶ札と戦いの画面に、攻撃・体力とならべて「速さ」を出しました。',
+      '戦いの番は、敵も含めて速さの高い順に回ります。速さは種族ごとに違い、レベルが上がると伸びます。',
+      'ピクシーやライガーは速く、ゴーレムはゆっくりです。育てると、ボスより先に動けるようになります。',
+    ],
+  },
+  {
     date: "2026-12-12 19:15", type:'content', group:'rhythm', title:'ノーツで戦う冒険「ビートクエスト」の体験版を遊べるようになりました', status:'new', helpId:'beat-quest',
     assistantNotice:{ id:'update_notice_beat_quest_trial_v1', type:'content' },
     items:[
