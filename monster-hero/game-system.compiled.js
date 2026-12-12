@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 0e45260c118a092a
+// source-sha256: 92712127746e16c7
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -24800,7 +24800,7 @@ const helpDataRows = id => {
           return [`${monName}「${d.name}」${role}`, `${d.unlimited ? '無制限' : `1ラン${d.maxUses}回`} ／ ${d.withCards ? 'カードと併用可' : 'そのモンスターはカード不可'} ／ ${duration}`];
         };
         const support = def.supportKey && TACTICS_EX_SKILLS[def.supportKey] ? tacticsExDefOf(def.supportKey) : null;
-        return support ? [rowOf(def, '(勇者のとき)'), rowOf(support, '(共モンのとき)')] : [rowOf(def, '')];
+        return support ? [rowOf(def, '(勇者のとき)'), rowOf(support, '(供モンのとき)')] : [rowOf(def, '')];
       });
     case 'tacticsHateGains':
     case 'tacticsHateTypes':
@@ -94977,7 +94977,7 @@ function MonsterDexDetailScreen({
     const heroExDef = typeof tacticsExDefOf === 'function' ? tacticsExDefOf(mon.id) : null;
     if (!heroExDef) return null;
     const supportExDef = heroExDef.supportKey ? tacticsExDefOf(heroExDef.supportKey) : null;
-    const exRows = supportExDef ? [[heroExDef, '勇者のとき'], [supportExDef, '共モンのとき']] : [[heroExDef, '']];
+    const exRows = supportExDef ? [[heroExDef, '勇者のとき'], [supportExDef, '供モンのとき']] : [[heroExDef, '']];
     return React.createElement("div", {
       className: "flex flex-col gap-2"
     }, exRows.map(([exDef, roleLabel]) => {
@@ -373375,7 +373375,7 @@ function MonsterHeroGame() {
       if (!heroExDef) return null;
       const roleSupportDef = tacticsExRoleDefOf(mon.id, false);
       const supportExDef = roleSupportDef && roleSupportDef.id !== heroExDef.id ? roleSupportDef : null;
-      const exRows = supportExDef ? [[heroExDef, '勇者のとき'], [supportExDef, '共モンのとき']] : [[raidExDefOf(mon.id), '']];
+      const exRows = supportExDef ? [[heroExDef, '勇者のとき'], [supportExDef, '供モンのとき']] : [[raidExDefOf(mon.id), '']];
       return React.createElement("div", {
         className: "flex flex-col gap-2 min-w-0"
       }, exRows.map(([exDef, roleLabel]) => {

@@ -854,7 +854,7 @@ function MonsterDexDetailScreen({
     const heroExDef = typeof tacticsExDefOf === 'function' ? tacticsExDefOf(mon.id) : null;
     if (!heroExDef) return null;
     const supportExDef = heroExDef.supportKey ? tacticsExDefOf(heroExDef.supportKey) : null;
-    const exRows = supportExDef ? [[heroExDef, '勇者のとき'], [supportExDef, '共モンのとき']] : [[heroExDef, '']];
+    const exRows = supportExDef ? [[heroExDef, '勇者のとき'], [supportExDef, '供モンのとき']] : [[heroExDef, '']];
     return React.createElement("div", {
       className: "flex flex-col gap-2"
     }, exRows.map(([exDef, roleLabel]) => {
