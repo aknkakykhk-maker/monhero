@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 887f51337d7c6979
+// source-sha256: 70d0862c1b46f7cd
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -133193,6 +133193,14 @@ const beatQuestPreviewOn = () => {
     return false;
   }
 };
+const BeatQuestTrialTag = ({
+  className = '',
+  style = null
+}) => typeof BEAT_QUEST_TRIAL_NO_GEAR !== 'undefined' && BEAT_QUEST_TRIAL_NO_GEAR ? React.createElement("span", {
+  "data-beat-quest-trial": true,
+  className: `inline-block shrink-0 whitespace-nowrap rounded-lg border border-amber-300/70 bg-slate-950/80 px-1.5 text-[11px] font-black not-italic leading-5 text-amber-200 ${className}`,
+  style: style || undefined
+}, "体験版") : null;
 const beatQuestOpen = () => BEAT_QUEST_RELEASE === true || beatQuestPreviewOn();
 const BEAT_QUEST_RANK_KEY = 'mh_beat_quest_rank_v1';
 const BEAT_QUEST_RANK_TIER = 2;
@@ -134609,7 +134617,12 @@ const RhythmBeatHubScreen = ({
     draggable: false
   }), React.createElement("div", {
     className: "mhbh-title"
-  }, React.createElement("b", null, "ビートクエスト"), React.createElement("small", null, "今週の最大 ", q.best.best.toLocaleString())), React.createElement("div", {
+  }, React.createElement("b", null, "ビートクエスト"), React.createElement(BeatQuestTrialTag, {
+    className: "mr-1 align-top",
+    style: {
+      marginTop: 4
+    }
+  }), React.createElement("small", null, "今週の最大 ", q.best.best.toLocaleString())), React.createElement("div", {
     "data-rhythm-hub-boss": true,
     className: "mhbh-boss"
   }, React.createElement("img", {
@@ -134764,7 +134777,8 @@ const BeatQuestScreen = ({
       padding: '8px 16px 0'
     }
   }, React.createElement(ScreenHead, {
-    title: "ビートクエスト",
+    title: React.createElement(React.Fragment, null, "ビートクエスト", React.createElement(BeatQuestTrialTag, null)),
+    accent: "text-white max-[359px]:text-base",
     onBack: onBack,
     backLabel: "ダンジョンへ",
     compact: true
