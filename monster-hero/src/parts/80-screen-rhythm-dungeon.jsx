@@ -147,6 +147,8 @@ const RHYTHM_DUNGEON_STORE = (() => {
         state = next; out = patch; emit();
         // 無限回廊を終えたら、今週の記録を週間ランキングへ(待たない・送れなくても遊びは止めない)
         if (patch.last && patch.last.course === 'endless' && !patch.last.assisted && !patch.last.preview && !patch.last.crossed && submitter) { const snap = state; Promise.resolve().then(() => submitter(snap)).catch(() => {}); }
+        // ビートクエストの番人の石(装備を出した後だけ。それまでは何も読まず何も書かない・80-screen-rhythm-quest.jsx)
+        if (patch.last && patch.last.course === 'endless' && typeof beatQuestEndlessKeeper === 'function') void beatQuestEndlessKeeper(patch.last).catch(() => {});
       });
       return chain.then(() => out);
     },
@@ -850,6 +852,7 @@ const RhythmDungeonScreen = ({ kind = 'dungeon', onBack, onPlayFloor, bestRecord
               {third}
             </div>
             <p className="mhdg-note">{note}</p>
+            {endless && typeof beatQuestAwakeMatsOn === 'function' && beatQuestAwakeMatsOn() ? <BeatQuestKeeperNote last={last} /> : null}
             <div className="mhdg-foot" style={{ paddingLeft: 0, paddingRight: 0 }}>
               <PlateButton thin onClick={act(async () => { await RHYTHM_DUNGEON_STORE.update(() => ({ last: null })); onBack(); })}>モード選び</PlateButton>
               <PlateButton onClick={closeLast}>{endless ? '入口へ ▶' : 'ほかの段へ ▶'}</PlateButton>
