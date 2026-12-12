@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 09ea7c8c8986311e
+// source-sha256: 55b1c020c117e1ad
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -77277,6 +77277,35 @@ const beatQuestSpeedOf = (sp, lv) => {
   const base = m ? Number(m.baseGuts) || 120 : 120;
   return Math.round(30 + base / 5 + (Number(lv) || 1));
 };
+const BEAT_QUEST_GEAR_CAP = Object.freeze({
+  atk: 1.4,
+  guardDiv: 1.5
+});
+const beatQuestGearAtkMul = fx => 1 + Math.min(BEAT_QUEST_GEAR_CAP.atk, Number.isFinite(fx && fx.atk) ? fx.atk : 0);
+const beatQuestGuardDiv = guardUp => Math.min(BEAT_QUEST_GEAR_CAP.guardDiv, 1 + Math.max(0, Number.isFinite(guardUp) ? guardUp : 0));
+const BEAT_QUEST_EXP = Object.freeze({
+  runBase: 38,
+  rateRef: 0.8,
+  rateMin: 0.6,
+  rateMax: 1,
+  weight: Object.freeze({
+    minion: 1,
+    elite: 2,
+    mimic: 3,
+    boss: 10
+  })
+});
+const beatQuestFightExp = (st, kinds) => {
+  if (!st || st.over !== 'win') return 0;
+  const W = BEAT_QUEST_EXP.weight,
+    w = k => W[k] || W.boss;
+  const list = Array.isArray(kinds) && kinds.length ? kinds : [st.foe.kind];
+  const sum = list.reduce((n, k) => n + w(k), 0);
+  const hits = st.log.filter(x => x.k === 'ally' && Number.isFinite(x.rate));
+  const avg = hits.length ? hits.reduce((n, x) => n + x.rate, 0) / hits.length / 100 : 0;
+  const rate = Math.max(BEAT_QUEST_EXP.rateMin, Math.min(BEAT_QUEST_EXP.rateMax, avg));
+  return Math.max(1, Math.round(BEAT_QUEST_EXP.runBase * w(st.foe.kind) / sum * (rate / BEAT_QUEST_EXP.rateRef)));
+};
 const beatQuestTurnStart = ({
   party,
   boss,
@@ -77293,7 +77322,7 @@ const beatQuestTurnStart = ({
     };
     const key = typeof beatQuestMemberKey === 'function' ? beatQuestMemberKey(m) : m.sp;
     const fx = equip ? beatQuestGearFx(equip.loadout, equip.gear, key) : {};
-    const atk = Math.max(1, Math.round(st.atk * (1 + (fx.atk || 0)))),
+    const atk = Math.max(1, Math.round(st.atk * beatQuestGearAtkMul(fx))),
       hpMax = Math.max(1, Math.round(st.hp * (1 + (fx.hp || 0))));
     const c = Array.isArray(carry) && carry[i] && Number.isFinite(carry[i].hp) ? Math.max(0, Math.min(hpMax, Math.round(carry[i].hp))) : hpMax;
     const saved = party.techs && party.techs[key];
@@ -77467,9 +77496,8 @@ const beatQuestTurnApply = (st0, perf, techId) => {
     const up = st.members.filter(x => x.hp > 0);
     const guardUp = Math.max(0, ...up.map(x => x.fx && x.fx.guardUp || 0));
     const foeHurt = up.reduce((n, x) => n + (x.fx && x.fx.foeHurt || 0), 0);
-    const rg = Math.min(1, r + guardUp);
     const power = Math.round((t ? t.power : 15) * 2.2 * BEAT_QUEST_FOE_HURT * st.foe.atk * [0, 0.8, 1, 1.25][st.tier] * (drained ? 0.75 : 1) * (1 + foeHurt));
-    const hurt = Math.round(power * (1 - rg));
+    const hurt = Math.round(power * (1 - r) / beatQuestGuardDiv(guardUp));
     if (target === 'all') {
       const each = Math.round(hurt / 3);
       st.members.forEach(m => {
@@ -77615,7 +77643,7 @@ const beatQuestRunStart = ({
 const beatQuestRunSettle = st => {
   if (!st.over || !st.run || st.run.settled === st.run.step) return st;
   const kind = BEAT_QUEST_RUN_KINDS[st.foe.kind] || BEAT_QUEST_RUN_KINDS.boss;
-  const gained = Math.round(st.log.filter(x => x.k === 'ally').length * 12 + (st.over === 'win' ? kind.exp : 0));
+  const gained = beatQuestFightExp(st, st.run.foes.map(f => f.kind));
   const last = st.run.step >= st.run.foes.length - 1;
   const extra = st.members.reduce((n, m) => n + (m.fx && m.fx.drop || 0), 0);
   const drop = beatQuestDropChoices({
@@ -77790,7 +77818,7 @@ const BEAT_QUEST_GEAR_BASES = Object.freeze([Object.freeze({
     guardUp: 0.15,
     atk: -0.2
   },
-  gain: '敵の番の成績 +15%',
+  gain: '防ぎ +15%',
   cost: '攻撃 −20%'
 }), Object.freeze({
   id: 'gamble_ring',
@@ -80357,10 +80385,10 @@ const bqgStatsOf = (m, fx) => {
   const s = beatQuestMemberStats(m);
   return {
     lv: s.lv,
-    atk: Math.max(1, Math.round(s.atk * (1 + (fx.atk || 0)))),
+    atk: Math.max(1, Math.round(s.atk * beatQuestGearAtkMul(fx))),
     hp: Math.max(1, Math.round(s.hp * (1 + (fx.hp || 0)))),
     speed: beatQuestSpeedOf(m.sp, s.lv),
-    guard: bqgPct(fx.guardUp)
+    guard: Math.round((beatQuestGuardDiv(fx.guardUp) - 1) * 100)
   };
 };
 const BQG_CODEX_EXTRA = Object.freeze({
@@ -133001,7 +133029,7 @@ const beatQuestTurnDone = async (result, quest) => {
       battle
     };
     const won = battle.over === 'win';
-    const exp = battle.run ? battle.run.exp : Math.round(battle.log.filter(x => x.k === 'ally').length * 12 + (won ? 60 : 0));
+    const exp = battle.run ? battle.run.exp : beatQuestFightExp(battle, null);
     const dealt = battle.run ? battle.run.bossDealt : battle.dealt;
     const members = s.party.members.map(m => ({
       ...m,
