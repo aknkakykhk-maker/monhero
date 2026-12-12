@@ -805,6 +805,39 @@ const beatQuestMatNum = (v) => (Number.isFinite(v) ? Math.max(0, Math.min(999999
 // stone(進化の石)は足した項目。古い値に無ければ 0
 //   soul(覚醒の魂)・keeper(番人の石)は 2026-12-12 に足した項目。古い値に無ければ 0
 const beatQuestNormalizeMats = (raw) => ({ shard: beatQuestMatNum(raw && raw.shard), stone: beatQuestMatNum(raw && raw.stone), soul: beatQuestMatNum(raw && raw.soul), keeper: beatQuestMatNum(raw && raw.keeper) });
+// ── 覚醒の素材の受け取り(2026-12-12 社長の選択: 魂は週3・石は週1・石は無限回廊) ──
+// 覚醒の魂 … 遠征で今週のボスを倒すたび 1つ(週 soul まで)。番人の石 … 無限回廊で演奏した階が keeperDepth に届いた潜りで 1つ(週 keeper まで)
+//   渡すのは装備を出した後だけ(公開の印 BEAT_QUEST_RELEASE が真で、体験版の印 BEAT_QUEST_TRIAL_NO_GEAR が偽)。見る印の端末・体験版では渡さない
+const BEAT_QUEST_AWAKE_WEEKLY = Object.freeze({ soul: 3, keeper: 1, keeperDepth: 20 });
+const beatQuestAwakeMatsOn = () => typeof BEAT_QUEST_RELEASE !== 'undefined' && BEAT_QUEST_RELEASE === true && !(typeof BEAT_QUEST_TRIAL_NO_GEAR !== 'undefined' && BEAT_QUEST_TRIAL_NO_GEAR);
+// 週ごとに受け取った数(新しいキー): { v:1, week, soul, keeper }。週が替わったら 0 から。
+//   値が無い時は「今週はまだ 0」。値はあるのに読めない(壊れている)時は「今週は受け取り済み」側に倒す(二重に受け取れないように)
+const BEAT_QUEST_WEEKLY_KEY = 'mh_beat_quest_weekly_v1';
+const beatQuestNormalizeWeekly = (raw, week) => {
+  const fresh = { v: 1, week, soul: 0, keeper: 0 };
+  if (raw === null || raw === undefined) return fresh;
+  const okNum = (n) => Number.isFinite(n) && n >= 0;
+  if (typeof raw !== 'object' || Array.isArray(raw) || typeof raw.week !== 'string' || !okNum(raw.soul) || !okNum(raw.keeper)) return { v: 1, week, soul: BEAT_QUEST_AWAKE_WEEKLY.soul, keeper: BEAT_QUEST_AWAKE_WEEKLY.keeper, broken: true };
+  if (raw.week !== week) return fresh;
+  return { v: 1, week, soul: Math.min(BEAT_QUEST_AWAKE_WEEKLY.soul, Math.floor(raw.soul)), keeper: Math.min(BEAT_QUEST_AWAKE_WEEKLY.keeper, Math.floor(raw.keeper)) };
+};
+// kind … 'soul' | 'keeper'。渡せたら { got: true, mats, weekly }。週の分を受け取り済みなら null(持ち物は変えない)。
+//   壊れていた時は { got: false, weekly: 今週を受け取り済みにした値 } を返す(書き直しておけば、次の週は 0 から)
+const beatQuestAwakeGrant = (mats, weeklyRaw, week, kind) => {
+  const w = beatQuestNormalizeWeekly(weeklyRaw, week), cap = BEAT_QUEST_AWAKE_WEEKLY[kind];
+  if (!cap) return null;
+  if (w.broken) return { got: false, weekly: { v: 1, week, soul: w.soul, keeper: w.keeper } };
+  if (w[kind] >= cap) return null;
+  const m = beatQuestNormalizeMats(mats);
+  return { got: true, mats: { ...m, [kind]: beatQuestMatNum(m[kind] + 1) }, weekly: { v: 1, week, soul: w.soul, keeper: w.keeper, [kind]: w[kind] + 1 } };
+};
+// 無限回廊の潜りの終わり(80-screen-rhythm-dungeon.jsx の last)が番人の石の条件に合うか。
+//   週間ランキングに入る潜り(アシスト・見る印・週またぎでない)で、演奏した階(違う遊びは played・前の形は越えた階)が keeperDepth 以上
+const beatQuestEndlessKeeperOk = (last) => {
+  if (!last || last.course !== 'endless' || last.assisted || last.preview || last.crossed) return false;
+  const depth = Number(last.v2 ? last.played : last.cleared);
+  return Number.isFinite(depth) && depth >= BEAT_QUEST_AWAKE_WEEKLY.keeperDepth;
+};
 // 強化で伸びる数字(得の側だけ。引き換えの数字と、数字でない力は伸びない)
 const BEAT_QUEST_PLUS_KEYS = Object.freeze(['atk', 'hp', 'guardUp', 'holdUp', 'flickUp', 'outerUp']);
 const beatQuestPlusMul = (plus) => 1 + BEAT_QUEST_FORGE.stepUp * Math.max(0, Math.min(BEAT_QUEST_FORGE.plusMax, Math.floor(Number(plus) || 0)));

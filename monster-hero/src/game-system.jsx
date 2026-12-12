@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: a3237b58500f2cbd
+// generated-sha256: 096a5432cc3c4586
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -46633,6 +46633,39 @@ const beatQuestMatNum = (v) => (Number.isFinite(v) ? Math.max(0, Math.min(999999
 // stone(進化の石)は足した項目。古い値に無ければ 0
 //   soul(覚醒の魂)・keeper(番人の石)は 2026-12-12 に足した項目。古い値に無ければ 0
 const beatQuestNormalizeMats = (raw) => ({ shard: beatQuestMatNum(raw && raw.shard), stone: beatQuestMatNum(raw && raw.stone), soul: beatQuestMatNum(raw && raw.soul), keeper: beatQuestMatNum(raw && raw.keeper) });
+// ── 覚醒の素材の受け取り(2026-12-12 社長の選択: 魂は週3・石は週1・石は無限回廊) ──
+// 覚醒の魂 … 遠征で今週のボスを倒すたび 1つ(週 soul まで)。番人の石 … 無限回廊で演奏した階が keeperDepth に届いた潜りで 1つ(週 keeper まで)
+//   渡すのは装備を出した後だけ(公開の印 BEAT_QUEST_RELEASE が真で、体験版の印 BEAT_QUEST_TRIAL_NO_GEAR が偽)。見る印の端末・体験版では渡さない
+const BEAT_QUEST_AWAKE_WEEKLY = Object.freeze({ soul: 3, keeper: 1, keeperDepth: 20 });
+const beatQuestAwakeMatsOn = () => typeof BEAT_QUEST_RELEASE !== 'undefined' && BEAT_QUEST_RELEASE === true && !(typeof BEAT_QUEST_TRIAL_NO_GEAR !== 'undefined' && BEAT_QUEST_TRIAL_NO_GEAR);
+// 週ごとに受け取った数(新しいキー): { v:1, week, soul, keeper }。週が替わったら 0 から。
+//   値が無い時は「今週はまだ 0」。値はあるのに読めない(壊れている)時は「今週は受け取り済み」側に倒す(二重に受け取れないように)
+const BEAT_QUEST_WEEKLY_KEY = 'mh_beat_quest_weekly_v1';
+const beatQuestNormalizeWeekly = (raw, week) => {
+  const fresh = { v: 1, week, soul: 0, keeper: 0 };
+  if (raw === null || raw === undefined) return fresh;
+  const okNum = (n) => Number.isFinite(n) && n >= 0;
+  if (typeof raw !== 'object' || Array.isArray(raw) || typeof raw.week !== 'string' || !okNum(raw.soul) || !okNum(raw.keeper)) return { v: 1, week, soul: BEAT_QUEST_AWAKE_WEEKLY.soul, keeper: BEAT_QUEST_AWAKE_WEEKLY.keeper, broken: true };
+  if (raw.week !== week) return fresh;
+  return { v: 1, week, soul: Math.min(BEAT_QUEST_AWAKE_WEEKLY.soul, Math.floor(raw.soul)), keeper: Math.min(BEAT_QUEST_AWAKE_WEEKLY.keeper, Math.floor(raw.keeper)) };
+};
+// kind … 'soul' | 'keeper'。渡せたら { got: true, mats, weekly }。週の分を受け取り済みなら null(持ち物は変えない)。
+//   壊れていた時は { got: false, weekly: 今週を受け取り済みにした値 } を返す(書き直しておけば、次の週は 0 から)
+const beatQuestAwakeGrant = (mats, weeklyRaw, week, kind) => {
+  const w = beatQuestNormalizeWeekly(weeklyRaw, week), cap = BEAT_QUEST_AWAKE_WEEKLY[kind];
+  if (!cap) return null;
+  if (w.broken) return { got: false, weekly: { v: 1, week, soul: w.soul, keeper: w.keeper } };
+  if (w[kind] >= cap) return null;
+  const m = beatQuestNormalizeMats(mats);
+  return { got: true, mats: { ...m, [kind]: beatQuestMatNum(m[kind] + 1) }, weekly: { v: 1, week, soul: w.soul, keeper: w.keeper, [kind]: w[kind] + 1 } };
+};
+// 無限回廊の潜りの終わり(80-screen-rhythm-dungeon.jsx の last)が番人の石の条件に合うか。
+//   週間ランキングに入る潜り(アシスト・見る印・週またぎでない)で、演奏した階(違う遊びは played・前の形は越えた階)が keeperDepth 以上
+const beatQuestEndlessKeeperOk = (last) => {
+  if (!last || last.course !== 'endless' || last.assisted || last.preview || last.crossed) return false;
+  const depth = Number(last.v2 ? last.played : last.cleared);
+  return Number.isFinite(depth) && depth >= BEAT_QUEST_AWAKE_WEEKLY.keeperDepth;
+};
 // 強化で伸びる数字(得の側だけ。引き換えの数字と、数字でない力は伸びない)
 const BEAT_QUEST_PLUS_KEYS = Object.freeze(['atk', 'hp', 'guardUp', 'holdUp', 'flickUp', 'outerUp']);
 const beatQuestPlusMul = (plus) => 1 + BEAT_QUEST_FORGE.stepUp * Math.max(0, Math.min(BEAT_QUEST_FORGE.plusMax, Math.floor(Number(plus) || 0)));
@@ -47442,7 +47475,7 @@ const BeatQuestBattle = ({ st, onBack, onPlay }) => {
           <PlateButton data-beat-quest-next onClick={() => { void beatQuestRunAdvance(); }}>次の戦いへ ▶</PlateButton>
         </>) : b.over ? (<>
           <h3 data-beat-quest-over>{b.over === 'win' ? `${b.foe.name} 撃破! 遠征成功` : b.over === 'time' ? `${b.foe.name}に逃げられた(${BEAT_QUEST_BOSS_ROUNDS}ラウンド)` : `パーティが倒れた(${run ? run.step + 1 : 1}戦目)`}</h3>
-          <p className="mhqb-num">{run && run.dropTaken && BEAT_QUEST_GEAR_BY_ID[run.dropTaken] ? `${BEAT_QUEST_GEAR_BY_ID[run.dropTaken].name}を手に入れた・` : ''}ボスへのダメージ {(st.last ? st.last.dealt : b.dealt).toLocaleString()}{st.last && st.last.newBest ? '(今週の最大を更新)' : ''}・経験値 +{st.last ? st.last.exp : 0}</p>
+          <p className="mhqb-num">{run && run.dropTaken && BEAT_QUEST_GEAR_BY_ID[run.dropTaken] ? `${BEAT_QUEST_GEAR_BY_ID[run.dropTaken].name}を手に入れた・` : ''}ボスへのダメージ {(st.last ? st.last.dealt : b.dealt).toLocaleString()}{st.last && st.last.newBest ? '(今週の最大を更新)' : ''}・経験値 +{st.last ? st.last.exp : 0}{st.last && st.last.soul ? `・覚醒の魂 +1(今週 ${st.last.soul}/${BEAT_QUEST_AWAKE_WEEKLY.soul})` : ''}</p>
           <PlateButton data-beat-quest-close onClick={() => { beatQuestCarryStop(); void beatQuestTurnClose(); }}>戻る</PlateButton>
         </>) : mem ? (<>
           <div className="head"><h3>{nameOf(mem)}の番</h3><small>ガッツ {gutsOf(mem)}</small></div>
@@ -75914,6 +75947,8 @@ const RHYTHM_DUNGEON_STORE = (() => {
         state = next; out = patch; emit();
         // 無限回廊を終えたら、今週の記録を週間ランキングへ(待たない・送れなくても遊びは止めない)
         if (patch.last && patch.last.course === 'endless' && !patch.last.assisted && !patch.last.preview && !patch.last.crossed && submitter) { const snap = state; Promise.resolve().then(() => submitter(snap)).catch(() => {}); }
+        // ビートクエストの番人の石(装備を出した後だけ。それまでは何も読まず何も書かない・80-screen-rhythm-quest.jsx)
+        if (patch.last && patch.last.course === 'endless' && typeof beatQuestEndlessKeeper === 'function') void beatQuestEndlessKeeper(patch.last).catch(() => {});
       });
       return chain.then(() => out);
     },
@@ -76617,6 +76652,7 @@ const RhythmDungeonScreen = ({ kind = 'dungeon', onBack, onPlayFloor, bestRecord
               {third}
             </div>
             <p className="mhdg-note">{note}</p>
+            {endless && typeof beatQuestAwakeMatsOn === 'function' && beatQuestAwakeMatsOn() ? <BeatQuestKeeperNote last={last} /> : null}
             <div className="mhdg-foot" style={{ paddingLeft: 0, paddingRight: 0 }}>
               <PlateButton thin onClick={act(async () => { await RHYTHM_DUNGEON_STORE.update(() => ({ last: null })); onBack(); })}>モード選び</PlateButton>
               <PlateButton onClick={closeLast}>{endless ? '入口へ ▶' : 'ほかの段へ ▶'}</PlateButton>
@@ -76967,7 +77003,7 @@ const beatQuestRankCondOk = (cond, battle) => {
 //   途中で書けなければ、書いた分を前の値へ戻して false(何も変わらない)。途中でアプリが落ちたら、次に読む時に印から書き切る。
 //   既存のキーの名前・形は変えない。印の中身は、書くはずだった値そのまま(読む時はいつもの正規化を通る)
 const BEAT_QUEST_TX_KEY = 'mh_beat_quest_tx_v1';
-const BEAT_QUEST_SAVE_KEYS = Object.freeze({ party: BEAT_QUEST_PARTY_KEY, best: BEAT_QUEST_BEST_KEY, rank: BEAT_QUEST_RANK_KEY, gear: BEAT_QUEST_GEAR_KEY, loadout: BEAT_QUEST_LOADOUT_KEY, ui: BEAT_QUEST_UI_KEY, codex: BEAT_QUEST_CODEX_KEY, mats: BEAT_QUEST_MATS_KEY });
+const BEAT_QUEST_SAVE_KEYS = Object.freeze({ party: BEAT_QUEST_PARTY_KEY, best: BEAT_QUEST_BEST_KEY, rank: BEAT_QUEST_RANK_KEY, gear: BEAT_QUEST_GEAR_KEY, loadout: BEAT_QUEST_LOADOUT_KEY, ui: BEAT_QUEST_UI_KEY, codex: BEAT_QUEST_CODEX_KEY, mats: BEAT_QUEST_MATS_KEY, weekly: BEAT_QUEST_WEEKLY_KEY });
 // io … { get(key, 既定), set(key, 値) → 書けなければ false }。投げても「書けなかった」と読む
 const beatQuestSaveOne = async (io, k, v) => { try { return (await io.set(k, v)) !== false; } catch (_) { return false; } };
 // writes … [[キー, 新しい値, 前の値]]。全部書けたら true。書けなければ前の値へ戻して false
@@ -76997,7 +77033,7 @@ const beatQuestSaveReplay = async (io) => {
 
 // ── 保存の窓口(読み書きは1本の列に並べる) ──
 const BEAT_QUEST_STORE = (() => {
-  let state = { party: beatQuestNormalizeParty(null), best: beatQuestNormalizeBest(null), rank: beatQuestNormalizeRank(null), gear: { items: [] }, loadout: {}, ui: beatQuestNormalizeUi(null), codex: beatQuestNormalizeCodex(null), mats: beatQuestNormalizeMats(null), forge: null, last: null, battle: null };
+  let state = { party: beatQuestNormalizeParty(null), best: beatQuestNormalizeBest(null), rank: beatQuestNormalizeRank(null), gear: { items: [] }, loadout: {}, ui: beatQuestNormalizeUi(null), codex: beatQuestNormalizeCodex(null), mats: beatQuestNormalizeMats(null), weekly: null, forge: null, last: null, battle: null };
   let loaded = false;
   let chain = Promise.resolve();
   const listeners = new Set();
@@ -77005,7 +77041,7 @@ const BEAT_QUEST_STORE = (() => {
   const io = { get: (k, d) => storeGet(k, d), set: (k, v) => storeSet(k, v) };
   const readAll = async () => {
     await beatQuestSaveReplay(io);
-    const [party, best, gearRaw, loadoutRaw, uiRaw, codexRaw, matsRaw, rankRaw] = await Promise.all([
+    const [party, best, gearRaw, loadoutRaw, uiRaw, codexRaw, matsRaw, rankRaw, weeklyRaw] = await Promise.all([
       storeGet(BEAT_QUEST_PARTY_KEY, null).catch(() => null),
       storeGet(BEAT_QUEST_BEST_KEY, null).catch(() => null),
       storeGet(BEAT_QUEST_GEAR_KEY, null).catch(() => null),
@@ -77014,9 +77050,11 @@ const BEAT_QUEST_STORE = (() => {
       storeGet(BEAT_QUEST_CODEX_KEY, null).catch(() => null),
       storeGet(BEAT_QUEST_MATS_KEY, null).catch(() => null),
       storeGet(BEAT_QUEST_RANK_KEY, null).catch(() => null),
+      // 週ごとの覚醒の素材の数。読めなかった時は「壊れている」と同じ扱い(受け取り済み側)にするため、null ではなく印を置く
+      storeGet(BEAT_QUEST_WEEKLY_KEY, null).catch(() => ({ unreadable: true })),
     ]);
     const gear = beatQuestNormalizeGear(gearRaw);
-    return { party: beatQuestNormalizeParty(party), best: beatQuestNormalizeBest(best), rank: beatQuestNormalizeRank(rankRaw), gear, loadout: beatQuestNormalizeLoadout(loadoutRaw, gear), ui: beatQuestNormalizeUi(uiRaw), codex: beatQuestNormalizeCodex(codexRaw), mats: beatQuestNormalizeMats(matsRaw), forge: state.forge, last: state.last, battle: state.battle };
+    return { party: beatQuestNormalizeParty(party), best: beatQuestNormalizeBest(best), rank: beatQuestNormalizeRank(rankRaw), gear, loadout: beatQuestNormalizeLoadout(loadoutRaw, gear), ui: beatQuestNormalizeUi(uiRaw), codex: beatQuestNormalizeCodex(codexRaw), mats: beatQuestNormalizeMats(matsRaw), weekly: weeklyRaw, forge: state.forge, last: state.last, battle: state.battle };
   };
   return {
     get: () => state,
@@ -77212,7 +77250,29 @@ const beatQuestTurnResolve = (s, battle) => {
     const r0 = s.rank && s.rank.week === (cond && cond.week) ? s.rank : null;
     const rankNew = ranked && dealt > (r0 ? r0.best : 0);
     const rank = rankNew ? { week: cond.week, bossId: cond.bossId, best: dealt, sent: r0 ? r0.sent : 0, party: members.map((m) => m.sp).slice(0, 3) } : null;
-    return { battle, party: { ...s.party, members, bank }, best, ...(rank ? { rank } : {}), last: { won, dealt, newBest: best !== s.best && dealt > best0.best, ranked, rankNew, exp } };
+    // 覚醒の魂(今週のボスを倒すたび 1つ・週3つまで)。装備を出した後だけ。始めた週の今週のボスと、倒した相手が同じ遠征だけ(段は問わない)
+    const wb = won && beatQuestAwakeMatsOn() && cond && cond.week === beatQuestWeekKey() ? beatQuestTurnWeeklyBoss(cond.week) : null;
+    const soul = wb && wb.id === cond.bossId && battle.bossId === cond.bossId ? beatQuestAwakeGrant(s.mats, s.weekly, cond.week, 'soul') : null;
+    const soulPatch = soul ? { weekly: soul.weekly, ...(soul.got ? { mats: soul.mats } : {}) } : {};
+    return { battle, party: { ...s.party, members, bank }, best, ...(rank ? { rank } : {}), ...soulPatch, last: { won, dealt, newBest: best !== s.best && dealt > best0.best, ranked, rankNew, exp, ...(soul && soul.got ? { soul: soul.weekly.soul } : {}) } };
+};
+// 番人の石(無限回廊・週1つ)。80-screen-rhythm-dungeon.jsx が無限回廊の潜りを終えた時に呼ぶ。
+//   装備を出す前(beatQuestAwakeMatsOn が偽)は何も読まず何も書かない(無限回廊の見た目・遊び・保存は変えない)
+//   受け取れた潜りの終わり(last)を覚えておき、無限回廊の結果の画面が1行出す(BeatQuestKeeperNote)
+const BEAT_QUEST_KEEPER_GOT = new WeakSet();
+const beatQuestEndlessKeeper = (last) => {
+  if (!beatQuestAwakeMatsOn() || !beatQuestEndlessKeeperOk(last)) return Promise.resolve(false);
+  let got = false;
+  return BEAT_QUEST_STORE.update((s) => {
+    const g = beatQuestAwakeGrant(s.mats, s.weekly, beatQuestWeekKey(), 'keeper'); if (!g) return null;
+    got = g.got; if (got) BEAT_QUEST_KEEPER_GOT.add(last);
+    return got ? { mats: g.mats, weekly: g.weekly } : { weekly: g.weekly };
+  }).then((ok) => { if (!ok) BEAT_QUEST_KEEPER_GOT.delete(last); return !!ok && got; }, () => { BEAT_QUEST_KEEPER_GOT.delete(last); return false; });
+};
+const BeatQuestKeeperNote = ({ last }) => {
+  const [, tick] = React.useState(0);
+  React.useEffect(() => BEAT_QUEST_STORE.subscribe(() => tick((n) => n + 1)), []);
+  return BEAT_QUEST_KEEPER_GOT.has(last) ? <p className="mhdg-note" data-rhythm-dungeon-keeper>番人の石を1つ手に入れた(ビートクエストの覚醒に使う)</p> : null;
 };
 // 決着のあと(技・ためるの共通): 物語の遠征なら次の話を開く、ランキング用の記録を更新したらランキングへ
 const beatQuestTurnAfter = () => {

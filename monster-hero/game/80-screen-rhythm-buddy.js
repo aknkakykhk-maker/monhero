@@ -2386,6 +2386,7 @@ const RHYTHM_DUNGEON_STORE = (() => {
           const snap = state;
           Promise.resolve().then(() => submitter(snap)).catch(() => {});
         }
+        if (patch.last && patch.last.course === 'endless' && typeof beatQuestEndlessKeeper === 'function') void beatQuestEndlessKeeper(patch.last).catch(() => {});
       });
       return chain.then(() => out);
     },
@@ -3654,7 +3655,9 @@ const RhythmDungeonScreen = ({
       className: "mhdg-sum"
     }, React.createElement("div", null, React.createElement("small", null, "合計の点数"), React.createElement("b", null, rhythmDungeonNum(last.score))), React.createElement("div", null, React.createElement("small", null, "ビートP"), React.createElement("b", null, "+", rhythmDungeonNum(last.points))), third), React.createElement("p", {
       className: "mhdg-note"
-    }, note), React.createElement("div", {
+    }, note), endless && typeof beatQuestAwakeMatsOn === 'function' && beatQuestAwakeMatsOn() ? React.createElement(BeatQuestKeeperNote, {
+      last: last
+    }) : null, React.createElement("div", {
       className: "mhdg-foot",
       style: {
         paddingLeft: 0,
@@ -4470,7 +4473,8 @@ const BEAT_QUEST_SAVE_KEYS = Object.freeze({
   loadout: BEAT_QUEST_LOADOUT_KEY,
   ui: BEAT_QUEST_UI_KEY,
   codex: BEAT_QUEST_CODEX_KEY,
-  mats: BEAT_QUEST_MATS_KEY
+  mats: BEAT_QUEST_MATS_KEY,
+  weekly: BEAT_QUEST_WEEKLY_KEY
 });
 const beatQuestSaveOne = async (io, k, v) => {
   try {
@@ -4531,6 +4535,7 @@ const BEAT_QUEST_STORE = (() => {
     ui: beatQuestNormalizeUi(null),
     codex: beatQuestNormalizeCodex(null),
     mats: beatQuestNormalizeMats(null),
+    weekly: null,
     forge: null,
     last: null,
     battle: null
@@ -4549,7 +4554,9 @@ const BEAT_QUEST_STORE = (() => {
   };
   const readAll = async () => {
     await beatQuestSaveReplay(io);
-    const [party, best, gearRaw, loadoutRaw, uiRaw, codexRaw, matsRaw, rankRaw] = await Promise.all([storeGet(BEAT_QUEST_PARTY_KEY, null).catch(() => null), storeGet(BEAT_QUEST_BEST_KEY, null).catch(() => null), storeGet(BEAT_QUEST_GEAR_KEY, null).catch(() => null), storeGet(BEAT_QUEST_LOADOUT_KEY, null).catch(() => null), storeGet(BEAT_QUEST_UI_KEY, null).catch(() => null), storeGet(BEAT_QUEST_CODEX_KEY, null).catch(() => null), storeGet(BEAT_QUEST_MATS_KEY, null).catch(() => null), storeGet(BEAT_QUEST_RANK_KEY, null).catch(() => null)]);
+    const [party, best, gearRaw, loadoutRaw, uiRaw, codexRaw, matsRaw, rankRaw, weeklyRaw] = await Promise.all([storeGet(BEAT_QUEST_PARTY_KEY, null).catch(() => null), storeGet(BEAT_QUEST_BEST_KEY, null).catch(() => null), storeGet(BEAT_QUEST_GEAR_KEY, null).catch(() => null), storeGet(BEAT_QUEST_LOADOUT_KEY, null).catch(() => null), storeGet(BEAT_QUEST_UI_KEY, null).catch(() => null), storeGet(BEAT_QUEST_CODEX_KEY, null).catch(() => null), storeGet(BEAT_QUEST_MATS_KEY, null).catch(() => null), storeGet(BEAT_QUEST_RANK_KEY, null).catch(() => null), storeGet(BEAT_QUEST_WEEKLY_KEY, null).catch(() => ({
+      unreadable: true
+    }))]);
     const gear = beatQuestNormalizeGear(gearRaw);
     return {
       party: beatQuestNormalizeParty(party),
@@ -4560,6 +4567,7 @@ const BEAT_QUEST_STORE = (() => {
       ui: beatQuestNormalizeUi(uiRaw),
       codex: beatQuestNormalizeCodex(codexRaw),
       mats: beatQuestNormalizeMats(matsRaw),
+      weekly: weeklyRaw,
       forge: state.forge,
       last: state.last,
       battle: state.battle
@@ -4959,6 +4967,14 @@ const beatQuestTurnResolve = (s, battle) => {
     sent: r0 ? r0.sent : 0,
     party: members.map(m => m.sp).slice(0, 3)
   } : null;
+  const wb = won && beatQuestAwakeMatsOn() && cond && cond.week === beatQuestWeekKey() ? beatQuestTurnWeeklyBoss(cond.week) : null;
+  const soul = wb && wb.id === cond.bossId && battle.bossId === cond.bossId ? beatQuestAwakeGrant(s.mats, s.weekly, cond.week, 'soul') : null;
+  const soulPatch = soul ? {
+    weekly: soul.weekly,
+    ...(soul.got ? {
+      mats: soul.mats
+    } : {})
+  } : {};
   return {
     battle,
     party: {
@@ -4970,15 +4986,52 @@ const beatQuestTurnResolve = (s, battle) => {
     ...(rank ? {
       rank
     } : {}),
+    ...soulPatch,
     last: {
       won,
       dealt,
       newBest: best !== s.best && dealt > best0.best,
       ranked,
       rankNew,
-      exp
+      exp,
+      ...(soul && soul.got ? {
+        soul: soul.weekly.soul
+      } : {})
     }
   };
+};
+const BEAT_QUEST_KEEPER_GOT = new WeakSet();
+const beatQuestEndlessKeeper = last => {
+  if (!beatQuestAwakeMatsOn() || !beatQuestEndlessKeeperOk(last)) return Promise.resolve(false);
+  let got = false;
+  return BEAT_QUEST_STORE.update(s => {
+    const g = beatQuestAwakeGrant(s.mats, s.weekly, beatQuestWeekKey(), 'keeper');
+    if (!g) return null;
+    got = g.got;
+    if (got) BEAT_QUEST_KEEPER_GOT.add(last);
+    return got ? {
+      mats: g.mats,
+      weekly: g.weekly
+    } : {
+      weekly: g.weekly
+    };
+  }).then(ok => {
+    if (!ok) BEAT_QUEST_KEEPER_GOT.delete(last);
+    return !!ok && got;
+  }, () => {
+    BEAT_QUEST_KEEPER_GOT.delete(last);
+    return false;
+  });
+};
+const BeatQuestKeeperNote = ({
+  last
+}) => {
+  const [, tick] = React.useState(0);
+  React.useEffect(() => BEAT_QUEST_STORE.subscribe(() => tick(n => n + 1)), []);
+  return BEAT_QUEST_KEEPER_GOT.has(last) ? React.createElement("p", {
+    className: "mhdg-note",
+    "data-rhythm-dungeon-keeper": true
+  }, "番人の石を1つ手に入れた(ビートクエストの覚醒に使う)") : null;
 };
 const beatQuestTurnAfter = () => {
   const st = BEAT_QUEST_STORE.get();
