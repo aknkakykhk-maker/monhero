@@ -63,17 +63,26 @@ const useBeatQuestStore = () => {
 
 // ── ターン制の戦い(T1・r1211-026)。戦いの途中の状態は保存しない(画面を閉じたら戦いは無かったことになる) ──
 const BEAT_QUEST_TIER_DIFF = Object.freeze({ 1: 'NORMAL', 2: 'HARD', 3: 'EXPERT' });
+// 戦いに渡す装備。体験版(BEAT_QUEST_TRIAL_NO_GEAR)は空にして渡す(保存した持ち物・付け方はそのまま残す・r1212-002 点検係の指摘)
+const beatQuestEquipOf = (s) => ((typeof BEAT_QUEST_TRIAL_NO_GEAR !== 'undefined' && BEAT_QUEST_TRIAL_NO_GEAR) ? { gear: { items: [] }, loadout: {} } : { gear: s.gear, loadout: s.loadout });
 // 遠征(3戦)を始める。敵の顔ぶれは毎回変わる(seed)
 const beatQuestTurnBegin = (tier) => BEAT_QUEST_STORE.update((s) => {
   const boss = beatQuestTurnWeeklyBoss();
-  return { battle: beatQuestRunStart({ party: s.party, boss, tier, seed: (Date.now() ^ Math.floor(Math.random() * 1e9)) >>> 0, equip: { gear: s.gear, loadout: s.loadout } }), last: null };
+  return { battle: beatQuestRunStart({ party: s.party, boss, tier, seed: (Date.now() ^ Math.floor(Math.random() * 1e9)) >>> 0, equip: beatQuestEquipOf(s) }), last: null };
 });
-// 「ためる」(技を使わずガッツを戻す。譜面は無い)
-const beatQuestTurnRest = () => BEAT_QUEST_STORE.update((s) => {
-  const now = s.battle ? beatQuestTurnNow(s.battle) : null;
-  if (!now || now.who !== 'ally') return null;
-  return { battle: beatQuestTurnApply(s.battle, 0, BEAT_QUEST_REST_ID) };
-});
+// 「ためる」(技を使わずガッツを戻す。譜面は無い)。技と同じく、決着(精算・遠征の終わり・物語・ランキング)の道を通す
+//   (ボス戦の最後の番が「ためる」でも遠征が終わる・r1212-002 点検係の指摘)
+const beatQuestTurnRest = async () => {
+  let acted = false;
+  await BEAT_QUEST_STORE.update((s) => {
+    if (!s.battle || s.battle.over) return null;
+    const now = beatQuestTurnNow(s.battle);
+    if (!now || now.who !== 'ally') return null;
+    acted = true;
+    return beatQuestTurnResolve(s, beatQuestRunSettle(beatQuestTurnApply(s.battle, 0, BEAT_QUEST_REST_ID)));
+  });
+  if (acted) beatQuestTurnAfter();
+};
 // 技の付け替え(②)。しまい場所(種族か m:元の id)ごとに4つまで覚える(パーティの保存値に techs を足す。ほかの項目はそのまま)
 const beatQuestSetTechs = (sp, ids) => BEAT_QUEST_STORE.update((s) => {
   const list = [...new Set((Array.isArray(ids) ? ids : []).filter((x) => typeof x === 'string'))].slice(0, BEAT_QUEST_TECH_MAX);
@@ -82,7 +91,7 @@ const beatQuestSetTechs = (sp, ids) => BEAT_QUEST_STORE.update((s) => {
   return { party: { ...s.party, techs } };
 });
 // 勝った戦いのあと、次の戦いへ(体力は持ち越し)
-const beatQuestRunAdvance = () => BEAT_QUEST_STORE.update((s) => (s.battle ? { battle: beatQuestRunNext(s.battle, s.party, { gear: s.gear, loadout: s.loadout }) } : null));
+const beatQuestRunAdvance = () => BEAT_QUEST_STORE.update((s) => (s.battle ? { battle: beatQuestRunNext(s.battle, s.party, beatQuestEquipOf(s)) } : null));
 // 落とし物を1つ受け取る(戦いのあと・1回だけ)。持ち物が上限なら受け取らない(勝手に外さない・ミハリの指摘)。捨ててから受け取るか、受け取らずに進む
 const beatQuestTakeDrop = (baseId) => BEAT_QUEST_STORE.update((s) => {
   const b = s.battle; const run = b && b.run;
@@ -186,7 +195,12 @@ const beatQuestTurnDone = async (result, quest) => {
     const tech = now && now.who === 'ally' && quest.techId ? beatQuestTechById(s.battle.members[now.i].sp, quest.techId) : null;
     const mem = now && now.who === 'ally' ? s.battle.members[now.i] : null;
     const perf = beatQuestGearPerf(beatQuestPerfOf(result, tech ? tech.habit : null), mem && mem.fx, result && result.questNotes);
-    const battle = beatQuestRunSettle(beatQuestTurnApply(s.battle, perf, quest.techId || null));
+    return beatQuestTurnResolve(s, beatQuestRunSettle(beatQuestTurnApply(s.battle, perf, quest.techId || null)));
+  });
+  beatQuestTurnAfter();
+};
+// 1手を打ったあとの決着(技・ためるの共通)。遠征が終わっていなければ戦いの状態だけ、終わったら経験値・今週の記録を返す
+const beatQuestTurnResolve = (s, battle) => {
     if (!battle.over || (battle.run && !battle.run.ended)) return { battle };
     // 遠征が終わった(ボスを倒した・倒れた)。経験値は遠征の合計、ランキングの物差しはボスへのダメージだけ
     const won = battle.over === 'win';
@@ -199,7 +213,9 @@ const beatQuestTurnDone = async (result, quest) => {
     const week = beatQuestWeekKey(); const best0 = beatQuestNormalizeBest(s.best, week);
     const best = { ...best0, best: Math.max(best0.best, dealt), wins: best0.wins + (won ? 1 : 0), plays: best0.plays + 1 };
     return { battle, party: { ...s.party, members, bank }, best, last: { won, dealt, newBest: dealt > best0.best, exp } };
-  });
+};
+// 決着のあと(技・ためるの共通): 物語の遠征なら次の話を開く、自己ベストならランキングへ
+const beatQuestTurnAfter = () => {
   const st = BEAT_QUEST_STORE.get();
   // 物語の遠征が終わった: 勝てば次の話を開き、終わりのお話を流す
   if (st.last && st.last.story && st.battle && st.battle.over && (!st.battle.run || st.battle.run.ended)) { beatQuestStoryFinish(st.last.story, st.last.won); return; }
@@ -267,54 +283,81 @@ const beatQuestStoryClosed = (id) => {
   beatQuestStoryAfter = null;
   try { if (a.after) a.after(); } catch (_) { /* 遊びは止めない */ }
 };
-const beatQuestStoryLoad = async () => beatQuestStoryNormalize(await storeGet(BEAT_QUEST_STORY_KEY, null, false).catch(() => null));
+// 読めなかった(読み込みが失敗した)ときは null。null のときは書かない(前の記録を空で上書きしない・r1212-002 点検係の指摘)
+//   保存が無い・形が壊れている(物でない)ときは空から(壊れた値には戻せる中身が無い)
+//   storeGet は読めないときも既定値を返す(例外を出さない)ので、既定値が返ったら置き場を直に見て「無い」と「読めない」を分ける
+const BEAT_QUEST_STORY_NONE = Object.freeze({ none: true });
+const beatQuestStoryLoad = async () => {
+  try {
+    const raw = await storeGet(BEAT_QUEST_STORY_KEY, BEAT_QUEST_STORY_NONE, false);
+    if (raw !== BEAT_QUEST_STORY_NONE) return beatQuestStoryNormalize(raw);
+    if (typeof window === 'undefined' || !window.localStorage) return beatQuestStoryNormalize(null);
+    const text = window.localStorage.getItem(BEAT_QUEST_STORY_KEY); // 読めなければ例外 → null
+    if (text === null) return beatQuestStoryNormalize(null); // 本当に無い
+    try { return beatQuestStoryNormalize(JSON.parse(text)); } catch (_) { return beatQuestStoryNormalize(null); } // 壊れた値は storeGet が控えに写してある
+  } catch (_) { return null; }
+};
+// 1話に印を付けて書く。読めなかったときは書かずに null。書くのに失敗しても、戦い・お話は止めない(書けた形を返す)
 const beatQuestStoryMark = async (field, no) => {
   const p = await beatQuestStoryLoad();
+  if (!p) return null;
   if (p[field].includes(no)) return p;
   const next = beatQuestStoryNormalize({ ...p, [field]: [...p[field], no] });
-  await storeSet(BEAT_QUEST_STORY_KEY, next, false);
+  try { await storeSet(BEAT_QUEST_STORY_KEY, next, false); } catch (_) { /* 遊びは止めない */ }
   return next;
 };
 // 物語の遠征を始める(3戦目がその話の山場の敵)。始まりのお話を初めてのときだけ流してから
-const beatQuestStoryBegin = (no, tier) => {
-  const boss = beatQuestStoryBossOf(no); if (!boss) return;
+//   進み具合を読めなかったときは始めずに false(一覧の窓がやり直しを出す)
+const beatQuestStoryBegin = async (no, tier) => {
+  const boss = beatQuestStoryBossOf(no); if (!boss) return false;
   const go = () => BEAT_QUEST_STORE.update((s) => {
-    const battle = beatQuestRunStart({ party: s.party, boss, tier, seed: (Date.now() ^ Math.floor(Math.random() * 1e9)) >>> 0, equip: { gear: s.gear, loadout: s.loadout } });
+    const battle = beatQuestRunStart({ party: s.party, boss, tier, seed: (Date.now() ^ Math.floor(Math.random() * 1e9)) >>> 0, equip: beatQuestEquipOf(s) });
     battle.run = { ...battle.run, story: no };
     return { battle, last: null };
   });
-  void beatQuestStoryLoad().then((p) => {
-    if (p.started.includes(no)) { void go(); return; }
-    beatQuestPlayStory(`bq_ch1_ep${no}_start`, () => { void beatQuestStoryMark('started', no).then(() => go()); });
-  });
+  const p = await beatQuestStoryLoad();
+  if (!p) return false;
+  if (p.started.includes(no)) { void go(); return true; }
+  // 印を書けなくても(失敗・読めない)戦いには進む
+  beatQuestPlayStory(`bq_ch1_ep${no}_start`, () => { void beatQuestStoryMark('started', no).catch(() => null).then(() => go()); });
+  return true;
 };
 // 物語の遠征が終わったとき(beatQuestTurnDone から)。勝てば印を付け、終わりのお話を流す
 const beatQuestStoryFinish = (no, won) => {
   if (!won) return;
-  void beatQuestStoryMark('cleared', no).then(() => { beatQuestPlayStory(`bq_ch1_ep${no}_end`, null); if (typeof window !== 'undefined') window.dispatchEvent(new Event('mh-beat-quest-story')); });
+  // 読めなかったときは1回だけ読み直す(それでも駄目なら書かない。お話は流す)
+  void beatQuestStoryMark('cleared', no).catch(() => null).then((v) => v || beatQuestStoryMark('cleared', no).catch(() => null)).then(() => { beatQuestPlayStory(`bq_ch1_ep${no}_end`, null); if (typeof window !== 'undefined') window.dispatchEvent(new Event('mh-beat-quest-story')); });
 };
 // 話の一覧の窓(クエストの画面の「物語」の札から)
 const BeatQuestStorySheet = ({ tier, onClose }) => {
   const [p, setP] = React.useState(null);
+  const [fail, setFail] = React.useState(false); // 進み具合を読めなかった(書かずにやり直しを出す)
+  const [tick, setTick] = React.useState(0);
   React.useEffect(() => {
     let alive = true;
-    const load = () => { void beatQuestStoryLoad().then((v) => { if (alive) setP(v); }); };
+    const load = () => { void beatQuestStoryLoad().then((v) => { if (!alive) return; setFail(!v); setP(v); }); };
     load(); window.addEventListener('mh-beat-quest-story', load);
     return () => { alive = false; window.removeEventListener('mh-beat-quest-story', load); };
-  }, []);
+  }, [tick]);
   const ch = beatQuestStoryChapter();
   if (!ch) return null;
   return (
     <ModalSheet title={`第${ch.chapter}章 ${ch.title}`} onClose={onClose}>
       <div data-beat-quest-story-sheet>
+        {fail ? (
+          <div data-beat-quest-story-fail className="mhbq-story-fail">
+            <p>物語の進み具合を読み込めませんでした。</p>
+            <PlateButton onClick={() => { setFail(false); setTick((n) => n + 1); }}>もう一度読み込む</PlateButton>
+          </div>
+        ) : (
         <div className="mhbq-story-list">
           {ch.episodes.map((ep) => {
-            const open = p ? beatQuestStoryOpenNo(p, ep.no) : ep.no === 1;
+            const open = p ? beatQuestStoryOpenNo(p, ep.no) : false;
             const done = !!(p && p.cleared.includes(ep.no));
             const foe = BEAT_QUEST_STORY_FOES[ep.no];
             return (
               <button key={ep.no} type="button" data-beat-quest-story-ep={ep.no} data-open={open ? '1' : undefined} disabled={!open}
-                className={`mhbq-story-ep${done ? ' done' : ''}`} onClick={() => { onClose(); beatQuestStoryBegin(ep.no, tier); }}>
+                className={`mhbq-story-ep${done ? ' done' : ''}`} onClick={() => { void beatQuestStoryBegin(ep.no, tier).then((ok) => { if (ok) onClose(); else setFail(true); }); }}>
                 <span className="no">第{ep.no}話</span>
                 <b>{open ? ep.title : '？？？'}</b>
                 <small>{done ? 'クリア' : open && foe ? `山場 ${foe.name}・推奨 Lv.${ep.no}` : '前の話をクリアすると開く'}</small>
@@ -322,6 +365,7 @@ const BeatQuestStorySheet = ({ tier, onClose }) => {
             );
           })}
         </div>
+        )}
       </div>
     </ModalSheet>
   );
@@ -401,6 +445,7 @@ const BEAT_QUEST_CSS = `
 .mhbq-two{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .mhbq-pick-h{font-size:11px;font-weight:700;color:#cbd5e1;margin:8px 0 4px}
 .mhbq-story-list{display:grid;gap:8px}
+.mhbq-story-fail{display:grid;gap:12px;justify-items:center;padding:16px 4px;text-align:center}.mhbq-story-fail p{margin:0;font-size:14px}
 .mhbq-story-ep{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto auto;column-gap:10px;align-items:center;text-align:left;min-height:56px;padding:8px 12px;border-radius:14px;border:1.5px solid #f5c542;background:#1e1b3a;color:#fff}
 .mhbq-story-ep .no{grid-row:1/3;font-size:12px;font-weight:900;color:#f5c542;white-space:nowrap}
 .mhbq-story-ep b{font-size:14px;line-height:1.3}

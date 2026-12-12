@@ -4481,6 +4481,15 @@ const BEAT_QUEST_TIER_DIFF = Object.freeze({
   2: 'HARD',
   3: 'EXPERT'
 });
+const beatQuestEquipOf = s => typeof BEAT_QUEST_TRIAL_NO_GEAR !== 'undefined' && BEAT_QUEST_TRIAL_NO_GEAR ? {
+  gear: {
+    items: []
+  },
+  loadout: {}
+} : {
+  gear: s.gear,
+  loadout: s.loadout
+};
 const beatQuestTurnBegin = tier => BEAT_QUEST_STORE.update(s => {
   const boss = beatQuestTurnWeeklyBoss();
   return {
@@ -4489,21 +4498,22 @@ const beatQuestTurnBegin = tier => BEAT_QUEST_STORE.update(s => {
       boss,
       tier,
       seed: (Date.now() ^ Math.floor(Math.random() * 1e9)) >>> 0,
-      equip: {
-        gear: s.gear,
-        loadout: s.loadout
-      }
+      equip: beatQuestEquipOf(s)
     }),
     last: null
   };
 });
-const beatQuestTurnRest = () => BEAT_QUEST_STORE.update(s => {
-  const now = s.battle ? beatQuestTurnNow(s.battle) : null;
-  if (!now || now.who !== 'ally') return null;
-  return {
-    battle: beatQuestTurnApply(s.battle, 0, BEAT_QUEST_REST_ID)
-  };
-});
+const beatQuestTurnRest = async () => {
+  let acted = false;
+  await BEAT_QUEST_STORE.update(s => {
+    if (!s.battle || s.battle.over) return null;
+    const now = beatQuestTurnNow(s.battle);
+    if (!now || now.who !== 'ally') return null;
+    acted = true;
+    return beatQuestTurnResolve(s, beatQuestRunSettle(beatQuestTurnApply(s.battle, 0, BEAT_QUEST_REST_ID)));
+  });
+  if (acted) beatQuestTurnAfter();
+};
 const beatQuestSetTechs = (sp, ids) => BEAT_QUEST_STORE.update(s => {
   const list = [...new Set((Array.isArray(ids) ? ids : []).filter(x => typeof x === 'string'))].slice(0, BEAT_QUEST_TECH_MAX);
   const techs = {
@@ -4518,10 +4528,7 @@ const beatQuestSetTechs = (sp, ids) => BEAT_QUEST_STORE.update(s => {
   };
 });
 const beatQuestRunAdvance = () => BEAT_QUEST_STORE.update(s => s.battle ? {
-  battle: beatQuestRunNext(s.battle, s.party, {
-    gear: s.gear,
-    loadout: s.loadout
-  })
+  battle: beatQuestRunNext(s.battle, s.party, beatQuestEquipOf(s))
 } : null);
 const beatQuestTakeDrop = baseId => BEAT_QUEST_STORE.update(s => {
   const b = s.battle;
@@ -4750,62 +4757,67 @@ const beatQuestTurnDone = async (result, quest) => {
     const tech = now && now.who === 'ally' && quest.techId ? beatQuestTechById(s.battle.members[now.i].sp, quest.techId) : null;
     const mem = now && now.who === 'ally' ? s.battle.members[now.i] : null;
     const perf = beatQuestGearPerf(beatQuestPerfOf(result, tech ? tech.habit : null), mem && mem.fx, result && result.questNotes);
-    const battle = beatQuestRunSettle(beatQuestTurnApply(s.battle, perf, quest.techId || null));
-    if (!battle.over || battle.run && !battle.run.ended) return {
-      battle
-    };
-    const won = battle.over === 'win';
-    const exp = battle.run ? battle.run.exp : beatQuestFightExp(battle, null);
-    const dealt = battle.run ? battle.run.bossDealt : battle.dealt;
-    const members = s.party.members.map(m => ({
-      ...m,
-      exp: m.exp + exp
-    }));
-    const bank = {
-      ...s.party.bank
-    };
-    members.forEach(m => {
-      bank[beatQuestMemberKey(m)] = m.exp;
-    });
-    if (battle.run && battle.run.story) return {
-      battle,
-      party: {
-        ...s.party,
-        members,
-        bank
-      },
-      last: {
-        won,
-        dealt,
-        newBest: false,
-        exp,
-        story: battle.run.story
-      }
-    };
-    const week = beatQuestWeekKey();
-    const best0 = beatQuestNormalizeBest(s.best, week);
-    const best = {
-      ...best0,
-      best: Math.max(best0.best, dealt),
-      wins: best0.wins + (won ? 1 : 0),
-      plays: best0.plays + 1
-    };
-    return {
-      battle,
-      party: {
-        ...s.party,
-        members,
-        bank
-      },
-      best,
-      last: {
-        won,
-        dealt,
-        newBest: dealt > best0.best,
-        exp
-      }
-    };
+    return beatQuestTurnResolve(s, beatQuestRunSettle(beatQuestTurnApply(s.battle, perf, quest.techId || null)));
   });
+  beatQuestTurnAfter();
+};
+const beatQuestTurnResolve = (s, battle) => {
+  if (!battle.over || battle.run && !battle.run.ended) return {
+    battle
+  };
+  const won = battle.over === 'win';
+  const exp = battle.run ? battle.run.exp : beatQuestFightExp(battle, null);
+  const dealt = battle.run ? battle.run.bossDealt : battle.dealt;
+  const members = s.party.members.map(m => ({
+    ...m,
+    exp: m.exp + exp
+  }));
+  const bank = {
+    ...s.party.bank
+  };
+  members.forEach(m => {
+    bank[beatQuestMemberKey(m)] = m.exp;
+  });
+  if (battle.run && battle.run.story) return {
+    battle,
+    party: {
+      ...s.party,
+      members,
+      bank
+    },
+    last: {
+      won,
+      dealt,
+      newBest: false,
+      exp,
+      story: battle.run.story
+    }
+  };
+  const week = beatQuestWeekKey();
+  const best0 = beatQuestNormalizeBest(s.best, week);
+  const best = {
+    ...best0,
+    best: Math.max(best0.best, dealt),
+    wins: best0.wins + (won ? 1 : 0),
+    plays: best0.plays + 1
+  };
+  return {
+    battle,
+    party: {
+      ...s.party,
+      members,
+      bank
+    },
+    best,
+    last: {
+      won,
+      dealt,
+      newBest: dealt > best0.best,
+      exp
+    }
+  };
+};
+const beatQuestTurnAfter = () => {
   const st = BEAT_QUEST_STORE.get();
   if (st.last && st.last.story && st.battle && st.battle.over && (!st.battle.run || st.battle.run.ended)) {
     beatQuestStoryFinish(st.last.story, st.last.won);
@@ -4932,30 +4944,48 @@ const beatQuestStoryClosed = id => {
     if (a.after) a.after();
   } catch (_) {}
 };
-const beatQuestStoryLoad = async () => beatQuestStoryNormalize(await storeGet(BEAT_QUEST_STORY_KEY, null, false).catch(() => null));
+const BEAT_QUEST_STORY_NONE = Object.freeze({
+  none: true
+});
+const beatQuestStoryLoad = async () => {
+  try {
+    const raw = await storeGet(BEAT_QUEST_STORY_KEY, BEAT_QUEST_STORY_NONE, false);
+    if (raw !== BEAT_QUEST_STORY_NONE) return beatQuestStoryNormalize(raw);
+    if (typeof window === 'undefined' || !window.localStorage) return beatQuestStoryNormalize(null);
+    const text = window.localStorage.getItem(BEAT_QUEST_STORY_KEY);
+    if (text === null) return beatQuestStoryNormalize(null);
+    try {
+      return beatQuestStoryNormalize(JSON.parse(text));
+    } catch (_) {
+      return beatQuestStoryNormalize(null);
+    }
+  } catch (_) {
+    return null;
+  }
+};
 const beatQuestStoryMark = async (field, no) => {
   const p = await beatQuestStoryLoad();
+  if (!p) return null;
   if (p[field].includes(no)) return p;
   const next = beatQuestStoryNormalize({
     ...p,
     [field]: [...p[field], no]
   });
-  await storeSet(BEAT_QUEST_STORY_KEY, next, false);
+  try {
+    await storeSet(BEAT_QUEST_STORY_KEY, next, false);
+  } catch (_) {}
   return next;
 };
-const beatQuestStoryBegin = (no, tier) => {
+const beatQuestStoryBegin = async (no, tier) => {
   const boss = beatQuestStoryBossOf(no);
-  if (!boss) return;
+  if (!boss) return false;
   const go = () => BEAT_QUEST_STORE.update(s => {
     const battle = beatQuestRunStart({
       party: s.party,
       boss,
       tier,
       seed: (Date.now() ^ Math.floor(Math.random() * 1e9)) >>> 0,
-      equip: {
-        gear: s.gear,
-        loadout: s.loadout
-      }
+      equip: beatQuestEquipOf(s)
     });
     battle.run = {
       ...battle.run,
@@ -4966,19 +4996,20 @@ const beatQuestStoryBegin = (no, tier) => {
       last: null
     };
   });
-  void beatQuestStoryLoad().then(p => {
-    if (p.started.includes(no)) {
-      void go();
-      return;
-    }
-    beatQuestPlayStory(`bq_ch1_ep${no}_start`, () => {
-      void beatQuestStoryMark('started', no).then(() => go());
-    });
+  const p = await beatQuestStoryLoad();
+  if (!p) return false;
+  if (p.started.includes(no)) {
+    void go();
+    return true;
+  }
+  beatQuestPlayStory(`bq_ch1_ep${no}_start`, () => {
+    void beatQuestStoryMark('started', no).catch(() => null).then(() => go());
   });
+  return true;
 };
 const beatQuestStoryFinish = (no, won) => {
   if (!won) return;
-  void beatQuestStoryMark('cleared', no).then(() => {
+  void beatQuestStoryMark('cleared', no).catch(() => null).then(v => v || beatQuestStoryMark('cleared', no).catch(() => null)).then(() => {
     beatQuestPlayStory(`bq_ch1_ep${no}_end`, null);
     if (typeof window !== 'undefined') window.dispatchEvent(new Event('mh-beat-quest-story'));
   });
@@ -4988,11 +5019,15 @@ const BeatQuestStorySheet = ({
   onClose
 }) => {
   const [p, setP] = React.useState(null);
+  const [fail, setFail] = React.useState(false);
+  const [tick, setTick] = React.useState(0);
   React.useEffect(() => {
     let alive = true;
     const load = () => {
       void beatQuestStoryLoad().then(v => {
-        if (alive) setP(v);
+        if (!alive) return;
+        setFail(!v);
+        setP(v);
       });
     };
     load();
@@ -5001,7 +5036,7 @@ const BeatQuestStorySheet = ({
       alive = false;
       window.removeEventListener('mh-beat-quest-story', load);
     };
-  }, []);
+  }, [tick]);
   const ch = beatQuestStoryChapter();
   if (!ch) return null;
   return React.createElement(ModalSheet, {
@@ -5009,10 +5044,18 @@ const BeatQuestStorySheet = ({
     onClose: onClose
   }, React.createElement("div", {
     "data-beat-quest-story-sheet": true
-  }, React.createElement("div", {
+  }, fail ? React.createElement("div", {
+    "data-beat-quest-story-fail": true,
+    className: "mhbq-story-fail"
+  }, React.createElement("p", null, "物語の進み具合を読み込めませんでした。"), React.createElement(PlateButton, {
+    onClick: () => {
+      setFail(false);
+      setTick(n => n + 1);
+    }
+  }, "もう一度読み込む")) : React.createElement("div", {
     className: "mhbq-story-list"
   }, ch.episodes.map(ep => {
-    const open = p ? beatQuestStoryOpenNo(p, ep.no) : ep.no === 1;
+    const open = p ? beatQuestStoryOpenNo(p, ep.no) : false;
     const done = !!(p && p.cleared.includes(ep.no));
     const foe = BEAT_QUEST_STORY_FOES[ep.no];
     return React.createElement("button", {
@@ -5023,8 +5066,9 @@ const BeatQuestStorySheet = ({
       disabled: !open,
       className: `mhbq-story-ep${done ? ' done' : ''}`,
       onClick: () => {
-        onClose();
-        beatQuestStoryBegin(ep.no, tier);
+        void beatQuestStoryBegin(ep.no, tier).then(ok => {
+          if (ok) onClose();else setFail(true);
+        });
       }
     }, React.createElement("span", {
       className: "no"
@@ -5174,6 +5218,7 @@ const BEAT_QUEST_CSS = `
 .mhbq-two{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .mhbq-pick-h{font-size:11px;font-weight:700;color:#cbd5e1;margin:8px 0 4px}
 .mhbq-story-list{display:grid;gap:8px}
+.mhbq-story-fail{display:grid;gap:12px;justify-items:center;padding:16px 4px;text-align:center}.mhbq-story-fail p{margin:0;font-size:14px}
 .mhbq-story-ep{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto auto;column-gap:10px;align-items:center;text-align:left;min-height:56px;padding:8px 12px;border-radius:14px;border:1.5px solid #f5c542;background:#1e1b3a;color:#fff}
 .mhbq-story-ep .no{grid-row:1/3;font-size:12px;font-weight:900;color:#f5c542;white-space:nowrap}
 .mhbq-story-ep b{font-size:14px;line-height:1.3}
