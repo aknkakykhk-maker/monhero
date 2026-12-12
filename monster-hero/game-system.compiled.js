@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: c0d4da5bffa73e3d
+// source-sha256: ed9d857727967342
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -77596,7 +77596,7 @@ const BEAT_QUEST_GEAR_KEY = 'mh_beat_quest_gear_v1';
 const BEAT_QUEST_LOADOUT_KEY = 'mh_beat_quest_loadout_v1';
 const BEAT_QUEST_GEAR_MAX = 60;
 const BEAT_QUEST_UI_KEY = 'mh_beat_quest_ui_v1';
-const BEAT_QUEST_CODEX_KEY = 'mh_beat_quest_codex_v1';
+const BEAT_QUEST_CODEX_KEY = 'mh_beat_quest_gear_book_v1';
 const beatQuestNormalizeCodex = raw => {
   const got = {};
   if (raw && raw.got && typeof raw.got === 'object' && !Array.isArray(raw.got)) for (const [k, v] of Object.entries(raw.got)) {
@@ -79841,7 +79841,7 @@ const BeatQuestGearFilter = ({
     }, React.createElement(ModalSheetButton, {
       "data-beat-quest-gear-filter-clear": true,
       onClick: () => setF(BQG_FILTER_NONE)
-    }, "全部はずす"), React.createElement(ModalSheetButton, {
+    }, "全部外す"), React.createElement(ModalSheetButton, {
       kind: "go",
       "data-beat-quest-gear-filter-go": true,
       onClick: () => {

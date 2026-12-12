@@ -267,7 +267,7 @@ const BeatQuestGearFilter = ({ value, count, onApply, onClose }) => {
   const tog = (id) => setF({ ...f, rar: f.rar.includes(id) ? f.rar.filter((x) => x !== id) : [...f.rar, id] });
   return (
     <ModalSheet title="絞り込み" onClose={onClose} dataProps={{ 'data-beat-quest-gear-filter': '' }}
-      footer={<div className="mhqg-d foot2"><ModalSheetButton data-beat-quest-gear-filter-clear onClick={() => setF(BQG_FILTER_NONE)}>全部はずす</ModalSheetButton><ModalSheetButton kind="go" data-beat-quest-gear-filter-go onClick={() => { onApply(f); onClose(); }}>{count(f)}個を見る</ModalSheetButton></div>}>
+      footer={<div className="mhqg-d foot2"><ModalSheetButton data-beat-quest-gear-filter-clear onClick={() => setF(BQG_FILTER_NONE)}>全部外す</ModalSheetButton><ModalSheetButton kind="go" data-beat-quest-gear-filter-go onClick={() => { onApply(f); onClose(); }}>{count(f)}個を見る</ModalSheetButton></div>}>
       <style>{BEAT_QUEST_GEAR_CSS}</style>
       <div className="mhqg mhqg-f" style={{ height: 'auto', background: 'none' }}>
         <h4>レア度</h4>

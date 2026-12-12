@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: 911093419f89116c
+// generated-sha256: c5287c92c4a03345
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -46319,7 +46319,7 @@ const BEAT_QUEST_GEAR_MAX = 60;
 const BEAT_QUEST_UI_KEY = 'mh_beat_quest_ui_v1';
 // 図鑑(新しいキー・r1211-038): { got: { [土台の id]: 拾った数 } }。今のダンジョンの図鑑 mh_rhythm_dungeon_collection_v1 とは混ぜない。
 // 知らない id も残す(後の章で足す土台を、古い版で開いても消さない)。壊れた値は落とす
-const BEAT_QUEST_CODEX_KEY = 'mh_beat_quest_codex_v1';
+const BEAT_QUEST_CODEX_KEY = 'mh_beat_quest_gear_book_v1';
 const beatQuestNormalizeCodex = (raw) => {
   const got = {};
   if (raw && raw.got && typeof raw.got === 'object' && !Array.isArray(raw.got)) for (const [k, v] of Object.entries(raw.got)) {
@@ -47365,7 +47365,7 @@ const BeatQuestGearFilter = ({ value, count, onApply, onClose }) => {
   const tog = (id) => setF({ ...f, rar: f.rar.includes(id) ? f.rar.filter((x) => x !== id) : [...f.rar, id] });
   return (
     <ModalSheet title="絞り込み" onClose={onClose} dataProps={{ 'data-beat-quest-gear-filter': '' }}
-      footer={<div className="mhqg-d foot2"><ModalSheetButton data-beat-quest-gear-filter-clear onClick={() => setF(BQG_FILTER_NONE)}>全部はずす</ModalSheetButton><ModalSheetButton kind="go" data-beat-quest-gear-filter-go onClick={() => { onApply(f); onClose(); }}>{count(f)}個を見る</ModalSheetButton></div>}>
+      footer={<div className="mhqg-d foot2"><ModalSheetButton data-beat-quest-gear-filter-clear onClick={() => setF(BQG_FILTER_NONE)}>全部外す</ModalSheetButton><ModalSheetButton kind="go" data-beat-quest-gear-filter-go onClick={() => { onApply(f); onClose(); }}>{count(f)}個を見る</ModalSheetButton></div>}>
       <style>{BEAT_QUEST_GEAR_CSS}</style>
       <div className="mhqg mhqg-f" style={{ height: 'auto', background: 'none' }}>
         <h4>レア度</h4>

@@ -1786,7 +1786,7 @@ const BEAT_QUEST_GEAR_KEY = 'mh_beat_quest_gear_v1';
 const BEAT_QUEST_LOADOUT_KEY = 'mh_beat_quest_loadout_v1';
 const BEAT_QUEST_GEAR_MAX = 60;
 const BEAT_QUEST_UI_KEY = 'mh_beat_quest_ui_v1';
-const BEAT_QUEST_CODEX_KEY = 'mh_beat_quest_codex_v1';
+const BEAT_QUEST_CODEX_KEY = 'mh_beat_quest_gear_book_v1';
 const beatQuestNormalizeCodex = raw => {
   const got = {};
   if (raw && raw.got && typeof raw.got === 'object' && !Array.isArray(raw.got)) for (const [k, v] of Object.entries(raw.got)) {
@@ -4031,7 +4031,7 @@ const BeatQuestGearFilter = ({
     }, React.createElement(ModalSheetButton, {
       "data-beat-quest-gear-filter-clear": true,
       onClick: () => setF(BQG_FILTER_NONE)
-    }, "全部はずす"), React.createElement(ModalSheetButton, {
+    }, "全部外す"), React.createElement(ModalSheetButton, {
       kind: "go",
       "data-beat-quest-gear-filter-go": true,
       onClick: () => {
