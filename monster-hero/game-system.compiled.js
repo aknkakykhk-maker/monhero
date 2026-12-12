@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: ecdd062a8517cd35
+// source-sha256: f34521f8ab14e702
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -79663,7 +79663,7 @@ const BeatQuestRankSheet = ({
     onClick: () => setTab('depth')
   }, React.createElement("b", null, "深層"))), React.createElement("div", {
     className: "rank-h"
-  }, React.createElement("b", null, tab === 'boss' ? `${boss.name}へのダメージ` : '深層の最深到達階'), React.createElement("small", null, tab === 'boss' ? `4ラウンドの合計・自己ベスト ${(st.best && st.best.best ? st.best.best : 0).toLocaleString()}` : '装備とマスモンを育てて潜る')), rows === undefined ? React.createElement("p", {
+  }, React.createElement("b", null, tab === 'boss' ? `${boss.name}へのダメージ` : '深層の最深到達階'), React.createElement("small", null, tab === 'boss' ? `${BEAT_QUEST_RANK_DIFF} の4ラウンドの合計・自己ベスト ${(st.rank && st.rank.week === week ? st.rank.best : 0).toLocaleString()}` : '装備とマスモンを育てて潜る')), rows === undefined ? React.createElement("p", {
     className: "cnt"
   }, React.createElement("small", null, "読み込み中")) : !rows || !rows.length ? React.createElement("p", {
     className: "cnt"
@@ -133105,10 +133105,39 @@ const beatQuestPreviewOn = () => {
   }
 };
 const beatQuestOpen = () => BEAT_QUEST_RELEASE === true || beatQuestPreviewOn();
+const BEAT_QUEST_RANK_KEY = 'mh_beat_quest_rank_v1';
+const BEAT_QUEST_RANK_TIER = 2;
+const BEAT_QUEST_RANK_DIFF = 'HARD';
+const beatQuestNormalizeRank = raw => {
+  const o = raw && typeof raw === 'object' ? raw : {};
+  const n = v => Number.isFinite(Number(v)) && Number(v) > 0 ? Math.floor(Number(v)) : 0;
+  const week = typeof o.week === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(o.week) ? o.week : '';
+  const bossId = typeof o.bossId === 'string' && /^[a-z0-9_]{1,32}$/.test(o.bossId) ? o.bossId : '';
+  const best = week && bossId ? n(o.best) : 0;
+  const party = Array.isArray(o.party) ? o.party.filter(x => typeof x === 'string' && /^[A-Za-z]{2,32}$/.test(x)).slice(0, 3) : [];
+  return {
+    week,
+    bossId,
+    best,
+    sent: Math.min(best, n(o.sent)),
+    party
+  };
+};
+const beatQuestRankCond = (tier, boss, nowMs = Date.now()) => ({
+  tier,
+  bossId: boss.id,
+  week: beatQuestWeekKey(nowMs)
+});
+const beatQuestRankCondOk = (cond, battle) => {
+  if (!cond || cond.tier !== BEAT_QUEST_RANK_TIER || !battle || battle.tier !== BEAT_QUEST_RANK_TIER) return false;
+  const boss = beatQuestTurnWeeklyBoss(cond.week);
+  return !!boss && boss.id === cond.bossId && battle.bossId === cond.bossId && !!battle.foe && (battle.foe.kind || 'boss') === 'boss' && battle.foe.sp === boss.sp;
+};
 const BEAT_QUEST_STORE = (() => {
   let state = {
     party: beatQuestNormalizeParty(null),
     best: beatQuestNormalizeBest(null),
+    rank: beatQuestNormalizeRank(null),
     gear: {
       items: []
     },
@@ -133129,11 +133158,12 @@ const BEAT_QUEST_STORE = (() => {
     } catch (_) {}
   });
   const readAll = async () => {
-    const [party, best, gearRaw, loadoutRaw, uiRaw, codexRaw, matsRaw] = await Promise.all([storeGet(BEAT_QUEST_PARTY_KEY, null).catch(() => null), storeGet(BEAT_QUEST_BEST_KEY, null).catch(() => null), storeGet(BEAT_QUEST_GEAR_KEY, null).catch(() => null), storeGet(BEAT_QUEST_LOADOUT_KEY, null).catch(() => null), storeGet(BEAT_QUEST_UI_KEY, null).catch(() => null), storeGet(BEAT_QUEST_CODEX_KEY, null).catch(() => null), storeGet(BEAT_QUEST_MATS_KEY, null).catch(() => null)]);
+    const [party, best, gearRaw, loadoutRaw, uiRaw, codexRaw, matsRaw, rankRaw] = await Promise.all([storeGet(BEAT_QUEST_PARTY_KEY, null).catch(() => null), storeGet(BEAT_QUEST_BEST_KEY, null).catch(() => null), storeGet(BEAT_QUEST_GEAR_KEY, null).catch(() => null), storeGet(BEAT_QUEST_LOADOUT_KEY, null).catch(() => null), storeGet(BEAT_QUEST_UI_KEY, null).catch(() => null), storeGet(BEAT_QUEST_CODEX_KEY, null).catch(() => null), storeGet(BEAT_QUEST_MATS_KEY, null).catch(() => null), storeGet(BEAT_QUEST_RANK_KEY, null).catch(() => null)]);
     const gear = beatQuestNormalizeGear(gearRaw);
     return {
       party: beatQuestNormalizeParty(party),
       best: beatQuestNormalizeBest(best),
+      rank: beatQuestNormalizeRank(rankRaw),
       gear,
       loadout: beatQuestNormalizeLoadout(loadoutRaw, gear),
       ui: beatQuestNormalizeUi(uiRaw),
@@ -133154,6 +133184,9 @@ const BEAT_QUEST_STORE = (() => {
         loaded = true;
         emit();
       });
+      chain.then(() => {
+        if (typeof beatQuestRankRetryOnce === 'function') void beatQuestRankRetryOnce();
+      });
       return chain;
     },
     update(fn) {
@@ -133172,6 +133205,7 @@ const BEAT_QUEST_STORE = (() => {
         };
         if ('party' in patch) await storeSet(BEAT_QUEST_PARTY_KEY, patch.party);
         if ('best' in patch) await storeSet(BEAT_QUEST_BEST_KEY, patch.best);
+        if ('rank' in patch) await storeSet(BEAT_QUEST_RANK_KEY, patch.rank);
         if ('gear' in patch) await storeSet(BEAT_QUEST_GEAR_KEY, patch.gear);
         if ('loadout' in patch) await storeSet(BEAT_QUEST_LOADOUT_KEY, patch.loadout);
         if ('ui' in patch) await storeSet(BEAT_QUEST_UI_KEY, patch.ui);
@@ -133203,18 +133237,24 @@ const BEAT_QUEST_TIER_DIFF = Object.freeze({
   3: 'EXPERT'
 });
 const beatQuestTurnBegin = tier => BEAT_QUEST_STORE.update(s => {
-  const boss = beatQuestTurnWeeklyBoss();
+  const now = Date.now();
+  const boss = beatQuestTurnWeeklyBoss(beatQuestWeekKey(now));
+  const battle = beatQuestRunStart({
+    party: s.party,
+    boss,
+    tier,
+    seed: (now ^ Math.floor(Math.random() * 1e9)) >>> 0,
+    equip: {
+      gear: s.gear,
+      loadout: s.loadout
+    }
+  });
+  if (battle.run) battle.run = {
+    ...battle.run,
+    cond: beatQuestRankCond(tier, boss, now)
+  };
   return {
-    battle: beatQuestRunStart({
-      party: s.party,
-      boss,
-      tier,
-      seed: (Date.now() ^ Math.floor(Math.random() * 1e9)) >>> 0,
-      equip: {
-        gear: s.gear,
-        loadout: s.loadout
-      }
-    }),
+    battle,
     last: null
   };
 });
@@ -133488,14 +133528,25 @@ const beatQuestTurnDone = async (result, quest) => {
     members.forEach(m => {
       bank[beatQuestMemberKey(m)] = m.exp;
     });
-    const week = beatQuestWeekKey();
+    const cond = battle.run && battle.run.cond;
+    const week = cond && cond.week ? cond.week : beatQuestWeekKey();
     const best0 = beatQuestNormalizeBest(s.best, week);
-    const best = {
+    const best = week === beatQuestWeekKey() ? {
       ...best0,
       best: Math.max(best0.best, dealt),
       wins: best0.wins + (won ? 1 : 0),
       plays: best0.plays + 1
-    };
+    } : s.best;
+    const ranked = dealt > 0 && beatQuestRankOn() && beatQuestRankCondOk(cond, battle);
+    const r0 = s.rank && s.rank.week === (cond && cond.week) ? s.rank : null;
+    const rankNew = ranked && dealt > (r0 ? r0.best : 0);
+    const rank = rankNew ? {
+      week: cond.week,
+      bossId: cond.bossId,
+      best: dealt,
+      sent: r0 ? r0.sent : 0,
+      party: members.map(m => m.sp).slice(0, 3)
+    } : null;
     return {
       battle,
       party: {
@@ -133504,23 +133555,21 @@ const beatQuestTurnDone = async (result, quest) => {
         bank
       },
       best,
+      ...(rank ? {
+        rank
+      } : {}),
       last: {
         won,
         dealt,
-        newBest: dealt > best0.best,
+        newBest: best !== s.best && dealt > best0.best,
+        ranked,
+        rankNew,
         exp
       }
     };
   });
   const st = BEAT_QUEST_STORE.get();
-  if (st.last && st.last.newBest && st.battle && st.battle.over && (!st.battle.run || st.battle.run.ended)) {
-    void beatQuestRankPut({
-      kind: 'boss',
-      score: st.last.dealt,
-      bossId: beatQuestTurnWeeklyBoss().id,
-      party: st.party.members.map(m => m.sp)
-    });
-  }
+  if (st.last && st.last.rankNew && st.battle && st.battle.over && (!st.battle.run || st.battle.run.ended)) void beatQuestRankFlush();
 };
 const BEAT_QUEST_RANK_TIMEOUT_MS = 8000;
 const beatQuestRankOn = () => typeof BEAT_QUEST_RELEASE !== 'undefined' && BEAT_QUEST_RELEASE === true;
@@ -133535,7 +133584,8 @@ const beatQuestRankPut = async ({
   kind,
   score,
   bossId = '',
-  party = []
+  party = [],
+  period = ''
 }) => {
   if (!beatQuestRankOn()) return {
     ok: false,
@@ -133554,7 +133604,10 @@ const beatQuestRankPut = async ({
       score: Math.max(0, Math.floor(Number(score) || 0)),
       user_name: await beatQuestRankName(),
       boss_id: bossId,
-      party: party.slice(0, 3)
+      party: party.slice(0, 3),
+      ...(period ? {
+        period
+      } : {})
     };
     const r = await fetch(`${SUPABASE_URL}/rest/v1/rpc/beat_quest_rank_put`, {
       method: 'POST',
@@ -133583,6 +133636,43 @@ const beatQuestRankPut = async ({
   } finally {
     if (timer) clearTimeout(timer);
   }
+};
+const BEAT_QUEST_RANK_GIVE_UP = Object.freeze(['late', 'bad', 'over_cap', 'locked']);
+const beatQuestRankFlush = async () => {
+  if (!beatQuestRankOn()) return null;
+  const r = BEAT_QUEST_STORE.get().rank;
+  if (!r || !r.week || !r.bossId || r.best <= r.sent) return null;
+  const cur = beatQuestWeekKey(),
+    prev = beatQuestWeekKey(Date.now() - 7 * 86400000);
+  const res = r.week === cur || r.week === prev ? await beatQuestRankPut({
+    kind: 'boss',
+    score: r.best,
+    bossId: r.bossId,
+    party: r.party,
+    period: r.week
+  }) : {
+    ok: false,
+    reason: 'late'
+  };
+  const done = res && res.ok === true;
+  const giveUp = !done && res && BEAT_QUEST_RANK_GIVE_UP.includes(res.reason);
+  if (done || giveUp) {
+    await BEAT_QUEST_STORE.update(s => s.rank && s.rank.week === r.week && s.rank.best >= r.best && s.rank.sent < r.best ? {
+      rank: {
+        ...s.rank,
+        sent: r.best
+      }
+    } : null);
+  }
+  return res;
+};
+let beatQuestRankRetried = false;
+const beatQuestRankRetryOnce = async () => {
+  if (beatQuestRankRetried || !beatQuestRankOn()) return null;
+  const r = BEAT_QUEST_STORE.get().rank;
+  if (!r || r.best <= r.sent) return null;
+  beatQuestRankRetried = true;
+  return beatQuestRankFlush();
 };
 const beatQuestRankFetch = async (kind, period) => {
   if (typeof SUPABASE_URL === 'undefined') return null;
@@ -133669,6 +133759,8 @@ const BEAT_QUEST_CSS = `
 .mhbq-diff{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .mhbq-diff button{min-height:44px;border-radius:12px;border:1px solid #3b3566;background:#1e1a36;color:#e2e8f0;font-size:13px;font-weight:900;box-shadow:0 2px 0 #0e0a20}
 .mhbq-diff button[aria-pressed="true"]{border:2px solid #fde047;color:#fff;transform:translateY(2px);box-shadow:none}
+.mhbq-rank-note{margin:-4px 0 0;text-align:center}
+.mhbq-rank-note small{font-size:11px;font-weight:700;color:#cbd5e1}
 .mhbq-best{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 12px;border-radius:14px;border:1px solid #3b3566;background:#1e1a36}
 .mhbq-best small{font-size:11px;font-weight:700;color:#cbd5e1}
 .mhbq-best b{font-size:20px;font-weight:900;font-variant-numeric:tabular-nums}
@@ -134319,7 +134411,10 @@ const BeatQuestScreen = ({
     type: "button",
     "aria-pressed": diff === d,
     onClick: () => setDiff(d)
-  }, d))), React.createElement("div", {
+  }, d))), React.createElement("p", {
+    "data-beat-quest-rank-note": true,
+    className: "mhbq-rank-note"
+  }, React.createElement("small", null, diff === BEAT_QUEST_RANK_DIFF ? 'この段の記録はランキングに載る' : `ランキングに載るのは ${BEAT_QUEST_RANK_DIFF} だけ`)), React.createElement("div", {
     className: "mhbq-best"
   }, React.createElement("small", null, "今週の最大ダメージ"), React.createElement("b", null, st.best.best.toLocaleString()))), React.createElement("div", {
     className: "mhbq-ft"
