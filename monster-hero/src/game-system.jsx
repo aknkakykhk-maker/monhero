@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: d2b2bf8c9be67ed2
+// generated-sha256: c70201cec4269f47
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -46299,12 +46299,18 @@ const beatQuestPerfOf = (result, habit) => {
 // 味方 3体 + 敵 1体。素早さ: 種族の元のガッツ(足の速さの代わり)とレベルから
 const beatQuestSpeedOf = (sp, lv) => { const m = beatQuestMonOf(sp); const base = m ? Number(m.baseGuts) || 120 : 120; return Math.round(30 + base / 5 + (Number(lv) || 1)); };
 // boss … 敵(今週のボス、または遠征の手下など。kind が無ければボス)。carry … 前の戦いから持ち越す体力([{hp}])
-// 装備の重なりの上限(設計書 PLAN.md §B-4「いちばん強い組み合わせ」: 攻撃は全部寄せても ×2.4・守りは受ける傷を割る数 ×1.5)。
-//   数字はこの表だけから読む。atk … 装備ぜんぶの攻撃の足し算の上限(+140% = ×2.4)/ guardDiv … 防ぎで傷を割る数の上限
-const BEAT_QUEST_GEAR_CAP = Object.freeze({ atk: 1.4, guardDiv: 1.5 });
-const beatQuestGearAtkMul = (fx) => 1 + Math.min(BEAT_QUEST_GEAR_CAP.atk, Number.isFinite(fx && fx.atk) ? fx.atk : 0);
+// 装備の重なりの上限と、攻撃の固有効果の数字(設計書 PLAN.md §B-4「いちばん強い組み合わせ」・窓口の答え 2026-12-12)。**数字はこの表だけから読む**。
+//   装備がダメージを伸ばす物(攻撃の数字・連打の手甲・賭けの指輪の当たり)は同じ系統として足し、最後に上限をかける(掛け合わせない)。
+//   atk … 守りを捨てた組みの上限(+140% = ×2.4)/ atkGuarded … 自分の防ぎが上限まである子の上限(+100% = ×2.0)。その間は防ぎの分だけまっすぐ下がる
+//   guardDiv … 防ぎで傷を割る数の上限 / streakStep・streakMax … 連打の手甲(1回ごとの足し算・回数)
+//   gambleAt・gambleUp・gambleDown … 賭けの指輪(当たりの成績・当たりの足し算・外れの掛け算。外れは引き換えなので上限の外で掛ける)
+const BEAT_QUEST_GEAR_CAP = Object.freeze({ atk: 1.4, atkGuarded: 1.0, guardDiv: 1.5, streakStep: 0.2, streakMax: 3, gambleAt: 0.95, gambleUp: 0.6, gambleDown: 0.5 });
 // 防ぎ: 演奏で防いだ残りの傷を (1 + 防ぎ) で割る(上限つき)。成績に足す形はやめた(足すと、叩かなくても無傷になる)
 const beatQuestGuardDiv = (guardUp) => Math.min(BEAT_QUEST_GEAR_CAP.guardDiv, 1 + Math.max(0, Number.isFinite(guardUp) ? guardUp : 0));
+// その子の、装備によるダメージの足し算の上限(防ぎを積むほど下がる: 防ぎなし +140% 〜 防ぎが上限 +100%)
+const beatQuestGearDmgCap = (fx) => { const C = BEAT_QUEST_GEAR_CAP; return C.atk - (C.atk - C.atkGuarded) * ((beatQuestGuardDiv(fx && fx.guardUp) - 1) / (C.guardDiv - 1)); };
+// 装備によるダメージの倍率。extra … その番だけの足し算(連打の手甲・賭けの指輪の当たり)。攻撃の数字と足してから上限(下は 0.05 で止める)
+const beatQuestGearAtkMul = (fx, extra = 0) => Math.max(0.05, 1 + Math.min(beatQuestGearDmgCap(fx), (Number.isFinite(fx && fx.atk) ? fx.atk : 0) + (Number.isFinite(extra) ? Math.max(0, extra) : 0)));
 // 経験値(設計書 §B-2 #4・§B-3)。1遠征の経験値 = 章の基準 × 成績の平均(0.6〜1.0)÷ 0.8。遠征の中は戦いの種類の重みで分ける。
 //   runBase … 第1章の基準(成績80%で1遠征 約38・50遠征で Lv1 → 10)。章が本体に入ったら章ごとの基準に替える
 //   早く倒すほど減る形(技を使った回数 × 12)はやめた。負けた戦いの分は入らない(そこまでに勝った戦いの分は残る)
@@ -46366,10 +46372,13 @@ const beatQuestTurnApply = (st0, perf, techId) => {
   } else if (now.who === 'ally') {
     const m = st.members[now.i]; const t = beatQuestTechById(m.sp, techId); const fx = m.fx || {};
     if (Number.isFinite(m.guts) && t) m.guts = Math.max(0, m.guts - beatQuestTechCost(t));
-    // 装備: 連打の手甲(同じ技を続けると +20%ずつ・3回まで)・賭けの指輪(95%以上で ×1.6・未満は半分)
-    const streak = fx.streak && t && m.lastTech === t.id ? Math.min(3, (m.streak || 0) + 1) : 0;
+    // 装備: 連打の手甲(同じ技を続けると +20%ずつ・3回まで)・賭けの指輪(95%以上で +60%・未満は半分)。数字は BEAT_QUEST_GEAR_CAP
+    //   攻撃の数字(m.atk に入っている)と同じ系統として足し、最後に上限をかける。m.atk に入っている分は割って戻す
+    const GC = BEAT_QUEST_GEAR_CAP;
+    const streak = fx.streak && t && m.lastTech === t.id ? Math.min(GC.streakMax, (m.streak || 0) + 1) : 0;
     m.lastTech = t ? t.id : ''; m.streak = streak;
-    const gearMul = (1 + streak * 0.2) * (fx.gamble ? (raw >= 0.95 ? 1.6 : 0.5) : 1); // 賭けの指輪は叩いた成績そのもの(効き目ではなく)で見る
+    const gambleHit = !!fx.gamble && raw >= GC.gambleAt; // 賭けの指輪は叩いた成績そのもの(効き目ではなく)で見る
+    const gearMul = (beatQuestGearAtkMul(fx, streak * GC.streakStep + (gambleHit ? GC.gambleUp : 0)) / beatQuestGearAtkMul(fx)) * (fx.gamble && !gambleHit ? GC.gambleDown : 1);
     const habitMul = (t && t.habit === 'heavy' ? 1.2 : 1) * (p.crit ? 2 : 1);
     if (fx.healer) { // 癒しの花: 攻撃の代わりに全員の体力が戻る
       let healed = 0;
@@ -46581,7 +46590,8 @@ const BEAT_QUEST_FORGE = Object.freeze({
   salvage: Object.freeze({ N: 2, U: 4, R: 8, L: 15 }),
   // 進化(+10 の物を ★2・★3 へ。強化は +0 に戻り、鍛え直せる)。evolve[n] … ★(n+1) → ★(n+2) の費用。starUp … ★1つごとに数字の力が伸びる割合
   //   設計書は「進化の石 + かけら」とだけ決めている。石の数・かけらの数・starUp は仮の値(バランスの会話が決めたらここだけ直す)
-  starMax: 3, starUp: 0.3,
+  //   inscStarUp … ★1つごとに刻印が伸びる割合(設計書 §A-6「★ごとに刻印の上限 +10%」。土台の starUp は刻印に掛けない・窓口の答え 2026-12-12)
+  starMax: 3, starUp: 0.3, inscStarUp: 0.1,
   evolve: Object.freeze([Object.freeze({ stone: 2, shard: 40 }), Object.freeze({ stone: 4, shard: 80 })]),
   // 合成: 同じレア度 fuseNeed 個 → 1つ上のレア度の物が1つ(部位は選べる)。伝説は合成で出ない(落とし物だけ)
   fuseNeed: 3, fuseUp: Object.freeze({ N: 'U', U: 'R' }),
@@ -46600,10 +46610,10 @@ const beatQuestPlusMul = (plus) => 1 + BEAT_QUEST_FORGE.stepUp * Math.max(0, Mat
 // 1品の効き目(強化こみ)
 const beatQuestItemFx = (it) => {
   const b = it && BEAT_QUEST_GEAR_BY_ID[it.base]; if (!b) return {};
-  const mul = beatQuestPlusMul(it.plus) * (1 + BEAT_QUEST_FORGE.starUp * ((it.star || 1) - 1)), fx = {};
+  const pm = beatQuestPlusMul(it.plus), stars = Math.max(0, (it.star || 1) - 1), mul = pm * (1 + BEAT_QUEST_FORGE.starUp * stars), inscMul = pm * (1 + BEAT_QUEST_FORGE.inscStarUp * stars), fx = {};
   for (const [k, v] of Object.entries(b.fx)) fx[k] = BEAT_QUEST_PLUS_KEYS.includes(k) && v > 0 ? Math.round(v * mul * 1000) / 1000 : v;
-  // 刻印(得の側なので強化・進化で伸びる)。土台の数字に足す
-  for (const x of Array.isArray(it.insc) ? it.insc : []) { const d = BEAT_QUEST_INSC_BY_ID[x.id]; if (d && d.fx) fx[d.fx] = Math.round(((fx[d.fx] || 0) + (x.v / 100) * mul) * 1000) / 1000; }
+  // 刻印(得の側。強化は1段 +8%・進化は★1つ +10% で伸びる・設計書 §A-6)。土台の数字に足す
+  for (const x of Array.isArray(it.insc) ? it.insc : []) { const d = BEAT_QUEST_INSC_BY_ID[x.id]; if (d && d.fx) fx[d.fx] = Math.round(((fx[d.fx] || 0) + (x.v / 100) * inscMul) * 1000) / 1000; }
   return fx;
 };
 const beatQuestCanEnhance = (it) => { const b = it && BEAT_QUEST_GEAR_BY_ID[it.base]; return !!b && (BEAT_QUEST_PLUS_KEYS.some((k) => b.fx[k] > 0) || (Array.isArray(it.insc) && it.insc.some((x) => BEAT_QUEST_INSC_BY_ID[x.id] && BEAT_QUEST_INSC_BY_ID[x.id].fx))); };
@@ -46747,9 +46757,10 @@ const beatQuestAutoEquip = (loadout, gear, memberKey) => {
   return beatQuestNormalizeLoadout({ ...(loadout || {}), [memberKey]: mine }, gear);
 };
 // 装備で成績の数え方を変える(味方の番)。notes … 演奏の結果のノーツごとの判定 [{ lane, type, j }]。成績は 0〜1.5
-const beatQuestGearPerf = (perf, fx, notes) => {
+//   habit … 技の型。精密は beatQuestPerfOf と同じ重み(GREAT 0.85・GOOD 0.55)で数え直す(装備を付けると精密の得が消えていたのを直した)
+const beatQuestGearPerf = (perf, fx, notes, habit) => {
   if (!fx || !Array.isArray(notes) || !notes.length || !(fx.outer || fx.hold || fx.flick || fx.holdUp || fx.flickUp || fx.outerUp)) return perf;
-  const W = BEAT_QUEST_RATE_W;
+  const W = habit === 'sure' ? BEAT_QUEST_RATE_W_SURE : BEAT_QUEST_RATE_W;
   let sum = 0;
   for (const n of notes) {
     let v = W[n.j] || 0;
@@ -77116,7 +77127,7 @@ const beatQuestTurnDone = async (result, quest) => {
     const now = beatQuestTurnNow(s.battle);
     const tech = now && now.who === 'ally' && quest.techId ? beatQuestTechById(s.battle.members[now.i].sp, quest.techId) : null;
     const mem = now && now.who === 'ally' ? s.battle.members[now.i] : null;
-    const perf = beatQuestGearPerf(beatQuestPerfOf(result, tech ? tech.habit : null), mem && mem.fx, result && result.questNotes);
+    const perf = beatQuestGearPerf(beatQuestPerfOf(result, tech ? tech.habit : null), mem && mem.fx, result && result.questNotes, tech ? tech.habit : null);
     return beatQuestTurnResolve(s, beatQuestRunSettle(beatQuestTurnApply(s.battle, perf, quest.techId || null)));
   });
   beatQuestTurnAfter();
