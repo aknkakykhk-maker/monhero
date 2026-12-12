@@ -428,7 +428,7 @@ const BQG_SORT_ITEMS = Object.freeze([{ id: 'new', label: '新しい順' }, { id
 const bqgSorted = (items, sort) => {
   const list = items.map((it, i) => ({ it, i, b: BEAT_QUEST_GEAR_BY_ID[it.base] }));
   if (sort === 'rarity') list.sort((x, y) => BEAT_QUEST_RARITY_RANK[y.b.rarity] - BEAT_QUEST_RARITY_RANK[x.b.rarity] || y.i - x.i);
-  else if (sort === 'power') list.sort((x, y) => beatQuestGearScore(y.b) - beatQuestGearScore(x.b) || y.i - x.i);
+  else if (sort === 'power') list.sort((x, y) => beatQuestItemScore(y.it) - beatQuestItemScore(x.it) || y.i - x.i);
   else list.sort((x, y) => y.i - x.i);
   return list.map((x) => x.it);
 };

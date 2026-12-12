@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: 4cd69ea644837d3e
+// generated-sha256: 3f5010e0ab64327f
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -46525,7 +46525,7 @@ const BEAT_QUEST_GEAR_BASES = Object.freeze([
   Object.freeze({ id: 'hold_staff', slot: 'inst', rarity: 'U', name: '長押しの杖', fx: { hold: 1 }, gain: '長押しの成績を2倍に数える', cost: 'タップは半分に数える' }),
   Object.freeze({ id: 'flick_wing', slot: 'inst', rarity: 'U', name: 'フリックの羽', fx: { flick: 1 }, gain: 'フリックの成績を2倍に数える', cost: 'ほかは 0.8倍に数える' }),
   Object.freeze({ id: 'heavy_shield', slot: 'charm', rarity: 'R', name: '重い盾', fx: { guardUp: 0.15, atk: -0.2 }, gain: '防ぎ +15%', cost: '攻撃 −20%' }),
-  Object.freeze({ id: 'gamble_ring', slot: 'deco', rarity: 'R', name: '賭けの指輪', fx: { gamble: 1 }, gain: '成績95%以上でダメージ ×1.6', cost: '未満は半分' }),
+  Object.freeze({ id: 'gamble_ring', slot: 'deco', rarity: 'R', name: '賭けの指輪', fx: { gamble: 1 }, gain: '成績95%以上でダメージ +60%', cost: '未満は半分' }),
   Object.freeze({ id: 'heal_flower', slot: 'charm', rarity: 'R', name: '癒しの花', fx: { healer: 1 }, gain: '技で全員の体力が戻る', cost: '攻撃できない' }),
   Object.freeze({ id: 'mu_horn', slot: 'deco', rarity: 'L', name: 'ムーの角笛', fx: { gutsUp: 1.5, foeHurt: 0.2 }, gain: 'ガッツの戻り 1.5倍', cost: '敵の技の傷 +20%' }),
   Object.freeze({ id: 'cursed_mask', slot: 'deco', rarity: 'L', name: '呪いの仮面', fx: { drop: 1, foeHurt: 0.3 }, gain: '落とし物の候補が1つ増える', cost: '敵の技の傷 +30%(呪い)' }),
@@ -46727,6 +46727,13 @@ const beatQuestGearFx = (loadout, gear, memberKey) => {
 // 装備の強さの目安(おすすめで付ける・並べ替えの「強さ」)。レア度が上の物を先に、同じなら数字の大きい物
 const BEAT_QUEST_RARITY_RANK = Object.freeze({ N: 0, U: 1, R: 2, L: 3 });
 const beatQuestGearScore = (base) => (base ? (BEAT_QUEST_RARITY_RANK[base.rarity] || 0) * 100 + Math.round(((base.fx.atk || 0) + (base.fx.hp || 0) * 0.5 + (base.fx.guardUp || 0) * 0.5) * 100) : -1);
+// 1品の強さの目安(強化・進化・刻印こみ)。並べ替えの「強さ」と「おすすめで付ける」は、この1つの物差しで比べる
+//   レア度が上の物を先に、同じなら効き目の数字(攻撃 + 体力と防ぎは半分 + 長押し・フリック・外側レーンは4分の1)の大きい物
+const beatQuestItemScore = (it) => {
+  const b = it && BEAT_QUEST_GEAR_BY_ID[it.base]; if (!b) return -1;
+  const fx = beatQuestItemFx(it), n = (k) => (Number.isFinite(fx[k]) ? fx[k] : 0);
+  return (BEAT_QUEST_RARITY_RANK[b.rarity] || 0) * 1000 + Math.round((n('atk') + (n('hp') + n('guardUp')) * 0.5 + (n('holdUp') + n('flickUp') + n('outerUp')) * 0.25) * 1000) / 10;
+};
 // おすすめで付ける: その子の空いている枠・今より弱い枠に、ほかの子が付けていない物からいちばん強い物を入れる。返すのは新しい付け方
 const beatQuestAutoEquip = (loadout, gear, memberKey) => {
   const items = gear && Array.isArray(gear.items) ? gear.items : [];
@@ -46734,7 +46741,7 @@ const beatQuestAutoEquip = (loadout, gear, memberKey) => {
   const others = new Set(Object.entries(loadout || {}).filter(([k]) => k !== memberKey).flatMap(([, v]) => Object.values(v)));
   const mine = { ...((loadout && loadout[memberKey]) || {}) };
   for (const s of BEAT_QUEST_GEAR_SLOTS) {
-    const scoreOf = (x) => beatQuestGearScore(BEAT_QUEST_GEAR_BY_ID[x.base]) + (x.plus || 0) + ((x.star || 1) - 1) * 20;
+    const scoreOf = beatQuestItemScore;
     const cur = byUid.get(mine[s.id]); let best = cur || null, bestScore = cur ? scoreOf(cur) : -1;
     for (const it of items) { const b = BEAT_QUEST_GEAR_BY_ID[it.base]; if (!b || b.slot !== s.id || others.has(it.uid)) continue; const sc = scoreOf(it); if (sc > bestScore) { best = it; bestScore = sc; } }
     if (best) mine[s.id] = best.uid;
@@ -47856,7 +47863,7 @@ const BQG_SORT_ITEMS = Object.freeze([{ id: 'new', label: '新しい順' }, { id
 const bqgSorted = (items, sort) => {
   const list = items.map((it, i) => ({ it, i, b: BEAT_QUEST_GEAR_BY_ID[it.base] }));
   if (sort === 'rarity') list.sort((x, y) => BEAT_QUEST_RARITY_RANK[y.b.rarity] - BEAT_QUEST_RARITY_RANK[x.b.rarity] || y.i - x.i);
-  else if (sort === 'power') list.sort((x, y) => beatQuestGearScore(y.b) - beatQuestGearScore(x.b) || y.i - x.i);
+  else if (sort === 'power') list.sort((x, y) => beatQuestItemScore(y.it) - beatQuestItemScore(x.it) || y.i - x.i);
   else list.sort((x, y) => y.i - x.i);
   return list.map((x) => x.it);
 };
@@ -76916,6 +76923,39 @@ const beatQuestRankCondOk = (cond, battle) => {
   const boss = beatQuestTurnWeeklyBoss(cond.week);
   return !!boss && boss.id === cond.bossId && battle.bossId === cond.bossId && !!battle.foe && (battle.foe.kind || 'boss') === 'boss' && battle.foe.sp === boss.sp;
 };
+// ── 保存の確定(複数のキーを1つの印でまとめて確定する・2026-12-12) ──
+// 分解(装備が減る + かけらが増える)のように2つ以上のキーを書く更新は、途中で止まると片方だけ残る。
+//   先に「これから書く中身」を印 mh_beat_quest_tx_v1(新しいキー)へ書き、全部書けたら印を消す。
+//   途中で書けなければ、書いた分を前の値へ戻して false(何も変わらない)。途中でアプリが落ちたら、次に読む時に印から書き切る。
+//   既存のキーの名前・形は変えない。印の中身は、書くはずだった値そのまま(読む時はいつもの正規化を通る)
+const BEAT_QUEST_TX_KEY = 'mh_beat_quest_tx_v1';
+const BEAT_QUEST_SAVE_KEYS = Object.freeze({ party: BEAT_QUEST_PARTY_KEY, best: BEAT_QUEST_BEST_KEY, rank: BEAT_QUEST_RANK_KEY, gear: BEAT_QUEST_GEAR_KEY, loadout: BEAT_QUEST_LOADOUT_KEY, ui: BEAT_QUEST_UI_KEY, codex: BEAT_QUEST_CODEX_KEY, mats: BEAT_QUEST_MATS_KEY });
+// io … { get(key, 既定), set(key, 値) → 書けなければ false }。投げても「書けなかった」と読む
+const beatQuestSaveOne = async (io, k, v) => { try { return (await io.set(k, v)) !== false; } catch (_) { return false; } };
+// writes … [[キー, 新しい値, 前の値]]。全部書けたら true。書けなければ前の値へ戻して false
+const beatQuestSaveKeys = async (writes, io) => {
+  if (!writes.length) return true;
+  if (writes.length === 1) { if (await beatQuestSaveOne(io, writes[0][0], writes[0][1])) return true; await beatQuestSaveOne(io, writes[0][0], writes[0][2]); return false; }
+  if (!(await beatQuestSaveOne(io, BEAT_QUEST_TX_KEY, { v: 1, set: Object.fromEntries(writes.map(([k, v]) => [k, v])) }))) { await beatQuestSaveOne(io, BEAT_QUEST_TX_KEY, null); return false; }
+  const done = [];
+  for (const w of writes) {
+    if (await beatQuestSaveOne(io, w[0], w[1])) { done.push(w); continue; }
+    for (const d of [...done, w]) await beatQuestSaveOne(io, d[0], d[2]); // 戻す(戻せなかった時は印が残り、次に読む時に新しい値で書き切る。どちらでも片方だけにはならない)
+    await beatQuestSaveOne(io, BEAT_QUEST_TX_KEY, null);
+    return false;
+  }
+  await beatQuestSaveOne(io, BEAT_QUEST_TX_KEY, null);
+  return true;
+};
+// 読む前に: 印が残っていれば(前の更新の途中で落ちた)、その中身を書き切ってから印を消す。知らないキーは書かない
+const beatQuestSaveReplay = async (io) => {
+  let tx = null; try { tx = await io.get(BEAT_QUEST_TX_KEY, null); } catch (_) { return false; }
+  if (!tx || typeof tx !== 'object' || tx.v !== 1 || !tx.set || typeof tx.set !== 'object' || Array.isArray(tx.set)) return false;
+  const allowed = new Set(Object.values(BEAT_QUEST_SAVE_KEYS));
+  for (const [k, v] of Object.entries(tx.set)) if (allowed.has(k) && !(await beatQuestSaveOne(io, k, v))) return false; // 書けなければ印は残す
+  await beatQuestSaveOne(io, BEAT_QUEST_TX_KEY, null);
+  return true;
+};
 
 // ── 保存の窓口(読み書きは1本の列に並べる) ──
 const BEAT_QUEST_STORE = (() => {
@@ -76924,7 +76964,9 @@ const BEAT_QUEST_STORE = (() => {
   let chain = Promise.resolve();
   const listeners = new Set();
   const emit = () => listeners.forEach((fn) => { try { fn(state); } catch (_) { /* 画面側の失敗で保存を止めない */ } });
+  const io = { get: (k, d) => storeGet(k, d), set: (k, v) => storeSet(k, v) };
   const readAll = async () => {
+    await beatQuestSaveReplay(io);
     const [party, best, gearRaw, loadoutRaw, uiRaw, codexRaw, matsRaw, rankRaw] = await Promise.all([
       storeGet(BEAT_QUEST_PARTY_KEY, null).catch(() => null),
       storeGet(BEAT_QUEST_BEST_KEY, null).catch(() => null),
@@ -76940,29 +76982,25 @@ const BEAT_QUEST_STORE = (() => {
   };
   return {
     get: () => state,
+    // 読めなかった時は「読めた」ことにしない(既定のままの状態を保存へ書かない)。次の load・update でもう一度読む
     load() {
-      chain = chain.then(async () => { try { state = await readAll(); } catch (_) { /* 既定のまま */ } loaded = true; emit(); });
+      chain = chain.then(async () => { try { state = await readAll(); loaded = true; } catch (_) { /* 既定のまま・読めていない */ } emit(); }).catch(() => {});
       // 送れなかったランキングの記録を、開いたときに一度だけ送り直す(指摘9・裏で・待たない)
       chain.then(() => { if (typeof beatQuestRankRetryOnce === 'function') void beatQuestRankRetryOnce(); });
       return chain;
     },
-    // fn(いまの状態) → { party?, best?, last? }(書き換える物だけ)
+    // fn(いまの状態) → { party?, best?, last? }(書き換える物だけ)。返すのは、確定できたら true・何もしなかった/書けなかったら false
+    //   保存に書けなかった更新は、画面の状態にも入れない(装備だけ消えてかけらが増えない、を作らない)。1つの失敗で後ろの更新を止めない
     update(fn) {
       chain = chain.then(async () => {
-        if (!loaded) { try { state = await readAll(); } catch (_) { /* 既定のまま */ } loaded = true; }
+        if (!loaded) { state = await readAll(); loaded = true; }
         const patch = fn(state);
-        if (!patch) return;
-        const next = { ...state, ...patch };
-        if ('party' in patch) await storeSet(BEAT_QUEST_PARTY_KEY, patch.party);
-        if ('best' in patch) await storeSet(BEAT_QUEST_BEST_KEY, patch.best);
-        if ('rank' in patch) await storeSet(BEAT_QUEST_RANK_KEY, patch.rank);
-        if ('gear' in patch) await storeSet(BEAT_QUEST_GEAR_KEY, patch.gear);
-        if ('loadout' in patch) await storeSet(BEAT_QUEST_LOADOUT_KEY, patch.loadout);
-        if ('ui' in patch) await storeSet(BEAT_QUEST_UI_KEY, patch.ui);
-        if ('codex' in patch) await storeSet(BEAT_QUEST_CODEX_KEY, patch.codex);
-        if ('mats' in patch) await storeSet(BEAT_QUEST_MATS_KEY, patch.mats);
-        state = next; emit();
-      });
+        if (!patch) return false;
+        const writes = Object.entries(BEAT_QUEST_SAVE_KEYS).filter(([f]) => f in patch).map(([f, k]) => [k, patch[f], state[f]]);
+        if (!(await beatQuestSaveKeys(writes, io))) { emit(); return false; }
+        state = { ...state, ...patch }; emit();
+        return true;
+      }).catch(() => false);
       return chain;
     },
     subscribe(fn) { listeners.add(fn); return () => listeners.delete(fn); },

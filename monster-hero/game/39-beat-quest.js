@@ -2467,7 +2467,7 @@ const BEAT_QUEST_GEAR_BASES = Object.freeze([Object.freeze({
   fx: {
     gamble: 1
   },
-  gain: '成績95%以上でダメージ ×1.6',
+  gain: '成績95%以上でダメージ +60%',
   cost: '未満は半分'
 }), Object.freeze({
   id: 'heal_flower',
@@ -2933,6 +2933,13 @@ const BEAT_QUEST_RARITY_RANK = Object.freeze({
   L: 3
 });
 const beatQuestGearScore = base => base ? (BEAT_QUEST_RARITY_RANK[base.rarity] || 0) * 100 + Math.round(((base.fx.atk || 0) + (base.fx.hp || 0) * 0.5 + (base.fx.guardUp || 0) * 0.5) * 100) : -1;
+const beatQuestItemScore = it => {
+  const b = it && BEAT_QUEST_GEAR_BY_ID[it.base];
+  if (!b) return -1;
+  const fx = beatQuestItemFx(it),
+    n = k => Number.isFinite(fx[k]) ? fx[k] : 0;
+  return (BEAT_QUEST_RARITY_RANK[b.rarity] || 0) * 1000 + Math.round((n('atk') + (n('hp') + n('guardUp')) * 0.5 + (n('holdUp') + n('flickUp') + n('outerUp')) * 0.25) * 1000) / 10;
+};
 const beatQuestAutoEquip = (loadout, gear, memberKey) => {
   const items = gear && Array.isArray(gear.items) ? gear.items : [];
   const byUid = new Map(items.map(it => [it.uid, it]));
@@ -2941,7 +2948,7 @@ const beatQuestAutoEquip = (loadout, gear, memberKey) => {
     ...(loadout && loadout[memberKey] || {})
   };
   for (const s of BEAT_QUEST_GEAR_SLOTS) {
-    const scoreOf = x => beatQuestGearScore(BEAT_QUEST_GEAR_BY_ID[x.base]) + (x.plus || 0) + ((x.star || 1) - 1) * 20;
+    const scoreOf = beatQuestItemScore;
     const cur = byUid.get(mine[s.id]);
     let best = cur || null,
       bestScore = cur ? scoreOf(cur) : -1;
@@ -5275,7 +5282,7 @@ const bqgSorted = (items, sort) => {
     i,
     b: BEAT_QUEST_GEAR_BY_ID[it.base]
   }));
-  if (sort === 'rarity') list.sort((x, y) => BEAT_QUEST_RARITY_RANK[y.b.rarity] - BEAT_QUEST_RARITY_RANK[x.b.rarity] || y.i - x.i);else if (sort === 'power') list.sort((x, y) => beatQuestGearScore(y.b) - beatQuestGearScore(x.b) || y.i - x.i);else list.sort((x, y) => y.i - x.i);
+  if (sort === 'rarity') list.sort((x, y) => BEAT_QUEST_RARITY_RANK[y.b.rarity] - BEAT_QUEST_RARITY_RANK[x.b.rarity] || y.i - x.i);else if (sort === 'power') list.sort((x, y) => beatQuestItemScore(y.it) - beatQuestItemScore(x.it) || y.i - x.i);else list.sort((x, y) => y.i - x.i);
   return list.map(x => x.it);
 };
 const BeatQuestGearDetail = ({
