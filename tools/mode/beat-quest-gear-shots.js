@@ -168,6 +168,25 @@ const MEASURE = () => {
     await click('[data-beat-quest-gear-salv-go]'); await page.waitForSelector('[data-beat-quest-gear-salv-open]'); await shot('18-salvage-after');
     const c1 = await stOf(); console.log(`  分解: ${label} / 持ち物 ${c0.n} → ${c1.n}・かけら ${c0.shard} → ${c1.shard}`);
     if (label !== `${c0.n - c1.n}個 ▶ +${c1.shard - c0.shard}` || c1.n >= c0.n) { bad += 1; console.log('  NG 分解の数が合わない'); }
+    // 覚醒: モッチーを Lv 上限・素材あり、タイガーをいちばん上の段にして撮る(撮るブラウザの中だけ)
+    await back(); await page.waitForSelector('[data-beat-quest-gear="loadout"]');
+    await page.evaluate(() => BEAT_QUEST_STORE.update((s) => {
+      let need = 0; for (let lv = 1; lv < BEAT_QUEST_AWAKE.caps[0]; lv++) need += beatQuestExpToNext(lv);
+      const exp = { Mocchi: need + 5000, Tiger: 9e6 };
+      const members = s.party.members.map((m) => ({ ...m, exp: exp[m.sp] != null ? exp[m.sp] : m.exp }));
+      return { party: beatQuestNormalizeParty({ ...s.party, members, bank: { ...s.party.bank, ...exp }, awake: { Tiger: BEAT_QUEST_AWAKE_MAX } }), mats: beatQuestNormalizeMats({ ...s.mats, soul: 4, keeper: 1 }) };
+    }));
+    await shot('32-loadout-awake-entry');
+    await click('[data-beat-quest-awake-open]'); await page.waitForSelector('[data-beat-quest-gear="awake"]'); await shot('33-awake');
+    const a0 = await page.evaluate(() => { const s = BEAT_QUEST_STORE.get(); return { soul: s.mats.soul, keeper: s.mats.keeper, shard: s.mats.shard, lv: beatQuestMemberStats(s.party.members[0]).lv }; });
+    await click('[data-beat-quest-awake-go]'); await shot('34-awake-sure');
+    await click('[data-beat-quest-awake-go]'); await page.waitForSelector('[data-beat-quest-awake-result]'); await page.waitForTimeout(900); await shot('35-awake-after');
+    const a1 = await page.evaluate(() => { const s = BEAT_QUEST_STORE.get(); return { soul: s.mats.soul, keeper: s.mats.keeper, shard: s.mats.shard, aw: s.party.awake.Mocchi, lv: beatQuestMemberStats(s.party.members[0]).lv, saved: JSON.parse(localStorage.getItem('mh_beat_quest_party_v1')).awake.Mocchi }; });
+    console.log(`  覚醒: 魂 ${a0.soul} → ${a1.soul}・番人の石 ${a0.keeper} → ${a1.keeper}・段 ${a1.aw}・Lv ${a0.lv} → ${a1.lv}`);
+    if (a1.soul !== a0.soul - 3 || a1.keeper !== a0.keeper - 1 || a1.shard !== a0.shard || a1.aw !== 1 || a1.saved !== 1 || a0.lv !== 50 || a1.lv <= 50) { bad += 1; console.log('  NG 覚醒の後の数が合わない'); }
+    await click('[data-beat-quest-gear-who] button:nth-child(2)'); await page.waitForSelector('[data-beat-quest-awake-why="max"]'); await shot('36-awake-max');
+    await click('[data-beat-quest-gear-who] button:nth-child(3)'); await page.waitForSelector('[data-beat-quest-awake-why="lv"]'); await shot('37-awake-notyet');
+    await back(); await page.waitForSelector('[data-beat-quest-gear="loadout"]');
     if (W === SIZES[0][0] && H === SIZES[0][1]) { // 装備の絵 40個の一覧(小さい札の大きさと、鍛冶場で出す大きさ)
       await page.setViewportSize({ width: 900, height: 730 });
       await page.evaluate(() => {
