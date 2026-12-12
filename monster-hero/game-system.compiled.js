@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 487effd58b472dc2
+// source-sha256: c0d4da5bffa73e3d
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -77596,6 +77596,19 @@ const BEAT_QUEST_GEAR_KEY = 'mh_beat_quest_gear_v1';
 const BEAT_QUEST_LOADOUT_KEY = 'mh_beat_quest_loadout_v1';
 const BEAT_QUEST_GEAR_MAX = 60;
 const BEAT_QUEST_UI_KEY = 'mh_beat_quest_ui_v1';
+const BEAT_QUEST_CODEX_KEY = 'mh_beat_quest_codex_v1';
+const beatQuestNormalizeCodex = raw => {
+  const got = {};
+  if (raw && raw.got && typeof raw.got === 'object' && !Array.isArray(raw.got)) for (const [k, v] of Object.entries(raw.got)) {
+    if (!/^[a-z0-9_]{1,40}$/.test(k) || !Number.isFinite(v) || v < 1) continue;
+    got[k] = Math.min(9999, Math.floor(v));
+    if (Object.keys(got).length >= 600) break;
+  }
+  return {
+    got
+  };
+};
+const beatQuestCodexGot = (codex, gear) => new Set([...Object.keys(codex && codex.got || {}), ...(gear && gear.items || []).map(it => it.base)]);
 const BEAT_QUEST_GEAR_SORTS = Object.freeze(['new', 'rarity', 'power']);
 const beatQuestNormalizeUi = raw => {
   const sort = raw && BEAT_QUEST_GEAR_SORTS.includes(raw.sort) ? raw.sort : 'new';
@@ -79622,7 +79635,7 @@ const BEAT_QUEST_GEAR_CSS = `
 .mhqg-quick{display:flex;align-items:center;gap:8px;padding:8px var(--g) 0;background:#161d38;flex:none}
 .mhqg .mhg-chip{min-width:44px;justify-content:center}
 .mhqg-quick .mhg-seg > button{flex:0 0 auto;padding:0 10px}
-.mhqg-quick .cnt{margin-left:auto;font-size:13px;white-space:nowrap}
+.mhqg-quick .cnt{font-size:13px;white-space:nowrap}
 .mhqg-list{flex:1;min-height:0;overflow-y:auto;background:#161d38;padding-bottom:var(--mh-sa-bottom,0px)}
 .mhqg-d{--rc:#e2e8f0;color:#eef2ff;font-weight:700}
 .mhqg-d.rU{--rc:#60a5fa}.mhqg-d.rR{--rc:#c084fc}.mhqg-d.rL{--rc:#fb923c}
@@ -79646,6 +79659,32 @@ const BEAT_QUEST_GEAR_CSS = `
 .mhqg-d .fx.cur{border-color:#343e66}
 .mhqg-d .foot2{display:flex;gap:8px;width:100%}
 .mhqg-d .foot2 > *{flex:1;min-width:0}
+.mhqg-quick .tools{margin-left:auto;display:flex;gap:6px;align-items:center}
+.mhqg .mhg-chip.on{border:2px solid #fde047;color:#fde047}
+.mhqg-active{display:flex;gap:6px;align-items:center;padding:8px var(--g) 0;background:#161d38;flex:none;white-space:nowrap;overflow:hidden}
+.mhqg-active .x{color:#9aa6c8;margin-left:3px}
+.mhqg-active .cnt{margin-left:auto;font-size:11px;color:#9aa6c8}
+.mhqg-f h4{margin:0 0 6px;font-size:11px;font-weight:700;color:#9aa6c8;line-height:16px}
+.mhqg-f .cs{display:flex;flex-wrap:wrap;gap:12px 6px;margin-bottom:14px}
+.mhqg-f .rc{border-color:var(--rc);color:var(--rc)}
+.mhqg-f .mhg-chip[aria-pressed="true"]{border:2px solid #fde047;background:#060914;box-shadow:inset 0 2px 0 #000}
+.mhqg-tabs.two button{line-height:14px}
+.mhqg-tabs.two small{display:block;margin:0;line-height:12px}
+.mhqg-bar{height:6px;border-radius:3px;background:#05070f;overflow:hidden;margin:0 var(--g) 8px;flex:none}
+.mhqg-bar i{display:block;height:100%;background:#e8bc62}
+.mhqg-grid.g5{grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.mhqg-cx{min-width:0}
+.mhqg-cx p{margin:1px 0 0;font-size:10px;line-height:14px;height:14px;text-align:center;white-space:nowrap;overflow:hidden;color:#9aa6c8}
+.mhqg-tile.unk{border:1px solid #343e66;background:#10162c;box-shadow:none}
+.mhqg-tile.unk > svg{filter:brightness(0);opacity:.5}
+.mhqg-tile.unk::after{content:'？';position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:900;color:#9aa6c8}
+.mhqg-tile .got{position:absolute;right:2px;top:2px;font-style:normal;font-size:11px;font-weight:900;line-height:14px;padding:0 3px;border-radius:6px;background:rgba(5,7,15,.85);color:#fff}
+.mhqg-hint{display:flex;gap:10px;align-items:center;padding:8px var(--g) calc(8px + var(--mh-sa-bottom,0px));border-top:1px solid #343e66;background:#10162c;flex:none;min-height:62px}
+.mhqg-hint .mhqg-tile{width:44px;flex:none}
+.mhqg-hint div{min-width:0}
+.mhqg-hint b{display:block;font-size:13px;font-weight:900;line-height:18px;color:var(--rc);white-space:nowrap}
+.mhqg-hint span{display:block;font-size:11px;line-height:16px;color:#9aa6c8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media (max-width:340px){.mhqg-grid.g5{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media (max-width:340px){.mhqg{--g:10px}.mhqg-who button{min-height:48px;font-size:11px;padding:0 6px;gap:4px}.mhqg-who img{width:30px;height:30px}.mhqg-stats b{font-size:16px;line-height:20px}.mhqg-slots p{font-size:10px;letter-spacing:-.5px}.mhqg-d .top .mhqg-tile{width:60px}}
 `;
 const BQG_LOCK = React.createElement("svg", {
@@ -79715,6 +79754,220 @@ const bqgStatsOf = (m, fx) => {
     speed: beatQuestSpeedOf(m.sp, s.lv),
     guard: bqgPct(fx.guardUp)
   };
+};
+const BQG_CODEX_EXTRA = Object.freeze({
+  weapon: {
+    drum_stick: '太鼓のばち',
+    string_bow: '弦の弓',
+    village_mallet: '村の木槌',
+    stone_axe: '石の斧',
+    iron_sword: '鉄の剣',
+    hunter_dagger: '狩人の短剣',
+    fork_spear: '音叉の槍',
+    bell_rod: '鈴の棍'
+  },
+  charm: {
+    bell_charm: '鈴のお守り',
+    stone_pendant: '石の胸飾り',
+    moon_charm: '月のお守り',
+    wood_shield: '木の盾',
+    acorn_charm: 'どんぐり',
+    feather_charm: '羽根のお守り',
+    leather_vest: '皮の胸当て'
+  },
+  deco: {
+    ribbon: 'リボン',
+    earring: '耳飾り',
+    crown_shard: '王冠のかけら',
+    flower_crown: '花の冠',
+    traveler_scarf: 'スカーフ',
+    wood_bangle: '木の腕輪',
+    star_brooch: '星のブローチ'
+  },
+  inst: {
+    conductor_baton: 'タクト',
+    reverse_glass: '逆さの砂時計',
+    metronome: 'メトロノーム',
+    score_mark: '譜面の栞',
+    grass_flute: '草笛',
+    small_drum: '小さな太鼓',
+    castanet: 'カスタネット'
+  }
+});
+const BQG_CODEX = Object.freeze(Object.keys(BEAT_QUEST_GEAR_LOOKS).map(id => {
+  const b = BEAT_QUEST_GEAR_BY_ID[id];
+  if (b) return {
+    id,
+    slot: b.slot,
+    name: b.name,
+    rarity: b.rarity
+  };
+  const slot = Object.keys(BQG_CODEX_EXTRA).find(k => BQG_CODEX_EXTRA[k][id]);
+  return slot ? {
+    id,
+    slot,
+    name: BQG_CODEX_EXTRA[slot][id],
+    rarity: 'N'
+  } : null;
+}).filter(Boolean));
+const BQG_FILTER_NONE = Object.freeze({
+  rar: [],
+  free: false,
+  fresh: false,
+  open: false
+});
+const bqgFilterCount = f => (f.rar.length ? 1 : 0) + (f.free ? 1 : 0) + (f.fresh ? 1 : 0) + (f.open ? 1 : 0);
+const bqgFilterHit = (f, it, worn, seen) => (!f.rar.length || f.rar.includes(BEAT_QUEST_GEAR_BY_ID[it.base].rarity)) && (!f.free || !worn.has(it.uid)) && (!f.fresh || !seen.has(it.uid)) && (!f.open || !it.lock);
+const BQG_FILTER_FLAGS = Object.freeze([['free', '付けていない物'], ['fresh', '新着'], ['open', '鍵なし']]);
+const BeatQuestGearFilter = ({
+  value,
+  count,
+  onApply,
+  onClose
+}) => {
+  const [f, setF] = React.useState(value);
+  const tog = id => setF({
+    ...f,
+    rar: f.rar.includes(id) ? f.rar.filter(x => x !== id) : [...f.rar, id]
+  });
+  return React.createElement(ModalSheet, {
+    title: "絞り込み",
+    onClose: onClose,
+    dataProps: {
+      'data-beat-quest-gear-filter': ''
+    },
+    footer: React.createElement("div", {
+      className: "mhqg-d foot2"
+    }, React.createElement(ModalSheetButton, {
+      "data-beat-quest-gear-filter-clear": true,
+      onClick: () => setF(BQG_FILTER_NONE)
+    }, "全部はずす"), React.createElement(ModalSheetButton, {
+      kind: "go",
+      "data-beat-quest-gear-filter-go": true,
+      onClick: () => {
+        onApply(f);
+        onClose();
+      }
+    }, count(f), "個を見る"))
+  }, React.createElement("style", null, BEAT_QUEST_GEAR_CSS), React.createElement("div", {
+    className: "mhqg mhqg-f",
+    style: {
+      height: 'auto',
+      background: 'none'
+    }
+  }, React.createElement("h4", null, "レア度"), React.createElement("div", {
+    className: "cs"
+  }, BEAT_QUEST_RARITIES.map(r => React.createElement(ChipButton, {
+    key: r.id,
+    "data-beat-quest-gear-filter-rar": r.id,
+    className: `rc r${r.id}`,
+    "aria-pressed": f.rar.includes(r.id),
+    onClick: () => tog(r.id)
+  }, r.name))), React.createElement("h4", null, "そのほか"), React.createElement("div", {
+    className: "cs",
+    style: {
+      marginBottom: 0
+    }
+  }, BQG_FILTER_FLAGS.map(([k, label]) => React.createElement(ChipButton, {
+    key: k,
+    "data-beat-quest-gear-filter-flag": k,
+    "aria-pressed": !!f[k],
+    onClick: () => setF({
+      ...f,
+      [k]: !f[k]
+    })
+  }, label)))));
+};
+const BeatQuestGearCodex = ({
+  st,
+  onBack
+}) => {
+  const [tab, setTab] = React.useState('all');
+  const [sel, setSel] = React.useState('');
+  const got = beatQuestCodexGot(st.codex, st.gear);
+  const inTab = id => BQG_CODEX.filter(c => id === 'all' || c.slot === id);
+  const list = inTab(tab),
+    total = BQG_CODEX.length,
+    have = BQG_CODEX.filter(c => got.has(c.id)).length;
+  const cur = BQG_CODEX.find(c => c.id === sel) || null,
+    curGot = cur && got.has(cur.id),
+    curBase = cur ? BEAT_QUEST_GEAR_BY_ID[cur.id] : null;
+  const slotName = id => (BEAT_QUEST_GEAR_SLOTS.find(x => x.id === id) || {}).name || '';
+  return React.createElement("div", {
+    "data-mh-screen": true,
+    "data-beat-quest-gear": "codex",
+    className: "mhqg"
+  }, React.createElement("style", null, BEAT_QUEST_GEAR_CSS), React.createElement("div", {
+    className: "mhqg-hd"
+  }, React.createElement(ScreenHead, {
+    title: "図鑑",
+    onBack: onBack,
+    backLabel: "持ち物へ",
+    compact: true,
+    right: React.createElement("span", {
+      className: "num",
+      style: {
+        fontSize: 13,
+        whiteSpace: 'nowrap'
+      }
+    }, React.createElement("b", {
+      style: {
+        fontSize: 20,
+        fontWeight: 900
+      }
+    }, have), "/", total)
+  })), React.createElement("div", {
+    className: "mhqg-bar"
+  }, React.createElement("i", {
+    style: {
+      width: `${Math.round(have / total * 100)}%`
+    }
+  })), React.createElement("div", {
+    className: "mhqg-tabs two",
+    "data-beat-quest-gear-codex-tabs": true
+  }, [{
+    id: 'all',
+    name: '全部'
+  }, ...BEAT_QUEST_GEAR_SLOTS].map(g => React.createElement("button", {
+    key: g.id,
+    type: "button",
+    "aria-pressed": tab === g.id,
+    onClick: () => setTab(g.id)
+  }, g.name, React.createElement("small", {
+    className: "num"
+  }, inTab(g.id).filter(c => got.has(c.id)).length, "/", inTab(g.id).length)))), React.createElement("div", {
+    className: "mhqg-list"
+  }, React.createElement("div", {
+    className: "mhqg-grid g5"
+  }, list.map(c => {
+    const ok = got.has(c.id),
+      n = st.codex.got[c.id] || 0;
+    return React.createElement("div", {
+      key: c.id,
+      className: "mhqg-cx"
+    }, React.createElement("button", {
+      type: "button",
+      "data-beat-quest-gear-codex-item": c.id,
+      className: `mhqg-tile ${ok ? `r${c.rarity}` : 'unk'}`,
+      "aria-pressed": sel === c.id,
+      "aria-label": ok ? c.name : 'まだ拾っていない装備',
+      onClick: () => setSel(c.id)
+    }, React.createElement(BeatQuestGearIcon, {
+      baseId: c.id
+    }), ok && n > 1 ? React.createElement("i", {
+      className: "got num"
+    }, "×", n) : null), React.createElement("p", null, ok ? c.name : '？？？'));
+  }))), React.createElement("div", {
+    className: `mhqg-hint${cur && curGot ? ` r${cur.rarity}` : ''}`,
+    "data-beat-quest-gear-codex-hint": true
+  }, cur ? React.createElement(React.Fragment, null, React.createElement("span", {
+    className: `mhqg-tile ${curGot ? `r${cur.rarity}` : 'unk'}`,
+    style: {
+      display: 'block'
+    }
+  }, React.createElement(BeatQuestGearIcon, {
+    baseId: cur.id
+  })), React.createElement("div", null, React.createElement("b", null, curGot ? cur.name : '？？？'), React.createElement("span", null, slotName(cur.slot), "・", curGot && curBase ? curBase.gain : '第1章の落とし物で出る'))) : React.createElement("div", null, React.createElement("b", null, "第1章"), React.createElement("span", null, have, "種類を拾った(全部で", total, "種類)"))));
 };
 const BQG_SORT_ITEMS = Object.freeze([{
   id: 'new',
@@ -79840,6 +80093,8 @@ const BeatQuestGearScreen = ({
   const [pick, setPick] = React.useState('');
   const [tab, setTab] = React.useState('all');
   const [detail, setDetail] = React.useState('');
+  const [filter, setFilter] = React.useState(BQG_FILTER_NONE);
+  const [filterOpen, setFilterOpen] = React.useState(false);
   const [diff, setDiff] = React.useState(null);
   const party = st.party,
     m = party.members[slot] || party.members[0],
@@ -79909,10 +80164,18 @@ const BeatQuestGearScreen = ({
     m: m,
     onClose: () => setDetail('')
   }) : null;
+  if (view === 'codex') return React.createElement(BeatQuestGearCodex, {
+    st: st,
+    onBack: () => setView('inv')
+  });
   if (view === 'inv') {
     const newIn = id => st.gear.items.filter(it => !seen.has(it.uid) && (id === 'all' || BEAT_QUEST_GEAR_BY_ID[it.base].slot === id)).length;
     const cntIn = id => st.gear.items.filter(it => id === 'all' || BEAT_QUEST_GEAR_BY_ID[it.base].slot === id).length;
-    const list = bqgSorted(st.gear.items.filter(it => tab === 'all' || BEAT_QUEST_GEAR_BY_ID[it.base].slot === tab), st.ui.sort);
+    const worn = new Set(Object.values(st.loadout || {}).flatMap(v => Object.values(v)));
+    const inTab = it => tab === 'all' || BEAT_QUEST_GEAR_BY_ID[it.base].slot === tab;
+    const hitCount = f => st.gear.items.filter(it => inTab(it) && bqgFilterHit(f, it, worn, seen)).length;
+    const list = bqgSorted(st.gear.items.filter(it => inTab(it) && bqgFilterHit(filter, it, worn, seen)), st.ui.sort);
+    const fCount = bqgFilterCount(filter);
     const leave = () => {
       void beatQuestUiPatch({
         seen: st.gear.items.map(it => it.uid)
@@ -79929,7 +80192,11 @@ const BeatQuestGearScreen = ({
       title: "持ち物",
       onBack: leave,
       backLabel: "装備へ",
-      compact: true
+      compact: true,
+      right: React.createElement(ChipButton, {
+        "data-beat-quest-gear-codex-open": true,
+        onClick: () => setView('codex')
+      }, "図鑑")
     })), React.createElement("div", {
       className: "mhqg-tabs",
       "data-beat-quest-gear-tabs": true
@@ -79957,9 +80224,35 @@ const BeatQuestGearScreen = ({
       onChange: id => void beatQuestUiPatch({
         sort: id
       })
-    }), React.createElement("span", {
+    }), React.createElement("div", {
+      className: "tools"
+    }, React.createElement("span", {
       className: "cnt num"
-    }, st.gear.items.length, "/", BEAT_QUEST_GEAR_MAX)), React.createElement("div", {
+    }, st.gear.items.length, "/", BEAT_QUEST_GEAR_MAX), React.createElement(ChipButton, {
+      "data-beat-quest-gear-filter-open": true,
+      className: fCount ? 'on' : '',
+      onClick: () => setFilterOpen(true)
+    }, "絞り込み", fCount ? ` ${fCount}` : ''))), fCount ? React.createElement("div", {
+      className: "mhqg-active",
+      "data-beat-quest-gear-filter-active": true
+    }, filter.rar.length ? React.createElement(ChipButton, {
+      onClick: () => setFilter({
+        ...filter,
+        rar: []
+      })
+    }, BEAT_QUEST_RARITIES.filter(r => filter.rar.includes(r.id)).map(r => r.name).join('・'), React.createElement("span", {
+      className: "x"
+    }, "✕")) : null, BQG_FILTER_FLAGS.filter(([k]) => filter[k]).map(([k, label]) => React.createElement(ChipButton, {
+      key: k,
+      onClick: () => setFilter({
+        ...filter,
+        [k]: false
+      })
+    }, label, React.createElement("span", {
+      className: "x"
+    }, "✕"))), React.createElement("span", {
+      className: "cnt num"
+    }, list.length, "個")) : null, React.createElement("div", {
       className: "mhqg-list"
     }, list.length ? React.createElement("div", {
       className: "mhqg-grid"
@@ -79978,7 +80271,12 @@ const BeatQuestGearScreen = ({
       }
     }))) : React.createElement("p", {
       className: "mhqg-none"
-    }, "まだ無い。遠征の落とし物で手に入る")), detailNode);
+    }, fCount ? '当てはまる装備が無い' : 'まだ無い。遠征の落とし物で手に入る')), filterOpen ? React.createElement(BeatQuestGearFilter, {
+      value: filter,
+      count: hitCount,
+      onApply: setFilter,
+      onClose: () => setFilterOpen(false)
+    }) : null, detailNode);
   }
   const pickSlotDef = BEAT_QUEST_GEAR_SLOTS.find(g => g.id === pick);
   const pickItems = pick ? bqgSorted(st.gear.items.filter(it => BEAT_QUEST_GEAR_BY_ID[it.base].slot === pick), 'power') : [];
@@ -130946,6 +131244,7 @@ const BEAT_QUEST_STORE = (() => {
     },
     loadout: {},
     ui: beatQuestNormalizeUi(null),
+    codex: beatQuestNormalizeCodex(null),
     last: null,
     battle: null
   };
@@ -130958,7 +131257,7 @@ const BEAT_QUEST_STORE = (() => {
     } catch (_) {}
   });
   const readAll = async () => {
-    const [party, best, gearRaw, loadoutRaw, uiRaw] = await Promise.all([storeGet(BEAT_QUEST_PARTY_KEY, null).catch(() => null), storeGet(BEAT_QUEST_BEST_KEY, null).catch(() => null), storeGet(BEAT_QUEST_GEAR_KEY, null).catch(() => null), storeGet(BEAT_QUEST_LOADOUT_KEY, null).catch(() => null), storeGet(BEAT_QUEST_UI_KEY, null).catch(() => null)]);
+    const [party, best, gearRaw, loadoutRaw, uiRaw, codexRaw] = await Promise.all([storeGet(BEAT_QUEST_PARTY_KEY, null).catch(() => null), storeGet(BEAT_QUEST_BEST_KEY, null).catch(() => null), storeGet(BEAT_QUEST_GEAR_KEY, null).catch(() => null), storeGet(BEAT_QUEST_LOADOUT_KEY, null).catch(() => null), storeGet(BEAT_QUEST_UI_KEY, null).catch(() => null), storeGet(BEAT_QUEST_CODEX_KEY, null).catch(() => null)]);
     const gear = beatQuestNormalizeGear(gearRaw);
     return {
       party: beatQuestNormalizeParty(party),
@@ -130966,6 +131265,7 @@ const BEAT_QUEST_STORE = (() => {
       gear,
       loadout: beatQuestNormalizeLoadout(loadoutRaw, gear),
       ui: beatQuestNormalizeUi(uiRaw),
+      codex: beatQuestNormalizeCodex(codexRaw),
       last: state.last,
       battle: state.battle
     };
@@ -131001,6 +131301,7 @@ const BEAT_QUEST_STORE = (() => {
         if ('gear' in patch) await storeSet(BEAT_QUEST_GEAR_KEY, patch.gear);
         if ('loadout' in patch) await storeSet(BEAT_QUEST_LOADOUT_KEY, patch.loadout);
         if ('ui' in patch) await storeSet(BEAT_QUEST_UI_KEY, patch.ui);
+        if ('codex' in patch) await storeSet(BEAT_QUEST_CODEX_KEY, patch.codex);
         state = next;
         emit();
       });
@@ -131084,8 +131385,15 @@ const beatQuestTakeDrop = baseId => BEAT_QUEST_STORE.update(s => {
       } : {})
     }]
   });
+  const codex = beatQuestNormalizeCodex({
+    got: {
+      ...s.codex.got,
+      [baseId]: (s.codex.got[baseId] || 0) + 1
+    }
+  });
   return {
     gear,
+    codex,
     loadout: beatQuestNormalizeLoadout(s.loadout, gear),
     battle: {
       ...b,

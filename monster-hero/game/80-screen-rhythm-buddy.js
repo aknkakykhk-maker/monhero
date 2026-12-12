@@ -4393,6 +4393,7 @@ const BEAT_QUEST_STORE = (() => {
     },
     loadout: {},
     ui: beatQuestNormalizeUi(null),
+    codex: beatQuestNormalizeCodex(null),
     last: null,
     battle: null
   };
@@ -4405,7 +4406,7 @@ const BEAT_QUEST_STORE = (() => {
     } catch (_) {}
   });
   const readAll = async () => {
-    const [party, best, gearRaw, loadoutRaw, uiRaw] = await Promise.all([storeGet(BEAT_QUEST_PARTY_KEY, null).catch(() => null), storeGet(BEAT_QUEST_BEST_KEY, null).catch(() => null), storeGet(BEAT_QUEST_GEAR_KEY, null).catch(() => null), storeGet(BEAT_QUEST_LOADOUT_KEY, null).catch(() => null), storeGet(BEAT_QUEST_UI_KEY, null).catch(() => null)]);
+    const [party, best, gearRaw, loadoutRaw, uiRaw, codexRaw] = await Promise.all([storeGet(BEAT_QUEST_PARTY_KEY, null).catch(() => null), storeGet(BEAT_QUEST_BEST_KEY, null).catch(() => null), storeGet(BEAT_QUEST_GEAR_KEY, null).catch(() => null), storeGet(BEAT_QUEST_LOADOUT_KEY, null).catch(() => null), storeGet(BEAT_QUEST_UI_KEY, null).catch(() => null), storeGet(BEAT_QUEST_CODEX_KEY, null).catch(() => null)]);
     const gear = beatQuestNormalizeGear(gearRaw);
     return {
       party: beatQuestNormalizeParty(party),
@@ -4413,6 +4414,7 @@ const BEAT_QUEST_STORE = (() => {
       gear,
       loadout: beatQuestNormalizeLoadout(loadoutRaw, gear),
       ui: beatQuestNormalizeUi(uiRaw),
+      codex: beatQuestNormalizeCodex(codexRaw),
       last: state.last,
       battle: state.battle
     };
@@ -4448,6 +4450,7 @@ const BEAT_QUEST_STORE = (() => {
         if ('gear' in patch) await storeSet(BEAT_QUEST_GEAR_KEY, patch.gear);
         if ('loadout' in patch) await storeSet(BEAT_QUEST_LOADOUT_KEY, patch.loadout);
         if ('ui' in patch) await storeSet(BEAT_QUEST_UI_KEY, patch.ui);
+        if ('codex' in patch) await storeSet(BEAT_QUEST_CODEX_KEY, patch.codex);
         state = next;
         emit();
       });
@@ -4531,8 +4534,15 @@ const beatQuestTakeDrop = baseId => BEAT_QUEST_STORE.update(s => {
       } : {})
     }]
   });
+  const codex = beatQuestNormalizeCodex({
+    got: {
+      ...s.codex.got,
+      [baseId]: (s.codex.got[baseId] || 0) + 1
+    }
+  });
   return {
     gear,
+    codex,
     loadout: beatQuestNormalizeLoadout(s.loadout, gear),
     battle: {
       ...b,

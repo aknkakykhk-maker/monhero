@@ -27,6 +27,7 @@ const SEED = () => {
   const ids = ['plain_sword', 'plain_charm', 'twin_bell', 'combo_gauntlet', 'hold_staff', 'flick_wing', 'heavy_shield', 'gamble_ring', 'heal_flower', 'mu_horn', 'cursed_mask', 'plain_sword', 'plain_charm', 'plain_sword', 'flick_wing', 'gamble_ring', 'plain_charm', 'heavy_shield'];
   localStorage.setItem('mh_beat_quest_gear_v1', JSON.stringify({ items: ids.map((base, i) => ({ uid: `gs${i + 1}`, base, ...(i === 9 || i === 10 ? { lock: true } : {}) })) }));
   localStorage.setItem('mh_beat_quest_loadout_v1', JSON.stringify({ Mocchi: { weapon: 'gs3', charm: 'gs2', deco: 'gs8' }, Tiger: { weapon: 'gs4', charm: 'gs7' }, Pixie: { charm: 'gs9', deco: 'gs10' } }));
+  localStorage.setItem('mh_beat_quest_codex_v1', JSON.stringify({ got: { plain_sword: 5, plain_charm: 3, drum_stick: 1, future_base_ch2: 2, 'bad id': 9, twin_bell: 'x' } }));
   localStorage.setItem('mh_beat_quest_ui_v1', JSON.stringify({ sort: 'new', seen: ids.slice(0, 14).map((_, i) => `gs${i + 1}`) }));
 };
 const MEASURE = () => {
@@ -39,7 +40,7 @@ const MEASURE = () => {
     const cs = getComputedStyle(el), fs2 = parseFloat(cs.fontSize), t = el.textContent.trim().slice(0, 14);
     if (fs2 < 10) out.push(`小さい字 ${fs2}px: ${t}`);
     if (el.scrollWidth > el.clientWidth + 1 && cs.display !== 'inline' && !el.closest('.mhg-chip,.mhg-seg')) out.push(`はみ出し: ${t}`);
-    const r = el.getBoundingClientRect(); if (r.width && (r.right > innerWidth + 1 || r.left < -1 || r.bottom > innerHeight + 1)) out.push(`画面の外: ${t}`);
+    const r = el.getBoundingClientRect(); if (r.width && (r.right > innerWidth + 1 || r.left < -1 || (r.bottom > innerHeight + 1 && !el.closest('.mhqg-list,.mhqg-grid')))) out.push(`画面の外: ${t}`);
   });
   root.querySelectorAll('button').forEach((b) => { const r = b.getBoundingClientRect(); const pad = b.classList.contains('mhg-chip') ? 12 : 0; if (r.width && (r.height + pad < 44 || r.width < 44)) out.push(`押す所が小さい ${Math.round(r.width)}×${Math.round(r.height)}: ${(b.innerText || b.getAttribute('aria-label') || '').trim().slice(0, 10)}`); });
   return [...new Set(out)];
@@ -99,8 +100,19 @@ const MEASURE = () => {
     await page.evaluate(() => [...document.querySelectorAll('[role="dialog"] button')].find((x) => /^閉じる$/.test((x.innerText || '').trim())).click());
     await page.waitForTimeout(300);
     await click('[data-beat-quest-gear-item="plain_sword"]'); await page.waitForSelector('[data-beat-quest-gear-detail]'); await shot('06-detail-plain');
+    await page.evaluate(() => [...document.querySelectorAll('[role="dialog"] button')].find((x) => /^閉じる$/.test((x.innerText || '').trim())).click());
+    await page.waitForTimeout(300);
+    // 絞り込み(エピック・伝説 + 付けていない物)→ 絞った後 → 図鑑
+    await click('[data-beat-quest-gear-filter-open]'); await page.waitForSelector('[data-beat-quest-gear-filter]');
+    await click('[data-beat-quest-gear-filter-rar="R"]'); await click('[data-beat-quest-gear-filter-rar="L"]'); await click('[data-beat-quest-gear-filter-flag="free"]'); await shot('07-filter');
+    const want = await page.evaluate(() => document.querySelector('[data-beat-quest-gear-filter-go]').innerText.trim());
+    await click('[data-beat-quest-gear-filter-go]'); await page.waitForSelector('[data-beat-quest-gear-filter-active]'); await shot('08-filtered');
+    const shown = await page.evaluate(() => document.querySelectorAll('[data-beat-quest-gear="inv"] [data-beat-quest-gear-item]').length);
+    console.log(`  絞り込み: ボタン「${want}」・出た札 ${shown}`); if (want !== `${shown}個を見る`) { bad += 1; console.log('  NG ボタンの数と出た札の数が合わない'); }
+    await click('[data-beat-quest-gear-codex-open]'); await page.waitForSelector('[data-beat-quest-gear="codex"]'); await shot('09-codex');
+    await click('[data-beat-quest-gear-codex-item="iron_sword"]'); await shot('10-codex-unknown');
+    await click('[data-beat-quest-gear-codex-item="mu_horn"]'); await shot('11-codex-known');
     if (W === SIZES[0][0] && H === SIZES[0][1]) { // 装備の絵 40個の一覧(小さい札の大きさと、鍛冶場で出す大きさ)
-      await page.evaluate(() => [...document.querySelectorAll('[role="dialog"] button')].find((x) => /^閉じる$/.test((x.innerText || '').trim())).click());
       await page.setViewportSize({ width: 900, height: 730 });
       await page.evaluate(() => {
         const host = document.createElement('div'); host.id = 'bqg-sheet'; host.style.cssText = 'position:fixed;inset:0;z-index:99999;background:#0b1024;padding:16px;overflow:hidden;font:700 11px sans-serif;color:#eef2ff';
