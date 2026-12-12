@@ -165,6 +165,36 @@ button{font:inherit;color:inherit;border:0;background:none}
 .pickp .tools .note{flex:1}
 body.s320 .pair{grid-template-columns:52px minmax(0,1fr)}
 body.s320 .forge{gap:6px;padding-top:8px}
+
+/* 多い時: 絞り込み・図鑑 */
+.fsec{padding:8px 12px 0}
+.fsec h3{font-size:11px;color:var(--muted);line-height:16px;margin-bottom:6px}
+.fsec .cs{display:flex;flex-wrap:wrap;gap:12px 6px}
+.chip.rc{border-color:var(--rc);color:var(--rc)}
+.chip.rc.on{border:2px solid var(--sel);background:#060914;box-shadow:inset 0 2px 0 #000}
+.chip .x{color:var(--muted);margin-left:2px}
+.lamp{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 12px;border:1px solid var(--border);border-radius:12px;background:var(--low);font-size:11px;white-space:nowrap}
+.lamp i{width:12px;height:12px;border-radius:999px;background:#1b2340;border:1px solid #05070f}
+.lamp.on{background:#060914;box-shadow:inset 0 2px 0 #000}.lamp.on i{background:var(--sel)}
+.active{display:flex;gap:6px;padding:8px var(--g) 0;background:var(--surface);align-items:center;white-space:nowrap}
+.active .sp{flex:1}
+.chaps{display:flex;gap:6px;padding:0 0 6px var(--g);overflow:hidden;flex:none}
+.chaps button{flex:none;min-height:44px;padding:0 12px;border:1px solid var(--border);border-radius:12px;background:var(--surface);font-size:13px;white-space:nowrap;text-align:left}
+.chaps button small{display:block;font-size:10px;color:var(--muted);line-height:1.2}
+.chaps button.on{border:2px solid var(--sel);background:#060914;box-shadow:inset 0 2px 0 #000}
+.chaps button.lock{color:var(--muted)}
+.grid.g5{grid-template-columns:repeat(5,minmax(0,1fr));gap:6px 6px}
+.cx{min-width:0}
+.cx p{font-size:10px;line-height:14px;height:14px;text-align:center;white-space:nowrap;overflow:hidden;color:var(--muted)}
+.tile.unk{border:1px solid var(--border);background:var(--low);box-shadow:none}
+.tile.unk>svg.ic{filter:brightness(0) opacity(.5)}
+.tile.unk::after{content:'？';position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:900;color:var(--muted)}
+.hint{margin:0;padding:8px var(--g);border-top:1px solid var(--border);background:var(--surface);display:flex;gap:10px;align-items:center;flex:none}
+.hint .tile{width:44px;flex:none}
+.hint b{font-size:13px}.hint span{display:block;font-size:11px;color:var(--muted);white-space:nowrap}
+.bar{height:6px;border-radius:3px;background:#05070f;overflow:hidden;margin:0 var(--g) 8px;flex:none}.bar i{display:block;height:100%;background:var(--gold)}
+.mbody{flex:1 1 auto;min-height:0;overflow:hidden}
+body.s320 .grid.g5{grid-template-columns:repeat(4,minmax(0,1fr))}
 body.s320 .who button{min-height:48px;font-size:11px;padding:0 6px;gap:4px}
 body.s320 .who img{width:30px;height:30px}
 body.s320 .stats b{font-size:16px;line-height:20px}
@@ -263,6 +293,15 @@ const forgeTabs = (on) => `<div class="tabs">${['強化', '進化', '突破', '�
 const big = (g, o = {}) => `<div class="big c${g.r}${o.shadow ? ' shadow' : ''}" style="${o.shadow ? 'filter:brightness(0) opacity(.6)' : ''}">${svg(g.ic, '')}</div>`;
 const mrow = (...ms) => `<div class="mats">${ms.map(([k, name, have, need]) => `<div class="m">${MAT[k]}<span>${name}<small class="num"><b style="color:${have < need ? 'var(--down)' : 'var(--text)'}">${have}</b> / ${need}</small></span></div>`).join('')}</div>`;
 const forgeHead = () => head('持ち物へ', '鍛冶場', mat('shard', 128));
+
+const invTabsN = (ns, on) => `<div class="tabs">${['全部', '武器', 'お守り', '飾り', '楽器'].map((t, i) => `<button class="${i === on ? 'on' : ''}">${t}<small class="num" style="font-size:10px;color:var(--muted);margin-left:3px">${ns[i]}</small></button>`).join('')}</div><div class="tabline"></div>`;
+// 多い時の見本(決まった乱数で152個)
+let seed = 7; const rnd = () => (seed = (seed * 1103515245 + 12345) % 2147483648) / 2147483648;
+const KINDS = Object.keys(ICON).filter((k) => k !== 'box');
+const MANY = Array.from({ length: 152 }, (_, i) => { const r = i < 6 ? 'L' : i < 27 ? 'E' : i < 71 ? 'R' : 'N'; const x = rnd(); return G('', '', KINDS[Math.floor(rnd() * KINDS.length)], r, { pl: r === 'N' ? (x < .2 ? 3 : 0) : Math.floor(rnd() * 11), st: r === 'L' && x < .5 ? 2 : (x < .08 ? 1 : 0), own: i < 12 ? ['mocchi', 'tiger', 'pixie'][i % 3] : '', lk: r === 'L' || (r === 'E' && x < .3) ? 1 : 0, cmp: i < 12 ? 0 : Math.round((r === 'E' ? 10 : r === 'R' ? -4 : -18) + rnd() * 16 - 8), nw: x > .96 ? 1 : 0 }); });
+const CNAMES = ['木の剣', '太鼓のばち', '弦の弓', '連打の手甲', '村の木槌', '石の斧', '鉄の剣', '狩人の短剣', '音叉の槍', '鈴の棍', '草のお守り', '重い盾', '癒しの花', '鈴のお守り', '石の胸飾り', '月のお守り', '木の盾', 'どんぐり', '羽根のお守り', '皮の胸当て', '賭けの指輪', 'ムーの角笛', '呪いの仮面', 'リボン', '耳飾り', '王冠のかけら', '花の冠', 'スカーフ', '木の腕輪', '星のブローチ', '二刀の鈴', '長押しの杖', 'フリックの羽', 'タクト', '砂時計', 'メトロノーム', '譜面の栞', '草笛', '小さな太鼓', 'カスタネット'];
+const CIC = ['sword', 'sticks', 'bow', 'sticks', 'staff', 'sword', 'sword', 'sword', 'staff', 'staff', 'charm', 'shield', 'flower', 'bell', 'shield', 'charm', 'shield', 'charm', 'feather', 'shield', 'ribbon', 'horn', 'mask', 'ribbon', 'ribbon', 'mask', 'flower', 'ribbon', 'ribbon', 'flower', 'bell', 'staff', 'feather', 'baton', 'glass', 'glass', 'feather', 'horn', 'bell', 'sticks'];
+const CODEX = CNAMES.map((name, i) => ({ ...G(name, '', CIC[i], [3, 21, 33].includes(i) ? 'L' : i % 7 === 2 ? 'E' : i % 3 === 1 ? 'R' : 'N', { st: i % 5 === 0 ? 3 : i % 3 === 0 ? 2 : 1 }), unk: i === 23 || i === 34 }));
 const SCREENS = {
   // 1. 付け替え(1体の4枠)
   loadout: () => loadoutBody(false),
@@ -347,6 +386,36 @@ const SCREENS = {
       <div class="rows"><div class="r"><span>レベルの上限</span><b class="num">50 <em class="up" style="font-style:normal">▶ 60</em></b></div><div class="r"><span>見た目</span><b>全身の絵に光の縁</b></div><div class="r"><span>技の枠(覚醒2で)</span><b class="num">4 <em style="font-style:normal;color:var(--muted)">▶ 5</em></b></div></div>
       ${mrow(['soul', '魂', 3, 3], ['guard', '番人の石', 1, 1])}</div>
     <div class="foot"><button class="plate">覚醒する</button></div>`,
+
+  // 12. 多い時の持ち物(152/160・レア度の順)
+  'inventory-many': () => `${head('装備へ', '持ち物', `<span class="mat num">152/160</span><button class="chip">図鑑</button>`)}
+    ${invTabsN([152, 41, 38, 35, 38], 0)}
+    <div class="quick"><div class="seg"><button>新しい順</button><button class="on">レア度</button><button>強さ</button></div><span class="sp"></span><button class="chip">絞り込み</button></div>
+    <div class="list">${invGrid(MANY)}</div>
+    <div class="foot"><span class="gain">${mat('shard', 1284)}</span><button class="plate thin">合成</button><button class="plate thin">まとめて分解</button></div>`,
+  // 13. 絞り込みの窓
+  filter: () => `${SCREENS['inventory-many']()}<div class="veil"></div>
+    <div class="modal"><h2>絞り込み</h2><div class="mbody">
+      <div class="fsec"><h3>レア度</h3><div class="cs"><button class="chip rc cN">ふつう</button><button class="chip rc cR">レア</button><button class="chip rc cE on">エピック</button><button class="chip rc cL on">伝説</button></div></div>
+      <div class="fsec"><h3>刻印</h3><div class="cs">${['攻撃', '体力', '技の威力', 'MARVELOUS', '長押し', 'フリック', 'レーン', '防ぎ', 'フルコンボ', '会心', 'ガッツ', '素早さ', '経験値', '落とし物'].map((t) => `<button class="chip${t === '長押し' ? ' on' : ''}">${t}</button>`).join('')}</div></div>
+      <div class="fsec"><h3>セット</h3><div class="cs">${['番人', '旋律', '打楽器', '夜想'].map((t) => `<button class="chip">${t}の組</button>`).join('')}</div></div>
+      <div class="fsec" style="padding-bottom:10px"><h3>そのほか</h3><div class="cs" style="gap:6px"><button class="lamp on"><i></i>付けていない物</button><button class="lamp"><i></i>新着</button><button class="lamp"><i></i>鍵なし</button></div></div></div>
+      <div class="foot"><button class="plate thin" style="flex:1">全部はずす</button><button class="plate">9個を見る</button></div></div>`,
+  // 14. 絞り込んだ後(何で絞っているかが上に残る・1つずつ外せる)
+  'inventory-filtered': () => `${head('装備へ', '持ち物', `<span class="mat num">152/160</span><button class="chip">図鑑</button>`)}
+    ${invTabsN([9, 2, 3, 1, 3], 0)}
+    <div class="quick"><div class="seg"><button>新しい順</button><button>レア度</button><button class="on">強さ</button></div><span class="sp"></span><button class="chip on">絞り込み 3</button></div>
+    <div class="active"><button class="chip">エピック以上<span class="x">✕</span></button><button class="chip">長押し<span class="x">✕</span></button><button class="chip">付けていない物<span class="x">✕</span></button></div>
+    <div class="list">${invGrid(MANY.filter((g) => (g.r === 'E' || g.r === 'L') && !g.own).slice(0, 9).map((g, i) => ({ ...g, cmp: [31, 24, 18, 12, 9, 4, -3, -8, -15][i] })))}
+      <p class="note" style="text-align:center;padding:4px 0">9個(152個のうち)</p></div>
+    <div class="foot"><span class="gain">${mat('shard', 1284)}</span><button class="plate thin">合成</button><button class="plate thin">まとめて分解</button></div>`,
+  // 15. 図鑑(土台 約300種類・章ごと・まだの物は「？？？」)
+  codex: () => `${head('持ち物へ', '図鑑', `<span class="mat num"><b style="font-size:20px">127</b>/300</span>`)}
+    <div class="bar"><i style="width:42%"></i></div>
+    <div class="chaps">${[['第1章', '38/40', 'on'], ['第2章', '21/24', ''], ['第3章', '19/24', ''], ['第4章', '15/24', ''], ['第5章', '？', 'lock']].map(([t, n, c]) => `<button class="${c}">${t}<small class="num">${n}</small></button>`).join('')}</div>
+    ${invTabsN([40, 10, 10, 10, 10], 0)}
+    <div class="list"><div class="grid g5">${CODEX.map((g, i) => `<div class="cx">${g.unk ? `<button class="tile unk${i === 23 ? ' sel' : ''}">${svg(g.ic)}</button><p>？？？</p>` : `${tile(g)}<p>${g.name}</p>`}</div>`).join('')}</div></div>
+    <div class="hint"><button class="tile unk">${svg('glass')}</button><p><b>？？？</b><span>楽器・第1章「鐘の丘」の宝箱で出る</span></p></div>`,
 };
 const s = new URLSearchParams(location.search).get('s') || 'loadout';
 document.getElementById('app').innerHTML = (SCREENS[s] || SCREENS.loadout)();
