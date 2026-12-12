@@ -39,6 +39,8 @@ const NO_GC = args.includes('--no-gc'); // 測る前に GC をしない(ふだ�
 const LAYER_TREE = args.includes('--layer-tree'); // 開発者ツールの描画の層の記録を入れる(raid-memory-compare.js と同じ。道具の見かけを確かめる用)
 const LOWMEM_AUDIO = args.includes('--lowmem-audio'); // メモリの少ない端末の音の持ち方(ビートの曲も区切る)にする
 const ALL_ALLOC = args.includes('--all-alloc'); // 描画のプロセスの部品を全部(1段目)持っておき、始めからの増えの大きい順に出す
+const PROBE = opt('--probe', ''); // 回ごとに、ページの中でこの式を評価して結果を1行出す(画面の寸法を確かめる用)
+const IMG_KEYS = args.includes('--img-keys'); // 絵の置き場を置き場ごと・段ごとに出す
 const IMG_LIST = args.includes('--img-list'); // 絵の置き場の1枚ずつの大きさを出す
 const HOLD = args.includes('--hold-images'); // 試し: ページが出した絵を JS で握り続ける(読み込んだ資源を捨てさせない)
 const NO_KEEP = args.includes('--no-keep'); // 画面に出た絵を握る仕組み(imageKeepAlive)を止めた版で測る(直す前と比べる)
@@ -156,7 +158,9 @@ const infra = async (browser) => {
     const add = (k, v) => { out[k] = (out[k] || 0) + v; };
     if (/Renderer/.test(p)) {
       const buf = sz('partition_alloc/partitions/buffer');
-      add('img', sz('cc/image_memory')); add('tile', sz('cc/tile_memory')); add('pa', sz('partition_alloc') - buf); add('buf', buf);
+      add('img', sz('cc/image_memory'));
+      // --img-keys: 絵の置き場の2〜3段目(置き場ごと・段ごと)の大きさ。1枚ずつの合計と全体が合わないときに見る
+      if (IMG_KEYS) { const ks = Object.keys(a).filter((k) => /^cc\/image_memory\/[^/]+(\/[^/]+)?$/.test(k)); out.imgKeys = (out.imgKeys || []).concat(ks.map((k) => `${k.replace('cc/image_memory/', '')} ${mb(hex(a[k].attrs && a[k].attrs.size ? a[k].attrs.size.value : 0))}MB`)); } add('tile', sz('cc/tile_memory')); add('pa', sz('partition_alloc') - buf); add('buf', buf);
       add('v8', sz('v8')); add('dom', sz('blink_gc')); add('malloc', sz('malloc'));
       // 絵の置き場の1枚ずつ(cc/image_memory の下の段)。大きい順に数を数える
       if (IMG_LIST) for (const k of Object.keys(a)) { const m = k.match(/^cc\/image_memory\/[^/]+\/[^/]+\/image_\d+_id_(-?\d+)$/); if (m && a[k].attrs && a[k].attrs.size) { const ids = out.imgIds = out.imgIds || {}; const e = ids[m[1]] = ids[m[1]] || { n: 0, b: 0 }; e.n += 1; e.b += hex(a[k].attrs.size.value); } }
@@ -285,6 +289,8 @@ const infra = async (browser) => {
       mv: (() => { try { if (typeof RHYTHM_MULTI === 'undefined' || !RHYTHM_MULTI.view()) return null; const v = RHYTHM_MULTI.view(); const room = v.room || {}; const n = (x) => (Array.isArray(x) ? x.length : x && typeof x === 'object' ? Object.keys(x).length : 0);
         return { kb: Math.round(JSON.stringify(v).length / 1024), members: n(v.members), chat: n(v.chat), results: n(room.results), sent: window.__mhWsSent || 0 }; } catch (e) { return { err: String(e).slice(0, 60) }; } })(), js: Math.round(performance.memory.usedJSHeapSize / 1048576) })).catch(() => ({}));
     const r = { label, t: Math.round((Date.now() - t0) / 1000), ...(await infra(browser).catch(() => ({}))), jsUsed: p.js, nodes: m.Nodes, listeners: m.JSEventListeners, ...p };
+    if (PROBE) console.log(`      probe: ${JSON.stringify(await page.evaluate((src) => { try { return (0, eval)(src); } catch (e) { return 'ERR ' + e.message; } }, PROBE).catch((e) => 'ERR ' + e.message)).slice(0, 600)}`);
+    if (IMG_KEYS && r.imgKeys) { console.log(`      絵の置き場の内訳: ${r.imgKeys.join(' / ')}`); delete r.imgKeys; }
     if (IMG_LIST && r.imgIds) {
       const ids = r.imgIds, prev = mark.prevIds || {}; mark.prevIds = ids;
       const all = Object.entries(ids), fresh = all.filter(([id]) => !prev[id]), gone = Object.keys(prev).filter((id) => !ids[id]);

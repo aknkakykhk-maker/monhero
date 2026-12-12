@@ -6,6 +6,8 @@
 // ★保存は新しいキーだけ(CLAUDE.md ⑦)。既存のキーは読まない・書かない。読み込みは壊れた値でも既定値へ落とす
 //   mh_crash_watch_v1 … いまの様子 { v:1, open, screen, mode, since, beat }(1つだけ・上書き)
 //   mh_crash_log_v1   … 落ちた記録の一覧(新しい順・最大 CRASH_LOG_MAX 件){ at, screen, mode, playedSec, mem, device, seen }
+//   (2026-12-12 r1210-002 社長「パソコンとつなぐのは無理」→ 落ちる直前の足あと trail を、上の2つの値に項目として足した。
+//    古い記録に trail が無くても読める。送るときは crash_reports の trail 列。列がまだ無ければ trail を外して送り直す)
 // ★ゲームの数字・セーブデータ・ランキングには触れない
 // ★落ちた記録は、次に起動したときに1件ずつサーバーの crash_reports 表へ送る(2026-12-10 r1210-027 窓口・社長「落ちた記録を集める仕組みは必ず作る」)。
 //   送るのは 時刻・画面・遊んでいた時間・JS のメモリ・端末の種類(OS と Chrome の版)・端末のメモリの量・JS の上限・最後に鳴らした曲・ゲームの版 だけ。
@@ -30,7 +32,8 @@ const crashLogNormalize = (v) => (Array.isArray(v) ? v : []).filter((e) => e && 
     playedSec: Number.isFinite(Number(e.playedSec)) ? Math.max(0, Math.round(Number(e.playedSec))) : 0,
     mem: Number.isFinite(Number(e.mem)) ? Math.round(Number(e.mem)) : null, device: typeof e.device === 'string' ? e.device.slice(0, 60) : '', seen: e.seen === true,
     song: typeof e.song === 'string' ? e.song.slice(0, 60) : '', gb: Number.isFinite(Number(e.gb)) && Number(e.gb) > 0 ? Number(e.gb) : null,
-    heap: Number.isFinite(Number(e.heap)) && Number(e.heap) > 0 ? Math.round(Number(e.heap)) : null, ver: typeof e.ver === 'string' ? e.ver.slice(0, 20) : '', sent: e.sent === true }))
+    heap: Number.isFinite(Number(e.heap)) && Number(e.heap) > 0 ? Math.round(Number(e.heap)) : null, ver: typeof e.ver === 'string' ? e.ver.slice(0, 20) : '', sent: e.sent === true,
+    trail: crashTrailText(e.trail) }))
   .slice(0, CRASH_LOG_MAX);
 // 端末の種類(知らせの中に出して、テスターさんが送ってくれたときに分かるように)。名前と OS の版だけ
 const crashWatchDevice = () => {
@@ -53,10 +56,31 @@ const crashWatchMem = () => {
 // 端末のメモリの量(GB・Android の Chrome などが教える)と、JS が使える上限(MB・32bit 版の Chrome は小さい)。分からなければ null
 const crashWatchDeviceGb = () => { try { const v = Number(typeof navigator !== 'undefined' && navigator.deviceMemory); return Number.isFinite(v) && v > 0 ? v : null; } catch (e) { return null; } };
 const crashWatchHeapLimit = () => { try { const m = typeof performance !== 'undefined' && performance.memory; return m && Number.isFinite(m.jsHeapSizeLimit) ? Math.round(m.jsHeapSizeLimit / 1048576) : null; } catch (e) { return null; } };
+// 落ちる直前の足あと(2026-12-12 r1210-002)。画面・曲が変わったときと、前に出ている間の15秒ごとに1つ足し、新しい CRASH_TRAIL_MAX 個だけ持つ。
+//   1つは「起動からの秒 画面 m:JSのMB n:部品の数 i:絵の数 c:canvasの画素(百万)」の短い文字(曲が変わったときは「秒 ♪曲」)。
+//   頭に画面の大きさと画素の密度を1つ置く。名前・ID・セーブデータは入れない
+const CRASH_TRAIL_MAX = 30;
+const crashTrailHead = () => { try { return `${Math.round(window.innerWidth)}x${Math.round(window.innerHeight)}@${Math.round((Number(window.devicePixelRatio) || 1) * 100) / 100}`; } catch (e) { return ''; } };
+const crashTrailSample = () => {
+  const out = {};
+  try {
+    if (typeof document === 'undefined') return out;
+    out.n = document.getElementsByTagName('*').length;
+    out.i = document.images.length;
+    let px = 0; const cs = document.getElementsByTagName('canvas');
+    for (let k = 0; k < cs.length; k++) px += (cs[k].width || 0) * (cs[k].height || 0);
+    out.c = Math.round(px / 100000) / 10;
+  } catch (e) {}
+  return out;
+};
+const crashTrailText = (v) => (typeof v === 'string' ? v.slice(0, 1500) : '');
 const crashWatchBuild = () => { try { return typeof window !== 'undefined' && typeof window.__mhBuildDate === 'string' ? window.__mhBuildDate.slice(0, 20) : ''; } catch (e) { return ''; } };
 // 起動したときに1回だけ: 前回の「開いている」が残っていれば記録に足す。そのあと今回の分を書き始める
 const CRASH_WATCH = (() => {
-  const state = { screen: '', mode: '', since: Date.now(), open: true, mem: null, song: '', ver: crashWatchBuild() };
+  const state = { screen: '', mode: '', since: Date.now(), open: true, mem: null, song: '', ver: crashWatchBuild(), trail: [] };
+  const sec = () => Math.round((Date.now() - state.since) / 1000);
+  const step = (text) => { state.trail.push(text); if (state.trail.length > CRASH_TRAIL_MAX) state.trail.splice(0, state.trail.length - CRASH_TRAIL_MAX); };
+  const stepNow = () => { const x = crashTrailSample(); step(`${sec()} ${(state.screen + (state.mode ? '/' + state.mode : '')).slice(0, 28) || '-'} m${state.mem == null ? '?' : state.mem} n${x.n == null ? '?' : x.n} i${x.i == null ? '?' : x.i} c${x.c == null ? '?' : x.c}`); };
   try {
     const prev = crashWatchRead(CRASH_WATCH_KEY, null);
     const beat = prev && Number(prev.beat);
@@ -66,11 +90,13 @@ const CRASH_WATCH = (() => {
       log.unshift({ at: beat, screen: typeof prev.screen === 'string' ? prev.screen : '', mode: typeof prev.mode === 'string' ? prev.mode : '',
         playedSec: Number.isFinite(since) ? Math.max(0, Math.round((beat - since) / 1000)) : 0,
         mem: Number.isFinite(Number(prev.mem)) ? Number(prev.mem) : null, device: crashWatchDevice(), seen: false,
-        song: typeof prev.song === 'string' ? prev.song : '', gb: crashWatchDeviceGb(), heap: crashWatchHeapLimit(), ver: typeof prev.ver === 'string' ? prev.ver : '', sent: false });
+        song: typeof prev.song === 'string' ? prev.song : '', gb: crashWatchDeviceGb(), heap: crashWatchHeapLimit(), ver: typeof prev.ver === 'string' ? prev.ver : '', sent: false,
+        trail: crashTrailText(prev.trail) });
       crashWatchWrite(CRASH_LOG_KEY, crashLogNormalize(log));
     }
   } catch (e) {}
-  const save = () => crashWatchWrite(CRASH_WATCH_KEY, { v: 1, open: state.open, screen: state.screen, mode: state.mode, since: state.since, beat: Date.now(), mem: state.mem, song: state.song, ver: state.ver });
+  const save = () => crashWatchWrite(CRASH_WATCH_KEY, { v: 1, open: state.open, screen: state.screen, mode: state.mode, since: state.since, beat: Date.now(), mem: state.mem, song: state.song, ver: state.ver,
+    trail: crashTrailText([crashTrailHead(), ...state.trail].join(';')) });
   const visible = () => typeof document === 'undefined' || document.visibilityState !== 'hidden';
   state.open = visible();
   save();
@@ -80,7 +106,7 @@ const CRASH_WATCH = (() => {
   if (typeof window !== 'undefined') {
     window.addEventListener('pagehide', () => { state.open = false; save(); });
     window.addEventListener('pageshow', () => { state.open = visible(); save(); });
-    const beat = setInterval(() => { if (!state.open) return; state.mem = crashWatchMem(); save(); }, CRASH_WATCH_BEAT_MS);
+    const beat = setInterval(() => { if (!state.open) return; state.mem = crashWatchMem(); stepNow(); save(); }, CRASH_WATCH_BEAT_MS);
     // 検査の中(node)では、この繰り返しがプロセスを抜けさせないので unref する(10-core.jsx と同じ扱い)
     if (beat && typeof beat.unref === 'function') beat.unref();
   }
@@ -90,6 +116,7 @@ const CRASH_WATCH = (() => {
       const s = String(screen || ''), m = String(mode || '');
       if (s === state.screen && m === state.mode) return;
       state.screen = s; state.mode = m; state.mem = crashWatchMem();
+      stepNow();
       if (state.open) save();
     },
     // モンヒロビートの曲を鳴らし始めた(14-audio.jsx の startRhythmTrack が呼ぶ。試聴も含む)
@@ -97,6 +124,7 @@ const CRASH_WATCH = (() => {
       const s = String(id || '').slice(0, 60);
       if (s === state.song) return;
       state.song = s;
+      step(`${sec()} ♪${s.slice(0, 30)}`);
       if (state.open) save();
     },
     // まだ知らせていない記録(新しい順)
@@ -108,14 +136,17 @@ const CRASH_WATCH = (() => {
 // まだ送っていない落ちた記録を crash_reports 表へ送る(起動して少し待ってから1回。表が無い・通信できないときは次の起動で)
 const CRASH_REPORT_MAX_AGE_MS = 14 * 86400000;
 const crashReportRow = (e) => ({ crashed_at: new Date(e.at).toISOString(), screen: e.screen, mode: e.mode, played_sec: e.playedSec,
-  mem_mb: e.mem, device: e.device, device_gb: e.gb, heap_limit_mb: e.heap, song: e.song, build: e.ver });
+  mem_mb: e.mem, device: e.device, device_gb: e.gb, heap_limit_mb: e.heap, song: e.song, build: e.ver, trail: e.trail || null });
 const crashReportSend = async () => {
   try {
     if (typeof fetch !== 'function' || typeof SUPABASE_URL !== 'string') return;
     const log = crashLogNormalize(crashWatchRead(CRASH_LOG_KEY, []));
     const todo = log.filter((e) => !e.sent && Date.now() - e.at < CRASH_REPORT_MAX_AGE_MS);
     if (!todo.length) return;
-    const res = await fetch(`${SUPABASE_URL}/rest/v1/crash_reports`, { method: 'POST', headers: { ...SB_HEADERS, Prefer: 'return=minimal' }, body: JSON.stringify(todo.map(crashReportRow)) });
+    const post = (rows) => fetch(`${SUPABASE_URL}/rest/v1/crash_reports`, { method: 'POST', headers: { ...SB_HEADERS, Prefer: 'return=minimal' }, body: JSON.stringify(rows) });
+    let res = await post(todo.map(crashReportRow));
+    // trail の列がまだ表に無い(400)ときは、trail を外して前と同じ形で送る。列は全部の行でそろえる(PostgREST は行ごとに違う列を受けない)
+    if (res && res.status === 400) res = await post(todo.map((e) => { const r = crashReportRow(e); delete r.trail; return r; }));
     if (!res || !res.ok) return;
     const sentAt = new Set(todo.map((e) => e.at));
     crashWatchWrite(CRASH_LOG_KEY, crashLogNormalize(crashWatchRead(CRASH_LOG_KEY, [])).map((e) => (sentAt.has(e.at) ? { ...e, sent: true } : e)));
