@@ -28,6 +28,12 @@ const LIST = [
     .map((n) => ({ src: `images/story-bg/${n}.jpg`, max: 240, where: '助手ライフの家の部屋の窓(約 17×28 で出す)' })),
   ...['market-scene', 'temple-scene', 'management-scene', 'temple-altar']
     .map((n) => ({ src: `images/home/${n}.webp`, max: 1200, where: 'マーケット・神殿・M/B管理の上の場面の絵(幅 354〜448px で出す)' })),
+  // 事件簿の立ち絵とドラの顔(2026-12-12 r1210-002 追記5)。使うのは Android の軽い表示のときだけ(79-screen-xmas-novel.jsx の xmasNovelLiteSrc)。
+  //   原寸 1622×2000 は1枚ほどくと 13MB。読む画面では高さ 420〜600px ほどで出すので、長い辺 1100px(画素の密度 2 で足りる)にする
+  ...fs.readdirSync(path.join(GAME, 'images/assistant/stand-santa')).filter((f) => /\.webp$/.test(f)).sort()
+    .map((f) => ({ src: `images/assistant/stand-santa/${f}`, max: 1100, where: '事件簿の立ち絵(Android の軽い表示だけ)' })),
+  ...fs.readdirSync(path.join(GAME, 'images/assistant/santa')).filter((f) => /^dra_.*\.webp$/.test(f)).sort()
+    .map((f) => ({ src: `images/assistant/santa/${f}`, max: 800, where: '事件簿のドラの顔(Android の軽い表示だけ)' })),
 ];
 const outOf = (src) => path.join('images', 'small-art', src.replace(/^images\//, ''));
 const hash = (file) => crypto.createHash('sha1').update(fs.readFileSync(file)).digest('hex').slice(0, 16);

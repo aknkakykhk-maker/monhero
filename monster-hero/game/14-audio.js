@@ -4264,6 +4264,7 @@ const Audio_ = (() => {
         }
       });
       me.clockOnClockBus = !!gc;
+      me.recSrcs = layers.map(n => n.replace(/-$/, '')).filter(n => /^rec:/.test(n)).map(n => NV_AMB_REC[n.slice(4)]).filter(Boolean);
       me.stop = () => {
         timers.forEach(id => {
           clearTimeout(id);
@@ -4287,6 +4288,12 @@ const Audio_ = (() => {
               x.dispose();
             } catch (e) {}
           });
+          if (androidDevice()) {
+            const keep = nvAmb && nvAmb.recSrcs || [];
+            me.recSrcs.forEach(src => {
+              if (!keep.includes(src) && !loadingBuffers.has(src)) buffers.delete(src);
+            });
+          }
         }, 1400);
       };
     } catch (e) {

@@ -1156,6 +1156,11 @@ const xmasNovelRowWho = (row, scene) => {
   const alt = typeof XMAS_NOVEL_PAST_FACE_ALT !== 'undefined' && XMAS_NOVEL_PAST_FACE_ALT[id] ? XMAS_NOVEL_PAST_FACE_ALT[id][row.e] : '';
   return alt || id;
 };
+// Android の軽い表示(r1210-002 追記5): 立ち絵・ドラの顔は、出す大きさに合わせた小さい版(images/small-art/・tools/image/make-small-art.js)を使う。
+//   原寸の立ち絵は1枚ほどくと 13MB あり、読み進めるとほどいた絵がたまって Android の描画が落ちていた。Android 以外は元の絵のまま
+const XMAS_NOVEL_LITE_ART_RE = /^(?:\.\/)?(images\/assistant\/(?:stand-santa\/[a-z0-9_-]+|santa\/dra_[a-z]+)\.webp)(?=$|[?#])/;
+const xmasNovelLiteSrc = (src) => (typeof MH_LITE_FX !== 'undefined' && MH_LITE_FX && typeof src === 'string' && XMAS_NOVEL_LITE_ART_RE.test(src)
+  ? src.replace(XMAS_NOVEL_LITE_ART_RE, (m, p) => p.replace(/^images\//, 'images/small-art/')) : src);
 const xmasNovelFigureSrc = (who, e) => {
   const c = xmasNovelCastOf(who);
   if (!c) return null;
@@ -1164,9 +1169,9 @@ const xmasNovelFigureSrc = (who, e) => {
   if (c.kind === 'assistant') {
     const dir = typeof STORY_OUTFIT_DIRS !== 'undefined' && STORY_OUTFIT_DIRS && STORY_OUTFIT_DIRS.santa ? STORY_OUTFIT_DIRS.santa : '';
     if (!dir) return null;
-    if (who === 'dra') return { src: typeof assistantArtFile === 'function' ? assistantArtFile(`${dir}/dra_${face}.PNG`) : `${dir}/dra_${face}.PNG`, face: true };
+    if (who === 'dra') return { src: xmasNovelLiteSrc(typeof assistantArtFile === 'function' ? assistantArtFile(`${dir}/dra_${face}.PNG`) : `${dir}/dra_${face}.PNG`), face: true };
     const art = (p) => (typeof assistantArtFile === 'function' ? assistantArtFile(p) : p); // 重い絵は WebP(r1126-095)
-    return { src: art(`${dir.replace(/\/santa$/, '/stand-santa')}/${who}_${face}.png`), fallback: art(`${dir}/${who}_${face}.PNG`) };
+    return { src: xmasNovelLiteSrc(art(`${dir.replace(/\/santa$/, '/stand-santa')}/${who}_${face}.png`)), fallback: art(`${dir}/${who}_${face}.PNG`) };
   }
   if (c.kind === 'monster' || c.kind === 'guest') return { src: c.art };
   // ワトソンくんの表情差分(記録中・驚き・考え中・ひらめき・乱れ)。指定が無い行は「ふつう」
@@ -3206,7 +3211,8 @@ const xmasNovelDateText = (iso) => {
 //  ゲーム内ダウンロードは端末に「ファイル」を置くだけで、画面に出すときの読み込み・decode(絵をほどく)は、その絵を初めて出す送りで起きていた。
 //  そこで、これから数行のうちに出る立ち絵・背景(場面の終わりでは次の場面の頭も)を、送りの合間に先に読んで decode しておく。
 //  置き場(ダウンロード済み)から読むのはブラウザと Service Worker のふだんの取り方のまま。見た目・演出は変えない
-const XMAS_NOVEL_WARM_MAX = 12; // 手元に持つ数(ほどいた絵はメモリを食うので、近いぶんだけ)
+// Android の軽い表示では4枚まで(ほどいた絵が描画のメモリにたまって落ちていた・r1210-002 追記5)
+const XMAS_NOVEL_WARM_MAX = typeof MH_LITE_FX !== 'undefined' && MH_LITE_FX ? 4 : 12; // 手元に持つ数(ほどいた絵はメモリを食うので、近いぶんだけ)
 const XMAS_NOVEL_WARM_AHEAD = 8; // 何行先まで見るか
 const xmasNovelWarmed = new Map(); // src → Image(古い順)
 const xmasNovelWarm = (src) => {
@@ -3217,7 +3223,8 @@ const xmasNovelWarm = (src) => {
     const im = new Image();
     im.decoding = 'async';
     im.src = src;
-    if (typeof im.decode === 'function') im.decode().catch(() => { /* 読めない絵は、出すときの今までの扱い(影の形)に任せる */ });
+    // Android の軽い表示では、取ってくるだけでほどかない(ほどいた絵が描画のメモリにたまって落ちていた・r1210-002 追記5)
+    if (typeof im.decode === 'function' && !(typeof MH_LITE_FX !== 'undefined' && MH_LITE_FX)) im.decode().catch(() => { /* 読めない絵は、出すときの今までの扱い(影の形)に任せる */ });
     xmasNovelWarmed.set(src, im);
   } catch (e) { return; }
   while (xmasNovelWarmed.size > XMAS_NOVEL_WARM_MAX) xmasNovelWarmed.delete(xmasNovelWarmed.keys().next().value);

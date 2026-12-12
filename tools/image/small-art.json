@@ -89,5 +89,460 @@
   "w": 1200,
   "h": 1200,
   "where": "マーケット・神殿・M/B管理の上の場面の絵(幅 354〜448px で出す)"
+ },
+ "images/assistant/stand-santa/atsu_angry.webp": {
+  "src": "3b3f8add77b2d77e",
+  "out": "images/small-art/assistant/stand-santa/atsu_angry.webp",
+  "w": 1100,
+  "h": 1017,
+  "where": "事件簿の立ち絵(Android の軽い表示だけ)"
+ },
+ "images/assistant/stand-santa/atsu_crying.webp": {
+  "src": "0b63e966bf3ebd90",
+  "out": "images/small-art/assistant/stand-santa/atsu_crying.webp",
+  "w": 1100,
+  "h": 1017,
+  "where": "事件簿の立ち絵(Android の軽い表示だけ)"
+ },
+ "images/assistant/stand-santa/atsu_excited.webp": {
+  "src": "bfea55268d5eaa90",
+  "out": "images/small-art/assistant/stand-santa/atsu_excited.webp",
+  "w": 1100,
+  "h": 1017,
+  "where": "事件簿の立ち絵(Android の軽い表示だけ)"
+ },
+ "images/assistant/stand-santa/atsu_happy.webp": {
+  "src": "a33059bc2d5d8eaa",
+  "out": "images/small-art/assistant/stand-santa/atsu_happy.webp",
+  "w": 1100,
+  "h": 1017,
+  "where": "事件簿の立ち絵(Android の軽い表示だけ)"
+ },
+ "images/assistant/stand-santa/atsu_normal.webp": {
+  "src": "c8a0b633c72f7cd2",
+  "out": "images/small-art/assistant/stand-santa/atsu_normal.webp",
+  "w": 1100,
+  "h": 1017,
+  "where": "事件簿の立ち絵(Android の軽い表示だけ)"
+ },
+ "images/assistant/stand-santa/atsu_surprise.webp": {
+  "src": "b97566cdf0ee1bce",
+  "out": "images/small-art/assistant/stand-santa/atsu_surprise.webp",
+  "w": 1100,
+  "h": 1017,
+  "where": "事件簿の立ち絵(Android の軽い表示だけ)"
+ },
+ "images/assistant/stand-santa/atsu_troubled.webp": {
+  "src": "986d93b4daed4747",
+  "out": "images/small-art/assistant/stand-santa/atsu_troubled.webp",
+  "w": 1100,
+  "h": 1017,
+  "where": "事件簿の立ち絵(Android の軽い表示だけ)"
+ },
+ "images/assistant/stand-santa/atsu_wink.webp": {
+  "src": "372e1645be5b2f55",
+  "out": "images/small-art/assistant/stand-santa/atsu_wink.webp",
+  "w": 1100,
+  "h": 1017,
+  "where": "事件簿の立ち絵(Android の軽い表示だけ)"
+ },
+ "images/assistant/stand-santa/erubin_angry.webp": {
+  "src": "b8d49bc43ee3082c",
+  "out": "images/small-art/assistant/stand-santa/erubin_angry.webp",
+  "w": 1100,
+  "h": 733,
+  "where": "事件簿の立ち絵(Android の軽い表示だけ)"
+ },
+ "images/assistant/stand-santa/erubin_crying.webp": {
+  "src": "65af1545990a6463",
+  "out": "images/small-art/assistant/stand-santa/erubin_crying.webp",
+  "w": 1100,
+  "h": 733,
+  "where": "事件簿の立ち絵(Android の軽い表示だけ)"
+ },
+ "images/assistant/stand-santa/erubin_excited.webp": {
+  "src": "46242800484a3049",
+  "out": "images/small-art/assistant/stand-santa/erubin_excited.webp",
+  "w": 1100,
+  "h": 733,
+  "where": "事件簿の立ち絵(Android の軽い表示だけ)"
+ },
+ "images/assistant/stand-santa/erubin_happy.webp": {
+  "src": "f91dbcefca9f1fed",
+  "out": "images/small-art/assistant/stand-santa/erubin_happy.webp",
+  "w": 1100,
+  "h": 733,
+  "where": "事件簿の立ち絵(Android の軽い表示だけ)"
+ },
+ "images/assistant/stand-santa/erubin_normal.webp": {
+  "src": "675cb5a5399fd681",
+  "out": "images/small-art/assistant/stand-santa/erubin_normal.webp",
+  "w": 1100,
+  "h": 733,
+  "where": "事件簿の立ち絵(Android の軽い表示だけ)"
+ },
+ "images/assistant/stand-santa/erubin_surprise.webp": {
+  "src": "60dd468bb3ee54bc",
+  "out": "images/small-art/assistant/stand-santa/erubin_surprise.webp",
+  "w": 1100,
+  "h": 733,
+  "where": "事件簿の立ち絵(Android の軽い表示だけ)"
+ },
+ "images/assistant/stand-santa/erubin_troubled.webp": {
+  "src": "b97832ba665b6a12",
+  "out": "images/small-art/assistant/stand-santa/erubin_troubled.webp",
+  "w": 1100,
+  "h": 733,
+  "where": "事件簿の立ち絵(Android の軽い表示だけ)"
+ },
+ "images/assistant/stand-santa/erubin_wink.webp": {
+  "src": "1698917aad781ee3",
+  "out": "images/small-art/assistant/stand-santa/erubin_wink.webp",
+  "w": 1100,
+  "h": 733,
+  "where": "事件簿の立ち絵(Android の軽い表示だけ)"
+ },
+ "images/assistant/stand-santa/kiki_angry.webp": {
+  "src": "b468f2f63c16ffc2",
+  "out": "images/small-art/assistant/stand-santa/kiki_angry.webp",
+  "w": 653,
+  "h": 1100,
+  "where": "事件簿の立ち絵(Android の軽い表示だけ)"
+ },
+ "images/assistant/stand-santa/kiki_crying.webp": {
+  "src": "3425da4164aff8bc",
+  "out": "images/small-art/assistant/stand-santa/kiki_crying.webp",
+  "w": 653,
+  "h": 1100,
+  "where": "事件簿の立ち絵(Android の軽い表示だけ)"
+ },
+ "images/assistant/stand-santa/kiki_excited.webp": {
+  "src": "a549f949d1900a8c",
+  "out": "images/small-art/assistant/stand-santa/kiki_excited.webp",
+  "w": 653,
+  "h": 1100,
+  "where": "事件簿の立ち絵(Android の軽い表示だけ)"
+ },
+ "images/assistant/stand-santa/kiki_happy.webp": {
+  "src": "fa09d4a7c11777b8",
+  "out": "images/small-art/assistant/stand-santa/kiki_happy.webp",
+  "w": 653,
+  "h": 1100,
+  "where": "事件簿の立ち絵(Android の軽い表示だけ)"
+ },
+ "images/assistant/stand-santa/kiki_normal.webp": {
+  "src": "03a8f5e2d50bb6a7",
+  "out": "images/small-art/assistant/stand-santa/kiki_normal.webp",
+  "w": 653,
+  "h": 1100,
+  "where": "事件簿の立ち絵(Android の軽い表示だけ)"
+ },
+ "images/assistant/stand-santa/kiki_surprise.webp": {
+  "src": "fbd4c611508b1e2b",
+  "out": "images/small-art/assistant/stand-santa/kiki_surprise.webp",
+  "w": 653,
+  "h": 1100,
+  "where": "事件簿の立ち絵(Android の軽い表示だけ)"
+ },
+ "images/assistant/stand-santa/kiki_troubled.webp": {
+  "src": "a69a3dc5ffd3ed4a",
+  "out": "images/small-art/assistant/stand-santa/kiki_troubled.webp",
+  "w": 653,
+  "h": 1100,
+  "where": "事件簿の立ち絵(Android の軽い表示だけ)"
+ },
+ "images/assistant/stand-santa/kiki_wink.webp": {
+  "src": "d67b016514068001",
+  "out": "images/small-art/assistant/stand-santa/kiki_wink.webp",
+  "w": 653,
+  "h": 1100,
+  "where": "事件簿の立ち絵(Android の軽い表示だけ)"
+ },
+ "images/assistant/stand-santa/kyuko_angry.webp": {
+  "src": "bbe39d880052db8d",
+  "out": "images/small-art/assistant/stand-santa/kyuko_angry.webp",
+  "w": 1100,
+  "h": 874,
+  "where": "事件簿の立ち絵(Android の軽い表示だけ)"
+ },
+ "images/assistant/stand-santa/kyuko_crying.webp": {
+  "src": "54f22d7f471604f5",
+  "out": "images/small-art/assistant/stand-santa/kyuko_crying.webp",
+  "w": 1100,
+  "h": 874,
+  "where": "事件簿の立ち絵(Android の軽い表示だけ)"
+ },
+ "images/assistant/stand-santa/kyuko_excited.webp": {
+  "src": "7a807d742246c79b",
+  "out": "images/small-art/assistant/stand-santa/kyuko_excited.webp",
+  "w": 1100,
+  "h": 874,
+  "where": "事件簿の立ち絵(Android の軽い表示だけ)"
+ },
+ "images/assistant/stand-santa/kyuko_happy.webp": {
+  "src": "d2d3c045a51463ed",
+  "out": "images/small-art/assistant/stand-santa/kyuko_happy.webp",
+  "w": 1100,
+  "h": 874,
+  "where": "事件簿の立ち絵(Android の軽い表示だけ)"
+ },
+ "images/assistant/stand-santa/kyuko_normal.webp": {
+  "src": "1f01b5811601cb4a",
+  "out": "images/small-art/assistant/stand-santa/kyuko_normal.webp",
+  "w": 1100,
+  "h": 874,
+  "where": "事件簿の立ち絵(Android の軽い表示だけ)"
+ },
+ "images/assistant/stand-santa/kyuko_surprise.webp": {
+  "src": "8353bc0891bd2bf1",
+  "out": "images/small-art/assistant/stand-santa/kyuko_surprise.webp",
+  "w": 1100,
+  "h": 874,
+  "where": "事件簿の立ち絵(Android の軽い表示だけ)"
+ },
+ "images/assistant/stand-santa/kyuko_troubled.webp": {
+  "src": "3faaefbba1dcac8b",
+  "out": "images/small-art/assistant/stand-santa/kyuko_troubled.webp",
+  "w": 1100,
+  "h": 874,
+  "where": "事件簿の立ち絵(Android の軽い表示だけ)"
+ },
+ "images/assistant/stand-santa/kyuko_wink.webp": {
+  "src": "bc268cca9c75ac8a",
+  "out": "images/small-art/assistant/stand-santa/kyuko_wink.webp",
+  "w": 1100,
+  "h": 874,
+  "where": "事件簿の立ち絵(Android の軽い表示だけ)"
+ },
+ "images/assistant/stand-santa/momosuke_angry.webp": {
+  "src": "7c9d6f45d110a7b5",
+  "out": "images/small-art/assistant/stand-santa/momosuke_angry.webp",
+  "w": 1040,
+  "h": 1100,
+  "where": "事件簿の立ち絵(Android の軽い表示だけ)"
+ },
+ "images/assistant/stand-santa/momosuke_crying.webp": {
+  "src": "1de888ab9b3bcb14",
+  "out": "images/small-art/assistant/stand-santa/momosuke_crying.webp",
+  "w": 1040,
+  "h": 1100,
+  "where": "事件簿の立ち絵(Android の軽い表示だけ)"
+ },
+ "images/assistant/stand-santa/momosuke_excited.webp": {
+  "src": "20d1779d730069b4",
+  "out": "images/small-art/assistant/stand-santa/momosuke_excited.webp",
+  "w": 1040,
+  "h": 1100,
+  "where": "事件簿の立ち絵(Android の軽い表示だけ)"
+ },
+ "images/assistant/stand-santa/momosuke_happy.webp": {
+  "src": "9f780d162692dd85",
+  "out": "images/small-art/assistant/stand-santa/momosuke_happy.webp",
+  "w": 1040,
+  "h": 1100,
+  "where": "事件簿の立ち絵(Android の軽い表示だけ)"
+ },
+ "images/assistant/stand-santa/momosuke_normal.webp": {
+  "src": "f54ae0233a1a1b34",
+  "out": "images/small-art/assistant/stand-santa/momosuke_normal.webp",
+  "w": 1040,
+  "h": 1100,
+  "where": "事件簿の立ち絵(Android の軽い表示だけ)"
+ },
+ "images/assistant/stand-santa/momosuke_surprise.webp": {
+  "src": "dcb9d96603f6ba5b",
+  "out": "images/small-art/assistant/stand-santa/momosuke_surprise.webp",
+  "w": 1040,
+  "h": 1100,
+  "where": "事件簿の立ち絵(Android の軽い表示だけ)"
+ },
+ "images/assistant/stand-santa/momosuke_troubled.webp": {
+  "src": "71772fa84b6b5c33",
+  "out": "images/small-art/assistant/stand-santa/momosuke_troubled.webp",
+  "w": 1040,
+  "h": 1100,
+  "where": "事件簿の立ち絵(Android の軽い表示だけ)"
+ },
+ "images/assistant/stand-santa/momosuke_wink.webp": {
+  "src": "b5955a3f1187c3fd",
+  "out": "images/small-art/assistant/stand-santa/momosuke_wink.webp",
+  "w": 1040,
+  "h": 1100,
+  "where": "事件簿の立ち絵(Android の軽い表示だけ)"
+ },
+ "images/assistant/stand-santa/myua_angry.webp": {
+  "src": "e135d13bb36d0a53",
+  "out": "images/small-art/assistant/stand-santa/myua_angry.webp",
+  "w": 892,
+  "h": 1100,
+  "where": "事件簿の立ち絵(Android の軽い表示だけ)"
+ },
+ "images/assistant/stand-santa/myua_crying.webp": {
+  "src": "5e8393f6ac4262ed",
+  "out": "images/small-art/assistant/stand-santa/myua_crying.webp",
+  "w": 892,
+  "h": 1100,
+  "where": "事件簿の立ち絵(Android の軽い表示だけ)"
+ },
+ "images/assistant/stand-santa/myua_excited.webp": {
+  "src": "6cb7dc03a19a1eb1",
+  "out": "images/small-art/assistant/stand-santa/myua_excited.webp",
+  "w": 892,
+  "h": 1100,
+  "where": "事件簿の立ち絵(Android の軽い表示だけ)"
+ },
+ "images/assistant/stand-santa/myua_happy.webp": {
+  "src": "5a0e8c59027b34f2",
+  "out": "images/small-art/assistant/stand-santa/myua_happy.webp",
+  "w": 892,
+  "h": 1100,
+  "where": "事件簿の立ち絵(Android の軽い表示だけ)"
+ },
+ "images/assistant/stand-santa/myua_normal.webp": {
+  "src": "2ea51a5dc44b6151",
+  "out": "images/small-art/assistant/stand-santa/myua_normal.webp",
+  "w": 892,
+  "h": 1100,
+  "where": "事件簿の立ち絵(Android の軽い表示だけ)"
+ },
+ "images/assistant/stand-santa/myua_surprise.webp": {
+  "src": "1807364169b8062f",
+  "out": "images/small-art/assistant/stand-santa/myua_surprise.webp",
+  "w": 892,
+  "h": 1100,
+  "where": "事件簿の立ち絵(Android の軽い表示だけ)"
+ },
+ "images/assistant/stand-santa/myua_troubled.webp": {
+  "src": "c17e25b95602eabe",
+  "out": "images/small-art/assistant/stand-santa/myua_troubled.webp",
+  "w": 892,
+  "h": 1100,
+  "where": "事件簿の立ち絵(Android の軽い表示だけ)"
+ },
+ "images/assistant/stand-santa/myua_wink.webp": {
+  "src": "bdcf3a95112b26ed",
+  "out": "images/small-art/assistant/stand-santa/myua_wink.webp",
+  "w": 892,
+  "h": 1100,
+  "where": "事件簿の立ち絵(Android の軽い表示だけ)"
+ },
+ "images/assistant/stand-santa/sorashido_angry.webp": {
+  "src": "cda2c84980278897",
+  "out": "images/small-art/assistant/stand-santa/sorashido_angry.webp",
+  "w": 1100,
+  "h": 1081,
+  "where": "事件簿の立ち絵(Android の軽い表示だけ)"
+ },
+ "images/assistant/stand-santa/sorashido_crying.webp": {
+  "src": "055c8e6ccb0a686e",
+  "out": "images/small-art/assistant/stand-santa/sorashido_crying.webp",
+  "w": 1100,
+  "h": 1081,
+  "where": "事件簿の立ち絵(Android の軽い表示だけ)"
+ },
+ "images/assistant/stand-santa/sorashido_excited.webp": {
+  "src": "0ae3b149338ee2c4",
+  "out": "images/small-art/assistant/stand-santa/sorashido_excited.webp",
+  "w": 1100,
+  "h": 1081,
+  "where": "事件簿の立ち絵(Android の軽い表示だけ)"
+ },
+ "images/assistant/stand-santa/sorashido_happy.webp": {
+  "src": "d50feb55f19b697e",
+  "out": "images/small-art/assistant/stand-santa/sorashido_happy.webp",
+  "w": 1100,
+  "h": 1081,
+  "where": "事件簿の立ち絵(Android の軽い表示だけ)"
+ },
+ "images/assistant/stand-santa/sorashido_normal.webp": {
+  "src": "653808aca7bbc785",
+  "out": "images/small-art/assistant/stand-santa/sorashido_normal.webp",
+  "w": 1100,
+  "h": 1081,
+  "where": "事件簿の立ち絵(Android の軽い表示だけ)"
+ },
+ "images/assistant/stand-santa/sorashido_surprise.webp": {
+  "src": "301059e034217a0a",
+  "out": "images/small-art/assistant/stand-santa/sorashido_surprise.webp",
+  "w": 1100,
+  "h": 1081,
+  "where": "事件簿の立ち絵(Android の軽い表示だけ)"
+ },
+ "images/assistant/stand-santa/sorashido_troubled.webp": {
+  "src": "890bcac8482655a3",
+  "out": "images/small-art/assistant/stand-santa/sorashido_troubled.webp",
+  "w": 1100,
+  "h": 1081,
+  "where": "事件簿の立ち絵(Android の軽い表示だけ)"
+ },
+ "images/assistant/stand-santa/sorashido_wink.webp": {
+  "src": "c928afe731d25103",
+  "out": "images/small-art/assistant/stand-santa/sorashido_wink.webp",
+  "w": 1100,
+  "h": 1081,
+  "where": "事件簿の立ち絵(Android の軽い表示だけ)"
+ },
+ "images/assistant/santa/dra_angry.webp": {
+  "src": "a949be560bbd6ebd",
+  "out": "images/small-art/assistant/santa/dra_angry.webp",
+  "w": 800,
+  "h": 800,
+  "where": "事件簿のドラの顔(Android の軽い表示だけ)"
+ },
+ "images/assistant/santa/dra_crying.webp": {
+  "src": "c7d8d15fafadb77a",
+  "out": "images/small-art/assistant/santa/dra_crying.webp",
+  "w": 800,
+  "h": 800,
+  "where": "事件簿のドラの顔(Android の軽い表示だけ)"
+ },
+ "images/assistant/santa/dra_excited.webp": {
+  "src": "96a8fa901e1f174e",
+  "out": "images/small-art/assistant/santa/dra_excited.webp",
+  "w": 800,
+  "h": 800,
+  "where": "事件簿のドラの顔(Android の軽い表示だけ)"
+ },
+ "images/assistant/santa/dra_happy.webp": {
+  "src": "8e9123fd4c21062b",
+  "out": "images/small-art/assistant/santa/dra_happy.webp",
+  "w": 800,
+  "h": 800,
+  "where": "事件簿のドラの顔(Android の軽い表示だけ)"
+ },
+ "images/assistant/santa/dra_normal.webp": {
+  "src": "77b47ebcf4c91515",
+  "out": "images/small-art/assistant/santa/dra_normal.webp",
+  "w": 800,
+  "h": 800,
+  "where": "事件簿のドラの顔(Android の軽い表示だけ)"
+ },
+ "images/assistant/santa/dra_sleep.webp": {
+  "src": "b524887cf57596d3",
+  "out": "images/small-art/assistant/santa/dra_sleep.webp",
+  "w": 800,
+  "h": 800,
+  "where": "事件簿のドラの顔(Android の軽い表示だけ)"
+ },
+ "images/assistant/santa/dra_surprise.webp": {
+  "src": "56314290d4a4aeb0",
+  "out": "images/small-art/assistant/santa/dra_surprise.webp",
+  "w": 800,
+  "h": 800,
+  "where": "事件簿のドラの顔(Android の軽い表示だけ)"
+ },
+ "images/assistant/santa/dra_troubled.webp": {
+  "src": "868d9e4d888b4bee",
+  "out": "images/small-art/assistant/santa/dra_troubled.webp",
+  "w": 800,
+  "h": 800,
+  "where": "事件簿のドラの顔(Android の軽い表示だけ)"
+ },
+ "images/assistant/santa/dra_wink.webp": {
+  "src": "353a806898092ab0",
+  "out": "images/small-art/assistant/santa/dra_wink.webp",
+  "w": 800,
+  "h": 800,
+  "where": "事件簿のドラの顔(Android の軽い表示だけ)"
  }
 }
