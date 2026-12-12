@@ -1226,6 +1226,7 @@ const xmasNovelRowWho = (row, scene) => {
   const alt = typeof XMAS_NOVEL_PAST_FACE_ALT !== 'undefined' && XMAS_NOVEL_PAST_FACE_ALT[id] ? XMAS_NOVEL_PAST_FACE_ALT[id][row.e] : '';
   return alt || id;
 };
+const xmasNovelLiteSrc = src => typeof MH_LITE_FX !== 'undefined' && MH_LITE_FX && typeof mhSmallArt === 'function' ? mhSmallArt(src) : src;
 const xmasNovelFigureSrc = (who, e) => {
   const c = xmasNovelCastOf(who);
   if (!c) return null;
@@ -1234,12 +1235,12 @@ const xmasNovelFigureSrc = (who, e) => {
     const dir = typeof STORY_OUTFIT_DIRS !== 'undefined' && STORY_OUTFIT_DIRS && STORY_OUTFIT_DIRS.santa ? STORY_OUTFIT_DIRS.santa : '';
     if (!dir) return null;
     if (who === 'dra') return {
-      src: typeof assistantArtFile === 'function' ? assistantArtFile(`${dir}/dra_${face}.PNG`) : `${dir}/dra_${face}.PNG`,
+      src: xmasNovelLiteSrc(typeof assistantArtFile === 'function' ? assistantArtFile(`${dir}/dra_${face}.PNG`) : `${dir}/dra_${face}.PNG`),
       face: true
     };
     const art = p => typeof assistantArtFile === 'function' ? assistantArtFile(p) : p;
     return {
-      src: art(`${dir.replace(/\/santa$/, '/stand-santa')}/${who}_${face}.png`),
+      src: xmasNovelLiteSrc(art(`${dir.replace(/\/santa$/, '/stand-santa')}/${who}_${face}.png`)),
       fallback: art(`${dir}/${who}_${face}.PNG`)
     };
   }
@@ -5270,7 +5271,7 @@ const xmasNovelDateText = iso => {
   const p2 = n => String(n).padStart(2, '0');
   return `${d.getUTCFullYear()}/${p2(d.getUTCMonth() + 1)}/${p2(d.getUTCDate())} ${p2(d.getUTCHours())}:${p2(d.getUTCMinutes())}`;
 };
-const XMAS_NOVEL_WARM_MAX = 12;
+const XMAS_NOVEL_WARM_MAX = typeof MH_LITE_FX !== 'undefined' && MH_LITE_FX ? 4 : 12;
 const XMAS_NOVEL_WARM_AHEAD = 8;
 const xmasNovelWarmed = new Map();
 const xmasNovelWarm = src => {
@@ -5285,7 +5286,7 @@ const xmasNovelWarm = src => {
     const im = new Image();
     im.decoding = 'async';
     im.src = src;
-    if (typeof im.decode === 'function') im.decode().catch(() => {});
+    if (typeof im.decode === 'function' && !(typeof MH_LITE_FX !== 'undefined' && MH_LITE_FX)) im.decode().catch(() => {});
     xmasNovelWarmed.set(src, im);
   } catch (e) {
     return;

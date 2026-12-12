@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: d65eac3dce30bed2
+// source-sha256: fd158b9b3090f12d
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -13,7 +13,9 @@ const {
   useRef,
   useContext
 } = React;
+const MH_SMALL_ART_NOVEL = ['images/small-art/assistant/stand-santa/atsu_angry.webp', 'images/small-art/assistant/stand-santa/atsu_crying.webp', 'images/small-art/assistant/stand-santa/atsu_excited.webp', 'images/small-art/assistant/stand-santa/atsu_happy.webp', 'images/small-art/assistant/stand-santa/atsu_normal.webp', 'images/small-art/assistant/stand-santa/atsu_surprise.webp', 'images/small-art/assistant/stand-santa/atsu_troubled.webp', 'images/small-art/assistant/stand-santa/atsu_wink.webp', 'images/small-art/assistant/stand-santa/erubin_angry.webp', 'images/small-art/assistant/stand-santa/erubin_crying.webp', 'images/small-art/assistant/stand-santa/erubin_excited.webp', 'images/small-art/assistant/stand-santa/erubin_happy.webp', 'images/small-art/assistant/stand-santa/erubin_normal.webp', 'images/small-art/assistant/stand-santa/erubin_surprise.webp', 'images/small-art/assistant/stand-santa/erubin_troubled.webp', 'images/small-art/assistant/stand-santa/erubin_wink.webp', 'images/small-art/assistant/stand-santa/kiki_angry.webp', 'images/small-art/assistant/stand-santa/kiki_crying.webp', 'images/small-art/assistant/stand-santa/kiki_excited.webp', 'images/small-art/assistant/stand-santa/kiki_happy.webp', 'images/small-art/assistant/stand-santa/kiki_normal.webp', 'images/small-art/assistant/stand-santa/kiki_surprise.webp', 'images/small-art/assistant/stand-santa/kiki_troubled.webp', 'images/small-art/assistant/stand-santa/kiki_wink.webp', 'images/small-art/assistant/stand-santa/kyuko_angry.webp', 'images/small-art/assistant/stand-santa/kyuko_crying.webp', 'images/small-art/assistant/stand-santa/kyuko_excited.webp', 'images/small-art/assistant/stand-santa/kyuko_happy.webp', 'images/small-art/assistant/stand-santa/kyuko_normal.webp', 'images/small-art/assistant/stand-santa/kyuko_surprise.webp', 'images/small-art/assistant/stand-santa/kyuko_troubled.webp', 'images/small-art/assistant/stand-santa/kyuko_wink.webp', 'images/small-art/assistant/stand-santa/momosuke_angry.webp', 'images/small-art/assistant/stand-santa/momosuke_crying.webp', 'images/small-art/assistant/stand-santa/momosuke_excited.webp', 'images/small-art/assistant/stand-santa/momosuke_happy.webp', 'images/small-art/assistant/stand-santa/momosuke_normal.webp', 'images/small-art/assistant/stand-santa/momosuke_surprise.webp', 'images/small-art/assistant/stand-santa/momosuke_troubled.webp', 'images/small-art/assistant/stand-santa/momosuke_wink.webp', 'images/small-art/assistant/stand-santa/myua_angry.webp', 'images/small-art/assistant/stand-santa/myua_crying.webp', 'images/small-art/assistant/stand-santa/myua_excited.webp', 'images/small-art/assistant/stand-santa/myua_happy.webp', 'images/small-art/assistant/stand-santa/myua_normal.webp', 'images/small-art/assistant/stand-santa/myua_surprise.webp', 'images/small-art/assistant/stand-santa/myua_troubled.webp', 'images/small-art/assistant/stand-santa/myua_wink.webp', 'images/small-art/assistant/stand-santa/sorashido_angry.webp', 'images/small-art/assistant/stand-santa/sorashido_crying.webp', 'images/small-art/assistant/stand-santa/sorashido_excited.webp', 'images/small-art/assistant/stand-santa/sorashido_happy.webp', 'images/small-art/assistant/stand-santa/sorashido_normal.webp', 'images/small-art/assistant/stand-santa/sorashido_surprise.webp', 'images/small-art/assistant/stand-santa/sorashido_troubled.webp', 'images/small-art/assistant/stand-santa/sorashido_wink.webp', 'images/small-art/assistant/santa/dra_angry.webp', 'images/small-art/assistant/santa/dra_crying.webp', 'images/small-art/assistant/santa/dra_excited.webp', 'images/small-art/assistant/santa/dra_happy.webp', 'images/small-art/assistant/santa/dra_normal.webp', 'images/small-art/assistant/santa/dra_sleep.webp', 'images/small-art/assistant/santa/dra_surprise.webp', 'images/small-art/assistant/santa/dra_troubled.webp', 'images/small-art/assistant/santa/dra_wink.webp'];
 const MH_SMALL_ART = Object.freeze({
+  ...Object.fromEntries(MH_SMALL_ART_NOVEL.map(v => [v.split('?')[0].replace(/^images\/small-art\//, 'images/'), v])),
   'images/enemies/santa-black.png': 'images/small-art/enemies/santa-black.png',
   'images/enemies/santa-red.png': 'images/small-art/enemies/santa-red.png',
   'images/story-bg/monhero_plaza.jpg': 'images/small-art/story-bg/monhero_plaza.jpg',
@@ -12789,6 +12791,13 @@ const Audio_ = (() => {
     stop: null
   };
   let nvAmbWant = 'none';
+  const dropNvAmbRecs = old => {
+    if (!androidDevice() || !old || !Array.isArray(old.recSrcs)) return;
+    const keep = nvAmb && nvAmb.recSrcs || [];
+    old.recSrcs.forEach(src => {
+      if (!keep.includes(src) && !loadingBuffers.has(src)) buffers.delete(src);
+    });
+  };
   const nvAmbient = async kindIn => {
     const kind = kindIn || 'none';
     nvAmbWant = kind;
@@ -13199,6 +13208,7 @@ const Audio_ = (() => {
         }
       });
       me.clockOnClockBus = !!gc;
+      me.recSrcs = layers.map(n => n.replace(/-$/, '')).filter(n => /^rec:/.test(n)).map(n => NV_AMB_REC[n.slice(4)]).filter(Boolean);
       me.stop = () => {
         timers.forEach(id => {
           clearTimeout(id);
@@ -13222,6 +13232,7 @@ const Audio_ = (() => {
               x.dispose();
             } catch (e) {}
           });
+          dropNvAmbRecs(me);
         }, 1400);
       };
     } catch (e) {
@@ -207512,6 +207523,7 @@ const xmasNovelRowWho = (row, scene) => {
   const alt = typeof XMAS_NOVEL_PAST_FACE_ALT !== 'undefined' && XMAS_NOVEL_PAST_FACE_ALT[id] ? XMAS_NOVEL_PAST_FACE_ALT[id][row.e] : '';
   return alt || id;
 };
+const xmasNovelLiteSrc = src => typeof MH_LITE_FX !== 'undefined' && MH_LITE_FX && typeof mhSmallArt === 'function' ? mhSmallArt(src) : src;
 const xmasNovelFigureSrc = (who, e) => {
   const c = xmasNovelCastOf(who);
   if (!c) return null;
@@ -207520,12 +207532,12 @@ const xmasNovelFigureSrc = (who, e) => {
     const dir = typeof STORY_OUTFIT_DIRS !== 'undefined' && STORY_OUTFIT_DIRS && STORY_OUTFIT_DIRS.santa ? STORY_OUTFIT_DIRS.santa : '';
     if (!dir) return null;
     if (who === 'dra') return {
-      src: typeof assistantArtFile === 'function' ? assistantArtFile(`${dir}/dra_${face}.PNG`) : `${dir}/dra_${face}.PNG`,
+      src: xmasNovelLiteSrc(typeof assistantArtFile === 'function' ? assistantArtFile(`${dir}/dra_${face}.PNG`) : `${dir}/dra_${face}.PNG`),
       face: true
     };
     const art = p => typeof assistantArtFile === 'function' ? assistantArtFile(p) : p;
     return {
-      src: art(`${dir.replace(/\/santa$/, '/stand-santa')}/${who}_${face}.png`),
+      src: xmasNovelLiteSrc(art(`${dir.replace(/\/santa$/, '/stand-santa')}/${who}_${face}.png`)),
       fallback: art(`${dir}/${who}_${face}.PNG`)
     };
   }
@@ -211556,7 +211568,7 @@ const xmasNovelDateText = iso => {
   const p2 = n => String(n).padStart(2, '0');
   return `${d.getUTCFullYear()}/${p2(d.getUTCMonth() + 1)}/${p2(d.getUTCDate())} ${p2(d.getUTCHours())}:${p2(d.getUTCMinutes())}`;
 };
-const XMAS_NOVEL_WARM_MAX = 12;
+const XMAS_NOVEL_WARM_MAX = typeof MH_LITE_FX !== 'undefined' && MH_LITE_FX ? 4 : 12;
 const XMAS_NOVEL_WARM_AHEAD = 8;
 const xmasNovelWarmed = new Map();
 const xmasNovelWarm = src => {
@@ -211571,7 +211583,7 @@ const xmasNovelWarm = src => {
     const im = new Image();
     im.decoding = 'async';
     im.src = src;
-    if (typeof im.decode === 'function') im.decode().catch(() => {});
+    if (typeof im.decode === 'function' && !(typeof MH_LITE_FX !== 'undefined' && MH_LITE_FX)) im.decode().catch(() => {});
     xmasNovelWarmed.set(src, im);
   } catch (e) {
     return;

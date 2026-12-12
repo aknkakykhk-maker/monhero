@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: 6205e2efa1dbc361
+// generated-sha256: 3bb751d60eb3e774
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -24,7 +24,77 @@ const { useState, useEffect, useCallback, useMemo, useRef, useContext } = React;
 // 小さく出している大きな絵の「出す大きさに合わせた版」(2026-12-10 r1210-027 社長の選択「絵＋事件簿の先読み」)。
 //   作るのは tools/image/make-small-art.js(元の絵は残す・images/small-art/ に別に置く)。使う所でだけ mhSmallArt(src) を通す。
 //   表に無い絵・?v= の付いた元の絵も、表にあれば小さい版を返す。それ以外はそのまま返す
+// 事件簿の立ち絵・ドラの顔の小さい版(Android の軽い表示だけ・79-screen-xmas-novel.jsx の xmasNovelLiteSrc・r1210-002 追記5)。
+//   元の絵の場所は小さい版の場所から作る(助手の絵の場所を画面のコードへ直に書かない・assistant-check)
+const MH_SMALL_ART_NOVEL=[
+  'images/small-art/assistant/stand-santa/atsu_angry.webp',
+  'images/small-art/assistant/stand-santa/atsu_crying.webp',
+  'images/small-art/assistant/stand-santa/atsu_excited.webp',
+  'images/small-art/assistant/stand-santa/atsu_happy.webp',
+  'images/small-art/assistant/stand-santa/atsu_normal.webp',
+  'images/small-art/assistant/stand-santa/atsu_surprise.webp',
+  'images/small-art/assistant/stand-santa/atsu_troubled.webp',
+  'images/small-art/assistant/stand-santa/atsu_wink.webp',
+  'images/small-art/assistant/stand-santa/erubin_angry.webp',
+  'images/small-art/assistant/stand-santa/erubin_crying.webp',
+  'images/small-art/assistant/stand-santa/erubin_excited.webp',
+  'images/small-art/assistant/stand-santa/erubin_happy.webp',
+  'images/small-art/assistant/stand-santa/erubin_normal.webp',
+  'images/small-art/assistant/stand-santa/erubin_surprise.webp',
+  'images/small-art/assistant/stand-santa/erubin_troubled.webp',
+  'images/small-art/assistant/stand-santa/erubin_wink.webp',
+  'images/small-art/assistant/stand-santa/kiki_angry.webp',
+  'images/small-art/assistant/stand-santa/kiki_crying.webp',
+  'images/small-art/assistant/stand-santa/kiki_excited.webp',
+  'images/small-art/assistant/stand-santa/kiki_happy.webp',
+  'images/small-art/assistant/stand-santa/kiki_normal.webp',
+  'images/small-art/assistant/stand-santa/kiki_surprise.webp',
+  'images/small-art/assistant/stand-santa/kiki_troubled.webp',
+  'images/small-art/assistant/stand-santa/kiki_wink.webp',
+  'images/small-art/assistant/stand-santa/kyuko_angry.webp',
+  'images/small-art/assistant/stand-santa/kyuko_crying.webp',
+  'images/small-art/assistant/stand-santa/kyuko_excited.webp',
+  'images/small-art/assistant/stand-santa/kyuko_happy.webp',
+  'images/small-art/assistant/stand-santa/kyuko_normal.webp',
+  'images/small-art/assistant/stand-santa/kyuko_surprise.webp',
+  'images/small-art/assistant/stand-santa/kyuko_troubled.webp',
+  'images/small-art/assistant/stand-santa/kyuko_wink.webp',
+  'images/small-art/assistant/stand-santa/momosuke_angry.webp',
+  'images/small-art/assistant/stand-santa/momosuke_crying.webp',
+  'images/small-art/assistant/stand-santa/momosuke_excited.webp',
+  'images/small-art/assistant/stand-santa/momosuke_happy.webp',
+  'images/small-art/assistant/stand-santa/momosuke_normal.webp',
+  'images/small-art/assistant/stand-santa/momosuke_surprise.webp',
+  'images/small-art/assistant/stand-santa/momosuke_troubled.webp',
+  'images/small-art/assistant/stand-santa/momosuke_wink.webp',
+  'images/small-art/assistant/stand-santa/myua_angry.webp',
+  'images/small-art/assistant/stand-santa/myua_crying.webp',
+  'images/small-art/assistant/stand-santa/myua_excited.webp',
+  'images/small-art/assistant/stand-santa/myua_happy.webp',
+  'images/small-art/assistant/stand-santa/myua_normal.webp',
+  'images/small-art/assistant/stand-santa/myua_surprise.webp',
+  'images/small-art/assistant/stand-santa/myua_troubled.webp',
+  'images/small-art/assistant/stand-santa/myua_wink.webp',
+  'images/small-art/assistant/stand-santa/sorashido_angry.webp',
+  'images/small-art/assistant/stand-santa/sorashido_crying.webp',
+  'images/small-art/assistant/stand-santa/sorashido_excited.webp',
+  'images/small-art/assistant/stand-santa/sorashido_happy.webp',
+  'images/small-art/assistant/stand-santa/sorashido_normal.webp',
+  'images/small-art/assistant/stand-santa/sorashido_surprise.webp',
+  'images/small-art/assistant/stand-santa/sorashido_troubled.webp',
+  'images/small-art/assistant/stand-santa/sorashido_wink.webp',
+  'images/small-art/assistant/santa/dra_angry.webp',
+  'images/small-art/assistant/santa/dra_crying.webp',
+  'images/small-art/assistant/santa/dra_excited.webp',
+  'images/small-art/assistant/santa/dra_happy.webp',
+  'images/small-art/assistant/santa/dra_normal.webp',
+  'images/small-art/assistant/santa/dra_sleep.webp',
+  'images/small-art/assistant/santa/dra_surprise.webp',
+  'images/small-art/assistant/santa/dra_troubled.webp',
+  'images/small-art/assistant/santa/dra_wink.webp',
+];
 const MH_SMALL_ART=Object.freeze({
+  ...Object.fromEntries(MH_SMALL_ART_NOVEL.map((v)=>[v.split('?')[0].replace(/^images\/small-art\//,'images/'),v])),
   'images/enemies/santa-black.png':'images/small-art/enemies/santa-black.png',
   'images/enemies/santa-red.png':'images/small-art/enemies/santa-red.png',
   'images/story-bg/monhero_plaza.jpg':'images/small-art/story-bg/monhero_plaza.jpg',
@@ -8212,6 +8282,12 @@ const Audio_ = (() => {
   //   同じ kind なら何もしない。続けて呼ばれても、いちばんあとの kind だけが鳴る(待っている間に替わった物は作らない)
   let nvAmb = { kind: 'none', stop: null };
   let nvAmbWant = 'none'; // 頼まれている環境音(音がまだ使えず鳴らせなかった物も覚えておき、nvAmbientResume で鳴らし直す)
+  // 場所の音の録音(ほどくと1本 20〜35MB)を、Android では場所が変わったら手放す(r1210-002 追記5・事件簿を読み進めると描画のメモリがたまって落ちていた)
+  const dropNvAmbRecs = (old) => {
+    if (!androidDevice() || !old || !Array.isArray(old.recSrcs)) return;
+    const keep = (nvAmb && nvAmb.recSrcs) || [];
+    old.recSrcs.forEach((src) => { if (!keep.includes(src) && !loadingBuffers.has(src)) buffers.delete(src); });
+  };
   const nvAmbient = async (kindIn) => {
     const kind = kindIn || 'none';
     nvAmbWant = kind;
@@ -8368,10 +8444,12 @@ const Audio_ = (() => {
       });
       [g, gc].forEach((x) => { if (x) { const top = x === g ? gTop : 1; try { x.gain.rampTo(top, 1.5); } catch (e) { x.gain.value = top; } } });
       me.clockOnClockBus = !!gc; // 検査が見る印(柱時計の層が「時計の音」の口を通っているか)
+      // 録音の層の音。Android では場所が変わったら手放す(dropNvAmbRecs)
+      me.recSrcs = layers.map((n) => n.replace(/-$/, '')).filter((n) => /^rec:/.test(n)).map((n) => NV_AMB_REC[n.slice(4)]).filter(Boolean);
       me.stop = () => {
         timers.forEach((id) => { clearTimeout(id); clearInterval(id); });
         [g, gc].forEach((x) => { if (x) { try { x.gain.rampTo(0, 1.2); } catch (e) { x.gain.value = 0; } } });
-        setTimeout(() => { nodes.forEach((x) => { try { if (x.stop) x.stop(); } catch (e) {} try { x.dispose(); } catch (e) {} }); }, 1400);
+        setTimeout(() => { nodes.forEach((x) => { try { if (x.stop) x.stop(); } catch (e) {} try { x.dispose(); } catch (e) {} }); dropNvAmbRecs(me); }, 1400);
       };
     } catch (e) { nodes.forEach((x) => { try { x.dispose(); } catch (e2) {} }); if (nvAmb === me) nvAmb = { kind: 'none', stop: null }; }
   };
@@ -91012,6 +91090,9 @@ const xmasNovelRowWho = (row, scene) => {
   const alt = typeof XMAS_NOVEL_PAST_FACE_ALT !== 'undefined' && XMAS_NOVEL_PAST_FACE_ALT[id] ? XMAS_NOVEL_PAST_FACE_ALT[id][row.e] : '';
   return alt || id;
 };
+// Android の軽い表示(r1210-002 追記5): 立ち絵・ドラの顔は、出す大きさに合わせた小さい版(images/small-art/・tools/image/make-small-art.js)を使う。
+//   原寸の立ち絵は1枚ほどくと 13MB あり、読み進めるとほどいた絵がたまって Android の描画が落ちていた。Android 以外は元の絵のまま
+const xmasNovelLiteSrc = (src) => (typeof MH_LITE_FX !== 'undefined' && MH_LITE_FX && typeof mhSmallArt === 'function' ? mhSmallArt(src) : src);
 const xmasNovelFigureSrc = (who, e) => {
   const c = xmasNovelCastOf(who);
   if (!c) return null;
@@ -91020,9 +91101,9 @@ const xmasNovelFigureSrc = (who, e) => {
   if (c.kind === 'assistant') {
     const dir = typeof STORY_OUTFIT_DIRS !== 'undefined' && STORY_OUTFIT_DIRS && STORY_OUTFIT_DIRS.santa ? STORY_OUTFIT_DIRS.santa : '';
     if (!dir) return null;
-    if (who === 'dra') return { src: typeof assistantArtFile === 'function' ? assistantArtFile(`${dir}/dra_${face}.PNG`) : `${dir}/dra_${face}.PNG`, face: true };
+    if (who === 'dra') return { src: xmasNovelLiteSrc(typeof assistantArtFile === 'function' ? assistantArtFile(`${dir}/dra_${face}.PNG`) : `${dir}/dra_${face}.PNG`), face: true };
     const art = (p) => (typeof assistantArtFile === 'function' ? assistantArtFile(p) : p); // 重い絵は WebP(r1126-095)
-    return { src: art(`${dir.replace(/\/santa$/, '/stand-santa')}/${who}_${face}.png`), fallback: art(`${dir}/${who}_${face}.PNG`) };
+    return { src: xmasNovelLiteSrc(art(`${dir.replace(/\/santa$/, '/stand-santa')}/${who}_${face}.png`)), fallback: art(`${dir}/${who}_${face}.PNG`) };
   }
   if (c.kind === 'monster' || c.kind === 'guest') return { src: c.art };
   // ワトソンくんの表情差分(記録中・驚き・考え中・ひらめき・乱れ)。指定が無い行は「ふつう」
@@ -93062,7 +93143,8 @@ const xmasNovelDateText = (iso) => {
 //  ゲーム内ダウンロードは端末に「ファイル」を置くだけで、画面に出すときの読み込み・decode(絵をほどく)は、その絵を初めて出す送りで起きていた。
 //  そこで、これから数行のうちに出る立ち絵・背景(場面の終わりでは次の場面の頭も)を、送りの合間に先に読んで decode しておく。
 //  置き場(ダウンロード済み)から読むのはブラウザと Service Worker のふだんの取り方のまま。見た目・演出は変えない
-const XMAS_NOVEL_WARM_MAX = 12; // 手元に持つ数(ほどいた絵はメモリを食うので、近いぶんだけ)
+// Android の軽い表示では4枚まで(ほどいた絵が描画のメモリにたまって落ちていた・r1210-002 追記5)
+const XMAS_NOVEL_WARM_MAX = typeof MH_LITE_FX !== 'undefined' && MH_LITE_FX ? 4 : 12; // 手元に持つ数(ほどいた絵はメモリを食うので、近いぶんだけ)
 const XMAS_NOVEL_WARM_AHEAD = 8; // 何行先まで見るか
 const xmasNovelWarmed = new Map(); // src → Image(古い順)
 const xmasNovelWarm = (src) => {
@@ -93073,7 +93155,8 @@ const xmasNovelWarm = (src) => {
     const im = new Image();
     im.decoding = 'async';
     im.src = src;
-    if (typeof im.decode === 'function') im.decode().catch(() => { /* 読めない絵は、出すときの今までの扱い(影の形)に任せる */ });
+    // Android の軽い表示では、取ってくるだけでほどかない(ほどいた絵が描画のメモリにたまって落ちていた・r1210-002 追記5)
+    if (typeof im.decode === 'function' && !(typeof MH_LITE_FX !== 'undefined' && MH_LITE_FX)) im.decode().catch(() => { /* 読めない絵は、出すときの今までの扱い(影の形)に任せる */ });
     xmasNovelWarmed.set(src, im);
   } catch (e) { return; }
   while (xmasNovelWarmed.size > XMAS_NOVEL_WARM_MAX) xmasNovelWarmed.delete(xmasNovelWarmed.keys().next().value);
