@@ -2096,7 +2096,8 @@ const beatQuestTurnApply = (st0, perf, techId) => {
     const streak = fx.streak && t && m.lastTech === t.id ? Math.min(GC.streakMax, (m.streak || 0) + 1) : 0;
     m.lastTech = t ? t.id : '';
     m.streak = streak;
-    const gambleHit = !!fx.gamble && raw >= GC.gambleAt;
+    const ringRate = Number.isFinite(p.base) ? Math.max(0, Math.min(1, p.base)) : raw;
+    const gambleHit = !!fx.gamble && ringRate >= GC.gambleAt;
     const num = v => Number.isFinite(v) ? Math.max(0, v) : 0;
     const inscAdd = num(fx.marvUp) * Math.max(0, Math.min(1, num(p.marv))) + (p.full === true ? num(fx.fullUp) : 0);
     const gearMul = beatQuestGearAtkMul(fx, streak * GC.streakStep + (gambleHit ? GC.gambleUp : 0) + inscAdd) / beatQuestGearAtkMul(fx) * (fx.gamble && !gambleHit ? GC.gambleDown : 1);
@@ -2572,8 +2573,8 @@ const BEAT_QUEST_INSCS = Object.freeze([Object.freeze({
   id: 'great',
   name: 'GREAT 救い',
   max: 30,
-  fx: '',
-  live: false
+  fx: 'greatUp',
+  live: true
 }), Object.freeze({
   id: 'full',
   name: 'フルコンボ',
@@ -3009,7 +3010,7 @@ const beatQuestGearFx = (loadout, gear, memberKey) => {
     const it = byUid.get(slots[s.id]);
     const b = it && BEAT_QUEST_GEAR_BY_ID[it.base];
     if (!b) continue;
-    for (const [k, v] of Object.entries(beatQuestItemFx(it))) fx[k] = ['atk', 'hp', 'drop', 'foeHurt', 'guardUp', 'holdUp', 'flickUp', 'outerUp', 'marvUp', 'fullUp'].includes(k) ? (fx[k] || 0) + v : v;
+    for (const [k, v] of Object.entries(beatQuestItemFx(it))) fx[k] = ['atk', 'hp', 'drop', 'foeHurt', 'guardUp', 'holdUp', 'flickUp', 'outerUp', 'marvUp', 'fullUp', 'greatUp'].includes(k) ? (fx[k] || 0) + v : v;
   }
   return fx;
 };
@@ -3025,7 +3026,7 @@ const beatQuestItemScore = it => {
   if (!b) return -1;
   const fx = beatQuestItemFx(it),
     n = k => Number.isFinite(fx[k]) ? fx[k] : 0;
-  return (BEAT_QUEST_RARITY_RANK[b.rarity] || 0) * 1000 + Math.round((n('atk') + (n('hp') + n('guardUp') + n('marvUp')) * 0.5 + (n('holdUp') + n('flickUp') + n('outerUp') + n('fullUp')) * 0.25) * 1000) / 10;
+  return (BEAT_QUEST_RARITY_RANK[b.rarity] || 0) * 1000 + Math.round((n('atk') + (n('hp') + n('guardUp') + n('marvUp')) * 0.5 + (n('holdUp') + n('flickUp') + n('outerUp') + n('fullUp') + n('greatUp')) * 0.25) * 1000) / 10;
 };
 const beatQuestAutoEquip = (loadout, gear, memberKey) => {
   const items = gear && Array.isArray(gear.items) ? gear.items : [];
@@ -3056,11 +3057,12 @@ const beatQuestAutoEquip = (loadout, gear, memberKey) => {
   }, gear);
 };
 const beatQuestGearPerf = (perf, fx, notes, habit) => {
-  if (!fx || !Array.isArray(notes) || !notes.length || !(fx.outer || fx.hold || fx.flick || fx.holdUp || fx.flickUp || fx.outerUp)) return perf;
+  if (!fx || !Array.isArray(notes) || !notes.length || !(fx.outer || fx.hold || fx.flick || fx.holdUp || fx.flickUp || fx.outerUp || fx.greatUp)) return perf;
   const W = habit === 'sure' ? BEAT_QUEST_RATE_W_SURE : BEAT_QUEST_RATE_W;
+  const gp = Number.isFinite(fx.greatUp) ? Math.max(0, Math.min(1, fx.greatUp)) : 0;
   let sum = 0;
   for (const n of notes) {
-    let v = W[n.j] || 0;
+    let v = n.j === 'GREAT' && gp > 0 ? W.GREAT + gp * (W.EXCELLENT - W.GREAT) : W[n.j] || 0;
     if (fx.outer) v *= n.lane === 0 || n.lane === 5 ? 2 : n.lane === 2 || n.lane === 3 ? 0 : 1;
     if (fx.hold) v *= n.type === 'HOLD' ? 2 : n.type === 'TAP' ? 0.5 : 1;
     if (fx.flick) v *= n.type === 'FLICK' ? 2 : 0.8;
@@ -3071,7 +3073,8 @@ const beatQuestGearPerf = (perf, fx, notes, habit) => {
   }
   return {
     ...perf,
-    rate: Math.max(0, Math.min(1.5, sum / notes.length))
+    rate: Math.max(0, Math.min(1.5, sum / notes.length)),
+    base: perf && Number.isFinite(perf.rate) ? perf.rate : 0
   };
 };
 const beatQuestDropChoices = ({
@@ -4917,6 +4920,8 @@ const BEAT_QUEST_GEAR_CSS = `
 .mhqg-mats .shard{width:28px;height:28px}
 .mhqg-mats small{display:block;font-size:10px;color:#9aa6c8;line-height:1.2}
 .mhqg-mats small b{color:#eef2ff}.mhqg-mats small b.down{color:#f87171}
+.mhqg-mats small.wk{color:#7dd3fc;overflow:hidden;text-overflow:ellipsis}
+.mhqg-mats > div > span{min-width:0}
 .mhqg-warn{margin:0;font-size:11px;color:#fca5a5;text-align:center;white-space:nowrap;flex:none}
 .mhqg-tile .st{position:absolute;left:2px;top:2px;font-style:normal;font-size:11px;font-weight:900;line-height:14px;padding:0 3px;border-radius:6px;background:rgba(5,7,15,.85);color:#fb923c}
 .mhqg-stage.lit{background:repeating-conic-gradient(from 0deg at 50% 55%,rgba(253,224,71,.14) 0 10deg,transparent 10deg 30deg),#0a0f20}
@@ -5145,7 +5150,7 @@ const BQG_BOX = React.createElement("svg", {
   strokeWidth: "2.4",
   strokeLinecap: "round"
 }));
-const BQG_NUM_FX = Object.freeze([['atk', '攻撃'], ['hp', '体力'], ['guardUp', '防ぎ'], ['holdUp', '長押し'], ['flickUp', 'フリック'], ['outerUp', '外側レーン'], ['marvUp', 'MARVELOUS'], ['fullUp', 'フルコンボ']]);
+const BQG_NUM_FX = Object.freeze([['atk', '攻撃'], ['hp', '体力'], ['guardUp', '防ぎ'], ['holdUp', '長押し'], ['flickUp', 'フリック'], ['outerUp', '外側レーン'], ['marvUp', 'MARVELOUS'], ['fullUp', 'フルコンボ'], ['greatUp', 'GREAT 救い']]);
 const bqgPct = v => Math.round((Number(v) || 0) * 100);
 const bqgCmp = (it, curIt) => {
   const a = beatQuestItemFx(it),
@@ -6121,11 +6126,16 @@ const BeatQuestAwakeScreen = ({
     setSure(false);
     void beatQuestAwakenMember(key);
   };
-  const mat = (icon, name, have, need) => React.createElement("div", null, icon, React.createElement("span", null, name, React.createElement("small", {
+  const wk = beatQuestNormalizeWeekly(st.weekly, beatQuestWeekKey());
+  const left = k => Math.max(0, BEAT_QUEST_AWAKE_WEEKLY[k] - wk[k]);
+  const mat = (icon, name, have, need, k, from) => React.createElement("div", null, icon, React.createElement("span", null, name, React.createElement("small", {
     className: "num"
   }, React.createElement("b", {
     className: have < need ? 'down' : ''
-  }, have.toLocaleString()), " / ", need)));
+  }, have.toLocaleString()), " / ", need), React.createElement("small", {
+    className: "wk",
+    "data-beat-quest-awake-week": k
+  }, left(k) > 0 ? `今週あと${left(k)}(${from})` : '今週の分は受け取り済み')));
   const at = (base, cap) => beatQuestStatAt(base, cap).toLocaleString();
   return React.createElement("div", {
     "data-mh-screen": true,
@@ -6186,10 +6196,10 @@ const BeatQuestAwakeScreen = ({
   }, " ▶ ", at(sp.hp, nextCap)) : null))), c.cost ? React.createElement("div", {
     className: "mhqg-mats",
     "data-beat-quest-awake-mats": true
-  }, mat(BQG_SOUL, '覚醒の魂', st.mats.soul, c.cost.soul), mat(BQG_KEEPER, '番人の石', st.mats.keeper, c.cost.keeper)) : null, React.createElement("p", {
+  }, mat(BQG_SOUL, '覚醒の魂', st.mats.soul, c.cost.soul, 'soul', 'ボス'), mat(BQG_KEEPER, '番人の石', st.mats.keeper, c.cost.keeper, 'keeper', '回廊')) : null, React.createElement("p", {
     className: c.why === 'lv' || c.why === 'mats' ? 'mhqg-warn' : 'mhqg-note',
     "data-beat-quest-awake-why": c.why
-  }, c.why === 'max' ? '覚醒の段はここまで' : c.why === 'lv' ? `Lv.${c.cap} になると覚醒できる` : c.why === 'mats' ? '素材が足りない(魂は今週のボス・石は深層の番人)' : sure ? '素材は戻らない。もう一度押すと覚醒する' : '素材を使って Lv の上限を上げる')), React.createElement("div", {
+  }, c.why === 'max' ? '覚醒の段はここまで' : c.why === 'lv' ? `Lv.${c.cap} になると覚醒できる` : c.why === 'mats' ? '素材が足りない(魂は今週のボス・石は無限回廊の20階)' : sure ? '素材は戻らない。もう一度押すと覚醒する' : '素材を使って Lv の上限を上げる')), React.createElement("div", {
     className: "mhqg-ft"
   }, React.createElement(PlateButton, {
     "data-beat-quest-awake-go": true,

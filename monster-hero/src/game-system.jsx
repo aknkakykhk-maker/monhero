@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: 3825941eb3fdab14
+// generated-sha256: cee3204a1aad4dc0
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -46481,7 +46481,10 @@ const beatQuestTurnApply = (st0, perf, techId) => {
     const GC = BEAT_QUEST_GEAR_CAP;
     const streak = fx.streak && t && m.lastTech === t.id ? Math.min(GC.streakMax, (m.streak || 0) + 1) : 0;
     m.lastTech = t ? t.id : ''; m.streak = streak;
-    const gambleHit = !!fx.gamble && raw >= GC.gambleAt; // 賭けの指輪は叩いた成績そのもの(効き目ではなく)で見る
+    // 賭けの指輪は叩いた成績そのもの(効き目ではなく)で見る。装備で数え直した成績(GREAT 救い・長押しや外側の倍率)ではなく、数え直す前の素の成績(p.base)で見る
+    //   (少ない音の倍率だけで 95% を超えて、指輪の引き換えが消える、を作らない・VERIFIED.md §5 の残り)
+    const ringRate = Number.isFinite(p.base) ? Math.max(0, Math.min(1, p.base)) : raw;
+    const gambleHit = !!fx.gamble && ringRate >= GC.gambleAt;
     // 刻印 MARVELOUS(その刻印の数字 × MARVELOUS の割合)・フルコンボ(フルコンボの時だけその刻印の数字)も、その番の足し算として同じ上限に入れる
     const num = (v) => (Number.isFinite(v) ? Math.max(0, v) : 0);
     const inscAdd = num(fx.marvUp) * Math.max(0, Math.min(1, num(p.marv))) + (p.full === true ? num(fx.fullUp) : 0);
@@ -46656,7 +46659,7 @@ const BEAT_QUEST_INSCS = Object.freeze([
   Object.freeze({ id: 'outer', name: '外側レーン', max: 30, fx: 'outerUp', live: true }),
   Object.freeze({ id: 'tech', name: '技の威力', max: 30, fx: '', live: false }),
   Object.freeze({ id: 'marv', name: 'MARVELOUS', max: 40, fx: 'marvUp', live: true }),
-  Object.freeze({ id: 'great', name: 'GREAT 救い', max: 30, fx: '', live: false }),
+  Object.freeze({ id: 'great', name: 'GREAT 救い', max: 30, fx: 'greatUp', live: true }),
   Object.freeze({ id: 'full', name: 'フルコンボ', max: 50, fx: 'fullUp', live: true }),
 ]);
 const BEAT_QUEST_INSC_BY_ID = Object.freeze(Object.fromEntries(BEAT_QUEST_INSCS.map((x) => [x.id, x])));
@@ -46868,7 +46871,7 @@ const beatQuestGearFx = (loadout, gear, memberKey) => {
   const fx = {};
   for (const s of BEAT_QUEST_GEAR_SLOTS) {
     const it = byUid.get(slots[s.id]); const b = it && BEAT_QUEST_GEAR_BY_ID[it.base]; if (!b) continue;
-    for (const [k, v] of Object.entries(beatQuestItemFx(it))) fx[k] = ['atk', 'hp', 'drop', 'foeHurt', 'guardUp', 'holdUp', 'flickUp', 'outerUp', 'marvUp', 'fullUp'].includes(k) ? (fx[k] || 0) + v : v;
+    for (const [k, v] of Object.entries(beatQuestItemFx(it))) fx[k] = ['atk', 'hp', 'drop', 'foeHurt', 'guardUp', 'holdUp', 'flickUp', 'outerUp', 'marvUp', 'fullUp', 'greatUp'].includes(k) ? (fx[k] || 0) + v : v;
   }
   return fx;
 };
@@ -46880,7 +46883,7 @@ const beatQuestGearScore = (base) => (base ? (BEAT_QUEST_RARITY_RANK[base.rarity
 const beatQuestItemScore = (it) => {
   const b = it && BEAT_QUEST_GEAR_BY_ID[it.base]; if (!b) return -1;
   const fx = beatQuestItemFx(it), n = (k) => (Number.isFinite(fx[k]) ? fx[k] : 0);
-  return (BEAT_QUEST_RARITY_RANK[b.rarity] || 0) * 1000 + Math.round((n('atk') + (n('hp') + n('guardUp') + n('marvUp')) * 0.5 + (n('holdUp') + n('flickUp') + n('outerUp') + n('fullUp')) * 0.25) * 1000) / 10;
+  return (BEAT_QUEST_RARITY_RANK[b.rarity] || 0) * 1000 + Math.round((n('atk') + (n('hp') + n('guardUp') + n('marvUp')) * 0.5 + (n('holdUp') + n('flickUp') + n('outerUp') + n('fullUp') + n('greatUp')) * 0.25) * 1000) / 10;
 };
 // おすすめで付ける: その子の空いている枠・今より弱い枠に、ほかの子が付けていない物からいちばん強い物を入れる。返すのは新しい付け方
 const beatQuestAutoEquip = (loadout, gear, memberKey) => {
@@ -46899,11 +46902,13 @@ const beatQuestAutoEquip = (loadout, gear, memberKey) => {
 // 装備で成績の数え方を変える(味方の番)。notes … 演奏の結果のノーツごとの判定 [{ lane, type, j }]。成績は 0〜1.5
 //   habit … 技の型。精密は beatQuestPerfOf と同じ重み(GREAT 0.85・GOOD 0.55)で数え直す(装備を付けると精密の得が消えていたのを直した)
 const beatQuestGearPerf = (perf, fx, notes, habit) => {
-  if (!fx || !Array.isArray(notes) || !notes.length || !(fx.outer || fx.hold || fx.flick || fx.holdUp || fx.flickUp || fx.outerUp)) return perf;
+  if (!fx || !Array.isArray(notes) || !notes.length || !(fx.outer || fx.hold || fx.flick || fx.holdUp || fx.flickUp || fx.outerUp || fx.greatUp)) return perf;
   const W = habit === 'sure' ? BEAT_QUEST_RATE_W_SURE : BEAT_QUEST_RATE_W;
+  // 刻印 GREAT 救い: GREAT の重みを EXCELLENT へ p だけ寄せる(W_G + p×(W_EX − W_G)。p は 1 まで)。ほかの倍率の前に数える
+  const gp = Number.isFinite(fx.greatUp) ? Math.max(0, Math.min(1, fx.greatUp)) : 0;
   let sum = 0;
   for (const n of notes) {
-    let v = W[n.j] || 0;
+    let v = n.j === 'GREAT' && gp > 0 ? W.GREAT + gp * (W.EXCELLENT - W.GREAT) : (W[n.j] || 0);
     if (fx.outer) v *= n.lane === 0 || n.lane === 5 ? 2 : n.lane === 2 || n.lane === 3 ? 0 : 1;
     if (fx.hold) v *= n.type === 'HOLD' ? 2 : n.type === 'TAP' ? 0.5 : 1;
     if (fx.flick) v *= n.type === 'FLICK' ? 2 : 0.8;
@@ -46913,7 +46918,8 @@ const beatQuestGearPerf = (perf, fx, notes, habit) => {
     if (fx.outerUp && (n.lane === 0 || n.lane === 5)) v *= 1 + fx.outerUp;
     sum += v;
   }
-  return { ...perf, rate: Math.max(0, Math.min(1.5, sum / notes.length)) };
+  // base … 装備で数え直す前の素の成績(賭けの指輪の条件はこちらで見る・設計書 §B「95% を狙える技を選ぶ(腕前が出る)」)
+  return { ...perf, rate: Math.max(0, Math.min(1.5, sum / notes.length)), base: perf && Number.isFinite(perf.rate) ? perf.rate : 0 };
 };
 // 落とし物の候補(3つ・呪いの仮面で増える)。勝ったら・ミミックならレア以上が出やすい。rnd は 0〜1 を返す関数
 const beatQuestDropChoices = ({ won = true, mimic = false, extra = 0 } = {}, rnd = Math.random) => {
@@ -47840,6 +47846,8 @@ const BEAT_QUEST_GEAR_CSS = `
 .mhqg-mats .shard{width:28px;height:28px}
 .mhqg-mats small{display:block;font-size:10px;color:#9aa6c8;line-height:1.2}
 .mhqg-mats small b{color:#eef2ff}.mhqg-mats small b.down{color:#f87171}
+.mhqg-mats small.wk{color:#7dd3fc;overflow:hidden;text-overflow:ellipsis}
+.mhqg-mats > div > span{min-width:0}
 .mhqg-warn{margin:0;font-size:11px;color:#fca5a5;text-align:center;white-space:nowrap;flex:none}
 .mhqg-tile .st{position:absolute;left:2px;top:2px;font-style:normal;font-size:11px;font-weight:900;line-height:14px;padding:0 3px;border-radius:6px;background:rgba(5,7,15,.85);color:#fb923c}
 .mhqg-stage.lit{background:repeating-conic-gradient(from 0deg at 50% 55%,rgba(253,224,71,.14) 0 10deg,transparent 10deg 30deg),#0a0f20}
@@ -47986,7 +47994,7 @@ const BQG_BOX = (
   <svg viewBox="-2 -2 68 68" aria-hidden="true"><g stroke="#2b1a10" strokeWidth="2.6" strokeLinejoin="round"><rect x="9" y="24" width="46" height="32" rx="4" fill="#f5f0e5" /><path d="M6 12H58V26H6Z" fill="var(--rc)" /><rect x="27" y="19" width="10" height="14" rx="3" fill="#2b1a10" /></g><path d="M12 16H30" stroke="#fff" strokeOpacity=".55" strokeWidth="2.4" strokeLinecap="round" /></svg>
 );
 // 数字で比べられる効き目(攻撃・体力・防ぎ)。割合を % の整数で返す
-const BQG_NUM_FX = Object.freeze([['atk', '攻撃'], ['hp', '体力'], ['guardUp', '防ぎ'], ['holdUp', '長押し'], ['flickUp', 'フリック'], ['outerUp', '外側レーン'], ['marvUp', 'MARVELOUS'], ['fullUp', 'フルコンボ']]);
+const BQG_NUM_FX = Object.freeze([['atk', '攻撃'], ['hp', '体力'], ['guardUp', '防ぎ'], ['holdUp', '長押し'], ['flickUp', 'フリック'], ['outerUp', '外側レーン'], ['marvUp', 'MARVELOUS'], ['fullUp', 'フルコンボ'], ['greatUp', 'GREAT 救い']]);
 const bqgPct = (v) => Math.round((Number(v) || 0) * 100);
 // 札の右下に出す差(その子がいま付けている物に対して)。攻撃の差を先に、無ければ体力・防ぎ。差が無ければ 0
 const bqgCmp = (it, curIt) => { const a = beatQuestItemFx(it), c = curIt ? beatQuestItemFx(curIt) : {}; for (const [k] of BQG_NUM_FX) { const d = bqgPct(a[k]) - bqgPct(c[k]); if (d) return d; } return 0; };
@@ -48316,7 +48324,10 @@ const BeatQuestAwakeScreen = ({ st, m, who, onBack }) => {
   const done = !!(st.awake && st.awake.key === key && st.awake.n > shown);
   const nextCap = c.cost ? beatQuestLevelCap(c.aw + 1) : c.cap;
   const go = () => { if (!c.ok) return; if (!sure) { setSure(true); return; } setSure(false); void beatQuestAwakenMember(key); };
-  const mat = (icon, name, have, need) => <div>{icon}<span>{name}<small className="num"><b className={have < need ? 'down' : ''}>{have.toLocaleString()}</b> / {need}</small></span></div>;
+  // 今週あと何個受け取れるか(魂は今週のボスを倒すたび・石は無限回廊で演奏した階20。週の数は mh_beat_quest_weekly_v1)
+  const wk = beatQuestNormalizeWeekly(st.weekly, beatQuestWeekKey());
+  const left = (k) => Math.max(0, BEAT_QUEST_AWAKE_WEEKLY[k] - wk[k]);
+  const mat = (icon, name, have, need, k, from) => <div>{icon}<span>{name}<small className="num"><b className={have < need ? 'down' : ''}>{have.toLocaleString()}</b> / {need}</small><small className="wk" data-beat-quest-awake-week={k}>{left(k) > 0 ? `今週あと${left(k)}(${from})` : '今週の分は受け取り済み'}</small></span></div>;
   const at = (base, cap) => beatQuestStatAt(base, cap).toLocaleString();
   return (
     <div data-mh-screen data-beat-quest-gear="awake" className="mhqg"><BeatQuestGearStyle />
@@ -48336,8 +48347,8 @@ const BeatQuestAwakeScreen = ({ st, m, who, onBack }) => {
           <div><span>攻撃(上限の時)</span><b className="num">{at(sp.atk, c.cap)}{c.cost ? <em className="up"> ▶ {at(sp.atk, nextCap)}</em> : null}</b></div>
           <div><span>体力(上限の時)</span><b className="num">{at(sp.hp, c.cap)}{c.cost ? <em className="up"> ▶ {at(sp.hp, nextCap)}</em> : null}</b></div>
         </div>
-        {c.cost ? <div className="mhqg-mats" data-beat-quest-awake-mats>{mat(BQG_SOUL, '覚醒の魂', st.mats.soul, c.cost.soul)}{mat(BQG_KEEPER, '番人の石', st.mats.keeper, c.cost.keeper)}</div> : null}
-        <p className={c.why === 'lv' || c.why === 'mats' ? 'mhqg-warn' : 'mhqg-note'} data-beat-quest-awake-why={c.why}>{c.why === 'max' ? '覚醒の段はここまで' : c.why === 'lv' ? `Lv.${c.cap} になると覚醒できる` : c.why === 'mats' ? '素材が足りない(魂は今週のボス・石は深層の番人)' : sure ? '素材は戻らない。もう一度押すと覚醒する' : '素材を使って Lv の上限を上げる'}</p>
+        {c.cost ? <div className="mhqg-mats" data-beat-quest-awake-mats>{mat(BQG_SOUL, '覚醒の魂', st.mats.soul, c.cost.soul, 'soul', 'ボス')}{mat(BQG_KEEPER, '番人の石', st.mats.keeper, c.cost.keeper, 'keeper', '回廊')}</div> : null}
+        <p className={c.why === 'lv' || c.why === 'mats' ? 'mhqg-warn' : 'mhqg-note'} data-beat-quest-awake-why={c.why}>{c.why === 'max' ? '覚醒の段はここまで' : c.why === 'lv' ? `Lv.${c.cap} になると覚醒できる` : c.why === 'mats' ? '素材が足りない(魂は今週のボス・石は無限回廊の20階)' : sure ? '素材は戻らない。もう一度押すと覚醒する' : '素材を使って Lv の上限を上げる'}</p>
       </div>
       <div className="mhqg-ft"><PlateButton data-beat-quest-awake-go disabled={!c.ok} onClick={go}>{sure && c.ok ? '本当に覚醒する' : '覚醒する'}</PlateButton></div>
     </div>
