@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 92712127746e16c7
+// source-sha256: aa442f68996f6b82
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -10501,11 +10501,13 @@ const Audio_ = (() => {
         }
         return true;
       });
-      for (const k of Array.from(chunks.keys())) if (k !== 0 && (k < cur || k > next) && !live.some(x => x.k === k)) chunks.delete(k);
+      for (const k of Array.from(chunks.keys())) if ((k !== 0 || play.freeHead) && (k < cur || k > next) && !live.some(x => x.k === k)) chunks.delete(k);
     };
     return {
       duration,
-      head,
+      get head() {
+        return chunks.get(0)?.buffer;
+      },
       stats: () => ({
         ...stats,
         held: chunks.size
@@ -10521,6 +10523,7 @@ const Audio_ = (() => {
           o,
           out,
           onEnd,
+          freeHead: !!opts?.freeHead && !opts.loop,
           loop: !!(opts && opts.loop),
           loopAt: null
         };
@@ -10596,6 +10599,9 @@ const Audio_ = (() => {
       const dropGainEntry = () => {
         if (gainEntry) {
           activeRhythmGains.delete(gainEntry);
+          try {
+            gainEntry.node.disconnect();
+          } catch {}
           gainEntry = null;
         }
       };
@@ -10617,8 +10623,7 @@ const Audio_ = (() => {
           naturallyEnded = true;
           return false;
         }
-        const nextSource = ctx.createBufferSource(),
-          rhythmGain = ctx.createGain();
+        const rhythmGain = ctx.createGain();
         const raw = Math.max(0, Math.min(RHYTHM_VOLUME_MAX / 100, Number(rhythmVolumePct) / 100)) * safeTrackGain(track);
         dropGainEntry();
         gainEntry = {
@@ -10638,6 +10643,8 @@ const Audio_ = (() => {
             }
             playing = false;
             naturallyEnded = true;
+          }, {
+            freeHead: !loop && androidDevice()
           });
           if (t0 === false) {
             dropGainEntry();
@@ -10648,6 +10655,7 @@ const Audio_ = (() => {
           playing = true;
           return true;
         }
+        const nextSource = ctx.createBufferSource();
         nextSource.buffer = buffer;
         nextSource.loop = loop;
         nextSource.connect(rhythmGain);
@@ -36484,10 +36492,12 @@ const crashTrailSample = () => {
     const cs = document.getElementsByTagName('canvas');
     for (let k = 0; k < cs.length; k++) px += (cs[k].width || 0) * (cs[k].height || 0);
     out.c = Math.round(px / 100000) / 10;
+    if (document.querySelector('[data-xmas-novel="read"]')) out.layer = 'read';else if (document.querySelector('[data-xmas-novel]')) out.layer = 'book';else if (document.querySelector('[data-raid-jack-screen]')) out.layer = 'raid';else if (document.querySelector('[data-xmas-event]')) out.layer = 'event';
   } catch (e) {}
   return out;
 };
-const crashTrailText = v => typeof v === 'string' ? v.slice(0, 1500) : '';
+const CRASH_TRAIL_CHARS = 1500;
+const crashTrailText = v => typeof v === 'string' ? v.slice(0, CRASH_TRAIL_CHARS) : '';
 const crashWatchBuild = () => {
   try {
     return typeof window !== 'undefined' && typeof window.__mhBuildDate === 'string' ? window.__mhBuildDate.slice(0, 20) : '';
@@ -36513,12 +36523,13 @@ const CRASH_WATCH = (() => {
   };
   const stepNow = () => {
     const x = crashTrailSample();
-    step(`${sec()} ${(state.screen + (state.mode ? '/' + state.mode : '')).slice(0, 28) || '-'} m${state.mem == null ? '?' : state.mem} n${x.n == null ? '?' : x.n} i${x.i == null ? '?' : x.i} c${x.c == null ? '?' : x.c}`);
+    step(`${sec()} ${(state.screen + (state.mode ? '/' + state.mode : '')).slice(0, 28) || '-'} m${state.mem == null ? '?' : state.mem} n${x.n == null ? '?' : x.n} i${x.i == null ? '?' : x.i} c${x.c == null ? '?' : x.c}${x.layer ? ' ' + x.layer : ''}`);
   };
   try {
     const prev = crashWatchRead(CRASH_WATCH_KEY, null);
     const beat = prev && Number(prev.beat);
-    if (prev && typeof prev === 'object' && prev.open === true && Number.isFinite(beat) && Date.now() - beat >= 0 && Date.now() - beat < CRASH_WATCH_STALE_MS) {
+    const discarded = typeof document !== 'undefined' && document.wasDiscarded === true;
+    if (!discarded && prev && typeof prev === 'object' && prev.open === true && Number.isFinite(beat) && Date.now() - beat >= 0 && Date.now() - beat < CRASH_WATCH_STALE_MS) {
       const since = Number(prev.since);
       const log = crashLogNormalize(crashWatchRead(CRASH_LOG_KEY, []));
       log.unshift({
@@ -36539,6 +36550,11 @@ const CRASH_WATCH = (() => {
       crashWatchWrite(CRASH_LOG_KEY, crashLogNormalize(log));
     }
   } catch (e) {}
+  const trailText = () => {
+    const head = crashTrailHead();
+    while (state.trail.length && (head + ';' + state.trail.join(';')).length > CRASH_TRAIL_CHARS) state.trail.shift();
+    return [head, ...state.trail].join(';');
+  };
   const save = () => crashWatchWrite(CRASH_WATCH_KEY, {
     v: 1,
     open: state.open,
@@ -36549,16 +36565,22 @@ const CRASH_WATCH = (() => {
     mem: state.mem,
     song: state.song,
     ver: state.ver,
-    trail: crashTrailText([crashTrailHead(), ...state.trail].join(';'))
+    trail: trailText()
   });
   const visible = () => typeof document === 'undefined' || document.visibilityState !== 'hidden';
   state.open = visible();
   save();
   if (typeof document !== 'undefined') {
-    document.addEventListener('visibilitychange', () => {
+    const sync = () => {
       state.open = visible();
       save();
+    };
+    document.addEventListener('visibilitychange', sync);
+    document.addEventListener('freeze', () => {
+      state.open = false;
+      save();
     });
+    document.addEventListener('resume', sync);
   }
   if (typeof window !== 'undefined') {
     window.addEventListener('pagehide', () => {
@@ -205863,6 +205885,8 @@ const XMAS_NOVEL_PAPER_FONT_V = '5ae2820a27';
 const XMAS_NOVEL_CSS = `
 /* 事件簿を開いているあいだ、下に隠れた画面(HOME・イベントページ)のアニメを止める(台帳 r1126-115 追記11③)。
    見えないのに毎コマ動いて、送りのたびのスタイルの計算を重くしていた。閉じれば続きから動く */
+/* 全面を覆った後だけ、背後のイベントを描画対象から外す。DOM・スクロール位置・アニメの停止位置はそのまま。 */
+html.mh-nv-open body:has(> [data-xmas-novel-host] > .mh-nv) .mh-xmas-shell { visibility: hidden; }
 html.mh-nv-open body > :not([data-xmas-novel-host]), html.mh-nv-open body > :not([data-xmas-novel-host]) *,
 html.mh-nv-open body > :not([data-xmas-novel-host]) *::before, html.mh-nv-open body > :not([data-xmas-novel-host]) *::after { animation-play-state: paused !important; }
 .mh-nv { --nv-sat: env(safe-area-inset-top, 0px); --nv-top: max(16px, calc(var(--nv-sat) + 4px)); /* 上の帯の上端。ノッチ・ステータスバーの下に4px、安全域が0の端末でも16px(手がかりの数の印が上にはみ出す分も欠けない) */ position: fixed; inset: 0; z-index: 140; background: #02050d; color: #eef2ff; overflow: hidden; user-select: none; -webkit-user-select: none;
@@ -206197,10 +206221,12 @@ html.mh-nv-open body > :not([data-xmas-novel-host]) *::before, html.mh-nv-open b
 @keyframes mh-nv-gameover { 0% { opacity: 0; filter: blur(6px); transform: scale(1.3); } 60% { opacity: 1; filter: blur(0); transform: none; } }
 .mh-nv-red { color: #ff5a64; text-shadow: 0 0 12px rgba(255,0,30,.45), 0 2px 2px rgba(0,0,0,.6); }
 .mh-nv-boot { background: #030407; }
-.mh-nv-noise { position: absolute; inset: -20%; pointer-events: none; opacity: .13; z-index: 1;
+/* 最大移動幅は親の9.8%。余白20%→10%。160pxタイルの原点は親の-10%だけ補正。
+   背景位置の%は「幅 - 160px」基準なので160pxを加味する。移動率は140/120倍。 */
+.mh-nv-noise { position: absolute; inset: -10%; background-position: calc((-100% - 160px) / 12) calc((-100% - 160px) / 12); pointer-events: none; opacity: .13; z-index: 1;
   background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='160' height='160' filter='url(%23n)' opacity='.9'/></svg>");
   animation: mh-nv-noise .35s steps(3) infinite; }
-@keyframes mh-nv-noise { 0% { transform: translate(0, 0); } 33% { transform: translate(-7%, 4%); } 66% { transform: translate(5%, -6%); } 100% { transform: translate(0, 0); } }
+@keyframes mh-nv-noise { 0% { transform: translate(0, 0); } 33% { transform: translate(-8.166667%, 4.666667%); } 66% { transform: translate(5.833333%, -7%); } 100% { transform: translate(0, 0); } }
 .mh-nv-scan { position: absolute; inset: 0; pointer-events: none; z-index: 2; background: repeating-linear-gradient(0deg, rgba(0,0,0,.38) 0 1px, transparent 1px 3px); }
 .mh-nv-boot > .absolute { z-index: 3; }
 .mh-nv-boot .mh-nv-top { z-index: 6; } /* 閉じるボタンを本文の層より上に(押せるように) */
@@ -206387,10 +206413,12 @@ html.mh-nv-open body > :not([data-xmas-novel-host]) *::before, html.mh-nv-open b
    墨の黒・暗い紙・にじむ暗い赤・ちらつき・傷んだ紙・ゆっくり寄る黒いサンタの影。字の大きさ・押せる大きさは変えない(色・縁・背景・動きだけ)。
    明るく光らせない(r1126-093 追記1)。動きを減らす設定では、ちらつき・影の寄り・垂れる赤・闇の息・ざらつきの動きを止める */
 .mh-nv { --hr-ink: #030304; --hr-paper: #120e0b; --hr-paper2: #18120f; --hr-bone: #e2d9c4; --hr-bone2: #a59c87; --hr-red: #6d0b12; --hr-red2: #a3161f; background: var(--hr-ink); }
-.mh-nv::before { content: ''; position: absolute; inset: -10%; z-index: 30; pointer-events: none; opacity: .14;
+.mh-nv::before { content: ''; position: absolute; inset: -3%; z-index: 30; pointer-events: none; opacity: .14;
+  /* 最大移動幅2.4%。余白10%→3%。原点を親の-7%だけ補正し、移動率は120/106倍。 */
+  background-position: calc((-100% - 160px) * 7 / 106) calc((-100% - 160px) * 7 / 106);
   background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2'/></filter><rect width='160' height='160' filter='url(%23n)'/></svg>");
   animation: mh-hr-grain .45s steps(3) infinite; }
-@keyframes mh-hr-grain { 33% { transform: translate(-2%, 1%); } 66% { transform: translate(1%, -2%); } }
+@keyframes mh-hr-grain { 33% { transform: translate(-2.264151%, 1.132075%); } 66% { transform: translate(1.132075%, -2.264151%); } }
 .mh-nv-stage::after { content: ''; position: absolute; inset: 0; z-index: 3; pointer-events: none;
   background: linear-gradient(180deg, rgba(0,0,0,.5), transparent 28%, transparent 62%, rgba(0,0,0,.6)), radial-gradient(40% 25% at 0% 0%, rgba(110,8,14,.30), transparent 70%), radial-gradient(45% 30% at 100% 100%, rgba(110,8,14,.26), transparent 70%);
   animation: mh-hr-breathe 7s ease-in-out infinite; }

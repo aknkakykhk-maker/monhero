@@ -850,10 +850,12 @@ const crashTrailSample = () => {
     const cs = document.getElementsByTagName('canvas');
     for (let k = 0; k < cs.length; k++) px += (cs[k].width || 0) * (cs[k].height || 0);
     out.c = Math.round(px / 100000) / 10;
+    if (document.querySelector('[data-xmas-novel="read"]')) out.layer = 'read';else if (document.querySelector('[data-xmas-novel]')) out.layer = 'book';else if (document.querySelector('[data-raid-jack-screen]')) out.layer = 'raid';else if (document.querySelector('[data-xmas-event]')) out.layer = 'event';
   } catch (e) {}
   return out;
 };
-const crashTrailText = v => typeof v === 'string' ? v.slice(0, 1500) : '';
+const CRASH_TRAIL_CHARS = 1500;
+const crashTrailText = v => typeof v === 'string' ? v.slice(0, CRASH_TRAIL_CHARS) : '';
 const crashWatchBuild = () => {
   try {
     return typeof window !== 'undefined' && typeof window.__mhBuildDate === 'string' ? window.__mhBuildDate.slice(0, 20) : '';
@@ -879,12 +881,13 @@ const CRASH_WATCH = (() => {
   };
   const stepNow = () => {
     const x = crashTrailSample();
-    step(`${sec()} ${(state.screen + (state.mode ? '/' + state.mode : '')).slice(0, 28) || '-'} m${state.mem == null ? '?' : state.mem} n${x.n == null ? '?' : x.n} i${x.i == null ? '?' : x.i} c${x.c == null ? '?' : x.c}`);
+    step(`${sec()} ${(state.screen + (state.mode ? '/' + state.mode : '')).slice(0, 28) || '-'} m${state.mem == null ? '?' : state.mem} n${x.n == null ? '?' : x.n} i${x.i == null ? '?' : x.i} c${x.c == null ? '?' : x.c}${x.layer ? ' ' + x.layer : ''}`);
   };
   try {
     const prev = crashWatchRead(CRASH_WATCH_KEY, null);
     const beat = prev && Number(prev.beat);
-    if (prev && typeof prev === 'object' && prev.open === true && Number.isFinite(beat) && Date.now() - beat >= 0 && Date.now() - beat < CRASH_WATCH_STALE_MS) {
+    const discarded = typeof document !== 'undefined' && document.wasDiscarded === true;
+    if (!discarded && prev && typeof prev === 'object' && prev.open === true && Number.isFinite(beat) && Date.now() - beat >= 0 && Date.now() - beat < CRASH_WATCH_STALE_MS) {
       const since = Number(prev.since);
       const log = crashLogNormalize(crashWatchRead(CRASH_LOG_KEY, []));
       log.unshift({
@@ -905,6 +908,11 @@ const CRASH_WATCH = (() => {
       crashWatchWrite(CRASH_LOG_KEY, crashLogNormalize(log));
     }
   } catch (e) {}
+  const trailText = () => {
+    const head = crashTrailHead();
+    while (state.trail.length && (head + ';' + state.trail.join(';')).length > CRASH_TRAIL_CHARS) state.trail.shift();
+    return [head, ...state.trail].join(';');
+  };
   const save = () => crashWatchWrite(CRASH_WATCH_KEY, {
     v: 1,
     open: state.open,
@@ -915,16 +923,22 @@ const CRASH_WATCH = (() => {
     mem: state.mem,
     song: state.song,
     ver: state.ver,
-    trail: crashTrailText([crashTrailHead(), ...state.trail].join(';'))
+    trail: trailText()
   });
   const visible = () => typeof document === 'undefined' || document.visibilityState !== 'hidden';
   state.open = visible();
   save();
   if (typeof document !== 'undefined') {
-    document.addEventListener('visibilitychange', () => {
+    const sync = () => {
       state.open = visible();
       save();
+    };
+    document.addEventListener('visibilitychange', sync);
+    document.addEventListener('freeze', () => {
+      state.open = false;
+      save();
     });
+    document.addEventListener('resume', sync);
   }
   if (typeof window !== 'undefined') {
     window.addEventListener('pagehide', () => {
