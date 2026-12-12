@@ -6373,6 +6373,20 @@ function MonsterHeroGame() {
     }
   }, [pendingRoomLink, pendingFriendCode, bootPhase, gameState, tutorialStep, kikiIntroStep, momosukeIntroStep, eventReplay, rhythmEventStoryPending, updateGuideQueue]);
   const rhythmEventStoryStartedRef = useRef([]);
+  useEffect(() => {
+    if (typeof window === 'undefined') return undefined;
+    window.mhBeatQuestPlayStory = id => setEventReplay({
+      id,
+      step: 0,
+      live: true,
+      opened: true
+    });
+    return () => {
+      try {
+        delete window.mhBeatQuestPlayStory;
+      } catch (_) {}
+    };
+  }, []);
   const markRhythmEventStorySeen = async storyId => {
     const seen = normalizeRhythmEventRewardClaims(rhythmEventStorySeenRef.current);
     if (seen.includes(storyId)) return;
@@ -9969,6 +9983,7 @@ function MonsterHeroGame() {
     rhythmDungeonStory3Seen: Array.isArray(rhythmEventStorySeen) && rhythmEventStorySeen.includes('rhythm_dungeon_story_3'),
     rhythmDungeonStory4Seen: Array.isArray(rhythmEventStorySeen) && rhythmEventStorySeen.includes('rhythm_dungeon_story_4'),
     rhythmDungeonStory5Seen: Array.isArray(rhythmEventStorySeen) && rhythmEventStorySeen.includes('rhythm_dungeon_story_5'),
+    ...Object.fromEntries((typeof EVENT_REPLAYS !== 'undefined' && Array.isArray(EVENT_REPLAYS) ? EVENT_REPLAYS : []).filter(ev => ev && ev.group === 'beat_quest').map(ev => [ev.unlockedKey, Array.isArray(rhythmEventStorySeen) && rhythmEventStorySeen.includes(ev.id)])),
     xmasStory00Seen: Array.isArray(xmasStoryClearedIds) && xmasStoryClearedIds.includes('xs00'),
     symphonyEventSeen: Array.isArray(rhythmEventStorySeen) && rhythmEventStorySeen.includes(SYMPHONY_STORY_ID)
   };
@@ -37270,7 +37285,7 @@ function MonsterHeroGame() {
       }, "閉じる")));
     })(), eventReplay != null && (() => {
       const list = eventReplay.debug ? eventReplayAllList() : eventReplayList();
-      const event = list.find(ev => ev.id === eventReplay.id);
+      const event = list.find(ev => ev.id === eventReplay.id) || (typeof beatQuestLiveStoryOf === 'function' ? beatQuestLiveStoryOf(eventReplay.id) : null);
       const script = event ? eventScriptForPlayer(event.script, rhythmEventStorySeen) : [];
       if (script.length === 0) return null;
       const step = Math.max(0, Math.min(eventReplay.step, script.length - 1));
@@ -37280,7 +37295,7 @@ function MonsterHeroGame() {
       const storySub = storyZones ? Math.max(0, Math.floor(Number(eventReplay.sub) || 0)) : 0;
       const storyKeepRow = typeof STORY_BOTTOM_KEEP_ROW === 'undefined' ? true : !!STORY_BOTTOM_KEEP_ROW;
       let last = step === script.length - 1;
-      const storyEnding = !!event && typeof STORY_ENDING_STYLE !== 'undefined' && STORY_ENDING_STYLE !== 'none';
+      const storyEnding = !!event && !event.noEnding && typeof STORY_ENDING_STYLE !== 'undefined' && STORY_ENDING_STYLE !== 'none';
       const storyOpeningStyle = typeof STORY_OPENING_STYLE !== 'undefined' ? STORY_OPENING_STYLE : 'none';
       const storyOpening = !!event && storyOpeningStyle !== 'none' && !eventReplay.opened && step === 0 && !eventReplay.ending;
       const storyTitleNow = event?.titleSecret && eventReplay.live ? event.titleSecret : event?.title;
@@ -37297,6 +37312,14 @@ function MonsterHeroGame() {
         const l = script[i];
         if (l && typeof l.frame === 'string') {
           storyFrame = l.frame === 'none' ? null : l.frame;
+          break;
+        }
+      }
+      let storyFrameLabel = 'モンヒロ事件簿';
+      for (let i = step; i >= 0; i--) {
+        const l = script[i];
+        if (l && typeof l.frameLabel === 'string') {
+          storyFrameLabel = l.frameLabel;
           break;
         }
       }
@@ -37591,6 +37614,8 @@ function MonsterHeroGame() {
         if (event && event.id === 'momosuke_intro' && !eventReplay.debug) markMomosukeIntroSeen();
         if (event && event.id === 'tactics_intro' && !eventReplay.debug) markTacticsIntroSeen();
         if (event && RHYTHM_EVENT_STORY_IDS.includes(event.id) && !eventReplay.debug) void markRhythmEventStorySeen(event.id);
+        if (event && event.replayId && eventReplay.live && !eventReplay.debug) void markRhythmEventStorySeen(event.replayId);
+        if (event && typeof beatQuestStoryClosed === 'function' && /^bq_ch\d+_ep\d+_(start|end)$/.test(event.id)) beatQuestStoryClosed(event.id);
         if (event && event.id === RAID_JACK_HOWTO_AFTER_STORY_ID && eventReplay.live && !eventReplay.debug && RELEASE_FLAGS.raidJack === true && !normalizeRhythmEventRewardClaims(rhythmEventStorySeenRef.current).includes(RAID_JACK_STORY_START_ID)) setRhythmEventStoryPending(prev => prev || RAID_JACK_STORY_START_ID);
         if (event && event.id === RAID_JACK_STORY_START_ID && eventReplay.live && !eventReplay.debug && RELEASE_FLAGS.raidJack === true && !normalizeRhythmEventRewardClaims(rhythmEventStorySeenRef.current).includes(RAID_JACK_HOWTO_STORY_ID)) setRhythmEventStoryPending(prev => prev || RAID_JACK_HOWTO_STORY_ID);
         if (event && event.id === ASSISTANT_CHAT_STORY_ID && eventReplay.live && !eventReplay.debug) markAssistantChatStorySeen();
@@ -37621,6 +37646,8 @@ function MonsterHeroGame() {
       };
       const skip = () => {
         if (eventReplay.live && !eventReplay.debug && event && RHYTHM_EVENT_STORY_IDS.includes(event.id)) void markRhythmEventStorySeen(event.id);
+        if (eventReplay.live && !eventReplay.debug && event && event.replayId) void markRhythmEventStorySeen(event.replayId);
+        if (event && typeof beatQuestStoryClosed === 'function' && /^bq_ch\d+_ep\d+_(start|end)$/.test(event.id)) beatQuestStoryClosed(event.id);
         if (eventReplay.live && !eventReplay.debug && event && event.id === 'tactics_intro') markTacticsIntroSeen();
         if (eventReplay.live && !eventReplay.debug && event && event.id === MONSUC_BETA_EP2_STORY_ID) markMonsucStorySkip('skippedAt');
         if (eventReplay.live && !eventReplay.debug && event && event.id === ASSISTANT_CHAT_STORY_ID) markAssistantChatStorySeen();
@@ -37682,7 +37709,7 @@ function MonsterHeroGame() {
         }
       }), storyFrame === 'game' && React.createElement("span", {
         "data-story-bg-frame-label": true
-      }, "モンヒロ事件簿")), storyStillImg && React.createElement("div", {
+      }, storyFrameLabel)), storyStillImg && React.createElement("div", {
         key: `still:${storyStill}`,
         "data-story-still": storyStill,
         "data-story-still-has-tate": storyStillTate ? '' : undefined,

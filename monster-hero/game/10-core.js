@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: fbc51f8fa296dfea
+// source-sha256: 352f944dbca3fd14
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -727,6 +727,9 @@ const EVENT_REPLAY_RELEASE_FLAGS = Object.freeze({
   get rhythmDungeonStory() {
     return typeof RELEASE_FLAGS !== 'undefined' && RELEASE_FLAGS.rhythmDungeonStory === true;
   },
+  get beatQuestStory() {
+    return typeof RELEASE_FLAGS !== 'undefined' && RELEASE_FLAGS.beatQuestStory === true;
+  },
   get raidXmas() {
     return typeof RELEASE_FLAGS !== 'undefined' && RELEASE_FLAGS.raidXmas === true;
   }
@@ -844,6 +847,12 @@ const EVENT_REPLAY_GROUPS = Object.freeze([{
   label: 'ビートダンジョン',
   note: '穴の底の曲のお話',
   color: '#c084fc'
+}, {
+  id: 'beat_quest',
+  genre: 'play',
+  label: 'ビートクエスト',
+  note: '消えた歌を探す旅のお話',
+  color: '#f5c542'
 }, {
   id: 'issa_song',
   genre: 'song',
