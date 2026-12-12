@@ -3501,19 +3501,19 @@ const CHANGELOG = [
     assistantNotice:{ id:'update_notice_beyond_the_same_sky_v1', type:'content' },
   },
   {
-    date: "2026-11-21 22:18", type:'update', title:'みゅあのイラスト（カードマスター）を差し替えました', idTitle:'みゅあのイラストを差し替えました', status:'new', group:'assistant',
+    date: "2026-11-21 22:18", fixedId:'update-axrv4c', type:'update', title:'みゅあのイラスト（カードマスター）を差し替えました', status:'new', group:'assistant',
     items:[
       'みゅあ（カードマスターの服）の全身絵・バスト絵・顔アイコン・立ち絵を、新しく描き直した絵に差し替えました。表情ごとにポーズも変わっています。',
     ],
   },
   {
-    date: "2026-11-21 21:46", type:'update', title:'みゅあのイラスト（ハロウィン）を差し替えました', idTitle:'みゅあのイラストを差し替えました', status:'new', group:'assistant',
+    date: "2026-11-21 21:46", fixedId:'update-4xd5lk', type:'update', title:'みゅあのイラスト（ハロウィン）を差し替えました', status:'new', group:'assistant',
     items:[
       'みゅあ（ハロウィンの服）の全身絵・バスト絵・顔アイコン・立ち絵を、新しく描き直した絵に差し替えました。表情ごとにポーズも変わっています。',
     ],
   },
   {
-    date: "2026-11-21 19:10", type:'update', title:'みゅあのイラスト（通常）を差し替えました', idTitle:'みゅあのイラストを差し替えました', status:'new', group:'assistant',
+    date: "2026-11-21 19:10", fixedId:'update-1yt99t2', type:'update', title:'みゅあのイラスト（通常）を差し替えました', status:'new', group:'assistant',
     items:[
       'みゅあ（通常の服）の全身絵・バスト絵・顔アイコン・立ち絵を、新しく描き直した絵に差し替えました。表情ごとにポーズも変わっています。',
     ],
