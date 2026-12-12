@@ -55,3 +55,30 @@ const RAID_XMAS_SANTA_IMG = "images/enemies/santa-red.png?v=4e7a8ced1a5e";
 // レイドのお話の話し手(xmas_santa・xmas_kurosanta)の顔アイコン。上の2枚の全身の絵から顔を切り出しただけ(r1126-090 追記2・tools/battle/raid-xmas-santa-face-icons.py)
 const RAID_XMAS_SANTA_FACE_ICON = "images/monster-icons/face/santa-red.png?v=53584cd9af4b";
 const RAID_XMAS_BOSS_FACE_ICON = "images/monster-icons/face/santa-black.png?v=3ad422e65fff";
+// ビートクエストの新しい敵(2026-12-12・チャッピー作・設計 docs/progress/beat-quest-design-2026-12-11/PLAN.md §E-3)。
+// 全身の絵はマスモンと同じ置き方(images/monsters/・正方形・縮めない)。原本は tools/art-sources/beat-quest/received/enemies/、
+// 作り直しは tools/image/prepare-bq-enemy-art.js(縁の掃除と余白)→ tools/image/make-bq-enemy-dye-mask.js(色替えの3部位の型)
+const BQ_TSUKUMO_DRUM_IMG = "images/monsters/bq-tsukumo-drum.png?v=de26c90de920";
+const BQ_TSUKUMO_DRUM_DYE_MASK = "images/monsters/bq-tsukumo-drum-dye-mask.PNG?v=90c80295ba32";
+const BQ_TSUKUMO_HARP_IMG = "images/monsters/bq-tsukumo-harp.png?v=b74436dcf5c6";
+const BQ_TSUKUMO_HARP_DYE_MASK = "images/monsters/bq-tsukumo-harp-dye-mask.PNG?v=01e7033992b9";
+const BQ_TSUKUMO_TRUMPET_IMG = "images/monsters/bq-tsukumo-trumpet.png?v=9a74247abea1";
+const BQ_TSUKUMO_TRUMPET_DYE_MASK = "images/monsters/bq-tsukumo-trumpet-dye-mask.PNG?v=8a6e6928d871";
+const BQ_ORGAN_IMG = "images/monsters/bq-organ.png?v=4d76473aaa6b";
+const BQ_ORGAN_DYE_MASK = "images/monsters/bq-organ-dye-mask.PNG?v=6045d1db1717";
+const BQ_MIMIC_IMG = "images/monsters/bq-mimic.png?v=ef85592c814a";
+const BQ_MIMIC_DYE_MASK = "images/monsters/bq-mimic-dye-mask.PNG?v=6aa61d3f8d07";
+const BQ_NOISE_IMG = "images/monsters/bq-noise.png?v=08d9f45d6ada";
+const BQ_NOISE_DYE_MASK = "images/monsters/bq-noise-dye-mask.PNG?v=d95451d9a1cb";
+const BQ_BLACKBAND_MEMBER_IMG = "images/monsters/bq-blackband-member.png?v=3ee6496ef9cd";
+const BQ_BLACKBAND_MEMBER_DYE_MASK = "images/monsters/bq-blackband-member-dye-mask.PNG?v=b1bdbde33aa8";
+const BQ_BLACKBAND_CONDUCTOR_IMG = "images/monsters/bq-blackband-conductor.png?v=f61c53d2245f";
+const BQ_BLACKBAND_CONDUCTOR_DYE_MASK = "images/monsters/bq-blackband-conductor-dye-mask.PNG?v=e87f38ff7d35";
+const BQ_SCORE_AVATAR_IMG = "images/monsters/bq-score-avatar.png?v=19aa34a38685";
+const BQ_SCORE_AVATAR_DYE_MASK = "images/monsters/bq-score-avatar-dye-mask.PNG?v=dd3ece325963";
+// 色替え・闇落ちの変わり種用の部位の型(赤=① / 緑=② / 青=③・絵と同じ大きさ)。種族 id → 型。
+// 変わり種を作るときに染色(15-dye-and-art.jsx の EXACT_DYE_MASKS と部位の定義・dye-precision-check.js の承認済みの一覧)へ移す。いまは置き場所だけ
+const BEAT_QUEST_FOE_DYE_MASKS = Object.freeze({
+  BqDrum: BQ_TSUKUMO_DRUM_DYE_MASK, BqHarp: BQ_TSUKUMO_HARP_DYE_MASK, BqTrumpet: BQ_TSUKUMO_TRUMPET_DYE_MASK, BqOrgan: BQ_ORGAN_DYE_MASK, BqMimic: BQ_MIMIC_DYE_MASK,
+  BqNoise: BQ_NOISE_DYE_MASK, BqBandMember: BQ_BLACKBAND_MEMBER_DYE_MASK, BqConductor: BQ_BLACKBAND_CONDUCTOR_DYE_MASK, BqScore: BQ_SCORE_AVATAR_DYE_MASK,
+});
