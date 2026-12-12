@@ -9969,6 +9969,7 @@ function MonsterHeroGame() {
     rhythmDungeonStory3Seen: Array.isArray(rhythmEventStorySeen) && rhythmEventStorySeen.includes('rhythm_dungeon_story_3'),
     rhythmDungeonStory4Seen: Array.isArray(rhythmEventStorySeen) && rhythmEventStorySeen.includes('rhythm_dungeon_story_4'),
     rhythmDungeonStory5Seen: Array.isArray(rhythmEventStorySeen) && rhythmEventStorySeen.includes('rhythm_dungeon_story_5'),
+    ...Object.fromEntries((typeof EVENT_REPLAYS !== 'undefined' && Array.isArray(EVENT_REPLAYS) ? EVENT_REPLAYS : []).filter(ev => ev && ev.group === 'beat_quest').map(ev => [ev.unlockedKey, Array.isArray(rhythmEventStorySeen) && rhythmEventStorySeen.includes(ev.id)])),
     xmasStory00Seen: Array.isArray(xmasStoryClearedIds) && xmasStoryClearedIds.includes('xs00'),
     symphonyEventSeen: Array.isArray(rhythmEventStorySeen) && rhythmEventStorySeen.includes(SYMPHONY_STORY_ID)
   };
@@ -37300,6 +37301,14 @@ function MonsterHeroGame() {
           break;
         }
       }
+      let storyFrameLabel = 'モンヒロ事件簿';
+      for (let i = step; i >= 0; i--) {
+        const l = script[i];
+        if (l && typeof l.frameLabel === 'string') {
+          storyFrameLabel = l.frameLabel;
+          break;
+        }
+      }
       const storyXmasBg = storyScene && typeof raidXmasSceneBgOf === 'function' ? raidXmasSceneBgOf(storyScene) : null;
       const storySceneImg = storyXmasBg ? storyXmasBg.img : storyScene && typeof STORY_SCENE_IMAGES !== 'undefined' ? STORY_SCENE_IMAGES[storyScene] || null : null;
       const storyStill = typeof line.still === 'string' && typeof STORY_SCENE_IMAGES !== 'undefined' ? line.still : null;
@@ -37682,7 +37691,7 @@ function MonsterHeroGame() {
         }
       }), storyFrame === 'game' && React.createElement("span", {
         "data-story-bg-frame-label": true
-      }, "モンヒロ事件簿")), storyStillImg && React.createElement("div", {
+      }, storyFrameLabel)), storyStillImg && React.createElement("div", {
         key: `still:${storyStill}`,
         "data-story-still": storyStill,
         "data-story-still-has-tate": storyStillTate ? '' : undefined,

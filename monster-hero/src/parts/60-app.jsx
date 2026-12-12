@@ -9665,6 +9665,8 @@ function MonsterHeroGame() {
     rhythmDungeonStory3Seen: Array.isArray(rhythmEventStorySeen) && rhythmEventStorySeen.includes('rhythm_dungeon_story_3'),
     rhythmDungeonStory4Seen: Array.isArray(rhythmEventStorySeen) && rhythmEventStorySeen.includes('rhythm_dungeon_story_4'),
     rhythmDungeonStory5Seen: Array.isArray(rhythmEventStorySeen) && rhythmEventStorySeen.includes('rhythm_dungeon_story_5'),
+    // ビートクエスト第1章のお話(bq_ch1_ep1〜10)。見た印は mh_rhythm_event_story_v1 の id、回想の unlockedKey は EVENT_REPLAYS の行(beatQuestCh1Ep1Seen など)
+    ...Object.fromEntries((typeof EVENT_REPLAYS !== 'undefined' && Array.isArray(EVENT_REPLAYS) ? EVENT_REPLAYS : []).filter(ev => ev && ev.group === 'beat_quest').map(ev => [ev.unlockedKey, Array.isArray(rhythmEventStorySeen) && rhythmEventStorySeen.includes(ev.id)])),
     // クリスマスの序章(イベントページで読んだら、回想にも並ぶ。読んだ印は mh_xmas_story_v1)
     xmasStory00Seen: Array.isArray(xmasStoryClearedIds) && xmasStoryClearedIds.includes('xs00'),
     symphonyEventSeen: Array.isArray(rhythmEventStorySeen) && rhythmEventStorySeen.includes(SYMPHONY_STORY_ID) };
@@ -25922,6 +25924,9 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
         //   クリスマスの序章(2026-11-26 r1126-022 追記7): 助手たちが遊ぶゲームの中の場面は、古いゲームの画面のわくの中に背景を出す(外側の場面と分ける・70-bootstrap.jsx)
         let storyFrame=null;
         for(let i=step;i>=0;i--){const l=script[i];if(l&&typeof l.frame==='string'){storyFrame=l.frame==='none'?null:l.frame;break;}}
+        // わくの見出し(台本の行の frameLabel。ビートクエストは「ビートクエスト」・r1212-002)。書いていない台本は今までどおり「モンヒロ事件簿」
+        let storyFrameLabel='モンヒロ事件簿';
+        for(let i=step;i>=0;i--){const l=script[i];if(l&&typeof l.frameLabel==='string'){storyFrameLabel=l.frameLabel;break;}}
         // 絵は data/breeder.js の STORY_SCENE_IMAGES(名前 → 絵)。表に無い名前は出さない
         //   クリスマスのレイドのお話(bg:'xmas_…@色')は、事件簿と同じ絵の表と色(35-raid-xmas.jsx の raidXmasSceneBgOf・r1126-090)
         const storyXmasBg=storyScene&&typeof raidXmasSceneBgOf==='function'?raidXmasSceneBgOf(storyScene):null;
@@ -26160,7 +26165,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
           {/* 場面の背景(台本の行の bg)。場面が替わると key が替わり、ふわっと切り替わる。fx:'fall' の行では、
               穴へ落ちていくように背景が上へ流れて暗くなる(70-bootstrap.jsx の [data-story-bg]) */}
           {storySceneImg&&<div key={`${storyScene}:${storyFrame||''}`} data-story-bg={storyScene} data-story-bg-frame={storyFrame||undefined} data-story-bg-fx={fx==='fall'?'fall':undefined} aria-hidden="true"
-            style={{'--story-bg':`url("${storySceneImg}")`}}>{storyXmasBg&&storyXmasBg.tint&&<span data-story-bg-tint style={{position:'absolute',inset:0,zIndex:1,background:storyXmasBg.tint}}/>}{storyFrame==='game'&&<span data-story-bg-frame-label>モンヒロ事件簿</span>}</div>}
+            style={{'--story-bg':`url("${storySceneImg}")`}}>{storyXmasBg&&storyXmasBg.tint&&<span data-story-bg-tint style={{position:'absolute',inset:0,zIndex:1,background:storyXmasBg.tint}}/>}{storyFrame==='game'&&<span data-story-bg-frame-label>{storyFrameLabel}</span>}</div>}
           {storyStillImg&&<div key={`still:${storyStill}`} data-story-still={storyStill} data-story-still-has-tate={storyStillTate?'':undefined} aria-hidden="true"
             style={{'--story-still':`url("${storyStillImg}")`,...(storyStillTate?{'--story-still-tate':`url("${storyStillTate}")`}:{})}}><div data-story-still-area><img data-story-still-img src={storyStillImg} alt="" draggable={false}/></div>
             {storyStillTate&&<img data-story-still-tate src={storyStillTate} alt="" draggable={false}/>}</div>}

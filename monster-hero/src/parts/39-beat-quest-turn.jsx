@@ -534,7 +534,8 @@ const beatQuestRunSettle = (st) => {
   const last = st.run.step >= st.run.foes.length - 1;
   // 落とし物の候補(戦いのたび・③)。倒れたときもそこまでの分を1つ選べる。呪いの仮面で候補が増える
   const extra = st.members.reduce((n, m) => n + ((m.fx && m.fx.drop) || 0), 0);
-  const drop = beatQuestDropChoices({ won: st.over === 'win', mimic: st.over === 'win' && st.foe.kind === 'mimic', extra }, beatQuestRng(((st.run.seed || 1) ^ (st.run.step + 1) * 2654435761) >>> 0));
+  // 体験版(BEAT_QUEST_TRIAL_NO_GEAR・39-beat-quest.jsx)では落とし物を出さない
+  const drop = (typeof BEAT_QUEST_TRIAL_NO_GEAR !== 'undefined' && BEAT_QUEST_TRIAL_NO_GEAR) ? [] : beatQuestDropChoices({ won: st.over === 'win', mimic: st.over === 'win' && st.foe.kind === 'mimic', extra }, beatQuestRng(((st.run.seed || 1) ^ (st.run.step + 1) * 2654435761) >>> 0));
   const run = { ...st.run, exp: st.run.exp + gained, gained, bossDealt: st.run.bossDealt + (st.foe.kind === 'boss' ? st.dealt : 0), ended: st.over === 'lose' || last, settled: st.run.step, drop, dropTaken: '' };
   return { ...st, run };
 };

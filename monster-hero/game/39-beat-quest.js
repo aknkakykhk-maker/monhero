@@ -1,4 +1,5 @@
 const BEAT_QUEST_RELEASE = false;
+const BEAT_QUEST_TRIAL_NO_GEAR = true;
 const BEAT_QUEST_PARTY_KEY = 'mh_beat_quest_party_v1';
 const BEAT_QUEST_BEST_KEY = 'mh_beat_quest_best_v1';
 const BEAT_QUEST_SLOTS = 3;
@@ -1740,7 +1741,7 @@ const beatQuestRunSettle = st => {
   const gained = Math.round(st.log.filter(x => x.k === 'ally').length * 12 + (st.over === 'win' ? kind.exp : 0));
   const last = st.run.step >= st.run.foes.length - 1;
   const extra = st.members.reduce((n, m) => n + (m.fx && m.fx.drop || 0), 0);
-  const drop = beatQuestDropChoices({
+  const drop = typeof BEAT_QUEST_TRIAL_NO_GEAR !== 'undefined' && BEAT_QUEST_TRIAL_NO_GEAR ? [] : beatQuestDropChoices({
     won: st.over === 'win',
     mimic: st.over === 'win' && st.foe.kind === 'mimic',
     extra

@@ -46,6 +46,13 @@ const RELEASE_FLAGS = {
       return false;
     }
   },
+  get beatQuestStory() {
+    try {
+      return typeof beatQuestOpen === 'function' && beatQuestOpen();
+    } catch (_) {
+      return false;
+    }
+  },
   get cloudBackup() {
     try {
       return CLOUD_BACKUP_PUBLIC_RELEASE === true;

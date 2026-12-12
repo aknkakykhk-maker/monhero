@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 55099902686f86e4
+// source-sha256: 11ea2d0e7ad3f23c
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -727,6 +727,9 @@ const EVENT_REPLAY_RELEASE_FLAGS = Object.freeze({
   get rhythmDungeonStory() {
     return typeof RELEASE_FLAGS !== 'undefined' && RELEASE_FLAGS.rhythmDungeonStory === true;
   },
+  get beatQuestStory() {
+    return typeof RELEASE_FLAGS !== 'undefined' && RELEASE_FLAGS.beatQuestStory === true;
+  },
   get raidXmas() {
     return typeof RELEASE_FLAGS !== 'undefined' && RELEASE_FLAGS.raidXmas === true;
   }
@@ -844,6 +847,12 @@ const EVENT_REPLAY_GROUPS = Object.freeze([{
   label: 'ビートダンジョン',
   note: '穴の底の曲のお話',
   color: '#c084fc'
+}, {
+  id: 'beat_quest',
+  genre: 'play',
+  label: 'ビートクエスト',
+  note: '消えた歌を探す旅のお話',
+  color: '#f5c542'
 }, {
   id: 'issa_song',
   genre: 'song',
@@ -17954,6 +17963,13 @@ const RELEASE_FLAGS = {
   get rhythmDungeonStory() {
     try {
       return typeof rhythmDungeonStoryOpen === 'function' && rhythmDungeonStoryOpen();
+    } catch (_) {
+      return false;
+    }
+  },
+  get beatQuestStory() {
+    try {
+      return typeof beatQuestOpen === 'function' && beatQuestOpen();
     } catch (_) {
       return false;
     }
@@ -75809,6 +75825,7 @@ const rhythmDungeonStoryBand = (courseId, nextFloor) => {
   };
 };
 const BEAT_QUEST_RELEASE = false;
+const BEAT_QUEST_TRIAL_NO_GEAR = true;
 const BEAT_QUEST_PARTY_KEY = 'mh_beat_quest_party_v1';
 const BEAT_QUEST_BEST_KEY = 'mh_beat_quest_best_v1';
 const BEAT_QUEST_SLOTS = 3;
@@ -77550,7 +77567,7 @@ const beatQuestRunSettle = st => {
   const gained = Math.round(st.log.filter(x => x.k === 'ally').length * 12 + (st.over === 'win' ? kind.exp : 0));
   const last = st.run.step >= st.run.foes.length - 1;
   const extra = st.members.reduce((n, m) => n + (m.fx && m.fx.drop || 0), 0);
-  const drop = beatQuestDropChoices({
+  const drop = typeof BEAT_QUEST_TRIAL_NO_GEAR !== 'undefined' && BEAT_QUEST_TRIAL_NO_GEAR ? [] : beatQuestDropChoices({
     won: st.over === 'win',
     mimic: st.over === 'win' && st.foe.kind === 'mimic',
     extra
@@ -133556,7 +133573,7 @@ const BeatQuestScreen = ({
     thin: true,
     "data-beat-quest-techs-open": true,
     onClick: () => setTechOpen(true)
-  }, "技の付け替え"), React.createElement(PlateButton, {
+  }, "技の付け替え"), BEAT_QUEST_TRIAL_NO_GEAR ? null : React.createElement(PlateButton, {
     thin: true,
     "data-beat-quest-gear-open": true,
     onClick: () => setGearOpen(true)
@@ -358366,6 +358383,7 @@ function MonsterHeroGame() {
     rhythmDungeonStory3Seen: Array.isArray(rhythmEventStorySeen) && rhythmEventStorySeen.includes('rhythm_dungeon_story_3'),
     rhythmDungeonStory4Seen: Array.isArray(rhythmEventStorySeen) && rhythmEventStorySeen.includes('rhythm_dungeon_story_4'),
     rhythmDungeonStory5Seen: Array.isArray(rhythmEventStorySeen) && rhythmEventStorySeen.includes('rhythm_dungeon_story_5'),
+    ...Object.fromEntries((typeof EVENT_REPLAYS !== 'undefined' && Array.isArray(EVENT_REPLAYS) ? EVENT_REPLAYS : []).filter(ev => ev && ev.group === 'beat_quest').map(ev => [ev.unlockedKey, Array.isArray(rhythmEventStorySeen) && rhythmEventStorySeen.includes(ev.id)])),
     xmasStory00Seen: Array.isArray(xmasStoryClearedIds) && xmasStoryClearedIds.includes('xs00'),
     symphonyEventSeen: Array.isArray(rhythmEventStorySeen) && rhythmEventStorySeen.includes(SYMPHONY_STORY_ID)
   };
@@ -385697,6 +385715,14 @@ function MonsterHeroGame() {
           break;
         }
       }
+      let storyFrameLabel = 'モンヒロ事件簿';
+      for (let i = step; i >= 0; i--) {
+        const l = script[i];
+        if (l && typeof l.frameLabel === 'string') {
+          storyFrameLabel = l.frameLabel;
+          break;
+        }
+      }
       const storyXmasBg = storyScene && typeof raidXmasSceneBgOf === 'function' ? raidXmasSceneBgOf(storyScene) : null;
       const storySceneImg = storyXmasBg ? storyXmasBg.img : storyScene && typeof STORY_SCENE_IMAGES !== 'undefined' ? STORY_SCENE_IMAGES[storyScene] || null : null;
       const storyStill = typeof line.still === 'string' && typeof STORY_SCENE_IMAGES !== 'undefined' ? line.still : null;
@@ -386079,7 +386105,7 @@ function MonsterHeroGame() {
         }
       }), storyFrame === 'game' && React.createElement("span", {
         "data-story-bg-frame-label": true
-      }, "モンヒロ事件簿")), storyStillImg && React.createElement("div", {
+      }, storyFrameLabel)), storyStillImg && React.createElement("div", {
         key: `still:${storyStill}`,
         "data-story-still": storyStill,
         "data-story-still-has-tate": storyStillTate ? '' : undefined,
