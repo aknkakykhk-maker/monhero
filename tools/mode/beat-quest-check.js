@@ -146,7 +146,7 @@ const multi = read('monster-hero/src/parts/77-screen-rhythm-multi.jsx');
 ok('印の無い端末は今の2枚(RhythmDungeonModeTiles)のまま', multi.includes(": ms.multi && ms.onDungeon && typeof RhythmDungeonModeTiles === 'function' && <RhythmDungeonModeTiles onDungeon={ms.onDungeon} onEndless={ms.onEndless} />}") && multi.includes('ms.onHub && typeof RhythmBeatHubTile'));
 const screen = read('monster-hero/src/parts/80-screen-rhythm-quest.jsx');
 const sKeys = [...screen.matchAll(/'(mh_[a-z0-9_]+)'/g)].map((m) => m[1]);
-ok('画面の部品も既存の mh_* を直接書かない(出てくるのは新しい見る印と、読むだけの育てたマスモン・ブリーダーの名前・物語の進み具合とランキング用の記録の新しいキー)', sKeys.every((k) => k === 'mh_beat_quest_preview_proto' || k === 'mh_masu_mons' || k === 'mh_breeder_name' || k === 'mh_beat_quest_story_v1' || k === 'mh_beat_quest_rank_v1'), sKeys.join(','));
+ok('画面の部品も既存の mh_* を直接書かない(出てくるのは新しい見る印・新しい保存の確定の印と、読むだけの育てたマスモン・ブリーダーの名前・物語の進み具合とランキング用の記録の新しいキー)', sKeys.every((k) => k === 'mh_beat_quest_preview_proto' || k === 'mh_beat_quest_tx_v1' || k === 'mh_masu_mons' || k === 'mh_breeder_name' || k === 'mh_beat_quest_story_v1' || k === 'mh_beat_quest_rank_v1'), sKeys.join(','));
 ok('ブリーダーの名前(mh_breeder_name)は読むだけ(ランキングに出す名前)', !/storeSet\(\s*'mh_breeder_name'/.test(screen));
 ok('育てたマスモン(mh_masu_mons)は読むだけ(storeGet だけ・storeSet しない)', !/storeSet\(\s*'mh_masu_mons'/.test(screen) && /storeGet\('mh_masu_mons'/.test(screen));
 

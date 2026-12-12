@@ -4412,6 +4412,64 @@ const beatQuestRankCondOk = (cond, battle) => {
   const boss = beatQuestTurnWeeklyBoss(cond.week);
   return !!boss && boss.id === cond.bossId && battle.bossId === cond.bossId && !!battle.foe && (battle.foe.kind || 'boss') === 'boss' && battle.foe.sp === boss.sp;
 };
+const BEAT_QUEST_TX_KEY = 'mh_beat_quest_tx_v1';
+const BEAT_QUEST_SAVE_KEYS = Object.freeze({
+  party: BEAT_QUEST_PARTY_KEY,
+  best: BEAT_QUEST_BEST_KEY,
+  rank: BEAT_QUEST_RANK_KEY,
+  gear: BEAT_QUEST_GEAR_KEY,
+  loadout: BEAT_QUEST_LOADOUT_KEY,
+  ui: BEAT_QUEST_UI_KEY,
+  codex: BEAT_QUEST_CODEX_KEY,
+  mats: BEAT_QUEST_MATS_KEY
+});
+const beatQuestSaveOne = async (io, k, v) => {
+  try {
+    return (await io.set(k, v)) !== false;
+  } catch (_) {
+    return false;
+  }
+};
+const beatQuestSaveKeys = async (writes, io) => {
+  if (!writes.length) return true;
+  if (writes.length === 1) {
+    if (await beatQuestSaveOne(io, writes[0][0], writes[0][1])) return true;
+    await beatQuestSaveOne(io, writes[0][0], writes[0][2]);
+    return false;
+  }
+  if (!(await beatQuestSaveOne(io, BEAT_QUEST_TX_KEY, {
+    v: 1,
+    set: Object.fromEntries(writes.map(([k, v]) => [k, v]))
+  }))) {
+    await beatQuestSaveOne(io, BEAT_QUEST_TX_KEY, null);
+    return false;
+  }
+  const done = [];
+  for (const w of writes) {
+    if (await beatQuestSaveOne(io, w[0], w[1])) {
+      done.push(w);
+      continue;
+    }
+    for (const d of [...done, w]) await beatQuestSaveOne(io, d[0], d[2]);
+    await beatQuestSaveOne(io, BEAT_QUEST_TX_KEY, null);
+    return false;
+  }
+  await beatQuestSaveOne(io, BEAT_QUEST_TX_KEY, null);
+  return true;
+};
+const beatQuestSaveReplay = async io => {
+  let tx = null;
+  try {
+    tx = await io.get(BEAT_QUEST_TX_KEY, null);
+  } catch (_) {
+    return false;
+  }
+  if (!tx || typeof tx !== 'object' || tx.v !== 1 || !tx.set || typeof tx.set !== 'object' || Array.isArray(tx.set)) return false;
+  const allowed = new Set(Object.values(BEAT_QUEST_SAVE_KEYS));
+  for (const [k, v] of Object.entries(tx.set)) if (allowed.has(k) && !(await beatQuestSaveOne(io, k, v))) return false;
+  await beatQuestSaveOne(io, BEAT_QUEST_TX_KEY, null);
+  return true;
+};
 const BEAT_QUEST_STORE = (() => {
   let state = {
     party: beatQuestNormalizeParty(null),
@@ -4436,7 +4494,12 @@ const BEAT_QUEST_STORE = (() => {
       fn(state);
     } catch (_) {}
   });
+  const io = {
+    get: (k, d) => storeGet(k, d),
+    set: (k, v) => storeSet(k, v)
+  };
   const readAll = async () => {
+    await beatQuestSaveReplay(io);
     const [party, best, gearRaw, loadoutRaw, uiRaw, codexRaw, matsRaw, rankRaw] = await Promise.all([storeGet(BEAT_QUEST_PARTY_KEY, null).catch(() => null), storeGet(BEAT_QUEST_BEST_KEY, null).catch(() => null), storeGet(BEAT_QUEST_GEAR_KEY, null).catch(() => null), storeGet(BEAT_QUEST_LOADOUT_KEY, null).catch(() => null), storeGet(BEAT_QUEST_UI_KEY, null).catch(() => null), storeGet(BEAT_QUEST_CODEX_KEY, null).catch(() => null), storeGet(BEAT_QUEST_MATS_KEY, null).catch(() => null), storeGet(BEAT_QUEST_RANK_KEY, null).catch(() => null)]);
     const gear = beatQuestNormalizeGear(gearRaw);
     return {
@@ -4459,10 +4522,10 @@ const BEAT_QUEST_STORE = (() => {
       chain = chain.then(async () => {
         try {
           state = await readAll();
+          loaded = true;
         } catch (_) {}
-        loaded = true;
         emit();
-      });
+      }).catch(() => {});
       chain.then(() => {
         if (typeof beatQuestRankRetryOnce === 'function') void beatQuestRankRetryOnce();
       });
@@ -4471,28 +4534,23 @@ const BEAT_QUEST_STORE = (() => {
     update(fn) {
       chain = chain.then(async () => {
         if (!loaded) {
-          try {
-            state = await readAll();
-          } catch (_) {}
+          state = await readAll();
           loaded = true;
         }
         const patch = fn(state);
-        if (!patch) return;
-        const next = {
+        if (!patch) return false;
+        const writes = Object.entries(BEAT_QUEST_SAVE_KEYS).filter(([f]) => f in patch).map(([f, k]) => [k, patch[f], state[f]]);
+        if (!(await beatQuestSaveKeys(writes, io))) {
+          emit();
+          return false;
+        }
+        state = {
           ...state,
           ...patch
         };
-        if ('party' in patch) await storeSet(BEAT_QUEST_PARTY_KEY, patch.party);
-        if ('best' in patch) await storeSet(BEAT_QUEST_BEST_KEY, patch.best);
-        if ('rank' in patch) await storeSet(BEAT_QUEST_RANK_KEY, patch.rank);
-        if ('gear' in patch) await storeSet(BEAT_QUEST_GEAR_KEY, patch.gear);
-        if ('loadout' in patch) await storeSet(BEAT_QUEST_LOADOUT_KEY, patch.loadout);
-        if ('ui' in patch) await storeSet(BEAT_QUEST_UI_KEY, patch.ui);
-        if ('codex' in patch) await storeSet(BEAT_QUEST_CODEX_KEY, patch.codex);
-        if ('mats' in patch) await storeSet(BEAT_QUEST_MATS_KEY, patch.mats);
-        state = next;
         emit();
-      });
+        return true;
+      }).catch(() => false);
       return chain;
     },
     subscribe(fn) {
