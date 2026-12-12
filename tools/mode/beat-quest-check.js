@@ -17,7 +17,7 @@ const src = read('monster-hero/src/parts/39-beat-quest.jsx');
 const store = {};
 const ctx = { localStorage: { getItem: (k) => (k in store ? store[k] : null), setItem: (k, v) => { store[k] = String(v); } }, Math, Date, Number, JSON, Object, Array, Set, String, RHYTHM_LANE_COUNT: 6, RHYTHM_LIFE_MAX: 1000 };
 vm.createContext(ctx);
-vm.runInContext(`${src}\n${read('monster-hero/src/parts/80-screen-rhythm-quest.jsx').split('\n').filter((l) => /^const (BEAT_QUEST_PREVIEW_KEY|beatQuestPreviewOn|beatQuestOpen) /.test(l)).join('\n')}\nthis.Q={BEAT_QUEST_RELEASE,BEAT_QUEST_PARTY_KEY,BEAT_QUEST_BEST_KEY,BEAT_QUEST_SPECIES,BEAT_QUEST_BOSSES,BEAT_QUEST_DEFAULT_PARTY,beatQuestOpen,beatQuestNormalizeParty,beatQuestNormalizeBest,beatQuestWeeklyBoss,beatQuestWeekKey,beatQuestLevelOf,beatQuestSlotOfNote,beatQuestGuardWindows,beatQuestBattleConfig,beatQuestLiveStart,beatQuestOnJudge,beatQuestSummarize,beatQuestComboMul};`, ctx);
+vm.runInContext(`${src}\n${read('monster-hero/src/parts/80-screen-rhythm-quest.jsx').split('\n').filter((l) => /^const (BEAT_QUEST_PREVIEW_KEY|beatQuestPreviewOn|beatQuestOpen) /.test(l)).join('\n')}\nthis.Q={BEAT_QUEST_RELEASE,BEAT_QUEST_PARTY_KEY,BEAT_QUEST_BEST_KEY,BEAT_QUEST_SPECIES,BEAT_QUEST_BOSSES,BEAT_QUEST_DEFAULT_PARTY,beatQuestOpen,beatQuestNormalizeParty,beatQuestNormalizeBest,beatQuestWeeklyBoss,beatQuestWeekKey,beatQuestLevelOf,BEAT_QUEST_AWAKE,beatQuestLevelCap,beatQuestAwakeOf,beatQuestAwakenCheck,beatQuestAwaken,beatQuestMemberStats,beatQuestMemberKey,beatQuestExpToNext,beatQuestSlotOfNote,beatQuestGuardWindows,beatQuestBattleConfig,beatQuestLiveStart,beatQuestOnJudge,beatQuestSummarize,beatQuestComboMul};`, ctx);
 const Q = ctx.Q;
 
 // 公開の印・見る印
@@ -66,6 +66,30 @@ ok('幅の広いノーツは真ん中で決める', slotOf(2, 4) === 1 && slotOf
 // レベル
 ok('経験値0は Lv.1', Q.beatQuestLevelOf(0).lv === 1);
 ok('レベルは経験値で上がり、上限は50', Q.beatQuestLevelOf(200).lv > 1 && Q.beatQuestLevelOf(1e9).lv === 50);
+// 覚醒(r1211-038・Lv の上限は表 BEAT_QUEST_AWAKE から読む)
+{
+  const A = Q.BEAT_QUEST_AWAKE, caps = A.caps;
+  ok('覚醒: 上限の表は設計書の 50 → 60 → 70・素材の表は段の数だけある', JSON.stringify(caps) === '[50,60,70]' && A.cost.length === caps.length - 1 && A.cost.every((c) => c.soul > 0 && c.keeper > 0));
+  ok('覚醒: レベルの上限は段で決まる(壊れた段は 0 と読む・上の段は表の最後まで)', Q.beatQuestLevelOf(1e9, 1).lv === 60 && Q.beatQuestLevelOf(1e9, 2).lv === 70 && Q.beatQuestLevelOf(1e9, 9).lv === 70 && Q.beatQuestLevelOf(1e9, -1).lv === 50 && Q.beatQuestLevelOf(1e9, 'x').lv === 50 && Q.beatQuestLevelCap(1) === 60);
+  ok('覚醒: 上限より下のレベルは覚醒しても変わらない', [0, 500, 20000].every((e) => Q.beatQuestLevelOf(e, 0).lv === Q.beatQuestLevelOf(e, 2).lv));
+  let need50 = 0; for (let lv = 1; lv < 50; lv++) need50 += Q.beatQuestExpToNext(lv);
+  const old = { members: [{ sp: 'Mocchi', exp: need50 }, { sp: 'Tiger', exp: 10 }, { sp: 'Pixie', exp: 0 }], bank: { Mocchi: need50 }, techs: { Mocchi: ['a'] } };
+  const p0 = Q.beatQuestNormalizeParty(old);
+  ok('覚醒: 古い保存(awake が無い)はそのまま読める(経験値・技は残り、覚醒は 0・項目は足さない)', p0.members[0].exp === need50 && p0.bank.Mocchi === need50 && p0.techs.Mocchi[0] === 'a' && !('awake' in p0) && !('aw' in p0.members[0]) && Q.beatQuestAwakeOf(p0, 'Mocchi') === 0);
+  const mats = { shard: 9, stone: 1, soul: 10, keeper: 5 };
+  const c0 = Q.beatQuestAwakenCheck(p0, mats, 'Mocchi');
+  ok('覚醒: Lv が上限・素材がある子は覚醒できる', c0.ok && c0.lv === 50 && c0.cap === 50 && c0.cost === A.cost[0]);
+  ok('覚醒: Lv が上限に届かない・素材が足りない・知らない子はできない(何も減らない)', Q.beatQuestAwakenCheck(p0, mats, 'Tiger').why === 'lv' && Q.beatQuestAwaken(p0, mats, 'Tiger') === null && Q.beatQuestAwakenCheck(p0, { soul: 0, keeper: 9 }, 'Mocchi').why === 'mats' && Q.beatQuestAwaken(p0, { soul: 9, keeper: 0 }, 'Mocchi') === null && Q.beatQuestAwaken(p0, null, 'Mocchi') === null && Q.beatQuestAwaken(p0, mats, '__proto__') === null);
+  const r1 = Q.beatQuestAwaken(p0, mats, 'Mocchi');
+  ok('覚醒: 段が1つ上がり、素材だけ減る(かけら・進化の石・経験値・技・ほかの子はそのまま)', r1 && r1.aw === 1 && r1.party.awake.Mocchi === 1 && r1.party.members[0].aw === 1 && !('aw' in r1.party.members[1]) && r1.mats.soul === 10 - A.cost[0].soul && r1.mats.keeper === 5 - A.cost[0].keeper && r1.mats.shard === 9 && r1.mats.stone === 1 && r1.party.members[0].exp === need50 && r1.party.techs.Mocchi[0] === 'a' && p0.members[0].aw === undefined);
+  ok('覚醒: 覚醒した直後は Lv が上限でないので続けてはできない', Q.beatQuestAwakenCheck(r1.party, r1.mats, 'Mocchi').why === 'lv' && Q.beatQuestMemberStats(r1.party.members[0]).lv === 50);
+  const top = Q.beatQuestNormalizeParty({ ...old, members: [{ sp: 'Mocchi', exp: 1e9 }, old.members[1], old.members[2]], awake: { Mocchi: 2 } });
+  ok('覚醒: いちばん上の段はもう覚醒できない・強さは上限の Lv で出る', Q.beatQuestAwakenCheck(top, { soul: 99, keeper: 99 }, 'Mocchi').why === 'max' && Q.beatQuestAwaken(top, { soul: 99, keeper: 99 }, 'Mocchi') === null && Q.beatQuestMemberStats(top.members[0]).lv === 70);
+  const bad = Q.beatQuestNormalizeParty({ ...old, members: [{ sp: 'Mocchi', exp: 5, aw: 2 }, old.members[1], old.members[2]], awake: { Mocchi: 'x', Tiger: 7, Pixie: -3, nobody: 2, 'm:ok-1': 1.9 } });
+  ok('覚醒: 壊れた値は整える(字・負は 0・大きすぎは上の段まで・知らない名前は捨てる・隊員の aw は表から作り直す)', !('aw' in bad.members[0]) && bad.members[1].aw === 2 && bad.awake.Tiger === 2 && !('Mocchi' in bad.awake) && !('Pixie' in bad.awake) && !('nobody' in bad.awake) && bad.awake['m:ok-1'] === 1);
+  const sw = Q.beatQuestNormalizeParty({ ...r1.party, members: [{ sp: Object.keys(Q.BEAT_QUEST_SPECIES).find((k) => !['Mocchi', 'Tiger', 'Pixie'].includes(k)), exp: 0 }, r1.party.members[1], r1.party.members[2]] });
+  ok('覚醒: 並びから外しても段は残る(しまい場所ごと)', sw.awake.Mocchi === 1 && !('aw' in sw.members[0]));
+}
 
 // 戦いの組み立て
 const notes = Array.from({ length: 400 }, (_, i) => ({ type: 'TAP', timeMs: 2000 + i * 300, subLane: (i % 6) * 2, subLaneWidth: 2 }));

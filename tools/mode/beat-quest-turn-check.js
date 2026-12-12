@@ -278,7 +278,7 @@ ok('計算の部品は保存に触れない', !/storeSet|storeGet|localStorage/.
   const sv = Q.beatQuestSalvage(gp, { Mocchi: { weapon: 'p1' } }, { shard: 5 }, ['p1', 'p2', 'p4', 'p5', 'zz']);
   ok('分解: 付けている物・鍵のある物は残り、レア度ぶんのかけらが入る', sv && sv.count === 2 && sv.gained === F.salvage.N + F.salvage.R && sv.mats.shard === 5 + sv.gained && sv.gear.items.map((x) => x.uid).join() === 'p1,p3,p5' && Q.beatQuestSalvage(gp, {}, { shard: 0 }, ['p5']) === null);
   // 進化・限界突破・合成
-  ok('素材: 進化の石は足した項目(古い値に無ければ 0・かけらはそのまま)', JSON.stringify(Q.beatQuestNormalizeMats({ shard: 7 })) === '{"shard":7,"stone":0}' && Q.beatQuestNormalizeMats({ shard: 1, stone: 3.9 }).stone === 3);
+  ok('素材: 進化の石は足した項目(古い値に無ければ 0・かけらはそのまま)', JSON.stringify(Q.beatQuestNormalizeMats({ shard: 7 })) === '{"shard":7,"stone":0,"soul":0,"keeper":0}' && JSON.stringify(Q.beatQuestNormalizeMats({ shard: 7, stone: 2, soul: 'x', keeper: 4.8 })) === '{"shard":7,"stone":2,"soul":0,"keeper":4}' && Q.beatQuestNormalizeMats({ shard: 1, stone: 3.9 }).stone === 3);
   const gv = Q.beatQuestNormalizeGear({ items: [{ uid: 'v1', base: 'plain_sword', plus: 10 }, { uid: 'v2', base: 'plain_sword', plus: 9 }, { uid: 'v3', base: 'plain_sword', star: 3, plus: 10 }, { uid: 'v4', base: 'plain_sword', star: 9, lb: 'x' }, { uid: 'v5', base: 'mu_horn', lock: true }, { uid: 'v6', base: 'plain_sword', lb: true }] });
   ok('★と限界突破: ★は 1〜3 に整え ★1 は項目を持たない。限界突破は true のときだけ持つ', !('star' in gv.items[0]) && gv.items[2].star === 3 && gv.items[3].star === 3 && !('lb' in gv.items[3]) && gv.items[5].lb === true);
   const ev = Q.beatQuestEvolve(gv, { shard: 100, stone: 5 }, 'v1');

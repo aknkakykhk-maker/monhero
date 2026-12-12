@@ -475,7 +475,7 @@ const BeatQuestRankSheet = ({ st, onClose }) => {
 const BeatQuestTechSheet = ({ party, onClose }) => {
   const [slot, setSlot] = React.useState(0);
   const m = party.members[slot] || party.members[0];
-  const lv = beatQuestLevelOf(m.exp).lv;
+  const lv = beatQuestLevelOf(m.exp, m.aw).lv;
   const key = beatQuestMemberKey(m);
   const on = beatQuestLoadout(m.sp, lv, party.techs && party.techs[key]).map((t) => t.id);
   const all = [...beatQuestTechsOf(m.sp)].sort((a, b) => a.rank - b.rank || a.power - b.power);

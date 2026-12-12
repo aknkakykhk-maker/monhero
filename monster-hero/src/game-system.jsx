@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: b90335b3b1bc99c9
+// generated-sha256: 2b8766fc3f444910
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -45587,13 +45587,25 @@ const beatQuestWeeklyBoss = (week = beatQuestWeekKey()) => {
   return BEAT_QUEST_BOSSES[h % BEAT_QUEST_BOSSES.length];
 };
 
-// ── レベル(このモードだけ・Lv.1〜50) ──
-const BEAT_QUEST_LEVEL_MAX = 50;
+// ── レベル(このモードだけ)と覚醒 ──
+// 覚醒の表(レベルの上限はここだけから読む)。caps[覚醒の段] … その段の Lv 上限(設計書 PLAN.md §A-6: 50 → 60 → 70)。
+//   cost[n] … 段 n → n+1 に要る素材(soul 週替わりボスの魂・keeper 深層の番人の石)。設計書は素材の種類だけ決めている。数は仮の値
+//   上限の設計(上限100・覚醒 110・120・第1章は10)が本体に入ったら、この表だけ差し替える
+const BEAT_QUEST_AWAKE = Object.freeze({
+  caps: Object.freeze([50, 60, 70]),
+  cost: Object.freeze([Object.freeze({ soul: 3, keeper: 1 }), Object.freeze({ soul: 6, keeper: 2 })]),
+});
+const BEAT_QUEST_AWAKE_MAX = BEAT_QUEST_AWAKE.caps.length - 1;
+const beatQuestAwakeNum = (v) => (Number.isFinite(Number(v)) ? Math.max(0, Math.min(BEAT_QUEST_AWAKE_MAX, Math.floor(Number(v)))) : 0);
+const beatQuestLevelCap = (aw) => BEAT_QUEST_AWAKE.caps[beatQuestAwakeNum(aw)];
+const BEAT_QUEST_LEVEL_MAX = beatQuestLevelCap(0); // 覚醒していない子の上限
 const beatQuestExpToNext = (lv) => Math.round(40 + 18 * Math.pow(Math.max(1, lv), 1.35));
-const beatQuestLevelOf = (exp) => {
+// aw … 覚醒の段(0〜2・省くと 0)。上限に着いた後の経験値は into に貯まり、覚醒すると先へ進む
+const beatQuestLevelOf = (exp, aw = 0) => {
+  const cap = beatQuestLevelCap(aw);
   let lv = 1, need = beatQuestExpToNext(1), left = Math.max(0, Math.floor(Number(exp) || 0));
-  while (lv < BEAT_QUEST_LEVEL_MAX && left >= need) { left -= need; lv += 1; need = beatQuestExpToNext(lv); }
-  return { lv, into: left, need: lv >= BEAT_QUEST_LEVEL_MAX ? 0 : need };
+  while (lv < cap && left >= need) { left -= need; lv += 1; need = beatQuestExpToNext(lv); }
+  return { lv, into: left, need: lv >= cap ? 0 : need, cap };
 };
 // レベルで伸びる攻撃・体力(1レベルで約 4%)
 const beatQuestStatAt = (base, lv) => Math.round(base * (1 + 0.04 * (Math.max(1, lv) - 1)));
@@ -45614,6 +45626,11 @@ const beatQuestNormalizeParty = (raw) => {
     const colors = okSp && from && Array.isArray(m.colors) ? m.colors.slice(0, 8).map((c) => (typeof c === 'string' && c.length <= 32 ? c : null)) : [];
     return { sp, exp, ...(okSp && from ? { from } : {}), ...(name ? { name } : {}), ...(colors.some((c) => c !== null) ? { colors } : {}) };
   });
+  // 覚醒の段(2026-12-12 に足した項目。無い・壊れている子は 0)。しまい場所ごとに 1〜2 を覚える(並びを替えても残る)。
+  //   隊員の aw は、この表から写した物(読む時はいつも表から作り直す。表が正)
+  const awake = {};
+  if (raw && raw.awake && typeof raw.awake === 'object') for (const [k, x] of Object.entries(raw.awake)) { const v = beatQuestAwakeNum(x); if (beatQuestKeyOk(k) && v > 0) awake[k] = v; }
+  members.forEach((m) => { const v = awake[beatQuestMemberKey(m)]; if (v) m.aw = v; });
   // 経験値のしまい場所(並びを替えても育てた分は残る)。種族の名前か「m:元の id」
   const bank = {};
   if (raw && raw.bank && typeof raw.bank === 'object') for (const [k, x] of Object.entries(raw.bank)) { const v = Number(x); if (beatQuestKeyOk(k) && Number.isFinite(v) && v > 0) bank[k] = Math.floor(v); }
@@ -45624,7 +45641,26 @@ const beatQuestNormalizeParty = (raw) => {
     const list = Array.isArray(x) ? [...new Set(x.filter((y) => typeof y === 'string' && y.length > 0 && y.length <= 24))].slice(0, 4) : [];
     if (list.length) techs[k] = list;
   }
-  return { members, bank, ...(Object.keys(techs).length ? { techs } : {}) };
+  return { members, bank, ...(Object.keys(techs).length ? { techs } : {}), ...(Object.keys(awake).length ? { awake } : {}) };
+};
+// 隊員の覚醒の段(表が正)
+const beatQuestAwakeOf = (party, key) => beatQuestAwakeNum(party && party.awake && party.awake[key]);
+// 覚醒できるか。{ ok, why, aw, cost, lv, cap }。why … max(もう上まで)・lv(Lv が上限に届いていない)・mats(素材が足りない)
+const beatQuestAwakenCheck = (party, mats, key) => {
+  const aw = beatQuestAwakeOf(party, key);
+  const m = party && Array.isArray(party.members) ? party.members.find((x) => beatQuestMemberKey(x) === key) : null;
+  const exp = m ? m.exp : (party && party.bank && party.bank[key]) || 0;
+  const { lv, cap } = beatQuestLevelOf(exp, aw);
+  const cost = aw >= BEAT_QUEST_AWAKE_MAX ? null : BEAT_QUEST_AWAKE.cost[aw];
+  const have = (k) => (mats && Number.isFinite(mats[k]) ? mats[k] : 0);
+  const why = !beatQuestKeyOk(key) ? 'key' : !cost ? 'max' : lv < cap ? 'lv' : have('soul') < cost.soul || have('keeper') < cost.keeper ? 'mats' : '';
+  return { ok: !why, why, aw, cost, lv, cap };
+};
+// 覚醒する(素材を払って段を1つ上げる)。できない時は null(何も減らない)
+const beatQuestAwaken = (party, mats, key) => {
+  const c = beatQuestAwakenCheck(party, mats, key); if (!c.ok) return null;
+  const awake = { ...(party.awake || {}), [key]: c.aw + 1 };
+  return { party: beatQuestNormalizeParty({ ...party, awake }), mats: { ...mats, soul: mats.soul - c.cost.soul, keeper: mats.keeper - c.cost.keeper }, aw: c.aw + 1 };
 };
 // 自己ベスト: { week, bossId, best(1回の戦いで与えた最大ダメージ), wins, plays }
 const beatQuestNormalizeBest = (raw, week = beatQuestWeekKey()) => {
@@ -45636,7 +45672,7 @@ const beatQuestNormalizeBest = (raw, week = beatQuestWeekKey()) => {
 // 隊員の今の強さ(種族の数字 × レベル)
 const beatQuestMemberStats = (m) => {
   const sp = beatQuestSpeciesOf(m && m.sp) || BEAT_QUEST_SPECIES.Mocchi;
-  const lv = beatQuestLevelOf(m && m.exp).lv;
+  const lv = beatQuestLevelOf(m && m.exp, m && m.aw).lv;
   return { sp: sp.id, el: sp.el, lv, atk: beatQuestStatAt(sp.atk, lv), hp: beatQuestStatAt(sp.hp, lv), skill: sp.skill, skillName: sp.skillName };
 };
 
@@ -46424,7 +46460,8 @@ const BEAT_QUEST_FORGE = Object.freeze({
 const BEAT_QUEST_MATS_KEY = 'mh_beat_quest_mats_v1';
 const beatQuestMatNum = (v) => (Number.isFinite(v) ? Math.max(0, Math.min(9999999, Math.floor(v))) : 0);
 // stone(進化の石)は足した項目。古い値に無ければ 0
-const beatQuestNormalizeMats = (raw) => ({ shard: beatQuestMatNum(raw && raw.shard), stone: beatQuestMatNum(raw && raw.stone) });
+//   soul(覚醒の魂)・keeper(番人の石)は 2026-12-12 に足した項目。古い値に無ければ 0
+const beatQuestNormalizeMats = (raw) => ({ shard: beatQuestMatNum(raw && raw.shard), stone: beatQuestMatNum(raw && raw.stone), soul: beatQuestMatNum(raw && raw.soul), keeper: beatQuestMatNum(raw && raw.keeper) });
 // 強化で伸びる数字(得の側だけ。引き換えの数字と、数字でない力は伸びない)
 const BEAT_QUEST_PLUS_KEYS = Object.freeze(['atk', 'hp', 'guardUp', 'holdUp', 'flickUp', 'outerUp']);
 const beatQuestPlusMul = (plus) => 1 + BEAT_QUEST_FORGE.stepUp * Math.max(0, Math.min(BEAT_QUEST_FORGE.plusMax, Math.floor(Number(plus) || 0)));
@@ -47083,7 +47120,7 @@ const BeatQuestRankSheet = ({ st, onClose }) => {
 const BeatQuestTechSheet = ({ party, onClose }) => {
   const [slot, setSlot] = React.useState(0);
   const m = party.members[slot] || party.members[0];
-  const lv = beatQuestLevelOf(m.exp).lv;
+  const lv = beatQuestLevelOf(m.exp, m.aw).lv;
   const key = beatQuestMemberKey(m);
   const on = beatQuestLoadout(m.sp, lv, party.techs && party.techs[key]).map((t) => t.id);
   const all = [...beatQuestTechsOf(m.sp)].sort((a, b) => a.rank - b.rank || a.power - b.power);
@@ -47545,6 +47582,17 @@ const BEAT_QUEST_GEAR_CSS = `
 .mhqg-tabs button{letter-spacing:-.3px}
 @media (max-width:340px){.mhqg-rate b{font-size:20px}}
 @media (max-width:340px){.mhqg-grid.g5{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.mhqg-hero .awk{position:absolute;left:8px;top:8px;height:32px;display:flex;align-items:center;gap:5px;padding:0 10px;margin:0;border-radius:8px;background:rgba(5,7,15,.8);border:1px solid #343e66;font-size:11px;white-space:nowrap}
+.mhqg-hero .awk i{width:9px;height:9px;transform:rotate(45deg);border:1px solid #9aa6c8;background:none}
+.mhqg-hero .awk i.on{background:#fde047;border-color:#fde047}
+.mhqg-hero .go{position:absolute;right:8px;bottom:8px}
+.mhqg-hero.a1 .mon > *,.mhqg-hero.a2 .mon > *{filter:drop-shadow(0 0 2px #fde047) drop-shadow(0 0 7px rgba(253,224,71,.75))}
+.mhqg-hero.a2 .bg{filter:brightness(.6) saturate(1)}
+.mhqg-hero.a2::after{content:'';position:absolute;inset:0;pointer-events:none;background:repeating-conic-gradient(from 0deg at 50% 60%,rgba(253,224,71,.16) 0 10deg,transparent 10deg 30deg)}
+.mhqg-hero.a2 .mon,.mhqg-hero.a2 .awk,.mhqg-hero.a2 .type,.mhqg-hero.a2 .go,.mhqg-hero.a2 .res{z-index:1}
+.mhqg-hero .mon.pop{animation:mhqgPop .45s ease-out}
+.mhqg-hero .res{position:absolute;right:10px;bottom:10px;font-style:normal;font-size:20px;font-weight:900;padding:2px 12px;border-radius:8px;border:2px solid #fde047;color:#fde047;transform:rotate(-6deg);background:rgba(5,7,15,.85)}
+.mhqg-awake{display:flex;flex-direction:column;gap:8px;padding:8px var(--g) 0;flex:none}
 @media (max-width:340px){.mhqg{--g:10px}.mhqg-who button{min-height:48px;font-size:11px;padding:0 6px;gap:4px}.mhqg-who img{width:30px;height:30px}.mhqg-stats b{font-size:16px;line-height:20px}.mhqg-slots p{font-size:10px;letter-spacing:-.5px}.mhqg-d .top .mhqg-tile{width:60px}}
 `;
 const BQG_LOCK = (
@@ -47555,6 +47603,12 @@ const BQG_SHARD = (
 );
 const BQG_STONE = (
   <svg className="shard" viewBox="0 0 28 28" aria-hidden="true"><polygon points="14,2 25,8 25,20 14,26 3,20 3,8" fill="#f0abfc" stroke="#05070f" strokeWidth="1.5" /><polygon points="14,8 20,11 20,17 14,20 8,17 8,11" fill="#fdf4ff" /></svg>
+);
+const BQG_SOUL = (
+  <svg className="shard" viewBox="0 0 28 28" aria-hidden="true"><path d="M14 2C19 8 24 11 24 17a10 10 0 0 1-20 0c0-4 3-6 4-10 2 2 3 3 3 5 1-3 2-6 3-10Z" fill="#fde047" stroke="#05070f" strokeWidth="1.5" strokeLinejoin="round" /><path d="M14 13c2 2 4 4 4 6a4 4 0 0 1-8 0c0-2 2-4 4-6Z" fill="#fff7cc" /></svg>
+);
+const BQG_KEEPER = (
+  <svg className="shard" viewBox="0 0 28 28" aria-hidden="true"><path d="M14 2 25 6V14C25 20 20 24 14 26 8 24 3 20 3 14V6Z" fill="#6ee7b7" stroke="#05070f" strokeWidth="1.5" strokeLinejoin="round" /><path d="M14 7 20 9V14C20 17 17 20 14 21Z" fill="#d1fae5" /></svg>
 );
 const BQG_BOX = (
   <svg viewBox="-2 -2 68 68" aria-hidden="true"><g stroke="#2b1a10" strokeWidth="2.6" strokeLinejoin="round"><rect x="9" y="24" width="46" height="32" rx="4" fill="#f5f0e5" /><path d="M6 12H58V26H6Z" fill="var(--rc)" /><rect x="27" y="19" width="10" height="14" rx="3" fill="#2b1a10" /></g><path d="M12 16H30" stroke="#fff" strokeOpacity=".55" strokeWidth="2.4" strokeLinecap="round" /></svg>
@@ -47873,6 +47927,51 @@ const BeatQuestGearFuse = ({ st, onBack }) => {
   );
 };
 
+// ── 覚醒の画面(マスモンの Lv 上限を上げる)。主役は全身の絵。数字は表 BEAT_QUEST_AWAKE から読む ──
+const BeatQuestAwakePips = ({ aw }) => <p className="awk" data-beat-quest-awake-pips={aw}>覚醒{Array.from({ length: BEAT_QUEST_AWAKE_MAX }, (_, i) => <i key={i} className={i < aw ? 'on' : ''} />)}</p>;
+const BeatQuestMonArt = ({ m }) => {
+  const mon = typeof ALL_PLAYER_MONSTERS === 'object' && ALL_PLAYER_MONSTERS ? ALL_PLAYER_MONSTERS[m.sp] : null;
+  return m.colors && m.colors.length && mon && typeof DyedMonsterImage === 'function'
+    ? <DyedMonsterImage baseId={m.sp} src={mon.imgUrl} masuColors={m.colors} alt="" draggable={false} style={{ maxWidth: '100%', maxHeight: '100%', objectFit: 'contain' }} />
+    : <img src={beatQuestStandSrc(m.sp)} alt="" draggable={false} />;
+};
+const BeatQuestAwakeScreen = ({ st, m, who, onBack }) => {
+  const key = beatQuestMemberKey(m), c = beatQuestAwakenCheck(st.party, st.mats, key);
+  const sp = beatQuestSpeciesOf(m.sp) || BEAT_QUEST_SPECIES.Mocchi, el = BEAT_QUEST_ELEMENTS[sp.el] || {};
+  const [sure, setSure] = React.useState(false);
+  const [shown, setShown] = React.useState(0); // 見せ終えた結果の通し番号(画面を開いた時の古い結果は出さない)
+  React.useEffect(() => { setShown((st.awake && st.awake.n) || 0); }, []);
+  const done = !!(st.awake && st.awake.key === key && st.awake.n > shown);
+  const nextCap = c.cost ? beatQuestLevelCap(c.aw + 1) : c.cap;
+  const go = () => { if (!c.ok) return; if (!sure) { setSure(true); return; } setSure(false); void beatQuestAwakenMember(key); };
+  const mat = (icon, name, have, need) => <div>{icon}<span>{name}<small className="num"><b className={have < need ? 'down' : ''}>{have.toLocaleString()}</b> / {need}</small></span></div>;
+  const at = (base, cap) => beatQuestStatAt(base, cap).toLocaleString();
+  return (
+    <div data-mh-screen data-beat-quest-gear="awake" className="mhqg"><style>{BEAT_QUEST_GEAR_CSS}</style>
+      <div className="mhqg-hd"><ScreenHead title="覚醒" onBack={onBack} backLabel="装備へ" compact /></div>
+      {who}
+      <div className={`mhqg-hero a${c.aw}`} data-beat-quest-awake-hero={c.aw}>
+        <img className="bg" src="images/story-bg/forest_night.jpg" alt="" draggable={false} />
+        <div className={`mon${done ? ' pop' : ''}`} key={done ? st.awake.n : 0}><BeatQuestMonArt m={m} /></div>
+        <BeatQuestAwakePips aw={c.aw} />
+        <p className="type">{el.label || ''}<b className="num">Lv.{c.lv}</b></p>
+        {done ? <i className="res" data-beat-quest-awake-result>覚醒</i> : null}
+      </div>
+      <div className="mhqg-awake">
+        <div className="mhqg-step" data-beat-quest-awake-step><small>Lv 上限</small><span className="num">{c.cap}</span>{c.cost ? <><span>▶</span><span className="to num">{nextCap}</span></> : <span className="to">これ以上は覚醒しない</span>}</div>
+        <div className="mhqg-rows">
+          <div><span>今の Lv</span><b className="num">{c.lv} / {c.cap}</b></div>
+          <div><span>攻撃(上限の時)</span><b className="num">{at(sp.atk, c.cap)}{c.cost ? <em className="up"> ▶ {at(sp.atk, nextCap)}</em> : null}</b></div>
+          <div><span>体力(上限の時)</span><b className="num">{at(sp.hp, c.cap)}{c.cost ? <em className="up"> ▶ {at(sp.hp, nextCap)}</em> : null}</b></div>
+        </div>
+        {c.cost ? <div className="mhqg-mats" data-beat-quest-awake-mats>{mat(BQG_SOUL, '覚醒の魂', st.mats.soul, c.cost.soul)}{mat(BQG_KEEPER, '番人の石', st.mats.keeper, c.cost.keeper)}</div> : null}
+        <p className={c.why === 'lv' || c.why === 'mats' ? 'mhqg-warn' : 'mhqg-note'} data-beat-quest-awake-why={c.why}>{c.why === 'max' ? '覚醒の段はここまで' : c.why === 'lv' ? `Lv.${c.cap} になると覚醒できる` : c.why === 'mats' ? '素材が足りない(魂は今週のボス・石は深層の番人)' : sure ? '素材は戻らない。もう一度押すと覚醒する' : '素材を使って Lv の上限を上げる'}</p>
+      </div>
+      <div className="mhqg-ft"><PlateButton data-beat-quest-awake-go disabled={!c.ok} onClick={go}>{sure && c.ok ? '本当に覚醒する' : '覚醒する'}</PlateButton></div>
+    </div>
+  );
+};
+
 // 装備の画面(付け替え ⇄ 持ち物)
 const BeatQuestGearScreen = ({ st, onBack }) => {
   const [slot, setSlot] = React.useState(0); // 見ている子(0〜2)
@@ -47905,7 +48004,7 @@ const BeatQuestGearScreen = ({ st, onBack }) => {
     <div className="mhqg-who" data-beat-quest-gear-who>
       {party.members.map((x, i) => (
         <button key={i} type="button" aria-pressed={i === slot} onClick={() => { setSlot(i); setDiff(null); }}>
-          <img src={beatQuestFaceSrc(x.sp)} alt="" draggable={false} /><span>{x.name || beatQuestMonName(x.sp)}<small className="num">Lv.{beatQuestLevelOf(x.exp).lv}</small></span>
+          <img src={beatQuestFaceSrc(x.sp)} alt="" draggable={false} /><span>{x.name || beatQuestMonName(x.sp)}<small className="num">Lv.{beatQuestLevelOf(x.exp, x.aw).lv}</small></span>
         </button>
       ))}
     </div>
@@ -47915,6 +48014,7 @@ const BeatQuestGearScreen = ({ st, onBack }) => {
   if (view === 'forge' && byUid.get(forge)) return <BeatQuestGearForge st={st} it={byUid.get(forge)} onBack={() => setView('inv')} />;
   if (view === 'fuse') return <BeatQuestGearFuse st={st} onBack={() => setView('inv')} />;
   if (view === 'codex') return <BeatQuestGearCodex st={st} onBack={() => setView('inv')} />;
+  if (view === 'awake') return <BeatQuestAwakeScreen key={key} st={st} m={m} who={who} onBack={() => setView('loadout')} />;
   if (view === 'inv') {
     const newIn = (id) => st.gear.items.filter((it) => !seen.has(it.uid) && (id === 'all' || BEAT_QUEST_GEAR_BY_ID[it.base].slot === id)).length;
     const cntIn = (id) => st.gear.items.filter((it) => id === 'all' || BEAT_QUEST_GEAR_BY_ID[it.base].slot === id).length;
@@ -47991,7 +48091,7 @@ const BeatQuestGearScreen = ({ st, onBack }) => {
       <div className="mhqg-hd"><ScreenHead title="装備" onBack={onBack} backLabel="クエストへ" compact
         right={<ChipButton data-beat-quest-gear-inv-open onClick={() => { setPick(''); setDiff(null); setView('inv'); }}>持ち物 {st.gear.items.length}/{BEAT_QUEST_GEAR_MAX}</ChipButton>} /></div>
       {who}
-      <div className={`mhqg-hero${pick ? ' short' : ''}`} data-beat-quest-gear-hero>
+      <div className={`mhqg-hero${pick ? ' short' : ''} a${m.aw || 0}`} data-beat-quest-gear-hero>
         <img className="bg" src="images/story-bg/forest_night.jpg" alt="" draggable={false} />
         <div className="mon">
           {m.colors && m.colors.length && mon && typeof DyedMonsterImage === 'function'
@@ -47999,6 +48099,8 @@ const BeatQuestGearScreen = ({ st, onBack }) => {
             : <img src={beatQuestStandSrc(m.sp)} alt="" draggable={false} />}
         </div>
         <p className="type">{(BEAT_QUEST_ELEMENTS[beatQuestMemberStats(m).el] || {}).label || ''}<b className="num">Lv.{stats.lv}</b></p>
+        {pick ? null : <BeatQuestAwakePips aw={m.aw || 0} />}
+        {pick ? null : <ChipButton className="go" data-beat-quest-awake-open onClick={() => { setDiff(null); setView('awake'); }}>覚醒</ChipButton>}
       </div>
       <div className="mhqg-stats" data-beat-quest-gear-stats>
         <div><span>攻撃</span><b className="num">{stats.atk.toLocaleString()}</b>{dnum(diff && diff.atk)}</div>
@@ -76735,6 +76837,11 @@ const beatQuestEvolveGear = (uid) => BEAT_QUEST_STORE.update((s) => {
   const r = beatQuestEvolve(s.gear, s.mats, uid); if (!r) return null;
   return { gear: beatQuestNormalizeGear(r.gear), mats: beatQuestNormalizeMats(r.mats), forge: { uid, result: 'evolve', n: ((s.forge && s.forge.n) || 0) + 1 } };
 });
+// 覚醒(素材を払って Lv の上限を上げる)。awake … 画面が結果を1回だけ見せるための通し番号
+const beatQuestAwakenMember = (key) => BEAT_QUEST_STORE.update((s) => {
+  const r = beatQuestAwaken(s.party, s.mats, key); if (!r) return null;
+  return { party: r.party, mats: beatQuestNormalizeMats(r.mats), awake: { key, aw: r.aw, n: ((s.awake && s.awake.n) || 0) + 1 } };
+});
 // 限界突破(同じ土台を1つ重ねる)
 const beatQuestLimitGear = (uid) => BEAT_QUEST_STORE.update((s) => {
   const r = beatQuestLimitBreak(s.gear, s.loadout, uid); if (!r) return null;
@@ -76856,7 +76963,7 @@ const beatQuestFinishBattle = async (result, quest) => {
     const week = beatQuestWeekKey();
     const best0 = beatQuestNormalizeBest(s.best, week);
     const best = { ...best0, best: Math.max(best0.best, sum.dealt), wins: best0.wins + (sum.won ? 1 : 0), plays: best0.plays + 1 };
-    const lvUp = members.map((m, i) => beatQuestLevelOf(m.exp).lv - beatQuestLevelOf(s.party.members[i].exp).lv);
+    const lvUp = members.map((m, i) => beatQuestLevelOf(m.exp, m.aw).lv - beatQuestLevelOf(s.party.members[i].exp, m.aw).lv);
     return { party: { ...s.party, members, bank }, best, last: { ...sum, newBest: sum.dealt > best0.best, lvUp } };
   });
   return sum;
@@ -77084,7 +77191,7 @@ const BeatQuestMemberArt = ({ m, color }) => {
 const BeatQuestPickCard = ({ pick, party, slot, onPick }) => {
   const key = beatQuestMemberKey(pick);
   const now = party.members.find((m) => beatQuestMemberKey(m) === key);
-  const lv = beatQuestLevelOf(now ? now.exp : party.bank[key] || 0).lv;
+  const lv = beatQuestLevelOf(now ? now.exp : party.bank[key] || 0, beatQuestAwakeOf(party, key)).lv;
   const sp = beatQuestSpeciesOf(pick.sp); const e = BEAT_QUEST_ELEMENTS[sp.el];
   const on = beatQuestMemberKey(party.members[slot]) === key;
   return (
@@ -77144,7 +77251,7 @@ const RhythmBeatHubScreen = ({ onBack, onQuest, onDungeon, onEndless }) => {
           </div>
           <div data-rhythm-hub-party className="mhbh-party">
             {q.party.members.map((m, i) => {
-              const lv = beatQuestLevelOf(m.exp), el = BEAT_QUEST_ELEMENTS[beatQuestMemberStats(m).el];
+              const lv = beatQuestLevelOf(m.exp, m.aw), el = BEAT_QUEST_ELEMENTS[beatQuestMemberStats(m).el];
               return (
                 <button key={i} type="button" data-rhythm-hub-slot={i} className={`mhbh-mem${i === 1 ? ' mid' : ''}`} onClick={() => setPickSlot(i)}>
                   <span className="sh" aria-hidden="true" style={{ background: el.color }} />
@@ -77223,7 +77330,7 @@ const BeatQuestScreen = ({ onBack, onPlay }) => {
         </div>
         <div data-beat-quest-party className="mhbq-party">
           {party.members.map((m, i) => {
-            const s = beatQuestMemberStats(m), lv = beatQuestLevelOf(m.exp), e = BEAT_QUEST_ELEMENTS[s.el];
+            const s = beatQuestMemberStats(m), lv = beatQuestLevelOf(m.exp, m.aw), e = BEAT_QUEST_ELEMENTS[s.el];
             return (
               <button key={i} type="button" data-beat-quest-slot={i} className="mhbq-mem" onClick={() => setPickSlot(i)}>
                 <span className="pos">{BEAT_QUEST_POS_LABEL[i]}のレーン</span>
