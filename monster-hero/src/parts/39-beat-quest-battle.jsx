@@ -74,6 +74,17 @@ const BEAT_QUEST_BATTLE_CSS = `
 .mhqb-tsheet .who b{font-size:11px;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
 .mhqb-tsheet .cnt{font-size:13px;font-weight:900;display:flex;gap:8px;align-items:baseline}
 .mhqb-tsheet .cnt small{font-size:11px;font-weight:700;color:#cbd5e1}
+.mhqb-tsheet .who.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+.mhqb-tsheet .rank-h{display:flex;flex-direction:column;gap:2px}
+.mhqb-tsheet .rank-h b{font-size:13px;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mhqb-tsheet .rank-h small{font-size:11px;font-weight:700;color:#cbd5e1;white-space:nowrap}
+.mhqb-rank{display:flex;flex-direction:column;gap:4px;list-style:none;margin:0;padding:0}
+.mhqb-rank li{display:grid;grid-template-columns:32px minmax(0,1fr) auto auto;align-items:center;gap:8px;min-height:44px;padding:4px 8px;border-radius:12px;border:1px solid #3b3566;background:#1e1a36}
+.mhqb-rank .pl{font-size:16px;font-weight:900;text-align:center;font-variant-numeric:tabular-nums}
+.mhqb-rank .nm{font-size:13px;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mhqb-rank .faces{display:flex;gap:2px}
+.mhqb-rank .faces img{width:28px;height:28px;border-radius:8px;object-fit:cover}
+.mhqb-rank .sc{font-size:13px;font-weight:900;color:#fde68a;font-variant-numeric:tabular-nums;white-space:nowrap}
 .mhqb-tsheet .who b.eq{font-size:11px;color:#fde68a}
 .mhqb-drops{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));grid-auto-rows:1fr;gap:8px}
 .mhqb-gear{display:flex;flex-direction:column;gap:2px;min-width:0;padding:6px 8px;border-radius:12px;border:1px solid #3b3566;border-left:4px solid;background:#1e1a36;color:#fff;text-align:left;box-shadow:0 3px 0 #0e0a20}
@@ -411,6 +422,50 @@ const BeatQuestGearSheet = ({ st, onClose }) => {
         ) : <p className="cnt"><small>この枠の装備はまだ無い。遠征の落とし物で手に入る</small></p>}
         <p className="cnt">持ち物 {st.gear.items.length} / {BEAT_QUEST_GEAR_MAX}<small>{discard ? '押すと捨てる(付けている物は捨てない)' : ''}</small></p>
         <PlateButton thin tone={discard ? 'danger' : undefined} data-beat-quest-discard onClick={() => setDiscard(!discard)}>{discard ? '捨てるのをやめる' : '捨てる物を選ぶ'}</PlateButton>
+      </div>
+    </ModalSheet>
+  );
+};
+
+// ── ランキングの窓(④・設計 r1211-039)。今週のボス(4ラウンドで与えた合計ダメージ)と深層の最深到達階。上位50 ──
+const BeatQuestRankSheet = ({ st, onClose }) => {
+  const [tab, setTab] = React.useState('boss');
+  const [rows, setRows] = React.useState(undefined); // undefined … 読み中 / null … 読めない
+  const week = beatQuestWeekKey();
+  React.useEffect(() => {
+    let alive = true; setRows(undefined);
+    beatQuestRankFetch(tab, tab === 'boss' ? week : 'all').then((r) => { if (alive) setRows(r); });
+    return () => { alive = false; };
+  }, [tab]);
+  const boss = beatQuestTurnWeeklyBoss();
+  const unit = tab === 'depth' ? '階' : '';
+  return (
+    <ModalSheet title="ランキング" onClose={onClose}>
+      <style>{BEAT_QUEST_BATTLE_CSS}</style>
+      <div data-beat-quest-rank className="mhqb-tsheet">
+        <div className="who two">
+          <button type="button" aria-pressed={tab === 'boss'} onClick={() => setTab('boss')}><b>今週のボス</b></button>
+          <button type="button" aria-pressed={tab === 'depth'} onClick={() => setTab('depth')}><b>深層</b></button>
+        </div>
+        <div className="rank-h">
+          <b>{tab === 'boss' ? `${boss.name}へのダメージ` : '深層の最深到達階'}</b>
+          <small>{tab === 'boss' ? `4ラウンドの合計・自己ベスト ${(st.best && st.best.best ? st.best.best : 0).toLocaleString()}` : '装備とマスモンを育てて潜る'}</small>
+        </div>
+        {rows === undefined ? <p className="cnt"><small>読み込み中</small></p>
+          : !rows || !rows.length ? <p className="cnt"><small>{tab === 'depth' ? '深層はまだ開いていない' : 'まだ記録が無い'}</small></p>
+            : (
+              <ol className="mhqb-rank">
+                {rows.map((r, k) => (
+                  <li key={k}>
+                    <b className="pl">{r.place}</b>
+                    <span className="nm">{r.user_name || '名無し'}</span>
+                    <span className="faces">{(Array.isArray(r.party) ? r.party : []).slice(0, 3).map((sp, q) => <img key={q} src={beatQuestFaceSrc(sp)} alt="" draggable={false} />)}</span>
+                    <b className="sc">{Number(r.score || 0).toLocaleString()}{unit}</b>
+                  </li>
+                ))}
+              </ol>
+            )}
+        {!beatQuestRankOn() ? <p className="cnt"><small>公開の前なので、記録はまだ送らない</small></p> : null}
       </div>
     </ModalSheet>
   );

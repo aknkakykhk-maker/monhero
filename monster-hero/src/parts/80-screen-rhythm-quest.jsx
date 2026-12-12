@@ -146,6 +146,47 @@ const beatQuestTurnDone = async (result, quest) => {
     const best = { ...best0, best: Math.max(best0.best, dealt), wins: best0.wins + (won ? 1 : 0), plays: best0.plays + 1 };
     return { battle, party: { ...s.party, members, bank }, best, last: { won, dealt, newBest: dealt > best0.best, exp } };
   });
+  // 自己ベストを更新したら、ランキングへ送る(裏で・失敗しても遊びは止めない)
+  const st = BEAT_QUEST_STORE.get();
+  if (st.last && st.last.newBest && st.battle && st.battle.over && (!st.battle.run || st.battle.run.ended)) {
+    void beatQuestRankPut({ kind: 'boss', score: st.last.dealt, bossId: beatQuestTurnWeeklyBoss().id, party: st.party.members.map((m) => m.sp) });
+  }
+};
+
+// ── ランキング(④・設計 r1211-039): 今週のボス(4ラウンドで与えた合計ダメージ)と深層の最深到達階の2本 ──
+// サーバ: supabase/migrations/202612120001_beat_quest_rank.sql(表 beat_quest_scores・見え方 beat_quest_rank_boss / beat_quest_rank_depth・関数 beat_quest_rank_put)
+// 送るのは公開の印(BEAT_QUEST_RELEASE)を入れてから(撮影や見る印の試しの記録を本物のランキングへ入れない)。週はサーバが決める
+const BEAT_QUEST_RANK_TIMEOUT_MS = 8000;
+const beatQuestRankOn = () => typeof BEAT_QUEST_RELEASE !== 'undefined' && BEAT_QUEST_RELEASE === true;
+const beatQuestRankName = async () => { try { return String((await storeGet('mh_breeder_name', '', false)) || '').slice(0, 40); } catch (_) { return ''; } };
+// 記録を1件送る。落ちない(失敗は { ok:false, reason })
+const beatQuestRankPut = async ({ kind, score, bossId = '', party = [] }) => {
+  if (!beatQuestRankOn()) return { ok: false, reason: 'off' };
+  const me = typeof masmonPvpSelf === 'function' ? await masmonPvpSelf(true) : null;
+  if (!me || typeof SUPABASE_URL === 'undefined') return { ok: false, reason: 'nokey' };
+  const ac = typeof AbortController === 'function' ? new AbortController() : null;
+  const timer = ac ? setTimeout(() => ac.abort(), BEAT_QUEST_RANK_TIMEOUT_MS) : null;
+  try {
+    const row = { kind, score: Math.max(0, Math.floor(Number(score) || 0)), user_name: await beatQuestRankName(), boss_id: bossId, party: party.slice(0, 3) };
+    const r = await fetch(`${SUPABASE_URL}/rest/v1/rpc/beat_quest_rank_put`, { method: 'POST', headers: SB_HEADERS, body: JSON.stringify({ p_owner: me.owner, p_key: me.key, p_row: row }), signal: ac ? ac.signal : undefined });
+    if (!r.ok) return { ok: false, reason: 'network' };
+    const j = await r.json().catch(() => null);
+    return j && typeof j === 'object' ? j : { ok: false, reason: 'network' };
+  } catch (_) { return { ok: false, reason: 'network' }; } finally { if (timer) clearTimeout(timer); }
+};
+// 順位を読む(上位50)。kind … 'boss' | 'depth'。読めなければ null
+const beatQuestRankFetch = async (kind, period) => {
+  if (typeof SUPABASE_URL === 'undefined') return null;
+  const view = kind === 'depth' ? 'beat_quest_rank_depth' : 'beat_quest_rank_boss';
+  const ac = typeof AbortController === 'function' ? new AbortController() : null;
+  const timer = ac ? setTimeout(() => ac.abort(), BEAT_QUEST_RANK_TIMEOUT_MS) : null;
+  try {
+    const q = `period=eq.${encodeURIComponent(period)}&order=place.asc&limit=50&select=place,user_name,party,score${kind === 'boss' ? ',boss_id' : ''}`;
+    const r = await fetch(`${SUPABASE_URL}/rest/v1/${view}?${q}`, { headers: SB_HEADERS, signal: ac ? ac.signal : undefined });
+    if (!r.ok) return null;
+    const j = await r.json().catch(() => null);
+    return Array.isArray(j) ? j : null;
+  } catch (_) { return null; } finally { if (timer) clearTimeout(timer); }
 };
 
 // 戦いを終えたとき(本体の onComplete から)。経験値を足し、今週の最大ダメージを覚え、結果を画面へ渡す
@@ -183,7 +224,7 @@ const BEAT_QUEST_CSS = `
 .mhbq-mem small{font-size:11px;font-weight:700;color:#cbd5e1;white-space:nowrap}
 .mhbq-art{display:block;flex:0 0 auto;width:44px;height:44px;border-radius:12px;border:2px solid;background:#0f0b22;overflow:hidden}
 .mhbq-art img{display:block;width:100%;height:100%;border:0!important;border-radius:0!important;object-fit:contain}
-.mhbq-two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+.mhbq-two{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .mhbq-pick-h{font-size:11px;font-weight:700;color:#cbd5e1;margin:8px 0 4px}
 .mhbq-mem .bar{width:70%;height:4px;border-radius:999px;background:#2a2340;overflow:hidden}
 .mhbq-mem .bar i{display:block;height:100%;background:#a78bfa}
@@ -489,6 +530,7 @@ const BeatQuestScreen = ({ onBack, onPlay }) => {
   const [pickSlot, setPickSlot] = React.useState(null);
   const [techOpen, setTechOpen] = React.useState(false);
   const [gearOpen, setGearOpen] = React.useState(false);
+  const [rankOpen, setRankOpen] = React.useState(false);
   const [showLast, setShowLast] = React.useState(true);
   const party = st.party;
   const el = BEAT_QUEST_ELEMENTS[boss.weak];
@@ -539,6 +581,7 @@ const BeatQuestScreen = ({ onBack, onPlay }) => {
         <div className="mhbq-two">
           <PlateButton thin data-beat-quest-techs-open onClick={() => setTechOpen(true)}>技の付け替え</PlateButton>
           <PlateButton thin data-beat-quest-gear-open onClick={() => setGearOpen(true)}>装備</PlateButton>
+          <PlateButton thin data-beat-quest-rank-open onClick={() => setRankOpen(true)}>ランキング</PlateButton>
         </div>
         <div data-beat-quest-diff className="mhbq-diff">
           {BEAT_QUEST_DIFFS.map((d) => <button key={d} type="button" aria-pressed={diff === d} onClick={() => setDiff(d)}>{d}</button>)}
@@ -548,6 +591,7 @@ const BeatQuestScreen = ({ onBack, onPlay }) => {
       <div className="mhbq-ft"><PlateButton data-beat-quest-start disabled={!song} onClick={start}>遠征に出る ▶</PlateButton></div>
       {pickSlot !== null ? <BeatQuestPickSheet slot={pickSlot} party={party} onClose={() => setPickSlot(null)} /> : null}
       {techOpen && typeof BeatQuestTechSheet === 'function' ? <BeatQuestTechSheet party={party} onClose={() => setTechOpen(false)} /> : null}
+      {rankOpen && typeof BeatQuestRankSheet === 'function' ? <BeatQuestRankSheet st={st} onClose={() => setRankOpen(false)} /> : null}
     </div>
   );
 };
