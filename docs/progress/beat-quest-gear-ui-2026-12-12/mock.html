@@ -1,0 +1,357 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ビートクエスト 装備まわりの画面の見本(止め絵用)</title>
+<!-- 止め絵を撮るための見本。ゲーム本体には入らない。?s=<画面> で切り替える(shoot.js が撮る) -->
+<style>
+:root{--bg:#0b1024;--surface:#161d38;--low:#10162c;--border:#343e66;--text:#eef2ff;--muted:#9aa6c8;--gold:#e8bc62;--goldl:#f3d494;--sel:#fde047;--up:#fde047;--down:#f87171;
+  --rN:#e2e8f0;--rR:#60a5fa;--rE:#c084fc;--rL:#fb923c;--g:16px;--tile:82px}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:var(--bg);color:var(--text);font-family:"Hiragino Kaku Gothic ProN","Noto Sans CJK JP","Noto Sans JP",sans-serif;font-weight:700;font-size:13px;line-height:1.5;overflow:hidden}
+body.s320{--g:10px;--tile:68px}
+button{font:inherit;color:inherit;border:0;background:none}
+.num{font-variant-numeric:tabular-nums}
+.scr{display:flex;flex-direction:column;height:100%}
+/* 見出し */
+.head{display:flex;align-items:center;gap:8px;padding:6px var(--g) 4px;min-height:52px;flex:none}
+.back{min-height:44px;padding:0 10px;border:1px solid var(--border);border-radius:12px;background:var(--surface);font-size:11px;white-space:nowrap;color:var(--muted)}
+.head h1{font-size:20px;font-weight:900;white-space:nowrap}
+.head .sp{flex:1}
+.mat{display:inline-flex;align-items:center;gap:4px;font-size:13px;white-space:nowrap}
+.mat svg{width:20px;height:20px;flex:none}
+.mat.lack b{color:var(--down)}
+/* 板のボタン(本体の .mhg-plate と同じ値) */
+.plate{--f:#f3d494;--f2:#e8bc62;--e:#fff3c9;--u:#6b4a12;--ink:#211a0c;position:relative;display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:48px;margin:0 0 4px;padding:0 16px;border:2px solid var(--e);border-radius:12px;background:linear-gradient(180deg,var(--f) 0 54%,var(--f2) 54% 100%);color:var(--ink);font-size:16px;font-weight:900;line-height:1;white-space:nowrap;box-shadow:0 4px 0 var(--u)}
+.plate::before{content:'';position:absolute;left:10px;right:10px;top:3px;height:2px;border-radius:2px;background:#fff;opacity:.5}
+.plate.thin{--f:#2a3350;--f2:#222a44;--e:#55618a;--u:#0c1020;--ink:#eef2ff;min-height:44px;margin-bottom:2px;padding:0 12px;border-width:1px;font-size:13px;box-shadow:0 2px 0 var(--u)}
+.plate.thin::before{opacity:.16}
+.plate.danger{--f:#fca5a5;--f2:#dc2626;--e:#ffd9d9;--u:#6b1010;--ink:#2b0606}
+.plate.off{--f:#333b50;--f2:#2b3245;--e:#4c5670;--u:#141927;--ink:#9aa6bc}
+.plate.off::before{opacity:.1}
+.plate small{font-size:11px;font-weight:700;opacity:.85}
+.foot{display:flex;gap:8px;padding:8px var(--g) 10px;flex:none;border-top:1px solid var(--border);background:var(--low);align-items:center}
+.foot .plate{flex:1;min-width:0}
+.foot .plate.thin{flex:0 0 auto}
+.foot .gain{flex:1;font-size:13px;white-space:nowrap}
+.foot .gain b{font-size:20px;font-weight:900;color:var(--up);margin-left:4px}
+/* 小ボタン */
+.chip{display:inline-flex;align-items:center;justify-content:center;gap:4px;min-height:32px;padding:0 10px;border:1px solid var(--border);border-radius:999px;background:var(--surface);font-size:11px;white-space:nowrap;box-shadow:0 2px 0 #060914;position:relative}
+.chip::after{content:'';position:absolute;inset:-6px -2px}
+.chip svg{width:16px;height:16px}
+.chip.on{border:2px solid var(--sel);color:var(--sel)}
+/* 押し込む切り替え */
+.seg{display:inline-flex;border:1px solid var(--border);border-radius:12px;background:var(--low);padding:2px;gap:2px}
+.seg button{min-height:40px;padding:0 10px;border-radius:10px;font-size:11px;white-space:nowrap;color:var(--muted)}
+.seg button.on{background:#060914;color:var(--sel);box-shadow:inset 0 2px 0 #000}
+/* タブ */
+.tabs{display:flex;gap:4px;padding:0 var(--g);flex:none}
+.tabs button{flex:1;min-width:0;min-height:44px;border:1px solid var(--border);border-bottom:0;border-radius:12px 12px 0 0;background:var(--low);font-size:11px;white-space:nowrap;color:var(--muted);position:relative}
+.tabs button.on{background:var(--surface);color:var(--text);border-top:3px solid var(--gold)}
+.tabs i{position:absolute;right:2px;top:2px;min-width:16px;height:16px;border-radius:999px;background:#dc2626;color:#fff;font-style:normal;font-size:10px;line-height:16px;text-align:center}
+.tabline{height:1px;background:var(--border);flex:none}
+/* 装備の札 */
+.tile{--rc:var(--rN);position:relative;width:100%;aspect-ratio:1;border:2px solid var(--rc);border-radius:12px;background:#0d1228;display:block;box-shadow:0 3px 0 #05070f}
+.tile.rR{--rc:var(--rR);background:#0c1730}.tile.rE{--rc:var(--rE);background:#1a1133}.tile.rL{--rc:var(--rL);background:#2a1708}
+.tile>svg.ic{position:absolute;left:14%;top:12%;width:72%;height:72%}
+.tile.sel{outline:3px solid var(--sel);outline-offset:1px}
+.tile.dim{opacity:.38}
+.tile .pl,.tile .st,.tile .cmp{position:absolute;font-style:normal;font-size:11px;font-weight:900;line-height:14px;padding:0 3px;background:#05070fd9;border-radius:6px}
+.tile .pl{right:2px;top:2px;color:#fff}
+.tile .st{left:2px;top:2px;color:var(--rL)}
+.tile .cmp{right:2px;bottom:2px}
+.up{color:var(--up)}.down{color:var(--down)}
+.tile .own{position:absolute;left:2px;bottom:2px;width:20px;height:20px;border-radius:999px;border:1px solid #fff;background:#1b2340;object-fit:cover}
+.tile .lk{position:absolute;left:50%;bottom:2px;width:14px;height:14px;margin-left:-7px}
+.tile .dot{position:absolute;left:-5px;top:-5px;width:12px;height:12px;border-radius:999px;background:#ef4444;border:2px solid #0b1024}
+.tile .chk{position:absolute;inset:0;border-radius:10px;background:#7f1d1d99;display:flex;align-items:center;justify-content:center;font-size:20px;color:#fff;font-style:normal}
+.tile.empty{border:1px solid var(--border);background:var(--low);box-shadow:none}
+.tile.empty::after{content:'+';position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:20px;color:var(--muted)}
+.tile.shadow>svg.ic{filter:brightness(0) opacity(.55)}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;padding:10px var(--g);align-content:start}
+.list{flex:1;min-height:0;overflow:hidden;background:var(--surface)}
+.rname{color:var(--rc)}
+.cN{--rc:var(--rN)}.cR{--rc:var(--rR)}.cE{--rc:var(--rE)}.cL{--rc:var(--rL)}
+/* 付け替え */
+.who{display:flex;gap:6px;padding:0 var(--g) 6px;flex:none}
+.who button{flex:1;min-width:0;min-height:52px;display:flex;align-items:center;gap:6px;padding:0 8px;border:1px solid var(--border);border-radius:12px;background:var(--surface);font-size:13px;white-space:nowrap;overflow:hidden}
+.who img{width:36px;height:36px;border-radius:999px;background:#1b2340;flex:none}
+.who button.on{border:2px solid var(--sel);background:#060914;box-shadow:inset 0 2px 0 #000}
+.who small{display:block;font-size:10px;color:var(--muted);line-height:1.2}
+.hero{flex:1 1 0;min-height:100px;min-height:0;position:relative;margin:0 var(--g);border:1px solid var(--border);border-radius:16px;overflow:hidden;background:#0a0f20}
+.hero .bgim{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:brightness(.45) saturate(.8)}
+.hero .mon{position:absolute;left:0;bottom:0;height:92%;width:100%;object-fit:contain;object-position:center bottom}
+.hero .type{position:absolute;right:8px;top:8px;padding:0 10px;height:32px;line-height:32px;border-radius:8px;background:#05070fcc;border:1px solid var(--border);font-size:11px;white-space:nowrap}
+.hero .type b{font-size:13px;margin-left:6px}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;padding:6px var(--g) 0;flex:none}
+.stats div{border:1px solid var(--border);border-radius:12px;background:var(--surface);padding:3px 0 2px;text-align:center;white-space:nowrap}
+.stats span{display:block;font-size:10px;color:var(--muted);line-height:13px}
+.stats b{display:block;font-size:20px;font-weight:900;line-height:24px}
+.stats em{display:block;font-style:normal;font-size:11px;line-height:13px;height:13px}
+.sets{position:absolute;left:8px;top:8px;display:flex;gap:4px}
+.slots{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;padding:8px var(--g) 0;flex:none;position:relative}
+.slots figure{min-width:0}
+.slots figcaption{font-size:10px;color:var(--muted);text-align:center;line-height:14px;height:14px;white-space:nowrap}
+.slots p{font-size:11px;text-align:center;height:16px;line-height:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--rc)}
+.setline{margin:6px var(--g) 8px;padding:4px 10px;flex-wrap:wrap;row-gap:0;border:1px solid var(--border);border-radius:12px;background:var(--surface);display:flex;column-gap:8px;align-items:center;font-size:11px;white-space:nowrap;flex:none}
+.setline b{font-size:13px;color:var(--sel)}
+.setline i{font-style:normal;color:var(--muted)}
+.link{position:absolute;top:calc(14px + 8px + var(--tile)/2);height:3px;background:var(--sel);border-radius:2px}
+/* 下から出る窓・真ん中の窓 */
+.veil{position:absolute;inset:0;background:#000a}
+.sheet{position:absolute;left:0;right:0;bottom:0;border:2px solid var(--border);border-bottom:0;border-radius:22px 22px 0 0;background:var(--surface);display:flex;flex-direction:column;max-height:74%}
+.sheet h2,.modal h2{font-size:16px;font-weight:900;text-align:center;padding:10px 12px 8px;border-bottom:1px solid var(--border);white-space:nowrap}
+.sheet .tools{display:flex;justify-content:space-between;align-items:center;padding:8px var(--g) 0}
+.modal{position:absolute;left:var(--g);right:var(--g);top:50%;transform:translateY(-50%);border:2px solid var(--border);border-radius:22px;background:var(--surface);display:flex;flex-direction:column;max-height:94%}
+.modal .foot{border-radius:0 0 20px 20px}
+.modal .foot .plate{flex:1}
+.dtop{display:flex;gap:10px;align-items:center;padding:10px 12px 6px}
+.dtop .tile{width:72px;flex:none}
+.dtop .nm{min-width:0;flex:1}
+.dtop .nm b{display:block;font-size:16px;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--rc)}
+.dtop .nm span{font-size:11px;color:var(--muted);white-space:nowrap}
+.dtop .ops{display:flex;flex-direction:column;gap:8px}
+.cmpT{margin:0 12px;border:1px solid var(--border);border-radius:12px;overflow:hidden;background:var(--low)}
+.cmpT .r{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,.8fr) minmax(0,1.2fr);align-items:center;min-height:26px;padding:0 8px;font-size:13px;white-space:nowrap;border-top:1px solid #232b4a}
+.cmpT .r:first-child{border-top:0;font-size:10px;color:var(--muted);min-height:22px;background:#0a0f20}
+.cmpT .r span:first-child{font-size:11px;color:var(--muted);overflow:hidden;text-overflow:ellipsis}
+.cmpT .r span{text-align:right}
+.cmpT .r span:first-child{text-align:left}
+.cmpT em{font-style:normal;font-size:11px;margin-left:3px}
+.uniq{margin:8px 12px;padding:8px 10px;border:1px solid var(--rL);border-radius:12px;background:#2a170866;font-size:13px}
+.uniq p{display:flex;gap:6px;line-height:1.4}
+.uniq i{font-style:normal;font-size:11px;flex:none;width:50px;line-height:20px;white-space:nowrap;color:var(--muted)}
+.uniq .c{color:#fca5a5}
+.setbox{margin:0 12px 10px;padding:6px 10px;border:1px solid var(--border);border-radius:12px;font-size:11px;display:flex;gap:8px;white-space:nowrap;align-items:center}
+.setbox b{font-size:13px}
+/* 鍛冶場 */
+.forge{flex:1;min-height:0;background:var(--surface);display:flex;flex-direction:column;padding:10px var(--g) 8px;gap:8px;overflow:hidden}
+.stage{flex:1 0 120px;min-height:0;position:relative;border-radius:16px;border:1px solid var(--border);background:#0a0f20;display:flex;align-items:center;justify-content:center;gap:12px;overflow:hidden}
+.stage::before{content:'';position:absolute;left:10%;right:10%;bottom:10%;height:18%;border-radius:50%;background:#1c2444}
+.stage .big{position:relative;height:74%;aspect-ratio:1;max-width:44%}
+.stage .big svg{width:100%;height:100%}
+.stage .cap{position:absolute;left:0;right:0;top:8px;text-align:center;font-size:13px;white-space:nowrap}
+.stage .arrow{position:relative;font-size:20px;color:var(--muted)}
+.stage .mon{position:relative;height:96%;align-self:flex-end;object-fit:contain;filter:drop-shadow(0 0 2px #fde047) drop-shadow(0 0 8px #fde04788)}
+.step{display:flex;align-items:baseline;justify-content:center;gap:10px;font-size:20px;font-weight:900;white-space:nowrap;line-height:1.3}
+.step small{font-size:13px;color:var(--muted)}
+.step .to{color:var(--up)}
+.rows{border:1px solid var(--border);border-radius:12px;background:var(--low);overflow:hidden}
+.rows .r{display:flex;justify-content:space-between;align-items:center;min-height:28px;padding:0 10px;font-size:13px;white-space:nowrap;border-top:1px solid #232b4a;gap:8px}
+.rows .r:first-child{border-top:0}
+.rows .r span{color:var(--muted);font-size:11px;overflow:hidden;text-overflow:ellipsis}
+.rows .r.pick{background:#060914;outline:2px solid var(--sel);outline-offset:-2px}
+.rate{display:flex;align-items:center;gap:10px;padding:6px 10px;border:2px solid var(--sel);border-radius:12px;background:#2a240a55}
+.rate b{font-size:24px;font-weight:900;line-height:1.2;color:var(--sel)}
+.rate span{font-size:11px;color:var(--muted);white-space:nowrap}
+.rate p{font-size:11px;white-space:nowrap;margin-left:auto;text-align:right}
+.mats{display:flex;gap:8px}
+.mats .m{flex:1;min-width:0;display:flex;align-items:center;gap:6px;min-height:44px;padding:0 10px;border:1px solid var(--border);border-radius:12px;background:var(--low);font-size:13px;white-space:nowrap}
+.mats svg{width:28px;height:28px;flex:none}
+.mats small{display:block;font-size:10px;color:var(--muted);line-height:1.2}
+.warn{font-size:11px;color:#fca5a5;text-align:center;white-space:nowrap}
+.pair{display:grid;grid-template-columns:72px minmax(0,1fr);gap:10px;align-items:center}
+.pair .lab{font-size:10px;color:var(--muted);line-height:14px}
+.boxes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) 20px minmax(0,1fr);gap:8px;align-items:center}
+.boxes .arrow{text-align:center;color:var(--muted);font-size:16px}
+.note{font-size:11px;color:var(--muted);white-space:nowrap}
+.quick{display:flex;gap:8px;padding:8px var(--g) 0;align-items:center;background:var(--surface)}
+.quick .sp{flex:1}
+.quick .note{overflow:hidden;text-overflow:ellipsis;min-width:0}
+.pickp{flex:none;margin-top:8px;border-top:2px solid var(--gold);background:var(--surface)}
+.pickp .tools{display:flex;align-items:center;gap:8px;padding:8px var(--g) 0;white-space:nowrap}
+.pickp .tools b{font-size:16px;font-weight:900}
+.pickp .tools .note{flex:1}
+body.s320 .pair{grid-template-columns:52px minmax(0,1fr)}
+body.s320 .forge{gap:6px;padding-top:8px}
+body.s320 .who button{min-height:48px;font-size:11px;padding:0 6px;gap:4px}
+body.s320 .who img{width:30px;height:30px}
+body.s320 .stats b{font-size:16px;line-height:20px}
+body.s320 .slots p{font-size:10px;letter-spacing:-.5px}
+body.s320 .dtop .tile{width:60px}
+body.s320 .cmpT .r{min-height:24px}
+body.s320 .rate b{font-size:20px}
+</style>
+</head>
+<body>
+<div id="app" class="scr"></div>
+<script>
+const IMG = '../../../monster-hero/images/';
+const MON = { mocchi: ['モッチー', 'mocchi.png'], tiger: ['ライガー', 'tiger.png'], pixie: ['ピクシー', 'pixie.png'] };
+const face = (k) => IMG + 'monster-icons/face/' + MON[k][1];
+const stand = (k) => IMG + 'monsters/' + MON[k][1];
+// 仮の装備の形(本物の絵ができるまでの印)。地 #e8ecf8・差し色 = レア度の色
+const A = 'fill="var(--rc)"', W = 'fill="#e8ecf8"', K = 'stroke="#05070f" stroke-width="1.5" stroke-linejoin="round"';
+const ICON = {
+  sword: `<polygon points="24,3 29,10 29,30 19,30 19,10" ${W} ${K}/><rect x="12" y="29" width="24" height="5" rx="2" ${A} ${K}/><rect x="21.5" y="34" width="5" height="8" ${W} ${K}/><circle cx="24" cy="44" r="3" ${A} ${K}/>`,
+  sticks: `<g ${K}><rect x="21" y="6" width="5" height="36" rx="2.5" ${W} transform="rotate(32 24 24)"/><rect x="21" y="6" width="5" height="36" rx="2.5" ${W} transform="rotate(-32 24 24)"/><circle cx="12.5" cy="7" r="4.5" ${A}/><circle cx="35.5" cy="7" r="4.5" ${A}/></g>`,
+  bow: `<path d="M15 5 Q42 24 15 43" fill="none" stroke="#e8ecf8" stroke-width="5" stroke-linecap="round"/><line x1="15" y1="5" x2="15" y2="43" stroke="#9aa6c8" stroke-width="1.5"/><polygon points="6,24 30,21.5 30,26.5" ${A} ${K}/><polygon points="30,18 40,24 30,30" ${A} ${K}/>`,
+  charm: `<path d="M24 3 a5 5 0 1 1 -.1 0" fill="none" stroke="var(--rc)" stroke-width="2.5"/><polygon points="13,15 35,15 38,43 10,43" ${W} ${K}/><rect x="19" y="22" width="10" height="14" rx="2" ${A} ${K}/><rect x="13" y="13" width="22" height="5" rx="2" ${A} ${K}/>`,
+  shield: `<path d="M24 4 L41 10 V24 C41 34 33 41 24 45 C15 41 7 34 7 24 V10 Z" ${W} ${K}/><path d="M24 10 L35 14 V24 C35 31 30 36 24 39 C18 36 13 31 13 24 V14 Z" ${A} ${K}/>`,
+  flower: `<rect x="22.5" y="28" width="3" height="17" fill="#9aa6c8"/><g ${W} ${K}><circle cx="24" cy="9" r="7"/><circle cx="35" cy="17" r="7"/><circle cx="31" cy="29" r="7"/><circle cx="17" cy="29" r="7"/><circle cx="13" cy="17" r="7"/></g><circle cx="24" cy="20" r="6" ${A} ${K}/>`,
+  ribbon: `<g ${K}><polygon points="24,20 5,8 5,32" ${W}/><polygon points="24,20 43,8 43,32" ${W}/><polygon points="21,24 14,44 24,38" ${A}/><polygon points="27,24 34,44 24,38" ${A}/><rect x="19" y="15" width="10" height="10" rx="3" ${A}/></g>`,
+  mask: `<g ${K}><polygon points="11,12 5,2 17,8" ${A}/><polygon points="37,12 43,2 31,8" ${A}/><path d="M8 12 H40 V26 C40 37 32 44 24 45 C16 44 8 37 8 26 Z" ${W}/></g><ellipse cx="17" cy="23" rx="4.5" ry="3" fill="#05070f"/><ellipse cx="31" cy="23" rx="4.5" ry="3" fill="#05070f"/><path d="M18 35 Q24 31 30 35" fill="none" stroke="#05070f" stroke-width="2"/>`,
+  horn: `<g ${K}><path d="M5 34 C5 20 20 10 43 6 C40 22 32 38 14 43 Z" ${W}/><path d="M5 34 C8 30 14 33 14 43 C9 43 5 39 5 34 Z" ${A}/><path d="M25 13 C29 17 32 22 33 28" fill="none" stroke="var(--rc)" stroke-width="3"/></g>`,
+  bell: `<g ${K}><circle cx="24" cy="6" r="3.5" ${A}/><path d="M24 8 C13 8 11 20 10 32 L6 37 H42 L38 32 C37 20 35 8 24 8 Z" ${W}/><circle cx="24" cy="41" r="4" ${A}/></g><path d="M12 29 H36" stroke="var(--rc)" stroke-width="3"/>`,
+  staff: `<g ${K}><rect x="22" y="14" width="4" height="31" rx="2" ${W}/><circle cx="24" cy="11" r="8" ${A}/></g><circle cx="24" cy="11" r="3.5" fill="#05070f"/>`,
+  feather: `<g ${K}><path d="M40 5 C22 6 9 18 9 34 L14 39 C30 38 42 26 40 5 Z" ${W}/></g><path d="M36 9 L6 44" stroke="var(--rc)" stroke-width="3" stroke-linecap="round"/>`,
+  baton: `<line x1="42" y1="5" x2="17" y2="32" stroke="#e8ecf8" stroke-width="4" stroke-linecap="round"/><g ${K}><ellipse cx="12" cy="37" rx="7" ry="5" transform="rotate(-45 12 37)" ${A}/></g><polygon points="35,3 37,8 42,8 38,11 40,16 35,13 30,16 32,11 28,8 33,8" ${A} transform="translate(2,18) scale(.6)"/>`,
+  glass: `<g ${K}><polygon points="12,8 36,8 24,24" ${W}/><polygon points="12,40 36,40 24,24" ${W}/><rect x="9" y="4" width="30" height="5" rx="2" ${A}/><rect x="9" y="39" width="30" height="5" rx="2" ${A}/></g><polygon points="17,38 31,38 24,30" ${A}/>`,
+  box: `<g ${K}><rect x="7" y="17" width="34" height="26" rx="3" ${W}/><path d="M5 9 H43 V19 H5 Z" ${A}/><rect x="20" y="14" width="8" height="10" rx="2" fill="#05070f"/></g>`,
+};
+const svg = (k, cls = 'ic') => `<svg class="${cls}" viewBox="0 0 48 48">${ICON[k]}</svg>`;
+const MAT = {
+  shard: `<svg viewBox="0 0 28 28"><polygon points="14,2 24,12 14,26 4,12" fill="#93c5fd" stroke="#05070f" stroke-width="1.5"/><polygon points="14,2 14,26 4,12" fill="#dbeafe"/></svg>`,
+  stone: `<svg viewBox="0 0 28 28"><polygon points="14,2 25,8 25,20 14,26 3,20 3,8" fill="#f0abfc" stroke="#05070f" stroke-width="1.5"/><polygon points="14,8 20,11 20,17 14,20 8,17 8,11" fill="#fdf4ff"/></svg>`,
+  soul: `<svg viewBox="0 0 28 28"><path d="M14 2 C20 10 24 14 24 19 A10 8 0 0 1 4 19 C4 14 9 11 14 2 Z" fill="#fdba74" stroke="#05070f" stroke-width="1.5"/><circle cx="14" cy="19" r="4" fill="#fff7ed"/></svg>`,
+  guard: `<svg viewBox="0 0 28 28"><polygon points="9,2 19,2 26,9 26,19 19,26 9,26 2,19 2,9" fill="#86efac" stroke="#05070f" stroke-width="1.5"/><rect x="10" y="10" width="8" height="8" fill="#f0fdf4"/></svg>`,
+};
+const LOCK = `<svg class="lk" viewBox="0 0 14 14"><rect x="2" y="6" width="10" height="7" rx="1.5" fill="#fde047" stroke="#05070f"/><path d="M4.5 6 V4 a2.5 2.5 0 0 1 5 0 V6" fill="none" stroke="#fde047" stroke-width="1.6"/></svg>`;
+const LOCKC = `<svg viewBox="0 0 14 14"><rect x="2" y="6" width="10" height="7" rx="1.5" fill="#fde047" stroke="#05070f"/><path d="M4.5 6 V4 a2.5 2.5 0 0 1 5 0 V6" fill="none" stroke="#fde047" stroke-width="1.6"/></svg>`;
+// 札。どの札も同じ項目(右上 +N・左上 ★・左下 付けている子・右下 比べ・下の真ん中 鍵・新着の点)。無い物は空ける
+const tile = (g, o = {}) => `<button class="tile r${g.r}${o.sel ? ' sel' : ''}${o.dim ? ' dim' : ''}${o.shadow ? ' shadow' : ''}">${svg(g.ic)}${g.pl ? `<i class="pl num">+${g.pl}</i>` : ''}${g.st ? `<i class="st">★${g.st}</i>` : ''}${g.own ? `<img class="own" src="${face(g.own)}" alt="">` : ''}${g.cmp ? `<i class="cmp num ${g.cmp > 0 ? 'up' : 'down'}">${g.cmp > 0 ? '▲' : '▼'}${Math.abs(g.cmp)}</i>` : ''}${g.lk ? LOCK : ''}${g.nw ? '<i class="dot"></i>' : ''}${o.chk ? '<i class="chk">✓</i>' : ''}</button>`;
+const G = (name, slot, ic, r, x = {}) => ({ name, slot, ic, r, ...x });
+const ITEMS = [
+  G('指揮者のタクト', '楽器', 'baton', 'L', { pl: 7, st: 2, own: 'mocchi', lk: 1 }),
+  G('連打の手甲', '武器', 'sticks', 'L', { pl: 10, st: 1, own: 'tiger', lk: 1 }),
+  G('弦の弓', '武器', 'bow', 'E', { pl: 5, own: 'mocchi', cmp: 0 }),
+  G('月のお守り', 'お守り', 'charm', 'E', { pl: 3, cmp: 12, nw: 1 }),
+  G('長押しの杖', '楽器', 'staff', 'E', { pl: 6, own: 'pixie', lk: 1 }),
+  G('重い盾', 'お守り', 'shield', 'E', { pl: 4, own: 'tiger' }),
+  G('耳飾り', '飾り', 'ribbon', 'R', { pl: 5, own: 'mocchi' }),
+  G('鈴のお守り', 'お守り', 'bell', 'R', { pl: 2, own: 'mocchi' }),
+  G('フリックの羽', '楽器', 'feather', 'R', { cmp: -8, nw: 1 }),
+  G('太鼓のばち', '武器', 'sticks', 'R', { pl: 1, cmp: -5 }),
+  G('癒しの花', 'お守り', 'flower', 'R', { own: 'pixie' }),
+  G('逆さの砂時計', '楽器', 'glass', 'R', { cmp: 4, nw: 1 }),
+  G('呪いの仮面', '飾り', 'mask', 'E', { pl: 2, lk: 1 }),
+  G('ムーの角笛', '飾り', 'horn', 'R', { cmp: 6 }),
+  G('木の剣', '武器', 'sword', 'N', { pl: 10, st: 3, lk: 1 }),
+  G('木の剣', '武器', 'sword', 'N', { cmp: -21 }),
+  G('草のお守り', 'お守り', 'charm', 'N', { cmp: -14 }),
+  G('リボン', '飾り', 'ribbon', 'N', { cmp: -9 }),
+  G('木の剣', '武器', 'sword', 'N', { cmp: -21 }),
+  G('鈴のお守り', 'お守り', 'bell', 'N', { cmp: -11 }),
+  G('草のお守り', 'お守り', 'charm', 'N', {}),
+  G('リボン', '飾り', 'ribbon', 'N', {}),
+  G('太鼓のばち', '武器', 'sticks', 'N', {}),
+  G('フリックの羽', '楽器', 'feather', 'N', {}),
+];
+for (let i = 0; ITEMS.length < 38; i++) ITEMS.push(G(['草のお守り', 'リボン', '太鼓のばち', '木の剣', 'フリックの羽', '鈴のお守り'][i % 6], '', ['charm', 'ribbon', 'sticks', 'sword', 'feather', 'bell'][i % 6], i % 5 === 4 ? 'R' : 'N', {}));
+const s320 = innerWidth <= 340; if (s320) document.body.classList.add('s320');
+const head = (back, title, right = '') => `<div class="head"><button class="back">← ${back}</button><h1>${title}</h1><span class="sp"></span>${right}</div>`;
+const mat = (k, n, lack) => `<span class="mat${lack ? ' lack' : ''}">${MAT[k]}<b class="num">${n}</b></span>`;
+const whoRow = (on) => `<div class="who">${['mocchi', 'tiger', 'pixie'].map((k, i) => `<button class="${i === on ? 'on' : ''}"><img src="${face(k)}" alt=""><span>${MON[k][0]}<small class="num">Lv.${[24, 23, 22][i]}</small></span></button>`).join('')}</div>`;
+const loadoutBody = (pop) => `
+  ${head('クエストへ', '装備', `<button class="chip">持ち物 <b class="num">38/60</b></button>`)}
+  ${whoRow(0)}
+  <div class="hero"><img class="bgim" src="${IMG}story-bg/forest_night.jpg" alt=""><img class="mon" src="${stand('mocchi')}" alt="">
+    <div class="sets"><button class="chip on">組1</button><button class="chip">組2</button><button class="chip">組3</button></div>
+    <p class="type">精密型<b class="num">Lv.24</b></p></div>
+  <div class="stats"><div><span>攻撃</span><b class="num">1,284</b><em class="up num">${pop ? '▲96' : ''}</em></div><div><span>体力</span><b class="num">3,150</b><em></em></div><div><span>守り</span><b class="num">412</b><em class="down num">${pop ? '▼18' : ''}</em></div><div><span>素早さ</span><b class="num">87</b><em></em></div></div>
+  <div class="slots cL">
+    <i class="link" style="left:calc(var(--g) + var(--tile) - 6px);width:calc(100% - var(--g)*2 - var(--tile)*2 + 12px)"></i>
+    ${[['武器', ITEMS[2], 0], ['お守り', ITEMS[7], 0], ['飾り', ITEMS[6], 0], ['楽器', ITEMS[0], 0]].map(([s, g], i) => `<figure class="c${g.r}"><figcaption>${s}</figcaption>${tile({ ...g, own: '', cmp: 0 }, { sel: pop && i === 1 })}<p>${g.name}</p></figure>`).join('')}
+  </div>
+  ${pop ? `<div class="pickp"><div class="tools"><b>お守りを選ぶ</b><span class="note">数字は今の物との差</span><button class="chip">外す</button></div>${invGrid(charmItems, { sel: 1 })}</div>` : `<div class="setline"><b>旋律の組 3/3</b><span>長押しの成績 +15%</span><i>長押しで終わる技は会心</i></div>
+  <div class="foot"><button class="plate thin">組を保存</button><button class="plate">おすすめで付ける</button></div>`}`;
+const invGrid = (list, o = {}) => `<div class="grid">${list.map((g, i) => tile(g, { sel: o.sel === i, dim: o.dim && o.dim(g), chk: o.chk && o.chk(g) })).join('')}</div>`;
+const charmItems = [ITEMS[7], ITEMS[3], ITEMS[5], ITEMS[10], G('石の胸飾り', 'お守り', 'shield', 'R', { pl: 3, cmp: 5 }), ITEMS[16], ITEMS[19], ITEMS[20]];
+const invTabs = (on) => `<div class="tabs">${[['全部', 3], ['武器', 0], ['お守り', 1], ['飾り', 0], ['楽器', 2]].map(([t, n], i) => `<button class="${i === on ? 'on' : ''}">${t}${n ? `<i class="num">${n}</i>` : ''}</button>`).join('')}</div><div class="tabline"></div>`;
+const forgeTabs = (on) => `<div class="tabs">${['強化', '進化', '突破', '継承', '作り直し'].map((t, i) => `<button class="${i === on ? 'on' : ''}">${t}</button>`).join('')}</div><div class="tabline"></div>`;
+const big = (g, o = {}) => `<div class="big c${g.r}${o.shadow ? ' shadow' : ''}" style="${o.shadow ? 'filter:brightness(0) opacity(.6)' : ''}">${svg(g.ic, '')}</div>`;
+const mrow = (...ms) => `<div class="mats">${ms.map(([k, name, have, need]) => `<div class="m">${MAT[k]}<span>${name}<small class="num"><b style="color:${have < need ? 'var(--down)' : 'var(--text)'}">${have}</b> / ${need}</small></span></div>`).join('')}</div>`;
+const forgeHead = () => head('持ち物へ', '鍛冶場', mat('shard', 128));
+const SCREENS = {
+  // 1. 付け替え(1体の4枠)
+  loadout: () => loadoutBody(false),
+  // 2. 枠を押した所(その部位の持ち物が下から出る・札に比べが出ている)
+  'loadout-pick': () => loadoutBody(true),
+  // 3. 持ち物の一覧
+  inventory: () => `${head('装備へ', '持ち物', `<span class="mat num">38/60</span><button class="chip">図鑑</button>`)}
+    ${invTabs(0)}
+    <div class="quick"><div class="seg"><button class="on">新しい順</button><button>レア度</button><button>強さ</button></div><span class="sp"></span><button class="chip">絞り込み</button></div>
+    <div class="list">${invGrid(ITEMS)}</div>
+    <div class="foot"><span class="gain">${mat('shard', 128)}</span><button class="plate thin">合成</button><button class="plate thin">まとめて分解</button></div>`,
+  // 4. 詳しい窓(数字・刻印・固有の効果・セット・今の物との比べ)
+  detail: () => `${SCREENS.inventory()}<div class="veil"></div>
+    <div class="modal cL"><h2>装備の詳細</h2>
+      <div class="dtop">${tile({ ...ITEMS[0], own: '', lk: 0 })}<div class="nm"><b>指揮者のタクト</b><span>伝説・楽器・★2・+7</span><br><span>付けている子 モッチー</span></div>
+        <div class="ops"><button class="chip on">${LOCKC}鍵</button><button class="chip">鍛冶場</button></div></div>
+      <div class="cmpT">
+        <div class="r"><span>ライガーでは</span><span>今の物</span><span>この装備</span></div>
+        <div class="r"><span>技の威力</span><span class="num">+9%</span><span class="num">+21%<em class="up">▲12</em></span></div>
+        <div class="r"><span>MARVELOUS</span><span class="num">+14%</span><span class="num">+32%<em class="up">▲18</em></span></div>
+        <div class="r"><span>長押しの成績</span><span class="num">—</span><span class="num">+26%<em class="up">▲26</em></span></div>
+        <div class="r"><span>フリックの成績</span><span class="num">+22%</span><span class="num">—<em class="down">▼22</em></span></div>
+        <div class="r"><span>素早さ</span><span class="num">+6</span><span class="num">+9<em class="up">▲3</em></span></div>
+      </div>
+      <div class="uniq"><p><i>固有の力</i><span>3体の成績の平均で全員の技を強化</span></p><p><i>引き換え</i><span class="c">技のガッツが2倍</span></p></div>
+      <div class="setbox"><b style="color:var(--sel)">旋律の組</b><span>ライガーは 1/3 → 2/3</span><span class="up">長押し +15%</span></div>
+      <div class="foot"><button class="plate thin" style="flex:1">閉じる</button><button class="plate">ライガーに付ける</button></div></div>`,
+  // 5. 強化(+1〜+10)
+  enhance: () => `${forgeHead()}${forgeTabs(0)}
+    <div class="forge cE"><div class="stage">${big(ITEMS[2])}<p class="cap rname">弦の弓 <span style="color:var(--muted)">エピック</span></p></div>
+      <div class="step"><small>強化</small><span class="num">+5</span><span>▶</span><span class="to num">+6</span></div>
+      <div class="rows"><div class="r"><span>攻撃</span><b class="num">+18% <em class="up" style="font-style:normal">▶ +19%</em></b></div><div class="r"><span>長押しの成績</span><b class="num">+20% <em class="up" style="font-style:normal">▶ +22%</em></b></div></div>
+      <div class="rate"><span>成功率</span><b class="num">80%</b><p>失敗しても失うのは<br>かけら 14 だけ</p></div>
+      ${mrow(['shard', 'かけら', 128, 14])}</div>
+    <div class="foot"><button class="plate">鍛える</button></div>`,
+  // 6. 進化(+10 → ★)
+  evolve: () => `${forgeHead()}${forgeTabs(1)}
+    <div class="forge cN"><div class="stage">${big(ITEMS[14])}<span class="arrow">▶</span><div class="big cR" >${svg('sword', '')}</div><p class="cap"><span class="rname">木の剣 ★1</span>　▶　<span style="color:var(--rR)">真・木の剣 ★2</span></p></div>
+      <div class="step"><small>進化</small><span>★1</span><span>▶</span><span class="to">★2</span></div>
+      <div class="rows"><div class="r"><span>刻印の上限</span><b class="num">+10% <em class="up" style="font-style:normal">▶ +20%</em></b></div><div class="r"><span>強化</span><b class="num">+10 <em style="font-style:normal;color:var(--muted)">▶ +0 から鍛え直せる</em></b></div><div class="r"><span>見た目</span><b>色と光が変わる</b></div></div>
+      ${mrow(['stone', '進化の石', 1, 2], ['shard', 'かけら', 128, 40])}
+      <p class="warn">進化の石が 1 足りない(章のボス・今週のボスで出る)</p></div>
+    <div class="foot"><button class="plate off">進化する</button></div>`,
+  // 7. 限界突破(同じ土台を重ねる)
+  limit: () => `${forgeHead()}${forgeTabs(2)}
+    <div class="forge cL"><div class="stage">${big(ITEMS[1])}<p class="cap rname">連打の手甲 <span style="color:var(--muted)">伝説</span></p></div>
+      <div class="step"><small>限界突破</small><span>刻印 3枠</span><span>▶</span><span class="to">4枠</span></div>
+      <div class="rows"><div class="r"><span>固有の力</span><b class="num">続けると威力 +15% <em class="up" style="font-style:normal">▶ +20%</em></b></div><div class="r"><span>刻印の枠</span><b class="num">3 <em class="up" style="font-style:normal">▶ 4(空き1)</em></b></div></div>
+      <div class="pair"><div>${tile(G('連打の手甲', '武器', 'sticks', 'L', {}))}</div><div><p class="lab">重ねる装備(同じ土台・1回だけ)</p><b class="rname">連打の手甲</b><p class="warn" style="text-align:left">重ねた装備は消える</p></div></div></div>
+    <div class="foot"><button class="plate">限界突破する</button></div>`,
+  // 8. 継承(刻印1つを移す)
+  inherit: () => `${forgeHead()}${forgeTabs(3)}
+    <div class="forge">
+      <div class="pair cR"><div>${tile(ITEMS[9])}</div><div><p class="lab">渡す装備</p><b class="rname">太鼓のばち</b></div></div>
+      <div class="rows"><div class="r"><span>攻撃</span><b class="num">+11%</b></div><div class="r pick"><span style="color:var(--sel)">移す刻印</span><b class="num">フルコンボで傷 +38%</b></div></div>
+      <p class="step" style="font-size:16px;color:var(--muted)">▼</p>
+      <div class="pair cE"><div>${tile(ITEMS[2])}</div><div><p class="lab">受ける装備</p><b class="rname">弦の弓</b></div></div>
+      <div class="rows"><div class="r"><span>攻撃</span><b class="num">+18%</b></div><div class="r"><span>長押しの成績</span><b class="num">+20%</b></div><div class="r pick"><span style="color:var(--sel)">空き枠へ</span><b class="num up">フルコンボで傷 +38%</b></div></div>
+      <p class="warn">渡す装備「太鼓のばち」は消える</p>
+      ${mrow(['shard', 'かけら', 128, 12])}<span style="flex:1"></span></div>
+    <div class="foot"><button class="plate">継承する</button></div>`,
+  // 9. 合成(同じレア度3つ → 1つ上の箱)
+  fuse: () => `${head('持ち物へ', '合成', mat('shard', 128))}
+    <div class="forge">
+      <div class="stage" style="flex:1 0 110px"><div class="big cR">${svg('box', '')}</div><p class="cap" style="color:var(--rR)">レアの箱(武器)</p></div>
+      <div class="boxes">${tile(ITEMS[15])}${tile(ITEMS[16])}<button class="tile empty"></button><span class="arrow">▶</span><div class="cR">${tile(G('', '', 'box', 'R', {}))}</div></div>
+      <div style="display:flex;align-items:center;gap:8px"><span class="note">入れるレア度</span><div class="seg"><button class="on">ふつう</button><button>レア</button><button>エピック</button></div><span style="flex:1"></span></div>
+      <div style="display:flex;align-items:center;gap:8px"><span class="note">できる箱の部位</span><div class="seg"><button class="on">武器</button><button>お守り</button><button>飾り</button><button>楽器</button></div></div>
+      <div class="list" style="border:1px solid var(--border);border-radius:12px;background:var(--low);flex:1 1 0">${invGrid(ITEMS.filter((g) => g.r === 'N' && !g.lk), { dim: (g) => g === ITEMS[15] || g === ITEMS[16] })}</div></div>
+    <div class="foot"><button class="plate thin">おまかせで入れる</button><button class="plate off">合成する</button></div>`,
+  // 10. まとめて分解
+  salvage: () => `${head('持ち物へ', 'まとめて分解', mat('shard', 128))}
+    ${invTabs(0)}
+    <div class="quick"><button class="chip on">ふつう全部</button><button class="chip">レア以下</button><span class="sp"></span><span class="note">鍵と装備中は残る</span></div>
+    <div class="list">${invGrid(ITEMS, { dim: (g) => g.lk || g.own, chk: (g) => g.r === 'N' && !g.lk && !g.own })}</div>
+    <div class="foot"><span class="gain">9個 ▶ ${MAT.shard.replace('<svg', '<svg style="width:20px;height:20px;vertical-align:-4px"')}<b class="num">+18</b></span><button class="plate danger">分解する</button></div>`,
+  // 11. マスモンの覚醒
+  awaken: () => `${head('装備へ', '覚醒', `${mat('soul', 3)}${mat('guard', 1)}`)}
+    ${whoRow(0)}
+    <div class="forge"><div class="stage" style="flex:1 0 170px"><img class="bgim" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:brightness(.35)" src="${IMG}story-bg/forest_night.jpg" alt=""><img class="mon" src="${stand('mocchi')}" alt=""></div>
+      <div class="step"><small>覚醒</small><span>0</span><span>▶</span><span class="to">1</span></div>
+      <div class="rows"><div class="r"><span>レベルの上限</span><b class="num">50 <em class="up" style="font-style:normal">▶ 60</em></b></div><div class="r"><span>見た目</span><b>全身の絵に光の縁</b></div><div class="r"><span>技の枠(覚醒2で)</span><b class="num">4 <em style="font-style:normal;color:var(--muted)">▶ 5</em></b></div></div>
+      ${mrow(['soul', '魂', 3, 3], ['guard', '番人の石', 1, 1])}</div>
+    <div class="foot"><button class="plate">覚醒する</button></div>`,
+};
+const s = new URLSearchParams(location.search).get('s') || 'loadout';
+document.getElementById('app').innerHTML = (SCREENS[s] || SCREENS.loadout)();
+document.getElementById('app').style.position = 'relative';
+window.__SCREENS = Object.keys(SCREENS);
+</script>
+</body>
+</html>
