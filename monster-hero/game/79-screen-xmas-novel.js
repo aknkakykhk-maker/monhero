@@ -921,7 +921,8 @@ const useXmasNovelCss = () => {
     if (typeof document === 'undefined' || document.getElementById('mh-xmas-novel-css')) return;
     const tag = document.createElement('style');
     tag.id = 'mh-xmas-novel-css';
-    tag.textContent = XMAS_NOVEL_CSS;
+    tag.textContent = XMAS_NOVEL_CSS + (MH_LITE_FX ? `\n${mhLiteFxCss(XMAS_NOVEL_CSS)}\n${MH_LITE_FX_EXTRA_CSS}` : '');
+    mhLiteFxMark();
     document.head.appendChild(tag);
   }, []);
 };
