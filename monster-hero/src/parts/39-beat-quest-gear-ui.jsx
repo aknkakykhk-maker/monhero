@@ -134,6 +134,13 @@ const BEAT_QUEST_GEAR_CSS = `
 .mhqg-slots figure{margin:0;min-width:0}
 .mhqg-slots figcaption{font-size:10px;color:#9aa6c8;text-align:center;line-height:14px;height:14px;white-space:nowrap}
 .mhqg-slots p{margin:2px 0 0;font-size:11px;text-align:center;height:16px;line-height:16px;white-space:nowrap;overflow:hidden;color:var(--rc)}
+.mhqg-slots figure.set .mhqg-tile{box-shadow:0 0 0 2px #facc15}
+.mhqg-set{grid-column:1/-1;display:flex;justify-content:center;gap:12px;padding-top:4px;border-top:2px solid #343e66;font-size:11px;line-height:16px;color:#9aa6c8;white-space:nowrap}
+.mhqg-set:has(.on){border-top-color:#facc15}
+.mhqg-set span.on{color:#fde047}
+.mhqg-d .nm .set{display:flex;flex-direction:column;margin-top:4px;color:#fde047;line-height:16px}
+.mhqg-d .nm .set b{font-size:12px;line-height:16px;color:#fde047}.mhqg-d .nm .set em{font-style:normal}
+.mhqg-d .nm .set small{font-size:11px;color:#cbd5e1}
 .mhqg-tile{position:relative;display:block;width:100%;aspect-ratio:1;padding:0;border:2px solid var(--rc);border-radius:12px;background:#0d1228;box-shadow:0 3px 0 #05070f;color:inherit;-webkit-tap-highlight-color:transparent}
 .mhqg-tile:active{transform:translateY(2px);box-shadow:0 1px 0 #05070f}
 .mhqg-tile.rU{background:#0c1730}.mhqg-tile.rR{background:#1a1133}.mhqg-tile.rL{background:#2a1708}
@@ -526,6 +533,10 @@ const BeatQuestGearDetail = ({ st, it, m, onClose, onForge = null }) => {
   const fxB = beatQuestItemFx(it), fxC = cur ? beatQuestItemFx(curIt) : {};
   const rows = BQG_NUM_FX.filter(([k]) => fxB[k] || fxC[k]);
   const pct = (v) => (v ? `${v > 0 ? '+' : '−'}${Math.abs(v)}%` : '—');
+  // セット: この子がいま付けている数と、これを付けた時の数(同じ枠の物と入れ替える)
+  const setDef = b.set ? BEAT_QUEST_SET_BY_ID[b.set] : null;
+  const setCount = (lo) => { const x = setDef ? beatQuestSetsOn(lo, st.gear, key).find((y) => y.id === setDef.id) : null; return x ? x.n : 0; };
+  const setNow = setCount(st.loadout), setAfter = setDef ? setCount({ ...(st.loadout || {}), [key]: { ...mine, [b.slot]: it.uid } }) : 0;
   return (
     <ModalSheet title="装備の詳細" onClose={onClose} dataProps={{ 'data-beat-quest-gear-detail': b.id }}
       footer={<div className={`mhqg-d foot2`}>
@@ -536,7 +547,8 @@ const BeatQuestGearDetail = ({ st, it, m, onClose, onForge = null }) => {
       <div className={`mhqg mhqg-d r${b.rarity}`} style={{ height: 'auto', background: 'none' }}>
         <div className="top">
           <BeatQuestGearTile it={{ ...it, lock: false }} />
-          <div className="nm"><b>{beatQuestItemName(it)}</b><span>{r.name}・{slot ? slot.name : ''}{it.star > 1 ? `・★${it.star}` : ''}{it.plus ? `・+${it.plus}` : ''}{it.lb ? '・限界突破' : ''}</span><span>{owner ? `${owner.name || beatQuestMonName(owner.sp)}が装備中` : '誰も付けていない'}</span></div>
+          <div className="nm"><b>{beatQuestItemName(it)}</b><span>{r.name}・{slot ? slot.name : ''}{it.star > 1 ? `・★${it.star}` : ''}{it.plus ? `・+${it.plus}` : ''}{it.lb ? '・限界突破' : ''}</span><span>{owner ? `${owner.name || beatQuestMonName(owner.sp)}が装備中` : '誰も付けていない'}</span>
+            {setDef ? <span className="set" data-beat-quest-gear-set-row={setDef.id}><b>{setDef.name} <em className="num">{setNow}/{setDef.bases.length}{setAfter !== setNow ? ` → ${setAfter}` : ''}</em></b><small>2つ {setDef.twoShort}</small><small>3つ {setDef.threeShort}</small></span> : null}</div>
           <div className="ops">
             {onForge ? <ChipButton data-beat-quest-gear-forge-open onClick={() => { onClose(); onForge(it.uid); }}>鍛冶場</ChipButton> : null}
             <ChipButton data-beat-quest-gear-lock className={it.lock ? 'on' : ''} aria-pressed={!!it.lock} onClick={() => void beatQuestSetGearLock(it.uid, !it.lock)}>鍵</ChipButton>
@@ -553,7 +565,8 @@ const BeatQuestGearDetail = ({ st, it, m, onClose, onForge = null }) => {
           <i>刻印</i>
           {Array.from({ length: BEAT_QUEST_INSC_SLOTS + (it.lb ? 1 : 0) }, (_, i) => { const x = (it.insc || [])[i], d = x && BEAT_QUEST_INSC_BY_ID[x.id]; return d ? <span key={i} className="num">{d.name} +{x.v}%</span> : <span key={i} className="none">—</span>; })}
         </div>
-        <div className="fx"><p><i>力</i><span>{b.gain}</span></p><p><i>引き換え</i><span className="cost">{b.cost || '—'}</span></p></div>
+        <div className="fx"><p><i>力</i><span>{b.gain}</span></p><p><i>引き換え</i><span className="cost">{b.cost || '—'}</span></p>
+</div>
         {cur ? <div className="fx cur"><p><i>今の物</i><span>{cur.name}</span></p><p><i>力</i><span>{cur.gain}</span></p><p><i>引き換え</i><span className="cost">{cur.cost || '—'}</span></p></div> : null}
       </div>
     </ModalSheet>
@@ -878,6 +891,7 @@ const BeatQuestGearScreen = ({ st, onBack }) => {
   const pickItems = pick ? bqgSorted(st.gear.items.filter((it) => BEAT_QUEST_GEAR_BY_ID[it.base].slot === pick), 'power') : [];
   const pickCur = pick ? curBaseOf(pick) : null;
   const mon = typeof ALL_PLAYER_MONSTERS === 'object' && ALL_PLAYER_MONSTERS ? ALL_PLAYER_MONSTERS[m.sp] : null;
+  const setsOn = beatQuestSetsOn(st.loadout, st.gear, key); // セット(同じ組を2つ以上で線が灯る)
   const dnum = (v, unit = '') => (diff && v ? <em className={`num ${v > 0 ? 'up' : 'down'}`}>{v > 0 ? '▲' : '▼'}{Math.abs(v)}{unit}</em> : <em />);
   return (
     <div data-mh-screen data-beat-quest-gear="loadout" className="mhqg"><BeatQuestGearStyle />
@@ -904,8 +918,9 @@ const BeatQuestGearScreen = ({ st, onBack }) => {
       <div className="mhqg-slots" data-beat-quest-gear-slots>
         {BEAT_QUEST_GEAR_SLOTS.map((g) => {
           const it = byUid.get(mine[g.id]); const b = it ? BEAT_QUEST_GEAR_BY_ID[it.base] : null;
+          const lit = !!(b && b.set && setsOn.some((x) => x.id === b.set && x.n >= 2));
           return (
-            <figure key={g.id} className={b ? `r${b.rarity}` : ''}>
+            <figure key={g.id} className={`${b ? `r${b.rarity}` : ''}${lit ? ' set' : ''}`}>
               <figcaption>{g.name}</figcaption>
               {it ? <BeatQuestGearTile data-beat-quest-gear-slot={g.id} it={it} on={pick === g.id} onClick={() => pickSlot(g.id)} />
                 : <button type="button" data-beat-quest-gear-slot={g.id} className="mhqg-tile empty" aria-pressed={pick === g.id} aria-label={`${g.name}を選ぶ`} onClick={() => pickSlot(g.id)} />}
@@ -913,6 +928,7 @@ const BeatQuestGearScreen = ({ st, onBack }) => {
             </figure>
           );
         })}
+        {setsOn.length ? <div className="mhqg-set" data-beat-quest-gear-set>{setsOn.map((x) => <span key={x.id} className={x.n >= 2 ? 'on' : ''}>{x.name} <b className="num">{x.n}/{x.max}</b></span>)}</div> : null}
       </div>
       {pick && pickSlotDef ? (
         <div className="mhqg-pick" data-beat-quest-gear-pick={pick}>

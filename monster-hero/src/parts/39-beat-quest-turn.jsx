@@ -581,7 +581,11 @@ const beatQuestTurnApply = (st0, perf, techId) => {
     const gambleHit = !!fx.gamble && ringRate >= GC.gambleAt;
     // 刻印 MARVELOUS(その刻印の数字 × MARVELOUS の割合)・フルコンボ(フルコンボの時だけその刻印の数字)も、その番の足し算として同じ上限に入れる
     const num = (v) => (Number.isFinite(v) ? Math.max(0, v) : 0);
-    const inscAdd = num(fx.marvUp) * Math.max(0, Math.min(1, num(p.marv))) + (p.full === true ? num(fx.fullUp) : 0);
+    // セット(打楽器の組 3品): 素の成績が 90% 以上の技が3回続いたら、次の技は足し算 +50%(使うと 0 から)。ためるは数えない
+    const SC = BEAT_QUEST_SET_CHAIN;
+    const chainHit = !!fx.chain && t && (m.chain || 0) >= SC.need;
+    if (fx.chain && t) m.chain = chainHit ? 0 : ringRate >= SC.at ? (m.chain || 0) + 1 : 0;
+    const inscAdd = num(fx.marvUp) * Math.max(0, Math.min(1, num(p.marv))) + (p.full === true ? num(fx.fullUp) : 0) + (chainHit ? SC.up : 0);
     const gearMul = (beatQuestGearAtkMul(fx, streak * GC.streakStep + (gambleHit ? GC.gambleUp : 0) + inscAdd) / beatQuestGearAtkMul(fx)) * (fx.gamble && !gambleHit ? GC.gambleDown : 1);
     const habitMul = (t && t.habit === 'heavy' ? 1.2 : 1) * (p.crit ? 2 : 1);
     if (fx.healer) { // 癒しの花: 攻撃の代わりに全員の体力が戻る
@@ -740,6 +744,10 @@ const BEAT_QUEST_GEAR_BASES = Object.freeze([
   Object.freeze({ id: 'heal_flower', slot: 'charm', rarity: 'R', name: '癒しの花', fx: { healer: 1 }, gain: '技で全員の体力が戻る', cost: '攻撃できない' }),
   Object.freeze({ id: 'mu_horn', slot: 'deco', rarity: 'L', name: 'ムーの角笛', fx: { gutsUp: 1.5, foeHurt: 0.2 }, gain: 'ガッツの戻り 1.5倍', cost: '敵の技の傷 +20%' }),
   Object.freeze({ id: 'cursed_mask', slot: 'deco', rarity: 'L', name: '呪いの仮面', fx: { drop: 1, foeHurt: 0.3 }, gain: '落とし物の候補が1つ増える', cost: '敵の技の傷 +30%(呪い)' }),
+  // 打楽器の組(セット・設計書 §A-5・2026-12-13 窓口の判断 r1211-038 追記13)。1品はレア(U)・攻撃 +5%。組の効き目は BEAT_QUEST_SETS
+  Object.freeze({ id: 'drum_stick', slot: 'weapon', rarity: 'U', name: '太鼓のばち', fx: { atk: 0.05 }, gain: '攻撃 +5%', cost: '', set: 'perc' }),
+  Object.freeze({ id: 'stone_pendant', slot: 'charm', rarity: 'U', name: '石の胸飾り', fx: { atk: 0.05 }, gain: '攻撃 +5%', cost: '', set: 'perc' }),
+  Object.freeze({ id: 'metronome', slot: 'inst', rarity: 'U', name: 'メトロノーム', fx: { atk: 0.05 }, gain: '攻撃 +5%', cost: '', set: 'perc' }),
 ]);
 const BEAT_QUEST_GEAR_BY_ID = Object.freeze(Object.fromEntries(BEAT_QUEST_GEAR_BASES.map((b) => [b.id, b])));
 // 刻印(r1211-038): 落とし物に付く、1品ごとに違う数字の力。**種類と数字はこの表だけから読む**(設計書 PLAN.md §A-3 の値。最終の数字が決まったらここだけ差し替える)
@@ -958,14 +966,35 @@ const beatQuestNormalizeLoadout = (raw, gear) => {
   }
   return out;
 };
-// 隊員1体が付けている装備の効き目をまとめる(数は足し、ほかは付けた物の値)
+// ── セット(同じ組の違う土台を同じ子に2つ・3つ付けると効く・設計書 §A-5)。章を足すたびに1組足す ──
+//   two・three … 付けた数で足す効き目(3つなら two も残る)。tapUp … タップの成績 +% / chain … 3回続けて成績 chainAt 以上なら次の技の足し算 +chainUp(使うと 0 から)
+const BEAT_QUEST_SETS = Object.freeze([
+  Object.freeze({ id: 'perc', name: '打楽器の組', bases: Object.freeze(['drum_stick', 'stone_pendant', 'metronome']), two: Object.freeze({ tapUp: 0.1 }), three: Object.freeze({ chain: 1 }), twoText: 'タップの成績 +10%', threeText: '3回続けて成績90%以上で次の技 ×1.5', twoShort: 'タップ +10%', threeShort: '連続で ×1.5' }),
+]);
+const BEAT_QUEST_SET_BY_ID = Object.freeze(Object.fromEntries(BEAT_QUEST_SETS.map((x) => [x.id, x])));
+const BEAT_QUEST_SET_CHAIN = Object.freeze({ at: 0.9, need: 3, up: 0.5 });
+// 隊員1体が付けている組と数(違う土台だけ数える): [{ id, name, n, max }]
+const beatQuestSetsOn = (loadout, gear, memberKey) => {
+  const slots = (loadout && loadout[memberKey]) || {};
+  const byUid = new Map((gear && gear.items ? gear.items : []).map((it) => [it.uid, it]));
+  const got = {};
+  for (const sl of BEAT_QUEST_GEAR_SLOTS) { const it = byUid.get(slots[sl.id]); const b = it && BEAT_QUEST_GEAR_BY_ID[it.base]; if (b && b.set && BEAT_QUEST_SET_BY_ID[b.set]) (got[b.set] = got[b.set] || new Set()).add(b.id); }
+  return BEAT_QUEST_SETS.filter((x) => got[x.id]).map((x) => ({ id: x.id, name: x.name, n: got[x.id].size, max: x.bases.length }));
+};
+// 隊員1体が付けている装備の効き目をまとめる(数は足し、ほかは付けた物の値)。セットの効き目もここで足す
 const beatQuestGearFx = (loadout, gear, memberKey) => {
   const slots = (loadout && loadout[memberKey]) || {};
   const byUid = new Map((gear && gear.items ? gear.items : []).map((it) => [it.uid, it]));
   const fx = {};
+  const add = (k, v) => { fx[k] = ['atk', 'hp', 'drop', 'foeHurt', 'guardUp', 'holdUp', 'flickUp', 'outerUp', 'marvUp', 'fullUp', 'greatUp', 'tapUp'].includes(k) ? (fx[k] || 0) + v : v; };
   for (const s of BEAT_QUEST_GEAR_SLOTS) {
     const it = byUid.get(slots[s.id]); const b = it && BEAT_QUEST_GEAR_BY_ID[it.base]; if (!b) continue;
-    for (const [k, v] of Object.entries(beatQuestItemFx(it))) fx[k] = ['atk', 'hp', 'drop', 'foeHurt', 'guardUp', 'holdUp', 'flickUp', 'outerUp', 'marvUp', 'fullUp', 'greatUp'].includes(k) ? (fx[k] || 0) + v : v;
+    for (const [k, v] of Object.entries(beatQuestItemFx(it))) add(k, v);
+  }
+  for (const on of beatQuestSetsOn(loadout, gear, memberKey)) {
+    const d = BEAT_QUEST_SET_BY_ID[on.id];
+    if (on.n >= 2) for (const [k, v] of Object.entries(d.two)) add(k, v);
+    if (on.n >= 3) for (const [k, v] of Object.entries(d.three)) add(k, v);
   }
   return fx;
 };
@@ -996,7 +1025,7 @@ const beatQuestAutoEquip = (loadout, gear, memberKey) => {
 // 装備で成績の数え方を変える(味方の番)。notes … 演奏の結果のノーツごとの判定 [{ lane, type, j }]。成績は 0〜1.5
 //   habit … 技の型。精密は beatQuestPerfOf と同じ重み(GREAT 0.85・GOOD 0.55)で数え直す(装備を付けると精密の得が消えていたのを直した)
 const beatQuestGearPerf = (perf, fx, notes, habit) => {
-  if (!fx || !Array.isArray(notes) || !notes.length || !(fx.outer || fx.hold || fx.flick || fx.holdUp || fx.flickUp || fx.outerUp || fx.greatUp)) return perf;
+  if (!fx || !Array.isArray(notes) || !notes.length || !(fx.outer || fx.hold || fx.flick || fx.holdUp || fx.flickUp || fx.outerUp || fx.greatUp || fx.tapUp)) return perf;
   const W = habit === 'sure' ? BEAT_QUEST_RATE_W_SURE : BEAT_QUEST_RATE_W;
   // 刻印 GREAT 救い: GREAT の重みを EXCELLENT へ p だけ寄せる(W_G + p×(W_EX − W_G)。p は 1 まで)。ほかの倍率の前に数える
   const gp = Number.isFinite(fx.greatUp) ? Math.max(0, Math.min(1, fx.greatUp)) : 0;
@@ -1010,6 +1039,7 @@ const beatQuestGearPerf = (perf, fx, notes, habit) => {
     if (fx.holdUp && n.type === 'HOLD') v *= 1 + fx.holdUp;
     if (fx.flickUp && n.type === 'FLICK') v *= 1 + fx.flickUp;
     if (fx.outerUp && (n.lane === 0 || n.lane === 5)) v *= 1 + fx.outerUp;
+    if (fx.tapUp && n.type === 'TAP') v *= 1 + fx.tapUp; // セット(打楽器の組 2品)
     sum += v;
   }
   // base … 装備で数え直す前の素の成績(賭けの指輪の条件はこちらで見る・設計書 §B「95% を狙える技を選ぶ(腕前が出る)」)

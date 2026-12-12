@@ -17,7 +17,7 @@ const ctx = { Math, Object, Array, JSON, String, Number, Set, RHYTHM_LANE_COUNT:
   beatQuestMemberStats: (m) => ({ sp: m.sp, lv: 1, atk: 14, hp: 100 }) };
 vm.createContext(ctx);
 const src = read('monster-hero/src/parts/39-beat-quest-turn.jsx');
-vm.runInContext(`${read('monster-hero/data/assistant-masmon-techs.js')}\n${src}\nthis.T=ASSISTANT_MASMON_TECHS;this.Q={beatQuestInscSlots,BEAT_QUEST_GEAR_CAP,beatQuestGearAtkMul,beatQuestGearDmgCap,beatQuestGuardDiv,BEAT_QUEST_EXP,beatQuestFightExp,BEAT_QUEST_SONG_GRID,BEAT_QUEST_TURN_BOSSES,beatQuestTechChart,beatQuestTechSection,beatQuestAutoTechs,beatQuestTurnStart,beatQuestTurnOrder,beatQuestTurnApply,beatQuestTurnNow,beatQuestRateOf,beatQuestTechTarget,beatQuestFoeTechNow,beatQuestTechStars,BEAT_QUEST_MUSIC_TECHS,beatQuestTechsOf,beatQuestMonOf,BEAT_QUEST_RUN_KINDS,beatQuestRunPlan,beatQuestRunStart,beatQuestRunSettle,beatQuestRunNext,beatQuestRunSecondKind,BEAT_QUEST_MINION_SONGS,beatQuestPerfOf,beatQuestTechCost,BEAT_QUEST_REST_ID,beatQuestLoadout,beatQuestShortChart,BEAT_QUEST_GUTS_MAX,beatQuestTechById,BEAT_QUEST_GEAR_BASES,BEAT_QUEST_GEAR_BY_ID,BEAT_QUEST_GEAR_SLOTS,BEAT_QUEST_RARITIES,BEAT_QUEST_UI_KEY,beatQuestNormalizeUi,BEAT_QUEST_CODEX_KEY,beatQuestNormalizeCodex,beatQuestCodexGot,BEAT_QUEST_FORGE,BEAT_QUEST_MATS_KEY,beatQuestNormalizeMats,beatQuestItemFx,beatQuestItemScore,beatQuestCanEnhance,beatQuestEnhance,beatQuestSalvage,BEAT_QUEST_INSCS,BEAT_QUEST_INSC_RULE,BEAT_QUEST_INSC_SLOTS,beatQuestNormalizeInsc,beatQuestRollInsc,beatQuestInherit,beatQuestInheritDonors,beatQuestReroll,beatQuestRerollCost,beatQuestEvolve,beatQuestEvolveCost,beatQuestLimitBreak,beatQuestLimitFodder,beatQuestFuse,beatQuestFuseSlots,beatQuestItemName,beatQuestAutoEquip,beatQuestGearScore,BEAT_QUEST_GEAR_KEY,BEAT_QUEST_LOADOUT_KEY,beatQuestNormalizeGear,beatQuestNormalizeLoadout,beatQuestGearFx,beatQuestGearPerf,beatQuestDropChoices,beatQuestRng,BEAT_QUEST_MINION_SONG_BY_SP,beatQuestEffOf,BEAT_QUEST_BOSS_ROUNDS,BEAT_QUEST_FOE_HURT,BEAT_QUEST_AWAKE_WEEKLY,BEAT_QUEST_WEEKLY_KEY,beatQuestNormalizeWeekly,beatQuestAwakeGrant,beatQuestEndlessKeeperOk,beatQuestAwakeMatsOn};`, ctx);
+vm.runInContext(`${read('monster-hero/data/assistant-masmon-techs.js')}\n${src}\nthis.T=ASSISTANT_MASMON_TECHS;this.Q={beatQuestInscSlots,BEAT_QUEST_GEAR_CAP,beatQuestGearAtkMul,beatQuestGearDmgCap,beatQuestGuardDiv,BEAT_QUEST_EXP,beatQuestFightExp,BEAT_QUEST_SONG_GRID,BEAT_QUEST_TURN_BOSSES,beatQuestTechChart,beatQuestTechSection,beatQuestAutoTechs,beatQuestTurnStart,beatQuestTurnOrder,beatQuestTurnApply,beatQuestTurnNow,beatQuestRateOf,beatQuestTechTarget,beatQuestFoeTechNow,beatQuestTechStars,BEAT_QUEST_MUSIC_TECHS,beatQuestTechsOf,beatQuestMonOf,BEAT_QUEST_RUN_KINDS,beatQuestRunPlan,beatQuestRunStart,beatQuestRunSettle,beatQuestRunNext,beatQuestRunSecondKind,BEAT_QUEST_MINION_SONGS,beatQuestPerfOf,beatQuestTechCost,BEAT_QUEST_REST_ID,beatQuestLoadout,beatQuestShortChart,BEAT_QUEST_GUTS_MAX,beatQuestTechById,BEAT_QUEST_GEAR_BASES,BEAT_QUEST_GEAR_BY_ID,BEAT_QUEST_GEAR_SLOTS,BEAT_QUEST_RARITIES,BEAT_QUEST_UI_KEY,beatQuestNormalizeUi,BEAT_QUEST_CODEX_KEY,beatQuestNormalizeCodex,beatQuestCodexGot,BEAT_QUEST_FORGE,BEAT_QUEST_MATS_KEY,beatQuestNormalizeMats,beatQuestItemFx,beatQuestItemScore,beatQuestCanEnhance,beatQuestEnhance,beatQuestSalvage,BEAT_QUEST_INSCS,BEAT_QUEST_INSC_RULE,BEAT_QUEST_INSC_SLOTS,beatQuestNormalizeInsc,beatQuestRollInsc,beatQuestInherit,beatQuestInheritDonors,beatQuestReroll,beatQuestRerollCost,beatQuestEvolve,beatQuestEvolveCost,beatQuestLimitBreak,beatQuestLimitFodder,beatQuestFuse,beatQuestFuseSlots,beatQuestItemName,beatQuestAutoEquip,beatQuestGearScore,BEAT_QUEST_GEAR_KEY,BEAT_QUEST_LOADOUT_KEY,beatQuestNormalizeGear,beatQuestNormalizeLoadout,beatQuestGearFx,beatQuestGearPerf,beatQuestDropChoices,beatQuestRng,BEAT_QUEST_MINION_SONG_BY_SP,beatQuestEffOf,BEAT_QUEST_BOSS_ROUNDS,BEAT_QUEST_FOE_HURT,BEAT_QUEST_SETS,beatQuestSetsOn,BEAT_QUEST_SET_CHAIN,BEAT_QUEST_AWAKE_WEEKLY,BEAT_QUEST_WEEKLY_KEY,beatQuestNormalizeWeekly,beatQuestAwakeGrant,beatQuestEndlessKeeperOk,beatQuestAwakeMatsOn};`, ctx);
 const Q = ctx.Q;
 const all = [...Object.values(ctx.T.species).flat(), ...Object.values(Q.BEAT_QUEST_MUSIC_TECHS).flat()];
 ok('技表の技は500本を超える(30種)+音楽の技', all.length >= 500 && Object.keys(ctx.T.species).length === 30, `${all.length}本`);
@@ -244,7 +244,18 @@ ok('計算の部品は保存に触れない', !/storeSet|storeGet|localStorage/.
 // ③ 装備と落とし物
 {
   ok('装備の保存は新しいキー2つだけ', Q.BEAT_QUEST_GEAR_KEY === 'mh_beat_quest_gear_v1' && Q.BEAT_QUEST_LOADOUT_KEY === 'mh_beat_quest_loadout_v1');
-  ok('装備は11品・どれも得が書いてあり、数字だけの物は「ふつう」だけ', Q.BEAT_QUEST_GEAR_BASES.length === 11 && Q.BEAT_QUEST_GEAR_BASES.every((b) => b.gain && (b.cost || b.rarity === 'N')));
+  ok('装備は14品(11品 + 打楽器の組3品)・どれも得が書いてあり、数字だけの物は「ふつう」かセットの物だけ', Q.BEAT_QUEST_GEAR_BASES.length === 14 && Q.BEAT_QUEST_GEAR_BASES.every((b) => b.gain && (b.cost || b.rarity === 'N' || b.set)));
+  {
+    // セット(設計書 §A-5 打楽器の組・r1211-038 追記13)
+    const S = Q.BEAT_QUEST_SETS, perc = S.find((x) => x.id === 'perc');
+    ok('セット: 打楽器の組は違う枠のレア3品・攻撃 +5%', !!perc && perc.bases.length === 3 && new Set(perc.bases.map((id) => Q.BEAT_QUEST_GEAR_BY_ID[id].slot)).size === 3 && perc.bases.every((id) => { const b = Q.BEAT_QUEST_GEAR_BY_ID[id]; return b.rarity === 'U' && b.set === 'perc' && b.fx.atk === 0.05; }));
+    const gear = { items: [{ uid: 's1', base: 'drum_stick' }, { uid: 's2', base: 'stone_pendant' }, { uid: 's3', base: 'metronome' }, { uid: 's4', base: 'plain_sword' }] };
+    const lo = (slots) => ({ k: slots });
+    ok('セット: 1つでは効かない・2つでタップの成績 +10%・3つで連続の印も', !Q.beatQuestGearFx(lo({ weapon: 's1' }), gear, 'k').tapUp && Q.beatQuestGearFx(lo({ weapon: 's1', charm: 's2' }), gear, 'k').tapUp === 0.1 && !Q.beatQuestGearFx(lo({ weapon: 's1', charm: 's2' }), gear, 'k').chain && Q.beatQuestGearFx(lo({ weapon: 's1', charm: 's2', inst: 's3' }), gear, 'k').chain === 1 && Q.beatQuestGearFx(lo({ weapon: 's1', charm: 's2', inst: 's3' }), gear, 'k').tapUp === 0.1);
+    ok('セット: 付けている組と数を返す(違う土台だけ数える)', JSON.stringify(Q.beatQuestSetsOn(lo({ weapon: 's1', inst: 's3' }), gear, 'k')) === JSON.stringify([{ id: 'perc', name: '打楽器の組', n: 2, max: 3 }]) && Q.beatQuestSetsOn(lo({ weapon: 's4' }), gear, 'k').length === 0);
+    const tn = [{ lane: 1, type: 'TAP', j: 'EXCELLENT' }, { lane: 2, type: 'HOLD', j: 'EXCELLENT' }];
+    ok('セット: タップの成績 +10%(長押しは変えない)', Math.abs(Q.beatQuestGearPerf({ rate: 0.95, crit: false }, { tapUp: 0.1 }, tn).rate - (0.95 * 1.1 + 0.95) / 2) < 1e-9);
+  }
   const gear = Q.beatQuestNormalizeGear({ items: [{ uid: 'a1', base: 'twin_bell' }, { uid: 'a1', base: 'plain_sword' }, { uid: 'bad uid', base: 'plain_sword' }, { uid: 'a2', base: 'nope' }, { uid: 'a3', base: 'heavy_shield', rarity: 'L' }, 5] });
   ok('持ち物: かぶりと壊れた値と知らない元は落とし、レア度は元から決める', JSON.stringify(gear.items) === JSON.stringify([{ uid: 'a1', base: 'twin_bell', rarity: 'U' }, { uid: 'a3', base: 'heavy_shield', rarity: 'R' }]));
   ok('持ち物: 古い値が無くても空で読める', JSON.stringify(Q.beatQuestNormalizeGear(null)) === '{"items":[]}' && JSON.stringify(Q.beatQuestNormalizeLoadout(null, gear)) === '{}');
@@ -382,6 +393,14 @@ ok('計算の部品は保存に触れない', !/storeSet|storeGet|localStorage/.
     const ringAt = (rate, base) => Q.beatQuestTurnApply(withFx({ gamble: 1 }), { rate, crit: false, base }, tid).dealt - b.dealt;
     ok('賭けの指輪: 装備で数え直して 95% を超えても、素の成績が 95% 未満なら外れ(半分)', ringAt(1, 0.9) < ringAt(1, 0.96) && Math.abs(ringAt(1, 0.9) - d0 * 0.5) <= 1);
     ok('賭けの指輪: 素の成績が無い(装備で数え直さなかった)時は今までどおり成績で見る', Math.abs(ringAt(1, undefined) - d0 * 1.6) <= 1);
+  }
+  {
+    // セット 3品: 素の成績 90% 以上が3回続いたら次の技は足し算 +50%(使うと 0 から)
+    const seq = []; let c = 0;
+    for (let k = 0; k < 5; k += 1) { const x = withFx({ chain: 1 }); x.members[i].chain = c; const y = Q.beatQuestTurnApply(x, { rate: 1, crit: false, base: 1 }, tid); c = y.members[i].chain; seq.push([y.dealt - x.dealt, c]); }
+    ok('セット 3品: 3回続けて90%以上 → 4回目が ×1.5 相当・使うと 0 から', seq[0][1] === 1 && seq[2][1] === 3 && seq[3][1] === 0 && seq[4][1] === 1 && Math.abs(seq[3][0] - seq[0][0] * 1.5) <= 2 && Math.abs(seq[0][0] - d0) <= 1);
+    let z = withFx({ chain: 1 }); z.members[i].chain = 2; z.foe.hp = 1e9;
+    ok('セット 3品: 90% 未満で続きが切れる', Q.beatQuestTurnApply(z, { rate: 0.8, crit: false, base: 0.8 }, tid).members[i].chain === 0);
   }
   const hurtB = JSON.parse(JSON.stringify(b)); hurtB.members.forEach((m) => { m.hp = Math.round(m.hpMax / 2); }); hurtB.members[i].fx = { healer: 1 };
   const healed = Q.beatQuestTurnApply(hurtB, 1, tid);
