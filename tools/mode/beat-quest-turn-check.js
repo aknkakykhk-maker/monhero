@@ -17,7 +17,7 @@ const ctx = { Math, Object, Array, JSON, String, Number, Set, RHYTHM_LANE_COUNT:
   beatQuestMemberStats: (m) => ({ sp: m.sp, lv: 1, atk: 14, hp: 100 }) };
 vm.createContext(ctx);
 const src = read('monster-hero/src/parts/39-beat-quest-turn.jsx');
-vm.runInContext(`${read('monster-hero/data/assistant-masmon-techs.js')}\n${src}\nthis.T=ASSISTANT_MASMON_TECHS;this.Q={BEAT_QUEST_SONG_GRID,BEAT_QUEST_TURN_BOSSES,beatQuestTechChart,beatQuestTechSection,beatQuestAutoTechs,beatQuestTurnStart,beatQuestTurnOrder,beatQuestTurnApply,beatQuestTurnNow,beatQuestRateOf,beatQuestTechTarget,beatQuestFoeTechNow,beatQuestTechStars,BEAT_QUEST_MUSIC_TECHS,beatQuestTechsOf,beatQuestMonOf,BEAT_QUEST_RUN_KINDS,beatQuestRunPlan,beatQuestRunStart,beatQuestRunSettle,beatQuestRunNext,beatQuestRunSecondKind,BEAT_QUEST_MINION_SONGS,beatQuestPerfOf,beatQuestTechCost,BEAT_QUEST_REST_ID,beatQuestLoadout,beatQuestShortChart,BEAT_QUEST_GUTS_MAX,beatQuestTechById,BEAT_QUEST_GEAR_BASES,BEAT_QUEST_GEAR_BY_ID,BEAT_QUEST_GEAR_KEY,BEAT_QUEST_LOADOUT_KEY,beatQuestNormalizeGear,beatQuestNormalizeLoadout,beatQuestGearFx,beatQuestGearPerf,beatQuestDropChoices,beatQuestRng,BEAT_QUEST_MINION_SONG_BY_SP,beatQuestEffOf,BEAT_QUEST_BOSS_ROUNDS,BEAT_QUEST_FOE_HURT};`, ctx);
+vm.runInContext(`${read('monster-hero/data/assistant-masmon-techs.js')}\n${src}\nthis.T=ASSISTANT_MASMON_TECHS;this.Q={BEAT_QUEST_SONG_GRID,BEAT_QUEST_TURN_BOSSES,beatQuestTechChart,beatQuestTechSection,beatQuestAutoTechs,beatQuestTurnStart,beatQuestTurnOrder,beatQuestTurnApply,beatQuestTurnNow,beatQuestRateOf,beatQuestTechTarget,beatQuestFoeTechNow,beatQuestTechStars,BEAT_QUEST_MUSIC_TECHS,beatQuestTechsOf,beatQuestMonOf,BEAT_QUEST_RUN_KINDS,beatQuestRunPlan,beatQuestRunStart,beatQuestRunSettle,beatQuestRunNext,beatQuestRunSecondKind,BEAT_QUEST_MINION_SONGS,beatQuestPerfOf,beatQuestTechCost,BEAT_QUEST_REST_ID,beatQuestLoadout,beatQuestShortChart,BEAT_QUEST_GUTS_MAX,beatQuestTechById,BEAT_QUEST_GEAR_BASES,BEAT_QUEST_GEAR_BY_ID,BEAT_QUEST_GEAR_SLOTS,BEAT_QUEST_RARITIES,BEAT_QUEST_UI_KEY,beatQuestNormalizeUi,beatQuestAutoEquip,beatQuestGearScore,BEAT_QUEST_GEAR_KEY,BEAT_QUEST_LOADOUT_KEY,beatQuestNormalizeGear,beatQuestNormalizeLoadout,beatQuestGearFx,beatQuestGearPerf,beatQuestDropChoices,beatQuestRng,BEAT_QUEST_MINION_SONG_BY_SP,beatQuestEffOf,BEAT_QUEST_BOSS_ROUNDS,BEAT_QUEST_FOE_HURT};`, ctx);
 const Q = ctx.Q;
 const all = [...Object.values(ctx.T.species).flat(), ...Object.values(Q.BEAT_QUEST_MUSIC_TECHS).flat()];
 ok('技表の技は500本を超える(30種)+音楽の技', all.length >= 500 && Object.keys(ctx.T.species).length === 30, `${all.length}本`);
@@ -249,7 +249,21 @@ ok('計算の部品は保存に触れない', !/storeSet|storeGet|localStorage/.
   ok('持ち物: かぶりと壊れた値と知らない元は落とし、レア度は元から決める', JSON.stringify(gear.items) === JSON.stringify([{ uid: 'a1', base: 'twin_bell', rarity: 'U' }, { uid: 'a3', base: 'heavy_shield', rarity: 'R' }]));
   ok('持ち物: 古い値が無くても空で読める', JSON.stringify(Q.beatQuestNormalizeGear(null)) === '{"items":[]}' && JSON.stringify(Q.beatQuestNormalizeLoadout(null, gear)) === '{}');
   const lo = Q.beatQuestNormalizeLoadout({ Mocchi: { weapon: 'a1', charm: 'a1', deco: 'zz' }, Tiger: { weapon: 'a1', charm: 'a3' } }, gear);
-  ok('付け方: 持っていない物・枠の違う物は外し、同じ物を2体に付けない', JSON.stringify(lo) === JSON.stringify({ Mocchi: { weapon: 'a1' }, Tiger: { charm: 'a3' } }));
+  ok('付け方: 持っていない物は外し、同じ物を2体に付けない。枠の違う物はその物の枠へ寄せる(楽器の枠を足す前の値)', JSON.stringify(lo) === JSON.stringify({ Mocchi: { inst: 'a1' }, Tiger: { charm: 'a3' } }));
+  // 装備の形(r1211-038): 4枠・レア度4段階・鍵・おすすめ・画面の覚え
+  ok('枠は4つ(武器・お守り・飾り・楽器)。どの装備も4つのどれかの枠', Q.BEAT_QUEST_GEAR_SLOTS.map((x) => x.id).join() === 'weapon,charm,deco,inst' && Q.BEAT_QUEST_GEAR_BASES.every((b) => Q.BEAT_QUEST_GEAR_SLOTS.some((x) => x.id === b.slot)));
+  ok('レア度は id をそのままに、名前が ふつう/レア/エピック/伝説', Q.BEAT_QUEST_RARITIES.map((r) => `${r.id}${r.name}`).join() === 'Nふつう,Uレア,Rエピック,L伝説');
+  const gl = Q.beatQuestNormalizeGear({ items: [{ uid: 'k1', base: 'mu_horn', lock: true }, { uid: 'k2', base: 'plain_sword', lock: 'yes' }, { uid: 'k3', base: 'plain_sword' }] });
+  ok('鍵: true のときだけ持つ(無い物・壊れた値は鍵なし)', gl.items[0].lock === true && !('lock' in gl.items[1]) && !('lock' in gl.items[2]));
+  const ga = Q.beatQuestNormalizeGear({ items: [{ uid: 'w1', base: 'plain_sword' }, { uid: 'w2', base: 'combo_gauntlet' }, { uid: 'c1', base: 'plain_charm' }, { uid: 'c2', base: 'heavy_shield' }, { uid: 'i1', base: 'twin_bell' }] });
+  const au = Q.beatQuestAutoEquip({ Tiger: { weapon: 'w2' }, Mocchi: { charm: 'c1' } }, ga, 'Mocchi');
+  ok('おすすめで付ける: ほかの子の物は取らず、空きと弱い枠にいちばん強い物を入れる', JSON.stringify(au) === JSON.stringify({ Tiger: { weapon: 'w2' }, Mocchi: { charm: 'c2', weapon: 'w1', inst: 'i1' } }) || JSON.stringify(au.Mocchi) === JSON.stringify({ weapon: 'w1', charm: 'c2', inst: 'i1' }) && au.Tiger.weapon === 'w2');
+  ok('画面の覚え: 新しいキー・壊れた値は既定値', Q.BEAT_QUEST_UI_KEY === 'mh_beat_quest_ui_v1' && JSON.stringify(Q.beatQuestNormalizeUi({ sort: 'x', seen: ['a', 5, 'bad uid', 'a'] })) === '{"sort":"new","seen":["a"]}' && JSON.stringify(Q.beatQuestNormalizeUi(null)) === '{"sort":"new","seen":[]}');
+  const looks = read('monster-hero/src/parts/39-beat-quest-gear-ui.jsx');
+  const lookIds = [...(looks.match(/BEAT_QUEST_GEAR_LOOKS = Object\.freeze\(\{([\s\S]*?)\n\}\);/) || ['', ''])[1].matchAll(/(\w+): \['(\w+)', '(\w+)', '(\w+)'\]/g)];
+  const forms = new Set([...looks.matchAll(/^  (\w+): \{ (?:rot: 1, )?s: \[/gm)].map((x) => x[1])), mats = new Set([...(looks.match(/BQG_MATS = Object\.freeze\(\{([\s\S]*?)\n\}\);/) || ['', ''])[1].matchAll(/(\w+): \{ a:/g)].map((x) => x[1]));
+  ok('装備の絵: どの装備にも見た目(形・素材・差し色)が決めてあり、形と素材は表にある', Q.BEAT_QUEST_GEAR_BASES.every((b) => lookIds.some((x) => x[1] === b.id)) && lookIds.length >= 40 && lookIds.every((x) => forms.has(x[2]) && mats.has(x[3])));
+  ok('装備の絵: 見た目がかぶらない(形・素材・差し色の組が全部違う)', new Set(lookIds.map((x) => x.slice(2).join())).size === lookIds.length);
   const party = { members: [{ sp: 'Mocchi', exp: 0 }, { sp: 'Tiger', exp: 0 }, { sp: 'Pixie', exp: 0 }] };
   const boss = Q.BEAT_QUEST_TURN_BOSSES[0];
   const g2 = Q.beatQuestNormalizeGear({ items: [{ uid: 's1', base: 'plain_sword' }, { uid: 'c1', base: 'plain_charm' }] });

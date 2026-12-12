@@ -416,7 +416,7 @@ const BeatQuestGearSheet = ({ st, onClose }) => {
           <div className="mhqb-drops">
             {items.map((it) => {
               const worn = Object.values(st.loadout || {}).some((v) => Object.values(v).includes(it.uid));
-              return <BeatQuestGearCard key={it.uid} base={BEAT_QUEST_GEAR_BY_ID[it.base]} on={!discard && mine[part] === it.uid} owner={ownerOf(it.uid)} drop={discard && !worn} onClick={() => { if (discard) { if (!worn) void beatQuestDiscardGear(it.uid); return; } void beatQuestEquip(key, part, mine[part] === it.uid ? null : it.uid); }} />;
+              return <BeatQuestGearCard key={it.uid} base={BEAT_QUEST_GEAR_BY_ID[it.base]} on={!discard && mine[part] === it.uid} owner={ownerOf(it.uid)} drop={discard && !worn && !it.lock} onClick={() => { if (discard) { if (!worn) void beatQuestDiscardGear(it.uid); return; } void beatQuestEquip(key, part, mine[part] === it.uid ? null : it.uid); }} />;
             })}
           </div>
         ) : <p className="cnt"><small>この枠の装備はまだ無い。遠征の落とし物で手に入る</small></p>}

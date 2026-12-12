@@ -150,9 +150,10 @@ const HANDS = ([from, notesIn]) => {
       }
       if (!state && GEAR) {
         await page.evaluate(() => document.querySelector('[data-beat-quest-gear-open]').click());
-        await page.waitForSelector('[data-beat-quest-gear-sheet]', { timeout: 15000 });
+        await page.waitForSelector('[data-beat-quest-gear="loadout"]', { timeout: 15000 }); // 装備の画面(r1211-038)。細かい止め絵は beat-quest-gear-shots.js
         await shot(page, 'gear-sheet', 0, true);
-        await page.evaluate(() => { const b = [...document.querySelectorAll('[role="dialog"] button')].find((x) => /^閉じる$/.test((x.innerText || '').trim())); if (b) b.click(); });
+        await page.evaluate(() => document.querySelector('[data-beat-quest-gear] header.mh-screen-head > button').click());
+        await page.waitForSelector('[data-beat-quest-gear-open]', { timeout: 15000 });
         await page.waitForTimeout(400);
       }
       if (!state && RANK) {
