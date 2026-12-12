@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 926fb34a032c8151
+// source-sha256: 0e45260c118a092a
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -77744,10 +77744,20 @@ const beatQuestSpeedOf = (sp, lv) => {
 };
 const BEAT_QUEST_GEAR_CAP = Object.freeze({
   atk: 1.4,
-  guardDiv: 1.5
+  atkGuarded: 1.0,
+  guardDiv: 1.5,
+  streakStep: 0.2,
+  streakMax: 3,
+  gambleAt: 0.95,
+  gambleUp: 0.6,
+  gambleDown: 0.5
 });
-const beatQuestGearAtkMul = fx => 1 + Math.min(BEAT_QUEST_GEAR_CAP.atk, Number.isFinite(fx && fx.atk) ? fx.atk : 0);
 const beatQuestGuardDiv = guardUp => Math.min(BEAT_QUEST_GEAR_CAP.guardDiv, 1 + Math.max(0, Number.isFinite(guardUp) ? guardUp : 0));
+const beatQuestGearDmgCap = fx => {
+  const C = BEAT_QUEST_GEAR_CAP;
+  return C.atk - (C.atk - C.atkGuarded) * ((beatQuestGuardDiv(fx && fx.guardUp) - 1) / (C.guardDiv - 1));
+};
+const beatQuestGearAtkMul = (fx, extra = 0) => Math.max(0.05, 1 + Math.min(beatQuestGearDmgCap(fx), (Number.isFinite(fx && fx.atk) ? fx.atk : 0) + (Number.isFinite(extra) ? Math.max(0, extra) : 0)));
 const BEAT_QUEST_EXP = Object.freeze({
   runBase: 38,
   rateRef: 0.8,
@@ -77905,10 +77915,12 @@ const beatQuestTurnApply = (st0, perf, techId) => {
     const t = beatQuestTechById(m.sp, techId);
     const fx = m.fx || {};
     if (Number.isFinite(m.guts) && t) m.guts = Math.max(0, m.guts - beatQuestTechCost(t));
-    const streak = fx.streak && t && m.lastTech === t.id ? Math.min(3, (m.streak || 0) + 1) : 0;
+    const GC = BEAT_QUEST_GEAR_CAP;
+    const streak = fx.streak && t && m.lastTech === t.id ? Math.min(GC.streakMax, (m.streak || 0) + 1) : 0;
     m.lastTech = t ? t.id : '';
     m.streak = streak;
-    const gearMul = (1 + streak * 0.2) * (fx.gamble ? raw >= 0.95 ? 1.6 : 0.5 : 1);
+    const gambleHit = !!fx.gamble && raw >= GC.gambleAt;
+    const gearMul = beatQuestGearAtkMul(fx, streak * GC.streakStep + (gambleHit ? GC.gambleUp : 0)) / beatQuestGearAtkMul(fx) * (fx.gamble && !gambleHit ? GC.gambleDown : 1);
     const habitMul = (t && t.habit === 'heavy' ? 1.2 : 1) * (p.crit ? 2 : 1);
     if (fx.healer) {
       let healed = 0;
@@ -78456,6 +78468,7 @@ const BEAT_QUEST_FORGE = Object.freeze({
   }),
   starMax: 3,
   starUp: 0.3,
+  inscStarUp: 0.1,
   evolve: Object.freeze([Object.freeze({
     stone: 2,
     shard: 40
@@ -78483,12 +78496,15 @@ const beatQuestPlusMul = plus => 1 + BEAT_QUEST_FORGE.stepUp * Math.max(0, Math.
 const beatQuestItemFx = it => {
   const b = it && BEAT_QUEST_GEAR_BY_ID[it.base];
   if (!b) return {};
-  const mul = beatQuestPlusMul(it.plus) * (1 + BEAT_QUEST_FORGE.starUp * ((it.star || 1) - 1)),
+  const pm = beatQuestPlusMul(it.plus),
+    stars = Math.max(0, (it.star || 1) - 1),
+    mul = pm * (1 + BEAT_QUEST_FORGE.starUp * stars),
+    inscMul = pm * (1 + BEAT_QUEST_FORGE.inscStarUp * stars),
     fx = {};
   for (const [k, v] of Object.entries(b.fx)) fx[k] = BEAT_QUEST_PLUS_KEYS.includes(k) && v > 0 ? Math.round(v * mul * 1000) / 1000 : v;
   for (const x of Array.isArray(it.insc) ? it.insc : []) {
     const d = BEAT_QUEST_INSC_BY_ID[x.id];
-    if (d && d.fx) fx[d.fx] = Math.round(((fx[d.fx] || 0) + x.v / 100 * mul) * 1000) / 1000;
+    if (d && d.fx) fx[d.fx] = Math.round(((fx[d.fx] || 0) + x.v / 100 * inscMul) * 1000) / 1000;
   }
   return fx;
 };
@@ -78794,9 +78810,9 @@ const beatQuestAutoEquip = (loadout, gear, memberKey) => {
     [memberKey]: mine
   }, gear);
 };
-const beatQuestGearPerf = (perf, fx, notes) => {
+const beatQuestGearPerf = (perf, fx, notes, habit) => {
   if (!fx || !Array.isArray(notes) || !notes.length || !(fx.outer || fx.hold || fx.flick || fx.holdUp || fx.flickUp || fx.outerUp)) return perf;
-  const W = BEAT_QUEST_RATE_W;
+  const W = habit === 'sure' ? BEAT_QUEST_RATE_W_SURE : BEAT_QUEST_RATE_W;
   let sum = 0;
   for (const n of notes) {
     let v = W[n.j] || 0;
@@ -133648,7 +133664,7 @@ const beatQuestTurnDone = async (result, quest) => {
     const now = beatQuestTurnNow(s.battle);
     const tech = now && now.who === 'ally' && quest.techId ? beatQuestTechById(s.battle.members[now.i].sp, quest.techId) : null;
     const mem = now && now.who === 'ally' ? s.battle.members[now.i] : null;
-    const perf = beatQuestGearPerf(beatQuestPerfOf(result, tech ? tech.habit : null), mem && mem.fx, result && result.questNotes);
+    const perf = beatQuestGearPerf(beatQuestPerfOf(result, tech ? tech.habit : null), mem && mem.fx, result && result.questNotes, tech ? tech.habit : null);
     return beatQuestTurnResolve(s, beatQuestRunSettle(beatQuestTurnApply(s.battle, perf, quest.techId || null)));
   });
   beatQuestTurnAfter();
