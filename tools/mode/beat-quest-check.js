@@ -122,8 +122,21 @@ const multi = read('monster-hero/src/parts/77-screen-rhythm-multi.jsx');
 ok('印の無い端末は今の2枚(RhythmDungeonModeTiles)のまま', multi.includes(": ms.multi && ms.onDungeon && typeof RhythmDungeonModeTiles === 'function' && <RhythmDungeonModeTiles onDungeon={ms.onDungeon} onEndless={ms.onEndless} />}") && multi.includes('ms.onHub && typeof RhythmBeatHubTile'));
 const screen = read('monster-hero/src/parts/80-screen-rhythm-quest.jsx');
 const sKeys = [...screen.matchAll(/'(mh_[a-z0-9_]+)'/g)].map((m) => m[1]);
-ok('画面の部品も既存の mh_* を直接書かない(出てくるのは新しい見る印と、読むだけの育てたマスモン)', sKeys.every((k) => k === 'mh_beat_quest_preview_proto' || k === 'mh_masu_mons'), sKeys.join(','));
+ok('画面の部品も既存の mh_* を直接書かない(出てくるのは新しい見る印と、読むだけの育てたマスモン・ブリーダーの名前)', sKeys.every((k) => k === 'mh_beat_quest_preview_proto' || k === 'mh_masu_mons' || k === 'mh_breeder_name'), sKeys.join(','));
+ok('ブリーダーの名前(mh_breeder_name)は読むだけ(ランキングに出す名前)', !/storeSet\(\s*'mh_breeder_name'/.test(screen));
 ok('育てたマスモン(mh_masu_mons)は読むだけ(storeGet だけ・storeSet しない)', !/storeSet\(\s*'mh_masu_mons'/.test(screen) && /storeGet\('mh_masu_mons'/.test(screen));
+
+// ④ ランキング(設計 r1211-039: 今週のボスへの4ラウンドの合計ダメージ・深層の最深到達階)
+{
+  const sql = read('supabase/migrations/202612120001_beat_quest_rank.sql');
+  ok('ランキング: 表は新しく足すだけ(if not exists・既存の表を変えない・drop しない)', /create table if not exists public\.beat_quest_scores/.test(sql) && /create table if not exists public\.beat_quest_rank_usage/.test(sql) && !/drop table|truncate|delete from/i.test(sql) && !/alter table public\.(?!beat_quest_)/i.test(sql));
+  ok('ランキング: 端末は表に直接書けない(RLS・revoke)。書くのは鍵を確かめる関数だけ', /enable row level security/.test(sql) && /revoke all on public\.beat_quest_scores\s+from anon, authenticated/.test(sql) && /masmon_pvp_owner_check\(p_owner, p_key\)/.test(sql) && /security definer/.test(sql));
+  ok('ランキング: 週はサーバが決める(月曜4:00 JST)・上限と回数の制限がある', /date_trunc\('week', \(now\(\) at time zone 'Asia\/Tokyo'\) - interval '4 hours'\)/.test(sql) && /over_cap/.test(sql) && /'busy'/.test(sql));
+  const sb = read('monster-hero/src/parts/26-supabase.jsx');
+  ok('ランキング: 書く関数は検査のブラウザから本物へ届かない一覧に入っている', /SB_WRITE_RPCS[\s\S]*'beat_quest_rank_put'/.test(sb));
+  ok('ランキング: 公開の印を入れるまで送らない(試しの記録を入れない)', /const beatQuestRankOn = \(\) => typeof BEAT_QUEST_RELEASE !== 'undefined' && BEAT_QUEST_RELEASE === true;/.test(screen) && /if \(!beatQuestRankOn\(\)\) return \{ ok: false, reason: 'off' \};/.test(screen) && Q.BEAT_QUEST_RELEASE === false);
+  ok('ランキング: 送るのは自己ベストを更新したときだけ', /if \(st\.last && st\.last\.newBest && st\.battle && st\.battle\.over/.test(screen));
+}
 
 console.log(ng ? `\nNG ${ng} 件` : '\nすべて OK');
 process.exit(ng ? 1 : 0);

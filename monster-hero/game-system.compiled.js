@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: aa053a3a32a57d57
+// source-sha256: a37bee261c1f19f3
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -37980,7 +37980,7 @@ const SB_HEADERS = {
   'apikey': SUPABASE_KEY,
   'Content-Type': 'application/json'
 };
-const SB_WRITE_RPCS = Object.freeze(['card_battle_pvp_report', 'rhythm_beat_rank_put', 'card_rank_put', 'card_deck_replay_put', 'card_cup_deposit', 'card_cup_join_pay', 'card_cup_claim', 'card_cup_prize_set', 'card_cup_cohost_invite', 'card_cup_cohost_answer', 'card_cup_cohost_remove', 'monsuc_rank_submit', 'monsuc_rank_submit_beta2', 'monsuc_rank_submit_beta3', 'xmas_novel_rank_submit', 'cloud_save_put', 'cloud_save_forget', 'cloud_handoff_put', 'cloud_handoff_take']);
+const SB_WRITE_RPCS = Object.freeze(['card_battle_pvp_report', 'rhythm_beat_rank_put', 'card_rank_put', 'card_deck_replay_put', 'card_cup_deposit', 'card_cup_join_pay', 'card_cup_claim', 'card_cup_prize_set', 'card_cup_cohost_invite', 'card_cup_cohost_answer', 'card_cup_cohost_remove', 'monsuc_rank_submit', 'monsuc_rank_submit_beta2', 'monsuc_rank_submit_beta3', 'xmas_novel_rank_submit', 'cloud_save_put', 'cloud_save_forget', 'cloud_handoff_put', 'cloud_handoff_take', 'beat_quest_rank_put']);
 const sbAutomationWriteBlocked = (url, method) => {
   try {
     if (typeof navigator === 'undefined' || navigator.webdriver !== true) return false;
@@ -77782,6 +77782,17 @@ const BEAT_QUEST_BATTLE_CSS = `
 .mhqb-tsheet .who b{font-size:11px;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
 .mhqb-tsheet .cnt{font-size:13px;font-weight:900;display:flex;gap:8px;align-items:baseline}
 .mhqb-tsheet .cnt small{font-size:11px;font-weight:700;color:#cbd5e1}
+.mhqb-tsheet .who.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+.mhqb-tsheet .rank-h{display:flex;flex-direction:column;gap:2px}
+.mhqb-tsheet .rank-h b{font-size:13px;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mhqb-tsheet .rank-h small{font-size:11px;font-weight:700;color:#cbd5e1;white-space:nowrap}
+.mhqb-rank{display:flex;flex-direction:column;gap:4px;list-style:none;margin:0;padding:0}
+.mhqb-rank li{display:grid;grid-template-columns:32px minmax(0,1fr) auto auto;align-items:center;gap:8px;min-height:44px;padding:4px 8px;border-radius:12px;border:1px solid #3b3566;background:#1e1a36}
+.mhqb-rank .pl{font-size:16px;font-weight:900;text-align:center;font-variant-numeric:tabular-nums}
+.mhqb-rank .nm{font-size:13px;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mhqb-rank .faces{display:flex;gap:2px}
+.mhqb-rank .faces img{width:28px;height:28px;border-radius:8px;object-fit:cover}
+.mhqb-rank .sc{font-size:13px;font-weight:900;color:#fde68a;font-variant-numeric:tabular-nums;white-space:nowrap}
 .mhqb-tsheet .who b.eq{font-size:11px;color:#fde68a}
 .mhqb-drops{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));grid-auto-rows:1fr;gap:8px}
 .mhqb-gear{display:flex;flex-direction:column;gap:2px;min-width:0;padding:6px 8px;border-radius:12px;border:1px solid #3b3566;border-left:4px solid;background:#1e1a36;color:#fff;text-align:left;box-shadow:0 3px 0 #0e0a20}
@@ -78514,6 +78525,68 @@ const BeatQuestGearSheet = ({
     "data-beat-quest-discard": true,
     onClick: () => setDiscard(!discard)
   }, discard ? '捨てるのをやめる' : '捨てる物を選ぶ')));
+};
+const BeatQuestRankSheet = ({
+  st,
+  onClose
+}) => {
+  const [tab, setTab] = React.useState('boss');
+  const [rows, setRows] = React.useState(undefined);
+  const week = beatQuestWeekKey();
+  React.useEffect(() => {
+    let alive = true;
+    setRows(undefined);
+    beatQuestRankFetch(tab, tab === 'boss' ? week : 'all').then(r => {
+      if (alive) setRows(r);
+    });
+    return () => {
+      alive = false;
+    };
+  }, [tab]);
+  const boss = beatQuestTurnWeeklyBoss();
+  const unit = tab === 'depth' ? '階' : '';
+  return React.createElement(ModalSheet, {
+    title: "ランキング",
+    onClose: onClose
+  }, React.createElement("style", null, BEAT_QUEST_BATTLE_CSS), React.createElement("div", {
+    "data-beat-quest-rank": true,
+    className: "mhqb-tsheet"
+  }, React.createElement("div", {
+    className: "who two"
+  }, React.createElement("button", {
+    type: "button",
+    "aria-pressed": tab === 'boss',
+    onClick: () => setTab('boss')
+  }, React.createElement("b", null, "今週のボス")), React.createElement("button", {
+    type: "button",
+    "aria-pressed": tab === 'depth',
+    onClick: () => setTab('depth')
+  }, React.createElement("b", null, "深層"))), React.createElement("div", {
+    className: "rank-h"
+  }, React.createElement("b", null, tab === 'boss' ? `${boss.name}へのダメージ` : '深層の最深到達階'), React.createElement("small", null, tab === 'boss' ? `4ラウンドの合計・自己ベスト ${(st.best && st.best.best ? st.best.best : 0).toLocaleString()}` : '装備とマスモンを育てて潜る')), rows === undefined ? React.createElement("p", {
+    className: "cnt"
+  }, React.createElement("small", null, "読み込み中")) : !rows || !rows.length ? React.createElement("p", {
+    className: "cnt"
+  }, React.createElement("small", null, tab === 'depth' ? '深層はまだ開いていない' : 'まだ記録が無い')) : React.createElement("ol", {
+    className: "mhqb-rank"
+  }, rows.map((r, k) => React.createElement("li", {
+    key: k
+  }, React.createElement("b", {
+    className: "pl"
+  }, r.place), React.createElement("span", {
+    className: "nm"
+  }, r.user_name || '名無し'), React.createElement("span", {
+    className: "faces"
+  }, (Array.isArray(r.party) ? r.party : []).slice(0, 3).map((sp, q) => React.createElement("img", {
+    key: q,
+    src: beatQuestFaceSrc(sp),
+    alt: "",
+    draggable: false
+  }))), React.createElement("b", {
+    className: "sc"
+  }, Number(r.score || 0).toLocaleString(), unit)))), !beatQuestRankOn() ? React.createElement("p", {
+    className: "cnt"
+  }, React.createElement("small", null, "公開の前なので、記録はまだ送らない")) : null));
 };
 const BeatQuestTechSheet = ({
   party,
@@ -129894,6 +129967,97 @@ const beatQuestTurnDone = async (result, quest) => {
       }
     };
   });
+  const st = BEAT_QUEST_STORE.get();
+  if (st.last && st.last.newBest && st.battle && st.battle.over && (!st.battle.run || st.battle.run.ended)) {
+    void beatQuestRankPut({
+      kind: 'boss',
+      score: st.last.dealt,
+      bossId: beatQuestTurnWeeklyBoss().id,
+      party: st.party.members.map(m => m.sp)
+    });
+  }
+};
+const BEAT_QUEST_RANK_TIMEOUT_MS = 8000;
+const beatQuestRankOn = () => typeof BEAT_QUEST_RELEASE !== 'undefined' && BEAT_QUEST_RELEASE === true;
+const beatQuestRankName = async () => {
+  try {
+    return String((await storeGet('mh_breeder_name', '', false)) || '').slice(0, 40);
+  } catch (_) {
+    return '';
+  }
+};
+const beatQuestRankPut = async ({
+  kind,
+  score,
+  bossId = '',
+  party = []
+}) => {
+  if (!beatQuestRankOn()) return {
+    ok: false,
+    reason: 'off'
+  };
+  const me = typeof masmonPvpSelf === 'function' ? await masmonPvpSelf(true) : null;
+  if (!me || typeof SUPABASE_URL === 'undefined') return {
+    ok: false,
+    reason: 'nokey'
+  };
+  const ac = typeof AbortController === 'function' ? new AbortController() : null;
+  const timer = ac ? setTimeout(() => ac.abort(), BEAT_QUEST_RANK_TIMEOUT_MS) : null;
+  try {
+    const row = {
+      kind,
+      score: Math.max(0, Math.floor(Number(score) || 0)),
+      user_name: await beatQuestRankName(),
+      boss_id: bossId,
+      party: party.slice(0, 3)
+    };
+    const r = await fetch(`${SUPABASE_URL}/rest/v1/rpc/beat_quest_rank_put`, {
+      method: 'POST',
+      headers: SB_HEADERS,
+      body: JSON.stringify({
+        p_owner: me.owner,
+        p_key: me.key,
+        p_row: row
+      }),
+      signal: ac ? ac.signal : undefined
+    });
+    if (!r.ok) return {
+      ok: false,
+      reason: 'network'
+    };
+    const j = await r.json().catch(() => null);
+    return j && typeof j === 'object' ? j : {
+      ok: false,
+      reason: 'network'
+    };
+  } catch (_) {
+    return {
+      ok: false,
+      reason: 'network'
+    };
+  } finally {
+    if (timer) clearTimeout(timer);
+  }
+};
+const beatQuestRankFetch = async (kind, period) => {
+  if (typeof SUPABASE_URL === 'undefined') return null;
+  const view = kind === 'depth' ? 'beat_quest_rank_depth' : 'beat_quest_rank_boss';
+  const ac = typeof AbortController === 'function' ? new AbortController() : null;
+  const timer = ac ? setTimeout(() => ac.abort(), BEAT_QUEST_RANK_TIMEOUT_MS) : null;
+  try {
+    const q = `period=eq.${encodeURIComponent(period)}&order=place.asc&limit=50&select=place,user_name,party,score${kind === 'boss' ? ',boss_id' : ''}`;
+    const r = await fetch(`${SUPABASE_URL}/rest/v1/${view}?${q}`, {
+      headers: SB_HEADERS,
+      signal: ac ? ac.signal : undefined
+    });
+    if (!r.ok) return null;
+    const j = await r.json().catch(() => null);
+    return Array.isArray(j) ? j : null;
+  } catch (_) {
+    return null;
+  } finally {
+    if (timer) clearTimeout(timer);
+  }
 };
 const beatQuestFinishBattle = async (result, quest) => {
   if (!quest || !quest.cfg) return null;
@@ -129953,7 +130117,7 @@ const BEAT_QUEST_CSS = `
 .mhbq-mem small{font-size:11px;font-weight:700;color:#cbd5e1;white-space:nowrap}
 .mhbq-art{display:block;flex:0 0 auto;width:44px;height:44px;border-radius:12px;border:2px solid;background:#0f0b22;overflow:hidden}
 .mhbq-art img{display:block;width:100%;height:100%;border:0!important;border-radius:0!important;object-fit:contain}
-.mhbq-two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+.mhbq-two{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .mhbq-pick-h{font-size:11px;font-weight:700;color:#cbd5e1;margin:8px 0 4px}
 .mhbq-mem .bar{width:70%;height:4px;border-radius:999px;background:#2a2340;overflow:hidden}
 .mhbq-mem .bar i{display:block;height:100%;background:#a78bfa}
@@ -130498,6 +130662,7 @@ const BeatQuestScreen = ({
   const [pickSlot, setPickSlot] = React.useState(null);
   const [techOpen, setTechOpen] = React.useState(false);
   const [gearOpen, setGearOpen] = React.useState(false);
+  const [rankOpen, setRankOpen] = React.useState(false);
   const [showLast, setShowLast] = React.useState(true);
   const party = st.party;
   const el = BEAT_QUEST_ELEMENTS[boss.weak];
@@ -130593,7 +130758,11 @@ const BeatQuestScreen = ({
     thin: true,
     "data-beat-quest-gear-open": true,
     onClick: () => setGearOpen(true)
-  }, "装備")), React.createElement("div", {
+  }, "装備"), React.createElement(PlateButton, {
+    thin: true,
+    "data-beat-quest-rank-open": true,
+    onClick: () => setRankOpen(true)
+  }, "ランキング")), React.createElement("div", {
     "data-beat-quest-diff": true,
     className: "mhbq-diff"
   }, BEAT_QUEST_DIFFS.map(d => React.createElement("button", {
@@ -130619,6 +130788,9 @@ const BeatQuestScreen = ({
   }) : null, gearOpen && typeof BeatQuestGearSheet === 'function' ? React.createElement(BeatQuestGearSheet, {
     st: st,
     onClose: () => setGearOpen(false)
+  }) : null, rankOpen && typeof BeatQuestRankSheet === 'function' ? React.createElement(BeatQuestRankSheet, {
+    st: st,
+    onClose: () => setRankOpen(false)
   }) : null);
 };
 const BeatQuestPlayFx = ({
