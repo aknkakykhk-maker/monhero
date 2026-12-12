@@ -372,6 +372,17 @@ ok('計算の部品は保存に触れない', !/storeSet|storeGet|localStorage/.
   const withFx = (fx) => { const x = JSON.parse(JSON.stringify(b)); x.members[i].fx = fx; return x; };
   const d0 = Q.beatQuestTurnApply(b, 1, tid).dealt - b.dealt;
   ok('賭けの指輪: 95%以上で ×1.6・未満は半分', Q.beatQuestTurnApply(withFx({ gamble: 1 }), 1, tid).dealt - b.dealt === Math.round(d0 * 1.6) || Math.abs(Q.beatQuestTurnApply(withFx({ gamble: 1 }), 1, tid).dealt - b.dealt - d0 * 1.6) <= 1);
+  {
+    // 刻印 GREAT 救い(greatUp)と、賭けの指輪は装備で数え直す前の素の成績で見る(2026-12-13・設計書どおりの案)
+    const gn = [{ lane: 1, type: 'TAP', j: 'GREAT' }, { lane: 2, type: 'TAP', j: 'EXCELLENT' }], gp = { rate: (0.7 + 0.95) / 2, crit: false };
+    const g30 = Q.beatQuestGearPerf(gp, { greatUp: 0.3 }, gn);
+    ok('GREAT 救い: GREAT の重みを EXCELLENT へ p だけ寄せる(0.7 + 0.3×0.25)', Math.abs(g30.rate - (0.7 + 0.3 * 0.25 + 0.95) / 2) < 1e-9 && g30.base === gp.rate);
+    ok('GREAT 救い: 精密の型は GREAT 0.85 から寄せる・p は 1 まで', Math.abs(Q.beatQuestGearPerf(gp, { greatUp: 0.3 }, gn, 'sure').rate - (0.85 + 0.3 * 0.1 + 0.95) / 2) < 1e-9 && Math.abs(Q.beatQuestGearPerf(gp, { greatUp: 5 }, gn).rate - 0.95) < 1e-9);
+    ok('GREAT 救い: 式があるので落とし物に付く・装備の効き目は足し算', Q.BEAT_QUEST_INSCS.find((x) => x.id === 'great').live === true && Q.BEAT_QUEST_INSCS.find((x) => x.id === 'great').fx === 'greatUp');
+    const ringAt = (rate, base) => Q.beatQuestTurnApply(withFx({ gamble: 1 }), { rate, crit: false, base }, tid).dealt - b.dealt;
+    ok('賭けの指輪: 装備で数え直して 95% を超えても、素の成績が 95% 未満なら外れ(半分)', ringAt(1, 0.9) < ringAt(1, 0.96) && Math.abs(ringAt(1, 0.9) - d0 * 0.5) <= 1);
+    ok('賭けの指輪: 素の成績が無い(装備で数え直さなかった)時は今までどおり成績で見る', Math.abs(ringAt(1, undefined) - d0 * 1.6) <= 1);
+  }
   const hurtB = JSON.parse(JSON.stringify(b)); hurtB.members.forEach((m) => { m.hp = Math.round(m.hpMax / 2); }); hurtB.members[i].fx = { healer: 1 };
   const healed = Q.beatQuestTurnApply(hurtB, 1, tid);
   ok('癒しの花: 攻撃の代わりに全員の体力が戻る', healed.dealt === hurtB.dealt && healed.members.every((m, k) => m.hp > hurtB.members[k].hp) && healed.log.slice(-1)[0].k === 'heal');
