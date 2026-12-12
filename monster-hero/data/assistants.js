@@ -14124,10 +14124,10 @@ const BEAT_QUEST_STORY_CH1 = Object.freeze({
         { who:"mua", e:"happy", t:"……きき。それ、まぢで大事なお仕事ぢゃん" },
       ],
       boss: [
-        { who:"mua", e:"surprise", fxText:"村はずれの井戸のそばで、ゲルが記録帳を抱えている", holdMs:2000, t:"いた！ 記録帳、返してもらうぢゃん！" },
+        { who:"mua", e:"surprise", fxText:"村はずれの井戸のそばで、スプーキーが記録帳を抱えている", holdMs:2000, t:"いた！ 記録帳、返してもらうぢゃん！" },
       ],
       end: [
-        { who:"kiki", e:"surprise", fxText:"ゲルは、記録帳を開いたまま、ぷるぷる震えて泣いていた", holdMs:2500, t:"……読んで、泣いていたんでつか？" },
+        { who:"kiki", e:"surprise", fxText:"スプーキーは、記録帳を開いたまま、ふるふる震えて泣いていた", holdMs:2500, t:"……読んで、泣いていたんでつか？" },
         { who:"takt", e:"normal", t:"去年のお祭りが、とても楽しそうに書いてあったのでしょう" },
         { who:"kiki", e:"happy", fxText:"ききは、記録帳をそっと受け取った", holdMs:2000, t:"今年のお祭りも、書きまつ。……{name}さんの失敗も、ちゃんと書いてありまつ" },
         { who:"mua", e:"surprise", t:"そこまで書いてるの！？" },

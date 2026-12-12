@@ -71,6 +71,16 @@ const BEAT_QUEST_MINION_SONG_BY_SP = Object.freeze({
   Yaobikuni: 'sad_song',
   Yggdrasil: 'neji_wa_ippon',
   Zan: 'zenbu_hissatsuwaza',
+  // ビートクエストだけの敵(§E-3・2026-12-12)
+  BqDrum: 'thunderbolt',
+  BqHarp: 'haruka',
+  BqTrumpet: 'rising_hope',
+  BqOrgan: 'dr_wily_stage_1',
+  BqMimic: 'battle_5',
+  BqNoise: 'sweet_trap',
+  BqBandMember: 'light_player',
+  BqConductor: 'hopes_and_dreams',
+  BqScore: 'almagest',
 });
 const BEAT_QUEST_MINION_SONGS = Object.freeze([...new Set(Object.values(BEAT_QUEST_MINION_SONG_BY_SP))]);
 const beatQuestMinionSongOf = (sp) => BEAT_QUEST_MINION_SONG_BY_SP[sp] || BEAT_QUEST_MINION_SONGS[beatQuestHash(String(sp)) % BEAT_QUEST_MINION_SONGS.length];
@@ -107,13 +117,103 @@ const BEAT_QUEST_MUSIC_TECHS = Object.freeze({
     Object.freeze({ id: 'bq-pandora-m2', name: '悪魔のシャウト', kind: 'pow', dist: [1], power: 20, rank: 2, habit: 'heavy' }),
     Object.freeze({ id: 'bq-pandora-m3', name: '聖と魔のハーモニー', kind: 'wise', dist: [2], power: 22, rank: 3, habit: 'drain' }),
     Object.freeze({ id: 'bq-pandora-m4', name: '堕天のデュエット', kind: 'wise', dist: [3], power: 40, rank: 4, habit: 'crit' }),
+  ]),  // ビートクエストだけの敵(§E-3・2026-12-12)。敵として使う技だけ(rank 1〜5 を1つずつ・名前は9字まで)
+  BqDrum: Object.freeze([
+    Object.freeze({ id: 'bq-drum-01', name: 'どんどこ連打', kind: 'pow', dist: [0], power: 12, rank: 1, habit: 'eco' }),
+    Object.freeze({ id: 'bq-drum-02', name: 'ばちさばき', kind: 'pow', dist: [1], power: 16, rank: 2, habit: 'crit' }),
+    Object.freeze({ id: 'bq-drum-03', name: '祭りばやし', kind: 'wise', dist: [2], power: 22, rank: 3, habit: 'sure' }),
+    Object.freeze({ id: 'bq-drum-04', name: '大太鼓の一打', kind: 'pow', dist: [0], power: 36, rank: 4, habit: 'heavy' }),
+    Object.freeze({ id: 'bq-drum-05', name: '百雷の乱れ打ち', kind: 'pow', dist: [1], power: 52, rank: 5, habit: 'crit' }),
+  ]),
+  BqHarp: Object.freeze([
+    Object.freeze({ id: 'bq-harp-01', name: 'しずくの調べ', kind: 'wise', dist: [3], power: 12, rank: 1, habit: 'sure' }),
+    Object.freeze({ id: 'bq-harp-02', name: '弦のさざなみ', kind: 'wise', dist: [2], power: 16, rank: 2, habit: 'drain' }),
+    Object.freeze({ id: 'bq-harp-03', name: '水晶のアルペジオ', kind: 'wise', dist: [3], power: 24, rank: 3, habit: 'crit' }),
+    Object.freeze({ id: 'bq-harp-04', name: '竪琴の子守歌', kind: 'wise', dist: [2], power: 34, rank: 4, habit: 'drain' }),
+    Object.freeze({ id: 'bq-harp-05', name: '天の川グリッサンド', kind: 'wise', dist: [3], power: 50, rank: 5, habit: 'heavy' }),
+  ]),
+  BqTrumpet: Object.freeze([
+    Object.freeze({ id: 'bq-trumpet-01', name: 'ぷっぷラッパ', kind: 'pow', dist: [1], power: 13, rank: 1, habit: 'eco' }),
+    Object.freeze({ id: 'bq-trumpet-02', name: '羽ばたきトリル', kind: 'wise', dist: [2], power: 16, rank: 2, habit: 'crit' }),
+    Object.freeze({ id: 'bq-trumpet-03', name: '黄金ファンファーレ', kind: 'wise', dist: [3], power: 24, rank: 3, habit: 'sure' }),
+    Object.freeze({ id: 'bq-trumpet-04', name: '突撃ラッパ', kind: 'pow', dist: [1], power: 36, rank: 4, habit: 'heavy' }),
+    Object.freeze({ id: 'bq-trumpet-05', name: '天のファンファーレ', kind: 'wise', dist: [3], power: 52, rank: 5, habit: 'crit' }),
+  ]),
+  BqOrgan: Object.freeze([
+    Object.freeze({ id: 'bq-organ-01', name: '歯車のうなり', kind: 'pow', dist: [0], power: 14, rank: 1, habit: 'heavy' }),
+    Object.freeze({ id: 'bq-organ-02', name: '低音ペダル', kind: 'pow', dist: [1], power: 18, rank: 2, habit: 'heavy' }),
+    Object.freeze({ id: 'bq-organ-03', name: 'パイプの咆哮', kind: 'wise', dist: [2], power: 24, rank: 3, habit: 'crit' }),
+    Object.freeze({ id: 'bq-organ-04', name: '鍵盤プレス', kind: 'pow', dist: [0], power: 38, rank: 4, habit: 'heavy' }),
+    Object.freeze({ id: 'bq-organ-05', name: '轟音トッカータ', kind: 'wise', dist: [3], power: 54, rank: 5, habit: 'drain' }),
+  ]),
+  BqMimic: Object.freeze([
+    Object.freeze({ id: 'bq-mimic-01', name: 'かみつき', kind: 'pow', dist: [0], power: 13, rank: 1, habit: 'crit' }),
+    Object.freeze({ id: 'bq-mimic-02', name: 'べろべろ舌', kind: 'pow', dist: [1], power: 17, rank: 2, habit: 'drain' }),
+    Object.freeze({ id: 'bq-mimic-03', name: '金貨の雨', kind: 'wise', dist: [2], power: 23, rank: 3, habit: 'eco' }),
+    Object.freeze({ id: 'bq-mimic-04', name: '大口ばくり', kind: 'pow', dist: [0], power: 37, rank: 4, habit: 'heavy' }),
+    Object.freeze({ id: 'bq-mimic-05', name: '宝の山なだれ', kind: 'wise', dist: [2], power: 52, rank: 5, habit: 'heavy' }),
+  ]),
+  BqNoise: Object.freeze([
+    Object.freeze({ id: 'bq-noise-01', name: 'ひそひそノイズ', kind: 'wise', dist: [2], power: 11, rank: 1, habit: 'drain' }),
+    Object.freeze({ id: 'bq-noise-02', name: '音かじり', kind: 'pow', dist: [0], power: 15, rank: 2, habit: 'drain' }),
+    Object.freeze({ id: 'bq-noise-03', name: '静寂の霧', kind: 'wise', dist: [3], power: 22, rank: 3, habit: 'sure' }),
+    Object.freeze({ id: 'bq-noise-04', name: '音符のみこみ', kind: 'pow', dist: [1], power: 34, rank: 4, habit: 'drain' }),
+    Object.freeze({ id: 'bq-noise-05', name: '無音の闇', kind: 'wise', dist: [3], power: 50, rank: 5, habit: 'crit' }),
+  ]),
+  BqBandMember: Object.freeze([
+    Object.freeze({ id: 'bq-band-01', name: '不協和音', kind: 'wise', dist: [2], power: 12, rank: 1, habit: 'sure' }),
+    Object.freeze({ id: 'bq-band-02', name: '黒弓の一閃', kind: 'pow', dist: [1], power: 16, rank: 2, habit: 'crit' }),
+    Object.freeze({ id: 'bq-band-03', name: '仮面のカノン', kind: 'wise', dist: [3], power: 23, rank: 3, habit: 'drain' }),
+    Object.freeze({ id: 'bq-band-04', name: '闇のカプリース', kind: 'wise', dist: [2], power: 36, rank: 4, habit: 'crit' }),
+    Object.freeze({ id: 'bq-band-05', name: '葬送のソナタ', kind: 'wise', dist: [3], power: 52, rank: 5, habit: 'heavy' }),
+  ]),
+  BqConductor: Object.freeze([
+    Object.freeze({ id: 'bq-conductor-01', name: '指揮棒の一振り', kind: 'pow', dist: [1], power: 13, rank: 1, habit: 'crit' }),
+    Object.freeze({ id: 'bq-conductor-02', name: '黒い拍子', kind: 'wise', dist: [2], power: 17, rank: 2, habit: 'sure' }),
+    Object.freeze({ id: 'bq-conductor-03', name: 'マントの旋風', kind: 'pow', dist: [0], power: 24, rank: 3, habit: 'heavy' }),
+    Object.freeze({ id: 'bq-conductor-04', name: '沈黙の指揮', kind: 'wise', dist: [3], power: 38, rank: 4, habit: 'drain' }),
+    Object.freeze({ id: 'bq-conductor-05', name: '黒の交響曲', kind: 'wise', dist: [3], power: 55, rank: 5, habit: 'crit' }),
+  ]),
+  BqScore: Object.freeze([
+    Object.freeze({ id: 'bq-score-01', name: '五線のしばり', kind: 'wise', dist: [2], power: 12, rank: 1, habit: 'drain' }),
+    Object.freeze({ id: 'bq-score-02', name: '紙吹雪', kind: 'pow', dist: [1], power: 16, rank: 2, habit: 'eco' }),
+    Object.freeze({ id: 'bq-score-03', name: '休符の罠', kind: 'wise', dist: [3], power: 22, rank: 3, habit: 'sure' }),
+    Object.freeze({ id: 'bq-score-04', name: '楽譜の嵐', kind: 'wise', dist: [2], power: 36, rank: 4, habit: 'heavy' }),
+    Object.freeze({ id: 'bq-score-05', name: '終止線', kind: 'wise', dist: [3], power: 52, rank: 5, habit: 'crit' }),
   ]),
 });
 const beatQuestTechsOf = (sp) => { const list = beatQuestTechTable()[sp]; return [...(Array.isArray(list) ? list : []), ...(BEAT_QUEST_MUSIC_TECHS[sp] || [])]; };
 // 技表にも味方モンスターの表にもいない子(ジャック)の名前と絵。ジャックは敵の絵しか無いので、その絵を使う(描き方がほかの立ち絵とそろわない・報告済み)
 const BEAT_QUEST_EXTRA_MONS = Object.freeze({
   Jack: Object.freeze({ id: 'Jack', name: 'ジャック', imgUrl: 'images/enemies/jack.png', faceIconUrl: 'images/raid/jack-icon.png', baseGuts: 130 }),
+  // ビートクエストだけの敵(設計 PLAN.md §E-3・2026-12-12 チャッピー作の全身の絵・色替えの型は images-enemy.js の BEAT_QUEST_FOE_DYE_MASKS)。
+  //   味方には選べない(パーティの候補は技表と ALL_PLAYER_MONSTERS から)。baseGuts は素早さの元。
+  //   絵の場所(?v= つき)は data/images/images-enemy.js の定数。部品だけを読む検査でも動くよう、無いときは素の場所
+  BqDrum: Object.freeze({ id: 'BqDrum', name: '太鼓の付喪神', imgUrl: typeof BQ_TSUKUMO_DRUM_IMG === 'string' ? BQ_TSUKUMO_DRUM_IMG : 'images/monsters/bq-tsukumo-drum.png', baseGuts: 140 }),
+  BqHarp: Object.freeze({ id: 'BqHarp', name: 'ハープの付喪神', imgUrl: typeof BQ_TSUKUMO_HARP_IMG === 'string' ? BQ_TSUKUMO_HARP_IMG : 'images/monsters/bq-tsukumo-harp.png', baseGuts: 125 }),
+  BqTrumpet: Object.freeze({ id: 'BqTrumpet', name: 'ラッパの付喪神', imgUrl: typeof BQ_TSUKUMO_TRUMPET_IMG === 'string' ? BQ_TSUKUMO_TRUMPET_IMG : 'images/monsters/bq-tsukumo-trumpet.png', baseGuts: 150 }),
+  BqOrgan: Object.freeze({ id: 'BqOrgan', name: 'オルガンの怪物', imgUrl: typeof BQ_ORGAN_IMG === 'string' ? BQ_ORGAN_IMG : 'images/monsters/bq-organ.png', baseGuts: 95 }),
+  BqMimic: Object.freeze({ id: 'BqMimic', name: 'ミミック', imgUrl: typeof BQ_MIMIC_IMG === 'string' ? BQ_MIMIC_IMG : 'images/monsters/bq-mimic.png', baseGuts: 120 }),
+  BqNoise: Object.freeze({ id: 'BqNoise', name: '音を食べる影', imgUrl: typeof BQ_NOISE_IMG === 'string' ? BQ_NOISE_IMG : 'images/monsters/bq-noise.png', baseGuts: 160 }),
+  BqBandMember: Object.freeze({ id: 'BqBandMember', name: '黒い楽団の団員', imgUrl: typeof BQ_BLACKBAND_MEMBER_IMG === 'string' ? BQ_BLACKBAND_MEMBER_IMG : 'images/monsters/bq-blackband-member.png', baseGuts: 130 }),
+  BqConductor: Object.freeze({ id: 'BqConductor', name: '黒い楽団の指揮者', imgUrl: typeof BQ_BLACKBAND_CONDUCTOR_IMG === 'string' ? BQ_BLACKBAND_CONDUCTOR_IMG : 'images/monsters/bq-blackband-conductor.png', baseGuts: 125 }),
+  BqScore: Object.freeze({ id: 'BqScore', name: '楽譜の化身', imgUrl: typeof BQ_SCORE_AVATAR_IMG === 'string' ? BQ_SCORE_AVATAR_IMG : 'images/monsters/bq-score-avatar.png', baseGuts: 110 }),
 });
+// 新しい敵を使う所(設計 §E-3 の表)。章の山場の戦いは物語の会話が話ごとに決める(第1章の台本がデータに入るときに、ここから引く)。
+//   遠征ですでに使っている所: ミミック戦はいつも宝箱(BEAT_QUEST_MIMIC_SP)・手下のまれな顔ぶれに音を食べる影(BEAT_QUEST_RARE_MINION)
+const BEAT_QUEST_FOE_USE = Object.freeze({
+  BqDrum: '第1章の中ボス・第11章(闇)',
+  BqHarp: '第2章の中ボス・第11章',
+  BqTrumpet: '第7章の中ボス・第11章',
+  BqOrgan: '第8章の中ボス・第11章',
+  BqMimic: '全章のミミック戦・第3章の中ボス(大)',
+  BqNoise: '全章のまれな手下・第9章の手下',
+  BqBandMember: '第10・11章の手下',
+  BqConductor: '第10章の中ボス',
+  BqScore: '深層の番人(10階ごと)',
+});
+const BEAT_QUEST_MIMIC_SP = 'BqMimic';
+const BEAT_QUEST_RARE_MINION = Object.freeze({ sp: 'BqNoise', rate: 0.1 }); // 手下の1割が音を食べる影
 const beatQuestMonOf = (sp) => (typeof ALL_PLAYER_MONSTERS === 'object' && ALL_PLAYER_MONSTERS && ALL_PLAYER_MONSTERS[sp]) || BEAT_QUEST_EXTRA_MONS[sp] || null;
 // レベルで覚える技(rank 1 は初めから・2 は Lv.5・3 は Lv.12・4 は Lv.22・5 は Lv.35)
 const BEAT_QUEST_RANK_LV = Object.freeze({ 1: 1, 2: 5, 3: 12, 4: 22, 5: 35 });
@@ -395,13 +495,34 @@ const beatQuestPerfOf = (result, habit) => {
 // 味方 3体 + 敵 1体。素早さ: 種族の元のガッツ(足の速さの代わり)とレベルから
 const beatQuestSpeedOf = (sp, lv) => { const m = beatQuestMonOf(sp); const base = m ? Number(m.baseGuts) || 120 : 120; return Math.round(30 + base / 5 + (Number(lv) || 1)); };
 // boss … 敵(今週のボス、または遠征の手下など。kind が無ければボス)。carry … 前の戦いから持ち越す体力([{hp}])
+// 装備の重なりの上限(設計書 PLAN.md §B-4「いちばん強い組み合わせ」: 攻撃は全部寄せても ×2.4・守りは受ける傷を割る数 ×1.5)。
+//   数字はこの表だけから読む。atk … 装備ぜんぶの攻撃の足し算の上限(+140% = ×2.4)/ guardDiv … 防ぎで傷を割る数の上限
+const BEAT_QUEST_GEAR_CAP = Object.freeze({ atk: 1.4, guardDiv: 1.5 });
+const beatQuestGearAtkMul = (fx) => 1 + Math.min(BEAT_QUEST_GEAR_CAP.atk, Number.isFinite(fx && fx.atk) ? fx.atk : 0);
+// 防ぎ: 演奏で防いだ残りの傷を (1 + 防ぎ) で割る(上限つき)。成績に足す形はやめた(足すと、叩かなくても無傷になる)
+const beatQuestGuardDiv = (guardUp) => Math.min(BEAT_QUEST_GEAR_CAP.guardDiv, 1 + Math.max(0, Number.isFinite(guardUp) ? guardUp : 0));
+// 経験値(設計書 §B-2 #4・§B-3)。1遠征の経験値 = 章の基準 × 成績の平均(0.6〜1.0)÷ 0.8。遠征の中は戦いの種類の重みで分ける。
+//   runBase … 第1章の基準(成績80%で1遠征 約38・50遠征で Lv1 → 10)。章が本体に入ったら章ごとの基準に替える
+//   早く倒すほど減る形(技を使った回数 × 12)はやめた。負けた戦いの分は入らない(そこまでに勝った戦いの分は残る)
+const BEAT_QUEST_EXP = Object.freeze({ runBase: 38, rateRef: 0.8, rateMin: 0.6, rateMax: 1, weight: Object.freeze({ minion: 1, elite: 2, mimic: 3, boss: 10 }) });
+// kinds … この遠征の戦いの種類の並び(1戦だけの戦いは [その種類])
+const beatQuestFightExp = (st, kinds) => {
+  if (!st || st.over !== 'win') return 0;
+  const W = BEAT_QUEST_EXP.weight, w = (k) => W[k] || W.boss;
+  const list = Array.isArray(kinds) && kinds.length ? kinds : [st.foe.kind];
+  const sum = list.reduce((n, k) => n + w(k), 0);
+  const hits = st.log.filter((x) => x.k === 'ally' && Number.isFinite(x.rate));
+  const avg = hits.length ? hits.reduce((n, x) => n + x.rate, 0) / hits.length / 100 : 0;
+  const rate = Math.max(BEAT_QUEST_EXP.rateMin, Math.min(BEAT_QUEST_EXP.rateMax, avg));
+  return Math.max(1, Math.round((BEAT_QUEST_EXP.runBase * w(st.foe.kind) / sum) * (rate / BEAT_QUEST_EXP.rateRef)));
+};
 // equip … { gear, loadout }(装備・③)。無ければ装備なし
 const beatQuestTurnStart = ({ party, boss, tier = 2, carry = null, equip = null }) => {
   const members = party.members.map((m, i) => {
     const st = typeof beatQuestMemberStats === 'function' ? beatQuestMemberStats(m) : { sp: m.sp, lv: 1, atk: 14, hp: 100 };
     const key = typeof beatQuestMemberKey === 'function' ? beatQuestMemberKey(m) : m.sp;
     const fx = equip ? beatQuestGearFx(equip.loadout, equip.gear, key) : {};
-    const atk = Math.max(1, Math.round(st.atk * (1 + (fx.atk || 0)))), hpMax = Math.max(1, Math.round(st.hp * (1 + (fx.hp || 0))));
+    const atk = Math.max(1, Math.round(st.atk * beatQuestGearAtkMul(fx))), hpMax = Math.max(1, Math.round(st.hp * (1 + (fx.hp || 0))));
     const c = Array.isArray(carry) && carry[i] && Number.isFinite(carry[i].hp) ? Math.max(0, Math.min(hpMax, Math.round(carry[i].hp))) : hpMax;
     const saved = party.techs && party.techs[key];
     return { sp: m.sp, name: m.name || '', ...(m.from ? { from: m.from } : {}), ...(m.colors ? { colors: m.colors } : {}), ...(Object.keys(fx).length ? { fx } : {}), lv: st.lv, atk, hpMax, hp: c, guts: BEAT_QUEST_GUTS_MAX, speed: beatQuestSpeedOf(m.sp, st.lv), techs: beatQuestLoadout(m.sp, st.lv, saved).map((t) => t.id) };
@@ -460,13 +581,12 @@ const beatQuestTurnApply = (st0, perf, techId) => {
   } else {
     const t = beatQuestFoeTechNow(st); const target = beatQuestTechTarget(t);
     const drained = !!st.foe.drained; st.foe.drained = false;
-    // 装備: 重い盾(敵の番の成績 +15%)・ムーの角笛と呪いの仮面(敵の技の傷が増える)。倒れた子の装備は効かない
+    // 装備: 重い盾(防ぎ +15% = 残りの傷を 1.15 で割る)・ムーの角笛と呪いの仮面(敵の技の傷が増える)。倒れた子の装備は効かない
     const up = st.members.filter((x) => x.hp > 0);
     const guardUp = Math.max(0, ...up.map((x) => (x.fx && x.fx.guardUp) || 0));
     const foeHurt = up.reduce((n, x) => n + ((x.fx && x.fx.foeHurt) || 0), 0);
-    const rg = Math.min(1, r + guardUp);
     const power = Math.round((t ? t.power : 15) * 2.2 * BEAT_QUEST_FOE_HURT * st.foe.atk * [0, 0.8, 1, 1.25][st.tier] * (drained ? 0.75 : 1) * (1 + foeHurt));
-    const hurt = Math.round(power * (1 - rg));
+    const hurt = Math.round((power * (1 - r)) / beatQuestGuardDiv(guardUp));
     if (target === 'all') { const each = Math.round(hurt / 3); st.members.forEach((m) => { if (m.hp > 0) m.hp = Math.max(0, m.hp - each); }); }
     let aim = -1;
     if (target !== 'all') { aim = beatQuestFoeAim(st); st.members[aim].hp = Math.max(0, st.members[aim].hp - hurt); }
@@ -514,7 +634,9 @@ const beatQuestRunPlan = ({ party, boss, seed = 1 }) => {
   const pickSp = () => (pool.length ? pool.splice(Math.floor(rnd() * pool.length), 1)[0] : boss.sp);
   const mk = (kind) => {
     if (kind === 'boss') return { kind, id: boss.id, sp: boss.sp, name: boss.name, songId: boss.songId, hp: boss.hp, atk: boss.atk, speed: boss.speed };
-    const sp = pickSp(); const k = BEAT_QUEST_RUN_KINDS[kind]; const m = beatQuestMonOf(sp);
+    // ミミック戦はいつも宝箱。手下はまれに音を食べる影(§E-3)
+    const sp = kind === 'mimic' ? BEAT_QUEST_MIMIC_SP : kind === 'minion' && rnd() < BEAT_QUEST_RARE_MINION.rate ? BEAT_QUEST_RARE_MINION.sp : pickSp();
+    const k = BEAT_QUEST_RUN_KINDS[kind]; const m = beatQuestMonOf(sp);
     const songId = beatQuestMinionSongOf(sp);
     return { kind, id: `${kind}-${sp}`, sp, name: (m && m.name) || sp, songId, hp: Math.round(boss.hp * k.hp), atk: Math.round(boss.atk * k.atk * 100) / 100, speed: beatQuestSpeedOf(sp, 1) + k.speed };
   };
@@ -530,7 +652,7 @@ const beatQuestRunStart = ({ party, boss, tier = 2, seed = 1, equip = null }) =>
 const beatQuestRunSettle = (st) => {
   if (!st.over || !st.run || st.run.settled === st.run.step) return st;
   const kind = BEAT_QUEST_RUN_KINDS[st.foe.kind] || BEAT_QUEST_RUN_KINDS.boss;
-  const gained = Math.round(st.log.filter((x) => x.k === 'ally').length * 12 + (st.over === 'win' ? kind.exp : 0));
+  const gained = beatQuestFightExp(st, st.run.foes.map((f) => f.kind));
   const last = st.run.step >= st.run.foes.length - 1;
   // 落とし物の候補(戦いのたび・③)。倒れたときもそこまでの分を1つ選べる。呪いの仮面で候補が増える
   const extra = st.members.reduce((n, m) => n + ((m.fx && m.fx.drop) || 0), 0);
@@ -596,7 +718,7 @@ const BEAT_QUEST_GEAR_BASES = Object.freeze([
   Object.freeze({ id: 'combo_gauntlet', slot: 'weapon', rarity: 'U', name: '連打の手甲', fx: { streak: 1 }, gain: '同じ技を続けると威力 +20%ずつ', cost: '別の技で戻る' }),
   Object.freeze({ id: 'hold_staff', slot: 'inst', rarity: 'U', name: '長押しの杖', fx: { hold: 1 }, gain: '長押しの成績を2倍に数える', cost: 'タップは半分に数える' }),
   Object.freeze({ id: 'flick_wing', slot: 'inst', rarity: 'U', name: 'フリックの羽', fx: { flick: 1 }, gain: 'フリックの成績を2倍に数える', cost: 'ほかは 0.8倍に数える' }),
-  Object.freeze({ id: 'heavy_shield', slot: 'charm', rarity: 'R', name: '重い盾', fx: { guardUp: 0.15, atk: -0.2 }, gain: '敵の番の成績 +15%', cost: '攻撃 −20%' }),
+  Object.freeze({ id: 'heavy_shield', slot: 'charm', rarity: 'R', name: '重い盾', fx: { guardUp: 0.15, atk: -0.2 }, gain: '防ぎ +15%', cost: '攻撃 −20%' }),
   Object.freeze({ id: 'gamble_ring', slot: 'deco', rarity: 'R', name: '賭けの指輪', fx: { gamble: 1 }, gain: '成績95%以上でダメージ ×1.6', cost: '未満は半分' }),
   Object.freeze({ id: 'heal_flower', slot: 'charm', rarity: 'R', name: '癒しの花', fx: { healer: 1 }, gain: '技で全員の体力が戻る', cost: '攻撃できない' }),
   Object.freeze({ id: 'mu_horn', slot: 'deco', rarity: 'L', name: 'ムーの角笛', fx: { gutsUp: 1.5, foeHurt: 0.2 }, gain: 'ガッツの戻り 1.5倍', cost: '敵の技の傷 +20%' }),
@@ -666,7 +788,8 @@ const BEAT_QUEST_FORGE = Object.freeze({
 const BEAT_QUEST_MATS_KEY = 'mh_beat_quest_mats_v1';
 const beatQuestMatNum = (v) => (Number.isFinite(v) ? Math.max(0, Math.min(9999999, Math.floor(v))) : 0);
 // stone(進化の石)は足した項目。古い値に無ければ 0
-const beatQuestNormalizeMats = (raw) => ({ shard: beatQuestMatNum(raw && raw.shard), stone: beatQuestMatNum(raw && raw.stone) });
+//   soul(覚醒の魂)・keeper(番人の石)は 2026-12-12 に足した項目。古い値に無ければ 0
+const beatQuestNormalizeMats = (raw) => ({ shard: beatQuestMatNum(raw && raw.shard), stone: beatQuestMatNum(raw && raw.stone), soul: beatQuestMatNum(raw && raw.soul), keeper: beatQuestMatNum(raw && raw.keeper) });
 // 強化で伸びる数字(得の側だけ。引き換えの数字と、数字でない力は伸びない)
 const BEAT_QUEST_PLUS_KEYS = Object.freeze(['atk', 'hp', 'guardUp', 'holdUp', 'flickUp', 'outerUp']);
 const beatQuestPlusMul = (plus) => 1 + BEAT_QUEST_FORGE.stepUp * Math.max(0, Math.min(BEAT_QUEST_FORGE.plusMax, Math.floor(Number(plus) || 0)));

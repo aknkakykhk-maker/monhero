@@ -168,13 +168,27 @@ const beatQuestWeeklyBoss = (week = beatQuestWeekKey()) => {
   for (const c of String(week)) h = h * 31 + c.charCodeAt(0) >>> 0;
   return BEAT_QUEST_BOSSES[h % BEAT_QUEST_BOSSES.length];
 };
-const BEAT_QUEST_LEVEL_MAX = 50;
+const BEAT_QUEST_AWAKE = Object.freeze({
+  caps: Object.freeze([50, 60, 70]),
+  cost: Object.freeze([Object.freeze({
+    soul: 3,
+    keeper: 1
+  }), Object.freeze({
+    soul: 6,
+    keeper: 2
+  })])
+});
+const BEAT_QUEST_AWAKE_MAX = BEAT_QUEST_AWAKE.caps.length - 1;
+const beatQuestAwakeNum = v => Number.isFinite(Number(v)) ? Math.max(0, Math.min(BEAT_QUEST_AWAKE_MAX, Math.floor(Number(v)))) : 0;
+const beatQuestLevelCap = aw => BEAT_QUEST_AWAKE.caps[beatQuestAwakeNum(aw)];
+const BEAT_QUEST_LEVEL_MAX = beatQuestLevelCap(0);
 const beatQuestExpToNext = lv => Math.round(40 + 18 * Math.pow(Math.max(1, lv), 1.35));
-const beatQuestLevelOf = exp => {
+const beatQuestLevelOf = (exp, aw = 0) => {
+  const cap = beatQuestLevelCap(aw);
   let lv = 1,
     need = beatQuestExpToNext(1),
     left = Math.max(0, Math.floor(Number(exp) || 0));
-  while (lv < BEAT_QUEST_LEVEL_MAX && left >= need) {
+  while (lv < cap && left >= need) {
     left -= need;
     lv += 1;
     need = beatQuestExpToNext(lv);
@@ -182,7 +196,8 @@ const beatQuestLevelOf = exp => {
   return {
     lv,
     into: left,
-    need: lv >= BEAT_QUEST_LEVEL_MAX ? 0 : need
+    need: lv >= cap ? 0 : need,
+    cap
   };
 };
 const beatQuestStatAt = (base, lv) => Math.round(base * (1 + 0.04 * (Math.max(1, lv) - 1)));
@@ -212,6 +227,15 @@ const beatQuestNormalizeParty = raw => {
       } : {})
     };
   });
+  const awake = {};
+  if (raw && raw.awake && typeof raw.awake === 'object') for (const [k, x] of Object.entries(raw.awake)) {
+    const v = beatQuestAwakeNum(x);
+    if (beatQuestKeyOk(k) && v > 0) awake[k] = v;
+  }
+  members.forEach(m => {
+    const v = awake[beatQuestMemberKey(m)];
+    if (v) m.aw = v;
+  });
   const bank = {};
   if (raw && raw.bank && typeof raw.bank === 'object') for (const [k, x] of Object.entries(raw.bank)) {
     const v = Number(x);
@@ -228,7 +252,51 @@ const beatQuestNormalizeParty = raw => {
     bank,
     ...(Object.keys(techs).length ? {
       techs
+    } : {}),
+    ...(Object.keys(awake).length ? {
+      awake
     } : {})
+  };
+};
+const beatQuestAwakeOf = (party, key) => beatQuestAwakeNum(party && party.awake && party.awake[key]);
+const beatQuestAwakenCheck = (party, mats, key) => {
+  const aw = beatQuestAwakeOf(party, key);
+  const m = party && Array.isArray(party.members) ? party.members.find(x => beatQuestMemberKey(x) === key) : null;
+  const exp = m ? m.exp : party && party.bank && party.bank[key] || 0;
+  const {
+    lv,
+    cap
+  } = beatQuestLevelOf(exp, aw);
+  const cost = aw >= BEAT_QUEST_AWAKE_MAX ? null : BEAT_QUEST_AWAKE.cost[aw];
+  const have = k => mats && Number.isFinite(mats[k]) ? mats[k] : 0;
+  const why = !beatQuestKeyOk(key) ? 'key' : !cost ? 'max' : lv < cap ? 'lv' : have('soul') < cost.soul || have('keeper') < cost.keeper ? 'mats' : '';
+  return {
+    ok: !why,
+    why,
+    aw,
+    cost,
+    lv,
+    cap
+  };
+};
+const beatQuestAwaken = (party, mats, key) => {
+  const c = beatQuestAwakenCheck(party, mats, key);
+  if (!c.ok) return null;
+  const awake = {
+    ...(party.awake || {}),
+    [key]: c.aw + 1
+  };
+  return {
+    party: beatQuestNormalizeParty({
+      ...party,
+      awake
+    }),
+    mats: {
+      ...mats,
+      soul: mats.soul - c.cost.soul,
+      keeper: mats.keeper - c.cost.keeper
+    },
+    aw: c.aw + 1
   };
 };
 const beatQuestNormalizeBest = (raw, week = beatQuestWeekKey()) => {
@@ -244,7 +312,7 @@ const beatQuestNormalizeBest = (raw, week = beatQuestWeekKey()) => {
 };
 const beatQuestMemberStats = m => {
   const sp = beatQuestSpeciesOf(m && m.sp) || BEAT_QUEST_SPECIES.Mocchi;
-  const lv = beatQuestLevelOf(m && m.exp).lv;
+  const lv = beatQuestLevelOf(m && m.exp, m && m.aw).lv;
   return {
     sp: sp.id,
     el: sp.el,
@@ -639,7 +707,16 @@ const BEAT_QUEST_MINION_SONG_BY_SP = Object.freeze({
   Undine: 'rising_hope',
   Yaobikuni: 'sad_song',
   Yggdrasil: 'neji_wa_ippon',
-  Zan: 'zenbu_hissatsuwaza'
+  Zan: 'zenbu_hissatsuwaza',
+  BqDrum: 'thunderbolt',
+  BqHarp: 'haruka',
+  BqTrumpet: 'rising_hope',
+  BqOrgan: 'dr_wily_stage_1',
+  BqMimic: 'battle_5',
+  BqNoise: 'sweet_trap',
+  BqBandMember: 'light_player',
+  BqConductor: 'hopes_and_dreams',
+  BqScore: 'almagest'
 });
 const BEAT_QUEST_MINION_SONGS = Object.freeze([...new Set(Object.values(BEAT_QUEST_MINION_SONG_BY_SP))]);
 const beatQuestMinionSongOf = sp => BEAT_QUEST_MINION_SONG_BY_SP[sp] || BEAT_QUEST_MINION_SONGS[beatQuestHash(String(sp)) % BEAT_QUEST_MINION_SONGS.length];
@@ -767,6 +844,375 @@ const BEAT_QUEST_MUSIC_TECHS = Object.freeze({
     power: 40,
     rank: 4,
     habit: 'crit'
+  })]),
+  BqDrum: Object.freeze([Object.freeze({
+    id: 'bq-drum-01',
+    name: 'どんどこ連打',
+    kind: 'pow',
+    dist: [0],
+    power: 12,
+    rank: 1,
+    habit: 'eco'
+  }), Object.freeze({
+    id: 'bq-drum-02',
+    name: 'ばちさばき',
+    kind: 'pow',
+    dist: [1],
+    power: 16,
+    rank: 2,
+    habit: 'crit'
+  }), Object.freeze({
+    id: 'bq-drum-03',
+    name: '祭りばやし',
+    kind: 'wise',
+    dist: [2],
+    power: 22,
+    rank: 3,
+    habit: 'sure'
+  }), Object.freeze({
+    id: 'bq-drum-04',
+    name: '大太鼓の一打',
+    kind: 'pow',
+    dist: [0],
+    power: 36,
+    rank: 4,
+    habit: 'heavy'
+  }), Object.freeze({
+    id: 'bq-drum-05',
+    name: '百雷の乱れ打ち',
+    kind: 'pow',
+    dist: [1],
+    power: 52,
+    rank: 5,
+    habit: 'crit'
+  })]),
+  BqHarp: Object.freeze([Object.freeze({
+    id: 'bq-harp-01',
+    name: 'しずくの調べ',
+    kind: 'wise',
+    dist: [3],
+    power: 12,
+    rank: 1,
+    habit: 'sure'
+  }), Object.freeze({
+    id: 'bq-harp-02',
+    name: '弦のさざなみ',
+    kind: 'wise',
+    dist: [2],
+    power: 16,
+    rank: 2,
+    habit: 'drain'
+  }), Object.freeze({
+    id: 'bq-harp-03',
+    name: '水晶のアルペジオ',
+    kind: 'wise',
+    dist: [3],
+    power: 24,
+    rank: 3,
+    habit: 'crit'
+  }), Object.freeze({
+    id: 'bq-harp-04',
+    name: '竪琴の子守歌',
+    kind: 'wise',
+    dist: [2],
+    power: 34,
+    rank: 4,
+    habit: 'drain'
+  }), Object.freeze({
+    id: 'bq-harp-05',
+    name: '天の川グリッサンド',
+    kind: 'wise',
+    dist: [3],
+    power: 50,
+    rank: 5,
+    habit: 'heavy'
+  })]),
+  BqTrumpet: Object.freeze([Object.freeze({
+    id: 'bq-trumpet-01',
+    name: 'ぷっぷラッパ',
+    kind: 'pow',
+    dist: [1],
+    power: 13,
+    rank: 1,
+    habit: 'eco'
+  }), Object.freeze({
+    id: 'bq-trumpet-02',
+    name: '羽ばたきトリル',
+    kind: 'wise',
+    dist: [2],
+    power: 16,
+    rank: 2,
+    habit: 'crit'
+  }), Object.freeze({
+    id: 'bq-trumpet-03',
+    name: '黄金ファンファーレ',
+    kind: 'wise',
+    dist: [3],
+    power: 24,
+    rank: 3,
+    habit: 'sure'
+  }), Object.freeze({
+    id: 'bq-trumpet-04',
+    name: '突撃ラッパ',
+    kind: 'pow',
+    dist: [1],
+    power: 36,
+    rank: 4,
+    habit: 'heavy'
+  }), Object.freeze({
+    id: 'bq-trumpet-05',
+    name: '天のファンファーレ',
+    kind: 'wise',
+    dist: [3],
+    power: 52,
+    rank: 5,
+    habit: 'crit'
+  })]),
+  BqOrgan: Object.freeze([Object.freeze({
+    id: 'bq-organ-01',
+    name: '歯車のうなり',
+    kind: 'pow',
+    dist: [0],
+    power: 14,
+    rank: 1,
+    habit: 'heavy'
+  }), Object.freeze({
+    id: 'bq-organ-02',
+    name: '低音ペダル',
+    kind: 'pow',
+    dist: [1],
+    power: 18,
+    rank: 2,
+    habit: 'heavy'
+  }), Object.freeze({
+    id: 'bq-organ-03',
+    name: 'パイプの咆哮',
+    kind: 'wise',
+    dist: [2],
+    power: 24,
+    rank: 3,
+    habit: 'crit'
+  }), Object.freeze({
+    id: 'bq-organ-04',
+    name: '鍵盤プレス',
+    kind: 'pow',
+    dist: [0],
+    power: 38,
+    rank: 4,
+    habit: 'heavy'
+  }), Object.freeze({
+    id: 'bq-organ-05',
+    name: '轟音トッカータ',
+    kind: 'wise',
+    dist: [3],
+    power: 54,
+    rank: 5,
+    habit: 'drain'
+  })]),
+  BqMimic: Object.freeze([Object.freeze({
+    id: 'bq-mimic-01',
+    name: 'かみつき',
+    kind: 'pow',
+    dist: [0],
+    power: 13,
+    rank: 1,
+    habit: 'crit'
+  }), Object.freeze({
+    id: 'bq-mimic-02',
+    name: 'べろべろ舌',
+    kind: 'pow',
+    dist: [1],
+    power: 17,
+    rank: 2,
+    habit: 'drain'
+  }), Object.freeze({
+    id: 'bq-mimic-03',
+    name: '金貨の雨',
+    kind: 'wise',
+    dist: [2],
+    power: 23,
+    rank: 3,
+    habit: 'eco'
+  }), Object.freeze({
+    id: 'bq-mimic-04',
+    name: '大口ばくり',
+    kind: 'pow',
+    dist: [0],
+    power: 37,
+    rank: 4,
+    habit: 'heavy'
+  }), Object.freeze({
+    id: 'bq-mimic-05',
+    name: '宝の山なだれ',
+    kind: 'wise',
+    dist: [2],
+    power: 52,
+    rank: 5,
+    habit: 'heavy'
+  })]),
+  BqNoise: Object.freeze([Object.freeze({
+    id: 'bq-noise-01',
+    name: 'ひそひそノイズ',
+    kind: 'wise',
+    dist: [2],
+    power: 11,
+    rank: 1,
+    habit: 'drain'
+  }), Object.freeze({
+    id: 'bq-noise-02',
+    name: '音かじり',
+    kind: 'pow',
+    dist: [0],
+    power: 15,
+    rank: 2,
+    habit: 'drain'
+  }), Object.freeze({
+    id: 'bq-noise-03',
+    name: '静寂の霧',
+    kind: 'wise',
+    dist: [3],
+    power: 22,
+    rank: 3,
+    habit: 'sure'
+  }), Object.freeze({
+    id: 'bq-noise-04',
+    name: '音符のみこみ',
+    kind: 'pow',
+    dist: [1],
+    power: 34,
+    rank: 4,
+    habit: 'drain'
+  }), Object.freeze({
+    id: 'bq-noise-05',
+    name: '無音の闇',
+    kind: 'wise',
+    dist: [3],
+    power: 50,
+    rank: 5,
+    habit: 'crit'
+  })]),
+  BqBandMember: Object.freeze([Object.freeze({
+    id: 'bq-band-01',
+    name: '不協和音',
+    kind: 'wise',
+    dist: [2],
+    power: 12,
+    rank: 1,
+    habit: 'sure'
+  }), Object.freeze({
+    id: 'bq-band-02',
+    name: '黒弓の一閃',
+    kind: 'pow',
+    dist: [1],
+    power: 16,
+    rank: 2,
+    habit: 'crit'
+  }), Object.freeze({
+    id: 'bq-band-03',
+    name: '仮面のカノン',
+    kind: 'wise',
+    dist: [3],
+    power: 23,
+    rank: 3,
+    habit: 'drain'
+  }), Object.freeze({
+    id: 'bq-band-04',
+    name: '闇のカプリース',
+    kind: 'wise',
+    dist: [2],
+    power: 36,
+    rank: 4,
+    habit: 'crit'
+  }), Object.freeze({
+    id: 'bq-band-05',
+    name: '葬送のソナタ',
+    kind: 'wise',
+    dist: [3],
+    power: 52,
+    rank: 5,
+    habit: 'heavy'
+  })]),
+  BqConductor: Object.freeze([Object.freeze({
+    id: 'bq-conductor-01',
+    name: '指揮棒の一振り',
+    kind: 'pow',
+    dist: [1],
+    power: 13,
+    rank: 1,
+    habit: 'crit'
+  }), Object.freeze({
+    id: 'bq-conductor-02',
+    name: '黒い拍子',
+    kind: 'wise',
+    dist: [2],
+    power: 17,
+    rank: 2,
+    habit: 'sure'
+  }), Object.freeze({
+    id: 'bq-conductor-03',
+    name: 'マントの旋風',
+    kind: 'pow',
+    dist: [0],
+    power: 24,
+    rank: 3,
+    habit: 'heavy'
+  }), Object.freeze({
+    id: 'bq-conductor-04',
+    name: '沈黙の指揮',
+    kind: 'wise',
+    dist: [3],
+    power: 38,
+    rank: 4,
+    habit: 'drain'
+  }), Object.freeze({
+    id: 'bq-conductor-05',
+    name: '黒の交響曲',
+    kind: 'wise',
+    dist: [3],
+    power: 55,
+    rank: 5,
+    habit: 'crit'
+  })]),
+  BqScore: Object.freeze([Object.freeze({
+    id: 'bq-score-01',
+    name: '五線のしばり',
+    kind: 'wise',
+    dist: [2],
+    power: 12,
+    rank: 1,
+    habit: 'drain'
+  }), Object.freeze({
+    id: 'bq-score-02',
+    name: '紙吹雪',
+    kind: 'pow',
+    dist: [1],
+    power: 16,
+    rank: 2,
+    habit: 'eco'
+  }), Object.freeze({
+    id: 'bq-score-03',
+    name: '休符の罠',
+    kind: 'wise',
+    dist: [3],
+    power: 22,
+    rank: 3,
+    habit: 'sure'
+  }), Object.freeze({
+    id: 'bq-score-04',
+    name: '楽譜の嵐',
+    kind: 'wise',
+    dist: [2],
+    power: 36,
+    rank: 4,
+    habit: 'heavy'
+  }), Object.freeze({
+    id: 'bq-score-05',
+    name: '終止線',
+    kind: 'wise',
+    dist: [3],
+    power: 52,
+    rank: 5,
+    habit: 'crit'
   })])
 });
 const beatQuestTechsOf = sp => {
@@ -780,7 +1226,77 @@ const BEAT_QUEST_EXTRA_MONS = Object.freeze({
     imgUrl: 'images/enemies/jack.png',
     faceIconUrl: 'images/raid/jack-icon.png',
     baseGuts: 130
+  }),
+  BqDrum: Object.freeze({
+    id: 'BqDrum',
+    name: '太鼓の付喪神',
+    imgUrl: typeof BQ_TSUKUMO_DRUM_IMG === 'string' ? BQ_TSUKUMO_DRUM_IMG : 'images/monsters/bq-tsukumo-drum.png',
+    baseGuts: 140
+  }),
+  BqHarp: Object.freeze({
+    id: 'BqHarp',
+    name: 'ハープの付喪神',
+    imgUrl: typeof BQ_TSUKUMO_HARP_IMG === 'string' ? BQ_TSUKUMO_HARP_IMG : 'images/monsters/bq-tsukumo-harp.png',
+    baseGuts: 125
+  }),
+  BqTrumpet: Object.freeze({
+    id: 'BqTrumpet',
+    name: 'ラッパの付喪神',
+    imgUrl: typeof BQ_TSUKUMO_TRUMPET_IMG === 'string' ? BQ_TSUKUMO_TRUMPET_IMG : 'images/monsters/bq-tsukumo-trumpet.png',
+    baseGuts: 150
+  }),
+  BqOrgan: Object.freeze({
+    id: 'BqOrgan',
+    name: 'オルガンの怪物',
+    imgUrl: typeof BQ_ORGAN_IMG === 'string' ? BQ_ORGAN_IMG : 'images/monsters/bq-organ.png',
+    baseGuts: 95
+  }),
+  BqMimic: Object.freeze({
+    id: 'BqMimic',
+    name: 'ミミック',
+    imgUrl: typeof BQ_MIMIC_IMG === 'string' ? BQ_MIMIC_IMG : 'images/monsters/bq-mimic.png',
+    baseGuts: 120
+  }),
+  BqNoise: Object.freeze({
+    id: 'BqNoise',
+    name: '音を食べる影',
+    imgUrl: typeof BQ_NOISE_IMG === 'string' ? BQ_NOISE_IMG : 'images/monsters/bq-noise.png',
+    baseGuts: 160
+  }),
+  BqBandMember: Object.freeze({
+    id: 'BqBandMember',
+    name: '黒い楽団の団員',
+    imgUrl: typeof BQ_BLACKBAND_MEMBER_IMG === 'string' ? BQ_BLACKBAND_MEMBER_IMG : 'images/monsters/bq-blackband-member.png',
+    baseGuts: 130
+  }),
+  BqConductor: Object.freeze({
+    id: 'BqConductor',
+    name: '黒い楽団の指揮者',
+    imgUrl: typeof BQ_BLACKBAND_CONDUCTOR_IMG === 'string' ? BQ_BLACKBAND_CONDUCTOR_IMG : 'images/monsters/bq-blackband-conductor.png',
+    baseGuts: 125
+  }),
+  BqScore: Object.freeze({
+    id: 'BqScore',
+    name: '楽譜の化身',
+    imgUrl: typeof BQ_SCORE_AVATAR_IMG === 'string' ? BQ_SCORE_AVATAR_IMG : 'images/monsters/bq-score-avatar.png',
+    baseGuts: 110
   })
+});
+const BEAT_QUEST_FOE_USE = Object.freeze({
+  BqDrum: '第1章の中ボス・第11章(闇)',
+  BqHarp: '第2章の中ボス・第11章',
+  BqTrumpet: '第7章の中ボス・第11章',
+  BqOrgan: '第8章の中ボス・第11章',
+  BqMimic: '全章のミミック戦・第3章の中ボス(大)',
+  BqNoise: '全章のまれな手下・第9章の手下',
+  BqBandMember: '第10・11章の手下',
+  BqConductor: '第10章の中ボス',
+  BqScore: '深層の番人(10階ごと)'
+});
+const BEAT_QUEST_MIMIC_SP = 'BqMimic';
+const BEAT_QUEST_RARE_MINION = Object.freeze({
+  sp: 'BqNoise',
+  rate: 0.1
 });
 const beatQuestMonOf = sp => typeof ALL_PLAYER_MONSTERS === 'object' && ALL_PLAYER_MONSTERS && ALL_PLAYER_MONSTERS[sp] || BEAT_QUEST_EXTRA_MONS[sp] || null;
 const BEAT_QUEST_RANK_LV = Object.freeze({
@@ -1400,6 +1916,35 @@ const beatQuestSpeedOf = (sp, lv) => {
   const base = m ? Number(m.baseGuts) || 120 : 120;
   return Math.round(30 + base / 5 + (Number(lv) || 1));
 };
+const BEAT_QUEST_GEAR_CAP = Object.freeze({
+  atk: 1.4,
+  guardDiv: 1.5
+});
+const beatQuestGearAtkMul = fx => 1 + Math.min(BEAT_QUEST_GEAR_CAP.atk, Number.isFinite(fx && fx.atk) ? fx.atk : 0);
+const beatQuestGuardDiv = guardUp => Math.min(BEAT_QUEST_GEAR_CAP.guardDiv, 1 + Math.max(0, Number.isFinite(guardUp) ? guardUp : 0));
+const BEAT_QUEST_EXP = Object.freeze({
+  runBase: 38,
+  rateRef: 0.8,
+  rateMin: 0.6,
+  rateMax: 1,
+  weight: Object.freeze({
+    minion: 1,
+    elite: 2,
+    mimic: 3,
+    boss: 10
+  })
+});
+const beatQuestFightExp = (st, kinds) => {
+  if (!st || st.over !== 'win') return 0;
+  const W = BEAT_QUEST_EXP.weight,
+    w = k => W[k] || W.boss;
+  const list = Array.isArray(kinds) && kinds.length ? kinds : [st.foe.kind];
+  const sum = list.reduce((n, k) => n + w(k), 0);
+  const hits = st.log.filter(x => x.k === 'ally' && Number.isFinite(x.rate));
+  const avg = hits.length ? hits.reduce((n, x) => n + x.rate, 0) / hits.length / 100 : 0;
+  const rate = Math.max(BEAT_QUEST_EXP.rateMin, Math.min(BEAT_QUEST_EXP.rateMax, avg));
+  return Math.max(1, Math.round(BEAT_QUEST_EXP.runBase * w(st.foe.kind) / sum * (rate / BEAT_QUEST_EXP.rateRef)));
+};
 const beatQuestTurnStart = ({
   party,
   boss,
@@ -1416,7 +1961,7 @@ const beatQuestTurnStart = ({
     };
     const key = typeof beatQuestMemberKey === 'function' ? beatQuestMemberKey(m) : m.sp;
     const fx = equip ? beatQuestGearFx(equip.loadout, equip.gear, key) : {};
-    const atk = Math.max(1, Math.round(st.atk * (1 + (fx.atk || 0)))),
+    const atk = Math.max(1, Math.round(st.atk * beatQuestGearAtkMul(fx))),
       hpMax = Math.max(1, Math.round(st.hp * (1 + (fx.hp || 0))));
     const c = Array.isArray(carry) && carry[i] && Number.isFinite(carry[i].hp) ? Math.max(0, Math.min(hpMax, Math.round(carry[i].hp))) : hpMax;
     const saved = party.techs && party.techs[key];
@@ -1590,9 +2135,8 @@ const beatQuestTurnApply = (st0, perf, techId) => {
     const up = st.members.filter(x => x.hp > 0);
     const guardUp = Math.max(0, ...up.map(x => x.fx && x.fx.guardUp || 0));
     const foeHurt = up.reduce((n, x) => n + (x.fx && x.fx.foeHurt || 0), 0);
-    const rg = Math.min(1, r + guardUp);
     const power = Math.round((t ? t.power : 15) * 2.2 * BEAT_QUEST_FOE_HURT * st.foe.atk * [0, 0.8, 1, 1.25][st.tier] * (drained ? 0.75 : 1) * (1 + foeHurt));
-    const hurt = Math.round(power * (1 - rg));
+    const hurt = Math.round(power * (1 - r) / beatQuestGuardDiv(guardUp));
     if (target === 'all') {
       const each = Math.round(hurt / 3);
       st.members.forEach(m => {
@@ -1689,7 +2233,7 @@ const beatQuestRunPlan = ({
       atk: boss.atk,
       speed: boss.speed
     };
-    const sp = pickSp();
+    const sp = kind === 'mimic' ? BEAT_QUEST_MIMIC_SP : kind === 'minion' && rnd() < BEAT_QUEST_RARE_MINION.rate ? BEAT_QUEST_RARE_MINION.sp : pickSp();
     const k = BEAT_QUEST_RUN_KINDS[kind];
     const m = beatQuestMonOf(sp);
     const songId = beatQuestMinionSongOf(sp);
@@ -1738,7 +2282,7 @@ const beatQuestRunStart = ({
 const beatQuestRunSettle = st => {
   if (!st.over || !st.run || st.run.settled === st.run.step) return st;
   const kind = BEAT_QUEST_RUN_KINDS[st.foe.kind] || BEAT_QUEST_RUN_KINDS.boss;
-  const gained = Math.round(st.log.filter(x => x.k === 'ally').length * 12 + (st.over === 'win' ? kind.exp : 0));
+  const gained = beatQuestFightExp(st, st.run.foes.map(f => f.kind));
   const last = st.run.step >= st.run.foes.length - 1;
   const extra = st.members.reduce((n, m) => n + (m.fx && m.fx.drop || 0), 0);
   const drop = typeof BEAT_QUEST_TRIAL_NO_GEAR !== 'undefined' && BEAT_QUEST_TRIAL_NO_GEAR ? [] : beatQuestDropChoices({
@@ -1913,7 +2457,7 @@ const BEAT_QUEST_GEAR_BASES = Object.freeze([Object.freeze({
     guardUp: 0.15,
     atk: -0.2
   },
-  gain: '敵の番の成績 +15%',
+  gain: '防ぎ +15%',
   cost: '攻撃 −20%'
 }), Object.freeze({
   id: 'gamble_ring',
@@ -2104,7 +2648,9 @@ const BEAT_QUEST_MATS_KEY = 'mh_beat_quest_mats_v1';
 const beatQuestMatNum = v => Number.isFinite(v) ? Math.max(0, Math.min(9999999, Math.floor(v))) : 0;
 const beatQuestNormalizeMats = raw => ({
   shard: beatQuestMatNum(raw && raw.shard),
-  stone: beatQuestMatNum(raw && raw.stone)
+  stone: beatQuestMatNum(raw && raw.stone),
+  soul: beatQuestMatNum(raw && raw.soul),
+  keeper: beatQuestMatNum(raw && raw.keeper)
 });
 const BEAT_QUEST_PLUS_KEYS = Object.freeze(['atk', 'hp', 'guardUp', 'holdUp', 'flickUp', 'outerUp']);
 const beatQuestPlusMul = plus => 1 + BEAT_QUEST_FORGE.stepUp * Math.max(0, Math.min(BEAT_QUEST_FORGE.plusMax, Math.floor(Number(plus) || 0)));
@@ -3339,7 +3885,7 @@ const BeatQuestTechSheet = ({
 }) => {
   const [slot, setSlot] = React.useState(0);
   const m = party.members[slot] || party.members[0];
-  const lv = beatQuestLevelOf(m.exp).lv;
+  const lv = beatQuestLevelOf(m.exp, m.aw).lv;
   const key = beatQuestMemberKey(m);
   const on = beatQuestLoadout(m.sp, lv, party.techs && party.techs[key]).map(t => t.id);
   const all = [...beatQuestTechsOf(m.sp)].sort((a, b) => a.rank - b.rank || a.power - b.power);
@@ -3565,7 +4111,7 @@ const BeatQuestBattle = ({
     className: "mhqb-panel"
   }, b.over && run && Array.isArray(run.drop) && run.drop.length && !run.dropTaken ? React.createElement(React.Fragment, null, React.createElement("h3", {
     "data-beat-quest-over": true
-  }, b.over === 'win' ? `${b.foe.name} 撃破!${b.foe.kind === 'mimic' ? ' 宝箱だった' : ''}` : b.over === 'time' ? `${b.foe.name}に逃げられた(${BEAT_QUEST_BOSS_ROUNDS}ラウンド)` : `パーティが倒れた(${run.step + 1}戦目)`), React.createElement("p", {
+  }, b.over === 'win' ? `${b.foe.name} 撃破!${b.foe.kind === 'mimic' ? ' 宝箱が開いた' : ''}` : b.over === 'time' ? `${b.foe.name}に逃げられた(${BEAT_QUEST_BOSS_ROUNDS}ラウンド)` : `パーティが倒れた(${run.step + 1}戦目)`), React.createElement("p", {
     className: "mhqb-num"
   }, full ? `持ち物がいっぱい(${BEAT_QUEST_GEAR_MAX})。捨ててから受け取る` : '落とし物を1つ選ぶ'), React.createElement("div", {
     "data-beat-quest-drops": true,
@@ -4309,6 +4855,17 @@ const BEAT_QUEST_GEAR_CSS = `
 .mhqg-tabs button{letter-spacing:-.3px}
 @media (max-width:340px){.mhqg-rate b{font-size:20px}}
 @media (max-width:340px){.mhqg-grid.g5{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.mhqg-hero .awk{position:absolute;left:8px;top:8px;height:32px;display:flex;align-items:center;gap:5px;padding:0 10px;margin:0;border-radius:8px;background:rgba(5,7,15,.8);border:1px solid #343e66;font-size:11px;white-space:nowrap}
+.mhqg-hero .awk i{width:9px;height:9px;transform:rotate(45deg);border:1px solid #9aa6c8;background:none}
+.mhqg-hero .awk i.on{background:#fde047;border-color:#fde047}
+.mhqg-hero .go{position:absolute;right:8px;bottom:8px}
+.mhqg-hero.a1 .mon > *,.mhqg-hero.a2 .mon > *{filter:drop-shadow(0 0 2px #fde047) drop-shadow(0 0 7px rgba(253,224,71,.75))}
+.mhqg-hero.a2 .bg{filter:brightness(.6) saturate(1)}
+.mhqg-hero.a2::after{content:'';position:absolute;inset:0;pointer-events:none;background:repeating-conic-gradient(from 0deg at 50% 60%,rgba(253,224,71,.16) 0 10deg,transparent 10deg 30deg)}
+.mhqg-hero.a2 .mon,.mhqg-hero.a2 .awk,.mhqg-hero.a2 .type,.mhqg-hero.a2 .go,.mhqg-hero.a2 .res{z-index:1}
+.mhqg-hero .mon.pop{animation:mhqgPop .45s ease-out}
+.mhqg-hero .res{position:absolute;right:10px;bottom:10px;font-style:normal;font-size:20px;font-weight:900;padding:2px 12px;border-radius:8px;border:2px solid #fde047;color:#fde047;transform:rotate(-6deg);background:rgba(5,7,15,.85)}
+.mhqg-awake{display:flex;flex-direction:column;gap:8px;padding:8px var(--g) 0;flex:none}
 @media (max-width:340px){.mhqg{--g:10px}.mhqg-who button{min-height:48px;font-size:11px;padding:0 6px;gap:4px}.mhqg-who img{width:30px;height:30px}.mhqg-stats b{font-size:16px;line-height:20px}.mhqg-slots p{font-size:10px;letter-spacing:-.5px}.mhqg-d .top .mhqg-tile{width:60px}}
 `;
 const BQG_LOCK = React.createElement("svg", {
@@ -4354,6 +4911,34 @@ const BQG_STONE = React.createElement("svg", {
 }), React.createElement("polygon", {
   points: "14,8 20,11 20,17 14,20 8,17 8,11",
   fill: "#fdf4ff"
+}));
+const BQG_SOUL = React.createElement("svg", {
+  className: "shard",
+  viewBox: "0 0 28 28",
+  "aria-hidden": "true"
+}, React.createElement("path", {
+  d: "M14 2C19 8 24 11 24 17a10 10 0 0 1-20 0c0-4 3-6 4-10 2 2 3 3 3 5 1-3 2-6 3-10Z",
+  fill: "#fde047",
+  stroke: "#05070f",
+  strokeWidth: "1.5",
+  strokeLinejoin: "round"
+}), React.createElement("path", {
+  d: "M14 13c2 2 4 4 4 6a4 4 0 0 1-8 0c0-2 2-4 4-6Z",
+  fill: "#fff7cc"
+}));
+const BQG_KEEPER = React.createElement("svg", {
+  className: "shard",
+  viewBox: "0 0 28 28",
+  "aria-hidden": "true"
+}, React.createElement("path", {
+  d: "M14 2 25 6V14C25 20 20 24 14 26 8 24 3 20 3 14V6Z",
+  fill: "#6ee7b7",
+  stroke: "#05070f",
+  strokeWidth: "1.5",
+  strokeLinejoin: "round"
+}), React.createElement("path", {
+  d: "M14 7 20 9V14C20 17 17 20 14 21Z",
+  fill: "#d1fae5"
 }));
 const BQG_BOX = React.createElement("svg", {
   viewBox: "-2 -2 68 68",
@@ -4439,10 +5024,10 @@ const bqgStatsOf = (m, fx) => {
   const s = beatQuestMemberStats(m);
   return {
     lv: s.lv,
-    atk: Math.max(1, Math.round(s.atk * (1 + (fx.atk || 0)))),
+    atk: Math.max(1, Math.round(s.atk * beatQuestGearAtkMul(fx))),
     hp: Math.max(1, Math.round(s.hp * (1 + (fx.hp || 0)))),
     speed: beatQuestSpeedOf(m.sp, s.lv),
-    guard: bqgPct(fx.guardUp)
+    guard: Math.round((beatQuestGuardDiv(fx.guardUp) - 1) * 100)
   };
 };
 const BQG_CODEX_EXTRA = Object.freeze({
@@ -5309,6 +5894,140 @@ const BeatQuestGearFuse = ({
     }
   }, "合成する")));
 };
+const BeatQuestAwakePips = ({
+  aw
+}) => React.createElement("p", {
+  className: "awk",
+  "data-beat-quest-awake-pips": aw
+}, "覚醒", Array.from({
+  length: BEAT_QUEST_AWAKE_MAX
+}, (_, i) => React.createElement("i", {
+  key: i,
+  className: i < aw ? 'on' : ''
+})));
+const BeatQuestMonArt = ({
+  m
+}) => {
+  const mon = typeof ALL_PLAYER_MONSTERS === 'object' && ALL_PLAYER_MONSTERS ? ALL_PLAYER_MONSTERS[m.sp] : null;
+  return m.colors && m.colors.length && mon && typeof DyedMonsterImage === 'function' ? React.createElement(DyedMonsterImage, {
+    baseId: m.sp,
+    src: mon.imgUrl,
+    masuColors: m.colors,
+    alt: "",
+    draggable: false,
+    style: {
+      maxWidth: '100%',
+      maxHeight: '100%',
+      objectFit: 'contain'
+    }
+  }) : React.createElement("img", {
+    src: beatQuestStandSrc(m.sp),
+    alt: "",
+    draggable: false
+  });
+};
+const BeatQuestAwakeScreen = ({
+  st,
+  m,
+  who,
+  onBack
+}) => {
+  const key = beatQuestMemberKey(m),
+    c = beatQuestAwakenCheck(st.party, st.mats, key);
+  const sp = beatQuestSpeciesOf(m.sp) || BEAT_QUEST_SPECIES.Mocchi,
+    el = BEAT_QUEST_ELEMENTS[sp.el] || {};
+  const [sure, setSure] = React.useState(false);
+  const [shown, setShown] = React.useState(0);
+  React.useEffect(() => {
+    setShown(st.awake && st.awake.n || 0);
+  }, []);
+  const done = !!(st.awake && st.awake.key === key && st.awake.n > shown);
+  const nextCap = c.cost ? beatQuestLevelCap(c.aw + 1) : c.cap;
+  const go = () => {
+    if (!c.ok) return;
+    if (!sure) {
+      setSure(true);
+      return;
+    }
+    setSure(false);
+    void beatQuestAwakenMember(key);
+  };
+  const mat = (icon, name, have, need) => React.createElement("div", null, icon, React.createElement("span", null, name, React.createElement("small", {
+    className: "num"
+  }, React.createElement("b", {
+    className: have < need ? 'down' : ''
+  }, have.toLocaleString()), " / ", need)));
+  const at = (base, cap) => beatQuestStatAt(base, cap).toLocaleString();
+  return React.createElement("div", {
+    "data-mh-screen": true,
+    "data-beat-quest-gear": "awake",
+    className: "mhqg"
+  }, React.createElement("style", null, BEAT_QUEST_GEAR_CSS), React.createElement("div", {
+    className: "mhqg-hd"
+  }, React.createElement(ScreenHead, {
+    title: "覚醒",
+    onBack: onBack,
+    backLabel: "装備へ",
+    compact: true
+  })), who, React.createElement("div", {
+    className: `mhqg-hero a${c.aw}`,
+    "data-beat-quest-awake-hero": c.aw
+  }, React.createElement("img", {
+    className: "bg",
+    src: "images/story-bg/forest_night.jpg",
+    alt: "",
+    draggable: false
+  }), React.createElement("div", {
+    className: `mon${done ? ' pop' : ''}`,
+    key: done ? st.awake.n : 0
+  }, React.createElement(BeatQuestMonArt, {
+    m: m
+  })), React.createElement(BeatQuestAwakePips, {
+    aw: c.aw
+  }), React.createElement("p", {
+    className: "type"
+  }, el.label || '', React.createElement("b", {
+    className: "num"
+  }, "Lv.", c.lv)), done ? React.createElement("i", {
+    className: "res",
+    "data-beat-quest-awake-result": true
+  }, "覚醒") : null), React.createElement("div", {
+    className: "mhqg-awake"
+  }, React.createElement("div", {
+    className: "mhqg-step",
+    "data-beat-quest-awake-step": true
+  }, React.createElement("small", null, "Lv 上限"), React.createElement("span", {
+    className: "num"
+  }, c.cap), c.cost ? React.createElement(React.Fragment, null, React.createElement("span", null, "▶"), React.createElement("span", {
+    className: "to num"
+  }, nextCap)) : React.createElement("span", {
+    className: "to"
+  }, "これ以上は覚醒しない")), React.createElement("div", {
+    className: "mhqg-rows"
+  }, React.createElement("div", null, React.createElement("span", null, "今の Lv"), React.createElement("b", {
+    className: "num"
+  }, c.lv, " / ", c.cap)), React.createElement("div", null, React.createElement("span", null, "攻撃(上限の時)"), React.createElement("b", {
+    className: "num"
+  }, at(sp.atk, c.cap), c.cost ? React.createElement("em", {
+    className: "up"
+  }, " ▶ ", at(sp.atk, nextCap)) : null)), React.createElement("div", null, React.createElement("span", null, "体力(上限の時)"), React.createElement("b", {
+    className: "num"
+  }, at(sp.hp, c.cap), c.cost ? React.createElement("em", {
+    className: "up"
+  }, " ▶ ", at(sp.hp, nextCap)) : null))), c.cost ? React.createElement("div", {
+    className: "mhqg-mats",
+    "data-beat-quest-awake-mats": true
+  }, mat(BQG_SOUL, '覚醒の魂', st.mats.soul, c.cost.soul), mat(BQG_KEEPER, '番人の石', st.mats.keeper, c.cost.keeper)) : null, React.createElement("p", {
+    className: c.why === 'lv' || c.why === 'mats' ? 'mhqg-warn' : 'mhqg-note',
+    "data-beat-quest-awake-why": c.why
+  }, c.why === 'max' ? '覚醒の段はここまで' : c.why === 'lv' ? `Lv.${c.cap} になると覚醒できる` : c.why === 'mats' ? '素材が足りない(魂は今週のボス・石は深層の番人)' : sure ? '素材は戻らない。もう一度押すと覚醒する' : '素材を使って Lv の上限を上げる')), React.createElement("div", {
+    className: "mhqg-ft"
+  }, React.createElement(PlateButton, {
+    "data-beat-quest-awake-go": true,
+    disabled: !c.ok,
+    onClick: go
+  }, sure && c.ok ? '本当に覚醒する' : '覚醒する')));
+};
 const BeatQuestGearScreen = ({
   st,
   onBack
@@ -5384,7 +6103,7 @@ const BeatQuestGearScreen = ({
     draggable: false
   }), React.createElement("span", null, x.name || beatQuestMonName(x.sp), React.createElement("small", {
     className: "num"
-  }, "Lv.", beatQuestLevelOf(x.exp).lv)))));
+  }, "Lv.", beatQuestLevelOf(x.exp, x.aw).lv)))));
   const detailIt = detail ? byUid.get(detail) : null;
   const detailNode = detailIt ? React.createElement(BeatQuestGearDetail, {
     st: st,
@@ -5408,6 +6127,13 @@ const BeatQuestGearScreen = ({
   if (view === 'codex') return React.createElement(BeatQuestGearCodex, {
     st: st,
     onBack: () => setView('inv')
+  });
+  if (view === 'awake') return React.createElement(BeatQuestAwakeScreen, {
+    key: key,
+    st: st,
+    m: m,
+    who: who,
+    onBack: () => setView('loadout')
   });
   if (view === 'inv') {
     const newIn = id => st.gear.items.filter(it => !seen.has(it.uid) && (id === 'all' || BEAT_QUEST_GEAR_BY_ID[it.base].slot === id)).length;
@@ -5632,7 +6358,7 @@ const BeatQuestGearScreen = ({
       }
     }, "持ち物 ", st.gear.items.length, "/", BEAT_QUEST_GEAR_MAX)
   })), who, React.createElement("div", {
-    className: `mhqg-hero${pick ? ' short' : ''}`,
+    className: `mhqg-hero${pick ? ' short' : ''} a${m.aw || 0}`,
     "data-beat-quest-gear-hero": true
   }, React.createElement("img", {
     className: "bg",
@@ -5660,7 +6386,16 @@ const BeatQuestGearScreen = ({
     className: "type"
   }, (BEAT_QUEST_ELEMENTS[beatQuestMemberStats(m).el] || {}).label || '', React.createElement("b", {
     className: "num"
-  }, "Lv.", stats.lv))), React.createElement("div", {
+  }, "Lv.", stats.lv)), pick ? null : React.createElement(BeatQuestAwakePips, {
+    aw: m.aw || 0
+  }), pick ? null : React.createElement(ChipButton, {
+    className: "go",
+    "data-beat-quest-awake-open": true,
+    onClick: () => {
+      setDiff(null);
+      setView('awake');
+    }
+  }, "覚醒")), React.createElement("div", {
     className: "mhqg-stats",
     "data-beat-quest-gear-stats": true
   }, React.createElement("div", null, React.createElement("span", null, "攻撃"), React.createElement("b", {

@@ -4622,6 +4622,19 @@ const beatQuestEvolveGear = uid => BEAT_QUEST_STORE.update(s => {
     }
   };
 });
+const beatQuestAwakenMember = key => BEAT_QUEST_STORE.update(s => {
+  const r = beatQuestAwaken(s.party, s.mats, key);
+  if (!r) return null;
+  return {
+    party: r.party,
+    mats: beatQuestNormalizeMats(r.mats),
+    awake: {
+      key,
+      aw: r.aw,
+      n: (s.awake && s.awake.n || 0) + 1
+    }
+  };
+});
 const beatQuestLimitGear = uid => BEAT_QUEST_STORE.update(s => {
   const r = beatQuestLimitBreak(s.gear, s.loadout, uid);
   if (!r) return null;
@@ -4742,7 +4755,7 @@ const beatQuestTurnDone = async (result, quest) => {
       battle
     };
     const won = battle.over === 'win';
-    const exp = battle.run ? battle.run.exp : Math.round(battle.log.filter(x => x.k === 'ally').length * 12 + (won ? 60 : 0));
+    const exp = battle.run ? battle.run.exp : beatQuestFightExp(battle, null);
     const dealt = battle.run ? battle.run.bossDealt : battle.dealt;
     const members = s.party.members.map(m => ({
       ...m,
@@ -4892,7 +4905,7 @@ const beatQuestFinishBattle = async (result, quest) => {
       wins: best0.wins + (sum.won ? 1 : 0),
       plays: best0.plays + 1
     };
-    const lvUp = members.map((m, i) => beatQuestLevelOf(m.exp).lv - beatQuestLevelOf(s.party.members[i].exp).lv);
+    const lvUp = members.map((m, i) => beatQuestLevelOf(m.exp, m.aw).lv - beatQuestLevelOf(s.party.members[i].exp, m.aw).lv);
     return {
       party: {
         ...s.party,
@@ -5246,7 +5259,7 @@ const BeatQuestPickCard = ({
 }) => {
   const key = beatQuestMemberKey(pick);
   const now = party.members.find(m => beatQuestMemberKey(m) === key);
-  const lv = beatQuestLevelOf(now ? now.exp : party.bank[key] || 0).lv;
+  const lv = beatQuestLevelOf(now ? now.exp : party.bank[key] || 0, beatQuestAwakeOf(party, key)).lv;
   const sp = beatQuestSpeciesOf(pick.sp);
   const e = BEAT_QUEST_ELEMENTS[sp.el];
   const on = beatQuestMemberKey(party.members[slot]) === key;
@@ -5367,7 +5380,7 @@ const RhythmBeatHubScreen = ({
     "data-rhythm-hub-party": true,
     className: "mhbh-party"
   }, q.party.members.map((m, i) => {
-    const lv = beatQuestLevelOf(m.exp),
+    const lv = beatQuestLevelOf(m.exp, m.aw),
       el = BEAT_QUEST_ELEMENTS[beatQuestMemberStats(m).el];
     return React.createElement("button", {
       key: i,
@@ -5543,7 +5556,7 @@ const BeatQuestScreen = ({
     className: "mhbq-party"
   }, party.members.map((m, i) => {
     const s = beatQuestMemberStats(m),
-      lv = beatQuestLevelOf(m.exp),
+      lv = beatQuestLevelOf(m.exp, m.aw),
       e = BEAT_QUEST_ELEMENTS[s.el];
     return React.createElement("button", {
       key: i,

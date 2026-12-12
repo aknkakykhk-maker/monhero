@@ -125,6 +125,11 @@ const beatQuestEvolveGear = (uid) => BEAT_QUEST_STORE.update((s) => {
   const r = beatQuestEvolve(s.gear, s.mats, uid); if (!r) return null;
   return { gear: beatQuestNormalizeGear(r.gear), mats: beatQuestNormalizeMats(r.mats), forge: { uid, result: 'evolve', n: ((s.forge && s.forge.n) || 0) + 1 } };
 });
+// 覚醒(素材を払って Lv の上限を上げる)。awake … 画面が結果を1回だけ見せるための通し番号
+const beatQuestAwakenMember = (key) => BEAT_QUEST_STORE.update((s) => {
+  const r = beatQuestAwaken(s.party, s.mats, key); if (!r) return null;
+  return { party: r.party, mats: beatQuestNormalizeMats(r.mats), awake: { key, aw: r.aw, n: ((s.awake && s.awake.n) || 0) + 1 } };
+});
 // 限界突破(同じ土台を1つ重ねる)
 const beatQuestLimitGear = (uid) => BEAT_QUEST_STORE.update((s) => {
   const r = beatQuestLimitBreak(s.gear, s.loadout, uid); if (!r) return null;
@@ -185,7 +190,7 @@ const beatQuestTurnDone = async (result, quest) => {
     if (!battle.over || (battle.run && !battle.run.ended)) return { battle };
     // 遠征が終わった(ボスを倒した・倒れた)。経験値は遠征の合計、ランキングの物差しはボスへのダメージだけ
     const won = battle.over === 'win';
-    const exp = battle.run ? battle.run.exp : Math.round(battle.log.filter((x) => x.k === 'ally').length * 12 + (won ? 60 : 0));
+    const exp = battle.run ? battle.run.exp : beatQuestFightExp(battle, null);
     const dealt = battle.run ? battle.run.bossDealt : battle.dealt;
     const members = s.party.members.map((m) => ({ ...m, exp: m.exp + exp }));
     const bank = { ...s.party.bank }; members.forEach((m) => { bank[beatQuestMemberKey(m)] = m.exp; });
@@ -246,7 +251,7 @@ const beatQuestFinishBattle = async (result, quest) => {
     const week = beatQuestWeekKey();
     const best0 = beatQuestNormalizeBest(s.best, week);
     const best = { ...best0, best: Math.max(best0.best, sum.dealt), wins: best0.wins + (sum.won ? 1 : 0), plays: best0.plays + 1 };
-    const lvUp = members.map((m, i) => beatQuestLevelOf(m.exp).lv - beatQuestLevelOf(s.party.members[i].exp).lv);
+    const lvUp = members.map((m, i) => beatQuestLevelOf(m.exp, m.aw).lv - beatQuestLevelOf(s.party.members[i].exp, m.aw).lv);
     return { party: { ...s.party, members, bank }, best, last: { ...sum, newBest: sum.dealt > best0.best, lvUp } };
   });
   return sum;
@@ -474,7 +479,7 @@ const BeatQuestMemberArt = ({ m, color }) => {
 const BeatQuestPickCard = ({ pick, party, slot, onPick }) => {
   const key = beatQuestMemberKey(pick);
   const now = party.members.find((m) => beatQuestMemberKey(m) === key);
-  const lv = beatQuestLevelOf(now ? now.exp : party.bank[key] || 0).lv;
+  const lv = beatQuestLevelOf(now ? now.exp : party.bank[key] || 0, beatQuestAwakeOf(party, key)).lv;
   const sp = beatQuestSpeciesOf(pick.sp); const e = BEAT_QUEST_ELEMENTS[sp.el];
   const on = beatQuestMemberKey(party.members[slot]) === key;
   return (
@@ -534,7 +539,7 @@ const RhythmBeatHubScreen = ({ onBack, onQuest, onDungeon, onEndless }) => {
           </div>
           <div data-rhythm-hub-party className="mhbh-party">
             {q.party.members.map((m, i) => {
-              const lv = beatQuestLevelOf(m.exp), el = BEAT_QUEST_ELEMENTS[beatQuestMemberStats(m).el];
+              const lv = beatQuestLevelOf(m.exp, m.aw), el = BEAT_QUEST_ELEMENTS[beatQuestMemberStats(m).el];
               return (
                 <button key={i} type="button" data-rhythm-hub-slot={i} className={`mhbh-mem${i === 1 ? ' mid' : ''}`} onClick={() => setPickSlot(i)}>
                   <span className="sh" aria-hidden="true" style={{ background: el.color }} />
@@ -613,7 +618,7 @@ const BeatQuestScreen = ({ onBack, onPlay }) => {
         </div>
         <div data-beat-quest-party className="mhbq-party">
           {party.members.map((m, i) => {
-            const s = beatQuestMemberStats(m), lv = beatQuestLevelOf(m.exp), e = BEAT_QUEST_ELEMENTS[s.el];
+            const s = beatQuestMemberStats(m), lv = beatQuestLevelOf(m.exp, m.aw), e = BEAT_QUEST_ELEMENTS[s.el];
             return (
               <button key={i} type="button" data-beat-quest-slot={i} className="mhbq-mem" onClick={() => setPickSlot(i)}>
                 <span className="pos">{BEAT_QUEST_POS_LABEL[i]}のレーン</span>
