@@ -488,7 +488,9 @@ const beatQuestPerfOf = (result, habit) => {
   const marv = Math.max(0, Number(j.MARVELOUS) || 0);
   // 判定ごとの数(攻撃の場面で「集まる光」に使う・r1211-036)
   const jc = {}; for (const k of Object.keys(BEAT_QUEST_RATE_W)) { const c = Math.max(0, Math.floor(Number(j[k]) || 0)); if (c) jc[k] = c; }
-  return { rate: n > 0 ? w / n : 0, crit: habit === 'crit' && n > 0 && marv / n >= BEAT_QUEST_CRIT_MARV, jc };
+  // marv … MARVELOUS の割合(刻印 MARVELOUS で使う)。full … 演奏の結果のフルコンボ(BAD・MISS なし)を、終わりまで叩いた時だけ(刻印 フルコンボで使う)
+  const full = n > 0 && !!result && result.fullCombo === true && result.cleared !== false;
+  return { rate: n > 0 ? w / n : 0, crit: habit === 'crit' && n > 0 && marv / n >= BEAT_QUEST_CRIT_MARV, jc, marv: n > 0 ? Math.min(1, marv / n) : 0, full };
 };
 
 // ── 戦いの組み立てと進め方(純粋な関数。状態を返す) ──
@@ -574,7 +576,10 @@ const beatQuestTurnApply = (st0, perf, techId) => {
     const streak = fx.streak && t && m.lastTech === t.id ? Math.min(GC.streakMax, (m.streak || 0) + 1) : 0;
     m.lastTech = t ? t.id : ''; m.streak = streak;
     const gambleHit = !!fx.gamble && raw >= GC.gambleAt; // 賭けの指輪は叩いた成績そのもの(効き目ではなく)で見る
-    const gearMul = (beatQuestGearAtkMul(fx, streak * GC.streakStep + (gambleHit ? GC.gambleUp : 0)) / beatQuestGearAtkMul(fx)) * (fx.gamble && !gambleHit ? GC.gambleDown : 1);
+    // 刻印 MARVELOUS(その刻印の数字 × MARVELOUS の割合)・フルコンボ(フルコンボの時だけその刻印の数字)も、その番の足し算として同じ上限に入れる
+    const num = (v) => (Number.isFinite(v) ? Math.max(0, v) : 0);
+    const inscAdd = num(fx.marvUp) * Math.max(0, Math.min(1, num(p.marv))) + (p.full === true ? num(fx.fullUp) : 0);
+    const gearMul = (beatQuestGearAtkMul(fx, streak * GC.streakStep + (gambleHit ? GC.gambleUp : 0) + inscAdd) / beatQuestGearAtkMul(fx)) * (fx.gamble && !gambleHit ? GC.gambleDown : 1);
     const habitMul = (t && t.habit === 'heavy' ? 1.2 : 1) * (p.crit ? 2 : 1);
     if (fx.healer) { // 癒しの花: 攻撃の代わりに全員の体力が戻る
       let healed = 0;
@@ -744,9 +749,9 @@ const BEAT_QUEST_INSCS = Object.freeze([
   Object.freeze({ id: 'flick', name: 'フリック', max: 35, fx: 'flickUp', live: true }),
   Object.freeze({ id: 'outer', name: '外側レーン', max: 30, fx: 'outerUp', live: true }),
   Object.freeze({ id: 'tech', name: '技の威力', max: 30, fx: '', live: false }),
-  Object.freeze({ id: 'marv', name: 'MARVELOUS', max: 40, fx: '', live: false }),
+  Object.freeze({ id: 'marv', name: 'MARVELOUS', max: 40, fx: 'marvUp', live: true }),
   Object.freeze({ id: 'great', name: 'GREAT 救い', max: 30, fx: '', live: false }),
-  Object.freeze({ id: 'full', name: 'フルコンボ', max: 50, fx: '', live: false }),
+  Object.freeze({ id: 'full', name: 'フルコンボ', max: 50, fx: 'fullUp', live: true }),
 ]);
 const BEAT_QUEST_INSC_BY_ID = Object.freeze(Object.fromEntries(BEAT_QUEST_INSCS.map((x) => [x.id, x])));
 // レア度ごとの刻印の数(少〜多)と、強さの幅(上限に対する割合)
@@ -924,7 +929,7 @@ const beatQuestGearFx = (loadout, gear, memberKey) => {
   const fx = {};
   for (const s of BEAT_QUEST_GEAR_SLOTS) {
     const it = byUid.get(slots[s.id]); const b = it && BEAT_QUEST_GEAR_BY_ID[it.base]; if (!b) continue;
-    for (const [k, v] of Object.entries(beatQuestItemFx(it))) fx[k] = ['atk', 'hp', 'drop', 'foeHurt', 'guardUp', 'holdUp', 'flickUp', 'outerUp'].includes(k) ? (fx[k] || 0) + v : v;
+    for (const [k, v] of Object.entries(beatQuestItemFx(it))) fx[k] = ['atk', 'hp', 'drop', 'foeHurt', 'guardUp', 'holdUp', 'flickUp', 'outerUp', 'marvUp', 'fullUp'].includes(k) ? (fx[k] || 0) + v : v;
   }
   return fx;
 };
@@ -932,11 +937,11 @@ const beatQuestGearFx = (loadout, gear, memberKey) => {
 const BEAT_QUEST_RARITY_RANK = Object.freeze({ N: 0, U: 1, R: 2, L: 3 });
 const beatQuestGearScore = (base) => (base ? (BEAT_QUEST_RARITY_RANK[base.rarity] || 0) * 100 + Math.round(((base.fx.atk || 0) + (base.fx.hp || 0) * 0.5 + (base.fx.guardUp || 0) * 0.5) * 100) : -1);
 // 1品の強さの目安(強化・進化・刻印こみ)。並べ替えの「強さ」と「おすすめで付ける」は、この1つの物差しで比べる
-//   レア度が上の物を先に、同じなら効き目の数字(攻撃 + 体力と防ぎは半分 + 長押し・フリック・外側レーンは4分の1)の大きい物
+//   レア度が上の物を先に、同じなら効き目の数字(攻撃 + 体力と防ぎと MARVELOUS は半分 + 長押し・フリック・外側レーン・フルコンボは4分の1)の大きい物
 const beatQuestItemScore = (it) => {
   const b = it && BEAT_QUEST_GEAR_BY_ID[it.base]; if (!b) return -1;
   const fx = beatQuestItemFx(it), n = (k) => (Number.isFinite(fx[k]) ? fx[k] : 0);
-  return (BEAT_QUEST_RARITY_RANK[b.rarity] || 0) * 1000 + Math.round((n('atk') + (n('hp') + n('guardUp')) * 0.5 + (n('holdUp') + n('flickUp') + n('outerUp')) * 0.25) * 1000) / 10;
+  return (BEAT_QUEST_RARITY_RANK[b.rarity] || 0) * 1000 + Math.round((n('atk') + (n('hp') + n('guardUp') + n('marvUp')) * 0.5 + (n('holdUp') + n('flickUp') + n('outerUp') + n('fullUp')) * 0.25) * 1000) / 10;
 };
 // おすすめで付ける: その子の空いている枠・今より弱い枠に、ほかの子が付けていない物からいちばん強い物を入れる。返すのは新しい付け方
 const beatQuestAutoEquip = (loadout, gear, memberKey) => {
