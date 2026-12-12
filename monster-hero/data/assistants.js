@@ -11586,8 +11586,8 @@ const STORY_GUEST_SPEAKERS = [
   //   頭のまわりを、ほかの話し手の顔(kuroba_face など)と同じ寄りで正方形に切り出した(縮めていない・380四方と280四方)
   { id: 'npc_minion', name: '黒い楽団の下っぱ', role: 'ゲスト', speakBottom: true, emoji: '🎻', accent: '#8b5cf6', image: 'images/story-guests/bq_blackband_member_face.png', expressions: [], defaultExpression: 'normal' },
   { id: 'npc_minion_boss', name: '下っぱ隊長', role: 'ゲスト', speakBottom: true, emoji: '🎼', accent: '#a855f7', image: 'images/story-guests/bq_blackband_conductor_face.png', expressions: [], defaultExpression: 'normal' },
-  // ビートクエスト第1章のハーモニア城の王様。新しい絵は作らず、冠をかぶったアークの顔アイコン(味方モンスターと同じ絵)に名札「王様」で出す
-  { id: 'npc_king', name: '王様', role: 'ゲスト', speakBottom: true, emoji: '👑', accent: '#facc15', image: 'images/monster-icons/face/ark.png', expressions: [], defaultExpression: 'normal' },
+  // ビートクエスト第1章のハーモニア城の王様。顔はチャッピー作の原本 tools/art-sources/beat-quest/received/guests/king/king_face.png(1254四方・透過)を、縮めず余白・透過もそのままで入れた(ほかの話し手の顔と寄りがそろっていた・2026-12-12)
+  { id: 'npc_king', name: '王様', role: 'ゲスト', speakBottom: true, emoji: '👑', accent: '#facc15', image: 'images/story-guests/king_face.png', expressions: [], defaultExpression: 'normal' },
   { id: 'mochimaru', name: 'もちまる', role: 'ゲスト', speakBottom: true, emoji: '🍡', accent: '#fca5a5', image: 'images/monster-icons/face/mocchi.png', expressions: [], defaultExpression: 'normal' },
   { id: 'kuroba', name: '黒羽', role: 'ゲスト', speakBottom: true, emoji: '🕰️', accent: '#94a3b8', image: 'images/story-guests/kuroba_face.png', expressions: [], defaultExpression: 'normal' },
   { id: 'shirase', name: '白瀬', role: 'ゲスト', speakBottom: true, emoji: '🧤', accent: '#f87171', image: 'images/story-guests/shirase_face.png', expressions: [], defaultExpression: 'normal' },
