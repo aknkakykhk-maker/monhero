@@ -738,7 +738,8 @@ const imageKeepAlive = (() => {
     } catch (e) { return; }
     while (held.size > IMAGE_KEEP_MAX) held.delete(held.keys().next().value);
   };
-  const fromImg = (im) => keep(im.currentSrc || im.src, im.getAttribute('crossorigin'));
+  // loading="lazy" でまだ読んでいない絵は握らない(握ると画面の外の絵まで先に読んでしまう)。読み終わりの load で握る(2026-12-12)
+  const fromImg = (im) => { if (im.loading === 'lazy' && !im.complete) return; keep(im.currentSrc || im.src, im.getAttribute('crossorigin')); };
   const URL_IN_STYLE = /url\(\s*["']?([^"')]+)["']?\s*\)/g;
   const fromStyle = (el) => {
     const st = el.getAttribute('style');

@@ -1006,7 +1006,8 @@ const RhythmSongArt=({song,large=false,marked=true,onZoom=null,listenMark=false,
   const zoomable=!!src&&typeof onZoom==='function';
   const inner=<>
     {src
-      ?<img src={shownSrc} alt="" className="absolute inset-0 h-full w-full object-cover" onError={shownSrc!==src?e=>{const el=e.currentTarget;if(el&&el.getAttribute('src')!==src)el.setAttribute('src',src);}:undefined}/>
+      // 小さい札は画面に近づいてから読む・解く(2026-12-12 r1210-002 曲えらびの一覧で、画面の外のジャケットまで読んでいた)。箱の大きさは決まっているので並びは動かない
+      ?<img src={shownSrc} alt="" {...(large?{}:{loading:'lazy',decoding:'async'})} className="absolute inset-0 h-full w-full object-cover" onError={shownSrc!==src?e=>{const el=e.currentTarget;if(el&&el.getAttribute('src')!==src)el.setAttribute('src',src);}:undefined}/>
       :<b aria-hidden="true" className={`absolute inset-0 flex items-center justify-center font-black text-white/90 ${large?'text-5xl':'text-xl'}`}
         style={{textShadow:'0 2px 8px rgba(2,6,23,.55)'}}>{initial}</b>}
     {/* まだ一度も遊んでいない曲は、ジャケットの左上の角に「NEW」の小さな帯を出す(行の字・曲の時間・BPM には重ならない) */}
@@ -1437,6 +1438,7 @@ const RhythmSongSelect=({songs,difficulties,bestRecords,onPlay,notice=null,notic
         if(row){const nb=node.getBoundingClientRect(),rb=row.getBoundingClientRect();node.scrollTop+=Math.round(rb.top-nb.top-(node.clientHeight-rb.height)/2);}
       }
       loopReadyRef.current=true;
+      updateShadowLive();
     };
     put();
     // 一覧の高さは外部CDNのTailwindが届いてから決まる。最初に測った時点ではまだ
@@ -1448,9 +1450,32 @@ const RhythmSongSelect=({songs,difficulties,bestRecords,onPlay,notice=null,notic
     }
     return ()=>{if(observer)observer.disconnect();loopReadyRef.current=false;};
   },[loopEnabled,rows.length,state.sort,state.desc]);
+  // 輪の前と後ろの組(影)は、本体の組の端が画面に近づくまで、同じ高さの空の箱にしておく
+  //   (2026-12-12 r1210-002 Android で曲えらびの最中に落ちる件・3組ぶんの部品 約8,700個をいつも作っていた)。
+  //   箱の高さは本体の組の実の高さ(mainBlockH)なので、一覧の全体の高さ・輪の継ぎ目の位置は前と同じ。測る前は今までどおり全部作る
+  const mainBlockRef=React.useRef(null);
+  const [mainBlockH,setMainBlockH]=React.useState(0);
+  const [shadowLive,setShadowLive]=React.useState('11'); // 前の影・後ろの影を作るか('1'=作る)
+  const updateShadowLive=()=>{
+    const el=listRef.current,main=mainBlockRef.current;
+    if(!el||!main)return;
+    const lr=el.getBoundingClientRect(),mr=main.getBoundingClientRect();
+    const near=Math.max(1200,el.clientHeight*2); // 速く払っても、見える前に作り終える幅
+    const next=`${mr.top>lr.top-near?1:0}${mr.bottom<lr.bottom+near?1:0}`;
+    setShadowLive(old=>old===next?old:next);
+  };
+  React.useEffect(()=>{
+    const el=mainBlockRef.current;
+    if(!el||!loopEnabled||typeof ResizeObserver!=='function')return undefined;
+    const measure=()=>{const h=Math.round(el.getBoundingClientRect().height);setMainBlockH(old=>Math.abs(old-h)>=1?h:old);updateShadowLive();};
+    measure();
+    let ro=null;try{ro=new ResizeObserver(measure);ro.observe(el);}catch(e){ro=null;}
+    return()=>{if(ro)ro.disconnect();};
+  },[loopEnabled,rows.length]);
   const handleListScroll=()=>{
     const el=listRef.current;
     rememberTop();
+    updateShadowLive();
     if(!el||!loopEnabled)return;
     // ResizeObserver が無い端末でも、動かし始めた時点で輪に入れるようにしておく
     if(!loopReadyRef.current){
@@ -1465,9 +1490,14 @@ const RhythmSongSelect=({songs,difficulties,bestRecords,onPlay,notice=null,notic
       const block=blockHeight(node);
       if(block<=0)return;
       const top=node.scrollTop;
-      if(top<block*0.5)node.scrollTop=top+block;
-      else if(top>block*1.5)node.scrollTop=top-block;
+      if(top<block*0.5||top>block*1.5){
+        // 飛んだ先の影を先に作ってから飛ぶ(作る前に飛ぶと、一瞬空の箱が見える)
+        const sync=typeof ReactDOM!=='undefined'&&ReactDOM&&typeof ReactDOM.flushSync==='function'?ReactDOM.flushSync:(f=>f());
+        try{sync(()=>setShadowLive('11'));}catch(e){setShadowLive('11');}
+        node.scrollTop=top<block*0.5?top+block:top-block;
+      }
       rememberTop();
+      updateShadowLive();
     },140);
   };
   React.useEffect(()=>()=>{if(settleRef.current)clearTimeout(settleRef.current);},[]);
@@ -1537,7 +1567,11 @@ const RhythmSongSelect=({songs,difficulties,bestRecords,onPlay,notice=null,notic
   // 曲の一覧の行(2026-11-28 r1126-104 案A)。中身を決める値(行・選んでいる曲・自己ベスト・難易度・イベント・お気に入り・はじめての1曲・
   //   買った曲・案内の目印)が変わったときだけ作り直す。裏クイックの WAVE が進んだだけでは作り直さない(見え方は前と同じ)
   const songRowsSpotKey=['achievement','songLevel'].map(spot).join('|');
-  const songRowsList=React.useMemo(()=><ul className="space-y-0.5">{blocks.map(copy=>rows.map(row=>{
+  // 影の組は、作るときも画面の外にある間は描かない(content-visibility)。作らないときは同じ高さの空の箱
+  const songRowsList=React.useMemo(()=><div className="space-y-0.5">{blocks.map(copy=>copy!==1&&mainBlockH>0&&shadowLive[copy===0?0:1]!=='1'
+    ?<div key={copy} aria-hidden="true" data-rhythm-song-block="shadow-idle" style={{height:`${mainBlockH}px`}}/>
+    :<ul key={copy} ref={copy===1?mainBlockRef:undefined} data-rhythm-song-block={copy===1?'main':'shadow'} className="space-y-0.5"
+    style={copy!==1&&mainBlockH>0?{contentVisibility:'auto',containIntrinsicSize:`${mainBlockH}px`}:undefined}>{rows.map(row=>{
           const entry=row.entry;
           const main=copy===1;
           const selected=!!song&&entry.songId===song.songId;
@@ -1630,8 +1664,8 @@ const RhythmSongSelect=({songs,difficulties,bestRecords,onPlay,notice=null,notic
               </span>
             </button>
           </li>;
-        }))}</ul>,
-    [rows,blocks.length,song?song.songId:'',bestRecords,difficultiesKey,difficulty?difficulty.id:'',eventKey,favoritesKey,firstSongId,songLock?songLock.owned:null,unlockAll,songRowsSpotKey,RHYTHM_BEAT_RANK_PASS.on]);
+        })}</ul>)}</div>,
+    [mainBlockH,shadowLive,rows,blocks.length,song?song.songId:'',bestRecords,difficultiesKey,difficulty?difficulty.id:'',eventKey,favoritesKey,firstSongId,songLock?songLock.owned:null,unlockAll,songRowsSpotKey,RHYTHM_BEAT_RANK_PASS.on]);
   return <div data-rhythm-song-select data-rhythm-song-genre={genre?genre.id:'all'} className="flex min-h-0 flex-1 flex-col landscape:flex-row">
     {/* 曲の一覧。案内(notice)はスクロールの**外**へ置き、動くのは曲の並びだけにする。
         中に入れていたときは、曲を探して指を動かすと案内も一緒に流れて場所を食っていた

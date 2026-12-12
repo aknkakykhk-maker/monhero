@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 1e92cfaafa24e3d4
+// source-sha256: 140b6f8d5287a67a
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -24625,7 +24625,10 @@ const imageKeepAlive = (() => {
     }
     while (held.size > IMAGE_KEEP_MAX) held.delete(held.keys().next().value);
   };
-  const fromImg = im => keep(im.currentSrc || im.src, im.getAttribute('crossorigin'));
+  const fromImg = im => {
+    if (im.loading === 'lazy' && !im.complete) return;
+    keep(im.currentSrc || im.src, im.getAttribute('crossorigin'));
+  };
   const URL_IN_STYLE = /url\(\s*["']?([^"')]+)["']?\s*\)/g;
   const fromStyle = el => {
     const st = el.getAttribute('style');
@@ -36405,7 +36408,8 @@ const crashLogNormalize = v => (Array.isArray(v) ? v : []).filter(e => e && type
   gb: Number.isFinite(Number(e.gb)) && Number(e.gb) > 0 ? Number(e.gb) : null,
   heap: Number.isFinite(Number(e.heap)) && Number(e.heap) > 0 ? Math.round(Number(e.heap)) : null,
   ver: typeof e.ver === 'string' ? e.ver.slice(0, 20) : '',
-  sent: e.sent === true
+  sent: e.sent === true,
+  trail: crashTrailText(e.trail)
 })).slice(0, CRASH_LOG_MAX);
 const crashWatchDevice = () => {
   try {
@@ -36446,6 +36450,28 @@ const crashWatchHeapLimit = () => {
     return null;
   }
 };
+const CRASH_TRAIL_MAX = 30;
+const crashTrailHead = () => {
+  try {
+    return `${Math.round(window.innerWidth)}x${Math.round(window.innerHeight)}@${Math.round((Number(window.devicePixelRatio) || 1) * 100) / 100}`;
+  } catch (e) {
+    return '';
+  }
+};
+const crashTrailSample = () => {
+  const out = {};
+  try {
+    if (typeof document === 'undefined') return out;
+    out.n = document.getElementsByTagName('*').length;
+    out.i = document.images.length;
+    let px = 0;
+    const cs = document.getElementsByTagName('canvas');
+    for (let k = 0; k < cs.length; k++) px += (cs[k].width || 0) * (cs[k].height || 0);
+    out.c = Math.round(px / 100000) / 10;
+  } catch (e) {}
+  return out;
+};
+const crashTrailText = v => typeof v === 'string' ? v.slice(0, 1500) : '';
 const crashWatchBuild = () => {
   try {
     return typeof window !== 'undefined' && typeof window.__mhBuildDate === 'string' ? window.__mhBuildDate.slice(0, 20) : '';
@@ -36461,7 +36487,17 @@ const CRASH_WATCH = (() => {
     open: true,
     mem: null,
     song: '',
-    ver: crashWatchBuild()
+    ver: crashWatchBuild(),
+    trail: []
+  };
+  const sec = () => Math.round((Date.now() - state.since) / 1000);
+  const step = text => {
+    state.trail.push(text);
+    if (state.trail.length > CRASH_TRAIL_MAX) state.trail.splice(0, state.trail.length - CRASH_TRAIL_MAX);
+  };
+  const stepNow = () => {
+    const x = crashTrailSample();
+    step(`${sec()} ${(state.screen + (state.mode ? '/' + state.mode : '')).slice(0, 28) || '-'} m${state.mem == null ? '?' : state.mem} n${x.n == null ? '?' : x.n} i${x.i == null ? '?' : x.i} c${x.c == null ? '?' : x.c}`);
   };
   try {
     const prev = crashWatchRead(CRASH_WATCH_KEY, null);
@@ -36481,7 +36517,8 @@ const CRASH_WATCH = (() => {
         gb: crashWatchDeviceGb(),
         heap: crashWatchHeapLimit(),
         ver: typeof prev.ver === 'string' ? prev.ver : '',
-        sent: false
+        sent: false,
+        trail: crashTrailText(prev.trail)
       });
       crashWatchWrite(CRASH_LOG_KEY, crashLogNormalize(log));
     }
@@ -36495,7 +36532,8 @@ const CRASH_WATCH = (() => {
     beat: Date.now(),
     mem: state.mem,
     song: state.song,
-    ver: state.ver
+    ver: state.ver,
+    trail: crashTrailText([crashTrailHead(), ...state.trail].join(';'))
   });
   const visible = () => typeof document === 'undefined' || document.visibilityState !== 'hidden';
   state.open = visible();
@@ -36518,6 +36556,7 @@ const CRASH_WATCH = (() => {
     const beat = setInterval(() => {
       if (!state.open) return;
       state.mem = crashWatchMem();
+      stepNow();
       save();
     }, CRASH_WATCH_BEAT_MS);
     if (beat && typeof beat.unref === 'function') beat.unref();
@@ -36530,12 +36569,14 @@ const CRASH_WATCH = (() => {
       state.screen = s;
       state.mode = m;
       state.mem = crashWatchMem();
+      stepNow();
       if (state.open) save();
     },
     song: id => {
       const s = String(id || '').slice(0, 60);
       if (s === state.song) return;
       state.song = s;
+      step(`${sec()} ♪${s.slice(0, 30)}`);
       if (state.open) save();
     },
     unseen: () => crashLogNormalize(crashWatchRead(CRASH_LOG_KEY, [])).filter(e => !e.seen),
@@ -36556,7 +36597,8 @@ const crashReportRow = e => ({
   device_gb: e.gb,
   heap_limit_mb: e.heap,
   song: e.song,
-  build: e.ver
+  build: e.ver,
+  trail: e.trail || null
 });
 const crashReportSend = async () => {
   try {
@@ -36564,14 +36606,20 @@ const crashReportSend = async () => {
     const log = crashLogNormalize(crashWatchRead(CRASH_LOG_KEY, []));
     const todo = log.filter(e => !e.sent && Date.now() - e.at < CRASH_REPORT_MAX_AGE_MS);
     if (!todo.length) return;
-    const res = await fetch(`${SUPABASE_URL}/rest/v1/crash_reports`, {
+    const post = rows => fetch(`${SUPABASE_URL}/rest/v1/crash_reports`, {
       method: 'POST',
       headers: {
         ...SB_HEADERS,
         Prefer: 'return=minimal'
       },
-      body: JSON.stringify(todo.map(crashReportRow))
+      body: JSON.stringify(rows)
     });
+    let res = await post(todo.map(crashReportRow));
+    if (res && res.status === 400) res = await post(todo.map(e => {
+      const r = crashReportRow(e);
+      delete r.trail;
+      return r;
+    }));
     if (!res || !res.ok) return;
     const sentAt = new Set(todo.map(e => e.at));
     crashWatchWrite(CRASH_LOG_KEY, crashLogNormalize(crashWatchRead(CRASH_LOG_KEY, [])).map(e => sentAt.has(e.at) ? {
@@ -44996,15 +45044,19 @@ const RhythmSongArt = ({
   const shownSrc = !large && src && typeof rhythmSongArtThumbSrc !== 'undefined' ? rhythmSongArtThumbSrc(song) : src;
   const initial = String(song && song.displayName || '♪').trim().charAt(0) || '♪';
   const zoomable = !!src && typeof onZoom === 'function';
-  const inner = React.createElement(React.Fragment, null, src ? React.createElement("img", {
+  const inner = React.createElement(React.Fragment, null, src ? React.createElement("img", _extends({
     src: shownSrc,
-    alt: "",
+    alt: ""
+  }, large ? {} : {
+    loading: 'lazy',
+    decoding: 'async'
+  }, {
     className: "absolute inset-0 h-full w-full object-cover",
     onError: shownSrc !== src ? e => {
       const el = e.currentTarget;
       if (el && el.getAttribute('src') !== src) el.setAttribute('src', src);
     } : undefined
-  }) : React.createElement("b", {
+  })) : React.createElement("b", {
     "aria-hidden": "true",
     className: `absolute inset-0 flex items-center justify-center font-black text-white/90 ${large ? 'text-5xl' : 'text-xl'}`,
     style: {
@@ -45459,6 +45511,7 @@ const RhythmSongSelect = ({
         }
       }
       loopReadyRef.current = true;
+      updateShadowLive();
     };
     put();
     let observer = null;
@@ -45475,9 +45528,43 @@ const RhythmSongSelect = ({
       loopReadyRef.current = false;
     };
   }, [loopEnabled, rows.length, state.sort, state.desc]);
+  const mainBlockRef = React.useRef(null);
+  const [mainBlockH, setMainBlockH] = React.useState(0);
+  const [shadowLive, setShadowLive] = React.useState('11');
+  const updateShadowLive = () => {
+    const el = listRef.current,
+      main = mainBlockRef.current;
+    if (!el || !main) return;
+    const lr = el.getBoundingClientRect(),
+      mr = main.getBoundingClientRect();
+    const near = Math.max(1200, el.clientHeight * 2);
+    const next = `${mr.top > lr.top - near ? 1 : 0}${mr.bottom < lr.bottom + near ? 1 : 0}`;
+    setShadowLive(old => old === next ? old : next);
+  };
+  React.useEffect(() => {
+    const el = mainBlockRef.current;
+    if (!el || !loopEnabled || typeof ResizeObserver !== 'function') return undefined;
+    const measure = () => {
+      const h = Math.round(el.getBoundingClientRect().height);
+      setMainBlockH(old => Math.abs(old - h) >= 1 ? h : old);
+      updateShadowLive();
+    };
+    measure();
+    let ro = null;
+    try {
+      ro = new ResizeObserver(measure);
+      ro.observe(el);
+    } catch (e) {
+      ro = null;
+    }
+    return () => {
+      if (ro) ro.disconnect();
+    };
+  }, [loopEnabled, rows.length]);
   const handleListScroll = () => {
     const el = listRef.current;
     rememberTop();
+    updateShadowLive();
     if (!el || !loopEnabled) return;
     if (!loopReadyRef.current) {
       if (el.scrollHeight <= el.clientHeight) return;
@@ -45490,8 +45577,17 @@ const RhythmSongSelect = ({
       const block = blockHeight(node);
       if (block <= 0) return;
       const top = node.scrollTop;
-      if (top < block * 0.5) node.scrollTop = top + block;else if (top > block * 1.5) node.scrollTop = top - block;
+      if (top < block * 0.5 || top > block * 1.5) {
+        const sync = typeof ReactDOM !== 'undefined' && ReactDOM && typeof ReactDOM.flushSync === 'function' ? ReactDOM.flushSync : f => f();
+        try {
+          sync(() => setShadowLive('11'));
+        } catch (e) {
+          setShadowLive('11');
+        }
+        node.scrollTop = top < block * 0.5 ? top + block : top - block;
+      }
       rememberTop();
+      updateShadowLive();
     }, 140);
   };
   React.useEffect(() => () => {
@@ -45577,9 +45673,25 @@ const RhythmSongSelect = ({
   }, []);
   const noteTight = noteFitShow && noteFit >= 1;
   const songRowsSpotKey = ['achievement', 'songLevel'].map(spot).join('|');
-  const songRowsList = React.useMemo(() => React.createElement("ul", {
+  const songRowsList = React.useMemo(() => React.createElement("div", {
     className: "space-y-0.5"
-  }, blocks.map(copy => rows.map(row => {
+  }, blocks.map(copy => copy !== 1 && mainBlockH > 0 && shadowLive[copy === 0 ? 0 : 1] !== '1' ? React.createElement("div", {
+    key: copy,
+    "aria-hidden": "true",
+    "data-rhythm-song-block": "shadow-idle",
+    style: {
+      height: `${mainBlockH}px`
+    }
+  }) : React.createElement("ul", {
+    key: copy,
+    ref: copy === 1 ? mainBlockRef : undefined,
+    "data-rhythm-song-block": copy === 1 ? 'main' : 'shadow',
+    className: "space-y-0.5",
+    style: copy !== 1 && mainBlockH > 0 ? {
+      contentVisibility: 'auto',
+      containIntrinsicSize: `${mainBlockH}px`
+    } : undefined
+  }, rows.map(row => {
     const entry = row.entry;
     const main = copy === 1;
     const selected = !!song && entry.songId === song.songId;
@@ -45721,7 +45833,7 @@ const RhythmSongSelect = ({
     }), "🏆", React.createElement("span", {
       className: "[@container(max-width:380px)]:hidden"
     }, " イベント対象"))))));
-  }))), [rows, blocks.length, song ? song.songId : '', bestRecords, difficultiesKey, difficulty ? difficulty.id : '', eventKey, favoritesKey, firstSongId, songLock ? songLock.owned : null, unlockAll, songRowsSpotKey, RHYTHM_BEAT_RANK_PASS.on]);
+  })))), [mainBlockH, shadowLive, rows, blocks.length, song ? song.songId : '', bestRecords, difficultiesKey, difficulty ? difficulty.id : '', eventKey, favoritesKey, firstSongId, songLock ? songLock.owned : null, unlockAll, songRowsSpotKey, RHYTHM_BEAT_RANK_PASS.on]);
   return React.createElement("div", {
     "data-rhythm-song-select": true,
     "data-rhythm-song-genre": genre ? genre.id : 'all',
@@ -52748,10 +52860,17 @@ const RhythmTapTest = ({
       timer = 0,
       lastKey = '';
     const toUrl = canvas => new Promise(resolve => {
+      const done = url => {
+        try {
+          canvas.width = 0;
+          canvas.height = 0;
+        } catch (e) {}
+        resolve(url);
+      };
       try {
-        canvas.toBlob(blob => resolve(blob ? URL.createObjectURL(blob) : null), 'image/png');
+        canvas.toBlob(blob => done(blob ? URL.createObjectURL(blob) : null), 'image/png');
       } catch (e) {
-        resolve(null);
+        done(null);
       }
     });
     const bake = async () => {
@@ -52760,7 +52879,7 @@ const RhythmTapTest = ({
       if (!(w > 0 && h > 0)) return;
       const cap = renderQualityStill === 'STANDARD' ? 1.25 : rhythmRenderQualityCap(renderQualityStill, 1.5);
       const scale = Math.min(cap, Math.max(1, Number(window.devicePixelRatio) || 1));
-      const key = `${w}x${h}@${scale}`;
+      const key = `${w}x${h}@${scale}/${stageBeamOn ? 1 : 0}${stageSparks}`;
       if (key === lastKey) return;
       lastKey = key;
       const canvasOf = (cw, ch) => {
@@ -52773,13 +52892,15 @@ const RhythmTapTest = ({
       };
       const bw = .38 * w,
         bh = 1.35 * h;
-      const beams = await Promise.all(RHYTHM_STAGE_BEAM_COLORS.map(color => {
+      const beams = stageBeamOn ? await Promise.all(RHYTHM_STAGE_BEAM_COLORS.map(color => {
         const [c, g] = canvasOf(bw, bh);
         if (!g) return null;
         rhythmDrawStageBeam(g, 0, 0, bw, bh, 0, color, 1);
         return toUrl(c);
-      }));
-      const sparks = await Promise.all(RHYTHM_STAGE_SPARKS.map(layer => {
+      })) : [];
+      const sparkWant = [stageSparks === 'MANY', stageSparks !== 'NONE'];
+      const sparks = await Promise.all(RHYTHM_STAGE_SPARKS.map((layer, i) => {
+        if (!sparkWant[i]) return '';
         const [c, g] = canvasOf(w, h * 2);
         if (!g) return null;
         const sprite = rhythmStageSparkSprite(layer, scale),
@@ -52787,7 +52908,7 @@ const RhythmTapTest = ({
         for (const [px, py] of layer.dots) for (const k of [0, 1]) g.drawImage(sprite, px / 100 * w - size / 2, py / 100 * h + k * h - size / 2, size, size);
         return toUrl(c);
       }));
-      const urls = [...beams, ...sparks];
+      const urls = [...beams, ...sparks.filter((u, i) => sparkWant[i])];
       if (!alive || urls.some(url => !url)) {
         urls.forEach(url => {
           if (url) URL.revokeObjectURL(url);
@@ -52815,7 +52936,7 @@ const RhythmTapTest = ({
       setStageImages(null);
       made.forEach(url => URL.revokeObjectURL(url));
     };
-  }, [stageFxOn, stageGl, renderQualityStill]);
+  }, [stageFxOn, stageGl, renderQualityStill, stageBeamOn, stageSparks]);
   const stageGlLiveRef = useRef(null);
   stageGlLiveRef.current = {
     tier: stageTierNow,

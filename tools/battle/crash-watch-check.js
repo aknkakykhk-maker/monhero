@@ -92,23 +92,32 @@ const ok = (cond, msg) => { console.log(`${cond ? 'OK' : 'NG'}: ${msg}`); if (!c
       await ctx.close();
     }
     // ⑦ 落ちた記録を crash_reports 表へ送る(2026-12-10 r1210-027)。送る項目は決めた物だけ・送れたら二度と送らない・送れなければ次の起動で
-    for (const status of [201, 404]) {
-      const { ctx, page, errors, toHome } = await boot({ v: 1, open: true, screen: 'RHYTHM_PLAY', mode: '', since: now - 24 * 60000, beat: now - 60000, mem: 179, song: 'melo_saudade', ver: '2026-12-10 08:47' });
+    //   (2026-12-12 r1210-002 落ちる直前の足あと trail を足した。trail 列がまだ無い表(400)なら trail を外して送り直す)
+    const TRAIL = '390x844@3;1380 HOME m60 n600 i20 c0;1395 ♪melo_saudade;1410 RHYTHM_PLAY m70 n2000 i30 c3.1';
+    for (const status of [201, 404, 'noTrail']) {
+      const { ctx, page, errors, toHome } = await boot({ v: 1, open: true, screen: 'RHYTHM_PLAY', mode: '', since: now - 24 * 60000, beat: now - 60000, mem: 179, song: 'melo_saudade', ver: '2026-12-10 08:47', trail: TRAIL });
       const bodies = [];
-      await page.route('**/rest/v1/crash_reports', (route) => { bodies.push(route.request().postData()); route.fulfill({ status, contentType: 'application/json', body: status === 201 ? '' : '{"message":"not found"}' }); });
+      await page.route('**/rest/v1/crash_reports', (route) => { const b = route.request().postData(); bodies.push(b);
+        const st = status === 'noTrail' ? (/"trail"/.test(b) ? 400 : 201) : status;
+        route.fulfill({ status: st, contentType: 'application/json', body: st === 201 ? '' : '{"message":"x"}' }); });
       await toHome();
       await page.waitForTimeout(9000);
       const rows = bodies.length ? JSON.parse(bodies[0]) : [];
-      const KEYS = 'build,crashed_at,device,device_gb,heap_limit_mb,mem_mb,mode,played_sec,screen,song';
+      const KEYS = 'build,crashed_at,device,device_gb,heap_limit_mb,mem_mb,mode,played_sec,screen,song,trail';
       const log = await page.evaluate(() => JSON.parse(localStorage.getItem('mh_crash_log_v1') || '[]'));
       if (status === 201) {
         ok(bodies.length === 1 && rows.length === 1, `⑦ 落ちた記録を1回・1件送る(${bodies.length}回)`);
         ok(rows[0] && Object.keys(rows[0]).sort().join(',') === KEYS, `⑦ 送るのは決めた項目だけ(名前・セーブデータを入れない)(${rows[0] && Object.keys(rows[0]).sort().join(',')})`);
         ok(rows[0] && rows[0].screen === 'RHYTHM_PLAY' && rows[0].song === 'melo_saudade' && rows[0].mem_mb === 179 && rows[0].played_sec === 23 * 60 && rows[0].build === '2026-12-10 08:47',
           `⑦ 画面・曲・メモリ・遊んでいた時間・落ちた版が入る(${JSON.stringify(rows[0] || {}).slice(0, 160)})`);
+        ok(rows[0] && rows[0].trail === TRAIL, `⑦ 落ちる直前の足あとも送る(${rows[0] && String(rows[0].trail).slice(0, 60)})`);
         ok(log.length === 1 && log[0].sent === true, '⑦ 送れたら記録に sent を付ける(二度と送らない)');
         await toHome(); await page.waitForTimeout(9000);
         ok(bodies.length === 1, `⑦ 読み込み直しても送り直さない(${bodies.length}回)`);
+      } else if (status === 'noTrail') {
+        const second = bodies[1] ? JSON.parse(bodies[1]) : [];
+        ok(bodies.length === 2 && second[0] && !('trail' in second[0]) && Object.keys(second[0]).length === KEYS.split(',').length - 1 && log[0] && log[0].sent === true,
+          `⑦ trail の列がまだ無い表には、trail を外して送り直す(${bodies.length}回)`);
       } else {
         ok(bodies.length === 1 && log.length === 1 && log[0].sent === false, '⑦ 表がまだ無い・送れないときは印を付けない(次の起動でまた送る)');
       }
@@ -123,6 +132,7 @@ const ok = (cond, msg) => { console.log(`${cond ? 'OK' : 'NG'}: ${msg}`); if (!c
       await page.waitForTimeout(1500);
       const w = await page.evaluate(() => JSON.parse(localStorage.getItem('mh_crash_watch_v1') || 'null'));
       ok(w && w.song === 'melo_saudade' && typeof w.ver === 'string' && w.ver.length > 0, `⑧ 最後に鳴らした曲とゲームの版を書く(${w && w.song}・${w && w.ver})`);
+      ok(w && typeof w.trail === 'string' && /♪melo_saudade/.test(w.trail) && / HOME(\/\S+)? m/.test(w.trail) && w.trail.length <= 1500, `⑧ 足あとに画面と曲が残る(${w && String(w.trail).slice(0, 80)})`);
       await ctx.close();
     }
     // ③

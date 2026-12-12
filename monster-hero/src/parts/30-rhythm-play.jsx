@@ -2123,7 +2123,8 @@ const RhythmTapTest=({song,difficulty,settings:settingsIn,bestRecord,monsterEntr
     const host=stageHostRef.current;
     if(!host||!stageFxOn||stageGl||typeof window==='undefined'||typeof document==='undefined')return undefined;
     let alive=true,made=[],timer=0,lastKey='';
-    const toUrl=canvas=>new Promise(resolve=>{try{canvas.toBlob(blob=>resolve(blob?URL.createObjectURL(blob):null),'image/png');}catch(e){resolve(null);}});
+    // 焼き終えた板は大きさ0にして、ごみ集めを待たずに中身を手放す(画面の2倍の高さの板が曲ごとに残らないように)
+    const toUrl=canvas=>new Promise(resolve=>{const done=url=>{try{canvas.width=0;canvas.height=0;}catch(e){}resolve(url);};try{canvas.toBlob(blob=>done(blob?URL.createObjectURL(blob):null),'image/png');}catch(e){done(null);}});
     const bake=async()=>{
       const w=host.clientWidth,h=host.clientHeight;
       if(!(w>0&&h>0))return;
@@ -2131,19 +2132,23 @@ const RhythmTapTest=({song,difficulty,settings:settingsIn,bestRecord,monsterEntr
       // 画質「標準」は1.25倍、「省電力」は1倍
       const cap=renderQualityStill==='STANDARD'?1.25:rhythmRenderQualityCap(renderQualityStill,1.5);
       const scale=Math.min(cap,Math.max(1,Number(window.devicePixelRatio)||1));
-      const key=`${w}x${h}@${scale}`;
+      // 出す物だけ焼く(2026-12-11 r1210-002 Android で落ちる件): 光だけなら粒を、粒が「少し」なら奥の粒を作らない。
+      //   粒の板は画面の2倍の高さで、出さない分まで作ると GPU の置き場を無駄に使う
+      const key=`${w}x${h}@${scale}/${stageBeamOn?1:0}${stageSparks}`;
       if(key===lastKey)return;
       lastKey=key;
       const canvasOf=(cw,ch)=>{const c=document.createElement('canvas');c.width=Math.max(1,Math.round(cw*scale));c.height=Math.max(1,Math.round(ch*scale));const g=c.getContext('2d');if(g)g.setTransform(scale,0,0,scale,0,0);return [c,g];};
       const bw=.38*w,bh=1.35*h;
-      const beams=await Promise.all(RHYTHM_STAGE_BEAM_COLORS.map(color=>{const [c,g]=canvasOf(bw,bh);if(!g)return null;rhythmDrawStageBeam(g,0,0,bw,bh,0,color,1);return toUrl(c);}));
-      const sparks=await Promise.all(RHYTHM_STAGE_SPARKS.map(layer=>{
+      const beams=stageBeamOn?await Promise.all(RHYTHM_STAGE_BEAM_COLORS.map(color=>{const [c,g]=canvasOf(bw,bh);if(!g)return null;rhythmDrawStageBeam(g,0,0,bw,bh,0,color,1);return toUrl(c);})):[];
+      const sparkWant=[stageSparks==='MANY',stageSparks!=='NONE'];
+      const sparks=await Promise.all(RHYTHM_STAGE_SPARKS.map((layer,i)=>{
+        if(!sparkWant[i])return '';
         const [c,g]=canvasOf(w,h*2);if(!g)return null;
         const sprite=rhythmStageSparkSprite(layer,scale),size=sprite.width/scale;
         for(const [px,py] of layer.dots)for(const k of [0,1])g.drawImage(sprite,px/100*w-size/2,py/100*h+k*h-size/2,size,size);
         return toUrl(c);
       }));
-      const urls=[...beams,...sparks];
+      const urls=[...beams,...sparks.filter((u,i)=>sparkWant[i])];
       if(!alive||urls.some(url=>!url)){urls.forEach(url=>{if(url)URL.revokeObjectURL(url);});return;}
       const old=made;made=urls;
       setStageImages({beams,sparks});
@@ -2154,7 +2159,7 @@ const RhythmTapTest=({song,difficulty,settings:settingsIn,bestRecord,monsterEntr
     const observer=typeof ResizeObserver!=='undefined'?new ResizeObserver(()=>{clearTimeout(timer);timer=setTimeout(bake,150);}):null;
     if(observer)observer.observe(host);
     return()=>{alive=false;clearTimeout(timer);if(observer)observer.disconnect();setStageImages(null);made.forEach(url=>URL.revokeObjectURL(url));};
-  },[stageFxOn,stageGl,renderQualityStill]);
+  },[stageFxOn,stageGl,renderQualityStill,stageBeamOn,stageSparks]);
   // WebGL 版のライブ背景を動かす。色の段と演出の有無は毎回の描画でここから読む(描き直しの輪を作り直さない)
   // live … 「ライブ」のとき、曲の拍(RHYTHM_SONG_BEATS)。曲の時刻は毎フレームの処理(tick)が stageClockRef へ書く
   // art … 背景の絵の濃さ(「おだやか」は薄め)。これも毎回の描画で読むので、演出の段階が変わっても背景を作り直さない(2026-09-27)。

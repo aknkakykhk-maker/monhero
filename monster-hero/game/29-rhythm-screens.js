@@ -1862,15 +1862,19 @@ const RhythmSongArt = ({
   const shownSrc = !large && src && typeof rhythmSongArtThumbSrc !== 'undefined' ? rhythmSongArtThumbSrc(song) : src;
   const initial = String(song && song.displayName || '♪').trim().charAt(0) || '♪';
   const zoomable = !!src && typeof onZoom === 'function';
-  const inner = React.createElement(React.Fragment, null, src ? React.createElement("img", {
+  const inner = React.createElement(React.Fragment, null, src ? React.createElement("img", _extends({
     src: shownSrc,
-    alt: "",
+    alt: ""
+  }, large ? {} : {
+    loading: 'lazy',
+    decoding: 'async'
+  }, {
     className: "absolute inset-0 h-full w-full object-cover",
     onError: shownSrc !== src ? e => {
       const el = e.currentTarget;
       if (el && el.getAttribute('src') !== src) el.setAttribute('src', src);
     } : undefined
-  }) : React.createElement("b", {
+  })) : React.createElement("b", {
     "aria-hidden": "true",
     className: `absolute inset-0 flex items-center justify-center font-black text-white/90 ${large ? 'text-5xl' : 'text-xl'}`,
     style: {
@@ -2325,6 +2329,7 @@ const RhythmSongSelect = ({
         }
       }
       loopReadyRef.current = true;
+      updateShadowLive();
     };
     put();
     let observer = null;
@@ -2341,9 +2346,43 @@ const RhythmSongSelect = ({
       loopReadyRef.current = false;
     };
   }, [loopEnabled, rows.length, state.sort, state.desc]);
+  const mainBlockRef = React.useRef(null);
+  const [mainBlockH, setMainBlockH] = React.useState(0);
+  const [shadowLive, setShadowLive] = React.useState('11');
+  const updateShadowLive = () => {
+    const el = listRef.current,
+      main = mainBlockRef.current;
+    if (!el || !main) return;
+    const lr = el.getBoundingClientRect(),
+      mr = main.getBoundingClientRect();
+    const near = Math.max(1200, el.clientHeight * 2);
+    const next = `${mr.top > lr.top - near ? 1 : 0}${mr.bottom < lr.bottom + near ? 1 : 0}`;
+    setShadowLive(old => old === next ? old : next);
+  };
+  React.useEffect(() => {
+    const el = mainBlockRef.current;
+    if (!el || !loopEnabled || typeof ResizeObserver !== 'function') return undefined;
+    const measure = () => {
+      const h = Math.round(el.getBoundingClientRect().height);
+      setMainBlockH(old => Math.abs(old - h) >= 1 ? h : old);
+      updateShadowLive();
+    };
+    measure();
+    let ro = null;
+    try {
+      ro = new ResizeObserver(measure);
+      ro.observe(el);
+    } catch (e) {
+      ro = null;
+    }
+    return () => {
+      if (ro) ro.disconnect();
+    };
+  }, [loopEnabled, rows.length]);
   const handleListScroll = () => {
     const el = listRef.current;
     rememberTop();
+    updateShadowLive();
     if (!el || !loopEnabled) return;
     if (!loopReadyRef.current) {
       if (el.scrollHeight <= el.clientHeight) return;
@@ -2356,8 +2395,17 @@ const RhythmSongSelect = ({
       const block = blockHeight(node);
       if (block <= 0) return;
       const top = node.scrollTop;
-      if (top < block * 0.5) node.scrollTop = top + block;else if (top > block * 1.5) node.scrollTop = top - block;
+      if (top < block * 0.5 || top > block * 1.5) {
+        const sync = typeof ReactDOM !== 'undefined' && ReactDOM && typeof ReactDOM.flushSync === 'function' ? ReactDOM.flushSync : f => f();
+        try {
+          sync(() => setShadowLive('11'));
+        } catch (e) {
+          setShadowLive('11');
+        }
+        node.scrollTop = top < block * 0.5 ? top + block : top - block;
+      }
       rememberTop();
+      updateShadowLive();
     }, 140);
   };
   React.useEffect(() => () => {
@@ -2443,9 +2491,25 @@ const RhythmSongSelect = ({
   }, []);
   const noteTight = noteFitShow && noteFit >= 1;
   const songRowsSpotKey = ['achievement', 'songLevel'].map(spot).join('|');
-  const songRowsList = React.useMemo(() => React.createElement("ul", {
+  const songRowsList = React.useMemo(() => React.createElement("div", {
     className: "space-y-0.5"
-  }, blocks.map(copy => rows.map(row => {
+  }, blocks.map(copy => copy !== 1 && mainBlockH > 0 && shadowLive[copy === 0 ? 0 : 1] !== '1' ? React.createElement("div", {
+    key: copy,
+    "aria-hidden": "true",
+    "data-rhythm-song-block": "shadow-idle",
+    style: {
+      height: `${mainBlockH}px`
+    }
+  }) : React.createElement("ul", {
+    key: copy,
+    ref: copy === 1 ? mainBlockRef : undefined,
+    "data-rhythm-song-block": copy === 1 ? 'main' : 'shadow',
+    className: "space-y-0.5",
+    style: copy !== 1 && mainBlockH > 0 ? {
+      contentVisibility: 'auto',
+      containIntrinsicSize: `${mainBlockH}px`
+    } : undefined
+  }, rows.map(row => {
     const entry = row.entry;
     const main = copy === 1;
     const selected = !!song && entry.songId === song.songId;
@@ -2587,7 +2651,7 @@ const RhythmSongSelect = ({
     }), "🏆", React.createElement("span", {
       className: "[@container(max-width:380px)]:hidden"
     }, " イベント対象"))))));
-  }))), [rows, blocks.length, song ? song.songId : '', bestRecords, difficultiesKey, difficulty ? difficulty.id : '', eventKey, favoritesKey, firstSongId, songLock ? songLock.owned : null, unlockAll, songRowsSpotKey, RHYTHM_BEAT_RANK_PASS.on]);
+  })))), [mainBlockH, shadowLive, rows, blocks.length, song ? song.songId : '', bestRecords, difficultiesKey, difficulty ? difficulty.id : '', eventKey, favoritesKey, firstSongId, songLock ? songLock.owned : null, unlockAll, songRowsSpotKey, RHYTHM_BEAT_RANK_PASS.on]);
   return React.createElement("div", {
     "data-rhythm-song-select": true,
     "data-rhythm-song-genre": genre ? genre.id : 'all',
