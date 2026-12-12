@@ -4658,6 +4658,36 @@ const beatQuestFuseGear = (uids, slot) => BEAT_QUEST_STORE.update(s => {
     }
   };
 });
+const beatQuestInheritGear = (fromUid, inscId, toUid) => BEAT_QUEST_STORE.update(s => {
+  const r = beatQuestInherit(s.gear, s.loadout, s.mats, fromUid, inscId, toUid);
+  if (!r) return null;
+  const gear = beatQuestNormalizeGear(r.gear);
+  return {
+    gear,
+    mats: beatQuestNormalizeMats(r.mats),
+    loadout: beatQuestNormalizeLoadout(s.loadout, gear),
+    forge: {
+      uid: toUid,
+      result: 'inherit',
+      made: inscId,
+      n: (s.forge && s.forge.n || 0) + 1
+    }
+  };
+});
+const beatQuestRerollGear = (uid, inscId) => BEAT_QUEST_STORE.update(s => {
+  const r = beatQuestReroll(s.gear, s.mats, uid, inscId);
+  if (!r) return null;
+  return {
+    gear: beatQuestNormalizeGear(r.gear),
+    mats: beatQuestNormalizeMats(r.mats),
+    forge: {
+      uid,
+      result: 'reroll',
+      made: r.made.id,
+      n: (s.forge && s.forge.n || 0) + 1
+    }
+  };
+});
 const beatQuestSalvageGear = uids => BEAT_QUEST_STORE.update(s => {
   const r = beatQuestSalvage(s.gear, s.loadout, s.mats, uids);
   if (!r) return null;

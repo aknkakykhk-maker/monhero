@@ -2096,7 +2096,8 @@ const BEAT_QUEST_FORGE = Object.freeze({
   fuseUp: Object.freeze({
     N: 'U',
     U: 'R'
-  })
+  }),
+  rerollMul: 3
 });
 const BEAT_QUEST_MATS_KEY = 'mh_beat_quest_mats_v1';
 const beatQuestMatNum = v => Number.isFinite(v) ? Math.max(0, Math.min(9999999, Math.floor(v))) : 0;
@@ -2240,6 +2241,64 @@ const beatQuestFuse = (gear, loadout, uids, slot, newUid, rnd = Math.random) => 
     },
     base: base.id,
     uid: newUid
+  };
+};
+const beatQuestInscSlots = it => BEAT_QUEST_INSC_SLOTS + (it && it.lb ? 1 : 0);
+const beatQuestRerollCost = it => it ? (BEAT_QUEST_FORGE.salvage[it.rarity] || 0) * BEAT_QUEST_FORGE.rerollMul : 0;
+const beatQuestInheritDonors = (gear, loadout, toUid) => {
+  const worn = new Set(Object.values(loadout || {}).flatMap(v => Object.values(v)));
+  return gear.items.filter(x => x.uid !== toUid && !x.lock && !worn.has(x.uid) && Array.isArray(x.insc) && x.insc.length);
+};
+const beatQuestInherit = (gear, loadout, mats, fromUid, inscId, toUid) => {
+  const to = gear.items.find(x => x.uid === toUid),
+    from = beatQuestInheritDonors(gear, loadout, toUid).find(x => x.uid === fromUid);
+  const x = from && from.insc.find(y => y.id === inscId),
+    have = to && to.insc || [];
+  if (!to || !x || have.some(y => y.id === inscId) || have.length >= beatQuestInscSlots(to)) return null;
+  const cost = beatQuestRerollCost(from);
+  if (mats.shard < cost) return null;
+  return {
+    gear: {
+      items: gear.items.filter(y => y.uid !== fromUid).map(y => y.uid === toUid ? {
+        ...y,
+        insc: [...have, {
+          id: x.id,
+          v: x.v
+        }]
+      } : y)
+    },
+    mats: {
+      ...mats,
+      shard: mats.shard - cost
+    }
+  };
+};
+const beatQuestReroll = (gear, mats, uid, inscId, rnd = Math.random) => {
+  const it = gear.items.find(x => x.uid === uid),
+    have = it && it.insc || [],
+    at = have.findIndex(y => y.id === inscId);
+  const cost = beatQuestRerollCost(it);
+  if (!it || at < 0 || mats.shard < cost) return null;
+  const pool = BEAT_QUEST_INSCS.filter(d => d.live && !have.some(y => y.id === d.id));
+  if (!pool.length) return null;
+  const d = pool[Math.floor(rnd() * pool.length) % pool.length],
+    rule = BEAT_QUEST_INSC_RULE[it.rarity] || BEAT_QUEST_INSC_RULE.N;
+  const next = {
+    id: d.id,
+    v: Math.max(1, Math.round(d.max * (rule.lo + rnd() * (rule.hi - rule.lo))))
+  };
+  return {
+    gear: {
+      items: gear.items.map(y => y.uid === uid ? {
+        ...y,
+        insc: have.map((z, i) => i === at ? next : z)
+      } : y)
+    },
+    mats: {
+      ...mats,
+      shard: mats.shard - cost
+    },
+    made: next
   };
 };
 const BEAT_QUEST_UID_RE = /^[\w-]{1,40}$/;
@@ -4234,6 +4293,19 @@ const BEAT_QUEST_GEAR_CSS = `
 .mhqg-list.inner{border:1px solid #343e66;border-radius:12px;background:#10162c;flex:1 1 0;min-height:60px;padding-bottom:0}
 .mhqg-forge .mhqg-grid{padding:8px}
 @media (max-width:340px){.mhqg-line small{width:auto}.mhqg-forge{gap:6px}}
+.mhqg-chips{display:flex;flex-wrap:wrap;gap:4px;margin:3px 0 0}
+.mhqg-chips span,.mhqg-chips button{font-size:11px;font-weight:700;line-height:24px;height:24px;padding:0 6px;border:1px solid #55618a;border-radius:8px;background:#10162c;color:#eef2ff;white-space:nowrap;position:relative}
+.mhqg-chips button{height:44px;line-height:42px;min-width:44px;padding:0 10px;font-size:13px;box-shadow:0 2px 0 #05070f}
+.mhqg-chips button[aria-pressed="true"]{border:2px solid #fde047;color:#fde047;background:#060914;box-shadow:inset 0 2px 0 #000}
+.mhqg-chips button:disabled{color:#6b7694;border-color:#2a3350;box-shadow:none}
+.mhqg-chips .hot{border:2px solid #fde047;color:#fde047}
+.mhqg-chips .none{color:#9aa6c8;border-color:#343e66;min-width:36px;text-align:center}
+.mhqg-note{margin:0;font-size:11px;color:#9aa6c8;text-align:center;white-space:nowrap;flex:none}
+.mhqg-rows.pick button{display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;min-height:44px;padding:0 10px;border:0;border-top:1px solid #232b4a;background:none;color:inherit;font-size:13px;font-weight:700;white-space:nowrap}
+.mhqg-rows.pick button:first-child{border-top:0}
+.mhqg-rows.pick button[aria-pressed="true"]{background:#060914;outline:2px solid #fde047;outline-offset:-2px}
+.mhqg-rows.pick button.hot b{color:#fde047}
+.mhqg-tabs button{letter-spacing:-.3px}
 @media (max-width:340px){.mhqg-rate b{font-size:20px}}
 @media (max-width:340px){.mhqg-grid.g5{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media (max-width:340px){.mhqg{--g:10px}.mhqg-who button{min-height:48px;font-size:11px;padding:0 6px;gap:4px}.mhqg-who img{width:30px;height:30px}.mhqg-stats b{font-size:16px;line-height:20px}.mhqg-slots p{font-size:10px;letter-spacing:-.5px}.mhqg-d .top .mhqg-tile{width:60px}}
@@ -4805,8 +4877,35 @@ const BeatQuestGearForge = ({
     ok: '成功',
     fail: '失敗',
     evolve: '進化',
-    limit: '突破'
+    limit: '突破',
+    inherit: '継承',
+    reroll: '作り直し'
   }[result] || '';
+  const insc = it.insc || [],
+    slotsN = beatQuestInscSlots(it),
+    free = insc.length < slotsN;
+  const donors = beatQuestInheritDonors(st.gear, st.loadout, it.uid);
+  const [donorUid, setDonorUid] = React.useState(''),
+    [giveId, setGiveId] = React.useState(''),
+    [reId, setReId] = React.useState(''),
+    [reSure, setReSure] = React.useState(false);
+  const donor = donors.find(x => x.uid === donorUid) || null;
+  const give = donor && donor.insc.find(x => x.id === giveId) ? giveId : '';
+  const giveOk = x => free && !insc.some(y => y.id === x.id);
+  const inhCost = donor ? beatQuestRerollCost(donor) : 0,
+    inhOk = !!give && giveOk({
+      id: give
+    }) && st.mats.shard >= inhCost;
+  const reCost = beatQuestRerollCost(it),
+    rePick = insc.some(x => x.id === reId) ? reId : '',
+    reOk = !!rePick && st.mats.shard >= reCost;
+  const inscChip = (x, o = {}) => {
+    const d = BEAT_QUEST_INSC_BY_ID[x.id];
+    return React.createElement("span", {
+      key: x.id,
+      className: `num${o.hot ? ' hot' : ''}`
+    }, d ? d.name : '', " +", x.v, "%");
+  };
   const mat = (icon, name, have, need) => React.createElement("div", null, icon, React.createElement("span", null, name, React.createElement("small", {
     className: "num"
   }, React.createElement("b", {
@@ -4834,7 +4933,7 @@ const BeatQuestGearForge = ({
   })), React.createElement("div", {
     className: "mhqg-tabs",
     "data-beat-quest-gear-forge-tabs": true
-  }, [['plus', '強化'], ['star', '進化'], ['limit', '限界突破']].map(([id, name]) => React.createElement("button", {
+  }, [['plus', '強化'], ['star', '進化'], ['limit', '限界突破'], ['inherit', '継承'], ['reroll', '作り直し']].map(([id, name]) => React.createElement("button", {
     key: id,
     type: "button",
     "data-beat-quest-gear-forge-tab": id,
@@ -4845,7 +4944,7 @@ const BeatQuestGearForge = ({
     }
   }, name))), React.createElement("div", {
     className: "mhqg-forge"
-  }, React.createElement("div", {
+  }, mode === 'inherit' ? null : React.createElement("div", {
     className: `mhqg-stage${star > 1 ? ' lit' : ''}`,
     "data-beat-quest-gear-stage": true
   }, React.createElement("p", {
@@ -4912,7 +5011,7 @@ const BeatQuestGearForge = ({
     className: "mhqg-warn"
   }, "+", BEAT_QUEST_FORGE.plusMax, " まで鍛えると進化できる(いま +", plus, ")") : !evOk ? React.createElement("p", {
     className: "mhqg-warn"
-  }, "素材が足りない(進化の石はボスが落とす)") : null) : React.createElement(React.Fragment, null, React.createElement("div", {
+  }, "素材が足りない(進化の石はボスが落とす)") : null) : mode === 'limit' ? React.createElement(React.Fragment, null, React.createElement("div", {
     className: "mhqg-step"
   }, React.createElement("small", null, "限界突破"), it.lb ? React.createElement("span", {
     className: "to"
@@ -4936,7 +5035,103 @@ const BeatQuestGearForge = ({
     className: "cost"
   }, "重ねた装備は消える"))) : React.createElement("p", {
     className: "mhqg-warn"
-  }, "同じ装備がもう1つ要る(付けていない・鍵なしの物)"))), React.createElement("div", {
+  }, "同じ装備がもう1つ要る(付けていない・鍵なしの物)")) : mode === 'inherit' ? React.createElement(React.Fragment, null, React.createElement("div", {
+    className: "mhqg-pair",
+    "data-beat-quest-gear-inherit-to": true
+  }, React.createElement(BeatQuestGearTile, {
+    it: {
+      ...it,
+      lock: false
+    }
+  }), React.createElement("div", null, React.createElement("small", null, "受ける装備(空き枠 ", slotsN - insc.length, ")"), React.createElement("b", null, beatQuestItemName(it)), React.createElement("p", {
+    className: "mhqg-chips"
+  }, insc.map(x => inscChip(x, {
+    hot: result === 'inherit' && flash.made === x.id
+  })), give && giveOk({
+    id: give
+  }) ? inscChip(donor.insc.find(x => x.id === give), {
+    hot: true
+  }) : null, Array.from({
+    length: Math.max(0, slotsN - insc.length - (give && giveOk({
+      id: give
+    }) ? 1 : 0))
+  }, (_, i) => React.createElement("span", {
+    key: `e${i}`,
+    className: "none"
+  }, "—"))))), !free ? React.createElement("p", {
+    className: "mhqg-warn"
+  }, "刻印の空き枠が無い(限界突破で1つ増える)") : donor ? React.createElement("div", {
+    className: "mhqg-pair",
+    "data-beat-quest-gear-inherit-from": true
+  }, React.createElement(BeatQuestGearTile, {
+    it: donor,
+    onClick: () => {
+      setDonorUid('');
+      setGiveId('');
+    }
+  }), React.createElement("div", null, React.createElement("small", null, "渡す装備 ・ 移す刻印を選ぶ"), React.createElement("b", null, beatQuestItemName(donor)), React.createElement("p", {
+    className: "mhqg-chips"
+  }, donor.insc.map(x => {
+    const d = BEAT_QUEST_INSC_BY_ID[x.id];
+    return React.createElement("button", {
+      key: x.id,
+      type: "button",
+      "data-beat-quest-gear-inherit-insc": x.id,
+      "aria-pressed": give === x.id,
+      disabled: !giveOk(x),
+      onClick: () => setGiveId(x.id),
+      className: "num"
+    }, d ? d.name : '', " +", x.v, "%");
+  })))) : React.createElement("p", {
+    className: "mhqg-note"
+  }, "渡す装備を選ぶ(刻印を持つ・付けていない・鍵なしの物)"), free && donor ? React.createElement("p", {
+    className: "mhqg-warn"
+  }, "渡す装備「", beatQuestItemName(donor), "」は消える") : null, free && donor ? React.createElement("div", {
+    className: "mhqg-mats"
+  }, mat(BQG_SHARD, 'かけら', st.mats.shard, inhCost)) : null, free ? React.createElement("div", {
+    className: "mhqg-list inner"
+  }, donors.length ? React.createElement("div", {
+    className: "mhqg-grid"
+  }, donors.map(x => React.createElement(BeatQuestGearTile, {
+    key: x.uid,
+    "data-beat-quest-gear-uid": x.uid,
+    it: x,
+    on: donorUid === x.uid,
+    onClick: () => {
+      setDonorUid(x.uid);
+      setGiveId('');
+    }
+  }))) : React.createElement("p", {
+    className: "mhqg-none"
+  }, "渡せる装備が無い")) : null) : React.createElement(React.Fragment, null, React.createElement("div", {
+    className: "mhqg-step"
+  }, React.createElement("small", null, "作り直し"), React.createElement("span", {
+    className: "to"
+  }, rePick ? `${BEAT_QUEST_INSC_BY_ID[rePick].name} を別の刻印へ` : '刻印を1つ選ぶ')), insc.length ? React.createElement("div", {
+    className: "mhqg-rows pick",
+    "data-beat-quest-gear-reroll-rows": true
+  }, insc.map(x => {
+    const d = BEAT_QUEST_INSC_BY_ID[x.id];
+    return React.createElement("button", {
+      key: x.id,
+      type: "button",
+      "data-beat-quest-gear-reroll-insc": x.id,
+      "aria-pressed": rePick === x.id,
+      className: result === 'reroll' && flash.made === x.id ? 'hot' : '',
+      onClick: () => {
+        setReId(x.id);
+        setReSure(false);
+      }
+    }, React.createElement("span", null, d ? d.name : ''), React.createElement("b", {
+      className: "num"
+    }, "+", x.v, "%"));
+  })) : React.createElement("p", {
+    className: "mhqg-warn"
+  }, "この装備は刻印を持っていない"), insc.length ? React.createElement("div", {
+    className: "mhqg-mats"
+  }, mat(BQG_SHARD, 'かけら', st.mats.shard, reCost)) : null, rePick ? React.createElement("p", {
+    className: "mhqg-warn"
+  }, "選んだ刻印は消え、別の種類が付く(前には戻せない)") : null)), React.createElement("div", {
     className: "mhqg-ft"
   }, mode === 'plus' ? React.createElement(PlateButton, {
     "data-beat-quest-gear-enhance": true,
@@ -4955,11 +5150,31 @@ const BeatQuestGearForge = ({
     "data-beat-quest-gear-evolve": true,
     disabled: !evOk,
     onClick: () => void beatQuestEvolveGear(it.uid)
-  }, "進化する") : React.createElement(PlateButton, {
+  }, "進化する") : mode === 'limit' ? React.createElement(PlateButton, {
     "data-beat-quest-gear-limit": true,
     disabled: !!it.lb || !fodder,
     onClick: () => void beatQuestLimitGear(it.uid)
-  }, "限界突破する")));
+  }, "限界突破する") : mode === 'inherit' ? React.createElement(PlateButton, {
+    "data-beat-quest-gear-inherit": true,
+    disabled: !inhOk,
+    onClick: () => {
+      void beatQuestInheritGear(donor.uid, give, it.uid);
+      setDonorUid('');
+      setGiveId('');
+    }
+  }, "継承する") : React.createElement(PlateButton, {
+    "data-beat-quest-gear-reroll": true,
+    disabled: !reOk,
+    onClick: () => {
+      if (!reSure) {
+        setReSure(true);
+        return;
+      }
+      void beatQuestRerollGear(it.uid, rePick);
+      setReId('');
+      setReSure(false);
+    }
+  }, reSure ? '本当に作り直す' : '作り直す')));
 };
 const BeatQuestGearFuse = ({
   st,
@@ -6547,327 +6762,3 @@ function MultiStampShopList({
     onClose: () => setEdit(false)
   }));
 }
-const raidRhythmClampTier = (adapter, tierIndex) => Math.min(Math.max(Math.floor(Number(tierIndex) || 0), 0), Math.max(0, (adapter && adapter.tierCount || 1) - 1));
-const raidRhythmDamageOf = (adapter, result, difficulty) => adapter && typeof adapter.damageOf === 'function' ? adapter.damageOf(result, difficulty) : raidJackRhythmDamageOf(result, difficulty);
-const raidRhythmBannerOf = (adapter, tierIndex) => adapter ? {
-  icon: adapter.icon || '🎃',
-  tierName: adapter.tierAt(raidRhythmClampTier(adapter, tierIndex)).name
-} : null;
-const raidRhythmLifeInfo = async (adapter, tierIndex, eventId) => {
-  try {
-    const totals = await Promise.race([adapter.fetchTotals(eventId), new Promise(resolve => setTimeout(() => resolve(null), 4000))]);
-    const tierDef = adapter.tierAt(tierIndex);
-    const done = totals ? adapter.doneOf(totals, tierIndex) : 0;
-    const pumpkin = adapter.infiniteAt(totals, tierIndex);
-    return {
-      lifeBefore: totals ? pumpkin ? tierDef.hp : Math.max(0, tierDef.hp - done) : null,
-      pumpkin
-    };
-  } catch (e) {
-    return null;
-  }
-};
-const raidRhythmBeginRun = async (adapter, tierIndex, nowMs = Date.now()) => {
-  let hitId = null;
-  let eventId = adapter.eventId;
-  if (typeof adapter.begin === 'function') {
-    let t = null;
-    try {
-      t = await adapter.begin();
-    } catch (e) {
-      t = null;
-    }
-    if (!t || t.ok !== true || typeof t.hitId !== 'string' || !t.hitId) return {
-      run: null,
-      reason: 'none'
-    };
-    hitId = t.hitId;
-    if (typeof t.eventId === 'string' && t.eventId) eventId = t.eventId;
-  } else {
-    const used = await adapter.useCount(nowMs);
-    if (used !== 'ok') return {
-      run: null,
-      reason: used === 'none' ? 'none' : 'saveFailed'
-    };
-    hitId = raidJackMakeHitId();
-  }
-  const run = {
-    adapter,
-    tierIndex: raidRhythmClampTier(adapter, tierIndex),
-    hitId,
-    eventId,
-    finished: false,
-    completing: false,
-    promise: null,
-    lifePromise: null
-  };
-  run.lifePromise = raidRhythmLifeInfo(adapter, run.tierIndex, eventId);
-  return {
-    run,
-    reason: 'ok'
-  };
-};
-const raidRhythmFxOf = (run, info, result, difficulty) => {
-  const adapter = run.adapter;
-  const tier = adapter.tierAt(run.tierIndex);
-  return {
-    key: `${run.hitId}`,
-    tierIndex: run.tierIndex,
-    tierName: info && info.pumpkin ? adapter.infiniteName : tier.name,
-    score: Math.max(0, Math.floor(Number(result && result.score) || 0)),
-    damage: raidRhythmDamageOf(adapter, result, difficulty),
-    assist: !!(result && result.assist === true),
-    lifeBefore: info && Number.isFinite(info.lifeBefore) ? info.lifeBefore : null,
-    max: tier.hp,
-    pumpkin: !!(info && info.pumpkin),
-    bossImg: info && info.pumpkin && adapter.afterBossImg ? adapter.afterBossImg : adapter.bossImg || null
-  };
-};
-const raidRhythmFinish = async (run, result, song, difficulty) => {
-  if (!run || run.finished) return null;
-  run.finished = true;
-  const adapter = run.adapter;
-  const tier = adapter.tierAt(run.tierIndex);
-  const score = Math.max(0, Math.floor(Number(result && result.score) || 0));
-  const assist = !!(result && result.assist === true);
-  const damage = raidRhythmDamageOf(adapter, result, difficulty);
-  if (typeof adapter.addDamage === 'function') {
-    const detail = {
-      songName: song && song.displayName || '',
-      difficultyName: difficulty && difficulty.id || '',
-      score,
-      assist
-    };
-    let res = null;
-    try {
-      res = await adapter.addDamage({
-        source: 'rhythm',
-        kind: 'a',
-        tierIndex: run.tierIndex,
-        damage,
-        hitId: run.hitId,
-        eventId: run.eventId,
-        detail,
-        log: {
-          score
-        }
-      });
-    } catch (e) {
-      res = null;
-    }
-    return {
-      tierIndex: run.tierIndex,
-      tierName: tier.name,
-      damage,
-      defeated: false,
-      outcome: 'error',
-      detail,
-      ...(res || {}),
-      way: 'rhythm',
-      songName: detail.songName,
-      difficultyName: detail.difficultyName,
-      score,
-      assist,
-      eventId: run.eventId,
-      eventKey: adapter.key
-    };
-  }
-  let startLife = null;
-  let pumpkin = false;
-  try {
-    const totals = await Promise.race([adapter.fetchTotals(run.eventId), new Promise(resolve => setTimeout(() => resolve(null), 4000))]);
-    const done = totals ? adapter.doneOf(totals, run.tierIndex) : 0;
-    if (totals && tier.hp - done > 0) startLife = tier.hp - done;
-    pumpkin = adapter.infiniteAt(totals, run.tierIndex);
-  } catch (e) {
-    startLife = null;
-  }
-  const defeated = !pumpkin && damage > 0 && startLife !== null && damage >= startLife;
-  const hit = {
-    hitId: run.hitId,
-    kind: 'a',
-    tier: run.tierIndex + 1,
-    damage,
-    defeated,
-    source: 'rhythm'
-  };
-  let outcome = 'error';
-  let opened = false;
-  const isDebugRun = run.eventId !== adapter.liveEventId;
-  try {
-    if (damage <= 0) outcome = 'sent';else if (isDebugRun) {
-      const breederId = await ensureBreederId();
-      outcome = await sbSendRaidJackHit(hit, breederId, run.eventId);
-    } else {
-      const sent = await adapter.submit(run, hit, tier, defeated);
-      outcome = sent.outcome;
-      opened = !!sent.opened;
-    }
-    if (RELEASE_FLAGS.battleLog === true && !isDebugRun && damage > 0) {
-      try {
-        void sbSendRaidBattleLog(buildRaidBattleLogRow({
-          score,
-          raid: {
-            event: run.eventId,
-            kind: 'a',
-            tier: run.tierIndex + 1,
-            source: 'rhythm',
-            damage,
-            defeated
-          }
-        }));
-      } catch {}
-    }
-  } catch (error) {
-    outcome = 'error';
-  }
-  return {
-    way: 'rhythm',
-    songName: song && song.displayName || '',
-    difficultyName: difficulty && difficulty.id || '',
-    score,
-    assist,
-    kind: 'a',
-    tierIndex: run.tierIndex,
-    tierName: pumpkin ? adapter.infiniteName : tier.name,
-    reason: defeated ? 'defeated' : 'rhythm',
-    damage,
-    defeated,
-    turns: 0,
-    levelUps: 0,
-    growths: 0,
-    outcome,
-    opened,
-    eventId: run.eventId,
-    quickAward: null,
-    lifeLeft: Math.max(0, (startLife !== null ? startLife : tier.hp) - damage),
-    lifeBefore: startLife,
-    lifeMax: tier.hp,
-    pumpkin,
-    eventKey: adapter.key
-  };
-};
-const raidRhythmGiveUpResult = (run, adapter, tierIndex) => {
-  const tier = adapter.tierAt(tierIndex);
-  if (typeof adapter.openResult === 'function') {
-    return {
-      way: 'rhythm',
-      damage: 0,
-      tierIndex,
-      tierName: tier.name,
-      outcome: 'sent',
-      reason: 'giveup',
-      defeated: false,
-      detail: {
-        songName: '',
-        difficultyName: '',
-        score: 0,
-        assist: false
-      },
-      eventId: run ? run.eventId : adapter.eventId,
-      eventKey: adapter.key
-    };
-  }
-  return {
-    way: 'rhythm',
-    songName: '',
-    difficultyName: '',
-    score: 0,
-    assist: false,
-    kind: 'a',
-    tierIndex,
-    tierName: tier.name,
-    reason: 'giveup',
-    damage: 0,
-    defeated: false,
-    turns: 0,
-    levelUps: 0,
-    growths: 0,
-    outcome: 'sent',
-    opened: false,
-    eventId: run ? run.eventId : adapter.eventId,
-    quickAward: null,
-    lifeLeft: tier.hp,
-    eventKey: adapter.key
-  };
-};
-const raidJackRhythmAdapter = ctx => ({
-  key: 'jack',
-  eventId: raidJackSafeEventId(ctx.eventId),
-  liveEventId: RAID_JACK_EVENT.id,
-  screen: 'RAID_JACK',
-  icon: '🎃',
-  bossImg: null,
-  tierCount: RAID_JACK_A_TIERS.length,
-  tierAt: i => raidJackTierAt('a', i),
-  infiniteName: RAID_JACK_PUMPKIN.name,
-  fetchTotals: () => sbFetchRaidJackTierTotals(ctx.eventId),
-  doneOf: (totals, i) => totals && totals.a && totals.a[i + 1] ? Number(totals.a[i + 1].total) || 0 : 0,
-  infiniteAt: (totals, i) => i === RAID_JACK_A_TIERS.length - 1 && raidJackBossDown(totals),
-  useCount: async nowMs => {
-    if (ctx.debugForce && !ctx.realRules) return 'ok';
-    const state = await raidJackLoadState();
-    const side = state.a;
-    const today = raidJackDayKey(nowMs);
-    if (side.day !== today) {
-      side.day = today;
-      side.used = 0;
-      side.extra = 0;
-    }
-    if (raidJackRemaining(side, nowMs) <= 0) return 'none';
-    side.used += 1;
-    if (!(await raidJackSaveState(state))) return 'saveFailed';
-    return 'ok';
-  },
-  submit: async (run, hit, tier, defeated) => {
-    let next = await raidJackLoadState();
-    const side = next.a;
-    const before = raidJackUnlockedCount('a', side.defeated);
-    if (defeated && !side.defeated.includes(tier.id)) side.defeated = [...side.defeated, tier.id];
-    const opened = raidJackUnlockedCount('a', side.defeated) > before;
-    const breederId = await ensureBreederId();
-    const sent = await raidJackSubmitHit(next, hit, breederId, run.eventId);
-    next = sent.state;
-    await raidJackSaveState(next);
-    return {
-      outcome: sent.outcome,
-      opened
-    };
-  }
-});
-const raidXmasRhythmAdapter = ctx => {
-  const ev = ctx.event || {};
-  const tiers = Array.isArray(ctx.tiers) ? ctx.tiers : [];
-  const last = Math.max(0, tiers.length - 1);
-  return {
-    key: 'xmas',
-    eventId: typeof ev.id === 'string' ? ev.id : '',
-    liveEventId: typeof ev.id === 'string' ? ev.id : '',
-    screen: ctx.screen || 'RAID_JACK',
-    icon: '🎄',
-    bossImg: ctx.bossImg || null,
-    afterBossImg: ctx.afterBossImg || (typeof RAID_XMAS_SANTA_IMG !== 'undefined' ? RAID_XMAS_SANTA_IMG : null),
-    tierCount: tiers.length || 1,
-    tierAt: i => (typeof ctx.tierAt === 'function' ? ctx.tierAt(i) : tiers[i]) || {
-      id: '',
-      name: '',
-      hp: 0
-    },
-    infiniteName: ctx.infiniteName || '',
-    fetchTotals: eventId => sbFetchRaidJackTierTotals(eventId || ev.id),
-    doneOf: (totals, i) => totals && totals.a && totals.a[i + 1] ? Number(totals.a[i + 1].total) || 0 : 0,
-    infiniteAt: (totals, i) => i === last && !!totals && (typeof ctx.bossDown === 'function' ? !!ctx.bossDown(totals) : !!ctx.infiniteName && !!totals.a && !!totals.a[last + 1] && (Number(totals.a[last + 1].total) || 0) >= (Number((tiers[last] || {}).hp) || Infinity)),
-    damageOf: typeof ctx.damageOf === 'function' ? ctx.damageOf : undefined,
-    begin: ctx.useTry,
-    addDamage: ctx.addDamage,
-    openResult: ctx.openResult
-  };
-};
-const RAID_RHYTHM_ADAPTERS = Object.freeze({
-  jack: raidJackRhythmAdapter,
-  xmas: raidXmasRhythmAdapter
-});
-const raidRhythmAdapter = (key, ctx) => {
-  const make = RAID_RHYTHM_ADAPTERS[key] || RAID_RHYTHM_ADAPTERS.jack;
-  return make(ctx || {});
-};
