@@ -3105,48 +3105,70 @@ const beatQuestDropChoices = ({
   return out;
 };
 const BEAT_QUEST_BATTLE_CSS = `
-.mhqb-foe{position:relative;flex:1 0 200px;min-height:200px;border-radius:16px;border:1px solid #3b3566;background:radial-gradient(90% 70% at 50% 60%,#2a1650,#140f2a);overflow:hidden}
-.mhqb-foe img.art{position:absolute;left:50%;bottom:0;top:var(--mhqb-tag-h,76px);height:calc(100% - var(--mhqb-tag-h,76px));max-height:none;width:80%;max-width:80%;transform:translateX(-50%);object-fit:contain;object-position:50% 100%}
-/* 絵の枠は名前・体力の帯・数字の段の下から(社長 12/12「ライフバーが表に出てない？」)。段の高さは画面で測って --mhqb-tag-h に入れる */
+/* 向きは画面の器に従う。舞台の上段は進行と番の順、下段は対面する全身絵。 */
+.mhqb-stage{flex:1;min-height:0;display:grid;grid-template-columns:48% 52%;grid-template-rows:auto minmax(0,1.2fr) minmax(0,1fr);grid-template-areas:"top top" "info foe" "party party";padding:6px 10px 8px;background:linear-gradient(#100a26ed,#24113b52 54%,#100b23ed),url("images/success/arena/arena-hero.png") center 62%/cover;overflow:auto;line-height:1.25}
+.mhqb-stagebar,.mhqb-run,.mhqb-order,.mhqb-run .step{display:flex;align-items:center;gap:4px}
+.mhqb-stagebar{grid-area:top;justify-content:space-between;padding-bottom:4px}
+.mhqb-stagebar small{font-size:11px;font-weight:800}
+.mhqb-run .step img,.mhqb-run .step i,.mhqb-order img{display:grid;place-items:center;width:24px;height:24px;border:1px solid #746796;background:#1e1a36;border-radius:6px;object-fit:cover;font-style:normal}
+.mhqb-run .step.done{opacity:.55}
+.mhqb-run .step:not(.now) small{display:none}
+.mhqb-order img.foe{border-color:#f87171}
+.mhqb-order img.now,.mhqb-run .step.now img{border:2px solid #fde047}
+.mhqb-info{grid-area:info;align-self:center;overflow-wrap:anywhere;text-shadow:0 2px 2px #100923;font-size:13px;font-weight:900}
+.mhqb-info h3{font-size:16px;color:#ffe68d}
+.mhqb-info .warn{color:#ffcdc5}
+.mhqb-log{font-size:12px;color:#fff;margin-top:4px}
+.mhqb-foe{grid-area:foe;position:relative;display:flex;flex-direction:column;min-height:0;text-align:center}
+.mhqb-foe .tag{margin:0 auto;width:100%;max-width:340px;text-shadow:0 1px 3px #100923}
+.mhqb-foe .tag b{display:block;font-size:15px;font-weight:900}
+.mhqb-foe .tag small{display:block;font-size:11px;font-weight:700;color:#ffcac9}
+.mhqb-foe img.art{position:relative;left:50%;transform:translateX(-50%);flex:1;min-height:0;width:100%;height:0;object-fit:contain}
+.mhqb-party{grid-area:party;position:relative;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;min-height:0}
+.mhqb-mem{display:flex;flex-direction:column;position:relative;min-height:0;min-width:0;text-align:center;text-shadow:0 1px 3px #100923}
+.mhqb-mem .stand{display:block;flex:1;min-height:0;height:0;width:100%;object-fit:contain;object-position:center bottom}
+.mhqb-mem.now .stand{filter:drop-shadow(0 0 4px #ffce38)}
+.mhqb-mem.now b,.mhqb-foe.now b{color:#ffe477}
+.mhqb-mem.now b:before,.mhqb-foe.now b:before{content:"";display:inline-block;margin-right:4px;border:5px solid transparent;border-left:8px solid currentColor;border-right:0}
+.mhqb-mem b{font-size:13px;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mhqb-hp,.mhqb-gut{height:6px;border-radius:3px;background:#29223c;overflow:hidden;box-shadow:0 0 0 1px #0d0920}
+.mhqb-gut{height:4px}
+.mhqb-hp i,.mhqb-gut i{display:block;height:100%;background:#fbbf24}
+.mhqb-panel{flex:none;display:flex;flex-direction:column;gap:6px;padding:8px 10px calc(10px + var(--mh-sa-bottom,0px));border-top:1px solid #65568d;background:#100c24;max-height:55%;overflow:auto}
+.mhqb-panel .mhqb-techs{gap:6px;grid-template-columns:repeat(auto-fit,minmax(130px,1fr))}
+.mhqb-panel .mhqb-tech{padding:5px 6px;min-width:0;line-height:1.25}
+.mhqb-panel .mhqb-tech b{flex-wrap:wrap;gap:0 3px}
+.mhqb-panel .mhqb-tech b em{flex:1 0 auto;max-width:100%;white-space:normal;overflow-wrap:anywhere}
+.mhqb-panel .mhqb-tech small.mhqb-detail{white-space:normal;overflow:visible}
+.mhqb-detail .cost{display:block}
+.mhqb-panel .mhqb-tech[aria-pressed=true]{background:#453461;box-shadow:0 2px 0 #996825}
+.mhqb-panel .head{display:flex;align-items:center;justify-content:space-between;font-weight:900;font-size:14px}
+.mhqb-panel .head small{color:#fbbf24;font-size:12px}
+.mhqb-acts{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:8px;align-items:end}
+.mhqb-wide .mhqb-stage{grid-template-columns:57% 43%;grid-template-rows:auto auto minmax(0,1fr);grid-template-areas:"top foe" "info foe" "party foe";padding-inline:16px;background-position:center 54%}
+.mhqb-wide .mhqb-run .step small{display:block}
+.mhqb-wide .mhqb-info{padding:3px 0}
+.mhqb-wide .mhqb-foe .tag b,.mhqb-wide .mhqb-foe .tag small{display:inline;margin-inline:4px}
+.mhqb-wide .mhqb-panel.choose{display:grid;grid-template-columns:minmax(0,1fr) 28%;align-items:stretch}
+.mhqb-wide .mhqb-panel .mhqb-techs{grid-template-columns:repeat(auto-fit,minmax(0,1fr));grid-row:1/3}
+.mhqb-wide .mhqb-acts{grid-template-columns:1fr 2fr}
+.mhqb-wide .mhqb-acts button{font-size:13px;padding-inline:2px}
+.mhqb-headrow button{min-width:44px}
+.mhbq:not(.mhqb-wide) .mhqb-headrow h2{font-size:clamp(14px,4.8vw,20px)}
+.mhqb-mem:before{content:"";position:absolute;bottom:40px;left:14%;width:72%;height:9px;border-radius:50%;background:#10091e88}
+.mhqb-mem.now:before{border:2px solid #ffe477;background:#fbc53159}
+.mhqb-mem .stand{position:relative}
 .mhqb-foe img.art.hit{animation:mhqbHit .6s ease-out}
 .mhqb-foe img.art.down{opacity:.45;filter:grayscale(.6)}
 @keyframes mhqbHit{0%{filter:brightness(2.2)}20%{transform:translateX(calc(-50% - 10px))}40%{transform:translateX(calc(-50% + 8px))}60%{transform:translateX(calc(-50% - 4px))}100%{transform:translateX(-50%);filter:none}}
-.mhqb-foe .tag{position:absolute;left:12px;top:12px;right:12px}
-.mhqb-foe .tag b{font-size:16px;font-weight:900}
-.mhqb-foe .tag small{margin-left:6px;font-size:11px;font-weight:700;color:#fca5a5}
-.mhqb-hp{height:8px;margin-top:4px;border-radius:999px;background:#2a2340;border:1px solid #4b4370;overflow:hidden}
 .mhqb-hp i{display:block;height:100%}
 .mhqb-num{font-size:11px;font-weight:700;color:#e2e8f0;font-variant-numeric:tabular-nums}
-.mhqb-run{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-.mhqb-run .step{display:flex;flex-direction:column;align-items:center;gap:2px;min-width:0;padding:4px;border-radius:12px;border:1px solid #3b3566;background:#1e1a36}
-.mhqb-run .step img,.mhqb-run .step i{width:32px;height:32px;flex:0 0 32px;border-radius:8px;object-fit:cover;background:#140f2a}
-.mhqb-run .step i{display:flex;align-items:center;justify-content:center;font-style:normal;font-size:16px;font-weight:900;color:#94a3b8}
-.mhqb-run .step small{font-size:11px;font-weight:900;color:#cbd5e1;white-space:nowrap;line-height:1.3}
-.mhqb-run .step.now{border:2px solid #fde047}
-.mhqb-run .step.done{opacity:.55}
 .mhqb-foe .tag small.k-elite{color:#d8b4fe}
 .mhqb-foe .tag small.k-mimic{color:#fde047}
 .mhqb-foe .tag small.k-minion{color:#cbd5e1}
-.mhqb-order{display:flex;align-items:center;gap:4px;min-height:36px}
-.mhqb-order small{font-size:11px;font-weight:700;color:#cbd5e1;margin-right:4px}
-.mhqb-order img{width:32px;height:32px;border-radius:8px;border:1px solid #3b3566;background:#1e1a36;object-fit:cover}
-.mhqb-order img.now{border:2px solid #fde047}
-.mhqb-order img.foe{border-color:#f87171}
-.mhqb-party{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-.mhqb-mem{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 4px;border-radius:14px;border:1px solid #3b3566;background:#1e1a36}
-.mhqb-mem.now{border:2px solid #fde047}
 .mhqb-mem.down{opacity:.4}
 .mhqb-mem.hurt{animation:mhqbHurt .5s ease-out}
 @keyframes mhqbHurt{0%{background:#7f1d1d}30%{transform:translateX(-6px)}60%{transform:translateX(5px)}100%{transform:none;background:#1e1a36}}
-.mhqb-mem img{width:44px;height:44px;border-radius:12px;object-fit:cover}
-.mhqb-mem b{font-size:13px;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
-.mhqb-mem .mhqb-hp{width:80%}
-.mhqb-log{word-break:auto-phrase;padding:8px 12px;border-radius:12px;background:#1e1a36;border:1px solid #3b3566;font-size:13px;font-weight:900;text-align:center;line-height:1.5}
-.mhqb-log.foe{border-color:#93c5fd}
-.mhqb-log.ally{border-color:#fde047}
-.mhqb-panel{display:flex;flex-direction:column;gap:8px;padding:8px 16px calc(8px + var(--mh-sa-bottom,0px));border-top:1px solid #3b3566;background:#0f0b22}
-.mhqb-panel h3{font-size:16px;font-weight:900}
-.mhqb-panel .warn{font-size:13px;font-weight:700;color:#fca5a5}
 .mhqb-techs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .mhqb-tech{min-height:52px;padding:6px 8px;border-radius:12px;border:1px solid #3b3566;background:#1e1a36;color:#fff;text-align:left;box-shadow:0 3px 0 #0e0a20}
 .mhqb-tech:active{transform:translateY(3px);box-shadow:none}
@@ -3158,24 +3180,6 @@ const BEAT_QUEST_BATTLE_CSS = `
 .mhqb-tech small .cost{color:#cbd5e1}
 .mhqb-tech small .cost i{font-style:normal}
 @media (max-width:360px){.mhqb-tech small .cost{display:block}.mhqb-tech small .cost i{display:none}}
-.mhqb-gut{width:80%;height:4px;border-radius:999px;background:#2a2450;overflow:hidden}
-.mhqb-gut i{display:block;height:100%;background:#fbbf24}
-.mhqb-panel .head{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
-.mhqb-panel .head small{font-size:11px;font-weight:900;color:#fbbf24;white-space:nowrap}
-.mhqb-acts{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:8px;align-items:end}
-.mhqb-log.rest{border-color:#fbbf24}
-/* 横(r1212-001 追記10・モンヒロビートと同じ縦横): 左に敵と味方、右に技の窓。向きは JS で決める(器を回したときは CSS の landscape が当たらない) */
-.mhbq.mhqb-wide{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,42%);grid-template-rows:auto minmax(0,1fr)}
-.mhbq.mhqb-wide>.mhqb-headrow{grid-column:1/-1}
-.mhbq.mhqb-wide>.mhbq-body{grid-column:1;grid-row:2;padding-bottom:8px}
-.mhbq.mhqb-wide>.mhqb-panel{grid-column:2;grid-row:2;min-height:0;overflow-y:auto;justify-content:flex-end;border-top:0;border-left:1px solid #3b3566;padding:8px 12px calc(8px + var(--mh-sa-bottom,0px))}
-.mhbq.mhqb-wide .mhqb-run{display:none}
-.mhbq.mhqb-wide .mhqb-foe{flex:1 0 112px;min-height:112px}
-.mhbq.mhqb-wide .mhqb-order{min-height:32px}
-.mhbq.mhqb-wide .mhqb-mem{flex-direction:row;flex-wrap:wrap;justify-content:center;gap:2px 6px;padding:4px}
-.mhbq.mhqb-wide .mhqb-mem img{width:32px;height:32px;border-radius:8px}
-.mhbq.mhqb-wide .mhqb-mem b{max-width:calc(100% - 40px)}
-.mhbq.mhqb-wide .mhqb-techs{grid-template-columns:minmax(0,1fr)}
 .mhqb-tsheet{display:flex;flex-direction:column;gap:8px}
 .mhqb-tsheet .who{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .mhqb-tsheet .who button{display:flex;flex-direction:column;align-items:center;gap:2px;min-height:44px;padding:4px;border-radius:12px;border:1px solid #3b3566;background:#1e1a36;color:#fff}
@@ -3230,7 +3234,6 @@ const BEAT_QUEST_BATTLE_CSS = `
 .mhqb-act .ring{width:64px;height:64px;margin:-32px 0 0 -32px;border-radius:999px;border:4px solid #93c5fd;animation:mhqbPop .5s ease-out .65s forwards}
 .mhqb-act .wave{left:-20%;right:-20%;top:-40px;height:60px;border-radius:999px;background:linear-gradient(90deg,rgba(249,115,22,0),#fb923c 30%,#fde68a 50%,#fb923c 70%,rgba(249,115,22,0));animation:mhqbWave .8s ease-in forwards}
 @keyframes mhqbWave{0%{opacity:1;transform:translateY(0)}100%{opacity:0;transform:translateY(160px)}}
-@media (max-height:640px){.mhqb-order{display:none}.mhqb-foe{flex-basis:130px;min-height:130px}.mhbq:not(.mhqb-wide) .mhqb-foe .tag .mhqb-num{display:none}.mhqb-run .step{padding:2px}.mhqb-run .step small{display:none}.mhqb-run .step img,.mhqb-run .step i{width:28px;height:28px;flex-basis:28px}}
 
 .mhqs{position:fixed;inset:0;z-index:60;overflow:hidden;background:radial-gradient(80% 60% at 50% 35%,#2a1650,#0b0820);animation:mhqsIn .16s ease-out,mhqsOut .2s 2.2s ease-in forwards}
 .mhqs.big{animation:mhqsIn .16s ease-out,mhqsBg 1.3s .4s ease-out,mhqsOut .2s 2.2s ease-in forwards}
@@ -4073,24 +4076,6 @@ const BeatQuestBattle = ({
 }) => {
   const b = st.battle;
   const wide = useBeatQuestWide();
-  const tagRef = React.useRef(null);
-  const [tagH, setTagH] = React.useState(76);
-  React.useLayoutEffect(() => {
-    const el = tagRef.current;
-    if (!el) return undefined;
-    const fit = () => {
-      const h = Math.ceil(el.offsetTop + el.offsetHeight + 6);
-      setTagH(h0 => h0 === h ? h0 : h);
-    };
-    fit();
-    const ro = typeof ResizeObserver === 'function' ? new ResizeObserver(fit) : null;
-    if (ro) ro.observe(el);
-    if (typeof window !== 'undefined') window.addEventListener('resize', fit);
-    return () => {
-      if (ro) ro.disconnect();
-      if (typeof window !== 'undefined') window.removeEventListener('resize', fit);
-    };
-  }, [wide]);
   const boss0 = BEAT_QUEST_TURN_BOSSES.find(x => x.id === b.bossId) || beatQuestTurnWeeklyBoss();
   const boss = {
     ...boss0,
@@ -4162,6 +4147,8 @@ const BeatQuestBattle = ({
     BEAT_QUEST_SCENE_SEEN.key = sceneKey;
     setScene(false);
   };
+  const hasDrops = !!(b.over && run && Array.isArray(run.drop) && run.drop.length && !run.dropTaken);
+  const continuing = b.over && run && !run.ended;
   return React.createElement("div", {
     "data-mh-screen": true,
     "data-beat-quest": true,
@@ -4180,7 +4167,9 @@ const BeatQuestBattle = ({
     compact: true,
     right: typeof RhythmOrientationButton === 'function' ? React.createElement(RhythmOrientationButton, null) : null
   })), React.createElement("div", {
-    className: "mhbq-body overflow-y-auto"
+    className: "mhqb-stage"
+  }, React.createElement("div", {
+    className: "mhqb-stagebar"
   }, run ? React.createElement("div", {
     "data-beat-quest-run": true,
     className: "mhqb-run"
@@ -4195,24 +4184,13 @@ const BeatQuestBattle = ({
       alt: "",
       draggable: false
     }) : React.createElement("i", null, "?"), React.createElement("small", null, open ? (BEAT_QUEST_RUN_KINDS[f.kind] || {}).label : '—'));
-  })) : null, React.createElement("div", {
+  })) : null, orderIcons.length ? React.createElement("div", {
+    "data-beat-quest-order": true,
+    className: "mhqb-order"
+  }, React.createElement("small", null, "番の順"), orderIcons) : null), React.createElement("div", {
     "data-beat-quest-foe": true,
-    className: "mhqb-foe",
-    style: {
-      '--mhqb-tag-h': `${tagH}px`
-    }
-  }, React.createElement("img", {
-    key: `art${b.log.length}`,
-    className: `art${last && last.k === 'ally' ? ' hit' : ''}${b.killed ? ' down' : ''}`,
-    src: beatQuestMonImg(b.foe.sp),
-    alt: "",
-    draggable: false
-  }), React.createElement(BeatQuestAllyAct, {
-    key: `act${b.log.length}`,
-    log: last,
-    sp: last && last.k === 'ally' ? b.members[last.i].sp : ''
-  }), React.createElement("div", {
-    ref: tagRef,
+    className: `mhqb-foe${foeTech ? ' now' : ''}`
+  }, React.createElement("div", {
     className: "tag"
   }, React.createElement("b", null, b.foe.name), React.createElement("small", {
     className: `k-${b.foe.kind || 'boss'}`
@@ -4225,14 +4203,18 @@ const BeatQuestBattle = ({
     }
   })), React.createElement("div", {
     className: "mhqb-num"
-  }, b.foe.hp.toLocaleString(), " / ", b.foe.hpMax.toLocaleString()))), orderIcons.length ? React.createElement("div", {
-    "data-beat-quest-order": true,
-    className: "mhqb-order"
-  }, React.createElement("small", null, "番の順"), orderIcons) : null, React.createElement("div", {
-    className: "mhqb-party",
-    style: {
-      position: 'relative'
-    }
+  }, b.foe.hp.toLocaleString(), " / ", b.foe.hpMax.toLocaleString())), React.createElement("img", {
+    key: `art${b.log.length}`,
+    className: `art${last && last.k === 'ally' ? ' hit' : ''}${b.killed ? ' down' : ''}`,
+    src: beatQuestMonImg(b.foe.sp),
+    alt: "",
+    draggable: false
+  }), React.createElement(BeatQuestAllyAct, {
+    key: `act${b.log.length}`,
+    log: last,
+    sp: last && last.k === 'ally' ? b.members[last.i].sp : ''
+  })), React.createElement("div", {
+    className: "mhqb-party"
   }, React.createElement(BeatQuestFoeAct, {
     key: `fact${b.log.length}`,
     log: last,
@@ -4240,13 +4222,9 @@ const BeatQuestBattle = ({
   }), b.members.map((m, i) => React.createElement("div", {
     key: `${i}-${b.log.length}`,
     className: `mhqb-mem${now && now.who === 'ally' && now.i === i ? ' now' : ''}${m.hp <= 0 ? ' down' : ''}${last && last.k === 'foe' && last.v > 0 && (last.target === 'all' || last.aim === i) ? ' hurt' : ''}`
-  }, m.colors && typeof BeatQuestMemberArt === 'function' ? React.createElement(BeatQuestMemberArt, {
+  }, React.createElement(BeatQuestSceneArt, {
     m: m,
-    color: "#3b3566"
-  }) : React.createElement("img", {
-    src: beatQuestFaceSrc(m.sp),
-    alt: "",
-    draggable: false
+    className: "stand"
   }), React.createElement("b", null, nameOf(m)), React.createElement("div", {
     className: "mhqb-hp"
   }, React.createElement("i", {
@@ -4263,14 +4241,23 @@ const BeatQuestBattle = ({
     style: {
       width: `${gutsOf(m)}%`
     }
-  }))))), last ? React.createElement("p", {
+  }))))), React.createElement("div", {
+    className: "mhqb-info",
+    "aria-live": "polite"
+  }, hasDrops ? React.createElement("h3", {
+    "data-beat-quest-over": true
+  }, b.over === 'win' ? `${b.foe.name} 撃破!${b.foe.kind === 'mimic' ? ' 宝箱が開いた' : ''}` : b.over === 'time' ? `${b.foe.name}に逃げられた(${BEAT_QUEST_BOSS_ROUNDS}ラウンド)` : `パーティが倒れた(${run.step + 1}戦目)`) : continuing ? React.createElement("h3", {
+    "data-beat-quest-over": true
+  }, b.foe.name, " 撃破!") : b.over ? React.createElement("h3", {
+    "data-beat-quest-over": true
+  }, b.over === 'win' ? `${b.foe.name} 撃破! 遠征成功` : b.over === 'time' ? `${b.foe.name}に逃げられた(${BEAT_QUEST_BOSS_ROUNDS}ラウンド)` : `パーティが倒れた(${run ? run.step + 1 : 1}戦目)`) : foeTech ? React.createElement(React.Fragment, null, React.createElement("h3", null, b.foe.name, "の「", foeTech.name, "」"), React.createElement("p", {
+    className: "warn"
+  }, aim >= 0 ? `${nameOf(b.members[aim])}に大きく` : '全員に少しずつ', "・叩いた成績で防ぐ", b.foe.drained ? '(弱って短い)' : '')) : null, last ? React.createElement("p", {
     "data-beat-quest-log": true,
     className: `mhqb-log ${last.k}`
-  }, last.k === 'rest' ? `${nameOf(b.members[last.i])}はガッツをためた(+${last.v})` : last.k === 'heal' ? `「${last.tech}」 成績 ${last.rate}% → 全員の体力 +${last.v}` : last.k === 'ally' ? `${last.crit ? '会心! ' : ''}「${last.tech}」 成績 ${last.rate}% → ${last.v.toLocaleString()} ダメージ${last.drain ? '・敵を弱らせた' : ''}${last.streak ? `・連打 ${last.streak}` : ''}` : `${last.drained ? '弱った' : ''}「${last.tech}」を ${last.rate}% 防いだ → 傷 ${last.v}`) : null), React.createElement("div", {
-    className: "mhqb-panel"
-  }, b.over && run && Array.isArray(run.drop) && run.drop.length && !run.dropTaken ? React.createElement(React.Fragment, null, React.createElement("h3", {
-    "data-beat-quest-over": true
-  }, b.over === 'win' ? `${b.foe.name} 撃破!${b.foe.kind === 'mimic' ? ' 宝箱が開いた' : ''}` : b.over === 'time' ? `${b.foe.name}に逃げられた(${BEAT_QUEST_BOSS_ROUNDS}ラウンド)` : `パーティが倒れた(${run.step + 1}戦目)`), React.createElement("p", {
+  }, last.k === 'rest' ? `${nameOf(b.members[last.i])}はガッツをためた(+${last.v})` : last.k === 'heal' ? `「${last.tech}」 成績 ${last.rate}% → 全員の体力 +${last.v}` : last.k === 'ally' ? `${last.crit ? '会心! ' : ''}「${last.tech}」 成績 ${last.rate}% → ${last.v.toLocaleString()} ダメージ${last.drain ? '・敵を弱らせた' : ''}${last.streak ? `・連打 ${last.streak}` : ''}` : `${last.drained ? '弱った' : ''}「${last.tech}」を ${last.rate}% 防いだ → 傷 ${last.v}`) : null)), React.createElement("div", {
+    className: `mhqb-panel${mem ? ' choose' : ''}`
+  }, hasDrops ? React.createElement(React.Fragment, null, React.createElement("p", {
     className: "mhqb-num"
   }, full ? `持ち物がいっぱい(${BEAT_QUEST_GEAR_MAX})。捨ててから受け取る` : '落とし物を1つ選ぶ'), React.createElement("div", {
     "data-beat-quest-drops": true,
@@ -4293,18 +4280,14 @@ const BeatQuestBattle = ({
   }, "受け取らない"), React.createElement(PlateButton, {
     "data-beat-quest-drop-gear": true,
     onClick: () => setGearOpen(true)
-  }, "捨てる物を選ぶ ▶")) : null) : b.over && run && !run.ended ? React.createElement(React.Fragment, null, React.createElement("h3", {
-    "data-beat-quest-over": true
-  }, b.foe.name, " 撃破!"), React.createElement("p", {
+  }, "捨てる物を選ぶ ▶")) : null) : continuing ? React.createElement(React.Fragment, null, React.createElement("p", {
     className: "mhqb-num"
   }, run.dropTaken && BEAT_QUEST_GEAR_BY_ID[run.dropTaken] ? `${BEAT_QUEST_GEAR_BY_ID[run.dropTaken].name}を手に入れた・` : '', "経験値 +", run.gained, "・次の戦いの前に体力が少し戻る"), React.createElement(PlateButton, {
     "data-beat-quest-next": true,
     onClick: () => {
       void beatQuestRunAdvance();
     }
-  }, "次の戦いへ ▶")) : b.over ? React.createElement(React.Fragment, null, React.createElement("h3", {
-    "data-beat-quest-over": true
-  }, b.over === 'win' ? `${b.foe.name} 撃破! 遠征成功` : b.over === 'time' ? `${b.foe.name}に逃げられた(${BEAT_QUEST_BOSS_ROUNDS}ラウンド)` : `パーティが倒れた(${run ? run.step + 1 : 1}戦目)`), React.createElement("p", {
+  }, "次の戦いへ ▶")) : b.over ? React.createElement(React.Fragment, null, React.createElement("p", {
     className: "mhqb-num"
   }, run && run.dropTaken && BEAT_QUEST_GEAR_BY_ID[run.dropTaken] ? `${BEAT_QUEST_GEAR_BY_ID[run.dropTaken].name}を手に入れた・` : '', "ボスへのダメージ ", (st.last ? st.last.dealt : b.dealt).toLocaleString(), st.last && st.last.newBest ? '(今週の最大を更新)' : '', "・経験値 +", st.last ? st.last.exp : 0, st.last && st.last.soul ? `・覚醒の魂 +1(今週 ${st.last.soul}/${BEAT_QUEST_AWAKE_WEEKLY.soul})` : ''), st.last && st.last.story && typeof beatQuestStoryBegin === 'function' && (!st.last.won || BEAT_QUEST_STORY_FOES[st.last.story + 1]) ? React.createElement(PlateButton, {
     "data-beat-quest-story-next": true,
@@ -4331,9 +4314,11 @@ const BeatQuestBattle = ({
     "aria-pressed": pick === k,
     disabled: !canUse(mem, t),
     onClick: () => setPick(k)
-  }, React.createElement("b", null, React.createElement("em", null, t.name), React.createElement("i", null, '★'.repeat(beatQuestTechStars(t)))), React.createElement("small", null, "威力 ", t.power, "・", BEAT_QUEST_HABIT_NAME[t.habit] || '', React.createElement("span", {
+  }, React.createElement("b", null, React.createElement("em", null, t.name), React.createElement("i", null, '★'.repeat(beatQuestTechStars(t)))), React.createElement("small", {
+    className: "mhqb-detail"
+  }, "威力 ", t.power, "・", BEAT_QUEST_HABIT_NAME[t.habit] || '', React.createElement("span", {
     className: "cost"
-  }, React.createElement("i", null, "・"), "ガッツ ", beatQuestTechCost(t)))))), React.createElement("div", {
+  }, "ガッツ ", beatQuestTechCost(t)))))), React.createElement("div", {
     className: "mhqb-acts"
   }, React.createElement(PlateButton, {
     thin: true,
@@ -4345,9 +4330,7 @@ const BeatQuestBattle = ({
     "data-beat-quest-attack": true,
     disabled: !techs[pick] || !canUse(mem, techs[pick]),
     onClick: () => play(techs[pick], false)
-  }, "この技で攻撃 ▶"))) : foeTech ? React.createElement(React.Fragment, null, React.createElement("h3", null, b.foe.name, "の「", foeTech.name, "」"), React.createElement("p", {
-    className: "warn"
-  }, aim >= 0 ? `${nameOf(b.members[aim])}に大きく` : '全員に少しずつ', "・叩いた成績で防ぐ", b.foe.drained ? '(弱って短い)' : ''), React.createElement(PlateButton, {
+  }, "この技で攻撃 ▶"))) : foeTech ? React.createElement(React.Fragment, null, React.createElement(PlateButton, {
     "data-beat-quest-guard": true,
     onClick: () => play(foeTech, true)
   }, "防ぐ ▶")) : null), scene && sceneLog ? React.createElement(BeatQuestScene, {
