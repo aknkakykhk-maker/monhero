@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: d9e9d50516c97972
+// generated-sha256: 2b77a652ec08337f
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -53646,7 +53646,8 @@ const AssistantBondRewardList = ({ who, level, breederIcon, resolveIconUrl, onCl
 // 保存データ・ランキングには触らない(読むだけ)。開いているページは遊んでいるあいだだけ覚える(保存しない)
 const profilePageMemo = { page: 'top' };
 // 見出し「プロフィール」が幅320と横持ちで「プロフィー」と切れていた(戻るボタンと時計に挟まれる)。この画面だけ字を少し小さくする
-const PROFILE_HEAD_STYLE = Object.freeze({ fontSize: '16px', paddingRight: '2px' });
+// 横向きは左の列が狭く、戻るボタンと時計に挟まれて「プロフィール」がぎりぎり(16px で空き 99px に字 98px)。CI の字では切れたので 15px にし、見出しは切らずに折る形にした(2026-12-12)
+const PROFILE_HEAD_STYLE = Object.freeze({ fontSize: '15px', paddingRight: '2px' });
 const PROFILE_SUB_PAGES = Object.freeze({
   records: { title: '記録', accent: 'text-amber-300' },
   assistant: { title: '助手', accent: 'text-pink-300' },
@@ -53796,7 +53797,7 @@ function ProfileScreen({
   return (
       <div data-mh-screen className={SCREEN_SHELL_CLASS} style={onboardingPreview?{paddingTop:'3.25rem'}:undefined}>
         {/* はじめての設定が終わるまでは、まだ帰る場所(HOME)が無いので戻るボタンを出さない */}
-        <ScreenHead title={subPage?subPage.title:'プロフィール'} accent={subPage?subPage.accent:'text-indigo-400'} accentStyle={PROFILE_HEAD_STYLE} right={typeof TimeOfDayClock==='function'?<TimeOfDayClock/>:null}
+        <ScreenHead title={subPage?subPage.title:'プロフィール'} accent={subPage?subPage.accent:'text-indigo-400'} accentStyle={PROFILE_HEAD_STYLE} wrapTitle right={typeof TimeOfDayClock==='function'?<TimeOfDayClock/>:null}
           onBack={(onboarded&&!onboardingPreview)?(subPage?()=>setPage('top'):()=>{ profilePageMemo.page='top'; onBack(); }):null} backLabel={subPage?'プロフィールへ戻る':'ホームへ戻る'}/>
         <div className="shrink-0 w-full max-w-md mx-auto mb-3"><AssistantBubble scene="profile" compact/></div>
         <div ref={listRef} data-profile-page={page} className={`${SCREEN_LIST_CLASS} pb-4`}>
@@ -151526,7 +151527,7 @@ const cardStatsOfFriend = async (breederId) => {
 // 戦績の表(自分のプロフィールとフレンドのプロフィールで共用。見た目はモンヒロビートの実績の表にそろえる)
 const CardBattleStatsPanel = ({ stats, who = 'self' }) => {
   if (!stats || !stats.played) return null;
-  const cell = 'rounded-lg bg-black/30 px-1 py-1';
+  const cell = 'rounded-lg bg-black/30 px-0.5 py-1';
   const val = (n) => `text-[13px] font-black tabular-nums ${n > 0 ? 'text-white' : 'text-slate-500'}`;
   return (
     <section data-card-stats={who} className={`${SCREEN_PANEL_FLAT_CLASS} mb-3`}>
@@ -151535,7 +151536,8 @@ const CardBattleStatsPanel = ({ stats, who = 'self' }) => {
       <div className="grid grid-cols-5 gap-1 text-center">
         {CARD_LEVEL_ORDER.map((lv) => (
           <div key={lv} data-card-stats-level={lv} className={cell}>
-            <span className="block whitespace-nowrap text-[9px] font-black text-slate-300">{CARD_LEVEL_LABEL[lv]}</span>
+            {/* 320px 幅では「NORMAL」が欄ぎりぎりで、CI の字では切れた(2026-12-12)。字の間を詰めて余白を持たせる */}
+            <span className="block whitespace-nowrap text-[9px] font-black tracking-tighter text-slate-300">{CARD_LEVEL_LABEL[lv]}</span>
             <b className={`block ${val(stats.wins[lv] || 0)}`}>{stats.wins[lv] || 0}</b>
           </div>
         ))}
