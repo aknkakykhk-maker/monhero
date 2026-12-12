@@ -17,12 +17,10 @@ vm.createContext(ctx);
 let turnSrc = rd('monster-hero/src/parts/39-beat-quest-turn.jsx');
 if (PLAN) {
   const rep = (a, b) => { if (!turnSrc.includes(a)) throw new Error('差し込む所が無い: ' + a); turnSrc = turnSrc.replace(a, b); };
-  // 成績を読む所で効き目に直す(#9689 と同じ)。ダメージ (0.5+効き目)・防ぎ (1−効き目)・敵の技の傷 ×1.6
-  rep('const r = Math.max(0, Math.min(1, Number(p.rate) || 0));', 'const r = Math.round(Math.pow(Math.max(0, Math.min(1, ((Math.max(0, Math.min(1, Number(p.rate) || 0))) - 0.15) / 0.75)), 0.8) * 1000) / 1000;');
-  rep('const hurt = Math.round(power * (1 - rg));', 'const hurt = Math.round(power * 1.6 * (1 - rg));');
-  rep("  if (st.foe.hp <= 0) st.over = 'win';", "  if (st.foe.hp <= 0) st.foe.broken = true;\n  if (st.foe.hp <= 0 && st.foe.kind !== 'boss') st.over = 'win';");
+  // 効き目(beatQuestEffOf)・敵の技の傷 ×1.6(BEAT_QUEST_FOE_HURT)・ボス戦は4ラウンドの勝負 は、もう本体に入っている(2026-12-12)。
+  //   ここで差し込むと二重に掛かるので、本体に入っていることだけ確かめる。残る案は「ボスは1ラウンドに2回動く」だけ
+  for (const need of ['beatQuestEffOf', 'BEAT_QUEST_FOE_HURT', 'BEAT_QUEST_BOSS_ROUNDS']) if (!turnSrc.includes(need)) throw new Error('本体に入っているはずの式が無い: ' + need);
   if (process.env.BOSS2 !== '0') rep("{ who: 'foe', i: 0, speed: st.foe.speed, up: st.foe.hp > 0 }]", "{ who: 'foe', i: 0, speed: st.foe.speed, up: st.foe.hp > 0 }, ...(st.foe.kind === 'boss' ? [{ who: 'foe', i: 0, speed: Math.round(st.foe.speed / 2), up: st.foe.hp > 0 }] : [])]"); // 案: ボスは1ラウンドに2回動く
-  rep('  return st;\n};\n\n// ── 遠征', "  if (!st.over && st.foe.kind === 'boss' && st.round > 4) st.over = st.foe.broken ? 'win' : 'lose';\n  return st;\n};\n\n// ── 遠征");
 }
 const src = [rd('monster-hero/data/assistant-masmon-techs.js'),
   rd('monster-hero/src/parts/39-beat-quest.jsx'), turnSrc].join('\n;\n')
