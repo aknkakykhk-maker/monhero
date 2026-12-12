@@ -1905,10 +1905,13 @@ const beatQuestPerfOf = (result, habit) => {
     const c = Math.max(0, Math.floor(Number(j[k]) || 0));
     if (c) jc[k] = c;
   }
+  const full = n > 0 && !!result && result.fullCombo === true && result.cleared !== false;
   return {
     rate: n > 0 ? w / n : 0,
     crit: habit === 'crit' && n > 0 && marv / n >= BEAT_QUEST_CRIT_MARV,
-    jc
+    jc,
+    marv: n > 0 ? Math.min(1, marv / n) : 0,
+    full
   };
 };
 const beatQuestSpeedOf = (sp, lv) => {
@@ -2094,7 +2097,9 @@ const beatQuestTurnApply = (st0, perf, techId) => {
     m.lastTech = t ? t.id : '';
     m.streak = streak;
     const gambleHit = !!fx.gamble && raw >= GC.gambleAt;
-    const gearMul = beatQuestGearAtkMul(fx, streak * GC.streakStep + (gambleHit ? GC.gambleUp : 0)) / beatQuestGearAtkMul(fx) * (fx.gamble && !gambleHit ? GC.gambleDown : 1);
+    const num = v => Number.isFinite(v) ? Math.max(0, v) : 0;
+    const inscAdd = num(fx.marvUp) * Math.max(0, Math.min(1, num(p.marv))) + (p.full === true ? num(fx.fullUp) : 0);
+    const gearMul = beatQuestGearAtkMul(fx, streak * GC.streakStep + (gambleHit ? GC.gambleUp : 0) + inscAdd) / beatQuestGearAtkMul(fx) * (fx.gamble && !gambleHit ? GC.gambleDown : 1);
     const habitMul = (t && t.habit === 'heavy' ? 1.2 : 1) * (p.crit ? 2 : 1);
     if (fx.healer) {
       let healed = 0;
@@ -2561,8 +2566,8 @@ const BEAT_QUEST_INSCS = Object.freeze([Object.freeze({
   id: 'marv',
   name: 'MARVELOUS',
   max: 40,
-  fx: '',
-  live: false
+  fx: 'marvUp',
+  live: true
 }), Object.freeze({
   id: 'great',
   name: 'GREAT 救い',
@@ -2573,8 +2578,8 @@ const BEAT_QUEST_INSCS = Object.freeze([Object.freeze({
   id: 'full',
   name: 'フルコンボ',
   max: 50,
-  fx: '',
-  live: false
+  fx: 'fullUp',
+  live: true
 })]);
 const BEAT_QUEST_INSC_BY_ID = Object.freeze(Object.fromEntries(BEAT_QUEST_INSCS.map(x => [x.id, x])));
 const BEAT_QUEST_INSC_RULE = Object.freeze({
@@ -2938,7 +2943,7 @@ const beatQuestGearFx = (loadout, gear, memberKey) => {
     const it = byUid.get(slots[s.id]);
     const b = it && BEAT_QUEST_GEAR_BY_ID[it.base];
     if (!b) continue;
-    for (const [k, v] of Object.entries(beatQuestItemFx(it))) fx[k] = ['atk', 'hp', 'drop', 'foeHurt', 'guardUp', 'holdUp', 'flickUp', 'outerUp'].includes(k) ? (fx[k] || 0) + v : v;
+    for (const [k, v] of Object.entries(beatQuestItemFx(it))) fx[k] = ['atk', 'hp', 'drop', 'foeHurt', 'guardUp', 'holdUp', 'flickUp', 'outerUp', 'marvUp', 'fullUp'].includes(k) ? (fx[k] || 0) + v : v;
   }
   return fx;
 };
@@ -2954,7 +2959,7 @@ const beatQuestItemScore = it => {
   if (!b) return -1;
   const fx = beatQuestItemFx(it),
     n = k => Number.isFinite(fx[k]) ? fx[k] : 0;
-  return (BEAT_QUEST_RARITY_RANK[b.rarity] || 0) * 1000 + Math.round((n('atk') + (n('hp') + n('guardUp')) * 0.5 + (n('holdUp') + n('flickUp') + n('outerUp')) * 0.25) * 1000) / 10;
+  return (BEAT_QUEST_RARITY_RANK[b.rarity] || 0) * 1000 + Math.round((n('atk') + (n('hp') + n('guardUp') + n('marvUp')) * 0.5 + (n('holdUp') + n('flickUp') + n('outerUp') + n('fullUp')) * 0.25) * 1000) / 10;
 };
 const beatQuestAutoEquip = (loadout, gear, memberKey) => {
   const items = gear && Array.isArray(gear.items) ? gear.items : [];
@@ -4998,7 +5003,7 @@ const BQG_BOX = React.createElement("svg", {
   strokeWidth: "2.4",
   strokeLinecap: "round"
 }));
-const BQG_NUM_FX = Object.freeze([['atk', '攻撃'], ['hp', '体力'], ['guardUp', '防ぎ'], ['holdUp', '長押し'], ['flickUp', 'フリック'], ['outerUp', '外側レーン']]);
+const BQG_NUM_FX = Object.freeze([['atk', '攻撃'], ['hp', '体力'], ['guardUp', '防ぎ'], ['holdUp', '長押し'], ['flickUp', 'フリック'], ['outerUp', '外側レーン'], ['marvUp', 'MARVELOUS'], ['fullUp', 'フルコンボ']]);
 const bqgPct = v => Math.round((Number(v) || 0) * 100);
 const bqgCmp = (it, curIt) => {
   const a = beatQuestItemFx(it),
