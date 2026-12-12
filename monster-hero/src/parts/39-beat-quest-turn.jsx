@@ -558,6 +558,20 @@ const BEAT_QUEST_LOADOUT_KEY = 'mh_beat_quest_loadout_v1';
 const BEAT_QUEST_GEAR_MAX = 60;
 // 持ち物の画面の覚え(新しいキー): { sort: 'new'|'rarity'|'power', seen: [見た物の uid] }。壊れていれば既定値
 const BEAT_QUEST_UI_KEY = 'mh_beat_quest_ui_v1';
+// 図鑑(新しいキー・r1211-038): { got: { [土台の id]: 拾った数 } }。今のダンジョンの図鑑 mh_rhythm_dungeon_collection_v1 とは混ぜない。
+// 知らない id も残す(後の章で足す土台を、古い版で開いても消さない)。壊れた値は落とす
+const BEAT_QUEST_CODEX_KEY = 'mh_beat_quest_gear_book_v1';
+const beatQuestNormalizeCodex = (raw) => {
+  const got = {};
+  if (raw && raw.got && typeof raw.got === 'object' && !Array.isArray(raw.got)) for (const [k, v] of Object.entries(raw.got)) {
+    if (!/^[a-z0-9_]{1,40}$/.test(k) || !Number.isFinite(v) || v < 1) continue;
+    got[k] = Math.min(9999, Math.floor(v));
+    if (Object.keys(got).length >= 600) break;
+  }
+  return { got };
+};
+// 図鑑に載る土台の id(拾った覚え + いま持っている物。図鑑のキーを足す前に拾った物も載る)
+const beatQuestCodexGot = (codex, gear) => new Set([...Object.keys((codex && codex.got) || {}), ...((gear && gear.items) || []).map((it) => it.base)]);
 const BEAT_QUEST_GEAR_SORTS = Object.freeze(['new', 'rarity', 'power']);
 const beatQuestNormalizeUi = (raw) => {
   const sort = raw && BEAT_QUEST_GEAR_SORTS.includes(raw.sort) ? raw.sort : 'new';
