@@ -28,7 +28,7 @@ const SEED = () => {
   localStorage.setItem('mh_beat_quest_gear_v1', JSON.stringify({ items: ids.map((base, i) => ({ uid: `gs${i + 1}`, base, ...(i === 9 || i === 10 ? { lock: true } : {}), ...(i === 17 ? { plus: 5 } : i === 0 ? { plus: 3 } : i === 6 ? { plus: 10 } : {}) })) }));
   localStorage.setItem('mh_beat_quest_loadout_v1', JSON.stringify({ Mocchi: { weapon: 'gs3', charm: 'gs2', deco: 'gs8' }, Tiger: { weapon: 'gs4', charm: 'gs7' }, Pixie: { charm: 'gs9', deco: 'gs10' } }));
   localStorage.setItem('mh_beat_quest_gear_book_v1', JSON.stringify({ got: { plain_sword: 5, plain_charm: 3, drum_stick: 1, future_base_ch2: 2, 'bad id': 9, twin_bell: 'x' } }));
-  localStorage.setItem('mh_beat_quest_mats_v1', JSON.stringify({ shard: 128 }));
+  localStorage.setItem('mh_beat_quest_mats_v1', JSON.stringify({ shard: 128, stone: 5 }));
   localStorage.setItem('mh_beat_quest_ui_v1', JSON.stringify({ sort: 'new', seen: ids.slice(0, 14).map((_, i) => `gs${i + 1}`) }));
 };
 const MEASURE = () => {
@@ -130,9 +130,27 @@ const MEASURE = () => {
     await back(); await forgeOf(18); await shot('14-forge-gamble');
     await back(); await forgeOf(10); await shot('15-forge-none');
     await back(); await forgeOf(7); await shot('16-forge-max');
+    // 進化(+10 → ★2): 進化のタブ → 進化する
+    await click('[data-beat-quest-gear-forge-tab="star"]'); await shot('19-evolve');
+    await click('[data-beat-quest-gear-evolve]'); await page.waitForSelector('[data-beat-quest-gear-result="evolve"]'); await shot('20-evolve-after');
+    const ev = await page.evaluate(() => { const s = BEAT_QUEST_STORE.get(), it = s.gear.items.find((x) => x.uid === 'gs7'); return { star: it.star, plus: it.plus || 0, stone: s.mats.stone, shard: s.mats.shard }; });
+    console.log(`  進化: ★${ev.star}・+${ev.plus}・石 ${ev.stone}・かけら ${ev.shard}`); if (ev.star !== 2 || ev.plus !== 0 || ev.stone !== 3 || ev.shard !== 86) { bad += 1; console.log('  NG 進化の後の数が合わない'); }
+    await back(); await forgeOf(13); await click('[data-beat-quest-gear-forge-tab="star"]'); await shot('21-evolve-notyet');
+    // 限界突破: 同じ土台を1つ重ねる
+    await back(); await forgeOf(1); await click('[data-beat-quest-gear-forge-tab="limit"]'); await shot('22-limit');
+    const l0 = await stOf(); await click('[data-beat-quest-gear-limit]'); await page.waitForSelector('[data-beat-quest-gear-result="limit"]'); await shot('23-limit-after');
+    const l1 = await page.evaluate(() => { const s = BEAT_QUEST_STORE.get(); return { n: s.gear.items.length, lb: !!s.gear.items.find((x) => x.uid === 'gs1').lb }; });
+    console.log(`  限界突破: 持ち物 ${l0.n} → ${l1.n}・済み ${l1.lb}`); if (l1.n !== l0.n - 1 || !l1.lb) { bad += 1; console.log('  NG 限界突破の後の数が合わない'); }
     await back(); await page.waitForSelector('[data-beat-quest-gear="inv"]');
-    // まとめて分解: ふつう全部 → 分解する(付けている物・鍵のある物は残る)
-    await click('[data-beat-quest-gear-salv-open]'); await page.waitForSelector('[data-beat-quest-gear-salv-ft]'); await click('[data-beat-quest-gear-salv-n]'); await shot('17-salvage');
+    // 合成: おまかせで3つ入れる → 合成する
+    await click('[data-beat-quest-gear-fuse-open]'); await page.waitForSelector('[data-beat-quest-gear="fuse"]'); await shot('24-fuse-empty');
+    await click('[data-beat-quest-gear-fuse-auto]'); await shot('25-fuse');
+    const f0 = await stOf(); await click('[data-beat-quest-gear-fuse-go]'); await page.waitForFunction((n) => BEAT_QUEST_STORE.get().gear.items.length === n - 2, f0.n); await shot('26-fuse-after');
+    const made = await page.evaluate(() => { const s = BEAT_QUEST_STORE.get(), it = s.gear.items[s.gear.items.length - 1]; return `${it.base}(${it.rarity})`; });
+    console.log(`  合成: 持ち物 ${f0.n} → ${f0.n - 2}・できた物 ${made}`); if (!/\(U\)$/.test(made)) { bad += 1; console.log('  NG 合成でできた物のレア度が違う'); }
+    await back(); await page.waitForSelector('[data-beat-quest-gear="inv"]');
+    // まとめて分解: レア以下 → 分解する(付けている物・鍵のある物は残る)
+    await click('[data-beat-quest-gear-salv-open]'); await page.waitForSelector('[data-beat-quest-gear-salv-ft]'); await click('[data-beat-quest-gear-salv-u]'); await shot('17-salvage');
     const c0 = await stOf(); const label = await page.evaluate(() => document.querySelector('[data-beat-quest-gear-salv-ft] .gain').innerText.replace(/\s+/g, ' ').trim());
     await click('[data-beat-quest-gear-salv-go]'); await page.waitForSelector('[data-beat-quest-gear-salv-open]'); await shot('18-salvage-after');
     const c1 = await stOf(); console.log(`  分解: ${label} / 持ち物 ${c0.n} → ${c1.n}・かけら ${c0.shard} → ${c1.shard}`);
