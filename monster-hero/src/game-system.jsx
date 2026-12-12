@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: 63cccc31a4a76b94
+// generated-sha256: f42a727bda60edc5
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -77723,7 +77723,7 @@ const RhythmBeatHubScreen = ({ onBack, onQuest, onDungeon, onEndless }) => {
             })}
           </div>
         </div>
-        <PlateButton data-rhythm-hub-quest className="mhbh-go" onClick={onQuest}><span className="in"><BeatWave />ビートバトル ▶<BeatWave /></span></PlateButton>
+        <PlateButton data-rhythm-hub-quest className="mhbh-go" onClick={onQuest}><span className="in"><BeatWave />ビートクエスト ▶<BeatWave /></span></PlateButton>
         <PlaceRow cols={2}>
           <PlaceTile data-rhythm-hub-masmon tone="navy" shape="small" onClick={() => setPickSlot(0)} pic={<img src={beatQuestFaceSrc(q.party.members[0].sp)} alt="" draggable={false} />} label="マスモン" sub="3体を選ぶ" />
           <PlaceTile data-rhythm-hub-gear tone="navy" shape="small" disabled className="is-soon" label="装備" sub="準備中" />
