@@ -326,7 +326,7 @@ const BeatQuestGearTile = ({ it, on = false, owner = '', cmp = 0, isNew = false,
 // その子の強さ(装備こみ)
 const bqgStatsOf = (m, fx) => {
   const s = beatQuestMemberStats(m);
-  return { lv: s.lv, atk: Math.max(1, Math.round(s.atk * (1 + (fx.atk || 0)))), hp: Math.max(1, Math.round(s.hp * (1 + (fx.hp || 0)))), speed: beatQuestSpeedOf(m.sp, s.lv), guard: bqgPct(fx.guardUp) };
+  return { lv: s.lv, atk: Math.max(1, Math.round(s.atk * beatQuestGearAtkMul(fx))), hp: Math.max(1, Math.round(s.hp * (1 + (fx.hp || 0)))), speed: beatQuestSpeedOf(m.sp, s.lv), guard: Math.round((beatQuestGuardDiv(fx.guardUp) - 1) * 100) };
 };
 // 図鑑に並べる土台(第1章の40個)。まだ中身の無い土台は名前と部位だけ先に持つ(中身が入ったら BEAT_QUEST_GEAR_BASES の名前が勝つ)
 const BQG_CODEX_EXTRA = Object.freeze({
