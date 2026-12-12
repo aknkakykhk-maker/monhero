@@ -25,9 +25,10 @@ const INIT = () => {
 // 見本の持ち物: 11品ぜんぶ + かぶり。付け方には、楽器の枠を足す前の形(武器の枠に二刀の鈴)も混ぜて、読み直しで楽器へ寄るのを確かめる
 const SEED = () => {
   const ids = ['plain_sword', 'plain_charm', 'twin_bell', 'combo_gauntlet', 'hold_staff', 'flick_wing', 'heavy_shield', 'gamble_ring', 'heal_flower', 'mu_horn', 'cursed_mask', 'plain_sword', 'plain_charm', 'plain_sword', 'flick_wing', 'gamble_ring', 'plain_charm', 'heavy_shield'];
-  localStorage.setItem('mh_beat_quest_gear_v1', JSON.stringify({ items: ids.map((base, i) => ({ uid: `gs${i + 1}`, base, ...(i === 9 || i === 10 ? { lock: true } : {}) })) }));
+  localStorage.setItem('mh_beat_quest_gear_v1', JSON.stringify({ items: ids.map((base, i) => ({ uid: `gs${i + 1}`, base, ...(i === 9 || i === 10 ? { lock: true } : {}), ...(i === 17 ? { plus: 5 } : i === 0 ? { plus: 3 } : i === 6 ? { plus: 10 } : {}) })) }));
   localStorage.setItem('mh_beat_quest_loadout_v1', JSON.stringify({ Mocchi: { weapon: 'gs3', charm: 'gs2', deco: 'gs8' }, Tiger: { weapon: 'gs4', charm: 'gs7' }, Pixie: { charm: 'gs9', deco: 'gs10' } }));
   localStorage.setItem('mh_beat_quest_gear_book_v1', JSON.stringify({ got: { plain_sword: 5, plain_charm: 3, drum_stick: 1, future_base_ch2: 2, 'bad id': 9, twin_bell: 'x' } }));
+  localStorage.setItem('mh_beat_quest_mats_v1', JSON.stringify({ shard: 128 }));
   localStorage.setItem('mh_beat_quest_ui_v1', JSON.stringify({ sort: 'new', seen: ids.slice(0, 14).map((_, i) => `gs${i + 1}`) }));
 };
 const MEASURE = () => {
@@ -112,6 +113,30 @@ const MEASURE = () => {
     await click('[data-beat-quest-gear-codex-open]'); await page.waitForSelector('[data-beat-quest-gear="codex"]'); await shot('09-codex');
     await click('[data-beat-quest-gear-codex-item="iron_sword"]'); await shot('10-codex-unknown');
     await click('[data-beat-quest-gear-codex-item="mu_horn"]'); await shot('11-codex-known');
+    // 鍛冶場(強化): 必ず成功の段 → 鍛えた後 → 賭けの段 → 伸びる数字の無い物 → 上限
+    const back = () => click('[data-beat-quest-gear] header.mh-screen-head > button');
+    const closeDlg = () => page.evaluate(() => { const b = [...document.querySelectorAll('[role="dialog"] button')].find((x) => /^閉じる$/.test((x.innerText || '').trim())); if (b) b.click(); });
+    const forgeOf = async (uidIndex) => { // その uid の札を押して鍛冶場へ
+      await click(`[data-beat-quest-gear="inv"] [data-beat-quest-gear-uid="gs${uidIndex}"]`);
+      await page.waitForSelector('[data-beat-quest-gear-detail]'); await click('[data-beat-quest-gear-forge-open]'); await page.waitForSelector('[data-beat-quest-gear="forge"]');
+    };
+    const tap = (sel) => page.evaluate((q) => { const x = document.querySelector(q); for (const t of ['pointerdown', 'pointerup']) x.dispatchEvent(new PointerEvent(t, { bubbles: true })); }, sel);
+    const stOf = () => page.evaluate(() => { const s = BEAT_QUEST_STORE.get(); return { shard: s.mats.shard, n: s.gear.items.length, plus: Object.fromEntries(s.gear.items.filter((it) => it.plus).map((it) => [it.uid, it.plus])) }; });
+    await back(); await page.waitForSelector('[data-beat-quest-gear="inv"]');
+    await click('[data-beat-quest-gear-filter-open]'); await page.waitForSelector('[data-beat-quest-gear-filter]'); await click('[data-beat-quest-gear-filter-clear]'); await click('[data-beat-quest-gear-filter-go]'); await page.waitForTimeout(300);
+    await forgeOf(13); await shot('12-forge');
+    const b0 = await stOf(); await tap('[data-beat-quest-gear-enhance]'); await page.waitForSelector('[data-beat-quest-gear-result="ok"]'); await shot('13-forge-after');
+    const b1 = await stOf(); console.log(`  強化: かけら ${b0.shard} → ${b1.shard}・+${b1.plus.gs13 || 0}`); if (b1.shard !== b0.shard - 2 || b1.plus.gs13 !== 1) { bad += 1; console.log('  NG 強化の後の数が合わない'); }
+    await back(); await forgeOf(18); await shot('14-forge-gamble');
+    await back(); await forgeOf(10); await shot('15-forge-none');
+    await back(); await forgeOf(7); await shot('16-forge-max');
+    await back(); await page.waitForSelector('[data-beat-quest-gear="inv"]');
+    // まとめて分解: ふつう全部 → 分解する(付けている物・鍵のある物は残る)
+    await click('[data-beat-quest-gear-salv-open]'); await page.waitForSelector('[data-beat-quest-gear-salv-ft]'); await click('[data-beat-quest-gear-salv-n]'); await shot('17-salvage');
+    const c0 = await stOf(); const label = await page.evaluate(() => document.querySelector('[data-beat-quest-gear-salv-ft] .gain').innerText.replace(/\s+/g, ' ').trim());
+    await click('[data-beat-quest-gear-salv-go]'); await page.waitForSelector('[data-beat-quest-gear-salv-open]'); await shot('18-salvage-after');
+    const c1 = await stOf(); console.log(`  分解: ${label} / 持ち物 ${c0.n} → ${c1.n}・かけら ${c0.shard} → ${c1.shard}`);
+    if (label !== `${c0.n - c1.n}個 ▶ +${c1.shard - c0.shard}` || c1.n >= c0.n) { bad += 1; console.log('  NG 分解の数が合わない'); }
     if (W === SIZES[0][0] && H === SIZES[0][1]) { // 装備の絵 40個の一覧(小さい札の大きさと、鍛冶場で出す大きさ)
       await page.setViewportSize({ width: 900, height: 730 });
       await page.evaluate(() => {

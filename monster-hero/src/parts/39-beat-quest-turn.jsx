@@ -602,6 +602,45 @@ const BEAT_QUEST_GEAR_BASES = Object.freeze([
   Object.freeze({ id: 'cursed_mask', slot: 'deco', rarity: 'L', name: '呪いの仮面', fx: { drop: 1, foeHurt: 0.3 }, gain: '落とし物の候補が1つ増える', cost: '敵の技の傷 +30%(呪い)' }),
 ]);
 const BEAT_QUEST_GEAR_BY_ID = Object.freeze(Object.fromEntries(BEAT_QUEST_GEAR_BASES.map((b) => [b.id, b])));
+// 鍛冶場の数字(強化・分解)。**数字はこの表だけから読む**(バランスの最終の数字が決まったら、ここだけ差し替える。いまは設計書 PLAN.md §A-3・§A-6 の値)
+//   cost[n] … +n → +(n+1) のかけら / rate[n] … その成功率(+5 までは必ず・+6 からは賭け。失敗はかけらだけ失う・r1211-018 Q1)
+//   stepUp … 1段ごとに、数字の力(得の側)が伸びる割合 / salvage … 分解でもらえるかけら(レア度ごと)。強化に使ったかけらは戻らない
+const BEAT_QUEST_FORGE = Object.freeze({
+  plusMax: 10, stepUp: 0.08,
+  cost: Object.freeze([2, 4, 6, 8, 10, 12, 14, 16, 18, 20]),
+  rate: Object.freeze([1, 1, 1, 1, 1, 0.8, 0.7, 0.6, 0.5, 0.4]),
+  salvage: Object.freeze({ N: 2, U: 4, R: 8, L: 15 }),
+});
+// 素材(新しいキー): { shard: かけらの数 }。壊れていれば 0
+const BEAT_QUEST_MATS_KEY = 'mh_beat_quest_mats_v1';
+const beatQuestNormalizeMats = (raw) => ({ shard: raw && Number.isFinite(raw.shard) ? Math.max(0, Math.min(9999999, Math.floor(raw.shard))) : 0 });
+// 強化で伸びる数字(得の側だけ。引き換えの数字と、数字でない力は伸びない)
+const BEAT_QUEST_PLUS_KEYS = Object.freeze(['atk', 'hp', 'guardUp']);
+const beatQuestPlusMul = (plus) => 1 + BEAT_QUEST_FORGE.stepUp * Math.max(0, Math.min(BEAT_QUEST_FORGE.plusMax, Math.floor(Number(plus) || 0)));
+// 1品の効き目(強化こみ)
+const beatQuestItemFx = (it) => {
+  const b = it && BEAT_QUEST_GEAR_BY_ID[it.base]; if (!b) return {};
+  const mul = beatQuestPlusMul(it.plus), fx = {};
+  for (const [k, v] of Object.entries(b.fx)) fx[k] = BEAT_QUEST_PLUS_KEYS.includes(k) && v > 0 ? Math.round(v * mul * 1000) / 1000 : v;
+  return fx;
+};
+const beatQuestCanEnhance = (it) => { const b = it && BEAT_QUEST_GEAR_BY_ID[it.base]; return !!b && BEAT_QUEST_PLUS_KEYS.some((k) => b.fx[k] > 0); };
+// 1回鍛える。返すのは { gear, mats, result: 'ok'|'fail' } か、できない時 null(上限・かけら不足・伸びる数字が無い)。rnd は 0〜1 を返す関数
+const beatQuestEnhance = (gear, mats, uid, rnd = Math.random) => {
+  const it = gear.items.find((x) => x.uid === uid); if (!it || !beatQuestCanEnhance(it)) return null;
+  const plus = it.plus || 0; if (plus >= BEAT_QUEST_FORGE.plusMax) return null;
+  const cost = BEAT_QUEST_FORGE.cost[plus]; if (mats.shard < cost) return null;
+  const ok = rnd() < BEAT_QUEST_FORGE.rate[plus];
+  return { gear: ok ? { items: gear.items.map((x) => (x.uid === uid ? { ...x, plus: plus + 1 } : x)) } : gear, mats: { ...mats, shard: mats.shard - cost }, result: ok ? 'ok' : 'fail' };
+};
+// 分解できる物(付けている物・鍵のある物はできない)と、もらえるかけら
+const beatQuestSalvageGain = (it) => (it ? BEAT_QUEST_FORGE.salvage[it.rarity] || 0 : 0);
+const beatQuestSalvage = (gear, loadout, mats, uids) => {
+  const worn = new Set(Object.values(loadout || {}).flatMap((v) => Object.values(v))), want = new Set(uids);
+  const gone = gear.items.filter((it) => want.has(it.uid) && !it.lock && !worn.has(it.uid)); if (!gone.length) return null;
+  const goneSet = new Set(gone.map((it) => it.uid)), gained = gone.reduce((a, it) => a + beatQuestSalvageGain(it), 0);
+  return { gear: { items: gear.items.filter((it) => !goneSet.has(it.uid)) }, mats: beatQuestNormalizeMats({ ...mats, shard: mats.shard + gained }), gained, count: gone.length };
+};
 const BEAT_QUEST_UID_RE = /^[\w-]{1,40}$/;
 // 持ち物を整える(知らない元・壊れた値は落とす・数の上限)
 const beatQuestNormalizeGear = (raw) => {
@@ -610,7 +649,8 @@ const beatQuestNormalizeGear = (raw) => {
   for (const it of list) {
     if (!it || typeof it !== 'object' || typeof it.uid !== 'string' || !BEAT_QUEST_UID_RE.test(it.uid) || seen.has(it.uid)) continue;
     const b = BEAT_QUEST_GEAR_BY_ID[it.base]; if (!b) continue;
-    seen.add(it.uid); items.push({ uid: it.uid, base: b.id, rarity: b.rarity, ...(it.lock === true ? { lock: true } : {}) });
+    const plus = Number.isFinite(it.plus) ? Math.max(0, Math.min(BEAT_QUEST_FORGE.plusMax, Math.floor(it.plus))) : 0;
+    seen.add(it.uid); items.push({ uid: it.uid, base: b.id, rarity: b.rarity, ...(it.lock === true ? { lock: true } : {}), ...(plus ? { plus } : {}) });
     if (items.length >= BEAT_QUEST_GEAR_MAX) break;
   }
   return { items };
@@ -636,7 +676,7 @@ const beatQuestGearFx = (loadout, gear, memberKey) => {
   const fx = {};
   for (const s of BEAT_QUEST_GEAR_SLOTS) {
     const it = byUid.get(slots[s.id]); const b = it && BEAT_QUEST_GEAR_BY_ID[it.base]; if (!b) continue;
-    for (const [k, v] of Object.entries(b.fx)) fx[k] = ['atk', 'hp', 'drop', 'foeHurt', 'guardUp'].includes(k) ? (fx[k] || 0) + v : v;
+    for (const [k, v] of Object.entries(beatQuestItemFx(it))) fx[k] = ['atk', 'hp', 'drop', 'foeHurt', 'guardUp'].includes(k) ? (fx[k] || 0) + v : v;
   }
   return fx;
 };
@@ -650,8 +690,9 @@ const beatQuestAutoEquip = (loadout, gear, memberKey) => {
   const others = new Set(Object.entries(loadout || {}).filter(([k]) => k !== memberKey).flatMap(([, v]) => Object.values(v)));
   const mine = { ...((loadout && loadout[memberKey]) || {}) };
   for (const s of BEAT_QUEST_GEAR_SLOTS) {
-    const cur = byUid.get(mine[s.id]); let best = cur || null, bestScore = cur ? beatQuestGearScore(BEAT_QUEST_GEAR_BY_ID[cur.base]) : -1;
-    for (const it of items) { const b = BEAT_QUEST_GEAR_BY_ID[it.base]; if (!b || b.slot !== s.id || others.has(it.uid)) continue; const sc = beatQuestGearScore(b); if (sc > bestScore) { best = it; bestScore = sc; } }
+    const scoreOf = (x) => beatQuestGearScore(BEAT_QUEST_GEAR_BY_ID[x.base]) + (x.plus || 0);
+    const cur = byUid.get(mine[s.id]); let best = cur || null, bestScore = cur ? scoreOf(cur) : -1;
+    for (const it of items) { const b = BEAT_QUEST_GEAR_BY_ID[it.base]; if (!b || b.slot !== s.id || others.has(it.uid)) continue; const sc = scoreOf(it); if (sc > bestScore) { best = it; bestScore = sc; } }
     if (best) mine[s.id] = best.uid;
   }
   return beatQuestNormalizeLoadout({ ...(loadout || {}), [memberKey]: mine }, gear);

@@ -4394,6 +4394,8 @@ const BEAT_QUEST_STORE = (() => {
     loadout: {},
     ui: beatQuestNormalizeUi(null),
     codex: beatQuestNormalizeCodex(null),
+    mats: beatQuestNormalizeMats(null),
+    forge: null,
     last: null,
     battle: null
   };
@@ -4406,7 +4408,7 @@ const BEAT_QUEST_STORE = (() => {
     } catch (_) {}
   });
   const readAll = async () => {
-    const [party, best, gearRaw, loadoutRaw, uiRaw, codexRaw] = await Promise.all([storeGet(BEAT_QUEST_PARTY_KEY, null).catch(() => null), storeGet(BEAT_QUEST_BEST_KEY, null).catch(() => null), storeGet(BEAT_QUEST_GEAR_KEY, null).catch(() => null), storeGet(BEAT_QUEST_LOADOUT_KEY, null).catch(() => null), storeGet(BEAT_QUEST_UI_KEY, null).catch(() => null), storeGet(BEAT_QUEST_CODEX_KEY, null).catch(() => null)]);
+    const [party, best, gearRaw, loadoutRaw, uiRaw, codexRaw, matsRaw] = await Promise.all([storeGet(BEAT_QUEST_PARTY_KEY, null).catch(() => null), storeGet(BEAT_QUEST_BEST_KEY, null).catch(() => null), storeGet(BEAT_QUEST_GEAR_KEY, null).catch(() => null), storeGet(BEAT_QUEST_LOADOUT_KEY, null).catch(() => null), storeGet(BEAT_QUEST_UI_KEY, null).catch(() => null), storeGet(BEAT_QUEST_CODEX_KEY, null).catch(() => null), storeGet(BEAT_QUEST_MATS_KEY, null).catch(() => null)]);
     const gear = beatQuestNormalizeGear(gearRaw);
     return {
       party: beatQuestNormalizeParty(party),
@@ -4415,6 +4417,8 @@ const BEAT_QUEST_STORE = (() => {
       loadout: beatQuestNormalizeLoadout(loadoutRaw, gear),
       ui: beatQuestNormalizeUi(uiRaw),
       codex: beatQuestNormalizeCodex(codexRaw),
+      mats: beatQuestNormalizeMats(matsRaw),
+      forge: state.forge,
       last: state.last,
       battle: state.battle
     };
@@ -4451,6 +4455,7 @@ const BEAT_QUEST_STORE = (() => {
         if ('loadout' in patch) await storeSet(BEAT_QUEST_LOADOUT_KEY, patch.loadout);
         if ('ui' in patch) await storeSet(BEAT_QUEST_UI_KEY, patch.ui);
         if ('codex' in patch) await storeSet(BEAT_QUEST_CODEX_KEY, patch.codex);
+        if ('mats' in patch) await storeSet(BEAT_QUEST_MATS_KEY, patch.mats);
         state = next;
         emit();
       });
@@ -4570,11 +4575,12 @@ const beatQuestSkipDrop = () => BEAT_QUEST_STORE.update(s => {
 const beatQuestDiscardGear = uid => BEAT_QUEST_STORE.update(s => {
   const used = new Set(Object.values(s.loadout).flatMap(v => Object.values(v)));
   if (used.has(uid) || !s.gear.items.some(it => it.uid === uid && !it.lock)) return null;
-  const gear = beatQuestNormalizeGear({
-    items: s.gear.items.filter(it => it.uid !== uid)
-  });
+  const r = beatQuestSalvage(s.gear, s.loadout, s.mats, [uid]);
+  if (!r) return null;
+  const gear = beatQuestNormalizeGear(r.gear);
   return {
     gear,
+    mats: r.mats,
     loadout: beatQuestNormalizeLoadout(s.loadout, gear)
   };
 });
@@ -4587,6 +4593,29 @@ const beatQuestEquip = (key, slot, uid) => BEAT_QUEST_STORE.update(s => {
   };
   return {
     loadout: beatQuestNormalizeLoadout(raw, s.gear)
+  };
+});
+const beatQuestEnhanceGear = uid => BEAT_QUEST_STORE.update(s => {
+  const r = beatQuestEnhance(s.gear, s.mats, uid);
+  if (!r) return null;
+  return {
+    gear: beatQuestNormalizeGear(r.gear),
+    mats: beatQuestNormalizeMats(r.mats),
+    forge: {
+      uid,
+      result: r.result,
+      n: (s.forge && s.forge.n || 0) + 1
+    }
+  };
+});
+const beatQuestSalvageGear = uids => BEAT_QUEST_STORE.update(s => {
+  const r = beatQuestSalvage(s.gear, s.loadout, s.mats, uids);
+  if (!r) return null;
+  const gear = beatQuestNormalizeGear(r.gear);
+  return {
+    gear,
+    mats: r.mats,
+    loadout: beatQuestNormalizeLoadout(s.loadout, gear)
   };
 });
 const beatQuestSetGearLock = (uid, on) => BEAT_QUEST_STORE.update(s => {
