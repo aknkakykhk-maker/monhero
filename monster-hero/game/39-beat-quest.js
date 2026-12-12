@@ -46,6 +46,7 @@ const BEAT_QUEST_SPECIES = Object.freeze({
     el: 'fire',
     atk: 14,
     hp: 110,
+    spd: 52,
     skill: 'blast',
     skillName: 'モッチ砲'
   }),
@@ -54,6 +55,7 @@ const BEAT_QUEST_SPECIES = Object.freeze({
     el: 'water',
     atk: 16,
     hp: 90,
+    spd: 58,
     skill: 'blast',
     skillName: '雷撃'
   }),
@@ -62,6 +64,7 @@ const BEAT_QUEST_SPECIES = Object.freeze({
     el: 'wind',
     atk: 12,
     hp: 80,
+    spd: 60,
     skill: 'heal',
     skillName: 'いやしの風'
   }),
@@ -70,6 +73,7 @@ const BEAT_QUEST_SPECIES = Object.freeze({
     el: 'earth',
     atk: 18,
     hp: 140,
+    spd: 42,
     skill: 'blast',
     skillName: '合掌'
   }),
@@ -78,6 +82,7 @@ const BEAT_QUEST_SPECIES = Object.freeze({
     el: 'wind',
     atk: 13,
     hp: 85,
+    spd: 54,
     skill: 'stall',
     skillName: 'にらみ'
   }),
@@ -86,6 +91,7 @@ const BEAT_QUEST_SPECIES = Object.freeze({
     el: 'earth',
     atk: 12,
     hp: 95,
+    spd: 50,
     skill: 'heal',
     skillName: 'ひと休み'
   }),
@@ -94,6 +100,7 @@ const BEAT_QUEST_SPECIES = Object.freeze({
     el: 'wind',
     atk: 16,
     hp: 90,
+    spd: 56,
     skill: 'blast',
     skillName: '堕天のデュエット'
   }),
@@ -102,6 +109,7 @@ const BEAT_QUEST_SPECIES = Object.freeze({
     el: 'fire',
     atk: 17,
     hp: 120,
+    spd: 48,
     skill: 'blast',
     skillName: 'パンプキングルーヴ'
   })
@@ -118,6 +126,7 @@ const beatQuestSpeciesOf = id => {
   for (const c of id) h = h * 31 + c.charCodeAt(0) >>> 0;
   const atk = Math.max(10, Math.min(20, Math.round(8 + (Number(base.baseAtk) || 140) / 18)));
   const hp = Math.max(70, Math.min(150, Math.round(50 + (Number(base.baseHp) || 500) / 10)));
+  const spd = Math.max(42, Math.min(60, Math.round(28 + (Number(base.baseGuts) || 120) / 5)));
   const skill = (Number(base.baseHp) || 0) >= 700 ? 'heal' : (Number(base.baseGuts) || 0) >= 160 ? 'stall' : 'blast';
   const skillName = base.unique && typeof base.unique.name === 'string' ? base.unique.name.slice(0, 10) : '必殺';
   return Object.freeze({
@@ -125,6 +134,7 @@ const beatQuestSpeciesOf = id => {
     el: BEAT_QUEST_ELEMENT_IDS[h % 4],
     atk,
     hp,
+    spd,
     skill,
     skillName
   });
@@ -201,6 +211,7 @@ const beatQuestLevelOf = (exp, aw = 0) => {
   };
 };
 const beatQuestStatAt = (base, lv) => Math.round(base * (1 + 0.04 * (Math.max(1, lv) - 1)));
+const beatQuestSpeedAt = (base, lv) => Math.round((Number.isFinite(base) ? base : 50) + (Math.max(1, lv) - 1));
 const beatQuestNormalizeParty = raw => {
   const list = raw && Array.isArray(raw.members) ? raw.members : [];
   const members = Array.from({
@@ -319,6 +330,7 @@ const beatQuestMemberStats = m => {
     lv,
     atk: beatQuestStatAt(sp.atk, lv),
     hp: beatQuestStatAt(sp.hp, lv),
+    spd: beatQuestSpeedAt(sp.spd, lv),
     skill: sp.skill,
     skillName: sp.skillName
   };
@@ -1992,7 +2004,7 @@ const beatQuestTurnStart = ({
       hpMax,
       hp: c,
       guts: BEAT_QUEST_GUTS_MAX,
-      speed: beatQuestSpeedOf(m.sp, st.lv),
+      speed: Number.isFinite(st.spd) ? st.spd : beatQuestSpeedOf(m.sp, st.lv),
       techs: beatQuestLoadout(m.sp, st.lv, saved).map(t => t.id)
     };
   });
@@ -3041,6 +3053,8 @@ const BEAT_QUEST_BATTLE_CSS = `
 .mhqb-hp{height:8px;margin-top:4px;border-radius:999px;background:#2a2340;border:1px solid #4b4370;overflow:hidden}
 .mhqb-hp i{display:block;height:100%}
 .mhqb-num{font-size:11px;font-weight:700;color:#e2e8f0;font-variant-numeric:tabular-nums}
+.mhqb-spd{color:#94a3b8}
+.mhqb-foe .mhqb-spd{margin-left:8px}
 .mhqb-run{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .mhqb-run .step{display:flex;flex-direction:column;align-items:center;gap:2px;min-width:0;padding:4px;border-radius:12px;border:1px solid #3b3566;background:#1e1a36}
 .mhqb-run .step img,.mhqb-run .step i{width:32px;height:32px;flex:0 0 32px;border-radius:8px;object-fit:cover;background:#140f2a}
@@ -4089,7 +4103,10 @@ const BeatQuestBattle = ({
     }
   })), React.createElement("div", {
     className: "mhqb-num"
-  }, b.foe.hp.toLocaleString(), " / ", b.foe.hpMax.toLocaleString()))), orderIcons.length ? React.createElement("div", {
+  }, b.foe.hp.toLocaleString(), " / ", b.foe.hpMax.toLocaleString(), React.createElement("span", {
+    "data-beat-quest-spd": true,
+    className: "mhqb-spd"
+  }, "速さ ", b.foe.speed)))), orderIcons.length ? React.createElement("div", {
     "data-beat-quest-order": true,
     className: "mhqb-order"
   }, React.createElement("small", null, "番の順"), orderIcons) : null, React.createElement("div", {
@@ -4127,7 +4144,10 @@ const BeatQuestBattle = ({
     style: {
       width: `${gutsOf(m)}%`
     }
-  }))))), last ? React.createElement("p", {
+  })), React.createElement("span", {
+    "data-beat-quest-spd": true,
+    className: "mhqb-num mhqb-spd"
+  }, "速さ ", m.speed)))), last ? React.createElement("p", {
     "data-beat-quest-log": true,
     className: `mhqb-log ${last.k}`
   }, last.k === 'rest' ? `${nameOf(b.members[last.i])}はガッツをためた(+${last.v})` : last.k === 'heal' ? `「${last.tech}」 成績 ${last.rate}% → 全員の体力 +${last.v}` : last.k === 'ally' ? `${last.crit ? '会心! ' : ''}「${last.tech}」 成績 ${last.rate}% → ${last.v.toLocaleString()} ダメージ${last.drain ? '・敵を弱らせた' : ''}${last.streak ? `・連打 ${last.streak}` : ''}` : `${last.drained ? '弱った' : ''}「${last.tech}」を ${last.rate}% 防いだ → 傷 ${last.v}`) : null), React.createElement("div", {
@@ -5053,7 +5073,7 @@ const bqgStatsOf = (m, fx) => {
     lv: s.lv,
     atk: Math.max(1, Math.round(s.atk * beatQuestGearAtkMul(fx))),
     hp: Math.max(1, Math.round(s.hp * (1 + (fx.hp || 0)))),
-    speed: beatQuestSpeedOf(m.sp, s.lv),
+    speed: s.spd,
     guard: Math.round((beatQuestGuardDiv(fx.guardUp) - 1) * 100)
   };
 };
