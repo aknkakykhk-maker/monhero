@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 70d0862c1b46f7cd
+// source-sha256: c0c287f131f7a501
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -78914,6 +78914,18 @@ const BEAT_QUEST_BATTLE_CSS = `
 .mhqb-panel .head small{font-size:11px;font-weight:900;color:#fbbf24;white-space:nowrap}
 .mhqb-acts{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:8px;align-items:end}
 .mhqb-log.rest{border-color:#fbbf24}
+/* 横(r1212-001 追記10・モンヒロビートと同じ縦横): 左に敵と味方、右に技の窓。向きは JS で決める(器を回したときは CSS の landscape が当たらない) */
+.mhbq.mhqb-wide{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,42%);grid-template-rows:auto minmax(0,1fr)}
+.mhbq.mhqb-wide>.mhqb-headrow{grid-column:1/-1}
+.mhbq.mhqb-wide>.mhbq-body{grid-column:1;grid-row:2;padding-bottom:8px}
+.mhbq.mhqb-wide>.mhqb-panel{grid-column:2;grid-row:2;min-height:0;overflow-y:auto;justify-content:flex-end;border-top:0;border-left:1px solid #3b3566;padding:8px 12px calc(8px + var(--mh-sa-bottom,0px))}
+.mhbq.mhqb-wide .mhqb-run{display:none}
+.mhbq.mhqb-wide .mhqb-foe{flex:1 0 112px;min-height:112px}
+.mhbq.mhqb-wide .mhqb-order{min-height:32px}
+.mhbq.mhqb-wide .mhqb-mem{flex-direction:row;flex-wrap:wrap;justify-content:center;gap:2px 6px;padding:4px}
+.mhbq.mhqb-wide .mhqb-mem img{width:32px;height:32px;border-radius:8px}
+.mhbq.mhqb-wide .mhqb-mem b{max-width:calc(100% - 40px)}
+.mhbq.mhqb-wide .mhqb-techs{grid-template-columns:minmax(0,1fr)}
 .mhqb-tsheet{display:flex;flex-direction:column;gap:8px}
 .mhqb-tsheet .who{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .mhqb-tsheet .who button{display:flex;flex-direction:column;align-items:center;gap:2px;min-height:44px;padding:4px;border-radius:12px;border:1px solid #3b3566;background:#1e1a36;color:#fff}
@@ -79782,12 +79794,35 @@ const BeatQuestTechSheet = ({
     }, React.createElement("i", null, "・"), "ガッツ ", beatQuestTechCost(t))) : `Lv.${need} で覚える`));
   }))));
 };
+const useBeatQuestWide = () => {
+  const read = () => typeof orientationIsLandscape === 'function' ? !!orientationIsLandscape() : false;
+  const [wide, setWide] = React.useState(read);
+  React.useEffect(() => {
+    const on = () => setWide(read());
+    on();
+    const off = typeof RHYTHM_VIEW_ROTATION !== 'undefined' && RHYTHM_VIEW_ROTATION && typeof RHYTHM_VIEW_ROTATION.subscribe === 'function' ? RHYTHM_VIEW_ROTATION.subscribe(on) : null;
+    const mql = typeof window !== 'undefined' && typeof window.matchMedia === 'function' ? window.matchMedia('(orientation: landscape)') : null;
+    if (mql) {
+      if (mql.addEventListener) mql.addEventListener('change', on);else if (mql.addListener) mql.addListener(on);
+    }
+    if (typeof window !== 'undefined') window.addEventListener('resize', on);
+    return () => {
+      if (typeof off === 'function') off();
+      if (mql) {
+        if (mql.removeEventListener) mql.removeEventListener('change', on);else if (mql.removeListener) mql.removeListener(on);
+      }
+      if (typeof window !== 'undefined') window.removeEventListener('resize', on);
+    };
+  }, []);
+  return wide;
+};
 const BeatQuestBattle = ({
   st,
   onBack,
   onPlay
 }) => {
   const b = st.battle;
+  const wide = useBeatQuestWide();
   const boss0 = BEAT_QUEST_TURN_BOSSES.find(x => x.id === b.bossId) || beatQuestTurnWeeklyBoss();
   const boss = {
     ...boss0,
@@ -79863,8 +79898,10 @@ const BeatQuestBattle = ({
     "data-mh-screen": true,
     "data-beat-quest": true,
     "data-beat-quest-battle": true,
-    className: "mhbq"
+    "data-beat-quest-wide": wide ? '1' : '0',
+    className: `mhbq${wide ? ' mhqb-wide' : ''}`
   }, React.createElement("style", null, BEAT_QUEST_CSS + BEAT_QUEST_BATTLE_CSS), React.createElement("div", {
+    className: "mhqb-headrow",
     style: {
       padding: '8px 16px 0'
     }
@@ -79872,7 +79909,8 @@ const BeatQuestBattle = ({
     title: "ビートクエスト",
     onBack: back,
     backLabel: "ダンジョンへ",
-    compact: true
+    compact: true,
+    right: typeof RhythmOrientationButton === 'function' ? React.createElement(RhythmOrientationButton, null) : null
   })), React.createElement("div", {
     className: "mhbq-body overflow-y-auto"
   }, run ? React.createElement("div", {

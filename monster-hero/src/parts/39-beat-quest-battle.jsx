@@ -66,6 +66,18 @@ const BEAT_QUEST_BATTLE_CSS = `
 .mhqb-panel .head small{font-size:11px;font-weight:900;color:#fbbf24;white-space:nowrap}
 .mhqb-acts{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:8px;align-items:end}
 .mhqb-log.rest{border-color:#fbbf24}
+/* 横(r1212-001 追記10・モンヒロビートと同じ縦横): 左に敵と味方、右に技の窓。向きは JS で決める(器を回したときは CSS の landscape が当たらない) */
+.mhbq.mhqb-wide{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,42%);grid-template-rows:auto minmax(0,1fr)}
+.mhbq.mhqb-wide>.mhqb-headrow{grid-column:1/-1}
+.mhbq.mhqb-wide>.mhbq-body{grid-column:1;grid-row:2;padding-bottom:8px}
+.mhbq.mhqb-wide>.mhqb-panel{grid-column:2;grid-row:2;min-height:0;overflow-y:auto;justify-content:flex-end;border-top:0;border-left:1px solid #3b3566;padding:8px 12px calc(8px + var(--mh-sa-bottom,0px))}
+.mhbq.mhqb-wide .mhqb-run{display:none}
+.mhbq.mhqb-wide .mhqb-foe{flex:1 0 112px;min-height:112px}
+.mhbq.mhqb-wide .mhqb-order{min-height:32px}
+.mhbq.mhqb-wide .mhqb-mem{flex-direction:row;flex-wrap:wrap;justify-content:center;gap:2px 6px;padding:4px}
+.mhbq.mhqb-wide .mhqb-mem img{width:32px;height:32px;border-radius:8px}
+.mhbq.mhqb-wide .mhqb-mem b{max-width:calc(100% - 40px)}
+.mhbq.mhqb-wide .mhqb-techs{grid-template-columns:minmax(0,1fr)}
 .mhqb-tsheet{display:flex;flex-direction:column;gap:8px}
 .mhqb-tsheet .who{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .mhqb-tsheet .who button{display:flex;flex-direction:column;align-items:center;gap:2px;min-height:44px;padding:4px;border-radius:12px;border:1px solid #3b3566;background:#1e1a36;color:#fff}
@@ -511,8 +523,28 @@ const BeatQuestTechSheet = ({ party, onClose }) => {
   );
 };
 
+// いま横に見えているか(端末を横にした・「横画面」ボタンで器を回した の両方。モンヒロビートの縦横と同じ値を読む)
+const useBeatQuestWide = () => {
+  const read = () => (typeof orientationIsLandscape === 'function' ? !!orientationIsLandscape() : false);
+  const [wide, setWide] = React.useState(read);
+  React.useEffect(() => {
+    const on = () => setWide(read());
+    on();
+    const off = typeof RHYTHM_VIEW_ROTATION !== 'undefined' && RHYTHM_VIEW_ROTATION && typeof RHYTHM_VIEW_ROTATION.subscribe === 'function' ? RHYTHM_VIEW_ROTATION.subscribe(on) : null;
+    const mql = typeof window !== 'undefined' && typeof window.matchMedia === 'function' ? window.matchMedia('(orientation: landscape)') : null;
+    if (mql) { if (mql.addEventListener) mql.addEventListener('change', on); else if (mql.addListener) mql.addListener(on); }
+    if (typeof window !== 'undefined') window.addEventListener('resize', on);
+    return () => {
+      if (typeof off === 'function') off();
+      if (mql) { if (mql.removeEventListener) mql.removeEventListener('change', on); else if (mql.removeListener) mql.removeListener(on); }
+      if (typeof window !== 'undefined') window.removeEventListener('resize', on);
+    };
+  }, []);
+  return wide;
+};
 const BeatQuestBattle = ({ st, onBack, onPlay }) => {
   const b = st.battle;
+  const wide = useBeatQuestWide();
   const boss0 = BEAT_QUEST_TURN_BOSSES.find((x) => x.id === b.bossId) || beatQuestTurnWeeklyBoss();
   const boss = { ...boss0, songId: b.songId || boss0.songId }; // 譜面の音は遠征のあいだ今週のボスの曲
   const run = b.run || null;
@@ -555,8 +587,8 @@ const BeatQuestBattle = ({ st, onBack, onPlay }) => {
   React.useEffect(() => { if (sceneWant) setScene(true); }, [sceneKey]);
   const sceneDone = () => { BEAT_QUEST_SCENE_SEEN.key = sceneKey; setScene(false); };
   return (
-    <div data-mh-screen data-beat-quest data-beat-quest-battle className="mhbq"><style>{BEAT_QUEST_CSS + BEAT_QUEST_BATTLE_CSS}</style>
-      <div style={{ padding: '8px 16px 0' }}><ScreenHead title="ビートクエスト" onBack={back} backLabel="ダンジョンへ" compact /></div>
+    <div data-mh-screen data-beat-quest data-beat-quest-battle data-beat-quest-wide={wide ? '1' : '0'} className={`mhbq${wide ? ' mhqb-wide' : ''}`}><style>{BEAT_QUEST_CSS + BEAT_QUEST_BATTLE_CSS}</style>
+      <div className="mhqb-headrow" style={{ padding: '8px 16px 0' }}><ScreenHead title="ビートクエスト" onBack={back} backLabel="ダンジョンへ" compact right={typeof RhythmOrientationButton === 'function' ? <RhythmOrientationButton /> : null} /></div>
       <div className="mhbq-body overflow-y-auto">
         {run ? (
           <div data-beat-quest-run className="mhqb-run">

@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // ビートクエストのターン制の戦い(T1・r1211-026)を、見る印の端末で実際に遊んで止め絵(と音つき動画)に撮る。
 //   node tools/mode/beat-quest-turn-shots.js --out <フォルダ> [--sizes 390x844,320x568] [--turns 4] [--video] [--fps 20] [--run] [--boss --tier 3 --habits crit,heavy,drain --foe-big]
+// --rotate … 端末は縦のまま器を回した横で撮る(--sizes は縦の大きさ。例 390x844)
 // --sheet … 始める前にクエストの画面と技の付け替えの窓を撮る
 // --run … 遠征(3戦)を入口から最後まで通す(勝ったら「次の戦いへ」を押す)。動画は縮める: 演奏を全部入れるのは
 //   各戦いの最初の2番と決着の番だけ。ほかの番は結果の止め絵を一瞬だけ入れる(遠征 約5分 → 動画 約2分)
@@ -22,6 +23,7 @@ const RUN = args.includes('--run'), TURNS = Number(argOf('--turns', RUN ? 80 : 4
 const PARTY = String(argOf('--party', '')).split(',').filter(Boolean); // 例 Jack,Pandora,Mocchi(撮るブラウザの中だけの隊員)
 // --boss … いきなり今週のボス戦(遠征なし)。--tier N … 段(1〜3)。--habits crit,heavy,drain … 3体それぞれ、その型のいちばん強い技を先頭に付ける(技の譜面と演出を見せる・r1211-037)
 //   --foe-big … 敵は大技(rank の高い2つ)だけを使う
+const ROTATE = args.includes('--rotate'); // 器を回した横(端末は縦のまま)で撮る
 const BOSS = args.includes('--boss'), TIER = Number(argOf('--tier', 0)), HABITS = String(argOf('--habits', '')).split(',').filter(Boolean), FOE_BIG = args.includes('--foe-big');
 const TMP = fs.mkdtempSync(path.join(os.tmpdir(), 'mh-quest-turn-shots-'));
 fs.mkdirSync(OUT, { recursive: true });
@@ -133,6 +135,8 @@ const HANDS = ([from, notesIn]) => {
       await page.closeOverlays();
       await page.evaluate(() => document.querySelector('[data-rhythm-mode-hub]').click());
       await page.waitForSelector('[data-rhythm-hub]', { timeout: 15000 });
+      // --rotate … 端末は縦のまま、モンヒロビートの「横画面」と同じく器を回して横にする(r1212-001 追記10)
+      if (ROTATE) { await page.evaluate(() => RHYTHM_VIEW_ROTATION.set(RHYTHM_VIEW_ROTATION.preferredAngle())); await page.waitForTimeout(400); }
       await page.closeOverlays();
       if (!state && RUN) await shot(page, 'entry-hub', 2.2);
       await page.evaluate(() => document.querySelector('[data-rhythm-hub-quest]').click());
