@@ -31,6 +31,8 @@ const STORY_TESTERS = Object.freeze({
 
 // 種に入れない印と、その理由(足すときは理由を書く)
 const NOT_SEED = Object.freeze({
+  // ビートクエストの物語の進み { cleared }(80-screen-rhythm-quest.jsx・2026-12-12 #9749)。クエストの画面の中の進みで、HOME で画面いっぱいに流れるお話ではない
+  BEAT_QUEST_STORY_KEY: 'クエストの画面の中の物語の進み(HOME では流れない)',
   // ビートダンジョン(80-screen-rhythm-dungeon.jsx・2026-12-10)。入口の最初のひとことはダンジョンの中だけで出る(HOME で画面いっぱいに流れない)
   RHYTHM_DUNGEON_INTRO_SEEN_KEY: 'ダンジョンの入口の中だけのひとこと(HOME では流れない)',
   // お話を公開の前に見るためのデバッグの印('1' のときだけ)。既読の印ではない
