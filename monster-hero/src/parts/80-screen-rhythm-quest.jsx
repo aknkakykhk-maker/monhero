@@ -41,7 +41,7 @@ const beatQuestRankCondOk = (cond, battle) => {
 //   途中で書けなければ、書いた分を前の値へ戻して false(何も変わらない)。途中でアプリが落ちたら、次に読む時に印から書き切る。
 //   既存のキーの名前・形は変えない。印の中身は、書くはずだった値そのまま(読む時はいつもの正規化を通る)
 const BEAT_QUEST_TX_KEY = 'mh_beat_quest_tx_v1';
-const BEAT_QUEST_SAVE_KEYS = Object.freeze({ party: BEAT_QUEST_PARTY_KEY, best: BEAT_QUEST_BEST_KEY, rank: BEAT_QUEST_RANK_KEY, gear: BEAT_QUEST_GEAR_KEY, loadout: BEAT_QUEST_LOADOUT_KEY, ui: BEAT_QUEST_UI_KEY, codex: BEAT_QUEST_CODEX_KEY, mats: BEAT_QUEST_MATS_KEY });
+const BEAT_QUEST_SAVE_KEYS = Object.freeze({ party: BEAT_QUEST_PARTY_KEY, best: BEAT_QUEST_BEST_KEY, rank: BEAT_QUEST_RANK_KEY, gear: BEAT_QUEST_GEAR_KEY, loadout: BEAT_QUEST_LOADOUT_KEY, ui: BEAT_QUEST_UI_KEY, codex: BEAT_QUEST_CODEX_KEY, mats: BEAT_QUEST_MATS_KEY, weekly: BEAT_QUEST_WEEKLY_KEY });
 // io … { get(key, 既定), set(key, 値) → 書けなければ false }。投げても「書けなかった」と読む
 const beatQuestSaveOne = async (io, k, v) => { try { return (await io.set(k, v)) !== false; } catch (_) { return false; } };
 // writes … [[キー, 新しい値, 前の値]]。全部書けたら true。書けなければ前の値へ戻して false
@@ -71,7 +71,7 @@ const beatQuestSaveReplay = async (io) => {
 
 // ── 保存の窓口(読み書きは1本の列に並べる) ──
 const BEAT_QUEST_STORE = (() => {
-  let state = { party: beatQuestNormalizeParty(null), best: beatQuestNormalizeBest(null), rank: beatQuestNormalizeRank(null), gear: { items: [] }, loadout: {}, ui: beatQuestNormalizeUi(null), codex: beatQuestNormalizeCodex(null), mats: beatQuestNormalizeMats(null), forge: null, last: null, battle: null };
+  let state = { party: beatQuestNormalizeParty(null), best: beatQuestNormalizeBest(null), rank: beatQuestNormalizeRank(null), gear: { items: [] }, loadout: {}, ui: beatQuestNormalizeUi(null), codex: beatQuestNormalizeCodex(null), mats: beatQuestNormalizeMats(null), weekly: null, forge: null, last: null, battle: null };
   let loaded = false;
   let chain = Promise.resolve();
   const listeners = new Set();
@@ -79,7 +79,7 @@ const BEAT_QUEST_STORE = (() => {
   const io = { get: (k, d) => storeGet(k, d), set: (k, v) => storeSet(k, v) };
   const readAll = async () => {
     await beatQuestSaveReplay(io);
-    const [party, best, gearRaw, loadoutRaw, uiRaw, codexRaw, matsRaw, rankRaw] = await Promise.all([
+    const [party, best, gearRaw, loadoutRaw, uiRaw, codexRaw, matsRaw, rankRaw, weeklyRaw] = await Promise.all([
       storeGet(BEAT_QUEST_PARTY_KEY, null).catch(() => null),
       storeGet(BEAT_QUEST_BEST_KEY, null).catch(() => null),
       storeGet(BEAT_QUEST_GEAR_KEY, null).catch(() => null),
@@ -88,9 +88,11 @@ const BEAT_QUEST_STORE = (() => {
       storeGet(BEAT_QUEST_CODEX_KEY, null).catch(() => null),
       storeGet(BEAT_QUEST_MATS_KEY, null).catch(() => null),
       storeGet(BEAT_QUEST_RANK_KEY, null).catch(() => null),
+      // 週ごとの覚醒の素材の数。読めなかった時は「壊れている」と同じ扱い(受け取り済み側)にするため、null ではなく印を置く
+      storeGet(BEAT_QUEST_WEEKLY_KEY, null).catch(() => ({ unreadable: true })),
     ]);
     const gear = beatQuestNormalizeGear(gearRaw);
-    return { party: beatQuestNormalizeParty(party), best: beatQuestNormalizeBest(best), rank: beatQuestNormalizeRank(rankRaw), gear, loadout: beatQuestNormalizeLoadout(loadoutRaw, gear), ui: beatQuestNormalizeUi(uiRaw), codex: beatQuestNormalizeCodex(codexRaw), mats: beatQuestNormalizeMats(matsRaw), forge: state.forge, last: state.last, battle: state.battle };
+    return { party: beatQuestNormalizeParty(party), best: beatQuestNormalizeBest(best), rank: beatQuestNormalizeRank(rankRaw), gear, loadout: beatQuestNormalizeLoadout(loadoutRaw, gear), ui: beatQuestNormalizeUi(uiRaw), codex: beatQuestNormalizeCodex(codexRaw), mats: beatQuestNormalizeMats(matsRaw), weekly: weeklyRaw, forge: state.forge, last: state.last, battle: state.battle };
   };
   return {
     get: () => state,
@@ -286,7 +288,29 @@ const beatQuestTurnResolve = (s, battle) => {
     const r0 = s.rank && s.rank.week === (cond && cond.week) ? s.rank : null;
     const rankNew = ranked && dealt > (r0 ? r0.best : 0);
     const rank = rankNew ? { week: cond.week, bossId: cond.bossId, best: dealt, sent: r0 ? r0.sent : 0, party: members.map((m) => m.sp).slice(0, 3) } : null;
-    return { battle, party: { ...s.party, members, bank }, best, ...(rank ? { rank } : {}), last: { won, dealt, newBest: best !== s.best && dealt > best0.best, ranked, rankNew, exp } };
+    // 覚醒の魂(今週のボスを倒すたび 1つ・週3つまで)。装備を出した後だけ。始めた週の今週のボスと、倒した相手が同じ遠征だけ(段は問わない)
+    const wb = won && beatQuestAwakeMatsOn() && cond && cond.week === beatQuestWeekKey() ? beatQuestTurnWeeklyBoss(cond.week) : null;
+    const soul = wb && wb.id === cond.bossId && battle.bossId === cond.bossId ? beatQuestAwakeGrant(s.mats, s.weekly, cond.week, 'soul') : null;
+    const soulPatch = soul ? { weekly: soul.weekly, ...(soul.got ? { mats: soul.mats } : {}) } : {};
+    return { battle, party: { ...s.party, members, bank }, best, ...(rank ? { rank } : {}), ...soulPatch, last: { won, dealt, newBest: best !== s.best && dealt > best0.best, ranked, rankNew, exp, ...(soul && soul.got ? { soul: soul.weekly.soul } : {}) } };
+};
+// 番人の石(無限回廊・週1つ)。80-screen-rhythm-dungeon.jsx が無限回廊の潜りを終えた時に呼ぶ。
+//   装備を出す前(beatQuestAwakeMatsOn が偽)は何も読まず何も書かない(無限回廊の見た目・遊び・保存は変えない)
+//   受け取れた潜りの終わり(last)を覚えておき、無限回廊の結果の画面が1行出す(BeatQuestKeeperNote)
+const BEAT_QUEST_KEEPER_GOT = new WeakSet();
+const beatQuestEndlessKeeper = (last) => {
+  if (!beatQuestAwakeMatsOn() || !beatQuestEndlessKeeperOk(last)) return Promise.resolve(false);
+  let got = false;
+  return BEAT_QUEST_STORE.update((s) => {
+    const g = beatQuestAwakeGrant(s.mats, s.weekly, beatQuestWeekKey(), 'keeper'); if (!g) return null;
+    got = g.got; if (got) BEAT_QUEST_KEEPER_GOT.add(last);
+    return got ? { mats: g.mats, weekly: g.weekly } : { weekly: g.weekly };
+  }).then((ok) => { if (!ok) BEAT_QUEST_KEEPER_GOT.delete(last); return !!ok && got; }, () => { BEAT_QUEST_KEEPER_GOT.delete(last); return false; });
+};
+const BeatQuestKeeperNote = ({ last }) => {
+  const [, tick] = React.useState(0);
+  React.useEffect(() => BEAT_QUEST_STORE.subscribe(() => tick((n) => n + 1)), []);
+  return BEAT_QUEST_KEEPER_GOT.has(last) ? <p className="mhdg-note" data-rhythm-dungeon-keeper>番人の石を1つ手に入れた(ビートクエストの覚醒に使う)</p> : null;
 };
 // 決着のあと(技・ためるの共通): 物語の遠征なら次の話を開く、ランキング用の記録を更新したらランキングへ
 const beatQuestTurnAfter = () => {

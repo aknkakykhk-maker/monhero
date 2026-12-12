@@ -2670,6 +2670,72 @@ const beatQuestNormalizeMats = raw => ({
   soul: beatQuestMatNum(raw && raw.soul),
   keeper: beatQuestMatNum(raw && raw.keeper)
 });
+const BEAT_QUEST_AWAKE_WEEKLY = Object.freeze({
+  soul: 3,
+  keeper: 1,
+  keeperDepth: 20
+});
+const beatQuestAwakeMatsOn = () => typeof BEAT_QUEST_RELEASE !== 'undefined' && BEAT_QUEST_RELEASE === true && !(typeof BEAT_QUEST_TRIAL_NO_GEAR !== 'undefined' && BEAT_QUEST_TRIAL_NO_GEAR);
+const BEAT_QUEST_WEEKLY_KEY = 'mh_beat_quest_weekly_v1';
+const beatQuestNormalizeWeekly = (raw, week) => {
+  const fresh = {
+    v: 1,
+    week,
+    soul: 0,
+    keeper: 0
+  };
+  if (raw === null || raw === undefined) return fresh;
+  const okNum = n => Number.isFinite(n) && n >= 0;
+  if (typeof raw !== 'object' || Array.isArray(raw) || typeof raw.week !== 'string' || !okNum(raw.soul) || !okNum(raw.keeper)) return {
+    v: 1,
+    week,
+    soul: BEAT_QUEST_AWAKE_WEEKLY.soul,
+    keeper: BEAT_QUEST_AWAKE_WEEKLY.keeper,
+    broken: true
+  };
+  if (raw.week !== week) return fresh;
+  return {
+    v: 1,
+    week,
+    soul: Math.min(BEAT_QUEST_AWAKE_WEEKLY.soul, Math.floor(raw.soul)),
+    keeper: Math.min(BEAT_QUEST_AWAKE_WEEKLY.keeper, Math.floor(raw.keeper))
+  };
+};
+const beatQuestAwakeGrant = (mats, weeklyRaw, week, kind) => {
+  const w = beatQuestNormalizeWeekly(weeklyRaw, week),
+    cap = BEAT_QUEST_AWAKE_WEEKLY[kind];
+  if (!cap) return null;
+  if (w.broken) return {
+    got: false,
+    weekly: {
+      v: 1,
+      week,
+      soul: w.soul,
+      keeper: w.keeper
+    }
+  };
+  if (w[kind] >= cap) return null;
+  const m = beatQuestNormalizeMats(mats);
+  return {
+    got: true,
+    mats: {
+      ...m,
+      [kind]: beatQuestMatNum(m[kind] + 1)
+    },
+    weekly: {
+      v: 1,
+      week,
+      soul: w.soul,
+      keeper: w.keeper,
+      [kind]: w[kind] + 1
+    }
+  };
+};
+const beatQuestEndlessKeeperOk = last => {
+  if (!last || last.course !== 'endless' || last.assisted || last.preview || last.crossed) return false;
+  const depth = Number(last.v2 ? last.played : last.cleared);
+  return Number.isFinite(depth) && depth >= BEAT_QUEST_AWAKE_WEEKLY.keeperDepth;
+};
 const BEAT_QUEST_PLUS_KEYS = Object.freeze(['atk', 'hp', 'guardUp', 'holdUp', 'flickUp', 'outerUp']);
 const beatQuestPlusMul = plus => 1 + BEAT_QUEST_FORGE.stepUp * Math.max(0, Math.min(BEAT_QUEST_FORGE.plusMax, Math.floor(Number(plus) || 0)));
 const beatQuestItemFx = it => {
@@ -4175,7 +4241,7 @@ const BeatQuestBattle = ({
     "data-beat-quest-over": true
   }, b.over === 'win' ? `${b.foe.name} 撃破! 遠征成功` : b.over === 'time' ? `${b.foe.name}に逃げられた(${BEAT_QUEST_BOSS_ROUNDS}ラウンド)` : `パーティが倒れた(${run ? run.step + 1 : 1}戦目)`), React.createElement("p", {
     className: "mhqb-num"
-  }, run && run.dropTaken && BEAT_QUEST_GEAR_BY_ID[run.dropTaken] ? `${BEAT_QUEST_GEAR_BY_ID[run.dropTaken].name}を手に入れた・` : '', "ボスへのダメージ ", (st.last ? st.last.dealt : b.dealt).toLocaleString(), st.last && st.last.newBest ? '(今週の最大を更新)' : '', "・経験値 +", st.last ? st.last.exp : 0), React.createElement(PlateButton, {
+  }, run && run.dropTaken && BEAT_QUEST_GEAR_BY_ID[run.dropTaken] ? `${BEAT_QUEST_GEAR_BY_ID[run.dropTaken].name}を手に入れた・` : '', "ボスへのダメージ ", (st.last ? st.last.dealt : b.dealt).toLocaleString(), st.last && st.last.newBest ? '(今週の最大を更新)' : '', "・経験値 +", st.last ? st.last.exp : 0, st.last && st.last.soul ? `・覚醒の魂 +1(今週 ${st.last.soul}/${BEAT_QUEST_AWAKE_WEEKLY.soul})` : ''), React.createElement(PlateButton, {
     "data-beat-quest-close": true,
     onClick: () => {
       beatQuestCarryStop();
