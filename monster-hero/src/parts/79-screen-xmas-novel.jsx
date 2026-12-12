@@ -1158,9 +1158,7 @@ const xmasNovelRowWho = (row, scene) => {
 };
 // Android の軽い表示(r1210-002 追記5): 立ち絵・ドラの顔は、出す大きさに合わせた小さい版(images/small-art/・tools/image/make-small-art.js)を使う。
 //   原寸の立ち絵は1枚ほどくと 13MB あり、読み進めるとほどいた絵がたまって Android の描画が落ちていた。Android 以外は元の絵のまま
-const XMAS_NOVEL_LITE_ART_RE = /^(?:\.\/)?(images\/assistant\/(?:stand-santa\/[a-z0-9_-]+|santa\/dra_[a-z]+)\.webp)(?=$|[?#])/;
-const xmasNovelLiteSrc = (src) => (typeof MH_LITE_FX !== 'undefined' && MH_LITE_FX && typeof src === 'string' && XMAS_NOVEL_LITE_ART_RE.test(src)
-  ? src.replace(XMAS_NOVEL_LITE_ART_RE, (m, p) => p.replace(/^images\//, 'images/small-art/')) : src);
+const xmasNovelLiteSrc = (src) => (typeof MH_LITE_FX !== 'undefined' && MH_LITE_FX && typeof mhSmallArt === 'function' ? mhSmallArt(src) : src);
 const xmasNovelFigureSrc = (who, e) => {
   const c = xmasNovelCastOf(who);
   if (!c) return null;

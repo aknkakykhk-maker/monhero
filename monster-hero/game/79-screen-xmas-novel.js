@@ -1226,8 +1226,7 @@ const xmasNovelRowWho = (row, scene) => {
   const alt = typeof XMAS_NOVEL_PAST_FACE_ALT !== 'undefined' && XMAS_NOVEL_PAST_FACE_ALT[id] ? XMAS_NOVEL_PAST_FACE_ALT[id][row.e] : '';
   return alt || id;
 };
-const XMAS_NOVEL_LITE_ART_RE = /^(?:\.\/)?(images\/assistant\/(?:stand-santa\/[a-z0-9_-]+|santa\/dra_[a-z]+)\.webp)(?=$|[?#])/;
-const xmasNovelLiteSrc = src => typeof MH_LITE_FX !== 'undefined' && MH_LITE_FX && typeof src === 'string' && XMAS_NOVEL_LITE_ART_RE.test(src) ? src.replace(XMAS_NOVEL_LITE_ART_RE, (m, p) => p.replace(/^images\//, 'images/small-art/')) : src;
+const xmasNovelLiteSrc = src => typeof MH_LITE_FX !== 'undefined' && MH_LITE_FX && typeof mhSmallArt === 'function' ? mhSmallArt(src) : src;
 const xmasNovelFigureSrc = (who, e) => {
   const c = xmasNovelCastOf(who);
   if (!c) return null;
