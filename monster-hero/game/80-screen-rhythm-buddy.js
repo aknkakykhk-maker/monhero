@@ -4516,19 +4516,14 @@ const beatQuestTakeDrop = baseId => BEAT_QUEST_STORE.update(s => {
   const b = s.battle;
   const run = b && b.run;
   if (!run || !Array.isArray(run.drop) || !run.drop.includes(baseId) || run.dropTaken || !BEAT_QUEST_GEAR_BY_ID[baseId]) return null;
+  if (s.gear.items.length >= BEAT_QUEST_GEAR_MAX) return null;
   const uid = `g${Date.now().toString(36)}${Math.floor(Math.random() * 1e6).toString(36)}`;
-  let items = [...s.gear.items, {
-    uid,
-    base: baseId,
-    rarity: BEAT_QUEST_GEAR_BY_ID[baseId].rarity
-  }];
-  if (items.length > BEAT_QUEST_GEAR_MAX) {
-    const used = new Set(Object.values(s.loadout).flatMap(v => Object.values(v)));
-    const k = items.findIndex(it => it.rarity === 'N' && !used.has(it.uid));
-    items.splice(k >= 0 ? k : 0, 1);
-  }
   const gear = beatQuestNormalizeGear({
-    items
+    items: [...s.gear.items, {
+      uid,
+      base: baseId,
+      rarity: BEAT_QUEST_GEAR_BY_ID[baseId].rarity
+    }]
   });
   return {
     gear,
@@ -4540,6 +4535,31 @@ const beatQuestTakeDrop = baseId => BEAT_QUEST_STORE.update(s => {
         dropTaken: baseId
       }
     }
+  };
+});
+const beatQuestSkipDrop = () => BEAT_QUEST_STORE.update(s => {
+  const b = s.battle;
+  const run = b && b.run;
+  if (!run || run.dropTaken) return null;
+  return {
+    battle: {
+      ...b,
+      run: {
+        ...run,
+        dropTaken: 'skip'
+      }
+    }
+  };
+});
+const beatQuestDiscardGear = uid => BEAT_QUEST_STORE.update(s => {
+  const used = new Set(Object.values(s.loadout).flatMap(v => Object.values(v)));
+  if (used.has(uid) || !s.gear.items.some(it => it.uid === uid)) return null;
+  const gear = beatQuestNormalizeGear({
+    items: s.gear.items.filter(it => it.uid !== uid)
+  });
+  return {
+    gear,
+    loadout: beatQuestNormalizeLoadout(s.loadout, gear)
   };
 });
 const beatQuestEquip = (key, slot, uid) => BEAT_QUEST_STORE.update(s => {
