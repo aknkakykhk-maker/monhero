@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 53d65435df23bf70
+// source-sha256: f7fa49f07c172cb6
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -80814,6 +80814,82 @@ const BEAT_QUEST_GEAR_CSS = `
 .mhqg-awake{display:flex;flex-direction:column;gap:8px;padding:8px var(--g) 0;flex:none}
 @media (max-width:340px){.mhqg{--g:10px}.mhqg-who button{min-height:48px;font-size:11px;padding:0 6px;gap:4px}.mhqg-who img{width:30px;height:30px}.mhqg-stats b{font-size:16px;line-height:20px}.mhqg-slots p{font-size:10px;letter-spacing:-.5px}.mhqg-d .top .mhqg-tile{width:60px}}
 `;
+const BEAT_QUEST_GEAR_WIDE_CSS = `
+/* 上の帯で隊員・種類を切り替え、下の帯で確定する。残りの高さを絵と持ち物に使う。 */
+[data-beat-quest-gear].mhqg{--g:12px;display:grid;grid-template-columns:39% minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;overflow-y:auto}
+.mhqg .mhqg-hd{grid-area:1/1;padding-top:4px}
+.mhqg .mhqg-who,.mhqg .mhqg-tabs{grid-area:1/2;align-self:center;padding:0 var(--g) 0 0}
+.mhqg .mhqg-who button{min-height:46px}
+.mhqg .mhqg-hero{grid-area:2/1/4/2;min-height:0;margin-bottom:calc(10px + var(--mh-sa-bottom,0px))}
+.mhqg .mhqg-ft{grid-area:3/2;margin-top:0}
+.mhqg[data-beat-quest-gear="loadout"]{grid-template-rows:auto auto minmax(0,1fr) auto}
+.mhqg .mhqg-stats{grid-area:2/2;padding:0 var(--g) 0 0}
+.mhqg .mhqg-slots{grid-area:3/2;align-self:center;padding:4px var(--g) 4px 0}
+.mhqg .mhqg-slots .mhqg-tile{max-width:106px;margin:auto}
+.mhqg[data-beat-quest-gear="loadout"] .mhqg-hero{grid-row:2/5}
+.mhqg[data-beat-quest-gear="loadout"] .mhqg-ft{grid-row:4}
+.mhqg[data-beat-quest-gear="loadout"]:has(.mhqg-pick){grid-template-columns:43% minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto auto}
+.mhqg .mhqg-hero.short[data-beat-quest-gear-hero]{grid-row:2;margin-bottom:4px}
+.mhqg:has(.mhqg-pick) .mhqg-stats{grid-area:3/1;padding-inline:var(--g)}
+.mhqg:has(.mhqg-pick) .mhqg-slots{grid-area:4/1;padding-inline:var(--g)}
+.mhqg .mhqg-pick{grid-area:2/2/5/3;display:flex;flex-direction:column;min-height:0;margin:0}
+.mhqg .mhqg-pick .mhqg-grid{min-height:0;max-height:none;overflow-y:auto}
+.mhqg .mhqg-awake{grid-area:2/2;overflow-y:auto;padding:4px var(--g) 4px 0}
+.mhqg .mhqg-grid,.mhqg .mhqg-grid.g5{grid-template-columns:repeat(auto-fill,minmax(76px,1fr))}
+.mhqg[data-beat-quest-gear="inv"]{grid-template-rows:auto auto minmax(0,1fr) auto}
+.mhqg .mhqg-quick{grid-area:2/1/3/3;padding-block:2px}
+.mhqg:has(.mhqg-active) .mhqg-quick{grid-column:1;padding-right:4px;gap:4px}
+.mhqg .mhqg-active{grid-area:2/2;padding:2px;overflow-x:auto}
+.mhqg .mhqg-active button{flex:none}
+.mhqg[data-beat-quest-gear="inv"] .mhqg-list{grid-area:3/1/4/3}
+.mhqg[data-beat-quest-gear="inv"] .mhqg-ft{grid-area:4/1/5/3;justify-content:center}
+.mhqg[data-beat-quest-gear="codex"]{grid-template-rows:auto auto minmax(0,1fr)}
+.mhqg .mhqg-bar{grid-area:2/1/3/3}
+.mhqg[data-beat-quest-gear="codex"] .mhqg-list{grid-area:3/1/4/3;margin-right:23%}
+.mhqg .mhqg-hint{grid-area:3/2;justify-self:end;width:37%;flex-direction:column;justify-content:center;text-align:center}
+.mhqg .mhqg-hint .mhqg-tile{width:110px;max-width:100%}
+.mhqg .mhqg-forge{grid-area:2/1/3/3;display:grid;grid-template-columns:38% minmax(0,1fr);grid-auto-rows:auto;row-gap:0;padding-block:4px;overflow-y:auto}
+.mhqg .mhqg-forge>*{grid-column:2;margin-block:3px;align-self:center}
+.mhqg .mhqg-forge .mhqg-stage{grid-area:1/1/12/2;min-height:172px;align-self:stretch}
+.mhqg .mhqg-forge .mhqg-list.inner{min-height:84px;max-height:110px}
+.mhqg[data-beat-quest-gear="forge"] .mhqg-ft,.mhqg[data-beat-quest-gear="fuse"] .mhqg-ft{grid-column:1/-1}
+.mhqg[data-beat-quest-gear="fuse"] .mhqg-forge{grid-template-columns:42% minmax(0,1fr);grid-template-rows:minmax(90px,1fr) auto auto}
+.mhqg[data-beat-quest-gear="fuse"] .mhqg-stage{grid-area:1/1;min-height:0}
+.mhqg .mhqg-boxes{grid-area:2/1/4/2;align-self:center}
+.mhqg[data-beat-quest-gear="fuse"] .mhqg-list.inner{grid-area:1/2;max-height:none;align-self:stretch}
+:is([data-beat-quest-gear-filter],[data-beat-quest-gear-detail]) .mh-msheet-box{max-width:790px}
+.mh-msheet-bd .mhqg-f{display:grid;grid-template-columns:84px 1fr;align-items:center}
+.mh-msheet-bd .mhqg-d{display:grid;grid-template-columns:1fr 1fr;gap:6px 14px;align-items:center}
+.mh-msheet-bd .mhqg-d .top{grid-area:1/1/4/2}
+.mh-msheet-bd .mhqg-d .top .mhqg-tile{width:112px}
+.mh-msheet-bd .mhqg-d :is(.tbl,.insc,.fx){margin-top:0}
+/* 器を回しても、疑似要素の外側に頼らずボタン本体で44pxを取る。 */
+.mhqg .mhg-chip{height:44px}
+.mhqg .mhg-chip::before{inset:0}
+.mhqg .mhqg-grid.g5{grid-template-columns:repeat(10,minmax(0,1fr));gap:4px;padding:4px}
+.mhqg .mhqg-cx .mhqg-tile{width:50px;margin:auto}
+.mhqg .mhqg-cx p{white-space:normal;height:auto;overflow-wrap:anywhere}
+.mhqg[data-beat-quest-gear="codex"] .mhqg-list{margin-right:20%}
+.mhqg[data-beat-quest-gear="codex"] .mhqg-hint{width:32%}
+`;
+const BeatQuestGearStyle = () => {
+  const read = () => typeof orientationIsLandscape === 'function' && orientationIsLandscape();
+  const [wide, setWide] = React.useState(read);
+  React.useEffect(() => {
+    const refresh = () => setWide(read());
+    const off = typeof RHYTHM_VIEW_ROTATION !== 'undefined' ? RHYTHM_VIEW_ROTATION.subscribe(refresh) : null;
+    const media = window.matchMedia && window.matchMedia('(orientation: landscape)');
+    if (media && media.addEventListener) media.addEventListener('change', refresh);
+    window.addEventListener('resize', refresh);
+    refresh();
+    return () => {
+      if (off) off();
+      if (media && media.removeEventListener) media.removeEventListener('change', refresh);
+      window.removeEventListener('resize', refresh);
+    };
+  }, []);
+  return React.createElement("style", null, BEAT_QUEST_GEAR_CSS, wide ? BEAT_QUEST_GEAR_WIDE_CSS : null);
+};
 const BQG_LOCK = React.createElement("svg", {
   className: "lk",
   viewBox: "0 0 14 14",
@@ -81071,7 +81147,7 @@ const BeatQuestGearFilter = ({
         onClose();
       }
     }, count(f), "個を見る"))
-  }, React.createElement("style", null, BEAT_QUEST_GEAR_CSS), React.createElement("div", {
+  }, React.createElement(BeatQuestGearStyle, null), React.createElement("div", {
     className: "mhqg mhqg-f",
     style: {
       height: 'auto',
@@ -81129,7 +81205,7 @@ const BeatQuestGearCodex = ({
     "data-mh-screen": true,
     "data-beat-quest-gear": "codex",
     className: "mhqg"
-  }, React.createElement("style", null, BEAT_QUEST_GEAR_CSS), React.createElement("div", {
+  }, React.createElement(BeatQuestGearStyle, null), React.createElement("div", {
     className: "mhqg-hd"
   }, React.createElement(ScreenHead, {
     title: "図鑑",
@@ -81262,7 +81338,7 @@ const BeatQuestGearDetail = ({
         onClose();
       }
     }, worn ? '外す' : `${name}に付ける`))
-  }, React.createElement("style", null, BEAT_QUEST_GEAR_CSS), React.createElement("div", {
+  }, React.createElement(BeatQuestGearStyle, null), React.createElement("div", {
     className: `mhqg mhqg-d r${b.rarity}`,
     style: {
       height: 'auto',
@@ -81447,7 +81523,7 @@ const BeatQuestGearForge = ({
     "data-mh-screen": true,
     "data-beat-quest-gear": "forge",
     className: `mhqg r${b.rarity}`
-  }, React.createElement("style", null, BEAT_QUEST_GEAR_CSS), React.createElement("div", {
+  }, React.createElement(BeatQuestGearStyle, null), React.createElement("div", {
     className: "mhqg-hd"
   }, React.createElement(ScreenHead, {
     title: "鍛冶場",
@@ -81743,7 +81819,7 @@ const BeatQuestGearFuse = ({
     "data-mh-screen": true,
     "data-beat-quest-gear": "fuse",
     className: "mhqg"
-  }, React.createElement("style", null, BEAT_QUEST_GEAR_CSS), React.createElement("div", {
+  }, React.createElement(BeatQuestGearStyle, null), React.createElement("div", {
     className: "mhqg-hd"
   }, React.createElement(ScreenHead, {
     title: "合成",
@@ -81903,7 +81979,7 @@ const BeatQuestAwakeScreen = ({
     "data-mh-screen": true,
     "data-beat-quest-gear": "awake",
     className: "mhqg"
-  }, React.createElement("style", null, BEAT_QUEST_GEAR_CSS), React.createElement("div", {
+  }, React.createElement(BeatQuestGearStyle, null), React.createElement("div", {
     className: "mhqg-hd"
   }, React.createElement(ScreenHead, {
     title: "覚醒",
@@ -82118,7 +82194,7 @@ const BeatQuestGearScreen = ({
       "data-mh-screen": true,
       "data-beat-quest-gear": "inv",
       className: "mhqg"
-    }, React.createElement("style", null, BEAT_QUEST_GEAR_CSS), React.createElement("div", {
+    }, React.createElement(BeatQuestGearStyle, null), React.createElement("div", {
       className: "mhqg-hd"
     }, React.createElement(ScreenHead, {
       title: salv ? 'まとめて分解' : '持ち物',
@@ -82283,7 +82359,7 @@ const BeatQuestGearScreen = ({
     "data-mh-screen": true,
     "data-beat-quest-gear": "loadout",
     className: "mhqg"
-  }, React.createElement("style", null, BEAT_QUEST_GEAR_CSS), React.createElement("div", {
+  }, React.createElement(BeatQuestGearStyle, null), React.createElement("div", {
     className: "mhqg-hd"
   }, React.createElement(ScreenHead, {
     title: "装備",

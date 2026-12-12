@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: 096a5432cc3c4586
+// generated-sha256: 13d24f473e9e96fd
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -47811,6 +47811,84 @@ const BEAT_QUEST_GEAR_CSS = `
 .mhqg-awake{display:flex;flex-direction:column;gap:8px;padding:8px var(--g) 0;flex:none}
 @media (max-width:340px){.mhqg{--g:10px}.mhqg-who button{min-height:48px;font-size:11px;padding:0 6px;gap:4px}.mhqg-who img{width:30px;height:30px}.mhqg-stats b{font-size:16px;line-height:20px}.mhqg-slots p{font-size:10px;letter-spacing:-.5px}.mhqg-d .top .mhqg-tile{width:60px}}
 `;
+// 装備は体験版の戦闘部品がなくても動くよう、共通の向きと回転通知を直接参照する。
+const BEAT_QUEST_GEAR_WIDE_CSS = `
+/* 上の帯で隊員・種類を切り替え、下の帯で確定する。残りの高さを絵と持ち物に使う。 */
+[data-beat-quest-gear].mhqg{--g:12px;display:grid;grid-template-columns:39% minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;overflow-y:auto}
+.mhqg .mhqg-hd{grid-area:1/1;padding-top:4px}
+.mhqg .mhqg-who,.mhqg .mhqg-tabs{grid-area:1/2;align-self:center;padding:0 var(--g) 0 0}
+.mhqg .mhqg-who button{min-height:46px}
+.mhqg .mhqg-hero{grid-area:2/1/4/2;min-height:0;margin-bottom:calc(10px + var(--mh-sa-bottom,0px))}
+.mhqg .mhqg-ft{grid-area:3/2;margin-top:0}
+.mhqg[data-beat-quest-gear="loadout"]{grid-template-rows:auto auto minmax(0,1fr) auto}
+.mhqg .mhqg-stats{grid-area:2/2;padding:0 var(--g) 0 0}
+.mhqg .mhqg-slots{grid-area:3/2;align-self:center;padding:4px var(--g) 4px 0}
+.mhqg .mhqg-slots .mhqg-tile{max-width:106px;margin:auto}
+.mhqg[data-beat-quest-gear="loadout"] .mhqg-hero{grid-row:2/5}
+.mhqg[data-beat-quest-gear="loadout"] .mhqg-ft{grid-row:4}
+.mhqg[data-beat-quest-gear="loadout"]:has(.mhqg-pick){grid-template-columns:43% minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto auto}
+.mhqg .mhqg-hero.short[data-beat-quest-gear-hero]{grid-row:2;margin-bottom:4px}
+.mhqg:has(.mhqg-pick) .mhqg-stats{grid-area:3/1;padding-inline:var(--g)}
+.mhqg:has(.mhqg-pick) .mhqg-slots{grid-area:4/1;padding-inline:var(--g)}
+.mhqg .mhqg-pick{grid-area:2/2/5/3;display:flex;flex-direction:column;min-height:0;margin:0}
+.mhqg .mhqg-pick .mhqg-grid{min-height:0;max-height:none;overflow-y:auto}
+.mhqg .mhqg-awake{grid-area:2/2;overflow-y:auto;padding:4px var(--g) 4px 0}
+.mhqg .mhqg-grid,.mhqg .mhqg-grid.g5{grid-template-columns:repeat(auto-fill,minmax(76px,1fr))}
+.mhqg[data-beat-quest-gear="inv"]{grid-template-rows:auto auto minmax(0,1fr) auto}
+.mhqg .mhqg-quick{grid-area:2/1/3/3;padding-block:2px}
+.mhqg:has(.mhqg-active) .mhqg-quick{grid-column:1;padding-right:4px;gap:4px}
+.mhqg .mhqg-active{grid-area:2/2;padding:2px;overflow-x:auto}
+.mhqg .mhqg-active button{flex:none}
+.mhqg[data-beat-quest-gear="inv"] .mhqg-list{grid-area:3/1/4/3}
+.mhqg[data-beat-quest-gear="inv"] .mhqg-ft{grid-area:4/1/5/3;justify-content:center}
+.mhqg[data-beat-quest-gear="codex"]{grid-template-rows:auto auto minmax(0,1fr)}
+.mhqg .mhqg-bar{grid-area:2/1/3/3}
+.mhqg[data-beat-quest-gear="codex"] .mhqg-list{grid-area:3/1/4/3;margin-right:23%}
+.mhqg .mhqg-hint{grid-area:3/2;justify-self:end;width:37%;flex-direction:column;justify-content:center;text-align:center}
+.mhqg .mhqg-hint .mhqg-tile{width:110px;max-width:100%}
+.mhqg .mhqg-forge{grid-area:2/1/3/3;display:grid;grid-template-columns:38% minmax(0,1fr);grid-auto-rows:auto;row-gap:0;padding-block:4px;overflow-y:auto}
+.mhqg .mhqg-forge>*{grid-column:2;margin-block:3px;align-self:center}
+.mhqg .mhqg-forge .mhqg-stage{grid-area:1/1/12/2;min-height:172px;align-self:stretch}
+.mhqg .mhqg-forge .mhqg-list.inner{min-height:84px;max-height:110px}
+.mhqg[data-beat-quest-gear="forge"] .mhqg-ft,.mhqg[data-beat-quest-gear="fuse"] .mhqg-ft{grid-column:1/-1}
+.mhqg[data-beat-quest-gear="fuse"] .mhqg-forge{grid-template-columns:42% minmax(0,1fr);grid-template-rows:minmax(90px,1fr) auto auto}
+.mhqg[data-beat-quest-gear="fuse"] .mhqg-stage{grid-area:1/1;min-height:0}
+.mhqg .mhqg-boxes{grid-area:2/1/4/2;align-self:center}
+.mhqg[data-beat-quest-gear="fuse"] .mhqg-list.inner{grid-area:1/2;max-height:none;align-self:stretch}
+:is([data-beat-quest-gear-filter],[data-beat-quest-gear-detail]) .mh-msheet-box{max-width:790px}
+.mh-msheet-bd .mhqg-f{display:grid;grid-template-columns:84px 1fr;align-items:center}
+.mh-msheet-bd .mhqg-d{display:grid;grid-template-columns:1fr 1fr;gap:6px 14px;align-items:center}
+.mh-msheet-bd .mhqg-d .top{grid-area:1/1/4/2}
+.mh-msheet-bd .mhqg-d .top .mhqg-tile{width:112px}
+.mh-msheet-bd .mhqg-d :is(.tbl,.insc,.fx){margin-top:0}
+/* 器を回しても、疑似要素の外側に頼らずボタン本体で44pxを取る。 */
+.mhqg .mhg-chip{height:44px}
+.mhqg .mhg-chip::before{inset:0}
+.mhqg .mhqg-grid.g5{grid-template-columns:repeat(10,minmax(0,1fr));gap:4px;padding:4px}
+.mhqg .mhqg-cx .mhqg-tile{width:50px;margin:auto}
+.mhqg .mhqg-cx p{white-space:normal;height:auto;overflow-wrap:anywhere}
+.mhqg[data-beat-quest-gear="codex"] .mhqg-list{margin-right:20%}
+.mhqg[data-beat-quest-gear="codex"] .mhqg-hint{width:32%}
+`;
+const BeatQuestGearStyle = () => {
+  const read = () => typeof orientationIsLandscape === 'function' && orientationIsLandscape();
+  const [wide, setWide] = React.useState(read);
+  React.useEffect(() => {
+    const refresh = () => setWide(read());
+    const off = typeof RHYTHM_VIEW_ROTATION !== 'undefined' ? RHYTHM_VIEW_ROTATION.subscribe(refresh) : null;
+    const media = window.matchMedia && window.matchMedia('(orientation: landscape)');
+    if (media && media.addEventListener) media.addEventListener('change', refresh);
+    window.addEventListener('resize', refresh);
+    refresh();
+    return () => {
+      if (off) off();
+      if (media && media.removeEventListener) media.removeEventListener('change', refresh);
+      window.removeEventListener('resize', refresh);
+    };
+  }, []);
+  return <style>{BEAT_QUEST_GEAR_CSS}{wide ? BEAT_QUEST_GEAR_WIDE_CSS : null}</style>;
+};
+
 const BQG_LOCK = (
   <svg className="lk" viewBox="0 0 14 14" aria-hidden="true"><rect x="2" y="6" width="10" height="7" rx="1.5" fill="#fde047" stroke="#05070f" /><path d="M4.5 6V4a2.5 2.5 0 0 1 5 0V6" fill="none" stroke="#fde047" strokeWidth="1.6" /></svg>
 );
@@ -47878,7 +47956,7 @@ const BeatQuestGearFilter = ({ value, count, onApply, onClose }) => {
   return (
     <ModalSheet title="絞り込み" onClose={onClose} dataProps={{ 'data-beat-quest-gear-filter': '' }}
       footer={<div className="mhqg-d foot2"><ModalSheetButton data-beat-quest-gear-filter-clear onClick={() => setF(BQG_FILTER_NONE)}>全部外す</ModalSheetButton><ModalSheetButton kind="go" data-beat-quest-gear-filter-go onClick={() => { onApply(f); onClose(); }}>{count(f)}個を見る</ModalSheetButton></div>}>
-      <style>{BEAT_QUEST_GEAR_CSS}</style>
+      <BeatQuestGearStyle />
       <div className="mhqg mhqg-f" style={{ height: 'auto', background: 'none' }}>
         <h4>レア度</h4>
         <div className="cs">{BEAT_QUEST_RARITIES.map((r) => <ChipButton key={r.id} data-beat-quest-gear-filter-rar={r.id} className={`rc r${r.id}`} aria-pressed={f.rar.includes(r.id)} onClick={() => tog(r.id)}>{r.name}</ChipButton>)}</div>
@@ -47900,7 +47978,7 @@ const BeatQuestGearCodex = ({ st, onBack }) => {
   const cur = BQG_CODEX.find((c) => c.id === sel) || null, curGot = cur && got.has(cur.id), curBase = cur ? BEAT_QUEST_GEAR_BY_ID[cur.id] : null;
   const slotName = (id) => (BEAT_QUEST_GEAR_SLOTS.find((x) => x.id === id) || {}).name || '';
   return (
-    <div data-mh-screen data-beat-quest-gear="codex" className="mhqg"><style>{BEAT_QUEST_GEAR_CSS}</style>
+    <div data-mh-screen data-beat-quest-gear="codex" className="mhqg"><BeatQuestGearStyle />
       <div className="mhqg-hd"><ScreenHead title="図鑑" onBack={onBack} backLabel="持ち物へ" compact right={<span className="num" style={{ fontSize: 13, whiteSpace: 'nowrap' }}><b style={{ fontSize: 20, fontWeight: 900 }}>{have}</b>/{total}</span>} /></div>
       <div className="mhqg-bar"><i style={{ width: `${Math.round((have / total) * 100)}%` }} /></div>
       <div className="mhqg-tabs two" data-beat-quest-gear-codex-tabs>
@@ -47958,7 +48036,7 @@ const BeatQuestGearDetail = ({ st, it, m, onClose, onForge = null }) => {
         <ModalSheetButton back onClick={onClose}>閉じる</ModalSheetButton>
         <ModalSheetButton kind="go" data-beat-quest-gear-equip onClick={() => { void beatQuestEquip(key, b.slot, worn ? null : it.uid); onClose(); }}>{worn ? '外す' : `${name}に付ける`}</ModalSheetButton>
       </div>}>
-      <style>{BEAT_QUEST_GEAR_CSS}</style>
+      <BeatQuestGearStyle />
       <div className={`mhqg mhqg-d r${b.rarity}`} style={{ height: 'auto', background: 'none' }}>
         <div className="top">
           <BeatQuestGearTile it={{ ...it, lock: false }} />
@@ -48024,7 +48102,7 @@ const BeatQuestGearForge = ({ st, it, onBack }) => {
   const inscChip = (x, o = {}) => { const d = BEAT_QUEST_INSC_BY_ID[x.id]; return <span key={x.id} className={`num${o.hot ? ' hot' : ''}`}>{d ? d.name : ''} +{x.v}%</span>; };
   const mat = (icon, name, have, need) => <div>{icon}<span>{name}<small className="num"><b className={have < need ? 'down' : ''}>{have.toLocaleString()}</b> / {need}</small></span></div>;
   return (
-    <div data-mh-screen data-beat-quest-gear="forge" className={`mhqg r${b.rarity}`}><style>{BEAT_QUEST_GEAR_CSS}</style>
+    <div data-mh-screen data-beat-quest-gear="forge" className={`mhqg r${b.rarity}`}><BeatQuestGearStyle />
       <div className="mhqg-hd"><ScreenHead title="鍛冶場" onBack={onBack} backLabel="持ち物へ" compact right={<span className="mhqg-mat" data-beat-quest-gear-shard>{mode === 'star' ? <>{BQG_STONE}<b className="num">{st.mats.stone.toLocaleString()}</b></> : null}{BQG_SHARD}<b className="num">{st.mats.shard.toLocaleString()}</b></span>} /></div>
       <div className="mhqg-tabs" data-beat-quest-gear-forge-tabs>
         {[['plus', '強化'], ['star', '進化'], ['limit', '限界突破'], ['inherit', '継承'], ['reroll', '作り直し']].map(([id, name]) => <button key={id} type="button" data-beat-quest-gear-forge-tab={id} aria-pressed={mode === id} onClick={() => { stop(); setMode(id); }}>{name}</button>)}
@@ -48116,7 +48194,7 @@ const BeatQuestGearFuse = ({ st, onBack }) => {
   const ok = chosen.length === need && !!slot && slots.includes(slot);
   const slotName = (id) => (BEAT_QUEST_GEAR_SLOTS.find((x) => x.id === id) || {}).name || '';
   return (
-    <div data-mh-screen data-beat-quest-gear="fuse" className="mhqg"><style>{BEAT_QUEST_GEAR_CSS}</style>
+    <div data-mh-screen data-beat-quest-gear="fuse" className="mhqg"><BeatQuestGearStyle />
       <div className="mhqg-hd"><ScreenHead title="合成" onBack={onBack} backLabel="持ち物へ" compact /></div>
       <div className="mhqg-forge">
         <div className={`mhqg-stage r${made ? made.rarity : up}`} data-beat-quest-gear-stage>
@@ -48163,7 +48241,7 @@ const BeatQuestAwakeScreen = ({ st, m, who, onBack }) => {
   const mat = (icon, name, have, need) => <div>{icon}<span>{name}<small className="num"><b className={have < need ? 'down' : ''}>{have.toLocaleString()}</b> / {need}</small></span></div>;
   const at = (base, cap) => beatQuestStatAt(base, cap).toLocaleString();
   return (
-    <div data-mh-screen data-beat-quest-gear="awake" className="mhqg"><style>{BEAT_QUEST_GEAR_CSS}</style>
+    <div data-mh-screen data-beat-quest-gear="awake" className="mhqg"><BeatQuestGearStyle />
       <div className="mhqg-hd"><ScreenHead title="覚醒" onBack={onBack} backLabel="装備へ" compact /></div>
       {who}
       <div className={`mhqg-hero a${c.aw}`} data-beat-quest-awake-hero={c.aw}>
@@ -48247,7 +48325,7 @@ const BeatQuestGearScreen = ({ st, onBack }) => {
     const salvGo = () => { if (salvRare && !salvSure) { setSalvSure(true); return; } void beatQuestSalvageGear(salvList.map((it) => it.uid)); setSalv(null); setSalvSure(false); };
     const leave = () => { void beatQuestUiPatch({ seen: st.gear.items.map((it) => it.uid) }); setView('loadout'); };
     return (
-      <div data-mh-screen data-beat-quest-gear="inv" className="mhqg"><style>{BEAT_QUEST_GEAR_CSS}</style>
+      <div data-mh-screen data-beat-quest-gear="inv" className="mhqg"><BeatQuestGearStyle />
         <div className="mhqg-hd"><ScreenHead title={salv ? 'まとめて分解' : '持ち物'} onBack={salv ? () => { setSalv(null); setSalvSure(false); } : leave} backLabel={salv ? '持ち物へ' : '装備へ'} compact right={salv ? null : <ChipButton data-beat-quest-gear-codex-open onClick={() => setView('codex')}>図鑑</ChipButton>} /></div>
         <div className="mhqg-tabs" data-beat-quest-gear-tabs>
           {[{ id: 'all', name: '全部' }, ...BEAT_QUEST_GEAR_SLOTS].map((g) => { const n = newIn(g.id); return <button key={g.id} type="button" aria-pressed={tab === g.id} onClick={() => setTab(g.id)}>{g.name}<small className="num">{cntIn(g.id)}</small>{n ? <i className="num">{n}</i> : null}</button>; })}
@@ -48303,7 +48381,7 @@ const BeatQuestGearScreen = ({ st, onBack }) => {
   const mon = typeof ALL_PLAYER_MONSTERS === 'object' && ALL_PLAYER_MONSTERS ? ALL_PLAYER_MONSTERS[m.sp] : null;
   const dnum = (v, unit = '') => (diff && v ? <em className={`num ${v > 0 ? 'up' : 'down'}`}>{v > 0 ? '▲' : '▼'}{Math.abs(v)}{unit}</em> : <em />);
   return (
-    <div data-mh-screen data-beat-quest-gear="loadout" className="mhqg"><style>{BEAT_QUEST_GEAR_CSS}</style>
+    <div data-mh-screen data-beat-quest-gear="loadout" className="mhqg"><BeatQuestGearStyle />
       <div className="mhqg-hd"><ScreenHead title="装備" onBack={onBack} backLabel="クエストへ" compact
         right={<ChipButton data-beat-quest-gear-inv-open onClick={() => { setPick(''); setDiff(null); setView('inv'); }}>持ち物 {st.gear.items.length}/{BEAT_QUEST_GEAR_MAX}</ChipButton>} /></div>
       {who}
