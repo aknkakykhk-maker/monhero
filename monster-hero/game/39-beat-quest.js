@@ -3861,7 +3861,7 @@ const BeatQuestRankSheet = ({
     onClick: () => setTab('depth')
   }, React.createElement("b", null, "深層"))), React.createElement("div", {
     className: "rank-h"
-  }, React.createElement("b", null, tab === 'boss' ? `${boss.name}へのダメージ` : '深層の最深到達階'), React.createElement("small", null, tab === 'boss' ? `4ラウンドの合計・自己ベスト ${(st.best && st.best.best ? st.best.best : 0).toLocaleString()}` : '装備とマスモンを育てて潜る')), rows === undefined ? React.createElement("p", {
+  }, React.createElement("b", null, tab === 'boss' ? `${boss.name}へのダメージ` : '深層の最深到達階'), React.createElement("small", null, tab === 'boss' ? `${BEAT_QUEST_RANK_DIFF} の4ラウンドの合計・自己ベスト ${(st.rank && st.rank.week === week ? st.rank.best : 0).toLocaleString()}` : '装備とマスモンを育てて潜る')), rows === undefined ? React.createElement("p", {
     className: "cnt"
   }, React.createElement("small", null, "読み込み中")) : !rows || !rows.length ? React.createElement("p", {
     className: "cnt"

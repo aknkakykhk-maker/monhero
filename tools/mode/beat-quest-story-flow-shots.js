@@ -5,6 +5,7 @@
 //   SHOT_DIR=<フォルダ> node tools/mode/beat-quest-story-flow-shots.js … 止め絵も撮る(縦 390×844。SHOT_W / SHOT_H で替える)
 //   山場の戦いと勝ちは、譜面を叩かずに遊びの状態を置いて作る(物語の流れを見るため)。進み具合のキー mh_beat_quest_story_v1 は、試しの端末の中だけで書く
 //   共有の合計(Supabase)は空の返事にしてある(本番の表には触らない)
+//   後半は点検係の指摘3件の確かめ(A: 最後の番が「ためる」でも遠征が終わる / B: 体験版は装備を戦いに使わない / C: 進み具合を読めないときは書かない)
 const http = require('http'), path = require('path'), fs = require('fs');
 const seeds = require(path.resolve(__dirname, '..', 'boot/quiet-boot-seed'));
 const ROOT = path.resolve(__dirname, '..', '..');
@@ -117,6 +118,87 @@ const serve = () => new Promise((r) => { const s = http.createServer((req, res) 
     for (let i = 0; i < 30 && !(await page.locator('[data-event-story="bq_ch1_ep2_start"]').count()); i++) await page.waitForTimeout(200);
     check('⑨ 第2話の始まり(題の札から)が流れる', await page.locator('[data-event-story="bq_ch1_ep2_start"]').count() === 1);
     await shot(page, '8-ep2-card');
+    // ── 点検係の指摘3件(r1212-002)の確かめ ──
+    // A. ボス戦の最後の番が「ためる」でも遠征が終わり、次の話が開く(精算1回・次戦なし)
+    for (let i = 0; i < 20 && (await page.locator('[data-event-story]').count()); i++) {
+      await page.evaluate(() => { const b = [...document.querySelectorAll('[data-event-story] button')].find((x) => /^スキップ/.test((x.textContent || '').trim())); if (b) b.click(); });
+      await page.waitForTimeout(300);
+    }
+    for (let i = 0; i < 30 && !(await page.evaluate(() => !!(BEAT_QUEST_STORE.get().battle && BEAT_QUEST_STORE.get().battle.run && BEAT_QUEST_STORE.get().battle.run.story === 2))); i++) await page.waitForTimeout(200);
+    const rest = await page.evaluate(async () => {
+      await BEAT_QUEST_STORE.update((s) => {
+        const b = s.battle; const nb = beatQuestTurnStart({ party: s.party, boss: b.run.foes[2], tier: b.tier });
+        nb.run = { ...b.run, step: 2, settled: 1 }; nb.round = BEAT_QUEST_BOSS_ROUNDS; nb.killed = true; nb.foe = { ...nb.foe, hp: 0 };
+        const i = nb.members.findIndex((m) => m.hp > 0); nb.queue = [{ who: 'ally', i }];
+        return { battle: nb };
+      });
+      await beatQuestTurnRest();
+      await new Promise((r) => setTimeout(r, 1500));
+      const b = BEAT_QUEST_STORE.get().battle;
+      return { over: b && b.over, ended: !!(b && b.run && b.run.ended), settled: b && b.run && b.run.settled, last: BEAT_QUEST_STORE.get().last, saved: JSON.parse(localStorage.getItem('mh_beat_quest_story_v1') || 'null') };
+    });
+    check('A. 最後の番が「ためる」でも遠征が終わる(勝ち・精算は1回)', rest.over === 'win' && rest.ended && rest.settled === 2, JSON.stringify({ over: rest.over, ended: rest.ended, settled: rest.settled }));
+    check('A. 「ためる」で終わっても次の話(第3話)が開く', !!rest.saved && rest.saved.cleared.includes(2), JSON.stringify(rest.saved));
+    check('A. 終わりのお話が流れる', await page.locator('[data-event-story="bq_ch1_ep2_end"]').count() === 1);
+    await page.evaluate(() => { const b = [...document.querySelectorAll('[data-event-story] button')].find((x) => /^スキップ/.test((x.textContent || '').trim())); if (b) b.click(); });
+    await page.waitForTimeout(500);
+    await page.evaluate(() => beatQuestTurnClose());
+    // B. 体験版は保存した装備を戦いに使わない(保存値はそのまま)
+    const gear = await page.evaluate(async () => {
+      const base = BEAT_QUEST_GEAR_BASES.find((g) => g.slot === 'weapon');
+      const s0 = BEAT_QUEST_STORE.get();
+      const items = [{ uid: 'gchk1', base: base.id, rarity: base.rarity }];
+      const loadout = Object.fromEntries(s0.party.members.map((m, i) => [beatQuestMemberKey(m), i === 0 ? { weapon: 'gchk1' } : {}]));
+      await BEAT_QUEST_STORE.update(() => ({ gear: beatQuestNormalizeGear({ items }), loadout }));
+      const s = BEAT_QUEST_STORE.get();
+      const eq = beatQuestEquipOf(s);
+      await beatQuestStoryBegin(1, 1);
+      await new Promise((r) => setTimeout(r, 800));
+      const b = BEAT_QUEST_STORE.get().battle;
+      const ref = beatQuestRunStart({ party: s.party, boss: b.run.foes[2], tier: b.tier, seed: b.run.seed, equip: { gear: { items: [] }, loadout: {} } });
+      const withGear = beatQuestRunStart({ party: s.party, boss: b.run.foes[2], tier: b.tier, seed: b.run.seed, equip: { gear: s.gear, loadout: s.loadout } });
+      const fx = (x) => JSON.stringify(x.members.map((m) => m.fx || null));
+      const after = BEAT_QUEST_STORE.get();
+      return { trial: BEAT_QUEST_TRIAL_NO_GEAR, empty: eq.gear.items.length === 0, same: fx(b) === fx(ref), differs: fx(withGear) !== fx(ref), kept: after.gear.items.length === 1 && !!Object.values(after.loadout).find((o) => o && o.weapon === 'gchk1') };
+    });
+    check('B. 体験版は保存した装備を戦いに渡さない', gear.trial === true && gear.empty && gear.same && gear.differs, JSON.stringify(gear));
+    check('B. 保存した装備・付け方は消さない', gear.kept);
+    await page.evaluate(() => beatQuestTurnClose());
+    // C. 進み具合を読めなかったときは書かない(前の記録を空で上書きしない)・書けなくても戦いには進む
+    const keep = await page.evaluate(async () => {
+      const before = localStorage.getItem('mh_beat_quest_story_v1');
+      const gi = Storage.prototype.getItem; let failRead = true;
+      try { if (typeof _memStore !== 'undefined') delete _memStore.mh_beat_quest_story_v1; } catch (_) { /* 無ければよい */ }
+      Storage.prototype.getItem = function (k) { if (failRead && k === 'mh_beat_quest_story_v1') throw new Error('read'); return gi.call(this, k); };
+      let loaded, marked, began;
+      try { loaded = await beatQuestStoryLoad(); marked = await beatQuestStoryMark('cleared', 9); began = await beatQuestStoryBegin(3, 1); }
+      finally { failRead = false; Storage.prototype.getItem = gi; }
+      const unchanged = localStorage.getItem('mh_beat_quest_story_v1') === before;
+      // 書けないとき: 印は書けないが戦いには進む
+      const si = Storage.prototype.setItem; const ws = window.storage;
+      Storage.prototype.setItem = function (k, v) { if (k === 'mh_beat_quest_story_v1') throw new Error('write'); return si.call(this, k, v); };
+      let went = false;
+      try {
+        await BEAT_QUEST_STORE.update(() => ({ battle: null }));
+        const p = await beatQuestStoryLoad();
+        await beatQuestStoryMark('started', 3);
+        went = p !== null;
+      } finally { Storage.prototype.setItem = si; }
+      void ws;
+      return { loaded, marked, began, unchanged, went };
+    });
+    check('C. 読めなかったときは null で、書かずに始めない', keep.loaded === null && keep.marked === null && keep.began === false && keep.unchanged, JSON.stringify(keep));
+    check('C. 書くのに失敗しても止まらない', keep.went === true);
+    // 一覧の窓のやり直しの表示
+    await page.evaluate(() => { try { if (typeof _memStore !== 'undefined') delete _memStore.mh_beat_quest_story_v1; } catch (_) { /* 無ければよい */ } const gi = Storage.prototype.getItem; window.__gi = gi; Storage.prototype.getItem = function (k) { if (k === 'mh_beat_quest_story_v1') throw new Error('read'); return gi.call(this, k); }; });
+    await page.evaluate(() => document.querySelector('[data-beat-quest-story-open]')?.click());
+    await page.waitForTimeout(800);
+    check('C. 一覧の窓は読めなかったとき、やり直しの札を出す', await page.locator('[data-beat-quest-story-fail]').count() === 1);
+    await shot(page, '9-load-fail');
+    await page.evaluate(() => { Storage.prototype.getItem = window.__gi; });
+    await page.evaluate(() => { const b = [...document.querySelectorAll('[data-beat-quest-story-fail] button')][0]; if (b) b.click(); });
+    await page.waitForTimeout(800);
+    check('C. 「もう一度読み込む」で一覧に戻る', await page.locator('[data-beat-quest-story-ep]').count() === 10 && await page.locator('[data-beat-quest-story-fail]').count() === 0);
     check('画面のエラーが無い', errors.length === 0, errors.slice(0, 3).join(' / '));
   } finally { await browser.close(); server.close(); }
   console.log(failed ? `\n${failed}件 NG` : '\nすべてOK');
