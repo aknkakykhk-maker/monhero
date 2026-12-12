@@ -5,6 +5,7 @@
 //   node tools/boot/boot-sw-update-measure.js [--cpu 4] [--mbps 20] [--rtt 80] [--runs 2] [--fill 25] <名前>=<古い版>:<新しい版> ...
 //     版の置き場は monster-hero/ を含むディレクトリ(index.html・sw.js・asset-manifest.json・本体・data・vendor)。無い絵・音はリポジトリから配る
 //   --entries N: 古い版で、事前ダウンロードの置き場に N 件ためた状態にする(長く遊んだ端末の再現)
+//   WARM=N で、2回目を N 回くり返して最後の回を出す
 //   VIDEO_DIR=<置き場> で、各組の1回目(公開直後)を動画(mp4・幅390)にする
 //
 // 流れ(1つの端末=ブラウザの保存場所を使い回す):
@@ -136,7 +137,9 @@ const seed = () => {
       curDir = p.neu;
       const vdir = VIDEO_DIR && i === 0 ? (fs.mkdirSync(path.join(ROOT, 'tools/out/sw-profiles'), { recursive: true }), fs.mkdtempSync(path.join(ROOT, 'tools/out/sw-profiles/v-'))) : null;
       const first = await measure(dir, vdir);
-      const second = await measure(dir, null);
+      // WARM=N: 2回目を N 回くり返して最後の回を出す(コンパイルのキャッシュが効いた状態を見る)
+      let second = null;
+      for (let w = 0; w < Math.max(1, Number(process.env.WARM || 1)); w++) second = await measure(dir, null);
       fs.rmSync(dir, { recursive: true, force: true });
       if (vdir && first.video) {
         fs.mkdirSync(VIDEO_DIR, { recursive: true });

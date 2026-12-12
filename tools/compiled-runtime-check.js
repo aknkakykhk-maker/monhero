@@ -12,8 +12,8 @@ const checks = [
   ['jsxDEV を参照しない', !/\bjsxDEV(?:_[A-Za-z0-9_$]+)?\s*\(/.test(compiled)],
   ['automatic JSX runtime を参照しない', !/(?:react\/jsx-(?:dev-)?runtime|\b_jsxs?\s*\()/.test(compiled)],
   ['React の classic runtime で要素を生成する', /\bReact\.createElement\s*\(/.test(compiled)],
-  ['React をゲーム本体より先に読み込む', index.indexOf('vendor/react.production.min.js') >= 0 && index.indexOf('vendor/react.production.min.js') < index.indexOf('game-system.compiled.js')],
-  ['ReactDOM をゲーム本体より先に読み込む', index.indexOf('vendor/react-dom.production.min.js') >= 0 && index.indexOf('vendor/react-dom.production.min.js') < index.indexOf('game-system.compiled.js')],
+  ['React をゲーム本体より先に読み込む', index.indexOf('vendor/react.production.min.js') >= 0 && index.indexOf('vendor/react.production.min.js') < index.indexOf('function runGame(')], // 本体の <script> を足すのは runGame(2026-12-12。<head> の説明の文に本体の名前があるので、字の位置では比べない)
+  ['ReactDOM をゲーム本体より先に読み込む', index.indexOf('vendor/react-dom.production.min.js') >= 0 && index.indexOf('vendor/react-dom.production.min.js') < index.indexOf('function runGame(')],
 ];
 
 let failed = false;

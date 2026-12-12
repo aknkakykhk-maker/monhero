@@ -3,10 +3,10 @@
 //   node tools/boot/game-chunks-browser-check.js
 //
 // 配信を自前で持ち(ポート 8936)、最後の切れ端の末尾に印(window.__mhCodeMark)を足した版 A・B を作って「版を出し直した」を真似る。
-//  ① A が切れ端で動く(本体 game-system.compiled.js を丸ごと取りに行かない)
-//  ② 開き直すと、切れ端が SW の置き場(mh-code-v1)から返る
-//  ③ B を出すと B が動き、ネットから取り直すのは変わった切れ端だけ
-//  ④ 切れ端が1つ取れない(500)ときは、本体を丸ごと取り直して(&retry=)B が動く
+//  ① SW が無い1回目は、本体を丸ごと1回だけ取って A が動く
+//  ② SW が入ったあとは、SW が切れ端から本体を組み立てて置き場に入れ、本体は URL の決まった <script>(?v=)で読む(2026-12-12 Blob をやめた)
+//  ③ B を出すと B が動き、ネットから取り直すのは変わった切れ端だけ(本体を丸ごと取らない)
+//  ④ 切れ端が1つ取れない(500)ときは、本体を丸ごと取って B が動く
 // 本体を丸ごと読む道(予備)そのものは code-prefetch-check.js が確かめる。
 const path = require('path');
 const fs = require('fs');
@@ -40,6 +40,7 @@ const makeVersion = (mark) => {
   const manifest = JSON.parse(JSON.stringify(manifestSrc));
   manifest.files['game-system.compiled.js'] = { ...manifest.files['game-system.compiled.js'], v, size: whole.length };
   manifest.files[LAST] = { ...manifest.files[LAST], v: it[1], size: it[2] };
+  manifest.game = { v, size: whole.length, chunks: list }; // SW が組み立てに使う切れ端の並び(build-asset-manifest.js と同じ形)
   manifest.id = hash12(Buffer.from(JSON.stringify(manifest.files)));
   return { mark, v, lastV: it[1], lastBody, whole, html: Buffer.from(html), manifest: Buffer.from(JSON.stringify(manifest)) };
 };
@@ -52,7 +53,8 @@ const serve = () => new Promise((resolve, reject) => {
   const server = http.createServer((req, res) => {
     const rel = decodeURIComponent(req.url.split('?')[0]).replace(/^\/+/, '');
     netLog.push(req.url);
-    const head = { 'Content-Type': MIME[path.extname(rel)] || 'application/octet-stream', 'Cache-Control': 'no-cache' };
+    // GitHub Pages と同じく、HTML・一覧は取り直し、JS などは max-age=600(ブラウザのキャッシュに残る)
+    const head = { 'Content-Type': MIME[path.extname(rel)] || 'application/octet-stream', 'Cache-Control': /\.(html|json)$/.test(rel) || /sw\.js$/.test(rel) ? 'no-cache' : 'max-age=600' };
     if (failChunk && rel === `monster-hero/${failChunk}`) { res.writeHead(500, head); res.end('/* 失敗の真似 */'); return; }
     if (overrides.has(rel)) { res.writeHead(200, head); res.end(overrides.get(rel)); return; }
     const file = path.join(ROOT, rel);
@@ -80,9 +82,13 @@ const publish = (ver) => {
   const errors = [];
   page.on('pageerror', (e) => errors.push(String(e)));
   let log = [];
+  // 本体の取得の順番(先読みの fetch が受け取り終わった時刻と、<script> を取りに行った時刻)
+  let order = [];
+  page.on('request', (q) => { if (/game-system\.compiled\.js/.test(q.url())) order.push({ t: Date.now(), ev: 'start', type: q.resourceType() }); });
+  page.on('requestfinished', (q) => { if (/game-system\.compiled\.js/.test(q.url())) order.push({ t: Date.now(), ev: 'end', type: q.resourceType() }); });
   page.on('response', (r) => { try { const u = new URL(r.url()); if (u.origin === `http://localhost:${PORT}`) log.push({ path: u.pathname.replace(/^\/monster-hero\//, ''), query: u.search, sw: r.fromServiceWorker(), status: r.status() }); } catch (e) {} });
   const boot = async () => {
-    log = []; netLog = [];
+    log = []; netLog = []; order = [];
     await page.goto(BASE + 'index.html', { waitUntil: 'load' });
     await page.waitForFunction(() => typeof MonsterHeroGame !== 'undefined' && !!window.__mhCodeMark, null, { timeout: 120000, polling: 200 });
     await page.waitForTimeout(1500);
@@ -90,28 +96,32 @@ const publish = (ver) => {
   };
   const net = (re) => netLog.filter((u) => re.test(u));
   try {
-    console.log('① 版 A');
+    console.log('① 版 A(まだ SW が無い1回目)');
     publish(A);
-    check('A が切れ端で動く', (await boot()) === 'A');
-    check('本体を丸ごと取りに行かない', !net(/game-system\.compiled\.js/).length, net(/game-system/).join(' '));
-    check('切れ端を全部取っている', new Set(log.filter((x) => x.path.startsWith('game/')).map((x) => x.path)).size === chunks.length);
-    // SW が入って本体の切れ端を置き場にためるまで、もう1回開く
-    await boot(); await page.waitForTimeout(2000);
-    console.log('② 開き直す');
+    check('A が動く', (await boot()) === 'A');
+    // 1回目は本体を丸ごと先読みし、受け取り終わってから <script> を取りに行く(ふつうはブラウザのキャッシュから来る。
+    //   この検査は supabase への取得を横取りしていて、Playwright はそのあいだブラウザのキャッシュを切るので、回数ではなく順番を見る)
+    const fEnd = order.find((o) => o.ev === 'end' && o.type === 'fetch'), sStart = order.find((o) => o.ev === 'start' && o.type === 'script');
+    check('SW が無い1回目は、本体を丸ごと先読みし、受け取り終わってから <script> で読む', !!fEnd && !!sStart && sStart.t >= fEnd.t, JSON.stringify(order));
+    // SW が入るまで待ってから開き直す
+    await page.waitForFunction(() => !!navigator.serviceWorker.controller, null, { timeout: 30000 }).catch(() => {});
+    console.log('② SW が入ったあと');
     check('開き直しても A が動く', (await boot()) === 'A');
-    const fromSw = log.filter((x) => x.path.startsWith('game/') && x.sw).length;
-    check('切れ端が SW の置き場から返る', fromSw === chunks.length, `${fromSw}/${chunks.length}`);
+    await page.waitForTimeout(1500);
+    check('3回目も A が動く', (await boot()) === 'A');
+    check('3回目は本体も切れ端もネットから取らない(SW が組み立てた本体を置き場から返す)', !net(/game-system\.compiled\.js|\/game\//).length, net(/game/).join(' '));
+    check('本体は URL の決まった ?v= 付きで読む(Blob にしない)', log.some((x) => x.path === 'game-system.compiled.js' && x.query.includes(`v=${A.v}`) && x.sw));
     console.log('③ 版 B を出す');
     publish(B);
     check('出し直したあとの最初の起動で B が動く', (await boot()) === 'B');
     const fetched = net(/\/game\//);
     check('ネットから取り直した切れ端は変わった1つだけ', fetched.length === 1 && fetched[0].includes(LAST) && fetched[0].includes(B.lastV), fetched.join(' '));
+    check('本体を丸ごとネットから取らない(SW が切れ端から組み立てる)', !net(/game-system\.compiled\.js/).length, net(/game-system/).join(' '));
     console.log('④ 切れ端が1つ取れない');
-    await page.evaluate(async () => { for (const k of await caches.keys()) await caches.delete(k); });
-    await context.clearCookies();
+    await page.evaluate(async () => { for (const k of await caches.keys()) if (k.startsWith('mh-code-')) await caches.delete(k); });
     failChunk = chunks[Math.floor(chunks.length / 2)][0];
-    check('切れ端が取れなくても、本体を丸ごと取り直して B が動く', (await boot()) === 'B');
-    check('本体は &retry= 付きで取り直している', net(/game-system\.compiled\.js\?[^ ]*retry=/).length > 0, net(/game-system/).join(' '));
+    check('切れ端が取れなくても、本体を丸ごと取って B が動く', (await boot()) === 'B');
+    check('本体を丸ごとネットから取っている', net(/game-system\.compiled\.js/).length > 0, net(/game-system/).join(' '));
     failChunk = null;
     check('ページのエラーが出ていない', !errors.length, errors.slice(0, 3).join(' / '));
   } catch (e) {
