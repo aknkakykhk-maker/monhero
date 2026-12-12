@@ -658,6 +658,8 @@ const BEAT_QUEST_FORGE = Object.freeze({
   evolve: Object.freeze([Object.freeze({ stone: 2, shard: 40 }), Object.freeze({ stone: 4, shard: 80 })]),
   // 合成: 同じレア度 fuseNeed 個 → 1つ上のレア度の物が1つ(部位は選べる)。伝説は合成で出ない(落とし物だけ)
   fuseNeed: 3, fuseUp: Object.freeze({ N: 'U', U: 'R' }),
+  // 継承・作り直しのかけら = 分解のかけら × rerollMul(r1211-018 Q2: ふつう 6・レア 12・エピック 24・伝説 45)。継承は「渡す装備」のレア度で決まる
+  rerollMul: 3,
 });
 // 素材(新しいキー): { shard: かけらの数 }。壊れていれば 0
 const BEAT_QUEST_MATS_KEY = 'mh_beat_quest_mats_v1';
@@ -725,6 +727,31 @@ const beatQuestFuse = (gear, loadout, uids, slot, newUid, rnd = Math.random) => 
   if (!up || !pool.length || typeof newUid !== 'string' || !BEAT_QUEST_UID_RE.test(newUid) || gear.items.some((x) => x.uid === newUid)) return null;
   const base = pool[Math.floor(rnd() * pool.length) % pool.length], gone = new Set(ids);
   return { gear: { items: [...gear.items.filter((x) => !gone.has(x.uid)), { uid: newUid, base: base.id, rarity: base.rarity, insc: beatQuestRollInsc(base.rarity, rnd) }] }, base: base.id, uid: newUid };
+};
+// 継承・作り直し(刻印)。どちらも「できない時は null」を返す
+const beatQuestInscSlots = (it) => BEAT_QUEST_INSC_SLOTS + (it && it.lb ? 1 : 0);
+const beatQuestRerollCost = (it) => (it ? (BEAT_QUEST_FORGE.salvage[it.rarity] || 0) * BEAT_QUEST_FORGE.rerollMul : 0);
+// 継承で渡せる装備(刻印を持つ・付けていない・鍵なし・受ける装備でない)
+const beatQuestInheritDonors = (gear, loadout, toUid) => {
+  const worn = new Set(Object.values(loadout || {}).flatMap((v) => Object.values(v)));
+  return gear.items.filter((x) => x.uid !== toUid && !x.lock && !worn.has(x.uid) && Array.isArray(x.insc) && x.insc.length);
+};
+// 継承: 渡す装備の刻印1つを、受ける装備の空き枠へ移す(強さはそのまま・渡す装備は消える)。同じ種類をもう持っている・空き枠が無い時はできない
+const beatQuestInherit = (gear, loadout, mats, fromUid, inscId, toUid) => {
+  const to = gear.items.find((x) => x.uid === toUid), from = beatQuestInheritDonors(gear, loadout, toUid).find((x) => x.uid === fromUid);
+  const x = from && from.insc.find((y) => y.id === inscId), have = (to && to.insc) || [];
+  if (!to || !x || have.some((y) => y.id === inscId) || have.length >= beatQuestInscSlots(to)) return null;
+  const cost = beatQuestRerollCost(from); if (mats.shard < cost) return null;
+  return { gear: { items: gear.items.filter((y) => y.uid !== fromUid).map((y) => (y.uid === toUid ? { ...y, insc: [...have, { id: x.id, v: x.v }] } : y)) }, mats: { ...mats, shard: mats.shard - cost } };
+};
+// 作り直し: 刻印1つを振り直す(ほかは残る・今持っていない種類から選ぶ・強さはその装備のレア度の幅)。rnd は 0〜1 を返す関数
+const beatQuestReroll = (gear, mats, uid, inscId, rnd = Math.random) => {
+  const it = gear.items.find((x) => x.uid === uid), have = (it && it.insc) || [], at = have.findIndex((y) => y.id === inscId);
+  const cost = beatQuestRerollCost(it); if (!it || at < 0 || mats.shard < cost) return null;
+  const pool = BEAT_QUEST_INSCS.filter((d) => d.live && !have.some((y) => y.id === d.id)); if (!pool.length) return null;
+  const d = pool[Math.floor(rnd() * pool.length) % pool.length], rule = BEAT_QUEST_INSC_RULE[it.rarity] || BEAT_QUEST_INSC_RULE.N;
+  const next = { id: d.id, v: Math.max(1, Math.round(d.max * (rule.lo + rnd() * (rule.hi - rule.lo)))) };
+  return { gear: { items: gear.items.map((y) => (y.uid === uid ? { ...y, insc: have.map((z, i) => (i === at ? next : z)) } : y)) }, mats: { ...mats, shard: mats.shard - cost }, made: next };
 };
 const BEAT_QUEST_UID_RE = /^[\w-]{1,40}$/;
 // 持ち物を整える(知らない元・壊れた値は落とす・数の上限)

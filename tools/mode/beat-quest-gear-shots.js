@@ -143,6 +143,17 @@ const MEASURE = () => {
     const l0 = await stOf(); await click('[data-beat-quest-gear-limit]'); await page.waitForSelector('[data-beat-quest-gear-result="limit"]'); await shot('23-limit-after');
     const l1 = await page.evaluate(() => { const s = BEAT_QUEST_STORE.get(); return { n: s.gear.items.length, lb: !!s.gear.items.find((x) => x.uid === 'gs1').lb }; });
     console.log(`  限界突破: 持ち物 ${l0.n} → ${l1.n}・済み ${l1.lb}`); if (l1.n !== l0.n - 1 || !l1.lb) { bad += 1; console.log('  NG 限界突破の後の数が合わない'); }
+    // 継承: 受ける装備(gs8 賭けの指輪)へ、渡す装備(gs4 連打の手甲)の刻印を1つ移す
+    await back(); await forgeOf(8); await click('[data-beat-quest-gear-forge-tab="inherit"]'); await shot('27-inherit');
+    await click('[data-beat-quest-gear="forge"] [data-beat-quest-gear-uid="gs13"]'); await click('[data-beat-quest-gear-inherit-insc="hp"]'); await shot('28-inherit-picked');
+    const i0 = await stOf(); await click('[data-beat-quest-gear-inherit]'); await page.waitForFunction((n) => BEAT_QUEST_STORE.get().gear.items.length === n - 1, i0.n); await shot('29-inherit-after');
+    const i1 = await page.evaluate(() => { const s = BEAT_QUEST_STORE.get(); return { n: s.gear.items.length, shard: s.mats.shard, insc: JSON.stringify(s.gear.items.find((x) => x.uid === 'gs8').insc), gone: !s.gear.items.some((x) => x.uid === 'gs13') }; });
+    console.log(`  継承: 持ち物 ${i0.n} → ${i1.n}・かけら ${i0.shard} → ${i1.shard}・受けた刻印 ${i1.insc}`); if (!i1.gone || i1.shard !== i0.shard - 6 || !/"hp","v":14/.test(i1.insc)) { bad += 1; console.log('  NG 継承の後の数が合わない'); }
+    // 作り直し: 刻印を1つ選ぶ → 2回押し
+    await click('[data-beat-quest-gear-forge-tab="reroll"]'); await click('[data-beat-quest-gear-reroll-insc="outer"]'); await shot('30-reroll');
+    const r0 = await stOf(); await click('[data-beat-quest-gear-reroll]'); await click('[data-beat-quest-gear-reroll]'); await page.waitForSelector('[data-beat-quest-gear-result="reroll"]'); await shot('31-reroll-after');
+    const r1 = await page.evaluate(() => { const s = BEAT_QUEST_STORE.get(); return { shard: s.mats.shard, ids: s.gear.items.find((x) => x.uid === 'gs8').insc.map((x) => x.id).join() }; });
+    console.log(`  作り直し: かけら ${r0.shard} → ${r1.shard}・刻印 ${r1.ids}`); if (r1.shard !== r0.shard - 24 || /outer/.test(r1.ids) || r1.ids.split(',').length !== 3) { bad += 1; console.log('  NG 作り直しの後の数が合わない'); }
     await back(); await page.waitForSelector('[data-beat-quest-gear="inv"]');
     // 合成: おまかせで3つ入れる → 合成する
     await click('[data-beat-quest-gear-fuse-open]'); await page.waitForSelector('[data-beat-quest-gear="fuse"]'); await shot('24-fuse-empty');

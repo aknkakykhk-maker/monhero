@@ -139,6 +139,17 @@ const beatQuestFuseGear = (uids, slot) => BEAT_QUEST_STORE.update((s) => {
   const codex = beatQuestNormalizeCodex({ got: { ...s.codex.got, [r.base]: (s.codex.got[r.base] || 0) + 1 } });
   return { gear, codex, loadout: beatQuestNormalizeLoadout(s.loadout, gear), forge: { uid, result: 'fuse', n: ((s.forge && s.forge.n) || 0) + 1 } };
 });
+// 継承(刻印1つを移す・渡す装備は消える)
+const beatQuestInheritGear = (fromUid, inscId, toUid) => BEAT_QUEST_STORE.update((s) => {
+  const r = beatQuestInherit(s.gear, s.loadout, s.mats, fromUid, inscId, toUid); if (!r) return null;
+  const gear = beatQuestNormalizeGear(r.gear);
+  return { gear, mats: beatQuestNormalizeMats(r.mats), loadout: beatQuestNormalizeLoadout(s.loadout, gear), forge: { uid: toUid, result: 'inherit', made: inscId, n: ((s.forge && s.forge.n) || 0) + 1 } };
+});
+// 作り直し(刻印1つを振り直す)
+const beatQuestRerollGear = (uid, inscId) => BEAT_QUEST_STORE.update((s) => {
+  const r = beatQuestReroll(s.gear, s.mats, uid, inscId); if (!r) return null;
+  return { gear: beatQuestNormalizeGear(r.gear), mats: beatQuestNormalizeMats(r.mats), forge: { uid, result: 'reroll', made: r.made.id, n: ((s.forge && s.forge.n) || 0) + 1 } };
+});
 // まとめて分解(付けている物・鍵のある物は残る)
 const beatQuestSalvageGear = (uids) => BEAT_QUEST_STORE.update((s) => {
   const r = beatQuestSalvage(s.gear, s.loadout, s.mats, uids); if (!r) return null;
