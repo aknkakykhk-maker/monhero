@@ -1,4 +1,4 @@
-const BEAT_QUEST_RELEASE = false;
+const BEAT_QUEST_RELEASE = true;
 const BEAT_QUEST_TRIAL_NO_GEAR = true;
 const BEAT_QUEST_PARTY_KEY = 'mh_beat_quest_party_v1';
 const BEAT_QUEST_BEST_KEY = 'mh_beat_quest_best_v1';
@@ -1879,6 +1879,8 @@ const beatQuestRateOf = result => {
   return n > 0 ? w / n : 0;
 };
 const BEAT_QUEST_CRIT_MARV = 0.55;
+const BEAT_QUEST_DEAL_MAX = 1.5;
+const beatQuestDealMul = eff => BEAT_QUEST_DEAL_MAX * Math.max(0, Math.min(1, Number(eff) || 0));
 const beatQuestEffOf = rate => {
   const r = Math.max(0, Math.min(1, Number(rate) || 0));
   const x = Math.max(0, Math.min(1, (r - 0.15) / 0.75));
@@ -2105,7 +2107,7 @@ const beatQuestTurnApply = (st0, perf, techId) => {
       let healed = 0;
       st.members.forEach(x => {
         if (x.hp > 0) {
-          const h = Math.min(x.hpMax - x.hp, Math.round(x.hpMax * 0.12 * (0.5 + Math.min(1, r))));
+          const h = Math.min(x.hpMax - x.hp, Math.round(x.hpMax * 0.12 * beatQuestDealMul(r)));
           x.hp += h;
           healed += h;
         }
@@ -2118,7 +2120,7 @@ const beatQuestTurnApply = (st0, perf, techId) => {
         v: healed
       });
     } else {
-      const dmg = Math.round(m.atk * (t ? t.power : 10) * 0.5 * (0.5 + r) * habitMul * gearMul);
+      const dmg = Math.round(m.atk * (t ? t.power : 10) * 0.5 * beatQuestDealMul(r) * habitMul * gearMul);
       st.foe.hp = Math.max(0, st.foe.hp - dmg);
       st.dealt += dmg;
       const drain = !!(t && t.habit === 'drain' && r >= 0.6);
@@ -2235,7 +2237,8 @@ const beatQuestRunPlan = ({
   const rnd = beatQuestRng(seed);
   const mine = new Set(party.members.map(m => m.sp));
   const table = Object.keys(beatQuestTechTable());
-  let pool = table.filter(sp => sp !== boss.sp && !mine.has(sp) && beatQuestMonOf(sp) && beatQuestTechsOf(sp).length >= 3);
+  const own = Array.isArray(boss.minions) ? boss.minions.filter(sp => sp !== boss.sp && !mine.has(sp) && beatQuestMonOf(sp) && beatQuestTechsOf(sp).length >= 3) : [];
+  let pool = own.length >= 2 ? own : table.filter(sp => sp !== boss.sp && !mine.has(sp) && beatQuestMonOf(sp) && beatQuestTechsOf(sp).length >= 3);
   if (pool.length < 2) pool = table.filter(sp => sp !== boss.sp && !mine.has(sp));
   if (pool.length < 2) pool = table.filter(sp => sp !== boss.sp);
   const pickSp = () => pool.length ? pool.splice(Math.floor(rnd() * pool.length), 1)[0] : boss.sp;
@@ -2250,7 +2253,7 @@ const beatQuestRunPlan = ({
       atk: boss.atk,
       speed: boss.speed
     };
-    const sp = kind === 'mimic' ? BEAT_QUEST_MIMIC_SP : kind === 'minion' && rnd() < BEAT_QUEST_RARE_MINION.rate ? BEAT_QUEST_RARE_MINION.sp : pickSp();
+    const sp = kind === 'mimic' ? BEAT_QUEST_MIMIC_SP : kind === 'minion' && !own.length && rnd() < BEAT_QUEST_RARE_MINION.rate ? BEAT_QUEST_RARE_MINION.sp : pickSp();
     const k = BEAT_QUEST_RUN_KINDS[kind];
     const m = beatQuestMonOf(sp);
     const songId = beatQuestMinionSongOf(sp);
@@ -2265,7 +2268,8 @@ const beatQuestRunPlan = ({
       speed: beatQuestSpeedOf(sp, 1) + k.speed
     };
   };
-  return [mk('minion'), mk(beatQuestRunSecondKind(rnd())), mk('boss')];
+  const second = beatQuestRunSecondKind(rnd());
+  return [mk('minion'), mk(BEAT_QUEST_RUN_KINDS[boss.second] && boss.second !== 'boss' ? boss.second : second), mk('boss')];
 };
 const beatQuestRunStart = ({
   party,
@@ -3101,47 +3105,70 @@ const beatQuestDropChoices = ({
   return out;
 };
 const BEAT_QUEST_BATTLE_CSS = `
-.mhqb-foe{position:relative;flex:1 0 200px;min-height:200px;border-radius:16px;border:1px solid #3b3566;background:radial-gradient(90% 70% at 50% 60%,#2a1650,#140f2a);overflow:hidden}
-.mhqb-foe img.art{position:absolute;left:50%;bottom:0;height:92%;max-width:80%;transform:translateX(-50%);object-fit:contain}
+/* 向きは画面の器に従う。舞台の上段は進行と番の順、下段は対面する全身絵。 */
+.mhqb-stage{flex:1;min-height:0;display:grid;grid-template-columns:48% 52%;grid-template-rows:auto minmax(0,1.2fr) minmax(0,1fr);grid-template-areas:"top top" "info foe" "party party";padding:6px 10px 8px;background:linear-gradient(#100a26ed,#24113b52 54%,#100b23ed),url("images/success/arena/arena-hero.png") center 62%/cover;overflow:auto;line-height:1.25}
+.mhqb-stagebar,.mhqb-run,.mhqb-order,.mhqb-run .step{display:flex;align-items:center;gap:4px}
+.mhqb-stagebar{grid-area:top;justify-content:space-between;padding-bottom:4px}
+.mhqb-stagebar small{font-size:11px;font-weight:800}
+.mhqb-run .step img,.mhqb-run .step i,.mhqb-order img{display:grid;place-items:center;width:24px;height:24px;border:1px solid #746796;background:#1e1a36;border-radius:6px;object-fit:cover;font-style:normal}
+.mhqb-run .step.done{opacity:.55}
+.mhqb-run .step:not(.now) small{display:none}
+.mhqb-order img.foe{border-color:#f87171}
+.mhqb-order img.now,.mhqb-run .step.now img{border:2px solid #fde047}
+.mhqb-info{grid-area:info;align-self:center;word-break:auto-phrase;text-shadow:0 2px 2px #100923;font-size:13px;font-weight:900}
+.mhqb-info h3{font-size:clamp(14px,4.4vw,16px);color:#ffe68d}
+.mhqb-info .warn{color:#ffcdc5}
+.mhqb-log{font-size:12px;color:#fff;margin-top:4px}
+.mhqb-foe{grid-area:foe;position:relative;display:flex;flex-direction:column;min-height:0;text-align:center}
+.mhqb-foe .tag{margin:0 auto;width:100%;max-width:340px;text-shadow:0 1px 3px #100923}
+.mhqb-foe .tag b{display:block;font-size:15px;font-weight:900}
+.mhqb-foe .tag small{display:block;font-size:11px;font-weight:700;color:#ffcac9;word-break:auto-phrase}
+.mhqb-foe img.art{position:relative;left:50%;transform:translateX(-50%);flex:1;min-height:0;width:100%;height:0;object-fit:contain}
+.mhqb-party{grid-area:party;position:relative;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;min-height:0}
+.mhqb-mem{display:flex;flex-direction:column;position:relative;min-height:0;min-width:0;text-align:center;text-shadow:0 1px 3px #100923}
+.mhqb-mem .stand{display:block;flex:1;min-height:0;height:0;width:100%;object-fit:contain;object-position:center bottom}
+.mhqb-mem.now .stand{filter:drop-shadow(0 0 4px #ffce38)}
+.mhqb-mem.now b,.mhqb-foe.now b{color:#ffe477}
+.mhqb-mem.now b:before,.mhqb-foe.now b:before{content:"";display:inline-block;margin-right:4px;border:5px solid transparent;border-left:8px solid currentColor;border-right:0}
+.mhqb-mem b{font-size:13px;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mhqb-hp,.mhqb-gut{height:6px;border-radius:3px;background:#29223c;overflow:hidden;box-shadow:0 0 0 1px #0d0920}
+.mhqb-gut{height:4px}
+.mhqb-hp i,.mhqb-gut i{display:block;height:100%;background:#fbbf24}
+.mhqb-panel{flex:none;display:flex;flex-direction:column;gap:6px;padding:8px 10px calc(10px + var(--mh-sa-bottom,0px));border-top:1px solid #65568d;background:#100c24;max-height:55%;overflow:auto}
+.mhqb-panel .mhqb-techs{gap:6px;grid-template-columns:repeat(auto-fit,minmax(130px,1fr))}
+.mhqb-panel .mhqb-tech{padding:5px 6px;min-width:0;line-height:1.25}
+.mhqb-panel .mhqb-tech b{flex-wrap:wrap;gap:0 3px}
+.mhqb-panel .mhqb-tech b em{flex:1 0 auto;max-width:100%;white-space:normal;overflow-wrap:anywhere}
+.mhqb-panel .mhqb-tech small.mhqb-detail{white-space:normal;overflow:visible}
+.mhqb-detail .cost{display:block}
+.mhqb-panel .mhqb-tech[aria-pressed=true]{background:#453461;box-shadow:0 2px 0 #996825}
+.mhqb-panel .head{display:flex;align-items:center;justify-content:space-between;font-weight:900;font-size:14px}
+.mhqb-panel .head small{color:#fbbf24;font-size:12px}
+.mhqb-acts{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:8px;align-items:end}
+.mhqb-wide .mhqb-stage{grid-template-columns:57% 43%;grid-template-rows:auto auto minmax(0,1fr);grid-template-areas:"top foe" "info foe" "party foe";padding-inline:16px;background-position:center 54%}
+.mhqb-wide .mhqb-run .step small{display:block}
+.mhqb-wide .mhqb-info{padding:3px 0}
+.mhqb-wide .mhqb-foe .tag b,.mhqb-wide .mhqb-foe .tag small{display:inline;margin-inline:4px}
+.mhqb-wide .mhqb-panel.choose{display:grid;grid-template-columns:minmax(0,1fr) 28%;align-items:stretch}
+.mhqb-wide .mhqb-panel .mhqb-techs{grid-template-columns:repeat(auto-fit,minmax(0,1fr));grid-row:1/3}
+.mhqb-wide .mhqb-acts{grid-template-columns:1fr 2fr}
+.mhqb-wide .mhqb-acts button{font-size:13px;padding-inline:2px}
+.mhqb-headrow button{min-width:44px}
+.mhbq:not(.mhqb-wide) .mhqb-headrow h2{font-size:clamp(14px,4.8vw,20px)}
+.mhqb-mem:before{content:"";position:absolute;bottom:40px;left:14%;width:72%;height:9px;border-radius:50%;background:#10091e88}
+.mhqb-mem.now:before{border:2px solid #ffe477;background:#fbc53159}
+.mhqb-mem .stand{position:relative}
 .mhqb-foe img.art.hit{animation:mhqbHit .6s ease-out}
 .mhqb-foe img.art.down{opacity:.45;filter:grayscale(.6)}
 @keyframes mhqbHit{0%{filter:brightness(2.2)}20%{transform:translateX(calc(-50% - 10px))}40%{transform:translateX(calc(-50% + 8px))}60%{transform:translateX(calc(-50% - 4px))}100%{transform:translateX(-50%);filter:none}}
-.mhqb-foe .tag{position:absolute;left:12px;top:12px;right:12px}
-.mhqb-foe .tag b{font-size:16px;font-weight:900}
-.mhqb-foe .tag small{margin-left:6px;font-size:11px;font-weight:700;color:#fca5a5}
-.mhqb-hp{height:8px;margin-top:4px;border-radius:999px;background:#2a2340;border:1px solid #4b4370;overflow:hidden}
 .mhqb-hp i{display:block;height:100%}
 .mhqb-num{font-size:11px;font-weight:700;color:#e2e8f0;font-variant-numeric:tabular-nums}
-.mhqb-run{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-.mhqb-run .step{display:flex;flex-direction:column;align-items:center;gap:2px;min-width:0;padding:4px;border-radius:12px;border:1px solid #3b3566;background:#1e1a36}
-.mhqb-run .step img,.mhqb-run .step i{width:32px;height:32px;flex:0 0 32px;border-radius:8px;object-fit:cover;background:#140f2a}
-.mhqb-run .step i{display:flex;align-items:center;justify-content:center;font-style:normal;font-size:16px;font-weight:900;color:#94a3b8}
-.mhqb-run .step small{font-size:11px;font-weight:900;color:#cbd5e1;white-space:nowrap;line-height:1.3}
-.mhqb-run .step.now{border:2px solid #fde047}
-.mhqb-run .step.done{opacity:.55}
 .mhqb-foe .tag small.k-elite{color:#d8b4fe}
 .mhqb-foe .tag small.k-mimic{color:#fde047}
 .mhqb-foe .tag small.k-minion{color:#cbd5e1}
-.mhqb-order{display:flex;align-items:center;gap:4px;min-height:36px}
-.mhqb-order small{font-size:11px;font-weight:700;color:#cbd5e1;margin-right:4px}
-.mhqb-order img{width:32px;height:32px;border-radius:8px;border:1px solid #3b3566;background:#1e1a36;object-fit:cover}
-.mhqb-order img.now{border:2px solid #fde047}
-.mhqb-order img.foe{border-color:#f87171}
-.mhqb-party{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-.mhqb-mem{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 4px;border-radius:14px;border:1px solid #3b3566;background:#1e1a36}
-.mhqb-mem.now{border:2px solid #fde047}
 .mhqb-mem.down{opacity:.4}
 .mhqb-mem.hurt{animation:mhqbHurt .5s ease-out}
 @keyframes mhqbHurt{0%{background:#7f1d1d}30%{transform:translateX(-6px)}60%{transform:translateX(5px)}100%{transform:none;background:#1e1a36}}
-.mhqb-mem img{width:44px;height:44px;border-radius:12px;object-fit:cover}
-.mhqb-mem b{font-size:13px;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
-.mhqb-mem .mhqb-hp{width:80%}
-.mhqb-log{word-break:auto-phrase;padding:8px 12px;border-radius:12px;background:#1e1a36;border:1px solid #3b3566;font-size:13px;font-weight:900;text-align:center;line-height:1.5}
-.mhqb-log.foe{border-color:#93c5fd}
-.mhqb-log.ally{border-color:#fde047}
-.mhqb-panel{display:flex;flex-direction:column;gap:8px;padding:8px 16px calc(8px + var(--mh-sa-bottom,0px));border-top:1px solid #3b3566;background:#0f0b22}
-.mhqb-panel h3{font-size:16px;font-weight:900}
-.mhqb-panel .warn{font-size:13px;font-weight:700;color:#fca5a5}
 .mhqb-techs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .mhqb-tech{min-height:52px;padding:6px 8px;border-radius:12px;border:1px solid #3b3566;background:#1e1a36;color:#fff;text-align:left;box-shadow:0 3px 0 #0e0a20}
 .mhqb-tech:active{transform:translateY(3px);box-shadow:none}
@@ -3153,12 +3180,6 @@ const BEAT_QUEST_BATTLE_CSS = `
 .mhqb-tech small .cost{color:#cbd5e1}
 .mhqb-tech small .cost i{font-style:normal}
 @media (max-width:360px){.mhqb-tech small .cost{display:block}.mhqb-tech small .cost i{display:none}}
-.mhqb-gut{width:80%;height:4px;border-radius:999px;background:#2a2450;overflow:hidden}
-.mhqb-gut i{display:block;height:100%;background:#fbbf24}
-.mhqb-panel .head{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
-.mhqb-panel .head small{font-size:11px;font-weight:900;color:#fbbf24;white-space:nowrap}
-.mhqb-acts{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:8px;align-items:end}
-.mhqb-log.rest{border-color:#fbbf24}
 .mhqb-tsheet{display:flex;flex-direction:column;gap:8px}
 .mhqb-tsheet .who{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .mhqb-tsheet .who button{display:flex;flex-direction:column;align-items:center;gap:2px;min-height:44px;padding:4px;border-radius:12px;border:1px solid #3b3566;background:#1e1a36;color:#fff}
@@ -3213,7 +3234,6 @@ const BEAT_QUEST_BATTLE_CSS = `
 .mhqb-act .ring{width:64px;height:64px;margin:-32px 0 0 -32px;border-radius:999px;border:4px solid #93c5fd;animation:mhqbPop .5s ease-out .65s forwards}
 .mhqb-act .wave{left:-20%;right:-20%;top:-40px;height:60px;border-radius:999px;background:linear-gradient(90deg,rgba(249,115,22,0),#fb923c 30%,#fde68a 50%,#fb923c 70%,rgba(249,115,22,0));animation:mhqbWave .8s ease-in forwards}
 @keyframes mhqbWave{0%{opacity:1;transform:translateY(0)}100%{opacity:0;transform:translateY(160px)}}
-@media (max-height:640px){.mhqb-order{display:none}.mhqb-foe{flex-basis:130px;min-height:130px}.mhqb-foe img.art{height:70%}.mhqb-run .step{padding:2px}.mhqb-run .step small{display:none}.mhqb-run .step img,.mhqb-run .step i{width:28px;height:28px;flex-basis:28px}}
 
 .mhqs{position:fixed;inset:0;z-index:60;overflow:hidden;background:radial-gradient(80% 60% at 50% 35%,#2a1650,#0b0820);animation:mhqsIn .16s ease-out,mhqsOut .2s 2.2s ease-in forwards}
 .mhqs.big{animation:mhqsIn .16s ease-out,mhqsBg 1.3s .4s ease-out,mhqsOut .2s 2.2s ease-in forwards}
@@ -4027,12 +4047,35 @@ const BeatQuestTechSheet = ({
     }, React.createElement("i", null, "・"), "ガッツ ", beatQuestTechCost(t))) : `Lv.${need} で覚える`));
   }))));
 };
+const useBeatQuestWide = () => {
+  const read = () => typeof orientationIsLandscape === 'function' ? !!orientationIsLandscape() : false;
+  const [wide, setWide] = React.useState(read);
+  React.useEffect(() => {
+    const on = () => setWide(read());
+    on();
+    const off = typeof RHYTHM_VIEW_ROTATION !== 'undefined' && RHYTHM_VIEW_ROTATION && typeof RHYTHM_VIEW_ROTATION.subscribe === 'function' ? RHYTHM_VIEW_ROTATION.subscribe(on) : null;
+    const mql = typeof window !== 'undefined' && typeof window.matchMedia === 'function' ? window.matchMedia('(orientation: landscape)') : null;
+    if (mql) {
+      if (mql.addEventListener) mql.addEventListener('change', on);else if (mql.addListener) mql.addListener(on);
+    }
+    if (typeof window !== 'undefined') window.addEventListener('resize', on);
+    return () => {
+      if (typeof off === 'function') off();
+      if (mql) {
+        if (mql.removeEventListener) mql.removeEventListener('change', on);else if (mql.removeListener) mql.removeListener(on);
+      }
+      if (typeof window !== 'undefined') window.removeEventListener('resize', on);
+    };
+  }, []);
+  return wide;
+};
 const BeatQuestBattle = ({
   st,
   onBack,
   onPlay
 }) => {
   const b = st.battle;
+  const wide = useBeatQuestWide();
   const boss0 = BEAT_QUEST_TURN_BOSSES.find(x => x.id === b.bossId) || beatQuestTurnWeeklyBoss();
   const boss = {
     ...boss0,
@@ -4104,12 +4147,16 @@ const BeatQuestBattle = ({
     BEAT_QUEST_SCENE_SEEN.key = sceneKey;
     setScene(false);
   };
+  const hasDrops = !!(b.over && run && Array.isArray(run.drop) && run.drop.length && !run.dropTaken);
+  const continuing = b.over && run && !run.ended;
   return React.createElement("div", {
     "data-mh-screen": true,
     "data-beat-quest": true,
     "data-beat-quest-battle": true,
-    className: "mhbq"
+    "data-beat-quest-wide": wide ? '1' : '0',
+    className: `mhbq${wide ? ' mhqb-wide' : ''}`
   }, React.createElement("style", null, BEAT_QUEST_CSS + BEAT_QUEST_BATTLE_CSS), React.createElement("div", {
+    className: "mhqb-headrow",
     style: {
       padding: '8px 16px 0'
     }
@@ -4117,9 +4164,12 @@ const BeatQuestBattle = ({
     title: "ビートクエスト",
     onBack: back,
     backLabel: "ダンジョンへ",
-    compact: true
+    compact: true,
+    right: typeof RhythmOrientationButton === 'function' ? React.createElement(RhythmOrientationButton, null) : null
   })), React.createElement("div", {
-    className: "mhbq-body overflow-y-auto"
+    className: "mhqb-stage"
+  }, React.createElement("div", {
+    className: "mhqb-stagebar"
   }, run ? React.createElement("div", {
     "data-beat-quest-run": true,
     className: "mhqb-run"
@@ -4134,20 +4184,13 @@ const BeatQuestBattle = ({
       alt: "",
       draggable: false
     }) : React.createElement("i", null, "?"), React.createElement("small", null, open ? (BEAT_QUEST_RUN_KINDS[f.kind] || {}).label : '—'));
-  })) : null, React.createElement("div", {
+  })) : null, orderIcons.length ? React.createElement("div", {
+    "data-beat-quest-order": true,
+    className: "mhqb-order"
+  }, React.createElement("small", null, "番の順"), orderIcons) : null), React.createElement("div", {
     "data-beat-quest-foe": true,
-    className: "mhqb-foe"
-  }, React.createElement("img", {
-    key: `art${b.log.length}`,
-    className: `art${last && last.k === 'ally' ? ' hit' : ''}${b.killed ? ' down' : ''}`,
-    src: beatQuestMonImg(b.foe.sp),
-    alt: "",
-    draggable: false
-  }), React.createElement(BeatQuestAllyAct, {
-    key: `act${b.log.length}`,
-    log: last,
-    sp: last && last.k === 'ally' ? b.members[last.i].sp : ''
-  }), React.createElement("div", {
+    className: `mhqb-foe${foeTech ? ' now' : ''}`
+  }, React.createElement("div", {
     className: "tag"
   }, React.createElement("b", null, b.foe.name), React.createElement("small", {
     className: `k-${b.foe.kind || 'boss'}`
@@ -4160,14 +4203,18 @@ const BeatQuestBattle = ({
     }
   })), React.createElement("div", {
     className: "mhqb-num"
-  }, b.foe.hp.toLocaleString(), " / ", b.foe.hpMax.toLocaleString()))), orderIcons.length ? React.createElement("div", {
-    "data-beat-quest-order": true,
-    className: "mhqb-order"
-  }, React.createElement("small", null, "番の順"), orderIcons) : null, React.createElement("div", {
-    className: "mhqb-party",
-    style: {
-      position: 'relative'
-    }
+  }, b.foe.hp.toLocaleString(), " / ", b.foe.hpMax.toLocaleString())), React.createElement("img", {
+    key: `art${b.log.length}`,
+    className: `art${last && last.k === 'ally' ? ' hit' : ''}${b.killed ? ' down' : ''}`,
+    src: beatQuestMonImg(b.foe.sp),
+    alt: "",
+    draggable: false
+  }), React.createElement(BeatQuestAllyAct, {
+    key: `act${b.log.length}`,
+    log: last,
+    sp: last && last.k === 'ally' ? b.members[last.i].sp : ''
+  })), React.createElement("div", {
+    className: "mhqb-party"
   }, React.createElement(BeatQuestFoeAct, {
     key: `fact${b.log.length}`,
     log: last,
@@ -4175,13 +4222,9 @@ const BeatQuestBattle = ({
   }), b.members.map((m, i) => React.createElement("div", {
     key: `${i}-${b.log.length}`,
     className: `mhqb-mem${now && now.who === 'ally' && now.i === i ? ' now' : ''}${m.hp <= 0 ? ' down' : ''}${last && last.k === 'foe' && last.v > 0 && (last.target === 'all' || last.aim === i) ? ' hurt' : ''}`
-  }, m.colors && typeof BeatQuestMemberArt === 'function' ? React.createElement(BeatQuestMemberArt, {
+  }, React.createElement(BeatQuestSceneArt, {
     m: m,
-    color: "#3b3566"
-  }) : React.createElement("img", {
-    src: beatQuestFaceSrc(m.sp),
-    alt: "",
-    draggable: false
+    className: "stand"
   }), React.createElement("b", null, nameOf(m)), React.createElement("div", {
     className: "mhqb-hp"
   }, React.createElement("i", {
@@ -4198,14 +4241,23 @@ const BeatQuestBattle = ({
     style: {
       width: `${gutsOf(m)}%`
     }
-  }))))), last ? React.createElement("p", {
+  }))))), React.createElement("div", {
+    className: "mhqb-info",
+    "aria-live": "polite"
+  }, hasDrops ? React.createElement("h3", {
+    "data-beat-quest-over": true
+  }, b.over === 'win' ? `${b.foe.name} 撃破!${b.foe.kind === 'mimic' ? ' 宝箱が開いた' : ''}` : b.over === 'time' ? `${b.foe.name}に逃げられた(${BEAT_QUEST_BOSS_ROUNDS}ラウンド)` : `パーティが倒れた(${run.step + 1}戦目)`) : continuing ? React.createElement("h3", {
+    "data-beat-quest-over": true
+  }, b.foe.name, " 撃破!") : b.over ? React.createElement("h3", {
+    "data-beat-quest-over": true
+  }, b.over === 'win' ? `${b.foe.name} 撃破! 遠征成功` : b.over === 'time' ? `${b.foe.name}に逃げられた(${BEAT_QUEST_BOSS_ROUNDS}ラウンド)` : `パーティが倒れた(${run ? run.step + 1 : 1}戦目)`) : foeTech ? React.createElement(React.Fragment, null, React.createElement("h3", null, b.foe.name, "の「", foeTech.name, "」"), React.createElement("p", {
+    className: "warn"
+  }, aim >= 0 ? `${nameOf(b.members[aim])}に大きく` : '全員に少しずつ', "・叩いた成績で防ぐ", b.foe.drained ? '(弱って短い)' : '')) : null, last ? React.createElement("p", {
     "data-beat-quest-log": true,
     className: `mhqb-log ${last.k}`
-  }, last.k === 'rest' ? `${nameOf(b.members[last.i])}はガッツをためた(+${last.v})` : last.k === 'heal' ? `「${last.tech}」 成績 ${last.rate}% → 全員の体力 +${last.v}` : last.k === 'ally' ? `${last.crit ? '会心! ' : ''}「${last.tech}」 成績 ${last.rate}% → ${last.v.toLocaleString()} ダメージ${last.drain ? '・敵を弱らせた' : ''}${last.streak ? `・連打 ${last.streak}` : ''}` : `${last.drained ? '弱った' : ''}「${last.tech}」を ${last.rate}% 防いだ → 傷 ${last.v}`) : null), React.createElement("div", {
-    className: "mhqb-panel"
-  }, b.over && run && Array.isArray(run.drop) && run.drop.length && !run.dropTaken ? React.createElement(React.Fragment, null, React.createElement("h3", {
-    "data-beat-quest-over": true
-  }, b.over === 'win' ? `${b.foe.name} 撃破!${b.foe.kind === 'mimic' ? ' 宝箱が開いた' : ''}` : b.over === 'time' ? `${b.foe.name}に逃げられた(${BEAT_QUEST_BOSS_ROUNDS}ラウンド)` : `パーティが倒れた(${run.step + 1}戦目)`), React.createElement("p", {
+  }, last.k === 'rest' ? `${nameOf(b.members[last.i])}はガッツをためた(+${last.v})` : last.k === 'heal' ? `「${last.tech}」 成績 ${last.rate}% → 全員の体力 +${last.v}` : last.k === 'ally' ? `${last.crit ? '会心! ' : ''}「${last.tech}」 成績 ${last.rate}% → ${last.v.toLocaleString()} ダメージ${last.drain ? '・敵を弱らせた' : ''}${last.streak ? `・連打 ${last.streak}` : ''}` : `${last.drained ? '弱った' : ''}「${last.tech}」を ${last.rate}% 防いだ → 傷 ${last.v}`) : null)), React.createElement("div", {
+    className: `mhqb-panel${mem ? ' choose' : ''}`
+  }, hasDrops ? React.createElement(React.Fragment, null, React.createElement("p", {
     className: "mhqb-num"
   }, full ? `持ち物がいっぱい(${BEAT_QUEST_GEAR_MAX})。捨ててから受け取る` : '落とし物を1つ選ぶ'), React.createElement("div", {
     "data-beat-quest-drops": true,
@@ -4228,20 +4280,23 @@ const BeatQuestBattle = ({
   }, "受け取らない"), React.createElement(PlateButton, {
     "data-beat-quest-drop-gear": true,
     onClick: () => setGearOpen(true)
-  }, "捨てる物を選ぶ ▶")) : null) : b.over && run && !run.ended ? React.createElement(React.Fragment, null, React.createElement("h3", {
-    "data-beat-quest-over": true
-  }, b.foe.name, " 撃破!"), React.createElement("p", {
+  }, "捨てる物を選ぶ ▶")) : null) : continuing ? React.createElement(React.Fragment, null, React.createElement("p", {
     className: "mhqb-num"
   }, run.dropTaken && BEAT_QUEST_GEAR_BY_ID[run.dropTaken] ? `${BEAT_QUEST_GEAR_BY_ID[run.dropTaken].name}を手に入れた・` : '', "経験値 +", run.gained, "・次の戦いの前に体力が少し戻る"), React.createElement(PlateButton, {
     "data-beat-quest-next": true,
     onClick: () => {
       void beatQuestRunAdvance();
     }
-  }, "次の戦いへ ▶")) : b.over ? React.createElement(React.Fragment, null, React.createElement("h3", {
-    "data-beat-quest-over": true
-  }, b.over === 'win' ? `${b.foe.name} 撃破! 遠征成功` : b.over === 'time' ? `${b.foe.name}に逃げられた(${BEAT_QUEST_BOSS_ROUNDS}ラウンド)` : `パーティが倒れた(${run ? run.step + 1 : 1}戦目)`), React.createElement("p", {
+  }, "次の戦いへ ▶")) : b.over ? React.createElement(React.Fragment, null, React.createElement("p", {
     className: "mhqb-num"
-  }, run && run.dropTaken && BEAT_QUEST_GEAR_BY_ID[run.dropTaken] ? `${BEAT_QUEST_GEAR_BY_ID[run.dropTaken].name}を手に入れた・` : '', "ボスへのダメージ ", (st.last ? st.last.dealt : b.dealt).toLocaleString(), st.last && st.last.newBest ? '(今週の最大を更新)' : '', "・経験値 +", st.last ? st.last.exp : 0, st.last && st.last.soul ? `・覚醒の魂 +1(今週 ${st.last.soul}/${BEAT_QUEST_AWAKE_WEEKLY.soul})` : ''), React.createElement(PlateButton, {
+  }, run && run.dropTaken && BEAT_QUEST_GEAR_BY_ID[run.dropTaken] ? `${BEAT_QUEST_GEAR_BY_ID[run.dropTaken].name}を手に入れた・` : '', "ボスへのダメージ ", (st.last ? st.last.dealt : b.dealt).toLocaleString(), st.last && st.last.newBest ? '(今週の最大を更新)' : '', "・経験値 +", st.last ? st.last.exp : 0, st.last && st.last.soul ? `・覚醒の魂 +1(今週 ${st.last.soul}/${BEAT_QUEST_AWAKE_WEEKLY.soul})` : ''), st.last && st.last.story && typeof beatQuestStoryBegin === 'function' && (!st.last.won || BEAT_QUEST_STORY_FOES[st.last.story + 1]) ? React.createElement(PlateButton, {
+    "data-beat-quest-story-next": true,
+    onClick: () => {
+      const no = st.last.won ? st.last.story + 1 : st.last.story;
+      beatQuestCarryStop();
+      void beatQuestTurnClose().then(() => beatQuestStoryBegin(no, b.tier));
+    }
+  }, st.last.won ? '次の話へ ▶' : 'もう一度 ▶') : null, React.createElement(PlateButton, {
     "data-beat-quest-close": true,
     onClick: () => {
       beatQuestCarryStop();
@@ -4259,9 +4314,11 @@ const BeatQuestBattle = ({
     "aria-pressed": pick === k,
     disabled: !canUse(mem, t),
     onClick: () => setPick(k)
-  }, React.createElement("b", null, React.createElement("em", null, t.name), React.createElement("i", null, '★'.repeat(beatQuestTechStars(t)))), React.createElement("small", null, "威力 ", t.power, "・", BEAT_QUEST_HABIT_NAME[t.habit] || '', React.createElement("span", {
+  }, React.createElement("b", null, React.createElement("em", null, t.name), React.createElement("i", null, '★'.repeat(beatQuestTechStars(t)))), React.createElement("small", {
+    className: "mhqb-detail"
+  }, "威力 ", t.power, "・", BEAT_QUEST_HABIT_NAME[t.habit] || '', React.createElement("span", {
     className: "cost"
-  }, React.createElement("i", null, "・"), "ガッツ ", beatQuestTechCost(t)))))), React.createElement("div", {
+  }, "ガッツ ", beatQuestTechCost(t)))))), React.createElement("div", {
     className: "mhqb-acts"
   }, React.createElement(PlateButton, {
     thin: true,
@@ -4273,9 +4330,7 @@ const BeatQuestBattle = ({
     "data-beat-quest-attack": true,
     disabled: !techs[pick] || !canUse(mem, techs[pick]),
     onClick: () => play(techs[pick], false)
-  }, "この技で攻撃 ▶"))) : foeTech ? React.createElement(React.Fragment, null, React.createElement("h3", null, b.foe.name, "の「", foeTech.name, "」"), React.createElement("p", {
-    className: "warn"
-  }, aim >= 0 ? `${nameOf(b.members[aim])}に大きく` : '全員に少しずつ', "・叩いた成績で防ぐ", b.foe.drained ? '(弱って短い)' : ''), React.createElement(PlateButton, {
+  }, "この技で攻撃 ▶"))) : foeTech ? React.createElement(React.Fragment, null, React.createElement(PlateButton, {
     "data-beat-quest-guard": true,
     onClick: () => play(foeTech, true)
   }, "防ぐ ▶")) : null), scene && sceneLog ? React.createElement(BeatQuestScene, {
@@ -6641,1029 +6696,3 @@ const BeatQuestGearScreen = ({
     }
   }, "おすすめで付ける")), detailNode);
 };
-const MULTI_STAMP_KEY = 'mh_multi_stamps_v1';
-const MULTI_STAMP_PREFS_KEY = 'mh_multi_stamp_prefs_v1';
-const MULTI_STAMP_SEND_GAP_MS = 2000;
-const MULTI_STAMP_SAME_MAX = 3;
-const MULTI_STAMP_RECV_GAP_MS = 2000;
-const MULTI_STAMP_SLOT_BASE = 8;
-const MULTI_STAMP_SLOT_STEP = 4;
-const MULTI_STAMP_SLOT_BUY_MAX = 2;
-const MULTI_STAMP_CUSTOM_ID = 'x';
-const MULTI_STAMP_CUSTOM_MAX = 10;
-const MULTI_STAMP_WORD_CLAMP = Object.freeze({
-  display: '-webkit-box',
-  WebkitBoxOrient: 'vertical',
-  WebkitLineClamp: 2,
-  overflow: 'hidden',
-  overflowWrap: 'anywhere',
-  wordBreak: 'break-all',
-  lineHeight: 1.15
-});
-const multiStampCleanText = v => String(v == null ? '' : v).replace(/[\u0000-\u001f\u007f-\u009f]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, MULTI_STAMP_CUSTOM_MAX);
-const MULTI_STAMP_ASSISTANT_IDS = Object.freeze(['mua', 'kiki', 'momosuke', 'dra', 'atsu', 'kyuko', 'sorashido', 'erubin']);
-const MULTI_STAMP_EXPRESSIONS = Object.freeze(['happy', 'excited', 'wink', 'surprise', 'troubled', 'crying', 'angry', 'normal']);
-const MULTI_STAMP_START_EXPRESSION = 'happy';
-const MULTI_STAMP_WORDS = Object.freeze([{
-  id: 'w01',
-  pack: 'base',
-  text: 'よろしく！'
-}, {
-  id: 'w02',
-  pack: 'base',
-  text: 'ナイス！'
-}, {
-  id: 'w03',
-  pack: 'base',
-  text: 'すごい！'
-}, {
-  id: 'w04',
-  pack: 'base',
-  text: 'ありがとう！'
-}, {
-  id: 'w05',
-  pack: 'base',
-  text: '待って！'
-}, {
-  id: 'w06',
-  pack: 'base',
-  text: 'ドンマイ…'
-}, {
-  id: 'w07',
-  pack: 'base',
-  text: 'もう1回！'
-}, {
-  id: 'w08',
-  pack: 'base',
-  text: 'またね！'
-}, {
-  id: 'g01',
-  pack: 'greet',
-  text: 'おつかれ！'
-}, {
-  id: 'g02',
-  pack: 'greet',
-  text: 'GG！'
-}, {
-  id: 'g03',
-  pack: 'greet',
-  text: 'がんばろ！'
-}, {
-  id: 'g04',
-  pack: 'greet',
-  text: '準備OK！'
-}, {
-  id: 'g05',
-  pack: 'greet',
-  text: 'はじめまして！'
-}, {
-  id: 'g06',
-  pack: 'greet',
-  text: 'おかえり！'
-}, {
-  id: 'g07',
-  pack: 'greet',
-  text: 'ただいま！'
-}, {
-  id: 'g08',
-  pack: 'greet',
-  text: 'おはよう！'
-}, {
-  id: 'g09',
-  pack: 'greet',
-  text: 'おやすみ！'
-}, {
-  id: 'g10',
-  pack: 'greet',
-  text: 'ごめんね！'
-}, {
-  id: 'f01',
-  pack: 'feel',
-  text: '天才！'
-}, {
-  id: 'f02',
-  pack: 'feel',
-  text: 'くやしい！'
-}, {
-  id: 'f03',
-  pack: 'feel',
-  text: '強すぎ！'
-}, {
-  id: 'f04',
-  pack: 'feel',
-  text: 'ほっとした…'
-}, {
-  id: 'f05',
-  pack: 'feel',
-  text: 'うれしい！'
-}, {
-  id: 'f06',
-  pack: 'feel',
-  text: 'びっくり！'
-}, {
-  id: 'f07',
-  pack: 'feel',
-  text: 'やったー！'
-}, {
-  id: 'f08',
-  pack: 'feel',
-  text: 'たのしい！'
-}, {
-  id: 'f09',
-  pack: 'feel',
-  text: 'えっ…'
-}, {
-  id: 'f10',
-  pack: 'feel',
-  text: 'さすが！'
-}, {
-  id: 'b01',
-  pack: 'beat',
-  text: 'いい曲！'
-}, {
-  id: 'b02',
-  pack: 'beat',
-  text: 'FC！'
-}, {
-  id: 'b03',
-  pack: 'beat',
-  text: 'もう1曲！'
-}, {
-  id: 'b04',
-  pack: 'beat',
-  text: '次いこう！'
-}, {
-  id: 'b05',
-  pack: 'beat',
-  text: 'この曲好き！'
-}, {
-  id: 'b06',
-  pack: 'beat',
-  text: 'むずかしい…'
-}, {
-  id: 'b07',
-  pack: 'beat',
-  text: 'HELLいく？'
-}, {
-  id: 'b08',
-  pack: 'beat',
-  text: 'おまかせで！'
-}, {
-  id: 'b09',
-  pack: 'beat',
-  text: 'ノーツ多い！'
-}, {
-  id: 'b10',
-  pack: 'beat',
-  text: 'ノリノリ！'
-}, {
-  id: 'c01',
-  pack: 'card',
-  text: '考え中…'
-}, {
-  id: 'c02',
-  pack: 'card',
-  text: 'いい手！'
-}, {
-  id: 'c03',
-  pack: 'card',
-  text: '引きが強い！'
-}, {
-  id: 'c04',
-  pack: 'card',
-  text: '逆転だ！'
-}, {
-  id: 'c05',
-  pack: 'card',
-  text: '守りが固い！'
-}, {
-  id: 'c06',
-  pack: 'card',
-  text: '切り札！'
-}, {
-  id: 'c07',
-  pack: 'card',
-  text: 'もう1戦！'
-}, {
-  id: 'c08',
-  pack: 'card',
-  text: '計算どおり！'
-}, {
-  id: 'c09',
-  pack: 'card',
-  text: 'あぶなかった…'
-}, {
-  id: 'c10',
-  pack: 'card',
-  text: 'ナイス判断！'
-}]);
-const MULTI_STAMP_WORD_PACKS = Object.freeze([{
-  pack: 'greet',
-  name: 'あいさつ'
-}, {
-  pack: 'feel',
-  name: '気持ち'
-}, {
-  pack: 'beat',
-  name: 'モンヒロビート'
-}, {
-  pack: 'card',
-  name: 'MFバトルカード'
-}]);
-const MULTI_STAMP_MONSTER_SETS = Object.freeze([['Mocchi', 'Suezo', 'Golem', 'Tiger', 'Ham'], ['Pixie', 'Mia', 'Pandora', 'Monol', 'Oboro'], ['Plant', 'Zan', 'Eiki', 'KenshiMocchi', 'Mitarashi'], ['Ark', 'Iblis', 'Snegurochka', 'Undine', 'Yaobikuni'], ['Yggdrasil', 'MelWhip', 'Melody', 'Kuromy', 'Ghost'], ['Spooky', 'Illumine', 'Dreamy', 'Kyubi', 'Orihime']]);
-const MULTI_STAMP_PRICE = Object.freeze({
-  face: 400,
-  faceAllPer: 300,
-  monster: 400,
-  words: 300,
-  slot: 600
-});
-const multiStampAssistant = id => (typeof ASSISTANTS !== 'undefined' && Array.isArray(ASSISTANTS) ? ASSISTANTS.find(a => a && a.id === id) : null) || null;
-const multiStampMonster = id => {
-  try {
-    const m = ALL_PLAYER_MONSTERS[id];
-    return m && (m.faceIconUrl || m.iconUrl) ? m : null;
-  } catch (_) {
-    return null;
-  }
-};
-const multiStampFaceSrc = fid => {
-  const s = String(fid || '');
-  let m = /^a\.([a-z]+)\.([a-z]+)$/.exec(s);
-  if (m) {
-    const who = multiStampAssistant(m[1]);
-    if (!who || !who.imagePrefix || !who.imageDir || !MULTI_STAMP_EXPRESSIONS.includes(m[2]) || !MULTI_STAMP_ASSISTANT_IDS.includes(m[1])) return null;
-    return `${who.imageDir}/face/${who.imagePrefix}_${m[2]}.PNG`;
-  }
-  m = /^m\.([A-Za-z]+)$/.exec(s);
-  if (m && MULTI_STAMP_MONSTER_SETS.some(set => set.includes(m[1]))) {
-    const mon = multiStampMonster(m[1]);
-    return mon ? mon.faceIconUrl || mon.iconUrl : null;
-  }
-  return null;
-};
-const multiStampFaceName = fid => {
-  const s = String(fid || '');
-  const a = /^a\.([a-z]+)\./.exec(s);
-  if (a) {
-    const who = multiStampAssistant(a[1]);
-    return who ? who.name : '';
-  }
-  const m = /^m\.([A-Za-z]+)$/.exec(s);
-  if (m) {
-    const mon = multiStampMonster(m[1]);
-    return mon ? mon.name : '';
-  }
-  return '';
-};
-const multiStampWord = wid => MULTI_STAMP_WORDS.find(w => w.id === wid) || null;
-const multiStampCleanFace = v => typeof v === 'string' && v.length <= 40 && multiStampFaceSrc(v) ? v : null;
-const multiStampCleanWord = v => typeof v === 'string' && (v === MULTI_STAMP_CUSTOM_ID || multiStampWord(v)) ? v : null;
-const MULTI_STAMP_SHOP_OFFERS = Object.freeze([...MULTI_STAMP_ASSISTANT_IDS.map(id => ({
-  id: `stamp_face_${id}`,
-  kind: 'stamp',
-  group: 'face',
-  assistantId: id
-})), {
-  id: 'stamp_face_all',
-  kind: 'stamp',
-  group: 'faceAll'
-}, ...MULTI_STAMP_MONSTER_SETS.map((set, i) => ({
-  id: `stamp_mon_${i + 1}`,
-  kind: 'stamp',
-  group: 'monster',
-  monsters: set
-})), ...MULTI_STAMP_WORD_PACKS.map(p => ({
-  id: `stamp_words_${p.pack}`,
-  kind: 'stamp',
-  group: 'words',
-  pack: p.pack
-})), {
-  id: 'stamp_slot',
-  kind: 'stamp',
-  group: 'slot'
-}]);
-const multiStampOffer = id => MULTI_STAMP_SHOP_OFFERS.find(o => o.id === id) || null;
-const multiStampDefaultSlots = () => MULTI_STAMP_ASSISTANT_IDS.map((id, i) => ({
-  f: `a.${id}.${MULTI_STAMP_START_EXPRESSION}`,
-  w: MULTI_STAMP_WORDS[i].id
-}));
-const multiStampOwnsFace = (owned, fid) => {
-  const s = String(fid || '');
-  const a = /^a\.([a-z]+)\.([a-z]+)$/.exec(s);
-  if (a) return MULTI_STAMP_ASSISTANT_IDS.includes(a[1]) && MULTI_STAMP_EXPRESSIONS.includes(a[2]) && (a[2] === MULTI_STAMP_START_EXPRESSION || owned.includes(`stamp_face_${a[1]}`));
-  const m = /^m\.([A-Za-z]+)$/.exec(s);
-  if (m) return MULTI_STAMP_MONSTER_SETS.some((set, i) => set.includes(m[1]) && owned.includes(`stamp_mon_${i + 1}`)) && !!multiStampMonster(m[1]);
-  return false;
-};
-const multiStampOwnsWord = (owned, wid) => {
-  if (wid === MULTI_STAMP_CUSTOM_ID) return true;
-  const w = multiStampWord(wid);
-  return !!w && (w.pack === 'base' || owned.includes(`stamp_words_${w.pack}`));
-};
-const multiStampSlotClean = x => x.w === MULTI_STAMP_CUSTOM_ID ? {
-  f: x.f,
-  w: x.w,
-  t: multiStampCleanText(x.t)
-} : {
-  f: x.f,
-  w: x.w
-};
-const multiStampSlotLabel = x => x ? x.w === MULTI_STAMP_CUSTOM_ID ? multiStampCleanText(x.t) : (multiStampWord(x.w) || {}).text || '' : '';
-const multiStampSlotKey = x => `${x.f}|${x.w}${x.w === MULTI_STAMP_CUSTOM_ID ? `|${multiStampCleanText(x.t)}` : ''}`;
-const multiStampSlotMax = owned => MULTI_STAMP_SLOT_BASE + MULTI_STAMP_SLOT_STEP * Math.min(MULTI_STAMP_SLOT_BUY_MAX, owned.filter(x => x === 'stamp_slot').length);
-const normalizeMultiStamps = raw => {
-  const o = raw && typeof raw === 'object' && !Array.isArray(raw) ? raw : null;
-  const owned = (o && Array.isArray(o.owned) ? o.owned : []).filter(x => typeof x === 'string' && multiStampOffer(x) && x !== 'stamp_face_all').slice(0, 60);
-  const ownedClean = [...new Set(owned.filter(x => x !== 'stamp_slot')), ...owned.filter(x => x === 'stamp_slot').slice(0, MULTI_STAMP_SLOT_BUY_MAX)];
-  const max = multiStampSlotMax(ownedClean);
-  const slots = o && Array.isArray(o.slots) ? o.slots.slice(0, max).map(x => x && typeof x === 'object' && multiStampOwnsFace(ownedClean, x.f) && multiStampOwnsWord(ownedClean, x.w) && (x.w !== MULTI_STAMP_CUSTOM_ID || multiStampCleanText(x.t)) ? multiStampSlotClean(x) : null) : multiStampDefaultSlots();
-  while (slots.length < max) slots.push(null);
-  return {
-    owned: ownedClean,
-    slots
-  };
-};
-const multiStampToStore = st => ({
-  v: 1,
-  owned: st.owned.slice(),
-  slots: st.slots.map(x => x ? multiStampSlotClean(x) : null)
-});
-const normalizeMultiStampPrefs = v => ({
-  pic: !(v && typeof v === 'object' && v.pic === false)
-});
-const multiStampOfferCost = (offer, st) => {
-  if (!offer) return null;
-  const owned = st.owned;
-  if (offer.group === 'faceAll') {
-    const miss = MULTI_STAMP_ASSISTANT_IDS.filter(id => !owned.includes(`stamp_face_${id}`)).length;
-    return miss > 0 ? miss * MULTI_STAMP_PRICE.faceAllPer : null;
-  }
-  if (offer.group === 'slot') return owned.filter(x => x === 'stamp_slot').length < MULTI_STAMP_SLOT_BUY_MAX ? MULTI_STAMP_PRICE.slot : null;
-  if (owned.includes(offer.id)) return null;
-  if (offer.group === 'monster' && !offer.monsters.some(id => multiStampMonster(id))) return null;
-  return offer.group === 'face' ? MULTI_STAMP_PRICE.face : offer.group === 'monster' ? MULTI_STAMP_PRICE.monster : offer.group === 'words' ? MULTI_STAMP_PRICE.words : null;
-};
-const multiStampApplyOffer = (offer, st) => {
-  const add = offer.group === 'faceAll' ? MULTI_STAMP_ASSISTANT_IDS.map(id => `stamp_face_${id}`).filter(id => !st.owned.includes(id)) : [offer.id];
-  return normalizeMultiStamps({
-    owned: [...st.owned, ...add],
-    slots: st.slots
-  });
-};
-const multiStampOfferLabel = offer => {
-  if (!offer) return {
-    name: '',
-    desc: ''
-  };
-  if (offer.group === 'face') {
-    const who = multiStampAssistant(offer.assistantId);
-    return {
-      name: `${who ? who.name : ''}の表情`,
-      desc: '顔が7つ増えます'
-    };
-  }
-  if (offer.group === 'faceAll') return {
-    name: '助手みんなの表情',
-    desc: '8人ぶんまとめて(持っていない人の分だけ)'
-  };
-  if (offer.group === 'monster') {
-    const names = offer.monsters.map(id => multiStampMonster(id)).filter(Boolean).map(m => m.name);
-    return {
-      name: `${names[0] || ''}たちの顔`,
-      desc: names.join('・')
-    };
-  }
-  if (offer.group === 'words') {
-    const p = MULTI_STAMP_WORD_PACKS.find(x => x.pack === offer.pack);
-    const ws = MULTI_STAMP_WORDS.filter(w => w.pack === offer.pack);
-    return {
-      name: `言葉「${p ? p.name : ''}」`,
-      desc: `${ws.slice(0, 2).map(w => w.text).join('・')}ほか${ws.length - 2}語`
-    };
-  }
-  if (offer.group === 'slot') return {
-    name: 'よく使う枠+4',
-    desc: `最大${MULTI_STAMP_SLOT_BASE + MULTI_STAMP_SLOT_STEP * MULTI_STAMP_SLOT_BUY_MAX}枠まで`
-  };
-  return {
-    name: '',
-    desc: ''
-  };
-};
-const multiStampOfferIcons = offer => {
-  if (!offer) return [];
-  if (offer.group === 'face') return ['wink', 'surprise', 'crying'].map(e => multiStampFaceSrc(`a.${offer.assistantId}.${e}`)).filter(Boolean);
-  if (offer.group === 'faceAll') return ['mua', 'kiki', 'dra'].map(id => multiStampFaceSrc(`a.${id}.wink`)).filter(Boolean);
-  if (offer.group === 'monster') return offer.monsters.slice(0, 3).map(id => multiStampFaceSrc(`m.${id}`)).filter(Boolean);
-  return [];
-};
-const MULTI_STAMP = (() => {
-  const listeners = new Set();
-  let st = normalizeMultiStamps(null);
-  let prefs = normalizeMultiStampPrefs(null);
-  let loaded = false;
-  let sentAt = 0;
-  let lastKey = '';
-  let sameCount = 0;
-  const recvAt = new Map();
-  const emit = () => listeners.forEach(fn => {
-    try {
-      fn(st);
-    } catch (_) {}
-  });
-  const load = () => {
-    if (loaded || typeof storeGet !== 'function') return;
-    loaded = true;
-    Promise.all([storeGet(MULTI_STAMP_KEY, null, false), storeGet(MULTI_STAMP_PREFS_KEY, null, false)]).then(([raw, p]) => {
-      st = normalizeMultiStamps(raw);
-      prefs = normalizeMultiStampPrefs(p);
-      emit();
-    }).catch(() => {});
-  };
-  return {
-    get: () => {
-      load();
-      return st;
-    },
-    prefs: () => {
-      load();
-      return prefs;
-    },
-    subscribe: fn => {
-      load();
-      listeners.add(fn);
-      return () => listeners.delete(fn);
-    },
-    reload: () => {
-      loaded = false;
-      load();
-    },
-    replace: next => {
-      st = normalizeMultiStamps(multiStampToStore(next));
-      emit();
-    },
-    setSlot: (i, slot) => {
-      if (!Number.isInteger(i) || i < 0 || i >= st.slots.length) return false;
-      if (slot && !(multiStampOwnsFace(st.owned, slot.f) && multiStampOwnsWord(st.owned, slot.w) && (slot.w !== MULTI_STAMP_CUSTOM_ID || multiStampCleanText(slot.t)))) return false;
-      const slots = st.slots.slice();
-      slots[i] = slot ? multiStampSlotClean(slot) : null;
-      st = {
-        ...st,
-        slots
-      };
-      try {
-        void storeSet(MULTI_STAMP_KEY, multiStampToStore(st), false);
-      } catch (_) {}
-      emit();
-      return true;
-    },
-    move: (i, d) => {
-      const j = i + d;
-      if (!Number.isInteger(i) || j < 0 || j >= st.slots.length || i < 0 || i >= st.slots.length) return false;
-      const slots = st.slots.slice();
-      [slots[i], slots[j]] = [slots[j], slots[i]];
-      st = {
-        ...st,
-        slots
-      };
-      try {
-        void storeSet(MULTI_STAMP_KEY, multiStampToStore(st), false);
-      } catch (_) {}
-      emit();
-      return true;
-    },
-    setPic: on => {
-      prefs = {
-        pic: !!on
-      };
-      try {
-        void storeSet(MULTI_STAMP_PREFS_KEY, prefs, false);
-      } catch (_) {}
-      emit();
-    },
-    check: slot => {
-      if (!slot || !multiStampOwnsFace(st.owned, slot.f) || !multiStampOwnsWord(st.owned, slot.w) || slot.w === MULTI_STAMP_CUSTOM_ID && !multiStampCleanText(slot.t)) return {
-        ok: false,
-        why: ''
-      };
-      if (Date.now() - sentAt < MULTI_STAMP_SEND_GAP_MS) return {
-        ok: false,
-        why: '少しあけてから送ってね'
-      };
-      if (lastKey === multiStampSlotKey(slot) && sameCount >= MULTI_STAMP_SAME_MAX) return {
-        ok: false,
-        why: '同じスタンプは続けて3回までです'
-      };
-      return {
-        ok: true,
-        why: ''
-      };
-    },
-    sent: slot => {
-      const k = multiStampSlotKey(slot);
-      sameCount = k === lastKey ? sameCount + 1 : 1;
-      lastKey = k;
-      sentAt = Date.now();
-    },
-    accept: who => {
-      const k = String(who || '');
-      const now = Date.now();
-      if (now - (recvAt.get(k) || 0) < MULTI_STAMP_RECV_GAP_MS) return false;
-      recvAt.set(k, now);
-      if (recvAt.size > 50) recvAt.clear();
-      return true;
-    }
-  };
-})();
-const multiStampExchange = async offerLike => {
-  const offer = multiStampOffer(offerLike && offerLike.id);
-  if (!offer) return {
-    ok: false,
-    reason: 'unknown'
-  };
-  const beforePoints = await loadRhythmEventPoints();
-  const stored = await storeGet(MULTI_STAMP_KEY, null, false);
-  const cur = normalizeMultiStamps(stored);
-  const cost = multiStampOfferCost(offer, cur);
-  if (cost === null) return {
-    ok: false,
-    reason: 'owned'
-  };
-  if (!(beforePoints >= cost)) return {
-    ok: false,
-    reason: 'points'
-  };
-  const next = multiStampApplyOffer(offer, cur);
-  const nextPoints = beforePoints - cost;
-  const saved = await saveStoredValuesOrRollback([{
-    key: RHYTHM_EVENT_POINTS_KEY,
-    before: beforePoints,
-    next: nextPoints
-  }, {
-    key: MULTI_STAMP_KEY,
-    before: stored,
-    next: multiStampToStore(next)
-  }], storeGet, storeSet);
-  if (!saved) return {
-    ok: false,
-    reason: 'save'
-  };
-  MULTI_STAMP.replace(next);
-  return {
-    ok: true,
-    eventPoints: nextPoints,
-    cost
-  };
-};
-const useMultiStamp = () => {
-  const [, setTick] = React.useState(0);
-  React.useEffect(() => MULTI_STAMP.subscribe(() => setTick(n => n + 1)), []);
-  return MULTI_STAMP.get();
-};
-function MultiStampView({
-  f,
-  w,
-  text = '',
-  size = 64,
-  className = '',
-  forcePic = false
-}) {
-  const word = multiStampWord(w);
-  const label = word ? word.text : text;
-  const src = forcePic || MULTI_STAMP.prefs().pic ? multiStampFaceSrc(f) : null;
-  if (!src) return React.createElement("span", {
-    "data-multi-stamp-text": true,
-    className: className
-  }, label);
-  return React.createElement("span", {
-    "data-multi-stamp": `${f}|${w}`,
-    className: `inline-flex flex-col items-center rounded-2xl bg-white p-1 text-slate-900 shadow ${className}`,
-    style: {
-      width: size + 8
-    }
-  }, React.createElement("img", {
-    src: src,
-    alt: "",
-    draggable: false,
-    loading: "lazy",
-    decoding: "async",
-    className: "block rounded-xl object-cover",
-    style: {
-      width: size,
-      height: size
-    }
-  }), React.createElement("b", {
-    "data-multi-stamp-word-text": true,
-    className: "mt-0.5 block max-w-full text-center text-[11px] font-black leading-tight",
-    style: MULTI_STAMP_WORD_CLAMP
-  }, label));
-}
-const MULTI_STAMP_COLS = Object.freeze({
-  4: 'grid-cols-4',
-  5: 'grid-cols-5',
-  6: 'grid-cols-6',
-  8: 'grid-cols-8'
-});
-function MultiStampPalette({
-  onSend,
-  onEdit = null,
-  cols = 4,
-  wide = false,
-  className = ''
-}) {
-  const st = useMultiStamp();
-  const [flash, setFlash] = React.useState(null);
-  const [why, setWhy] = React.useState('');
-  const press = (slot, i) => {
-    const r = MULTI_STAMP.check(slot);
-    if (!r.ok) {
-      setWhy(r.why);
-      setFlash({
-        i,
-        ok: false
-      });
-      return;
-    }
-    const ok = onSend({
-      f: slot.f,
-      w: slot.w,
-      text: multiStampSlotLabel(slot)
-    }) !== false;
-    if (ok) MULTI_STAMP.sent(slot);
-    setWhy(ok ? '' : 'いまは送れません');
-    setFlash({
-      i,
-      ok
-    });
-  };
-  React.useEffect(() => {
-    if (!flash) return undefined;
-    const t = setTimeout(() => setFlash(null), 900);
-    return () => clearTimeout(t);
-  }, [flash]);
-  const list = st.slots.map((s, i) => ({
-    s,
-    i
-  })).filter(x => x.s);
-  return React.createElement("div", {
-    "data-multi-stamp-palette": true,
-    className: className
-  }, React.createElement("div", {
-    className: `grid gap-1.5 ${MULTI_STAMP_COLS[cols] || 'grid-cols-4'} ${wide ? 'landscape:grid-cols-8 [[data-mh-view-rotation=true]_&]:grid-cols-8' : ''}`
-  }, list.map(({
-    s,
-    i
-  }) => {
-    const label = multiStampSlotLabel(s);
-    const src = multiStampFaceSrc(s.f);
-    const hit = flash && flash.i === i;
-    return React.createElement("button", {
-      key: i,
-      type: "button",
-      "data-multi-stamp-send": i,
-      onClick: () => press(s, i),
-      className: `relative min-w-0 rounded-xl border p-1 text-center active:scale-95 ${hit ? flash.ok ? 'border-emerald-300 bg-emerald-500/20' : 'border-amber-300 bg-amber-500/15' : 'border-white/15 bg-white/10'}`
-    }, src && React.createElement("img", {
-      src: src,
-      alt: "",
-      draggable: false,
-      loading: "lazy",
-      decoding: "async",
-      className: "mx-auto block aspect-square w-full rounded-lg object-cover"
-    }), React.createElement("b", {
-      "data-multi-stamp-word-text": true,
-      className: "mt-0.5 block text-[11px] font-black leading-tight text-white",
-      style: MULTI_STAMP_WORD_CLAMP
-    }, hit && flash.ok ? '✓ 送信' : label));
-  }), onEdit && React.createElement("button", {
-    type: "button",
-    "data-multi-stamp-edit-open": true,
-    onClick: onEdit,
-    className: "flex min-h-[64px] min-w-0 flex-col items-center justify-center rounded-xl border border-dashed border-cyan-300/60 bg-cyan-500/10 text-[11px] font-black text-cyan-100 active:scale-95"
-  }, React.createElement("span", {
-    className: "text-lg leading-none"
-  }, "✏️"), React.createElement("span", {
-    className: "mt-1 whitespace-nowrap"
-  }, "並べる・作る"))), why && React.createElement("p", {
-    "data-multi-stamp-why": true,
-    className: "mt-1 text-[11px] font-black text-amber-300"
-  }, why));
-}
-function MultiStampEditor({
-  onClose,
-  onShop = null
-}) {
-  const st = useMultiStamp();
-  const prefs = MULTI_STAMP.prefs();
-  const [sel, setSel] = React.useState(0);
-  const cur = st.slots[sel] || null;
-  const [tab, setTab] = React.useState(() => cur && /^m\./.test(cur.f) ? 'monster' : 'assistant');
-  const [who, setWho] = React.useState(() => {
-    const a = cur && /^a\.([a-z]+)\./.exec(cur.f);
-    return a ? a[1] : MULTI_STAMP_ASSISTANT_IDS[0];
-  });
-  const [face, setFace] = React.useState(cur ? cur.f : `a.${MULTI_STAMP_ASSISTANT_IDS[0]}.${MULTI_STAMP_START_EXPRESSION}`);
-  const [word, setWord] = React.useState(cur ? cur.w : MULTI_STAMP_WORDS[0].id);
-  const [freeText, setFreeText] = React.useState(cur && cur.w === MULTI_STAMP_CUSTOM_ID ? multiStampCleanText(cur.t) : '');
-  const [lockNote, setLockNote] = React.useState('');
-  const pickSlot = i => {
-    setSel(i);
-    setLockNote('');
-    const s = st.slots[i];
-    if (s) {
-      setFace(s.f);
-      setWord(s.w);
-      if (s.w === MULTI_STAMP_CUSTOM_ID) setFreeText(multiStampCleanText(s.t));
-      const a = /^a\.([a-z]+)\./.exec(s.f);
-      if (a) {
-        setTab('assistant');
-        setWho(a[1]);
-      } else setTab('monster');
-    }
-  };
-  const faces = tab === 'assistant' ? MULTI_STAMP_EXPRESSIONS.map(e => `a.${who}.${e}`) : MULTI_STAMP_MONSTER_SETS.flat().filter(id => multiStampMonster(id)).map(id => `m.${id}`);
-  const lockedBuy = what => setLockNote(`${what}は、ビートP交換所の「スタンプ」で買えます`);
-  const canPut = multiStampOwnsFace(st.owned, face) && multiStampOwnsWord(st.owned, word) && (word !== MULTI_STAMP_CUSTOM_ID || !!multiStampCleanText(freeText));
-  const max = st.slots.length;
-  return React.createElement("div", {
-    "data-multi-stamp-editor": true,
-    className: "fixed inset-0 z-[80] flex items-end justify-center bg-black/60 landscape:items-center",
-    onClick: onClose
-  }, React.createElement("div", {
-    className: "flex max-h-[96dvh] [[data-mh-view-rotation=true]_&]:max-h-[94vw] w-full max-w-[880px] flex-col overflow-hidden rounded-t-2xl border-t-2 border-cyan-400 bg-slate-950 text-white landscape:rounded-2xl landscape:border-2",
-    style: {
-      paddingBottom: 'max(8px, var(--mh-sa-bottom))'
-    },
-    onClick: e => e.stopPropagation()
-  }, React.createElement("div", {
-    className: "flex shrink-0 items-center gap-2 px-3 pb-1 pt-2"
-  }, React.createElement("b", {
-    className: "flex-1 text-[15px] text-cyan-100"
-  }, "😊 マイスタンプ"), onShop && React.createElement("button", {
-    type: "button",
-    "data-multi-stamp-shop": true,
-    onClick: onShop,
-    className: "min-h-[36px] rounded-xl bg-slate-800 px-2.5 text-[12px] font-black text-amber-100"
-  }, "🛒 買い足す"), React.createElement("button", {
-    type: "button",
-    "data-multi-stamp-editor-close": true,
-    onClick: onClose,
-    className: "min-h-[36px] rounded-xl bg-slate-800 px-2.5 text-[12px] font-black text-slate-200"
-  }, "✕ 閉じる")), React.createElement("div", {
-    className: "flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto px-3 landscape:flex-row landscape:overflow-hidden"
-  }, React.createElement("div", {
-    "data-multi-stamp-editor-left": true,
-    className: "flex min-w-0 flex-col gap-2 landscape:min-h-0 landscape:w-[46%] landscape:shrink-0 landscape:overflow-y-auto"
-  }, React.createElement("section", {
-    className: "rounded-xl border border-slate-700 bg-slate-900 p-2"
-  }, React.createElement("p", {
-    className: "mb-1.5 flex items-center gap-1 text-[12px] font-black"
-  }, "⭐ よく使う", React.createElement("small", {
-    className: "text-[11px] text-slate-400"
-  }, "(並べた順にチャットへ出ます・", st.slots.filter(Boolean).length, "/", max, "枠)")), React.createElement("div", {
-    className: "grid grid-cols-4 gap-1.5 landscape:grid-cols-5"
-  }, st.slots.map((s, i) => React.createElement("button", {
-    key: i,
-    type: "button",
-    "data-multi-stamp-slot": i,
-    "aria-pressed": sel === i,
-    onClick: () => pickSlot(i),
-    className: `relative min-w-0 rounded-xl border p-1 text-center ${sel === i ? 'border-cyan-300 bg-cyan-500/15 ring-2 ring-cyan-300/40' : s ? 'border-white/15 bg-white/10' : 'border-dashed border-slate-600 bg-transparent'}`
-  }, React.createElement("span", {
-    className: "absolute left-1 top-0.5 text-[10px] font-black text-cyan-200"
-  }, i + 1), s ? React.createElement(React.Fragment, null, React.createElement("img", {
-    src: multiStampFaceSrc(s.f) || undefined,
-    alt: "",
-    draggable: false,
-    loading: "lazy",
-    decoding: "async",
-    className: "mx-auto block aspect-square w-full rounded-lg object-cover"
-  }), React.createElement("b", {
-    "data-multi-stamp-word-text": true,
-    className: "mt-0.5 block text-[10.5px] font-black leading-tight",
-    style: MULTI_STAMP_WORD_CLAMP
-  }, multiStampSlotLabel(s))) : React.createElement("span", {
-    className: "flex aspect-[4/5] items-center justify-center text-xl text-slate-500"
-  }, "＋")))), React.createElement("div", {
-    className: "mt-1.5 flex gap-1.5"
-  }, React.createElement("button", {
-    type: "button",
-    "data-multi-stamp-move": "-1",
-    disabled: sel <= 0,
-    onClick: () => {
-      if (MULTI_STAMP.move(sel, -1)) setSel(sel - 1);
-    },
-    className: "min-h-[36px] flex-1 rounded-lg bg-slate-800 text-[12px] font-black disabled:opacity-40"
-  }, "◀ 前へ"), React.createElement("button", {
-    type: "button",
-    "data-multi-stamp-move": "1",
-    disabled: sel >= max - 1,
-    onClick: () => {
-      if (MULTI_STAMP.move(sel, 1)) setSel(sel + 1);
-    },
-    className: "min-h-[36px] flex-1 rounded-lg bg-slate-800 text-[12px] font-black disabled:opacity-40"
-  }, "後ろへ ▶"), React.createElement("button", {
-    type: "button",
-    "data-multi-stamp-clear": true,
-    disabled: !cur,
-    onClick: () => MULTI_STAMP.setSlot(sel, null),
-    className: "min-h-[36px] flex-1 rounded-lg bg-slate-800 text-[12px] font-black text-rose-200 disabled:opacity-40"
-  }, "外す"))), React.createElement("section", {
-    "data-multi-stamp-preview": true,
-    className: "flex items-center gap-2.5 rounded-xl border border-slate-700 bg-slate-900 p-2 landscape:order-first"
-  }, React.createElement(MultiStampView, {
-    f: face,
-    w: word,
-    text: multiStampCleanText(freeText),
-    size: 76,
-    forcePic: true
-  }), React.createElement("div", {
-    className: "flex min-w-0 flex-1 flex-col gap-1.5"
-  }, React.createElement("button", {
-    type: "button",
-    "data-multi-stamp-put": true,
-    disabled: !canPut,
-    onClick: () => MULTI_STAMP.setSlot(sel, {
-      f: face,
-      w: word,
-      t: freeText
-    }),
-    className: "min-h-[44px] rounded-xl bg-gradient-to-b from-cyan-500 to-cyan-700 px-2 text-[13px] font-black disabled:opacity-40"
-  }, "⭐ ", sel + 1, "番に入れる"), lockNote && React.createElement("p", {
-    "data-multi-stamp-lock-note": true,
-    className: "text-[11px] font-black leading-snug text-amber-200",
-    style: {
-      wordBreak: 'keep-all',
-      overflowWrap: 'anywhere'
-    }
-  }, "🔒 ", lockNote))), React.createElement("button", {
-    type: "button",
-    "data-multi-stamp-pic": true,
-    "aria-pressed": prefs.pic,
-    onClick: () => MULTI_STAMP.setPic(!prefs.pic),
-    className: `min-h-[38px] rounded-xl px-2 text-[12px] font-black ${prefs.pic ? 'bg-emerald-600 text-white' : 'border border-white/15 bg-slate-800 text-slate-300'}`
-  }, "届いたスタンプを絵で出す ", prefs.pic ? 'ON' : 'OFF(言葉だけ)')), React.createElement("section", {
-    "data-multi-stamp-editor-right": true,
-    className: "min-w-0 flex-1 rounded-xl border border-slate-700 bg-slate-900 p-2 landscape:min-h-0 landscape:overflow-y-auto"
-  }, React.createElement("p", {
-    className: "mb-1.5 text-[12px] font-black"
-  }, "✏️ ", sel + 1, "番を作る:顔 × 言葉"), React.createElement("div", {
-    className: "mb-1.5 grid grid-cols-2 gap-1"
-  }, [['assistant', '助手'], ['monster', 'モンスター']].map(([k, label]) => React.createElement("button", {
-    key: k,
-    type: "button",
-    "data-multi-stamp-tab": k,
-    "aria-pressed": tab === k,
-    onClick: () => setTab(k),
-    className: `min-h-[34px] rounded-lg text-[12px] font-black ${tab === k ? 'bg-cyan-600 text-white' : 'bg-slate-800 text-slate-400'}`
-  }, label))), tab === 'assistant' && React.createElement("div", {
-    className: "mb-1.5 grid grid-cols-8 gap-1"
-  }, MULTI_STAMP_ASSISTANT_IDS.map(id => React.createElement("button", {
-    key: id,
-    type: "button",
-    "data-multi-stamp-who": id,
-    "aria-pressed": who === id,
-    "aria-label": multiStampFaceName(`a.${id}.normal`),
-    onClick: () => setWho(id),
-    className: `min-w-0 rounded-lg p-0.5 ${who === id ? 'bg-cyan-600' : 'bg-slate-800'}`
-  }, React.createElement("img", {
-    src: multiStampFaceSrc(`a.${id}.${MULTI_STAMP_START_EXPRESSION}`) || undefined,
-    alt: "",
-    draggable: false,
-    loading: "lazy",
-    decoding: "async",
-    className: "mx-auto block aspect-square w-full rounded-full object-cover"
-  })))), React.createElement("div", {
-    className: "mb-2 grid grid-cols-8 gap-1"
-  }, faces.map(fid => {
-    const own = multiStampOwnsFace(st.owned, fid);
-    return React.createElement("button", {
-      key: fid,
-      type: "button",
-      "data-multi-stamp-face": fid,
-      "aria-pressed": face === fid,
-      onClick: () => {
-        if (own) {
-          setFace(fid);
-          setLockNote('');
-        } else lockedBuy(tab === 'assistant' ? 'この表情' : 'このモンスターの顔');
-      },
-      className: `relative min-w-0 rounded-lg border ${face === fid ? 'border-cyan-300 ring-2 ring-cyan-300/40' : 'border-white/10'} bg-white/5`
-    }, React.createElement("img", {
-      src: multiStampFaceSrc(fid) || undefined,
-      alt: "",
-      draggable: false,
-      loading: "lazy",
-      decoding: "async",
-      className: `block aspect-square w-full rounded-lg object-cover ${own ? '' : 'opacity-30'}`
-    }), !own && React.createElement("span", {
-      "aria-hidden": "true",
-      className: "absolute right-0.5 top-0 text-[11px]"
-    }, "🔒"));
-  })), React.createElement("div", {
-    "data-multi-stamp-free": true,
-    className: `mb-2 rounded-xl border p-2 ${word === MULTI_STAMP_CUSTOM_ID ? 'border-cyan-300 bg-cyan-500/10' : 'border-slate-700'}`
-  }, React.createElement("label", {
-    htmlFor: "multi-stamp-free-input",
-    className: "mb-1 block text-[12px] font-black text-cyan-100"
-  }, "✏️ 自分で文字を打つ", React.createElement("small", {
-    className: "ml-1 text-[11px] text-slate-400"
-  }, "(全角", MULTI_STAMP_CUSTOM_MAX, "文字まで・1行)")), React.createElement("input", {
-    id: "multi-stamp-free-input",
-    "data-multi-stamp-free-input": true,
-    value: freeText,
-    maxLength: MULTI_STAMP_CUSTOM_MAX,
-    autoComplete: "off",
-    enterKeyHint: "done",
-    onFocus: () => setWord(MULTI_STAMP_CUSTOM_ID),
-    onChange: e => {
-      setFreeText(e.target.value.replace(/[\u0000-\u001f\u007f-\u009f]/g, '').slice(0, MULTI_STAMP_CUSTOM_MAX));
-      setWord(MULTI_STAMP_CUSTOM_ID);
-      setLockNote('');
-    },
-    placeholder: "例:いくぞ！",
-    className: "min-h-[44px] w-full min-w-0 rounded-xl border border-white/20 bg-slate-950 px-3 text-base font-bold text-white"
-  })), React.createElement("div", {
-    className: "flex flex-wrap gap-1.5"
-  }, MULTI_STAMP_WORDS.map(wd => {
-    const own = multiStampOwnsWord(st.owned, wd.id);
-    return React.createElement("button", {
-      key: wd.id,
-      type: "button",
-      "data-multi-stamp-word": wd.id,
-      "aria-pressed": word === wd.id,
-      onClick: () => {
-        if (own) {
-          setWord(wd.id);
-          setLockNote('');
-        } else lockedBuy('この言葉');
-      },
-      className: `min-h-[34px] whitespace-nowrap rounded-full px-2.5 text-[12px] font-black ${word === wd.id ? 'bg-cyan-600 text-white' : own ? 'bg-slate-800 text-slate-100' : 'bg-slate-800/60 text-slate-500'}`
-    }, own ? '' : '🔒', wd.text);
-  }))))));
-}
-function MultiStampShopList({
-  points = 0,
-  busy = false,
-  disabled = false,
-  openSheet,
-  onExchange,
-  onZoomIcon = null
-}) {
-  const st = useMultiStamp();
-  const [edit, setEdit] = React.useState(false);
-  return React.createElement(React.Fragment, null, React.createElement("button", {
-    type: "button",
-    "data-multi-stamp-shop-edit": true,
-    onClick: () => setEdit(true),
-    className: "col-span-full min-h-[44px] rounded-xl border border-cyan-300/50 bg-cyan-500/15 px-3 text-[13px] font-black text-cyan-100 active:scale-95"
-  }, "😊 マイスタンプを開く(並べる・作る)"), React.createElement("p", {
-    "data-multi-stamp-shop-note": true,
-    className: "col-span-full -mt-1 text-[11px] font-bold leading-snug text-slate-300",
-    style: {
-      wordBreak: 'keep-all',
-      overflowWrap: 'anywhere'
-    }
-  }, "顔と言葉を組み合わせて、マルチのチャットで送れます。買った顔・言葉は、相手が持っていなくても絵で見えます"), MULTI_STAMP_SHOP_OFFERS.map(offer => {
-    const cost = multiStampOfferCost(offer, st);
-    if (offer.group === 'monster' && !offer.monsters.some(id => multiStampMonster(id))) return null;
-    const label = multiStampOfferLabel(offer);
-    const icons = multiStampOfferIcons(offer);
-    const owned = cost === null;
-    const shownCost = owned ? offer.group === 'faceAll' ? MULTI_STAMP_PRICE.faceAllPer * MULTI_STAMP_ASSISTANT_IDS.length : offer.group === 'slot' ? MULTI_STAMP_PRICE.slot : offer.group === 'face' ? MULTI_STAMP_PRICE.face : offer.group === 'monster' ? MULTI_STAMP_PRICE.monster : MULTI_STAMP_PRICE.words : cost;
-    const item = {
-      id: offer.id,
-      name: label.name,
-      emoji: offer.group === 'slot' ? '⭐' : offer.group === 'words' ? '💬' : '😊',
-      icon: icons[0] || undefined,
-      type: 'stamp',
-      currency: 'beatPoint',
-      cost: shownCost,
-      desc: label.desc
-    };
-    return React.createElement(MarketProductCard, {
-      key: offer.id,
-      dataAttrs: {
-        'data-multi-stamp-offer': offer.id
-      },
-      item: item,
-      owned: owned,
-      comingSoon: false,
-      canBuy: !owned && points >= shownCost && !busy,
-      disabled: disabled,
-      onZoom: () => onZoomIcon && icons[0] && onZoomIcon(item),
-      onBuy: () => openSheet({
-        item,
-        confirm: () => onExchange ? onExchange(offer, 1) : false
-      }),
-      middle: React.createElement("span", {
-        "data-multi-stamp-offer-desc": true,
-        className: "block px-1 text-center text-[10px] font-bold leading-tight text-slate-300",
-        style: typeof JA_WRAP_STYLE !== 'undefined' ? JA_WRAP_STYLE : undefined
-      }, typeof jaWrap === 'function' ? jaWrap(label.desc) : label.desc)
-    });
-  }), edit && React.createElement(MultiStampEditor, {
-    onClose: () => setEdit(false)
-  }));
-}

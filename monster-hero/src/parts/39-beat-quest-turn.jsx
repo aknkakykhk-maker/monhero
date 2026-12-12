@@ -4,7 +4,7 @@
 //   作り手(beatQuestTechChart)は、技の id・型(habit)・威力・rank・段から、いつも同じ譜面を作る(同じ技は同じ譜面・覚えて上手くなれる)。
 //   譜面は今週のボスの曲の拍に合わせて置く(音はその曲の、技ごとに決まった区間)
 // ・ターン順は素早さ順・敵も含めて(Q3)。番が来た子の技(4つまで・Q6)を選ぶ
-// ・成績 = 判定の重みの平均。効き目 = beatQuestEffOf(成績)(r1211-037・90% 以上で満点と同じ)。味方: ダメージ = 攻撃 × 威力 × (0.5 + 効き目)。敵: 傷 = 威力 × (1 − 効き目)。全体の技と1体の技がある(Q5)
+// ・成績 = 判定の重みの平均。効き目 = beatQuestEffOf(成績)(r1211-037・90% 以上で満点と同じ)。味方: ダメージ = 攻撃 × 威力 × 1.5 × 効き目(2026-12-12「きびしめ」。叩かなければ効かない)。敵: 傷 = 威力 × (1 − 効き目)。全体の技と1体の技がある(Q5)
 // ・技の譜面は通常の演奏より大きく難しく、型ごとの「変な動き」(止まる・速くなる・戻る)が付く(r1211-037・docs/progress/beat-quest-tech-hard-2026-12-11/README.md)
 // 技のデータは今ある技表(monster-hero/data/assistant-masmon-techs.js)を読むだけ。保存はしない(戦いの途中は画面が持つ)。
 
@@ -478,6 +478,10 @@ const BEAT_QUEST_CRIT_MARV = 0.55;
 // 効き目(r1211-037): 譜面を大きく難しくしたので、満点でなくても戦えるよう、成績をそのまま使わず効き目へ直す。
 //   成績 15% 以下は 0・90% 以上で満点と同じ効き目。その間はゆるい曲線(中くらいの成績でも効きやすい)。
 //   例: 成績 50% → 効き目 0.54 / 70% → 0.78 / 80% → 0.89 / 85% → 0.95
+// 与える量の倍率(体験版の通し点検 #1・社長の決め「きびしめ」2026-12-12): 前の (0.5 + 効き目) は成績0%でも半分通ったのでやめ、1.5×効き目にする。
+//   満点(効き目1)は前と同じ 1.5 倍なので、上手な人の今週のボスへのダメージ(ランキング)は変わらない。成績15%以下は 0(叩かなければ効かない)
+const BEAT_QUEST_DEAL_MAX = 1.5;
+const beatQuestDealMul = (eff) => BEAT_QUEST_DEAL_MAX * Math.max(0, Math.min(1, Number(eff) || 0));
 const beatQuestEffOf = (rate) => { const r = Math.max(0, Math.min(1, Number(rate) || 0)); const x = Math.max(0, Math.min(1, (r - 0.15) / 0.75)); return Math.round(Math.pow(x, 0.8) * 1000) / 1000; };
 const BEAT_QUEST_RATE_W_SURE = Object.freeze({ ...BEAT_QUEST_RATE_W, GREAT: 0.85, GOOD: 0.55 });
 const beatQuestPerfOf = (result, habit) => {
@@ -583,10 +587,10 @@ const beatQuestTurnApply = (st0, perf, techId) => {
     const habitMul = (t && t.habit === 'heavy' ? 1.2 : 1) * (p.crit ? 2 : 1);
     if (fx.healer) { // 癒しの花: 攻撃の代わりに全員の体力が戻る
       let healed = 0;
-      st.members.forEach((x) => { if (x.hp > 0) { const h = Math.min(x.hpMax - x.hp, Math.round(x.hpMax * 0.12 * (0.5 + Math.min(1, r)))); x.hp += h; healed += h; } });
+      st.members.forEach((x) => { if (x.hp > 0) { const h = Math.min(x.hpMax - x.hp, Math.round(x.hpMax * 0.12 * beatQuestDealMul(r))); x.hp += h; healed += h; } });
       st.log.push({ k: 'heal', i: now.i, tech: t ? t.name : '', rate: Math.round(raw * 100), v: healed });
     } else {
-      const dmg = Math.round(m.atk * (t ? t.power : 10) * 0.5 * (0.5 + r) * habitMul * gearMul);
+      const dmg = Math.round(m.atk * (t ? t.power : 10) * 0.5 * beatQuestDealMul(r) * habitMul * gearMul);
       st.foe.hp = Math.max(0, st.foe.hp - dmg); st.dealt += dmg;
       const drain = !!(t && t.habit === 'drain' && r >= 0.6);
       if (drain) st.foe.drained = true;
@@ -642,19 +646,22 @@ const beatQuestRunPlan = ({ party, boss, seed = 1 }) => {
   const rnd = beatQuestRng(seed);
   const mine = new Set(party.members.map((m) => m.sp));
   const table = Object.keys(beatQuestTechTable());
-  let pool = table.filter((sp) => sp !== boss.sp && !mine.has(sp) && beatQuestMonOf(sp) && beatQuestTechsOf(sp).length >= 3);
+  // 物語の遠征(体験版の通し点検 #6): boss.minions があれば、手下はその話の顔ぶれから選ぶ(今週のボスの種族などが草原に出ない)
+  const own = Array.isArray(boss.minions) ? boss.minions.filter((sp) => sp !== boss.sp && !mine.has(sp) && beatQuestMonOf(sp) && beatQuestTechsOf(sp).length >= 3) : [];
+  let pool = own.length >= 2 ? own : table.filter((sp) => sp !== boss.sp && !mine.has(sp) && beatQuestMonOf(sp) && beatQuestTechsOf(sp).length >= 3);
   if (pool.length < 2) pool = table.filter((sp) => sp !== boss.sp && !mine.has(sp));
   if (pool.length < 2) pool = table.filter((sp) => sp !== boss.sp);
   const pickSp = () => (pool.length ? pool.splice(Math.floor(rnd() * pool.length), 1)[0] : boss.sp);
   const mk = (kind) => {
     if (kind === 'boss') return { kind, id: boss.id, sp: boss.sp, name: boss.name, songId: boss.songId, hp: boss.hp, atk: boss.atk, speed: boss.speed };
     // ミミック戦はいつも宝箱。手下はまれに音を食べる影(§E-3)
-    const sp = kind === 'mimic' ? BEAT_QUEST_MIMIC_SP : kind === 'minion' && rnd() < BEAT_QUEST_RARE_MINION.rate ? BEAT_QUEST_RARE_MINION.sp : pickSp();
+    const sp = kind === 'mimic' ? BEAT_QUEST_MIMIC_SP : kind === 'minion' && !own.length && rnd() < BEAT_QUEST_RARE_MINION.rate ? BEAT_QUEST_RARE_MINION.sp : pickSp();
     const k = BEAT_QUEST_RUN_KINDS[kind]; const m = beatQuestMonOf(sp);
     const songId = beatQuestMinionSongOf(sp);
     return { kind, id: `${kind}-${sp}`, sp, name: (m && m.name) || sp, songId, hp: Math.round(boss.hp * k.hp), atk: Math.round(boss.atk * k.atk * 100) / 100, speed: beatQuestSpeedOf(sp, 1) + k.speed };
   };
-  return [mk('minion'), mk(beatQuestRunSecondKind(rnd())), mk('boss')];
+  const second = beatQuestRunSecondKind(rnd());
+  return [mk('minion'), mk(BEAT_QUEST_RUN_KINDS[boss.second] && boss.second !== 'boss' ? boss.second : second), mk('boss')];
 };
 const beatQuestRunStart = ({ party, boss, tier = 2, seed = 1, equip = null }) => {
   const foes = beatQuestRunPlan({ party, boss, seed });

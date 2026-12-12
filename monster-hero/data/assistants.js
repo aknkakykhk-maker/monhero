@@ -13909,7 +13909,7 @@ const BEAT_QUEST_STORY_CH1 = Object.freeze({
     { band:true, fxText:"画面に、登場人物の紹介が流れる" },
     { who:"mua", e:"surprise", t:"……え、待って待って。この子、あたしぢゃん！？ｗ" },
     { who:"atsu", e:"happy", t:"俺もいる笑 エプロンしてるし笑" },
-    { who:"momosuke", e:"troubled", t:"……もも、いなくない！？ w" },
+    { who:"momosuke", e:"troubled", t:"……もも、いなくない！？w" },
     { band:true, bandBig:true, fxText:"ビートクエスト\n〜消えた歌をさがして〜", holdMs:2000 },
     { band:true, bandBig:true, bg:"<harmonia_room・仮>", frame:"game", frameLabel:"ビートクエスト", fxText:"第1章 はじまりの草原\n第1話 旅立ちの朝", holdMs:1500 },
   ],
@@ -14090,7 +14090,7 @@ const BEAT_QUEST_STORY_CH1 = Object.freeze({
         { who:"takt", e:"normal", floor:"4階", t:"……今度こそ、迷路の主のいる真ん中です。今度こそ" },
       ],
       side: [
-        { who:"kiki", e:"surprise", fxText:"図鑑に書いた手がかりの通りに、麦をかきわけると、小さな畑があらわれた", holdMs:2500, t:"記録が役に立ちました♪ ここに、3本目のばちがありまつ" },
+        { who:"kiki", e:"surprise", fxText:"記録帳に書いた手がかりの通りに、麦をかきわけると、小さな畑があらわれた", holdMs:2500, t:"記録が役に立ちました♪ ここに、3本目のばちがありまつ" },
       ],
       boss: [
         { who:"mua", e:"surprise", fxText:"迷路の真ん中に、大きな目玉のスエゾーが、ばちを2本くわえて座っている", holdMs:2500, t:"ばち、くわえてるし！" },
@@ -14107,7 +14107,7 @@ const BEAT_QUEST_STORY_CH1 = Object.freeze({
         { band:true, bandBig:true, bg:"<tambourine_village・仮>", frame:"game", frameLabel:"ビートクエスト", fxText:"第1章 はじまりの草原\n第6話 ききの記録帳", holdMs:1500 },
       ],
       start: [
-        { bg:"<tambourine_village・仮>", who:"issa", e:"normal", fxText:"村の広場に、ねじと歯車だらけの大きな箱が置かれている", holdMs:2500, t:"やあやあ！ ぼくはイッサ。発明家だよ！ 太鼓が鳴らないって聞いて、飛んできたんだ" },
+        { bg:"<tambourine_village・仮>", who:"issa", e:"normal", fxText:"村の広場に、ネジと歯車だらけの大きな箱が置かれている", holdMs:2500, t:"やあやあ！ ぼくはイッサ。発明家だよ！ 太鼓が鳴らないって聞いて、飛んできたんだ" },
         { who:"issa", e:"excited", t:"見て！ これが「自動たいこ装置」！ 太鼓の音が出ないなら、機械で叩けばいいでしょ？" },
         { who:"kiki", e:"troubled", t:"……博士さん。そこに、ネジが1本落ちていまつ" },
         { who:"issa", e:"normal", t:"え？ ネジ？ ……あれ、ちゃんと全部締めたはず……はず……！" },
@@ -14134,7 +14134,7 @@ const BEAT_QUEST_STORY_CH1 = Object.freeze({
         { who:"takt", e:"normal", t:"去年のお祭りが、とても楽しそうに書いてあったのでしょう" },
         { who:"kiki", e:"happy", fxText:"ききは、記録帳をそっと受け取った", holdMs:2000, t:"今年のお祭りも、書きまつね♪ ……{name}さんの失敗も、ちゃんと書いてありまつ" },
         { who:"mua", e:"surprise", t:"そこまで書いてるの！？ｗ" },
-        { who:"issa", e:"happy", fxText:"その夜。博士は、ようやく止まった装置の前で、ねじを1本くるくる回していた", holdMs:2500, t:"機械じゃ、太鼓は鳴らせなかったなぁ。……でも、ネジが1本余るくらいが、ぼくらしいよね！" },
+        { who:"issa", e:"happy", fxText:"その夜。博士は、ようやく止まった装置の前で、ネジを1本くるくる回していた", holdMs:2500, t:"機械じゃ、太鼓は鳴らせなかったなぁ。……でも、ネジが1本余るくらいが、ぼくらしいよね！" },
         { who:"issa", e:"normal", t:"……そういえば昔ね、「歌が消えない機械を作ってくれ」って、頼みに来た人がいたんだ。作れなかったけど。あの人、元気かなぁ" },
         { who:"atsu", e:"normal", fxText:"宿屋の夜。あつとおじさんが並んで、大きく息を吸った", holdMs:2000, t:"今日はおじさんとハモる笑 せーの！" },
         { who:"atsu", e:"troubled", t:"チャララ〜……(おじさん)チャラ……(あつ)ラ〜……(ふたり)……ン？" },
@@ -14160,7 +14160,7 @@ const BEAT_QUEST_STORY_CH1 = Object.freeze({
         { who:"kiki", e:"normal", floor:"4階", t:"太鼓の音が、すぐそばでつ。奥に、だれかいますね" },
       ],
       boss: [
-        { who:"takt", e:"normal", fxText:"洞くつのいちばん奥。壁に、太鼓のリズムが、ひび割れのように走って光っている", holdMs:2500, t:"飲み込まれたリズムのかけらが、ここに響いているんです。……番人が、それを守っています" },
+        { who:"takt", e:"normal", fxText:"洞くつのいちばん奥。壁に、太鼓のリズムが、ひび割れのように走って光っている", holdMs:2500, t:"飲みこまれたリズムのかけらが、ここに響いているんです。……番人が、それを守っています" },
       ],
       end: [
         { who:"kiki", e:"surprise", fxText:"壁のひび割れが、ドン、ドドン、と脈を打っている。その先は、草原の真ん中へ続いていた", holdMs:3000, t:"リズムは、草原の真ん中の大岩のほうへ、流れていっていまつ" },
@@ -14245,7 +14245,7 @@ const BEAT_QUEST_STORY_CH1 = Object.freeze({
         { who:"takt", e:"normal", t:"宿屋で、まだ寝ていました" },
       ],
       boss: [
-        { who:"takt", e:"normal", fxText:"ゴーレムが、ゆっくりと目を開けた。地面が、低く揺れる", holdMs:2500, t:"起きました。……太鼓のリズムで、戦ってきます。これが、この草原の主です" },
+        { who:"takt", e:"normal", fxText:"ゴーレムが、ゆっくりと目を開けた。地面が、低く揺れる", holdMs:2500, t:"起きました。……太鼓のリズムで、向かってきます。これが、この草原の主です" },
         { who:"mua", e:"excited", t:"{name}、みんな！ 太鼓の音、返してもらお！" },
       ],
       end: [
@@ -14255,7 +14255,7 @@ const BEAT_QUEST_STORY_CH1 = Object.freeze({
         { who:"atsu", e:"normal", fxText:"ゴーレムが、すまなそうに頭をかいて、ドン、と一度、地面を鳴らした", holdMs:2500, t:"……いまの「ごめんなさい」だって笑 村じゅう揺れたけど笑" },
         { who:"takt", e:"normal", fxText:"ゴーレムは、太鼓の音がくれた小さな光るかけらを、{name}に差し出した", holdMs:2500, t:"歌のかけら、ひとつ目。「土の拍」です" },
         { who:"kiki", e:"happy", fxText:"祭りの記念の絵。村の人と一行が並ぶ、その真ん中に", holdMs:2000, t:"……記念の絵を、描いてもらいまちた♪" },
-        { who:"dra", e:"excited", fxText:"いつの間にか、ドラがいちばん真ん中に立って、決めた顔で写っていた", holdMs:2500, t:"勇者の記念すべき1枚目だな！ えへへ" },
+        { who:"dra", e:"excited", fxText:"いつの間にか、ドラがいちばん真ん中に立って、決めた顔で描かれていた", holdMs:2500, t:"勇者の記念すべき1枚目だな！ えへへ" },
         { who:"mua", e:"troubled", t:"戦ってないのに、いちばん目立ってるし🤣ｗ" },
         { who:"atsu", e:"happy", fxText:"ゴーレムが、ゆっくり立ち上がり、港へ続く谷に、大きな体を横たえた。岩の橋ができる", holdMs:3000, t:"橋になってくれた笑 次は俺んちの港町な！" },
         { who:"takt", e:"normal", fxText:"空の遠くで、黒い煙の雲が、ひとつ、東へ流れていった", holdMs:3000, t:"……黒い楽団。この先にも、きっといます。行きましょう、{name}" },
@@ -14275,12 +14275,15 @@ const BEAT_QUEST_STORY_CH1 = Object.freeze({
   ],
 });
 // </beat-quest-story-ch1>
-// 話 no の台本を、回想で通して流せる1本にする(第1話は届いたソフトから・第10話は章末まで。地図の1行はふきだしなので入れない)
+// 地図の1行(map)。地図の画面はまだ無いので、お話の中に入れる(体験版の通し点検 #3・2026-12-12)。
+//   top=false … 1〜3階の行(始まりの後ろ) / top=true … 4階(奥)の行(ボスの前)。遊びの中(80-screen-rhythm-quest.jsx)と回想で同じ所に出す
+const beatQuestStoryMapLines = (ep, top) => (ep && Array.isArray(ep.map) ? ep.map.filter((l) => (String(l.floor || '') === '4階') === !!top) : []);
+// 話 no の台本を、回想で通して流せる1本にする(第1話は届いたソフトから・第10話は章末まで)
 const beatQuestStoryScript = (no) => {
   const ch = BEAT_QUEST_STORY_CH1, ep = ch.episodes.find((e) => e.no === no);
   if (!ep) return [];
   const pick = (k) => (Array.isArray(ep[k]) ? ep[k] : []);
-  return [...(no === 1 ? ch.out0 : pick('card')), ...pick('start'), ...pick('chest'), ...pick('inn'), ...pick('side'), ...pick('companion'), ...pick('boss'), ...pick('end'), ...(no === ch.episodes.length ? ch.outEnd : [])];
+  return [...(no === 1 ? ch.out0 : pick('card')), ...pick('start'), ...beatQuestStoryMapLines(ep, false), ...pick('chest'), ...pick('inn'), ...pick('side'), ...pick('companion'), ...beatQuestStoryMapLines(ep, true), ...pick('boss'), ...pick('end'), ...(no === ch.episodes.length ? ch.outEnd : [])];
 };
 const EVENT_REPLAYS = [
   // クリスマスのイベント「聖夜の名探偵」序章(2026-11-27 13:00 から・台帳 r1126-013・r1126-060 で前倒し)。イベントページの「物語」タブから読む。回想には、読んだあとに並ぶ(xmasStory00Seen)
