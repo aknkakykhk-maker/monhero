@@ -113,8 +113,8 @@ const coachNow = () => { const el = document.querySelector('[data-beat-quest-coa
     const t0 = Date.now();
     while (Date.now() - t0 < BATTLE_SEC * 1000) {
       let id = await shotCoach('第1話の戦い');
-      // 案内は 200ms ごとに探して出るので、押す前に少し待つ(先に押すと案内が出ない)
-      if (!id) { await page.waitForTimeout(1200); id = await shotCoach('第1話の戦い'); }
+      // 案内は 200ms ごとに探して出るので、押す前に毎回少し待つ(先に押すと次の案内が出ない)
+      { await page.waitForTimeout(1200); id = await shotCoach('第1話の戦い'); } // 前の案内が残っている間も待つ
       await page.evaluate(() => {
         const q = (s) => document.querySelector(s);
         if (q('[data-beat-quest-guard]')) { q('[data-beat-quest-guard]').click(); return; }
