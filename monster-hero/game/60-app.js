@@ -37537,6 +37537,7 @@ function MonsterHeroGame() {
         }, body(c.t))));
       };
       const storyCenterCap = (w, fs) => Math.max(4, Math.floor(w / fs - 0.2));
+      const storyFxText = t => typeof t === 'string' && t.includes('{name}') ? t.split('{name}').join(typeof breederName === 'string' && breederName.trim() || 'あなた') : t;
       const storyCenter = (text, w, fs) => {
         const t = String(text ?? '');
         const cap = storyCenterCap(w, fs);
@@ -37947,7 +37948,7 @@ function MonsterHeroGame() {
             boxShadow: '0 0 0 2px rgba(107,18,24,.9), 0 0 28px rgba(240,201,108,.55), 0 6px 22px rgba(0,0,0,.6)'
           } : {})
         }
-      }, storyCenter(line.fxText, storyBoxW - (line.bandBig ? 80 : 64) - (line.bandBig ? 0 : storyFigSideW), line.bandBig ? 24 : 17))), React.createElement("div", {
+      }, storyCenter(storyFxText(line.fxText), storyBoxW - (line.bandBig ? 80 : 64) - (line.bandBig ? 0 : storyFigSideW), line.bandBig ? 24 : 17))), React.createElement("div", {
         ref: storyMeasureRef('--story-sheet-h', 'height'),
         onClick: next,
         "data-story-sheet": true,

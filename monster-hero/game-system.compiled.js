@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 8bcbe504b1966363
+// source-sha256: 497fbacba06b0266
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -77107,7 +77107,8 @@ const BEAT_QUEST_MINION_SONG_BY_SP = Object.freeze({
   BqNoise: 'sweet_trap',
   BqBandMember: 'light_player',
   BqConductor: 'hopes_and_dreams',
-  BqScore: 'almagest'
+  BqScore: 'almagest',
+  Zilla: 'sad_song'
 });
 const BEAT_QUEST_MINION_SONGS = Object.freeze([...new Set(Object.values(BEAT_QUEST_MINION_SONG_BY_SP))]);
 const beatQuestMinionSongOf = sp => BEAT_QUEST_MINION_SONG_BY_SP[sp] || BEAT_QUEST_MINION_SONGS[beatQuestHash(String(sp)) % BEAT_QUEST_MINION_SONGS.length];
@@ -77276,6 +77277,47 @@ const BEAT_QUEST_MUSIC_TECHS = Object.freeze({
     power: 52,
     rank: 5,
     habit: 'crit'
+  })]),
+  Zilla: Object.freeze([Object.freeze({
+    id: 'bq-zilla-01',
+    name: 'しおふき',
+    kind: 'pow',
+    dist: [1],
+    power: 12,
+    rank: 1,
+    habit: 'eco'
+  }), Object.freeze({
+    id: 'bq-zilla-02',
+    name: 'ひれビンタ',
+    kind: 'pow',
+    dist: [0],
+    power: 17,
+    rank: 2,
+    habit: 'crit'
+  }), Object.freeze({
+    id: 'bq-zilla-03',
+    name: '大波のうねり',
+    kind: 'wise',
+    dist: [2],
+    power: 23,
+    rank: 3,
+    habit: 'sure'
+  }), Object.freeze({
+    id: 'bq-zilla-04',
+    name: '深海のうた',
+    kind: 'wise',
+    dist: [3],
+    power: 34,
+    rank: 4,
+    habit: 'drain'
+  }), Object.freeze({
+    id: 'bq-zilla-05',
+    name: 'グジラダイブ',
+    kind: 'pow',
+    dist: [0],
+    power: 52,
+    rank: 5,
+    habit: 'heavy'
   })]),
   BqHarp: Object.freeze([Object.freeze({
     id: 'bq-harp-01',
@@ -77666,6 +77708,13 @@ const BEAT_QUEST_EXTRA_MONS = Object.freeze({
     imgUrl: typeof BQ_BLACKBAND_CONDUCTOR_IMG === 'string' ? BQ_BLACKBAND_CONDUCTOR_IMG : 'images/monsters/bq-blackband-conductor.png',
     baseGuts: 125
   }),
+  Zilla: Object.freeze({
+    id: 'Zilla',
+    name: 'グジラ',
+    imgUrl: typeof MF_ZILLA_IMG === 'string' ? MF_ZILLA_IMG : 'images/monsters/zilla.png',
+    faceIconUrl: typeof MF_ZILLA_FACE_ICON === 'string' ? MF_ZILLA_FACE_ICON : 'images/monster-icons/face/zilla.png',
+    baseGuts: 100
+  }),
   BqScore: Object.freeze({
     id: 'BqScore',
     name: '楽譜の化身',
@@ -77682,7 +77731,8 @@ const BEAT_QUEST_FOE_USE = Object.freeze({
   BqNoise: '全章のまれな手下・第9章の手下',
   BqBandMember: '第10・11章の手下',
   BqConductor: '第10章の中ボス',
-  BqScore: '深層の番人(10階ごと)'
+  BqScore: '深層の番人(10階ごと)',
+  Zilla: '第2章の章のボス(第10話の山場)'
 });
 const BEAT_QUEST_MIMIC_SP = 'BqMimic';
 const BEAT_QUEST_RARE_MINION = Object.freeze({
@@ -136486,12 +136536,93 @@ const BEAT_QUEST_STORY_FOES = Object.freeze({
   10: Object.freeze({
     sp: 'Golem',
     name: 'ゴーレム'
+  }),
+  11: Object.freeze({
+    sp: 'Undine',
+    name: '波止のつぶ'
+  }),
+  12: Object.freeze({
+    sp: 'Ark',
+    name: '巻き潮の番人'
+  }),
+  13: Object.freeze({
+    sp: 'Tiger',
+    name: '帆綱の力持ち'
+  }),
+  14: Object.freeze({
+    sp: 'Oboro',
+    name: 'しおりさらい'
+  }),
+  15: Object.freeze({
+    sp: 'MelWhip',
+    name: '網目の踊り手'
+  }),
+  16: Object.freeze({
+    sp: 'Snegurochka',
+    name: '綱鳴りの番人'
+  }),
+  17: Object.freeze({
+    sp: 'BqHarp',
+    name: '窓辺の弦守り'
+  }),
+  18: Object.freeze({
+    sp: 'Yaobikuni',
+    name: '引き波の門番'
+  }),
+  19: Object.freeze({
+    sp: 'BqBandMember',
+    name: '封じ糸の団員'
+  }),
+  20: Object.freeze({
+    sp: 'Zilla',
+    name: 'グジラ'
   })
 });
-const beatQuestStoryChapter = () => typeof BEAT_QUEST_STORY_CH1 === 'object' && BEAT_QUEST_STORY_CH1 || null;
+const beatQuestStoryChapterList = () => typeof beatQuestStoryChapters === 'function' ? beatQuestStoryChapters() : typeof BEAT_QUEST_STORY_CH1 === 'object' && BEAT_QUEST_STORY_CH1 ? [BEAT_QUEST_STORY_CH1] : [];
+const beatQuestStoryAt = no => {
+  let base = 0;
+  for (const ch of beatQuestStoryChapterList()) {
+    const ep = ch.episodes.find(e => e.no === no - base);
+    if (ep) return {
+      ch,
+      ep,
+      base
+    };
+    base += ch.episodes.length;
+  }
+  return null;
+};
+const beatQuestStoryChapterAt = chNo => {
+  let base = 0;
+  for (const ch of beatQuestStoryChapterList()) {
+    if (ch.chapter === chNo) return {
+      ch,
+      base
+    };
+    base += ch.episodes.length;
+  }
+  return null;
+};
+const beatQuestStoryCurrentChapter = p => {
+  const list = beatQuestStoryChapterList();
+  let base = 0;
+  for (const ch of list) {
+    if (p && ch.episodes.some(e => beatQuestStoryOpenNo(p, base + e.no) && !p.cleared.includes(base + e.no))) return ch.chapter;
+    base += ch.episodes.length;
+  }
+  return list.length ? list[list.length - 1].chapter : 1;
+};
+const beatQuestStoryChapter = () => {
+  const a = beatQuestStoryChapterAt(1);
+  return a ? a.ch : null;
+};
 const beatQuestStoryEpisode = no => {
-  const ch = beatQuestStoryChapter();
-  return ch && ch.episodes.find(e => e.no === no) || null;
+  const a = beatQuestStoryAt(no);
+  return a ? a.ep : null;
+};
+const beatQuestStoryIdOf = (no, part) => {
+  const a = beatQuestStoryAt(no);
+  return a ? `bq_ch${a.ch.chapter}_ep${a.ep.no}${part ? `_${part}` : ''}` : '';
 };
 const beatQuestStoryBossOf = no => {
   const f = BEAT_QUEST_STORY_FOES[no];
@@ -136510,20 +136641,21 @@ const beatQuestStoryBossOf = no => {
 };
 const beatQuestStoryOpenNo = (p, no) => no === 1 || p.cleared.includes(no - 1);
 const beatQuestLiveStoryOf = id => {
-  const m = /^bq_ch1_ep(\d+)_(start|end)$/.exec(String(id || ''));
-  const ch = beatQuestStoryChapter();
-  if (!m || !ch) return null;
-  const no = Number(m[1]),
+  const m = /^bq_ch(\d+)_ep(\d+)_(start|end)$/.exec(String(id || ''));
+  const at = m ? beatQuestStoryChapterAt(Number(m[1])) : null;
+  if (!at) return null;
+  const no = at.base + Number(m[2]),
     ep = beatQuestStoryEpisode(no);
-  if (!ep) return null;
+  if (!ep || ep.no !== Number(m[2])) return null;
+  m.splice(1, 1);
   const script = typeof beatQuestStoryLines === 'function' ? beatQuestStoryLines(no, m[2]) : [];
   return {
     id,
-    title: `ビートクエスト 第1章 第${no}話 ～${ep.title}～`,
+    title: `ビートクエスト 第${at.ch.chapter}章 第${ep.no}話 ～${ep.title}～`,
     script,
     noEnding: true,
     ...(m[2] === 'end' ? {
-      replayId: `bq_ch1_ep${no}`
+      replayId: beatQuestStoryIdOf(no)
     } : {})
   };
 };
@@ -136605,7 +136737,7 @@ const beatQuestStoryBegin = async (no, tier) => {
     void go();
     return true;
   }
-  beatQuestPlayStory(`bq_ch1_ep${no}_start`, () => {
+  beatQuestPlayStory(beatQuestStoryIdOf(no, 'start'), () => {
     void beatQuestStoryMark('started', no).catch(() => null).then(() => go());
   });
   return true;
@@ -136613,7 +136745,7 @@ const beatQuestStoryBegin = async (no, tier) => {
 const beatQuestStoryFinish = (no, won, play = true) => {
   if (!won) return;
   void beatQuestStoryMark('cleared', no).catch(() => null).then(v => v || beatQuestStoryMark('cleared', no).catch(() => null)).then(() => {
-    if (play) beatQuestPlayStory(`bq_ch1_ep${no}_end`, null);
+    if (play) beatQuestPlayStory(beatQuestStoryIdOf(no, 'end'), null);
     if (typeof window !== 'undefined') window.dispatchEvent(new Event('mh-beat-quest-story'));
   });
 };
@@ -136675,6 +136807,39 @@ const BEAT_QUEST_TRAIN_SPOTS = Object.freeze({
     lv: 9,
     pic: 'images/story-bg/bq_whisper_cave.jpg',
     foes: Object.freeze(['Ghost', 'Plant', 'Spooky'])
+  })]),
+  2: Object.freeze([Object.freeze({
+    id: 'c2_breakwater',
+    name: '霧の防波堤',
+    lord: '防波堤の主',
+    after: 11,
+    lv: 13,
+    pic: 'images/story-bg/monhero_plaza_evening.jpg',
+    foes: Object.freeze(['Undine', 'Oboro', 'Ark'])
+  }), Object.freeze({
+    id: 'c2_pier',
+    name: '桟橋の裏',
+    lord: '桟橋の主',
+    after: 14,
+    lv: 15,
+    pic: 'images/story-bg/forest_morning.jpg',
+    foes: Object.freeze(['Oboro', 'Tiger', 'MelWhip'])
+  }), Object.freeze({
+    id: 'c2_reef',
+    name: '夜の岩場',
+    lord: '岩場の主',
+    after: 15,
+    lv: 17,
+    pic: 'images/story-bg/monhero_night.jpg',
+    foes: Object.freeze(['Snegurochka', 'Undine', 'Tiger'])
+  }), Object.freeze({
+    id: 'c2_undersea',
+    name: '海底のほら穴',
+    lord: 'ほら穴の主',
+    after: 17,
+    lv: 19,
+    pic: 'images/story-bg/bq_whisper_cave.jpg',
+    foes: Object.freeze(['Ark', 'Snegurochka', 'Yaobikuni'])
   })])
 });
 const beatQuestTrainSpot = id => Object.values(BEAT_QUEST_TRAIN_SPOTS).flat().find(x => x.id === id) || null;
@@ -136821,7 +136986,30 @@ const BEAT_QUEST_MAP_CH1 = Object.freeze([Object.freeze({
   wx: 70,
   wy: 88
 })]);
-const beatQuestMapPath = wide => BEAT_QUEST_MAP_CH1.filter(n => n.ep).map(n => `${wide ? n.wx : n.x},${wide ? n.wy : n.y}`).join(' ');
+const BEAT_QUEST_MAP_CH2 = Object.freeze(BEAT_QUEST_MAP_CH1.map(n => Object.freeze(n.ep ? {
+  ...n,
+  ep: n.ep + 10
+} : {
+  ...n,
+  train: {
+    c1_gate: 'c2_breakwater',
+    c1_windmill: 'c2_pier',
+    c1_wheat: 'c2_reef',
+    c1_cave: 'c2_undersea'
+  }[n.train]
+})));
+const BEAT_QUEST_MAPS = Object.freeze({
+  1: Object.freeze({
+    pic: BEAT_QUEST_MAP_PIC,
+    nodes: BEAT_QUEST_MAP_CH1
+  }),
+  2: Object.freeze({
+    pic: 'images/story-bg/monhero_night.jpg',
+    nodes: BEAT_QUEST_MAP_CH2
+  })
+});
+const beatQuestMapOf = chNo => BEAT_QUEST_MAPS[chNo] || BEAT_QUEST_MAPS[1];
+const beatQuestMapPath = (wide, nodes = BEAT_QUEST_MAP_CH1) => nodes.filter(n => n.ep).map(n => `${wide ? n.wx : n.x},${wide ? n.wy : n.y}`).join(' ');
 const BeatQuestMapScreen = ({
   tier,
   party,
@@ -136848,29 +137036,36 @@ const BeatQuestMapScreen = ({
     };
   }, [tick]);
   const wide = useBeatQuestWide();
-  const ch = beatQuestStoryChapter();
-  const spots = BEAT_QUEST_TRAIN_SPOTS[1] || [];
+  const [chPick, setChPick] = React.useState(null);
+  const chNo = chPick || beatQuestStoryCurrentChapter(p);
+  const at = beatQuestStoryChapterAt(chNo) || beatQuestStoryChapterAt(1);
+  const ch = at ? at.ch : null,
+    base = at ? at.base : 0;
+  const chList = beatQuestStoryChapterList();
+  const map = beatQuestMapOf(ch ? ch.chapter : 1);
   const firstSel = () => {
-    const eps = ch ? ch.episodes : [];
-    const n = p ? eps.find(e => beatQuestStoryOpenNo(p, e.no) && !p.cleared.includes(e.no)) || eps[eps.length - 1] : null;
+    const eps = ch ? ch.episodes.map(e => base + e.no) : [];
+    const n = p ? eps.find(no => beatQuestStoryOpenNo(p, no) && !p.cleared.includes(no)) || eps[eps.length - 1] : null;
     return n ? {
-      ep: n.no
+      ep: n
     } : null;
   };
-  const cur = sel || firstSel();
-  const done = p ? p.cleared.length : 0;
+  const inCh = c => !!(c && (c.ep ? map.nodes.some(n => n.ep === c.ep) : map.nodes.some(n => n.train === c.train)));
+  const cur = inCh(sel) && sel || firstSel();
+  const done = p && ch ? ch.episodes.filter(e => p.cleared.includes(base + e.no)).length : 0;
   const lvTop = Math.max(...party.members.map(m => beatQuestLevelOf(m.exp, m.aw).lv));
   if (!ch) return null;
-  const ep = cur && cur.ep ? ch.episodes.find(e => e.no === cur.ep) : null;
+  const epNo = cur && cur.ep ? cur.ep : 0;
+  const ep = epNo ? ch.episodes.find(e => base + e.no === epNo) : null;
   const spot = cur && cur.train ? beatQuestTrainSpot(cur.train) : null;
   const go = () => {
-    if (ep) void beatQuestStoryBegin(ep.no, tier).then(ok => {
+    if (ep) void beatQuestStoryBegin(epNo, tier).then(ok => {
       if (!ok) setFail(true);
     });else if (spot) void beatQuestTrainBegin(spot, tier);
   };
-  const epOpen = ep && p ? beatQuestStoryOpenNo(p, ep.no) : false;
+  const epOpen = ep && p ? beatQuestStoryOpenNo(p, epNo) : false;
   const spotOpen = spot ? beatQuestTrainOpen(p, spot) : false;
-  const foe = ep ? BEAT_QUEST_STORY_FOES[ep.no] : null;
+  const foe = ep ? BEAT_QUEST_STORY_FOES[epNo] : null;
   const lvNote = lv => React.createElement("em", {
     className: lvTop >= lv ? 'lv' : 'lv low'
   }, "推奨 Lv.", lv);
@@ -136893,7 +137088,7 @@ const BeatQuestMapScreen = ({
     "data-beat-quest-map-area": true
   }, React.createElement("img", {
     className: "bg",
-    src: typeof mhSmallArt === 'function' ? mhSmallArt(BEAT_QUEST_MAP_PIC) : BEAT_QUEST_MAP_PIC,
+    src: typeof mhSmallArt === 'function' ? mhSmallArt(map.pic) : map.pic,
     alt: "",
     draggable: false
   }), React.createElement("svg", {
@@ -136902,18 +137097,30 @@ const BeatQuestMapScreen = ({
     preserveAspectRatio: "none",
     "aria-hidden": "true"
   }, React.createElement("polyline", {
-    points: beatQuestMapPath(false)
+    points: beatQuestMapPath(false, map.nodes)
   })), React.createElement("svg", {
     className: "road wide",
     viewBox: "0 0 100 100",
     preserveAspectRatio: "none",
     "aria-hidden": "true"
   }, React.createElement("polyline", {
-    points: beatQuestMapPath(true)
+    points: beatQuestMapPath(true, map.nodes)
   })), React.createElement("span", {
     className: "prog",
     "data-beat-quest-map-prog": true
-  }, "第", ch.chapter, "章 ", done, "/", ch.episodes.length, "話"), BEAT_QUEST_MAP_CH1.map(n => {
+  }, "第", ch.chapter, "章 ", done, "/", ch.episodes.length, "話"), chList.length > 1 ? React.createElement("span", {
+    className: "chs",
+    "data-beat-quest-map-chapters": true
+  }, chList.map(c => React.createElement("button", {
+    key: c.chapter,
+    type: "button",
+    "data-beat-quest-map-ch": c.chapter,
+    "aria-pressed": c.chapter === ch.chapter,
+    onClick: () => {
+      setChPick(c.chapter);
+      setSel(null);
+    }
+  }, "第", c.chapter, "章"))) : null, map.nodes.map(n => {
     const pos = {
       '--x': `${n.x}%`,
       '--y': `${n.y}%`,
@@ -136936,7 +137143,7 @@ const BeatQuestMapScreen = ({
         onClick: () => setSel({
           ep: n.ep
         })
-      }, React.createElement("b", null, n.ep));
+      }, React.createElement("b", null, n.ep - base));
     }
     const sp = beatQuestTrainSpot(n.train);
     if (!sp) return null;
@@ -136981,11 +137188,11 @@ const BeatQuestMapScreen = ({
     "aria-hidden": "true"
   }, "?"), React.createElement("div", {
     className: "txt"
-  }, React.createElement("small", null, "第", ep.no, "話", p && p.cleared.includes(ep.no) ? '・クリア' : ''), React.createElement("b", null, epOpen ? ep.title : '？？？'), React.createElement("span", null, epOpen && foe ? React.createElement(React.Fragment, null, "山場 ", foe.name, "・", lvNote(ep.no)) : `第${ep.no - 1}話をクリアすると開く`))), React.createElement(PlateButton, {
+  }, React.createElement("small", null, "第", ep.no, "話", p && p.cleared.includes(epNo) ? '・クリア' : ''), React.createElement("b", null, epOpen ? ep.title : '？？？'), React.createElement("span", null, epOpen && foe ? React.createElement(React.Fragment, null, "山場 ", foe.name, "・", lvNote(epNo)) : ep.no > 1 ? `第${ep.no - 1}話をクリアすると開く` : `第${ch.chapter - 1}章をクリアすると開く`))), React.createElement(PlateButton, {
     "data-beat-quest-map-go": true,
     disabled: !epOpen,
     onClick: go
-  }, p && p.cleared.includes(ep.no) ? 'もう一度遊ぶ ▶' : '出発 ▶')) : spot ? React.createElement(React.Fragment, null, React.createElement("div", {
+  }, p && p.cleared.includes(epNo) ? 'もう一度遊ぶ ▶' : '出発 ▶')) : spot ? React.createElement(React.Fragment, null, React.createElement("div", {
     className: "row",
     "data-beat-quest-train-card": true
   }, React.createElement("img", {
@@ -136995,7 +137202,9 @@ const BeatQuestMapScreen = ({
     draggable: false
   }), React.createElement("div", {
     className: "txt"
-  }, React.createElement("small", null, "修行の場・何度でも"), React.createElement("b", null, spot.name), React.createElement("span", null, spotOpen ? lvNote(spot.lv) : `第${spot.after}話をクリアすると開く`))), React.createElement("div", {
+  }, React.createElement("small", null, "修行の場・何度でも"), React.createElement("b", null, spot.name), React.createElement("span", null, spotOpen ? lvNote(spot.lv) : `第${(beatQuestStoryEpisode(spot.after) || {
+    no: spot.after
+  }).no}話をクリアすると開く`))), React.createElement("div", {
     className: "foes",
     "data-beat-quest-train-foes": true
   }, spot.foes.map((sp, i) => React.createElement("span", {
@@ -137019,6 +137228,10 @@ const BEAT_QUEST_MAP_CSS = `
 .mhbq-map-area .road{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
 .mhbq-map-area .road polyline{fill:none;stroke:#f5e6b8;stroke-width:5;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:2 7;vector-effect:non-scaling-stroke;opacity:.85}
 .mhbq-map-area .road.wide{display:none}
+.mhbq-map-area .chs{position:absolute;right:8px;top:8px;display:flex;gap:4px;z-index:2}
+.mhbq-map-area .chs button{min-height:32px;padding:0 10px;border-radius:8px;border:1px solid #3b3566;background:rgba(11,6,32,.82);font-size:11px;font-weight:900;color:#cbd5e1;box-shadow:0 2px 0 #0b0620}
+.mhbq-map-area .chs button[aria-pressed="true"]{border-color:#f5c542;background:#3b2a0a;color:#fde047}
+.mhbq-map-area .chs button:active{transform:translateY(2px);box-shadow:none}
 .mhbq-map-area .prog{position:absolute;left:8px;top:8px;padding:0 8px;border-radius:8px;background:rgba(11,6,32,.82);font-size:11px;font-weight:900;line-height:24px;color:#fde047;font-variant-numeric:tabular-nums}
 .mhbq-map-area .node{position:absolute;left:var(--x);top:var(--y);transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0;border:0;background:none;color:#fff}
 .mhbq-map-area .node.ep b{display:flex;align-items:center;justify-content:center;width:40px;height:40px;border-radius:999px;border:2px solid #f5c542;background:#3b2a0a;font-size:16px;font-weight:900;box-shadow:0 3px 0 #1a1204}
@@ -138198,7 +138411,7 @@ const BeatQuestRunResult = ({
   const won = b.over === 'win' || kind === 'boss' && b.over === 'time';
   const ep = kind === 'story' ? beatQuestStoryEpisode(run.story) : null;
   const spot = kind === 'train' ? beatQuestTrainSpot(run.train) : null;
-  const title = won ? kind === 'story' ? `第${run.story}話 クリア!` : kind === 'train' ? '修行完了!' : b.over === 'time' ? '4ターン終了!' : 'ボス撃破!' : b.over === 'time' ? kind === 'boss' ? '遠征終了' : '時間切れ' : '遠征失敗';
+  const title = won ? kind === 'story' ? `第${ep ? ep.no : run.story}話 クリア!` : kind === 'train' ? '修行完了!' : b.over === 'time' ? '4ターン終了!' : 'ボス撃破!' : b.over === 'time' ? kind === 'boss' ? '遠征終了' : '時間切れ' : '遠征失敗';
   const sub = kind === 'story' && ep ? ep.title : kind === 'train' && spot ? spot.name : `今週のボス ${b.foe.name}`;
   const got = Array.isArray(run.got) ? run.got : [];
   const pending = Array.isArray(run.drop) && run.drop.length && !run.dropTaken ? run.drop : [];
@@ -138207,7 +138420,7 @@ const BeatQuestRunResult = ({
     const story = won && kind === 'story' ? run.story : 0;
     if (typeof beatQuestCarryStop === 'function') beatQuestCarryStop();
     void beatQuestTurnClose().then(() => {
-      if (story) beatQuestPlayStory(`bq_ch1_ep${story}_end`, null);
+      if (story) beatQuestPlayStory(beatQuestStoryIdOf(story, 'end'), null);
       if (after) after();
     });
   };
@@ -138883,8 +139096,10 @@ const BeatQuestScreenMain = ({
     party: party,
     onBack: () => setMapOpen(false)
   });
-  const ch = beatQuestStoryChapter();
-  const trainOpen = story ? (BEAT_QUEST_TRAIN_SPOTS[1] || []).filter(x => beatQuestTrainOpen(story, x)).length : 0;
+  const chAt = beatQuestStoryChapterAt(beatQuestStoryCurrentChapter(story)) || beatQuestStoryChapterAt(1);
+  const ch = chAt ? chAt.ch : null;
+  const chDone = story && ch ? ch.episodes.filter(e => story.cleared.includes(chAt.base + e.no)).length : 0;
+  const trainOpen = story && ch ? (BEAT_QUEST_TRAIN_SPOTS[ch.chapter] || []).filter(x => beatQuestTrainOpen(story, x)).length : 0;
   const info = BEAT_QUEST_DIFF_INFO[diff] || BEAT_QUEST_DIFF_INFO.HARD;
   return React.createElement("div", {
     "data-mh-screen": true,
@@ -139006,14 +139221,14 @@ const BeatQuestScreenMain = ({
     className: "mhbq-story-band",
     onClick: () => setMapOpen(true)
   }, React.createElement("img", {
-    src: typeof mhSmallArt === 'function' ? mhSmallArt(BEAT_QUEST_MAP_PIC) : BEAT_QUEST_MAP_PIC,
+    src: typeof mhSmallArt === 'function' ? mhSmallArt(beatQuestMapOf(ch.chapter).pic) : beatQuestMapOf(ch.chapter).pic,
     alt: "",
     draggable: false
   }), React.createElement("span", {
     className: "txt"
   }, React.createElement("small", null, "物語 第", ch.chapter, "章"), React.createElement("b", null, ch.title)), React.createElement("span", {
     className: "num"
-  }, React.createElement("b", null, story ? story.cleared.length : 0, "/", ch.episodes.length, "話"), React.createElement("small", null, "修行の場 ", trainOpen))) : null, React.createElement("div", {
+  }, React.createElement("b", null, chDone, "/", ch.episodes.length, "話"), React.createElement("small", null, "修行の場 ", trainOpen))) : null, React.createElement("div", {
     className: "mhbq-two"
   }, React.createElement(PlateButton, {
     thin: true,
@@ -391544,6 +391759,7 @@ function MonsterHeroGame() {
         }, body(c.t))));
       };
       const storyCenterCap = (w, fs) => Math.max(4, Math.floor(w / fs - 0.2));
+      const storyFxText = t => typeof t === 'string' && t.includes('{name}') ? t.split('{name}').join(typeof breederName === 'string' && breederName.trim() || 'あなた') : t;
       const storyCenter = (text, w, fs) => {
         const t = String(text ?? '');
         const cap = storyCenterCap(w, fs);
@@ -391954,7 +392170,7 @@ function MonsterHeroGame() {
             boxShadow: '0 0 0 2px rgba(107,18,24,.9), 0 0 28px rgba(240,201,108,.55), 0 6px 22px rgba(0,0,0,.6)'
           } : {})
         }
-      }, storyCenter(line.fxText, storyBoxW - (line.bandBig ? 80 : 64) - (line.bandBig ? 0 : storyFigSideW), line.bandBig ? 24 : 17))), React.createElement("div", {
+      }, storyCenter(storyFxText(line.fxText), storyBoxW - (line.bandBig ? 80 : 64) - (line.bandBig ? 0 : storyFigSideW), line.bandBig ? 24 : 17))), React.createElement("div", {
         ref: storyMeasureRef('--story-sheet-h', 'height'),
         onClick: next,
         "data-story-sheet": true,

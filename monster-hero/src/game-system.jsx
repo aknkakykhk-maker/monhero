@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: ee70e3d9fa6501f0
+// generated-sha256: 287e762c52d7503e
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -46222,6 +46222,8 @@ const BEAT_QUEST_MINION_SONG_BY_SP = Object.freeze({
   BqBandMember: 'light_player',
   BqConductor: 'hopes_and_dreams',
   BqScore: 'almagest',
+  // 第2章の章のボス(2026-12-13・今ある絵 zilla・歌もの)
+  Zilla: 'sad_song',
 });
 const BEAT_QUEST_MINION_SONGS = Object.freeze([...new Set(Object.values(BEAT_QUEST_MINION_SONG_BY_SP))]);
 const beatQuestMinionSongOf = (sp) => BEAT_QUEST_MINION_SONG_BY_SP[sp] || BEAT_QUEST_MINION_SONGS[beatQuestHash(String(sp)) % BEAT_QUEST_MINION_SONGS.length];
@@ -46265,6 +46267,14 @@ const BEAT_QUEST_MUSIC_TECHS = Object.freeze({
     Object.freeze({ id: 'bq-drum-03', name: '祭りばやし', kind: 'wise', dist: [2], power: 22, rank: 3, habit: 'sure' }),
     Object.freeze({ id: 'bq-drum-04', name: '大太鼓の一打', kind: 'pow', dist: [0], power: 36, rank: 4, habit: 'heavy' }),
     Object.freeze({ id: 'bq-drum-05', name: '百雷の乱れ打ち', kind: 'pow', dist: [1], power: 52, rank: 5, habit: 'crit' }),
+  ]),
+  // 第2章の章のボス グジラ(2026-12-13・敵だけ。数字はほかの敵と同じ並び)
+  Zilla: Object.freeze([
+    Object.freeze({ id: 'bq-zilla-01', name: 'しおふき', kind: 'pow', dist: [1], power: 12, rank: 1, habit: 'eco' }),
+    Object.freeze({ id: 'bq-zilla-02', name: 'ひれビンタ', kind: 'pow', dist: [0], power: 17, rank: 2, habit: 'crit' }),
+    Object.freeze({ id: 'bq-zilla-03', name: '大波のうねり', kind: 'wise', dist: [2], power: 23, rank: 3, habit: 'sure' }),
+    Object.freeze({ id: 'bq-zilla-04', name: '深海のうた', kind: 'wise', dist: [3], power: 34, rank: 4, habit: 'drain' }),
+    Object.freeze({ id: 'bq-zilla-05', name: 'グジラダイブ', kind: 'pow', dist: [0], power: 52, rank: 5, habit: 'heavy' }),
   ]),
   BqHarp: Object.freeze([
     Object.freeze({ id: 'bq-harp-01', name: 'しずくの調べ', kind: 'wise', dist: [3], power: 12, rank: 1, habit: 'sure' }),
@@ -46338,6 +46348,8 @@ const BEAT_QUEST_EXTRA_MONS = Object.freeze({
   BqNoise: Object.freeze({ id: 'BqNoise', name: '音を食べる影', imgUrl: typeof BQ_NOISE_IMG === 'string' ? BQ_NOISE_IMG : 'images/monsters/bq-noise.png', baseGuts: 160 }),
   BqBandMember: Object.freeze({ id: 'BqBandMember', name: '黒い楽団の団員', imgUrl: typeof BQ_BLACKBAND_MEMBER_IMG === 'string' ? BQ_BLACKBAND_MEMBER_IMG : 'images/monsters/bq-blackband-member.png', baseGuts: 130 }),
   BqConductor: Object.freeze({ id: 'BqConductor', name: '黒い楽団の指揮者', imgUrl: typeof BQ_BLACKBAND_CONDUCTOR_IMG === 'string' ? BQ_BLACKBAND_CONDUCTOR_IMG : 'images/monsters/bq-blackband-conductor.png', baseGuts: 125 }),
+  // 第2章の章のボス グジラ(2026-12-13)。絵は今ある MF_ZILLA_IMG(カードバトルと同じ全身・新しい絵は作らない)。味方には選べない
+  Zilla: Object.freeze({ id: 'Zilla', name: 'グジラ', imgUrl: typeof MF_ZILLA_IMG === 'string' ? MF_ZILLA_IMG : 'images/monsters/zilla.png', faceIconUrl: typeof MF_ZILLA_FACE_ICON === 'string' ? MF_ZILLA_FACE_ICON : 'images/monster-icons/face/zilla.png', baseGuts: 100 }),
   BqScore: Object.freeze({ id: 'BqScore', name: '楽譜の化身', imgUrl: typeof BQ_SCORE_AVATAR_IMG === 'string' ? BQ_SCORE_AVATAR_IMG : 'images/monsters/bq-score-avatar.png', baseGuts: 110 }),
 });
 // 新しい敵を使う所(設計 §E-3 の表)。章の山場の戦いは物語の会話が話ごとに決める(第1章の台本がデータに入るときに、ここから引く)。
@@ -46352,6 +46364,7 @@ const BEAT_QUEST_FOE_USE = Object.freeze({
   BqBandMember: '第10・11章の手下',
   BqConductor: '第10章の中ボス',
   BqScore: '深層の番人(10階ごと)',
+  Zilla: '第2章の章のボス(第10話の山場)',
 });
 const BEAT_QUEST_MIMIC_SP = 'BqMimic';
 const BEAT_QUEST_RARE_MINION = Object.freeze({ sp: 'BqNoise', rate: 0.1 }); // 手下の1割が音を食べる影
@@ -78819,6 +78832,7 @@ const beatQuestTurnAfter = () => {
 // 台本は data/assistants.js の BEAT_QUEST_STORY_CH1(台本の正本は docs/progress/beat-quest-story-2026-12-11/ch1-script.md)。
 // 今週のボスの遠征・今週の最大ダメージ・ランキングには触れない(物語の遠征は別に数える)。
 // 進み具合は新しいキー mh_beat_quest_story_v1 { v:1, started:[始まりを見た話の番号], cleared:[山場に勝った話の番号] }。壊れていれば空から(既存のキーは触らない)
+//   話の番号は章をまたいだ通し番号(第1章 1〜10・第2章 11〜20 = 第2章の第1〜10話。2026-12-13 第2章を足したとき。キーも形も変えず番号を足すだけ)
 const BEAT_QUEST_STORY_KEY = 'mh_beat_quest_story_v1';
 const beatQuestStoryNormalize = (raw) => {
   const nums = (a) => [...new Set((Array.isArray(a) ? a : []).map(Number).filter((n) => Number.isInteger(n) && n >= 1 && n <= 99))].sort((x, y) => x - y);
@@ -78837,9 +78851,42 @@ const BEAT_QUEST_STORY_FOES = Object.freeze({
   8: Object.freeze({ sp: 'BqBandMember', name: '下っぱ隊長' }),
   9: Object.freeze({ sp: 'Tiger', name: '村1番の力自慢' }),
   10: Object.freeze({ sp: 'Golem', name: 'ゴーレム' }),
+  // 第2章 港町ミナトーン(2026-12-13)。名前は台本の仮の名前・種族は水の子と第2章の敵(設計 PLAN.md C-2)から台本の姿に合わせて選んだ仮置き
+  11: Object.freeze({ sp: 'Undine', name: '波止のつぶ' }),
+  12: Object.freeze({ sp: 'Ark', name: '巻き潮の番人' }),
+  13: Object.freeze({ sp: 'Tiger', name: '帆綱の力持ち' }),
+  14: Object.freeze({ sp: 'Oboro', name: 'しおりさらい' }),
+  15: Object.freeze({ sp: 'MelWhip', name: '網目の踊り手' }),
+  16: Object.freeze({ sp: 'Snegurochka', name: '綱鳴りの番人' }),
+  17: Object.freeze({ sp: 'BqHarp', name: '窓辺の弦守り' }),
+  18: Object.freeze({ sp: 'Yaobikuni', name: '引き波の門番' }),
+  19: Object.freeze({ sp: 'BqBandMember', name: '封じ糸の団員' }),
+  20: Object.freeze({ sp: 'Zilla', name: 'グジラ' }),
 });
-const beatQuestStoryChapter = () => (typeof BEAT_QUEST_STORY_CH1 === 'object' && BEAT_QUEST_STORY_CH1) || null;
-const beatQuestStoryEpisode = (no) => { const ch = beatQuestStoryChapter(); return (ch && ch.episodes.find((e) => e.no === no)) || null; };
+// 章の一覧(data/assistants.js の beatQuestStoryChapters)と、通し番号 → { ch, ep, base }(base … その章の前までの話の数)
+const beatQuestStoryChapterList = () => (typeof beatQuestStoryChapters === 'function' ? beatQuestStoryChapters() : (typeof BEAT_QUEST_STORY_CH1 === 'object' && BEAT_QUEST_STORY_CH1 ? [BEAT_QUEST_STORY_CH1] : []));
+const beatQuestStoryAt = (no) => {
+  let base = 0;
+  for (const ch of beatQuestStoryChapterList()) {
+    const ep = ch.episodes.find((e) => e.no === no - base);
+    if (ep) return { ch, ep, base };
+    base += ch.episodes.length;
+  }
+  return null;
+};
+// 章の番号(1〜)の章と、その章の前までの話の数
+const beatQuestStoryChapterAt = (chNo) => { let base = 0; for (const ch of beatQuestStoryChapterList()) { if (ch.chapter === chNo) return { ch, base }; base += ch.episodes.length; } return null; };
+// いま進めている章(まだクリアしていない開いた話がある章。全部クリアなら最後の章)
+const beatQuestStoryCurrentChapter = (p) => {
+  const list = beatQuestStoryChapterList(); let base = 0;
+  for (const ch of list) { if (p && ch.episodes.some((e) => beatQuestStoryOpenNo(p, base + e.no) && !p.cleared.includes(base + e.no))) return ch.chapter; base += ch.episodes.length; }
+  return list.length ? list[list.length - 1].chapter : 1;
+};
+// 第1章は前のまま(地図・クエストの札が章を選ぶまで使う)
+const beatQuestStoryChapter = () => { const a = beatQuestStoryChapterAt(1); return a ? a.ch : null; };
+const beatQuestStoryEpisode = (no) => { const a = beatQuestStoryAt(no); return a ? a.ep : null; };
+// お話の id(遊びの途中で流す台本・回想)。第1章は前と同じ bq_ch1_ep<番号>。第2章からは章の中の話の番号で bq_ch2_ep1 …
+const beatQuestStoryIdOf = (no, part) => { const a = beatQuestStoryAt(no); return a ? `bq_ch${a.ch.chapter}_ep${a.ep.no}${part ? `_${part}` : ''}` : ''; };
 const beatQuestStoryBossOf = (no) => {
   const f = BEAT_QUEST_STORY_FOES[no]; if (!f) return null;
   const k = 0.45 + 0.055 * (no - 1);
@@ -78851,12 +78898,13 @@ const beatQuestStoryOpenNo = (p, no) => no === 1 || p.cleared.includes(no - 1);
 //   始まり = 題の札(第1話は届いたソフトから)+始まり+宝箱・宿屋・寄り道・仲間の話+ボスの前 / 終わり = 終わり(第10話は章末まで)
 //   replayId … 最後まで見たら回想を開く id(終わりだけ)。noEnding … 終わりの札を出さない(遊びの途中で流すので)
 const beatQuestLiveStoryOf = (id) => {
-  const m = /^bq_ch1_ep(\d+)_(start|end)$/.exec(String(id || ''));
-  const ch = beatQuestStoryChapter(); if (!m || !ch) return null;
-  const no = Number(m[1]), ep = beatQuestStoryEpisode(no); if (!ep) return null;
+  const m = /^bq_ch(\d+)_ep(\d+)_(start|end)$/.exec(String(id || ''));
+  const at = m ? beatQuestStoryChapterAt(Number(m[1])) : null; if (!at) return null;
+  const no = at.base + Number(m[2]), ep = beatQuestStoryEpisode(no); if (!ep || ep.no !== Number(m[2])) return null;
+  m.splice(1, 1); // 下は [全体, 話, 場面] の並びで読む
   // 行の並びと場面の曲は data/assistants.js の beatQuestStoryLines(回想と同じ並び・r1213-005 で曲を付けた)
   const script = typeof beatQuestStoryLines === 'function' ? beatQuestStoryLines(no, m[2]) : [];
-  return { id, title: `ビートクエスト 第1章 第${no}話 ～${ep.title}～`, script, noEnding: true, ...(m[2] === 'end' ? { replayId: `bq_ch1_ep${no}` } : {}) };
+  return { id, title: `ビートクエスト 第${at.ch.chapter}章 第${ep.no}話 ～${ep.title}～`, script, noEnding: true, ...(m[2] === 'end' ? { replayId: beatQuestStoryIdOf(no) } : {}) };
 };
 // お話を流して、閉じたら after を呼ぶ(60-app.jsx が window.mhBeatQuestPlayStory を置く。無いときはすぐ after)
 let beatQuestStoryAfter = null;
@@ -78907,7 +78955,7 @@ const beatQuestStoryBegin = async (no, tier) => {
   if (!p) return false;
   if (p.started.includes(no)) { void go(); return true; }
   // 印を書けなくても(失敗・読めない)戦いには進む
-  beatQuestPlayStory(`bq_ch1_ep${no}_start`, () => { void beatQuestStoryMark('started', no).catch(() => null).then(() => go()); });
+  beatQuestPlayStory(beatQuestStoryIdOf(no, 'start'), () => { void beatQuestStoryMark('started', no).catch(() => null).then(() => go()); });
   return true;
 };
 // 物語の遠征が終わったとき(beatQuestTurnDone から)。勝てば印を付け、終わりのお話を流す
@@ -78915,7 +78963,7 @@ const beatQuestStoryBegin = async (no, tier) => {
 const beatQuestStoryFinish = (no, won, play = true) => {
   if (!won) return;
   // 読めなかったときは1回だけ読み直す(それでも駄目なら書かない。お話は流す)
-  void beatQuestStoryMark('cleared', no).catch(() => null).then((v) => v || beatQuestStoryMark('cleared', no).catch(() => null)).then(() => { if (play) beatQuestPlayStory(`bq_ch1_ep${no}_end`, null); if (typeof window !== 'undefined') window.dispatchEvent(new Event('mh-beat-quest-story')); });
+  void beatQuestStoryMark('cleared', no).catch(() => null).then((v) => v || beatQuestStoryMark('cleared', no).catch(() => null)).then(() => { if (play) beatQuestPlayStory(beatQuestStoryIdOf(no, 'end'), null); if (typeof window !== 'undefined') window.dispatchEvent(new Event('mh-beat-quest-story')); });
 };
 // いま横の低い画面に見えているか(端末を横にした・横向きボタンで器を回した の両方。モンヒロビートの向きと同じ値を読む)。
 //   器を回したときは CSS の landscape が当たらないので、画面の根に .mhbq-wide / .mhbh-wide を付けて横の形にする(アストラ #9792 の考えを main へ移した)
@@ -78951,6 +78999,13 @@ const BEAT_QUEST_TRAIN_SPOTS = Object.freeze({
     Object.freeze({ id: 'c1_windmill', name: '風車の丘', lord: '丘の主', after: 4, lv: 5, pic: 'images/story-bg/bq_windmill_hill.jpg', foes: Object.freeze(['Plant', 'Mocchi', 'Pixie']) }),
     Object.freeze({ id: 'c1_wheat', name: '麦畑の迷路', lord: '迷路の主', after: 5, lv: 7, pic: 'images/story-bg/bq_wheat_maze.jpg', foes: Object.freeze(['Ham', 'Mocchi', 'Suezo']) }),
     Object.freeze({ id: 'c1_cave', name: 'ささやきの洞くつ', lord: '洞くつの主', after: 7, lv: 9, pic: 'images/story-bg/bq_whisper_cave.jpg', foes: Object.freeze(['Ghost', 'Plant', 'Spooky']) }),
+  ]),
+  // 第2章 港町ミナトーン(2026-12-13)。after・lv は通し番号(第2章第1話 = 11)。港の絵はチャッピーに頼んだ(届くまで今ある背景の小さい版の仮置き)
+  2: Object.freeze([
+    Object.freeze({ id: 'c2_breakwater', name: '霧の防波堤', lord: '防波堤の主', after: 11, lv: 13, pic: 'images/story-bg/monhero_plaza_evening.jpg', foes: Object.freeze(['Undine', 'Oboro', 'Ark']) }),
+    Object.freeze({ id: 'c2_pier', name: '桟橋の裏', lord: '桟橋の主', after: 14, lv: 15, pic: 'images/story-bg/forest_morning.jpg', foes: Object.freeze(['Oboro', 'Tiger', 'MelWhip']) }),
+    Object.freeze({ id: 'c2_reef', name: '夜の岩場', lord: '岩場の主', after: 15, lv: 17, pic: 'images/story-bg/monhero_night.jpg', foes: Object.freeze(['Snegurochka', 'Undine', 'Tiger']) }),
+    Object.freeze({ id: 'c2_undersea', name: '海底のほら穴', lord: 'ほら穴の主', after: 17, lv: 19, pic: 'images/story-bg/bq_whisper_cave.jpg', foes: Object.freeze(['Ark', 'Snegurochka', 'Yaobikuni']) }),
   ]),
 });
 const beatQuestTrainSpot = (id) => Object.values(BEAT_QUEST_TRAIN_SPOTS).flat().find((x) => x.id === id) || null;
@@ -78992,7 +79047,14 @@ const BEAT_QUEST_MAP_CH1 = Object.freeze([
   Object.freeze({ train: 'c1_gate', x: 82, y: 91, wx: 7, wy: 20 }), Object.freeze({ train: 'c1_windmill', x: 84, y: 55, wx: 37, wy: 86 }),
   Object.freeze({ train: 'c1_wheat', x: 12, y: 38, wx: 51, wy: 14 }), Object.freeze({ train: 'c1_cave', x: 86, y: 21, wx: 70, wy: 88 }),
 ]);
-const beatQuestMapPath = (wide) => BEAT_QUEST_MAP_CH1.filter((n) => n.ep).map((n) => `${wide ? n.wx : n.x},${wide ? n.wy : n.y}`).join(' ');
+// 第2章(2026-12-13): 並びは第1章と同じ形(話の番号は通し 11〜20)。絵は港の絵が届くまで夜の町の仮置き
+const BEAT_QUEST_MAP_CH2 = Object.freeze(BEAT_QUEST_MAP_CH1.map((n) => Object.freeze(n.ep ? { ...n, ep: n.ep + 10 } : { ...n, train: { c1_gate: 'c2_breakwater', c1_windmill: 'c2_pier', c1_wheat: 'c2_reef', c1_cave: 'c2_undersea' }[n.train] })));
+const BEAT_QUEST_MAPS = Object.freeze({
+  1: Object.freeze({ pic: BEAT_QUEST_MAP_PIC, nodes: BEAT_QUEST_MAP_CH1 }),
+  2: Object.freeze({ pic: 'images/story-bg/monhero_night.jpg', nodes: BEAT_QUEST_MAP_CH2 }),
+});
+const beatQuestMapOf = (chNo) => BEAT_QUEST_MAPS[chNo] || BEAT_QUEST_MAPS[1];
+const beatQuestMapPath = (wide, nodes = BEAT_QUEST_MAP_CH1) => nodes.filter((n) => n.ep).map((n) => `${wide ? n.wx : n.x},${wide ? n.wy : n.y}`).join(' ');
 // 地図の画面(クエストの画面の中で開く)。tier … クエストの画面で選んでいる段
 const BeatQuestMapScreen = ({ tier, party, onBack }) => {
   const [p, setP] = React.useState(null);
@@ -79006,34 +79068,47 @@ const BeatQuestMapScreen = ({ tier, party, onBack }) => {
     return () => { alive = false; window.removeEventListener('mh-beat-quest-story', load); };
   }, [tick]);
   const wide = useBeatQuestWide();
-  const ch = beatQuestStoryChapter();
-  const spots = BEAT_QUEST_TRAIN_SPOTS[1] || [];
-  // 初めに選ぶのは、まだクリアしていない開いた話(全部クリアなら最後の話)
-  const firstSel = () => { const eps = ch ? ch.episodes : []; const n = p ? (eps.find((e) => beatQuestStoryOpenNo(p, e.no) && !p.cleared.includes(e.no)) || eps[eps.length - 1]) : null; return n ? { ep: n.no } : null; };
-  const cur = sel || firstSel();
-  const done = p ? p.cleared.length : 0;
+  // 見ている章(初めは、いま進めている章)。章を替えたら選んでいる場所も戻す
+  const [chPick, setChPick] = React.useState(null);
+  const chNo = chPick || beatQuestStoryCurrentChapter(p);
+  const at = beatQuestStoryChapterAt(chNo) || beatQuestStoryChapterAt(1);
+  const ch = at ? at.ch : null, base = at ? at.base : 0;
+  const chList = beatQuestStoryChapterList();
+  const map = beatQuestMapOf(ch ? ch.chapter : 1);
+  // 初めに選ぶのは、まだクリアしていない開いた話(全部クリアなら最後の話)。番号は通し
+  const firstSel = () => { const eps = ch ? ch.episodes.map((e) => base + e.no) : []; const n = p ? (eps.find((no) => beatQuestStoryOpenNo(p, no) && !p.cleared.includes(no)) || eps[eps.length - 1]) : null; return n ? { ep: n } : null; };
+  const inCh = (c) => !!(c && (c.ep ? map.nodes.some((n) => n.ep === c.ep) : map.nodes.some((n) => n.train === c.train)));
+  const cur = (inCh(sel) && sel) || firstSel();
+  const done = p && ch ? ch.episodes.filter((e) => p.cleared.includes(base + e.no)).length : 0;
   const lvTop = Math.max(...party.members.map((m) => beatQuestLevelOf(m.exp, m.aw).lv));
   if (!ch) return null;
-  const ep = cur && cur.ep ? ch.episodes.find((e) => e.no === cur.ep) : null;
+  const epNo = cur && cur.ep ? cur.ep : 0; // 通し番号
+  const ep = epNo ? ch.episodes.find((e) => base + e.no === epNo) : null;
   const spot = cur && cur.train ? beatQuestTrainSpot(cur.train) : null;
   const go = () => {
-    if (ep) void beatQuestStoryBegin(ep.no, tier).then((ok) => { if (!ok) setFail(true); });
+    if (ep) void beatQuestStoryBegin(epNo, tier).then((ok) => { if (!ok) setFail(true); });
     else if (spot) void beatQuestTrainBegin(spot, tier);
   };
-  const epOpen = ep && p ? beatQuestStoryOpenNo(p, ep.no) : false;
+  const epOpen = ep && p ? beatQuestStoryOpenNo(p, epNo) : false;
   const spotOpen = spot ? beatQuestTrainOpen(p, spot) : false;
-  const foe = ep ? BEAT_QUEST_STORY_FOES[ep.no] : null;
+  const foe = ep ? BEAT_QUEST_STORY_FOES[epNo] : null;
   // 推奨Lv。いちばん高い子でも届かないときは赤い字(いまの Lv は編成の札に出ているので書かない)
   const lvNote = (lv) => <em className={lvTop >= lv ? 'lv' : 'lv low'}>推奨 Lv.{lv}</em>;
   return (
     <div data-beat-quest-map data-beat-quest-wide={wide ? '1' : '0'} className={`mhbq mhbq-map${wide ? ' mhbq-wide' : ''}`}><style>{BEAT_QUEST_CSS}{BEAT_QUEST_MAP_CSS}</style>
       <div style={{ padding: '8px 16px 0' }}><ScreenHead title={ch.title} onBack={onBack} backLabel="クエストへ" compact right={beatQuestTurnButton()} /></div>
       <div className="mhbq-map-area" data-beat-quest-map-area>
-        <img className="bg" src={typeof mhSmallArt === 'function' ? mhSmallArt(BEAT_QUEST_MAP_PIC) : BEAT_QUEST_MAP_PIC} alt="" draggable={false} />
-        <svg className="road tall" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><polyline points={beatQuestMapPath(false)} /></svg>
-        <svg className="road wide" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><polyline points={beatQuestMapPath(true)} /></svg>
+        <img className="bg" src={typeof mhSmallArt === 'function' ? mhSmallArt(map.pic) : map.pic} alt="" draggable={false} />
+        <svg className="road tall" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><polyline points={beatQuestMapPath(false, map.nodes)} /></svg>
+        <svg className="road wide" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><polyline points={beatQuestMapPath(true, map.nodes)} /></svg>
         <span className="prog" data-beat-quest-map-prog>第{ch.chapter}章 {done}/{ch.episodes.length}話</span>
-        {BEAT_QUEST_MAP_CH1.map((n) => {
+        {/* 章の切り替え(章が2つ以上あるときだけ)。まだ開いていない章も地図は見られる(話は ？？？) */}
+        {chList.length > 1 ? (
+          <span className="chs" data-beat-quest-map-chapters>
+            {chList.map((c) => <button key={c.chapter} type="button" data-beat-quest-map-ch={c.chapter} aria-pressed={c.chapter === ch.chapter} onClick={() => { setChPick(c.chapter); setSel(null); }}>第{c.chapter}章</button>)}
+          </span>
+        ) : null}
+        {map.nodes.map((n) => {
           const pos = { '--x': `${n.x}%`, '--y': `${n.y}%`, '--wx': `${n.wx}%`, '--wy': `${n.wy}%` };
           if (n.ep) {
             const open = p ? beatQuestStoryOpenNo(p, n.ep) : false, clear = !!(p && p.cleared.includes(n.ep));
@@ -79041,7 +79116,7 @@ const BeatQuestMapScreen = ({ tier, party, onBack }) => {
             return (
               <button key={`e${n.ep}`} type="button" data-beat-quest-story-ep={n.ep} data-open={open ? '1' : undefined} data-done={clear ? '1' : undefined} aria-pressed={on}
                 className={`node ep${clear ? ' done' : open ? ' open' : ' lock'}`} style={pos} onClick={() => setSel({ ep: n.ep })}>
-                <b>{n.ep}</b>
+                <b>{n.ep - base}</b>
               </button>
             );
           }
@@ -79065,19 +79140,19 @@ const BeatQuestMapScreen = ({ tier, party, onBack }) => {
           <div className="row">
             {epOpen && foe ? <img className="face" src={beatQuestFaceSrc(foe.sp)} alt="" draggable={false} /> : <span className="face none" aria-hidden="true">?</span>}
             <div className="txt">
-              <small>第{ep.no}話{p && p.cleared.includes(ep.no) ? '・クリア' : ''}</small>
+              <small>第{ep.no}話{p && p.cleared.includes(epNo) ? '・クリア' : ''}</small>
               <b>{epOpen ? ep.title : '？？？'}</b>
-              <span>{epOpen && foe ? <>山場 {foe.name}・{lvNote(ep.no)}</> : `第${ep.no - 1}話をクリアすると開く`}</span>
+              <span>{epOpen && foe ? <>山場 {foe.name}・{lvNote(epNo)}</> : ep.no > 1 ? `第${ep.no - 1}話をクリアすると開く` : `第${ch.chapter - 1}章をクリアすると開く`}</span>
             </div>
           </div>
-          <PlateButton data-beat-quest-map-go disabled={!epOpen} onClick={go}>{p && p.cleared.includes(ep.no) ? 'もう一度遊ぶ ▶' : '出発 ▶'}</PlateButton>
+          <PlateButton data-beat-quest-map-go disabled={!epOpen} onClick={go}>{p && p.cleared.includes(epNo) ? 'もう一度遊ぶ ▶' : '出発 ▶'}</PlateButton>
         </>) : spot ? (<>
           <div className="row" data-beat-quest-train-card>
             <img className="face spot" src={typeof mhSmallArt === 'function' ? mhSmallArt(spot.pic) : spot.pic} alt="" draggable={false} />
             <div className="txt">
               <small>修行の場・何度でも</small>
               <b>{spot.name}</b>
-              <span>{spotOpen ? lvNote(spot.lv) : `第${spot.after}話をクリアすると開く`}</span>
+              <span>{spotOpen ? lvNote(spot.lv) : `第${(beatQuestStoryEpisode(spot.after) || { no: spot.after }).no}話をクリアすると開く`}</span>
             </div>
           </div>
           <div className="foes" data-beat-quest-train-foes>
@@ -79096,6 +79171,10 @@ const BEAT_QUEST_MAP_CSS = `
 .mhbq-map-area .road{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
 .mhbq-map-area .road polyline{fill:none;stroke:#f5e6b8;stroke-width:5;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:2 7;vector-effect:non-scaling-stroke;opacity:.85}
 .mhbq-map-area .road.wide{display:none}
+.mhbq-map-area .chs{position:absolute;right:8px;top:8px;display:flex;gap:4px;z-index:2}
+.mhbq-map-area .chs button{min-height:32px;padding:0 10px;border-radius:8px;border:1px solid #3b3566;background:rgba(11,6,32,.82);font-size:11px;font-weight:900;color:#cbd5e1;box-shadow:0 2px 0 #0b0620}
+.mhbq-map-area .chs button[aria-pressed="true"]{border-color:#f5c542;background:#3b2a0a;color:#fde047}
+.mhbq-map-area .chs button:active{transform:translateY(2px);box-shadow:none}
 .mhbq-map-area .prog{position:absolute;left:8px;top:8px;padding:0 8px;border-radius:8px;background:rgba(11,6,32,.82);font-size:11px;font-weight:900;line-height:24px;color:#fde047;font-variant-numeric:tabular-nums}
 .mhbq-map-area .node{position:absolute;left:var(--x);top:var(--y);transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0;border:0;background:none;color:#fff}
 .mhbq-map-area .node.ep b{display:flex;align-items:center;justify-content:center;width:40px;height:40px;border-radius:999px;border:2px solid #f5c542;background:#3b2a0a;font-size:16px;font-weight:900;box-shadow:0 3px 0 #1a1204}
@@ -79752,7 +79831,7 @@ const BeatQuestRunResult = ({ st, onMap, onGear }) => {
   const won = b.over === 'win' || (kind === 'boss' && b.over === 'time');
   const ep = kind === 'story' ? beatQuestStoryEpisode(run.story) : null;
   const spot = kind === 'train' ? beatQuestTrainSpot(run.train) : null;
-  const title = won ? (kind === 'story' ? `第${run.story}話 クリア!` : kind === 'train' ? '修行完了!' : b.over === 'time' ? '4ターン終了!' : 'ボス撃破!') : b.over === 'time' ? (kind === 'boss' ? '遠征終了' : '時間切れ') : '遠征失敗';
+  const title = won ? (kind === 'story' ? `第${ep ? ep.no : run.story}話 クリア!` : kind === 'train' ? '修行完了!' : b.over === 'time' ? '4ターン終了!' : 'ボス撃破!') : b.over === 'time' ? (kind === 'boss' ? '遠征終了' : '時間切れ') : '遠征失敗';
   const sub = kind === 'story' && ep ? ep.title : kind === 'train' && spot ? spot.name : `今週のボス ${b.foe.name}`;
   const got = Array.isArray(run.got) ? run.got : [];
   const pending = Array.isArray(run.drop) && run.drop.length && !run.dropTaken ? run.drop : [];
@@ -79760,7 +79839,7 @@ const BeatQuestRunResult = ({ st, onMap, onGear }) => {
   const close = (after) => {
     const story = won && kind === 'story' ? run.story : 0;
     if (typeof beatQuestCarryStop === 'function') beatQuestCarryStop();
-    void beatQuestTurnClose().then(() => { if (story) beatQuestPlayStory(`bq_ch1_ep${story}_end`, null); if (after) after(); });
+    void beatQuestTurnClose().then(() => { if (story) beatQuestPlayStory(beatQuestStoryIdOf(story, 'end'), null); if (after) after(); });
   };
   const fromMap = kind !== 'boss';
   return (
@@ -80118,8 +80197,11 @@ const BeatQuestScreenMain = ({ onBack, onPlay }) => {
   if (st.battle && typeof BeatQuestBattle === 'function') return <BeatQuestBattle st={st} onBack={onBack} onPlay={onPlay} />;
   if (gearOpen && typeof BeatQuestGearScreen === 'function') return <BeatQuestGearScreen st={st} onBack={() => setGearOpen(false)} />;
   if (mapOpen) return <BeatQuestMapScreen tier={tier} party={party} onBack={() => setMapOpen(false)} />;
-  const ch = beatQuestStoryChapter();
-  const trainOpen = story ? (BEAT_QUEST_TRAIN_SPOTS[1] || []).filter((x) => beatQuestTrainOpen(story, x)).length : 0;
+  // 物語の札は、いま進めている章(第1章をクリアしたら第2章)を出す
+  const chAt = beatQuestStoryChapterAt(beatQuestStoryCurrentChapter(story)) || beatQuestStoryChapterAt(1);
+  const ch = chAt ? chAt.ch : null;
+  const chDone = story && ch ? ch.episodes.filter((e) => story.cleared.includes(chAt.base + e.no)).length : 0;
+  const trainOpen = story && ch ? (BEAT_QUEST_TRAIN_SPOTS[ch.chapter] || []).filter((x) => beatQuestTrainOpen(story, x)).length : 0;
   const info = BEAT_QUEST_DIFF_INFO[diff] || BEAT_QUEST_DIFF_INFO.HARD;
   return (
     <div data-mh-screen data-beat-quest data-beat-quest-wide={wide ? '1' : '0'} className={`mhbq mhbq-home${wide ? ' mhbq-wide' : ''}`}><style>{BEAT_QUEST_CSS}</style>
@@ -80185,9 +80267,9 @@ const BeatQuestScreenMain = ({ onBack, onPlay }) => {
         {/* 物語の地図(話と修行の場)。絵の札を押すと地図の画面 */}
         {ch ? (
           <button type="button" data-beat-quest-story-open className="mhbq-story-band" onClick={() => setMapOpen(true)}>
-            <img src={typeof mhSmallArt === 'function' ? mhSmallArt(BEAT_QUEST_MAP_PIC) : BEAT_QUEST_MAP_PIC} alt="" draggable={false} />
+            <img src={typeof mhSmallArt === 'function' ? mhSmallArt(beatQuestMapOf(ch.chapter).pic) : beatQuestMapOf(ch.chapter).pic} alt="" draggable={false} />
             <span className="txt"><small>物語 第{ch.chapter}章</small><b>{ch.title}</b></span>
-            <span className="num"><b>{story ? story.cleared.length : 0}/{ch.episodes.length}話</b><small>修行の場 {trainOpen}</small></span>
+            <span className="num"><b>{chDone}/{ch.episodes.length}話</b><small>修行の場 {trainOpen}</small></span>
           </button>
         ) : null}
         <div className="mhbq-two">
@@ -190245,6 +190327,9 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
         // 画面の真ん中に出る文字(場面の説明・幕開けの題字・終わりの札)も、台詞と同じく言葉と文の切れ目で折る(2026-11-05 社長「真ん中の文字の改行が中途半端なとこがあった」)。
         //   w … 文字の欄の幅(px)・fs … 字の大きさ(px)。かたまりで折れないときは jaWrap の切れ目で、行の長さをそろえて折る
         const storyCenterCap=(w,fs)=>Math.max(4,Math.floor(w/fs-0.2));
+        // 場面の文(帯・fxText)の {name} はプレイヤーの名前にする(地の文なので、助手ごとの呼び方にはしない)。
+        //   2026-12-13 社長(ビートクエスト第2章 第7話「{name}の布団の上を」が記号のまま出ていた)。名前が無いときは「あなた」
+        const storyFxText=(t)=>typeof t==='string'&&t.includes('{name}')?t.split('{name}').join((typeof breederName==='string'&&breederName.trim())||'あなた'):t;
         const storyCenter=(text,w,fs)=>{const t=String(text??'');const cap=storyCenterCap(w,fs);const ch=typeof storyChunkLines==='function'?storyChunkLines(t,cap,3):null;return <span style={ch?{...bubbleWrapStyle(),textWrap:'wrap'}:bubbleWrapStyle()}>{storyLineNodes(t,cap)}</span>;};
         // 字間を広げた題字(「終 わ り」「鍵 の 向 こ う 側 へ」)。最後の字の後ろには字間を付けず、左右の中心をそろえる
         //   (2026-11-22 点検 #7059 回想の締め「終わり」が左へ 8px ずれて見えた・r1119-080。前は左に字間ぶんの余白を足して合わせていた)
@@ -190437,7 +190522,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
               {/* 場面の説明は、幕開けの札が開いてから出し直す(札の裏で動きが終わって、最初の行の説明が見えなかった) */}
               {/* 2026-11-14 社長「早く消えて見逃す」「色が見にくい」(r1114-080): 消さずに次へ進むまで残す。暗い帯を敷き、縁取りの影で明るい背景でも読めるようにした。
                   残すと横向きで台詞の窓に重なって台詞が隠れたので、置き場は「台詞の窓より上の空いている所の真ん中」(窓の高さ --story-sheet-h から) */}
-              {line.fxText&&!storyOpening&&!eventReplay.ending&&<div key={`banner${step}-${eventReplay.opened?1:0}`} data-story-banner data-story-banner-big={line.bandBig?'':undefined} data-story-banner-side={storyFigSide&&!line.bandBig?storyFigSide:undefined} className={`text-center font-black ${line.bandBig?'px-5 py-5 text-[24px] leading-snug':'px-4 py-2.5 text-[17px]'}`} style={{position:'absolute',top:storyStillImg?'calc(env(safe-area-inset-top) + 42px)':'max(44px, calc((100% - var(--story-sheet-h, 50%)) / 2))',left:'50%',width:'calc(100% - 32px)',maxWidth:'26rem',color:'#fff',background:'rgba(2,6,23,.74)',border:`1px solid rgba(${fxColors[fx]||'255,255,255'},.45)`,borderRadius:14,boxShadow:'0 4px 18px rgba(0,0,0,.45)',textShadow:`0 0 2px #000, 0 1px 3px rgba(0,0,0,.95), 0 0 12px rgba(${fxColors[fx]||'255,255,255'},.75)`,animation:storyStillImg?'storyBanner .7s ease-out both, storyStillBannerAway .8s ease-in 4.2s forwards':'storyBanner .7s ease-out both',...(line.bandBig?{color:'#fde68a',background:'linear-gradient(180deg, rgba(40,8,12,.92), rgba(2,6,23,.92))',border:'2px solid #f0c96c',boxShadow:'0 0 0 2px rgba(107,18,24,.9), 0 0 28px rgba(240,201,108,.55), 0 6px 22px rgba(0,0,0,.6)'}:{})}}>{storyCenter(line.fxText,storyBoxW-(line.bandBig?80:64)-(line.bandBig?0:storyFigSideW),line.bandBig?24:17)}</div>}
+              {line.fxText&&!storyOpening&&!eventReplay.ending&&<div key={`banner${step}-${eventReplay.opened?1:0}`} data-story-banner data-story-banner-big={line.bandBig?'':undefined} data-story-banner-side={storyFigSide&&!line.bandBig?storyFigSide:undefined} className={`text-center font-black ${line.bandBig?'px-5 py-5 text-[24px] leading-snug':'px-4 py-2.5 text-[17px]'}`} style={{position:'absolute',top:storyStillImg?'calc(env(safe-area-inset-top) + 42px)':'max(44px, calc((100% - var(--story-sheet-h, 50%)) / 2))',left:'50%',width:'calc(100% - 32px)',maxWidth:'26rem',color:'#fff',background:'rgba(2,6,23,.74)',border:`1px solid rgba(${fxColors[fx]||'255,255,255'},.45)`,borderRadius:14,boxShadow:'0 4px 18px rgba(0,0,0,.45)',textShadow:`0 0 2px #000, 0 1px 3px rgba(0,0,0,.95), 0 0 12px rgba(${fxColors[fx]||'255,255,255'},.75)`,animation:storyStillImg?'storyBanner .7s ease-out both, storyStillBannerAway .8s ease-in 4.2s forwards':'storyBanner .7s ease-out both',...(line.bandBig?{color:'#fde68a',background:'linear-gradient(180deg, rgba(40,8,12,.92), rgba(2,6,23,.92))',border:'2px solid #f0c96c',boxShadow:'0 0 0 2px rgba(107,18,24,.9), 0 0 28px rgba(240,201,108,.55), 0 6px 22px rgba(0,0,0,.6)'}:{})}}>{storyCenter(storyFxText(line.fxText),storyBoxW-(line.bandBig?80:64)-(line.bandBig?0:storyFigSideW),line.bandBig?24:17)}</div>}
             </div>
           )}
           {/* ★ボタンの列はいつも窓の中に出す(2026-10-27 844×390 の横向きで、台詞が5行になると「次へ」「スキップ」が画面の外へ出て押せなかった)。
