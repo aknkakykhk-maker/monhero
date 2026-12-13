@@ -2273,13 +2273,13 @@ const BEAT_QUEST_GUARD_CURVE = Object.freeze({
   }),
   2: Object.freeze({
     lo: 0.17,
-    hi: 0.93,
-    k: 0.9
+    hi: 0.96,
+    k: 1.0
   }),
   3: Object.freeze({
     lo: 0.20,
-    hi: 0.96,
-    k: 1.05
+    hi: 1.00,
+    k: 1.24
   })
 });
 const beatQuestCurveEff = (rate, c) => {

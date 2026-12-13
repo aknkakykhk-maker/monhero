@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: 2136edf2034e0747
+// generated-sha256: 0e786caeed375734
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -46634,11 +46634,11 @@ const BEAT_QUEST_TECH_CURVE = Object.freeze({
   2: Object.freeze({ b: 0.25, lo: 0.30, hi: 0.94, k: 1.2 }),
   3: Object.freeze({ b: 0.05, lo: 0.50, hi: 0.97, k: 1.8 }),
 });
-// 防ぐ番(社長 12/13「少しだけ変える」): 敵の技の★が高いほど少し防ぎにくい。受ける傷 = 威力 × (1 − 効き目)。★1 は今のまま
+// 防ぐ番(社長 12/13「少しだけ変える」→「もう少しきつく」): 敵の技の★が高いほど防ぎにくい(成績80%で受ける傷 ★1 11%・★2 20%・★3 30%・満点は0%)。受ける傷 = 威力 × (1 − 効き目)。★1 は今のまま
 const BEAT_QUEST_GUARD_CURVE = Object.freeze({
   1: Object.freeze({ lo: 0.15, hi: 0.90, k: 0.8 }),
-  2: Object.freeze({ lo: 0.17, hi: 0.93, k: 0.9 }),
-  3: Object.freeze({ lo: 0.20, hi: 0.96, k: 1.05 }),
+  2: Object.freeze({ lo: 0.17, hi: 0.96, k: 1.0 }),
+  3: Object.freeze({ lo: 0.20, hi: 1.00, k: 1.24 }),
 });
 const beatQuestCurveEff = (rate, c) => {
   const r = Math.max(0, Math.min(1, Number(rate) || 0));
