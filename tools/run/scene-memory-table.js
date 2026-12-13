@@ -29,7 +29,9 @@ const writeMd = (outPath, files) => {
   const v = (x) => (x == null || Number.isNaN(x) ? '-' : String(x));
   const d = (a, b) => (a == null || b == null ? '-' : `${b - a >= 0 ? '+' : ''}${b - a}`);
   L.push('<!-- tools/run/scene-memory-table.js --md で書き出した表(手で直さない) -->');
-  for (const run of runs) {
+  // --fx と --no-fx の対は、別の節にまとめる(同じ名乗りの組で差を取る)
+  const fxRuns = runs.filter((r) => r.fx && !r.noFx), noFxRuns = runs.filter((r) => r.noFx);
+  for (const run of runs.filter((r) => !r.noFx)) {
     L.push(`## ${run.device === 'android' ? 'Android の名乗り(707x739@2.63・Chrome 158)' : 'iPhone の名乗り(390x844@3・Safari)'}`, '');
     L.push(`測った日: ${run.at}・CPU ${run.cpu} 倍遅く・場面ごとに ${run.secs} 秒(ビートクエストは ${run.questSecs} 秒まで)・場面ごとにブラウザを立て直す`, '');
     L.push('### 場面ごとの大きさ(MB・GC のあと。山は場面の中を5秒ごとに測った最大で GC しない)', '');
@@ -56,6 +58,27 @@ const writeMd = (outPath, files) => {
     }
     const errs = run.scenes.filter((s) => s.error).map((s) => `${SCENE_NAMES[s.key] || s.key}: ${String(s.error).slice(0, 120)}`);
     if (errs.length) L.push('', `道順で止まった所: ${errs.join(' / ')}`);
+    L.push('');
+  }
+  for (const run of fxRuns) {
+    const off = noFxRuns.find((r) => r.device === run.device);
+    L.push(`## その場で作る見た目(${run.device === 'android' ? 'Android' : 'iPhone'} の名乗り・--fx${off ? ' と --no-fx の差' : ''})`, '');
+    L.push('数は画面に見えている部品だけ。面積は影や filter が付いた部品の画素(百万)。長い仕事は場面に入ってからの 50ms 超の仕事の回数と合計。', '');
+    L.push(`| 場面 | filter | backdrop | 影(重ね) | 字の影 | グラデ(重ね) | 付いた面積 | 動くアニメ | 長い仕事 | 描画−buf | GPU${off ? ' | 切ると 描画−buf / GPU / 長い仕事' : ''} |`);
+    L.push(`| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | ---${off ? ' | ---' : ''} |`);
+    for (const s of run.scenes) {
+      const f = s.fx; if (!f || f.error || !s.inside) continue;
+      const o = off && off.scenes.find((x) => x.key === s.key);
+      const dd = (a, b) => (a == null || b == null ? '-' : `${b - a >= 0 ? '+' : ''}${b - a}`);
+      const cmp = o && o.inside && o.fx ? ` | ${dd(s.inside.rendNoBuf, o.inside.rendNoBuf)} / ${dd(s.inside.gpuP, o.inside.gpuP)} / ${dd(f.longMs, o.fx.longMs)}ms` : off ? ' | -' : '';
+      L.push(`| ${SCENE_NAMES[s.key] || s.key} | ${f.filter} | ${f.backdrop} | ${f.shadow}(${f.shadowLayers}) | ${f.textShadow} | ${f.grad}(${f.gradLayers}) | ${f.mpx} | ${f.anims} | ${f.longN}回 ${f.longMs}ms | ${v(s.inside.rendNoBuf)} | ${v(s.inside.gpuP)}${cmp} |`);
+    }
+    L.push('', '面積の大きい持ち主(場面ごとの上位・前もって画像にしたときの絵の置き場の目安 = 面積×4 バイト):', '');
+    for (const s of run.scenes) {
+      const f = s.fx; if (!f || f.error || !f.top) continue;
+      L.push(`- ${SCENE_NAMES[s.key] || s.key}: ${f.top.slice(0, 5).map((t) => `${t.k} ${t.n}個 ${t.mpx}百万画素(画像なら約 ${Math.round(t.mpx * 4)}MB)[${Object.entries(t.kinds).map(([k, n]) => `${k}${n}`).join('・')}]`).join(' / ')}`);
+      if (f.enc && f.enc.length) L.push(`  - canvas を絵にした所: ${f.enc.map((e) => `${e.k} ×${e.n} ${e.ms}ms`).join(' / ')}`);
+    }
     L.push('');
   }
   fs.writeFileSync(outPath, L.join('\n'));
