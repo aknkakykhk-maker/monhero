@@ -136,7 +136,11 @@ const screenOf = () => {
 (async () => {
   const server = await serve();
   const browser = await playwright.chromium.launch({ executablePath: '/opt/pw-browsers/chromium', args: ['--enable-precise-memory-info', '--autoplay-policy=no-user-gesture-required', '--js-flags=--expose-gc'] });
-  const ctx = await browser.newContext({ ...DEV, isMobile: true, hasTouch: true });
+  // --ua … 端末名(UA)もスマホにする(音の区切り鳴らしは端末名で決まる。無いとパソコン扱いで丸ごと広げる)
+  const UA = !args.includes('--ua') ? null : DEVICE === 'android'
+    ? 'Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36'
+    : 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.5 Mobile/15E148 Safari/604.1';
+  const ctx = await browser.newContext({ ...DEV, isMobile: true, hasTouch: true, ...(UA ? { userAgent: UA } : {}) });
   const page = await ctx.newPage();
   let crashed = null; const t0 = Date.now(); const sec = () => Math.round((Date.now() - t0) / 1000);
   page.on('crash', () => { crashed = crashed || `${sec()}秒`; });
