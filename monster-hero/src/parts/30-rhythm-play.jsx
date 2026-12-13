@@ -1547,7 +1547,7 @@ const RhythmTapTest=({song,difficulty,settings:settingsIn,bestRecord,monsterEntr
   // 曲鑑賞(lineAdjust.listen・r1119-112)も同じ自動の手で叩く
   const listenMode=!!(lineAdjust&&lineAdjust.listen);
   // MV鑑賞(r1126-106 追記4)。MV のある曲だけ。背景を MV にするので、ジャケットのライブ背景は出さない(stageLevel を SIMPLE に)
-  const listenMv=listenMode&&lineAdjust.mv&&typeof rhythmSongMv==='function'?rhythmSongMv(song):null;
+  const listenMv=listenMode&&lineAdjust.mv&&typeof rhythmSongMv==='function'?rhythmSongMv(song):null;/* ビートクエストのターン制で、戦いの画面を後ろに敷くか(r1213-001 追記8) */const questBack=!!(dungeon&&dungeon.quest&&dungeon.quest.turn&&typeof BeatQuestPlayBack==='function');
   const previewHands=!!(lineAdjust&&(lineAdjust.preview||lineAdjust.listen));
   // 歌詞(r1211-033)。歌詞のある曲だけ。オプションの「歌詞」(鑑賞は鑑賞のオプション)が入のときに出す
   const lyricLines=useMemo(()=>rhythmSongLyricsOf(song),[song]);
@@ -2705,7 +2705,7 @@ if(!tutorial&&!calibrating&&dungeonRef.current&&typeof rhythmDungeonScaleLife===
 /* 違う遊び(段4): 癒やしの MARVELOUS・吸い取り・なぞり回復・ボスの吸い取り。回復なしの階は戻さない */
 if(!tutorial&&!calibrating&&dungeonRef.current&&typeof rhythmDungeonPlayGain==='function'){const dg=dungeonRef.current;const g=rhythmDungeonPlayGain(dg,run,judgment,rhythmNoteIsNodeBand(note)&&judgment!=='MISS'&&!(Array.isArray(note._rhythmNodeGrades)&&note._rhythmNodeGrades.includes('MISS')));if(g>0&&dg.noHeal!==true)run.life=Math.min(RHYTHM_LIFE_MAX,run.life+g);else if(g<0)run.life=Math.max(0,run.life+g);}
 /* ビートクエスト(2026-12-11 段1): ライフはパーティの体力に置きかえる。叩くとマスモンが攻撃し、守るノーツを落とすと傷(39-beat-quest.jsx) */
-if(!tutorial&&!calibrating&&dungeonRef.current&&dungeonRef.current.quest&&typeof beatQuestOnJudge==='function'){const q=dungeonRef.current.quest;run.life=beatQuestOnJudge(q.cfg,q.live,note,judgment,Number.isFinite(Number(note.timeMs))?Number(note.timeMs):songTimeMs);}
+if(!tutorial&&!calibrating&&dungeonRef.current&&dungeonRef.current.quest&&typeof beatQuestOnJudge==='function'){const q=dungeonRef.current.quest;run.life=beatQuestOnJudge(q.cfg,q.live,note,judgment,Number.isFinite(Number(note.timeMs))?Number(note.timeMs):songTimeMs);/* ターン制(r1213-001 追記8): 叩くたびに後ろの戦いの画面へ光と小さなダメージを出す(39-beat-quest-battle.jsx) */if(q.turn&&typeof beatQuestTurnOnJudge==='function')beatQuestTurnOnJudge(q,judgment);}
 let revived=false,abilityFlash=null;
 // 根性ストックを持ったままライフが0になったら、その場で自動的にライフ50へ復活する(§4.4)
 const stockRevive=rhythmConsumeKonjoStock(run.abilities,run.life);
@@ -3441,7 +3441,8 @@ if(!mountedRef.current||generation!==generationRef.current){audio.stop();return;
 {const prep=prepareRef.current;if(prep&&prep.generation===generation&&!prep.done&&!multi){const t0=rhythmSongIntroNow();
   await Promise.race([prep.promise,new Promise(resolve=>setTimeout(resolve,RHYTHM_PREPARE_WAIT_MAX_MS))]);prep.waitMs=Math.round(rhythmSongIntroNow()-t0);
   if(!mountedRef.current||generation!==generationRef.current){audio.stop();return;}}}
-if(!await runCountdown(generation)){audio.stop();return;}
+/* ビートクエストのターン制は 3・2・1 を出さない(r1213-001 追記6「毎回321ってなるのテンポ悪い」)。譜面の頭に2拍の助走がある */
+if(!(dungeonRef.current&&dungeonRef.current.quest&&dungeonRef.current.quest.turn)&&!await runCountdown(generation)){audio.stop();return;}
 if(!mountedRef.current||generation!==generationRef.current){audio.stop();return;}
 rhythmSongPrepSignal(false,song.songId);
 audio.start();
@@ -4092,7 +4093,7 @@ current.missingHeld?.delete(inputKey);current.activeTouchInputs.delete(inputKey)
   /* ★ここへ属性を足すときは className の「後ろ」へ置く。
      rhythm-screen-layout-check.js が <main data-rhythm-tap-test className="…overflow-hidden という
      文字列の並びをそのまま見ているので、あいだに挟むと「1画面になっていない」と落ちる。 */
-  return <main data-rhythm-tap-test className="relative flex flex-1 min-h-0 flex-col overflow-hidden bg-slate-950 text-white landscape:pl-[var(--mh-sa-left)] landscape:pr-[var(--mh-sa-right)] [container-type:inline-size]" data-rhythm-lightweight={settings.lightweightMode?'true':'false'} data-rhythm-counting={countdownStep!==null?'1':undefined} data-rhythm-effect={settings.effectAmount} {...rhythmFxAttrs(settings)} data-rhythm-listen-mv-on={listenMv?'1':undefined} style={listenMv?{touchAction:'none',isolation:'isolate'}:{touchAction:'none'}}>{/* MV鑑賞の背景(r1126-106 追記4)。いちばん奥(isolation の中の z-index:-1) */}{listenMv&&<RhythmListenMvBack runRef={runRef} mv={listenMv} bright={rhythmFxPick(settings,'stageBright')}/>}{/* ===== 曲が始まる前の幕(2026-10-10・社長の依頼。2026-10-11 並びと長さを見直し) =====
+  return <main data-rhythm-tap-test className="relative flex flex-1 min-h-0 flex-col overflow-hidden bg-slate-950 text-white landscape:pl-[var(--mh-sa-left)] landscape:pr-[var(--mh-sa-right)] [container-type:inline-size]" data-rhythm-lightweight={settings.lightweightMode?'true':'false'} data-rhythm-counting={countdownStep!==null?'1':undefined} data-rhythm-effect={settings.effectAmount} {...rhythmFxAttrs(settings)} data-rhythm-listen-mv-on={listenMv?'1':undefined} data-rhythm-quest-back={questBack?'1':undefined} style={listenMv||questBack?{touchAction:'none',isolation:'isolate'}:{touchAction:'none'}}>{/* MV鑑賞の背景(r1126-106 追記4)。いちばん奥(isolation の中の z-index:-1) */}{listenMv&&<RhythmListenMvBack runRef={runRef} mv={listenMv} bright={rhythmFxPick(settings,'stageBright')}/>}{/* ビートクエストのターン制(r1213-001 追記8): 演奏の画面へ移らず、戦いの画面を薄くした上にノーツを流す。いちばん奥に戦いの画面を敷く */}{questBack&&<BeatQuestPlayBack quest={dungeon.quest}/>}{/* ===== 曲が始まる前の幕(2026-10-10・社長の依頼。2026-10-11 並びと長さを見直し) =====
     ジャケット・曲名・作曲者(または紹介文)・難易度とレベル。HUDもレーンも覆う(z-45)。
     2026-10-11 社長「ジャケット自体をもう少し上にして、その下に曲名のほうが見栄えがいい」。縦持ちも横持ちも、上にジャケット・下に文字を積む。
     ジャケットの大きさは画面の高さから決める(横持ち・360×640 でも文字まで収まる)。

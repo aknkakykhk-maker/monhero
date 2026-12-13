@@ -485,7 +485,14 @@ const beatQuestTurnDone = async (result, quest) => {
     const tech = now && now.who === 'ally' && quest.techId ? beatQuestTechById(s.battle.members[now.i].sp, quest.techId) : null;
     const mem = now && now.who === 'ally' ? s.battle.members[now.i] : null;
     const perf = beatQuestGearPerf(beatQuestPerfOf(result, tech ? tech.habit : null), mem && mem.fx, result && result.questNotes, tech ? tech.habit : null);
-    return beatQuestTurnResolve(s, beatQuestRunSettle(beatQuestTurnApply(s.battle, perf, quest.techId || null)));
+    const nb = beatQuestTurnApply(s.battle, perf, quest.techId || null);
+    const lg = nb.log.length > s.battle.log.length ? nb.log[nb.log.length - 1] : null;
+    const L = typeof BEAT_QUEST_TURN_LIVE === 'object' ? BEAT_QUEST_TURN_LIVE : null;
+    if (lg && L && L.q === quest) {
+      lg.nn = L.n;
+      if (lg.k === 'ally') lg.nd = Math.max(0, Math.min(lg.v, Math.round(L.dealt)));
+    }
+    return beatQuestTurnResolve(s, beatQuestRunSettle(nb));
   });
   beatQuestTurnAfter();
 };

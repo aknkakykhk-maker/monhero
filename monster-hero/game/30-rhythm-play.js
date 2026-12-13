@@ -3386,6 +3386,7 @@ const RhythmTapTest = ({
   lineAdjustRef.current = lineAdjust;
   const listenMode = !!(lineAdjust && lineAdjust.listen);
   const listenMv = listenMode && lineAdjust.mv && typeof rhythmSongMv === 'function' ? rhythmSongMv(song) : null;
+  const questBack = !!(dungeon && dungeon.quest && dungeon.quest.turn && typeof BeatQuestPlayBack === 'function');
   const previewHands = !!(lineAdjust && (lineAdjust.preview || lineAdjust.listen));
   const lyricLines = useMemo(() => rhythmSongLyricsOf(song), [song]);
   const lineHeightOverride = lineAdjust && Number.isFinite(Number(lineAdjust.ground)) ? Number(lineAdjust.ground) : null;
@@ -5301,6 +5302,7 @@ const RhythmTapTest = ({
     if (!tutorial && !calibrating && dungeonRef.current && dungeonRef.current.quest && typeof beatQuestOnJudge === 'function') {
       const q = dungeonRef.current.quest;
       run.life = beatQuestOnJudge(q.cfg, q.live, note, judgment, Number.isFinite(Number(note.timeMs)) ? Number(note.timeMs) : songTimeMs);
+      if (q.turn && typeof beatQuestTurnOnJudge === 'function') beatQuestTurnOnJudge(q, judgment);
     }
     let revived = false,
       abilityFlash = null;
@@ -7015,7 +7017,7 @@ const RhythmTapTest = ({
         }
       }
     }
-    if (!(await runCountdown(generation))) {
+    if (!(dungeonRef.current && dungeonRef.current.quest && dungeonRef.current.quest.turn) && !(await runCountdown(generation))) {
       audio.stop();
       return;
     }
@@ -8837,7 +8839,8 @@ const RhythmTapTest = ({
     "data-rhythm-effect": settings.effectAmount
   }, rhythmFxAttrs(settings), {
     "data-rhythm-listen-mv-on": listenMv ? '1' : undefined,
-    style: listenMv ? {
+    "data-rhythm-quest-back": questBack ? '1' : undefined,
+    style: listenMv || questBack ? {
       touchAction: 'none',
       isolation: 'isolate'
     } : {
@@ -8847,6 +8850,8 @@ const RhythmTapTest = ({
     runRef: runRef,
     mv: listenMv,
     bright: rhythmFxPick(settings, 'stageBright')
+  }), questBack && React.createElement(BeatQuestPlayBack, {
+    quest: dungeon.quest
   }), songIntro && (() => {
     const introTitle = rhythmSongFullName(song),
       introTitleFont = (() => {
