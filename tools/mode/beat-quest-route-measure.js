@@ -151,6 +151,9 @@ const screenOf = () => {
   // 読み込んだ物(音・絵)を時刻つきで控える(跳ねた瞬間に何を取ってきたかを見る)
   const loads = [];
   page.on('requestfinished', async (r) => { const u = r.url(); if (!/\.(m4a|mp3|png|jpg|webp)(\?|$)/.test(u)) return; let size = 0; try { const rs = await r.response(); size = Number((rs && rs.headers()['content-length']) || 0) || (await r.sizes()).responseBodySize; } catch (e) {} loads.push({ t: sec(), u: u.replace(/^https?:\/\/[^/]+\/monster-hero\//, ''), kb: Math.round(size / 1024) }); });
+  // --seed N … 測るブラウザの中だけ Math.random を決まった種から出す(2つの版で同じ敵・同じ曲の戦いにして比べる・夜の比べ)
+  const SEED = Number(opt('--seed', '0')) || 0;
+  if (SEED) await page.addInitScript((seed) => { let a = seed >>> 0; Math.random = () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }, SEED);
   await page.addInitScript(INIT);
   await page.addInitScript(pageCounters);
   // 長い仕事(50ms 超)を時刻・長さ・演奏中かで控える(夜の比べ beat-quest-perf-nightly.js が読む)。__mhPresses … 技を押した時刻

@@ -24,6 +24,8 @@ const ROOT = path.resolve(__dirname, '../..');
 const arg = (name, fallback = null) => { const i = process.argv.indexOf(`--${name}`); return i >= 0 && i + 1 < process.argv.length ? process.argv[i + 1] : fallback; };
 const flag = (name) => process.argv.includes(`--${name}`);
 
+// 戦いの乱数の種(2つの版で同じ敵・同じ曲の戦いにする。乱数のままだと敵ごとの曲の違いが版の違いに混ざった・2026-12-13)
+const SEED = Number(arg('seed', 20261213)) || 20261213;
 const REND_MB = 10;                         // 描画−buf のいちばん高い所: 元 +10MB まで
 const PRESS_RATIO = 0.25, PRESS_MIN = 40;   // 技を押した直後の長い仕事(中央値)
 const PLAY_RATIO = 0.25, PLAY_MIN = 30;     // 演奏中の長い仕事の合計(1番あたり ms)
@@ -65,7 +67,7 @@ function makeBaseRoot(base) {
 function measure(root, label, device, turns) {
   const out = path.join(os.tmpdir(), `mh-quest-nightly-${process.pid}-${label}-${Date.now()}.json`);
   const t0 = Date.now();
-  const r = spawnSync(process.execPath, [path.join(__dirname, 'beat-quest-route-measure.js'), '--device', device, '--cycles', '1', '--max-turns', String(turns),
+  const r = spawnSync(process.execPath, [path.join(__dirname, 'beat-quest-route-measure.js'), '--device', device, '--cycles', '1', '--max-turns', String(turns), '--seed', String(SEED),
     ...(root ? ['--root', root] : []), '--json', out], { cwd: ROOT, encoding: 'utf8', maxBuffer: 1 << 28, timeout: 45 * 60000 });
   const tail = String(r.stdout || '').split('\n').filter((l) => /^(道順|長い仕事)/.test(l)).join(' / ');
   console.log(`  ${label}: ${Math.round((Date.now() - t0) / 60000)}分 ${tail}`);
