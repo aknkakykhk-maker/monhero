@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: 4dea6b7dd7a364f1
+// generated-sha256: 48ea7d76599aacd5
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -47869,19 +47869,8 @@ main[data-rhythm-quest-back] [data-rhythm-play-area]{animation:bqvLaneRise .45s 
 .bqv-chip.kill{border-color:#fde047;background:#3a2a00;color:#fde047}
 `;
 
-// 横の形か(左右に分ける)。画面の向き(横で高さ 560 以下)で決める。
-//   流れの担当の useBeatQuestWide(端末の横・ボタンで器を回した両方・PR #9855 の次の枝)が main に入ったら、それに替える
-const BEAT_QUEST_WIDE_MQ = '(orientation: landscape) and (max-height: 560px)';
-const useBeatQuestWideView = () => {
-  const [mq, setMq] = React.useState(() => typeof window !== 'undefined' && !!window.matchMedia && window.matchMedia(BEAT_QUEST_WIDE_MQ).matches);
-  React.useEffect(() => {
-    if (typeof window === 'undefined' || !window.matchMedia) return undefined;
-    const m = window.matchMedia(BEAT_QUEST_WIDE_MQ); const on = () => setMq(m.matches);
-    if (m.addEventListener) m.addEventListener('change', on); else if (m.addListener) m.addListener(on);
-    return () => { if (m.removeEventListener) m.removeEventListener('change', on); else if (m.removeListener) m.removeListener(on); };
-  }, []);
-  return mq;
-};
+// 横の形か(左右に分ける)。流れの担当の useBeatQuestWide(80-screen-rhythm-quest.jsx・端末の横と、横向きボタンで器を回した両方)をそのまま使う
+const useBeatQuestWideView = () => useBeatQuestWide();
 
 // 譜面の段 D(1〜5)の目盛り。防ぐ譜面の難しさ(社長「次の行動の札に譜面の難しさも」)
 const BeatQuestDanPips = ({ d }) => {

@@ -4600,20 +4600,7 @@ main[data-rhythm-quest-back] [data-rhythm-play-area]{animation:bqvLaneRise .45s 
 .bqv-band .run b{font-size:20px;font-weight:900;font-variant-numeric:tabular-nums}
 .bqv-chip.kill{border-color:#fde047;background:#3a2a00;color:#fde047}
 `;
-const BEAT_QUEST_WIDE_MQ = '(orientation: landscape) and (max-height: 560px)';
-const useBeatQuestWideView = () => {
-  const [mq, setMq] = React.useState(() => typeof window !== 'undefined' && !!window.matchMedia && window.matchMedia(BEAT_QUEST_WIDE_MQ).matches);
-  React.useEffect(() => {
-    if (typeof window === 'undefined' || !window.matchMedia) return undefined;
-    const m = window.matchMedia(BEAT_QUEST_WIDE_MQ);
-    const on = () => setMq(m.matches);
-    if (m.addEventListener) m.addEventListener('change', on);else if (m.addListener) m.addListener(on);
-    return () => {
-      if (m.removeEventListener) m.removeEventListener('change', on);else if (m.removeListener) m.removeListener(on);
-    };
-  }, []);
-  return mq;
-};
+const useBeatQuestWideView = () => useBeatQuestWide();
 const BeatQuestDanPips = ({
   d
 }) => {

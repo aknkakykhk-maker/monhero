@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 0c4a813cd04bce04
+// source-sha256: 99f7b9773a792bd1
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -80623,20 +80623,7 @@ main[data-rhythm-quest-back] [data-rhythm-play-area]{animation:bqvLaneRise .45s 
 .bqv-band .run b{font-size:20px;font-weight:900;font-variant-numeric:tabular-nums}
 .bqv-chip.kill{border-color:#fde047;background:#3a2a00;color:#fde047}
 `;
-const BEAT_QUEST_WIDE_MQ = '(orientation: landscape) and (max-height: 560px)';
-const useBeatQuestWideView = () => {
-  const [mq, setMq] = React.useState(() => typeof window !== 'undefined' && !!window.matchMedia && window.matchMedia(BEAT_QUEST_WIDE_MQ).matches);
-  React.useEffect(() => {
-    if (typeof window === 'undefined' || !window.matchMedia) return undefined;
-    const m = window.matchMedia(BEAT_QUEST_WIDE_MQ);
-    const on = () => setMq(m.matches);
-    if (m.addEventListener) m.addEventListener('change', on);else if (m.addListener) m.addListener(on);
-    return () => {
-      if (m.removeEventListener) m.removeEventListener('change', on);else if (m.removeListener) m.removeListener(on);
-    };
-  }, []);
-  return mq;
-};
+const useBeatQuestWideView = () => useBeatQuestWide();
 const BeatQuestDanPips = ({
   d
 }) => {
