@@ -252,6 +252,8 @@ const screenOf = () => {
   // 技の短い譜面を本物の時間で叩く
   // --entry: 番ごとに、演奏に入る直前と、入って曲が鳴り始めた直後を測って差を出す(演奏に入る瞬間の山・2026-12-13 直しの前後の比べ)
   const ENTRY = args.includes('--entry'); const entries = []; let playMs = 0;
+  const PROFILE = opt('--profile', ''); const profiles = [];
+  if (PROFILE) { await cdp.send('Profiler.enable'); await cdp.send('Profiler.setSamplingInterval', { interval: 500 }); }
   const entryPoint = async () => {
     const inf = await infraTool(browser).catch(() => ({})); const tot = await totals(browser).catch(() => ({}));
     const c = await page.evaluate(() => window.__mhCanvasMade || 0).catch(() => 0);
@@ -273,6 +275,7 @@ const screenOf = () => {
     await page.evaluate(() => { window.__mhSong = null; window.__mhFrozen = null; (window.__mhPresses = window.__mhPresses || []).push(Math.round(performance.now())); (document.querySelector('[data-beat-quest-attack]:not([disabled])') || document.querySelector('[data-beat-quest-guard]') || document.querySelector('[data-beat-quest-rest]')).click(); });
     if (!(await waitSel('[data-rhythm-play-area]', 30000))) return 'no-play';
     const playFrom = Date.now(); // 演奏していた時間(長い仕事の割合を出す・夜の比べ)
+    if (PROFILE) await cdp.send('Profiler.start').catch(() => {}); // --profile: 演奏の間だけ CPU の記録を取る(版どうしで何が増えたかを見る)
     curLabel = '演奏';
     // 区切って鳴らす曲(スマホの端末名・約20秒ずつ)は上の口が立たない。ゲームの曲の時刻(rhythmSongMs)から同じ形を作る
     const ok = await page.waitForFunction(() => {
@@ -292,6 +295,7 @@ const screenOf = () => {
     if (ENTRY) { await page.waitForTimeout(1200); const post = await entryPoint(); const e = { t: sec(), dRend: post.rendNoBuf - pre.rendNoBuf, dAll: post.all - pre.all, dMalloc: post.malloc - pre.malloc, dImg: post.img - pre.img, dGpuP: post.gpuP - pre.gpuP, canvas: post.ctx2d - pre.ctx2d, rendAt: post.rendNoBuf, decN: post.au && pre.au ? post.au.n - pre.au.n : null, decMB: post.au && pre.au ? post.au.mb - pre.au.mb : null, songs: post.au ? post.au.songs : null }; entries.push(e); console.log(`      演奏に入る瞬間: 描画−buf ${e.dRend >= 0 ? '+' : ''}${e.dRend}MB(入った直後 ${e.rendAt}MB)・全体 ${e.dAll >= 0 ? '+' : ''}${e.dAll}・malloc ${e.dMalloc >= 0 ? '+' : ''}${e.dMalloc}・絵 ${e.dImg >= 0 ? '+' : ''}${e.dImg}・GPU ${e.dGpuP >= 0 ? '+' : ''}${e.dGpuP}・2Dの canvas ${e.canvas} 枚・音を解いた ${e.decN} 回 ${e.decMB}MB ${JSON.stringify(e.songs)}`); }
     await page.waitForSelector('[data-rhythm-play-area]', { state: 'detached', timeout: 180000 }).catch(() => {});
     playMs += Date.now() - playFrom;
+    if (PROFILE) { const r = await cdp.send('Profiler.stop').catch(() => null); if (r && r.profile) profiles.push(r.profile); }
     await page.evaluate(() => { window.__mhFrozen = null; }).catch(() => {});
     curLabel = '戦い';
     await waitSel('[data-beat-quest-battle]', 30000);
@@ -358,6 +362,7 @@ const screenOf = () => {
   for (const [at, d, play] of ltRaw.lt) { const k = play ? lt.play : lt.other; k.n += 1; k.ms += d; k.max = Math.max(k.max, d); }
   for (const p of ltRaw.presses) { const hit = ltRaw.lt.filter(([at]) => at >= p - 5 && at <= p + 100); lt.press.push(hit.length ? Math.max(...hit.map((x) => x[1])) : 0); }
   console.log(`長い仕事: 演奏中 ${lt.play.n} 回 ${lt.play.ms}ms(演奏 ${lt.playSec}秒の ${lt.playSec ? Math.round(lt.play.ms / lt.playSec / 10) : '-'}%・最長 ${lt.play.max}ms)・演奏の外 ${lt.other.n} 回 ${lt.other.ms}ms / 技を押した直後 ${lt.press.length} 回・中央 ${lt.press.length ? [...lt.press].sort((a, b) => a - b)[lt.press.length >> 1] : '-'}ms・最長 ${lt.press.length ? Math.max(...lt.press) : '-'}ms`);
+  if (PROFILE) fs.writeFileSync(PROFILE, JSON.stringify(profiles));
   if (JSON_OUT) fs.writeFileSync(JSON_OUT, JSON.stringify({ lt, entries, device: DEVICE, dev: DEV, mins: MINS, cpu: CPU, root: ROOT, release: RELEASE, cycle, turns, wins, losses, crashed, errors: [...new Set(errors)].slice(0, 10), rows, loads }, null, 1));
   await browser.close(); server.close();
 })().catch((e) => { console.error(e); process.exit(1); });
