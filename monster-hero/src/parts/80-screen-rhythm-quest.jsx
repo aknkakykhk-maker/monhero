@@ -507,12 +507,12 @@ const BEAT_QUEST_TRAIN_SPOTS = Object.freeze({
     Object.freeze({ id: 'c1_wheat', name: '麦畑の迷路', lord: '迷路の主', after: 5, lv: 7, pic: 'images/story-bg/bq_wheat_maze.jpg', foes: Object.freeze(['Ham', 'Mocchi', 'Suezo']) }),
     Object.freeze({ id: 'c1_cave', name: 'ささやきの洞くつ', lord: '洞くつの主', after: 7, lv: 9, pic: 'images/story-bg/bq_whisper_cave.jpg', foes: Object.freeze(['Ghost', 'Plant', 'Spooky']) }),
   ]),
-  // 第2章 港町ミナトーン(2026-12-13)。after・lv は通し番号(第2章第1話 = 11)。港の絵はまだ無いので、絵は今ある背景の小さい版の仮置き
+  // 第2章 港町ミナトーン(2026-12-13)。after・lv は通し番号(第2章第1話 = 11)。絵は今ある背景から作った港町の絵(tools/image/make-bq-ch2-bg.js)の小さい版
   2: Object.freeze([
-    Object.freeze({ id: 'c2_breakwater', name: '霧の防波堤', lord: '防波堤の主', after: 11, lv: 13, pic: 'images/story-bg/monhero_plaza_evening.jpg', foes: Object.freeze(['Undine', 'Oboro', 'Ark']) }),
-    Object.freeze({ id: 'c2_pier', name: '桟橋の裏', lord: '桟橋の主', after: 14, lv: 15, pic: 'images/story-bg/forest_morning.jpg', foes: Object.freeze(['Oboro', 'Tiger', 'MelWhip']) }),
-    Object.freeze({ id: 'c2_reef', name: '夜の岩場', lord: '岩場の主', after: 15, lv: 17, pic: 'images/story-bg/monhero_night.jpg', foes: Object.freeze(['Snegurochka', 'Undine', 'Tiger']) }),
-    Object.freeze({ id: 'c2_undersea', name: '海底のほら穴', lord: 'ほら穴の主', after: 17, lv: 19, pic: 'images/story-bg/bq_whisper_cave.jpg', foes: Object.freeze(['Ark', 'Snegurochka', 'Yaobikuni']) }),
+    Object.freeze({ id: 'c2_breakwater', name: '霧の防波堤', lord: '防波堤の主', after: 11, lv: 13, pic: 'images/story-bg/bq_harbor_breakwater_dawn.jpg', foes: Object.freeze(['Undine', 'Oboro', 'Ark']) }),
+    Object.freeze({ id: 'c2_pier', name: '桟橋の裏', lord: '桟橋の主', after: 14, lv: 15, pic: 'images/story-bg/bq_harbor_pier.jpg', foes: Object.freeze(['Oboro', 'Tiger', 'MelWhip']) }),
+    Object.freeze({ id: 'c2_reef', name: '夜の岩場', lord: '岩場の主', after: 15, lv: 17, pic: 'images/story-bg/bq_harbor_lighthouse_night.jpg', foes: Object.freeze(['Snegurochka', 'Undine', 'Tiger']) }),
+    Object.freeze({ id: 'c2_undersea', name: '海底のほら穴', lord: 'ほら穴の主', after: 17, lv: 19, pic: 'images/story-bg/bq_harbor_undersea_passage.jpg', foes: Object.freeze(['Ark', 'Snegurochka', 'Yaobikuni']) }),
   ]),
 });
 const beatQuestTrainSpot = (id) => Object.values(BEAT_QUEST_TRAIN_SPOTS).flat().find((x) => x.id === id) || null;
@@ -554,11 +554,11 @@ const BEAT_QUEST_MAP_CH1 = Object.freeze([
   Object.freeze({ train: 'c1_gate', x: 82, y: 91, wx: 7, wy: 20 }), Object.freeze({ train: 'c1_windmill', x: 84, y: 55, wx: 37, wy: 86 }),
   Object.freeze({ train: 'c1_wheat', x: 12, y: 38, wx: 51, wy: 14 }), Object.freeze({ train: 'c1_cave', x: 86, y: 21, wx: 70, wy: 88 }),
 ]);
-// 第2章(2026-12-13): 並びは第1章と同じ形(話の番号は通し 11〜20)。絵は港の絵が届くまで夜の町の仮置き
+// 第2章(2026-12-13): 並びは第1章と同じ形(話の番号は通し 11〜20)。絵は今ある背景から作った港町の絵
 const BEAT_QUEST_MAP_CH2 = Object.freeze(BEAT_QUEST_MAP_CH1.map((n) => Object.freeze(n.ep ? { ...n, ep: n.ep + 10 } : { ...n, train: { c1_gate: 'c2_breakwater', c1_windmill: 'c2_pier', c1_wheat: 'c2_reef', c1_cave: 'c2_undersea' }[n.train] })));
 const BEAT_QUEST_MAPS = Object.freeze({
   1: Object.freeze({ pic: BEAT_QUEST_MAP_PIC, nodes: BEAT_QUEST_MAP_CH1 }),
-  2: Object.freeze({ pic: 'images/story-bg/monhero_night.jpg', nodes: BEAT_QUEST_MAP_CH2 }),
+  2: Object.freeze({ pic: 'images/story-bg/bq_harbor_town.jpg', nodes: BEAT_QUEST_MAP_CH2 }),
 });
 const beatQuestMapOf = (chNo) => BEAT_QUEST_MAPS[chNo] || BEAT_QUEST_MAPS[1];
 const beatQuestMapPath = (wide, nodes = BEAT_QUEST_MAP_CH1) => nodes.filter((n) => n.ep).map((n) => `${wide ? n.wx : n.x},${wide ? n.wy : n.y}`).join(' ');

@@ -126,7 +126,9 @@ const SHOTS = CHN > 1 ? [
       const bg = r.querySelector('[data-story-bg]');
       const bgUrl = bg ? (getComputedStyle(bg).backgroundImage || '') : '';
       return { step: Number(r.getAttribute('data-story-step')), opening: r.hasAttribute('data-story-opening'),
-        face: im ? { src: im.getAttribute('src') || '', ok: im.complete && im.naturalWidth > 0 } : null, bgUrl };
+        face: im ? { src: im.getAttribute('src') || '', ok: im.complete && im.naturalWidth > 0 } : null, bgUrl,
+      // 名前の記号が画面に残っていないか(場面の文・台詞・題の札・回想の題。2026-12-13 社長「{name}の布団」)
+      raw: (/\{[a-zA-Z_]+\}|<あなた>/.exec(r.innerText || '') || [])[0] || '' };
     });
     const next = () => page.evaluate(() => { const b = [...document.querySelectorAll('[data-event-story] [data-story-buttons] button')].find((x) => x.textContent.trim() === '次へ'); if (b) b.click(); else document.querySelector('[data-event-story] [data-story-sheet]')?.click(); });
     for (const no of EPS) {
@@ -137,7 +139,7 @@ const SHOTS = CHN > 1 ? [
       if (!ok) { await page.keyboard.press('Escape').catch(() => {}); continue; }
       await page.waitForTimeout(700);
       const shots = SHOTS.filter((s) => s[0] === no);
-      const badFaces = new Set();
+      const badFaces = new Set(), rawMarks = new Set();
       let reachedEnd = false, last = -1;
       const t0 = Date.now();
       while (Date.now() - t0 < 150000) {
@@ -149,6 +151,7 @@ const SHOTS = CHN > 1 ? [
           if (line && line.who && !line.band) await page.waitForTimeout(150);
           const st2 = await stateOf();
           if (line && line.who && !line.band && st2 && st2.face && !st2.face.ok) badFaces.add(line.who);
+          if (st2 && st2.raw) rawMarks.add(`${st.step}行目 ${st2.raw}`);
           const sh = shots.find((s) => s[1] === st.step);
           if (sh && SHOT_DIR) { await page.waitForTimeout(1100); await page.screenshot({ path: path.join(SHOT_DIR, `${sh[2]}-${W}x${H}.png`) }); }
           if (st.step >= script.length - 1) { reachedEnd = true; }
@@ -159,6 +162,7 @@ const SHOTS = CHN > 1 ? [
       }
       check(`第${no}話を最後まで送れる(${script.length}行)`, reachedEnd, `止まった行 ${last}`);
       check(`第${no}話の顔の絵が読めている`, badFaces.size === 0, [...badFaces].join('・'));
+      check(`第${no}話の画面に名前の記号({name} など)が残っていない`, rawMarks.size === 0, [...rawMarks].slice(0, 4).join(' / '));
       // 開いたままなら閉じる
       await page.evaluate(() => { const r = document.querySelector('[data-event-story]'); if (!r) return; const b = [...r.querySelectorAll('button')].find((x) => /^(スキップ|閉じる|とじる)/.test((x.textContent || '').trim())); if (b) b.click(); });
       await page.waitForTimeout(600);

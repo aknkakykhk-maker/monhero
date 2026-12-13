@@ -11589,9 +11589,9 @@ const STORY_GUEST_SPEAKERS = [
   // ビートクエスト第1章のハーモニア城の王様。顔はチャッピー作の原本 tools/art-sources/beat-quest/received/guests/king/king_face.png(1254四方・透過)を、縮めず余白・透過もそのままで入れた(ほかの話し手の顔と寄りがそろっていた・2026-12-12)
   { id: 'npc_king', name: '王様', role: 'ゲスト', speakBottom: true, emoji: '👑', accent: '#facc15', image: 'images/story-guests/king_face.png', expressions: [], defaultExpression: 'normal' },
   // ビートクエスト第2章「港町ミナトーン」の劇中の話し手(2026-12-13 社長「台本のまま作り始める」)。
-  //   ミーアは台本の決め(マスモンのミーアの絵に名札)。あつの父・漁師は絵が無いので、今ある顔の絵の仮置き(新しい顔の絵が届いたら差し替える)
-  { id: 'npc_inn', name: 'あつの父', role: 'ゲスト', speakBottom: true, emoji: '🛏️', accent: '#f59e0b', image: 'images/monster-icons/face/ham.png', expressions: [], defaultExpression: 'normal' },
-  { id: 'npc_net', name: '漁師', role: 'ゲスト', speakBottom: true, emoji: '🎣', accent: '#38bdf8', image: 'images/monster-icons/face/suezo.png', expressions: [], defaultExpression: 'normal' },
+  //   ミーアは台本の決め(マスモンのミーアの絵に名札)。あつの父・漁師は社長「今ある素材でつくって」で、今ある人の顔から選んだ(あつの父=黒羽の顔・漁師=事件簿の祖父の顔)
+  { id: 'npc_inn', name: 'あつの父', role: 'ゲスト', speakBottom: true, emoji: '🛏️', accent: '#f59e0b', image: 'images/story-guests/kuroba_face.png', expressions: [], defaultExpression: 'normal' },
+  { id: 'npc_net', name: '漁師', role: 'ゲスト', speakBottom: true, emoji: '🎣', accent: '#38bdf8', image: 'images/story-guests/grandfather_face.png', expressions: [], defaultExpression: 'normal' },
   { id: 'npc_mia', name: 'ミーア', role: 'ゲスト', speakBottom: true, emoji: '🎤', accent: '#f9a8d4', image: 'images/monster-icons/face/mia.png', expressions: [], defaultExpression: 'normal' },
   { id: 'mochimaru', name: 'もちまる', role: 'ゲスト', speakBottom: true, emoji: '🍡', accent: '#fca5a5', image: 'images/monster-icons/face/mocchi.png', expressions: [], defaultExpression: 'normal' },
   { id: 'kuroba', name: '黒羽', role: 'ゲスト', speakBottom: true, emoji: '🕰️', accent: '#94a3b8', image: 'images/story-guests/kuroba_face.png', expressions: [], defaultExpression: 'normal' },
@@ -14672,9 +14672,10 @@ const BEAT_QUEST_STORY_BGM = Object.freeze({
   boss: 'melo_against_my_own_shadow', // ボスの前
   farewell: 'melo_matane_no_atode', // 別れ・さみしい
   festival: 'melo_coconatsu', // 祭り
+  sea: 'kaze_ga_soyogu', // 第2章第10話 歌が戻る行「海の旋律」(社長「今ある素材でつくって」→ 今ある曲から、やわらかく海風の合う曲)
 });
-// '<海の旋律・仮>' … 第2章第10話の歌が戻る行。専用の曲がまだ無いので、祭りの曲を仮に鳴らす
-const BEAT_QUEST_STORY_BGM_HOLD = Object.freeze({ default: 'plaza', '<静かな曲・仮>': 'calm', '<祭りの曲・仮>': 'festival', '<海の旋律・仮>': 'festival' });
+// '<海の旋律・仮>' … 第2章第10話の歌が戻る行。今ある曲「風がそよぐ場所」を鳴らす
+const BEAT_QUEST_STORY_BGM_HOLD = Object.freeze({ default: 'plaza', '<静かな曲・仮>': 'calm', '<祭りの曲・仮>': 'festival', '<海の旋律・仮>': 'sea' });
 // 話ごとの [始まりの色, 終わりの色]
 // 話の番号は章をまたいだ通し番号(第1章 1〜10・第2章 11〜20。物語の進み具合 mh_beat_quest_story_v1 の番号と同じ)
 const BEAT_QUEST_STORY_MOOD = Object.freeze({ 1: ['title', 'bright'], 2: ['calm', 'field'], 3: ['bright', 'bright'], 4: ['field', 'bright'], 5: ['field', 'bright'], 6: ['bright', 'farewell'], 7: ['tense', 'tense'], 8: ['tense', 'bright'], 9: ['festival', 'bright'], 10: ['tense', 'bright'],
@@ -14687,14 +14688,31 @@ const BEAT_QUEST_STORY_BG = Object.freeze({
   '<tambourine_village・仮>': 'bq_village_day', '<tambourine_village_night・仮>': 'bq_village_night', '<tambourine_village_festival・仮>': 'bq_village_festival',
   '<village_inn・仮>': 'bq_inn_room', '<windmill_hill・仮>': 'bq_windmill_hill', '<wheat_maze・仮>': 'bq_wheat_maze',
   '<whisper_cave・仮>': 'bq_whisper_cave', '<rock_field・仮>': 'bq_watchtower', '<great_rock・仮>': 'bq_great_rock',
-  // 第2章(2026-12-13)。港町の背景はまだ無いので、今ある絵の仮置き(新しい絵が届いたら右側だけ差し替える)
-  '<rock_bridge・仮>': 'bq_great_rock', '<lighthouse・仮>': 'bq_watchtower', '<harbor_inn・仮>': 'monhero_town', '<pier・仮>': 'monhero_town',
-  '<library・仮>': 'bq_town_shop', '<harbor_inn_night・仮>': 'bq_inn_room', '<breakwater_dawn・仮>': 'monhero_plaza_evening',
-  '<undersea_passage・仮>': 'bq_whisper_cave', '<undersea_hall・仮>': 'dark_void',
+  // 第2章(2026-12-13 社長「今ある素材でつくって」)。今ある背景から tools/image/make-bq-ch2-bg.js で作った港町の背景(data/breeder.js の bq_harbor_*)
+  '<rock_bridge・仮>': 'bq_harbor_fog_bridge', '<lighthouse・仮>': 'bq_harbor_lighthouse', '<harbor_inn・仮>': 'bq_harbor_town', '<pier・仮>': 'bq_harbor_pier',
+  '<library・仮>': 'bq_harbor_library', '<harbor_inn_night・仮>': 'bq_harbor_inn_night', '<breakwater_dawn・仮>': 'bq_harbor_breakwater_dawn',
+  '<undersea_passage・仮>': 'bq_harbor_undersea_passage', '<undersea_hall・仮>': 'bq_harbor_undersea_hall',
 });
 // 台本に背景の行が無いが、場所が替わる所(第1話のボスの前 = 城の地下)
-//   第2章: 第3話の宿屋・第6話の仲間の話(宿の食堂)= 宿の部屋 / 第9話の寄り道(宿の前)= 町
-const BEAT_QUEST_STORY_PART_BG = Object.freeze({ 1: Object.freeze({ boss: 'bq_castle_cellar' }), 13: Object.freeze({ inn: 'bq_inn_room' }), 16: Object.freeze({ companion: 'bq_inn_room' }), 19: Object.freeze({ side: 'monhero_town' }) });
+//   第2章: 台本に背景の行が無いが場所が替わる所(宿屋・寄り道・仲間の話・ボスの前)。前の場面の背景を引き継がないよう、替わる所はみな書く
+const BEAT_QUEST_STORY_PART_BG = Object.freeze({ 1: Object.freeze({ boss: 'bq_castle_cellar' }),
+  13: Object.freeze({ inn: 'bq_harbor_inn_night', side: 'bq_harbor_town', boss: 'bq_harbor_town' }),
+  14: Object.freeze({ side: 'bq_harbor_library', boss: 'bq_harbor_library' }),
+  15: Object.freeze({ side: 'bq_harbor_lighthouse', boss: 'bq_harbor_pier' }),
+  16: Object.freeze({ companion: 'bq_inn_room', boss: 'bq_harbor_lighthouse' }),
+  17: Object.freeze({ boss: 'bq_harbor_lighthouse_night' }),
+  18: Object.freeze({ side: 'bq_harbor_undersea_passage', boss: 'bq_harbor_undersea_passage' }),
+  19: Object.freeze({ side: 'bq_harbor_town', boss: 'bq_harbor_undersea_passage' }),
+});
+// 台本に背景の行が無いが、場面の文の途中で場所が替わる所(場面の文の頭の字 → 背景)。台本の文は変えずに、ここで背景だけ足す(2026-12-13 社長「港町らしく見えるように」)
+const BEAT_QUEST_STORY_LINE_BG = Object.freeze({
+  14: Object.freeze({ '灯台。ミーア': 'bq_harbor_lighthouse', '桟橋。漁師': 'bq_harbor_pier' }),
+  16: Object.freeze({ '宿へ戻る': 'bq_harbor_town' }),
+  17: Object.freeze({ '灯台の階段には': 'bq_harbor_lighthouse_night' }),
+  18: Object.freeze({ '潮が引いた岩場': 'bq_harbor_fog_bridge', '門の先は、海の底': 'bq_harbor_undersea_hall' }),
+  19: Object.freeze({ '宿へ戻る': 'bq_harbor_town' }),
+  20: Object.freeze({ '霧が晴れて': 'bq_harbor_town' }),
+});
 // 章の一覧と、通し番号 → 章と章の中の話(章を足すときは、ここに1行)
 const beatQuestStoryChapters = () => [typeof BEAT_QUEST_STORY_CH1 === 'object' ? BEAT_QUEST_STORY_CH1 : null, typeof BEAT_QUEST_STORY_CH2 === 'object' ? BEAT_QUEST_STORY_CH2 : null].filter(Boolean);
 const beatQuestStoryLocate = (no) => {
@@ -14720,6 +14738,7 @@ const beatQuestStoryLines = (no, which) => {
     let bg = l && l.bg;
     if (typeof bg === 'string' && BEAT_QUEST_STORY_BG[bg]) bg = BEAT_QUEST_STORY_BG[bg];
     else if (i === 0 && part && !bg && BEAT_QUEST_STORY_PART_BG[no] && BEAT_QUEST_STORY_PART_BG[no][part]) bg = BEAT_QUEST_STORY_PART_BG[no][part];
+    if (!bg && l && typeof l.fxText === 'string' && BEAT_QUEST_STORY_LINE_BG[no]) { const k = Object.keys(BEAT_QUEST_STORY_LINE_BG[no]).find((x) => l.fxText.startsWith(x)); if (k) bg = BEAT_QUEST_STORY_LINE_BG[no][k]; }
     out.push(bgm !== (l && l.bgm) || bg !== (l && l.bg) ? { ...l, bgm, ...(bg ? { bg } : {}) } : l);
   });
   const pick = (k) => ep[k];

@@ -63,6 +63,17 @@ const STORY_BG_BQ_WHEAT_MAZE = "images/story-bg/bq_wheat_maze.jpg?v=22787612c3a0
 const STORY_BG_BQ_WHISPER_CAVE = "images/story-bg/bq_whisper_cave.jpg?v=1cbc24193051"; // ささやきの洞くつ
 const STORY_BG_BQ_WATCHTOWER = "images/story-bg/bq_watchtower.jpg?v=cda61e868914"; // 岩の原と見張り塔
 const STORY_BG_BQ_GREAT_ROCK = "images/story-bg/bq_great_rock.jpg?v=73b81bcf3fbe"; // 草原の大岩
+// ビートクエスト第2章「港町ミナトーン」の背景(2026-12-13 社長「今ある素材でつくって」)。今ある背景から tools/image/make-bq-ch2-bg.js が作る(新しく描いていない)
+const STORY_BG_BQ_HARBOR_FOG_BRIDGE = "images/story-bg/bq_harbor_fog_bridge.jpg?v=80a6c39a0431"; // 岩の橋の霧
+const STORY_BG_BQ_HARBOR_LIGHTHOUSE = "images/story-bg/bq_harbor_lighthouse.jpg?v=c81ba72e70ef"; // 灯台(昼)
+const STORY_BG_BQ_HARBOR_LIGHTHOUSE_NIGHT = "images/story-bg/bq_harbor_lighthouse_night.jpg?v=66a0d348e893"; // 灯台(夜)
+const STORY_BG_BQ_HARBOR_TOWN = "images/story-bg/bq_harbor_town.jpg?v=fc721da08696"; // 港町・宿の前
+const STORY_BG_BQ_HARBOR_PIER = "images/story-bg/bq_harbor_pier.jpg?v=e20ed216739b"; // 桟橋(夕方)
+const STORY_BG_BQ_HARBOR_LIBRARY = "images/story-bg/bq_harbor_library.jpg?v=0a6827ca65d0"; // 図書館
+const STORY_BG_BQ_HARBOR_INN_NIGHT = "images/story-bg/bq_harbor_inn_night.jpg?v=4e0e971d31ba"; // 宿の夜の部屋
+const STORY_BG_BQ_HARBOR_BREAKWATER_DAWN = "images/story-bg/bq_harbor_breakwater_dawn.jpg?v=3ab3e1f3c90e"; // 防波堤の明け方
+const STORY_BG_BQ_HARBOR_UNDERSEA_PASSAGE = "images/story-bg/bq_harbor_undersea_passage.jpg?v=b9a993f46860"; // 海底通路
+const STORY_BG_BQ_HARBOR_UNDERSEA_HALL = "images/story-bg/bq_harbor_undersea_hall.jpg?v=939e594c6097"; // 海底の広間
 const STORY_SCENE_IMAGES = Object.freeze({
   monsuc_gate: STORY_BG_MONSUC_GATE,
   // ビートクエスト第1章(台本の bg は bq_<名前>)
@@ -80,6 +91,17 @@ const STORY_SCENE_IMAGES = Object.freeze({
   bq_whisper_cave: STORY_BG_BQ_WHISPER_CAVE,
   bq_watchtower: STORY_BG_BQ_WATCHTOWER,
   bq_great_rock: STORY_BG_BQ_GREAT_ROCK,
+  // ビートクエスト第2章
+  bq_harbor_fog_bridge: STORY_BG_BQ_HARBOR_FOG_BRIDGE,
+  bq_harbor_lighthouse: STORY_BG_BQ_HARBOR_LIGHTHOUSE,
+  bq_harbor_lighthouse_night: STORY_BG_BQ_HARBOR_LIGHTHOUSE_NIGHT,
+  bq_harbor_town: STORY_BG_BQ_HARBOR_TOWN,
+  bq_harbor_pier: STORY_BG_BQ_HARBOR_PIER,
+  bq_harbor_library: STORY_BG_BQ_HARBOR_LIBRARY,
+  bq_harbor_inn_night: STORY_BG_BQ_HARBOR_INN_NIGHT,
+  bq_harbor_breakwater_dawn: STORY_BG_BQ_HARBOR_BREAKWATER_DAWN,
+  bq_harbor_undersea_passage: STORY_BG_BQ_HARBOR_UNDERSEA_PASSAGE,
+  bq_harbor_undersea_hall: STORY_BG_BQ_HARBOR_UNDERSEA_HALL,
   monsuc_home: STORY_BG_MONSUC_HOME,
   monsuc_waterfall: STORY_BG_MONSUC_WATERFALL,
   monsuc_debut: STORY_BG_MONSUC_DEBUT,

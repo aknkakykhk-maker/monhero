@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: 411123e095e50432
+// generated-sha256: 70dd8e873f6455df
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -109,6 +109,12 @@ const MH_SMALL_ART=Object.freeze({
   'images/story-bg/bq_windmill_hill.jpg':'images/small-art/story-bg/bq_windmill_hill.jpg',
   'images/story-bg/bq_wheat_maze.jpg':'images/small-art/story-bg/bq_wheat_maze.jpg',
   'images/story-bg/bq_whisper_cave.jpg':'images/small-art/story-bg/bq_whisper_cave.jpg',
+  // 第2章「港町ミナトーン」の地図と修行の場(2026-12-13)
+  'images/story-bg/bq_harbor_town.jpg':'images/small-art/story-bg/bq_harbor_town.jpg',
+  'images/story-bg/bq_harbor_breakwater_dawn.jpg':'images/small-art/story-bg/bq_harbor_breakwater_dawn.jpg',
+  'images/story-bg/bq_harbor_pier.jpg':'images/small-art/story-bg/bq_harbor_pier.jpg',
+  'images/story-bg/bq_harbor_lighthouse_night.jpg':'images/small-art/story-bg/bq_harbor_lighthouse_night.jpg',
+  'images/story-bg/bq_harbor_undersea_passage.jpg':'images/small-art/story-bg/bq_harbor_undersea_passage.jpg',
   'images/home/market-scene.webp':'images/small-art/home/market-scene.webp',
   'images/home/temple-scene.webp':'images/small-art/home/temple-scene.webp',
   'images/home/management-scene.webp':'images/small-art/home/management-scene.webp',
@@ -78747,12 +78753,12 @@ const BEAT_QUEST_TRAIN_SPOTS = Object.freeze({
     Object.freeze({ id: 'c1_wheat', name: '麦畑の迷路', lord: '迷路の主', after: 5, lv: 7, pic: 'images/story-bg/bq_wheat_maze.jpg', foes: Object.freeze(['Ham', 'Mocchi', 'Suezo']) }),
     Object.freeze({ id: 'c1_cave', name: 'ささやきの洞くつ', lord: '洞くつの主', after: 7, lv: 9, pic: 'images/story-bg/bq_whisper_cave.jpg', foes: Object.freeze(['Ghost', 'Plant', 'Spooky']) }),
   ]),
-  // 第2章 港町ミナトーン(2026-12-13)。after・lv は通し番号(第2章第1話 = 11)。港の絵はまだ無いので、絵は今ある背景の小さい版の仮置き
+  // 第2章 港町ミナトーン(2026-12-13)。after・lv は通し番号(第2章第1話 = 11)。絵は今ある背景から作った港町の絵(tools/image/make-bq-ch2-bg.js)の小さい版
   2: Object.freeze([
-    Object.freeze({ id: 'c2_breakwater', name: '霧の防波堤', lord: '防波堤の主', after: 11, lv: 13, pic: 'images/story-bg/monhero_plaza_evening.jpg', foes: Object.freeze(['Undine', 'Oboro', 'Ark']) }),
-    Object.freeze({ id: 'c2_pier', name: '桟橋の裏', lord: '桟橋の主', after: 14, lv: 15, pic: 'images/story-bg/forest_morning.jpg', foes: Object.freeze(['Oboro', 'Tiger', 'MelWhip']) }),
-    Object.freeze({ id: 'c2_reef', name: '夜の岩場', lord: '岩場の主', after: 15, lv: 17, pic: 'images/story-bg/monhero_night.jpg', foes: Object.freeze(['Snegurochka', 'Undine', 'Tiger']) }),
-    Object.freeze({ id: 'c2_undersea', name: '海底のほら穴', lord: 'ほら穴の主', after: 17, lv: 19, pic: 'images/story-bg/bq_whisper_cave.jpg', foes: Object.freeze(['Ark', 'Snegurochka', 'Yaobikuni']) }),
+    Object.freeze({ id: 'c2_breakwater', name: '霧の防波堤', lord: '防波堤の主', after: 11, lv: 13, pic: 'images/story-bg/bq_harbor_breakwater_dawn.jpg', foes: Object.freeze(['Undine', 'Oboro', 'Ark']) }),
+    Object.freeze({ id: 'c2_pier', name: '桟橋の裏', lord: '桟橋の主', after: 14, lv: 15, pic: 'images/story-bg/bq_harbor_pier.jpg', foes: Object.freeze(['Oboro', 'Tiger', 'MelWhip']) }),
+    Object.freeze({ id: 'c2_reef', name: '夜の岩場', lord: '岩場の主', after: 15, lv: 17, pic: 'images/story-bg/bq_harbor_lighthouse_night.jpg', foes: Object.freeze(['Snegurochka', 'Undine', 'Tiger']) }),
+    Object.freeze({ id: 'c2_undersea', name: '海底のほら穴', lord: 'ほら穴の主', after: 17, lv: 19, pic: 'images/story-bg/bq_harbor_undersea_passage.jpg', foes: Object.freeze(['Ark', 'Snegurochka', 'Yaobikuni']) }),
   ]),
 });
 const beatQuestTrainSpot = (id) => Object.values(BEAT_QUEST_TRAIN_SPOTS).flat().find((x) => x.id === id) || null;
@@ -78794,11 +78800,11 @@ const BEAT_QUEST_MAP_CH1 = Object.freeze([
   Object.freeze({ train: 'c1_gate', x: 82, y: 91, wx: 7, wy: 20 }), Object.freeze({ train: 'c1_windmill', x: 84, y: 55, wx: 37, wy: 86 }),
   Object.freeze({ train: 'c1_wheat', x: 12, y: 38, wx: 51, wy: 14 }), Object.freeze({ train: 'c1_cave', x: 86, y: 21, wx: 70, wy: 88 }),
 ]);
-// 第2章(2026-12-13): 並びは第1章と同じ形(話の番号は通し 11〜20)。絵は港の絵が届くまで夜の町の仮置き
+// 第2章(2026-12-13): 並びは第1章と同じ形(話の番号は通し 11〜20)。絵は今ある背景から作った港町の絵
 const BEAT_QUEST_MAP_CH2 = Object.freeze(BEAT_QUEST_MAP_CH1.map((n) => Object.freeze(n.ep ? { ...n, ep: n.ep + 10 } : { ...n, train: { c1_gate: 'c2_breakwater', c1_windmill: 'c2_pier', c1_wheat: 'c2_reef', c1_cave: 'c2_undersea' }[n.train] })));
 const BEAT_QUEST_MAPS = Object.freeze({
   1: Object.freeze({ pic: BEAT_QUEST_MAP_PIC, nodes: BEAT_QUEST_MAP_CH1 }),
-  2: Object.freeze({ pic: 'images/story-bg/monhero_night.jpg', nodes: BEAT_QUEST_MAP_CH2 }),
+  2: Object.freeze({ pic: 'images/story-bg/bq_harbor_town.jpg', nodes: BEAT_QUEST_MAP_CH2 }),
 });
 const beatQuestMapOf = (chNo) => BEAT_QUEST_MAPS[chNo] || BEAT_QUEST_MAPS[1];
 const beatQuestMapPath = (wide, nodes = BEAT_QUEST_MAP_CH1) => nodes.filter((n) => n.ep).map((n) => `${wide ? n.wx : n.x},${wide ? n.wy : n.y}`).join(' ');
@@ -190032,6 +190038,9 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
         // 画面の真ん中に出る文字(場面の説明・幕開けの題字・終わりの札)も、台詞と同じく言葉と文の切れ目で折る(2026-11-05 社長「真ん中の文字の改行が中途半端なとこがあった」)。
         //   w … 文字の欄の幅(px)・fs … 字の大きさ(px)。かたまりで折れないときは jaWrap の切れ目で、行の長さをそろえて折る
         const storyCenterCap=(w,fs)=>Math.max(4,Math.floor(w/fs-0.2));
+        // 場面の文(帯・fxText)の {name} はプレイヤーの名前にする(地の文なので、助手ごとの呼び方にはしない)。
+        //   2026-12-13 社長(ビートクエスト第2章 第7話「{name}の布団の上を」が記号のまま出ていた)。名前が無いときは「あなた」
+        const storyFxText=(t)=>typeof t==='string'&&t.includes('{name}')?t.split('{name}').join((typeof breederName==='string'&&breederName.trim())||'あなた'):t;
         const storyCenter=(text,w,fs)=>{const t=String(text??'');const cap=storyCenterCap(w,fs);const ch=typeof storyChunkLines==='function'?storyChunkLines(t,cap,3):null;return <span style={ch?{...bubbleWrapStyle(),textWrap:'wrap'}:bubbleWrapStyle()}>{storyLineNodes(t,cap)}</span>;};
         // 字間を広げた題字(「終 わ り」「鍵 の 向 こ う 側 へ」)。最後の字の後ろには字間を付けず、左右の中心をそろえる
         //   (2026-11-22 点検 #7059 回想の締め「終わり」が左へ 8px ずれて見えた・r1119-080。前は左に字間ぶんの余白を足して合わせていた)
@@ -190224,7 +190233,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
               {/* 場面の説明は、幕開けの札が開いてから出し直す(札の裏で動きが終わって、最初の行の説明が見えなかった) */}
               {/* 2026-11-14 社長「早く消えて見逃す」「色が見にくい」(r1114-080): 消さずに次へ進むまで残す。暗い帯を敷き、縁取りの影で明るい背景でも読めるようにした。
                   残すと横向きで台詞の窓に重なって台詞が隠れたので、置き場は「台詞の窓より上の空いている所の真ん中」(窓の高さ --story-sheet-h から) */}
-              {line.fxText&&!storyOpening&&!eventReplay.ending&&<div key={`banner${step}-${eventReplay.opened?1:0}`} data-story-banner data-story-banner-big={line.bandBig?'':undefined} data-story-banner-side={storyFigSide&&!line.bandBig?storyFigSide:undefined} className={`text-center font-black ${line.bandBig?'px-5 py-5 text-[24px] leading-snug':'px-4 py-2.5 text-[17px]'}`} style={{position:'absolute',top:storyStillImg?'calc(env(safe-area-inset-top) + 42px)':'max(44px, calc((100% - var(--story-sheet-h, 50%)) / 2))',left:'50%',width:'calc(100% - 32px)',maxWidth:'26rem',color:'#fff',background:'rgba(2,6,23,.74)',border:`1px solid rgba(${fxColors[fx]||'255,255,255'},.45)`,borderRadius:14,boxShadow:'0 4px 18px rgba(0,0,0,.45)',textShadow:`0 0 2px #000, 0 1px 3px rgba(0,0,0,.95), 0 0 12px rgba(${fxColors[fx]||'255,255,255'},.75)`,animation:storyStillImg?'storyBanner .7s ease-out both, storyStillBannerAway .8s ease-in 4.2s forwards':'storyBanner .7s ease-out both',...(line.bandBig?{color:'#fde68a',background:'linear-gradient(180deg, rgba(40,8,12,.92), rgba(2,6,23,.92))',border:'2px solid #f0c96c',boxShadow:'0 0 0 2px rgba(107,18,24,.9), 0 0 28px rgba(240,201,108,.55), 0 6px 22px rgba(0,0,0,.6)'}:{})}}>{storyCenter(line.fxText,storyBoxW-(line.bandBig?80:64)-(line.bandBig?0:storyFigSideW),line.bandBig?24:17)}</div>}
+              {line.fxText&&!storyOpening&&!eventReplay.ending&&<div key={`banner${step}-${eventReplay.opened?1:0}`} data-story-banner data-story-banner-big={line.bandBig?'':undefined} data-story-banner-side={storyFigSide&&!line.bandBig?storyFigSide:undefined} className={`text-center font-black ${line.bandBig?'px-5 py-5 text-[24px] leading-snug':'px-4 py-2.5 text-[17px]'}`} style={{position:'absolute',top:storyStillImg?'calc(env(safe-area-inset-top) + 42px)':'max(44px, calc((100% - var(--story-sheet-h, 50%)) / 2))',left:'50%',width:'calc(100% - 32px)',maxWidth:'26rem',color:'#fff',background:'rgba(2,6,23,.74)',border:`1px solid rgba(${fxColors[fx]||'255,255,255'},.45)`,borderRadius:14,boxShadow:'0 4px 18px rgba(0,0,0,.45)',textShadow:`0 0 2px #000, 0 1px 3px rgba(0,0,0,.95), 0 0 12px rgba(${fxColors[fx]||'255,255,255'},.75)`,animation:storyStillImg?'storyBanner .7s ease-out both, storyStillBannerAway .8s ease-in 4.2s forwards':'storyBanner .7s ease-out both',...(line.bandBig?{color:'#fde68a',background:'linear-gradient(180deg, rgba(40,8,12,.92), rgba(2,6,23,.92))',border:'2px solid #f0c96c',boxShadow:'0 0 0 2px rgba(107,18,24,.9), 0 0 28px rgba(240,201,108,.55), 0 6px 22px rgba(0,0,0,.6)'}:{})}}>{storyCenter(storyFxText(line.fxText),storyBoxW-(line.bandBig?80:64)-(line.bandBig?0:storyFigSideW),line.bandBig?24:17)}</div>}
             </div>
           )}
           {/* ★ボタンの列はいつも窓の中に出す(2026-10-27 844×390 の横向きで、台詞が5行になると「次へ」「スキップ」が画面の外へ出て押せなかった)。
