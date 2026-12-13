@@ -2236,6 +2236,15 @@ const beatQuestEffOf = rate => {
   const x = Math.max(0, Math.min(1, (r - 0.15) / 0.75));
   return Math.round(Math.pow(x, 0.8) * 1000) / 1000;
 };
+const BEAT_QUEST_SAE = Object.freeze({
+  marv: 0.25,
+  just: 0.15
+});
+const beatQuestSaeOf = p => {
+  const marv = p && Number.isFinite(p.marv) ? Math.max(0, Math.min(1, p.marv)) : 0;
+  const just = p && Number.isFinite(p.just) ? Math.max(0, Math.min(marv, p.just)) : 0;
+  return BEAT_QUEST_SAE.marv * marv + BEAT_QUEST_SAE.just * just;
+};
 const BEAT_QUEST_RATE_W_SURE = Object.freeze({
   ...BEAT_QUEST_RATE_W,
   GREAT: 0.85,
@@ -2258,11 +2267,13 @@ const beatQuestPerfOf = (result, habit) => {
     if (c) jc[k] = c;
   }
   const full = n > 0 && !!result && result.fullCombo === true && result.cleared !== false;
+  const just = Math.min(marv, Math.max(0, Math.floor(Number(result && result.precise) || 0)));
   return {
     rate: n > 0 ? w / n : 0,
     crit: habit === 'crit' && n > 0 && marv / n >= BEAT_QUEST_CRIT_MARV,
     jc,
     marv: n > 0 ? Math.min(1, marv / n) : 0,
+    just: n > 0 ? Math.min(1, just / n) : 0,
     full
   };
 };
@@ -2420,6 +2431,13 @@ const beatQuestFoeAim = st => {
   });
   return i0;
 };
+const beatQuestLessonOf = st => {
+  const no = st && st.run ? Number(st.run.story) || 0 : 0;
+  return {
+    hpFloor: no === 1 ? 1 : 0,
+    foeAtk: no === 2 && st.run.step === 0 ? 0.5 : 1
+  };
+};
 const beatQuestTurnApply = (st0, perf, techId) => {
   const st = JSON.parse(JSON.stringify(st0));
   const now = beatQuestTurnNow(st);
@@ -2474,7 +2492,7 @@ const beatQuestTurnApply = (st0, perf, techId) => {
         v: healed
       });
     } else {
-      const dmg = Math.round(m.atk * (t ? t.power : 10) * 0.5 * (0.5 + r) * habitMul * gearMul);
+      const dmg = Math.round(m.atk * (t ? t.power : 10) * 0.5 * (0.5 + r + beatQuestSaeOf(p)) * habitMul * gearMul);
       st.foe.hp = Math.max(0, st.foe.hp - dmg);
       st.dealt += dmg;
       const drain = !!(t && t.habit === 'drain' && r >= 0.6);
@@ -2510,17 +2528,18 @@ const beatQuestTurnApply = (st0, perf, techId) => {
     const guardUp = Math.max(0, ...up.map(x => x.fx && x.fx.guardUp || 0));
     const foeHurt = up.reduce((n, x) => n + (x.fx && x.fx.foeHurt || 0), 0);
     const power = Math.round((t ? t.power : 15) * 2.2 * BEAT_QUEST_FOE_HURT * st.foe.atk * BEAT_QUEST_TIER_POWER.atk[beatQuestTierOf(st.tier)] * (drained ? 0.75 : 1) * (1 + foeHurt));
-    const hurt = Math.round(power * (1 - r) / beatQuestGuardDiv(guardUp));
+    const lesson = beatQuestLessonOf(st);
+    const hurt = Math.round(power * lesson.foeAtk * (1 - r) / beatQuestGuardDiv(guardUp));
     if (target === 'all') {
       const each = Math.round(hurt / 3);
       st.members.forEach(m => {
-        if (m.hp > 0) m.hp = Math.max(0, m.hp - each);
+        if (m.hp > 0) m.hp = Math.max(lesson.hpFloor, m.hp - each);
       });
     }
     let aim = -1;
     if (target !== 'all') {
       aim = beatQuestFoeAim(st);
-      st.members[aim].hp = Math.max(0, st.members[aim].hp - hurt);
+      st.members[aim].hp = Math.max(lesson.hpFloor, st.members[aim].hp - hurt);
     }
     st.log.push({
       k: 'foe',
@@ -4383,6 +4402,7 @@ const beatQuestPredictAlly = (b, i, tech) => {
     base: 1,
     crit: tech.habit === 'crit',
     marv: 1,
+    just: 1,
     full: true
   }, tech.id);
   if (!lo || !hi) return null;
