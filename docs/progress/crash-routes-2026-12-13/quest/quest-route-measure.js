@@ -246,7 +246,8 @@ const screenOf = () => {
   const entryPoint = async () => {
     const inf = await infraTool(browser).catch(() => ({})); const tot = await totals(browser).catch(() => ({}));
     const c = await page.evaluate(() => window.__mhCanvasMade || 0).catch(() => 0);
-    return { rendNoBuf: (tot.rend || 0) - (inf.buf || 0), all: tot.all || 0, malloc: inf.malloc || 0, img: inf.img || 0, gpuP: tot.gpuP || 0, ctx2d: c };
+    const au = await page.evaluate(() => { try { const d = Audio_.diagnose(); return { n: d.decodeCount, mb: d.decodedMB, songs: d.songBufferNames }; } catch (e) { return null; } }).catch(() => null);
+    return { rendNoBuf: (tot.rend || 0) - (inf.buf || 0), all: tot.all || 0, malloc: inf.malloc || 0, img: inf.img || 0, gpuP: tot.gpuP || 0, ctx2d: c, au };
   };
   const playOne = async () => {
     const pre = ENTRY ? await entryPoint() : null;
@@ -271,7 +272,7 @@ const screenOf = () => {
     await closeOverlays();
     for (const n of info.notes) { const d = dirs.find(([t, sub]) => Math.abs(t - n.timeMs) < 2 && sub === n.subLane); if (d) { n.flickDir = d[2]; n.type = 'FLICK'; } }
     await page.evaluate(HANDS, [from, info.notes]).catch(() => {});
-    if (ENTRY) { await page.waitForTimeout(1200); const post = await entryPoint(); const e = { t: sec(), dRend: post.rendNoBuf - pre.rendNoBuf, dAll: post.all - pre.all, dMalloc: post.malloc - pre.malloc, dImg: post.img - pre.img, dGpuP: post.gpuP - pre.gpuP, canvas: post.ctx2d - pre.ctx2d, rendAt: post.rendNoBuf }; entries.push(e); console.log(`      演奏に入る瞬間: 描画−buf ${e.dRend >= 0 ? '+' : ''}${e.dRend}MB(入った直後 ${e.rendAt}MB)・全体 ${e.dAll >= 0 ? '+' : ''}${e.dAll}・malloc ${e.dMalloc >= 0 ? '+' : ''}${e.dMalloc}・絵 ${e.dImg >= 0 ? '+' : ''}${e.dImg}・GPU ${e.dGpuP >= 0 ? '+' : ''}${e.dGpuP}・2Dの canvas ${e.canvas} 枚`); }
+    if (ENTRY) { await page.waitForTimeout(1200); const post = await entryPoint(); const e = { t: sec(), dRend: post.rendNoBuf - pre.rendNoBuf, dAll: post.all - pre.all, dMalloc: post.malloc - pre.malloc, dImg: post.img - pre.img, dGpuP: post.gpuP - pre.gpuP, canvas: post.ctx2d - pre.ctx2d, rendAt: post.rendNoBuf, decN: post.au && pre.au ? post.au.n - pre.au.n : null, decMB: post.au && pre.au ? post.au.mb - pre.au.mb : null, songs: post.au ? post.au.songs : null }; entries.push(e); console.log(`      演奏に入る瞬間: 描画−buf ${e.dRend >= 0 ? '+' : ''}${e.dRend}MB(入った直後 ${e.rendAt}MB)・全体 ${e.dAll >= 0 ? '+' : ''}${e.dAll}・malloc ${e.dMalloc >= 0 ? '+' : ''}${e.dMalloc}・絵 ${e.dImg >= 0 ? '+' : ''}${e.dImg}・GPU ${e.dGpuP >= 0 ? '+' : ''}${e.dGpuP}・2Dの canvas ${e.canvas} 枚・音を解いた ${e.decN} 回 ${e.decMB}MB ${JSON.stringify(e.songs)}`); }
     await page.waitForSelector('[data-rhythm-play-area]', { state: 'detached', timeout: 180000 }).catch(() => {});
     await page.evaluate(() => { window.__mhFrozen = null; }).catch(() => {});
     curLabel = '戦い';
