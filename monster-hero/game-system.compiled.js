@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 9a57b7743d3e3759
+// source-sha256: 8f1dba747e57b993
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -75980,6 +75980,7 @@ const BEAT_QUEST_SPECIES = Object.freeze({
     el: 'fire',
     atk: 14,
     hp: 110,
+    spd: 52,
     skill: 'blast',
     skillName: 'モッチ砲'
   }),
@@ -75988,6 +75989,7 @@ const BEAT_QUEST_SPECIES = Object.freeze({
     el: 'water',
     atk: 16,
     hp: 90,
+    spd: 58,
     skill: 'blast',
     skillName: '雷撃'
   }),
@@ -75996,6 +75998,7 @@ const BEAT_QUEST_SPECIES = Object.freeze({
     el: 'wind',
     atk: 12,
     hp: 80,
+    spd: 60,
     skill: 'heal',
     skillName: 'いやしの風'
   }),
@@ -76004,6 +76007,7 @@ const BEAT_QUEST_SPECIES = Object.freeze({
     el: 'earth',
     atk: 18,
     hp: 140,
+    spd: 42,
     skill: 'blast',
     skillName: '合掌'
   }),
@@ -76012,6 +76016,7 @@ const BEAT_QUEST_SPECIES = Object.freeze({
     el: 'wind',
     atk: 13,
     hp: 85,
+    spd: 54,
     skill: 'stall',
     skillName: 'にらみ'
   }),
@@ -76020,6 +76025,7 @@ const BEAT_QUEST_SPECIES = Object.freeze({
     el: 'earth',
     atk: 12,
     hp: 95,
+    spd: 50,
     skill: 'heal',
     skillName: 'ひと休み'
   }),
@@ -76028,6 +76034,7 @@ const BEAT_QUEST_SPECIES = Object.freeze({
     el: 'wind',
     atk: 16,
     hp: 90,
+    spd: 56,
     skill: 'blast',
     skillName: '堕天のデュエット'
   }),
@@ -76036,6 +76043,7 @@ const BEAT_QUEST_SPECIES = Object.freeze({
     el: 'fire',
     atk: 17,
     hp: 120,
+    spd: 48,
     skill: 'blast',
     skillName: 'パンプキングルーヴ'
   })
@@ -76052,6 +76060,7 @@ const beatQuestSpeciesOf = id => {
   for (const c of id) h = h * 31 + c.charCodeAt(0) >>> 0;
   const atk = Math.max(10, Math.min(20, Math.round(8 + (Number(base.baseAtk) || 140) / 18)));
   const hp = Math.max(70, Math.min(150, Math.round(50 + (Number(base.baseHp) || 500) / 10)));
+  const spd = Math.max(42, Math.min(60, Math.round(28 + (Number(base.baseGuts) || 120) / 5)));
   const skill = (Number(base.baseHp) || 0) >= 700 ? 'heal' : (Number(base.baseGuts) || 0) >= 160 ? 'stall' : 'blast';
   const skillName = base.unique && typeof base.unique.name === 'string' ? base.unique.name.slice(0, 10) : '必殺';
   return Object.freeze({
@@ -76059,6 +76068,7 @@ const beatQuestSpeciesOf = id => {
     el: BEAT_QUEST_ELEMENT_IDS[h % 4],
     atk,
     hp,
+    spd,
     skill,
     skillName
   });
@@ -76135,6 +76145,7 @@ const beatQuestLevelOf = (exp, aw = 0) => {
   };
 };
 const beatQuestStatAt = (base, lv) => Math.round(base * (1 + 0.04 * (Math.max(1, lv) - 1)));
+const beatQuestSpeedAt = (base, lv) => Math.round((Number.isFinite(base) ? base : 50) + (Math.max(1, lv) - 1));
 const beatQuestNormalizeParty = raw => {
   const list = raw && Array.isArray(raw.members) ? raw.members : [];
   const members = Array.from({
@@ -76253,6 +76264,7 @@ const beatQuestMemberStats = m => {
     lv,
     atk: beatQuestStatAt(sp.atk, lv),
     hp: beatQuestStatAt(sp.hp, lv),
+    spd: beatQuestSpeedAt(sp.spd, lv),
     skill: sp.skill,
     skillName: sp.skillName
   };
@@ -77278,7 +77290,7 @@ const BEAT_QUEST_HABIT_NAME = Object.freeze({
   sure: '精密',
   crit: '会心',
   heavy: '重撃',
-  drain: '削り',
+  drain: '弱体',
   eco: '省エネ'
 });
 const beatQuestTechTarget = t => t && (t.kind === 'wise' || Array.isArray(t.dist) && t.dist.includes(3)) ? 'all' : 'one';
@@ -77929,7 +77941,7 @@ const beatQuestTurnStart = ({
       hpMax,
       hp: c,
       guts: BEAT_QUEST_GUTS_MAX,
-      speed: beatQuestSpeedOf(m.sp, st.lv),
+      speed: Number.isFinite(st.spd) ? st.spd : beatQuestSpeedOf(m.sp, st.lv),
       techs: beatQuestLoadout(m.sp, st.lv, saved).map(t => t.id)
     };
   });
@@ -80010,7 +80022,7 @@ const BeatQuestTechSheet = ({
     if (on.length < BEAT_QUEST_TECH_MAX) void beatQuestSetTechs(key, [...on, t.id]);
   };
   return React.createElement(ModalSheet, {
-    title: "技の付け替え",
+    title: "技セット",
     onClose: onClose
   }, React.createElement("style", null, BEAT_QUEST_BATTLE_CSS), React.createElement("div", {
     "data-beat-quest-tech-sheet": true,
@@ -81228,7 +81240,7 @@ const bqgStatsOf = (m, fx) => {
     lv: s.lv,
     atk: Math.max(1, Math.round(s.atk * beatQuestGearAtkMul(fx))),
     hp: Math.max(1, Math.round(s.hp * (1 + (fx.hp || 0)))),
-    speed: beatQuestSpeedOf(m.sp, s.lv),
+    speed: s.spd,
     guard: Math.round((beatQuestGuardDiv(fx.guardUp) - 1) * 100)
   };
 };
@@ -134713,11 +134725,11 @@ const BEAT_HUB_CSS = `
 .mhbh-party{position:absolute;left:4px;right:4px;top:78px;bottom:6px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
 .mhbh-mem{position:relative;min-width:0;padding:0;border:0;background:none;color:#fff;-webkit-tap-highlight-color:transparent}
 .mhbh-mem:active{transform:translateY(3px)}
-.mhbh-mem .art{max-width:none;position:absolute;left:50%;bottom:46px;width:160%;height:calc(80% - 46px);transform:translateX(-50%);object-fit:contain;object-position:50% 100%;pointer-events:none;filter:drop-shadow(0 4px 0 rgba(0,0,0,.35))}
+.mhbh-mem .art{max-width:none;position:absolute;left:50%;bottom:74px;width:160%;height:calc(80% - 74px);transform:translateX(-50%);object-fit:contain;object-position:50% 100%;pointer-events:none;filter:drop-shadow(0 4px 0 rgba(0,0,0,.35))}
 .mhbh-mem.mid{z-index:1}
-.mhbh-mem.mid .art{width:185%;height:calc(92% - 46px)}
-.mhbh-mem .sh{position:absolute;left:10%;right:10%;bottom:42px;height:16px;border-radius:50%;opacity:.7;box-shadow:inset 0 0 0 2px rgba(255,255,255,.7)}
-.mhbh-mem .plate{position:absolute;left:0;right:0;bottom:0;height:44px;display:flex;flex-direction:column;align-items:center;justify-content:center;border-radius:12px;border:1px solid #4b5a8c;background:#141a36;box-shadow:0 3px 0 #070a1a}
+.mhbh-mem.mid .art{width:185%;height:calc(92% - 74px)}
+.mhbh-mem .sh{position:absolute;left:10%;right:10%;bottom:70px;height:16px;border-radius:50%;opacity:.7;box-shadow:inset 0 0 0 2px rgba(255,255,255,.7)}
+.mhbh-mem .plate{position:absolute;left:0;right:0;bottom:0;height:72px;display:flex;flex-direction:column;align-items:center;justify-content:center;border-radius:12px;border:1px solid #4b5a8c;background:#141a36;box-shadow:0 3px 0 #070a1a}
 .mhbh-mem .plate b{max-width:100%;padding:0 4px;font-size:13px;font-weight:900;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .mhbh-mem .plate small{display:flex;align-items:center;gap:4px;font-size:11px;font-weight:700;line-height:1.3;color:#cbd5e1;white-space:nowrap;font-variant-numeric:tabular-nums}
 .mhbh-mem .plate small i{width:8px;height:8px;border-radius:999px}
@@ -134930,6 +134942,59 @@ const BeatQuestMemberArt = ({
     }
   });
 };
+const BEAT_QUEST_STAT_ROW_STYLE = Object.freeze({
+  display: 'grid',
+  gridTemplateColumns: 'repeat(3,minmax(0,1fr))',
+  width: '100%',
+  maxWidth: 120,
+  textAlign: 'center',
+  whiteSpace: 'nowrap',
+  fontVariantNumeric: 'tabular-nums'
+});
+const BEAT_QUEST_STAT_KEY_STYLE = Object.freeze({
+  display: 'block',
+  fontStyle: 'normal',
+  fontSize: 10,
+  fontWeight: 700,
+  lineHeight: 1.2,
+  color: '#94a3b8'
+});
+const BEAT_QUEST_STAT_NUM_STYLE = Object.freeze({
+  display: 'block',
+  fontSize: 11,
+  fontStyle: 'normal',
+  fontWeight: 900,
+  lineHeight: 1.3,
+  color: '#e2e8f0'
+});
+const beatQuestStatsAtLv = (spId, lv) => {
+  const sp = beatQuestSpeciesOf(spId) || BEAT_QUEST_SPECIES.Mocchi;
+  return {
+    atk: beatQuestStatAt(sp.atk, lv),
+    hp: beatQuestStatAt(sp.hp, lv),
+    spd: beatQuestSpeedAt(sp.spd, lv)
+  };
+};
+const BeatQuestStatRow = ({
+  s
+}) => React.createElement("span", {
+  "data-beat-quest-stats": true,
+  style: BEAT_QUEST_STAT_ROW_STYLE
+}, React.createElement("span", null, React.createElement("i", {
+  style: BEAT_QUEST_STAT_KEY_STYLE
+}, "攻撃"), React.createElement("em", {
+  style: BEAT_QUEST_STAT_NUM_STYLE
+}, s.atk)), React.createElement("span", null, React.createElement("i", {
+  style: BEAT_QUEST_STAT_KEY_STYLE
+}, "体力"), React.createElement("em", {
+  style: BEAT_QUEST_STAT_NUM_STYLE
+}, s.hp)), React.createElement("span", {
+  "data-beat-quest-spd": true
+}, React.createElement("i", {
+  style: BEAT_QUEST_STAT_KEY_STYLE
+}, "速さ"), React.createElement("em", {
+  style: BEAT_QUEST_STAT_NUM_STYLE
+}, s.spd)));
 const BeatQuestPickCard = ({
   pick,
   party,
@@ -134953,7 +135018,9 @@ const BeatQuestPickCard = ({
   }, React.createElement(BeatQuestMemberArt, {
     m: pick,
     color: e.color
-  }), React.createElement("b", null, pick.name || beatQuestMonName(pick.sp)), React.createElement("small", null, "Lv.", lv, " ", e.label));
+  }), React.createElement("b", null, pick.name || beatQuestMonName(pick.sp)), React.createElement("small", null, "Lv.", lv, " ", e.label), React.createElement(BeatQuestStatRow, {
+    s: beatQuestStatsAtLv(pick.sp, lv)
+  }));
 };
 const BeatQuestPickSheet = ({
   slot,
@@ -135060,7 +135127,8 @@ const RhythmBeatHubScreen = ({
     className: "mhbh-party"
   }, q.party.members.map((m, i) => {
     const lv = beatQuestLevelOf(m.exp, m.aw),
-      el = BEAT_QUEST_ELEMENTS[beatQuestMemberStats(m).el];
+      ms = beatQuestMemberStats(m),
+      el = BEAT_QUEST_ELEMENTS[ms.el];
     return React.createElement("button", {
       key: i,
       type: "button",
@@ -135084,7 +135152,9 @@ const RhythmBeatHubScreen = ({
       style: {
         background: el.color
       }
-    }), el.label, " Lv.", lv.lv)));
+    }), el.label, " Lv.", lv.lv), React.createElement(BeatQuestStatRow, {
+      s: ms
+    })));
   }))), React.createElement(PlateButton, {
     "data-rhythm-hub-quest": true,
     className: "mhbh-go",
@@ -135249,7 +135319,9 @@ const BeatQuestScreen = ({
     }, BEAT_QUEST_POS_LABEL[i], "のレーン"), React.createElement(BeatQuestMemberArt, {
       m: m,
       color: e.color
-    }), React.createElement("b", null, m.name || beatQuestMonName(m.sp)), React.createElement("small", null, "Lv.", lv.lv, " ", e.label), React.createElement("span", {
+    }), React.createElement("b", null, m.name || beatQuestMonName(m.sp)), React.createElement("small", null, "Lv.", lv.lv, " ", e.label), React.createElement(BeatQuestStatRow, {
+      s: s
+    }), React.createElement("span", {
       className: "bar"
     }, React.createElement("i", {
       style: {
@@ -135262,7 +135334,7 @@ const BeatQuestScreen = ({
     thin: true,
     "data-beat-quest-techs-open": true,
     onClick: () => setTechOpen(true)
-  }, "技の付け替え"), React.createElement(PlateButton, {
+  }, "技セット"), React.createElement(PlateButton, {
     thin: true,
     "data-beat-quest-story-open": true,
     onClick: () => setStoryOpen(true)
