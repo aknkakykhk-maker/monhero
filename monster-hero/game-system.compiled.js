@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 6dee3fa47bfcff6d
+// source-sha256: be0d105e2b6321b0
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -10758,10 +10758,12 @@ const Audio_ = (() => {
         await prepareAt(at);
         startSource(at);
       }
+      const startAt = !autoStart && atSeconds > 0 && atSeconds < duration ? atSeconds : 0;
+      if (startAt > 0) await prepareAt(startAt);
       return {
         start: () => {
           if (playing || stopped || naturallyEnded) return playing;
-          return startSource(0);
+          return startSource(startAt);
         },
         started: () => playing,
         songTimeMs: () => songTimeSeconds() * 1000,
@@ -54014,7 +54016,7 @@ const RhythmTapTest = ({
     if (!tutorial && !calibrating && dungeonRef.current && dungeonRef.current.quest && typeof beatQuestOnJudge === 'function') {
       const q = dungeonRef.current.quest;
       run.life = beatQuestOnJudge(q.cfg, q.live, note, judgment, Number.isFinite(Number(note.timeMs)) ? Number(note.timeMs) : songTimeMs);
-      if (q.turn && typeof beatQuestTurnOnJudge === 'function') beatQuestTurnOnJudge(q, judgment);
+      if (q.turn && typeof beatQuestTurnOnJudge === 'function') beatQuestTurnOnJudge(q, judgment, preciseHit);
     }
     let revived = false,
       abilityFlash = null;
@@ -55542,9 +55544,13 @@ const RhythmTapTest = ({
     } catch {
       rhythmTouchFixAutoSet({});
     }
+    const questAtMs = dungeon && dungeon.quest && dungeon.quest.turn && Number(dungeon.quest.atMs) > 0 ? Number(dungeon.quest.atMs) : 0;
     const audio = await Audio_.startRhythmTrack(song.bgmTrackId, settings.bgmVolume, {
       autoStart: false,
-      chunked: song.chunkAudio === true
+      chunked: song.chunkAudio === true,
+      ...(questAtMs > 0 ? {
+        atMs: questAtMs
+      } : {})
     });
     if (!mountedRef.current || generation !== generationRef.current) {
       audio?.stop();
@@ -55740,11 +55746,8 @@ const RhythmTapTest = ({
     }
     rhythmSongPrepSignal(false, song.songId);
     audio.start();
-    if (dungeonRef.current && dungeonRef.current.quest && dungeonRef.current.quest.turn && Number(dungeonRef.current.quest.atMs) > 0 && typeof audio.seek === 'function') {
-      if (typeof beatQuestCarryStop === 'function') beatQuestCarryStop();
-      try {
-        await audio.seek(Number(dungeonRef.current.quest.atMs));
-      } catch {}
+    if (dungeonRef.current && dungeonRef.current.quest && dungeonRef.current.quest.turn) {
+      if (typeof beatQuestCarryFade === 'function') beatQuestCarryFade(BEAT_QUEST_CARRY_FADE_MS);else if (typeof beatQuestCarryStop === 'function') beatQuestCarryStop();
     }
     rhythmSongPlaySignal(true, song.songId);
     scheduleTick();
@@ -79987,6 +79990,29 @@ const beatQuestCarryStop = () => {
     } catch (_) {}
   }
 };
+const BEAT_QUEST_CARRY_FADE_MS = 220;
+const beatQuestCarryFade = ms => {
+  const a = BEAT_QUEST_CARRY.audio;
+  if (!a || typeof a.fadeOut !== 'function') {
+    beatQuestCarryStop();
+    return;
+  }
+  BEAT_QUEST_CARRY.audio = null;
+  if (BEAT_QUEST_CARRY.timer) {
+    clearTimeout(BEAT_QUEST_CARRY.timer);
+    BEAT_QUEST_CARRY.timer = 0;
+  }
+  let faded = false;
+  try {
+    faded = a.fadeOut(ms) === true;
+  } catch (_) {}
+  const stop = () => {
+    try {
+      a.stop();
+    } catch (_) {}
+  };
+  if (faded) setTimeout(stop, Math.max(0, Number(ms) || 0) + 40);else stop();
+};
 const beatQuestCarrySong = audio => {
   beatQuestCarryStop();
   if (!audio || typeof audio.stop !== 'function') return false;
@@ -79995,10 +80021,54 @@ const beatQuestCarrySong = audio => {
   BEAT_QUEST_CARRY.timer = setTimeout(beatQuestCarryStop, 30000);
   return true;
 };
+const BEAT_QUEST_WARM = {
+  done: false
+};
+const beatQuestWarmPlay = () => {
+  if (BEAT_QUEST_WARM.done || typeof window === 'undefined') return undefined;
+  const jobs = [];
+  if (typeof RHYTHM_NOTE_SE_RUNTIME !== 'undefined' && RHYTHM_NOTE_SE_RUNTIME && typeof RHYTHM_NOTE_SE_RUNTIME.prepare === 'function') jobs.push(() => RHYTHM_NOTE_SE_RUNTIME.prepare());
+  if (typeof RHYTHM_FLICK_PLUME !== 'undefined' && RHYTHM_FLICK_PLUME && RHYTHM_FLICK_PLUME.rgb && typeof rhythmFlickImage === 'function') {
+    Object.values(RHYTHM_FLICK_PLUME.rgb).forEach(rgb => {
+      jobs.push(() => rhythmFlickImage('plume', rgb));
+      jobs.push(() => rhythmFlickImage('wisp', rgb));
+    });
+  }
+  let timer = 0,
+    idle = 0,
+    k = 0;
+  const ric = typeof window.requestIdleCallback === 'function' ? window.requestIdleCallback.bind(window) : null;
+  const next = () => {
+    timer = 0;
+    idle = 0;
+    if (k >= jobs.length) {
+      BEAT_QUEST_WARM.done = true;
+      return;
+    }
+    try {
+      jobs[k++]();
+    } catch (_) {}
+    timer = setTimeout(() => {
+      if (ric) idle = ric(next, {
+        timeout: 1500
+      });else next();
+    }, 120);
+  };
+  timer = setTimeout(() => {
+    if (ric) idle = ric(next, {
+      timeout: 1500
+    });else next();
+  }, 900);
+  return () => {
+    if (timer) clearTimeout(timer);
+    if (idle && typeof window.cancelIdleCallback === 'function') window.cancelIdleCallback(idle);
+  };
+};
 const BEAT_QUEST_SCENE_MS = 2400;
 const BEAT_QUEST_SCENE_SEEN = {
   key: ''
 };
+const BEAT_QUEST_JUST_COLOR = '#fffbe6';
 const BEAT_QUEST_JUDGE_COLOR = Object.freeze({
   MARVELOUS: '#fde047',
   EXCELLENT: '#f9a8d4',
@@ -80553,7 +80623,7 @@ const beatQuestTurnLiveStart = (q, logAt) => {
     logAt
   });
 };
-const beatQuestTurnOnJudge = (q, judgment) => {
+const beatQuestTurnOnJudge = (q, judgment, precise = false) => {
   const L = BEAT_QUEST_TURN_LIVE;
   if (L.q !== q) beatQuestTurnLiveStart(q, L.logAt);
   const W = q && q.habit === 'sure' ? BEAT_QUEST_RATE_W_SURE : BEAT_QUEST_RATE_W;
@@ -80564,7 +80634,7 @@ const beatQuestTurnOnJudge = (q, judgment) => {
   L.dealt += v;
   if (typeof L.on === 'function') {
     try {
-      L.on(judgment, v);
+      L.on(judgment, v, !!precise && judgment === 'MARVELOUS');
     } catch (_) {}
   }
 };
@@ -80706,6 +80776,7 @@ const BEAT_QUEST_VIEW_CSS = `
 .bqv-front .bqv-fx i,.bqv-front .bqv-fx b{will-change:transform,opacity}
 .bqv-front .bqv-fx i{position:absolute;left:0;top:0;width:16px;height:16px;margin:-8px 0 0 -8px;border-radius:999px;opacity:0;background:radial-gradient(circle,#fff 0 28%,var(--c,#67e8f9) 52%,rgba(255,255,255,0) 72%)}
 .bqv-front .bqv-fx b{position:absolute;left:0;top:0;opacity:0;font-size:16px;font-weight:900;color:#fff;text-shadow:0 2px 0 #7c2d12;font-variant-numeric:tabular-nums;white-space:nowrap}
+.bqv-front .bqv-fx b[data-just]{color:#fef08a;text-shadow:0 2px 0 #7c2d12,0 0 6px rgba(255,255,255,.9)}
 main[data-rhythm-quest-back],main[data-rhythm-quest-back] [data-rhythm-play-area]{background:none!important}
 main[data-rhythm-quest-back] [data-rhythm-play-area]::before{opacity:.8}
 main[data-rhythm-quest-back] [data-rhythm-lane-svg]>polygon:first-of-type{fill-opacity:.6}
@@ -81171,9 +81242,9 @@ const BeatQuestPlayFront = ({
         } catch (_) {}
       }
     };
-    BEAT_QUEST_TURN_LIVE.on = (judgment, v) => {
+    BEAT_QUEST_TURN_LIVE.on = (judgment, v, just = false) => {
       const L = BEAT_QUEST_TURN_LIVE;
-      const color = BEAT_QUEST_JUDGE_COLOR[judgment] || '#fff';
+      const color = just ? BEAT_QUEST_JUST_COLOR : BEAT_QUEST_JUDGE_COLOR[judgment] || '#fff';
       const rr = root.getBoundingClientRect();
       const hero = heroEls.length ? heroEls[L.n % heroEls.length] : party;
       const tgt = quest.foe ? hero : art;
@@ -81186,7 +81257,7 @@ const BeatQuestPlayFront = ({
       const [tx, ty, t] = ctr(tgt);
       const [fromX, fromY] = src ? ctr(src) : [rr.width / 2, rr.height - 90];
       const good = judgment !== 'MISS' && judgment !== 'BAD',
-        amp = judgment === 'MARVELOUS' ? 1 : judgment === 'EXCELLENT' ? 0.85 : judgment === 'GREAT' ? 0.65 : 0.45;
+        amp = just ? 1.25 : judgment === 'MARVELOUS' ? 1 : judgment === 'EXCELLENT' ? 0.85 : judgment === 'GREAT' ? 0.65 : 0.45;
       if (good && src && typeof src.animate === 'function') keep(src.animate([{
         transform: 'translateX(0)'
       }, {
@@ -81225,7 +81296,7 @@ const BeatQuestPlayFront = ({
         const o = orbs[ko++ % orbs.length];
         if (o) {
           o.style.setProperty('--c', quest.foe ? '#7dd3fc' : color);
-          const sz = judgment === 'MARVELOUS' ? 1.3 : judgment === 'EXCELLENT' ? 1.1 : judgment === 'GREAT' ? 0.9 : 0.7;
+          const sz = just ? 1.7 : judgment === 'MARVELOUS' ? 1.3 : judgment === 'EXCELLENT' ? 1.1 : judgment === 'GREAT' ? 0.9 : 0.7;
           const ex = quest.foe ? fromX + (tx - fromX) * 0.82 : tx,
             ey = quest.foe ? fromY + (ty - fromY) * 0.82 : ty;
           keep(o.animate([{
@@ -81251,15 +81322,17 @@ const BeatQuestPlayFront = ({
         if (n) {
           n.textContent = String(Math.max(1, Math.round(v)));
           const dx = L.n * 29 % 40 - 20;
+          const ns = just ? 1.5 : judgment === 'MARVELOUS' ? 1.15 : judgment === 'EXCELLENT' ? 1 : 0.85;
+          if (just) n.dataset.just = '1';else delete n.dataset.just;
           keep(n.animate([{
-            transform: `translate(${nx + dx}px,${ny + 10}px) scale(.6)`,
+            transform: `translate(${nx + dx}px,${ny + 10}px) scale(${0.6 * ns})`,
             opacity: 0
           }, {
-            transform: `translate(${nx + dx}px,${ny}px) scale(1)`,
+            transform: `translate(${nx + dx}px,${ny}px) scale(${ns})`,
             opacity: 1,
             offset: 0.25
           }, {
-            transform: `translate(${nx + dx}px,${ny - 8}px) scale(1)`,
+            transform: `translate(${nx + dx}px,${ny - 8}px) scale(${ns})`,
             opacity: 0
           }], {
             duration: 700,
@@ -81747,6 +81820,7 @@ const BeatQuestBattle = ({
       if (m && Array.isArray(m.colors) && m.colors.some(Boolean)) beatQuestBakeArt('body', m.sp, m.colors, 280).catch(() => {});
     });
   }, [b.members.map(m => m.sp).join('|')]);
+  React.useEffect(() => beatQuestWarmPlay(), []);
   const [entering, setEntering] = React.useState(false);
   React.useEffect(() => {
     if (!entering) return undefined;

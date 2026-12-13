@@ -76,7 +76,8 @@ ok('音ゲーBGM音量だけを専用gainへ反映(メインのbgmGainは経由�
   &&!/rhythmGain\.connect\(bgmGain/.test(game)
   // 2026-09-05: 曲は「画面が組み上がってから」鳴らすので autoStart:false を渡している。
   // 音量が専用gainへ渡るところは変わっていない
-  &&game.includes('Audio_.startRhythmTrack(song.bgmTrackId,settings.bgmVolume,{autoStart:false,chunked:song.chunkAudio===true})'));
+  // 2026-12-13: ビートクエストのターン制は技の区間の位置(atMs)も用意のときに渡す(ふつうの演奏は渡さない)
+  &&game.includes('Audio_.startRhythmTrack(song.bgmTrackId,settings.bgmVolume,{autoStart:false,chunked:song.chunkAudio===true,...(questAtMs>0?{atMs:questAtMs}:{})})'));
 
 const speedBlock=game.match(/const RHYTHM_NOTE_TRAVEL_BASE_MS=2150;[\s\S]*?const rhythmTravelMsForSpeed=value=>\{[\s\S]*?\n\};/);
 ok('速度変換を独立した描画helperに集約',!!speedBlock&&game.includes('travelMs=rhythmTravelMsForSpeed(settings.noteSpeed)'));

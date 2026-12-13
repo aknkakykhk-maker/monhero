@@ -1817,10 +1817,12 @@ const Audio_ = (() => {
         await prepareAt(at);
         startSource(at);
       }
+      const startAt = !autoStart && atSeconds > 0 && atSeconds < duration ? atSeconds : 0;
+      if (startAt > 0) await prepareAt(startAt);
       return {
         start: () => {
           if (playing || stopped || naturallyEnded) return playing;
-          return startSource(0);
+          return startSource(startAt);
         },
         started: () => playing,
         songTimeMs: () => songTimeSeconds() * 1000,

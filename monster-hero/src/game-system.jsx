@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: 9ddc257162abb6f7
+// generated-sha256: 8d0d0b544e1f9130
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -7930,10 +7930,14 @@ const Audio_ = (() => {
       // atMs … 曲の途中から鳴らす(観戦で、見ている画面の位置から流す。2026-11-15 r1115-190)。既定は頭から
       const atSeconds=Math.max(0,(Number(options?.atMs)||0)/1000);
       if(autoStart){const at=atSeconds<duration?atSeconds:0;await prepareAt(at);startSource(at);}
+      // autoStart:false で atMs があるときは、その位置の区切りを先に広げておき、start() でそこから鳴らす
+      // (ビートクエストの技の区間。頭から鳴らしてから seek すると、曲の頭が一瞬鳴り、区切りを広げるあいだ無音になって「飛んだ」ように聞こえた・2026-12-13)
+      const startAt=!autoStart&&atSeconds>0&&atSeconds<duration?atSeconds:0;
+      if(startAt>0)await prepareAt(startAt);
       return {
-        // autoStart:false で用意したぶんを、頭から鳴らし始める。
+        // autoStart:false で用意したぶんを鳴らし始める(atMs があればその位置から・無ければ頭から)。
         // すでに鳴っている・止めたあとなら何もしない(二重に鳴らさない)
-        start:()=>{if(playing||stopped||naturallyEnded)return playing;return startSource(0);},
+        start:()=>{if(playing||stopped||naturallyEnded)return playing;return startSource(startAt);},
         started:()=>playing,
         songTimeMs:()=>songTimeSeconds()*1000,
         // 元の時計(なめらかにする前)。診断で「止まったコマ」を数えるためだけに使う(2026-11-11。画面・判定は songTimeMs のまま)
@@ -32320,7 +32324,7 @@ if(!tutorial&&!calibrating&&dungeonRef.current&&typeof rhythmDungeonScaleLife===
 /* 違う遊び(段4): 癒やしの MARVELOUS・吸い取り・なぞり回復・ボスの吸い取り。回復なしの階は戻さない */
 if(!tutorial&&!calibrating&&dungeonRef.current&&typeof rhythmDungeonPlayGain==='function'){const dg=dungeonRef.current;const g=rhythmDungeonPlayGain(dg,run,judgment,rhythmNoteIsNodeBand(note)&&judgment!=='MISS'&&!(Array.isArray(note._rhythmNodeGrades)&&note._rhythmNodeGrades.includes('MISS')));if(g>0&&dg.noHeal!==true)run.life=Math.min(RHYTHM_LIFE_MAX,run.life+g);else if(g<0)run.life=Math.max(0,run.life+g);}
 /* ビートクエスト(2026-12-11 段1): ライフはパーティの体力に置きかえる。叩くとマスモンが攻撃し、守るノーツを落とすと傷(39-beat-quest.jsx) */
-if(!tutorial&&!calibrating&&dungeonRef.current&&dungeonRef.current.quest&&typeof beatQuestOnJudge==='function'){const q=dungeonRef.current.quest;run.life=beatQuestOnJudge(q.cfg,q.live,note,judgment,Number.isFinite(Number(note.timeMs))?Number(note.timeMs):songTimeMs);/* ターン制(r1213-001 追記8): 叩くたびに後ろの戦いの画面へ光と小さなダメージを出す(39-beat-quest-battle.jsx) */if(q.turn&&typeof beatQuestTurnOnJudge==='function')beatQuestTurnOnJudge(q,judgment);}
+if(!tutorial&&!calibrating&&dungeonRef.current&&dungeonRef.current.quest&&typeof beatQuestOnJudge==='function'){const q=dungeonRef.current.quest;run.life=beatQuestOnJudge(q.cfg,q.live,note,judgment,Number.isFinite(Number(note.timeMs))?Number(note.timeMs):songTimeMs);/* ターン制(r1213-001 追記8): 叩くたびに後ろの戦いの画面へ光と小さなダメージを出す(39-beat-quest-battle.jsx) */if(q.turn&&typeof beatQuestTurnOnJudge==='function')beatQuestTurnOnJudge(q,judgment,preciseHit);}
 let revived=false,abilityFlash=null;
 // 根性ストックを持ったままライフが0になったら、その場で自動的にライフ50へ復活する(§4.4)
 const stockRevive=rhythmConsumeKonjoStock(run.abilities,run.life);
@@ -33008,7 +33012,7 @@ const introStart=rhythmSongIntroNow();
 const introMinMs=introShown||multi?introMs:0;
 songIntroRef.current={generation,holds,visible:introShown,skippable:!multi,skipped:false,closingAt:null,minMs:introMinMs,shownAt:null,
   minEnd:introStart+introMinMs,maxEnd:introStart+(multi?introMinMs:Math.max(introMinMs,RHYTHM_SONG_INTRO_MAX_MS))};
-setSongIntro(introShown?{key:generation,ms:introMs,short:introMs<RHYTHM_SONG_INTRO_MS,skippable:!multi}:null);}/* 直し方の入れ切りは、ゲームが端末の直近の診断の記録から自分で決める(人が調整する前提にしない) */try{rhythmTouchFixAutoSet(rhythmTouchFixAutoFrom(await storeGet(RHYTHM_TOUCH_DIAG_KEY,[])));RHYTHM_VISUAL_CLOCK.reset();}catch{rhythmTouchFixAutoSet({});}const audio=await Audio_.startRhythmTrack(song.bgmTrackId,settings.bgmVolume,{autoStart:false,chunked:song.chunkAudio===true});if(!mountedRef.current||generation!==generationRef.current){audio?.stop();return;}if(!audio){rhythmSongPrepSignal(false,song.songId);startLockRef.current=false;songIntroRef.current=null;setSongIntro(null);setView(v=>({...v,status:'error'}));return;}const startBest=normalizeRhythmBestRecord(startBestValue);/* 入力の記録(デバッグ設定で入れたときだけ。rhythm-mode.js の RHYTHM_INPUT_REC) */try{RHYTHM_INPUT_REC.begin(playAreaRef.current,()=>Number(audio.songTimeMs())||0,{songId:song.songId,difficultyId:difficulty.id,mirror:!!mirrorOn,assist:!!assistOn,offsetMs:Number(settings.judgmentTimingOffsetMs)||0,debugPlay:!!debugPlay,settings:(()=>{try{return JSON.parse(JSON.stringify(settings));}catch{return null;}})()});}catch{}RHYTHM_FRAME_DIAG.reset();RHYTHM_TIMING_DIAG.reset();RHYTHM_TIMING_DIAG.meta(audio.info?.());RHYTHM_TOUCH_BRIDGE.reset();const tickRules=rhythmTickRulesActive();rhythmFloatingNotesClear();runRef.current={audio,heroSeed:Math.random(),tickRules,notes:makeRuntimeNotes(tickRules),tickJust:0,tickMiss:0,tickTotal:null,activePointers:new Map(),standbyPointers:new Map(),activeTouchInputs:new Set(),inputTimes:[],combo:0,maxCombo:0,counts:emptyCounts(),fast:0,slow:0,precise:0,deltas:[],life:dungeonStartLife,lifeDepleted:false,score:0,lockedScore:0,scoreOffset:0,abilities:createRhythmMonsterAbilityState(),konjoOwnerName:'',finished:false,paused:false,generation,startBest,startBestScore:startBest.bestScore};if(specialFx&&typeof rhythmMarkChargeNotes==='function')runRef.current.charge={zones:rhythmMarkChargeNotes(runRef.current.notes,specialFx),hits:[],fin:[],key:''};laneRefs.current.forEach(el=>{if(el){el.style.display='block';el.style.opacity='0';el.style.filter='';/* styleを直接書き戻したら、「前に何を書いたか」の控えも一緒に捨てる。   控えだけ古いまま残ると、値が同じだと判断して書き込みを飛ばし、   実際の見た目とズレたまま固まる(例: 透明のまま出てこない)ため */el._rhythmHidden=false;el._rhythmOpacity=undefined;el._rhythmWillChange=undefined;el._rhythmFailedFlag=undefined;el._rhythmClearFlag=undefined;delete el.dataset.rhythmClear;el._rhythmHoldBody=undefined;el._rhythmHoldFilter=undefined;el._rhythmDepthScale=undefined;el._rhythmDepthBrightness=undefined;el._rhythmTransform=undefined;el._rhythmSlideBody=undefined;}});if(canvasNotes)RHYTHM_CANVAS_RENDERER.clear();rhythmLayoutPlayArea(playAreaRef.current);updateJudgmentBand(measureTravel(),rhythmTravelMsForSpeed(settings.noteSpeed));
+setSongIntro(introShown?{key:generation,ms:introMs,short:introMs<RHYTHM_SONG_INTRO_MS,skippable:!multi}:null);}/* 直し方の入れ切りは、ゲームが端末の直近の診断の記録から自分で決める(人が調整する前提にしない) */try{rhythmTouchFixAutoSet(rhythmTouchFixAutoFrom(await storeGet(RHYTHM_TOUCH_DIAG_KEY,[])));RHYTHM_VISUAL_CLOCK.reset();}catch{rhythmTouchFixAutoSet({});}/* ビートクエストのターン制は技の区間(quest.atMs)から鳴らす。用意のときにその位置を広げておく(頭から鳴らして seek すると曲が飛んで聞こえた・2026-12-13) */const questAtMs=dungeon&&dungeon.quest&&dungeon.quest.turn&&Number(dungeon.quest.atMs)>0?Number(dungeon.quest.atMs):0;const audio=await Audio_.startRhythmTrack(song.bgmTrackId,settings.bgmVolume,{autoStart:false,chunked:song.chunkAudio===true,...(questAtMs>0?{atMs:questAtMs}:{})});if(!mountedRef.current||generation!==generationRef.current){audio?.stop();return;}if(!audio){rhythmSongPrepSignal(false,song.songId);startLockRef.current=false;songIntroRef.current=null;setSongIntro(null);setView(v=>({...v,status:'error'}));return;}const startBest=normalizeRhythmBestRecord(startBestValue);/* 入力の記録(デバッグ設定で入れたときだけ。rhythm-mode.js の RHYTHM_INPUT_REC) */try{RHYTHM_INPUT_REC.begin(playAreaRef.current,()=>Number(audio.songTimeMs())||0,{songId:song.songId,difficultyId:difficulty.id,mirror:!!mirrorOn,assist:!!assistOn,offsetMs:Number(settings.judgmentTimingOffsetMs)||0,debugPlay:!!debugPlay,settings:(()=>{try{return JSON.parse(JSON.stringify(settings));}catch{return null;}})()});}catch{}RHYTHM_FRAME_DIAG.reset();RHYTHM_TIMING_DIAG.reset();RHYTHM_TIMING_DIAG.meta(audio.info?.());RHYTHM_TOUCH_BRIDGE.reset();const tickRules=rhythmTickRulesActive();rhythmFloatingNotesClear();runRef.current={audio,heroSeed:Math.random(),tickRules,notes:makeRuntimeNotes(tickRules),tickJust:0,tickMiss:0,tickTotal:null,activePointers:new Map(),standbyPointers:new Map(),activeTouchInputs:new Set(),inputTimes:[],combo:0,maxCombo:0,counts:emptyCounts(),fast:0,slow:0,precise:0,deltas:[],life:dungeonStartLife,lifeDepleted:false,score:0,lockedScore:0,scoreOffset:0,abilities:createRhythmMonsterAbilityState(),konjoOwnerName:'',finished:false,paused:false,generation,startBest,startBestScore:startBest.bestScore};if(specialFx&&typeof rhythmMarkChargeNotes==='function')runRef.current.charge={zones:rhythmMarkChargeNotes(runRef.current.notes,specialFx),hits:[],fin:[],key:''};laneRefs.current.forEach(el=>{if(el){el.style.display='block';el.style.opacity='0';el.style.filter='';/* styleを直接書き戻したら、「前に何を書いたか」の控えも一緒に捨てる。   控えだけ古いまま残ると、値が同じだと判断して書き込みを飛ばし、   実際の見た目とズレたまま固まる(例: 透明のまま出てこない)ため */el._rhythmHidden=false;el._rhythmOpacity=undefined;el._rhythmWillChange=undefined;el._rhythmFailedFlag=undefined;el._rhythmClearFlag=undefined;delete el.dataset.rhythmClear;el._rhythmHoldBody=undefined;el._rhythmHoldFilter=undefined;el._rhythmDepthScale=undefined;el._rhythmDepthBrightness=undefined;el._rhythmTransform=undefined;el._rhythmSlideBody=undefined;}});if(canvasNotes)RHYTHM_CANVAS_RENDERER.clear();rhythmLayoutPlayArea(playAreaRef.current);updateJudgmentBand(measureTravel(),rhythmTravelMsForSpeed(settings.noteSpeed));
 /* 使い回すヒットエフェクトを先に作っておく。曲の途中で10個まとめて作ると、そこで一瞬引っかかる */
 rhythmEnsureHitEffects(playAreaRef.current);
 /* 光のスプライトも先に焼いておく。曲の中で「その種類のノーツが初めて出た瞬間」に作ると
@@ -33061,7 +33065,8 @@ if(!(dungeonRef.current&&dungeonRef.current.quest&&dungeonRef.current.quest.turn
 if(!mountedRef.current||generation!==generationRef.current){audio.stop();return;}
 rhythmSongPrepSignal(false,song.songId);
 audio.start();
-/* ビートクエストのターン制(T1・r1211-026): 技の短い譜面は、ボスの曲の決まった区間から鳴らす(39-beat-quest-turn.jsx) */if(dungeonRef.current&&dungeonRef.current.quest&&dungeonRef.current.quest.turn&&Number(dungeonRef.current.quest.atMs)>0&&typeof audio.seek==='function'){if(typeof beatQuestCarryStop==='function')beatQuestCarryStop();try{await audio.seek(Number(dungeonRef.current.quest.atMs));}catch{}}
+/* ビートクエストのターン制(T1・r1211-026): 技の短い譜面は、ボスの曲の決まった区間から鳴らす(39-beat-quest-turn.jsx)。区間の位置は用意のときに渡してある(startRhythmTrack の atMs)。
+   前の番から預かって流れ続けている曲は、いきなり止めずに短く消してから止める(新しい区間の頭と重ねてつなぐ) */if(dungeonRef.current&&dungeonRef.current.quest&&dungeonRef.current.quest.turn){if(typeof beatQuestCarryFade==='function')beatQuestCarryFade(BEAT_QUEST_CARRY_FADE_MS);else if(typeof beatQuestCarryStop==='function')beatQuestCarryStop();}
 rhythmSongPlaySignal(true,song.songId);
 scheduleTick();};
   // rhythmChartSwitchHold: 演奏のあいだは「時刻で入れ替わる譜面」の答えを固定する。
@@ -47510,6 +47515,17 @@ const beatQuestCarryStop = () => {
   if (BEAT_QUEST_CARRY.timer) { clearTimeout(BEAT_QUEST_CARRY.timer); BEAT_QUEST_CARRY.timer = 0; }
   if (a && typeof a.stop === 'function') { try { a.stop(); } catch (_) { /* 止められなくても先へ進む */ } }
 };
+// 次の番の演奏が技の区間を鳴らし始めた時に、預かっていた曲を短く消してから止める(いきなり止めると曲が「飛んだ」ように聞こえる)
+const BEAT_QUEST_CARRY_FADE_MS = 220;
+const beatQuestCarryFade = (ms) => {
+  const a = BEAT_QUEST_CARRY.audio;
+  if (!a || typeof a.fadeOut !== 'function') { beatQuestCarryStop(); return; }
+  BEAT_QUEST_CARRY.audio = null;
+  if (BEAT_QUEST_CARRY.timer) { clearTimeout(BEAT_QUEST_CARRY.timer); BEAT_QUEST_CARRY.timer = 0; }
+  let faded = false; try { faded = a.fadeOut(ms) === true; } catch (_) { /* 消せなければすぐ止める */ }
+  const stop = () => { try { a.stop(); } catch (_) { /* 止められなくても先へ進む */ } };
+  if (faded) setTimeout(stop, Math.max(0, Number(ms) || 0) + 40); else stop();
+};
 const beatQuestCarrySong = (audio) => {
   beatQuestCarryStop();
   if (!audio || typeof audio.stop !== 'function') return false;
@@ -47518,12 +47534,35 @@ const beatQuestCarrySong = (audio) => {
   return true;
 };
 
+// 演奏の部品が初めて作る物を、手が空いた時に1つずつ先に作る(戦いの画面から呼ぶ・1回だけ)。返り値は片付け
+const BEAT_QUEST_WARM = { done: false };
+const beatQuestWarmPlay = () => {
+  if (BEAT_QUEST_WARM.done || typeof window === 'undefined') return undefined;
+  const jobs = [];
+  if (typeof RHYTHM_NOTE_SE_RUNTIME !== 'undefined' && RHYTHM_NOTE_SE_RUNTIME && typeof RHYTHM_NOTE_SE_RUNTIME.prepare === 'function') jobs.push(() => RHYTHM_NOTE_SE_RUNTIME.prepare());
+  if (typeof RHYTHM_FLICK_PLUME !== 'undefined' && RHYTHM_FLICK_PLUME && RHYTHM_FLICK_PLUME.rgb && typeof rhythmFlickImage === 'function') {
+    Object.values(RHYTHM_FLICK_PLUME.rgb).forEach((rgb) => { jobs.push(() => rhythmFlickImage('plume', rgb)); jobs.push(() => rhythmFlickImage('wisp', rgb)); });
+  }
+  let timer = 0, idle = 0, k = 0;
+  const ric = typeof window.requestIdleCallback === 'function' ? window.requestIdleCallback.bind(window) : null;
+  const next = () => {
+    timer = 0; idle = 0;
+    if (k >= jobs.length) { BEAT_QUEST_WARM.done = true; return; }
+    try { jobs[k++](); } catch (_) { /* 作れなくても演奏の部品が後で作る */ }
+    timer = setTimeout(() => { if (ric) idle = ric(next, { timeout: 1500 }); else next(); }, 120);
+  };
+  timer = setTimeout(() => { if (ric) idle = ric(next, { timeout: 1500 }); else next(); }, 900); // 戦いの画面の入りの動きが済んでから
+  return () => { if (timer) clearTimeout(timer); if (idle && typeof window.cancelIdleCallback === 'function') window.cancelIdleCallback(idle); };
+};
+
 // ── 攻撃の場面(r1211-036)。短い譜面から戻った直後に、全身の絵が動いて技を放ち、効果が敵に当たり、数字と体力の帯が出るまでを1つの流れで見せる ──
 // 叩いた成績(判定の数)が光になって技を出す子へ集まる → 型ごとの大きな動き(構える・踏み込む・跳ぶ・揺れる・連打)→ 効果が飛ぶ
 // → 当たった所で爆発・飛び散る粒・画面全体の光と揺れ → 数字が数え上がって最後にドン → 体力の帯は残像を残して減る。
 // 会心・成績95%以上は、切り込みの絵と背景の色変わり。成績が良いほど揺れと光が大きい。音は BEAT_QUEST_SCENE_SE(社長「もっと派手に」「無音になるの？」)。押すと飛ばせる
 const BEAT_QUEST_SCENE_MS = 2400;
 const BEAT_QUEST_SCENE_SEEN = { key: '' }; // 同じ番の場面は1回だけ(画面を開き直しても出し直さない)
+// JUST MARVELOUS の玉の色(MARVELOUS の金よりも白く明るい)
+const BEAT_QUEST_JUST_COLOR = '#fffbe6';
 const BEAT_QUEST_JUDGE_COLOR = Object.freeze({ MARVELOUS: '#fde047', EXCELLENT: '#f9a8d4', GREAT: '#7dd3fc', GOOD: '#a7f3d0', BAD: '#94a3b8', MISS: '#475569' });
 const BEAT_QUEST_SCENE_FX = Object.freeze({ sure: 'holy-glow', crit: 'slash-cyan', heavy: 'toon-star', drain: 'leaf-green', eco: 'toon-star' });
 // フィニッシュの見た目を技ごとに替える表(社長 12/13「フィニッシュだけ専用画面でもいいんじゃない？専用技の演出と一緒に」)。
@@ -47749,13 +47788,14 @@ const BEAT_QUEST_TURN_LIVE = { q: null, unit: 0, dealt: 0, n: 0, w: 0, logAt: -1
 // ターン制の演奏の間は、曲の準備中の「LOADING…」を出さない(戦いの画面からつなぎ目なく入る・r1213-001 社長「シームレスに」)。30-rhythm-play.jsx が読む
 const beatQuestQuietLoading = () => !!BEAT_QUEST_TURN_LIVE.playing;
 const beatQuestTurnLiveStart = (q, logAt) => { Object.assign(BEAT_QUEST_TURN_LIVE, { q, unit: Number(q && q.unit) || 0, dealt: 0, n: 0, w: 0, logAt }); };
-const beatQuestTurnOnJudge = (q, judgment) => {
+// precise … JUST MARVELOUS(演奏の部品の preciseHit)。玉と数字をいちばん大きく見せる(#9903 で JUST MARVELOUS がいちばん強くなった)
+const beatQuestTurnOnJudge = (q, judgment, precise = false) => {
   const L = BEAT_QUEST_TURN_LIVE; if (L.q !== q) beatQuestTurnLiveStart(q, L.logAt);
   const W = q && q.habit === 'sure' ? BEAT_QUEST_RATE_W_SURE : BEAT_QUEST_RATE_W;
   const w = Number(W[judgment]) || 0;
   L.n += 1; L.w += w;
   const v = q && !q.foe ? L.unit * w : 0; L.dealt += v;
-  if (typeof L.on === 'function') { try { L.on(judgment, v); } catch (_) { /* 光が出せなくても演奏は止めない */ } }
+  if (typeof L.on === 'function') { try { L.on(judgment, v, !!precise && judgment === 'MARVELOUS'); } catch (_) { /* 光が出せなくても演奏は止めない */ } }
 };
 // 1ターンの演奏の分け方(フィニッシュ・合計の札が読む)。log … そのターンの記録
 //   ターンを終えるとき(beatQuestTurnDone)に、記録へ nd(ノーツで与えた分)・nn(叩いた数)を書いてある
@@ -47894,6 +47934,7 @@ const BEAT_QUEST_VIEW_CSS = `
 .bqv-front .bqv-fx i,.bqv-front .bqv-fx b{will-change:transform,opacity}
 .bqv-front .bqv-fx i{position:absolute;left:0;top:0;width:16px;height:16px;margin:-8px 0 0 -8px;border-radius:999px;opacity:0;background:radial-gradient(circle,#fff 0 28%,var(--c,#67e8f9) 52%,rgba(255,255,255,0) 72%)}
 .bqv-front .bqv-fx b{position:absolute;left:0;top:0;opacity:0;font-size:16px;font-weight:900;color:#fff;text-shadow:0 2px 0 #7c2d12;font-variant-numeric:tabular-nums;white-space:nowrap}
+.bqv-front .bqv-fx b[data-just]{color:#fef08a;text-shadow:0 2px 0 #7c2d12,0 0 6px rgba(255,255,255,.9)}
 main[data-rhythm-quest-back],main[data-rhythm-quest-back] [data-rhythm-play-area]{background:none!important}
 main[data-rhythm-quest-back] [data-rhythm-play-area]::before{opacity:.8}
 main[data-rhythm-quest-back] [data-rhythm-lane-svg]>polygon:first-of-type{fill-opacity:.6}
@@ -48140,21 +48181,21 @@ const BeatQuestPlayFront = ({ quest }) => {
     const party = main ? main.querySelector('[data-beat-quest-back] .bqv-party') : null;
     let ko = 0, kn = 0; const hp0 = b.foe.hp, max = Math.max(1, b.foe.hpMax); const anims = [];
     const keep = (a) => { anims.push(a); if (anims.length > 24) { const x = anims.shift(); try { x.cancel(); } catch (_) { /* もう終わっている */ } } };
-    BEAT_QUEST_TURN_LIVE.on = (judgment, v) => {
-      const L = BEAT_QUEST_TURN_LIVE; const color = BEAT_QUEST_JUDGE_COLOR[judgment] || '#fff';
+    BEAT_QUEST_TURN_LIVE.on = (judgment, v, just = false) => {
+      const L = BEAT_QUEST_TURN_LIVE; const color = just ? BEAT_QUEST_JUST_COLOR : BEAT_QUEST_JUDGE_COLOR[judgment] || '#fff';
       const rr = root.getBoundingClientRect();
       const hero = heroEls.length ? heroEls[L.n % heroEls.length] : party;
       const tgt = quest.foe ? hero : art; const src = quest.foe ? art : hero; if (!tgt || typeof tgt.animate !== 'function') return;
       const ctr = (el) => { const r = el.getBoundingClientRect(); return [r.left - rr.left + r.width / 2, r.top - rr.top + r.height * 0.55, r]; };
       const [tx, ty, t] = ctr(tgt); const [fromX, fromY] = src ? ctr(src) : [rr.width / 2, rr.height - 90];
-      const good = judgment !== 'MISS' && judgment !== 'BAD', amp = judgment === 'MARVELOUS' ? 1 : judgment === 'EXCELLENT' ? 0.85 : judgment === 'GREAT' ? 0.65 : 0.45;
+      const good = judgment !== 'MISS' && judgment !== 'BAD', amp = just ? 1.25 : judgment === 'MARVELOUS' ? 1 : judgment === 'EXCELLENT' ? 0.85 : judgment === 'GREAT' ? 0.65 : 0.45;
       // 攻める子が前へ出る・受ける側がひるむ(判定が良いほど大きく)。防げた時は味方がその場で受け止める
       if (good && src && typeof src.animate === 'function') keep(src.animate([{ transform: 'translateX(0)' }, { transform: `translateX(${quest.foe ? 10 : -14 * amp}px)` }, { transform: 'translateX(0)' }], { duration: 200, easing: 'ease-out' }));
       if (good && !quest.foe) keep(tgt.animate([{ transform: 'translateX(0)' }, { transform: `translateX(${-8 * amp}px) scale(${1 - 0.04 * amp})`, offset: 0.4 }, { transform: 'translateX(0)' }], { duration: 260, delay: 300, easing: 'ease-out' }));
       if (quest.foe && !good) keep(tgt.animate([{ transform: 'translateX(0)' }, { transform: 'translateX(10px)', offset: 0.4 }, { transform: 'translateX(0)' }], { duration: 260, delay: 300, easing: 'ease-out' }));
       if (judgment !== 'MISS' && judgment !== 'BAD') {
         const o = orbs[ko++ % orbs.length];
-        if (o) { o.style.setProperty('--c', quest.foe ? '#7dd3fc' : color); const sz = judgment === 'MARVELOUS' ? 1.3 : judgment === 'EXCELLENT' ? 1.1 : judgment === 'GREAT' ? 0.9 : 0.7;
+        if (o) { o.style.setProperty('--c', quest.foe ? '#7dd3fc' : color); const sz = just ? 1.7 : judgment === 'MARVELOUS' ? 1.3 : judgment === 'EXCELLENT' ? 1.1 : judgment === 'GREAT' ? 0.9 : 0.7;
           // 敵のターンで防げた時は、玉が味方の手前で止まって弾ける(盾)
           const ex = quest.foe ? fromX + (tx - fromX) * 0.82 : tx, ey = quest.foe ? fromY + (ty - fromY) * 0.82 : ty;
           keep(o.animate([{ transform: `translate(${fromX}px,${fromY}px) scale(${sz})`, opacity: 1 }, { transform: `translate(${ex}px,${ey}px) scale(${sz * 0.7})`, opacity: 1, offset: 0.85 }, { transform: `translate(${ex}px,${ey}px) scale(${sz * (quest.foe ? 2.6 : 1.6)})`, opacity: 0 }], { duration: 380, easing: 'ease-in' })); }
@@ -48163,7 +48204,9 @@ const BeatQuestPlayFront = ({ quest }) => {
         const n = nums[kn++ % nums.length];
         const nx = tx - 12, ny = t.top - rr.top + 10;
         if (n) { n.textContent = String(Math.max(1, Math.round(v))); const dx = ((L.n * 29) % 40) - 20;
-          keep(n.animate([{ transform: `translate(${nx + dx}px,${ny + 10}px) scale(.6)`, opacity: 0 }, { transform: `translate(${nx + dx}px,${ny}px) scale(1)`, opacity: 1, offset: 0.25 }, { transform: `translate(${nx + dx}px,${ny - 8}px) scale(1)`, opacity: 0 }], { duration: 700, delay: 300, easing: 'ease-out', fill: 'backwards' })); }
+          // 数字の大きさも判定の順(JUST MARVELOUS がいちばん大きく、色も替える)
+          const ns = just ? 1.5 : judgment === 'MARVELOUS' ? 1.15 : judgment === 'EXCELLENT' ? 1 : 0.85; if (just) n.dataset.just = '1'; else delete n.dataset.just;
+          keep(n.animate([{ transform: `translate(${nx + dx}px,${ny + 10}px) scale(${0.6 * ns})`, opacity: 0 }, { transform: `translate(${nx + dx}px,${ny}px) scale(${ns})`, opacity: 1, offset: 0.25 }, { transform: `translate(${nx + dx}px,${ny - 8}px) scale(${ns})`, opacity: 0 }], { duration: 700, delay: 300, easing: 'ease-out', fill: 'backwards' })); }
         const left = Math.max(0, hp0 - Math.round(L.dealt));
         if (hpBar) hpBar.style.width = `${(left / max) * 100}%`;
         if (hpNum) hpNum.textContent = left.toLocaleString();
@@ -48459,6 +48502,9 @@ const BeatQuestBattle = ({ st, onBack, onPlay }) => {
     if (typeof beatQuestBakeArt !== 'function') return;
     b.members.forEach((m) => { if (m && Array.isArray(m.colors) && m.colors.some(Boolean)) beatQuestBakeArt('body', m.sp, m.colors, 280).catch(() => {}); });
   }, [b.members.map((m) => m.sp).join('|')]);
+  // 技を押した瞬間に演奏の部品が初めて作っていた物(叩く音の作り置き・フリックの炎の絵)を、戦いの画面で手が空いた時に先に作る。
+  //   測ると押した瞬間の1つの長い仕事(約0.3秒)のうち約0.13秒がこの2つだった(2026-12-13・ターン制の初めての技)。どちらも全体に残る作り置きで、演奏を始めれば必ず作る物なので増えない
+  React.useEffect(() => beatQuestWarmPlay(), []);
   // 演奏から戻ったら、フィニッシュのあとに敵と味方が左右から戻る
   const [entering, setEntering] = React.useState(false);
   React.useEffect(() => { if (!entering) return undefined; const t = setTimeout(() => setEntering(false), 400); return () => clearTimeout(t); }, [entering]);

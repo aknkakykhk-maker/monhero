@@ -1224,10 +1224,14 @@ const Audio_ = (() => {
       // atMs … 曲の途中から鳴らす(観戦で、見ている画面の位置から流す。2026-11-15 r1115-190)。既定は頭から
       const atSeconds=Math.max(0,(Number(options?.atMs)||0)/1000);
       if(autoStart){const at=atSeconds<duration?atSeconds:0;await prepareAt(at);startSource(at);}
+      // autoStart:false で atMs があるときは、その位置の区切りを先に広げておき、start() でそこから鳴らす
+      // (ビートクエストの技の区間。頭から鳴らしてから seek すると、曲の頭が一瞬鳴り、区切りを広げるあいだ無音になって「飛んだ」ように聞こえた・2026-12-13)
+      const startAt=!autoStart&&atSeconds>0&&atSeconds<duration?atSeconds:0;
+      if(startAt>0)await prepareAt(startAt);
       return {
-        // autoStart:false で用意したぶんを、頭から鳴らし始める。
+        // autoStart:false で用意したぶんを鳴らし始める(atMs があればその位置から・無ければ頭から)。
         // すでに鳴っている・止めたあとなら何もしない(二重に鳴らさない)
-        start:()=>{if(playing||stopped||naturallyEnded)return playing;return startSource(0);},
+        start:()=>{if(playing||stopped||naturallyEnded)return playing;return startSource(startAt);},
         started:()=>playing,
         songTimeMs:()=>songTimeSeconds()*1000,
         // 元の時計(なめらかにする前)。診断で「止まったコマ」を数えるためだけに使う(2026-11-11。画面・判定は songTimeMs のまま)

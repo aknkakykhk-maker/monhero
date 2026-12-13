@@ -5302,7 +5302,7 @@ const RhythmTapTest = ({
     if (!tutorial && !calibrating && dungeonRef.current && dungeonRef.current.quest && typeof beatQuestOnJudge === 'function') {
       const q = dungeonRef.current.quest;
       run.life = beatQuestOnJudge(q.cfg, q.live, note, judgment, Number.isFinite(Number(note.timeMs)) ? Number(note.timeMs) : songTimeMs);
-      if (q.turn && typeof beatQuestTurnOnJudge === 'function') beatQuestTurnOnJudge(q, judgment);
+      if (q.turn && typeof beatQuestTurnOnJudge === 'function') beatQuestTurnOnJudge(q, judgment, preciseHit);
     }
     let revived = false,
       abilityFlash = null;
@@ -6830,9 +6830,13 @@ const RhythmTapTest = ({
     } catch {
       rhythmTouchFixAutoSet({});
     }
+    const questAtMs = dungeon && dungeon.quest && dungeon.quest.turn && Number(dungeon.quest.atMs) > 0 ? Number(dungeon.quest.atMs) : 0;
     const audio = await Audio_.startRhythmTrack(song.bgmTrackId, settings.bgmVolume, {
       autoStart: false,
-      chunked: song.chunkAudio === true
+      chunked: song.chunkAudio === true,
+      ...(questAtMs > 0 ? {
+        atMs: questAtMs
+      } : {})
     });
     if (!mountedRef.current || generation !== generationRef.current) {
       audio?.stop();
@@ -7028,11 +7032,8 @@ const RhythmTapTest = ({
     }
     rhythmSongPrepSignal(false, song.songId);
     audio.start();
-    if (dungeonRef.current && dungeonRef.current.quest && dungeonRef.current.quest.turn && Number(dungeonRef.current.quest.atMs) > 0 && typeof audio.seek === 'function') {
-      if (typeof beatQuestCarryStop === 'function') beatQuestCarryStop();
-      try {
-        await audio.seek(Number(dungeonRef.current.quest.atMs));
-      } catch {}
+    if (dungeonRef.current && dungeonRef.current.quest && dungeonRef.current.quest.turn) {
+      if (typeof beatQuestCarryFade === 'function') beatQuestCarryFade(BEAT_QUEST_CARRY_FADE_MS);else if (typeof beatQuestCarryStop === 'function') beatQuestCarryStop();
     }
     rhythmSongPlaySignal(true, song.songId);
     scheduleTick();

@@ -92,7 +92,10 @@ ok('全部落とせば負ける', sl.over === 'lose');
 
 // 口
 const play = read('monster-hero/src/parts/30-rhythm-play.jsx');
-ok('演奏画面: ターン制のときだけ、ボスの曲の区間から鳴らす', play.includes("if(dungeonRef.current&&dungeonRef.current.quest&&dungeonRef.current.quest.turn&&Number(dungeonRef.current.quest.atMs)>0&&typeof audio.seek==='function')"));
+ok('演奏画面: ターン制のときだけ、ボスの曲の区間から鳴らす', play.includes("const questAtMs=dungeon&&dungeon.quest&&dungeon.quest.turn&&Number(dungeon.quest.atMs)>0?Number(dungeon.quest.atMs):0;") && play.includes("...(questAtMs>0?{atMs:questAtMs}:{})") && !/quest\.turn&&Number\(dungeonRef\.current\.quest\.atMs\)>0&&typeof audio\.seek/.test(play));
+// 区間は用意のときに広げ、start() でそこから鳴らす(頭から鳴らして seek すると曲が飛んで聞こえた・2026-12-13)
+ok('音: autoStart:false でも atMs の位置を先に広げ、start() でそこから鳴らす', read('monster-hero/src/parts/14-audio.jsx').includes("start:()=>{if(playing||stopped||naturallyEnded)return playing;return startSource(startAt);}"));
+ok('演奏画面: 預かっていた曲は短く消してから止める', play.includes("beatQuestCarryFade(BEAT_QUEST_CARRY_FADE_MS)"));
 ok('演奏画面: ターン制のときだけ、曲名の幕を出さない', play.includes("const introMs=tutorial||calibrating||(dungeon&&dungeon.quest&&dungeon.quest.turn)?0:"));
 ok('演奏画面: ターン制のときだけ、終えたらすぐ戻る', play.includes("useEffect(()=>{if(!(dungeon&&dungeon.quest&&dungeon.quest.turn))return;"));
 const app = read('monster-hero/src/parts/60-app.jsx');
