@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: ed68d51f2f6a4aa6
+// source-sha256: 3bb8347f7f95d26a
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -24807,74 +24807,14 @@ const imagePreloadQueue = (() => {
   };
 })();
 const IMAGE_KEEP_MAX = 300;
-const IMAGE_KEEP_BUDGET_MB = 88,
-  IMAGE_KEEP_BUDGET_PC_MB = 176,
-  IMAGE_KEEP_CARRY_MB = 20;
 const imageKeepAlive = (() => {
   const held = new Map();
-  const MB = 1048576;
-  const lowMem = (() => {
-    try {
-      if (typeof navigator === 'undefined') return false;
-      const ua = String(navigator.userAgent || '');
-      if (/Android|iPhone|iPad|iPod/i.test(ua) || /Macintosh/i.test(ua) && Number(navigator.maxTouchPoints) > 1) return true;
-      const gb = Number(navigator.deviceMemory);
-      return Number.isFinite(gb) && gb > 0 && gb <= 4;
-    } catch (e) {
-      return false;
-    }
-  })();
-  const budget = () => (lowMem ? IMAGE_KEEP_BUDGET_MB : IMAGE_KEEP_BUDGET_PC_MB) * MB;
-  const bytesOf = im => (im.naturalWidth || 0) * (im.naturalHeight || 0) * 4;
-  const heldBytes = () => {
-    let n = 0;
-    for (const im of held.values()) n += bytesOf(im);
-    return n;
-  };
-  const shown = () => {
-    const out = new Set();
-    try {
-      for (const im of document.images) {
-        const u = im.currentSrc || im.src;
-        if (u) out.add(u);
-      }
-      for (const el of document.querySelectorAll('[style*="url("]')) {
-        const st = el.getAttribute('style') || '';
-        for (const m of st.matchAll(/url\(\s*["']?([^"')]+)["']?\s*\)/g)) {
-          try {
-            out.add(new URL(m[1], document.baseURI).href);
-          } catch (e) {}
-        }
-      }
-    } catch (e) {}
-    return out;
-  };
-  const trim = limit => {
-    let total = heldBytes();
-    if (total <= limit) return;
-    const on = shown();
-    for (const [url, im] of held) {
-      if (total <= limit) break;
-      if (on.has(url)) continue;
-      total -= bytesOf(im);
-      held.delete(url);
-    }
-  };
-  let trimTimer = 0;
-  const trimSoon = () => {
-    if (trimTimer || typeof setTimeout !== 'function') return;
-    trimTimer = setTimeout(() => {
-      trimTimer = 0;
-      trim(budget());
-    }, 2000);
-  };
   const keep = (url, crossOrigin) => {
     if (!url || typeof url !== 'string' || url.startsWith('data:') || url.startsWith('blob:')) return;
     const had = held.get(url);
     if (had) {
       held.delete(url);
       held.set(url, had);
-      trimSoon();
       return;
     }
     try {
@@ -24886,12 +24826,12 @@ const imageKeepAlive = (() => {
       return;
     }
     while (held.size > IMAGE_KEEP_MAX) held.delete(held.keys().next().value);
-    trimSoon();
   };
   try {
-    MEM_HELD.add('握る絵', heldBytes, {
-      on: '*',
-      release: () => trim(IMAGE_KEEP_CARRY_MB * MB)
+    MEM_HELD.add('握る絵', () => {
+      let n = 0;
+      for (const im of held.values()) n += (im.naturalWidth || 0) * (im.naturalHeight || 0) * 4;
+      return n;
     });
   } catch (e) {}
   const fromImg = im => {
