@@ -54,7 +54,7 @@ md.forEach((raw, i) => {
     const who = field(line, 'who'); const e = field(line, 'e');
     const t = field(line, 't'); const fx = field(line, 'fxText');
     if (who) row.who = who; if (e) row.e = e; if (t) row.t = t; if (fx) row.fxText = fx;
-    for (const k of ['bg', 'bgm', 'frame']) { const v = field(line, k); if (v) row[k] = v; }
+    for (const k of ['bandArt', 'bg', 'bgm', 'frame']) { const v = field(line, k); if (v) row[k] = v; } // bandArt … 題字の帯に出す絵(本体の定数の名前・BEAT_QUEST_LOGO_ART)
     if (/band:true/.test(line)) row.band = true; if (/bandBig:true/.test(line)) row.bandBig = true;
     const hm = line.match(/holdMs:(\d+)/); if (hm) row.holdMs = Number(hm[1]);
     if (who && !known.has(who) && !NEW.has(who)) problems.push(`${where} ${i + 1}行目: 話し手 ${who} が登録されていない`);
@@ -110,7 +110,7 @@ const jsStr = (v) => JSON.stringify(String(v).replace(/\\n/g, '\n').replace(/\\'
 const rowJs = (r) => {
   const parts = [];
   if (r.band) parts.push('band:true'); if (r.bandBig) parts.push('bandBig:true');
-  for (const k of ['bg', 'bgm', 'frame', 'who', 'e']) if (r[k]) parts.push(`${k}:${jsStr(r[k])}`);
+  for (const k of ['bandArt', 'bg', 'bgm', 'frame', 'who', 'e']) if (r[k]) parts.push(`${k}:${jsStr(r[k])}`);
   if (r.frame === 'game') parts.push('frameLabel:"ビートクエスト"'); // わくの見出し(60-app.jsx のお話の画面・書かなければ「モンヒロ事件簿」)
   if (r.floor) parts.push(`floor:${jsStr(r.floor)}`);
   if (r.fxText) parts.push(`fxText:${jsStr(r.fxText)}`);

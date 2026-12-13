@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: 70ad5309281eddc4
+// generated-sha256: 8bb681703c0be13d
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -45775,6 +45775,8 @@ const BEAT_QUEST_RELEASE = false;
 // 体験版(r1212-001 追記「体験版は装備なし」)。真のあいだは装備の入口(クエストの画面の「装備」の札)を出さず、戦いの合間の落とし物も出さない。
 //   装備まわりは別の会話が印を切ったまま作っている。装備を出すときにこれを偽にする
 const BEAT_QUEST_TRIAL_NO_GEAR = true;
+// 題字のロゴ(英字「BeatQuest」・社長の元絵を余白を切って 800 幅に整えた物・r1213-001 追記34)。使う所: モード選びの帯・入口の画面の上の題・物語の始まりの題字
+const BEAT_QUEST_LOGO_ART = 'images/ui/beat-quest-logo.webp';
 
 const BEAT_QUEST_PARTY_KEY = 'mh_beat_quest_party_v1';
 const BEAT_QUEST_BEST_KEY = 'mh_beat_quest_best_v1';
@@ -78756,6 +78758,8 @@ const beatQuestSaveReplay = async (io) => {
   return true;
 };
 
+// 入口(RhythmBeatHubScreen)から開くときの行き先: 'map' … 物語の地図を開いた状態 / 'boss' … 今週のボス(クエストの画面のまま)。開いたら消す
+const BEAT_QUEST_OPEN_AT = { v: '' };
 // ── 保存の窓口(読み書きは1本の列に並べる) ──
 const BEAT_QUEST_STORE = (() => {
   let state = { party: beatQuestNormalizeParty(null), best: beatQuestNormalizeBest(null), rank: beatQuestNormalizeRank(null), gear: { items: [] }, loadout: {}, ui: beatQuestNormalizeUi(null), codex: beatQuestNormalizeCodex(null), mats: beatQuestNormalizeMats(null), weekly: null, forge: null, last: null, battle: null };
@@ -79729,11 +79733,14 @@ const BEAT_HUB_CSS = `
 .mhbh-band .txt{position:absolute;left:12px;top:0;bottom:0;display:flex;flex-direction:column;justify-content:center;gap:2px;max-width:60%}
 .mhbh-band .txt b{font-size:20px;font-weight:900;font-style:italic;line-height:1.3;white-space:nowrap;color:#fff;-webkit-text-stroke:4px #7f1d1d;paint-order:stroke}
 .mhbh-band .txt small{display:flex;align-items:center;gap:4px;font-size:11px;font-weight:900;line-height:16px;white-space:nowrap;color:#fff}
+.mhbh-band .txt .logo{display:block;width:176px;height:auto;filter:drop-shadow(0 2px 0 rgba(0,0,0,.5))}
 .mhbh-band .new{flex:0 0 auto;padding:0 6px;border-radius:8px;background:#fff;color:#b91c1c;font-size:10px;font-weight:900;line-height:16px}
-@media (max-width:359px),(orientation:portrait) and (max-height:600px){.mhbh-band{height:70px}.mhbh-band .mons img{width:56px;height:56px;margin-left:-8px}.mhbh-band .txt b{font-size:16px}}
+@media (max-width:359px),(orientation:portrait) and (max-height:600px){.mhbh-band{height:70px}.mhbh-band .mons img{width:56px;height:56px;margin-left:-8px}.mhbh-band .txt b{font-size:16px}.mhbh-band .txt .logo{width:140px}}
 .mhbh{flex:1;min-height:0;display:flex;flex-direction:column;gap:8px;padding-bottom:calc(8px + var(--mh-sa-bottom,0px))}
 .mhbh-stage{position:relative;flex:1 0 236px;min-height:236px;border-radius:16px;border:2px solid #fcd34d;background:#0b0620;overflow:hidden;box-shadow:0 4px 0 #0a0f24}
 .mhbh-title{position:absolute;left:12px;top:10px;max-width:52%}
+.mhbh-title .logo{display:block;width:168px;max-width:100%;height:auto;filter:drop-shadow(0 2px 0 rgba(0,0,0,.6))}
+button.mhbh-boss{color:inherit;text-align:left;cursor:pointer}button.mhbh-boss:active{transform:translateY(1px)}
 .mhbh-title b{display:block;font-size:20px;font-weight:900;font-style:italic;line-height:1.3;white-space:nowrap;color:#fde68a;-webkit-text-stroke:4px #1a1030;paint-order:stroke}
 .mhbh-title small{display:inline-block;margin-top:4px;padding:0 8px;border-radius:8px;background:rgba(8,10,30,.82);font-size:11px;font-weight:700;line-height:20px;white-space:nowrap;color:#fff;font-variant-numeric:tabular-nums}
 .mhbh-boss{position:absolute;right:8px;top:8px;display:flex;align-items:center;gap:6px;max-width:50%;padding:4px 8px 4px 4px;border-radius:12px;border:1px solid #7f1d1d;background:#1c0d14}
@@ -79758,6 +79765,16 @@ const BEAT_HUB_CSS = `
 .mhbh-mem .plate small i{width:8px;height:8px;border-radius:999px}
 .mhbh-go.mhg-plate{width:100%;min-height:52px;font-size:16px}
 .mhbh-go .in{display:inline-flex;align-items:center;gap:12px}
+.mhbh-main{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:8px}
+.mhbh-main .mhbh-go.mhg-plate{min-height:56px}
+.mhbh-bosstile{position:relative;display:flex;align-items:center;gap:6px;min-width:0;padding:4px 8px 4px 4px;border-radius:12px;border:2px solid #f87171;background:linear-gradient(160deg,#3b0d18,#1c0d14);color:#fff;text-align:left;box-shadow:0 3px 0 #450a0a}
+.mhbh-bosstile:active{transform:translateY(2px);box-shadow:0 1px 0 #450a0a}
+.mhbh-bosstile img{flex:0 0 auto;width:44px;height:44px;border-radius:8px;object-fit:cover;background:#2a121c}
+.mhbh-bosstile span{display:flex;flex-direction:column;min-width:0}
+.mhbh-bosstile small{font-size:10px;font-weight:900;line-height:1.3;color:#fca5a5}
+.mhbh-bosstile b{font-size:14px;font-weight:900;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mhbh-bosstile em{font-size:11px;font-weight:700;font-style:normal;line-height:1.3;color:#e2e8f0}
+.mhbh-go-t{display:flex;flex-direction:column;align-items:center;min-width:0}.mhbh-go-t b{font-size:18px;font-weight:900;line-height:1.25;white-space:nowrap}.mhbh-go-t small{font-size:11px;font-weight:700;line-height:1.3;white-space:nowrap;opacity:.85}
 .mhbh-go .wv{flex:0 0 auto;width:54px;height:22px;fill:currentColor;opacity:.45}
 .mhbh-pics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .mhbh-pic{position:relative;min-width:0;height:84px;margin-bottom:4px;padding:0;border-radius:12px;border:2px solid #5d669c;background:#10132a;color:#fff;overflow:hidden;text-align:left;box-shadow:0 4px 0 #10132a}
@@ -79769,10 +79786,10 @@ const BEAT_HUB_CSS = `
 .mhbh-pic .lb{position:absolute;left:0;right:0;bottom:0;display:flex;align-items:baseline;justify-content:space-between;gap:4px;padding:4px 8px;background:rgba(8,10,30,.86)}
 .mhbh-pic b{font-size:13px;font-weight:900;line-height:1.3;white-space:nowrap}
 .mhbh-pic small{font-size:11px;font-weight:700;line-height:1.3;white-space:nowrap;color:#cbd5e1;font-variant-numeric:tabular-nums}
-@media (max-width:359px){.mhbh-title b{font-size:16px}.mhbh-boss{max-width:53%;gap:4px;padding-right:6px}}
+@media (max-width:359px){.mhbh-main{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr)}.mhbh-bosstile{gap:4px;padding-right:6px}.mhbh-bosstile img{width:34px;height:34px}.mhbh-bosstile small{white-space:nowrap}.mhbh-title .logo{width:116px}.mhbh-pic .lb{padding:4px 6px}.mhbh-pic b{font-size:11px}.mhbh-pic small{font-size:10px}.mhbh-title b{font-size:16px}.mhbh-boss{max-width:53%;gap:4px;padding-right:6px}}
 @media (orientation:portrait) and (max-height:600px){.mhbh-guest{top:82px;width:15%;height:44px;min-height:0}.mhbh-guest.l{left:25%}.mhbh-guest.r{right:21%}.mhbh-stage{flex-basis:212px;min-height:212px}.mhbh-party{top:70px}.mhbh-pic{height:60px}.mhbh-boss img{width:44px;height:44px}.mhbh-go.mhg-plate{min-height:48px}}
 /* 横の低い画面(端末を横にした・横向きボタンで器を回した の両方。.mhbh-wide は useBeatQuestWide が付ける): 左に舞台・右に操作 */
-.mhbh-wide .mhbh-guest{top:82px;width:12%;height:44px;min-height:0}.mhbh-wide .mhbh-guest.l{left:27%}.mhbh-wide .mhbh-guest.r{right:24%}.mhbh-wide .mhbh{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);grid-auto-rows:min-content;align-content:center;column-gap:12px}.mhbh-wide .mhbh-stage{grid-row:1 / span 3;min-height:0;height:100%}.mhbh-wide .mhbh-pic{height:64px}
+.mhbh-wide .mhbh-guest{top:82px;width:12%;height:44px;min-height:0}.mhbh-wide .mhbh-guest.l{left:27%}.mhbh-wide .mhbh-guest.r{right:24%}.mhbh-wide .mhbh{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr);align-content:stretch;column-gap:12px}.mhbh-wide .mhbh-stage{grid-row:1 / span 3;min-height:0;height:100%}.mhbh-wide .mhbh-pics{min-height:0;height:100%}.mhbh-wide .mhbh-pic{height:100%;min-height:64px}
 `;
 
 // イコライザー(棒が上下する)と、波形(止まった棒)。どちらも飾りで、読み上げない
@@ -79808,9 +79825,9 @@ const RhythmBeatHubTile = ({ onHub }) => {
     <button data-rhythm-mode-hub type="button" onClick={onHub} className="mhms-card mhms-in mhbh-band">
       <style>{BEAT_HUB_CSS}</style>
       <BeatStageBackdrop colors={beatQuestPartyColors(q.party)} />
-      <span className="mons" aria-hidden="true">{[beatQuestStandSrc('Mocchi'), BEAT_HUB_PANDORA, BEAT_HUB_JACK].map((src, i) => <img key={i} src={src} alt="" draggable={false} />)}</span>
+      <span className="mons" aria-hidden="true">{q.party.members.map((m, i) => <img key={i} src={beatQuestStandSrc(m.sp)} alt="" draggable={false} />)}</span>
       <span className="frame" aria-hidden="true" />
-      <span className="txt"><b>ビートダンジョン</b><small><span className="new">NEW</span>ノーツで戦う</small></span>
+      <span className="txt"><img className="logo" src={BEAT_QUEST_LOGO_ART} alt="ビートクエスト" draggable={false} /><small><span className="new">NEW</span>ノーツで戦う</small></span>
     </button>
   );
 };
@@ -79873,7 +79890,7 @@ const BeatQuestPickCard = ({ pick, party, slot, onPick }) => {
     <button type="button" className="mhbq-mem" aria-pressed={on} style={on ? { border: '2px solid #fde047' } : null} onClick={() => onPick(pick)}>
       <BeatQuestMemberArt m={pick} color={e.color} />
       <b>{pick.name || beatQuestMonName(pick.sp)}</b>
-      <small style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>Lv.{lv}<BeatQuestElementIcon el={sp.el} size={14} /></small>
+      <small style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>Lv.{lv}<BeatQuestElementIcon el={sp.el} size={18} /></small>
       <BeatQuestStatRow s={beatQuestStatsAtLv(pick.sp, lv)} />
     </button>
   );
@@ -79931,20 +79948,27 @@ const RhythmBeatHubScreen = ({ onBack, onQuest, onDungeon, onEndless }) => {
   const song = beatQuestSongOf(boss);
   const q = useBeatQuestStore();
   const [pickSlot, setPickSlot] = React.useState(null);
+  // 物語の進み具合(主役のボタンに「いまの話」を出す)。読めないときは話を出さない
+  const [story, setStory] = React.useState(null);
+  React.useEffect(() => { let alive = true; void beatQuestStoryLoad().then((v) => { if (alive) setStory(v); }); return () => { alive = false; }; }, []);
+  const ch = beatQuestStoryChapter();
+  const nowNo = story && ch ? (ch.episodes.map((x) => x.no).find((no) => !story.cleared.includes(no) && beatQuestStoryOpenNo(story, no)) || null) : null;
+  const nowEp = nowNo ? beatQuestStoryEpisode(nowNo) : null;
+  // 物語(地図)か今週のボス(クエストの画面)へ。どちらもクエストの画面の中にある
+  const go = (at) => { BEAT_QUEST_OPEN_AT.v = at; onQuest(); };
   return (
     <div data-mh-screen data-rhythm-hub data-beat-quest-wide={wide ? '1' : '0'} className={`${SCREEN_SHELL_CLASS}${wide ? ' mhbh-wide' : ''}`}>
-      <ScreenHead title="ビートダンジョン" onBack={onBack} backLabel="モード選びへ" right={beatQuestTurnButton()} />
+      <ScreenHead title="ビートクエスト" onBack={onBack} backLabel="戻る" right={beatQuestTurnButton()} />
       <style>{BEAT_QUEST_CSS}{BEAT_HUB_CSS}</style>
       <div className="mhbh overflow-y-auto">
-        {/* 主役: 演奏のレーンの判定線に立つ、連れていく3体(押すと入れ替え)。今週のボスは右上の札(曲のジャケット・曲名・弱点) */}
+        {/* 主役: 演奏のレーンの判定線に立つ、連れていく3体(押すと入れ替え)。今週のボスは右上の札(押すと今週のボスへ) */}
         <div data-rhythm-hub-stage className="mhbh-stage">
           <BeatStageBackdrop colors={beatQuestPartyColors(q.party)} />
-          <img className="mhbh-guest l" src={BEAT_HUB_JACK} alt="" draggable={false} /><img className="mhbh-guest r" src={BEAT_HUB_PANDORA} alt="" draggable={false} />
-          <div className="mhbh-title"><b>ビートクエスト</b><small>今週の最大 {q.best.best.toLocaleString()}</small></div>
-          <div data-rhythm-hub-boss className="mhbh-boss">
+          <div className="mhbh-title"><img className="logo" src={BEAT_QUEST_LOGO_ART} alt="ビートクエスト" draggable={false} /><small>今週の最大 {q.best.best.toLocaleString()}</small></div>
+          <button type="button" data-rhythm-hub-boss className="mhbh-boss" onClick={() => go('boss')}>
             <img src={(song && song.artwork) || boss.img} alt="" draggable={false} />
             <span><small>今週のボスの曲</small><b>{boss.name}</b><em>{song ? song.displayName : ''}</em>{weak ? <i style={{ display: 'inline-flex', alignItems: 'center', gap: 4, background: '#1e1a36', color: '#e2e8f0' }}>弱点<BeatQuestElementIcon el={boss.weak} size={14} /></i> : null}</span>
-          </div>
+          </button>
           <div data-rhythm-hub-party className="mhbh-party">
             {q.party.members.map((m, i) => {
               const lv = beatQuestLevelOf(m.exp, m.aw), ms = beatQuestMemberStats(m), el = BEAT_QUEST_ELEMENTS[ms.el];
@@ -79952,13 +79976,20 @@ const RhythmBeatHubScreen = ({ onBack, onQuest, onDungeon, onEndless }) => {
                 <button key={i} type="button" data-rhythm-hub-slot={i} className={`mhbh-mem${i === 1 ? ' mid' : ''}`} onClick={() => setPickSlot(i)}>
                   <span className="sh" aria-hidden="true" style={{ background: el.color }} />
                   <BeatQuestBody m={m} size={300} className="art" />
-                  <span className="plate"><b>{beatQuestMonName(m.sp)}</b><small style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>Lv.{lv.lv}<BeatQuestElementIcon el={ms.el} size={14} /></small><BeatQuestStatRow s={ms} /></span>
+                  <span className="plate"><b>{beatQuestMonName(m.sp)}</b><small style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>Lv.{lv.lv}<BeatQuestElementIcon el={ms.el} size={20} /></small><BeatQuestStatRow s={ms} /></span>
                 </button>
               );
             })}
           </div>
         </div>
-        <PlateButton data-rhythm-hub-quest className="mhbh-go" onClick={onQuest}><span className="in"><BeatWave />ビートクエスト ▶<BeatWave /></span></PlateButton>
+        {/* 物語(いちばん大きい札・金のふち・いまの話)と今週のボス(名前・週替わりまでの日数)を同じ並びに */}
+        <div className="mhbh-main">
+          <PlateButton data-rhythm-hub-story className="mhbh-go" onClick={() => go('map')}><span className="mhbh-go-t"><b>物語 ▶</b>{nowEp ? <small>第{nowEp.no}話 {nowEp.title}</small> : null}</span></PlateButton>
+          <button type="button" data-rhythm-hub-quest data-rhythm-hub-boss-tile className="mhbh-bosstile" onClick={() => go('boss')}>
+            <img src={boss.img} alt="" draggable={false} />
+            <span><small>今週のボス</small><b>{boss.name}</b><em>あと{beatQuestWeekDaysLeft()}日</em></span>
+          </button>
+        </div>
         <PlaceRow cols={2}>
           <PlaceTile data-rhythm-hub-masmon tone="navy" shape="small" onClick={() => setPickSlot(0)} pic={<BeatQuestFace m={q.party.members[0]} size={44} />} label="マスモン" sub="3体を選ぶ" />
           <PlaceTile data-rhythm-hub-gear tone="navy" shape="small" disabled className="is-soon" label="装備" sub="準備中" />
@@ -79966,7 +79997,7 @@ const RhythmBeatHubScreen = ({ onBack, onQuest, onDungeon, onEndless }) => {
         <div className="mhbh-pics">
           <button type="button" data-rhythm-hub-dungeon className="mhbh-pic dg" onClick={onDungeon}>
             <img src={BEAT_HUB_DUNGEON_PIC} alt="" draggable={false} /><BeatEq n={5} />
-            <span className="lb"><b>ダンジョン</b><small>{left === null ? '' : `あと ${left}回`}</small></span>
+            <span className="lb"><b>ビートアタック</b><small>{left === null ? '' : `あと${left}回`}</small></span>
           </button>
           <button type="button" data-rhythm-hub-endless className="mhbh-pic en" onClick={onEndless}>
             <img src={BEAT_HUB_ENDLESS_PIC} alt="" draggable={false} /><BeatEq n={5} />
@@ -80243,7 +80274,11 @@ const beatQuestTutorialTarget = (sel) => {
 };
 // 演奏中の「最初のノーツ」の案内(ep1-notes)。演奏の間は画面がふつうの演奏の部品に替わり、下の BeatQuestCoach は外れるので、演奏の部品の手前(BeatQuestPlayFront)から出す。
 //   第1話でまだ見ていないときだけ動く。指す物は演奏の場所を1回だけ測る。見張りは DOM を探さず、叩いた数(BEAT_QUEST_TURN_LIVE.n)だけを見る(演奏の重さを増やさない)。
-//   演奏の箱は重なりを中だけで決めるので、吹き出しは body へ出す
+//   演奏の箱は重なりを中だけで決めるので、吹き出しは body へ出す。ただし「🔄 横」で絵を回しているときは回した器の中へ出し、
+//   位置も器の中の座標で測る(body のままだと吹き出しだけ回らず横倒しになる・tools/ui/rotation-height-check.js ③・56-quick-guide.jsx と同じ作り)
+const beatQuestCoachRotated = () => typeof RHYTHM_VIEW_ROTATION === 'object' && !!RHYTHM_VIEW_ROTATION && typeof RHYTHM_VIEW_ROTATION.active === 'function' && RHYTHM_VIEW_ROTATION.active();
+const beatQuestCoachRectOf = (el) => (beatQuestCoachRotated() && typeof RHYTHM_VIEW_ROTATION.rectOf === 'function' ? RHYTHM_VIEW_ROTATION.rectOf(el) : el.getBoundingClientRect());
+const beatQuestCoachHost = () => (typeof rotationAwarePortalTarget === 'function' ? rotationAwarePortalTarget() : document.body) || document.body;
 const BeatQuestPlayCoach = ({ b }) => {
   const [r, setR] = React.useState(null);
   const ep = b && b.run && !b.run.ended ? Number(b.run.story) || 0 : 0;
@@ -80260,7 +80295,7 @@ const BeatQuestPlayCoach = ({ b }) => {
       // レーンがせり上がる動き(0.45秒)が終わってから測る
       t0 = setTimeout(() => {
         if (!alive || done()) return;
-        const area = document.querySelector(step.sel); const rr = area ? area.getBoundingClientRect() : null;
+        const area = document.querySelector(step.sel); const rr = area ? beatQuestCoachRectOf(area) : null;
         if (!rr || !(rr.width > 4 && rr.height > 4)) return;
         shown = true; setR({ left: rr.left, top: rr.top, width: rr.width, height: rr.height, bottom: rr.bottom });
         iv = setInterval(() => { if (done()) end(); }, 150);
@@ -80270,7 +80305,7 @@ const BeatQuestPlayCoach = ({ b }) => {
   }, [ep]);
   if (!r || typeof ReactDOM === 'undefined' || !ReactDOM.createPortal || typeof document === 'undefined') return null;
   const step = BEAT_QUEST_TUTORIAL_STEPS.find((x) => x.id === 'ep1-notes');
-  const vw = window.innerWidth, bw = Math.min(300, vw - 32), left = Math.max(16, Math.min(vw - 16 - bw, r.left + r.width / 2 - bw / 2)), pad = 4;
+  const vw = beatQuestCoachRotated() ? window.innerHeight : window.innerWidth, bw = Math.min(300, vw - 32), left = Math.max(16, Math.min(vw - 16 - bw, r.left + r.width / 2 - bw / 2)), pad = 4;
   // 吹き出しはレーンの上の方(ノーツが出てくる所)に。判定線と手元はふさがない
   return ReactDOM.createPortal(
     <div data-beat-quest-coach={step.id} aria-live="polite" style={{ position: 'fixed', inset: 0, zIndex: 80, pointerEvents: 'none' }}>
@@ -80279,7 +80314,7 @@ const BeatQuestPlayCoach = ({ b }) => {
       <div className="mhbq-coach-bubble below" style={{ left, width: bw, top: r.top + Math.min(96, r.height * 0.18) }}>
         <small>{BEAT_QUEST_TUTORIAL_WHO[step.who] || ''}</small><b>{step.t}</b>
       </div>
-    </div>, document.body);
+    </div>, beatQuestCoachHost());
 };
 // クエストの画面の一番外側に1つだけ置く(戦い・演奏・地図・結果のどの画面でも、出ている目印を探して指す)。
 //   表の前の物から順に、条件に合って目印が出ている最初の1つを出す。条件が外れた・目印が消えた・指した物を押したら「見た」にする
@@ -80376,7 +80411,7 @@ const BeatQuestScreenMain = ({ onBack, onPlay }) => {
   const [techOpen, setTechOpen] = React.useState(false);
   const [gearOpen, setGearOpen] = React.useState(false);
   const [rankOpen, setRankOpen] = React.useState(false);
-  const [mapOpen, setMapOpen] = React.useState(false);
+  const [mapOpen, setMapOpen] = React.useState(() => { const at = BEAT_QUEST_OPEN_AT.v; BEAT_QUEST_OPEN_AT.v = ''; return at === 'map'; });
   const [showLast, setShowLast] = React.useState(true);
   const [story, setStory] = React.useState(null); // 物語の進み具合(地図の札に出す)
   React.useEffect(() => {
@@ -80412,7 +80447,7 @@ const BeatQuestScreenMain = ({ onBack, onPlay }) => {
   const info = BEAT_QUEST_DIFF_INFO[diff] || BEAT_QUEST_DIFF_INFO.HARD;
   return (
     <div data-mh-screen data-beat-quest data-beat-quest-wide={wide ? '1' : '0'} className={`mhbq mhbq-home${wide ? ' mhbq-wide' : ''}`}><style>{BEAT_QUEST_CSS}</style>
-      <div style={{ padding: '8px 16px 0' }}><ScreenHead title="ビートクエスト" onBack={onBack} backLabel="ダンジョンへ" compact right={beatQuestTurnButton()} /></div>
+      <div style={{ padding: '8px 16px 0' }}><ScreenHead title="ビートクエスト" onBack={onBack} backLabel="ビートクエストの入口へ" compact right={beatQuestTurnButton()} /></div>
       <div className="mhbq-body overflow-y-auto">
         {last && lastBoss ? (
           <div data-beat-quest-result className="mhbq-res">
@@ -80430,7 +80465,7 @@ const BeatQuestScreenMain = ({ onBack, onPlay }) => {
         <div data-beat-quest-boss className="mhbq-boss">
           <img className="art" src={boss.img} alt="" draggable={false} />
           <div className="tag"><small>今週のボス</small><b>{boss.name}</b><span>{song ? song.displayName : ''}</span>
-            {el ? <span className="weak" style={{ display: 'inline-flex', alignItems: 'center', gap: 4, background: '#1e1a36', color: '#e2e8f0' }}>弱点<BeatQuestElementIcon el={boss.weak} size={14} /></span> : null}</div>
+            {el ? <span className="weak" style={{ display: 'inline-flex', alignItems: 'center', gap: 4, background: '#1e1a36', color: '#e2e8f0' }}>弱点<BeatQuestElementIcon el={boss.weak} size={18} /></span> : null}</div>
           <ul data-beat-quest-boss-what className="what">
             <li><b>週替わり</b><small>あと{beatQuestWeekDaysLeft()}日</small></li>
             <li><b>全員同じボス</b><small>ダメージで順位</small></li>
@@ -80445,7 +80480,7 @@ const BeatQuestScreenMain = ({ onBack, onPlay }) => {
                 <span className="pos">{BEAT_QUEST_POS_LABEL[i]}のレーン</span>
                 <BeatQuestMemberArt m={m} color={e.color} />
                 <b>{m.name || beatQuestMonName(m.sp)}</b>
-                <small style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>Lv.{lv.lv}<BeatQuestElementIcon el={s.el} size={14} /></small>
+                <small style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>Lv.{lv.lv}<BeatQuestElementIcon el={s.el} size={18} /></small>
                 <BeatQuestStatRow s={s} />
                 <span className="bar"><i style={{ width: `${lv.need ? Math.round((lv.into / lv.need) * 100) : 100}%` }} /></span>
               </button>
@@ -190729,7 +190764,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
               {/* 場面の説明は、幕開けの札が開いてから出し直す(札の裏で動きが終わって、最初の行の説明が見えなかった) */}
               {/* 2026-11-14 社長「早く消えて見逃す」「色が見にくい」(r1114-080): 消さずに次へ進むまで残す。暗い帯を敷き、縁取りの影で明るい背景でも読めるようにした。
                   残すと横向きで台詞の窓に重なって台詞が隠れたので、置き場は「台詞の窓より上の空いている所の真ん中」(窓の高さ --story-sheet-h から) */}
-              {line.fxText&&!storyOpening&&!eventReplay.ending&&<div key={`banner${step}-${eventReplay.opened?1:0}`} data-story-banner data-story-banner-big={line.bandBig?'':undefined} data-story-banner-side={storyFigSide&&!line.bandBig?storyFigSide:undefined} className={`text-center font-black ${line.bandBig?'px-5 py-5 text-[24px] leading-snug':'px-4 py-2.5 text-[17px]'}`} style={{position:'absolute',top:storyStillImg?'calc(env(safe-area-inset-top) + 42px)':'max(44px, calc((100% - var(--story-sheet-h, 50%)) / 2))',left:'50%',width:'calc(100% - 32px)',maxWidth:'26rem',color:'#fff',background:'rgba(2,6,23,.74)',border:`1px solid rgba(${fxColors[fx]||'255,255,255'},.45)`,borderRadius:14,boxShadow:'0 4px 18px rgba(0,0,0,.45)',textShadow:`0 0 2px #000, 0 1px 3px rgba(0,0,0,.95), 0 0 12px rgba(${fxColors[fx]||'255,255,255'},.75)`,animation:storyStillImg?'storyBanner .7s ease-out both, storyStillBannerAway .8s ease-in 4.2s forwards':'storyBanner .7s ease-out both',...(line.bandBig?{color:'#fde68a',background:'linear-gradient(180deg, rgba(40,8,12,.92), rgba(2,6,23,.92))',border:'2px solid #f0c96c',boxShadow:'0 0 0 2px rgba(107,18,24,.9), 0 0 28px rgba(240,201,108,.55), 0 6px 22px rgba(0,0,0,.6)'}:{})}}>{storyCenter(storyFxText(line.fxText),storyBoxW-(line.bandBig?80:64)-(line.bandBig?0:storyFigSideW),line.bandBig?24:17)}</div>}
+              {line.fxText&&!storyOpening&&!eventReplay.ending&&<div key={`banner${step}-${eventReplay.opened?1:0}`} data-story-banner data-story-banner-big={line.bandBig?'':undefined} data-story-banner-side={storyFigSide&&!line.bandBig?storyFigSide:undefined} className={`text-center font-black ${line.bandBig?'px-5 py-5 text-[24px] leading-snug':'px-4 py-2.5 text-[17px]'}`} style={{position:'absolute',top:storyStillImg?'calc(env(safe-area-inset-top) + 42px)':'max(44px, calc((100% - var(--story-sheet-h, 50%)) / 2))',left:'50%',width:'calc(100% - 32px)',maxWidth:'26rem',color:'#fff',background:'rgba(2,6,23,.74)',border:`1px solid rgba(${fxColors[fx]||'255,255,255'},.45)`,borderRadius:14,boxShadow:'0 4px 18px rgba(0,0,0,.45)',textShadow:`0 0 2px #000, 0 1px 3px rgba(0,0,0,.95), 0 0 12px rgba(${fxColors[fx]||'255,255,255'},.75)`,animation:storyStillImg?'storyBanner .7s ease-out both, storyStillBannerAway .8s ease-in 4.2s forwards':'storyBanner .7s ease-out both',...(line.bandBig?{color:'#fde68a',background:'linear-gradient(180deg, rgba(40,8,12,.92), rgba(2,6,23,.92))',border:'2px solid #f0c96c',boxShadow:'0 0 0 2px rgba(107,18,24,.9), 0 0 28px rgba(240,201,108,.55), 0 6px 22px rgba(0,0,0,.6)'}:{})}}>{line.bandArt==='BEAT_QUEST_LOGO_ART'&&typeof BEAT_QUEST_LOGO_ART!=='undefined'&&<img data-story-banner-art src={BEAT_QUEST_LOGO_ART} alt="ビートクエスト" draggable={false} style={{display:'block',width:'min(100%,280px)',height:'auto',margin:'0 auto 8px',filter:'drop-shadow(0 2px 0 rgba(0,0,0,.6))'}}/>}{storyCenter(storyFxText(line.fxText),storyBoxW-(line.bandBig?80:64)-(line.bandBig?0:storyFigSideW),line.bandBig?24:17)}</div>}
             </div>
           )}
           {/* ★ボタンの列はいつも窓の中に出す(2026-10-27 844×390 の横向きで、台詞が5行になると「次へ」「スキップ」が画面の外へ出て押せなかった)。
