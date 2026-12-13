@@ -130,7 +130,7 @@ const useBeatQuestStore = () => {
 };
 
 // ── ターン制の戦い(T1・r1211-026)。戦いの途中の状態は保存しない(画面を閉じたら戦いは無かったことになる) ──
-const BEAT_QUEST_TIER_DIFF = Object.freeze({ 1: 'NORMAL', 2: 'HARD', 3: 'EXPERT' });
+const BEAT_QUEST_TIER_DIFF = Object.freeze({ 1: 'NORMAL', 2: 'HARD', 3: 'EXPERT', 4: 'MASTER', 5: 'HELL' });
 // 戦いに渡す装備。体験版(BEAT_QUEST_TRIAL_NO_GEAR)は空にして渡す(保存した持ち物・付け方はそのまま残す・r1212-002 点検係の指摘)
 const beatQuestEquipOf = (s) => (beatQuestNoGear() ? { gear: { items: [] }, loadout: {} } : { gear: s.gear, loadout: s.loadout });
 // 遠征(3戦)を始める。敵の顔ぶれは毎回変わる(seed)
@@ -750,12 +750,14 @@ const BEAT_QUEST_CSS = `
 .mhbq-story-fail{display:grid;gap:12px;justify-items:center;padding:16px 4px;text-align:center}.mhbq-story-fail p{margin:0;font-size:14px}
 .mhbq-mem .bar{width:70%;height:4px;border-radius:999px;background:#2a2340;overflow:hidden}
 .mhbq-mem .bar i{display:block;height:100%;background:#a78bfa}
-.mhbq-diff{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-.mhbq-diff button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:52px;padding:4px;border-radius:12px;border:1px solid #3b3566;background:#1e1a36;color:#e2e8f0;box-shadow:0 2px 0 #0e0a20}
-.mhbq-diff button b{font-size:13px;font-weight:900;line-height:1.3}
+.mhbq-diff{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}
+.mhbq-diff button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:48px;padding:4px 0;border-radius:12px;border:1px solid #3b3566;background:#1e1a36;color:#e2e8f0;box-shadow:0 2px 0 #0e0a20;min-width:0}
+.mhbq-diff button b{font-size:12px;font-weight:900;line-height:1.3;letter-spacing:-.02em;white-space:nowrap}
+@media (max-width:359px){.mhbq-diff button b{font-size:11px;letter-spacing:-.04em}}
+.mhbq-diff button[data-beat-quest-diff-pick="HELL"] b{color:#fca5a5}
 .mhbq-diff button small{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:700;line-height:1.3;color:#cbd5e1;white-space:nowrap}
 .mhbq-diff .pips{display:inline-flex;gap:2px}
-.mhbq-diff .pips i{display:block;width:6px;height:10px;border-radius:2px;background:#3b3566}
+.mhbq-diff .pips i{display:block;width:5px;height:8px;border-radius:2px;background:#3b3566}
 .mhbq-diff .pips i.on{background:#f87171}
 .mhbq-diff button[aria-pressed="true"]{border:2px solid #fde047;color:#fff;transform:translateY(2px);box-shadow:none}
 .mhbq-diff-info{display:grid;gap:4px;margin:0;padding:8px 12px;border-radius:14px;border:1px solid #3b3566;background:#140f2a}
@@ -1396,14 +1398,22 @@ const beatQuestWeekDaysLeft = (nowMs = Date.now()) => {
 const BEAT_QUEST_DIFF_INFO = Object.freeze({
   NORMAL: Object.freeze({ word: 'やさしい', pips: 1, foe: '体力 少なめ・攻撃 弱め', chart: 'やさしい(長い間・強い拍が少ない)' }),
   HARD: Object.freeze({ word: 'ふつう', pips: 2, foe: '体力・攻撃 ふつう', chart: 'ふつう(16分と空中が少し)' }),
-  EXPERT: Object.freeze({ word: 'つよい', pips: 3, foe: '体力 多め・攻撃 強め', chart: '難しい(16分と空中が多い)' }),
+  EXPERT: Object.freeze({ word: '難しい', pips: 3, foe: '体力 多め・攻撃 強め', chart: '難しい(16分と空中が多い)' }),
+  MASTER: Object.freeze({ word: 'とても難しい', pips: 4, foe: '体力 とても多い・攻撃 とても強い', chart: 'とても難しい(16分の連打と空中)' }),
+  HELL: Object.freeze({ word: '最難関', pips: 5, foe: '体力・攻撃 最大', chart: '最難関(休みがほぼ無い・空中が最多)' }),
 });
 // 報酬の1行(経験値はどの段も同じ式・覚醒の魂は装備を出した後・ランキングは HARD だけ)
-const beatQuestDiffReward = (d) => [
-  '経験値',
-  (typeof beatQuestAwakeMatsOn === 'function' && beatQuestAwakeMatsOn()) ? '覚醒の魂' : '',
-  d === BEAT_QUEST_RANK_DIFF ? 'ランキング' : '',
-].filter(Boolean).join('・');
+// 経験値の倍率と落とし物のレア度(39-beat-quest-turn.jsx の BEAT_QUEST_TIER_POWER)を言葉で
+const beatQuestDiffReward = (d) => {
+  const T = Math.max(1, BEAT_QUEST_DIFFS.indexOf(d) + 1), P = typeof BEAT_QUEST_TIER_POWER === 'object' ? BEAT_QUEST_TIER_POWER : null;
+  const exp = P ? P.exp[T] : 1, rare = P ? P.rare[T] * P.legend[T] : 1;
+  return [
+    `経験値 ×${exp}`,
+    rare >= 3 ? '伝説が出やすい' : rare >= 1.5 ? 'レア以上が出やすい' : rare > 1 ? 'レア以上が少し出やすい' : rare < 1 ? '落とし物 控えめ' : '',
+    (typeof beatQuestAwakeMatsOn === 'function' && beatQuestAwakeMatsOn()) ? '覚醒の魂' : '',
+    d === BEAT_QUEST_RANK_DIFF ? 'ランキング' : '',
+  ].filter(Boolean).join('・');
+};
 const BeatQuestScreen = ({ onBack, onPlay }) => {
   const wide = useBeatQuestWide();
   const st = useBeatQuestStore();
@@ -1431,7 +1441,7 @@ const BeatQuestScreen = ({ onBack, onPlay }) => {
   React.useEffect(() => () => beatQuestSetBgmScene('home'), []);
   const party = st.party;
   const el = BEAT_QUEST_ELEMENTS[boss.weak];
-  const tier = { NORMAL: 1, HARD: 2, EXPERT: 3 }[diff] || 2;
+  const tier = Math.max(1, BEAT_QUEST_DIFFS.indexOf(diff) + 1) || 2;
   const start = () => {
     if (!song) return;
     setShowLast(false);
@@ -1496,12 +1506,13 @@ const BeatQuestScreen = ({ onBack, onPlay }) => {
             return (
               <button key={d} type="button" data-beat-quest-diff-pick={d} aria-pressed={diff === d} onClick={() => setDiff(d)}>
                 <b>{d}</b>
-                <small><span className="pips" aria-hidden="true">{[1, 2, 3].map((n) => <i key={n} className={n <= x.pips ? 'on' : ''} />)}</span>{x.word}</small>
+                <small aria-label={x.word}><span className="pips" aria-hidden="true">{[1, 2, 3, 4, 5].map((n) => <i key={n} className={n <= x.pips ? 'on' : ''} />)}</span></small>
               </button>
             );
           })}
         </div>
         <dl data-beat-quest-diff-info className="mhbq-diff-info">
+          <div><dt>強さ</dt><dd>{diff} {info.word}</dd></div>
           <div><dt>敵</dt><dd>{info.foe}</dd></div>
           <div><dt>譜面</dt><dd>{info.chart}</dd></div>
           <div><dt>報酬</dt><dd>{beatQuestDiffReward(diff)}</dd></div>
