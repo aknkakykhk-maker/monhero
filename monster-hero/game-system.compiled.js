@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: c32423d4d4971af0
+// source-sha256: c2f447634b7744aa
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -138194,8 +138194,8 @@ const RhythmBeatHubScreen = ({
       alive = false;
     };
   }, []);
-  const ch = beatQuestStoryChapter();
-  const nowNo = story && ch ? ch.episodes.map(x => x.no).find(no => !story.cleared.includes(no) && beatQuestStoryOpenNo(story, no)) || null : null;
+  const chAt = story ? beatQuestStoryChapterAt(beatQuestStoryCurrentChapter(story)) : null;
+  const nowNo = story && chAt ? chAt.ch.episodes.map(x => chAt.base + x.no).find(no => !story.cleared.includes(no) && beatQuestStoryOpenNo(story, no)) || null : null;
   const nowEp = nowNo ? beatQuestStoryEpisode(nowNo) : null;
   const go = at => {
     BEAT_QUEST_OPEN_AT.v = at;

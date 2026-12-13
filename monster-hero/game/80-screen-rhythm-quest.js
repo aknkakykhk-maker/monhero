@@ -2341,8 +2341,8 @@ const RhythmBeatHubScreen = ({
       alive = false;
     };
   }, []);
-  const ch = beatQuestStoryChapter();
-  const nowNo = story && ch ? ch.episodes.map(x => x.no).find(no => !story.cleared.includes(no) && beatQuestStoryOpenNo(story, no)) || null : null;
+  const chAt = story ? beatQuestStoryChapterAt(beatQuestStoryCurrentChapter(story)) : null;
+  const nowNo = story && chAt ? chAt.ch.episodes.map(x => chAt.base + x.no).find(no => !story.cleared.includes(no) && beatQuestStoryOpenNo(story, no)) || null : null;
   const nowEp = nowNo ? beatQuestStoryEpisode(nowNo) : null;
   const go = at => {
     BEAT_QUEST_OPEN_AT.v = at;

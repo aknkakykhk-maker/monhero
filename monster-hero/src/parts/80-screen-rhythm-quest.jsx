@@ -1249,8 +1249,9 @@ const RhythmBeatHubScreen = ({ onBack, onQuest, onDungeon, onEndless }) => {
   // 物語の進み具合(主役のボタンに「いまの話」を出す)。読めないときは話を出さない
   const [story, setStory] = React.useState(null);
   React.useEffect(() => { let alive = true; void beatQuestStoryLoad().then((v) => { if (alive) setStory(v); }); return () => { alive = false; }; }, []);
-  const ch = beatQuestStoryChapter();
-  const nowNo = story && ch ? (ch.episodes.map((x) => x.no).find((no) => !story.cleared.includes(no) && beatQuestStoryOpenNo(story, no)) || null) : null;
+  // いま進めている章の、まだクリアしていない開いた話(通し番号・第1章を終えたら第2章。2026-12-13 第2章)
+  const chAt = story ? beatQuestStoryChapterAt(beatQuestStoryCurrentChapter(story)) : null;
+  const nowNo = story && chAt ? (chAt.ch.episodes.map((x) => chAt.base + x.no).find((no) => !story.cleared.includes(no) && beatQuestStoryOpenNo(story, no)) || null) : null;
   const nowEp = nowNo ? beatQuestStoryEpisode(nowNo) : null;
   // 物語(地図)か今週のボス(クエストの画面)へ。どちらもクエストの画面の中にある
   const go = (at) => { BEAT_QUEST_OPEN_AT.v = at; onQuest(); };
