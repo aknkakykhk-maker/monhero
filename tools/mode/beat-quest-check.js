@@ -161,7 +161,8 @@ ok('育てたマスモン(mh_masu_mons)は読むだけ(storeGet だけ・storeSe
   ok('ランキング: 公開の印を入れるまで送らない(試しの記録を入れない)', /const beatQuestRankOn = \(\) => typeof BEAT_QUEST_RELEASE !== 'undefined' && BEAT_QUEST_RELEASE === true;/.test(screen) && /if \(!beatQuestRankOn\(\)\) return \{ ok: false, reason: 'off' \};/.test(screen) && Q.BEAT_QUEST_RELEASE === false);
   ok('ランキング: 送るのはランキング用の記録(新しいキー)を更新したときだけ', /if \(st\.last && st\.last\.rankNew && st\.battle && st\.battle\.over/.test(screen) && /const BEAT_QUEST_RANK_KEY = 'mh_beat_quest_rank_v1';/.test(screen));
   // 指摘3: 段・敵・週は始めたときに固定し、終わりに照合する。決まった段(HARD)だけ
-  ok('ランキング: 決まった段は HARD(段2)', /const BEAT_QUEST_RANK_TIER = 2;/.test(screen) && /const BEAT_QUEST_RANK_DIFF = 'HARD';/.test(screen));
+  // 2026-12-13 r1213-001 追記14 案A: どの段も1つの表・点は段の倍率つき(HARD ×1)
+  ok('ランキング: 点はダメージ × 段の倍率(HARD ×1・5段)・始めた段と戦った段が同じ遠征だけ', /const BEAT_QUEST_RANK_MUL = Object\.freeze\(\[0, 0\.6, 1, 1\.3, 1\.6, 2\]\);/.test(screen) && /best: score,/.test(screen) && /battle\.tier !== cond\.tier/.test(screen));
   ok('ランキング: 遠征を始めたときに段・敵・週を run.cond に固定する', /battle\.run = \{ \.\.\.battle\.run, cond: beatQuestRankCond\(tier, boss, now\) \}/.test(screen));
   ok('ランキング: 終わりは始めたときの条件で照合する(週・敵を引き直さない)', /beatQuestRankOn\(\) && beatQuestRankCondOk\(cond, battle\)/.test(screen) && !/bossId: beatQuestTurnWeeklyBoss\(\)\.id/.test(screen) && /period: r\.week/.test(screen));
   // 指摘9: 送れなかった記録は開いたときに一度だけ送り直す

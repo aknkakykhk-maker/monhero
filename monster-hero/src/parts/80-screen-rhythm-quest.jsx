@@ -21,6 +21,10 @@ const beatQuestNoGear = () => (typeof BEAT_QUEST_TRIAL_NO_GEAR !== 'undefined' &
 const BEAT_QUEST_RANK_KEY = 'mh_beat_quest_rank_v1';
 const BEAT_QUEST_RANK_TIER = 2;
 const BEAT_QUEST_RANK_DIFF = 'HARD';
+// 2026-12-13 r1213-001 追記14 社長の選択「案A」: どの段の遠征も1つの表に載せ、点はボスへのダメージ × 段の倍率(HARD = ×1 なので、これまでの記録はそのまま比べられる)。
+//   保存キー mh_beat_quest_rank_v1 の形は変えない(best に倍率を掛けた後の点を入れる)
+const BEAT_QUEST_RANK_MUL = Object.freeze([0, 0.6, 1, 1.3, 1.6, 2]);
+const beatQuestRankScore = (dealt, tier) => Math.max(0, Math.round((Number(dealt) || 0) * (BEAT_QUEST_RANK_MUL[tier] || 0)));
 const beatQuestNormalizeRank = (raw) => {
   const o = raw && typeof raw === 'object' ? raw : {};
   const n = (v) => (Number.isFinite(Number(v)) && Number(v) > 0 ? Math.floor(Number(v)) : 0);
@@ -34,7 +38,7 @@ const beatQuestNormalizeRank = (raw) => {
 const beatQuestRankCond = (tier, boss, nowMs = Date.now()) => ({ tier, bossId: boss.id, week: beatQuestWeekKey(nowMs) });
 // 終わった遠征がランキングの条件に合うか(始めたときの週のボスと、戦った相手・段が同じ)
 const beatQuestRankCondOk = (cond, battle) => {
-  if (!cond || cond.tier !== BEAT_QUEST_RANK_TIER || !battle || battle.tier !== BEAT_QUEST_RANK_TIER) return false;
+  if (!cond || !BEAT_QUEST_RANK_MUL[cond.tier] || !battle || battle.tier !== cond.tier) return false;
   const boss = beatQuestTurnWeeklyBoss(cond.week);
   return !!boss && boss.id === cond.bossId && battle.bossId === cond.bossId && !!battle.foe && (battle.foe.kind || 'boss') === 'boss' && battle.foe.sp === boss.sp;
 };
@@ -297,8 +301,9 @@ const beatQuestTurnResolve = (s, battle) => {
     // ランキング用の記録(決まった段・始めたときのボスと週が合う遠征だけ)。公開の印が入るまでは数えない(試しの記録で本番の送信を止めない)
     const ranked = dealt > 0 && beatQuestRankOn() && beatQuestRankCondOk(cond, battle);
     const r0 = s.rank && s.rank.week === (cond && cond.week) ? s.rank : null;
-    const rankNew = ranked && dealt > (r0 ? r0.best : 0);
-    const rank = rankNew ? { week: cond.week, bossId: cond.bossId, best: dealt, sent: r0 ? r0.sent : 0, party: members.map((m) => m.sp).slice(0, 3) } : null;
+    const score = ranked ? beatQuestRankScore(dealt, cond.tier) : 0;
+    const rankNew = ranked && score > (r0 ? r0.best : 0);
+    const rank = rankNew ? { week: cond.week, bossId: cond.bossId, best: score, sent: r0 ? r0.sent : 0, party: members.map((m) => m.sp).slice(0, 3) } : null;
     // 覚醒の魂(今週のボスを倒すたび 1つ・週3つまで)。装備を出した後だけ。始めた週の今週のボスと、倒した相手が同じ遠征だけ(段は問わない)
     const wb = won && beatQuestAwakeMatsOn() && cond && cond.week === beatQuestWeekKey() ? beatQuestTurnWeeklyBoss(cond.week) : null;
     const soul = wb && wb.id === cond.bossId && battle.bossId === cond.bossId ? beatQuestAwakeGrant(s.mats, s.weekly, cond.week, 'soul') : null;
@@ -1411,7 +1416,7 @@ const beatQuestDiffReward = (d) => {
     `経験値 ×${exp}`,
     rare >= 3 ? '伝説が出やすい' : rare >= 1.5 ? 'レア以上が出やすい' : rare > 1 ? 'レア以上が少し出やすい' : rare < 1 ? '落とし物 控えめ' : '',
     (typeof beatQuestAwakeMatsOn === 'function' && beatQuestAwakeMatsOn()) ? '覚醒の魂' : '',
-    d === BEAT_QUEST_RANK_DIFF ? 'ランキング' : '',
+    `ランキング ×${BEAT_QUEST_RANK_MUL[T] || 1}`,
   ].filter(Boolean).join('・');
 };
 const BeatQuestScreen = ({ onBack, onPlay }) => {

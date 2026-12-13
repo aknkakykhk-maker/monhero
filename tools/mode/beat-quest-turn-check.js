@@ -180,7 +180,7 @@ ok('計算の部品は保存に触れない', !/storeSet|storeGet|localStorage/.
 // r1211-037 技の譜面を大きく難しく・変な動き・成績の効き目
 {
   const L = require('./rhythm-chart-level.js');
-  const DIFF = { 1: 'NORMAL', 2: 'HARD', 3: 'EXPERT' };
+  const DIFF = { 1: 'NORMAL', 2: 'HARD', 3: 'EXPERT', 4: 'MASTER', 5: 'HELL' };
   const med = (a) => { const z = [...a].sort((x, y) => x - y); return z[z.length >> 1]; };
   const lvOf = (tier, foe) => { const a = []; for (let i = 0; i < all.length; i += 4) { const c = Q.beatQuestTechChart(all[i], 'sheriruth', tier, foe); a.push(L.chartLevel({ notes: c.notes.map((n) => ({ ...n })), durationMs: c.section.endMs, laneCount: 6 }, { difficulty: DIFF[tier] }).level); } return med(a); };
   const lv = [1, 2, 3, 4, 5].map((t) => lvOf(t, false)), lvF = [1, 2, 3, 4, 5].map((t) => lvOf(t, true));
