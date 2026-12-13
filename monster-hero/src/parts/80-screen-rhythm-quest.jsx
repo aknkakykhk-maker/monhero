@@ -622,6 +622,7 @@ const beatQuestStandSrc = (sp) => { const m = typeof ALL_PLAYER_MONSTERS === 'ob
 // どちらも焼く関数は原寸の絵を ImageBitmap で読んで焼き終えたら手放す(#9821)。焼くのは1枚ずつ順に(同時に何枚も原寸を広げない)。
 // 焼いた絵は blob: で持ち、焼き場所の canvas はその場で大きさ0にする。染めは1枚の絵になる(CSS のマスクを重ねる形を使わない)
 const BEAT_QUEST_ART_KEEP = 64;
+const BEAT_QUEST_BLANK_IMG = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
 const beatQuestArtCache = new Map(); // key → Promise<url|null>
 const beatQuestArtDone = new Map(); // key → url(焼けた物。描き始めから出してちらつかせない)
 let beatQuestArtQueue = Promise.resolve();
@@ -688,7 +689,8 @@ const BeatQuestBakedArt = ({ kind, m, size, className, style }) => {
   const url = got.key === key ? got.url : beatQuestArtDone.get(key);
   const fallback = url === null || !dyed ? (kind === 'face' ? beatQuestFaceSrc(sp) : beatQuestStandSrc(sp)) : '';
   const src = url || fallback;
-  return src ? <img className={className} src={src} alt="" draggable={false} style={style} /> : <span className={className} style={style} aria-hidden="true" />;
+  // 焼けるまでの空の枠も <img>(画面ごとの img の大きさの決まりがそのまま効き、焼けたときに位置がずれない)
+  return <img className={className} src={src || BEAT_QUEST_BLANK_IMG} alt="" draggable={false} style={style} />;
 };
 const BeatQuestFace = ({ m, size = 44, className, style }) => <BeatQuestBakedArt kind="face" m={m} size={size} className={className} style={style} />;
 const BeatQuestBody = ({ m, size = 240, className, style }) => <BeatQuestBakedArt kind="body" m={m} size={size} className={className} style={style} />;

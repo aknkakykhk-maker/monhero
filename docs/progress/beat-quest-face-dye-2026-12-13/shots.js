@@ -94,6 +94,18 @@ server.listen(PORT, async () => {
       await page.evaluate(() => document.querySelector('[data-rhythm-hub-quest]').click());
       await page.locator('[data-beat-quest]').first().waitFor({ timeout: 15000 }); await page.waitForTimeout(2500); await closeOver();
       await shot('quest');
+      // 技セットの窓: 3体それぞれ・技の札を押した後(説明)
+      if (await page.evaluate(() => { const b = document.querySelector('[data-beat-quest-techs-open]'); if (!b) return false; b.click(); return true; })) {
+        await page.locator('[data-beat-quest-tech-sheet]').first().waitFor({ timeout: 15000 }); await page.waitForTimeout(2500);
+        for (let k = 0; k < 3; k++) {
+          await page.evaluate((i) => { const x = [...document.querySelectorAll('[data-beat-quest-tech-sheet] .who button')][i]; if (x) x.click(); }, k);
+          await page.waitForTimeout(1500); await shot(`tech-${k}`);
+        }
+        await page.evaluate(() => { const x = [...document.querySelectorAll('[data-beat-quest-tech-sheet] .mhqb-tech')].pop(); if (x) x.click(); });
+        await page.waitForTimeout(800); await shot('tech-detail');
+        await page.evaluate(() => { const b = [...document.querySelectorAll('[role="dialog"] button')].find((x) => /^閉じる$/.test((x.innerText || '').trim())); if (b) b.click(); });
+        await page.waitForTimeout(600);
+      }
       // 戦いを始める(一番上の主ボタン)
       const started = await page.evaluate(() => { const b = document.querySelector('[data-beat-quest-start],[data-beat-quest-go]') || [...document.querySelectorAll('[data-beat-quest] button')].find((x) => /出発|はじめる|戦う|バトル|▶/.test(x.innerText || '')); if (!b) return false; b.click(); return true; });
       if (started) { await page.waitForTimeout(5000); await closeOver(); await shot('battle'); }

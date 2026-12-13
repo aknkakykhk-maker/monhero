@@ -5518,6 +5518,7 @@ const beatQuestStandSrc = sp => {
   return m ? m.imgUrl || m.iconUrl || m.faceIconUrl || '' : '';
 };
 const BEAT_QUEST_ART_KEEP = 64;
+const BEAT_QUEST_BLANK_IMG = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
 const beatQuestArtCache = new Map();
 const beatQuestArtDone = new Map();
 let beatQuestArtQueue = Promise.resolve();
@@ -5651,16 +5652,12 @@ const BeatQuestBakedArt = ({
   const url = got.key === key ? got.url : beatQuestArtDone.get(key);
   const fallback = url === null || !dyed ? kind === 'face' ? beatQuestFaceSrc(sp) : beatQuestStandSrc(sp) : '';
   const src = url || fallback;
-  return src ? React.createElement("img", {
+  return React.createElement("img", {
     className: className,
-    src: src,
+    src: src || BEAT_QUEST_BLANK_IMG,
     alt: "",
     draggable: false,
     style: style
-  }) : React.createElement("span", {
-    className: className,
-    style: style,
-    "aria-hidden": "true"
   });
 };
 const BeatQuestFace = ({

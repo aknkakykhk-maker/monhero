@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: 5f0eac610f3f7ba9
+// generated-sha256: 13180ed5281d2941
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -47096,6 +47096,20 @@ const BEAT_QUEST_BATTLE_CSS = `
 .mhqb-tech:active{transform:translateY(3px);box-shadow:none}
 .mhqb-tech[aria-pressed="true"]{border:2px solid #fde047}
 .mhqb-tech b{display:flex;gap:4px;font-size:13px;font-weight:900;white-space:nowrap;min-width:0}
+.mhqb-tsheet.tech .mhqb-tech{display:flex;flex-direction:column;gap:2px;min-height:0}
+.mhqb-tsheet.tech .mhqb-tech b{display:block;height:2.6em;line-height:1.3;white-space:normal;word-break:auto-phrase;overflow-wrap:anywhere;overflow:hidden}
+.mhqb-tsheet.tech .mhqb-tech small i{font-style:normal;color:#cbd5e1;margin-right:4px}
+.mhqb-tsheet.tech .mhqb-tech.locked{opacity:.55;box-shadow:none}
+.mhqb-tsheet.tech .mhqb-tech.look{background:#2a2350}
+.mhqb-tsheet.tech{min-height:min(640px,calc(var(--mh-vh) - 190px))}
+.mhqb-tsheet .info{display:flex;flex-direction:column;gap:6px;padding:12px;border-radius:14px;border:1px solid #3b3566;background:#141a36}
+.mhqb-tsheet .info .nm{display:flex;align-items:baseline;gap:8px;min-width:0}
+.mhqb-tsheet .info .nm b{font-size:16px;font-weight:900;line-height:1.3;min-width:0;word-break:auto-phrase;overflow-wrap:anywhere}
+.mhqb-tsheet .info .nm i{font-style:normal;font-size:13px;color:#fde047;white-space:nowrap}
+.mhqb-tsheet .info dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 8px;margin:0;font-size:11px;font-weight:700;line-height:1.5;color:#cbd5e1}
+.mhqb-tsheet .info dt{color:#94a3b8;white-space:nowrap}
+.mhqb-tsheet .info dd{margin:0;min-width:0;word-break:auto-phrase}
+.mhqb-tsheet .info dd b{color:#fff;font-weight:900;margin-right:6px}
 .mhqb-tech b em{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;font-style:normal}
 .mhqb-tech b i{font-style:normal;font-size:11px;color:#cbd5e1}
 .mhqb-tech:disabled{opacity:.45;box-shadow:none}
@@ -47514,7 +47528,38 @@ const BeatQuestRankSheet = ({ st, onClose }) => {
   );
 };
 
-// ── 技の付け替えの窓(②)。3体を上で選び、覚えた技から4つまで付ける。押すたびに覚える(種族ごと) ──
+// ── 技セットの窓(②)。3体を上で選び、覚えた技から4つまで付ける ──
+// 2026-12-13 社長「表示ずれたり技名が切れてたり。あと技の詳細とか…わからない」:
+//   札を押すとその技を「見ている技」にし、上の説明の札に 威力・型・ガッツ・★ を出す。付ける・外すは説明の札のボタンで
+//   (札を押すだけで付け外しすると、説明を見たいだけで外れてしまう)。技名は札を2行の高さにそろえて全部出す。
+//   窓の中身の高さは技の数によらず同じ(開くたび・3体を切り替えるたびに窓が上下しない)
+// 型の説明(ヘルプの「技の型」と同じ言葉)。ガッツ・★の説明は、技の出どころが変わっても使えるよう技から切り離しておく
+// 読み込みの順(このファイルは 39-beat-quest-turn.jsx より前)に関係なく動くよう、数は使うときに読む
+const beatQuestHabitText = (habit) => ({
+  sure: 'GREAT や GOOD でも成績が落ちにくい',
+  crit: `MARVELOUS が${Math.round(BEAT_QUEST_CRIT_MARV * 100)}%以上なら、ダメージが2倍`,
+  heavy: 'ダメージが1.2倍',
+  drain: '成績が60%以上なら、次の敵の技が弱まる',
+  eco: '使うガッツが半分',
+})[habit] || '';
+const beatQuestGutsText = () => `使うと減り、ラウンドごとに${BEAT_QUEST_GUTS_REGEN}戻る`;
+const BEAT_QUEST_STARS_TEXT = Object.freeze(['', '技の譜面がやさしめ', '技の譜面がふつう', '技の譜面が1番難しい']);
+const BeatQuestTechInfo = ({ t, lv, on, full, onToggle }) => {
+  const need = BEAT_QUEST_RANK_LV[t.rank] || 99, learned = lv >= need, sel = on.includes(t.id), stars = beatQuestTechStars(t);
+  const label = !learned ? `Lv.${need} で覚える` : sel ? (on.length > 1 ? '外す' : '最後の1つ') : full ? '外してから付ける' : '付ける';
+  return (
+    <div data-beat-quest-tech-info className="info">
+      <p className="nm"><b>{t.name}</b><i>{'★'.repeat(stars)}</i></p>
+      <dl>
+        <dt>威力</dt><dd><b className="num">{t.power}</b></dd>
+        <dt>型</dt><dd><b>{BEAT_QUEST_HABIT_NAME[t.habit] || '—'}</b>{beatQuestHabitText(t.habit)}</dd>
+        <dt>ガッツ</dt><dd><b className="num">{beatQuestTechCost(t)}</b>{beatQuestGutsText()}</dd>
+        <dt>{'★'.repeat(stars)}</dt><dd>{BEAT_QUEST_STARS_TEXT[stars] || ''}</dd>
+      </dl>
+      <PlateButton thin data-beat-quest-tech-toggle disabled={!learned || (sel && on.length <= 1) || (!sel && full)} onClick={() => onToggle(t)}>{label}</PlateButton>
+    </div>
+  );
+};
 const BeatQuestTechSheet = ({ party, onClose }) => {
   const [slot, setSlot] = React.useState(0);
   const m = party.members[slot] || party.members[0];
@@ -47522,29 +47567,33 @@ const BeatQuestTechSheet = ({ party, onClose }) => {
   const key = beatQuestMemberKey(m);
   const on = beatQuestLoadout(m.sp, lv, party.techs && party.techs[key]).map((t) => t.id);
   const all = [...beatQuestTechsOf(m.sp)].sort((a, b) => a.rank - b.rank || a.power - b.power);
+  const [focusId, setFocusId] = React.useState(null);
+  const focus = all.find((t) => t.id === focusId) || all.find((t) => on.includes(t.id)) || all[0];
+  const full = on.length >= BEAT_QUEST_TECH_MAX;
   const toggle = (t) => {
     if (on.includes(t.id)) { if (on.length > 1) void beatQuestSetTechs(key, on.filter((x) => x !== t.id)); return; }
-    if (on.length < BEAT_QUEST_TECH_MAX) void beatQuestSetTechs(key, [...on, t.id]);
+    if (!full) void beatQuestSetTechs(key, [...on, t.id]);
   };
   return (
     <ModalSheet title="技セット" onClose={onClose}>
       <style>{BEAT_QUEST_BATTLE_CSS}</style>
-      <div data-beat-quest-tech-sheet className="mhqb-tsheet">
+      <div data-beat-quest-tech-sheet className="mhqb-tsheet tech">
         <div className="who">
           {party.members.map((x, i) => (
-            <button key={i} type="button" aria-pressed={i === slot} onClick={() => setSlot(i)}>
+            <button key={i} type="button" aria-pressed={i === slot} onClick={() => { setSlot(i); setFocusId(null); }}>
               {typeof BeatQuestFace === 'function' ? <BeatQuestFace m={x} /> : <img src={beatQuestFaceSrc(x.sp)} alt="" draggable={false} />}<b>{x.name || beatQuestMonName(x.sp)}</b>
             </button>
           ))}
         </div>
-        <p className="cnt">付けた技 {on.length} / {BEAT_QUEST_TECH_MAX}<small>{on.length >= BEAT_QUEST_TECH_MAX ? '外してから付ける' : ''}</small></p>
+        {focus ? <BeatQuestTechInfo t={focus} lv={lv} on={on} full={full} onToggle={toggle} /> : null}
+        <p className="cnt">付けた技 {on.length} / {BEAT_QUEST_TECH_MAX}</p>
         <div className="mhqb-techs">
           {all.map((t) => {
             const need = BEAT_QUEST_RANK_LV[t.rank] || 99, learned = lv >= need, sel = on.includes(t.id);
             return (
-              <button key={t.id} type="button" className="mhqb-tech" aria-pressed={sel} disabled={!learned} onClick={() => toggle(t)}>
-                <b><em>{t.name}</em><i>{'★'.repeat(beatQuestTechStars(t))}</i></b>
-                <small>{learned ? <>威力 {t.power}・{BEAT_QUEST_HABIT_NAME[t.habit] || ''}<span className="cost"><i>・</i>ガッツ {beatQuestTechCost(t)}</span></> : `Lv.${need} で覚える`}</small>
+              <button key={t.id} type="button" className={`mhqb-tech${learned ? '' : ' locked'}${focus && focus.id === t.id ? ' look' : ''}`} aria-pressed={sel} onClick={() => setFocusId(t.id)}>
+                <b>{t.name}</b>
+                <small><i>{'★'.repeat(beatQuestTechStars(t))}</i>{learned ? <>威力 {t.power}・{BEAT_QUEST_HABIT_NAME[t.habit] || ''}</> : `Lv.${need} で覚える`}</small>
               </button>
             );
           })}
@@ -77864,6 +77913,7 @@ const beatQuestStandSrc = (sp) => { const m = typeof ALL_PLAYER_MONSTERS === 'ob
 // どちらも焼く関数は原寸の絵を ImageBitmap で読んで焼き終えたら手放す(#9821)。焼くのは1枚ずつ順に(同時に何枚も原寸を広げない)。
 // 焼いた絵は blob: で持ち、焼き場所の canvas はその場で大きさ0にする。染めは1枚の絵になる(CSS のマスクを重ねる形を使わない)
 const BEAT_QUEST_ART_KEEP = 64;
+const BEAT_QUEST_BLANK_IMG = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
 const beatQuestArtCache = new Map(); // key → Promise<url|null>
 const beatQuestArtDone = new Map(); // key → url(焼けた物。描き始めから出してちらつかせない)
 let beatQuestArtQueue = Promise.resolve();
@@ -77930,7 +77980,8 @@ const BeatQuestBakedArt = ({ kind, m, size, className, style }) => {
   const url = got.key === key ? got.url : beatQuestArtDone.get(key);
   const fallback = url === null || !dyed ? (kind === 'face' ? beatQuestFaceSrc(sp) : beatQuestStandSrc(sp)) : '';
   const src = url || fallback;
-  return src ? <img className={className} src={src} alt="" draggable={false} style={style} /> : <span className={className} style={style} aria-hidden="true" />;
+  // 焼けるまでの空の枠も <img>(画面ごとの img の大きさの決まりがそのまま効き、焼けたときに位置がずれない)
+  return <img className={className} src={src || BEAT_QUEST_BLANK_IMG} alt="" draggable={false} style={style} />;
 };
 const BeatQuestFace = ({ m, size = 44, className, style }) => <BeatQuestBakedArt kind="face" m={m} size={size} className={className} style={style} />;
 const BeatQuestBody = ({ m, size = 240, className, style }) => <BeatQuestBakedArt kind="body" m={m} size={size} className={className} style={style} />;
