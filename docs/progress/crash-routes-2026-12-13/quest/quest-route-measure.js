@@ -59,6 +59,7 @@ const totals = async (browser) => {
 const ALLOC = args.includes('--alloc');
 // --retainers <印>: はがれた部品にこの印が出たら1回だけ、握っている鎖を出す(repeat-memory-measure の retainerChain をそのまま使う)
 const RETAINERS = opt('--retainers', '');
+const NO_DOM = args.includes('--no-dom');
 const retainerChain = new Function('cdp', 'RETAINERS', `return (${cut(RMM, 'const retainerChain = async () => {', '\n  };').replace('const retainerChain = ', '').replace(/;$/, '')})();`);
 const allocTop = async (browser) => {
   const cdp = await browser.newBrowserCDPSession(); const ev = [];
@@ -166,7 +167,8 @@ const screenOf = () => {
         const diff = Object.entries(a).map(([k, v]) => [k, v - (base[k] || 0), v]).filter((x) => Math.abs(x[1]) >= 5).sort((x, y) => y[1] - x[1]).slice(0, 18);
         console.log(`      置き場の増え(始めから): ${diff.map(([k, d, v]) => `${k} +${Math.round(d)}(${Math.round(v)})`).join(' / ')}`);
         r.allocDiff = diff;
-        const res = await cdp.send('DOM.getDetachedDomNodes').catch(() => null);
+        // --no-dom: 開発ツールの DOM の見張りを起こさない(DOM.getDetachedDomNodes を呼ぶと InspectorDOMAgent が部品を握り、はがれた部品が残って見える)
+        const res = NO_DOM ? null : await cdp.send('DOM.getDetachedDomNodes').catch(() => null);
         if (res && res.detachedNodes) {
           const cnt = (n) => 1 + (n.children || []).reduce((t, c) => t + cnt(c), 0);
           const keyOf = (n) => { for (let x = n, d = 0; x && d < 4; x = (x.children || [])[0], d++) { const at = x.attributes || []; for (let k = 0; k < at.length; k += 2) if (/^data-|^class$/.test(at[k])) return `${x.localName}[${at[k]}${at[k] === 'class' ? '=' + String(at[k + 1]).slice(0, 30) : ''}]`; } return n.localName || n.nodeName; };
@@ -175,12 +177,12 @@ const screenOf = () => {
           r.detached = total;
           console.log(`      はがれた部品 ${res.detachedNodes.length} 本・${total} 個: ${Object.entries(by).sort((x, y) => y[1].nodes - x[1].nodes).slice(0, 8).map(([k, e]) => `${k} ${e.roots}本/${e.nodes}個`).join(' / ')}`);
         }
-        await cdp.send('DOM.disable').catch(() => {});
+        if (!NO_DOM) await cdp.send('DOM.disable').catch(() => {});
         r.ctxCount = await page.evaluate(() => window.__mhCtxCount).catch(() => null);
         console.log(`      作られた描き方: ${JSON.stringify(r.ctxCount)}`);
         const where = await page.evaluate(() => window.__mhCtxWhere || {}).catch(() => ({}));
         for (const [k, n] of Object.entries(where).sort((a, b) => b[1] - a[1]).slice(0, 5)) console.log(`        ×${n} ${k.slice(0, 400)}`);
-        if (RETAINERS && !sample.retained && (r.detached || 0) > 1000) { sample.retained = true; await retainerChain(cdp, RETAINERS).catch((e) => console.log(`      鎖を出せない: ${String(e.message).slice(0, 120)}`)); }
+        if (RETAINERS && !sample.retained && ((r.detached || 0) > 1000 || (NO_DOM && r.nodes > 5000))) { sample.retained = true; await retainerChain(cdp, RETAINERS).catch((e) => console.log(`      鎖を出せない: ${String(e.message).slice(0, 120)}`)); }
       }
       rows.push(r);
       console.log(`${String(r.t).padStart(5)}s ${String(r.scr).padEnd(6)} ${label.padEnd(10)}${gc ? '(GC後)' : ''} JS ${r.js} 全体 ${r.all}(描画 ${r.rend} GPU ${r.gpuP} 本体 ${r.brow}) 絵 ${r.img} 層 ${r.tile} buf ${r.buf} 音 ${r.abN}本 ${r.abMB}MB 部品 ${r.nodes} 監視 ${r.listeners} img ${r.imgN} Image ${r.imLive} 握る絵 ${r.keep} canvas ${r.canvas} media ${r.media} interval ${r.iv} 預かり ${r.carry}`);
