@@ -738,6 +738,8 @@ const imageKeepAlive = (() => {
     } catch (e) { return; }
     while (held.size > IMAGE_KEEP_MAX) held.delete(held.keys().next().value);
   };
+  // 手放せる持ち物の数え(10-core.jsx の MEM_HELD・数えるだけ)。握っている絵の元の大きさ×4(解いた絵の目安)
+  try { MEM_HELD.add('握る絵', () => { let n = 0; for (const im of held.values()) n += (im.naturalWidth || 0) * (im.naturalHeight || 0) * 4; return n; }); } catch (e) {}
   // loading="lazy" でまだ読んでいない絵は握らない(握ると画面の外の絵まで先に読んでしまう)。読み終わりの load で握る(2026-12-12)
   const fromImg = (im) => { if (im.loading === 'lazy' && !im.complete) return; keep(im.currentSrc || im.src, im.getAttribute('crossorigin')); };
   const URL_IN_STYLE = /url\(\s*["']?([^"')]+)["']?\s*\)/g;

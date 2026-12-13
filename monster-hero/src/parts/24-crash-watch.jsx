@@ -89,9 +89,13 @@ const crashTrailSample = () => {
   // 展開した音の推定 MB(14-audio.jsx が持つ AudioBuffer の合計・試聴の分も)と、自動ダウンロードが取っている最中か
   try { const a = typeof Audio_ !== 'undefined' && Audio_.heldAudioMB ? Audio_.heldAudioMB() : null; if (Number.isFinite(a)) out.a = a; } catch (e) {}
   try { if (typeof ASSET_CACHE !== 'undefined' && (ASSET_CACHE.autoBusy || ASSET_CACHE.job)) out.dl = true; } catch (e) {}
+  // 手放せる持ち物の合計 MB(10-core.jsx の MEM_HELD・解いた音・握る絵・演奏の取り置きの canvas など。画面に出ていない分も入る・第2段 A)
+  try { if (typeof MEM_HELD !== 'undefined') out.h = MEM_HELD.totalMB(); } catch (e) {}
   return out;
 };
 const CRASH_TRAIL_CHARS = 1500;
+// 本体より先に読まれる data/rhythm-mode.js が置いた「あとで登録してほしい持ち物」を MEM_HELD へ(数えるだけ・第2段 A)
+try { if (typeof window !== 'undefined' && Array.isArray(window.__mhMemHeldLate)) for (const [name, f] of window.__mhMemHeldLate) MEM_HELD.add(name, f); } catch (e) {}
 const crashTrailText = (v) => (typeof v === 'string' ? v.slice(0, CRASH_TRAIL_CHARS) : '');
 const crashWatchBuild = () => { try { return typeof window !== 'undefined' && typeof window.__mhBuildDate === 'string' ? window.__mhBuildDate.slice(0, 20) : ''; } catch (e) { return ''; } };
 // 起動したときに1回だけ: 前回の「開いている」が残っていれば記録に足す。そのあと今回の分を書き始める
@@ -99,7 +103,7 @@ const CRASH_WATCH = (() => {
   const state = { screen: '', mode: '', since: Date.now(), open: true, mem: null, song: '', ver: crashWatchBuild(), trail: [] };
   const sec = () => Math.round((Date.now() - state.since) / 1000);
   const step = (text) => { state.trail.push(text); if (state.trail.length > CRASH_TRAIL_MAX) state.trail.splice(0, state.trail.length - CRASH_TRAIL_MAX); };
-  const stepNow = () => { const x = crashTrailSample(); step(`${sec()} ${(state.screen + (state.mode ? '/' + state.mode : '')).slice(0, 28) || '-'} m${state.mem == null ? '?' : state.mem} n${x.n == null ? '?' : x.n} i${x.i == null ? '?' : x.i} c${x.c == null ? '?' : x.c}${x.layer ? ' ' + x.layer : ''}${x.g == null ? '' : ' g' + x.g}${x.a == null ? '' : ' a' + x.a}${x.dl ? ' dl' : ''}`); };
+  const stepNow = () => { const x = crashTrailSample(); step(`${sec()} ${(state.screen + (state.mode ? '/' + state.mode : '')).slice(0, 28) || '-'} m${state.mem == null ? '?' : state.mem} n${x.n == null ? '?' : x.n} i${x.i == null ? '?' : x.i} c${x.c == null ? '?' : x.c}${x.layer ? ' ' + x.layer : ''}${x.g == null ? '' : ' g' + x.g}${x.a == null ? '' : ' a' + x.a}${x.h == null ? '' : ' h' + x.h}${x.dl ? ' dl' : ''}`); };
   try {
     const prev = crashWatchRead(CRASH_WATCH_KEY, null);
     const beat = prev && Number(prev.beat);

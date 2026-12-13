@@ -1411,6 +1411,15 @@ const Audio_ = (() => {
       return Math.round(b / 1048576);
     } catch (e) { return null; }
   };
+  // 手放せる持ち物の数え(10-core.jsx の MEM_HELD・数えるだけ)。曲・効果音・そのほかの解いた音と、区切って鳴らす曲の mp3 の中身
+  try {
+    const sumOf = (keys) => keys.reduce((sum, u) => sum + bufferBytes(buffers.get(u)), 0);
+    MEM_HELD.add('音・曲', () => sumOf(songBufferOrder) + sumOf(lightOrder));
+    MEM_HELD.add('音・効果音', () => sumOf(seBufferOrder));
+    MEM_HELD.add('音・そのほか', () => { let all = 0; for (const b of buffers.values()) all += bufferBytes(b); return Math.max(0, all - sumOf(songBufferOrder) - sumOf(lightOrder) - sumOf(seBufferOrder)); });
+    MEM_HELD.add('音・区切りの音', () => { let n = 0; for (const m of liveLongChunks) for (const c of m.values()) n += bufferBytes(c && c.buffer); return n; });
+    MEM_HELD.add('音・区切る曲の中身', () => { let n = 0; for (const m of [longSongBytes, forcedSongBytes, bgmLongBytes]) for (const e of m.values()) n += (e && e.bytes && e.bytes.byteLength) || 0; return n; });
+  } catch (e) {}
   const diagnose = () => {
     const ctx = audioCtx;
     let toneState = 'none';
