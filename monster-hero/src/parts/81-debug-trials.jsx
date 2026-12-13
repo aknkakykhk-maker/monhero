@@ -8,6 +8,12 @@
 // NEW の印は「まだ一度も入/切を押していない試作」に付く(押した試作は mh_debug_trials_seen_v1 に覚える)。
 // デバッグ専用(更新履歴・ヘルプに載せない)。判定・セーブデータの中身には触らない
 const DEBUG_TRIALS = [
+  // 2026-12-13 社長の選択「社長だけで試す」(窓口より)。ビートクエストは公開しない(公開の印 BEAT_QUEST_RELEASE は切ったまま)。
+  // 見る印 mh_beat_quest_preview_proto を '1' にするか消すかだけ(読むのは 80-screen-rhythm-quest.jsx の beatQuestPreviewOn)
+  { id: 'beat_quest_preview', added: '2026-12-13', area: 'モンヒロビート', key: 'mh_beat_quest_preview_proto', on: '1',
+    title: '🎵 ビートクエストを試す',
+    note: 'モンヒロビートの「ダンジョン」「無限回廊」の2枚が1枚の入口にまとまり、開くとビートクエストを選べます。切にすると今の2枚に戻ります(遊んだ記録は残ります)',
+    when: 'モンヒロビートを開き直したときから' },
   // 2026-10-27 モンスターノーツのかくつきの犯人さがし。1曲の中のモンスターノーツごとに演出を1つずつ止め、止めた物を記録(stats.mon の i.ab)に控える。
   // 同じキーの値 '1' と '2'。どちらも見た目と音だけで、判定・スコア・ライフ・能力の効き目は変わらない
   { id: 'rhythm_mon_ab1', added: '2026-10-27', area: 'モンヒロビート', key: 'mh_rhythm_mon_ab_v1', on: '1',

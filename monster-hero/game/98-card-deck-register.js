@@ -4625,6 +4625,15 @@ const CardCupPrizePanel = ({
   }, jaWrap(msg)));
 };
 const DEBUG_TRIALS = [{
+  id: 'beat_quest_preview',
+  added: '2026-12-13',
+  area: 'モンヒロビート',
+  key: 'mh_beat_quest_preview_proto',
+  on: '1',
+  title: '🎵 ビートクエストを試す',
+  note: 'モンヒロビートの「ダンジョン」「無限回廊」の2枚が1枚の入口にまとまり、開くとビートクエストを選べます。切にすると今の2枚に戻ります(遊んだ記録は残ります)',
+  when: 'モンヒロビートを開き直したときから'
+}, {
   id: 'rhythm_mon_ab1',
   added: '2026-10-27',
   area: 'モンヒロビート',

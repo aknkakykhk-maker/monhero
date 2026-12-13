@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: adc4e4c6acde7cd0
+// source-sha256: 5b9bbc3474a95a0c
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -349943,6 +349943,15 @@ const CardCupPrizePanel = ({
   }, jaWrap(msg)));
 };
 const DEBUG_TRIALS = [{
+  id: 'beat_quest_preview',
+  added: '2026-12-13',
+  area: 'モンヒロビート',
+  key: 'mh_beat_quest_preview_proto',
+  on: '1',
+  title: '🎵 ビートクエストを試す',
+  note: 'モンヒロビートの「ダンジョン」「無限回廊」の2枚が1枚の入口にまとまり、開くとビートクエストを選べます。切にすると今の2枚に戻ります(遊んだ記録は残ります)',
+  when: 'モンヒロビートを開き直したときから'
+}, {
   id: 'rhythm_mon_ab1',
   added: '2026-10-27',
   area: 'モンヒロビート',
