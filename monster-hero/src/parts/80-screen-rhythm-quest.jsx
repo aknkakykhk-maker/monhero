@@ -789,7 +789,13 @@ const BEAT_QUEST_CSS = `
 .mhbq-wide.mhbq-home .mhbq-two .mhg-plate{padding-inline:4px}
 .mhbq-wide.mhbq-home .mhbq-mem{min-height:0;padding:4px}
 .mhbq-wide.mhbq-home .mhbq-mem .pos,.mhbq-wide.mhbq-home .mhbq-mem .bar{display:none}
-.mhbq-wide.mhbq-home .mhbq-diff button{min-height:44px}
+/* 横: 札は顔の横に名前と Lv を並べて低くする(段の表の「報酬」の行まで下へ送らずに見せる・社長 12/13) */
+.mhbq-wide.mhbq-home .mhbq-mem{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto auto auto;column-gap:6px;row-gap:0;align-items:center;justify-items:start}
+.mhbq-wide.mhbq-home .mhbq-mem > .mhbq-art{grid-row:1 / 3;width:32px;height:32px}
+.mhbq-wide.mhbq-home .mhbq-mem > .mhbq-art > *{width:100%!important;height:100%!important}
+.mhbq-wide.mhbq-home .mhbq-mem > b{font-size:12px}
+.mhbq-wide.mhbq-home .mhbq-mem > [data-beat-quest-stats]{grid-column:1 / -1;justify-self:stretch}
+.mhbq-wide.mhbq-home .mhbq-diff button{min-height:40px}
 .mhbq-wide.mhbq-home .mhbq-diff-info{gap:2px;padding:4px 8px}
 .mhbq-wide.mhbq-home .mhbq-diff-info dd{font-size:11px;line-height:1.4}
 .mhbq-wide.mhbq-home .mhbq-story-band{min-height:56px;gap:6px;padding-right:6px}
@@ -966,8 +972,6 @@ const BEAT_HUB_CSS = `
 .mhbh-boss small{font-size:10px;font-weight:700;line-height:1.3;color:#fca5a5;white-space:nowrap}
 .mhbh-boss b{font-size:13px;font-weight:900;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .mhbh-boss i{align-self:flex-start;margin-top:2px;padding:0 6px;border-radius:8px;font-size:10px;font-weight:900;font-style:normal;line-height:16px;color:#0b0620;white-space:nowrap}
-.mhbh-guest{position:absolute;top:calc(max(26%,84px) - 6px);max-width:none;width:26%;height:24%;min-height:52px;object-fit:contain;object-position:50% 0;pointer-events:none}
-.mhbh-guest.l{left:0}.mhbh-guest.r{right:0}
 .mhbh-party{position:absolute;left:4px;right:4px;top:78px;bottom:6px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
 .mhbh-mem{position:relative;min-width:0;padding:0;border:0;background:none;color:#fff;-webkit-tap-highlight-color:transparent}
 .mhbh-mem:active{transform:translateY(3px)}
@@ -989,13 +993,27 @@ const BEAT_HUB_CSS = `
 .mhbh-pic .mhbh-eq{position:absolute;right:8px;bottom:32px;width:34px;height:22px;gap:2px}
 .mhbh-pic.dg{border-color:#a78bfa}.mhbh-pic.dg .mhbh-eq i{background:#c4b5fd}
 .mhbh-pic.en{border-color:#2dd4bf}.mhbh-pic.en .mhbh-eq i{background:#5eead4}
+.mhbh-pic.qs{border-color:#fde047}.mhbh-pic.qs .mhbh-eq i{background:#fde047}
+/* 3つの入口(同じ重み)。縦は上から3段で画面の高さを分ける・横は3列 */
+.mhbh.mhbh-three{display:grid;align-content:stretch;grid-template-rows:repeat(3,minmax(0,1fr));gap:12px;padding:4px 16px calc(12px + var(--mh-sa-bottom,0px))}
+.mhbh-pic.mhbh-door{height:100%;min-height:112px;margin:0}
+.mhbh-pic.mhbh-door .lb{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto auto;column-gap:8px;align-items:baseline;padding:8px 12px}
+.mhbh-pic.mhbh-door .lb b{font-size:20px;grid-column:1;grid-row:1}
+.mhbh-pic.mhbh-door .lb .ln{grid-column:1;grid-row:2;white-space:normal;overflow:hidden;text-overflow:ellipsis}
+.mhbh-pic.mhbh-door .lb .key{grid-column:2;grid-row:1 / 3;align-self:center;font-size:13px;font-weight:900;color:#fff}
+.mhbh-pic.mhbh-door .mhbh-eq{bottom:auto;top:12px}
+.mhbh-wide .mhbh.mhbh-three{flex:none;height:calc(var(--mh-vh) - 76px);grid-template-rows:minmax(0,1fr);grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:0}
+.mhbh-wide .mhbh-three .mhbh-pic.mhbh-door{height:100%;min-height:0}
+.mhbh-wide .mhbh-pic.mhbh-door .lb{grid-template-columns:minmax(0,1fr)}
+.mhbh-wide .mhbh-pic.mhbh-door .lb .key{grid-column:1;grid-row:3;justify-self:start}
+@media (max-width:359px){.mhbh-pic.mhbh-door .lb b{font-size:16px}}
 .mhbh-pic .lb{position:absolute;left:0;right:0;bottom:0;display:flex;align-items:baseline;justify-content:space-between;gap:4px;padding:4px 8px;background:rgba(8,10,30,.86)}
 .mhbh-pic b{font-size:13px;font-weight:900;line-height:1.3;white-space:nowrap}
 .mhbh-pic small{font-size:11px;font-weight:700;line-height:1.3;white-space:nowrap;color:#cbd5e1;font-variant-numeric:tabular-nums}
 @media (max-width:359px){.mhbh-title b{font-size:16px}.mhbh-boss{max-width:53%;gap:4px;padding-right:6px}}
-@media (orientation:portrait) and (max-height:600px){.mhbh-guest{top:82px;width:15%;height:44px;min-height:0}.mhbh-guest.l{left:25%}.mhbh-guest.r{right:21%}.mhbh-stage{flex-basis:212px;min-height:212px}.mhbh-party{top:70px}.mhbh-pic{height:60px}.mhbh-boss img{width:44px;height:44px}.mhbh-go.mhg-plate{min-height:48px}}
+@media (orientation:portrait) and (max-height:600px){.mhbh-stage{flex-basis:212px;min-height:212px}.mhbh-party{top:70px}.mhbh-pic{height:60px}.mhbh-boss img{width:44px;height:44px}.mhbh-go.mhg-plate{min-height:48px}}
 /* 横の低い画面(端末を横にした・横向きボタンで器を回した の両方。.mhbh-wide は useBeatQuestWide が付ける): 左に舞台・右に操作 */
-.mhbh-wide .mhbh-guest{top:82px;width:12%;height:44px;min-height:0}.mhbh-wide .mhbh-guest.l{left:27%}.mhbh-wide .mhbh-guest.r{right:24%}.mhbh-wide .mhbh{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);grid-auto-rows:min-content;align-content:center;column-gap:12px}.mhbh-wide .mhbh-stage{grid-row:1 / span 3;min-height:0;height:100%}.mhbh-wide .mhbh-pic{height:64px}
+.mhbh-wide .mhbh{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);grid-auto-rows:auto;align-content:stretch;column-gap:12px}.mhbh-wide .mhbh-stage{grid-row:1 / span 3;min-height:0;height:100%}.mhbh-wide .mhbh-pic{height:64px}
 `;
 
 // イコライザー(棒が上下する)と、波形(止まった棒)。どちらも飾りで、読み上げない
@@ -1096,7 +1114,7 @@ const BeatQuestPickCard = ({ pick, party, slot, onPick }) => {
     <button type="button" className="mhbq-mem" aria-pressed={on} style={on ? { border: '2px solid #fde047' } : null} onClick={() => onPick(pick)}>
       <BeatQuestMemberArt m={pick} color={e.color} />
       <b>{pick.name || beatQuestMonName(pick.sp)}</b>
-      <small style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>Lv.{lv}<BeatQuestElementIcon el={sp.el} size={14} /></small>
+      <small style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>Lv.{lv}<BeatQuestElementIcon el={sp.el} size={18} /></small>
       <BeatQuestStatRow s={beatQuestStatsAtLv(pick.sp, lv)} />
     </button>
   );
@@ -1140,64 +1158,38 @@ const BeatQuestPickSheet = ({ slot, party, onClose }) => {
   );
 };
 
-// ── 入口まとめの画面(戦いの舞台に連れていく3体・主役のボタン・マスモンと装備・ダンジョンと無限回廊の絵の札) ──
+// ── 入口まとめの画面(ビートダンジョン) ──
+// 社長 12/13「ここはあくまでもビートダンジョンページ。ビートダンジョンの中に3つのコンテンツ(ビートクエスト・ダンジョン・無限回廊)がある状態」:
+//   3つを同じ重みの入口として並べる(絵・名前・1行の中身・要点1つ)。マスモン(3体を選ぶ)と装備はビートクエストの中(クエストの画面の3体の札・装備のボタン)。
+//   ダンジョン・無限回廊はビートクエストの3体を使わない(番人の石の受け取りだけ)ので、入口に編成は置かない
+const BEAT_HUB_ENTRIES = Object.freeze([
+  Object.freeze({ id: 'quest', cls: 'qs', name: 'ビートクエスト', line: '物語・今週のボス・修行の場', pic: () => (typeof mhSmallArt === 'function' ? mhSmallArt(BEAT_QUEST_MAP_PIC) : BEAT_QUEST_MAP_PIC) }),
+  Object.freeze({ id: 'dungeon', cls: 'dg', name: 'ダンジョン', line: '毎日潜って強化を集める', pic: () => BEAT_HUB_DUNGEON_PIC }),
+  Object.freeze({ id: 'endless', cls: 'en', name: '無限回廊', line: 'どこまで深く潜れるか', pic: () => BEAT_HUB_ENDLESS_PIC }),
+]);
 const RhythmBeatHubScreen = ({ onBack, onQuest, onDungeon, onEndless }) => {
   const wide = useBeatQuestWide();
   const st = typeof useRhythmDungeonStore === 'function' ? useRhythmDungeonStore() : null;
   const week = typeof rhythmDungeonWeekKey === 'function' ? rhythmDungeonWeekKey(Date.now()) : beatQuestWeekKey();
   const left = st && typeof rhythmDungeonLeft === 'function' && typeof RHYTHM_DUNGEON_TIER_IDS !== 'undefined' ? RHYTHM_DUNGEON_TIER_IDS.reduce((n, id) => n + rhythmDungeonLeft(st.daily, id), 0) : null;
   const e = st && st.best ? st.best.endless : null; const depth = e && e.week === week ? e.weekDepth : 0;
-  // 今週のボスはターン制のボス(ビートクエストの画面と同じ物)。弱点はまだ無いので、あるときだけ出す
-  const tboss = typeof beatQuestTurnWeeklyBoss === 'function' ? beatQuestTurnWeeklyBoss() : null;
-  const boss = tboss ? { id: tboss.id, name: tboss.name, songId: tboss.songId, img: (ALL_PLAYER_MONSTERS[tboss.sp] || {}).imgUrl || '', weak: '' } : beatQuestWeeklyBoss();
-  const weak = BEAT_QUEST_ELEMENTS[boss.weak];
-  const song = beatQuestSongOf(boss);
   const q = useBeatQuestStore();
-  const [pickSlot, setPickSlot] = React.useState(null);
+  const narrow = typeof window !== 'undefined' && window.innerWidth < 360;
+  const go = { quest: onQuest, dungeon: onDungeon, endless: onEndless };
+  const key = { quest: `今週の最大 ${q.best.best.toLocaleString()}`, dungeon: left === null ? '' : `あと ${left}回`, endless: depth > 0 ? `最深 B${depth}` : '最深 —' };
   return (
     <div data-mh-screen data-rhythm-hub data-beat-quest-wide={wide ? '1' : '0'} className={`${SCREEN_SHELL_CLASS}${wide ? ' mhbh-wide' : ''}`}>
-      <ScreenHead title="ビートダンジョン" onBack={onBack} backLabel="モード選びへ" right={beatQuestTurnButton()} />
+      {/* 縦 320 では戻るの字を短くして、題「ビートダンジョン」を切らない(社長 12/13) */}
+      <ScreenHead title="ビートダンジョン" onBack={onBack} backLabel={narrow ? '戻る' : 'モード選びへ'} compact right={beatQuestTurnButton()} />
       <style>{BEAT_QUEST_CSS}{BEAT_HUB_CSS}</style>
-      <div className="mhbh overflow-y-auto">
-        {/* 主役: 演奏のレーンの判定線に立つ、連れていく3体(押すと入れ替え)。今週のボスは右上の札(曲のジャケット・曲名・弱点) */}
-        <div data-rhythm-hub-stage className="mhbh-stage">
-          <BeatStageBackdrop colors={beatQuestPartyColors(q.party)} />
-          <img className="mhbh-guest l" src={BEAT_HUB_JACK} alt="" draggable={false} /><img className="mhbh-guest r" src={BEAT_HUB_PANDORA} alt="" draggable={false} />
-          <div className="mhbh-title"><b>ビートクエスト</b><small>今週の最大 {q.best.best.toLocaleString()}</small></div>
-          <div data-rhythm-hub-boss className="mhbh-boss">
-            <img src={(song && song.artwork) || boss.img} alt="" draggable={false} />
-            <span><small>今週のボスの曲</small><b>{boss.name}</b><em>{song ? song.displayName : ''}</em>{weak ? <i style={{ display: 'inline-flex', alignItems: 'center', gap: 4, background: '#1e1a36', color: '#e2e8f0' }}>弱点<BeatQuestElementIcon el={boss.weak} size={14} /></i> : null}</span>
-          </div>
-          <div data-rhythm-hub-party className="mhbh-party">
-            {q.party.members.map((m, i) => {
-              const lv = beatQuestLevelOf(m.exp, m.aw), ms = beatQuestMemberStats(m), el = BEAT_QUEST_ELEMENTS[ms.el];
-              return (
-                <button key={i} type="button" data-rhythm-hub-slot={i} className={`mhbh-mem${i === 1 ? ' mid' : ''}`} onClick={() => setPickSlot(i)}>
-                  <span className="sh" aria-hidden="true" style={{ background: el.color }} />
-                  <BeatQuestBody m={m} size={300} className="art" />
-                  <span className="plate"><b>{beatQuestMonName(m.sp)}</b><small style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>Lv.{lv.lv}<BeatQuestElementIcon el={ms.el} size={14} /></small><BeatQuestStatRow s={ms} /></span>
-                </button>
-              );
-            })}
-          </div>
-        </div>
-        <PlateButton data-rhythm-hub-quest className="mhbh-go" onClick={onQuest}><span className="in"><BeatWave />ビートクエスト ▶<BeatWave /></span></PlateButton>
-        <PlaceRow cols={2}>
-          <PlaceTile data-rhythm-hub-masmon tone="navy" shape="small" onClick={() => setPickSlot(0)} pic={<BeatQuestFace m={q.party.members[0]} size={44} />} label="マスモン" sub="3体を選ぶ" />
-          <PlaceTile data-rhythm-hub-gear tone="navy" shape="small" disabled className="is-soon" label="装備" sub="準備中" />
-        </PlaceRow>
-        <div className="mhbh-pics">
-          <button type="button" data-rhythm-hub-dungeon className="mhbh-pic dg" onClick={onDungeon}>
-            <img src={BEAT_HUB_DUNGEON_PIC} alt="" draggable={false} /><BeatEq n={5} />
-            <span className="lb"><b>ダンジョン</b><small>{left === null ? '' : `あと ${left}回`}</small></span>
+      <div className="mhbh mhbh-three overflow-y-auto">
+        {BEAT_HUB_ENTRIES.map((x) => (
+          <button key={x.id} type="button" data-rhythm-hub-entry={x.id} {...{ [`data-rhythm-hub-${x.id}`]: '' }} className={`mhbh-pic mhbh-door ${x.cls}`} onClick={go[x.id]}>
+            <img src={x.pic()} alt="" draggable={false} /><BeatEq n={5} />
+            <span className="lb"><b>{x.name}</b><small className="ln">{x.line}</small><small className="key">{key[x.id]}</small></span>
           </button>
-          <button type="button" data-rhythm-hub-endless className="mhbh-pic en" onClick={onEndless}>
-            <img src={BEAT_HUB_ENDLESS_PIC} alt="" draggable={false} /><BeatEq n={5} />
-            <span className="lb"><b>無限回廊</b><small>{depth > 0 ? `最深 B${depth}` : '最深 —'}</small></span>
-          </button>
-        </div>
+        ))}
       </div>
-      {pickSlot !== null ? <BeatQuestPickSheet slot={pickSlot} party={q.party} onClose={() => setPickSlot(null)} /> : null}
     </div>
   );
 };
@@ -1467,7 +1459,7 @@ const BeatQuestScreen = ({ onBack, onPlay }) => {
         <div data-beat-quest-boss className="mhbq-boss">
           <img className="art" src={boss.img} alt="" draggable={false} />
           <div className="tag"><small>今週のボス</small><b>{boss.name}</b><span>{song ? song.displayName : ''}</span>
-            {el ? <span className="weak" style={{ display: 'inline-flex', alignItems: 'center', gap: 4, background: '#1e1a36', color: '#e2e8f0' }}>弱点<BeatQuestElementIcon el={boss.weak} size={14} /></span> : null}</div>
+            {el ? <span className="weak" style={{ display: 'inline-flex', alignItems: 'center', gap: 4, background: '#1e1a36', color: '#e2e8f0' }}>弱点<BeatQuestElementIcon el={boss.weak} size={18} /></span> : null}</div>
           <ul data-beat-quest-boss-what className="what">
             <li><b>週替わり</b><small>あと{beatQuestWeekDaysLeft()}日</small></li>
             <li><b>全員同じボス</b><small>ダメージで順位</small></li>
@@ -1482,7 +1474,7 @@ const BeatQuestScreen = ({ onBack, onPlay }) => {
                 <span className="pos">{BEAT_QUEST_POS_LABEL[i]}のレーン</span>
                 <BeatQuestMemberArt m={m} color={e.color} />
                 <b>{m.name || beatQuestMonName(m.sp)}</b>
-                <small style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>Lv.{lv.lv}<BeatQuestElementIcon el={s.el} size={14} /></small>
+                <small style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>Lv.{lv.lv}<BeatQuestElementIcon el={s.el} size={18} /></small>
                 <BeatQuestStatRow s={s} />
                 <span className="bar"><i style={{ width: `${lv.need ? Math.round((lv.into / lv.need) * 100) : 100}%` }} /></span>
               </button>
