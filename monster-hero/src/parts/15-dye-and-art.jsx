@@ -1901,8 +1901,8 @@ const _bakeDyedMonsterCanvasRaw = async ({ baseId, src, masuColors }, size) => {
   const held = [];
   const _loadArtImage = async (url) => {
     const img = await _loadDyeArtImage(url);
-    if (!img || typeof createImageBitmap !== 'function') return img;
-    try { const bmp = await createImageBitmap(img); held.push(bmp); return bmp; } catch (_) { return img; }
+    if (!img || typeof window === 'undefined' || typeof window.createImageBitmap !== 'function') return img;
+    try { const bmp = await window.createImageBitmap(img); held.push(bmp); return bmp; } catch (_) { return img; }
   };
   try {
     if (typeof document === 'undefined' || !src || !(size > 0)) return null;

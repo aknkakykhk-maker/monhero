@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: e6ca6ed3af4353df
+// generated-sha256: 7846870a81d96dc1
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -10643,8 +10643,8 @@ const _bakeDyedMonsterCanvasRaw = async ({ baseId, src, masuColors }, size) => {
   const held = [];
   const _loadArtImage = async (url) => {
     const img = await _loadDyeArtImage(url);
-    if (!img || typeof createImageBitmap !== 'function') return img;
-    try { const bmp = await createImageBitmap(img); held.push(bmp); return bmp; } catch (_) { return img; }
+    if (!img || typeof window === 'undefined' || typeof window.createImageBitmap !== 'function') return img;
+    try { const bmp = await window.createImageBitmap(img); held.push(bmp); return bmp; } catch (_) { return img; }
   };
   try {
     if (typeof document === 'undefined' || !src || !(size > 0)) return null;

@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: ec0722631bab79b0
+// source-sha256: 261acb746ccd2056
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -16109,9 +16109,9 @@ const _bakeDyedMonsterCanvasRaw = async ({
   const held = [];
   const _loadArtImage = async url => {
     const img = await _loadDyeArtImage(url);
-    if (!img || typeof createImageBitmap !== 'function') return img;
+    if (!img || typeof window === 'undefined' || typeof window.createImageBitmap !== 'function') return img;
     try {
-      const bmp = await createImageBitmap(img);
+      const bmp = await window.createImageBitmap(img);
       held.push(bmp);
       return bmp;
     } catch (_) {
