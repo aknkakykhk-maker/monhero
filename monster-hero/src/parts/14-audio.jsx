@@ -35,6 +35,8 @@ const Audio_ = (() => {
   //   (小さいトレーニングの曲・勝ちのジングルだけ鳴った)。いま使っている曲は捨てない
   const SONG_BUFFER_MAX_BYTES = 120 * 1048576;
   const songBufferOrder = [];
+  // 長さによらず区切って鳴らした曲(ビートクエスト)の mp3 の中身。いちばん新しい1曲だけ(longEntryOf・場面の曲へ移ったら手放す)
+  const forcedSongBytes = new Map();
   // ★場面のBGMを軽く持つ(2026-10-16 社長の決定「案1＋案2」・デバッグ設定の入/切で試す。既定は切)。
   //   きっかけ: 「クイックでオート無限を1時間ほどやっていたら、ホームに戻っていた」(iPhone のメモリ不足の読み込み直し)。
   //   ・案1 場面のBGMだけ、解いたあと 24kHz に落として元を捨てる(1本あたり約半分)
@@ -658,6 +660,8 @@ const Audio_ = (() => {
     if (ctx.state !== 'running') resumeAudioCtxNoWait();
   };
   const playBGM = (key) => {
+    // 場面の曲へ移ったら、区切って鳴らしたビートクエストの曲の中身(mp3・数MB)を手放す(戦いの間は演奏画面から曲を預かるので、ここへは来ない・2026-12-13)
+    forcedSongBytes.clear();
     const track = resolveTrack(key);
     if (!track) { const o = bgmOnce; if (o && o.key === key) { bgmOnce = null; try { o.onFail && o.onFail(); } catch (e) {} } return Promise.resolve(); }
     if (bgmOnce && bgmOnce.key !== track.id) bgmOnce = null;
@@ -846,7 +850,6 @@ const Audio_ = (() => {
   const LONG_SONG_SEC = 480, LONG_START_LEAD_SEC = 0.03, LONG_CHUNK_SEC = 20, LONG_PRE_FRAMES = 16, LONG_POST_FRAMES = 16, LONG_FADE_SEC = 0.02;
   // 長い曲の mp3 の中身(圧縮したまま。1曲で十数MB)。いちばん新しい1曲だけ持つ
   const longSongBytes = new Map();
-  const forcedSongBytes = new Map(); // 長さによらず区切って鳴らした曲(いちばん新しい1曲・longEntryOf)
   // ★場面の曲(playBGM・先読み)は、BGM_LONG_SEC より長ければ丸ごと広げず区切って鳴らす(2026-12-03 プレイヤー報告
   //   「最近レイドとグラスラでよく落ちる・ブラウザの『問題が発生しました』になる」iPhone)。
   //   クリスマスの期間は HOME「Dear Santa」3分39秒・イベントページ「Kissからはじまるミステリー」5分6秒・レイド戦「winter fall」4分52秒で、
@@ -1119,6 +1122,7 @@ const Audio_ = (() => {
     // options.chunked … 長さ・端末によらず区切って鳴らす(ビートクエストの技の演奏。曲の短い区間しか使わない・2026-12-13)。
     //   すでに丸ごと広げてある曲はそれを使う(新しく広げないので増えない)
     const chunked=options?.chunked===true;
+    if(!chunked)forcedSongBytes.clear(); // ふつうの演奏・試聴へ移ったら、区切って鳴らした曲の中身を手放す
     const track=resolveTrack(key); if(!track) return null;
     currentKey=null; ++bgmRequest; stopPreview(false); stopJingles(); stopOthers();
     resumeAudioCtxNoWait();
@@ -1418,6 +1422,8 @@ const Audio_ = (() => {
       // 持っている曲の名前(古い順)。同じ曲を手放しては読み直していないかを調べるための読み取り
       songBufferNames: songBufferOrder.map(url => String(url).split('/').pop()),
       // 効果音として持っている音の本数と大きさ(MB・上限 SE_BUFFER_MAX_BYTES)
+      // 区切って鳴らしたビートクエストの曲の中身(mp3)を持っている大きさ(MB・小数1桁)
+      forcedSongMB: Math.round([...forcedSongBytes.values()].reduce((sum, e) => sum + ((e && e.bytes && e.bytes.byteLength) || 0), 0) / 104857.6) / 10,
       seBufferCount: seBufferOrder.length, seBufferMB: Math.round(seBufferOrder.reduce((sum, u) => sum + bufferBytes(buffers.get(u)), 0) / 1048576),
       // 持っている音の大きさ(MB)と、起動してから解いた合計(MB)・回数。同じ曲を手放しては読み直すと、後ろの2つだけが増え続ける
       keptAudioMB: Math.round([...buffers.values()].reduce((sum, b) => sum + bufferBytes(b), 0) / 1048576),

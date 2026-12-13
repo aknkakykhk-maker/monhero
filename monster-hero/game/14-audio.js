@@ -31,6 +31,7 @@ const Audio_ = (() => {
   const SONG_BUFFER_KEEP = 4;
   const SONG_BUFFER_MAX_BYTES = 120 * 1048576;
   const songBufferOrder = [];
+  const forcedSongBytes = new Map();
   const BGM_LIGHT_KEY = 'mh_bgm_light_v1';
   const BGM_LIGHT_RATE = 24000,
     BGM_LIGHT_KEEP = 2,
@@ -797,6 +798,7 @@ const Audio_ = (() => {
     if (ctx.state !== 'running') resumeAudioCtxNoWait();
   };
   const playBGM = key => {
+    forcedSongBytes.clear();
     const track = resolveTrack(key);
     if (!track) {
       const o = bgmOnce;
@@ -1106,7 +1108,6 @@ const Audio_ = (() => {
     LONG_POST_FRAMES = 16,
     LONG_FADE_SEC = 0.02;
   const longSongBytes = new Map();
-  const forcedSongBytes = new Map();
   const BGM_LONG_SEC = 50,
     BGM_LONG_KEEP = 2;
   const bgmLongBytes = new Map();
@@ -1627,6 +1628,7 @@ const Audio_ = (() => {
     } catch (e) {}
     const loop = options?.loop === true;
     const chunked = options?.chunked === true;
+    if (!chunked) forcedSongBytes.clear();
     const track = resolveTrack(key);
     if (!track) return null;
     currentKey = null;
@@ -2160,6 +2162,7 @@ const Audio_ = (() => {
         return b ? Math.round(b.sampleRate) : 0;
       }),
       songBufferNames: songBufferOrder.map(url => String(url).split('/').pop()),
+      forcedSongMB: Math.round([...forcedSongBytes.values()].reduce((sum, e) => sum + (e && e.bytes && e.bytes.byteLength || 0), 0) / 104857.6) / 10,
       seBufferCount: seBufferOrder.length,
       seBufferMB: Math.round(seBufferOrder.reduce((sum, u) => sum + bufferBytes(buffers.get(u)), 0) / 1048576),
       keptAudioMB: Math.round([...buffers.values()].reduce((sum, b) => sum + bufferBytes(b), 0) / 1048576),
