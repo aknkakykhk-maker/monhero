@@ -2680,7 +2680,7 @@ const BEAT_QUEST_TUTORIAL_STEPS = Object.freeze([{
   id: 'ep1-finish',
   who: 'takt',
   t: '最後の一撃。上手に叩くほど強くなります',
-  sel: '[data-beat-quest-scene="ally"]',
+  sel: '[data-beat-quest-scene=ally]',
   when: c => c.ep === 1
 }, {
   id: 'ep1-guard',
