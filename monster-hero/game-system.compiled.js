@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: b35d9fc6f7779514
+// source-sha256: 25d3794ed3249e3b
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -76015,6 +76015,80 @@ const BEAT_QUEST_ELEMENTS = Object.freeze({
   })
 });
 const BEAT_QUEST_WEAK_MUL = 1.3;
+const BEAT_QUEST_EL_MARK = Object.freeze({
+  fire: Object.freeze({
+    color: '#ef4444',
+    d: 'M12 2.5c.6 3.6 3.2 5.2 4.6 7.6 1.9 3.2.6 9.4-4.6 9.4S5.5 13.3 7.4 10c.8-1.4 1.6-2.2 1.8-4 1.3 1 1.7 2.4 1.7 3.8C12.6 8 12.9 5.6 12 2.5z'
+  }),
+  water: Object.freeze({
+    color: '#3b82f6',
+    d: 'M12 2.5S5.5 10 5.5 14.6a6.5 6.5 0 0 0 13 0C18.5 10 12 2.5 12 2.5z'
+  }),
+  wind: Object.freeze({
+    color: '#22c55e',
+    stroke: 'M3.5 9h10.5a3.2 3.2 0 1 0-3.2-3.2M3.5 13.5h14a3.2 3.2 0 1 1-3.2 3.2M3.5 18h6'
+  }),
+  earth: Object.freeze({
+    color: '#b7791f',
+    d: 'M2.5 19.5 6.5 9l4.5-4 4 3 2 3.5 4.5 8z'
+  })
+});
+const BeatQuestElementIcon = ({
+  el,
+  size = 16,
+  label = false,
+  className = ''
+}) => {
+  const m = BEAT_QUEST_EL_MARK[el],
+    e = BEAT_QUEST_ELEMENTS[el];
+  if (!m || !e) return null;
+  return React.createElement("span", {
+    "data-beat-quest-el": el,
+    className: className,
+    role: "img",
+    "aria-label": `属性 ${e.label}`,
+    style: {
+      display: 'inline-flex',
+      alignItems: 'center',
+      gap: 2,
+      flex: '0 0 auto',
+      lineHeight: 1
+    }
+  }, React.createElement("svg", {
+    width: size,
+    height: size,
+    viewBox: "0 0 24 24",
+    "aria-hidden": "true",
+    style: {
+      display: 'block',
+      flex: `0 0 ${size}px`
+    }
+  }, React.createElement("circle", {
+    cx: "12",
+    cy: "12",
+    r: "11.5",
+    fill: "#0b0820",
+    stroke: m.color,
+    strokeWidth: "1.5"
+  }), m.d ? React.createElement("path", {
+    d: m.d,
+    fill: m.color,
+    transform: "translate(2.4 2.4) scale(.8)"
+  }) : React.createElement("path", {
+    d: m.stroke,
+    fill: "none",
+    stroke: m.color,
+    strokeWidth: "2.6",
+    strokeLinecap: "round",
+    transform: "translate(2.4 2.4) scale(.8)"
+  })), label ? React.createElement("small", {
+    style: {
+      fontSize: 10,
+      fontWeight: 900,
+      color: m.color
+    }
+  }, e.label) : null);
+};
 const BEAT_QUEST_SKILL_KINDS = Object.freeze({
   blast: Object.freeze({
     id: 'blast',
@@ -79895,16 +79969,10 @@ const beatQuestElWeak = d => Object.keys(BEAT_QUEST_EL_GOOD).filter(a => BEAT_QU
 const BeatQuestEl = ({
   el,
   s
-}) => {
-  const e = beatQuestElTable()[el];
-  return e ? React.createElement("i", {
-    className: `bqv-el${s ? ' s' : ''}`,
-    style: {
-      background: e.color
-    },
-    "aria-label": `属性 ${e.label}`
-  }, e.label) : null;
-};
+}) => React.createElement(BeatQuestElementIcon, {
+  el: el,
+  size: s ? 16 : 20
+});
 const beatQuestMarksOf = (m, foe = false) => {
   const out = [];
   if (foe) {
@@ -80142,7 +80210,7 @@ const BEAT_QUEST_VIEW_CSS = `
 .bqv-tech small.ds{color:#94a3b8;white-space:normal;word-break:auto-phrase;height:2.8em}
 .bqv-tech.rest b em{color:#fde68a}
 .bqv-panel .warn{font-size:13px;font-weight:700;color:#fca5a5}
-@media (max-width:360px){.bqv-tech small.ds{display:none}.bqv-mem .gear{display:none}.bqv-mem .r1 img{width:24px;height:24px;flex-basis:24px}.bqv-mem .r1 b,.bqv-mem .r1 b.long{font-size:11px}.bqv-pbox small i{display:none}}
+@media (max-width:360px){.bqv-mem .r1 small .s2{display:none!important}.bqv-mem .st{display:flex!important;margin-top:2px}.bqv-g{margin-top:2px}.bqv-pbox b{font-size:16px}.bqv-tech small.ds{display:none}.bqv-mem .gear{display:none}.bqv-mem .r1 img{width:24px;height:24px;flex-basis:24px}.bqv-mem .r1 b,.bqv-mem .r1 b.long{font-size:11px}.bqv-pbox small i{display:none}}
 @media (max-height:640px){.bqv-foe{grid-template-columns:80px minmax(0,1fr)}.bqv-foe .artbox{height:80px}.bqv-tech small.ds{display:none}.bqv-mem .gear,.bqv-mem .st,.bqv-R .mhqb-run,.bqv-order{display:none}.bqv-mem .r1 small .s2{display:inline}.bqv-mem .marks{margin-top:2px}}
 /* 横(左右に分ける・窓口 12/13 18時「左に味方3体と技・ガッツ、右に敵と体力のバー・ダメージ予測」) */
 .bqv-wide{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;grid-template-areas:"L R" "P R";column-gap:10px;padding:0 10px 0 calc(10px + var(--mh-sa-left,0px))}
@@ -80285,7 +80353,7 @@ const BeatQuestFoeCard = ({
     className: "bqv-pbox"
   }, React.createElement("small", null, "ダメージ予測", React.createElement("i", null, "(成績85%以上)")), React.createElement("b", null, pred.lo === pred.hi ? pred.lo.toLocaleString() : `${pred.lo.toLocaleString()}〜${pred.hi.toLocaleString()}`, pred.kill ? React.createElement("em", null, "倒せる") : pred.maybe ? React.createElement("em", {
     className: "may"
-  }, "倒せるかも") : null)) : pred && pred.heal ? React.createElement("div", {
+  }, "倒せる?") : null)) : pred && pred.heal ? React.createElement("div", {
     "data-beat-quest-pred": true,
     className: "bqv-pbox"
   }, React.createElement("small", null, "全員の体力が戻る"), React.createElement("b", null, "+", pred.lo, "〜", pred.hi)) : React.createElement("div", {

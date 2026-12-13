@@ -25,6 +25,28 @@ const BEAT_QUEST_ELEMENTS = Object.freeze({
   earth: Object.freeze({ id: 'earth', label: '土', color: '#facc15' }),
 });
 const BEAT_QUEST_WEAK_MUL = 1.3;
+// 属性のマーク(社長 12/13「属性も見た目わかりやすくシンプルにしてね。火のマークとか」)。字ではなく形で見分ける。
+//   火=炎・水=しずく・風=渦・土=岩。色は1色ずつ・線の少ない形。画像ファイルは増やさず図形で描く(16px でも見分けがつく)。
+//   ゲーム全体で同じ物を使う(戦いの画面・マスモン選びの札・属性で絞るつまみ・装備の刻印)。label … 字を右に小さく添える
+const BEAT_QUEST_EL_MARK = Object.freeze({
+  fire: Object.freeze({ color: '#ef4444', d: 'M12 2.5c.6 3.6 3.2 5.2 4.6 7.6 1.9 3.2.6 9.4-4.6 9.4S5.5 13.3 7.4 10c.8-1.4 1.6-2.2 1.8-4 1.3 1 1.7 2.4 1.7 3.8C12.6 8 12.9 5.6 12 2.5z' }),
+  water: Object.freeze({ color: '#3b82f6', d: 'M12 2.5S5.5 10 5.5 14.6a6.5 6.5 0 0 0 13 0C18.5 10 12 2.5 12 2.5z' }),
+  wind: Object.freeze({ color: '#22c55e', stroke: 'M3.5 9h10.5a3.2 3.2 0 1 0-3.2-3.2M3.5 13.5h14a3.2 3.2 0 1 1-3.2 3.2M3.5 18h6' }),
+  earth: Object.freeze({ color: '#b7791f', d: 'M2.5 19.5 6.5 9l4.5-4 4 3 2 3.5 4.5 8z' }),
+});
+const BeatQuestElementIcon = ({ el, size = 16, label = false, className = '' }) => {
+  const m = BEAT_QUEST_EL_MARK[el], e = BEAT_QUEST_ELEMENTS[el];
+  if (!m || !e) return null;
+  return (
+    <span data-beat-quest-el={el} className={className} role="img" aria-label={`属性 ${e.label}`} style={{ display: 'inline-flex', alignItems: 'center', gap: 2, flex: '0 0 auto', lineHeight: 1 }}>
+      <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden="true" style={{ display: 'block', flex: `0 0 ${size}px` }}>
+        <circle cx="12" cy="12" r="11.5" fill="#0b0820" stroke={m.color} strokeWidth="1.5" />
+        {m.d ? <path d={m.d} fill={m.color} transform="translate(2.4 2.4) scale(.8)" /> : <path d={m.stroke} fill="none" stroke={m.color} strokeWidth="2.6" strokeLinecap="round" transform="translate(2.4 2.4) scale(.8)" />}
+      </svg>
+      {label ? <small style={{ fontSize: 10, fontWeight: 900, color: m.color }}>{e.label}</small> : null}
+    </span>
+  );
+};
 
 // 必殺の種類。blast = 大きな一撃 / heal = パーティの体力を戻す / stall = 次のボスの攻撃を止める
 const BEAT_QUEST_SKILL_KINDS = Object.freeze({

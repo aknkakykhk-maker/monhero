@@ -154,6 +154,7 @@ const BEAT_QUEST_BATTLE_CSS = `
 .mhqs .sparks i{position:absolute;left:0;top:0;width:10px;height:10px;border-radius:50%;background:var(--c);box-shadow:0 0 12px var(--c);opacity:0;animation:mhqsSpark .7s 1.37s ease-out forwards}
 .mhqs .hp{height:10px;border-radius:999px;background:#2a2450;overflow:hidden;position:relative}
 .mhqs .foe .hp{position:absolute;left:10%;right:6%;top:-14px}
+@media (orientation:landscape) and (max-height:560px){.mhqs .foe .hp{top:auto;bottom:-18px}}
 .mhqs .hp i{position:absolute;left:0;top:0;bottom:0;width:var(--b)}
 .mhqs .hp i.ghost{background:#fff;animation:mhqsCut .5s 1.8s ease-out forwards}
 .mhqs .hp i.cur{background:#ef4444;animation:mhqsCut 0s 1.35s forwards}
@@ -405,7 +406,8 @@ const beatQuestElOf = (sp) => { const s = typeof beatQuestSpeciesOf === 'functio
 const BEAT_QUEST_EL_GOOD = Object.freeze({});
 const beatQuestElVs = (a, d) => (!a || !d ? '' : BEAT_QUEST_EL_GOOD[a] === d ? 'good' : BEAT_QUEST_EL_GOOD[d] === a ? 'bad' : '');
 const beatQuestElWeak = (d) => Object.keys(BEAT_QUEST_EL_GOOD).filter((a) => BEAT_QUEST_EL_GOOD[a] === d);
-const BeatQuestEl = ({ el, s }) => { const e = beatQuestElTable()[el]; return e ? <i className={`bqv-el${s ? ' s' : ''}`} style={{ background: e.color }} aria-label={`属性 ${e.label}`}>{e.label}</i> : null; };
+// 属性のマーク(共通の部品 BeatQuestElementIcon・39-beat-quest.jsx)。s … 小さい(16px)
+const BeatQuestEl = ({ el, s }) => <BeatQuestElementIcon el={el} size={s ? 16 : 20} />;
 // 状態の印(名前 + 残り。モンヒロバトルと同じ「2T」の書き方)。数ターン続く強化・弱体は専用武器の技と一緒に入る(m.buffs = [{ name, turns, bad }])
 const beatQuestMarksOf = (m, foe = false) => {
   const out = [];
@@ -574,7 +576,7 @@ const BEAT_QUEST_VIEW_CSS = `
 .bqv-tech small.ds{color:#94a3b8;white-space:normal;word-break:auto-phrase;height:2.8em}
 .bqv-tech.rest b em{color:#fde68a}
 .bqv-panel .warn{font-size:13px;font-weight:700;color:#fca5a5}
-@media (max-width:360px){.bqv-tech small.ds{display:none}.bqv-mem .gear{display:none}.bqv-mem .r1 img{width:24px;height:24px;flex-basis:24px}.bqv-mem .r1 b,.bqv-mem .r1 b.long{font-size:11px}.bqv-pbox small i{display:none}}
+@media (max-width:360px){.bqv-tech small .hb{display:none}.bqv-mem .r1 small .s2{display:none!important}.bqv-mem .st{display:flex!important;margin-top:2px}.bqv-g{margin-top:2px}.bqv-pbox b{font-size:16px}.bqv-tech small.ds{display:none}.bqv-mem .gear{display:none}.bqv-mem .r1 img{width:24px;height:24px;flex-basis:24px}.bqv-mem .r1 b,.bqv-mem .r1 b.long{font-size:11px}.bqv-pbox small i{display:none}}
 @media (max-height:640px){.bqv-foe{grid-template-columns:80px minmax(0,1fr)}.bqv-foe .artbox{height:80px}.bqv-tech small.ds{display:none}.bqv-mem .gear,.bqv-mem .st,.bqv-R .mhqb-run,.bqv-order{display:none}.bqv-mem .r1 small .s2{display:inline}.bqv-mem .marks{margin-top:2px}}
 /* 横(左右に分ける・窓口 12/13 18時「左に味方3体と技・ガッツ、右に敵と体力のバー・ダメージ予測」) */
 .bqv-wide{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;grid-template-areas:"L R" "P R";column-gap:10px;padding:0 10px 0 calc(10px + var(--mh-sa-left,0px))}
@@ -662,7 +664,7 @@ const BeatQuestFoeCard = ({ b, pred, fp, hit, live }) => {
       <div className="bqv-low">
         {show ? (
           <div data-beat-quest-pred className="bqv-pbox"><small>ダメージ予測<i>(成績85%以上)</i></small>
-            <b>{pred.lo === pred.hi ? pred.lo.toLocaleString() : `${pred.lo.toLocaleString()}〜${pred.hi.toLocaleString()}`}{pred.kill ? <em>倒せる</em> : pred.maybe ? <em className="may">倒せるかも</em> : null}</b></div>
+            <b>{pred.lo === pred.hi ? pred.lo.toLocaleString() : `${pred.lo.toLocaleString()}〜${pred.hi.toLocaleString()}`}{pred.kill ? <em>倒せる</em> : pred.maybe ? <em className="may">倒せる?</em> : null}</b></div>
         ) : pred && pred.heal ? (
           <div data-beat-quest-pred className="bqv-pbox"><small>全員の体力が戻る</small><b>+{pred.lo}〜{pred.hi}</b></div>
         ) : (
@@ -1111,7 +1113,7 @@ const BeatQuestBattle = ({ st, onBack, onPlay }) => {
             {techs.map((t, k) => (
               <button key={t.id} type="button" className="bqv-tech" aria-pressed={pick === k} disabled={!canUse(mem, t)} onClick={() => setPick(k)}>
                 <b><em>{t.name}</em><i>{'★'.repeat(beatQuestTechStars(t))}</i></b>
-                <small>威力 {t.power}・{BEAT_QUEST_HABIT_NAME[t.habit] || ''}・<em>ガッツ {beatQuestTechCost(t)}</em></small>
+                <small>威力 {t.power}<span className="hb">・{BEAT_QUEST_HABIT_NAME[t.habit] || ''}</span>・<em>ガッツ {beatQuestTechCost(t)}</em></small>
                 <small className="ds">{beatQuestHabitText(t.habit)}</small>
               </button>
             ))}
