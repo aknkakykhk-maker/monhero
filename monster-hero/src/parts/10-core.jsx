@@ -97,6 +97,11 @@ const MH_SMALL_ART=Object.freeze({
   'images/story-bg/forest_deep.jpg':'images/small-art/story-bg/forest_deep.jpg',
   'images/story-bg/forest_evening.jpg':'images/small-art/story-bg/forest_evening.jpg',
   'images/story-bg/forest_night.jpg':'images/small-art/story-bg/forest_night.jpg',
+  // ビートクエストの物語の地図と修行の場(2026-12-13 r1213-005)
+  'images/story-bg/bq_field_gate.jpg':'images/small-art/story-bg/bq_field_gate.jpg',
+  'images/story-bg/bq_windmill_hill.jpg':'images/small-art/story-bg/bq_windmill_hill.jpg',
+  'images/story-bg/bq_wheat_maze.jpg':'images/small-art/story-bg/bq_wheat_maze.jpg',
+  'images/story-bg/bq_whisper_cave.jpg':'images/small-art/story-bg/bq_whisper_cave.jpg',
   'images/home/market-scene.webp':'images/small-art/home/market-scene.webp',
   'images/home/temple-scene.webp':'images/small-art/home/temple-scene.webp',
   'images/home/management-scene.webp':'images/small-art/home/management-scene.webp',
