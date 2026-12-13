@@ -147,6 +147,7 @@ const screenOf = () => {
   await page.addInitScript(INIT);
   await page.addInitScript(pageCounters);
   // 作られた <canvas> の描き方の数(webgl / 2d)。演奏の画面が回ごとに新しい描き方を作って放さないかを見る
+  await page.addInitScript(() => { const ce = Document.prototype.createElement; window.__mhCanvasMade = 0; Document.prototype.createElement = function (t, ...a) { if (String(t).toLowerCase() === 'canvas') window.__mhCanvasMade += 1; return ce.call(this, t, ...a); }; });
   await page.addInitScript(() => { const c = window.__mhCtxCount = { webgl: 0, '2d': 0, other: 0 }; const g = HTMLCanvasElement.prototype.getContext; const seen = new WeakSet(); HTMLCanvasElement.prototype.getContext = function (t, ...a) { const x = g.call(this, t, ...a); if (x && !seen.has(x)) { seen.add(x); const k = /webgl/.test(t) ? 'webgl' : t === '2d' ? '2d' : 'other'; c[k] += 1; const st = (new Error().stack || '').split('\n').slice(2, 5).map((l) => l.trim().replace(/https?:\/\/[^/]+\/monster-hero\//, '')).join(' < '); const w = window.__mhCtxWhere = window.__mhCtxWhere || {}; w[`${k} ${this.width}x${this.height} ${st}`] = (w[`${k} ${this.width}x${this.height} ${st}`] || 0) + 1; } return x; }; });
   if (RELEASE) await page.route('**/game-system.compiled.js*', async (route) => { const res = await route.fetch(); let body = await res.text(); const a = 'const BEAT_QUEST_RELEASE = false;'; if (!body.includes(a)) console.log('差し替えが当たらない: BEAT_QUEST_RELEASE'); body = body.replace(a, 'const BEAT_QUEST_RELEASE = true;'); await route.fulfill({ response: res, body }); });
   await page.route(/supabase\.co/, (r) => r.fulfill({ status: r.request().method() === 'POST' ? 201 : 200, contentType: 'application/json', body: '[]' }));
@@ -240,7 +241,16 @@ const screenOf = () => {
   await sample('クエスト(最初)', true);
 
   // 技の短い譜面を本物の時間で叩く
+  // --entry: 番ごとに、演奏に入る直前と、入って曲が鳴り始めた直後を測って差を出す(演奏に入る瞬間の山・2026-12-13 直しの前後の比べ)
+  const ENTRY = args.includes('--entry'); const entries = [];
+  const entryPoint = async () => {
+    const inf = await infraTool(browser).catch(() => ({})); const tot = await totals(browser).catch(() => ({}));
+    const c = await page.evaluate(() => window.__mhCanvasMade || 0).catch(() => 0);
+    const au = await page.evaluate(() => { try { const d = Audio_.diagnose(); return { n: d.decodeCount, mb: d.decodedMB, songs: d.songBufferNames }; } catch (e) { return null; } }).catch(() => null);
+    return { rendNoBuf: (tot.rend || 0) - (inf.buf || 0), all: tot.all || 0, malloc: inf.malloc || 0, img: inf.img || 0, gpuP: tot.gpuP || 0, ctx2d: c, au };
+  };
   const playOne = async () => {
+    const pre = ENTRY ? await entryPoint() : null;
     const dirs = await page.evaluate(() => {
       try {
         const st = BEAT_QUEST_STORE.get().battle; const now = beatQuestTurnNow(st); if (!now) return [];
@@ -262,6 +272,7 @@ const screenOf = () => {
     await closeOverlays();
     for (const n of info.notes) { const d = dirs.find(([t, sub]) => Math.abs(t - n.timeMs) < 2 && sub === n.subLane); if (d) { n.flickDir = d[2]; n.type = 'FLICK'; } }
     await page.evaluate(HANDS, [from, info.notes]).catch(() => {});
+    if (ENTRY) { await page.waitForTimeout(1200); const post = await entryPoint(); const e = { t: sec(), dRend: post.rendNoBuf - pre.rendNoBuf, dAll: post.all - pre.all, dMalloc: post.malloc - pre.malloc, dImg: post.img - pre.img, dGpuP: post.gpuP - pre.gpuP, canvas: post.ctx2d - pre.ctx2d, rendAt: post.rendNoBuf, decN: post.au && pre.au ? post.au.n - pre.au.n : null, decMB: post.au && pre.au ? post.au.mb - pre.au.mb : null, songs: post.au ? post.au.songs : null }; entries.push(e); console.log(`      演奏に入る瞬間: 描画−buf ${e.dRend >= 0 ? '+' : ''}${e.dRend}MB(入った直後 ${e.rendAt}MB)・全体 ${e.dAll >= 0 ? '+' : ''}${e.dAll}・malloc ${e.dMalloc >= 0 ? '+' : ''}${e.dMalloc}・絵 ${e.dImg >= 0 ? '+' : ''}${e.dImg}・GPU ${e.dGpuP >= 0 ? '+' : ''}${e.dGpuP}・2Dの canvas ${e.canvas} 枚・音を解いた ${e.decN} 回 ${e.decMB}MB ${JSON.stringify(e.songs)}`); }
     await page.waitForSelector('[data-rhythm-play-area]', { state: 'detached', timeout: 180000 }).catch(() => {});
     await page.evaluate(() => { window.__mhFrozen = null; }).catch(() => {});
     curLabel = '戦い';
@@ -315,6 +326,8 @@ const screenOf = () => {
   console.log(`読み込んだ音・絵 ${loads.length} 回・${Object.keys(byFile).length} 種(大きい順):`);
   for (const [u, e] of top) console.log(`  ${String(e.kb).padStart(6)}KB ×${e.n} 初回 ${e.first}s ${u}`);
   console.log(`道順: ${cycle} 回の遠征・番 ${turns}・勝ち ${wins}・負け ${losses}${crashed ? `・落ちた ${crashed}` : ''}・ページのエラー ${errors.length}${errors.length ? `(${[...new Set(errors)].slice(0, 3).join(' / ')})` : ''}`);
-  if (JSON_OUT) fs.writeFileSync(JSON_OUT, JSON.stringify({ device: DEVICE, dev: DEV, mins: MINS, cpu: CPU, root: ROOT, release: RELEASE, cycle, turns, wins, losses, crashed, errors: [...new Set(errors)].slice(0, 10), rows, loads }, null, 1));
+  if (ENTRY && entries.length) { const avg = (k) => Math.round(entries.reduce((t, e) => t + e[k], 0) / entries.length * 10) / 10; const mx = (k) => Math.max(...entries.map((e) => e[k]));
+    console.log(`演奏に入る瞬間(${entries.length} 回): 描画−buf 平均 +${avg('dRend')}MB・最大 +${mx('dRend')}MB / malloc 平均 +${avg('dMalloc')}MB・最大 +${mx('dMalloc')}MB / 入った直後の描画−buf 最大 ${mx('rendAt')}MB / 2Dの canvas 平均 ${avg('canvas')} 枚・合計 ${entries.reduce((t, e) => t + e.canvas, 0)} 枚`); }
+  if (JSON_OUT) fs.writeFileSync(JSON_OUT, JSON.stringify({ entries, device: DEVICE, dev: DEV, mins: MINS, cpu: CPU, root: ROOT, release: RELEASE, cycle, turns, wins, losses, crashed, errors: [...new Set(errors)].slice(0, 10), rows, loads }, null, 1));
   await browser.close(); server.close();
 })().catch((e) => { console.error(e); process.exit(1); });

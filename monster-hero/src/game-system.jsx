@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: 79fe5185ffab94d6
+// generated-sha256: b37b4f3f4eb57db4
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -29304,6 +29304,19 @@ const RHYTHM_STAGE_HUD=(()=>{
   const canvasOf=(w,h)=>{const c=document.createElement('canvas');c.width=Math.max(1,Math.ceil(w));c.height=Math.max(1,Math.ceil(h));return c;};
   const strip=name=>String(name||'').split(',')[0].trim().replace(/--b$/,'');
   const fontOf=cs=>`${cs.fontStyle} ${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
+  // ★焼いた物を演奏をまたいで使い回す(2026-12-13 r1210-002 追記・落ちる件の第2段)。
+  //   判定の字とコンボの数字は、見本の部品の見た目(computed style)と画素密度だけで焼き上がりが決まる。前は演奏に入るたびに
+  //   canvas を約110枚焼き直していた(ビートクエストは番ごとに演奏へ入るので、1遠征で約2,400枚・入るたびに malloc +45MB 前後の山)。
+  //   見た目に効く値を全部並べた鍵(bakeKey)が同じなら、前に焼いた canvas をそのまま返す。値が1つでも違えば今までどおり焼く(見た目は変わらない)。
+  //   演奏が終わって BAKE_IDLE_MS のあいだ次の演奏が来なければ手放す(曲えらびや HOME で持ち続けない)
+  const BAKE_KEEP_MAX=96,BAKE_IDLE_MS=90000;
+  const bakeCache=new Map();let bakeIdleTimer=0;
+  const bakeGet=key=>{const v=bakeCache.get(key);if(!v)return null;bakeCache.delete(key);bakeCache.set(key,v);return v;};
+  const bakePut=(key,v)=>{bakeCache.set(key,v);while(bakeCache.size>BAKE_KEEP_MAX)bakeCache.delete(bakeCache.keys().next().value);return v;};
+  const bakeHold=()=>{if(bakeIdleTimer){clearTimeout(bakeIdleTimer);bakeIdleTimer=0;}};
+  const bakeIdle=()=>{bakeHold();if(bakeCache.size)bakeIdleTimer=setTimeout(()=>{bakeIdleTimer=0;bakeCache.clear();},BAKE_IDLE_MS);};
+  // 字の幅・高さを測るだけの板は1枚を使い回す(前は測るたびに 1×1 の canvas を作っていた)
+  let measureG=null;const measureCtx=()=>measureG||(measureG=canvasOf(1,1).getContext('2d'));
   const preload=c=>{try{if(typeof RHYTHM_CANVAS_RENDERER!=='undefined'&&RHYTHM_CANVAS_RENDERER.preloadImage)RHYTHM_CANVAS_RENDERER.preloadImage(c);}catch(e){}};
   // 字を1字ずつ(字の間 ls)置く。x は字の並びの左、y は字の並びの基準線
   // 字の位置は頭からの幅で決める(1字ずつ測ると字の詰め=カーニングが抜けて、画面の字と幅が合わない。rhythmBakeJudgmentHalos と同じ)
@@ -29326,8 +29339,10 @@ const RHYTHM_STAGE_HUD=(()=>{
     probe.style.animation='none';const cs2=getComputedStyle(probe);
     const fs=parseFloat(cs2.fontSize)||26,ls=parseFloat(cs2.letterSpacing)||0,font=fontOf(cs2),shadows=rhythmParseDropShadows(cs2.filter);if(!shadows)return null;
     const range=document.createRange();range.selectNodeContents(probe);const domW=range.getBoundingClientRect().width/(probe.getBoundingClientRect().width/Math.max(1,probe.offsetWidth)||1);
-    const g0=canvasOf(1,1).getContext('2d');g0.font=font;const mt=metricsOf(g0,text);const runW=runWidth(g0,text,ls);
+    const g0=measureCtx();g0.font=font;const mt=metricsOf(g0,text);const runW=runWidth(g0,text,ls);
     if(!mt||!(Math.abs(runW-domW)<=2))return null;
+    const key=['J',text,dpr,judgePops?1:0,anim,animMs,font,fs,ls,cs2.filter,cs2.backgroundImage,cs2.backgroundSize,cs2.backgroundPositionX,cs2.color,probe.offsetWidth,probe.offsetHeight,runW,mt.a,mt.d].join('\u0001');
+    const hit=bakeGet(key);if(hit){probe.style.animation='';return {...hit};}
     const sigma=Math.sqrt(shadows.reduce((s,x)=>s+x.blur*x.blur,0)),off=shadows.reduce((m,x)=>Math.max(m,Math.abs(x.x),Math.abs(x.y)),0),margin=Math.ceil(2.5*sigma+off+2);
     const cssW=runW+margin*2,cssH=fs+margin*2,W=Math.ceil(cssW*dpr),H=Math.ceil(cssH*dpr),base=margin+(fs-(mt.a+mt.d))/2+mt.a;
     const glyph=canvasOf(W,H),gg=glyph.getContext('2d');gg.setTransform(dpr,0,0,dpr,0,0);gg.font=font;gg.fillStyle='#000';runText(gg,text,margin,base,ls);
@@ -29350,11 +29365,13 @@ const RHYTHM_STAGE_HUD=(()=>{
       frames.push(c);
     }
     probe.style.animation='';
-    return {halo,frames,period:sweep?animMs:0,w:cssW,h:cssH,cx:margin+runW/2,cy:margin+fs/2,fs};
+    return {...bakePut(key,{halo,frames,period:sweep?animMs:0,w:cssW,h:cssH,cx:margin+runW/2,cy:margin+fs/2,fs})};
   };
   // コンボの数字 0〜9 を1枚に並べて焼く(段ごと)。slots があれば桁ごとに(グラデーションの段・虹は桁の位置で色が変わる)
   const bakeDigits=(spec,dpr,slotXs)=>{
     const {font,fs,adv,margin,fill,lin,bw,sizeX,pos0,stroke,strokeColor,shadows,drops,mt}=spec;
+    const key='D\u0001'+JSON.stringify([font,fs,adv,margin,fill,lin,bw,sizeX,pos0,stroke,strokeColor,shadows,drops,mt,dpr,slotXs||null]);
+    const hit=bakeGet(key);if(hit)return {...hit};
     const rows=slotXs?slotXs.length:1,cw=adv+margin*2,ch=fs+margin*2,W=Math.ceil(cw*10*dpr),H=Math.ceil(ch*rows*dpr),base=margin+(fs-(mt.a+mt.d))/2+mt.a;
     const out=canvasOf(W,H),og=out.getContext('2d');
     const one=canvasOf(Math.ceil(cw*dpr),Math.ceil(ch*dpr)),g=one.getContext('2d'),tmp=canvasOf(one.width,one.height),tg=tmp.getContext('2d');
@@ -29377,14 +29394,14 @@ const RHYTHM_STAGE_HUD=(()=>{
       if(drops&&drops.length){const keep=canvasOf(one.width,one.height);keep.getContext('2d').drawImage(one,0,0);g.clearRect(0,0,one.width,one.height);dropShadows(one,keep,drops,dpr);g.drawImage(keep,0,0);}
       og.drawImage(one,Math.round(d*cw*dpr),Math.round(r*ch*dpr));
     }
-    return {canvas:out,cw,ch,rows,dpr};
+    return {...bakePut(key,{canvas:out,cw,ch,rows,dpr})};
   };
   const comboSpecOf=(box,num,dpr)=>{
     const bcs=getComputedStyle(box);const pulseName=strip(bcs.animationName),pulseMs=rhythmStageCssMs(bcs.animationDuration),pulseEase=rhythmStageCssEase(bcs.animationTimingFunction);
     const cs=getComputedStyle(num);const popName=strip(cs.animationName),popMs=rhythmStageCssMs(cs.animationDuration),popEase=rhythmStageCssEase(cs.animationTimingFunction);
     box.style.animation='none';num.style.animation='none';num.style.transition='none';
     const b2=getComputedStyle(box),c2=getComputedStyle(num);
-    const fs=parseFloat(c2.fontSize)||40,font=fontOf(c2),g0=canvasOf(1,1).getContext('2d');g0.font=font;const mt=metricsOf(g0,'0123456789');if(!mt)return null;
+    const fs=parseFloat(c2.fontSize)||40,font=fontOf(c2),g0=measureCtx();g0.font=font;const mt=metricsOf(g0,'0123456789');if(!mt)return null;
     const range=document.createRange();range.selectNodeContents(num);const k=num.getBoundingClientRect().width/Math.max(1,num.offsetWidth)||1,adv=range.getBoundingClientRect().width/k/10;
     const tr=String(c2.transform||'none'),mm=/matrix\(\s*([-\d.e]+)/.exec(tr),scale=mm?parseFloat(mm[1]):1;
     const org=String(c2.transformOrigin||'').split(/\s+/).map(parseFloat),bw0=num.offsetWidth||1,bh0=num.offsetHeight||fs;
@@ -29404,7 +29421,7 @@ const RHYTHM_STAGE_HUD=(()=>{
   };
   // 演奏の前に焼く。opts: {area, display, judgmentClass, smallClassFast, smallClassSlow, judgePops, comboPops, combo:{pos,wide,size,opacity,scaleOf}, dpr, lost}
   const prepare=async opts=>{
-    const my=++gen;deactivate();
+    const my=++gen;deactivate();bakeHold();
     try{if(document.fonts&&document.fonts.ready)await document.fonts.ready;}catch(e){}
     if(my!==gen)return false;
     const {area,display}=opts;if(!area||!display||!area.isConnected){why='no-area';return false;}
@@ -29452,7 +29469,7 @@ const RHYTHM_STAGE_HUD=(()=>{
   const deactivate=()=>{active=false;sp=null;st.ground=lane();st.sky=lane();const el=st.combo.el;st.combo={el,value:0,tier:0,prevTier:0,tierAt:-1e9,popAt:-1e9,tickAt:-1e9,tickWeak:false,anchor:null,digits:0};};
   const smallSprite=(text,kind)=>{
     if(!sp||!sp.small||!text)return null;const key=`${kind}|${text}`;let s=sp.smallCache.get(key);if(s)return s;
-    const m=sp.small,g0=canvasOf(1,1).getContext('2d');g0.font=m.font;const mt=metricsOf(g0,text);if(!mt)return null;
+    const m=sp.small,g0=measureCtx();g0.font=m.font;const mt=metricsOf(g0,text);if(!mt)return null;
     const runW=runWidth(g0,text,m.ls),margin=2,W=Math.ceil((runW+margin*2)*sp.dpr),H=Math.ceil((m.lh+margin*2)*sp.dpr),c=canvasOf(W,H),g=c.getContext('2d');
     g.setTransform(sp.dpr,0,0,sp.dpr,0,0);g.font=m.font;g.fillStyle=m[kind]||'#fff';runText(g,text,margin,margin+(m.lh-(mt.a+mt.d))/2+mt.a,m.ls);
     s={canvas:c,w:runW+margin*2,h:m.lh+margin*2,cx:margin+runW/2,cy:margin+m.lh/2};
@@ -29517,7 +29534,7 @@ const RHYTHM_STAGE_HUD=(()=>{
     get active(){return active;},
     get drawn(){return drawn;},
     prepare,
-    stop(){gen++;deactivate();onLost=null;},
+    stop(){gen++;deactivate();onLost=null;bakeIdle();},
     dirty(){dirty=true;},
     // 判定の字(sky … 空中の判定線の上の字)。judgment が空なら消す。small … FAST/SLOW の字(空なら出さない)・kind … 'FAST' / 'SLOW'
     judgment(el,sky,judgment,precise,small,kind){
