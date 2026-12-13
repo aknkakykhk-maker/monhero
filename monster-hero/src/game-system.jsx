@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: 51d5f8f24a88a914
+// generated-sha256: 1d498bba706e46c3
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -7594,18 +7594,23 @@ const Audio_ = (() => {
   // ★メモリの少ない端末では、モンヒロビートの演奏・試聴の曲も区切って鳴らす(2026-12-10 r1210-002 テスターさんの Android 10 の Chrome で、
   //   ビートを20分ほど遊ぶと・レイドやグランドスラムで落ちる)。丸ごと広げると 4分の曲で約90MB(48kHz・2ch)、広げる途中はもう1曲ぶん近く
   //   ふくらむ。区切れば持つのは20秒の区切り2〜3個(十数MB)。曲の時刻(判定・譜面の進み)の式は丸ごとのときと同じ(8分を超える曲で使ってきた道)。
-  //   メモリの量はブラウザが教える navigator.deviceMemory(GB・Android の Chrome など)で見る。教えない端末(iPhone など)は今までどおり。
+  //   メモリの量はブラウザが教える navigator.deviceMemory(GB・Android の Chrome など)で見る。
   //   効果音・ジングル・場面の曲の分け方は変えない(場面の曲は BGM_LONG_SEC で全部の端末が区切っている)
   // ★Android は deviceMemory に関係なく区切る(2026-12-10 r1210-027 #9440 のあとも Android 10・Chrome 158 だけで落ちる)。
   //   Android の Chrome は、メモリ 8GB 未満の端末では 32bit 版が入る(ページ1つが使える番地が約4GB・長く遊ぶと飛び飛びになり、
   //   曲を丸ごと広げる数十MB のひと続きの置き場が取れずに落ちる)。6GB の端末は deviceMemory が 8 に丸められ、上の見分けに入らない。
-  //   iPhone(Safari)は今までどおり丸ごと
+  // ★iPhone・iPad も区切る(2026-12-13 r1210-002 追記・社長の選択「第1段→第2段」。iPhone で曲えらびの試聴を何曲か聞いてから始めた直後に落ちる)。
+  //   iPhone は deviceMemory を教えないので丸ごと広げていた: 曲えらびの間、試聴の曲を1曲丸ごと持ち(Chromium の iPhone のまねで平均44・最大119MB。
+  //   区切る Android は15MB 前後)、試聴が解き終わる前に始めると、曲の丸ごとの展開 30〜48MB が演奏の準備(canvas 約146枚・+70〜130MB)と同じ1秒に重なる
+  //   (docs/progress/crash-routes-2026-12-13/beat.md)。区切って鳴らす道は 8分を超える曲で iPhone でも使ってきた道で、曲の時刻の式は丸ごとと同じ
   const androidDevice = () => { try { return typeof navigator !== 'undefined' && /Android/i.test(String(navigator.userAgent || '')); } catch (e) { return false; } };
+  // iPadOS の Safari は Mac と名乗るので、さわれる画面かどうかで見分ける
+  const iosDevice = () => { try { if (typeof navigator === 'undefined') return false; const ua = String(navigator.userAgent || ''); return /iPhone|iPad|iPod/i.test(ua) || (/Macintosh/i.test(ua) && Number(navigator.maxTouchPoints) > 1); } catch (e) { return false; } };
   const RHYTHM_LOWMEM_LONG_SEC = 50, RHYTHM_LOWMEM_GB = 4;
   const lowMemoryDevice = () => {
     try {
       if (typeof window !== 'undefined' && window.__mhForceLowMemAudio === true) return true; // 検査で弱い端末のまねをする口
-      if (androidDevice()) return true;
+      if (androidDevice() || iosDevice()) return true;
       const gb = Number(typeof navigator !== 'undefined' && navigator.deviceMemory);
       return Number.isFinite(gb) && gb > 0 && gb <= RHYTHM_LOWMEM_GB;
     } catch (e) { return false; }
