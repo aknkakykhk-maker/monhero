@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: 7247bf3d4ef2010a
+// generated-sha256: 688c474bf55108ca
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -47608,12 +47608,15 @@ const BeatQuestScene = ({ b, onDone }) => {
   );
 };
 
+// 遊び方の案内(最初のノーツ)を演奏の部品に載せる。戦いは店から読む(80-screen-rhythm-quest.jsx の BeatQuestPlayCoach)
+const BeatQuestPlayCoachHost = () => { const st = useBeatQuestStore(); return <BeatQuestPlayCoach b={st && st.battle} />; };
 // 演奏中の帯(ターン制のときだけ・判定線の下)。だれの何の技かと、攻撃か防ぐか。譜面の上には何も重ねない
 const BeatQuestTurnFx = ({ quest }) => {
   if (!quest || !quest.turn || !quest.label) return null;
   const foe = !!quest.foe;
   return (<>
     {typeof BeatQuestPlayBack === 'function' ? <BeatQuestPlayFront quest={quest} /> : null}
+    {!foe && typeof BeatQuestPlayCoach === 'function' && typeof useBeatQuestStore === 'function' ? <BeatQuestPlayCoachHost /> : null}
     <div data-beat-quest-turn-band aria-hidden="true" style={{ position: 'absolute', left: 12, right: 12, bottom: 'calc(var(--mh-sa-bottom,0px) + 10px)', zIndex: 30, pointerEvents: 'none', display: 'flex', alignItems: 'center', gap: 8, padding: '4px 10px', borderRadius: 12, background: foe ? 'rgba(127,29,29,.9)' : 'rgba(10,8,24,.86)', border: `1px solid ${foe ? '#fca5a5' : '#fde047'}` }}>
       {quest.face ? <img src={quest.face} alt="" style={{ width: 32, height: 32, borderRadius: 8, objectFit: 'cover', flex: '0 0 32px' }} /> : null}
       <span style={{ minWidth: 0, color: '#fff', font: '900 13px/1.3 sans-serif', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{quest.label}</span>
@@ -79497,7 +79500,7 @@ const BEAT_QUEST_TUTORIAL_STEPS = Object.freeze([
   { id: 'ep3-techs', who: 'takt', t: '戦いに持っていく技を選べます', sel: '[data-beat-quest-techs-open]', when: (c) => c.story && c.story.cleared.includes(2) },
   { id: 'drops', who: 'mua', t: '1つ選んで持って帰れるよ✨', sel: '[data-beat-quest-result-drops]', when: (c) => !c.noGear },
   { id: 'gear', who: 'takt', t: '拾った物は装備で付けられます', sel: '[data-beat-quest-gear-open]', when: (c) => !c.noGear && c.seen.includes('drops') },
-  { id: 'element', who: 'takt', t: '得意な属性だと、ダメージが上がります', sel: '.bqv-chip.good,.bqv-chip.weak', when: (c) => c.b && !c.b.over && !(c.live && c.live.playing) },
+  { id: 'element', who: 'takt', t: '属性の相性で、ダメージが変わります', sel: '.bqv-chip.good,.bqv-chip.weak', when: (c) => c.b && !c.b.over && !(c.live && c.live.playing) && !!(c.story && c.story.cleared.includes(2)) },
   { id: 'train', who: 'mua', t: 'ここでLv上げできるっぽい！', sel: '[data-beat-quest-train][data-open]', when: () => true },
   { id: 'weekly', who: 'takt', t: '週替わりの強い相手です。ダメージで順位が付きます', sel: '[data-beat-quest-start]', when: (c) => c.story && c.story.cleared.includes(10) },
 ]);
@@ -79513,6 +79516,46 @@ const beatQuestTutorialTarget = (sel) => {
     return r;
   }
   return null;
+};
+// 演奏中の「最初のノーツ」の案内(ep1-notes)。演奏の間は画面がふつうの演奏の部品に替わり、下の BeatQuestCoach は外れるので、演奏の部品の手前(BeatQuestPlayFront)から出す。
+//   第1話でまだ見ていないときだけ動く。指す物は演奏の場所を1回だけ測る。見張りは DOM を探さず、叩いた数(BEAT_QUEST_TURN_LIVE.n)だけを見る(演奏の重さを増やさない)。
+//   演奏の箱は重なりを中だけで決めるので、吹き出しは body へ出す
+const BeatQuestPlayCoach = ({ b }) => {
+  const [r, setR] = React.useState(null);
+  const ep = b && b.run && !b.run.ended ? Number(b.run.story) || 0 : 0;
+  React.useEffect(() => {
+    if (ep !== 1) return undefined;
+    const step = BEAT_QUEST_TUTORIAL_STEPS.find((x) => x.id === 'ep1-notes');
+    const L = typeof BEAT_QUEST_TURN_LIVE !== 'undefined' ? BEAT_QUEST_TURN_LIVE : null;
+    if (!step || !L) return undefined;
+    let alive = true, shown = false, iv = 0, t0 = 0;
+    const done = () => (!L.playing || L.n > 0);
+    const end = () => { clearInterval(iv); clearTimeout(t0); if (shown) { shown = false; void beatQuestTutorialMark(step.id); } if (alive) setR(null); };
+    void beatQuestTutorialLoad().then((tut) => {
+      if (!alive || !tut || tut.seen.includes(step.id)) return;
+      // レーンがせり上がる動き(0.45秒)が終わってから測る
+      t0 = setTimeout(() => {
+        if (!alive || done()) return;
+        const area = document.querySelector(step.sel); const rr = area ? area.getBoundingClientRect() : null;
+        if (!rr || !(rr.width > 4 && rr.height > 4)) return;
+        shown = true; setR({ left: rr.left, top: rr.top, width: rr.width, height: rr.height, bottom: rr.bottom });
+        iv = setInterval(() => { if (done()) end(); }, 150);
+      }, 500);
+    });
+    return () => { alive = false; end(); };
+  }, [ep]);
+  if (!r || typeof ReactDOM === 'undefined' || !ReactDOM.createPortal || typeof document === 'undefined') return null;
+  const step = BEAT_QUEST_TUTORIAL_STEPS.find((x) => x.id === 'ep1-notes');
+  const vw = window.innerWidth, bw = Math.min(300, vw - 32), left = Math.max(16, Math.min(vw - 16 - bw, r.left + r.width / 2 - bw / 2)), pad = 4;
+  // 吹き出しはレーンの上の方(ノーツが出てくる所)に。判定線と手元はふさがない
+  return ReactDOM.createPortal(
+    <div data-beat-quest-coach={step.id} aria-live="polite" style={{ position: 'fixed', inset: 0, zIndex: 80, pointerEvents: 'none' }}>
+      <style>{BEAT_QUEST_COACH_CSS}</style>
+      <div className="mhbq-coach-ring" style={{ left: r.left - pad, top: r.top - pad, width: r.width + pad * 2, height: r.height + pad * 2, boxShadow: '0 0 16px rgba(253,224,71,.7)' }} />
+      <div className="mhbq-coach-bubble below" style={{ left, width: bw, top: r.top + Math.min(96, r.height * 0.18) }}>
+        <small>{BEAT_QUEST_TUTORIAL_WHO[step.who] || ''}</small><b>{step.t}</b>
+      </div>
+    </div>, document.body);
 };
 // クエストの画面の一番外側に1つだけ置く(戦い・演奏・地図・結果のどの画面でも、出ている目印を探して指す)。
 //   表の前の物から順に、条件に合って目印が出ている最初の1つを出す。条件が外れた・目印が消えた・指した物を押したら「見た」にする

@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: fe516b4c459f8408
+// source-sha256: c812ee7dac46f480
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -80238,6 +80238,12 @@ const BeatQuestScene = ({
     className: "whiteout"
   }));
 };
+const BeatQuestPlayCoachHost = () => {
+  const st = useBeatQuestStore();
+  return React.createElement(BeatQuestPlayCoach, {
+    b: st && st.battle
+  });
+};
 const BeatQuestTurnFx = ({
   quest
 }) => {
@@ -80245,7 +80251,7 @@ const BeatQuestTurnFx = ({
   const foe = !!quest.foe;
   return React.createElement(React.Fragment, null, typeof BeatQuestPlayBack === 'function' ? React.createElement(BeatQuestPlayFront, {
     quest: quest
-  }) : null, React.createElement("div", {
+  }) : null, !foe && typeof BeatQuestPlayCoach === 'function' && typeof useBeatQuestStore === 'function' ? React.createElement(BeatQuestPlayCoachHost, null) : null, React.createElement("div", {
     "data-beat-quest-turn-band": true,
     "aria-hidden": "true",
     style: {
@@ -137800,9 +137806,9 @@ const BEAT_QUEST_TUTORIAL_STEPS = Object.freeze([{
 }, {
   id: 'element',
   who: 'takt',
-  t: '得意な属性だと、ダメージが上がります',
+  t: '属性の相性で、ダメージが変わります',
   sel: '.bqv-chip.good,.bqv-chip.weak',
-  when: c => c.b && !c.b.over && !(c.live && c.live.playing)
+  when: c => c.b && !c.b.over && !(c.live && c.live.playing) && !!(c.story && c.story.cleared.includes(2))
 }, {
   id: 'train',
   who: 'mua',
@@ -137832,6 +137838,88 @@ const beatQuestTutorialTarget = sel => {
     return r;
   }
   return null;
+};
+const BeatQuestPlayCoach = ({
+  b
+}) => {
+  const [r, setR] = React.useState(null);
+  const ep = b && b.run && !b.run.ended ? Number(b.run.story) || 0 : 0;
+  React.useEffect(() => {
+    if (ep !== 1) return undefined;
+    const step = BEAT_QUEST_TUTORIAL_STEPS.find(x => x.id === 'ep1-notes');
+    const L = typeof BEAT_QUEST_TURN_LIVE !== 'undefined' ? BEAT_QUEST_TURN_LIVE : null;
+    if (!step || !L) return undefined;
+    let alive = true,
+      shown = false,
+      iv = 0,
+      t0 = 0;
+    const done = () => !L.playing || L.n > 0;
+    const end = () => {
+      clearInterval(iv);
+      clearTimeout(t0);
+      if (shown) {
+        shown = false;
+        void beatQuestTutorialMark(step.id);
+      }
+      if (alive) setR(null);
+    };
+    void beatQuestTutorialLoad().then(tut => {
+      if (!alive || !tut || tut.seen.includes(step.id)) return;
+      t0 = setTimeout(() => {
+        if (!alive || done()) return;
+        const area = document.querySelector(step.sel);
+        const rr = area ? area.getBoundingClientRect() : null;
+        if (!rr || !(rr.width > 4 && rr.height > 4)) return;
+        shown = true;
+        setR({
+          left: rr.left,
+          top: rr.top,
+          width: rr.width,
+          height: rr.height,
+          bottom: rr.bottom
+        });
+        iv = setInterval(() => {
+          if (done()) end();
+        }, 150);
+      }, 500);
+    });
+    return () => {
+      alive = false;
+      end();
+    };
+  }, [ep]);
+  if (!r || typeof ReactDOM === 'undefined' || !ReactDOM.createPortal || typeof document === 'undefined') return null;
+  const step = BEAT_QUEST_TUTORIAL_STEPS.find(x => x.id === 'ep1-notes');
+  const vw = window.innerWidth,
+    bw = Math.min(300, vw - 32),
+    left = Math.max(16, Math.min(vw - 16 - bw, r.left + r.width / 2 - bw / 2)),
+    pad = 4;
+  return ReactDOM.createPortal(React.createElement("div", {
+    "data-beat-quest-coach": step.id,
+    "aria-live": "polite",
+    style: {
+      position: 'fixed',
+      inset: 0,
+      zIndex: 80,
+      pointerEvents: 'none'
+    }
+  }, React.createElement("style", null, BEAT_QUEST_COACH_CSS), React.createElement("div", {
+    className: "mhbq-coach-ring",
+    style: {
+      left: r.left - pad,
+      top: r.top - pad,
+      width: r.width + pad * 2,
+      height: r.height + pad * 2,
+      boxShadow: '0 0 16px rgba(253,224,71,.7)'
+    }
+  }), React.createElement("div", {
+    className: "mhbq-coach-bubble below",
+    style: {
+      left,
+      width: bw,
+      top: r.top + Math.min(96, r.height * 0.18)
+    }
+  }, React.createElement("small", null, BEAT_QUEST_TUTORIAL_WHO[step.who] || ''), React.createElement("b", null, step.t))), document.body);
 };
 const BeatQuestCoach = () => {
   const st = useBeatQuestStore();

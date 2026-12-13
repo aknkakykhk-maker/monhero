@@ -379,12 +379,15 @@ const BeatQuestScene = ({ b, onDone }) => {
   );
 };
 
+// 遊び方の案内(最初のノーツ)を演奏の部品に載せる。戦いは店から読む(80-screen-rhythm-quest.jsx の BeatQuestPlayCoach)
+const BeatQuestPlayCoachHost = () => { const st = useBeatQuestStore(); return <BeatQuestPlayCoach b={st && st.battle} />; };
 // 演奏中の帯(ターン制のときだけ・判定線の下)。だれの何の技かと、攻撃か防ぐか。譜面の上には何も重ねない
 const BeatQuestTurnFx = ({ quest }) => {
   if (!quest || !quest.turn || !quest.label) return null;
   const foe = !!quest.foe;
   return (<>
     {typeof BeatQuestPlayBack === 'function' ? <BeatQuestPlayFront quest={quest} /> : null}
+    {!foe && typeof BeatQuestPlayCoach === 'function' && typeof useBeatQuestStore === 'function' ? <BeatQuestPlayCoachHost /> : null}
     <div data-beat-quest-turn-band aria-hidden="true" style={{ position: 'absolute', left: 12, right: 12, bottom: 'calc(var(--mh-sa-bottom,0px) + 10px)', zIndex: 30, pointerEvents: 'none', display: 'flex', alignItems: 'center', gap: 8, padding: '4px 10px', borderRadius: 12, background: foe ? 'rgba(127,29,29,.9)' : 'rgba(10,8,24,.86)', border: `1px solid ${foe ? '#fca5a5' : '#fde047'}` }}>
       {quest.face ? <img src={quest.face} alt="" style={{ width: 32, height: 32, borderRadius: 8, objectFit: 'cover', flex: '0 0 32px' }} /> : null}
       <span style={{ minWidth: 0, color: '#fff', font: '900 13px/1.3 sans-serif', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{quest.label}</span>

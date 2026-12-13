@@ -4215,6 +4215,12 @@ const BeatQuestScene = ({
     className: "whiteout"
   }));
 };
+const BeatQuestPlayCoachHost = () => {
+  const st = useBeatQuestStore();
+  return React.createElement(BeatQuestPlayCoach, {
+    b: st && st.battle
+  });
+};
 const BeatQuestTurnFx = ({
   quest
 }) => {
@@ -4222,7 +4228,7 @@ const BeatQuestTurnFx = ({
   const foe = !!quest.foe;
   return React.createElement(React.Fragment, null, typeof BeatQuestPlayBack === 'function' ? React.createElement(BeatQuestPlayFront, {
     quest: quest
-  }) : null, React.createElement("div", {
+  }) : null, !foe && typeof BeatQuestPlayCoach === 'function' && typeof useBeatQuestStore === 'function' ? React.createElement(BeatQuestPlayCoachHost, null) : null, React.createElement("div", {
     "data-beat-quest-turn-band": true,
     "aria-hidden": "true",
     style: {
