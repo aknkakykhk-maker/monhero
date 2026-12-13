@@ -16,11 +16,13 @@ const beatQuestOpen = () => BEAT_QUEST_RELEASE === true || beatQuestPreviewOn();
 const beatQuestNoGear = () => (typeof BEAT_QUEST_TRIAL_NO_GEAR !== 'undefined' && BEAT_QUEST_TRIAL_NO_GEAR) && !beatQuestPreviewOn();
 
 // ── ランキング用の記録(2026-12-12 指摘3・9・設計 PLAN C-5)。ふつうの遠征の記録(mh_beat_quest_best_v1)とは別の新しいキー ──
-// ランキングに載るのは決まった段(HARD = 段2)で始めた遠征だけ。段・今週のボス・週は遠征を始めたときに固定し(run.cond)、終わりに照合する
+// 段・今週のボス・週は遠征を始めたときに固定し(run.cond)、終わりに照合する
 // 形 { week, bossId, best(その週・決まった段の最大), sent(送れたと分かっている最大), party:[種族×3] }。best > sent は「まだ送れていない」
 const BEAT_QUEST_RANK_KEY = 'mh_beat_quest_rank_v1';
-const BEAT_QUEST_RANK_TIER = 2;
-const BEAT_QUEST_RANK_DIFF = 'HARD';
+// 2026-12-13 r1213-001 追記14 社長の選択「案A」: どの段の遠征も1つの表に載せ、点はボスへのダメージ × 段の倍率(HARD = ×1 なので、これまでの記録はそのまま比べられる)。
+//   保存キー mh_beat_quest_rank_v1 の形は変えない(best に倍率を掛けた後の点を入れる)
+const BEAT_QUEST_RANK_MUL = Object.freeze([0, 0.6, 1, 1.3, 1.6, 2]);
+const beatQuestRankScore = (dealt, tier) => Math.max(0, Math.round((Number(dealt) || 0) * (BEAT_QUEST_RANK_MUL[tier] || 0)));
 const beatQuestNormalizeRank = (raw) => {
   const o = raw && typeof raw === 'object' ? raw : {};
   const n = (v) => (Number.isFinite(Number(v)) && Number(v) > 0 ? Math.floor(Number(v)) : 0);
@@ -34,7 +36,7 @@ const beatQuestNormalizeRank = (raw) => {
 const beatQuestRankCond = (tier, boss, nowMs = Date.now()) => ({ tier, bossId: boss.id, week: beatQuestWeekKey(nowMs) });
 // 終わった遠征がランキングの条件に合うか(始めたときの週のボスと、戦った相手・段が同じ)
 const beatQuestRankCondOk = (cond, battle) => {
-  if (!cond || cond.tier !== BEAT_QUEST_RANK_TIER || !battle || battle.tier !== BEAT_QUEST_RANK_TIER) return false;
+  if (!cond || !BEAT_QUEST_RANK_MUL[cond.tier] || !battle || battle.tier !== cond.tier) return false;
   const boss = beatQuestTurnWeeklyBoss(cond.week);
   return !!boss && boss.id === cond.bossId && battle.bossId === cond.bossId && !!battle.foe && (battle.foe.kind || 'boss') === 'boss' && battle.foe.sp === boss.sp;
 };
@@ -130,7 +132,7 @@ const useBeatQuestStore = () => {
 };
 
 // ── ターン制の戦い(T1・r1211-026)。戦いの途中の状態は保存しない(画面を閉じたら戦いは無かったことになる) ──
-const BEAT_QUEST_TIER_DIFF = Object.freeze({ 1: 'NORMAL', 2: 'HARD', 3: 'EXPERT' });
+const BEAT_QUEST_TIER_DIFF = Object.freeze({ 1: 'NORMAL', 2: 'HARD', 3: 'EXPERT', 4: 'MASTER', 5: 'HELL' });
 // 戦いに渡す装備。体験版(BEAT_QUEST_TRIAL_NO_GEAR)は空にして渡す(保存した持ち物・付け方はそのまま残す・r1212-002 点検係の指摘)
 const beatQuestEquipOf = (s) => (beatQuestNoGear() ? { gear: { items: [] }, loadout: {} } : { gear: s.gear, loadout: s.loadout });
 // 遠征(3戦)を始める。敵の顔ぶれは毎回変わる(seed)
@@ -297,8 +299,9 @@ const beatQuestTurnResolve = (s, battle) => {
     // ランキング用の記録(決まった段・始めたときのボスと週が合う遠征だけ)。公開の印が入るまでは数えない(試しの記録で本番の送信を止めない)
     const ranked = dealt > 0 && beatQuestRankOn() && beatQuestRankCondOk(cond, battle);
     const r0 = s.rank && s.rank.week === (cond && cond.week) ? s.rank : null;
-    const rankNew = ranked && dealt > (r0 ? r0.best : 0);
-    const rank = rankNew ? { week: cond.week, bossId: cond.bossId, best: dealt, sent: r0 ? r0.sent : 0, party: members.map((m) => m.sp).slice(0, 3) } : null;
+    const score = ranked ? beatQuestRankScore(dealt, cond.tier) : 0;
+    const rankNew = ranked && score > (r0 ? r0.best : 0);
+    const rank = rankNew ? { week: cond.week, bossId: cond.bossId, best: score, sent: r0 ? r0.sent : 0, party: members.map((m) => m.sp).slice(0, 3) } : null;
     // 覚醒の魂(今週のボスを倒すたび 1つ・週3つまで)。装備を出した後だけ。始めた週の今週のボスと、倒した相手が同じ遠征だけ(段は問わない)
     const wb = won && beatQuestAwakeMatsOn() && cond && cond.week === beatQuestWeekKey() ? beatQuestTurnWeeklyBoss(cond.week) : null;
     const soul = wb && wb.id === cond.bossId && battle.bossId === cond.bossId ? beatQuestAwakeGrant(s.mats, s.weekly, cond.week, 'soul') : null;
@@ -750,12 +753,14 @@ const BEAT_QUEST_CSS = `
 .mhbq-story-fail{display:grid;gap:12px;justify-items:center;padding:16px 4px;text-align:center}.mhbq-story-fail p{margin:0;font-size:14px}
 .mhbq-mem .bar{width:70%;height:4px;border-radius:999px;background:#2a2340;overflow:hidden}
 .mhbq-mem .bar i{display:block;height:100%;background:#a78bfa}
-.mhbq-diff{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-.mhbq-diff button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:52px;padding:4px;border-radius:12px;border:1px solid #3b3566;background:#1e1a36;color:#e2e8f0;box-shadow:0 2px 0 #0e0a20}
-.mhbq-diff button b{font-size:13px;font-weight:900;line-height:1.3}
+.mhbq-diff{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}
+.mhbq-diff button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:48px;padding:4px 0;border-radius:12px;border:1px solid #3b3566;background:#1e1a36;color:#e2e8f0;box-shadow:0 2px 0 #0e0a20;min-width:0}
+.mhbq-diff button b{font-size:12px;font-weight:900;line-height:1.3;letter-spacing:-.02em;white-space:nowrap}
+@media (max-width:359px){.mhbq-diff button b{font-size:11px;letter-spacing:-.04em}}
+.mhbq-diff button[data-beat-quest-diff-pick="HELL"] b{color:#fca5a5}
 .mhbq-diff button small{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:700;line-height:1.3;color:#cbd5e1;white-space:nowrap}
 .mhbq-diff .pips{display:inline-flex;gap:2px}
-.mhbq-diff .pips i{display:block;width:6px;height:10px;border-radius:2px;background:#3b3566}
+.mhbq-diff .pips i{display:block;width:5px;height:8px;border-radius:2px;background:#3b3566}
 .mhbq-diff .pips i.on{background:#f87171}
 .mhbq-diff button[aria-pressed="true"]{border:2px solid #fde047;color:#fff;transform:translateY(2px);box-shadow:none}
 .mhbq-diff-info{display:grid;gap:4px;margin:0;padding:8px 12px;border-radius:14px;border:1px solid #3b3566;background:#140f2a}
@@ -789,7 +794,13 @@ const BEAT_QUEST_CSS = `
 .mhbq-wide.mhbq-home .mhbq-two .mhg-plate{padding-inline:4px}
 .mhbq-wide.mhbq-home .mhbq-mem{min-height:0;padding:4px}
 .mhbq-wide.mhbq-home .mhbq-mem .pos,.mhbq-wide.mhbq-home .mhbq-mem .bar{display:none}
-.mhbq-wide.mhbq-home .mhbq-diff button{min-height:44px}
+/* 横: 札は顔の横に名前と Lv を並べて低くする(段の表の「報酬」の行まで下へ送らずに見せる・社長 12/13) */
+.mhbq-wide.mhbq-home .mhbq-mem{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto auto auto;column-gap:6px;row-gap:0;align-items:center;justify-items:start}
+.mhbq-wide.mhbq-home .mhbq-mem > .mhbq-art{grid-row:1 / 3;width:32px;height:32px}
+.mhbq-wide.mhbq-home .mhbq-mem > .mhbq-art > *{width:100%!important;height:100%!important}
+.mhbq-wide.mhbq-home .mhbq-mem > b{font-size:12px}
+.mhbq-wide.mhbq-home .mhbq-mem > [data-beat-quest-stats]{grid-column:1 / -1;justify-self:stretch}
+.mhbq-wide.mhbq-home .mhbq-diff button{min-height:40px}
 .mhbq-wide.mhbq-home .mhbq-diff-info{gap:2px;padding:4px 8px}
 .mhbq-wide.mhbq-home .mhbq-diff-info dd{font-size:11px;line-height:1.4}
 .mhbq-wide.mhbq-home .mhbq-story-band{min-height:56px;gap:6px;padding-right:6px}
@@ -1396,14 +1407,22 @@ const beatQuestWeekDaysLeft = (nowMs = Date.now()) => {
 const BEAT_QUEST_DIFF_INFO = Object.freeze({
   NORMAL: Object.freeze({ word: 'やさしい', pips: 1, foe: '体力 少なめ・攻撃 弱め', chart: 'やさしい(長い間・強い拍が少ない)' }),
   HARD: Object.freeze({ word: 'ふつう', pips: 2, foe: '体力・攻撃 ふつう', chart: 'ふつう(16分と空中が少し)' }),
-  EXPERT: Object.freeze({ word: 'つよい', pips: 3, foe: '体力 多め・攻撃 強め', chart: '難しい(16分と空中が多い)' }),
+  EXPERT: Object.freeze({ word: '難しい', pips: 3, foe: '体力 多め・攻撃 強め', chart: '難しい(16分と空中が多い)' }),
+  MASTER: Object.freeze({ word: 'とても難しい', pips: 4, foe: '体力 とても多い・攻撃 とても強い', chart: 'とても難しい(16分の同時押しと空中)' }),
+  HELL: Object.freeze({ word: '最難関', pips: 5, foe: '体力・攻撃 最大', chart: '最難関(6連符・空中が最多)' }),
 });
-// 報酬の1行(経験値はどの段も同じ式・覚醒の魂は装備を出した後・ランキングは HARD だけ)
-const beatQuestDiffReward = (d) => [
-  '経験値',
-  (typeof beatQuestAwakeMatsOn === 'function' && beatQuestAwakeMatsOn()) ? '覚醒の魂' : '',
-  d === BEAT_QUEST_RANK_DIFF ? 'ランキング' : '',
-].filter(Boolean).join('・');
+// 報酬の1行(覚醒の魂は装備を出した後・ランキングは段の倍率)
+// 経験値の倍率と落とし物のレア度(39-beat-quest-turn.jsx の BEAT_QUEST_TIER_POWER)を言葉で
+const beatQuestDiffReward = (d) => {
+  const T = Math.max(1, BEAT_QUEST_DIFFS.indexOf(d) + 1), P = typeof BEAT_QUEST_TIER_POWER === 'object' ? BEAT_QUEST_TIER_POWER : null;
+  const exp = P ? P.exp[T] : 1, rare = P ? P.rare[T] * P.legend[T] : 1;
+  return [
+    `経験値 ×${exp}`,
+    rare >= 3 ? '伝説が出やすい' : rare >= 1.5 ? 'レア以上が出やすい' : rare > 1 ? 'レア以上が少し出やすい' : rare < 1 ? '落とし物 控えめ' : '',
+    (typeof beatQuestAwakeMatsOn === 'function' && beatQuestAwakeMatsOn()) ? '覚醒の魂' : '',
+    `ランキング ×${BEAT_QUEST_RANK_MUL[T] || 1}`,
+  ].filter(Boolean).join('・');
+};
 // ── 遊び方の案内(r1213-001 追記13 社長「いきなりすぎるから1話めの流れからチュートリアルいれたほうがいい」) ──
 // 物語の流れの中で、短い台詞の吹き出しと、指す物を光らせる枠で教える。押すのは本物のボタン(案内用のボタンは作らない)。演奏は止めない。
 // 場面の表: docs/progress/beat-quest-tutorial-2026-12-13/README.md。目印は戦いの画面の担当と合わせた名前(12/13)。
@@ -1555,7 +1574,7 @@ const BeatQuestScreenMain = ({ onBack, onPlay }) => {
   React.useEffect(() => () => beatQuestSetBgmScene('home'), []);
   const party = st.party;
   const el = BEAT_QUEST_ELEMENTS[boss.weak];
-  const tier = { NORMAL: 1, HARD: 2, EXPERT: 3 }[diff] || 2;
+  const tier = Math.max(1, BEAT_QUEST_DIFFS.indexOf(diff) + 1) || 2;
   const start = () => {
     if (!song) return;
     setShowLast(false);
@@ -1620,12 +1639,13 @@ const BeatQuestScreenMain = ({ onBack, onPlay }) => {
             return (
               <button key={d} type="button" data-beat-quest-diff-pick={d} aria-pressed={diff === d} onClick={() => setDiff(d)}>
                 <b>{d}</b>
-                <small><span className="pips" aria-hidden="true">{[1, 2, 3].map((n) => <i key={n} className={n <= x.pips ? 'on' : ''} />)}</span>{x.word}</small>
+                <small aria-label={x.word}><span className="pips" aria-hidden="true">{[1, 2, 3, 4, 5].map((n) => <i key={n} className={n <= x.pips ? 'on' : ''} />)}</span></small>
               </button>
             );
           })}
         </div>
         <dl data-beat-quest-diff-info className="mhbq-diff-info">
+          <div><dt>強さ</dt><dd>{diff} {info.word}</dd></div>
           <div><dt>敵</dt><dd>{info.foe}</dd></div>
           <div><dt>譜面</dt><dd>{info.chart}</dd></div>
           <div><dt>報酬</dt><dd>{beatQuestDiffReward(diff)}</dd></div>
