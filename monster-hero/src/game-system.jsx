@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: 48ea7d76599aacd5
+// generated-sha256: 4968e92a1cc2847f
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -48011,6 +48011,8 @@ const BeatQuestBattleView = ({ b, pred, live, showLog = true, panel = null }) =>
 // 演奏の部品のいちばん奥に敷く戦いの画面(r1213-001 追記8)。叩くたびの光・小さなダメージ・ここまでのダメージ・敵の体力の棒をここで動かす。
 //   光と数字は決まった数の要素(玉 10・数字 6)を使い回し、Web Animations で動かす(canvas を増やさない・番が終わったら手放す)
 const BEAT_QUEST_BACK_ORBS = 10, BEAT_QUEST_BACK_NUMS = 6;
+// 計測の比べだけに使う一時の切り替え(空のまま公開する)
+const BEAT_QUEST_ABLATE = '';
 const BeatQuestPlayBack = ({ quest }) => {
   React.useEffect(() => { BEAT_QUEST_TURN_LIVE.playing = true; return () => { BEAT_QUEST_TURN_LIVE.playing = false; BEAT_QUEST_TURN_LIVE.back = true; }; }, []);
   const st = typeof useBeatQuestStore === 'function' ? useBeatQuestStore() : null;
@@ -48025,18 +48027,18 @@ const BeatQuestPlayBack = ({ quest }) => {
     <div data-beat-quest-back aria-hidden="true" className="mhbq bqv-back">
       <style>{BEAT_QUEST_CSS + BEAT_QUEST_BATTLE_CSS + BEAT_QUEST_VIEW_CSS}</style>
       {/* 戦いの画面は奥に薄く敷くだけ(社長「演奏中と同じサイズ感じゃないとやりづらいよ」)。レーンとノーツはふつうの演奏と同じ大きさで全面に出る */}
-      <div className="bqv-faint">
+      {BEAT_QUEST_ABLATE.includes('faint') ? null : <div className="bqv-faint">
         <div style={{ padding: '8px 16px 0' }}><ScreenHead title="ビートクエスト" onBack={() => {}} backLabel="ダンジョンへ" compact /></div>
         <BeatQuestBattleView b={b} pred={pred} live showLog={false} />
-      </div>
+      </div>}
       <i className="bqv-dim" />
       {/* 舞台(社長「左に敵、右に味方…ノーツ押すごとに攻撃とダメージ演出は？」)。左に敵、右に攻撃している味方1体(敵のターンは狙われている子・全員に当たる技は3体を小さく)。
           レーンより奥に置き、叩くたびの動きは手前の部品(BeatQuestPlayFront)が Web Animations で動かす(canvas を増やさない) */}
-      <div data-beat-quest-stage className={`bqv-stage${wide ? ' wide' : ''}`}>
+      {BEAT_QUEST_ABLATE.includes('stage') ? null : <div data-beat-quest-stage className={`bqv-stage${wide ? ' wide' : ''}`}>
         <div className="foe"><img src={beatQuestMonImg(b.foe.sp)} alt="" draggable={false} /></div>
         {heroes.length === 1 ? <div className="hero" data-i={heroes[0]}><BeatQuestSceneArt m={b.members[heroes[0]]} className="art" /></div>
           : <div className="hero many">{heroes.map((i) => <div key={i} className="one" data-i={i}><BeatQuestSceneArt m={b.members[i]} className="art" /></div>)}</div>}
-      </div>
+      </div>}
     </div>
   );
 };
@@ -48092,7 +48094,7 @@ const BeatQuestPlayFront = ({ quest }) => {
     };
     return () => { BEAT_QUEST_TURN_LIVE.on = null; anims.forEach((a) => { try { a.cancel(); } catch (_) { /* もう終わっている */ } }); };
   }, [quest, wide]);
-  if (!b) return null;
+  if (!b || BEAT_QUEST_ABLATE.includes('front')) return null;
   return (
     <div ref={rootRef} data-beat-quest-front aria-hidden="true" className="bqv-front">
       {/* 上の帯(点数を隠した所): 敵の顔・名前・体力の棒・ここまでのダメージ。叩いたときの玉はこの顔へ飛ぶ。レーンより手前 */}

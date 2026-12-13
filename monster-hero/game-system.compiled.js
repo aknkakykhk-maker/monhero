@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 99f7b9773a792bd1
+// source-sha256: 10b2f03807b7c39c
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -80928,6 +80928,7 @@ const BeatQuestBattleView = ({
 };
 const BEAT_QUEST_BACK_ORBS = 10,
   BEAT_QUEST_BACK_NUMS = 6;
+const BEAT_QUEST_ABLATE = 'front';
 const BeatQuestPlayBack = ({
   quest
 }) => {
@@ -80952,7 +80953,7 @@ const BeatQuestPlayBack = ({
     "data-beat-quest-back": true,
     "aria-hidden": "true",
     className: "mhbq bqv-back"
-  }, React.createElement("style", null, BEAT_QUEST_CSS + BEAT_QUEST_BATTLE_CSS + BEAT_QUEST_VIEW_CSS), React.createElement("div", {
+  }, React.createElement("style", null, BEAT_QUEST_CSS + BEAT_QUEST_BATTLE_CSS + BEAT_QUEST_VIEW_CSS), BEAT_QUEST_ABLATE.includes('faint') ? null : React.createElement("div", {
     className: "bqv-faint"
   }, React.createElement("div", {
     style: {
@@ -80970,7 +80971,7 @@ const BeatQuestPlayBack = ({
     showLog: false
   })), React.createElement("i", {
     className: "bqv-dim"
-  }), React.createElement("div", {
+  }), BEAT_QUEST_ABLATE.includes('stage') ? null : React.createElement("div", {
     "data-beat-quest-stage": true,
     className: `bqv-stage${wide ? ' wide' : ''}`
   }, React.createElement("div", {
@@ -81146,7 +81147,7 @@ const BeatQuestPlayFront = ({
       });
     };
   }, [quest, wide]);
-  if (!b) return null;
+  if (!b || BEAT_QUEST_ABLATE.includes('front')) return null;
   return React.createElement("div", {
     ref: rootRef,
     "data-beat-quest-front": true,
