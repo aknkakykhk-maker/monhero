@@ -28,3 +28,12 @@
 | 20分のあとの 描画−buf(GC後) | 202MB | 185MB |
 
 前: `main-android.json`(quest.md の20分)・#9825 のあとの入場の測り。後: このブランチ。
+
+## 追記(ミハリの気がかり①②・同日)
+
+- ① 撮影の道具 `beat-quest-turn-shots.js` / `beat-quest-shots.js`: 撮るときは `Audio_.startRhythmTrack` に `chunked: false` を渡して曲を丸ごと鳴らす
+  (区切った曲は曲の時計を止めて進める撮り方と噛み合わず、2番目から MISS が約半分出た)。スマホの端末名などで区切られたときは、ゲームの曲の時刻(`rhythmSongMs`)から口を作る。
+  `beat-quest-turn-shots.js --turns 4`: MISS 0(4番とも)。`beat-quest-shots.js` は「始める」から演奏に入る昔の流れのままで、いまの戦い(番ごとに技を選ぶ)では演奏画面が出ずに止まる(この直しの前から)
+- ② 区切った曲の中身(`forcedSongBytes`)は、場面の曲(`playBGM`)・ふつうの演奏へ移ったら手放す。`diagnose().forcedSongMB` で見られる。
+  直接確かめた値: 区切って鳴らす 0.5MB(58秒の曲)→ 止めたあとも 0.5MB → 場面の曲へ移ると 0MB(前は次に区切る曲まで持ち続けた)
+- 測りの道順(`quest-route-measure.js`)は、#9859・#9884(入口・物語の地図・戦いの画面でノーツを流す)のあと、物語の一覧から先へ進めない。直すのは次に測るとき
