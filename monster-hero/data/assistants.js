@@ -14294,18 +14294,31 @@ const BEAT_QUEST_STORY_BGM_HOLD = Object.freeze({ default: 'plaza', '<静かな�
 // 話ごとの [始まりの色, 終わりの色]
 const BEAT_QUEST_STORY_MOOD = Object.freeze({ 1: ['title', 'bright'], 2: ['calm', 'field'], 3: ['bright', 'bright'], 4: ['field', 'bright'], 5: ['field', 'bright'], 6: ['bright', 'farewell'], 7: ['tense', 'tense'], 8: ['tense', 'bright'], 9: ['festival', 'bright'], 10: ['tense', 'bright'] });
 const BEAT_QUEST_STORY_PART_MOOD = Object.freeze({ inn: 'calm', companion: 'calm', boss: 'boss' });
+// 背景(2026-12-13 窓口「お話の背景の名前が仮で絵が出ていない」)。台本の仮の名前を、もうある背景の絵(data/breeder.js の STORY_SCENE_IMAGES の bq_*)へ置きかえる
+const BEAT_QUEST_STORY_BG = Object.freeze({
+  '<harmonia_room・仮>': 'bq_room', castle_hall: 'bq_castle_hall', '<harmonia_shop・仮>': 'bq_town_shop',
+  '<harmonia_field・仮>': 'bq_field_gate', '<harmonia_gate・仮>': 'bq_field_gate',
+  '<tambourine_village・仮>': 'bq_village_day', '<tambourine_village_night・仮>': 'bq_village_night', '<tambourine_village_festival・仮>': 'bq_village_festival',
+  '<village_inn・仮>': 'bq_inn_room', '<windmill_hill・仮>': 'bq_windmill_hill', '<wheat_maze・仮>': 'bq_wheat_maze',
+  '<whisper_cave・仮>': 'bq_whisper_cave', '<rock_field・仮>': 'bq_watchtower', '<great_rock・仮>': 'bq_great_rock',
+});
+// 台本に背景の行が無いが、場所が替わる所(第1話のボスの前 = 城の地下)
+const BEAT_QUEST_STORY_PART_BG = Object.freeze({ 1: Object.freeze({ boss: 'bq_castle_cellar' }) });
 // 話 no の台本の行(which: 'start' 始まり〜ボスの前 / 'end' 終わり / それ以外 通し)。行は写して bgm を付ける(元の台本は変えない)
 const beatQuestStoryLines = (no, which) => {
   const ch = BEAT_QUEST_STORY_CH1, ep = ch.episodes.find((e) => e.no === no);
   if (!ep) return [];
   const [mStart, mEnd] = BEAT_QUEST_STORY_MOOD[no] || ['bright', 'bright'];
   const out = [];
-  const seg = (lines, mood) => (Array.isArray(lines) ? lines : []).forEach((l, i) => {
+  const seg = (lines, mood, part = '') => (Array.isArray(lines) ? lines : []).forEach((l, i) => {
     let bgm = l && l.bgm;
     if (typeof bgm === 'string' && BEAT_QUEST_STORY_BGM_HOLD[bgm]) bgm = BEAT_QUEST_STORY_BGM[BEAT_QUEST_STORY_BGM_HOLD[bgm]];
     else if (typeof bgm === 'string' && /^</.test(bgm)) bgm = BEAT_QUEST_STORY_BGM[mood] || BEAT_QUEST_STORY_BGM.calm; // まだ表に無い仮の曲
     else if (i === 0 && mood && !bgm) bgm = BEAT_QUEST_STORY_BGM[mood];
-    out.push(bgm !== (l && l.bgm) ? { ...l, bgm } : l);
+    let bg = l && l.bg;
+    if (typeof bg === 'string' && BEAT_QUEST_STORY_BG[bg]) bg = BEAT_QUEST_STORY_BG[bg];
+    else if (i === 0 && part && !bg && BEAT_QUEST_STORY_PART_BG[no] && BEAT_QUEST_STORY_PART_BG[no][part]) bg = BEAT_QUEST_STORY_PART_BG[no][part];
+    out.push(bgm !== (l && l.bgm) || bg !== (l && l.bg) ? { ...l, bgm, ...(bg ? { bg } : {}) } : l);
   });
   const pick = (k) => ep[k];
   if (which !== 'end') {
@@ -14320,7 +14333,7 @@ const beatQuestStoryLines = (no, which) => {
       seg(pick('card'), mStart);
       seg(pick('start'), card ? null : mStart);
     }
-    ['chest', 'inn', 'side', 'companion', 'boss'].forEach((k) => seg(pick(k), BEAT_QUEST_STORY_PART_MOOD[k] || null));
+    ['chest', 'inn', 'side', 'companion', 'boss'].forEach((k) => seg(pick(k), BEAT_QUEST_STORY_PART_MOOD[k] || null, k));
   }
   if (which !== 'start') {
     seg(pick('end'), mEnd);
