@@ -533,6 +533,38 @@ const beatQuestSaeOf = (p) => {
   const just = p && Number.isFinite(p.just) ? Math.max(0, Math.min(marv, p.just)) : 0;
   return BEAT_QUEST_SAE.marv * marv + BEAT_QUEST_SAE.just * just;
 };
+// 技の強さで成功率の差(社長 12/13「強い技はけっこううまくいかないと弱くなる」・案B・台帳 r1213-001):
+//   攻める番の倍率 = 土台 b + (1.5 − b) × 効き目。効き目 = ((成績 − lo) ÷ (hi − lo)) の k 乗(0〜1)。★1 は今のまま(beatQuestEffOf と同じ)。
+//   満点(×1.5)と冴えの上乗せはどの★も同じなので、上手い人のいちばん上は変わらない。強い技ほど、成績が低いと弱い技より出なくなる
+const BEAT_QUEST_TECH_CURVE = Object.freeze({
+  1: Object.freeze({ b: 0.5, lo: 0.15, hi: 0.90, k: 0.8 }),
+  2: Object.freeze({ b: 0.25, lo: 0.30, hi: 0.94, k: 1.2 }),
+  3: Object.freeze({ b: 0.05, lo: 0.50, hi: 0.97, k: 1.8 }),
+});
+// 防ぐ番(社長 12/13「少しだけ変える」): 敵の技の★が高いほど少し防ぎにくい。受ける傷 = 威力 × (1 − 効き目)。★1 は今のまま
+const BEAT_QUEST_GUARD_CURVE = Object.freeze({
+  1: Object.freeze({ lo: 0.15, hi: 0.90, k: 0.8 }),
+  2: Object.freeze({ lo: 0.17, hi: 0.93, k: 0.9 }),
+  3: Object.freeze({ lo: 0.20, hi: 0.96, k: 1.05 }),
+});
+const beatQuestCurveEff = (rate, c) => {
+  const r = Math.max(0, Math.min(1, Number(rate) || 0));
+  const x = Math.max(0, Math.min(1, (r - c.lo) / (c.hi - c.lo)));
+  return Math.round(Math.pow(x, c.k) * 1000) / 1000;
+};
+const beatQuestStarsOf = (t) => (t ? beatQuestTechStars(t) : 1);
+// 攻める番の倍率(冴えは入れない)。stars … 技の★(1〜3・それ以外は1)
+const beatQuestTechMul = (rate, stars) => { const c = BEAT_QUEST_TECH_CURVE[stars] || BEAT_QUEST_TECH_CURVE[1]; return c.b + (1.5 - c.b) * beatQuestCurveEff(rate, c); };
+// 防ぐ番の効き目(敵の技の★)
+const beatQuestGuardEff = (rate, stars) => beatQuestCurveEff(rate, BEAT_QUEST_GUARD_CURVE[stars] || BEAT_QUEST_GUARD_CURVE[1]);
+// 成績に合わせた技の選び方(自動で選ぶとき・検査): ガッツの足りる技のうち、威力 × その成績での倍率がいちばん大きい物。無ければ「ためる」
+const beatQuestPickTechFor = (m, rate) => {
+  if (!m || !Array.isArray(m.techs)) return BEAT_QUEST_REST_ID;
+  const g = Number.isFinite(m.guts) ? m.guts : BEAT_QUEST_GUTS_MAX;
+  let best = null, bv = -1;
+  for (const id of m.techs) { const t = beatQuestTechById(m.sp, id); if (!t || beatQuestTechCost(t) > g) continue; const v = (Number(t.power) || 0) * beatQuestTechMul(rate, beatQuestStarsOf(t)); if (v > bv) { bv = v; best = id; } }
+  return best || BEAT_QUEST_REST_ID;
+};
 const BEAT_QUEST_RATE_W_SURE = Object.freeze({ ...BEAT_QUEST_RATE_W, GREAT: 0.85, GOOD: 0.55 });
 const beatQuestPerfOf = (result, habit) => {
   const j = result && result.judgments && typeof result.judgments === 'object' ? result.judgments : {};
@@ -658,9 +690,9 @@ const beatQuestTurnApply = (st0, perf, techId) => {
       st.members.forEach((x) => { if (x.hp > 0) { const h = Math.min(x.hpMax - x.hp, Math.round(x.hpMax * 0.12 * (0.5 + Math.min(1, r)))); x.hp += h; healed += h; } });
       st.log.push({ k: 'heal', i: now.i, tech: t ? t.name : '', rate: Math.round(raw * 100), v: healed });
     } else {
-      const dmg = Math.round(m.atk * (t ? t.power : 10) * 0.5 * (0.5 + r + beatQuestSaeOf(p)) * habitMul * gearMul);
+      const dmg = Math.round(m.atk * (t ? t.power : 10) * 0.5 * (beatQuestTechMul(p.rate, beatQuestStarsOf(t)) + beatQuestSaeOf(p)) * habitMul * gearMul);
       st.foe.hp = Math.max(0, st.foe.hp - dmg); st.dealt += dmg;
-      const drain = !!(t && t.habit === 'drain' && r >= 0.6);
+      const drain = !!(t && t.habit === 'drain' && beatQuestTechMul(p.rate, beatQuestStarsOf(t)) >= 1.1); // ★1 で効き目 0.6 と同じ所
       if (drain) st.foe.drained = true;
       st.log.push({ k: 'ally', i: now.i, tech: t ? t.name : '', id: t ? t.id : '', habit: t ? t.habit : '', rate: Math.round(raw * 100), v: dmg, ...(p.jc ? { jc: p.jc } : {}), ...(p.crit ? { crit: true } : {}), ...(drain ? { drain: true } : {}), ...(streak ? { streak } : {}) });
     }
@@ -673,7 +705,7 @@ const beatQuestTurnApply = (st0, perf, techId) => {
     const foeHurt = up.reduce((n, x) => n + ((x.fx && x.fx.foeHurt) || 0), 0);
     const power = Math.round((t ? t.power : 15) * 2.2 * BEAT_QUEST_FOE_HURT * st.foe.atk * BEAT_QUEST_TIER_POWER.atk[beatQuestTierOf(st.tier)] * (drained ? 0.75 : 1) * (1 + foeHurt));
     const lesson = beatQuestLessonOf(st);
-    const hurt = Math.round((power * lesson.foeAtk * (1 - r)) / beatQuestGuardDiv(guardUp));
+    const hurt = Math.round((power * lesson.foeAtk * (1 - beatQuestGuardEff(p.rate, beatQuestStarsOf(t)))) / beatQuestGuardDiv(guardUp));
     if (target === 'all') { const each = Math.round(hurt / 3); st.members.forEach((m) => { if (m.hp > 0) m.hp = Math.max(lesson.hpFloor, m.hp - each); }); }
     let aim = -1;
     if (target !== 'all') { aim = beatQuestFoeAim(st); st.members[aim].hp = Math.max(lesson.hpFloor, st.members[aim].hp - hurt); }
