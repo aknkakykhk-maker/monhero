@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 4572659d57624a9f
+// source-sha256: 077ad3a0b61ad8fd
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -137427,7 +137427,7 @@ const BEAT_QUEST_TUTORIAL_STEPS = Object.freeze([{
   id: 'ep1-finish',
   who: 'takt',
   t: '最後の一撃。上手に叩くほど強くなります',
-  sel: '[data-beat-quest-scene]',
+  sel: '[data-beat-quest-scene="ally"]',
   when: c => c.ep === 1
 }, {
   id: 'ep1-guard',
@@ -137504,7 +137504,12 @@ const beatQuestTutorialTarget = sel => {
   if (typeof document === 'undefined') return null;
   for (const el of document.querySelectorAll(sel)) {
     const r = el.getBoundingClientRect();
-    if (r.width > 4 && r.height > 4 && r.bottom > 0 && r.top < window.innerHeight) return r;
+    if (!(r.width > 4 && r.height > 4 && r.bottom > 0 && r.top < window.innerHeight)) continue;
+    const x = Math.max(1, Math.min(window.innerWidth - 2, r.left + r.width / 2)),
+      y = Math.max(1, Math.min(window.innerHeight - 2, r.top + Math.min(r.height / 2, 24)));
+    const top = document.elementFromPoint(x, y);
+    if (top && !el.contains(top) && !top.contains(el)) continue;
+    return r;
   }
   return null;
 };

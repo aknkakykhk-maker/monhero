@@ -2651,7 +2651,7 @@ const BEAT_QUEST_TUTORIAL_STEPS = Object.freeze([{
   id: 'ep1-finish',
   who: 'takt',
   t: '最後の一撃。上手に叩くほど強くなります',
-  sel: '[data-beat-quest-scene]',
+  sel: '[data-beat-quest-scene="ally"]',
   when: c => c.ep === 1
 }, {
   id: 'ep1-guard',
@@ -2728,7 +2728,12 @@ const beatQuestTutorialTarget = sel => {
   if (typeof document === 'undefined') return null;
   for (const el of document.querySelectorAll(sel)) {
     const r = el.getBoundingClientRect();
-    if (r.width > 4 && r.height > 4 && r.bottom > 0 && r.top < window.innerHeight) return r;
+    if (!(r.width > 4 && r.height > 4 && r.bottom > 0 && r.top < window.innerHeight)) continue;
+    const x = Math.max(1, Math.min(window.innerWidth - 2, r.left + r.width / 2)),
+      y = Math.max(1, Math.min(window.innerHeight - 2, r.top + Math.min(r.height / 2, 24)));
+    const top = document.elementFromPoint(x, y);
+    if (top && !el.contains(top) && !top.contains(el)) continue;
+    return r;
   }
   return null;
 };

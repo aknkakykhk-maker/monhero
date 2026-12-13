@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: f3e2097e081c2bff
+// generated-sha256: 3f2b191d60497707
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -79308,7 +79308,7 @@ const beatQuestTutorialMark = async (id) => {
 const BEAT_QUEST_TUTORIAL_STEPS = Object.freeze([
   { id: 'ep1-pick', who: 'takt', t: 'まずは技を1つ選んでください', sel: '[data-beat-quest-techs]', when: (c) => c.ep === 1 && c.b && !c.b.over && !(c.live && c.live.playing) },
   { id: 'ep1-notes', who: 'mua', t: '流れてくる音符、叩くたびに攻撃だよ！', sel: '[data-rhythm-play-area]', when: (c) => c.ep === 1 && c.live && c.live.playing && !(c.live.n > 0), until: (c) => !(c.live && c.live.playing) || c.live.n > 0 },
-  { id: 'ep1-finish', who: 'takt', t: '最後の一撃。上手に叩くほど強くなります', sel: '[data-beat-quest-scene]', when: (c) => c.ep === 1 },
+  { id: 'ep1-finish', who: 'takt', t: '最後の一撃。上手に叩くほど強くなります', sel: '[data-beat-quest-scene="ally"]', when: (c) => c.ep === 1 },
   { id: 'ep1-guard', who: 'mua', t: '敵の攻撃も音符！叩けば防げるよ', sel: '[data-beat-quest-guard]', when: (c) => c.ep === 1 && c.b && !c.b.over },
   { id: 'ep1-exp', who: 'takt', t: '叩いた分だけ経験値が入ります', sel: '[data-beat-quest-run-result] .exps', when: (c) => c.resultStory === 1 },
   { id: 'ep2-guts', who: 'takt', t: '強い技はガッツを使います。足りないときは、ためる', sel: '[data-beat-quest-rest-pick]', when: (c) => c.ep === 2 && c.b && !c.b.over },
@@ -79325,7 +79325,13 @@ const BEAT_QUEST_TUTORIAL_WHO = Object.freeze({ takt: 'タクト', mua: 'みゅ�
 // 出ている物のうち、見えている最初の1つ(隠れた要素・大きさ0は指さない)
 const beatQuestTutorialTarget = (sel) => {
   if (typeof document === 'undefined') return null;
-  for (const el of document.querySelectorAll(sel)) { const r = el.getBoundingClientRect(); if (r.width > 4 && r.height > 4 && r.bottom > 0 && r.top < window.innerHeight) return r; }
+  for (const el of document.querySelectorAll(sel)) {
+    const r = el.getBoundingClientRect(); if (!(r.width > 4 && r.height > 4 && r.bottom > 0 && r.top < window.innerHeight)) continue;
+    // 演出などの上に重なった物に隠れていたら指さない(案内の枠と吹き出しは押せない作りなので、下の物が拾える)
+    const x = Math.max(1, Math.min(window.innerWidth - 2, r.left + r.width / 2)), y = Math.max(1, Math.min(window.innerHeight - 2, r.top + Math.min(r.height / 2, 24)));
+    const top = document.elementFromPoint(x, y); if (top && !el.contains(top) && !top.contains(el)) continue;
+    return r;
+  }
   return null;
 };
 // クエストの画面の一番外側に1つだけ置く(戦い・演奏・地図・結果のどの画面でも、出ている目印を探して指す)。
