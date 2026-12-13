@@ -400,12 +400,23 @@ jobs:
           echo "比べる元: $(git log -1 --format='%h %cd %s' --date=iso "$BASE")"
           git log --oneline "$BASE"..HEAD -- monster-hero/src/parts monster-hero/data/rhythm-mode.js monster-hero/index.html | head -30
           node tools/mode/rhythm-perf-gate.js --base "$BASE" --json nightly-perf.json
+      # ビートクエストの戦いの道順(tools/mode/beat-quest-perf-nightly.js・2026-12-13)。上の比べが NG でも回す(どちらが重くなったか分けて見る)
+      - name: Compare beat quest battle route with main 24 hours ago
+        if: success() || failure()
+        shell: bash
+        run: |
+          BASE="$(git rev-list -1 --before='24 hours ago' HEAD)"
+          [ -n "$BASE" ] || { echo "24時間前の main が見つからない: 比べは省きます"; exit 0; }
+          node tools/build.js >/dev/null
+          node tools/mode/beat-quest-perf-nightly.js --base "$BASE" --changed --json nightly-perf-quest.json
       - name: Keep the results
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: nightly-perf
-          path: nightly-perf.json
+          path: |
+            nightly-perf.json
+            nightly-perf-quest.json
           if-no-files-found: ignore
           retention-days: 14
 
