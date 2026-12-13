@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 10b2f03807b7c39c
+// source-sha256: 28591bea74248c0f
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -80583,6 +80583,7 @@ main[data-rhythm-quest-back] [data-rhythm-hud-left],main[data-rhythm-quest-back]
 .bqv-stage .foe{left:0;animation:bqvInL .35s ease-out both}
 .bqv-stage .hero{right:0;animation:bqvInR .35s ease-out both}
 .bqv-stage img{max-width:100%;max-height:100%;object-fit:contain;filter:drop-shadow(0 4px 6px rgba(0,0,0,.6))}
+.bqv-stage.ns img{filter:none}
 .bqv-stage .hero .art{max-width:100%;max-height:100%;width:auto;height:100%;object-fit:contain;transform:scaleX(-1)}
 .bqv-stage .hero.many{flex-direction:column;align-items:flex-end;justify-content:flex-start;gap:2px}
 .bqv-stage .hero.many .one{height:32%;display:flex;justify-content:flex-end}
@@ -80928,7 +80929,7 @@ const BeatQuestBattleView = ({
 };
 const BEAT_QUEST_BACK_ORBS = 10,
   BEAT_QUEST_BACK_NUMS = 6;
-const BEAT_QUEST_ABLATE = 'front';
+const BEAT_QUEST_ABLATE = '';
 const BeatQuestPlayBack = ({
   quest
 }) => {
@@ -80973,7 +80974,7 @@ const BeatQuestPlayBack = ({
     className: "bqv-dim"
   }), BEAT_QUEST_ABLATE.includes('stage') ? null : React.createElement("div", {
     "data-beat-quest-stage": true,
-    className: `bqv-stage${wide ? ' wide' : ''}`
+    className: `bqv-stage${wide ? ' wide' : ''}${BEAT_QUEST_ABLATE.includes('noshadow') ? ' ns' : ''}`
   }, React.createElement("div", {
     className: "foe"
   }, React.createElement("img", {
@@ -81050,7 +81051,9 @@ const BeatQuestPlayFront = ({
       const [fromX, fromY] = src ? ctr(src) : [rr.width / 2, rr.height - 90];
       const good = judgment !== 'MISS' && judgment !== 'BAD',
         amp = judgment === 'MARVELOUS' ? 1 : judgment === 'EXCELLENT' ? 0.85 : judgment === 'GREAT' ? 0.65 : 0.45;
-      if (good && src && typeof src.animate === 'function') keep(src.animate([{
+      const still = BEAT_QUEST_ABLATE.includes('stagestill'),
+        nofx = BEAT_QUEST_ABLATE.includes('nofx');
+      if (!still && good && src && typeof src.animate === 'function') keep(src.animate([{
         transform: 'translateX(0)'
       }, {
         transform: `translateX(${quest.foe ? 10 : -14 * amp}px)`
@@ -81060,7 +81063,7 @@ const BeatQuestPlayFront = ({
         duration: 200,
         easing: 'ease-out'
       }));
-      if (good && !quest.foe) keep(tgt.animate([{
+      if (!still && good && !quest.foe) keep(tgt.animate([{
         transform: 'translateX(0)'
       }, {
         transform: `translateX(${-8 * amp}px) scale(${1 - 0.04 * amp})`,
@@ -81072,7 +81075,7 @@ const BeatQuestPlayFront = ({
         delay: 300,
         easing: 'ease-out'
       }));
-      if (quest.foe && !good) keep(tgt.animate([{
+      if (!still && quest.foe && !good) keep(tgt.animate([{
         transform: 'translateX(0)'
       }, {
         transform: 'translateX(10px)',
@@ -81084,7 +81087,7 @@ const BeatQuestPlayFront = ({
         delay: 300,
         easing: 'ease-out'
       }));
-      if (judgment !== 'MISS' && judgment !== 'BAD') {
+      if (!nofx && judgment !== 'MISS' && judgment !== 'BAD') {
         const o = orbs[ko++ % orbs.length];
         if (o) {
           o.style.setProperty('--c', quest.foe ? '#7dd3fc' : color);
@@ -81111,7 +81114,7 @@ const BeatQuestPlayFront = ({
         const n = nums[kn++ % nums.length];
         const nx = tx - 12,
           ny = t.top - rr.top + 10;
-        if (n) {
+        if (n && !nofx) {
           n.textContent = String(Math.max(1, Math.round(v)));
           const dx = L.n * 29 % 40 - 20;
           keep(n.animate([{
@@ -81153,7 +81156,7 @@ const BeatQuestPlayFront = ({
     "data-beat-quest-front": true,
     "aria-hidden": "true",
     className: "bqv-front"
-  }, React.createElement("div", {
+  }, BEAT_QUEST_ABLATE.includes('noband') ? null : React.createElement("div", {
     "data-beat-quest-band": true,
     className: `bqv-band${quest.foe ? ' foe' : ''}${wide ? ' wide' : ''}`
   }, React.createElement("span", {
