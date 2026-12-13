@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 11b6f1a3535b65f3
+// source-sha256: 39cfcef069c244ef
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -84890,24 +84890,6 @@ const beatGearMigrate = async (io, now = Date.now()) => {
     return 'fail';
   }
 };
-const BEAT_GEAR_NONE = Object.freeze({
-  none: true
-});
-const beatGearStrictGet = async (key, def) => {
-  const v = await storeGet(key, BEAT_GEAR_NONE);
-  if (v !== BEAT_GEAR_NONE) return v;
-  if (typeof window === 'undefined') throw new Error('no window');
-  if (!window.localStorage) {
-    if (window.storage) return def;
-    throw new Error('no storage');
-  }
-  window.localStorage.getItem(key);
-  return def;
-};
-const beatGearStrictIo = Object.freeze({
-  get: beatGearStrictGet,
-  set: async (k, v) => (await storeSet(k, v)) !== false
-});
 const beatGearViewUids = view => new Set((view && view.gear && Array.isArray(view.gear.items) ? view.gear.items : []).map(it => it.uid));
 const beatGearOwnItems = (c, from) => c.gear.items.filter(it => it.from === from);
 const beatGearQuestView = c => {
@@ -85089,84 +85071,6 @@ const beatGearDungeonApply = (c, before, patch) => {
     codex: beatGearNormalizeCodex(codex, gear)
   };
 };
-const BEAT_GEAR_COMMON = (() => {
-  let c = null;
-  let chain = Promise.resolve();
-  const listeners = new Set();
-  const readCommon = async () => {
-    const [g, l, k] = [await beatGearStrictGet(BEAT_GEAR_COMMON_KEY, null), await beatGearStrictGet(BEAT_GEAR_COMMON_LOADOUT_KEY, null), await beatGearStrictGet(BEAT_GEAR_COMMON_CODEX_KEY, null)];
-    const gear = beatGearNormalize(g);
-    return {
-      gear: {
-        items: gear.items
-      },
-      mats: gear.mats,
-      loadout: beatGearNormalizeLoadout(l, gear),
-      codex: beatGearNormalizeCodex(k, gear)
-    };
-  };
-  const api = {
-    ready() {
-      const p = chain.then(async () => {
-        if (!beatGearCommonOn()) return null;
-        const r = await beatGearMigrate(beatGearStrictIo);
-        if (r !== 'done' && r !== 'copied') return null;
-        c = await readCommon();
-        return c;
-      }).catch(() => null);
-      chain = p.then(() => {}, () => {});
-      return p;
-    },
-    get: () => c,
-    apply(fn) {
-      const p = chain.then(async () => {
-        if (!c) return null;
-        const cur = await readCommon();
-        const n = fn(cur);
-        if (!n) return null;
-        const writes = [[BEAT_GEAR_COMMON_KEY, {
-          v: 1,
-          items: n.gear.items,
-          mats: n.gear.mats
-        }, {
-          v: 1,
-          items: cur.gear.items,
-          mats: cur.mats
-        }], [BEAT_GEAR_COMMON_LOADOUT_KEY, n.loadout, cur.loadout], [BEAT_GEAR_COMMON_CODEX_KEY, n.codex, cur.codex]];
-        const done = [];
-        for (const w of writes) {
-          if (await beatGearStrictIo.set(w[0], w[1])) {
-            done.push(w);
-            continue;
-          }
-          for (const d of done) await beatGearStrictIo.set(d[0], d[2]);
-          return null;
-        }
-        c = {
-          gear: {
-            items: n.gear.items
-          },
-          mats: n.gear.mats,
-          loadout: n.loadout,
-          codex: n.codex
-        };
-        listeners.forEach(fn2 => {
-          try {
-            fn2(c);
-          } catch (_) {}
-        });
-        return c;
-      }).catch(() => null);
-      chain = p.then(() => {}, () => {});
-      return p;
-    },
-    subscribe(fn) {
-      listeners.add(fn);
-      return () => listeners.delete(fn);
-    }
-  };
-  return api;
-})();
 const MULTI_STAMP_KEY = 'mh_multi_stamps_v1';
 const MULTI_STAMP_PREFS_KEY = 'mh_multi_stamp_prefs_v1';
 const MULTI_STAMP_SEND_GAP_MS = 2000;
@@ -134002,6 +133906,112 @@ const RhythmDungeonModeTiles = ({
     className: "relative block whitespace-nowrap text-[10px] font-black leading-tight text-teal-100 portrait:text-[9px]"
   }, depth > 0 ? `今週の最深 B${depth}` : 'どこまでも潜る')));
 };
+const BEAT_GEAR_NONE = Object.freeze({
+  none: true
+});
+const beatGearStrictGet = async (key, def) => {
+  const v = await storeGet(key, BEAT_GEAR_NONE);
+  if (v !== BEAT_GEAR_NONE) return v;
+  if (typeof window === 'undefined') throw new Error('no window');
+  if (!window.localStorage) {
+    if (window.storage) return def;
+    throw new Error('no storage');
+  }
+  window.localStorage.getItem(key);
+  return def;
+};
+const beatGearStrictIo = Object.freeze({
+  get: beatGearStrictGet,
+  set: async (k, v) => (await storeSet(k, v)) !== false
+});
+const BEAT_GEAR_COMMON = (() => {
+  let c = null;
+  let chain = Promise.resolve();
+  const listeners = new Set();
+  const readCommon = async () => {
+    const [g, l, k] = [await beatGearStrictGet(BEAT_GEAR_COMMON_KEY, null), await beatGearStrictGet(BEAT_GEAR_COMMON_LOADOUT_KEY, null), await beatGearStrictGet(BEAT_GEAR_COMMON_CODEX_KEY, null)];
+    const gear = beatGearNormalize(g);
+    return {
+      gear: {
+        items: gear.items
+      },
+      mats: gear.mats,
+      loadout: beatGearNormalizeLoadout(l, gear),
+      codex: beatGearNormalizeCodex(k, gear)
+    };
+  };
+  const api = {
+    ready() {
+      const p = chain.then(async () => {
+        if (!beatGearCommonOn()) return null;
+        const r = await beatGearMigrate(beatGearStrictIo);
+        if (r !== 'done' && r !== 'copied') return null;
+        c = await readCommon();
+        return c;
+      }).catch(() => null);
+      chain = p.then(() => {}, () => {});
+      return p;
+    },
+    get: () => c,
+    apply(fn) {
+      const p = chain.then(async () => {
+        if (!c) return null;
+        const cur = await readCommon();
+        const n = fn(cur);
+        if (!n) return null;
+        const writes = [[BEAT_GEAR_COMMON_KEY, {
+          v: 1,
+          items: n.gear.items,
+          mats: n.gear.mats
+        }, {
+          v: 1,
+          items: cur.gear.items,
+          mats: cur.mats
+        }], [BEAT_GEAR_COMMON_LOADOUT_KEY, n.loadout, cur.loadout], [BEAT_GEAR_COMMON_CODEX_KEY, n.codex, cur.codex]];
+        const done = [];
+        for (const w of writes) {
+          if (await beatGearStrictIo.set(w[0], w[1])) {
+            done.push(w);
+            continue;
+          }
+          for (const d of done) await beatGearStrictIo.set(d[0], d[2]);
+          return null;
+        }
+        c = {
+          gear: {
+            items: n.gear.items
+          },
+          mats: n.gear.mats,
+          loadout: n.loadout,
+          codex: n.codex
+        };
+        listeners.forEach(fn2 => {
+          try {
+            fn2(c);
+          } catch (_) {}
+        });
+        return c;
+      }).catch(() => null);
+      chain = p.then(() => {}, () => {});
+      return p;
+    },
+    restore(prev) {
+      return prev ? api.apply(() => ({
+        gear: {
+          items: prev.gear.items,
+          mats: prev.mats
+        },
+        loadout: prev.loadout,
+        codex: prev.codex
+      })) : Promise.resolve(null);
+    },
+    subscribe(fn) {
+      listeners.add(fn);
+      return () => listeners.delete(fn);
+    }
+  };
+  return api;
+})();
 const RHYTHM_DUNGEON_STORE = (() => {
   let state = {
     best: rhythmDungeonNormalizeBest(null),
@@ -136381,14 +136391,7 @@ const BEAT_QUEST_STORE = (() => {
         }
         const writes = Object.entries(BEAT_QUEST_SAVE_KEYS).filter(([f]) => f in patch && !(gcPatch && f in gcPatch)).map(([f, k]) => [k, patch[f], state[f]]);
         if (!(await beatQuestSaveKeys(writes, io))) {
-          if (gcPrev) await BEAT_GEAR_COMMON.apply(() => ({
-            gear: {
-              items: gcPrev.gear.items,
-              mats: gcPrev.mats
-            },
-            loadout: gcPrev.loadout,
-            codex: gcPrev.codex
-          }));
+          if (gcPrev) await BEAT_GEAR_COMMON.restore(gcPrev);
           emit();
           return false;
         }

@@ -132,10 +132,7 @@ const BEAT_QUEST_STORE = (() => {
           if (!c) { emit(); return false; }
         }
         const writes = Object.entries(BEAT_QUEST_SAVE_KEYS).filter(([f]) => f in patch && !(gcPatch && f in gcPatch)).map(([f, k]) => [k, patch[f], state[f]]);
-        if (!(await beatQuestSaveKeys(writes, io))) {
-          if (gcPrev) await BEAT_GEAR_COMMON.apply(() => ({ gear: { items: gcPrev.gear.items, mats: gcPrev.mats }, loadout: gcPrev.loadout, codex: gcPrev.codex }));
-          emit(); return false;
-        }
+        if (!(await beatQuestSaveKeys(writes, io))) { if (gcPrev) await BEAT_GEAR_COMMON.restore(gcPrev); emit(); return false; }
         state = { ...state, ...patch };
         if (gcPatch && Object.keys(gcPatch).length && BEAT_GEAR_COMMON.get()) { const v = beatGearQuestView(BEAT_GEAR_COMMON.get()); common = v; state = { ...state, ...v }; }
         emit();

@@ -100,6 +100,71 @@ const RhythmDungeonModeTiles = ({ onDungeon, onEndless }) => {
   </>);
 };
 
+// ==== 共通の装備の保存(ビートクエストにまとめる ①-3・計算は 39-beat-gear-common.jsx)。ここ(ダンジョン)とビートクエストの保存の窓口の両方が使うので、先に読まれるこのファイルに置く ====
+// ── 読めない時を「無い」と分ける読み口(ミハリの注意 a・12/13 #9917) ──
+// storeGet は読めない時も既定値を返すので、そのまま写しに渡すと空のまま写して印を置いてしまう。
+// 無い時だけ既定値・読めない時は投げる(写しは 'fail' になり、印を置かずに次にやり直す)。壊れた値は今の画面と同じく「無い」扱い
+const BEAT_GEAR_NONE = Object.freeze({ none: true });
+const beatGearStrictGet = async (key, def) => {
+  const v = await storeGet(key, BEAT_GEAR_NONE);
+  if (v !== BEAT_GEAR_NONE) return v;
+  if (typeof window === 'undefined') throw new Error('no window');
+  if (!window.localStorage) { if (window.storage) return def; throw new Error('no storage'); }
+  window.localStorage.getItem(key); // 読めなければ投げる
+  return def; // null なら本当に無い・null でなければ壊れた値(storeGet が控えへ写してある)
+};
+const beatGearStrictIo = Object.freeze({ get: beatGearStrictGet, set: async (k, v) => (await storeSet(k, v)) !== false });
+
+// ── 共通の持ち物の窓口(2つの画面の保存の窓口が、まとめた形のときだけ使う) ──
+// 写しが済んだら共通のキーを読む。読み書きは1本の列に並べ、書いたら両方の窓口へ知らせる(片方の古い控えで上書きしない)
+const BEAT_GEAR_COMMON = (() => {
+  let c = null; let chain = Promise.resolve(); const listeners = new Set();
+  const readCommon = async () => {
+    const [g, l, k] = [await beatGearStrictGet(BEAT_GEAR_COMMON_KEY, null), await beatGearStrictGet(BEAT_GEAR_COMMON_LOADOUT_KEY, null), await beatGearStrictGet(BEAT_GEAR_COMMON_CODEX_KEY, null)];
+    const gear = beatGearNormalize(g);
+    return { gear: { items: gear.items }, mats: gear.mats, loadout: beatGearNormalizeLoadout(l, gear), codex: beatGearNormalizeCodex(k, gear) };
+  };
+  const api = {
+    // 写して読む。戻り値: 共通の持ち物(使える)か null(まだ使わない・今のキーのまま)
+    ready() {
+      const p = chain.then(async () => {
+        if (!beatGearCommonOn()) return null;
+        const r = await beatGearMigrate(beatGearStrictIo);
+        if (r !== 'done' && r !== 'copied') return null; // 'later'(潜りの途中)・'fail'(読めない・書けない)は今のキーのまま
+        c = await readCommon();
+        return c;
+      }).catch(() => null);
+      chain = p.then(() => {}, () => {});
+      return p;
+    },
+    get: () => c,
+    // fn(共通の持ち物) → 新しい { gear:{items,mats}, loadout, codex } か null。書けたら新しい共通の持ち物を返す(書けなければ null・元へ戻す)
+    apply(fn) {
+      const p = chain.then(async () => {
+        if (!c) return null;
+        const cur = await readCommon(); // 書く直前に読み直す
+        const n = fn(cur); if (!n) return null;
+        const writes = [[BEAT_GEAR_COMMON_KEY, { v: 1, items: n.gear.items, mats: n.gear.mats }, { v: 1, items: cur.gear.items, mats: cur.mats }], [BEAT_GEAR_COMMON_LOADOUT_KEY, n.loadout, cur.loadout], [BEAT_GEAR_COMMON_CODEX_KEY, n.codex, cur.codex]];
+        const done = [];
+        for (const w of writes) {
+          if (await beatGearStrictIo.set(w[0], w[1])) { done.push(w); continue; }
+          for (const d of done) await beatGearStrictIo.set(d[0], d[2]); // 戻す
+          return null;
+        }
+        c = { gear: { items: n.gear.items }, mats: n.gear.mats, loadout: n.loadout, codex: n.codex };
+        listeners.forEach((fn2) => { try { fn2(c); } catch (_) { /* 画面側の失敗で止めない */ } });
+        return c;
+      }).catch(() => null);
+      chain = p.then(() => {}, () => {});
+      return p;
+    },
+    // 書いた物を元へ戻す(ビートクエストの残りの保存が書けなかった時)
+    restore(prev) { return prev ? api.apply(() => ({ gear: { items: prev.gear.items, mats: prev.mats }, loadout: prev.loadout, codex: prev.codex })) : Promise.resolve(null); },
+    subscribe(fn) { listeners.add(fn); return () => listeners.delete(fn); },
+  };
+  return api;
+})();
+
 // 保存の窓口。読み書きは1本の列に並べる(同時に書いて片方が消えないように)。読むときは必ず整える
 const RHYTHM_DUNGEON_STORE = (() => {
   let state = { best: rhythmDungeonNormalizeBest(null), run: null, titles: rhythmDungeonNormalizeTitles(null), daily: rhythmDungeonNormalizeDaily(null, ''), last: null, gear: rhythmDungeonNormalizeGear(null), loadout: {}, codex: rhythmDungeonNormalizeCodex(null) };

@@ -16,7 +16,7 @@ this.Z = { RHYTHM_DUNGEON_GEAR_KEY, RHYTHM_DUNGEON_LOADOUT_KEY, RHYTHM_DUNGEON_C
   BEAT_GEAR_OLD_KEYS, BEAT_GEAR_COMMON_KEY, BEAT_GEAR_COMMON_LOADOUT_KEY, BEAT_GEAR_COMMON_CODEX_KEY, BEAT_GEAR_COMMON_MIGRATED_KEY, BEAT_GEAR_SLOTS,
   beatGearMigrate, beatGearMigrateValues, beatGearNormalize, beatGearNormalizeLoadout, beatGearSlotOf, beatGearPlayFx, beatGearBattleFx, beatGearPlayStats,
   rhythmDungeonGearStats, RHYTHM_DUNGEON_GEAR_BASES, BEAT_QUEST_GEAR_BASES, rhythmDungeonNormalizeGear,
-  beatGearQuestView, beatGearQuestApply, beatGearDungeonView, beatGearDungeonApply, beatGearStrictGet, BEAT_GEAR_NONE };`, ctx);
+  beatGearQuestView, beatGearQuestApply, beatGearDungeonView, beatGearDungeonApply };`, ctx);
 const Z = ctx.Z, K = Z.BEAT_GEAR_OLD_KEYS;
 const same = (x, y) => JSON.stringify(x) === JSON.stringify(y), clone = (v) => JSON.parse(JSON.stringify(v));
 
@@ -162,7 +162,8 @@ const mkIo = (init = {}, { fail = () => false, throwOn = '' } = {}) => {
   // 8. 読めない時を分ける読み口(ミハリの注意 a)
   {
     const mk = (getImpl, ls) => { const c2 = { console, window: ls === undefined ? {} : { localStorage: ls }, storeGet: getImpl, storeSet: async () => true };
-      vm.createContext(c2); vm.runInContext(`${read(P + '39-beat-gear-common.jsx')}\nthis.F = beatGearStrictGet;`, c2); return c2.F; };
+      vm.createContext(c2); const src = read(P + '80-screen-rhythm-dungeon.jsx'); const i = src.indexOf('const BEAT_GEAR_NONE'), j = src.indexOf('const beatGearStrictIo');
+      vm.runInContext(`${src.slice(i, j)}\nthis.F = beatGearStrictGet;`, c2); return c2.F; };
     const F1 = mk(async (k, d) => d, { getItem: () => null });
     const F2 = mk(async (k, d) => d, { getItem: () => { throw new Error('denied'); } });
     const F3 = mk(async () => ({ a: 1 }), { getItem: () => '{"a":1}' });
