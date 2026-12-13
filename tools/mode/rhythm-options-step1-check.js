@@ -76,7 +76,7 @@ ok('音ゲーBGM音量だけを専用gainへ反映(メインのbgmGainは経由�
   &&!/rhythmGain\.connect\(bgmGain/.test(game)
   // 2026-09-05: 曲は「画面が組み上がってから」鳴らすので autoStart:false を渡している。
   // 音量が専用gainへ渡るところは変わっていない
-  &&game.includes('Audio_.startRhythmTrack(song.bgmTrackId,settings.bgmVolume,{autoStart:false})'));
+  &&game.includes('Audio_.startRhythmTrack(song.bgmTrackId,settings.bgmVolume,{autoStart:false,chunked:song.chunkAudio===true})'));
 
 const speedBlock=game.match(/const RHYTHM_NOTE_TRAVEL_BASE_MS=2150;[\s\S]*?const rhythmTravelMsForSpeed=value=>\{[\s\S]*?\n\};/);
 ok('速度変換を独立した描画helperに集約',!!speedBlock&&game.includes('travelMs=rhythmTravelMsForSpeed(settings.noteSpeed)'));

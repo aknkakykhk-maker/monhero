@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 16b0d477a9395358
+// source-sha256: e4baccbef274d3e6
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -8972,6 +8972,7 @@ const Audio_ = (() => {
   const SONG_BUFFER_KEEP = 4;
   const SONG_BUFFER_MAX_BYTES = 120 * 1048576;
   const songBufferOrder = [];
+  const forcedSongBytes = new Map();
   const BGM_LIGHT_KEY = 'mh_bgm_light_v1';
   const BGM_LIGHT_RATE = 24000,
     BGM_LIGHT_KEEP = 2,
@@ -9738,6 +9739,7 @@ const Audio_ = (() => {
     if (ctx.state !== 'running') resumeAudioCtxNoWait();
   };
   const playBGM = key => {
+    forcedSongBytes.clear();
     const track = resolveTrack(key);
     if (!track) {
       const o = bgmOnce;
@@ -10156,7 +10158,10 @@ const Audio_ = (() => {
       long,
       sec
     };
-    if (long) {
+    if (long && sec <= rhythmLongSec()) {
+      forcedSongBytes.clear();
+      forcedSongBytes.set(url, entry);
+    } else if (long) {
       longSongBytes.clear();
       longSongBytes.set(url, entry);
     }
@@ -10167,14 +10172,14 @@ const Audio_ = (() => {
     e.longEntry = entry;
     return e;
   };
-  const fetchSongBytes = async url => {
-    const hit = longSongBytes.get(url);
+  const fetchSongBytes = async (url, longSec = rhythmLongSec()) => {
+    const hit = longSongBytes.get(url) || (longSec < rhythmLongSec() ? forcedSongBytes.get(url) : null);
     if (hit) return hit;
     const res = await fetch(audioUrlWithKey(url), {
       cache: 'force-cache'
     });
     if (!res.ok) throw new Error(`audio fetch failed: ${res.status}`);
-    return longEntryOf(url, new Uint8Array(await res.arrayBuffer()), rhythmLongSec());
+    return longEntryOf(url, new Uint8Array(await res.arrayBuffer()), longSec);
   };
   const longScratch = [];
   const scratchOf = (slot, len) => {
@@ -10563,6 +10568,8 @@ const Audio_ = (() => {
       if (typeof CRASH_WATCH !== 'undefined' && CRASH_WATCH && typeof CRASH_WATCH.song === 'function') CRASH_WATCH.song(key);
     } catch (e) {}
     const loop = options?.loop === true;
+    const chunked = options?.chunked === true;
+    if (!chunked) forcedSongBytes.clear();
     const track = resolveTrack(key);
     if (!track) return null;
     currentKey = null;
@@ -10586,7 +10593,7 @@ const Audio_ = (() => {
         }
       } else {
         releaseIdleSongBuffers();
-        const entry = await fetchSongBytes(track.src);
+        const entry = await fetchSongBytes(track.src, chunked ? 0 : rhythmLongSec());
         dctx = getAudioCtx();
         if (!dctx) return null;
         if (entry.long) long = await openLongSong(dctx, entry);else {
@@ -10884,8 +10891,26 @@ const Audio_ = (() => {
       if (currentKey) playBGM(currentKey);
     }
   };
+  const SE_BUFFER_MAX_BYTES = 16 * 1048576;
+  const seBufferOrder = [];
+  const rememberSeBuffer = src => {
+    if (!buffers.has(src) || songBufferOrder.includes(src)) return;
+    const at = seBufferOrder.indexOf(src);
+    if (at >= 0) seBufferOrder.splice(at, 1);
+    seBufferOrder.push(src);
+    const keptBytes = () => seBufferOrder.reduce((sum, u) => sum + bufferBytes(buffers.get(u)), 0);
+    for (let i = 0; i < seBufferOrder.length - 1 && keptBytes() > SE_BUFFER_MAX_BYTES;) {
+      const old = seBufferOrder[i];
+      if (bufferInUse(old) || songBufferOrder.includes(old)) {
+        i++;
+        continue;
+      }
+      seBufferOrder.splice(i, 1);
+      buffers.delete(old);
+    }
+  };
   const preloadSE = src => {
-    if (enabled && src) loadBuffer(src).catch(() => {});
+    if (enabled && src) loadBuffer(src).then(() => rememberSeBuffer(src)).catch(() => {});
   };
   const playSeFileOn = async (src, fg, opts) => {
     if (!enabled || !src || backgroundSeQuiet && !fg) return null;
@@ -10897,6 +10922,7 @@ const Audio_ = (() => {
     } catch (e) {
       return null;
     }
+    rememberSeBuffer(src);
     if (!enabled || pageHidden) return null;
     try {
       const player = new Tone.Player(buffer).connect(seBus);
@@ -11077,6 +11103,9 @@ const Audio_ = (() => {
         return b ? Math.round(b.sampleRate) : 0;
       }),
       songBufferNames: songBufferOrder.map(url => String(url).split('/').pop()),
+      forcedSongMB: Math.round([...forcedSongBytes.values()].reduce((sum, e) => sum + (e && e.bytes && e.bytes.byteLength || 0), 0) / 104857.6) / 10,
+      seBufferCount: seBufferOrder.length,
+      seBufferMB: Math.round(seBufferOrder.reduce((sum, u) => sum + bufferBytes(buffers.get(u)), 0) / 1048576),
       keptAudioMB: Math.round([...buffers.values()].reduce((sum, b) => sum + bufferBytes(b), 0) / 1048576),
       decodedMB: Math.round(decodedBytes / 1048576),
       decodeCount: decodedCount,
@@ -55514,7 +55543,8 @@ const RhythmTapTest = ({
       rhythmTouchFixAutoSet({});
     }
     const audio = await Audio_.startRhythmTrack(song.bgmTrackId, settings.bgmVolume, {
-      autoStart: false
+      autoStart: false,
+      chunked: song.chunkAudio === true
     });
     if (!mountedRef.current || generation !== generationRef.current) {
       audio?.stop();
@@ -76028,6 +76058,7 @@ const BEAT_QUEST_ELEMENTS = Object.freeze({
     color: '#a855f7'
   })
 });
+const BEAT_QUEST_ELEMENT_ORDER = Object.freeze(['fire', 'water', 'wind', 'earth', 'light', 'dark']);
 const BEAT_QUEST_WEAK_MUL = 1.3;
 const BEAT_QUEST_EL_MARK = Object.freeze({
   fire: Object.freeze({
@@ -76090,7 +76121,7 @@ const BEAT_QUEST_SPECIES = Object.freeze({
   }),
   Pixie: Object.freeze({
     id: 'Pixie',
-    el: 'wind',
+    el: 'fire',
     atk: 12,
     hp: 80,
     spd: 60,
@@ -76126,7 +76157,7 @@ const BEAT_QUEST_SPECIES = Object.freeze({
   }),
   Pandora: Object.freeze({
     id: 'Pandora',
-    el: 'wind',
+    el: 'light',
     atk: 16,
     hp: 90,
     spd: 56,
@@ -76144,7 +76175,7 @@ const BEAT_QUEST_SPECIES = Object.freeze({
   }),
   Kyubi: Object.freeze({
     id: 'Kyubi',
-    el: 'fire',
+    el: 'light',
     atk: 14,
     hp: 80,
     spd: 56,
@@ -76162,7 +76193,7 @@ const BEAT_QUEST_SPECIES = Object.freeze({
   }),
   Ark: Object.freeze({
     id: 'Ark',
-    el: 'fire',
+    el: 'water',
     atk: 12,
     hp: 95,
     spd: 52,
@@ -76171,7 +76202,7 @@ const BEAT_QUEST_SPECIES = Object.freeze({
   }),
   Dreamy: Object.freeze({
     id: 'Dreamy',
-    el: 'fire',
+    el: 'light',
     atk: 17,
     hp: 105,
     spd: 50,
@@ -76189,7 +76220,7 @@ const BEAT_QUEST_SPECIES = Object.freeze({
   }),
   MelWhip: Object.freeze({
     id: 'MelWhip',
-    el: 'fire',
+    el: 'wind',
     atk: 11,
     hp: 120,
     spd: 46,
@@ -76207,7 +76238,7 @@ const BEAT_QUEST_SPECIES = Object.freeze({
   }),
   Orihime: Object.freeze({
     id: 'Orihime',
-    el: 'water',
+    el: 'light',
     atk: 12,
     hp: 90,
     spd: 55,
@@ -76216,7 +76247,7 @@ const BEAT_QUEST_SPECIES = Object.freeze({
   }),
   Illumine: Object.freeze({
     id: 'Illumine',
-    el: 'water',
+    el: 'dark',
     atk: 17,
     hp: 85,
     spd: 54,
@@ -76252,7 +76283,7 @@ const BEAT_QUEST_SPECIES = Object.freeze({
   }),
   Zan: Object.freeze({
     id: 'Zan',
-    el: 'wind',
+    el: 'dark',
     atk: 18,
     hp: 80,
     spd: 52,
@@ -76270,7 +76301,7 @@ const BEAT_QUEST_SPECIES = Object.freeze({
   }),
   Iblis: Object.freeze({
     id: 'Iblis',
-    el: 'wind',
+    el: 'dark',
     atk: 15,
     hp: 110,
     spd: 49,
@@ -76288,7 +76319,7 @@ const BEAT_QUEST_SPECIES = Object.freeze({
   }),
   Yggdrasil: Object.freeze({
     id: 'Yggdrasil',
-    el: 'earth',
+    el: 'wind',
     atk: 11,
     hp: 130,
     spd: 44,
@@ -76297,7 +76328,7 @@ const BEAT_QUEST_SPECIES = Object.freeze({
   }),
   KenshiMocchi: Object.freeze({
     id: 'KenshiMocchi',
-    el: 'earth',
+    el: 'dark',
     atk: 16,
     hp: 95,
     spd: 53,
@@ -76330,6 +76361,24 @@ const BEAT_QUEST_SPECIES = Object.freeze({
     spd: 54,
     skill: 'blast',
     skillName: 'スリーセブン'
+  }),
+  Melody: Object.freeze({
+    id: 'Melody',
+    el: 'light',
+    atk: 12,
+    hp: 115,
+    spd: 48,
+    skill: 'heal',
+    skillName: 'ピアノワルツ'
+  }),
+  Kuromy: Object.freeze({
+    id: 'Kuromy',
+    el: 'dark',
+    atk: 17,
+    hp: 110,
+    spd: 49,
+    skill: 'blast',
+    skillName: 'ドクロボム'
   })
 });
 const BEAT_QUEST_SPECIES_IDS = Object.freeze(Object.keys(BEAT_QUEST_SPECIES));
@@ -78118,6 +78167,7 @@ const beatQuestTechSong = (tech, boss, tier, foe, diffId, short = false) => {
       displayName: tech.name,
       bgmTrackId: song.bgmTrackId,
       artwork: song.artwork,
+      chunkAudio: true,
       playDurationMs: Math.min(chart.section.endMs + 300, Math.max(0, ...chart.notes.map(n => Number(n.endTimeMs) || n.timeMs)) + 260),
       difficulties: Object.freeze({
         [diffId]: Object.freeze(chart)
@@ -136391,6 +136441,8 @@ const BEAT_QUEST_CSS = `
 .mhbq-ft{display:flex;gap:8px;padding:8px 16px calc(8px + var(--mh-sa-bottom,0px))}
 .mhbq-ft > *{flex:1}
 .mhbq-pick{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+[data-beat-quest-pick-el]>button{padding:0 2px;white-space:nowrap}
+@media (max-width:359px){[data-beat-quest-pick-el]{flex-wrap:wrap;gap:4px}[data-beat-quest-pick-el]>button{flex:1 0 calc(25% - 4px);margin-left:0;border-radius:12px!important}}
 .mhbq-res{display:flex;flex-direction:column;gap:8px;align-items:stretch}
 .mhbq-res .band{padding:8px 12px;border-radius:14px;text-align:center;font-size:24px;font-weight:900;background:#3b0d0d;border:2px solid #fde047}
 .mhbq-res .band.lose{background:#1e1a36;border-color:#3b3566;font-size:20px}
@@ -136910,20 +136962,32 @@ const BeatQuestPickCard = ({
   }, React.createElement(BeatQuestMemberArt, {
     m: pick,
     color: e.color
-  }), React.createElement("b", null, pick.name || beatQuestMonName(pick.sp)), React.createElement("small", null, "Lv.", lv, " ", e.label), React.createElement(BeatQuestStatRow, {
+  }), React.createElement("b", null, pick.name || beatQuestMonName(pick.sp)), React.createElement("small", {
+    style: {
+      display: 'inline-flex',
+      alignItems: 'center',
+      gap: 4
+    }
+  }, "Lv.", lv, React.createElement(BeatQuestElementIcon, {
+    el: sp.el,
+    size: 14
+  })), React.createElement(BeatQuestStatRow, {
     s: beatQuestStatsAtLv(pick.sp, lv)
   }));
 };
-const BEAT_QUEST_PICK_EL_ITEMS = Object.freeze([{
+const beatQuestPickElItems = () => [{
   id: 'all',
   label: '全部'
-}, ...['fire', 'water', 'wind', 'earth'].map(id => ({
+}, ...BEAT_QUEST_ELEMENT_ORDER.map(id => ({
   id,
-  label: BEAT_QUEST_ELEMENTS[id].label,
+  label: React.createElement(BeatQuestElementIcon, {
+    el: id,
+    size: 22
+  }),
   attrs: {
     'data-beat-quest-pick-el-item': id
   }
-}))]);
+}))];
 const BeatQuestPickSheet = ({
   slot,
   party,
@@ -136954,7 +137018,7 @@ const BeatQuestPickSheet = ({
     ref: elRef
   }, React.createElement(SegSwitch, {
     "data-beat-quest-pick-el": true,
-    items: BEAT_QUEST_PICK_EL_ITEMS,
+    items: beatQuestPickElItems(),
     value: el,
     onChange: chooseEl,
     style: {
@@ -137047,9 +137111,16 @@ const RhythmBeatHubScreen = ({
     draggable: false
   }), React.createElement("span", null, React.createElement("small", null, "今週のボスの曲"), React.createElement("b", null, boss.name), React.createElement("em", null, song ? song.displayName : ''), weak ? React.createElement("i", {
     style: {
-      background: weak.color
+      display: 'inline-flex',
+      alignItems: 'center',
+      gap: 4,
+      background: '#1e1a36',
+      color: '#e2e8f0'
     }
-  }, "弱点 ", weak.label) : null)), React.createElement("div", {
+  }, "弱点", React.createElement(BeatQuestElementIcon, {
+    el: boss.weak,
+    size: 14
+  })) : null)), React.createElement("div", {
     "data-rhythm-hub-party": true,
     className: "mhbh-party"
   }, q.party.members.map((m, i) => {
@@ -137074,11 +137145,16 @@ const RhythmBeatHubScreen = ({
       className: "art"
     }), React.createElement("span", {
       className: "plate"
-    }, React.createElement("b", null, beatQuestMonName(m.sp)), React.createElement("small", null, React.createElement("i", {
+    }, React.createElement("b", null, beatQuestMonName(m.sp)), React.createElement("small", {
       style: {
-        background: el.color
+        display: 'inline-flex',
+        alignItems: 'center',
+        gap: 4
       }
-    }), el.label, " Lv.", lv.lv), React.createElement(BeatQuestStatRow, {
+    }, "Lv.", lv.lv, React.createElement(BeatQuestElementIcon, {
+      el: ms.el,
+      size: 14
+    })), React.createElement(BeatQuestStatRow, {
       s: ms
     })));
   }))), React.createElement(PlateButton, {
@@ -137289,9 +137365,16 @@ const BeatQuestScreen = ({
   }, React.createElement("small", null, "今週のボス"), React.createElement("b", null, boss.name), React.createElement("span", null, song ? song.displayName : ''), el ? React.createElement("span", {
     className: "weak",
     style: {
-      background: el.color
+      display: 'inline-flex',
+      alignItems: 'center',
+      gap: 4,
+      background: '#1e1a36',
+      color: '#e2e8f0'
     }
-  }, "弱点 ", el.label) : null), React.createElement("ul", {
+  }, "弱点", React.createElement(BeatQuestElementIcon, {
+    el: boss.weak,
+    size: 14
+  })) : null), React.createElement("ul", {
     "data-beat-quest-boss-what": true,
     className: "what"
   }, React.createElement("li", null, React.createElement("b", null, "週替わり"), React.createElement("small", null, "あと", beatQuestWeekDaysLeft(), "日")), React.createElement("li", null, React.createElement("b", null, "全員同じボス"), React.createElement("small", null, "ダメージで順位")), React.createElement("li", null, React.createElement("b", null, "倒すと"), React.createElement("small", null, "覚醒の魂(週3つ)")))), React.createElement("div", {
@@ -137312,7 +137395,16 @@ const BeatQuestScreen = ({
     }, BEAT_QUEST_POS_LABEL[i], "のレーン"), React.createElement(BeatQuestMemberArt, {
       m: m,
       color: e.color
-    }), React.createElement("b", null, m.name || beatQuestMonName(m.sp)), React.createElement("small", null, "Lv.", lv.lv, " ", e.label), React.createElement(BeatQuestStatRow, {
+    }), React.createElement("b", null, m.name || beatQuestMonName(m.sp)), React.createElement("small", {
+      style: {
+        display: 'inline-flex',
+        alignItems: 'center',
+        gap: 4
+      }
+    }, "Lv.", lv.lv, React.createElement(BeatQuestElementIcon, {
+      el: s.el,
+      size: 14
+    })), React.createElement(BeatQuestStatRow, {
       s: s
     }), React.createElement("span", {
       className: "bar"

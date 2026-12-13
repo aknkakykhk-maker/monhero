@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: 4ad6007d23c3a2c8
+// generated-sha256: ed682830ccc04483
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -6741,6 +6741,8 @@ const Audio_ = (() => {
   //   (小さいトレーニングの曲・勝ちのジングルだけ鳴った)。いま使っている曲は捨てない
   const SONG_BUFFER_MAX_BYTES = 120 * 1048576;
   const songBufferOrder = [];
+  // 長さによらず区切って鳴らした曲(ビートクエスト)の mp3 の中身。いちばん新しい1曲だけ(longEntryOf・場面の曲へ移ったら手放す)
+  const forcedSongBytes = new Map();
   // ★場面のBGMを軽く持つ(2026-10-16 社長の決定「案1＋案2」・デバッグ設定の入/切で試す。既定は切)。
   //   きっかけ: 「クイックでオート無限を1時間ほどやっていたら、ホームに戻っていた」(iPhone のメモリ不足の読み込み直し)。
   //   ・案1 場面のBGMだけ、解いたあと 24kHz に落として元を捨てる(1本あたり約半分)
@@ -7364,6 +7366,8 @@ const Audio_ = (() => {
     if (ctx.state !== 'running') resumeAudioCtxNoWait();
   };
   const playBGM = (key) => {
+    // 場面の曲へ移ったら、区切って鳴らしたビートクエストの曲の中身(mp3・数MB)を手放す(戦いの間は演奏画面から曲を預かるので、ここへは来ない・2026-12-13)
+    forcedSongBytes.clear();
     const track = resolveTrack(key);
     if (!track) { const o = bgmOnce; if (o && o.key === key) { bgmOnce = null; try { o.onFail && o.onFail(); } catch (e) {} } return Promise.resolve(); }
     if (bgmOnce && bgmOnce.key !== track.id) bgmOnce = null;
@@ -7627,16 +7631,20 @@ const Audio_ = (() => {
     const sec = map ? map.offsets.length * map.spf / map.sr : 0;
     const long = !!(map && sec > longSec);
     const entry = { url, bytes, map, long, sec };
-    if (long) { longSongBytes.clear(); longSongBytes.set(url, entry); }
+    // 端末の決まり(rhythmLongSec)では区切らない長さなのに区切った曲(ビートクエストの chunked)は、別の置き場に1曲だけ持つ。
+    //   longSongBytes に入れると、同じ曲をふつうに遊ぶ・BGM で鳴らすときまで区切って鳴らしてしまうため
+    if (long && sec <= rhythmLongSec()) { forcedSongBytes.clear(); forcedSongBytes.set(url, entry); }
+    else if (long) { longSongBytes.clear(); longSongBytes.set(url, entry); }
     return entry;
   };
   // loadBuffer が長い曲を断るときの印(e.longEntry に中身)
   const longSongError = (entry) => { const e = new Error('long song: play in chunks'); e.longEntry = entry; return e; };
-  const fetchSongBytes = async (url) => {
-    const hit = longSongBytes.get(url); if (hit) return hit;
+  // longSec … これより長ければ区切る(既定は端末で決まる rhythmLongSec。0 なら長さによらず区切る)
+  const fetchSongBytes = async (url, longSec = rhythmLongSec()) => {
+    const hit = longSongBytes.get(url) || (longSec < rhythmLongSec() ? forcedSongBytes.get(url) : null); if (hit) return hit;
     const res = await fetch(audioUrlWithKey(url), { cache: 'force-cache' });
     if (!res.ok) throw new Error(`audio fetch failed: ${res.status}`);
-    return longEntryOf(url, new Uint8Array(await res.arrayBuffer()), rhythmLongSec());
+    return longEntryOf(url, new Uint8Array(await res.arrayBuffer()), longSec);
   };
   // 2つの音の波形を突き合わせ、b[j] が a[j+L] に当たる L(サンプル・小数)を探す。L0 の前後 R だけ見る
   // 作業用の配列は使い回す(2026-11-28 r1126-100「ワルキューレの原曲がかくつく」)。演奏中も約20秒ごとにつなぎ目を合わせるので、
@@ -7817,6 +7825,10 @@ const Audio_ = (() => {
     // (2026-09-07・ユーザー指示「曲選択時、曲が流れるが最後まで行くと
     //  そのまま終わって無音になる。ループするようにして」)。
     const loop=options?.loop===true;
+    // options.chunked … 長さ・端末によらず区切って鳴らす(ビートクエストの技の演奏。曲の短い区間しか使わない・2026-12-13)。
+    //   すでに丸ごと広げてある曲はそれを使う(新しく広げないので増えない)
+    const chunked=options?.chunked===true;
+    if(!chunked)forcedSongBytes.clear(); // ふつうの演奏・試聴へ移ったら、区切って鳴らした曲の中身を手放す
     const track=resolveTrack(key); if(!track) return null;
     currentKey=null; ++bgmRequest; stopPreview(false); stopJingles(); stopOthers();
     resumeAudioCtxNoWait();
@@ -7834,7 +7846,7 @@ const Audio_ = (() => {
         //   1曲ぶん以上ふくらむ(曲を続けて遊んだあと HOME でも 190→300MB)。Android の弱い端末で曲を続けて遊ぶとタブが落ちた。
         //   同じ曲をもう一度・試聴した曲をそのまま遊ぶときは上の道(手元の音を使う)を通るので、ここへは来ない。いまの場面の曲・鳴っている音は残す
         releaseIdleSongBuffers();
-        const entry=await fetchSongBytes(track.src);dctx=getAudioCtx();
+        const entry=await fetchSongBytes(track.src,chunked?0:rhythmLongSec());dctx=getAudioCtx();
         if(!dctx)return null;
         if(entry.long)long=await openLongSong(dctx,entry);
         else{
@@ -7987,7 +7999,26 @@ const Audio_ = (() => {
   //   読み込みは BGM と同じ loadBuffer(キャッシュキー付き・一度読めば持っておく)。
   //   Tone の再生器で鳴らす(BGM の出口とは別の音の世界なので、そのままつなげない)。
   //   止められるように { stop(秒) } を返す。鳴らせなかったら null
-  const preloadSE = (src) => { if (enabled && src) loadBuffer(src).catch(() => {}); };
+  // ★効果音の解いた音にも大きさの合計の上限を置く(2026-12-13 ビートクエストの道のりの測り)。
+  //   いままで効果音は一度解いたら手放さず、ビートクエストを何度も遠征すると約40MB 持ったままだった。
+  //   古く使った順に手放す(いちばん新しい1本は残す)。鳴っている途中の音は再生器が握っているので途切れない。
+  //   曲・場面のBGMとしても持っている音は、そちらの上限に任せる
+  const SE_BUFFER_MAX_BYTES = 16 * 1048576;
+  const seBufferOrder = [];
+  const rememberSeBuffer = (src) => {
+    if (!buffers.has(src) || songBufferOrder.includes(src)) return;
+    const at = seBufferOrder.indexOf(src);
+    if (at >= 0) seBufferOrder.splice(at, 1);
+    seBufferOrder.push(src);
+    const keptBytes = () => seBufferOrder.reduce((sum, u) => sum + bufferBytes(buffers.get(u)), 0);
+    for (let i = 0; i < seBufferOrder.length - 1 && keptBytes() > SE_BUFFER_MAX_BYTES;) {
+      const old = seBufferOrder[i];
+      if (bufferInUse(old) || songBufferOrder.includes(old)) { i++; continue; }
+      seBufferOrder.splice(i, 1);
+      buffers.delete(old);
+    }
+  };
+  const preloadSE = (src) => { if (enabled && src) loadBuffer(src).then(() => rememberSeBuffer(src)).catch(() => {}); };
   // fg … 表の画面の音(事件簿の笑い声など)。裏の周回の効果音を止める印(backgroundSeQuiet)を見ない(fgSe と同じ考え・2026-11-27 r1126-072)
   // opts.db … その音だけの大きさの上げ下げ(dB・事件簿の素材ごとの基準そろえ。無ければ 0 = 今までどおり)
   const playSeFileOn = async (src, fg, opts) => {
@@ -7996,6 +8027,7 @@ const Audio_ = (() => {
     await ensure(); if (!Tone || !seBus) return null;
     let buffer = null;
     try { buffer = await loadBuffer(src); } catch (e) { return null; }
+    rememberSeBuffer(src);
     if (!enabled || pageHidden) return null;
     try {
       const player = new Tone.Player(buffer).connect(seBus);
@@ -8095,6 +8127,10 @@ const Audio_ = (() => {
       lightRates: lightOrder.map(key => { const b = buffers.get(key); return b ? Math.round(b.sampleRate) : 0; }),
       // 持っている曲の名前(古い順)。同じ曲を手放しては読み直していないかを調べるための読み取り
       songBufferNames: songBufferOrder.map(url => String(url).split('/').pop()),
+      // 効果音として持っている音の本数と大きさ(MB・上限 SE_BUFFER_MAX_BYTES)
+      // 区切って鳴らしたビートクエストの曲の中身(mp3)を持っている大きさ(MB・小数1桁)
+      forcedSongMB: Math.round([...forcedSongBytes.values()].reduce((sum, e) => sum + ((e && e.bytes && e.bytes.byteLength) || 0), 0) / 104857.6) / 10,
+      seBufferCount: seBufferOrder.length, seBufferMB: Math.round(seBufferOrder.reduce((sum, u) => sum + bufferBytes(buffers.get(u)), 0) / 1048576),
       // 持っている音の大きさ(MB)と、起動してから解いた合計(MB)・回数。同じ曲を手放しては読み直すと、後ろの2つだけが増え続ける
       keptAudioMB: Math.round([...buffers.values()].reduce((sum, b) => sum + bufferBytes(b), 0) / 1048576),
       decodedMB: Math.round(decodedBytes / 1048576), decodeCount: decodedCount,
@@ -32972,7 +33008,7 @@ const introStart=rhythmSongIntroNow();
 const introMinMs=introShown||multi?introMs:0;
 songIntroRef.current={generation,holds,visible:introShown,skippable:!multi,skipped:false,closingAt:null,minMs:introMinMs,shownAt:null,
   minEnd:introStart+introMinMs,maxEnd:introStart+(multi?introMinMs:Math.max(introMinMs,RHYTHM_SONG_INTRO_MAX_MS))};
-setSongIntro(introShown?{key:generation,ms:introMs,short:introMs<RHYTHM_SONG_INTRO_MS,skippable:!multi}:null);}/* 直し方の入れ切りは、ゲームが端末の直近の診断の記録から自分で決める(人が調整する前提にしない) */try{rhythmTouchFixAutoSet(rhythmTouchFixAutoFrom(await storeGet(RHYTHM_TOUCH_DIAG_KEY,[])));RHYTHM_VISUAL_CLOCK.reset();}catch{rhythmTouchFixAutoSet({});}const audio=await Audio_.startRhythmTrack(song.bgmTrackId,settings.bgmVolume,{autoStart:false});if(!mountedRef.current||generation!==generationRef.current){audio?.stop();return;}if(!audio){rhythmSongPrepSignal(false,song.songId);startLockRef.current=false;songIntroRef.current=null;setSongIntro(null);setView(v=>({...v,status:'error'}));return;}const startBest=normalizeRhythmBestRecord(startBestValue);/* 入力の記録(デバッグ設定で入れたときだけ。rhythm-mode.js の RHYTHM_INPUT_REC) */try{RHYTHM_INPUT_REC.begin(playAreaRef.current,()=>Number(audio.songTimeMs())||0,{songId:song.songId,difficultyId:difficulty.id,mirror:!!mirrorOn,assist:!!assistOn,offsetMs:Number(settings.judgmentTimingOffsetMs)||0,debugPlay:!!debugPlay,settings:(()=>{try{return JSON.parse(JSON.stringify(settings));}catch{return null;}})()});}catch{}RHYTHM_FRAME_DIAG.reset();RHYTHM_TIMING_DIAG.reset();RHYTHM_TIMING_DIAG.meta(audio.info?.());RHYTHM_TOUCH_BRIDGE.reset();const tickRules=rhythmTickRulesActive();rhythmFloatingNotesClear();runRef.current={audio,heroSeed:Math.random(),tickRules,notes:makeRuntimeNotes(tickRules),tickJust:0,tickMiss:0,tickTotal:null,activePointers:new Map(),standbyPointers:new Map(),activeTouchInputs:new Set(),inputTimes:[],combo:0,maxCombo:0,counts:emptyCounts(),fast:0,slow:0,precise:0,deltas:[],life:dungeonStartLife,lifeDepleted:false,score:0,lockedScore:0,scoreOffset:0,abilities:createRhythmMonsterAbilityState(),konjoOwnerName:'',finished:false,paused:false,generation,startBest,startBestScore:startBest.bestScore};if(specialFx&&typeof rhythmMarkChargeNotes==='function')runRef.current.charge={zones:rhythmMarkChargeNotes(runRef.current.notes,specialFx),hits:[],fin:[],key:''};laneRefs.current.forEach(el=>{if(el){el.style.display='block';el.style.opacity='0';el.style.filter='';/* styleを直接書き戻したら、「前に何を書いたか」の控えも一緒に捨てる。   控えだけ古いまま残ると、値が同じだと判断して書き込みを飛ばし、   実際の見た目とズレたまま固まる(例: 透明のまま出てこない)ため */el._rhythmHidden=false;el._rhythmOpacity=undefined;el._rhythmWillChange=undefined;el._rhythmFailedFlag=undefined;el._rhythmClearFlag=undefined;delete el.dataset.rhythmClear;el._rhythmHoldBody=undefined;el._rhythmHoldFilter=undefined;el._rhythmDepthScale=undefined;el._rhythmDepthBrightness=undefined;el._rhythmTransform=undefined;el._rhythmSlideBody=undefined;}});if(canvasNotes)RHYTHM_CANVAS_RENDERER.clear();rhythmLayoutPlayArea(playAreaRef.current);updateJudgmentBand(measureTravel(),rhythmTravelMsForSpeed(settings.noteSpeed));
+setSongIntro(introShown?{key:generation,ms:introMs,short:introMs<RHYTHM_SONG_INTRO_MS,skippable:!multi}:null);}/* 直し方の入れ切りは、ゲームが端末の直近の診断の記録から自分で決める(人が調整する前提にしない) */try{rhythmTouchFixAutoSet(rhythmTouchFixAutoFrom(await storeGet(RHYTHM_TOUCH_DIAG_KEY,[])));RHYTHM_VISUAL_CLOCK.reset();}catch{rhythmTouchFixAutoSet({});}const audio=await Audio_.startRhythmTrack(song.bgmTrackId,settings.bgmVolume,{autoStart:false,chunked:song.chunkAudio===true});if(!mountedRef.current||generation!==generationRef.current){audio?.stop();return;}if(!audio){rhythmSongPrepSignal(false,song.songId);startLockRef.current=false;songIntroRef.current=null;setSongIntro(null);setView(v=>({...v,status:'error'}));return;}const startBest=normalizeRhythmBestRecord(startBestValue);/* 入力の記録(デバッグ設定で入れたときだけ。rhythm-mode.js の RHYTHM_INPUT_REC) */try{RHYTHM_INPUT_REC.begin(playAreaRef.current,()=>Number(audio.songTimeMs())||0,{songId:song.songId,difficultyId:difficulty.id,mirror:!!mirrorOn,assist:!!assistOn,offsetMs:Number(settings.judgmentTimingOffsetMs)||0,debugPlay:!!debugPlay,settings:(()=>{try{return JSON.parse(JSON.stringify(settings));}catch{return null;}})()});}catch{}RHYTHM_FRAME_DIAG.reset();RHYTHM_TIMING_DIAG.reset();RHYTHM_TIMING_DIAG.meta(audio.info?.());RHYTHM_TOUCH_BRIDGE.reset();const tickRules=rhythmTickRulesActive();rhythmFloatingNotesClear();runRef.current={audio,heroSeed:Math.random(),tickRules,notes:makeRuntimeNotes(tickRules),tickJust:0,tickMiss:0,tickTotal:null,activePointers:new Map(),standbyPointers:new Map(),activeTouchInputs:new Set(),inputTimes:[],combo:0,maxCombo:0,counts:emptyCounts(),fast:0,slow:0,precise:0,deltas:[],life:dungeonStartLife,lifeDepleted:false,score:0,lockedScore:0,scoreOffset:0,abilities:createRhythmMonsterAbilityState(),konjoOwnerName:'',finished:false,paused:false,generation,startBest,startBestScore:startBest.bestScore};if(specialFx&&typeof rhythmMarkChargeNotes==='function')runRef.current.charge={zones:rhythmMarkChargeNotes(runRef.current.notes,specialFx),hits:[],fin:[],key:''};laneRefs.current.forEach(el=>{if(el){el.style.display='block';el.style.opacity='0';el.style.filter='';/* styleを直接書き戻したら、「前に何を書いたか」の控えも一緒に捨てる。   控えだけ古いまま残ると、値が同じだと判断して書き込みを飛ばし、   実際の見た目とズレたまま固まる(例: 透明のまま出てこない)ため */el._rhythmHidden=false;el._rhythmOpacity=undefined;el._rhythmWillChange=undefined;el._rhythmFailedFlag=undefined;el._rhythmClearFlag=undefined;delete el.dataset.rhythmClear;el._rhythmHoldBody=undefined;el._rhythmHoldFilter=undefined;el._rhythmDepthScale=undefined;el._rhythmDepthBrightness=undefined;el._rhythmTransform=undefined;el._rhythmSlideBody=undefined;}});if(canvasNotes)RHYTHM_CANVAS_RENDERER.clear();rhythmLayoutPlayArea(playAreaRef.current);updateJudgmentBand(measureTravel(),rhythmTravelMsForSpeed(settings.noteSpeed));
 /* 使い回すヒットエフェクトを先に作っておく。曲の途中で10個まとめて作ると、そこで一瞬引っかかる */
 rhythmEnsureHitEffects(playAreaRef.current);
 /* 光のスプライトも先に焼いておく。曲の中で「その種類のノーツが初めて出た瞬間」に作ると
@@ -45696,7 +45732,9 @@ const BEAT_QUEST_PARTY_KEY = 'mh_beat_quest_party_v1';
 const BEAT_QUEST_BEST_KEY = 'mh_beat_quest_best_v1';
 const BEAT_QUEST_SLOTS = 3; // 左・中・右
 
-// このモードだけの4属性。弱点を突くと 1.3倍
+// このモードだけの6属性(2026-12-13 社長「属性は闇と光もついかできる？」→ 光・闇を足す)。弱点を突くと 1.3倍
+//   光と闇はおたがいに得意。4属性と光・闇のあいだは相性なし。相性の表は 39-beat-quest-battle.jsx の BEAT_QUEST_EL_GOOD(4属性の輪は専用武器の設計と一緒に決める)。
+//   印は BEAT_QUEST_EL_MARK(下)の形
 const BEAT_QUEST_ELEMENTS = Object.freeze({
   fire: Object.freeze({ id: 'fire', label: '火', color: '#f87171' }),
   water: Object.freeze({ id: 'water', label: '水', color: '#60a5fa' }),
@@ -45706,6 +45744,7 @@ const BEAT_QUEST_ELEMENTS = Object.freeze({
   light: Object.freeze({ id: 'light', label: '光', color: '#fde68a' }),
   dark: Object.freeze({ id: 'dark', label: '闇', color: '#a855f7' }),
 });
+const BEAT_QUEST_ELEMENT_ORDER = Object.freeze(['fire', 'water', 'wind', 'earth', 'light', 'dark']);
 const BEAT_QUEST_WEAK_MUL = 1.3;
 // 属性のマーク(社長 12/13「属性も見た目わかりやすくシンプルにしてね。火のマークとか」)。字ではなく形で見分ける。
 //   火=炎・水=しずく・風=渦・土=岩・光=輝き・闇=三日月。色は1色ずつ・線の少ない形。画像ファイルは増やさず図形で描く(16px でも見分けがつく)。
@@ -45732,45 +45771,48 @@ const BEAT_QUEST_SKILL_KINDS = Object.freeze({
 const BEAT_QUEST_SPECIES = Object.freeze({
   Mocchi: Object.freeze({ id: 'Mocchi', el: 'fire', atk: 14, hp: 110, spd: 52, skill: 'blast', skillName: 'モッチ砲' }),
   Tiger: Object.freeze({ id: 'Tiger', el: 'water', atk: 16, hp: 90, spd: 58, skill: 'blast', skillName: '雷撃' }),
-  Pixie: Object.freeze({ id: 'Pixie', el: 'wind', atk: 12, hp: 80, spd: 60, skill: 'heal', skillName: 'いやしの風' }),
+  Pixie: Object.freeze({ id: 'Pixie', el: 'fire', atk: 12, hp: 80, spd: 60, skill: 'heal', skillName: 'いやしの風' }),
   Golem: Object.freeze({ id: 'Golem', el: 'earth', atk: 18, hp: 140, spd: 42, skill: 'blast', skillName: '合掌' }),
   Suezo: Object.freeze({ id: 'Suezo', el: 'wind', atk: 13, hp: 85, spd: 54, skill: 'stall', skillName: 'にらみ' }),
   Ham: Object.freeze({ id: 'Ham', el: 'earth', atk: 12, hp: 95, spd: 50, skill: 'heal', skillName: 'ひと休み' }),
   // 音楽の子(社長「音楽と言ったらジャックとパンドラもいれたい」12/11)。技は 39-beat-quest-turn.jsx の音楽の技
-  Pandora: Object.freeze({ id: 'Pandora', el: 'wind', atk: 16, hp: 90, spd: 56, skill: 'blast', skillName: '堕天のデュエット' }),
+  Pandora: Object.freeze({ id: 'Pandora', el: 'light', atk: 16, hp: 90, spd: 56, skill: 'blast', skillName: '堕天のデュエット' }),
   Jack: Object.freeze({ id: 'Jack', el: 'fire', atk: 17, hp: 120, spd: 48, skill: 'blast', skillName: 'パンプキングルーヴ' }),
-  // 製品版で増やす21体(r1212-001 追記17「23体一度に31種」・docs/progress/beat-quest-roster-2026-12-12/PLAN.md の表。
-  //   コラボの2体は権利の範囲を確かめてから足す・2026-12-13 窓口)。属性は土・水・風・火に偏りなく、どの属性にも攻め・回復・止めがそろう
+  // 製品版で増やす23体(r1212-001 追記17「23体一度に31種」・docs/progress/beat-quest-roster-2026-12-12/PLAN.md の表)。
+  //   属性は PLAN.md §8(2026-12-13 社長「これでいこう」の形): 火5・水5・風5・土6・光5・闇5
   // 火
-  Kyubi: Object.freeze({ id: 'Kyubi', el: 'fire', atk: 14, hp: 80, spd: 56, skill: 'stall', skillName: 'ゆうわく' }),
+  Kyubi: Object.freeze({ id: 'Kyubi', el: 'light', atk: 14, hp: 80, spd: 56, skill: 'stall', skillName: 'ゆうわく' }),
   Eiki: Object.freeze({ id: 'Eiki', el: 'fire', atk: 16, hp: 80, spd: 60, skill: 'blast', skillName: '華影緋閃' }),
-  Ark: Object.freeze({ id: 'Ark', el: 'fire', atk: 12, hp: 95, spd: 52, skill: 'heal', skillName: '聖光よ奇跡を灯せ' }),
-  Dreamy: Object.freeze({ id: 'Dreamy', el: 'fire', atk: 17, hp: 105, spd: 50, skill: 'blast', skillName: 'おもちゃの爆弾' }),
+  Ark: Object.freeze({ id: 'Ark', el: 'water', atk: 12, hp: 95, spd: 52, skill: 'heal', skillName: '聖光よ奇跡を灯せ' }),
+  Dreamy: Object.freeze({ id: 'Dreamy', el: 'light', atk: 17, hp: 105, spd: 50, skill: 'blast', skillName: 'おもちゃの爆弾' }),
   Mitarashi: Object.freeze({ id: 'Mitarashi', el: 'fire', atk: 13, hp: 100, spd: 48, skill: 'stall', skillName: '火の粉吹雪' }),
-  MelWhip: Object.freeze({ id: 'MelWhip', el: 'fire', atk: 11, hp: 120, spd: 46, skill: 'heal', skillName: 'ライスシャワー' }),
+  MelWhip: Object.freeze({ id: 'MelWhip', el: 'wind', atk: 11, hp: 120, spd: 46, skill: 'heal', skillName: 'ライスシャワー' }),
   // 水
   Undine: Object.freeze({ id: 'Undine', el: 'water', atk: 13, hp: 80, spd: 60, skill: 'stall', skillName: 'アイスコフィン' }),
-  Orihime: Object.freeze({ id: 'Orihime', el: 'water', atk: 12, hp: 90, spd: 55, skill: 'heal', skillName: '織姫のくちづけ' }),
-  Illumine: Object.freeze({ id: 'Illumine', el: 'water', atk: 17, hp: 85, spd: 54, skill: 'blast', skillName: 'エーテルアイス' }),
+  Orihime: Object.freeze({ id: 'Orihime', el: 'light', atk: 12, hp: 90, spd: 55, skill: 'heal', skillName: '織姫のくちづけ' }),
+  Illumine: Object.freeze({ id: 'Illumine', el: 'dark', atk: 17, hp: 85, spd: 54, skill: 'blast', skillName: 'エーテルアイス' }),
   Snegurochka: Object.freeze({ id: 'Snegurochka', el: 'water', atk: 15, hp: 85, spd: 57, skill: 'blast', skillName: 'クリスタルアロー' }),
   Oboro: Object.freeze({ id: 'Oboro', el: 'water', atk: 11, hp: 125, spd: 45, skill: 'heal', skillName: '恵みの雨' }),
   // 風
   Mia: Object.freeze({ id: 'Mia', el: 'wind', atk: 15, hp: 80, spd: 59, skill: 'blast', skillName: 'ボイスバン' }),
-  Zan: Object.freeze({ id: 'Zan', el: 'wind', atk: 18, hp: 80, spd: 52, skill: 'blast', skillName: 'リバースレイド' }),
+  Zan: Object.freeze({ id: 'Zan', el: 'dark', atk: 18, hp: 80, spd: 52, skill: 'blast', skillName: 'リバースレイド' }),
   Ghost: Object.freeze({ id: 'Ghost', el: 'wind', atk: 13, hp: 90, spd: 52, skill: 'stall', skillName: 'びっくりドクロ' }),
-  Iblis: Object.freeze({ id: 'Iblis', el: 'wind', atk: 15, hp: 110, spd: 49, skill: 'blast', skillName: '裁きの光よ下れ' }),
+  Iblis: Object.freeze({ id: 'Iblis', el: 'dark', atk: 15, hp: 110, spd: 49, skill: 'blast', skillName: '裁きの光よ下れ' }),
   // 土
   Monol: Object.freeze({ id: 'Monol', el: 'earth', atk: 11, hp: 140, spd: 40, skill: 'stall', skillName: '超おんぱ' }),
-  Yggdrasil: Object.freeze({ id: 'Yggdrasil', el: 'earth', atk: 11, hp: 130, spd: 44, skill: 'heal', skillName: 'コスモフルーツ' }),
-  KenshiMocchi: Object.freeze({ id: 'KenshiMocchi', el: 'earth', atk: 16, hp: 95, spd: 53, skill: 'blast', skillName: 'ソニック・リープ' }),
+  Yggdrasil: Object.freeze({ id: 'Yggdrasil', el: 'wind', atk: 11, hp: 130, spd: 44, skill: 'heal', skillName: 'コスモフルーツ' }),
+  KenshiMocchi: Object.freeze({ id: 'KenshiMocchi', el: 'dark', atk: 16, hp: 95, spd: 53, skill: 'blast', skillName: 'ソニック・リープ' }),
   Plant: Object.freeze({ id: 'Plant', el: 'earth', atk: 16, hp: 110, spd: 46, skill: 'blast', skillName: '種マシンガン' }),
   Yaobikuni: Object.freeze({ id: 'Yaobikuni', el: 'earth', atk: 12, hp: 100, spd: 50, skill: 'stall', skillName: 'アクアドーム' }),
   Spooky: Object.freeze({ id: 'Spooky', el: 'earth', atk: 16, hp: 100, spd: 54, skill: 'blast', skillName: 'スリーセブン' }),
+  // コラボの2体(2026-12-13 社長「使ってよい」)。名前・絵・必殺の名前はゲームにもう出ている物だけ
+  Melody: Object.freeze({ id: 'Melody', el: 'light', atk: 12, hp: 115, spd: 48, skill: 'heal', skillName: 'ピアノワルツ' }),
+  Kuromy: Object.freeze({ id: 'Kuromy', el: 'dark', atk: 17, hp: 110, spd: 49, skill: 'blast', skillName: 'ドクロボム' }),
 });
 const BEAT_QUEST_SPECIES_IDS = Object.freeze(Object.keys(BEAT_QUEST_SPECIES));
 const BEAT_QUEST_DEFAULT_PARTY = Object.freeze(['Mocchi', 'Tiger', 'Pixie']);
-// 表に無い種族(育てたマスモンを連れてきたとき・段2を③で入れ直し)は、種族の元の数字の比だけを使ってこのモードの数字を作る。
-//   育てた能力値・ランク・レベルは使わない(r1211-022 Q3「見た目と名前だけ」)。属性は種族の名前から決める
+// 表に無い種族(これから増える子を連れてきたとき)は、種族の元の数字の比だけを使ってこのモードの数字を作る。
+//   育てた能力値・ランク・レベルは使わない(r1211-022 Q3「見た目と名前だけ」)。属性は種族の名前から火・水・風・土のどれかに決める
 const BEAT_QUEST_ELEMENT_IDS = Object.freeze(['fire', 'water', 'wind', 'earth']);
 const beatQuestSpeciesOf = (id) => {
   if (typeof id !== 'string') return null;
@@ -46518,7 +46560,8 @@ const beatQuestTechSong = (tech, boss, tier, foe, diffId, short = false) => {
   if (!song || !chart) return null;
   // 演奏は最後のノーツのすぐあとで終える(r1211-036・間を空けずに戦いの画面へ戻る)
   return {
-    song: Object.freeze({ songId: `beat_quest_${boss.songId}`, displayName: tech.name, bgmTrackId: song.bgmTrackId, artwork: song.artwork, playDurationMs: Math.min(chart.section.endMs + 300, Math.max(0, ...chart.notes.map((n) => Number(n.endTimeMs) || n.timeMs)) + 260), difficulties: Object.freeze({ [diffId]: Object.freeze(chart) }) }),
+    // chunkAudio … 曲を丸ごと広げず、約20秒ずつ区切って鳴らす(1回の演奏は約6秒しか使わない。戦いごとに曲が替わるので、丸ごと広げると入るたびに 30〜70MB 増えていた・2026-12-13)
+    song: Object.freeze({ songId: `beat_quest_${boss.songId}`, displayName: tech.name, bgmTrackId: song.bgmTrackId, artwork: song.artwork, chunkAudio: true, playDurationMs: Math.min(chart.section.endMs + 300, Math.max(0, ...chart.notes.map((n) => Number(n.endTimeMs) || n.timeMs)) + 260), difficulties: Object.freeze({ [diffId]: Object.freeze(chart) }) }),
     atMs: Math.max(0, Math.round(chart.section.startMs - 400)),
     chart,
   };
@@ -78705,6 +78748,8 @@ const BEAT_QUEST_CSS = `
 .mhbq-ft{display:flex;gap:8px;padding:8px 16px calc(8px + var(--mh-sa-bottom,0px))}
 .mhbq-ft > *{flex:1}
 .mhbq-pick{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+[data-beat-quest-pick-el]>button{padding:0 2px;white-space:nowrap}
+@media (max-width:359px){[data-beat-quest-pick-el]{flex-wrap:wrap;gap:4px}[data-beat-quest-pick-el]>button{flex:1 0 calc(25% - 4px);margin-left:0;border-radius:12px!important}}
 .mhbq-res{display:flex;flex-direction:column;gap:8px;align-items:stretch}
 .mhbq-res .band{padding:8px 12px;border-radius:14px;text-align:center;font-size:24px;font-weight:900;background:#3b0d0d;border:2px solid #fde047}
 .mhbq-res .band.lose{background:#1e1a36;border-color:#3b3566;font-size:20px}
@@ -78989,17 +79034,18 @@ const BeatQuestPickCard = ({ pick, party, slot, onPick }) => {
     <button type="button" className="mhbq-mem" aria-pressed={on} style={on ? { border: '2px solid #fde047' } : null} onClick={() => onPick(pick)}>
       <BeatQuestMemberArt m={pick} color={e.color} />
       <b>{pick.name || beatQuestMonName(pick.sp)}</b>
-      <small>Lv.{lv} {e.label}</small>
+      <small style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>Lv.{lv}<BeatQuestElementIcon el={sp.el} size={14} /></small>
       <BeatQuestStatRow s={beatQuestStatsAtLv(pick.sp, lv)} />
     </button>
   );
 };
-const BEAT_QUEST_PICK_EL_ITEMS = Object.freeze([{ id: 'all', label: '全部' }, ...['fire', 'water', 'wind', 'earth'].map((id) => ({ id, label: BEAT_QUEST_ELEMENTS[id].label, attrs: { 'data-beat-quest-pick-el-item': id } }))]);
+// 属性は字でなく共通のマーク(BeatQuestElementIcon・字は添えない)。部品の表は描くときに読む(並びの順で 39-beat-quest-battle.jsx より前に読まれても困らない)
+const beatQuestPickElItems = () => [{ id: 'all', label: '全部' }, ...BEAT_QUEST_ELEMENT_ORDER.map((id) => ({ id, label: <BeatQuestElementIcon el={id} size={22} />, attrs: { 'data-beat-quest-pick-el-item': id } }))];
 // 隊員を選ぶ窓(入口まとめとビートクエストの画面で同じ物)。上に育てたマスモン、下に種族
 const BeatQuestPickSheet = ({ slot, party, onClose }) => {
   const masu = useBeatQuestMasu(true);
   const pick = (p) => { void beatQuestSetMember(slot, p); onClose(); };
-  // 属性で絞る(種族が29種になったため・r1212-001 追記17)。開くたびに「すべて」から
+  // 属性で絞る(種族が31種・6属性になったため・r1212-001 追記17)。開くたびに「全部」から
   const [el, setEl] = React.useState('all');
   const elRef = React.useRef(null);
   // 絞ったら一覧の頭(つまみ)へ戻す(送った位置を持ち越さない・ui-rules §2)
@@ -79017,7 +79063,7 @@ const BeatQuestPickSheet = ({ slot, party, onClose }) => {
   const spShown = BEAT_QUEST_SPECIES_IDS.filter(elOk);
   return (
     <ModalSheet title={`${BEAT_QUEST_POS_LABEL[slot]}のレーンのマスモン`} onClose={onClose}>
-      <div ref={elRef}><SegSwitch data-beat-quest-pick-el items={BEAT_QUEST_PICK_EL_ITEMS} value={el} onChange={chooseEl} style={{ display: 'flex', width: '100%', marginBottom: 4 }} /></div>
+      <div ref={elRef}><SegSwitch data-beat-quest-pick-el items={beatQuestPickElItems()} value={el} onChange={chooseEl} style={{ display: 'flex', width: '100%', marginBottom: 4 }} /></div>
       {masuShown.length ? <p className="mhbq-pick-h">育てたマスモン(見た目と名前だけ・強さは Lv.1 から)</p> : null}
       {masuShown.length ? (
         <div data-beat-quest-pick-masu className="mhbq-pick">
@@ -79057,7 +79103,7 @@ const RhythmBeatHubScreen = ({ onBack, onQuest, onDungeon, onEndless }) => {
           <div className="mhbh-title"><b>ビートクエスト</b><small>今週の最大 {q.best.best.toLocaleString()}</small></div>
           <div data-rhythm-hub-boss className="mhbh-boss">
             <img src={(song && song.artwork) || boss.img} alt="" draggable={false} />
-            <span><small>今週のボスの曲</small><b>{boss.name}</b><em>{song ? song.displayName : ''}</em>{weak ? <i style={{ background: weak.color }}>弱点 {weak.label}</i> : null}</span>
+            <span><small>今週のボスの曲</small><b>{boss.name}</b><em>{song ? song.displayName : ''}</em>{weak ? <i style={{ display: 'inline-flex', alignItems: 'center', gap: 4, background: '#1e1a36', color: '#e2e8f0' }}>弱点<BeatQuestElementIcon el={boss.weak} size={14} /></i> : null}</span>
           </div>
           <div data-rhythm-hub-party className="mhbh-party">
             {q.party.members.map((m, i) => {
@@ -79066,7 +79112,7 @@ const RhythmBeatHubScreen = ({ onBack, onQuest, onDungeon, onEndless }) => {
                 <button key={i} type="button" data-rhythm-hub-slot={i} className={`mhbh-mem${i === 1 ? ' mid' : ''}`} onClick={() => setPickSlot(i)}>
                   <span className="sh" aria-hidden="true" style={{ background: el.color }} />
                   <BeatQuestBody m={m} size={300} className="art" />
-                  <span className="plate"><b>{beatQuestMonName(m.sp)}</b><small><i style={{ background: el.color }} />{el.label} Lv.{lv.lv}</small><BeatQuestStatRow s={ms} /></span>
+                  <span className="plate"><b>{beatQuestMonName(m.sp)}</b><small style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>Lv.{lv.lv}<BeatQuestElementIcon el={ms.el} size={14} /></small><BeatQuestStatRow s={ms} /></span>
                 </button>
               );
             })}
@@ -79178,7 +79224,7 @@ const BeatQuestScreen = ({ onBack, onPlay }) => {
         <div data-beat-quest-boss className="mhbq-boss">
           <img className="art" src={boss.img} alt="" draggable={false} />
           <div className="tag"><small>今週のボス</small><b>{boss.name}</b><span>{song ? song.displayName : ''}</span>
-            {el ? <span className="weak" style={{ background: el.color }}>弱点 {el.label}</span> : null}</div>
+            {el ? <span className="weak" style={{ display: 'inline-flex', alignItems: 'center', gap: 4, background: '#1e1a36', color: '#e2e8f0' }}>弱点<BeatQuestElementIcon el={boss.weak} size={14} /></span> : null}</div>
           <ul data-beat-quest-boss-what className="what">
             <li><b>週替わり</b><small>あと{beatQuestWeekDaysLeft()}日</small></li>
             <li><b>全員同じボス</b><small>ダメージで順位</small></li>
@@ -79193,7 +79239,7 @@ const BeatQuestScreen = ({ onBack, onPlay }) => {
                 <span className="pos">{BEAT_QUEST_POS_LABEL[i]}のレーン</span>
                 <BeatQuestMemberArt m={m} color={e.color} />
                 <b>{m.name || beatQuestMonName(m.sp)}</b>
-                <small>Lv.{lv.lv} {e.label}</small>
+                <small style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>Lv.{lv.lv}<BeatQuestElementIcon el={s.el} size={14} /></small>
                 <BeatQuestStatRow s={s} />
                 <span className="bar"><i style={{ width: `${lv.need ? Math.round((lv.into / lv.need) * 100) : 100}%` }} /></span>
               </button>

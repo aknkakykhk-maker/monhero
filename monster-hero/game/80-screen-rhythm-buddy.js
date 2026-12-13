@@ -5879,6 +5879,8 @@ const BEAT_QUEST_CSS = `
 .mhbq-ft{display:flex;gap:8px;padding:8px 16px calc(8px + var(--mh-sa-bottom,0px))}
 .mhbq-ft > *{flex:1}
 .mhbq-pick{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+[data-beat-quest-pick-el]>button{padding:0 2px;white-space:nowrap}
+@media (max-width:359px){[data-beat-quest-pick-el]{flex-wrap:wrap;gap:4px}[data-beat-quest-pick-el]>button{flex:1 0 calc(25% - 4px);margin-left:0;border-radius:12px!important}}
 .mhbq-res{display:flex;flex-direction:column;gap:8px;align-items:stretch}
 .mhbq-res .band{padding:8px 12px;border-radius:14px;text-align:center;font-size:24px;font-weight:900;background:#3b0d0d;border:2px solid #fde047}
 .mhbq-res .band.lose{background:#1e1a36;border-color:#3b3566;font-size:20px}
@@ -6398,20 +6400,32 @@ const BeatQuestPickCard = ({
   }, React.createElement(BeatQuestMemberArt, {
     m: pick,
     color: e.color
-  }), React.createElement("b", null, pick.name || beatQuestMonName(pick.sp)), React.createElement("small", null, "Lv.", lv, " ", e.label), React.createElement(BeatQuestStatRow, {
+  }), React.createElement("b", null, pick.name || beatQuestMonName(pick.sp)), React.createElement("small", {
+    style: {
+      display: 'inline-flex',
+      alignItems: 'center',
+      gap: 4
+    }
+  }, "Lv.", lv, React.createElement(BeatQuestElementIcon, {
+    el: sp.el,
+    size: 14
+  })), React.createElement(BeatQuestStatRow, {
     s: beatQuestStatsAtLv(pick.sp, lv)
   }));
 };
-const BEAT_QUEST_PICK_EL_ITEMS = Object.freeze([{
+const beatQuestPickElItems = () => [{
   id: 'all',
   label: '全部'
-}, ...['fire', 'water', 'wind', 'earth'].map(id => ({
+}, ...BEAT_QUEST_ELEMENT_ORDER.map(id => ({
   id,
-  label: BEAT_QUEST_ELEMENTS[id].label,
+  label: React.createElement(BeatQuestElementIcon, {
+    el: id,
+    size: 22
+  }),
   attrs: {
     'data-beat-quest-pick-el-item': id
   }
-}))]);
+}))];
 const BeatQuestPickSheet = ({
   slot,
   party,
@@ -6442,7 +6456,7 @@ const BeatQuestPickSheet = ({
     ref: elRef
   }, React.createElement(SegSwitch, {
     "data-beat-quest-pick-el": true,
-    items: BEAT_QUEST_PICK_EL_ITEMS,
+    items: beatQuestPickElItems(),
     value: el,
     onChange: chooseEl,
     style: {
@@ -6535,9 +6549,16 @@ const RhythmBeatHubScreen = ({
     draggable: false
   }), React.createElement("span", null, React.createElement("small", null, "今週のボスの曲"), React.createElement("b", null, boss.name), React.createElement("em", null, song ? song.displayName : ''), weak ? React.createElement("i", {
     style: {
-      background: weak.color
+      display: 'inline-flex',
+      alignItems: 'center',
+      gap: 4,
+      background: '#1e1a36',
+      color: '#e2e8f0'
     }
-  }, "弱点 ", weak.label) : null)), React.createElement("div", {
+  }, "弱点", React.createElement(BeatQuestElementIcon, {
+    el: boss.weak,
+    size: 14
+  })) : null)), React.createElement("div", {
     "data-rhythm-hub-party": true,
     className: "mhbh-party"
   }, q.party.members.map((m, i) => {
@@ -6562,11 +6583,16 @@ const RhythmBeatHubScreen = ({
       className: "art"
     }), React.createElement("span", {
       className: "plate"
-    }, React.createElement("b", null, beatQuestMonName(m.sp)), React.createElement("small", null, React.createElement("i", {
+    }, React.createElement("b", null, beatQuestMonName(m.sp)), React.createElement("small", {
       style: {
-        background: el.color
+        display: 'inline-flex',
+        alignItems: 'center',
+        gap: 4
       }
-    }), el.label, " Lv.", lv.lv), React.createElement(BeatQuestStatRow, {
+    }, "Lv.", lv.lv, React.createElement(BeatQuestElementIcon, {
+      el: ms.el,
+      size: 14
+    })), React.createElement(BeatQuestStatRow, {
       s: ms
     })));
   }))), React.createElement(PlateButton, {
@@ -6777,9 +6803,16 @@ const BeatQuestScreen = ({
   }, React.createElement("small", null, "今週のボス"), React.createElement("b", null, boss.name), React.createElement("span", null, song ? song.displayName : ''), el ? React.createElement("span", {
     className: "weak",
     style: {
-      background: el.color
+      display: 'inline-flex',
+      alignItems: 'center',
+      gap: 4,
+      background: '#1e1a36',
+      color: '#e2e8f0'
     }
-  }, "弱点 ", el.label) : null), React.createElement("ul", {
+  }, "弱点", React.createElement(BeatQuestElementIcon, {
+    el: boss.weak,
+    size: 14
+  })) : null), React.createElement("ul", {
     "data-beat-quest-boss-what": true,
     className: "what"
   }, React.createElement("li", null, React.createElement("b", null, "週替わり"), React.createElement("small", null, "あと", beatQuestWeekDaysLeft(), "日")), React.createElement("li", null, React.createElement("b", null, "全員同じボス"), React.createElement("small", null, "ダメージで順位")), React.createElement("li", null, React.createElement("b", null, "倒すと"), React.createElement("small", null, "覚醒の魂(週3つ)")))), React.createElement("div", {
@@ -6800,7 +6833,16 @@ const BeatQuestScreen = ({
     }, BEAT_QUEST_POS_LABEL[i], "のレーン"), React.createElement(BeatQuestMemberArt, {
       m: m,
       color: e.color
-    }), React.createElement("b", null, m.name || beatQuestMonName(m.sp)), React.createElement("small", null, "Lv.", lv.lv, " ", e.label), React.createElement(BeatQuestStatRow, {
+    }), React.createElement("b", null, m.name || beatQuestMonName(m.sp)), React.createElement("small", {
+      style: {
+        display: 'inline-flex',
+        alignItems: 'center',
+        gap: 4
+      }
+    }, "Lv.", lv.lv, React.createElement(BeatQuestElementIcon, {
+      el: s.el,
+      size: 14
+    })), React.createElement(BeatQuestStatRow, {
       s: s
     }), React.createElement("span", {
       className: "bar"
