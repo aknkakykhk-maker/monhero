@@ -1,0 +1,278 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ビートクエスト 戦いの画面の案</title>
+<!-- 止め絵の案(作る前に社長へ見せる見本・ゲームの本体ではない)。?f=0..5&o=p|l
+     f: 0 技を選ぶ / 1 番の始まり / 2 叩いている途中 / 3 フィニッシュ / 4 合計ダメージ / 5 敵の番(防ぐ) -->
+<style>
+:root{--card:#1e1a36;--line:#3b3566;--gold:#fde047;--red:#f87171;--guts:#facc15;--hp:#34d399}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:100%;height:100%;background:#0b0820;color:#fff;font-family:"Hiragino Sans","Noto Sans JP","WenQuanYi Zen Hei",sans-serif;overflow:hidden}
+.app{position:relative;width:100vw;height:100vh;display:flex;flex-direction:column;gap:8px;padding:8px 12px;background:radial-gradient(120% 60% at 50% 20%,#2a1650,#0b0820)}
+.head{display:flex;align-items:center;gap:8px;height:44px;flex:0 0 44px}
+.back{height:44px;padding:0 12px;border-radius:12px;border:1px solid var(--line);background:#141029;font-size:13px;font-weight:900;display:flex;align-items:center;white-space:nowrap}
+.head h1{font-size:20px;font-weight:900;white-space:nowrap}
+.head .rd{white-space:nowrap;margin-left:auto;font-size:11px;font-weight:900;color:#cbd5e1;padding:4px 8px;border-radius:8px;border:1px solid var(--line)}
+.head .rot{width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:#141029;display:flex;align-items:center;justify-content:center;font-size:16px}
+/* 敵 */
+.foe{position:relative;border-radius:16px;border:1px solid var(--line);background:radial-gradient(90% 70% at 50% 60%,#2a1650,#140f2a);overflow:hidden;min-height:0}
+.foe{display:grid;grid-template-columns:var(--art,104px) minmax(0,1fr);grid-template-rows:auto auto;gap:6px 10px;padding:8px}
+.foe .artbox{position:relative;grid-row:1;height:var(--art,104px);border-radius:12px;background:radial-gradient(circle at 50% 60%,#3b2370,#140f2a);overflow:hidden}
+.foe .art{position:absolute;left:50%;bottom:2px;height:94%;max-width:96%;transform:translateX(-50%);object-fit:contain}
+.foe .top{min-width:0}
+.foe .low{grid-column:1 / -1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px}
+.el{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:50%;font-size:11px;font-weight:900;color:#fff;flex:0 0 20px}
+.el.fire{background:#dc2626}.el.water{background:#2563eb}.el.wind{background:#16a34a}.el.earth{background:#a16207}
+.chip.good{border-color:var(--gold);color:#1a1300;background:var(--gold)}
+.foe .nm{display:flex;align-items:baseline;gap:6px}
+.foe .nm b{font-size:16px;font-weight:900}
+.foe .nm small{font-size:11px;font-weight:700;color:#cbd5e1}
+.bar{position:relative;height:10px;margin-top:4px;border-radius:999px;background:#2a2340;border:1px solid #4b4370;overflow:hidden}
+.bar i{position:absolute;left:0;top:0;bottom:0;border-radius:999px}
+.bar .pred{background:repeating-linear-gradient(45deg,#fde047 0 4px,#f59e0b 4px 8px);opacity:.9}
+.hpn{display:flex;justify-content:space-between;font-size:11px;font-weight:700;color:#e2e8f0;margin-top:2px;font-variant-numeric:tabular-nums}
+.hpn b{font-size:13px;font-weight:900}
+.chips{display:flex;gap:4px;flex-wrap:wrap;margin-top:4px}
+.chip{font-size:11px;font-weight:900;padding:2px 6px;border-radius:8px;background:#0f0c22cc;border:1px solid var(--line);white-space:nowrap;color:#e2e8f0}
+.chip.weak{border-color:#38bdf8;color:#7dd3fc}
+.chip.down{border-color:#a78bfa;color:#c4b5fd}
+.chip.up{border-color:#fbbf24;color:#fde68a}
+.next{position:relative;padding:6px 8px;border-radius:12px;border:2px solid #ef4444;background:#3b0d14e6}
+.next small{display:block;font-size:11px;font-weight:700;color:#fca5a5}
+.next b{display:block;font-size:13px;font-weight:900;white-space:nowrap}
+.next .pd{display:flex;justify-content:space-between;align-items:baseline;margin-top:2px;font-size:11px;font-weight:700;color:#fecaca}
+.next .pd em{font-style:normal;font-size:16px;font-weight:900;color:#fff}
+.pbox{position:relative;padding:6px 8px;border-radius:12px;border:2px solid var(--gold);background:#2a2100e6}
+.pbox.off{border:1px solid var(--line);background:#0f0c22}
+.pbox small{display:block;font-size:11px;font-weight:700;color:#fde68a}
+.pbox b{display:block;font-size:20px;font-weight:900;font-variant-numeric:tabular-nums;white-space:nowrap}
+.pbox .kill{display:inline-block;margin-left:4px;font-size:11px;font-weight:900;color:#1a1300;background:var(--gold);padding:1px 6px;border-radius:8px;vertical-align:3px}
+/* 番の順 */
+.order{display:flex;align-items:center;gap:4px;height:36px;flex:0 0 36px}
+.order small{font-size:11px;font-weight:700;color:#cbd5e1;margin-right:2px}
+.order img{width:32px;height:32px;border-radius:8px;border:1px solid var(--line);background:var(--card);object-fit:cover}
+.order img.now{border:2px solid var(--gold)}.order img.f{border-color:var(--red)}
+/* 味方 */
+.party{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.mem{position:relative;padding:6px;border-radius:14px;border:1px solid var(--line);background:var(--card);min-width:0}
+.mem.now{border:2px solid var(--gold)}
+.mem .r1{display:flex;gap:6px;align-items:center}
+.mem .r1 img{width:32px;height:32px;border-radius:8px;background:#140f2a;object-fit:cover;flex:0 0 32px}
+.mem .r1 div{min-width:0}
+.mem .r1 b{display:block;font-size:13px;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mem .r1 small{display:block;font-size:10px;font-weight:700;color:#cbd5e1;white-space:nowrap}
+.gauge{margin-top:4px;font-size:10px;font-weight:700;color:#cbd5e1}
+.gauge .lb{display:flex;justify-content:space-between;align-items:baseline;white-space:nowrap}
+.gauge .bar{height:6px;margin:1px 0 0}
+.gauge .v{font-size:11px;font-weight:900;color:#fff;font-variant-numeric:tabular-nums}
+.mem .st{display:flex;gap:8px;margin-top:4px;font-size:10px;font-weight:700;color:#cbd5e1;white-space:nowrap}
+.mem .st b{font-size:11px;color:#fff;font-weight:900}
+.mem .marks{display:flex;gap:3px;flex-wrap:nowrap;margin-top:4px;min-height:18px;overflow:hidden}
+.mem .marks .chip{font-size:10px;padding:1px 4px}
+.mem .gear{margin-top:3px;font-size:10px;font-weight:700;color:#a7f3d0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mem .hurt{position:absolute;right:6px;top:4px;font-size:11px;font-weight:900;color:#fff;background:#b91c1c;border-radius:8px;padding:1px 5px}
+/* 技 */
+.cmd{border-radius:16px;border:1px solid var(--line);background:#140f2aee;padding:8px;display:flex;flex-direction:column;gap:6px}
+.cmd .who{display:flex;justify-content:space-between;align-items:baseline;font-size:16px;font-weight:900}
+.cmd .who small{font-size:11px;color:var(--guts);font-weight:900}
+.techs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.tech{position:relative;padding:6px 8px;border-radius:12px;border:1px solid var(--line);background:var(--card);min-width:0}
+.tech.sel{border:2px solid var(--gold)}
+.tech b{display:flex;justify-content:space-between;font-size:13px;font-weight:900;white-space:nowrap}
+.tech b span{color:#fbbf24;font-size:11px}
+.tech small{display:block;font-size:11px;font-weight:700;color:#cbd5e1;white-space:nowrap}
+.tech small em{font-style:normal;color:#fde68a}
+.tech.rest b{color:#fde68a}
+.tech .ds{margin-top:2px;color:#94a3b8;white-space:normal;line-height:1.3}
+.cmd{margin-top:auto}
+.go{height:50px;border-radius:12px;border:2px solid #b8860b;background:linear-gradient(#f8d98c 50%,#e9b949 50%);box-shadow:0 4px 0 #7a5410;color:#3a2600;font-size:16px;font-weight:900;display:flex;align-items:center;justify-content:center;white-space:nowrap}
+/* 演奏を重ねる */
+.dim .under{filter:brightness(.45) saturate(.8)}
+.play{position:absolute;z-index:20;pointer-events:none}
+.lanes{position:absolute;inset:0;perspective:520px}
+.road{position:absolute;left:0;right:0;bottom:0;top:0;transform-origin:50% 100%;transform:rotateX(38deg);display:grid;grid-template-columns:repeat(6,1fr);border-left:1px solid #ffffff40;border-right:1px solid #ffffff40;background:linear-gradient(#0b082066,#0b0820c0 30%,#0b0820e0)}
+.road > div{border-right:1px solid #ffffff44}
+.road > div:last-child{border-right:0}
+.road .mid{border-right:2px solid #ffffff55}
+.jline{position:absolute;left:-2%;right:-2%;height:5px;background:#fff;box-shadow:0 0 10px #a5f3fc;border-radius:3px}
+.note{position:absolute;height:14px;border-radius:6px;background:linear-gradient(#fff,#a5b4fc);border:2px solid #6366f1}
+.note.sky{background:linear-gradient(#fff,#f9a8d4);border-color:#db2777;height:10px}
+.note.hold{background:linear-gradient(#ffffffaa,#86efacaa);border-color:#16a34a}
+.judge{position:absolute;left:50%;transform:translateX(-50%);font-size:20px;font-weight:900;font-style:italic;letter-spacing:1px;white-space:nowrap}
+.combo{position:absolute;left:50%;transform:translateX(-50%);text-align:center;font-weight:900}
+.combo b{display:block;font-size:20px}
+.combo small{font-size:11px;color:#cbd5e1}
+.orb{position:absolute;width:14px;height:14px;border-radius:50%;background:radial-gradient(circle,#fff 0 30%,#67e8f9 55%,#67e8f900 72%)}
+.orb.g{background:radial-gradient(circle,#fff 0 25%,#fde047 55%,#fde04700 72%)}
+.orb.s{width:9px;height:9px}
+.trail{position:absolute;height:3px;transform-origin:0 50%;border-radius:2px;background:linear-gradient(90deg,#67e8f900,#67e8f9cc)}
+.pop{position:absolute;font-weight:900;font-size:16px;color:#fff;text-shadow:0 2px 0 #7c2d12,0 0 6px #f97316;font-variant-numeric:tabular-nums;white-space:nowrap}
+.pop.s{font-size:13px}
+.run{position:absolute;z-index:21;left:50%;transform:translateX(-50%);padding:4px 12px;border-radius:12px;background:#0f0c22d9;border:1px solid var(--gold);text-align:center;white-space:nowrap}
+.run small{display:block;font-size:10px;font-weight:700;color:#fde68a}
+.run b{font-size:20px;font-weight:900;font-variant-numeric:tabular-nums}
+.banner{position:absolute;z-index:22;left:0;right:0;display:flex;align-items:center;gap:10px;padding:8px 14px;background:linear-gradient(90deg,#000000d0,#1e1a36e6 30%,#1e1a36e6 70%,#000000d0);border-top:2px solid var(--gold);border-bottom:2px solid var(--gold)}
+.banner img{width:56px;height:56px;border-radius:12px;object-fit:cover;background:#140f2a;flex:0 0 56px}
+.banner b{display:block;font-size:20px;font-weight:900;white-space:nowrap}
+.banner small{display:block;font-size:11px;font-weight:700;color:#fde68a;white-space:nowrap}
+.banner .rt{margin-left:auto;text-align:right}
+.ready{position:absolute;z-index:22;left:50%;transform:translateX(-50%);font-size:13px;font-weight:900;color:#e0f2fe;white-space:nowrap;padding:4px 10px;border-radius:8px;background:#0f0c22cc}
+/* フィニッシュ */
+.cut{position:absolute;z-index:23;left:-10%;right:-10%;height:110px;transform:rotate(-8deg);background:linear-gradient(90deg,#7c2d12,#ea580c 30%,#fbbf24 50%,#ea580c 70%,#7c2d12);display:flex;align-items:center;justify-content:center;gap:12px;border-top:3px solid #fff;border-bottom:3px solid #fff}
+.cut img{height:150px;margin-top:-30px;filter:drop-shadow(0 4px 0 #0008)}
+.cut b{font-size:26px;font-weight:900;font-style:italic;color:#fff;text-shadow:0 3px 0 #7c2d12,0 0 12px #fff8;white-space:nowrap}
+.cut small{display:block;font-size:13px;font-weight:900;color:#fff;text-shadow:0 2px 0 #7c2d12}
+.boom{position:absolute;z-index:22;border-radius:50%;background:radial-gradient(circle,#fff 0 18%,#fde047 32%,#f97316 50%,#f9731600 70%)}
+.slash{position:absolute;z-index:22;height:10px;border-radius:5px;background:linear-gradient(90deg,#fff0,#fff,#fff0);box-shadow:0 0 16px #fde047}
+.bigpop{position:absolute;z-index:24;left:50%;transform:translateX(-50%);font-size:44px;font-weight:900;font-style:italic;color:#fff;text-shadow:0 4px 0 #b45309,0 0 18px #f97316;white-space:nowrap}
+/* 合計 */
+.total{position:absolute;z-index:24;left:50%;transform:translateX(-50%);width:min(340px,86%);padding:12px;border-radius:16px;border:2px solid var(--gold);background:#1a1430f2;text-align:center}
+.total small{display:block;font-size:11px;font-weight:700;color:#fde68a}
+.total .sum{font-size:48px;font-weight:900;line-height:1.1;font-variant-numeric:tabular-nums;text-shadow:0 3px 0 #b45309}
+.total .rows{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:8px}
+.total .rows div{border-radius:12px;background:#0f0c22;border:1px solid var(--line);padding:4px}
+.total .rows small{color:#cbd5e1}
+.total .rows b{font-size:16px;font-weight:900;font-variant-numeric:tabular-nums}
+.total .rk{display:inline-block;margin-top:6px;font-size:13px;font-weight:900;color:#1a1300;background:var(--gold);padding:2px 10px;border-radius:8px}
+.foe .art.hit{filter:brightness(1.8) drop-shadow(0 0 10px #f97316)}
+/* 敵の番 */
+.shield{position:absolute;z-index:21;border-radius:50%;border:3px solid #7dd3fcaa;background:radial-gradient(circle,#38bdf800 55%,#38bdf855)}
+.foeorb{position:absolute;width:16px;height:16px;border-radius:50%;background:radial-gradient(circle,#fff 0 25%,#f87171 55%,#f8717100 72%)}
+.blk{position:absolute;font-size:13px;font-weight:900;color:#7dd3fc;text-shadow:0 2px 0 #0c4a6e;white-space:nowrap}
+/* 横 */
+.l .app{flex-direction:row;gap:10px;padding:6px 10px}
+.l .colL{display:flex;flex-direction:column;gap:6px;width:46%;min-width:0}
+.l .colR{display:flex;flex-direction:column;gap:6px;flex:1;min-width:0}
+.l .head{height:40px;flex-basis:40px}
+.l .head .back{height:40px}
+.l .head h1{font-size:16px}
+.l .party{grid-template-columns:repeat(3,minmax(0,1fr))}
+.l .mem .r1 img{width:32px;height:32px;flex-basis:32px}
+.l .foe{flex:1;--art:150px;grid-template-columns:minmax(0,1fr) var(--art);align-content:start}
+.l .foe .artbox{grid-column:2;grid-row:1}
+.l .foe .top{grid-column:1;grid-row:1}
+.l .techs{grid-template-columns:repeat(2,minmax(0,1fr))}
+.l .tech{padding:4px 6px}
+.l .go{height:44px;font-size:13px}
+</style></head>
+<body><div id="root"></div>
+<script>
+const q = new URLSearchParams(location.search); const F = Number(q.get('f') || 0); const L = q.get('o') === 'l';
+const IMG = '../../../monster-hero/images/';
+const face = (s) => s === 'monol' ? IMG + 'monster-icons/monol.png' : IMG + 'monster-icons/face/' + s + '.png';
+const body = (s) => IMG + 'monsters/' + s + '.png';
+const FOE = L ? { s: 'monol', n: 'モノリス', hp: 600, atk: 52, spd: 61 } : { s: 'spooky', n: 'スプーキー', hp: 600, atk: 48, spd: 58 };
+const mems = [
+  { s: 'zan', e: 'fire', n: 'いっちゃん', lv: 8, hp: 80, hm: 80, g: 74, atk: 44, spd: 64, marks: [['up', '連打 ×2']], gear: '攻撃+30%・連打の手甲' },
+  { s: 'tiger', e: 'water', n: 'ライガー', lv: 7, hp: 66, hm: 90, g: 100, atk: 40, spd: 57, marks: [['up', '守り↑ 2T']], gear: '体力+12%・重い盾' },
+  { s: 'pixie', e: 'wind', good: 1, n: 'ピクシー', lv: 8, hp: 80, hm: 80, g: 100, atk: 46, spd: 70, marks: [['good', '得意'], ['up', '組 2/3']], gear: '攻撃+20%・打楽器の組' },
+];
+const EL = { fire: '火', water: '水', wind: '風', earth: '土' };
+const NOW = F === 5 ? -1 : 2;
+const FOEHP = [600, 600, 412, 330, 330, 330][F];
+const DEALT = 600 - FOEHP;
+const memHtml = (m, i) => `<div class="mem ${i === NOW ? 'now' : ''}">
+  ${F === 5 && i === 1 ? '<span class="hurt">-32</span>' : ''}
+  <div class="r1"><img src="${face(m.s)}"><div><b style="${m.n.length > 4 ? 'font-size:11px' : ''}">${m.n}</b><small>Lv.${m.lv} <span class="el ${m.e}" style="width:16px;height:16px;font-size:10px;flex-basis:16px">${EL[m.e]}</span></small></div></div><div class="st"><span>攻 <b>${m.atk}</b></span><span>速 <b>${m.spd}</b></span></div>
+  <div class="gauge"><div class="lb">体力<span class="v">${m.hp}/${m.hm}</span></div><div class="bar"><i style="width:${m.hp / m.hm * 100}%;background:var(--hp)"></i></div></div>
+  <div class="gauge"><div class="lb">ガッツ<span class="v">${m.g}</span></div><div class="bar"><i style="width:${m.g}%;background:var(--guts)"></i></div></div>
+  <div class="marks">${m.marks.length ? m.marks.map(([k, t]) => `<span class="chip ${k}">${t}</span>`).join('') : '<span class="chip" style="color:#64748b">強化なし</span>'}</div>
+  <div class="gear">${m.gear.split('・').map((x) => `<div>${x}</div>`).join('')}</div></div>`;
+const order = `<div class="order"><small>行動の順</small>${['pixie', 'zan', 'spooky', 'tiger'].map((s, k) => `<img class="${k === 0 && F !== 5 ? 'now' : ''} ${s === 'spooky' ? 'f' : ''} ${F === 5 && k === 2 ? 'now' : ''}" src="${face(s === 'spooky' ? FOE.s : s)}">`).join('')}</div>`;
+const showPred = F <= 2;
+const foeHtml = (h) => `<div class="foe under" style="${h}">
+  <div class="artbox"><img class="art ${F === 3 ? 'hit' : ''}" src="${body(FOE.s)}"></div>
+  <div class="top"><div class="nm"><span class="el earth">土</span><b>${FOE.n}</b><small>手下</small></div>
+    <div class="bar"><i style="width:${FOEHP / FOE.hp * 100}%;background:#ef4444"></i>${F === 0 ? `<i class="pred" style="left:${(600 - 270) / 6}%;width:${20 / 6}%"></i><i class="pred" style="left:${(600 - 250) / 6}%;width:${(250) / 6}%;opacity:.55"></i>` : ''}</div>
+    <div class="hpn"><span><b>${FOEHP}</b> / ${FOE.hp}</span><span>攻${FOE.atk} 速${FOE.spd}</span></div>
+    <div class="chips"><span class="chip weak">苦手 <span class="el wind" style="width:14px;height:14px;font-size:9px;flex-basis:14px;vertical-align:-2px">風</span></span>${F >= 4 ? '<span class="chip down">弱体 1T</span>' : '<span class="chip" style="color:#64748b">弱体なし</span>'}</div></div>
+  <div class="low">${showPred ? `<div class="pbox"><small>ダメージ予測(成績85%以上)</small><b>250〜270<span class="kill" style="background:#fde047">得意</span></b></div>` : `<div class="pbox off"><small>ダメージ予測</small><b style="font-size:16px;color:#94a3b8">技を選ぶと出る</b></div>`}
+  <div class="next"><small>次の行動</small><b>連続カード</b><div class="pd"><span>全員に</span><span>-<em>24</em>ずつ</span></div></div></div>
+</div>`;
+const techs = [['レイ', '★★', '威力9・会心', 'ガッツ26', 'MARVELOUS 55%以上で2倍'], ['はり手', '★', '威力6・省エネ', 'ガッツ6', 'ガッツが半分ですむ'], ['サンダー', '★★', '威力6・弱体', 'ガッツ20', '成績60%以上で敵の次の攻撃 -25%'], ['ガッツをためる', '', '+45 回復', '演奏なし', 'このターンは攻撃しない']];
+const cmd = `<div class="cmd under"><div class="who">ピクシーの行動<small>ガッツ 100</small></div>
+  <div class="techs">${techs.map((t, k) => `<div class="tech ${k === 0 ? 'sel' : ''} ${k === 3 ? 'rest' : ''}"><b>${t[0]}<span>${t[1]}</span></b><small>${t[2]}・<em>${t[3]}</em></small><small class="ds">${t[4]}</small></div>`).join('')}</div>
+  <div class="go">レイで攻撃 ▶</div></div>`;
+function playLayer(W, H, x0, w, top) {
+  // レーンとノーツ(x0..x0+w・top..H)
+  if (F === 0) return '';
+  const h = H - top; const jy = h - 70;
+  const notes = F === 1 ? [[2, 0.05], [3, 0.12], [1, 0.2]] : F === 2 ? [[0, 0.1], [4, 0.22, 'sky'], [2, 0.35], [5, 0.48], [1, 0.62, 'hold'], [3, 0.8]] : [];
+  let s = `<div class="play" style="left:${x0}px;top:${top}px;width:${w}px;height:${h}px"><div class="lanes"><div class="road">${[0,1,2,3,4,5].map((k) => `<div class="${k === 2 ? 'mid' : ''}"></div>`).join('')}</div></div>`;
+  if (F <= 2) {
+    s += `<div class="jline" style="top:${jy}px"></div>`;
+    notes.forEach(([l, p, k]) => { const y = p * jy; const sc = 0.55 + 0.45 * p; const lw = w / 6 * sc; const cx = w / 2 + (l - 2.5) * lw; s += `<div class="note ${k || ''}" style="left:${cx - lw * 0.42}px;width:${lw * 0.84}px;top:${y}px;${k === 'hold' ? 'height:' + (80 * sc) + 'px;' : ''}"></div>`; });
+  }
+  if (F === 2) s += `<div class="judge" style="top:${jy - 78}px;color:#fde047;text-shadow:0 2px 0 #b45309">MARVELOUS</div><div class="combo" style="top:${jy - 50}px"><b>18</b><small>コンボ</small></div>`;
+  if (F === 1) s += `<div class="ready" style="top:${jy - 60}px">曲はそのまま・最初のノーツまで2拍</div>`;
+  if (F === 5) {
+    s += `<div class="jline" style="top:${jy}px"></div>`;
+    [[1, 0.15], [3, 0.3], [4, 0.52, 'sky'], [0, 0.7]].forEach(([l, p, k]) => { const y = p * jy; const sc = 0.55 + 0.45 * p; const lw = w / 6 * sc; const cx = w / 2 + (l - 2.5) * lw; s += `<div class="note ${k || ''}" style="left:${cx - lw * 0.42}px;width:${lw * 0.84}px;top:${y}px;background:linear-gradient(#fff,#fca5a5);border-color:#dc2626"></div>`; });
+    s += `<div class="judge" style="top:${jy - 78}px;color:#7dd3fc;text-shadow:0 2px 0 #0c4a6e">GREAT</div><div class="combo" style="top:${jy - 50}px"><b>9</b><small>コンボ</small></div>`;
+  }
+  return s + '</div>';
+}
+function fx(foeBox, from) {
+  // 叩いた所から敵へ飛ぶ光と、小さなダメージ
+  let s = '';
+  const fx0 = foeBox.x + foeBox.w / 2, fy0 = foeBox.y + foeBox.h * 0.55;
+  if (F === 2) {
+    const ps = [[-60, 0, 'g'], [40, 0.35, ''], [10, 0.62, ''], [-20, 0.85, 's']];
+    ps.forEach(([dx, t, k]) => { const x = from.x + dx + (fx0 - from.x - dx) * t, y = from.y + (fy0 - from.y) * t; s += `<i class="orb ${k}" style="left:${x - 7}px;top:${y - 7}px;z-index:22"></i>`;
+      const ang = Math.atan2(fy0 - from.y, fx0 - from.x - dx) * 180 / Math.PI; s += `<i class="trail" style="z-index:21;left:${x - 40 * Math.cos(ang * Math.PI / 180)}px;top:${y}px;width:40px;transform:rotate(${ang}deg)"></i>`; });
+    s += `<span class="pop" style="z-index:23;left:${fx0 + 20}px;top:${fy0 - 40}px">12</span><span class="pop s" style="z-index:23;left:${fx0 - 50}px;top:${fy0 - 10}px">9</span><span class="pop s" style="z-index:23;left:${fx0 + 4}px;top:${fy0 + 20}px">6</span>`;
+  }
+  if (F === 3) {
+    s += `<i class="boom" style="left:${fx0 - 90}px;top:${fy0 - 90}px;width:180px;height:180px"></i><i class="slash" style="left:${fx0 - 110}px;top:${fy0 - 10}px;width:220px;transform:rotate(-28deg)"></i><i class="slash" style="left:${fx0 - 90}px;top:${fy0}px;width:180px;transform:rotate(22deg)"></i>`;
+    s += `<div class="bigpop" style="left:${fx0}px;top:${fy0 - 20}px">82!!</div>`;
+  }
+  if (F === 5) {
+    // 敵から味方へ飛ぶ赤い玉を、叩いて盾ではじく
+    s += `<i class="shield" style="left:${from.x - 60}px;top:${from.y - 60}px;width:120px;height:120px"></i>`;
+    [[0.3, -40], [0.55, 30], [0.8, 0]].forEach(([t, dx]) => { const x = fx0 + (from.x + dx - fx0) * t, y = fy0 + (from.y - fy0) * t; s += `<i class="foeorb" style="z-index:22;left:${x - 8}px;top:${y - 8}px"></i>`; });
+    s += `<span class="blk" style="z-index:23;left:${from.x + 40}px;top:${from.y - 70}px">防いだ 72%</span>`;
+  }
+  return s;
+}
+function run(top, cx) {
+  if (F === 2) return `<div class="run" style="top:${top}px;left:${cx}px"><small>レイ・ここまでのダメージ</small><b>188</b></div>`;
+  if (F === 5) return `<div class="run" style="top:${top}px;left:${cx}px;border-color:#7dd3fc"><small>連続カード・防いだ</small><b>72%</b></div>`;
+  return '';
+}
+function banner(top) {
+  if (F === 1) return `<div class="banner" style="top:${top}px"><img src="${face('pixie')}"><div><b>レイ</b><small>ピクシー・会心・★★</small></div><div class="rt"><small>予測</small><b>250〜270</b></div></div>`;
+  if (F === 3) return `<div class="cut" style="top:${top}px"><img src="${body('pixie')}"><div><small>FINISH</small><b>レイ</b></div></div>`;
+  if (F === 4) return `<div class="total" style="top:${top}px"><small>ピクシーのレイ</small><small style="margin-top:4px">合計ダメージ</small><div class="sum">270</div>
+    <div class="rows"><div><small>ノーツ 24回</small><b>188</b></div><div><small>フィニッシュ</small><b>82</b></div><div><small>成績</small><b>94%</b></div></div><span class="rk">会心!</span></div>`;
+  if (F === 5) return `<div class="banner" style="top:${top}px;border-color:#ef4444"><img src="${face(FOE.s)}"><div><b>連続カード</b><small style="color:#fca5a5">${FOE.n}・全員に・叩いて防ぐ</small></div><div class="rt"><small style="color:#fca5a5">防がないと</small><b>-24ずつ</b></div></div>`;
+  return '';
+}
+const W = innerWidth, H = innerHeight; const root = document.getElementById('root');
+const dim = F >= 1 ? 'dim' : '';
+if (!L) {
+  root.innerHTML = `<div class="app ${dim}"><div class="head under"><div class="back">← 地図へ</div><h1>ビートクエスト</h1><span class="rd">ターン 1/4</span><span class="rot">⟲</span></div>
+    ${foeHtml('flex:0 0 auto')}${order.replace('class="order"', 'class="order under"')}
+    <div class="party under">${mems.map(memHtml).join('')}</div>${F === 0 || F === 4 ? cmd : ''}</div>`;
+  if (F !== 0 && F !== 4) { document.querySelector('.cmd') && document.querySelector('.cmd').remove(); }
+  const fb = document.querySelector('.foe').getBoundingClientRect();
+  const ab = document.querySelector('.artbox').getBoundingClientRect();
+  const top = fb.bottom - 6;
+  root.insertAdjacentHTML('beforeend', playLayer(W, H, 0, W, top));
+  root.insertAdjacentHTML('beforeend', fx({ x: ab.left, y: ab.top, w: ab.width, h: ab.height / 0.55 * 0.5 }, { x: W / 2, y: H - 70 }));
+  root.insertAdjacentHTML('beforeend', run(fb.bottom + 8, W / 2));
+  root.insertAdjacentHTML('beforeend', banner(F === 3 ? fb.top + 20 : F === 4 ? fb.top : fb.bottom + 70));
+} else {
+  document.documentElement.classList.add('l');
+  root.innerHTML = `<div class="app ${dim}"><div class="colL"><div class="head under"><div class="back">← 地図へ</div><h1>ビートクエスト</h1><span class="rd">ターン 1/4</span></div>
+    <div class="party under">${mems.map(memHtml).join('')}</div>${order.replace('class="order"', 'class="order under"')}${F === 0 || F === 4 ? cmd : ''}</div>
+    <div class="colR">${foeHtml('')}${F === 0 ? '<div class="go">レイで攻撃 ▶</div>' : ''}</div></div>`;
+  document.querySelectorAll('.colL .go').forEach((x) => x.remove());
+  const fb = document.querySelector('.foe').getBoundingClientRect();
+  const ab = document.querySelector('.artbox').getBoundingClientRect();
+  // ノーツは真ん中(左の列の右半分〜右の列の左寄り)に重ねる
+  const w = Math.min(380, W * 0.44), x0 = W / 2 - w / 2;
+  root.insertAdjacentHTML('beforeend', playLayer(W, H, x0, w, 52));
+  root.insertAdjacentHTML('beforeend', fx({ x: ab.left, y: ab.top, w: ab.width, h: ab.height / 0.55 * 0.5 }, { x: W / 2, y: H - 60 }));
+  root.insertAdjacentHTML('beforeend', run(56, W / 2));
+  root.insertAdjacentHTML('beforeend', banner(F === 3 ? H * 0.32 : F === 4 ? 24 : H * 0.36));
+}
+</script></body></html>
