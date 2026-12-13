@@ -25883,6 +25883,12 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
         />
       )}
 
+      {/* 助手からのアカウント連携のおすすめ(HOME で1回だけ・まだ連携していない人だけ・41-cloud-backup-ui.jsx・2026-12-13)。
+          ほかの案内・お話・告知・ログイン報酬・フレンド申請の知らせが出ているあいだは待つ */}
+      {gameState==='HOME'&&typeof CloudLinkAssistantTip==='function'&&<CloudLinkAssistantTip activeAssistant={activeAssistant}
+        blocked={quickGuideBusy||!!rhythmEventStoryPending||!!successScreenOpen||!!rhythmHellGuide||!!xmasNovelOpen
+          ||(RELEASE_FLAGS.friends===true&&friendRequestInfo.count>0&&friendNoticeDismissed!==(friendRequestInfo.ids||[]).join(','))}/>}
+
       {/* 解放の案内。その画面を開いたとき、新しくできるようになったことを一度だけ知らせる。
           見た目はアップデートの案内と同じにして、覚えることを増やさない。
           出す条件と本文は data/assistants.js が持っているので、ここは出すだけ。

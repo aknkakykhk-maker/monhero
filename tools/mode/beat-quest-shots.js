@@ -4,6 +4,7 @@
 // 【撮る物】
 //   ・mode-select … モード選び(印の端末は「ビートダンジョン」1枚)/ hub … 入口まとめ / quest … ビートクエストの画面 / pick … 隊員を選ぶ窓
 //   ・battle-*  … 戦い(曲の時計を仮想の時間で進め、ノーツの時刻ちょうどに自動で叩く。MISS の出ない撮り方)
+//     いまの版(番ごとの戦い)では battle-turn … 戦いの画面の止め絵だけ。技の演奏・遠征は tools/mode/beat-quest-turn-shots.js
 //   ・result … 戦いの後のビートクエストの画面(結果の札)
 //   ・--video <秒> … 戦いを音つきの動画にする(最初の大きさだけ・普通の速さ)
 // 保存データ(mh_*)は撮るブラウザの中だけ。本物の Supabase へは送らない(通信は止める)
@@ -158,7 +159,14 @@ const HANDS = ([from, songId, diff]) => {
     const songId = await page.evaluate(() => beatQuestWeeklyBoss().songId);
     // 撮影では曲を丸ごと鳴らす(#9880 のビートクエストの区切り鳴らしは、曲の時計を止めて進める撮り方と噛み合わず MISS が出る。ゲームの音の道は変えない)
     await page.evaluate(() => { if (!Audio_.__shotWhole) { const o = Audio_.startRhythmTrack; Audio_.startRhythmTrack = (k, v, opt) => o(k, v, { ...(opt || {}), chunked: false }); Audio_.__shotWhole = true; } window.__mhSong = null; document.querySelector('[data-beat-quest-start]').click(); });
-    await page.waitForSelector('[data-rhythm-play-area]', { timeout: 30000 });
+    // 「今週のボスへ」のあと: いまの版は番ごとの戦いの画面(data-beat-quest-battle・r1211-023 から)が出る。昔の版(段1)は演奏画面が直接出る。
+    //   番ごとの戦いでは、戦いの画面の止め絵だけ撮って終える(技の演奏・攻撃の場面・遠征は tools/mode/beat-quest-turn-shots.js が撮る)
+    const opened = await page.waitForSelector('[data-rhythm-play-area], [data-beat-quest-battle]', { timeout: 30000 }).then(() => page.evaluate(() => (document.querySelector('[data-rhythm-play-area]') ? 'play' : 'turn'))).catch(() => '');
+    if (opened !== 'play') {
+      if (opened === 'turn') { await page.waitForTimeout(2500); await shot('battle-turn', true); console.log(`  ${tag}: 番ごとの戦いの版。戦いの画面だけ撮った(技の演奏・遠征は node tools/mode/beat-quest-turn-shots.js)`); }
+      else console.log(`  ${tag}: 今週のボスへ進めなかった(戦いの画面も演奏画面も出ない)`);
+      await page.close(); continue;
+    }
     await page.waitForFunction(() => window.__mhSongReady(), null, { timeout: 30000, polling: 50 });
     // 撮り始め: 既定は最初のノーツの 1.5 秒前(それより前のノーツを飛ばして MISS にしない)
     const FROM = FROM_ARG === 'auto' ? await page.evaluate(([id, d]) => { const ch = RHYTHM_SONGS.find((x) => x.songId === id).difficulties[d]; const t = Math.min(...ch.notes.map((n) => n.timeMs)); return Math.max(0, Math.round(t / 100 - 15) / 10); }, [songId, DIFF]) : Number(FROM_ARG);

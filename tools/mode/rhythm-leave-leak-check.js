@@ -55,6 +55,7 @@ const mime = (f) => ({ '.js': 'application/javascript', '.html': 'text/html', '.
       // 初めて body へ窓を描くと React が body に約145の監視を1回だけ付けるので、ビートの漏れでないのに「監視 +60 まで」を超えていた。
       // この検査はビートを出入りした漏れを見るものなので、ほかの機能の一度きりの窓は見たことにする(上限は緩めない)
       put('mh_cloud_link_tip_seen_v1', true);
+      put('mh_cloud_link_assistant_tip_seen_v1', true);
     });
     await context.addInitScript(eventStorySeed());
     const page = await context.newPage();

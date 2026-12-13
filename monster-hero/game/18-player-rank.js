@@ -4236,6 +4236,13 @@ const imageKeepAlive = (() => {
     }
     while (held.size > IMAGE_KEEP_MAX) held.delete(held.keys().next().value);
   };
+  try {
+    MEM_HELD.add('握る絵', () => {
+      let n = 0;
+      for (const im of held.values()) n += (im.naturalWidth || 0) * (im.naturalHeight || 0) * 4;
+      return n;
+    });
+  } catch (e) {}
   const fromImg = im => {
     if (im.loading === 'lazy' && !im.complete) return;
     keep(im.currentSrc || im.src, im.getAttribute('crossorigin'));
