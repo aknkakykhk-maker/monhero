@@ -62,7 +62,7 @@ const serve = () => new Promise((r) => { const s = http.createServer((req, res) 
     await page.evaluate(() => document.querySelector('[data-rhythm-hub-quest]')?.click());
     for (let i = 0; i < 30 && !(await page.locator('[data-beat-quest-story-open]').count()); i++) await page.waitForTimeout(300);
     check('① クエストの画面に「物語」の札がある', await page.locator('[data-beat-quest-story-open]').count() === 1);
-    check('① 体験版は「装備」の札が無い', await page.locator('[data-beat-quest-gear-open]').count() === 0);
+    check('① 試しの鍵の端末は、体験版でも「装備」の札がある(総点検 #1)', await page.locator('[data-beat-quest-gear-open]').count() === 1);
     await shot(page, '1-quest');
     // 話の一覧
     await page.evaluate(() => document.querySelector('[data-beat-quest-story-open]')?.click());
@@ -139,7 +139,13 @@ const serve = () => new Promise((r) => { const s = http.createServer((req, res) 
     });
     check('A. 最後の番が「ためる」でも遠征が終わる(勝ち・精算は1回)', rest.over === 'win' && rest.ended && rest.settled === 2, JSON.stringify({ over: rest.over, ended: rest.ended, settled: rest.settled }));
     check('A. 「ためる」で終わっても次の話(第3話)が開く', !!rest.saved && rest.saved.cleared.includes(2), JSON.stringify(rest.saved));
-    check('A. 終わりのお話が流れる', await page.locator('[data-event-story="bq_ch1_ep2_end"]').count() === 1);
+    // 終わりのお話は結果の画面を閉じたときに流す(r1213-005 一連の流れ: 勝ち → 結果 → お話 → 地図)
+    check('A. 決着のあとは結果の画面が出る(お話はまだ流さない)', await page.locator('[data-beat-quest-run-result]').count() === 1 && await page.locator('[data-event-story="bq_ch1_ep2_end"]').count() === 0);
+    await page.evaluate(() => { const s = document.querySelector('[data-beat-quest-result-skip]'); if (s) s.click(); });
+    await page.waitForTimeout(400);
+    await page.evaluate(() => document.querySelector('[data-beat-quest-close]')?.click());
+    for (let i = 0; i < 30 && !(await page.locator('[data-event-story="bq_ch1_ep2_end"]').count()); i++) await page.waitForTimeout(200);
+    check('A. 結果の画面を閉じると終わりのお話が流れる', await page.locator('[data-event-story="bq_ch1_ep2_end"]').count() === 1);
     await page.evaluate(() => { const b = [...document.querySelectorAll('[data-event-story] button')].find((x) => /^スキップ/.test((x.textContent || '').trim())); if (b) b.click(); });
     await page.waitForTimeout(500);
     await page.evaluate(() => beatQuestTurnClose());
@@ -151,6 +157,8 @@ const serve = () => new Promise((r) => { const s = http.createServer((req, res) 
       const loadout = Object.fromEntries(s0.party.members.map((m, i) => [beatQuestMemberKey(m), i === 0 ? { weapon: 'gchk1' } : {}]));
       await BEAT_QUEST_STORE.update(() => ({ gear: beatQuestNormalizeGear({ items }), loadout }));
       const s = BEAT_QUEST_STORE.get();
+      // 鍵の無い端末の体験版として確かめる(試しの鍵の端末は装備を出す・総点検 #1)。終わったら鍵を戻す
+      localStorage.removeItem('mh_beat_quest_preview_proto');
       const eq = beatQuestEquipOf(s);
       await beatQuestStoryBegin(1, 1);
       await new Promise((r) => setTimeout(r, 800));
@@ -159,10 +167,12 @@ const serve = () => new Promise((r) => { const s = http.createServer((req, res) 
       const withGear = beatQuestRunStart({ party: s.party, boss: b.run.foes[2], tier: b.tier, seed: b.run.seed, equip: { gear: s.gear, loadout: s.loadout } });
       const fx = (x) => JSON.stringify(x.members.map((m) => m.fx || null));
       const after = BEAT_QUEST_STORE.get();
-      return { trial: BEAT_QUEST_TRIAL_NO_GEAR, empty: eq.gear.items.length === 0, same: fx(b) === fx(ref), differs: fx(withGear) !== fx(ref), kept: after.gear.items.length === 1 && !!Object.values(after.loadout).find((o) => o && o.weapon === 'gchk1') };
+      const keyed = (() => { localStorage.setItem('mh_beat_quest_preview_proto', '1'); return beatQuestEquipOf(s).gear.items.length === 1; })();
+      return { trial: BEAT_QUEST_TRIAL_NO_GEAR, keyed, empty: eq.gear.items.length === 0, same: fx(b) === fx(ref), differs: fx(withGear) !== fx(ref), kept: after.gear.items.length === 1 && !!Object.values(after.loadout).find((o) => o && o.weapon === 'gchk1') };
     });
-    check('B. 体験版は保存した装備を戦いに渡さない', gear.trial === true && gear.empty && gear.same && gear.differs, JSON.stringify(gear));
+    check('B. 鍵の無い端末の体験版は保存した装備を戦いに渡さない', gear.trial === true && gear.empty && gear.same && gear.differs, JSON.stringify(gear));
     check('B. 保存した装備・付け方は消さない', gear.kept);
+    check('B. 試しの鍵の端末は、体験版でも装備を戦いに渡す', gear.keyed === true);
     await page.evaluate(() => beatQuestTurnClose());
     // C. 進み具合を読めなかったときは書かない(前の記録を空で上書きしない)・書けなくても戦いには進む
     const keep = await page.evaluate(async () => {
