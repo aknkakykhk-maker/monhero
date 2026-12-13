@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: cd3053fcac7460d0
+// generated-sha256: d04eb5b48b0a7d25
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -78938,7 +78938,7 @@ const RhythmBeatHubScreen = ({ onBack, onQuest, onDungeon, onEndless }) => {
           <div className="mhbh-title"><b>ビートクエスト</b><small>今週の最大 {q.best.best.toLocaleString()}</small></div>
           <div data-rhythm-hub-boss className="mhbh-boss">
             <img src={(song && song.artwork) || boss.img} alt="" draggable={false} />
-            <span><small>今週のボスの曲</small><b>{boss.name}</b><em>{song ? song.displayName : ''}</em>{weak ? <i style={{ background: weak.color }}>弱点 {weak.label}</i> : null}</span>
+            <span><small>今週のボスの曲</small><b>{boss.name}</b><em>{song ? song.displayName : ''}</em>{weak ? <i style={{ display: 'inline-flex', alignItems: 'center', gap: 4, background: '#1e1a36', color: '#e2e8f0' }}>弱点<BeatQuestElementIcon el={boss.weak} size={14} /></i> : null}</span>
           </div>
           <div data-rhythm-hub-party className="mhbh-party">
             {q.party.members.map((m, i) => {
@@ -78947,7 +78947,7 @@ const RhythmBeatHubScreen = ({ onBack, onQuest, onDungeon, onEndless }) => {
                 <button key={i} type="button" data-rhythm-hub-slot={i} className={`mhbh-mem${i === 1 ? ' mid' : ''}`} onClick={() => setPickSlot(i)}>
                   <span className="sh" aria-hidden="true" style={{ background: el.color }} />
                   <BeatQuestBody m={m} size={300} className="art" />
-                  <span className="plate"><b>{beatQuestMonName(m.sp)}</b><small><i style={{ background: el.color }} />{el.label} Lv.{lv.lv}</small><BeatQuestStatRow s={ms} /></span>
+                  <span className="plate"><b>{beatQuestMonName(m.sp)}</b><small style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>Lv.{lv.lv}<BeatQuestElementIcon el={ms.el} size={14} /></small><BeatQuestStatRow s={ms} /></span>
                 </button>
               );
             })}
@@ -79059,7 +79059,7 @@ const BeatQuestScreen = ({ onBack, onPlay }) => {
         <div data-beat-quest-boss className="mhbq-boss">
           <img className="art" src={boss.img} alt="" draggable={false} />
           <div className="tag"><small>今週のボス</small><b>{boss.name}</b><span>{song ? song.displayName : ''}</span>
-            {el ? <span className="weak" style={{ background: el.color }}>弱点 {el.label}</span> : null}</div>
+            {el ? <span className="weak" style={{ display: 'inline-flex', alignItems: 'center', gap: 4, background: '#1e1a36', color: '#e2e8f0' }}>弱点<BeatQuestElementIcon el={boss.weak} size={14} /></span> : null}</div>
           <ul data-beat-quest-boss-what className="what">
             <li><b>週替わり</b><small>あと{beatQuestWeekDaysLeft()}日</small></li>
             <li><b>全員同じボス</b><small>ダメージで順位</small></li>
@@ -79074,7 +79074,7 @@ const BeatQuestScreen = ({ onBack, onPlay }) => {
                 <span className="pos">{BEAT_QUEST_POS_LABEL[i]}のレーン</span>
                 <BeatQuestMemberArt m={m} color={e.color} />
                 <b>{m.name || beatQuestMonName(m.sp)}</b>
-                <small>Lv.{lv.lv} {e.label}</small>
+                <small style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>Lv.{lv.lv}<BeatQuestElementIcon el={s.el} size={14} /></small>
                 <BeatQuestStatRow s={s} />
                 <span className="bar"><i style={{ width: `${lv.need ? Math.round((lv.into / lv.need) * 100) : 100}%` }} /></span>
               </button>
