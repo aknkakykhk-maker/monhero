@@ -225,6 +225,8 @@ check('画面が数えられている', screens.length > 20, `${screens.length}�
 //   (2026-09-06)。実装は前から正しいので、見る対象から外す。
 const COMPONENT_OWNED_SCREENS = {
   RHYTHM_PLAY: 'RhythmTapTest（演奏中。BATTLEと同じくスクロールさせない設計）',
+  // ビートクエストは BeatQuestScreen が中身(BeatQuestScreenMain)と遊び方の吹き出し(BeatQuestCoach)を包むだけ。縦スクロールは中身の画面(地図・戦いの .bqv-scroll など)が持つ
+  RHYTHM_QUEST: 'BeatQuestScreenMain（80-screen-rhythm-quest.jsx。中の画面ごとに縦スクロールする）',
   RHYTHM_OPTIONS: 'RhythmOptions',
   RHYTHM_MULTI: 'RhythmMultiScreen（みんなで対戦の部屋。中身の領域が overflow-y-auto で縦スクロールする）',
   RHYTHM_DEMO_HOME: 'RhythmSongSelect（曲の一覧の中でスクロールする）',
