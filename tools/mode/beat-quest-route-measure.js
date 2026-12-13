@@ -251,7 +251,7 @@ const screenOf = () => {
 
   // 技の短い譜面を本物の時間で叩く
   // --entry: 番ごとに、演奏に入る直前と、入って曲が鳴り始めた直後を測って差を出す(演奏に入る瞬間の山・2026-12-13 直しの前後の比べ)
-  const ENTRY = args.includes('--entry'); const entries = [];
+  const ENTRY = args.includes('--entry'); const entries = []; let playMs = 0;
   const entryPoint = async () => {
     const inf = await infraTool(browser).catch(() => ({})); const tot = await totals(browser).catch(() => ({}));
     const c = await page.evaluate(() => window.__mhCanvasMade || 0).catch(() => 0);
@@ -272,6 +272,7 @@ const screenOf = () => {
     }).catch(() => []);
     await page.evaluate(() => { window.__mhSong = null; window.__mhFrozen = null; (window.__mhPresses = window.__mhPresses || []).push(Math.round(performance.now())); (document.querySelector('[data-beat-quest-attack]:not([disabled])') || document.querySelector('[data-beat-quest-guard]') || document.querySelector('[data-beat-quest-rest]')).click(); });
     if (!(await waitSel('[data-rhythm-play-area]', 30000))) return 'no-play';
+    const playFrom = Date.now(); // 演奏していた時間(長い仕事の割合を出す・夜の比べ)
     curLabel = '演奏';
     // 区切って鳴らす曲(スマホの端末名・約20秒ずつ)は上の口が立たない。ゲームの曲の時刻(rhythmSongMs)から同じ形を作る
     const ok = await page.waitForFunction(() => {
@@ -290,6 +291,7 @@ const screenOf = () => {
     await page.evaluate(HANDS, [from, info.notes]).catch(() => {});
     if (ENTRY) { await page.waitForTimeout(1200); const post = await entryPoint(); const e = { t: sec(), dRend: post.rendNoBuf - pre.rendNoBuf, dAll: post.all - pre.all, dMalloc: post.malloc - pre.malloc, dImg: post.img - pre.img, dGpuP: post.gpuP - pre.gpuP, canvas: post.ctx2d - pre.ctx2d, rendAt: post.rendNoBuf, decN: post.au && pre.au ? post.au.n - pre.au.n : null, decMB: post.au && pre.au ? post.au.mb - pre.au.mb : null, songs: post.au ? post.au.songs : null }; entries.push(e); console.log(`      演奏に入る瞬間: 描画−buf ${e.dRend >= 0 ? '+' : ''}${e.dRend}MB(入った直後 ${e.rendAt}MB)・全体 ${e.dAll >= 0 ? '+' : ''}${e.dAll}・malloc ${e.dMalloc >= 0 ? '+' : ''}${e.dMalloc}・絵 ${e.dImg >= 0 ? '+' : ''}${e.dImg}・GPU ${e.dGpuP >= 0 ? '+' : ''}${e.dGpuP}・2Dの canvas ${e.canvas} 枚・音を解いた ${e.decN} 回 ${e.decMB}MB ${JSON.stringify(e.songs)}`); }
     await page.waitForSelector('[data-rhythm-play-area]', { state: 'detached', timeout: 180000 }).catch(() => {});
+    playMs += Date.now() - playFrom;
     await page.evaluate(() => { window.__mhFrozen = null; }).catch(() => {});
     curLabel = '戦い';
     await waitSel('[data-beat-quest-battle]', 30000);
@@ -352,10 +354,10 @@ const screenOf = () => {
     console.log(`演奏に入る瞬間(${entries.length} 回): 描画−buf 平均 +${avg('dRend')}MB・最大 +${mx('dRend')}MB / malloc 平均 +${avg('dMalloc')}MB・最大 +${mx('dMalloc')}MB / 入った直後の描画−buf 最大 ${mx('rendAt')}MB / 2Dの canvas 平均 ${avg('canvas')} 枚・合計 ${entries.reduce((t, e) => t + e.canvas, 0)} 枚`); }
   // 長い仕事のまとめ: 演奏中の合計・技を押した直後(押してから 100ms 以内に始まった物)の長さ
   const ltRaw = await page.evaluate(() => ({ lt: window.__mhLT || [], presses: window.__mhPresses || [] })).catch(() => ({ lt: [], presses: [] }));
-  const lt = { play: { n: 0, ms: 0, max: 0 }, other: { n: 0, ms: 0, max: 0 }, press: [] };
+  const lt = { play: { n: 0, ms: 0, max: 0 }, other: { n: 0, ms: 0, max: 0 }, press: [], playSec: Math.round(playMs / 1000) };
   for (const [at, d, play] of ltRaw.lt) { const k = play ? lt.play : lt.other; k.n += 1; k.ms += d; k.max = Math.max(k.max, d); }
   for (const p of ltRaw.presses) { const hit = ltRaw.lt.filter(([at]) => at >= p - 5 && at <= p + 100); lt.press.push(hit.length ? Math.max(...hit.map((x) => x[1])) : 0); }
-  console.log(`長い仕事: 演奏中 ${lt.play.n} 回 ${lt.play.ms}ms(最長 ${lt.play.max}ms)・演奏の外 ${lt.other.n} 回 ${lt.other.ms}ms / 技を押した直後 ${lt.press.length} 回・中央 ${lt.press.length ? [...lt.press].sort((a, b) => a - b)[lt.press.length >> 1] : '-'}ms・最長 ${lt.press.length ? Math.max(...lt.press) : '-'}ms`);
+  console.log(`長い仕事: 演奏中 ${lt.play.n} 回 ${lt.play.ms}ms(演奏 ${lt.playSec}秒の ${lt.playSec ? Math.round(lt.play.ms / lt.playSec / 10) : '-'}%・最長 ${lt.play.max}ms)・演奏の外 ${lt.other.n} 回 ${lt.other.ms}ms / 技を押した直後 ${lt.press.length} 回・中央 ${lt.press.length ? [...lt.press].sort((a, b) => a - b)[lt.press.length >> 1] : '-'}ms・最長 ${lt.press.length ? Math.max(...lt.press) : '-'}ms`);
   if (JSON_OUT) fs.writeFileSync(JSON_OUT, JSON.stringify({ lt, entries, device: DEVICE, dev: DEV, mins: MINS, cpu: CPU, root: ROOT, release: RELEASE, cycle, turns, wins, losses, crashed, errors: [...new Set(errors)].slice(0, 10), rows, loads }, null, 1));
   await browser.close(); server.close();
 })().catch((e) => { console.error(e); process.exit(1); });

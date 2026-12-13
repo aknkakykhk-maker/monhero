@@ -82,6 +82,8 @@ function measure(root, label, device, turns) {
     rendMax: rows.length ? Math.max(...rows.map(rb)) : null, rendPlayMed: med(play), rendEnd: rows.length ? rb(rows[rows.length - 1]) : null,
     pressMed: med(press), pressMax: press.length ? press[press.length - 1] : null,
     playLtPerTurn: turnsDone ? Math.round(((j.lt && j.lt.play && j.lt.play.ms) || 0) / turnsDone) : null,
+    // 演奏していた時間のうち、長い仕事が占めた割合(%)。番ごとの譜面の長さ(どの技が出たか)に左右されない
+    playLtPct: j.lt && j.lt.playSec ? Math.round(((j.lt.play && j.lt.play.ms) || 0) / j.lt.playSec / 10) : null,
   };
 }
 
@@ -109,12 +111,12 @@ function main() {
   const res = { base, device, turns, runs, at: new Date().toISOString(), changed, baseRuns: A, headRuns: B, ng: [] };
   const out = (code) => { const file = arg('json'); if (file) fs.writeFileSync(file, JSON.stringify(res, null, 1)); process.exit(code); };
   if (!A.length || !B.length) { console.log('  測れなかった(どちらかの版が1回も最後まで流れない)'); res.ng.push('測れなかった'); out(2); }
-  const a = Object.fromEntries(['rendMax', 'rendPlayMed', 'rendEnd', 'pressMed', 'pressMax', 'playLtPerTurn', 'turns'].map((k) => [k, medOf(A, k)]));
+  const a = Object.fromEntries(['rendMax', 'rendPlayMed', 'rendEnd', 'pressMed', 'pressMax', 'playLtPerTurn', 'playLtPct', 'turns'].map((k) => [k, medOf(A, k)]));
   const b = Object.fromEntries(Object.keys(a).map((k) => [k, medOf(B, k)]));
   res.base_med = a; res.head_med = b;
   const rowOf = (name, k, unit) => console.log(`  ${name.padEnd(16)} 元 ${a[k] ?? '-'}${unit} → 先 ${b[k] ?? '-'}${unit}`);
   rowOf('描画−buf 最高', 'rendMax', 'MB'); rowOf('描画−buf 演奏中', 'rendPlayMed', 'MB'); rowOf('描画−buf 終わり', 'rendEnd', 'MB');
-  rowOf('押した直後の長い仕事', 'pressMed', 'ms'); rowOf('演奏中の長い仕事/番', 'playLtPerTurn', 'ms'); rowOf('番', 'turns', '');
+  rowOf('押した直後の長い仕事', 'pressMed', 'ms'); rowOf('演奏中の長い仕事/番', 'playLtPerTurn', 'ms'); rowOf('演奏中の長い仕事の割合', 'playLtPct', '%'); rowOf('番', 'turns', '');
   if (Number.isFinite(a.rendMax) && Number.isFinite(b.rendMax) && b.rendMax > a.rendMax + REND_MB) res.ng.push(`描画−buf の最高が ${a.rendMax}→${b.rendMax}MB(+${REND_MB}MB 超)`);
   if (Number.isFinite(a.pressMed) && Number.isFinite(b.pressMed) && b.pressMed > a.pressMed * (1 + PRESS_RATIO) && b.pressMed > a.pressMed + PRESS_MIN) res.ng.push(`技を押した直後の長い仕事が ${a.pressMed}→${b.pressMed}ms`);
   if (Number.isFinite(a.playLtPerTurn) && Number.isFinite(b.playLtPerTurn) && b.playLtPerTurn > a.playLtPerTurn * (1 + PLAY_RATIO) && b.playLtPerTurn > a.playLtPerTurn + PLAY_MIN) res.ng.push(`演奏中の長い仕事(1番あたり)が ${a.playLtPerTurn}→${b.playLtPerTurn}ms`);
