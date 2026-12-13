@@ -6,9 +6,9 @@
 //   番ごとに演奏の部品を作り直すので、メモリ(描画−buf)と「技を押した瞬間の長い仕事」が別に増えうる(#9904・#9910 で手で測っていた)。
 //
 // 使い方(先に node tools/build.js。手元の版は作業ツリーのままを測る):
-//   node tools/mode/beat-quest-perf-nightly.js --base <ref>              … <ref> の版と手元を比べる(各1回・iPhone の形・遠征1回・番30まで)
+//   node tools/mode/beat-quest-perf-nightly.js --base <ref>              … <ref> の版と手元を比べる(各2回・iPhone の形・遠征1回・番30まで)
 //   node tools/mode/beat-quest-perf-nightly.js --base <ref> --changed    … ビートクエスト・演奏の部品・音のプログラムが変わっていなければ「対象外」で終わる
-//   --runs N(既定1・交互に元→先→先→元…)/ --turns N(既定30)/ --json <file> 結果を書く / --device iphone|android
+//   --runs N(既定2・交互に元→先→先→元…・2回の平均で比べる)/ --turns N(既定30)/ --json <file> 結果を書く / --device iphone|android
 // 測るのは tools/mode/beat-quest-route-measure.js(落ちる件の担当が作った道順・物差しは tools/run/repeat-memory-measure.js と同じ)。
 // 【NG の決まり】(番の数は戦いの乱数で変わるので、長い仕事は1番あたりで比べる)
 //   ・描画−buf のいちばん高い所が 元 + REND_MB を超えた(#9910 の決まり「main を超えない・+10MB 以内」)
@@ -85,11 +85,12 @@ function measure(root, label, device, turns) {
   };
 }
 
-const medOf = (list, k) => { const a = list.map((x) => x[k]).filter((v) => Number.isFinite(v)).sort((x, y) => x - y); return a.length ? a[a.length >> 1] : null; };
+// 回ごとの値をまとめる(2回なら平均・3回以上は中央値)。1回ずつだと番の数(戦いの乱数)で描画−buf が ±15MB ぶれた(2026-12-13 #9910 の前後で 270→270 と 255→269)
+const medOf = (list, k) => { const a = list.map((x) => x[k]).filter((v) => Number.isFinite(v)).sort((x, y) => x - y); if (!a.length) return null; if (a.length % 2 === 0) return Math.round((a[a.length / 2 - 1] + a[a.length / 2]) / 2); return a[a.length >> 1]; };
 
 function main() {
   const base = arg('base'); if (!base) { console.log('--base <ref> を付けてください'); process.exit(2); }
-  const device = arg('device', 'iphone'), turns = Number(arg('turns', 30)) || 30, runs = Math.max(1, Number(arg('runs', 1)) || 1);
+  const device = arg('device', 'iphone'), turns = Number(arg('turns', 30)) || 30, runs = Math.max(1, Number(arg('runs', 2)) || 2);
   const changed = questChanges(base);
   if (changed === null) { console.log(`ビートクエストの重さの比べ: 版 ${base} が見つからない`); process.exit(2); }
   if (flag('changed') && !changed.length) { console.log(`ビートクエストの重さの比べ: 対象外(${base} から、ビートクエスト・演奏の部品・音のプログラムの変更なし)`); return; }
