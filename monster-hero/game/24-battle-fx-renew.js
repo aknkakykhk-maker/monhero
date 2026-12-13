@@ -850,7 +850,7 @@ const crashTrailSample = () => {
     const cs = document.getElementsByTagName('canvas');
     for (let k = 0; k < cs.length; k++) px += (cs[k].width || 0) * (cs[k].height || 0);
     out.c = Math.round(px / 100000) / 10;
-    if (document.querySelector('[data-xmas-novel="read"]')) out.layer = 'read';else if (document.querySelector('[data-xmas-novel]')) out.layer = 'book';else if (document.querySelector('[data-raid-jack-screen]')) out.layer = 'raid';else if (document.querySelector('[data-xmas-event]')) out.layer = 'event';
+    if (document.querySelector('[data-xmas-novel="read"]')) out.layer = 'read';else if (document.querySelector('[data-xmas-novel]')) out.layer = 'book';else if (document.querySelector('[data-raid-jack-screen]')) out.layer = 'raid';else if (document.querySelector('[data-xmas-event]')) out.layer = 'event';else if (document.querySelector('[data-assistant-life-screen]')) out.layer = 'life';else if (document.querySelector('[data-changelog-list]')) out.layer = 'notes';
   } catch (e) {}
   return out;
 };

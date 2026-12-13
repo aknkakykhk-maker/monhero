@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: 3bb751d60eb3e774
+// generated-sha256: b5d0470c3a0e66da
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -21616,6 +21616,9 @@ const crashTrailSample = () => {
     else if (document.querySelector('[data-xmas-novel]')) out.layer = 'book';
     else if (document.querySelector('[data-raid-jack-screen]')) out.layer = 'raid';
     else if (document.querySelector('[data-xmas-event]')) out.layer = 'event';
+    // HOME の上に開く器(画面の名前は HOME のまま・r1210-002 追記6): 助手ライフ・更新履歴の一覧(開くと部品が4000以上増える)
+    else if (document.querySelector('[data-assistant-life-screen]')) out.layer = 'life';
+    else if (document.querySelector('[data-changelog-list]')) out.layer = 'notes';
   } catch (e) {}
   return out;
 };
