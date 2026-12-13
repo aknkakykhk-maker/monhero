@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 9a7e80dc87367b64
+// source-sha256: 681beeb5c4df3bb4
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -78239,6 +78239,15 @@ const beatQuestEffOf = rate => {
   const x = Math.max(0, Math.min(1, (r - 0.15) / 0.75));
   return Math.round(Math.pow(x, 0.8) * 1000) / 1000;
 };
+const BEAT_QUEST_SAE = Object.freeze({
+  marv: 0.25,
+  just: 0.15
+});
+const beatQuestSaeOf = p => {
+  const marv = p && Number.isFinite(p.marv) ? Math.max(0, Math.min(1, p.marv)) : 0;
+  const just = p && Number.isFinite(p.just) ? Math.max(0, Math.min(marv, p.just)) : 0;
+  return BEAT_QUEST_SAE.marv * marv + BEAT_QUEST_SAE.just * just;
+};
 const BEAT_QUEST_RATE_W_SURE = Object.freeze({
   ...BEAT_QUEST_RATE_W,
   GREAT: 0.85,
@@ -78261,11 +78270,13 @@ const beatQuestPerfOf = (result, habit) => {
     if (c) jc[k] = c;
   }
   const full = n > 0 && !!result && result.fullCombo === true && result.cleared !== false;
+  const just = Math.min(marv, Math.max(0, Math.floor(Number(result && result.precise) || 0)));
   return {
     rate: n > 0 ? w / n : 0,
     crit: habit === 'crit' && n > 0 && marv / n >= BEAT_QUEST_CRIT_MARV,
     jc,
     marv: n > 0 ? Math.min(1, marv / n) : 0,
+    just: n > 0 ? Math.min(1, just / n) : 0,
     full
   };
 };
@@ -78477,7 +78488,7 @@ const beatQuestTurnApply = (st0, perf, techId) => {
         v: healed
       });
     } else {
-      const dmg = Math.round(m.atk * (t ? t.power : 10) * 0.5 * (0.5 + r) * habitMul * gearMul);
+      const dmg = Math.round(m.atk * (t ? t.power : 10) * 0.5 * (0.5 + r + beatQuestSaeOf(p)) * habitMul * gearMul);
       st.foe.hp = Math.max(0, st.foe.hp - dmg);
       st.dealt += dmg;
       const drain = !!(t && t.habit === 'drain' && r >= 0.6);
@@ -80384,6 +80395,7 @@ const beatQuestPredictAlly = (b, i, tech) => {
     base: 1,
     crit: tech.habit === 'crit',
     marv: 1,
+    just: 1,
     full: true
   }, tech.id);
   if (!lo || !hi) return null;
