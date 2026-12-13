@@ -277,6 +277,24 @@ const BEAT_QUEST_TIER_SHAPE = Object.freeze({
   2: Object.freeze({ light: 0.28, up16: 0.1, air: 0.08, accent: 0.6 }),
   3: Object.freeze({ light: 0.15, up16: 0.22, air: 0.14, accent: 0.8 }),
 });
+// 譜面の段 D(1〜5・小数あり)。攻める側(専用武器の技)と防ぐ側で同じ目盛り(専用武器の担当と 12/13 に合わせた・LEVEL-AND-TECH-PLAN.md §3-3・§13-4)。
+//   専用武器の技は表の段 t.dan に、戦う前の段 T を少し足す(D + (T−2)×0.5)。それ以外の技は ★ と段から D = (2T−1) + (★−2)。
+//   敵の大技(rank 4以上)は +1(社長「防御時は敵の攻撃の強さによって譜面むずくなる」)。1〜5 に収める
+const beatQuestTechDan = (t, tier = 2, foe = false) => {
+  const tt = Math.max(1, Math.min(3, Number(tier) || 2));
+  if (t && Number.isFinite(t.dan)) return Math.max(1, Math.min(5, t.dan + (tt - 2) * 0.5));
+  const big = foe && (Number(t && t.rank) || 1) >= 4;
+  return Math.max(1, Math.min(5, (2 * tt - 1) + (beatQuestTechStars(t || {}) - 2) + (big ? 1 : 0)));
+};
+// 段 D の形。BEAT_QUEST_TIER_SHAPE の 1・2・3 を D1・D3・D5 に置き、間は隣どうしを混ぜる
+const beatQuestShapeAt = (D) => {
+  const x = Math.max(1, Math.min(5, Number(D) || 3)), lo = Math.min(2, Math.floor((x - 1) / 2) + 1), hi = Math.min(3, lo + 1), u = Math.max(0, Math.min(1, (x - (2 * lo - 1)) / 2));
+  const a = BEAT_QUEST_TIER_SHAPE[lo], b = BEAT_QUEST_TIER_SHAPE[hi], out = {};
+  for (const k of Object.keys(a)) out[k] = a[k] + (b[k] - a[k]) * u;
+  return out;
+};
+// 防ぐ譜面の長さ(★1 は短く・★3 と大技は全部)
+const beatQuestFoeLen = (t) => ((Number(t && t.rank) || 1) >= 4 ? 1 : [1, 0.6, 0.8, 1][beatQuestTechStars(t || {})] || 1);
 // 型ごとの形の出やすさ
 const BEAT_QUEST_HABIT_CELLS = Object.freeze({
   eco: Object.freeze({ alt16: 4, alt8: 3, chord8: 2, tri: 2, off: 1 }),
@@ -287,11 +305,13 @@ const BEAT_QUEST_HABIT_CELLS = Object.freeze({
 });
 const beatQuestTechChart = (tech, songId, tier = 2, foe = false) => {
   const sec = beatQuestTechSection(tech, songId); if (!sec) return null;
-  const T = Math.max(1, Math.min(3, Number(tier) || 2));
+  // 敵の技は段 D(技の強さ)で濃さを決める。味方の今の技は戦う前の段のまま
+  const D = foe ? beatQuestTechDan(tech, tier, true) : 0;
+  const T = foe ? Math.max(1, Math.min(3, Math.round(1 + (D - 1) / 2))) : Math.max(1, Math.min(3, Number(tier) || 2));
   const rnd = beatQuestRng(beatQuestHash(`${tech.id}|${songId}|${T}|${foe ? 'f' : 'a'}`));
   const b = sec.beatMs, t0 = sec.startMs + BEAT_QUEST_TURN_LEAD_BEATS * b, tEnd = sec.endMs - b;
   const stars = beatQuestTechStars(tech), big = stars >= 3 || (Number(tech.rank) || 1) >= 4;
-  const shape = BEAT_QUEST_TIER_SHAPE[T];
+  const shape = foe ? beatQuestShapeAt(D) : BEAT_QUEST_TIER_SHAPE[T];
   const airP = T === 1 ? 0 : (T === 3 || big || foe ? shape.air : 0);
   const notes = [];
   const side = (l) => (l < 3 ? 0 : 1);
@@ -441,8 +461,8 @@ const beatQuestWithFx = (chart) => {
 
 // 演奏画面へ渡す「曲」(その技の短い譜面だけを持つ)。音は今週のボスの曲。atMs から鳴らし、playDurationMs で終わる
 // short … 削られた敵の技(②)。譜面の頭から6割だけ
-const beatQuestShortChart = (chart) => {
-  const cut = chart.section.startMs + (chart.section.endMs - chart.section.startMs) * 0.6;
+const beatQuestShortChart = (chart, frac = 0.6) => {
+  const cut = chart.section.startMs + (chart.section.endMs - chart.section.startMs) * frac;
   const notes = chart.notes.filter((n) => (Number(n.endTimeMs) || n.timeMs) <= cut);
   const fx = Array.isArray(chart.fx) ? chart.fx.filter((f) => f.at < cut - chart.section.beatMs * 3) : [];
   return { ...chart, notes: Object.freeze(notes), totalNotes: notes.length, durationMs: Math.round(cut), section: { ...chart.section, endMs: cut }, fx: Object.freeze(fx) };
@@ -453,7 +473,9 @@ const beatQuestTechSong = (tech, boss, tier, foe, diffId, short = false) => {
   // 手下戦の曲はモンヒロビートの曲ではないので、BGM の id で鳴らす(ジャケットは無し)
   const song = rs || (g && g.bgm ? { bgmTrackId: g.bgm, artwork: '' } : null);
   const full = beatQuestTechChart(tech, boss.songId, tier, foe);
-  const chart = beatQuestWithFx(full && short ? beatQuestShortChart(full) : full);
+  // 防ぐ譜面の長さは技の強さで(★1 60%・★2 80%・★3 と大技 全部)。弱った敵(short)はさらに短く
+  const frac = Math.min(foe ? beatQuestFoeLen(tech) : 1, short ? 0.6 : 1);
+  const chart = beatQuestWithFx(full && frac < 1 ? beatQuestShortChart(full, frac) : full);
   if (!song || !chart) return null;
   // 演奏は最後のノーツのすぐあとで終える(r1211-036・間を空けずに戦いの画面へ戻る)
   return {

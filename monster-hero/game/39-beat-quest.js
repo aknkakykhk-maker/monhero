@@ -1659,6 +1659,24 @@ const BEAT_QUEST_TIER_SHAPE = Object.freeze({
     accent: 0.8
   })
 });
+const beatQuestTechDan = (t, tier = 2, foe = false) => {
+  const tt = Math.max(1, Math.min(3, Number(tier) || 2));
+  if (t && Number.isFinite(t.dan)) return Math.max(1, Math.min(5, t.dan + (tt - 2) * 0.5));
+  const big = foe && (Number(t && t.rank) || 1) >= 4;
+  return Math.max(1, Math.min(5, 2 * tt - 1 + (beatQuestTechStars(t || {}) - 2) + (big ? 1 : 0)));
+};
+const beatQuestShapeAt = D => {
+  const x = Math.max(1, Math.min(5, Number(D) || 3)),
+    lo = Math.min(2, Math.floor((x - 1) / 2) + 1),
+    hi = Math.min(3, lo + 1),
+    u = Math.max(0, Math.min(1, (x - (2 * lo - 1)) / 2));
+  const a = BEAT_QUEST_TIER_SHAPE[lo],
+    b = BEAT_QUEST_TIER_SHAPE[hi],
+    out = {};
+  for (const k of Object.keys(a)) out[k] = a[k] + (b[k] - a[k]) * u;
+  return out;
+};
+const beatQuestFoeLen = t => (Number(t && t.rank) || 1) >= 4 ? 1 : [1, 0.6, 0.8, 1][beatQuestTechStars(t || {})] || 1;
 const BEAT_QUEST_HABIT_CELLS = Object.freeze({
   eco: Object.freeze({
     alt16: 4,
@@ -1699,14 +1717,15 @@ const BEAT_QUEST_HABIT_CELLS = Object.freeze({
 const beatQuestTechChart = (tech, songId, tier = 2, foe = false) => {
   const sec = beatQuestTechSection(tech, songId);
   if (!sec) return null;
-  const T = Math.max(1, Math.min(3, Number(tier) || 2));
+  const D = foe ? beatQuestTechDan(tech, tier, true) : 0;
+  const T = foe ? Math.max(1, Math.min(3, Math.round(1 + (D - 1) / 2))) : Math.max(1, Math.min(3, Number(tier) || 2));
   const rnd = beatQuestRng(beatQuestHash(`${tech.id}|${songId}|${T}|${foe ? 'f' : 'a'}`));
   const b = sec.beatMs,
     t0 = sec.startMs + BEAT_QUEST_TURN_LEAD_BEATS * b,
     tEnd = sec.endMs - b;
   const stars = beatQuestTechStars(tech),
     big = stars >= 3 || (Number(tech.rank) || 1) >= 4;
-  const shape = BEAT_QUEST_TIER_SHAPE[T];
+  const shape = foe ? beatQuestShapeAt(D) : BEAT_QUEST_TIER_SHAPE[T];
   const airP = T === 1 ? 0 : T === 3 || big || foe ? shape.air : 0;
   const notes = [];
   const side = l => l < 3 ? 0 : 1;
@@ -2073,8 +2092,8 @@ const beatQuestWithFx = chart => {
   if (!chart || !Array.isArray(chart.fx) || !chart.fx.length || typeof rhythmScrollFxChart !== 'function') return chart;
   return rhythmScrollFxChart(chart, chart.fx);
 };
-const beatQuestShortChart = chart => {
-  const cut = chart.section.startMs + (chart.section.endMs - chart.section.startMs) * 0.6;
+const beatQuestShortChart = (chart, frac = 0.6) => {
+  const cut = chart.section.startMs + (chart.section.endMs - chart.section.startMs) * frac;
   const notes = chart.notes.filter(n => (Number(n.endTimeMs) || n.timeMs) <= cut);
   const fx = Array.isArray(chart.fx) ? chart.fx.filter(f => f.at < cut - chart.section.beatMs * 3) : [];
   return {
@@ -2097,7 +2116,8 @@ const beatQuestTechSong = (tech, boss, tier, foe, diffId, short = false) => {
     artwork: ''
   } : null);
   const full = beatQuestTechChart(tech, boss.songId, tier, foe);
-  const chart = beatQuestWithFx(full && short ? beatQuestShortChart(full) : full);
+  const frac = Math.min(foe ? beatQuestFoeLen(tech) : 1, short ? 0.6 : 1);
+  const chart = beatQuestWithFx(full && frac < 1 ? beatQuestShortChart(full, frac) : full);
   if (!song || !chart) return null;
   return {
     song: Object.freeze({
@@ -4320,7 +4340,8 @@ const beatQuestPredictFoe = b => {
     v: each(l),
     lo: each(g),
     hit,
-    stars: typeof beatQuestTechStars === 'function' ? beatQuestTechStars(t) : 1
+    stars: typeof beatQuestTechStars === 'function' ? beatQuestTechStars(t) : 1,
+    dan: typeof beatQuestTechDan === 'function' ? beatQuestTechDan(t, bb.tier, true) : 3
   };
 };
 const BEAT_QUEST_TURN_LIVE = {
@@ -4330,8 +4351,10 @@ const BEAT_QUEST_TURN_LIVE = {
   n: 0,
   w: 0,
   logAt: -1,
-  on: null
+  on: null,
+  playing: false
 };
+const beatQuestQuietLoading = () => !!BEAT_QUEST_TURN_LIVE.playing;
 const beatQuestTurnLiveStart = (q, logAt) => {
   Object.assign(BEAT_QUEST_TURN_LIVE, {
     q,
@@ -4408,7 +4431,10 @@ const BEAT_QUEST_VIEW_CSS = `
 .bqv-next{border:2px solid #ef4444;background:#3b0d14}
 .bqv-next small{color:#fca5a5}
 .bqv-next b{display:flex;gap:4px;font-size:13px;font-weight:900;white-space:nowrap;overflow:hidden;min-width:0}
-.bqv-next b i.st{margin-left:auto;font-style:normal;font-size:11px;color:#fbbf24;flex:0 0 auto}
+.bqv-dan{margin-left:auto;display:inline-flex;align-items:flex-end;gap:2px;flex:0 0 auto;font-style:normal}
+.bqv-dan span{width:4px;border-radius:2px;background:#4b4370}
+.bqv-dan span:nth-child(1){height:5px}.bqv-dan span:nth-child(2){height:7px}.bqv-dan span:nth-child(3){height:9px}.bqv-dan span:nth-child(4){height:11px}.bqv-dan span:nth-child(5){height:13px}
+.bqv-dan span.on{background:#f87171}
 .bqv-mem .bqv-bar i.pred{position:absolute;top:0;bottom:0;background:repeating-linear-gradient(45deg,#f87171 0 3px,#7f1d1d 3px 6px);border-radius:0}
 .bqv-mem .bqv-bar i.pred.lo{background:repeating-linear-gradient(45deg,#fca5a5 0 3px,#b91c1c 3px 6px)}
 .bqv-chip.danger{border-color:#ef4444;background:#7f1d1d;color:#fff}
@@ -4497,7 +4523,34 @@ main[data-rhythm-quest-back] [data-rhythm-lane-svg]>polygon:first-of-type{fill-o
 main[data-rhythm-quest-back] [data-rhythm-lane-svg]>polygon[fill="url(#rhythmLaneSvgFill)"]{fill-opacity:.75}
 main[data-rhythm-quest-back] [data-rhythm-hud-left],main[data-rhythm-quest-back] [data-rhythm-hud-songline],main[data-rhythm-quest-back] [data-rhythm-life],main[data-rhythm-quest-back] [data-rhythm-song-clock],main[data-rhythm-quest-back] [data-rhythm-luck]{visibility:hidden}
 .bqv-back .bqv-faint{position:absolute;inset:0;display:flex;flex-direction:column;opacity:.32}
-.bqv-back .bqv-mem .st,.bqv-back .bqv-mem .marks,.bqv-back .bqv-mem .gear,.bqv-back .bqv-mem .r1 small,.bqv-back .bqv-mem .r1 b,.bqv-back .bqv-g .lb,.bqv-back .bqv-g+.bqv-g,.bqv-back .bqv-order,.bqv-back .bqv-foe .info,.bqv-back .bqv-low{display:none}
+.bqv-back .bqv-faint .artbox{animation:bqvGone .3s ease-out both}
+.bqv-stage{position:absolute;inset:0;z-index:6;pointer-events:none}
+.bqv-stage .foe,.bqv-stage .hero{position:absolute;top:calc(74px + var(--mh-sa-top,0px));width:40%;height:28%;display:flex;align-items:flex-end;justify-content:center}
+.bqv-stage .foe{left:0;animation:bqvInL .35s ease-out both}
+.bqv-stage .hero{right:0;animation:bqvInR .35s ease-out both}
+.bqv-stage img{max-width:100%;max-height:100%;object-fit:contain;filter:drop-shadow(0 4px 6px rgba(0,0,0,.6))}
+.bqv-stage .hero .art{max-width:100%;max-height:100%;width:auto;height:100%;object-fit:contain;transform:scaleX(-1)}
+.bqv-stage .hero.many{flex-direction:column;align-items:flex-end;justify-content:flex-start;gap:2px}
+.bqv-stage .hero.many .one{height:32%;display:flex;justify-content:flex-end}
+.bqv-stage.wide .foe,.bqv-stage.wide .hero{top:auto;bottom:6%;width:26%;height:55%}
+/* コンボの字が味方の絵に重ならないよう、置き場が「自動・上」のときだけ動かす(遊び手が左・右・真ん中を選んでいればそのまま) */
+main[data-rhythm-quest-back] [data-rhythm-combo-box][data-combo-pos="AUTO"],main[data-rhythm-quest-back] [data-rhythm-combo-box][data-combo-pos="HUD"]{left:3%;right:auto;top:42%}
+main[data-rhythm-quest-back] [data-rhythm-combo-box][data-combo-wide="1"][data-combo-pos="AUTO"],main[data-rhythm-quest-back] [data-rhythm-combo-box][data-combo-wide="1"][data-combo-pos="HUD"]{left:auto;right:3%;top:20%}
+@keyframes bqvInL{0%{transform:translateX(-40%);opacity:0}100%{transform:none;opacity:1}}
+@keyframes bqvInR{0%{transform:translateX(40%);opacity:0}100%{transform:none;opacity:1}}
+/* レーンは奥からせり上がる(位置を測るのに響かないよう transform は使わず、下から見せていく) */
+main[data-rhythm-quest-back] [data-rhythm-play-area]{animation:bqvLaneRise .45s cubic-bezier(.2,.9,.3,1) both}
+@keyframes bqvLaneRise{0%{clip-path:inset(70% 0 0 0);opacity:0}100%{clip-path:inset(0 0 0 0);opacity:1}}
+/* 戦いの画面から演奏へ: 演奏の奥に敷いた戦いの画面が、押した瞬間の見た目(くっきり)から薄くなる。演奏から戻ったら、フィニッシュのあとに敵と味方が左右から戻る */
+.bqv-back .bqv-faint{animation:bqvFaint .45s ease-out both}
+@keyframes bqvFaint{0%{opacity:1}100%{opacity:.32}}
+.bqv-entering .bqv-R{animation:bqvInL .35s ease-out both}
+.bqv-entering .bqv-L{animation:bqvInR .35s ease-out both}
+.bqv-entering .bqv-panel{animation:bqvInB .35s ease-out both}
+@keyframes bqvInB{0%{transform:translateY(100%);opacity:0}100%{transform:none;opacity:1}}
+/* 演奏の間は細かい字を出さない。並びは押した瞬間の戦いの画面と同じまま(跳ねない)、字だけ薄くなって消える */
+.bqv-back .bqv-mem .st,.bqv-back .bqv-mem .marks,.bqv-back .bqv-mem .gear,.bqv-back .bqv-mem .r1 small,.bqv-back .bqv-mem .r1 b,.bqv-back .bqv-g .lb,.bqv-back .bqv-g+.bqv-g,.bqv-back .bqv-order,.bqv-back .bqv-foe .info,.bqv-back .bqv-low{animation:bqvGone .4s ease-out both}
+@keyframes bqvGone{0%{opacity:1}100%{opacity:0}}
 .bqv-band{position:absolute;z-index:7;left:calc(8px + var(--mh-sa-left,0px));right:calc(64px + var(--mh-sa-right,0px));top:calc(6px + var(--mh-sa-top,0px));display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:14px;border:1px solid #ef4444;background:rgba(15,12,34,.88)}
 .bqv-band.foe{border-color:#7dd3fc}
 .bqv-band.wide{right:auto;width:min(420px,42%)}
@@ -4529,6 +4582,18 @@ const useBeatQuestWideView = () => {
     };
   }, []);
   return mq;
+};
+const BeatQuestDanPips = ({
+  d
+}) => {
+  const n = Math.max(1, Math.min(5, Math.round(Number(d) || 1)));
+  return React.createElement("i", {
+    className: "bqv-dan",
+    "aria-label": `譜面の段 ${n}`
+  }, [1, 2, 3, 4, 5].map(k => React.createElement("span", {
+    key: k,
+    className: k <= n ? 'on' : ''
+  })));
 };
 const BeatQuestFoeCard = ({
   b,
@@ -4627,9 +4692,9 @@ const BeatQuestFoeCard = ({
   }, React.createElement("small", null, "ダメージ予測"), React.createElement("b", null, "技を選ぶと出る")), React.createElement("div", {
     "data-beat-quest-foe-next": true,
     className: "bqv-next"
-  }, React.createElement("small", null, "次の行動"), fp ? React.createElement(React.Fragment, null, React.createElement("b", null, fp.t.name, React.createElement("i", {
-    className: "st"
-  }, '★'.repeat(fp.stars || 1))), React.createElement("div", {
+  }, React.createElement("small", null, "次の行動"), fp ? React.createElement(React.Fragment, null, React.createElement("b", null, fp.t.name, React.createElement(BeatQuestDanPips, {
+    d: fp.dan
+  })), React.createElement("div", {
     className: "pd"
   }, React.createElement("span", null, fp.target === 'all' ? '全員に' : `${b.members[fp.aim] ? b.members[fp.aim].name || beatQuestMonName(b.members[fp.aim].sp) : ''}に`), React.createElement("span", null, "−", React.createElement("em", null, fp.lo < fp.v ? `${fp.lo}〜${fp.v}` : fp.v), fp.target === 'all' ? 'ずつ' : ''))) : React.createElement(React.Fragment, null, React.createElement("b", null, "—"), React.createElement("div", {
     className: "pd"
@@ -4824,6 +4889,13 @@ const BEAT_QUEST_BACK_ORBS = 10,
 const BeatQuestPlayBack = ({
   quest
 }) => {
+  React.useEffect(() => {
+    BEAT_QUEST_TURN_LIVE.playing = true;
+    return () => {
+      BEAT_QUEST_TURN_LIVE.playing = false;
+      BEAT_QUEST_TURN_LIVE.back = true;
+    };
+  }, []);
   const st = typeof useBeatQuestStore === 'function' ? useBeatQuestStore() : null;
   const b = st && st.battle;
   if (!b) return null;
@@ -4831,6 +4903,9 @@ const BeatQuestPlayBack = ({
     i: 0
   };
   const pred = !quest.foe && quest.techId && b.members[now.i] ? beatQuestPredictAlly(b, now.i, beatQuestTechById(b.members[now.i].sp, quest.techId)) : null;
+  const wide = useBeatQuestWideView();
+  const fp = quest.foe ? beatQuestPredictFoe(b) : null;
+  const heroes = !quest.foe ? [now.i] : fp && fp.target === 'one' ? [fp.aim] : b.members.map((m, i) => m.hp > 0 ? i : -1).filter(i => i >= 0);
   return React.createElement("div", {
     "data-beat-quest-back": true,
     "aria-hidden": "true",
@@ -4853,7 +4928,31 @@ const BeatQuestPlayBack = ({
     showLog: false
   })), React.createElement("i", {
     className: "bqv-dim"
-  }));
+  }), React.createElement("div", {
+    "data-beat-quest-stage": true,
+    className: `bqv-stage${wide ? ' wide' : ''}`
+  }, React.createElement("div", {
+    className: "foe"
+  }, React.createElement("img", {
+    src: beatQuestMonImg(b.foe.sp),
+    alt: "",
+    draggable: false
+  })), heroes.length === 1 ? React.createElement("div", {
+    className: "hero",
+    "data-i": heroes[0]
+  }, React.createElement(BeatQuestSceneArt, {
+    m: b.members[heroes[0]],
+    className: "art"
+  })) : React.createElement("div", {
+    className: "hero many"
+  }, heroes.map(i => React.createElement("div", {
+    key: i,
+    className: "one",
+    "data-i": i
+  }, React.createElement(BeatQuestSceneArt, {
+    m: b.members[i],
+    className: "art"
+  }))))));
 };
 const BeatQuestPlayFront = ({
   quest
@@ -4872,9 +4971,11 @@ const BeatQuestPlayFront = ({
     const nums = fx ? [...fx.querySelectorAll('b')] : [];
     const hpBar = root.querySelector('[data-beat-quest-band-hp] i.cur'),
       hpNum = root.querySelector('[data-beat-quest-band-hp-num]');
-    const art = root.querySelector('.bqv-band .face');
-    const runB = runRef.current ? runRef.current.querySelector('b') : null;
     const main = root.closest('main');
+    const runB = runRef.current ? runRef.current.querySelector('b') : null;
+    const stage = main ? main.querySelector('[data-beat-quest-stage]') : null;
+    const art = stage ? stage.querySelector('.foe') : root.querySelector('.bqv-band .face');
+    const heroEls = stage ? [...stage.querySelectorAll('.hero, .hero .one')].filter(x => !x.classList.contains('many')) : [];
     const party = main ? main.querySelector('[data-beat-quest-back] .bqv-party') : null;
     let ko = 0,
       kn = 0;
@@ -4894,27 +4995,68 @@ const BeatQuestPlayFront = ({
       const L = BEAT_QUEST_TURN_LIVE;
       const color = BEAT_QUEST_JUDGE_COLOR[judgment] || '#fff';
       const rr = root.getBoundingClientRect();
-      const tgt = quest.foe ? party : art;
+      const hero = heroEls.length ? heroEls[L.n % heroEls.length] : party;
+      const tgt = quest.foe ? hero : art;
+      const src = quest.foe ? art : hero;
       if (!tgt || typeof tgt.animate !== 'function') return;
-      const t = tgt.getBoundingClientRect();
-      const tx = t.left - rr.left + t.width / 2,
-        ty = t.top - rr.top + t.height * (quest.foe ? 0.3 : 0.5);
-      const fromX = quest.foe ? art ? art.getBoundingClientRect().left - rr.left + art.getBoundingClientRect().width / 2 : rr.width / 2 : rr.width / 2 + L.n * 37 % 120 - 60;
-      const fromY = quest.foe ? art ? art.getBoundingClientRect().top - rr.top + art.getBoundingClientRect().height / 2 : 40 : rr.height - 90;
+      const ctr = el => {
+        const r = el.getBoundingClientRect();
+        return [r.left - rr.left + r.width / 2, r.top - rr.top + r.height * 0.55, r];
+      };
+      const [tx, ty, t] = ctr(tgt);
+      const [fromX, fromY] = src ? ctr(src) : [rr.width / 2, rr.height - 90];
+      const good = judgment !== 'MISS' && judgment !== 'BAD',
+        amp = judgment === 'MARVELOUS' ? 1 : judgment === 'EXCELLENT' ? 0.85 : judgment === 'GREAT' ? 0.65 : 0.45;
+      if (good && src && typeof src.animate === 'function') keep(src.animate([{
+        transform: 'translateX(0)'
+      }, {
+        transform: `translateX(${quest.foe ? 10 : -14 * amp}px)`
+      }, {
+        transform: 'translateX(0)'
+      }], {
+        duration: 200,
+        easing: 'ease-out'
+      }));
+      if (good && !quest.foe) keep(tgt.animate([{
+        transform: 'translateX(0)'
+      }, {
+        transform: `translateX(${-8 * amp}px) scale(${1 - 0.04 * amp})`,
+        offset: 0.4
+      }, {
+        transform: 'translateX(0)'
+      }], {
+        duration: 260,
+        delay: 300,
+        easing: 'ease-out'
+      }));
+      if (quest.foe && !good) keep(tgt.animate([{
+        transform: 'translateX(0)'
+      }, {
+        transform: 'translateX(10px)',
+        offset: 0.4
+      }, {
+        transform: 'translateX(0)'
+      }], {
+        duration: 260,
+        delay: 300,
+        easing: 'ease-out'
+      }));
       if (judgment !== 'MISS' && judgment !== 'BAD') {
         const o = orbs[ko++ % orbs.length];
         if (o) {
           o.style.setProperty('--c', quest.foe ? '#7dd3fc' : color);
           const sz = judgment === 'MARVELOUS' ? 1.3 : judgment === 'EXCELLENT' ? 1.1 : judgment === 'GREAT' ? 0.9 : 0.7;
+          const ex = quest.foe ? fromX + (tx - fromX) * 0.82 : tx,
+            ey = quest.foe ? fromY + (ty - fromY) * 0.82 : ty;
           keep(o.animate([{
             transform: `translate(${fromX}px,${fromY}px) scale(${sz})`,
             opacity: 1
           }, {
-            transform: `translate(${tx}px,${ty}px) scale(${sz * 0.7})`,
+            transform: `translate(${ex}px,${ey}px) scale(${sz * 0.7})`,
             opacity: 1,
             offset: 0.85
           }, {
-            transform: `translate(${tx}px,${ty}px) scale(${sz * 1.6})`,
+            transform: `translate(${ex}px,${ey}px) scale(${sz * (quest.foe ? 2.6 : 1.6)})`,
             opacity: 0
           }], {
             duration: 380,
@@ -4924,12 +5066,11 @@ const BeatQuestPlayFront = ({
       }
       if (!quest.foe && v > 0) {
         const n = nums[kn++ % nums.length];
-        const rb = runRef.current ? runRef.current.getBoundingClientRect() : null;
-        const nx = rb ? rb.left - rr.left - 10 : tx + 30,
-          ny = rb ? rb.top - rr.top + rb.height + 4 : ty + 30;
+        const nx = tx - 12,
+          ny = t.top - rr.top + 10;
         if (n) {
-          n.textContent = `+${Math.max(1, Math.round(v))}`;
-          const dx = -(L.n * 29 % 24);
+          n.textContent = String(Math.max(1, Math.round(v)));
+          const dx = L.n * 29 % 40 - 20;
           keep(n.animate([{
             transform: `translate(${nx + dx}px,${ny + 10}px) scale(.6)`,
             opacity: 0
@@ -5417,12 +5558,28 @@ const BeatQuestBattle = ({
   const [scene, setScene] = React.useState(sceneWant);
   const [total, setTotal] = React.useState(false);
   React.useEffect(() => {
+    if (typeof beatQuestBakeArt !== 'function') return;
+    b.members.forEach(m => {
+      if (m && Array.isArray(m.colors) && m.colors.some(Boolean)) beatQuestBakeArt('body', m.sp, m.colors, 280).catch(() => {});
+    });
+  }, [b.members.map(m => m.sp).join('|')]);
+  const [entering, setEntering] = React.useState(false);
+  React.useEffect(() => {
+    if (!entering) return undefined;
+    const t = setTimeout(() => setEntering(false), 400);
+    return () => clearTimeout(t);
+  }, [entering]);
+  React.useEffect(() => {
     if (sceneWant) setScene(true);
   }, [sceneKey]);
   const sceneDone = () => {
     BEAT_QUEST_SCENE_SEEN.key = sceneKey;
     setScene(false);
     setTotal(true);
+    if (BEAT_QUEST_TURN_LIVE.back) {
+      BEAT_QUEST_TURN_LIVE.back = false;
+      setEntering(true);
+    }
   };
   const panel = React.createElement("div", {
     className: "bqv-panel"
@@ -5515,7 +5672,7 @@ const BeatQuestBattle = ({
     "data-mh-screen": true,
     "data-beat-quest": true,
     "data-beat-quest-battle": true,
-    className: "mhbq"
+    className: `mhbq${entering ? ' bqv-entering' : ''}`
   }, React.createElement("style", null, BEAT_QUEST_CSS + BEAT_QUEST_BATTLE_CSS + BEAT_QUEST_VIEW_CSS + BEAT_QUEST_TOTAL_CSS), React.createElement("div", {
     style: {
       padding: '8px 16px 0'
