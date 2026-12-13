@@ -598,7 +598,7 @@ const beatQuestTurnApply = (st0, perf, techId) => {
       st.foe.hp = Math.max(0, st.foe.hp - dmg); st.dealt += dmg;
       const drain = !!(t && t.habit === 'drain' && r >= 0.6);
       if (drain) st.foe.drained = true;
-      st.log.push({ k: 'ally', i: now.i, tech: t ? t.name : '', habit: t ? t.habit : '', rate: Math.round(raw * 100), v: dmg, ...(p.jc ? { jc: p.jc } : {}), ...(p.crit ? { crit: true } : {}), ...(drain ? { drain: true } : {}), ...(streak ? { streak } : {}) });
+      st.log.push({ k: 'ally', i: now.i, tech: t ? t.name : '', id: t ? t.id : '', habit: t ? t.habit : '', rate: Math.round(raw * 100), v: dmg, ...(p.jc ? { jc: p.jc } : {}), ...(p.crit ? { crit: true } : {}), ...(drain ? { drain: true } : {}), ...(streak ? { streak } : {}) });
     }
   } else {
     const t = beatQuestFoeTechNow(st); const target = beatQuestTechTarget(t);
@@ -746,8 +746,8 @@ const BEAT_QUEST_GEAR_BASES = Object.freeze([
   Object.freeze({ id: 'heavy_shield', slot: 'charm', rarity: 'R', name: '重い盾', fx: { guardUp: 0.15, atk: -0.2 }, gain: '防ぎ +15%', cost: '攻撃 −20%' }),
   Object.freeze({ id: 'gamble_ring', slot: 'deco', rarity: 'R', name: '賭けの指輪', fx: { gamble: 1 }, gain: '成績95%以上でダメージ +60%', cost: '未満は半分' }),
   Object.freeze({ id: 'heal_flower', slot: 'charm', rarity: 'R', name: '癒しの花', fx: { healer: 1 }, gain: '技で全員の体力が戻る', cost: '攻撃できない' }),
-  Object.freeze({ id: 'mu_horn', slot: 'deco', rarity: 'L', name: 'ムーの角笛', fx: { gutsUp: 1.5, foeHurt: 0.2 }, gain: 'ガッツの戻り 1.5倍', cost: '敵の技の傷 +20%' }),
-  Object.freeze({ id: 'cursed_mask', slot: 'deco', rarity: 'L', name: '呪いの仮面', fx: { drop: 1, foeHurt: 0.3 }, gain: '落とし物の候補が1つ増える', cost: '敵の技の傷 +30%(呪い)' }),
+  Object.freeze({ id: 'mu_horn', slot: 'deco', rarity: 'L', name: 'ムーの角笛', fx: { gutsUp: 1.5, foeHurt: 0.2 }, gain: 'ガッツの戻り 1.5倍', cost: '敵の技のダメージ +20%' }),
+  Object.freeze({ id: 'cursed_mask', slot: 'deco', rarity: 'L', name: '呪いの仮面', fx: { drop: 1, foeHurt: 0.3 }, gain: '落とし物の候補が1つ増える', cost: '敵の技のダメージ +30%(呪い)' }),
   // 打楽器の組(セット・設計書 §A-5・2026-12-13 窓口の判断 r1211-038 追記13)。1品はレア(U)・攻撃 +5%。組の効き目は BEAT_QUEST_SETS
   Object.freeze({ id: 'drum_stick', slot: 'weapon', rarity: 'U', name: '太鼓のばち', fx: { atk: 0.05 }, gain: '攻撃 +5%', cost: '', set: 'perc' }),
   Object.freeze({ id: 'stone_pendant', slot: 'charm', rarity: 'U', name: '石の胸飾り', fx: { atk: 0.05 }, gain: '攻撃 +5%', cost: '', set: 'perc' }),
