@@ -86,7 +86,7 @@ server.listen(PORT, async () => {
     await page.waitForTimeout(3000); await shot('pick-species');
     await page.evaluate(() => { const s = document.querySelector('[data-beat-quest-pick]'); s && s.lastElementChild && s.lastElementChild.scrollIntoView({ block: 'end' }); });
     await page.waitForTimeout(3000); await shot('pick-end');
-    for (const el of ['water', 'earth']) {
+    for (const el of ['light', 'dark']) {
       await page.evaluate((e) => document.querySelector(`[data-beat-quest-pick-el-item="${e}"]`).click(), el);
       await page.waitForTimeout(3000); await shot(`pick-${el}`);
     }
