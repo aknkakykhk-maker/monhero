@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: fd158b9b3090f12d
+// source-sha256: 5b9bbc3474a95a0c
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -36503,7 +36503,7 @@ const crashTrailSample = () => {
     const cs = document.getElementsByTagName('canvas');
     for (let k = 0; k < cs.length; k++) px += (cs[k].width || 0) * (cs[k].height || 0);
     out.c = Math.round(px / 100000) / 10;
-    if (document.querySelector('[data-xmas-novel="read"]')) out.layer = 'read';else if (document.querySelector('[data-xmas-novel]')) out.layer = 'book';else if (document.querySelector('[data-raid-jack-screen]')) out.layer = 'raid';else if (document.querySelector('[data-xmas-event]')) out.layer = 'event';
+    if (document.querySelector('[data-xmas-novel="read"]')) out.layer = 'read';else if (document.querySelector('[data-xmas-novel]')) out.layer = 'book';else if (document.querySelector('[data-raid-jack-screen]')) out.layer = 'raid';else if (document.querySelector('[data-xmas-event]')) out.layer = 'event';else if (document.querySelector('[data-assistant-life-screen]')) out.layer = 'life';else if (document.querySelector('[data-changelog-list]')) out.layer = 'notes';
   } catch (e) {}
   return out;
 };
@@ -349943,6 +349943,15 @@ const CardCupPrizePanel = ({
   }, jaWrap(msg)));
 };
 const DEBUG_TRIALS = [{
+  id: 'beat_quest_preview',
+  added: '2026-12-13',
+  area: 'モンヒロビート',
+  key: 'mh_beat_quest_preview_proto',
+  on: '1',
+  title: '🎵 ビートクエストを試す',
+  note: 'モンヒロビートの「ダンジョン」「無限回廊」の2枚が1枚の入口にまとまり、開くとビートクエストを選べます。切にすると今の2枚に戻ります(遊んだ記録は残ります)',
+  when: 'モンヒロビートを開き直したときから'
+}, {
   id: 'rhythm_mon_ab1',
   added: '2026-10-27',
   area: 'モンヒロビート',
