@@ -12,6 +12,8 @@ const BEAT_QUEST_RELEASE = false;
 // 体験版(r1212-001 追記「体験版は装備なし」)。真のあいだは装備の入口(クエストの画面の「装備」の札)を出さず、戦いの合間の落とし物も出さない。
 //   装備まわりは別の会話が印を切ったまま作っている。装備を出すときにこれを偽にする
 const BEAT_QUEST_TRIAL_NO_GEAR = true;
+// 題字のロゴ(英字「BeatQuest」・社長の元絵を余白を切って 800 幅に整えた物・r1213-001 追記34)。使う所: モード選びの帯・入口の画面の上の題・物語の始まりの題字
+const BEAT_QUEST_LOGO_ART = 'images/ui/beat-quest-logo.webp';
 
 const BEAT_QUEST_PARTY_KEY = 'mh_beat_quest_party_v1';
 const BEAT_QUEST_BEST_KEY = 'mh_beat_quest_best_v1';
