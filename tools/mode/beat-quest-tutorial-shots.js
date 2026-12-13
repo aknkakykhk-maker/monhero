@@ -116,7 +116,9 @@ const coachNow = () => { const el = document.querySelector('[data-beat-quest-coa
       // 案内は 200ms ごとに探して出るので、押す前に毎回少し待つ(先に押すと次の案内が出ない)
       { await page.waitForTimeout(1200); id = await shotCoach('第1話の戦い'); } // 前の案内が残っている間も待つ
       await page.evaluate(() => {
-        const q = (s) => document.querySelector(s);
+        // 演出が上に重なっている物は押さない(遊ぶ人も押せない。押すと案内が出る前に進んでしまう)
+        const q = (s) => { const el = document.querySelector(s); if (!el) return null; const r = el.getBoundingClientRect(); const t = document.elementFromPoint(r.left + r.width / 2, r.top + Math.min(r.height / 2, 24)); return t && (el.contains(t) || t.contains(el)) ? el : null; };
+        const cover = document.querySelector('[data-beat-quest-scene]'); if (cover) { cover.click(); return; }
         if (q('[data-beat-quest-guard]')) { q('[data-beat-quest-guard]').click(); return; }
         const atk = q('[data-beat-quest-attack]');
         if (atk && atk.disabled) { const t = q('[data-beat-quest-techs] .bqv-tech:not([disabled])'); if (t) t.click(); return; }
