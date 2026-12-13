@@ -3,6 +3,7 @@
 //   node tools/mode/beat-quest-story-browser-check.js                 … 確かめるだけ
 //   SHOT_DIR=<フォルダ> node tools/mode/beat-quest-story-browser-check.js … 止め絵も撮る(縦 390×844)
 //   SHOT_W=320 SHOT_H=568 を付けると、その大きさで撮る
+//   BQ_CH=2 … 第2章(2026-12-13)。止め絵は各話の始まりと章のボスの前・終わり
 //   見ること:
 //   ① ビートクエストの見る印(mh_beat_quest_preview_proto)を入れた端末で、回想の「ビートクエスト」に第1話〜第10話が並び、開ける
 //   ② 各話を最後まで送れる(途中で止まらない・画面のエラーが無い)
@@ -27,14 +28,24 @@ const asSrc = fs.readFileSync(path.join(ROOT, 'monster-hero/data/assistants.js')
 // beatQuestStoryScript は1行(beatQuestStoryLines を呼ぶだけ・r1213-005 で曲と背景を付けた)なので、その行の終わりまでを切り出す
 const block = (asSrc.match(/\/\/ <beat-quest-story-ch1>[\s\S]*?\nconst beatQuestStoryScript[^\n]*\n/) || [])[0];
 if (!block) { console.log('NG: data/assistants.js に BEAT_QUEST_STORY_CH1 と beatQuestStoryScript が無い'); process.exit(1); }
-const box = {}; vm.runInNewContext(`${block}\nthis.CH=BEAT_QUEST_STORY_CH1; this.scriptOf=beatQuestStoryScript;`, box);
+const CHN = Number(process.env.BQ_CH) || 1;
+const box = {}; vm.runInNewContext(`${block}\nthis.CH=BEAT_QUEST_STORY_CH${CHN}; this.base=(beatQuestStoryChapters().slice(0, ${CHN - 1}).reduce((a, c) => a + c.episodes.length, 0)); this.scriptAll=beatQuestStoryScript;`, box);
 const CH = box.CH;
+box.scriptOf = (no) => box.scriptAll(box.base + no); // 章の中の話の番号 → 通し番号
 const EPS = CH.episodes.map((e) => e.no);
-const IDS = EPS.map((n) => `bq_ch1_ep${n}`);
+const IDS = EPS.map((n) => `bq_ch${CHN}_ep${n}`);
 // 止め絵: [話, 行の番号, 名前]
 const s1 = box.scriptOf(1), s10 = box.scriptOf(10);
 const idxOf = (script, fn) => script.findIndex(fn);
-const SHOTS = [
+const bossIdx = (no) => { const ep = CH.episodes.find((e) => e.no === no); const b = ep && ep.boss && ep.boss[0]; const sc = box.scriptOf(no); return b ? sc.findIndex((l) => (l.t || l.fxText) === (b.t || b.fxText)) : -1; };
+const SHOTS = CHN > 1 ? [
+  [1, 0, 'out-first'],
+  ...CH.episodes.map((e) => [e.no, e.no === 1 ? CH.out0.length : (e.card || []).length, `ep${e.no}-start`]),
+  [1, idxOf(s1, (l) => l.bandBig), 'ep1-card'],
+  [10, bossIdx(10), 'ep10-boss'],
+  [10, s10.length - CH.outEnd.length - 1, 'ep10-end'],
+  [10, s10.length - 1, 'outend-last'],
+] : [
   [1, 0, 'out0-first'],
   [1, idxOf(s1, (l) => /あたしぢゃん/.test(l.t || '')), 'out0-lookalike'],
   [1, idxOf(s1, (l) => l.bandBig), 'out0-title'],
@@ -97,9 +108,10 @@ const SHOTS = [
         // 「遊びの案内」は話の札がそのまま並ぶ。ほかのジャンルはまとまり(beat_quest)の札を押してから並ぶ
         await page.evaluate(() => document.querySelector('[data-event-replay-group="beat_quest"]')?.click());
         await page.waitForTimeout(300);
-        const n = await page.evaluate(() => [...document.querySelectorAll('button')].filter((x) => /ビートクエスト 第1章 第\d+話/.test(x.textContent || '')).length);
+        const n = await page.evaluate((c) => [...document.querySelectorAll('button')].filter((x) => new RegExp(`ビートクエスト 第${c}章 第\\d+話`).test(x.textContent || '')).length, CHN);
         if (n) {
-          const ok = await page.evaluate((t) => { const b = [...document.querySelectorAll('button')].find((x) => (x.textContent || '').includes(t)); if (b) { b.scrollIntoView(); b.click(); return true; } return false; }, `ビートクエスト 第1章 第${no}話 `);
+          if (process.env.DEBUG_SHOT) console.log('n', n);
+          const ok = await page.evaluate((t) => { const b = [...document.querySelectorAll('button')].find((x) => (x.textContent || '').includes(t)); if (b) { b.scrollIntoView(); b.click(); return true; } return false; }, `ビートクエスト 第${CHN}章 第${no}話 `);
           return { ok, n };
         }
         await page.evaluate(() => document.querySelector('[data-event-replay-genre-back]')?.click());
@@ -120,7 +132,7 @@ const SHOTS = [
     for (const no of EPS) {
       const script = box.scriptOf(no);
       const { ok, n } = await openEpisode(no);
-      if (no === 1) check('回想の「ビートクエスト」に10話が並ぶ', n === EPS.length, `${n}話`);
+      if (no === 1) check(`回想の「ビートクエスト」に第${CHN}章の10話が並ぶ`, n === EPS.length, `${n}話`);
       check(`第${no}話を回想から開ける`, ok);
       if (!ok) { await page.keyboard.press('Escape').catch(() => {}); continue; }
       await page.waitForTimeout(700);

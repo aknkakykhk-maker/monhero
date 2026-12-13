@@ -1000,7 +1000,8 @@ const BEAT_QUEST_MINION_SONG_BY_SP = Object.freeze({
   BqNoise: 'sweet_trap',
   BqBandMember: 'light_player',
   BqConductor: 'hopes_and_dreams',
-  BqScore: 'almagest'
+  BqScore: 'almagest',
+  Zilla: 'sad_song'
 });
 const BEAT_QUEST_MINION_SONGS = Object.freeze([...new Set(Object.values(BEAT_QUEST_MINION_SONG_BY_SP))]);
 const beatQuestMinionSongOf = sp => BEAT_QUEST_MINION_SONG_BY_SP[sp] || BEAT_QUEST_MINION_SONGS[beatQuestHash(String(sp)) % BEAT_QUEST_MINION_SONGS.length];
@@ -1169,6 +1170,47 @@ const BEAT_QUEST_MUSIC_TECHS = Object.freeze({
     power: 52,
     rank: 5,
     habit: 'crit'
+  })]),
+  Zilla: Object.freeze([Object.freeze({
+    id: 'bq-zilla-01',
+    name: 'しおふき',
+    kind: 'pow',
+    dist: [1],
+    power: 12,
+    rank: 1,
+    habit: 'eco'
+  }), Object.freeze({
+    id: 'bq-zilla-02',
+    name: 'ひれビンタ',
+    kind: 'pow',
+    dist: [0],
+    power: 17,
+    rank: 2,
+    habit: 'crit'
+  }), Object.freeze({
+    id: 'bq-zilla-03',
+    name: '大波のうねり',
+    kind: 'wise',
+    dist: [2],
+    power: 23,
+    rank: 3,
+    habit: 'sure'
+  }), Object.freeze({
+    id: 'bq-zilla-04',
+    name: '深海のうた',
+    kind: 'wise',
+    dist: [3],
+    power: 34,
+    rank: 4,
+    habit: 'drain'
+  }), Object.freeze({
+    id: 'bq-zilla-05',
+    name: 'グジラダイブ',
+    kind: 'pow',
+    dist: [0],
+    power: 52,
+    rank: 5,
+    habit: 'heavy'
   })]),
   BqHarp: Object.freeze([Object.freeze({
     id: 'bq-harp-01',
@@ -1559,6 +1601,13 @@ const BEAT_QUEST_EXTRA_MONS = Object.freeze({
     imgUrl: typeof BQ_BLACKBAND_CONDUCTOR_IMG === 'string' ? BQ_BLACKBAND_CONDUCTOR_IMG : 'images/monsters/bq-blackband-conductor.png',
     baseGuts: 125
   }),
+  Zilla: Object.freeze({
+    id: 'Zilla',
+    name: 'グジラ',
+    imgUrl: typeof MF_ZILLA_IMG === 'string' ? MF_ZILLA_IMG : 'images/monsters/zilla.png',
+    faceIconUrl: typeof MF_ZILLA_FACE_ICON === 'string' ? MF_ZILLA_FACE_ICON : 'images/monster-icons/face/zilla.png',
+    baseGuts: 100
+  }),
   BqScore: Object.freeze({
     id: 'BqScore',
     name: '楽譜の化身',
@@ -1575,7 +1624,8 @@ const BEAT_QUEST_FOE_USE = Object.freeze({
   BqNoise: '全章のまれな手下・第9章の手下',
   BqBandMember: '第10・11章の手下',
   BqConductor: '第10章の中ボス',
-  BqScore: '深層の番人(10階ごと)'
+  BqScore: '深層の番人(10階ごと)',
+  Zilla: '第2章の章のボス(第10話の山場)'
 });
 const BEAT_QUEST_MIMIC_SP = 'BqMimic';
 const BEAT_QUEST_RARE_MINION = Object.freeze({

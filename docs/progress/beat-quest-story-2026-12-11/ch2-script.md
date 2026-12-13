@@ -1,6 +1,6 @@
 # 第2章「港町ミナトーン」台本 第1稿(10話・ゲームの中のゲーム)
 
-**社長が全文を読むまで、データへ入れない・公開しない。**
+2026-12-13 社長「(第2章は)台本のまま作り始める」により、この台本のままデータへ入れた(`node tools/mode/beat-quest-story-build.js --ch 2 --write-data` → data/assistants.js の BEAT_QUEST_STORY_CH2)。公開は第1章と同じ公開の印の中。
 第1稿(2026-12-12・台帳 r1212-001 追記14): アストラの下書き(`../beat-quest-astra-2026-12-12/received/ch2-script-draft.md`)と、その点検(`review-ch2-draft.md`)を元に、社内で書き上げた。
 口調は第1章の直した台本(`ch1-script.md`・[`voice-fix/`](voice-fix/README.md))とそろえた。全台詞の口調の点検の表は [`voice-check-ch2.md`](voice-check-ch2.md)。
 社長が読む1枚のページ: https://claude.ai/artifact/K6SA1fokpDQambPqHUGSC9 (この台本から `node script-page-gen.js <出力> ch2` で作る)
@@ -259,7 +259,7 @@
 ### 寄り道(頼まれごと・本の返却)
 
 ```
-{ band:true, fxText:'受付に「返却がおくれている本」の札。題は『はじめての船あそび』', holdMs:2000 },
+{ band:true, fxText:'受付に「返却がおくれている本」の貼り紙。題は『はじめての船あそび』', holdMs:2000 },
 { who:'atsu', e:'troubled', t:'……それ、俺が子どものころ借りたやつかも笑' },
 { who:'kiki', e:'normal', t:'記録によると、12年と3日おくれでつ。いまから返しましょう♪' },
 ```
