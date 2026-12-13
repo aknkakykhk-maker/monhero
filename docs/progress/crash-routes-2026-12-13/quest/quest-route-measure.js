@@ -60,7 +60,10 @@ const ALLOC = args.includes('--alloc');
 // --retainers <印>: はがれた部品にこの印が出たら1回だけ、握っている鎖を出す(repeat-memory-measure の retainerChain をそのまま使う)
 const RETAINERS = opt('--retainers', '');
 const NO_DOM = args.includes('--no-dom');
-const retainerChain = new Function('cdp', 'RETAINERS', `return (${cut(RMM, 'const retainerChain = async () => {', '\n  };').replace('const retainerChain = ', '').replace(/;$/, '')})();`);
+// --chain-all: 鎖の途中に document が入る物も出す(道具は「画面に付いている部品」として外すが、React の木の古い控えから握られる物もそこを通る)。読み込んだ写しの中だけ変える
+const CHAIN_ALL = args.includes('--chain-all');
+const chainSrc = cut(RMM, 'const retainerChain = async () => {', '\n  };').replace('const retainerChain = ', '').replace(/;$/, '');
+const retainerChain = new Function('cdp', 'RETAINERS', `return (${CHAIN_ALL ? chainSrc.replace("if (out.some((x) => /<html|HTMLDocument|:Document/.test(x))) continue;", '') : chainSrc})();`);
 const allocTop = async (browser) => {
   const cdp = await browser.newBrowserCDPSession(); const ev = [];
   cdp.on('Tracing.dataCollected', (e) => { for (const x of e.value || []) ev.push(x); });
