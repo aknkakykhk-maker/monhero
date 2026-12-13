@@ -37246,6 +37246,9 @@ function MonsterHeroGame() {
         openFriends(null);
       },
       onLater: () => setFriendNoticeDismissed((friendRequestInfo.ids || []).join(','))
+    }), gameState === 'HOME' && typeof CloudLinkAssistantTip === 'function' && React.createElement(CloudLinkAssistantTip, {
+      activeAssistant: activeAssistant,
+      blocked: quickGuideBusy || !!rhythmEventStoryPending || !!successScreenOpen || !!rhythmHellGuide || !!xmasNovelOpen || RELEASE_FLAGS.friends === true && friendRequestInfo.count > 0 && friendNoticeDismissed !== (friendRequestInfo.ids || []).join(',')
     }), assistantUnlockNoticeNode(gameState === 'PROFILE' ? 'profile' : gameState === 'HOME' ? 'home' : null), EVENT_REPLAY_RELEASE_FLAGS.monsucStoryEp2 && monsucStorySkip && monsucStorySkip.skippedAt > 0 && !monsucStorySkip.shownAt && bootPhase === 'GAME' && gameState === 'HOME' && !eventReplay && !rhythmEventStoryPending && !rhythmHellGuide && !dailyMasuAdvice && !successScreenOpen && updateGuideQueue.length === 0 && (() => {
       const who = assistantById('mua');
       if (!who) return null;
