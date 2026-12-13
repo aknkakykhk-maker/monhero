@@ -16,6 +16,7 @@ const Audio_ = (() => {
   // 解いた音の大きさの数え(読み込み直しの記録に残す。メモリ不足の原因を探る手がかり)。
   //   decodedBytes … 起動してから解いた音の合計(手放して読み直した分も足していく) / decodedCount … 解いた回数
   let decodedBytes = 0, decodedCount = 0;
+  const liveLongChunks = new Set(); // 区切って鳴らす曲の区切りの置き場(開いている曲の分だけ)
   const bufferBytes = (buffer) => { try { return Math.max(0, Math.floor(buffer.length * buffer.numberOfChannels * 4)); } catch (e) { return 0; } };
   // ★曲えらびの試聴と演奏で読んだ曲の音は、直近の数曲ぶんだけ持っておく(2026-09-27 の点検で見つけた)。
   //   解いた音は1曲で数十〜百MBあり、以前は一度読んだら二度と捨てなかったので、試聴しながら
@@ -968,6 +969,7 @@ const Audio_ = (() => {
     const theoryStart = (k) => (k === 0 ? 0 : (bounds[k] - LONG_PRE_FRAMES) * fsec + C);
     const seamSec = (k) => bounds[k] * fsec + C;
     const chunks = new Map(), pending = new Map();
+    liveLongChunks.add(chunks); // 落ちたときの足あとで、持っている音の量を数える(heldAudioMB)
     const getChunk = (k) => {
       if (chunks.has(k)) return Promise.resolve(chunks.get(k));
       if (pending.has(k)) return pending.get(k);
@@ -1088,7 +1090,7 @@ const Audio_ = (() => {
         timer = setInterval(tick, 250); tick(); return t0;
       },
       halt,
-      release: () => { halt(); chunks.clear(); },
+      release: () => { halt(); chunks.clear(); liveLongChunks.delete(chunks); },
     };
   };
   // 音ゲーの時刻は AudioContext.currentTime と再生offsetだけを正本にする。
@@ -1357,6 +1359,17 @@ const Audio_ = (() => {
   }
   // 「音が出ない」を端末の上で切り分けるための一式(音量設定の「音が出ないとき」から見る)。
   // 画面から呼ぶだけの読み取りなので、ゲームの動きは変えない
+  // 落ちたときの足あと用(24-crash-watch.jsx・r1210-002 追記7): いま持っている解いた音の合計(MB)。
+  //   覚えている音(buffers)・演奏で使っている曲(rhythmBuffersInUse)・区切って鳴らす曲の区切り(liveLongChunks)を、同じ物を二重に数えずに足す。読むだけで何も変えない
+  const heldAudioMB = () => {
+    try {
+      const seen = new Set(); let b = 0;
+      const add = (x) => { if (x && !seen.has(x)) { seen.add(x); b += bufferBytes(x); } };
+      buffers.forEach(add); rhythmBuffersInUse.forEach(add);
+      liveLongChunks.forEach((m) => m.forEach((c) => add(c && c.buffer)));
+      return Math.round(b / 1048576);
+    } catch (e) { return null; }
+  };
   const diagnose = () => {
     const ctx = audioCtx;
     let toneState = 'none';
@@ -1828,5 +1841,5 @@ const Audio_ = (() => {
     enabled,
     ambient: { kind: nvAmb.kind, clockOnClockBus: !!nvAmb.clockOnClockBus },
   });
-  return { nvAmbient, nvSynthOut, setNovelVolume, novelOutLevels, nvMeter, novelVolume: () => (nvVol ? { ...nvVol } : null), currentBgmKey: () => currentKey, isBackgroundSeQuiet, setVideoHold, setToolHold, isToolHold, videoGain, setStoryEndFade, setStoryOpenFade, playSeFile, fgPlaySeFile, preloadSE, playBGM, fadeToBGM, fadeOutBGM, stopBGM, setBgmOnce, startRhythmTrack, previewBGM, stopPreview, setEnabled, isEnabled, setSeVolume, setUiSeVolume, uiSeVolume, uiTap, setBgmVolume, unlock, resumeIfNeeded, setPageHidden, preloadBGM, prepareBGM, prepareSE, playJingle, ensurePlaying, isContextRunning, diagnose, playTestTone, repair, se, fgSe, setBackgroundSeQuiet };
+  return { nvAmbient, nvSynthOut, setNovelVolume, novelOutLevels, nvMeter, novelVolume: () => (nvVol ? { ...nvVol } : null), currentBgmKey: () => currentKey, isBackgroundSeQuiet, setVideoHold, setToolHold, isToolHold, videoGain, setStoryEndFade, setStoryOpenFade, playSeFile, fgPlaySeFile, preloadSE, playBGM, fadeToBGM, fadeOutBGM, stopBGM, setBgmOnce, startRhythmTrack, previewBGM, stopPreview, setEnabled, isEnabled, setSeVolume, setUiSeVolume, uiSeVolume, uiTap, setBgmVolume, unlock, resumeIfNeeded, setPageHidden, preloadBGM, prepareBGM, prepareSE, playJingle, ensurePlaying, isContextRunning, diagnose, heldAudioMB, playTestTone, repair, se, fgSe, setBackgroundSeQuiet };
 })();

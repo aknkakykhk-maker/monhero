@@ -321,6 +321,8 @@ const ASSET_CACHE = (() => {
     get enabled() { return settings.enabled; },
     get auto() { return settings.auto; },
     get job() { return job; },
+    // 自動ダウンロードが取っている最中か(落ちたときの足あとの印 dl・24-crash-watch.jsx)
+    get autoBusy() { return autoBusy; },
     get status() { return status; },
     get supported() { return supported(); },
     subscribe(fn) { listeners.add(fn); return () => listeners.delete(fn); },

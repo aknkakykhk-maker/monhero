@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: 3bb751d60eb3e774
+// generated-sha256: 51d5f8f24a88a914
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -6717,6 +6717,7 @@ const Audio_ = (() => {
   // 解いた音の大きさの数え(読み込み直しの記録に残す。メモリ不足の原因を探る手がかり)。
   //   decodedBytes … 起動してから解いた音の合計(手放して読み直した分も足していく) / decodedCount … 解いた回数
   let decodedBytes = 0, decodedCount = 0;
+  const liveLongChunks = new Set(); // 区切って鳴らす曲の区切りの置き場(開いている曲の分だけ)
   const bufferBytes = (buffer) => { try { return Math.max(0, Math.floor(buffer.length * buffer.numberOfChannels * 4)); } catch (e) { return 0; } };
   // ★曲えらびの試聴と演奏で読んだ曲の音は、直近の数曲ぶんだけ持っておく(2026-09-27 の点検で見つけた)。
   //   解いた音は1曲で数十〜百MBあり、以前は一度読んだら二度と捨てなかったので、試聴しながら
@@ -7669,6 +7670,7 @@ const Audio_ = (() => {
     const theoryStart = (k) => (k === 0 ? 0 : (bounds[k] - LONG_PRE_FRAMES) * fsec + C);
     const seamSec = (k) => bounds[k] * fsec + C;
     const chunks = new Map(), pending = new Map();
+    liveLongChunks.add(chunks); // 落ちたときの足あとで、持っている音の量を数える(heldAudioMB)
     const getChunk = (k) => {
       if (chunks.has(k)) return Promise.resolve(chunks.get(k));
       if (pending.has(k)) return pending.get(k);
@@ -7789,7 +7791,7 @@ const Audio_ = (() => {
         timer = setInterval(tick, 250); tick(); return t0;
       },
       halt,
-      release: () => { halt(); chunks.clear(); },
+      release: () => { halt(); chunks.clear(); liveLongChunks.delete(chunks); },
     };
   };
   // 音ゲーの時刻は AudioContext.currentTime と再生offsetだけを正本にする。
@@ -8058,6 +8060,17 @@ const Audio_ = (() => {
   }
   // 「音が出ない」を端末の上で切り分けるための一式(音量設定の「音が出ないとき」から見る)。
   // 画面から呼ぶだけの読み取りなので、ゲームの動きは変えない
+  // 落ちたときの足あと用(24-crash-watch.jsx・r1210-002 追記7): いま持っている解いた音の合計(MB)。
+  //   覚えている音(buffers)・演奏で使っている曲(rhythmBuffersInUse)・区切って鳴らす曲の区切り(liveLongChunks)を、同じ物を二重に数えずに足す。読むだけで何も変えない
+  const heldAudioMB = () => {
+    try {
+      const seen = new Set(); let b = 0;
+      const add = (x) => { if (x && !seen.has(x)) { seen.add(x); b += bufferBytes(x); } };
+      buffers.forEach(add); rhythmBuffersInUse.forEach(add);
+      liveLongChunks.forEach((m) => m.forEach((c) => add(c && c.buffer)));
+      return Math.round(b / 1048576);
+    } catch (e) { return null; }
+  };
   const diagnose = () => {
     const ctx = audioCtx;
     let toneState = 'none';
@@ -8529,7 +8542,7 @@ const Audio_ = (() => {
     enabled,
     ambient: { kind: nvAmb.kind, clockOnClockBus: !!nvAmb.clockOnClockBus },
   });
-  return { nvAmbient, nvSynthOut, setNovelVolume, novelOutLevels, nvMeter, novelVolume: () => (nvVol ? { ...nvVol } : null), currentBgmKey: () => currentKey, isBackgroundSeQuiet, setVideoHold, setToolHold, isToolHold, videoGain, setStoryEndFade, setStoryOpenFade, playSeFile, fgPlaySeFile, preloadSE, playBGM, fadeToBGM, fadeOutBGM, stopBGM, setBgmOnce, startRhythmTrack, previewBGM, stopPreview, setEnabled, isEnabled, setSeVolume, setUiSeVolume, uiSeVolume, uiTap, setBgmVolume, unlock, resumeIfNeeded, setPageHidden, preloadBGM, prepareBGM, prepareSE, playJingle, ensurePlaying, isContextRunning, diagnose, playTestTone, repair, se, fgSe, setBackgroundSeQuiet };
+  return { nvAmbient, nvSynthOut, setNovelVolume, novelOutLevels, nvMeter, novelVolume: () => (nvVol ? { ...nvVol } : null), currentBgmKey: () => currentKey, isBackgroundSeQuiet, setVideoHold, setToolHold, isToolHold, videoGain, setStoryEndFade, setStoryOpenFade, playSeFile, fgPlaySeFile, preloadSE, playBGM, fadeToBGM, fadeOutBGM, stopBGM, setBgmOnce, startRhythmTrack, previewBGM, stopPreview, setEnabled, isEnabled, setSeVolume, setUiSeVolume, uiSeVolume, uiTap, setBgmVolume, unlock, resumeIfNeeded, setPageHidden, preloadBGM, prepareBGM, prepareSE, playJingle, ensurePlaying, isContextRunning, diagnose, heldAudioMB, playTestTone, repair, se, fgSe, setBackgroundSeQuiet };
 })();
 
 // ---- part: 14-success-sound.jsx ----
@@ -21600,6 +21613,7 @@ const crashWatchHeapLimit = () => { try { const m = typeof performance !== 'unde
 // 落ちる直前の足あと(2026-12-12 r1210-002)。画面・曲が変わったときと、前に出ている間の15秒ごとに1つ足し、新しい CRASH_TRAIL_MAX 個だけ持つ。
 //   1つは「起動からの秒 画面 m:JSのMB n:部品の数 i:絵の数 c:canvasの画素(百万)」の短い文字(曲が変わったときは「秒 ♪曲」)。
 //   頭に画面の大きさと画素の密度を1つ置く。名前・ID・セーブデータは入れない
+//   (2026-12-13 r1210-002 追記7)後ろに足した: 層の印(read/book/raid/event/life/notes/bq)・g:展開した絵の推定MB・a:持っている音の推定MB・dl:自動ダウンロード中。前の読み方はそのまま使える
 const CRASH_TRAIL_MAX = 30;
 const crashTrailHead = () => { try { return `${Math.round(window.innerWidth)}x${Math.round(window.innerHeight)}@${Math.round((Number(window.devicePixelRatio) || 1) * 100) / 100}`; } catch (e) { return ''; } };
 const crashTrailSample = () => {
@@ -21611,12 +21625,24 @@ const crashTrailSample = () => {
     let px = 0; const cs = document.getElementsByTagName('canvas');
     for (let k = 0; k < cs.length; k++) px += (cs[k].width || 0) * (cs[k].height || 0);
     out.c = Math.round(px / 100000) / 10;
+    // 展開した絵の推定 MB(r1210-002 追記7): 画面の <img> の元の大きさ×4(同じ絵は1回)と canvas の画素×4。m(performance.memory)は約20分に1回しか変わらないので、こちらを主に見る
+    const seenImg = new Set(); let ib = px * 4; const imgs = document.images;
+    for (let k = 0; k < out.i; k++) { const im = imgs[k]; const u = im && (im.currentSrc || im.src); if (!u || seenImg.has(u) || !im.naturalWidth) continue; seenImg.add(u); ib += im.naturalWidth * im.naturalHeight * 4; }
+    out.g = Math.round(ib / 1048576);
     // RAID_JACK はイベントの親画面。属性値や内容は記録せず、固定の印だけを足す。
     if (document.querySelector('[data-xmas-novel="read"]')) out.layer = 'read';
     else if (document.querySelector('[data-xmas-novel]')) out.layer = 'book';
     else if (document.querySelector('[data-raid-jack-screen]')) out.layer = 'raid';
     else if (document.querySelector('[data-xmas-event]')) out.layer = 'event';
+    // HOME の上に開く器(画面の名前は HOME のまま・r1210-002 追記6): 助手ライフ・更新履歴の一覧(開くと部品が4000以上増える)
+    else if (document.querySelector('[data-assistant-life-screen]')) out.layer = 'life';
+    else if (document.querySelector('[data-changelog-list]')) out.layer = 'notes';
+    // ビートクエスト(演奏中も RHYTHM_PLAY のままなので、演奏の上の絵 data-beat-quest-cap で見分ける)
+    else if (document.querySelector('[data-beat-quest-cap],[data-beat-quest],[data-beat-quest-battle]')) out.layer = 'bq';
   } catch (e) {}
+  // 展開した音の推定 MB(14-audio.jsx が持つ AudioBuffer の合計・試聴の分も)と、自動ダウンロードが取っている最中か
+  try { const a = typeof Audio_ !== 'undefined' && Audio_.heldAudioMB ? Audio_.heldAudioMB() : null; if (Number.isFinite(a)) out.a = a; } catch (e) {}
+  try { if (typeof ASSET_CACHE !== 'undefined' && (ASSET_CACHE.autoBusy || ASSET_CACHE.job)) out.dl = true; } catch (e) {}
   return out;
 };
 const CRASH_TRAIL_CHARS = 1500;
@@ -21627,7 +21653,7 @@ const CRASH_WATCH = (() => {
   const state = { screen: '', mode: '', since: Date.now(), open: true, mem: null, song: '', ver: crashWatchBuild(), trail: [] };
   const sec = () => Math.round((Date.now() - state.since) / 1000);
   const step = (text) => { state.trail.push(text); if (state.trail.length > CRASH_TRAIL_MAX) state.trail.splice(0, state.trail.length - CRASH_TRAIL_MAX); };
-  const stepNow = () => { const x = crashTrailSample(); step(`${sec()} ${(state.screen + (state.mode ? '/' + state.mode : '')).slice(0, 28) || '-'} m${state.mem == null ? '?' : state.mem} n${x.n == null ? '?' : x.n} i${x.i == null ? '?' : x.i} c${x.c == null ? '?' : x.c}${x.layer ? ' ' + x.layer : ''}`); };
+  const stepNow = () => { const x = crashTrailSample(); step(`${sec()} ${(state.screen + (state.mode ? '/' + state.mode : '')).slice(0, 28) || '-'} m${state.mem == null ? '?' : state.mem} n${x.n == null ? '?' : x.n} i${x.i == null ? '?' : x.i} c${x.c == null ? '?' : x.c}${x.layer ? ' ' + x.layer : ''}${x.g == null ? '' : ' g' + x.g}${x.a == null ? '' : ' a' + x.a}${x.dl ? ' dl' : ''}`); };
   try {
     const prev = crashWatchRead(CRASH_WATCH_KEY, null);
     const beat = prev && Number(prev.beat);
@@ -22704,6 +22730,8 @@ const ASSET_CACHE = (() => {
     get enabled() { return settings.enabled; },
     get auto() { return settings.auto; },
     get job() { return job; },
+    // 自動ダウンロードが取っている最中か(落ちたときの足あとの印 dl・24-crash-watch.jsx)
+    get autoBusy() { return autoBusy; },
     get status() { return status; },
     get supported() { return supported(); },
     subscribe(fn) { listeners.add(fn); return () => listeners.delete(fn); },
@@ -161948,6 +161976,12 @@ const CardCupPrizePanel = ({ c, v, now, selfId, prize, reload, getAdapters }) =>
 // NEW の印は「まだ一度も入/切を押していない試作」に付く(押した試作は mh_debug_trials_seen_v1 に覚える)。
 // デバッグ専用(更新履歴・ヘルプに載せない)。判定・セーブデータの中身には触らない
 const DEBUG_TRIALS = [
+  // 2026-12-13 社長の選択「社長だけで試す」(窓口より)。ビートクエストは公開しない(公開の印 BEAT_QUEST_RELEASE は切ったまま)。
+  // 見る印 mh_beat_quest_preview_proto を '1' にするか消すかだけ(読むのは 80-screen-rhythm-quest.jsx の beatQuestPreviewOn)
+  { id: 'beat_quest_preview', added: '2026-12-13', area: 'モンヒロビート', key: 'mh_beat_quest_preview_proto', on: '1',
+    title: '🎵 ビートクエストを試す',
+    note: 'モンヒロビートの「ダンジョン」「無限回廊」の2枚が1枚の入口にまとまり、開くとビートクエストを選べます。切にすると今の2枚に戻ります(遊んだ記録は残ります)',
+    when: 'モンヒロビートを開き直したときから' },
   // 2026-10-27 モンスターノーツのかくつきの犯人さがし。1曲の中のモンスターノーツごとに演出を1つずつ止め、止めた物を記録(stats.mon の i.ab)に控える。
   // 同じキーの値 '1' と '2'。どちらも見た目と音だけで、判定・スコア・ライフ・能力の効き目は変わらない
   { id: 'rhythm_mon_ab1', added: '2026-10-27', area: 'モンヒロビート', key: 'mh_rhythm_mon_ab_v1', on: '1',
