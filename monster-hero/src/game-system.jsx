@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: 784648facb5cebfd
+// generated-sha256: fd2b37d8948c09a0
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -46097,7 +46097,7 @@ const beatQuestBgmKey = () => BEAT_QUEST_BGM[beatQuestBgmSceneNow] || BEAT_QUEST
 //   作り手(beatQuestTechChart)は、技の id・型(habit)・威力・rank・段から、いつも同じ譜面を作る(同じ技は同じ譜面・覚えて上手くなれる)。
 //   譜面は今週のボスの曲の拍に合わせて置く(音はその曲の、技ごとに決まった区間)
 // ・ターン順は素早さ順・敵も含めて(Q3)。番が来た子の技(4つまで・Q6)を選ぶ
-// ・成績 = 判定の重みの平均。効き目 = beatQuestEffOf(成績)(r1211-037・90% 以上で満点と同じ)。味方: ダメージ = 攻撃 × 威力 × (0.5 + 効き目)。敵: 傷 = 威力 × (1 − 効き目)。全体の技と1体の技がある(Q5)
+// ・成績 = 判定の重みの平均。効き目 = beatQuestEffOf(成績)(r1211-037・90% 以上で満点と同じ)。味方: ダメージ = 攻撃 × 威力 × (0.5 + 効き目 + 冴え)。敵: 傷 = 威力 × (1 − 効き目)。全体の技と1体の技がある(Q5)
 // ・技の譜面は通常の演奏より大きく難しく、型ごとの「変な動き」(止まる・速くなる・戻る)が付く(r1211-037・docs/progress/beat-quest-tech-hard-2026-12-11/README.md)
 // 技のデータは今ある技表(monster-hero/data/assistant-masmon-techs.js)を読むだけ。保存はしない(戦いの途中は画面が持つ)。
 
@@ -46593,6 +46593,16 @@ const BEAT_QUEST_CRIT_MARV = 0.55;
 //   成績 15% 以下は 0・90% 以上で満点と同じ効き目。その間はゆるい曲線(中くらいの成績でも効きやすい)。
 //   例: 成績 50% → 効き目 0.54 / 70% → 0.78 / 80% → 0.89 / 85% → 0.95
 const beatQuestEffOf = (rate) => { const r = Math.max(0, Math.min(1, Number(rate) || 0)); const x = Math.max(0, Math.min(1, (r - 0.15) / 0.75)); return Math.round(Math.pow(x, 0.8) * 1000) / 1000; };
+// 冴え(社長 12/13「マーベラスほど強くなるように調整して」「ジャストマーベラスも含めればいいか」・台帳 r1213-001):
+//   成績と効き目(上の曲線)はそのまま。ダメージの倍率 (0.5 + 効き目) に、MARVELOUS の割合(JUST MARVELOUS を含む)× 0.25 と
+//   JUST MARVELOUS の割合 × 0.15 を足す。オール JUST MARVELOUS で ×1.9・JUST なしのオール MARVELOUS で ×1.75・オール EXCELLENT は ×1.5 のまま。
+//   防ぐ番(敵の攻撃)は効き目だけで決める(変えない)
+const BEAT_QUEST_SAE = Object.freeze({ marv: 0.25, just: 0.15 });
+const beatQuestSaeOf = (p) => {
+  const marv = p && Number.isFinite(p.marv) ? Math.max(0, Math.min(1, p.marv)) : 0;
+  const just = p && Number.isFinite(p.just) ? Math.max(0, Math.min(marv, p.just)) : 0;
+  return BEAT_QUEST_SAE.marv * marv + BEAT_QUEST_SAE.just * just;
+};
 const BEAT_QUEST_RATE_W_SURE = Object.freeze({ ...BEAT_QUEST_RATE_W, GREAT: 0.85, GOOD: 0.55 });
 const beatQuestPerfOf = (result, habit) => {
   const j = result && result.judgments && typeof result.judgments === 'object' ? result.judgments : {};
@@ -46604,7 +46614,11 @@ const beatQuestPerfOf = (result, habit) => {
   const jc = {}; for (const k of Object.keys(BEAT_QUEST_RATE_W)) { const c = Math.max(0, Math.floor(Number(j[k]) || 0)); if (c) jc[k] = c; }
   // marv … MARVELOUS の割合(刻印 MARVELOUS で使う)。full … 演奏の結果のフルコンボ(BAD・MISS なし)を、終わりまで叩いた時だけ(刻印 フルコンボで使う)
   const full = n > 0 && !!result && result.fullCombo === true && result.cleared !== false;
-  return { rate: n > 0 ? w / n : 0, crit: habit === 'crit' && n > 0 && marv / n >= BEAT_QUEST_CRIT_MARV, jc, marv: n > 0 ? Math.min(1, marv / n) : 0, full };
+  // just … JUST MARVELOUS の割合(演奏の結果の precise。MARVELOUS の内数なので MARVELOUS の数まで)。冴え(beatQuestSaeOf)で使う
+  //   ホールド・スライドの刻み(押さえているだけで JUST になる run.tickJust)は judgments にも precise にも入らないので、割合は叩いたノーツだけで数える。
+  //   必死で MARVELOUS に繰り上がった判定は、ずれが ±20ms に入ったときだけ precise になる(30-rhythm-play.jsx の rhythmJudgmentIsPrecise)
+  const just = Math.min(marv, Math.max(0, Math.floor(Number(result && result.precise) || 0)));
+  return { rate: n > 0 ? w / n : 0, crit: habit === 'crit' && n > 0 && marv / n >= BEAT_QUEST_CRIT_MARV, jc, marv: n > 0 ? Math.min(1, marv / n) : 0, just: n > 0 ? Math.min(1, just / n) : 0, full };
 };
 
 // ── 戦いの組み立てと進め方(純粋な関数。状態を返す) ──
@@ -46714,7 +46728,7 @@ const beatQuestTurnApply = (st0, perf, techId) => {
       st.members.forEach((x) => { if (x.hp > 0) { const h = Math.min(x.hpMax - x.hp, Math.round(x.hpMax * 0.12 * (0.5 + Math.min(1, r)))); x.hp += h; healed += h; } });
       st.log.push({ k: 'heal', i: now.i, tech: t ? t.name : '', rate: Math.round(raw * 100), v: healed });
     } else {
-      const dmg = Math.round(m.atk * (t ? t.power : 10) * 0.5 * (0.5 + r) * habitMul * gearMul);
+      const dmg = Math.round(m.atk * (t ? t.power : 10) * 0.5 * (0.5 + r + beatQuestSaeOf(p)) * habitMul * gearMul);
       st.foe.hp = Math.max(0, st.foe.hp - dmg); st.dealt += dmg;
       const drain = !!(t && t.habit === 'drain' && r >= 0.6);
       if (drain) st.foe.drained = true;
@@ -47654,7 +47668,7 @@ const beatQuestTry = (b, who, i, perf, techId) => {
 const beatQuestPredictAlly = (b, i, tech) => {
   if (!tech) return null;
   const lo = beatQuestTry(b, 'ally', i, { rate: 0.85, base: 0.85, crit: false, marv: 0.5, full: false }, tech.id);
-  const hi = beatQuestTry(b, 'ally', i, { rate: 1, base: 1, crit: tech.habit === 'crit', marv: 1, full: true }, tech.id);
+  const hi = beatQuestTry(b, 'ally', i, { rate: 1, base: 1, crit: tech.habit === 'crit', marv: 1, just: 1, full: true }, tech.id);
   if (!lo || !hi) return null;
   const a = Math.min(lo.v, hi.v), z = Math.max(lo.v, hi.v);
   return { lo: a, hi: z, heal: lo.k === 'heal', kill: lo.k === 'ally' && b.foe.hp > 0 && a >= b.foe.hp, maybe: lo.k === 'ally' && b.foe.hp > 0 && z >= b.foe.hp };
