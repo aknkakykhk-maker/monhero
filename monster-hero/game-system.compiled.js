@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: ddd2922cca9e576a
+// source-sha256: 77d0fd017416ce85
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -10114,12 +10114,21 @@ const Audio_ = (() => {
       return false;
     }
   };
+  const iosDevice = () => {
+    try {
+      if (typeof navigator === 'undefined') return false;
+      const ua = String(navigator.userAgent || '');
+      return /iPhone|iPad|iPod/i.test(ua) || /Macintosh/i.test(ua) && Number(navigator.maxTouchPoints) > 1;
+    } catch (e) {
+      return false;
+    }
+  };
   const RHYTHM_LOWMEM_LONG_SEC = 50,
     RHYTHM_LOWMEM_GB = 4;
   const lowMemoryDevice = () => {
     try {
       if (typeof window !== 'undefined' && window.__mhForceLowMemAudio === true) return true;
-      if (androidDevice()) return true;
+      if (androidDevice() || iosDevice()) return true;
       const gb = Number(typeof navigator !== 'undefined' && navigator.deviceMemory);
       return Number.isFinite(gb) && gb > 0 && gb <= RHYTHM_LOWMEM_GB;
     } catch (e) {
@@ -12813,7 +12822,7 @@ const Audio_ = (() => {
   };
   let nvAmbWant = 'none';
   const dropNvAmbRecs = old => {
-    if (!androidDevice() || !old || !Array.isArray(old.recSrcs)) return;
+    if (!old || !Array.isArray(old.recSrcs)) return;
     const keep = nvAmb && nvAmb.recSrcs || [];
     old.recSrcs.forEach(src => {
       if (!keep.includes(src) && !loadingBuffers.has(src)) buffers.delete(src);
@@ -12928,7 +12937,11 @@ const Audio_ = (() => {
         if (/^rec:/.test(name)) {
           const src = NV_AMB_REC[name.slice(4)];
           if (src) loadBuffer(src).then(buf => {
-            if (nvAmb !== me || !buf || !enabled) return;
+            if (nvAmb !== me) {
+              if (!(nvAmb && nvAmb.recSrcs || []).includes(src) && !loadingBuffers.has(src)) buffers.delete(src);
+              return;
+            }
+            if (!buf || !enabled) return;
             const p = new Tone.Player(buf);
             p.loop = true;
             p.connect(out);
@@ -16075,6 +16088,7 @@ const _loadArtImage = url => new Promise(resolve => {
   img.onerror = () => resolve(null);
   img.src = url;
 });
+const _loadDyeArtImage = url => _loadArtImage(url);
 const _drawContain = (ctx, img, size) => {
   const w = img.naturalWidth || img.width,
     h = img.naturalHeight || img.height;
@@ -16105,6 +16119,18 @@ const _bakeDyedMonsterCanvasRaw = async ({
   src,
   masuColors
 }, size) => {
+  const held = [];
+  const _loadArtImage = async url => {
+    const img = await _loadDyeArtImage(url);
+    if (!img || typeof window === 'undefined' || typeof window.createImageBitmap !== 'function') return img;
+    try {
+      const bmp = await window.createImageBitmap(img);
+      held.push(bmp);
+      return bmp;
+    } catch (_) {
+      return img;
+    }
+  };
   try {
     if (typeof document === 'undefined' || !src || !(size > 0)) return null;
     const px = Math.max(1, Math.round(size));
@@ -16166,6 +16192,12 @@ const _bakeDyedMonsterCanvasRaw = async ({
     return out;
   } catch (e) {
     return null;
+  } finally {
+    held.forEach(bmp => {
+      try {
+        bmp.close();
+      } catch (_) {}
+    });
   }
 };
 const MonsterArtFrame = ({
@@ -250964,6 +250996,41 @@ const assistantMasmonFloorPlan = (room, size) => {
     y: rr.height - ASSISTANT_MASMON_PET_FLOOR - size
   };
 };
+const ASSISTANT_MASMON_PET_BAKES = new Map();
+const assistantMasmonPetBake = (baseId, src, colors, px) => {
+  const key = `${baseId}|${src}|${(colors || []).join(',')}|${px}`;
+  const hit = ASSISTANT_MASMON_PET_BAKES.get(key);
+  if (hit) {
+    ASSISTANT_MASMON_PET_BAKES.delete(key);
+    ASSISTANT_MASMON_PET_BAKES.set(key, hit);
+    return hit;
+  }
+  const p = (typeof bakeDyedMonsterCanvas === 'function' ? bakeDyedMonsterCanvas({
+    baseId,
+    src,
+    masuColors: colors
+  }, px) : Promise.resolve(null)).then(canvas => canvas ? new Promise(done => {
+    try {
+      canvas.toBlob(b => done(b ? URL.createObjectURL(b) : null), 'image/png');
+    } catch (_) {
+      done(null);
+    }
+  }) : null).catch(() => null);
+  ASSISTANT_MASMON_PET_BAKES.set(key, p);
+  while (ASSISTANT_MASMON_PET_BAKES.size > 16) {
+    const oldKey = ASSISTANT_MASMON_PET_BAKES.keys().next().value;
+    const old = ASSISTANT_MASMON_PET_BAKES.get(oldKey);
+    ASSISTANT_MASMON_PET_BAKES.delete(oldKey);
+    Promise.resolve(old).then(u => {
+      if (u) setTimeout(() => {
+        try {
+          URL.revokeObjectURL(u);
+        } catch (_) {}
+      }, 3000);
+    });
+  }
+  return p;
+};
 function AssistantMasmonRoomPet({
   id,
   h,
@@ -251040,11 +251107,29 @@ function AssistantMasmonRoomPet({
       clearTimeout(timer);
     };
   }, [plan]);
+  const petMonH = t ? assistantMasmonMon(t.monster) : null;
+  const petColorsH = t && t.dye && Array.isArray(t.dye.colors) && t.dye.colors.some(Boolean) ? t.dye.colors : null;
+  const petPx = Math.max(16, Math.round(size * Math.min(2, typeof window !== 'undefined' && Number(window.devicePixelRatio) || 1)));
+  const petBakeKey = petColorsH && petMonH && plan ? `${t.monster}|${petColorsH.join(',')}|${petPx}` : '';
+  const [petBakedUrl, setPetBakedUrl] = React.useState(null);
+  React.useEffect(() => {
+    if (!petBakeKey) return undefined;
+    let alive = true;
+    assistantMasmonPetBake(t.monster, petMonH.imgUrl, petColorsH, petPx).then(u => {
+      if (alive) setPetBakedUrl(u || null);
+    });
+    return () => {
+      alive = false;
+    };
+  }, [petBakeKey]);
   if (!t || where.kind === 'out' || size < 16) return null;
   const mon = assistantMasmonMon(t.monster);
   if (!mon) return null;
   const mark = where.kind === 'stay' ? '🏠' : where.w && ASSISTANT_MASMON_DOING_MARK[where.w.doing] || '✨';
   const show = plan && at;
+  const petDyed = !!(t && t.dye && Array.isArray(t.dye.colors) && t.dye.colors.some(Boolean));
+  const petSrc = !petDyed && typeof MONSTER_THUMBS === 'object' && MONSTER_THUMBS && MONSTER_THUMBS[t.monster] ? MONSTER_THUMBS[t.monster] : mon.imgUrl;
+  const petBaked = petDyed && show ? petBakedUrl : null;
   return React.createElement("span", {
     ref: ref,
     className: "mhm-pet",
@@ -251078,9 +251163,18 @@ function AssistantMasmonRoomPet({
       transform: at.dir < 0 ? 'scaleX(-1)' : 'none',
       animation: at.moving ? 'mhmPetHop .5s ease-in-out infinite' : 'none'
     }
-  }, typeof DyedMonsterImage === 'function' ? React.createElement(DyedMonsterImage, {
+  }, petDyed ? petBaked ? React.createElement("img", {
+    src: petBaked,
+    alt: "",
+    draggable: false,
+    style: {
+      width: '100%',
+      height: '100%',
+      objectFit: 'contain'
+    }
+  }) : null : typeof DyedMonsterImage === 'function' ? React.createElement(DyedMonsterImage, {
     baseId: t.monster,
-    src: mon.imgUrl,
+    src: petSrc,
     masuColors: t.dye && t.dye.colors,
     alt: "",
     draggable: false,
@@ -251090,7 +251184,7 @@ function AssistantMasmonRoomPet({
       objectFit: 'contain'
     }
   }) : React.createElement("img", {
-    src: mon.imgUrl,
+    src: petSrc,
     alt: "",
     draggable: false,
     style: {

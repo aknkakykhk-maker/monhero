@@ -893,18 +893,23 @@ const Audio_ = (() => {
   // ★メモリの少ない端末では、モンヒロビートの演奏・試聴の曲も区切って鳴らす(2026-12-10 r1210-002 テスターさんの Android 10 の Chrome で、
   //   ビートを20分ほど遊ぶと・レイドやグランドスラムで落ちる)。丸ごと広げると 4分の曲で約90MB(48kHz・2ch)、広げる途中はもう1曲ぶん近く
   //   ふくらむ。区切れば持つのは20秒の区切り2〜3個(十数MB)。曲の時刻(判定・譜面の進み)の式は丸ごとのときと同じ(8分を超える曲で使ってきた道)。
-  //   メモリの量はブラウザが教える navigator.deviceMemory(GB・Android の Chrome など)で見る。教えない端末(iPhone など)は今までどおり。
+  //   メモリの量はブラウザが教える navigator.deviceMemory(GB・Android の Chrome など)で見る。
   //   効果音・ジングル・場面の曲の分け方は変えない(場面の曲は BGM_LONG_SEC で全部の端末が区切っている)
   // ★Android は deviceMemory に関係なく区切る(2026-12-10 r1210-027 #9440 のあとも Android 10・Chrome 158 だけで落ちる)。
   //   Android の Chrome は、メモリ 8GB 未満の端末では 32bit 版が入る(ページ1つが使える番地が約4GB・長く遊ぶと飛び飛びになり、
   //   曲を丸ごと広げる数十MB のひと続きの置き場が取れずに落ちる)。6GB の端末は deviceMemory が 8 に丸められ、上の見分けに入らない。
-  //   iPhone(Safari)は今までどおり丸ごと
+  // ★iPhone・iPad も区切る(2026-12-13 r1210-002 追記・社長の選択「第1段→第2段」。iPhone で曲えらびの試聴を何曲か聞いてから始めた直後に落ちる)。
+  //   iPhone は deviceMemory を教えないので丸ごと広げていた: 曲えらびの間、試聴の曲を1曲丸ごと持ち(Chromium の iPhone のまねで平均44・最大119MB。
+  //   区切る Android は15MB 前後)、試聴が解き終わる前に始めると、曲の丸ごとの展開 30〜48MB が演奏の準備(canvas 約146枚・+70〜130MB)と同じ1秒に重なる
+  //   (docs/progress/crash-routes-2026-12-13/beat.md)。区切って鳴らす道は 8分を超える曲で iPhone でも使ってきた道で、曲の時刻の式は丸ごとと同じ
   const androidDevice = () => { try { return typeof navigator !== 'undefined' && /Android/i.test(String(navigator.userAgent || '')); } catch (e) { return false; } };
+  // iPadOS の Safari は Mac と名乗るので、さわれる画面かどうかで見分ける
+  const iosDevice = () => { try { if (typeof navigator === 'undefined') return false; const ua = String(navigator.userAgent || ''); return /iPhone|iPad|iPod/i.test(ua) || (/Macintosh/i.test(ua) && Number(navigator.maxTouchPoints) > 1); } catch (e) { return false; } };
   const RHYTHM_LOWMEM_LONG_SEC = 50, RHYTHM_LOWMEM_GB = 4;
   const lowMemoryDevice = () => {
     try {
       if (typeof window !== 'undefined' && window.__mhForceLowMemAudio === true) return true; // 検査で弱い端末のまねをする口
-      if (androidDevice()) return true;
+      if (androidDevice() || iosDevice()) return true;
       const gb = Number(typeof navigator !== 'undefined' && navigator.deviceMemory);
       return Number.isFinite(gb) && gb > 0 && gb <= RHYTHM_LOWMEM_GB;
     } catch (e) { return false; }
@@ -1594,9 +1599,10 @@ const Audio_ = (() => {
   //   同じ kind なら何もしない。続けて呼ばれても、いちばんあとの kind だけが鳴る(待っている間に替わった物は作らない)
   let nvAmb = { kind: 'none', stop: null };
   let nvAmbWant = 'none'; // 頼まれている環境音(音がまだ使えず鳴らせなかった物も覚えておき、nvAmbientResume で鳴らし直す)
-  // 場所の音の録音(ほどくと1本 20〜35MB)を、Android では場所が変わったら手放す(r1210-002 追記5・事件簿を読み進めると描画のメモリがたまって落ちていた)
+  // 場所の音の録音(ほどくと1本 20〜35MB)を、場所が変わったら・事件簿を閉じたら手放す(r1210-002 追記5・事件簿を読み進めると描画のメモリがたまって落ちていた)。
+  //   はじめは Android だけだったが、iPhone でも一度鳴らした場所の音を全部持ち続け、20分で 176MB 残っていた(crash-routes-2026-12-13/jiken.md)ので全端末で手放す
   const dropNvAmbRecs = (old) => {
-    if (!androidDevice() || !old || !Array.isArray(old.recSrcs)) return;
+    if (!old || !Array.isArray(old.recSrcs)) return;
     const keep = (nvAmb && nvAmb.recSrcs) || [];
     old.recSrcs.forEach((src) => { if (!keep.includes(src) && !loadingBuffers.has(src)) buffers.delete(src); });
   };
@@ -1661,7 +1667,9 @@ const Audio_ = (() => {
           // 録音の層: 読めたら、輪にして途中のどこかから鳴らす(毎回同じ所から始まらないように)。読めなければ黙る
           const src = NV_AMB_REC[name.slice(4)];
           if (src) loadBuffer(src).then((buf) => {
-            if (nvAmb !== me || !buf || !enabled) return;
+            // 読んでいる間に場所が変わった(閉じた)ときは、いまの場所で使わない録音ならここで手放す(手放す時に読み込み中だと残っていた)
+            if (nvAmb !== me) { if (!((nvAmb && nvAmb.recSrcs) || []).includes(src) && !loadingBuffers.has(src)) buffers.delete(src); return; }
+            if (!buf || !enabled) return;
             const p = new Tone.Player(buf); p.loop = true; p.connect(out); nodes.push(p);
             p.start(undefined, Math.random() * Math.max(0, (buf.duration || 0) - 1));
           }).catch(() => {});
@@ -1756,7 +1764,7 @@ const Audio_ = (() => {
       });
       [g, gc].forEach((x) => { if (x) { const top = x === g ? gTop : 1; try { x.gain.rampTo(top, 1.5); } catch (e) { x.gain.value = top; } } });
       me.clockOnClockBus = !!gc; // 検査が見る印(柱時計の層が「時計の音」の口を通っているか)
-      // 録音の層の音。Android では場所が変わったら手放す(dropNvAmbRecs)
+      // 録音の層の音。場所が変わったら手放す(dropNvAmbRecs)
       me.recSrcs = layers.map((n) => n.replace(/-$/, '')).filter((n) => /^rec:/.test(n)).map((n) => NV_AMB_REC[n.slice(4)]).filter(Boolean);
       me.stop = () => {
         timers.forEach((id) => { clearTimeout(id); clearInterval(id); });

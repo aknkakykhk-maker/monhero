@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: b7791be44629aef9
+// generated-sha256: 42264ce0f448a806
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -7594,18 +7594,23 @@ const Audio_ = (() => {
   // ★メモリの少ない端末では、モンヒロビートの演奏・試聴の曲も区切って鳴らす(2026-12-10 r1210-002 テスターさんの Android 10 の Chrome で、
   //   ビートを20分ほど遊ぶと・レイドやグランドスラムで落ちる)。丸ごと広げると 4分の曲で約90MB(48kHz・2ch)、広げる途中はもう1曲ぶん近く
   //   ふくらむ。区切れば持つのは20秒の区切り2〜3個(十数MB)。曲の時刻(判定・譜面の進み)の式は丸ごとのときと同じ(8分を超える曲で使ってきた道)。
-  //   メモリの量はブラウザが教える navigator.deviceMemory(GB・Android の Chrome など)で見る。教えない端末(iPhone など)は今までどおり。
+  //   メモリの量はブラウザが教える navigator.deviceMemory(GB・Android の Chrome など)で見る。
   //   効果音・ジングル・場面の曲の分け方は変えない(場面の曲は BGM_LONG_SEC で全部の端末が区切っている)
   // ★Android は deviceMemory に関係なく区切る(2026-12-10 r1210-027 #9440 のあとも Android 10・Chrome 158 だけで落ちる)。
   //   Android の Chrome は、メモリ 8GB 未満の端末では 32bit 版が入る(ページ1つが使える番地が約4GB・長く遊ぶと飛び飛びになり、
   //   曲を丸ごと広げる数十MB のひと続きの置き場が取れずに落ちる)。6GB の端末は deviceMemory が 8 に丸められ、上の見分けに入らない。
-  //   iPhone(Safari)は今までどおり丸ごと
+  // ★iPhone・iPad も区切る(2026-12-13 r1210-002 追記・社長の選択「第1段→第2段」。iPhone で曲えらびの試聴を何曲か聞いてから始めた直後に落ちる)。
+  //   iPhone は deviceMemory を教えないので丸ごと広げていた: 曲えらびの間、試聴の曲を1曲丸ごと持ち(Chromium の iPhone のまねで平均44・最大119MB。
+  //   区切る Android は15MB 前後)、試聴が解き終わる前に始めると、曲の丸ごとの展開 30〜48MB が演奏の準備(canvas 約146枚・+70〜130MB)と同じ1秒に重なる
+  //   (docs/progress/crash-routes-2026-12-13/beat.md)。区切って鳴らす道は 8分を超える曲で iPhone でも使ってきた道で、曲の時刻の式は丸ごとと同じ
   const androidDevice = () => { try { return typeof navigator !== 'undefined' && /Android/i.test(String(navigator.userAgent || '')); } catch (e) { return false; } };
+  // iPadOS の Safari は Mac と名乗るので、さわれる画面かどうかで見分ける
+  const iosDevice = () => { try { if (typeof navigator === 'undefined') return false; const ua = String(navigator.userAgent || ''); return /iPhone|iPad|iPod/i.test(ua) || (/Macintosh/i.test(ua) && Number(navigator.maxTouchPoints) > 1); } catch (e) { return false; } };
   const RHYTHM_LOWMEM_LONG_SEC = 50, RHYTHM_LOWMEM_GB = 4;
   const lowMemoryDevice = () => {
     try {
       if (typeof window !== 'undefined' && window.__mhForceLowMemAudio === true) return true; // 検査で弱い端末のまねをする口
-      if (androidDevice()) return true;
+      if (androidDevice() || iosDevice()) return true;
       const gb = Number(typeof navigator !== 'undefined' && navigator.deviceMemory);
       return Number.isFinite(gb) && gb > 0 && gb <= RHYTHM_LOWMEM_GB;
     } catch (e) { return false; }
@@ -8295,9 +8300,10 @@ const Audio_ = (() => {
   //   同じ kind なら何もしない。続けて呼ばれても、いちばんあとの kind だけが鳴る(待っている間に替わった物は作らない)
   let nvAmb = { kind: 'none', stop: null };
   let nvAmbWant = 'none'; // 頼まれている環境音(音がまだ使えず鳴らせなかった物も覚えておき、nvAmbientResume で鳴らし直す)
-  // 場所の音の録音(ほどくと1本 20〜35MB)を、Android では場所が変わったら手放す(r1210-002 追記5・事件簿を読み進めると描画のメモリがたまって落ちていた)
+  // 場所の音の録音(ほどくと1本 20〜35MB)を、場所が変わったら・事件簿を閉じたら手放す(r1210-002 追記5・事件簿を読み進めると描画のメモリがたまって落ちていた)。
+  //   はじめは Android だけだったが、iPhone でも一度鳴らした場所の音を全部持ち続け、20分で 176MB 残っていた(crash-routes-2026-12-13/jiken.md)ので全端末で手放す
   const dropNvAmbRecs = (old) => {
-    if (!androidDevice() || !old || !Array.isArray(old.recSrcs)) return;
+    if (!old || !Array.isArray(old.recSrcs)) return;
     const keep = (nvAmb && nvAmb.recSrcs) || [];
     old.recSrcs.forEach((src) => { if (!keep.includes(src) && !loadingBuffers.has(src)) buffers.delete(src); });
   };
@@ -8362,7 +8368,9 @@ const Audio_ = (() => {
           // 録音の層: 読めたら、輪にして途中のどこかから鳴らす(毎回同じ所から始まらないように)。読めなければ黙る
           const src = NV_AMB_REC[name.slice(4)];
           if (src) loadBuffer(src).then((buf) => {
-            if (nvAmb !== me || !buf || !enabled) return;
+            // 読んでいる間に場所が変わった(閉じた)ときは、いまの場所で使わない録音ならここで手放す(手放す時に読み込み中だと残っていた)
+            if (nvAmb !== me) { if (!((nvAmb && nvAmb.recSrcs) || []).includes(src) && !loadingBuffers.has(src)) buffers.delete(src); return; }
+            if (!buf || !enabled) return;
             const p = new Tone.Player(buf); p.loop = true; p.connect(out); nodes.push(p);
             p.start(undefined, Math.random() * Math.max(0, (buf.duration || 0) - 1));
           }).catch(() => {});
@@ -8457,7 +8465,7 @@ const Audio_ = (() => {
       });
       [g, gc].forEach((x) => { if (x) { const top = x === g ? gTop : 1; try { x.gain.rampTo(top, 1.5); } catch (e) { x.gain.value = top; } } });
       me.clockOnClockBus = !!gc; // 検査が見る印(柱時計の層が「時計の音」の口を通っているか)
-      // 録音の層の音。Android では場所が変わったら手放す(dropNvAmbRecs)
+      // 録音の層の音。場所が変わったら手放す(dropNvAmbRecs)
       me.recSrcs = layers.map((n) => n.replace(/-$/, '')).filter((n) => /^rec:/.test(n)).map((n) => NV_AMB_REC[n.slice(4)]).filter(Boolean);
       me.stop = () => {
         timers.forEach((id) => { clearTimeout(id); clearInterval(id); });
@@ -10614,6 +10622,7 @@ const _loadArtImage = (url) => new Promise((resolve) => {
   img.onerror = () => resolve(null);
   img.src = url;
 });
+const _loadDyeArtImage = (url) => _loadArtImage(url); // 焼くときの読み込み(_bakeDyedMonsterCanvasRaw の中で名前を借りるため)
 const _drawContain = (ctx, img, size) => {
   const w = img.naturalWidth || img.width, h = img.naturalHeight || img.height;
   if (!(w > 0 && h > 0)) return;
@@ -10636,6 +10645,15 @@ const bakeDyedMonsterCanvas = async (opts, size) => {
   return scaled;
 };
 const _bakeDyedMonsterCanvasRaw = async ({ baseId, src, masuColors }, size) => {
+  // 読んだ絵は ImageBitmap にしてから描き、焼き終えたら close() で手放す(2026-12-13 r1210-002 追記8)。
+  //   <img> のまま canvas へ描くと、原寸の元絵・染め絵・型(1枚 3〜5MB)が canvas の側の「ほどいた絵の置き場」に残り続け、
+  //   助手ライフの床のマスモン4体で約100MB が閉じても戻らなかった。描く画素と縮め方は同じ(焼いた絵は変わらない)
+  const held = [];
+  const _loadArtImage = async (url) => {
+    const img = await _loadDyeArtImage(url);
+    if (!img || typeof window === 'undefined' || typeof window.createImageBitmap !== 'function') return img;
+    try { const bmp = await window.createImageBitmap(img); held.push(bmp); return bmp; } catch (_) { return img; }
+  };
   try {
     if (typeof document === 'undefined' || !src || !(size > 0)) return null;
     const px = Math.max(1, Math.round(size));
@@ -10696,6 +10714,8 @@ const _bakeDyedMonsterCanvasRaw = async ({ baseId, src, masuColors }, size) => {
     return out;
   } catch (e) {
     return null;
+  } finally {
+    held.forEach((bmp) => { try { bmp.close(); } catch (_) { /* 手放せなくても焼いた絵には関係しない */ } });
   }
 };
 // 種族チャレンジの全カードが使う、共通のモンスター絵の枠。
@@ -111719,6 +111739,24 @@ const assistantMasmonFloorPlan = (room, size) => {
 // 部屋の中(社長の選び A+歩く): どの部屋でも同じ大きさで床に立ち、床の空いている区間だけを左右に歩く。
 //   ときどき止まって様子の印を出す(歩いているあいだは出さない)。家具の上には止まらない(通るだけ)。
 //   床の帯が空いていない部屋では出さない(札の位置はナカヨシ8が床を空ける)。動きを減らす設定の人には止まった姿
+// 染めた床のマスモンは、出す大きさ(画素の密度は 2 まで)に焼いた1枚を出す(2026-12-13 r1210-002 追記8)。
+//   部位ごとの染め絵・型を原寸のまま重ねて跳ねる動きで出すと、幅の広い画面で、ほどいた絵が閉じても戻らないまま増えていた。
+//   焼き方はモンヒロビートの顔と同じ bakeDyedMonsterCanvas(見た目は同じ・大きさだけ小さい)。同じ組み合わせは控えから返す(16組まで・古い物は手放す)
+const ASSISTANT_MASMON_PET_BAKES = new Map();
+const assistantMasmonPetBake = (baseId, src, colors, px) => {
+  const key = `${baseId}|${src}|${(colors || []).join(',')}|${px}`;
+  const hit = ASSISTANT_MASMON_PET_BAKES.get(key);
+  if (hit) { ASSISTANT_MASMON_PET_BAKES.delete(key); ASSISTANT_MASMON_PET_BAKES.set(key, hit); return hit; }
+  const p = (typeof bakeDyedMonsterCanvas === 'function' ? bakeDyedMonsterCanvas({ baseId, src, masuColors: colors }, px) : Promise.resolve(null))
+    .then((canvas) => (canvas ? new Promise((done) => { try { canvas.toBlob((b) => done(b ? URL.createObjectURL(b) : null), 'image/png'); } catch (_) { done(null); } }) : null))
+    .catch(() => null);
+  ASSISTANT_MASMON_PET_BAKES.set(key, p);
+  while (ASSISTANT_MASMON_PET_BAKES.size > 16) {
+    const oldKey = ASSISTANT_MASMON_PET_BAKES.keys().next().value; const old = ASSISTANT_MASMON_PET_BAKES.get(oldKey); ASSISTANT_MASMON_PET_BAKES.delete(oldKey);
+    Promise.resolve(old).then((u) => { if (u) setTimeout(() => { try { URL.revokeObjectURL(u); } catch (_) {} }, 3000); });
+  }
+  return p;
+};
 function AssistantMasmonRoomPet({ id, h, life }) {
   useAssistantMasmonSave(); // 家を開いたときに保存(プレイヤーごとのマスモン)を読む。読み終わったら描き直す
   const ref = React.useRef(null);
@@ -111767,20 +111805,40 @@ function AssistantMasmonRoomPet({ id, h, life }) {
     timer = setTimeout(step, 2500 + Math.random() * 2500);
     return () => { alive = false; clearTimeout(timer); };
   }, [plan]);
+  // 染めた子は、出す大きさに焼いた1枚(assistantMasmonPetBake)。床に出すと決まってから焼く(出さない部屋では焼かない)
+  const petMonH = t ? assistantMasmonMon(t.monster) : null;
+  const petColorsH = t && t.dye && Array.isArray(t.dye.colors) && t.dye.colors.some(Boolean) ? t.dye.colors : null;
+  const petPx = Math.max(16, Math.round(size * Math.min(2, (typeof window !== 'undefined' && Number(window.devicePixelRatio)) || 1)));
+  const petBakeKey = petColorsH && petMonH && plan ? `${t.monster}|${petColorsH.join(',')}|${petPx}` : '';
+  const [petBakedUrl, setPetBakedUrl] = React.useState(null);
+  React.useEffect(() => {
+    if (!petBakeKey) return undefined;
+    let alive = true;
+    assistantMasmonPetBake(t.monster, petMonH.imgUrl, petColorsH, petPx).then((u) => { if (alive) setPetBakedUrl(u || null); });
+    return () => { alive = false; };
+  }, [petBakeKey]);
   if (!t || where.kind === 'out' || size < 16) return null;
   const mon = assistantMasmonMon(t.monster);
   if (!mon) return null;
   const mark = where.kind === 'stay' ? '🏠' : (where.w && ASSISTANT_MASMON_DOING_MARK[where.w.doing]) || '✨';
   const show = plan && at;
+  // 床のマスモンは 40px 以下で出す。染めていない子は「短い辺 192px の小さい版」(MONSTER_THUMBS)を使う(2026-12-13 r1210-002 追記8)。
+  //   元の絵(1000px 前後)を跳ねる動きのまま8部屋に出すと、幅の広い画面で、ほどいた絵が約120MB 増えて閉じても戻らなかった。
+  //   染めた子は部位の型が元の絵に合わせてあるので小さい版は使わず、元の絵から出す大きさに焼いた1枚(上の assistantMasmonPetBake)
+  const petDyed = !!(t && t.dye && Array.isArray(t.dye.colors) && t.dye.colors.some(Boolean));
+  const petSrc = !petDyed && typeof MONSTER_THUMBS === 'object' && MONSTER_THUMBS && MONSTER_THUMBS[t.monster] ? MONSTER_THUMBS[t.monster] : mon.imgUrl;
+  const petBaked = petDyed && show ? petBakedUrl : null;
   return (
     <span ref={ref} className="mhm-pet" data-assistant-life-room-masmon-pet={t.monster} data-assistant-life-room-masmon-where={where.kind}
       data-assistant-life-room-masmon-walk={plan ? `${plan.run[0]}-${plan.run[1]}` : ''} data-assistant-life-room-masmon-moving={show && at.moving ? '1' : '0'}
       style={{ ...ASSISTANT_MASMON_PET_STYLE, ...(show ? { left: 0, top: plan.y, width: size, height: size, transform: `translateX(${at.x}px)`, transition: at.moving ? `transform ${at.ms}ms linear` : 'none' } : { left: 0, top: 0, width: 1, height: 1, visibility: 'hidden' }) }} aria-hidden="true">
       {show && <>
         <span style={{ display: 'block', width: '100%', height: '100%', transform: at.dir < 0 ? 'scaleX(-1)' : 'none', animation: at.moving ? 'mhmPetHop .5s ease-in-out infinite' : 'none' }}>
-          {typeof DyedMonsterImage === 'function'
-            ? <DyedMonsterImage baseId={t.monster} src={mon.imgUrl} masuColors={t.dye && t.dye.colors} alt="" draggable={false} style={{ width: '100%', height: '100%', objectFit: 'contain' }}/>
-            : <img src={mon.imgUrl} alt="" draggable={false} style={{ width: '100%', height: '100%', objectFit: 'contain' }}/>}
+          {petDyed
+            ? (petBaked ? <img src={petBaked} alt="" draggable={false} style={{ width: '100%', height: '100%', objectFit: 'contain' }}/> : null)
+            : typeof DyedMonsterImage === 'function'
+            ? <DyedMonsterImage baseId={t.monster} src={petSrc} masuColors={t.dye && t.dye.colors} alt="" draggable={false} style={{ width: '100%', height: '100%', objectFit: 'contain' }}/>
+            : <img src={petSrc} alt="" draggable={false} style={{ width: '100%', height: '100%', objectFit: 'contain' }}/>}
         </span>
         {!at.moving && <b title={where.kind === 'stay' ? 'るすばん' : undefined} style={{ ...ASSISTANT_MASMON_PET_MARK, fontSize: size < 30 ? 8 : 10 }}>{mark}</b>}
         <style>{'@keyframes mhmPetHop{0%,100%{translate:0 0}50%{translate:0 -2px}}'}</style>

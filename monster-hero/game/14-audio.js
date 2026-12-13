@@ -1177,12 +1177,21 @@ const Audio_ = (() => {
       return false;
     }
   };
+  const iosDevice = () => {
+    try {
+      if (typeof navigator === 'undefined') return false;
+      const ua = String(navigator.userAgent || '');
+      return /iPhone|iPad|iPod/i.test(ua) || /Macintosh/i.test(ua) && Number(navigator.maxTouchPoints) > 1;
+    } catch (e) {
+      return false;
+    }
+  };
   const RHYTHM_LOWMEM_LONG_SEC = 50,
     RHYTHM_LOWMEM_GB = 4;
   const lowMemoryDevice = () => {
     try {
       if (typeof window !== 'undefined' && window.__mhForceLowMemAudio === true) return true;
-      if (androidDevice()) return true;
+      if (androidDevice() || iosDevice()) return true;
       const gb = Number(typeof navigator !== 'undefined' && navigator.deviceMemory);
       return Number.isFinite(gb) && gb > 0 && gb <= RHYTHM_LOWMEM_GB;
     } catch (e) {
@@ -3876,7 +3885,7 @@ const Audio_ = (() => {
   };
   let nvAmbWant = 'none';
   const dropNvAmbRecs = old => {
-    if (!androidDevice() || !old || !Array.isArray(old.recSrcs)) return;
+    if (!old || !Array.isArray(old.recSrcs)) return;
     const keep = nvAmb && nvAmb.recSrcs || [];
     old.recSrcs.forEach(src => {
       if (!keep.includes(src) && !loadingBuffers.has(src)) buffers.delete(src);
@@ -3991,7 +4000,11 @@ const Audio_ = (() => {
         if (/^rec:/.test(name)) {
           const src = NV_AMB_REC[name.slice(4)];
           if (src) loadBuffer(src).then(buf => {
-            if (nvAmb !== me || !buf || !enabled) return;
+            if (nvAmb !== me) {
+              if (!(nvAmb && nvAmb.recSrcs || []).includes(src) && !loadingBuffers.has(src)) buffers.delete(src);
+              return;
+            }
+            if (!buf || !enabled) return;
             const p = new Tone.Player(buf);
             p.loop = true;
             p.connect(out);
