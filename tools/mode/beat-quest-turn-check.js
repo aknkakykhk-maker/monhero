@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // ビートクエストのターン制(monster-hero/src/parts/39-beat-quest-turn.jsx・T1・r1211-026)を確かめる。
 //   node tools/mode/beat-quest-turn-check.js
-// 見ること: 技の短い譜面の作り手が、全527技 × 段1〜3 × ボスの曲3つで決まりを守る(同時は2つまで・同時は左右に分ける・
+// 見ること: 技の短い譜面の作り手が、全527技 × 段1〜5 × ボスの曲3つで決まりを守る(同時は2つまで・同時は左右に分ける・
 //   同じ側の押し始めは 90ms 以上・長押しの間はその側に置かない・区間の中に収まる・同じ技はいつも同じ譜面)/
 //   素早さ順(敵も含む)/ 成績 → ダメージ・防ぐ / 全体の技と1体の技 / 勝ち負け / 演奏画面と本体の口 / 保存しない
 const fs = require('fs');
@@ -28,7 +28,7 @@ ok('ジャックの名前と絵がある(味方モンスターの表にいない
 
 // 作り手の決まり
 let bad = { few: 0, three: 0, sameSide: 0, near: 0, hold: 0, out: 0 }; let total = 0;
-for (const t of all) for (const tier of [1, 2, 3]) for (const song of Object.keys(Q.BEAT_QUEST_SONG_GRID)) for (const foe of [false, true]) {
+for (const t of all) for (const tier of [1, 2, 3, 4, 5]) for (const song of Object.keys(Q.BEAT_QUEST_SONG_GRID)) for (const foe of [false, true]) {
   const ch = Q.beatQuestTechChart(t, song, tier, foe); const n = ch.notes; total++;
   if (n.length < 4) bad.few++;
   for (let i = 0; i < n.length; i++) {
@@ -57,7 +57,7 @@ ok('技ごとに譜面が違う', JSON.stringify(Q.beatQuestTechChart(all[0], 's
 const sec = Q.beatQuestTechSection(t0, 'sheriruth');
 ok('区間は約6秒(2小節以上)', sec.endMs - sec.startMs >= 5000 && sec.endMs - sec.startMs <= 8000, `${Math.round(sec.endMs - sec.startMs)}ms`);
 const dens = (tier) => all.reduce((s, t) => s + Q.beatQuestTechChart(t, 'sheriruth', tier, false).notes.length, 0);
-ok('段が上がるとノーツが増える(難しさは段で上げる)', dens(1) < dens(2) && dens(2) < dens(3));
+ok('段が上がるとノーツが増える(難しさは段で上げる・5段)', dens(1) < dens(2) && dens(2) < dens(3) && dens(3) < dens(4) && dens(4) < dens(5), [1, 2, 3, 4, 5].map(dens).join('→'));
 
 // 技の選び方
 ok('1体に付ける技は4つまで(Lv.1 でも初めから覚えている技がある)', Q.beatQuestAutoTechs('Mocchi', 1).length >= 1 && Q.beatQuestAutoTechs('Mocchi', 50).length === 4);
@@ -180,13 +180,13 @@ ok('計算の部品は保存に触れない', !/storeSet|storeGet|localStorage/.
 // r1211-037 技の譜面を大きく難しく・変な動き・成績の効き目
 {
   const L = require('./rhythm-chart-level.js');
-  const DIFF = { 1: 'NORMAL', 2: 'HARD', 3: 'EXPERT' };
+  const DIFF = { 1: 'NORMAL', 2: 'HARD', 3: 'EXPERT', 4: 'MASTER', 5: 'HELL' };
   const med = (a) => { const z = [...a].sort((x, y) => x - y); return z[z.length >> 1]; };
   const lvOf = (tier, foe) => { const a = []; for (let i = 0; i < all.length; i += 4) { const c = Q.beatQuestTechChart(all[i], 'sheriruth', tier, foe); a.push(L.chartLevel({ notes: c.notes.map((n) => ({ ...n })), durationMs: c.section.endMs, laneCount: 6 }, { difficulty: DIFF[tier] }).level); } return med(a); };
-  const lv = [1, 2, 3].map((t) => lvOf(t, false)), lvF = [1, 2, 3].map((t) => lvOf(t, true));
+  const lv = [1, 2, 3, 4, 5].map((t) => lvOf(t, false)), lvF = [1, 2, 3, 4, 5].map((t) => lvOf(t, true));
   // 通常の演奏の表示 Lv. の中央: NORMAL 9・HARD 15・EXPERT 23・MASTER 30・HELL 47(2026-12-11 測定)
   ok('段1でも通常の MASTER(中央 Lv.30)より難しい', lv[0] >= 32 && lvF[0] >= 32, `味方 ${lv[0]} / 敵 ${lvF[0]}`);
-  ok('段が上がるほど難しい・段3は HELL(中央 Lv.47)級', lv[0] < lv[1] && lv[1] < lv[2] && lv[2] >= 47 && lvF[2] >= 47, `味方 ${lv.join('→')} / 敵 ${lvF.join('→')}`);
+  ok('段が上がるほど難しい・段3は HELL(中央 Lv.47)級', lv[0] < lv[1] && lv[1] < lv[2] && lv[2] >= 47 && lvF[2] >= 47 && lv[2] < lv[3] && lv[3] < lv[4], `味方 ${lv.join('→')} / 敵 ${lvF.join('→')}`);
   const kinds = (tier) => { const k = new Set(); for (let i = 0; i < all.length; i += 3) for (const n of Q.beatQuestTechChart(all[i], 'sheriruth', tier, true).notes) k.add(n.type + (n.skyHeight ? '空' : '') + (n.flickDir ? '向き' : '')); return k; };
   const k1 = kinds(1), k3 = kinds(3);
   ok('長押し・スライド・向きのあるフリックが出る', ['HOLD', 'SLIDE', 'FLICK向き'].every((x) => k1.has(x)), [...k1].join(','));

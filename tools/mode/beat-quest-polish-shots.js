@@ -112,7 +112,7 @@ const IMG_MB = () => { const seen = new Set(); let px = 0; for (const im of docu
     rows.push({ tag, scene: '今週のボス(クエストの画面・上)', file: await shot('2-quest-top'), bgm: await bgmNow(), text: await page.evaluate(TEXT_CHECK, '[data-beat-quest]') });
     await page.evaluate(() => { const b = document.querySelector('[data-beat-quest] .mhbq-body'); if (b) b.scrollTop = b.scrollHeight; });
     rows.push({ tag, scene: '今週のボス(下・段の強さと報酬)', file: await shot('3-quest-bottom'), bgm: await bgmNow(), text: await page.evaluate(TEXT_CHECK, '[data-beat-quest]') });
-    for (const d of ['NORMAL', 'EXPERT']) {
+    for (const d of ['NORMAL', 'EXPERT', 'MASTER', 'HELL']) {
       await page.evaluate((x) => document.querySelector(`[data-beat-quest-diff-pick="${x}"]`)?.click(), d);
       rows.push({ tag, scene: `段 ${d} の表`, file: await shot(`3-quest-${d.toLowerCase()}`), bgm: await bgmNow(), text: await page.evaluate(TEXT_CHECK, '[data-beat-quest]'), note: (await page.evaluate(() => document.querySelector('[data-beat-quest-diff-info]')?.innerText || '')).replace(/\s+/g, ' ') });
     }
