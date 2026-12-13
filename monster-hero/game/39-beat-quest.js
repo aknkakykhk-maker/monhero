@@ -2245,6 +2245,70 @@ const beatQuestSaeOf = p => {
   const just = p && Number.isFinite(p.just) ? Math.max(0, Math.min(marv, p.just)) : 0;
   return BEAT_QUEST_SAE.marv * marv + BEAT_QUEST_SAE.just * just;
 };
+const BEAT_QUEST_TECH_CURVE = Object.freeze({
+  1: Object.freeze({
+    b: 0.5,
+    lo: 0.15,
+    hi: 0.90,
+    k: 0.8
+  }),
+  2: Object.freeze({
+    b: 0.25,
+    lo: 0.30,
+    hi: 0.94,
+    k: 1.2
+  }),
+  3: Object.freeze({
+    b: 0.05,
+    lo: 0.50,
+    hi: 0.97,
+    k: 1.8
+  })
+});
+const BEAT_QUEST_GUARD_CURVE = Object.freeze({
+  1: Object.freeze({
+    lo: 0.15,
+    hi: 0.90,
+    k: 0.8
+  }),
+  2: Object.freeze({
+    lo: 0.17,
+    hi: 0.96,
+    k: 1.0
+  }),
+  3: Object.freeze({
+    lo: 0.20,
+    hi: 1.00,
+    k: 1.24
+  })
+});
+const beatQuestCurveEff = (rate, c) => {
+  const r = Math.max(0, Math.min(1, Number(rate) || 0));
+  const x = Math.max(0, Math.min(1, (r - c.lo) / (c.hi - c.lo)));
+  return Math.round(Math.pow(x, c.k) * 1000) / 1000;
+};
+const beatQuestStarsOf = t => t ? beatQuestTechStars(t) : 1;
+const beatQuestTechMul = (rate, stars) => {
+  const c = BEAT_QUEST_TECH_CURVE[stars] || BEAT_QUEST_TECH_CURVE[1];
+  return c.b + (1.5 - c.b) * beatQuestCurveEff(rate, c);
+};
+const beatQuestGuardEff = (rate, stars) => beatQuestCurveEff(rate, BEAT_QUEST_GUARD_CURVE[stars] || BEAT_QUEST_GUARD_CURVE[1]);
+const beatQuestPickTechFor = (m, rate) => {
+  if (!m || !Array.isArray(m.techs)) return BEAT_QUEST_REST_ID;
+  const g = Number.isFinite(m.guts) ? m.guts : BEAT_QUEST_GUTS_MAX;
+  let best = null,
+    bv = -1;
+  for (const id of m.techs) {
+    const t = beatQuestTechById(m.sp, id);
+    if (!t || beatQuestTechCost(t) > g) continue;
+    const v = (Number(t.power) || 0) * beatQuestTechMul(rate, beatQuestStarsOf(t));
+    if (v > bv) {
+      bv = v;
+      best = id;
+    }
+  }
+  return best || BEAT_QUEST_REST_ID;
+};
 const BEAT_QUEST_RATE_W_SURE = Object.freeze({
   ...BEAT_QUEST_RATE_W,
   GREAT: 0.85,
@@ -2492,10 +2556,10 @@ const beatQuestTurnApply = (st0, perf, techId) => {
         v: healed
       });
     } else {
-      const dmg = Math.round(m.atk * (t ? t.power : 10) * 0.5 * (0.5 + r + beatQuestSaeOf(p)) * habitMul * gearMul);
+      const dmg = Math.round(m.atk * (t ? t.power : 10) * 0.5 * (beatQuestTechMul(p.rate, beatQuestStarsOf(t)) + beatQuestSaeOf(p)) * habitMul * gearMul);
       st.foe.hp = Math.max(0, st.foe.hp - dmg);
       st.dealt += dmg;
-      const drain = !!(t && t.habit === 'drain' && r >= 0.6);
+      const drain = !!(t && t.habit === 'drain' && beatQuestTechMul(p.rate, beatQuestStarsOf(t)) >= 1.1);
       if (drain) st.foe.drained = true;
       st.log.push({
         k: 'ally',
@@ -2529,7 +2593,7 @@ const beatQuestTurnApply = (st0, perf, techId) => {
     const foeHurt = up.reduce((n, x) => n + (x.fx && x.fx.foeHurt || 0), 0);
     const power = Math.round((t ? t.power : 15) * 2.2 * BEAT_QUEST_FOE_HURT * st.foe.atk * BEAT_QUEST_TIER_POWER.atk[beatQuestTierOf(st.tier)] * (drained ? 0.75 : 1) * (1 + foeHurt));
     const lesson = beatQuestLessonOf(st);
-    const hurt = Math.round(power * lesson.foeAtk * (1 - r) / beatQuestGuardDiv(guardUp));
+    const hurt = Math.round(power * lesson.foeAtk * (1 - beatQuestGuardEff(p.rate, beatQuestStarsOf(t))) / beatQuestGuardDiv(guardUp));
     if (target === 'all') {
       const each = Math.round(hurt / 3);
       st.members.forEach(m => {
@@ -5256,7 +5320,7 @@ const BeatQuestPlayFront = ({
         if (hpNum) hpNum.textContent = left.toLocaleString();
         if (runB) runB.textContent = Math.round(L.dealt).toLocaleString();
       }
-      if (quest.foe && runB && L.n > 0 && typeof beatQuestEffOf === 'function') runB.textContent = `${Math.round(beatQuestEffOf(L.w / L.n) * 100)}%`;
+      if (quest.foe && runB && L.n > 0 && typeof beatQuestGuardEff === 'function') runB.textContent = `${Math.round(beatQuestGuardEff(L.w / L.n, quest.stars) * 100)}%`;
     };
     return () => {
       BEAT_QUEST_TURN_LIVE.on = null;
@@ -5692,6 +5756,7 @@ const BeatQuestBattle = ({
       techId: foe ? null : tech.id,
       techName: tech.name,
       habit: tech.habit || '',
+      stars: beatQuestTechStars(tech),
       unit,
       label,
       foe: !!foe,
