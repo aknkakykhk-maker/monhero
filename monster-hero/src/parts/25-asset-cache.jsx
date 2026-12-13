@@ -226,6 +226,7 @@ const ASSET_CACHE = (() => {
   const autoQueue = [];
   const autoQueued = new Set();
   let autoTimer = null, autoBusy = false, autoSpent = 0;
+  let novelPaused = false, deferredStart = false, autoRequest = null;
   const songBusy = () => !!(window.__mhSongPrepBusy || window.__mhSongPlaying);
   const connectionKind = () => {
     const c = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
@@ -237,11 +238,11 @@ const ASSET_CACHE = (() => {
     return 'unknown';
   };
   const scheduleAuto = (ms) => {
-    if (autoTimer) return;
+    if (autoTimer || novelPaused) return;
     autoTimer = setTimeout(() => { autoTimer = null; pumpAuto(); }, ms);
   };
   const pumpAuto = async () => {
-    if (autoBusy || !settings.enabled || !settings.auto || !supported() || !autoQueue.length) return;
+    if (novelPaused || autoBusy || !settings.enabled || !settings.auto || !supported() || !autoQueue.length) return;
     // 遊びのじゃまをしない: まとめてダウンロード中・演奏の準備中・演奏中・画面が裏のときは待つ
     if (job || songBusy() || document.hidden) { scheduleAuto(5000); return; }
     const kind = connectionKind();
@@ -252,16 +253,21 @@ const ASSET_CACHE = (() => {
     autoBusy = true;
     try {
       const cache = await window.caches.open(ASSET_CACHE_NAME);
-      while (autoQueue.length && !job && !songBusy() && !document.hidden) {
+      while (!novelPaused && autoQueue.length && !job && !songBusy() && !document.hidden) {
         const path = autoQueue.shift();
         const f = m.files[path];
         if (!f) continue;
         if (await cache.match(absKey(path, f.v))) continue;
+        if (novelPaused || songBusy()) { autoQueue.unshift(path); break; }
         if (autoSpent + f.size > budget) { autoQueue.length = 0; break; }
         try {
-          const res = await fetch(keyOf(encodeURI(path), f.v), { headers: { 'x-mh-prefetch': '1' } });
+          autoRequest = typeof AbortController !== 'undefined' ? new AbortController() : null;
+          const res = await fetch(keyOf(encodeURI(path), f.v), { headers: { 'x-mh-prefetch': '1' }, signal: autoRequest?.signal });
           if (res.ok) { await cache.put(absKey(path, f.v), res); autoSpent += f.size; }
-        } catch (e) { break; }
+        } catch (e) {
+          if (autoRequest?.signal.aborted && settings.enabled && settings.auto) autoQueue.unshift(path);
+          break;
+        } finally { autoRequest = null; }
         // 1つずつ、間をあけて取る(通信を占有しない)
         await new Promise(r => setTimeout(r, 600));
       }
@@ -294,6 +300,7 @@ const ASSET_CACHE = (() => {
     if (settings.enabled && settings.auto) enqueue(paths, front);
   };
   const startAuto = async () => {
+    if (novelPaused) { deferredStart = true; return; }
     if (!settings.enabled || !settings.auto) return;
     const m = await ensureManifest();
     if (!m) return;
@@ -320,6 +327,14 @@ const ASSET_CACHE = (() => {
   return {
     get enabled() { return settings.enabled; },
     get auto() { return settings.auto; },
+    pauseNovelAuto(on) {
+      novelPaused = on;
+      if (on) {
+        clearTimeout(autoTimer); autoTimer = null;
+        if (autoRequest) autoRequest.abort();
+      } else if (deferredStart) { deferredStart = false; startAuto(); }
+      else if (autoQueue.length) scheduleAuto(1500);
+    },
     get job() { return job; },
     get status() { return status; },
     get supported() { return supported(); },

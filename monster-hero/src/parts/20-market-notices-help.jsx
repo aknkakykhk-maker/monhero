@@ -623,6 +623,9 @@ const imagePreloadQueue = (() => {
   let scheduled = false;
   let yieldingSince = 0;
   let gaveUp = false; // 8秒待っても画面の絵が読み終わらないとき。読み終わるまで取り消しをしない(取り消しの繰り返しを防ぐ)
+  // Android では読み物・演奏の終了通知を待つ。待機中はタイマーを回さない。
+  const paused = () => /Android/i.test(window.navigator?.userAgent || '') &&
+    (window.__mhSongPrepBusy || window.__mhSongPlaying || document.documentElement.classList.contains('mh-nv-open'));
   const MAX_CONCURRENT = 2;
   const LOW_CONCURRENT = 1;
   const YIELD_RETRY_MS = 300;
@@ -660,7 +663,7 @@ const imagePreloadQueue = (() => {
     // 裏の先読み(1枚ずつの側)を取っている途中で、画面に見えている絵が読み込みを始めたら、取るのをやめて列の先頭へ戻す
     //   (画面を切り替えた直後に、先読みの1枚が回線を使い切らないように)
     if (low) watch = window.setInterval(() => {
-      if (settled || gaveUp || !screenImagesLoading()) return;
+      if (settled || (!paused() && (gaveUp || !screenImagesLoading()))) return;
       try { image.src = ''; } catch (e) {}
       pending.unshift(url);
       finish();
@@ -678,6 +681,7 @@ const imagePreloadQueue = (() => {
   };
   const run = () => {
     scheduled = false;
+    if (paused()) return;
     while (active < MAX_CONCURRENT && urgentPending.length) start(urgentPending.shift());
     if (urgentPending.length || !pending.length || active >= LOW_CONCURRENT) return;
     const loading = screenImagesLoading();
@@ -702,6 +706,11 @@ const imagePreloadQueue = (() => {
     scheduled = true;
     scheduleIdle(run);
   };
+  if (typeof window !== 'undefined' && window.addEventListener) {
+    window.addEventListener('mh:song-prep-end', requestRun);
+    window.addEventListener('mh:song-play-end', requestRun);
+    window.addEventListener('mh-xmas-novel-presence', requestRun);
+  }
   return {
     add(urls, { urgent=false }={}) {
       const additions = [];
@@ -739,11 +748,13 @@ const imageKeepAlive = (() => {
     while (held.size > IMAGE_KEEP_MAX) held.delete(held.keys().next().value);
   };
   // loading="lazy" でまだ読んでいない絵は握らない(握ると画面の外の絵まで先に読んでしまう)。読み終わりの load で握る(2026-12-12)
-  const fromImg = (im) => { if (im.loading === 'lazy' && !im.complete) return; keep(im.currentSrc || im.src, im.getAttribute('crossorigin')); };
+  // 事件簿の絵は表示側だけが所有する。共通の300枚枠に残さない。
+  const sceneOwned = (el) => typeof navigator !== 'undefined' && /Android/i.test(navigator.userAgent) && el.closest('[data-xmas-novel-host]');
+  const fromImg = (im) => { if (sceneOwned(im)) return; if (im.loading === 'lazy' && !im.complete) return; keep(im.currentSrc || im.src, im.getAttribute('crossorigin')); };
   const URL_IN_STYLE = /url\(\s*["']?([^"')]+)["']?\s*\)/g;
   const fromStyle = (el) => {
     const st = el.getAttribute('style');
-    if (!st || st.indexOf('url(') < 0) return;
+    if (!st || st.indexOf('url(') < 0 || sceneOwned(el)) return;
     for (const m of st.matchAll(URL_IN_STYLE)) { try { keep(new URL(m[1], document.baseURI).href, null); } catch (e) { /* 読めない URL は握らない */ } }
   };
   const scan = (node) => {

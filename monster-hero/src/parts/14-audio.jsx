@@ -573,6 +573,10 @@ const Audio_ = (() => {
     if (loadingBuffers.has(key)) return loadingBuffers.get(key);
     const ctx = getAudioCtx();
     if (!ctx || (!data && typeof fetch !== 'function')) return Promise.reject(new Error('Web Audio unavailable'));
+    const scoped = androidDevice() && novelFile(key);
+    const generation = novelGeneration;
+    const controller = scoped && typeof AbortController !== 'undefined' ? new AbortController() : null;
+    if (controller) novelRequests.add(controller);
     const light = String(key).endsWith(BGM_LIGHT_SUFFIX);
     const url = light ? String(key).slice(0, -BGM_LIGHT_SUFFIX.length) : key;
     // 覚えておく鍵は素のパス(url)のまま。取りに行くときだけキーを足す。
@@ -580,10 +584,11 @@ const Audio_ = (() => {
     // 長い曲(LONG_SONG_SEC より長い mp3)は丸ごと広げない(スマホのメモリで広げ切れない)。
     // 中身を取ってきた時点で見分けて断り、区切って鳴らす側(演奏は startRhythmTrack、BGM は startBgmLong)へ回す。
     // 先読み(preloadBGM・prepareBGM)が長い曲を丸ごと広げてしまうこともこれで無くなる(2026-11-23 r1119-134)
-    const request = (data ? Promise.resolve(data) : ((longSongBytes.has(url) || (sceneBgm && bgmLongBytes.has(url))) ? Promise.resolve(null) : fetch(audioUrlWithKey(url), { cache: 'force-cache' }).then((res) => {
+    const request = (data ? Promise.resolve(data) : ((longSongBytes.has(url) || (sceneBgm && bgmLongBytes.has(url))) ? Promise.resolve(null) : fetch(audioUrlWithKey(url), { cache: 'force-cache', signal: controller?.signal }).then((res) => {
       if (!res.ok) throw new Error(`audio fetch failed: ${res.status}`);
       return res.arrayBuffer();
     }))).then((bytes) => {
+      if (scoped && generation !== novelGeneration) throw new Error('scene changed');
       const known = longSongBytes.get(url) || (sceneBgm ? bgmLongBytes.get(url) : null);
       if (known) throw longSongError(known);
       if (!data) {
@@ -593,14 +598,47 @@ const Audio_ = (() => {
       }
       return decode(ctx, bytes);
     }).then((decoded) => { decodedBytes += bufferBytes(decoded); decodedCount += 1; return light ? lightenBuffer(decoded) : decoded; })
-      .then((buffer) => { buffers.set(key, buffer); return buffer; })
-      .finally(() => loadingBuffers.delete(key));
+      .then((buffer) => {
+        if (loadingBuffers.get(key) === request) buffers.set(key, buffer);
+        return buffer;
+      })
+      .finally(() => {
+        if (controller) novelRequests.delete(controller);
+        if (loadingBuffers.get(key) === request) loadingBuffers.delete(key);
+      });
     loadingBuffers.set(key, request);
     return request;
   };
+  // 前の場面の録音と、遅れて完了する取得・デコードを区別する。
+  let novelGeneration = 0, retiringNovelSource = null;
+  const novelPlayers = new Set(), novelRequests = new Set();
+  const novelFile = (key) => /^audio\/(nv-amb-|se-xmas-)/.test(key);
+  const releaseNovelMusic = () => {
+    if (!androidDevice()) return;
+    const current = currentKey && resolveTrack(currentKey);
+    for (const url of bgmLongBytes.keys()) if (url !== current?.src) bgmLongBytes.delete(url);
+    releaseIdleSongBuffers();
+  };
+  const releaseNovelScene = () => {
+    if (!androidDevice()) return;
+    retiringNovelSource = bgmSource;
+    ++novelGeneration;
+    for (const controller of novelRequests) controller.abort();
+    novelRequests.clear();
+    for (const stop of novelPlayers) stop();
+    for (const key of buffers.keys()) if (novelFile(key)) buffers.delete(key);
+    for (const key of loadingBuffers.keys()) if (novelFile(key)) loadingBuffers.delete(key);
+    releaseNovelMusic();
+  };
   const stopSource = (source) => { if (source) { try { source.onended = null; source.stop(); } catch (e) {} try { source.disconnect(); } catch (e) {} } };
   const stopJingles = () => { if (jingleTimer) clearTimeout(jingleTimer); jingleTimer = null; stopSource(jingleSource); jingleSource = null; };
-  const stopOthers = () => { stopSource(bgmSource); bgmSource = null; bgmSourceKey = null; };
+  const stopOthers = () => {
+    const retired = bgmSource && (nvVol || bgmSource === retiringNovelSource);
+    stopSource(bgmSource);
+    bgmSource = null; bgmSourceKey = null;
+    retiringNovelSource = null;
+    if (retired) releaseNovelMusic();
+  };
   const resolveTrack = key => BGM_TRACK_BY_ID[key] || BGM_TRACK_BY_KEY[key] || null;
   const safeTrackGain = track => Math.max(0, Math.min(1.25, Number.isFinite(track?.gain) ? track.gain : 1));
   // ★fadeToBGM で下げている途中でも、次の曲を鳴らすときは予定を消してから音量を戻す(0のまま止まらないように)
@@ -673,7 +711,11 @@ const Audio_ = (() => {
       return Promise.resolve();
     }
     if (bgmLongEntry(track.src)) return startBgmLong(track.id, track, bgmLongEntry(track.src), request);
-    const started = (buffer) => { rememberSongBuffer(bufKey); startBgmBuffer(track.id, track, buffer, request); };
+    const started = (buffer) => {
+      rememberSongBuffer(bufKey);
+      startBgmBuffer(track.id, track, buffer, request);
+      if (androidDevice() && request !== bgmRequest) releaseIdleSongBuffers();
+    };
     const stillWanted = () => request === bgmRequest && currentKey === track.id;
     return loadBuffer(bufKey, null, true).then(started).catch((e) => {
       if (e && e.longEntry) return startBgmLong(track.id, track, e.longEntry, request);
@@ -724,7 +766,15 @@ const Audio_ = (() => {
     return new Promise((resolve) => setTimeout(() => { if (req === fadeRequest && !currentKey) stopBGM(); resolve(); }, seconds * 1000));
   };
   // 番号を進めることで、読み込み待ちの古い試聴を無効にする(あとから鳴り出さない)
-  const stopPreview = (resume = true) => { ++previewRequest; stopSource(previewSource); previewSource = null; previewKey = null; if (resume && currentKey) playBGM(currentKey); };
+  const stopPreview = (resume = true) => {
+    const previous = previewKey;
+    ++previewRequest;
+    stopSource(previewSource);
+    previewSource = null;
+    previewKey = null;
+    if (previous && androidDevice()) releaseIdleSongBuffers();
+    if (resume && currentKey) playBGM(currentKey);
+  };
   const previewBGM = async key => {
     const track = resolveTrack(key); if (!track) return false;
     if (previewKey === track.id) { stopPreview(true); return false; }
@@ -744,7 +794,10 @@ const Audio_ = (() => {
       // 手元に無い曲を広げる前に、使っていない曲の音を手放す(startRhythmTrack と同じ・2026-12-08 r1207-008)。曲えらびで次々に試聴しても音の記憶がふくらまない
       if (!longEntry && !buffers.has(track.src) && !loadingBuffers.has(track.src)) releaseIdleSongBuffers();
       if (!longEntry) { try { buffer = await loadBuffer(track.src, null, false, true); rememberSongBuffer(track.src); } catch (e) { if (!e || !e.longEntry) throw e; longEntry = e.longEntry; } }
-      if (request !== previewRequest || previewKey !== track.id || !enabled || pageHidden || bgmVolumePct <= 0) return false;
+      if (request !== previewRequest || previewKey !== track.id || !enabled || pageHidden || bgmVolumePct <= 0) {
+        if (androidDevice()) releaseIdleSongBuffers();
+        return false;
+      }
       const ctx = await ensureAudioCtxRunning(); if (!ctx) return false;
       // ensureAudioCtxRunning も待つので、そのあいだに止められていないかもう一度見る
       if (request !== previewRequest) return false;
@@ -1239,7 +1292,7 @@ const Audio_ = (() => {
           }catch{return false;}
           return true;
         },
-        stop:()=>{if(stopped)return;stopped=true;playing=false;const old=source;source=null;stopSource(old);dropGainEntry();if(long)long.release();if(buffer)rhythmBuffersInUse.delete(buffer);},
+        stop:()=>{if(stopped)return;stopped=true;playing=false;const old=source;source=null;stopSource(old);dropGainEntry();if(long)long.release();if(buffer)rhythmBuffersInUse.delete(buffer);if(androidDevice())releaseIdleSongBuffers();},
       };
     } catch(e){ return null; }
   };
@@ -1280,18 +1333,29 @@ const Audio_ = (() => {
   const playSeFileOn = async (src, fg, opts) => {
     // ボスの登場の音(バトルだけが使う)。MFバトルカードにいるあいだは裏の周回のものなので鳴らさない(下の setBackgroundSeQuiet)
     if (!enabled || !src || (backgroundSeQuiet && !fg)) return null;
-    await ensure(); if (!Tone || !seBus) return null;
+    const scoped = androidDevice() && novelFile(src);
+    const generation = novelGeneration;
+    await ensure(); if (!Tone || !seBus || (scoped && generation !== novelGeneration)) return null;
     let buffer = null;
     try { buffer = await loadBuffer(src); } catch (e) { return null; }
-    if (!enabled || pageHidden) return null;
+    if (!enabled || pageHidden || (scoped && generation !== novelGeneration)) return null;
     try {
       const player = new Tone.Player(buffer).connect(seBus);
       const trimDb = opts && Number.isFinite(opts.db) ? Math.max(-24, Math.min(6, opts.db)) : 0;
       if (trimDb) { try { player.volume.value = trimDb; } catch (e) {} }
       let done = false;
-      const dispose = () => { if (done) return; done = true; try { player.dispose(); } catch (e) {} };
+      const dispose = () => {
+        if (done) return;
+        done = true;
+        if (scoped) {
+          novelPlayers.delete(dispose);
+          try { player.disconnect(); } catch (e) {}
+        }
+        try { player.dispose(); } catch (e) {}
+      };
       player.onstop = dispose;
       player.start();
+      if (scoped && !done) novelPlayers.add(dispose);
       const stop = (fadeSec = 0.25) => {
         if (done) return;
         try { player.volume.rampTo(-60, fadeSec); } catch (e) {}
@@ -1588,7 +1652,10 @@ const Audio_ = (() => {
     old.recSrcs.forEach((src) => { if (!keep.includes(src) && !loadingBuffers.has(src)) buffers.delete(src); });
   };
   const nvAmbient = async (kindIn) => {
-    const kind = kindIn || 'none';
+    // 演出としての無音では、いまの場面の効果音を切らない。
+    const endScene = kindIn === 'sceneEnd';
+    if (endScene) releaseNovelScene();
+    const kind = endScene ? 'none' : kindIn || 'none';
     nvAmbWant = kind;
     if (kind === nvAmb.kind) return;
     const prev = nvAmb; const me = { kind, stop: null }; nvAmb = me;
@@ -1599,6 +1666,7 @@ const Audio_ = (() => {
     if (nvAmb !== me) return;
     if (!Tone || !enabled) { nvAmb = { kind: 'none', stop: null }; return; }
     const nodes = []; const timers = [];
+    const recordings = [];
     try {
       const g = new Tone.Gain(0).connect(nvBusOf('amb') || seBus); nodes.push(g);
       // 場所ごとの基準の大きさ(dB)。環境音は背景なので効果音より小さく(-20dB より下)。大きすぎた吹雪・部屋・台所・風などを下げた(2026-11-29 社長「音量が1でもでかすぎる」)
@@ -1647,11 +1715,11 @@ const Audio_ = (() => {
         if (/^rec:/.test(name)) {
           // 録音の層: 読めたら、輪にして途中のどこかから鳴らす(毎回同じ所から始まらないように)。読めなければ黙る
           const src = NV_AMB_REC[name.slice(4)];
-          if (src) loadBuffer(src).then((buf) => {
-            if (nvAmb !== me || !buf || !enabled) return;
+          if (src) recordings.push(loadBuffer(src).then((buf) => {
+            if (nvAmb !== me || !buf || !enabled) { dropNvAmbRecs(me); return; }
             const p = new Tone.Player(buf); p.loop = true; p.connect(out); nodes.push(p);
             p.start(undefined, Math.random() * Math.max(0, (buf.duration || 0) - 1));
-          }).catch(() => {});
+          }).catch(() => {}));
           return;
         }
         if (name === 'wind' || name === 'blizzard' || name === 'room') {
@@ -1748,8 +1816,17 @@ const Audio_ = (() => {
       me.stop = () => {
         timers.forEach((id) => { clearTimeout(id); clearInterval(id); });
         [g, gc].forEach((x) => { if (x) { try { x.gain.rampTo(0, 1.2); } catch (e) { x.gain.value = 0; } } });
-        setTimeout(() => { nodes.forEach((x) => { try { if (x.stop) x.stop(); } catch (e) {} try { x.dispose(); } catch (e) {} }); dropNvAmbRecs(me); }, 1400);
+        const disposeNode = (x) => {
+          try { if (x.stop) x.stop(); } catch (e) {}
+          try { x.dispose(); } catch (e) {}
+        };
+        if (androidDevice()) {
+          nodes.forEach(disposeNode);
+          nodes.length = 0;
+          dropNvAmbRecs(me);
+        } else setTimeout(() => { nodes.forEach(disposeNode); dropNvAmbRecs(me); }, 1400);
       };
+      if (androidDevice()) await Promise.all(recordings);
     } catch (e) { nodes.forEach((x) => { try { x.dispose(); } catch (e2) {} }); if (nvAmb === me) nvAmb = { kind: 'none', stop: null }; }
   };
   const nvAmbientResume = () => { if (nvAmbWant !== 'none' && nvAmb.kind !== nvAmbWant) void nvAmbient(nvAmbWant); };
