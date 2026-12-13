@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 32d232b70790d0f2
+// source-sha256: 12f9def9ab2e14ba
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -1425,6 +1425,47 @@ const chooseAutoAllyJoin = ({
     slotIdx
   };
 };
+const MEM_HELD = (() => {
+  const items = new Map();
+  const add = (name, bytesOf) => {
+    if (name && typeof bytesOf === 'function') items.set(String(name), bytesOf);
+  };
+  const canvasBytes = (v, depth = 0) => {
+    if (!v || typeof v !== 'object') return 0;
+    if (typeof v.width === 'number' && typeof v.height === 'number' && typeof v.getContext === 'function') return v.width * v.height * 4;
+    if (depth > 1) return 0;
+    let sum = 0;
+    if (Array.isArray(v)) {
+      for (const x of v) sum += canvasBytes(x, depth + 1);
+      return sum;
+    }
+    for (const k of Object.keys(v)) sum += canvasBytes(v[k], depth + 1);
+    return sum;
+  };
+  const list = () => {
+    const out = [];
+    for (const [name, f] of items) {
+      let b = 0;
+      try {
+        b = Number(f()) || 0;
+      } catch (e) {
+        b = 0;
+      }
+      out.push({
+        name,
+        mb: Math.round(b / 104857.6) / 10
+      });
+    }
+    return out;
+  };
+  const totalMB = () => Math.round(list().reduce((s, x) => s + x.mb, 0));
+  return Object.freeze({
+    add,
+    canvasBytes,
+    list,
+    totalMB
+  });
+})();
 const XP_CURVE_EXPONENT = 1.4;
 const xpForLevel = level => Math.round(50 * Math.pow(level, XP_CURVE_EXPONENT));
 const legacyLevelBefore160 = (totalXp, discount) => {
@@ -11081,6 +11122,26 @@ const Audio_ = (() => {
       return null;
     }
   };
+  try {
+    const sumOf = keys => keys.reduce((sum, u) => sum + bufferBytes(buffers.get(u)), 0);
+    MEM_HELD.add('音・曲', () => sumOf(songBufferOrder) + sumOf(lightOrder));
+    MEM_HELD.add('音・効果音', () => sumOf(seBufferOrder));
+    MEM_HELD.add('音・そのほか', () => {
+      let all = 0;
+      for (const b of buffers.values()) all += bufferBytes(b);
+      return Math.max(0, all - sumOf(songBufferOrder) - sumOf(lightOrder) - sumOf(seBufferOrder));
+    });
+    MEM_HELD.add('音・区切りの音', () => {
+      let n = 0;
+      for (const m of liveLongChunks) for (const c of m.values()) n += bufferBytes(c && c.buffer);
+      return n;
+    });
+    MEM_HELD.add('音・区切る曲の中身', () => {
+      let n = 0;
+      for (const m of [longSongBytes, forcedSongBytes, bgmLongBytes]) for (const e of m.values()) n += e && e.bytes && e.bytes.byteLength || 0;
+      return n;
+    });
+  } catch (e) {}
   const diagnose = () => {
     const ctx = audioCtx;
     let toneState = 'none';
@@ -24749,6 +24810,13 @@ const imageKeepAlive = (() => {
     }
     while (held.size > IMAGE_KEEP_MAX) held.delete(held.keys().next().value);
   };
+  try {
+    MEM_HELD.add('握る絵', () => {
+      let n = 0;
+      for (const im of held.values()) n += (im.naturalWidth || 0) * (im.naturalHeight || 0) * 4;
+      return n;
+    });
+  } catch (e) {}
   const fromImg = im => {
     if (im.loading === 'lazy' && !im.complete) return;
     keep(im.currentSrc || im.src, im.getAttribute('crossorigin'));
@@ -36612,9 +36680,15 @@ const crashTrailSample = () => {
   try {
     if (typeof ASSET_CACHE !== 'undefined' && (ASSET_CACHE.autoBusy || ASSET_CACHE.job)) out.dl = true;
   } catch (e) {}
+  try {
+    if (typeof MEM_HELD !== 'undefined') out.h = MEM_HELD.totalMB();
+  } catch (e) {}
   return out;
 };
 const CRASH_TRAIL_CHARS = 1500;
+try {
+  if (typeof window !== 'undefined' && Array.isArray(window.__mhMemHeldLate)) for (const [name, f] of window.__mhMemHeldLate) MEM_HELD.add(name, f);
+} catch (e) {}
 const crashTrailText = v => typeof v === 'string' ? v.slice(0, CRASH_TRAIL_CHARS) : '';
 const crashWatchBuild = () => {
   try {
@@ -36641,7 +36715,7 @@ const CRASH_WATCH = (() => {
   };
   const stepNow = () => {
     const x = crashTrailSample();
-    step(`${sec()} ${(state.screen + (state.mode ? '/' + state.mode : '')).slice(0, 28) || '-'} m${state.mem == null ? '?' : state.mem} n${x.n == null ? '?' : x.n} i${x.i == null ? '?' : x.i} c${x.c == null ? '?' : x.c}${x.layer ? ' ' + x.layer : ''}${x.g == null ? '' : ' g' + x.g}${x.a == null ? '' : ' a' + x.a}${x.dl ? ' dl' : ''}`);
+    step(`${sec()} ${(state.screen + (state.mode ? '/' + state.mode : '')).slice(0, 28) || '-'} m${state.mem == null ? '?' : state.mem} n${x.n == null ? '?' : x.n} i${x.i == null ? '?' : x.i} c${x.c == null ? '?' : x.c}${x.layer ? ' ' + x.layer : ''}${x.g == null ? '' : ' g' + x.g}${x.a == null ? '' : ' a' + x.a}${x.h == null ? '' : ' h' + x.h}${x.dl ? ' dl' : ''}`);
   };
   try {
     const prev = crashWatchRead(CRASH_WATCH_KEY, null);
@@ -47882,6 +47956,13 @@ const RHYTHM_STAGE_HUD = (() => {
     BAKE_IDLE_MS = 90000;
   const bakeCache = new Map();
   let bakeIdleTimer = 0;
+  try {
+    MEM_HELD.add('演奏の字の取り置き', () => {
+      let n = 0;
+      for (const v of bakeCache.values()) n += MEM_HELD.canvasBytes(v);
+      return n;
+    });
+  } catch (e) {}
   const bakeGet = key => {
     const v = bakeCache.get(key);
     if (!v) return null;
