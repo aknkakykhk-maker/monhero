@@ -766,9 +766,8 @@ const Audio_ = (() => {
     return new Promise((resolve) => setTimeout(() => { if (req === fadeRequest && !currentKey) stopBGM(); resolve(); }, seconds * 1000));
   };
   // 番号を進めることで、読み込み待ちの古い試聴を無効にする(あとから鳴り出さない)
-  const stopPreview = (resume = true) => {
+  const stopPreview = (resume = true) => { ++previewRequest;
     const previous = previewKey;
-    ++previewRequest;
     stopSource(previewSource);
     previewSource = null;
     previewKey = null;
