@@ -407,6 +407,20 @@ const beatQuestElOf = (sp) => { const s = typeof beatQuestSpeciesOf === 'functio
 const BEAT_QUEST_EL_GOOD = Object.freeze({ light: 'dark', dark: 'light' });
 const beatQuestElVs = (a, d) => (!a || !d ? '' : BEAT_QUEST_EL_GOOD[a] === d ? 'good' : BEAT_QUEST_EL_GOOD[d] === a ? 'bad' : '');
 const beatQuestElWeak = (d) => Object.keys(BEAT_QUEST_EL_GOOD).filter((a) => BEAT_QUEST_EL_GOOD[a] === d);
+// 属性のマークの共通の部品(形の表 BEAT_QUEST_EL_MARK は 39-beat-quest.jsx)。label … 字を右に小さく添える
+const BeatQuestElementIcon = ({ el, size = 16, label = false, className = '' }) => {
+  const m = BEAT_QUEST_EL_MARK[el], e = BEAT_QUEST_ELEMENTS[el];
+  if (!m || !e) return null;
+  return (
+    <span data-beat-quest-el={el} className={className} role="img" aria-label={`属性 ${e.label}`} style={{ display: 'inline-flex', alignItems: 'center', gap: 2, flex: '0 0 auto', lineHeight: 1 }}>
+      <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden="true" style={{ display: 'block', flex: `0 0 ${size}px` }}>
+        <circle cx="12" cy="12" r="11.5" fill="#0b0820" stroke={m.color} strokeWidth="1.5" />
+        {m.d ? <path d={m.d} fill={m.color} transform="translate(2.4 2.4) scale(.8)" /> : <path d={m.stroke} fill="none" stroke={m.color} strokeWidth="2.6" strokeLinecap="round" transform="translate(2.4 2.4) scale(.8)" />}
+      </svg>
+      {label ? <small style={{ fontSize: 10, fontWeight: 900, color: m.color }}>{e.label}</small> : null}
+    </span>
+  );
+};
 // 属性のマーク(共通の部品 BeatQuestElementIcon・39-beat-quest.jsx)。s … 小さい(16px)
 const BeatQuestEl = ({ el, s }) => <BeatQuestElementIcon el={el} size={s ? 16 : 20} />;
 // 状態の印(名前 + 残り。モンヒロバトルと同じ「2T」の書き方)。数ターン続く強化・弱体は専用武器の技と一緒に入る(m.buffs = [{ name, turns, bad }])
