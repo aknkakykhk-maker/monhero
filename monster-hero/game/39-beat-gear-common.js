@@ -415,6 +415,283 @@ const beatGearMigrate = async (io, now = Date.now()) => {
     return 'fail';
   }
 };
+const BEAT_GEAR_NONE = Object.freeze({
+  none: true
+});
+const beatGearStrictGet = async (key, def) => {
+  const v = await storeGet(key, BEAT_GEAR_NONE);
+  if (v !== BEAT_GEAR_NONE) return v;
+  if (typeof window === 'undefined') throw new Error('no window');
+  if (!window.localStorage) {
+    if (window.storage) return def;
+    throw new Error('no storage');
+  }
+  window.localStorage.getItem(key);
+  return def;
+};
+const beatGearStrictIo = Object.freeze({
+  get: beatGearStrictGet,
+  set: async (k, v) => (await storeSet(k, v)) !== false
+});
+const beatGearViewUids = view => new Set((view && view.gear && Array.isArray(view.gear.items) ? view.gear.items : []).map(it => it.uid));
+const beatGearOwnItems = (c, from) => c.gear.items.filter(it => it.from === from);
+const beatGearQuestView = c => {
+  const gear = beatQuestNormalizeGear({
+    items: beatGearOwnItems(c, 'quest').map(({
+      from: _f,
+      isNew: _n,
+      ...rest
+    }) => rest)
+  });
+  const raw = {};
+  for (const [k, v] of Object.entries(c.loadout.quest)) {
+    const slots = {};
+    for (const uid of Object.values(v)) {
+      const it = gear.items.find(x => x.uid === uid);
+      const b = it && BEAT_QUEST_GEAR_BY_ID[it.base];
+      if (b && !slots[b.slot]) slots[b.slot] = uid;
+    }
+    raw[k] = slots;
+  }
+  const got = {};
+  for (const [k, n] of Object.entries(c.codex.seen)) if (k.startsWith('q:')) got[k.slice(2)] = n;
+  return {
+    gear,
+    loadout: beatQuestNormalizeLoadout(raw, gear),
+    codex: beatQuestNormalizeCodex({
+      got
+    }),
+    mats: beatQuestNormalizeMats(c.mats)
+  };
+};
+const beatGearQuestApply = (c, before, patch) => {
+  let items = c.gear.items;
+  if ('gear' in patch) {
+    const shown = beatGearViewUids(before);
+    const old = new Map(items.map(it => [it.uid, it]));
+    const next = (patch.gear && Array.isArray(patch.gear.items) ? patch.gear.items : []).map(it => ({
+      ...it,
+      from: 'quest',
+      ...(old.get(it.uid) && old.get(it.uid).isNew ? {
+        isNew: true
+      } : {})
+    }));
+    const nextUids = new Set(next.map(it => it.uid));
+    items = [...items.filter(it => !nextUids.has(it.uid) && !(it.from === 'quest' && shown.has(it.uid))), ...next];
+  }
+  let mats = c.mats;
+  if ('mats' in patch) {
+    const b = before && before.mats ? before.mats : {};
+    const p = patch.mats || {};
+    mats = Object.fromEntries(['shard', 'stone', 'soul', 'keeper'].map(k => [k, beatGearMatNum((c.mats[k] || 0) + (beatGearMatNum(p[k]) - beatGearMatNum(b[k])))]));
+  }
+  const gear = beatGearNormalize({
+    items,
+    mats
+  });
+  let quest = c.loadout.quest;
+  if ('loadout' in patch || 'gear' in patch) {
+    const lo = 'loadout' in patch ? patch.loadout || {} : before ? before.loadout : {};
+    const byUid = new Map(gear.items.map(it => [it.uid, it]));
+    quest = {};
+    for (const [k, v] of Object.entries(c.loadout.quest)) {
+      const keep = Object.fromEntries(Object.entries(v).filter(([, u]) => byUid.get(u) && byUid.get(u).from === 'dungeon'));
+      if (Object.keys(keep).length) quest[k] = keep;
+    }
+    for (const [k, v] of Object.entries(lo && typeof lo === 'object' ? lo : {})) {
+      const slots = {
+        ...(quest[k] || {})
+      };
+      for (const u of Object.values(v || {})) {
+        const it = byUid.get(u);
+        const to = it && it.from === 'quest' ? beatGearSlotOf(it) : null;
+        if (to) slots[to] = u;
+      }
+      if (Object.keys(slots).length) quest[k] = slots;
+    }
+  }
+  const loadout = beatGearNormalizeLoadout({
+    dungeon: c.loadout.dungeon,
+    quest
+  }, gear);
+  let codex = c.codex;
+  if ('codex' in patch) {
+    const seen = Object.fromEntries(Object.entries(c.codex.seen).filter(([k]) => !k.startsWith('q:')));
+    for (const [k, n] of Object.entries(patch.codex && patch.codex.got || {})) seen[`q:${k}`] = n;
+    codex = {
+      seen
+    };
+  }
+  return {
+    gear,
+    loadout,
+    codex: beatGearNormalizeCodex(codex, gear)
+  };
+};
+const beatGearDungeonView = c => {
+  const gear = rhythmDungeonNormalizeGear({
+    items: beatGearOwnItems(c, 'dungeon').map(({
+      from: _f,
+      plus,
+      ...rest
+    }) => ({
+      ...rest,
+      plus: Math.floor((plus || 0) / 2)
+    })),
+    shards: c.mats.shard
+  });
+  const seen = {};
+  for (const [k, n] of Object.entries(c.codex.seen)) if (k.startsWith('d:')) seen[k.slice(2)] = n;
+  return {
+    gear,
+    loadout: rhythmDungeonNormalizeLoadout(c.loadout.dungeon, gear),
+    codex: rhythmDungeonNormalizeCodex({
+      seen
+    }, gear)
+  };
+};
+const beatGearDungeonApply = (c, before, patch) => {
+  let items = c.gear.items;
+  let mats = c.mats;
+  if ('gear' in patch) {
+    const shown = beatGearViewUids(before);
+    const old = new Map(items.map(it => [it.uid, it]));
+    const bPlus = new Map((before && before.gear ? before.gear.items : []).map(it => [it.uid, it.plus || 0]));
+    const next = (patch.gear && Array.isArray(patch.gear.items) ? patch.gear.items : []).map(it => {
+      const o = old.get(it.uid);
+      const p = Math.max(0, Math.floor(Number(it.plus) || 0));
+      const plus = o && o.from === 'dungeon' && bPlus.has(it.uid) && bPlus.get(it.uid) === p ? o.plus || 0 : Math.min(BEAT_GEAR_PLUS_MAX, p * 2);
+      const {
+        plus: _p,
+        isNew,
+        ...rest
+      } = it;
+      return {
+        ...rest,
+        from: 'dungeon',
+        ...(plus ? {
+          plus
+        } : {}),
+        ...(isNew === true ? {
+          isNew: true
+        } : {})
+      };
+    });
+    const nextUids = new Set(next.map(it => it.uid));
+    items = [...items.filter(it => !nextUids.has(it.uid) && !(it.from === 'dungeon' && shown.has(it.uid))), ...next];
+    const bs = before && before.gear ? Number(before.gear.shards) || 0 : 0;
+    mats = {
+      ...mats,
+      shard: beatGearMatNum((mats.shard || 0) + ((Number(patch.gear && patch.gear.shards) || 0) - bs))
+    };
+  }
+  const gear = beatGearNormalize({
+    items,
+    mats
+  });
+  let dungeon = c.loadout.dungeon;
+  if ('loadout' in patch || 'gear' in patch) {
+    const lo = 'loadout' in patch ? patch.loadout || {} : before ? before.loadout : {};
+    const byUid = new Map(gear.items.map(it => [it.uid, it]));
+    dungeon = Object.fromEntries(Object.entries(c.loadout.dungeon).filter(([, u]) => byUid.get(u) && byUid.get(u).from === 'quest'));
+    for (const s of BEAT_GEAR_PLAY_SLOTS) if (typeof lo[s] === 'string' && byUid.get(lo[s]) && byUid.get(lo[s]).from === 'dungeon') dungeon[s] = lo[s];
+  }
+  const loadout = beatGearNormalizeLoadout({
+    dungeon,
+    quest: c.loadout.quest
+  }, gear);
+  let codex = c.codex;
+  if ('codex' in patch) {
+    const seen = Object.fromEntries(Object.entries(c.codex.seen).filter(([k]) => !k.startsWith('d:')));
+    for (const [k, n] of Object.entries(patch.codex && patch.codex.seen || {})) seen[`d:${k}`] = n;
+    codex = {
+      seen
+    };
+  }
+  return {
+    gear,
+    loadout,
+    codex: beatGearNormalizeCodex(codex, gear)
+  };
+};
+const BEAT_GEAR_COMMON = (() => {
+  let c = null;
+  let chain = Promise.resolve();
+  const listeners = new Set();
+  const readCommon = async () => {
+    const [g, l, k] = [await beatGearStrictGet(BEAT_GEAR_COMMON_KEY, null), await beatGearStrictGet(BEAT_GEAR_COMMON_LOADOUT_KEY, null), await beatGearStrictGet(BEAT_GEAR_COMMON_CODEX_KEY, null)];
+    const gear = beatGearNormalize(g);
+    return {
+      gear: {
+        items: gear.items
+      },
+      mats: gear.mats,
+      loadout: beatGearNormalizeLoadout(l, gear),
+      codex: beatGearNormalizeCodex(k, gear)
+    };
+  };
+  const api = {
+    ready() {
+      const p = chain.then(async () => {
+        if (!beatGearCommonOn()) return null;
+        const r = await beatGearMigrate(beatGearStrictIo);
+        if (r !== 'done' && r !== 'copied') return null;
+        c = await readCommon();
+        return c;
+      }).catch(() => null);
+      chain = p.then(() => {}, () => {});
+      return p;
+    },
+    get: () => c,
+    apply(fn) {
+      const p = chain.then(async () => {
+        if (!c) return null;
+        const cur = await readCommon();
+        const n = fn(cur);
+        if (!n) return null;
+        const writes = [[BEAT_GEAR_COMMON_KEY, {
+          v: 1,
+          items: n.gear.items,
+          mats: n.gear.mats
+        }, {
+          v: 1,
+          items: cur.gear.items,
+          mats: cur.mats
+        }], [BEAT_GEAR_COMMON_LOADOUT_KEY, n.loadout, cur.loadout], [BEAT_GEAR_COMMON_CODEX_KEY, n.codex, cur.codex]];
+        const done = [];
+        for (const w of writes) {
+          if (await beatGearStrictIo.set(w[0], w[1])) {
+            done.push(w);
+            continue;
+          }
+          for (const d of done) await beatGearStrictIo.set(d[0], d[2]);
+          return null;
+        }
+        c = {
+          gear: {
+            items: n.gear.items
+          },
+          mats: n.gear.mats,
+          loadout: n.loadout,
+          codex: n.codex
+        };
+        listeners.forEach(fn2 => {
+          try {
+            fn2(c);
+          } catch (_) {}
+        });
+        return c;
+      }).catch(() => null);
+      chain = p.then(() => {}, () => {});
+      return p;
+    },
+    subscribe(fn) {
+      listeners.add(fn);
+      return () => listeners.delete(fn);
+    }
+  };
+  return api;
+})();
 const MULTI_STAMP_KEY = 'mh_multi_stamps_v1';
 const MULTI_STAMP_PREFS_KEY = 'mh_multi_stamp_prefs_v1';
 const MULTI_STAMP_SEND_GAP_MS = 2000;
@@ -4809,247 +5086,3 @@ function CloudLinkAssistantTip({
     }
   }, typeof bubbleWrap === 'function' ? bubbleWrap(line) : line)));
 }
-const ATSUTOOL_URL = 'atsutool/index.html';
-const atsutoolSrc = () => {
-  try {
-    return `${ATSUTOOL_URL}?v=${encodeURIComponent(String(typeof BUILD_DATE !== 'undefined' ? BUILD_DATE : ''))}`;
-  } catch (_) {
-    return ATSUTOOL_URL;
-  }
-};
-const atsutoolHoldSound = on => {
-  try {
-    if (typeof Audio_ !== 'undefined' && Audio_ && typeof Audio_.setToolHold === 'function') Audio_.setToolHold(on);
-  } catch (_) {}
-};
-function AtsutoolOverlay({
-  onClose
-}) {
-  useEffect(() => {
-    atsutoolHoldSound(true);
-    const html = document.documentElement;
-    const body = document.body;
-    const prev = {
-      html: html.style.overflow,
-      body: body.style.overflow
-    };
-    html.style.overflow = 'hidden';
-    body.style.overflow = 'hidden';
-    const onKey = e => {
-      if (e.key === 'Escape') onClose();
-    };
-    window.addEventListener('keydown', onKey);
-    return () => {
-      window.removeEventListener('keydown', onKey);
-      html.style.overflow = prev.html;
-      body.style.overflow = prev.body;
-      atsutoolHoldSound(false);
-    };
-  }, []);
-  const stop = e => e.stopPropagation();
-  const node = React.createElement("div", {
-    "data-atsutool-overlay": true,
-    role: "dialog",
-    "aria-modal": "true",
-    "aria-label": "あつ～る",
-    onPointerDown: stop,
-    onClick: stop,
-    style: {
-      position: 'fixed',
-      inset: 0,
-      zIndex: 2147483000,
-      display: 'flex',
-      flexDirection: 'column',
-      background: '#0b1224'
-    }
-  }, React.createElement("div", {
-    style: {
-      flex: '0 0 auto',
-      paddingTop: 'env(safe-area-inset-top)',
-      paddingLeft: 'env(safe-area-inset-left)',
-      paddingRight: 'env(safe-area-inset-right)',
-      background: '#15213a',
-      borderBottom: '1px solid #354660'
-    }
-  }, React.createElement("div", {
-    style: {
-      height: 44,
-      display: 'flex',
-      alignItems: 'center',
-      gap: 8,
-      padding: '0 8px 0 16px'
-    }
-  }, React.createElement("b", {
-    style: {
-      flex: '1 1 auto',
-      minWidth: 0,
-      fontSize: 16,
-      fontWeight: 900,
-      color: '#edf2fa',
-      whiteSpace: 'nowrap'
-    }
-  }, "あつ～る"), React.createElement("button", {
-    type: "button",
-    "data-atsutool-close": true,
-    onClick: onClose,
-    style: {
-      flex: '0 0 auto',
-      minHeight: 44,
-      minWidth: 72,
-      padding: '0 12px',
-      borderRadius: 12,
-      border: '1px solid #55618a',
-      background: '#2a3350',
-      color: '#eef2ff',
-      fontSize: 13,
-      fontWeight: 900
-    }
-  }, "閉じる"))), React.createElement("iframe", {
-    "data-atsutool-frame": true,
-    title: "あつ～る",
-    src: atsutoolSrc(),
-    style: {
-      flex: '1 1 auto',
-      width: '100%',
-      minHeight: 0,
-      border: 0,
-      background: '#ffffff'
-    }
-  }));
-  const target = typeof rotationAwarePortalTarget === 'function' ? rotationAwarePortalTarget() : null;
-  return target && typeof ReactDOM !== 'undefined' && ReactDOM.createPortal ? ReactDOM.createPortal(node, target) : node;
-}
-function AtsutoolEntry() {
-  const [open, setOpen] = useState(false);
-  const stop = e => e.stopPropagation();
-  return React.createElement(React.Fragment, null, React.createElement("button", {
-    type: "button",
-    "data-atsutool-entry": true,
-    "aria-label": "あつ～るを開く",
-    onPointerDown: stop,
-    onClick: e => {
-      e.stopPropagation();
-      setOpen(true);
-    },
-    style: {
-      position: 'absolute',
-      zIndex: 40,
-      right: 'calc(8px + env(safe-area-inset-right))',
-      bottom: 'calc(8px + env(safe-area-inset-bottom))',
-      minWidth: 44,
-      minHeight: 44,
-      padding: '0 10px',
-      borderRadius: 12,
-      border: '1px solid rgba(255,255,255,0.16)',
-      background: 'rgba(11,18,36,0.38)',
-      color: 'rgba(237,242,250,0.6)',
-      fontSize: 11,
-      fontWeight: 700,
-      whiteSpace: 'nowrap'
-    }
-  }, "あつ～る"), open && React.createElement(AtsutoolOverlay, {
-    onClose: () => setOpen(false)
-  }));
-}
-const PickerSheet = ({
-  title,
-  note = '',
-  preview = null,
-  search = '',
-  onSearch = null,
-  searchPlaceholder = '名前で探す',
-  chips = null,
-  chip = null,
-  onChip = null,
-  footerExtra = null,
-  onClose,
-  accent = 'border-indigo-500',
-  dataPicker = '',
-  children
-}) => React.createElement("div", _extends({}, dataPicker ? {
-  'data-picker-sheet': dataPicker
-} : {}, {
-  className: "fixed inset-0 flex items-end justify-center",
-  role: "dialog",
-  "aria-modal": "true",
-  "aria-label": title,
-  onClick: onClose,
-  style: {
-    position: 'fixed',
-    inset: 0,
-    backgroundColor: 'rgba(0,0,0,0.92)',
-    zIndex: 90000
-  }
-}), React.createElement("div", {
-  onClick: event => event.stopPropagation(),
-  className: `flex w-full max-w-md flex-col rounded-t-3xl border-2 border-b-0 ${accent} bg-slate-900 shadow-2xl`,
-  style: {
-    maxHeight: '94%',
-    paddingBottom: 'max(12px, env(safe-area-inset-bottom))'
-  }
-}, React.createElement("div", {
-  className: "shrink-0 px-4 pb-2 pt-4"
-}, React.createElement("h3", {
-  className: "text-center text-lg font-black text-white"
-}, title), note ? React.createElement("p", {
-  className: "mt-0.5 text-center text-[10px] font-bold leading-tight text-slate-400"
-}, note) : null, preview ? React.createElement("div", {
-  "data-picker-preview": true,
-  className: "mt-3 flex items-center justify-center gap-3 rounded-2xl border border-white/10 bg-black/30 px-3 py-2"
-}, preview) : null, onSearch ? React.createElement("input", {
-  type: "search",
-  value: search,
-  onChange: event => onSearch(event.target.value.slice(0, 20)),
-  "data-picker-search": true,
-  placeholder: searchPlaceholder,
-  "aria-label": searchPlaceholder,
-  autoComplete: "off",
-  spellCheck: false,
-  className: "mt-3 min-h-[44px] w-full rounded-xl border border-white/15 bg-black/40 px-3 text-[13px] font-bold text-white placeholder:text-slate-500"
-}) : null, Array.isArray(chips) && chips.length > 0 ? React.createElement("div", {
-  role: "tablist",
-  className: "mt-2 flex gap-1.5 overflow-x-auto pb-0.5 mh-scroll"
-}, chips.map(c => {
-  const on = c.id === chip;
-  return React.createElement("button", {
-    key: c.id,
-    type: "button",
-    role: "tab",
-    "aria-selected": on,
-    "data-picker-chip": c.id,
-    onClick: () => onChip && onChip(c.id),
-    className: `min-h-[36px] shrink-0 whitespace-nowrap rounded-full border px-3 text-[11px] font-black active:scale-95 ${on ? 'border-amber-300 bg-amber-400 text-slate-950' : 'border-white/15 bg-slate-800 text-slate-300'}`
-  }, c.label, typeof c.count === 'number' ? React.createElement("span", {
-    className: `ml-1 text-[10px] ${on ? 'text-slate-800' : 'text-slate-500'}`
-  }, c.count) : null);
-})) : null), React.createElement("div", {
-  className: "min-h-0 flex-1 overflow-y-auto px-4 pb-2 mh-scroll",
-  "data-picker-body": true
-}, children), footerExtra ? React.createElement("div", {
-  className: "shrink-0 px-4 pt-1"
-}, footerExtra) : null, React.createElement("div", {
-  className: "shrink-0 px-4 pt-2"
-}, React.createElement("button", {
-  type: "button",
-  onClick: onClose,
-  className: "min-h-[48px] w-full rounded-xl bg-slate-800 py-3 text-xs font-bold text-slate-300 active:scale-[.98]"
-}, "閉じる"))));
-const PickerGroupLabel = ({
-  children,
-  count = null
-}) => React.createElement("div", {
-  className: "col-span-full flex items-baseline gap-2 px-0.5 pt-2 first:pt-0"
-}, React.createElement("h4", {
-  className: "text-[11px] font-black tracking-wider text-amber-300"
-}, children), typeof count === 'number' ? React.createElement("span", {
-  className: "text-[10px] font-bold text-slate-500"
-}, count) : null, React.createElement("span", {
-  className: "h-px flex-1 bg-white/10",
-  "aria-hidden": "true"
-}));
-const PickerCheckMark = () => React.createElement("span", {
-  "aria-hidden": "true",
-  className: "absolute -right-1 -top-1 flex h-5 w-5 items-center justify-center rounded-full bg-amber-400 text-slate-950 shadow"
-}, React.createElement(Check, {
-  size: 12
-}));

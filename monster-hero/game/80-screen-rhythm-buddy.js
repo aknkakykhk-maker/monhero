@@ -2328,8 +2328,28 @@ const RHYTHM_DUNGEON_STORE = (() => {
     } catch (_) {}
   });
   const today = () => typeof rhythmBuddyDayKey === 'function' ? rhythmBuddyDayKey(Date.now()) : '';
+  let common = null;
+  if (typeof BEAT_GEAR_COMMON !== 'undefined') BEAT_GEAR_COMMON.subscribe(c => {
+    if (!common || !loaded) return;
+    common = beatGearDungeonView(c);
+    state = {
+      ...state,
+      ...common
+    };
+    emit();
+  });
   const readAll = async () => {
     const [best, run, titles, daily, gearRaw, loadoutRaw, codexRaw] = await Promise.all([storeGet(RHYTHM_DUNGEON_BEST_KEY, null).catch(() => null), storeGet(RHYTHM_DUNGEON_RUN_KEY, null).catch(() => null), storeGet(RHYTHM_DUNGEON_TITLES_KEY, null).catch(() => null), storeGet(RHYTHM_DUNGEON_DAILY_KEY, null).catch(() => null), storeGet(RHYTHM_DUNGEON_GEAR_KEY, null).catch(() => null), storeGet(RHYTHM_DUNGEON_LOADOUT_KEY, null).catch(() => null), storeGet(RHYTHM_DUNGEON_CODEX_KEY, null).catch(() => null)]);
+    const gc = typeof BEAT_GEAR_COMMON !== 'undefined' ? await BEAT_GEAR_COMMON.ready() : null;
+    common = gc ? beatGearDungeonView(gc) : null;
+    if (common) return {
+      best: rhythmDungeonNormalizeBest(best),
+      run: rhythmDungeonNormalizeRun(run, today()),
+      titles: rhythmDungeonNormalizeTitles(titles),
+      daily: rhythmDungeonNormalizeDaily(daily, today()),
+      last: state.last,
+      ...common
+    };
     const gear = rhythmDungeonNormalizeGear(gearRaw);
     return {
       best: rhythmDungeonNormalizeBest(best),
@@ -2375,13 +2395,40 @@ const RHYTHM_DUNGEON_STORE = (() => {
         if ('best' in patch) await storeSet(RHYTHM_DUNGEON_BEST_KEY, patch.best);
         if ('titles' in patch) await storeSet(RHYTHM_DUNGEON_TITLES_KEY, patch.titles);
         if ('daily' in patch) await storeSet(RHYTHM_DUNGEON_DAILY_KEY, patch.daily);
-        if ('gear' in patch) await storeSet(RHYTHM_DUNGEON_GEAR_KEY, patch.gear);
-        if ('loadout' in patch) await storeSet(RHYTHM_DUNGEON_LOADOUT_KEY, patch.loadout);
-        if ('codex' in patch) await storeSet(RHYTHM_DUNGEON_CODEX_KEY, patch.codex);
+        let viewNow = null;
+        if (common && ('gear' in patch || 'loadout' in patch || 'codex' in patch)) {
+          const gcBefore = common;
+          const gcPatch = Object.fromEntries(['gear', 'loadout', 'codex'].filter(f => f in patch).map(f => [f, patch[f]]));
+          const c = await BEAT_GEAR_COMMON.apply(cur => beatGearDungeonApply(cur, gcBefore, gcPatch));
+          if (c) viewNow = beatGearDungeonView(c);else viewNow = {
+            gear: state.gear,
+            loadout: state.loadout,
+            codex: state.codex
+          };
+        } else {
+          if ('gear' in patch) await storeSet(RHYTHM_DUNGEON_GEAR_KEY, patch.gear);
+          if ('loadout' in patch) await storeSet(RHYTHM_DUNGEON_LOADOUT_KEY, patch.loadout);
+          if ('codex' in patch) await storeSet(RHYTHM_DUNGEON_CODEX_KEY, patch.codex);
+        }
         if (runVal === null) await storeSet(RHYTHM_DUNGEON_RUN_KEY, null);
-        state = next;
+        state = viewNow ? {
+          ...next,
+          ...viewNow
+        } : next;
+        if (viewNow && viewNow !== null && BEAT_GEAR_COMMON.get()) common = beatGearDungeonView(BEAT_GEAR_COMMON.get());
         out = patch;
         emit();
+        if (!common && runVal === null && typeof beatGearCommonOn === 'function' && beatGearCommonOn()) {
+          const gc = await BEAT_GEAR_COMMON.ready();
+          if (gc) {
+            common = beatGearDungeonView(gc);
+            state = {
+              ...state,
+              ...common
+            };
+            emit();
+          }
+        }
         if (patch.last && patch.last.course === 'endless' && !patch.last.assisted && !patch.last.preview && !patch.last.crossed && submitter) {
           const snap = state;
           Promise.resolve().then(() => submitter(snap)).catch(() => {});
