@@ -37,7 +37,13 @@ const pageCounters = new Function(`${cut(RMM, 'const pageCounters = () => {', '\
 // infra は道具の旗(ALL_ALLOC など)を見るので、旗を偽で渡す。全体のメモリ(private footprint)はここで足す
 const infraTool = new Function('ALL_ALLOC', 'IMG_KEYS', 'IMG_LIST', `${cut(RMM, 'const infra = async (browser) => {', '\n  return out;\n};')}; return infra;`)(false, false, false);
 const TS = src('tools/mode/beat-quest-turn-shots.js');
-const HANDS = new Function(`${cut(TS, 'const HANDS = ([from, notesIn]) => {', '\n};')}; return HANDS;`)();
+// ★turn-shots の HANDS は番ごとにページを閉じる前提で、rAF の step を止めない。1つのページで続けると、演奏ごとに step が残って
+//   演奏の画面(area)と焼いた canvas を握り続け、計測の見かけの増えになる(2026-12-13 ヒープの写しの鎖で確かめた)。
+//   読み込んだ写しの中だけ「演奏の画面が外れたら止める」に変える(道具の本体は書き換えない)
+const HANDS_SRC = cut(TS, 'const HANDS = ([from, notesIn]) => {', '\n};');
+const HANDS_STOP = '    requestAnimationFrame(step);\n  };';
+if (!HANDS_SRC.includes(HANDS_STOP)) throw new Error('HANDS の止め所が見つからない');
+const HANDS = new Function(`${args.includes('--hands-leak') ? HANDS_SRC : HANDS_SRC.replace(HANDS_STOP, '    if (area.isConnected) requestAnimationFrame(step);\n  };')}; return HANDS;`)();
 
 // 全体のメモリ: memory-infra の process_totals(プロセスごとの private footprint)を種類ごとに足す
 const totals = async (browser) => {
