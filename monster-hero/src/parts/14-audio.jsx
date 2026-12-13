@@ -846,6 +846,7 @@ const Audio_ = (() => {
   const LONG_SONG_SEC = 480, LONG_START_LEAD_SEC = 0.03, LONG_CHUNK_SEC = 20, LONG_PRE_FRAMES = 16, LONG_POST_FRAMES = 16, LONG_FADE_SEC = 0.02;
   // 長い曲の mp3 の中身(圧縮したまま。1曲で十数MB)。いちばん新しい1曲だけ持つ
   const longSongBytes = new Map();
+  const forcedSongBytes = new Map(); // 長さによらず区切って鳴らした曲(いちばん新しい1曲・longEntryOf)
   // ★場面の曲(playBGM・先読み)は、BGM_LONG_SEC より長ければ丸ごと広げず区切って鳴らす(2026-12-03 プレイヤー報告
   //   「最近レイドとグラスラでよく落ちる・ブラウザの『問題が発生しました』になる」iPhone)。
   //   クリスマスの期間は HOME「Dear Santa」3分39秒・イベントページ「Kissからはじまるミステリー」5分6秒・レイド戦「winter fall」4分52秒で、
@@ -921,16 +922,20 @@ const Audio_ = (() => {
     const sec = map ? map.offsets.length * map.spf / map.sr : 0;
     const long = !!(map && sec > longSec);
     const entry = { url, bytes, map, long, sec };
-    if (long) { longSongBytes.clear(); longSongBytes.set(url, entry); }
+    // 端末の決まり(rhythmLongSec)では区切らない長さなのに区切った曲(ビートクエストの chunked)は、別の置き場に1曲だけ持つ。
+    //   longSongBytes に入れると、同じ曲をふつうに遊ぶ・BGM で鳴らすときまで区切って鳴らしてしまうため
+    if (long && sec <= rhythmLongSec()) { forcedSongBytes.clear(); forcedSongBytes.set(url, entry); }
+    else if (long) { longSongBytes.clear(); longSongBytes.set(url, entry); }
     return entry;
   };
   // loadBuffer が長い曲を断るときの印(e.longEntry に中身)
   const longSongError = (entry) => { const e = new Error('long song: play in chunks'); e.longEntry = entry; return e; };
-  const fetchSongBytes = async (url) => {
-    const hit = longSongBytes.get(url); if (hit) return hit;
+  // longSec … これより長ければ区切る(既定は端末で決まる rhythmLongSec。0 なら長さによらず区切る)
+  const fetchSongBytes = async (url, longSec = rhythmLongSec()) => {
+    const hit = longSongBytes.get(url) || (longSec < rhythmLongSec() ? forcedSongBytes.get(url) : null); if (hit) return hit;
     const res = await fetch(audioUrlWithKey(url), { cache: 'force-cache' });
     if (!res.ok) throw new Error(`audio fetch failed: ${res.status}`);
-    return longEntryOf(url, new Uint8Array(await res.arrayBuffer()), rhythmLongSec());
+    return longEntryOf(url, new Uint8Array(await res.arrayBuffer()), longSec);
   };
   // 2つの音の波形を突き合わせ、b[j] が a[j+L] に当たる L(サンプル・小数)を探す。L0 の前後 R だけ見る
   // 作業用の配列は使い回す(2026-11-28 r1126-100「ワルキューレの原曲がかくつく」)。演奏中も約20秒ごとにつなぎ目を合わせるので、
@@ -1111,6 +1116,9 @@ const Audio_ = (() => {
     // (2026-09-07・ユーザー指示「曲選択時、曲が流れるが最後まで行くと
     //  そのまま終わって無音になる。ループするようにして」)。
     const loop=options?.loop===true;
+    // options.chunked … 長さ・端末によらず区切って鳴らす(ビートクエストの技の演奏。曲の短い区間しか使わない・2026-12-13)。
+    //   すでに丸ごと広げてある曲はそれを使う(新しく広げないので増えない)
+    const chunked=options?.chunked===true;
     const track=resolveTrack(key); if(!track) return null;
     currentKey=null; ++bgmRequest; stopPreview(false); stopJingles(); stopOthers();
     resumeAudioCtxNoWait();
@@ -1128,7 +1136,7 @@ const Audio_ = (() => {
         //   1曲ぶん以上ふくらむ(曲を続けて遊んだあと HOME でも 190→300MB)。Android の弱い端末で曲を続けて遊ぶとタブが落ちた。
         //   同じ曲をもう一度・試聴した曲をそのまま遊ぶときは上の道(手元の音を使う)を通るので、ここへは来ない。いまの場面の曲・鳴っている音は残す
         releaseIdleSongBuffers();
-        const entry=await fetchSongBytes(track.src);dctx=getAudioCtx();
+        const entry=await fetchSongBytes(track.src,chunked?0:rhythmLongSec());dctx=getAudioCtx();
         if(!dctx)return null;
         if(entry.long)long=await openLongSong(dctx,entry);
         else{
