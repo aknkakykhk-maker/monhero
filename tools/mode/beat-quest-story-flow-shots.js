@@ -67,12 +67,12 @@ const serve = () => new Promise((r) => { const s = http.createServer((req, res) 
     // 話の一覧
     await page.evaluate(() => document.querySelector('[data-beat-quest-story-open]')?.click());
     await page.waitForTimeout(700);
-    const list = await page.evaluate(() => [...document.querySelectorAll('[data-beat-quest-story-ep]')].map((b) => ({ no: Number(b.getAttribute('data-beat-quest-story-ep')), open: !b.disabled, text: (b.innerText || '').replace(/\s+/g, ' ') })));
+    const list = await page.evaluate(async () => { const out = []; for (const b of document.querySelectorAll('[data-beat-quest-story-ep]')) { b.click(); await new Promise((r) => setTimeout(r, 60)); const card = (document.querySelector('[data-beat-quest-map-card]')?.innerText || '').replace(/\s+/g, ' '); out.push({ no: Number(b.getAttribute('data-beat-quest-story-ep')), open: b.getAttribute('data-open') === '1', text: `${card}${b.getAttribute('data-done') === '1' ? ' クリア' : ''}` }); } return out; });
     check('② 話の一覧に10話', list.length === 10, `${list.length}話`);
     check('② 初めは第1話だけ開いていて、ほかは題を伏せる', list.length === 10 && list[0].open && list.slice(1).every((x) => !x.open && /？？？/.test(x.text)), list.map((x) => `${x.no}${x.open ? '開' : '閉'}`).join(' '));
     await shot(page, '2-list');
     // 第1話 → 始まりのお話
-    await page.evaluate(() => document.querySelector('[data-beat-quest-story-ep="1"]')?.click());
+    await page.evaluate(async () => { document.querySelector('[data-beat-quest-story-ep="1"]')?.click(); await new Promise((r) => setTimeout(r, 100)); document.querySelector('[data-beat-quest-map-go]')?.click(); }); // 地図: 点を選んで「出発」(r1213-005)
     for (let i = 0; i < 30 && !(await page.locator('[data-event-story]').count()); i++) await page.waitForTimeout(200);
     check('③ 第1話を選ぶと始まりのお話が流れる', await page.locator('[data-event-story="bq_ch1_ep1_start"]').count() === 1);
     await shot(page, '3-ep1-start');
@@ -110,11 +110,11 @@ const serve = () => new Promise((r) => { const s = http.createServer((req, res) 
     await page.waitForTimeout(800);
     await page.evaluate(() => document.querySelector('[data-beat-quest-story-open]')?.click());
     await page.waitForTimeout(800);
-    const list2 = await page.evaluate(() => [...document.querySelectorAll('[data-beat-quest-story-ep]')].map((b) => ({ no: Number(b.getAttribute('data-beat-quest-story-ep')), open: !b.disabled, text: (b.innerText || '').replace(/\s+/g, ' ') })));
+    const list2 = await page.evaluate(async () => { const out = []; for (const b of document.querySelectorAll('[data-beat-quest-story-ep]')) { b.click(); await new Promise((r) => setTimeout(r, 60)); const card = (document.querySelector('[data-beat-quest-map-card]')?.innerText || '').replace(/\s+/g, ' '); out.push({ no: Number(b.getAttribute('data-beat-quest-story-ep')), open: b.getAttribute('data-open') === '1', text: `${card}${b.getAttribute('data-done') === '1' ? ' クリア' : ''}` }); } return out; });
     check('⑧ 次の話(第2話)が開き、第1話はクリア', list2.length === 10 && list2[1].open && /色の抜けた草原/.test(list2[1].text) && /クリア/.test(list2[0].text) && !list2[2].open, list2.slice(0, 3).map((x) => x.text).join(' / '));
     await shot(page, '7-list-next');
     // 第2話 → 題の札
-    await page.evaluate(() => document.querySelector('[data-beat-quest-story-ep="2"]')?.click());
+    await page.evaluate(async () => { document.querySelector('[data-beat-quest-story-ep="2"]')?.click(); await new Promise((r) => setTimeout(r, 100)); document.querySelector('[data-beat-quest-map-go]')?.click(); }); // 地図: 点を選んで「出発」(r1213-005)
     for (let i = 0; i < 30 && !(await page.locator('[data-event-story="bq_ch1_ep2_start"]').count()); i++) await page.waitForTimeout(200);
     check('⑨ 第2話の始まり(題の札から)が流れる', await page.locator('[data-event-story="bq_ch1_ep2_start"]').count() === 1);
     await shot(page, '8-ep2-card');
@@ -191,6 +191,9 @@ const serve = () => new Promise((r) => { const s = http.createServer((req, res) 
     check('C. 書くのに失敗しても止まらない', keep.went === true);
     // 一覧の窓のやり直しの表示
     await page.evaluate(() => { try { if (typeof _memStore !== 'undefined') delete _memStore.mh_beat_quest_story_v1; } catch (_) { /* 無ければよい */ } const gi = Storage.prototype.getItem; window.__gi = gi; Storage.prototype.getItem = function (k) { if (k === 'mh_beat_quest_story_v1') throw new Error('read'); return gi.call(this, k); }; });
+    // 地図(r1213-005)は開いたままなので、一度クエストの画面へ戻ってから開き直す(開くときに読む)
+    await page.evaluate(() => [...document.querySelectorAll('[data-beat-quest-map] button')].find((x) => /クエストへ/.test(x.innerText || x.getAttribute('aria-label') || ''))?.click());
+    await page.waitForTimeout(500);
     await page.evaluate(() => document.querySelector('[data-beat-quest-story-open]')?.click());
     await page.waitForTimeout(800);
     check('C. 一覧の窓は読めなかったとき、やり直しの札を出す', await page.locator('[data-beat-quest-story-fail]').count() === 1);

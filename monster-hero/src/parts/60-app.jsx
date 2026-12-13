@@ -6871,7 +6871,8 @@ function MonsterHeroGame() {
   const eventLineBgm = (() => {
     if (!eventReplay || kikiIntroPlaying || momosukeIntroPlaying) return null;
     const list = eventReplay.debug ? eventReplayAllList() : eventReplayList();
-    const ev = list.find(x => x.id === eventReplay.id);
+    // ビートクエストの物語を遊びの途中で流す台本(bq_ch1_ep<番号>_start / _end)は一覧に無いので 80-screen-rhythm-quest.jsx から引く(r1213-005 曲を付けた)
+    const ev = list.find(x => x.id === eventReplay.id) || (typeof beatQuestLiveStoryOf === 'function' ? beatQuestLiveStoryOf(eventReplay.id) : null);
     return eventScriptBgmAt(ev && eventScriptForPlayer(ev.script, rhythmEventStorySeen), eventReplay.step);
   })();
   // 台本の行の bgmFadeOut:true … その行のあいだに音を下げきる(終わりの札と同じ 2.5秒。次の行で戻す)。
@@ -6891,6 +6892,8 @@ function MonsterHeroGame() {
   }, [eventLineFadeOut]);
   // 同じお話の中で曲が替わるときだけ、今の曲を下げてから移す(お話に入る・出るときは今までどおり)
   const eventBgmPlayedRef = useRef(null);
+  // ビートクエストの画面の場面(替わったら下の BGM の effect を走り直す・r1213-005)
+  const beatQuestBgmScene = typeof useBeatQuestBgmScene === 'function' ? useBeatQuestBgmScene() : null;
   // 画面から鳴らすべき曲のキーを決める
   // allowKeep=false のときは「直前のBGMを維持」を選ばない。
   // モンビーを開いているあいだバトルのBGMは止まっているので、戻ってきたときに
@@ -6907,6 +6910,8 @@ function MonsterHeroGame() {
     // イベントが終わればこの判定を抜けるので、元の画面のBGMへそのまま戻る
     if (eventLineBgm) return eventLineBgm;
     if (eventBgmScene) return bgmArrangementWithEventDefault(bgmArrangement, eventBgmScene);
+    // ビートクエストの画面は、場面(クエストの画面・地図・戦いの合間)ごとのビートクエストの曲(r1213-005・39-beat-quest.jsx の BEAT_QUEST_BGM)
+    if (state === 'RHYTHM_QUEST' && typeof beatQuestBgmKey === 'function') return beatQuestBgmKey();
     // 試合の画面の上は、BGMアレンジの「バトル」の曲(閉じたら下の決め方へ戻る)
     if (battleBgmOverlay) return (typeof battleBgmOverlay === 'string' && typeof BGM_TRACK_BY_ID !== 'undefined' && BGM_TRACK_BY_ID[battleBgmOverlay]) ? battleBgmOverlay : (bgmArrangement.battle || DEFAULT_BGM_ARRANGEMENT.battle);
     // 助手ライフの画面(HOME・プロフィール・持ち物の上に開く)は「風がそよぐ場所」(2026-11-07 社長)
@@ -7045,7 +7050,7 @@ function MonsterHeroGame() {
     if (key && eventId && prev && prev.id === eventId && prev.key !== key) Audio_.fadeToBGM(key, EVENT_BGM_FADE_MS);
     else if (key) Audio_.playBGM(key);
     else Audio_.stopBGM();
-  }, [bootPhase, gameState, wave, enemy?.id, hp, gaveUp, audioOn, successScreenOpen, xmasNovelOpen, waveHistory.length, bgmArrangement, runMode, eventBgmScene, mainHero?.id, autoBattle, autoBgmOverride, rhythmScreenOpen, cardScreenOpen, eventLineBgm, cardBgm, assistantLifeOpenNow, battleBgmOverlay, rhythmWatchAudioOn]);
+  }, [bootPhase, gameState, wave, enemy?.id, hp, gaveUp, audioOn, successScreenOpen, xmasNovelOpen, waveHistory.length, bgmArrangement, runMode, eventBgmScene, mainHero?.id, autoBattle, autoBgmOverride, rhythmScreenOpen, cardScreenOpen, eventLineBgm, cardBgm, assistantLifeOpenNow, battleBgmOverlay, rhythmWatchAudioOn, beatQuestBgmScene]);
 
   // SE/BGMそれぞれの音量をAudioエンジンへ反映
   // 超省エネではBGMを選んで鳴らしてもSEだけは常に0。保存済みSE音量そのものは変更しない。

@@ -148,6 +148,195 @@ const BEAT_QUEST_SPECIES = Object.freeze({
     spd: 48,
     skill: 'blast',
     skillName: 'パンプキングルーヴ'
+  }),
+  Kyubi: Object.freeze({
+    id: 'Kyubi',
+    el: 'fire',
+    atk: 14,
+    hp: 80,
+    spd: 56,
+    skill: 'stall',
+    skillName: 'ゆうわく'
+  }),
+  Eiki: Object.freeze({
+    id: 'Eiki',
+    el: 'fire',
+    atk: 16,
+    hp: 80,
+    spd: 60,
+    skill: 'blast',
+    skillName: '華影緋閃'
+  }),
+  Ark: Object.freeze({
+    id: 'Ark',
+    el: 'fire',
+    atk: 12,
+    hp: 95,
+    spd: 52,
+    skill: 'heal',
+    skillName: '聖光よ奇跡を灯せ'
+  }),
+  Dreamy: Object.freeze({
+    id: 'Dreamy',
+    el: 'fire',
+    atk: 17,
+    hp: 105,
+    spd: 50,
+    skill: 'blast',
+    skillName: 'おもちゃの爆弾'
+  }),
+  Mitarashi: Object.freeze({
+    id: 'Mitarashi',
+    el: 'fire',
+    atk: 13,
+    hp: 100,
+    spd: 48,
+    skill: 'stall',
+    skillName: '火の粉吹雪'
+  }),
+  MelWhip: Object.freeze({
+    id: 'MelWhip',
+    el: 'fire',
+    atk: 11,
+    hp: 120,
+    spd: 46,
+    skill: 'heal',
+    skillName: 'ライスシャワー'
+  }),
+  Undine: Object.freeze({
+    id: 'Undine',
+    el: 'water',
+    atk: 13,
+    hp: 80,
+    spd: 60,
+    skill: 'stall',
+    skillName: 'アイスコフィン'
+  }),
+  Orihime: Object.freeze({
+    id: 'Orihime',
+    el: 'water',
+    atk: 12,
+    hp: 90,
+    spd: 55,
+    skill: 'heal',
+    skillName: '織姫のくちづけ'
+  }),
+  Illumine: Object.freeze({
+    id: 'Illumine',
+    el: 'water',
+    atk: 17,
+    hp: 85,
+    spd: 54,
+    skill: 'blast',
+    skillName: 'エーテルアイス'
+  }),
+  Snegurochka: Object.freeze({
+    id: 'Snegurochka',
+    el: 'water',
+    atk: 15,
+    hp: 85,
+    spd: 57,
+    skill: 'blast',
+    skillName: 'クリスタルアロー'
+  }),
+  Oboro: Object.freeze({
+    id: 'Oboro',
+    el: 'water',
+    atk: 11,
+    hp: 125,
+    spd: 45,
+    skill: 'heal',
+    skillName: '恵みの雨'
+  }),
+  Mia: Object.freeze({
+    id: 'Mia',
+    el: 'wind',
+    atk: 15,
+    hp: 80,
+    spd: 59,
+    skill: 'blast',
+    skillName: 'ボイスバン'
+  }),
+  Zan: Object.freeze({
+    id: 'Zan',
+    el: 'wind',
+    atk: 18,
+    hp: 80,
+    spd: 52,
+    skill: 'blast',
+    skillName: 'リバースレイド'
+  }),
+  Ghost: Object.freeze({
+    id: 'Ghost',
+    el: 'wind',
+    atk: 13,
+    hp: 90,
+    spd: 52,
+    skill: 'stall',
+    skillName: 'びっくりドクロ'
+  }),
+  Iblis: Object.freeze({
+    id: 'Iblis',
+    el: 'wind',
+    atk: 15,
+    hp: 110,
+    spd: 49,
+    skill: 'blast',
+    skillName: '裁きの光よ下れ'
+  }),
+  Monol: Object.freeze({
+    id: 'Monol',
+    el: 'earth',
+    atk: 11,
+    hp: 140,
+    spd: 40,
+    skill: 'stall',
+    skillName: '超おんぱ'
+  }),
+  Yggdrasil: Object.freeze({
+    id: 'Yggdrasil',
+    el: 'earth',
+    atk: 11,
+    hp: 130,
+    spd: 44,
+    skill: 'heal',
+    skillName: 'コスモフルーツ'
+  }),
+  KenshiMocchi: Object.freeze({
+    id: 'KenshiMocchi',
+    el: 'earth',
+    atk: 16,
+    hp: 95,
+    spd: 53,
+    skill: 'blast',
+    skillName: 'ソニック・リープ'
+  }),
+  Plant: Object.freeze({
+    id: 'Plant',
+    el: 'earth',
+    atk: 16,
+    hp: 110,
+    spd: 46,
+    skill: 'blast',
+    skillName: '種マシンガン'
+  }),
+  Yaobikuni: Object.freeze({
+    id: 'Yaobikuni',
+    el: 'earth',
+    atk: 12,
+    hp: 100,
+    spd: 50,
+    skill: 'stall',
+    skillName: 'アクアドーム'
+  }),
+  Spooky: Object.freeze({
+    id: 'Spooky',
+    el: 'earth',
+    atk: 16,
+    hp: 100,
+    spd: 54,
+    skill: 'blast',
+    skillName: 'スリーセブン'
   })
 });
 const BEAT_QUEST_SPECIES_IDS = Object.freeze(Object.keys(BEAT_QUEST_SPECIES));
@@ -160,9 +349,9 @@ const beatQuestSpeciesOf = id => {
   if (!base || base.debugOnly) return null;
   let h = 0;
   for (const c of id) h = h * 31 + c.charCodeAt(0) >>> 0;
-  const atk = Math.max(10, Math.min(20, Math.round(8 + (Number(base.baseAtk) || 140) / 18)));
-  const hp = Math.max(70, Math.min(150, Math.round(50 + (Number(base.baseHp) || 500) / 10)));
-  const spd = Math.max(42, Math.min(60, Math.round(28 + (Number(base.baseGuts) || 120) / 5)));
+  const atk = Math.max(11, Math.min(18, Math.round(8 + (Number(base.baseAtk) || 140) / 18)));
+  const hp = Math.max(80, Math.min(140, Math.round(50 + (Number(base.baseHp) || 500) / 10)));
+  const spd = Math.max(40, Math.min(60, Math.round(28 + (Number(base.baseGuts) || 120) / 5)));
   const skill = (Number(base.baseHp) || 0) >= 700 ? 'heal' : (Number(base.baseGuts) || 0) >= 160 ? 'stall' : 'blast';
   const skillName = base.unique && typeof base.unique.name === 'string' ? base.unique.name.slice(0, 10) : '必殺';
   return Object.freeze({
@@ -594,6 +783,24 @@ const beatQuestSummarize = (cfg, live, result) => {
     exp: beatQuestExpGain(cfg, live || {}, won)
   };
 };
+const BEAT_QUEST_BGM = Object.freeze({
+  home: 'melo_brand_new_sky',
+  map: 'melo_emerald_rush',
+  battle: 'senjou_no_shippuu'
+});
+let beatQuestBgmSceneNow = 'home';
+const beatQuestBgmListeners = new Set();
+const beatQuestSetBgmScene = scene => {
+  const k = BEAT_QUEST_BGM[scene] ? scene : 'home';
+  if (beatQuestBgmSceneNow === k) return;
+  beatQuestBgmSceneNow = k;
+  beatQuestBgmListeners.forEach(f => {
+    try {
+      f(k);
+    } catch (_) {}
+  });
+};
+const beatQuestBgmKey = () => BEAT_QUEST_BGM[beatQuestBgmSceneNow] || BEAT_QUEST_BGM.home;
 const BEAT_QUEST_SONG_GRID = Object.freeze({
   sheriruth: Object.freeze({
     bpm: 184.99,
@@ -5178,9 +5385,9 @@ const BeatQuestBattle = ({
     }
   }, "次の戦いへ ▶")) : b.over ? React.createElement(React.Fragment, null, React.createElement("h3", {
     "data-beat-quest-over": true
-  }, b.over === 'win' ? `${b.foe.name} 撃破! 遠征成功` : b.over === 'time' ? `${b.foe.name}に逃げられた(${BEAT_QUEST_BOSS_ROUNDS}ターン)` : `パーティが倒れた(${run ? run.step + 1 : 1}戦目)`), React.createElement("p", {
+  }, b.over === 'win' ? `${b.foe.name} 撃破! ${run && run.train ? '修行完了' : '遠征成功'}` : b.over === 'time' ? `${b.foe.name}に逃げられた(${BEAT_QUEST_BOSS_ROUNDS}ターン)` : `パーティが倒れた(${run ? run.step + 1 : 1}戦目)`), React.createElement("p", {
     className: "mhqb-num"
-  }, run && run.dropTaken && BEAT_QUEST_GEAR_BY_ID[run.dropTaken] ? `${BEAT_QUEST_GEAR_BY_ID[run.dropTaken].name}を手に入れた・` : '', "ボスへのダメージ ", (st.last ? st.last.dealt : b.dealt).toLocaleString(), st.last && st.last.newBest ? '(今週の最大を更新)' : '', "・経験値 +", st.last ? st.last.exp : 0, st.last && st.last.soul ? `・覚醒の魂 +1(今週 ${st.last.soul}/${BEAT_QUEST_AWAKE_WEEKLY.soul})` : ''), React.createElement(PlateButton, {
+  }, run && run.dropTaken && BEAT_QUEST_GEAR_BY_ID[run.dropTaken] ? `${BEAT_QUEST_GEAR_BY_ID[run.dropTaken].name}を手に入れた・` : '', run && run.train ? '' : `ボスへのダメージ ${(st.last ? st.last.dealt : b.dealt).toLocaleString()}${st.last && st.last.newBest ? '(今週の最大を更新)' : ''}・`, "経験値 +", st.last ? st.last.exp : 0, st.last && st.last.soul ? `・覚醒の魂 +1(今週 ${st.last.soul}/${BEAT_QUEST_AWAKE_WEEKLY.soul})` : ''), React.createElement(PlateButton, {
     "data-beat-quest-close": true,
     onClick: () => {
       beatQuestCarryStop();
