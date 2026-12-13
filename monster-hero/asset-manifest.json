@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "id": "765787acb830",
-  "packs": {"beat":{"bytes":401641007,"count":294},"battle":{"bytes":475417503,"count":2417},"card":{"bytes":38085297,"count":1046},"all":{"bytes":915143807,"count":3757},"core":{"bytes":49642390,"count":96}},
+  "id": "01f0e5e325f1",
+  "packs": {"beat":{"bytes":401641007,"count":294},"battle":{"bytes":475417503,"count":2417},"card":{"bytes":38085297,"count":1046},"all":{"bytes":915143807,"count":3757},"core":{"bytes":49643780,"count":96}},
   "files": {
     "audio/bgm-4u-hitasura.mp3": {"v":"f4fb42472438","size":1446380,"pack":"beat"},
     "audio/bgm-against-my-own-shadow.mp3": {"v":"b43d691d4773","size":2833344,"pack":"beat"},
@@ -3760,7 +3760,7 @@
     "images/ui/battle-cards/rule-red.webp": {"v":"cb3784b5d724","size":5194,"pack":"battle"},
     "images/ui/boot-mocchi-walk.webp": {"v":"eed6b8765eab","size":27390,"pack":"battle"},
     "images/ui/breakthrough-rainbow-star.PNG": {"v":"c0e9259703a7","size":199081,"pack":"battle"},
-    "tailwind.css": {"v":"bccb6697c5a3","size":324276,"pack":"core"},
+    "tailwind.css": {"v":"f8bf76988e9a","size":324276,"pack":"core"},
     "vendor/react.production.min.js": {"v":"18","size":10751,"pack":"core"},
     "vendor/react-dom.production.min.js": {"v":"18","size":131835,"pack":"core"},
     "data/images/images-ally.js": {"v":"eb523081c4aa","size":132286,"pack":"core"},
@@ -3780,7 +3780,7 @@
     "data/help.js": {"v":"8b4a41a3a39b","size":1131536,"pack":"core"},
     "data/mhsave-backup.js": {"v":"7845a4fd261f","size":16120,"pack":"core"},
     "data/rhythm-step3-release.js": {"v":"ae1d7f73f23a","size":8517,"pack":"core"},
-    "data/assistants.js": {"v":"a20dadb0fd34","size":2437266,"pack":"core"},
+    "data/assistants.js": {"v":"5354b3919736","size":2438656,"pack":"core"},
     "data/card-battle-cards.js": {"v":"a1453d49f17e","size":124624,"pack":"core"},
     "data/assistant-masmon-techs.js": {"v":"843f84ba9d92","size":122170,"pack":"core"},
     "data/assistant-life-rel-talks.js": {"v":"cde51ded5428","size":225977,"pack":"core"},
