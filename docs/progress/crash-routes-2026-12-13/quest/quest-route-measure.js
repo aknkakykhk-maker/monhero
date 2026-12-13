@@ -57,6 +57,9 @@ const totals = async (browser) => {
 
 // --alloc: GC 後の回ごとに、描画と GPU のプロセスの置き場を3段目まで出す(始めからの増えの大きい順)。どの置き場が増えたかを見る
 const ALLOC = args.includes('--alloc');
+// --retainers <印>: はがれた部品にこの印が出たら1回だけ、握っている鎖を出す(repeat-memory-measure の retainerChain をそのまま使う)
+const RETAINERS = opt('--retainers', '');
+const retainerChain = new Function('cdp', 'RETAINERS', `return (${cut(RMM, 'const retainerChain = async () => {', '\n  };').replace('const retainerChain = ', '').replace(/;$/, '')})();`);
 const allocTop = async (browser) => {
   const cdp = await browser.newBrowserCDPSession(); const ev = [];
   cdp.on('Tracing.dataCollected', (e) => { for (const x of e.value || []) ev.push(x); });
@@ -134,7 +137,7 @@ const screenOf = () => {
   await page.addInitScript(INIT);
   await page.addInitScript(pageCounters);
   // 作られた <canvas> の描き方の数(webgl / 2d)。演奏の画面が回ごとに新しい描き方を作って放さないかを見る
-  await page.addInitScript(() => { const c = window.__mhCtxCount = { webgl: 0, '2d': 0, other: 0 }; const g = HTMLCanvasElement.prototype.getContext; const seen = new WeakSet(); HTMLCanvasElement.prototype.getContext = function (t, ...a) { const x = g.call(this, t, ...a); if (x && !seen.has(x)) { seen.add(x); const k = /webgl/.test(t) ? 'webgl' : t === '2d' ? '2d' : 'other'; c[k] += 1; } return x; }; });
+  await page.addInitScript(() => { const c = window.__mhCtxCount = { webgl: 0, '2d': 0, other: 0 }; const g = HTMLCanvasElement.prototype.getContext; const seen = new WeakSet(); HTMLCanvasElement.prototype.getContext = function (t, ...a) { const x = g.call(this, t, ...a); if (x && !seen.has(x)) { seen.add(x); const k = /webgl/.test(t) ? 'webgl' : t === '2d' ? '2d' : 'other'; c[k] += 1; const st = (new Error().stack || '').split('\n').slice(2, 5).map((l) => l.trim().replace(/https?:\/\/[^/]+\/monster-hero\//, '')).join(' < '); const w = window.__mhCtxWhere = window.__mhCtxWhere || {}; w[`${k} ${this.width}x${this.height} ${st}`] = (w[`${k} ${this.width}x${this.height} ${st}`] || 0) + 1; } return x; }; });
   if (RELEASE) await page.route('**/game-system.compiled.js*', async (route) => { const res = await route.fetch(); let body = await res.text(); const a = 'const BEAT_QUEST_RELEASE = false;'; if (!body.includes(a)) console.log('差し替えが当たらない: BEAT_QUEST_RELEASE'); body = body.replace(a, 'const BEAT_QUEST_RELEASE = true;'); await route.fulfill({ response: res, body }); });
   await page.route(/supabase\.co/, (r) => r.fulfill({ status: r.request().method() === 'POST' ? 201 : 200, contentType: 'application/json', body: '[]' }));
   await page.route('**/functions/v1/**', (r) => r.fulfill({ status: 503, contentType: 'application/json', body: '{}' }));
@@ -175,6 +178,9 @@ const screenOf = () => {
         await cdp.send('DOM.disable').catch(() => {});
         r.ctxCount = await page.evaluate(() => window.__mhCtxCount).catch(() => null);
         console.log(`      作られた描き方: ${JSON.stringify(r.ctxCount)}`);
+        const where = await page.evaluate(() => window.__mhCtxWhere || {}).catch(() => ({}));
+        for (const [k, n] of Object.entries(where).sort((a, b) => b[1] - a[1]).slice(0, 5)) console.log(`        ×${n} ${k.slice(0, 400)}`);
+        if (RETAINERS && !sample.retained && (r.detached || 0) > 1000) { sample.retained = true; await retainerChain(cdp, RETAINERS).catch((e) => console.log(`      鎖を出せない: ${String(e.message).slice(0, 120)}`)); }
       }
       rows.push(r);
       console.log(`${String(r.t).padStart(5)}s ${String(r.scr).padEnd(6)} ${label.padEnd(10)}${gc ? '(GC後)' : ''} JS ${r.js} 全体 ${r.all}(描画 ${r.rend} GPU ${r.gpuP} 本体 ${r.brow}) 絵 ${r.img} 層 ${r.tile} buf ${r.buf} 音 ${r.abN}本 ${r.abMB}MB 部品 ${r.nodes} 監視 ${r.listeners} img ${r.imgN} Image ${r.imLive} 握る絵 ${r.keep} canvas ${r.canvas} media ${r.media} interval ${r.iv} 預かり ${r.carry}`);
