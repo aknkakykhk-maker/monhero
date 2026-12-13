@@ -1492,6 +1492,588 @@
     "nodes": 501
    },
    "crashed": null
+  },
+  {
+   "key": "quest",
+   "ticks": [
+    {
+     "t": 27,
+     "rendNoBuf": 203,
+     "nodes": 1862,
+     "img": 99
+    },
+    {
+     "t": 31,
+     "rendNoBuf": 203,
+     "nodes": 1181,
+     "img": 101
+    },
+    {
+     "t": 36,
+     "rendNoBuf": 216,
+     "nodes": 821,
+     "img": 106
+    },
+    {
+     "t": 42,
+     "rendNoBuf": 236,
+     "nodes": 738,
+     "img": 106
+    },
+    {
+     "t": 46,
+     "rendNoBuf": 220,
+     "nodes": 1192,
+     "img": 108
+    },
+    {
+     "t": 53,
+     "rendNoBuf": 220,
+     "nodes": 1968,
+     "img": 110
+    },
+    {
+     "t": 56,
+     "rendNoBuf": 216,
+     "nodes": 779,
+     "img": 110
+    },
+    {
+     "t": 61,
+     "rendNoBuf": 244,
+     "nodes": 701,
+     "img": 110
+    },
+    {
+     "t": 67,
+     "rendNoBuf": 204,
+     "nodes": 1590,
+     "img": 111
+    },
+    {
+     "t": 71,
+     "rendNoBuf": 211,
+     "nodes": 799,
+     "img": 112
+    },
+    {
+     "t": 77,
+     "rendNoBuf": 230,
+     "nodes": 730,
+     "img": 112
+    },
+    {
+     "t": 82,
+     "rendNoBuf": 203,
+     "nodes": 1580,
+     "img": 114
+    },
+    {
+     "t": 86,
+     "rendNoBuf": 208,
+     "nodes": 717,
+     "img": 114
+    },
+    {
+     "t": 92,
+     "rendNoBuf": 230,
+     "nodes": 666,
+     "img": 114
+    },
+    {
+     "t": 97,
+     "rendNoBuf": 229,
+     "nodes": 1230,
+     "img": 117
+    },
+    {
+     "t": 101,
+     "rendNoBuf": 211,
+     "nodes": 857,
+     "img": 117
+    },
+    {
+     "t": 107,
+     "rendNoBuf": 237,
+     "nodes": 711,
+     "img": 117
+    },
+    {
+     "t": 112,
+     "rendNoBuf": 203,
+     "nodes": 1237,
+     "img": 119
+    },
+    {
+     "t": 116,
+     "rendNoBuf": 219,
+     "nodes": 710,
+     "img": 119
+    },
+    {
+     "t": 122,
+     "rendNoBuf": 214,
+     "nodes": 636,
+     "img": 119
+    },
+    {
+     "t": 126,
+     "rendNoBuf": 212,
+     "nodes": 646,
+     "img": 119
+    },
+    {
+     "t": 132,
+     "rendNoBuf": 213,
+     "nodes": 799,
+     "img": 121
+    }
+   ],
+   "before": {
+    "t": 19,
+    "imgN": 23,
+    "canvas": 0,
+    "canvasMP": 0,
+    "abN": 4,
+    "abMB": 15,
+    "imLive": 23,
+    "js": 93,
+    "held": [
+     {
+      "name": "音・曲",
+      "mb": 0
+     },
+     {
+      "name": "音・効果音",
+      "mb": 0
+     },
+     {
+      "name": "音・そのほか",
+      "mb": 0
+     },
+     {
+      "name": "音・区切りの音",
+      "mb": 13.9
+     },
+     {
+      "name": "音・区切る曲の中身",
+      "mb": 5.2
+     },
+     {
+      "name": "握る絵",
+      "mb": 18.4
+     },
+     {
+      "name": "演奏の光の絵",
+      "mb": 0
+     },
+     {
+      "name": "演奏の字の取り置き",
+      "mb": 0
+     }
+    ],
+    "heldMB": 38,
+    "img": 44,
+    "tile": 7,
+    "buf": 145,
+    "rend": 287,
+    "rendNoBuf": 142,
+    "gpuP": 25,
+    "all": 411,
+    "nodes": 520
+   },
+   "battle": {
+    "t": 120,
+    "imgN": 9,
+    "canvas": 0,
+    "canvasMP": 0,
+    "abN": 30,
+    "abMB": 34,
+    "imLive": 46,
+    "js": 119,
+    "held": [
+     {
+      "name": "音・曲",
+      "mb": 0
+     },
+     {
+      "name": "音・効果音",
+      "mb": 4.1
+     },
+     {
+      "name": "音・そのほか",
+      "mb": 0
+     },
+     {
+      "name": "音・区切りの音",
+      "mb": 27.9
+     },
+     {
+      "name": "音・区切る曲の中身",
+      "mb": 9.4
+     },
+     {
+      "name": "握る絵",
+      "mb": 72.5
+     },
+     {
+      "name": "演奏の光の絵",
+      "mb": 8.1
+     },
+     {
+      "name": "演奏の字の取り置き",
+      "mb": 8.2
+     }
+    ],
+    "heldMB": 130,
+    "img": 119,
+    "tile": 24,
+    "buf": 173,
+    "rend": 385,
+    "rendNoBuf": 212,
+    "gpuP": 26,
+    "all": 541,
+    "nodes": 636
+   },
+   "turns": 6,
+   "result": {
+    "t": 130,
+    "imgN": 9,
+    "canvas": 0,
+    "canvasMP": 0,
+    "abN": 30,
+    "abMB": 34,
+    "imLive": 46,
+    "js": 120,
+    "held": [
+     {
+      "name": "音・曲",
+      "mb": 0
+     },
+     {
+      "name": "音・効果音",
+      "mb": 4.1
+     },
+     {
+      "name": "音・そのほか",
+      "mb": 0
+     },
+     {
+      "name": "音・区切りの音",
+      "mb": 27.9
+     },
+     {
+      "name": "音・区切る曲の中身",
+      "mb": 9.4
+     },
+     {
+      "name": "握る絵",
+      "mb": 72.5
+     },
+     {
+      "name": "演奏の光の絵",
+      "mb": 8.1
+     },
+     {
+      "name": "演奏の字の取り置き",
+      "mb": 8.2
+     }
+    ],
+    "heldMB": 130,
+    "img": 119,
+    "tile": 6,
+    "buf": 173,
+    "rend": 392,
+    "rendNoBuf": 219,
+    "gpuP": 27,
+    "all": 552,
+    "nodes": 607
+   },
+   "inside": {
+    "t": 120,
+    "imgN": 9,
+    "canvas": 0,
+    "canvasMP": 0,
+    "abN": 30,
+    "abMB": 34,
+    "imLive": 46,
+    "js": 119,
+    "held": [
+     {
+      "name": "音・曲",
+      "mb": 0
+     },
+     {
+      "name": "音・効果音",
+      "mb": 4.1
+     },
+     {
+      "name": "音・そのほか",
+      "mb": 0
+     },
+     {
+      "name": "音・区切りの音",
+      "mb": 27.9
+     },
+     {
+      "name": "音・区切る曲の中身",
+      "mb": 9.4
+     },
+     {
+      "name": "握る絵",
+      "mb": 72.5
+     },
+     {
+      "name": "演奏の光の絵",
+      "mb": 8.1
+     },
+     {
+      "name": "演奏の字の取り置き",
+      "mb": 8.2
+     }
+    ],
+    "heldMB": 130,
+    "img": 119,
+    "tile": 24,
+    "buf": 173,
+    "rend": 385,
+    "rendNoBuf": 212,
+    "gpuP": 26,
+    "all": 541,
+    "nodes": 636
+   },
+   "peak": {
+    "rendNoBuf": 244,
+    "all": 570,
+    "nodes": 1968,
+    "img": 121,
+    "heldMB": 132,
+    "abMB": 41
+   },
+   "after": {
+    "t": 146,
+    "imgN": 23,
+    "canvas": 0,
+    "canvasMP": 0,
+    "abN": 28,
+    "abMB": 20,
+    "imLive": 49,
+    "js": 105,
+    "held": [
+     {
+      "name": "音・曲",
+      "mb": 0
+     },
+     {
+      "name": "音・効果音",
+      "mb": 4.1
+     },
+     {
+      "name": "音・そのほか",
+      "mb": 0
+     },
+     {
+      "name": "音・区切りの音",
+      "mb": 13.9
+     },
+     {
+      "name": "音・区切る曲の中身",
+      "mb": 9.4
+     },
+     {
+      "name": "握る絵",
+      "mb": 77.9
+     },
+     {
+      "name": "演奏の光の絵",
+      "mb": 8.1
+     },
+     {
+      "name": "演奏の字の取り置き",
+      "mb": 8.2
+     }
+    ],
+    "heldMB": 122,
+    "img": 130,
+    "tile": 7,
+    "buf": 182,
+    "rend": 386,
+    "rendNoBuf": 204,
+    "gpuP": 26,
+    "all": 547,
+    "nodes": 645
+   },
+   "crashed": null
+  },
+  {
+   "key": "questResult",
+   "before": {
+    "t": 19,
+    "imgN": 23,
+    "canvas": 0,
+    "canvasMP": 0,
+    "abN": 4,
+    "abMB": 15,
+    "imLive": 23,
+    "js": 93,
+    "held": [
+     {
+      "name": "音・曲",
+      "mb": 0
+     },
+     {
+      "name": "音・効果音",
+      "mb": 0
+     },
+     {
+      "name": "音・そのほか",
+      "mb": 0
+     },
+     {
+      "name": "音・区切りの音",
+      "mb": 13.9
+     },
+     {
+      "name": "音・区切る曲の中身",
+      "mb": 5.2
+     },
+     {
+      "name": "握る絵",
+      "mb": 18.4
+     },
+     {
+      "name": "演奏の光の絵",
+      "mb": 0
+     },
+     {
+      "name": "演奏の字の取り置き",
+      "mb": 0
+     }
+    ],
+    "heldMB": 38,
+    "img": 44,
+    "tile": 7,
+    "buf": 145,
+    "rend": 287,
+    "rendNoBuf": 142,
+    "gpuP": 25,
+    "all": 411,
+    "nodes": 520
+   },
+   "inside": {
+    "t": 130,
+    "imgN": 9,
+    "canvas": 0,
+    "canvasMP": 0,
+    "abN": 30,
+    "abMB": 34,
+    "imLive": 46,
+    "js": 120,
+    "held": [
+     {
+      "name": "音・曲",
+      "mb": 0
+     },
+     {
+      "name": "音・効果音",
+      "mb": 4.1
+     },
+     {
+      "name": "音・そのほか",
+      "mb": 0
+     },
+     {
+      "name": "音・区切りの音",
+      "mb": 27.9
+     },
+     {
+      "name": "音・区切る曲の中身",
+      "mb": 9.4
+     },
+     {
+      "name": "握る絵",
+      "mb": 72.5
+     },
+     {
+      "name": "演奏の光の絵",
+      "mb": 8.1
+     },
+     {
+      "name": "演奏の字の取り置き",
+      "mb": 8.2
+     }
+    ],
+    "heldMB": 130,
+    "img": 119,
+    "tile": 6,
+    "buf": 173,
+    "rend": 392,
+    "rendNoBuf": 219,
+    "gpuP": 27,
+    "all": 552,
+    "nodes": 607
+   },
+   "peak": {
+    "rendNoBuf": 244,
+    "all": 570,
+    "nodes": 1968,
+    "img": 121,
+    "heldMB": 132,
+    "abMB": 41
+   },
+   "after": {
+    "t": 146,
+    "imgN": 23,
+    "canvas": 0,
+    "canvasMP": 0,
+    "abN": 28,
+    "abMB": 20,
+    "imLive": 49,
+    "js": 105,
+    "held": [
+     {
+      "name": "音・曲",
+      "mb": 0
+     },
+     {
+      "name": "音・効果音",
+      "mb": 4.1
+     },
+     {
+      "name": "音・そのほか",
+      "mb": 0
+     },
+     {
+      "name": "音・区切りの音",
+      "mb": 13.9
+     },
+     {
+      "name": "音・区切る曲の中身",
+      "mb": 9.4
+     },
+     {
+      "name": "握る絵",
+      "mb": 77.9
+     },
+     {
+      "name": "演奏の光の絵",
+      "mb": 8.1
+     },
+     {
+      "name": "演奏の字の取り置き",
+      "mb": 8.2
+     }
+    ],
+    "heldMB": 122,
+    "img": 130,
+    "tile": 7,
+    "buf": 182,
+    "rend": 386,
+    "rendNoBuf": 204,
+    "gpuP": 26,
+    "all": 547,
+    "nodes": 645
+   }
   }
  ]
 }
