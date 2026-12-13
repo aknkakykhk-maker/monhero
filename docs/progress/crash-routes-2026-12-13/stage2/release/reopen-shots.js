@@ -32,7 +32,10 @@ const server = http.createServer((req, res) => {
   const browser = await playwright.chromium.launch({ executablePath: '/opt/pw-browsers/chromium', args: ['--autoplay-policy=no-user-gesture-required'] });
   const ctx = await browser.newContext(DEV);
   const page = await ctx.newPage();
-  await page.addInitScript(() => { const put = (k, v) => localStorage.setItem(k, JSON.stringify(v)); put('mh_breeder_name', '検査ブリーダー'); put('mh_onboarded', true); put('mh_tutorial_seen_v1', true); put('mh_intro_done', true); put('mh_battle_tutorial_seen_v1', true); put('mh_assistant_unlock_seen_v1', true); put('mh_update_notice_seen_v1', true); put('mh_rhythm_tutorial_seen_v1', true); put('mh_rhythm_hell_story_seen_v1', true); put('mh_inherited_unique_level_compensation_v1', true); put('mh_masu_level_cap_compensation_notice_seen_v1', true); window.__mhSupabaseStubbed = true; });
+  // 測るブラウザの準備は scene-memory-table.js と同じ(quest-route-measure.js の INIT を文字のまま読み込む)
+  const QRM = fs.readFileSync(path.join(REPO, 'docs/progress/crash-routes-2026-12-13/quest/quest-route-measure.js'), 'utf8');
+  const a = QRM.indexOf('const INIT = () => {'); const INIT = new Function(`${QRM.slice(a, QRM.indexOf('\n};', a) + 3)}; return INIT;`)();
+  await page.addInitScript(INIT);
   await page.addInitScript(quietBootSeed());
   await page.route(/supabase\.co/, (r) => r.fulfill({ status: 200, contentType: 'application/json', body: '[]' }));
   const cdp = await ctx.newCDPSession(page);
@@ -75,7 +78,7 @@ const server = http.createServer((req, res) => {
   await exitPlay(); await goHome(); await page.waitForTimeout(3500);
   console.log(`演奏 → HOME のあと: ${await held()}`);
   await toSelect(); await clickSel('[data-rhythm-demo-start]'); await page.locator('[data-rhythm-play-area]').first().waitFor({ timeout: 40000 });
-  await page.waitForTimeout(3000); // 前奏を少し待ち、ノーツが流れ始める所を撮る
+  await page.waitForTimeout(12000); // カウントダウンと前奏を待ち、ノーツが流れ始めた所を撮る(光の絵はノーツが流れてから使う)
   await burst('play'); sheet('play');
   console.log(`もう一度の演奏: ${await held()}`);
   await browser.close(); server.close();
