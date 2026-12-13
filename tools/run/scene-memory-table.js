@@ -69,6 +69,43 @@ const SECS = Number(opt('--secs', '60'));
 const QUEST_SECS = Number(opt('--quest-secs', '240'));
 const CPU = Number(opt('--cpu', '4'));
 const JSON_OUT = opt('--json', '');
+// --fx … その場で作る見た目(filter・backdrop-filter・影の重ね・グラデーション・アニメ・toDataURL/toBlob・canvas の描き方)を場面ごとに数え、
+//        場面のあいだの長い仕事(50ms 超)を足し合わせる(窓口 12/13「画像を駆使したら軽くなるところ」)
+// --no-fx … 影と filter の類(filter・backdrop-filter・box-shadow・text-shadow・drop-shadow)を全部切って測る。--fx の測りと比べた差が
+//        「前もって画像にしたときの効きの上限」(画像にすると、その分の絵の置き場が増える。表に幅×高さ×4 の目安を出す)
+const FX = args.includes('--fx') || args.includes('--no-fx'), NO_FX = args.includes('--no-fx');
+const FX_INIT = () => {
+  const lt = window.__mhLong = { n: 0, ms: 0, top: [] };
+  try { new PerformanceObserver((l) => { for (const e of l.getEntries()) { lt.n += 1; lt.ms += e.duration; } }).observe({ type: 'longtask', buffered: true }); } catch (e) {}
+  // canvas を絵の文字(data:)・Blob にする所: 回数・時間・どこから(呼び出しの2〜3段)
+  const enc = window.__mhEncode = {};
+  const wrap = (proto, name) => { const f = proto[name]; if (!f) return; proto[name] = function (...a) { const t = performance.now(); const r = f.apply(this, a); const ms = performance.now() - t; const st = (new Error().stack || '').split('\n').slice(2, 4).map((l) => l.trim().replace(/^at /, '').replace(/\s*\(?https?:\/\/[^/]+\/monster-hero\/[^)]*\)?/, '')).join(' < '); const k = `${name} ${this.width}x${this.height} ${st}`; const e = enc[k] = enc[k] || { n: 0, ms: 0 }; e.n += 1; e.ms += ms; return r; }; };
+  wrap(HTMLCanvasElement.prototype, 'toDataURL'); wrap(HTMLCanvasElement.prototype, 'toBlob');
+  if (window.__MH_NO_FX) document.addEventListener('DOMContentLoaded', () => { const st = document.createElement('style'); st.textContent = '*,*::before,*::after{filter:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;box-shadow:none!important;text-shadow:none!important}'; document.head.appendChild(st); });
+};
+// 画面の中の「その場で作る見た目」を数える(印 data-* か class の頭で寄せる。見える物だけ)
+const FX_SURVEY = () => {
+  const groups = {}; const tot = { filter: 0, backdrop: 0, shadow: 0, shadowLayers: 0, textShadow: 0, grad: 0, gradLayers: 0, area: 0 };
+  const keyOf = (el) => { for (let x = el, d = 0; x && d < 6; x = x.parentElement, d++) { for (const a of x.attributes || []) if (/^data-(?!reactroot)/.test(a.name)) return a.name.replace(/^data-/, ''); } const c = String(el.className && el.className.baseVal != null ? el.className.baseVal : el.className || '').split(/\s+/)[0]; return c ? `.${c.slice(0, 30)}` : el.localName; };
+  const layers = (v) => (v && v !== 'none' ? v.split(/,(?![^(]*\))/).length : 0);
+  for (const el of document.querySelectorAll('body *')) {
+    const r = el.getBoundingClientRect(); if (!r.width || !r.height || r.bottom < 0 || r.top > innerHeight) continue;
+    const cs = getComputedStyle(el); const hit = [];
+    if (cs.filter && cs.filter !== 'none') { tot.filter += 1; hit.push(/blur/.test(cs.filter) ? 'filter(blur)' : /drop-shadow/.test(cs.filter) ? 'filter(drop-shadow)' : 'filter'); }
+    const bd = cs.backdropFilter || cs.webkitBackdropFilter; if (bd && bd !== 'none') { tot.backdrop += 1; hit.push('backdrop'); }
+    const sl = layers(cs.boxShadow); if (sl) { tot.shadow += 1; tot.shadowLayers += sl; hit.push(`影${sl}`); }
+    if (cs.textShadow && cs.textShadow !== 'none') { tot.textShadow += 1; hit.push('字の影'); }
+    const gl = (String(cs.backgroundImage).match(/gradient\(/g) || []).length; if (gl) { tot.grad += 1; tot.gradLayers += gl; hit.push(`グラデ${gl}`); }
+    if (!hit.length) continue;
+    const a = Math.round(r.width * r.height * devicePixelRatio * devicePixelRatio); tot.area += a;
+    const k = keyOf(el); const g = groups[k] = groups[k] || { n: 0, area: 0, kinds: {} }; g.n += 1; g.area += a; for (const h of hit) g.kinds[h.replace(/\d+$/, '')] = (g.kinds[h.replace(/\d+$/, '')] || 0) + 1;
+  }
+  let anims = 0; try { anims = document.getAnimations().filter((x) => x.playState === 'running').length; } catch (e) {}
+  const top = Object.entries(groups).sort((x, y) => y[1].area - x[1].area).slice(0, 8).map(([k, g]) => ({ k, n: g.n, mpx: Math.round(g.area / 100000) / 10, kinds: g.kinds }));
+  const enc = Object.entries(window.__mhEncode || {}).sort((x, y) => y[1].ms - x[1].ms).slice(0, 5).map(([k, e]) => ({ k: k.slice(0, 160), n: e.n, ms: Math.round(e.ms) }));
+  const lt = window.__mhLong || { n: 0, ms: 0 };
+  return { ...tot, mpx: Math.round(tot.area / 100000) / 10, anims, top, enc, longN: lt.n, longMs: Math.round(lt.ms) };
+};
 const SCENES = opt('--scenes', 'home,life,select,play,jiken,event,quest').split(',').filter(Boolean);
 const DEV = DEVICE === 'android'
   ? { viewport: { width: 707, height: 739 }, deviceScaleFactor: 2.63, isMobile: true, hasTouch: true, userAgent: 'Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Mobile Safari/537.36' }
@@ -119,6 +156,8 @@ const measureScene = async (key, server) => {
   await page.addInitScript(init);
   await page.addInitScript(quietBootSeed());
   await page.addInitScript(pageCounters);
+  if (NO_FX) await page.addInitScript(() => { window.__MH_NO_FX = true; });
+  if (FX) await page.addInitScript(FX_INIT);
   if (key === 'quest') await page.route('**/game-system.compiled.js*', async (route) => { const res = await route.fetch(); let body = await res.text(); const a = 'const BEAT_QUEST_RELEASE = false;'; if (!body.includes(a)) console.log('差し替えが当たらない: BEAT_QUEST_RELEASE'); body = body.replace(a, 'const BEAT_QUEST_RELEASE = true;'); await route.fulfill({ response: res, body }); });
   await page.route(/supabase\.co/, (r) => r.fulfill({ status: r.request().method() === 'POST' ? 201 : 200, contentType: 'application/json', body: '[]' }));
   await page.route('**/functions/v1/**', (r) => r.fulfill({ status: 503, contentType: 'application/json', body: '{}' }));
@@ -179,6 +218,7 @@ const measureScene = async (key, server) => {
     if (CPU > 1) await cdp.send('Emulation.setCPUThrottlingRate', { rate: CPU });
     await page.waitForTimeout(6000);
     out.before = await sample(true);
+    if (FX) await page.evaluate(() => { const l = window.__mhLong; if (l) { l.n = 0; l.ms = 0; } for (const k of Object.keys(window.__mhEncode || {})) delete window.__mhEncode[k]; }).catch(() => {});
     startTicks();
 
     if (key === 'home') {
@@ -292,6 +332,7 @@ const measureScene = async (key, server) => {
       }
     }
     await stopTicks();
+    if (FX) out.fx = await page.evaluate(`(${FX_SURVEY})()`).catch((e) => ({ error: String(e.message).slice(0, 100) }));
     out.inside = key === 'quest' && out.battle ? out.battle : await sample(true);
     out.peak = { ...peak };
     await goHome(); await page.waitForTimeout(5000);
@@ -304,7 +345,7 @@ const measureScene = async (key, server) => {
 
 (async () => {
   const server = await serve();
-  const run = { device: DEVICE, at: new Date(Date.now() + 9 * 3600000).toISOString().slice(0, 16).replace('T', ' ') + ' JST', cpu: CPU, secs: SECS, questSecs: QUEST_SECS, scenes: [] };
+  const run = { fx: FX, noFx: NO_FX, device: DEVICE, at: new Date(Date.now() + 9 * 3600000).toISOString().slice(0, 16).replace('T', ' ') + ' JST', cpu: CPU, secs: SECS, questSecs: QUEST_SECS, scenes: [] };
   for (const key of SCENES) {
     console.log(`── ${SCENE_NAMES[key] || key}(${DEVICE})`);
     const r = await measureScene(key, server);
