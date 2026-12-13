@@ -23,7 +23,9 @@ const PLAY = Number(opt('--play', '30'));
 const CPU = Number(opt('--cpu', '4'));
 const JSON_OUT = opt('--json', '');
 // --final <曲>:<難易度> … 繰り返しのあと(--cycles 0 なら起動直後)に、その曲・難易度を曲の終わりまで遊び、コマの間隔を測る(窓口 12/13「偽りの凱歌」HELL)
-const FINAL = opt('--final', ''); const FINAL_CPU = Number(opt('--final-cpu', '2')); const FINAL_MAX = Number(opt('--final-max', '260'));
+const FINAL = opt('--final', '');
+// --quick <ms> … 毎回、最後の曲を選んでから <ms> 後に始める(試聴の展開が終わる前に始める型)。0 なら今までどおり(選んで3秒待つ)
+const QUICK = Number(opt('--quick', '0')); const FINAL_CPU = Number(opt('--final-cpu', '2')); const FINAL_MAX = Number(opt('--final-max', '260'));
 const PORT = 8000 + Math.floor(Math.random() * 900);
 const playwright = (() => { try { return require('playwright'); } catch (e) { return require(path.join(ROOT, 'tools', 'node_modules', 'playwright')); } })();
 const DEV = DEVICE === 'android'
@@ -47,6 +49,9 @@ const pageCounters = () => {
   const reg = new FinalizationRegistry((b) => { live.n -= 1; live.bytes -= b; });
   const scr = () => (document.querySelector('[data-rhythm-play-area]') ? '演奏' : document.querySelector('[data-rhythm-demo-start]') ? '曲えらび' : '他');
   const track = (buf, kind) => { try { if (buf && !buf.__mhCounted) { buf.__mhCounted = true; const b = buf.length * buf.numberOfChannels * 4; live.n += 1; live.bytes += b; reg.register(buf, b); if (kind === 'dec') dec.push({ t: Math.round(performance.now() / 1000), mb: Math.round(b / 1048576 * 10) / 10, sec: Math.round(buf.duration), scr: scr() }); } } catch (e) {} return buf; };
+  // 取ったファイルの中身(Response.arrayBuffer)で、まだ GC されていない物(JS が握っている物)
+  const fb = { n: 0, bytes: 0 }; window.__mhLiveFetch = fb; const freg = new FinalizationRegistry((b) => { fb.n -= 1; fb.bytes -= b; });
+  try { const ab = Response.prototype.arrayBuffer; Response.prototype.arrayBuffer = function () { return ab.call(this).then((x) => { try { fb.n += 1; fb.bytes += x.byteLength; freg.register(x, x.byteLength); } catch (e) {} return x; }); }; } catch (e) {}
   const P = (window.BaseAudioContext || window.AudioContext || {}).prototype;
   if (P && P.decodeAudioData) {
     const d0 = P.decodeAudioData;
@@ -138,10 +143,10 @@ const imgByKind = () => {
     await cdp.send('Runtime.discardConsoleEntries').catch(() => {});
     if (gc) { await cdp.send('HeapProfiler.collectGarbage').catch(() => {}); await page.waitForTimeout(400); await cdp.send('HeapProfiler.collectGarbage').catch(() => {}); await page.waitForTimeout(400); }
     const m = Object.fromEntries(((await cdp.send('Performance.getMetrics').catch(() => ({ metrics: [] }))).metrics || []).map((x) => [x.name, x.value]));
-    const p = await page.evaluate(() => ({ js: Math.round(performance.memory.usedJSHeapSize / 1048576), imgN: document.images.length, canvas: document.querySelectorAll('canvas').length, abN: window.__mhLiveAudio.n, abMB: Math.round(window.__mhLiveAudio.bytes / 1048576) })).catch(() => ({}));
+    const p = await page.evaluate(() => ({ js: Math.round(performance.memory.usedJSHeapSize / 1048576), imgN: document.images.length, canvas: document.querySelectorAll('canvas').length, abN: window.__mhLiveAudio.n, abMB: Math.round(window.__mhLiveAudio.bytes / 1048576), fMB: Math.round(window.__mhLiveFetch.bytes / 1048576), fN: window.__mhLiveFetch.n })).catch(() => ({}));
     const r = { t: sec(), label, scr: await screen(), ...(await infra(browser).catch(() => ({}))), proc: procMem(), nodes: m.Nodes, listeners: m.JSEventListeners, ...p, gc };
     rows.push(r);
-    console.log(`${String(r.t).padStart(5)}s ${String(r.scr).padEnd(5)} ${label.padEnd(16)} JS ${r.js}(v8 ${r.v8}) 全体 ${r.all}(描画 ${r.pfR} GPU ${r.pfG} 本体 ${r.pfB}) 実 ${r.proc.計} | 絵 ${r.img} 層 ${r.tile} buf ${r.buf} PA ${r.pa} DOM ${r.dom} malloc ${r.malloc} | 音 ${r.abN}本 ${r.abMB}MB | 部品 ${r.nodes} img ${p.imgN} canvas ${p.canvas}${gc ? ' (GC後)' : ''}`);
+    console.log(`${String(r.t).padStart(5)}s ${String(r.scr).padEnd(5)} ${label.padEnd(16)} JS ${r.js}(v8 ${r.v8}) 全体 ${r.all}(描画 ${r.pfR} GPU ${r.pfG} 本体 ${r.pfB}) 実 ${r.proc.計} | 絵 ${r.img} 層 ${r.tile} buf ${r.buf} PA ${r.pa} DOM ${r.dom} malloc ${r.malloc} | 音 ${r.abN}本 ${r.abMB}MB 取った中身 ${r.fN}個 ${r.fMB}MB | 部品 ${r.nodes} img ${p.imgN} canvas ${p.canvas}${gc ? ' (GC後)' : ''}`);
     return r;
   };
   const kinds = async (label) => { const k = await page.evaluate(imgByKind).catch(() => null); if (k) { console.log(`      絵の内訳(${label}): ${Object.entries(k).map(([g, s]) => `${g} ${s.n}枚 ${s.mb}MB(最大 ${s.top} ${s.topMb}MB)`).join(' / ')}`); } return k; };
@@ -175,10 +180,16 @@ const imgByKind = () => {
         await page.waitForTimeout(Math.max(500, 10000 - (Date.now() - w0)));
       }
       if (crashed) break;
-      // 最後に選んだ曲が試聴で解き終わるのを待つ(ふつうは試聴を聞いてから始める)
-      await page.waitForTimeout(3000);
-      const pre = await sample(`${c}回目 始める前`, true);
-      const kPre = await kinds(`${c}回目 始める前`);
+      let pre = null, kPre = null;
+      if (QUICK > 0) {
+        pre = await sample(`${c}回目 始める前`, true); kPre = await kinds(`${c}回目 始める前`);
+        song = await selectNext(); await page.waitForTimeout(QUICK);
+      } else {
+        // 最後に選んだ曲が試聴で解き終わるのを待つ(ふつうは試聴を聞いてから始める)
+        await page.waitForTimeout(3000);
+        pre = await sample(`${c}回目 始める前`, true);
+        kPre = await kinds(`${c}回目 始める前`);
+      }
       const decBefore = await page.evaluate(() => window.__mhDecLog.length).catch(() => 0);
       // ── 演奏に入る瞬間: 100ms ごとに実メモリを取る ──
       const poll = []; let polling = true; const p0 = Date.now();
@@ -187,7 +198,9 @@ const imgByKind = () => {
       await page.evaluate(() => document.querySelector('[data-rhythm-demo-start]')?.click());
       const introAt = await page.locator('[data-rhythm-song-intro]').first().waitFor({ timeout: 30000 }).then(() => Date.now() - p0).catch(() => null);
       const playAt = await page.locator('[data-rhythm-play-area]').first().waitFor({ timeout: 30000 }).then(() => Date.now() - p0).catch(() => null);
-      await page.waitForTimeout(14000);
+      const inf = [];
+      for (const at of [1500, 5000]) { const w = at - (Date.now() - p0); if (w > 0) await page.waitForTimeout(w); const x = await infra(browser).catch(() => null); if (x) inf.push({ ms: Date.now() - p0, ...x }); }
+      await page.waitForTimeout(Math.max(0, 14000 - (Date.now() - p0)));
       polling = false; await poller; await jsPoller;
       const base = poll[0] || {}; const peak = poll.reduce((a, b) => (b.計 > (a.計 || 0) ? b : a), {});
       const peakR = poll.reduce((a, b) => (b.描画 > (a.描画 || 0) ? b : a), {});
@@ -195,8 +208,9 @@ const imgByKind = () => {
       const decs = (await page.evaluate((n) => window.__mhDecLog.slice(n), decBefore).catch(() => []));
       const after = await sample(`${c}回目 演奏14秒`);
       const kPlay = await kinds(`${c}回目 演奏中`);
-      const st = { cycle: c, song, pre: { all: pre && pre.all, proc: base, js: pre && pre.js, abMB: pre && pre.abMB, nodes: pre && pre.nodes, img: pre && pre.img, imgN: pre && pre.imgN }, peak, peakR, jsPeak, introAt, playAt, after: { all: after && after.all, proc: after && after.proc, js: after && after.js, abMB: after && after.abMB, nodes: after && after.nodes, img: after && after.img, canvas: after && after.canvas, v8: after && after.v8, dom: after && after.dom, gpu: after && after.gpu }, decs, kPre, kPlay };
+      const st = { cycle: c, song, pre: { all: pre && pre.all, proc: base, js: pre && pre.js, abMB: pre && pre.abMB, nodes: pre && pre.nodes, img: pre && pre.img, imgN: pre && pre.imgN }, peak, peakR, jsPeak, introAt, playAt, after: { all: after && after.all, proc: after && after.proc, js: after && after.js, abMB: after && after.abMB, nodes: after && after.nodes, img: after && after.img, canvas: after && after.canvas, v8: after && after.v8, dom: after && after.dom, gpu: after && after.gpu }, decs, kPre, kPlay, inf };
       starts.push(st);
+      if (pre) console.log(`      内訳(押す前 → 1.5秒 → 5秒): ${['pfR', 'pfG', 'img', 'tile', 'buf', 'pa', 'v8', 'dom', 'malloc', 'gpu'].map((k) => `${k} ${pre[k]}→${inf.map((x) => x[k]).join('→')}`).join(' / ')}`);
       console.log(`   ★${c}回目 演奏に入る: 押す前 実 ${base.計}(描画 ${base.描画} GPU ${base.GPU}) → 山 ${peak.計}(+${peak.計 - base.計}・${peak.ms}ms 描画 ${peak.描画} GPU ${peak.GPU}) / 描画の山 ${peakR.描画}(+${peakR.描画 - base.描画}・${peakR.ms}ms) / JS 山 ${jsPeak.js}(${jsPeak.ms}ms) 音 ${jsPeak.ab}MB 部品 ${jsPeak.n} / 曲紹介 ${introAt}ms 演奏 ${playAt}ms / 新しく解いた音 ${decs.map((d) => `${d.mb}MB(${d.sec}秒・${d.scr})`).join(' ') || 'なし(試聴の音を使い回し)'}`);
       // ── 演奏を PLAY 秒(10 秒ごと) ──
       const s0 = Date.now();

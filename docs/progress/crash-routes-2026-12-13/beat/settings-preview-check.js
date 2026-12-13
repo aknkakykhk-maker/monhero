@@ -43,7 +43,8 @@ const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'applica
   await page.evaluate(() => { const rows = [...document.querySelectorAll('[data-rhythm-song-row]')].filter((b) => !b.querySelector('[data-rhythm-song-row-corner-marks]') && !/atsu/.test(b.getAttribute('data-rhythm-song-row'))); rows[3].scrollIntoView({ block: 'center' }); rows[3].click(); });
   await page.waitForTimeout(6000);
   await diag('別の曲を試聴');
-  await clickText('^設定$'); await page.waitForTimeout(2500);
+  await page.evaluate(() => document.querySelector('[data-rhythm-demo-options]')?.click()); await page.waitForTimeout(2500);
+  await page.waitForTimeout(1500); await page.evaluate(() => document.querySelector('[data-rhythm-options-tab="volume"]')?.click()); await page.waitForTimeout(1200);
   console.log(`設定の画面: 試聴の札 ${await page.evaluate(() => [...document.querySelectorAll('button')].filter((b) => /BGMを試聴/.test(b.innerText)).map((b) => `見える=${!!b.offsetParent}`).join(',') || 'なし')}`);
   await page.evaluate(() => [...document.querySelectorAll('button')].find((b) => /BGMを試聴/.test(b.innerText))?.scrollIntoView({ block: 'center' }));
   if (MODE === 'double') { await clickText('BGMを試聴'); await page.waitForTimeout(60); await clickText('BGMを試聴'); await page.waitForTimeout(3000); }
