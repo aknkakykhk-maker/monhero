@@ -49,3 +49,27 @@
 - `BeatQuestCoach`(吹き出し・光らせる枠)と `beatQuestTutorialSeen` / `beatQuestTutorialMark`(キー `mh_beat_quest_tutorial_v1`)
 - 物語の第1〜2話の戦いに「教える戦い」の印を渡す(`beatQuestPlayStory` から戦いを始める所)
 - 止め絵(縦 390・横 844)を 1〜14 の場面ごとに
+
+## 止め絵(12/13・縦390・横844)
+
+撮る道具: `node tools/mode/beat-quest-tutorial-shots.js --out <フォルダ> --sizes 390x844,844x390`(確かめ表は `report.md`)
+
+| 案内 | 出る所 | 台詞 | 縦390 | 横844 |
+| --- | --- | --- | --- | --- |
+| ep1-pick | 第1話の戦い・技を選ぶ | まずは技を1つ選んでください | ep1-pick-390x844.webp | ep1-pick-844x390.webp |
+| ep1-finish | 第1話・味方のフィニッシュ | 最後の一撃。上手に叩くほど強くなります | ep1-finish-390x844.webp | ep1-finish-844x390.webp |
+| ep1-guard | 第1話・敵の番 | 敵の攻撃も音符！叩けば防げるよ | ep1-guard-390x844.webp | ep1-guard-844x390.webp |
+| ep2-map | 第1話クリア後の地図 | 奥へ進むほど、主に近づきます | ep2-map-390x844.webp | ep2-map-844x390.webp |
+| ep3-techs | 第2話クリア後のクエストの画面 | 戦いに持っていく技を選べます | ep3-techs-390x844.webp | ep3-techs-844x390.webp |
+| weekly | 第10話クリア後のクエストの画面 | 週替わりの強い相手です。ダメージで順位が付きます | weekly-390x844.webp | weekly-844x390.webp |
+
+この止め絵で直した所:
+- 演出(フィニッシュ・敵の攻撃の場面)に隠れている物は指さない(隠れた技の一覧の上に枠が出ていた)
+- 「最後の一撃」は味方のフィニッシュの場面だけに出す(敵の攻撃の場面では出さない)
+
+まだ止め絵の無い案内と、その理由:
+- ep1-notes(最初のノーツ): 戦いの画面の作り直し(`claude/beat-quest-battle-fullsize`)が入るまで出ない
+- ep1-exp・drops・gear: 遠征の結果の画面まで進める撮り方がまだ無い / 体験版の印が入っている間は落とし物と装備の案内は出ない
+- ep2-guts・ep2-order・element: 第2話の戦い・属性の札が出る戦いでしか出ない(撮る道具をまだ広げていない)
+- train: 修行の場が開いた所で出る
+- 入口が「ビートクエストの中に全部」の形に作り直されたら、地図・技セット・今週のボスの指す物は作り直し後の目印に合わせる
