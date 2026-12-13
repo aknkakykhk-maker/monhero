@@ -21,7 +21,9 @@ const DEVS = {
   android: { width: 707, height: 739, dpr: 2.63, ua: 'Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Mobile Safari/537.36' },
   iphone: { width: 390, height: 844, dpr: 3, ua: 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Mobile/15E148 Safari/604.1' },
 };
-const D = DEVS[DEV];
+const D = { ...DEVS[DEV] };
+// --vp 390x844@2.63 … 画面の大きさだけ替える(名乗りは --dev のまま)。幅の広い画面で絵の置き場が2つに分かれるかを見る(home の引き継ぎ)
+{ const m = String(opt('--vp', '')).match(/^(\d+)x(\d+)@([\d.]+)$/); if (m) { D.width = Number(m[1]); D.height = Number(m[2]); D.dpr = Number(m[3]); } }
 
 // 保存(novel-route-measure.js と同じ)
 const P = (f) => path.join(ROOT, 'monster-hero/src/parts', f);
@@ -104,9 +106,16 @@ const procTotal = () => {
     const names = {}; for (const e of evs) if (e.ph === 'M' && e.name === 'process_name' && e.args) names[e.pid] = e.args.name;
     const hex = (v) => (typeof v === 'string' ? parseInt(v, 16) : Number(v)) || 0; const out = {}; const add = (k, v) => { out[k] = (out[k] || 0) + v; };
     for (const e of evs) { const d = e.ph === 'v' && e.args && e.args.dumps; if (!d || !d.allocators) continue; const a = d.allocators, sz = (k) => (a[k] && a[k].attrs && a[k].attrs.size ? hex(a[k].attrs.size.value) : 0); const p = String(names[e.pid] || '');
-      if (/Renderer/.test(p)) { const buf = sz('partition_alloc/partitions/buffer'); add('img', sz('cc/image_memory')); add('tile', sz('cc/tile_memory')); add('pa', sz('partition_alloc') - buf); add('buf', buf); add('v8', sz('v8')); add('dom', sz('blink_gc')); add('malloc', sz('malloc')); add('discard', sz('discardable')); }
+      if (/Renderer/.test(p)) { for (const k of Object.keys(a)) { const mm = k.match(/^cc\/image_memory\/([^/]+)\/[^/]+\/image_\d+_id_(-?\d+)$/); if (mm && a[k].attrs && a[k].attrs.size) { const c = (out.caches = out.caches || {})[mm[1]] = out.caches[mm[1]] || { n: 0, b: 0, ids: new Set() }; c.n += 1; c.b += hex(a[k].attrs.size.value); c.ids.add(mm[2]); } }
+        const buf = sz('partition_alloc/partitions/buffer'); add('img', sz('cc/image_memory')); add('tile', sz('cc/tile_memory')); add('pa', sz('partition_alloc') - buf); add('buf', buf); add('v8', sz('v8')); add('dom', sz('blink_gc')); add('malloc', sz('malloc')); add('discard', sz('discardable')); }
       else if (/GPU/.test(p)) add('gpu', sz('gpu')); }
-    for (const k of Object.keys(out)) out[k] = Math.round(out[k] / 1048576); return out;
+    const caches = out.caches || {}; delete out.caches;
+    for (const k of Object.keys(out)) out[k] = Math.round(out[k] / 1048576);
+    // 置き場ごとの枚数・MB と、2つ以上の置き場に入っている絵(同じ番号)の数
+    const cs = Object.entries(caches); const seen = {}; cs.forEach(([, c]) => c.ids.forEach((id) => { seen[id] = (seen[id] || 0) + 1; }));
+    out.cacheList = cs.map(([k, c]) => `${k.slice(-6)}:${c.n}枚${Math.round(c.b / 1048576)}MB`).join(' ');
+    out.dupIds = Object.values(seen).filter((v) => v > 1).length;
+    return out;
   };
   const rows = [];
   const mark = async (label) => {
@@ -121,7 +130,7 @@ const procTotal = () => {
     const pr = procTotal();
     const r = { t: sec(), label, ...p, ...inf, nodes: m.Nodes, all: pr && pr.all, procs: pr && pr.by };
     rows.push(r);
-    console.log(`${String(r.t).padStart(5)}s ${String(r.screen).padEnd(8)} JS ${r.js}(v8 ${r.v8}) 全体 ${r.all} 描画 ${r.procs && r.procs['描画']} GPU ${r.procs && r.procs.GPU} | 絵 ${r.img} 層 ${r.tile} PA ${r.pa} buf ${r.buf} malloc ${r.malloc} discard ${r.discard} gpu ${r.gpu} | 音 ${r.abN}本 ${r.abMB}MB | 部品 ${r.nodes} 絵の枚数 ${r.imgs}(Image ${r.imLive})${label ? ` 《${label}》` : ''}`);
+    console.log(`${String(r.t).padStart(5)}s ${String(r.screen).padEnd(8)} JS ${r.js}(v8 ${r.v8}) 全体 ${r.all} 描画 ${r.procs && r.procs['描画']} GPU ${r.procs && r.procs.GPU} | 絵 ${r.img} 層 ${r.tile} PA ${r.pa} buf ${r.buf} malloc ${r.malloc} discard ${r.discard} gpu ${r.gpu} | 音 ${r.abN}本 ${r.abMB}MB | 部品 ${r.nodes} 絵の枚数 ${r.imgs}(Image ${r.imLive}) | 置き場 ${r.cacheList} 両方に入った絵 ${r.dupIds}${label ? ` 《${label}》` : ''}`);
   };
 
   await S_('Page.navigate', { url: `http://localhost:${PORT}/monster-hero/index.html` });
