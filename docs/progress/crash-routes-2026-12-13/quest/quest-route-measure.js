@@ -298,7 +298,12 @@ const screenOf = () => {
     cycle += 1;
     // 地図(クエストの画面) → 物語の一覧
     curLabel = '物語の一覧';
-    if (await clickSel('[data-beat-quest-story-open]')) { await waitSel('[data-beat-quest-story-sheet]', 10000); await page.waitForTimeout(2500); await clickText('^(閉じる|とじる|×|✕)$') || await page.keyboard.press('Escape'); await page.waitForTimeout(800); if (await has('[data-beat-quest-story-sheet]')) await page.evaluate(() => { const s = document.querySelector('[data-beat-quest-story-sheet]'); const b = s && (s.querySelector('header button') || s.querySelector('button')); if (b) b.click(); }); await page.waitForTimeout(800); }
+    // 物語: #9859 から窓ではなく地図の画面(data-beat-quest-map)。「クエストへ」で戻る。古い版(窓)にもそのまま対応
+    if (await clickSel('[data-beat-quest-story-open]')) {
+      await page.waitForTimeout(1200);
+      if (await has('[data-beat-quest-map]')) { await page.waitForTimeout(2500); await clickText('クエストへ'); await page.waitForTimeout(1200); }
+      else { await waitSel('[data-beat-quest-story-sheet]', 10000); await page.waitForTimeout(2500); await clickText('^(閉じる|とじる|×|✕)$') || await page.keyboard.press('Escape'); await page.waitForTimeout(800); if (await has('[data-beat-quest-story-sheet]')) await page.evaluate(() => { const s = document.querySelector('[data-beat-quest-story-sheet]'); const b = s && (s.querySelector('header button') || s.querySelector('button')); if (b) b.click(); }); await page.waitForTimeout(800); }
+    }
     // 装備(持ち物があれば、1つ目を付けてみる)
     curLabel = '装備';
     if (await clickSel('[data-beat-quest-gear-open]')) {
