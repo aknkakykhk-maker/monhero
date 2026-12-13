@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: 3c1d521476d65d36
+// generated-sha256: 483a53d16c2370f7
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -78662,7 +78662,13 @@ const BEAT_QUEST_CSS = `
 .mhbq-wide.mhbq-home .mhbq-two .mhg-plate{padding-inline:4px}
 .mhbq-wide.mhbq-home .mhbq-mem{min-height:0;padding:4px}
 .mhbq-wide.mhbq-home .mhbq-mem .pos,.mhbq-wide.mhbq-home .mhbq-mem .bar{display:none}
-.mhbq-wide.mhbq-home .mhbq-diff button{min-height:44px}
+/* 横: 札は顔の横に名前と Lv を並べて低くする(段の表の「報酬」の行まで下へ送らずに見せる・社長 12/13) */
+.mhbq-wide.mhbq-home .mhbq-mem{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto auto auto;column-gap:6px;row-gap:0;align-items:center;justify-items:start}
+.mhbq-wide.mhbq-home .mhbq-mem > .mhbq-art{grid-row:1 / 3;width:32px;height:32px}
+.mhbq-wide.mhbq-home .mhbq-mem > .mhbq-art > *{width:100%!important;height:100%!important}
+.mhbq-wide.mhbq-home .mhbq-mem > b{font-size:12px}
+.mhbq-wide.mhbq-home .mhbq-mem > [data-beat-quest-stats]{grid-column:1 / -1;justify-self:stretch}
+.mhbq-wide.mhbq-home .mhbq-diff button{min-height:40px}
 .mhbq-wide.mhbq-home .mhbq-diff-info{gap:2px;padding:4px 8px}
 .mhbq-wide.mhbq-home .mhbq-diff-info dd{font-size:11px;line-height:1.4}
 .mhbq-wide.mhbq-home .mhbq-story-band{min-height:56px;gap:6px;padding-right:6px}
