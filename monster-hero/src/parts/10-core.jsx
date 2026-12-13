@@ -102,6 +102,12 @@ const MH_SMALL_ART=Object.freeze({
   'images/story-bg/bq_windmill_hill.jpg':'images/small-art/story-bg/bq_windmill_hill.jpg',
   'images/story-bg/bq_wheat_maze.jpg':'images/small-art/story-bg/bq_wheat_maze.jpg',
   'images/story-bg/bq_whisper_cave.jpg':'images/small-art/story-bg/bq_whisper_cave.jpg',
+  // 第2章「港町ミナトーン」の地図と修行の場(2026-12-13)
+  'images/story-bg/bq2_map_harbor.jpg':'images/small-art/story-bg/bq2_map_harbor.jpg',
+  'images/story-bg/bq2_spot_breakwater.jpg':'images/small-art/story-bg/bq2_spot_breakwater.jpg',
+  'images/story-bg/bq2_spot_pier_back.jpg':'images/small-art/story-bg/bq2_spot_pier_back.jpg',
+  'images/story-bg/bq2_spot_night_reef.jpg':'images/small-art/story-bg/bq2_spot_night_reef.jpg',
+  'images/story-bg/bq2_spot_undersea_cave.jpg':'images/small-art/story-bg/bq2_spot_undersea_cave.jpg',
   'images/home/market-scene.webp':'images/small-art/home/market-scene.webp',
   'images/home/temple-scene.webp':'images/small-art/home/temple-scene.webp',
   'images/home/management-scene.webp':'images/small-art/home/management-scene.webp',
