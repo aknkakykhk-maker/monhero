@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 77cfc9955a827fe4
+// source-sha256: 18cbb97bede4bd73
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -80093,7 +80093,9 @@ const BeatQuestTurnFx = ({
 }) => {
   if (!quest || !quest.turn || !quest.label) return null;
   const foe = !!quest.foe;
-  return React.createElement("div", {
+  return React.createElement(React.Fragment, null, typeof BeatQuestPlayBack === 'function' ? React.createElement(BeatQuestPlayFront, {
+    quest: quest
+  }) : null, React.createElement("div", {
     "data-beat-quest-turn-band": true,
     "aria-hidden": "true",
     style: {
@@ -80130,7 +80132,7 @@ const BeatQuestTurnFx = ({
       overflow: 'hidden',
       textOverflow: 'ellipsis'
     }
-  }, quest.label));
+  }, quest.label)));
 };
 const beatQuestElTable = () => typeof BEAT_QUEST_ELEMENTS === 'object' && BEAT_QUEST_ELEMENTS ? BEAT_QUEST_ELEMENTS : {};
 const beatQuestElOf = sp => {
@@ -80466,22 +80468,33 @@ const BEAT_QUEST_VIEW_CSS = `
 /* 演奏を重ねているとき(後ろに敷いた戦いの画面) */
 .bqv-back{position:absolute;inset:0;z-index:-1;pointer-events:none;overflow:hidden}
 .bqv-back .bqv-dim{position:absolute;inset:0;background:rgba(2,6,23,.42);z-index:5}
-.bqv-back .bqv-fx{position:absolute;inset:0;z-index:6}
-.bqv-back .bqv-fx i{position:absolute;left:0;top:0;width:16px;height:16px;margin:-8px 0 0 -8px;border-radius:999px;opacity:0;background:radial-gradient(circle,#fff 0 28%,var(--c,#67e8f9) 52%,rgba(255,255,255,0) 72%)}
-.bqv-back .bqv-fx b{position:absolute;left:0;top:0;opacity:0;font-size:16px;font-weight:900;color:#fff;text-shadow:0 2px 0 #7c2d12,0 0 6px #f97316;font-variant-numeric:tabular-nums;white-space:nowrap}
-.bqv-back .bqv-run{position:absolute;left:50%;z-index:7;transform:translateX(-50%);padding:2px 12px;border-radius:12px;border:1px solid #fde047;background:rgba(15,12,34,.86);text-align:center;white-space:nowrap}
-.bqv-back .bqv-run.foe{border-color:#7dd3fc}
-.bqv-back .bqv-run small{display:block;font-size:10px;font-weight:700;color:#fde68a}
-.bqv-back .bqv-run.foe small{color:#bae6fd}
-.bqv-back .bqv-run b{font-size:20px;font-weight:900;font-variant-numeric:tabular-nums}
-.bqv-back .bqv-foe,.bqv-back .bqv-run{z-index:7}
+.bqv-front{position:absolute;inset:0;z-index:29;pointer-events:none}
+.bqv-front .bqv-fx{position:absolute;inset:0}
+.bqv-front .bqv-fx i{position:absolute;left:0;top:0;width:16px;height:16px;margin:-8px 0 0 -8px;border-radius:999px;opacity:0;background:radial-gradient(circle,#fff 0 28%,var(--c,#67e8f9) 52%,rgba(255,255,255,0) 72%)}
+.bqv-front .bqv-fx b{position:absolute;left:0;top:0;opacity:0;font-size:16px;font-weight:900;color:#fff;text-shadow:0 2px 0 #7c2d12,0 0 6px #f97316;font-variant-numeric:tabular-nums;white-space:nowrap}
 main[data-rhythm-quest-back],main[data-rhythm-quest-back] [data-rhythm-play-area]{background:none!important}
-main[data-rhythm-quest-back] [data-rhythm-play-area]::before{opacity:.55}
-main[data-rhythm-quest-back] [data-rhythm-lane-svg]>polygon:first-of-type{fill-opacity:.35}
-main[data-rhythm-quest-back] [data-rhythm-lane-svg]>polygon[fill="url(#rhythmLaneSvgFill)"]{fill-opacity:.5}
+main[data-rhythm-quest-back] [data-rhythm-play-area]::before{opacity:.8}
+main[data-rhythm-quest-back] [data-rhythm-lane-svg]>polygon:first-of-type{fill-opacity:.6}
+main[data-rhythm-quest-back] [data-rhythm-lane-svg]>polygon[fill="url(#rhythmLaneSvgFill)"]{fill-opacity:.75}
 main[data-rhythm-quest-back] [data-rhythm-hud-left],main[data-rhythm-quest-back] [data-rhythm-hud-songline],main[data-rhythm-quest-back] [data-rhythm-life],main[data-rhythm-quest-back] [data-rhythm-song-clock],main[data-rhythm-quest-back] [data-rhythm-luck]{visibility:hidden}
-main[data-rhythm-quest-back] [data-rhythm-play-area]{margin-top:var(--bq-lane-top,0px)}
-.bqv-back .bqv-run.wide{top:8px!important}
+.bqv-back .bqv-faint{position:absolute;inset:0;display:flex;flex-direction:column;opacity:.32}
+.bqv-back .bqv-mem .st,.bqv-back .bqv-mem .marks,.bqv-back .bqv-mem .gear,.bqv-back .bqv-mem .r1 small,.bqv-back .bqv-mem .r1 b,.bqv-back .bqv-g .lb,.bqv-back .bqv-g+.bqv-g,.bqv-back .bqv-order,.bqv-back .bqv-foe .info,.bqv-back .bqv-low{display:none}
+.bqv-band{position:absolute;z-index:7;left:calc(8px + var(--mh-sa-left,0px));right:calc(64px + var(--mh-sa-right,0px));top:calc(6px + var(--mh-sa-top,0px));display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:14px;border:1px solid #ef4444;background:rgba(15,12,34,.88)}
+.bqv-band.foe{border-color:#7dd3fc}
+.bqv-band.wide{right:auto;width:min(420px,42%)}
+.bqv-band .face{flex:0 0 44px;width:44px;height:44px;border-radius:12px;overflow:hidden;background:#140f2a}
+.bqv-band .face img{width:100%;height:100%;object-fit:cover}
+.bqv-band .mid{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.bqv-band .mid p{display:flex;align-items:center;gap:4px;min-width:0}
+.bqv-band .mid p b{font-size:13px;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.bqv-band .mid p small{margin-left:auto;font-size:11px;font-weight:700;color:#cbd5e1;white-space:nowrap}
+.bqv-band .bqv-bar{height:8px}
+.bqv-band .hpn{font-size:11px;font-weight:700;color:#cbd5e1;font-variant-numeric:tabular-nums;white-space:nowrap}
+.bqv-band .hpn b{font-size:13px;font-weight:900;color:#fff}
+.bqv-band .run{flex:0 0 auto;min-width:64px;text-align:right}
+.bqv-band .run small{display:block;font-size:10px;font-weight:700;color:#fde68a;white-space:nowrap}
+.bqv-band.foe .run small{color:#bae6fd}
+.bqv-band .run b{font-size:20px;font-weight:900;font-variant-numeric:tabular-nums}
 .bqv-chip.kill{border-color:#fde047;background:#3a2a00;color:#fde047}
 `;
 const BEAT_QUEST_WIDE_MQ = '(orientation: landscape) and (max-height: 560px)';
@@ -80771,6 +80784,40 @@ const BEAT_QUEST_BACK_ORBS = 10,
 const BeatQuestPlayBack = ({
   quest
 }) => {
+  const st = typeof useBeatQuestStore === 'function' ? useBeatQuestStore() : null;
+  const b = st && st.battle;
+  if (!b) return null;
+  const now = beatQuestTurnNow(b) || {
+    i: 0
+  };
+  const pred = !quest.foe && quest.techId && b.members[now.i] ? beatQuestPredictAlly(b, now.i, beatQuestTechById(b.members[now.i].sp, quest.techId)) : null;
+  return React.createElement("div", {
+    "data-beat-quest-back": true,
+    "aria-hidden": "true",
+    className: "mhbq bqv-back"
+  }, React.createElement("style", null, BEAT_QUEST_CSS + BEAT_QUEST_BATTLE_CSS + BEAT_QUEST_VIEW_CSS), React.createElement("div", {
+    className: "bqv-faint"
+  }, React.createElement("div", {
+    style: {
+      padding: '8px 16px 0'
+    }
+  }, React.createElement(ScreenHead, {
+    title: "ビートクエスト",
+    onBack: () => {},
+    backLabel: "ダンジョンへ",
+    compact: true
+  })), React.createElement(BeatQuestBattleView, {
+    b: b,
+    pred: pred,
+    live: true,
+    showLog: false
+  })), React.createElement("i", {
+    className: "bqv-dim"
+  }));
+};
+const BeatQuestPlayFront = ({
+  quest
+}) => {
   const wide = useBeatQuestWideView();
   const st = typeof useBeatQuestStore === 'function' ? useBeatQuestStore() : null;
   const b = st && st.battle;
@@ -80780,22 +80827,15 @@ const BeatQuestPlayBack = ({
   React.useEffect(() => {
     const root = rootRef.current;
     if (!root || !b) return undefined;
-    const main = root.closest('main');
-    const foe = root.querySelector('.bqv-foe');
-    if (main && foe && !wide) {
-      const r = foe.getBoundingClientRect(),
-        mr = main.getBoundingClientRect();
-      main.style.setProperty('--bq-lane-top', `${Math.max(0, Math.round(r.bottom - mr.top + 4))}px`);
-    }
-    if (main && wide) main.style.removeProperty('--bq-lane-top');
     const fx = fxRef.current;
     const orbs = fx ? [...fx.querySelectorAll('i')] : [];
     const nums = fx ? [...fx.querySelectorAll('b')] : [];
-    const hpBar = root.querySelector('[data-beat-quest-foe-hp] i.cur'),
-      hpNum = root.querySelector('[data-beat-quest-foe-hp-num]');
-    const art = root.querySelector('.bqv-foe .artbox');
+    const hpBar = root.querySelector('[data-beat-quest-band-hp] i.cur'),
+      hpNum = root.querySelector('[data-beat-quest-band-hp-num]');
+    const art = root.querySelector('.bqv-band .face');
     const runB = runRef.current ? runRef.current.querySelector('b') : null;
-    const party = root.querySelector('.bqv-party');
+    const main = root.closest('main');
+    const party = main ? main.querySelector('[data-beat-quest-back] .bqv-party') : null;
     let ko = 0,
       kn = 0;
     const hp0 = b.foe.hp,
@@ -80818,9 +80858,9 @@ const BeatQuestPlayBack = ({
       if (!tgt || typeof tgt.animate !== 'function') return;
       const t = tgt.getBoundingClientRect();
       const tx = t.left - rr.left + t.width / 2,
-        ty = t.top - rr.top + t.height * (quest.foe ? 0.3 : 0.55);
+        ty = t.top - rr.top + t.height * (quest.foe ? 0.3 : 0.5);
       const fromX = quest.foe ? art ? art.getBoundingClientRect().left - rr.left + art.getBoundingClientRect().width / 2 : rr.width / 2 : rr.width / 2 + L.n * 37 % 120 - 60;
-      const fromY = quest.foe ? art ? art.getBoundingClientRect().top - rr.top + 40 : 40 : rr.height - 90;
+      const fromY = quest.foe ? art ? art.getBoundingClientRect().top - rr.top + art.getBoundingClientRect().height / 2 : 40 : rr.height - 90;
       if (judgment !== 'MISS' && judgment !== 'BAD') {
         const o = orbs[ko++ % orbs.length];
         if (o) {
@@ -80844,18 +80884,21 @@ const BeatQuestPlayBack = ({
       }
       if (!quest.foe && v > 0) {
         const n = nums[kn++ % nums.length];
+        const rb = runRef.current ? runRef.current.getBoundingClientRect() : null;
+        const nx = rb ? rb.left - rr.left - 10 : tx + 30,
+          ny = rb ? rb.top - rr.top + rb.height + 4 : ty + 30;
         if (n) {
-          n.textContent = String(Math.max(1, Math.round(v)));
-          const dx = L.n * 53 % 80 - 40;
+          n.textContent = `+${Math.max(1, Math.round(v))}`;
+          const dx = -(L.n * 29 % 24);
           keep(n.animate([{
-            transform: `translate(${tx + dx}px,${ty - 10}px) scale(.6)`,
+            transform: `translate(${nx + dx}px,${ny + 10}px) scale(.6)`,
             opacity: 0
           }, {
-            transform: `translate(${tx + dx}px,${ty - 30}px) scale(1)`,
+            transform: `translate(${nx + dx}px,${ny}px) scale(1)`,
             opacity: 1,
             offset: 0.25
           }, {
-            transform: `translate(${tx + dx}px,${ty - 52}px) scale(1)`,
+            transform: `translate(${nx + dx}px,${ny - 8}px) scale(1)`,
             opacity: 0
           }], {
             duration: 700,
@@ -80878,44 +80921,45 @@ const BeatQuestPlayBack = ({
           a.cancel();
         } catch (_) {}
       });
-      if (main) main.style.removeProperty('--bq-lane-top');
     };
   }, [quest, wide]);
   if (!b) return null;
-  const pred = !quest.foe && quest.techId ? beatQuestPredictAlly(b, (beatQuestTurnNow(b) || {
-    i: 0
-  }).i, beatQuestTechById(b.members[(beatQuestTurnNow(b) || {
-    i: 0
-  }).i].sp, quest.techId)) : null;
   return React.createElement("div", {
     ref: rootRef,
-    "data-beat-quest-back": true,
+    "data-beat-quest-front": true,
     "aria-hidden": "true",
-    className: "mhbq bqv-back"
-  }, React.createElement("style", null, BEAT_QUEST_CSS + BEAT_QUEST_BATTLE_CSS + BEAT_QUEST_VIEW_CSS), React.createElement("div", {
+    className: "bqv-front"
+  }, React.createElement("div", {
+    "data-beat-quest-band": true,
+    className: `bqv-band${quest.foe ? ' foe' : ''}${wide ? ' wide' : ''}`
+  }, React.createElement("span", {
+    className: "face"
+  }, React.createElement("img", {
+    src: beatQuestFaceSrc(b.foe.sp),
+    alt: "",
+    draggable: false
+  })), React.createElement("div", {
+    className: "mid"
+  }, React.createElement("p", null, React.createElement(BeatQuestEl, {
+    el: beatQuestElOf(b.foe.sp),
+    s: true
+  }), React.createElement("b", null, b.foe.name), React.createElement("small", null, "ターン ", b.round, (b.foe.kind || 'boss') === 'boss' ? `/${BEAT_QUEST_BOSS_ROUNDS}` : '')), React.createElement("div", {
+    className: "bqv-bar",
+    "data-beat-quest-band-hp": true
+  }, React.createElement("i", {
+    className: "cur",
     style: {
-      padding: '8px 16px 0'
+      width: `${Math.max(0, Math.min(100, b.foe.hp / Math.max(1, b.foe.hpMax) * 100))}%`
     }
-  }, React.createElement(ScreenHead, {
-    title: "ビートクエスト",
-    onBack: () => {},
-    backLabel: "ダンジョンへ",
-    compact: true
-  })), React.createElement(BeatQuestBattleView, {
-    b: b,
-    pred: pred,
-    live: true,
-    showLog: false
-  }), React.createElement("i", {
-    className: "bqv-dim"
-  }), React.createElement("div", {
+  })), React.createElement("span", {
+    className: "hpn"
+  }, React.createElement("b", {
+    "data-beat-quest-band-hp-num": true
+  }, Math.max(0, b.foe.hp).toLocaleString()), " / ", b.foe.hpMax.toLocaleString())), React.createElement("div", {
     ref: runRef,
     "data-beat-quest-live": true,
-    className: `bqv-run${quest.foe ? ' foe' : ''}${wide ? ' wide' : ''}`,
-    style: {
-      top: 'calc(var(--bq-lane-top,36%) + 6px)'
-    }
-  }, React.createElement("small", null, quest.foe ? `${quest.techName || ''}・防いでいる` : `${quest.techName || ''}・ここまでのダメージ`), React.createElement("b", null, quest.foe ? '0%' : '0')), React.createElement("div", {
+    className: "run"
+  }, React.createElement("small", null, quest.foe ? '防いでいる' : 'ダメージ'), React.createElement("b", null, quest.foe ? '0%' : '0'))), React.createElement("div", {
     ref: fxRef,
     className: "bqv-fx"
   }, Array.from({

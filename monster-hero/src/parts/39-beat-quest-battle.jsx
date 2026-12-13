@@ -383,12 +383,13 @@ const BeatQuestScene = ({ b, onDone }) => {
 const BeatQuestTurnFx = ({ quest }) => {
   if (!quest || !quest.turn || !quest.label) return null;
   const foe = !!quest.foe;
-  return (
+  return (<>
+    {typeof BeatQuestPlayBack === 'function' ? <BeatQuestPlayFront quest={quest} /> : null}
     <div data-beat-quest-turn-band aria-hidden="true" style={{ position: 'absolute', left: 12, right: 12, bottom: 'calc(var(--mh-sa-bottom,0px) + 10px)', zIndex: 30, pointerEvents: 'none', display: 'flex', alignItems: 'center', gap: 8, padding: '4px 10px', borderRadius: 12, background: foe ? 'rgba(127,29,29,.9)' : 'rgba(10,8,24,.86)', border: `1px solid ${foe ? '#fca5a5' : '#fde047'}` }}>
       {quest.face ? <img src={quest.face} alt="" style={{ width: 32, height: 32, borderRadius: 8, objectFit: 'cover', flex: '0 0 32px' }} /> : null}
       <span style={{ minWidth: 0, color: '#fff', font: '900 13px/1.3 sans-serif', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{quest.label}</span>
     </div>
-  );
+  </>);
 };
 
 // ===== 戦いの画面の作り直し(r1213-001 追記6〜8・2026-12-13) =====
@@ -614,22 +615,33 @@ const BEAT_QUEST_VIEW_CSS = `
 /* 演奏を重ねているとき(後ろに敷いた戦いの画面) */
 .bqv-back{position:absolute;inset:0;z-index:-1;pointer-events:none;overflow:hidden}
 .bqv-back .bqv-dim{position:absolute;inset:0;background:rgba(2,6,23,.42);z-index:5}
-.bqv-back .bqv-fx{position:absolute;inset:0;z-index:6}
-.bqv-back .bqv-fx i{position:absolute;left:0;top:0;width:16px;height:16px;margin:-8px 0 0 -8px;border-radius:999px;opacity:0;background:radial-gradient(circle,#fff 0 28%,var(--c,#67e8f9) 52%,rgba(255,255,255,0) 72%)}
-.bqv-back .bqv-fx b{position:absolute;left:0;top:0;opacity:0;font-size:16px;font-weight:900;color:#fff;text-shadow:0 2px 0 #7c2d12,0 0 6px #f97316;font-variant-numeric:tabular-nums;white-space:nowrap}
-.bqv-back .bqv-run{position:absolute;left:50%;z-index:7;transform:translateX(-50%);padding:2px 12px;border-radius:12px;border:1px solid #fde047;background:rgba(15,12,34,.86);text-align:center;white-space:nowrap}
-.bqv-back .bqv-run.foe{border-color:#7dd3fc}
-.bqv-back .bqv-run small{display:block;font-size:10px;font-weight:700;color:#fde68a}
-.bqv-back .bqv-run.foe small{color:#bae6fd}
-.bqv-back .bqv-run b{font-size:20px;font-weight:900;font-variant-numeric:tabular-nums}
-.bqv-back .bqv-foe,.bqv-back .bqv-run{z-index:7}
+.bqv-front{position:absolute;inset:0;z-index:29;pointer-events:none}
+.bqv-front .bqv-fx{position:absolute;inset:0}
+.bqv-front .bqv-fx i{position:absolute;left:0;top:0;width:16px;height:16px;margin:-8px 0 0 -8px;border-radius:999px;opacity:0;background:radial-gradient(circle,#fff 0 28%,var(--c,#67e8f9) 52%,rgba(255,255,255,0) 72%)}
+.bqv-front .bqv-fx b{position:absolute;left:0;top:0;opacity:0;font-size:16px;font-weight:900;color:#fff;text-shadow:0 2px 0 #7c2d12,0 0 6px #f97316;font-variant-numeric:tabular-nums;white-space:nowrap}
 main[data-rhythm-quest-back],main[data-rhythm-quest-back] [data-rhythm-play-area]{background:none!important}
-main[data-rhythm-quest-back] [data-rhythm-play-area]::before{opacity:.55}
-main[data-rhythm-quest-back] [data-rhythm-lane-svg]>polygon:first-of-type{fill-opacity:.35}
-main[data-rhythm-quest-back] [data-rhythm-lane-svg]>polygon[fill="url(#rhythmLaneSvgFill)"]{fill-opacity:.5}
+main[data-rhythm-quest-back] [data-rhythm-play-area]::before{opacity:.8}
+main[data-rhythm-quest-back] [data-rhythm-lane-svg]>polygon:first-of-type{fill-opacity:.6}
+main[data-rhythm-quest-back] [data-rhythm-lane-svg]>polygon[fill="url(#rhythmLaneSvgFill)"]{fill-opacity:.75}
 main[data-rhythm-quest-back] [data-rhythm-hud-left],main[data-rhythm-quest-back] [data-rhythm-hud-songline],main[data-rhythm-quest-back] [data-rhythm-life],main[data-rhythm-quest-back] [data-rhythm-song-clock],main[data-rhythm-quest-back] [data-rhythm-luck]{visibility:hidden}
-main[data-rhythm-quest-back] [data-rhythm-play-area]{margin-top:var(--bq-lane-top,0px)}
-.bqv-back .bqv-run.wide{top:8px!important}
+.bqv-back .bqv-faint{position:absolute;inset:0;display:flex;flex-direction:column;opacity:.32}
+.bqv-back .bqv-mem .st,.bqv-back .bqv-mem .marks,.bqv-back .bqv-mem .gear,.bqv-back .bqv-mem .r1 small,.bqv-back .bqv-mem .r1 b,.bqv-back .bqv-g .lb,.bqv-back .bqv-g+.bqv-g,.bqv-back .bqv-order,.bqv-back .bqv-foe .info,.bqv-back .bqv-low{display:none}
+.bqv-band{position:absolute;z-index:7;left:calc(8px + var(--mh-sa-left,0px));right:calc(64px + var(--mh-sa-right,0px));top:calc(6px + var(--mh-sa-top,0px));display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:14px;border:1px solid #ef4444;background:rgba(15,12,34,.88)}
+.bqv-band.foe{border-color:#7dd3fc}
+.bqv-band.wide{right:auto;width:min(420px,42%)}
+.bqv-band .face{flex:0 0 44px;width:44px;height:44px;border-radius:12px;overflow:hidden;background:#140f2a}
+.bqv-band .face img{width:100%;height:100%;object-fit:cover}
+.bqv-band .mid{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.bqv-band .mid p{display:flex;align-items:center;gap:4px;min-width:0}
+.bqv-band .mid p b{font-size:13px;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.bqv-band .mid p small{margin-left:auto;font-size:11px;font-weight:700;color:#cbd5e1;white-space:nowrap}
+.bqv-band .bqv-bar{height:8px}
+.bqv-band .hpn{font-size:11px;font-weight:700;color:#cbd5e1;font-variant-numeric:tabular-nums;white-space:nowrap}
+.bqv-band .hpn b{font-size:13px;font-weight:900;color:#fff}
+.bqv-band .run{flex:0 0 auto;min-width:64px;text-align:right}
+.bqv-band .run small{display:block;font-size:10px;font-weight:700;color:#fde68a;white-space:nowrap}
+.bqv-band.foe .run small{color:#bae6fd}
+.bqv-band .run b{font-size:20px;font-weight:900;font-variant-numeric:tabular-nums}
 .bqv-chip.kill{border-color:#fde047;background:#3a2a00;color:#fde047}
 `;
 
@@ -781,21 +793,36 @@ const BeatQuestBattleView = ({ b, pred, live, showLog = true, panel = null }) =>
 //   光と数字は決まった数の要素(玉 10・数字 6)を使い回し、Web Animations で動かす(canvas を増やさない・番が終わったら手放す)
 const BEAT_QUEST_BACK_ORBS = 10, BEAT_QUEST_BACK_NUMS = 6;
 const BeatQuestPlayBack = ({ quest }) => {
+  const st = typeof useBeatQuestStore === 'function' ? useBeatQuestStore() : null;
+  const b = st && st.battle;
+  if (!b) return null;
+  const now = beatQuestTurnNow(b) || { i: 0 };
+  const pred = !quest.foe && quest.techId && b.members[now.i] ? beatQuestPredictAlly(b, now.i, beatQuestTechById(b.members[now.i].sp, quest.techId)) : null;
+  return (
+    <div data-beat-quest-back aria-hidden="true" className="mhbq bqv-back">
+      <style>{BEAT_QUEST_CSS + BEAT_QUEST_BATTLE_CSS + BEAT_QUEST_VIEW_CSS}</style>
+      {/* 戦いの画面は奥に薄く敷くだけ(社長「演奏中と同じサイズ感じゃないとやりづらいよ」)。レーンとノーツはふつうの演奏と同じ大きさで全面に出る */}
+      <div className="bqv-faint">
+        <div style={{ padding: '8px 16px 0' }}><ScreenHead title="ビートクエスト" onBack={() => {}} backLabel="ダンジョンへ" compact /></div>
+        <BeatQuestBattleView b={b} pred={pred} live showLog={false} />
+      </div>
+      <i className="bqv-dim" />
+    </div>
+  );
+};
+
+// 演奏の部品の手前(レーンより上)に出す物。BeatQuestTurnFx(演奏の部品の中の帯)から出す
+const BeatQuestPlayFront = ({ quest }) => {
   const wide = useBeatQuestWideView();
   const st = typeof useBeatQuestStore === 'function' ? useBeatQuestStore() : null;
   const b = st && st.battle;
   const rootRef = React.useRef(null), fxRef = React.useRef(null), runRef = React.useRef(null);
   React.useEffect(() => {
     const root = rootRef.current; if (!root || !b) return undefined;
-    const main = root.closest('main');
-    // ノーツの道は敵の札の下から(縦)。測るのは1回だけ
-    const foe = root.querySelector('.bqv-foe');
-    if (main && foe && !wide) { const r = foe.getBoundingClientRect(), mr = main.getBoundingClientRect(); main.style.setProperty('--bq-lane-top', `${Math.max(0, Math.round(r.bottom - mr.top + 4))}px`); }
-    if (main && wide) main.style.removeProperty('--bq-lane-top');
-    const fx = fxRef.current; const orbs = fx ? [...fx.querySelectorAll('i')] : []; const nums = fx ? [...fx.querySelectorAll('b')] : [];
-    const hpBar = root.querySelector('[data-beat-quest-foe-hp] i.cur'), hpNum = root.querySelector('[data-beat-quest-foe-hp-num]');
-    const art = root.querySelector('.bqv-foe .artbox'); const runB = runRef.current ? runRef.current.querySelector('b') : null;
-    const party = root.querySelector('.bqv-party');
+        const fx = fxRef.current; const orbs = fx ? [...fx.querySelectorAll('i')] : []; const nums = fx ? [...fx.querySelectorAll('b')] : [];
+    const hpBar = root.querySelector('[data-beat-quest-band-hp] i.cur'), hpNum = root.querySelector('[data-beat-quest-band-hp-num]');
+    const art = root.querySelector('.bqv-band .face'); const runB = runRef.current ? runRef.current.querySelector('b') : null;
+    const main = root.closest('main'); const party = main ? main.querySelector('[data-beat-quest-back] .bqv-party') : null;
     let ko = 0, kn = 0; const hp0 = b.foe.hp, max = Math.max(1, b.foe.hpMax); const anims = [];
     const keep = (a) => { anims.push(a); if (anims.length > 24) { const x = anims.shift(); try { x.cancel(); } catch (_) { /* もう終わっている */ } } };
     BEAT_QUEST_TURN_LIVE.on = (judgment, v) => {
@@ -803,9 +830,9 @@ const BeatQuestPlayBack = ({ quest }) => {
       const rr = root.getBoundingClientRect();
       const tgt = (quest.foe ? party : art); if (!tgt || typeof tgt.animate !== 'function') return;
       const t = tgt.getBoundingClientRect();
-      const tx = t.left - rr.left + t.width / 2, ty = t.top - rr.top + t.height * (quest.foe ? 0.3 : 0.55);
+      const tx = t.left - rr.left + t.width / 2, ty = t.top - rr.top + t.height * (quest.foe ? 0.3 : 0.5);
       const fromX = quest.foe ? (art ? art.getBoundingClientRect().left - rr.left + art.getBoundingClientRect().width / 2 : rr.width / 2) : rr.width / 2 + ((L.n * 37) % 120) - 60;
-      const fromY = quest.foe ? (art ? art.getBoundingClientRect().top - rr.top + 40 : 40) : rr.height - 90;
+      const fromY = quest.foe ? (art ? art.getBoundingClientRect().top - rr.top + art.getBoundingClientRect().height / 2 : 40) : rr.height - 90;
       if (judgment !== 'MISS' && judgment !== 'BAD') {
         const o = orbs[ko++ % orbs.length];
         if (o) { o.style.setProperty('--c', quest.foe ? '#7dd3fc' : color); const sz = judgment === 'MARVELOUS' ? 1.3 : judgment === 'EXCELLENT' ? 1.1 : judgment === 'GREAT' ? 0.9 : 0.7;
@@ -813,8 +840,9 @@ const BeatQuestPlayBack = ({ quest }) => {
       }
       if (!quest.foe && v > 0) {
         const n = nums[kn++ % nums.length];
-        if (n) { n.textContent = String(Math.max(1, Math.round(v))); const dx = ((L.n * 53) % 80) - 40;
-          keep(n.animate([{ transform: `translate(${tx + dx}px,${ty - 10}px) scale(.6)`, opacity: 0 }, { transform: `translate(${tx + dx}px,${ty - 30}px) scale(1)`, opacity: 1, offset: 0.25 }, { transform: `translate(${tx + dx}px,${ty - 52}px) scale(1)`, opacity: 0 }], { duration: 700, delay: 300, easing: 'ease-out', fill: 'backwards' })); }
+        const rb = runRef.current ? runRef.current.getBoundingClientRect() : null; const nx = rb ? rb.left - rr.left - 10 : tx + 30, ny = rb ? rb.top - rr.top + rb.height + 4 : ty + 30;
+        if (n) { n.textContent = `+${Math.max(1, Math.round(v))}`; const dx = -((L.n * 29) % 24);
+          keep(n.animate([{ transform: `translate(${nx + dx}px,${ny + 10}px) scale(.6)`, opacity: 0 }, { transform: `translate(${nx + dx}px,${ny}px) scale(1)`, opacity: 1, offset: 0.25 }, { transform: `translate(${nx + dx}px,${ny - 8}px) scale(1)`, opacity: 0 }], { duration: 700, delay: 300, easing: 'ease-out', fill: 'backwards' })); }
         const left = Math.max(0, hp0 - Math.round(L.dealt));
         if (hpBar) hpBar.style.width = `${(left / max) * 100}%`;
         if (hpNum) hpNum.textContent = left.toLocaleString();
@@ -822,18 +850,20 @@ const BeatQuestPlayBack = ({ quest }) => {
       }
       if (quest.foe && runB && L.n > 0 && typeof beatQuestEffOf === 'function') runB.textContent = `${Math.round(beatQuestEffOf(L.w / L.n) * 100)}%`;
     };
-    return () => { BEAT_QUEST_TURN_LIVE.on = null; anims.forEach((a) => { try { a.cancel(); } catch (_) { /* もう終わっている */ } }); if (main) main.style.removeProperty('--bq-lane-top'); };
+    return () => { BEAT_QUEST_TURN_LIVE.on = null; anims.forEach((a) => { try { a.cancel(); } catch (_) { /* もう終わっている */ } }); };
   }, [quest, wide]);
   if (!b) return null;
-  const pred = !quest.foe && quest.techId ? beatQuestPredictAlly(b, (beatQuestTurnNow(b) || { i: 0 }).i, beatQuestTechById(b.members[(beatQuestTurnNow(b) || { i: 0 }).i].sp, quest.techId)) : null;
   return (
-    <div ref={rootRef} data-beat-quest-back aria-hidden="true" className="mhbq bqv-back">
-      <style>{BEAT_QUEST_CSS + BEAT_QUEST_BATTLE_CSS + BEAT_QUEST_VIEW_CSS}</style>
-      <div style={{ padding: '8px 16px 0' }}><ScreenHead title="ビートクエスト" onBack={() => {}} backLabel="ダンジョンへ" compact /></div>
-      <BeatQuestBattleView b={b} pred={pred} live showLog={false} />
-      <i className="bqv-dim" />
-      <div ref={runRef} data-beat-quest-live className={`bqv-run${quest.foe ? ' foe' : ''}${wide ? ' wide' : ''}`} style={{ top: 'calc(var(--bq-lane-top,36%) + 6px)' }}>
-        <small>{quest.foe ? `${quest.techName || ''}・防いでいる` : `${quest.techName || ''}・ここまでのダメージ`}</small><b>{quest.foe ? '0%' : '0'}</b>
+    <div ref={rootRef} data-beat-quest-front aria-hidden="true" className="bqv-front">
+      {/* 上の帯(点数を隠した所): 敵の顔・名前・体力の棒・ここまでのダメージ。叩いたときの玉はこの顔へ飛ぶ。レーンより手前 */}
+      <div data-beat-quest-band className={`bqv-band${quest.foe ? ' foe' : ''}${wide ? ' wide' : ''}`}>
+        <span className="face"><img src={beatQuestFaceSrc(b.foe.sp)} alt="" draggable={false} /></span>
+        <div className="mid">
+          <p><BeatQuestEl el={beatQuestElOf(b.foe.sp)} s /><b>{b.foe.name}</b><small>ターン {b.round}{(b.foe.kind || 'boss') === 'boss' ? `/${BEAT_QUEST_BOSS_ROUNDS}` : ''}</small></p>
+          <div className="bqv-bar" data-beat-quest-band-hp><i className="cur" style={{ width: `${Math.max(0, Math.min(100, (b.foe.hp / Math.max(1, b.foe.hpMax)) * 100))}%` }} /></div>
+          <span className="hpn"><b data-beat-quest-band-hp-num>{Math.max(0, b.foe.hp).toLocaleString()}</b> / {b.foe.hpMax.toLocaleString()}</span>
+        </div>
+        <div ref={runRef} data-beat-quest-live className="run"><small>{quest.foe ? '防いでいる' : 'ダメージ'}</small><b>{quest.foe ? '0%' : '0'}</b></div>
       </div>
       <div ref={fxRef} className="bqv-fx">{Array.from({ length: BEAT_QUEST_BACK_ORBS }, (_, k) => <i key={`o${k}`} />)}{Array.from({ length: BEAT_QUEST_BACK_NUMS }, (_, k) => <b key={`n${k}`} />)}</div>
     </div>
