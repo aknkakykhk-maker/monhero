@@ -733,10 +733,8 @@ const BeatQuestGearFuse = ({ st, onBack }) => {
 // ── 覚醒の画面(マスモンの Lv 上限を上げる)。主役は全身の絵。数字は表 BEAT_QUEST_AWAKE から読む ──
 const BeatQuestAwakePips = ({ aw }) => <p className="awk" data-beat-quest-awake-pips={aw}>覚醒{Array.from({ length: BEAT_QUEST_AWAKE_MAX }, (_, i) => <i key={i} className={i < aw ? 'on' : ''} />)}</p>;
 const BeatQuestMonArt = ({ m }) => {
-  const mon = typeof ALL_PLAYER_MONSTERS === 'object' && ALL_PLAYER_MONSTERS ? ALL_PLAYER_MONSTERS[m.sp] : null;
-  return m.colors && m.colors.length && mon && typeof DyedMonsterImage === 'function'
-    ? <DyedMonsterImage baseId={m.sp} src={mon.imgUrl} masuColors={m.colors} alt="" draggable={false} style={{ maxWidth: '100%', maxHeight: '100%', objectFit: 'contain' }} />
-    : <img src={beatQuestStandSrc(m.sp)} alt="" draggable={false} />;
+  // 染めた子も1枚の絵に焼いて出す(80-screen-rhythm-quest.jsx の BeatQuestBody・出す大きさで焼く)
+  return <BeatQuestBody m={m} size={300} style={{ maxWidth: '100%', maxHeight: '100%', objectFit: 'contain' }} />;
 };
 const BeatQuestAwakeScreen = ({ st, m, who, onBack }) => {
   const key = beatQuestMemberKey(m), c = beatQuestAwakenCheck(st.party, st.mats, key);
@@ -810,7 +808,7 @@ const BeatQuestGearScreen = ({ st, onBack }) => {
     <div className="mhqg-who" data-beat-quest-gear-who>
       {party.members.map((x, i) => (
         <button key={i} type="button" aria-pressed={i === slot} onClick={() => { setSlot(i); setDiff(null); }}>
-          <img src={beatQuestFaceSrc(x.sp)} alt="" draggable={false} /><span>{x.name || beatQuestMonName(x.sp)}<small className="num">Lv.{beatQuestLevelOf(x.exp, x.aw).lv}</small></span>
+          <BeatQuestFace m={x} /><span>{x.name || beatQuestMonName(x.sp)}<small className="num">Lv.{beatQuestLevelOf(x.exp, x.aw).lv}</small></span>
         </button>
       ))}
     </div>
@@ -890,7 +888,6 @@ const BeatQuestGearScreen = ({ st, onBack }) => {
   const pickSlotDef = BEAT_QUEST_GEAR_SLOTS.find((g) => g.id === pick);
   const pickItems = pick ? bqgSorted(st.gear.items.filter((it) => BEAT_QUEST_GEAR_BY_ID[it.base].slot === pick), 'power') : [];
   const pickCur = pick ? curBaseOf(pick) : null;
-  const mon = typeof ALL_PLAYER_MONSTERS === 'object' && ALL_PLAYER_MONSTERS ? ALL_PLAYER_MONSTERS[m.sp] : null;
   const setsOn = beatQuestSetsOn(st.loadout, st.gear, key); // セット(同じ組を2つ以上で線が灯る)
   const dnum = (v, unit = '') => (diff && v ? <em className={`num ${v > 0 ? 'up' : 'down'}`}>{v > 0 ? '▲' : '▼'}{Math.abs(v)}{unit}</em> : <em />);
   return (
@@ -901,9 +898,7 @@ const BeatQuestGearScreen = ({ st, onBack }) => {
       <div className={`mhqg-hero${pick ? ' short' : ''} a${m.aw || 0}`} data-beat-quest-gear-hero>
         <img className="bg" src="images/story-bg/forest_night.jpg" alt="" draggable={false} />
         <div className="mon">
-          {m.colors && m.colors.length && mon && typeof DyedMonsterImage === 'function'
-            ? <DyedMonsterImage baseId={m.sp} src={mon.imgUrl} masuColors={m.colors} alt="" draggable={false} style={{ maxWidth: '100%', maxHeight: '100%', objectFit: 'contain' }} />
-            : <img src={beatQuestStandSrc(m.sp)} alt="" draggable={false} />}
+          <BeatQuestBody m={m} size={300} style={{ maxWidth: '100%', maxHeight: '100%', objectFit: 'contain' }} />
         </div>
         <p className="type">{(BEAT_QUEST_ELEMENTS[beatQuestMemberStats(m).el] || {}).label || ''}<b className="num">Lv.{stats.lv}</b></p>
         {pick ? null : <BeatQuestAwakePips aw={m.aw || 0} />}
