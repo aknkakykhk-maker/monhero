@@ -1872,6 +1872,7 @@ const _loadArtImage = (url) => new Promise((resolve) => {
   img.onerror = () => resolve(null);
   img.src = url;
 });
+const _loadDyeArtImage = (url) => _loadArtImage(url); // 焼くときの読み込み(_bakeDyedMonsterCanvasRaw の中で名前を借りるため)
 const _drawContain = (ctx, img, size) => {
   const w = img.naturalWidth || img.width, h = img.naturalHeight || img.height;
   if (!(w > 0 && h > 0)) return;
@@ -1894,6 +1895,15 @@ const bakeDyedMonsterCanvas = async (opts, size) => {
   return scaled;
 };
 const _bakeDyedMonsterCanvasRaw = async ({ baseId, src, masuColors }, size) => {
+  // 読んだ絵は ImageBitmap にしてから描き、焼き終えたら close() で手放す(2026-12-13 r1210-002 追記8)。
+  //   <img> のまま canvas へ描くと、原寸の元絵・染め絵・型(1枚 3〜5MB)が canvas の側の「ほどいた絵の置き場」に残り続け、
+  //   助手ライフの床のマスモン4体で約100MB が閉じても戻らなかった。描く画素と縮め方は同じ(焼いた絵は変わらない)
+  const held = [];
+  const _loadArtImage = async (url) => {
+    const img = await _loadDyeArtImage(url);
+    if (!img || typeof createImageBitmap !== 'function') return img;
+    try { const bmp = await createImageBitmap(img); held.push(bmp); return bmp; } catch (_) { return img; }
+  };
   try {
     if (typeof document === 'undefined' || !src || !(size > 0)) return null;
     const px = Math.max(1, Math.round(size));
@@ -1954,6 +1964,8 @@ const _bakeDyedMonsterCanvasRaw = async ({ baseId, src, masuColors }, size) => {
     return out;
   } catch (e) {
     return null;
+  } finally {
+    held.forEach((bmp) => { try { bmp.close(); } catch (_) { /* 手放せなくても焼いた絵には関係しない */ } });
   }
 };
 // 種族チャレンジの全カードが使う、共通のモンスター絵の枠。

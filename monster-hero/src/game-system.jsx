@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: 51d5f8f24a88a914
+// generated-sha256: e6ca6ed3af4353df
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -10614,6 +10614,7 @@ const _loadArtImage = (url) => new Promise((resolve) => {
   img.onerror = () => resolve(null);
   img.src = url;
 });
+const _loadDyeArtImage = (url) => _loadArtImage(url); // 焼くときの読み込み(_bakeDyedMonsterCanvasRaw の中で名前を借りるため)
 const _drawContain = (ctx, img, size) => {
   const w = img.naturalWidth || img.width, h = img.naturalHeight || img.height;
   if (!(w > 0 && h > 0)) return;
@@ -10636,6 +10637,15 @@ const bakeDyedMonsterCanvas = async (opts, size) => {
   return scaled;
 };
 const _bakeDyedMonsterCanvasRaw = async ({ baseId, src, masuColors }, size) => {
+  // 読んだ絵は ImageBitmap にしてから描き、焼き終えたら close() で手放す(2026-12-13 r1210-002 追記8)。
+  //   <img> のまま canvas へ描くと、原寸の元絵・染め絵・型(1枚 3〜5MB)が canvas の側の「ほどいた絵の置き場」に残り続け、
+  //   助手ライフの床のマスモン4体で約100MB が閉じても戻らなかった。描く画素と縮め方は同じ(焼いた絵は変わらない)
+  const held = [];
+  const _loadArtImage = async (url) => {
+    const img = await _loadDyeArtImage(url);
+    if (!img || typeof createImageBitmap !== 'function') return img;
+    try { const bmp = await createImageBitmap(img); held.push(bmp); return bmp; } catch (_) { return img; }
+  };
   try {
     if (typeof document === 'undefined' || !src || !(size > 0)) return null;
     const px = Math.max(1, Math.round(size));
@@ -10696,6 +10706,8 @@ const _bakeDyedMonsterCanvasRaw = async ({ baseId, src, masuColors }, size) => {
     return out;
   } catch (e) {
     return null;
+  } finally {
+    held.forEach((bmp) => { try { bmp.close(); } catch (_) { /* 手放せなくても焼いた絵には関係しない */ } });
   }
 };
 // 種族チャレンジの全カードが使う、共通のモンスター絵の枠。
@@ -111702,6 +111714,24 @@ const assistantMasmonFloorPlan = (room, size) => {
 // 部屋の中(社長の選び A+歩く): どの部屋でも同じ大きさで床に立ち、床の空いている区間だけを左右に歩く。
 //   ときどき止まって様子の印を出す(歩いているあいだは出さない)。家具の上には止まらない(通るだけ)。
 //   床の帯が空いていない部屋では出さない(札の位置はナカヨシ8が床を空ける)。動きを減らす設定の人には止まった姿
+// 染めた床のマスモンは、出す大きさ(画素の密度は 2 まで)に焼いた1枚を出す(2026-12-13 r1210-002 追記8)。
+//   部位ごとの染め絵・型を原寸のまま重ねて跳ねる動きで出すと、幅の広い画面で、ほどいた絵が閉じても戻らないまま増えていた。
+//   焼き方はモンヒロビートの顔と同じ bakeDyedMonsterCanvas(見た目は同じ・大きさだけ小さい)。同じ組み合わせは控えから返す(16組まで・古い物は手放す)
+const ASSISTANT_MASMON_PET_BAKES = new Map();
+const assistantMasmonPetBake = (baseId, src, colors, px) => {
+  const key = `${baseId}|${src}|${(colors || []).join(',')}|${px}`;
+  const hit = ASSISTANT_MASMON_PET_BAKES.get(key);
+  if (hit) { ASSISTANT_MASMON_PET_BAKES.delete(key); ASSISTANT_MASMON_PET_BAKES.set(key, hit); return hit; }
+  const p = (typeof bakeDyedMonsterCanvas === 'function' ? bakeDyedMonsterCanvas({ baseId, src, masuColors: colors }, px) : Promise.resolve(null))
+    .then((canvas) => (canvas ? new Promise((done) => { try { canvas.toBlob((b) => done(b ? URL.createObjectURL(b) : null), 'image/png'); } catch (_) { done(null); } }) : null))
+    .catch(() => null);
+  ASSISTANT_MASMON_PET_BAKES.set(key, p);
+  while (ASSISTANT_MASMON_PET_BAKES.size > 16) {
+    const oldKey = ASSISTANT_MASMON_PET_BAKES.keys().next().value; const old = ASSISTANT_MASMON_PET_BAKES.get(oldKey); ASSISTANT_MASMON_PET_BAKES.delete(oldKey);
+    Promise.resolve(old).then((u) => { if (u) setTimeout(() => { try { URL.revokeObjectURL(u); } catch (_) {} }, 3000); });
+  }
+  return p;
+};
 function AssistantMasmonRoomPet({ id, h, life }) {
   useAssistantMasmonSave(); // 家を開いたときに保存(プレイヤーごとのマスモン)を読む。読み終わったら描き直す
   const ref = React.useRef(null);
@@ -111750,20 +111780,40 @@ function AssistantMasmonRoomPet({ id, h, life }) {
     timer = setTimeout(step, 2500 + Math.random() * 2500);
     return () => { alive = false; clearTimeout(timer); };
   }, [plan]);
+  // 染めた子は、出す大きさに焼いた1枚(assistantMasmonPetBake)。床に出すと決まってから焼く(出さない部屋では焼かない)
+  const petMonH = t ? assistantMasmonMon(t.monster) : null;
+  const petColorsH = t && t.dye && Array.isArray(t.dye.colors) && t.dye.colors.some(Boolean) ? t.dye.colors : null;
+  const petPx = Math.max(16, Math.round(size * Math.min(2, (typeof window !== 'undefined' && Number(window.devicePixelRatio)) || 1)));
+  const petBakeKey = petColorsH && petMonH && plan ? `${t.monster}|${petColorsH.join(',')}|${petPx}` : '';
+  const [petBakedUrl, setPetBakedUrl] = React.useState(null);
+  React.useEffect(() => {
+    if (!petBakeKey) return undefined;
+    let alive = true;
+    assistantMasmonPetBake(t.monster, petMonH.imgUrl, petColorsH, petPx).then((u) => { if (alive) setPetBakedUrl(u || null); });
+    return () => { alive = false; };
+  }, [petBakeKey]);
   if (!t || where.kind === 'out' || size < 16) return null;
   const mon = assistantMasmonMon(t.monster);
   if (!mon) return null;
   const mark = where.kind === 'stay' ? '🏠' : (where.w && ASSISTANT_MASMON_DOING_MARK[where.w.doing]) || '✨';
   const show = plan && at;
+  // 床のマスモンは 40px 以下で出す。染めていない子は「短い辺 192px の小さい版」(MONSTER_THUMBS)を使う(2026-12-13 r1210-002 追記8)。
+  //   元の絵(1000px 前後)を跳ねる動きのまま8部屋に出すと、幅の広い画面で、ほどいた絵が約120MB 増えて閉じても戻らなかった。
+  //   染めた子は部位の型が元の絵に合わせてあるので小さい版は使わず、元の絵から出す大きさに焼いた1枚(上の assistantMasmonPetBake)
+  const petDyed = !!(t && t.dye && Array.isArray(t.dye.colors) && t.dye.colors.some(Boolean));
+  const petSrc = !petDyed && typeof MONSTER_THUMBS === 'object' && MONSTER_THUMBS && MONSTER_THUMBS[t.monster] ? MONSTER_THUMBS[t.monster] : mon.imgUrl;
+  const petBaked = petDyed && show ? petBakedUrl : null;
   return (
     <span ref={ref} className="mhm-pet" data-assistant-life-room-masmon-pet={t.monster} data-assistant-life-room-masmon-where={where.kind}
       data-assistant-life-room-masmon-walk={plan ? `${plan.run[0]}-${plan.run[1]}` : ''} data-assistant-life-room-masmon-moving={show && at.moving ? '1' : '0'}
       style={{ ...ASSISTANT_MASMON_PET_STYLE, ...(show ? { left: 0, top: plan.y, width: size, height: size, transform: `translateX(${at.x}px)`, transition: at.moving ? `transform ${at.ms}ms linear` : 'none' } : { left: 0, top: 0, width: 1, height: 1, visibility: 'hidden' }) }} aria-hidden="true">
       {show && <>
         <span style={{ display: 'block', width: '100%', height: '100%', transform: at.dir < 0 ? 'scaleX(-1)' : 'none', animation: at.moving ? 'mhmPetHop .5s ease-in-out infinite' : 'none' }}>
-          {typeof DyedMonsterImage === 'function'
-            ? <DyedMonsterImage baseId={t.monster} src={mon.imgUrl} masuColors={t.dye && t.dye.colors} alt="" draggable={false} style={{ width: '100%', height: '100%', objectFit: 'contain' }}/>
-            : <img src={mon.imgUrl} alt="" draggable={false} style={{ width: '100%', height: '100%', objectFit: 'contain' }}/>}
+          {petDyed
+            ? (petBaked ? <img src={petBaked} alt="" draggable={false} style={{ width: '100%', height: '100%', objectFit: 'contain' }}/> : null)
+            : typeof DyedMonsterImage === 'function'
+            ? <DyedMonsterImage baseId={t.monster} src={petSrc} masuColors={t.dye && t.dye.colors} alt="" draggable={false} style={{ width: '100%', height: '100%', objectFit: 'contain' }}/>
+            : <img src={petSrc} alt="" draggable={false} style={{ width: '100%', height: '100%', objectFit: 'contain' }}/>}
         </span>
         {!at.moving && <b title={where.kind === 'stay' ? 'るすばん' : undefined} style={{ ...ASSISTANT_MASMON_PET_MARK, fontSize: size < 30 ? 8 : 10 }}>{mark}</b>}
         <style>{'@keyframes mhmPetHop{0%,100%{translate:0 0}50%{translate:0 -2px}}'}</style>
