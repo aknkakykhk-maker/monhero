@@ -561,8 +561,18 @@ const beatQuestSummarize = (cfg, live, result) => {
 const BEAT_QUEST_BGM = Object.freeze({
   home: 'melo_brand_new_sky',
   map: 'melo_emerald_rush',
-  battle: 'senjou_no_shippuu'
+  minion: 'senjou_no_shippuu',
+  boss: 'original_boss',
+  win: 'monsuc_win',
+  lose: 'monsuc_lose'
 });
+const BEAT_QUEST_BGM_FADE_MS = 600;
+const beatQuestBattleBgmScene = b => {
+  if (!b) return null;
+  const weekly = typeof BEAT_QUEST_TURN_BOSSES !== 'undefined' && BEAT_QUEST_TURN_BOSSES.some(x => x.id === b.bossId);
+  if (b.over && (!b.run || b.run.ended)) return b.over === 'win' || b.over === 'time' && weekly ? 'win' : 'lose';
+  return b.foe && b.foe.kind === 'boss' ? 'boss' : 'minion';
+};
 let beatQuestBgmSceneNow = 'home';
 const beatQuestBgmListeners = new Set();
 const beatQuestSetBgmScene = scene => {
@@ -2216,8 +2226,9 @@ const beatQuestTurnApply = (st0, perf, techId) => {
   }
   st.queue.shift();
   const bossFight = (st.foe.kind || 'boss') === 'boss';
+  const overkill = bossFight && BEAT_QUEST_TURN_BOSSES.some(x => x.id === st.bossId);
   if (st.foe.hp <= 0 && !st.killed) st.killed = true;
-  if (st.foe.hp <= 0 && !bossFight) st.over = 'win';else if (st.members.every(m => m.hp <= 0)) st.over = 'lose';else {
+  if (st.foe.hp <= 0 && !overkill) st.over = 'win';else if (st.members.every(m => m.hp <= 0)) st.over = 'lose';else {
     st.queue = st.queue.filter(q => q.who === 'foe' ? st.foe.hp > 0 : st.members[q.i].hp > 0);
     if (!st.queue.length && bossFight && st.round >= BEAT_QUEST_BOSS_ROUNDS) st.over = st.killed ? 'win' : 'time';else if (!st.queue.length) {
       st.round += 1;
@@ -2336,7 +2347,7 @@ const beatQuestRunSettle = st => {
   const gained = beatQuestFightExp(st, st.run.foes.map(f => f.kind));
   const last = st.run.step >= st.run.foes.length - 1;
   const extra = st.members.reduce((n, m) => n + (m.fx && m.fx.drop || 0), 0);
-  const drop = typeof BEAT_QUEST_TRIAL_NO_GEAR !== 'undefined' && BEAT_QUEST_TRIAL_NO_GEAR ? [] : beatQuestDropChoices({
+  const drop = (typeof beatQuestNoGear === 'function' ? beatQuestNoGear() : typeof BEAT_QUEST_TRIAL_NO_GEAR !== 'undefined' && BEAT_QUEST_TRIAL_NO_GEAR) ? [] : beatQuestDropChoices({
     won: st.over === 'win',
     mimic: st.over === 'win' && st.foe.kind === 'mimic',
     extra

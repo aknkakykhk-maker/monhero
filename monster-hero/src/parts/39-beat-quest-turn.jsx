@@ -617,9 +617,11 @@ const beatQuestTurnApply = (st0, perf, techId) => {
   st.queue.shift();
   // ボス戦は4ラウンドの勝負(社長の決め・バランス): 体力が0になったら撃破の印を付け、4ラウンド目の終わりまで追い打ちで数え続ける
   //   (ランキングの「ボスへの最大ダメージ」がボスの体力で頭打ちにならない)。倒せずに4ラウンドが終わったら 'time'
+  //   追い打ちで数えるのは今週のボス(ランキングの物差し)だけ。物語の山場・修行の場の主は、体力が0になったらすぐ決着(2026-12-13 総点検 AUDIT.md #2・#3)
   const bossFight = (st.foe.kind || 'boss') === 'boss';
+  const overkill = bossFight && BEAT_QUEST_TURN_BOSSES.some((x) => x.id === st.bossId);
   if (st.foe.hp <= 0 && !st.killed) st.killed = true;
-  if (st.foe.hp <= 0 && !bossFight) st.over = 'win';
+  if (st.foe.hp <= 0 && !overkill) st.over = 'win';
   else if (st.members.every((m) => m.hp <= 0)) st.over = 'lose';
   else {
     st.queue = st.queue.filter((q) => (q.who === 'foe' ? st.foe.hp > 0 : st.members[q.i].hp > 0));
@@ -679,7 +681,8 @@ const beatQuestRunSettle = (st) => {
   // 落とし物の候補(戦いのたび・③)。倒れたときもそこまでの分を1つ選べる。呪いの仮面で候補が増える
   const extra = st.members.reduce((n, m) => n + ((m.fx && m.fx.drop) || 0), 0);
   // 体験版(BEAT_QUEST_TRIAL_NO_GEAR・39-beat-quest.jsx)では落とし物を出さない
-  const drop = (typeof BEAT_QUEST_TRIAL_NO_GEAR !== 'undefined' && BEAT_QUEST_TRIAL_NO_GEAR) ? [] : beatQuestDropChoices({ won: st.over === 'win', mimic: st.over === 'win' && st.foe.kind === 'mimic', extra }, beatQuestRng(((st.run.seed || 1) ^ (st.run.step + 1) * 2654435761) >>> 0));
+  //   試しの鍵の端末は体験版でも出す(beatQuestNoGear・80-screen-rhythm-quest.jsx・総点検 #1)
+  const drop = (typeof beatQuestNoGear === 'function' ? beatQuestNoGear() : (typeof BEAT_QUEST_TRIAL_NO_GEAR !== 'undefined' && BEAT_QUEST_TRIAL_NO_GEAR)) ? [] : beatQuestDropChoices({ won: st.over === 'win', mimic: st.over === 'win' && st.foe.kind === 'mimic', extra }, beatQuestRng(((st.run.seed || 1) ^ (st.run.step + 1) * 2654435761) >>> 0));
   const run = { ...st.run, exp: st.run.exp + gained, gained, bossDealt: st.run.bossDealt + (st.foe.kind === 'boss' ? st.dealt : 0), ended: st.over === 'lose' || last, settled: st.run.step, drop, dropTaken: '' };
   return { ...st, run };
 };
