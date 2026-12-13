@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: ed682830ccc04483
+// generated-sha256: 98626d8d4372e37a
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -47981,7 +47981,7 @@ const BeatQuestBattleView = ({ b, pred, live, showLog = true, panel = null }) =>
       <div className="bqv-scroll">
         <div className="bqv-R">
           <BeatQuestRunSteps run={b.run} />
-          {icons.length ? <div className="bqv-order r"><small>行動の順</small>{beatQuestOrderIcons(b)}</div> : null}
+          {icons.length ? <div data-beat-quest-order-wide className="bqv-order r"><small>行動の順</small>{beatQuestOrderIcons(b)}</div> : null}
           <BeatQuestFoeCard b={b} pred={pred} fp={fp} hit={!live && last && last.k === 'ally'} live={live} />
         </div>
         <div className="bqv-L">
@@ -48348,7 +48348,9 @@ const BeatQuestBattle = ({ st, onBack, onPlay }) => {
     const n = ts.chart && Array.isArray(ts.chart.notes) ? ts.chart.notes.length : 0;
     let unit = 0;
     if (!foe) { const l = beatQuestTry(b, 'ally', now.i, { rate: 1, base: 0, crit: false, marv: 0, full: false }, tech.id); if (l && l.k === 'ally') unit = (l.v / 1.5) / Math.max(1, n); }
-    const quest = { turn: true, atMs: ts.atMs, techId: foe ? null : tech.id, techName: tech.name, habit: tech.habit || '', unit, label, foe: !!foe, face: beatQuestFaceSrc(who.sp) };
+    // firstAt … 最初のノーツの曲の時刻(遊び方の案内が「最初のノーツの2拍前」に吹き出しを出すのに読む)
+    const firstAt = n ? Math.min(...ts.chart.notes.map((x) => Number(x.timeMs) || 0)) : 0;
+    const quest = { turn: true, atMs: ts.atMs, firstAt, beatMs: ts.chart.section ? ts.chart.section.beatMs : 0, techId: foe ? null : tech.id, techName: tech.name, habit: tech.habit || '', unit, label, foe: !!foe, face: beatQuestFaceSrc(who.sp) };
     beatQuestTurnLiveStart(quest, b.log.length);
     // 押した操作の中で演奏を始める(iPhone は押した操作の中でないと曲を鳴らせない)。つなぎ目は、演奏の奥に敷く戦いの画面が「くっきり → 薄く」動いて作る
     onPlay(ts.song, difficulty, { damageScale: 1, quest });

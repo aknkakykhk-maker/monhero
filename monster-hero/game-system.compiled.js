@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: e4baccbef274d3e6
+// source-sha256: 6fbd35d41062ba85
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -80897,6 +80897,7 @@ const BeatQuestBattleView = ({
   }, React.createElement(BeatQuestRunSteps, {
     run: b.run
   }), icons.length ? React.createElement("div", {
+    "data-beat-quest-order-wide": true,
     className: "bqv-order r"
   }, React.createElement("small", null, "行動の順"), beatQuestOrderIcons(b)) : null, React.createElement(BeatQuestFoeCard, {
     b: b,
@@ -81563,9 +81564,12 @@ const BeatQuestBattle = ({
       }, tech.id);
       if (l && l.k === 'ally') unit = l.v / 1.5 / Math.max(1, n);
     }
+    const firstAt = n ? Math.min(...ts.chart.notes.map(x => Number(x.timeMs) || 0)) : 0;
     const quest = {
       turn: true,
       atMs: ts.atMs,
+      firstAt,
+      beatMs: ts.chart.section ? ts.chart.section.beatMs : 0,
       techId: foe ? null : tech.id,
       techName: tech.name,
       habit: tech.habit || '',

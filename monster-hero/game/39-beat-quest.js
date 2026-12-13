@@ -4874,6 +4874,7 @@ const BeatQuestBattleView = ({
   }, React.createElement(BeatQuestRunSteps, {
     run: b.run
   }), icons.length ? React.createElement("div", {
+    "data-beat-quest-order-wide": true,
     className: "bqv-order r"
   }, React.createElement("small", null, "行動の順"), beatQuestOrderIcons(b)) : null, React.createElement(BeatQuestFoeCard, {
     b: b,
@@ -5540,9 +5541,12 @@ const BeatQuestBattle = ({
       }, tech.id);
       if (l && l.k === 'ally') unit = l.v / 1.5 / Math.max(1, n);
     }
+    const firstAt = n ? Math.min(...ts.chart.notes.map(x => Number(x.timeMs) || 0)) : 0;
     const quest = {
       turn: true,
       atMs: ts.atMs,
+      firstAt,
+      beatMs: ts.chart.section ? ts.chart.section.beatMs : 0,
       techId: foe ? null : tech.id,
       techName: tech.name,
       habit: tech.habit || '',
