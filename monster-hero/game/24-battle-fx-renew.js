@@ -850,7 +850,25 @@ const crashTrailSample = () => {
     const cs = document.getElementsByTagName('canvas');
     for (let k = 0; k < cs.length; k++) px += (cs[k].width || 0) * (cs[k].height || 0);
     out.c = Math.round(px / 100000) / 10;
-    if (document.querySelector('[data-xmas-novel="read"]')) out.layer = 'read';else if (document.querySelector('[data-xmas-novel]')) out.layer = 'book';else if (document.querySelector('[data-raid-jack-screen]')) out.layer = 'raid';else if (document.querySelector('[data-xmas-event]')) out.layer = 'event';else if (document.querySelector('[data-assistant-life-screen]')) out.layer = 'life';else if (document.querySelector('[data-changelog-list]')) out.layer = 'notes';
+    const seenImg = new Set();
+    let ib = px * 4;
+    const imgs = document.images;
+    for (let k = 0; k < out.i; k++) {
+      const im = imgs[k];
+      const u = im && (im.currentSrc || im.src);
+      if (!u || seenImg.has(u) || !im.naturalWidth) continue;
+      seenImg.add(u);
+      ib += im.naturalWidth * im.naturalHeight * 4;
+    }
+    out.g = Math.round(ib / 1048576);
+    if (document.querySelector('[data-xmas-novel="read"]')) out.layer = 'read';else if (document.querySelector('[data-xmas-novel]')) out.layer = 'book';else if (document.querySelector('[data-raid-jack-screen]')) out.layer = 'raid';else if (document.querySelector('[data-xmas-event]')) out.layer = 'event';else if (document.querySelector('[data-assistant-life-screen]')) out.layer = 'life';else if (document.querySelector('[data-changelog-list]')) out.layer = 'notes';else if (document.querySelector('[data-beat-quest-cap],[data-beat-quest],[data-beat-quest-battle]')) out.layer = 'bq';
+  } catch (e) {}
+  try {
+    const a = typeof Audio_ !== 'undefined' && Audio_.heldAudioMB ? Audio_.heldAudioMB() : null;
+    if (Number.isFinite(a)) out.a = a;
+  } catch (e) {}
+  try {
+    if (typeof ASSET_CACHE !== 'undefined' && (ASSET_CACHE.autoBusy || ASSET_CACHE.job)) out.dl = true;
   } catch (e) {}
   return out;
 };
@@ -881,7 +899,7 @@ const CRASH_WATCH = (() => {
   };
   const stepNow = () => {
     const x = crashTrailSample();
-    step(`${sec()} ${(state.screen + (state.mode ? '/' + state.mode : '')).slice(0, 28) || '-'} m${state.mem == null ? '?' : state.mem} n${x.n == null ? '?' : x.n} i${x.i == null ? '?' : x.i} c${x.c == null ? '?' : x.c}${x.layer ? ' ' + x.layer : ''}`);
+    step(`${sec()} ${(state.screen + (state.mode ? '/' + state.mode : '')).slice(0, 28) || '-'} m${state.mem == null ? '?' : state.mem} n${x.n == null ? '?' : x.n} i${x.i == null ? '?' : x.i} c${x.c == null ? '?' : x.c}${x.layer ? ' ' + x.layer : ''}${x.g == null ? '' : ' g' + x.g}${x.a == null ? '' : ' a' + x.a}${x.dl ? ' dl' : ''}`);
   };
   try {
     const prev = crashWatchRead(CRASH_WATCH_KEY, null);
@@ -2337,6 +2355,9 @@ const ASSET_CACHE = (() => {
     },
     get job() {
       return job;
+    },
+    get autoBusy() {
+      return autoBusy;
     },
     get status() {
       return status;

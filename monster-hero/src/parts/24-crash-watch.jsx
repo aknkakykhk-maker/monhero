@@ -59,6 +59,7 @@ const crashWatchHeapLimit = () => { try { const m = typeof performance !== 'unde
 // 落ちる直前の足あと(2026-12-12 r1210-002)。画面・曲が変わったときと、前に出ている間の15秒ごとに1つ足し、新しい CRASH_TRAIL_MAX 個だけ持つ。
 //   1つは「起動からの秒 画面 m:JSのMB n:部品の数 i:絵の数 c:canvasの画素(百万)」の短い文字(曲が変わったときは「秒 ♪曲」)。
 //   頭に画面の大きさと画素の密度を1つ置く。名前・ID・セーブデータは入れない
+//   (2026-12-13 r1210-002 追記7)後ろに足した: 層の印(read/book/raid/event/life/notes/bq)・g:展開した絵の推定MB・a:持っている音の推定MB・dl:自動ダウンロード中。前の読み方はそのまま使える
 const CRASH_TRAIL_MAX = 30;
 const crashTrailHead = () => { try { return `${Math.round(window.innerWidth)}x${Math.round(window.innerHeight)}@${Math.round((Number(window.devicePixelRatio) || 1) * 100) / 100}`; } catch (e) { return ''; } };
 const crashTrailSample = () => {
@@ -70,6 +71,10 @@ const crashTrailSample = () => {
     let px = 0; const cs = document.getElementsByTagName('canvas');
     for (let k = 0; k < cs.length; k++) px += (cs[k].width || 0) * (cs[k].height || 0);
     out.c = Math.round(px / 100000) / 10;
+    // 展開した絵の推定 MB(r1210-002 追記7): 画面の <img> の元の大きさ×4(同じ絵は1回)と canvas の画素×4。m(performance.memory)は約20分に1回しか変わらないので、こちらを主に見る
+    const seenImg = new Set(); let ib = px * 4; const imgs = document.images;
+    for (let k = 0; k < out.i; k++) { const im = imgs[k]; const u = im && (im.currentSrc || im.src); if (!u || seenImg.has(u) || !im.naturalWidth) continue; seenImg.add(u); ib += im.naturalWidth * im.naturalHeight * 4; }
+    out.g = Math.round(ib / 1048576);
     // RAID_JACK はイベントの親画面。属性値や内容は記録せず、固定の印だけを足す。
     if (document.querySelector('[data-xmas-novel="read"]')) out.layer = 'read';
     else if (document.querySelector('[data-xmas-novel]')) out.layer = 'book';
@@ -78,7 +83,12 @@ const crashTrailSample = () => {
     // HOME の上に開く器(画面の名前は HOME のまま・r1210-002 追記6): 助手ライフ・更新履歴の一覧(開くと部品が4000以上増える)
     else if (document.querySelector('[data-assistant-life-screen]')) out.layer = 'life';
     else if (document.querySelector('[data-changelog-list]')) out.layer = 'notes';
+    // ビートクエスト(演奏中も RHYTHM_PLAY のままなので、演奏の上の絵 data-beat-quest-cap で見分ける)
+    else if (document.querySelector('[data-beat-quest-cap],[data-beat-quest],[data-beat-quest-battle]')) out.layer = 'bq';
   } catch (e) {}
+  // 展開した音の推定 MB(14-audio.jsx が持つ AudioBuffer の合計・試聴の分も)と、自動ダウンロードが取っている最中か
+  try { const a = typeof Audio_ !== 'undefined' && Audio_.heldAudioMB ? Audio_.heldAudioMB() : null; if (Number.isFinite(a)) out.a = a; } catch (e) {}
+  try { if (typeof ASSET_CACHE !== 'undefined' && (ASSET_CACHE.autoBusy || ASSET_CACHE.job)) out.dl = true; } catch (e) {}
   return out;
 };
 const CRASH_TRAIL_CHARS = 1500;
@@ -89,7 +99,7 @@ const CRASH_WATCH = (() => {
   const state = { screen: '', mode: '', since: Date.now(), open: true, mem: null, song: '', ver: crashWatchBuild(), trail: [] };
   const sec = () => Math.round((Date.now() - state.since) / 1000);
   const step = (text) => { state.trail.push(text); if (state.trail.length > CRASH_TRAIL_MAX) state.trail.splice(0, state.trail.length - CRASH_TRAIL_MAX); };
-  const stepNow = () => { const x = crashTrailSample(); step(`${sec()} ${(state.screen + (state.mode ? '/' + state.mode : '')).slice(0, 28) || '-'} m${state.mem == null ? '?' : state.mem} n${x.n == null ? '?' : x.n} i${x.i == null ? '?' : x.i} c${x.c == null ? '?' : x.c}${x.layer ? ' ' + x.layer : ''}`); };
+  const stepNow = () => { const x = crashTrailSample(); step(`${sec()} ${(state.screen + (state.mode ? '/' + state.mode : '')).slice(0, 28) || '-'} m${state.mem == null ? '?' : state.mem} n${x.n == null ? '?' : x.n} i${x.i == null ? '?' : x.i} c${x.c == null ? '?' : x.c}${x.layer ? ' ' + x.layer : ''}${x.g == null ? '' : ' g' + x.g}${x.a == null ? '' : ' a' + x.a}${x.dl ? ' dl' : ''}`); };
   try {
     const prev = crashWatchRead(CRASH_WATCH_KEY, null);
     const beat = prev && Number(prev.beat);

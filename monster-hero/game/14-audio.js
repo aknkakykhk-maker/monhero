@@ -20,6 +20,7 @@ const Audio_ = (() => {
   const loadingBuffers = new Map();
   let decodedBytes = 0,
     decodedCount = 0;
+  const liveLongChunks = new Set();
   const bufferBytes = buffer => {
     try {
       return Math.max(0, Math.floor(buffer.length * buffer.numberOfChannels * 4));
@@ -1336,6 +1337,7 @@ const Audio_ = (() => {
     const seamSec = k => bounds[k] * fsec + C;
     const chunks = new Map(),
       pending = new Map();
+    liveLongChunks.add(chunks);
     const getChunk = k => {
       if (chunks.has(k)) return Promise.resolve(chunks.get(k));
       if (pending.has(k)) return pending.get(k);
@@ -1601,6 +1603,7 @@ const Audio_ = (() => {
       release: () => {
         halt();
         chunks.clear();
+        liveLongChunks.delete(chunks);
       }
     };
   };
@@ -2082,6 +2085,24 @@ const Audio_ = (() => {
       window.__mhAudioExpectedSrc = debugExpectedSrc;
     } catch (e) {}
   }
+  const heldAudioMB = () => {
+    try {
+      const seen = new Set();
+      let b = 0;
+      const add = x => {
+        if (x && !seen.has(x)) {
+          seen.add(x);
+          b += bufferBytes(x);
+        }
+      };
+      buffers.forEach(add);
+      rhythmBuffersInUse.forEach(add);
+      liveLongChunks.forEach(m => m.forEach(c => add(c && c.buffer)));
+      return Math.round(b / 1048576);
+    } catch (e) {
+      return null;
+    }
+  };
   const diagnose = () => {
     const ctx = audioCtx;
     let toneState = 'none';
@@ -4491,6 +4512,7 @@ const Audio_ = (() => {
     ensurePlaying,
     isContextRunning,
     diagnose,
+    heldAudioMB,
     playTestTone,
     repair,
     se,
