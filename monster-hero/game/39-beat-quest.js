@@ -3344,7 +3344,7 @@ const BEAT_QUEST_BATTLE_CSS = `
 .mhqs .sparks{position:absolute;left:50%;top:45%}
 .mhqs .sparks i{position:absolute;left:0;top:0;width:10px;height:10px;border-radius:50%;background:var(--c);box-shadow:0 0 12px var(--c);opacity:0;animation:mhqsSpark .7s 1.37s ease-out forwards}
 .mhqs .hp{height:10px;border-radius:999px;background:#2a2450;overflow:hidden;position:relative}
-.mhqs .foe .hp{position:absolute;left:10%;right:6%;bottom:-18px}
+.mhqs .foe .hp{position:absolute;left:10%;right:6%;top:-14px}
 .mhqs .hp i{position:absolute;left:0;top:0;bottom:0;width:var(--b)}
 .mhqs .hp i.ghost{background:#fff;animation:mhqsCut .5s 1.8s ease-out forwards}
 .mhqs .hp i.cur{background:#ef4444;animation:mhqsCut 0s 1.35s forwards}
@@ -3704,13 +3704,6 @@ const BeatQuestScene = ({
       timers.current.forEach(clearTimeout);
     };
   }, []);
-  const jc = last.jc || {};
-  const total = Object.values(jc).reduce((n, v) => n + v, 0) || 1;
-  const orbs = [];
-  for (const [k, v] of Object.entries(jc)) {
-    const n = Math.round(v / total * 18);
-    for (let q = 0; q < n && orbs.length < 18; q++) orbs.push(BEAT_QUEST_JUDGE_COLOR[k] || '#fff');
-  }
   const ally = last.k === 'ally' || last.k === 'heal';
   const who = ally ? b.members[last.i] : null;
   const pct = (v, max) => `${Math.max(0, Math.min(100, v / max * 100))}%`;
@@ -3800,16 +3793,7 @@ const BeatQuestScene = ({
   }))), ally && who ? React.createElement(BeatQuestSceneArt, {
     m: who,
     className: `hero m-${motion}`
-  }) : null, ally ? React.createElement("div", {
-    className: "orbs"
-  }, orbs.map((c, k) => React.createElement("i", {
-    key: k,
-    style: {
-      '--c': c,
-      '--x': `${k % 6 * 16 + 10}%`,
-      animationDelay: `${k % 9 * 35}ms`
-    }
-  }))) : null, React.createElement("img", {
+  }) : null, React.createElement("img", {
     className: `fx fx-${last.k === 'foe' ? 'down' : last.k === 'heal' ? 'heal' : 'up'}`,
     src: `${BEAT_QUEST_FX}${fxName}.webp`,
     alt: ""
@@ -4172,27 +4156,23 @@ const BEAT_QUEST_VIEW_CSS = `
 @media (max-width:360px){.bqv-tech small.ds{display:none}.bqv-mem .gear{display:none}.bqv-mem .r1 img{width:24px;height:24px;flex-basis:24px}.bqv-mem .r1 b,.bqv-mem .r1 b.long{font-size:11px}.bqv-pbox small i{display:none}}
 @media (max-height:640px){.bqv-foe{grid-template-columns:80px minmax(0,1fr)}.bqv-foe .artbox{height:80px}.bqv-tech small.ds{display:none}.bqv-mem .gear,.bqv-mem .st,.bqv-R .mhqb-run,.bqv-order{display:none}.bqv-mem .r1 small .s2{display:inline}.bqv-mem .marks{margin-top:2px}}
 /* 横(左右に分ける・窓口 12/13 18時「左に味方3体と技・ガッツ、右に敵と体力のバー・ダメージ予測」) */
-@media (orientation:landscape) and (max-height:560px){
-  .bqv-main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;grid-template-areas:"L R" "P R";column-gap:10px;padding:0 10px 0 calc(10px + var(--mh-sa-left,0px))}
-  .bqv-scroll{display:contents}
-  .bqv-L{grid-area:L;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:6px}
-  .bqv-R{grid-area:R;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:6px;padding-right:var(--mh-sa-right,0px);padding-bottom:8px}
-  .bqv-panel{grid-area:P;padding:6px 0 calc(6px + var(--mh-sa-bottom,0px));border-top:0;background:none}
-  .bqv-foe{grid-template-columns:minmax(0,1fr) 150px}
-  .bqv-foe .artbox{grid-column:2;grid-row:1;height:150px}
-  .bqv-foe .info{grid-column:1;grid-row:1}
-  .bqv-tech small.ds{display:none}
-  .bqv-mem .gear,.bqv-mem .st,.bqv-L .mhqb-log{display:none}
-  .bqv-mem .r1 small .s2{display:inline}
-  .bqv-g{margin-top:2px}
-  .bqv-mem .marks{margin-top:2px}
-  .bqv-order{min-height:32px}
-  .bqv-L .bqv-order{display:none}
-  .bqv-R .bqv-order.r{display:flex}
-  .bqv-order img{width:28px;height:28px}
-  .bqv-R .bqv-go{margin-top:auto}
-}
-@media (orientation:portrait),(min-height:561px){.bqv-R .bqv-go{display:none}}
+.bqv-wide{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;grid-template-areas:"L R" "P R";column-gap:10px;padding:0 10px 0 calc(10px + var(--mh-sa-left,0px))}
+.bqv-wide .bqv-scroll{display:contents}
+.bqv-wide .bqv-L{grid-area:L;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:6px}
+.bqv-wide .bqv-R{grid-area:R;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:6px;padding-right:var(--mh-sa-right,0px);padding-bottom:8px}
+.bqv-wide .bqv-panel{grid-area:P;padding:6px 0 calc(6px + var(--mh-sa-bottom,0px));border-top:0;background:none}
+.bqv-wide .bqv-foe{grid-template-columns:minmax(0,1fr) 150px}
+.bqv-wide .bqv-foe .artbox{grid-column:2;grid-row:1;height:150px}
+.bqv-wide .bqv-foe .info{grid-column:1;grid-row:1}
+.bqv-wide .bqv-tech small.ds{display:none}
+.bqv-wide .bqv-mem .gear,.bqv-wide .bqv-mem .st,.bqv-wide .bqv-L .mhqb-log{display:none}
+.bqv-wide .bqv-mem .r1 small .s2{display:inline}
+.bqv-wide .bqv-g{margin-top:2px}
+.bqv-wide .bqv-mem .marks{margin-top:2px}
+.bqv-wide .bqv-order{min-height:32px}
+.bqv-wide .bqv-L .bqv-order{display:none}
+.bqv-wide .bqv-R .bqv-order.r{display:flex}
+.bqv-wide .bqv-order img{width:28px;height:28px}
 /* 演奏を重ねているとき(後ろに敷いた戦いの画面) */
 .bqv-back{position:absolute;inset:0;z-index:-1;pointer-events:none;overflow:hidden}
 .bqv-back .bqv-dim{position:absolute;inset:0;background:rgba(2,6,23,.42);z-index:5}
@@ -4210,9 +4190,24 @@ main[data-rhythm-quest-back] [data-rhythm-play-area]::before{opacity:.55}
 main[data-rhythm-quest-back] [data-rhythm-lane-svg]>polygon:first-of-type{fill-opacity:.35}
 main[data-rhythm-quest-back] [data-rhythm-lane-svg]>polygon[fill="url(#rhythmLaneSvgFill)"]{fill-opacity:.5}
 main[data-rhythm-quest-back] [data-rhythm-hud-left],main[data-rhythm-quest-back] [data-rhythm-hud-songline],main[data-rhythm-quest-back] [data-rhythm-life],main[data-rhythm-quest-back] [data-rhythm-song-clock],main[data-rhythm-quest-back] [data-rhythm-luck]{visibility:hidden}
-@media (orientation:portrait),(min-height:561px){main[data-rhythm-quest-back] [data-rhythm-play-area]{margin-top:var(--bq-lane-top,36%)}}
-@media (orientation:landscape) and (max-height:560px){.bqv-back .bqv-run{top:8px!important}}
+main[data-rhythm-quest-back] [data-rhythm-play-area]{margin-top:var(--bq-lane-top,0px)}
+.bqv-back .bqv-run.wide{top:8px!important}
+.bqv-chip.kill{border-color:#fde047;background:#3a2a00;color:#fde047}
 `;
+const BEAT_QUEST_WIDE_MQ = '(orientation: landscape) and (max-height: 560px)';
+const useBeatQuestWideView = () => {
+  const [mq, setMq] = React.useState(() => typeof window !== 'undefined' && !!window.matchMedia && window.matchMedia(BEAT_QUEST_WIDE_MQ).matches);
+  React.useEffect(() => {
+    if (typeof window === 'undefined' || !window.matchMedia) return undefined;
+    const m = window.matchMedia(BEAT_QUEST_WIDE_MQ);
+    const on = () => setMq(m.matches);
+    if (m.addEventListener) m.addEventListener('change', on);else if (m.addListener) m.addListener(on);
+    return () => {
+      if (m.removeEventListener) m.removeEventListener('change', on);else if (m.removeListener) m.removeListener(on);
+    };
+  }, []);
+  return mq;
+};
 const BeatQuestFoeCard = ({
   b,
   pred,
@@ -4250,7 +4245,7 @@ const BeatQuestFoeCard = ({
     className: "nm"
   }, React.createElement(BeatQuestEl, {
     el: el
-  }), React.createElement("b", null, b.foe.name), React.createElement("small", null, kind.label, b.killed ? '・撃破' : '')), React.createElement("div", {
+  }), React.createElement("b", null, b.foe.name), kind.label && kind.label !== b.foe.name ? React.createElement("small", null, kind.label) : null), React.createElement("div", {
     className: "bqv-bar",
     "data-beat-quest-foe-hp": true
   }, React.createElement("i", {
@@ -4282,10 +4277,13 @@ const BeatQuestFoeCard = ({
     key: w,
     el: w,
     s: true
-  }))) : null, marks.length ? marks.map((x, k) => React.createElement("span", {
+  }))) : null, b.killed ? React.createElement("span", {
+    "data-beat-quest-overkill": true,
+    className: "bqv-chip kill"
+  }, "撃破! 残り", Math.max(0, BEAT_QUEST_BOSS_ROUNDS - b.round + 1), "ターンで上乗せ") : null, marks.length ? marks.map((x, k) => React.createElement("span", {
     key: k,
     className: `bqv-chip ${x.k}`
-  }, x.t)) : React.createElement("span", {
+  }, x.t)) : b.killed ? null : React.createElement("span", {
     className: "bqv-chip none"
   }, "弱体なし"), boss ? React.createElement("span", {
     className: "bqv-chip"
@@ -4305,7 +4303,7 @@ const BeatQuestFoeCard = ({
     "data-beat-quest-pred": true,
     className: "bqv-pbox off"
   }, React.createElement("small", null, "ダメージ予測"), React.createElement("b", null, "技を選ぶと出る")), React.createElement("div", {
-    "data-beat-quest-next": true,
+    "data-beat-quest-foe-next": true,
     className: "bqv-next"
   }, React.createElement("small", null, "次の行動"), fp ? React.createElement(React.Fragment, null, React.createElement("b", null, fp.t.name), React.createElement("div", {
     className: "pd"
@@ -4430,9 +4428,9 @@ const BeatQuestBattleView = ({
   pred,
   live,
   showLog = true,
-  panel = null,
-  go = null
+  panel = null
 }) => {
+  const wide = useBeatQuestWideView();
   const now = beatQuestTurnNow(b);
   const last = b.log.length ? b.log[b.log.length - 1] : null;
   const fp = beatQuestPredictFoe(b);
@@ -4441,7 +4439,7 @@ const BeatQuestBattleView = ({
   const icons = beatQuestOrderIcons(b);
   const hurtOf = i => !live && last && last.k === 'foe' && last.v > 0 && (last.target === 'all' || last.aim === i) ? last.target === 'all' ? Math.round(last.v / 3) : last.v : 0;
   return React.createElement("div", {
-    className: "bqv-main"
+    className: `bqv-main${wide ? ' bqv-wide' : ''}`
   }, React.createElement("div", {
     className: "bqv-scroll"
   }, React.createElement("div", {
@@ -4456,7 +4454,7 @@ const BeatQuestBattleView = ({
     fp: fp,
     hit: !live && last && last.k === 'ally',
     live: live
-  }), go), React.createElement("div", {
+  })), React.createElement("div", {
     className: "bqv-L"
   }, icons.length ? React.createElement("div", {
     "data-beat-quest-order": true,
@@ -4483,6 +4481,7 @@ const BEAT_QUEST_BACK_ORBS = 10,
 const BeatQuestPlayBack = ({
   quest
 }) => {
+  const wide = useBeatQuestWideView();
   const st = typeof useBeatQuestStore === 'function' ? useBeatQuestStore() : null;
   const b = st && st.battle;
   const rootRef = React.useRef(null),
@@ -4493,11 +4492,12 @@ const BeatQuestPlayBack = ({
     if (!root || !b) return undefined;
     const main = root.closest('main');
     const foe = root.querySelector('.bqv-foe');
-    if (main && foe) {
+    if (main && foe && !wide) {
       const r = foe.getBoundingClientRect(),
         mr = main.getBoundingClientRect();
       main.style.setProperty('--bq-lane-top', `${Math.max(0, Math.round(r.bottom - mr.top + 4))}px`);
     }
+    if (main && wide) main.style.removeProperty('--bq-lane-top');
     const fx = fxRef.current;
     const orbs = fx ? [...fx.querySelectorAll('i')] : [];
     const nums = fx ? [...fx.querySelectorAll('b')] : [];
@@ -4590,7 +4590,7 @@ const BeatQuestPlayBack = ({
       });
       if (main) main.style.removeProperty('--bq-lane-top');
     };
-  }, [quest]);
+  }, [quest, wide]);
   if (!b) return null;
   const pred = !quest.foe && quest.techId ? beatQuestPredictAlly(b, (beatQuestTurnNow(b) || {
     i: 0
@@ -4621,7 +4621,7 @@ const BeatQuestPlayBack = ({
   }), React.createElement("div", {
     ref: runRef,
     "data-beat-quest-live": true,
-    className: `bqv-run${quest.foe ? ' foe' : ''}`,
+    className: `bqv-run${quest.foe ? ' foe' : ''}${wide ? ' wide' : ''}`,
     style: {
       top: 'calc(var(--bq-lane-top,36%) + 6px)'
     }
