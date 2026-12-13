@@ -4439,6 +4439,8 @@ const beatQuestOpen = () => BEAT_QUEST_RELEASE === true || beatQuestPreviewOn();
 const BEAT_QUEST_RANK_KEY = 'mh_beat_quest_rank_v1';
 const BEAT_QUEST_RANK_TIER = 2;
 const BEAT_QUEST_RANK_DIFF = 'HARD';
+const BEAT_QUEST_RANK_MUL = Object.freeze([0, 0.6, 1, 1.3, 1.6, 2]);
+const beatQuestRankScore = (dealt, tier) => Math.max(0, Math.round((Number(dealt) || 0) * (BEAT_QUEST_RANK_MUL[tier] || 0)));
 const beatQuestNormalizeRank = raw => {
   const o = raw && typeof raw === 'object' ? raw : {};
   const n = v => Number.isFinite(Number(v)) && Number(v) > 0 ? Math.floor(Number(v)) : 0;
@@ -4460,7 +4462,7 @@ const beatQuestRankCond = (tier, boss, nowMs = Date.now()) => ({
   week: beatQuestWeekKey(nowMs)
 });
 const beatQuestRankCondOk = (cond, battle) => {
-  if (!cond || cond.tier !== BEAT_QUEST_RANK_TIER || !battle || battle.tier !== BEAT_QUEST_RANK_TIER) return false;
+  if (!cond || !BEAT_QUEST_RANK_MUL[cond.tier] || !battle || battle.tier !== cond.tier) return false;
   const boss = beatQuestTurnWeeklyBoss(cond.week);
   return !!boss && boss.id === cond.bossId && battle.bossId === cond.bossId && !!battle.foe && (battle.foe.kind || 'boss') === 'boss' && battle.foe.sp === boss.sp;
 };
@@ -4983,11 +4985,12 @@ const beatQuestTurnResolve = (s, battle) => {
   } : s.best;
   const ranked = dealt > 0 && beatQuestRankOn() && beatQuestRankCondOk(cond, battle);
   const r0 = s.rank && s.rank.week === (cond && cond.week) ? s.rank : null;
-  const rankNew = ranked && dealt > (r0 ? r0.best : 0);
+  const score = ranked ? beatQuestRankScore(dealt, cond.tier) : 0;
+  const rankNew = ranked && score > (r0 ? r0.best : 0);
   const rank = rankNew ? {
     week: cond.week,
     bossId: cond.bossId,
-    best: dealt,
+    best: score,
     sent: r0 ? r0.sent : 0,
     party: members.map(m => m.sp).slice(0, 3)
   } : null;
@@ -6712,7 +6715,7 @@ const beatQuestDiffReward = d => {
     P = typeof BEAT_QUEST_TIER_POWER === 'object' ? BEAT_QUEST_TIER_POWER : null;
   const exp = P ? P.exp[T] : 1,
     rare = P ? P.rare[T] * P.legend[T] : 1;
-  return [`経験値 ×${exp}`, rare >= 3 ? '伝説が出やすい' : rare >= 1.5 ? 'レア以上が出やすい' : rare > 1 ? 'レア以上が少し出やすい' : rare < 1 ? '落とし物 控えめ' : '', typeof beatQuestAwakeMatsOn === 'function' && beatQuestAwakeMatsOn() ? '覚醒の魂' : '', d === BEAT_QUEST_RANK_DIFF ? 'ランキング' : ''].filter(Boolean).join('・');
+  return [`経験値 ×${exp}`, rare >= 3 ? '伝説が出やすい' : rare >= 1.5 ? 'レア以上が出やすい' : rare > 1 ? 'レア以上が少し出やすい' : rare < 1 ? '落とし物 控えめ' : '', typeof beatQuestAwakeMatsOn === 'function' && beatQuestAwakeMatsOn() ? '覚醒の魂' : '', `ランキング ×${BEAT_QUEST_RANK_MUL[T] || 1}`].filter(Boolean).join('・');
 };
 const BeatQuestScreen = ({
   onBack,

@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: 62b735d4c3e1ba68
+// generated-sha256: 26baf016d68feea2
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -46324,14 +46324,14 @@ const BEAT_QUEST_TIER_SHAPE = Object.freeze({
   3: Object.freeze({ light: 0.15, up16: 0.22, air: 0.14, accent: 0.8 }),
   // MASTER・HELL(r1213-001 追記14): 軽い拍をほぼ無くし、16分・空中・強い拍を増やす(手の決まりは段1〜3と同じに守る)
   4: Object.freeze({ light: 0.06, up16: 0.36, air: 0.22, accent: 0.95 }),
-  5: Object.freeze({ light: 0.02, up16: 0.48, air: 0.3, accent: 1 }),
+  5: Object.freeze({ light: 0.04, up16: 0.4, air: 0.26, accent: 1 }),
 });
 // 段ごとの敵の強さ・経験値・落とし物(r1213-001 追記14。添え字が段・0 は使わない)
 //   hp/atk … 敵の体力・攻撃の倍率 / exp … 経験値の倍率 / rare … 落とし物のレア以上の出やすさ / legend … 伝説の上乗せ
 const BEAT_QUEST_TIER_POWER = Object.freeze({
   hp: Object.freeze([0, 0.7, 1, 1.35, 1.7, 2.1]), atk: Object.freeze([0, 0.8, 1, 1.25, 1.5, 1.8]),
   exp: Object.freeze([0, 0.8, 1, 1.25, 1.5, 1.8]), rare: Object.freeze([0, 0.8, 1, 1.3, 1.7, 2.2]), legend: Object.freeze([0, 1, 1, 1, 1.5, 2]),
-  dense: Object.freeze([0, 0.75, 0.6, 0.5, 0.3, 0.15]),
+  dense: Object.freeze([0, 0.75, 0.6, 0.5, 0.3, 0.25]),
 });
 const BEAT_QUEST_TIER_MAX = 5;
 const beatQuestTierOf = (tier) => Math.max(1, Math.min(BEAT_QUEST_TIER_MAX, Math.round(Number(tier)) || 2));
@@ -46398,27 +46398,35 @@ const beatQuestTechChart = (tech, songId, tier = 2, foe = false) => {
       hit(t, s, { type: 'FLICK', dir, sky });
       if (T >= 2 && rnd() < 0.4 + 0.2 * T) hit(t, other(s), { type: 'FLICK', dir: dir === 'left' ? 'right' : 'left', sky }); // 両手で外へ払う
       else hit(t + b / 2, other(s), { sky });
-      if (T === 3) hit(t + (3 * b) / 4, s, { sky });
+      if (T >= 3) hit(t + (3 * b) / 4, s, { sky });
+      if (T >= 5) hit(t + b / 4, other(s), { sky }); // HELL: 払いの間にも刻む
     },
     hold: (t, s) => { // 長押しのあいだ、反対の手で刻む
-      const hl = T === 3 ? 2 : 1 + Math.floor(rnd() * 2);
+      const hl = T >= 3 ? 2 : 1 + Math.floor(rnd() * 2);
       const ok = hit(t, s, { type: 'HOLD', endT: t + hl * b });
-      const step = T >= 2 ? b / 2 : b / 2;
+      const step = T >= 4 ? b / 4 : b / 2; // MASTER 以上は長押しの間を16分で刻む
       for (let x = t; x < t + hl * b + 1; x += step) hit(x, other(s), {});
       if (ok && T >= 2) hit(t + hl * b + b / 2, s, {}); // 離した後すぐに次
       return hl;
     },
+    // MASTER 以上の形(r1213-001 追記14 社長「譜面の差ももっと付ける」)
+    // chord16 … 拍の頭を両手の同時押し、続けて16分を左右に刻む(拍ごとに5つ)
+    chord16: (t, s, sky) => { hit(t, s, { sky }); hit(t, other(s), { sky }); for (let k = 1; k < 4; k++) hit(t + (k * b) / 4, k % 2 ? other(s) : s, { sky }); },
+    // six … 1拍に6つ(6連符)。片手あたり 1/3 拍ごと。遅めの曲(1拍 380ms 以上)だけ、HELL だけ
+    six: (t, s, sky) => { if (b < 380) { cells.chord16(t, s, sky); return; } for (let k = 0; k < 6; k++) hit(t + (k * b) / 6, k % 2 ? other(s) : s, { sky }); },
     slide: (t, s) => { // 片手は端から端へなぞり、反対の手で刻む
       const lo = s === 0 ? 0 : 3, from = s === 0 ? lo : lo + 2, to = s === 0 ? lo + 2 : lo;
       const len = T === 1 ? 1 : 2;
-      hit(t, s, { type: 'SLIDE', lane: from, to, mid: T === 3 ? from : undefined, endT: t + len * b });
-      for (let x = t + b / 2; x < t + len * b + 1; x += b / 2) hit(x, other(s), {});
+      hit(t, s, { type: 'SLIDE', lane: from, to, mid: T >= 3 ? from : undefined, endT: t + len * b });
+      for (let x = t + b / 2; x < t + len * b + 1; x += T >= 4 ? b / 4 : b / 2) hit(x, other(s), {});
       return len;
     },
   };
   const weights = BEAT_QUEST_HABIT_CELLS[tech.habit] || BEAT_QUEST_HABIT_CELLS.eco;
   const pick = () => {
     const list = Object.entries(weights).map(([k, w]) => [k, w + (foe && k === 'chord8' ? 3 : 0)]);
+    if (T >= 4) list.push(['chord16', T >= 5 ? 3 : 2]); // MASTER 以上だけの形
+    if (T >= 5) list.push(['six', 2]); // HELL だけの形(地上⇔空中を行き来する16分は重すぎたので入れない・Lv 78)
     let r = rnd() * list.reduce((s0, [, w]) => s0 + w, 0);
     for (const [k, w] of list) { r -= w; if (r < 0) return k; }
     return list[0][0];
@@ -46426,8 +46434,8 @@ const beatQuestTechChart = (tech, songId, tier = 2, foe = false) => {
   let s = rnd() < 0.5 ? 0 : 1;
   const beats = Math.floor((tEnd - t0) / b + 1e-6);
   // 濃い形(1拍に3〜4つ)は続けすぎない(息つぎ)。空中の拍は段ごとに上限(固まって極端に重い技を作らない)
-  const DENSE = new Set(['alt16', 'trill', 'zig', 'tri', 'off']);
-  const airMax = [0, 0, 3, 5][T];
+  const DENSE = new Set(['alt16', 'trill', 'zig', 'tri', 'off', 'chord16', 'six']);
+  const airMax = [0, 0, 3, 5, 4, 5][T];
   let prevDense = false, airBeats = 0;
   for (let k = 0; k <= beats;) {
     const t = t0 + k * b;
@@ -46435,10 +46443,10 @@ const beatQuestTechChart = (tech, songId, tier = 2, foe = false) => {
     if (rnd() < shape.light) { hit(t, s); s = other(s); k += 1; prevDense = false; continue; }
     let c = pick();
     if ((c === 'alt8' || c === 'gallop') && rnd() < shape.up16) c = c === 'alt8' ? 'alt16' : 'off';
-    if (c === 'alt16' && b < 335 && rnd() < 0.35) c = 'tri'; // 速い曲(約180BPM 以上)の16分は少し控える
+    if (c === 'alt16' && b < 335 && T < 4 && rnd() < 0.35) c = 'tri'; // 速い曲(約180BPM 以上)の16分は少し控える
     if (prevDense && DENSE.has(c) && rnd() < BEAT_QUEST_TIER_POWER.dense[T]) c = 'alt8';
     prevDense = DENSE.has(c);
-    const sky = airP > 0 && airBeats < airMax && !DENSE.has(c) && c !== 'hold' && c !== 'slide' && rnd() < airP * 1.6; // 空中は8分・同時押し・フリックの形だけ
+    const sky = airP > 0 && airBeats < airMax && (!DENSE.has(c) || (T >= 5 && c === 'chord16')) && c !== 'hold' && c !== 'slide' && rnd() < airP * 1.6; // 空中は8分・同時押し・フリックの形(MASTER 以上は16分も)
     if (sky) airBeats++;
     if (accent && c !== 'hold' && c !== 'slide') { hit(t, other(s), { sky }); }
     const used = cells[c](t, s, sky);
@@ -46455,7 +46463,7 @@ const beatQuestTechChart = (tech, songId, tier = 2, foe = false) => {
     out.push({ type: 'TAP', timeMs: Math.round(t), lane, subLane: lane * 2, subLaneWidth: 2 });
     out.sort((a, z) => a.timeMs - z.timeMs || a.lane - z.lane);
   }
-  const level = [0, 28, 36, 44][T] + stars * 2;
+  const level = [0, 28, 36, 44, 50, 56][T] + stars * 2;
   const fx = beatQuestTechFx(tech, sec, T, foe, stars);
   return { notes: Object.freeze(out.map((n) => Object.freeze(n))), totalNotes: out.length, durationMs: Math.round(sec.endMs), laneCount: 6, level, section: sec, fx };
 };
@@ -48084,7 +48092,7 @@ const BeatQuestRankSheet = ({ st, onClose }) => {
         </div>
         <div className="rank-h">
           <b>{tab === 'boss' ? `${boss.name}へのダメージ` : '深層の最深到達階'}</b>
-          <small>{tab === 'boss' ? `${BEAT_QUEST_RANK_DIFF} の4ターンの合計・自己ベスト ${(st.rank && st.rank.week === week ? st.rank.best : 0).toLocaleString()}` : '装備とマスモンを育てて潜る'}</small>
+          <small>{tab === 'boss' ? `4ターンの合計 × 段の倍率・自己ベスト ${(st.rank && st.rank.week === week ? st.rank.best : 0).toLocaleString()}` : '装備とマスモンを育てて潜る'}</small>
         </div>
         {rows === undefined ? <p className="cnt"><small>読み込み中</small></p>
           : !rows || !rows.length ? <p className="cnt"><small>{tab === 'depth' ? '深層はまだ開いていない' : 'まだ記録が無い'}</small></p>
@@ -77855,6 +77863,10 @@ const beatQuestOpen = () => BEAT_QUEST_RELEASE === true || beatQuestPreviewOn();
 const BEAT_QUEST_RANK_KEY = 'mh_beat_quest_rank_v1';
 const BEAT_QUEST_RANK_TIER = 2;
 const BEAT_QUEST_RANK_DIFF = 'HARD';
+// 2026-12-13 r1213-001 追記14 社長の選択「案A」: どの段の遠征も1つの表に載せ、点はボスへのダメージ × 段の倍率(HARD = ×1 なので、これまでの記録はそのまま比べられる)。
+//   保存キー mh_beat_quest_rank_v1 の形は変えない(best に倍率を掛けた後の点を入れる)
+const BEAT_QUEST_RANK_MUL = Object.freeze([0, 0.6, 1, 1.3, 1.6, 2]);
+const beatQuestRankScore = (dealt, tier) => Math.max(0, Math.round((Number(dealt) || 0) * (BEAT_QUEST_RANK_MUL[tier] || 0)));
 const beatQuestNormalizeRank = (raw) => {
   const o = raw && typeof raw === 'object' ? raw : {};
   const n = (v) => (Number.isFinite(Number(v)) && Number(v) > 0 ? Math.floor(Number(v)) : 0);
@@ -77868,7 +77880,7 @@ const beatQuestNormalizeRank = (raw) => {
 const beatQuestRankCond = (tier, boss, nowMs = Date.now()) => ({ tier, bossId: boss.id, week: beatQuestWeekKey(nowMs) });
 // 終わった遠征がランキングの条件に合うか(始めたときの週のボスと、戦った相手・段が同じ)
 const beatQuestRankCondOk = (cond, battle) => {
-  if (!cond || cond.tier !== BEAT_QUEST_RANK_TIER || !battle || battle.tier !== BEAT_QUEST_RANK_TIER) return false;
+  if (!cond || !BEAT_QUEST_RANK_MUL[cond.tier] || !battle || battle.tier !== cond.tier) return false;
   const boss = beatQuestTurnWeeklyBoss(cond.week);
   return !!boss && boss.id === cond.bossId && battle.bossId === cond.bossId && !!battle.foe && (battle.foe.kind || 'boss') === 'boss' && battle.foe.sp === boss.sp;
 };
@@ -78130,8 +78142,9 @@ const beatQuestTurnResolve = (s, battle) => {
     // ランキング用の記録(決まった段・始めたときのボスと週が合う遠征だけ)。公開の印が入るまでは数えない(試しの記録で本番の送信を止めない)
     const ranked = dealt > 0 && beatQuestRankOn() && beatQuestRankCondOk(cond, battle);
     const r0 = s.rank && s.rank.week === (cond && cond.week) ? s.rank : null;
-    const rankNew = ranked && dealt > (r0 ? r0.best : 0);
-    const rank = rankNew ? { week: cond.week, bossId: cond.bossId, best: dealt, sent: r0 ? r0.sent : 0, party: members.map((m) => m.sp).slice(0, 3) } : null;
+    const score = ranked ? beatQuestRankScore(dealt, cond.tier) : 0;
+    const rankNew = ranked && score > (r0 ? r0.best : 0);
+    const rank = rankNew ? { week: cond.week, bossId: cond.bossId, best: score, sent: r0 ? r0.sent : 0, party: members.map((m) => m.sp).slice(0, 3) } : null;
     // 覚醒の魂(今週のボスを倒すたび 1つ・週3つまで)。装備を出した後だけ。始めた週の今週のボスと、倒した相手が同じ遠征だけ(段は問わない)
     const wb = won && beatQuestAwakeMatsOn() && cond && cond.week === beatQuestWeekKey() ? beatQuestTurnWeeklyBoss(cond.week) : null;
     const soul = wb && wb.id === cond.bossId && battle.bossId === cond.bossId ? beatQuestAwakeGrant(s.mats, s.weekly, cond.week, 'soul') : null;
@@ -79021,7 +79034,7 @@ const beatQuestDiffReward = (d) => {
     `経験値 ×${exp}`,
     rare >= 3 ? '伝説が出やすい' : rare >= 1.5 ? 'レア以上が出やすい' : rare > 1 ? 'レア以上が少し出やすい' : rare < 1 ? '落とし物 控えめ' : '',
     (typeof beatQuestAwakeMatsOn === 'function' && beatQuestAwakeMatsOn()) ? '覚醒の魂' : '',
-    d === BEAT_QUEST_RANK_DIFF ? 'ランキング' : '',
+    `ランキング ×${BEAT_QUEST_RANK_MUL[T] || 1}`,
   ].filter(Boolean).join('・');
 };
 const BeatQuestScreen = ({ onBack, onPlay }) => {

@@ -1684,9 +1684,9 @@ const BEAT_QUEST_TIER_SHAPE = Object.freeze({
     accent: 0.95
   }),
   5: Object.freeze({
-    light: 0.02,
-    up16: 0.48,
-    air: 0.3,
+    light: 0.04,
+    up16: 0.4,
+    air: 0.26,
     accent: 1
   })
 });
@@ -1696,7 +1696,7 @@ const BEAT_QUEST_TIER_POWER = Object.freeze({
   exp: Object.freeze([0, 0.8, 1, 1.25, 1.5, 1.8]),
   rare: Object.freeze([0, 0.8, 1, 1.3, 1.7, 2.2]),
   legend: Object.freeze([0, 1, 1, 1, 1.5, 2]),
-  dense: Object.freeze([0, 0.75, 0.6, 0.5, 0.3, 0.15])
+  dense: Object.freeze([0, 0.75, 0.6, 0.5, 0.3, 0.25])
 });
 const BEAT_QUEST_TIER_MAX = 5;
 const beatQuestTierOf = tier => Math.max(1, Math.min(BEAT_QUEST_TIER_MAX, Math.round(Number(tier)) || 2));
@@ -1896,20 +1896,43 @@ const beatQuestTechChart = (tech, songId, tier = 2, foe = false) => {
       });else hit(t + b / 2, other(s), {
         sky
       });
-      if (T === 3) hit(t + 3 * b / 4, s, {
+      if (T >= 3) hit(t + 3 * b / 4, s, {
+        sky
+      });
+      if (T >= 5) hit(t + b / 4, other(s), {
         sky
       });
     },
     hold: (t, s) => {
-      const hl = T === 3 ? 2 : 1 + Math.floor(rnd() * 2);
+      const hl = T >= 3 ? 2 : 1 + Math.floor(rnd() * 2);
       const ok = hit(t, s, {
         type: 'HOLD',
         endT: t + hl * b
       });
-      const step = T >= 2 ? b / 2 : b / 2;
+      const step = T >= 4 ? b / 4 : b / 2;
       for (let x = t; x < t + hl * b + 1; x += step) hit(x, other(s), {});
       if (ok && T >= 2) hit(t + hl * b + b / 2, s, {});
       return hl;
+    },
+    chord16: (t, s, sky) => {
+      hit(t, s, {
+        sky
+      });
+      hit(t, other(s), {
+        sky
+      });
+      for (let k = 1; k < 4; k++) hit(t + k * b / 4, k % 2 ? other(s) : s, {
+        sky
+      });
+    },
+    six: (t, s, sky) => {
+      if (b < 380) {
+        cells.chord16(t, s, sky);
+        return;
+      }
+      for (let k = 0; k < 6; k++) hit(t + k * b / 6, k % 2 ? other(s) : s, {
+        sky
+      });
     },
     slide: (t, s) => {
       const lo = s === 0 ? 0 : 3,
@@ -1920,16 +1943,18 @@ const beatQuestTechChart = (tech, songId, tier = 2, foe = false) => {
         type: 'SLIDE',
         lane: from,
         to,
-        mid: T === 3 ? from : undefined,
+        mid: T >= 3 ? from : undefined,
         endT: t + len * b
       });
-      for (let x = t + b / 2; x < t + len * b + 1; x += b / 2) hit(x, other(s), {});
+      for (let x = t + b / 2; x < t + len * b + 1; x += T >= 4 ? b / 4 : b / 2) hit(x, other(s), {});
       return len;
     }
   };
   const weights = BEAT_QUEST_HABIT_CELLS[tech.habit] || BEAT_QUEST_HABIT_CELLS.eco;
   const pick = () => {
     const list = Object.entries(weights).map(([k, w]) => [k, w + (foe && k === 'chord8' ? 3 : 0)]);
+    if (T >= 4) list.push(['chord16', T >= 5 ? 3 : 2]);
+    if (T >= 5) list.push(['six', 2]);
     let r = rnd() * list.reduce((s0, [, w]) => s0 + w, 0);
     for (const [k, w] of list) {
       r -= w;
@@ -1939,8 +1964,8 @@ const beatQuestTechChart = (tech, songId, tier = 2, foe = false) => {
   };
   let s = rnd() < 0.5 ? 0 : 1;
   const beats = Math.floor((tEnd - t0) / b + 1e-6);
-  const DENSE = new Set(['alt16', 'trill', 'zig', 'tri', 'off']);
-  const airMax = [0, 0, 3, 5][T];
+  const DENSE = new Set(['alt16', 'trill', 'zig', 'tri', 'off', 'chord16', 'six']);
+  const airMax = [0, 0, 3, 5, 4, 5][T];
   let prevDense = false,
     airBeats = 0;
   for (let k = 0; k <= beats;) {
@@ -1955,10 +1980,10 @@ const beatQuestTechChart = (tech, songId, tier = 2, foe = false) => {
     }
     let c = pick();
     if ((c === 'alt8' || c === 'gallop') && rnd() < shape.up16) c = c === 'alt8' ? 'alt16' : 'off';
-    if (c === 'alt16' && b < 335 && rnd() < 0.35) c = 'tri';
+    if (c === 'alt16' && b < 335 && T < 4 && rnd() < 0.35) c = 'tri';
     if (prevDense && DENSE.has(c) && rnd() < BEAT_QUEST_TIER_POWER.dense[T]) c = 'alt8';
     prevDense = DENSE.has(c);
-    const sky = airP > 0 && airBeats < airMax && !DENSE.has(c) && c !== 'hold' && c !== 'slide' && rnd() < airP * 1.6;
+    const sky = airP > 0 && airBeats < airMax && (!DENSE.has(c) || T >= 5 && c === 'chord16') && c !== 'hold' && c !== 'slide' && rnd() < airP * 1.6;
     if (sky) airBeats++;
     if (accent && c !== 'hold' && c !== 'slide') {
       hit(t, other(s), {
@@ -1989,7 +2014,7 @@ const beatQuestTechChart = (tech, songId, tier = 2, foe = false) => {
     });
     out.sort((a, z) => a.timeMs - z.timeMs || a.lane - z.lane);
   }
-  const level = [0, 28, 36, 44][T] + stars * 2;
+  const level = [0, 28, 36, 44, 50, 56][T] + stars * 2;
   const fx = beatQuestTechFx(tech, sec, T, foe, stars);
   return {
     notes: Object.freeze(out.map(n => Object.freeze(n))),
@@ -5177,7 +5202,7 @@ const BeatQuestRankSheet = ({
     onClick: () => setTab('depth')
   }, React.createElement("b", null, "深層"))), React.createElement("div", {
     className: "rank-h"
-  }, React.createElement("b", null, tab === 'boss' ? `${boss.name}へのダメージ` : '深層の最深到達階'), React.createElement("small", null, tab === 'boss' ? `${BEAT_QUEST_RANK_DIFF} の4ターンの合計・自己ベスト ${(st.rank && st.rank.week === week ? st.rank.best : 0).toLocaleString()}` : '装備とマスモンを育てて潜る')), rows === undefined ? React.createElement("p", {
+  }, React.createElement("b", null, tab === 'boss' ? `${boss.name}へのダメージ` : '深層の最深到達階'), React.createElement("small", null, tab === 'boss' ? `4ターンの合計 × 段の倍率・自己ベスト ${(st.rank && st.rank.week === week ? st.rank.best : 0).toLocaleString()}` : '装備とマスモンを育てて潜る')), rows === undefined ? React.createElement("p", {
     className: "cnt"
   }, React.createElement("small", null, "読み込み中")) : !rows || !rows.length ? React.createElement("p", {
     className: "cnt"
