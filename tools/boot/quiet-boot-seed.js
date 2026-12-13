@@ -91,8 +91,9 @@ const introStoryKeys = (except = []) => {
 // 「アカウント連携のおすすめ」(41-cloud-backup-ui.jsx の CloudLinkTip)も、HOME に入って2.5秒後・ほかの窓が無いときだけ出る一度きりの窓。
 //   oneTimeNoticeSeed にも同じ印がある(#9661)が、eventStorySeed だけを使う検査が多く、そちらで HOME のボタンに重なって止まっていた
 //   (2026-12-11 raid-jack-screen-browser-check・raid-jack-home-say-tap-check)。その窓を確かめる検査は except に 'cloud_link_tip' を入れる
+//   助手からのおすすめ(CloudLinkAssistantTip・mh_cloud_link_assistant_tip_seen_v1)も同じ。確かめる検査は except に 'cloud_link_assistant_tip'
 const eventStorySeed = ({ except = [] } = {}) => ({
-  content: `(() => { try { localStorage.setItem(${JSON.stringify(eventStoryKey())}, ${JSON.stringify(JSON.stringify(eventStoryIds().filter((id) => !except.includes(id))))}); ${introStoryKeys(except).map((k) => `localStorage.setItem(${JSON.stringify(k)}, 'true');`).join(' ')} ${except.includes('cloud_link_tip') ? '' : "if (localStorage.getItem('mh_cloud_link_tip_seen_v1') === null) localStorage.setItem('mh_cloud_link_tip_seen_v1', JSON.stringify({ v: 1, at: 1 }));"} } catch (e) {} })();`,
+  content: `(() => { try { localStorage.setItem(${JSON.stringify(eventStoryKey())}, ${JSON.stringify(JSON.stringify(eventStoryIds().filter((id) => !except.includes(id))))}); ${introStoryKeys(except).map((k) => `localStorage.setItem(${JSON.stringify(k)}, 'true');`).join(' ')} ${except.includes('cloud_link_tip') ? '' : "if (localStorage.getItem('mh_cloud_link_tip_seen_v1') === null) localStorage.setItem('mh_cloud_link_tip_seen_v1', JSON.stringify({ v: 1, at: 1 }));"} ${except.includes('cloud_link_assistant_tip') ? '' : "if (localStorage.getItem('mh_cloud_link_assistant_tip_seen_v1') === null) localStorage.setItem('mh_cloud_link_assistant_tip_seen_v1', JSON.stringify({ v: 1, at: 1 }));"} } catch (e) {} })();`,
 });
 
 // 起動直後に画面いっぱいへ出る「一度きりの案内」。押さずに進めないので、検査では出さない。
@@ -125,6 +126,8 @@ const ONE_TIME_NOTICE_SCRIPT = `(() => { try {
   if (localStorage.getItem('mh_card_auto_intro_seen_v1') === null) put('mh_card_auto_intro_seen_v1', true);
   // HOME で1回だけ出る「アカウント連携のおすすめ」(41-cloud-backup-ui.jsx の CloudLinkTip・2026-12-11)。検査の途中に開いて画面を覆うので、出したことにする
   if (localStorage.getItem('mh_cloud_link_tip_seen_v1') === null) put('mh_cloud_link_tip_seen_v1', { v: 1, at: 1 });
+  // 助手からのアカウント連携のおすすめ(41-cloud-backup-ui.jsx の CloudLinkAssistantTip・2026-12-13)。同じく出したことにする
+  if (localStorage.getItem('mh_cloud_link_assistant_tip_seen_v1') === null) put('mh_cloud_link_assistant_tip_seen_v1', { v: 1, at: 1 });
 } catch (e) {} })();`;
 
 const oneTimeNoticeSeed = () => ({ content: ONE_TIME_NOTICE_SCRIPT });

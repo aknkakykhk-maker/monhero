@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 2f707e0eb4af9baf
+// source-sha256: 6dee3fa47bfcff6d
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -88497,6 +88497,7 @@ function CloudBackupEntry() {
   }));
 }
 const CLOUD_LINK_TIP_KEY = 'mh_cloud_link_tip_seen_v1';
+let cloudLinkTipShownThisRun = false;
 const cloudLinkTipSeen = () => {
   try {
     return !!cloudParse(window.localStorage.getItem(CLOUD_LINK_TIP_KEY));
@@ -88526,6 +88527,7 @@ function CloudLinkTip() {
         v: 1,
         at: Date.now()
       }));
+      cloudLinkTipShownThisRun = true;
       setShow(true);
     }, 2500);
     return () => clearTimeout(t);
@@ -88568,6 +88570,91 @@ function CloudLinkTip() {
     style: JA_LABEL_STYLE,
     className: "text-[11px] font-bold leading-relaxed text-[var(--mh-muted)]"
   }, "あとからでも、設定の「データ引き継ぎ」→「アカウント連携」で連携できます。")));
+}
+const CLOUD_LINK_ASSISTANT_TIP_KEY = 'mh_cloud_link_assistant_tip_seen_v1';
+const CLOUD_LINK_ASSISTANT_TIP_LINES = Object.freeze({
+  mua: 'ねぇねぇ、アカウント連携ってもうした？ Google と連携しておくと自動で保存されて、機種変更しても、もし端末が壊れちゃっても続きから遊べるんだよ！ 設定の「データ引き継ぎ」→「アカウント連携」からできるからね♪',
+  kiki: 'アカウント連携はお済みでつか？ Google と連携しておくと自動で保存されて、機種変更や端末が壊れたときも、続きから遊べまつ。設定の「データ引き継ぎ」→「アカウント連携」からできまつよ。',
+  momosuke: 'ねぇ、アカウント連携ってした？ Google と連携しとくと自動で保存されて、機種変更しても端末が壊れちゃっても続きから遊べるんだよ♡ 設定の「データ引き継ぎ」→「アカウント連携」からできるからね！',
+  dra: 'アカウント連携はもうしたか？ Google と連携しておくと自動で保存されて、機種変更しても端末が壊れても続きから遊べるんだぞ。設定の「データ引き継ぎ」→「アカウント連携」からできるからな。えへへ',
+  atsu: 'アカウント連携ってもうした？ Google と連携しとくと自動で保存されるし、機種変更しても端末が壊れても続きから遊べるよ。設定の「データ引き継ぎ」→「アカウント連携」からできるからね笑',
+  kyuko: 'ほい！ アカウント連携ってもうしたぁ？ Google と連携しとくと自動で保存されて、機種変更しても端末が壊れても続きから遊べるよぉ。設定の「データ引き継ぎ」→「アカウント連携」からできるよ笑',
+  sorashido: 'アカウント連携はもうしましたか？ Google と連携しておくと自動で保存されて、機種変更しても端末が壊れても続きから遊べますよ！ 設定の「データ引き継ぎ」→「アカウント連携」からできます笑',
+  erubin: 'アカウント連携はもうしてあるかな？ Google と連携しておくと自動で保存されて、機種変更しても端末が壊れても続きから遊べるよ。設定の「データ引き継ぎ」→「アカウント連携」からできるから、よかったらしておこうか'
+});
+const cloudLinkAssistantTipShouldShow = () => {
+  try {
+    if (!CLOUD_BACKUP_PUBLIC_RELEASE || !CLOUD_BACKUP_NOTICE_RELEASE) return false;
+    if (cloudLinkTipShownThisRun || cloudReadSession()) return false;
+    if (cloudParse(window.localStorage.getItem(CLOUD_LINK_ASSISTANT_TIP_KEY))) return false;
+    if (cloudParse(window.localStorage.getItem('mh_onboarded')) !== true) return false;
+    return true;
+  } catch (_) {
+    return false;
+  }
+};
+function CloudLinkAssistantTip({
+  activeAssistant,
+  blocked = false
+}) {
+  const [show, setShow] = useState(false);
+  const [sheet, setSheet] = useState(false);
+  useEffect(() => {
+    if (blocked || show || !cloudLinkAssistantTipShouldShow()) return undefined;
+    const t = setTimeout(() => {
+      if (!cloudLinkAssistantTipShouldShow()) return;
+      if (document.querySelector('.mh-msheet, [role="dialog"][aria-modal="true"]')) return;
+      cloudLsSet(CLOUD_LINK_ASSISTANT_TIP_KEY, JSON.stringify({
+        v: 1,
+        at: Date.now()
+      }));
+      setShow(true);
+    }, 3000);
+    return () => clearTimeout(t);
+  }, [blocked, show]);
+  if (sheet) return React.createElement(CloudBackupSheet, {
+    onClose: () => setSheet(false)
+  });
+  if (!show) return null;
+  const who = activeAssistant || (typeof assistantById === 'function' ? assistantById('mua') : null);
+  const line = CLOUD_LINK_ASSISTANT_TIP_LINES[who && who.id] || CLOUD_LINK_ASSISTANT_TIP_LINES.mua;
+  const accent = who && who.accent || '#f472b6';
+  return React.createElement(ModalSheet, {
+    title: "アカウント連携のおすすめ",
+    label: "アカウント連携のおすすめ",
+    onClose: () => setShow(false),
+    dataProps: {
+      'data-cloud-link-assistant-tip': who ? who.id : '1'
+    },
+    footer: React.createElement("div", {
+      className: "flex gap-2 w-full"
+    }, React.createElement(PlateButton, {
+      thin: true,
+      className: "flex-1",
+      "data-cloud-link-assistant-tip-later": true,
+      onClick: () => setShow(false)
+    }, "あとで"), React.createElement(PlateButton, {
+      className: "flex-1",
+      "data-cloud-link-assistant-tip-go": true,
+      onClick: () => {
+        setShow(false);
+        setSheet(true);
+      }
+    }, "連携する ▶"))
+  }, React.createElement("div", {
+    className: "flex items-end gap-2"
+  }, who && React.createElement(AssistantFace, {
+    who: who,
+    size: 64,
+    accent: accent,
+    expression: "happy"
+  }), React.createElement("div", {
+    className: "min-w-0 flex-1 rounded-2xl border-2 bg-slate-900 p-3 text-[13px] font-bold leading-relaxed text-white",
+    style: {
+      borderColor: accent,
+      ...(typeof bubbleWrapStyle === 'function' ? bubbleWrapStyle() : {})
+    }
+  }, typeof bubbleWrap === 'function' ? bubbleWrap(line) : line)));
 }
 const ATSUTOOL_URL = 'atsutool/index.html';
 const atsutoolSrc = () => {
@@ -390502,6 +390589,9 @@ function MonsterHeroGame() {
         openFriends(null);
       },
       onLater: () => setFriendNoticeDismissed((friendRequestInfo.ids || []).join(','))
+    }), gameState === 'HOME' && typeof CloudLinkAssistantTip === 'function' && React.createElement(CloudLinkAssistantTip, {
+      activeAssistant: activeAssistant,
+      blocked: quickGuideBusy || !!rhythmEventStoryPending || !!successScreenOpen || !!rhythmHellGuide || !!xmasNovelOpen || RELEASE_FLAGS.friends === true && friendRequestInfo.count > 0 && friendNoticeDismissed !== (friendRequestInfo.ids || []).join(',')
     }), assistantUnlockNoticeNode(gameState === 'PROFILE' ? 'profile' : gameState === 'HOME' ? 'home' : null), EVENT_REPLAY_RELEASE_FLAGS.monsucStoryEp2 && monsucStorySkip && monsucStorySkip.skippedAt > 0 && !monsucStorySkip.shownAt && bootPhase === 'GAME' && gameState === 'HOME' && !eventReplay && !rhythmEventStoryPending && !rhythmHellGuide && !dailyMasuAdvice && !successScreenOpen && updateGuideQueue.length === 0 && (() => {
       const who = assistantById('mua');
       if (!who) return null;
