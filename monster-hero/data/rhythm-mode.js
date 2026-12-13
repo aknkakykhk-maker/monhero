@@ -103816,7 +103816,7 @@ const rhythmBuildCanvasRenderer=()=>{
   //   次の演奏の warmSprites で同じ絵を焼き直していた(1回あたり canvas 約40枚)。鍵は種類・色・画素密度で、ノーツの形と色の組を
   //   変えると描き手ごと作り直される(rhythmSetNotePalette / rhythmSetNoteShape)ので、同じ描き手の中なら焼き上がりは同じ。
   //   演奏の始まり(attach)で読む見た目の設定が前と違えば捨てて焼き直す。release のあと SPRITE_IDLE_MS 次の演奏が来なければ捨てる
-  const SPRITE_IDLE_MS=90000;let spriteSig='',spriteIdleTimer=0;
+  try{(window.__mhMemHeldLate=window.__mhMemHeldLate||[]).push(['演奏の光の絵',()=>{let n=0;for(const v of sprites.values())n+=(typeof MEM_HELD!=='undefined'?MEM_HELD.canvasBytes(v):0);return n;}]);}catch(e){}/* 手放せる持ち物の数え(数えるだけ・本体より先に読まれるので、本体の 24-crash-watch.jsx が受け取って MEM_HELD へ登録する) */const SPRITE_IDLE_MS=90000;let spriteSig='',spriteIdleTimer=0;
   const spriteHold=()=>{if(spriteIdleTimer){clearTimeout(spriteIdleTimer);spriteIdleTimer=0;}};
   const roundRectPath=(c,x,y,w,h,r)=>{
     const rr=Math.max(0,Math.min(r,w/2,h/2));

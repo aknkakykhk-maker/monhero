@@ -249,6 +249,17 @@ const beatQuestCarryStop = () => {
   if (BEAT_QUEST_CARRY.timer) { clearTimeout(BEAT_QUEST_CARRY.timer); BEAT_QUEST_CARRY.timer = 0; }
   if (a && typeof a.stop === 'function') { try { a.stop(); } catch (_) { /* 止められなくても先へ進む */ } }
 };
+// 次の番の演奏が技の区間を鳴らし始めた時に、預かっていた曲を短く消してから止める(いきなり止めると曲が「飛んだ」ように聞こえる)
+const BEAT_QUEST_CARRY_FADE_MS = 220;
+const beatQuestCarryFade = (ms) => {
+  const a = BEAT_QUEST_CARRY.audio;
+  if (!a || typeof a.fadeOut !== 'function') { beatQuestCarryStop(); return; }
+  BEAT_QUEST_CARRY.audio = null;
+  if (BEAT_QUEST_CARRY.timer) { clearTimeout(BEAT_QUEST_CARRY.timer); BEAT_QUEST_CARRY.timer = 0; }
+  let faded = false; try { faded = a.fadeOut(ms) === true; } catch (_) { /* 消せなければすぐ止める */ }
+  const stop = () => { try { a.stop(); } catch (_) { /* 止められなくても先へ進む */ } };
+  if (faded) setTimeout(stop, Math.max(0, Number(ms) || 0) + 40); else stop();
+};
 const beatQuestCarrySong = (audio) => {
   beatQuestCarryStop();
   if (!audio || typeof audio.stop !== 'function') return false;
@@ -257,12 +268,35 @@ const beatQuestCarrySong = (audio) => {
   return true;
 };
 
+// 演奏の部品が初めて作る物を、手が空いた時に1つずつ先に作る(戦いの画面から呼ぶ・1回だけ)。返り値は片付け
+const BEAT_QUEST_WARM = { done: false };
+const beatQuestWarmPlay = () => {
+  if (BEAT_QUEST_WARM.done || typeof window === 'undefined') return undefined;
+  const jobs = [];
+  if (typeof RHYTHM_NOTE_SE_RUNTIME !== 'undefined' && RHYTHM_NOTE_SE_RUNTIME && typeof RHYTHM_NOTE_SE_RUNTIME.prepare === 'function') jobs.push(() => RHYTHM_NOTE_SE_RUNTIME.prepare());
+  if (typeof RHYTHM_FLICK_PLUME !== 'undefined' && RHYTHM_FLICK_PLUME && RHYTHM_FLICK_PLUME.rgb && typeof rhythmFlickImage === 'function') {
+    Object.values(RHYTHM_FLICK_PLUME.rgb).forEach((rgb) => { jobs.push(() => rhythmFlickImage('plume', rgb)); jobs.push(() => rhythmFlickImage('wisp', rgb)); });
+  }
+  let timer = 0, idle = 0, k = 0;
+  const ric = typeof window.requestIdleCallback === 'function' ? window.requestIdleCallback.bind(window) : null;
+  const next = () => {
+    timer = 0; idle = 0;
+    if (k >= jobs.length) { BEAT_QUEST_WARM.done = true; return; }
+    try { jobs[k++](); } catch (_) { /* 作れなくても演奏の部品が後で作る */ }
+    timer = setTimeout(() => { if (ric) idle = ric(next, { timeout: 1500 }); else next(); }, 120);
+  };
+  timer = setTimeout(() => { if (ric) idle = ric(next, { timeout: 1500 }); else next(); }, 900); // 戦いの画面の入りの動きが済んでから
+  return () => { if (timer) clearTimeout(timer); if (idle && typeof window.cancelIdleCallback === 'function') window.cancelIdleCallback(idle); };
+};
+
 // ── 攻撃の場面(r1211-036)。短い譜面から戻った直後に、全身の絵が動いて技を放ち、効果が敵に当たり、数字と体力の帯が出るまでを1つの流れで見せる ──
 // 叩いた成績(判定の数)が光になって技を出す子へ集まる → 型ごとの大きな動き(構える・踏み込む・跳ぶ・揺れる・連打)→ 効果が飛ぶ
 // → 当たった所で爆発・飛び散る粒・画面全体の光と揺れ → 数字が数え上がって最後にドン → 体力の帯は残像を残して減る。
 // 会心・成績95%以上は、切り込みの絵と背景の色変わり。成績が良いほど揺れと光が大きい。音は BEAT_QUEST_SCENE_SE(社長「もっと派手に」「無音になるの？」)。押すと飛ばせる
 const BEAT_QUEST_SCENE_MS = 2400;
 const BEAT_QUEST_SCENE_SEEN = { key: '' }; // 同じ番の場面は1回だけ(画面を開き直しても出し直さない)
+// JUST MARVELOUS の玉の色(MARVELOUS の金よりも白く明るい)
+const BEAT_QUEST_JUST_COLOR = '#fffbe6';
 const BEAT_QUEST_JUDGE_COLOR = Object.freeze({ MARVELOUS: '#fde047', EXCELLENT: '#f9a8d4', GREAT: '#7dd3fc', GOOD: '#a7f3d0', BAD: '#94a3b8', MISS: '#475569' });
 const BEAT_QUEST_SCENE_FX = Object.freeze({ sure: 'holy-glow', crit: 'slash-cyan', heavy: 'toon-star', drain: 'leaf-green', eco: 'toon-star' });
 // フィニッシュの見た目を技ごとに替える表(社長 12/13「フィニッシュだけ専用画面でもいいんじゃない？専用技の演出と一緒に」)。
@@ -488,13 +522,14 @@ const BEAT_QUEST_TURN_LIVE = { q: null, unit: 0, dealt: 0, n: 0, w: 0, logAt: -1
 // ターン制の演奏の間は、曲の準備中の「LOADING…」を出さない(戦いの画面からつなぎ目なく入る・r1213-001 社長「シームレスに」)。30-rhythm-play.jsx が読む
 const beatQuestQuietLoading = () => !!BEAT_QUEST_TURN_LIVE.playing;
 const beatQuestTurnLiveStart = (q, logAt) => { Object.assign(BEAT_QUEST_TURN_LIVE, { q, unit: Number(q && q.unit) || 0, dealt: 0, n: 0, w: 0, logAt }); };
-const beatQuestTurnOnJudge = (q, judgment) => {
+// precise … JUST MARVELOUS(演奏の部品の preciseHit)。玉と数字をいちばん大きく見せる(#9903 で JUST MARVELOUS がいちばん強くなった)
+const beatQuestTurnOnJudge = (q, judgment, precise = false) => {
   const L = BEAT_QUEST_TURN_LIVE; if (L.q !== q) beatQuestTurnLiveStart(q, L.logAt);
   const W = q && q.habit === 'sure' ? BEAT_QUEST_RATE_W_SURE : BEAT_QUEST_RATE_W;
   const w = Number(W[judgment]) || 0;
   L.n += 1; L.w += w;
   const v = q && !q.foe ? L.unit * w : 0; L.dealt += v;
-  if (typeof L.on === 'function') { try { L.on(judgment, v); } catch (_) { /* 光が出せなくても演奏は止めない */ } }
+  if (typeof L.on === 'function') { try { L.on(judgment, v, !!precise && judgment === 'MARVELOUS'); } catch (_) { /* 光が出せなくても演奏は止めない */ } }
 };
 // 1ターンの演奏の分け方(フィニッシュ・合計の札が読む)。log … そのターンの記録
 //   ターンを終えるとき(beatQuestTurnDone)に、記録へ nd(ノーツで与えた分)・nn(叩いた数)を書いてある
@@ -633,6 +668,7 @@ const BEAT_QUEST_VIEW_CSS = `
 .bqv-front .bqv-fx i,.bqv-front .bqv-fx b{will-change:transform,opacity}
 .bqv-front .bqv-fx i{position:absolute;left:0;top:0;width:16px;height:16px;margin:-8px 0 0 -8px;border-radius:999px;opacity:0;background:radial-gradient(circle,#fff 0 28%,var(--c,#67e8f9) 52%,rgba(255,255,255,0) 72%)}
 .bqv-front .bqv-fx b{position:absolute;left:0;top:0;opacity:0;font-size:16px;font-weight:900;color:#fff;text-shadow:0 2px 0 #7c2d12;font-variant-numeric:tabular-nums;white-space:nowrap}
+.bqv-front .bqv-fx b[data-just]{color:#fef08a;text-shadow:0 2px 0 #7c2d12,0 0 6px rgba(255,255,255,.9)}
 main[data-rhythm-quest-back],main[data-rhythm-quest-back] [data-rhythm-play-area]{background:none!important}
 main[data-rhythm-quest-back] [data-rhythm-play-area]::before{opacity:.8}
 main[data-rhythm-quest-back] [data-rhythm-lane-svg]>polygon:first-of-type{fill-opacity:.6}
@@ -879,21 +915,21 @@ const BeatQuestPlayFront = ({ quest }) => {
     const party = main ? main.querySelector('[data-beat-quest-back] .bqv-party') : null;
     let ko = 0, kn = 0; const hp0 = b.foe.hp, max = Math.max(1, b.foe.hpMax); const anims = [];
     const keep = (a) => { anims.push(a); if (anims.length > 24) { const x = anims.shift(); try { x.cancel(); } catch (_) { /* もう終わっている */ } } };
-    BEAT_QUEST_TURN_LIVE.on = (judgment, v) => {
-      const L = BEAT_QUEST_TURN_LIVE; const color = BEAT_QUEST_JUDGE_COLOR[judgment] || '#fff';
+    BEAT_QUEST_TURN_LIVE.on = (judgment, v, just = false) => {
+      const L = BEAT_QUEST_TURN_LIVE; const color = just ? BEAT_QUEST_JUST_COLOR : BEAT_QUEST_JUDGE_COLOR[judgment] || '#fff';
       const rr = root.getBoundingClientRect();
       const hero = heroEls.length ? heroEls[L.n % heroEls.length] : party;
       const tgt = quest.foe ? hero : art; const src = quest.foe ? art : hero; if (!tgt || typeof tgt.animate !== 'function') return;
       const ctr = (el) => { const r = el.getBoundingClientRect(); return [r.left - rr.left + r.width / 2, r.top - rr.top + r.height * 0.55, r]; };
       const [tx, ty, t] = ctr(tgt); const [fromX, fromY] = src ? ctr(src) : [rr.width / 2, rr.height - 90];
-      const good = judgment !== 'MISS' && judgment !== 'BAD', amp = judgment === 'MARVELOUS' ? 1 : judgment === 'EXCELLENT' ? 0.85 : judgment === 'GREAT' ? 0.65 : 0.45;
+      const good = judgment !== 'MISS' && judgment !== 'BAD', amp = just ? 1.25 : judgment === 'MARVELOUS' ? 1 : judgment === 'EXCELLENT' ? 0.85 : judgment === 'GREAT' ? 0.65 : 0.45;
       // 攻める子が前へ出る・受ける側がひるむ(判定が良いほど大きく)。防げた時は味方がその場で受け止める
       if (good && src && typeof src.animate === 'function') keep(src.animate([{ transform: 'translateX(0)' }, { transform: `translateX(${quest.foe ? 10 : -14 * amp}px)` }, { transform: 'translateX(0)' }], { duration: 200, easing: 'ease-out' }));
       if (good && !quest.foe) keep(tgt.animate([{ transform: 'translateX(0)' }, { transform: `translateX(${-8 * amp}px) scale(${1 - 0.04 * amp})`, offset: 0.4 }, { transform: 'translateX(0)' }], { duration: 260, delay: 300, easing: 'ease-out' }));
       if (quest.foe && !good) keep(tgt.animate([{ transform: 'translateX(0)' }, { transform: 'translateX(10px)', offset: 0.4 }, { transform: 'translateX(0)' }], { duration: 260, delay: 300, easing: 'ease-out' }));
       if (judgment !== 'MISS' && judgment !== 'BAD') {
         const o = orbs[ko++ % orbs.length];
-        if (o) { o.style.setProperty('--c', quest.foe ? '#7dd3fc' : color); const sz = judgment === 'MARVELOUS' ? 1.3 : judgment === 'EXCELLENT' ? 1.1 : judgment === 'GREAT' ? 0.9 : 0.7;
+        if (o) { o.style.setProperty('--c', quest.foe ? '#7dd3fc' : color); const sz = just ? 1.7 : judgment === 'MARVELOUS' ? 1.3 : judgment === 'EXCELLENT' ? 1.1 : judgment === 'GREAT' ? 0.9 : 0.7;
           // 敵のターンで防げた時は、玉が味方の手前で止まって弾ける(盾)
           const ex = quest.foe ? fromX + (tx - fromX) * 0.82 : tx, ey = quest.foe ? fromY + (ty - fromY) * 0.82 : ty;
           keep(o.animate([{ transform: `translate(${fromX}px,${fromY}px) scale(${sz})`, opacity: 1 }, { transform: `translate(${ex}px,${ey}px) scale(${sz * 0.7})`, opacity: 1, offset: 0.85 }, { transform: `translate(${ex}px,${ey}px) scale(${sz * (quest.foe ? 2.6 : 1.6)})`, opacity: 0 }], { duration: 380, easing: 'ease-in' })); }
@@ -902,13 +938,15 @@ const BeatQuestPlayFront = ({ quest }) => {
         const n = nums[kn++ % nums.length];
         const nx = tx - 12, ny = t.top - rr.top + 10;
         if (n) { n.textContent = String(Math.max(1, Math.round(v))); const dx = ((L.n * 29) % 40) - 20;
-          keep(n.animate([{ transform: `translate(${nx + dx}px,${ny + 10}px) scale(.6)`, opacity: 0 }, { transform: `translate(${nx + dx}px,${ny}px) scale(1)`, opacity: 1, offset: 0.25 }, { transform: `translate(${nx + dx}px,${ny - 8}px) scale(1)`, opacity: 0 }], { duration: 700, delay: 300, easing: 'ease-out', fill: 'backwards' })); }
+          // 数字の大きさも判定の順(JUST MARVELOUS がいちばん大きく、色も替える)
+          const ns = just ? 1.5 : judgment === 'MARVELOUS' ? 1.15 : judgment === 'EXCELLENT' ? 1 : 0.85; if (just) n.dataset.just = '1'; else delete n.dataset.just;
+          keep(n.animate([{ transform: `translate(${nx + dx}px,${ny + 10}px) scale(${0.6 * ns})`, opacity: 0 }, { transform: `translate(${nx + dx}px,${ny}px) scale(${ns})`, opacity: 1, offset: 0.25 }, { transform: `translate(${nx + dx}px,${ny - 8}px) scale(${ns})`, opacity: 0 }], { duration: 700, delay: 300, easing: 'ease-out', fill: 'backwards' })); }
         const left = Math.max(0, hp0 - Math.round(L.dealt));
         if (hpBar) hpBar.style.width = `${(left / max) * 100}%`;
         if (hpNum) hpNum.textContent = left.toLocaleString();
         if (runB) runB.textContent = Math.round(L.dealt).toLocaleString();
       }
-      if (quest.foe && runB && L.n > 0 && typeof beatQuestEffOf === 'function') runB.textContent = `${Math.round(beatQuestEffOf(L.w / L.n) * 100)}%`;
+      if (quest.foe && runB && L.n > 0 && typeof beatQuestGuardEff === 'function') runB.textContent = `${Math.round(beatQuestGuardEff(L.w / L.n, quest.stars) * 100)}%`; // 敵の技の★で防ぎにくさが変わる
     };
     return () => { BEAT_QUEST_TURN_LIVE.on = null; anims.forEach((a) => { try { a.cancel(); } catch (_) { /* もう終わっている */ } }); };
   }, [quest, wide]);
@@ -1173,7 +1211,7 @@ const BeatQuestBattle = ({ st, onBack, onPlay }) => {
     if (!foe) { const l = beatQuestTry(b, 'ally', now.i, { rate: 1, base: 0, crit: false, marv: 0, full: false }, tech.id); if (l && l.k === 'ally') unit = (l.v / 1.5) / Math.max(1, n); }
     // firstAt … 最初のノーツの曲の時刻(遊び方の案内が「最初のノーツの2拍前」に吹き出しを出すのに読む)
     const firstAt = n ? Math.min(...ts.chart.notes.map((x) => Number(x.timeMs) || 0)) : 0;
-    const quest = { turn: true, atMs: ts.atMs, firstAt, beatMs: ts.chart.section ? ts.chart.section.beatMs : 0, techId: foe ? null : tech.id, techName: tech.name, habit: tech.habit || '', unit, label, foe: !!foe, face: beatQuestFaceSrc(who.sp) };
+    const quest = { turn: true, atMs: ts.atMs, firstAt, beatMs: ts.chart.section ? ts.chart.section.beatMs : 0, techId: foe ? null : tech.id, techName: tech.name, habit: tech.habit || '', stars: beatQuestTechStars(tech), unit, label, foe: !!foe, face: beatQuestFaceSrc(who.sp) };
     beatQuestTurnLiveStart(quest, b.log.length);
     // 押した操作の中で演奏を始める(iPhone は押した操作の中でないと曲を鳴らせない)。つなぎ目は、演奏の奥に敷く戦いの画面が「くっきり → 薄く」動いて作る
     onPlay(ts.song, difficulty, { damageScale: 1, quest });
@@ -1198,6 +1236,9 @@ const BeatQuestBattle = ({ st, onBack, onPlay }) => {
     if (typeof beatQuestBakeArt !== 'function') return;
     b.members.forEach((m) => { if (m && Array.isArray(m.colors) && m.colors.some(Boolean)) beatQuestBakeArt('body', m.sp, m.colors, 280).catch(() => {}); });
   }, [b.members.map((m) => m.sp).join('|')]);
+  // 技を押した瞬間に演奏の部品が初めて作っていた物(叩く音の作り置き・フリックの炎の絵)を、戦いの画面で手が空いた時に先に作る。
+  //   測ると押した瞬間の1つの長い仕事(約0.3秒)のうち約0.13秒がこの2つだった(2026-12-13・ターン制の初めての技)。どちらも全体に残る作り置きで、演奏を始めれば必ず作る物なので増えない
+  React.useEffect(() => beatQuestWarmPlay(), []);
   // 演奏から戻ったら、フィニッシュのあとに敵と味方が左右から戻る
   const [entering, setEntering] = React.useState(false);
   React.useEffect(() => { if (!entering) return undefined; const t = setTimeout(() => setEntering(false), 400); return () => clearTimeout(t); }, [entering]);

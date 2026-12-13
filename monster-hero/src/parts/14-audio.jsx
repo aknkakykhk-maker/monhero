@@ -1224,10 +1224,14 @@ const Audio_ = (() => {
       // atMs … 曲の途中から鳴らす(観戦で、見ている画面の位置から流す。2026-11-15 r1115-190)。既定は頭から
       const atSeconds=Math.max(0,(Number(options?.atMs)||0)/1000);
       if(autoStart){const at=atSeconds<duration?atSeconds:0;await prepareAt(at);startSource(at);}
+      // autoStart:false で atMs があるときは、その位置の区切りを先に広げておき、start() でそこから鳴らす
+      // (ビートクエストの技の区間。頭から鳴らしてから seek すると、曲の頭が一瞬鳴り、区切りを広げるあいだ無音になって「飛んだ」ように聞こえた・2026-12-13)
+      const startAt=!autoStart&&atSeconds>0&&atSeconds<duration?atSeconds:0;
+      if(startAt>0)await prepareAt(startAt);
       return {
-        // autoStart:false で用意したぶんを、頭から鳴らし始める。
+        // autoStart:false で用意したぶんを鳴らし始める(atMs があればその位置から・無ければ頭から)。
         // すでに鳴っている・止めたあとなら何もしない(二重に鳴らさない)
-        start:()=>{if(playing||stopped||naturallyEnded)return playing;return startSource(0);},
+        start:()=>{if(playing||stopped||naturallyEnded)return playing;return startSource(startAt);},
         started:()=>playing,
         songTimeMs:()=>songTimeSeconds()*1000,
         // 元の時計(なめらかにする前)。診断で「止まったコマ」を数えるためだけに使う(2026-11-11。画面・判定は songTimeMs のまま)
@@ -1407,6 +1411,15 @@ const Audio_ = (() => {
       return Math.round(b / 1048576);
     } catch (e) { return null; }
   };
+  // 手放せる持ち物の数え(10-core.jsx の MEM_HELD・数えるだけ)。曲・効果音・そのほかの解いた音と、区切って鳴らす曲の mp3 の中身
+  try {
+    const sumOf = (keys) => keys.reduce((sum, u) => sum + bufferBytes(buffers.get(u)), 0);
+    MEM_HELD.add('音・曲', () => sumOf(songBufferOrder) + sumOf(lightOrder));
+    MEM_HELD.add('音・効果音', () => sumOf(seBufferOrder));
+    MEM_HELD.add('音・そのほか', () => { let all = 0; for (const b of buffers.values()) all += bufferBytes(b); return Math.max(0, all - sumOf(songBufferOrder) - sumOf(lightOrder) - sumOf(seBufferOrder)); });
+    MEM_HELD.add('音・区切りの音', () => { let n = 0; for (const m of liveLongChunks) for (const c of m.values()) n += bufferBytes(c && c.buffer); return n; });
+    MEM_HELD.add('音・区切る曲の中身', () => { let n = 0; for (const m of [longSongBytes, forcedSongBytes, bgmLongBytes]) for (const e of m.values()) n += (e && e.bytes && e.bytes.byteLength) || 0; return n; });
+  } catch (e) {}
   const diagnose = () => {
     const ctx = audioCtx;
     let toneState = 'none';

@@ -46,7 +46,7 @@ check('リスタートは新run生成・入力と音声を破棄',game.includes(
 &&/disposeRun\(\);(?:rhythmSongPrepSignal\(true,song\.songId\);)?setLifeDownCount\(0\);setView\(\{\.\.\.initialView\(\),status:'loading'\}\);hudRef\.current\.set\(rhythmHudInitial\(\)\);/.test(game)
 // 2026-10-10 曲が始まる前に曲名とジャケットを出す幕(#2643)が、表示を戻す所と音を用意する所の間に入った(約930文字・10行)。
 // 見張りたいのは「表示を初期値へ戻してから、鳴らし始めない形で音を用意する」順番なので、間の長さだけ広げる(順番の確かめ方は変えない)
-&&/hudRef\.current\.set\(rhythmHudInitial\(\)\);[\s\S]{0,1500}?const audio=await Audio_\.startRhythmTrack\(song\.bgmTrackId,settings\.bgmVolume,\{autoStart:false,chunked:song\.chunkAudio===true\}\)/.test(game));
+&&/hudRef\.current\.set\(rhythmHudInitial\(\)\);[\s\S]{0,1500}?const audio=await Audio_\.startRhythmTrack\(song\.bgmTrackId,settings\.bgmVolume,\{autoStart:false,chunked:song\.chunkAudio===true(?:,\.\.\.\(questAtMs>0\?\{atMs:questAtMs\}:\{\}\))?\}\)/.test(game));
 // どこから始めたプレイかを from で持つようにしたので 'debug' が付く(2026-09-05)。
 // 2026-10-11 古い縦の一覧を外し、デバッグの演奏は全解放の曲えらびの「決定」から始める(from:'proto'・戻り先つき)。
 // 音を鳴らし始めるのがボタンのonClick経路のまま(自動クリックを挟んでいない)ことは変わらない
