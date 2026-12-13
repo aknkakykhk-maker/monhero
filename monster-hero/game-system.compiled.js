@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 4e4ef06f29e95bd2
+// source-sha256: 8a42da4f7c3c6cb6
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -136874,9 +136874,16 @@ const RhythmBeatHubScreen = ({
     draggable: false
   }), React.createElement("span", null, React.createElement("small", null, "今週のボスの曲"), React.createElement("b", null, boss.name), React.createElement("em", null, song ? song.displayName : ''), weak ? React.createElement("i", {
     style: {
-      background: weak.color
+      display: 'inline-flex',
+      alignItems: 'center',
+      gap: 4,
+      background: '#1e1a36',
+      color: '#e2e8f0'
     }
-  }, "弱点 ", weak.label) : null)), React.createElement("div", {
+  }, "弱点", React.createElement(BeatQuestElementIcon, {
+    el: boss.weak,
+    size: 14
+  })) : null)), React.createElement("div", {
     "data-rhythm-hub-party": true,
     className: "mhbh-party"
   }, q.party.members.map((m, i) => {
@@ -136901,11 +136908,16 @@ const RhythmBeatHubScreen = ({
       className: "art"
     }), React.createElement("span", {
       className: "plate"
-    }, React.createElement("b", null, beatQuestMonName(m.sp)), React.createElement("small", null, React.createElement("i", {
+    }, React.createElement("b", null, beatQuestMonName(m.sp)), React.createElement("small", {
       style: {
-        background: el.color
+        display: 'inline-flex',
+        alignItems: 'center',
+        gap: 4
       }
-    }), el.label, " Lv.", lv.lv), React.createElement(BeatQuestStatRow, {
+    }, "Lv.", lv.lv, React.createElement(BeatQuestElementIcon, {
+      el: ms.el,
+      size: 14
+    })), React.createElement(BeatQuestStatRow, {
       s: ms
     })));
   }))), React.createElement(PlateButton, {
@@ -137116,9 +137128,16 @@ const BeatQuestScreen = ({
   }, React.createElement("small", null, "今週のボス"), React.createElement("b", null, boss.name), React.createElement("span", null, song ? song.displayName : ''), el ? React.createElement("span", {
     className: "weak",
     style: {
-      background: el.color
+      display: 'inline-flex',
+      alignItems: 'center',
+      gap: 4,
+      background: '#1e1a36',
+      color: '#e2e8f0'
     }
-  }, "弱点 ", el.label) : null), React.createElement("ul", {
+  }, "弱点", React.createElement(BeatQuestElementIcon, {
+    el: boss.weak,
+    size: 14
+  })) : null), React.createElement("ul", {
     "data-beat-quest-boss-what": true,
     className: "what"
   }, React.createElement("li", null, React.createElement("b", null, "週替わり"), React.createElement("small", null, "あと", beatQuestWeekDaysLeft(), "日")), React.createElement("li", null, React.createElement("b", null, "全員同じボス"), React.createElement("small", null, "ダメージで順位")), React.createElement("li", null, React.createElement("b", null, "倒すと"), React.createElement("small", null, "覚醒の魂(週3つ)")))), React.createElement("div", {
@@ -137139,7 +137158,16 @@ const BeatQuestScreen = ({
     }, BEAT_QUEST_POS_LABEL[i], "のレーン"), React.createElement(BeatQuestMemberArt, {
       m: m,
       color: e.color
-    }), React.createElement("b", null, m.name || beatQuestMonName(m.sp)), React.createElement("small", null, "Lv.", lv.lv, " ", e.label), React.createElement(BeatQuestStatRow, {
+    }), React.createElement("b", null, m.name || beatQuestMonName(m.sp)), React.createElement("small", {
+      style: {
+        display: 'inline-flex',
+        alignItems: 'center',
+        gap: 4
+      }
+    }, "Lv.", lv.lv, React.createElement(BeatQuestElementIcon, {
+      el: s.el,
+      size: 14
+    })), React.createElement(BeatQuestStatRow, {
       s: s
     }), React.createElement("span", {
       className: "bar"
