@@ -403,7 +403,8 @@ const beatQuestElTable = () => (typeof BEAT_QUEST_ELEMENTS === 'object' && BEAT_
 const beatQuestElOf = (sp) => { const s = typeof beatQuestSpeciesOf === 'function' ? beatQuestSpeciesOf(sp) : null; return s && s.el ? s.el : ''; };
 // 属性の相性(社長 12/13「属性で相性を作る」)。数字は専用武器の設計と一緒に決めるので、いまは表が空(印の場所だけ作ってある)。
 //   書き方 { wind: 'earth' } … 風は土に強い(得意)。逆向きは苦手
-const BEAT_QUEST_EL_GOOD = Object.freeze({});
+//   光と闇はお互いに得意(社長 12/13)。4属性どうしは未定(専用武器の設計と一緒に決める)。種族の属性の付け方はまだ4属性だけ
+const BEAT_QUEST_EL_GOOD = Object.freeze({ light: 'dark', dark: 'light' });
 const beatQuestElVs = (a, d) => (!a || !d ? '' : BEAT_QUEST_EL_GOOD[a] === d ? 'good' : BEAT_QUEST_EL_GOOD[d] === a ? 'bad' : '');
 const beatQuestElWeak = (d) => Object.keys(BEAT_QUEST_EL_GOOD).filter((a) => BEAT_QUEST_EL_GOOD[a] === d);
 // 属性のマーク(共通の部品 BeatQuestElementIcon・39-beat-quest.jsx)。s … 小さい(16px)

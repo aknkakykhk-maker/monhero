@@ -23,16 +23,21 @@ const BEAT_QUEST_ELEMENTS = Object.freeze({
   water: Object.freeze({ id: 'water', label: '水', color: '#60a5fa' }),
   wind: Object.freeze({ id: 'wind', label: '風', color: '#4ade80' }),
   earth: Object.freeze({ id: 'earth', label: '土', color: '#facc15' }),
+  // 光と闇(社長 12/13「闇と光もついかできる？」)。光と闇はお互いに得意・4属性との間は得意も苦手も無い
+  light: Object.freeze({ id: 'light', label: '光', color: '#fde68a' }),
+  dark: Object.freeze({ id: 'dark', label: '闇', color: '#a855f7' }),
 });
 const BEAT_QUEST_WEAK_MUL = 1.3;
 // 属性のマーク(社長 12/13「属性も見た目わかりやすくシンプルにしてね。火のマークとか」)。字ではなく形で見分ける。
-//   火=炎・水=しずく・風=渦・土=岩。色は1色ずつ・線の少ない形。画像ファイルは増やさず図形で描く(16px でも見分けがつく)。
+//   火=炎・水=しずく・風=渦・土=岩・光=輝き・闇=三日月。色は1色ずつ・線の少ない形。画像ファイルは増やさず図形で描く(16px でも見分けがつく)。
 //   ゲーム全体で同じ物を使う(戦いの画面・マスモン選びの札・属性で絞るつまみ・装備の刻印)。label … 字を右に小さく添える
 const BEAT_QUEST_EL_MARK = Object.freeze({
   fire: Object.freeze({ color: '#ef4444', d: 'M12 2.5c.6 3.6 3.2 5.2 4.6 7.6 1.9 3.2.6 9.4-4.6 9.4S5.5 13.3 7.4 10c.8-1.4 1.6-2.2 1.8-4 1.3 1 1.7 2.4 1.7 3.8C12.6 8 12.9 5.6 12 2.5z' }),
   water: Object.freeze({ color: '#3b82f6', d: 'M12 2.5S5.5 10 5.5 14.6a6.5 6.5 0 0 0 13 0C18.5 10 12 2.5 12 2.5z' }),
   wind: Object.freeze({ color: '#22c55e', stroke: 'M3.5 9h10.5a3.2 3.2 0 1 0-3.2-3.2M3.5 13.5h14a3.2 3.2 0 1 1-3.2 3.2M3.5 18h6' }),
   earth: Object.freeze({ color: '#b7791f', d: 'M2.5 19.5 6.5 9l4.5-4 4 3 2 3.5 4.5 8z' }),
+  light: Object.freeze({ color: '#fde68a', d: 'M12 1.5c.9 5.6 3.6 8.6 9.5 10.5-5.9 1.9-8.6 4.9-9.5 10.5-.9-5.6-3.6-8.6-9.5-10.5 5.9-1.9 8.6-4.9 9.5-10.5z' }),
+  dark: Object.freeze({ color: '#a855f7', d: 'M15.5 2.8A9.5 9.5 0 1 0 21.2 16 7.6 7.6 0 0 1 15.5 2.8z' }),
 });
 const BeatQuestElementIcon = ({ el, size = 16, label = false, className = '' }) => {
   const m = BEAT_QUEST_EL_MARK[el], e = BEAT_QUEST_ELEMENTS[el];
