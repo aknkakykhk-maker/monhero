@@ -55,6 +55,26 @@ const totals = async (browser) => {
   return { all: mb((by.rend || 0) + (by.gpuP || 0) + (by.brow || 0)), rend: mb(by.rend), gpuP: mb(by.gpuP), brow: mb(by.brow) };
 };
 
+// --alloc: GC 後の回ごとに、描画と GPU のプロセスの置き場を3段目まで出す(始めからの増えの大きい順)。どの置き場が増えたかを見る
+const ALLOC = args.includes('--alloc');
+const allocTop = async (browser) => {
+  const cdp = await browser.newBrowserCDPSession(); const ev = [];
+  cdp.on('Tracing.dataCollected', (e) => { for (const x of e.value || []) ev.push(x); });
+  const done = new Promise((r) => cdp.once('Tracing.tracingComplete', r));
+  await cdp.send('Tracing.start', { transferMode: 'ReportEvents', traceConfig: { includedCategories: ['disabled-by-default-memory-infra'], excludedCategories: ['*'], memoryDumpConfig: { triggers: [] } } });
+  await cdp.send('Tracing.requestMemoryDump', { deterministic: true, levelOfDetail: 'detailed' }).catch(() => {});
+  await cdp.send('Tracing.end'); await done; await cdp.detach().catch(() => {});
+  const names = {}; for (const e of ev) if (e.ph === 'M' && e.name === 'process_name' && e.args) names[e.pid] = e.args.name;
+  const hex = (v) => (typeof v === 'string' ? parseInt(v, 16) : Number(v)) || 0;
+  const out = {};
+  for (const e of ev) {
+    const d = e.ph === 'v' && e.args && e.args.dumps; if (!d || !d.allocators) continue;
+    const p = /Renderer/.test(String(names[e.pid])) ? 'R' : /GPU/.test(String(names[e.pid])) ? 'G' : ''; if (!p) continue;
+    for (const [k, a] of Object.entries(d.allocators)) { if (k.split('/').length > 3 || !a.attrs || !a.attrs.size) continue; const key = `${p}:${k.replace(/0x[0-9a-f]+/g, '*')}`; out[key] = (out[key] || 0) + hex(a.attrs.size.value) / 1048576; }
+  }
+  return out;
+};
+
 const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json', '.css': 'text/css', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.svg': 'image/svg+xml', '.mp3': 'audio/mpeg', '.m4a': 'audio/mp4', '.ico': 'image/x-icon' };
 const serve = () => new Promise((resolve) => {
   const server = http.createServer((req, res) => {
@@ -113,6 +133,8 @@ const screenOf = () => {
   page.on('requestfinished', async (r) => { const u = r.url(); if (!/\.(m4a|mp3|png|jpg|webp)(\?|$)/.test(u)) return; let size = 0; try { const rs = await r.response(); size = Number((rs && rs.headers()['content-length']) || 0) || (await r.sizes()).responseBodySize; } catch (e) {} loads.push({ t: sec(), u: u.replace(/^https?:\/\/[^/]+\/monster-hero\//, ''), kb: Math.round(size / 1024) }); });
   await page.addInitScript(INIT);
   await page.addInitScript(pageCounters);
+  // 作られた <canvas> の描き方の数(webgl / 2d)。演奏の画面が回ごとに新しい描き方を作って放さないかを見る
+  await page.addInitScript(() => { const c = window.__mhCtxCount = { webgl: 0, '2d': 0, other: 0 }; const g = HTMLCanvasElement.prototype.getContext; const seen = new WeakSet(); HTMLCanvasElement.prototype.getContext = function (t, ...a) { const x = g.call(this, t, ...a); if (x && !seen.has(x)) { seen.add(x); const k = /webgl/.test(t) ? 'webgl' : t === '2d' ? '2d' : 'other'; c[k] += 1; } return x; }; });
   if (RELEASE) await page.route('**/game-system.compiled.js*', async (route) => { const res = await route.fetch(); let body = await res.text(); const a = 'const BEAT_QUEST_RELEASE = false;'; if (!body.includes(a)) console.log('差し替えが当たらない: BEAT_QUEST_RELEASE'); body = body.replace(a, 'const BEAT_QUEST_RELEASE = true;'); await route.fulfill({ response: res, body }); });
   await page.route(/supabase\.co/, (r) => r.fulfill({ status: r.request().method() === 'POST' ? 201 : 200, contentType: 'application/json', body: '[]' }));
   await page.route('**/functions/v1/**', (r) => r.fulfill({ status: 503, contentType: 'application/json', body: '{}' }));
@@ -136,6 +158,24 @@ const screenOf = () => {
       const inf = await infraTool(browser).catch(() => ({}));
       const tot = await totals(browser).catch(() => ({}));
       const r = { t: sec(), label, gc, ...p, ...inf, ...tot, nodes: m.Nodes, listeners: m.JSEventListeners };
+      if (gc && ALLOC) {
+        const a = await allocTop(browser).catch(() => ({})); const base = sample.base || (sample.base = a);
+        const diff = Object.entries(a).map(([k, v]) => [k, v - (base[k] || 0), v]).filter((x) => Math.abs(x[1]) >= 5).sort((x, y) => y[1] - x[1]).slice(0, 18);
+        console.log(`      置き場の増え(始めから): ${diff.map(([k, d, v]) => `${k} +${Math.round(d)}(${Math.round(v)})`).join(' / ')}`);
+        r.allocDiff = diff;
+        const res = await cdp.send('DOM.getDetachedDomNodes').catch(() => null);
+        if (res && res.detachedNodes) {
+          const cnt = (n) => 1 + (n.children || []).reduce((t, c) => t + cnt(c), 0);
+          const keyOf = (n) => { for (let x = n, d = 0; x && d < 4; x = (x.children || [])[0], d++) { const at = x.attributes || []; for (let k = 0; k < at.length; k += 2) if (/^data-|^class$/.test(at[k])) return `${x.localName}[${at[k]}${at[k] === 'class' ? '=' + String(at[k + 1]).slice(0, 30) : ''}]`; } return n.localName || n.nodeName; };
+          const by = {}; let total = 0;
+          for (const d of res.detachedNodes) { const k = keyOf(d.treeNode); const c = cnt(d.treeNode); total += c; const e = by[k] = by[k] || { roots: 0, nodes: 0 }; e.roots += 1; e.nodes += c; }
+          r.detached = total;
+          console.log(`      はがれた部品 ${res.detachedNodes.length} 本・${total} 個: ${Object.entries(by).sort((x, y) => y[1].nodes - x[1].nodes).slice(0, 8).map(([k, e]) => `${k} ${e.roots}本/${e.nodes}個`).join(' / ')}`);
+        }
+        await cdp.send('DOM.disable').catch(() => {});
+        r.ctxCount = await page.evaluate(() => window.__mhCtxCount).catch(() => null);
+        console.log(`      作られた描き方: ${JSON.stringify(r.ctxCount)}`);
+      }
       rows.push(r);
       console.log(`${String(r.t).padStart(5)}s ${String(r.scr).padEnd(6)} ${label.padEnd(10)}${gc ? '(GC後)' : ''} JS ${r.js} 全体 ${r.all}(描画 ${r.rend} GPU ${r.gpuP} 本体 ${r.brow}) 絵 ${r.img} 層 ${r.tile} buf ${r.buf} 音 ${r.abN}本 ${r.abMB}MB 部品 ${r.nodes} 監視 ${r.listeners} img ${r.imgN} Image ${r.imLive} 握る絵 ${r.keep} canvas ${r.canvas} media ${r.media} interval ${r.iv} 預かり ${r.carry}`);
       return r;
