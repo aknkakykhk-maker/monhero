@@ -3630,22 +3630,13 @@ const BeatQuestSceneArt = ({
   m,
   className
 }) => {
+  if (typeof BeatQuestBody === 'function') return React.createElement(BeatQuestBody, {
+    m: m,
+    size: 280,
+    className: className
+  });
   const mon = beatQuestMonOf(m.sp);
   const src = mon ? mon.imgUrl || '' : '';
-  if (m.colors && m.colors.length && typeof DyedMonsterImage === 'function' && src) return React.createElement("span", {
-    className: className
-  }, React.createElement(DyedMonsterImage, {
-    baseId: m.sp,
-    src: src,
-    masuColors: m.colors,
-    alt: "",
-    draggable: false,
-    style: {
-      width: '100%',
-      height: '100%',
-      objectFit: 'contain'
-    }
-  }));
   return React.createElement("img", {
     className: className,
     src: src,
@@ -3815,7 +3806,9 @@ const BeatQuestScene = ({
     return React.createElement("div", {
       key: i,
       className: `pm${hit ? ' hit' : ''}`
-    }, React.createElement("img", {
+    }, typeof BeatQuestFace === 'function' ? React.createElement(BeatQuestFace, {
+      m: m
+    }) : React.createElement("img", {
       src: beatQuestFaceSrc(m.sp),
       alt: "",
       draggable: false
@@ -3962,7 +3955,9 @@ const BeatQuestGearSheet = ({
     type: "button",
     "aria-pressed": i === slot,
     onClick: () => setSlot(i)
-  }, React.createElement("img", {
+  }, typeof BeatQuestFace === 'function' ? React.createElement(BeatQuestFace, {
+    m: x
+  }) : React.createElement("img", {
     src: beatQuestFaceSrc(x.sp),
     alt: "",
     draggable: false
@@ -4100,7 +4095,9 @@ const BeatQuestTechSheet = ({
     type: "button",
     "aria-pressed": i === slot,
     onClick: () => setSlot(i)
-  }, React.createElement("img", {
+  }, typeof BeatQuestFace === 'function' ? React.createElement(BeatQuestFace, {
+    m: x
+  }) : React.createElement("img", {
     src: beatQuestFaceSrc(x.sp),
     alt: "",
     draggable: false
@@ -4184,6 +4181,11 @@ const BeatQuestBattle = ({
     className: `foe${k === 0 ? ' now' : ''}`,
     src: beatQuestFaceSrc(b.foe.sp),
     alt: ""
+  }) : typeof BeatQuestFace === 'function' ? React.createElement(BeatQuestFace, {
+    key: `a${k}`,
+    m: b.members[q.i],
+    size: 32,
+    className: k === 0 ? 'now' : ''
   }) : React.createElement("img", {
     key: `a${k}`,
     className: k === 0 ? 'now' : '',
@@ -4272,7 +4274,7 @@ const BeatQuestBattle = ({
   }), b.members.map((m, i) => React.createElement("div", {
     key: `${i}-${b.log.length}`,
     className: `mhqb-mem${now && now.who === 'ally' && now.i === i ? ' now' : ''}${m.hp <= 0 ? ' down' : ''}${last && last.k === 'foe' && last.v > 0 && (last.target === 'all' || last.aim === i) ? ' hurt' : ''}`
-  }, m.colors && typeof BeatQuestMemberArt === 'function' ? React.createElement(BeatQuestMemberArt, {
+  }, typeof BeatQuestMemberArt === 'function' ? React.createElement(BeatQuestMemberArt, {
     m: m,
     color: "#3b3566"
   }) : React.createElement("img", {
@@ -6201,22 +6203,14 @@ const BeatQuestAwakePips = ({
 const BeatQuestMonArt = ({
   m
 }) => {
-  const mon = typeof ALL_PLAYER_MONSTERS === 'object' && ALL_PLAYER_MONSTERS ? ALL_PLAYER_MONSTERS[m.sp] : null;
-  return m.colors && m.colors.length && mon && typeof DyedMonsterImage === 'function' ? React.createElement(DyedMonsterImage, {
-    baseId: m.sp,
-    src: mon.imgUrl,
-    masuColors: m.colors,
-    alt: "",
-    draggable: false,
+  return React.createElement(BeatQuestBody, {
+    m: m,
+    size: 300,
     style: {
       maxWidth: '100%',
       maxHeight: '100%',
       objectFit: 'contain'
     }
-  }) : React.createElement("img", {
-    src: beatQuestStandSrc(m.sp),
-    alt: "",
-    draggable: false
   });
 };
 const BeatQuestAwakeScreen = ({
@@ -6395,10 +6389,8 @@ const BeatQuestGearScreen = ({
       setSlot(i);
       setDiff(null);
     }
-  }, React.createElement("img", {
-    src: beatQuestFaceSrc(x.sp),
-    alt: "",
-    draggable: false
+  }, React.createElement(BeatQuestFace, {
+    m: x
   }), React.createElement("span", null, x.name || beatQuestMonName(x.sp), React.createElement("small", {
     className: "num"
   }, "Lv.", beatQuestLevelOf(x.exp, x.aw).lv)))));
@@ -6632,7 +6624,6 @@ const BeatQuestGearScreen = ({
   const pickSlotDef = BEAT_QUEST_GEAR_SLOTS.find(g => g.id === pick);
   const pickItems = pick ? bqgSorted(st.gear.items.filter(it => BEAT_QUEST_GEAR_BY_ID[it.base].slot === pick), 'power') : [];
   const pickCur = pick ? curBaseOf(pick) : null;
-  const mon = typeof ALL_PLAYER_MONSTERS === 'object' && ALL_PLAYER_MONSTERS ? ALL_PLAYER_MONSTERS[m.sp] : null;
   const setsOn = beatQuestSetsOn(st.loadout, st.gear, key);
   const dnum = (v, unit = '') => diff && v ? React.createElement("em", {
     className: `num ${v > 0 ? 'up' : 'down'}`
@@ -6666,21 +6657,14 @@ const BeatQuestGearScreen = ({
     draggable: false
   }), React.createElement("div", {
     className: "mon"
-  }, m.colors && m.colors.length && mon && typeof DyedMonsterImage === 'function' ? React.createElement(DyedMonsterImage, {
-    baseId: m.sp,
-    src: mon.imgUrl,
-    masuColors: m.colors,
-    alt: "",
-    draggable: false,
+  }, React.createElement(BeatQuestBody, {
+    m: m,
+    size: 300,
     style: {
       maxWidth: '100%',
       maxHeight: '100%',
       objectFit: 'contain'
     }
-  }) : React.createElement("img", {
-    src: beatQuestStandSrc(m.sp),
-    alt: "",
-    draggable: false
   })), React.createElement("p", {
     className: "type"
   }, (BEAT_QUEST_ELEMENTS[beatQuestMemberStats(m).el] || {}).label || '', React.createElement("b", {

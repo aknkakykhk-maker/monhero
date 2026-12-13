@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: b37b4f3f4eb57db4
+// generated-sha256: 5f0eac610f3f7ba9
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -47314,8 +47314,9 @@ const beatQuestSceneSe = (last) => {
   ];
 };
 const BeatQuestSceneArt = ({ m, className }) => {
+  // 染めた子も1枚の絵に焼いて出す(80-screen-rhythm-quest.jsx の BeatQuestBody。出す大きさで焼く)
+  if (typeof BeatQuestBody === 'function') return <BeatQuestBody m={m} size={280} className={className} />;
   const mon = beatQuestMonOf(m.sp); const src = mon ? mon.imgUrl || '' : '';
-  if (m.colors && m.colors.length && typeof DyedMonsterImage === 'function' && src) return <span className={className}><DyedMonsterImage baseId={m.sp} src={src} masuColors={m.colors} alt="" draggable={false} style={{ width: '100%', height: '100%', objectFit: 'contain' }} /></span>;
   return <img className={className} src={src} alt="" draggable={false} />;
 };
 const BeatQuestScene = ({ b, onDone }) => {
@@ -47382,7 +47383,7 @@ const BeatQuestScene = ({ b, onDone }) => {
               const before = hit ? Math.min(m.hpMax, m.hp + hurtEach) : m.hp;
               return (
                 <div key={i} className={`pm${hit ? ' hit' : ''}`}>
-                  <img src={beatQuestFaceSrc(m.sp)} alt="" draggable={false} />
+                  {typeof BeatQuestFace === 'function' ? <BeatQuestFace m={m} /> : <img src={beatQuestFaceSrc(m.sp)} alt="" draggable={false} />}
                   {hit ? <i className="shield" style={{ opacity: 0.25 + 0.75 * (last.rate / 100) }} /> : null}
                   <div className="hp"><i className="ghost" style={{ '--b': pct(before, m.hpMax), '--a': pct(m.hp, m.hpMax) }} /><i className="cur g" style={{ '--b': pct(before, m.hpMax), '--a': pct(m.hp, m.hpMax) }} /></div>
                 </div>
@@ -47444,7 +47445,7 @@ const BeatQuestGearSheet = ({ st, onClose }) => {
         <div className="who">
           {party.members.map((x, i) => (
             <button key={i} type="button" aria-pressed={i === slot} onClick={() => setSlot(i)}>
-              <img src={beatQuestFaceSrc(x.sp)} alt="" draggable={false} /><b>{x.name || beatQuestMonName(x.sp)}</b>
+              {typeof BeatQuestFace === 'function' ? <BeatQuestFace m={x} /> : <img src={beatQuestFaceSrc(x.sp)} alt="" draggable={false} />}<b>{x.name || beatQuestMonName(x.sp)}</b>
             </button>
           ))}
         </div>
@@ -47532,7 +47533,7 @@ const BeatQuestTechSheet = ({ party, onClose }) => {
         <div className="who">
           {party.members.map((x, i) => (
             <button key={i} type="button" aria-pressed={i === slot} onClick={() => setSlot(i)}>
-              <img src={beatQuestFaceSrc(x.sp)} alt="" draggable={false} /><b>{x.name || beatQuestMonName(x.sp)}</b>
+              {typeof BeatQuestFace === 'function' ? <BeatQuestFace m={x} /> : <img src={beatQuestFaceSrc(x.sp)} alt="" draggable={false} />}<b>{x.name || beatQuestMonName(x.sp)}</b>
             </button>
           ))}
         </div>
@@ -47588,7 +47589,7 @@ const BeatQuestBattle = ({ st, onBack, onPlay }) => {
   const nameOf = (m) => m.name || beatQuestMonName(m.sp);
   const orderIcons = (b.over ? [] : b.queue).map((q, k) => (q.who === 'foe'
     ? <img key={`f${k}`} className={`foe${k === 0 ? ' now' : ''}`} src={beatQuestFaceSrc(b.foe.sp)} alt="" />
-    : <img key={`a${k}`} className={k === 0 ? 'now' : ''} src={beatQuestFaceSrc(b.members[q.i].sp)} alt="" />));
+    : (typeof BeatQuestFace === 'function' ? <BeatQuestFace key={`a${k}`} m={b.members[q.i]} size={32} className={k === 0 ? 'now' : ''} /> : <img key={`a${k}`} className={k === 0 ? 'now' : ''} src={beatQuestFaceSrc(b.members[q.i].sp)} alt="" />)));
   // 攻撃の場面(r1211-036): 新しい番の記録があれば、1回だけ重ねて流す
   const sceneKey = beatQuestSceneKey(b);
   const sceneLog = b.log.length ? b.log[b.log.length - 1] : null;
@@ -47626,7 +47627,7 @@ const BeatQuestBattle = ({ st, onBack, onPlay }) => {
           <BeatQuestFoeAct key={`fact${b.log.length}`} log={last} aim={last && last.k === 'foe' ? last.aim : -1} />
           {b.members.map((m, i) => (
             <div key={`${i}-${b.log.length}`} className={`mhqb-mem${now && now.who === 'ally' && now.i === i ? ' now' : ''}${m.hp <= 0 ? ' down' : ''}${last && last.k === 'foe' && last.v > 0 && (last.target === 'all' || last.aim === i) ? ' hurt' : ''}`}>
-              {m.colors && typeof BeatQuestMemberArt === 'function' ? <BeatQuestMemberArt m={m} color="#3b3566" /> : <img src={beatQuestFaceSrc(m.sp)} alt="" draggable={false} />}
+              {typeof BeatQuestMemberArt === 'function' ? <BeatQuestMemberArt m={m} color="#3b3566" /> : <img src={beatQuestFaceSrc(m.sp)} alt="" draggable={false} />}
               <b>{nameOf(m)}</b>
               <div className="mhqb-hp"><i style={{ width: `${(m.hp / m.hpMax) * 100}%`, background: '#34d399' }} /></div>
               <span className="mhqb-num">{m.hp} / {m.hpMax}</span>
@@ -48424,10 +48425,8 @@ const BeatQuestGearFuse = ({ st, onBack }) => {
 // ── 覚醒の画面(マスモンの Lv 上限を上げる)。主役は全身の絵。数字は表 BEAT_QUEST_AWAKE から読む ──
 const BeatQuestAwakePips = ({ aw }) => <p className="awk" data-beat-quest-awake-pips={aw}>覚醒{Array.from({ length: BEAT_QUEST_AWAKE_MAX }, (_, i) => <i key={i} className={i < aw ? 'on' : ''} />)}</p>;
 const BeatQuestMonArt = ({ m }) => {
-  const mon = typeof ALL_PLAYER_MONSTERS === 'object' && ALL_PLAYER_MONSTERS ? ALL_PLAYER_MONSTERS[m.sp] : null;
-  return m.colors && m.colors.length && mon && typeof DyedMonsterImage === 'function'
-    ? <DyedMonsterImage baseId={m.sp} src={mon.imgUrl} masuColors={m.colors} alt="" draggable={false} style={{ maxWidth: '100%', maxHeight: '100%', objectFit: 'contain' }} />
-    : <img src={beatQuestStandSrc(m.sp)} alt="" draggable={false} />;
+  // 染めた子も1枚の絵に焼いて出す(80-screen-rhythm-quest.jsx の BeatQuestBody・出す大きさで焼く)
+  return <BeatQuestBody m={m} size={300} style={{ maxWidth: '100%', maxHeight: '100%', objectFit: 'contain' }} />;
 };
 const BeatQuestAwakeScreen = ({ st, m, who, onBack }) => {
   const key = beatQuestMemberKey(m), c = beatQuestAwakenCheck(st.party, st.mats, key);
@@ -48501,7 +48500,7 @@ const BeatQuestGearScreen = ({ st, onBack }) => {
     <div className="mhqg-who" data-beat-quest-gear-who>
       {party.members.map((x, i) => (
         <button key={i} type="button" aria-pressed={i === slot} onClick={() => { setSlot(i); setDiff(null); }}>
-          <img src={beatQuestFaceSrc(x.sp)} alt="" draggable={false} /><span>{x.name || beatQuestMonName(x.sp)}<small className="num">Lv.{beatQuestLevelOf(x.exp, x.aw).lv}</small></span>
+          <BeatQuestFace m={x} /><span>{x.name || beatQuestMonName(x.sp)}<small className="num">Lv.{beatQuestLevelOf(x.exp, x.aw).lv}</small></span>
         </button>
       ))}
     </div>
@@ -48581,7 +48580,6 @@ const BeatQuestGearScreen = ({ st, onBack }) => {
   const pickSlotDef = BEAT_QUEST_GEAR_SLOTS.find((g) => g.id === pick);
   const pickItems = pick ? bqgSorted(st.gear.items.filter((it) => BEAT_QUEST_GEAR_BY_ID[it.base].slot === pick), 'power') : [];
   const pickCur = pick ? curBaseOf(pick) : null;
-  const mon = typeof ALL_PLAYER_MONSTERS === 'object' && ALL_PLAYER_MONSTERS ? ALL_PLAYER_MONSTERS[m.sp] : null;
   const setsOn = beatQuestSetsOn(st.loadout, st.gear, key); // セット(同じ組を2つ以上で線が灯る)
   const dnum = (v, unit = '') => (diff && v ? <em className={`num ${v > 0 ? 'up' : 'down'}`}>{v > 0 ? '▲' : '▼'}{Math.abs(v)}{unit}</em> : <em />);
   return (
@@ -48592,9 +48590,7 @@ const BeatQuestGearScreen = ({ st, onBack }) => {
       <div className={`mhqg-hero${pick ? ' short' : ''} a${m.aw || 0}`} data-beat-quest-gear-hero>
         <img className="bg" src="images/story-bg/forest_night.jpg" alt="" draggable={false} />
         <div className="mon">
-          {m.colors && m.colors.length && mon && typeof DyedMonsterImage === 'function'
-            ? <DyedMonsterImage baseId={m.sp} src={mon.imgUrl} masuColors={m.colors} alt="" draggable={false} style={{ maxWidth: '100%', maxHeight: '100%', objectFit: 'contain' }} />
-            : <img src={beatQuestStandSrc(m.sp)} alt="" draggable={false} />}
+          <BeatQuestBody m={m} size={300} style={{ maxWidth: '100%', maxHeight: '100%', objectFit: 'contain' }} />
         </div>
         <p className="type">{(BEAT_QUEST_ELEMENTS[beatQuestMemberStats(m).el] || {}).label || ''}<b className="num">Lv.{stats.lv}</b></p>
         {pick ? null : <BeatQuestAwakePips aw={m.aw || 0} />}
@@ -77860,6 +77856,84 @@ const BEAT_HUB_ENDLESS_PIC = 'images/story-bg/xmas_mirror_hall.jpg';
 const BEAT_HUB_PANDORA = typeof PANDORA_IMG === 'string' ? PANDORA_IMG : 'images/monsters/pandora.PNG';
 const BEAT_HUB_JACK = typeof JACK_POSE_IMG === 'string' ? JACK_POSE_IMG : 'images/enemies/jack-pose.png';
 const beatQuestStandSrc = (sp) => { const m = typeof ALL_PLAYER_MONSTERS === 'object' && ALL_PLAYER_MONSTERS ? ALL_PLAYER_MONSTERS[sp] : null; return m ? (m.imgUrl || m.iconUrl || m.faceIconUrl || '') : ''; };
+
+// ── 隊員の絵(顔・全身)を、染めた色のまま「出す大きさ」で焼く(2026-12-13 社長「モンスターが全身だったり顔アイコンだったり／染色が反映されてない」) ──
+// 顔: 本編の顔アイコン(MonsterFaceImage)と同じ切り取りの範囲(MONSTER_FACE_CROP)で、(染めた)全身から顔を切り取る。
+//   本編は原寸の全身を焼いてから切るが、ここは顔が出す大きさになるぶんだけの全身を焼いて切る(選ぶ窓で30体を原寸で焼かない・落ちる件 r1210-002)。
+// 全身: bakeDyedMonsterCanvas(DyedMonsterImage と同じ見え方)を出す大きさで焼く。
+// どちらも焼く関数は原寸の絵を ImageBitmap で読んで焼き終えたら手放す(#9821)。焼くのは1枚ずつ順に(同時に何枚も原寸を広げない)。
+// 焼いた絵は blob: で持ち、焼き場所の canvas はその場で大きさ0にする。染めは1枚の絵になる(CSS のマスクを重ねる形を使わない)
+const BEAT_QUEST_ART_KEEP = 64;
+const beatQuestArtCache = new Map(); // key → Promise<url|null>
+const beatQuestArtDone = new Map(); // key → url(焼けた物。描き始めから出してちらつかせない)
+let beatQuestArtQueue = Promise.resolve();
+const beatQuestArtDpr = () => Math.min(2, Math.max(1, (typeof window !== 'undefined' && Number(window.devicePixelRatio)) || 1));
+const beatQuestCanvasUrl = (c) => new Promise((ok) => {
+  const drop = () => { try { c.width = 0; c.height = 0; } catch (e) {} };
+  try { c.toBlob((b) => { const u = b && typeof URL !== 'undefined' ? URL.createObjectURL(b) : null; drop(); ok(u); }, 'image/png'); } catch (e) { drop(); ok(null); }
+});
+// 焼く大きさの上限: 顔は 512・全身は 768(入口の立ち絵は画面の幅の半分近くに出る)
+const beatQuestArtKey = (kind, sp, colors, cssPx) => `${kind}|${sp}|${Math.max(16, Math.min(kind === 'face' ? 512 : 768, Math.round(cssPx * beatQuestArtDpr())))}|${(Array.isArray(colors) ? colors : []).map((c) => c || '').join(',')}`;
+const beatQuestBakeArt = (kind, sp, colors, cssPx) => {
+  const mon = typeof ALL_PLAYER_MONSTERS === 'object' && ALL_PLAYER_MONSTERS ? ALL_PLAYER_MONSTERS[sp] : null;
+  if (!mon || !mon.imgUrl || typeof document === 'undefined' || typeof _bakeDyedMonsterCanvasRaw !== 'function') return Promise.resolve(null);
+  const key = beatQuestArtKey(kind, sp, colors, cssPx);
+  const hit = beatQuestArtCache.get(key);
+  if (hit) { beatQuestArtCache.delete(key); beatQuestArtCache.set(key, hit); return hit; }
+  const side = Number(key.split('|')[2]);
+  const cs = Array.isArray(colors) ? colors : [];
+  const job = async () => {
+    if (kind === 'face') {
+      const crop = typeof MONSTER_FACE_CROP === 'object' ? MONSTER_FACE_CROP[sp] : null;
+      if (!crop) return null;
+      const img = await _loadDyeArtImage(mon.imgUrl);
+      const w = img ? img.naturalWidth || img.width : 0, h = img ? img.naturalHeight || img.height : 0;
+      if (!(w > 0 && h > 0)) return null;
+      const cw = (crop[2] - crop[0]) * w, ch = (crop[3] - crop[1]) * h;
+      // 全身を焼く大きさ(長い辺): 顔の範囲の短い辺が side になるだけ。大きくても 1024 まで
+      const px = Math.min(1024, Math.ceil(side * Math.max(w, h) / Math.max(1, Math.min(cw, ch))));
+      const full = await _bakeDyedMonsterCanvasRaw({ baseId: sp, src: mon.imgUrl, masuColors: cs }, px);
+      if (!full) return null;
+      const k = px / Math.max(w, h), ox = (px - w * k) / 2, oy = (px - h * k) / 2;
+      const out = document.createElement('canvas'); out.width = side; out.height = side;
+      const ctx = out.getContext('2d');
+      if (ctx) { ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high'; ctx.drawImage(full, ox + crop[0] * w * k, oy + crop[1] * h * k, cw * k, ch * k, 0, 0, side, side); }
+      try { full.width = 0; full.height = 0; } catch (e) {}
+      return ctx ? beatQuestCanvasUrl(out) : null;
+    }
+    const full = typeof bakeDyedMonsterCanvas === 'function' ? await bakeDyedMonsterCanvas({ baseId: sp, src: mon.imgUrl, masuColors: cs }, side) : null;
+    return full ? beatQuestCanvasUrl(full) : null;
+  };
+  const p = beatQuestArtQueue.then(job).catch(() => null);
+  beatQuestArtQueue = p.then(() => {}, () => {});
+  p.then((url) => { if (url) beatQuestArtDone.set(key, url); else if (beatQuestArtCache.get(key) === p) beatQuestArtCache.delete(key); });
+  beatQuestArtCache.set(key, p);
+  while (beatQuestArtCache.size > BEAT_QUEST_ART_KEEP) {
+    const old = beatQuestArtCache.keys().next().value; const op = beatQuestArtCache.get(old);
+    beatQuestArtCache.delete(old); beatQuestArtDone.delete(old);
+    op.then((u) => { if (u && typeof URL !== 'undefined') try { URL.revokeObjectURL(u); } catch (e) {} });
+  }
+  return p;
+};
+// 焼いた絵を出す <img>。焼けるまでは、染めていない子は元の顔(全身)の絵、染めた子は空の枠(染めていない色を一瞬も見せない)
+const BeatQuestBakedArt = ({ kind, m, size, className, style }) => {
+  const sp = m ? m.sp : '', colors = m && Array.isArray(m.colors) ? m.colors : [];
+  const key = beatQuestArtKey(kind, sp, colors, size);
+  const [got, setGot] = React.useState(() => ({ key, url: beatQuestArtDone.get(key) }));
+  React.useEffect(() => {
+    let alive = true;
+    if (beatQuestArtDone.has(key)) { setGot({ key, url: beatQuestArtDone.get(key) }); return undefined; }
+    beatQuestBakeArt(kind, sp, colors, size).then((url) => { if (alive) setGot({ key, url: url || null }); });
+    return () => { alive = false; };
+  }, [key]);
+  const dyed = colors.some(Boolean);
+  const url = got.key === key ? got.url : beatQuestArtDone.get(key);
+  const fallback = url === null || !dyed ? (kind === 'face' ? beatQuestFaceSrc(sp) : beatQuestStandSrc(sp)) : '';
+  const src = url || fallback;
+  return src ? <img className={className} src={src} alt="" draggable={false} style={style} /> : <span className={className} style={style} aria-hidden="true" />;
+};
+const BeatQuestFace = ({ m, size = 44, className, style }) => <BeatQuestBakedArt kind="face" m={m} size={size} className={className} style={style} />;
+const BeatQuestBody = ({ m, size = 240, className, style }) => <BeatQuestBakedArt kind="body" m={m} size={size} className={className} style={style} />;
 const BEAT_HUB_CSS = `
 .mhbh-bd{position:absolute;inset:0;overflow:hidden;--hz:max(26%,84px);background:radial-gradient(120% 70% at 50% -10%,rgba(217,70,239,.32),transparent 60%),linear-gradient(160deg,#0b0620 0%,#1d0b3a 45%,#0a1030 100%)}
 .mhbh-bd .beam{position:absolute;top:-10%;width:44%;height:125%;transform-origin:50% 0;clip-path:polygon(44% 0,56% 0,100% 100%,0 100%);opacity:.55;animation:mhbhSway 8s ease-in-out infinite}
@@ -78011,14 +78085,8 @@ const useBeatQuestMasu = (open) => {
   }, [open]);
   return masu;
 };
-// 隊員の絵。育てたマスモンから連れてきた子は染めた色のまま全身、種族の子は顔
-const BeatQuestMemberArt = ({ m, color }) => {
-  const mon = typeof ALL_PLAYER_MONSTERS === 'object' && ALL_PLAYER_MONSTERS ? ALL_PLAYER_MONSTERS[m.sp] : null;
-  if (m.colors && m.colors.length && mon && typeof DyedMonsterImage === 'function') {
-    return <span className="mhbq-art" style={{ borderColor: color }}><DyedMonsterImage baseId={m.sp} src={mon.imgUrl} masuColors={m.colors} alt="" draggable={false} style={{ width: '100%', height: '100%', objectFit: 'contain' }} /></span>;
-  }
-  return <img src={beatQuestFaceSrc(m.sp)} alt="" draggable={false} style={{ borderColor: color }} />;
-};
+// 隊員の絵の枠。どの子も同じ形の顔(本編の顔アイコンと同じ切り取り)。育てたマスモンから連れてきた子は染めた色のまま(2026-12-13)
+const BeatQuestMemberArt = ({ m, color }) => <span className="mhbq-art" style={{ borderColor: color }}><BeatQuestFace m={m} size={44} /></span>;
 // 選ぶ窓の1枚(どの札も 絵・名前・Lv と属性 の3行)
 // 隊員の強さの1行(攻撃・体力・すばやさ)。編成の札(入口まとめ・ビートクエストの画面・選ぶ窓)はどれもこの順・この形で出す(ui-rules §8)
 const BEAT_QUEST_STAT_ROW_STYLE = Object.freeze({ display: 'grid', gridTemplateColumns: 'repeat(3,minmax(0,1fr))', width: '100%', maxWidth: 120, textAlign: 'center', whiteSpace: 'nowrap', fontVariantNumeric: 'tabular-nums' });
@@ -78101,7 +78169,7 @@ const RhythmBeatHubScreen = ({ onBack, onQuest, onDungeon, onEndless }) => {
               return (
                 <button key={i} type="button" data-rhythm-hub-slot={i} className={`mhbh-mem${i === 1 ? ' mid' : ''}`} onClick={() => setPickSlot(i)}>
                   <span className="sh" aria-hidden="true" style={{ background: el.color }} />
-                  <img className="art" src={beatQuestStandSrc(m.sp)} alt="" draggable={false} />
+                  <BeatQuestBody m={m} size={300} className="art" />
                   <span className="plate"><b>{beatQuestMonName(m.sp)}</b><small><i style={{ background: el.color }} />{el.label} Lv.{lv.lv}</small><BeatQuestStatRow s={ms} /></span>
                 </button>
               );
@@ -78110,7 +78178,7 @@ const RhythmBeatHubScreen = ({ onBack, onQuest, onDungeon, onEndless }) => {
         </div>
         <PlateButton data-rhythm-hub-quest className="mhbh-go" onClick={onQuest}><span className="in"><BeatWave />ビートバトル ▶<BeatWave /></span></PlateButton>
         <PlaceRow cols={2}>
-          <PlaceTile data-rhythm-hub-masmon tone="navy" shape="small" onClick={() => setPickSlot(0)} pic={<img src={beatQuestFaceSrc(q.party.members[0].sp)} alt="" draggable={false} />} label="マスモン" sub="3体を選ぶ" />
+          <PlaceTile data-rhythm-hub-masmon tone="navy" shape="small" onClick={() => setPickSlot(0)} pic={<BeatQuestFace m={q.party.members[0]} size={44} />} label="マスモン" sub="3体を選ぶ" />
           <PlaceTile data-rhythm-hub-gear tone="navy" shape="small" disabled className="is-soon" label="装備" sub="準備中" />
         </PlaceRow>
         <div className="mhbh-pics">

@@ -1,0 +1,1 @@
+390x844: 選ぶ窓 前 描画の実 187MB(絵 379・canvas 6・malloc 94)→ 開く 198MB(絵 467・canvas 4・malloc 110)→ 閉じる 167MB(絵 467・canvas 0・malloc 80)
