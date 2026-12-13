@@ -3948,17 +3948,25 @@ const XmasNovelScreen = ({ playerName: playerNameProp = '', onClose, script = nu
     const background = new Image();
     const bg = xmasNovelBgOf(ambBg);
     const ready = [audio.bgm, audio.ambient];
-    if (bg.img) {
-      background.src = bg.img;
-      if (background.decode) ready.push(background.decode());
-    }
-    stageRef.current.querySelectorAll('img').forEach((im) => { if (im.decode) ready.push(im.decode()); });
+    // 表示中の画像の完了を待つだけ。明示的な decode で描画用とは別に展開しない。
+    const events = new AbortController();
+    const waitImage = (im) => {
+      if (im.complete) return;
+      ready.push(new Promise((resolve) => {
+        const options = { once: true, signal: events.signal };
+        im.addEventListener('load', resolve, options);
+        im.addEventListener('error', resolve, options);
+      }));
+    };
+    if (bg.img) { background.src = bg.img; waitImage(background); }
+    stageRef.current.querySelectorAll('img').forEach(waitImage);
     let active = true;
     setLoadingScene(true);
     const finish = () => {
       if (!active) return;
       active = false;
       clearTimeout(limit);
+      events.abort();
       background.removeAttribute('src');
       setLoadingScene(false);
     };
@@ -3967,26 +3975,10 @@ const XmasNovelScreen = ({ playerName: playerNameProp = '', onClose, script = nu
     return () => {
       active = false;
       clearTimeout(limit);
+      events.abort();
       background.removeAttribute('src');
     };
   }, [readingId]);
-  // React が外した絵だけを解放。同じノードを使う表情変更には触れない。
-  React.useLayoutEffect(() => {
-    if (!MH_LITE_FX || mode !== 'read' || !stageRef.current) return undefined;
-    const stage = stageRef.current;
-    const release = (el) => {
-      if (el.nodeType !== 1 || el.isConnected) return;
-      if (el.tagName === 'IMG') el.removeAttribute('src');
-      el.querySelectorAll('img').forEach((im) => im.removeAttribute('src'));
-      if (el.hasAttribute('data-xmas-novel-bg')) el.style.backgroundImage = '';
-    };
-    const observer = new MutationObserver((changes) => changes.forEach((m) => m.removedNodes.forEach(release)));
-    observer.observe(stage, { childList: true, subtree: true });
-    return () => {
-      observer.disconnect();
-      stage.querySelectorAll('img').forEach((im) => im.removeAttribute('src'));
-    };
-  }, [mode]);
   // 文が出きったら: 一拍おいて遺体の影を明ける / 様子の演出を出す
   const rowKey = row ? row.id : '';
   const revealDark = !!(reveal && reveal.id === rowKey && reveal.stage === 'dark');

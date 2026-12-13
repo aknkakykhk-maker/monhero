@@ -748,13 +748,11 @@ const imageKeepAlive = (() => {
     while (held.size > IMAGE_KEEP_MAX) held.delete(held.keys().next().value);
   };
   // loading="lazy" でまだ読んでいない絵は握らない(握ると画面の外の絵まで先に読んでしまう)。読み終わりの load で握る(2026-12-12)
-  // 事件簿の絵は表示側だけが所有する。共通の300枚枠に残さない。
-  const sceneOwned = (el) => typeof navigator !== 'undefined' && /Android/i.test(navigator.userAgent) && el.closest('[data-xmas-novel-host]');
-  const fromImg = (im) => { if (sceneOwned(im)) return; if (im.loading === 'lazy' && !im.complete) return; keep(im.currentSrc || im.src, im.getAttribute('crossorigin')); };
+  const fromImg = (im) => { if (im.loading === 'lazy' && !im.complete) return; keep(im.currentSrc || im.src, im.getAttribute('crossorigin')); };
   const URL_IN_STYLE = /url\(\s*["']?([^"')]+)["']?\s*\)/g;
   const fromStyle = (el) => {
     const st = el.getAttribute('style');
-    if (!st || st.indexOf('url(') < 0 || sceneOwned(el)) return;
+    if (!st || st.indexOf('url(') < 0) return;
     for (const m of st.matchAll(URL_IN_STYLE)) { try { keep(new URL(m[1], document.baseURI).href, null); } catch (e) { /* 読めない URL は握らない */ } }
   };
   const scan = (node) => {

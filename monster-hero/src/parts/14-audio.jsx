@@ -1665,7 +1665,6 @@ const Audio_ = (() => {
     if (nvAmb !== me) return;
     if (!Tone || !enabled) { nvAmb = { kind: 'none', stop: null }; return; }
     const nodes = []; const timers = [];
-    const recordings = [];
     try {
       const g = new Tone.Gain(0).connect(nvBusOf('amb') || seBus); nodes.push(g);
       // 場所ごとの基準の大きさ(dB)。環境音は背景なので効果音より小さく(-20dB より下)。大きすぎた吹雪・部屋・台所・風などを下げた(2026-11-29 社長「音量が1でもでかすぎる」)
@@ -1714,11 +1713,11 @@ const Audio_ = (() => {
         if (/^rec:/.test(name)) {
           // 録音の層: 読めたら、輪にして途中のどこかから鳴らす(毎回同じ所から始まらないように)。読めなければ黙る
           const src = NV_AMB_REC[name.slice(4)];
-          if (src) recordings.push(loadBuffer(src).then((buf) => {
-            if (nvAmb !== me || !buf || !enabled) { dropNvAmbRecs(me); return; }
+          if (src) loadBuffer(src).then((buf) => {
+            if (nvAmb !== me || !buf || !enabled) return;
             const p = new Tone.Player(buf); p.loop = true; p.connect(out); nodes.push(p);
             p.start(undefined, Math.random() * Math.max(0, (buf.duration || 0) - 1));
-          }).catch(() => {}));
+          }).catch(() => {});
           return;
         }
         if (name === 'wind' || name === 'blizzard' || name === 'room') {
@@ -1825,7 +1824,8 @@ const Audio_ = (() => {
           dropNvAmbRecs(me);
         } else setTimeout(() => { nodes.forEach(disposeNode); dropNvAmbRecs(me); }, 1400);
       };
-      if (androidDevice()) await Promise.all(recordings);
+      // 録音の取得・解放は既存の処理に任せ、いまの場所で開始済みの取得だけを待つ。
+      if (androidDevice()) await Promise.allSettled(me.recSrcs.map((src) => loadingBuffers.get(src)));
     } catch (e) { nodes.forEach((x) => { try { x.dispose(); } catch (e2) {} }); if (nvAmb === me) nvAmb = { kind: 'none', stop: null }; }
   };
   const nvAmbientResume = () => { if (nvAmbWant !== 'none' && nvAmb.kind !== nvAmbWant) void nvAmbient(nvAmbWant); };
