@@ -872,7 +872,12 @@ const XMAS_NOVEL_CLOCK_EVERY = 1000; // 1秒に1打(柱時計の振り子の速�
 //    次の打まで残っていた。clock-tick・clock-tock を合成で作り直した(脱進機が外れる小さなカチ→落ちる真鍮のカチッ+木の箱のコッ+低い胴鳴り+1.1秒の部屋。
 //    タクはチクより 7% 低く、カチの間も長い)。作り方 docs/progress/event-xmas-2026/se-quality/clock-tick-make.py
 const XMAS_NOVEL_CLOCK_FILES = Object.freeze({ tick: 'F.clock-tick', tock: 'F.clock-tock' });
-const xmasNovelClockBufs = new WeakMap();
+let xmasNovelClockBufs = new WeakMap();
+const xmasNovelClockStops = new Set();
+const xmasNovelClockRelease = () => {
+  for (const stop of xmasNovelClockStops) stop();
+  xmasNovelClockBufs = new WeakMap();
+};
 const xmasNovelClockLoad = (ctx) => {
   let c = xmasNovelClockBufs.get(ctx);
   if (c) return c;
@@ -896,6 +901,16 @@ const xmasNovelClockPlay = (ctx, out, tock, vol) => {
     if (buf) {
       const src = ctx.createBufferSource(), g = ctx.createGain();
       src.buffer = buf; src.playbackRate.value = 0.994 + Math.random() * 0.012; g.gain.value = v;
+      if (typeof navigator !== 'undefined' && /Android/i.test(navigator.userAgent)) {
+        const done = () => {
+          xmasNovelClockStops.delete(stop);
+          src.onended = null;
+          src.disconnect(); g.disconnect();
+        };
+        const stop = () => { try { src.stop(); } catch (e) {} done(); };
+        xmasNovelClockStops.add(stop);
+        src.onended = done;
+      }
       src.connect(g).connect(out); src.start(t);
     }
     // r1130(社長「事件簿のカチカチ音って変えてないんだっけ？あと二重で鳴るの直ってない気がする」): 録音の「カチ」の下に合成の「コッ」(前の選ぶ間の時計の音)を

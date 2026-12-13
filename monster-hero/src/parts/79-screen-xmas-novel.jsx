@@ -12,7 +12,7 @@ const XMAS_NOVEL_CSS = `
 /* 事件簿を開いているあいだ、下に隠れた画面(HOME・イベントページ)のアニメを止める(台帳 r1126-115 追記11③)。
    見えないのに毎コマ動いて、送りのたびのスタイルの計算を重くしていた。閉じれば続きから動く */
 /* 全面を覆った後だけ、背後のイベントを描画対象から外す。DOM・スクロール位置・アニメの停止位置はそのまま。 */
-html.mh-nv-open body:has(> [data-xmas-novel-host] > .mh-nv) .mh-xmas-shell { visibility: hidden; }
+html.mh-nv-open .mh-xmas-shell { visibility: hidden; }
 html.mh-nv-open body > :not([data-xmas-novel-host]), html.mh-nv-open body > :not([data-xmas-novel-host]) *,
 html.mh-nv-open body > :not([data-xmas-novel-host]) *::before, html.mh-nv-open body > :not([data-xmas-novel-host]) *::after { animation-play-state: paused !important; }
 .mh-nv { --nv-sat: env(safe-area-inset-top, 0px); --nv-top: max(16px, calc(var(--nv-sat) + 4px)); /* 上の帯の上端。ノッチ・ステータスバーの下に4px、安全域が0の端末でも16px(手がかりの数の印が上にはみ出す分も欠けない) */ position: fixed; inset: 0; z-index: 140; background: #02050d; color: #eef2ff; overflow: hidden; user-select: none; -webkit-user-select: none;
@@ -64,6 +64,8 @@ html.mh-nv-open body > :not([data-xmas-novel-host]) *::before, html.mh-nv-open b
   background-size: 260px 260px; animation: mh-nv-snow 14s linear infinite; }
 .mh-nv-snow.b { background-size: 170px 170px; opacity: .35; animation-duration: 9s; }
 @keyframes mh-nv-snow { from { transform: translate(0, 0); } to { transform: translate(40px, 260px); } }
+/* Android は静止した雪。模様の原点を保って移動用の余白を戻す。 */
+html.mh-lite-fx .mh-nv-snow { inset: -10% 0 0; background-position: 0 0; transform: none; }
 /* 立ち絵の置き場(r1126-067)。上の端から文字の箱の上(名札の上)までの帯で、絵はその中に場面の見せ方(寄り・ふだん・引き)で置き、下の縁で切ってぼかす。
    大きさと位置は useXmasNovelPlace が決める(置くまでは見せない) */
 .mh-nv-fig { position: absolute; left: 0; right: 0; top: 0; height: 78%; overflow: hidden; pointer-events: none;
@@ -1611,8 +1613,24 @@ const useXmasNovelBoxRect = () => {
     const box = root && root.querySelector('[data-xmas-novel-box]');
     const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(later) : null;
     if (ro) { if (root) ro.observe(root); if (box) ro.observe(box); }
-    const t = setInterval(later, 400); // 枠が作り直されたとき(行が替わったとき)も拾う
-    return () => { if (raf) cancelAnimationFrame(raf); window.removeEventListener('resize', later); if (ro) ro.disconnect(); clearInterval(t); };
+    let watched = box;
+    const change = MH_LITE_FX && root && ro ? new MutationObserver(() => {
+      const next = root.querySelector('[data-xmas-novel-box]');
+      if (watched === next) return;
+      if (watched) ro.unobserve(watched);
+      watched = next;
+      if (watched) ro.observe(watched);
+      later();
+    }) : null;
+    if (change) change.observe(root, { childList: true, subtree: true });
+    const t = change ? null : setInterval(later, 400);
+    return () => {
+      if (raf) cancelAnimationFrame(raf);
+      window.removeEventListener('resize', later);
+      if (change) change.disconnect();
+      if (ro) ro.disconnect();
+      clearInterval(t);
+    };
   }, []);
   return rect;
 };
@@ -2000,7 +2018,7 @@ const xmasNovelSe = (kind) => {
     //   手がかりを拾う = 手帳をめくって書き留める重み / 推理の正解 = 柱時計の鐘が一つ / はずれ = 重く沈む衝撃と不穏な一音 /
     //   場面の出入り = ページをめくる / 調書の判 = 重い衝撃
     const lib = XMAS_NOVEL_SE_LIB_DIRECT[kind];
-    if (lib) { lib.forEach(([name, n, delay, opts]) => { const go = () => (/^nv/.test(name) ? ((Audio_.fgSe || Audio_.se)[name] || (() => {}))() : xmasNovelLibPlay(name, n || 0, opts && opts.vol, opts)); if (delay > 0) setTimeout(go, delay); else go(); }); return; }
+    if (lib) { lib.forEach(([name, n, delay, opts]) => { const go = () => (/^nv/.test(name) ? ((Audio_.fgSe || Audio_.se)[name] || (() => {}))() : xmasNovelLibPlay(name, n || 0, opts && opts.vol, opts)); if (delay > 0) { const timer = setTimeout(go, delay); if (MH_LITE_FX) xmasNovelSeTimers.push(timer); } else go(); }); return; }
     // 2026-11-28 社長「SEとかも明るすぎる」(台帳 r1126-093 追記1): 明るい・軽い音をやめ、手持ちの低く重い・静かな音へ。
     //   物音(tap・clap)= 低いこもった「コトッ」(trainingDice)/ オルゴール(music)= 下がっていく2音(trainingFail)/ 手がかり = 低い2音(enemyMove)/
     //   正解 = 重い「ドン」(attack。前の victory はファンファーレで、曲まで止めていた)/ はずれ = 低いうなり(trainingBad)/ 衝撃 = 今のまま(enemyAttack)
@@ -2331,7 +2349,13 @@ const xmasNovelClockAt = (scene, idx, bgName) => {
 const XMAS_NOVEL_AMBIENT_WITH_CLOCK = Object.freeze({ hall: 'hallClock', hallNight: 'hallNightClock', hearth: 'hearthClock', hallWarm: 'hallWarmClock' });
 //  選ぶのを待つ間は、待つ間の柱時計とかぶらないよう、柱時計の層を抜いた物にする
 const XMAS_NOVEL_AMBIENT_NO_CLOCK = Object.freeze({ clock: 'none', hallClock: 'hall', hallNightClock: 'hallNight', hearthClock: 'hearth', hallWarmClock: 'hallWarm' });
-const xmasNovelSetAmbient = (kind) => { try { if (typeof Audio_ !== 'undefined' && Audio_ && typeof Audio_.nvAmbient === 'function') void Audio_.nvAmbient(kind || 'none'); } catch (e) { /* 音が出せなくても読み進める */ } };
+const xmasNovelSetAmbient = (kind, endScene = kind === 'none') => {
+  try {
+    if (typeof Audio_ !== 'undefined' && Audio_ && typeof Audio_.nvAmbient === 'function') {
+      return Audio_.nvAmbient(MH_LITE_FX && endScene ? 'sceneEnd' : kind || 'none');
+    }
+  } catch (e) { /* 音が出せなくても読み進める */ }
+};
 //  事件簿の曲(2026-11-28 社長「音楽で声有りはやめて」「ちゃんとばめんにあったやつに」「音無しとかばめんによって」「全体的に暗く」・台帳 r1126-093)。
 //    歌(声)の入った曲は使わない。声の有無は声の分離器で測った(表と測り方: docs/progress/event-xmas-2026/NOVEL-BGM-R1126-093.md)。
 //    r1126-093 追記3(社長「BGM を明るいとこ以外は極力静かなやつか音無しにいれて SE で表現」): 明るい場面と静かな曲(ピアノ・プロフィール・ゲームオーバー)だけ残し、
@@ -2450,8 +2474,8 @@ const xmasNovelBgm = (keyIn) => {
     if (!key) return;
     key = XMAS_NOVEL_VOCAL_BGM[key] || key; // 歌の入った曲は鳴らさない(r1126-093)
     key = XMAS_NOVEL_BGM_SWAP[key] || key; // r1205-055 曲の中身の入れ替え
-    if (key === 'silence') { if (typeof Audio_.fadeOutBGM === 'function') Audio_.fadeOutBGM(1200); else Audio_.stopBGM(); return; } // 曲を止めて環境音だけへ: 1.2 秒で小さくしてから
-    if (typeof Audio_.fadeToBGM === 'function') Audio_.fadeToBGM(key, 700); else Audio_.playBGM(key);
+    if (key === 'silence') { return typeof Audio_.fadeOutBGM === 'function' ? Audio_.fadeOutBGM(1200) : Audio_.stopBGM(); } // 曲を止めて環境音だけへ: 1.2 秒で小さくしてから
+    return typeof Audio_.fadeToBGM === 'function' ? Audio_.fadeToBGM(key, 700) : Audio_.playBGM(key);
   } catch (e) { /* 曲が鳴らせなくても読み進める */ }
 };
 // ==== 改行の位置(台帳 r1126-071)ここから。検査 tools/novel/xmas-novel-wrap-check.js がこの間をそのまま取り出して使う ====
@@ -3369,6 +3393,7 @@ const XmasNovelScreen = ({ playerName: playerNameProp = '', onClose, script = nu
     const was = modeBgmRef.current; modeBgmRef.current = mode;
     if (mode === 'read' || was !== 'read') return;
     lastBgm.current = null;
+    resetSceneAudio('');
     xmasNovelBgm('silence');
   }, [mode]);
   const storeTimer = useRef(null);
@@ -3478,8 +3503,18 @@ const XmasNovelScreen = ({ playerName: playerNameProp = '', onClose, script = nu
   //   既読飛ばしで場面がつぎつぎ替わっても重ねないよう、0.35 秒落ち着いてから替える。閉じたら止める
   const ambSceneId = st && st.scene ? st.scene.id : '';
   //  場面が変わったら、鳴っている鐘など素材庫の音を、残響ごと 0.8 秒で静かに抜く(r1130 社長「柱時計が1回なるとかなのになり続けてる」)
+  const sceneAudio = useRef({ id: '', bgm: null, ambient: null });
+  const [loadingScene, setLoadingScene] = useState(false);
+  const resetSceneAudio = (id) => {
+    if (!MH_LITE_FX) return;
+    xmasNovelSeStop();
+    xmasNovelLibStopAll();
+    xmasNovelSetAmbient('none');
+    xmasNovelClockRelease();
+    sceneAudio.current = { id, bgm: null, ambient: null };
+  };
   const seSceneRef = useRef('');
-  useEffect(() => { if (seSceneRef.current && seSceneRef.current !== ambSceneId) xmasNovelLibStopAll(0.8); seSceneRef.current = ambSceneId; }, [ambSceneId]);
+  useEffect(() => { if (!MH_LITE_FX && seSceneRef.current && seSceneRef.current !== ambSceneId) xmasNovelLibStopAll(0.8); seSceneRef.current = ambSceneId; }, [ambSceneId]);
   const ambBg = st && st.scene ? xmasNovelSceneBgName(st.scene, st.cur ? st.cur.idx : 0) : '';
   xmasNovelSeWhere = ambBg; // 倒れた所を選ぶとき、文に場所が無い行のため(r1130)
   xmasNovelSeAmbBase = mode === 'read' ? xmasNovelAmbientOf(st && st.scene, ambBg) : 'none'; // 帯の時計と環境音の時計を重ねない(r1130)
@@ -3499,10 +3534,14 @@ const XmasNovelScreen = ({ playerName: playerNameProp = '', onClose, script = nu
     if (ambHush && mode === 'read') kind = 'none';
     const back = ambHushWas.current && !ambHush;
     ambHushWas.current = ambHush;
-    const id = setTimeout(() => xmasNovelSetAmbient(kind), ambHush ? 0 : back ? 1600 : 350);
+    if (MH_LITE_FX && mode === 'read' && !back) {
+      sceneAudio.current.ambient = xmasNovelSetAmbient(kind, false);
+      return undefined;
+    }
+    const id = setTimeout(() => xmasNovelSetAmbient(kind, false), ambHush ? 0 : back ? 1600 : 350);
     return () => clearTimeout(id);
   }, [mode, ambSceneId, ambBg, ambWait, ambHush, ambClock]);
-  useEffect(() => () => { xmasNovelSeQuiet = false; xmasNovelSetAmbient('none'); }, []);
+  useEffect(() => () => { xmasNovelSeQuiet = false; if (MH_LITE_FX) xmasNovelClockRelease(); xmasNovelSetAmbient('none'); }, []);
   const persist = (next, now = false) => {
     saveRef.current = next; setSave(next);
     if (replayRef.current) return; // 見返しは保存しない
@@ -3698,6 +3737,7 @@ const XmasNovelScreen = ({ playerName: playerNameProp = '', onClose, script = nu
     }
     if (!next.row) { persist({ ...s, cur: null }, true); setSt(null); setMode('title'); return; }
     const scene = next.scene;
+    if (scene && sceneAudio.current.id !== scene.id) resetSceneAudio(scene.id);
     let chapterCard = false;
     // 外側(助手たち本人)⇔ゲームの中が切り替わったら、画面に吸い込まれる/画面から引く
     if (lastSceneRef.current !== (scene || null)) { lastBodyRef.current = ''; setTitleOk(xmasNovelSceneDone(scene, s.read)); }
@@ -3707,7 +3747,7 @@ const XmasNovelScreen = ({ playerName: playerNameProp = '', onClose, script = nu
     if (scene && lastSceneRef.current && lastSceneRef.current.curtain && !scene.curtain) { setCurtain((c) => (c === 'down' ? 'up' : c)); setTimeout(() => setCurtain((c) => (c === 'up' ? null : c)), 1700); }
     lastSceneRef.current = scene || null;
     if (scene && scene.curtain) setCurtain((c) => c || 'down'); // カーテンコールは幕の前(途中から読んでも幕を下ろしておく)
-    { const want = xmasNovelBgmAt(scene, next.cur ? next.cur.idx : 0); if (want && want !== lastBgm.current) { lastBgm.current = want; xmasNovelBgm(want); } }
+    { const want = xmasNovelBgmAt(scene, next.cur ? next.cur.idx : 0); if (want && want !== lastBgm.current) { lastBgm.current = want; sceneAudio.current.bgm = xmasNovelBgm(want); } }
     if (scene && scene.chapter !== lastChapter.current) {
       const ch = xmasNovelChapters(S).find((c) => c.id === scene.chapter);
       const opening = lastChapter.current !== null || next.cur.idx === 0;
@@ -3884,7 +3924,7 @@ const XmasNovelScreen = ({ playerName: playerNameProp = '', onClose, script = nu
   const warmScene = st && st.scene ? st.scene : null;
   const warmIdx = st && st.cur ? st.cur.idx : 0;
   useEffect(() => {
-    if (mode !== 'read' || !warmScene) return undefined;
+    if (MH_LITE_FX || mode !== 'read' || !warmScene) return undefined;
     const run = () => {
       const list = xmasNovelWarmList(warmScene, warmIdx);
       if (warmScene.rows && warmIdx + XMAS_NOVEL_WARM_AHEAD >= warmScene.rows.length) {
@@ -3900,6 +3940,45 @@ const XmasNovelScreen = ({ playerName: playerNameProp = '', onClose, script = nu
     const id = idle ? idle(run, { timeout: 400 }) : setTimeout(run, 120);
     return () => { if (idle && window.cancelIdleCallback) window.cancelIdleCallback(id); else clearTimeout(id); };
   }, [mode, warmScene, warmIdx]);
+  // Android は場面の最初に見せる絵と今の音だけを待つ。以後の差分は DOM に出るときだけ読む。
+  const readingId = mode === 'read' ? ambSceneId : '';
+  useEffect(() => {
+    if (!MH_LITE_FX || !readingId || !stageRef.current) { setLoadingScene(false); return undefined; }
+    const audio = sceneAudio.current;
+    const background = new Image();
+    const bg = xmasNovelBgOf(ambBg);
+    const ready = [audio.bgm, audio.ambient];
+    // 表示中の画像の完了を待つだけ。明示的な decode で描画用とは別に展開しない。
+    const events = new AbortController();
+    const waitImage = (im) => {
+      if (im.complete) return;
+      ready.push(new Promise((resolve) => {
+        const options = { once: true, signal: events.signal };
+        im.addEventListener('load', resolve, options);
+        im.addEventListener('error', resolve, options);
+      }));
+    };
+    if (bg.img) { background.src = bg.img; waitImage(background); }
+    stageRef.current.querySelectorAll('img').forEach(waitImage);
+    let active = true;
+    setLoadingScene(true);
+    const finish = () => {
+      if (!active) return;
+      active = false;
+      clearTimeout(limit);
+      events.abort();
+      background.removeAttribute('src');
+      setLoadingScene(false);
+    };
+    const limit = setTimeout(finish, 900);
+    Promise.allSettled(ready).then(finish);
+    return () => {
+      active = false;
+      clearTimeout(limit);
+      events.abort();
+      background.removeAttribute('src');
+    };
+  }, [readingId]);
   // 文が出きったら: 一拍おいて遺体の影を明ける / 様子の演出を出す
   const rowKey = row ? row.id : '';
   const revealDark = !!(reveal && reveal.id === rowKey && reveal.stage === 'dark');
@@ -3919,7 +3998,7 @@ const XmasNovelScreen = ({ playerName: playerNameProp = '', onClose, script = nu
   // オート・スキップ(スキップは読んだ行だけ。まだ読んでいない行・問い・札で止まる)
   const autoLevel = save ? save.auto : 0;
   useEffect(() => {
-    if (mode !== 'read' || !row || sheet || typing) return undefined;
+    if (loadingScene || mode !== 'read' || !row || sheet || typing) return undefined;
     if (card && card.kind === 'ending') return undefined;
     if (revealDark && !skip) return undefined; // 明けるのを待つ
     if (snowHere && !skip) return undefined; // 白い静寂は自分で進む
@@ -4080,6 +4159,7 @@ const XmasNovelScreen = ({ playerName: playerNameProp = '', onClose, script = nu
   return (
     <div className="mh-nv" data-xmas-novel="read" data-xmas-novel-pov={povNow || undefined} data-scene={scene ? scene.id : ''} data-nv-pink={scene && scene.pink ? '' : undefined} data-nv-pinklook={scene && scene.pink && typeof XMAS_NOVEL_PINK_LOOK !== 'undefined' ? XMAS_NOVEL_PINK_LOOK : undefined} data-row={row ? row.id : ''} data-nv-night={ambBg && /夜|ろうそく|明け方|停電/.test(ambBg) ? '' : undefined}
       data-ax-tilt={vision.tilt || undefined} data-ax-last={axLast ? '' : undefined} data-ax-fadetext={axFadeText ? '' : undefined}>
+      {loadingScene && <div role="status" style={{ position: 'absolute', inset: 0, zIndex: 99999, display: 'grid', placeItems: 'center', background: 'rgba(5,10,26,.65)', color: 'white' }}>読み込み中…</div>}
       <div ref={stageRef} className="mh-nv-stage" onClick={tapAdvance}>
         <div className={`mh-nv-bg${sw ? ` in-${sw.kind}${sw.fast ? ' fast' : ''}` : ''}`} key={bgName || (scene ? scene.id : 'bg')} data-xmas-novel-bg={bg.tintKind || ''} data-xmas-novel-pink={scene && scene.pink ? '1' : undefined} style={bg.img ? { backgroundImage: `${bg.tint ? `${bg.tint}, ` : ''}url(${bg.img})`, backgroundPosition: bg.pos || 'center' } : { background: bg.grad }} />
         {(bg.snow || !bg.img) && <><div className="mh-nv-snow" />{bg.snow && <div className="mh-nv-snow b" />}</>}
@@ -4454,12 +4534,14 @@ const openXmasNovel = (opts = {}) => {
   TOUCH_EVENTS.forEach((t) => { try { document.addEventListener(t, touch, { capture: true, passive: true }); } catch (e) { /* 数えられなくても読める */ } });
   xmasNovelHost = { el, root };
   try { document.documentElement.classList.add('mh-nv-open'); } catch (e) { /* 印が付かなくても読める */ }
+  if (MH_LITE_FX && typeof ASSET_CACHE !== 'undefined') ASSET_CACHE.pauseNovelAuto(true);
   xmasNovelPresence.open = true; xmasNovelPresence.touchedAt = Date.now();
   xmasNovelPresenceEmit();
   const done = () => {
     const h = xmasNovelHost; xmasNovelHost = null;
     try { document.documentElement.classList.remove('mh-nv-open'); } catch (e) { /* 同上 */ }
     TOUCH_EVENTS.forEach((t) => { try { document.removeEventListener(t, touch, { capture: true }); } catch (e) { /* 同上 */ } });
+    if (MH_LITE_FX && typeof ASSET_CACHE !== 'undefined') ASSET_CACHE.pauseNovelAuto(false);
     xmasNovelPresence.open = false;
     xmasNovelPresenceEmit();
     setTimeout(() => { try { h.root.unmount(); } catch (e) { /* 片づけに失敗しても画面は消す */ } try { h.el.remove(); } catch (e) { /* 同上 */ } }, 0);

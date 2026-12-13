@@ -7196,7 +7196,7 @@ function MonsterHeroGame() {
   // 染めたモンスターは、色マスクだけでなく染め絵(染め直し+焼き)まで温める。
   // マスクだけだと、画面の切り替わりで染め直しと焼きの実時間ぶん素の絵が見えていた(2026-11-18)
   useEffect(() => {
-    if (bootPhase === 'LOADING') return;
+    if (bootPhase === 'LOADING' || (MH_LITE_FX && xmasNovelOpen)) return;
     let cancelled = false;
     const jobs = [];
     const seen = new Set();
@@ -7213,7 +7213,7 @@ function MonsterHeroGame() {
     const run = () => schedule(async () => { if (cancelled || !jobs.length) return; try { await jobs.shift()(); } catch {} run(); }, {timeout:250});
     run();
     return () => { cancelled = true; };
-  }, [bootPhase, masuMons]);
+  }, [bootPhase, masuMons, MH_LITE_FX && xmasNovelOpen]);
 
   const unlockBootSound = async () => {
     if (entryAnimatingRef.current || bootPhase !== 'ENTRY_READY') return;
