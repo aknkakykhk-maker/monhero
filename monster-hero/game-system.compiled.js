@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 88b04b70d2d824c0
+// source-sha256: d00fdd2e7b43213c
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -76028,6 +76028,7 @@ const BEAT_QUEST_ELEMENTS = Object.freeze({
     color: '#a855f7'
   })
 });
+const BEAT_QUEST_ELEMENT_ORDER = Object.freeze(['fire', 'water', 'wind', 'earth', 'light', 'dark']);
 const BEAT_QUEST_WEAK_MUL = 1.3;
 const BEAT_QUEST_EL_MARK = Object.freeze({
   fire: Object.freeze({
@@ -76090,7 +76091,7 @@ const BEAT_QUEST_SPECIES = Object.freeze({
   }),
   Pixie: Object.freeze({
     id: 'Pixie',
-    el: 'wind',
+    el: 'fire',
     atk: 12,
     hp: 80,
     spd: 60,
@@ -76126,7 +76127,7 @@ const BEAT_QUEST_SPECIES = Object.freeze({
   }),
   Pandora: Object.freeze({
     id: 'Pandora',
-    el: 'wind',
+    el: 'light',
     atk: 16,
     hp: 90,
     spd: 56,
@@ -76144,7 +76145,7 @@ const BEAT_QUEST_SPECIES = Object.freeze({
   }),
   Kyubi: Object.freeze({
     id: 'Kyubi',
-    el: 'fire',
+    el: 'light',
     atk: 14,
     hp: 80,
     spd: 56,
@@ -76162,7 +76163,7 @@ const BEAT_QUEST_SPECIES = Object.freeze({
   }),
   Ark: Object.freeze({
     id: 'Ark',
-    el: 'fire',
+    el: 'water',
     atk: 12,
     hp: 95,
     spd: 52,
@@ -76171,7 +76172,7 @@ const BEAT_QUEST_SPECIES = Object.freeze({
   }),
   Dreamy: Object.freeze({
     id: 'Dreamy',
-    el: 'fire',
+    el: 'light',
     atk: 17,
     hp: 105,
     spd: 50,
@@ -76189,7 +76190,7 @@ const BEAT_QUEST_SPECIES = Object.freeze({
   }),
   MelWhip: Object.freeze({
     id: 'MelWhip',
-    el: 'fire',
+    el: 'wind',
     atk: 11,
     hp: 120,
     spd: 46,
@@ -76207,7 +76208,7 @@ const BEAT_QUEST_SPECIES = Object.freeze({
   }),
   Orihime: Object.freeze({
     id: 'Orihime',
-    el: 'water',
+    el: 'light',
     atk: 12,
     hp: 90,
     spd: 55,
@@ -76216,7 +76217,7 @@ const BEAT_QUEST_SPECIES = Object.freeze({
   }),
   Illumine: Object.freeze({
     id: 'Illumine',
-    el: 'water',
+    el: 'dark',
     atk: 17,
     hp: 85,
     spd: 54,
@@ -76252,7 +76253,7 @@ const BEAT_QUEST_SPECIES = Object.freeze({
   }),
   Zan: Object.freeze({
     id: 'Zan',
-    el: 'wind',
+    el: 'dark',
     atk: 18,
     hp: 80,
     spd: 52,
@@ -76270,7 +76271,7 @@ const BEAT_QUEST_SPECIES = Object.freeze({
   }),
   Iblis: Object.freeze({
     id: 'Iblis',
-    el: 'wind',
+    el: 'dark',
     atk: 15,
     hp: 110,
     spd: 49,
@@ -76288,7 +76289,7 @@ const BEAT_QUEST_SPECIES = Object.freeze({
   }),
   Yggdrasil: Object.freeze({
     id: 'Yggdrasil',
-    el: 'earth',
+    el: 'wind',
     atk: 11,
     hp: 130,
     spd: 44,
@@ -76297,7 +76298,7 @@ const BEAT_QUEST_SPECIES = Object.freeze({
   }),
   KenshiMocchi: Object.freeze({
     id: 'KenshiMocchi',
-    el: 'earth',
+    el: 'dark',
     atk: 16,
     hp: 95,
     spd: 53,
@@ -76330,6 +76331,24 @@ const BEAT_QUEST_SPECIES = Object.freeze({
     spd: 54,
     skill: 'blast',
     skillName: 'スリーセブン'
+  }),
+  Melody: Object.freeze({
+    id: 'Melody',
+    el: 'light',
+    atk: 12,
+    hp: 115,
+    spd: 48,
+    skill: 'heal',
+    skillName: 'ピアノワルツ'
+  }),
+  Kuromy: Object.freeze({
+    id: 'Kuromy',
+    el: 'dark',
+    atk: 17,
+    hp: 110,
+    spd: 49,
+    skill: 'blast',
+    skillName: 'ドクロボム'
   })
 });
 const BEAT_QUEST_SPECIES_IDS = Object.freeze(Object.keys(BEAT_QUEST_SPECIES));
@@ -136218,6 +136237,8 @@ const BEAT_QUEST_CSS = `
 .mhbq-ft{display:flex;gap:8px;padding:8px 16px calc(8px + var(--mh-sa-bottom,0px))}
 .mhbq-ft > *{flex:1}
 .mhbq-pick{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+[data-beat-quest-pick-el]>button{padding:0 2px;white-space:nowrap}
+@media (max-width:359px){[data-beat-quest-pick-el]{flex-wrap:wrap;gap:4px}[data-beat-quest-pick-el]>button{flex:1 0 calc(25% - 4px);margin-left:0;border-radius:12px!important}}
 .mhbq-res{display:flex;flex-direction:column;gap:8px;align-items:stretch}
 .mhbq-res .band{padding:8px 12px;border-radius:14px;text-align:center;font-size:24px;font-weight:900;background:#3b0d0d;border:2px solid #fde047}
 .mhbq-res .band.lose{background:#1e1a36;border-color:#3b3566;font-size:20px}
@@ -136738,20 +136759,32 @@ const BeatQuestPickCard = ({
   }, React.createElement(BeatQuestMemberArt, {
     m: pick,
     color: e.color
-  }), React.createElement("b", null, pick.name || beatQuestMonName(pick.sp)), React.createElement("small", null, "Lv.", lv, " ", e.label), React.createElement(BeatQuestStatRow, {
+  }), React.createElement("b", null, pick.name || beatQuestMonName(pick.sp)), React.createElement("small", {
+    style: {
+      display: 'inline-flex',
+      alignItems: 'center',
+      gap: 4
+    }
+  }, "Lv.", lv, React.createElement(BeatQuestElementIcon, {
+    el: sp.el,
+    size: 14
+  })), React.createElement(BeatQuestStatRow, {
     s: beatQuestStatsAtLv(pick.sp, lv)
   }));
 };
-const BEAT_QUEST_PICK_EL_ITEMS = Object.freeze([{
+const beatQuestPickElItems = () => [{
   id: 'all',
   label: '全部'
-}, ...['fire', 'water', 'wind', 'earth'].map(id => ({
+}, ...BEAT_QUEST_ELEMENT_ORDER.map(id => ({
   id,
-  label: BEAT_QUEST_ELEMENTS[id].label,
+  label: React.createElement(BeatQuestElementIcon, {
+    el: id,
+    size: 22
+  }),
   attrs: {
     'data-beat-quest-pick-el-item': id
   }
-}))]);
+}))];
 const BeatQuestPickSheet = ({
   slot,
   party,
@@ -136782,7 +136815,7 @@ const BeatQuestPickSheet = ({
     ref: elRef
   }, React.createElement(SegSwitch, {
     "data-beat-quest-pick-el": true,
-    items: BEAT_QUEST_PICK_EL_ITEMS,
+    items: beatQuestPickElItems(),
     value: el,
     onChange: chooseEl,
     style: {

@@ -14,3 +14,12 @@
 ## 止め絵(shots/)
 pick = 選ぶ窓を開いたところ / pick-species = 種族の頭まで送った所 / pick-end = いちばん下 / pick-water・pick-earth = 絞った所 / hub = 入口。390×844・844×390・320×568。
 撮り方: `node docs/progress/beat-quest-roster-2026-12-12/shots.js --out <フォルダ> --tag after`(計測用のブラウザの中だけに、見る印と染めた育てたマスモンを入れる)
+
+## 光・闇を足して6属性・コラボの2体を入れて31種(2026-12-13 社長「これでいこう」・PLAN.md §8)
+- `BEAT_QUEST_ELEMENTS` に光(`light`・白〜金)と闇(`dark`・紫)。並び順は `BEAT_QUEST_ELEMENT_ORDER`
+- 相性の表は戦いの画面の担当の `BEAT_QUEST_EL_GOOD`(39-beat-quest-battle.jsx・光と闇はおたがい)を正本にする(二重に持たないよう、こちらで足した表は外した)。4属性の輪は専用武器の設計と一緒に決める
+- 31種の属性は PLAN.md §8 の表(火5・水5・風5・土6・光5・闇5)。数字は変えていない
+- コラボの2体: メロディー(光・回復 ピアノワルツ)・クロミー(闇・一撃 ドクロボム)。名前・絵・必殺の名前はゲームにもう出ている物だけ
+- 選ぶ窓の絞るつまみを7つ(全部+6属性)。360 幅より狭い画面は2段(全部・火・水・風 / 土・光・闇)にして、1つ 60px 以上。属性は共通のマーク `BeatQuestElementIcon`(字は添えない)で、選ぶ窓の札とつまみに出す
+- 表に無い子の属性は今までどおり火・水・風・土から決める。保存の形は変えていない
+- 止め絵: shots/after-pick-light-* と after-pick-dark-*(光・闇で絞った所)・after-pick-*(開いた所)・after-pick-species-*・after-pick-end-*
