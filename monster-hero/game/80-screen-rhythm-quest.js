@@ -2588,7 +2588,9 @@ const BeatQuestRunResult = ({
   }, React.createElement("div", {
     className: "band",
     "data-beat-quest-result-title": true
-  }, React.createElement("b", null, title), React.createElement("small", null, sub)), React.createElement("div", {
+  }, React.createElement("b", null, won && kind === 'story' ? React.createElement(React.Fragment, null, "第", React.createElement("span", {
+    className: "no"
+  }, run.story), "話 クリア!") : title), React.createElement("small", null, sub)), React.createElement("div", {
     className: "col l"
   }, React.createElement("div", {
     className: "stage",
@@ -2689,6 +2691,8 @@ const BEAT_QUEST_RESULT_CSS = `
 .mhbq-result.lose .band{background:#1e1a36;border-color:#64748b}
 .mhbq-result .band b{font-size:24px;font-weight:900;line-height:1.3;color:#fde047;text-shadow:0 2px 0 #7c2d12}
 .mhbq-result.lose .band b{color:#e2e8f0;text-shadow:none}
+/* 「第1話」の数字は太い字の中で細く詰まって見えるので、少し大きくして前後に間を空ける(窓口 12/14「番号が抜けて見える」) */
+.mhbq-result .band b .no{display:inline-block;margin:0 .12em;font-size:1.15em;font-variant-numeric:tabular-nums;line-height:1}
 .mhbq-result .band small{font-size:13px;font-weight:700;color:#e2e8f0}
 .mhbq-result .stage{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:end;flex:0 0 auto;height:clamp(160px,28vh,260px);padding:0 4px;border-radius:16px;background:radial-gradient(80% 70% at 50% 100%,rgba(253,224,71,.22),transparent 70%),#140f2a;border:1px solid #3b3566;overflow:hidden}
 .mhbq-result.lose .stage{background:#140f2a}
@@ -2896,9 +2900,9 @@ const BEAT_QUEST_TUTORIAL_STEPS = Object.freeze([{
 }, {
   id: 'element',
   who: 'takt',
-  t: '得意な属性だと、ダメージが上がります',
+  t: '属性の相性で、ダメージが変わります',
   sel: '.bqv-chip.good,.bqv-chip.weak',
-  when: c => c.b && !c.b.over && !(c.live && c.live.playing)
+  when: c => c.b && !c.b.over && !(c.live && c.live.playing) && !!(c.story && c.story.cleared.includes(2))
 }, {
   id: 'train',
   who: 'mua',
@@ -2928,6 +2932,88 @@ const beatQuestTutorialTarget = sel => {
     return r;
   }
   return null;
+};
+const BeatQuestPlayCoach = ({
+  b
+}) => {
+  const [r, setR] = React.useState(null);
+  const ep = b && b.run && !b.run.ended ? Number(b.run.story) || 0 : 0;
+  React.useEffect(() => {
+    if (ep !== 1) return undefined;
+    const step = BEAT_QUEST_TUTORIAL_STEPS.find(x => x.id === 'ep1-notes');
+    const L = typeof BEAT_QUEST_TURN_LIVE !== 'undefined' ? BEAT_QUEST_TURN_LIVE : null;
+    if (!step || !L) return undefined;
+    let alive = true,
+      shown = false,
+      iv = 0,
+      t0 = 0;
+    const done = () => !L.playing || L.n > 0;
+    const end = () => {
+      clearInterval(iv);
+      clearTimeout(t0);
+      if (shown) {
+        shown = false;
+        void beatQuestTutorialMark(step.id);
+      }
+      if (alive) setR(null);
+    };
+    void beatQuestTutorialLoad().then(tut => {
+      if (!alive || !tut || tut.seen.includes(step.id)) return;
+      t0 = setTimeout(() => {
+        if (!alive || done()) return;
+        const area = document.querySelector(step.sel);
+        const rr = area ? area.getBoundingClientRect() : null;
+        if (!rr || !(rr.width > 4 && rr.height > 4)) return;
+        shown = true;
+        setR({
+          left: rr.left,
+          top: rr.top,
+          width: rr.width,
+          height: rr.height,
+          bottom: rr.bottom
+        });
+        iv = setInterval(() => {
+          if (done()) end();
+        }, 150);
+      }, 500);
+    });
+    return () => {
+      alive = false;
+      end();
+    };
+  }, [ep]);
+  if (!r || typeof ReactDOM === 'undefined' || !ReactDOM.createPortal || typeof document === 'undefined') return null;
+  const step = BEAT_QUEST_TUTORIAL_STEPS.find(x => x.id === 'ep1-notes');
+  const vw = window.innerWidth,
+    bw = Math.min(300, vw - 32),
+    left = Math.max(16, Math.min(vw - 16 - bw, r.left + r.width / 2 - bw / 2)),
+    pad = 4;
+  return ReactDOM.createPortal(React.createElement("div", {
+    "data-beat-quest-coach": step.id,
+    "aria-live": "polite",
+    style: {
+      position: 'fixed',
+      inset: 0,
+      zIndex: 80,
+      pointerEvents: 'none'
+    }
+  }, React.createElement("style", null, BEAT_QUEST_COACH_CSS), React.createElement("div", {
+    className: "mhbq-coach-ring",
+    style: {
+      left: r.left - pad,
+      top: r.top - pad,
+      width: r.width + pad * 2,
+      height: r.height + pad * 2,
+      boxShadow: '0 0 16px rgba(253,224,71,.7)'
+    }
+  }), React.createElement("div", {
+    className: "mhbq-coach-bubble below",
+    style: {
+      left,
+      width: bw,
+      top: r.top + Math.min(96, r.height * 0.18)
+    }
+  }, React.createElement("small", null, BEAT_QUEST_TUTORIAL_WHO[step.who] || ''), React.createElement("b", null, step.t))), document.body);
 };
 const BeatQuestCoach = () => {
   const st = useBeatQuestStore();
