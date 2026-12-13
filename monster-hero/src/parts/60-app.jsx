@@ -6894,6 +6894,7 @@ function MonsterHeroGame() {
   const eventBgmPlayedRef = useRef(null);
   // ビートクエストの画面の場面(替わったら下の BGM の effect を走り直す・r1213-005)
   const beatQuestBgmScene = typeof useBeatQuestBgmScene === 'function' ? useBeatQuestBgmScene() : null;
+  const beatQuestBgmPlayedRef = useRef(null); // ビートクエストの画面で最後に鳴らした曲(替わるときにフェードする)
   // 画面から鳴らすべき曲のキーを決める
   // allowKeep=false のときは「直前のBGMを維持」を選ばない。
   // モンビーを開いているあいだバトルのBGMは止まっているので、戻ってきたときに
@@ -7047,7 +7048,11 @@ function MonsterHeroGame() {
     const eventId = eventReplay ? eventReplay.id : null;
     const prev = eventBgmPlayedRef.current;
     eventBgmPlayedRef.current = eventId ? { id: eventId, key } : null;
-    if (key && eventId && prev && prev.id === eventId && prev.key !== key) Audio_.fadeToBGM(key, EVENT_BGM_FADE_MS);
+    // ビートクエストの画面の中で曲が替わるとき(地図 → お話 → 手下戦 → ボス戦 → 勝ち など)は短くフェードしてつなぐ(r1213-005 一連の流れ)
+    const bqPrev = beatQuestBgmPlayedRef.current;
+    beatQuestBgmPlayedRef.current = gameState === 'RHYTHM_QUEST' ? key : null;
+    if (key && gameState === 'RHYTHM_QUEST' && bqPrev && bqPrev !== key && typeof BEAT_QUEST_BGM_FADE_MS === 'number') Audio_.fadeToBGM(key, BEAT_QUEST_BGM_FADE_MS);
+    else if (key && eventId && prev && prev.id === eventId && prev.key !== key) Audio_.fadeToBGM(key, EVENT_BGM_FADE_MS);
     else if (key) Audio_.playBGM(key);
     else Audio_.stopBGM();
   }, [bootPhase, gameState, wave, enemy?.id, hp, gaveUp, audioOn, successScreenOpen, xmasNovelOpen, waveHistory.length, bgmArrangement, runMode, eventBgmScene, mainHero?.id, autoBattle, autoBgmOverride, rhythmScreenOpen, cardScreenOpen, eventLineBgm, cardBgm, assistantLifeOpenNow, battleBgmOverlay, rhythmWatchAudioOn, beatQuestBgmScene]);
