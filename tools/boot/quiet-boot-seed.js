@@ -106,6 +106,12 @@ const quickGuideIds = () => {
   const list = (src.match(/const QUICK_GUIDE_IDS = Object\.freeze\(\[([^\]]*)\]/) || [])[1] || '';
   return list.match(/'[^']+'/g)?.map((x) => x.slice(1, -1)) || [];
 };
+// ビートクエストの遊び方の案内(2026-12-13・80-screen-rhythm-quest.jsx の BEAT_QUEST_TUTORIAL_STEPS)。吹き出しと光る枠が画面に重なるので、全部見たことにする
+const beatQuestTutorialIds = () => {
+  const src = fs.readFileSync(path.resolve(__dirname, '..', '..', 'monster-hero/src/parts/80-screen-rhythm-quest.jsx'), 'utf8');
+  const block = (src.match(/const BEAT_QUEST_TUTORIAL_STEPS = Object\.freeze\(\[([\s\S]*?)\n\]\);/) || [])[1] || '';
+  return [...block.matchAll(/\{ id: '([a-z0-9-]+)'/g)].map((m) => m[1]);
+};
 const ONE_TIME_NOTICE_SCRIPT = `(() => { try {
   const put = (k, v) => localStorage.setItem(k, JSON.stringify(v));
   put('mh_inherited_unique_level_compensation_v1', true);
@@ -115,6 +121,7 @@ const ONE_TIME_NOTICE_SCRIPT = `(() => { try {
   put('mh_day_reset_20261107_v1', true);
   if (localStorage.getItem('mh_quick_guide_seen_v1') === null) put('mh_quick_guide_seen_v1', { v: 1, seen: ${JSON.stringify(quickGuideIds())} });
   if (localStorage.getItem('mh_quick_nudge_v1') === null) put('mh_quick_nudge_v1', { v: 1, n: 3, day: '' });
+  if (localStorage.getItem('mh_beat_quest_tutorial_v1') === null) put('mh_beat_quest_tutorial_v1', { v: 1, seen: ${JSON.stringify(beatQuestTutorialIds())} });
   if (localStorage.getItem('mh_card_auto_intro_seen_v1') === null) put('mh_card_auto_intro_seen_v1', true);
   // HOME で1回だけ出る「アカウント連携のおすすめ」(41-cloud-backup-ui.jsx の CloudLinkTip・2026-12-11)。検査の途中に開いて画面を覆うので、出したことにする
   if (localStorage.getItem('mh_cloud_link_tip_seen_v1') === null) put('mh_cloud_link_tip_seen_v1', { v: 1, at: 1 });

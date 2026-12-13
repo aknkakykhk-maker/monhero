@@ -2411,6 +2411,13 @@ const beatQuestFoeAim = st => {
   });
   return i0;
 };
+const beatQuestLessonOf = st => {
+  const no = st && st.run ? Number(st.run.story) || 0 : 0;
+  return {
+    hpFloor: no === 1 ? 1 : 0,
+    foeAtk: no === 2 && st.run.step === 0 ? 0.5 : 1
+  };
+};
 const beatQuestTurnApply = (st0, perf, techId) => {
   const st = JSON.parse(JSON.stringify(st0));
   const now = beatQuestTurnNow(st);
@@ -2501,17 +2508,18 @@ const beatQuestTurnApply = (st0, perf, techId) => {
     const guardUp = Math.max(0, ...up.map(x => x.fx && x.fx.guardUp || 0));
     const foeHurt = up.reduce((n, x) => n + (x.fx && x.fx.foeHurt || 0), 0);
     const power = Math.round((t ? t.power : 15) * 2.2 * BEAT_QUEST_FOE_HURT * st.foe.atk * BEAT_QUEST_TIER_POWER.atk[beatQuestTierOf(st.tier)] * (drained ? 0.75 : 1) * (1 + foeHurt));
-    const hurt = Math.round(power * (1 - r) / beatQuestGuardDiv(guardUp));
+    const lesson = beatQuestLessonOf(st);
+    const hurt = Math.round(power * lesson.foeAtk * (1 - r) / beatQuestGuardDiv(guardUp));
     if (target === 'all') {
       const each = Math.round(hurt / 3);
       st.members.forEach(m => {
-        if (m.hp > 0) m.hp = Math.max(0, m.hp - each);
+        if (m.hp > 0) m.hp = Math.max(lesson.hpFloor, m.hp - each);
       });
     }
     let aim = -1;
     if (target !== 'all') {
       aim = beatQuestFoeAim(st);
-      st.members[aim].hp = Math.max(0, st.members[aim].hp - hurt);
+      st.members[aim].hp = Math.max(lesson.hpFloor, st.members[aim].hp - hurt);
     }
     st.log.push({
       k: 'foe',

@@ -593,6 +593,12 @@ const beatQuestFoeTechNow = (st) => { const ids = st.foe.techs; if (!ids.length)
 // 敵の技の狙い(1体の技のとき・体力の多い子を狙う)
 const beatQuestFoeAim = (st) => { let best = -1, i0 = 0; st.members.forEach((m, i) => { if (m.hp > best) { best = m.hp; i0 = i; } }); return i0; };
 // 番を終える。perf … 成績 0〜1(数)か { rate, crit }。techId … 味方の技(敵の番は null・「ためる」は BEAT_QUEST_REST_ID)
+// 遊び方を教える戦い(r1213-001 追記13): 物語の第1話は負けない(味方の体力は1より下がらない)・第2話の最初の手下戦は敵の攻撃が半分。
+//   印は戦いの状態に持たず、遠征の run.story と run.step から決める(保存しない・画面ではなく計算に置く。ダメージ予測にもそのまま効く)
+const beatQuestLessonOf = (st) => {
+  const no = st && st.run ? Number(st.run.story) || 0 : 0;
+  return { hpFloor: no === 1 ? 1 : 0, foeAtk: no === 2 && st.run.step === 0 ? 0.5 : 1 };
+};
 const beatQuestTurnApply = (st0, perf, techId) => {
   const st = JSON.parse(JSON.stringify(st0));
   const now = beatQuestTurnNow(st); if (!now) return st;
@@ -643,10 +649,11 @@ const beatQuestTurnApply = (st0, perf, techId) => {
     const guardUp = Math.max(0, ...up.map((x) => (x.fx && x.fx.guardUp) || 0));
     const foeHurt = up.reduce((n, x) => n + ((x.fx && x.fx.foeHurt) || 0), 0);
     const power = Math.round((t ? t.power : 15) * 2.2 * BEAT_QUEST_FOE_HURT * st.foe.atk * BEAT_QUEST_TIER_POWER.atk[beatQuestTierOf(st.tier)] * (drained ? 0.75 : 1) * (1 + foeHurt));
-    const hurt = Math.round((power * (1 - r)) / beatQuestGuardDiv(guardUp));
-    if (target === 'all') { const each = Math.round(hurt / 3); st.members.forEach((m) => { if (m.hp > 0) m.hp = Math.max(0, m.hp - each); }); }
+    const lesson = beatQuestLessonOf(st);
+    const hurt = Math.round((power * lesson.foeAtk * (1 - r)) / beatQuestGuardDiv(guardUp));
+    if (target === 'all') { const each = Math.round(hurt / 3); st.members.forEach((m) => { if (m.hp > 0) m.hp = Math.max(lesson.hpFloor, m.hp - each); }); }
     let aim = -1;
-    if (target !== 'all') { aim = beatQuestFoeAim(st); st.members[aim].hp = Math.max(0, st.members[aim].hp - hurt); }
+    if (target !== 'all') { aim = beatQuestFoeAim(st); st.members[aim].hp = Math.max(lesson.hpFloor, st.members[aim].hp - hurt); }
     st.log.push({ k: 'foe', tech: t ? t.name : '', target, aim, rate: Math.round(r * 100), /* 敵の番は「〜% 防いだ」と出すので効き目 */ v: hurt, ...(p.jc ? { jc: p.jc } : {}), ...(drained ? { drained: true } : {}) });
   }
   st.queue.shift();
