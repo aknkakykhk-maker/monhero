@@ -1177,12 +1177,21 @@ const Audio_ = (() => {
       return false;
     }
   };
+  const iosDevice = () => {
+    try {
+      if (typeof navigator === 'undefined') return false;
+      const ua = String(navigator.userAgent || '');
+      return /iPhone|iPad|iPod/i.test(ua) || /Macintosh/i.test(ua) && Number(navigator.maxTouchPoints) > 1;
+    } catch (e) {
+      return false;
+    }
+  };
   const RHYTHM_LOWMEM_LONG_SEC = 50,
     RHYTHM_LOWMEM_GB = 4;
   const lowMemoryDevice = () => {
     try {
       if (typeof window !== 'undefined' && window.__mhForceLowMemAudio === true) return true;
-      if (androidDevice()) return true;
+      if (androidDevice() || iosDevice()) return true;
       const gb = Number(typeof navigator !== 'undefined' && navigator.deviceMemory);
       return Number.isFinite(gb) && gb > 0 && gb <= RHYTHM_LOWMEM_GB;
     } catch (e) {

@@ -24,6 +24,7 @@ const PORT = 9193;
 const LONG_ID = 'melo_walkure', SHORT_ID = 'melo_walkure_short', LONG_SRC = 'audio/bgm-walkure.mp3';
 const LOWMEM_ID = 'melo_saudade', LOWMEM_SRC = 'audio/bgm-saudade.mp3';
 const ANDROID_ID = 'melo_humanoid'; // Android の見分けを試す曲(まだ手元に無い曲)
+const IPHONE_ID = 'melo_haruka', IPAD_ID = 'melo_toriko'; // iPhone・iPad の見分けを試す曲(まだ手元に無い曲)
 const MIME = { '.html':'text/html', '.js':'text/javascript', '.json':'application/json', '.css':'text/css',
   '.png':'image/png', '.jpg':'image/jpeg', '.webp':'image/webp', '.svg':'image/svg+xml', '.mp3':'audio/mpeg', '.ico':'image/x-icon' };
 const serve = () => new Promise((resolve) => {
@@ -145,6 +146,18 @@ const pageTools = () => {
       finally { delete navigator.userAgent; delete navigator.deviceMemory; void ua0; }
     }, ANDROID_ID);
     check('Android の端末は deviceMemory が 8 でも、8分より短い曲を区切って鳴らす', android.ok && android.chunked, JSON.stringify(android));
+    // iPhone・iPad も区切る(2026-12-13 r1210-002 追記。iPhone は deviceMemory を教えない。iPadOS の Safari は Mac と名乗り、さわれる画面で見分ける)
+    const ios = async (id, ua, touch) => page.evaluate(async ({ id, ua, touch }) => {
+      Object.defineProperty(navigator, 'userAgent', { configurable: true, get: () => ua });
+      Object.defineProperty(navigator, 'deviceMemory', { configurable: true, get: () => undefined });
+      Object.defineProperty(navigator, 'maxTouchPoints', { configurable: true, get: () => touch });
+      try { const h = await Audio_.startRhythmTrack(id, 100, { autoStart: false }); const r = h ? { ok: true, chunked: !!h.info().chunked } : { ok: false }; h && h.stop(); return r; }
+      finally { delete navigator.userAgent; delete navigator.deviceMemory; delete navigator.maxTouchPoints; }
+    }, { id, ua, touch });
+    const iphone = await ios(IPHONE_ID, 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Mobile/15E148 Safari/604.1', 5);
+    check('iPhone も、8分より短い曲を区切って鳴らす', iphone.ok && iphone.chunked, JSON.stringify(iphone));
+    const ipad = await ios(IPAD_ID, 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Safari/605.1.15', 5);
+    check('iPad(Mac と名乗る Safari・さわれる画面)も、8分より短い曲を区切って鳴らす', ipad.ok && ipad.chunked, JSON.stringify(ipad));
 
     // 手本: 丸ごと広げた原曲(同じ AudioContext で広げる)
     await page.evaluate(async (src) => { window.__ref = await window.__mhCtx.decodeAudioData(await (await fetch(src)).arrayBuffer()); }, LONG_SRC);
