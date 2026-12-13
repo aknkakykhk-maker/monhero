@@ -171,6 +171,24 @@ const mkIo = (init = {}, { fail = () => false, throwOn = '' } = {}) => {
     ok('読み口: 無い時は既定値・読めない時は投げる・読めた時はその値', (await F1('k', 'D')) === 'D' && threw && same(await F3('k', null), { a: 1 }));
   }
 
+  // 9. 写し終えた端末は、印が無くても共通のキーを読む(窓口の判断 12/13)・まだ写していない端末は印が無ければ今のキーのまま
+  {
+    const src = read(P + '80-screen-rhythm-dungeon.jsx'); const i = src.indexOf('const BEAT_GEAR_NONE'), j = src.indexOf('// 保存の窓口。読み書きは1本の列');
+    const mkStore = (disk, open) => {
+      const ls = { getItem: (k) => (k in disk ? JSON.stringify(disk[k]) : null) };
+      const c3 = { console, window: { localStorage: ls }, beatQuestOpen: () => open,
+        storeGet: async (k, d) => (k in disk ? JSON.parse(JSON.stringify(disk[k])) : d), storeSet: async (k, v) => { disk[k] = JSON.parse(JSON.stringify(v)); return true; } };
+      vm.createContext(c3);
+      vm.runInContext(`${read('monster-hero/data/assistant-masmon-techs.js')}\n${read(P + '39-rhythm-dungeon.jsx')}\n${read(P + '39-beat-quest-turn.jsx')}\n${read(P + '39-beat-gear-common.jsx')}\n${src.slice(i, j)}\nthis.S = BEAT_GEAR_COMMON;`, c3);
+      return c3.S;
+    };
+    const done = { ...clone(io.disk) };
+    const r1 = await mkStore(done, false).ready();
+    const fresh = clone(OLD); const r2 = await mkStore(fresh, false).ready();
+    const r3 = await mkStore(clone(OLD), true).ready();
+    ok('写し終えた端末は印が無くても共通のキーを読む・写していない端末は印が無ければ今のまま(写さない)・印があれば写す', !!r1 && r1.gear.items.length === g.items.length && r2 === null && !(Z.BEAT_GEAR_COMMON_MIGRATED_KEY in fresh) && !!r3);
+  }
+
   console.log(ng ? `\nNG ${ng} 件` : '\nすべて OK');
   process.exit(ng ? 1 : 0);
 })();

@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: c0a27ec3fd8a0cbd
+// generated-sha256: 70ad5309281eddc4
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -77560,7 +77560,10 @@ const BEAT_GEAR_COMMON = (() => {
     // 写して読む。戻り値: 共通の持ち物(使える)か null(まだ使わない・今のキーのまま)
     ready() {
       const p = chain.then(async () => {
-        if (!beatGearCommonOn()) return null;
+        // 写し終えた端末は、見る印・公開の印が無くても共通のキーを読み書きする(窓口の判断 12/13: 古いキーへ戻ると、
+        //   その間に拾った物が見えなくなり、次に印を付けても写しが二度走らないため)。まだ写していない端末は印のあるときだけ写す
+        const mark = await beatGearStrictGet(BEAT_GEAR_COMMON_MIGRATED_KEY, null);
+        if (!(mark && typeof mark === 'object' && mark.v === 1) && !beatGearCommonOn()) return null;
         const r = await beatGearMigrate(beatGearStrictIo);
         if (r !== 'done' && r !== 'copied') return null; // 'later'(潜りの途中)・'fail'(読めない・書けない)は今のキーのまま
         c = await readCommon();

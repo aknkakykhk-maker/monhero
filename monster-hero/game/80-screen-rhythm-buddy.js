@@ -2344,7 +2344,8 @@ const BEAT_GEAR_COMMON = (() => {
   const api = {
     ready() {
       const p = chain.then(async () => {
-        if (!beatGearCommonOn()) return null;
+        const mark = await beatGearStrictGet(BEAT_GEAR_COMMON_MIGRATED_KEY, null);
+        if (!(mark && typeof mark === 'object' && mark.v === 1) && !beatGearCommonOn()) return null;
         const r = await beatGearMigrate(beatGearStrictIo);
         if (r !== 'done' && r !== 'copied') return null;
         c = await readCommon();
