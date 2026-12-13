@@ -57,7 +57,7 @@
 { who:'mua', e:'surprise', t:'……え、待って待って。この子、あたしぢゃん！？ｗ' },
 { who:'atsu', e:'happy', t:'俺もいる笑 エプロンしてるし笑' },
 { who:'momosuke', e:'troubled', t:'……もも、いなくない！？ w' },
-{ band:true, bandBig:true, fxText:'ビートクエスト\n〜消えた歌をさがして〜', holdMs:2000 },
+{ band:true, bandBig:true, bandArt:'BEAT_QUEST_LOGO_ART', fxText:'〜消えた歌をさがして〜', holdMs:2000 },
 { band:true, bandBig:true, frame:'game', fxText:'第1章 はじまりの草原\n第1話 旅立ちの朝', holdMs:1500 },
 ```
 

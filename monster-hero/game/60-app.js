@@ -37948,7 +37948,19 @@ function MonsterHeroGame() {
             boxShadow: '0 0 0 2px rgba(107,18,24,.9), 0 0 28px rgba(240,201,108,.55), 0 6px 22px rgba(0,0,0,.6)'
           } : {})
         }
-      }, storyCenter(storyFxText(line.fxText), storyBoxW - (line.bandBig ? 80 : 64) - (line.bandBig ? 0 : storyFigSideW), line.bandBig ? 24 : 17))), React.createElement("div", {
+      }, line.bandArt === 'BEAT_QUEST_LOGO_ART' && typeof BEAT_QUEST_LOGO_ART !== 'undefined' && React.createElement("img", {
+        "data-story-banner-art": true,
+        src: BEAT_QUEST_LOGO_ART,
+        alt: "ビートクエスト",
+        draggable: false,
+        style: {
+          display: 'block',
+          width: 'min(100%,280px)',
+          height: 'auto',
+          margin: '0 auto 8px',
+          filter: 'drop-shadow(0 2px 0 rgba(0,0,0,.6))'
+        }
+      }), storyCenter(storyFxText(line.fxText), storyBoxW - (line.bandBig ? 80 : 64) - (line.bandBig ? 0 : storyFigSideW), line.bandBig ? 24 : 17))), React.createElement("div", {
         ref: storyMeasureRef('--story-sheet-h', 'height'),
         onClick: next,
         "data-story-sheet": true,
