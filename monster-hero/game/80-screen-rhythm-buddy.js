@@ -4912,7 +4912,14 @@ const beatQuestTurnDone = async (result, quest) => {
     const tech = now && now.who === 'ally' && quest.techId ? beatQuestTechById(s.battle.members[now.i].sp, quest.techId) : null;
     const mem = now && now.who === 'ally' ? s.battle.members[now.i] : null;
     const perf = beatQuestGearPerf(beatQuestPerfOf(result, tech ? tech.habit : null), mem && mem.fx, result && result.questNotes, tech ? tech.habit : null);
-    return beatQuestTurnResolve(s, beatQuestRunSettle(beatQuestTurnApply(s.battle, perf, quest.techId || null)));
+    const nb = beatQuestTurnApply(s.battle, perf, quest.techId || null);
+    const lg = nb.log.length > s.battle.log.length ? nb.log[nb.log.length - 1] : null;
+    const L = typeof BEAT_QUEST_TURN_LIVE === 'object' ? BEAT_QUEST_TURN_LIVE : null;
+    if (lg && L && L.q === quest) {
+      lg.nn = L.n;
+      if (lg.k === 'ally') lg.nd = Math.max(0, Math.min(lg.v, Math.round(L.dealt)));
+    }
+    return beatQuestTurnResolve(s, beatQuestRunSettle(nb));
   });
   beatQuestTurnAfter();
 };
@@ -6393,20 +6400,32 @@ const BeatQuestPickCard = ({
   }, React.createElement(BeatQuestMemberArt, {
     m: pick,
     color: e.color
-  }), React.createElement("b", null, pick.name || beatQuestMonName(pick.sp)), React.createElement("small", null, "Lv.", lv, " ", e.label), React.createElement(BeatQuestStatRow, {
+  }), React.createElement("b", null, pick.name || beatQuestMonName(pick.sp)), React.createElement("small", {
+    style: {
+      display: 'inline-flex',
+      alignItems: 'center',
+      gap: 4
+    }
+  }, "Lv.", lv, React.createElement(BeatQuestElementIcon, {
+    el: sp.el,
+    size: 14
+  })), React.createElement(BeatQuestStatRow, {
     s: beatQuestStatsAtLv(pick.sp, lv)
   }));
 };
-const BEAT_QUEST_PICK_EL_ITEMS = Object.freeze([{
+const beatQuestPickElItems = () => [{
   id: 'all',
   label: '全部'
 }, ...BEAT_QUEST_ELEMENT_ORDER.map(id => ({
   id,
-  label: BEAT_QUEST_ELEMENTS[id].label,
+  label: React.createElement(BeatQuestElementIcon, {
+    el: id,
+    size: 22
+  }),
   attrs: {
     'data-beat-quest-pick-el-item': id
   }
-}))]);
+}))];
 const BeatQuestPickSheet = ({
   slot,
   party,
@@ -6437,7 +6456,7 @@ const BeatQuestPickSheet = ({
     ref: elRef
   }, React.createElement(SegSwitch, {
     "data-beat-quest-pick-el": true,
-    items: BEAT_QUEST_PICK_EL_ITEMS,
+    items: beatQuestPickElItems(),
     value: el,
     onChange: chooseEl,
     style: {

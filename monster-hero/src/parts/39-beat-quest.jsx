@@ -18,22 +18,30 @@ const BEAT_QUEST_BEST_KEY = 'mh_beat_quest_best_v1';
 const BEAT_QUEST_SLOTS = 3; // 左・中・右
 
 // このモードだけの6属性(2026-12-13 社長「属性は闇と光もついかできる？」→ 光・闇を足す)。弱点を突くと 1.3倍
-//   火・水・風・土は4つで回る輪、光と闇はおたがいに得意。4属性と光・闇のあいだは相性なし(BEAT_QUEST_ELEMENT_BEATS)。
-//   印は今の丸い色の点。共通の属性のマークができたら差し替える(光 白〜金・闇 紫)
+//   光と闇はおたがいに得意。4属性と光・闇のあいだは相性なし。相性の表は 39-beat-quest-battle.jsx の BEAT_QUEST_EL_GOOD(4属性の輪は専用武器の設計と一緒に決める)。
+//   印は BEAT_QUEST_EL_MARK(下)の形
 const BEAT_QUEST_ELEMENTS = Object.freeze({
   fire: Object.freeze({ id: 'fire', label: '火', color: '#f87171' }),
   water: Object.freeze({ id: 'water', label: '水', color: '#60a5fa' }),
   wind: Object.freeze({ id: 'wind', label: '風', color: '#4ade80' }),
   earth: Object.freeze({ id: 'earth', label: '土', color: '#facc15' }),
+  // 光と闇(社長 12/13「闇と光もついかできる？」)。光と闇はお互いに得意・4属性との間は得意も苦手も無い
   light: Object.freeze({ id: 'light', label: '光', color: '#fde68a' }),
-  dark: Object.freeze({ id: 'dark', label: '闇', color: '#a78bfa' }),
+  dark: Object.freeze({ id: 'dark', label: '闇', color: '#a855f7' }),
 });
 const BEAT_QUEST_ELEMENT_ORDER = Object.freeze(['fire', 'water', 'wind', 'earth', 'light', 'dark']);
-// 得意な相手(攻める属性 → 強く出られる属性)。輪は 水 → 火 → 風 → 土 → 水(LEVEL-AND-TECH-PLAN.md §13)、光と闇はおたがい。
-//   倍率(得意 ×1.3・苦手 ×0.8・受ける側は弱め)を戦いの計算につなぐのは、専用武器の技と一緒に入れる(r1213-001 追記10)
-const BEAT_QUEST_ELEMENT_BEATS = Object.freeze({ water: Object.freeze(['fire']), fire: Object.freeze(['wind']), wind: Object.freeze(['earth']), earth: Object.freeze(['water']), light: Object.freeze(['dark']), dark: Object.freeze(['light']) });
-const beatQuestElementBeats = (atk, def) => !!(BEAT_QUEST_ELEMENT_BEATS[atk] && BEAT_QUEST_ELEMENT_BEATS[atk].includes(def));
 const BEAT_QUEST_WEAK_MUL = 1.3;
+// 属性のマーク(社長 12/13「属性も見た目わかりやすくシンプルにしてね。火のマークとか」)。字ではなく形で見分ける。
+//   火=炎・水=しずく・風=渦・土=岩・光=輝き・闇=三日月。色は1色ずつ・線の少ない形。画像ファイルは増やさず図形で描く(16px でも見分けがつく)。
+//   ゲーム全体で同じ物を使う(戦いの画面・マスモン選びの札・属性で絞るつまみ・装備の刻印)。部品は 39-beat-quest-battle.jsx の BeatQuestElementIcon(このファイルは画面を持たない)
+const BEAT_QUEST_EL_MARK = Object.freeze({
+  fire: Object.freeze({ color: '#ef4444', d: 'M12 2.5c.6 3.6 3.2 5.2 4.6 7.6 1.9 3.2.6 9.4-4.6 9.4S5.5 13.3 7.4 10c.8-1.4 1.6-2.2 1.8-4 1.3 1 1.7 2.4 1.7 3.8C12.6 8 12.9 5.6 12 2.5z' }),
+  water: Object.freeze({ color: '#3b82f6', d: 'M12 2.5S5.5 10 5.5 14.6a6.5 6.5 0 0 0 13 0C18.5 10 12 2.5 12 2.5z' }),
+  wind: Object.freeze({ color: '#22c55e', stroke: 'M3.5 9h10.5a3.2 3.2 0 1 0-3.2-3.2M3.5 13.5h14a3.2 3.2 0 1 1-3.2 3.2M3.5 18h6' }),
+  earth: Object.freeze({ color: '#b7791f', d: 'M2.5 19.5 6.5 9l4.5-4 4 3 2 3.5 4.5 8z' }),
+  light: Object.freeze({ color: '#fde68a', d: 'M12 1.5c.9 5.6 3.6 8.6 9.5 10.5-5.9 1.9-8.6 4.9-9.5 10.5-.9-5.6-3.6-8.6-9.5-10.5 5.9-1.9 8.6-4.9 9.5-10.5z' }),
+  dark: Object.freeze({ color: '#a855f7', d: 'M15.5 2.8A9.5 9.5 0 1 0 21.2 16 7.6 7.6 0 0 1 15.5 2.8z' }),
+});
 
 // 必殺の種類。blast = 大きな一撃 / heal = パーティの体力を戻す / stall = 次のボスの攻撃を止める
 const BEAT_QUEST_SKILL_KINDS = Object.freeze({
