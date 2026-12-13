@@ -2703,7 +2703,7 @@ const BEAT_QUEST_TUTORIAL_STEPS = Object.freeze([{
 }, {
   id: 'ep2-order',
   who: 'mua',
-  t: '速い子から順番に動くんだって',
+  t: 'すばやさの高い順に動くんだって',
   sel: '[data-beat-quest-order-wide],[data-beat-quest-order]',
   when: c => c.ep === 2 && c.b && !c.b.over && c.b.log.length >= 1
 }, {

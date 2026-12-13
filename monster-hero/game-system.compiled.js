@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: de70c9d4f3a6a2f0
+// source-sha256: 336c6b33d1d5dafe
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -137529,7 +137529,7 @@ const BEAT_QUEST_TUTORIAL_STEPS = Object.freeze([{
 }, {
   id: 'ep2-order',
   who: 'mua',
-  t: '速い子から順番に動くんだって',
+  t: 'すばやさの高い順に動くんだって',
   sel: '[data-beat-quest-order-wide],[data-beat-quest-order]',
   when: c => c.ep === 2 && c.b && !c.b.over && c.b.log.length >= 1
 }, {

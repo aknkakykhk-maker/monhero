@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: d380cc2e50a8fdc9
+// generated-sha256: 6a5e822f9b686d3e
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -79354,7 +79354,7 @@ const BEAT_QUEST_TUTORIAL_STEPS = Object.freeze([
   { id: 'ep1-guard', who: 'mua', t: '敵の攻撃も音符！叩けば防げるよ', sel: '[data-beat-quest-guard]', when: (c) => c.ep === 1 && c.b && !c.b.over },
   { id: 'ep1-exp', who: 'takt', t: '叩いた分だけ経験値が入ります', sel: '[data-beat-quest-run-result] .exps', when: (c) => c.resultStory === 1 },
   { id: 'ep2-guts', who: 'takt', t: '強い技はガッツを使います。足りないときは、ためる', sel: '[data-beat-quest-rest-pick]', when: (c) => c.ep === 2 && c.b && !c.b.over },
-  { id: 'ep2-order', who: 'mua', t: '速い子から順番に動くんだって', sel: '[data-beat-quest-order-wide],[data-beat-quest-order]', when: (c) => c.ep === 2 && c.b && !c.b.over && c.b.log.length >= 1 },
+  { id: 'ep2-order', who: 'mua', t: 'すばやさの高い順に動くんだって', sel: '[data-beat-quest-order-wide],[data-beat-quest-order]', when: (c) => c.ep === 2 && c.b && !c.b.over && c.b.log.length >= 1 },
   { id: 'ep2-map', who: 'takt', t: '奥へ進むほど、主に近づきます', sel: '[data-beat-quest-story-ep][data-open]:not([data-done])', when: (c) => c.story && c.story.cleared.includes(1) && !c.story.cleared.includes(3) },
   { id: 'ep3-techs', who: 'takt', t: '戦いに持っていく技を選べます', sel: '[data-beat-quest-techs-open]', when: (c) => c.story && c.story.cleared.includes(2) },
   { id: 'drops', who: 'mua', t: '1つ選んで持って帰れるよ✨', sel: '[data-beat-quest-result-drops]', when: (c) => !c.noGear },
