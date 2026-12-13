@@ -19,7 +19,9 @@ const REPO = path.resolve(__dirname, '..', '..', '..', '..');
 const args = process.argv.slice(2);
 const opt = (k, d) => { const i = args.indexOf(k); return i >= 0 && args[i + 1] ? args[i + 1] : d; };
 const DEVICE = opt('--device', 'iphone');
-const MINS = Number(opt('--mins', '20'));
+// --cycles N … 遠征 N 回で終える / --max-turns N … 番を N 回したら終える(枝どうしを同じ量で比べるとき。時間の上限は --mins のまま)
+const MAX_CYCLES = Number(opt('--cycles', '0')) || 0, MAX_TURNS = Number(opt('--max-turns', '0')) || 0;
+const MINS = Number(opt('--mins', MAX_CYCLES || MAX_TURNS ? '60' : '20'));
 const CPU = Number(opt('--cpu', '4'));
 const ROOT = path.resolve(opt('--root', REPO));
 const JSON_OUT = opt('--json', '');
@@ -294,7 +296,7 @@ const screenOf = () => {
 
   const endAt = t0 + MINS * 60000;
   let cycle = 0, turns = 0, wins = 0, losses = 0, stuck = 0;
-  while (Date.now() < endAt && !crashed) {
+  while (Date.now() < endAt && !crashed && !(MAX_CYCLES && cycle >= MAX_CYCLES) && !(MAX_TURNS && turns >= MAX_TURNS)) {
     cycle += 1;
     // 地図(クエストの画面) → 物語の一覧
     curLabel = '物語の一覧';
@@ -318,7 +320,7 @@ const screenOf = () => {
     if (!(await clickSel('[data-beat-quest-start]'))) { console.log(`  回${cycle}: 遠征に出られない(画面 ${await page.evaluate(screenOf).catch(() => '?')})`); stuck += 1; if (stuck > 3) break; await page.waitForTimeout(3000); continue; }
     if (!(await waitSel('[data-beat-quest-battle]', 30000))) { stuck += 1; continue; }
     curLabel = '戦い';
-    for (let k = 0; k < 200 && Date.now() < endAt + 15 * 60000 && !crashed; k++) {
+    for (let k = 0; k < 200 && Date.now() < endAt + 15 * 60000 && !crashed && !(MAX_TURNS && turns >= MAX_TURNS); k++) {
       await page.waitForTimeout(800);
       if (await has('[data-beat-quest-drops]')) { curLabel = '落とし物'; await page.waitForTimeout(1500); await page.evaluate(() => { const b = document.querySelector('[data-beat-quest-drops] button'); if (b) b.click(); else { const s = document.querySelector('[data-beat-quest-drop-skip]'); if (s) s.click(); } }); await page.waitForTimeout(1200); continue; }
       if (await has('[data-beat-quest-next]')) { curLabel = '結果'; wins += 1; await page.waitForTimeout(1500); await clickSel('[data-beat-quest-next]'); curLabel = '戦い'; await page.waitForTimeout(2000); continue; }
