@@ -9,8 +9,6 @@ const beatQuestPreviewOn = () => {
 const beatQuestOpen = () => BEAT_QUEST_RELEASE === true || beatQuestPreviewOn();
 const beatQuestNoGear = () => typeof BEAT_QUEST_TRIAL_NO_GEAR !== 'undefined' && BEAT_QUEST_TRIAL_NO_GEAR && !beatQuestPreviewOn();
 const BEAT_QUEST_RANK_KEY = 'mh_beat_quest_rank_v1';
-const BEAT_QUEST_RANK_TIER = 2;
-const BEAT_QUEST_RANK_DIFF = 'HARD';
 const BEAT_QUEST_RANK_MUL = Object.freeze([0, 0.6, 1, 1.3, 1.6, 2]);
 const beatQuestRankScore = (dealt, tier) => Math.max(0, Math.round((Number(dealt) || 0) * (BEAT_QUEST_RANK_MUL[tier] || 0)));
 const beatQuestNormalizeRank = raw => {
@@ -2637,7 +2635,298 @@ const beatQuestDiffReward = d => {
     rare = P ? P.rare[T] * P.legend[T] : 1;
   return [`経験値 ×${exp}`, rare >= 3 ? '伝説が出やすい' : rare >= 1.5 ? 'レア以上が出やすい' : rare > 1 ? 'レア以上が少し出やすい' : rare < 1 ? '落とし物 控えめ' : '', typeof beatQuestAwakeMatsOn === 'function' && beatQuestAwakeMatsOn() ? '覚醒の魂' : '', `ランキング ×${BEAT_QUEST_RANK_MUL[T] || 1}`].filter(Boolean).join('・');
 };
-const BeatQuestScreen = ({
+const BEAT_QUEST_TUTORIAL_KEY = 'mh_beat_quest_tutorial_v1';
+const beatQuestTutorialNormalize = raw => {
+  const seen = raw && typeof raw === 'object' && Array.isArray(raw.seen) ? raw.seen.filter(x => typeof x === 'string' && /^[a-z0-9-]{1,24}$/.test(x)) : [];
+  return {
+    v: 1,
+    seen: [...new Set(seen)].slice(0, 64)
+  };
+};
+let beatQuestTutorialCache = null;
+const beatQuestTutorialLoad = async () => {
+  if (beatQuestTutorialCache) return beatQuestTutorialCache;
+  try {
+    beatQuestTutorialCache = beatQuestTutorialNormalize(await storeGet(BEAT_QUEST_TUTORIAL_KEY, null));
+  } catch (_) {
+    return null;
+  }
+  return beatQuestTutorialCache;
+};
+const beatQuestTutorialMark = async id => {
+  const cur = await beatQuestTutorialLoad();
+  if (!cur || cur.seen.includes(id)) return;
+  beatQuestTutorialCache = beatQuestTutorialNormalize({
+    seen: [...cur.seen, id]
+  });
+  try {
+    await storeSet(BEAT_QUEST_TUTORIAL_KEY, beatQuestTutorialCache, false);
+  } catch (_) {}
+};
+const BEAT_QUEST_TUTORIAL_STEPS = Object.freeze([{
+  id: 'ep1-pick',
+  who: 'takt',
+  t: 'まずは技を1つ選んでください',
+  sel: '[data-beat-quest-techs]',
+  when: c => c.ep === 1 && c.b && !c.b.over && !(c.live && c.live.playing)
+}, {
+  id: 'ep1-notes',
+  who: 'mua',
+  t: '流れてくる音符、叩くたびに攻撃だよ！',
+  sel: '[data-rhythm-play-area]',
+  when: c => c.ep === 1 && c.live && c.live.playing && !(c.live.n > 0),
+  until: c => !(c.live && c.live.playing) || c.live.n > 0
+}, {
+  id: 'ep1-finish',
+  who: 'takt',
+  t: '最後の一撃。上手に叩くほど強くなります',
+  sel: '[data-beat-quest-scene=ally]',
+  when: c => c.ep === 1
+}, {
+  id: 'ep1-guard',
+  who: 'mua',
+  t: '敵の攻撃も音符！叩けば防げるよ',
+  sel: '[data-beat-quest-guard]',
+  when: c => c.ep === 1 && c.b && !c.b.over
+}, {
+  id: 'ep1-exp',
+  who: 'takt',
+  t: '叩いた分だけ経験値が入ります',
+  sel: '[data-beat-quest-run-result] .exps',
+  when: c => c.resultStory === 1
+}, {
+  id: 'ep2-guts',
+  who: 'takt',
+  t: '強い技はガッツを使います。足りないときは、ためる',
+  sel: '[data-beat-quest-rest-pick]',
+  when: c => c.ep === 2 && c.b && !c.b.over
+}, {
+  id: 'ep2-order',
+  who: 'mua',
+  t: 'すばやさの高い順に動くんだって',
+  sel: '[data-beat-quest-order-wide],[data-beat-quest-order]',
+  when: c => c.ep === 2 && c.b && !c.b.over && c.b.log.length >= 1
+}, {
+  id: 'ep2-map',
+  who: 'takt',
+  t: '奥へ進むほど、主に近づきます',
+  sel: '[data-beat-quest-story-ep][data-open]:not([data-done])',
+  when: c => c.story && c.story.cleared.includes(1) && !c.story.cleared.includes(3)
+}, {
+  id: 'ep3-techs',
+  who: 'takt',
+  t: '戦いに持っていく技を選べます',
+  sel: '[data-beat-quest-techs-open]',
+  when: c => c.story && c.story.cleared.includes(2)
+}, {
+  id: 'drops',
+  who: 'mua',
+  t: '1つ選んで持って帰れるよ✨',
+  sel: '[data-beat-quest-result-drops]',
+  when: c => !c.noGear
+}, {
+  id: 'gear',
+  who: 'takt',
+  t: '拾った物は装備で付けられます',
+  sel: '[data-beat-quest-gear-open]',
+  when: c => !c.noGear && c.seen.includes('drops')
+}, {
+  id: 'element',
+  who: 'takt',
+  t: '得意な属性だと、ダメージが上がります',
+  sel: '.bqv-chip.good,.bqv-chip.weak',
+  when: c => c.b && !c.b.over && !(c.live && c.live.playing)
+}, {
+  id: 'train',
+  who: 'mua',
+  t: 'ここでLv上げできるっぽい！',
+  sel: '[data-beat-quest-train][data-open]',
+  when: () => true
+}, {
+  id: 'weekly',
+  who: 'takt',
+  t: '週替わりの強い相手です。ダメージで順位が付きます',
+  sel: '[data-beat-quest-start]',
+  when: c => c.story && c.story.cleared.includes(10)
+}]);
+const BEAT_QUEST_TUTORIAL_WHO = Object.freeze({
+  takt: 'タクト',
+  mua: 'みゅあ'
+});
+const beatQuestTutorialTarget = sel => {
+  if (typeof document === 'undefined') return null;
+  for (const el of document.querySelectorAll(sel)) {
+    const r = el.getBoundingClientRect();
+    if (!(r.width > 4 && r.height > 4 && r.bottom > 0 && r.top < window.innerHeight)) continue;
+    const x = Math.max(1, Math.min(window.innerWidth - 2, r.left + r.width / 2)),
+      y = Math.max(1, Math.min(window.innerHeight - 2, r.top + Math.min(r.height / 2, 24)));
+    const top = document.elementFromPoint(x, y);
+    if (top && !el.contains(top) && !top.contains(el)) continue;
+    return r;
+  }
+  return null;
+};
+const BeatQuestCoach = () => {
+  const st = useBeatQuestStore();
+  const [tut, setTut] = React.useState(beatQuestTutorialCache);
+  const [story, setStory] = React.useState(null);
+  const [show, setShow] = React.useState(null);
+  const stRef = React.useRef(st);
+  stRef.current = st;
+  React.useEffect(() => {
+    let alive = true;
+    void beatQuestTutorialLoad().then(v => {
+      if (alive) setTut(v);
+    });
+    const load = () => {
+      void beatQuestStoryLoad().then(v => {
+        if (alive) setStory(v);
+      });
+    };
+    load();
+    window.addEventListener('mh-beat-quest-story', load);
+    return () => {
+      alive = false;
+      window.removeEventListener('mh-beat-quest-story', load);
+    };
+  }, []);
+  React.useEffect(() => {
+    if (!tut) return undefined;
+    let cur = null;
+    const tick = () => {
+      const s = stRef.current,
+        b = s.battle,
+        run = b && b.run;
+      const live = typeof BEAT_QUEST_TURN_LIVE !== 'undefined' ? BEAT_QUEST_TURN_LIVE : null;
+      const c = {
+        b: b && !(run && run.ended) ? b : null,
+        ep: run && !run.ended ? Number(run.story) || 0 : 0,
+        resultStory: run && run.ended ? Number(run.story) || 0 : 0,
+        story,
+        live,
+        noGear: beatQuestNoGear(),
+        seen: tut.seen
+      };
+      if (!cur && BEAT_QUEST_TUTORIAL_STEPS.every(x => tut.seen.includes(x.id))) {
+        clearInterval(id);
+        return;
+      }
+      if (live && live.playing && !(cur && cur.id === 'ep1-notes')) {
+        if (cur) {
+          void beatQuestTutorialMark(cur.id);
+          tut.seen.push(cur.id);
+          cur = null;
+          setShow(null);
+        }
+        if (tut.seen.includes('ep1-notes')) return;
+      }
+      if (cur) {
+        const r = beatQuestTutorialTarget(cur.sel);
+        const off = !r || (cur.until ? cur.until(c) : !cur.when(c));
+        if (off) {
+          void beatQuestTutorialMark(cur.id);
+          tut.seen.push(cur.id);
+          cur = null;
+          setShow(null);
+        } else {
+          setShow(o => o && o.step === cur && o.r.top === r.top && o.r.left === r.left && o.r.width === r.width ? o : {
+            step: cur,
+            r
+          });
+          return;
+        }
+      }
+      for (const step of BEAT_QUEST_TUTORIAL_STEPS) {
+        if (tut.seen.includes(step.id)) continue;
+        if (live && live.playing && step.id !== 'ep1-notes') continue;
+        let ok = false;
+        try {
+          ok = step.when(c);
+        } catch (_) {
+          ok = false;
+        }
+        if (!ok) continue;
+        const r = beatQuestTutorialTarget(step.sel);
+        if (!r) continue;
+        cur = step;
+        setShow({
+          step,
+          r
+        });
+        return;
+      }
+    };
+    let id = 0;
+    id = setInterval(tick, 200);
+    tick();
+    const onDown = e => {
+      if (!cur || !e.target || !e.target.closest) return;
+      if (e.target.closest(cur.sel)) {
+        void beatQuestTutorialMark(cur.id);
+        tut.seen.push(cur.id);
+        cur = null;
+        setShow(null);
+      }
+    };
+    document.addEventListener('pointerdown', onDown, true);
+    return () => {
+      clearInterval(id);
+      document.removeEventListener('pointerdown', onDown, true);
+      if (cur) void beatQuestTutorialMark(cur.id);
+    };
+  }, [tut, story]);
+  if (!show) return null;
+  const {
+      step,
+      r
+    } = show,
+    vh = typeof window !== 'undefined' ? window.innerHeight : 800,
+    vw = typeof window !== 'undefined' ? window.innerWidth : 390;
+  const below = r.top < vh * 0.45;
+  const bw = Math.min(300, vw - 32),
+    left = Math.max(16, Math.min(vw - 16 - bw, r.left + r.width / 2 - bw / 2));
+  const pad = 4;
+  return React.createElement("div", {
+    "data-beat-quest-coach": step.id,
+    "aria-live": "polite",
+    style: {
+      position: 'fixed',
+      inset: 0,
+      zIndex: 80,
+      pointerEvents: 'none'
+    }
+  }, React.createElement("div", {
+    className: "mhbq-coach-ring",
+    style: {
+      left: r.left - pad,
+      top: r.top - pad,
+      width: r.width + pad * 2,
+      height: r.height + pad * 2
+    }
+  }), React.createElement("div", {
+    className: `mhbq-coach-bubble${below ? ' below' : ''}`,
+    style: {
+      left,
+      width: bw,
+      ...(below ? {
+        top: Math.min(vh - 96, r.bottom + 12)
+      } : {
+        bottom: Math.max(8, vh - r.top + 12)
+      })
+    }
+  }, React.createElement("small", null, BEAT_QUEST_TUTORIAL_WHO[step.who] || ''), React.createElement("b", null, step.t)));
+};
+const BEAT_QUEST_COACH_CSS = `
+.mhbq-coach-ring{position:fixed;border-radius:14px;border:3px solid #fde047;box-shadow:0 0 0 9999px rgba(5,3,16,.45),0 0 16px rgba(253,224,71,.7);animation:mhbqCoachPulse 1.2s ease-in-out infinite}
+.mhbq-coach-bubble{position:fixed;display:flex;flex-direction:column;gap:2px;padding:8px 12px;border-radius:14px;border:2px solid #fde047;background:#1e1a36;color:#fff;box-shadow:0 4px 0 #0e0a20;animation:mhbqCoachIn .25s ease-out both}
+.mhbq-coach-bubble small{font-size:11px;font-weight:900;color:#fde047}
+.mhbq-coach-bubble b{font-size:15px;font-weight:900;line-height:1.4}
+@keyframes mhbqCoachPulse{0%,100%{border-color:#fde047}50%{border-color:#fff}}
+@keyframes mhbqCoachIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.mhbq-coach-ring,.mhbq-coach-bubble{animation:none}}
+`;
+const BeatQuestScreen = props => React.createElement(React.Fragment, null, React.createElement(BeatQuestScreenMain, props), React.createElement("style", null, BEAT_QUEST_COACH_CSS), React.createElement(BeatQuestCoach, null));
+const BeatQuestScreenMain = ({
   onBack,
   onPlay
 }) => {
