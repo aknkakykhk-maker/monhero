@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 747588cb3768c72f
+// source-sha256: 444d1bdd56bd1834
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -136518,8 +136518,6 @@ const BEAT_HUB_CSS = `
 .mhbh-boss small{font-size:10px;font-weight:700;line-height:1.3;color:#fca5a5;white-space:nowrap}
 .mhbh-boss b{font-size:13px;font-weight:900;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .mhbh-boss i{align-self:flex-start;margin-top:2px;padding:0 6px;border-radius:8px;font-size:10px;font-weight:900;font-style:normal;line-height:16px;color:#0b0620;white-space:nowrap}
-.mhbh-guest{position:absolute;top:calc(max(26%,84px) - 6px);max-width:none;width:26%;height:24%;min-height:52px;object-fit:contain;object-position:50% 0;pointer-events:none}
-.mhbh-guest.l{left:0}.mhbh-guest.r{right:0}
 .mhbh-party{position:absolute;left:4px;right:4px;top:78px;bottom:6px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
 .mhbh-mem{position:relative;min-width:0;padding:0;border:0;background:none;color:#fff;-webkit-tap-highlight-color:transparent}
 .mhbh-mem:active{transform:translateY(3px)}
@@ -136545,9 +136543,9 @@ const BEAT_HUB_CSS = `
 .mhbh-pic b{font-size:13px;font-weight:900;line-height:1.3;white-space:nowrap}
 .mhbh-pic small{font-size:11px;font-weight:700;line-height:1.3;white-space:nowrap;color:#cbd5e1;font-variant-numeric:tabular-nums}
 @media (max-width:359px){.mhbh-title b{font-size:16px}.mhbh-boss{max-width:53%;gap:4px;padding-right:6px}}
-@media (orientation:portrait) and (max-height:600px){.mhbh-guest{top:82px;width:15%;height:44px;min-height:0}.mhbh-guest.l{left:25%}.mhbh-guest.r{right:21%}.mhbh-stage{flex-basis:212px;min-height:212px}.mhbh-party{top:70px}.mhbh-pic{height:60px}.mhbh-boss img{width:44px;height:44px}.mhbh-go.mhg-plate{min-height:48px}}
+@media (orientation:portrait) and (max-height:600px){.mhbh-stage{flex-basis:212px;min-height:212px}.mhbh-party{top:70px}.mhbh-pic{height:60px}.mhbh-boss img{width:44px;height:44px}.mhbh-go.mhg-plate{min-height:48px}}
 /* 横の低い画面(端末を横にした・横向きボタンで器を回した の両方。.mhbh-wide は useBeatQuestWide が付ける): 左に舞台・右に操作 */
-.mhbh-wide .mhbh-guest{top:82px;width:12%;height:44px;min-height:0}.mhbh-wide .mhbh-guest.l{left:27%}.mhbh-wide .mhbh-guest.r{right:24%}.mhbh-wide .mhbh{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);grid-auto-rows:min-content;align-content:center;column-gap:12px}.mhbh-wide .mhbh-stage{grid-row:1 / span 3;min-height:0;height:100%}.mhbh-wide .mhbh-pic{height:64px}
+.mhbh-wide .mhbh{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);grid-auto-rows:auto;align-content:stretch;column-gap:12px}.mhbh-wide .mhbh-stage{grid-row:1 / span 3;min-height:0;height:100%}.mhbh-wide .mhbh-pic{height:64px}
 `;
 const BEAT_HUB_EQ = Object.freeze([40, 72, 55, 92, 36, 66, 82, 46, 76, 52, 88, 60, 38, 74, 58, 90, 44, 68]);
 const BeatEq = ({
@@ -136804,7 +136802,7 @@ const BeatQuestPickCard = ({
     }
   }, "Lv.", lv, React.createElement(BeatQuestElementIcon, {
     el: sp.el,
-    size: 14
+    size: 18
   })), React.createElement(BeatQuestStatRow, {
     s: beatQuestStatsAtLv(pick.sp, lv)
   }));
@@ -136927,16 +136925,6 @@ const RhythmBeatHubScreen = ({
     className: "mhbh-stage"
   }, React.createElement(BeatStageBackdrop, {
     colors: beatQuestPartyColors(q.party)
-  }), React.createElement("img", {
-    className: "mhbh-guest l",
-    src: BEAT_HUB_JACK,
-    alt: "",
-    draggable: false
-  }), React.createElement("img", {
-    className: "mhbh-guest r",
-    src: BEAT_HUB_PANDORA,
-    alt: "",
-    draggable: false
   }), React.createElement("div", {
     className: "mhbh-title"
   }, React.createElement("b", null, "ビートクエスト"), React.createElement("small", null, "今週の最大 ", q.best.best.toLocaleString())), React.createElement("div", {
@@ -136956,7 +136944,7 @@ const RhythmBeatHubScreen = ({
     }
   }, "弱点", React.createElement(BeatQuestElementIcon, {
     el: boss.weak,
-    size: 14
+    size: 18
   })) : null)), React.createElement("div", {
     "data-rhythm-hub-party": true,
     className: "mhbh-party"
@@ -136990,7 +136978,7 @@ const RhythmBeatHubScreen = ({
       }
     }, "Lv.", lv.lv, React.createElement(BeatQuestElementIcon, {
       el: ms.el,
-      size: 14
+      size: 20
     })), React.createElement(BeatQuestStatRow, {
       s: ms
     })));
@@ -137510,7 +137498,7 @@ const BeatQuestScreen = ({
     }
   }, "弱点", React.createElement(BeatQuestElementIcon, {
     el: boss.weak,
-    size: 14
+    size: 18
   })) : null), React.createElement("ul", {
     "data-beat-quest-boss-what": true,
     className: "what"
@@ -137540,7 +137528,7 @@ const BeatQuestScreen = ({
       }
     }, "Lv.", lv.lv, React.createElement(BeatQuestElementIcon, {
       el: s.el,
-      size: 14
+      size: 18
     })), React.createElement(BeatQuestStatRow, {
       s: s
     }), React.createElement("span", {
