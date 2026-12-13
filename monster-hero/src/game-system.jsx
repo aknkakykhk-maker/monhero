@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: f2aed33328525cba
+// generated-sha256: d6182b71b0ba0dba
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -78108,6 +78108,7 @@ const BEAT_QUEST_CSS = `
 .mhbq-ft > *{flex:1}
 .mhbq-pick{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 [data-beat-quest-pick-el]>button{padding:0 2px;white-space:nowrap}
+@media (max-width:359px){[data-beat-quest-pick-el]{flex-wrap:wrap;gap:4px}[data-beat-quest-pick-el]>button{flex:1 0 calc(25% - 4px);margin-left:0;border-radius:12px!important}}
 .mhbq-res{display:flex;flex-direction:column;gap:8px;align-items:stretch}
 .mhbq-res .band{padding:8px 12px;border-radius:14px;text-align:center;font-size:24px;font-weight:900;background:#3b0d0d;border:2px solid #fde047}
 .mhbq-res .band.lose{background:#1e1a36;border-color:#3b3566;font-size:20px}
