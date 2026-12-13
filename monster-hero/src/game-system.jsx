@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: b37b4f3f4eb57db4
+// generated-sha256: ea889b1dbe062cd3
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -7547,6 +7547,7 @@ const Audio_ = (() => {
   const LONG_SONG_SEC = 480, LONG_START_LEAD_SEC = 0.03, LONG_CHUNK_SEC = 20, LONG_PRE_FRAMES = 16, LONG_POST_FRAMES = 16, LONG_FADE_SEC = 0.02;
   // 長い曲の mp3 の中身(圧縮したまま。1曲で十数MB)。いちばん新しい1曲だけ持つ
   const longSongBytes = new Map();
+  const forcedSongBytes = new Map(); // 長さによらず区切って鳴らした曲(いちばん新しい1曲・longEntryOf)
   // ★場面の曲(playBGM・先読み)は、BGM_LONG_SEC より長ければ丸ごと広げず区切って鳴らす(2026-12-03 プレイヤー報告
   //   「最近レイドとグラスラでよく落ちる・ブラウザの『問題が発生しました』になる」iPhone)。
   //   クリスマスの期間は HOME「Dear Santa」3分39秒・イベントページ「Kissからはじまるミステリー」5分6秒・レイド戦「winter fall」4分52秒で、
@@ -7622,16 +7623,20 @@ const Audio_ = (() => {
     const sec = map ? map.offsets.length * map.spf / map.sr : 0;
     const long = !!(map && sec > longSec);
     const entry = { url, bytes, map, long, sec };
-    if (long) { longSongBytes.clear(); longSongBytes.set(url, entry); }
+    // 端末の決まり(rhythmLongSec)では区切らない長さなのに区切った曲(ビートクエストの chunked)は、別の置き場に1曲だけ持つ。
+    //   longSongBytes に入れると、同じ曲をふつうに遊ぶ・BGM で鳴らすときまで区切って鳴らしてしまうため
+    if (long && sec <= rhythmLongSec()) { forcedSongBytes.clear(); forcedSongBytes.set(url, entry); }
+    else if (long) { longSongBytes.clear(); longSongBytes.set(url, entry); }
     return entry;
   };
   // loadBuffer が長い曲を断るときの印(e.longEntry に中身)
   const longSongError = (entry) => { const e = new Error('long song: play in chunks'); e.longEntry = entry; return e; };
-  const fetchSongBytes = async (url) => {
-    const hit = longSongBytes.get(url); if (hit) return hit;
+  // longSec … これより長ければ区切る(既定は端末で決まる rhythmLongSec。0 なら長さによらず区切る)
+  const fetchSongBytes = async (url, longSec = rhythmLongSec()) => {
+    const hit = longSongBytes.get(url) || (longSec < rhythmLongSec() ? forcedSongBytes.get(url) : null); if (hit) return hit;
     const res = await fetch(audioUrlWithKey(url), { cache: 'force-cache' });
     if (!res.ok) throw new Error(`audio fetch failed: ${res.status}`);
-    return longEntryOf(url, new Uint8Array(await res.arrayBuffer()), rhythmLongSec());
+    return longEntryOf(url, new Uint8Array(await res.arrayBuffer()), longSec);
   };
   // 2つの音の波形を突き合わせ、b[j] が a[j+L] に当たる L(サンプル・小数)を探す。L0 の前後 R だけ見る
   // 作業用の配列は使い回す(2026-11-28 r1126-100「ワルキューレの原曲がかくつく」)。演奏中も約20秒ごとにつなぎ目を合わせるので、
@@ -7812,6 +7817,9 @@ const Audio_ = (() => {
     // (2026-09-07・ユーザー指示「曲選択時、曲が流れるが最後まで行くと
     //  そのまま終わって無音になる。ループするようにして」)。
     const loop=options?.loop===true;
+    // options.chunked … 長さ・端末によらず区切って鳴らす(ビートクエストの技の演奏。曲の短い区間しか使わない・2026-12-13)。
+    //   すでに丸ごと広げてある曲はそれを使う(新しく広げないので増えない)
+    const chunked=options?.chunked===true;
     const track=resolveTrack(key); if(!track) return null;
     currentKey=null; ++bgmRequest; stopPreview(false); stopJingles(); stopOthers();
     resumeAudioCtxNoWait();
@@ -7829,7 +7837,7 @@ const Audio_ = (() => {
         //   1曲ぶん以上ふくらむ(曲を続けて遊んだあと HOME でも 190→300MB)。Android の弱い端末で曲を続けて遊ぶとタブが落ちた。
         //   同じ曲をもう一度・試聴した曲をそのまま遊ぶときは上の道(手元の音を使う)を通るので、ここへは来ない。いまの場面の曲・鳴っている音は残す
         releaseIdleSongBuffers();
-        const entry=await fetchSongBytes(track.src);dctx=getAudioCtx();
+        const entry=await fetchSongBytes(track.src,chunked?0:rhythmLongSec());dctx=getAudioCtx();
         if(!dctx)return null;
         if(entry.long)long=await openLongSong(dctx,entry);
         else{
@@ -7982,7 +7990,26 @@ const Audio_ = (() => {
   //   読み込みは BGM と同じ loadBuffer(キャッシュキー付き・一度読めば持っておく)。
   //   Tone の再生器で鳴らす(BGM の出口とは別の音の世界なので、そのままつなげない)。
   //   止められるように { stop(秒) } を返す。鳴らせなかったら null
-  const preloadSE = (src) => { if (enabled && src) loadBuffer(src).catch(() => {}); };
+  // ★効果音の解いた音にも大きさの合計の上限を置く(2026-12-13 ビートクエストの道のりの測り)。
+  //   いままで効果音は一度解いたら手放さず、ビートクエストを何度も遠征すると約40MB 持ったままだった。
+  //   古く使った順に手放す(いちばん新しい1本は残す)。鳴っている途中の音は再生器が握っているので途切れない。
+  //   曲・場面のBGMとしても持っている音は、そちらの上限に任せる
+  const SE_BUFFER_MAX_BYTES = 16 * 1048576;
+  const seBufferOrder = [];
+  const rememberSeBuffer = (src) => {
+    if (!buffers.has(src) || songBufferOrder.includes(src)) return;
+    const at = seBufferOrder.indexOf(src);
+    if (at >= 0) seBufferOrder.splice(at, 1);
+    seBufferOrder.push(src);
+    const keptBytes = () => seBufferOrder.reduce((sum, u) => sum + bufferBytes(buffers.get(u)), 0);
+    for (let i = 0; i < seBufferOrder.length - 1 && keptBytes() > SE_BUFFER_MAX_BYTES;) {
+      const old = seBufferOrder[i];
+      if (bufferInUse(old) || songBufferOrder.includes(old)) { i++; continue; }
+      seBufferOrder.splice(i, 1);
+      buffers.delete(old);
+    }
+  };
+  const preloadSE = (src) => { if (enabled && src) loadBuffer(src).then(() => rememberSeBuffer(src)).catch(() => {}); };
   // fg … 表の画面の音(事件簿の笑い声など)。裏の周回の効果音を止める印(backgroundSeQuiet)を見ない(fgSe と同じ考え・2026-11-27 r1126-072)
   // opts.db … その音だけの大きさの上げ下げ(dB・事件簿の素材ごとの基準そろえ。無ければ 0 = 今までどおり)
   const playSeFileOn = async (src, fg, opts) => {
@@ -7991,6 +8018,7 @@ const Audio_ = (() => {
     await ensure(); if (!Tone || !seBus) return null;
     let buffer = null;
     try { buffer = await loadBuffer(src); } catch (e) { return null; }
+    rememberSeBuffer(src);
     if (!enabled || pageHidden) return null;
     try {
       const player = new Tone.Player(buffer).connect(seBus);
@@ -8090,6 +8118,8 @@ const Audio_ = (() => {
       lightRates: lightOrder.map(key => { const b = buffers.get(key); return b ? Math.round(b.sampleRate) : 0; }),
       // 持っている曲の名前(古い順)。同じ曲を手放しては読み直していないかを調べるための読み取り
       songBufferNames: songBufferOrder.map(url => String(url).split('/').pop()),
+      // 効果音として持っている音の本数と大きさ(MB・上限 SE_BUFFER_MAX_BYTES)
+      seBufferCount: seBufferOrder.length, seBufferMB: Math.round(seBufferOrder.reduce((sum, u) => sum + bufferBytes(buffers.get(u)), 0) / 1048576),
       // 持っている音の大きさ(MB)と、起動してから解いた合計(MB)・回数。同じ曲を手放しては読み直すと、後ろの2つだけが増え続ける
       keptAudioMB: Math.round([...buffers.values()].reduce((sum, b) => sum + bufferBytes(b), 0) / 1048576),
       decodedMB: Math.round(decodedBytes / 1048576), decodeCount: decodedCount,
@@ -32967,7 +32997,7 @@ const introStart=rhythmSongIntroNow();
 const introMinMs=introShown||multi?introMs:0;
 songIntroRef.current={generation,holds,visible:introShown,skippable:!multi,skipped:false,closingAt:null,minMs:introMinMs,shownAt:null,
   minEnd:introStart+introMinMs,maxEnd:introStart+(multi?introMinMs:Math.max(introMinMs,RHYTHM_SONG_INTRO_MAX_MS))};
-setSongIntro(introShown?{key:generation,ms:introMs,short:introMs<RHYTHM_SONG_INTRO_MS,skippable:!multi}:null);}/* 直し方の入れ切りは、ゲームが端末の直近の診断の記録から自分で決める(人が調整する前提にしない) */try{rhythmTouchFixAutoSet(rhythmTouchFixAutoFrom(await storeGet(RHYTHM_TOUCH_DIAG_KEY,[])));RHYTHM_VISUAL_CLOCK.reset();}catch{rhythmTouchFixAutoSet({});}const audio=await Audio_.startRhythmTrack(song.bgmTrackId,settings.bgmVolume,{autoStart:false});if(!mountedRef.current||generation!==generationRef.current){audio?.stop();return;}if(!audio){rhythmSongPrepSignal(false,song.songId);startLockRef.current=false;songIntroRef.current=null;setSongIntro(null);setView(v=>({...v,status:'error'}));return;}const startBest=normalizeRhythmBestRecord(startBestValue);/* 入力の記録(デバッグ設定で入れたときだけ。rhythm-mode.js の RHYTHM_INPUT_REC) */try{RHYTHM_INPUT_REC.begin(playAreaRef.current,()=>Number(audio.songTimeMs())||0,{songId:song.songId,difficultyId:difficulty.id,mirror:!!mirrorOn,assist:!!assistOn,offsetMs:Number(settings.judgmentTimingOffsetMs)||0,debugPlay:!!debugPlay,settings:(()=>{try{return JSON.parse(JSON.stringify(settings));}catch{return null;}})()});}catch{}RHYTHM_FRAME_DIAG.reset();RHYTHM_TIMING_DIAG.reset();RHYTHM_TIMING_DIAG.meta(audio.info?.());RHYTHM_TOUCH_BRIDGE.reset();const tickRules=rhythmTickRulesActive();rhythmFloatingNotesClear();runRef.current={audio,heroSeed:Math.random(),tickRules,notes:makeRuntimeNotes(tickRules),tickJust:0,tickMiss:0,tickTotal:null,activePointers:new Map(),standbyPointers:new Map(),activeTouchInputs:new Set(),inputTimes:[],combo:0,maxCombo:0,counts:emptyCounts(),fast:0,slow:0,precise:0,deltas:[],life:dungeonStartLife,lifeDepleted:false,score:0,lockedScore:0,scoreOffset:0,abilities:createRhythmMonsterAbilityState(),konjoOwnerName:'',finished:false,paused:false,generation,startBest,startBestScore:startBest.bestScore};if(specialFx&&typeof rhythmMarkChargeNotes==='function')runRef.current.charge={zones:rhythmMarkChargeNotes(runRef.current.notes,specialFx),hits:[],fin:[],key:''};laneRefs.current.forEach(el=>{if(el){el.style.display='block';el.style.opacity='0';el.style.filter='';/* styleを直接書き戻したら、「前に何を書いたか」の控えも一緒に捨てる。   控えだけ古いまま残ると、値が同じだと判断して書き込みを飛ばし、   実際の見た目とズレたまま固まる(例: 透明のまま出てこない)ため */el._rhythmHidden=false;el._rhythmOpacity=undefined;el._rhythmWillChange=undefined;el._rhythmFailedFlag=undefined;el._rhythmClearFlag=undefined;delete el.dataset.rhythmClear;el._rhythmHoldBody=undefined;el._rhythmHoldFilter=undefined;el._rhythmDepthScale=undefined;el._rhythmDepthBrightness=undefined;el._rhythmTransform=undefined;el._rhythmSlideBody=undefined;}});if(canvasNotes)RHYTHM_CANVAS_RENDERER.clear();rhythmLayoutPlayArea(playAreaRef.current);updateJudgmentBand(measureTravel(),rhythmTravelMsForSpeed(settings.noteSpeed));
+setSongIntro(introShown?{key:generation,ms:introMs,short:introMs<RHYTHM_SONG_INTRO_MS,skippable:!multi}:null);}/* 直し方の入れ切りは、ゲームが端末の直近の診断の記録から自分で決める(人が調整する前提にしない) */try{rhythmTouchFixAutoSet(rhythmTouchFixAutoFrom(await storeGet(RHYTHM_TOUCH_DIAG_KEY,[])));RHYTHM_VISUAL_CLOCK.reset();}catch{rhythmTouchFixAutoSet({});}const audio=await Audio_.startRhythmTrack(song.bgmTrackId,settings.bgmVolume,{autoStart:false,chunked:song.chunkAudio===true});if(!mountedRef.current||generation!==generationRef.current){audio?.stop();return;}if(!audio){rhythmSongPrepSignal(false,song.songId);startLockRef.current=false;songIntroRef.current=null;setSongIntro(null);setView(v=>({...v,status:'error'}));return;}const startBest=normalizeRhythmBestRecord(startBestValue);/* 入力の記録(デバッグ設定で入れたときだけ。rhythm-mode.js の RHYTHM_INPUT_REC) */try{RHYTHM_INPUT_REC.begin(playAreaRef.current,()=>Number(audio.songTimeMs())||0,{songId:song.songId,difficultyId:difficulty.id,mirror:!!mirrorOn,assist:!!assistOn,offsetMs:Number(settings.judgmentTimingOffsetMs)||0,debugPlay:!!debugPlay,settings:(()=>{try{return JSON.parse(JSON.stringify(settings));}catch{return null;}})()});}catch{}RHYTHM_FRAME_DIAG.reset();RHYTHM_TIMING_DIAG.reset();RHYTHM_TIMING_DIAG.meta(audio.info?.());RHYTHM_TOUCH_BRIDGE.reset();const tickRules=rhythmTickRulesActive();rhythmFloatingNotesClear();runRef.current={audio,heroSeed:Math.random(),tickRules,notes:makeRuntimeNotes(tickRules),tickJust:0,tickMiss:0,tickTotal:null,activePointers:new Map(),standbyPointers:new Map(),activeTouchInputs:new Set(),inputTimes:[],combo:0,maxCombo:0,counts:emptyCounts(),fast:0,slow:0,precise:0,deltas:[],life:dungeonStartLife,lifeDepleted:false,score:0,lockedScore:0,scoreOffset:0,abilities:createRhythmMonsterAbilityState(),konjoOwnerName:'',finished:false,paused:false,generation,startBest,startBestScore:startBest.bestScore};if(specialFx&&typeof rhythmMarkChargeNotes==='function')runRef.current.charge={zones:rhythmMarkChargeNotes(runRef.current.notes,specialFx),hits:[],fin:[],key:''};laneRefs.current.forEach(el=>{if(el){el.style.display='block';el.style.opacity='0';el.style.filter='';/* styleを直接書き戻したら、「前に何を書いたか」の控えも一緒に捨てる。   控えだけ古いまま残ると、値が同じだと判断して書き込みを飛ばし、   実際の見た目とズレたまま固まる(例: 透明のまま出てこない)ため */el._rhythmHidden=false;el._rhythmOpacity=undefined;el._rhythmWillChange=undefined;el._rhythmFailedFlag=undefined;el._rhythmClearFlag=undefined;delete el.dataset.rhythmClear;el._rhythmHoldBody=undefined;el._rhythmHoldFilter=undefined;el._rhythmDepthScale=undefined;el._rhythmDepthBrightness=undefined;el._rhythmTransform=undefined;el._rhythmSlideBody=undefined;}});if(canvasNotes)RHYTHM_CANVAS_RENDERER.clear();rhythmLayoutPlayArea(playAreaRef.current);updateJudgmentBand(measureTravel(),rhythmTravelMsForSpeed(settings.noteSpeed));
 /* 使い回すヒットエフェクトを先に作っておく。曲の途中で10個まとめて作ると、そこで一瞬引っかかる */
 rhythmEnsureHitEffects(playAreaRef.current);
 /* 光のスプライトも先に焼いておく。曲の中で「その種類のノーツが初めて出た瞬間」に作ると
@@ -46433,7 +46463,8 @@ const beatQuestTechSong = (tech, boss, tier, foe, diffId, short = false) => {
   if (!song || !chart) return null;
   // 演奏は最後のノーツのすぐあとで終える(r1211-036・間を空けずに戦いの画面へ戻る)
   return {
-    song: Object.freeze({ songId: `beat_quest_${boss.songId}`, displayName: tech.name, bgmTrackId: song.bgmTrackId, artwork: song.artwork, playDurationMs: Math.min(chart.section.endMs + 300, Math.max(0, ...chart.notes.map((n) => Number(n.endTimeMs) || n.timeMs)) + 260), difficulties: Object.freeze({ [diffId]: Object.freeze(chart) }) }),
+    // chunkAudio … 曲を丸ごと広げず、約20秒ずつ区切って鳴らす(1回の演奏は約6秒しか使わない。戦いごとに曲が替わるので、丸ごと広げると入るたびに 30〜70MB 増えていた・2026-12-13)
+    song: Object.freeze({ songId: `beat_quest_${boss.songId}`, displayName: tech.name, bgmTrackId: song.bgmTrackId, artwork: song.artwork, chunkAudio: true, playDurationMs: Math.min(chart.section.endMs + 300, Math.max(0, ...chart.notes.map((n) => Number(n.endTimeMs) || n.timeMs)) + 260), difficulties: Object.freeze({ [diffId]: Object.freeze(chart) }) }),
     atMs: Math.max(0, Math.round(chart.section.startMs - 400)),
     chart,
   };

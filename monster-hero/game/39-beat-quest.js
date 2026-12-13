@@ -1862,6 +1862,7 @@ const beatQuestTechSong = (tech, boss, tier, foe, diffId, short = false) => {
       displayName: tech.name,
       bgmTrackId: song.bgmTrackId,
       artwork: song.artwork,
+      chunkAudio: true,
       playDurationMs: Math.min(chart.section.endMs + 300, Math.max(0, ...chart.notes.map(n => Number(n.endTimeMs) || n.timeMs)) + 260),
       difficulties: Object.freeze({
         [diffId]: Object.freeze(chart)

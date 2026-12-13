@@ -6829,7 +6829,8 @@ const RhythmTapTest = ({
       rhythmTouchFixAutoSet({});
     }
     const audio = await Audio_.startRhythmTrack(song.bgmTrackId, settings.bgmVolume, {
-      autoStart: false
+      autoStart: false,
+      chunked: song.chunkAudio === true
     });
     if (!mountedRef.current || generation !== generationRef.current) {
       audio?.stop();
