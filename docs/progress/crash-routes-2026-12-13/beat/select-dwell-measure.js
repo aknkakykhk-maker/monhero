@@ -56,6 +56,11 @@ const pageCounters = () => {
   // 取ったファイルの中身(Response.arrayBuffer)で、まだ GC されていない物(JS が握っている物)
   const fb = { n: 0, bytes: 0 }; window.__mhLiveFetch = fb; const freg = new FinalizationRegistry((b) => { fb.n -= 1; fb.bytes -= b; });
   try { const ab = Response.prototype.arrayBuffer; Response.prototype.arrayBuffer = function () { return ab.call(this).then((x) => { try { fb.n += 1; fb.bytes += x.byteLength; freg.register(x, x.byteLength); } catch (e) {} return x; }); }; } catch (e) {}
+  // 作った canvas(document.createElement と OffscreenCanvas)の数と、GC されずに生きている数・その画素の MB
+  const cv = { made: 0, live: 0, px: 0 }; window.__mhCanvas = cv; const creg = new FinalizationRegistry(() => { cv.live -= 1; });
+  try { const ce = Document.prototype.createElement; Document.prototype.createElement = function (t, ...a) { const el = ce.call(this, t, ...a); if (String(t).toLowerCase() === 'canvas') { try { const st = String(new Error().stack).split('\n').slice(2, 6).map((l) => (l.match(/at (?:new )?([\w$.<>]+)/) || [])[1] || '?').join('<'); const by = window.__mhCanvasBy = window.__mhCanvasBy || {}; by[st] = (by[st] || 0) + 1; } catch (e) {} cv.made += 1; cv.live += 1; creg.register(el, 0); (window.__mhCanvasRefs = window.__mhCanvasRefs || []).push(new WeakRef(el)); } return el; }; } catch (e) {}
+  try { if (window.OffscreenCanvas) window.OffscreenCanvas = new Proxy(window.OffscreenCanvas, { construct(t, a, nt) { const c = Reflect.construct(t, a, nt); cv.made += 1; cv.live += 1; creg.register(c, 0); (window.__mhCanvasRefs = window.__mhCanvasRefs || []).push(new WeakRef(c)); return c; } }); } catch (e) {}
+  window.__mhCanvasPx = () => { let n = 0, px = 0; const keep = []; for (const r of window.__mhCanvasRefs || []) { const c = r.deref(); if (!c) continue; keep.push(r); n += 1; px += (c.width || 0) * (c.height || 0) * 4; } window.__mhCanvasRefs = keep; return { n, mb: Math.round(px / 1048576) }; };
   const P = (window.BaseAudioContext || window.AudioContext || {}).prototype;
   if (P && P.decodeAudioData) {
     const d0 = P.decodeAudioData;
@@ -147,10 +152,10 @@ const imgByKind = () => {
     await cdp.send('Runtime.discardConsoleEntries').catch(() => {});
     if (gc) { await cdp.send('HeapProfiler.collectGarbage').catch(() => {}); await page.waitForTimeout(400); await cdp.send('HeapProfiler.collectGarbage').catch(() => {}); await page.waitForTimeout(400); }
     const m = Object.fromEntries(((await cdp.send('Performance.getMetrics').catch(() => ({ metrics: [] }))).metrics || []).map((x) => [x.name, x.value]));
-    const p = await page.evaluate(() => ({ js: Math.round(performance.memory.usedJSHeapSize / 1048576), imgN: document.images.length, canvas: document.querySelectorAll('canvas').length, abN: window.__mhLiveAudio.n, abMB: Math.round(window.__mhLiveAudio.bytes / 1048576), fMB: Math.round(window.__mhLiveFetch.bytes / 1048576), fN: window.__mhLiveFetch.n })).catch(() => ({}));
+    const p = await page.evaluate(() => ({ js: Math.round(performance.memory.usedJSHeapSize / 1048576), imgN: document.images.length, canvas: document.querySelectorAll('canvas').length, abN: window.__mhLiveAudio.n, abMB: Math.round(window.__mhLiveAudio.bytes / 1048576), fMB: Math.round(window.__mhLiveFetch.bytes / 1048576), fN: window.__mhLiveFetch.n, cvMade: window.__mhCanvas.made, cvLive: window.__mhCanvasPx() })).catch(() => ({}));
     const r = { t: sec(), label, scr: await screen(), ...(await infra(browser).catch(() => ({}))), proc: procMem(), nodes: m.Nodes, listeners: m.JSEventListeners, ...p, gc };
     rows.push({ ...r, alloc: undefined });
-    console.log(`${String(r.t).padStart(5)}s ${String(r.scr).padEnd(5)} ${label.padEnd(16)} JS ${r.js}(v8 ${r.v8}) 全体 ${r.all}(描画 ${r.pfR} GPU ${r.pfG} 本体 ${r.pfB}) 実 ${r.proc.計} | 絵 ${r.img} 層 ${r.tile} buf ${r.buf} PA ${r.pa} DOM ${r.dom} malloc ${r.malloc} | 音 ${r.abN}本 ${r.abMB}MB 取った中身 ${r.fN}個 ${r.fMB}MB | 部品 ${r.nodes} img ${p.imgN} canvas ${p.canvas}${gc ? ' (GC後)' : ''}`);
+    console.log(`${String(r.t).padStart(5)}s ${String(r.scr).padEnd(5)} ${label.padEnd(16)} JS ${r.js}(v8 ${r.v8}) 全体 ${r.all}(描画 ${r.pfR} GPU ${r.pfG} 本体 ${r.pfB}) 実 ${r.proc.計} | 絵 ${r.img} 層 ${r.tile} buf ${r.buf} PA ${r.pa} DOM ${r.dom} malloc ${r.malloc} | 音 ${r.abN}本 ${r.abMB}MB 取った中身 ${r.fN}個 ${r.fMB}MB | 部品 ${r.nodes} img ${p.imgN} canvas ${p.canvas}(作った ${p.cvMade}・生きている ${p.cvLive && p.cvLive.n}枚 ${p.cvLive && p.cvLive.mb}MB)${gc ? ' (GC後)' : ''}`);
     return r;
   };
   const kinds = async (label) => { const k = await page.evaluate(imgByKind).catch(() => null); if (k) { console.log(`      絵の内訳(${label}): ${Object.entries(k).map(([g, s]) => `${g} ${s.n}枚 ${s.mb}MB(最大 ${s.top} ${s.topMb}MB)`).join(' / ')}`); } return k; };
@@ -214,6 +219,7 @@ const imgByKind = () => {
       const decs = (await page.evaluate((n) => window.__mhDecLog.slice(n), decBefore).catch(() => []));
       const after = await sample(`${c}回目 演奏14秒`);
       const kPlay = await kinds(`${c}回目 演奏中`);
+      if (c === 1) console.log(`      canvas を作った場所(関数の並び・多い順): ${await page.evaluate(() => Object.entries(window.__mhCanvasBy || {}).sort((a, b) => b[1] - a[1]).slice(0, 10).map(([k, n]) => `${k} ×${n}`).join(' / ')).catch(() => '?')}`);
       const st = { cycle: c, song, pre: { all: pre && pre.all, proc: base, js: pre && pre.js, abMB: pre && pre.abMB, nodes: pre && pre.nodes, img: pre && pre.img, imgN: pre && pre.imgN }, peak, peakR, jsPeak, introAt, playAt, after: { all: after && after.all, proc: after && after.proc, js: after && after.js, abMB: after && after.abMB, nodes: after && after.nodes, img: after && after.img, canvas: after && after.canvas, v8: after && after.v8, dom: after && after.dom, gpu: after && after.gpu }, decs, kPre, kPlay, inf };
       starts.push(st);
       if (pre && pre.alloc && inf[0] && inf[0].alloc) { const a0 = pre.alloc, a1 = inf[0].alloc; console.log(`      描画の置き場の増え(押す前→1.5秒): ${Object.keys(a1).map((k) => [k, a1[k] - (a0[k] || 0)]).filter(([, d]) => Math.abs(d) >= 3).sort((x, y) => y[1] - x[1]).slice(0, 12).map(([k, d]) => `${k} ${d > 0 ? '+' : ''}${d}`).join(' / ')}`); }
