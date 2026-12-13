@@ -1106,6 +1106,7 @@ const Audio_ = (() => {
     LONG_POST_FRAMES = 16,
     LONG_FADE_SEC = 0.02;
   const longSongBytes = new Map();
+  const forcedSongBytes = new Map();
   const BGM_LONG_SEC = 50,
     BGM_LONG_KEEP = 2;
   const bgmLongBytes = new Map();
@@ -1215,7 +1216,10 @@ const Audio_ = (() => {
       long,
       sec
     };
-    if (long) {
+    if (long && sec <= rhythmLongSec()) {
+      forcedSongBytes.clear();
+      forcedSongBytes.set(url, entry);
+    } else if (long) {
       longSongBytes.clear();
       longSongBytes.set(url, entry);
     }
@@ -1226,14 +1230,14 @@ const Audio_ = (() => {
     e.longEntry = entry;
     return e;
   };
-  const fetchSongBytes = async url => {
-    const hit = longSongBytes.get(url);
+  const fetchSongBytes = async (url, longSec = rhythmLongSec()) => {
+    const hit = longSongBytes.get(url) || (longSec < rhythmLongSec() ? forcedSongBytes.get(url) : null);
     if (hit) return hit;
     const res = await fetch(audioUrlWithKey(url), {
       cache: 'force-cache'
     });
     if (!res.ok) throw new Error(`audio fetch failed: ${res.status}`);
-    return longEntryOf(url, new Uint8Array(await res.arrayBuffer()), rhythmLongSec());
+    return longEntryOf(url, new Uint8Array(await res.arrayBuffer()), longSec);
   };
   const longScratch = [];
   const scratchOf = (slot, len) => {
@@ -1622,6 +1626,7 @@ const Audio_ = (() => {
       if (typeof CRASH_WATCH !== 'undefined' && CRASH_WATCH && typeof CRASH_WATCH.song === 'function') CRASH_WATCH.song(key);
     } catch (e) {}
     const loop = options?.loop === true;
+    const chunked = options?.chunked === true;
     const track = resolveTrack(key);
     if (!track) return null;
     currentKey = null;
@@ -1645,7 +1650,7 @@ const Audio_ = (() => {
         }
       } else {
         releaseIdleSongBuffers();
-        const entry = await fetchSongBytes(track.src);
+        const entry = await fetchSongBytes(track.src, chunked ? 0 : rhythmLongSec());
         dctx = getAudioCtx();
         if (!dctx) return null;
         if (entry.long) long = await openLongSong(dctx, entry);else {
@@ -1943,8 +1948,26 @@ const Audio_ = (() => {
       if (currentKey) playBGM(currentKey);
     }
   };
+  const SE_BUFFER_MAX_BYTES = 16 * 1048576;
+  const seBufferOrder = [];
+  const rememberSeBuffer = src => {
+    if (!buffers.has(src) || songBufferOrder.includes(src)) return;
+    const at = seBufferOrder.indexOf(src);
+    if (at >= 0) seBufferOrder.splice(at, 1);
+    seBufferOrder.push(src);
+    const keptBytes = () => seBufferOrder.reduce((sum, u) => sum + bufferBytes(buffers.get(u)), 0);
+    for (let i = 0; i < seBufferOrder.length - 1 && keptBytes() > SE_BUFFER_MAX_BYTES;) {
+      const old = seBufferOrder[i];
+      if (bufferInUse(old) || songBufferOrder.includes(old)) {
+        i++;
+        continue;
+      }
+      seBufferOrder.splice(i, 1);
+      buffers.delete(old);
+    }
+  };
   const preloadSE = src => {
-    if (enabled && src) loadBuffer(src).catch(() => {});
+    if (enabled && src) loadBuffer(src).then(() => rememberSeBuffer(src)).catch(() => {});
   };
   const playSeFileOn = async (src, fg, opts) => {
     if (!enabled || !src || backgroundSeQuiet && !fg) return null;
@@ -1956,6 +1979,7 @@ const Audio_ = (() => {
     } catch (e) {
       return null;
     }
+    rememberSeBuffer(src);
     if (!enabled || pageHidden) return null;
     try {
       const player = new Tone.Player(buffer).connect(seBus);
@@ -2136,6 +2160,8 @@ const Audio_ = (() => {
         return b ? Math.round(b.sampleRate) : 0;
       }),
       songBufferNames: songBufferOrder.map(url => String(url).split('/').pop()),
+      seBufferCount: seBufferOrder.length,
+      seBufferMB: Math.round(seBufferOrder.reduce((sum, u) => sum + bufferBytes(buffers.get(u)), 0) / 1048576),
       keptAudioMB: Math.round([...buffers.values()].reduce((sum, b) => sum + bufferBytes(b), 0) / 1048576),
       decodedMB: Math.round(decodedBytes / 1048576),
       decodeCount: decodedCount,
