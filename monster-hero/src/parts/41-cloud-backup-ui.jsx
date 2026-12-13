@@ -299,6 +299,8 @@ function CloudBackupEntry() {
 // 「連携する」で連携の窓(CloudBackupSheet)を開き、「あとで」で閉じる。出したら新しいキー mh_cloud_link_tip_seen_v1 を書き、二度と出さない。
 // はじめての人の案内の途中(mh_onboarded が true でない)・お知らせの印が切れているとき・ほかの窓が開いているときは出さない
 const CLOUD_LINK_TIP_KEY = 'mh_cloud_link_tip_seen_v1';
+// この起動で上のおすすめを出したか(保存しない)。出した起動では、下の助手の知らせを重ねない
+let cloudLinkTipShownThisRun = false;
 const cloudLinkTipSeen = () => {
   try { return !!cloudParse(window.localStorage.getItem(CLOUD_LINK_TIP_KEY)); } catch (_) { return true; }
 };
@@ -320,6 +322,7 @@ function CloudLinkTip() {
       if (!cloudLinkTipShouldShow()) return;
       if (document.querySelector('.mh-msheet, [role="dialog"][aria-modal="true"]')) return;
       cloudLsSet(CLOUD_LINK_TIP_KEY, JSON.stringify({ v: 1, at: Date.now() }));
+      cloudLinkTipShownThisRun = true;
       setShow(true);
     }, 2500);
     return () => clearTimeout(t);
@@ -338,6 +341,68 @@ function CloudLinkTip() {
         <p style={JA_LABEL_STYLE} className="text-[13px] font-bold leading-relaxed">Google と連携しておくと、セーブを自動で保存できます。</p>
         <p style={JA_LABEL_STYLE} className="text-[13px] font-bold leading-relaxed">機種変更やアプリの入れ直しのときも、同じ Google と連携すれば続きから遊べます。</p>
         <p style={JA_LABEL_STYLE} className="text-[11px] font-bold leading-relaxed text-[var(--mh-muted)]">あとからでも、設定の「データ引き継ぎ」→「アカウント連携」で連携できます。</p>
+      </div>
+    </ModalSheet>
+  );
+}
+
+// ===== 助手からのアカウント連携のおすすめ(HOME で1回だけ・2026-12-13 社長「してない人は、もう一回、助手が説明と告知を出そうか」) =====
+// まだ連携していない人(cloudReadSession() が無い人)にだけ、選んでいる助手が自分の口調で、連携の良さと入口を話す。
+// 「連携する ▶」で連携の窓(CloudBackupSheet)を開き、「あとで」で閉じる。出した時点で新しいキー mh_cloud_link_assistant_tip_seen_v1 を書き、二度と出さない。
+// 上の「アカウント連携のおすすめ」(mh_cloud_link_tip_seen_v1)は触らない。それを出した起動では出さない(続けて2回出さない)。
+// はじめての案内の途中・ほかの窓(ログイン報酬・お話・告知・フレンド申請など)が出ているときは出さない(blocked は 60-app.jsx が渡す)
+const CLOUD_LINK_ASSISTANT_TIP_KEY = 'mh_cloud_link_assistant_tip_seen_v1';
+const CLOUD_LINK_ASSISTANT_TIP_LINES = Object.freeze({
+  mua: 'ねぇねぇ、アカウント連携ってもうした？ Google と連携しておくと自動で保存されて、機種変更しても、もし端末が壊れちゃっても続きから遊べるんだよ！ 設定の「データ引き継ぎ」→「アカウント連携」からできるからね♪',
+  kiki: 'アカウント連携はお済みでつか？ Google と連携しておくと自動で保存されて、機種変更や端末が壊れたときも、続きから遊べまつ。設定の「データ引き継ぎ」→「アカウント連携」からできまつよ。',
+  momosuke: 'ねぇ、アカウント連携ってした？ Google と連携しとくと自動で保存されて、機種変更しても端末が壊れちゃっても続きから遊べるんだよ♡ 設定の「データ引き継ぎ」→「アカウント連携」からできるからね！',
+  dra: 'アカウント連携はもうしたか？ Google と連携しておくと自動で保存されて、機種変更しても端末が壊れても続きから遊べるんだぞ。設定の「データ引き継ぎ」→「アカウント連携」からできるからな。えへへ',
+  atsu: 'アカウント連携ってもうした？ Google と連携しとくと自動で保存されるし、機種変更しても端末が壊れても続きから遊べるよ。設定の「データ引き継ぎ」→「アカウント連携」からできるからね笑',
+  kyuko: 'ほい！ アカウント連携ってもうしたぁ？ Google と連携しとくと自動で保存されて、機種変更しても端末が壊れても続きから遊べるよぉ。設定の「データ引き継ぎ」→「アカウント連携」からできるよ笑',
+  sorashido: 'アカウント連携はもうしましたか？ Google と連携しておくと自動で保存されて、機種変更しても端末が壊れても続きから遊べますよ！ 設定の「データ引き継ぎ」→「アカウント連携」からできます笑',
+  erubin: 'アカウント連携はもうしてあるかな？ Google と連携しておくと自動で保存されて、機種変更しても端末が壊れても続きから遊べるよ。設定の「データ引き継ぎ」→「アカウント連携」からできるから、よかったらしておこうか',
+});
+const cloudLinkAssistantTipShouldShow = () => {
+  try {
+    if (!CLOUD_BACKUP_PUBLIC_RELEASE || !CLOUD_BACKUP_NOTICE_RELEASE) return false;
+    if (cloudLinkTipShownThisRun || cloudReadSession()) return false;
+    if (cloudParse(window.localStorage.getItem(CLOUD_LINK_ASSISTANT_TIP_KEY))) return false;
+    if (cloudParse(window.localStorage.getItem('mh_onboarded')) !== true) return false;
+    return true;
+  } catch (_) { return false; }
+};
+function CloudLinkAssistantTip({ activeAssistant, blocked = false }) {
+  const [show, setShow] = useState(false);
+  const [sheet, setSheet] = useState(false);
+  useEffect(() => {
+    if (blocked || show || !cloudLinkAssistantTipShouldShow()) return undefined;
+    // HOME の始まりの窓(ログイン報酬・お話・告知)が先。少し待って、ほかの窓が無いときだけ出す
+    const t = setTimeout(() => {
+      if (!cloudLinkAssistantTipShouldShow()) return;
+      if (document.querySelector('.mh-msheet, [role="dialog"][aria-modal="true"]')) return;
+      cloudLsSet(CLOUD_LINK_ASSISTANT_TIP_KEY, JSON.stringify({ v: 1, at: Date.now() }));
+      setShow(true);
+    }, 3000);
+    return () => clearTimeout(t);
+  }, [blocked, show]);
+  if (sheet) return <CloudBackupSheet onClose={() => setSheet(false)}/>;
+  if (!show) return null;
+  const who = activeAssistant || (typeof assistantById === 'function' ? assistantById('mua') : null);
+  const line = CLOUD_LINK_ASSISTANT_TIP_LINES[who && who.id] || CLOUD_LINK_ASSISTANT_TIP_LINES.mua;
+  const accent = (who && who.accent) || '#f472b6';
+  return (
+    <ModalSheet title="アカウント連携のおすすめ" label="アカウント連携のおすすめ" onClose={() => setShow(false)} dataProps={{ 'data-cloud-link-assistant-tip': who ? who.id : '1' }}
+      footer={(
+        <div className="flex gap-2 w-full">
+          <PlateButton thin className="flex-1" data-cloud-link-assistant-tip-later onClick={() => setShow(false)}>あとで</PlateButton>
+          <PlateButton className="flex-1" data-cloud-link-assistant-tip-go onClick={() => { setShow(false); setSheet(true); }}>連携する ▶</PlateButton>
+        </div>
+      )}>
+      <div className="flex items-end gap-2">
+        {who && <AssistantFace who={who} size={64} accent={accent} expression="happy"/>}
+        <div className="min-w-0 flex-1 rounded-2xl border-2 bg-slate-900 p-3 text-[13px] font-bold leading-relaxed text-white" style={{ borderColor: accent, ...(typeof bubbleWrapStyle === 'function' ? bubbleWrapStyle() : {}) }}>
+          {typeof bubbleWrap === 'function' ? bubbleWrap(line) : line}
+        </div>
       </div>
     </ModalSheet>
   );
