@@ -11,12 +11,18 @@ html,body{width:100%;height:100%;background:#0b0820;color:#fff;font-family:"Hira
 .head{display:flex;align-items:center;gap:8px;height:44px;flex:0 0 44px}
 .back{height:44px;padding:0 12px;border-radius:12px;border:1px solid var(--line);background:#141029;font-size:13px;font-weight:900;display:flex;align-items:center;white-space:nowrap}
 .head h1{font-size:20px;font-weight:900;white-space:nowrap}
-.head .rd{margin-left:auto;font-size:11px;font-weight:900;color:#cbd5e1;padding:4px 8px;border-radius:8px;border:1px solid var(--line)}
+.head .rd{white-space:nowrap;margin-left:auto;font-size:11px;font-weight:900;color:#cbd5e1;padding:4px 8px;border-radius:8px;border:1px solid var(--line)}
 .head .rot{width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:#141029;display:flex;align-items:center;justify-content:center;font-size:16px}
 /* 敵 */
 .foe{position:relative;border-radius:16px;border:1px solid var(--line);background:radial-gradient(90% 70% at 50% 60%,#2a1650,#140f2a);overflow:hidden;min-height:0}
-.foe .art{position:absolute;left:50%;bottom:0;height:88%;transform:translateX(-50%);object-fit:contain}
-.foe .top{position:absolute;left:10px;right:10px;top:8px;z-index:2}
+.foe{display:grid;grid-template-columns:var(--art,104px) minmax(0,1fr);grid-template-rows:auto auto;gap:6px 10px;padding:8px}
+.foe .artbox{position:relative;grid-row:1;height:var(--art,104px);border-radius:12px;background:radial-gradient(circle at 50% 60%,#3b2370,#140f2a);overflow:hidden}
+.foe .art{position:absolute;left:50%;bottom:2px;height:94%;max-width:96%;transform:translateX(-50%);object-fit:contain}
+.foe .top{min-width:0}
+.foe .low{grid-column:1 / -1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px}
+.el{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:50%;font-size:11px;font-weight:900;color:#fff;flex:0 0 20px}
+.el.fire{background:#dc2626}.el.water{background:#2563eb}.el.wind{background:#16a34a}.el.earth{background:#a16207}
+.chip.good{border-color:var(--gold);color:#1a1300;background:var(--gold)}
 .foe .nm{display:flex;align-items:baseline;gap:6px}
 .foe .nm b{font-size:16px;font-weight:900}
 .foe .nm small{font-size:11px;font-weight:700;color:#cbd5e1}
@@ -30,19 +36,20 @@ html,body{width:100%;height:100%;background:#0b0820;color:#fff;font-family:"Hira
 .chip.weak{border-color:#38bdf8;color:#7dd3fc}
 .chip.down{border-color:#a78bfa;color:#c4b5fd}
 .chip.up{border-color:#fbbf24;color:#fde68a}
-.next{position:absolute;right:8px;bottom:8px;z-index:2;width:46%;padding:6px 8px;border-radius:12px;border:2px solid #ef4444;background:#3b0d14e6}
+.next{position:relative;padding:6px 8px;border-radius:12px;border:2px solid #ef4444;background:#3b0d14e6}
 .next small{display:block;font-size:11px;font-weight:700;color:#fca5a5}
 .next b{display:block;font-size:13px;font-weight:900;white-space:nowrap}
 .next .pd{display:flex;justify-content:space-between;align-items:baseline;margin-top:2px;font-size:11px;font-weight:700;color:#fecaca}
 .next .pd em{font-style:normal;font-size:16px;font-weight:900;color:#fff}
-.pbox{position:absolute;left:8px;bottom:8px;z-index:2;padding:6px 8px;border-radius:12px;border:2px solid var(--gold);background:#2a2100e6;min-width:44%}
+.pbox{position:relative;padding:6px 8px;border-radius:12px;border:2px solid var(--gold);background:#2a2100e6}
+.pbox.off{border:1px solid var(--line);background:#0f0c22}
 .pbox small{display:block;font-size:11px;font-weight:700;color:#fde68a}
 .pbox b{display:block;font-size:20px;font-weight:900;font-variant-numeric:tabular-nums;white-space:nowrap}
 .pbox .kill{display:inline-block;margin-left:4px;font-size:11px;font-weight:900;color:#1a1300;background:var(--gold);padding:1px 6px;border-radius:8px;vertical-align:3px}
 /* 番の順 */
-.order{display:flex;align-items:center;gap:4px;height:32px;flex:0 0 32px}
+.order{display:flex;align-items:center;gap:4px;height:36px;flex:0 0 36px}
 .order small{font-size:11px;font-weight:700;color:#cbd5e1;margin-right:2px}
-.order img{width:28px;height:28px;border-radius:8px;border:1px solid var(--line);background:var(--card);object-fit:cover}
+.order img{width:32px;height:32px;border-radius:8px;border:1px solid var(--line);background:var(--card);object-fit:cover}
 .order img.now{border:2px solid var(--gold)}.order img.f{border-color:var(--red)}
 /* 味方 */
 .party{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
@@ -75,6 +82,8 @@ html,body{width:100%;height:100%;background:#0b0820;color:#fff;font-family:"Hira
 .tech small{display:block;font-size:11px;font-weight:700;color:#cbd5e1;white-space:nowrap}
 .tech small em{font-style:normal;color:#fde68a}
 .tech.rest b{color:#fde68a}
+.tech .ds{margin-top:2px;color:#94a3b8;white-space:normal;line-height:1.3}
+.cmd{margin-top:auto}
 .go{height:50px;border-radius:12px;border:2px solid #b8860b;background:linear-gradient(#f8d98c 50%,#e9b949 50%);box-shadow:0 4px 0 #7a5410;color:#3a2600;font-size:16px;font-weight:900;display:flex;align-items:center;justify-content:center;white-space:nowrap}
 /* 演奏を重ねる */
 .dim .under{filter:brightness(.45) saturate(.8)}
@@ -138,7 +147,9 @@ html,body{width:100%;height:100%;background:#0b0820;color:#fff;font-family:"Hira
 .l .head h1{font-size:16px}
 .l .party{grid-template-columns:repeat(3,minmax(0,1fr))}
 .l .mem .r1 img{width:32px;height:32px;flex-basis:32px}
-.l .foe{flex:1}
+.l .foe{flex:1;--art:150px;grid-template-columns:minmax(0,1fr) var(--art);align-content:start}
+.l .foe .artbox{grid-column:2;grid-row:1}
+.l .foe .top{grid-column:1;grid-row:1}
 .l .techs{grid-template-columns:repeat(2,minmax(0,1fr))}
 .l .tech{padding:4px 6px}
 .l .go{height:44px;font-size:13px}
@@ -151,34 +162,35 @@ const face = (s) => s === 'monol' ? IMG + 'monster-icons/monol.png' : IMG + 'mon
 const body = (s) => IMG + 'monsters/' + s + '.png';
 const FOE = L ? { s: 'monol', n: 'モノリス', hp: 600, atk: 52, spd: 61 } : { s: 'spooky', n: 'スプーキー', hp: 600, atk: 48, spd: 58 };
 const mems = [
-  { s: 'zan', n: 'いっちゃん', lv: 8, hp: 80, hm: 80, g: 74, atk: 44, spd: 64, marks: [['up', '連打 2']], gear: '攻撃+30%・連打の手甲' },
-  { s: 'tiger', n: 'ライガー', lv: 7, hp: 66, hm: 90, g: 100, atk: 40, spd: 57, marks: [], gear: '体力+12%・重い盾' },
-  { s: 'pixie', n: 'ピクシー', lv: 8, hp: 80, hm: 80, g: 100, atk: 46, spd: 70, marks: [['up', '組 2/3']], gear: '攻撃+20%・打楽器の組' },
+  { s: 'zan', e: 'fire', n: 'いっちゃん', lv: 8, hp: 80, hm: 80, g: 74, atk: 44, spd: 64, marks: [['up', '連打 ×2']], gear: '攻撃+30%・連打の手甲' },
+  { s: 'tiger', e: 'water', n: 'ライガー', lv: 7, hp: 66, hm: 90, g: 100, atk: 40, spd: 57, marks: [['up', '守り↑ 2T']], gear: '体力+12%・重い盾' },
+  { s: 'pixie', e: 'wind', good: 1, n: 'ピクシー', lv: 8, hp: 80, hm: 80, g: 100, atk: 46, spd: 70, marks: [['good', '得意'], ['up', '組 2/3']], gear: '攻撃+20%・打楽器の組' },
 ];
+const EL = { fire: '火', water: '水', wind: '風', earth: '土' };
 const NOW = F === 5 ? -1 : 2;
 const FOEHP = [600, 600, 412, 330, 330, 330][F];
 const DEALT = 600 - FOEHP;
 const memHtml = (m, i) => `<div class="mem ${i === NOW ? 'now' : ''}">
   ${F === 5 && i === 1 ? '<span class="hurt">-32</span>' : ''}
-  <div class="r1"><img src="${face(m.s)}"><div><b>${m.n}</b><small>Lv.${m.lv}</small></div></div><div class="st"><span>攻 <b>${m.atk}</b></span><span>速 <b>${m.spd}</b></span></div>
+  <div class="r1"><img src="${face(m.s)}"><div><b style="${m.n.length > 4 ? 'font-size:11px' : ''}">${m.n}</b><small>Lv.${m.lv} <span class="el ${m.e}" style="width:16px;height:16px;font-size:10px;flex-basis:16px">${EL[m.e]}</span></small></div></div><div class="st"><span>攻 <b>${m.atk}</b></span><span>速 <b>${m.spd}</b></span></div>
   <div class="gauge"><div class="lb">体力<span class="v">${m.hp}/${m.hm}</span></div><div class="bar"><i style="width:${m.hp / m.hm * 100}%;background:var(--hp)"></i></div></div>
   <div class="gauge"><div class="lb">ガッツ<span class="v">${m.g}</span></div><div class="bar"><i style="width:${m.g}%;background:var(--guts)"></i></div></div>
   <div class="marks">${m.marks.length ? m.marks.map(([k, t]) => `<span class="chip ${k}">${t}</span>`).join('') : '<span class="chip" style="color:#64748b">強化なし</span>'}</div>
-  <div class="gear">${m.gear}</div></div>`;
-const order = `<div class="order"><small>番の順</small>${['pixie', 'zan', 'spooky', 'tiger'].map((s, k) => `<img class="${k === 0 && F !== 5 ? 'now' : ''} ${s === 'spooky' ? 'f' : ''} ${F === 5 && k === 2 ? 'now' : ''}" src="${face(s === 'spooky' ? FOE.s : s)}">`).join('')}</div>`;
-const showPred = F === 0;
+  <div class="gear">${m.gear.split('・').map((x) => `<div>${x}</div>`).join('')}</div></div>`;
+const order = `<div class="order"><small>行動の順</small>${['pixie', 'zan', 'spooky', 'tiger'].map((s, k) => `<img class="${k === 0 && F !== 5 ? 'now' : ''} ${s === 'spooky' ? 'f' : ''} ${F === 5 && k === 2 ? 'now' : ''}" src="${face(s === 'spooky' ? FOE.s : s)}">`).join('')}</div>`;
+const showPred = F <= 2;
 const foeHtml = (h) => `<div class="foe under" style="${h}">
-  <img class="art ${F === 3 ? 'hit' : ''}" src="${body(FOE.s)}">
-  <div class="top"><div class="nm"><b>${FOE.n}</b><small>手下・ラウンド 1/4</small></div>
-    <div class="bar"><i style="width:${FOEHP / FOE.hp * 100}%;background:#ef4444"></i>${showPred ? `<i class="pred" style="left:${(600 - 270) / 6}%;width:${20 / 6}%"></i><i class="pred" style="left:${(600 - 250) / 6}%;width:${(250) / 6}%;opacity:.55"></i>` : ''}</div>
+  <div class="artbox"><img class="art ${F === 3 ? 'hit' : ''}" src="${body(FOE.s)}"></div>
+  <div class="top"><div class="nm"><span class="el earth">土</span><b>${FOE.n}</b><small>手下</small></div>
+    <div class="bar"><i style="width:${FOEHP / FOE.hp * 100}%;background:#ef4444"></i>${F === 0 ? `<i class="pred" style="left:${(600 - 270) / 6}%;width:${20 / 6}%"></i><i class="pred" style="left:${(600 - 250) / 6}%;width:${(250) / 6}%;opacity:.55"></i>` : ''}</div>
     <div class="hpn"><span><b>${FOEHP}</b> / ${FOE.hp}</span><span>攻${FOE.atk} 速${FOE.spd}</span></div>
-    <div class="chips"><span class="chip weak">苦手 かしこさ技</span>${F >= 4 ? '<span class="chip down">弱体 あと1番</span>' : ''}</div></div>
-  ${showPred ? `<div class="pbox"><small>ダメージ予測(成績85%以上)</small><b>250〜270</b></div>` : ''}
-  <div class="next"><small>次の行動</small><b>連続カード</b><div class="pd"><span>全員に</span><span>-<em>24</em>ずつ</span></div></div>
+    <div class="chips"><span class="chip weak">苦手 <span class="el wind" style="width:14px;height:14px;font-size:9px;flex-basis:14px;vertical-align:-2px">風</span></span>${F >= 4 ? '<span class="chip down">弱体 1T</span>' : '<span class="chip" style="color:#64748b">弱体なし</span>'}</div></div>
+  <div class="low">${showPred ? `<div class="pbox"><small>ダメージ予測(成績85%以上)</small><b>250〜270<span class="kill" style="background:#fde047">得意</span></b></div>` : `<div class="pbox off"><small>ダメージ予測</small><b style="font-size:16px;color:#94a3b8">技を選ぶと出る</b></div>`}
+  <div class="next"><small>次の行動</small><b>連続カード</b><div class="pd"><span>全員に</span><span>-<em>24</em>ずつ</span></div></div></div>
 </div>`;
-const techs = [['レイ', '★★', '威力9・会心', 'ガッツ26'], ['はり手', '★', '威力6・省エネ', 'ガッツ6'], ['サンダー', '★★', '威力6・弱体', 'ガッツ20'], ['ガッツをためる', '', '+45 回復', '演奏なし']];
-const cmd = `<div class="cmd under"><div class="who">ピクシーの番<small>ガッツ 100</small></div>
-  <div class="techs">${techs.map((t, k) => `<div class="tech ${k === 0 ? 'sel' : ''} ${k === 3 ? 'rest' : ''}"><b>${t[0]}<span>${t[1]}</span></b><small>${t[2]}・<em>${t[3]}</em></small></div>`).join('')}</div>
+const techs = [['レイ', '★★', '威力9・会心', 'ガッツ26', 'MARVELOUS 55%以上で2倍'], ['はり手', '★', '威力6・省エネ', 'ガッツ6', 'ガッツが半分ですむ'], ['サンダー', '★★', '威力6・弱体', 'ガッツ20', '成績60%以上で敵の次の攻撃 -25%'], ['ガッツをためる', '', '+45 回復', '演奏なし', 'このターンは攻撃しない']];
+const cmd = `<div class="cmd under"><div class="who">ピクシーの行動<small>ガッツ 100</small></div>
+  <div class="techs">${techs.map((t, k) => `<div class="tech ${k === 0 ? 'sel' : ''} ${k === 3 ? 'rest' : ''}"><b>${t[0]}<span>${t[1]}</span></b><small>${t[2]}・<em>${t[3]}</em></small><small class="ds">${t[4]}</small></div>`).join('')}</div>
   <div class="go">レイで攻撃 ▶</div></div>`;
 function playLayer(W, H, x0, w, top) {
   // レーンとノーツ(x0..x0+w・top..H)
@@ -237,27 +249,29 @@ function banner(top) {
 const W = innerWidth, H = innerHeight; const root = document.getElementById('root');
 const dim = F >= 1 ? 'dim' : '';
 if (!L) {
-  root.innerHTML = `<div class="app ${dim}"><div class="head under"><div class="back">← 地図へ</div><h1>ビートクエスト</h1><span class="rd">R1/4</span><span class="rot">⟲</span></div>
-    ${foeHtml('flex:1 1 0')}${order.replace('class="order"', 'class="order under"')}
+  root.innerHTML = `<div class="app ${dim}"><div class="head under"><div class="back">← 地図へ</div><h1>ビートクエスト</h1><span class="rd">ターン 1/4</span><span class="rot">⟲</span></div>
+    ${foeHtml('flex:0 0 auto')}${order.replace('class="order"', 'class="order under"')}
     <div class="party under">${mems.map(memHtml).join('')}</div>${F === 0 || F === 4 ? cmd : ''}</div>`;
   if (F !== 0 && F !== 4) { document.querySelector('.cmd') && document.querySelector('.cmd').remove(); }
   const fb = document.querySelector('.foe').getBoundingClientRect();
-  const top = fb.top + fb.height * 0.62;
+  const ab = document.querySelector('.artbox').getBoundingClientRect();
+  const top = fb.bottom - 6;
   root.insertAdjacentHTML('beforeend', playLayer(W, H, 0, W, top));
-  root.insertAdjacentHTML('beforeend', fx({ x: fb.left, y: fb.top, w: fb.width, h: fb.height }, { x: W / 2, y: H - 70 }));
-  root.insertAdjacentHTML('beforeend', run(fb.top + 64, W / 2));
-  root.insertAdjacentHTML('beforeend', banner(F === 1 ? fb.top + fb.height * 0.62 - 80 : F === 3 ? fb.top + fb.height * 0.5 : F === 4 ? fb.top + 40 : fb.top + fb.height * 0.62 - 80));
+  root.insertAdjacentHTML('beforeend', fx({ x: ab.left, y: ab.top, w: ab.width, h: ab.height / 0.55 * 0.5 }, { x: W / 2, y: H - 70 }));
+  root.insertAdjacentHTML('beforeend', run(fb.bottom + 8, W / 2));
+  root.insertAdjacentHTML('beforeend', banner(F === 3 ? fb.top + 20 : F === 4 ? fb.top : fb.bottom + 70));
 } else {
   document.documentElement.classList.add('l');
-  root.innerHTML = `<div class="app ${dim}"><div class="colL"><div class="head under"><div class="back">← 地図へ</div><h1>ビートクエスト</h1><span class="rd">R1/4</span></div>
+  root.innerHTML = `<div class="app ${dim}"><div class="colL"><div class="head under"><div class="back">← 地図へ</div><h1>ビートクエスト</h1><span class="rd">ターン 1/4</span></div>
     <div class="party under">${mems.map(memHtml).join('')}</div>${order.replace('class="order"', 'class="order under"')}${F === 0 || F === 4 ? cmd : ''}</div>
     <div class="colR">${foeHtml('')}${F === 0 ? '<div class="go">レイで攻撃 ▶</div>' : ''}</div></div>`;
   document.querySelectorAll('.colL .go').forEach((x) => x.remove());
   const fb = document.querySelector('.foe').getBoundingClientRect();
+  const ab = document.querySelector('.artbox').getBoundingClientRect();
   // ノーツは真ん中(左の列の右半分〜右の列の左寄り)に重ねる
   const w = Math.min(380, W * 0.44), x0 = W / 2 - w / 2;
   root.insertAdjacentHTML('beforeend', playLayer(W, H, x0, w, 52));
-  root.insertAdjacentHTML('beforeend', fx({ x: fb.left, y: fb.top, w: fb.width, h: fb.height }, { x: W / 2, y: H - 60 }));
+  root.insertAdjacentHTML('beforeend', fx({ x: ab.left, y: ab.top, w: ab.width, h: ab.height / 0.55 * 0.5 }, { x: W / 2, y: H - 60 }));
   root.insertAdjacentHTML('beforeend', run(56, W / 2));
   root.insertAdjacentHTML('beforeend', banner(F === 3 ? H * 0.32 : F === 4 ? 24 : H * 0.36));
 }
