@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: 2421104a37a2a760
+// generated-sha256: 5a51d21b0293b0da
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -45695,13 +45695,22 @@ const BEAT_QUEST_PARTY_KEY = 'mh_beat_quest_party_v1';
 const BEAT_QUEST_BEST_KEY = 'mh_beat_quest_best_v1';
 const BEAT_QUEST_SLOTS = 3; // 左・中・右
 
-// このモードだけの4属性。弱点を突くと 1.3倍
+// このモードだけの6属性(2026-12-13 社長「属性は闇と光もついかできる？」→ 光・闇を足す)。弱点を突くと 1.3倍
+//   火・水・風・土は4つで回る輪、光と闇はおたがいに得意。4属性と光・闇のあいだは相性なし(BEAT_QUEST_ELEMENT_BEATS)。
+//   印は今の丸い色の点。共通の属性のマークができたら差し替える(光 白〜金・闇 紫)
 const BEAT_QUEST_ELEMENTS = Object.freeze({
   fire: Object.freeze({ id: 'fire', label: '火', color: '#f87171' }),
   water: Object.freeze({ id: 'water', label: '水', color: '#60a5fa' }),
   wind: Object.freeze({ id: 'wind', label: '風', color: '#4ade80' }),
   earth: Object.freeze({ id: 'earth', label: '土', color: '#facc15' }),
+  light: Object.freeze({ id: 'light', label: '光', color: '#fde68a' }),
+  dark: Object.freeze({ id: 'dark', label: '闇', color: '#a78bfa' }),
 });
+const BEAT_QUEST_ELEMENT_ORDER = Object.freeze(['fire', 'water', 'wind', 'earth', 'light', 'dark']);
+// 得意な相手(攻める属性 → 強く出られる属性)。輪は 水 → 火 → 風 → 土 → 水(LEVEL-AND-TECH-PLAN.md §13)、光と闇はおたがい。
+//   倍率(得意 ×1.3・苦手 ×0.8・受ける側は弱め)を戦いの計算につなぐのは、専用武器の技と一緒に入れる(r1213-001 追記10)
+const BEAT_QUEST_ELEMENT_BEATS = Object.freeze({ water: Object.freeze(['fire']), fire: Object.freeze(['wind']), wind: Object.freeze(['earth']), earth: Object.freeze(['water']), light: Object.freeze(['dark']), dark: Object.freeze(['light']) });
+const beatQuestElementBeats = (atk, def) => !!(BEAT_QUEST_ELEMENT_BEATS[atk] && BEAT_QUEST_ELEMENT_BEATS[atk].includes(def));
 const BEAT_QUEST_WEAK_MUL = 1.3;
 
 // 必殺の種類。blast = 大きな一撃 / heal = パーティの体力を戻す / stall = 次のボスの攻撃を止める
@@ -45724,38 +45733,41 @@ const BEAT_QUEST_SPECIES = Object.freeze({
   // 音楽の子(社長「音楽と言ったらジャックとパンドラもいれたい」12/11)。技は 39-beat-quest-turn.jsx の音楽の技
   Pandora: Object.freeze({ id: 'Pandora', el: 'wind', atk: 16, hp: 90, spd: 56, skill: 'blast', skillName: '堕天のデュエット' }),
   Jack: Object.freeze({ id: 'Jack', el: 'fire', atk: 17, hp: 120, spd: 48, skill: 'blast', skillName: 'パンプキングルーヴ' }),
-  // 製品版で増やす21体(r1212-001 追記17「23体一度に31種」・docs/progress/beat-quest-roster-2026-12-12/PLAN.md の表。
-  //   コラボの2体は権利の範囲を確かめてから足す・2026-12-13 窓口)。属性は土・水・風・火に偏りなく、どの属性にも攻め・回復・止めがそろう
+  // 製品版で増やす23体(r1212-001 追記17「23体一度に31種」・docs/progress/beat-quest-roster-2026-12-12/PLAN.md の表)。
+  //   属性は PLAN.md §8(光・闇へ8体を移した形): 火5・水5・風5・土6・光5・闇5
   // 火
   Kyubi: Object.freeze({ id: 'Kyubi', el: 'fire', atk: 14, hp: 80, spd: 56, skill: 'stall', skillName: 'ゆうわく' }),
   Eiki: Object.freeze({ id: 'Eiki', el: 'fire', atk: 16, hp: 80, spd: 60, skill: 'blast', skillName: '華影緋閃' }),
-  Ark: Object.freeze({ id: 'Ark', el: 'fire', atk: 12, hp: 95, spd: 52, skill: 'heal', skillName: '聖光よ奇跡を灯せ' }),
-  Dreamy: Object.freeze({ id: 'Dreamy', el: 'fire', atk: 17, hp: 105, spd: 50, skill: 'blast', skillName: 'おもちゃの爆弾' }),
+  Ark: Object.freeze({ id: 'Ark', el: 'light', atk: 12, hp: 95, spd: 52, skill: 'heal', skillName: '聖光よ奇跡を灯せ' }),
+  Dreamy: Object.freeze({ id: 'Dreamy', el: 'light', atk: 17, hp: 105, spd: 50, skill: 'blast', skillName: 'おもちゃの爆弾' }),
   Mitarashi: Object.freeze({ id: 'Mitarashi', el: 'fire', atk: 13, hp: 100, spd: 48, skill: 'stall', skillName: '火の粉吹雪' }),
-  MelWhip: Object.freeze({ id: 'MelWhip', el: 'fire', atk: 11, hp: 120, spd: 46, skill: 'heal', skillName: 'ライスシャワー' }),
+  MelWhip: Object.freeze({ id: 'MelWhip', el: 'light', atk: 11, hp: 120, spd: 46, skill: 'heal', skillName: 'ライスシャワー' }),
   // 水
   Undine: Object.freeze({ id: 'Undine', el: 'water', atk: 13, hp: 80, spd: 60, skill: 'stall', skillName: 'アイスコフィン' }),
   Orihime: Object.freeze({ id: 'Orihime', el: 'water', atk: 12, hp: 90, spd: 55, skill: 'heal', skillName: '織姫のくちづけ' }),
-  Illumine: Object.freeze({ id: 'Illumine', el: 'water', atk: 17, hp: 85, spd: 54, skill: 'blast', skillName: 'エーテルアイス' }),
+  Illumine: Object.freeze({ id: 'Illumine', el: 'dark', atk: 17, hp: 85, spd: 54, skill: 'blast', skillName: 'エーテルアイス' }),
   Snegurochka: Object.freeze({ id: 'Snegurochka', el: 'water', atk: 15, hp: 85, spd: 57, skill: 'blast', skillName: 'クリスタルアロー' }),
   Oboro: Object.freeze({ id: 'Oboro', el: 'water', atk: 11, hp: 125, spd: 45, skill: 'heal', skillName: '恵みの雨' }),
   // 風
   Mia: Object.freeze({ id: 'Mia', el: 'wind', atk: 15, hp: 80, spd: 59, skill: 'blast', skillName: 'ボイスバン' }),
-  Zan: Object.freeze({ id: 'Zan', el: 'wind', atk: 18, hp: 80, spd: 52, skill: 'blast', skillName: 'リバースレイド' }),
+  Zan: Object.freeze({ id: 'Zan', el: 'dark', atk: 18, hp: 80, spd: 52, skill: 'blast', skillName: 'リバースレイド' }),
   Ghost: Object.freeze({ id: 'Ghost', el: 'wind', atk: 13, hp: 90, spd: 52, skill: 'stall', skillName: 'びっくりドクロ' }),
-  Iblis: Object.freeze({ id: 'Iblis', el: 'wind', atk: 15, hp: 110, spd: 49, skill: 'blast', skillName: '裁きの光よ下れ' }),
+  Iblis: Object.freeze({ id: 'Iblis', el: 'dark', atk: 15, hp: 110, spd: 49, skill: 'blast', skillName: '裁きの光よ下れ' }),
   // 土
-  Monol: Object.freeze({ id: 'Monol', el: 'earth', atk: 11, hp: 140, spd: 40, skill: 'stall', skillName: '超おんぱ' }),
-  Yggdrasil: Object.freeze({ id: 'Yggdrasil', el: 'earth', atk: 11, hp: 130, spd: 44, skill: 'heal', skillName: 'コスモフルーツ' }),
+  Monol: Object.freeze({ id: 'Monol', el: 'dark', atk: 11, hp: 140, spd: 40, skill: 'stall', skillName: '超おんぱ' }),
+  Yggdrasil: Object.freeze({ id: 'Yggdrasil', el: 'light', atk: 11, hp: 130, spd: 44, skill: 'heal', skillName: 'コスモフルーツ' }),
   KenshiMocchi: Object.freeze({ id: 'KenshiMocchi', el: 'earth', atk: 16, hp: 95, spd: 53, skill: 'blast', skillName: 'ソニック・リープ' }),
   Plant: Object.freeze({ id: 'Plant', el: 'earth', atk: 16, hp: 110, spd: 46, skill: 'blast', skillName: '種マシンガン' }),
   Yaobikuni: Object.freeze({ id: 'Yaobikuni', el: 'earth', atk: 12, hp: 100, spd: 50, skill: 'stall', skillName: 'アクアドーム' }),
   Spooky: Object.freeze({ id: 'Spooky', el: 'earth', atk: 16, hp: 100, spd: 54, skill: 'blast', skillName: 'スリーセブン' }),
+  // コラボの2体(2026-12-13 社長「使ってよい」)。名前・絵・必殺の名前はゲームにもう出ている物だけ
+  Melody: Object.freeze({ id: 'Melody', el: 'light', atk: 12, hp: 115, spd: 48, skill: 'heal', skillName: 'ピアノワルツ' }),
+  Kuromy: Object.freeze({ id: 'Kuromy', el: 'dark', atk: 17, hp: 110, spd: 49, skill: 'blast', skillName: 'ドクロボム' }),
 });
 const BEAT_QUEST_SPECIES_IDS = Object.freeze(Object.keys(BEAT_QUEST_SPECIES));
 const BEAT_QUEST_DEFAULT_PARTY = Object.freeze(['Mocchi', 'Tiger', 'Pixie']);
-// 表に無い種族(育てたマスモンを連れてきたとき・段2を③で入れ直し)は、種族の元の数字の比だけを使ってこのモードの数字を作る。
-//   育てた能力値・ランク・レベルは使わない(r1211-022 Q3「見た目と名前だけ」)。属性は種族の名前から決める
+// 表に無い種族(これから増える子を連れてきたとき)は、種族の元の数字の比だけを使ってこのモードの数字を作る。
+//   育てた能力値・ランク・レベルは使わない(r1211-022 Q3「見た目と名前だけ」)。属性は種族の名前から火・水・風・土のどれかに決める
 const BEAT_QUEST_ELEMENT_IDS = Object.freeze(['fire', 'water', 'wind', 'earth']);
 const beatQuestSpeciesOf = (id) => {
   if (typeof id !== 'string') return null;
@@ -78095,6 +78107,7 @@ const BEAT_QUEST_CSS = `
 .mhbq-ft{display:flex;gap:8px;padding:8px 16px calc(8px + var(--mh-sa-bottom,0px))}
 .mhbq-ft > *{flex:1}
 .mhbq-pick{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+[data-beat-quest-pick-el]>button{padding:0 2px;white-space:nowrap}
 .mhbq-res{display:flex;flex-direction:column;gap:8px;align-items:stretch}
 .mhbq-res .band{padding:8px 12px;border-radius:14px;text-align:center;font-size:24px;font-weight:900;background:#3b0d0d;border:2px solid #fde047}
 .mhbq-res .band.lose{background:#1e1a36;border-color:#3b3566;font-size:20px}
@@ -78384,12 +78397,12 @@ const BeatQuestPickCard = ({ pick, party, slot, onPick }) => {
     </button>
   );
 };
-const BEAT_QUEST_PICK_EL_ITEMS = Object.freeze([{ id: 'all', label: '全部' }, ...['fire', 'water', 'wind', 'earth'].map((id) => ({ id, label: BEAT_QUEST_ELEMENTS[id].label, attrs: { 'data-beat-quest-pick-el-item': id } }))]);
+const BEAT_QUEST_PICK_EL_ITEMS = Object.freeze([{ id: 'all', label: '全部' }, ...BEAT_QUEST_ELEMENT_ORDER.map((id) => ({ id, label: BEAT_QUEST_ELEMENTS[id].label, attrs: { 'data-beat-quest-pick-el-item': id } }))]);
 // 隊員を選ぶ窓(入口まとめとビートクエストの画面で同じ物)。上に育てたマスモン、下に種族
 const BeatQuestPickSheet = ({ slot, party, onClose }) => {
   const masu = useBeatQuestMasu(true);
   const pick = (p) => { void beatQuestSetMember(slot, p); onClose(); };
-  // 属性で絞る(種族が29種になったため・r1212-001 追記17)。開くたびに「すべて」から
+  // 属性で絞る(種族が31種・6属性になったため・r1212-001 追記17)。開くたびに「全部」から
   const [el, setEl] = React.useState('all');
   const elRef = React.useRef(null);
   // 絞ったら一覧の頭(つまみ)へ戻す(送った位置を持ち越さない・ui-rules §2)

@@ -5872,6 +5872,7 @@ const BEAT_QUEST_CSS = `
 .mhbq-ft{display:flex;gap:8px;padding:8px 16px calc(8px + var(--mh-sa-bottom,0px))}
 .mhbq-ft > *{flex:1}
 .mhbq-pick{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+[data-beat-quest-pick-el]>button{padding:0 2px;white-space:nowrap}
 .mhbq-res{display:flex;flex-direction:column;gap:8px;align-items:stretch}
 .mhbq-res .band{padding:8px 12px;border-radius:14px;text-align:center;font-size:24px;font-weight:900;background:#3b0d0d;border:2px solid #fde047}
 .mhbq-res .band.lose{background:#1e1a36;border-color:#3b3566;font-size:20px}
@@ -6398,7 +6399,7 @@ const BeatQuestPickCard = ({
 const BEAT_QUEST_PICK_EL_ITEMS = Object.freeze([{
   id: 'all',
   label: '全部'
-}, ...['fire', 'water', 'wind', 'earth'].map(id => ({
+}, ...BEAT_QUEST_ELEMENT_ORDER.map(id => ({
   id,
   label: BEAT_QUEST_ELEMENTS[id].label,
   attrs: {

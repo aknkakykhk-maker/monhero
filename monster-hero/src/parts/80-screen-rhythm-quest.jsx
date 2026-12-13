@@ -756,6 +756,7 @@ const BEAT_QUEST_CSS = `
 .mhbq-ft{display:flex;gap:8px;padding:8px 16px calc(8px + var(--mh-sa-bottom,0px))}
 .mhbq-ft > *{flex:1}
 .mhbq-pick{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+[data-beat-quest-pick-el]>button{padding:0 2px;white-space:nowrap}
 .mhbq-res{display:flex;flex-direction:column;gap:8px;align-items:stretch}
 .mhbq-res .band{padding:8px 12px;border-radius:14px;text-align:center;font-size:24px;font-weight:900;background:#3b0d0d;border:2px solid #fde047}
 .mhbq-res .band.lose{background:#1e1a36;border-color:#3b3566;font-size:20px}
@@ -1045,12 +1046,12 @@ const BeatQuestPickCard = ({ pick, party, slot, onPick }) => {
     </button>
   );
 };
-const BEAT_QUEST_PICK_EL_ITEMS = Object.freeze([{ id: 'all', label: '全部' }, ...['fire', 'water', 'wind', 'earth'].map((id) => ({ id, label: BEAT_QUEST_ELEMENTS[id].label, attrs: { 'data-beat-quest-pick-el-item': id } }))]);
+const BEAT_QUEST_PICK_EL_ITEMS = Object.freeze([{ id: 'all', label: '全部' }, ...BEAT_QUEST_ELEMENT_ORDER.map((id) => ({ id, label: BEAT_QUEST_ELEMENTS[id].label, attrs: { 'data-beat-quest-pick-el-item': id } }))]);
 // 隊員を選ぶ窓(入口まとめとビートクエストの画面で同じ物)。上に育てたマスモン、下に種族
 const BeatQuestPickSheet = ({ slot, party, onClose }) => {
   const masu = useBeatQuestMasu(true);
   const pick = (p) => { void beatQuestSetMember(slot, p); onClose(); };
-  // 属性で絞る(種族が29種になったため・r1212-001 追記17)。開くたびに「すべて」から
+  // 属性で絞る(種族が31種・6属性になったため・r1212-001 追記17)。開くたびに「全部」から
   const [el, setEl] = React.useState('all');
   const elRef = React.useRef(null);
   // 絞ったら一覧の頭(つまみ)へ戻す(送った位置を持ち越さない・ui-rules §2)

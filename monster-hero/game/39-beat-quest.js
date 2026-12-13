@@ -23,8 +23,28 @@ const BEAT_QUEST_ELEMENTS = Object.freeze({
     id: 'earth',
     label: '土',
     color: '#facc15'
+  }),
+  light: Object.freeze({
+    id: 'light',
+    label: '光',
+    color: '#fde68a'
+  }),
+  dark: Object.freeze({
+    id: 'dark',
+    label: '闇',
+    color: '#a78bfa'
   })
 });
+const BEAT_QUEST_ELEMENT_ORDER = Object.freeze(['fire', 'water', 'wind', 'earth', 'light', 'dark']);
+const BEAT_QUEST_ELEMENT_BEATS = Object.freeze({
+  water: Object.freeze(['fire']),
+  fire: Object.freeze(['wind']),
+  wind: Object.freeze(['earth']),
+  earth: Object.freeze(['water']),
+  light: Object.freeze(['dark']),
+  dark: Object.freeze(['light'])
+});
+const beatQuestElementBeats = (atk, def) => !!(BEAT_QUEST_ELEMENT_BEATS[atk] && BEAT_QUEST_ELEMENT_BEATS[atk].includes(def));
 const BEAT_QUEST_WEAK_MUL = 1.3;
 const BEAT_QUEST_SKILL_KINDS = Object.freeze({
   blast: Object.freeze({
@@ -133,7 +153,7 @@ const BEAT_QUEST_SPECIES = Object.freeze({
   }),
   Ark: Object.freeze({
     id: 'Ark',
-    el: 'fire',
+    el: 'light',
     atk: 12,
     hp: 95,
     spd: 52,
@@ -142,7 +162,7 @@ const BEAT_QUEST_SPECIES = Object.freeze({
   }),
   Dreamy: Object.freeze({
     id: 'Dreamy',
-    el: 'fire',
+    el: 'light',
     atk: 17,
     hp: 105,
     spd: 50,
@@ -160,7 +180,7 @@ const BEAT_QUEST_SPECIES = Object.freeze({
   }),
   MelWhip: Object.freeze({
     id: 'MelWhip',
-    el: 'fire',
+    el: 'light',
     atk: 11,
     hp: 120,
     spd: 46,
@@ -187,7 +207,7 @@ const BEAT_QUEST_SPECIES = Object.freeze({
   }),
   Illumine: Object.freeze({
     id: 'Illumine',
-    el: 'water',
+    el: 'dark',
     atk: 17,
     hp: 85,
     spd: 54,
@@ -223,7 +243,7 @@ const BEAT_QUEST_SPECIES = Object.freeze({
   }),
   Zan: Object.freeze({
     id: 'Zan',
-    el: 'wind',
+    el: 'dark',
     atk: 18,
     hp: 80,
     spd: 52,
@@ -241,7 +261,7 @@ const BEAT_QUEST_SPECIES = Object.freeze({
   }),
   Iblis: Object.freeze({
     id: 'Iblis',
-    el: 'wind',
+    el: 'dark',
     atk: 15,
     hp: 110,
     spd: 49,
@@ -250,7 +270,7 @@ const BEAT_QUEST_SPECIES = Object.freeze({
   }),
   Monol: Object.freeze({
     id: 'Monol',
-    el: 'earth',
+    el: 'dark',
     atk: 11,
     hp: 140,
     spd: 40,
@@ -259,7 +279,7 @@ const BEAT_QUEST_SPECIES = Object.freeze({
   }),
   Yggdrasil: Object.freeze({
     id: 'Yggdrasil',
-    el: 'earth',
+    el: 'light',
     atk: 11,
     hp: 130,
     spd: 44,
@@ -301,6 +321,24 @@ const BEAT_QUEST_SPECIES = Object.freeze({
     spd: 54,
     skill: 'blast',
     skillName: 'スリーセブン'
+  }),
+  Melody: Object.freeze({
+    id: 'Melody',
+    el: 'light',
+    atk: 12,
+    hp: 115,
+    spd: 48,
+    skill: 'heal',
+    skillName: 'ピアノワルツ'
+  }),
+  Kuromy: Object.freeze({
+    id: 'Kuromy',
+    el: 'dark',
+    atk: 17,
+    hp: 110,
+    spd: 49,
+    skill: 'blast',
+    skillName: 'ドクロボム'
   })
 });
 const BEAT_QUEST_SPECIES_IDS = Object.freeze(Object.keys(BEAT_QUEST_SPECIES));
