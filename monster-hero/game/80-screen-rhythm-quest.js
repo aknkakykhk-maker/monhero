@@ -2817,6 +2817,9 @@ const beatQuestTutorialTarget = sel => {
   }
   return null;
 };
+const beatQuestCoachRotated = () => typeof RHYTHM_VIEW_ROTATION === 'object' && !!RHYTHM_VIEW_ROTATION && typeof RHYTHM_VIEW_ROTATION.active === 'function' && RHYTHM_VIEW_ROTATION.active();
+const beatQuestCoachRectOf = el => beatQuestCoachRotated() && typeof RHYTHM_VIEW_ROTATION.rectOf === 'function' ? RHYTHM_VIEW_ROTATION.rectOf(el) : el.getBoundingClientRect();
+const beatQuestCoachHost = () => (typeof rotationAwarePortalTarget === 'function' ? rotationAwarePortalTarget() : document.body) || document.body;
 const BeatQuestPlayCoach = ({
   b
 }) => {
@@ -2846,7 +2849,7 @@ const BeatQuestPlayCoach = ({
       t0 = setTimeout(() => {
         if (!alive || done()) return;
         const area = document.querySelector(step.sel);
-        const rr = area ? area.getBoundingClientRect() : null;
+        const rr = area ? beatQuestCoachRectOf(area) : null;
         if (!rr || !(rr.width > 4 && rr.height > 4)) return;
         shown = true;
         setR({
@@ -2868,7 +2871,7 @@ const BeatQuestPlayCoach = ({
   }, [ep]);
   if (!r || typeof ReactDOM === 'undefined' || !ReactDOM.createPortal || typeof document === 'undefined') return null;
   const step = BEAT_QUEST_TUTORIAL_STEPS.find(x => x.id === 'ep1-notes');
-  const vw = window.innerWidth,
+  const vw = beatQuestCoachRotated() ? window.innerHeight : window.innerWidth,
     bw = Math.min(300, vw - 32),
     left = Math.max(16, Math.min(vw - 16 - bw, r.left + r.width / 2 - bw / 2)),
     pad = 4;
@@ -2897,7 +2900,7 @@ const BeatQuestPlayCoach = ({
       width: bw,
       top: r.top + Math.min(96, r.height * 0.18)
     }
-  }, React.createElement("small", null, BEAT_QUEST_TUTORIAL_WHO[step.who] || ''), React.createElement("b", null, step.t))), document.body);
+  }, React.createElement("small", null, BEAT_QUEST_TUTORIAL_WHO[step.who] || ''), React.createElement("b", null, step.t))), beatQuestCoachHost());
 };
 const BeatQuestCoach = () => {
   const st = useBeatQuestStore();

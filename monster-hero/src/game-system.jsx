@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: 4c35a7e97fe4f7a8
+// generated-sha256: e600d994c0a2a645
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -79988,7 +79988,11 @@ const beatQuestTutorialTarget = (sel) => {
 };
 // 演奏中の「最初のノーツ」の案内(ep1-notes)。演奏の間は画面がふつうの演奏の部品に替わり、下の BeatQuestCoach は外れるので、演奏の部品の手前(BeatQuestPlayFront)から出す。
 //   第1話でまだ見ていないときだけ動く。指す物は演奏の場所を1回だけ測る。見張りは DOM を探さず、叩いた数(BEAT_QUEST_TURN_LIVE.n)だけを見る(演奏の重さを増やさない)。
-//   演奏の箱は重なりを中だけで決めるので、吹き出しは body へ出す
+//   演奏の箱は重なりを中だけで決めるので、吹き出しは body へ出す。ただし「🔄 横」で絵を回しているときは回した器の中へ出し、
+//   位置も器の中の座標で測る(body のままだと吹き出しだけ回らず横倒しになる・tools/ui/rotation-height-check.js ③・56-quick-guide.jsx と同じ作り)
+const beatQuestCoachRotated = () => typeof RHYTHM_VIEW_ROTATION === 'object' && !!RHYTHM_VIEW_ROTATION && typeof RHYTHM_VIEW_ROTATION.active === 'function' && RHYTHM_VIEW_ROTATION.active();
+const beatQuestCoachRectOf = (el) => (beatQuestCoachRotated() && typeof RHYTHM_VIEW_ROTATION.rectOf === 'function' ? RHYTHM_VIEW_ROTATION.rectOf(el) : el.getBoundingClientRect());
+const beatQuestCoachHost = () => (typeof rotationAwarePortalTarget === 'function' ? rotationAwarePortalTarget() : document.body) || document.body;
 const BeatQuestPlayCoach = ({ b }) => {
   const [r, setR] = React.useState(null);
   const ep = b && b.run && !b.run.ended ? Number(b.run.story) || 0 : 0;
@@ -80005,7 +80009,7 @@ const BeatQuestPlayCoach = ({ b }) => {
       // レーンがせり上がる動き(0.45秒)が終わってから測る
       t0 = setTimeout(() => {
         if (!alive || done()) return;
-        const area = document.querySelector(step.sel); const rr = area ? area.getBoundingClientRect() : null;
+        const area = document.querySelector(step.sel); const rr = area ? beatQuestCoachRectOf(area) : null;
         if (!rr || !(rr.width > 4 && rr.height > 4)) return;
         shown = true; setR({ left: rr.left, top: rr.top, width: rr.width, height: rr.height, bottom: rr.bottom });
         iv = setInterval(() => { if (done()) end(); }, 150);
@@ -80015,7 +80019,7 @@ const BeatQuestPlayCoach = ({ b }) => {
   }, [ep]);
   if (!r || typeof ReactDOM === 'undefined' || !ReactDOM.createPortal || typeof document === 'undefined') return null;
   const step = BEAT_QUEST_TUTORIAL_STEPS.find((x) => x.id === 'ep1-notes');
-  const vw = window.innerWidth, bw = Math.min(300, vw - 32), left = Math.max(16, Math.min(vw - 16 - bw, r.left + r.width / 2 - bw / 2)), pad = 4;
+  const vw = beatQuestCoachRotated() ? window.innerHeight : window.innerWidth, bw = Math.min(300, vw - 32), left = Math.max(16, Math.min(vw - 16 - bw, r.left + r.width / 2 - bw / 2)), pad = 4;
   // 吹き出しはレーンの上の方(ノーツが出てくる所)に。判定線と手元はふさがない
   return ReactDOM.createPortal(
     <div data-beat-quest-coach={step.id} aria-live="polite" style={{ position: 'fixed', inset: 0, zIndex: 80, pointerEvents: 'none' }}>
@@ -80024,7 +80028,7 @@ const BeatQuestPlayCoach = ({ b }) => {
       <div className="mhbq-coach-bubble below" style={{ left, width: bw, top: r.top + Math.min(96, r.height * 0.18) }}>
         <small>{BEAT_QUEST_TUTORIAL_WHO[step.who] || ''}</small><b>{step.t}</b>
       </div>
-    </div>, document.body);
+    </div>, beatQuestCoachHost());
 };
 // クエストの画面の一番外側に1つだけ置く(戦い・演奏・地図・結果のどの画面でも、出ている目印を探して指す)。
 //   表の前の物から順に、条件に合って目印が出ている最初の1つを出す。条件が外れた・目印が消えた・指した物を押したら「見た」にする
