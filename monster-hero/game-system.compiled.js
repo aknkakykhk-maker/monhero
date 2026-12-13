@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: fb70817ac544ee8e
+// source-sha256: 9a7e80dc87367b64
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -137439,13 +137439,13 @@ const BEAT_QUEST_DIFF_INFO = Object.freeze({
     word: 'とても難しい',
     pips: 4,
     foe: '体力 とても多い・攻撃 とても強い',
-    chart: 'とても難しい(16分の連打と空中)'
+    chart: 'とても難しい(16分の同時押しと空中)'
   }),
   HELL: Object.freeze({
     word: '最難関',
     pips: 5,
     foe: '体力・攻撃 最大',
-    chart: '最難関(休みがほぼ無い・空中が最多)'
+    chart: '最難関(6連符・空中が最多)'
   })
 });
 const beatQuestDiffReward = d => {

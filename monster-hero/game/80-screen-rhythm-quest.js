@@ -2621,13 +2621,13 @@ const BEAT_QUEST_DIFF_INFO = Object.freeze({
     word: 'とても難しい',
     pips: 4,
     foe: '体力 とても多い・攻撃 とても強い',
-    chart: 'とても難しい(16分の連打と空中)'
+    chart: 'とても難しい(16分の同時押しと空中)'
   }),
   HELL: Object.freeze({
     word: '最難関',
     pips: 5,
     foe: '体力・攻撃 最大',
-    chart: '最難関(休みがほぼ無い・空中が最多)'
+    chart: '最難関(6連符・空中が最多)'
   })
 });
 const beatQuestDiffReward = d => {

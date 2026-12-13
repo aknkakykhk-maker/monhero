@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: 4fa6a6b205f37d80
+// generated-sha256: 0415bf7eae1f7791
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -79306,8 +79306,8 @@ const BEAT_QUEST_DIFF_INFO = Object.freeze({
   NORMAL: Object.freeze({ word: 'やさしい', pips: 1, foe: '体力 少なめ・攻撃 弱め', chart: 'やさしい(長い間・強い拍が少ない)' }),
   HARD: Object.freeze({ word: 'ふつう', pips: 2, foe: '体力・攻撃 ふつう', chart: 'ふつう(16分と空中が少し)' }),
   EXPERT: Object.freeze({ word: '難しい', pips: 3, foe: '体力 多め・攻撃 強め', chart: '難しい(16分と空中が多い)' }),
-  MASTER: Object.freeze({ word: 'とても難しい', pips: 4, foe: '体力 とても多い・攻撃 とても強い', chart: 'とても難しい(16分の連打と空中)' }),
-  HELL: Object.freeze({ word: '最難関', pips: 5, foe: '体力・攻撃 最大', chart: '最難関(休みがほぼ無い・空中が最多)' }),
+  MASTER: Object.freeze({ word: 'とても難しい', pips: 4, foe: '体力 とても多い・攻撃 とても強い', chart: 'とても難しい(16分の同時押しと空中)' }),
+  HELL: Object.freeze({ word: '最難関', pips: 5, foe: '体力・攻撃 最大', chart: '最難関(6連符・空中が最多)' }),
 });
 // 報酬の1行(経験値はどの段も同じ式・覚醒の魂は装備を出した後・ランキングは HARD だけ)
 // 経験値の倍率と落とし物のレア度(39-beat-quest-turn.jsx の BEAT_QUEST_TIER_POWER)を言葉で
