@@ -1076,21 +1076,39 @@ const BeatQuestPickCard = ({ pick, party, slot, onPick }) => {
     </button>
   );
 };
+const BEAT_QUEST_PICK_EL_ITEMS = Object.freeze([{ id: 'all', label: '全部' }, ...['fire', 'water', 'wind', 'earth'].map((id) => ({ id, label: BEAT_QUEST_ELEMENTS[id].label, attrs: { 'data-beat-quest-pick-el-item': id } }))]);
 // 隊員を選ぶ窓(入口まとめとビートクエストの画面で同じ物)。上に育てたマスモン、下に種族
 const BeatQuestPickSheet = ({ slot, party, onClose }) => {
   const masu = useBeatQuestMasu(true);
   const pick = (p) => { void beatQuestSetMember(slot, p); onClose(); };
+  // 属性で絞る(種族が29種になったため・r1212-001 追記17)。開くたびに「すべて」から
+  const [el, setEl] = React.useState('all');
+  const elRef = React.useRef(null);
+  // 絞ったら一覧の頭(つまみ)へ戻す(送った位置を持ち越さない・ui-rules §2)
+  //   窓の中身を送る箱(いちばん近い縦に送れる親)の頭へ。つまみは中身の頭にある
+  const chooseEl = (v) => {
+    setEl(v);
+    try {
+      let p = elRef.current ? elRef.current.parentElement : null;
+      while (p && !(p.scrollHeight > p.clientHeight && /(auto|scroll)/.test(getComputedStyle(p).overflowY))) p = p.parentElement;
+      if (p) p.scrollTop = 0;
+    } catch (e) {}
+  };
+  const elOk = (sp) => el === 'all' || ((beatQuestSpeciesOf(sp) || {}).el === el);
+  const masuShown = masu.filter((x) => elOk(x.sp));
+  const spShown = BEAT_QUEST_SPECIES_IDS.filter(elOk);
   return (
     <ModalSheet title={`${BEAT_QUEST_POS_LABEL[slot]}のレーンのマスモン`} onClose={onClose}>
-      {masu.length ? <p className="mhbq-pick-h">育てたマスモン(見た目と名前だけ・強さは Lv.1 から)</p> : null}
-      {masu.length ? (
+      <div ref={elRef}><SegSwitch data-beat-quest-pick-el items={BEAT_QUEST_PICK_EL_ITEMS} value={el} onChange={chooseEl} style={{ display: 'flex', width: '100%', marginBottom: 4 }} /></div>
+      {masuShown.length ? <p className="mhbq-pick-h">育てたマスモン(見た目と名前だけ・強さは Lv.1 から)</p> : null}
+      {masuShown.length ? (
         <div data-beat-quest-pick-masu className="mhbq-pick">
-          {masu.map((x) => <BeatQuestPickCard key={x.from} pick={x} party={party} slot={slot} onPick={pick} />)}
+          {masuShown.map((x) => <BeatQuestPickCard key={x.from} pick={x} party={party} slot={slot} onPick={pick} />)}
         </div>
       ) : null}
       <p className="mhbq-pick-h">種族から</p>
       <div data-beat-quest-pick className="mhbq-pick">
-        {BEAT_QUEST_SPECIES_IDS.map((sp) => <BeatQuestPickCard key={sp} pick={{ sp }} party={party} slot={slot} onPick={pick} />)}
+        {spShown.map((sp) => <BeatQuestPickCard key={sp} pick={{ sp }} party={party} slot={slot} onPick={pick} />)}
       </div>
     </ModalSheet>
   );
