@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 1ad4c82f421d8568
+// source-sha256: 1597252a891b39a5
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -76402,7 +76402,7 @@ const BEAT_QUEST_BOSSES = Object.freeze([Object.freeze({
   atk: 0.08
 })]);
 const BEAT_QUEST_BOSS_BY_ID = Object.freeze(Object.fromEntries(BEAT_QUEST_BOSSES.map(b => [b.id, b])));
-const BEAT_QUEST_DIFFS = Object.freeze(['NORMAL', 'HARD', 'EXPERT']);
+const BEAT_QUEST_DIFFS = Object.freeze(['NORMAL', 'HARD', 'EXPERT', 'MASTER', 'HELL']);
 const beatQuestWeekKey = (nowMs = Date.now()) => {
   if (typeof rhythmDungeonWeekKey === 'function') return rhythmDungeonWeekKey(nowMs);
   const d = new Date(Number(nowMs) + 9 * 3600000 - 4 * 3600000);
@@ -77669,8 +77669,30 @@ const BEAT_QUEST_TIER_SHAPE = Object.freeze({
     up16: 0.22,
     air: 0.14,
     accent: 0.8
+  }),
+  4: Object.freeze({
+    light: 0.06,
+    up16: 0.36,
+    air: 0.22,
+    accent: 0.95
+  }),
+  5: Object.freeze({
+    light: 0.02,
+    up16: 0.48,
+    air: 0.3,
+    accent: 1
   })
 });
+const BEAT_QUEST_TIER_POWER = Object.freeze({
+  hp: Object.freeze([0, 0.7, 1, 1.35, 1.7, 2.1]),
+  atk: Object.freeze([0, 0.8, 1, 1.25, 1.5, 1.8]),
+  exp: Object.freeze([0, 0.8, 1, 1.25, 1.5, 1.8]),
+  rare: Object.freeze([0, 0.8, 1, 1.3, 1.7, 2.2]),
+  legend: Object.freeze([0, 1, 1, 1, 1.5, 2]),
+  dense: Object.freeze([0, 0.75, 0.6, 0.5, 0.3, 0.15])
+});
+const BEAT_QUEST_TIER_MAX = 5;
+const beatQuestTierOf = tier => Math.max(1, Math.min(BEAT_QUEST_TIER_MAX, Math.round(Number(tier)) || 2));
 const BEAT_QUEST_HABIT_CELLS = Object.freeze({
   eco: Object.freeze({
     alt16: 4,
@@ -77711,7 +77733,7 @@ const BEAT_QUEST_HABIT_CELLS = Object.freeze({
 const beatQuestTechChart = (tech, songId, tier = 2, foe = false) => {
   const sec = beatQuestTechSection(tech, songId);
   if (!sec) return null;
-  const T = Math.max(1, Math.min(3, Number(tier) || 2));
+  const T = beatQuestTierOf(tier);
   const rnd = beatQuestRng(beatQuestHash(`${tech.id}|${songId}|${T}|${foe ? 'f' : 'a'}`));
   const b = sec.beatMs,
     t0 = sec.startMs + BEAT_QUEST_TURN_LEAD_BEATS * b,
@@ -77719,7 +77741,7 @@ const beatQuestTechChart = (tech, songId, tier = 2, foe = false) => {
   const stars = beatQuestTechStars(tech),
     big = stars >= 3 || (Number(tech.rank) || 1) >= 4;
   const shape = BEAT_QUEST_TIER_SHAPE[T];
-  const airP = T === 1 ? 0 : T === 3 || big || foe ? shape.air : 0;
+  const airP = T === 1 ? 0 : T >= 3 || big || foe ? shape.air : 0;
   const notes = [];
   const side = l => l < 3 ? 0 : 1;
   const last = [-1e9, -1e9],
@@ -77927,7 +77949,7 @@ const beatQuestTechChart = (tech, songId, tier = 2, foe = false) => {
     let c = pick();
     if ((c === 'alt8' || c === 'gallop') && rnd() < shape.up16) c = c === 'alt8' ? 'alt16' : 'off';
     if (c === 'alt16' && b < 335 && rnd() < 0.35) c = 'tri';
-    if (prevDense && DENSE.has(c) && rnd() < [0, 0.75, 0.6, 0.5][T]) c = 'alt8';
+    if (prevDense && DENSE.has(c) && rnd() < BEAT_QUEST_TIER_POWER.dense[T]) c = 'alt8';
     prevDense = DENSE.has(c);
     const sky = airP > 0 && airBeats < airMax && !DENSE.has(c) && c !== 'hold' && c !== 'slide' && rnd() < airP * 1.6;
     if (sky) airBeats++;
@@ -78223,7 +78245,7 @@ const beatQuestFightExp = (st, kinds) => {
   const hits = st.log.filter(x => x.k === 'ally' && Number.isFinite(x.rate));
   const avg = hits.length ? hits.reduce((n, x) => n + x.rate, 0) / hits.length / 100 : 0;
   const rate = Math.max(BEAT_QUEST_EXP.rateMin, Math.min(BEAT_QUEST_EXP.rateMax, avg));
-  return Math.max(1, Math.round(BEAT_QUEST_EXP.runBase * w(st.foe.kind) / sum * (rate / BEAT_QUEST_EXP.rateRef)));
+  return Math.max(1, Math.round(BEAT_QUEST_EXP.runBase * w(st.foe.kind) / sum * (rate / BEAT_QUEST_EXP.rateRef) * BEAT_QUEST_TIER_POWER.exp[beatQuestTierOf(st.tier)]));
 };
 const beatQuestTurnStart = ({
   party,
@@ -78273,7 +78295,7 @@ const beatQuestTurnStart = ({
     sp: boss.sp,
     name: boss.name,
     kind,
-    hpMax: Math.round(boss.hp * [0, 0.7, 1, 1.35][tier]),
+    hpMax: Math.round(boss.hp * BEAT_QUEST_TIER_POWER.hp[beatQuestTierOf(tier)]),
     hp: 0,
     speed: boss.speed,
     techs: foeTechs,
@@ -78424,7 +78446,7 @@ const beatQuestTurnApply = (st0, perf, techId) => {
     const up = st.members.filter(x => x.hp > 0);
     const guardUp = Math.max(0, ...up.map(x => x.fx && x.fx.guardUp || 0));
     const foeHurt = up.reduce((n, x) => n + (x.fx && x.fx.foeHurt || 0), 0);
-    const power = Math.round((t ? t.power : 15) * 2.2 * BEAT_QUEST_FOE_HURT * st.foe.atk * [0, 0.8, 1, 1.25][st.tier] * (drained ? 0.75 : 1) * (1 + foeHurt));
+    const power = Math.round((t ? t.power : 15) * 2.2 * BEAT_QUEST_FOE_HURT * st.foe.atk * BEAT_QUEST_TIER_POWER.atk[beatQuestTierOf(st.tier)] * (drained ? 0.75 : 1) * (1 + foeHurt));
     const hurt = Math.round(power * (1 - r) / beatQuestGuardDiv(guardUp));
     if (target === 'all') {
       const each = Math.round(hurt / 3);
@@ -78577,7 +78599,8 @@ const beatQuestRunSettle = st => {
   const drop = typeof BEAT_QUEST_TRIAL_NO_GEAR !== 'undefined' && BEAT_QUEST_TRIAL_NO_GEAR ? [] : beatQuestDropChoices({
     won: st.over === 'win',
     mimic: st.over === 'win' && st.foe.kind === 'mimic',
-    extra
+    extra,
+    tier: st.tier
   }, beatQuestRng(((st.run.seed || 1) ^ (st.run.step + 1) * 2654435761) >>> 0));
   const run = {
     ...st.run,
@@ -79430,11 +79453,13 @@ const beatQuestGearPerf = (perf, fx, notes, habit) => {
 const beatQuestDropChoices = ({
   won = true,
   mimic = false,
-  extra = 0
+  extra = 0,
+  tier = 2
 } = {}, rnd = Math.random) => {
   const n = 3 + Math.max(0, Math.min(2, Math.floor(Number(extra) || 0)));
-  const boost = mimic ? 3 : won ? 1.8 : 1;
-  const weights = BEAT_QUEST_RARITIES.map(r => r.id !== 'N' ? r.weight * boost : r.weight);
+  const T = beatQuestTierOf(tier);
+  const boost = (mimic ? 3 : won ? 1.8 : 1) * BEAT_QUEST_TIER_POWER.rare[T];
+  const weights = BEAT_QUEST_RARITIES.map(r => r.id === 'N' ? r.weight : r.weight * boost * (r.id === 'L' ? BEAT_QUEST_TIER_POWER.legend[T] : 1));
   const total = weights.reduce((a, b) => a + b, 0);
   const out = [];
   for (let i = 0; i < n; i++) {
@@ -81295,7 +81320,7 @@ const BeatQuestBattle = ({
     setPick(k >= 0 ? k : list.length);
   }, [now && now.who, now && now.i, b.round, b.log.length]);
   const diffId = BEAT_QUEST_TIER_DIFF[b.tier] || 'HARD';
-  const difficulty = typeof RHYTHM_DIFFICULTIES !== 'undefined' ? RHYTHM_DIFFICULTIES.find(d => d.id === diffId) : null;
+  const difficulty = typeof RHYTHM_PLAY_DIFFICULTIES !== 'undefined' ? RHYTHM_PLAY_DIFFICULTIES.find(d => d.id === diffId) : null;
   const nameOf = m => m.name || beatQuestMonName(m.sp);
   const play = (tech, foe) => {
     const ts = beatQuestTechSong(tech, boss, b.tier, foe, diffId, !!(foe && b.foe.drained));
@@ -134925,7 +134950,9 @@ const useBeatQuestStore = () => {
 const BEAT_QUEST_TIER_DIFF = Object.freeze({
   1: 'NORMAL',
   2: 'HARD',
-  3: 'EXPERT'
+  3: 'EXPERT',
+  4: 'MASTER',
+  5: 'HELL'
 });
 const beatQuestEquipOf = s => typeof BEAT_QUEST_TRIAL_NO_GEAR !== 'undefined' && BEAT_QUEST_TRIAL_NO_GEAR ? {
   gear: {
@@ -136138,12 +136165,14 @@ const BEAT_QUEST_CSS = `
 .mhbq-story-fail{display:grid;gap:12px;justify-items:center;padding:16px 4px;text-align:center}.mhbq-story-fail p{margin:0;font-size:14px}
 .mhbq-mem .bar{width:70%;height:4px;border-radius:999px;background:#2a2340;overflow:hidden}
 .mhbq-mem .bar i{display:block;height:100%;background:#a78bfa}
-.mhbq-diff{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-.mhbq-diff button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:52px;padding:4px;border-radius:12px;border:1px solid #3b3566;background:#1e1a36;color:#e2e8f0;box-shadow:0 2px 0 #0e0a20}
-.mhbq-diff button b{font-size:13px;font-weight:900;line-height:1.3}
+.mhbq-diff{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}
+.mhbq-diff button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:48px;padding:4px 0;border-radius:12px;border:1px solid #3b3566;background:#1e1a36;color:#e2e8f0;box-shadow:0 2px 0 #0e0a20;min-width:0}
+.mhbq-diff button b{font-size:12px;font-weight:900;line-height:1.3;letter-spacing:-.02em;white-space:nowrap}
+@media (max-width:359px){.mhbq-diff button b{font-size:11px;letter-spacing:-.04em}}
+.mhbq-diff button[data-beat-quest-diff-pick="HELL"] b{color:#fca5a5}
 .mhbq-diff button small{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:700;line-height:1.3;color:#cbd5e1;white-space:nowrap}
 .mhbq-diff .pips{display:inline-flex;gap:2px}
-.mhbq-diff .pips i{display:block;width:6px;height:10px;border-radius:2px;background:#3b3566}
+.mhbq-diff .pips i{display:block;width:5px;height:8px;border-radius:2px;background:#3b3566}
 .mhbq-diff .pips i.on{background:#f87171}
 .mhbq-diff button[aria-pressed="true"]{border:2px solid #fde047;color:#fff;transform:translateY(2px);box-shadow:none}
 .mhbq-diff-info{display:grid;gap:4px;margin:0;padding:8px 12px;border-radius:14px;border:1px solid #3b3566;background:#140f2a}
@@ -136982,13 +137011,31 @@ const BEAT_QUEST_DIFF_INFO = Object.freeze({
     chart: 'ふつう(16分と空中が少し)'
   }),
   EXPERT: Object.freeze({
-    word: 'つよい',
+    word: '難しい',
     pips: 3,
     foe: '体力 多め・攻撃 強め',
     chart: '難しい(16分と空中が多い)'
+  }),
+  MASTER: Object.freeze({
+    word: 'とても難しい',
+    pips: 4,
+    foe: '体力 とても多い・攻撃 とても強い',
+    chart: 'とても難しい(16分の連打と空中)'
+  }),
+  HELL: Object.freeze({
+    word: '最難関',
+    pips: 5,
+    foe: '体力・攻撃 最大',
+    chart: '最難関(休みがほぼ無い・空中が最多)'
   })
 });
-const beatQuestDiffReward = d => ['経験値', typeof beatQuestAwakeMatsOn === 'function' && beatQuestAwakeMatsOn() ? '覚醒の魂' : '', d === BEAT_QUEST_RANK_DIFF ? 'ランキング' : ''].filter(Boolean).join('・');
+const beatQuestDiffReward = d => {
+  const T = Math.max(1, BEAT_QUEST_DIFFS.indexOf(d) + 1),
+    P = typeof BEAT_QUEST_TIER_POWER === 'object' ? BEAT_QUEST_TIER_POWER : null;
+  const exp = P ? P.exp[T] : 1,
+    rare = P ? P.rare[T] * P.legend[T] : 1;
+  return [`経験値 ×${exp}`, rare >= 3 ? '伝説が出やすい' : rare >= 1.5 ? 'レア以上が出やすい' : rare > 1 ? 'レア以上が少し出やすい' : rare < 1 ? '落とし物 控えめ' : '', typeof beatQuestAwakeMatsOn === 'function' && beatQuestAwakeMatsOn() ? '覚醒の魂' : '', d === BEAT_QUEST_RANK_DIFF ? 'ランキング' : ''].filter(Boolean).join('・');
+};
 const BeatQuestScreen = ({
   onBack,
   onPlay
@@ -137032,11 +137079,7 @@ const BeatQuestScreen = ({
   React.useEffect(() => () => beatQuestSetBgmScene('home'), []);
   const party = st.party;
   const el = BEAT_QUEST_ELEMENTS[boss.weak];
-  const tier = {
-    NORMAL: 1,
-    HARD: 2,
-    EXPERT: 3
-  }[diff] || 2;
+  const tier = Math.max(1, BEAT_QUEST_DIFFS.indexOf(diff) + 1) || 2;
   const start = () => {
     if (!song) return;
     setShowLast(false);
@@ -137159,17 +137202,19 @@ const BeatQuestScreen = ({
       "data-beat-quest-diff-pick": d,
       "aria-pressed": diff === d,
       onClick: () => setDiff(d)
-    }, React.createElement("b", null, d), React.createElement("small", null, React.createElement("span", {
+    }, React.createElement("b", null, d), React.createElement("small", {
+      "aria-label": x.word
+    }, React.createElement("span", {
       className: "pips",
       "aria-hidden": "true"
-    }, [1, 2, 3].map(n => React.createElement("i", {
+    }, [1, 2, 3, 4, 5].map(n => React.createElement("i", {
       key: n,
       className: n <= x.pips ? 'on' : ''
-    }))), x.word));
+    })))));
   })), React.createElement("dl", {
     "data-beat-quest-diff-info": true,
     className: "mhbq-diff-info"
-  }, React.createElement("div", null, React.createElement("dt", null, "敵"), React.createElement("dd", null, info.foe)), React.createElement("div", null, React.createElement("dt", null, "譜面"), React.createElement("dd", null, info.chart)), React.createElement("div", null, React.createElement("dt", null, "報酬"), React.createElement("dd", null, beatQuestDiffReward(diff)))), React.createElement("div", {
+  }, React.createElement("div", null, React.createElement("dt", null, "強さ"), React.createElement("dd", null, diff, " ", info.word)), React.createElement("div", null, React.createElement("dt", null, "敵"), React.createElement("dd", null, info.foe)), React.createElement("div", null, React.createElement("dt", null, "譜面"), React.createElement("dd", null, info.chart)), React.createElement("div", null, React.createElement("dt", null, "報酬"), React.createElement("dd", null, beatQuestDiffReward(diff)))), React.createElement("div", {
     className: "mhbq-best"
   }, React.createElement("small", null, "今週の最大ダメージ"), React.createElement("b", null, st.best.best.toLocaleString())), ch ? React.createElement("button", {
     type: "button",

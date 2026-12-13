@@ -126,7 +126,8 @@ const BEAT_QUEST_BOSSES = Object.freeze([
 ]);
 const BEAT_QUEST_BOSS_BY_ID = Object.freeze(Object.fromEntries(BEAT_QUEST_BOSSES.map((b) => [b.id, b])));
 // 選べる難易度(段1)。ボスの体力はノーツ数から決まるので、難しいほど体力も多い
-const BEAT_QUEST_DIFFS = Object.freeze(['NORMAL', 'HARD', 'EXPERT']);
+// 2026-12-13 r1213-001 追記14 社長「マスターとヘルも」: 5段(段1〜5)
+const BEAT_QUEST_DIFFS = Object.freeze(['NORMAL', 'HARD', 'EXPERT', 'MASTER', 'HELL']);
 
 // 週の区切り(月曜4時 JST)。今のダンジョンと同じ区切り(rhythmDungeonWeekKey)があればそれを使う
 const beatQuestWeekKey = (nowMs = Date.now()) => {
