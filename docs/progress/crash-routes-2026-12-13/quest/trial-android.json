@@ -1,0 +1,7656 @@
+{
+ "device": "android",
+ "dev": {
+  "viewport": {
+   "width": 707,
+   "height": 739
+  },
+  "deviceScaleFactor": 2.63
+ },
+ "mins": 20,
+ "cpu": 4,
+ "root": "/tmp/claude-0/s/259878743924/scratchpad/trial",
+ "release": false,
+ "cycle": 3,
+ "turns": 69,
+ "wins": 9,
+ "losses": 0,
+ "crashed": null,
+ "errors": [],
+ "rows": [
+  {
+   "t": 12,
+   "label": "起動",
+   "gc": false,
+   "scr": "HOME",
+   "imgN": 15,
+   "canvas": 0,
+   "media": 0,
+   "abN": 38,
+   "abMB": 190,
+   "iv": 16,
+   "imLive": 125,
+   "keep": 21,
+   "js": 244,
+   "gpu": 21,
+   "img": 68,
+   "tile": 20,
+   "pa": 172,
+   "buf": 216,
+   "v8": 57,
+   "dom": 14,
+   "malloc": 73,
+   "all": 552,
+   "rend": 447,
+   "gpuP": 27,
+   "brow": 77,
+   "nodes": 1656,
+   "listeners": 789
+  },
+  {
+   "t": 22,
+   "label": "起動",
+   "gc": false,
+   "scr": "HOME",
+   "imgN": 16,
+   "canvas": 0,
+   "media": 0,
+   "abN": 4,
+   "abMB": 15,
+   "iv": 19,
+   "imLive": 31,
+   "keep": 28,
+   "js": 98,
+   "gpu": 19,
+   "img": 74,
+   "tile": 9,
+   "pa": 76,
+   "buf": 245,
+   "v8": 56,
+   "dom": 15,
+   "malloc": 75,
+   "all": 558,
+   "rend": 424,
+   "gpuP": 33,
+   "brow": 101,
+   "nodes": 667,
+   "listeners": 521
+  },
+  {
+   "t": 25,
+   "label": "クエスト(最初)",
+   "gc": true,
+   "scr": "クエスト",
+   "imgN": 4,
+   "canvas": 0,
+   "media": 0,
+   "abN": 4,
+   "abMB": 15,
+   "iv": 13,
+   "imLive": 43,
+   "keep": 40,
+   "js": 95,
+   "gpu": 40,
+   "img": 123,
+   "tile": 39,
+   "pa": 73,
+   "buf": 252,
+   "v8": 57,
+   "dom": 13,
+   "malloc": 76,
+   "all": 537,
+   "rend": 411,
+   "gpuP": 24,
+   "brow": 102,
+   "nodes": 358,
+   "listeners": 394,
+   "allocDiff": [],
+   "ctxCount": {
+    "webgl": 0,
+    "2d": 1,
+    "other": 0
+   }
+  },
+  {
+   "t": 32,
+   "label": "物語の一覧",
+   "gc": false,
+   "scr": "クエスト",
+   "imgN": 4,
+   "canvas": 0,
+   "media": 0,
+   "abN": 4,
+   "abMB": 15,
+   "iv": 13,
+   "imLive": 43,
+   "keep": 40,
+   "js": 96,
+   "gpu": 9,
+   "img": 123,
+   "tile": 8,
+   "pa": 74,
+   "buf": 248,
+   "v8": 57,
+   "dom": 14,
+   "malloc": 75,
+   "all": 540,
+   "rend": 412,
+   "gpuP": 25,
+   "brow": 104,
+   "nodes": 468,
+   "listeners": 556
+  },
+  {
+   "t": 42,
+   "label": "演奏",
+   "gc": false,
+   "scr": "演奏",
+   "imgN": 1,
+   "canvas": 1,
+   "media": 0,
+   "abN": 42,
+   "abMB": 53,
+   "iv": 13,
+   "imLive": 46,
+   "keep": 43,
+   "js": 127,
+   "gpu": 56,
+   "img": 133,
+   "tile": 28,
+   "pa": 110,
+   "buf": 262,
+   "v8": 61,
+   "dom": 17,
+   "malloc": 126,
+   "all": 617,
+   "rend": 483,
+   "gpuP": 25,
+   "brow": 108,
+   "nodes": 1185,
+   "listeners": 616
+  },
+  {
+   "t": 53,
+   "label": "戦い",
+   "gc": false,
+   "scr": "演奏",
+   "imgN": 1,
+   "canvas": 1,
+   "media": 0,
+   "abN": 22,
+   "abMB": 52,
+   "iv": 13,
+   "imLive": 50,
+   "keep": 47,
+   "carry": 1,
+   "js": 120,
+   "gpu": 58,
+   "img": 153,
+   "tile": 22,
+   "pa": 112,
+   "buf": 266,
+   "v8": 61,
+   "dom": 20,
+   "malloc": 125,
+   "all": 624,
+   "rend": 488,
+   "gpuP": 26,
+   "brow": 110,
+   "nodes": 1711,
+   "listeners": 634
+  },
+  {
+   "t": 62,
+   "label": "演奏",
+   "gc": false,
+   "scr": "演奏",
+   "imgN": 1,
+   "canvas": 1,
+   "media": 0,
+   "abN": 20,
+   "abMB": 38,
+   "iv": 12,
+   "imLive": 50,
+   "keep": 47,
+   "carry": 1,
+   "js": 104,
+   "gpu": 39,
+   "img": 153,
+   "tile": 11,
+   "pa": 98,
+   "buf": 264,
+   "v8": 61,
+   "dom": 22,
+   "malloc": 141,
+   "all": 622,
+   "rend": 483,
+   "gpuP": 30,
+   "brow": 109,
+   "nodes": 844,
+   "listeners": 588
+  },
+  {
+   "t": 72,
+   "label": "演奏",
+   "gc": false,
+   "scr": "演奏",
+   "imgN": 1,
+   "canvas": 1,
+   "media": 0,
+   "abN": 22,
+   "abMB": 52,
+   "iv": 13,
+   "imLive": 50,
+   "keep": 47,
+   "carry": 2,
+   "js": 120,
+   "gpu": 65,
+   "img": 158,
+   "tile": 37,
+   "pa": 112,
+   "buf": 265,
+   "v8": 62,
+   "dom": 21,
+   "malloc": 108,
+   "all": 617,
+   "rend": 481,
+   "gpuP": 25,
+   "brow": 110,
+   "nodes": 1312,
+   "listeners": 679
+  },
+  {
+   "t": 82,
+   "label": "戦い",
+   "gc": false,
+   "scr": "戦い",
+   "imgN": 7,
+   "canvas": 0,
+   "media": 0,
+   "abN": 26,
+   "abMB": 53,
+   "iv": 13,
+   "imLive": 51,
+   "keep": 48,
+   "carry": 3,
+   "js": 118,
+   "gpu": 25,
+   "img": 164,
+   "tile": 24,
+   "pa": 113,
+   "buf": 265,
+   "v8": 62,
+   "dom": 19,
+   "malloc": 67,
+   "all": 613,
+   "rend": 474,
+   "gpuP": 27,
+   "brow": 111,
+   "nodes": 526,
+   "listeners": 543
+  },
+  {
+   "t": 92,
+   "label": "演奏",
+   "gc": false,
+   "scr": "演奏",
+   "imgN": 1,
+   "canvas": 1,
+   "media": 0,
+   "abN": 26,
+   "abMB": 53,
+   "iv": 12,
+   "imLive": 51,
+   "keep": 48,
+   "carry": 3,
+   "js": 119,
+   "gpu": 35,
+   "img": 164,
+   "tile": 6,
+   "pa": 113,
+   "buf": 265,
+   "v8": 62,
+   "dom": 22,
+   "malloc": 113,
+   "all": 629,
+   "rend": 492,
+   "gpuP": 26,
+   "brow": 111,
+   "nodes": 1167,
+   "listeners": 632
+  },
+  {
+   "t": 103,
+   "label": "戦い",
+   "gc": false,
+   "scr": "戦い",
+   "imgN": 11,
+   "canvas": 0,
+   "media": 0,
+   "abN": 28,
+   "abMB": 53,
+   "iv": 13,
+   "imLive": 54,
+   "keep": 51,
+   "carry": 4,
+   "js": 119,
+   "gpu": 15,
+   "img": 176,
+   "tile": 8,
+   "pa": 114,
+   "buf": 266,
+   "v8": 62,
+   "dom": 20,
+   "malloc": 67,
+   "all": 758,
+   "rend": 616,
+   "gpuP": 26,
+   "brow": 116,
+   "nodes": 636,
+   "listeners": 607
+  },
+  {
+   "t": 112,
+   "label": "演奏",
+   "gc": false,
+   "scr": "演奏",
+   "imgN": 1,
+   "canvas": 1,
+   "media": 0,
+   "abN": 29,
+   "abMB": 136,
+   "iv": 12,
+   "imLive": 54,
+   "keep": 51,
+   "carry": 4,
+   "js": 164,
+   "gpu": 35,
+   "img": 176,
+   "tile": 6,
+   "pa": 196,
+   "buf": 280,
+   "v8": 62,
+   "dom": 22,
+   "malloc": 114,
+   "all": 689,
+   "rend": 548,
+   "gpuP": 26,
+   "brow": 116,
+   "nodes": 1198,
+   "listeners": 641
+  },
+  {
+   "t": 122,
+   "label": "演奏",
+   "gc": false,
+   "scr": "演奏",
+   "imgN": 1,
+   "canvas": 1,
+   "media": 0,
+   "abN": 28,
+   "abMB": 102,
+   "iv": 13,
+   "imLive": 55,
+   "keep": 52,
+   "carry": 5,
+   "js": 145,
+   "gpu": 58,
+   "img": 183,
+   "tile": 29,
+   "pa": 162,
+   "buf": 277,
+   "v8": 62,
+   "dom": 24,
+   "malloc": 108,
+   "all": 689,
+   "rend": 545,
+   "gpuP": 26,
+   "brow": 117,
+   "nodes": 1382,
+   "listeners": 680
+  },
+  {
+   "t": 132,
+   "label": "戦い",
+   "gc": false,
+   "scr": "戦い",
+   "imgN": 14,
+   "canvas": 0,
+   "media": 0,
+   "abN": 28,
+   "abMB": 102,
+   "iv": 13,
+   "imLive": 55,
+   "keep": 52,
+   "carry": 6,
+   "js": 144,
+   "gpu": 27,
+   "img": 188,
+   "tile": 26,
+   "pa": 162,
+   "buf": 276,
+   "v8": 63,
+   "dom": 22,
+   "malloc": 70,
+   "all": 683,
+   "rend": 540,
+   "gpuP": 25,
+   "brow": 118,
+   "nodes": 518,
+   "listeners": 549
+  },
+  {
+   "t": 142,
+   "label": "演奏",
+   "gc": false,
+   "scr": "演奏",
+   "imgN": 1,
+   "canvas": 1,
+   "media": 0,
+   "abN": 28,
+   "abMB": 102,
+   "iv": 13,
+   "imLive": 55,
+   "keep": 52,
+   "carry": 6,
+   "js": 145,
+   "gpu": 35,
+   "img": 188,
+   "tile": 7,
+   "pa": 162,
+   "buf": 277,
+   "v8": 63,
+   "dom": 24,
+   "malloc": 115,
+   "all": 692,
+   "rend": 548,
+   "gpuP": 26,
+   "brow": 118,
+   "nodes": 1205,
+   "listeners": 633
+  },
+  {
+   "t": 152,
+   "label": "演奏",
+   "gc": false,
+   "scr": "演奏",
+   "imgN": 1,
+   "canvas": 1,
+   "media": 0,
+   "abN": 28,
+   "abMB": 102,
+   "iv": 13,
+   "imLive": 55,
+   "keep": 52,
+   "carry": 7,
+   "js": 145,
+   "gpu": 63,
+   "img": 192,
+   "tile": 29,
+   "pa": 162,
+   "buf": 278,
+   "v8": 63,
+   "dom": 24,
+   "malloc": 107,
+   "all": 690,
+   "rend": 546,
+   "gpuP": 26,
+   "brow": 119,
+   "nodes": 1403,
+   "listeners": 680
+  },
+  {
+   "t": 162,
+   "label": "戦い",
+   "gc": false,
+   "scr": "戦い",
+   "imgN": 12,
+   "canvas": 0,
+   "media": 0,
+   "abN": 29,
+   "abMB": 102,
+   "iv": 13,
+   "imLive": 55,
+   "keep": 52,
+   "carry": 8,
+   "js": 144,
+   "gpu": 59,
+   "img": 198,
+   "tile": 31,
+   "pa": 162,
+   "buf": 277,
+   "v8": 63,
+   "dom": 22,
+   "malloc": 66,
+   "all": 686,
+   "rend": 539,
+   "gpuP": 28,
+   "brow": 120,
+   "nodes": 1095,
+   "listeners": 599
+  },
+  {
+   "t": 172,
+   "label": "演奏",
+   "gc": false,
+   "scr": "演奏",
+   "imgN": 1,
+   "canvas": 1,
+   "media": 0,
+   "abN": 29,
+   "abMB": 102,
+   "iv": 13,
+   "imLive": 55,
+   "keep": 52,
+   "carry": 8,
+   "js": 145,
+   "gpu": 28,
+   "img": 198,
+   "tile": 7,
+   "pa": 162,
+   "buf": 278,
+   "v8": 63,
+   "dom": 24,
+   "malloc": 114,
+   "all": 697,
+   "rend": 552,
+   "gpuP": 26,
+   "brow": 120,
+   "nodes": 1186,
+   "listeners": 643
+  },
+  {
+   "t": 182,
+   "label": "演奏",
+   "gc": false,
+   "scr": "演奏",
+   "imgN": 1,
+   "canvas": 1,
+   "media": 0,
+   "abN": 29,
+   "abMB": 102,
+   "iv": 13,
+   "imLive": 55,
+   "keep": 52,
+   "carry": 9,
+   "js": 145,
+   "gpu": 66,
+   "img": 203,
+   "tile": 37,
+   "pa": 162,
+   "buf": 278,
+   "v8": 64,
+   "dom": 25,
+   "malloc": 108,
+   "all": 695,
+   "rend": 548,
+   "gpuP": 27,
+   "brow": 120,
+   "nodes": 1356,
+   "listeners": 680
+  },
+  {
+   "t": 192,
+   "label": "戦い",
+   "gc": false,
+   "scr": "戦い",
+   "imgN": 14,
+   "canvas": 0,
+   "media": 0,
+   "abN": 29,
+   "abMB": 102,
+   "iv": 13,
+   "imLive": 56,
+   "keep": 53,
+   "carry": 10,
+   "js": 144,
+   "gpu": 57,
+   "img": 208,
+   "tile": 29,
+   "pa": 162,
+   "buf": 278,
+   "v8": 64,
+   "dom": 23,
+   "malloc": 67,
+   "all": 691,
+   "rend": 544,
+   "gpuP": 26,
+   "brow": 122,
+   "nodes": 1027,
+   "listeners": 567
+  },
+  {
+   "t": 202,
+   "label": "演奏",
+   "gc": false,
+   "scr": "演奏",
+   "imgN": 1,
+   "canvas": 1,
+   "media": 0,
+   "abN": 29,
+   "abMB": 102,
+   "iv": 13,
+   "imLive": 56,
+   "keep": 53,
+   "carry": 10,
+   "js": 145,
+   "gpu": 29,
+   "img": 208,
+   "tile": 7,
+   "pa": 162,
+   "buf": 279,
+   "v8": 63,
+   "dom": 25,
+   "malloc": 115,
+   "all": 697,
+   "rend": 550,
+   "gpuP": 25,
+   "brow": 122,
+   "nodes": 1198,
+   "listeners": 633
+  },
+  {
+   "t": 213,
+   "label": "戦い",
+   "gc": false,
+   "scr": "戦い",
+   "imgN": 11,
+   "canvas": 0,
+   "media": 0,
+   "abN": 29,
+   "abMB": 102,
+   "iv": 13,
+   "imLive": 56,
+   "keep": 53,
+   "carry": 11,
+   "js": 145,
+   "gpu": 24,
+   "img": 213,
+   "tile": 7,
+   "pa": 162,
+   "buf": 278,
+   "v8": 63,
+   "dom": 23,
+   "malloc": 63,
+   "all": 718,
+   "rend": 567,
+   "gpuP": 25,
+   "brow": 125,
+   "nodes": 619,
+   "listeners": 616
+  },
+  {
+   "t": 222,
+   "label": "演奏",
+   "gc": false,
+   "scr": "演奏",
+   "imgN": 1,
+   "canvas": 1,
+   "media": 0,
+   "abN": 30,
+   "abMB": 138,
+   "iv": 13,
+   "imLive": 56,
+   "keep": 53,
+   "carry": 11,
+   "js": 166,
+   "gpu": 35,
+   "img": 213,
+   "tile": 6,
+   "pa": 199,
+   "buf": 285,
+   "v8": 64,
+   "dom": 25,
+   "malloc": 114,
+   "all": 668,
+   "rend": 514,
+   "gpuP": 26,
+   "brow": 127,
+   "nodes": 1196,
+   "listeners": 642
+  },
+  {
+   "t": 232,
+   "label": "演奏",
+   "gc": false,
+   "scr": "演奏",
+   "imgN": 1,
+   "canvas": 1,
+   "media": 0,
+   "abN": 30,
+   "abMB": 56,
+   "iv": 13,
+   "imLive": 56,
+   "keep": 53,
+   "carry": 12,
+   "js": 123,
+   "gpu": 61,
+   "img": 220,
+   "tile": 28,
+   "pa": 116,
+   "buf": 284,
+   "v8": 63,
+   "dom": 25,
+   "malloc": 108,
+   "all": 664,
+   "rend": 509,
+   "gpuP": 26,
+   "brow": 129,
+   "nodes": 1399,
+   "listeners": 649
+  },
+  {
+   "t": 243,
+   "label": "演奏",
+   "gc": false,
+   "scr": "戦い",
+   "imgN": 20,
+   "canvas": 0,
+   "media": 0,
+   "abN": 30,
+   "abMB": 56,
+   "iv": 13,
+   "imLive": 56,
+   "keep": 53,
+   "carry": 13,
+   "js": 122,
+   "gpu": 58,
+   "img": 225,
+   "tile": 31,
+   "pa": 117,
+   "buf": 284,
+   "v8": 63,
+   "dom": 27,
+   "malloc": 91,
+   "all": 684,
+   "rend": 528,
+   "gpuP": 27,
+   "brow": 129,
+   "nodes": 1166,
+   "listeners": 676
+  },
+  {
+   "t": 252,
+   "label": "演奏",
+   "gc": false,
+   "scr": "演奏",
+   "imgN": 1,
+   "canvas": 1,
+   "media": 0,
+   "abN": 28,
+   "abMB": 42,
+   "iv": 13,
+   "imLive": 56,
+   "keep": 53,
+   "carry": 13,
+   "js": 120,
+   "gpu": 51,
+   "img": 225,
+   "tile": 30,
+   "pa": 102,
+   "buf": 284,
+   "v8": 63,
+   "dom": 25,
+   "malloc": 110,
+   "all": 668,
+   "rend": 511,
+   "gpuP": 27,
+   "brow": 130,
+   "nodes": 808,
+   "listeners": 542
+  },
+  {
+   "t": 263,
+   "label": "戦い",
+   "gc": false,
+   "scr": "戦い",
+   "imgN": 19,
+   "canvas": 0,
+   "media": 0,
+   "abN": 30,
+   "abMB": 56,
+   "iv": 13,
+   "imLive": 56,
+   "keep": 53,
+   "carry": 14,
+   "js": 121,
+   "gpu": 32,
+   "img": 230,
+   "tile": 32,
+   "pa": 116,
+   "buf": 284,
+   "v8": 64,
+   "dom": 24,
+   "malloc": 67,
+   "all": 662,
+   "rend": 506,
+   "gpuP": 26,
+   "brow": 130,
+   "nodes": 549,
+   "listeners": 580
+  },
+  {
+   "t": 273,
+   "label": "演奏",
+   "gc": false,
+   "scr": "演奏",
+   "imgN": 1,
+   "canvas": 1,
+   "media": 0,
+   "abN": 30,
+   "abMB": 56,
+   "iv": 13,
+   "imLive": 56,
+   "keep": 53,
+   "carry": 14,
+   "js": 122,
+   "gpu": 40,
+   "img": 230,
+   "tile": 7,
+   "pa": 116,
+   "buf": 284,
+   "v8": 64,
+   "dom": 25,
+   "malloc": 114,
+   "all": 668,
+   "rend": 512,
+   "gpuP": 25,
+   "brow": 130,
+   "nodes": 1186,
+   "listeners": 626
+  },
+  {
+   "t": 282,
+   "label": "演奏",
+   "gc": false,
+   "scr": "演奏",
+   "imgN": 1,
+   "canvas": 1,
+   "media": 0,
+   "abN": 30,
+   "abMB": 56,
+   "iv": 13,
+   "imLive": 56,
+   "keep": 53,
+   "carry": 15,
+   "js": 124,
+   "gpu": 58,
+   "img": 234,
+   "tile": 31,
+   "pa": 116,
+   "buf": 285,
+   "v8": 64,
+   "dom": 26,
+   "malloc": 108,
+   "all": 670,
+   "rend": 511,
+   "gpuP": 26,
+   "brow": 132,
+   "nodes": 1381,
+   "listeners": 653
+  },
+  {
+   "t": 293,
+   "label": "演奏",
+   "gc": false,
+   "scr": "演奏",
+   "imgN": 1,
+   "canvas": 1,
+   "media": 0,
+   "abN": 28,
+   "abMB": 42,
+   "iv": 12,
+   "imLive": 56,
+   "keep": 53,
+   "carry": 15,
+   "js": 107,
+   "gpu": 41,
+   "img": 234,
+   "tile": 14,
+   "pa": 102,
+   "buf": 285,
+   "v8": 64,
+   "dom": 28,
+   "malloc": 143,
+   "all": 675,
+   "rend": 513,
+   "gpuP": 30,
+   "brow": 132,
+   "nodes": 905,
+   "listeners": 627
+  },
+  {
+   "t": 302,
+   "label": "演奏",
+   "gc": false,
+   "scr": "演奏",
+   "imgN": 1,
+   "canvas": 1,
+   "media": 0,
+   "abN": 30,
+   "abMB": 56,
+   "iv": 13,
+   "imLive": 56,
+   "keep": 53,
+   "carry": 16,
+   "js": 122,
+   "gpu": 59,
+   "img": 239,
+   "tile": 30,
+   "pa": 116,
+   "buf": 285,
+   "v8": 64,
+   "dom": 26,
+   "malloc": 107,
+   "all": 670,
+   "rend": 510,
+   "gpuP": 27,
+   "brow": 133,
+   "nodes": 1129,
+   "listeners": 606
+  },
+  {
+   "t": 312,
+   "label": "戦い",
+   "gc": false,
+   "scr": "戦い",
+   "imgN": 20,
+   "canvas": 0,
+   "media": 0,
+   "abN": 30,
+   "abMB": 56,
+   "iv": 13,
+   "imLive": 56,
+   "keep": 53,
+   "carry": 17,
+   "js": 121,
+   "gpu": 33,
+   "img": 243,
+   "tile": 32,
+   "pa": 116,
+   "buf": 284,
+   "v8": 64,
+   "dom": 26,
+   "malloc": 72,
+   "all": 668,
+   "rend": 510,
+   "gpuP": 25,
+   "brow": 133,
+   "nodes": 539,
+   "listeners": 552
+  },
+  {
+   "t": 322,
+   "label": "演奏",
+   "gc": false,
+   "scr": "演奏",
+   "imgN": 1,
+   "canvas": 1,
+   "media": 0,
+   "abN": 30,
+   "abMB": 56,
+   "iv": 13,
+   "imLive": 56,
+   "keep": 53,
+   "carry": 17,
+   "js": 122,
+   "gpu": 59,
+   "img": 243,
+   "tile": 6,
+   "pa": 116,
+   "buf": 285,
+   "v8": 64,
+   "dom": 26,
+   "malloc": 115,
+   "all": 674,
+   "rend": 515,
+   "gpuP": 25,
+   "brow": 133,
+   "nodes": 1189,
+   "listeners": 639
+  },
+  {
+   "t": 332,
+   "label": "演奏",
+   "gc": false,
+   "scr": "演奏",
+   "imgN": 1,
+   "canvas": 1,
+   "media": 0,
+   "abN": 30,
+   "abMB": 56,
+   "iv": 13,
+   "imLive": 56,
+   "keep": 53,
+   "carry": 18,
+   "js": 122,
+   "gpu": 56,
+   "img": 248,
+   "tile": 34,
+   "pa": 116,
+   "buf": 286,
+   "v8": 64,
+   "dom": 27,
+   "malloc": 114,
+   "all": 673,
+   "rend": 512,
+   "gpuP": 26,
+   "brow": 135,
+   "nodes": 1394,
+   "listeners": 664
+  },
+  {
+   "t": 343,
+   "label": "演奏",
+   "gc": false,
+   "scr": "演奏",
+   "imgN": 1,
+   "canvas": 1,
+   "media": 0,
+   "abN": 28,
+   "abMB": 42,
+   "iv": 12,
+   "imLive": 56,
+   "keep": 53,
+   "carry": 19,
+   "js": 107,
+   "gpu": 52,
+   "img": 248,
+   "tile": 24,
+   "pa": 102,
+   "buf": 285,
+   "v8": 64,
+   "dom": 29,
+   "malloc": 151,
+   "all": 714,
+   "rend": 549,
+   "gpuP": 30,
+   "brow": 135,
+   "nodes": 912,
+   "listeners": 591
+  },
+  {
+   "t": 353,
+   "label": "演奏",
+   "gc": false,
+   "scr": "演奏",
+   "imgN": 1,
+   "canvas": 1,
+   "media": 0,
+   "abN": 30,
+   "abMB": 56,
+   "iv": 13,
+   "imLive": 56,
+   "keep": 53,
+   "carry": 19,
+   "js": 123,
+   "gpu": 61,
+   "img": 253,
+   "tile": 32,
+   "pa": 116,
+   "buf": 286,
+   "v8": 64,
+   "dom": 26,
+   "malloc": 107,
+   "all": 675,
+   "rend": 514,
+   "gpuP": 26,
+   "brow": 135,
+   "nodes": 1358,
+   "listeners": 681
+  },
+  {
+   "t": 362,
+   "label": "戦い",
+   "gc": false,
+   "scr": "戦い",
+   "imgN": 20,
+   "canvas": 0,
+   "media": 0,
+   "abN": 30,
+   "abMB": 56,
+   "iv": 13,
+   "imLive": 56,
+   "keep": 53,
+   "carry": 20,
+   "js": 121,
+   "gpu": 31,
+   "img": 257,
+   "tile": 30,
+   "pa": 116,
+   "buf": 285,
+   "v8": 64,
+   "dom": 27,
+   "malloc": 69,
+   "all": 676,
+   "rend": 512,
+   "gpuP": 26,
+   "brow": 137,
+   "nodes": 567,
+   "listeners": 571
+  },
+  {
+   "t": 372,
+   "label": "演奏",
+   "gc": false,
+   "scr": "演奏",
+   "imgN": 1,
+   "canvas": 1,
+   "media": 0,
+   "abN": 30,
+   "abMB": 56,
+   "iv": 13,
+   "imLive": 56,
+   "keep": 53,
+   "carry": 20,
+   "js": 122,
+   "gpu": 48,
+   "img": 139,
+   "tile": 7,
+   "pa": 116,
+   "buf": 286,
+   "v8": 64,
+   "dom": 27,
+   "malloc": 114,
+   "all": 679,
+   "rend": 517,
+   "gpuP": 25,
+   "brow": 137,
+   "nodes": 1196,
+   "listeners": 636
+  },
+  {
+   "t": 382,
+   "label": "演奏",
+   "gc": false,
+   "scr": "演奏",
+   "imgN": 1,
+   "canvas": 1,
+   "media": 0,
+   "abN": 30,
+   "abMB": 56,
+   "iv": 13,
+   "imLive": 56,
+   "keep": 53,
+   "carry": 21,
+   "js": 123,
+   "gpu": 66,
+   "img": 144,
+   "tile": 37,
+   "pa": 116,
+   "buf": 286,
+   "v8": 64,
+   "dom": 26,
+   "malloc": 116,
+   "all": 675,
+   "rend": 512,
+   "gpuP": 26,
+   "brow": 137,
+   "nodes": 1370,
+   "listeners": 664
+  },
+  {
+   "t": 393,
+   "label": "演奏",
+   "gc": false,
+   "scr": "?",
+   "imgN": 2,
+   "canvas": 0,
+   "media": 0,
+   "abN": 29,
+   "abMB": 42,
+   "iv": 12,
+   "imLive": 56,
+   "keep": 53,
+   "carry": 22,
+   "js": 109,
+   "gpu": 43,
+   "img": 144,
+   "tile": 15,
+   "pa": 102,
+   "buf": 286,
+   "v8": 64,
+   "dom": 28,
+   "malloc": 114,
+   "all": 712,
+   "rend": 543,
+   "gpuP": 32,
+   "brow": 137,
+   "nodes": 1114,
+   "listeners": 576
+  },
+  {
+   "t": 402,
+   "label": "演奏",
+   "gc": false,
+   "scr": "演奏",
+   "imgN": 1,
+   "canvas": 1,
+   "media": 0,
+   "abN": 30,
+   "abMB": 56,
+   "iv": 13,
+   "imLive": 56,
+   "keep": 53,
+   "carry": 22,
+   "js": 124,
+   "gpu": 85,
+   "img": 149,
+   "tile": 29,
+   "pa": 116,
+   "buf": 288,
+   "v8": 64,
+   "dom": 26,
+   "malloc": 112,
+   "all": 680,
+   "rend": 517,
+   "gpuP": 26,
+   "brow": 137,
+   "nodes": 2095,
+   "listeners": 690
+  },
+  {
+   "t": 412,
+   "label": "戦い",
+   "gc": false,
+   "scr": "戦い",
+   "imgN": 20,
+   "canvas": 0,
+   "media": 0,
+   "abN": 30,
+   "abMB": 56,
+   "iv": 13,
+   "imLive": 56,
+   "keep": 53,
+   "carry": 23,
+   "js": 122,
+   "gpu": 33,
+   "img": 154,
+   "tile": 31,
+   "pa": 116,
+   "buf": 287,
+   "v8": 64,
+   "dom": 27,
+   "malloc": 74,
+   "all": 673,
+   "rend": 510,
+   "gpuP": 26,
+   "brow": 137,
+   "nodes": 564,
+   "listeners": 582
+  },
+  {
+   "t": 422,
+   "label": "演奏",
+   "gc": false,
+   "scr": "演奏",
+   "imgN": 1,
+   "canvas": 1,
+   "media": 0,
+   "abN": 30,
+   "abMB": 56,
+   "iv": 13,
+   "imLive": 56,
+   "keep": 53,
+   "carry": 23,
+   "js": 122,
+   "gpu": 36,
+   "img": 154,
+   "tile": 7,
+   "pa": 116,
+   "buf": 288,
+   "v8": 64,
+   "dom": 27,
+   "malloc": 115,
+   "all": 682,
+   "rend": 519,
+   "gpuP": 26,
+   "brow": 137,
+   "nodes": 1196,
+   "listeners": 637
+  },
+  {
+   "t": 432,
+   "label": "演奏",
+   "gc": false,
+   "scr": "演奏",
+   "imgN": 1,
+   "canvas": 1,
+   "media": 0,
+   "abN": 30,
+   "abMB": 56,
+   "iv": 13,
+   "imLive": 56,
+   "keep": 53,
+   "carry": 24,
+   "js": 123,
+   "gpu": 66,
+   "img": 128,
+   "tile": 37,
+   "pa": 116,
+   "buf": 288,
+   "v8": 64,
+   "dom": 27,
+   "malloc": 108,
+   "all": 678,
+   "rend": 515,
+   "gpuP": 26,
+   "brow": 137,
+   "nodes": 1393,
+   "listeners": 674
+  },
+  {
+   "t": 443,
+   "label": "演奏",
+   "gc": false,
+   "scr": "演奏",
+   "imgN": 1,
+   "canvas": 1,
+   "media": 0,
+   "abN": 28,
+   "abMB": 42,
+   "iv": 12,
+   "imLive": 56,
+   "keep": 53,
+   "carry": 25,
+   "js": 109,
+   "gpu": 40,
+   "img": 128,
+   "tile": 27,
+   "pa": 102,
+   "buf": 288,
+   "v8": 64,
+   "dom": 29,
+   "malloc": 159,
+   "all": 715,
+   "rend": 544,
+   "gpuP": 33,
+   "brow": 138,
+   "nodes": 862,
+   "listeners": 568
+  },
+  {
+   "t": 452,
+   "label": "結果",
+   "gc": false,
+   "scr": "クエスト",
+   "imgN": 4,
+   "canvas": 0,
+   "media": 0,
+   "abN": 30,
+   "abMB": 56,
+   "iv": 13,
+   "imLive": 56,
+   "keep": 53,
+   "carry": 25,
+   "js": 122,
+   "gpu": 8,
+   "img": 133,
+   "tile": 6,
+   "pa": 116,
+   "buf": 288,
+   "v8": 64,
+   "dom": 24,
+   "malloc": 65,
+   "all": 672,
+   "rend": 507,
+   "gpuP": 26,
+   "brow": 139,
+   "nodes": 618,
+   "listeners": 615
+  },
+  {
+   "t": 462,
+   "label": "演奏",
+   "gc": false,
+   "scr": "演奏",
+   "imgN": 1,
+   "canvas": 1,
+   "media": 0,
+   "abN": 31,
+   "abMB": 90,
+   "iv": 13,
+   "imLive": 58,
+   "keep": 55,
+   "carry": 25,
+   "js": 140,
+   "gpu": 56,
+   "img": 142,
+   "tile": 27,
+   "pa": 113,
+   "buf": 295,
+   "v8": 64,
+   "dom": 27,
+   "malloc": 111,
+   "all": 685,
+   "rend": 520,
+   "gpuP": 26,
+   "brow": 140,
+   "nodes": 1171,
+   "listeners": 607
+  },
+  {
+   "t": 472,
+   "label": "戦い",
+   "gc": false,
+   "scr": "戦い",
+   "imgN": 20,
+   "canvas": 0,
+   "media": 0,
+   "abN": 30,
+   "abMB": 53,
+   "iv": 13,
+   "imLive": 58,
+   "keep": 55,
+   "carry": 26,
+   "js": 120,
+   "gpu": 32,
+   "img": 148,
+   "tile": 31,
+   "pa": 113,
+   "buf": 292,
+   "v8": 64,
+   "dom": 27,
+   "malloc": 68,
+   "all": 678,
+   "rend": 512,
+   "gpuP": 26,
+   "brow": 140,
+   "nodes": 601,
+   "listeners": 585
+  },
+  {
+   "t": 482,
+   "label": "演奏",
+   "gc": false,
+   "scr": "演奏",
+   "imgN": 1,
+   "canvas": 1,
+   "media": 0,
+   "abN": 30,
+   "abMB": 53,
+   "iv": 13,
+   "imLive": 58,
+   "keep": 55,
+   "carry": 26,
+   "js": 122,
+   "gpu": 36,
+   "img": 148,
+   "tile": 7,
+   "pa": 113,
+   "buf": 293,
+   "v8": 64,
+   "dom": 28,
+   "malloc": 114,
+   "all": 688,
+   "rend": 522,
+   "gpuP": 26,
+   "brow": 140,
+   "nodes": 1265,
+   "listeners": 657
+  },
+  {
+   "t": 492,
+   "label": "演奏",
+   "gc": false,
+   "scr": "演奏",
+   "imgN": 1,
+   "canvas": 1,
+   "media": 0,
+   "abN": 30,
+   "abMB": 53,
+   "iv": 13,
+   "imLive": 59,
+   "keep": 56,
+   "carry": 27,
+   "js": 122,
+   "gpu": 65,
+   "img": 146,
+   "tile": 30,
+   "pa": 113,
+   "buf": 296,
+   "v8": 64,
+   "dom": 28,
+   "malloc": 113,
+   "all": 687,
+   "rend": 521,
+   "gpuP": 26,
+   "brow": 141,
+   "nodes": 1362,
+   "listeners": 676
+  },
+  {
+   "t": 502,
+   "label": "戦い",
+   "gc": false,
+   "scr": "戦い",
+   "imgN": 12,
+   "canvas": 0,
+   "media": 0,
+   "abN": 30,
+   "abMB": 53,
+   "iv": 13,
+   "imLive": 59,
+   "keep": 56,
+   "carry": 28,
+   "js": 120,
+   "gpu": 57,
+   "img": 151,
+   "tile": 28,
+   "pa": 113,
+   "buf": 295,
+   "v8": 64,
+   "dom": 26,
+   "malloc": 72,
+   "all": 682,
+   "rend": 515,
+   "gpuP": 26,
+   "brow": 141,
+   "nodes": 1015,
+   "listeners": 563
+  },
+  {
+   "t": 512,
+   "label": "演奏",
+   "gc": false,
+   "scr": "演奏",
+   "imgN": 1,
+   "canvas": 1,
+   "media": 0,
+   "abN": 30,
+   "abMB": 53,
+   "iv": 13,
+   "imLive": 59,
+   "keep": 56,
+   "carry": 28,
+   "js": 122,
+   "gpu": 36,
+   "img": 151,
+   "tile": 8,
+   "pa": 113,
+   "buf": 295,
+   "v8": 64,
+   "dom": 28,
+   "malloc": 115,
+   "all": 690,
+   "rend": 523,
+   "gpuP": 25,
+   "brow": 141,
+   "nodes": 1198,
+   "listeners": 626
+  },
+  {
+   "t": 522,
+   "label": "戦い",
+   "gc": false,
+   "scr": "戦い",
+   "imgN": 11,
+   "canvas": 0,
+   "media": 0,
+   "abN": 30,
+   "abMB": 53,
+   "iv": 13,
+   "imLive": 60,
+   "keep": 57,
+   "carry": 29,
+   "js": 121,
+   "gpu": 15,
+   "img": 168,
+   "tile": 8,
+   "pa": 113,
+   "buf": 299,
+   "v8": 64,
+   "dom": 26,
+   "malloc": 67,
+   "all": 688,
+   "rend": 518,
+   "gpuP": 27,
+   "brow": 143,
+   "nodes": 648,
+   "listeners": 607
+  },
+  {
+   "t": 532,
+   "label": "演奏",
+   "gc": false,
+   "scr": "演奏",
+   "imgN": 1,
+   "canvas": 1,
+   "media": 0,
+   "abN": 31,
+   "abMB": 138,
+   "iv": 12,
+   "imLive": 60,
+   "keep": 57,
+   "carry": 29,
+   "js": 169,
+   "gpu": 56,
+   "img": 168,
+   "tile": 6,
+   "pa": 198,
+   "buf": 319,
+   "v8": 64,
+   "dom": 28,
+   "malloc": 114,
+   "all": 770,
+   "rend": 596,
+   "gpuP": 25,
+   "brow": 149,
+   "nodes": 1170,
+   "listeners": 627
+  },
+  {
+   "t": 542,
+   "label": "演奏",
+   "gc": false,
+   "scr": "演奏",
+   "imgN": 1,
+   "canvas": 1,
+   "media": 0,
+   "abN": 30,
+   "abMB": 105,
+   "iv": 13,
+   "imLive": 61,
+   "keep": 58,
+   "carry": 30,
+   "js": 130,
+   "gpu": 71,
+   "img": 180,
+   "tile": 42,
+   "pa": 164,
+   "buf": 316,
+   "v8": 47,
+   "dom": 28,
+   "malloc": 112,
+   "all": 750,
+   "rend": 575,
+   "gpuP": 26,
+   "brow": 150,
+   "nodes": 1382,
+   "listeners": 674
+  },
+  {
+   "t": 552,
+   "label": "戦い",
+   "gc": false,
+   "scr": "戦い",
+   "imgN": 14,
+   "canvas": 0,
+   "media": 0,
+   "abN": 30,
+   "abMB": 105,
+   "iv": 13,
+   "imLive": 61,
+   "keep": 58,
+   "carry": 31,
+   "js": 127,
+   "gpu": 58,
+   "img": 163,
+   "tile": 29,
+   "pa": 165,
+   "buf": 315,
+   "v8": 46,
+   "dom": 29,
+   "malloc": 91,
+   "all": 763,
+   "rend": 587,
+   "gpuP": 26,
+   "brow": 150,
+   "nodes": 1008,
+   "listeners": 551
+  },
+  {
+   "t": 562,
+   "label": "演奏",
+   "gc": false,
+   "scr": "演奏",
+   "imgN": 1,
+   "canvas": 1,
+   "media": 0,
+   "abN": 30,
+   "abMB": 105,
+   "iv": 13,
+   "imLive": 61,
+   "keep": 58,
+   "carry": 31,
+   "js": 128,
+   "gpu": 92,
+   "img": 163,
+   "tile": 36,
+   "pa": 164,
+   "buf": 315,
+   "v8": 46,
+   "dom": 28,
+   "malloc": 113,
+   "all": 753,
+   "rend": 578,
+   "gpuP": 26,
+   "brow": 150,
+   "nodes": 1723,
+   "listeners": 623
+  },
+  {
+   "t": 572,
+   "label": "戦い",
+   "gc": false,
+   "scr": "演奏",
+   "imgN": 1,
+   "canvas": 1,
+   "media": 0,
+   "abN": 30,
+   "abMB": 105,
+   "iv": 13,
+   "imLive": 61,
+   "keep": 58,
+   "carry": 32,
+   "js": 130,
+   "gpu": 33,
+   "img": 170,
+   "tile": 23,
+   "pa": 164,
+   "buf": 316,
+   "v8": 47,
+   "dom": 28,
+   "malloc": 117,
+   "all": 752,
+   "rend": 575,
+   "gpuP": 26,
+   "brow": 150,
+   "nodes": 1220,
+   "listeners": 622
+  },
+  {
+   "t": 583,
+   "label": "戦い",
+   "gc": false,
+   "scr": "戦い",
+   "imgN": 19,
+   "canvas": 0,
+   "media": 0,
+   "abN": 30,
+   "abMB": 105,
+   "iv": 13,
+   "imLive": 61,
+   "keep": 58,
+   "carry": 33,
+   "js": 127,
+   "gpu": 58,
+   "img": 174,
+   "tile": 31,
+   "pa": 165,
+   "buf": 316,
+   "v8": 47,
+   "dom": 30,
+   "malloc": 94,
+   "all": 764,
+   "rend": 587,
+   "gpuP": 27,
+   "brow": 150,
+   "nodes": 1158,
+   "listeners": 686
+  },
+  {
+   "t": 592,
+   "label": "演奏",
+   "gc": false,
+   "scr": "演奏",
+   "imgN": 1,
+   "canvas": 1,
+   "media": 0,
+   "abN": 30,
+   "abMB": 105,
+   "iv": 13,
+   "imLive": 61,
+   "keep": 58,
+   "carry": 33,
+   "js": 128,
+   "gpu": 85,
+   "img": 174,
+   "tile": 30,
+   "pa": 164,
+   "buf": 316,
+   "v8": 47,
+   "dom": 29,
+   "malloc": 114,
+   "all": 755,
+   "rend": 579,
+   "gpuP": 26,
+   "brow": 150,
+   "nodes": 1683,
+   "listeners": 627
+  },
+  {
+   "t": 602,
+   "label": "結果",
+   "gc": false,
+   "scr": "結果",
+   "imgN": 10,
+   "canvas": 0,
+   "media": 0,
+   "abN": 30,
+   "abMB": 105,
+   "iv": 13,
+   "imLive": 61,
+   "keep": 58,
+   "carry": 34,
+   "js": 128,
+   "gpu": 27,
+   "img": 179,
+   "tile": 23,
+   "pa": 164,
+   "buf": 315,
+   "v8": 46,
+   "dom": 27,
+   "malloc": 68,
+   "all": 748,
+   "rend": 569,
+   "gpuP": 27,
+   "brow": 151,
+   "nodes": 563,
+   "listeners": 575
+  },
+  {
+   "t": 612,
+   "label": "演奏",
+   "gc": false,
+   "scr": "演奏",
+   "imgN": 1,
+   "canvas": 1,
+   "media": 0,
+   "abN": 31,
+   "abMB": 141,
+   "iv": 13,
+   "imLive": 61,
+   "keep": 58,
+   "carry": 34,
+   "js": 149,
+   "gpu": 50,
+   "img": 154,
+   "tile": 28,
+   "pa": 201,
+   "buf": 318,
+   "v8": 47,
+   "dom": 29,
+   "malloc": 113,
+   "all": 710,
+   "rend": 533,
+   "gpuP": 25,
+   "brow": 151,
+   "nodes": 1191,
+   "listeners": 619
+  },
+  {
+   "t": 623,
+   "label": "戦い",
+   "gc": false,
+   "scr": "戦い",
+   "imgN": 10,
+   "canvas": 0,
+   "media": 0,
+   "abN": 30,
+   "abMB": 56,
+   "iv": 13,
+   "imLive": 61,
+   "keep": 58,
+   "carry": 35,
+   "js": 104,
+   "gpu": 24,
+   "img": 165,
+   "tile": 23,
+   "pa": 116,
+   "buf": 318,
+   "v8": 46,
+   "dom": 27,
+   "malloc": 72,
+   "all": 761,
+   "rend": 584,
+   "gpuP": 26,
+   "brow": 151,
+   "nodes": 606,
+   "listeners": 553
+  },
+  {
+   "t": 632,
+   "label": "演奏",
+   "gc": false,
+   "scr": "演奏",
+   "imgN": 1,
+   "canvas": 1,
+   "media": 0,
+   "abN": 30,
+   "abMB": 56,
+   "iv": 12,
+   "imLive": 61,
+   "keep": 58,
+   "carry": 35,
+   "js": 105,
+   "gpu": 36,
+   "img": 165,
+   "tile": 6,
+   "pa": 116,
+   "buf": 319,
+   "v8": 46,
+   "dom": 29,
+   "malloc": 116,
+   "all": 710,
+   "rend": 535,
+   "gpuP": 25,
+   "brow": 151,
+   "nodes": 1208,
+   "listeners": 641
+  },
+  {
+   "t": 642,
+   "label": "演奏",
+   "gc": false,
+   "scr": "演奏",
+   "imgN": 1,
+   "canvas": 1,
+   "media": 0,
+   "abN": 30,
+   "abMB": 56,
+   "iv": 13,
+   "imLive": 61,
+   "keep": 58,
+   "carry": 36,
+   "js": 104,
+   "gpu": 65,
+   "img": 170,
+   "tile": 37,
+   "pa": 116,
+   "buf": 319,
+   "v8": 46,
+   "dom": 29,
+   "malloc": 107,
+   "all": 708,
+   "rend": 530,
+   "gpuP": 26,
+   "brow": 151,
+   "nodes": 1411,
+   "listeners": 682
+  },
+  {
+   "t": 652,
+   "label": "戦い",
+   "gc": false,
+   "scr": "戦い",
+   "imgN": 19,
+   "canvas": 0,
+   "media": 0,
+   "abN": 30,
+   "abMB": 56,
+   "iv": 13,
+   "imLive": 61,
+   "keep": 58,
+   "carry": 37,
+   "js": 103,
+   "gpu": 59,
+   "img": 174,
+   "tile": 31,
+   "pa": 116,
+   "buf": 319,
+   "v8": 46,
+   "dom": 29,
+   "malloc": 73,
+   "all": 704,
+   "rend": 527,
+   "gpuP": 26,
+   "brow": 151,
+   "nodes": 1045,
+   "listeners": 564
+  },
+  {
+   "t": 662,
+   "label": "演奏",
+   "gc": false,
+   "scr": "演奏",
+   "imgN": 1,
+   "canvas": 1,
+   "media": 0,
+   "abN": 30,
+   "abMB": 56,
+   "iv": 13,
+   "imLive": 61,
+   "keep": 58,
+   "carry": 37,
+   "js": 106,
+   "gpu": 59,
+   "img": 174,
+   "tile": 8,
+   "pa": 116,
+   "buf": 319,
+   "v8": 47,
+   "dom": 29,
+   "malloc": 115,
+   "all": 712,
+   "rend": 535,
+   "gpuP": 26,
+   "brow": 151,
+   "nodes": 1193,
+   "listeners": 626
+  },
+  {
+   "t": 672,
+   "label": "戦い",
+   "gc": false,
+   "scr": "演奏",
+   "imgN": 1,
+   "canvas": 1,
+   "media": 0,
+   "abN": 30,
+   "abMB": 56,
+   "iv": 13,
+   "imLive": 61,
+   "keep": 58,
+   "carry": 38,
+   "js": 104,
+   "gpu": 45,
+   "img": 165,
+   "tile": 22,
+   "pa": 115,
+   "buf": 320,
+   "v8": 47,
+   "dom": 29,
+   "malloc": 108,
+   "all": 708,
+   "rend": 531,
+   "gpuP": 26,
+   "brow": 151,
+   "nodes": 1371,
+   "listeners": 611
+  },
+  {
+   "t": 683,
+   "label": "演奏",
+   "gc": false,
+   "scr": "演奏",
+   "imgN": 1,
+   "canvas": 1,
+   "media": 0,
+   "abN": 28,
+   "abMB": 42,
+   "iv": 12,
+   "imLive": 61,
+   "keep": 58,
+   "carry": 38,
+   "js": 90,
+   "gpu": 35,
+   "img": 165,
+   "tile": 12,
+   "pa": 102,
+   "buf": 319,
+   "v8": 47,
+   "dom": 30,
+   "malloc": 145,
+   "all": 716,
+   "rend": 533,
+   "gpuP": 30,
+   "brow": 152,
+   "nodes": 908,
+   "listeners": 628
+  },
+  {
+   "t": 692,
+   "label": "演奏",
+   "gc": false,
+   "scr": "演奏",
+   "imgN": 1,
+   "canvas": 1,
+   "media": 0,
+   "abN": 28,
+   "abMB": 42,
+   "iv": 13,
+   "imLive": 61,
+   "keep": 58,
+   "carry": 39,
+   "js": 90,
+   "gpu": 57,
+   "img": 170,
+   "tile": 29,
+   "pa": 102,
+   "buf": 320,
+   "v8": 47,
+   "dom": 30,
+   "malloc": 107,
+   "all": 713,
+   "rend": 535,
+   "gpuP": 26,
+   "brow": 152,
+   "nodes": 1141,
+   "listeners": 620
+  },
+  {
+   "t": 702,
+   "label": "戦い",
+   "gc": false,
+   "scr": "戦い",
+   "imgN": 20,
+   "canvas": 0,
+   "media": 0,
+   "abN": 30,
+   "abMB": 56,
+   "iv": 13,
+   "imLive": 61,
+   "keep": 58,
+   "carry": 40,
+   "js": 103,
+   "gpu": 33,
+   "img": 174,
+   "tile": 31,
+   "pa": 116,
+   "buf": 319,
+   "v8": 47,
+   "dom": 30,
+   "malloc": 73,
+   "all": 705,
+   "rend": 527,
+   "gpuP": 26,
+   "brow": 152,
+   "nodes": 599,
+   "listeners": 584
+  },
+  {
+   "t": 712,
+   "label": "演奏",
+   "gc": false,
+   "scr": "演奏",
+   "imgN": 1,
+   "canvas": 1,
+   "media": 0,
+   "abN": 30,
+   "abMB": 56,
+   "iv": 13,
+   "imLive": 61,
+   "keep": 58,
+   "carry": 40,
+   "js": 105,
+   "gpu": 36,
+   "img": 174,
+   "tile": 8,
+   "pa": 116,
+   "buf": 320,
+   "v8": 46,
+   "dom": 30,
+   "malloc": 117,
+   "all": 713,
+   "rend": 536,
+   "gpuP": 25,
+   "brow": 151,
+   "nodes": 1196,
+   "listeners": 637
+  },
+  {
+   "t": 722,
+   "label": "演奏",
+   "gc": false,
+   "scr": "演奏",
+   "imgN": 1,
+   "canvas": 1,
+   "media": 0,
+   "abN": 30,
+   "abMB": 56,
+   "iv": 13,
+   "imLive": 61,
+   "keep": 58,
+   "carry": 41,
+   "js": 105,
+   "gpu": 65,
+   "img": 179,
+   "tile": 36,
+   "pa": 115,
+   "buf": 321,
+   "v8": 46,
+   "dom": 29,
+   "malloc": 108,
+   "all": 712,
+   "rend": 534,
+   "gpuP": 26,
+   "brow": 152,
+   "nodes": 1405,
+   "listeners": 677
+  },
+  {
+   "t": 732,
+   "label": "戦い",
+   "gc": false,
+   "scr": "戦い",
+   "imgN": 18,
+   "canvas": 0,
+   "media": 0,
+   "abN": 30,
+   "abMB": 56,
+   "iv": 13,
+   "imLive": 61,
+   "keep": 58,
+   "carry": 42,
+   "js": 103,
+   "gpu": 59,
+   "img": 165,
+   "tile": 32,
+   "pa": 116,
+   "buf": 321,
+   "v8": 47,
+   "dom": 32,
+   "malloc": 89,
+   "all": 723,
+   "rend": 545,
+   "gpuP": 26,
+   "brow": 152,
+   "nodes": 1031,
+   "listeners": 563
+  },
+  {
+   "t": 742,
+   "label": "演奏",
+   "gc": false,
+   "scr": "演奏",
+   "imgN": 1,
+   "canvas": 1,
+   "media": 0,
+   "abN": 30,
+   "abMB": 56,
+   "iv": 13,
+   "imLive": 61,
+   "keep": 58,
+   "carry": 42,
+   "js": 105,
+   "gpu": 85,
+   "img": 165,
+   "tile": 28,
+   "pa": 116,
+   "buf": 321,
+   "v8": 47,
+   "dom": 29,
+   "malloc": 115,
+   "all": 712,
+   "rend": 535,
+   "gpuP": 26,
+   "brow": 152,
+   "nodes": 1697,
+   "listeners": 629
+  },
+  {
+   "t": 753,
+   "label": "戦い",
+   "gc": false,
+   "scr": "演奏",
+   "imgN": 1,
+   "canvas": 1,
+   "media": 0,
+   "abN": 30,
+   "abMB": 56,
+   "iv": 13,
+   "imLive": 61,
+   "keep": 58,
+   "carry": 43,
+   "js": 105,
+   "gpu": 33,
+   "img": 170,
+   "tile": 22,
+   "pa": 115,
+   "buf": 321,
+   "v8": 47,
+   "dom": 29,
+   "malloc": 114,
+   "all": 712,
+   "rend": 534,
+   "gpuP": 26,
+   "brow": 153,
+   "nodes": 1035,
+   "listeners": 624
+  },
+  {
+   "t": 763,
+   "label": "演奏",
+   "gc": false,
+   "scr": "演奏",
+   "imgN": 1,
+   "canvas": 1,
+   "media": 0,
+   "abN": 28,
+   "abMB": 42,
+   "iv": 12,
+   "imLive": 61,
+   "keep": 58,
+   "carry": 43,
+   "js": 90,
+   "gpu": 36,
+   "img": 170,
+   "tile": 8,
+   "pa": 102,
+   "buf": 321,
+   "v8": 47,
+   "dom": 29,
+   "malloc": 116,
+   "all": 723,
+   "rend": 540,
+   "gpuP": 30,
+   "brow": 153,
+   "nodes": 851,
+   "listeners": 597
+  },
+  {
+   "t": 772,
+   "label": "演奏",
+   "gc": false,
+   "scr": "演奏",
+   "imgN": 1,
+   "canvas": 1,
+   "media": 0,
+   "abN": 30,
+   "abMB": 56,
+   "iv": 13,
+   "imLive": 61,
+   "keep": 58,
+   "carry": 44,
+   "js": 105,
+   "gpu": 65,
+   "img": 174,
+   "tile": 37,
+   "pa": 115,
+   "buf": 321,
+   "v8": 47,
+   "dom": 29,
+   "malloc": 107,
+   "all": 715,
+   "rend": 535,
+   "gpuP": 26,
+   "brow": 153,
+   "nodes": 1370,
+   "listeners": 683
+  },
+  {
+   "t": 782,
+   "label": "戦い",
+   "gc": false,
+   "scr": "戦い",
+   "imgN": 18,
+   "canvas": 0,
+   "media": 0,
+   "abN": 30,
+   "abMB": 56,
+   "iv": 13,
+   "imLive": 61,
+   "keep": 58,
+   "carry": 45,
+   "js": 104,
+   "gpu": 60,
+   "img": 179,
+   "tile": 32,
+   "pa": 116,
+   "buf": 321,
+   "v8": 47,
+   "dom": 30,
+   "malloc": 74,
+   "all": 708,
+   "rend": 529,
+   "gpuP": 26,
+   "brow": 153,
+   "nodes": 1091,
+   "listeners": 597
+  },
+  {
+   "t": 792,
+   "label": "演奏",
+   "gc": false,
+   "scr": "演奏",
+   "imgN": 1,
+   "canvas": 1,
+   "media": 0,
+   "abN": 30,
+   "abMB": 56,
+   "iv": 13,
+   "imLive": 61,
+   "keep": 58,
+   "carry": 45,
+   "js": 104,
+   "gpu": 36,
+   "img": 160,
+   "tile": 8,
+   "pa": 116,
+   "buf": 321,
+   "v8": 47,
+   "dom": 30,
+   "malloc": 115,
+   "all": 716,
+   "rend": 537,
+   "gpuP": 25,
+   "brow": 153,
+   "nodes": 1195,
+   "listeners": 633
+  },
+  {
+   "t": 802,
+   "label": "演奏",
+   "gc": false,
+   "scr": "演奏",
+   "imgN": 1,
+   "canvas": 1,
+   "media": 0,
+   "abN": 30,
+   "abMB": 56,
+   "iv": 13,
+   "imLive": 61,
+   "keep": 58,
+   "carry": 46,
+   "js": 104,
+   "gpu": 72,
+   "img": 165,
+   "tile": 42,
+   "pa": 115,
+   "buf": 322,
+   "v8": 47,
+   "dom": 29,
+   "malloc": 108,
+   "all": 713,
+   "rend": 533,
+   "gpuP": 26,
+   "brow": 154,
+   "nodes": 1398,
+   "listeners": 676
+  },
+  {
+   "t": 813,
+   "label": "演奏",
+   "gc": false,
+   "scr": "戦い",
+   "imgN": 19,
+   "canvas": 0,
+   "media": 0,
+   "abN": 28,
+   "abMB": 42,
+   "iv": 12,
+   "imLive": 61,
+   "keep": 58,
+   "carry": 47,
+   "js": 89,
+   "gpu": 59,
+   "img": 169,
+   "tile": 30,
+   "pa": 102,
+   "buf": 330,
+   "v8": 47,
+   "dom": 31,
+   "malloc": 90,
+   "all": 725,
+   "rend": 546,
+   "gpuP": 27,
+   "brow": 153,
+   "nodes": 1219,
+   "listeners": 661
+  },
+  {
+   "t": 822,
+   "label": "演奏",
+   "gc": false,
+   "scr": "演奏",
+   "imgN": 1,
+   "canvas": 1,
+   "media": 0,
+   "abN": 30,
+   "abMB": 56,
+   "iv": 13,
+   "imLive": 61,
+   "keep": 58,
+   "carry": 47,
+   "js": 105,
+   "gpu": 60,
+   "img": 169,
+   "tile": 32,
+   "pa": 115,
+   "buf": 322,
+   "v8": 47,
+   "dom": 30,
+   "malloc": 111,
+   "all": 714,
+   "rend": 534,
+   "gpuP": 26,
+   "brow": 154,
+   "nodes": 1338,
+   "listeners": 683
+  },
+  {
+   "t": 832,
+   "label": "戦い",
+   "gc": false,
+   "scr": "結果",
+   "imgN": 15,
+   "canvas": 0,
+   "media": 0,
+   "abN": 30,
+   "abMB": 56,
+   "iv": 13,
+   "imLive": 61,
+   "keep": 58,
+   "carry": 48,
+   "js": 104,
+   "gpu": 59,
+   "img": 174,
+   "tile": 31,
+   "pa": 116,
+   "buf": 322,
+   "v8": 47,
+   "dom": 30,
+   "malloc": 72,
+   "all": 710,
+   "rend": 530,
+   "gpuP": 26,
+   "brow": 154,
+   "nodes": 1044,
+   "listeners": 586
+  },
+  {
+   "t": 839,
+   "label": "回2の後",
+   "gc": true,
+   "scr": "クエスト",
+   "imgN": 4,
+   "canvas": 0,
+   "media": 0,
+   "abN": 30,
+   "abMB": 56,
+   "iv": 13,
+   "imLive": 61,
+   "keep": 58,
+   "carry": 48,
+   "js": 102,
+   "gpu": 9,
+   "img": 174,
+   "tile": 6,
+   "pa": 115,
+   "buf": 321,
+   "v8": 46,
+   "dom": 25,
+   "malloc": 68,
+   "all": 702,
+   "rend": 521,
+   "gpuP": 27,
+   "brow": 154,
+   "nodes": 379,
+   "listeners": 505,
+   "allocDiff": [
+    [
+     "G:malloc",
+     277.19976806640625,
+     286.00877380371094
+    ],
+    [
+     "G:malloc/partitions",
+     277.19976806640625,
+     286.00877380371094
+    ],
+    [
+     "G:malloc/partitions/allocator",
+     277.19976806640625,
+     285.58299255371094
+    ],
+    [
+     "G:malloc/allocated_objects",
+     275.2636260986328,
+     282.37017822265625
+    ],
+    [
+     "G:malloc/allocated_objects/partitions",
+     275.2636260986328,
+     282.37017822265625
+    ],
+    [
+     "R:partition_alloc",
+     115.10118770599365,
+     436.7374897003174
+    ],
+    [
+     "R:partition_alloc/allocated_objects",
+     115.10118770599365,
+     436.64161491394043
+    ],
+    [
+     "R:partition_alloc/partitions",
+     115.10118770599365,
+     436.7374897003174
+    ],
+    [
+     "R:partition_alloc/allocated_objects/partitions",
+     115.0546703338623,
+     380.76840591430664
+    ],
+    [
+     "R:partition_alloc/partitions/buffer",
+     72.81640625,
+     320.78515625
+    ],
+    [
+     "R:discardable",
+     61.36328125,
+     193.3671875
+    ],
+    [
+     "R:cc/image_memory/cache_0xB6C002AF0C0",
+     54.01171875,
+     173.94140625
+    ],
+    [
+     "R:cc/image_memory",
+     50.74609375,
+     173.94140625
+    ],
+    [
+     "R:partition_alloc/partitions/array_buffer",
+     38.96875,
+     63.1484375
+    ],
+    [
+     "R:shared_memory",
+     28.835464477539062,
+     209.16665649414062
+    ],
+    [
+     "R:cc",
+     18.05859375,
+     180.20703125
+    ],
+    [
+     "R:blink_gc",
+     11.813339233398438,
+     25.153175354003906
+    ],
+    [
+     "R:blink_gc/main",
+     11.059432983398438,
+     22.844581604003906
+    ]
+   ],
+   "ctxCount": {
+    "webgl": 1,
+    "2d": 7654,
+    "other": 0
+   }
+  },
+  {
+   "t": 852,
+   "label": "演奏",
+   "gc": false,
+   "scr": "演奏",
+   "imgN": 1,
+   "canvas": 1,
+   "media": 0,
+   "abN": 31,
+   "abMB": 104,
+   "iv": 13,
+   "imLive": 63,
+   "keep": 60,
+   "carry": 48,
+   "js": 131,
+   "gpu": 55,
+   "img": 136,
+   "tile": 27,
+   "pa": 127,
+   "buf": 335,
+   "v8": 47,
+   "dom": 28,
+   "malloc": 107,
+   "all": 742,
+   "rend": 559,
+   "gpuP": 26,
+   "brow": 158,
+   "nodes": 1182,
+   "listeners": 607
+  },
+  {
+   "t": 862,
+   "label": "戦い",
+   "gc": false,
+   "scr": "戦い",
+   "imgN": 20,
+   "canvas": 0,
+   "media": 0,
+   "abN": 30,
+   "abMB": 68,
+   "iv": 13,
+   "imLive": 63,
+   "keep": 60,
+   "carry": 49,
+   "js": 109,
+   "gpu": 59,
+   "img": 142,
+   "tile": 32,
+   "pa": 127,
+   "buf": 331,
+   "v8": 47,
+   "dom": 28,
+   "malloc": 67,
+   "all": 734,
+   "rend": 550,
+   "gpuP": 26,
+   "brow": 158,
+   "nodes": 1086,
+   "listeners": 591
+  },
+  {
+   "t": 872,
+   "label": "演奏",
+   "gc": false,
+   "scr": "演奏",
+   "imgN": 1,
+   "canvas": 1,
+   "media": 0,
+   "abN": 30,
+   "abMB": 68,
+   "iv": 13,
+   "imLive": 63,
+   "keep": 60,
+   "carry": 49,
+   "js": 111,
+   "gpu": 35,
+   "img": 142,
+   "tile": 7,
+   "pa": 127,
+   "buf": 331,
+   "v8": 47,
+   "dom": 29,
+   "malloc": 115,
+   "all": 741,
+   "rend": 558,
+   "gpuP": 25,
+   "brow": 158,
+   "nodes": 1271,
+   "listeners": 653
+  },
+  {
+   "t": 882,
+   "label": "演奏",
+   "gc": false,
+   "scr": "演奏",
+   "imgN": 1,
+   "canvas": 1,
+   "media": 0,
+   "abN": 30,
+   "abMB": 68,
+   "iv": 13,
+   "imLive": 64,
+   "keep": 61,
+   "carry": 50,
+   "js": 110,
+   "gpu": 67,
+   "img": 153,
+   "tile": 38,
+   "pa": 127,
+   "buf": 334,
+   "v8": 47,
+   "dom": 28,
+   "malloc": 118,
+   "all": 750,
+   "rend": 566,
+   "gpuP": 26,
+   "brow": 158,
+   "nodes": 1389,
+   "listeners": 674
+  },
+  {
+   "t": 893,
+   "label": "演奏",
+   "gc": false,
+   "scr": "演奏",
+   "imgN": 1,
+   "canvas": 1,
+   "media": 0,
+   "abN": 28,
+   "abMB": 54,
+   "iv": 12,
+   "imLive": 64,
+   "keep": 61,
+   "carry": 51,
+   "js": 96,
+   "gpu": 41,
+   "img": 153,
+   "tile": 28,
+   "pa": 114,
+   "buf": 333,
+   "v8": 47,
+   "dom": 30,
+   "malloc": 173,
+   "all": 771,
+   "rend": 580,
+   "gpuP": 32,
+   "brow": 159,
+   "nodes": 899,
+   "listeners": 563
+  },
+  {
+   "t": 902,
+   "label": "戦い",
+   "gc": false,
+   "scr": "戦い",
+   "imgN": 11,
+   "canvas": 0,
+   "media": 0,
+   "abN": 30,
+   "abMB": 68,
+   "iv": 13,
+   "imLive": 66,
+   "keep": 63,
+   "carry": 51,
+   "js": 109,
+   "gpu": 47,
+   "img": 160,
+   "tile": 9,
+   "pa": 128,
+   "buf": 333,
+   "v8": 47,
+   "dom": 26,
+   "malloc": 77,
+   "all": 809,
+   "rend": 621,
+   "gpuP": 27,
+   "brow": 160,
+   "nodes": 1116,
+   "listeners": 619
+  },
+  {
+   "t": 912,
+   "label": "演奏",
+   "gc": false,
+   "scr": "演奏",
+   "imgN": 1,
+   "canvas": 1,
+   "media": 0,
+   "abN": 31,
+   "abMB": 166,
+   "iv": 12,
+   "imLive": 66,
+   "keep": 63,
+   "carry": 51,
+   "js": 166,
+   "gpu": 56,
+   "img": 130,
+   "tile": 7,
+   "pa": 226,
+   "buf": 358,
+   "v8": 47,
+   "dom": 29,
+   "malloc": 125,
+   "all": 831,
+   "rend": 640,
+   "gpuP": 25,
+   "brow": 166,
+   "nodes": 1171,
+   "listeners": 632
+  },
+  {
+   "t": 922,
+   "label": "演奏",
+   "gc": false,
+   "scr": "演奏",
+   "imgN": 1,
+   "canvas": 1,
+   "media": 0,
+   "abN": 30,
+   "abMB": 118,
+   "iv": 13,
+   "imLive": 67,
+   "keep": 64,
+   "carry": 52,
+   "js": 136,
+   "gpu": 52,
+   "img": 136,
+   "tile": 28,
+   "pa": 178,
+   "buf": 352,
+   "v8": 47,
+   "dom": 28,
+   "malloc": 119,
+   "all": 828,
+   "rend": 636,
+   "gpuP": 26,
+   "brow": 166,
+   "nodes": 1356,
+   "listeners": 664
+  },
+  {
+   "t": 932,
+   "label": "戦い",
+   "gc": false,
+   "scr": "戦い",
+   "imgN": 14,
+   "canvas": 0,
+   "media": 0,
+   "abN": 30,
+   "abMB": 118,
+   "iv": 13,
+   "imLive": 67,
+   "keep": 64,
+   "carry": 53,
+   "js": 134,
+   "gpu": 56,
+   "img": 141,
+   "tile": 27,
+   "pa": 178,
+   "buf": 352,
+   "v8": 47,
+   "dom": 30,
+   "malloc": 93,
+   "all": 843,
+   "rend": 650,
+   "gpuP": 26,
+   "brow": 167,
+   "nodes": 1132,
+   "listeners": 669
+  },
+  {
+   "t": 942,
+   "label": "演奏",
+   "gc": false,
+   "scr": "演奏",
+   "imgN": 1,
+   "canvas": 1,
+   "media": 0,
+   "abN": 30,
+   "abMB": 118,
+   "iv": 13,
+   "imLive": 67,
+   "keep": 64,
+   "carry": 53,
+   "js": 135,
+   "gpu": 77,
+   "img": 141,
+   "tile": 28,
+   "pa": 178,
+   "buf": 352,
+   "v8": 47,
+   "dom": 28,
+   "malloc": 124,
+   "all": 831,
+   "rend": 639,
+   "gpuP": 26,
+   "brow": 166,
+   "nodes": 1690,
+   "listeners": 622
+  },
+  {
+   "t": 953,
+   "label": "戦い",
+   "gc": false,
+   "scr": "演奏",
+   "imgN": 1,
+   "canvas": 1,
+   "media": 0,
+   "abN": 30,
+   "abMB": 118,
+   "iv": 13,
+   "imLive": 67,
+   "keep": 64,
+   "carry": 54,
+   "js": 135,
+   "gpu": 34,
+   "img": 146,
+   "tile": 23,
+   "pa": 178,
+   "buf": 352,
+   "v8": 47,
+   "dom": 27,
+   "malloc": 119,
+   "all": 828,
+   "rend": 636,
+   "gpuP": 26,
+   "brow": 166,
+   "nodes": 1115,
+   "listeners": 622
+  },
+  {
+   "t": 962,
+   "label": "演奏",
+   "gc": false,
+   "scr": "演奏",
+   "imgN": 1,
+   "canvas": 1,
+   "media": 0,
+   "abN": 28,
+   "abMB": 104,
+   "iv": 12,
+   "imLive": 67,
+   "keep": 64,
+   "carry": 54,
+   "js": 120,
+   "gpu": 35,
+   "img": 146,
+   "tile": 7,
+   "pa": 164,
+   "buf": 352,
+   "v8": 47,
+   "dom": 28,
+   "malloc": 126,
+   "all": 841,
+   "rend": 641,
+   "gpuP": 32,
+   "brow": 167,
+   "nodes": 858,
+   "listeners": 594
+  },
+  {
+   "t": 973,
+   "label": "戦い",
+   "gc": false,
+   "scr": "戦い",
+   "imgN": 11,
+   "canvas": 0,
+   "media": 0,
+   "abN": 30,
+   "abMB": 118,
+   "iv": 13,
+   "imLive": 67,
+   "keep": 64,
+   "carry": 55,
+   "js": 136,
+   "gpu": 9,
+   "img": 136,
+   "tile": 7,
+   "pa": 178,
+   "buf": 352,
+   "v8": 47,
+   "dom": 26,
+   "malloc": 83,
+   "all": 925,
+   "rend": 733,
+   "gpuP": 25,
+   "brow": 167,
+   "nodes": 626,
+   "listeners": 614
+  },
+  {
+   "t": 982,
+   "label": "演奏",
+   "gc": false,
+   "scr": "演奏",
+   "imgN": 1,
+   "canvas": 1,
+   "media": 0,
+   "abN": 31,
+   "abMB": 154,
+   "iv": 12,
+   "imLive": 67,
+   "keep": 64,
+   "carry": 55,
+   "js": 155,
+   "gpu": 35,
+   "img": 136,
+   "tile": 6,
+   "pa": 214,
+   "buf": 355,
+   "v8": 47,
+   "dom": 29,
+   "malloc": 126,
+   "all": 773,
+   "rend": 580,
+   "gpuP": 25,
+   "brow": 167,
+   "nodes": 1209,
+   "listeners": 639
+  },
+  {
+   "t": 992,
+   "label": "演奏",
+   "gc": false,
+   "scr": "演奏",
+   "imgN": 1,
+   "canvas": 1,
+   "media": 0,
+   "abN": 30,
+   "abMB": 56,
+   "iv": 13,
+   "imLive": 67,
+   "keep": 64,
+   "carry": 56,
+   "js": 105,
+   "gpu": 65,
+   "img": 141,
+   "tile": 30,
+   "pa": 115,
+   "buf": 355,
+   "v8": 47,
+   "dom": 28,
+   "malloc": 119,
+   "all": 770,
+   "rend": 577,
+   "gpuP": 26,
+   "brow": 168,
+   "nodes": 1403,
+   "listeners": 680
+  },
+  {
+   "t": 1002,
+   "label": "戦い",
+   "gc": false,
+   "scr": "戦い",
+   "imgN": 14,
+   "canvas": 0,
+   "media": 0,
+   "abN": 30,
+   "abMB": 56,
+   "iv": 13,
+   "imLive": 67,
+   "keep": 64,
+   "carry": 57,
+   "js": 103,
+   "gpu": 26,
+   "img": 146,
+   "tile": 24,
+   "pa": 116,
+   "buf": 354,
+   "v8": 47,
+   "dom": 27,
+   "malloc": 86,
+   "all": 768,
+   "rend": 574,
+   "gpuP": 26,
+   "brow": 168,
+   "nodes": 483,
+   "listeners": 538
+  },
+  {
+   "t": 1012,
+   "label": "演奏",
+   "gc": false,
+   "scr": "演奏",
+   "imgN": 1,
+   "canvas": 1,
+   "media": 0,
+   "abN": 30,
+   "abMB": 56,
+   "iv": 13,
+   "imLive": 67,
+   "keep": 64,
+   "carry": 57,
+   "js": 107,
+   "gpu": 64,
+   "img": 146,
+   "tile": 17,
+   "pa": 116,
+   "buf": 355,
+   "v8": 47,
+   "dom": 29,
+   "malloc": 126,
+   "all": 776,
+   "rend": 582,
+   "gpuP": 26,
+   "brow": 168,
+   "nodes": 1238,
+   "listeners": 633
+  },
+  {
+   "t": 1023,
+   "label": "戦い",
+   "gc": false,
+   "scr": "演奏",
+   "imgN": 1,
+   "canvas": 1,
+   "media": 0,
+   "abN": 30,
+   "abMB": 56,
+   "iv": 13,
+   "imLive": 67,
+   "keep": 64,
+   "carry": 58,
+   "js": 104,
+   "gpu": 34,
+   "img": 150,
+   "tile": 22,
+   "pa": 115,
+   "buf": 356,
+   "v8": 47,
+   "dom": 28,
+   "malloc": 128,
+   "all": 774,
+   "rend": 580,
+   "gpuP": 26,
+   "brow": 168,
+   "nodes": 1233,
+   "listeners": 622
+  },
+  {
+   "t": 1033,
+   "label": "演奏",
+   "gc": false,
+   "scr": "演奏",
+   "imgN": 1,
+   "canvas": 1,
+   "media": 0,
+   "abN": 28,
+   "abMB": 42,
+   "iv": 12,
+   "imLive": 67,
+   "keep": 64,
+   "carry": 58,
+   "js": 89,
+   "gpu": 31,
+   "img": 132,
+   "tile": 11,
+   "pa": 102,
+   "buf": 355,
+   "v8": 47,
+   "dom": 30,
+   "malloc": 153,
+   "all": 788,
+   "rend": 586,
+   "gpuP": 33,
+   "brow": 169,
+   "nodes": 863,
+   "listeners": 598
+  },
+  {
+   "t": 1042,
+   "label": "演奏",
+   "gc": false,
+   "scr": "演奏",
+   "imgN": 1,
+   "canvas": 1,
+   "media": 0,
+   "abN": 30,
+   "abMB": 56,
+   "iv": 13,
+   "imLive": 67,
+   "keep": 64,
+   "carry": 59,
+   "js": 107,
+   "gpu": 58,
+   "img": 136,
+   "tile": 29,
+   "pa": 115,
+   "buf": 356,
+   "v8": 47,
+   "dom": 29,
+   "malloc": 118,
+   "all": 775,
+   "rend": 580,
+   "gpuP": 26,
+   "brow": 169,
+   "nodes": 1379,
+   "listeners": 690
+  },
+  {
+   "t": 1052,
+   "label": "戦い",
+   "gc": false,
+   "scr": "戦い",
+   "imgN": 21,
+   "canvas": 0,
+   "media": 0,
+   "abN": 30,
+   "abMB": 56,
+   "iv": 13,
+   "imLive": 67,
+   "keep": 64,
+   "carry": 60,
+   "js": 104,
+   "gpu": 32,
+   "img": 141,
+   "tile": 30,
+   "pa": 116,
+   "buf": 355,
+   "v8": 47,
+   "dom": 30,
+   "malloc": 78,
+   "all": 766,
+   "rend": 572,
+   "gpuP": 25,
+   "brow": 169,
+   "nodes": 554,
+   "listeners": 582
+  },
+  {
+   "t": 1062,
+   "label": "演奏",
+   "gc": false,
+   "scr": "演奏",
+   "imgN": 1,
+   "canvas": 1,
+   "media": 0,
+   "abN": 30,
+   "abMB": 56,
+   "iv": 13,
+   "imLive": 67,
+   "keep": 64,
+   "carry": 60,
+   "js": 105,
+   "gpu": 46,
+   "img": 141,
+   "tile": 7,
+   "pa": 116,
+   "buf": 356,
+   "v8": 47,
+   "dom": 30,
+   "malloc": 126,
+   "all": 778,
+   "rend": 584,
+   "gpuP": 26,
+   "brow": 168,
+   "nodes": 1207,
+   "listeners": 647
+  },
+  {
+   "t": 1072,
+   "label": "演奏",
+   "gc": false,
+   "scr": "演奏",
+   "imgN": 1,
+   "canvas": 1,
+   "media": 0,
+   "abN": 30,
+   "abMB": 56,
+   "iv": 13,
+   "imLive": 67,
+   "keep": 64,
+   "carry": 61,
+   "js": 105,
+   "gpu": 61,
+   "img": 146,
+   "tile": 32,
+   "pa": 115,
+   "buf": 356,
+   "v8": 47,
+   "dom": 29,
+   "malloc": 126,
+   "all": 775,
+   "rend": 579,
+   "gpuP": 27,
+   "brow": 169,
+   "nodes": 1142,
+   "listeners": 598
+  },
+  {
+   "t": 1083,
+   "label": "戦い",
+   "gc": false,
+   "scr": "戦い",
+   "imgN": 19,
+   "canvas": 0,
+   "media": 0,
+   "abN": 29,
+   "abMB": 49,
+   "iv": 13,
+   "imLive": 67,
+   "keep": 64,
+   "carry": 62,
+   "js": 97,
+   "gpu": 58,
+   "img": 150,
+   "tile": 30,
+   "pa": 108,
+   "buf": 365,
+   "v8": 47,
+   "dom": 31,
+   "malloc": 102,
+   "all": 784,
+   "rend": 588,
+   "gpuP": 26,
+   "brow": 169,
+   "nodes": 1165,
+   "listeners": 677
+  },
+  {
+   "t": 1092,
+   "label": "演奏",
+   "gc": false,
+   "scr": "演奏",
+   "imgN": 1,
+   "canvas": 1,
+   "media": 0,
+   "abN": 30,
+   "abMB": 56,
+   "iv": 13,
+   "imLive": 67,
+   "keep": 64,
+   "carry": 62,
+   "js": 107,
+   "gpu": 53,
+   "img": 132,
+   "tile": 31,
+   "pa": 115,
+   "buf": 357,
+   "v8": 47,
+   "dom": 30,
+   "malloc": 126,
+   "all": 778,
+   "rend": 583,
+   "gpuP": 25,
+   "brow": 169,
+   "nodes": 1343,
+   "listeners": 659
+  },
+  {
+   "t": 1103,
+   "label": "戦い",
+   "gc": false,
+   "scr": "戦い",
+   "imgN": 11,
+   "canvas": 0,
+   "media": 0,
+   "abN": 30,
+   "abMB": 56,
+   "iv": 13,
+   "imLive": 67,
+   "keep": 64,
+   "carry": 63,
+   "js": 104,
+   "gpu": 25,
+   "img": 136,
+   "tile": 23,
+   "pa": 116,
+   "buf": 356,
+   "v8": 47,
+   "dom": 27,
+   "malloc": 82,
+   "all": 822,
+   "rend": 627,
+   "gpuP": 25,
+   "brow": 170,
+   "nodes": 611,
+   "listeners": 579
+  },
+  {
+   "t": 1112,
+   "label": "演奏",
+   "gc": false,
+   "scr": "演奏",
+   "imgN": 1,
+   "canvas": 1,
+   "media": 0,
+   "abN": 31,
+   "abMB": 56,
+   "iv": 12,
+   "imLive": 67,
+   "keep": 64,
+   "carry": 63,
+   "js": 106,
+   "gpu": 35,
+   "img": 136,
+   "tile": 5,
+   "pa": 116,
+   "buf": 357,
+   "v8": 47,
+   "dom": 30,
+   "malloc": 126,
+   "all": 779,
+   "rend": 584,
+   "gpuP": 26,
+   "brow": 170,
+   "nodes": 1215,
+   "listeners": 641
+  },
+  {
+   "t": 1122,
+   "label": "演奏",
+   "gc": false,
+   "scr": "演奏",
+   "imgN": 1,
+   "canvas": 1,
+   "media": 0,
+   "abN": 30,
+   "abMB": 56,
+   "iv": 13,
+   "imLive": 67,
+   "keep": 64,
+   "carry": 64,
+   "js": 105,
+   "gpu": 57,
+   "img": 141,
+   "tile": 29,
+   "pa": 115,
+   "buf": 357,
+   "v8": 47,
+   "dom": 29,
+   "malloc": 122,
+   "all": 776,
+   "rend": 581,
+   "gpuP": 26,
+   "brow": 170,
+   "nodes": 1405,
+   "listeners": 682
+  },
+  {
+   "t": 1132,
+   "label": "戦い",
+   "gc": false,
+   "scr": "戦い",
+   "imgN": 19,
+   "canvas": 0,
+   "media": 0,
+   "abN": 30,
+   "abMB": 56,
+   "iv": 13,
+   "imLive": 67,
+   "keep": 64,
+   "carry": 65,
+   "js": 104,
+   "gpu": 60,
+   "img": 146,
+   "tile": 33,
+   "pa": 116,
+   "buf": 357,
+   "v8": 47,
+   "dom": 30,
+   "malloc": 80,
+   "all": 772,
+   "rend": 577,
+   "gpuP": 26,
+   "brow": 170,
+   "nodes": 1068,
+   "listeners": 576
+  },
+  {
+   "t": 1142,
+   "label": "演奏",
+   "gc": false,
+   "scr": "演奏",
+   "imgN": 1,
+   "canvas": 1,
+   "media": 0,
+   "abN": 30,
+   "abMB": 56,
+   "iv": 13,
+   "imLive": 67,
+   "keep": 64,
+   "carry": 65,
+   "js": 104,
+   "gpu": 58,
+   "img": 146,
+   "tile": 7,
+   "pa": 116,
+   "buf": 357,
+   "v8": 47,
+   "dom": 30,
+   "malloc": 126,
+   "all": 782,
+   "rend": 586,
+   "gpuP": 26,
+   "brow": 170,
+   "nodes": 1202,
+   "listeners": 626
+  },
+  {
+   "t": 1153,
+   "label": "戦い",
+   "gc": false,
+   "scr": "演奏",
+   "imgN": 1,
+   "canvas": 1,
+   "media": 0,
+   "abN": 30,
+   "abMB": 56,
+   "iv": 13,
+   "imLive": 67,
+   "keep": 64,
+   "carry": 66,
+   "js": 105,
+   "gpu": 30,
+   "img": 136,
+   "tile": 19,
+   "pa": 115,
+   "buf": 358,
+   "v8": 47,
+   "dom": 30,
+   "malloc": 121,
+   "all": 779,
+   "rend": 582,
+   "gpuP": 26,
+   "brow": 170,
+   "nodes": 1222,
+   "listeners": 613
+  },
+  {
+   "t": 1163,
+   "label": "演奏",
+   "gc": false,
+   "scr": "演奏",
+   "imgN": 1,
+   "canvas": 1,
+   "media": 0,
+   "abN": 28,
+   "abMB": 42,
+   "iv": 12,
+   "imLive": 67,
+   "keep": 64,
+   "carry": 66,
+   "js": 91,
+   "gpu": 31,
+   "img": 136,
+   "tile": 9,
+   "pa": 102,
+   "buf": 357,
+   "v8": 47,
+   "dom": 30,
+   "malloc": 129,
+   "all": 788,
+   "rend": 587,
+   "gpuP": 30,
+   "brow": 171,
+   "nodes": 906,
+   "listeners": 597
+  },
+  {
+   "t": 1172,
+   "label": "演奏",
+   "gc": false,
+   "scr": "演奏",
+   "imgN": 1,
+   "canvas": 1,
+   "media": 0,
+   "abN": 30,
+   "abMB": 56,
+   "iv": 13,
+   "imLive": 67,
+   "keep": 64,
+   "carry": 67,
+   "js": 106,
+   "gpu": 64,
+   "img": 141,
+   "tile": 35,
+   "pa": 116,
+   "buf": 358,
+   "v8": 47,
+   "dom": 30,
+   "malloc": 119,
+   "all": 778,
+   "rend": 581,
+   "gpuP": 26,
+   "brow": 171,
+   "nodes": 1386,
+   "listeners": 682
+  },
+  {
+   "t": 1182,
+   "label": "戦い",
+   "gc": false,
+   "scr": "戦い",
+   "imgN": 19,
+   "canvas": 0,
+   "media": 0,
+   "abN": 30,
+   "abMB": 56,
+   "iv": 13,
+   "imLive": 67,
+   "keep": 64,
+   "carry": 68,
+   "js": 103,
+   "gpu": 31,
+   "img": 146,
+   "tile": 30,
+   "pa": 116,
+   "buf": 357,
+   "v8": 47,
+   "dom": 30,
+   "malloc": 83,
+   "all": 777,
+   "rend": 579,
+   "gpuP": 27,
+   "brow": 171,
+   "nodes": 570,
+   "listeners": 559
+  },
+  {
+   "t": 1192,
+   "label": "演奏",
+   "gc": false,
+   "scr": "演奏",
+   "imgN": 1,
+   "canvas": 1,
+   "media": 0,
+   "abN": 30,
+   "abMB": 56,
+   "iv": 13,
+   "imLive": 67,
+   "keep": 64,
+   "carry": 68,
+   "js": 105,
+   "gpu": 65,
+   "img": 146,
+   "tile": 7,
+   "pa": 116,
+   "buf": 358,
+   "v8": 47,
+   "dom": 30,
+   "malloc": 126,
+   "all": 781,
+   "rend": 585,
+   "gpuP": 26,
+   "brow": 171,
+   "nodes": 1200,
+   "listeners": 626
+  },
+  {
+   "t": 1202,
+   "label": "結果",
+   "gc": false,
+   "scr": "結果",
+   "imgN": 8,
+   "canvas": 0,
+   "media": 0,
+   "abN": 30,
+   "abMB": 56,
+   "iv": 13,
+   "imLive": 67,
+   "keep": 64,
+   "carry": 69,
+   "js": 104,
+   "gpu": 24,
+   "img": 150,
+   "tile": 19,
+   "pa": 116,
+   "buf": 357,
+   "v8": 47,
+   "dom": 28,
+   "malloc": 75,
+   "all": 772,
+   "rend": 575,
+   "gpuP": 26,
+   "brow": 171,
+   "nodes": 552,
+   "listeners": 562
+  },
+  {
+   "t": 1206,
+   "label": "回3の後",
+   "gc": true,
+   "scr": "クエスト",
+   "imgN": 4,
+   "canvas": 0,
+   "media": 0,
+   "abN": 30,
+   "abMB": 56,
+   "iv": 13,
+   "imLive": 67,
+   "keep": 64,
+   "carry": 69,
+   "js": 102,
+   "gpu": 7,
+   "img": 119,
+   "tile": 5,
+   "pa": 115,
+   "buf": 358,
+   "v8": 47,
+   "dom": 27,
+   "malloc": 75,
+   "all": 769,
+   "rend": 571,
+   "gpuP": 27,
+   "brow": 172,
+   "nodes": 385,
+   "listeners": 505,
+   "allocDiff": [
+    [
+     "G:malloc",
+     276.59266662597656,
+     285.40167236328125
+    ],
+    [
+     "G:malloc/partitions",
+     276.59266662597656,
+     285.40167236328125
+    ],
+    [
+     "G:malloc/partitions/allocator",
+     276.59266662597656,
+     284.97589111328125
+    ],
+    [
+     "G:malloc/allocated_objects",
+     275.12672424316406,
+     282.2332763671875
+    ],
+    [
+     "G:malloc/allocated_objects/partitions",
+     275.12672424316406,
+     282.2332763671875
+    ],
+    [
+     "R:partition_alloc",
+     151.3442783355713,
+     472.980580329895
+    ],
+    [
+     "R:partition_alloc/allocated_objects",
+     151.3442783355713,
+     472.88470554351807
+    ],
+    [
+     "R:partition_alloc/partitions",
+     151.3442783355713,
+     472.980580329895
+    ],
+    [
+     "R:partition_alloc/allocated_objects/partitions",
+     151.26971244812012,
+     416.98344802856445
+    ],
+    [
+     "R:partition_alloc/partitions/buffer",
+     109.07421875,
+     357.04296875
+    ],
+    [
+     "R:partition_alloc/partitions/array_buffer",
+     38.96875,
+     63.1484375
+    ],
+    [
+     "R:blink_gc",
+     13.81341552734375,
+     27.15325164794922
+    ],
+    [
+     "R:blink_gc/main",
+     12.84857177734375,
+     24.63372039794922
+    ],
+    [
+     "R:blink_gc/main/heap",
+     12.84857177734375,
+     24.63372039794922
+    ],
+    [
+     "R:discardable",
+     7.24609375,
+     139.25
+    ],
+    [
+     "R:discardable/segment_84",
+     6.00390625,
+     6.00390625
+    ],
+    [
+     "R:shared_memory/9A1EBC5A6227C77688B5ACE299BDED95",
+     6.00390625,
+     6.00390625
+    ],
+    [
+     "R:discardable/segment_84/allocated_objects",
+     6,
+     6
+    ]
+   ],
+   "ctxCount": {
+    "webgl": 1,
+    "2d": 10991,
+    "other": 0
+   }
+  },
+  {
+   "t": 1211,
+   "label": "終わり",
+   "gc": true,
+   "scr": "クエスト",
+   "imgN": 4,
+   "canvas": 0,
+   "media": 0,
+   "abN": 30,
+   "abMB": 56,
+   "iv": 13,
+   "imLive": 67,
+   "keep": 64,
+   "carry": 69,
+   "js": 102,
+   "gpu": 6,
+   "img": 119,
+   "tile": 5,
+   "pa": 116,
+   "buf": 357,
+   "v8": 47,
+   "dom": 27,
+   "malloc": 75,
+   "all": 769,
+   "rend": 570,
+   "gpuP": 27,
+   "brow": 172,
+   "nodes": 385,
+   "listeners": 505,
+   "allocDiff": [
+    [
+     "G:malloc",
+     276.7755432128906,
+     285.5845489501953
+    ],
+    [
+     "G:malloc/partitions",
+     276.7755432128906,
+     285.5845489501953
+    ],
+    [
+     "G:malloc/partitions/allocator",
+     276.7755432128906,
+     285.1587677001953
+    ],
+    [
+     "G:malloc/allocated_objects",
+     275.14251708984375,
+     282.2490692138672
+    ],
+    [
+     "G:malloc/allocated_objects/partitions",
+     275.14251708984375,
+     282.2490692138672
+    ],
+    [
+     "R:partition_alloc",
+     151.34597396850586,
+     472.9822759628296
+    ],
+    [
+     "R:partition_alloc/allocated_objects",
+     151.34597396850586,
+     472.88640117645264
+    ],
+    [
+     "R:partition_alloc/partitions",
+     151.34597396850586,
+     472.9822759628296
+    ],
+    [
+     "R:partition_alloc/allocated_objects/partitions",
+     151.27142143249512,
+     416.98515701293945
+    ],
+    [
+     "R:partition_alloc/partitions/buffer",
+     109.07421875,
+     357.04296875
+    ],
+    [
+     "R:partition_alloc/partitions/array_buffer",
+     38.96875,
+     63.1484375
+    ],
+    [
+     "R:blink_gc",
+     13.84466552734375,
+     27.18450164794922
+    ],
+    [
+     "R:blink_gc/main",
+     12.87982177734375,
+     24.66497039794922
+    ],
+    [
+     "R:blink_gc/main/heap",
+     12.87982177734375,
+     24.66497039794922
+    ],
+    [
+     "R:discardable",
+     7.24609375,
+     139.25
+    ],
+    [
+     "R:discardable/segment_84",
+     6.00390625,
+     6.00390625
+    ],
+    [
+     "R:shared_memory/9A1EBC5A6227C77688B5ACE299BDED95",
+     6.00390625,
+     6.00390625
+    ],
+    [
+     "R:discardable/segment_84/allocated_objects",
+     6,
+     6
+    ]
+   ],
+   "ctxCount": {
+    "webgl": 1,
+    "2d": 10991,
+    "other": 0
+   }
+  }
+ ],
+ "loads": [
+  {
+   "t": 0,
+   "u": "images/ui/boot-mocchi-walk.webp?v=eed6b8765eab",
+   "kb": 27
+  },
+  {
+   "t": 0,
+   "u": "data/images/title-screen-xmas-square.jpg",
+   "kb": 428
+  },
+  {
+   "t": 0,
+   "u": "data/images/title-screen-xmas-square.jpg",
+   "kb": 428
+  },
+  {
+   "t": 0,
+   "u": "images/monsters/mocchi.png?v=6313d2c2226d",
+   "kb": 226
+  },
+  {
+   "t": 2,
+   "u": "images/monsters/mocchi.png?v=6313d2c2226d",
+   "kb": 0
+  },
+  {
+   "t": 2,
+   "u": "data/images/home-background-xmas.jpg",
+   "kb": 0
+  },
+  {
+   "t": 2,
+   "u": "data/images/title-screen-xmas-square.jpg",
+   "kb": 0
+  },
+  {
+   "t": 2,
+   "u": "icons/icon-32.png",
+   "kb": 2
+  },
+  {
+   "t": 2,
+   "u": "audio/bgm-monster-hero-theme-alt.mp3?v=6b4eb065c2e2",
+   "kb": 0
+  },
+  {
+   "t": 3,
+   "u": "icons/icon-180.png",
+   "kb": 53
+  },
+  {
+   "t": 4,
+   "u": "images/monster-icons/face/mocchi.png?v=96be4cbc1468",
+   "kb": 0
+  },
+  {
+   "t": 4,
+   "u": "images/enemies/moo.png?v=7a627d848865",
+   "kb": 0
+  },
+  {
+   "t": 5,
+   "u": "images/home/facility-success.webp",
+   "kb": 0
+  },
+  {
+   "t": 5,
+   "u": "images/home/facility-battle.webp",
+   "kb": 0
+  },
+  {
+   "t": 5,
+   "u": "images/home/facility-management.webp",
+   "kb": 0
+  },
+  {
+   "t": 5,
+   "u": "images/home/facility-beat.webp",
+   "kb": 0
+  },
+  {
+   "t": 5,
+   "u": "images/home/facility-temple.webp",
+   "kb": 0
+  },
+  {
+   "t": 5,
+   "u": "images/home/facility-market.webp",
+   "kb": 0
+  },
+  {
+   "t": 5,
+   "u": "images/home/facility-life.webp",
+   "kb": 0
+  },
+  {
+   "t": 5,
+   "u": "images/events/xmas-2026-event-wide.jpg",
+   "kb": 0
+  },
+  {
+   "t": 5,
+   "u": "images/ui/battle-cards/frame-green.webp?v=439f70b776c8",
+   "kb": 0
+  },
+  {
+   "t": 5,
+   "u": "images/ui/battle-cards/frame-blue.webp?v=61fc12322033",
+   "kb": 0
+  },
+  {
+   "t": 5,
+   "u": "images/ui/battle-cards/atk-3.webp?v=78ec160b4a65",
+   "kb": 0
+  },
+  {
+   "t": 5,
+   "u": "images/ui/battle-cards/frame-gold.webp?v=37472823143d",
+   "kb": 0
+  },
+  {
+   "t": 5,
+   "u": "images/ui/battle-cards/frame-purple.webp?v=7df652da8493",
+   "kb": 0
+  },
+  {
+   "t": 5,
+   "u": "images/ui/battle-cards/frame-red.webp?v=9237b55a1de5",
+   "kb": 0
+  },
+  {
+   "t": 5,
+   "u": "images/ui/battle-cards/atk-1.webp?v=665df968b172",
+   "kb": 0
+  },
+  {
+   "t": 5,
+   "u": "images/ui/battle-cards/atk-4.webp?v=5b30e9c9cf34",
+   "kb": 0
+  },
+  {
+   "t": 5,
+   "u": "images/ui/battle-cards/atk-2.webp?v=96d0c562a41e",
+   "kb": 0
+  },
+  {
+   "t": 5,
+   "u": "images/ui/battle-cards/atk-5.webp?v=1fc8366499a1",
+   "kb": 0
+  },
+  {
+   "t": 5,
+   "u": "images/ui/battle-cards/atk-6.webp?v=772a9c75e527",
+   "kb": 0
+  },
+  {
+   "t": 5,
+   "u": "images/ui/battle-cards/atk-7.webp?v=067fcf5d7f3d",
+   "kb": 0
+  },
+  {
+   "t": 5,
+   "u": "images/ui/battle-cards/atk-8.webp?v=a1ce8f960223",
+   "kb": 0
+  },
+  {
+   "t": 5,
+   "u": "images/ui/battle-cards/guard-1.webp?v=513b7a5b5476",
+   "kb": 0
+  },
+  {
+   "t": 5,
+   "u": "images/ui/battle-cards/atk-9.webp?v=20c7c2779a48",
+   "kb": 0
+  },
+  {
+   "t": 5,
+   "u": "images/ui/battle-cards/guard-2.webp?v=dc4bb98fc08b",
+   "kb": 0
+  },
+  {
+   "t": 5,
+   "u": "images/ui/battle-cards/guard-3.webp?v=bfb5bfc72f93",
+   "kb": 0
+  },
+  {
+   "t": 5,
+   "u": "images/ui/battle-cards/guard-4.webp?v=aae3cd5ec24b",
+   "kb": 0
+  },
+  {
+   "t": 5,
+   "u": "images/ui/battle-cards/guard-6.webp?v=6babd9f2c1f1",
+   "kb": 0
+  },
+  {
+   "t": 5,
+   "u": "images/ui/battle-cards/guard-5.webp?v=64ad02db25eb",
+   "kb": 0
+  },
+  {
+   "t": 5,
+   "u": "images/ui/battle-cards/guard-9.webp?v=77107591ce9a",
+   "kb": 0
+  },
+  {
+   "t": 5,
+   "u": "images/ui/battle-cards/guard-8.webp?v=e19abed694ec",
+   "kb": 0
+  },
+  {
+   "t": 5,
+   "u": "images/ui/battle-cards/range-1.webp?v=75d975b66cc5",
+   "kb": 0
+  },
+  {
+   "t": 5,
+   "u": "images/ui/battle-cards/range-0.webp?v=960161f8f3a9",
+   "kb": 0
+  },
+  {
+   "t": 5,
+   "u": "images/ui/battle-cards/guard-7.webp?v=eaae25598a9b",
+   "kb": 0
+  },
+  {
+   "t": 5,
+   "u": "images/ui/battle-cards/range-2.webp?v=217c186d914d",
+   "kb": 0
+  },
+  {
+   "t": 5,
+   "u": "images/ui/battle-cards/range-3.webp?v=9ab6877fd82d",
+   "kb": 0
+  },
+  {
+   "t": 5,
+   "u": "images/ui/battle-cards/plate-red.webp?v=223ba9d247d0",
+   "kb": 0
+  },
+  {
+   "t": 5,
+   "u": "images/ui/battle-cards/plate-blue.webp?v=206a41f4f990",
+   "kb": 0
+  },
+  {
+   "t": 5,
+   "u": "images/ui/battle-cards/plate-green.webp?v=993ea66f8428",
+   "kb": 0
+  },
+  {
+   "t": 5,
+   "u": "images/ui/battle-cards/plate-purple.webp?v=84fefdb268fe",
+   "kb": 0
+  },
+  {
+   "t": 5,
+   "u": "images/ui/battle-cards/plate-gold.webp?v=f92a595ad789",
+   "kb": 0
+  },
+  {
+   "t": 5,
+   "u": "images/ui/battle-cards/rule-purple.webp?v=39f80f5dd9d5",
+   "kb": 0
+  },
+  {
+   "t": 5,
+   "u": "images/ui/battle-cards/rule-green.webp?v=40a70b55e319",
+   "kb": 0
+  },
+  {
+   "t": 5,
+   "u": "images/ui/battle-cards/rule-red.webp?v=cb3784b5d724",
+   "kb": 0
+  },
+  {
+   "t": 5,
+   "u": "images/ui/battle-cards/rule-blue.webp?v=6ea611645122",
+   "kb": 0
+  },
+  {
+   "t": 5,
+   "u": "images/ui/battle-cards/rule-gold.webp?v=92745a007b55",
+   "kb": 0
+  },
+  {
+   "t": 5,
+   "u": "data/images/home-background-xmas-square.jpg",
+   "kb": 0
+  },
+  {
+   "t": 5,
+   "u": "audio/bgm-dear-santa.mp3?v=1d5245547349",
+   "kb": 0
+  },
+  {
+   "t": 5,
+   "u": "images/small-art/enemies/santa-black.png",
+   "kb": 0
+  },
+  {
+   "t": 6,
+   "u": "images/monster-icons/face/suezo.png?v=696938ca7d63",
+   "kb": 0
+  },
+  {
+   "t": 6,
+   "u": "images/assistant/fullbody-view/mua__happy.webp",
+   "kb": 0
+  },
+  {
+   "t": 6,
+   "u": "images/monster-icons/face/golem.png?v=8ef71840d1d5",
+   "kb": 0
+  },
+  {
+   "t": 6,
+   "u": "images/assistant/fullbody-view/kiki__happy.webp",
+   "kb": 0
+  },
+  {
+   "t": 6,
+   "u": "images/monster-icons/face/tiger.png?v=1557ff181186",
+   "kb": 0
+  },
+  {
+   "t": 6,
+   "u": "images/assistant/fullbody/momosuke__happy.webp",
+   "kb": 0
+  },
+  {
+   "t": 6,
+   "u": "images/monster-icons/face/ham.png?v=fbe8e4f70214",
+   "kb": 0
+  },
+  {
+   "t": 6,
+   "u": "images/assistant/fullbody-view/kyuko__happy.webp",
+   "kb": 0
+  },
+  {
+   "t": 6,
+   "u": "images/monster-icons/face/pixie.png?v=d33b92e39fa0",
+   "kb": 0
+  },
+  {
+   "t": 6,
+   "u": "images/assistant/fullbody-view/sorashido__happy.webp",
+   "kb": 0
+  },
+  {
+   "t": 6,
+   "u": "images/monster-icons/monol.png?v=849c58f7025b",
+   "kb": 0
+  },
+  {
+   "t": 6,
+   "u": "images/assistant/fullbody-view/erubin__happy.webp",
+   "kb": 0
+  },
+  {
+   "t": 6,
+   "u": "images/monster-icons/oboro.png?v=3a736ad4ffae",
+   "kb": 0
+  },
+  {
+   "t": 6,
+   "u": "images/monsters/mocchi.png?v=6313d2c2226d",
+   "kb": 0
+  },
+  {
+   "t": 6,
+   "u": "images/monsters/suezo.png?v=979846ef01a1",
+   "kb": 0
+  },
+  {
+   "t": 6,
+   "u": "images/monsters/golem.png?v=8106dff84f6b",
+   "kb": 0
+  },
+  {
+   "t": 6,
+   "u": "images/monsters/ham.png?v=106321d09a72",
+   "kb": 0
+  },
+  {
+   "t": 6,
+   "u": "images/monsters/pixie.png?v=ecd7433b3190",
+   "kb": 0
+  },
+  {
+   "t": 6,
+   "u": "images/monsters/monol.png?v=64e141b7fbb1",
+   "kb": 0
+  },
+  {
+   "t": 6,
+   "u": "images/monsters/oboro.png?v=b9f9b77e528d",
+   "kb": 0
+  },
+  {
+   "t": 6,
+   "u": "images/monsters/zan.png?v=0f19757037c8",
+   "kb": 0
+  },
+  {
+   "t": 6,
+   "u": "images/monsters/eiki.png?v=0105e40f8d1a",
+   "kb": 0
+  },
+  {
+   "t": 6,
+   "u": "images/monsters/kenshi-mocchi.png?v=63509132e701",
+   "kb": 0
+  },
+  {
+   "t": 6,
+   "u": "images/monsters/mitarashi.png?v=b9c0850e77ce",
+   "kb": 0
+  },
+  {
+   "t": 6,
+   "u": "images/monsters/ark.png?v=a9dce68b24d4",
+   "kb": 0
+  },
+  {
+   "t": 6,
+   "u": "images/monsters/iblis.png?v=c3ce989b339d",
+   "kb": 0
+  },
+  {
+   "t": 6,
+   "u": "images/monsters/snegurochka.png?v=9843be5ed231",
+   "kb": 0
+  },
+  {
+   "t": 6,
+   "u": "images/monsters/yggdrasil.png?v=8dddbfc4328f",
+   "kb": 0
+  },
+  {
+   "t": 6,
+   "u": "images/monsters/mel-whip.png?v=629452e35b02",
+   "kb": 0
+  },
+  {
+   "t": 6,
+   "u": "images/monsters/melody.png?v=fe4dca0cce33",
+   "kb": 0
+  },
+  {
+   "t": 6,
+   "u": "images/monsters/kuromy.png?v=02bdee0dc9f6",
+   "kb": 0
+  },
+  {
+   "t": 6,
+   "u": "images/monsters/ghost.png?v=a8ded23fd634",
+   "kb": 0
+  },
+  {
+   "t": 6,
+   "u": "images/monsters/spooky.png?v=cc8ebc4b6425",
+   "kb": 0
+  },
+  {
+   "t": 6,
+   "u": "images/monsters/illumine.png?v=856c3192a848",
+   "kb": 0
+  },
+  {
+   "t": 6,
+   "u": "images/monsters/dreamy.png?v=14e1f738cec9",
+   "kb": 0
+  },
+  {
+   "t": 6,
+   "u": "images/monsters/kyubi.png?v=f3711a72a817",
+   "kb": 0
+  },
+  {
+   "t": 6,
+   "u": "images/monsters/orihime.png?v=86ff26c44dcb",
+   "kb": 0
+  },
+  {
+   "t": 7,
+   "u": "images/story-bg/monhero_night.jpg?v=7e853206a9e1",
+   "kb": 0
+  },
+  {
+   "t": 7,
+   "u": "images/monster-icons/face/pandora.png?v=2f1277f1d3bb",
+   "kb": 0
+  },
+  {
+   "t": 7,
+   "u": "images/story-bg/flower3_finale_live.jpg?v=c17b3f46ec45",
+   "kb": 0
+  },
+  {
+   "t": 7,
+   "u": "images/story-bg/flower3_finale_live_tate.jpg?v=56946baa372f",
+   "kb": 0
+  },
+  {
+   "t": 7,
+   "u": "images/raid/pumpkin-icon.png?v=f836641ae5ca",
+   "kb": 0
+  },
+  {
+   "t": 7,
+   "u": "audio/bgm-event-01.mp3?v=c57069b5ad2f",
+   "kb": 0
+  },
+  {
+   "t": 8,
+   "u": "audio/bgm-close-to-your-heart-alt.mp3?v=86bbdc8872f1",
+   "kb": 0
+  },
+  {
+   "t": 8,
+   "u": "images/story-bg/desert_palace.jpg?v=890ff3607962",
+   "kb": 0
+  },
+  {
+   "t": 8,
+   "u": "images/story-bg/monhero_town.jpg?v=802681764caa",
+   "kb": 0
+  },
+  {
+   "t": 8,
+   "u": "audio/bgm-dear-santa.mp3?v=1d5245547349",
+   "kb": 0
+  },
+  {
+   "t": 8,
+   "u": "images/story-bg/monhero_plaza.jpg?v=cbac85431b63",
+   "kb": 0
+  },
+  {
+   "t": 8,
+   "u": "audio/bgm-wrath-of-the-thorn-king.mp3?v=d1ea326a4ee2",
+   "kb": 0
+  },
+  {
+   "t": 9,
+   "u": "audio/bgm-event-01.mp3?v=c57069b5ad2f",
+   "kb": 0
+  },
+  {
+   "t": 9,
+   "u": "audio/bgm-dear-santa.mp3?v=1d5245547349",
+   "kb": 0
+  },
+  {
+   "t": 9,
+   "u": "audio/bgm-close-to-your-heart-alt.mp3?v=86bbdc8872f1",
+   "kb": 0
+  },
+  {
+   "t": 10,
+   "u": "audio/bgm-kaze-ga-soyogu-basho.mp3?v=e986277401a6",
+   "kb": 0
+  },
+  {
+   "t": 10,
+   "u": "images/story-bg/monhero_plaza_evening.jpg?v=e6a0284956a1",
+   "kb": 0
+  },
+  {
+   "t": 10,
+   "u": "images/success/logo-monhero-success.png",
+   "kb": 0
+  },
+  {
+   "t": 10,
+   "u": "images/story-bg/monsuc_gate.jpg?v=73a1779eec12",
+   "kb": 0
+  },
+  {
+   "t": 10,
+   "u": "audio/bgm-dear-santa.mp3?v=1d5245547349",
+   "kb": 0
+  },
+  {
+   "t": 11,
+   "u": "audio/bgm-monsuc-menu.mp3?v=7fdee580d090",
+   "kb": 0
+  },
+  {
+   "t": 11,
+   "u": "images/success/scenes/training-waterfall.png?v=a5dd08d94443",
+   "kb": 0
+  },
+  {
+   "t": 11,
+   "u": "images/success/scenes/venue-debut.png?v=d2380d73411c",
+   "kb": 0
+  },
+  {
+   "t": 11,
+   "u": "images/success/scenes/home-autumn-day.png?v=a1663d245c0c",
+   "kb": 0
+  },
+  {
+   "t": 11,
+   "u": "images/success/arena/arena-hero.png?v=cb3d50e8c8de",
+   "kb": 0
+  },
+  {
+   "t": 11,
+   "u": "data/images/home-background-halloween-wide.jpg?v=393c6aedc743",
+   "kb": 0
+  },
+  {
+   "t": 11,
+   "u": "audio/bgm-sparkling-pink-overture.mp3?v=6e474b21b5d9",
+   "kb": 0
+  },
+  {
+   "t": 12,
+   "u": "audio/bgm-dear-santa.mp3?v=1d5245547349",
+   "kb": 0
+  },
+  {
+   "t": 12,
+   "u": "data/images/home-background-halloween.jpg?v=79c502aaaa1f",
+   "kb": 0
+  },
+  {
+   "t": 12,
+   "u": "audio/bgm-seasons-of-a-little-plaza.mp3?v=b75ae2e2592d",
+   "kb": 0
+  },
+  {
+   "t": 12,
+   "u": "data/images/home-background-square.jpg?v=3b63caebd592",
+   "kb": 0
+  },
+  {
+   "t": 13,
+   "u": "images/story-bg/monhero_plaza_evening.jpg?v=e6a0284956a1",
+   "kb": 0
+  },
+  {
+   "t": 13,
+   "u": "audio/bgm-event-01.mp3?v=c57069b5ad2f",
+   "kb": 0
+  },
+  {
+   "t": 13,
+   "u": "audio/bgm-dear-santa.mp3?v=1d5245547349",
+   "kb": 0
+  },
+  {
+   "t": 13,
+   "u": "images/success/issa-hakase.png",
+   "kb": 0
+  },
+  {
+   "t": 13,
+   "u": "data/images/home-background-wide.jpg?v=d2410b6b1266",
+   "kb": 0
+  },
+  {
+   "t": 14,
+   "u": "data/images/home-background-xmas-wide.jpg?v=a6fce37e2b8e",
+   "kb": 0
+  },
+  {
+   "t": 14,
+   "u": "audio/bgm-atsu-cup-theme.mp3?v=e93502c4df76",
+   "kb": 0
+  },
+  {
+   "t": 14,
+   "u": "images/home/facility-card.webp",
+   "kb": 0
+  },
+  {
+   "t": 14,
+   "u": "audio/bgm-toriko.mp3?v=3870d26f6322",
+   "kb": 0
+  },
+  {
+   "t": 14,
+   "u": "data/images/home-background.jpg?v=608588ae9147",
+   "kb": 0
+  },
+  {
+   "t": 15,
+   "u": "audio/bgm-dear-santa.mp3?v=1d5245547349",
+   "kb": 0
+  },
+  {
+   "t": 15,
+   "u": "images/story-bg/dark_void.jpg?v=6c4987dd8307",
+   "kb": 0
+  },
+  {
+   "t": 15,
+   "u": "audio/bgm-event-01.mp3?v=c57069b5ad2f",
+   "kb": 0
+  },
+  {
+   "t": 15,
+   "u": "data/images/title-screen-clean.jpg?v=f3fd870fba60",
+   "kb": 0
+  },
+  {
+   "t": 16,
+   "u": "data/images/title-screen-halloween-square.jpg?v=0c063aa9bc1b",
+   "kb": 0
+  },
+  {
+   "t": 16,
+   "u": "data/images/title-screen-halloween-wide.jpg?v=a5a04d125370",
+   "kb": 0
+  },
+  {
+   "t": 17,
+   "u": "data/images/title-screen-halloween.jpg?v=d63064f3f579",
+   "kb": 0
+  },
+  {
+   "t": 17,
+   "u": "data/images/title-screen-xmas-wide.jpg?v=f9c056f6f221",
+   "kb": 0
+  },
+  {
+   "t": 18,
+   "u": "data/images/title-screen-xmas.jpg?v=d7444964decf",
+   "kb": 0
+  },
+  {
+   "t": 19,
+   "u": "images/monster-icons/face/ark.png?v=b5e3a96b27c0",
+   "kb": 0
+  },
+  {
+   "t": 19,
+   "u": "images/monster-icons/face/arrowhead.png?v=92e7ed5fa2c1",
+   "kb": 0
+  },
+  {
+   "t": 20,
+   "u": "images/monster-icons/face/c010.png?v=42dbe96e69c5",
+   "kb": 0
+  },
+  {
+   "t": 21,
+   "u": "images/monsters/mocchi.png?v=6313d2c2226d",
+   "kb": 0
+  },
+  {
+   "t": 21,
+   "u": "images/assistant/stand-normal/myua_excited.webp",
+   "kb": 0
+  },
+  {
+   "t": 21,
+   "u": "images/enemies/jack-pose.png?v=b566f028caa6",
+   "kb": 0
+  },
+  {
+   "t": 22,
+   "u": "images/assistant/stand-normal/myua_normal.webp",
+   "kb": 0
+  },
+  {
+   "t": 22,
+   "u": "images/monster-icons/face/c011.png?v=b3722ab1b74e",
+   "kb": 0
+  },
+  {
+   "t": 22,
+   "u": "images/monsters/pixie.png?v=ecd7433b3190",
+   "kb": 0
+  },
+  {
+   "t": 22,
+   "u": "images/song-art/evans.jpg?v=33c4ea278fce",
+   "kb": 0
+  },
+  {
+   "t": 22,
+   "u": "images/story-bg/xmas_secret_passage.jpg",
+   "kb": 0
+  },
+  {
+   "t": 22,
+   "u": "images/story-bg/xmas_mirror_hall.jpg",
+   "kb": 0
+  },
+  {
+   "t": 23,
+   "u": "images/monster-icons/face/tiger.png?v=1557ff181186",
+   "kb": 0
+  },
+  {
+   "t": 23,
+   "u": "images/monster-icons/face/pixie.png?v=d33b92e39fa0",
+   "kb": 0
+  },
+  {
+   "t": 23,
+   "u": "audio/bgm-pandora-boss-remix.mp3?v=0faa4d713fdc",
+   "kb": 0
+  },
+  {
+   "t": 23,
+   "u": "images/song-art/mf-ichika-mix.jpg?v=c2ae53aa90ca",
+   "kb": 0
+  },
+  {
+   "t": 24,
+   "u": "images/monster-icons/face/c012.png?v=5722ee95967f",
+   "kb": 0
+  },
+  {
+   "t": 24,
+   "u": "images/monster-icons/face/c013.png?v=02afe2e9ef57",
+   "kb": 0
+  },
+  {
+   "t": 25,
+   "u": "images/monster-icons/face/c014.png?v=4ee1ce8f7085",
+   "kb": 0
+  },
+  {
+   "t": 26,
+   "u": "images/monster-icons/face/c015.png?v=0eddb061d2fd",
+   "kb": 0
+  },
+  {
+   "t": 27,
+   "u": "images/monster-icons/face/c016.png?v=c58049c89c0a",
+   "kb": 0
+  },
+  {
+   "t": 27,
+   "u": "images/monster-icons/face/c017.png?v=d1de20f8a221",
+   "kb": 0
+  },
+  {
+   "t": 28,
+   "u": "images/monster-icons/face/c018.png?v=12c34f21808e",
+   "kb": 0
+  },
+  {
+   "t": 29,
+   "u": "images/monster-icons/face/c019.png?v=acd3ad2ca397",
+   "kb": 0
+  },
+  {
+   "t": 29,
+   "u": "images/monster-icons/face/c020.png?v=12bdba21a409",
+   "kb": 0
+  },
+  {
+   "t": 30,
+   "u": "images/monster-icons/face/c032.png?v=ca64158c5e7b",
+   "kb": 0
+  },
+  {
+   "t": 31,
+   "u": "images/monster-icons/face/c033.png?v=20db388e2920",
+   "kb": 0
+  },
+  {
+   "t": 31,
+   "u": "images/monster-icons/face/c034.png?v=ec1be7dcb7a6",
+   "kb": 0
+  },
+  {
+   "t": 32,
+   "u": "images/monster-icons/face/ark.png?v=b5e3a96b27c0",
+   "kb": 0
+  },
+  {
+   "t": 32,
+   "u": "images/monsters/ark.png?v=a9dce68b24d4",
+   "kb": 0
+  },
+  {
+   "t": 32,
+   "u": "images/success/arena/arena-hero.png",
+   "kb": 0
+  },
+  {
+   "t": 32,
+   "u": "images/monster-icons/face/undine.png?v=fe1ba930173b",
+   "kb": 0
+  },
+  {
+   "t": 32,
+   "u": "images/monster-icons/face/c035.png?v=895f6b37c7db",
+   "kb": 0
+  },
+  {
+   "t": 35,
+   "u": "audio/bgm-almagest.mp3?v=38b066f6627f",
+   "kb": 0
+  },
+  {
+   "t": 45,
+   "u": "images/song-art/almagest.jpg?v=334001de7163",
+   "kb": 0
+  },
+  {
+   "t": 45,
+   "u": "images/monster-icons/face/c036.png?v=cb3c4f4a19a6",
+   "kb": 0
+  },
+  {
+   "t": 45,
+   "u": "images/success/arena/arena-hero.png",
+   "kb": 0
+  },
+  {
+   "t": 45,
+   "u": "images/fx/battle/slash-cyan.webp",
+   "kb": 0
+  },
+  {
+   "t": 45,
+   "u": "images/fx/battle/sparkle-cyan.webp",
+   "kb": 0
+  },
+  {
+   "t": 45,
+   "u": "images/fx/battle/sparkle-pink.webp",
+   "kb": 0
+  },
+  {
+   "t": 45,
+   "u": "audio/se-ms-big-rise.mp3?v=4d1f4de5bc34",
+   "kb": 0
+  },
+  {
+   "t": 45,
+   "u": "audio/se-ms-kiki-charge.mp3?v=efbad691f5f6",
+   "kb": 0
+  },
+  {
+   "t": 45,
+   "u": "images/monster-icons/face/c037.png?v=9fcfee53438b",
+   "kb": 0
+  },
+  {
+   "t": 46,
+   "u": "audio/se-ms-slash-l.mp3?v=6f7ea094393b",
+   "kb": 0
+  },
+  {
+   "t": 46,
+   "u": "images/monster-icons/face/c038.png?v=4eaeb9ce0c27",
+   "kb": 0
+  },
+  {
+   "t": 46,
+   "u": "audio/se-raid-boom.mp3?v=a3fa2d5cfa16",
+   "kb": 0
+  },
+  {
+   "t": 46,
+   "u": "audio/se-bt-blade-2.mp3?v=e8e24a090a2a",
+   "kb": 0
+  },
+  {
+   "t": 46,
+   "u": "audio/se-bt-card-pick.mp3?v=0430ecc6a8e0",
+   "kb": 0
+  },
+  {
+   "t": 47,
+   "u": "audio/se-ms-big-boom.mp3?v=b212bf5b3a7e",
+   "kb": 0
+  },
+  {
+   "t": 47,
+   "u": "images/monster-icons/face/c039.png?v=a42c3f14dd98",
+   "kb": 0
+  },
+  {
+   "t": 47,
+   "u": "images/monster-icons/face/c040.png?v=c09a8d93ef8e",
+   "kb": 0
+  },
+  {
+   "t": 48,
+   "u": "images/monster-icons/face/c041.png?v=e5b9e37dddf1",
+   "kb": 0
+  },
+  {
+   "t": 49,
+   "u": "images/monster-icons/face/c042.png?v=9331e5dd8316",
+   "kb": 0
+  },
+  {
+   "t": 49,
+   "u": "images/monster-icons/face/c043.png?v=656a46dd72a0",
+   "kb": 0
+  },
+  {
+   "t": 61,
+   "u": "images/success/arena/arena-hero.png",
+   "kb": 0
+  },
+  {
+   "t": 61,
+   "u": "images/monster-icons/face/c044.png?v=8c4395c28bd3",
+   "kb": 0
+  },
+  {
+   "t": 62,
+   "u": "images/monster-icons/face/c045.png?v=cbe99cc190ae",
+   "kb": 0
+  },
+  {
+   "t": 63,
+   "u": "images/monster-icons/face/c051.png?v=4853c5670318",
+   "kb": 0
+  },
+  {
+   "t": 64,
+   "u": "images/monster-icons/face/c052.png?v=6b18c1fd8234",
+   "kb": 0
+  },
+  {
+   "t": 64,
+   "u": "images/monster-icons/face/c053.png?v=b662c2469e1b",
+   "kb": 0
+  },
+  {
+   "t": 65,
+   "u": "images/monster-icons/face/c054.png?v=3963d6c624b6",
+   "kb": 0
+  },
+  {
+   "t": 66,
+   "u": "images/monster-icons/face/c055.png?v=a71918e0b84b",
+   "kb": 0
+  },
+  {
+   "t": 77,
+   "u": "images/success/arena/arena-hero.png",
+   "kb": 0
+  },
+  {
+   "t": 77,
+   "u": "images/fx/battle/flame-swirl.webp",
+   "kb": 0
+  },
+  {
+   "t": 77,
+   "u": "audio/se-bt-magic-cast.mp3?v=0d6f9290459c",
+   "kb": 0
+  },
+  {
+   "t": 77,
+   "u": "images/monster-icons/face/c056.png?v=ed4aac02295a",
+   "kb": 0
+  },
+  {
+   "t": 77,
+   "u": "audio/se-raid-whoosh.mp3?v=d741752e2574",
+   "kb": 0
+  },
+  {
+   "t": 78,
+   "u": "images/monster-icons/face/c057.png?v=13230681ef1d",
+   "kb": 0
+  },
+  {
+   "t": 78,
+   "u": "audio/se-bt-guard.mp3?v=4974ffcaffb4",
+   "kb": 0
+  },
+  {
+   "t": 79,
+   "u": "images/monster-icons/face/c058.png?v=3bfcaaa0ceaf",
+   "kb": 0
+  },
+  {
+   "t": 79,
+   "u": "audio/se-ms-strike-s.mp3?v=5323808ea091",
+   "kb": 0
+  },
+  {
+   "t": 79,
+   "u": "images/monster-icons/face/c059.png?v=106d33ba40e0",
+   "kb": 0
+  },
+  {
+   "t": 80,
+   "u": "images/monster-icons/face/c060.png?v=7b1d704aac06",
+   "kb": 0
+  },
+  {
+   "t": 81,
+   "u": "images/monster-icons/face/c061.png?v=920ea9e836ad",
+   "kb": 0
+  },
+  {
+   "t": 81,
+   "u": "images/monster-icons/face/c062.png?v=07f17eb1dfee",
+   "kb": 0
+  },
+  {
+   "t": 92,
+   "u": "images/success/arena/arena-hero.png",
+   "kb": 0
+  },
+  {
+   "t": 92,
+   "u": "images/fx/battle/holy-glow.webp",
+   "kb": 0
+  },
+  {
+   "t": 92,
+   "u": "audio/se-ms-cut-rise.mp3?v=3c1b180bb900",
+   "kb": 0
+  },
+  {
+   "t": 93,
+   "u": "images/monster-icons/face/c063.png?v=c15a3b0c53cf",
+   "kb": 0
+  },
+  {
+   "t": 93,
+   "u": "audio/se-bt-holy-hit.mp3?v=116d7a9da6ac",
+   "kb": 0
+  },
+  {
+   "t": 94,
+   "u": "images/monster-icons/face/c064.png?v=59768761cc69",
+   "kb": 0
+  },
+  {
+   "t": 94,
+   "u": "images/monster-icons/face/c065.png?v=c0a6301e2c2a",
+   "kb": 0
+  },
+  {
+   "t": 95,
+   "u": "images/monster-icons/face/c068.png?v=28540c759b9f",
+   "kb": 0
+  },
+  {
+   "t": 96,
+   "u": "images/monster-icons/face/centaur.png?v=90c8aff29500",
+   "kb": 0
+  },
+  {
+   "t": 96,
+   "u": "images/monster-icons/face/colorpandora.png?v=5b510b687438",
+   "kb": 0
+  },
+  {
+   "t": 97,
+   "u": "images/monster-icons/face/dino.png?v=49ae7bf49bd7",
+   "kb": 0
+  },
+  {
+   "t": 97,
+   "u": "images/monster-icons/face/dragon.png?v=411efc44bf8a",
+   "kb": 0
+  },
+  {
+   "t": 98,
+   "u": "images/monster-icons/face/suezo.png?v=696938ca7d63",
+   "kb": 0
+  },
+  {
+   "t": 98,
+   "u": "images/monsters/suezo.png?v=979846ef01a1",
+   "kb": 0
+  },
+  {
+   "t": 98,
+   "u": "images/monster-icons/face/dreamy.png?v=ff318780a036",
+   "kb": 0
+  },
+  {
+   "t": 99,
+   "u": "images/monster-icons/face/durahan.png?v=475b35a2e468",
+   "kb": 0
+  },
+  {
+   "t": 99,
+   "u": "images/monster-icons/face/eiki.png?v=9605be0feb75",
+   "kb": 0
+  },
+  {
+   "t": 100,
+   "u": "images/monster-icons/face/gali.png?v=a793d773b628",
+   "kb": 0
+  },
+  {
+   "t": 102,
+   "u": "images/monster-icons/face/ghost.png?v=fdbc8d32d2cd",
+   "kb": 0
+  },
+  {
+   "t": 102,
+   "u": "audio/bgm-rpg.mp3?v=36abe34289f9",
+   "kb": 0
+  },
+  {
+   "t": 112,
+   "u": "images/song-art/rpg.jpg?v=00a0d7cf8a5d",
+   "kb": 0
+  },
+  {
+   "t": 112,
+   "u": "images/success/arena/arena-hero.png",
+   "kb": 0
+  },
+  {
+   "t": 113,
+   "u": "images/monster-icons/face/henger.png?v=0485ba6e277c",
+   "kb": 0
+  },
+  {
+   "t": 113,
+   "u": "images/monster-icons/face/iblis.png?v=bdd570ce943a",
+   "kb": 0
+  },
+  {
+   "t": 114,
+   "u": "images/monster-icons/face/illumine.png?v=68f84dc1972f",
+   "kb": 0
+  },
+  {
+   "t": 115,
+   "u": "images/monster-icons/face/jell.png?v=f775b1f7a7c9",
+   "kb": 0
+  },
+  {
+   "t": 115,
+   "u": "images/monster-icons/face/joker.png?v=44f6f8edaccc",
+   "kb": 0
+  },
+  {
+   "t": 116,
+   "u": "images/monster-icons/face/kenshi-mocchi.png?v=fed887e4c278",
+   "kb": 0
+  },
+  {
+   "t": 117,
+   "u": "images/monster-icons/face/kuromy.png?v=29d41f754746",
+   "kb": 0
+  },
+  {
+   "t": 128,
+   "u": "images/success/arena/arena-hero.png",
+   "kb": 0
+  },
+  {
+   "t": 128,
+   "u": "images/monster-icons/face/kyubi.png?v=6648b970a72f",
+   "kb": 0
+  },
+  {
+   "t": 129,
+   "u": "images/monster-icons/face/mel-whip.png?v=a4f626c0fde8",
+   "kb": 0
+  },
+  {
+   "t": 129,
+   "u": "images/monster-icons/face/melody.png?v=95bbe06158e4",
+   "kb": 0
+  },
+  {
+   "t": 130,
+   "u": "images/monster-icons/face/metalner.png?v=ac30798baf9a",
+   "kb": 0
+  },
+  {
+   "t": 131,
+   "u": "images/monster-icons/face/mew.png?v=8c5f6a06b720",
+   "kb": 0
+  },
+  {
+   "t": 132,
+   "u": "images/monster-icons/face/mia.png?v=35b65c9e07c6",
+   "kb": 0
+  },
+  {
+   "t": 132,
+   "u": "images/monster-icons/face/mitarashi.png?v=36f1cf509e8e",
+   "kb": 0
+  },
+  {
+   "t": 143,
+   "u": "images/success/arena/arena-hero.png",
+   "kb": 0
+  },
+  {
+   "t": 144,
+   "u": "images/monster-icons/face/naga.png?v=3e34d760941f",
+   "kb": 0
+  },
+  {
+   "t": 144,
+   "u": "images/monster-icons/face/orihime.png?v=887beb2d000f",
+   "kb": 0
+  },
+  {
+   "t": 145,
+   "u": "images/monster-icons/face/pandora-angel.png?v=4b62f08ab824",
+   "kb": 0
+  },
+  {
+   "t": 146,
+   "u": "images/monster-icons/face/pandora-devil.png?v=7fe2b50d9912",
+   "kb": 0
+  },
+  {
+   "t": 146,
+   "u": "images/monster-icons/face/phoenix.png?v=7e70faa2de7a",
+   "kb": 0
+  },
+  {
+   "t": 147,
+   "u": "images/monster-icons/face/plant.png?v=b79e75dedc41",
+   "kb": 0
+  },
+  {
+   "t": 157,
+   "u": "images/success/arena/arena-hero.png",
+   "kb": 0
+  },
+  {
+   "t": 158,
+   "u": "images/monster-icons/face/santa-black.png?v=3ad422e65fff",
+   "kb": 0
+  },
+  {
+   "t": 159,
+   "u": "images/monster-icons/face/santa-red.png?v=53584cd9af4b",
+   "kb": 0
+  },
+  {
+   "t": 160,
+   "u": "images/monster-icons/face/snegurochka.png?v=31dc864654c1",
+   "kb": 0
+  },
+  {
+   "t": 161,
+   "u": "images/monster-icons/face/spooky.png?v=2c047a771ffe",
+   "kb": 0
+  },
+  {
+   "t": 162,
+   "u": "images/monster-icons/face/worm.png?v=2edd20512375",
+   "kb": 0
+  },
+  {
+   "t": 172,
+   "u": "images/success/arena/arena-hero.png",
+   "kb": 0
+  },
+  {
+   "t": 173,
+   "u": "images/monster-icons/face/yaobikuni.png?v=32838d8bdd5a",
+   "kb": 0
+  },
+  {
+   "t": 174,
+   "u": "images/monster-icons/face/yggdrasil.png?v=32b08d1fc0cd",
+   "kb": 0
+  },
+  {
+   "t": 175,
+   "u": "images/monster-icons/face/zan.png?v=b4a2ad9cdd58",
+   "kb": 0
+  },
+  {
+   "t": 175,
+   "u": "images/monster-icons/face/zilla.png?v=baa8882d641e",
+   "kb": 0
+  },
+  {
+   "t": 176,
+   "u": "images/monster-icons/tiger.png?v=4519062c1312",
+   "kb": 0
+  },
+  {
+   "t": 177,
+   "u": "images/ui/boot-mocchi-walk.webp?v=eed6b8765eab",
+   "kb": 0
+  },
+  {
+   "t": 188,
+   "u": "images/success/arena/arena-hero.png",
+   "kb": 0
+  },
+  {
+   "t": 188,
+   "u": "images/fx/battle/thunder-ball.webp",
+   "kb": 0
+  },
+  {
+   "t": 188,
+   "u": "images/monsters/gali.png?v=802cb6ce6f64",
+   "kb": 0
+  },
+  {
+   "t": 189,
+   "u": "images/monsters/dino.png?v=ac797293f479",
+   "kb": 0
+  },
+  {
+   "t": 190,
+   "u": "images/monsters/naga.png?v=07114a6c8886",
+   "kb": 0
+  },
+  {
+   "t": 191,
+   "u": "images/monsters/phoenix.png?v=c9a5b27b642f",
+   "kb": 0
+  },
+  {
+   "t": 192,
+   "u": "images/monsters/jell.png?v=7d1a439b82e5",
+   "kb": 0
+  },
+  {
+   "t": 192,
+   "u": "images/monsters/henger.png?v=87f6df286ad0",
+   "kb": 0
+  },
+  {
+   "t": 203,
+   "u": "images/success/arena/arena-hero.png",
+   "kb": 0
+  },
+  {
+   "t": 204,
+   "u": "images/monsters/mew.png?v=ade472351a21",
+   "kb": 0
+  },
+  {
+   "t": 204,
+   "u": "images/monsters/worm.png?v=ea6dcafd645b",
+   "kb": 0
+  },
+  {
+   "t": 205,
+   "u": "images/monsters/dragon.png?v=3c00722a5a78",
+   "kb": 0
+  },
+  {
+   "t": 206,
+   "u": "images/monsters/zilla.png?v=1d39343cc42d",
+   "kb": 0
+  },
+  {
+   "t": 206,
+   "u": "images/monsters/metalner.png?v=a975f4a4dee2",
+   "kb": 0
+  },
+  {
+   "t": 207,
+   "u": "images/monsters/joker.png?v=6b89ffd17807",
+   "kb": 0
+  },
+  {
+   "t": 208,
+   "u": "images/monsters/arrowhead.png?v=64f1d371ad4d",
+   "kb": 0
+  },
+  {
+   "t": 208,
+   "u": "images/monsters/centaur.png?v=55e31863fe99",
+   "kb": 0
+  },
+  {
+   "t": 209,
+   "u": "images/monsters/colorpandora.png?v=9deee820503c",
+   "kb": 0
+  },
+  {
+   "t": 209,
+   "u": "images/monsters/durahan.png?v=9cbb4a00954c",
+   "kb": 0
+  },
+  {
+   "t": 211,
+   "u": "images/monsters/c051.png?v=c0a0df62c4f7",
+   "kb": 0
+  },
+  {
+   "t": 213,
+   "u": "images/monsters/c052.png?v=ef445601b28a",
+   "kb": 0
+  },
+  {
+   "t": 213,
+   "u": "audio/bgm-evans.mp3?v=37c5c9e21113",
+   "kb": 0
+  },
+  {
+   "t": 223,
+   "u": "images/monsters/c053.png?v=ffa75a7fabaa",
+   "kb": 0
+  },
+  {
+   "t": 224,
+   "u": "images/success/arena/arena-hero.png",
+   "kb": 0
+  },
+  {
+   "t": 224,
+   "u": "images/monsters/c054.png?v=94f20e8b1d54",
+   "kb": 0
+  },
+  {
+   "t": 225,
+   "u": "images/monsters/c055.png?v=ce688625bfa6",
+   "kb": 0
+  },
+  {
+   "t": 225,
+   "u": "audio/se-bt-dark-hit.mp3?v=e178e64e7628",
+   "kb": 0
+  },
+  {
+   "t": 225,
+   "u": "images/monsters/c056.png?v=56ec6e0a965c",
+   "kb": 0
+  },
+  {
+   "t": 226,
+   "u": "images/monsters/c057.png?v=7ab1f75096ae",
+   "kb": 0
+  },
+  {
+   "t": 227,
+   "u": "images/monsters/c058.png?v=596afc1e78b0",
+   "kb": 0
+  },
+  {
+   "t": 227,
+   "u": "images/monsters/c059.png?v=1964b2187f85",
+   "kb": 0
+  },
+  {
+   "t": 228,
+   "u": "images/monsters/c060.png?v=6c8364b880c5",
+   "kb": 0
+  },
+  {
+   "t": 240,
+   "u": "images/success/arena/arena-hero.png",
+   "kb": 0
+  },
+  {
+   "t": 244,
+   "u": "images/monsters/c061.png?v=4e015080a484",
+   "kb": 0
+  },
+  {
+   "t": 245,
+   "u": "images/monsters/c062.png?v=090cdd583324",
+   "kb": 0
+  },
+  {
+   "t": 246,
+   "u": "images/monsters/c063.png?v=97693bd14c3a",
+   "kb": 0
+  },
+  {
+   "t": 258,
+   "u": "images/success/arena/arena-hero.png",
+   "kb": 0
+  },
+  {
+   "t": 262,
+   "u": "images/monsters/c064.png?v=7e039c580e69",
+   "kb": 0
+  },
+  {
+   "t": 274,
+   "u": "images/monsters/c065.png?v=651de4a99a0b",
+   "kb": 0
+  },
+  {
+   "t": 274,
+   "u": "images/success/arena/arena-hero.png",
+   "kb": 0
+  },
+  {
+   "t": 275,
+   "u": "images/monsters/c010.png?v=e53142331a97",
+   "kb": 0
+  },
+  {
+   "t": 276,
+   "u": "images/monsters/c011.png?v=44e731f843ea",
+   "kb": 0
+  },
+  {
+   "t": 276,
+   "u": "images/monsters/c012.png?v=38661b85c0b6",
+   "kb": 0
+  },
+  {
+   "t": 277,
+   "u": "images/monsters/c013.png?v=fca923cd46e8",
+   "kb": 0
+  },
+  {
+   "t": 278,
+   "u": "images/monsters/c014.png?v=dde0b6c82d78",
+   "kb": 0
+  },
+  {
+   "t": 278,
+   "u": "images/monsters/c015.png?v=8a8916e3668f",
+   "kb": 0
+  },
+  {
+   "t": 292,
+   "u": "images/success/arena/arena-hero.png",
+   "kb": 0
+  },
+  {
+   "t": 295,
+   "u": "images/monsters/c016.png?v=197d7b651aea",
+   "kb": 0
+  },
+  {
+   "t": 296,
+   "u": "images/monsters/c017.png?v=13408279524c",
+   "kb": 0
+  },
+  {
+   "t": 296,
+   "u": "images/monsters/c018.png?v=47a9f8c64bb3",
+   "kb": 0
+  },
+  {
+   "t": 309,
+   "u": "images/success/arena/arena-hero.png",
+   "kb": 0
+  },
+  {
+   "t": 313,
+   "u": "images/monsters/c019.png?v=2ca0d628318e",
+   "kb": 0
+  },
+  {
+   "t": 324,
+   "u": "images/success/arena/arena-hero.png",
+   "kb": 0
+  },
+  {
+   "t": 325,
+   "u": "images/monsters/c020.png?v=81b9fd3f3ec0",
+   "kb": 0
+  },
+  {
+   "t": 325,
+   "u": "images/monsters/c032.png?v=5b63d78632ff",
+   "kb": 0
+  },
+  {
+   "t": 326,
+   "u": "images/monsters/c033.png?v=6640e061ae35",
+   "kb": 0
+  },
+  {
+   "t": 327,
+   "u": "images/monsters/c034.png?v=994f5cc54350",
+   "kb": 0
+  },
+  {
+   "t": 327,
+   "u": "images/monsters/c035.png?v=eb9c14059560",
+   "kb": 0
+  },
+  {
+   "t": 328,
+   "u": "images/monsters/c036.png?v=d592da5899f7",
+   "kb": 0
+  },
+  {
+   "t": 329,
+   "u": "images/monsters/c037.png?v=8479c3319aac",
+   "kb": 0
+  },
+  {
+   "t": 341,
+   "u": "images/success/arena/arena-hero.png",
+   "kb": 0
+  },
+  {
+   "t": 345,
+   "u": "images/monsters/c038.png?v=8819b3a3dcdd",
+   "kb": 0
+  },
+  {
+   "t": 346,
+   "u": "images/monsters/c039.png?v=9dfd1759dd1a",
+   "kb": 0
+  },
+  {
+   "t": 347,
+   "u": "images/monsters/c040.png?v=143432d34282",
+   "kb": 0
+  },
+  {
+   "t": 358,
+   "u": "images/success/arena/arena-hero.png",
+   "kb": 0
+  },
+  {
+   "t": 358,
+   "u": "images/monsters/c041.png?v=1ca881589d31",
+   "kb": 0
+  },
+  {
+   "t": 359,
+   "u": "images/monsters/c042.png?v=e5a483c55e02",
+   "kb": 0
+  },
+  {
+   "t": 360,
+   "u": "images/monsters/c043.png?v=71b585e27dc5",
+   "kb": 0
+  },
+  {
+   "t": 361,
+   "u": "images/monsters/c044.png?v=997468609578",
+   "kb": 0
+  },
+  {
+   "t": 362,
+   "u": "images/monsters/c045.png?v=86b2b98d136d",
+   "kb": 0
+  },
+  {
+   "t": 364,
+   "u": "images/monsters/c068.png?v=e734038101df",
+   "kb": 0
+  },
+  {
+   "t": 374,
+   "u": "images/success/arena/arena-hero.png",
+   "kb": 0
+  },
+  {
+   "t": 375,
+   "u": "images/card-battle/s/001.jpg?v=995bf2c73a3a",
+   "kb": 0
+  },
+  {
+   "t": 376,
+   "u": "images/card-battle/s/002.jpg?v=601a582a06fa",
+   "kb": 0
+  },
+  {
+   "t": 376,
+   "u": "images/card-battle/s/003.jpg?v=601e2af3fe8c",
+   "kb": 0
+  },
+  {
+   "t": 377,
+   "u": "images/card-battle/s/004.jpg?v=e4170564408a",
+   "kb": 0
+  },
+  {
+   "t": 378,
+   "u": "images/card-battle/s/005.jpg?v=01c4858a8fc7",
+   "kb": 0
+  },
+  {
+   "t": 378,
+   "u": "images/card-battle/s/006.jpg?v=911b08a4f934",
+   "kb": 0
+  },
+  {
+   "t": 391,
+   "u": "images/success/arena/arena-hero.png",
+   "kb": 0
+  },
+  {
+   "t": 395,
+   "u": "images/card-battle/s/007.jpg?v=15247aefee3e",
+   "kb": 0
+  },
+  {
+   "t": 395,
+   "u": "images/card-battle/s/008.jpg?v=18910d0cb29a",
+   "kb": 0
+  },
+  {
+   "t": 408,
+   "u": "images/success/arena/arena-hero.png",
+   "kb": 0
+  },
+  {
+   "t": 412,
+   "u": "images/card-battle/s/009.jpg?v=7cc4e962de6e",
+   "kb": 0
+  },
+  {
+   "t": 413,
+   "u": "images/card-battle/s/010.jpg?v=74900137f73d",
+   "kb": 0
+  },
+  {
+   "t": 424,
+   "u": "images/success/arena/arena-hero.png",
+   "kb": 0
+  },
+  {
+   "t": 424,
+   "u": "images/card-battle/s/011.jpg?v=b7746761533a",
+   "kb": 0
+  },
+  {
+   "t": 425,
+   "u": "images/card-battle/s/012.jpg?v=c86c6d5ab1ef",
+   "kb": 0
+  },
+  {
+   "t": 425,
+   "u": "images/card-battle/s/013.jpg?v=fa4a790c68ba",
+   "kb": 0
+  },
+  {
+   "t": 426,
+   "u": "images/card-battle/s/014.jpg?v=471cdf3a1f69",
+   "kb": 0
+  },
+  {
+   "t": 427,
+   "u": "images/card-battle/s/015.jpg?v=978b13dfcbd6",
+   "kb": 0
+  },
+  {
+   "t": 427,
+   "u": "images/card-battle/s/016.jpg?v=d1e62976cd46",
+   "kb": 0
+  },
+  {
+   "t": 428,
+   "u": "images/card-battle/s/017.jpg?v=4fca1d395a66",
+   "kb": 0
+  },
+  {
+   "t": 442,
+   "u": "images/success/arena/arena-hero.png",
+   "kb": 0
+  },
+  {
+   "t": 444,
+   "u": "images/card-battle/s/018.jpg?v=b97eb12768df",
+   "kb": 0
+  },
+  {
+   "t": 445,
+   "u": "images/card-battle/s/019.jpg?v=f23aa4c5ddaa",
+   "kb": 0
+  },
+  {
+   "t": 446,
+   "u": "images/card-battle/s/020.jpg?v=ba70c44e437c",
+   "kb": 0
+  },
+  {
+   "t": 446,
+   "u": "images/card-battle/s/021.jpg?v=8b5df01dd5ec",
+   "kb": 0
+  },
+  {
+   "t": 447,
+   "u": "images/card-battle/s/022.jpg?v=1fd27a62c915",
+   "kb": 0
+  },
+  {
+   "t": 448,
+   "u": "images/card-battle/s/023.jpg?v=582b16f59c3f",
+   "kb": 0
+  },
+  {
+   "t": 448,
+   "u": "images/card-battle/s/024.jpg?v=5952e0da8546",
+   "kb": 0
+  },
+  {
+   "t": 449,
+   "u": "images/card-battle/s/025.jpg?v=7f49d1690b52",
+   "kb": 0
+  },
+  {
+   "t": 449,
+   "u": "images/card-battle/s/026.jpg?v=1e101aea9cf8",
+   "kb": 0
+  },
+  {
+   "t": 450,
+   "u": "images/card-battle/s/027.jpg?v=e25a96887d20",
+   "kb": 0
+  },
+  {
+   "t": 451,
+   "u": "images/card-battle/s/028.jpg?v=4ae2288a0aa4",
+   "kb": 0
+  },
+  {
+   "t": 452,
+   "u": "images/card-battle/s/029.jpg?v=a69760ff83a8",
+   "kb": 0
+  },
+  {
+   "t": 452,
+   "u": "images/card-battle/s/030.jpg?v=9b48b284699b",
+   "kb": 0
+  },
+  {
+   "t": 453,
+   "u": "images/card-battle/s/031.jpg?v=4c571b964804",
+   "kb": 0
+  },
+  {
+   "t": 454,
+   "u": "images/card-battle/s/032.jpg?v=e9232049d66f",
+   "kb": 0
+  },
+  {
+   "t": 454,
+   "u": "images/card-battle/s/033.jpg?v=d702ac86228d",
+   "kb": 0
+  },
+  {
+   "t": 455,
+   "u": "images/card-battle/s/034.jpg?v=a63fe4299ca6",
+   "kb": 0
+  },
+  {
+   "t": 455,
+   "u": "images/monster-icons/face/ham.png?v=fbe8e4f70214",
+   "kb": 0
+  },
+  {
+   "t": 455,
+   "u": "images/monsters/ham.png?v=106321d09a72",
+   "kb": 0
+  },
+  {
+   "t": 455,
+   "u": "images/success/arena/arena-hero.png",
+   "kb": 0
+  },
+  {
+   "t": 455,
+   "u": "images/card-battle/s/035.jpg?v=a58b4b57f9e3",
+   "kb": 0
+  },
+  {
+   "t": 457,
+   "u": "images/card-battle/s/036.jpg?v=04b5ab8e28de",
+   "kb": 0
+  },
+  {
+   "t": 457,
+   "u": "audio/bgm-coconatsu.mp3?v=63ff958bcb28",
+   "kb": 0
+  },
+  {
+   "t": 468,
+   "u": "images/success/arena/arena-hero.png",
+   "kb": 0
+  },
+  {
+   "t": 468,
+   "u": "images/card-battle/s/037.jpg?v=1e742b6a558e",
+   "kb": 0
+  },
+  {
+   "t": 469,
+   "u": "images/card-battle/s/038.jpg?v=a626f62ac18a",
+   "kb": 0
+  },
+  {
+   "t": 469,
+   "u": "images/card-battle/s/039.jpg?v=f5fda92a55a8",
+   "kb": 0
+  },
+  {
+   "t": 471,
+   "u": "images/card-battle/s/040.jpg?v=9e5d21774e6d",
+   "kb": 0
+  },
+  {
+   "t": 472,
+   "u": "images/card-battle/s/041.jpg?v=e8ae0a54ab95",
+   "kb": 0
+  },
+  {
+   "t": 482,
+   "u": "images/song-art/coconatsu.jpg?v=16c0d28d702d",
+   "kb": 0
+  },
+  {
+   "t": 483,
+   "u": "images/success/arena/arena-hero.png",
+   "kb": 0
+  },
+  {
+   "t": 483,
+   "u": "images/card-battle/s/042.jpg?v=424ab237916f",
+   "kb": 0
+  },
+  {
+   "t": 484,
+   "u": "images/card-battle/s/043.jpg?v=388959a9c2d5",
+   "kb": 0
+  },
+  {
+   "t": 485,
+   "u": "images/card-battle/s/044.jpg?v=571e33d2029e",
+   "kb": 0
+  },
+  {
+   "t": 485,
+   "u": "images/card-battle/s/045.jpg?v=e8273632a629",
+   "kb": 0
+  },
+  {
+   "t": 486,
+   "u": "images/card-battle/s/046.jpg?v=60a437648c76",
+   "kb": 0
+  },
+  {
+   "t": 487,
+   "u": "images/card-battle/s/047.jpg?v=6c084986645b",
+   "kb": 0
+  },
+  {
+   "t": 498,
+   "u": "images/success/arena/arena-hero.png",
+   "kb": 0
+  },
+  {
+   "t": 498,
+   "u": "images/card-battle/s/048.jpg?v=0672e4a807f5",
+   "kb": 0
+  },
+  {
+   "t": 499,
+   "u": "images/card-battle/s/049.jpg?v=e861842f6d15",
+   "kb": 0
+  },
+  {
+   "t": 499,
+   "u": "images/card-battle/s/050.jpg?v=7dedb04f50b6",
+   "kb": 0
+  },
+  {
+   "t": 501,
+   "u": "images/card-battle/s/051.jpg?v=f7b15c853810",
+   "kb": 0
+  },
+  {
+   "t": 501,
+   "u": "images/card-battle/s/052.jpg?v=3cd1d332ff8c",
+   "kb": 0
+  },
+  {
+   "t": 502,
+   "u": "images/card-battle/s/053.jpg?v=04a063408c54",
+   "kb": 0
+  },
+  {
+   "t": 513,
+   "u": "images/success/arena/arena-hero.png",
+   "kb": 0
+  },
+  {
+   "t": 514,
+   "u": "images/card-battle/s/054.jpg?v=8f73264c86d1",
+   "kb": 0
+  },
+  {
+   "t": 515,
+   "u": "images/card-battle/s/055.jpg?v=b3b9cf36fa49",
+   "kb": 0
+  },
+  {
+   "t": 515,
+   "u": "images/card-battle/s/056.jpg?v=6be309f540c9",
+   "kb": 0
+  },
+  {
+   "t": 516,
+   "u": "images/card-battle/s/057.jpg?v=118692b39fd5",
+   "kb": 0
+  },
+  {
+   "t": 516,
+   "u": "images/card-battle/s/058.jpg?v=b22d4e22008d",
+   "kb": 0
+  },
+  {
+   "t": 517,
+   "u": "images/card-battle/s/059.jpg?v=94eaed8144d8",
+   "kb": 0
+  },
+  {
+   "t": 518,
+   "u": "images/card-battle/s/060.jpg?v=96e1d7bdd034",
+   "kb": 0
+  },
+  {
+   "t": 518,
+   "u": "images/card-battle/s/061.jpg?v=cf71308a68d9",
+   "kb": 0
+  },
+  {
+   "t": 519,
+   "u": "images/monsters/bq-mimic.png?v=ef85592c814a",
+   "kb": 0
+  },
+  {
+   "t": 519,
+   "u": "images/card-battle/s/062.jpg?v=da465260f7b9",
+   "kb": 0
+  },
+  {
+   "t": 520,
+   "u": "images/card-battle/s/063.jpg?v=8d7b23205dae",
+   "kb": 0
+  },
+  {
+   "t": 521,
+   "u": "images/card-battle/s/064.jpg?v=fa227a24ee81",
+   "kb": 0
+  },
+  {
+   "t": 522,
+   "u": "images/card-battle/s/065.jpg?v=01f9ee5d4d48",
+   "kb": 0
+  },
+  {
+   "t": 523,
+   "u": "audio/bgm-battle-5.mp3?v=a911ffe142ba",
+   "kb": 0
+  },
+  {
+   "t": 534,
+   "u": "images/song-art/battle-5.jpg?v=c98d8edcec3a",
+   "kb": 0
+  },
+  {
+   "t": 534,
+   "u": "images/success/arena/arena-hero.png",
+   "kb": 0
+  },
+  {
+   "t": 538,
+   "u": "images/card-battle/s/066.jpg?v=11a53ef07948",
+   "kb": 0
+  },
+  {
+   "t": 550,
+   "u": "images/success/arena/arena-hero.png",
+   "kb": 0
+  },
+  {
+   "t": 550,
+   "u": "images/card-battle/s/067.jpg?v=dbd733783d6a",
+   "kb": 0
+  },
+  {
+   "t": 551,
+   "u": "images/card-battle/s/068.jpg?v=0a7a59013718",
+   "kb": 0
+  },
+  {
+   "t": 552,
+   "u": "images/card-battle/s/069.jpg?v=7528adcea88d",
+   "kb": 0
+  },
+  {
+   "t": 553,
+   "u": "images/card-battle/s/070.jpg?v=d2b89aa8e88d",
+   "kb": 0
+  },
+  {
+   "t": 553,
+   "u": "images/card-battle/s/071.jpg?v=f8399f593cf8",
+   "kb": 0
+  },
+  {
+   "t": 554,
+   "u": "images/card-battle/s/072.jpg?v=6aa22b461bc6",
+   "kb": 0
+  },
+  {
+   "t": 555,
+   "u": "images/card-battle/s/073.jpg?v=ea3ef946de3b",
+   "kb": 0
+  },
+  {
+   "t": 565,
+   "u": "images/success/arena/arena-hero.png",
+   "kb": 0
+  },
+  {
+   "t": 566,
+   "u": "images/card-battle/s/074.jpg?v=d303cf135643",
+   "kb": 0
+  },
+  {
+   "t": 567,
+   "u": "images/card-battle/s/075.jpg?v=182f193cbac0",
+   "kb": 0
+  },
+  {
+   "t": 568,
+   "u": "images/card-battle/s/076.jpg?v=58d7b4ecf584",
+   "kb": 0
+  },
+  {
+   "t": 568,
+   "u": "images/card-battle/s/077.jpg?v=a8747d4142e0",
+   "kb": 0
+  },
+  {
+   "t": 569,
+   "u": "images/card-battle/s/078.jpg?v=490eb6737b4c",
+   "kb": 0
+  },
+  {
+   "t": 580,
+   "u": "images/success/arena/arena-hero.png",
+   "kb": 0
+  },
+  {
+   "t": 582,
+   "u": "images/card-battle/s/079.jpg?v=b941b80dd139",
+   "kb": 0
+  },
+  {
+   "t": 583,
+   "u": "images/card-battle/s/080.jpg?v=aec7963d555a",
+   "kb": 0
+  },
+  {
+   "t": 583,
+   "u": "images/card-battle/s/081.jpg?v=a2b90e8114d1",
+   "kb": 0
+  },
+  {
+   "t": 584,
+   "u": "images/card-battle/s/082.jpg?v=251ce3687e58",
+   "kb": 0
+  },
+  {
+   "t": 584,
+   "u": "images/card-battle/s/083.jpg?v=2ad3d00f5810",
+   "kb": 0
+  },
+  {
+   "t": 595,
+   "u": "images/success/arena/arena-hero.png",
+   "kb": 0
+  },
+  {
+   "t": 596,
+   "u": "images/card-battle/s/084.jpg?v=6b7a5518ba4c",
+   "kb": 0
+  },
+  {
+   "t": 597,
+   "u": "images/card-battle/s/085.jpg?v=d938556f7f8f",
+   "kb": 0
+  },
+  {
+   "t": 598,
+   "u": "images/card-battle/s/086.jpg?v=22659e2219fd",
+   "kb": 0
+  },
+  {
+   "t": 598,
+   "u": "images/card-battle/s/087.jpg?v=0ddfc7688c0a",
+   "kb": 0
+  },
+  {
+   "t": 599,
+   "u": "images/card-battle/s/088.jpg?v=2db4767a6dd4",
+   "kb": 0
+  },
+  {
+   "t": 599,
+   "u": "images/card-battle/s/089.jpg?v=f3cf8ef1e2e2",
+   "kb": 0
+  },
+  {
+   "t": 601,
+   "u": "images/card-battle/s/090.jpg?v=577aac96bebc",
+   "kb": 0
+  },
+  {
+   "t": 602,
+   "u": "images/card-battle/s/091.jpg?v=e0bda380b9fd",
+   "kb": 0
+  },
+  {
+   "t": 603,
+   "u": "images/card-battle/s/092.jpg?v=1c8ded9a0110",
+   "kb": 0
+  },
+  {
+   "t": 603,
+   "u": "images/card-battle/s/093.jpg?v=428c109d6ca4",
+   "kb": 0
+  },
+  {
+   "t": 604,
+   "u": "images/card-battle/s/094.jpg?v=1592130d394a",
+   "kb": 0
+  },
+  {
+   "t": 605,
+   "u": "audio/bgm-evans.mp3?v=37c5c9e21113",
+   "kb": 0
+  },
+  {
+   "t": 616,
+   "u": "images/success/arena/arena-hero.png",
+   "kb": 0
+  },
+  {
+   "t": 621,
+   "u": "images/card-battle/s/095.jpg?v=4c809a0b93a2",
+   "kb": 0
+  },
+  {
+   "t": 632,
+   "u": "images/card-battle/s/096.jpg?v=8fd48b99ee47",
+   "kb": 0
+  },
+  {
+   "t": 632,
+   "u": "images/success/arena/arena-hero.png",
+   "kb": 0
+  },
+  {
+   "t": 633,
+   "u": "images/card-battle/s/097.jpg?v=714bae30b3d2",
+   "kb": 0
+  },
+  {
+   "t": 634,
+   "u": "images/card-battle/s/098.jpg?v=56e18085300e",
+   "kb": 0
+  },
+  {
+   "t": 634,
+   "u": "images/card-battle/s/099.jpg?v=9ef3f66ea02b",
+   "kb": 0
+  },
+  {
+   "t": 635,
+   "u": "images/card-battle/s/100.jpg?v=b2b692070037",
+   "kb": 0
+  },
+  {
+   "t": 636,
+   "u": "images/card-battle/s/101.jpg?v=df7202823764",
+   "kb": 0
+  },
+  {
+   "t": 636,
+   "u": "images/card-battle/s/102.jpg?v=291bcdb41f07",
+   "kb": 0
+  },
+  {
+   "t": 637,
+   "u": "images/card-battle/s/103.jpg?v=2bbc3e9d731b",
+   "kb": 0
+  },
+  {
+   "t": 649,
+   "u": "images/success/arena/arena-hero.png",
+   "kb": 0
+  },
+  {
+   "t": 653,
+   "u": "images/card-battle/s/104.jpg?v=ae2b12965820",
+   "kb": 0
+  },
+  {
+   "t": 665,
+   "u": "images/success/arena/arena-hero.png",
+   "kb": 0
+  },
+  {
+   "t": 665,
+   "u": "images/card-battle/s/105.jpg?v=856ac780d05e",
+   "kb": 0
+  },
+  {
+   "t": 665,
+   "u": "images/card-battle/s/106.jpg?v=129042723be1",
+   "kb": 0
+  },
+  {
+   "t": 666,
+   "u": "images/card-battle/s/107.jpg?v=85f1f9421c9a",
+   "kb": 0
+  },
+  {
+   "t": 667,
+   "u": "images/card-battle/s/108.jpg?v=c1894ef6d850",
+   "kb": 0
+  },
+  {
+   "t": 667,
+   "u": "images/card-battle/s/109.jpg?v=ae40fb0af86c",
+   "kb": 0
+  },
+  {
+   "t": 668,
+   "u": "images/card-battle/s/110.jpg?v=30f7e7be1c6c",
+   "kb": 0
+  },
+  {
+   "t": 669,
+   "u": "images/card-battle/s/111.jpg?v=8c0e099f940c",
+   "kb": 0
+  },
+  {
+   "t": 682,
+   "u": "images/success/arena/arena-hero.png",
+   "kb": 0
+  },
+  {
+   "t": 682,
+   "u": "images/card-battle/s/112.jpg?v=d960b08f371d",
+   "kb": 0
+  },
+  {
+   "t": 683,
+   "u": "images/card-battle/s/113.jpg?v=d0f8b4529d9e",
+   "kb": 0
+  },
+  {
+   "t": 683,
+   "u": "images/card-battle/s/114.jpg?v=468f8b10b11e",
+   "kb": 0
+  },
+  {
+   "t": 684,
+   "u": "images/card-battle/s/121.jpg?v=87406c5105eb",
+   "kb": 0
+  },
+  {
+   "t": 684,
+   "u": "images/card-battle/s/122.jpg?v=afb04ef127e8",
+   "kb": 0
+  },
+  {
+   "t": 685,
+   "u": "images/card-battle/s/123.jpg?v=e14ce9a4c800",
+   "kb": 0
+  },
+  {
+   "t": 686,
+   "u": "images/card-battle/s/124.jpg?v=10e67dc2acd9",
+   "kb": 0
+  },
+  {
+   "t": 686,
+   "u": "images/card-battle/s/125.jpg?v=9607fd31b6a2",
+   "kb": 0
+  },
+  {
+   "t": 698,
+   "u": "images/success/arena/arena-hero.png",
+   "kb": 0
+  },
+  {
+   "t": 702,
+   "u": "images/card-battle/s/126.jpg?v=32ad1d8c4852",
+   "kb": 0
+  },
+  {
+   "t": 714,
+   "u": "images/success/arena/arena-hero.png",
+   "kb": 0
+  },
+  {
+   "t": 714,
+   "u": "images/card-battle/s/127.jpg?v=00343ea72e34",
+   "kb": 0
+  },
+  {
+   "t": 715,
+   "u": "images/card-battle/s/128.jpg?v=8a622b58ad46",
+   "kb": 0
+  },
+  {
+   "t": 715,
+   "u": "images/card-battle/s/129.jpg?v=63e254dd49f6",
+   "kb": 0
+  },
+  {
+   "t": 716,
+   "u": "images/card-battle/s/130.jpg?v=c058ee191c16",
+   "kb": 0
+  },
+  {
+   "t": 717,
+   "u": "images/card-battle/s/131.jpg?v=a18ea1c4443b",
+   "kb": 0
+  },
+  {
+   "t": 717,
+   "u": "images/card-battle/s/132.jpg?v=b20deea073d4",
+   "kb": 0
+  },
+  {
+   "t": 718,
+   "u": "images/card-battle/s/133.jpg?v=115f66e57afb",
+   "kb": 0
+  },
+  {
+   "t": 729,
+   "u": "images/success/arena/arena-hero.png",
+   "kb": 0
+  },
+  {
+   "t": 734,
+   "u": "images/card-battle/s/134.jpg?v=b45febf98787",
+   "kb": 0
+  },
+  {
+   "t": 745,
+   "u": "images/success/arena/arena-hero.png",
+   "kb": 0
+  },
+  {
+   "t": 746,
+   "u": "images/card-battle/s/135.jpg?v=beb0173b3e52",
+   "kb": 0
+  },
+  {
+   "t": 747,
+   "u": "images/card-battle/s/136.jpg?v=7bd32ce2a3d3",
+   "kb": 0
+  },
+  {
+   "t": 748,
+   "u": "images/card-battle/s/137.jpg?v=02bf7efab5a9",
+   "kb": 0
+  },
+  {
+   "t": 748,
+   "u": "images/card-battle/s/138.jpg?v=16781d58249c",
+   "kb": 0
+  },
+  {
+   "t": 749,
+   "u": "images/card-battle/s/139.jpg?v=5534a09e02d5",
+   "kb": 0
+  },
+  {
+   "t": 749,
+   "u": "images/card-battle/s/140.jpg?v=f73fcf794bd0",
+   "kb": 0
+  },
+  {
+   "t": 761,
+   "u": "images/card-battle/s/141.jpg?v=edf4a4642cd0",
+   "kb": 0
+  },
+  {
+   "t": 761,
+   "u": "images/success/arena/arena-hero.png",
+   "kb": 0
+  },
+  {
+   "t": 762,
+   "u": "images/card-battle/s/142.jpg?v=cff34bcc8892",
+   "kb": 0
+  },
+  {
+   "t": 763,
+   "u": "images/card-battle/s/143.jpg?v=8a78e3c90990",
+   "kb": 0
+  },
+  {
+   "t": 764,
+   "u": "images/card-battle/s/144.jpg?v=fce677c21c5c",
+   "kb": 0
+  },
+  {
+   "t": 764,
+   "u": "images/card-battle/s/145.jpg?v=d333d371d042",
+   "kb": 0
+  },
+  {
+   "t": 765,
+   "u": "images/card-battle/s/146.jpg?v=884a8d3e1122",
+   "kb": 0
+  },
+  {
+   "t": 766,
+   "u": "images/card-battle/s/147.jpg?v=c8873efdd999",
+   "kb": 0
+  },
+  {
+   "t": 778,
+   "u": "images/success/arena/arena-hero.png",
+   "kb": 0
+  },
+  {
+   "t": 782,
+   "u": "images/card-battle/s/148.jpg?v=7f76c46a237b",
+   "kb": 0
+  },
+  {
+   "t": 794,
+   "u": "images/card-battle/s/149.jpg?v=3eb169e42e00",
+   "kb": 0
+  },
+  {
+   "t": 794,
+   "u": "images/success/arena/arena-hero.png",
+   "kb": 0
+  },
+  {
+   "t": 795,
+   "u": "images/card-battle/s/150.jpg?v=aff272201feb",
+   "kb": 0
+  },
+  {
+   "t": 795,
+   "u": "images/card-battle/s/151.jpg?v=f5a54a83a459",
+   "kb": 0
+  },
+  {
+   "t": 796,
+   "u": "images/card-battle/s/152.jpg?v=62a2182b6679",
+   "kb": 0
+  },
+  {
+   "t": 797,
+   "u": "images/card-battle/s/153.jpg?v=19eb01937279",
+   "kb": 0
+  },
+  {
+   "t": 797,
+   "u": "images/card-battle/s/154.jpg?v=d4e7e1340462",
+   "kb": 0
+  },
+  {
+   "t": 798,
+   "u": "images/card-battle/s/155.jpg?v=d98ca98e6aaa",
+   "kb": 0
+  },
+  {
+   "t": 798,
+   "u": "images/card-battle/s/156.jpg?v=2c2812b94f56",
+   "kb": 0
+  },
+  {
+   "t": 810,
+   "u": "images/success/arena/arena-hero.png",
+   "kb": 0
+  },
+  {
+   "t": 815,
+   "u": "images/card-battle/s/157.jpg?v=52642cf4b8e8",
+   "kb": 0
+  },
+  {
+   "t": 815,
+   "u": "images/card-battle/s/158.jpg?v=5de60fd111bd",
+   "kb": 0
+  },
+  {
+   "t": 828,
+   "u": "images/success/arena/arena-hero.png",
+   "kb": 0
+  },
+  {
+   "t": 832,
+   "u": "images/card-battle/s/159.jpg?v=94b901884700",
+   "kb": 0
+  },
+  {
+   "t": 833,
+   "u": "images/card-battle/s/160.jpg?v=a054b34ac179",
+   "kb": 0
+  },
+  {
+   "t": 833,
+   "u": "images/card-battle/s/161.jpg?v=433743942e51",
+   "kb": 0
+  },
+  {
+   "t": 834,
+   "u": "images/card-battle/s/162.jpg?v=8702ff4d94dc",
+   "kb": 0
+  },
+  {
+   "t": 834,
+   "u": "images/card-battle/s/163.jpg?v=18364ae13079",
+   "kb": 0
+  },
+  {
+   "t": 835,
+   "u": "images/card-battle/s/164.jpg?v=18ae84204ea6",
+   "kb": 0
+  },
+  {
+   "t": 836,
+   "u": "images/card-battle/s/165.jpg?v=05c97daa5505",
+   "kb": 0
+  },
+  {
+   "t": 837,
+   "u": "images/card-battle/s/166.jpg?v=b3c9cd1ca4b0",
+   "kb": 0
+  },
+  {
+   "t": 837,
+   "u": "images/card-battle/s/167.jpg?v=b1674450fc76",
+   "kb": 0
+  },
+  {
+   "t": 838,
+   "u": "images/card-battle/s/168.jpg?v=0fd63e6705e3",
+   "kb": 0
+  },
+  {
+   "t": 839,
+   "u": "images/card-battle/s/169.jpg?v=c9a3d89815c8",
+   "kb": 0
+  },
+  {
+   "t": 840,
+   "u": "images/card-battle/s/170.jpg?v=ea36d4cf1ecd",
+   "kb": 0
+  },
+  {
+   "t": 840,
+   "u": "images/card-battle/s/171.jpg?v=abf4cdaac5cb",
+   "kb": 0
+  },
+  {
+   "t": 841,
+   "u": "images/card-battle/s/172.jpg?v=bd35b2242c0e",
+   "kb": 0
+  },
+  {
+   "t": 842,
+   "u": "images/card-battle/s/173.jpg?v=6241d9071967",
+   "kb": 0
+  },
+  {
+   "t": 842,
+   "u": "images/card-battle/s/174.jpg?v=af22b297a241",
+   "kb": 0
+  },
+  {
+   "t": 843,
+   "u": "images/card-battle/s/175.jpg?v=cedb90ac804a",
+   "kb": 0
+  },
+  {
+   "t": 843,
+   "u": "images/card-battle/s/176.jpg?v=c1a61add7361",
+   "kb": 0
+  },
+  {
+   "t": 844,
+   "u": "images/card-battle/s/177.jpg?v=f1d84f0c655b",
+   "kb": 0
+  },
+  {
+   "t": 845,
+   "u": "images/card-battle/s/178.jpg?v=5ffee8a4b2c8",
+   "kb": 0
+  },
+  {
+   "t": 845,
+   "u": "images/monster-icons/face/golem.png?v=8ef71840d1d5",
+   "kb": 0
+  },
+  {
+   "t": 845,
+   "u": "images/monsters/golem.png?v=8106dff84f6b",
+   "kb": 0
+  },
+  {
+   "t": 845,
+   "u": "images/success/arena/arena-hero.png",
+   "kb": 0
+  },
+  {
+   "t": 845,
+   "u": "images/card-battle/s/179.jpg?v=a467340fc016",
+   "kb": 0
+  },
+  {
+   "t": 847,
+   "u": "audio/bgm-neji-wa-ippon.mp3?v=d790eb0f03d7",
+   "kb": 0
+  },
+  {
+   "t": 858,
+   "u": "images/success/arena/arena-hero.png",
+   "kb": 0
+  },
+  {
+   "t": 862,
+   "u": "images/card-battle/s/180.jpg?v=e624538cf75d",
+   "kb": 0
+  },
+  {
+   "t": 862,
+   "u": "images/card-battle/s/181.jpg?v=76a1af76d2d7",
+   "kb": 0
+  },
+  {
+   "t": 874,
+   "u": "images/song-art/neji-wa-ippon.jpg?v=636c487a5eb7",
+   "kb": 0
+  },
+  {
+   "t": 874,
+   "u": "images/success/arena/arena-hero.png",
+   "kb": 0
+  },
+  {
+   "t": 874,
+   "u": "images/card-battle/s/182.jpg?v=7bbc0e15cd4a",
+   "kb": 0
+  },
+  {
+   "t": 875,
+   "u": "images/card-battle/s/183.jpg?v=633261994048",
+   "kb": 0
+  },
+  {
+   "t": 876,
+   "u": "images/card-battle/s/184.jpg?v=6ff2aa196066",
+   "kb": 0
+  },
+  {
+   "t": 876,
+   "u": "images/card-battle/s/185.jpg?v=ef7969b454d9",
+   "kb": 0
+  },
+  {
+   "t": 877,
+   "u": "images/card-battle/s/186.jpg?v=5055c14f36dc",
+   "kb": 0
+  },
+  {
+   "t": 878,
+   "u": "images/card-battle/s/187.jpg?v=37b753d0cf10",
+   "kb": 0
+  },
+  {
+   "t": 878,
+   "u": "images/card-battle/s/188.jpg?v=e574081a46de",
+   "kb": 0
+  },
+  {
+   "t": 892,
+   "u": "images/success/arena/arena-hero.png",
+   "kb": 0
+  },
+  {
+   "t": 895,
+   "u": "images/card-battle/s/189.jpg?v=f7ae8d64ce59",
+   "kb": 0
+  },
+  {
+   "t": 895,
+   "u": "images/card-battle/s/190.jpg?v=686b87af3eee",
+   "kb": 0
+  },
+  {
+   "t": 896,
+   "u": "images/card-battle/s/191.jpg?v=78757019cfba",
+   "kb": 0
+  },
+  {
+   "t": 896,
+   "u": "images/card-battle/s/192.jpg?v=2aa1a902b300",
+   "kb": 0
+  },
+  {
+   "t": 897,
+   "u": "images/card-battle/s/193.jpg?v=f962f53ea967",
+   "kb": 0
+  },
+  {
+   "t": 898,
+   "u": "images/card-battle/s/194.jpg?v=10c4b5726ad4",
+   "kb": 0
+  },
+  {
+   "t": 898,
+   "u": "images/monster-icons/face/spooky.png?v=2c047a771ffe",
+   "kb": 0
+  },
+  {
+   "t": 898,
+   "u": "images/monsters/spooky.png?v=cc8ebc4b6425",
+   "kb": 0
+  },
+  {
+   "t": 898,
+   "u": "images/card-battle/s/195.jpg?v=f3d9d366a61d",
+   "kb": 0
+  },
+  {
+   "t": 899,
+   "u": "images/card-battle/s/196.jpg?v=fb1ab6bacc2c",
+   "kb": 0
+  },
+  {
+   "t": 900,
+   "u": "images/card-battle/s/197.jpg?v=9c6a075a025b",
+   "kb": 0
+  },
+  {
+   "t": 901,
+   "u": "images/card-battle/s/198.jpg?v=817a19fca918",
+   "kb": 0
+  },
+  {
+   "t": 902,
+   "u": "audio/bgm-dullahan-clockwork.mp3?v=b51e196625c4",
+   "kb": 0
+  },
+  {
+   "t": 914,
+   "u": "images/song-art/dullahan-clockwork.jpg?v=2227eb23f4d0",
+   "kb": 0
+  },
+  {
+   "t": 914,
+   "u": "images/success/arena/arena-hero.png",
+   "kb": 0
+  },
+  {
+   "t": 917,
+   "u": "images/card-battle/s/199.jpg?v=faaa256721cd",
+   "kb": 0
+  },
+  {
+   "t": 918,
+   "u": "images/card-battle/s/200.jpg?v=db614370828c",
+   "kb": 0
+  },
+  {
+   "t": 918,
+   "u": "images/card-battle/s/201.jpg?v=98a06dc4fb58",
+   "kb": 0
+  },
+  {
+   "t": 930,
+   "u": "images/success/arena/arena-hero.png",
+   "kb": 0
+  },
+  {
+   "t": 930,
+   "u": "images/card-battle/s/202.jpg?v=5073089d86a7",
+   "kb": 0
+  },
+  {
+   "t": 931,
+   "u": "images/card-battle/s/203.jpg?v=7c97ba68d795",
+   "kb": 0
+  },
+  {
+   "t": 932,
+   "u": "images/card-battle/s/204.jpg?v=fe260415bb16",
+   "kb": 0
+  },
+  {
+   "t": 932,
+   "u": "images/card-battle/s/205.jpg?v=2a1be1e16f9d",
+   "kb": 0
+  },
+  {
+   "t": 933,
+   "u": "images/card-battle/s/206.jpg?v=b44b12b1b2ba",
+   "kb": 0
+  },
+  {
+   "t": 934,
+   "u": "images/card-battle/s/207.jpg?v=949fd9b311dc",
+   "kb": 0
+  },
+  {
+   "t": 934,
+   "u": "images/card-battle/s/208.jpg?v=dbd10300a88c",
+   "kb": 0
+  },
+  {
+   "t": 945,
+   "u": "images/success/arena/arena-hero.png",
+   "kb": 0
+  },
+  {
+   "t": 946,
+   "u": "images/card-battle/s/209.jpg?v=89d144ab50ed",
+   "kb": 0
+  },
+  {
+   "t": 947,
+   "u": "images/card-battle/s/210.jpg?v=ab2c66f1e9d2",
+   "kb": 0
+  },
+  {
+   "t": 948,
+   "u": "images/card-battle/s/211.jpg?v=cdb7df48f064",
+   "kb": 0
+  },
+  {
+   "t": 948,
+   "u": "images/card-battle/s/212.jpg?v=09074266ddac",
+   "kb": 0
+  },
+  {
+   "t": 949,
+   "u": "images/card-battle/s/213.jpg?v=af85e3f582e9",
+   "kb": 0
+  },
+  {
+   "t": 961,
+   "u": "images/success/arena/arena-hero.png",
+   "kb": 0
+  },
+  {
+   "t": 961,
+   "u": "images/card-battle/s/214.jpg?v=b89355f6324d",
+   "kb": 0
+  },
+  {
+   "t": 962,
+   "u": "images/card-battle/s/215.jpg?v=f8359505aa94",
+   "kb": 0
+  },
+  {
+   "t": 963,
+   "u": "images/card-battle/s/216.jpg?v=42eb8b9a467b",
+   "kb": 0
+  },
+  {
+   "t": 964,
+   "u": "images/card-battle/s/217.jpg?v=010f4813a2b2",
+   "kb": 0
+  },
+  {
+   "t": 964,
+   "u": "images/card-battle/s/218.jpg?v=7f47ec2be916",
+   "kb": 0
+  },
+  {
+   "t": 965,
+   "u": "images/card-battle/s/219.jpg?v=1a6e1bd9892f",
+   "kb": 0
+  },
+  {
+   "t": 966,
+   "u": "images/card-battle/s/220.jpg?v=f1fadc32b0ef",
+   "kb": 0
+  },
+  {
+   "t": 966,
+   "u": "images/card-battle/s/221.jpg?v=87e0375617b4",
+   "kb": 0
+  },
+  {
+   "t": 967,
+   "u": "images/card-battle/s/222.jpg?v=b05a9df3df5a",
+   "kb": 0
+  },
+  {
+   "t": 967,
+   "u": "images/card-battle/s/223.jpg?v=24c40ad0d201",
+   "kb": 0
+  },
+  {
+   "t": 968,
+   "u": "images/card-battle/s/224.jpg?v=64ade2f56fda",
+   "kb": 0
+  },
+  {
+   "t": 969,
+   "u": "images/card-battle/s/225.jpg?v=de73863750a9",
+   "kb": 0
+  },
+  {
+   "t": 969,
+   "u": "images/card-battle/s/226.jpg?v=8af0e8ec1145",
+   "kb": 0
+  },
+  {
+   "t": 970,
+   "u": "images/card-battle/s/227.jpg?v=c978b6bd4c48",
+   "kb": 0
+  },
+  {
+   "t": 972,
+   "u": "images/card-battle/s/228.jpg?v=f9b51da4ab3e",
+   "kb": 0
+  },
+  {
+   "t": 972,
+   "u": "audio/bgm-evans.mp3?v=37c5c9e21113",
+   "kb": 0
+  },
+  {
+   "t": 983,
+   "u": "images/card-battle/s/229.jpg?v=dcb819ee0a67",
+   "kb": 0
+  },
+  {
+   "t": 983,
+   "u": "images/success/arena/arena-hero.png",
+   "kb": 0
+  },
+  {
+   "t": 983,
+   "u": "images/card-battle/s/230.jpg?v=152e4b34e78a",
+   "kb": 0
+  },
+  {
+   "t": 984,
+   "u": "images/card-battle/s/231.jpg?v=60aef1ead1f9",
+   "kb": 0
+  },
+  {
+   "t": 985,
+   "u": "images/card-battle/s/232.jpg?v=d4579063e24f",
+   "kb": 0
+  },
+  {
+   "t": 985,
+   "u": "images/card-battle/s/233.jpg?v=453c6b97db5b",
+   "kb": 0
+  },
+  {
+   "t": 986,
+   "u": "images/card-battle/s/234.jpg?v=5c2c8c4f6280",
+   "kb": 0
+  },
+  {
+   "t": 987,
+   "u": "images/card-battle/s/235.jpg?v=556a188c5cf5",
+   "kb": 0
+  },
+  {
+   "t": 987,
+   "u": "images/card-battle/s/236.jpg?v=23f93802c7bd",
+   "kb": 0
+  },
+  {
+   "t": 999,
+   "u": "images/success/arena/arena-hero.png",
+   "kb": 0
+  },
+  {
+   "t": 1004,
+   "u": "images/card-battle/s/237.jpg?v=a765fe260043",
+   "kb": 0
+  },
+  {
+   "t": 1015,
+   "u": "images/success/arena/arena-hero.png",
+   "kb": 0
+  },
+  {
+   "t": 1015,
+   "u": "images/card-battle/s/238.jpg?v=7e4a4aad9452",
+   "kb": 0
+  },
+  {
+   "t": 1016,
+   "u": "images/card-battle/s/239.jpg?v=13603a6207af",
+   "kb": 0
+  },
+  {
+   "t": 1016,
+   "u": "images/card-battle/s/240.jpg?v=d6aefa6d001e",
+   "kb": 0
+  },
+  {
+   "t": 1017,
+   "u": "images/card-battle/s/241.jpg?v=3f6a8f7a17e7",
+   "kb": 0
+  },
+  {
+   "t": 1018,
+   "u": "images/card-battle/s/242.jpg?v=2891158e2638",
+   "kb": 0
+  },
+  {
+   "t": 1018,
+   "u": "images/card-battle/s/243.jpg?v=1785a0a86431",
+   "kb": 0
+  },
+  {
+   "t": 1019,
+   "u": "images/card-battle/s/244.jpg?v=4a6477fa1bfd",
+   "kb": 0
+  },
+  {
+   "t": 1031,
+   "u": "images/success/arena/arena-hero.png",
+   "kb": 0
+  },
+  {
+   "t": 1031,
+   "u": "images/card-battle/s/245.jpg?v=d27bb91b72f6",
+   "kb": 0
+  },
+  {
+   "t": 1032,
+   "u": "images/card-battle/s/246.jpg?v=21253f92c6a2",
+   "kb": 0
+  },
+  {
+   "t": 1033,
+   "u": "images/card-battle/s/247.jpg?v=5ada4864d5ea",
+   "kb": 0
+  },
+  {
+   "t": 1034,
+   "u": "images/card-battle/s/248.jpg?v=9ab3b87b23b3",
+   "kb": 0
+  },
+  {
+   "t": 1034,
+   "u": "images/card-battle/s/249.jpg?v=69a733d89666",
+   "kb": 0
+  },
+  {
+   "t": 1035,
+   "u": "images/card-battle/s/250.jpg?v=ac0660dd0319",
+   "kb": 0
+  },
+  {
+   "t": 1035,
+   "u": "images/card-battle/s/251.jpg?v=5112457a2ab2",
+   "kb": 0
+  },
+  {
+   "t": 1036,
+   "u": "images/card-battle/s/252.jpg?v=30ac150e5111",
+   "kb": 0
+  },
+  {
+   "t": 1048,
+   "u": "images/success/arena/arena-hero.png",
+   "kb": 0
+  },
+  {
+   "t": 1053,
+   "u": "images/card-battle/s/253.jpg?v=80277fdd33da",
+   "kb": 0
+  },
+  {
+   "t": 1064,
+   "u": "images/card-battle/s/254.jpg?v=888eef3771f9",
+   "kb": 0
+  },
+  {
+   "t": 1064,
+   "u": "images/success/arena/arena-hero.png",
+   "kb": 0
+  },
+  {
+   "t": 1065,
+   "u": "images/card-battle/s/261.jpg?v=1a88b4edff63",
+   "kb": 0
+  },
+  {
+   "t": 1065,
+   "u": "images/card-battle/s/262.jpg?v=3fed65306e34",
+   "kb": 0
+  },
+  {
+   "t": 1066,
+   "u": "images/card-battle/s/263.jpg?v=bca9edda34c4",
+   "kb": 0
+  },
+  {
+   "t": 1067,
+   "u": "images/card-battle/s/264.jpg?v=1ecaef69b651",
+   "kb": 0
+  },
+  {
+   "t": 1067,
+   "u": "images/card-battle/s/265.jpg?v=b39c9ff9c02b",
+   "kb": 0
+  },
+  {
+   "t": 1068,
+   "u": "images/card-battle/s/266.jpg?v=289a5843d870",
+   "kb": 0
+  },
+  {
+   "t": 1068,
+   "u": "images/card-battle/s/267.jpg?v=5c5213b45326",
+   "kb": 0
+  },
+  {
+   "t": 1080,
+   "u": "images/success/arena/arena-hero.png",
+   "kb": 0
+  },
+  {
+   "t": 1096,
+   "u": "images/success/arena/arena-hero.png",
+   "kb": 0
+  },
+  {
+   "t": 1096,
+   "u": "images/card-battle/s/268.jpg?v=350c19c52635",
+   "kb": 0
+  },
+  {
+   "t": 1097,
+   "u": "images/card-battle/s/269.jpg?v=6e87b3abc899",
+   "kb": 0
+  },
+  {
+   "t": 1098,
+   "u": "images/card-battle/s/270.jpg?v=956de6d3b4bf",
+   "kb": 0
+  },
+  {
+   "t": 1099,
+   "u": "images/card-battle/s/271.jpg?v=5d127056a581",
+   "kb": 0
+  },
+  {
+   "t": 1099,
+   "u": "images/card-battle/s/272.jpg?v=766ab08a7fcb",
+   "kb": 0
+  },
+  {
+   "t": 1100,
+   "u": "images/card-battle/s/273.jpg?v=615f6293440d",
+   "kb": 0
+  },
+  {
+   "t": 1101,
+   "u": "images/card-battle/s/274.jpg?v=f7edab88f062",
+   "kb": 0
+  },
+  {
+   "t": 1113,
+   "u": "images/card-battle/s/275.jpg?v=9b0fd6810f38",
+   "kb": 0
+  },
+  {
+   "t": 1113,
+   "u": "images/success/arena/arena-hero.png",
+   "kb": 0
+  },
+  {
+   "t": 1113,
+   "u": "images/card-battle/s/276.jpg?v=5caa4c105f6f",
+   "kb": 0
+  },
+  {
+   "t": 1114,
+   "u": "images/card-battle/s/277.jpg?v=b62e84d8edfd",
+   "kb": 0
+  },
+  {
+   "t": 1115,
+   "u": "images/card-battle/s/278.jpg?v=7a2c653a16e3",
+   "kb": 0
+  },
+  {
+   "t": 1115,
+   "u": "images/card-battle/s/279.jpg?v=390f34422b3f",
+   "kb": 0
+  },
+  {
+   "t": 1116,
+   "u": "images/card-battle/s/280.jpg?v=fe4cd9ea962a",
+   "kb": 0
+  },
+  {
+   "t": 1117,
+   "u": "images/card-battle/s/285.jpg?v=bfaa4e2869dc",
+   "kb": 0
+  },
+  {
+   "t": 1129,
+   "u": "images/success/arena/arena-hero.png",
+   "kb": 0
+  },
+  {
+   "t": 1133,
+   "u": "images/card-battle/s/286.jpg?v=d58d0a9a4d9f",
+   "kb": 0
+  },
+  {
+   "t": 1145,
+   "u": "images/card-battle/s/287.jpg?v=838926a8ea38",
+   "kb": 0
+  },
+  {
+   "t": 1145,
+   "u": "images/success/arena/arena-hero.png",
+   "kb": 0
+  },
+  {
+   "t": 1145,
+   "u": "images/card-battle/s/288.jpg?v=5b672cad0f69",
+   "kb": 0
+  },
+  {
+   "t": 1146,
+   "u": "images/card-battle/s/289.jpg?v=77c419335287",
+   "kb": 0
+  },
+  {
+   "t": 1147,
+   "u": "images/card-battle/s/290.jpg?v=4d2d48073462",
+   "kb": 0
+  },
+  {
+   "t": 1147,
+   "u": "images/card-battle/s/291.jpg?v=c64ed454e92b",
+   "kb": 0
+  },
+  {
+   "t": 1148,
+   "u": "images/card-battle/s/292.jpg?v=55709e61573f",
+   "kb": 0
+  },
+  {
+   "t": 1148,
+   "u": "images/card-battle/s/293.jpg?v=32c64c43293a",
+   "kb": 0
+  },
+  {
+   "t": 1149,
+   "u": "images/card-battle/s/294.jpg?v=0cf59153cd9f",
+   "kb": 0
+  },
+  {
+   "t": 1161,
+   "u": "images/card-battle/s/295.jpg?v=173cca5cafbe",
+   "kb": 0
+  },
+  {
+   "t": 1162,
+   "u": "images/success/arena/arena-hero.png",
+   "kb": 0
+  },
+  {
+   "t": 1163,
+   "u": "images/card-battle/s/296.jpg?v=6fb1f69a8f71",
+   "kb": 0
+  },
+  {
+   "t": 1163,
+   "u": "images/card-battle/s/297.jpg?v=eacc2d66b34d",
+   "kb": 0
+  },
+  {
+   "t": 1164,
+   "u": "images/card-battle/s/298.jpg?v=83fcd7db9919",
+   "kb": 0
+  },
+  {
+   "t": 1165,
+   "u": "images/card-battle/s/299.jpg?v=9659ef36ac1f",
+   "kb": 0
+  },
+  {
+   "t": 1165,
+   "u": "images/card-battle/s/300.jpg?v=50af83b275d2",
+   "kb": 0
+  },
+  {
+   "t": 1166,
+   "u": "images/card-battle/s/301.jpg?v=3627820ee1b0",
+   "kb": 0
+  },
+  {
+   "t": 1166,
+   "u": "images/card-battle/s/302.jpg?v=f7ade3ca6a07",
+   "kb": 0
+  },
+  {
+   "t": 1179,
+   "u": "images/success/arena/arena-hero.png",
+   "kb": 0
+  },
+  {
+   "t": 1183,
+   "u": "images/card-battle/s/303.jpg?v=46df4585ca4a",
+   "kb": 0
+  },
+  {
+   "t": 1195,
+   "u": "images/card-battle/s/304.jpg?v=5cf37a8941f7",
+   "kb": 0
+  },
+  {
+   "t": 1195,
+   "u": "images/success/arena/arena-hero.png",
+   "kb": 0
+  },
+  {
+   "t": 1195,
+   "u": "images/card-battle/s/305.jpg?v=8bd3602c6665",
+   "kb": 0
+  },
+  {
+   "t": 1196,
+   "u": "images/card-battle/s/306.jpg?v=778ebd78a9b8",
+   "kb": 0
+  },
+  {
+   "t": 1197,
+   "u": "images/card-battle/s/307.jpg?v=9b43935c1df8",
+   "kb": 0
+  },
+  {
+   "t": 1197,
+   "u": "images/card-battle/s/308.jpg?v=95d7894b5652",
+   "kb": 0
+  },
+  {
+   "t": 1198,
+   "u": "images/card-battle/s/309.jpg?v=d171053a685e",
+   "kb": 0
+  },
+  {
+   "t": 1199,
+   "u": "images/card-battle/s/310.jpg?v=4e819114b33a",
+   "kb": 0
+  },
+  {
+   "t": 1199,
+   "u": "images/card-battle/s/311.jpg?v=868c1fdf48c2",
+   "kb": 0
+  },
+  {
+   "t": 1200,
+   "u": "images/card-battle/s/312.jpg?v=4ed1896145f6",
+   "kb": 0
+  },
+  {
+   "t": 1201,
+   "u": "images/card-battle/s/313.jpg?v=4b63dab7e604",
+   "kb": 0
+  },
+  {
+   "t": 1202,
+   "u": "images/card-battle/s/314.jpg?v=108031185984",
+   "kb": 0
+  },
+  {
+   "t": 1203,
+   "u": "images/card-battle/s/315.jpg?v=f3565c72b30f",
+   "kb": 0
+  },
+  {
+   "t": 1203,
+   "u": "images/card-battle/s/316.jpg?v=79fddda5cc26",
+   "kb": 0
+  },
+  {
+   "t": 1204,
+   "u": "images/card-battle/s/317.jpg?v=4b4fcdeb20ad",
+   "kb": 0
+  },
+  {
+   "t": 1204,
+   "u": "images/card-battle/s/318.jpg?v=25ffb3f6d412",
+   "kb": 0
+  },
+  {
+   "t": 1205,
+   "u": "images/card-battle/s/319.jpg?v=0d48bf826a34",
+   "kb": 0
+  },
+  {
+   "t": 1206,
+   "u": "images/card-battle/s/320.jpg?v=87be19dca2d3",
+   "kb": 0
+  },
+  {
+   "t": 1207,
+   "u": "images/card-battle/s/321.jpg?v=d7878d44f3a1",
+   "kb": 0
+  },
+  {
+   "t": 1207,
+   "u": "images/card-battle/s/322.jpg?v=6e90e6ad1837",
+   "kb": 0
+  },
+  {
+   "t": 1208,
+   "u": "images/card-battle/s/323.jpg?v=abe156c0793c",
+   "kb": 0
+  },
+  {
+   "t": 1209,
+   "u": "images/card-battle/s/324.jpg?v=7e6e137c2128",
+   "kb": 0
+  },
+  {
+   "t": 1210,
+   "u": "images/card-battle/s/325.jpg?v=573aa02dc62e",
+   "kb": 0
+  },
+  {
+   "t": 1210,
+   "u": "images/card-battle/s/326.jpg?v=5ee7f9c6defe",
+   "kb": 0
+  },
+  {
+   "t": 1211,
+   "u": "images/card-battle/s/327.jpg?v=3aac5a8846a9",
+   "kb": 0
+  },
+  {
+   "t": 1212,
+   "u": "images/card-battle/s/328.jpg?v=67d4e1c77e1b",
+   "kb": 0
+  }
+ ]
+}
