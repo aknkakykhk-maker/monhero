@@ -1460,11 +1460,29 @@ const BEAT_QUEST_CSS = `
 .mhbq-story-band .num b{font-size:13px;font-weight:900;font-variant-numeric:tabular-nums}
 .mhbq-story-band .num small{font-size:11px;font-weight:700;color:#c4b5fd;white-space:nowrap}
 @media (max-width:359px){.mhbq-story-band{gap:8px}.mhbq-story-band img{width:56px}.mhbq-story-band .txt b{font-size:13px}}
-/* 横の低い画面: 左に今週のボス(見える高さに固定)・右に編成・段・物語・ボタン */
-.mhbq-wide.mhbq-home .mhbq-body{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-auto-rows:min-content;align-content:start;column-gap:12px}
-.mhbq-wide.mhbq-home .mhbq-body > *{grid-column:2}
-.mhbq-wide.mhbq-home .mhbq-body > .mhbq-res{grid-column:1 / 3}
-.mhbq-wide.mhbq-home .mhbq-body > .mhbq-boss{grid-column:1;grid-row:span 8;align-self:start;position:sticky;top:0;flex:none;min-height:0;height:calc(var(--mh-vh) - 140px)}
+/* 横の低い画面: 左に今週のボス・真ん中に編成と段の表・右に今週の最大・物語・ボタン(下へ送らずに全部見える・r1213-005 社長「段の表が隠れている」) */
+.mhbq-wide.mhbq-home .mhbq-body{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.25fr) minmax(0,.85fr);grid-template-rows:auto auto auto auto;align-content:start;gap:8px;padding-bottom:8px}
+.mhbq-wide.mhbq-home .mhbq-body > .mhbq-res{grid-column:1 / -1;grid-row:1}
+.mhbq-wide.mhbq-home .mhbq-body > .mhbq-boss{grid-column:1;grid-row:2 / 5;flex:none;min-height:0;height:auto}
+.mhbq-wide.mhbq-home .mhbq-body > .mhbq-party{grid-column:2;grid-row:2}
+.mhbq-wide.mhbq-home .mhbq-body > .mhbq-diff{grid-column:2;grid-row:3}
+.mhbq-wide.mhbq-home .mhbq-body > .mhbq-diff-info{grid-column:2;grid-row:4}
+.mhbq-wide.mhbq-home .mhbq-body > .mhbq-best{grid-column:3;grid-row:2}
+.mhbq-wide.mhbq-home .mhbq-body > .mhbq-story-band{grid-column:3;grid-row:3}
+.mhbq-wide.mhbq-home .mhbq-body > .mhbq-two{grid-column:3;grid-row:4;align-self:start}
+.mhbq-wide.mhbq-home .mhbq-two .mhg-plate{padding-inline:4px}
+.mhbq-wide.mhbq-home .mhbq-mem{min-height:0;padding:4px}
+.mhbq-wide.mhbq-home .mhbq-mem .pos,.mhbq-wide.mhbq-home .mhbq-mem .bar{display:none}
+.mhbq-wide.mhbq-home .mhbq-diff button{min-height:44px}
+.mhbq-wide.mhbq-home .mhbq-diff-info{gap:2px;padding:4px 8px}
+.mhbq-wide.mhbq-home .mhbq-diff-info dd{font-size:11px;line-height:1.4}
+.mhbq-wide.mhbq-home .mhbq-story-band{min-height:56px;gap:6px;padding-right:6px}
+.mhbq-wide.mhbq-home .mhbq-story-band img{width:48px;height:56px}
+.mhbq-wide.mhbq-home .mhbq-story-band .txt b{font-size:13px}
+.mhbq-wide.mhbq-home .mhbq-story-band .num small{display:none}
+.mhbq-wide.mhbq-home .mhbq-boss img.art{right:0;max-width:46%;height:78%}
+.mhbq-wide.mhbq-home .mhbq-boss .tag{max-width:60%}
+.mhbq-wide.mhbq-home .mhbq-boss .what{max-width:none;right:12px}
 /* 横の窓(マスモン選び・ランキング): 幅を広げて札を横に並べる(下へ送る量を減らす) */
 .mhbq-wide-sheets .mh-msheet-box:has(.mhbq-pick,[data-beat-quest-rank]){max-width:820px}
 .mhbq-wide-sheets .mh-msheet-bd .mhbq-pick{grid-template-columns:repeat(auto-fill,minmax(112px,1fr))}
@@ -2339,7 +2357,7 @@ const BeatQuestRunResult = ({
   const won = b.over === 'win' || kind === 'boss' && b.over === 'time';
   const ep = kind === 'story' ? beatQuestStoryEpisode(run.story) : null;
   const spot = kind === 'train' ? beatQuestTrainSpot(run.train) : null;
-  const title = won ? kind === 'story' ? `第${run.story}話 クリア!` : kind === 'train' ? '修行完了!' : b.over === 'time' ? '4ラウンド終了!' : 'ボス撃破!' : b.over === 'time' ? kind === 'boss' ? '遠征終了' : '時間切れ' : '遠征失敗';
+  const title = won ? kind === 'story' ? `第${run.story}話 クリア!` : kind === 'train' ? '修行完了!' : b.over === 'time' ? '4ターン終了!' : 'ボス撃破!' : b.over === 'time' ? kind === 'boss' ? '遠征終了' : '時間切れ' : '遠征失敗';
   const sub = kind === 'story' && ep ? ep.title : kind === 'train' && spot ? spot.name : `今週のボス ${b.foe.name}`;
   const got = Array.isArray(run.got) ? run.got : [];
   const pending = Array.isArray(run.drop) && run.drop.length && !run.dropTaken ? run.drop : [];
@@ -2456,15 +2474,20 @@ const BeatQuestRunResult = ({
 };
 const BEAT_QUEST_RESULT_CSS = `
 .mhbq-result .mhbq-body{padding-top:12px;gap:12px}
+/* 中身が短いときは上下の真ん中に寄せる(下だけが空かない)。長いときは0に縮むので上が切れない */
+.mhbq-result .mhbq-body::before,.mhbq-result .mhbq-body::after{content:'';flex:1 1 0;min-height:0}
+.mhbq-result .mhbq-body::before{order:-1}.mhbq-result .mhbq-body::after{order:99}
+.mhbq-wide.mhbq-result .mhbq-body::before,.mhbq-wide.mhbq-result .mhbq-body::after{display:none}
 .mhbq-result .band{display:flex;flex-direction:column;align-items:center;padding:8px 12px;border-radius:14px;background:#3b0d0d;border:2px solid #fde047;animation:mhbqrBand .45s cubic-bezier(.2,1.4,.4,1) both}
 .mhbq-result.lose .band{background:#1e1a36;border-color:#64748b}
 .mhbq-result .band b{font-size:24px;font-weight:900;line-height:1.3;color:#fde047;text-shadow:0 2px 0 #7c2d12}
 .mhbq-result.lose .band b{color:#e2e8f0;text-shadow:none}
 .mhbq-result .band small{font-size:13px;font-weight:700;color:#e2e8f0}
-.mhbq-result .stage{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:end;flex:1 0 150px;min-height:150px;max-height:340px;padding:0 4px;border-radius:16px;background:radial-gradient(80% 70% at 50% 100%,rgba(253,224,71,.22),transparent 70%),#140f2a;border:1px solid #3b3566;overflow:hidden}
+.mhbq-result .stage{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:end;flex:0 0 auto;height:clamp(160px,28vh,260px);padding:0 4px;border-radius:16px;background:radial-gradient(80% 70% at 50% 100%,rgba(253,224,71,.22),transparent 70%),#140f2a;border:1px solid #3b3566;overflow:hidden}
 .mhbq-result.lose .stage{background:#140f2a}
-.mhbq-result .stage .mon{display:flex;justify-content:center;align-items:flex-end;height:100%;min-width:0}
-.mhbq-result .stage .art{display:block;max-width:100%;max-height:92%;object-fit:contain;transform-origin:50% 100%}
+.mhbq-result .stage .mon{display:flex;justify-content:center;align-items:flex-end;height:100%;min-width:0;margin:0 -5%}
+.mhbq-result .stage .mon:nth-child(2){position:relative;z-index:1}
+.mhbq-result .stage .art{display:block;width:auto;height:90%;max-width:112%;object-fit:contain;transform-origin:50% 100%}
 .mhbq-result.win .stage .art{animation:mhbqrJump .9s ease-in-out var(--d) 3 both}
 .mhbq-result.lose .stage .art{animation:mhbqrDroop .8s ease-out var(--d) both;filter:saturate(.6) brightness(.8)}
 .mhbq-result .show{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:8px;border-radius:14px;border:2px solid #fde047;background:rgba(253,224,71,.08)}
