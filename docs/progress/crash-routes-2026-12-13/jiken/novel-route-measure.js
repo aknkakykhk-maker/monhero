@@ -162,7 +162,7 @@ const procTotal = () => {
   // 切り分け用の差し替え(本体のコードは変えず、読み込んだ JS の文字だけを差し替える)
   const rewrites = [];
   if (has('--no-keep')) rewrites.push(['const IMAGE_KEEP_MAX = 300;', 'const IMAGE_KEEP_MAX = 0;']);
-  if (has('--no-warm')) rewrites.push(['XMAS_NOVEL_WARM_MAX = typeof MH_LITE_FX', 'XMAS_NOVEL_WARM_MAX = 0 && typeof MH_LITE_FX']);
+  if (has('--no-warm')) rewrites.push(["XMAS_NOVEL_WARM_MAX = typeof MH_LITE_FX !== 'undefined' && MH_LITE_FX ? 4 : 12;", 'XMAS_NOVEL_WARM_MAX = 0;']);
   if (has('--no-amb')) rewrites.push(['const nvAmbient = async kindIn => {', 'const nvAmbient = async kindIn => { if (kindIn !== "__x") return;']);
   if (rewrites.length) await page.route('**/game-system.compiled.js*', async (route) => { const res = await route.fetch(); let body = await res.text(); for (const [a, b] of rewrites) { if (!body.includes(a)) console.log(`差し替えが当たらない: ${a.slice(0, 50)}`); body = body.replace(a, b); } await route.fulfill({ response: res, body }); });
   if (has('--no-figs')) await page.addInitScript(() => { const st = document.createElement('style'); st.textContent = '[data-xmas-novel-host] img[src*="stand-santa"],[data-xmas-novel-host] img[src*="/santa/"]{display:none!important}'; document.addEventListener('DOMContentLoaded', () => document.head.appendChild(st)); });
