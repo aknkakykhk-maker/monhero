@@ -24,7 +24,8 @@ const serve = () => new Promise((r) => { const s = http.createServer((req, res) 
 
 // 台本の表を本体から読む(行の番号を書き写さない)
 const asSrc = fs.readFileSync(path.join(ROOT, 'monster-hero/data/assistants.js'), 'utf8');
-const block = (asSrc.match(/\/\/ <beat-quest-story-ch1>[\s\S]*?\nconst beatQuestStoryScript[\s\S]*?\n\};/) || [])[0];
+// beatQuestStoryScript は1行(beatQuestStoryLines を呼ぶだけ・r1213-005 で曲と背景を付けた)なので、その行の終わりまでを切り出す
+const block = (asSrc.match(/\/\/ <beat-quest-story-ch1>[\s\S]*?\nconst beatQuestStoryScript[^\n]*\n/) || [])[0];
 if (!block) { console.log('NG: data/assistants.js に BEAT_QUEST_STORY_CH1 と beatQuestStoryScript が無い'); process.exit(1); }
 const box = {}; vm.runInNewContext(`${block}\nthis.CH=BEAT_QUEST_STORY_CH1; this.scriptOf=beatQuestStoryScript;`, box);
 const CH = box.CH;
