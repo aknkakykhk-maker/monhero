@@ -1,0 +1,49 @@
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>レア度の見せ方の見本</title>
+<style>
+:root{--bg:#0b1024;--card:#141b36;--low:#10162c;--line:#343e66;--tx:#eef2ff;--mu:#9aa6c8;--N:#e2e8f0;--U:#60a5fa;--R:#c084fc;--L:#fb923c;--sel:#fde047}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:700 12px/1.4 "Hiragino Sans","Noto Sans JP",sans-serif}
+.wrap{display:grid;gap:10px;padding:10px 16px}
+.land .wrap{grid-template-columns:1fr 1fr;gap:10px 16px}
+h2{margin:0 0 6px;font-size:13px;color:var(--mu)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:10px}
+/* レア度の札: ふち1px・うすい地・名前の色。伝説だけ動かない光のふち */
+.t{position:relative;border:1px solid var(--rc);border-radius:12px;background:color-mix(in srgb,var(--rc) 14%,var(--low));aspect-ratio:1;display:flex;align-items:center;justify-content:center}
+.t.L{box-shadow:0 0 0 1px color-mix(in srgb,var(--L) 45%,transparent),0 0 10px color-mix(in srgb,var(--L) 40%,transparent)}
+.t.sel{outline:2px solid var(--sel);outline-offset:2px}
+.N{--rc:var(--N)}.U{--rc:var(--U)}.R{--rc:var(--R)}.L{--rc:var(--L)}
+.t svg{width:70%;height:70%}
+.crest{position:absolute;right:4px;bottom:4px;width:16px;height:16px;border-radius:999px;background:#f472b6;border:1px solid #0b1024}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.nm{margin:3px 0 0;text-align:center;font-size:11px;color:var(--rc);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row{display:flex;gap:8px;align-items:center}
+.row .t{width:56px;flex:none}
+.techs{display:grid;grid-template-columns:1fr 1fr;gap:6px;flex:1;min-width:0}
+.tc{border:1px solid var(--line);border-radius:8px;background:var(--low);padding:3px 6px;font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tc i{font-style:normal;color:var(--mu);margin-left:4px}.tc.off{color:#5b668c}
+.drop{display:flex;gap:10px;align-items:center;border:1px solid var(--rc);border-radius:16px;background:color-mix(in srgb,var(--rc) 14%,var(--card));padding:10px}
+.drop.L{box-shadow:0 0 12px color-mix(in srgb,var(--L) 45%,transparent)}
+.drop .band{font-size:11px;color:var(--bg);background:var(--rc);border-radius:8px;padding:1px 8px;display:inline-block}
+.drop b{display:block;font-size:15px;color:var(--rc)}.drop small{color:var(--mu)}
+.dex{display:flex;gap:4px;margin-top:4px;justify-content:center}.dex i{width:10px;height:10px;border-radius:999px;border:1px solid var(--rc);background:var(--rc)}.dex i.no{background:transparent}
+.fg{display:flex;gap:10px;align-items:center}.fg .t{width:64px;flex:none}
+.bar{flex:1}.bar p{margin:0 0 4px}.bar small{color:var(--mu)}
+</style></head><body><div class="wrap">
+<div class="card"><h2>持ち物の一覧(同じ「鈴の杖」が4つのレア度で)</h2><div class="grid" id="g"></div></div>
+<div class="card"><h2>拾った瞬間(落とし物の札)</h2>
+ <div class="drop L"><div class="t L" style="width:64px;flex:none"><svg viewBox="0 0 64 64" class="w"></svg><span class="crest"></span></div>
+ <div><span class="band">伝説</span><b>ピクシーの鈴の杖</b><small>技4つ・いやしの風 段6</small></div></div></div>
+<div class="card"><h2>技セット(ふつうは技の枠2つ)</h2>
+ <div class="row" style="margin-bottom:8px"><div class="t N"><svg viewBox="0 0 64 64" class="w"></svg></div><div class="techs"><div class="tc">はたく<i>段1</i></div><div class="tc">いやしの風<i>段1</i></div><div class="tc off">— 改造で開く</div><div class="tc off">— 改造で開く</div></div></div>
+ <div class="row"><div class="t R sel"><svg viewBox="0 0 64 64" class="w"></svg></div><div class="techs"><div class="tc">しっぽアタック<i>段3</i></div><div class="tc">いやしの風<i>段4</i></div><div class="tc">風の矢<i>段3</i></div><div class="tc">守りの歌<i>段2</i></div></div></div></div>
+<div class="card"><h2>強化と図鑑</h2>
+ <div class="fg"><div class="t U"><svg viewBox="0 0 64 64" class="w"></svg></div><div class="bar"><p style="color:var(--U)">レアの鈴の杖 +4</p><small>強化の上限 +7・技の枠 3</small></div></div>
+ <div class="fg" style="margin-top:8px"><div class="t N" style="opacity:.9"><svg viewBox="0 0 64 64" class="w"></svg></div><div class="bar"><p>鈴の杖(ピクシー)</p><small>拾ったレア度</small><div class="dex" style="justify-content:flex-start"><i class="N" style="border-color:var(--N);background:var(--N)"></i><i style="border-color:var(--U);background:var(--U)"></i><i class="no" style="border-color:var(--R)"></i><i class="no" style="border-color:var(--L)"></i></div></div></div></div>
+</div>
+<script>
+const W='<path d="M30 10h4v40h-4z" fill="#d6c19a"/><circle cx="32" cy="12" r="9" fill="#f472b6" stroke="#0b1024" stroke-width="2"/><circle cx="32" cy="12" r="3" fill="#fde047"/><path d="M26 50h12l-2 6h-8z" fill="#8b5e34"/>';
+document.querySelectorAll('svg.w').forEach(s=>s.innerHTML=W);
+const R=[['N','ふつう'],['U','レア'],['R','エピック'],['L','伝説']];
+document.getElementById('g').innerHTML=R.map(([r,n],i)=>`<div><div class="t ${r}${i===1?' sel':''}"><svg viewBox="0 0 64 64">${W}</svg><span class="crest"></span></div><p class="nm ${r}">${n}</p></div>`).join('');
+if(innerWidth>700)document.body.classList.add('land');
+</script></body></html>
