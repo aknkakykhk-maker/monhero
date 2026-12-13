@@ -6395,6 +6395,16 @@ const BeatQuestPickCard = ({
     s: beatQuestStatsAtLv(pick.sp, lv)
   }));
 };
+const BEAT_QUEST_PICK_EL_ITEMS = Object.freeze([{
+  id: 'all',
+  label: '全部'
+}, ...['fire', 'water', 'wind', 'earth'].map(id => ({
+  id,
+  label: BEAT_QUEST_ELEMENTS[id].label,
+  attrs: {
+    'data-beat-quest-pick-el-item': id
+  }
+}))]);
 const BeatQuestPickSheet = ({
   slot,
   party,
@@ -6405,15 +6415,40 @@ const BeatQuestPickSheet = ({
     void beatQuestSetMember(slot, p);
     onClose();
   };
+  const [el, setEl] = React.useState('all');
+  const elRef = React.useRef(null);
+  const chooseEl = v => {
+    setEl(v);
+    try {
+      let p = elRef.current ? elRef.current.parentElement : null;
+      while (p && !(p.scrollHeight > p.clientHeight && /(auto|scroll)/.test(getComputedStyle(p).overflowY))) p = p.parentElement;
+      if (p) p.scrollTop = 0;
+    } catch (e) {}
+  };
+  const elOk = sp => el === 'all' || (beatQuestSpeciesOf(sp) || {}).el === el;
+  const masuShown = masu.filter(x => elOk(x.sp));
+  const spShown = BEAT_QUEST_SPECIES_IDS.filter(elOk);
   return React.createElement(ModalSheet, {
     title: `${BEAT_QUEST_POS_LABEL[slot]}のレーンのマスモン`,
     onClose: onClose
-  }, masu.length ? React.createElement("p", {
+  }, React.createElement("div", {
+    ref: elRef
+  }, React.createElement(SegSwitch, {
+    "data-beat-quest-pick-el": true,
+    items: BEAT_QUEST_PICK_EL_ITEMS,
+    value: el,
+    onChange: chooseEl,
+    style: {
+      display: 'flex',
+      width: '100%',
+      marginBottom: 4
+    }
+  })), masuShown.length ? React.createElement("p", {
     className: "mhbq-pick-h"
-  }, "育てたマスモン(見た目と名前だけ・強さは Lv.1 から)") : null, masu.length ? React.createElement("div", {
+  }, "育てたマスモン(見た目と名前だけ・強さは Lv.1 から)") : null, masuShown.length ? React.createElement("div", {
     "data-beat-quest-pick-masu": true,
     className: "mhbq-pick"
-  }, masu.map(x => React.createElement(BeatQuestPickCard, {
+  }, masuShown.map(x => React.createElement(BeatQuestPickCard, {
     key: x.from,
     pick: x,
     party: party,
@@ -6424,7 +6459,7 @@ const BeatQuestPickSheet = ({
   }, "種族から"), React.createElement("div", {
     "data-beat-quest-pick": true,
     className: "mhbq-pick"
-  }, BEAT_QUEST_SPECIES_IDS.map(sp => React.createElement(BeatQuestPickCard, {
+  }, spShown.map(sp => React.createElement(BeatQuestPickCard, {
     key: sp,
     pick: {
       sp
