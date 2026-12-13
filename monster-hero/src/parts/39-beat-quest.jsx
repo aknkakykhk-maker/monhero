@@ -327,3 +327,18 @@ const beatQuestSummarize = (cfg, live, result) => {
   const dealt = live ? Math.round(live.dealt) : 0;
   return { bossId: cfg.bossId, difficultyId: cfg.difficultyId, won, dealt, bossMax: cfg.bossMax, guarded: live ? live.guarded : 0, guardMissed: live ? live.guardMissed : 0, skills: live ? live.skills : 0, maxCombo: live ? live.maxCombo : 0, exp: beatQuestExpGain(cfg, live || {}, won) };
 };
+
+// ── ビートクエストの曲(2026-12-13 r1213-005 社長「ビートクエスト自体は独自のコンテンツぐらいな意味合いで音楽とかも変えたほうがいい」→ 選択「今ある曲を割り当てる」) ──
+// クエストの画面(RHYTHM_QUEST)のあいだ、場面ごとに BGM の曲を替える。鳴らすのは 60-app.jsx の BGM の決め方(bgmKeyForState)で、
+//   ほかの画面と同じ playBGM の道(長い曲は区切って鳴らす・音量は BGM の音量)を通る。お話の曲は data/assistants.js の BEAT_QUEST_STORY_BGM
+//   home … クエストの画面(今週のボス・編成) / map … 物語の地図・修行の場 / battle … 戦いの合間(技を選ぶ・結果)
+const BEAT_QUEST_BGM = Object.freeze({ home: 'melo_brand_new_sky', map: 'melo_emerald_rush', battle: 'senjou_no_shippuu' });
+let beatQuestBgmSceneNow = 'home';
+const beatQuestBgmListeners = new Set();
+const beatQuestSetBgmScene = (scene) => {
+  const k = BEAT_QUEST_BGM[scene] ? scene : 'home';
+  if (beatQuestBgmSceneNow === k) return;
+  beatQuestBgmSceneNow = k;
+  beatQuestBgmListeners.forEach((f) => { try { f(k); } catch (_) { /* 曲が替わらないだけ */ } });
+};
+const beatQuestBgmKey = () => BEAT_QUEST_BGM[beatQuestBgmSceneNow] || BEAT_QUEST_BGM.home;
