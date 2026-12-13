@@ -33,8 +33,16 @@ const INIT = () => {
   const proto = BaseAudioContext.prototype, desc = Object.getOwnPropertyDescriptor(proto, 'currentTime');
   Object.defineProperty(proto, 'currentTime', { configurable: true, get() { const f = window.__mhFrozen; if (f && f.ctx === this) return f.base != null ? f.base + (performance.now() - f.p0) / 1000 : f.t; return desc.get.call(this); } });
   const start = AudioBufferSourceNode.prototype.start;
-  AudioBufferSourceNode.prototype.start = function (...a) { if (this.buffer && this.buffer.duration > 30) { const now = desc.get.call(this.context), when = Number(a[0]) || 0; window.__mhSong = { ctx: this.context, t: when > now ? when : now, offset: Number(a[1]) || 0 }; this.loop = true; } return start.apply(this, a); };
+  AudioBufferSourceNode.prototype.start = function (...a) { if (this.buffer && document.querySelector('[data-rhythm-play-area]')) window.__mhSongCtx = this.context; if (this.buffer && this.buffer.duration > 30) { const now = desc.get.call(this.context), when = Number(a[0]) || 0; window.__mhSong = { ctx: this.context, t: when > now ? when : now, offset: Number(a[1]) || 0 }; this.loop = true; } return start.apply(this, a); };
   window.__mhFreezeSong = (sec) => { const s = window.__mhSong; if (!s) return false; const lat = typeof rhythmAudioOutputLatencyMs === 'function' ? rhythmAudioOutputLatencyMs(s.ctx) / 1000 : 0; window.__mhFrozen = { ctx: s.ctx, t: s.t + (sec - s.offset) + lat }; return true; };
+  // 区切って鳴らす曲(ビートクエストの技・約20秒ずつ・#9880)は上の「30秒より長い音」の口が立たない。ゲームの曲の時刻(rhythmSongMs)から同じ形を作る
+  window.__mhSongReady = () => {
+    if (window.__mhSong) return true;
+    const h = window.__mhTestHooks, c = window.__mhSongCtx; const ms = h && h.rhythmSongMs ? h.rhythmSongMs() : null;
+    if (!c || !(ms > 0)) return false;
+    const lat = typeof rhythmAudioOutputLatencyMs === 'function' ? rhythmAudioOutputLatencyMs(c) / 1000 : 0;
+    window.__mhSong = { ctx: c, t: c.currentTime, offset: ms / 1000 + lat, chunked: true }; return true;
+  };
 };
 
 // 自動の叩き手(rhythm-chart-sample-video.js と同じ。曲の時計を止めた所から)
@@ -146,9 +154,10 @@ const HANDS = ([from, songId, diff]) => {
     // 戦い
     await page.evaluate((d) => { const b = [...document.querySelectorAll('[data-beat-quest-diff] button')].find((x) => x.innerText.trim() === d); if (b) b.click(); }, DIFF);
     const songId = await page.evaluate(() => beatQuestWeeklyBoss().songId);
-    await page.evaluate(() => { window.__mhSong = null; document.querySelector('[data-beat-quest-start]').click(); });
+    // 撮影では曲を丸ごと鳴らす(#9880 のビートクエストの区切り鳴らしは、曲の時計を止めて進める撮り方と噛み合わず MISS が出る。ゲームの音の道は変えない)
+    await page.evaluate(() => { if (!Audio_.__shotWhole) { const o = Audio_.startRhythmTrack; Audio_.startRhythmTrack = (k, v, opt) => o(k, v, { ...(opt || {}), chunked: false }); Audio_.__shotWhole = true; } window.__mhSong = null; document.querySelector('[data-beat-quest-start]').click(); });
     await page.waitForSelector('[data-rhythm-play-area]', { timeout: 30000 });
-    await page.waitForFunction(() => !!window.__mhSong, null, { timeout: 30000 });
+    await page.waitForFunction(() => window.__mhSongReady(), null, { timeout: 30000, polling: 50 });
     // 撮り始め: 既定は最初のノーツの 1.5 秒前(それより前のノーツを飛ばして MISS にしない)
     const FROM = FROM_ARG === 'auto' ? await page.evaluate(([id, d]) => { const ch = RHYTHM_SONGS.find((x) => x.songId === id).difficulties[d]; const t = Math.min(...ch.notes.map((n) => n.timeMs)); return Math.max(0, Math.round(t / 100 - 15) / 10); }, [songId, DIFF]) : Number(FROM_ARG);
     await page.waitForFunction((sec) => { const s = window.__mhSong; return s && (s.ctx.currentTime - s.t) >= Math.min(sec, 2) - 0.6; }, FROM, { timeout: 60000, polling: 50 });
