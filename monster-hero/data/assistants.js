@@ -14688,30 +14688,30 @@ const BEAT_QUEST_STORY_BG = Object.freeze({
   '<tambourine_village・仮>': 'bq_village_day', '<tambourine_village_night・仮>': 'bq_village_night', '<tambourine_village_festival・仮>': 'bq_village_festival',
   '<village_inn・仮>': 'bq_inn_room', '<windmill_hill・仮>': 'bq_windmill_hill', '<wheat_maze・仮>': 'bq_wheat_maze',
   '<whisper_cave・仮>': 'bq_whisper_cave', '<rock_field・仮>': 'bq_watchtower', '<great_rock・仮>': 'bq_great_rock',
-  // 第2章(2026-12-13 社長「今ある素材でつくって」)。今ある背景から tools/image/make-bq-ch2-bg.js で作った港町の背景(data/breeder.js の bq_harbor_*)
-  '<rock_bridge・仮>': 'bq_harbor_fog_bridge', '<lighthouse・仮>': 'bq_harbor_lighthouse', '<harbor_inn・仮>': 'bq_harbor_town', '<pier・仮>': 'bq_harbor_pier',
-  '<library・仮>': 'bq_harbor_library', '<harbor_inn_night・仮>': 'bq_harbor_inn_night', '<breakwater_dawn・仮>': 'bq_harbor_breakwater_dawn',
-  '<undersea_passage・仮>': 'bq_harbor_undersea_passage', '<undersea_hall・仮>': 'bq_harbor_undersea_hall',
+  // 第2章(2026-12-13)。場面の名前 bq2_* は data/breeder.js の STORY_SCENE_IMAGES(チャッピーの絵が届くまで今ある背景の仮置き・届いたら breeder.js だけ替える)
+  '<rock_bridge・仮>': 'bq2_fog_bridge', '<lighthouse・仮>': 'bq2_lighthouse_day', '<harbor_inn・仮>': 'bq2_harbor_inn', '<pier・仮>': 'bq2_pier',
+  '<library・仮>': 'bq2_library', '<harbor_inn_night・仮>': 'bq2_inn_room_night', '<breakwater_dawn・仮>': 'bq2_breakwater_dawn',
+  '<undersea_passage・仮>': 'bq2_undersea_passage', '<undersea_hall・仮>': 'bq2_undersea_hall',
 });
 // 台本に背景の行が無いが、場所が替わる所(第1話のボスの前 = 城の地下)
 //   第2章: 台本に背景の行が無いが場所が替わる所(宿屋・寄り道・仲間の話・ボスの前)。前の場面の背景を引き継がないよう、替わる所はみな書く
 const BEAT_QUEST_STORY_PART_BG = Object.freeze({ 1: Object.freeze({ boss: 'bq_castle_cellar' }),
-  13: Object.freeze({ inn: 'bq_harbor_inn_night', side: 'bq_harbor_town', boss: 'bq_harbor_town' }),
-  14: Object.freeze({ side: 'bq_harbor_library', boss: 'bq_harbor_library' }),
-  15: Object.freeze({ side: 'bq_harbor_lighthouse', boss: 'bq_harbor_pier' }),
-  16: Object.freeze({ companion: 'bq_inn_room', boss: 'bq_harbor_lighthouse' }),
-  17: Object.freeze({ boss: 'bq_harbor_lighthouse_night' }),
-  18: Object.freeze({ side: 'bq_harbor_undersea_passage', boss: 'bq_harbor_undersea_passage' }),
-  19: Object.freeze({ side: 'bq_harbor_town', boss: 'bq_harbor_undersea_passage' }),
+  13: Object.freeze({ inn: 'bq2_inn_room_night', side: 'bq2_harbor_inn', boss: 'bq2_harbor_inn' }),
+  14: Object.freeze({ side: 'bq2_library', boss: 'bq2_library' }),
+  15: Object.freeze({ side: 'bq2_lighthouse_day', boss: 'bq2_pier' }),
+  16: Object.freeze({ companion: 'bq_inn_room', boss: 'bq2_lighthouse_day' }),
+  17: Object.freeze({ boss: 'bq2_lighthouse_night' }),
+  18: Object.freeze({ side: 'bq2_undersea_passage', boss: 'bq2_undersea_passage' }),
+  19: Object.freeze({ side: 'bq2_harbor_inn', boss: 'bq2_undersea_passage' }),
 });
-// 台本に背景の行が無いが、場面の文の途中で場所が替わる所(場面の文の頭の字 → 背景)。台本の文は変えずに、ここで背景だけ足す(2026-12-13 社長「港町らしく見えるように」)
+// 台本に背景の行が無いが、場面の文の途中で場所が替わる所(場面の文の頭の字 → 背景)。台本の文は変えずに、ここで背景だけ足す(2026-12-13)
 const BEAT_QUEST_STORY_LINE_BG = Object.freeze({
-  14: Object.freeze({ '灯台。ミーア': 'bq_harbor_lighthouse', '桟橋。漁師': 'bq_harbor_pier' }),
-  16: Object.freeze({ '宿へ戻る': 'bq_harbor_town' }),
-  17: Object.freeze({ '灯台の階段には': 'bq_harbor_lighthouse_night' }),
-  18: Object.freeze({ '潮が引いた岩場': 'bq_harbor_fog_bridge', '門の先は、海の底': 'bq_harbor_undersea_hall' }),
-  19: Object.freeze({ '宿へ戻る': 'bq_harbor_town' }),
-  20: Object.freeze({ '霧が晴れて': 'bq_harbor_town' }),
+  14: Object.freeze({ '灯台。ミーア': 'bq2_lighthouse_day', '桟橋。漁師': 'bq2_pier' }),
+  16: Object.freeze({ '宿へ戻る': 'bq2_harbor_inn' }),
+  17: Object.freeze({ '灯台の階段には': 'bq2_lighthouse_night' }),
+  18: Object.freeze({ '潮が引いた岩場': 'bq2_fog_bridge', '門の先は、海の底': 'bq2_undersea_hall' }),
+  19: Object.freeze({ '宿へ戻る': 'bq2_harbor_inn' }),
+  20: Object.freeze({ '霧が晴れて': 'bq2_harbor_inn' }),
 });
 // 章の一覧と、通し番号 → 章と章の中の話(章を足すときは、ここに1行)
 const beatQuestStoryChapters = () => [typeof BEAT_QUEST_STORY_CH1 === 'object' ? BEAT_QUEST_STORY_CH1 : null, typeof BEAT_QUEST_STORY_CH2 === 'object' ? BEAT_QUEST_STORY_CH2 : null].filter(Boolean);

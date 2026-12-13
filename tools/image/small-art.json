@@ -572,40 +572,5 @@
   "w": 240,
   "h": 240,
   "where": "ビートクエストの地図の修行の場(40〜56px で出す)"
- },
- "images/story-bg/bq_harbor_town.jpg": {
-  "src": "8c03c8b1a402805e",
-  "out": "images/small-art/story-bg/bq_harbor_town.jpg",
-  "w": 720,
-  "h": 720,
-  "where": "ビートクエスト第2章の物語の地図の地・クエストの画面の物語の札"
- },
- "images/story-bg/bq_harbor_breakwater_dawn.jpg": {
-  "src": "05082a1d3ea10c49",
-  "out": "images/small-art/story-bg/bq_harbor_breakwater_dawn.jpg",
-  "w": 240,
-  "h": 240,
-  "where": "ビートクエスト第2章の地図の修行の場(40〜56px で出す)"
- },
- "images/story-bg/bq_harbor_pier.jpg": {
-  "src": "79fde67474922eb7",
-  "out": "images/small-art/story-bg/bq_harbor_pier.jpg",
-  "w": 240,
-  "h": 240,
-  "where": "ビートクエスト第2章の地図の修行の場(40〜56px で出す)"
- },
- "images/story-bg/bq_harbor_lighthouse_night.jpg": {
-  "src": "37cf9b5753503e12",
-  "out": "images/small-art/story-bg/bq_harbor_lighthouse_night.jpg",
-  "w": 240,
-  "h": 240,
-  "where": "ビートクエスト第2章の地図の修行の場(40〜56px で出す)"
- },
- "images/story-bg/bq_harbor_undersea_passage.jpg": {
-  "src": "87532d29cb79ad0e",
-  "out": "images/small-art/story-bg/bq_harbor_undersea_passage.jpg",
-  "w": 240,
-  "h": 240,
-  "where": "ビートクエスト第2章の地図の修行の場(40〜56px で出す)"
  }
 }
