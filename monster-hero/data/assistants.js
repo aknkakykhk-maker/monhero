@@ -11589,9 +11589,9 @@ const STORY_GUEST_SPEAKERS = [
   // ビートクエスト第1章のハーモニア城の王様。顔はチャッピー作の原本 tools/art-sources/beat-quest/received/guests/king/king_face.png(1254四方・透過)を、縮めず余白・透過もそのままで入れた(ほかの話し手の顔と寄りがそろっていた・2026-12-12)
   { id: 'npc_king', name: '王様', role: 'ゲスト', speakBottom: true, emoji: '👑', accent: '#facc15', image: 'images/story-guests/king_face.png', expressions: [], defaultExpression: 'normal' },
   // ビートクエスト第2章「港町ミナトーン」の劇中の話し手(2026-12-13 社長「台本のまま作り始める」)。
-  //   ミーアは台本の決め(マスモンのミーアの絵に名札)。あつの父・漁師は社長「今ある素材でつくって」で、今ある人の顔から選んだ(あつの父=黒羽の顔・漁師=事件簿の祖父の顔)
-  { id: 'npc_inn', name: 'あつの父', role: 'ゲスト', speakBottom: true, emoji: '🛏️', accent: '#f59e0b', image: 'images/story-guests/kuroba_face.png', expressions: [], defaultExpression: 'normal' },
-  { id: 'npc_net', name: '漁師', role: 'ゲスト', speakBottom: true, emoji: '🎣', accent: '#38bdf8', image: 'images/story-guests/grandfather_face.png', expressions: [], defaultExpression: 'normal' },
+  //   ミーアは台本の決め(マスモンのミーアの絵に名札)。あつの父・漁師はチャッピー作の顔(原本 tools/art-sources/beat-quest-ch2/received/・縮めず余白と透過も原本のまま)
+  { id: 'npc_inn', name: 'あつの父', role: 'ゲスト', speakBottom: true, emoji: '🛏️', accent: '#f59e0b', image: 'images/story-guests/bq2_face_atsu_father.png', expressions: [], defaultExpression: 'normal' },
+  { id: 'npc_net', name: '漁師', role: 'ゲスト', speakBottom: true, emoji: '🎣', accent: '#38bdf8', image: 'images/story-guests/bq2_face_fisherman.png', expressions: [], defaultExpression: 'normal' },
   { id: 'npc_mia', name: 'ミーア', role: 'ゲスト', speakBottom: true, emoji: '🎤', accent: '#f9a8d4', image: 'images/monster-icons/face/mia.png', expressions: [], defaultExpression: 'normal' },
   { id: 'mochimaru', name: 'もちまる', role: 'ゲスト', speakBottom: true, emoji: '🍡', accent: '#fca5a5', image: 'images/monster-icons/face/mocchi.png', expressions: [], defaultExpression: 'normal' },
   { id: 'kuroba', name: '黒羽', role: 'ゲスト', speakBottom: true, emoji: '🕰️', accent: '#94a3b8', image: 'images/story-guests/kuroba_face.png', expressions: [], defaultExpression: 'normal' },
@@ -14688,7 +14688,7 @@ const BEAT_QUEST_STORY_BG = Object.freeze({
   '<tambourine_village・仮>': 'bq_village_day', '<tambourine_village_night・仮>': 'bq_village_night', '<tambourine_village_festival・仮>': 'bq_village_festival',
   '<village_inn・仮>': 'bq_inn_room', '<windmill_hill・仮>': 'bq_windmill_hill', '<wheat_maze・仮>': 'bq_wheat_maze',
   '<whisper_cave・仮>': 'bq_whisper_cave', '<rock_field・仮>': 'bq_watchtower', '<great_rock・仮>': 'bq_great_rock',
-  // 第2章(2026-12-13)。場面の名前 bq2_* は data/breeder.js の STORY_SCENE_IMAGES(チャッピーの絵が届くまで今ある背景の仮置き・届いたら breeder.js だけ替える)
+  // 第2章(2026-12-13)。場面の名前 bq2_* は data/breeder.js の STORY_SCENE_IMAGES(チャッピー作の港町の背景)
   '<rock_bridge・仮>': 'bq2_fog_bridge', '<lighthouse・仮>': 'bq2_lighthouse_day', '<harbor_inn・仮>': 'bq2_harbor_inn', '<pier・仮>': 'bq2_pier',
   '<library・仮>': 'bq2_library', '<harbor_inn_night・仮>': 'bq2_inn_room_night', '<breakwater_dawn・仮>': 'bq2_breakwater_dawn',
   '<undersea_passage・仮>': 'bq2_undersea_passage', '<undersea_hall・仮>': 'bq2_undersea_hall',

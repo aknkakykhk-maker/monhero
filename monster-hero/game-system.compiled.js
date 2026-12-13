@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 497fbacba06b0266
+// source-sha256: d9f4fdcae7f6b1b8
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -29,6 +29,11 @@ const MH_SMALL_ART = Object.freeze({
   'images/story-bg/bq_windmill_hill.jpg': 'images/small-art/story-bg/bq_windmill_hill.jpg',
   'images/story-bg/bq_wheat_maze.jpg': 'images/small-art/story-bg/bq_wheat_maze.jpg',
   'images/story-bg/bq_whisper_cave.jpg': 'images/small-art/story-bg/bq_whisper_cave.jpg',
+  'images/story-bg/bq2_map_harbor.jpg': 'images/small-art/story-bg/bq2_map_harbor.jpg',
+  'images/story-bg/bq2_spot_breakwater.jpg': 'images/small-art/story-bg/bq2_spot_breakwater.jpg',
+  'images/story-bg/bq2_spot_pier_back.jpg': 'images/small-art/story-bg/bq2_spot_pier_back.jpg',
+  'images/story-bg/bq2_spot_night_reef.jpg': 'images/small-art/story-bg/bq2_spot_night_reef.jpg',
+  'images/story-bg/bq2_spot_undersea_cave.jpg': 'images/small-art/story-bg/bq2_spot_undersea_cave.jpg',
   'images/home/market-scene.webp': 'images/small-art/home/market-scene.webp',
   'images/home/temple-scene.webp': 'images/small-art/home/temple-scene.webp',
   'images/home/management-scene.webp': 'images/small-art/home/management-scene.webp',
@@ -136814,7 +136819,7 @@ const BEAT_QUEST_TRAIN_SPOTS = Object.freeze({
     lord: '防波堤の主',
     after: 11,
     lv: 13,
-    pic: 'images/story-bg/monhero_plaza_evening.jpg',
+    pic: 'images/story-bg/bq2_spot_breakwater.jpg',
     foes: Object.freeze(['Undine', 'Oboro', 'Ark'])
   }), Object.freeze({
     id: 'c2_pier',
@@ -136822,7 +136827,7 @@ const BEAT_QUEST_TRAIN_SPOTS = Object.freeze({
     lord: '桟橋の主',
     after: 14,
     lv: 15,
-    pic: 'images/story-bg/forest_morning.jpg',
+    pic: 'images/story-bg/bq2_spot_pier_back.jpg',
     foes: Object.freeze(['Oboro', 'Tiger', 'MelWhip'])
   }), Object.freeze({
     id: 'c2_reef',
@@ -136830,7 +136835,7 @@ const BEAT_QUEST_TRAIN_SPOTS = Object.freeze({
     lord: '岩場の主',
     after: 15,
     lv: 17,
-    pic: 'images/story-bg/monhero_night.jpg',
+    pic: 'images/story-bg/bq2_spot_night_reef.jpg',
     foes: Object.freeze(['Snegurochka', 'Undine', 'Tiger'])
   }), Object.freeze({
     id: 'c2_undersea',
@@ -136838,7 +136843,7 @@ const BEAT_QUEST_TRAIN_SPOTS = Object.freeze({
     lord: 'ほら穴の主',
     after: 17,
     lv: 19,
-    pic: 'images/story-bg/bq_whisper_cave.jpg',
+    pic: 'images/story-bg/bq2_spot_undersea_cave.jpg',
     foes: Object.freeze(['Ark', 'Snegurochka', 'Yaobikuni'])
   })])
 });
@@ -137004,7 +137009,7 @@ const BEAT_QUEST_MAPS = Object.freeze({
     nodes: BEAT_QUEST_MAP_CH1
   }),
   2: Object.freeze({
-    pic: 'images/story-bg/monhero_night.jpg',
+    pic: 'images/story-bg/bq2_map_harbor.jpg',
     nodes: BEAT_QUEST_MAP_CH2
   })
 });
