@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 995a6307d3e5dfcc
+// source-sha256: ddd2922cca9e576a
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -47811,6 +47811,37 @@ const RHYTHM_STAGE_HUD = (() => {
   };
   const strip = name => String(name || '').split(',')[0].trim().replace(/--b$/, '');
   const fontOf = cs => `${cs.fontStyle} ${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
+  const BAKE_KEEP_MAX = 96,
+    BAKE_IDLE_MS = 90000;
+  const bakeCache = new Map();
+  let bakeIdleTimer = 0;
+  const bakeGet = key => {
+    const v = bakeCache.get(key);
+    if (!v) return null;
+    bakeCache.delete(key);
+    bakeCache.set(key, v);
+    return v;
+  };
+  const bakePut = (key, v) => {
+    bakeCache.set(key, v);
+    while (bakeCache.size > BAKE_KEEP_MAX) bakeCache.delete(bakeCache.keys().next().value);
+    return v;
+  };
+  const bakeHold = () => {
+    if (bakeIdleTimer) {
+      clearTimeout(bakeIdleTimer);
+      bakeIdleTimer = 0;
+    }
+  };
+  const bakeIdle = () => {
+    bakeHold();
+    if (bakeCache.size) bakeIdleTimer = setTimeout(() => {
+      bakeIdleTimer = 0;
+      bakeCache.clear();
+    }, BAKE_IDLE_MS);
+  };
+  let measureG = null;
+  const measureCtx = () => measureG || (measureG = canvasOf(1, 1).getContext('2d'));
   const preload = c => {
     try {
       if (typeof RHYTHM_CANVAS_RENDERER !== 'undefined' && RHYTHM_CANVAS_RENDERER.preloadImage) RHYTHM_CANVAS_RENDERER.preloadImage(c);
@@ -47869,11 +47900,19 @@ const RHYTHM_STAGE_HUD = (() => {
     const range = document.createRange();
     range.selectNodeContents(probe);
     const domW = range.getBoundingClientRect().width / (probe.getBoundingClientRect().width / Math.max(1, probe.offsetWidth) || 1);
-    const g0 = canvasOf(1, 1).getContext('2d');
+    const g0 = measureCtx();
     g0.font = font;
     const mt = metricsOf(g0, text);
     const runW = runWidth(g0, text, ls);
     if (!mt || !(Math.abs(runW - domW) <= 2)) return null;
+    const key = ['J', text, dpr, judgePops ? 1 : 0, anim, animMs, font, fs, ls, cs2.filter, cs2.backgroundImage, cs2.backgroundSize, cs2.backgroundPositionX, cs2.color, probe.offsetWidth, probe.offsetHeight, runW, mt.a, mt.d].join('\u0001');
+    const hit = bakeGet(key);
+    if (hit) {
+      probe.style.animation = '';
+      return {
+        ...hit
+      };
+    }
     const sigma = Math.sqrt(shadows.reduce((s, x) => s + x.blur * x.blur, 0)),
       off = shadows.reduce((m, x) => Math.max(m, Math.abs(x.x), Math.abs(x.y)), 0),
       margin = Math.ceil(2.5 * sigma + off + 2);
@@ -47933,14 +47972,16 @@ const RHYTHM_STAGE_HUD = (() => {
     }
     probe.style.animation = '';
     return {
-      halo,
-      frames,
-      period: sweep ? animMs : 0,
-      w: cssW,
-      h: cssH,
-      cx: margin + runW / 2,
-      cy: margin + fs / 2,
-      fs
+      ...bakePut(key, {
+        halo,
+        frames,
+        period: sweep ? animMs : 0,
+        w: cssW,
+        h: cssH,
+        cx: margin + runW / 2,
+        cy: margin + fs / 2,
+        fs
+      })
     };
   };
   const bakeDigits = (spec, dpr, slotXs) => {
@@ -47960,6 +48001,11 @@ const RHYTHM_STAGE_HUD = (() => {
       drops,
       mt
     } = spec;
+    const key = 'D\u0001' + JSON.stringify([font, fs, adv, margin, fill, lin, bw, sizeX, pos0, stroke, strokeColor, shadows, drops, mt, dpr, slotXs || null]);
+    const hit = bakeGet(key);
+    if (hit) return {
+      ...hit
+    };
     const rows = slotXs ? slotXs.length : 1,
       cw = adv + margin * 2,
       ch = fs + margin * 2,
@@ -48032,11 +48078,13 @@ const RHYTHM_STAGE_HUD = (() => {
       og.drawImage(one, Math.round(d * cw * dpr), Math.round(r * ch * dpr));
     }
     return {
-      canvas: out,
-      cw,
-      ch,
-      rows,
-      dpr
+      ...bakePut(key, {
+        canvas: out,
+        cw,
+        ch,
+        rows,
+        dpr
+      })
     };
   };
   const comboSpecOf = (box, num, dpr) => {
@@ -48055,7 +48103,7 @@ const RHYTHM_STAGE_HUD = (() => {
       c2 = getComputedStyle(num);
     const fs = parseFloat(c2.fontSize) || 40,
       font = fontOf(c2),
-      g0 = canvasOf(1, 1).getContext('2d');
+      g0 = measureCtx();
     g0.font = font;
     const mt = metricsOf(g0, '0123456789');
     if (!mt) return null;
@@ -48120,6 +48168,7 @@ const RHYTHM_STAGE_HUD = (() => {
   const prepare = async opts => {
     const my = ++gen;
     deactivate();
+    bakeHold();
     try {
       if (document.fonts && document.fonts.ready) await document.fonts.ready;
     } catch (e) {}
@@ -48281,7 +48330,7 @@ const RHYTHM_STAGE_HUD = (() => {
     let s = sp.smallCache.get(key);
     if (s) return s;
     const m = sp.small,
-      g0 = canvasOf(1, 1).getContext('2d');
+      g0 = measureCtx();
     g0.font = m.font;
     const mt = metricsOf(g0, text);
     if (!mt) return null;
@@ -48467,6 +48516,7 @@ const RHYTHM_STAGE_HUD = (() => {
       gen++;
       deactivate();
       onLost = null;
+      bakeIdle();
     },
     dirty() {
       dirty = true;
