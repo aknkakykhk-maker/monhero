@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 5b9bbc3474a95a0c
+// source-sha256: 995a6307d3e5dfcc
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -8957,6 +8957,7 @@ const Audio_ = (() => {
   const loadingBuffers = new Map();
   let decodedBytes = 0,
     decodedCount = 0;
+  const liveLongChunks = new Set();
   const bufferBytes = buffer => {
     try {
       return Math.max(0, Math.floor(buffer.length * buffer.numberOfChannels * 4));
@@ -10273,6 +10274,7 @@ const Audio_ = (() => {
     const seamSec = k => bounds[k] * fsec + C;
     const chunks = new Map(),
       pending = new Map();
+    liveLongChunks.add(chunks);
     const getChunk = k => {
       if (chunks.has(k)) return Promise.resolve(chunks.get(k));
       if (pending.has(k)) return pending.get(k);
@@ -10538,6 +10540,7 @@ const Audio_ = (() => {
       release: () => {
         halt();
         chunks.clear();
+        liveLongChunks.delete(chunks);
       }
     };
   };
@@ -11019,6 +11022,24 @@ const Audio_ = (() => {
       window.__mhAudioExpectedSrc = debugExpectedSrc;
     } catch (e) {}
   }
+  const heldAudioMB = () => {
+    try {
+      const seen = new Set();
+      let b = 0;
+      const add = x => {
+        if (x && !seen.has(x)) {
+          seen.add(x);
+          b += bufferBytes(x);
+        }
+      };
+      buffers.forEach(add);
+      rhythmBuffersInUse.forEach(add);
+      liveLongChunks.forEach(m => m.forEach(c => add(c && c.buffer)));
+      return Math.round(b / 1048576);
+    } catch (e) {
+      return null;
+    }
+  };
   const diagnose = () => {
     const ctx = audioCtx;
     let toneState = 'none';
@@ -13428,6 +13449,7 @@ const Audio_ = (() => {
     ensurePlaying,
     isContextRunning,
     diagnose,
+    heldAudioMB,
     playTestTone,
     repair,
     se,
@@ -36503,7 +36525,25 @@ const crashTrailSample = () => {
     const cs = document.getElementsByTagName('canvas');
     for (let k = 0; k < cs.length; k++) px += (cs[k].width || 0) * (cs[k].height || 0);
     out.c = Math.round(px / 100000) / 10;
-    if (document.querySelector('[data-xmas-novel="read"]')) out.layer = 'read';else if (document.querySelector('[data-xmas-novel]')) out.layer = 'book';else if (document.querySelector('[data-raid-jack-screen]')) out.layer = 'raid';else if (document.querySelector('[data-xmas-event]')) out.layer = 'event';else if (document.querySelector('[data-assistant-life-screen]')) out.layer = 'life';else if (document.querySelector('[data-changelog-list]')) out.layer = 'notes';
+    const seenImg = new Set();
+    let ib = px * 4;
+    const imgs = document.images;
+    for (let k = 0; k < out.i; k++) {
+      const im = imgs[k];
+      const u = im && (im.currentSrc || im.src);
+      if (!u || seenImg.has(u) || !im.naturalWidth) continue;
+      seenImg.add(u);
+      ib += im.naturalWidth * im.naturalHeight * 4;
+    }
+    out.g = Math.round(ib / 1048576);
+    if (document.querySelector('[data-xmas-novel="read"]')) out.layer = 'read';else if (document.querySelector('[data-xmas-novel]')) out.layer = 'book';else if (document.querySelector('[data-raid-jack-screen]')) out.layer = 'raid';else if (document.querySelector('[data-xmas-event]')) out.layer = 'event';else if (document.querySelector('[data-assistant-life-screen]')) out.layer = 'life';else if (document.querySelector('[data-changelog-list]')) out.layer = 'notes';else if (document.querySelector('[data-beat-quest-cap],[data-beat-quest],[data-beat-quest-battle]')) out.layer = 'bq';
+  } catch (e) {}
+  try {
+    const a = typeof Audio_ !== 'undefined' && Audio_.heldAudioMB ? Audio_.heldAudioMB() : null;
+    if (Number.isFinite(a)) out.a = a;
+  } catch (e) {}
+  try {
+    if (typeof ASSET_CACHE !== 'undefined' && (ASSET_CACHE.autoBusy || ASSET_CACHE.job)) out.dl = true;
   } catch (e) {}
   return out;
 };
@@ -36534,7 +36574,7 @@ const CRASH_WATCH = (() => {
   };
   const stepNow = () => {
     const x = crashTrailSample();
-    step(`${sec()} ${(state.screen + (state.mode ? '/' + state.mode : '')).slice(0, 28) || '-'} m${state.mem == null ? '?' : state.mem} n${x.n == null ? '?' : x.n} i${x.i == null ? '?' : x.i} c${x.c == null ? '?' : x.c}${x.layer ? ' ' + x.layer : ''}`);
+    step(`${sec()} ${(state.screen + (state.mode ? '/' + state.mode : '')).slice(0, 28) || '-'} m${state.mem == null ? '?' : state.mem} n${x.n == null ? '?' : x.n} i${x.i == null ? '?' : x.i} c${x.c == null ? '?' : x.c}${x.layer ? ' ' + x.layer : ''}${x.g == null ? '' : ' g' + x.g}${x.a == null ? '' : ' a' + x.a}${x.dl ? ' dl' : ''}`);
   };
   try {
     const prev = crashWatchRead(CRASH_WATCH_KEY, null);
@@ -37990,6 +38030,9 @@ const ASSET_CACHE = (() => {
     },
     get job() {
       return job;
+    },
+    get autoBusy() {
+      return autoBusy;
     },
     get status() {
       return status;

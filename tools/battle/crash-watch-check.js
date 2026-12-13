@@ -134,6 +134,7 @@ const ok = (cond, msg) => { console.log(`${cond ? 'OK' : 'NG'}: ${msg}`); if (!c
       const w = await page.evaluate(() => JSON.parse(localStorage.getItem('mh_crash_watch_v1') || 'null'));
       ok(w && w.song === 'melo_saudade' && typeof w.ver === 'string' && w.ver.length > 0, `⑧ 最後に鳴らした曲とゲームの版を書く(${w && w.song}・${w && w.ver})`);
       ok(w && typeof w.trail === 'string' && /♪melo_saudade/.test(w.trail) && / HOME(\/\S+)? m/.test(w.trail) && w.trail.length <= 1500, `⑧ 足あとに画面と曲が残る(${w && String(w.trail).slice(0, 80)})`);
+      ok(w && / HOME(\/\S+)? m\S+ n\d+ i\d+ c[\d.]+ g\d+ a\d+/.test(w.trail), `⑧ 足あとの後ろに展開した絵(g)と音(a)の推定 MB が付く(r1210-002 追記7)(${w && String(w.trail).slice(-90)})`);
       await ctx.close();
     }
     // ③
