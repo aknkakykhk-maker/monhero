@@ -3244,6 +3244,20 @@ const BEAT_QUEST_BATTLE_CSS = `
 .mhqb-tech:active{transform:translateY(3px);box-shadow:none}
 .mhqb-tech[aria-pressed="true"]{border:2px solid #fde047}
 .mhqb-tech b{display:flex;gap:4px;font-size:13px;font-weight:900;white-space:nowrap;min-width:0}
+.mhqb-tsheet.tech .mhqb-tech{display:flex;flex-direction:column;gap:2px;min-height:0}
+.mhqb-tsheet.tech .mhqb-tech b{display:block;height:2.6em;line-height:1.3;white-space:normal;word-break:auto-phrase;overflow-wrap:anywhere;overflow:hidden}
+.mhqb-tsheet.tech .mhqb-tech small i{font-style:normal;color:#cbd5e1;margin-right:4px}
+.mhqb-tsheet.tech .mhqb-tech.locked{opacity:.55;box-shadow:none}
+.mhqb-tsheet.tech .mhqb-tech.look{background:#2a2350}
+.mhqb-tsheet.tech{min-height:min(640px,calc(var(--mh-vh) - 190px))}
+.mhqb-tsheet .info{display:flex;flex-direction:column;gap:6px;padding:12px;border-radius:14px;border:1px solid #3b3566;background:#141a36}
+.mhqb-tsheet .info .nm{display:flex;align-items:baseline;gap:8px;min-width:0}
+.mhqb-tsheet .info .nm b{font-size:16px;font-weight:900;line-height:1.3;min-width:0;word-break:auto-phrase;overflow-wrap:anywhere}
+.mhqb-tsheet .info .nm i{font-style:normal;font-size:13px;color:#fde047;white-space:nowrap}
+.mhqb-tsheet .info dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 8px;margin:0;font-size:11px;font-weight:700;line-height:1.5;color:#cbd5e1}
+.mhqb-tsheet .info dt{color:#94a3b8;white-space:nowrap}
+.mhqb-tsheet .info dd{margin:0;min-width:0;word-break:auto-phrase}
+.mhqb-tsheet .info dd b{color:#fff;font-weight:900;margin-right:6px}
 .mhqb-tech b em{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;font-style:normal}
 .mhqb-tech b i{font-style:normal;font-size:11px;color:#cbd5e1}
 .mhqb-tech:disabled{opacity:.45;box-shadow:none}
@@ -3630,22 +3644,13 @@ const BeatQuestSceneArt = ({
   m,
   className
 }) => {
+  if (typeof BeatQuestBody === 'function') return React.createElement(BeatQuestBody, {
+    m: m,
+    size: 280,
+    className: className
+  });
   const mon = beatQuestMonOf(m.sp);
   const src = mon ? mon.imgUrl || '' : '';
-  if (m.colors && m.colors.length && typeof DyedMonsterImage === 'function' && src) return React.createElement("span", {
-    className: className
-  }, React.createElement(DyedMonsterImage, {
-    baseId: m.sp,
-    src: src,
-    masuColors: m.colors,
-    alt: "",
-    draggable: false,
-    style: {
-      width: '100%',
-      height: '100%',
-      objectFit: 'contain'
-    }
-  }));
   return React.createElement("img", {
     className: className,
     src: src,
@@ -3815,7 +3820,9 @@ const BeatQuestScene = ({
     return React.createElement("div", {
       key: i,
       className: `pm${hit ? ' hit' : ''}`
-    }, React.createElement("img", {
+    }, typeof BeatQuestFace === 'function' ? React.createElement(BeatQuestFace, {
+      m: m
+    }) : React.createElement("img", {
       src: beatQuestFaceSrc(m.sp),
       alt: "",
       draggable: false
@@ -3962,7 +3969,9 @@ const BeatQuestGearSheet = ({
     type: "button",
     "aria-pressed": i === slot,
     onClick: () => setSlot(i)
-  }, React.createElement("img", {
+  }, typeof BeatQuestFace === 'function' ? React.createElement(BeatQuestFace, {
+    m: x
+  }) : React.createElement("img", {
     src: beatQuestFaceSrc(x.sp),
     alt: "",
     draggable: false
@@ -4070,6 +4079,43 @@ const BeatQuestRankSheet = ({
     className: "cnt"
   }, React.createElement("small", null, "公開の前なので、記録はまだ送らない")) : null));
 };
+const beatQuestHabitText = habit => ({
+  sure: 'GREAT や GOOD でも成績が落ちにくい',
+  crit: `MARVELOUS が${Math.round(BEAT_QUEST_CRIT_MARV * 100)}%以上なら、ダメージが2倍`,
+  heavy: 'ダメージが1.2倍',
+  drain: '成績が60%以上なら、次の敵の技が弱まる',
+  eco: '使うガッツが半分'
+})[habit] || '';
+const beatQuestGutsText = () => `使うと減り、ラウンドごとに${BEAT_QUEST_GUTS_REGEN}戻る`;
+const BEAT_QUEST_STARS_TEXT = Object.freeze(['', '技の譜面がやさしめ', '技の譜面がふつう', '技の譜面が1番難しい']);
+const BeatQuestTechInfo = ({
+  t,
+  lv,
+  on,
+  full,
+  onToggle
+}) => {
+  const need = BEAT_QUEST_RANK_LV[t.rank] || 99,
+    learned = lv >= need,
+    sel = on.includes(t.id),
+    stars = beatQuestTechStars(t);
+  const label = !learned ? `Lv.${need} で覚える` : sel ? on.length > 1 ? '外す' : '最後の1つ' : full ? '外してから付ける' : '付ける';
+  return React.createElement("div", {
+    "data-beat-quest-tech-info": true,
+    className: "info"
+  }, React.createElement("p", {
+    className: "nm"
+  }, React.createElement("b", null, t.name), React.createElement("i", null, '★'.repeat(stars))), React.createElement("dl", null, React.createElement("dt", null, "威力"), React.createElement("dd", null, React.createElement("b", {
+    className: "num"
+  }, t.power)), React.createElement("dt", null, "型"), React.createElement("dd", null, React.createElement("b", null, BEAT_QUEST_HABIT_NAME[t.habit] || '—'), beatQuestHabitText(t.habit)), React.createElement("dt", null, "ガッツ"), React.createElement("dd", null, React.createElement("b", {
+    className: "num"
+  }, beatQuestTechCost(t)), beatQuestGutsText()), React.createElement("dt", null, '★'.repeat(stars)), React.createElement("dd", null, BEAT_QUEST_STARS_TEXT[stars] || '')), React.createElement(PlateButton, {
+    thin: true,
+    "data-beat-quest-tech-toggle": true,
+    disabled: !learned || sel && on.length <= 1 || !sel && full,
+    onClick: () => onToggle(t)
+  }, label));
+};
 const BeatQuestTechSheet = ({
   party,
   onClose
@@ -4080,33 +4126,47 @@ const BeatQuestTechSheet = ({
   const key = beatQuestMemberKey(m);
   const on = beatQuestLoadout(m.sp, lv, party.techs && party.techs[key]).map(t => t.id);
   const all = [...beatQuestTechsOf(m.sp)].sort((a, b) => a.rank - b.rank || a.power - b.power);
+  const [focusId, setFocusId] = React.useState(null);
+  const focus = all.find(t => t.id === focusId) || all.find(t => on.includes(t.id)) || all[0];
+  const full = on.length >= BEAT_QUEST_TECH_MAX;
   const toggle = t => {
     if (on.includes(t.id)) {
       if (on.length > 1) void beatQuestSetTechs(key, on.filter(x => x !== t.id));
       return;
     }
-    if (on.length < BEAT_QUEST_TECH_MAX) void beatQuestSetTechs(key, [...on, t.id]);
+    if (!full) void beatQuestSetTechs(key, [...on, t.id]);
   };
   return React.createElement(ModalSheet, {
     title: "技セット",
     onClose: onClose
   }, React.createElement("style", null, BEAT_QUEST_BATTLE_CSS), React.createElement("div", {
     "data-beat-quest-tech-sheet": true,
-    className: "mhqb-tsheet"
+    className: "mhqb-tsheet tech"
   }, React.createElement("div", {
     className: "who"
   }, party.members.map((x, i) => React.createElement("button", {
     key: i,
     type: "button",
     "aria-pressed": i === slot,
-    onClick: () => setSlot(i)
-  }, React.createElement("img", {
+    onClick: () => {
+      setSlot(i);
+      setFocusId(null);
+    }
+  }, typeof BeatQuestFace === 'function' ? React.createElement(BeatQuestFace, {
+    m: x
+  }) : React.createElement("img", {
     src: beatQuestFaceSrc(x.sp),
     alt: "",
     draggable: false
-  }), React.createElement("b", null, x.name || beatQuestMonName(x.sp))))), React.createElement("p", {
+  }), React.createElement("b", null, x.name || beatQuestMonName(x.sp))))), focus ? React.createElement(BeatQuestTechInfo, {
+    t: focus,
+    lv: lv,
+    on: on,
+    full: full,
+    onToggle: toggle
+  }) : null, React.createElement("p", {
     className: "cnt"
-  }, "付けた技 ", on.length, " / ", BEAT_QUEST_TECH_MAX, React.createElement("small", null, on.length >= BEAT_QUEST_TECH_MAX ? '外してから付ける' : '')), React.createElement("div", {
+  }, "付けた技 ", on.length, " / ", BEAT_QUEST_TECH_MAX), React.createElement("div", {
     className: "mhqb-techs"
   }, all.map(t => {
     const need = BEAT_QUEST_RANK_LV[t.rank] || 99,
@@ -4115,13 +4175,10 @@ const BeatQuestTechSheet = ({
     return React.createElement("button", {
       key: t.id,
       type: "button",
-      className: "mhqb-tech",
+      className: `mhqb-tech${learned ? '' : ' locked'}${focus && focus.id === t.id ? ' look' : ''}`,
       "aria-pressed": sel,
-      disabled: !learned,
-      onClick: () => toggle(t)
-    }, React.createElement("b", null, React.createElement("em", null, t.name), React.createElement("i", null, '★'.repeat(beatQuestTechStars(t)))), React.createElement("small", null, learned ? React.createElement(React.Fragment, null, "威力 ", t.power, "・", BEAT_QUEST_HABIT_NAME[t.habit] || '', React.createElement("span", {
-      className: "cost"
-    }, React.createElement("i", null, "・"), "ガッツ ", beatQuestTechCost(t))) : `Lv.${need} で覚える`));
+      onClick: () => setFocusId(t.id)
+    }, React.createElement("b", null, t.name), React.createElement("small", null, React.createElement("i", null, '★'.repeat(beatQuestTechStars(t))), learned ? React.createElement(React.Fragment, null, "威力 ", t.power, "・", BEAT_QUEST_HABIT_NAME[t.habit] || '') : `Lv.${need} で覚える`));
   }))));
 };
 const BeatQuestBattle = ({
@@ -4184,6 +4241,11 @@ const BeatQuestBattle = ({
     className: `foe${k === 0 ? ' now' : ''}`,
     src: beatQuestFaceSrc(b.foe.sp),
     alt: ""
+  }) : typeof BeatQuestFace === 'function' ? React.createElement(BeatQuestFace, {
+    key: `a${k}`,
+    m: b.members[q.i],
+    size: 32,
+    className: k === 0 ? 'now' : ''
   }) : React.createElement("img", {
     key: `a${k}`,
     className: k === 0 ? 'now' : '',
@@ -4272,7 +4334,7 @@ const BeatQuestBattle = ({
   }), b.members.map((m, i) => React.createElement("div", {
     key: `${i}-${b.log.length}`,
     className: `mhqb-mem${now && now.who === 'ally' && now.i === i ? ' now' : ''}${m.hp <= 0 ? ' down' : ''}${last && last.k === 'foe' && last.v > 0 && (last.target === 'all' || last.aim === i) ? ' hurt' : ''}`
-  }, m.colors && typeof BeatQuestMemberArt === 'function' ? React.createElement(BeatQuestMemberArt, {
+  }, typeof BeatQuestMemberArt === 'function' ? React.createElement(BeatQuestMemberArt, {
     m: m,
     color: "#3b3566"
   }) : React.createElement("img", {
@@ -6201,22 +6263,14 @@ const BeatQuestAwakePips = ({
 const BeatQuestMonArt = ({
   m
 }) => {
-  const mon = typeof ALL_PLAYER_MONSTERS === 'object' && ALL_PLAYER_MONSTERS ? ALL_PLAYER_MONSTERS[m.sp] : null;
-  return m.colors && m.colors.length && mon && typeof DyedMonsterImage === 'function' ? React.createElement(DyedMonsterImage, {
-    baseId: m.sp,
-    src: mon.imgUrl,
-    masuColors: m.colors,
-    alt: "",
-    draggable: false,
+  return React.createElement(BeatQuestBody, {
+    m: m,
+    size: 300,
     style: {
       maxWidth: '100%',
       maxHeight: '100%',
       objectFit: 'contain'
     }
-  }) : React.createElement("img", {
-    src: beatQuestStandSrc(m.sp),
-    alt: "",
-    draggable: false
   });
 };
 const BeatQuestAwakeScreen = ({
@@ -6395,10 +6449,8 @@ const BeatQuestGearScreen = ({
       setSlot(i);
       setDiff(null);
     }
-  }, React.createElement("img", {
-    src: beatQuestFaceSrc(x.sp),
-    alt: "",
-    draggable: false
+  }, React.createElement(BeatQuestFace, {
+    m: x
   }), React.createElement("span", null, x.name || beatQuestMonName(x.sp), React.createElement("small", {
     className: "num"
   }, "Lv.", beatQuestLevelOf(x.exp, x.aw).lv)))));
@@ -6632,7 +6684,6 @@ const BeatQuestGearScreen = ({
   const pickSlotDef = BEAT_QUEST_GEAR_SLOTS.find(g => g.id === pick);
   const pickItems = pick ? bqgSorted(st.gear.items.filter(it => BEAT_QUEST_GEAR_BY_ID[it.base].slot === pick), 'power') : [];
   const pickCur = pick ? curBaseOf(pick) : null;
-  const mon = typeof ALL_PLAYER_MONSTERS === 'object' && ALL_PLAYER_MONSTERS ? ALL_PLAYER_MONSTERS[m.sp] : null;
   const setsOn = beatQuestSetsOn(st.loadout, st.gear, key);
   const dnum = (v, unit = '') => diff && v ? React.createElement("em", {
     className: `num ${v > 0 ? 'up' : 'down'}`
@@ -6666,21 +6717,14 @@ const BeatQuestGearScreen = ({
     draggable: false
   }), React.createElement("div", {
     className: "mon"
-  }, m.colors && m.colors.length && mon && typeof DyedMonsterImage === 'function' ? React.createElement(DyedMonsterImage, {
-    baseId: m.sp,
-    src: mon.imgUrl,
-    masuColors: m.colors,
-    alt: "",
-    draggable: false,
+  }, React.createElement(BeatQuestBody, {
+    m: m,
+    size: 300,
     style: {
       maxWidth: '100%',
       maxHeight: '100%',
       objectFit: 'contain'
     }
-  }) : React.createElement("img", {
-    src: beatQuestStandSrc(m.sp),
-    alt: "",
-    draggable: false
   })), React.createElement("p", {
     className: "type"
   }, (BEAT_QUEST_ELEMENTS[beatQuestMemberStats(m).el] || {}).label || '', React.createElement("b", {

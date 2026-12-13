@@ -54,6 +54,20 @@ const BEAT_QUEST_BATTLE_CSS = `
 .mhqb-tech:active{transform:translateY(3px);box-shadow:none}
 .mhqb-tech[aria-pressed="true"]{border:2px solid #fde047}
 .mhqb-tech b{display:flex;gap:4px;font-size:13px;font-weight:900;white-space:nowrap;min-width:0}
+.mhqb-tsheet.tech .mhqb-tech{display:flex;flex-direction:column;gap:2px;min-height:0}
+.mhqb-tsheet.tech .mhqb-tech b{display:block;height:2.6em;line-height:1.3;white-space:normal;word-break:auto-phrase;overflow-wrap:anywhere;overflow:hidden}
+.mhqb-tsheet.tech .mhqb-tech small i{font-style:normal;color:#cbd5e1;margin-right:4px}
+.mhqb-tsheet.tech .mhqb-tech.locked{opacity:.55;box-shadow:none}
+.mhqb-tsheet.tech .mhqb-tech.look{background:#2a2350}
+.mhqb-tsheet.tech{min-height:min(640px,calc(var(--mh-vh) - 190px))}
+.mhqb-tsheet .info{display:flex;flex-direction:column;gap:6px;padding:12px;border-radius:14px;border:1px solid #3b3566;background:#141a36}
+.mhqb-tsheet .info .nm{display:flex;align-items:baseline;gap:8px;min-width:0}
+.mhqb-tsheet .info .nm b{font-size:16px;font-weight:900;line-height:1.3;min-width:0;word-break:auto-phrase;overflow-wrap:anywhere}
+.mhqb-tsheet .info .nm i{font-style:normal;font-size:13px;color:#fde047;white-space:nowrap}
+.mhqb-tsheet .info dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 8px;margin:0;font-size:11px;font-weight:700;line-height:1.5;color:#cbd5e1}
+.mhqb-tsheet .info dt{color:#94a3b8;white-space:nowrap}
+.mhqb-tsheet .info dd{margin:0;min-width:0;word-break:auto-phrase}
+.mhqb-tsheet .info dd b{color:#fff;font-weight:900;margin-right:6px}
 .mhqb-tech b em{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;font-style:normal}
 .mhqb-tech b i{font-style:normal;font-size:11px;color:#cbd5e1}
 .mhqb-tech:disabled{opacity:.45;box-shadow:none}
@@ -272,8 +286,9 @@ const beatQuestSceneSe = (last) => {
   ];
 };
 const BeatQuestSceneArt = ({ m, className }) => {
+  // 染めた子も1枚の絵に焼いて出す(80-screen-rhythm-quest.jsx の BeatQuestBody。出す大きさで焼く)
+  if (typeof BeatQuestBody === 'function') return <BeatQuestBody m={m} size={280} className={className} />;
   const mon = beatQuestMonOf(m.sp); const src = mon ? mon.imgUrl || '' : '';
-  if (m.colors && m.colors.length && typeof DyedMonsterImage === 'function' && src) return <span className={className}><DyedMonsterImage baseId={m.sp} src={src} masuColors={m.colors} alt="" draggable={false} style={{ width: '100%', height: '100%', objectFit: 'contain' }} /></span>;
   return <img className={className} src={src} alt="" draggable={false} />;
 };
 const BeatQuestScene = ({ b, onDone }) => {
@@ -340,7 +355,7 @@ const BeatQuestScene = ({ b, onDone }) => {
               const before = hit ? Math.min(m.hpMax, m.hp + hurtEach) : m.hp;
               return (
                 <div key={i} className={`pm${hit ? ' hit' : ''}`}>
-                  <img src={beatQuestFaceSrc(m.sp)} alt="" draggable={false} />
+                  {typeof BeatQuestFace === 'function' ? <BeatQuestFace m={m} /> : <img src={beatQuestFaceSrc(m.sp)} alt="" draggable={false} />}
                   {hit ? <i className="shield" style={{ opacity: 0.25 + 0.75 * (last.rate / 100) }} /> : null}
                   <div className="hp"><i className="ghost" style={{ '--b': pct(before, m.hpMax), '--a': pct(m.hp, m.hpMax) }} /><i className="cur g" style={{ '--b': pct(before, m.hpMax), '--a': pct(m.hp, m.hpMax) }} /></div>
                 </div>
@@ -402,7 +417,7 @@ const BeatQuestGearSheet = ({ st, onClose }) => {
         <div className="who">
           {party.members.map((x, i) => (
             <button key={i} type="button" aria-pressed={i === slot} onClick={() => setSlot(i)}>
-              <img src={beatQuestFaceSrc(x.sp)} alt="" draggable={false} /><b>{x.name || beatQuestMonName(x.sp)}</b>
+              {typeof BeatQuestFace === 'function' ? <BeatQuestFace m={x} /> : <img src={beatQuestFaceSrc(x.sp)} alt="" draggable={false} />}<b>{x.name || beatQuestMonName(x.sp)}</b>
             </button>
           ))}
         </div>
@@ -471,7 +486,38 @@ const BeatQuestRankSheet = ({ st, onClose }) => {
   );
 };
 
-// ── 技の付け替えの窓(②)。3体を上で選び、覚えた技から4つまで付ける。押すたびに覚える(種族ごと) ──
+// ── 技セットの窓(②)。3体を上で選び、覚えた技から4つまで付ける ──
+// 2026-12-13 社長「表示ずれたり技名が切れてたり。あと技の詳細とか…わからない」:
+//   札を押すとその技を「見ている技」にし、上の説明の札に 威力・型・ガッツ・★ を出す。付ける・外すは説明の札のボタンで
+//   (札を押すだけで付け外しすると、説明を見たいだけで外れてしまう)。技名は札を2行の高さにそろえて全部出す。
+//   窓の中身の高さは技の数によらず同じ(開くたび・3体を切り替えるたびに窓が上下しない)
+// 型の説明(ヘルプの「技の型」と同じ言葉)。ガッツ・★の説明は、技の出どころが変わっても使えるよう技から切り離しておく
+// 読み込みの順(このファイルは 39-beat-quest-turn.jsx より前)に関係なく動くよう、数は使うときに読む
+const beatQuestHabitText = (habit) => ({
+  sure: 'GREAT や GOOD でも成績が落ちにくい',
+  crit: `MARVELOUS が${Math.round(BEAT_QUEST_CRIT_MARV * 100)}%以上なら、ダメージが2倍`,
+  heavy: 'ダメージが1.2倍',
+  drain: '成績が60%以上なら、次の敵の技が弱まる',
+  eco: '使うガッツが半分',
+})[habit] || '';
+const beatQuestGutsText = () => `使うと減り、ラウンドごとに${BEAT_QUEST_GUTS_REGEN}戻る`;
+const BEAT_QUEST_STARS_TEXT = Object.freeze(['', '技の譜面がやさしめ', '技の譜面がふつう', '技の譜面が1番難しい']);
+const BeatQuestTechInfo = ({ t, lv, on, full, onToggle }) => {
+  const need = BEAT_QUEST_RANK_LV[t.rank] || 99, learned = lv >= need, sel = on.includes(t.id), stars = beatQuestTechStars(t);
+  const label = !learned ? `Lv.${need} で覚える` : sel ? (on.length > 1 ? '外す' : '最後の1つ') : full ? '外してから付ける' : '付ける';
+  return (
+    <div data-beat-quest-tech-info className="info">
+      <p className="nm"><b>{t.name}</b><i>{'★'.repeat(stars)}</i></p>
+      <dl>
+        <dt>威力</dt><dd><b className="num">{t.power}</b></dd>
+        <dt>型</dt><dd><b>{BEAT_QUEST_HABIT_NAME[t.habit] || '—'}</b>{beatQuestHabitText(t.habit)}</dd>
+        <dt>ガッツ</dt><dd><b className="num">{beatQuestTechCost(t)}</b>{beatQuestGutsText()}</dd>
+        <dt>{'★'.repeat(stars)}</dt><dd>{BEAT_QUEST_STARS_TEXT[stars] || ''}</dd>
+      </dl>
+      <PlateButton thin data-beat-quest-tech-toggle disabled={!learned || (sel && on.length <= 1) || (!sel && full)} onClick={() => onToggle(t)}>{label}</PlateButton>
+    </div>
+  );
+};
 const BeatQuestTechSheet = ({ party, onClose }) => {
   const [slot, setSlot] = React.useState(0);
   const m = party.members[slot] || party.members[0];
@@ -479,29 +525,33 @@ const BeatQuestTechSheet = ({ party, onClose }) => {
   const key = beatQuestMemberKey(m);
   const on = beatQuestLoadout(m.sp, lv, party.techs && party.techs[key]).map((t) => t.id);
   const all = [...beatQuestTechsOf(m.sp)].sort((a, b) => a.rank - b.rank || a.power - b.power);
+  const [focusId, setFocusId] = React.useState(null);
+  const focus = all.find((t) => t.id === focusId) || all.find((t) => on.includes(t.id)) || all[0];
+  const full = on.length >= BEAT_QUEST_TECH_MAX;
   const toggle = (t) => {
     if (on.includes(t.id)) { if (on.length > 1) void beatQuestSetTechs(key, on.filter((x) => x !== t.id)); return; }
-    if (on.length < BEAT_QUEST_TECH_MAX) void beatQuestSetTechs(key, [...on, t.id]);
+    if (!full) void beatQuestSetTechs(key, [...on, t.id]);
   };
   return (
     <ModalSheet title="技セット" onClose={onClose}>
       <style>{BEAT_QUEST_BATTLE_CSS}</style>
-      <div data-beat-quest-tech-sheet className="mhqb-tsheet">
+      <div data-beat-quest-tech-sheet className="mhqb-tsheet tech">
         <div className="who">
           {party.members.map((x, i) => (
-            <button key={i} type="button" aria-pressed={i === slot} onClick={() => setSlot(i)}>
-              <img src={beatQuestFaceSrc(x.sp)} alt="" draggable={false} /><b>{x.name || beatQuestMonName(x.sp)}</b>
+            <button key={i} type="button" aria-pressed={i === slot} onClick={() => { setSlot(i); setFocusId(null); }}>
+              {typeof BeatQuestFace === 'function' ? <BeatQuestFace m={x} /> : <img src={beatQuestFaceSrc(x.sp)} alt="" draggable={false} />}<b>{x.name || beatQuestMonName(x.sp)}</b>
             </button>
           ))}
         </div>
-        <p className="cnt">付けた技 {on.length} / {BEAT_QUEST_TECH_MAX}<small>{on.length >= BEAT_QUEST_TECH_MAX ? '外してから付ける' : ''}</small></p>
+        {focus ? <BeatQuestTechInfo t={focus} lv={lv} on={on} full={full} onToggle={toggle} /> : null}
+        <p className="cnt">付けた技 {on.length} / {BEAT_QUEST_TECH_MAX}</p>
         <div className="mhqb-techs">
           {all.map((t) => {
             const need = BEAT_QUEST_RANK_LV[t.rank] || 99, learned = lv >= need, sel = on.includes(t.id);
             return (
-              <button key={t.id} type="button" className="mhqb-tech" aria-pressed={sel} disabled={!learned} onClick={() => toggle(t)}>
-                <b><em>{t.name}</em><i>{'★'.repeat(beatQuestTechStars(t))}</i></b>
-                <small>{learned ? <>威力 {t.power}・{BEAT_QUEST_HABIT_NAME[t.habit] || ''}<span className="cost"><i>・</i>ガッツ {beatQuestTechCost(t)}</span></> : `Lv.${need} で覚える`}</small>
+              <button key={t.id} type="button" className={`mhqb-tech${learned ? '' : ' locked'}${focus && focus.id === t.id ? ' look' : ''}`} aria-pressed={sel} onClick={() => setFocusId(t.id)}>
+                <b>{t.name}</b>
+                <small><i>{'★'.repeat(beatQuestTechStars(t))}</i>{learned ? <>威力 {t.power}・{BEAT_QUEST_HABIT_NAME[t.habit] || ''}</> : `Lv.${need} で覚える`}</small>
               </button>
             );
           })}
@@ -546,7 +596,7 @@ const BeatQuestBattle = ({ st, onBack, onPlay }) => {
   const nameOf = (m) => m.name || beatQuestMonName(m.sp);
   const orderIcons = (b.over ? [] : b.queue).map((q, k) => (q.who === 'foe'
     ? <img key={`f${k}`} className={`foe${k === 0 ? ' now' : ''}`} src={beatQuestFaceSrc(b.foe.sp)} alt="" />
-    : <img key={`a${k}`} className={k === 0 ? 'now' : ''} src={beatQuestFaceSrc(b.members[q.i].sp)} alt="" />));
+    : (typeof BeatQuestFace === 'function' ? <BeatQuestFace key={`a${k}`} m={b.members[q.i]} size={32} className={k === 0 ? 'now' : ''} /> : <img key={`a${k}`} className={k === 0 ? 'now' : ''} src={beatQuestFaceSrc(b.members[q.i].sp)} alt="" />)));
   // 攻撃の場面(r1211-036): 新しい番の記録があれば、1回だけ重ねて流す
   const sceneKey = beatQuestSceneKey(b);
   const sceneLog = b.log.length ? b.log[b.log.length - 1] : null;
@@ -584,7 +634,7 @@ const BeatQuestBattle = ({ st, onBack, onPlay }) => {
           <BeatQuestFoeAct key={`fact${b.log.length}`} log={last} aim={last && last.k === 'foe' ? last.aim : -1} />
           {b.members.map((m, i) => (
             <div key={`${i}-${b.log.length}`} className={`mhqb-mem${now && now.who === 'ally' && now.i === i ? ' now' : ''}${m.hp <= 0 ? ' down' : ''}${last && last.k === 'foe' && last.v > 0 && (last.target === 'all' || last.aim === i) ? ' hurt' : ''}`}>
-              {m.colors && typeof BeatQuestMemberArt === 'function' ? <BeatQuestMemberArt m={m} color="#3b3566" /> : <img src={beatQuestFaceSrc(m.sp)} alt="" draggable={false} />}
+              {typeof BeatQuestMemberArt === 'function' ? <BeatQuestMemberArt m={m} color="#3b3566" /> : <img src={beatQuestFaceSrc(m.sp)} alt="" draggable={false} />}
               <b>{nameOf(m)}</b>
               <div className="mhqb-hp"><i style={{ width: `${(m.hp / m.hpMax) * 100}%`, background: '#34d399' }} /></div>
               <span className="mhqb-num">{m.hp} / {m.hpMax}</span>
