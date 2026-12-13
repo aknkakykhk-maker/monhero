@@ -115,7 +115,7 @@ const INIT = () => {
   const proto = BaseAudioContext.prototype, desc = Object.getOwnPropertyDescriptor(proto, 'currentTime');
   Object.defineProperty(proto, 'currentTime', { configurable: true, get() { const f = window.__mhFrozen; if (f && f.ctx === this) return f.base != null ? f.base + (performance.now() - f.p0) / 1000 : f.t; return desc.get.call(this); } });
   const start = AudioBufferSourceNode.prototype.start;
-  AudioBufferSourceNode.prototype.start = function (...a) { if (this.buffer && this.buffer.duration > 30 && document.querySelector('[data-rhythm-play-area]')) { const now = desc.get.call(this.context), when = Number(a[0]) || 0; window.__mhSong = { ctx: this.context, t: when > now ? when : now, offset: Number(a[1]) || 0 }; } return start.apply(this, a); };
+  AudioBufferSourceNode.prototype.start = function (...a) { if (this.buffer && document.querySelector('[data-rhythm-play-area]')) window.__mhSongCtx = this.context; if (this.buffer && this.buffer.duration > 30 && document.querySelector('[data-rhythm-play-area]')) { const now = desc.get.call(this.context), when = Number(a[0]) || 0; window.__mhSong = { ctx: this.context, t: when > now ? when : now, offset: Number(a[1]) || 0 }; } return start.apply(this, a); };
   window.__mhFreezeSong = (sec) => { const s = window.__mhSong; if (!s) return false; const lat = typeof rhythmAudioOutputLatencyMs === 'function' ? rhythmAudioOutputLatencyMs(s.ctx) / 1000 : 0; window.__mhFrozen = { ctx: s.ctx, t: s.t + (sec - s.offset) + lat }; return true; };
 };
 
@@ -136,7 +136,11 @@ const screenOf = () => {
 (async () => {
   const server = await serve();
   const browser = await playwright.chromium.launch({ executablePath: '/opt/pw-browsers/chromium', args: ['--enable-precise-memory-info', '--autoplay-policy=no-user-gesture-required', '--js-flags=--expose-gc'] });
-  const ctx = await browser.newContext({ ...DEV, isMobile: true, hasTouch: true });
+  // --ua … 端末名(UA)もスマホにする(音の区切り鳴らしは端末名で決まる。無いとパソコン扱いで丸ごと広げる)
+  const UA = !args.includes('--ua') ? null : DEVICE === 'android'
+    ? 'Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36'
+    : 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.5 Mobile/15E148 Safari/604.1';
+  const ctx = await browser.newContext({ ...DEV, isMobile: true, hasTouch: true, ...(UA ? { userAgent: UA } : {}) });
   const page = await ctx.newPage();
   let crashed = null; const t0 = Date.now(); const sec = () => Math.round((Date.now() - t0) / 1000);
   page.on('crash', () => { crashed = crashed || `${sec()}秒`; });
@@ -264,7 +268,14 @@ const screenOf = () => {
     await page.evaluate(() => { window.__mhSong = null; window.__mhFrozen = null; (document.querySelector('[data-beat-quest-attack]:not([disabled])') || document.querySelector('[data-beat-quest-guard]') || document.querySelector('[data-beat-quest-rest]')).click(); });
     if (!(await waitSel('[data-rhythm-play-area]', 30000))) return 'no-play';
     curLabel = '演奏';
-    const ok = await page.waitForFunction(() => { const s = window.__mhSong; return !!s; }, null, { timeout: 60000, polling: 50 }).then(() => true).catch(() => false);
+    // 区切って鳴らす曲(スマホの端末名・約20秒ずつ)は上の口が立たない。ゲームの曲の時刻(rhythmSongMs)から同じ形を作る
+    const ok = await page.waitForFunction(() => {
+      if (window.__mhSong) return true;
+      const h = window.__mhTestHooks, c = window.__mhSongCtx; const ms = h && h.rhythmSongMs ? h.rhythmSongMs() : null;
+      if (!c || !(ms > 0)) return false;
+      const lat = typeof rhythmAudioOutputLatencyMs === 'function' ? rhythmAudioOutputLatencyMs(c) / 1000 : 0;
+      window.__mhSong = { ctx: c, t: c.currentTime, offset: ms / 1000 + lat, chunked: true }; return true;
+    }, null, { timeout: 60000, polling: 50 }).then(() => true).catch(() => false);
     if (!ok) { await page.waitForSelector('[data-rhythm-play-area]', { state: 'detached', timeout: 120000 }).catch(() => {}); return 'no-song'; }
     const info = await page.evaluate(() => { const s = window.__mhSong; const q = (window.__mhTestHooks && window.__mhTestHooks.rhythmNotes ? window.__mhTestHooks.rhythmNotes() : []); return { offset: s.offset, notes: q.map((n) => JSON.parse(JSON.stringify(n))) }; });
     const from = info.offset + 0.2;

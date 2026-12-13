@@ -457,7 +457,8 @@ const beatQuestTechSong = (tech, boss, tier, foe, diffId, short = false) => {
   if (!song || !chart) return null;
   // 演奏は最後のノーツのすぐあとで終える(r1211-036・間を空けずに戦いの画面へ戻る)
   return {
-    song: Object.freeze({ songId: `beat_quest_${boss.songId}`, displayName: tech.name, bgmTrackId: song.bgmTrackId, artwork: song.artwork, playDurationMs: Math.min(chart.section.endMs + 300, Math.max(0, ...chart.notes.map((n) => Number(n.endTimeMs) || n.timeMs)) + 260), difficulties: Object.freeze({ [diffId]: Object.freeze(chart) }) }),
+    // chunkAudio … 曲を丸ごと広げず、約20秒ずつ区切って鳴らす(1回の演奏は約6秒しか使わない。戦いごとに曲が替わるので、丸ごと広げると入るたびに 30〜70MB 増えていた・2026-12-13)
+    song: Object.freeze({ songId: `beat_quest_${boss.songId}`, displayName: tech.name, bgmTrackId: song.bgmTrackId, artwork: song.artwork, chunkAudio: true, playDurationMs: Math.min(chart.section.endMs + 300, Math.max(0, ...chart.notes.map((n) => Number(n.endTimeMs) || n.timeMs)) + 260), difficulties: Object.freeze({ [diffId]: Object.freeze(chart) }) }),
     atMs: Math.max(0, Math.round(chart.section.startMs - 400)),
     chart,
   };
