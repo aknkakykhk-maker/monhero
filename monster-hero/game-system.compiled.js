@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: c812ee7dac46f480
+// source-sha256: 5fb3078e63b4a1aa
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -137498,7 +137498,9 @@ const BeatQuestRunResult = ({
   }, React.createElement("div", {
     className: "band",
     "data-beat-quest-result-title": true
-  }, React.createElement("b", null, title), React.createElement("small", null, sub)), React.createElement("div", {
+  }, React.createElement("b", null, won && kind === 'story' ? React.createElement(React.Fragment, null, "第", React.createElement("span", {
+    className: "no"
+  }, run.story), "話 クリア!") : title), React.createElement("small", null, sub)), React.createElement("div", {
     className: "col l"
   }, React.createElement("div", {
     className: "stage",
@@ -137599,6 +137601,8 @@ const BEAT_QUEST_RESULT_CSS = `
 .mhbq-result.lose .band{background:#1e1a36;border-color:#64748b}
 .mhbq-result .band b{font-size:24px;font-weight:900;line-height:1.3;color:#fde047;text-shadow:0 2px 0 #7c2d12}
 .mhbq-result.lose .band b{color:#e2e8f0;text-shadow:none}
+/* 「第1話」の数字は太い字の中で細く詰まって見えるので、少し大きくして前後に間を空ける(窓口 12/14「番号が抜けて見える」) */
+.mhbq-result .band b .no{display:inline-block;margin:0 .12em;font-size:1.15em;font-variant-numeric:tabular-nums;line-height:1}
 .mhbq-result .band small{font-size:13px;font-weight:700;color:#e2e8f0}
 .mhbq-result .stage{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:end;flex:0 0 auto;height:clamp(160px,28vh,260px);padding:0 4px;border-radius:16px;background:radial-gradient(80% 70% at 50% 100%,rgba(253,224,71,.22),transparent 70%),#140f2a;border:1px solid #3b3566;overflow:hidden}
 .mhbq-result.lose .stage{background:#140f2a}
