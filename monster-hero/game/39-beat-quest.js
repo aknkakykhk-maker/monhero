@@ -558,6 +558,24 @@ const beatQuestSummarize = (cfg, live, result) => {
     exp: beatQuestExpGain(cfg, live || {}, won)
   };
 };
+const BEAT_QUEST_BGM = Object.freeze({
+  home: 'melo_brand_new_sky',
+  map: 'melo_emerald_rush',
+  battle: 'senjou_no_shippuu'
+});
+let beatQuestBgmSceneNow = 'home';
+const beatQuestBgmListeners = new Set();
+const beatQuestSetBgmScene = scene => {
+  const k = BEAT_QUEST_BGM[scene] ? scene : 'home';
+  if (beatQuestBgmSceneNow === k) return;
+  beatQuestBgmSceneNow = k;
+  beatQuestBgmListeners.forEach(f => {
+    try {
+      f(k);
+    } catch (_) {}
+  });
+};
+const beatQuestBgmKey = () => BEAT_QUEST_BGM[beatQuestBgmSceneNow] || BEAT_QUEST_BGM.home;
 const BEAT_QUEST_SONG_GRID = Object.freeze({
   sheriruth: Object.freeze({
     bpm: 184.99,
@@ -4398,9 +4416,9 @@ const BeatQuestBattle = ({
     }
   }, "次の戦いへ ▶")) : b.over ? React.createElement(React.Fragment, null, React.createElement("h3", {
     "data-beat-quest-over": true
-  }, b.over === 'win' ? `${b.foe.name} 撃破! 遠征成功` : b.over === 'time' ? `${b.foe.name}に逃げられた(${BEAT_QUEST_BOSS_ROUNDS}ラウンド)` : `パーティが倒れた(${run ? run.step + 1 : 1}戦目)`), React.createElement("p", {
+  }, b.over === 'win' ? `${b.foe.name} 撃破! ${run && run.train ? '修行完了' : '遠征成功'}` : b.over === 'time' ? `${b.foe.name}に逃げられた(${BEAT_QUEST_BOSS_ROUNDS}ラウンド)` : `パーティが倒れた(${run ? run.step + 1 : 1}戦目)`), React.createElement("p", {
     className: "mhqb-num"
-  }, run && run.dropTaken && BEAT_QUEST_GEAR_BY_ID[run.dropTaken] ? `${BEAT_QUEST_GEAR_BY_ID[run.dropTaken].name}を手に入れた・` : '', "ボスへのダメージ ", (st.last ? st.last.dealt : b.dealt).toLocaleString(), st.last && st.last.newBest ? '(今週の最大を更新)' : '', "・経験値 +", st.last ? st.last.exp : 0, st.last && st.last.soul ? `・覚醒の魂 +1(今週 ${st.last.soul}/${BEAT_QUEST_AWAKE_WEEKLY.soul})` : ''), React.createElement(PlateButton, {
+  }, run && run.dropTaken && BEAT_QUEST_GEAR_BY_ID[run.dropTaken] ? `${BEAT_QUEST_GEAR_BY_ID[run.dropTaken].name}を手に入れた・` : '', run && run.train ? '' : `ボスへのダメージ ${(st.last ? st.last.dealt : b.dealt).toLocaleString()}${st.last && st.last.newBest ? '(今週の最大を更新)' : ''}・`, "経験値 +", st.last ? st.last.exp : 0, st.last && st.last.soul ? `・覚醒の魂 +1(今週 ${st.last.soul}/${BEAT_QUEST_AWAKE_WEEKLY.soul})` : ''), React.createElement(PlateButton, {
     "data-beat-quest-close": true,
     onClick: () => {
       beatQuestCarryStop();

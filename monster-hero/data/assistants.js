@@ -14275,13 +14275,61 @@ const BEAT_QUEST_STORY_CH1 = Object.freeze({
   ],
 });
 // </beat-quest-story-ch1>
-// 話 no の台本を、回想で通して流せる1本にする(第1話は届いたソフトから・第10話は章末まで。地図の1行はふきだしなので入れない)
-const beatQuestStoryScript = (no) => {
+// ── 物語の曲(2026-12-13 r1213-005 社長「ストーリーも音楽が設定されてない」→ 選択「今ある曲を割り当てる」) ──
+// 台本(上の印の中・作り直しは tools/mode/beat-quest-story-build.js)は書き換えず、流すときに行へ曲を付けた写しを作る。
+//   場面の色ごとに今ある BGM の曲を1つ。話の始まり・宿屋や仲間の話・ボスの前・終わりの最初の行で替える(台本に bgm がある行はそれを優先)
+//   台本の仮の曲(<静かな曲・仮> など)と 'default'(広場 = ゲームの外)は、ここで今ある曲に置きかえる
+const BEAT_QUEST_STORY_BGM = Object.freeze({
+  plaza: 'melo_seasons_of_a_little_plaza', // ゲームの外(モンヒロの広場・画面の前)
+  title: 'melo_brand_new_sky', // 題字・旅立ち(ビートクエストの画面と同じ曲)
+  bright: 'melo_departure', // 明るい(村・朝・勝ったあと)
+  field: 'melo_emerald_rush', // 草原を行く(地図と同じ曲)
+  calm: 'close_to_your_heart_alt', // 静か(宿屋・仲間の話・王様の本題)
+  tense: 'makutsu_no_senritsu', // 緊張(洞くつ・黒い楽団・大岩)
+  boss: 'melo_against_my_own_shadow', // ボスの前
+  farewell: 'melo_matane_no_atode', // 別れ・さみしい
+  festival: 'melo_coconatsu', // 祭り
+});
+const BEAT_QUEST_STORY_BGM_HOLD = Object.freeze({ default: 'plaza', '<静かな曲・仮>': 'calm', '<祭りの曲・仮>': 'festival' });
+// 話ごとの [始まりの色, 終わりの色]
+const BEAT_QUEST_STORY_MOOD = Object.freeze({ 1: ['title', 'bright'], 2: ['calm', 'field'], 3: ['bright', 'bright'], 4: ['field', 'bright'], 5: ['field', 'bright'], 6: ['bright', 'farewell'], 7: ['tense', 'tense'], 8: ['tense', 'bright'], 9: ['festival', 'bright'], 10: ['tense', 'bright'] });
+const BEAT_QUEST_STORY_PART_MOOD = Object.freeze({ inn: 'calm', companion: 'calm', boss: 'boss' });
+// 話 no の台本の行(which: 'start' 始まり〜ボスの前 / 'end' 終わり / それ以外 通し)。行は写して bgm を付ける(元の台本は変えない)
+const beatQuestStoryLines = (no, which) => {
   const ch = BEAT_QUEST_STORY_CH1, ep = ch.episodes.find((e) => e.no === no);
   if (!ep) return [];
-  const pick = (k) => (Array.isArray(ep[k]) ? ep[k] : []);
-  return [...(no === 1 ? ch.out0 : pick('card')), ...pick('start'), ...pick('chest'), ...pick('inn'), ...pick('side'), ...pick('companion'), ...pick('boss'), ...pick('end'), ...(no === ch.episodes.length ? ch.outEnd : [])];
+  const [mStart, mEnd] = BEAT_QUEST_STORY_MOOD[no] || ['bright', 'bright'];
+  const out = [];
+  const seg = (lines, mood) => (Array.isArray(lines) ? lines : []).forEach((l, i) => {
+    let bgm = l && l.bgm;
+    if (typeof bgm === 'string' && BEAT_QUEST_STORY_BGM_HOLD[bgm]) bgm = BEAT_QUEST_STORY_BGM[BEAT_QUEST_STORY_BGM_HOLD[bgm]];
+    else if (typeof bgm === 'string' && /^</.test(bgm)) bgm = BEAT_QUEST_STORY_BGM[mood] || BEAT_QUEST_STORY_BGM.calm; // まだ表に無い仮の曲
+    else if (i === 0 && mood && !bgm) bgm = BEAT_QUEST_STORY_BGM[mood];
+    out.push(bgm !== (l && l.bgm) ? { ...l, bgm } : l);
+  });
+  const pick = (k) => ep[k];
+  if (which !== 'end') {
+    if (no === 1) {
+      // 届いたソフト: 広場の曲 → 題字の行からビートクエストの曲
+      const t = ch.out0.findIndex((l) => l && l.bandBig);
+      seg(t < 0 ? ch.out0 : ch.out0.slice(0, t), 'plaza');
+      if (t >= 0) seg(ch.out0.slice(t), mStart);
+      seg(pick('start'), null);
+    } else {
+      const card = Array.isArray(ep.card) && ep.card.length;
+      seg(pick('card'), mStart);
+      seg(pick('start'), card ? null : mStart);
+    }
+    ['chest', 'inn', 'side', 'companion', 'boss'].forEach((k) => seg(pick(k), BEAT_QUEST_STORY_PART_MOOD[k] || null));
+  }
+  if (which !== 'start') {
+    seg(pick('end'), mEnd);
+    if (no === ch.episodes.length) seg(ch.outEnd, null);
+  }
+  return out;
 };
+// 話 no の台本を、回想で通して流せる1本にする(第1話は届いたソフトから・第10話は章末まで。地図の1行はふきだしなので入れない)
+const beatQuestStoryScript = (no) => beatQuestStoryLines(no, 'all');
 const EVENT_REPLAYS = [
   // クリスマスのイベント「聖夜の名探偵」序章(2026-11-27 13:00 から・台帳 r1126-013・r1126-060 で前倒し)。イベントページの「物語」タブから読む。回想には、読んだあとに並ぶ(xmasStory00Seen)
   { id: 'xmas_story_00', date: '2026-11-27 13:00', title: '聖夜の名探偵 序章 ～届いたゲーム～', script: XMAS_STORY_00, calls: XMAS_STORY_CALLS, unlockedKey: 'xmasStory00Seen', costumes: XMAS_STORY_COSTUMES, releaseFlag: 'xmasStoryPrologue', group: 'xmas' },

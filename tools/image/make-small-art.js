@@ -28,6 +28,10 @@ const LIST = [
     .map((n) => ({ src: `images/story-bg/${n}.jpg`, max: 240, where: '助手ライフの家の部屋の窓(約 17×28 で出す)' })),
   ...['market-scene', 'temple-scene', 'management-scene', 'temple-altar']
     .map((n) => ({ src: `images/home/${n}.webp`, max: 1200, where: 'マーケット・神殿・M/B管理の上の場面の絵(幅 354〜448px で出す)' })),
+  // ビートクエストの物語の地図(2026-12-13 r1213-005)。地図の地は幅 288〜520px ほどで暗く敷くだけなので 720px。修行の場の札の絵は 40〜88px なので 240px
+  { src: 'images/story-bg/bq_field_gate.jpg', max: 720, where: 'ビートクエストの物語の地図の地・地図の札・修行の場「城門の外の草原」' },
+  ...['bq_windmill_hill', 'bq_wheat_maze', 'bq_whisper_cave']
+    .map((n) => ({ src: `images/story-bg/${n}.jpg`, max: 240, where: 'ビートクエストの地図の修行の場(40〜56px で出す)' })),
   // 事件簿の立ち絵とドラの顔(2026-12-12 r1210-002 追記5)。使うのは Android の軽い表示のときだけ(79-screen-xmas-novel.jsx の xmasNovelLiteSrc)。
   //   原寸 1622×2000 は1枚ほどくと 13MB。読む画面では高さ 420〜600px ほどで出すので、長い辺 1100px(画素の密度 2 で足りる)にする
   ...fs.readdirSync(path.join(GAME, 'images/assistant/stand-santa')).filter((f) => /\.webp$/.test(f)).sort()
