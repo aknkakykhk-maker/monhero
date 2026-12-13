@@ -110,7 +110,7 @@ const screenOf = () => {
   const errors = []; page.on('pageerror', (e) => errors.push(String(e).slice(0, 160)));
   // 読み込んだ物(音・絵)を時刻つきで控える(跳ねた瞬間に何を取ってきたかを見る)
   const loads = [];
-  page.on('requestfinished', async (r) => { const u = r.url(); if (!/\.(m4a|mp3|png|jpg|webp)(\?|$)/.test(u)) return; let size = 0; try { size = (await r.sizes()).responseBodySize; } catch (e) {} loads.push({ t: sec(), u: u.replace(/^https?:\/\/[^/]+\/monster-hero\//, ''), kb: Math.round(size / 1024) }); });
+  page.on('requestfinished', async (r) => { const u = r.url(); if (!/\.(m4a|mp3|png|jpg|webp)(\?|$)/.test(u)) return; let size = 0; try { const rs = await r.response(); size = Number((rs && rs.headers()['content-length']) || 0) || (await r.sizes()).responseBodySize; } catch (e) {} loads.push({ t: sec(), u: u.replace(/^https?:\/\/[^/]+\/monster-hero\//, ''), kb: Math.round(size / 1024) }); });
   await page.addInitScript(INIT);
   await page.addInitScript(pageCounters);
   if (RELEASE) await page.route('**/game-system.compiled.js*', async (route) => { const res = await route.fetch(); let body = await res.text(); const a = 'const BEAT_QUEST_RELEASE = false;'; if (!body.includes(a)) console.log('差し替えが当たらない: BEAT_QUEST_RELEASE'); body = body.replace(a, 'const BEAT_QUEST_RELEASE = true;'); await route.fulfill({ response: res, body }); });
