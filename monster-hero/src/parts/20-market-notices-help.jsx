@@ -723,13 +723,56 @@ const imagePreloadQueue = (() => {
 //   1戦ごとに約50MB ずつ増え、HOME へ戻っても減らなかった(docs/progress/android-crash-2026-12-10)。
 //   同じ URL の Image を握っておけば資源が捨てられず、次に出すときも同じ絵として前の解いた物を使う(見た目は変わらない)。
 //   握るのは URL ごとに1つ・新しく出た順に IMAGE_KEEP_MAX まで(古い物から手放す)。data: と blob: は握らない
+// ★大きさの上限と、場面を出たら手放す(2026-12-14 社長の判断・落ちる件の第2段)。上限が枚数だけだったので、1枚が大きい事件簿の絵は
+//   60秒で 115〜196MB 握り、HOME へ戻っても放さなかった(docs/progress/crash-routes-2026-12-13/stage2/scenes/README.md)。
+//   ・握る絵の合計(元の大きさ×4)が IMAGE_KEEP_BUDGET_MB を超えたら、画面に出ていない物を古い順に手放す
+//     (予算は場面ごとの測りの山+10%: 事件簿を除く山はビートクエストの 78MB → スマホ 88MB。パソコンはその2倍)
+//   ・画面が替わったら(MEM_HELD.enter)、画面に出ていない物を IMAGE_KEEP_CARRY_MB まで減らす(HOME の山 18MB+10%)。
+//     いちばん新しい物から残すので、すぐ戻る画面(戦い ⇄ イベントの画面など)の絵は残りやすい
+//   画面に出ている絵は手放さない(見た目は変わらない)。手放した絵をまた出すときは、ふつうに読み直す
 const IMAGE_KEEP_MAX = 300;
+const IMAGE_KEEP_BUDGET_MB = 88, IMAGE_KEEP_BUDGET_PC_MB = 176, IMAGE_KEEP_CARRY_MB = 20;
 const imageKeepAlive = (() => {
   const held = new Map(); // URL → Image(古い順)
+  const MB = 1048576;
+  const lowMem = (() => {
+    try {
+      if (typeof navigator === 'undefined') return false;
+      const ua = String(navigator.userAgent || '');
+      if (/Android|iPhone|iPad|iPod/i.test(ua) || (/Macintosh/i.test(ua) && Number(navigator.maxTouchPoints) > 1)) return true;
+      const gb = Number(navigator.deviceMemory);
+      return Number.isFinite(gb) && gb > 0 && gb <= 4;
+    } catch (e) { return false; }
+  })();
+  const budget = () => (lowMem ? IMAGE_KEEP_BUDGET_MB : IMAGE_KEEP_BUDGET_PC_MB) * MB;
+  const bytesOf = (im) => (im.naturalWidth || 0) * (im.naturalHeight || 0) * 4;
+  const heldBytes = () => { let n = 0; for (const im of held.values()) n += bytesOf(im); return n; };
+  // いま画面に出ている絵の URL(<img> と style の url())
+  const shown = () => {
+    const out = new Set();
+    try {
+      for (const im of document.images) { const u = im.currentSrc || im.src; if (u) out.add(u); }
+      for (const el of document.querySelectorAll('[style*="url("]')) { const st = el.getAttribute('style') || ''; for (const m of st.matchAll(/url\(\s*["']?([^"')]+)["']?\s*\)/g)) { try { out.add(new URL(m[1], document.baseURI).href); } catch (e) { /* 読めない URL は飛ばす */ } } }
+    } catch (e) { /* 数えられなければ空 */ }
+    return out;
+  };
+  // 合計が limit を超えている間、画面に出ていない物を古い順に手放す
+  const trim = (limit) => {
+    let total = heldBytes();
+    if (total <= limit) return;
+    const on = shown();
+    for (const [url, im] of held) {
+      if (total <= limit) break;
+      if (on.has(url)) continue;
+      total -= bytesOf(im); held.delete(url);
+    }
+  };
+  let trimTimer = 0;
+  const trimSoon = () => { if (trimTimer || typeof setTimeout !== 'function') return; trimTimer = setTimeout(() => { trimTimer = 0; trim(budget()); }, 2000); };
   const keep = (url, crossOrigin) => {
     if (!url || typeof url !== 'string' || url.startsWith('data:') || url.startsWith('blob:')) return;
     const had = held.get(url);
-    if (had) { held.delete(url); held.set(url, had); return; }
+    if (had) { held.delete(url); held.set(url, had); trimSoon(); return; }
     try {
       const im = new Image();
       if (crossOrigin != null) im.crossOrigin = crossOrigin; // 画面の絵と同じ取り方にしないと、別の資源になる
@@ -737,9 +780,10 @@ const imageKeepAlive = (() => {
       held.set(url, im);
     } catch (e) { return; }
     while (held.size > IMAGE_KEEP_MAX) held.delete(held.keys().next().value);
+    trimSoon();
   };
   // 手放せる持ち物の数え(10-core.jsx の MEM_HELD・数えるだけ)。握っている絵の元の大きさ×4(解いた絵の目安)
-  try { MEM_HELD.add('握る絵', () => { let n = 0; for (const im of held.values()) n += (im.naturalWidth || 0) * (im.naturalHeight || 0) * 4; return n; }); } catch (e) {}
+  try { MEM_HELD.add('握る絵', heldBytes, { on: '*', release: () => trim(IMAGE_KEEP_CARRY_MB * MB) }); } catch (e) {}
   // loading="lazy" でまだ読んでいない絵は握らない(握ると画面の外の絵まで先に読んでしまう)。読み終わりの load で握る(2026-12-12)
   const fromImg = (im) => { if (im.loading === 'lazy' && !im.complete) return; keep(im.currentSrc || im.src, im.getAttribute('crossorigin')); };
   const URL_IN_STYLE = /url\(\s*["']?([^"')]+)["']?\s*\)/g;
