@@ -2807,6 +2807,19 @@ const BeatQuestCoach = () => {
         noGear: beatQuestNoGear(),
         seen: tut.seen
       };
+      if (!cur && BEAT_QUEST_TUTORIAL_STEPS.every(x => tut.seen.includes(x.id))) {
+        clearInterval(id);
+        return;
+      }
+      if (live && live.playing && !(cur && cur.id === 'ep1-notes')) {
+        if (cur) {
+          void beatQuestTutorialMark(cur.id);
+          tut.seen.push(cur.id);
+          cur = null;
+          setShow(null);
+        }
+        if (tut.seen.includes('ep1-notes')) return;
+      }
       if (cur) {
         const r = beatQuestTutorialTarget(cur.sel);
         const off = !r || (cur.until ? cur.until(c) : !cur.when(c));
@@ -2825,6 +2838,7 @@ const BeatQuestCoach = () => {
       }
       for (const step of BEAT_QUEST_TUTORIAL_STEPS) {
         if (tut.seen.includes(step.id)) continue;
+        if (live && live.playing && step.id !== 'ep1-notes') continue;
         let ok = false;
         try {
           ok = step.when(c);
@@ -2842,7 +2856,8 @@ const BeatQuestCoach = () => {
         return;
       }
     };
-    const id = setInterval(tick, 200);
+    let id = 0;
+    id = setInterval(tick, 200);
     tick();
     const onDown = e => {
       if (!cur || !e.target || !e.target.closest) return;

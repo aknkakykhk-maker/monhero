@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 336c6b33d1d5dafe
+// source-sha256: e5ac6c3848b00f2b
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -137633,6 +137633,19 @@ const BeatQuestCoach = () => {
         noGear: beatQuestNoGear(),
         seen: tut.seen
       };
+      if (!cur && BEAT_QUEST_TUTORIAL_STEPS.every(x => tut.seen.includes(x.id))) {
+        clearInterval(id);
+        return;
+      }
+      if (live && live.playing && !(cur && cur.id === 'ep1-notes')) {
+        if (cur) {
+          void beatQuestTutorialMark(cur.id);
+          tut.seen.push(cur.id);
+          cur = null;
+          setShow(null);
+        }
+        if (tut.seen.includes('ep1-notes')) return;
+      }
       if (cur) {
         const r = beatQuestTutorialTarget(cur.sel);
         const off = !r || (cur.until ? cur.until(c) : !cur.when(c));
@@ -137651,6 +137664,7 @@ const BeatQuestCoach = () => {
       }
       for (const step of BEAT_QUEST_TUTORIAL_STEPS) {
         if (tut.seen.includes(step.id)) continue;
+        if (live && live.playing && step.id !== 'ep1-notes') continue;
         let ok = false;
         try {
           ok = step.when(c);
@@ -137668,7 +137682,8 @@ const BeatQuestCoach = () => {
         return;
       }
     };
-    const id = setInterval(tick, 200);
+    let id = 0;
+    id = setInterval(tick, 200);
     tick();
     const onDown = e => {
       if (!cur || !e.target || !e.target.closest) return;

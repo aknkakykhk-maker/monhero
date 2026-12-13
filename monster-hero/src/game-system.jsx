@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: 6a5e822f9b686d3e
+// generated-sha256: 93fd45187462d876
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -79399,6 +79399,13 @@ const BeatQuestCoach = () => {
       const live = typeof BEAT_QUEST_TURN_LIVE !== 'undefined' ? BEAT_QUEST_TURN_LIVE : null;
       const c = { b: b && !(run && run.ended) ? b : null, ep: run && !run.ended ? Number(run.story) || 0 : 0, resultStory: run && run.ended ? Number(run.story) || 0 : 0,
         story, live, noGear: beatQuestNoGear(), seen: tut.seen };
+      // 全部見終わったら見回りをやめる(ミハリ 12/13: 演奏中の重さ)
+      if (!cur && BEAT_QUEST_TUTORIAL_STEPS.every((x) => tut.seen.includes(x.id))) { clearInterval(id); return; }
+      // 演奏中は「最初のノーツ」の案内だけを調べる(画面を探す処理を演奏に重ねない)。ほかの案内が出ていたら見たことにして消す
+      if (live && live.playing && !(cur && cur.id === 'ep1-notes')) {
+        if (cur) { void beatQuestTutorialMark(cur.id); tut.seen.push(cur.id); cur = null; setShow(null); }
+        if (tut.seen.includes('ep1-notes')) return;
+      }
       if (cur) {
         const r = beatQuestTutorialTarget(cur.sel);
         const off = !r || (cur.until ? cur.until(c) : !cur.when(c));
@@ -79407,13 +79414,15 @@ const BeatQuestCoach = () => {
       }
       for (const step of BEAT_QUEST_TUTORIAL_STEPS) {
         if (tut.seen.includes(step.id)) continue;
+        if (live && live.playing && step.id !== 'ep1-notes') continue;
         let ok = false; try { ok = step.when(c); } catch (_) { ok = false; }
         if (!ok) continue;
         const r = beatQuestTutorialTarget(step.sel); if (!r) continue;
         cur = step; setShow({ step, r }); return;
       }
     };
-    const id = setInterval(tick, 200); tick();
+    let id = 0;
+    id = setInterval(tick, 200); tick();
     // 指した物を押したら、その案内は終わり(押すこと自体は止めない)
     const onDown = (e) => { if (!cur || !e.target || !e.target.closest) return; if (e.target.closest(cur.sel)) { void beatQuestTutorialMark(cur.id); tut.seen.push(cur.id); cur = null; setShow(null); } };
     document.addEventListener('pointerdown', onDown, true);
