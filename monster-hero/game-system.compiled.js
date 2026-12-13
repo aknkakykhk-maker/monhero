@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 7579a33670c8b885
+// source-sha256: 2057c382593f90ed
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -76100,6 +76100,195 @@ const BEAT_QUEST_SPECIES = Object.freeze({
     spd: 48,
     skill: 'blast',
     skillName: 'パンプキングルーヴ'
+  }),
+  Kyubi: Object.freeze({
+    id: 'Kyubi',
+    el: 'fire',
+    atk: 14,
+    hp: 80,
+    spd: 56,
+    skill: 'stall',
+    skillName: 'ゆうわく'
+  }),
+  Eiki: Object.freeze({
+    id: 'Eiki',
+    el: 'fire',
+    atk: 16,
+    hp: 80,
+    spd: 60,
+    skill: 'blast',
+    skillName: '華影緋閃'
+  }),
+  Ark: Object.freeze({
+    id: 'Ark',
+    el: 'fire',
+    atk: 12,
+    hp: 95,
+    spd: 52,
+    skill: 'heal',
+    skillName: '聖光よ奇跡を灯せ'
+  }),
+  Dreamy: Object.freeze({
+    id: 'Dreamy',
+    el: 'fire',
+    atk: 17,
+    hp: 105,
+    spd: 50,
+    skill: 'blast',
+    skillName: 'おもちゃの爆弾'
+  }),
+  Mitarashi: Object.freeze({
+    id: 'Mitarashi',
+    el: 'fire',
+    atk: 13,
+    hp: 100,
+    spd: 48,
+    skill: 'stall',
+    skillName: '火の粉吹雪'
+  }),
+  MelWhip: Object.freeze({
+    id: 'MelWhip',
+    el: 'fire',
+    atk: 11,
+    hp: 120,
+    spd: 46,
+    skill: 'heal',
+    skillName: 'ライスシャワー'
+  }),
+  Undine: Object.freeze({
+    id: 'Undine',
+    el: 'water',
+    atk: 13,
+    hp: 80,
+    spd: 60,
+    skill: 'stall',
+    skillName: 'アイスコフィン'
+  }),
+  Orihime: Object.freeze({
+    id: 'Orihime',
+    el: 'water',
+    atk: 12,
+    hp: 90,
+    spd: 55,
+    skill: 'heal',
+    skillName: '織姫のくちづけ'
+  }),
+  Illumine: Object.freeze({
+    id: 'Illumine',
+    el: 'water',
+    atk: 17,
+    hp: 85,
+    spd: 54,
+    skill: 'blast',
+    skillName: 'エーテルアイス'
+  }),
+  Snegurochka: Object.freeze({
+    id: 'Snegurochka',
+    el: 'water',
+    atk: 15,
+    hp: 85,
+    spd: 57,
+    skill: 'blast',
+    skillName: 'クリスタルアロー'
+  }),
+  Oboro: Object.freeze({
+    id: 'Oboro',
+    el: 'water',
+    atk: 11,
+    hp: 125,
+    spd: 45,
+    skill: 'heal',
+    skillName: '恵みの雨'
+  }),
+  Mia: Object.freeze({
+    id: 'Mia',
+    el: 'wind',
+    atk: 15,
+    hp: 80,
+    spd: 59,
+    skill: 'blast',
+    skillName: 'ボイスバン'
+  }),
+  Zan: Object.freeze({
+    id: 'Zan',
+    el: 'wind',
+    atk: 18,
+    hp: 80,
+    spd: 52,
+    skill: 'blast',
+    skillName: 'リバースレイド'
+  }),
+  Ghost: Object.freeze({
+    id: 'Ghost',
+    el: 'wind',
+    atk: 13,
+    hp: 90,
+    spd: 52,
+    skill: 'stall',
+    skillName: 'びっくりドクロ'
+  }),
+  Iblis: Object.freeze({
+    id: 'Iblis',
+    el: 'wind',
+    atk: 15,
+    hp: 110,
+    spd: 49,
+    skill: 'blast',
+    skillName: '裁きの光よ下れ'
+  }),
+  Monol: Object.freeze({
+    id: 'Monol',
+    el: 'earth',
+    atk: 11,
+    hp: 140,
+    spd: 40,
+    skill: 'stall',
+    skillName: '超おんぱ'
+  }),
+  Yggdrasil: Object.freeze({
+    id: 'Yggdrasil',
+    el: 'earth',
+    atk: 11,
+    hp: 130,
+    spd: 44,
+    skill: 'heal',
+    skillName: 'コスモフルーツ'
+  }),
+  KenshiMocchi: Object.freeze({
+    id: 'KenshiMocchi',
+    el: 'earth',
+    atk: 16,
+    hp: 95,
+    spd: 53,
+    skill: 'blast',
+    skillName: 'ソニック・リープ'
+  }),
+  Plant: Object.freeze({
+    id: 'Plant',
+    el: 'earth',
+    atk: 16,
+    hp: 110,
+    spd: 46,
+    skill: 'blast',
+    skillName: '種マシンガン'
+  }),
+  Yaobikuni: Object.freeze({
+    id: 'Yaobikuni',
+    el: 'earth',
+    atk: 12,
+    hp: 100,
+    spd: 50,
+    skill: 'stall',
+    skillName: 'アクアドーム'
+  }),
+  Spooky: Object.freeze({
+    id: 'Spooky',
+    el: 'earth',
+    atk: 16,
+    hp: 100,
+    spd: 54,
+    skill: 'blast',
+    skillName: 'スリーセブン'
   })
 });
 const BEAT_QUEST_SPECIES_IDS = Object.freeze(Object.keys(BEAT_QUEST_SPECIES));
@@ -76112,9 +76301,9 @@ const beatQuestSpeciesOf = id => {
   if (!base || base.debugOnly) return null;
   let h = 0;
   for (const c of id) h = h * 31 + c.charCodeAt(0) >>> 0;
-  const atk = Math.max(10, Math.min(20, Math.round(8 + (Number(base.baseAtk) || 140) / 18)));
-  const hp = Math.max(70, Math.min(150, Math.round(50 + (Number(base.baseHp) || 500) / 10)));
-  const spd = Math.max(42, Math.min(60, Math.round(28 + (Number(base.baseGuts) || 120) / 5)));
+  const atk = Math.max(11, Math.min(18, Math.round(8 + (Number(base.baseAtk) || 140) / 18)));
+  const hp = Math.max(80, Math.min(140, Math.round(50 + (Number(base.baseHp) || 500) / 10)));
+  const spd = Math.max(40, Math.min(60, Math.round(28 + (Number(base.baseGuts) || 120) / 5)));
   const skill = (Number(base.baseHp) || 0) >= 700 ? 'heal' : (Number(base.baseGuts) || 0) >= 160 ? 'stall' : 'blast';
   const skillName = base.unique && typeof base.unique.name === 'string' ? base.unique.name.slice(0, 10) : '必殺';
   return Object.freeze({
@@ -135666,6 +135855,16 @@ const BeatQuestPickCard = ({
     s: beatQuestStatsAtLv(pick.sp, lv)
   }));
 };
+const BEAT_QUEST_PICK_EL_ITEMS = Object.freeze([{
+  id: 'all',
+  label: '全部'
+}, ...['fire', 'water', 'wind', 'earth'].map(id => ({
+  id,
+  label: BEAT_QUEST_ELEMENTS[id].label,
+  attrs: {
+    'data-beat-quest-pick-el-item': id
+  }
+}))]);
 const BeatQuestPickSheet = ({
   slot,
   party,
@@ -135676,15 +135875,40 @@ const BeatQuestPickSheet = ({
     void beatQuestSetMember(slot, p);
     onClose();
   };
+  const [el, setEl] = React.useState('all');
+  const elRef = React.useRef(null);
+  const chooseEl = v => {
+    setEl(v);
+    try {
+      let p = elRef.current ? elRef.current.parentElement : null;
+      while (p && !(p.scrollHeight > p.clientHeight && /(auto|scroll)/.test(getComputedStyle(p).overflowY))) p = p.parentElement;
+      if (p) p.scrollTop = 0;
+    } catch (e) {}
+  };
+  const elOk = sp => el === 'all' || (beatQuestSpeciesOf(sp) || {}).el === el;
+  const masuShown = masu.filter(x => elOk(x.sp));
+  const spShown = BEAT_QUEST_SPECIES_IDS.filter(elOk);
   return React.createElement(ModalSheet, {
     title: `${BEAT_QUEST_POS_LABEL[slot]}のレーンのマスモン`,
     onClose: onClose
-  }, masu.length ? React.createElement("p", {
+  }, React.createElement("div", {
+    ref: elRef
+  }, React.createElement(SegSwitch, {
+    "data-beat-quest-pick-el": true,
+    items: BEAT_QUEST_PICK_EL_ITEMS,
+    value: el,
+    onChange: chooseEl,
+    style: {
+      display: 'flex',
+      width: '100%',
+      marginBottom: 4
+    }
+  })), masuShown.length ? React.createElement("p", {
     className: "mhbq-pick-h"
-  }, "育てたマスモン(見た目と名前だけ・強さは Lv.1 から)") : null, masu.length ? React.createElement("div", {
+  }, "育てたマスモン(見た目と名前だけ・強さは Lv.1 から)") : null, masuShown.length ? React.createElement("div", {
     "data-beat-quest-pick-masu": true,
     className: "mhbq-pick"
-  }, masu.map(x => React.createElement(BeatQuestPickCard, {
+  }, masuShown.map(x => React.createElement(BeatQuestPickCard, {
     key: x.from,
     pick: x,
     party: party,
@@ -135695,7 +135919,7 @@ const BeatQuestPickSheet = ({
   }, "種族から"), React.createElement("div", {
     "data-beat-quest-pick": true,
     className: "mhbq-pick"
-  }, BEAT_QUEST_SPECIES_IDS.map(sp => React.createElement(BeatQuestPickCard, {
+  }, spShown.map(sp => React.createElement(BeatQuestPickCard, {
     key: sp,
     pick: {
       sp
