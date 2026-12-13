@@ -2435,7 +2435,7 @@ const RhythmHudJudgment = ({
     const judgment = last || '',
       precise = lastPrecise ? '1' : '',
       halo = haloKeys && settings.judgmentTextDisplay && last && status !== 'error' && status !== 'loading' && haloKeys.has(`${last}|${lastPrecise ? '1' : ''}`) ? '1' : null;
-    const text = status === 'error' ? '音源を再生できません' : status === 'loading' ? 'LOADING…' : settings.judgmentTextDisplay ? last : '';
+    const text = status === 'error' ? '音源を再生できません' : status === 'loading' ? typeof beatQuestQuietLoading === 'function' && beatQuestQuietLoading() ? '' : 'LOADING…' : settings.judgmentTextDisplay ? last : '';
     const smallClass = rhythmHudJudgmentFastSlowClass(settings, fastSlow),
       smallText = settings.fastSlowDisplay ? fastSlow ? timingDisplay !== 'STANDARD' && typeof lastDeltaMs === 'number' ? `${fastSlow} ${Math.round(Math.abs(lastDeltaMs))}ms` : fastSlow : '—' : '—';
     const stage = p.stageOk && RHYTHM_STAGE_HUD.active && status !== 'error' && status !== 'loading';

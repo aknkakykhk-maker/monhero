@@ -1158,7 +1158,7 @@ const RhythmHudJudgment=({hud,settings,status,haloKeys,timingDisplay,judgmentTex
   const write=useCallback(()=>{const el=textRef.current,sm=smallRef.current,p=propsRef.current;if(!el||!sm||!p)return;const h=hud.get(),{settings,status,haloKeys,timingDisplay}=p;
     const last=p.sky?h.skyLast:h.last,lastPrecise=p.sky?h.skyLastPrecise:h.lastPrecise,fastSlow=p.sky?h.skyFastSlow:h.fastSlow,lastDeltaMs=p.sky?h.skyDeltaMs:h.lastDeltaMs;
     const judgment=last||'',precise=lastPrecise?'1':'',halo=haloKeys&&settings.judgmentTextDisplay&&last&&status!=='error'&&status!=='loading'&&haloKeys.has(`${last}|${lastPrecise?'1':''}`)?'1':null;
-    const text=status==='error'?'音源を再生できません':status==='loading'?'LOADING…':settings.judgmentTextDisplay?last:'';
+    const text=status==='error'?'音源を再生できません':status==='loading'?(typeof beatQuestQuietLoading==='function'&&beatQuestQuietLoading()?'':'LOADING…'):settings.judgmentTextDisplay?last:'';
     const smallClass=rhythmHudJudgmentFastSlowClass(settings,fastSlow),smallText=settings.fastSlowDisplay?(fastSlow?(timingDisplay!=='STANDARD'&&typeof lastDeltaMs==='number'?`${fastSlow} ${Math.round(Math.abs(lastDeltaMs))}ms`:fastSlow):'—'):'—';
     // 板で描いているとき(RHYTHM_STAGE_HUD・2026-12-06 案B)は、字も印も DOM へ書かない。置き場所を測るため、FAST/SLOW の行は透明な「—」のまま置いておく
     const stage=p.stageOk&&RHYTHM_STAGE_HUD.active&&status!=='error'&&status!=='loading';
