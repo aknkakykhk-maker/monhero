@@ -336,6 +336,7 @@ const screenOf = () => {
   const top = Object.entries(byFile).sort((a, b) => b[1].kb * b[1].n - a[1].kb * a[1].n).slice(0, 25);
   console.log(`読み込んだ音・絵 ${loads.length} 回・${Object.keys(byFile).length} 種(大きい順):`);
   for (const [u, e] of top) console.log(`  ${String(e.kb).padStart(6)}KB ×${e.n} 初回 ${e.first}s ${u}`);
+  { const d = await page.evaluate(() => { try { const x = Audio_.diagnose(); return { forced: x.forcedSongMB, se: x.seBufferMB, seN: x.seBufferCount, kept: x.keptAudioMB }; } catch (e) { return null; } }).catch(() => null); if (d) console.log(`終わりの音: 区切った曲の中身 ${d.forced ?? '(数えない版)'}MB・効果音 ${d.seN ?? '?'}本 ${d.se ?? '?'}MB・持っている音 ${d.kept}MB`); }
   console.log(`道順: ${cycle} 回の遠征・番 ${turns}・勝ち ${wins}・負け ${losses}${crashed ? `・落ちた ${crashed}` : ''}・ページのエラー ${errors.length}${errors.length ? `(${[...new Set(errors)].slice(0, 3).join(' / ')})` : ''}`);
   if (ENTRY && entries.length) { const avg = (k) => Math.round(entries.reduce((t, e) => t + e[k], 0) / entries.length * 10) / 10; const mx = (k) => Math.max(...entries.map((e) => e[k]));
     console.log(`演奏に入る瞬間(${entries.length} 回): 描画−buf 平均 +${avg('dRend')}MB・最大 +${mx('dRend')}MB / malloc 平均 +${avg('dMalloc')}MB・最大 +${mx('dMalloc')}MB / 入った直後の描画−buf 最大 ${mx('rendAt')}MB / 2Dの canvas 平均 ${avg('canvas')} 枚・合計 ${entries.reduce((t, e) => t + e.canvas, 0)} 枚`); }
