@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: 8d0d0b544e1f9130
+// generated-sha256: 50d1842ac8667158
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -1508,6 +1508,32 @@ const chooseAutoAllyJoin = ({ pool, activeMons, heroId, setting, slots }, rng = 
   const slotIdx = preferred ?? emptySlots[Math.floor(rng() * emptySlots.length)];
   return { mon, slotIdx };
 };
+
+// ==================== 手放せる持ち物の数え(落ちる件・第2段 A「数えるだけ」・2026-12-14) ====================
+// 画面に出ていないのに JS が握っている物(解いた音・握る絵・演奏の字や光の取り置きの canvas など)を、名前と「いまのバイト数」の関数で登録する。
+// いまは数えるだけ(手放さない・遊びは変えない)。落ちたときの足あと(24-crash-watch.jsx)に合計 h<MB> を足し、場面ごとの予算を決める材料にする。
+// 案: docs/progress/crash-routes-2026-12-13/stage2/PLAN.md
+const MEM_HELD = (() => {
+  const items = new Map(); // 名前 → () => バイト
+  const add = (name, bytesOf) => { if (name && typeof bytesOf === 'function') items.set(String(name), bytesOf); };
+  // canvas(と OffscreenCanvas)の画素×4。配列・入れ物は1段だけ中を見る(取り置きの { halo, frames } や { canvas } の形)
+  const canvasBytes = (v, depth = 0) => {
+    if (!v || typeof v !== 'object') return 0;
+    if (typeof v.width === 'number' && typeof v.height === 'number' && typeof v.getContext === 'function') return v.width * v.height * 4;
+    if (depth > 1) return 0;
+    let sum = 0;
+    if (Array.isArray(v)) { for (const x of v) sum += canvasBytes(x, depth + 1); return sum; }
+    for (const k of Object.keys(v)) sum += canvasBytes(v[k], depth + 1);
+    return sum;
+  };
+  const list = () => {
+    const out = [];
+    for (const [name, f] of items) { let b = 0; try { b = Number(f()) || 0; } catch (e) { b = 0; } out.push({ name, mb: Math.round(b / 104857.6) / 10 }); }
+    return out;
+  };
+  const totalMB = () => Math.round(list().reduce((s, x) => s + x.mb, 0));
+  return Object.freeze({ add, canvasBytes, list, totalMB });
+})();
 
 // ---- part: 11-masu-progression.jsx ----
 // そのレベルから次レベルに必要なXP(基準値)。指数を上げるほど高レベルが急に重くなる。
@@ -8117,6 +8143,15 @@ const Audio_ = (() => {
       return Math.round(b / 1048576);
     } catch (e) { return null; }
   };
+  // 手放せる持ち物の数え(10-core.jsx の MEM_HELD・数えるだけ)。曲・効果音・そのほかの解いた音と、区切って鳴らす曲の mp3 の中身
+  try {
+    const sumOf = (keys) => keys.reduce((sum, u) => sum + bufferBytes(buffers.get(u)), 0);
+    MEM_HELD.add('音・曲', () => sumOf(songBufferOrder) + sumOf(lightOrder));
+    MEM_HELD.add('音・効果音', () => sumOf(seBufferOrder));
+    MEM_HELD.add('音・そのほか', () => { let all = 0; for (const b of buffers.values()) all += bufferBytes(b); return Math.max(0, all - sumOf(songBufferOrder) - sumOf(lightOrder) - sumOf(seBufferOrder)); });
+    MEM_HELD.add('音・区切りの音', () => { let n = 0; for (const m of liveLongChunks) for (const c of m.values()) n += bufferBytes(c && c.buffer); return n; });
+    MEM_HELD.add('音・区切る曲の中身', () => { let n = 0; for (const m of [longSongBytes, forcedSongBytes, bgmLongBytes]) for (const e of m.values()) n += (e && e.bytes && e.bytes.byteLength) || 0; return n; });
+  } catch (e) {}
   const diagnose = () => {
     const ctx = audioCtx;
     let toneState = 'none';
@@ -16292,6 +16327,8 @@ const imageKeepAlive = (() => {
     } catch (e) { return; }
     while (held.size > IMAGE_KEEP_MAX) held.delete(held.keys().next().value);
   };
+  // 手放せる持ち物の数え(10-core.jsx の MEM_HELD・数えるだけ)。握っている絵の元の大きさ×4(解いた絵の目安)
+  try { MEM_HELD.add('握る絵', () => { let n = 0; for (const im of held.values()) n += (im.naturalWidth || 0) * (im.naturalHeight || 0) * 4; return n; }); } catch (e) {}
   // loading="lazy" でまだ読んでいない絵は握らない(握ると画面の外の絵まで先に読んでしまう)。読み終わりの load で握る(2026-12-12)
   const fromImg = (im) => { if (im.loading === 'lazy' && !im.complete) return; keep(im.currentSrc || im.src, im.getAttribute('crossorigin')); };
   const URL_IN_STYLE = /url\(\s*["']?([^"')]+)["']?\s*\)/g;
@@ -21708,9 +21745,13 @@ const crashTrailSample = () => {
   // 展開した音の推定 MB(14-audio.jsx が持つ AudioBuffer の合計・試聴の分も)と、自動ダウンロードが取っている最中か
   try { const a = typeof Audio_ !== 'undefined' && Audio_.heldAudioMB ? Audio_.heldAudioMB() : null; if (Number.isFinite(a)) out.a = a; } catch (e) {}
   try { if (typeof ASSET_CACHE !== 'undefined' && (ASSET_CACHE.autoBusy || ASSET_CACHE.job)) out.dl = true; } catch (e) {}
+  // 手放せる持ち物の合計 MB(10-core.jsx の MEM_HELD・解いた音・握る絵・演奏の取り置きの canvas など。画面に出ていない分も入る・第2段 A)
+  try { if (typeof MEM_HELD !== 'undefined') out.h = MEM_HELD.totalMB(); } catch (e) {}
   return out;
 };
 const CRASH_TRAIL_CHARS = 1500;
+// 本体より先に読まれる data/rhythm-mode.js が置いた「あとで登録してほしい持ち物」を MEM_HELD へ(数えるだけ・第2段 A)
+try { if (typeof window !== 'undefined' && Array.isArray(window.__mhMemHeldLate)) for (const [name, f] of window.__mhMemHeldLate) MEM_HELD.add(name, f); } catch (e) {}
 const crashTrailText = (v) => (typeof v === 'string' ? v.slice(0, CRASH_TRAIL_CHARS) : '');
 const crashWatchBuild = () => { try { return typeof window !== 'undefined' && typeof window.__mhBuildDate === 'string' ? window.__mhBuildDate.slice(0, 20) : ''; } catch (e) { return ''; } };
 // 起動したときに1回だけ: 前回の「開いている」が残っていれば記録に足す。そのあと今回の分を書き始める
@@ -21718,7 +21759,7 @@ const CRASH_WATCH = (() => {
   const state = { screen: '', mode: '', since: Date.now(), open: true, mem: null, song: '', ver: crashWatchBuild(), trail: [] };
   const sec = () => Math.round((Date.now() - state.since) / 1000);
   const step = (text) => { state.trail.push(text); if (state.trail.length > CRASH_TRAIL_MAX) state.trail.splice(0, state.trail.length - CRASH_TRAIL_MAX); };
-  const stepNow = () => { const x = crashTrailSample(); step(`${sec()} ${(state.screen + (state.mode ? '/' + state.mode : '')).slice(0, 28) || '-'} m${state.mem == null ? '?' : state.mem} n${x.n == null ? '?' : x.n} i${x.i == null ? '?' : x.i} c${x.c == null ? '?' : x.c}${x.layer ? ' ' + x.layer : ''}${x.g == null ? '' : ' g' + x.g}${x.a == null ? '' : ' a' + x.a}${x.dl ? ' dl' : ''}`); };
+  const stepNow = () => { const x = crashTrailSample(); step(`${sec()} ${(state.screen + (state.mode ? '/' + state.mode : '')).slice(0, 28) || '-'} m${state.mem == null ? '?' : state.mem} n${x.n == null ? '?' : x.n} i${x.i == null ? '?' : x.i} c${x.c == null ? '?' : x.c}${x.layer ? ' ' + x.layer : ''}${x.g == null ? '' : ' g' + x.g}${x.a == null ? '' : ' a' + x.a}${x.h == null ? '' : ' h' + x.h}${x.dl ? ' dl' : ''}`); };
   try {
     const prev = crashWatchRead(CRASH_WATCH_KEY, null);
     const beat = prev && Number(prev.beat);
@@ -29356,6 +29397,8 @@ const RHYTHM_STAGE_HUD=(()=>{
   //   演奏が終わって BAKE_IDLE_MS のあいだ次の演奏が来なければ手放す(曲えらびや HOME で持ち続けない)
   const BAKE_KEEP_MAX=96,BAKE_IDLE_MS=90000;
   const bakeCache=new Map();let bakeIdleTimer=0;
+  // 手放せる持ち物の数え(10-core.jsx の MEM_HELD・数えるだけ)。取り置きの canvas の画素×4
+  try{MEM_HELD.add('演奏の字の取り置き',()=>{let n=0;for(const v of bakeCache.values())n+=MEM_HELD.canvasBytes(v);return n;});}catch(e){}
   const bakeGet=key=>{const v=bakeCache.get(key);if(!v)return null;bakeCache.delete(key);bakeCache.set(key,v);return v;};
   const bakePut=(key,v)=>{bakeCache.set(key,v);while(bakeCache.size>BAKE_KEEP_MAX)bakeCache.delete(bakeCache.keys().next().value);return v;};
   const bakeHold=()=>{if(bakeIdleTimer){clearTimeout(bakeIdleTimer);bakeIdleTimer=0;}};

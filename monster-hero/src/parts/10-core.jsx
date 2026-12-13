@@ -1501,3 +1501,29 @@ const chooseAutoAllyJoin = ({ pool, activeMons, heroId, setting, slots }, rng = 
   const slotIdx = preferred ?? emptySlots[Math.floor(rng() * emptySlots.length)];
   return { mon, slotIdx };
 };
+
+// ==================== 手放せる持ち物の数え(落ちる件・第2段 A「数えるだけ」・2026-12-14) ====================
+// 画面に出ていないのに JS が握っている物(解いた音・握る絵・演奏の字や光の取り置きの canvas など)を、名前と「いまのバイト数」の関数で登録する。
+// いまは数えるだけ(手放さない・遊びは変えない)。落ちたときの足あと(24-crash-watch.jsx)に合計 h<MB> を足し、場面ごとの予算を決める材料にする。
+// 案: docs/progress/crash-routes-2026-12-13/stage2/PLAN.md
+const MEM_HELD = (() => {
+  const items = new Map(); // 名前 → () => バイト
+  const add = (name, bytesOf) => { if (name && typeof bytesOf === 'function') items.set(String(name), bytesOf); };
+  // canvas(と OffscreenCanvas)の画素×4。配列・入れ物は1段だけ中を見る(取り置きの { halo, frames } や { canvas } の形)
+  const canvasBytes = (v, depth = 0) => {
+    if (!v || typeof v !== 'object') return 0;
+    if (typeof v.width === 'number' && typeof v.height === 'number' && typeof v.getContext === 'function') return v.width * v.height * 4;
+    if (depth > 1) return 0;
+    let sum = 0;
+    if (Array.isArray(v)) { for (const x of v) sum += canvasBytes(x, depth + 1); return sum; }
+    for (const k of Object.keys(v)) sum += canvasBytes(v[k], depth + 1);
+    return sum;
+  };
+  const list = () => {
+    const out = [];
+    for (const [name, f] of items) { let b = 0; try { b = Number(f()) || 0; } catch (e) { b = 0; } out.push({ name, mb: Math.round(b / 104857.6) / 10 }); }
+    return out;
+  };
+  const totalMB = () => Math.round(list().reduce((s, x) => s + x.mb, 0));
+  return Object.freeze({ add, canvasBytes, list, totalMB });
+})();
