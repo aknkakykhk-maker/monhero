@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 67c274fa70da6981
+// source-sha256: 8bcbe504b1966363
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -1425,6 +1425,47 @@ const chooseAutoAllyJoin = ({
     slotIdx
   };
 };
+const MEM_HELD = (() => {
+  const items = new Map();
+  const add = (name, bytesOf) => {
+    if (name && typeof bytesOf === 'function') items.set(String(name), bytesOf);
+  };
+  const canvasBytes = (v, depth = 0) => {
+    if (!v || typeof v !== 'object') return 0;
+    if (typeof v.width === 'number' && typeof v.height === 'number' && typeof v.getContext === 'function') return v.width * v.height * 4;
+    if (depth > 1) return 0;
+    let sum = 0;
+    if (Array.isArray(v)) {
+      for (const x of v) sum += canvasBytes(x, depth + 1);
+      return sum;
+    }
+    for (const k of Object.keys(v)) sum += canvasBytes(v[k], depth + 1);
+    return sum;
+  };
+  const list = () => {
+    const out = [];
+    for (const [name, f] of items) {
+      let b = 0;
+      try {
+        b = Number(f()) || 0;
+      } catch (e) {
+        b = 0;
+      }
+      out.push({
+        name,
+        mb: Math.round(b / 104857.6) / 10
+      });
+    }
+    return out;
+  };
+  const totalMB = () => Math.round(list().reduce((s, x) => s + x.mb, 0));
+  return Object.freeze({
+    add,
+    canvasBytes,
+    list,
+    totalMB
+  });
+})();
 const XP_CURVE_EXPONENT = 1.4;
 const xpForLevel = level => Math.round(50 * Math.pow(level, XP_CURVE_EXPONENT));
 const legacyLevelBefore160 = (totalXp, discount) => {
@@ -11081,6 +11122,26 @@ const Audio_ = (() => {
       return null;
     }
   };
+  try {
+    const sumOf = keys => keys.reduce((sum, u) => sum + bufferBytes(buffers.get(u)), 0);
+    MEM_HELD.add('音・曲', () => sumOf(songBufferOrder) + sumOf(lightOrder));
+    MEM_HELD.add('音・効果音', () => sumOf(seBufferOrder));
+    MEM_HELD.add('音・そのほか', () => {
+      let all = 0;
+      for (const b of buffers.values()) all += bufferBytes(b);
+      return Math.max(0, all - sumOf(songBufferOrder) - sumOf(lightOrder) - sumOf(seBufferOrder));
+    });
+    MEM_HELD.add('音・区切りの音', () => {
+      let n = 0;
+      for (const m of liveLongChunks) for (const c of m.values()) n += bufferBytes(c && c.buffer);
+      return n;
+    });
+    MEM_HELD.add('音・区切る曲の中身', () => {
+      let n = 0;
+      for (const m of [longSongBytes, forcedSongBytes, bgmLongBytes]) for (const e of m.values()) n += e && e.bytes && e.bytes.byteLength || 0;
+      return n;
+    });
+  } catch (e) {}
   const diagnose = () => {
     const ctx = audioCtx;
     let toneState = 'none';
@@ -24749,6 +24810,13 @@ const imageKeepAlive = (() => {
     }
     while (held.size > IMAGE_KEEP_MAX) held.delete(held.keys().next().value);
   };
+  try {
+    MEM_HELD.add('握る絵', () => {
+      let n = 0;
+      for (const im of held.values()) n += (im.naturalWidth || 0) * (im.naturalHeight || 0) * 4;
+      return n;
+    });
+  } catch (e) {}
   const fromImg = im => {
     if (im.loading === 'lazy' && !im.complete) return;
     keep(im.currentSrc || im.src, im.getAttribute('crossorigin'));
@@ -36612,9 +36680,15 @@ const crashTrailSample = () => {
   try {
     if (typeof ASSET_CACHE !== 'undefined' && (ASSET_CACHE.autoBusy || ASSET_CACHE.job)) out.dl = true;
   } catch (e) {}
+  try {
+    if (typeof MEM_HELD !== 'undefined') out.h = MEM_HELD.totalMB();
+  } catch (e) {}
   return out;
 };
 const CRASH_TRAIL_CHARS = 1500;
+try {
+  if (typeof window !== 'undefined' && Array.isArray(window.__mhMemHeldLate)) for (const [name, f] of window.__mhMemHeldLate) MEM_HELD.add(name, f);
+} catch (e) {}
 const crashTrailText = v => typeof v === 'string' ? v.slice(0, CRASH_TRAIL_CHARS) : '';
 const crashWatchBuild = () => {
   try {
@@ -36641,7 +36715,7 @@ const CRASH_WATCH = (() => {
   };
   const stepNow = () => {
     const x = crashTrailSample();
-    step(`${sec()} ${(state.screen + (state.mode ? '/' + state.mode : '')).slice(0, 28) || '-'} m${state.mem == null ? '?' : state.mem} n${x.n == null ? '?' : x.n} i${x.i == null ? '?' : x.i} c${x.c == null ? '?' : x.c}${x.layer ? ' ' + x.layer : ''}${x.g == null ? '' : ' g' + x.g}${x.a == null ? '' : ' a' + x.a}${x.dl ? ' dl' : ''}`);
+    step(`${sec()} ${(state.screen + (state.mode ? '/' + state.mode : '')).slice(0, 28) || '-'} m${state.mem == null ? '?' : state.mem} n${x.n == null ? '?' : x.n} i${x.i == null ? '?' : x.i} c${x.c == null ? '?' : x.c}${x.layer ? ' ' + x.layer : ''}${x.g == null ? '' : ' g' + x.g}${x.a == null ? '' : ' a' + x.a}${x.h == null ? '' : ' h' + x.h}${x.dl ? ' dl' : ''}`);
   };
   try {
     const prev = crashWatchRead(CRASH_WATCH_KEY, null);
@@ -47882,6 +47956,13 @@ const RHYTHM_STAGE_HUD = (() => {
     BAKE_IDLE_MS = 90000;
   const bakeCache = new Map();
   let bakeIdleTimer = 0;
+  try {
+    MEM_HELD.add('演奏の字の取り置き', () => {
+      let n = 0;
+      for (const v of bakeCache.values()) n += MEM_HELD.canvasBytes(v);
+      return n;
+    });
+  } catch (e) {}
   const bakeGet = key => {
     const v = bakeCache.get(key);
     if (!v) return null;
@@ -80372,6 +80453,12 @@ const BeatQuestScene = ({
     className: "whiteout"
   }));
 };
+const BeatQuestPlayCoachHost = () => {
+  const st = useBeatQuestStore();
+  return React.createElement(BeatQuestPlayCoach, {
+    b: st && st.battle
+  });
+};
 const BeatQuestTurnFx = ({
   quest
 }) => {
@@ -80379,7 +80466,7 @@ const BeatQuestTurnFx = ({
   const foe = !!quest.foe;
   return React.createElement(React.Fragment, null, typeof BeatQuestPlayBack === 'function' ? React.createElement(BeatQuestPlayFront, {
     quest: quest
-  }) : null, React.createElement("div", {
+  }) : null, !foe && typeof BeatQuestPlayCoach === 'function' && typeof useBeatQuestStore === 'function' ? React.createElement(BeatQuestPlayCoachHost, null) : null, React.createElement("div", {
     "data-beat-quest-turn-band": true,
     "aria-hidden": "true",
     style: {
@@ -138135,7 +138222,9 @@ const BeatQuestRunResult = ({
   }, React.createElement("div", {
     className: "band",
     "data-beat-quest-result-title": true
-  }, React.createElement("b", null, title), React.createElement("small", null, sub)), React.createElement("div", {
+  }, React.createElement("b", null, won && kind === 'story' ? React.createElement(React.Fragment, null, "第", React.createElement("span", {
+    className: "no"
+  }, run.story), "話 クリア!") : title), React.createElement("small", null, sub)), React.createElement("div", {
     className: "col l"
   }, React.createElement("div", {
     className: "stage",
@@ -138236,6 +138325,8 @@ const BEAT_QUEST_RESULT_CSS = `
 .mhbq-result.lose .band{background:#1e1a36;border-color:#64748b}
 .mhbq-result .band b{font-size:24px;font-weight:900;line-height:1.3;color:#fde047;text-shadow:0 2px 0 #7c2d12}
 .mhbq-result.lose .band b{color:#e2e8f0;text-shadow:none}
+/* 「第1話」の数字は太い字の中で細く詰まって見えるので、少し大きくして前後に間を空ける(窓口 12/14「番号が抜けて見える」) */
+.mhbq-result .band b .no{display:inline-block;margin:0 .12em;font-size:1.15em;font-variant-numeric:tabular-nums;line-height:1}
 .mhbq-result .band small{font-size:13px;font-weight:700;color:#e2e8f0}
 .mhbq-result .stage{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:end;flex:0 0 auto;height:clamp(160px,28vh,260px);padding:0 4px;border-radius:16px;background:radial-gradient(80% 70% at 50% 100%,rgba(253,224,71,.22),transparent 70%),#140f2a;border:1px solid #3b3566;overflow:hidden}
 .mhbq-result.lose .stage{background:#140f2a}
@@ -138443,9 +138534,9 @@ const BEAT_QUEST_TUTORIAL_STEPS = Object.freeze([{
 }, {
   id: 'element',
   who: 'takt',
-  t: '得意な属性だと、ダメージが上がります',
+  t: '属性の相性で、ダメージが変わります',
   sel: '.bqv-chip.good,.bqv-chip.weak',
-  when: c => c.b && !c.b.over && !(c.live && c.live.playing)
+  when: c => c.b && !c.b.over && !(c.live && c.live.playing) && !!(c.story && c.story.cleared.includes(2))
 }, {
   id: 'train',
   who: 'mua',
@@ -138475,6 +138566,88 @@ const beatQuestTutorialTarget = sel => {
     return r;
   }
   return null;
+};
+const BeatQuestPlayCoach = ({
+  b
+}) => {
+  const [r, setR] = React.useState(null);
+  const ep = b && b.run && !b.run.ended ? Number(b.run.story) || 0 : 0;
+  React.useEffect(() => {
+    if (ep !== 1) return undefined;
+    const step = BEAT_QUEST_TUTORIAL_STEPS.find(x => x.id === 'ep1-notes');
+    const L = typeof BEAT_QUEST_TURN_LIVE !== 'undefined' ? BEAT_QUEST_TURN_LIVE : null;
+    if (!step || !L) return undefined;
+    let alive = true,
+      shown = false,
+      iv = 0,
+      t0 = 0;
+    const done = () => !L.playing || L.n > 0;
+    const end = () => {
+      clearInterval(iv);
+      clearTimeout(t0);
+      if (shown) {
+        shown = false;
+        void beatQuestTutorialMark(step.id);
+      }
+      if (alive) setR(null);
+    };
+    void beatQuestTutorialLoad().then(tut => {
+      if (!alive || !tut || tut.seen.includes(step.id)) return;
+      t0 = setTimeout(() => {
+        if (!alive || done()) return;
+        const area = document.querySelector(step.sel);
+        const rr = area ? area.getBoundingClientRect() : null;
+        if (!rr || !(rr.width > 4 && rr.height > 4)) return;
+        shown = true;
+        setR({
+          left: rr.left,
+          top: rr.top,
+          width: rr.width,
+          height: rr.height,
+          bottom: rr.bottom
+        });
+        iv = setInterval(() => {
+          if (done()) end();
+        }, 150);
+      }, 500);
+    });
+    return () => {
+      alive = false;
+      end();
+    };
+  }, [ep]);
+  if (!r || typeof ReactDOM === 'undefined' || !ReactDOM.createPortal || typeof document === 'undefined') return null;
+  const step = BEAT_QUEST_TUTORIAL_STEPS.find(x => x.id === 'ep1-notes');
+  const vw = window.innerWidth,
+    bw = Math.min(300, vw - 32),
+    left = Math.max(16, Math.min(vw - 16 - bw, r.left + r.width / 2 - bw / 2)),
+    pad = 4;
+  return ReactDOM.createPortal(React.createElement("div", {
+    "data-beat-quest-coach": step.id,
+    "aria-live": "polite",
+    style: {
+      position: 'fixed',
+      inset: 0,
+      zIndex: 80,
+      pointerEvents: 'none'
+    }
+  }, React.createElement("style", null, BEAT_QUEST_COACH_CSS), React.createElement("div", {
+    className: "mhbq-coach-ring",
+    style: {
+      left: r.left - pad,
+      top: r.top - pad,
+      width: r.width + pad * 2,
+      height: r.height + pad * 2,
+      boxShadow: '0 0 16px rgba(253,224,71,.7)'
+    }
+  }), React.createElement("div", {
+    className: "mhbq-coach-bubble below",
+    style: {
+      left,
+      width: bw,
+      top: r.top + Math.min(96, r.height * 0.18)
+    }
+  }, React.createElement("small", null, BEAT_QUEST_TUTORIAL_WHO[step.who] || ''), React.createElement("b", null, step.t))), document.body);
 };
 const BeatQuestCoach = () => {
   const st = useBeatQuestStore();
