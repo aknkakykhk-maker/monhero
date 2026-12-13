@@ -8,6 +8,8 @@
 //     multi … モンヒロビートのマルチ(偽の WebSocket で同じブラウザの2人目のページとつなぐ)。部屋を作り、選曲 → 演奏(曲の終わりまで・最長 --secs 秒) →
 //             自分の結果 → みんなの結果 → 次へ、を n 曲続ける。曲ごとに部屋の持ち物(参加者・知らせ・結果)の大きさも出す
 //     nav  … HOME ⇄ マーケット・モンヒロバトル・モンヒロビート・設定・カード・ライフ・神殿 を n 周
+//     life … HOME から助手ライフを開き、家の中(部屋・地図・助手の場所)を順に開いて --secs 秒いてから閉じる、を n 回(2026-12-13 r1210-002 追記6・社長「助手ライフを開いただけで落ちた」)
+//     --android … 社長の端末に合わせる(画面 707×739・画素の密度 2.63・Android 10 の Chrome 158 の名乗り)。Android だけの軽い表示(mh-lite-fx・小さい版の絵)が効く
 //     --retainers <印> … はがれた部品にこの印が出たら、それを根もとから握っている鎖を1回だけ出す(ヒープの写しを取るので重い)
 //     ★部品を待つときは page.waitForSelector を使わない(返る取っ手が部品を握り続け、はがれた部品が曲ごとに増えて見える)。locator().waitFor で待つ
 //     --keep-console … 測る前に開発ツールの console の控えを捨てない(控えが部品を握るので、はがれた部品が実機より多く見える)
@@ -51,6 +53,7 @@ const BOOT = args.includes('--boot'); // 起動画面(静的な #loading・React
 const RETAINERS = opt('--retainers', ''); // --detached と一緒に: この印(例 data-rhythm-play-area)のはがれた部品が出たら1回だけ、ヒープの写しから「根もとから握っている鎖」を出す
 const DETACHED = args.includes('--detached') || !!RETAINERS; // 回ごとに、画面から外れたのに握られている部品(はがれた部品)を、根もとの印ごとに数えて出す
 const KEEP_CONSOLE = args.includes('--keep-console'); // 測る前に開発ツールの console の控えを捨てない(2026-12-10 までの測り方。控えが部品を握る)
+const ANDROID = args.includes('--android'); // 社長の端末(Android 10・Chrome 158・707x739@2.63)に合わせる
 const NOVEL = Number(opt('--novel', '0')); // 始める前に事件簿を開いてこの回数送り、閉じる(事件簿が裏で残す物を見る)
 const PORT = 8000 + Math.floor(Math.random() * 900);
 let playwright;
@@ -173,7 +176,9 @@ const infra = async (browser) => {
 (async () => {
   const server = await serve();
   const browser = await playwright.chromium.launch({ executablePath: '/opt/pw-browsers/chromium', args: ['--enable-precise-memory-info', '--autoplay-policy=no-user-gesture-required', '--js-flags=--expose-gc'] });
-  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 3, isMobile: true, hasTouch: true });
+  const ctx = await browser.newContext(ANDROID
+    ? { viewport: { width: 707, height: 739 }, deviceScaleFactor: 2.63, isMobile: true, hasTouch: true, userAgent: 'Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Mobile Safari/537.36' }
+    : { viewport: { width: 390, height: 844 }, deviceScaleFactor: 3, isMobile: true, hasTouch: true });
   const page = await ctx.newPage();
   let crashed = null; const t0 = Date.now();
   page.on('crash', () => { crashed = crashed || `${Math.round((Date.now() - t0) / 1000)}秒`; });
@@ -549,6 +554,25 @@ const infra = async (browser) => {
         await page.waitForTimeout(2500); await closeAll();
         await page.locator('[data-rhythm-demo-start]').first().waitFor({ timeout: 20000 }).catch(() => {});
         await mark(`${i}曲目(${String(song || '?').slice(0, 10)})のあと`);
+      } else if (FLOW === 'life') {
+        // 助手ライフ: HOME の上に開く器(data-assistant-life-screen)。中の札(部屋・地図・場所)を順に押し、--secs 秒いてから閉じる
+        await page.evaluate(() => document.querySelector('[data-home-fac="life"]')?.click());
+        await page.locator('[data-assistant-life-screen]').first().waitFor({ timeout: 15000 }).catch(() => {});
+        await page.waitForTimeout(2500);
+        if (MARK_EACH) await mark(`${i}回目 ライフを開いた`);
+        const t1 = Date.now(); let k = 0;
+        while (Date.now() - t1 < SECS * 1000 && !crashed) {
+          // 中の押せる札を1つずつ順に(閉じる・戻るは押さない)。押した後は1.5秒待つ
+          const did = await page.evaluate((k) => { const host = document.querySelector('[data-assistant-life-screen]'); if (!host) return '';
+            const bs = [...host.querySelectorAll('[data-assistant-life-room-act],[data-assistant-life-map-act],[data-assistant-life-map-place],[data-assistant-life-land],[role="tab"]')].filter((b) => b.offsetParent && !b.disabled);
+            if (!bs.length) return ''; const b = bs[k % bs.length]; b.click(); return (b.getAttribute('aria-label') || b.textContent || '').trim().slice(0, 12); }, k++);
+          await page.waitForTimeout(1500); // closeAll は押さない(助手ライフの器そのものの「閉じる」を押してしまう)
+          if (!did) await page.waitForTimeout(1500);
+        }
+        if (MARK_EACH) await mark(`${i}回目 ライフで${SECS}秒`);
+        await goHome();
+        await page.waitForTimeout(3000);
+        await mark(`${i}回目 ライフを閉じたあと`);
       } else {
         for (const fac of ['market', 'battle', 'rhythm', 'card', 'life', 'temple', 'management']) {
           if (crashed) break;

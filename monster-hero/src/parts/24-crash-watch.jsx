@@ -75,6 +75,9 @@ const crashTrailSample = () => {
     else if (document.querySelector('[data-xmas-novel]')) out.layer = 'book';
     else if (document.querySelector('[data-raid-jack-screen]')) out.layer = 'raid';
     else if (document.querySelector('[data-xmas-event]')) out.layer = 'event';
+    // HOME の上に開く器(画面の名前は HOME のまま・r1210-002 追記6): 助手ライフ・更新履歴の一覧(開くと部品が4000以上増える)
+    else if (document.querySelector('[data-assistant-life-screen]')) out.layer = 'life';
+    else if (document.querySelector('[data-changelog-list]')) out.layer = 'notes';
   } catch (e) {}
   return out;
 };
