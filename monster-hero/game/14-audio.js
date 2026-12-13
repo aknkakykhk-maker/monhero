@@ -3885,7 +3885,7 @@ const Audio_ = (() => {
   };
   let nvAmbWant = 'none';
   const dropNvAmbRecs = old => {
-    if (!androidDevice() || !old || !Array.isArray(old.recSrcs)) return;
+    if (!old || !Array.isArray(old.recSrcs)) return;
     const keep = nvAmb && nvAmb.recSrcs || [];
     old.recSrcs.forEach(src => {
       if (!keep.includes(src) && !loadingBuffers.has(src)) buffers.delete(src);
@@ -4000,7 +4000,11 @@ const Audio_ = (() => {
         if (/^rec:/.test(name)) {
           const src = NV_AMB_REC[name.slice(4)];
           if (src) loadBuffer(src).then(buf => {
-            if (nvAmb !== me || !buf || !enabled) return;
+            if (nvAmb !== me) {
+              if (!(nvAmb && nvAmb.recSrcs || []).includes(src) && !loadingBuffers.has(src)) buffers.delete(src);
+              return;
+            }
+            if (!buf || !enabled) return;
             const p = new Tone.Player(buf);
             p.loop = true;
             p.connect(out);

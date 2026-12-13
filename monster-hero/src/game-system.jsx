@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: 1d498bba706e46c3
+// generated-sha256: 42ec09b7308b7ae3
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -8300,9 +8300,10 @@ const Audio_ = (() => {
   //   同じ kind なら何もしない。続けて呼ばれても、いちばんあとの kind だけが鳴る(待っている間に替わった物は作らない)
   let nvAmb = { kind: 'none', stop: null };
   let nvAmbWant = 'none'; // 頼まれている環境音(音がまだ使えず鳴らせなかった物も覚えておき、nvAmbientResume で鳴らし直す)
-  // 場所の音の録音(ほどくと1本 20〜35MB)を、Android では場所が変わったら手放す(r1210-002 追記5・事件簿を読み進めると描画のメモリがたまって落ちていた)
+  // 場所の音の録音(ほどくと1本 20〜35MB)を、場所が変わったら・事件簿を閉じたら手放す(r1210-002 追記5・事件簿を読み進めると描画のメモリがたまって落ちていた)。
+  //   はじめは Android だけだったが、iPhone でも一度鳴らした場所の音を全部持ち続け、20分で 176MB 残っていた(crash-routes-2026-12-13/jiken.md)ので全端末で手放す
   const dropNvAmbRecs = (old) => {
-    if (!androidDevice() || !old || !Array.isArray(old.recSrcs)) return;
+    if (!old || !Array.isArray(old.recSrcs)) return;
     const keep = (nvAmb && nvAmb.recSrcs) || [];
     old.recSrcs.forEach((src) => { if (!keep.includes(src) && !loadingBuffers.has(src)) buffers.delete(src); });
   };
@@ -8367,7 +8368,9 @@ const Audio_ = (() => {
           // 録音の層: 読めたら、輪にして途中のどこかから鳴らす(毎回同じ所から始まらないように)。読めなければ黙る
           const src = NV_AMB_REC[name.slice(4)];
           if (src) loadBuffer(src).then((buf) => {
-            if (nvAmb !== me || !buf || !enabled) return;
+            // 読んでいる間に場所が変わった(閉じた)ときは、いまの場所で使わない録音ならここで手放す(手放す時に読み込み中だと残っていた)
+            if (nvAmb !== me) { if (!((nvAmb && nvAmb.recSrcs) || []).includes(src) && !loadingBuffers.has(src)) buffers.delete(src); return; }
+            if (!buf || !enabled) return;
             const p = new Tone.Player(buf); p.loop = true; p.connect(out); nodes.push(p);
             p.start(undefined, Math.random() * Math.max(0, (buf.duration || 0) - 1));
           }).catch(() => {});
@@ -8462,7 +8465,7 @@ const Audio_ = (() => {
       });
       [g, gc].forEach((x) => { if (x) { const top = x === g ? gTop : 1; try { x.gain.rampTo(top, 1.5); } catch (e) { x.gain.value = top; } } });
       me.clockOnClockBus = !!gc; // 検査が見る印(柱時計の層が「時計の音」の口を通っているか)
-      // 録音の層の音。Android では場所が変わったら手放す(dropNvAmbRecs)
+      // 録音の層の音。場所が変わったら手放す(dropNvAmbRecs)
       me.recSrcs = layers.map((n) => n.replace(/-$/, '')).filter((n) => /^rec:/.test(n)).map((n) => NV_AMB_REC[n.slice(4)]).filter(Boolean);
       me.stop = () => {
         timers.forEach((id) => { clearTimeout(id); clearInterval(id); });
