@@ -2351,6 +2351,7 @@ const _loadArtImage = url => new Promise(resolve => {
   img.onerror = () => resolve(null);
   img.src = url;
 });
+const _loadDyeArtImage = url => _loadArtImage(url);
 const _drawContain = (ctx, img, size) => {
   const w = img.naturalWidth || img.width,
     h = img.naturalHeight || img.height;
@@ -2381,6 +2382,18 @@ const _bakeDyedMonsterCanvasRaw = async ({
   src,
   masuColors
 }, size) => {
+  const held = [];
+  const _loadArtImage = async url => {
+    const img = await _loadDyeArtImage(url);
+    if (!img || typeof window === 'undefined' || typeof window.createImageBitmap !== 'function') return img;
+    try {
+      const bmp = await window.createImageBitmap(img);
+      held.push(bmp);
+      return bmp;
+    } catch (_) {
+      return img;
+    }
+  };
   try {
     if (typeof document === 'undefined' || !src || !(size > 0)) return null;
     const px = Math.max(1, Math.round(size));
@@ -2442,6 +2455,12 @@ const _bakeDyedMonsterCanvasRaw = async ({
     return out;
   } catch (e) {
     return null;
+  } finally {
+    held.forEach(bmp => {
+      try {
+        bmp.close();
+      } catch (_) {}
+    });
   }
 };
 const MonsterArtFrame = ({
