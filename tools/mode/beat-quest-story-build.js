@@ -5,9 +5,16 @@
 //   ・話し手(who)が登録済みか、表情(e)が8つのどれかか、台詞か場面の文のどちらかがあるか、を見る
 //   node tools/mode/beat-quest-story-build.js            … 確かめて、場面ごとの行数を出す
 //   node tools/mode/beat-quest-story-build.js --json <出力> … 組み直した物を JSON で書き出す(データへ入れる段で使う)
+//   --ch 2 … 第2章(ch2-script.md・2026-12-13 社長「台本のまま作り始める」)。外側は OUT-章の追加+OUT-章の始まり を第1章の OUT-0 の置き場所(out0)に入れる
 const fs = require('fs'), path = require('path');
 const ROOT = path.resolve(__dirname, '..', '..');
-const SRC = path.join(ROOT, 'docs/progress/beat-quest-story-2026-12-11/ch1-script.md');
+const CH = (() => { const i = process.argv.indexOf('--ch'); return i > 0 ? Number(process.argv[i + 1]) || 1 : 1; })();
+const CHAPTERS = {
+  1: { file: 'ch1-script.md', title: 'はじまりの草原', note: '2026-12-12 r1212-002 社長「読んだ。このまま入れてよい」' },
+  2: { file: 'ch2-script.md', title: '港町ミナトーン', note: '2026-12-13 社長「台本のまま作り始める」' },
+};
+if (!CHAPTERS[CH]) { console.log(`NG: 第${CH}章の台本は無い`); process.exit(1); }
+const SRC = path.join(ROOT, 'docs/progress/beat-quest-story-2026-12-11', CHAPTERS[CH].file);
 const EXPR = ['normal', 'happy', 'wink', 'surprise', 'troubled', 'angry', 'crying', 'excited'];
 // 今いる話し手(助手と、data/assistants.js の STORY_GUEST_SPEAKERS)。台本にしか出ない新しい話し手は NEW に並べ、データへ入れる段で足す
 const asText = fs.readFileSync(path.join(ROOT, 'monster-hero/data/assistants.js'), 'utf8');
@@ -27,7 +34,7 @@ const sceneKey = (h) => {
   return null;
 };
 const md = fs.readFileSync(SRC, 'utf8').split('\n');
-const out = { chapter: 1, title: 'はじまりの草原', out0: [], episodes: [], outEnd: [] };
+const out = { chapter: CH, title: CHAPTERS[CH].title, out0: [], episodes: [], outEnd: [] };
 const problems = [];
 let cur = null, scene = null, inCode = false, where = '';
 const push = (row) => {
@@ -59,7 +66,7 @@ md.forEach((raw, i) => {
     return;
   }
   let m;
-  if ((m = raw.match(/^## OUT-0/))) { cur = 'out0'; scene = null; where = 'OUT-0'; return; }
+  if ((m = raw.match(/^## OUT-0|^## OUT-章の追加|^## OUT-章の始まり/))) { cur = 'out0'; scene = null; where = 'OUT-0'; return; }
   if ((m = raw.match(/^## OUT-章末/))) { cur = 'outEnd'; scene = null; where = 'OUT-章末'; return; }
   if ((m = raw.match(/^## 第(\d+)話「([^」]+)」/))) { cur = { no: Number(m[1]), title: m[2] }; out.episodes.push(cur); scene = null; where = `第${m[1]}話`; return; }
   if (raw.startsWith('## ')) { cur = null; scene = null; return; }
@@ -115,12 +122,12 @@ const rowsJs = (rows, ind) => `[\n${(rows || []).map((r) => `${ind}  ${rowJs(r)}
 const SCENES = ['card', 'start', 'map', 'chest', 'inn', 'side', 'companion', 'boss', 'end'];
 if (process.argv.includes('--write-data') && !problems.length) {
   const block = [
-    '// <beat-quest-story-ch1>',
-    '// ビートクエスト第1章「はじまりの草原」の台本(2026-12-12 r1212-002 社長「読んだ。このまま入れてよい」)。',
-    '// 正本は docs/progress/beat-quest-story-2026-12-11/ch1-script.md。ここは node tools/mode/beat-quest-story-build.js --write-data が作る(手で直さない)。',
+    `// <beat-quest-story-ch${CH}>`,
+    `// ビートクエスト第${CH}章「${out.title}」の台本(${CHAPTERS[CH].note})。`,
+    `// 正本は docs/progress/beat-quest-story-2026-12-11/${CHAPTERS[CH].file}。ここは node tools/mode/beat-quest-story-build.js${CH > 1 ? ` --ch ${CH}` : ''} --write-data が作る(手で直さない)。`,
     '//   out0 … 届いたソフト(外側)・題字・第1話の札 / episodes … 10話(card 題の札・start 始まり・map 地図の1行(floor)・chest 宝箱・inn 宿屋・side 寄り道・companion 仲間の話・boss ボスの前・end 終わり) / outEnd … 章末(外側)',
-    'const BEAT_QUEST_STORY_CH1 = Object.freeze({',
-    `  chapter: 1, title: ${jsStr(out.title)},`,
+    `const BEAT_QUEST_STORY_CH${CH} = Object.freeze({`,
+    `  chapter: ${CH}, title: ${jsStr(out.title)},`,
     `  out0: ${rowsJs(out.out0, '  ')},`,
     '  episodes: [',
     ...out.episodes.map((ep) => [
@@ -131,14 +138,14 @@ if (process.argv.includes('--write-data') && !problems.length) {
     '  ],',
     `  outEnd: ${rowsJs(out.outEnd, '  ')},`,
     '});',
-    '// </beat-quest-story-ch1>',
+    `// </beat-quest-story-ch${CH}>`,
   ].join('\n');
   const file = path.join(ROOT, 'monster-hero/data/assistants.js');
   const src = fs.readFileSync(file, 'utf8');
-  const re = /\/\/ <beat-quest-story-ch1>[\s\S]*?\/\/ <\/beat-quest-story-ch1>/;
-  if (!re.test(src)) { console.log('NG: data/assistants.js に印 // <beat-quest-story-ch1> 〜 // </beat-quest-story-ch1> が無い'); process.exit(1); }
+  const re = new RegExp(`// <beat-quest-story-ch${CH}>[\\s\\S]*?// </beat-quest-story-ch${CH}>`);
+  if (!re.test(src)) { console.log(`NG: data/assistants.js に印 // <beat-quest-story-ch${CH}> 〜 // </beat-quest-story-ch${CH}> が無い`); process.exit(1); }
   fs.writeFileSync(file, src.replace(re, () => block));
-  console.log('書き込み: data/assistants.js の BEAT_QUEST_STORY_CH1');
+  console.log(`書き込み: data/assistants.js の BEAT_QUEST_STORY_CH${CH}`);
 }
 const ji = process.argv.indexOf('--json');
 if (ji > 0 && process.argv[ji + 1]) { fs.writeFileSync(process.argv[ji + 1], JSON.stringify(out, null, 1)); console.log(`書き出し: ${process.argv[ji + 1]}`); }

@@ -3,6 +3,7 @@
 //   node tools/mode/beat-quest-story-browser-check.js                 … 確かめるだけ
 //   SHOT_DIR=<フォルダ> node tools/mode/beat-quest-story-browser-check.js … 止め絵も撮る(縦 390×844)
 //   SHOT_W=320 SHOT_H=568 を付けると、その大きさで撮る
+//   BQ_CH=2 … 第2章(2026-12-13)。止め絵は各話の始まりと章のボスの前・終わり
 //   見ること:
 //   ① ビートクエストの見る印(mh_beat_quest_preview_proto)を入れた端末で、回想の「ビートクエスト」に第1話〜第10話が並び、開ける
 //   ② 各話を最後まで送れる(途中で止まらない・画面のエラーが無い)
@@ -27,14 +28,24 @@ const asSrc = fs.readFileSync(path.join(ROOT, 'monster-hero/data/assistants.js')
 // beatQuestStoryScript は1行(beatQuestStoryLines を呼ぶだけ・r1213-005 で曲と背景を付けた)なので、その行の終わりまでを切り出す
 const block = (asSrc.match(/\/\/ <beat-quest-story-ch1>[\s\S]*?\nconst beatQuestStoryScript[^\n]*\n/) || [])[0];
 if (!block) { console.log('NG: data/assistants.js に BEAT_QUEST_STORY_CH1 と beatQuestStoryScript が無い'); process.exit(1); }
-const box = {}; vm.runInNewContext(`${block}\nthis.CH=BEAT_QUEST_STORY_CH1; this.scriptOf=beatQuestStoryScript;`, box);
+const CHN = Number(process.env.BQ_CH) || 1;
+const box = {}; vm.runInNewContext(`${block}\nthis.CH=BEAT_QUEST_STORY_CH${CHN}; this.base=(beatQuestStoryChapters().slice(0, ${CHN - 1}).reduce((a, c) => a + c.episodes.length, 0)); this.scriptAll=beatQuestStoryScript;`, box);
 const CH = box.CH;
+box.scriptOf = (no) => box.scriptAll(box.base + no); // 章の中の話の番号 → 通し番号
 const EPS = CH.episodes.map((e) => e.no);
-const IDS = EPS.map((n) => `bq_ch1_ep${n}`);
+const IDS = EPS.map((n) => `bq_ch${CHN}_ep${n}`);
 // 止め絵: [話, 行の番号, 名前]
 const s1 = box.scriptOf(1), s10 = box.scriptOf(10);
 const idxOf = (script, fn) => script.findIndex(fn);
-const SHOTS = [
+const bossIdx = (no) => { const ep = CH.episodes.find((e) => e.no === no); const b = ep && ep.boss && ep.boss[0]; const sc = box.scriptOf(no); return b ? sc.findIndex((l) => (l.t || l.fxText) === (b.t || b.fxText)) : -1; };
+const SHOTS = CHN > 1 ? [
+  [1, 0, 'out-first'],
+  ...CH.episodes.map((e) => [e.no, e.no === 1 ? CH.out0.length : (e.card || []).length, `ep${e.no}-start`]),
+  [1, idxOf(s1, (l) => l.bandBig), 'ep1-card'],
+  [10, bossIdx(10), 'ep10-boss'],
+  [10, s10.length - CH.outEnd.length - 1, 'ep10-end'],
+  [10, s10.length - 1, 'outend-last'],
+] : [
   [1, 0, 'out0-first'],
   [1, idxOf(s1, (l) => /あたしぢゃん/.test(l.t || '')), 'out0-lookalike'],
   [1, idxOf(s1, (l) => l.bandBig), 'out0-title'],
@@ -97,9 +108,10 @@ const SHOTS = [
         // 「遊びの案内」は話の札がそのまま並ぶ。ほかのジャンルはまとまり(beat_quest)の札を押してから並ぶ
         await page.evaluate(() => document.querySelector('[data-event-replay-group="beat_quest"]')?.click());
         await page.waitForTimeout(300);
-        const n = await page.evaluate(() => [...document.querySelectorAll('button')].filter((x) => /ビートクエスト 第1章 第\d+話/.test(x.textContent || '')).length);
+        const n = await page.evaluate((c) => [...document.querySelectorAll('button')].filter((x) => new RegExp(`ビートクエスト 第${c}章 第\\d+話`).test(x.textContent || '')).length, CHN);
         if (n) {
-          const ok = await page.evaluate((t) => { const b = [...document.querySelectorAll('button')].find((x) => (x.textContent || '').includes(t)); if (b) { b.scrollIntoView(); b.click(); return true; } return false; }, `ビートクエスト 第1章 第${no}話 `);
+          if (process.env.DEBUG_SHOT) console.log('n', n);
+          const ok = await page.evaluate((t) => { const b = [...document.querySelectorAll('button')].find((x) => (x.textContent || '').includes(t)); if (b) { b.scrollIntoView(); b.click(); return true; } return false; }, `ビートクエスト 第${CHN}章 第${no}話 `);
           return { ok, n };
         }
         await page.evaluate(() => document.querySelector('[data-event-replay-genre-back]')?.click());
@@ -114,18 +126,20 @@ const SHOTS = [
       const bg = r.querySelector('[data-story-bg]');
       const bgUrl = bg ? (getComputedStyle(bg).backgroundImage || '') : '';
       return { step: Number(r.getAttribute('data-story-step')), opening: r.hasAttribute('data-story-opening'),
-        face: im ? { src: im.getAttribute('src') || '', ok: im.complete && im.naturalWidth > 0 } : null, bgUrl };
+        face: im ? { src: im.getAttribute('src') || '', ok: im.complete && im.naturalWidth > 0 } : null, bgUrl,
+      // 名前の記号が画面に残っていないか(場面の文・台詞・題の札・回想の題。2026-12-13 社長「{name}の布団」)
+      raw: (/\{[a-zA-Z_]+\}|<あなた>/.exec(r.innerText || '') || [])[0] || '' };
     });
     const next = () => page.evaluate(() => { const b = [...document.querySelectorAll('[data-event-story] [data-story-buttons] button')].find((x) => x.textContent.trim() === '次へ'); if (b) b.click(); else document.querySelector('[data-event-story] [data-story-sheet]')?.click(); });
     for (const no of EPS) {
       const script = box.scriptOf(no);
       const { ok, n } = await openEpisode(no);
-      if (no === 1) check('回想の「ビートクエスト」に10話が並ぶ', n === EPS.length, `${n}話`);
+      if (no === 1) check(`回想の「ビートクエスト」に第${CHN}章の10話が並ぶ`, n === EPS.length, `${n}話`);
       check(`第${no}話を回想から開ける`, ok);
       if (!ok) { await page.keyboard.press('Escape').catch(() => {}); continue; }
       await page.waitForTimeout(700);
       const shots = SHOTS.filter((s) => s[0] === no);
-      const badFaces = new Set();
+      const badFaces = new Set(), rawMarks = new Set();
       let reachedEnd = false, last = -1;
       const t0 = Date.now();
       while (Date.now() - t0 < 150000) {
@@ -137,6 +151,7 @@ const SHOTS = [
           if (line && line.who && !line.band) await page.waitForTimeout(150);
           const st2 = await stateOf();
           if (line && line.who && !line.band && st2 && st2.face && !st2.face.ok) badFaces.add(line.who);
+          if (st2 && st2.raw) rawMarks.add(`${st.step}行目 ${st2.raw}`);
           const sh = shots.find((s) => s[1] === st.step);
           if (sh && SHOT_DIR) { await page.waitForTimeout(1100); await page.screenshot({ path: path.join(SHOT_DIR, `${sh[2]}-${W}x${H}.png`) }); }
           if (st.step >= script.length - 1) { reachedEnd = true; }
@@ -147,6 +162,7 @@ const SHOTS = [
       }
       check(`第${no}話を最後まで送れる(${script.length}行)`, reachedEnd, `止まった行 ${last}`);
       check(`第${no}話の顔の絵が読めている`, badFaces.size === 0, [...badFaces].join('・'));
+      check(`第${no}話の画面に名前の記号({name} など)が残っていない`, rawMarks.size === 0, [...rawMarks].slice(0, 4).join(' / '));
       // 開いたままなら閉じる
       await page.evaluate(() => { const r = document.querySelector('[data-event-story]'); if (!r) return; const b = [...r.querySelectorAll('button')].find((x) => /^(スキップ|閉じる|とじる)/.test((x.textContent || '').trim())); if (b) b.click(); });
       await page.waitForTimeout(600);

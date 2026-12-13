@@ -98,6 +98,18 @@ const STORY_SCENE_IMAGES = Object.freeze({
   dark_void: STORY_BG_DARK_VOID,
   flower3_finale_live: STORY_STILL_FLOWER3_FINALE_LIVE,
   flower3_finale_live_tate: STORY_STILL_FLOWER3_FINALE_LIVE_TATE,
+  // ビートクエスト第2章「港町ミナトーン」の場面(2026-12-13)。チャッピーに頼んだ絵(tools/art-sources/beat-quest-ch2/received/<右のファイル>)が届くまで、今ある背景の仮置き。
+  //   届いたら、この名前の指す先だけを新しい絵の定数へ替える(台本・data/assistants.js は替えなくてよい)
+  bq2_fog_bridge: STORY_BG_BQ_GREAT_ROCK, // 仮 → bq2_bg_fog_bridge.png(岩の橋の霧)
+  bq2_lighthouse_day: STORY_BG_BQ_WATCHTOWER, // 仮 → bq2_bg_lighthouse_day.png(灯台(昼))
+  bq2_lighthouse_night: STORY_BG_BQ_WATCHTOWER, // 仮 → bq2_bg_lighthouse_night.png(灯台(夜))
+  bq2_harbor_inn: STORY_BG_MONHERO_TOWN, // 仮 → bq2_bg_harbor_inn.png(宿の前の港町)
+  bq2_pier: STORY_BG_MONHERO_TOWN, // 仮 → bq2_bg_pier.png(桟橋)
+  bq2_library: STORY_BG_BQ_TOWN_SHOP, // 仮 → bq2_bg_library.png(港の図書館)
+  bq2_inn_room_night: STORY_BG_BQ_INN_ROOM, // 仮 → bq2_bg_inn_room_night.png(宿の夜の部屋)
+  bq2_breakwater_dawn: STORY_BG_MONHERO_PLAZA_EVENING, // 仮 → bq2_bg_breakwater_dawn.png(防波堤の明け方)
+  bq2_undersea_passage: STORY_BG_BQ_WHISPER_CAVE, // 仮 → bq2_bg_undersea_passage.png(海底通路)
+  bq2_undersea_hall: STORY_BG_DARK_VOID, // 仮 → bq2_bg_undersea_hall.png(海底の広間)
 });
 // スネグーラチカの高解像度の立ち絵。顔アイコン(make-face-icons.js)の元絵で、覚醒のほうはマーケットのアイコン商品で使う。
 // 本体の絵(images-ally.js の SNEGUROCHKA_IMG)とは別ファイルなので、ここで持つ

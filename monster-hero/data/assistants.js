@@ -11588,6 +11588,11 @@ const STORY_GUEST_SPEAKERS = [
   { id: 'npc_minion_boss', name: '下っぱ隊長', role: 'ゲスト', speakBottom: true, emoji: '🎼', accent: '#a855f7', image: 'images/story-guests/bq_blackband_conductor_face.png', expressions: [], defaultExpression: 'normal' },
   // ビートクエスト第1章のハーモニア城の王様。顔はチャッピー作の原本 tools/art-sources/beat-quest/received/guests/king/king_face.png(1254四方・透過)を、縮めず余白・透過もそのままで入れた(ほかの話し手の顔と寄りがそろっていた・2026-12-12)
   { id: 'npc_king', name: '王様', role: 'ゲスト', speakBottom: true, emoji: '👑', accent: '#facc15', image: 'images/story-guests/king_face.png', expressions: [], defaultExpression: 'normal' },
+  // ビートクエスト第2章「港町ミナトーン」の劇中の話し手(2026-12-13 社長「台本のまま作り始める」)。
+  //   ミーアは台本の決め(マスモンのミーアの絵に名札)。あつの父・漁師は社長「今ある素材でつくって」で、今ある人の顔から選んだ(あつの父=黒羽の顔・漁師=事件簿の祖父の顔)
+  { id: 'npc_inn', name: 'あつの父', role: 'ゲスト', speakBottom: true, emoji: '🛏️', accent: '#f59e0b', image: 'images/story-guests/kuroba_face.png', expressions: [], defaultExpression: 'normal' },
+  { id: 'npc_net', name: '漁師', role: 'ゲスト', speakBottom: true, emoji: '🎣', accent: '#38bdf8', image: 'images/story-guests/grandfather_face.png', expressions: [], defaultExpression: 'normal' },
+  { id: 'npc_mia', name: 'ミーア', role: 'ゲスト', speakBottom: true, emoji: '🎤', accent: '#f9a8d4', image: 'images/monster-icons/face/mia.png', expressions: [], defaultExpression: 'normal' },
   { id: 'mochimaru', name: 'もちまる', role: 'ゲスト', speakBottom: true, emoji: '🍡', accent: '#fca5a5', image: 'images/monster-icons/face/mocchi.png', expressions: [], defaultExpression: 'normal' },
   { id: 'kuroba', name: '黒羽', role: 'ゲスト', speakBottom: true, emoji: '🕰️', accent: '#94a3b8', image: 'images/story-guests/kuroba_face.png', expressions: [], defaultExpression: 'normal' },
   { id: 'shirase', name: '白瀬', role: 'ゲスト', speakBottom: true, emoji: '🧤', accent: '#f87171', image: 'images/story-guests/shirase_face.png', expressions: [], defaultExpression: 'normal' },
@@ -14275,6 +14280,384 @@ const BEAT_QUEST_STORY_CH1 = Object.freeze({
   ],
 });
 // </beat-quest-story-ch1>
+// <beat-quest-story-ch2>
+// ビートクエスト第2章「港町ミナトーン」の台本(2026-12-13 社長「台本のまま作り始める」)。
+// 正本は docs/progress/beat-quest-story-2026-12-11/ch2-script.md。ここは node tools/mode/beat-quest-story-build.js --ch 2 --write-data が作る(手で直さない)。
+//   out0 … 届いたソフト(外側)・題字・第1話の札 / episodes … 10話(card 題の札・start 始まり・map 地図の1行(floor)・chest 宝箱・inn 宿屋・side 寄り道・companion 仲間の話・boss ボスの前・end 終わり) / outEnd … 章末(外側)
+const BEAT_QUEST_STORY_CH2 = Object.freeze({
+  chapter: 2, title: "港町ミナトーン",
+  out0: [
+    { band:true, bg:"monhero_plaza", bgm:"default", frame:"none", fxText:"画面の前で。モンヒロの広場のベンチに、また平たい小包", holdMs:2000 },
+    { who:"kiki", e:"troubled", t:"……また、差出人が書いてないでつ。宛名の字は、前と同じですね" },
+    { band:true, fxText:"包み紙の折り目に、小さな貝殻がはさまっている。中には円盤が1枚。「ビートクエスト　追加のディスク　第2章」", holdMs:2500 },
+    { who:"dra", e:"excited", t:"続きだな！ おでが入れるからな、えへへ" },
+    { who:"atsu", e:"surprise", t:"貝殻ついてる笑 ……港の話っぽくない？" },
+    { band:true, frame:"none", fxText:"画面の前で。ディスクを入れると、岩の橋の絵が映る", holdMs:2000 },
+    { who:"dra", e:"excited", t:"ゲームのおで、記念の絵の真ん中にいたよな。今度こそ戦うところ見せるからな！" },
+    { who:"momosuke", e:"troubled", t:"港で船に乗るなら、もも船長で出るかもよ！？ w" },
+    { who:"mua", e:"happy", t:"ぢゃあ船長、スタートどうぞ〜♪ {name}、続きからね！" },
+    { who:"sorashido", e:"normal", t:"第2章は港町ですね。自分、港の地図はだいたい頭に入ってます・・・！" },
+    { band:true, bandBig:true, bg:"<rock_bridge・仮>", frame:"game", frameLabel:"ビートクエスト", fxText:"第2章 港町ミナトーン\n第1話 霧のむこうの手", holdMs:1500 },
+  ],
+  episodes: [
+    { no: 1, title: "霧のむこうの手",
+      start: [
+        { band:true, bg:"<rock_bridge・仮>", frame:"game", frameLabel:"ビートクエスト", fxText:"ゴーレムの背中の橋を渡りきると、港町は真っ白な霧の中だった", holdMs:2500 },
+        { who:"atsu", e:"happy", t:"ただいまー！ ……って、俺んちどこ笑 なんも見えないんだけど！" },
+        { who:"mua", e:"surprise", t:"あつ、上見て！ 高い所で、だれか手ぇ振ってる！" },
+        { who:"atsu", e:"normal", t:"あれ灯台だ。歌姫のミーアが、いつも歌って船を呼んでるんだよ笑" },
+        { who:"kiki", e:"troubled", t:"お口は動いてまつけど……歌、聞こえませんね" },
+        { band:true, fxText:"沖に小さな帆がいくつも並んでいる。どの船も、霧の手前で帆をたたんだまま動かない", holdMs:2500 },
+        { who:"takt", e:"normal", t:"船は、港の入り口が見えないのでしょう。まずは、あの手の見える所まで行きましょう" },
+        { band:true, fxText:"灯台の窓で、白い手袋がゆっくり揺れている。大きく、大きく、ひと休み", holdMs:2000 },
+      ],
+      map: [
+        { who:"atsu", e:"normal", floor:"1階", t:"石の魚の鼻を右な。そこ、俺の通学路だったとこ笑" },
+        { who:"kiki", e:"surprise", floor:"4階", t:"魚の鼻に、ぷるぷるした物がくっついています！" },
+      ],
+      side: [
+        { band:true, fxText:"霧にぬれた道しるべ。字が白くくもって読めない", holdMs:2000 },
+        { who:"mua", e:"normal", t:"これ、ふいたら読めるやつぢゃん。袖でいっか！" },
+        { who:"kiki", e:"troubled", t:"袖はやめてください……ハンカチ、ありますよ♪" },
+        { band:true, fxText:"道しるべに「灯台 →」の字が戻った。通りがかった漁師が、ぺこりと頭を下げた", holdMs:2000 },
+      ],
+      boss: [
+        { who:"mua", e:"surprise", t:"待って、道しるべごと流されちゃう！ {name}、そっちお願い！" },
+      ],
+      end: [
+        { band:true, fxText:"水の玉がほどけて、石の魚の鼻が港を指した。灯台の窓で、白い手袋がまた揺れる", holdMs:2500 },
+        { who:"mua", e:"normal", t:"大きく振って、もう1回大きく……で、ちょっと休む" },
+        { who:"atsu", e:"normal", t:"あ、それ歌の途中で息つぐとこだ。ミーア、歌ってるつもりなんだよ…" },
+        { band:true, fxText:"みゅあが大きく手を振り返す。手袋がぴたりと止まって、今度は小さく、何度も振り返してきた", holdMs:2500 },
+        { who:"mua", e:"happy", t:"いまの、あたしにだよね！？ 返事きたぁ〜✨" },
+        { who:"takt", e:"normal", t:"ええ、届いていますね。灯台へ行ってみましょう" },
+      ],
+    },
+    { no: 2, title: "歌の行き先",
+      card: [
+        { band:true, bandBig:true, bg:"<lighthouse・仮>", frame:"game", frameLabel:"ビートクエスト", fxText:"第2章 港町ミナトーン\n第2話 歌の行き先", holdMs:1500 },
+      ],
+      start: [
+        { band:true, bg:"<lighthouse・仮>", fxText:"灯台の扉が開く。白い手袋の女の人が、胸に手を当ててお辞儀をした。歌姫のミーアだ", holdMs:2500 },
+        { who:"mua", e:"normal", t:"急に来ちゃってごめんね。さっき手ぇ振ったの、あたし！" },
+        { band:true, fxText:"ミーアがほほえむ。声のかわりに、手袋の指で窓のくもりに絵を描きはじめた", holdMs:2500 },
+        { who:"kiki", e:"normal", t:"灯台と、音符と……下から、大きなお口でつ" },
+        { who:"atsu", e:"surprise", t:"そのしっぽ、沖のグジラだ！ 子どものころ、背中に乗りたかったやつ笑" },
+        { who:"takt", e:"normal", t:"おや。音符の上に、黒い線が引いてありませんか" },
+        { band:true, fxText:"窓の上には、黒い五線の雲。ミーアの指が、そこから海の底まで、まっすぐ線を引いた", holdMs:2500 },
+        { who:"mua", e:"troubled", t:"……歌、海の底まで持ってかれちゃったってこと？" },
+      ],
+      map: [
+        { who:"kiki", e:"normal", floor:"1階", t:"階段は内側を歩くと、少しだけ近道ですよ" },
+        { who:"mua", e:"troubled", floor:"4階", t:"階段のぼってるのに、波が追っかけてくるんだけど！？" },
+      ],
+      side: [
+        { band:true, fxText:"らせん階段の段の裏に、貝のボタンが1つずつ縫いつけてある", holdMs:2000 },
+        { who:"atsu", e:"happy", t:"これ、ミーアの服のボタンだ笑 子どもが拾って、ここに隠す遊びがあんの！" },
+        { who:"kiki", e:"happy", t:"ぜんぶで12個でつ。記録しておきまつね♪" },
+      ],
+      boss: [
+        { who:"takt", e:"normal", t:"踊り場に渦が居座っています。目が回る前に、ひと振りお願いします" },
+      ],
+      end: [
+        { band:true, fxText:"渦が消えた踊り場で、{name}が黒い紙の切れはしを拾う。紙のふちに、小さな泡の模様が並んでいる", holdMs:2500 },
+        { who:"takt", e:"normal", t:"黒い楽団の印ですね。歌を集める途中で、グジラが飲みこんでしまったのでしょうか" },
+        { band:true, fxText:"ミーアはうなずいて、沖を指さした。霧の中で、船の明かりがまたたいている", holdMs:2500 },
+        { who:"mua", e:"normal", t:"船のみんなに「ここだよ」って伝えたいんだね" },
+        { who:"atsu", e:"normal", t:"船のことなら、うちの宿で聞こ。泊まる人の半分、船乗りだから笑" },
+      ],
+    },
+    { no: 3, title: "布団の高い音",
+      card: [
+        { band:true, bandBig:true, bg:"<harbor_inn・仮>", frame:"game", frameLabel:"ビートクエスト", fxText:"第2章 港町ミナトーン\n第3話 布団の高い音", holdMs:1500 },
+      ],
+      start: [
+        { band:true, bg:"<harbor_inn・仮>", fxText:"宿の前に、布団の山。てっぺんから、エプロン姿のおじさんが顔を出した", holdMs:2500 },
+        { who:"npc_inn", e:"happy", t:"おう、あつ！ 遅かったな。ちょうどいいとこに帰ってきた" },
+        { who:"atsu", e:"troubled", t:"父ちゃん、ただいま……って、この山ぜんぶ俺が干すの！？笑" },
+        { who:"npc_inn", e:"normal", t:"船が戻ったら、みんなすぐ寝たいだろ。ほれ、そっちの端を持ちな" },
+        { who:"kiki", e:"surprise", t:"待ってください！ 下から、だれかが持ち上げていまつ！" },
+        { band:true, fxText:"布団の山が、のしのしと歩きだした。{name}のマスモンたちが、落ちてくる枕を受け止める", holdMs:2500 },
+        { who:"mua", e:"surprise", t:"布団が歩いてるｗ ……ってか、おじさん乗ったままなんだけど！" },
+      ],
+      map: [
+        { who:"atsu", e:"normal", floor:"1階", t:"枕のすみっこに、船の名前が刺しゅうしてあるだろ。あれ、全部うちのお客さん笑" },
+        { who:"kiki", e:"surprise", floor:"4階", t:"いちばん上に、おじさんごと乗っていますね……" },
+      ],
+      inn: [
+        { band:true, fxText:"夜。父とあつが、枕元で並んで大きく息を吸った", holdMs:2000 },
+        { who:"atsu", e:"excited", t:"うちの宿も、泊まると音楽が鳴るんだ。……父ちゃん、せーの！" },
+        { who:"npc_inn", e:"happy", t:"チャララ〜ラ〜ラ〜、ララ〜〜ン♪" },
+        { who:"atsu", e:"troubled", t:"チャララ〜ラ〜……ララ〜〜ン！？(声が裏返った)" },
+        { who:"mua", e:"surprise", t:"お父さんの高いとこ、まぢできれい……！ あつ、遺伝しなかったの？ｗ" },
+        { who:"atsu", e:"troubled", t:"うるさい笑 ……体力は戻ってるから、セーフ！" },
+      ],
+      side: [
+        { who:"npc_inn", e:"happy", t:"よし、若いの！ 荷ほどきでおれと勝負だ。負けたら布団たたみな" },
+        { band:true, fxText:"{name}のマスモンたちが、木箱を次々に開けていく。父も負けじと縄をほどく", holdMs:2000 },
+        { who:"atsu", e:"happy", t:"父ちゃんが息切れしてる笑 勝ちでいいよね！" },
+      ],
+      boss: [
+        { who:"npc_inn", e:"happy", t:"おい、こいつ力が強えぞ！ 下ろすの、手伝ってくれ！" },
+        { who:"atsu", e:"surprise", t:"父ちゃんは、まず降りて！笑" },
+      ],
+      end: [
+        { band:true, fxText:"布団が全部、部屋に収まった。父がほっとして、窓の外の霧を見た", holdMs:2500 },
+        { who:"npc_inn", e:"normal", t:"海の底へ行きたいって？ そりゃ、船を借りるしかないな。明日、桟橋の漁師に聞いてみな" },
+        { who:"takt", e:"normal", t:"船があれば、海の底まで行けますね" },
+        { who:"atsu", e:"normal", t:"……でも、この霧で船、出せるのかな…" },
+        { band:true, fxText:"宿帳には、帰りを待つ船の名前が、枕の刺しゅうと同じ字で並んでいる", holdMs:2500 },
+      ],
+    },
+    { no: 4, title: "ぐるり港めぐり",
+      card: [
+        { band:true, bandBig:true, bg:"<pier・仮>", frame:"game", frameLabel:"ビートクエスト", fxText:"第2章 港町ミナトーン\n第4話 ぐるり港めぐり", holdMs:1500 },
+      ],
+      start: [
+        { bg:"<pier・仮>", who:"npc_net", e:"normal", t:"船なら貸すよ。霧が晴れたらな。灯台で歌ってもらっといで" },
+        { band:true, fxText:"灯台。ミーアが窓の絵の、大きなお口を指さす", holdMs:2000 },
+        { who:"kiki", e:"troubled", t:"歌を取りもどすには、海の底へ行くんでつよね……" },
+        { band:true, fxText:"桟橋。漁師が、さっきと同じ角度で灯台を指さす", holdMs:2000 },
+        { who:"mua", e:"troubled", t:"ねえこれ、ぐるぐる回ってない？ この先の会話、あたし全部言えるんだけどｗ" },
+        { who:"dra", e:"excited", t:"待てい！ おでに任せろ。逆から回れば、きっと違うからな！" },
+        { band:true, fxText:"ドラは灯台へ走り、桟橋へ走り、また灯台へ走っていった", holdMs:2000 },
+        { who:"takt", e:"normal", t:"……逆から回っても、同じ2か所ですよね。あちらの図書館で調べませんか" },
+      ],
+      map: [
+        { who:"kiki", e:"normal", floor:"1階", t:"返す本はこちらです。あ、それは貸し出しの帳面でつ！" },
+        { who:"atsu", e:"surprise", floor:"4階", t:"本棚のすき間に、魚のしっぽ見えてる笑" },
+      ],
+      side: [
+        { band:true, fxText:"受付に「返却がおくれている本」の貼り紙。題は『はじめての船あそび』", holdMs:2000 },
+        { who:"atsu", e:"troubled", t:"……それ、俺が子どものころ借りたやつかも笑" },
+        { who:"kiki", e:"normal", t:"記録によると、12年と3日おくれでつ。いまから返しましょう♪" },
+      ],
+      boss: [
+        { who:"sorashido", e:"normal", t:"その魚、しおりを抜くのが大好きなんです。押さえるなら、本のほうをお願いします・・・！" },
+      ],
+      end: [
+        { band:true, fxText:"飛び出したしおりを、{name}が開いた本でぱたんとはさんだ", holdMs:2000 },
+        { who:"sorashido", e:"happy", t:"お見事です笑 自分、この図書館の攻略本係のソラシドです。こっちは記録係のワトソンくん" },
+        { who:"watson", e:"normal", t:"記録しました。灯台、桟橋、灯台、桟橋、灯台……" },
+        { who:"sorashido", e:"normal", t:"グジラの弱点は3つです。潮を吹いた直後、左のひれの下、それと低い音を長くのばすこと・・・！" },
+        { who:"mua", e:"surprise", t:"待って待って！ まだ海の底への行き方もわかってないんだけどｗ" },
+        { who:"sorashido", e:"troubled", t:"あ……行き方のページ、空欄でした笑 じゃあ、自分も書きに行きます・・・！" },
+        { band:true, fxText:"ソラシドが仲間に加わった。ワトソンくんの記録に「図書館」が書き足された", holdMs:2500 },
+      ],
+    },
+    { no: 5, title: "網にかかった空白",
+      card: [
+        { band:true, bandBig:true, bg:"<library・仮>", frame:"game", frameLabel:"ビートクエスト", fxText:"第2章 港町ミナトーン\n第5話 網にかかった空白", holdMs:1500 },
+      ],
+      start: [
+        { bg:"<library・仮>", who:"issa", e:"excited", t:"やあやあ！ ぼくの「泡めがね」、ちょっとのぞいてみて！" },
+        { band:true, fxText:"イッサ博士が、窓に丸い筒を当てる。筒の中、グジラの泡の中で、音符がくるりと回った", holdMs:2500 },
+        { who:"issa", e:"normal", t:"黒い線にくっついた歌が、泡に包まれてるんだ。だから外まで響かないんだね" },
+        { who:"takt", e:"normal", t:"博士、筒からネジが1本転がりましたよ" },
+        { who:"issa", e:"happy", t:"予備ができたってことだね！ ……おや、桟橋で網に何か光ってるぞ" },
+        { who:"npc_net", e:"troubled", t:"干してみたら楽譜でさ。ぬれて、端っこが網の目みたいになっちまった。だれのだろうな" },
+      ],
+      map: [
+        { who:"mua", e:"normal", floor:"1階", t:"ぬれた紙は、はしっこからそーっとね。あつ、くしゃみ禁止！" },
+        { who:"kiki", e:"surprise", floor:"4階", t:"網の結び目が、勝手に踊りだしました！" },
+      ],
+      side: [
+        { band:true, fxText:"乾いた楽譜を灯台へ持っていく。ミーアが目を丸くして、両手で受け取った", holdMs:2500 },
+        { band:true, fxText:"網の目に見えたのは、たくさんの小さな船の絵。帰ってきた船を1そうずつ、楽譜のすみに描き足していたのだ", holdMs:3000 },
+        { who:"kiki", e:"happy", t:"船が帰るたびに、描き足していたんですね。……私の記録帳と、おんなじでつ♪" },
+      ],
+      boss: [
+        { who:"atsu", e:"surprise", t:"拍子とるたびに、網がきつくなってる笑 急いで！" },
+      ],
+      end: [
+        { band:true, fxText:"網がほどけた。その先、沖の船から長い綱がのびて、灯台の下の輪につながっている", holdMs:2500 },
+        { who:"npc_net", e:"normal", t:"あれは昔の引き綱さ。霧の日は、手でたぐって船を港まで引いたもんだ" },
+        { who:"sorashido", e:"excited", t:"船のページに書き足します・・・！ 歩いて行ける所まで、まずは綱を追いましょう" },
+        { who:"watson", e:"normal", t:"記録しました。引き綱、灯台の下から、沖へ" },
+        { who:"mua", e:"happy", t:"綱があれば、霧でも船と手つなげるぢゃん！" },
+      ],
+    },
+    { no: 6, title: "手のひらの返事",
+      card: [
+        { band:true, bandBig:true, bg:"<lighthouse・仮>", frame:"game", frameLabel:"ビートクエスト", fxText:"第2章 港町ミナトーン\n第6話 手のひらの返事", holdMs:1500 },
+      ],
+      start: [
+        { band:true, bg:"<lighthouse・仮>", fxText:"綱の途中に、固い結び目。その先は、岩場の穴へ下りている", holdMs:2500 },
+        { who:"sorashido", e:"normal", t:"記録だと、この引き綱は、昔の海底通路の手すりもかねていたそうです" },
+        { who:"atsu", e:"troubled", t:"昔って、どれくらい昔？笑" },
+        { who:"watson", e:"normal", t:"宿のご主人が、あつさんくらいのころです" },
+        { who:"npc_inn", e:"surprise", t:"おいおい、昨日のことみたいに覚えてるぞ。入り口は、引き潮のあいだだけ開くんだ" },
+        { who:"kiki", e:"normal", t:"綱がふるえていまつ。向こうから、だれかが引っぱっていますね" },
+      ],
+      map: [
+        { who:"takt", e:"normal", floor:"1階", t:"手すりの根もとを見ましょう。岩のすき間に、何かいますね" },
+        { who:"atsu", e:"troubled", floor:"4階", t:"うわ、綱に巻きついて昼寝してる笑" },
+      ],
+      companion: [
+        { band:true, fxText:"宿の食堂。ワトソンくんが、みんなに順番に質問をしている", holdMs:2000 },
+        { who:"watson", e:"normal", t:"質問です。みゅあさんは、なぜ旅に出たのですか" },
+        { who:"mua", e:"normal", t:"……鐘を鳴らしに。毎朝、鐘が鳴ったら起こしに行くのが楽しみだったから" },
+        { who:"mua", e:"normal", t:"あたしね、鐘が鳴るちょっと前に目がさめても、布団の中で待ってたんだ。鳴ってから起きるのが、好きだったの" },
+        { who:"watson", e:"normal", t:"記録しました。……この項目は、だいじに保存します" },
+      ],
+      boss: [
+        { who:"mua", e:"surprise", t:"寝返りで、沖の船まで揺れちゃう！ 起こすよ、{name}！" },
+      ],
+      end: [
+        { band:true, fxText:"綱がまっすぐにのびた。ミーアが短く引くと、しばらくして、沖から引き返してきた", holdMs:2500 },
+        { who:"kiki", e:"happy", t:"船のみなさんが、お返事してくれまちた♪" },
+        { band:true, fxText:"宿へ戻る。父が、宿の柱に引き綱の端を結び、夜番を引き受けた", holdMs:2500 },
+        { who:"npc_inn", e:"normal", t:"次の引き潮は明け方だ。鐘が鳴らねえなら、おれが起こしてやるよ" },
+        { who:"atsu", e:"normal", t:"父ちゃんの歌で起こされると、また寝ちゃうから気をつけて笑" },
+      ],
+    },
+    { no: 7, title: "眠らない窓",
+      card: [
+        { band:true, bandBig:true, bg:"<harbor_inn_night・仮>", frame:"game", frameLabel:"ビートクエスト", fxText:"第2章 港町ミナトーン\n第7話 眠らない窓", holdMs:1500 },
+      ],
+      start: [
+        { band:true, bg:"<harbor_inn_night・仮>", fxText:"夜中。{name}の布団の上を、灯台の細い光が行ったり来たりしている", holdMs:2500 },
+        { who:"mua", e:"normal", t:"……起きてる？ ミーア、まだあそこに立ってるよ" },
+        { band:true, fxText:"灯台の階段には、冷めたお茶。踊り場には、すっかり乾いた晩ごはんのパン", holdMs:2500 },
+        { who:"kiki", e:"troubled", t:"「代わります」って書いた紙、読んでくれたはずなんですけど……" },
+        { band:true, fxText:"窓の向こうで、白い手袋が揺れる。沖の明かりが消えるたび、ミーアは背のびをする", holdMs:2500 },
+        { who:"takt", e:"normal", t:"窓の取っ手に、細い弦が絡んでいますね。これでは、窓が開きません" },
+      ],
+      map: [
+        { who:"mua", e:"normal", floor:"1階", t:"あたし、お茶いれ直してく。先に上がってて〜" },
+        { who:"kiki", e:"troubled", floor:"4階", t:"風が吹くたびに、弦が泣いているみたいです" },
+      ],
+      boss: [
+        { who:"takt", e:"normal", t:"あの竪琴、歌の出だしを何度も探しています。続きを弾いてあげましょう" },
+      ],
+      end: [
+        { band:true, fxText:"窓が開いた。ミーアが手袋を外して、窓のくもりに字を書く", holdMs:2500 },
+        { band:true, fxText:"「さいしょの夜　わたしがすわったら　あの子も手をふるのをやめたの」", holdMs:3000 },
+        { band:true, fxText:"沖の船の小さな窓。いすによじのぼった子どもが、白いハンカチを振っている", holdMs:2500 },
+        { band:true, fxText:"「わたしが立つと　あの子も立つの」", holdMs:2500 },
+        { who:"mua", e:"normal", t:"……ぢゃあ、みんなでいっしょに座ろ。せーので" },
+        { band:true, fxText:"{name}がいすを並べた。みんなで、せーので腰を下ろす。沖のハンカチも、すとんと下がった", holdMs:3000 },
+        { who:"kiki", e:"happy", t:"見えまつ。座っても、ちゃんと見えていますよ" },
+        { band:true, fxText:"ミーアは、やっとパンをちぎった。手袋の片方を、{name}のひざに置いたまま", holdMs:2500 },
+      ],
+    },
+    { no: 8, title: "潮がひらく道",
+      card: [
+        { band:true, bandBig:true, bg:"<breakwater_dawn・仮>", frame:"game", frameLabel:"ビートクエスト", fxText:"第2章 港町ミナトーン\n第8話 潮がひらく道", holdMs:1500 },
+      ],
+      start: [
+        { band:true, bg:"<breakwater_dawn・仮>", fxText:"明け方。鐘は鳴らない。かわりに、宿の廊下に父の声がひびいた。「カーン、カーン……起きろー！」", holdMs:3000 },
+        { who:"mua", e:"happy", t:"……ふふ、鐘の代わりだ。起きた起きた〜♪" },
+        { band:true, fxText:"潮が引いた岩場の下に、ガラス張りの通路が現れた", holdMs:2500 },
+        { who:"atsu", e:"surprise", t:"父ちゃんが「海の下まで窓ふきに行く」って言ってたの、ほんとだった笑" },
+        { who:"sorashido", e:"normal", t:"入り口の幅、測りました。ドラさんの肩幅と、ちょうど同じです・・・！" },
+        { who:"dra", e:"excited", t:"おでが先に確かめてきたからな！ この先は……宿だった！" },
+        { who:"takt", e:"normal", t:"それは、出口から戻ってきたんですよね" },
+        { band:true, fxText:"{name}がミーアの白い手袋をはめて、綱を引く。灯台から短い返事。マスモンたちが、海へ続く坂を駆け下りた", holdMs:3000 },
+      ],
+      map: [
+        { who:"kiki", e:"normal", floor:"1階", t:"天井のお魚さん、私たちと並んで泳いでいますね♪" },
+        { who:"mua", e:"surprise", floor:"4階", t:"あの門、波が引いたら閉まっちゃうぢゃん！" },
+      ],
+      side: [
+        { band:true, fxText:"通路のわきの潮だまりで、古い鍵が光っている", holdMs:2000 },
+        { who:"atsu", e:"happy", t:"それ、うちの宿の物置の鍵！ 父ちゃん、ずっと探してたやつ笑" },
+        { who:"sorashido", e:"normal", t:"なくした日から数えて、ちょうど2000日目の発見ですね・・・！" },
+      ],
+      boss: [
+        { who:"sorashido", e:"normal", t:"次の波まで、あと4拍です。門番さんがくるっと回ったら、それが合図・・・！" },
+      ],
+      end: [
+        { band:true, fxText:"門の先は、海の底の丸い広間。天井のガラスに、船ほどもある大きな影が映っている", holdMs:2500 },
+        { who:"mua", e:"normal", t:"むー♪ ……あれ、ここ、声がよくのびる" },
+        { band:true, fxText:"木のタクトが、みゅあの鼻歌の終わりに合わせて、小さな輪を描いた。だれも気づかなかった", holdMs:2500 },
+        { who:"atsu", e:"troubled", t:"……向こうのガラスに黒い線貼ってるの、だれ？" },
+        { band:true, fxText:"白い仮面が振り返る。団員の足もとから、灯台のほうへ黒い線が走った", holdMs:2500 },
+      ],
+    },
+    { no: 9, title: "消さない印",
+      card: [
+        { band:true, bandBig:true, bg:"<undersea_passage・仮>", frame:"game", frameLabel:"ビートクエスト", fxText:"第2章 港町ミナトーン\n第9話 消さない印", holdMs:1500 },
+      ],
+      start: [
+        { bg:"<undersea_passage・仮>", who:"npc_minion", e:"normal", t:"そこ、踏まないでよ。せっかく、歌をしまう袋を縫ったんだから" },
+        { who:"kiki", e:"surprise", t:"グジラさんのお口の泡に、同じ縫い目がありまつ！" },
+        { who:"npc_minion", e:"troubled", t:"せっかく集めたのに、ひと息ごとにこぼれちゃうんだもん。だから縫ったの" },
+        { who:"mua", e:"troubled", t:"それで、あの子ずっと息こらえてるの……？" },
+        { band:true, fxText:"グジラの左のひれが、ガラスをこする。ひれの陰に、黒い糸の結び目がのぞいた", holdMs:2500 },
+        { who:"sorashido", e:"troubled", t:"攻略本の絵と違います……。本の絵のひれの下には、何も描いてないのに" },
+      ],
+      map: [
+        { who:"takt", e:"normal", floor:"1階", t:"糸をたどりましょう。向こうの端は、あの人の弓ですね" },
+        { who:"atsu", e:"surprise", floor:"4階", t:"あいつ、自分の足まで縫いつけてる笑" },
+      ],
+      side: [
+        { band:true, fxText:"宿の前。漁師たちが、引き綱で綱引き大会を始めていた", holdMs:2000 },
+        { who:"npc_inn", e:"happy", t:"荷ほどきの借りを返すぞ、若いの！ 今度は綱引きだ" },
+        { who:"atsu", e:"happy", t:"父ちゃん、腰に気をつけてね笑 ……あ、やっぱ負けた！" },
+      ],
+      boss: [
+        { who:"npc_minion", e:"normal", t:"しまっておけば、歌の最後は来ないでしょ。おしまいが来たら、さみしいでしょ" },
+        { who:"mua", e:"normal", t:"……あたしは、最後まで聴いてから「もう1回！」って言いたいよ" },
+      ],
+      end: [
+        { band:true, fxText:"弓から糸が外れた。団員は糸を巻いて、暗がりへ帰っていく。ひれの下には、結び目だけが残った", holdMs:2500 },
+        { who:"sorashido", e:"normal", t:"「左のひれの下」……弱点じゃなくて、ここが痛かったんですね" },
+        { band:true, fxText:"{name}が攻略本の「左のひれ」に丸をつけ、となりに、ほどけた結び目の絵を描き足した", holdMs:2500 },
+        { who:"sorashido", e:"happy", t:"なるほど・・・！ 弱点の欄は「手伝ってほしい所」に書き直します笑" },
+        { band:true, fxText:"宿へ戻る。父が、全員の水筒をいっぱいにした。明け方の潮に合わせて、もう一度広間へ", holdMs:2500 },
+        { who:"atsu", e:"normal", t:"父ちゃん、今度は船のお客さん全員連れて帰るから。布団、よろしく笑" },
+      ],
+    },
+    { no: 10, title: "ただいまの続き",
+      card: [
+        { band:true, bandBig:true, bg:"<undersea_hall・仮>", frame:"game", frameLabel:"ビートクエスト", fxText:"第2章 港町ミナトーン\n第10話 ただいまの続き", holdMs:1500 },
+      ],
+      start: [
+        { band:true, bg:"<undersea_hall・仮>", fxText:"丸い広間の天井に、グジラが鼻を寄せる。小さな泡の中で、音符がもがいている", holdMs:2500 },
+        { who:"sorashido", e:"normal", t:"潮を吹いたら、左のひれ。そこからは、攻略本も白紙です・・・！" },
+        { who:"atsu", e:"normal", t:"低い音を長く、なら俺の出番だ。父ちゃんに鍛えられた笑 ぼぉー……！" },
+        { band:true, fxText:"白い手袋に、引き綱のふるえが届く。大きく、大きく、ひと休み。灯台からだ", holdMs:2500 },
+        { who:"mua", e:"surprise", t:"ミーアの歌の息つぎだ！ {name}、そのひと休み、空けといて！" },
+        { who:"takt", e:"normal", t:"ええ。グジラが息をつける場所です。わたくしも、そこで止まります" },
+      ],
+      map: [
+        { who:"kiki", e:"normal", floor:"1階", t:"綱の向こうで、船のみなさんも拍をとっています♪" },
+        { who:"atsu", e:"normal", floor:"4階", t:"高いとこは灯台に任せた。俺、下でずっとのばしてるから笑" },
+      ],
+      side: [
+        { band:true, fxText:"広間の入り口に、船の名札が散らばっている。枕の刺しゅうと同じ名前ばかりだ", holdMs:2000 },
+        { who:"kiki", e:"normal", t:"宿帳の順に並べておきまつね。帰ってきたら、すぐ自分の布団がわかるように♪" },
+      ],
+      boss: [
+        { who:"mua", e:"surprise", t:"いま潮吹いた！ {name}、結び目、ほどいてあげて！" },
+        { band:true, fxText:"グジラが大きく潮を吹いた。左のひれの下で、結び目がふわりと浮く", holdMs:2000 },
+      ],
+      end: [
+        { band:true, fxText:"{name}のタクトが止まる。ひと息ぶんの静けさのあと、ぷくん。ほどけた泡から、歌のかけら「海の旋律」が飛び出した", holdMs:3000 },
+        { band:true, fxText:"灯台の窓。ミーアが大きく息を吸う。今度は、港じゅうに声が届いた", holdMs:2500 },
+        { bgm:"<海の旋律・仮>", who:"npc_mia", e:"happy", t:"おかえりなさーい！ ……あっ。歌う前に、言っちゃった" },
+        { band:true, fxText:"霧が晴れて、青い海に色と歌が戻る。桟橋に着いた船から「ただいま！」が次々に返ってくる", holdMs:3000 },
+        { who:"atsu", e:"happy", t:"ほら、最後のちっちゃいお客さん、いす持ってきた笑" },
+        { band:true, fxText:"あの子が、灯台の下にいすを並べる。ミーアはその隣に座って、最後まで歌った", holdMs:2500 },
+        { who:"npc_mia", e:"normal", t:"ねえ。わたしの歌が聞こえなくなるのって、どのあたりかしら。そこまで行って、その先でも歌ってみたいの。連れていってくれる？" },
+        { band:true, fxText:"{name}が手を差し出した。歌姫ミーアが仲間に加わった。グジラが桟橋に背中を寄せ、みんなのぶんだけ、ひれを下げる", holdMs:3000 },
+        { who:"sorashido", e:"happy", t:"次は宝箱の島ですね。移動の欄に「背中」って書くの、初めてです笑" },
+        { band:true, fxText:"宿の窓で、父が大きく手を振っている。あつは、灯台が豆つぶになるまで振り返していた", holdMs:3000 },
+      ],
+    },
+  ],
+  outEnd: [
+    { band:true, bg:"monhero_plaza", bgm:"default", frame:"none", fxText:"画面の前で。曲が終わっても、あつが低い音をのばしている", holdMs:2500 },
+    { who:"atsu", e:"happy", t:"……っぷは。ゲームの俺、どこで息してたんだろ笑" },
+    { who:"kiki", e:"happy", t:"私も、あの窓の子といっしょに座っちゃいました♪" },
+    { who:"sorashido", e:"excited", t:"攻略本係とワトソンくん……事件簿のときと、おんなじ組でした・・・！" },
+    { who:"mua", e:"happy", t:"ゲームのあたし、鼻歌ばっかりｗ でもミーアの「おかえりなさーい」、まぢ泣けた〜" },
+    { who:"momosuke", e:"angry", t:"で、もも船長は！？ 船ごと出番なくなったんだけど！！ w" },
+    { band:true, fxText:"ソフトの箱の裏に、来たときには無かった一行が増えている。「第3章 宝箱の島」", holdMs:2500 },
+  ],
+});
+// </beat-quest-story-ch2>
 // ── 物語の曲(2026-12-13 r1213-005 社長「ストーリーも音楽が設定されてない」→ 選択「今ある曲を割り当てる」) ──
 // 台本(上の印の中・作り直しは tools/mode/beat-quest-story-build.js)は書き換えず、流すときに行へ曲を付けた写しを作る。
 //   場面の色ごとに今ある BGM の曲を1つ。話の始まり・宿屋や仲間の話・ボスの前・終わりの最初の行で替える(台本に bgm がある行はそれを優先)
@@ -14289,10 +14672,14 @@ const BEAT_QUEST_STORY_BGM = Object.freeze({
   boss: 'melo_against_my_own_shadow', // ボスの前
   farewell: 'melo_matane_no_atode', // 別れ・さみしい
   festival: 'melo_coconatsu', // 祭り
+  sea: 'kaze_ga_soyogu', // 第2章第10話 歌が戻る行「海の旋律」(社長「今ある素材でつくって」→ 今ある曲から、やわらかく海風の合う曲)
 });
-const BEAT_QUEST_STORY_BGM_HOLD = Object.freeze({ default: 'plaza', '<静かな曲・仮>': 'calm', '<祭りの曲・仮>': 'festival' });
+// '<海の旋律・仮>' … 第2章第10話の歌が戻る行。今ある曲「風がそよぐ場所」を鳴らす
+const BEAT_QUEST_STORY_BGM_HOLD = Object.freeze({ default: 'plaza', '<静かな曲・仮>': 'calm', '<祭りの曲・仮>': 'festival', '<海の旋律・仮>': 'sea' });
 // 話ごとの [始まりの色, 終わりの色]
-const BEAT_QUEST_STORY_MOOD = Object.freeze({ 1: ['title', 'bright'], 2: ['calm', 'field'], 3: ['bright', 'bright'], 4: ['field', 'bright'], 5: ['field', 'bright'], 6: ['bright', 'farewell'], 7: ['tense', 'tense'], 8: ['tense', 'bright'], 9: ['festival', 'bright'], 10: ['tense', 'bright'] });
+// 話の番号は章をまたいだ通し番号(第1章 1〜10・第2章 11〜20。物語の進み具合 mh_beat_quest_story_v1 の番号と同じ)
+const BEAT_QUEST_STORY_MOOD = Object.freeze({ 1: ['title', 'bright'], 2: ['calm', 'field'], 3: ['bright', 'bright'], 4: ['field', 'bright'], 5: ['field', 'bright'], 6: ['bright', 'farewell'], 7: ['tense', 'tense'], 8: ['tense', 'bright'], 9: ['festival', 'bright'], 10: ['tense', 'bright'],
+  11: ['field', 'bright'], 12: ['calm', 'calm'], 13: ['bright', 'calm'], 14: ['bright', 'bright'], 15: ['bright', 'field'], 16: ['field', 'calm'], 17: ['calm', 'farewell'], 18: ['tense', 'tense'], 19: ['tense', 'calm'], 20: ['tense', 'festival'] });
 const BEAT_QUEST_STORY_PART_MOOD = Object.freeze({ inn: 'calm', companion: 'calm', boss: 'boss' });
 // 背景(2026-12-13 窓口「お話の背景の名前が仮で絵が出ていない」)。台本の仮の名前を、もうある背景の絵(data/breeder.js の STORY_SCENE_IMAGES の bq_*)へ置きかえる
 const BEAT_QUEST_STORY_BG = Object.freeze({
@@ -14301,13 +14688,46 @@ const BEAT_QUEST_STORY_BG = Object.freeze({
   '<tambourine_village・仮>': 'bq_village_day', '<tambourine_village_night・仮>': 'bq_village_night', '<tambourine_village_festival・仮>': 'bq_village_festival',
   '<village_inn・仮>': 'bq_inn_room', '<windmill_hill・仮>': 'bq_windmill_hill', '<wheat_maze・仮>': 'bq_wheat_maze',
   '<whisper_cave・仮>': 'bq_whisper_cave', '<rock_field・仮>': 'bq_watchtower', '<great_rock・仮>': 'bq_great_rock',
+  // 第2章(2026-12-13)。場面の名前 bq2_* は data/breeder.js の STORY_SCENE_IMAGES(チャッピーの絵が届くまで今ある背景の仮置き・届いたら breeder.js だけ替える)
+  '<rock_bridge・仮>': 'bq2_fog_bridge', '<lighthouse・仮>': 'bq2_lighthouse_day', '<harbor_inn・仮>': 'bq2_harbor_inn', '<pier・仮>': 'bq2_pier',
+  '<library・仮>': 'bq2_library', '<harbor_inn_night・仮>': 'bq2_inn_room_night', '<breakwater_dawn・仮>': 'bq2_breakwater_dawn',
+  '<undersea_passage・仮>': 'bq2_undersea_passage', '<undersea_hall・仮>': 'bq2_undersea_hall',
 });
 // 台本に背景の行が無いが、場所が替わる所(第1話のボスの前 = 城の地下)
-const BEAT_QUEST_STORY_PART_BG = Object.freeze({ 1: Object.freeze({ boss: 'bq_castle_cellar' }) });
+//   第2章: 台本に背景の行が無いが場所が替わる所(宿屋・寄り道・仲間の話・ボスの前)。前の場面の背景を引き継がないよう、替わる所はみな書く
+const BEAT_QUEST_STORY_PART_BG = Object.freeze({ 1: Object.freeze({ boss: 'bq_castle_cellar' }),
+  13: Object.freeze({ inn: 'bq2_inn_room_night', side: 'bq2_harbor_inn', boss: 'bq2_harbor_inn' }),
+  14: Object.freeze({ side: 'bq2_library', boss: 'bq2_library' }),
+  15: Object.freeze({ side: 'bq2_lighthouse_day', boss: 'bq2_pier' }),
+  16: Object.freeze({ companion: 'bq_inn_room', boss: 'bq2_lighthouse_day' }),
+  17: Object.freeze({ boss: 'bq2_lighthouse_night' }),
+  18: Object.freeze({ side: 'bq2_undersea_passage', boss: 'bq2_undersea_passage' }),
+  19: Object.freeze({ side: 'bq2_harbor_inn', boss: 'bq2_undersea_passage' }),
+});
+// 台本に背景の行が無いが、場面の文の途中で場所が替わる所(場面の文の頭の字 → 背景)。台本の文は変えずに、ここで背景だけ足す(2026-12-13)
+const BEAT_QUEST_STORY_LINE_BG = Object.freeze({
+  14: Object.freeze({ '灯台。ミーア': 'bq2_lighthouse_day', '桟橋。漁師': 'bq2_pier' }),
+  16: Object.freeze({ '宿へ戻る': 'bq2_harbor_inn' }),
+  17: Object.freeze({ '灯台の階段には': 'bq2_lighthouse_night' }),
+  18: Object.freeze({ '潮が引いた岩場': 'bq2_fog_bridge', '門の先は、海の底': 'bq2_undersea_hall' }),
+  19: Object.freeze({ '宿へ戻る': 'bq2_harbor_inn' }),
+  20: Object.freeze({ '霧が晴れて': 'bq2_harbor_inn' }),
+});
+// 章の一覧と、通し番号 → 章と章の中の話(章を足すときは、ここに1行)
+const beatQuestStoryChapters = () => [typeof BEAT_QUEST_STORY_CH1 === 'object' ? BEAT_QUEST_STORY_CH1 : null, typeof BEAT_QUEST_STORY_CH2 === 'object' ? BEAT_QUEST_STORY_CH2 : null].filter(Boolean);
+const beatQuestStoryLocate = (no) => {
+  let base = 0;
+  for (const ch of beatQuestStoryChapters()) {
+    const ep = ch.episodes.find((e) => e.no === no - base);
+    if (ep) return { ch, ep, base };
+    base += ch.episodes.length;
+  }
+  return null;
+};
 // 話 no の台本の行(which: 'start' 始まり〜ボスの前 / 'end' 終わり / それ以外 通し)。行は写して bgm を付ける(元の台本は変えない)
 const beatQuestStoryLines = (no, which) => {
-  const ch = BEAT_QUEST_STORY_CH1, ep = ch.episodes.find((e) => e.no === no);
-  if (!ep) return [];
+  const at = beatQuestStoryLocate(no); if (!at) return [];
+  const { ch, ep } = at, inNo = ep.no;
   const [mStart, mEnd] = BEAT_QUEST_STORY_MOOD[no] || ['bright', 'bright'];
   const out = [];
   const seg = (lines, mood, part = '') => (Array.isArray(lines) ? lines : []).forEach((l, i) => {
@@ -14318,12 +14738,13 @@ const beatQuestStoryLines = (no, which) => {
     let bg = l && l.bg;
     if (typeof bg === 'string' && BEAT_QUEST_STORY_BG[bg]) bg = BEAT_QUEST_STORY_BG[bg];
     else if (i === 0 && part && !bg && BEAT_QUEST_STORY_PART_BG[no] && BEAT_QUEST_STORY_PART_BG[no][part]) bg = BEAT_QUEST_STORY_PART_BG[no][part];
+    if (!bg && l && typeof l.fxText === 'string' && BEAT_QUEST_STORY_LINE_BG[no]) { const k = Object.keys(BEAT_QUEST_STORY_LINE_BG[no]).find((x) => l.fxText.startsWith(x)); if (k) bg = BEAT_QUEST_STORY_LINE_BG[no][k]; }
     out.push(bgm !== (l && l.bgm) || bg !== (l && l.bg) ? { ...l, bgm, ...(bg ? { bg } : {}) } : l);
   });
   const pick = (k) => ep[k];
   if (which !== 'end') {
-    if (no === 1) {
-      // 届いたソフト: 広場の曲 → 題字の行からビートクエストの曲
+    if (inNo === 1) {
+      // 届いたソフト(第2章は届いた追加のディスク): 広場の曲 → 題字の行からビートクエストの曲
       const t = ch.out0.findIndex((l) => l && l.bandBig);
       seg(t < 0 ? ch.out0 : ch.out0.slice(0, t), 'plaza');
       if (t >= 0) seg(ch.out0.slice(t), mStart);
@@ -14337,7 +14758,7 @@ const beatQuestStoryLines = (no, which) => {
   }
   if (which !== 'start') {
     seg(pick('end'), mEnd);
-    if (no === ch.episodes.length) seg(ch.outEnd, null);
+    if (inNo === ch.episodes.length) seg(ch.outEnd, null);
   }
   return out;
 };
@@ -14375,6 +14796,17 @@ const EVENT_REPLAYS = [
   { id: 'bq_ch1_ep8', date: '2026-12-12 12:08', get title() { const e = BEAT_QUEST_STORY_CH1.episodes[7]; return `ビートクエスト 第1章 第8話 ～${e.title}～`; }, get script() { return beatQuestStoryScript(8); }, unlockedKey: 'beatQuestCh1Ep8Seen', releaseFlag: 'beatQuestStory', group: 'beat_quest' },
   { id: 'bq_ch1_ep9', date: '2026-12-12 12:09', get title() { const e = BEAT_QUEST_STORY_CH1.episodes[8]; return `ビートクエスト 第1章 第9話 ～${e.title}～`; }, get script() { return beatQuestStoryScript(9); }, unlockedKey: 'beatQuestCh1Ep9Seen', releaseFlag: 'beatQuestStory', group: 'beat_quest' },
   { id: 'bq_ch1_ep10', date: '2026-12-12 12:10', get title() { const e = BEAT_QUEST_STORY_CH1.episodes[9]; return `ビートクエスト 第1章 第10話 ～${e.title}～`; }, get script() { return beatQuestStoryScript(10); }, unlockedKey: 'beatQuestCh1Ep10Seen', releaseFlag: 'beatQuestStory', group: 'beat_quest' },
+  // ビートクエスト第2章のお話(2026-12-13 社長「台本のまま作り始める」)。話の番号は通し(第2章第1話 = 11)。公開の印は第1章と同じ beatQuestStory
+  { id: 'bq_ch2_ep1', date: '2026-12-13 12:01', get title() { const e = BEAT_QUEST_STORY_CH2.episodes[0]; return `ビートクエスト 第2章 第1話 ～${e.title}～`; }, get script() { return beatQuestStoryScript(11); }, unlockedKey: 'beatQuestCh2Ep1Seen', releaseFlag: 'beatQuestStory', group: 'beat_quest' },
+  { id: 'bq_ch2_ep2', date: '2026-12-13 12:02', get title() { const e = BEAT_QUEST_STORY_CH2.episodes[1]; return `ビートクエスト 第2章 第2話 ～${e.title}～`; }, get script() { return beatQuestStoryScript(12); }, unlockedKey: 'beatQuestCh2Ep2Seen', releaseFlag: 'beatQuestStory', group: 'beat_quest' },
+  { id: 'bq_ch2_ep3', date: '2026-12-13 12:03', get title() { const e = BEAT_QUEST_STORY_CH2.episodes[2]; return `ビートクエスト 第2章 第3話 ～${e.title}～`; }, get script() { return beatQuestStoryScript(13); }, unlockedKey: 'beatQuestCh2Ep3Seen', releaseFlag: 'beatQuestStory', group: 'beat_quest' },
+  { id: 'bq_ch2_ep4', date: '2026-12-13 12:04', get title() { const e = BEAT_QUEST_STORY_CH2.episodes[3]; return `ビートクエスト 第2章 第4話 ～${e.title}～`; }, get script() { return beatQuestStoryScript(14); }, unlockedKey: 'beatQuestCh2Ep4Seen', releaseFlag: 'beatQuestStory', group: 'beat_quest' },
+  { id: 'bq_ch2_ep5', date: '2026-12-13 12:05', get title() { const e = BEAT_QUEST_STORY_CH2.episodes[4]; return `ビートクエスト 第2章 第5話 ～${e.title}～`; }, get script() { return beatQuestStoryScript(15); }, unlockedKey: 'beatQuestCh2Ep5Seen', releaseFlag: 'beatQuestStory', group: 'beat_quest' },
+  { id: 'bq_ch2_ep6', date: '2026-12-13 12:06', get title() { const e = BEAT_QUEST_STORY_CH2.episodes[5]; return `ビートクエスト 第2章 第6話 ～${e.title}～`; }, get script() { return beatQuestStoryScript(16); }, unlockedKey: 'beatQuestCh2Ep6Seen', releaseFlag: 'beatQuestStory', group: 'beat_quest' },
+  { id: 'bq_ch2_ep7', date: '2026-12-13 12:07', get title() { const e = BEAT_QUEST_STORY_CH2.episodes[6]; return `ビートクエスト 第2章 第7話 ～${e.title}～`; }, get script() { return beatQuestStoryScript(17); }, unlockedKey: 'beatQuestCh2Ep7Seen', releaseFlag: 'beatQuestStory', group: 'beat_quest' },
+  { id: 'bq_ch2_ep8', date: '2026-12-13 12:08', get title() { const e = BEAT_QUEST_STORY_CH2.episodes[7]; return `ビートクエスト 第2章 第8話 ～${e.title}～`; }, get script() { return beatQuestStoryScript(18); }, unlockedKey: 'beatQuestCh2Ep8Seen', releaseFlag: 'beatQuestStory', group: 'beat_quest' },
+  { id: 'bq_ch2_ep9', date: '2026-12-13 12:09', get title() { const e = BEAT_QUEST_STORY_CH2.episodes[8]; return `ビートクエスト 第2章 第9話 ～${e.title}～`; }, get script() { return beatQuestStoryScript(19); }, unlockedKey: 'beatQuestCh2Ep9Seen', releaseFlag: 'beatQuestStory', group: 'beat_quest' },
+  { id: 'bq_ch2_ep10', date: '2026-12-13 12:10', get title() { const e = BEAT_QUEST_STORY_CH2.episodes[9]; return `ビートクエスト 第2章 第10話 ～${e.title}～`; }, get script() { return beatQuestStoryScript(20); }, unlockedKey: 'beatQuestCh2Ep10Seen', releaseFlag: 'beatQuestStory', group: 'beat_quest' },
   // あつとみゅあの歌のお話(2026-11-22 社長 r1119-076)。新曲 Beyond the Same Sky と一緒に出る。更新のあとに初めて HOME に着いたときに1回流れ、あとは回想から読める。台本は BEYOND_SAME_SKY_STORY
   { id: 'beyond_same_sky_story', date: '2026-11-22 12:00', title: '同じ空の先へ ～Beyond the Same Sky～', script: BEYOND_SAME_SKY_STORY, calls: BEYOND_SAME_SKY_STORY_CALLS, unlockedKey: 'beyondSameSkyStorySeen', group: 'wof_song' },
   // えるびんの歌のお話(2026-11-21 社長 r1119-079)。新曲 Desert Crown と一緒に出る。「同じ空の先へ」を見たあと、次に HOME に着いたときに1回流れ、あとは回想から読める。台本は DESERT_CROWN_STORY
