@@ -22,6 +22,8 @@ const DWELL = Number(opt('--dwell', '100'));
 const PLAY = Number(opt('--play', '30'));
 const CPU = Number(opt('--cpu', '4'));
 const JSON_OUT = opt('--json', '');
+// --final <曲>:<難易度> … 繰り返しのあと(--cycles 0 なら起動直後)に、その曲・難易度を曲の終わりまで遊び、コマの間隔を測る(窓口 12/13「偽りの凱歌」HELL)
+const FINAL = opt('--final', ''); const FINAL_CPU = Number(opt('--final-cpu', '2')); const FINAL_MAX = Number(opt('--final-max', '260'));
 const PORT = 8000 + Math.floor(Math.random() * 900);
 const playwright = (() => { try { return require('playwright'); } catch (e) { return require(path.join(ROOT, 'tools', 'node_modules', 'playwright')); } })();
 const DEV = DEVICE === 'android'
@@ -119,6 +121,7 @@ const imgByKind = () => {
     put('mh_rhythm_hell_story_seen_v1', true); put('mh_masu_level_cap_compensation_notice_seen_v1', true);
     window.__mhSupabaseStubbed = true;
   }, DEV.mem);
+  if (FINAL) await page.addInitScript((songId) => { const rec = { [songId]: { MASTER: { clear: true, score: 900000, rank: 'S' } } }; localStorage.setItem('mh_rhythm_best_v1', JSON.stringify(rec)); localStorage.setItem('mh_rhythm_best_v2', JSON.stringify(rec)); localStorage.setItem('mh_rhythm_owned_songs_v1', JSON.stringify([songId])); }, FINAL.split(':')[0]);
   await page.addInitScript(eventStorySeed());
   await page.addInitScript(pageCounters);
   await page.route('**/functions/v1/**', (r) => r.fulfill({ status: 503, contentType: 'application/json', body: '{}' }));
@@ -207,10 +210,33 @@ const imgByKind = () => {
       cycleMarks.push(back);
     }
   } catch (e) { console.log(`止まった: ${String(e.message).split('\n')[0].slice(0, 160)}`); }
+  let final = null;
+  if (FINAL && !crashed) {
+    try {
+      const [fSong, fDiff] = FINAL.split(':');
+      if (!(await page.locator('[data-rhythm-demo-start]').first().isVisible().catch(() => false))) { await clickText('ソロライブ'); await page.locator('[data-rhythm-demo-start]').first().waitFor({ timeout: 20000 }); }
+      const found = await page.evaluate((id) => { const b = document.querySelector(`[data-rhythm-song-row="${id}"]`); if (!b) return false; b.scrollIntoView({ block: 'center' }); b.click(); return true; }, fSong);
+      await page.waitForTimeout(2500);
+      const dOk = await page.evaluate((d) => { const b = document.querySelector(`[data-rhythm-difficulty="${d}"]`); if (!b || b.disabled) return false; b.click(); return true; }, fDiff);
+      await page.waitForTimeout(4000);
+      console.log(`      曲 ${found}・難易度 ${dOk}・決定 ${await page.evaluate(() => { const b = document.querySelector('[data-rhythm-demo-start]'); return b ? `あり disabled=${b.disabled} 見える=${!!b.offsetParent} 字=${b.innerText.slice(0, 12)}` : 'なし'; })}・難易度の札 ${await page.evaluate(() => [...document.querySelectorAll('[data-rhythm-difficulty]')].map((b) => b.getAttribute('data-rhythm-difficulty') + (b.disabled ? '×' : '')).join(','))}`);
+      console.log(`      難易度を押したあと: ${await page.evaluate(() => [...document.querySelectorAll('button')].filter((b) => b.offsetParent).map((b) => (b.innerText || b.getAttribute('aria-label') || '').replace(/\s+/g, ' ').slice(0, 14)).filter(Boolean).slice(0, 25).join(' | ')).catch(() => '?')}`);
+      await sample(`最後 ${fSong} ${fDiff} 始める前`, true);
+      await cdp.send('Emulation.setCPUThrottlingRate', { rate: FINAL_CPU });
+      await page.evaluate(() => { const f = { d: [], on: true }; window.__mhFrames = f; let last = 0; const tick = (t) => { if (!f.on) return; if (document.querySelector('[data-rhythm-play-area]')) { if (last) f.d.push(t - last); last = t; } else last = 0; requestAnimationFrame(tick); }; requestAnimationFrame(tick); });
+      await page.evaluate(() => document.querySelector('[data-rhythm-demo-start]')?.click());
+      await page.locator('[data-rhythm-play-area]').first().waitFor({ timeout: 30000 });
+      const s0 = Date.now(); let peak = 0;
+      while ((Date.now() - s0) / 1000 < FINAL_MAX && !crashed) { await page.waitForTimeout(10000); const r = await sample(`最後 ${fDiff} 演奏`); if (r && r.proc) peak = Math.max(peak, r.proc.計); if (!(await page.locator('[data-rhythm-play-area]').first().isVisible().catch(() => false))) break; }
+      const fr = await page.evaluate(() => { const f = window.__mhFrames; f.on = false; const d = f.d.slice().sort((a, b) => a - b); const sum = d.reduce((t, x) => t + x, 0); return { n: d.length, avg: Math.round(sum / Math.max(1, d.length) * 10) / 10, over34: d.filter((x) => x > 34).length, over50: d.filter((x) => x > 50).length, p50: Math.round(d[Math.floor(d.length * 0.5)] || 0), p95: Math.round(d[Math.floor(d.length * 0.95)] || 0), max: Math.round(d[d.length - 1] || 0) }; });
+      final = { song: fSong, diff: fDiff, found, diffOk: dOk, secs: Math.round((Date.now() - s0) / 1000), cpu: FINAL_CPU, peak, ...fr };
+      console.log(`   ◆最後 ${fSong} ${fDiff}(曲 ${found ? 'あり' : 'なし'}・難易度 ${dOk ? '選べた' : '選べない'}・CPU 1/${FINAL_CPU}・${final.secs}秒): コマ ${fr.n}・平均 ${fr.avg}ms・中央 ${fr.p50}ms・95% ${fr.p95}ms・34ms超 ${fr.over34}・50ms超 ${fr.over50}・最大 ${fr.max}ms・実メモリの山 ${peak}MB`);
+    } catch (e) { console.log(`最後の曲で止まった: ${String(e.message).split('\n')[0].slice(0, 160)}`); }
+  }
   const decAll = await page.evaluate(() => window.__mhDecLog).catch(() => []);
   console.log(crashed ? `★ページが落ちた(起動から ${crashed})` : 'ページは落ちなかった');
   console.log(`解いた音: ${decAll.length} 回・合計 ${Math.round(decAll.reduce((t, d) => t + d.mb, 0))}MB(曲えらび ${decAll.filter((d) => d.scr === '曲えらび').length} 回・演奏 ${decAll.filter((d) => d.scr === '演奏').length} 回・他 ${decAll.filter((d) => d.scr === '他').length} 回)`);
   if (errors.length) console.log(`実行時エラー: ${[...new Set(errors)].slice(0, 3).join(' / ')}`);
-  if (JSON_OUT) fs.writeFileSync(JSON_OUT, JSON.stringify({ device: DEVICE, cycles: CYCLES, dwell: DWELL, play: PLAY, cpu: CPU, crashed, rows, starts, decAll }, null, 1));
+  if (JSON_OUT) fs.writeFileSync(JSON_OUT, JSON.stringify({ device: DEVICE, cycles: CYCLES, dwell: DWELL, play: PLAY, cpu: CPU, crashed, rows, starts, decAll, final }, null, 1));
   await browser.close().catch(() => {}); server.close();
 })().catch((e) => { console.error(e); process.exit(1); });
