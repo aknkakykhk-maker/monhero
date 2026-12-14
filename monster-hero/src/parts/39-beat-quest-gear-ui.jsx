@@ -111,10 +111,15 @@ const BQG_WEAPON_FORM_LOOK = Object.freeze({ sword: 'sword', dagger: 'dagger', s
   fan: 'wing', whip: 'ribbon', baton: 'baton', claw: 'gauntlet', hammer: 'mallet', katana: 'sword', chakram: 'bangle', greatsword: 'sword', tome: 'bookmark', scythe: 'axe' });
 const BQG_WEAPON_RARITY_LOOK = Object.freeze({ N: ['wood', 'green'], U: ['iron', 'blue'], R: ['silver', 'violet'], L: ['gold', 'red'] });
 const bqgWeaponLook = (w) => [BQG_WEAPON_FORM_LOOK[w.form] || 'sword', ...(BQG_WEAPON_RARITY_LOOK[w.rarity] || BQG_WEAPON_RARITY_LOOK.N)];
+// 持ち物の「武器」タブの並び: レア度の高い順 → 星 → 強化 → 血統の名前
+const BQG_W_RANK = Object.freeze({ L: 4, R: 3, U: 2, N: 1 });
+const bqgWeaponsSorted = (ws) => ws.slice().sort((a, b) => (BQG_W_RANK[b.rarity] || 0) - (BQG_W_RANK[a.rarity] || 0) || (b.star || 0) - (a.star || 0) || (b.plus || 0) - (a.plus || 0) || String(a.sp).localeCompare(String(b.sp)));
 // 専用武器の札(装備の札と同じ形・右上 +強化・左上 ★)
-const BeatQuestWeaponTile = ({ w, on = false, onClick, ...rest }) => (
-  <button type="button" {...rest} className={`mhqg-tile r${w.rarity}`} aria-pressed={on} aria-label={beatQuestWeaponName(w)} onClick={onClick}>
+//   who … 持てる子の顔を左下に出す(持ち物の「武器」タブ・武器は血統の専用)/ dim … 隊にいない子の武器
+const BeatQuestWeaponTile = ({ w, on = false, who = false, dim = false, onClick, ...rest }) => (
+  <button type="button" {...rest} className={`mhqg-tile r${w.rarity}${dim ? ' dim' : ''}`} aria-pressed={on} aria-label={beatQuestWeaponName(w)} onClick={onClick}>
     <BeatQuestGearIcon look={bqgWeaponLook(w)} />
+    {who ? <img className="own sp" src={beatQuestFaceSrc(w.sp)} alt="" draggable={false} /> : null}
     {w.plus ? <i className="pl num">+{w.plus}</i> : null}
     {w.star > 1 ? <i className="st num">★{w.star}</i> : null}
     {w.lock ? BQG_LOCK : null}
@@ -171,6 +176,7 @@ const BEAT_QUEST_GEAR_CSS = `
 .mhqg-tile[aria-pressed="true"]{outline:3px solid #fde047;outline-offset:1px}
 .mhqg-tile.dim{opacity:.4}
 .mhqg-tile .own{position:absolute;left:2px;bottom:2px;width:20px;height:20px;border-radius:999px;border:1px solid #fff;background:#1b2340;object-fit:cover}
+.mhqg-tile .own.sp{width:24px;height:24px;border-radius:8px;border-color:#e8bc62}
 .mhqg-tile .cmp{position:absolute;right:2px;bottom:2px;font-style:normal;font-size:11px;font-weight:900;line-height:14px;padding:0 3px;border-radius:6px;background:rgba(5,7,15,.85)}
 .mhqg-tile .lk{position:absolute;left:50%;bottom:2px;width:14px;height:14px;margin-left:-7px}
 .mhqg-tile .dot{position:absolute;left:-5px;top:-5px;width:12px;height:12px;border-radius:999px;background:#ef4444;border:2px solid #0b1024}
@@ -881,7 +887,9 @@ const BeatQuestGearScreen = ({ st, onBack }) => {
   if (view === 'awake') return <BeatQuestAwakeScreen key={key} st={st} m={m} who={who} onBack={() => setView('loadout')} />;
   if (view === 'inv') {
     const newIn = (id) => st.gear.items.filter((it) => !seen.has(it.uid) && (id === 'all' || slotOf(it) === id)).length;
-    const cntIn = (id) => st.gear.items.filter((it) => id === 'all' || slotOf(it) === id).length;
+    // 武器(血統の専用・st.weapons)は「武器」タブに出す(装備の物とは別の持ち物。GAPS 7)
+    const allW = gc ? ((st.weapons && st.weapons.items) || []) : [];
+    const cntIn = (id) => st.gear.items.filter((it) => id === 'all' || slotOf(it) === id).length + (id === 'weapon' ? allW.length : 0);
     const worn = new Set(Object.values(loQ).flatMap((v) => Object.values(v)));
     const inTab = (it) => tab === 'all' || slotOf(it) === tab;
     const hitCount = (f) => st.gear.items.filter((it) => inTab(it) && bqgFilterHit(f, it, worn, seen)).length;
@@ -922,11 +930,21 @@ const BeatQuestGearScreen = ({ st, onBack }) => {
         ) : null}
         </>)}
         <div className="mhqg-list">
+          {tab === 'weapon' && allW.length && !salv ? (
+            <div className="mhqg-grid" data-beat-quest-gear-inv-weapons>
+              {bqgWeaponsSorted(allW).map((w) => {
+                const at = party.members.findIndex((x) => x.sp === w.sp);
+                return <BeatQuestWeaponTile key={w.uid} data-beat-quest-gear-inv-weapon={w.uid} w={w} who dim={at < 0} on={!!eq.wpn && eq.wpn.uid === w.uid}
+                  onClick={() => { if (at < 0) return; void beatQuestUiPatch({ seen: st.gear.items.map((it) => it.uid) }); setSlot(at); setDiff(null); setPick('weapon'); setView('loadout'); }} />;
+              })}
+            </div>
+          ) : null}
+          {tab === 'weapon' && allW.length && !salv ? <p className="mhqg-none" data-beat-quest-gear-inv-weapon-note>押すと、そのモンスターの武器の枠へ(暗いのは隊にいないモンスター)</p> : null}
           {list.length ? (
             <div className="mhqg-grid">
               {list.map((it) => <BeatQuestGearTile key={it.uid} data-beat-quest-gear-item={it.base} data-beat-quest-gear-uid={it.uid} it={it} owner={ownerSp(it.uid)} cmp={salv || mine[slotOf(it)] === it.uid ? 0 : bqgCmp(it, byUid.get(mine[slotOf(it)]))} isNew={!salv && !seen.has(it.uid)} dim={!!salv && !canSalv(it)} chk={!!salv && salv.has(it.uid) && canSalv(it)} onClick={() => { if (salv) { salvToggle(it); return; } setDetail(it.uid); void beatQuestUiPatch({ seen: [it.uid] }); }} />)}
             </div>
-          ) : <p className="mhqg-none">{fCount ? '当てはまる装備が無い' : 'まだ無い。クエストの落とし物で手に入る'}</p>}
+          ) : tab === 'weapon' && allW.length ? null : <p className="mhqg-none">{fCount ? '当てはまる装備が無い' : 'まだ無い。クエストの落とし物で手に入る'}</p>}
         </div>
         {salv ? (
           <div className="mhqg-ft two" data-beat-quest-gear-salv-ft>
