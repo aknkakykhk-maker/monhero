@@ -18,5 +18,5 @@
 ## 追記: サブ武器の印(#9985 から拾った)
 
 - サブ武器のわざの札は「サブ」の印(メインは「武器」)。`tech-sheet-wmain-390x844.webp`(メインだけ)・`tech-sheet-wsub*-390x844.webp`(サブあり・モッチ砲に「サブ」)
-- 撮り方: `node tools/mode/beat-quest-turn-shots.js --out <フォルダ> --sizes 390x844 --turns 1 --sheet-weapons`(武器なし / メインだけ / サブありを撮る)
-- 印の付いた札は、縦390では型の字が「…」で切れる
+- 撮り方: `node tools/mode/beat-quest-turn-shots.js --out <フォルダ> --sizes 390x844 --turns 1 --sheet-weapons`(武器なし / メインだけ / サブありを撮る・`--sizes 390x844,320x568`)
+- 印は名前の右(上の段)に置く。下の段「ランク・威力・型」は切れずに収まる(縦320は前からの決まりで型を出さない)。止め絵 `tech-sheet-w*-390x844.webp`・`tech-sheet-w*-320x568.webp`(撮るブラウザでは案内の吹き出しを見たことにして撮る)
