@@ -190,6 +190,18 @@ const beatQuestTurnRest = async () => {
   });
   if (acted) beatQuestTurnAfter();
 };
+// 防ぐ番の「何もしない」(社長 12/14・モンヒロバトルの緊急回復と同じ考え方)。譜面なしで、全員の体力とガッツを戻してから敵の攻撃を防御なしで受ける
+const beatQuestTurnIdle = async () => {
+  let acted = false;
+  await BEAT_QUEST_STORE.update((s) => {
+    if (!s.battle || s.battle.over) return null;
+    const now = beatQuestTurnNow(s.battle);
+    if (!now || now.who !== 'foe') return null;
+    acted = true;
+    return beatQuestTurnResolve(s, beatQuestRunSettle(beatQuestTurnApply(s.battle, 0, null, { idle: true })));
+  });
+  if (acted) beatQuestTurnAfter();
+};
 // 技の付け替え(②)。しまい場所(種族か m:元の id)ごとに4つまで覚える(パーティの保存値に techs を足す。ほかの項目はそのまま)
 const beatQuestSetTechs = (sp, ids) => BEAT_QUEST_STORE.update((s) => {
   const list = [...new Set((Array.isArray(ids) ? ids : []).filter((x) => typeof x === 'string'))].slice(0, BEAT_QUEST_TECH_MAX);
@@ -318,10 +330,13 @@ const beatQuestTurnDone = async (result, quest) => {
     if (!s.battle || s.battle.over) return null;
     // 成績は技の型で数え方が変わる(精密・会心)。敵の番はふつうの数え方
     const now = beatQuestTurnNow(s.battle);
-    const tech = now && now.who === 'ally' && quest.techId ? beatQuestTechById(s.battle.members[now.i].sp, quest.techId, s.battle.members[now.i]) : null;
-    const mem = now && now.who === 'ally' ? s.battle.members[now.i] : null;
+    // 防ぐ番に支援・回復のわざを使った時(quest.act)は、そのわざを使った子の成績で数える
+    const act = now && now.who === 'foe' && quest.act && Number.isInteger(quest.act.i) && s.battle.members[quest.act.i] ? quest.act : null;
+    const mem = act ? s.battle.members[act.i] : now && now.who === 'ally' ? s.battle.members[now.i] : null;
+    const techId = act ? act.techId : now && now.who === 'ally' ? quest.techId : null;
+    const tech = mem && techId ? beatQuestTechById(mem.sp, techId, mem) : null;
     const perf = beatQuestGearPerf(beatQuestPerfOf(result, tech ? tech.habit : null), mem && mem.fx, result && result.questNotes, tech ? tech.habit : null);
-    const nb = beatQuestTurnApply(s.battle, perf, quest.techId || null);
+    const nb = beatQuestTurnApply(s.battle, perf, act ? null : quest.techId || null, act ? { i: act.i, techId: act.techId } : null);
     // 叩いている途中にノーツの光で見せた分(フィニッシュと合計の札が読む・39-beat-quest-battle.jsx)。合計は今の式のまま
     const lg = nb.log.length > s.battle.log.length ? nb.log[nb.log.length - 1] : null;
     const L = typeof BEAT_QUEST_TURN_LIVE === 'object' ? BEAT_QUEST_TURN_LIVE : null;

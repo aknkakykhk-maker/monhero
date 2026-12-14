@@ -361,7 +361,7 @@ const beatQuestSubApply = (wield, sub, key, i, uid, s) => {
 const beatQuestWeaponsAddFromLog = (weapons, logs) => {
   let items = (weapons && weapons.items) || []; const ups = [];
   for (const x of Array.isArray(logs) ? logs : []) {
-    if (!x || x.k !== 'ally' || typeof x.id !== 'string') continue;
+    if (!x || (x.k !== 'ally' && x.k !== 'heal') || typeof x.id !== 'string') continue; // 支援・回復のわざ(k: 'heal')も熟練がたまる
     const mm = BEAT_QUEST_WEAPON_TECH_RE.exec(x.id); if (!mm) continue;
     const gain = beatQuestMasteryGain((Number(x.rate) || 0) / 100, x.full === true); if (!gain) continue;
     const i = items.findIndex((w) => w.uid === mm[1]); if (i < 0) continue;

@@ -323,6 +323,19 @@ const beatQuestTurnRest = async () => {
   });
   if (acted) beatQuestTurnAfter();
 };
+const beatQuestTurnIdle = async () => {
+  let acted = false;
+  await BEAT_QUEST_STORE.update(s => {
+    if (!s.battle || s.battle.over) return null;
+    const now = beatQuestTurnNow(s.battle);
+    if (!now || now.who !== 'foe') return null;
+    acted = true;
+    return beatQuestTurnResolve(s, beatQuestRunSettle(beatQuestTurnApply(s.battle, 0, null, {
+      idle: true
+    })));
+  });
+  if (acted) beatQuestTurnAfter();
+};
 const beatQuestSetTechs = (sp, ids) => BEAT_QUEST_STORE.update(s => {
   const list = [...new Set((Array.isArray(ids) ? ids : []).filter(x => typeof x === 'string'))].slice(0, BEAT_QUEST_TECH_MAX);
   const techs = {
@@ -592,10 +605,15 @@ const beatQuestTurnDone = async (result, quest) => {
   await BEAT_QUEST_STORE.update(s => {
     if (!s.battle || s.battle.over) return null;
     const now = beatQuestTurnNow(s.battle);
-    const tech = now && now.who === 'ally' && quest.techId ? beatQuestTechById(s.battle.members[now.i].sp, quest.techId, s.battle.members[now.i]) : null;
-    const mem = now && now.who === 'ally' ? s.battle.members[now.i] : null;
+    const act = now && now.who === 'foe' && quest.act && Number.isInteger(quest.act.i) && s.battle.members[quest.act.i] ? quest.act : null;
+    const mem = act ? s.battle.members[act.i] : now && now.who === 'ally' ? s.battle.members[now.i] : null;
+    const techId = act ? act.techId : now && now.who === 'ally' ? quest.techId : null;
+    const tech = mem && techId ? beatQuestTechById(mem.sp, techId, mem) : null;
     const perf = beatQuestGearPerf(beatQuestPerfOf(result, tech ? tech.habit : null), mem && mem.fx, result && result.questNotes, tech ? tech.habit : null);
-    const nb = beatQuestTurnApply(s.battle, perf, quest.techId || null);
+    const nb = beatQuestTurnApply(s.battle, perf, act ? null : quest.techId || null, act ? {
+      i: act.i,
+      techId: act.techId
+    } : null);
     const lg = nb.log.length > s.battle.log.length ? nb.log[nb.log.length - 1] : null;
     const L = typeof BEAT_QUEST_TURN_LIVE === 'object' ? BEAT_QUEST_TURN_LIVE : null;
     if (lg && L && L.q === quest) {

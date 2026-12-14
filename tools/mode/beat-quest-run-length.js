@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // ビートクエストの遠征1回の長さ(番の数と目安の分)を数える(2026-12-13 r1213-005 追記・総点検 AUDIT.md #3「遠征1回に22番」)。
 //   node tools/mode/beat-quest-run-length.js            いまの本体の式で数える
+//   node tools/mode/beat-quest-run-length.js --idle     防ぐ番の「何もしない」(社長 12/14)を、味方の体力の合計が半分を切ったら使う遊び方で数える(縛りなしで長くなりすぎないかを見る)
 //   node tools/mode/beat-quest-run-length.js --check    下の BEFORE(12/14 案A の式にする前の数)と比べて、長さと手ごたえが外れたら NG
 //     見ること: 番の合計が前の ±15% / 作り直し後の見込み(8秒/番)が成績80%・HARD で 1.5〜3.3分(クエスト1回 2〜3分の目安)/
 //               成績80%の残りの体力が前の ±10 点 / 成績100% はいつも勝つ
@@ -20,6 +21,7 @@ const party = (lv) => ({ members: ['Mocchi', 'Tiger', 'Pixie'].map((sp) => ({ sp
 const rng = (seed) => { let a = seed >>> 0; return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; };
 // 物語の山場(80-screen-rhythm-quest.jsx の beatQuestStoryBossOf と同じ式)
 const storyBoss = (no) => { const k = 0.45 + 0.055 * (no - 1); return { kind: 'boss', id: `bq_story_${no}`, sp: 'Ham', name: `第${no}話の山場`, songId: Q.beatQuestMinionSongOf('Ham'), hp: Math.round(1250 * k), atk: Math.round(k * 100) / 100, speed: Q.beatQuestSpeedOf('Ham', no) }; };
+const IDLE = process.argv.includes('--idle');
 const runOnce = (boss, lv, mean, tier, seed) => {
   const r = rng(seed * 7919 + 13); const p = party(lv);
   let st = Q.beatQuestRunStart({ party: p, boss, tier, seed });
@@ -33,7 +35,8 @@ const runOnce = (boss, lv, mean, tier, seed) => {
       const m = st.members[now.i];
       const ok = m.techs.map((id) => Q.beatQuestTechById(m.sp, id)).filter((t) => t && Q.beatQuestTechCost(t) <= m.guts).sort((a, b) => b.power - a.power);
       st = Q.beatQuestTurnApply(st, { rate, crit: false }, ok[0] ? ok[0].id : Q.BEAT_QUEST_REST_ID);
-    } else st = Q.beatQuestTurnApply(st, rate, null);
+    } else if (IDLE && st.members.reduce((x, m) => x + Math.max(0, m.hp), 0) < 0.5 * st.members.reduce((x, m) => x + m.hpMax, 0)) st = Q.beatQuestTurnApply(st, 0, null, { idle: true });
+    else st = Q.beatQuestTurnApply(st, rate, null);
   }
   // left … 終わったときの味方の体力の残り(最大の合計に対する割合)。手ごたえの目安
   const left = st.members.reduce((n, m) => n + Math.max(0, m.hp), 0) / Math.max(1, st.members.reduce((n, m) => n + m.hpMax, 0));
