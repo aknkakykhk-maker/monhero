@@ -32,6 +32,10 @@ const LIST = [
   { src: 'images/story-bg/bq_field_gate.jpg', max: 720, where: 'ビートクエストの物語の地図の地・地図の札・修行の場「城門の外の草原」' },
   ...['bq_windmill_hill', 'bq_wheat_maze', 'bq_whisper_cave']
     .map((n) => ({ src: `images/story-bg/${n}.jpg`, max: 240, where: 'ビートクエストの地図の修行の場(40〜56px で出す)' })),
+  // 第2章「港町ミナトーン」の地図と修行の場(2026-12-13・チャッピー作)。大きさは第1章と同じ
+  { src: 'images/story-bg/bq2_map_harbor.jpg', max: 720, where: 'ビートクエスト第2章の物語の地図の地・クエストの画面の物語の札' },
+  ...['bq2_spot_breakwater', 'bq2_spot_pier_back', 'bq2_spot_night_reef', 'bq2_spot_undersea_cave']
+    .map((n) => ({ src: `images/story-bg/${n}.jpg`, max: 240, where: 'ビートクエスト第2章の地図の修行の場(40〜56px で出す)' })),
   // 事件簿の立ち絵とドラの顔(2026-12-12 r1210-002 追記5)。使うのは Android の軽い表示のときだけ(79-screen-xmas-novel.jsx の xmasNovelLiteSrc)。
   //   原寸 1622×2000 は1枚ほどくと 13MB。読む画面では高さ 420〜600px ほどで出すので、長い辺 1100px(画素の密度 2 で足りる)にする
   ...fs.readdirSync(path.join(GAME, 'images/assistant/stand-santa')).filter((f) => /\.webp$/.test(f)).sort()

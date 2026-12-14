@@ -55,6 +55,11 @@ const serve = () => new Promise((r) => { const s = http.createServer((req, res) 
     for (let i = 0; i < 30 && !(await page.locator('[data-rhythm-mode-hub]').count()); i++) await page.waitForTimeout(300);
     await page.evaluate(() => document.querySelector('[data-rhythm-mode-hub]')?.click());
     for (let i = 0; i < 30 && !(await page.locator('[data-rhythm-hub-quest]').count()); i++) await page.waitForTimeout(300);
+    for (let i = 0; i < 20 && !(await page.locator('[data-rhythm-hub-story]').count()); i++) await page.waitForTimeout(300);
+    await page.waitForTimeout(600);
+    const hub = await page.evaluate(() => (document.querySelector('[data-rhythm-hub-story]')?.innerText || '').replace(/\s+/g, ' '));
+    check('⓪ 入口の物語の札の「いまの話」が第2章第1話になる', /第1話/.test(hub) && /霧のむこうの手/.test(hub), hub);
+    await shot(page, '0-hub');
     await page.evaluate(() => document.querySelector('[data-rhythm-hub-quest]')?.click());
     for (let i = 0; i < 30 && !(await page.locator('[data-beat-quest-story-open]').count()); i++) await page.waitForTimeout(300);
     await page.waitForTimeout(600);
