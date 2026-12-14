@@ -600,6 +600,20 @@ ok('計算の部品は保存に触れない', !/storeSet|storeGet|localStorage/.
   const hit = (el) => { const s = JSON.parse(JSON.stringify(s0)); s.foe.el = el; const r = Q.beatQuestTurnApply(s, 1, s.members[ai].techs[0]); return r.log[r.log.length - 1].v; };
   const vn = hit('light'), vg = hit('fire'), vb = hit('earth');
   ok('攻める番: 水の子が火の敵に ×1.3・土の敵に ×0.8(相性なしと比べて)', Math.abs(vg / vn - 1.3) < 0.02 && Math.abs(vb / vn - 0.8) < 0.02, `${vb} / ${vn} / ${vg}`);
+  // 属性の弱み(窓口の判断 12/14 案A): 苦手 → なし・なし → 得意・得意はそのまま(×1.3 を超えない)
+  ok('属性の弱み: 相性が1段こちら寄り(苦手 ×0.8 → ×1.0・なし → ×1.3・得意は ×1.3 のまま・わざに属性が無ければ効かない)', atk('water', 'earth', true) === 1 && atk('water', 'light', true) === 1.3 && atk('water', 'fire', true) === 1.3 && atk('', 'fire', true) === 1);
+  const hitW = (el) => { const s = JSON.parse(JSON.stringify(s0)); s.foe.el = el; s.foe.buffs = [{ id: 'elWeak', name: '属弱', turns: 2, bad: true, v: 1 }]; const r = Q.beatQuestTurnApply(s, 1, s.members[ai].techs[0]); return r.log[r.log.length - 1].v; };
+  ok('属性の弱み: 戦いで効く(水の子が土の敵に ×1.0・光の敵に ×1.3)', Math.abs(hitW('earth') / vn - 1) < 0.02 && Math.abs(hitW('light') / vn - 1.3) < 0.02, `${hitW('earth')} / ${hitW('light')} / ${vn}`);
+  const fxId = vm.runInContext('beatQuestTechFxIds', ctx);
+  ok('属性の弱み: 付くのは役目 element のわざ(詠唱・属性の一撃)の1つ目', fxId({ name: '詠唱', habit: 'heavy', role: 'element', slot: 'f' }, 'Mocchi')[0] === 'elWeak' && fxId({ name: '属性の一撃', habit: 'heavy', role: 'element', slot: 'x' }, 'Mocchi')[0] === 'elWeak' && fxId({ name: '断ち切り', habit: 'heavy', role: 'heavy', slot: 'f' }, 'Mocchi')[0] !== 'elWeak');
+  {
+    const s = JSON.parse(JSON.stringify(s0)); s.foe.kind = 'minion';
+    const fxApply = vm.runInContext('beatQuestFoeFxApply', ctx);
+    const t = { id: 'wq:x', name: '詠唱', habit: 'heavy', role: 'element', slot: 'f', from: 'weapon', rarity: 'N', fxMastery: 5 };
+    fxApply(s, 0, t, { rate: 0.8 }); const b1 = (s.foe.buffs || []).find((x) => x.id === 'elWeak');
+    const sb = JSON.parse(JSON.stringify(s0)); sb.foe.kind = 'boss'; fxApply(sb, 0, { ...t, fxMastery: 0 }, { rate: 0.8 }); const b2 = (sb.foe.buffs || []).find((x) => x.id === 'elWeak');
+    ok('属性の弱み: 熟練で長くなる(熟練5 は3ラウンド)・ボスは1ラウンド短い(最短1)', b1 && b1.turns === 3 && b2 && b2.turns === 1, `${b1 && b1.turns} / ${b2 && b2.turns}`);
+  }
   const f0 = JSON.parse(JSON.stringify(s0)); f0.queue = [{ who: 'foe' }];
   const hurt = (el) => { const s = JSON.parse(JSON.stringify(f0)); s.foe.el = el; const r = Q.beatQuestTurnApply(s, 0, null); return r.log[r.log.length - 1].v; };
   const hn = hurt('light'), hg = hurt('earth'), hb = hurt('fire');

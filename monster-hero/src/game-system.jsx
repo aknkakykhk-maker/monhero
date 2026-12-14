@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: d1c72da8a3339d01
+// generated-sha256: bd83596bba784fe8
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -46644,6 +46644,9 @@ const BEAT_QUEST_TECH_FX = Object.freeze({
   regen: Object.freeze({ name: '自然回復', s: '回復', side: 'ally', v: [3, 6], u: '%', turns: 3, w: 8, text: 'ラウンドの終わりに、味方全員の体力が戻る' }),
   taunt: Object.freeze({ name: '挑発', s: '挑発', side: 'self', v: [20, 35], u: '', turns: 0, w: 2, text: '敵に狙われやすくなる(仲間をかばう)' }),
   stealth: Object.freeze({ name: '隠れ身', s: '隠れ', side: 'self', v: [20, 35], u: '', turns: 0, w: 2, text: '敵に狙われにくくなる' }),
+  // 属性の弱み(窓口の判断 12/14 案A・下書きで後回しにした分): 敵が受ける属性の相性が1段こちら寄り(苦手 ×0.8 → ×1.0・相性なし ×1.0 → ×1.3・得意はそのまま)。
+  //   強さは段で決まっていて、熟練は続く長さに効く(v = ラウンド数 2 → 3・端数は切り捨て)。付くのは役目 element のわざ(魔導書の「詠唱」・添えの「属性の一撃」)だけ
+  elWeak: Object.freeze({ name: '属性の弱み', s: '属弱', side: 'foe', v: [2, 3], u: 'ラウンド', turns: 0, w: 6, text: '敵が受ける属性の相性が1段こちら寄りになる' }),
 });
 // 1つ目 = 名前から(上から見て最初に当たった物)。[正規表現, 効果, 理由]
 const BEAT_QUEST_FX_NAME_RULES = Object.freeze([
@@ -46685,7 +46688,7 @@ const BEAT_QUEST_FX_SPECIES = Object.freeze({
 });
 const BEAT_QUEST_FX_SPECIES_NONE = Object.freeze(['defDown', '', 'crit', '']);
 // 武器の形のわざ・添えのわざは役目(role)から1つ目。支える役目(回復・ガッツ・応援・守り・調べ)は2つ目を支える並びから
-const BEAT_QUEST_FX_BY_ROLE = Object.freeze({ sure: 'pierce', eco: 'multi', tap: 'multi', guts: 'guts', heal: 'regen', outer: 'pierce', streak: 'multi', first: 'first', hold: 'defUp', heavy: 'defDown', all: 'defDown', stall: 'slow', cheer: 'atkUp', crit: 'crit', flick: 'crit', twice: 'multi', element: 'pierce', drain: 'drain', guard: 'defUp' });
+const BEAT_QUEST_FX_BY_ROLE = Object.freeze({ sure: 'pierce', eco: 'multi', tap: 'multi', guts: 'guts', heal: 'regen', outer: 'pierce', streak: 'multi', first: 'first', hold: 'defUp', heavy: 'defDown', all: 'defDown', stall: 'slow', cheer: 'atkUp', crit: 'crit', flick: 'crit', twice: 'multi', element: 'elWeak', drain: 'drain', guard: 'defUp' });
 const BEAT_QUEST_FX_SUP_ROLES = Object.freeze(['heal', 'guts', 'cheer', 'guard', 'hold']);
 // 新しく作ったわざ(BEAT_QUEST_NEW_TECHS)は種類から1つ目
 const BEAT_QUEST_FX_BY_SORT = Object.freeze({ buff: 'atkUp', guard: 'defUp', heal: 'regen', guts: 'guts', debuff: 'atkDown' });
@@ -46781,8 +46784,10 @@ const beatQuestFoeFxApply = (st, i, t, p, dmg = 0) => {
   const m = st.members[i], boss = beatQuestFoeIsBoss(st.foe), out = [];
   for (const e of beatQuestTechEffects(t, { sp: m && m.sp })) {
     if (e.side !== 'foe') continue;
-    let turns = e.turns + (raw >= R.longAt ? 1 : 0), v = e.v;
-    if (boss) { v = Math.round(v * R.bossMul * 10) / 10; turns = Math.max(1, turns - R.bossCut); }
+    // 属性の弱みは数字が続くラウンド(強さは1段で決まっている・ボスで半分にしない)
+    const ew = e.id === 'elWeak';
+    let turns = (ew ? Math.floor(e.v) : e.turns) + (raw >= R.longAt ? 1 : 0), v = ew ? 1 : e.v;
+    if (boss) { if (!ew) v = Math.round(v * R.bossMul * 10) / 10; turns = Math.max(1, turns - R.bossCut); }
     beatQuestBuffPut(st.foe, { id: e.id, name: e.s, turns, bad: true, v, ...(e.id === 'burn' ? { base: Math.max(0, Math.round(Number(dmg) || 0)) } : {}) });
     out.push(e.id);
   }
@@ -46808,7 +46813,7 @@ const beatQuestFoeBurnTick = (st) => {
 // 新しいラウンドの順を作った後: 防御ダウン・鈍足を1つ減らす(鈍足は次のラウンドの順に効いてから減る)
 const beatQuestFoeFxRoundEnd = (st) => {
   if (!Array.isArray(st.foe.buffs)) return;
-  st.foe.buffs = st.foe.buffs.map((x) => (['defDown', 'slow'].includes(x.id) ? { ...x, turns: x.turns - 1 } : x)).filter((x) => x.turns > 0);
+  st.foe.buffs = st.foe.buffs.map((x) => (['defDown', 'slow', 'elWeak'].includes(x.id) ? { ...x, turns: x.turns - 1 } : x)).filter((x) => x.turns > 0);
   beatQuestFoeWeakSync(st);
 };
 
@@ -47238,7 +47243,8 @@ const BEAT_QUEST_EL_MUL = Object.freeze({ good: 1.3, bad: 0.8, takeGood: 1.15, t
 const beatQuestElVs = (a, d) => (!a || !d ? '' : BEAT_QUEST_EL_GOOD[a] === d ? 'good' : BEAT_QUEST_EL_GOOD[d] === a ? 'bad' : '');
 const beatQuestElWeak = (d) => Object.keys(BEAT_QUEST_EL_GOOD).filter((a) => BEAT_QUEST_EL_GOOD[a] === d);
 // 味方のわざ → 敵(攻める倍率)/ 敵のわざ → 味方(受ける側の弱めの倍率)。光と闇はお互いに得意なので、どちらも 'good' になる
-const beatQuestElAtkMul = (a, d) => { const v = beatQuestElVs(a, d); return v === 'good' ? BEAT_QUEST_EL_MUL.good : v === 'bad' ? BEAT_QUEST_EL_MUL.bad : 1; };
+// weak … 敵に「属性の弱み」がかかっている(相性が1段こちら寄り: 苦手 → なし・なし → 得意)。わざに属性が無い時は効かない
+const beatQuestElAtkMul = (a, d, weak = false) => { const v0 = beatQuestElVs(a, d), v = weak && a && d ? (v0 === 'bad' ? '' : 'good') : v0; return v === 'good' ? BEAT_QUEST_EL_MUL.good : v === 'bad' ? BEAT_QUEST_EL_MUL.bad : 1; };
 const beatQuestElTakeMul = (a, d) => { const v = beatQuestElVs(a, d); return v === 'good' ? BEAT_QUEST_EL_MUL.takeGood : v === 'bad' ? BEAT_QUEST_EL_MUL.takeBad : 1; };
 // わざの属性(§13-3): 自身のわざ・武器の流れのわざ(通常・固有・伝説)はその子の属性 / 形のわざ・添えのわざは属性なし。ただし魔導書の「詠唱」と添えの「属性の一撃」(役目 element)はその子の属性
 const beatQuestTechElOf = (t, el) => (!t || !el ? '' : t.from === 'weapon' && (t.slot === 'f' || t.slot === 'x') && t.role !== 'element' ? '' : el);
@@ -47559,7 +47565,7 @@ const beatQuestTurnApply = (st0, perf, techId, act = null) => {
       // モンサクバトルの式(案A): 攻撃の値(使う技の種類の能力・装備こみ)× 敵の受ける割合 × 威力 ÷ 20 × 攻める番の補正
       const kind = beatQuestKindOf(t), a = Number.isFinite(m[kind]) ? m[kind] : m.atk;
       // 属性の相性(§13・会心や重撃と同じく装備の上限の外)。わざの属性 × 敵の属性。戦いの始めより前の状態(el が無い)は種族から
-      const elMul = beatQuestElAtkMul(beatQuestTechElOf(t, m.el || beatQuestElOf(m.sp)), st.foe.el || beatQuestElOf(st.foe.sp));
+      const elMul = beatQuestElAtkMul(beatQuestTechElOf(t, m.el || beatQuestElOf(m.sp)), st.foe.el || beatQuestElOf(st.foe.sp), !!beatQuestFxOn(st.foe, 'elWeak'));
       const dmg = Math.round(beatQuestAtkValue(a) * beatQuestDefFrac(st.foe, kind) * ((t ? t.power : 10) / 20) * BEAT_QUEST_FORMULA.allyK * (beatQuestTechMul(p.rate, beatQuestStarsOf(t)) + beatQuestSaeOf(p)) * habitMul * gearMul * cheer * elMul);
       st.foe.hp = Math.max(0, st.foe.hp - dmg); st.dealt += dmg;
       if (!Array.isArray(st.rd)) st.rd = st.members.map(() => 0);
@@ -49294,7 +49300,7 @@ const beatQuestGutsText = () => `使うと減り、ターンごとに${BEAT_QUES
 const BEAT_QUEST_RANK_TEXT = Object.freeze(['', 'うまく叩けなくても強い', 'うまく叩けなくても強め', '成績で強さが変わる', 'うまく叩くほど強い', 'うまく叩かないと弱い']);
 // 追加の効果(社長 12/14・案A): 札に効果の短い字(敵にかかる物 = 紫・味方と自分 = 緑)。詳しい欄は「ガッツ」の下に効果の行・その下に熟練の点
 const beatQuestFxRarityName = (t) => ({ N: 'ふつう', U: 'レア', R: 'エピック', L: '伝説' })[t && t.rarity] || 'ふつう';
-const beatQuestFxNumText = (e) => `${Math.round(e.v)}${e.u}`; // 出す所だけ整数に丸める(計算は小数のまま・窓口 12/14)
+const beatQuestFxNumText = (e) => `${e.id === 'elWeak' ? Math.floor(e.v) : Math.round(e.v)}${e.u}`; // 属性の弱みは続くラウンド(戦いと同じ切り捨て) // 出す所だけ整数に丸める(計算は小数のまま・窓口 12/14)
 const BeatQuestFxChips = ({ fx }) => <span className="mhqb-fxs">{fx.map((e) => <i key={e.id} className={`mhqb-fxc${e.side === 'foe' ? ' foe' : ''}`}>{e.s}</i>)}</span>;
 const BeatQuestTechInfo = ({ t, sp, lv, on, full, onToggle }) => {
   const sel = on.includes(t.id), stars = beatQuestTechStars(t), rank = beatQuestTechRank(t); // 技はレベルで覚えない(r1213-001 追記1・2)
