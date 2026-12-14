@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: faddf1a836c0d371
+// source-sha256: ef27b12466e1deb3
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -81274,6 +81274,11 @@ const BEAT_QUEST_BATTLE_CSS = `
 @media (max-width:359px){.mhqb-tsheet.tech .mhqb-tech small .hb{display:none}}
 .mhqb-tsheet.tech .mhqb-tech.locked{opacity:.55;box-shadow:none}
 .mhqb-tsheet.tech .mhqb-tech.look{background:#2a2350}
+.mhqb-fxs{display:flex;gap:4px;flex-wrap:nowrap;overflow:hidden;min-height:16px}
+.mhqb-fxc{display:inline-block;flex:none;font-style:normal;font-size:10px;font-weight:900;line-height:16px;padding:0 4px;border-radius:4px;white-space:nowrap;background:#6ee7b7;color:#064e3b}
+.mhqb-fxc.foe{background:#c4b5fd;color:#2e1065}
+.mhqb-tsheet .info dd .mhqb-fxc{margin-right:6px;vertical-align:1px}
+.mhqb-tsheet .info dd b.dots{letter-spacing:1px;color:#fde047}
 .mhqb-tsheet.tech{min-height:min(640px,calc(var(--mh-vh) - 190px))}
 .mhqb-tsheet .info{display:flex;flex-direction:column;gap:6px;padding:12px;border-radius:14px;border:1px solid #3b3566;background:#141a36}
 .mhqb-tsheet .info .nm{display:flex;align-items:baseline;gap:8px;min-width:0}
@@ -82090,6 +82095,7 @@ const BeatQuestEl = ({
   el: el,
   size: s ? 16 : 20
 });
+const beatQuestFxLogText = last => last && Array.isArray(last.fx) && last.fx.length ? `・${last.fx.map(id => (BEAT_QUEST_TECH_FX[id] || {}).name).filter(Boolean).join('・')}` : '';
 const beatQuestMarksOf = (m, foe = false) => {
   const out = [];
   if (!foe) {
@@ -82751,7 +82757,7 @@ const BeatQuestBattleView = ({
   }))), showLog && last ? React.createElement("p", {
     "data-beat-quest-log": true,
     className: `mhqb-log ${last.k}`
-  }, last.k === 'rest' ? `${nameOf(b.members[last.i])}はガッツをためた(+${last.v})` : last.k === 'heal' ? `「${last.tech}」 成績 ${last.rate}% → ${beatQuestSupportLogText(last)}` : last.k === 'ally' ? `${last.crit ? '会心! ' : ''}「${last.tech}」 成績 ${last.rate}% → ${last.v.toLocaleString()} ダメージ${last.drain ? '・敵を弱らせた' : ''}${last.streak ? `・連打 ${last.streak}` : ''}` : last.pre ? `${beatQuestPreLogText(b.log)}・防御せずに「${last.tech}」で ${last.v} ダメージを受けた` : `${last.drained ? '弱った' : ''}「${last.tech}」を ${last.rate}% 防いだ → ${last.v} ダメージを受けた`) : null)), panel);
+  }, last.k === 'rest' ? `${nameOf(b.members[last.i])}はガッツをためた(+${last.v})` : last.k === 'heal' ? `「${last.tech}」 成績 ${last.rate}% → ${beatQuestSupportLogText(last)}${beatQuestFxLogText(last)}${last.burn ? `・火傷 ${last.burn}` : ''}` : last.k === 'ally' ? `${last.crit ? '会心! ' : ''}「${last.tech}」 成績 ${last.rate}% → ${last.v.toLocaleString()} ダメージ${beatQuestFxLogText(last)}${last.streak ? `・連打 ${last.streak}` : ''}${last.burn ? `・火傷 ${last.burn}` : ''}` : last.pre ? `${beatQuestPreLogText(b.log)}・防御せずに「${last.tech}」で ${last.v} ダメージを受けた` : `${last.drained ? '弱った' : ''}「${last.tech}」を ${last.rate}% 防いだ → ${last.v} ダメージを受けた${last.burn ? `・火傷 ${last.burn}` : ''}`) : null)), panel);
 };
 const BEAT_QUEST_BACK_ORBS = 6,
   BEAT_QUEST_BACK_NUMS = 4;
@@ -83423,13 +83429,29 @@ const beatQuestHabitText = habit => ({
   sure: 'GREAT や GOOD でも成績が落ちにくい',
   crit: `MARVELOUS が${Math.round(BEAT_QUEST_CRIT_MARV * 100)}%以上なら、ダメージが${BEAT_QUEST_FORMULA.crit}倍`,
   heavy: 'ダメージが1.2倍',
-  drain: '成績が60%以上なら、次の敵の技が弱まる',
+  drain: 'すべる音とジグザグの多い譜面',
   eco: '使うガッツが半分'
 })[habit] || '';
 const beatQuestGutsText = () => `使うと減り、ターンごとに${BEAT_QUEST_GUTS_REGEN}戻る`;
 const BEAT_QUEST_RANK_TEXT = Object.freeze(['', 'うまく叩けなくても強い', 'うまく叩けなくても強め', '成績で強さが変わる', 'うまく叩くほど強い', 'うまく叩かないと弱い']);
+const beatQuestFxRarityName = t => ({
+  N: 'ふつう',
+  U: 'レア',
+  R: 'エピック',
+  L: '伝説'
+})[t && t.rarity] || 'ふつう';
+const beatQuestFxNumText = e => `${Math.round(e.v)}${e.u}`;
+const BeatQuestFxChips = ({
+  fx
+}) => React.createElement("span", {
+  className: "mhqb-fxs"
+}, fx.map(e => React.createElement("i", {
+  key: e.id,
+  className: `mhqb-fxc${e.side === 'foe' ? ' foe' : ''}`
+}, e.s)));
 const BeatQuestTechInfo = ({
   t,
+  sp,
   lv,
   on,
   full,
@@ -83438,6 +83460,9 @@ const BeatQuestTechInfo = ({
   const sel = on.includes(t.id),
     stars = beatQuestTechStars(t),
     rank = beatQuestTechRank(t);
+  const fx = beatQuestTechEffects(t, {
+    sp
+  });
   const label = sel ? on.length > 1 ? '外す' : '最後の1つ' : full ? '外してから付ける' : '付ける';
   return React.createElement("div", {
     "data-beat-quest-tech-info": true,
@@ -83448,7 +83473,15 @@ const BeatQuestTechInfo = ({
     className: "num"
   }, t.power)), React.createElement("dt", null, "型"), React.createElement("dd", null, React.createElement("b", null, BEAT_QUEST_HABIT_NAME[t.habit] || '—'), beatQuestHabitText(t.habit)), React.createElement("dt", null, "ガッツ"), React.createElement("dd", null, React.createElement("b", {
     className: "num"
-  }, beatQuestTechCost(t)), beatQuestGutsText()), React.createElement("dt", null, "ランク", rank), React.createElement("dd", null, BEAT_QUEST_RANK_TEXT[rank] || '')), React.createElement(PlateButton, {
+  }, beatQuestTechCost(t)), beatQuestGutsText()), fx.map((e, k) => React.createElement(React.Fragment, {
+    key: e.id
+  }, React.createElement("dt", null, k === 0 ? `効果${t.from === 'weapon' ? `(${beatQuestFxRarityName(t)})` : ''}` : ''), React.createElement("dd", null, React.createElement("i", {
+    className: `mhqb-fxc${e.side === 'foe' ? ' foe' : ''}`
+  }, e.s), React.createElement("b", {
+    className: "num"
+  }, beatQuestFxNumText(e)), e.turns ? `${e.turns}ラウンド・` : '', e.text))), React.createElement("dt", null, "熟練"), React.createElement("dd", null, t.from === 'weapon' ? React.createElement(React.Fragment, null, React.createElement("b", {
+    className: "dots"
+  }, '●'.repeat(fx.length ? fx[0].mastery : 0), '○'.repeat(5 - (fx.length ? fx[0].mastery : 0))), "うまく叩くと効果が強くなる") : React.createElement(React.Fragment, null, React.createElement("b", null, "—"), "武器のわざだけ強くなる")), React.createElement("dt", null, "ランク", rank), React.createElement("dd", null, BEAT_QUEST_RANK_TEXT[rank] || '')), React.createElement(PlateButton, {
     thin: true,
     "data-beat-quest-tech-toggle": true,
     disabled: sel && on.length <= 1 || !sel && full,
@@ -83504,6 +83537,7 @@ const BeatQuestTechSheet = ({
     draggable: false
   }), React.createElement("b", null, x.name || beatQuestMonName(x.sp))))), focus ? React.createElement(BeatQuestTechInfo, {
     t: focus,
+    sp: m.sp,
     lv: lv,
     on: on,
     full: full,
@@ -83524,7 +83558,11 @@ const BeatQuestTechSheet = ({
       className: "wp"
     }, t.sub ? 'サブ' : '武器') : null), React.createElement("small", null, React.createElement("i", null, `ランク${beatQuestTechRank(t)}`), React.createElement("span", null, "威力 ", t.power), React.createElement("span", {
       className: "gt"
-    }, "ガッツ ", beatQuestTechCost(t))));
+    }, "ガッツ ", beatQuestTechCost(t))), React.createElement(BeatQuestFxChips, {
+      fx: beatQuestTechEffects(t, {
+        sp: m.sp
+      })
+    }));
   }))));
 };
 const BeatQuestBattle = ({
@@ -83724,7 +83762,11 @@ const BeatQuestBattle = ({
   }, React.createElement(BeatQuestFlames, {
     n: beatQuestHateFlames(mem.sp, t),
     size: 9
-  }))), React.createElement("small", {
+  }))), React.createElement(BeatQuestFxChips, {
+    fx: beatQuestTechEffects(t, {
+      sp: mem.sp
+    })
+  }), React.createElement("small", {
     className: "ds"
   }, beatQuestHabitText(t.habit)))), React.createElement("button", {
     type: "button",
