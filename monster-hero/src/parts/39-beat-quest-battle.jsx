@@ -71,6 +71,10 @@ const BEAT_QUEST_BATTLE_CSS = `
 .mhqb-tsheet.tech .mhqb-tech{display:flex;flex-direction:column;gap:2px;min-height:0}
 .mhqb-tsheet.tech .mhqb-tech b{display:block;height:2.6em;line-height:1.3;white-space:normal;word-break:auto-phrase;overflow-wrap:anywhere;overflow:hidden}
 .mhqb-tsheet.tech .mhqb-tech small i{font-style:normal;color:#cbd5e1;margin-right:4px}
+.mhqb-tsheet.tech .mhqb-tech small{display:flex;flex-wrap:wrap;column-gap:6px;row-gap:0}
+.mhqb-tsheet.tech .mhqb-tech small>*{white-space:nowrap}
+.mhqb-tsheet.tech .mhqb-tech small i{margin-right:0}
+.mhqb-tsheet.tech .mhqb-tech small .gt{color:#fde68a}
 .mhqb-tsheet.tech .mhqb-tech b em.wp{display:inline-block;flex:none;overflow:visible;margin-left:4px;padding:0 4px;border-radius:4px;background:#fbbf24;color:#1e1a36;font-style:normal;font-weight:900;font-size:10px;line-height:1.5;vertical-align:1px;white-space:nowrap}
 @media (max-width:359px){.mhqb-tsheet.tech .mhqb-tech small .hb{display:none}}
 .mhqb-tsheet.tech .mhqb-tech.locked{opacity:.55;box-shadow:none}
@@ -1197,7 +1201,7 @@ const BeatQuestRankSheet = ({ st, onClose }) => {
 
 // ── 技セットの窓(②)。3体を上で選び、覚えた技から4つまで付ける ──
 // 2026-12-13 社長「表示ずれたり技名が切れてたり。あと技の詳細とか…わからない」:
-//   札を押すとその技を「見ている技」にし、上の説明の札に 威力・型・ガッツ・★ を出す。付ける・外すは説明の札のボタンで
+//   札は ランク・威力・ガッツ(型は上の説明の札だけ)。札を押すとその技を「見ている技」にし、上の説明の札に 威力・型・ガッツ・★ を出す。付ける・外すは説明の札のボタンで
 //   (札を押すだけで付け外しすると、説明を見たいだけで外れてしまう)。技名は札を2行の高さにそろえて全部出す。
 //   窓の中身の高さは技の数によらず同じ(開くたび・3体を切り替えるたびに窓が上下しない)
 // 型の説明(ヘルプの「技の型」と同じ言葉)。ガッツ・★の説明は、技の出どころが変わっても使えるよう技から切り離しておく
@@ -1265,7 +1269,7 @@ const BeatQuestTechSheet = ({ party, equip = null, onClose }) => {
             return (
               <button key={t.id} type="button" className={`mhqb-tech${focus && focus.id === t.id ? ' look' : ''}`} aria-pressed={sel} onClick={() => setFocusId(t.id)}>
                 <b>{t.name}{t.from === 'weapon' ? <em className="wp">{t.sub ? 'サブ' : '武器'}</em> : null}</b>
-                <small><i>{`ランク${beatQuestTechRank(t)}`}</i><>威力 {t.power}<span className="hb">・{BEAT_QUEST_HABIT_NAME[t.habit] || ''}</span></></small>
+                <small><i>{`ランク${beatQuestTechRank(t)}`}</i><span>威力 {t.power}</span><span className="gt">ガッツ {beatQuestTechCost(t)}</span></small>
               </button>
             );
           })}

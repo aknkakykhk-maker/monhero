@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: f15b26858abffed6
+// source-sha256: b0d9423fca486be5
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -80724,6 +80724,10 @@ const BEAT_QUEST_BATTLE_CSS = `
 .mhqb-tsheet.tech .mhqb-tech{display:flex;flex-direction:column;gap:2px;min-height:0}
 .mhqb-tsheet.tech .mhqb-tech b{display:block;height:2.6em;line-height:1.3;white-space:normal;word-break:auto-phrase;overflow-wrap:anywhere;overflow:hidden}
 .mhqb-tsheet.tech .mhqb-tech small i{font-style:normal;color:#cbd5e1;margin-right:4px}
+.mhqb-tsheet.tech .mhqb-tech small{display:flex;flex-wrap:wrap;column-gap:6px;row-gap:0}
+.mhqb-tsheet.tech .mhqb-tech small>*{white-space:nowrap}
+.mhqb-tsheet.tech .mhqb-tech small i{margin-right:0}
+.mhqb-tsheet.tech .mhqb-tech small .gt{color:#fde68a}
 .mhqb-tsheet.tech .mhqb-tech b em.wp{display:inline-block;flex:none;overflow:visible;margin-left:4px;padding:0 4px;border-radius:4px;background:#fbbf24;color:#1e1a36;font-style:normal;font-weight:900;font-size:10px;line-height:1.5;vertical-align:1px;white-space:nowrap}
 @media (max-width:359px){.mhqb-tsheet.tech .mhqb-tech small .hb{display:none}}
 .mhqb-tsheet.tech .mhqb-tech.locked{opacity:.55;box-shadow:none}
@@ -82981,9 +82985,9 @@ const BeatQuestTechSheet = ({
       onClick: () => setFocusId(t.id)
     }, React.createElement("b", null, t.name, t.from === 'weapon' ? React.createElement("em", {
       className: "wp"
-    }, t.sub ? 'サブ' : '武器') : null), React.createElement("small", null, React.createElement("i", null, `ランク${beatQuestTechRank(t)}`), React.createElement(React.Fragment, null, "威力 ", t.power, React.createElement("span", {
-      className: "hb"
-    }, "・", BEAT_QUEST_HABIT_NAME[t.habit] || ''))));
+    }, t.sub ? 'サブ' : '武器') : null), React.createElement("small", null, React.createElement("i", null, `ランク${beatQuestTechRank(t)}`), React.createElement("span", null, "威力 ", t.power), React.createElement("span", {
+      className: "gt"
+    }, "ガッツ ", beatQuestTechCost(t))));
   }))));
 };
 const BeatQuestBattle = ({
