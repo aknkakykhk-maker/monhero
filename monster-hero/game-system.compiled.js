@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: a33e4f01ecf24384
+// source-sha256: 865e9cd83c876d8f
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -241601,6 +241601,12 @@ function AssistantLifeTownMap({
   const small = home.h < 500;
   const figH = home.h < 360 ? 30 : small ? 34 : 42;
   const keepPeople = home.h < 360;
+  const packSig = `${home.w}x${home.h}:${Object.entries(at).map(([p, list]) => `${p}=${list.join('.')}`).join(';')}`;
+  const [packed, setPacked] = React.useState({
+    sig: '',
+    places: []
+  });
+  const packedNow = packed.sig === packSig ? packed.places : [];
   React.useLayoutEffect(() => {
     const S = sceneRef.current;
     if (!S) return undefined;
@@ -241670,42 +241676,73 @@ function AssistantLifeTownMap({
           bottom: y + h
         });
       }
-      for (const c of S.querySelectorAll('[data-assistant-life-map-crowd]')) {
-        const k = c.getAttribute('data-assistant-life-map-crowd');
-        const anchor = S.querySelector(`[data-assistant-life-map-place="${k}"]`);
-        if (!anchor || anchor.hasAttribute('data-assistant-life-map-town')) continue;
-        const a = rel(tagOf(anchor).getBoundingClientRect());
-        let q = null;
-        for (const sc of keepPeople ? [1] : [1, 0.8, 0.66]) {
-          const w = c.offsetWidth * sc,
-            h = c.offsetHeight * sc,
-            cx = (a.left + a.right) / 2,
-            cy = (a.top + a.bottom) / 2;
-          const box = (l, t) => ({
-            left: l,
-            top: t,
-            right: l + w,
-            bottom: t + h,
-            width: w,
-            height: h
-          });
-          const clampX = l => Math.max(3, Math.min(W - 3 - w, l));
-          const cands = [];
-          for (const s of [0, -24, 24, -48, 48, -72, 72, -96, 96]) {
-            cands.push(box(clampX(cx - w / 2 + s), a.top - h - 1));
-            cands.push(box(clampX(cx - w / 2 + s), a.bottom + 1));
+      const crowdEls = [...S.querySelectorAll('[data-assistant-life-map-crowd]')];
+      const byMany = crowdEls.map((el, i) => ({
+        el,
+        i
+      })).sort((x, y) => y.el.children.length - x.el.children.length || x.i - y.i).map(x => x.el);
+      const obsBase = obs.slice();
+      let packNow = [];
+      const layCrowds = list => {
+        obs.length = 0;
+        obs.push(...obsBase);
+        packNow = [];
+        let bad = 0;
+        for (const c of list) {
+          const k = c.getAttribute('data-assistant-life-map-crowd');
+          const anchor = S.querySelector(`[data-assistant-life-map-place="${k}"]`);
+          if (!anchor || anchor.hasAttribute('data-assistant-life-map-town')) continue;
+          const a = rel(tagOf(anchor).getBoundingClientRect());
+          let q = null;
+          for (const sc of keepPeople ? [1] : [1, 0.8, 0.66]) {
+            const w = c.offsetWidth * sc,
+              h = c.offsetHeight * sc,
+              cx = (a.left + a.right) / 2,
+              cy = (a.top + a.bottom) / 2;
+            const box = (l, t) => ({
+              left: l,
+              top: t,
+              right: l + w,
+              bottom: t + h,
+              width: w,
+              height: h
+            });
+            const clampX = l => Math.max(3, Math.min(W - 3 - w, l));
+            const cands = [];
+            const shifts = [0, -24, 24, -48, 48, -72, 72, -96, 96];
+            for (let d = 104; d <= 144; d += 8) shifts.push(-d, d);
+            for (const s of shifts) {
+              cands.push(box(clampX(cx - w / 2 + s), a.top - h - 1));
+              cands.push(box(clampX(cx - w / 2 + s), a.bottom + 1));
+            }
+            for (const s of [0, -16, 16, -32, 32, -48, 48]) {
+              cands.push(box(a.right + 2, cy - h / 2 + s));
+              cands.push(box(a.left - w - 2, cy - h / 2 + s));
+            }
+            q = cands.find(x => free(x) && soft.every(o => !hit(x, o))) || best(cands);
+            setScale(c, sc);
+            if (free(q)) break;
           }
-          for (const s of [0, -16, 16, -32, 32, -48, 48]) {
-            cands.push(box(a.right + 2, cy - h / 2 + s));
-            cands.push(box(a.left - w - 2, cy - h / 2 + s));
-          }
-          q = cands.find(x => free(x) && soft.every(o => !hit(x, o))) || best(cands);
-          setScale(c, sc);
-          if (free(q)) break;
+          if (keepPeople && !free(q) && c.children.length >= 3 && c.children.length <= 4) packNow.push(k);
+          if (!free(q)) bad++;
+          put(c, q.left, q.top);
+          obs.push(q);
         }
-        put(c, q.left, q.top);
-        obs.push(q);
+        return bad;
+      };
+      const badA = layCrowds(crowdEls);
+      if (badA > 0) {
+        const badB = layCrowds(byMany);
+        if (badB >= badA) layCrowds(crowdEls);
       }
+      if (packNow.length) setPacked(prev => {
+        const base = prev.sig === packSig ? prev.places : [];
+        const add = packNow.filter(x => !base.includes(x));
+        return add.length ? {
+          sig: packSig,
+          places: [...base, ...add]
+        } : prev;
+      });
       const towns = [...S.querySelectorAll('[data-assistant-life-map-town]')].map(el => ({
         el,
         k: el.getAttribute('data-assistant-life-map-place')
@@ -241987,7 +242024,7 @@ function AssistantLifeTownMap({
   const crowd = place => {
     const who = at[place] || [];
     if (!who.length) return null;
-    const many = who.length > 4;
+    const many = who.length > 4 || keepPeople && who.length >= 3 && packedNow.includes(place);
     return React.createElement("div", {
       key: `c-${place}`,
       className: "absolute z-[6] flex items-end",
