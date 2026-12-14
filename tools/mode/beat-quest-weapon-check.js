@@ -21,7 +21,7 @@ this.Z = { BEAT_QUEST_WEAPONS_KEY, BEAT_QUEST_WIELD_KEY, BEAT_QUEST_WEAPON_FORMS
   beatQuestNormalizeWeapon, beatQuestNormalizeWeapons, beatQuestNormalizeWield, beatQuestWieldOf, beatQuestWeaponName, beatQuestTechDan, beatQuestTechCost,
   beatQuestTurnStart, beatQuestTurnApply, BEAT_QUEST_WIELD_SUB_KEY, BEAT_QUEST_SUB, beatQuestNormalizeWieldSub, beatQuestSubOf, beatQuestSubTech, beatQuestSubFx, beatQuestTechById, beatQuestLoadout, beatQuestTechsOf, beatQuestTechStars, BEAT_QUEST_TECH_MAX,
   beatQuestWeaponState, beatQuestWeaponsForSave, beatQuestWieldApply, beatQuestSubApply, beatQuestWeaponsAddFromLog, BEAT_QUEST_WEAPON_TECH_RE,
-  BEAT_QUEST_WEAPON_DROP, beatQuestLearnedTechs, beatQuestWeaponRankOf, beatQuestWeaponStem, BEAT_QUEST_TECH_KINDS, BEAT_QUEST_NEW_TECHS, beatQuestTechSort, beatQuestTechRank, beatQuestSupportOf, beatQuestWeaponDropOf, beatQuestIsWeaponDrop, beatQuestWeaponDropRoll, beatQuestWeaponFromDrop };`, ctx);
+  BEAT_QUEST_WEAPON_DROP, beatQuestLearnedTechs, beatQuestWeaponRankOf, beatQuestWeaponStem, BEAT_QUEST_TECH_KINDS, BEAT_QUEST_NEW_TECHS, beatQuestTechSort, beatQuestTechRank, beatQuestSupportOf, beatQuestWeaponDropOf, beatQuestIsWeaponDrop, beatQuestWeaponDropRoll, beatQuestWeaponFromDrop, beatQuestMemberWeaponTechs, beatQuestTechSaveId };`, ctx);
 const Z = ctx.Z;
 const same = (x, y) => JSON.stringify(x) === JSON.stringify(y);
 const rng = (seed) => { let a = seed >>> 0; return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; };
@@ -124,6 +124,12 @@ ok('次の段まで 20 × いまの段', Z.beatQuestMasteryNeed(1) === 20 && Z.b
     ok('武器の技で攻撃でき、記録に技の id・成績・フルコンボが残る(熟練に使う)', l.k === 'ally' && l.id === 'wq:wb1:n' && l.v > 0 && l.rate === 97 && l.full === true, JSON.stringify(l)); }
   const st2 = Z.beatQuestTurnStart({ party, boss, tier: 3, equip: { gear: { items: [] }, loadout: {}, weapons, wield: {} } });
   ok('武器を外すと武器の技は外れる(残りは今の付け方)', same(st2.members[0].techs, ['sk-0414']));
+  // 技セットの窓は、戦いと同じ武器のわざを候補にする(#9983 の残り・ミハリの気づき)
+  const eq = { gear: { items: [] }, loadout: {}, weapons, wield }, sheetWt = Z.beatQuestMemberWeaponTechs(eq, 'Mocchi', 'Mocchi');
+  ok('技セットの窓: 武器のわざが戦いと同じ', same(sheetWt.map((t) => t.id), Object.keys(m.wt)), sheetWt.map((t) => t.id).join());
+  ok('技セットの窓: 付けて見える4つが戦いと同じ', same(Z.beatQuestLoadout('Mocchi', m.lv, party.techs.Mocchi, sheetWt).map((t) => t.id), m.techs));
+  const wu = sheetWt.find((t) => t.id === 'wq:wb1:u'), ownU = Z.beatQuestTechsOf('Mocchi').find((t) => t.name === wu.name);
+  ok('技セットの窓: 同じ名前の武器のわざは自身のわざの id で残す(武器を外すと自身のわざに戻る)', Z.beatQuestTechSaveId('Mocchi', sheetWt, wu) === ownU.id && Z.beatQuestTechSaveId('Mocchi', sheetWt, sheetWt.find((t) => t.id === 'wq:wb1:f')) === 'wq:wb1:f');
   const lv1 = Z.beatQuestLoadout('Mocchi', 1, null), big = Z.beatQuestTechsOf('Mocchi').find((t) => t.rank === 5);
   ok('自動で付くのは今までどおりの強さ(遠征の釣り合いを変えない)', lv1.length >= 1 && lv1.every((t) => t.rank === 1), lv1.map((t) => t.name).join());
   ok('自分で選べば Lv.1 でも大技を付けられる', Z.beatQuestLoadout('Mocchi', 1, [big.id]).map((t) => t.id)[0] === big.id); }

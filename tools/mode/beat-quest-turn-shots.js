@@ -16,6 +16,7 @@ const SIZES = String(argOf('--sizes', '390x844')).split(',').map((s) => s.split(
 const SCENE = args.includes('--scene'); // 戻ってからの攻撃の場面を動画に入れる(演出の前後を比べる)
 const RANK = args.includes('--rank'); // ランキングの窓を撮る(見本の順位を返す)
 const DROPFULL = args.includes('--drop-full'); // 持ち物60個で落とし物の画面を撮る(いっぱいのときの扱い)
+const SHEETW = args.includes('--sheet-weapon'); // --sheet と一緒に: 撮るブラウザの中だけで1体目に武器を持たせ、技セットの窓に武器のわざが出るのを撮る
 const GACTS = args.includes('--guard-acts'); // 防ぐ番の行動(支援・回復のわざ・何もしない・社長 12/14)を撮る: 撮るブラウザの中だけで、杖(回復)と鈴(ガッツ)のわざを2体に持たせる
 const DROPWPN = args.includes('--drop-weapon'); // 倒した敵の専用武器が候補に入った落とし物の画面(段4)を撮り、受け取る
 const FOE = argOf('--foe', ''); // 1戦目の敵の種族(例 Eiki)。手下戦の曲を撮るとき
@@ -154,6 +155,9 @@ const HANDS = ([from, notesIn]) => {
       if (!state && RUN) await shot(page, 'entry-quest', 2.4);
       if (!state && SHEET) {
         await shot(page, 'quest', 0);
+        if (SHEETW) await page.evaluate(() => { const s = BEAT_QUEST_STORE.get(), m = s.party.members[0], key = beatQuestMemberKey(m);
+          const w = beatQuestWeaponMake({ uid: 'shotwpn', sp: m.sp, form: 'bow', rarity: 'U' }, () => 0);
+          return BEAT_QUEST_STORE.update(() => ({ weapons: { ...(s.weapons || {}), items: [...((s.weapons && s.weapons.items) || []), w] }, wield: { ...(s.wield || {}), [key]: w.uid } })); });
         await page.evaluate(() => document.querySelector('[data-beat-quest-techs-open]').click());
         await page.waitForSelector('[data-beat-quest-tech-sheet]', { timeout: 15000 });
         await shot(page, 'tech-sheet', 0, true);

@@ -856,6 +856,17 @@ const beatQuestMemberEquipFx = (equip, key, sp) => {
   if (subs.length) for (const [k, v] of Object.entries(beatQuestSubFx(subs))) if (v) fx[k] = (fx[k] || 0) + v;
   return { fx, wpn, subs };
 };
+// 持っている武器のわざ(メインの全部 + サブ1本につき選んだ1つ)。戦い(beatQuestTurnStart)と技セットの窓(BeatQuestTechSheet)で同じ物を使う
+//   (窓と戦いで候補がずれないように・#9983 の残り)
+const beatQuestWeaponTechsFor = (wpn, subs) => [...(wpn ? beatQuestWeaponTechs(wpn) : []), ...(Array.isArray(subs) ? subs : []).map((x) => beatQuestSubTech(x.w, x.s)).filter(Boolean)];
+const beatQuestMemberWeaponTechs = (equip, key, sp) => { const { wpn, subs } = beatQuestMemberEquipFx(equip, key, sp); return beatQuestWeaponTechsFor(wpn, subs); };
+// 保存する技の id。武器のわざで、その子自身に同じ名前のわざがある物は自身のわざの id で残す(武器を外したら自身のわざに戻る・r1213-001 追記41)
+const beatQuestTechSaveId = (sp, extra, t) => {
+  if (!t || t.from !== 'weapon') return t && t.id;
+  if (beatQuestExtraTechs(extra).filter((x) => x.name === t.name).length !== 1) return t.id;
+  const o = beatQuestTechsOf(sp).find((x) => x.name === t.name);
+  return o ? o.id : t.id;
+};
 // equip … { gear, loadout }(装備・③)。無ければ装備なし
 const beatQuestTurnStart = ({ party, boss, tier = 2, carry = null, equip = null }) => {
   const members = party.members.map((m, i) => {
@@ -864,7 +875,7 @@ const beatQuestTurnStart = ({ party, boss, tier = 2, carry = null, equip = null 
     const st = Number.isFinite(st0.pow) ? st0 : { ...st0, ...beatQuestStatsAt(m.sp, st0.lv || 1) };
     const key = typeof beatQuestMemberKey === 'function' ? beatQuestMemberKey(m) : m.sp;
     const { fx, wpn, subs } = beatQuestMemberEquipFx(equip, key, m.sp);
-    const wt = [...(wpn ? beatQuestWeaponTechs(wpn) : []), ...subs.map((x) => beatQuestSubTech(x.w, x.s)).filter(Boolean)];
+    const wt = beatQuestWeaponTechsFor(wpn, subs);
     const sx = beatQuestStatsWithFx(st, fx);
     const atk = sx.atk, hpMax = sx.hp;
     const c = Array.isArray(carry) && carry[i] && Number.isFinite(carry[i].hp) ? Math.max(0, Math.min(hpMax, Math.round(carry[i].hp))) : hpMax;

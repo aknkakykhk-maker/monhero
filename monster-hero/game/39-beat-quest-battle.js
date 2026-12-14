@@ -62,6 +62,7 @@ const BEAT_QUEST_BATTLE_CSS = `
 .mhqb-tsheet.tech .mhqb-tech{display:flex;flex-direction:column;gap:2px;min-height:0}
 .mhqb-tsheet.tech .mhqb-tech b{display:block;height:2.6em;line-height:1.3;white-space:normal;word-break:auto-phrase;overflow-wrap:anywhere;overflow:hidden}
 .mhqb-tsheet.tech .mhqb-tech small i{font-style:normal;color:#cbd5e1;margin-right:4px}
+.mhqb-tsheet.tech .mhqb-tech small em.wp{font-style:normal;font-weight:900;font-size:10px;color:#1e1a36;background:#fbbf24;border-radius:4px;padding:0 4px;margin-right:4px}
 @media (max-width:359px){.mhqb-tsheet.tech .mhqb-tech small .hb{display:none}}
 .mhqb-tsheet.tech .mhqb-tech.locked{opacity:.55;box-shadow:none}
 .mhqb-tsheet.tech .mhqb-tech.look{background:#2a2350}
@@ -2253,23 +2254,28 @@ const BeatQuestTechInfo = ({
 };
 const BeatQuestTechSheet = ({
   party,
+  equip = null,
   onClose
 }) => {
   const [slot, setSlot] = React.useState(0);
   const m = party.members[slot] || party.members[0];
   const lv = beatQuestLevelOf(m.exp, m.aw).lv;
   const key = beatQuestMemberKey(m);
-  const on = beatQuestLoadout(m.sp, lv, party.techs && party.techs[key]).map(t => t.id);
-  const all = [...beatQuestTechsOf(m.sp)].sort((a, b) => a.rank - b.rank || a.power - b.power);
+  const wt = equip && typeof beatQuestMemberWeaponTechs === 'function' ? beatQuestMemberWeaponTechs(equip, key, m.sp) : [];
+  const on = beatQuestLoadout(m.sp, lv, party.techs && party.techs[key], wt).map(t => t.id);
+  const all = [...beatQuestLearnedTechs(m.sp, lv, wt)].sort((a, b) => a.rank - b.rank || a.power - b.power);
+  const save = list => beatQuestSetTechs(key, list.map(id => beatQuestTechSaveId(m.sp, wt, all.find(x => x.id === id) || {
+    id
+  })));
   const [focusId, setFocusId] = React.useState(null);
   const focus = all.find(t => t.id === focusId) || all.find(t => on.includes(t.id)) || all[0];
   const full = on.length >= BEAT_QUEST_TECH_MAX;
   const toggle = t => {
     if (on.includes(t.id)) {
-      if (on.length > 1) void beatQuestSetTechs(key, on.filter(x => x !== t.id));
+      if (on.length > 1) void save(on.filter(x => x !== t.id));
       return;
     }
-    if (!full) void beatQuestSetTechs(key, [...on, t.id]);
+    if (!full) void save([...on, t.id]);
   };
   return React.createElement(ModalSheet, {
     title: "技セット",
@@ -2311,7 +2317,9 @@ const BeatQuestTechSheet = ({
       className: `mhqb-tech${focus && focus.id === t.id ? ' look' : ''}`,
       "aria-pressed": sel,
       onClick: () => setFocusId(t.id)
-    }, React.createElement("b", null, t.name), React.createElement("small", null, React.createElement("i", null, `ランク${beatQuestTechRank(t)}`), React.createElement(React.Fragment, null, "威力 ", t.power, React.createElement("span", {
+    }, React.createElement("b", null, t.name), React.createElement("small", null, React.createElement("i", null, `ランク${beatQuestTechRank(t)}`), t.from === 'weapon' ? React.createElement("em", {
+      className: "wp"
+    }, "武器") : null, React.createElement(React.Fragment, null, "威力 ", t.power, React.createElement("span", {
       className: "hb"
     }, "・", BEAT_QUEST_HABIT_NAME[t.habit] || ''))));
   }))));
