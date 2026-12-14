@@ -71,6 +71,7 @@ const BEAT_QUEST_BATTLE_CSS = `
 .mhqb-tsheet.tech .mhqb-tech{display:flex;flex-direction:column;gap:2px;min-height:0}
 .mhqb-tsheet.tech .mhqb-tech b{display:block;height:2.6em;line-height:1.3;white-space:normal;word-break:auto-phrase;overflow-wrap:anywhere;overflow:hidden}
 .mhqb-tsheet.tech .mhqb-tech small i{font-style:normal;color:#cbd5e1;margin-right:4px}
+.mhqb-tsheet.tech .mhqb-tech b .wp{display:inline-block;margin-left:4px;padding:0 4px;border:1px solid #fbbf24;border-radius:8px;color:#fde68a;font-size:10px;font-style:normal;line-height:1.4;vertical-align:1px}
 @media (max-width:359px){.mhqb-tsheet.tech .mhqb-tech small .hb{display:none}}
 .mhqb-tsheet.tech .mhqb-tech.locked{opacity:.55;box-shadow:none}
 .mhqb-tsheet.tech .mhqb-tech.look{background:#2a2350}
@@ -1263,7 +1264,7 @@ const BeatQuestTechSheet = ({ party, equip = null, onClose }) => {
             const sel = on.includes(t.id);
             return (
               <button key={t.id} type="button" className={`mhqb-tech${focus && focus.id === t.id ? ' look' : ''}`} aria-pressed={sel} onClick={() => setFocusId(t.id)}>
-                <b>{t.name}</b>
+                <b>{t.name}{t.from === 'weapon' ? <em className="wp">{t.sub ? 'サブ' : '武器'}</em> : null}</b>
                 <small><i>{`ランク${beatQuestTechRank(t)}`}</i><>威力 {t.power}<span className="hb">・{BEAT_QUEST_HABIT_NAME[t.habit] || ''}</span></></small>
               </button>
             );
