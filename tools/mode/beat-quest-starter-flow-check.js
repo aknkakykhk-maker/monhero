@@ -1,0 +1,179 @@
+#!/usr/bin/env node
+// ビートクエストの最初の相棒(社長 12/14・第2版OK)の流れを実際のブラウザで通し、止め絵を撮る。
+//   相棒を選んでいない端末で第1話 → 始まりの前半 → 相棒を選ぶ画面(30種・属性で絞る・ボタンで決める)→ 後半 → 相棒1体の戦い(敵 ×0.45)→
+//   第2話で1体目の仲間・第3話で2体目の仲間(3体そろうまで隊の入れ替えは閉じる)→ デバッグの「ビートクエストのセーブを消す」(消すキー・残すキー)
+//   node tools/mode/beat-quest-starter-flow-check.js                    … 確かめるだけ
+//   SHOT_DIR=<フォルダ> node tools/mode/beat-quest-starter-flow-check.js … 止め絵も撮る(縦 390×844。SHOT_W / SHOT_H で替える)
+//   保存は試しの端末の中だけ。共有の合計(Supabase)は空の返事にしてある(本番の表には触らない)
+const http = require('http'), path = require('path'), fs = require('fs');
+const seeds = require(path.resolve(__dirname, '..', 'boot/quiet-boot-seed'));
+const ROOT = path.resolve(__dirname, '..', '..');
+const PORT = 8967;
+const W = Number(process.env.SHOT_W) || 390, H = Number(process.env.SHOT_H) || 844;
+const SHOT_DIR = process.env.SHOT_DIR ? path.resolve(process.env.SHOT_DIR) : '';
+let failed = 0;
+const check = (name, ok, detail = '') => { console.log(`${ok ? 'OK' : 'NG'}: ${name}${detail ? ` — ${detail}` : ''}`); if (!ok) failed++; };
+const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.png': 'image/png', '.PNG': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.json': 'application/json', '.mp3': 'audio/mpeg' };
+const serve = () => new Promise((r) => { const s = http.createServer((req, res) => {
+  const f = path.join(ROOT, decodeURIComponent(req.url.split('?')[0]));
+  if (!f.startsWith(ROOT) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { res.writeHead(404); res.end(); return; }
+  res.writeHead(200, { 'Content-Type': TYPES[path.extname(f)] || 'application/octet-stream' }); fs.createReadStream(f).pipe(res); }); s.listen(PORT, () => r(s)); });
+(async () => {
+  let chromium;
+  try { ({ chromium } = require(path.join(ROOT, 'tools', 'node_modules', 'playwright'))); } catch (e) { try { ({ chromium } = require('playwright')); } catch (e2) { console.log('SKIP: playwright が入っていないので確かめられません'); process.exit(0); } }
+  const server = await serve();
+  const browser = await chromium.launch(fs.existsSync('/opt/pw-browsers/chromium') ? { executablePath: '/opt/pw-browsers/chromium' } : {});
+  if (SHOT_DIR) fs.mkdirSync(SHOT_DIR, { recursive: true });
+  const shot = async (page, name) => { if (!SHOT_DIR) return; await page.waitForTimeout(900); await page.screenshot({ path: path.join(SHOT_DIR, `starter-${name}-${W}x${H}.png`) }); };
+  try {
+    const ctx = await browser.newContext({ viewport: { width: W, height: H }, hasTouch: true, isMobile: W < 600, deviceScaleFactor: 1 });
+    const page = await ctx.newPage();
+    const errors = [];
+    page.on('pageerror', (e) => errors.push(String(e)));
+    page.on('console', (m) => { if (m.type() === 'error' && process.env.DBG) console.log('CONSOLE', m.text().slice(0, 300)); });
+    await page.route(/supabase\.co|functions\/v1/, (route) => route.fulfill({ status: 200, contentType: 'application/json', body: '[]' }));
+    await page.addInitScript(() => {
+      if (sessionStorage.getItem('mh_check_seeded')) return;
+      const put = (k, v) => localStorage.setItem(k, JSON.stringify(v));
+      put('mh_breeder_name', '検査ブリーダー'); put('mh_breeder_icon', 'Mocchi'); put('mh_onboarded', true); put('mh_tutorial_seen_v1', true);
+      put('mh_battle_tutorial_seen_v1', true); put('mh_battle_tutorial_guide_shown_v1', true); put('mh_masu_migrated', true);
+      put('mh_inherited_unique_level_compensation_v1', true); put('mh_inherited_unique_level_compensation_pending_v1', false); put('mh_first_battle_done_v1', true);
+      put('mh_rhythm_tutorial_seen_v1', true); put('mh_quick_rhythm_intro_seen_v1', true); put('mh_quick_rhythm_bg_seen_v1', true);
+      put('mh_monster_roster', ['Suezo', 'Golem', 'Tiger', 'Ham', 'Pixie', 'Monol', 'Oboro', 'Mocchi']);
+      localStorage.setItem('mh_beat_quest_preview_proto', '1');
+      localStorage.removeItem('mh_beat_quest_starter_v1'); // 相棒をまだ選んでいない端末
+      localStorage.removeItem('mh_beat_quest_story_v1');
+    });
+    await page.addInitScript(seeds.eventStorySeed()); await page.addInitScript(seeds.updateNoticeSeed());
+    await page.addInitScript(seeds.loginBonusDoneSeed()); await page.addInitScript(seeds.oneTimeNoticeSeed());
+    await page.addInitScript(() => { sessionStorage.setItem('mh_check_seeded', '1'); });
+    const clickText = (s) => page.evaluate((src) => { const rx = new RegExp(src); const x = [...document.querySelectorAll('button')].find((b) => b.offsetParent && rx.test((b.innerText || '').replace(/\s+/g, ' ').trim()) && !b.closest('[data-event-story]')); if (!x) return false; x.click(); return true; }, s);
+    await page.goto(`http://localhost:${PORT}/monster-hero/index.html`, { waitUntil: 'domcontentloaded' });
+    for (let i = 0; i < 80; i++) {
+      if (await page.locator('.mh-home-player').count()) break;
+      await page.getByRole('button', { name: /TAP TO START|トップ画面へ進む/ }).first().click({ timeout: 800 }).catch(() => {});
+      await page.waitForTimeout(500);
+    }
+    for (let i = 0; i < 10; i++) { if (!(await clickText('^(確認|受け取る|閉じる|OK|あとで読む|この助手にする|(?:分|わ)かった！?)$'))) break; await page.waitForTimeout(400); }
+    // モンヒロビート → モード選び(ビートダンジョン) → クエスト
+    await page.evaluate(() => document.querySelector('[data-home-fac="rhythm"]')?.click());
+    for (let i = 0; i < 30 && !(await page.locator('[data-rhythm-mode-hub]').count()); i++) await page.waitForTimeout(300);
+    await page.evaluate(() => document.querySelector('[data-rhythm-mode-hub]')?.click());
+    for (let i = 0; i < 30 && !(await page.locator('[data-rhythm-hub-quest]').count()); i++) await page.waitForTimeout(300);
+    await page.evaluate(() => document.querySelector('[data-rhythm-hub-quest]')?.click());
+    for (let i = 0; i < 30 && !(await page.locator('[data-beat-quest-story-open]').count()); i++) await page.waitForTimeout(300);
+
+    const skipStory = async () => { for (let i = 0; i < 20 && (await page.locator('[data-event-story]').count()); i++) { await page.evaluate(() => { const b = [...document.querySelectorAll('[data-event-story] button')].find((x) => /^スキップ/.test((x.textContent || '').trim())); if (b) b.click(); }); await page.waitForTimeout(300); } };
+    const storyText = async () => { let t = ''; for (let i = 0; i < 200; i++) { t += await page.evaluate(() => (document.querySelector('[data-event-story]') || {}).innerText || ''); const more = await page.evaluate(() => { const r = document.querySelector('[data-event-story]'); if (!r) return false; r.click(); return true; }); if (!more) break; await page.waitForTimeout(120); } return t; };
+    const waitFor = async (fn, n = 40) => { for (let i = 0; i < n; i++) { if (await page.evaluate(fn)) return true; await page.waitForTimeout(200); } return false; };
+    // 第1話 → 前半
+    await page.evaluate(() => document.querySelector('[data-beat-quest-story-open]')?.click());
+    await page.waitForTimeout(700);
+    await page.evaluate(async () => { document.querySelector('[data-beat-quest-story-ep="1"]')?.click(); await new Promise((r) => setTimeout(r, 100)); document.querySelector('[data-beat-quest-map-go]')?.click(); });
+    await waitFor(() => !!document.querySelector('[data-event-story]'));
+    check('① 相棒を選んでいない端末で第1話を始めると、始まりの前半(bq_ch1_ep1_pre)が流れる', await page.locator('[data-event-story="bq_ch1_ep1_pre"]').count() === 1);
+    const preLines = await page.evaluate(() => beatQuestLiveStoryOf('bq_ch1_ep1_pre').script);
+    check('① 前半は選ぶ行(タクト「好きに選んでください」)で終わり、相棒の名前の行は無い', preLines.length > 10 && !!preLines[preLines.length - 1].pickHere && !preLines.some((l) => l.need === 'pick'));
+    check('① 前半に「マスモンたち」の台詞が無い(選ぶ前)', !preLines.some((l) => /マスモンたち/.test(l.t || '')));
+    await skipStory();
+    await waitFor(() => !!document.querySelector('[data-beat-quest-starter]'));
+    check('② 前半を閉じると相棒を選ぶ画面が出る', await page.locator('[data-beat-quest-starter]').count() === 1);
+    check('② 一覧は30種(ジャックはいない)', await page.locator('[data-beat-quest-starter-card]').count() === 30 && await page.locator('[data-beat-quest-starter-card="Jack"]').count() === 0);
+    check('② 選ぶまで「この相棒と行く」は押せない', await page.evaluate(() => document.querySelector('[data-beat-quest-starter-go]').disabled));
+    await shot(page, '1-pick');
+    await page.evaluate(() => document.querySelector('[data-beat-quest-starter-card="Mocchi"]')?.click());
+    await page.waitForTimeout(300);
+    await shot(page, '2-pick-mocchi');
+    await page.evaluate(() => document.querySelector('[data-beat-quest-starter-el] [data-beat-quest-pick-el-item="water"]')?.click());
+    await page.waitForTimeout(300);
+    const water = await page.evaluate(() => [...document.querySelectorAll('[data-beat-quest-starter-card]')].map((b) => [b.getAttribute('data-beat-quest-starter-card'), beatQuestSpeciesOf(b.getAttribute('data-beat-quest-starter-card')).el]));
+    check('② 水で絞ると水の子だけ(5種)', water.length === 5 && water.every((x) => x[1] === 'water'), water.map((x) => x[0]).join(' '));
+    await page.evaluate(() => document.querySelector('[data-beat-quest-starter-card="Undine"]')?.click());
+    await page.waitForTimeout(300);
+    check('② 札を押すと下の欄にその子(名前・必殺・強さ)が出て、ボタンが押せる', await page.evaluate(() => /ウンディーネ/.test(document.querySelector('[data-beat-quest-starter-sel]').innerText) && /必殺/.test(document.querySelector('[data-beat-quest-starter-sel]').innerText) && !document.querySelector('[data-beat-quest-starter-go]').disabled));
+    check('② 札を押しただけでは決まらない(まだ書かない)', await page.evaluate(() => !localStorage.getItem('mh_beat_quest_starter_v1') && !BEAT_QUEST_STORE.get().starter));
+    await shot(page, '3-pick-water');
+    { const w = await page.evaluate(() => { const g = document.querySelector('[data-beat-quest-starter]'); return { sw: g.scrollWidth, cw: g.clientWidth, doc: document.documentElement.scrollWidth, vw: innerWidth }; });
+      check('② 横にはみ出さない', w.sw <= w.cw + 1 && w.doc <= w.vw + 1, JSON.stringify(w)); }
+    await page.evaluate(() => document.querySelector('[data-beat-quest-starter-go]')?.click());
+    await waitFor(() => !!document.querySelector('[data-event-story="bq_ch1_ep1_post"]'));
+    check('③ 決めると後半(bq_ch1_ep1_post)が流れる', await page.locator('[data-event-story="bq_ch1_ep1_post"]').count() === 1);
+    const post = await page.evaluate(() => beatQuestLiveStoryOf('bq_ch1_ep1_post').script);
+    check('③ 後半は相棒の名前で話す({pick} が残らない)', post.some((l) => /ウンディーネ/.test(`${l.t || ''}${l.fxText || ''}`)) && !post.some((l) => /\{(pick|j1|j2|rest)\}/.test(`${l.t || ''}${l.fxText || ''}`)));
+    check('③ 後半の頭に背景と曲が付いている', !!(post[0] && post[0].bg && post[0].bgm), JSON.stringify({ bg: post[0] && post[0].bg, bgm: post[0] && post[0].bgm }));
+    check('③ 中庭に残った子は ライガー・スエゾー・モッチー', post.some((l) => /ライガーとスエゾーとモッチー/.test(l.fxText || '')));
+    await shot(page, '4-post');
+    const saved1 = await page.evaluate(() => ({ st: JSON.parse(localStorage.getItem('mh_beat_quest_starter_v1') || 'null'), party: (JSON.parse(localStorage.getItem('mh_beat_quest_party_v1') || 'null') || { members: [] }).members.map((m) => m.sp) }));
+    check('③ 新しいキーに相棒が残る', !!saved1.st && saved1.st.v === 1 && saved1.st.pick === 'Undine' && saved1.st.joined.length === 0, JSON.stringify(saved1.st));
+    check('③ 隊は 相棒・スエゾー・モッチー(水の相棒なので水のライガーは入らない)', saved1.party.join(',') === 'Undine,Suezo,Mocchi', saved1.party.join(','));
+    await skipStory();
+    await waitFor(() => !!(BEAT_QUEST_STORE.get().battle && BEAT_QUEST_STORE.get().battle.run));
+    const b1 = await page.evaluate(() => { const b = BEAT_QUEST_STORE.get().battle; const full = beatQuestFoeStats(b.run.foes[0], b.tier); return { story: b.run.story, members: b.members.map((m) => m.sp), hp: b.foe.hpMax, full: full.hpMax }; });
+    check('④ 第1話の戦いは相棒1体', b1.story === 1 && b1.members.join(',') === 'Undine', JSON.stringify(b1));
+    check('④ 敵の体力は ×0.45', Math.abs(b1.hp / b1.full - 0.45) < 0.01, `${b1.hp}/${b1.full}`);
+    await page.waitForTimeout(1500);
+    await shot(page, '5-battle-1');
+    // 勝ったことにして閉じる → クエストの画面は相棒1体・入れ替えは開かない
+    await page.evaluate(async () => { await beatQuestStoryMark('cleared', 1); beatQuestTurnClose(); });
+    await page.waitForTimeout(800);
+    await page.evaluate(() => { const b = [...document.querySelectorAll('button')].find((x) => /クエストへ/.test(`${x.getAttribute('aria-label') || ''}${x.textContent || ''}`)); if (b) b.click(); });
+    await page.waitForTimeout(600);
+    const slots = await page.evaluate(() => document.querySelectorAll('[data-beat-quest-slot]').length);
+    check('⑤ 3体そろうまで、クエストの画面の隊は入った子だけ', slots === 1, `${slots}体`);
+    if (slots) { await page.evaluate(() => document.querySelector('[data-beat-quest-slot]').click()); await page.waitForTimeout(500);
+      check('⑤ 3体そろうまで、隊の入れ替えの窓は開かない', await page.locator('[data-beat-quest-pick]').count() === 0); }
+    await shot(page, '6-quest-locked');
+    // 第2話 → 1体目の仲間
+    await page.evaluate(() => { void beatQuestStoryBegin(2, 2); });
+    await waitFor(() => !!document.querySelector('[data-event-story="bq_ch1_ep2_start"]'));
+    const ep2 = await page.evaluate(() => beatQuestLiveStoryOf('bq_ch1_ep2_start').script.map((l) => `${l.t || ''}${l.fxText || ''}`).join('\n'));
+    check('⑥ 第2話の始まりに1体目の仲間(スエゾー)が入る行', /スエゾーが仲間に加わった/.test(ep2));
+    await skipStory();
+    await waitFor(() => !!(BEAT_QUEST_STORE.get().battle && BEAT_QUEST_STORE.get().battle.run && BEAT_QUEST_STORE.get().battle.run.story === 2));
+    const b2 = await page.evaluate(() => ({ st: BEAT_QUEST_STORE.get().starter, members: BEAT_QUEST_STORE.get().battle.members.map((m) => m.sp) }));
+    check('⑥ 第2話の戦いは2体(相棒・スエゾー)・キーに入った仲間が残る', b2.members.join(',') === 'Undine,Suezo' && b2.st.joined.join(',') === 'Suezo', JSON.stringify(b2));
+    await page.evaluate(async () => { await beatQuestStoryMark('cleared', 2); beatQuestTurnClose(); });
+    await page.waitForTimeout(600);
+    // 第3話 → 2体目・3体そろう
+    await page.evaluate(() => { void beatQuestStoryBegin(3, 2); });
+    await waitFor(() => !!document.querySelector('[data-event-story="bq_ch1_ep3_start"]'));
+    const ep3 = await page.evaluate(() => beatQuestLiveStoryOf('bq_ch1_ep3_start').script.map((l) => `${l.t || ''}${l.fxText || ''}`).join('\n'));
+    check('⑦ 第3話の始まりに2体目の仲間(モッチー)が入る行', /モッチーが仲間に加わった/.test(ep3));
+    await skipStory();
+    await waitFor(() => !!(BEAT_QUEST_STORE.get().battle && BEAT_QUEST_STORE.get().battle.run && BEAT_QUEST_STORE.get().battle.run.story === 3));
+    const b3 = await page.evaluate(() => ({ st: BEAT_QUEST_STORE.get().starter, members: BEAT_QUEST_STORE.get().battle.members.map((m) => m.sp), hp: BEAT_QUEST_STORE.get().battle.foe.hpMax, full: beatQuestFoeStats(BEAT_QUEST_STORE.get().battle.run.foes[0], BEAT_QUEST_STORE.get().battle.tier).hpMax }));
+    check('⑦ 第3話の戦いは3体・敵は弱くしない', b3.members.join(',') === 'Undine,Suezo,Mocchi' && b3.hp === b3.full && b3.st.joined.length === 2, JSON.stringify(b3));
+    await page.evaluate(() => beatQuestTurnClose());
+    await page.waitForTimeout(800);
+    await page.evaluate(() => { const b = [...document.querySelectorAll('button')].find((x) => /クエストへ/.test(`${x.getAttribute('aria-label') || ''}${x.textContent || ''}`)); if (b) b.click(); });
+    await page.waitForTimeout(600);
+    check('⑦ 3体そろったら、クエストの画面の隊は3体', await page.evaluate(() => document.querySelectorAll('[data-beat-quest-slot]').length) === 3);
+    await shot(page, '8-quest-three');
+    check('⑦ 3体そろったら、隊の入れ替えが開く', await page.evaluate(async () => { const b = document.querySelector('[data-beat-quest-slot]'); if (!b) return false; b.click(); await new Promise((r) => setTimeout(r, 500)); return !!document.querySelector('[data-beat-quest-pick]'); }));
+    await page.keyboard.press('Escape').catch(() => {});
+    // 第4話のピクシー(相棒がピクシーでない)
+    check('⑧ 第4話: 相棒がピクシーでなければ、ピクシーは今の台本どおり', await page.evaluate(() => beatQuestLiveStoryOf('bq_ch1_ep4_end').script.some((l) => /仲間に入れてほしい/.test(l.t || ''))));
+    // デバッグの「ビートクエストのセーブを消す」: 消すキーと残すキー
+    const reset = await page.evaluate(async () => {
+      const keep = { mh_gear_common_v1: '{"v":1,"items":[]}', mh_gear_common_loadout_v1: '{"v":1}', mh_gear_common_book_v1: '{"v":1}', mh_gear_common_migrated_v1: 'true', mh_beat_quest_rank_v1: '{"week":"x"}', mh_beat_quest_preview_proto: '1', mh_rhythm_dungeon_v1: '{"x":1}' };
+      Object.entries(keep).forEach(([k, v]) => localStorage.setItem(k, v));
+      localStorage.setItem('mh_beat_quest_weapons_v1', '{"items":[]}');
+      const before = BEAT_QUEST_RESET_KEYS.filter((k) => localStorage.getItem(k) !== null && localStorage.getItem(k) !== 'null');
+      const ok = await beatQuestResetSave();
+      const left = BEAT_QUEST_RESET_KEYS.filter((k) => localStorage.getItem(k) !== null && localStorage.getItem(k) !== 'null');
+      const kept = Object.entries(keep).filter(([k, v]) => localStorage.getItem(k) === v).map(([k]) => k);
+      return { ok, before, left, kept, keepN: Object.keys(keep).length };
+    });
+    check('⑨ 消す前はビートクエストのキーがある', reset.before.includes('mh_beat_quest_starter_v1') && reset.before.includes('mh_beat_quest_party_v1') && reset.before.includes('mh_beat_quest_story_v1'), reset.before.join(' '));
+    check('⑨ ビートクエストだけのキーは全部消える', reset.ok && reset.left.length === 0, reset.left.join(' '));
+    check('⑨ 共通の装備・ランキングの控え・見る印・ダンジョンのキーは残る', reset.kept.length === reset.keepN, reset.kept.join(' '));
+    // デバッグの設定の札(止め絵)
+    if (SHOT_DIR) {
+      const html = await page.evaluate(() => { const d = document.createElement('div'); d.id = 'dbgshot'; d.style.cssText = 'position:fixed;inset:0;z-index:9999;background:#0f172a;padding:16px;overflow:auto'; document.body.appendChild(d); ReactDOM.createRoot(d).render(React.createElement(BeatQuestResetDebug)); return true; });
+      await page.waitForTimeout(500); if (html) await shot(page, '7-debug');
+    }
+    check('画面のエラーが無い', errors.length === 0, errors.slice(0, 3).join(' / '));
+  } finally { await browser.close(); server.close(); }
+  console.log(failed ? `\n${failed}件 NG` : '\nすべてOK');
+  process.exit(failed ? 1 : 0);
+})();

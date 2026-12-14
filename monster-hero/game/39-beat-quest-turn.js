@@ -2667,7 +2667,15 @@ const beatQuestTurnStart = ({
   const kind = boss.kind || 'boss';
   const maxRank = kind === 'minion' ? tier + 1 : kind === 'boss' ? tier + 2 : tier + 2;
   const foeTechs = [...beatQuestTechsOf(boss.sp)].filter(t => t.rank <= maxRank).sort((a, b) => a.rank - b.rank || a.power - b.power).slice(kind === 'minion' ? -3 : -5).map(t => t.id);
-  const fs = beatQuestFoeStats(boss, tier);
+  const fs0 = beatQuestFoeStats(boss, tier);
+  const few = typeof BEAT_QUEST_FEW_MUL !== 'undefined' && BEAT_QUEST_FEW_MUL[members.length] || 1;
+  const fs = few === 1 ? fs0 : {
+    ...fs0,
+    hpMax: Math.max(1, Math.round(fs0.hpMax * few)),
+    pow: Math.max(1, Math.round(fs0.pow * few)),
+    wise: Math.max(1, Math.round(fs0.wise * few)),
+    atk: Math.max(1, Math.round(fs0.atk * few))
+  };
   const foe = {
     sp: boss.sp,
     name: boss.name,
