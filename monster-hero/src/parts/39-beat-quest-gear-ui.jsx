@@ -1006,7 +1006,7 @@ const BeatQuestGearScreen = ({ st, onBack }) => {
                     : dIt ? <button type="button" data-beat-quest-gear-slot={g.id} className={`mhqg-tile r${dIt.rarity}`} aria-pressed={pick === g.id} aria-label={db ? db.name : g.name} onClick={() => pickSlot(g.id)}><BeatQuestGearIcon baseId="" /></button>
                       : <button type="button" data-beat-quest-gear-slot={g.id} className="mhqg-tile empty" aria-pressed={pick === g.id} aria-label={`${g.name}を選ぶ`} onClick={() => pickSlot(g.id)} />}
                 <p>{wpn ? beatQuestWeaponName(wpn) : b ? b.name : db ? db.name : 'なし'}</p>
-                {gc ? <b className="pv" data-beat-quest-gear-passive={pv ? pv.id : ''}>{wpn ? '専用武器' : pv ? pv.name : ''}</b> : null}
+                {gc ? <b className="pv" data-beat-quest-gear-passive={pv ? pv.id : ''}>{wpn ? '武器' : pv ? pv.name : ''}</b> : null}
               </figure>
               {g.id === 'weapon' && !wide ? subsNode : null}
             </React.Fragment>
@@ -1029,7 +1029,7 @@ const BeatQuestGearScreen = ({ st, onBack }) => {
             <div className="mhqg-grid">
               {myW.filter((w) => !eq.wpn || w.uid !== eq.wpn.uid).map((w) => <BeatQuestWeaponTile key={w.uid} data-beat-quest-gear-weapon={w.uid} w={w} on={!!subCur && subCur.w.uid === w.uid} onClick={() => subTo(w.uid, subCur ? subCur.s : 'n')} />)}
             </div>
-          ) : <p className="mhqg-none">このモンスターの専用武器はまだ無い。クエストの落とし物で手に入る</p>}
+          ) : <p className="mhqg-none">このモンスターの武器はまだ無い。クエストの落とし物で手に入る</p>}
         </div>
       ) : pick && pickSlotDef ? (
         <div className="mhqg-pick" data-beat-quest-gear-pick={pick}>

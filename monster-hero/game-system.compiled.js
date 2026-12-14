@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 118b037177ef2da1
+// source-sha256: a30d914d7aaac308
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -79428,6 +79428,13 @@ const beatQuestRunSettle = st => {
     extra,
     tier: st.tier
   }, beatQuestRng(((st.run.seed || 1) ^ (st.run.step + 1) * 2654435761) >>> 0));
+  if (drop.length && typeof beatQuestWeaponDropRoll === 'function') {
+    const wd = beatQuestWeaponDropRoll({
+      foe: st.foe,
+      won: st.over === 'win'
+    }, beatQuestRng(((st.run.seed || 1) ^ (st.run.step + 7) * 2246822519) >>> 0));
+    if (wd) drop[drop.length - 1] = wd;
+  }
   const run = {
     ...st.run,
     exp: st.run.exp + gained,
@@ -80423,6 +80430,7 @@ const BEAT_QUEST_BATTLE_CSS = `
 .mhqb-gear small.slot{color:#cbd5e1}
 .mhqb-gear small.gain{color:#a7f3d0}
 .mhqb-gear small.cost{color:#fca5a5}
+.mhqb-gear small.tech{color:#fde68a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .mhqb-gear:disabled{opacity:.45;box-shadow:none}
 .mhqb-gear.drop{border-top-color:#ef4444;border-right-color:#ef4444;border-bottom-color:#ef4444}
 .mhqb-tech small{display:block;font-size:11px;font-weight:700;color:#fde68a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -82181,11 +82189,12 @@ const BeatQuestGearCard = ({
   owner = '',
   drop = false,
   off = false,
+  five = false,
   onClick
 }) => {
   if (!base) return null;
   const r = BEAT_QUEST_RARITY_BY_ID[base.rarity] || BEAT_QUEST_RARITIES[0];
-  const slot = BEAT_QUEST_GEAR_SLOTS.find(x => x.id === base.slot);
+  const slot = five && typeof BEAT_GEAR_SLOTS !== 'undefined' ? BEAT_GEAR_SLOTS.find(x => x.id === (typeof BEAT_GEAR_QUEST_SLOT_MOVE !== 'undefined' && BEAT_GEAR_QUEST_SLOT_MOVE[base.id] || base.slot)) : BEAT_QUEST_GEAR_SLOTS.find(x => x.id === base.slot);
   return React.createElement("button", {
     type: "button",
     className: `mhqb-gear${drop ? ' drop' : ''}`,
@@ -82206,6 +82215,45 @@ const BeatQuestGearCard = ({
   }, base.gain), React.createElement("small", {
     className: "cost"
   }, base.cost || '—'));
+};
+const beatQuestWeaponDropTech = (w, slot) => {
+  const t = beatQuestWeaponTechOf(w, slot);
+  return t ? `${BEAT_QUEST_WEAPON_SLOT_NAME[slot]} ${t.name} ${'★'.repeat(t.stars)}` : '—';
+};
+const BeatQuestWeaponDropCard = ({
+  id,
+  fresh = false,
+  off = false,
+  onClick
+}) => {
+  const w = beatQuestWeaponFromDrop(id);
+  if (!w) return null;
+  const r = BEAT_QUEST_RARITY_BY_ID[w.rarity] || BEAT_QUEST_RARITIES[0];
+  return React.createElement("button", {
+    type: "button",
+    "data-beat-quest-drop-weapon": id,
+    className: "mhqb-gear drop wpn",
+    disabled: off,
+    style: {
+      borderLeftColor: r.color
+    },
+    onClick: onClick
+  }, React.createElement("b", null, React.createElement("em", null, beatQuestWeaponName(w)), React.createElement("i", {
+    style: {
+      color: r.color
+    }
+  }, r.name)), React.createElement("small", {
+    className: "slot"
+  }, fresh ? '初めての武器' : '武器'), React.createElement("small", {
+    className: "tech"
+  }, beatQuestWeaponDropTech(w, 'n')), React.createElement("small", {
+    className: "tech"
+  }, beatQuestWeaponDropTech(w, 'u')));
+};
+const beatQuestDropName = id => BEAT_QUEST_GEAR_BY_ID[id] ? BEAT_QUEST_GEAR_BY_ID[id].name : beatQuestWeaponName(beatQuestWeaponFromDrop(id));
+const beatQuestWeaponFresh = (st, id) => {
+  const d = beatQuestWeaponDropOf(id);
+  return !!d && !(st.weapons && st.weapons.items || []).some(w => w.sp === d.sp);
 };
 const BEAT_QUEST_ACT_TONE = Object.freeze({
   heal: 'heal',
@@ -82635,6 +82683,7 @@ const BeatQuestBattle = ({
   };
   const mem = now && now.who === 'ally' ? b.members[now.i] : null;
   const full = !!(st.gear && st.gear.items.length >= BEAT_QUEST_GEAR_MAX);
+  const wFull = !st.wok || !!(st.weapons && Array.isArray(st.weapons.items) && st.weapons.items.length >= BEAT_QUEST_WEAPON_BAG_MAX);
   const [gearOpen, setGearOpen] = React.useState(false);
   const techs = mem ? mem.techs.map(id => beatQuestTechById(mem.sp, id, mem)).filter(Boolean) : [];
   const restK = techs.length,
@@ -82682,8 +82731,17 @@ const BeatQuestBattle = ({
   }, full ? `持ち物がいっぱい(${BEAT_QUEST_GEAR_MAX})。捨ててから受け取る` : '落とし物を1つ選ぶ'), React.createElement("div", {
     "data-beat-quest-drops": true,
     className: "mhqb-drops"
-  }, run.drop.map(id => React.createElement(BeatQuestGearCard, {
+  }, run.drop.map(id => beatQuestIsWeaponDrop(id) ? React.createElement(BeatQuestWeaponDropCard, {
     key: id,
+    id: id,
+    fresh: beatQuestWeaponFresh(st, id),
+    off: wFull,
+    onClick: () => {
+      if (!wFull) void beatQuestTakeDrop(id);
+    }
+  }) : React.createElement(BeatQuestGearCard, {
+    key: id,
+    five: true,
     base: BEAT_QUEST_GEAR_BY_ID[id],
     off: full,
     onClick: () => {
@@ -82704,7 +82762,7 @@ const BeatQuestBattle = ({
     "data-beat-quest-over": true
   }, b.foe.name, " 撃破!"), React.createElement("p", {
     className: "mhqb-num"
-  }, run.dropTaken && BEAT_QUEST_GEAR_BY_ID[run.dropTaken] ? `${BEAT_QUEST_GEAR_BY_ID[run.dropTaken].name}を手に入れた・` : '', "経験値 +", run.gained, "・次の戦いの前に体力が少し戻る"), React.createElement(PlateButton, {
+  }, run.dropTaken && beatQuestDropName(run.dropTaken) ? `${beatQuestDropName(run.dropTaken)}を手に入れた・` : '', "経験値 +", run.gained, "・次の戦いの前に体力が少し戻る"), React.createElement(PlateButton, {
     "data-beat-quest-next": true,
     onClick: () => {
       void beatQuestRunAdvance();
@@ -82713,7 +82771,7 @@ const BeatQuestBattle = ({
     "data-beat-quest-over": true
   }, b.over === 'win' ? `${b.foe.name} 撃破! ${run && run.train ? '修行完了' : 'クエストクリア'}` : b.over === 'time' ? `${b.foe.name}に逃げられた(${BEAT_QUEST_BOSS_ROUNDS}ターン)` : `パーティが倒れた(${run ? run.step + 1 : 1}戦目)`), React.createElement("p", {
     className: "mhqb-num"
-  }, run && run.dropTaken && BEAT_QUEST_GEAR_BY_ID[run.dropTaken] ? `${BEAT_QUEST_GEAR_BY_ID[run.dropTaken].name}を手に入れた・` : '', run && run.train ? '' : `ボスへのダメージ ${(st.last ? st.last.dealt : b.dealt).toLocaleString()}${st.last && st.last.newBest ? '(今週の最大を更新)' : ''}・`, "経験値 +", st.last ? st.last.exp : 0, st.last && st.last.soul ? `・覚醒の魂 +1(今週 ${st.last.soul}/${BEAT_QUEST_AWAKE_WEEKLY.soul})` : ''), React.createElement(PlateButton, {
+  }, run && run.dropTaken && beatQuestDropName(run.dropTaken) ? `${beatQuestDropName(run.dropTaken)}を手に入れた・` : '', run && run.train ? '' : `ボスへのダメージ ${(st.last ? st.last.dealt : b.dealt).toLocaleString()}${st.last && st.last.newBest ? '(今週の最大を更新)' : ''}・`, "経験値 +", st.last ? st.last.exp : 0, st.last && st.last.soul ? `・覚醒の魂 +1(今週 ${st.last.soul}/${BEAT_QUEST_AWAKE_WEEKLY.soul})` : ''), React.createElement(PlateButton, {
     "data-beat-quest-close": true,
     onClick: () => {
       beatQuestCarryStop();
@@ -85304,7 +85362,7 @@ const BeatQuestGearScreen = ({
     }), React.createElement("p", null, wpn ? beatQuestWeaponName(wpn) : b ? b.name : db ? db.name : 'なし'), gc ? React.createElement("b", {
       className: "pv",
       "data-beat-quest-gear-passive": pv ? pv.id : ''
-    }, wpn ? '専用武器' : pv ? pv.name : '') : null), g.id === 'weapon' && !wide ? subsNode : null);
+    }, wpn ? '武器' : pv ? pv.name : '') : null), g.id === 'weapon' && !wide ? subsNode : null);
   }), wide && pick && subsNode ? subsNode : null, setsOn.length ? React.createElement("div", {
     className: "mhqg-set",
     "data-beat-quest-gear-set": true
@@ -85352,7 +85410,7 @@ const BeatQuestGearScreen = ({
     onClick: () => subTo(w.uid, subCur ? subCur.s : 'n')
   }))) : React.createElement("p", {
     className: "mhqg-none"
-  }, "このモンスターの専用武器はまだ無い。クエストの落とし物で手に入る")) : pick && pickSlotDef ? React.createElement("div", {
+  }, "このモンスターの武器はまだ無い。クエストの落とし物で手に入る")) : pick && pickSlotDef ? React.createElement("div", {
     className: "mhqg-pick",
     "data-beat-quest-gear-pick": pick
   }, React.createElement("div", {
@@ -86670,6 +86728,73 @@ const beatQuestWeaponMake = ({
     isNew: true,
     techs
   };
+};
+const BEAT_QUEST_WEAPON_DROP = Object.freeze({
+  minion: Object.freeze({
+    rate: 0.2,
+    forms: Object.freeze(['common', 'normal']),
+    min: 'N'
+  }),
+  elite: Object.freeze({
+    rate: 0.5,
+    forms: Object.freeze(['common', 'normal']),
+    min: 'N'
+  }),
+  mimic: Object.freeze({
+    rate: 0.5,
+    forms: null,
+    min: 'U'
+  }),
+  boss: Object.freeze({
+    rate: 1,
+    forms: null,
+    min: 'U'
+  })
+});
+const BEAT_QUEST_WEAPON_DROP_RE = /^w:([A-Za-z0-9_]{1,30}):([a-z]{1,12}):(N|U|R|L)(?::([a-z]{1,8}))?$/;
+const beatQuestWeaponDropOf = id => {
+  const m = typeof id === 'string' ? BEAT_QUEST_WEAPON_DROP_RE.exec(id) : null;
+  if (!m) return null;
+  const [, sp, form, rarity, x] = m;
+  if (!BEAT_QUEST_WEAPON_FORM_BY_ID[form] || !beatQuestWeaponNamesOf(sp)) return null;
+  if (x && !BEAT_QUEST_WEAPON_EXTRA_BY_ID[x]) return null;
+  return {
+    sp,
+    form,
+    rarity,
+    x: x || ''
+  };
+};
+const beatQuestIsWeaponDrop = id => !!beatQuestWeaponDropOf(id);
+const beatQuestWeaponDropRoll = ({
+  foe,
+  won
+}, rnd = Math.random) => {
+  const D = foe && BEAT_QUEST_WEAPON_DROP[foe.kind];
+  if (!won || !D || !beatQuestWeaponNamesOf(foe.sp)) return '';
+  if (D.rate < 1 && rnd() >= D.rate) return '';
+  const form = beatQuestWeaponRollForm(rnd, D.forms),
+    rarity = beatQuestWeaponRollRarity(rnd, D.min);
+  const x = BEAT_QUEST_WEAPON_RARITY[rarity].slots.includes('x') ? BEAT_QUEST_WEAPON_EXTRAS[Math.floor(rnd() * BEAT_QUEST_WEAPON_EXTRAS.length) % BEAT_QUEST_WEAPON_EXTRAS.length].id : '';
+  return `w:${foe.sp}:${form}:${rarity}${x ? `:${x}` : ''}`;
+};
+const beatQuestWeaponFromDrop = (id, uid = 'drop') => {
+  const d = beatQuestWeaponDropOf(id);
+  if (!d) return null;
+  const w = beatQuestWeaponMake({
+    uid,
+    sp: d.sp,
+    form: d.form,
+    rarity: d.rarity
+  }, () => 0);
+  if (!w) return null;
+  return d.x ? {
+    ...w,
+    techs: w.techs.map(t => t.slot === 'x' ? {
+      ...t,
+      id: d.x
+    } : t)
+  } : w;
 };
 const beatQuestWeaponNum = (v, lo, hi, d) => Number.isFinite(Number(v)) && v !== null && v !== '' && typeof v !== 'boolean' ? Math.max(lo, Math.min(hi, Math.floor(Number(v)))) : d;
 const beatQuestNormalizeWeapon = raw => {
@@ -138398,6 +138523,36 @@ const beatQuestRunAdvance = () => BEAT_QUEST_STORE.update(s => s.battle ? {
 const beatQuestTakeDrop = baseId => BEAT_QUEST_STORE.update(s => {
   const b = s.battle;
   const run = b && b.run;
+  if (typeof beatQuestIsWeaponDrop === 'function' && beatQuestIsWeaponDrop(baseId)) {
+    if (!run || !Array.isArray(run.drop) || !run.drop.includes(baseId) || run.dropTaken || !s.wok) return null;
+    const items = s.weapons && Array.isArray(s.weapons.items) ? s.weapons.items : [];
+    if (items.length >= BEAT_QUEST_WEAPON_BAG_MAX) return null;
+    const made = beatQuestWeaponFromDrop(baseId, `w${Date.now().toString(36)}${Math.floor(Math.random() * 1e6).toString(36)}`);
+    if (!made) return null;
+    const ins = typeof beatQuestRollInsc === 'function' ? beatQuestRollInsc(made.rarity) : [];
+    const w = beatQuestNormalizeWeapon({
+      ...made,
+      insc: ins,
+      ...(made.rarity === 'L' ? {
+        lock: true
+      } : {})
+    });
+    if (!w) return null;
+    return {
+      weapons: {
+        ...s.weapons,
+        items: [...items, w]
+      },
+      battle: {
+        ...b,
+        run: {
+          ...run,
+          dropTaken: baseId,
+          got: [...(Array.isArray(run.got) ? run.got : []), baseId]
+        }
+      }
+    };
+  }
   if (!run || !Array.isArray(run.drop) || !run.drop.includes(baseId) || run.dropTaken || !BEAT_QUEST_GEAR_BY_ID[baseId]) return null;
   if (s.gear.items.length >= BEAT_QUEST_GEAR_MAX) return null;
   const uid = `g${Date.now().toString(36)}${Math.floor(Math.random() * 1e6).toString(36)}`;
@@ -140747,7 +140902,12 @@ const BeatQuestDropFlip = ({
   off = false,
   onPick
 }) => {
-  const base = BEAT_QUEST_GEAR_BY_ID[baseId];
+  const w = !BEAT_QUEST_GEAR_BY_ID[baseId] && typeof beatQuestWeaponFromDrop === 'function' ? beatQuestWeaponFromDrop(baseId) : null;
+  const base = BEAT_QUEST_GEAR_BY_ID[baseId] || (w ? {
+    rarity: w.rarity,
+    name: beatQuestWeaponName(w),
+    gain: '武器'
+  } : null);
   if (!base) return null;
   const r = BEAT_QUEST_RARITY_BY_ID[base.rarity] || BEAT_QUEST_RARITIES[0];
   return React.createElement("button", {
@@ -140792,6 +140952,7 @@ const BeatQuestRunResult = ({
   const got = Array.isArray(run.got) ? run.got : [];
   const pending = Array.isArray(run.drop) && run.drop.length && !run.dropTaken ? run.drop : [];
   const full = st.gear.items.length >= BEAT_QUEST_GEAR_MAX;
+  const wFull = !st.wok || !!(st.weapons && Array.isArray(st.weapons.items) && st.weapons.items.length >= BEAT_QUEST_WEAPON_BAG_MAX);
   const close = after => {
     const story = won && kind === 'story' ? run.story : 0;
     if (typeof beatQuestCarryStop === 'function') beatQuestCarryStop();
@@ -140877,7 +141038,7 @@ const BeatQuestRunResult = ({
     key: `p${id}`,
     baseId: id,
     i: got.length + i,
-    off: full,
+    off: beatQuestIsWeaponDrop(id) ? wFull : full,
     onPick: () => {
       void beatQuestTakeDrop(id);
     }

@@ -2499,7 +2499,7 @@ const BeatQuestGearScreen = ({
     }), React.createElement("p", null, wpn ? beatQuestWeaponName(wpn) : b ? b.name : db ? db.name : 'なし'), gc ? React.createElement("b", {
       className: "pv",
       "data-beat-quest-gear-passive": pv ? pv.id : ''
-    }, wpn ? '専用武器' : pv ? pv.name : '') : null), g.id === 'weapon' && !wide ? subsNode : null);
+    }, wpn ? '武器' : pv ? pv.name : '') : null), g.id === 'weapon' && !wide ? subsNode : null);
   }), wide && pick && subsNode ? subsNode : null, setsOn.length ? React.createElement("div", {
     className: "mhqg-set",
     "data-beat-quest-gear-set": true
@@ -2547,7 +2547,7 @@ const BeatQuestGearScreen = ({
     onClick: () => subTo(w.uid, subCur ? subCur.s : 'n')
   }))) : React.createElement("p", {
     className: "mhqg-none"
-  }, "このモンスターの専用武器はまだ無い。クエストの落とし物で手に入る")) : pick && pickSlotDef ? React.createElement("div", {
+  }, "このモンスターの武器はまだ無い。クエストの落とし物で手に入る")) : pick && pickSlotDef ? React.createElement("div", {
     className: "mhqg-pick",
     "data-beat-quest-gear-pick": pick
   }, React.createElement("div", {
@@ -3865,6 +3865,73 @@ const beatQuestWeaponMake = ({
     isNew: true,
     techs
   };
+};
+const BEAT_QUEST_WEAPON_DROP = Object.freeze({
+  minion: Object.freeze({
+    rate: 0.2,
+    forms: Object.freeze(['common', 'normal']),
+    min: 'N'
+  }),
+  elite: Object.freeze({
+    rate: 0.5,
+    forms: Object.freeze(['common', 'normal']),
+    min: 'N'
+  }),
+  mimic: Object.freeze({
+    rate: 0.5,
+    forms: null,
+    min: 'U'
+  }),
+  boss: Object.freeze({
+    rate: 1,
+    forms: null,
+    min: 'U'
+  })
+});
+const BEAT_QUEST_WEAPON_DROP_RE = /^w:([A-Za-z0-9_]{1,30}):([a-z]{1,12}):(N|U|R|L)(?::([a-z]{1,8}))?$/;
+const beatQuestWeaponDropOf = id => {
+  const m = typeof id === 'string' ? BEAT_QUEST_WEAPON_DROP_RE.exec(id) : null;
+  if (!m) return null;
+  const [, sp, form, rarity, x] = m;
+  if (!BEAT_QUEST_WEAPON_FORM_BY_ID[form] || !beatQuestWeaponNamesOf(sp)) return null;
+  if (x && !BEAT_QUEST_WEAPON_EXTRA_BY_ID[x]) return null;
+  return {
+    sp,
+    form,
+    rarity,
+    x: x || ''
+  };
+};
+const beatQuestIsWeaponDrop = id => !!beatQuestWeaponDropOf(id);
+const beatQuestWeaponDropRoll = ({
+  foe,
+  won
+}, rnd = Math.random) => {
+  const D = foe && BEAT_QUEST_WEAPON_DROP[foe.kind];
+  if (!won || !D || !beatQuestWeaponNamesOf(foe.sp)) return '';
+  if (D.rate < 1 && rnd() >= D.rate) return '';
+  const form = beatQuestWeaponRollForm(rnd, D.forms),
+    rarity = beatQuestWeaponRollRarity(rnd, D.min);
+  const x = BEAT_QUEST_WEAPON_RARITY[rarity].slots.includes('x') ? BEAT_QUEST_WEAPON_EXTRAS[Math.floor(rnd() * BEAT_QUEST_WEAPON_EXTRAS.length) % BEAT_QUEST_WEAPON_EXTRAS.length].id : '';
+  return `w:${foe.sp}:${form}:${rarity}${x ? `:${x}` : ''}`;
+};
+const beatQuestWeaponFromDrop = (id, uid = 'drop') => {
+  const d = beatQuestWeaponDropOf(id);
+  if (!d) return null;
+  const w = beatQuestWeaponMake({
+    uid,
+    sp: d.sp,
+    form: d.form,
+    rarity: d.rarity
+  }, () => 0);
+  if (!w) return null;
+  return d.x ? {
+    ...w,
+    techs: w.techs.map(t => t.slot === 'x' ? {
+      ...t,
+      id: d.x
+    } : t)
+  } : w;
 };
 const beatQuestWeaponNum = (v, lo, hi, d) => Number.isFinite(Number(v)) && v !== null && v !== '' && typeof v !== 'boolean' ? Math.max(lo, Math.min(hi, Math.floor(Number(v)))) : d;
 const beatQuestNormalizeWeapon = raw => {
