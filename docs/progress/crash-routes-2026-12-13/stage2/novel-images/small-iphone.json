@@ -1,0 +1,452 @@
+{
+ "device": "iphone",
+ "secs": 60,
+ "cpu": 4,
+ "shrink": false,
+ "smallArt": true,
+ "longPx": 2532,
+ "rows": [
+  {
+   "t": 15,
+   "label": "HOME",
+   "img": 36,
+   "rendNoBuf": 138,
+   "held": 12.2
+  },
+  {
+   "t": 31,
+   "label": "事件簿",
+   "img": 76,
+   "rendNoBuf": 165,
+   "held": 34.8
+  },
+  {
+   "t": 41,
+   "label": "事件簿",
+   "img": 104,
+   "rendNoBuf": 156,
+   "held": 50.7
+  },
+  {
+   "t": 51,
+   "label": "事件簿",
+   "img": 109,
+   "rendNoBuf": 155,
+   "held": 67.4
+  },
+  {
+   "t": 62,
+   "label": "事件簿",
+   "img": 127,
+   "rendNoBuf": 160,
+   "held": 74.5
+  },
+  {
+   "t": 71,
+   "label": "事件簿",
+   "img": 139,
+   "rendNoBuf": 159,
+   "held": 85.7
+  },
+  {
+   "t": 81,
+   "label": "事件簿",
+   "img": 148,
+   "rendNoBuf": 169,
+   "held": 96.2
+  },
+  {
+   "t": 84,
+   "label": "終わり",
+   "img": 148,
+   "rendNoBuf": 168,
+   "held": 96.2
+  }
+ ],
+ "seen": {
+  "images/assistant/stand-santa/sorashido_normal.webp": {
+   "nat": [
+    1100,
+    1081
+   ],
+   "need": [
+    969,
+    954
+   ],
+   "kind": "img",
+   "n": 4
+  },
+  "images/story-bg/monhero_town.jpg": {
+   "nat": [
+    1080,
+    1080
+   ],
+   "need": [
+    1201,
+    2598
+   ],
+   "kind": "bg",
+   "n": 12
+  },
+  "images/assistant/stand-santa/momosuke_troubled.webp": {
+   "nat": [
+    1040,
+    1100
+   ],
+   "need": [
+    1374,
+    1455
+   ],
+   "kind": "img",
+   "n": 1
+  },
+  "images/assistant/stand-santa/momosuke_excited.webp": {
+   "nat": [
+    1040,
+    1100
+   ],
+   "need": [
+    1368,
+    1446
+   ],
+   "kind": "img",
+   "n": 1
+  },
+  "images/assistant/stand-santa/momosuke_angry.webp": {
+   "nat": [
+    1040,
+    1100
+   ],
+   "need": [
+    1374,
+    1455
+   ],
+   "kind": "img",
+   "n": 2
+  },
+  "images/assistant/stand-santa/atsu_happy.webp": {
+   "nat": [
+    1100,
+    1017
+   ],
+   "need": [
+    1236,
+    1143
+   ],
+   "kind": "img",
+   "n": 1
+  },
+  "images/assistant/stand-santa/atsu_normal.webp": {
+   "nat": [
+    1100,
+    1017
+   ],
+   "need": [
+    1236,
+    1143
+   ],
+   "kind": "img",
+   "n": 2
+  },
+  "images/story-guests/watson_thinking.png": {
+   "nat": [
+    1024,
+    1024
+   ],
+   "need": [
+    1365,
+    1365
+   ],
+   "kind": "img",
+   "n": 1
+  },
+  "images/story-guests/watson_glitch.png": {
+   "nat": [
+    1024,
+    1024
+   ],
+   "need": [
+    1365,
+    1365
+   ],
+   "kind": "img",
+   "n": 1
+  },
+  "images/assistant/stand-santa/myua_excited.webp": {
+   "nat": [
+    892,
+    1100
+   ],
+   "need": [
+    1230,
+    1518
+   ],
+   "kind": "img",
+   "n": 1
+  },
+  "images/assistant/stand-santa/myua_surprise.webp": {
+   "nat": [
+    892,
+    1100
+   ],
+   "need": [
+    1230,
+    1518
+   ],
+   "kind": "img",
+   "n": 1
+  },
+  "images/assistant/stand-santa/myua_normal.webp": {
+   "nat": [
+    892,
+    1100
+   ],
+   "need": [
+    1230,
+    1518
+   ],
+   "kind": "img",
+   "n": 1
+  },
+  "images/assistant/stand-santa/myua_wink.webp": {
+   "nat": [
+    892,
+    1100
+   ],
+   "need": [
+    1230,
+    1518
+   ],
+   "kind": "img",
+   "n": 1
+  },
+  "images/assistant/stand-santa/kyuko_normal.webp": {
+   "nat": [
+    1100,
+    874
+   ],
+   "need": [
+    1722,
+    1368
+   ],
+   "kind": "img",
+   "n": 2
+  },
+  "images/assistant/stand-santa/kyuko_happy.webp": {
+   "nat": [
+    1100,
+    874
+   ],
+   "need": [
+    1722,
+    1368
+   ],
+   "kind": "img",
+   "n": 1
+  },
+  "images/assistant/stand-santa/erubin_normal.webp": {
+   "nat": [
+    1100,
+    733
+   ],
+   "need": [
+    1491,
+    993
+   ],
+   "kind": "img",
+   "n": 2
+  },
+  "images/assistant/stand-santa/erubin_troubled.webp": {
+   "nat": [
+    1100,
+    733
+   ],
+   "need": [
+    1491,
+    993
+   ],
+   "kind": "img",
+   "n": 2
+  },
+  "images/assistant/stand-santa/erubin_happy.webp": {
+   "nat": [
+    1100,
+    733
+   ],
+   "need": [
+    1491,
+    993
+   ],
+   "kind": "img",
+   "n": 1
+  },
+  "images/assistant/stand-santa/kiki_troubled.webp": {
+   "nat": [
+    653,
+    1100
+   ],
+   "need": [
+    864,
+    1455
+   ],
+   "kind": "img",
+   "n": 2
+  },
+  "images/assistant/stand-santa/kiki_surprise.webp": {
+   "nat": [
+    653,
+    1100
+   ],
+   "need": [
+    864,
+    1455
+   ],
+   "kind": "img",
+   "n": 1
+  },
+  "images/assistant/santa/dra_excited.webp": {
+   "nat": [
+    800,
+    800
+   ],
+   "need": [
+    1362,
+    1362
+   ],
+   "kind": "img",
+   "n": 2
+  },
+  "images/assistant/santa/dra_surprise.webp": {
+   "nat": [
+    800,
+    800
+   ],
+   "need": [
+    1362,
+    1362
+   ],
+   "kind": "img",
+   "n": 1
+  },
+  "images/assistant/santa/dra_troubled.webp": {
+   "nat": [
+    800,
+    800
+   ],
+   "need": [
+    1362,
+    1362
+   ],
+   "kind": "img",
+   "n": 1
+  },
+  "images/story-bg/monhero_plaza.jpg": {
+   "nat": [
+    240,
+    240
+   ],
+   "need": [
+    1210,
+    2619
+   ],
+   "kind": "bg",
+   "n": 22
+  },
+  "images/story-bg/monhero_plaza_evening.jpg": {
+   "nat": [
+    240,
+    240
+   ],
+   "need": [
+    1201,
+    2600
+   ],
+   "kind": "bg",
+   "n": 16
+  }
+ },
+ "natMB": 83.390625,
+ "capMB": 83.390625,
+ "needMB": 82.3874072587457,
+ "shrunk": {
+  "monster-hero/images/enemies/santa-black.png": {
+   "small": true
+  },
+  "monster-hero/images/story-bg/monhero_plaza.jpg": {
+   "small": true
+  },
+  "monster-hero/images/assistant/stand-santa/myua_excited.webp": {
+   "small": true
+  },
+  "monster-hero/images/assistant/stand-santa/atsu_happy.webp": {
+   "small": true
+  },
+  "monster-hero/images/assistant/stand-santa/kiki_troubled.webp": {
+   "small": true
+  },
+  "monster-hero/images/assistant/stand-santa/sorashido_normal.webp": {
+   "small": true
+  },
+  "monster-hero/images/assistant/santa/dra_excited.webp": {
+   "small": true
+  },
+  "monster-hero/images/assistant/stand-santa/momosuke_troubled.webp": {
+   "small": true
+  },
+  "monster-hero/images/assistant/stand-santa/erubin_normal.webp": {
+   "small": true
+  },
+  "monster-hero/images/story-bg/monhero_plaza_evening.jpg": {
+   "small": true
+  },
+  "monster-hero/images/assistant/stand-santa/atsu_normal.webp": {
+   "small": true
+  },
+  "monster-hero/images/assistant/stand-santa/myua_surprise.webp": {
+   "small": true
+  },
+  "monster-hero/images/assistant/santa/dra_surprise.webp": {
+   "small": true
+  },
+  "monster-hero/images/assistant/stand-santa/kyuko_normal.webp": {
+   "small": true
+  },
+  "monster-hero/images/assistant/stand-santa/erubin_troubled.webp": {
+   "small": true
+  },
+  "monster-hero/images/assistant/stand-santa/myua_normal.webp": {
+   "small": true
+  },
+  "monster-hero/images/assistant/stand-santa/kiki_surprise.webp": {
+   "small": true
+  },
+  "monster-hero/images/assistant/stand-santa/momosuke_excited.webp": {
+   "small": true
+  },
+  "monster-hero/images/assistant/stand-santa/erubin_happy.webp": {
+   "small": true
+  },
+  "monster-hero/images/assistant/stand-santa/myua_wink.webp": {
+   "small": true
+  },
+  "monster-hero/images/assistant/stand-santa/kyuko_happy.webp": {
+   "small": true
+  },
+  "monster-hero/images/assistant/stand-santa/momosuke_angry.webp": {
+   "small": true
+  },
+  "monster-hero/images/assistant/santa/dra_troubled.webp": {
+   "small": true
+  },
+  "monster-hero/images/story-bg/monhero_night.jpg": {
+   "small": true
+  },
+  "monster-hero/images/assistant/stand-santa/momosuke_normal.webp": {
+   "small": true
+  },
+  "monster-hero/images/assistant/stand-santa/sorashido_troubled.webp": {
+   "small": true
+  }
+ },
+ "crashed": null
+}

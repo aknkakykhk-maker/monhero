@@ -16,6 +16,7 @@
 // 通信は全部止める(本物の Supabase へ書かない)。保存データ(mh_*)は測るブラウザの中だけ
 'use strict';
 const http = require('http'), path = require('path'), fs = require('fs');
+const { eventStorySeed } = require(path.join(__dirname, '..', 'boot', 'quiet-boot-seed'));
 const REPO = path.resolve(__dirname, '..', '..');
 const args = process.argv.slice(2);
 const opt = (k, d) => { const i = args.indexOf(k); return i >= 0 && args[i + 1] ? args[i + 1] : d; };
@@ -155,6 +156,8 @@ const screenOf = () => {
   const SEED = Number(opt('--seed', '0')) || 0;
   if (SEED) await page.addInitScript((seed) => { let a = seed >>> 0; Math.random = () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }, SEED);
   await page.addInitScript(INIT);
+  // お話の既読の共通の種(手で書いた種のあとに入れる。新しいお話が増えても HOME で先に流れない・tools/boot/quiet-boot-seed-coverage-check.js ④)
+  await page.addInitScript(eventStorySeed());
   await page.addInitScript(pageCounters);
   // 長い仕事(50ms 超)を時刻・長さ・演奏中かで控える(夜の比べ beat-quest-perf-nightly.js が読む)。__mhPresses … 技を押した時刻
   await page.addInitScript(() => { window.__mhLT = []; window.__mhPresses = []; try { new PerformanceObserver((l) => { const play = document.querySelector('[data-rhythm-play-area]') ? 1 : 0; for (const e of l.getEntries()) window.__mhLT.push([Math.round(e.startTime), Math.round(e.duration), play]); }).observe({ type: 'longtask' }); } catch (e) { /* 数えられない */ } });
