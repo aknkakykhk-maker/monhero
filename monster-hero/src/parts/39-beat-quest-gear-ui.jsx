@@ -444,10 +444,10 @@ const BQG_KEEPER = (
 const BQG_BOX = (
   <svg viewBox="-2 -2 68 68" aria-hidden="true"><g stroke="#2b1a10" strokeWidth="2.6" strokeLinejoin="round"><rect x="9" y="24" width="46" height="32" rx="4" fill="#f5f0e5" /><path d="M6 12H58V26H6Z" fill="var(--rc)" /><rect x="27" y="19" width="10" height="14" rx="3" fill="#2b1a10" /></g><path d="M12 16H30" stroke="#fff" strokeOpacity=".55" strokeWidth="2.4" strokeLinecap="round" /></svg>
 );
-// 数字で比べられる効き目(攻撃・体力・防ぎ)。割合を % の整数で返す
-const BQG_NUM_FX = Object.freeze([['atk', '攻撃'], ['hp', '体力'], ['guardUp', '防ぎ'], ['holdUp', '長押し'], ['flickUp', 'フリック'], ['outerUp', '外側レーン'], ['marvUp', 'MARVELOUS'], ['fullUp', 'フルコンボ'], ['greatUp', 'GREAT 救い']]);
+// 数字で比べられる効き目(攻撃・体力・防御)。割合を % の整数で返す
+const BQG_NUM_FX = Object.freeze([['atk', '攻撃'], ['hp', '体力'], ['guardUp', '防御'], ['holdUp', '長押し'], ['flickUp', 'フリック'], ['outerUp', '外側レーン'], ['marvUp', 'MARVELOUS'], ['fullUp', 'フルコンボ'], ['greatUp', 'GREAT 救い']]);
 const bqgPct = (v) => Math.round((Number(v) || 0) * 100);
-// 札の右下に出す差(その子がいま付けている物に対して)。攻撃の差を先に、無ければ体力・防ぎ。差が無ければ 0
+// 札の右下に出す差(その子がいま付けている物に対して)。攻撃の差を先に、無ければ体力・防御。差が無ければ 0
 const bqgCmp = (it, curIt) => { const a = beatQuestItemFx(it), c = curIt ? beatQuestItemFx(curIt) : {}; for (const [k] of BQG_NUM_FX) { const d = bqgPct(a[k]) - bqgPct(c[k]); if (d) return d; } return 0; };
 // 装備の札。どの札も同じ項目(左下 付けている子の顔・右下 比べ・下の真ん中 鍵・左上の外 新着の点)。無い物は空ける
 const BeatQuestGearTile = ({ it, on = false, owner = '', cmp = 0, isNew = false, dim = false, chk = false, onClick, ...rest }) => {
@@ -473,8 +473,8 @@ const bqgSetsOn5 = (mine5, byUid) => {
 };
 // その子の強さ(装備こみ)
 const bqgStatsOf = (m, fx) => {
-  const s = beatQuestMemberStats(m);
-  return { lv: s.lv, atk: Math.max(1, Math.round(s.atk * beatQuestGearAtkMul(fx))), hp: Math.max(1, Math.round(s.hp * (1 + (fx.hp || 0)))), speed: s.spd, guard: Math.round((beatQuestGuardDiv(fx.guardUp) - 1) * 100) };
+  const s = beatQuestStatsWithFx(beatQuestMemberStats(m), fx || {});
+  return { lv: s.lv, atk: s.atk, def: s.def, hp: s.hp, speed: s.spd };
 };
 // 図鑑に並べる土台(第1章の40個)。まだ中身の無い土台は名前と部位だけ先に持つ(中身が入ったら BEAT_QUEST_GEAR_BASES の名前が勝つ)
 const BQG_CODEX_EXTRA = Object.freeze({
@@ -849,7 +849,7 @@ const BeatQuestGearScreen = ({ st, onBack }) => {
   React.useEffect(() => { // 付け替えた後に数字の差を出す(次に子・枠を替えるまで)
     if (!before.current || before.current.key !== key) return;
     const p = before.current.stats; before.current = null;
-    setDiff({ atk: stats.atk - p.atk, hp: stats.hp - p.hp, speed: stats.speed - p.speed, guard: stats.guard - p.guard });
+    setDiff({ atk: stats.atk - p.atk, def: stats.def - p.def, hp: stats.hp - p.hp, speed: stats.speed - p.speed });
   }, [st.loadout]);
   const equip = (uid) => { before.current = { key, stats }; void (gc ? beatQuestEquip5(key, pick, uid) : beatQuestEquip(key, pick, uid)); if (uid) void beatQuestUiPatch({ seen: [uid] }); };
   const pickSlot = (id) => { setDiff(null); setPick(pick === id ? '' : id); };
@@ -972,9 +972,9 @@ const BeatQuestGearScreen = ({ st, onBack }) => {
       </div>
       <div className="mhqg-stats" data-beat-quest-gear-stats>
         <div><span>攻撃</span><b className="num">{stats.atk.toLocaleString()}</b>{dnum(diff && diff.atk)}</div>
+        <div><span>防御</span><b className="num">{stats.def.toLocaleString()}</b>{dnum(diff && diff.def)}</div>
         <div><span>体力</span><b className="num">{stats.hp.toLocaleString()}</b>{dnum(diff && diff.hp)}</div>
         <div><span>素早さ</span><b className="num">{stats.speed}</b>{dnum(diff && diff.speed)}</div>
-        <div><span>防ぎ</span><b className="num">+{stats.guard}%</b>{dnum(diff && diff.guard, '%')}</div>
       </div>
       <div className={`mhqg-slots${gc ? ' five' : ''}`} data-beat-quest-gear-slots>
         {slotDefs.map((g) => {

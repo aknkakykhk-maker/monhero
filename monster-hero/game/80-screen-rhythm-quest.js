@@ -2221,7 +2221,9 @@ const BeatQuestMemberArt = ({
 }));
 const BEAT_QUEST_STAT_ROW_STYLE = Object.freeze({
   display: 'grid',
-  gridTemplateColumns: 'repeat(3,minmax(0,1fr))',
+  gridTemplateColumns: 'repeat(2,minmax(0,1fr))',
+  columnGap: 4,
+  rowGap: 1,
   width: '100%',
   maxWidth: 120,
   textAlign: 'center',
@@ -2246,11 +2248,7 @@ const BEAT_QUEST_STAT_NUM_STYLE = Object.freeze({
 });
 const beatQuestStatsAtLv = (spId, lv) => {
   const sp = beatQuestSpeciesOf(spId) || BEAT_QUEST_SPECIES.Mocchi;
-  return {
-    atk: beatQuestStatAt(sp.atk, lv),
-    hp: beatQuestStatAt(sp.hp, lv),
-    spd: beatQuestSpeedAt(sp.spd, lv)
-  };
+  return beatQuestStatsAt(sp.id, lv);
 };
 const BeatQuestStatRow = ({
   s
@@ -2261,7 +2259,13 @@ const BeatQuestStatRow = ({
   style: BEAT_QUEST_STAT_KEY_STYLE
 }, "攻撃"), React.createElement("em", {
   style: BEAT_QUEST_STAT_NUM_STYLE
-}, s.atk)), React.createElement("span", null, React.createElement("i", {
+}, s.atk)), React.createElement("span", {
+  "data-beat-quest-def": true
+}, React.createElement("i", {
+  style: BEAT_QUEST_STAT_KEY_STYLE
+}, "防御"), React.createElement("em", {
+  style: BEAT_QUEST_STAT_NUM_STYLE
+}, s.def)), React.createElement("span", null, React.createElement("i", {
   style: BEAT_QUEST_STAT_KEY_STYLE
 }, "体力"), React.createElement("em", {
   style: BEAT_QUEST_STAT_NUM_STYLE
@@ -2269,7 +2273,7 @@ const BeatQuestStatRow = ({
   "data-beat-quest-spd": true
 }, React.createElement("i", {
   style: BEAT_QUEST_STAT_KEY_STYLE
-}, "速さ"), React.createElement("em", {
+}, "素早さ"), React.createElement("em", {
   style: BEAT_QUEST_STAT_NUM_STYLE
 }, s.spd)));
 const BeatQuestPickCard = ({
