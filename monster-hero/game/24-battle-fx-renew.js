@@ -941,6 +941,7 @@ const CRASH_WATCH = (() => {
     while (state.trail.length && (head + ';' + state.trail.join(';')).length > CRASH_TRAIL_CHARS) state.trail.shift();
     return [head, ...state.trail].join(';');
   };
+  const faulted = new Set();
   const save = () => crashWatchWrite(CRASH_WATCH_KEY, {
     v: 1,
     open: state.open,
@@ -1019,6 +1020,37 @@ const CRASH_WATCH = (() => {
       state.song = s;
       step(`${sec()} ♪${s.slice(0, 30)}`);
       if (state.open) save();
+    },
+    fault: (where, err) => {
+      try {
+        const w = String(where || '').slice(0, 40);
+        if (faulted.has(w)) return;
+        faulted.add(w);
+        const msg = `${err && err.name || 'Error'}: ${String(err && err.message || err || '').slice(0, 120)}`.replace(/;/g, ',');
+        const log = crashLogNormalize(crashWatchRead(CRASH_LOG_KEY, []));
+        log.unshift({
+          at: Date.now(),
+          screen: recScreen(),
+          mode: state.mode,
+          playedSec: sec(),
+          mem: crashWatchMem(),
+          device: crashWatchDevice(),
+          seen: true,
+          song: state.song,
+          gb: crashWatchDeviceGb(),
+          heap: crashWatchHeapLimit(),
+          ver: state.ver,
+          sent: false,
+          trail: crashTrailText(`fault;${w};${msg};${trailText()}`)
+        });
+        crashWatchWrite(CRASH_LOG_KEY, crashLogNormalize(log));
+        if (typeof setTimeout === 'function' && typeof crashReportSend === 'function') {
+          const t = setTimeout(() => {
+            crashReportSend();
+          }, 3000);
+          if (t && typeof t.unref === 'function') t.unref();
+        }
+      } catch (e) {}
     },
     unseen: () => crashLogNormalize(crashWatchRead(CRASH_LOG_KEY, [])).filter(e => !e.seen),
     markSeen: () => crashWatchWrite(CRASH_LOG_KEY, crashLogNormalize(crashWatchRead(CRASH_LOG_KEY, [])).map(e => ({

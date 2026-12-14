@@ -176,6 +176,14 @@ const RHYTHM_DUNGEON_STORE = (() => {
   const listeners = new Set();
   let submitter = null; // 無限回廊を終えたら週間ランキングへ送る(本体が名前・番号と一緒に渡す)
   const emit = () => listeners.forEach((fn) => { try { fn(state); } catch (_) { /* 画面側の失敗で保存を止めない */ } });
+  // 列に1つ並べる。★中で例外が出ても列は止めない(2026-12-14 遊んだ人の報告「B5 突破後の強化を選ぶ画面で止まった・開き直したら進めた」)。
+  //   今までは列の続きに直接つないでいたので、1回でも投げると chain が失敗のまま残り、その後の書き込み(強化を取る・潜る…)が
+  //   ひとつも動かず、押しても何も起きなかった。失敗はその1回だけにし(書き換えはしない)、落ちた記録と同じ所へ残して crash_reports へ送る
+  const enqueue = (where, job) => {
+    const p = chain.then(job);
+    chain = p.catch((e) => { try { if (typeof CRASH_WATCH !== 'undefined' && CRASH_WATCH.fault) CRASH_WATCH.fault(`dungeon.${where}`, e); } catch (_) { /* 記録できなくても止めない */ } });
+    return chain;
+  };
   const today = () => (typeof rhythmBuddyDayKey === 'function' ? rhythmBuddyDayKey(Date.now()) : '');
   let common = null; // まとめた形のときの装備の見え方(書き戻しの元)。null なら今のキーのまま
   if (typeof BEAT_GEAR_COMMON !== 'undefined') BEAT_GEAR_COMMON.subscribe((c) => { if (!common || !loaded) return; common = beatGearDungeonView(c); state = { ...state, ...common }; emit(); });
@@ -199,11 +207,11 @@ const RHYTHM_DUNGEON_STORE = (() => {
   const api = {
     get: () => state,
     today,
-    load() { chain = chain.then(async () => { try { state = await readAll(); } catch (_) { /* 既定のまま */ } loaded = true; emit(); }); return chain; },
+    load() { return enqueue('load', async () => { try { state = await readAll(); } catch (_) { /* 既定のまま */ } loaded = true; emit(); }); },
     // fn(いまの状態) → { run?, best?, titles?, last? }(書き換える物だけ)。null を返したら何もしない
     update(fn) {
       let out = null;
-      chain = chain.then(async () => {
+      return enqueue('update', async () => {
         if (!loaded) { try { state = await readAll(); } catch (_) { /* 既定のまま */ } loaded = true; }
         const patch = fn(state);
         if (!patch) return;
@@ -237,15 +245,14 @@ const RHYTHM_DUNGEON_STORE = (() => {
         if (patch.last && patch.last.course === 'endless' && !patch.last.assisted && !patch.last.preview && !patch.last.crossed && submitter) { const snap = state; Promise.resolve().then(() => submitter(snap)).catch(() => {}); }
         // ビートクエストの番人の石(装備を出した後だけ。それまでは何も読まず何も書かない・80-screen-rhythm-quest.jsx)
         if (patch.last && patch.last.course === 'endless' && typeof beatQuestEndlessKeeper === 'function') void beatQuestEndlessKeeper(patch.last).catch(() => {});
-      });
-      return chain.then(() => out);
+      }).then(() => out);
     },
     // ビートPの店(段5): ビートPを払ってから潜りを書き換える。fn(いまの状態) → 新しい run か null(買えない)。
     //   払うのはビートPの順番待ち(25-storage.jsx の rhythmEventPointsQueue)に並べて、ごほうびの足し算と取り合わない。
     //   潜りを保存できなかったら払ったビートPを戻す。戻り値 { ok, reason?, points? }
     buy(cost, fn) {
       let out = { ok: false, reason: 'shop' };
-      chain = chain.then(async () => {
+      return enqueue('buy', async () => {
         if (!loaded) { try { state = await readAll(); } catch (_) { /* 既定のまま */ } loaded = true; }
         const run = fn(state);
         if (!run) return;
@@ -270,8 +277,7 @@ const RHYTHM_DUNGEON_STORE = (() => {
           out = { ok: false, reason: 'save' }; return;
         }
         state = { ...state, run }; out = paid; emit();
-      });
-      return chain.then(() => out);
+      }).then(() => out);
     },
     setSubmitter(fn) { submitter = typeof fn === 'function' ? fn : null; },
     // 週間ランキングの持ち主の鍵(無ければ作って記録へ足す)

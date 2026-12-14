@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 23886d1193893ece
+// source-sha256: 04c351f3ff244c53
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -36773,6 +36773,7 @@ const CRASH_WATCH = (() => {
     while (state.trail.length && (head + ';' + state.trail.join(';')).length > CRASH_TRAIL_CHARS) state.trail.shift();
     return [head, ...state.trail].join(';');
   };
+  const faulted = new Set();
   const save = () => crashWatchWrite(CRASH_WATCH_KEY, {
     v: 1,
     open: state.open,
@@ -36851,6 +36852,37 @@ const CRASH_WATCH = (() => {
       state.song = s;
       step(`${sec()} ♪${s.slice(0, 30)}`);
       if (state.open) save();
+    },
+    fault: (where, err) => {
+      try {
+        const w = String(where || '').slice(0, 40);
+        if (faulted.has(w)) return;
+        faulted.add(w);
+        const msg = `${err && err.name || 'Error'}: ${String(err && err.message || err || '').slice(0, 120)}`.replace(/;/g, ',');
+        const log = crashLogNormalize(crashWatchRead(CRASH_LOG_KEY, []));
+        log.unshift({
+          at: Date.now(),
+          screen: recScreen(),
+          mode: state.mode,
+          playedSec: sec(),
+          mem: crashWatchMem(),
+          device: crashWatchDevice(),
+          seen: true,
+          song: state.song,
+          gb: crashWatchDeviceGb(),
+          heap: crashWatchHeapLimit(),
+          ver: state.ver,
+          sent: false,
+          trail: crashTrailText(`fault;${w};${msg};${trailText()}`)
+        });
+        crashWatchWrite(CRASH_LOG_KEY, crashLogNormalize(log));
+        if (typeof setTimeout === 'function' && typeof crashReportSend === 'function') {
+          const t = setTimeout(() => {
+            crashReportSend();
+          }, 3000);
+          if (t && typeof t.unref === 'function') t.unref();
+        }
+      } catch (e) {}
     },
     unseen: () => crashLogNormalize(crashWatchRead(CRASH_LOG_KEY, [])).filter(e => !e.seen),
     markSeen: () => crashWatchWrite(CRASH_LOG_KEY, crashLogNormalize(crashWatchRead(CRASH_LOG_KEY, [])).map(e => ({
@@ -74551,7 +74583,10 @@ const rhythmDungeonBuddyNotes = (notes, lane) => {
     if (!n || !['TAP', 'FLICK', 'HOLD'].includes(n.type) || Array.isArray(n.holdPoints) || Number(n.skyHeight) > 0) return false;
     const w = Number(n.subLaneWidth) > 0 ? Number(n.subLaneWidth) : 2;
     const sub = Number(n.subLane);
-    if (Number.isFinite(sub)) return sub >= lane * 2 && sub + w <= lane * 2 + 2;
+    if (Number.isFinite(sub)) {
+      const c = (sub + w / 2) / 2;
+      return c >= lane && c < lane + 1;
+    }
     return Number(n.lane) === lane;
   });
 };
@@ -135282,6 +135317,15 @@ const RHYTHM_DUNGEON_STORE = (() => {
       fn(state);
     } catch (_) {}
   });
+  const enqueue = (where, job) => {
+    const p = chain.then(job);
+    chain = p.catch(e => {
+      try {
+        if (typeof CRASH_WATCH !== 'undefined' && CRASH_WATCH.fault) CRASH_WATCH.fault(`dungeon.${where}`, e);
+      } catch (_) {}
+    });
+    return chain;
+  };
   const today = () => typeof rhythmBuddyDayKey === 'function' ? rhythmBuddyDayKey(Date.now()) : '';
   let common = null;
   if (typeof BEAT_GEAR_COMMON !== 'undefined') BEAT_GEAR_COMMON.subscribe(c => {
@@ -135321,18 +135365,17 @@ const RHYTHM_DUNGEON_STORE = (() => {
     get: () => state,
     today,
     load() {
-      chain = chain.then(async () => {
+      return enqueue('load', async () => {
         try {
           state = await readAll();
         } catch (_) {}
         loaded = true;
         emit();
       });
-      return chain;
     },
     update(fn) {
       let out = null;
-      chain = chain.then(async () => {
+      return enqueue('update', async () => {
         if (!loaded) {
           try {
             state = await readAll();
@@ -135389,15 +135432,14 @@ const RHYTHM_DUNGEON_STORE = (() => {
           Promise.resolve().then(() => submitter(snap)).catch(() => {});
         }
         if (patch.last && patch.last.course === 'endless' && typeof beatQuestEndlessKeeper === 'function') void beatQuestEndlessKeeper(patch.last).catch(() => {});
-      });
-      return chain.then(() => out);
+      }).then(() => out);
     },
     buy(cost, fn) {
       let out = {
         ok: false,
         reason: 'shop'
       };
-      chain = chain.then(async () => {
+      return enqueue('buy', async () => {
         if (!loaded) {
           try {
             state = await readAll();
@@ -135468,8 +135510,7 @@ const RHYTHM_DUNGEON_STORE = (() => {
         };
         out = paid;
         emit();
-      });
-      return chain.then(() => out);
+      }).then(() => out);
     },
     setSubmitter(fn) {
       submitter = typeof fn === 'function' ? fn : null;

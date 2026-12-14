@@ -2434,6 +2434,15 @@ const RHYTHM_DUNGEON_STORE = (() => {
       fn(state);
     } catch (_) {}
   });
+  const enqueue = (where, job) => {
+    const p = chain.then(job);
+    chain = p.catch(e => {
+      try {
+        if (typeof CRASH_WATCH !== 'undefined' && CRASH_WATCH.fault) CRASH_WATCH.fault(`dungeon.${where}`, e);
+      } catch (_) {}
+    });
+    return chain;
+  };
   const today = () => typeof rhythmBuddyDayKey === 'function' ? rhythmBuddyDayKey(Date.now()) : '';
   let common = null;
   if (typeof BEAT_GEAR_COMMON !== 'undefined') BEAT_GEAR_COMMON.subscribe(c => {
@@ -2473,18 +2482,17 @@ const RHYTHM_DUNGEON_STORE = (() => {
     get: () => state,
     today,
     load() {
-      chain = chain.then(async () => {
+      return enqueue('load', async () => {
         try {
           state = await readAll();
         } catch (_) {}
         loaded = true;
         emit();
       });
-      return chain;
     },
     update(fn) {
       let out = null;
-      chain = chain.then(async () => {
+      return enqueue('update', async () => {
         if (!loaded) {
           try {
             state = await readAll();
@@ -2541,15 +2549,14 @@ const RHYTHM_DUNGEON_STORE = (() => {
           Promise.resolve().then(() => submitter(snap)).catch(() => {});
         }
         if (patch.last && patch.last.course === 'endless' && typeof beatQuestEndlessKeeper === 'function') void beatQuestEndlessKeeper(patch.last).catch(() => {});
-      });
-      return chain.then(() => out);
+      }).then(() => out);
     },
     buy(cost, fn) {
       let out = {
         ok: false,
         reason: 'shop'
       };
-      chain = chain.then(async () => {
+      return enqueue('buy', async () => {
         if (!loaded) {
           try {
             state = await readAll();
@@ -2620,8 +2627,7 @@ const RHYTHM_DUNGEON_STORE = (() => {
         };
         out = paid;
         emit();
-      });
-      return chain.then(() => out);
+      }).then(() => out);
     },
     setSubmitter(fn) {
       submitter = typeof fn === 'function' ? fn : null;
