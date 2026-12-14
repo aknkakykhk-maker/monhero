@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: c2f447634b7744aa
+// source-sha256: 2ab1f24ca7987e35
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -1432,8 +1432,24 @@ const chooseAutoAllyJoin = ({
 };
 const MEM_HELD = (() => {
   const items = new Map();
-  const add = (name, bytesOf) => {
-    if (name && typeof bytesOf === 'function') items.set(String(name), bytesOf);
+  const add = (name, bytesOf, opts) => {
+    if (!name || typeof bytesOf !== 'function') return;
+    const o = opts && typeof opts === 'object' ? opts : {};
+    items.set(String(name), {
+      bytesOf,
+      release: typeof o.release === 'function' ? o.release : null,
+      on: typeof o.on === 'string' ? o.on : ''
+    });
+  };
+  const enter = screen => {
+    const s = String(screen || '');
+    for (const it of items.values()) {
+      if (it.release && it.on && (it.on === '*' || it.on === s)) {
+        try {
+          it.release(s);
+        } catch (e) {}
+      }
+    }
   };
   const canvasBytes = (v, depth = 0) => {
     if (!v || typeof v !== 'object') return 0;
@@ -1449,10 +1465,10 @@ const MEM_HELD = (() => {
   };
   const list = () => {
     const out = [];
-    for (const [name, f] of items) {
+    for (const [name, it] of items) {
       let b = 0;
       try {
-        b = Number(f()) || 0;
+        b = Number(it.bytesOf()) || 0;
       } catch (e) {
         b = 0;
       }
@@ -1466,6 +1482,7 @@ const MEM_HELD = (() => {
   const totalMB = () => Math.round(list().reduce((s, x) => s + x.mb, 0));
   return Object.freeze({
     add,
+    enter,
     canvasBytes,
     list,
     totalMB
@@ -36692,7 +36709,7 @@ const crashTrailSample = () => {
 };
 const CRASH_TRAIL_CHARS = 1500;
 try {
-  if (typeof window !== 'undefined' && Array.isArray(window.__mhMemHeldLate)) for (const [name, f] of window.__mhMemHeldLate) MEM_HELD.add(name, f);
+  if (typeof window !== 'undefined' && Array.isArray(window.__mhMemHeldLate)) for (const [name, f, opts] of window.__mhMemHeldLate) MEM_HELD.add(name, f, opts);
 } catch (e) {}
 const crashTrailText = v => typeof v === 'string' ? v.slice(0, CRASH_TRAIL_CHARS) : '';
 const crashWatchBuild = () => {
@@ -36801,11 +36818,18 @@ const CRASH_WATCH = (() => {
       const s = String(screen || ''),
         m = String(mode || '');
       if (s === state.screen && m === state.mode) return;
+      const screenChanged = s !== state.screen;
       state.screen = s;
       state.mode = m;
       state.mem = crashWatchMem();
       stepNow();
       if (state.open) save();
+      if (screenChanged && typeof setTimeout === 'function' && typeof MEM_HELD !== 'undefined') {
+        const t = setTimeout(() => {
+          if (state.screen === s) MEM_HELD.enter(s);
+        }, 1500);
+        if (t && typeof t.unref === 'function') t.unref();
+      }
     },
     song: id => {
       const s = String(id || '').slice(0, 60);
@@ -47966,6 +47990,12 @@ const RHYTHM_STAGE_HUD = (() => {
       let n = 0;
       for (const v of bakeCache.values()) n += MEM_HELD.canvasBytes(v);
       return n;
+    }, {
+      on: 'HOME',
+      release: () => {
+        bakeHold();
+        bakeCache.clear();
+      }
     });
   } catch (e) {}
   const bakeGet = key => {
