@@ -2226,7 +2226,7 @@ const beatQuestFxRarityName = t => ({
   R: 'エピック',
   L: '伝説'
 })[t && t.rarity] || 'ふつう';
-const beatQuestFxNumText = e => `${Math.round(e.v)}${e.u}`;
+const beatQuestFxNumText = e => `${e.id === 'elWeak' ? Math.floor(e.v) : Math.round(e.v)}${e.u}`;
 const BeatQuestFxChips = ({
   fx
 }) => React.createElement("span", {

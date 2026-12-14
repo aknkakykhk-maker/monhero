@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: e355d42e4cb830a8
+// source-sha256: f26d66bd3a3e8c52
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -78346,6 +78346,16 @@ const BEAT_QUEST_TECH_FX = Object.freeze({
     turns: 0,
     w: 2,
     text: '敵に狙われにくくなる'
+  }),
+  elWeak: Object.freeze({
+    name: '属性の弱み',
+    s: '属弱',
+    side: 'foe',
+    v: [2, 3],
+    u: 'ラウンド',
+    turns: 0,
+    w: 6,
+    text: '敵が受ける属性の相性が1段こちら寄りになる'
   })
 });
 const BEAT_QUEST_FX_NAME_RULES = Object.freeze([[/桜吹雪|さくら吹雪|花吹雪|火の粉吹雪|キンプン|花粉/, 'atkDown', '舞う物で目をくらませる'], [/歌う|ララバイ|子守|ノクターン|眠|夢くい/, 'para', '眠らせて動きを止める'], [/炎|火|フレア|ブレイズ|煉獄|熱視線|聖火|クリムゾン|緋|バーン/, 'burn', '火で焼く'], [/サンダー|雷|ライトニング|プラズマ|スタナー|ビート/, 'para', '雷で痺れさせる'], [/アイス|氷|冷気|ブリザード|コフィン|ホワイト|雪|クリスタル|フリーズ/, 'slow', '冷たさで動きを鈍らせる'], [/ヒール|癒|祈|慈悲|奇跡|ミツ|フルーツ|ケーキ|苺|クッキー|キャンディ|グリーンライト|コスモ/, 'regen', '元気が戻る'], [/守|ガード|ウォール|ドーム|シールド|盾|ヴェール|合掌|フォーム|ファーム|構え/, 'defUp', '身を固めて守る'], [/陽炎|ミラージュ|^影|シャドウ|イリュージョン|テレポート|瞬間移動|神域移動|霞|ミスト/, 'stealth', '姿を消す・紛れる'], [/ゆうわく|求愛|ぴろぴろ|ベロ|メロメロ|ダイスキ|なげキッス/, 'taunt', '敵の気を引きつける'], [/キス|キッス|くちづけ|捕食|食う|かみつき|吸|ブラッド|ヴェノム|ぺろ|なめ/, 'drain', '吸い取る・食べる'], [/魂|気合|ガッツ|なめろう|スリーセブン|フォーチュン|コイン|ハミング|運命/, 'guts', '気持ちが上がる'], [/歌|ソング|メロディ|ライブ|ワルツ|ベル|鐘|ファンファーレ|パレード|アンコール|タクト|音符|ハーモニー|誓い|目醒め|ブースト|パワー|ステッキ|ツリー|クリスマス|シャワー/, 'atkUp', '味方を盛り上げる'], [/叫|おんぱ|おんば|咆哮|サケビ|びっくり|ドクロ|威嚇|ボイス|おなら|放屁|屁|花粉|キンプン|ツバ|タン|おとしもの|暗けい|フラフラ|オーロラハック|裁き|断罪|真理/, 'atkDown', 'ひるませて弱らせる'], [/連|ダブル|トリプル|ツイン|デュアル|2連|3連|乱れ|マシンガン|ワンツー|ワン・ツー|コンビネーション|グリンネーション|千|六華|乱舞|ストリーム|チェイン|ロール|5|双|ダンス|ラッシュ|∞/, 'multi', '何度も当たる'], [/突進|たいあたり|体当たり|瞬|ソニック|石火|リープ|ドライブ|空中|飛び|翔|ジャンプ/, 'first', '素早く飛び込む'], [/刺|針|ドリル|貫|穿|アロー|ショット|バレット|レイ|ビーム|光線|突き|ナイフ|荊/, 'pierce', '守りを貫く'], [/斬|刃|閃|爪|クロウ|牙|ブレード|ソード|エッジ|居合|ひっかき|スラント|クロス|ストライク|裂/, 'crit', '鋭い一撃'], [/岩|隕石|メテオ|落とし|落下|プレス|たおれこみ|大玉|転がし|地震|ハンマー|ボム|爆|バスター|砲|破壊|ノヴァ|バン|ビッグ|噴|揺らせ|水爆|スタンプ/, 'defDown', '重さで守りを崩す']]);
@@ -78417,7 +78427,7 @@ const BEAT_QUEST_FX_BY_ROLE = Object.freeze({
   crit: 'crit',
   flick: 'crit',
   twice: 'multi',
-  element: 'pierce',
+  element: 'elWeak',
   drain: 'drain',
   guard: 'defUp'
 });
@@ -78581,10 +78591,11 @@ const beatQuestFoeFxApply = (st, i, t, p, dmg = 0) => {
     sp: m && m.sp
   })) {
     if (e.side !== 'foe') continue;
-    let turns = e.turns + (raw >= R.longAt ? 1 : 0),
-      v = e.v;
+    const ew = e.id === 'elWeak';
+    let turns = (ew ? Math.floor(e.v) : e.turns) + (raw >= R.longAt ? 1 : 0),
+      v = ew ? 1 : e.v;
     if (boss) {
-      v = Math.round(v * R.bossMul * 10) / 10;
+      if (!ew) v = Math.round(v * R.bossMul * 10) / 10;
       turns = Math.max(1, turns - R.bossCut);
     }
     beatQuestBuffPut(st.foe, {
@@ -78626,7 +78637,7 @@ const beatQuestFoeBurnTick = st => {
 };
 const beatQuestFoeFxRoundEnd = st => {
   if (!Array.isArray(st.foe.buffs)) return;
-  st.foe.buffs = st.foe.buffs.map(x => ['defDown', 'slow'].includes(x.id) ? {
+  st.foe.buffs = st.foe.buffs.map(x => ['defDown', 'slow', 'elWeak'].includes(x.id) ? {
     ...x,
     turns: x.turns - 1
   } : x).filter(x => x.turns > 0);
@@ -79511,8 +79522,9 @@ const BEAT_QUEST_EL_MUL = Object.freeze({
 });
 const beatQuestElVs = (a, d) => !a || !d ? '' : BEAT_QUEST_EL_GOOD[a] === d ? 'good' : BEAT_QUEST_EL_GOOD[d] === a ? 'bad' : '';
 const beatQuestElWeak = d => Object.keys(BEAT_QUEST_EL_GOOD).filter(a => BEAT_QUEST_EL_GOOD[a] === d);
-const beatQuestElAtkMul = (a, d) => {
-  const v = beatQuestElVs(a, d);
+const beatQuestElAtkMul = (a, d, weak = false) => {
+  const v0 = beatQuestElVs(a, d),
+    v = weak && a && d ? v0 === 'bad' ? '' : 'good' : v0;
   return v === 'good' ? BEAT_QUEST_EL_MUL.good : v === 'bad' ? BEAT_QUEST_EL_MUL.bad : 1;
 };
 const beatQuestElTakeMul = (a, d) => {
@@ -80091,7 +80103,7 @@ const beatQuestTurnApply = (st0, perf, techId, act = null) => {
     } else {
       const kind = beatQuestKindOf(t),
         a = Number.isFinite(m[kind]) ? m[kind] : m.atk;
-      const elMul = beatQuestElAtkMul(beatQuestTechElOf(t, m.el || beatQuestElOf(m.sp)), st.foe.el || beatQuestElOf(st.foe.sp));
+      const elMul = beatQuestElAtkMul(beatQuestTechElOf(t, m.el || beatQuestElOf(m.sp)), st.foe.el || beatQuestElOf(st.foe.sp), !!beatQuestFxOn(st.foe, 'elWeak'));
       const dmg = Math.round(beatQuestAtkValue(a) * beatQuestDefFrac(st.foe, kind) * ((t ? t.power : 10) / 20) * BEAT_QUEST_FORMULA.allyK * (beatQuestTechMul(p.rate, beatQuestStarsOf(t)) + beatQuestSaeOf(p)) * habitMul * gearMul * cheer * elMul);
       st.foe.hp = Math.max(0, st.foe.hp - dmg);
       st.dealt += dmg;
@@ -83462,7 +83474,7 @@ const beatQuestFxRarityName = t => ({
   R: 'エピック',
   L: '伝説'
 })[t && t.rarity] || 'ふつう';
-const beatQuestFxNumText = e => `${Math.round(e.v)}${e.u}`;
+const beatQuestFxNumText = e => `${e.id === 'elWeak' ? Math.floor(e.v) : Math.round(e.v)}${e.u}`;
 const BeatQuestFxChips = ({
   fx
 }) => React.createElement("span", {
