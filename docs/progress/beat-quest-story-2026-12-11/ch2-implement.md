@@ -16,7 +16,7 @@
 絵はチャッピー作(頼み文 [`ch2-art-requests/PROMPTS.md`](ch2-art-requests/PROMPTS.md)・#9925)。原本は `tools/art-sources/beat-quest-ch2/received/`(1254×1254 の PNG・変えていない)。
 背景・地図・修行の場は `monster-hero/images/story-bg/bq2_*.jpg`(1080×1080 の JPEG・画質90・70〜171KB。第1章の背景と同じ形)、顔は `monster-hero/images/story-guests/bq2_face_*.png`(縮めず原本のまま)。
 背景は場面の名前 `bq2_*` で引く(data/breeder.js の STORY_SCENE_IMAGES)。地図は BEAT_QUEST_MAPS の 2、修行の場は BEAT_QUEST_TRAIN_SPOTS の 2(小さい版 地図 720px・修行の場 240px)。
-曲「海の旋律」は Suno の曲が届くまで今ある「風がそよぐ場所」(BEAT_QUEST_STORY_BGM の sea)。
+曲「海の旋律」は今ある曲「風がそよぐ場所」(BEAT_QUEST_STORY_BGM の sea・正式。社長 12/14「曲は新規で作らないで、ありもので雰囲気に合うやつを」。Suno の頼み文は使わない)。
 
 - 台本に背景の行が無いが場所が替わる所は、場面(宿屋・寄り道・ボスの前)の頭(`BEAT_QUEST_STORY_PART_BG`)と、場面の文の頭の字(`BEAT_QUEST_STORY_LINE_BG`)で背景を替える(台本の文は変えない)
 - ミーアの顔は台本の決めどおりマスモンのミーア
