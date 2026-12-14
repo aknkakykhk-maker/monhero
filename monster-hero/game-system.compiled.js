@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 49328c11dfff8106
+// source-sha256: baed2173d917a750
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -81754,7 +81754,7 @@ const BeatQuestGearSheet = ({
     });
   })) : React.createElement("p", {
     className: "cnt"
-  }, React.createElement("small", null, "この枠の装備はまだ無い。遠征の落とし物で手に入る")), React.createElement("p", {
+  }, React.createElement("small", null, "この枠の装備はまだ無い。クエストの落とし物で手に入る")), React.createElement("p", {
     className: "cnt"
   }, "持ち物 ", st.gear.items.length, " / ", BEAT_QUEST_GEAR_MAX, React.createElement("small", null, discard ? '押すと捨てる(付けている物は捨てない)' : '')), React.createElement(PlateButton, {
     thin: true,
@@ -82069,7 +82069,7 @@ const BeatQuestBattle = ({
     }
   }, "次の戦いへ ▶")) : b.over ? React.createElement(React.Fragment, null, React.createElement("h3", {
     "data-beat-quest-over": true
-  }, b.over === 'win' ? `${b.foe.name} 撃破! ${run && run.train ? '修行完了' : '遠征成功'}` : b.over === 'time' ? `${b.foe.name}に逃げられた(${BEAT_QUEST_BOSS_ROUNDS}ターン)` : `パーティが倒れた(${run ? run.step + 1 : 1}戦目)`), React.createElement("p", {
+  }, b.over === 'win' ? `${b.foe.name} 撃破! ${run && run.train ? '修行完了' : 'クエストクリア'}` : b.over === 'time' ? `${b.foe.name}に逃げられた(${BEAT_QUEST_BOSS_ROUNDS}ターン)` : `パーティが倒れた(${run ? run.step + 1 : 1}戦目)`), React.createElement("p", {
     className: "mhqb-num"
   }, run && run.dropTaken && BEAT_QUEST_GEAR_BY_ID[run.dropTaken] ? `${BEAT_QUEST_GEAR_BY_ID[run.dropTaken].name}を手に入れた・` : '', run && run.train ? '' : `ボスへのダメージ ${(st.last ? st.last.dealt : b.dealt).toLocaleString()}${st.last && st.last.newBest ? '(今週の最大を更新)' : ''}・`, "経験値 +", st.last ? st.last.exp : 0, st.last && st.last.soul ? `・覚醒の魂 +1(今週 ${st.last.soul}/${BEAT_QUEST_AWAKE_WEEKLY.soul})` : ''), React.createElement(PlateButton, {
     "data-beat-quest-close": true,
@@ -84344,7 +84344,7 @@ const BeatQuestGearScreen = ({
       }
     }))) : React.createElement("p", {
       className: "mhqg-none"
-    }, fCount ? '当てはまる装備が無い' : 'まだ無い。遠征の落とし物で手に入る')), salv ? React.createElement("div", {
+    }, fCount ? '当てはまる装備が無い' : 'まだ無い。クエストの落とし物で手に入る')), salv ? React.createElement("div", {
       className: "mhqg-ft two",
       "data-beat-quest-gear-salv-ft": true
     }, React.createElement("span", {
@@ -84514,7 +84514,7 @@ const BeatQuestGearScreen = ({
     onClick: () => equip(it.uid)
   }))) : React.createElement("p", {
     className: "mhqg-none"
-  }, "この枠の装備はまだ無い。遠征の落とし物で手に入る")) : React.createElement("div", {
+  }, "この枠の装備はまだ無い。クエストの落とし物で手に入る")) : React.createElement("div", {
     className: "mhqg-ft"
   }, React.createElement(PlateButton, {
     "data-beat-quest-gear-auto": true,
@@ -139557,7 +139557,7 @@ const BeatQuestRunResult = ({
   const won = b.over === 'win' || kind === 'boss' && b.over === 'time';
   const ep = kind === 'story' ? beatQuestStoryEpisode(run.story) : null;
   const spot = kind === 'train' ? beatQuestTrainSpot(run.train) : null;
-  const title = won ? kind === 'story' ? `第${ep ? ep.no : run.story}話 クリア!` : kind === 'train' ? '修行完了!' : b.over === 'time' ? '4ターン終了!' : 'ボス撃破!' : b.over === 'time' ? kind === 'boss' ? '遠征終了' : '時間切れ' : '遠征失敗';
+  const title = won ? kind === 'story' ? `第${ep ? ep.no : run.story}話 クリア!` : kind === 'train' ? '修行完了!' : b.over === 'time' ? '4ターン終了!' : 'ボス撃破!' : b.over === 'time' ? kind === 'boss' ? 'クエスト終了' : '時間切れ' : 'クエスト失敗';
   const sub = kind === 'story' && ep ? ep.title : kind === 'train' && spot ? spot.name : `今週のボス ${b.foe.name}`;
   const got = Array.isArray(run.got) ? run.got : [];
   const pending = Array.isArray(run.drop) && run.drop.length && !run.dropTaken ? run.drop : [];
