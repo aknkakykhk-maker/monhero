@@ -127,11 +127,40 @@ const BEAT_QUEST_STORE = (() => {
     get: (k, d) => storeGet(k, d),
     set: (k, v) => storeSet(k, v)
   };
+  let common = null;
+  const GC_FIELDS = ['gear', 'loadout', 'codex', 'mats'];
+  if (typeof BEAT_GEAR_COMMON !== 'undefined') BEAT_GEAR_COMMON.subscribe(c => {
+    if (!common || !loaded) return;
+    const v = beatGearQuestView(c);
+    common = v;
+    state = {
+      ...state,
+      ...v
+    };
+    emit();
+  });
   const readAll = async () => {
     await beatQuestSaveReplay(io);
     const [party, best, gearRaw, loadoutRaw, uiRaw, codexRaw, matsRaw, rankRaw, weeklyRaw] = await Promise.all([storeGet(BEAT_QUEST_PARTY_KEY, null).catch(() => null), storeGet(BEAT_QUEST_BEST_KEY, null).catch(() => null), storeGet(BEAT_QUEST_GEAR_KEY, null).catch(() => null), storeGet(BEAT_QUEST_LOADOUT_KEY, null).catch(() => null), storeGet(BEAT_QUEST_UI_KEY, null).catch(() => null), storeGet(BEAT_QUEST_CODEX_KEY, null).catch(() => null), storeGet(BEAT_QUEST_MATS_KEY, null).catch(() => null), storeGet(BEAT_QUEST_RANK_KEY, null).catch(() => null), storeGet(BEAT_QUEST_WEEKLY_KEY, null).catch(() => ({
       unreadable: true
     }))]);
+    const gc = typeof BEAT_GEAR_COMMON !== 'undefined' ? await BEAT_GEAR_COMMON.ready() : null;
+    if (gc) {
+      const v = beatGearQuestView(gc);
+      common = v;
+      return {
+        party: beatQuestNormalizeParty(party),
+        best: beatQuestNormalizeBest(best),
+        rank: beatQuestNormalizeRank(rankRaw),
+        ...v,
+        ui: beatQuestNormalizeUi(uiRaw),
+        weekly: weeklyRaw,
+        forge: state.forge,
+        last: state.last,
+        battle: state.battle
+      };
+    }
+    common = null;
     const gear = beatQuestNormalizeGear(gearRaw);
     return {
       party: beatQuestNormalizeParty(party),
@@ -171,8 +200,20 @@ const BEAT_QUEST_STORE = (() => {
         }
         const patch = fn(state);
         if (!patch) return false;
-        const writes = Object.entries(BEAT_QUEST_SAVE_KEYS).filter(([f]) => f in patch).map(([f, k]) => [k, patch[f], state[f]]);
+        const gcPatch = common ? Object.fromEntries(GC_FIELDS.filter(f => f in patch).map(f => [f, patch[f]])) : null;
+        const gcBefore = common;
+        let gcPrev = null;
+        if (gcPatch && Object.keys(gcPatch).length) {
+          gcPrev = BEAT_GEAR_COMMON.get();
+          const c = await BEAT_GEAR_COMMON.apply(cur => beatGearQuestApply(cur, gcBefore, gcPatch));
+          if (!c) {
+            emit();
+            return false;
+          }
+        }
+        const writes = Object.entries(BEAT_QUEST_SAVE_KEYS).filter(([f]) => f in patch && !(gcPatch && f in gcPatch)).map(([f, k]) => [k, patch[f], state[f]]);
         if (!(await beatQuestSaveKeys(writes, io))) {
+          if (gcPrev) await BEAT_GEAR_COMMON.restore(gcPrev);
           emit();
           return false;
         }
@@ -180,6 +221,14 @@ const BEAT_QUEST_STORE = (() => {
           ...state,
           ...patch
         };
+        if (gcPatch && Object.keys(gcPatch).length && BEAT_GEAR_COMMON.get()) {
+          const v = beatGearQuestView(BEAT_GEAR_COMMON.get());
+          common = v;
+          state = {
+            ...state,
+            ...v
+          };
+        }
         emit();
         return true;
       }).catch(() => false);
