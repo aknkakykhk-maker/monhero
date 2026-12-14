@@ -808,7 +808,12 @@ const BEAT_QUEST_RANK_LV = Object.freeze({
   4: 22,
   5: 35
 });
-const beatQuestLearnedTechs = (sp, lv, extra = null) => [...beatQuestTechsOf(sp), ...(Array.isArray(extra) ? extra.filter(Boolean) : [])];
+const beatQuestExtraTechs = extra => Array.isArray(extra) ? extra.filter(Boolean) : [];
+const beatQuestLearnedTechs = (sp, lv, extra = null) => {
+  const ex = beatQuestExtraTechs(extra),
+    names = new Set(ex.map(t => t.name));
+  return [...beatQuestTechsOf(sp).filter(t => !names.has(t.name)), ...ex];
+};
 const beatQuestAutoTechs = (sp, lv, extra = null) => {
   const fits = t => t.from === 'weapon' || (Number(lv) || 1) >= (BEAT_QUEST_RANK_LV[t.rank] || 99);
   const list = beatQuestLearnedTechs(sp, lv, extra).filter(fits).sort((a, b) => b.power - a.power);
@@ -829,7 +834,13 @@ const beatQuestAutoTechs = (sp, lv, extra = null) => {
 };
 const beatQuestLoadout = (sp, lv, saved, extra = null) => {
   const learned = beatQuestLearnedTechs(sp, lv, extra);
-  const picked = Array.isArray(saved) ? saved.map(id => learned.find(t => t.id === id)).filter(Boolean).slice(0, BEAT_QUEST_TECH_MAX) : [];
+  const byName = new Map(beatQuestExtraTechs(extra).map(t => [t.name, t]));
+  const own = beatQuestTechsOf(sp);
+  const read = id => learned.find(t => t.id === id) || (() => {
+    const o = own.find(t => t.id === id);
+    return o ? byName.get(o.name) || null : null;
+  })();
+  const picked = Array.isArray(saved) ? saved.map(read).filter((t, i, a) => t && a.findIndex(x => x && x.id === t.id) === i).slice(0, BEAT_QUEST_TECH_MAX) : [];
   return picked.length ? picked : beatQuestAutoTechs(sp, lv, extra);
 };
 const BEAT_QUEST_GUTS_MAX = 100;

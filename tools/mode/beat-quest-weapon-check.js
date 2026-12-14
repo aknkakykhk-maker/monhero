@@ -21,7 +21,7 @@ this.Z = { BEAT_QUEST_WEAPONS_KEY, BEAT_QUEST_WIELD_KEY, BEAT_QUEST_WEAPON_FORMS
   beatQuestNormalizeWeapon, beatQuestNormalizeWeapons, beatQuestNormalizeWield, beatQuestWieldOf, beatQuestWeaponName, beatQuestTechDan, beatQuestTechCost,
   beatQuestTurnStart, beatQuestTurnApply, BEAT_QUEST_WIELD_SUB_KEY, BEAT_QUEST_SUB, beatQuestNormalizeWieldSub, beatQuestSubOf, beatQuestSubTech, beatQuestSubFx, beatQuestTechById, beatQuestLoadout, beatQuestTechsOf, beatQuestTechStars, BEAT_QUEST_TECH_MAX,
   beatQuestWeaponState, beatQuestWeaponsForSave, beatQuestWieldApply, beatQuestSubApply, beatQuestWeaponsAddFromLog, BEAT_QUEST_WEAPON_TECH_RE,
-  BEAT_QUEST_WEAPON_DROP, beatQuestWeaponRankOf, beatQuestWeaponStem, BEAT_QUEST_TECH_KINDS, BEAT_QUEST_NEW_TECHS, beatQuestTechSort, beatQuestTechRank, beatQuestSupportOf, beatQuestWeaponDropOf, beatQuestIsWeaponDrop, beatQuestWeaponDropRoll, beatQuestWeaponFromDrop };`, ctx);
+  BEAT_QUEST_WEAPON_DROP, beatQuestLearnedTechs, beatQuestWeaponRankOf, beatQuestWeaponStem, BEAT_QUEST_TECH_KINDS, BEAT_QUEST_NEW_TECHS, beatQuestTechSort, beatQuestTechRank, beatQuestSupportOf, beatQuestWeaponDropOf, beatQuestIsWeaponDrop, beatQuestWeaponDropRoll, beatQuestWeaponFromDrop };`, ctx);
 const Z = ctx.Z;
 const same = (x, y) => JSON.stringify(x) === JSON.stringify(y);
 const rng = (seed) => { let a = seed >>> 0; return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; };
@@ -113,7 +113,8 @@ ok('次の段まで 20 × いまの段', Z.beatQuestMasteryNeed(1) === 20 && Z.b
   const boss = { id: 'tb', sp: 'Golem', name: 'ゴーレム', hp: 3000, atk: 1, speed: 1, kind: 'minion' };
   const st = Z.beatQuestTurnStart({ party, boss, tier: 3, equip: { gear: { items: [] }, loadout: {}, weapons, wield } });
   const m = st.members[0];
-  ok('持たせた武器の技を付けられる(自分の大技も Lv に関係なく付く)', same(m.techs, ['wq:wb1:n', 'wq:wb1:x', 'sk-0414']), m.techs.join());
+  // 自身の超モッチ砲(sk-0414)は、武器の固有のわざ(同じ名前の超モッチ砲)にまとまって読む(社長 12/14・r1213-001 追記41)
+  ok('持たせた武器の技を付けられる(同じ名前の自身のわざは武器の方にまとまる)', same(m.techs, ['wq:wb1:n', 'wq:wb1:x', 'wq:wb1:u']), m.techs.join());
   ok('武器の技を隊員から引ける・ほかの子からは引けない', Z.beatQuestTechById('Mocchi', 'wq:wb1:n', m) && Z.beatQuestTechById('Mocchi', 'wq:wb1:n', st.members[1]) === null && Z.beatQuestTechById('Mocchi', 'wq:wb1:n') === null);
   ok('武器の攻撃が効く(持っていない子より強い)', m.atk > Z.beatQuestTurnStart({ party, boss, tier: 3, equip: { gear: { items: [] }, loadout: {} } }).members[0].atk);
   ok('武器の★は段から(技の★の関数がそのまま使う)', Z.beatQuestTechStars(m.wt['wq:wb1:n']) === m.wt['wq:wb1:n'].stars);
@@ -221,6 +222,23 @@ ok('次の段まで 20 × いまの段', Z.beatQuestMasteryNeed(1) === 20 && Z.b
   ok('新しく作ったわざの無い子は今の形のわざのまま(ピクシーの剣 → 切り返し)', !!pf && pf.name === '切り返し');
   ok('種類: 名前で引く(ヒールレイド=回復・おなら=弱体・モッチ砲=攻撃)', Z.beatQuestTechSort({ name: 'ヒールレイド' }) === 'heal' && Z.beatQuestTechSort({ name: 'おなら' }) === 'debuff' && Z.beatQuestTechSort({ name: 'モッチ砲' }) === 'atk');
   ok('ランク: 技表のわざは技表のランク(モンヒロサクセスと同じ)', Z.beatQuestTechRank({ rank: 4 }) === 4 && Z.beatQuestTechRank({}) === 1 && Z.beatQuestTechRank({ rank: 9 }) === 5);
+}
+
+// 同じ名前のわざは武器にまとめる(社長 12/14・r1213-001 追記41)
+{
+  const own = Z.beatQuestTechsOf('Pixie');
+  const w = Z.beatQuestWeaponMake({ uid: 'dd1', sp: 'Pixie', form: 'bow', rarity: 'U' }, () => 0);
+  const ex = Z.beatQuestWeaponTechs(w), wt = ex.find((t) => own.some((x) => x.name === t.name)), o = wt && own.find((x) => x.name === wt.name);
+  ok('同じ名前: 見本の武器に、自身のわざと同じ名前のわざがある', !!o && !!wt, wt ? wt.name : '');
+  const L = Z.beatQuestLearnedTechs('Pixie', 1, ex);
+  ok('同じ名前: 候補にその名前は1つだけ(武器の方)', L.filter((t) => t.name === wt.name).length === 1 && L.find((t) => t.name === wt.name).id === wt.id);
+  ok('同じ名前: 武器が無ければ自身のわざに戻る', Z.beatQuestLearnedTechs('Pixie', 1, []).some((t) => t.id === o.id));
+  const saved = [o.id, own.find((t) => !ex.some((x) => x.name === t.name)).id];
+  const lo = Z.beatQuestLoadout('Pixie', 1, saved, ex).map((t) => t.id);
+  ok('同じ名前: 保存した自身のわざは、同じ名前の武器のわざとして読む(捨てない)', lo.length === 2 && lo[0] === wt.id);
+  ok('同じ名前: 保存は書き換えない(武器を外すと自身のわざに戻る)', Z.beatQuestLoadout('Pixie', 1, saved, []).map((t) => t.id)[0] === o.id && saved[0] === o.id);
+  const both = Z.beatQuestLoadout('Pixie', 1, [o.id, wt.id], ex).map((t) => t.id);
+  ok('同じ名前: 自身と武器の両方を保存していても1つにする', both.length === 1 && both[0] === wt.id);
 }
 
 console.log(ng ? `\nNG ${ng} 件` : '\nすべて OK');

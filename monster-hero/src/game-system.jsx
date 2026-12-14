@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: 8b2d7505f934c569
+// generated-sha256: 901a8fa5bbe552c3
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -46520,7 +46520,14 @@ const beatQuestMonOf = (sp) => (typeof ALL_PLAYER_MONSTERS === 'object' && ALL_P
 // 技はレベルで覚えない(r1213-001 追記1・2: レベルは体力と攻撃の土台だけ。強い技ほど難しい譜面で、腕前が初めから効く)。
 //   その子自身の技は全部初めから使える。BEAT_QUEST_RANK_LV は古い呼び方のために残す(もう縛りには使わない)
 const BEAT_QUEST_RANK_LV = Object.freeze({ 1: 1, 2: 5, 3: 12, 4: 22, 5: 35 });
-const beatQuestLearnedTechs = (sp, lv, extra = null) => [...beatQuestTechsOf(sp), ...(Array.isArray(extra) ? extra.filter(Boolean) : [])];
+// 自身のわざと武器のわざが同じ名前のときは、武器の方に1つにまとめる(社長 12/14・r1213-001 追記41)。
+//   武器の通常・固有・伝説の枠は、その子自身のわざと同じ名前の並び(HERO_ATK_NAMES・unique.names)から選ばれているので、同じ名前が2つ候補に出ないようにする。
+//   武器を外せば自身のわざに戻る(保存は書き換えない・beatQuestLoadout が読むときに読み替える)
+const beatQuestExtraTechs = (extra) => (Array.isArray(extra) ? extra.filter(Boolean) : []);
+const beatQuestLearnedTechs = (sp, lv, extra = null) => {
+  const ex = beatQuestExtraTechs(extra), names = new Set(ex.map((t) => t.name));
+  return [...beatQuestTechsOf(sp).filter((t) => !names.has(t.name)), ...ex];
+};
 // 付ける4つ(何も選んでいない時だけ自動)。おすすめは今までどおり Lv の目安(BEAT_QUEST_RANK_LV)の内から威力の大きい順に、型がかぶらないように
 //   (強い技は自分で選べば Lv.1 から付く。自動で付く強さは変えない = 遠征の釣り合いを変えない)。extra … 持っている専用武器の技(いつも候補)
 const beatQuestAutoTechs = (sp, lv, extra = null) => {
@@ -46535,7 +46542,11 @@ const beatQuestAutoTechs = (sp, lv, extra = null) => {
 //   技は「その子自身の技」と「持っている専用武器の技」(extra)の両方から選ぶ(r1213-001 追記1)。持ち替えて無くなった武器の技は外れる
 const beatQuestLoadout = (sp, lv, saved, extra = null) => {
   const learned = beatQuestLearnedTechs(sp, lv, extra);
-  const picked = Array.isArray(saved) ? saved.map((id) => learned.find((t) => t.id === id)).filter(Boolean).slice(0, BEAT_QUEST_TECH_MAX) : [];
+  // 保存した4つに、武器のわざにまとめて隠れた自身のわざがあったら、捨てずに同じ名前の武器のわざとして読む(保存の値はそのまま)。同じわざは1回だけ
+  const byName = new Map(beatQuestExtraTechs(extra).map((t) => [t.name, t]));
+  const own = beatQuestTechsOf(sp);
+  const read = (id) => learned.find((t) => t.id === id) || (() => { const o = own.find((t) => t.id === id); return o ? byName.get(o.name) || null : null; })();
+  const picked = Array.isArray(saved) ? saved.map(read).filter((t, i, a) => t && a.findIndex((x) => x && x.id === t.id) === i).slice(0, BEAT_QUEST_TECH_MAX) : [];
   return picked.length ? picked : beatQuestAutoTechs(sp, lv, extra);
 };
 // ── ガッツ(②)。戦いの始めは満タン。技を使うと技表の guts だけ減り、ラウンドが回ると戻る。省エネは半分で済む ──
