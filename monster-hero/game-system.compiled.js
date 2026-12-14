@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: e10dd5f9062b3391
+// source-sha256: ce5012540fafc5a1
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -36728,16 +36728,20 @@ const CRASH_WATCH = (() => {
     mem: null,
     song: '',
     ver: crashWatchBuild(),
-    trail: []
+    trail: [],
+    over: '',
+    overTab: ''
   };
   const sec = () => Math.round((Date.now() - state.since) / 1000);
+  const recScreen = () => state.over && state.screen === 'HOME' ? state.over : state.screen;
   const step = text => {
     state.trail.push(text);
     if (state.trail.length > CRASH_TRAIL_MAX) state.trail.splice(0, state.trail.length - CRASH_TRAIL_MAX);
   };
   const stepNow = () => {
     const x = crashTrailSample();
-    step(`${sec()} ${(state.screen + (state.mode ? '/' + state.mode : '')).slice(0, 28) || '-'} m${state.mem == null ? '?' : state.mem} n${x.n == null ? '?' : x.n} i${x.i == null ? '?' : x.i} c${x.c == null ? '?' : x.c}${x.layer ? ' ' + x.layer : ''}${x.g == null ? '' : ' g' + x.g}${x.a == null ? '' : ' a' + x.a}${x.h == null ? '' : ' h' + x.h}${x.dl ? ' dl' : ''}`);
+    const sc = recScreen();
+    step(`${sec()} ${(sc + (state.over && sc === state.over && state.overTab ? ':' + state.overTab : '') + (state.mode ? '/' + state.mode : '')).slice(0, 36) || '-'} m${state.mem == null ? '?' : state.mem} n${x.n == null ? '?' : x.n} i${x.i == null ? '?' : x.i} c${x.c == null ? '?' : x.c}${x.layer ? ' ' + x.layer : ''}${x.g == null ? '' : ' g' + x.g}${x.a == null ? '' : ' a' + x.a}${x.h == null ? '' : ' h' + x.h}${x.dl ? ' dl' : ''}`);
   };
   try {
     const prev = crashWatchRead(CRASH_WATCH_KEY, null);
@@ -36772,7 +36776,7 @@ const CRASH_WATCH = (() => {
   const save = () => crashWatchWrite(CRASH_WATCH_KEY, {
     v: 1,
     open: state.open,
-    screen: state.screen,
+    screen: recScreen(),
     mode: state.mode,
     since: state.since,
     beat: Date.now(),
@@ -36830,6 +36834,16 @@ const CRASH_WATCH = (() => {
         }, 1500);
         if (t && typeof t.unref === 'function') t.unref();
       }
+    },
+    over: (name, tab) => {
+      const n = String(name || '').slice(0, 20),
+        t = String(tab || '').slice(0, 12);
+      if (n === state.over && t === state.overTab) return;
+      state.over = n;
+      state.overTab = n ? t : '';
+      state.mem = crashWatchMem();
+      stepNow();
+      if (state.open) save();
     },
     song: id => {
       const s = String(id || '').slice(0, 60);
@@ -36903,6 +36917,7 @@ const crashWatchScreenLabel = (screen, mode) => {
   if (/^CARD_/.test(screen)) return 'MFバトルカード';
   if (/^RAID/.test(screen) || /XMAS/.test(screen)) return 'イベントの画面';
   if (/SUCCESS|MONSUC/.test(screen)) return 'モンヒロサクセス';
+  if (screen === 'ASSISTANT_LIFE') return '助手ライフ';
   if (screen === 'HOME') return 'HOME';
   return 'ゲームの画面';
 };
@@ -235792,6 +235807,16 @@ function AssistantLifeHouse({
   const land = useAssistantLifeLand();
   if (typeof useAssistantLifeFriendState === 'function') useAssistantLifeFriendState();
   const [tab, setTab] = React.useState('house');
+  React.useEffect(() => () => {
+    try {
+      if (typeof CRASH_WATCH === 'object' && CRASH_WATCH.over) CRASH_WATCH.over('');
+    } catch (e) {}
+  }, []);
+  React.useEffect(() => {
+    try {
+      if (typeof CRASH_WATCH === 'object' && CRASH_WATCH.over) CRASH_WATCH.over('ASSISTANT_LIFE', tab);
+    } catch (e) {}
+  }, [tab]);
   const [uiV2, setUiV2] = React.useState(() => assistantLifeUiV2Of(assistantLifeUiV2Last));
   const [giftItemsOpen, setGiftItemsOpen] = React.useState(false);
   const [giftOpen, setGiftOpen] = React.useState(false);

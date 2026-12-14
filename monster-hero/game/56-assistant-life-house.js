@@ -4114,6 +4114,16 @@ function AssistantLifeHouse({
   const land = useAssistantLifeLand();
   if (typeof useAssistantLifeFriendState === 'function') useAssistantLifeFriendState();
   const [tab, setTab] = React.useState('house');
+  React.useEffect(() => () => {
+    try {
+      if (typeof CRASH_WATCH === 'object' && CRASH_WATCH.over) CRASH_WATCH.over('');
+    } catch (e) {}
+  }, []);
+  React.useEffect(() => {
+    try {
+      if (typeof CRASH_WATCH === 'object' && CRASH_WATCH.over) CRASH_WATCH.over('ASSISTANT_LIFE', tab);
+    } catch (e) {}
+  }, [tab]);
   const [uiV2, setUiV2] = React.useState(() => assistantLifeUiV2Of(assistantLifeUiV2Last));
   const [giftItemsOpen, setGiftItemsOpen] = React.useState(false);
   const [giftOpen, setGiftOpen] = React.useState(false);
