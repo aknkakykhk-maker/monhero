@@ -37,6 +37,9 @@ const SIZES = [
 // 顔ぶれ(いつもの種は seed のまま)
 const SPREAD = { groups: [{ ids: ['kiki', 'mua'], doing: 'walk', place: 'hill' }, { ids: ['dra', 'momosuke'], doing: 'training', place: 'ranch' }],
   solo: { atsu: { doing: 'idle', place: 'garden' }, kyuko: { doing: 'read', place: 'library' }, sorashido: { doing: 'walk', place: 'plaza' }, erubin: { doing: 'idle', place: 'temple' } } };
+// カード部屋に大勢(2026-12-14・CI の「いつもの」でカード部屋の人の並びが幅163になり、横 568×320 でスタジオの人と重なった。時刻で変わる顔ぶれを決まった形で見る)
+const CARD_CROWD = { groups: [{ ids: ['dra', 'erubin', 'sorashido', 'atsu'], doing: 'cards', place: 'cardroom' }, { ids: ['mua', 'kiki'], doing: 'practice', place: 'studio' }],
+  solo: { momosuke: { doing: 'idle', place: 'home' }, kyuko: { doing: 'read', place: 'library' } } };
 const ALL_HOME = { groups: [], solo: Object.fromEntries(['mua', 'kiki', 'momosuke', 'dra', 'atsu', 'kyuko', 'sorashido', 'erubin'].map((id, i) => [id, { doing: i % 2 ? 'sleep' : 'idle', place: 'home' }])) };
 
 (async () => {
@@ -115,7 +118,7 @@ const ALL_HOME = { groups: [], solo: Object.fromEntries(['mua', 'kiki', 'momosuk
       await page.locator('.mh-home-player').waitFor({ timeout: 15000 });
     }
     await waitFaces(page); await finishTalk(page); await page.waitForTimeout(600);
-    const mixes = v.id === 't390' || v.id === 'y844' ? [['いつもの', null], ['散らばる', SPREAD], ['8人とも家', ALL_HOME]] : [['いつもの', null], ['散らばる', SPREAD]];
+    const mixes = v.id === 't390' || v.id === 'y844' ? [['いつもの', null], ['散らばる', SPREAD], ['8人とも家', ALL_HOME], ['カード部屋に大勢', CARD_CROWD]] : [['いつもの', null], ['散らばる', SPREAD], ['カード部屋に大勢', CARD_CROWD]];
     for (const [mixName, mix] of mixes) {
       const M = `${T}${mixName}: `;
       await closeLife(page);
@@ -158,6 +161,7 @@ const ALL_HOME = { groups: [], solo: Object.fromEntries(['mua', 'kiki', 'momosuk
         await page.locator('[data-assistant-life-map-sheet] [data-assistant-life-map-sheet-close]').click({ timeout: 3000 });
         await page.waitForTimeout(200);
       }
+      if (process.env.LIFE_SHOT_DIR) { fs.mkdirSync(process.env.LIFE_SHOT_DIR, { recursive: true }); await page.screenshot({ path: path.join(process.env.LIFE_SHOT_DIR, `${v.id}-${mixName}.png`) }); }
       // ⑤ 重ならない・収まる・町の札は建物の近く・いない場所は薄い・名札が切れない
       { const ng = [];
         const boxes = [...m.places.map(x => ({ c: `札 ${x.place}`, r: x.r })), ...m.crowds.map(c => ({ c: `人 ${c.place}`, r: c.r })), { c: '上の帯', r: m.bar }, { c: '下の案内', r: m.hint }];
