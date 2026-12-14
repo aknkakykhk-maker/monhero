@@ -1,6 +1,9 @@
 #!/usr/bin/env node
 // ビートクエストの遠征1回の長さ(番の数と目安の分)を数える(2026-12-13 r1213-005 追記・総点検 AUDIT.md #3「遠征1回に22番」)。
 //   node tools/mode/beat-quest-run-length.js            いまの本体の式で数える
+//   node tools/mode/beat-quest-run-length.js --check    下の BEFORE(12/14 案A の式にする前の数)と比べて、長さと手ごたえが外れたら NG
+//     見ること: 番の合計が前の ±15% / 作り直し後の見込み(8秒/番)が成績80%・HARD で 1.5〜3.3分(クエスト1回 2〜3分の目安)/
+//               成績80%の残りの体力が前の ±10 点 / 成績100% はいつも勝つ
 // 本体の計算(39-beat-quest.jsx・39-beat-quest-turn.jsx)をそのまま読み、成績(100%・80%)ごとに 40回ずつ遠征を回して平均を出す。
 // 目安の分 = 番の数 × 1番の秒(いま 15秒 = 演奏の画面へ移る・3・2・1・技の区間・戻る / 戦いの画面の作り直しの後 8秒の見込み)
 'use strict';
@@ -32,8 +35,19 @@ const runOnce = (boss, lv, mean, tier, seed) => {
       st = Q.beatQuestTurnApply(st, { rate, crit: false }, ok[0] ? ok[0].id : Q.BEAT_QUEST_REST_ID);
     } else st = Q.beatQuestTurnApply(st, rate, null);
   }
-  return { turns, per, win: st.over === 'win' };
+  // left … 終わったときの味方の体力の残り(最大の合計に対する割合)。手ごたえの目安
+  const left = st.members.reduce((n, m) => n + Math.max(0, m.hp), 0) / Math.max(1, st.members.reduce((n, m) => n + m.hpMax, 0));
+  return { turns, per, win: st.over === 'win', left };
 };
+// 12/14 案A の式(モンサクバトルの式・ステータス・ヘイト)にする前の数(main 17f69fec で測った)。[番の合計(100%・80%・50%), 残りの体力 80%]
+const BEFORE = {
+  '今週のボス(HARD・Lv5)': [[20.8, 23.6, 31.1], 81],
+  '第1話の山場(NORMAL・Lv1)': [[9.1, 9.4, 11.0], 96],
+  '第5話の山場(HARD・Lv5)': [[10.3, 12.9, 26.6], 94],
+  '第10話の山場(HARD・Lv10)': [[11.6, 15.2, 29.8], 83],
+};
+const CHECK = process.argv.includes('--check');
+let ng = 0;
 const avg = (a) => a.reduce((x, y) => x + y, 0) / (a.length || 1);
 const cases = [
   ['今週のボス(HARD・Lv5)', Q.BEAT_QUEST_TURN_BOSSES[0], 5, 2],
@@ -41,11 +55,20 @@ const cases = [
   ['第5話の山場(HARD・Lv5)', storyBoss(5), 5, 2],
   ['第10話の山場(HARD・Lv10)', storyBoss(10), 10, 2],
 ];
-console.log('| 遠征 | 成績 | 番(1戦目/2戦目/3戦目 = 合計) | 勝ち | いまの目安(15秒/番) | 作り直し後の見込み(8秒/番) |');
-console.log('| --- | --- | --- | --- | --- | --- |');
-for (const [name, boss, lv, tier] of cases) for (const mean of [1, 0.8]) {
+console.log('| クエスト | 成績 | 番(1戦目/2戦目/3戦目 = 合計) | 勝ち | 残りの体力 | いまの目安(15秒/番) | 作り直し後の見込み(8秒/番) |');
+console.log('| --- | --- | --- | --- | --- | --- | --- |');
+for (const [name, boss, lv, tier] of cases) [1, 0.8, 0.5].forEach((mean, mi) => {
   const rs = Array.from({ length: 40 }, (_, i) => runOnce(boss, lv, mean, tier, i + 1));
   const per = [0, 1, 2].map((k) => avg(rs.map((x) => x.per[k] || 0)).toFixed(1));
-  const t = avg(rs.map((x) => x.turns));
-  console.log(`| ${name} | ${Math.round(mean * 100)}% | ${per.join(' / ')} = ${t.toFixed(1)} | ${Math.round(avg(rs.map((x) => (x.win ? 1 : 0))) * 100)}% | ${(t * 15 / 60).toFixed(1)}分 | ${(t * 8 / 60).toFixed(1)}分 |`);
-}
+  const t = avg(rs.map((x) => x.turns)), win = avg(rs.map((x) => (x.win ? 1 : 0))), left = Math.round(avg(rs.map((x) => x.left)) * 100);
+  console.log(`| ${name} | ${Math.round(mean * 100)}% | ${per.join(' / ')} = ${t.toFixed(1)} | ${Math.round(win * 100)}% | ${left}% | ${(t * 15 / 60).toFixed(1)}分 | ${(t * 8 / 60).toFixed(1)}分 |`);
+  if (!CHECK || !BEFORE[name]) return;
+  const [turns0, left0] = BEFORE[name];
+  const bad = [];
+  if (Math.abs(t - turns0[mi]) > turns0[mi] * 0.15) bad.push(`番 ${t.toFixed(1)}(前 ${turns0[mi]})`);
+  if (mean === 0.8 && tier >= 2 && (t * 8 / 60 < 1.5 || t * 8 / 60 > 3.3)) bad.push(`見込み ${(t * 8 / 60).toFixed(1)}分`);
+  if (mean === 0.8 && Math.abs(left - left0) > 10) bad.push(`残りの体力 ${left}%(前 ${left0}%)`);
+  if (mean === 1 && win < 1) bad.push('成績100%で負けた');
+  if (bad.length) { ng++; console.log(`NG ${name} ${Math.round(mean * 100)}%: ${bad.join('・')}`); }
+});
+if (CHECK) { console.log(ng ? `NG ${ng}件` : 'OK クエストの長さと手ごたえは前と同じ幅'); process.exit(ng ? 1 : 0); }

@@ -459,6 +459,9 @@ const BeatQuestElementIcon = ({ el, size = 16, label = false, className = '' }) 
     </span>
   );
 };
+// ヘイトの炎(n 個・モンヒロバトルの🔥の段と同じ数え方)。絵文字ではなく、属性の火の印と同じ形の小さな絵
+const BEAT_QUEST_FLAME_D = 'M12 2.5c.6 3.6 3.2 5.2 4.6 7.6 1.9 3.2.6 9.4-4.6 9.4S5.5 13.3 7.4 10c.8-1.4 1.6-2.2 1.8-4 1.3 1 1.7 2.4 1.7 3.8C12.6 8 12.9 5.6 12 2.5z';
+const BeatQuestFlames = ({ n, size = 10 }) => (n > 0 ? <i className="bqv-flames" aria-hidden="true">{Array.from({ length: Math.min(3, n) }, (_, k) => <svg key={k} viewBox="0 0 24 24" width={size} height={size}><path d={BEAT_QUEST_FLAME_D} fill="#f97316" stroke="#7c2d12" strokeWidth="1.2" /></svg>)}</i> : null);
 // 属性のマーク(共通の部品 BeatQuestElementIcon・39-beat-quest.jsx)。s … 小さい(16px)
 const BeatQuestEl = ({ el, s }) => <BeatQuestElementIcon el={el} size={s ? 16 : 20} />;
 // 状態の印(名前 + 残り。モンヒロバトルと同じ「2T」の書き方)。数ターン続く強化・弱体は専用武器の技と一緒に入る(m.buffs = [{ name, turns, bad }])
@@ -479,7 +482,7 @@ const beatQuestFxShort = (fx) => {
   if (!fx) return out;
   if (fx.atk) out.push(`攻撃+${p(fx.atk)}`);
   if (fx.hp) out.push(`体力+${p(fx.hp)}`);
-  if (fx.guardUp) out.push(`防ぎ+${p(fx.guardUp)}`);
+  if (fx.guardUp) out.push(`防御+${p(fx.guardUp)}`);
   if (fx.streak) out.push('連打の手甲');
   if (fx.gamble) out.push('賭けの指輪');
   if (fx.chain) out.push('打楽器の組');
@@ -568,6 +571,8 @@ const BEAT_QUEST_VIEW_CSS = `
 .bqv-bar i.pred.lo{opacity:.55}
 .bqv-num{display:flex;justify-content:space-between;align-items:baseline;gap:6px;font-size:11px;font-weight:700;color:#cbd5e1;font-variant-numeric:tabular-nums;white-space:nowrap}
 .bqv-num b{font-size:13px;font-weight:900;color:#fff}
+.bqv-fst{display:flex;gap:8px;font-size:10px;font-weight:700;color:#94a3b8;white-space:nowrap;font-variant-numeric:tabular-nums}
+.bqv-fst b{margin-left:3px;font-size:12px;font-weight:900;color:#fff}
 .bqv-chips{display:flex;gap:4px;flex-wrap:wrap;min-height:20px}
 .bqv-low{grid-column:1 / -1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px}
 .bqv-pbox,.bqv-next{min-width:0;padding:6px 8px;border-radius:12px}
@@ -593,6 +598,7 @@ const BEAT_QUEST_VIEW_CSS = `
 .bqv-chip.danger{border-color:#ef4444;background:#7f1d1d;color:#fff}
 .bqv-next .pd{display:flex;justify-content:space-between;align-items:baseline;gap:4px;font-size:11px;font-weight:700;color:#fecaca;white-space:nowrap}
 .bqv-next .pd em{font-style:normal;font-size:16px;font-weight:900;color:#fff;font-variant-numeric:tabular-nums}
+.bqv-next .pd em.aim{font-size:12px;color:#fde047}
 .bqv-order{display:flex;align-items:center;gap:4px;min-height:36px}
 .bqv-order small{font-size:11px;font-weight:700;color:#cbd5e1;margin-right:2px;white-space:nowrap}
 .bqv-order.r{display:none}
@@ -612,8 +618,12 @@ const BEAT_QUEST_VIEW_CSS = `
 .bqv-mem .r1 b.long{font-size:11px}
 .bqv-mem .r1 small{display:flex;align-items:center;gap:4px;font-size:10px;font-weight:700;color:#cbd5e1;white-space:nowrap}
 .bqv-mem .r1 small .s2{display:none}
-.bqv-mem .st{display:flex;gap:8px;margin-top:4px;font-size:10px;font-weight:700;color:#cbd5e1;white-space:nowrap}
+.bqv-mem .st{display:flex;gap:6px;margin-top:4px;font-size:10px;font-weight:700;color:#cbd5e1;white-space:nowrap}
 .bqv-mem .st b{font-size:11px;font-weight:900;color:#fff}
+.bqv-chip.hate{border-color:#c2410c;color:#fdba74}
+.bqv-chip.hate.aim{border-color:#f97316;background:#431407}
+.bqv-tech small .fl{margin-left:3px}
+.bqv-flames{display:inline-flex;gap:0;vertical-align:-1px;font-style:normal}
 .bqv-g{margin-top:4px;font-size:10px;font-weight:700;color:#cbd5e1}
 .bqv-g .lb{display:flex;justify-content:space-between;align-items:baseline;white-space:nowrap}
 .bqv-g .lb b{font-size:11px;font-weight:900;color:#fff;font-variant-numeric:tabular-nums}
@@ -643,8 +653,8 @@ const BEAT_QUEST_VIEW_CSS = `
 .bqv-tech small.ds{color:#94a3b8;white-space:normal;word-break:auto-phrase;height:2.8em}
 .bqv-tech.rest b em{color:#fde68a}
 .bqv-panel .warn{font-size:13px;font-weight:700;color:#fca5a5}
-@media (max-width:360px){.bqv-tech small .hb{display:none}.bqv-mem .r1 small .s2{display:none!important}.bqv-mem .st{display:flex!important;margin-top:2px}.bqv-g{margin-top:2px}.bqv-pbox b{font-size:16px}.bqv-tech small.ds{display:none}.bqv-mem .gear{display:none}.bqv-mem .r1 img{width:24px;height:24px;flex-basis:24px}.bqv-mem .r1 b,.bqv-mem .r1 b.long{font-size:11px}.bqv-pbox small i{display:none}}
-@media (max-height:640px){.bqv-foe{grid-template-columns:80px minmax(0,1fr)}.bqv-foe .artbox{height:80px}.bqv-tech small.ds{display:none}.bqv-mem .gear,.bqv-mem .st,.bqv-R .mhqb-run,.bqv-order{display:none}.bqv-mem .r1 small .s2{display:inline}.bqv-mem .marks{margin-top:2px}}
+@media (max-width:360px){.bqv-next .pd em{font-size:14px}.bqv-next .pd em.aim{font-size:11px}.bqv-mem .st{gap:3px;font-size:9px;letter-spacing:-.3px}.bqv-mem .st b{font-size:10px}.bqv-tech small .hb{display:none}.bqv-mem .r1 small .s2{display:none!important}.bqv-mem .st{display:flex!important;margin-top:2px}.bqv-g{margin-top:2px}.bqv-pbox b{font-size:16px}.bqv-tech small.ds{display:none}.bqv-mem .gear{display:none}.bqv-mem .r1 img{width:24px;height:24px;flex-basis:24px}.bqv-mem .r1 b,.bqv-mem .r1 b.long{font-size:11px}.bqv-pbox small i{display:none}}
+@media (max-height:640px){.bqv-foe{grid-template-columns:80px minmax(0,1fr)}.bqv-foe .artbox{height:80px}.bqv-tech small.ds{display:none}.bqv-mem .gear,.bqv-R .mhqb-run,.bqv-order{display:none}.bqv-mem .st{margin-top:1px;gap:5px}.bqv-mem .marks{margin-top:2px}}
 /* 横(左右に分ける・窓口 12/13 18時「左に味方3体と技・ガッツ、右に敵と体力のバー・ダメージ予測」) */
 .bqv-wide{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;grid-template-areas:"L R" "P R";column-gap:10px;padding:0 10px 0 calc(10px + var(--mh-sa-left,0px))}
 .bqv-wide .bqv-scroll{display:contents}
@@ -655,8 +665,9 @@ const BEAT_QUEST_VIEW_CSS = `
 .bqv-wide .bqv-foe .artbox{grid-column:2;grid-row:1;height:150px}
 .bqv-wide .bqv-foe .info{grid-column:1;grid-row:1}
 .bqv-wide .bqv-tech small.ds{display:none}
-.bqv-wide .bqv-mem .gear,.bqv-wide .bqv-mem .st,.bqv-wide .bqv-L .mhqb-log{display:none}
-.bqv-wide .bqv-mem .r1 small .s2{display:inline}
+.bqv-wide .bqv-mem .gear,.bqv-wide .bqv-L .mhqb-log{display:none}
+.bqv-wide .bqv-mem .st{margin-top:1px;gap:5px}
+.bqv-wide .bqv-mem .r1 small .s2{display:none}
 .bqv-wide .bqv-g{margin-top:2px}
 .bqv-wide .bqv-mem .marks{margin-top:2px}
 .bqv-wide .bqv-order{min-height:32px}
@@ -757,7 +768,8 @@ const BeatQuestFoeCard = ({ b, pred, fp, hit, live }) => {
           <i className="cur" style={{ width: pct(hp) }} />
           {show ? <><i className="pred lo" style={{ left: pct(Math.max(0, hp - pred.lo)), width: pct(Math.min(hp, pred.lo)) }} /><i className="pred" style={{ left: pct(Math.max(0, hp - pred.hi)), width: pct(Math.max(0, Math.min(hp, pred.hi) - Math.min(hp, pred.lo))) }} /></> : null}
         </div>
-        <div className="bqv-num"><span><b data-beat-quest-foe-hp-num>{hp.toLocaleString()}</b> / {max.toLocaleString()}</span><span>攻 ×{(Number(b.foe.atk) || 1).toFixed(2)}・速 <b>{b.foe.speed}</b></span></div>
+        <div className="bqv-num"><span><b data-beat-quest-foe-hp-num>{hp.toLocaleString()}</b> / {max.toLocaleString()}</span></div>
+        <div data-beat-quest-foe-stats className="bqv-fst"><span>攻撃<b>{b.foe.atk}</b></span><span>防御<b>{b.foe.def}</b></span><span>素早さ<b>{b.foe.speed}</b></span></div>
         <div className="bqv-chips">
           {weak.length ? <span className="bqv-chip weak">苦手 {weak.map((w) => <BeatQuestEl key={w} el={w} s />)}</span> : null}
           {b.killed ? <span data-beat-quest-overkill className="bqv-chip kill">撃破! 残り{Math.max(0, BEAT_QUEST_BOSS_ROUNDS - b.round + 1)}ターンで上乗せ</span> : null}
@@ -775,7 +787,7 @@ const BeatQuestFoeCard = ({ b, pred, fp, hit, live }) => {
           <div data-beat-quest-pred className="bqv-pbox off"><small>ダメージ予測</small><b>技を選ぶと出る</b></div>
         )}
         <div data-beat-quest-foe-next className="bqv-next"><small>次の行動</small>
-          {fp ? <><b>{fp.t.name}<BeatQuestDanPips d={fp.dan} /></b><div className="pd"><span>{fp.target === 'all' ? '全員に' : `${b.members[fp.aim] ? b.members[fp.aim].name || beatQuestMonName(b.members[fp.aim].sp) : ''}に`}</span><span>−<em>{fp.lo < fp.v ? `${fp.lo}〜${fp.v}` : fp.v}</em>{fp.target === 'all' ? 'ずつ' : ''}</span></div></>
+          {fp ? <><b>{fp.t.name}<BeatQuestDanPips d={fp.dan} /></b><div className="pd"><span data-beat-quest-aim>{fp.target === 'all' ? '全員に' : <>狙い <em className="aim">{b.members[fp.aim] ? b.members[fp.aim].name || beatQuestMonName(b.members[fp.aim].sp) : ''}</em></>}</span><span>−<em>{fp.lo < fp.v ? `${fp.lo}〜${fp.v}` : fp.v}</em>{fp.target === 'all' ? 'ずつ' : ''}</span></div></>
             : <><b>—</b><div className="pd"><span>{b.over ? '戦いは終わり' : 'なし'}</span></div></>}
         </div>
       </div>
@@ -784,11 +796,12 @@ const BeatQuestFoeCard = ({ b, pred, fp, hit, live }) => {
 };
 
 // 味方の札(3体とも同じ項目・同じ行数)
-const BeatQuestMemCard = ({ m, now, hurt, foeEl, inc = null }) => {
+const BeatQuestMemCard = ({ m, now, hurt, foeEl, inc = null, hate = 0, aimed = false }) => {
   const g = Number.isFinite(m.guts) ? m.guts : BEAT_QUEST_GUTS_MAX;
   const name = m.name || beatQuestMonName(m.sp);
   const el = beatQuestElOf(m.sp); const vs = beatQuestElVs(el, foeEl);
   const danger = !!(inc && m.hp > 0 && inc.v >= m.hp);
+  const hl = m.hp > 0 ? beatQuestHateLevel(hate) : 0;
   const marks = [...(danger ? [{ t: inc.lo >= m.hp ? '倒される' : '危ない', k: 'danger' }] : []), ...(vs === 'good' ? [{ t: '得意', k: 'good' }] : vs === 'bad' ? [{ t: '苦手', k: 'down' }] : []), ...beatQuestMarksOf(m)];
   const fx = beatQuestFxShort(m.fx);
   const pct = (v, max) => `${Math.max(0, Math.min(100, (v / Math.max(1, max)) * 100))}%`;
@@ -797,12 +810,12 @@ const BeatQuestMemCard = ({ m, now, hurt, foeEl, inc = null }) => {
       {hurt ? <span className="dmg">−{hurt}</span> : null}
       <div className="r1">
         {typeof BeatQuestFace === 'function' ? <BeatQuestFace m={m} size={32} /> : <img src={beatQuestFaceSrc(m.sp)} alt="" draggable={false} />}
-        <div><b className={name.length > 4 ? 'long' : ''}>{name}</b><small>Lv.{m.lv}<BeatQuestEl el={el} s /><span className="s2">攻{m.atk} 速{m.speed}</span></small></div>
+        <div><b className={name.length > 4 ? 'long' : ''}>{name}</b><small>Lv.{m.lv}<BeatQuestEl el={el} s /><span className="s2">攻{m.atk} 防{Number.isFinite(m.def) ? m.def : 0} 速{m.speed}</span></small></div>
       </div>
-      <div className="st"><span>攻 <b>{m.atk}</b></span><span>速 <b>{m.speed}</b></span></div>
+      <div className="st"><span>攻 <b>{m.atk}</b></span><span>防 <b>{Number.isFinite(m.def) ? m.def : 0}</b></span><span>速 <b>{m.speed}</b></span></div>
       <div className="bqv-g"><div className="lb">体力<b>{m.hp}/{m.hpMax}</b></div><div className="bqv-bar" data-beat-quest-mem-hp><i style={{ width: pct(m.hp, m.hpMax), background: '#34d399' }} />{inc && m.hp > 0 ? <><i className="pred" style={{ left: pct(Math.max(0, m.hp - inc.v), m.hpMax), width: pct(Math.min(m.hp, inc.v) - Math.min(m.hp, inc.lo), m.hpMax) }} /><i className="pred lo" style={{ left: pct(Math.max(0, m.hp - inc.lo), m.hpMax), width: pct(Math.min(m.hp, inc.lo), m.hpMax) }} /></> : null}</div></div>
       <div className="bqv-g"><div className="lb">ガッツ<b>{g}</b></div><div className="bqv-bar"><i style={{ width: pct(g, BEAT_QUEST_GUTS_MAX), background: '#facc15' }} /></div></div>
-      <div className="marks">{marks.length ? marks.map((x, k) => <span key={k} className={`bqv-chip ${x.k}`}>{x.t}</span>) : <span className="bqv-chip none">強化なし</span>}</div>
+      <div className="marks">{hl ? <span data-beat-quest-hate className={`bqv-chip hate${aimed ? ' aim' : ''}`}>ヘイト<BeatQuestFlames n={hl} /></span> : null}{marks.length ? marks.map((x, k) => <span key={k} className={`bqv-chip ${x.k}`}>{x.t}</span>) : hl ? null : <span className="bqv-chip none">強化なし</span>}</div>
       <div className="gear">{fx.length ? fx.slice(0, 2).map((t, k) => <div key={k}>{k === 1 && fx.length > 2 ? `${t} ほか${fx.length - 2}` : t}</div>) : <div className="none">装備なし</div>}</div>
     </div>
   );
@@ -850,7 +863,7 @@ const BeatQuestBattleView = ({ b, pred, live, showLog = true, panel = null }) =>
           {icons.length ? <div data-beat-quest-order className="bqv-order"><small>行動の順</small>{icons}</div> : null}
           <div className="bqv-party">
             {live ? null : <BeatQuestFoeAct key={`fact${b.log.length}`} log={last} aim={last && last.k === 'foe' ? last.aim : -1} />}
-            {b.members.map((m, i) => <BeatQuestMemCard key={`${i}-${b.log.length}`} m={m} now={!!(now && now.who === 'ally' && now.i === i)} hurt={hurtOf(i)} foeEl={foeEl} inc={!live && fp && fp.hit.includes(i) ? fp : null} />)}
+            {b.members.map((m, i) => <BeatQuestMemCard key={`${i}-${b.log.length}`} m={m} now={!!(now && now.who === 'ally' && now.i === i)} hurt={hurtOf(i)} foeEl={foeEl} inc={!live && fp && fp.hit.includes(i) ? fp : null} hate={Array.isArray(b.hate) ? b.hate[i] : 0} aimed={!live && !!fp && fp.target !== 'all' && fp.aim === i} />)}
           </div>
           {showLog && last ? (
             <p data-beat-quest-log className={`mhqb-log ${last.k}`}>
@@ -885,7 +898,7 @@ const BeatQuestPlayBack = ({ quest }) => {
       <style>{BEAT_QUEST_CSS + BEAT_QUEST_BATTLE_CSS + BEAT_QUEST_VIEW_CSS}</style>
       {/* 戦いの画面は奥に薄く敷くだけ(社長「演奏中と同じサイズ感じゃないとやりづらいよ」)。レーンとノーツはふつうの演奏と同じ大きさで全面に出る */}
       <div className="bqv-faint">
-        <div style={{ padding: '8px 16px 0' }}><ScreenHead title="ビートクエスト" onBack={() => {}} backLabel="ダンジョンへ" compact /></div>
+        <div style={{ padding: '8px 16px 0' }}><ScreenHead title="ビートクエスト" onBack={() => {}} backLabel="ビートクエストへ" compact /></div>
         <BeatQuestBattleView b={b} pred={pred} live showLog={false} />
       </div>
       <i className="bqv-dim" />
@@ -1120,7 +1133,7 @@ const BeatQuestRankSheet = ({ st, onClose }) => {
 // 読み込みの順(このファイルは 39-beat-quest-turn.jsx より前)に関係なく動くよう、数は使うときに読む
 const beatQuestHabitText = (habit) => ({
   sure: 'GREAT や GOOD でも成績が落ちにくい',
-  crit: `MARVELOUS が${Math.round(BEAT_QUEST_CRIT_MARV * 100)}%以上なら、ダメージが2倍`,
+  crit: `MARVELOUS が${Math.round(BEAT_QUEST_CRIT_MARV * 100)}%以上なら、ダメージが${BEAT_QUEST_FORMULA.crit}倍`,
   heavy: 'ダメージが1.2倍',
   drain: '成績が60%以上なら、次の敵の技が弱まる',
   eco: '使うガッツが半分',
@@ -1273,7 +1286,7 @@ const BeatQuestBattle = ({ st, onBack, onPlay }) => {
             {techs.map((t, k) => (
               <button key={t.id} type="button" className="bqv-tech" aria-pressed={pick === k} disabled={!canUse(mem, t)} onClick={() => setPick(k)}>
                 <b><em>{t.name}</em><i>{'★'.repeat(beatQuestTechStars(t))}</i></b>
-                <small>威力 {t.power}<span className="hb">・{BEAT_QUEST_HABIT_NAME[t.habit] || ''}</span>・<em>ガッツ {beatQuestTechCost(t)}</em></small>
+                <small>威力 {t.power}<span className="hb">・{BEAT_QUEST_HABIT_NAME[t.habit] || ''}</span>・<em>ガッツ {beatQuestTechCost(t)}</em><span className="fl"><BeatQuestFlames n={beatQuestHateFlames(mem.sp, t)} size={9} /></span></small>
                 <small className="ds">{beatQuestHabitText(t.habit)}</small>
               </button>
             ))}
@@ -1294,7 +1307,7 @@ const BeatQuestBattle = ({ st, onBack, onPlay }) => {
   );
   return (
     <div data-mh-screen data-beat-quest data-beat-quest-battle className={`mhbq${entering ? ' bqv-entering' : ''}`}><style>{BEAT_QUEST_CSS + BEAT_QUEST_BATTLE_CSS + BEAT_QUEST_VIEW_CSS + BEAT_QUEST_TOTAL_CSS}</style>
-      <div style={{ padding: '8px 16px 0' }}><ScreenHead title="ビートクエスト" onBack={back} backLabel="ダンジョンへ" compact /></div>
+      <div style={{ padding: '8px 16px 0' }}><ScreenHead title="ビートクエスト" onBack={back} backLabel="ビートクエストへ" compact /></div>
       <BeatQuestBattleView b={b} pred={pred} panel={panel} />
       {scene && sceneLog ? <BeatQuestScene key={sceneKey} b={b} onDone={sceneDone} /> : null}
       {!scene && total && sceneLog && sceneLog.k !== 'rest' ? <BeatQuestTotal key={`t${sceneKey}`} b={b} log={sceneLog} onDone={() => setTotal(false)} /> : null}

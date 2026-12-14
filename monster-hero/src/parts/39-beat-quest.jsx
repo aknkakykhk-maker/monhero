@@ -194,10 +194,11 @@ const beatQuestNormalizeParty = (raw) => {
   const bank = {};
   if (raw && raw.bank && typeof raw.bank === 'object') for (const [k, x] of Object.entries(raw.bank)) { const v = Number(x); if (beatQuestKeyOk(k) && Number.isFinite(v) && v > 0) bank[k] = Math.floor(v); }
   // 付けた技(ターン制・②。2026-12-11 に足した項目。無い・壊れている子は自動で選ぶ)。しまい場所ごとに技の id の文字だけを4つまで覚える
+  //   武器のわざの id(wq:武器の uid:枠・段3)は武器の uid が長いと24字を超えるので、その形だけは長くても残す
   const techs = {};
   if (raw && raw.techs && typeof raw.techs === 'object') for (const [k, x] of Object.entries(raw.techs)) {
     if (!beatQuestKeyOk(k)) continue;
-    const list = Array.isArray(x) ? [...new Set(x.filter((y) => typeof y === 'string' && y.length > 0 && y.length <= 24))].slice(0, 4) : [];
+    const list = Array.isArray(x) ? [...new Set(x.filter((y) => typeof y === 'string' && y.length > 0 && (y.length <= 24 || (typeof BEAT_QUEST_WEAPON_TECH_RE !== 'undefined' && BEAT_QUEST_WEAPON_TECH_RE.test(y)))))].slice(0, 4) : [];
     if (list.length) techs[k] = list;
   }
   return { members, bank, ...(Object.keys(techs).length ? { techs } : {}), ...(Object.keys(awake).length ? { awake } : {}) };
@@ -228,11 +229,12 @@ const beatQuestNormalizeBest = (raw, week = beatQuestWeekKey()) => {
   return { week, bossId: ok && BEAT_QUEST_BOSS_BY_ID[raw.bossId] ? raw.bossId : beatQuestWeeklyBoss(week).id, best: ok ? n(raw.best) : 0, wins: ok ? n(raw.wins) : 0, plays: ok ? n(raw.plays) : 0 };
 };
 
-// 隊員の今の強さ(種族の数字 × レベル)
+// 隊員の今の強さ(種族の土台 × レベル)。12/14 案A: ライフ・ちから・かしこさ・丈夫さ・素早さ(beatQuestStatsAt・39-beat-quest-turn.jsx)。
+//   画面の数字は atk(攻撃 = ちからとかしこさの大きい方)・def(防御 = 丈夫さ)・hp(体力 = 100 + ライフ × 1.5)・spd(素早さ)
 const beatQuestMemberStats = (m) => {
   const sp = beatQuestSpeciesOf(m && m.sp) || BEAT_QUEST_SPECIES.Mocchi;
   const lv = beatQuestLevelOf(m && m.exp, m && m.aw).lv;
-  return { sp: sp.id, el: sp.el, lv, atk: beatQuestStatAt(sp.atk, lv), hp: beatQuestStatAt(sp.hp, lv), spd: beatQuestSpeedAt(sp.spd, lv), skill: sp.skill, skillName: sp.skillName };
+  return { sp: sp.id, el: sp.el, lv, ...beatQuestStatsAt(sp.id, lv), skill: sp.skill, skillName: sp.skillName };
 };
 
 // ── 1回の戦いの組み立て(曲の譜面から。譜面は読むだけ) ──

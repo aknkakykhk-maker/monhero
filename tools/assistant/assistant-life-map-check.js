@@ -37,6 +37,9 @@ const SIZES = [
 // 顔ぶれ(いつもの種は seed のまま)
 const SPREAD = { groups: [{ ids: ['kiki', 'mua'], doing: 'walk', place: 'hill' }, { ids: ['dra', 'momosuke'], doing: 'training', place: 'ranch' }],
   solo: { atsu: { doing: 'idle', place: 'garden' }, kyuko: { doing: 'read', place: 'library' }, sorashido: { doing: 'walk', place: 'plaza' }, erubin: { doing: 'idle', place: 'temple' } } };
+// カード部屋に大勢(2026-12-14・CI の「いつもの」でカード部屋の人の並びが幅163になり、横 568×320 でスタジオの人と重なった。時刻で変わる顔ぶれを決まった形で見る)
+const CARD_CROWD = { groups: [{ ids: ['dra', 'erubin', 'sorashido', 'atsu'], doing: 'cards', place: 'cardroom' }, { ids: ['mua', 'kiki'], doing: 'practice', place: 'studio' }],
+  solo: { momosuke: { doing: 'idle', place: 'home' }, kyuko: { doing: 'read', place: 'library' } } };
 const ALL_HOME = { groups: [], solo: Object.fromEntries(['mua', 'kiki', 'momosuke', 'dra', 'atsu', 'kyuko', 'sorashido', 'erubin'].map((id, i) => [id, { doing: i % 2 ? 'sleep' : 'idle', place: 'home' }])) };
 
 (async () => {
@@ -95,6 +98,10 @@ const ALL_HOME = { groups: [], solo: Object.fromEntries(['mua', 'kiki', 'momosuk
   await eachPage(SIZES.filter(x => !process.env.MAP_ONLY || process.env.MAP_ONLY.split(',').includes(x.id)), async (v) => { // MAP_ONLY=t320,y568 で一部だけ
     const T = `[${v.name}] `;
     const page = await browser.newPage({ viewport: { width: v.w, height: v.h }, deviceScaleFactor: 1 });
+    // LIFE_CLOCK=2026-12-14T09:21:00+09:00 … 時刻を決めて開く(「いつもの」の顔ぶれと地図の絵はその時刻の様子で決まる。CI と手元で時刻が違うと結果が変わるのを再現するため)
+    if (process.env.LIFE_CLOCK) await page.clock.install({ time: new Date(process.env.LIFE_CLOCK) });
+    // LIFE_CPU=4 … CPU を何倍遅くするか(CI の遅い機械のまね)
+    if (Number(process.env.LIFE_CPU) > 1) { const cdp = await page.context().newCDPSession(page); await cdp.send('Emulation.setCPUThrottlingRate', { rate: Number(process.env.LIFE_CPU) }); }
     page.on('pageerror', e => errors.push(`${v.name}: ${e.message}`));
     await page.addInitScript(() => { window.__mhSupabaseStubbed = true; });
     await page.addInitScript(quietBootSeed()); await page.addInitScript(updateNoticeSeed()); await page.addInitScript(oneTimeNoticeSeed());
@@ -111,7 +118,7 @@ const ALL_HOME = { groups: [], solo: Object.fromEntries(['mua', 'kiki', 'momosuk
       await page.locator('.mh-home-player').waitFor({ timeout: 15000 });
     }
     await waitFaces(page); await finishTalk(page); await page.waitForTimeout(600);
-    const mixes = v.id === 't390' || v.id === 'y844' ? [['いつもの', null], ['散らばる', SPREAD], ['8人とも家', ALL_HOME]] : [['いつもの', null], ['散らばる', SPREAD]];
+    const mixes = v.id === 't390' || v.id === 'y844' ? [['いつもの', null], ['散らばる', SPREAD], ['8人とも家', ALL_HOME], ['カード部屋に大勢', CARD_CROWD]] : [['いつもの', null], ['散らばる', SPREAD], ['カード部屋に大勢', CARD_CROWD]];
     for (const [mixName, mix] of mixes) {
       const M = `${T}${mixName}: `;
       await closeLife(page);
@@ -154,10 +161,14 @@ const ALL_HOME = { groups: [], solo: Object.fromEntries(['mua', 'kiki', 'momosuk
         await page.locator('[data-assistant-life-map-sheet] [data-assistant-life-map-sheet-close]').click({ timeout: 3000 });
         await page.waitForTimeout(200);
       }
+      if (process.env.LIFE_SHOT_DIR) { fs.mkdirSync(process.env.LIFE_SHOT_DIR, { recursive: true }); await page.screenshot({ path: path.join(process.env.LIFE_SHOT_DIR, `${v.id}-${mixName}.png`) }); }
       // ⑤ 重ならない・収まる・町の札は建物の近く・いない場所は薄い・名札が切れない
       { const ng = [];
         const boxes = [...m.places.map(x => ({ c: `札 ${x.place}`, r: x.r })), ...m.crowds.map(c => ({ c: `人 ${c.place}`, r: c.r })), { c: '上の帯', r: m.bar }, { c: '下の案内', r: m.hint }];
-        for (let i = 0; i < boxes.length; i++) for (let j = i + 1; j < boxes.length; j++) if (hit(boxes[i].r, boxes[j].r)) ng.push(`${boxes[i].c}×${boxes[j].c}`);
+        // 重なったときは2つの箱の数字も出す(左,上 幅×高さ と重なりの幅×高さ。CI だけで重なったときに、どれだけ重なったかを見るため)
+        const bx = (r) => `${Math.round(r.left)},${Math.round(r.top)} ${Math.round(r.right - r.left)}×${Math.round(r.bottom - r.top)}`;
+        const ov = (a, c) => `${Math.round(Math.min(a.right, c.right) - Math.max(a.left, c.left))}×${Math.round(Math.min(a.bottom, c.bottom) - Math.max(a.top, c.top))}`;
+        for (let i = 0; i < boxes.length; i++) for (let j = i + 1; j < boxes.length; j++) if (hit(boxes[i].r, boxes[j].r)) ng.push(`${boxes[i].c}×${boxes[j].c}(${bx(boxes[i].r)} / ${bx(boxes[j].r)} / 重なり ${ov(boxes[i].r, boxes[j].r)}・地図 ${m.W}×${m.H})`);
         for (const b of boxes) if (b.r.left < -1 || b.r.top < -1 || b.r.right > m.W + 1 || b.r.bottom > m.H + 1) ng.push(`地図の外: ${b.c}`);
         for (const c of m.crowds) { if (c.vis === 'hidden') ng.push(`人が見えない: ${c.place}`); for (const n of c.names) if (n.cut) ng.push(`名札が切れる: ${n.t}`); }
         for (const x of m.places) {
