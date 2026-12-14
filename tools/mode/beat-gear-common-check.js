@@ -15,7 +15,8 @@ vm.runInContext(`${read('monster-hero/data/assistant-masmon-techs.js')}\n${read(
 this.Z = { RHYTHM_DUNGEON_GEAR_KEY, RHYTHM_DUNGEON_LOADOUT_KEY, RHYTHM_DUNGEON_CODEX_KEY, RHYTHM_DUNGEON_RUN_KEY, BEAT_QUEST_GEAR_KEY, BEAT_QUEST_LOADOUT_KEY, BEAT_QUEST_CODEX_KEY, BEAT_QUEST_MATS_KEY,
   BEAT_GEAR_OLD_KEYS, BEAT_GEAR_COMMON_KEY, BEAT_GEAR_COMMON_LOADOUT_KEY, BEAT_GEAR_COMMON_CODEX_KEY, BEAT_GEAR_COMMON_MIGRATED_KEY, BEAT_GEAR_SLOTS,
   beatGearMigrate, beatGearMigrateValues, beatGearNormalize, beatGearNormalizeLoadout, beatGearSlotOf, beatGearPlayFx, beatGearBattleFx, beatGearPlayStats,
-  rhythmDungeonGearStats, RHYTHM_DUNGEON_GEAR_BASES, BEAT_QUEST_GEAR_BASES, rhythmDungeonNormalizeGear };`, ctx);
+  rhythmDungeonGearStats, RHYTHM_DUNGEON_GEAR_BASES, BEAT_QUEST_GEAR_BASES, rhythmDungeonNormalizeGear,
+  beatGearQuestView, beatGearQuestApply, beatGearDungeonView, beatGearDungeonApply };`, ctx);
 const Z = ctx.Z, K = Z.BEAT_GEAR_OLD_KEYS;
 const same = (x, y) => JSON.stringify(x) === JSON.stringify(y), clone = (v) => JSON.parse(JSON.stringify(v));
 
@@ -124,6 +125,69 @@ const mkIo = (init = {}, { fail = () => false, throwOn = '' } = {}) => {
   const cap = Z.beatGearPlayStats(strong);
   ok('演奏の顔の合計の上限: 最大ライフ 390・回復 90・点数 9%・ボスの減り 60% を超えない', cap.life <= 390 && cap.heal <= 90 && cap.score <= 9 && cap.boss <= 60, `life ${cap.life}`);
   ok('演奏の合計は腕・胸・お守りの3枠だけ(武器・楽器は数えない)', same(Z.beatGearPlayStats([{ from: 'quest', base: 'plain_sword', rarity: 'N' }]).life, 0));
+
+  // 7. 見え方と書き戻し(2つの画面の保存の窓口が、まとめた形のときに使う)
+  {
+    const C = { gear: { items: g.items }, mats: g.mats, loadout: lo, codex: cx };
+    const toC = (n) => ({ gear: { items: n.gear.items }, mats: n.gear.mats, loadout: n.loadout, codex: n.codex });
+    const qv = Z.beatGearQuestView(C), dv = Z.beatGearDungeonView(C);
+    ok('見え方: ビートクエストにはビートクエスト生まれの物だけ・ダンジョンにはダンジョン生まれの物だけ', qv.gear.items.length === g.items.filter((x) => x.from === 'quest').length && dv.gear.items.length === g.items.filter((x) => x.from === 'dungeon').length);
+    ok('見え方: ダンジョンの鍛えは今の +0〜5(+10 → +5)・かけらは共通の数', dv.gear.items.find((x) => x.uid === 'abc123').plus === 5 && dv.gear.shards === 163);
+    ok('見え方: ビートクエストの付け方は今の4枠(腕へ写した指輪は飾りの枠)', same(qv.loadout.Mocchi, { weapon: 'abc123q', charm: 'gq5', deco: 'gq2' }) || same(Object.keys(qv.loadout.Mocchi).sort(), ['charm', 'deco', 'weapon']));
+    ok('見え方: 図鑑・素材', qv.codex.got.plain_sword === 2 && dv.codex.seen.tiger_claw === 3 && qv.mats.shard === 163);
+    const nq = toC(Z.beatGearQuestApply(C, qv, { gear: qv.gear, loadout: qv.loadout, codex: qv.codex, mats: qv.mats }));
+    ok('書き戻し: そのまま書き戻しても変わらない(ビートクエスト)', same(new Set(nq.gear.items.map((x) => JSON.stringify(x))).size, g.items.length) && nq.gear.items.every((x) => g.items.some((y) => same(x, y))) && same(nq.loadout, lo) && same(Object.entries(nq.codex.seen).sort(), Object.entries(cx.seen).sort()) && same(nq.mats, g.mats));
+    const nd = toC(Z.beatGearDungeonApply(C, dv, { gear: dv.gear, loadout: dv.loadout, codex: dv.codex }));
+    ok('書き戻し: そのまま書き戻しても変わらない(ダンジョン)', nd.gear.items.every((x) => g.items.some((y) => same(x, y))) && nd.gear.items.length === g.items.length && same(nd.loadout, lo) && same(Object.entries(nd.codex.seen).sort(), Object.entries(cx.seen).sort()) && same(nd.mats, g.mats));
+    // 奇数の + を落とさない・鍛えたら 2倍
+    const C3 = { ...C, gear: { items: g.items.map((x) => (x.uid === 'def456' ? { ...x, plus: 3 } : x)) } };
+    const dv3 = Z.beatGearDungeonView(C3);
+    const up = toC(Z.beatGearDungeonApply(C3, dv3, { gear: { ...dv3.gear, items: dv3.gear.items.map((x) => (x.uid === 'abc123' ? { ...x, plus: 4 } : x)) } }));
+    ok('書き戻し: 鍛えていない物の奇数の + はそのまま(+3)・鍛えた物は今の +p を 2倍(+4 → +8)', up.gear.items.find((x) => x.uid === 'def456').plus === 3 && up.gear.items.find((x) => x.uid === 'abc123' && x.from === 'dungeon').plus === 8);
+    // ビートクエストで1つ捨てる → その1つだけ消え、ダンジョンの物は残る
+    const dropOne = toC(Z.beatGearQuestApply(C, qv, { gear: { items: qv.gear.items.filter((x) => x.uid !== 'gq5') }, mats: { ...qv.mats, shard: qv.mats.shard + 5 } }));
+    ok('書き戻し: ビートクエストで捨てた1つだけ消える・ダンジョンの物はそのまま・かけらは差で足す', !dropOne.gear.items.some((x) => x.uid === 'gq5') && dropOne.gear.items.length === g.items.length - 1 && g.items.filter((x) => x.from === 'dungeon').every((x) => dropOne.gear.items.some((y) => same(x, y))) && dropOne.mats.shard === 168 && !('charm' in (dropOne.loadout.quest.Mocchi || {})));
+    // 素材の差: ダンジョンでかけらが増えた共通の値へ、ビートクエストの古い見え方から書いても消さない
+    const Cm = { ...C, mats: { ...C.mats, shard: 200 } };
+    const m2 = toC(Z.beatGearQuestApply(Cm, qv, { mats: { ...qv.mats, stone: qv.mats.stone + 1 } }));
+    ok('書き戻し: 相手の遊びで増えたかけらを消さない(差で足す)', m2.mats.shard === 200 && m2.mats.stone === 3);
+    // 見せていない物(上限で見せきれなかった物)は消さない
+    const Ch = { ...C, gear: { items: [...g.items, { uid: 'hidden1', from: 'quest', base: 'plain_sword', rarity: 'N' }] } };
+    const h = toC(Z.beatGearQuestApply(Ch, qv, { gear: qv.gear }));
+    ok('書き戻し: 見せていない物は消さない', h.gear.items.some((x) => x.uid === 'hidden1'));
+    // ダンジョンで拾った新しい物は from:dungeon で入る・付け方のビートクエストの側は残る
+    const nn = toC(Z.beatGearDungeonApply(C, dv, { gear: { ...dv.gear, items: [...dv.gear.items, { uid: 'newd01', base: 'mochi_band', rarity: 'U', affixes: [], plus: 0, floor: 5 }] } }));
+    ok('書き戻し: ダンジョンで拾った物は from:dungeon・ビートクエストの付け方は変わらない', nn.gear.items.some((x) => x.uid === 'newd01' && x.from === 'dungeon') && same(nn.loadout.quest, lo.quest));
+  }
+  // 8. 読めない時を分ける読み口(ミハリの注意 a)
+  {
+    const mk = (getImpl, ls) => { const c2 = { console, window: ls === undefined ? {} : { localStorage: ls }, storeGet: getImpl, storeSet: async () => true };
+      vm.createContext(c2); const src = read(P + '80-screen-rhythm-dungeon.jsx'); const i = src.indexOf('const BEAT_GEAR_NONE'), j = src.indexOf('const beatGearStrictIo');
+      vm.runInContext(`${src.slice(i, j)}\nthis.F = beatGearStrictGet;`, c2); return c2.F; };
+    const F1 = mk(async (k, d) => d, { getItem: () => null });
+    const F2 = mk(async (k, d) => d, { getItem: () => { throw new Error('denied'); } });
+    const F3 = mk(async () => ({ a: 1 }), { getItem: () => '{"a":1}' });
+    let threw = false; try { await F2('k', null); } catch (_) { threw = true; }
+    ok('読み口: 無い時は既定値・読めない時は投げる・読めた時はその値', (await F1('k', 'D')) === 'D' && threw && same(await F3('k', null), { a: 1 }));
+  }
+
+  // 9. 写し終えた端末は、印が無くても共通のキーを読む(窓口の判断 12/13)・まだ写していない端末は印が無ければ今のキーのまま
+  {
+    const src = read(P + '80-screen-rhythm-dungeon.jsx'); const i = src.indexOf('const BEAT_GEAR_NONE'), j = src.indexOf('// 保存の窓口。読み書きは1本の列');
+    const mkStore = (disk, open) => {
+      const ls = { getItem: (k) => (k in disk ? JSON.stringify(disk[k]) : null) };
+      const c3 = { console, window: { localStorage: ls }, beatQuestOpen: () => open,
+        storeGet: async (k, d) => (k in disk ? JSON.parse(JSON.stringify(disk[k])) : d), storeSet: async (k, v) => { disk[k] = JSON.parse(JSON.stringify(v)); return true; } };
+      vm.createContext(c3);
+      vm.runInContext(`${read('monster-hero/data/assistant-masmon-techs.js')}\n${read(P + '39-rhythm-dungeon.jsx')}\n${read(P + '39-beat-quest-turn.jsx')}\n${read(P + '39-beat-gear-common.jsx')}\n${src.slice(i, j)}\nthis.S = BEAT_GEAR_COMMON;`, c3);
+      return c3.S;
+    };
+    const done = { ...clone(io.disk) };
+    const r1 = await mkStore(done, false).ready();
+    const fresh = clone(OLD); const r2 = await mkStore(fresh, false).ready();
+    const r3 = await mkStore(clone(OLD), true).ready();
+    ok('写し終えた端末は印が無くても共通のキーを読む・写していない端末は印が無ければ今のまま(写さない)・印があれば写す', !!r1 && r1.gear.items.length === g.items.length && r2 === null && !(Z.BEAT_GEAR_COMMON_MIGRATED_KEY in fresh) && !!r3);
+  }
 
   console.log(ng ? `\nNG ${ng} 件` : '\nすべて OK');
   process.exit(ng ? 1 : 0);

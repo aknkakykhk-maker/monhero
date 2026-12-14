@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: 2eb2f2c9b5141ae2
+// generated-sha256: 11c5b1c7aae86103
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -49859,6 +49859,107 @@ const beatGearMigrate = async (io, now = Date.now()) => {
   }
 };
 
+// ── 見え方(共通の持ち物 → 今の2つの画面の形)と、書き戻し(今の形の書き換え → 共通の持ち物) ──
+// 今の画面・遊びの計算は今の形のまま動かし、保存だけを共通のキーへ向ける(古いキーには書かない)。
+// 書き戻しは「見せた物」との差で行う: 見せていない物(相手の遊びで生まれた物・上限で見せきれなかった物)は触らない
+const beatGearViewUids = (view) => new Set((view && view.gear && Array.isArray(view.gear.items) ? view.gear.items : []).map((it) => it.uid));
+const beatGearOwnItems = (c, from) => c.gear.items.filter((it) => it.from === from);
+// ビートクエストの見え方: { gear:{items}, loadout:{隊員:{weapon,charm,deco,inst}}, codex:{got}, mats }
+const beatGearQuestView = (c) => {
+  const gear = beatQuestNormalizeGear({ items: beatGearOwnItems(c, 'quest').map(({ from: _f, isNew: _n, ...rest }) => rest) });
+  const raw = {};
+  for (const [k, v] of Object.entries(c.loadout.quest)) {
+    const slots = {};
+    for (const uid of Object.values(v)) { const it = gear.items.find((x) => x.uid === uid); const b = it && BEAT_QUEST_GEAR_BY_ID[it.base]; if (b && !slots[b.slot]) slots[b.slot] = uid; }
+    raw[k] = slots;
+  }
+  const got = {};
+  for (const [k, n] of Object.entries(c.codex.seen)) if (k.startsWith('q:')) got[k.slice(2)] = n;
+  return { gear, loadout: beatQuestNormalizeLoadout(raw, gear), codex: beatQuestNormalizeCodex({ got }), mats: beatQuestNormalizeMats(c.mats) };
+};
+// patch … BEAT_QUEST_STORE の書き換え(gear・loadout・codex・mats のうち入っている物)・before … その書き換えの元にした見え方
+const beatGearQuestApply = (c, before, patch) => {
+  let items = c.gear.items;
+  if ('gear' in patch) {
+    const shown = beatGearViewUids(before); const old = new Map(items.map((it) => [it.uid, it]));
+    const next = (patch.gear && Array.isArray(patch.gear.items) ? patch.gear.items : []).map((it) => ({ ...it, from: 'quest', ...(old.get(it.uid) && old.get(it.uid).isNew ? { isNew: true } : {}) }));
+    const nextUids = new Set(next.map((it) => it.uid));
+    // 相手の遊びの物と、見せていない物はそのまま。見せた物は書き換え後の並びで置き換える(消えた物は消す)
+    items = [...items.filter((it) => !nextUids.has(it.uid) && !(it.from === 'quest' && shown.has(it.uid))), ...next];
+  }
+  let mats = c.mats;
+  if ('mats' in patch) {
+    // 素材は差で足す(ダンジョンの側が同じ時にかけらを増やしても消さない)
+    const b = before && before.mats ? before.mats : {}; const p = patch.mats || {};
+    mats = Object.fromEntries(['shard', 'stone', 'soul', 'keeper'].map((k) => [k, beatGearMatNum((c.mats[k] || 0) + (beatGearMatNum(p[k]) - beatGearMatNum(b[k])))]));
+  }
+  const gear = beatGearNormalize({ items, mats });
+  let quest = c.loadout.quest;
+  if ('loadout' in patch || 'gear' in patch) {
+    const lo = 'loadout' in patch ? (patch.loadout || {}) : (before ? before.loadout : {});
+    const byUid = new Map(gear.items.map((it) => [it.uid, it]));
+    quest = {};
+    for (const [k, v] of Object.entries(c.loadout.quest)) { // ダンジョン生まれの物の付け方は残す(戦いで使えるのは次の段)
+      const keep = Object.fromEntries(Object.entries(v).filter(([, u]) => byUid.get(u) && byUid.get(u).from === 'dungeon'));
+      if (Object.keys(keep).length) quest[k] = keep;
+    }
+    for (const [k, v] of Object.entries(lo && typeof lo === 'object' ? lo : {})) {
+      const slots = { ...(quest[k] || {}) };
+      for (const u of Object.values(v || {})) { const it = byUid.get(u); const to = it && it.from === 'quest' ? beatGearSlotOf(it) : null; if (to) slots[to] = u; }
+      if (Object.keys(slots).length) quest[k] = slots;
+    }
+  }
+  const loadout = beatGearNormalizeLoadout({ dungeon: c.loadout.dungeon, quest }, gear);
+  let codex = c.codex;
+  if ('codex' in patch) {
+    const seen = Object.fromEntries(Object.entries(c.codex.seen).filter(([k]) => !k.startsWith('q:')));
+    for (const [k, n] of Object.entries((patch.codex && patch.codex.got) || {})) seen[`q:${k}`] = n;
+    codex = { seen };
+  }
+  return { gear, loadout, codex: beatGearNormalizeCodex(codex, gear) };
+};
+// ダンジョンの見え方: { gear:{items, shards}, loadout:{arm,chest,charm}, codex:{seen} }。鍛えは共通の +0〜10 を今の +0〜5 で見せる
+const beatGearDungeonView = (c) => {
+  const gear = rhythmDungeonNormalizeGear({ items: beatGearOwnItems(c, 'dungeon').map(({ from: _f, plus, ...rest }) => ({ ...rest, plus: Math.floor((plus || 0) / 2) })), shards: c.mats.shard });
+  const seen = {};
+  for (const [k, n] of Object.entries(c.codex.seen)) if (k.startsWith('d:')) seen[k.slice(2)] = n;
+  return { gear, loadout: rhythmDungeonNormalizeLoadout(c.loadout.dungeon, gear), codex: rhythmDungeonNormalizeCodex({ seen }, gear) };
+};
+const beatGearDungeonApply = (c, before, patch) => {
+  let items = c.gear.items; let mats = c.mats;
+  if ('gear' in patch) {
+    const shown = beatGearViewUids(before); const old = new Map(items.map((it) => [it.uid, it]));
+    const bPlus = new Map((before && before.gear ? before.gear.items : []).map((it) => [it.uid, it.plus || 0]));
+    const next = (patch.gear && Array.isArray(patch.gear.items) ? patch.gear.items : []).map((it) => {
+      const o = old.get(it.uid); const p = Math.max(0, Math.floor(Number(it.plus) || 0));
+      // 鍛えが変わっていなければ共通の値のまま(奇数の +を落とさない)・変わったら 2倍で入れる
+      const plus = o && o.from === 'dungeon' && bPlus.has(it.uid) && bPlus.get(it.uid) === p ? (o.plus || 0) : Math.min(BEAT_GEAR_PLUS_MAX, p * 2);
+      const { plus: _p, isNew, ...rest } = it; // 新着の印はダンジョンの画面が付け外しする(見た物は外れる)
+      return { ...rest, from: 'dungeon', ...(plus ? { plus } : {}), ...(isNew === true ? { isNew: true } : {}) };
+    });
+    const nextUids = new Set(next.map((it) => it.uid));
+    items = [...items.filter((it) => !nextUids.has(it.uid) && !(it.from === 'dungeon' && shown.has(it.uid))), ...next];
+    const bs = before && before.gear ? Number(before.gear.shards) || 0 : 0;
+    mats = { ...mats, shard: beatGearMatNum((mats.shard || 0) + ((Number(patch.gear && patch.gear.shards) || 0) - bs)) };
+  }
+  const gear = beatGearNormalize({ items, mats });
+  let dungeon = c.loadout.dungeon;
+  if ('loadout' in patch || 'gear' in patch) {
+    const lo = 'loadout' in patch ? (patch.loadout || {}) : (before ? before.loadout : {});
+    const byUid = new Map(gear.items.map((it) => [it.uid, it]));
+    dungeon = Object.fromEntries(Object.entries(c.loadout.dungeon).filter(([, u]) => byUid.get(u) && byUid.get(u).from === 'quest')); // ビートクエスト生まれの物は残す
+    for (const s of BEAT_GEAR_PLAY_SLOTS) if (typeof lo[s] === 'string' && byUid.get(lo[s]) && byUid.get(lo[s]).from === 'dungeon') dungeon[s] = lo[s];
+  }
+  const loadout = beatGearNormalizeLoadout({ dungeon, quest: c.loadout.quest }, gear);
+  let codex = c.codex;
+  if ('codex' in patch) {
+    const seen = Object.fromEntries(Object.entries(c.codex.seen).filter(([k]) => !k.startsWith('d:')));
+    for (const [k, n] of Object.entries((patch.codex && patch.codex.seen) || {})) seen[`d:${k}`] = n;
+    codex = { seen };
+  }
+  return { gear, loadout, codex: beatGearNormalizeCodex(codex, gear) };
+};
+
 // ---- part: 39-beat-quest-weapon.jsx ----
 // ==================== ビートクエストの血統の専用武器(段1: データと計算だけ・2026-12-14) ====================
 // 台帳 r1213-001 追記1〜4(技は「その子自身の技」と「武器の技」の両方から選ぶ・血統ごとの専用武器・1本に技4つ・
@@ -77746,6 +77847,74 @@ const RhythmDungeonModeTiles = ({ onDungeon, onEndless }) => {
   </>);
 };
 
+// ==== 共通の装備の保存(ビートクエストにまとめる ①-3・計算は 39-beat-gear-common.jsx)。ここ(ダンジョン)とビートクエストの保存の窓口の両方が使うので、先に読まれるこのファイルに置く ====
+// ── 読めない時を「無い」と分ける読み口(ミハリの注意 a・12/13 #9917) ──
+// storeGet は読めない時も既定値を返すので、そのまま写しに渡すと空のまま写して印を置いてしまう。
+// 無い時だけ既定値・読めない時は投げる(写しは 'fail' になり、印を置かずに次にやり直す)。壊れた値は今の画面と同じく「無い」扱い
+const BEAT_GEAR_NONE = Object.freeze({ none: true });
+const beatGearStrictGet = async (key, def) => {
+  const v = await storeGet(key, BEAT_GEAR_NONE);
+  if (v !== BEAT_GEAR_NONE) return v;
+  if (typeof window === 'undefined') throw new Error('no window');
+  if (!window.localStorage) { if (window.storage) return def; throw new Error('no storage'); }
+  window.localStorage.getItem(key); // 読めなければ投げる
+  return def; // null なら本当に無い・null でなければ壊れた値(storeGet が控えへ写してある)
+};
+const beatGearStrictIo = Object.freeze({ get: beatGearStrictGet, set: async (k, v) => (await storeSet(k, v)) !== false });
+
+// ── 共通の持ち物の窓口(2つの画面の保存の窓口が、まとめた形のときだけ使う) ──
+// 写しが済んだら共通のキーを読む。読み書きは1本の列に並べ、書いたら両方の窓口へ知らせる(片方の古い控えで上書きしない)
+const BEAT_GEAR_COMMON = (() => {
+  let c = null; let chain = Promise.resolve(); const listeners = new Set();
+  const readCommon = async () => {
+    const [g, l, k] = [await beatGearStrictGet(BEAT_GEAR_COMMON_KEY, null), await beatGearStrictGet(BEAT_GEAR_COMMON_LOADOUT_KEY, null), await beatGearStrictGet(BEAT_GEAR_COMMON_CODEX_KEY, null)];
+    const gear = beatGearNormalize(g);
+    return { gear: { items: gear.items }, mats: gear.mats, loadout: beatGearNormalizeLoadout(l, gear), codex: beatGearNormalizeCodex(k, gear) };
+  };
+  const api = {
+    // 写して読む。戻り値: 共通の持ち物(使える)か null(まだ使わない・今のキーのまま)
+    ready() {
+      const p = chain.then(async () => {
+        // 写し終えた端末は、見る印・公開の印が無くても共通のキーを読み書きする(窓口の判断 12/13: 古いキーへ戻ると、
+        //   その間に拾った物が見えなくなり、次に印を付けても写しが二度走らないため)。まだ写していない端末は印のあるときだけ写す
+        const mark = await beatGearStrictGet(BEAT_GEAR_COMMON_MIGRATED_KEY, null);
+        if (!(mark && typeof mark === 'object' && mark.v === 1) && !beatGearCommonOn()) return null;
+        const r = await beatGearMigrate(beatGearStrictIo);
+        if (r !== 'done' && r !== 'copied') return null; // 'later'(潜りの途中)・'fail'(読めない・書けない)は今のキーのまま
+        c = await readCommon();
+        return c;
+      }).catch(() => null);
+      chain = p.then(() => {}, () => {});
+      return p;
+    },
+    get: () => c,
+    // fn(共通の持ち物) → 新しい { gear:{items,mats}, loadout, codex } か null。書けたら新しい共通の持ち物を返す(書けなければ null・元へ戻す)
+    apply(fn) {
+      const p = chain.then(async () => {
+        if (!c) return null;
+        const cur = await readCommon(); // 書く直前に読み直す
+        const n = fn(cur); if (!n) return null;
+        const writes = [[BEAT_GEAR_COMMON_KEY, { v: 1, items: n.gear.items, mats: n.gear.mats }, { v: 1, items: cur.gear.items, mats: cur.mats }], [BEAT_GEAR_COMMON_LOADOUT_KEY, n.loadout, cur.loadout], [BEAT_GEAR_COMMON_CODEX_KEY, n.codex, cur.codex]];
+        const done = [];
+        for (const w of writes) {
+          if (await beatGearStrictIo.set(w[0], w[1])) { done.push(w); continue; }
+          for (const d of done) await beatGearStrictIo.set(d[0], d[2]); // 戻す
+          return null;
+        }
+        c = { gear: { items: n.gear.items }, mats: n.gear.mats, loadout: n.loadout, codex: n.codex };
+        listeners.forEach((fn2) => { try { fn2(c); } catch (_) { /* 画面側の失敗で止めない */ } });
+        return c;
+      }).catch(() => null);
+      chain = p.then(() => {}, () => {});
+      return p;
+    },
+    // 書いた物を元へ戻す(ビートクエストの残りの保存が書けなかった時)
+    restore(prev) { return prev ? api.apply(() => ({ gear: { items: prev.gear.items, mats: prev.mats }, loadout: prev.loadout, codex: prev.codex })) : Promise.resolve(null); },
+    subscribe(fn) { listeners.add(fn); return () => listeners.delete(fn); },
+  };
+  return api;
+})();
+
 // 保存の窓口。読み書きは1本の列に並べる(同時に書いて片方が消えないように)。読むときは必ず整える
 const RHYTHM_DUNGEON_STORE = (() => {
   let state = { best: rhythmDungeonNormalizeBest(null), run: null, titles: rhythmDungeonNormalizeTitles(null), daily: rhythmDungeonNormalizeDaily(null, ''), last: null, gear: rhythmDungeonNormalizeGear(null), loadout: {}, codex: rhythmDungeonNormalizeCodex(null) };
@@ -77755,6 +77924,8 @@ const RHYTHM_DUNGEON_STORE = (() => {
   let submitter = null; // 無限回廊を終えたら週間ランキングへ送る(本体が名前・番号と一緒に渡す)
   const emit = () => listeners.forEach((fn) => { try { fn(state); } catch (_) { /* 画面側の失敗で保存を止めない */ } });
   const today = () => (typeof rhythmBuddyDayKey === 'function' ? rhythmBuddyDayKey(Date.now()) : '');
+  let common = null; // まとめた形のときの装備の見え方(書き戻しの元)。null なら今のキーのまま
+  if (typeof BEAT_GEAR_COMMON !== 'undefined') BEAT_GEAR_COMMON.subscribe((c) => { if (!common || !loaded) return; common = beatGearDungeonView(c); state = { ...state, ...common }; emit(); });
   const readAll = async () => {
     const [best, run, titles, daily, gearRaw, loadoutRaw, codexRaw] = await Promise.all([
       storeGet(RHYTHM_DUNGEON_BEST_KEY, null).catch(() => null),
@@ -77765,6 +77936,10 @@ const RHYTHM_DUNGEON_STORE = (() => {
       storeGet(RHYTHM_DUNGEON_LOADOUT_KEY, null).catch(() => null),
       storeGet(RHYTHM_DUNGEON_CODEX_KEY, null).catch(() => null),
     ]);
+    // まとめた形(公開の印・見る印)のときは、装備・付け方・図鑑を共通のキーから読む(古いキーは読むだけ・潜りの途中は終わってから写す・39-beat-gear-common.jsx)
+    const gc = typeof BEAT_GEAR_COMMON !== 'undefined' ? await BEAT_GEAR_COMMON.ready() : null;
+    common = gc ? beatGearDungeonView(gc) : null;
+    if (common) return { best: rhythmDungeonNormalizeBest(best), run: rhythmDungeonNormalizeRun(run, today()), titles: rhythmDungeonNormalizeTitles(titles), daily: rhythmDungeonNormalizeDaily(daily, today()), last: state.last, ...common };
     const gear = rhythmDungeonNormalizeGear(gearRaw);
     return { best: rhythmDungeonNormalizeBest(best), run: rhythmDungeonNormalizeRun(run, today()), titles: rhythmDungeonNormalizeTitles(titles), daily: rhythmDungeonNormalizeDaily(daily, today()), last: state.last, gear, loadout: rhythmDungeonNormalizeLoadout(loadoutRaw, gear), codex: rhythmDungeonNormalizeCodex(codexRaw, gear) };
   };
@@ -77786,11 +77961,25 @@ const RHYTHM_DUNGEON_STORE = (() => {
         if ('best' in patch) await storeSet(RHYTHM_DUNGEON_BEST_KEY, patch.best);
         if ('titles' in patch) await storeSet(RHYTHM_DUNGEON_TITLES_KEY, patch.titles);
         if ('daily' in patch) await storeSet(RHYTHM_DUNGEON_DAILY_KEY, patch.daily);
-        if ('gear' in patch) await storeSet(RHYTHM_DUNGEON_GEAR_KEY, patch.gear);
-        if ('loadout' in patch) await storeSet(RHYTHM_DUNGEON_LOADOUT_KEY, patch.loadout);
-        if ('codex' in patch) await storeSet(RHYTHM_DUNGEON_CODEX_KEY, patch.codex);
+        let viewNow = null;
+        if (common && ('gear' in patch || 'loadout' in patch || 'codex' in patch)) {
+          // まとめた形: 共通のキーへ(古いキーには書かない)
+          const gcBefore = common; const gcPatch = Object.fromEntries(['gear', 'loadout', 'codex'].filter((f) => f in patch).map((f) => [f, patch[f]]));
+          const c = await BEAT_GEAR_COMMON.apply((cur) => beatGearDungeonApply(cur, gcBefore, gcPatch));
+          if (c) viewNow = beatGearDungeonView(c);
+          else viewNow = { gear: state.gear, loadout: state.loadout, codex: state.codex }; // 書けなかった装備の書き換えは画面にも入れない
+        } else {
+          if ('gear' in patch) await storeSet(RHYTHM_DUNGEON_GEAR_KEY, patch.gear);
+          if ('loadout' in patch) await storeSet(RHYTHM_DUNGEON_LOADOUT_KEY, patch.loadout);
+          if ('codex' in patch) await storeSet(RHYTHM_DUNGEON_CODEX_KEY, patch.codex);
+        }
         if (runVal === null) await storeSet(RHYTHM_DUNGEON_RUN_KEY, null);
-        state = next; out = patch; emit();
+        state = viewNow ? { ...next, ...viewNow } : next; if (viewNow && viewNow !== null && BEAT_GEAR_COMMON.get()) common = beatGearDungeonView(BEAT_GEAR_COMMON.get()); out = patch; emit();
+        // 潜りの途中で写しを後回しにしていた(まとめた形・今のキーのまま)なら、潜りが終わった今、写して共通のキーへ移る
+        if (!common && runVal === null && typeof beatGearCommonOn === 'function' && beatGearCommonOn()) {
+          const gc = await BEAT_GEAR_COMMON.ready();
+          if (gc) { common = beatGearDungeonView(gc); state = { ...state, ...common }; emit(); }
+        }
         // 無限回廊を終えたら、今週の記録を週間ランキングへ(待たない・送れなくても遊びは止めない)
         if (patch.last && patch.last.course === 'endless' && !patch.last.assisted && !patch.last.preview && !patch.last.crossed && submitter) { const snap = state; Promise.resolve().then(() => submitter(snap)).catch(() => {}); }
         // ビートクエストの番人の石(装備を出した後だけ。それまでは何も読まず何も書かない・80-screen-rhythm-quest.jsx)
@@ -78892,6 +79081,9 @@ const BEAT_QUEST_STORE = (() => {
   const listeners = new Set();
   const emit = () => listeners.forEach((fn) => { try { fn(state); } catch (_) { /* 画面側の失敗で保存を止めない */ } });
   const io = { get: (k, d) => storeGet(k, d), set: (k, v) => storeSet(k, v) };
+  let common = null; // まとめた形のときの、装備の見え方(書き戻しの元)。null なら今のキーのまま
+  const GC_FIELDS = ['gear', 'loadout', 'codex', 'mats'];
+  if (typeof BEAT_GEAR_COMMON !== 'undefined') BEAT_GEAR_COMMON.subscribe((c) => { if (!common || !loaded) return; const v = beatGearQuestView(c); common = v; state = { ...state, ...v }; emit(); });
   const readAll = async () => {
     await beatQuestSaveReplay(io);
     const [party, best, gearRaw, loadoutRaw, uiRaw, codexRaw, matsRaw, rankRaw, weeklyRaw] = await Promise.all([
@@ -78906,6 +79098,10 @@ const BEAT_QUEST_STORE = (() => {
       // 週ごとの覚醒の素材の数。読めなかった時は「壊れている」と同じ扱い(受け取り済み側)にするため、null ではなく印を置く
       storeGet(BEAT_QUEST_WEEKLY_KEY, null).catch(() => ({ unreadable: true })),
     ]);
+    // まとめた形(公開の印・見る印)のときは、装備・付け方・図鑑・素材を共通のキーから読む(古いキーは読むだけで書かない・39-beat-gear-common.jsx)
+    const gc = typeof BEAT_GEAR_COMMON !== 'undefined' ? await BEAT_GEAR_COMMON.ready() : null;
+    if (gc) { const v = beatGearQuestView(gc); common = v; return { party: beatQuestNormalizeParty(party), best: beatQuestNormalizeBest(best), rank: beatQuestNormalizeRank(rankRaw), ...v, ui: beatQuestNormalizeUi(uiRaw), weekly: weeklyRaw, forge: state.forge, last: state.last, battle: state.battle }; }
+    common = null;
     const gear = beatQuestNormalizeGear(gearRaw);
     return { party: beatQuestNormalizeParty(party), best: beatQuestNormalizeBest(best), rank: beatQuestNormalizeRank(rankRaw), gear, loadout: beatQuestNormalizeLoadout(loadoutRaw, gear), ui: beatQuestNormalizeUi(uiRaw), codex: beatQuestNormalizeCodex(codexRaw), mats: beatQuestNormalizeMats(matsRaw), weekly: weeklyRaw, forge: state.forge, last: state.last, battle: state.battle };
   };
@@ -78925,9 +79121,20 @@ const BEAT_QUEST_STORE = (() => {
         if (!loaded) { state = await readAll(); loaded = true; }
         const patch = fn(state);
         if (!patch) return false;
-        const writes = Object.entries(BEAT_QUEST_SAVE_KEYS).filter(([f]) => f in patch).map(([f, k]) => [k, patch[f], state[f]]);
-        if (!(await beatQuestSaveKeys(writes, io))) { emit(); return false; }
-        state = { ...state, ...patch }; emit();
+        // まとめた形: 装備の4つは共通のキーへ(先に書き、残りが書けなければ元へ戻す)。残りは今のキーへ
+        const gcPatch = common ? Object.fromEntries(GC_FIELDS.filter((f) => f in patch).map((f) => [f, patch[f]])) : null;
+        const gcBefore = common;
+        let gcPrev = null;
+        if (gcPatch && Object.keys(gcPatch).length) {
+          gcPrev = BEAT_GEAR_COMMON.get();
+          const c = await BEAT_GEAR_COMMON.apply((cur) => beatGearQuestApply(cur, gcBefore, gcPatch));
+          if (!c) { emit(); return false; }
+        }
+        const writes = Object.entries(BEAT_QUEST_SAVE_KEYS).filter(([f]) => f in patch && !(gcPatch && f in gcPatch)).map(([f, k]) => [k, patch[f], state[f]]);
+        if (!(await beatQuestSaveKeys(writes, io))) { if (gcPrev) await BEAT_GEAR_COMMON.restore(gcPrev); emit(); return false; }
+        state = { ...state, ...patch };
+        if (gcPatch && Object.keys(gcPatch).length && BEAT_GEAR_COMMON.get()) { const v = beatGearQuestView(BEAT_GEAR_COMMON.get()); common = v; state = { ...state, ...v }; }
+        emit();
         return true;
       }).catch(() => false);
       return chain;
@@ -93601,8 +93808,12 @@ const xmasNovelRowWho = (row, scene) => {
   return alt || id;
 };
 // Android の軽い表示(r1210-002 追記5): 立ち絵・ドラの顔は、出す大きさに合わせた小さい版(images/small-art/・tools/image/make-small-art.js)を使う。
-//   原寸の立ち絵は1枚ほどくと 13MB あり、読み進めるとほどいた絵がたまって Android の描画が落ちていた。Android 以外は元の絵のまま
-const xmasNovelLiteSrc = (src) => (typeof MH_LITE_FX !== 'undefined' && MH_LITE_FX && typeof mhSmallArt === 'function' ? mhSmallArt(src) : src);
+//   原寸の立ち絵は1枚ほどくと 13MB あり、読み進めるとほどいた絵がたまって Android の描画が落ちていた。
+// ★iPhone・iPad でも小さい版を使う(2026-12-14 社長 OK・台帳 r1210-002 追記12)。iPhone は元の絵のままで、事件簿を80秒読むと
+//   絵の置き場が 297MB(小さい版なら 148MB)まで増えた(docs/progress/crash-routes-2026-12-13/stage2/novel-images/README.md)。
+//   ほかの軽い表示(mh-lite-fx の CSS)は Android だけのまま。パソコンは元の絵のまま
+const XMAS_NOVEL_SMALL_ART_IOS = (() => { try { if (typeof navigator === 'undefined') return false; const ua = String(navigator.userAgent || ''); return /iPhone|iPad|iPod/i.test(ua) || (/Macintosh/i.test(ua) && Number(navigator.maxTouchPoints) > 1); } catch (e) { return false; } })();
+const xmasNovelLiteSrc = (src) => (((typeof MH_LITE_FX !== 'undefined' && MH_LITE_FX) || XMAS_NOVEL_SMALL_ART_IOS) && typeof mhSmallArt === 'function' ? mhSmallArt(src) : src);
 const xmasNovelFigureSrc = (who, e) => {
   const c = xmasNovelCastOf(who);
   if (!c) return null;
