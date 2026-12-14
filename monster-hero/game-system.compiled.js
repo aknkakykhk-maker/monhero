@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: ddccd241afbc02cf
+// source-sha256: 5920275a011e1090
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -36842,7 +36842,7 @@ const CRASH_HB = (() => {
       resolve(null);
     }
   });
-  const WORKER_SRC = `let m=0,db=null;const r=indexedDB.open(${JSON.stringify(CRASH_HB_DB)},1);r.onupgradeneeded=()=>{try{r.result.createObjectStore('hb')}catch(e){}};r.onsuccess=()=>{db=r.result};onmessage=(e)=>{m=e.data};setInterval(()=>{if(!db||!m)return;try{db.transaction('hb','readwrite').objectStore('hb').put({w:Date.now(),m:m},'k')}catch(e){}},${CRASH_HB_WORKER_MS});`;
+  const WORKER_SRC = `let m=0,last=0,db=null;const r=indexedDB.open(${JSON.stringify(CRASH_HB_DB)},1);r.onupgradeneeded=()=>{try{r.result.createObjectStore('hb')}catch(e){}};r.onsuccess=()=>{db=r.result};onmessage=(e)=>{if(e.data){m=e.data;last=m;return}if(m&&db){try{db.transaction('hb','readwrite').objectStore('hb').put({w:Date.now(),m:last,h:1},'k')}catch(x){}}m=0};setInterval(()=>{if(!db||!m)return;try{db.transaction('hb','readwrite').objectStore('hb').put({w:Date.now(),m:m},'k')}catch(e){}},${CRASH_HB_WORKER_MS});`;
   const startWorker = () => {
     try {
       const W = typeof window !== 'undefined' ? window.Worker : null;
@@ -36990,7 +36990,7 @@ const CRASH_WATCH = (() => {
           const wv = w && Number(w.w),
             mv = w && Number(w.m);
           const ok = Number.isFinite(wv) && Number.isFinite(mv) && wv >= crashAt - 10000 && wv - crashAt < CRASH_WATCH_STALE_MS;
-          const text = ok ? `wk${Math.max(0, Math.round((wv - mv) / 1000))} wb${Math.round((wv - crashAt) / 1000)}` : 'wk?';
+          const text = ok ? `wk${Math.max(0, Math.round((wv - mv) / 1000))} wb${Math.round((wv - crashAt) / 1000)}${w.h ? ' bg' : ''}` : 'wk?';
           crashWatchWrite(CRASH_LOG_KEY, crashLogNormalize(crashWatchRead(CRASH_LOG_KEY, [])).map(e => e.at === crashAt && !e.sent ? {
             ...e,
             trail: crashTrailAppend(e.trail, text)

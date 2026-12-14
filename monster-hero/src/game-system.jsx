@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: 874afb0f6aa21c19
+// generated-sha256: 4faca23ee30db9e1
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -21794,6 +21794,8 @@ const CRASH_HB = (() => {
   const net = () => { try { const n = typeof navigator !== 'undefined' ? navigator : null; if (!n) return ''; if (n.onLine === false) return 'off'; const c = n.connection; return (c && typeof c.effectiveType === 'string' ? c.effectiveType : 'on').slice(0, 8); } catch (e) { return ''; } };
   // 心拍のたびに呼ぶ: タイマーの遅れを測り、次のコマが描かれたら時刻を残す(描画が止まっていると frame が古いまま)。Worker へ時刻を渡す
   // open が false(裏へ回った・閉じた)の間は、Worker へ 0 を送って書き込みを止める(電池のため・2026-12-14 ミハリの気がかり)。前に戻れば次の心拍で再開する
+  //   止める直前に1回だけ「裏へ回った」(h:1)を IndexedDB へ書く。localStorage はプロセスごと消えると最後の十数秒が残らず、裏で消された物が
+  //   前に出たまま消えた形で残るため(2026-12-14 窓口がブラウザで確かめた)。次の起動で足あとの wk の後ろに「bg」が付く。前に戻ると h の無い値で上書きされる
   const tick = (open) => {
     const t = now();
     if (st.prevTick) st.gaps.push([t, Math.max(0, t - st.prevTick - CRASH_HB_MS)]);
@@ -21827,7 +21829,7 @@ const CRASH_HB = (() => {
       r.onsuccess = () => { try { const db = r.result; const q = db.transaction('hb', 'readonly').objectStore('hb').get('k'); q.onsuccess = () => { resolve(q.result || null); db.close(); }; q.onerror = () => { resolve(null); db.close(); }; } catch (e) { resolve(null); } };
     } catch (e) { resolve(null); }
   });
-  const WORKER_SRC = `let m=0,db=null;const r=indexedDB.open(${JSON.stringify(CRASH_HB_DB)},1);r.onupgradeneeded=()=>{try{r.result.createObjectStore('hb')}catch(e){}};r.onsuccess=()=>{db=r.result};onmessage=(e)=>{m=e.data};setInterval(()=>{if(!db||!m)return;try{db.transaction('hb','readwrite').objectStore('hb').put({w:Date.now(),m:m},'k')}catch(e){}},${CRASH_HB_WORKER_MS});`;
+  const WORKER_SRC = `let m=0,last=0,db=null;const r=indexedDB.open(${JSON.stringify(CRASH_HB_DB)},1);r.onupgradeneeded=()=>{try{r.result.createObjectStore('hb')}catch(e){}};r.onsuccess=()=>{db=r.result};onmessage=(e)=>{if(e.data){m=e.data;last=m;return}if(m&&db){try{db.transaction('hb','readwrite').objectStore('hb').put({w:Date.now(),m:last,h:1},'k')}catch(x){}}m=0};setInterval(()=>{if(!db||!m)return;try{db.transaction('hb','readwrite').objectStore('hb').put({w:Date.now(),m:m},'k')}catch(e){}},${CRASH_HB_WORKER_MS});`;
   const startWorker = () => {
     try {
       const W = typeof window !== 'undefined' ? window.Worker : null;
@@ -21906,7 +21908,7 @@ const CRASH_WATCH = (() => {
         if (crashAt != null) {
           const wv = w && Number(w.w), mv = w && Number(w.m);
           const ok = Number.isFinite(wv) && Number.isFinite(mv) && wv >= crashAt - 10000 && wv - crashAt < CRASH_WATCH_STALE_MS;
-          const text = ok ? `wk${Math.max(0, Math.round((wv - mv) / 1000))} wb${Math.round((wv - crashAt) / 1000)}` : 'wk?';
+          const text = ok ? `wk${Math.max(0, Math.round((wv - mv) / 1000))} wb${Math.round((wv - crashAt) / 1000)}${w.h ? ' bg' : ''}` : 'wk?';
           crashWatchWrite(CRASH_LOG_KEY, crashLogNormalize(crashWatchRead(CRASH_LOG_KEY, [])).map((e) => (e.at === crashAt && !e.sent ? { ...e, trail: crashTrailAppend(e.trail, text) } : e)));
         }
       } catch (e) {}
