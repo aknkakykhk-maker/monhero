@@ -891,7 +891,7 @@ const BEAT_QUEST_CSS = `
 .mhbq-body{flex:1;min-height:0;overflow-y:auto;padding:0 16px 12px;display:flex;flex-direction:column;gap:8px}
 .mhbq-boss{position:relative;flex:1 0 190px;min-height:190px;border-radius:16px;border:1px solid #3b3566;background:#140f2a;overflow:hidden}
 .mhbq-boss img.art{position:absolute;right:4%;bottom:0;height:92%;max-width:70%;object-fit:contain;image-rendering:auto}
-.mhbq-boss .tag{position:absolute;left:12px;top:12px;max-width:52%}
+.mhbq-boss .tag{position:absolute;z-index:1;left:12px;top:12px;max-width:52%}
 .mhbq-boss .tag small{display:block;font-size:11px;font-weight:700;color:#fca5a5}
 .mhbq-boss .tag b{display:block;font-size:20px;font-weight:900;line-height:1.3}
 .mhbq-boss .tag span{display:block;margin-top:4px;font-size:11px;font-weight:700;color:#cbd5e1}
@@ -924,10 +924,12 @@ const BEAT_QUEST_CSS = `
 .mhbq-diff-info div{display:grid;grid-template-columns:40px minmax(0,1fr);align-items:baseline;gap:8px}
 .mhbq-diff-info dt{font-size:11px;font-weight:700;color:#94a3b8}
 .mhbq-diff-info dd{margin:0;font-size:13px;font-weight:700;line-height:1.5;color:#e2e8f0}
-.mhbq-boss .what{position:absolute;left:12px;bottom:12px;display:flex;flex-direction:column;gap:4px;max-width:56%;margin:0;padding:0;list-style:none}
+.mhbq-boss .what{position:absolute;z-index:1;left:12px;bottom:12px;display:flex;flex-direction:column;gap:4px;max-width:56%;margin:0;padding:0;list-style:none}
 .mhbq-boss .what li{display:flex;align-items:baseline;gap:6px;padding:2px 8px;border-radius:8px;background:rgba(11,6,32,.85);border:1px solid #3b3566;white-space:nowrap}
 .mhbq-boss .what b{font-size:11px;font-weight:900;color:#fde047}
 .mhbq-boss .what small{font-size:11px;font-weight:700;color:#e2e8f0}
+/* 幅 360 未満(320 など): 題を少し小さくして切らない・ボスの絵を細くして札の字に重ねない(GAPS 14) */
+@media (max-width:359px){.mhbq .mh-screen-head h2{font-size:17px}.mhbq-boss img.art{max-width:46%;height:80%;right:2%}.mhbq-boss .what li{padding:2px 6px}}
 .mhbq-story-band{position:relative;display:flex;align-items:center;gap:12px;min-height:64px;padding:0 12px 0 0;border-radius:16px;border:1px solid #3b3566;background:#1e1a36;color:#fff;text-align:left;overflow:hidden;box-shadow:0 3px 0 #0e0a20}
 .mhbq-story-band:active{transform:translateY(3px);box-shadow:none}
 .mhbq-story-band img{flex:0 0 auto;width:88px;height:64px;object-fit:cover}
@@ -1392,7 +1394,10 @@ const RhythmBeatHubScreen = ({ onBack, onQuest, onDungeon, onEndless }) => {
         </div>
         <PlaceRow cols={2}>
           <PlaceTile data-rhythm-hub-masmon tone="navy" shape="small" onClick={() => setPickSlot(0)} pic={<BeatQuestFace m={q.party.members[0]} size={44} />} label="マスモン" sub="3体を選ぶ" />
-          <PlaceTile data-rhythm-hub-gear tone="navy" shape="small" disabled className="is-soon" label="装備" sub="準備中" />
+          {/* 装備(GAPS 10): 装備を出す形なら押せる。装備なしの体験版の印(BEAT_QUEST_TRIAL_NO_GEAR)のあいだだけ準備中 */}
+          {beatQuestNoGear() || typeof BeatQuestGearScreen !== 'function'
+            ? <PlaceTile data-rhythm-hub-gear tone="navy" shape="small" disabled className="is-soon" label="装備" sub="準備中" />
+            : <PlaceTile data-rhythm-hub-gear tone="navy" shape="small" onClick={() => go('gear')} pic={<BeatQuestGearIcon look={['sword', 'silver', 'violet']} style={{ width: 44, height: 44 }} />} label="装備" sub="付け替え・鍛冶場" />}
         </PlaceRow>
         <div className="mhbh-pics">
           <button type="button" data-rhythm-hub-dungeon className="mhbh-pic dg" onClick={onDungeon}>
@@ -1448,14 +1453,15 @@ const BeatQuestExpRow = ({ m, gained, delay }) => {
   );
 };
 // 落とし物の札(裏 → 表へめくれる。色はレア度・伝説は光る)
-const BeatQuestDropFlip = ({ baseId, i, taken = false, fresh = false, off = false, onPick }) => {
+//   shown … 初めから表(めくる動きを付けない。結果の画面で選んで手に入れた札)
+const BeatQuestDropFlip = ({ baseId, i, taken = false, fresh = false, off = false, shown = false, onPick }) => {
   // 倒した敵の専用武器(段4)は、名前と「専用武器」(技の名前は戦いの画面の札で見せる・この札は狭く、長い技の名前が途中で折れる)
   const w = !BEAT_QUEST_GEAR_BY_ID[baseId] && typeof beatQuestWeaponFromDrop === 'function' ? beatQuestWeaponFromDrop(baseId) : null;
   const base = BEAT_QUEST_GEAR_BY_ID[baseId] || (w ? { rarity: w.rarity, name: beatQuestWeaponName(w), gain: fresh ? '初めての武器' : '武器' } : null); if (!base) return null;
   const r = BEAT_QUEST_RARITY_BY_ID[base.rarity] || BEAT_QUEST_RARITIES[0];
   return (
     <button type="button" data-beat-quest-result-drop={baseId} data-rarity={base.rarity} disabled={off || taken || !onPick}
-      className={`flip${base.rarity === 'L' ? ' legend' : ''}${taken ? ' taken' : ''}`} style={{ '--rc': r.color, '--d': `${900 + i * 380}ms` }} onClick={onPick}>
+      className={`flip${base.rarity === 'L' ? ' legend' : ''}${taken ? ' taken' : ''}${shown ? ' shown' : ''}`} style={{ '--rc': r.color, '--d': `${900 + i * 380}ms` }} onClick={onPick}>
       <span className="in">
         <span className="back" aria-hidden="true" />
         <span className="face"><i>{r.name}</i><b>{base.name}</b><small>{base.gain}</small>{taken ? <em>手に入れた</em> : null}</span>
@@ -1475,6 +1481,8 @@ const BeatQuestRunResult = ({ st, onMap, onGear }) => {
   const title = won ? (kind === 'story' ? `第${ep ? ep.no : run.story}話 クリア!` : kind === 'train' ? '修行完了!' : b.over === 'time' ? '4ターン終了!' : 'ボス撃破!') : b.over === 'time' ? (kind === 'boss' ? 'クエスト終了' : '時間切れ') : 'クエスト失敗';
   const sub = kind === 'story' && ep ? ep.title : kind === 'train' && spot ? spot.name : `今週のボス ${b.foe.name}`;
   const got = Array.isArray(run.got) ? run.got : [];
+  // 結果を開いた後に選んで手に入れた札は、もうめくれている(並びが替わって札が作り直されても、裏に戻してめくり直さない・GAPS 15)
+  const gotAtOpen = React.useRef(got.length);
   const pending = Array.isArray(run.drop) && run.drop.length && !run.dropTaken ? run.drop : [];
   // 舞台と経験値の欄は、このクエストを戦った3体のまま出す(「パーティに入れてみる」で入れ替えても変えない)
   const [fought] = React.useState(() => st.party.members);
@@ -1516,7 +1524,7 @@ const BeatQuestRunResult = ({ st, onMap, onGear }) => {
           <div className="drops" data-beat-quest-result-drops>
             <p className="h">{pending.length ? (full ? `持ち物がいっぱい(${BEAT_QUEST_GEAR_MAX})` : '落とし物を1つ選ぶ') : '手に入れた物'}</p>
             <div className="cards">
-              {got.map((id, i) => <BeatQuestDropFlip key={`g${i}`} baseId={id} i={i} taken fresh={tryIn.some((x) => x.id === id)} />)}
+              {got.map((id, i) => <BeatQuestDropFlip key={`g${i}`} baseId={id} i={i} taken shown={i >= gotAtOpen.current} fresh={tryIn.some((x) => x.id === id)} />)}
               {pending.map((id, i) => <BeatQuestDropFlip key={`p${id}`} baseId={id} i={got.length + i} off={beatQuestIsWeaponDrop(id) ? wFull : full} onPick={() => { void beatQuestTakeDrop(id); }} />)}
             </div>
             {!pending.length && tryNow.length ? (
@@ -1604,6 +1612,7 @@ const BEAT_QUEST_RESULT_CSS = `
 /* 拾った札は名前が2行に折れても「初めての武器」「手に入れた」と重ならない高さ(320 幅で重なっていた) */
 .mhbq-result .flip.taken{min-height:112px}
 .mhbq-result .flip .in{position:absolute;inset:0;transform-style:preserve-3d;animation:mhbqrFlip .5s ease-out var(--d) both}
+.mhbq-result .flip.shown .in{animation:none;transform:rotateY(180deg)}
 .mhbq-result .flip .back,.mhbq-result .flip .face{position:absolute;inset:0;border-radius:12px;backface-visibility:hidden}
 .mhbq-result .flip .back{background:repeating-linear-gradient(45deg,#2e1065 0 8px,#1e1a36 8px 16px);border:2px solid #4c1d95}
 .mhbq-result .flip .face{display:flex;flex-direction:column;gap:2px;padding:8px;transform:rotateY(180deg);background:#1e1a36;border:2px solid var(--rc);box-shadow:0 3px 0 #0e0a20}
@@ -1861,9 +1870,11 @@ const BeatQuestScreenMain = ({ onBack, onPlay }) => {
   const [diff, setDiff] = React.useState('HARD');
   const [pickSlot, setPickSlot] = React.useState(null);
   const [techOpen, setTechOpen] = React.useState(false);
-  const [gearOpen, setGearOpen] = React.useState(false);
+  // 入口まとめから開く場所(map … 物語の地図 / gear … 装備)。一度読んだら消す
+  const [openAt] = React.useState(() => { const at = BEAT_QUEST_OPEN_AT.v; BEAT_QUEST_OPEN_AT.v = ''; return at; });
+  const [gearOpen, setGearOpen] = React.useState(() => openAt === 'gear' && !beatQuestNoGear());
   const [rankOpen, setRankOpen] = React.useState(false);
-  const [mapOpen, setMapOpen] = React.useState(() => { const at = BEAT_QUEST_OPEN_AT.v; BEAT_QUEST_OPEN_AT.v = ''; return at === 'map'; });
+  const [mapOpen, setMapOpen] = React.useState(() => openAt === 'map');
   const [showLast, setShowLast] = React.useState(true);
   const [story, setStory] = React.useState(null); // 物語の進み具合(地図の札に出す)
   React.useEffect(() => {
@@ -1899,7 +1910,7 @@ const BeatQuestScreenMain = ({ onBack, onPlay }) => {
   const info = BEAT_QUEST_DIFF_INFO[diff] || BEAT_QUEST_DIFF_INFO.HARD;
   return (
     <div data-mh-screen data-beat-quest data-beat-quest-wide={wide ? '1' : '0'} className={`mhbq mhbq-home${wide ? ' mhbq-wide' : ''}`}><style>{BEAT_QUEST_CSS}</style>
-      <div style={{ padding: '8px 16px 0' }}><ScreenHead title="ビートクエスト" onBack={onBack} backLabel="ビートクエストの入口へ" compact right={beatQuestTurnButton()} /></div>
+      <div style={{ padding: '8px 16px 0' }}><ScreenHead title="ビートクエスト" onBack={onBack} backLabel="入口へ" compact right={beatQuestTurnButton()} /></div>
       <div className="mhbq-body overflow-y-auto">
         {last && lastBoss ? (
           <div data-beat-quest-result className="mhbq-res">
@@ -1921,7 +1932,8 @@ const BeatQuestScreenMain = ({ onBack, onPlay }) => {
           <ul data-beat-quest-boss-what className="what">
             <li><b>週替わり</b><small>あと{beatQuestWeekDaysLeft()}日</small></li>
             <li><b>全員同じボス</b><small>ダメージで順位</small></li>
-            <li><b>倒すと</b><small>覚醒の魂(週3つ)</small></li>
+            {/* 覚醒の魂が本当に入るときだけ(装備を出した後・beatQuestAwakeMatsOn)。入らない形では経験値と書く(GAPS 12) */}
+            <li data-beat-quest-boss-gain><b>倒すと</b><small>{typeof beatQuestAwakeMatsOn === 'function' && beatQuestAwakeMatsOn() ? '覚醒の魂(週3つ)' : '経験値'}</small></li>
           </ul>
         </div>
         <div data-beat-quest-party className="mhbq-party">
