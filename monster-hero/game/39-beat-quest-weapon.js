@@ -476,7 +476,9 @@ const beatQuestWeaponTechOf = (w, slot) => {
       stars: beatQuestWeaponStarsOf(dan),
       slot,
       stage: s,
-      from: 'weapon'
+      from: 'weapon',
+      sp: w.sp,
+      rarity: w.rarity
     };
   }
   const nt = slot === 'f' && typeof BEAT_QUEST_NEW_TECHS === 'object' && Array.isArray(BEAT_QUEST_NEW_TECHS[w.sp]) && BEAT_QUEST_NEW_TECHS[w.sp][0];
@@ -502,7 +504,9 @@ const beatQuestWeaponTechOf = (w, slot) => {
     stars: beatQuestWeaponStarsOf(dan),
     slot,
     lv,
-    from: 'weapon'
+    from: 'weapon',
+    sp: w.sp,
+    rarity: w.rarity
   };
 };
 const beatQuestWeaponTechs = w => w && Array.isArray(w.techs) ? BEAT_QUEST_WEAPON_SLOTS.map(s => beatQuestWeaponTechOf(w, s)).filter(Boolean) : [];
