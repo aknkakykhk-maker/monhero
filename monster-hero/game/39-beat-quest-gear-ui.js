@@ -1939,7 +1939,15 @@ const BeatQuestAwakeScreen = ({
     setShown(st.awake && st.awake.n || 0);
   }, []);
   const done = !!(st.awake && st.awake.key === key && st.awake.n > shown);
-  const nextCap = c.cost ? beatQuestLevelCap(c.aw + 1) : c.cap;
+  const now = beatQuestMemberStats({
+      ...m,
+      aw: c.aw
+    }),
+    next = c.cost ? beatQuestMemberStats({
+      ...m,
+      aw: c.aw + 1
+    }) : null;
+  const pct = aw => Math.round(BEAT_QUEST_AWAKE.up * aw * 100);
   const go = () => {
     if (!c.ok) return;
     if (!sure) {
@@ -1959,7 +1967,6 @@ const BeatQuestAwakeScreen = ({
     className: "wk",
     "data-beat-quest-awake-week": k
   }, left(k) > 0 ? `今週あと${left(k)}(${from})` : '今週の分は受け取り済み')));
-  const at = (base, cap) => beatQuestStatAt(base, cap).toLocaleString();
   return React.createElement("div", {
     "data-mh-screen": true,
     "data-beat-quest-gear": "awake",
@@ -1998,31 +2005,31 @@ const BeatQuestAwakeScreen = ({
   }, React.createElement("div", {
     className: "mhqg-step",
     "data-beat-quest-awake-step": true
-  }, React.createElement("small", null, "Lv 上限"), React.createElement("span", {
+  }, React.createElement("small", null, "全部の能力"), React.createElement("span", {
     className: "num"
-  }, c.cap), c.cost ? React.createElement(React.Fragment, null, React.createElement("span", null, "▶"), React.createElement("span", {
+  }, "+", pct(c.aw), "%"), c.cost ? React.createElement(React.Fragment, null, React.createElement("span", null, "▶"), React.createElement("span", {
     className: "to num"
-  }, nextCap)) : React.createElement("span", {
+  }, "+", pct(c.aw + 1), "%")) : React.createElement("span", {
     className: "to"
   }, "これ以上は覚醒しない")), React.createElement("div", {
     className: "mhqg-rows"
   }, React.createElement("div", null, React.createElement("span", null, "今の Lv"), React.createElement("b", {
     className: "num"
-  }, c.lv, " / ", c.cap)), React.createElement("div", null, React.createElement("span", null, "攻撃(上限の時)"), React.createElement("b", {
+  }, c.cost ? `${c.lv}(覚醒は Lv${c.need} から)` : c.lv)), React.createElement("div", null, React.createElement("span", null, "攻撃"), React.createElement("b", {
     className: "num"
-  }, at(sp.atk, c.cap), c.cost ? React.createElement("em", {
+  }, now.atk.toLocaleString(), next ? React.createElement("em", {
     className: "up"
-  }, " ▶ ", at(sp.atk, nextCap)) : null)), React.createElement("div", null, React.createElement("span", null, "体力(上限の時)"), React.createElement("b", {
+  }, " ▶ ", next.atk.toLocaleString()) : null)), React.createElement("div", null, React.createElement("span", null, "体力"), React.createElement("b", {
     className: "num"
-  }, at(sp.hp, c.cap), c.cost ? React.createElement("em", {
+  }, now.hp.toLocaleString(), next ? React.createElement("em", {
     className: "up"
-  }, " ▶ ", at(sp.hp, nextCap)) : null))), c.cost ? React.createElement("div", {
+  }, " ▶ ", next.hp.toLocaleString()) : null))), c.cost ? React.createElement("div", {
     className: "mhqg-mats",
     "data-beat-quest-awake-mats": true
   }, mat(BQG_SOUL, '覚醒の魂', st.mats.soul, c.cost.soul, 'soul', 'ボス'), mat(BQG_KEEPER, '番人の石', st.mats.keeper, c.cost.keeper, 'keeper', '回廊')) : null, React.createElement("p", {
     className: c.why === 'lv' || c.why === 'mats' ? 'mhqg-warn' : 'mhqg-note',
     "data-beat-quest-awake-why": c.why
-  }, c.why === 'max' ? '覚醒の段はここまで' : c.why === 'lv' ? `Lv.${c.cap} になると覚醒できる` : c.why === 'mats' ? '素材が足りない(魂は今週のボス・石は無限回廊の20階)' : sure ? '素材は戻らない。もう一度押すと覚醒する' : '素材を使って Lv の上限を上げる')), React.createElement("div", {
+  }, c.why === 'max' ? '覚醒の段はここまで' : c.why === 'lv' ? `Lv.${c.need} になると覚醒できる` : c.why === 'mats' ? '素材が足りない(魂は今週のボス・石は無限回廊の20階)' : sure ? '素材は戻らない。もう一度押すと覚醒する' : '素材を使って全部の能力を上げる')), React.createElement("div", {
     className: "mhqg-ft"
   }, React.createElement(PlateButton, {
     "data-beat-quest-awake-go": true,

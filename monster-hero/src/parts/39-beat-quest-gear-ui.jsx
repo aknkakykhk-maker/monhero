@@ -777,7 +777,7 @@ const BeatQuestGearFuse = ({ st, onBack }) => {
   );
 };
 
-// ── 覚醒の画面(マスモンの Lv 上限を上げる)。主役は全身の絵。数字は表 BEAT_QUEST_AWAKE から読む ──
+// ── 覚醒の画面(段ごとに全部の能力 +5%・案A)。主役は全身の絵。数字は表 BEAT_QUEST_AWAKE と、今の能力(beatQuestMemberStats)から読む ──
 const BeatQuestAwakePips = ({ aw }) => <p className="awk" data-beat-quest-awake-pips={aw}>覚醒{Array.from({ length: BEAT_QUEST_AWAKE_MAX }, (_, i) => <i key={i} className={i < aw ? 'on' : ''} />)}</p>;
 const BeatQuestMonArt = ({ m }) => {
   // 染めた子も1枚の絵に焼いて出す(80-screen-rhythm-quest.jsx の BeatQuestBody・出す大きさで焼く)
@@ -790,13 +790,14 @@ const BeatQuestAwakeScreen = ({ st, m, who, onBack }) => {
   const [shown, setShown] = React.useState(0); // 見せ終えた結果の通し番号(画面を開いた時の古い結果は出さない)
   React.useEffect(() => { setShown((st.awake && st.awake.n) || 0); }, []);
   const done = !!(st.awake && st.awake.key === key && st.awake.n > shown);
-  const nextCap = c.cost ? beatQuestLevelCap(c.aw + 1) : c.cap;
+  // 今の段と次の段の能力(Lv は同じまま・段だけ替えて数える)
+  const now = beatQuestMemberStats({ ...m, aw: c.aw }), next = c.cost ? beatQuestMemberStats({ ...m, aw: c.aw + 1 }) : null;
+  const pct = (aw) => Math.round(BEAT_QUEST_AWAKE.up * aw * 100);
   const go = () => { if (!c.ok) return; if (!sure) { setSure(true); return; } setSure(false); void beatQuestAwakenMember(key); };
   // 今週あと何個受け取れるか(魂は今週のボスを倒すたび・石は無限回廊で演奏した階20。週の数は mh_beat_quest_weekly_v1)
   const wk = beatQuestNormalizeWeekly(st.weekly, beatQuestWeekKey());
   const left = (k) => Math.max(0, BEAT_QUEST_AWAKE_WEEKLY[k] - wk[k]);
   const mat = (icon, name, have, need, k, from) => <div>{icon}<span>{name}<small className="num"><b className={have < need ? 'down' : ''}>{have.toLocaleString()}</b> / {need}</small><small className="wk" data-beat-quest-awake-week={k}>{left(k) > 0 ? `今週あと${left(k)}(${from})` : '今週の分は受け取り済み'}</small></span></div>;
-  const at = (base, cap) => beatQuestStatAt(base, cap).toLocaleString();
   return (
     <div data-mh-screen data-beat-quest-gear="awake" className="mhqg"><BeatQuestGearStyle />
       <div className="mhqg-hd"><ScreenHead title="覚醒" onBack={onBack} backLabel="装備へ" compact /></div>
@@ -809,14 +810,14 @@ const BeatQuestAwakeScreen = ({ st, m, who, onBack }) => {
         {done ? <i className="res" data-beat-quest-awake-result>覚醒</i> : null}
       </div>
       <div className="mhqg-awake">
-        <div className="mhqg-step" data-beat-quest-awake-step><small>Lv 上限</small><span className="num">{c.cap}</span>{c.cost ? <><span>▶</span><span className="to num">{nextCap}</span></> : <span className="to">これ以上は覚醒しない</span>}</div>
+        <div className="mhqg-step" data-beat-quest-awake-step><small>全部の能力</small><span className="num">+{pct(c.aw)}%</span>{c.cost ? <><span>▶</span><span className="to num">+{pct(c.aw + 1)}%</span></> : <span className="to">これ以上は覚醒しない</span>}</div>
         <div className="mhqg-rows">
-          <div><span>今の Lv</span><b className="num">{c.lv} / {c.cap}</b></div>
-          <div><span>攻撃(上限の時)</span><b className="num">{at(sp.atk, c.cap)}{c.cost ? <em className="up"> ▶ {at(sp.atk, nextCap)}</em> : null}</b></div>
-          <div><span>体力(上限の時)</span><b className="num">{at(sp.hp, c.cap)}{c.cost ? <em className="up"> ▶ {at(sp.hp, nextCap)}</em> : null}</b></div>
+          <div><span>今の Lv</span><b className="num">{c.cost ? `${c.lv}(覚醒は Lv${c.need} から)` : c.lv}</b></div>
+          <div><span>攻撃</span><b className="num">{now.atk.toLocaleString()}{next ? <em className="up"> ▶ {next.atk.toLocaleString()}</em> : null}</b></div>
+          <div><span>体力</span><b className="num">{now.hp.toLocaleString()}{next ? <em className="up"> ▶ {next.hp.toLocaleString()}</em> : null}</b></div>
         </div>
         {c.cost ? <div className="mhqg-mats" data-beat-quest-awake-mats>{mat(BQG_SOUL, '覚醒の魂', st.mats.soul, c.cost.soul, 'soul', 'ボス')}{mat(BQG_KEEPER, '番人の石', st.mats.keeper, c.cost.keeper, 'keeper', '回廊')}</div> : null}
-        <p className={c.why === 'lv' || c.why === 'mats' ? 'mhqg-warn' : 'mhqg-note'} data-beat-quest-awake-why={c.why}>{c.why === 'max' ? '覚醒の段はここまで' : c.why === 'lv' ? `Lv.${c.cap} になると覚醒できる` : c.why === 'mats' ? '素材が足りない(魂は今週のボス・石は無限回廊の20階)' : sure ? '素材は戻らない。もう一度押すと覚醒する' : '素材を使って Lv の上限を上げる'}</p>
+        <p className={c.why === 'lv' || c.why === 'mats' ? 'mhqg-warn' : 'mhqg-note'} data-beat-quest-awake-why={c.why}>{c.why === 'max' ? '覚醒の段はここまで' : c.why === 'lv' ? `Lv.${c.need} になると覚醒できる` : c.why === 'mats' ? '素材が足りない(魂は今週のボス・石は無限回廊の20階)' : sure ? '素材は戻らない。もう一度押すと覚醒する' : '素材を使って全部の能力を上げる'}</p>
       </div>
       <div className="mhqg-ft"><PlateButton data-beat-quest-awake-go disabled={!c.ok} onClick={go}>{sure && c.ok ? '本当に覚醒する' : '覚醒する'}</PlateButton></div>
     </div>
