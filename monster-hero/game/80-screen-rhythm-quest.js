@@ -1797,7 +1797,7 @@ const BEAT_QUEST_CSS = `
 .mhbq-body{flex:1;min-height:0;overflow-y:auto;padding:0 16px 12px;display:flex;flex-direction:column;gap:8px}
 .mhbq-boss{position:relative;flex:1 0 190px;min-height:190px;border-radius:16px;border:1px solid #3b3566;background:#140f2a;overflow:hidden}
 .mhbq-boss img.art{position:absolute;right:4%;bottom:0;height:92%;max-width:70%;object-fit:contain;image-rendering:auto}
-.mhbq-boss .tag{position:absolute;left:12px;top:12px;max-width:52%}
+.mhbq-boss .tag{position:absolute;z-index:1;left:12px;top:12px;max-width:52%}
 .mhbq-boss .tag small{display:block;font-size:11px;font-weight:700;color:#fca5a5}
 .mhbq-boss .tag b{display:block;font-size:20px;font-weight:900;line-height:1.3}
 .mhbq-boss .tag span{display:block;margin-top:4px;font-size:11px;font-weight:700;color:#cbd5e1}
@@ -1830,10 +1830,12 @@ const BEAT_QUEST_CSS = `
 .mhbq-diff-info div{display:grid;grid-template-columns:40px minmax(0,1fr);align-items:baseline;gap:8px}
 .mhbq-diff-info dt{font-size:11px;font-weight:700;color:#94a3b8}
 .mhbq-diff-info dd{margin:0;font-size:13px;font-weight:700;line-height:1.5;color:#e2e8f0}
-.mhbq-boss .what{position:absolute;left:12px;bottom:12px;display:flex;flex-direction:column;gap:4px;max-width:56%;margin:0;padding:0;list-style:none}
+.mhbq-boss .what{position:absolute;z-index:1;left:12px;bottom:12px;display:flex;flex-direction:column;gap:4px;max-width:56%;margin:0;padding:0;list-style:none}
 .mhbq-boss .what li{display:flex;align-items:baseline;gap:6px;padding:2px 8px;border-radius:8px;background:rgba(11,6,32,.85);border:1px solid #3b3566;white-space:nowrap}
 .mhbq-boss .what b{font-size:11px;font-weight:900;color:#fde047}
 .mhbq-boss .what small{font-size:11px;font-weight:700;color:#e2e8f0}
+/* 幅 360 未満(320 など): 題を少し小さくして切らない・ボスの絵を細くして札の字に重ねない(GAPS 14) */
+@media (max-width:359px){.mhbq .mh-screen-head h2{font-size:17px}.mhbq-boss img.art{max-width:46%;height:80%;right:2%}.mhbq-boss .what li{padding:2px 6px}}
 .mhbq-story-band{position:relative;display:flex;align-items:center;gap:12px;min-height:64px;padding:0 12px 0 0;border-radius:16px;border:1px solid #3b3566;background:#1e1a36;color:#fff;text-align:left;overflow:hidden;box-shadow:0 3px 0 #0e0a20}
 .mhbq-story-band:active{transform:translateY(3px);box-shadow:none}
 .mhbq-story-band img{flex:0 0 auto;width:88px;height:64px;object-fit:cover}
@@ -2688,7 +2690,7 @@ const RhythmBeatHubScreen = ({
     }),
     label: "マスモン",
     sub: "3体を選ぶ"
-  }), React.createElement(PlaceTile, {
+  }), beatQuestNoGear() || typeof BeatQuestGearScreen !== 'function' ? React.createElement(PlaceTile, {
     "data-rhythm-hub-gear": true,
     tone: "navy",
     shape: "small",
@@ -2696,6 +2698,20 @@ const RhythmBeatHubScreen = ({
     className: "is-soon",
     label: "装備",
     sub: "準備中"
+  }) : React.createElement(PlaceTile, {
+    "data-rhythm-hub-gear": true,
+    tone: "navy",
+    shape: "small",
+    onClick: () => go('gear'),
+    pic: React.createElement(BeatQuestGearIcon, {
+      look: ['sword', 'silver', 'violet'],
+      style: {
+        width: 44,
+        height: 44
+      }
+    }),
+    label: "装備",
+    sub: "付け替え・鍛冶場"
   })), React.createElement("div", {
     className: "mhbh-pics"
   }, React.createElement("button", {
@@ -2798,6 +2814,7 @@ const BeatQuestDropFlip = ({
   taken = false,
   fresh = false,
   off = false,
+  shown = false,
   onPick
 }) => {
   const w = !BEAT_QUEST_GEAR_BY_ID[baseId] && typeof beatQuestWeaponFromDrop === 'function' ? beatQuestWeaponFromDrop(baseId) : null;
@@ -2813,7 +2830,7 @@ const BeatQuestDropFlip = ({
     "data-beat-quest-result-drop": baseId,
     "data-rarity": base.rarity,
     disabled: off || taken || !onPick,
-    className: `flip${base.rarity === 'L' ? ' legend' : ''}${taken ? ' taken' : ''}`,
+    className: `flip${base.rarity === 'L' ? ' legend' : ''}${taken ? ' taken' : ''}${shown ? ' shown' : ''}`,
     style: {
       '--rc': r.color,
       '--d': `${900 + i * 380}ms`
@@ -2848,6 +2865,7 @@ const BeatQuestRunResult = ({
   const title = won ? kind === 'story' ? `第${ep ? ep.no : run.story}話 クリア!` : kind === 'train' ? '修行完了!' : b.over === 'time' ? '4ターン終了!' : 'ボス撃破!' : b.over === 'time' ? kind === 'boss' ? 'クエスト終了' : '時間切れ' : 'クエスト失敗';
   const sub = kind === 'story' && ep ? ep.title : kind === 'train' && spot ? spot.name : `今週のボス ${b.foe.name}`;
   const got = Array.isArray(run.got) ? run.got : [];
+  const gotAtOpen = React.useRef(got.length);
   const pending = Array.isArray(run.drop) && run.drop.length && !run.dropTaken ? run.drop : [];
   const [fought] = React.useState(() => st.party.members);
   const tryIn = Array.isArray(run.tryIn) ? run.tryIn : [];
@@ -2937,6 +2955,7 @@ const BeatQuestRunResult = ({
     baseId: id,
     i: i,
     taken: true,
+    shown: i >= gotAtOpen.current,
     fresh: tryIn.some(x => x.id === id)
   })), pending.map((id, i) => React.createElement(BeatQuestDropFlip, {
     key: `p${id}`,
@@ -3060,6 +3079,7 @@ const BEAT_QUEST_RESULT_CSS = `
 /* 拾った札は名前が2行に折れても「初めての武器」「手に入れた」と重ならない高さ(320 幅で重なっていた) */
 .mhbq-result .flip.taken{min-height:112px}
 .mhbq-result .flip .in{position:absolute;inset:0;transform-style:preserve-3d;animation:mhbqrFlip .5s ease-out var(--d) both}
+.mhbq-result .flip.shown .in{animation:none;transform:rotateY(180deg)}
 .mhbq-result .flip .back,.mhbq-result .flip .face{position:absolute;inset:0;border-radius:12px;backface-visibility:hidden}
 .mhbq-result .flip .back{background:repeating-linear-gradient(45deg,#2e1065 0 8px,#1e1a36 8px 16px);border:2px solid #4c1d95}
 .mhbq-result .flip .face{display:flex;flex-direction:column;gap:2px;padding:8px;transform:rotateY(180deg);background:#1e1a36;border:2px solid var(--rc);box-shadow:0 3px 0 #0e0a20}
@@ -3581,13 +3601,14 @@ const BeatQuestScreenMain = ({
   const [diff, setDiff] = React.useState('HARD');
   const [pickSlot, setPickSlot] = React.useState(null);
   const [techOpen, setTechOpen] = React.useState(false);
-  const [gearOpen, setGearOpen] = React.useState(false);
-  const [rankOpen, setRankOpen] = React.useState(false);
-  const [mapOpen, setMapOpen] = React.useState(() => {
+  const [openAt] = React.useState(() => {
     const at = BEAT_QUEST_OPEN_AT.v;
     BEAT_QUEST_OPEN_AT.v = '';
-    return at === 'map';
+    return at;
   });
+  const [gearOpen, setGearOpen] = React.useState(() => openAt === 'gear' && !beatQuestNoGear());
+  const [rankOpen, setRankOpen] = React.useState(false);
+  const [mapOpen, setMapOpen] = React.useState(() => openAt === 'map');
   const [showLast, setShowLast] = React.useState(true);
   const [story, setStory] = React.useState(null);
   React.useEffect(() => {
@@ -3658,7 +3679,7 @@ const BeatQuestScreenMain = ({
   }, React.createElement(ScreenHead, {
     title: "ビートクエスト",
     onBack: onBack,
-    backLabel: "ビートクエストの入口へ",
+    backLabel: "入口へ",
     compact: true,
     right: beatQuestTurnButton()
   })), React.createElement("div", {
@@ -3699,7 +3720,9 @@ const BeatQuestScreenMain = ({
   })) : null), React.createElement("ul", {
     "data-beat-quest-boss-what": true,
     className: "what"
-  }, React.createElement("li", null, React.createElement("b", null, "週替わり"), React.createElement("small", null, "あと", beatQuestWeekDaysLeft(), "日")), React.createElement("li", null, React.createElement("b", null, "全員同じボス"), React.createElement("small", null, "ダメージで順位")), React.createElement("li", null, React.createElement("b", null, "倒すと"), React.createElement("small", null, "覚醒の魂(週3つ)")))), React.createElement("div", {
+  }, React.createElement("li", null, React.createElement("b", null, "週替わり"), React.createElement("small", null, "あと", beatQuestWeekDaysLeft(), "日")), React.createElement("li", null, React.createElement("b", null, "全員同じボス"), React.createElement("small", null, "ダメージで順位")), React.createElement("li", {
+    "data-beat-quest-boss-gain": true
+  }, React.createElement("b", null, "倒すと"), React.createElement("small", null, typeof beatQuestAwakeMatsOn === 'function' && beatQuestAwakeMatsOn() ? '覚醒の魂(週3つ)' : '経験値')))), React.createElement("div", {
     "data-beat-quest-party": true,
     className: "mhbq-party"
   }, party.members.map((m, i) => {
