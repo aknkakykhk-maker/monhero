@@ -17,9 +17,12 @@ const ctx = { Math, Object, Array, JSON, String, Number, Set, RHYTHM_LANE_COUNT:
   beatQuestMemberStats: (m) => ({ sp: m.sp, lv: 1, atk: 14, hp: 100 }) };
 vm.createContext(ctx);
 const src = read('monster-hero/src/parts/39-beat-quest-turn.jsx');
-vm.runInContext(`${read('monster-hero/data/assistant-masmon-techs.js')}\n${src}\nthis.T=ASSISTANT_MASMON_TECHS;this.Q={beatQuestSaeOf,BEAT_QUEST_FORMULA,beatQuestAtkValue,beatQuestDefFrac,beatQuestKindOf,beatQuestGuardMul,beatQuestStatsAt,beatQuestStatsWithFx,beatQuestBaseStats,beatQuestFoeStats,beatQuestFoeAim,beatQuestAimWeights,beatQuestHateGain,beatQuestHateFlames,beatQuestHateLevel,beatQuestPickTechFor,beatQuestTechMul,beatQuestGuardEff,BEAT_QUEST_TECH_CURVE,BEAT_QUEST_SAE,beatQuestInscSlots,BEAT_QUEST_GEAR_CAP,beatQuestGearAtkMul,beatQuestGearDmgCap,beatQuestGuardDiv,BEAT_QUEST_EXP,beatQuestFightExp,BEAT_QUEST_SONG_GRID,BEAT_QUEST_TURN_BOSSES,beatQuestTechChart,beatQuestTechSection,beatQuestAutoTechs,beatQuestTurnStart,beatQuestTurnOrder,beatQuestTurnApply,beatQuestTurnNow,beatQuestRateOf,beatQuestTechTarget,beatQuestFoeTechNow,beatQuestTechStars,beatQuestTechDan,beatQuestFoeLen,beatQuestShapeAt,BEAT_QUEST_MUSIC_TECHS,beatQuestTechsOf,beatQuestMonOf,BEAT_QUEST_RUN_KINDS,beatQuestRunPlan,beatQuestRunStart,beatQuestRunSettle,beatQuestRunNext,beatQuestRunSecondKind,BEAT_QUEST_MINION_SONGS,beatQuestPerfOf,beatQuestTechCost,BEAT_QUEST_REST_ID,beatQuestLoadout,beatQuestShortChart,BEAT_QUEST_GUTS_MAX,beatQuestTechById,BEAT_QUEST_GEAR_BASES,BEAT_QUEST_GEAR_BY_ID,BEAT_QUEST_GEAR_SLOTS,BEAT_QUEST_RARITIES,BEAT_QUEST_UI_KEY,beatQuestNormalizeUi,BEAT_QUEST_CODEX_KEY,beatQuestNormalizeCodex,beatQuestCodexGot,BEAT_QUEST_FORGE,BEAT_QUEST_MATS_KEY,beatQuestNormalizeMats,beatQuestItemFx,beatQuestItemScore,beatQuestCanEnhance,beatQuestEnhance,beatQuestSalvage,BEAT_QUEST_INSCS,BEAT_QUEST_INSC_RULE,BEAT_QUEST_INSC_SLOTS,beatQuestNormalizeInsc,beatQuestRollInsc,beatQuestInherit,beatQuestInheritDonors,beatQuestReroll,beatQuestRerollCost,beatQuestEvolve,beatQuestEvolveCost,beatQuestLimitBreak,beatQuestLimitFodder,beatQuestFuse,beatQuestFuseSlots,beatQuestItemName,beatQuestAutoEquip,beatQuestGearScore,BEAT_QUEST_GEAR_KEY,BEAT_QUEST_LOADOUT_KEY,beatQuestNormalizeGear,beatQuestNormalizeLoadout,beatQuestGearFx,beatQuestGearPerf,beatQuestDropChoices,beatQuestRng,BEAT_QUEST_MINION_SONG_BY_SP,beatQuestEffOf,BEAT_QUEST_BOSS_ROUNDS,BEAT_QUEST_SETS,beatQuestSetsOn,BEAT_QUEST_SET_CHAIN,BEAT_QUEST_AWAKE_WEEKLY,BEAT_QUEST_WEEKLY_KEY,beatQuestNormalizeWeekly,beatQuestAwakeGrant,beatQuestEndlessKeeperOk,beatQuestAwakeMatsOn};`, ctx);
+vm.runInContext(`${read('monster-hero/data/assistant-masmon-techs.js')}\n${src}\nthis.T=ASSISTANT_MASMON_TECHS;this.Q={beatQuestSupportApply,beatQuestSupportOf,beatQuestGuardActs,beatQuestChartKindOf,BEAT_QUEST_IDLE,BEAT_QUEST_SUPPORT,beatQuestSaeOf,BEAT_QUEST_FORMULA,beatQuestAtkValue,beatQuestDefFrac,beatQuestKindOf,beatQuestGuardMul,beatQuestStatsAt,beatQuestStatsWithFx,beatQuestBaseStats,beatQuestFoeStats,beatQuestFoeAim,beatQuestAimWeights,beatQuestHateGain,beatQuestHateFlames,beatQuestHateLevel,beatQuestPickTechFor,beatQuestTechMul,beatQuestGuardEff,BEAT_QUEST_TECH_CURVE,BEAT_QUEST_SAE,beatQuestInscSlots,BEAT_QUEST_GEAR_CAP,beatQuestGearAtkMul,beatQuestGearDmgCap,beatQuestGuardDiv,BEAT_QUEST_EXP,beatQuestFightExp,BEAT_QUEST_SONG_GRID,BEAT_QUEST_TURN_BOSSES,beatQuestTechChart,beatQuestTechSection,beatQuestAutoTechs,beatQuestTurnStart,beatQuestTurnOrder,beatQuestTurnApply,beatQuestTurnNow,beatQuestRateOf,beatQuestTechTarget,beatQuestFoeTechNow,beatQuestTechStars,beatQuestTechDan,beatQuestFoeLen,beatQuestShapeAt,BEAT_QUEST_MUSIC_TECHS,beatQuestTechsOf,beatQuestMonOf,BEAT_QUEST_RUN_KINDS,beatQuestRunPlan,beatQuestRunStart,beatQuestRunSettle,beatQuestRunNext,beatQuestRunSecondKind,BEAT_QUEST_MINION_SONGS,beatQuestPerfOf,beatQuestTechCost,BEAT_QUEST_REST_ID,beatQuestLoadout,beatQuestShortChart,BEAT_QUEST_GUTS_MAX,beatQuestTechById,BEAT_QUEST_GEAR_BASES,BEAT_QUEST_GEAR_BY_ID,BEAT_QUEST_GEAR_SLOTS,BEAT_QUEST_RARITIES,BEAT_QUEST_UI_KEY,beatQuestNormalizeUi,BEAT_QUEST_CODEX_KEY,beatQuestNormalizeCodex,beatQuestCodexGot,BEAT_QUEST_FORGE,BEAT_QUEST_MATS_KEY,beatQuestNormalizeMats,beatQuestItemFx,beatQuestItemScore,beatQuestCanEnhance,beatQuestEnhance,beatQuestSalvage,BEAT_QUEST_INSCS,BEAT_QUEST_INSC_RULE,BEAT_QUEST_INSC_SLOTS,beatQuestNormalizeInsc,beatQuestRollInsc,beatQuestInherit,beatQuestInheritDonors,beatQuestReroll,beatQuestRerollCost,beatQuestEvolve,beatQuestEvolveCost,beatQuestLimitBreak,beatQuestLimitFodder,beatQuestFuse,beatQuestFuseSlots,beatQuestItemName,beatQuestAutoEquip,beatQuestGearScore,BEAT_QUEST_GEAR_KEY,BEAT_QUEST_LOADOUT_KEY,beatQuestNormalizeGear,beatQuestNormalizeLoadout,beatQuestGearFx,beatQuestGearPerf,beatQuestDropChoices,beatQuestRng,BEAT_QUEST_MINION_SONG_BY_SP,beatQuestEffOf,BEAT_QUEST_BOSS_ROUNDS,BEAT_QUEST_SETS,beatQuestSetsOn,BEAT_QUEST_SET_CHAIN,BEAT_QUEST_AWAKE_WEEKLY,BEAT_QUEST_WEEKLY_KEY,beatQuestNormalizeWeekly,beatQuestAwakeGrant,beatQuestEndlessKeeperOk,beatQuestAwakeMatsOn};`, ctx);
 const Q = ctx.Q;
 const all = [...Object.values(ctx.T.species).flat(), ...Object.values(Q.BEAT_QUEST_MUSIC_TECHS).flat()];
+// 支援・回復のわざ(武器の形のわざ・社長 12/14)の譜面も同じ手の決まりで見る: 今の技の一部に役目を付けた見本
+const ROLES = ['heal', 'cheer', 'drain', 'guard', 'guts'];
+const supAll = ROLES.flatMap((role, k) => all.slice(k * 7, k * 7 + 7).map((t) => ({ ...t, id: `${t.id}-${role}`, role })));
 ok('技表の技は500本を超える(30種)+音楽の技', all.length >= 500 && Object.keys(ctx.T.species).length === 30, `${all.length}本`);
 ok('音楽の技(ジャック・パンドラ)は技表と id がかぶらない', Object.values(Q.BEAT_QUEST_MUSIC_TECHS).flat().every((t) => /^bq-/.test(t.id)) && new Set(all.map((t) => t.id)).size === new Set(all.map((t) => t.id)).size);
 ok('ジャックは音楽の技だけで4つ以上の技を覚えられる・パンドラは技表の技に音楽の技が足される', Q.beatQuestTechsOf('Jack').length >= 4 && Q.beatQuestTechsOf('Pandora').length === ctx.T.species.Pandora.length + Q.BEAT_QUEST_MUSIC_TECHS.Pandora.length);
@@ -28,7 +31,7 @@ ok('ジャックの名前と絵がある(味方モンスターの表にいない
 
 // 作り手の決まり
 let bad = { few: 0, three: 0, sameSide: 0, near: 0, hold: 0, out: 0 }; let total = 0;
-for (const t of all) for (const tier of [1, 2, 3, 4, 5]) for (const song of Object.keys(Q.BEAT_QUEST_SONG_GRID)) for (const foe of [false, true]) {
+for (const t of [...all, ...supAll]) for (const tier of [1, 2, 3, 4, 5]) for (const song of Object.keys(Q.BEAT_QUEST_SONG_GRID)) for (const foe of [false, true]) {
   const ch = Q.beatQuestTechChart(t, song, tier, foe); const n = ch.notes; total++;
   if (n.length < 4) bad.few++;
   for (let i = 0; i < n.length; i++) {
@@ -532,6 +535,41 @@ ok('計算の部品は保存に触れない', !/storeSet|storeGet|localStorage/.
   const r3 = runFight({ ...boss, kind: 'minion', hp: 200 }, 1);
   ok('手下戦は倒したらすぐ終わる', r3.b.over === 'win' && r3.b.round < Q.BEAT_QUEST_BOSS_ROUNDS);
   ok('敵の技の倍率 ×1.6 は無くした(12/14 案A の式と敵のステータスに置き換えた)', !/BEAT_QUEST_FOE_HURT\s*=/.test(src));
+}
+
+// 段: わざの種類ごとの譜面の型(社長 12/14)と、防ぐ番の別の行動
+{
+  const share = (role, pred) => { let n = 0, h = 0; for (const t of supAll.filter((x) => x.role === role)) for (const song of Object.keys(Q.BEAT_QUEST_SONG_GRID)) { const ch = Q.beatQuestTechChart(t, song, 3, false); n += ch.notes.length; h += ch.notes.filter(pred).length; } return h / Math.max(1, n); };
+  const atkShare = (pred) => { let n = 0, h = 0; for (const t of all.slice(0, 35)) for (const song of Object.keys(Q.BEAT_QUEST_SONG_GRID)) { const ch = Q.beatQuestTechChart(t, song, 3, false); n += ch.notes.length; h += ch.notes.filter(pred).length; } return h / Math.max(1, n); };
+  const hold = (x) => x.type === 'HOLD', flick = (x) => x.type === 'FLICK';
+  ok('譜面の型: 回復は長押し中心(ノーツの4分の1以上が長押し)', share('heal', hold) >= 0.25, `${share('heal', hold).toFixed(2)} / ${atkShare(hold).toFixed(2)}`);
+  ok('譜面の型: 弱体はフリックが攻撃のわざより多い', share('drain', flick) > atkShare(flick) * 1.5, `${share('drain', flick).toFixed(2)} / ${atkShare(flick).toFixed(2)}`);
+  const chordShare = (role) => { let n = 0, c = 0; for (const t of supAll.filter((x) => x.role === role)) { const ns = Q.beatQuestTechChart(t, 'sheriruth', 3, false).notes; n += ns.length; c += ns.filter((a) => ns.some((b) => b !== a && Math.abs(b.timeMs - a.timeMs) < 30)).length; } return c / Math.max(1, n); };
+  ok('譜面の型: 守りは同時押しが半分以上', chordShare('guard') >= 0.5, chordShare('guard').toFixed(2));
+  const stairs = supAll.filter((x) => x.role === 'cheer').filter((t) => { const ns = Q.beatQuestTechChart(t, 'sheriruth', 3, false).notes; for (let i = 0; i + 3 < ns.length; i++) { const l = ns.slice(i, i + 4).map((x) => x.lane); if (l.every((v, k) => k === 0 || v === l[k - 1] + 1) || l.every((v, k) => k === 0 || v === l[k - 1] - 1)) return true; } return false; }).length;
+  ok('譜面の型: 強化は階段状(隣のレーンへ1つずつ4つ続く並び)がある', stairs === supAll.filter((x) => x.role === 'cheer').length, `${stairs}本`);
+  const atkT = all[3];
+  ok('譜面の型: 攻撃のわざの譜面は変わらない(役目の無い技は型のまま)', Q.beatQuestChartKindOf(atkT) === '' && Q.beatQuestChartKindOf({ role: 'heal' }) === 'heal');
+  // 戦い: 何もしない・支援のわざ
+  const party = { members: ['Mocchi', 'Tiger', 'Pixie'].map((sp) => ({ sp, exp: 0 })), bank: {} };
+  let st = Q.beatQuestTurnStart({ party, boss: Q.BEAT_QUEST_TURN_BOSSES[0], tier: 2 });
+  st.queue = [{ who: 'foe' }]; st.members[0].hp = Math.round(st.members[0].hpMax / 2); st.members[1].hp = 0; st.members.forEach((m) => { m.guts = 50; });
+  const a = Q.beatQuestTurnApply(st, 0, null, { idle: true }), b0 = Q.beatQuestTurnApply(st, 0, null);
+  const li = a.log[a.log.length - 2], lf = a.log[a.log.length - 1];
+  ok('何もしない: 記録は idle → 敵の攻撃(pre: idle・防いだ 0%)', li && li.k === 'idle' && lf.k === 'foe' && lf.pre === 'idle' && lf.rate === 0);
+  ok('何もしない: 生きている子の体力が最大の10%ずつ戻る・倒れた子は起き上がらない', li.v === Math.round(st.members[0].hpMax * 0.1) + Math.min(st.members[2].hpMax - st.members[2].hp, Math.round(st.members[2].hpMax * 0.1)) && a.members[1].hp === 0, `${li.v}`);
+  ok('何もしない: ガッツは +10(最大の10%)', a.members[2].guts >= 60);
+  // 全体の技は生きている子の平均で記録するので、起き上がった子のぶん数がずれる(1〜2 の差)。1体ぶんの受け方は同じ
+  ok('何もしない: 受けるダメージは叩かなかった時(成績0%の防御)と同じ', Math.abs(lf.v - b0.log[b0.log.length - 1].v) <= 3, `${lf.v} / ${b0.log[b0.log.length - 1].v}`);
+  // 支援のわざ(回復)を直接: ダメージを出さず体力が戻る
+  const st2 = JSON.parse(JSON.stringify(st)); st2.members[0].hp = 10; const foeHp = st2.foe.hp;
+  Q.beatQuestSupportApply(st2, 0, { id: 'x', name: '癒しの光', role: 'heal', habit: 'sure', power: 14, rank: 2 }, { rate: 1, full: true });
+  const lh = st2.log[st2.log.length - 1];
+  ok('支援のわざ(回復): 敵の体力は減らず、味方の体力が戻る(満点で最大の30%)', st2.foe.hp === foeHp && st2.members[0].hp === 10 + Math.round(st2.members[0].hpMax * Q.BEAT_QUEST_SUPPORT.heal) && lh.k === 'heal' && lh.sup === 'heal');
+  const st3 = JSON.parse(JSON.stringify(st)); Q.beatQuestSupportApply(st3, 0, { id: 'y', name: '守りの構え', role: 'guard', habit: 'sure', power: 14, rank: 2 }, { rate: 1 });
+  const g1 = Q.beatQuestTurnApply(st3, 0, null), g0 = Q.beatQuestTurnApply(st, 0, null);
+  ok('支援のわざ(守り): 次に受ける攻撃が減り、1回で使い切る', g1.log[g1.log.length - 1].v < g0.log[g0.log.length - 1].v && !(g1.wall > 1), `${g1.log[g1.log.length - 1].v} / ${g0.log[g0.log.length - 1].v}`);
+  ok('防ぐ番に使えるわざは支援・回復だけ(今の技表の技は出ない)', Q.beatQuestGuardActs(st).length === 0);
 }
 
 console.log(ng ? `\nNG ${ng} 件` : '\nすべて OK');

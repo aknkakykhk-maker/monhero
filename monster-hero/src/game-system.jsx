@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: 02e9a0352da8d670
+// generated-sha256: fc6e21dc0c85cabf
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -46623,6 +46623,17 @@ const BEAT_QUEST_HABIT_CELLS = Object.freeze({
   heavy: Object.freeze({ hold: 5, chord8: 4, alt8: 1, alt16: 2, flick: 1 }),
   drain: Object.freeze({ slide: 4, zig: 4, flick: 2, alt8: 1, off: 1 }),
 });
+// わざの種類ごとの譜面の型(社長 12/14「回復と支援にも専用の譜面」)。攻撃のわざは型(habit)のまま。段の曲線(T)はどの種類も同じ
+//   回復 = ゆったりした長押し中心 / 強化(指揮) = 階段状に上がる並び / 弱体 = フリック中心 / 守り = 両手の同時押し中心 / ガッツ = 真ん中の細かい連打
+const BEAT_QUEST_KIND_CELLS = Object.freeze({
+  heal: Object.freeze({ calm: 8, gallop: 1, alt8: 1 }),
+  buff: Object.freeze({ stair: 6, alt8: 1, chord8: 1 }),
+  debuff: Object.freeze({ flick: 6, slide: 1, alt8: 1 }),
+  guard: Object.freeze({ chord4: 6, chord8: 2, alt8: 1 }),
+  guts: Object.freeze({ trill: 6, alt16: 2, alt8: 1 }),
+});
+const BEAT_QUEST_KIND_OF_ROLE = Object.freeze({ heal: 'heal', cheer: 'buff', drain: 'debuff', stall: 'debuff', guard: 'guard', guts: 'guts' });
+const beatQuestChartKindOf = (tech) => (tech && BEAT_QUEST_KIND_OF_ROLE[tech.role]) || '';
 const beatQuestTechChart = (tech, songId, tier = 2, foe = false) => {
   const sec = beatQuestTechSection(tech, songId); if (!sec) return null;
   // 敵の技は段 D(技の強さ)で濃さを決める。味方の今の技は戦う前の段のまま
@@ -46696,6 +46707,21 @@ const beatQuestTechChart = (tech, songId, tier = 2, foe = false) => {
     chord16: (t, s, sky) => { hit(t, s, { sky }); hit(t, other(s), { sky }); for (let k = 1; k < 4; k++) hit(t + (k * b) / 4, k % 2 ? other(s) : s, { sky }); },
     // six … 1拍に6つ(6連符)。片手あたり 1/3 拍ごと。遅めの曲(1拍 380ms 以上)だけ、HELL だけ
     six: (t, s, sky) => { if (b < 380) { cells.chord16(t, s, sky); return; } for (let k = 0; k < 6; k++) hit(t + (k * b) / 6, k % 2 ? other(s) : s, { sky }); },
+    // 強化: 階段状に上がる並び(左端から右端へ、または右端から左端へ8分で1段ずつ。強い段ほど段が多い)。使った拍の数を返す
+    stair: (t, s, sky) => {
+      const n = T >= 3 ? 6 : 4, seq = s === 0 ? [0, 1, 2, 3, 4, 5] : [5, 4, 3, 2, 1, 0];
+      for (let k = 0; k < n; k++) { const l = seq[k]; hit(t + (k * b) / 2, side(l), { lane: l, sky }); }
+      return Math.ceil(n / 2);
+    },
+    // 回復: ゆったりした長押し(2拍)。反対の手は拍の頭だけ。離したら反対の手で受け取る。使った拍の数を返す
+    calm: (t, s) => {
+      const ok = hit(t, s, { type: 'HOLD', endT: t + 2 * b });
+      if (T >= 3) hit(t + b, other(s), {});
+      if (ok) hit(t + 2 * b + b / 2, other(s), {});
+      return 3;
+    },
+    // 守り: 表と裏の両方を両手の同時押しで受ける
+    chord4: (t, s, sky) => { hit(t, s, { sky }); hit(t, other(s), { sky }); hit(t + b / 2, s, { sky }); hit(t + b / 2, other(s), { sky }); },
     slide: (t, s) => { // 片手は端から端へなぞり、反対の手で刻む
       const lo = s === 0 ? 0 : 3, from = s === 0 ? lo : lo + 2, to = s === 0 ? lo + 2 : lo;
       const len = T === 1 ? 1 : 2;
@@ -46704,7 +46730,7 @@ const beatQuestTechChart = (tech, songId, tier = 2, foe = false) => {
       return len;
     },
   };
-  const weights = BEAT_QUEST_HABIT_CELLS[tech.habit] || BEAT_QUEST_HABIT_CELLS.eco;
+  const weights = (!foe && BEAT_QUEST_KIND_CELLS[beatQuestChartKindOf(tech)]) || BEAT_QUEST_HABIT_CELLS[tech.habit] || BEAT_QUEST_HABIT_CELLS.eco;
   const pick = () => {
     const list = Object.entries(weights).map(([k, w]) => [k, w + (foe && k === 'chord8' ? 3 : 0)]);
     if (T >= 4) list.push(['chord16', T >= 5 ? 3 : 2]); // MASTER 以上だけの形
@@ -46716,7 +46742,7 @@ const beatQuestTechChart = (tech, songId, tier = 2, foe = false) => {
   let s = rnd() < 0.5 ? 0 : 1;
   const beats = Math.floor((tEnd - t0) / b + 1e-6);
   // 濃い形(1拍に3〜4つ)は続けすぎない(息つぎ)。空中の拍は段ごとに上限(固まって極端に重い技を作らない)
-  const DENSE = new Set(['alt16', 'trill', 'zig', 'tri', 'off', 'chord16', 'six']);
+  const DENSE = new Set(['alt16', 'trill', 'zig', 'tri', 'off', 'chord16', 'six', 'chord4']);
   const airMax = [0, 0, 3, 5, 4, 5][T];
   let prevDense = false, airBeats = 0;
   for (let k = 0; k <= beats;) {
@@ -46728,9 +46754,9 @@ const beatQuestTechChart = (tech, songId, tier = 2, foe = false) => {
     if (c === 'alt16' && b < 335 && T < 4 && rnd() < 0.35) c = 'tri'; // 速い曲(約180BPM 以上)の16分は少し控える
     if (prevDense && DENSE.has(c) && rnd() < BEAT_QUEST_TIER_POWER.dense[T]) c = 'alt8';
     prevDense = DENSE.has(c);
-    const sky = airP > 0 && airBeats < airMax && (!DENSE.has(c) || (T >= 5 && c === 'chord16')) && c !== 'hold' && c !== 'slide' && rnd() < airP * 1.6; // 空中は8分・同時押し・フリックの形(MASTER 以上は16分も)
+    const sky = airP > 0 && airBeats < airMax && (!DENSE.has(c) || (T >= 5 && c === 'chord16')) && c !== 'hold' && c !== 'calm' && c !== 'slide' && rnd() < airP * 1.6; // 空中は8分・同時押し・フリックの形(MASTER 以上は16分も)
     if (sky) airBeats++;
-    if (accent && c !== 'hold' && c !== 'slide') { hit(t, other(s), { sky }); }
+    if (accent && c !== 'hold' && c !== 'calm' && c !== 'slide') { hit(t, other(s), { sky }); }
     const used = cells[c](t, s, sky);
     s = other(s); k += Number.isFinite(used) ? used + (c === 'hold' && T < 2 ? 1 : 0) : 1;
   }
@@ -47109,7 +47135,40 @@ const beatQuestLessonOf = (st) => {
   const no = st && st.run ? Number(st.run.story) || 0 : 0;
   return { hpFloor: no === 1 ? 1 : 0, foeAtk: no === 2 && st.run.step === 0 ? 0.5 : 1 };
 };
-const beatQuestTurnApply = (st0, perf, techId) => {
+// ── 支援・回復のわざと、防ぐ番の別の行動(社長 12/14・台帳「防ぐ番の行動」「何もしない」) ──
+// 支援・回復のわざは当てない(ダメージを出さない)。効き目は攻める番と同じ★の曲線(beatQuestTechMul ÷ 1.5 = 0〜1)で決まる
+//   heal … 生きている全員の体力 + 最大の30% × 効き目 / guts … 生きている全員のガッツ + 40 × 効き目 /
+//   cheer … 生きている全員の次の攻撃 ×(1 + 0.3 × 効き目)/ guard … 次に受ける攻撃の防御 ×(1 + 効き目)
+const BEAT_QUEST_SUPPORT = Object.freeze({ heal: 0.3, guts: 40, cheer: 0.3, guard: 1 });
+const BEAT_QUEST_SUPPORT_ROLE = Object.freeze({ heal: 'heal', guts: 'guts', cheer: 'cheer', guard: 'guard' });
+const beatQuestSupportOf = (t) => (t && BEAT_QUEST_SUPPORT_ROLE[t.role]) || '';
+// 防ぐ番の「何もしない」(モンヒロバトルの緊急回復と同じ考え方): 生きている子の体力とガッツを最大の10%ずつ戻す(倒れた子は起き上がらない・社長 12/14)。敵の攻撃は防御なし(×0.3)で受ける
+const BEAT_QUEST_IDLE = Object.freeze({ hp: 0.1, guts: 0.1 });
+// 支援・回復のわざを1つ使う(st を書き換える)。記録は k: 'heal'(sup に種類)で残す(熟練もたまる)
+const beatQuestSupportApply = (st, i, t, p) => {
+  const m = st.members[i], sup = beatQuestSupportOf(t), S = BEAT_QUEST_SUPPORT;
+  const raw = Math.max(0, Math.min(1, Number(p && p.rate) || 0));
+  const eff = Math.max(0, Math.min(1, beatQuestTechMul(p && p.rate, beatQuestStarsOf(t)) / 1.5));
+  const up = st.members.filter((x) => x.hp > 0);
+  let v = 0, heal = 0;
+  if (sup === 'heal') { let room = 0; up.forEach((x) => { room += x.hpMax; const h = Math.min(x.hpMax - x.hp, Math.round(x.hpMax * S.heal * eff)); x.hp += h; v += h; }); heal = room > 0 ? (v / room) * 3 : 0; }
+  else if (sup === 'guts') { v = Math.round(S.guts * eff); up.forEach((x) => { if (Number.isFinite(x.guts)) x.guts = Math.min(BEAT_QUEST_GUTS_MAX, x.guts + v); }); }
+  else if (sup === 'cheer') { v = Math.round(S.cheer * eff * 100); up.forEach((x) => { x.cheer = Math.max(Number(x.cheer) || 1, 1 + S.cheer * eff); }); }
+  else if (sup === 'guard') { v = Math.round(S.guard * eff * 100); st.wall = Math.max(Number(st.wall) || 1, 1 + S.guard * eff); }
+  st.log.push({ k: 'heal', sup, i, tech: t.name, id: t.id, rate: Math.round(raw * 100), v, ...(p && p.full === true ? { full: true } : {}) });
+  beatQuestHateAdd(st, i, beatQuestHateGain(m.sp, sup === 'heal' ? 'heal' : 'buff', heal));
+};
+// 防ぐ番に使える支援・回復のわざ [{ i, t }](生きている子の付けているわざから・ガッツが足りる物)
+const beatQuestGuardActs = (st) => {
+  const out = [];
+  (st && Array.isArray(st.members) ? st.members : []).forEach((m, i) => {
+    if (!(m.hp > 0) || !Array.isArray(m.techs)) return;
+    for (const id of m.techs) { const t = beatQuestTechById(m.sp, id, m); if (t && beatQuestSupportOf(t) && (!Number.isFinite(m.guts) || m.guts >= beatQuestTechCost(t))) out.push({ i, t }); }
+  });
+  return out;
+};
+// act … 防ぐ番の別の行動(敵の番だけ): { idle: true }(何もしない)/ { i, techId }(支援・回復のわざ)。無ければ今までどおり防御
+const beatQuestTurnApply = (st0, perf, techId, act = null) => {
   const st = JSON.parse(JSON.stringify(st0));
   const now = beatQuestTurnNow(st); if (!now) return st;
   const p = perf && typeof perf === 'object' ? perf : { rate: perf, crit: false };
@@ -47140,7 +47199,12 @@ const beatQuestTurnApply = (st0, perf, techId) => {
     const inscAdd = num(fx.marvUp) * Math.max(0, Math.min(1, num(p.marv))) + (p.full === true ? num(fx.fullUp) : 0) + (chainHit ? SC.up : 0);
     const gearMul = (beatQuestGearAtkMul(fx, streak * GC.streakStep + (gambleHit ? GC.gambleUp : 0) + inscAdd) / beatQuestGearAtkMul(fx)) * (fx.gamble && !gambleHit ? GC.gambleDown : 1);
     const habitMul = (t && t.habit === 'heavy' ? 1.2 : 1) * (p.crit ? BEAT_QUEST_FORMULA.crit : 1);
-    if (fx.healer) { // 癒しの花: 攻撃の代わりに全員の体力が戻る
+    // 指揮(cheer)の上乗せは、その子の次の攻撃で使い切る
+    const cheer = t && !beatQuestSupportOf(t) && !fx.healer && Number(m.cheer) > 1 ? Number(m.cheer) : 1;
+    if (cheer > 1) m.cheer = 0;
+    if (t && beatQuestSupportOf(t)) { // 支援・回復のわざ: 当てずに効き目だけ
+      beatQuestSupportApply(st, now.i, t, p);
+    } else if (fx.healer) { // 癒しの花: 攻撃の代わりに全員の体力が戻る
       let healed = 0, room = 0;
       st.members.forEach((x) => { if (x.hp > 0) { room += x.hpMax; const h = Math.min(x.hpMax - x.hp, Math.round(x.hpMax * 0.12 * (0.5 + Math.min(1, r)))); x.hp += h; healed += h; } });
       st.log.push({ k: 'heal', i: now.i, tech: t ? t.name : '', rate: Math.round(raw * 100), v: healed });
@@ -47148,7 +47212,7 @@ const beatQuestTurnApply = (st0, perf, techId) => {
     } else {
       // モンサクバトルの式(案A): 攻撃の値(使う技の種類の能力・装備こみ)× 敵の受ける割合 × 威力 ÷ 20 × 攻める番の補正
       const kind = beatQuestKindOf(t), a = Number.isFinite(m[kind]) ? m[kind] : m.atk;
-      const dmg = Math.round(beatQuestAtkValue(a) * beatQuestDefFrac(st.foe, kind) * ((t ? t.power : 10) / 20) * BEAT_QUEST_FORMULA.allyK * (beatQuestTechMul(p.rate, beatQuestStarsOf(t)) + beatQuestSaeOf(p)) * habitMul * gearMul);
+      const dmg = Math.round(beatQuestAtkValue(a) * beatQuestDefFrac(st.foe, kind) * ((t ? t.power : 10) / 20) * BEAT_QUEST_FORMULA.allyK * (beatQuestTechMul(p.rate, beatQuestStarsOf(t)) + beatQuestSaeOf(p)) * habitMul * gearMul * cheer);
       st.foe.hp = Math.max(0, st.foe.hp - dmg); st.dealt += dmg;
       if (!Array.isArray(st.rd)) st.rd = st.members.map(() => 0);
       st.rd[now.i] = (Number(st.rd[now.i]) || 0) + dmg;
@@ -47165,14 +47229,28 @@ const beatQuestTurnApply = (st0, perf, techId) => {
     const up = st.members.filter((x) => x.hp > 0);
     const foeHurt = up.reduce((n, x) => n + ((x.fx && x.fx.foeHurt) || 0), 0);
     const kind = beatQuestKindOf(t), fa = Number.isFinite(st.foe[kind]) ? st.foe[kind] : st.foe.atk;
-    const guard = beatQuestGuardMul(beatQuestGuardEff(p.rate, beatQuestStarsOf(t)));
+    // 防ぐ番の別の行動(社長 12/14「全部別々」): 何もしない・支援や回復のわざは先に効き、敵の攻撃は防御なし(効き目0 = ×0.3)で受ける
+    let pre = '';
+    if (act && act.idle) {
+      const I = BEAT_QUEST_IDLE; let hp = 0;
+      st.members.forEach((x) => { if (!(x.hp > 0)) return; const h = Math.min(x.hpMax - x.hp, Math.round(x.hpMax * I.hp)); x.hp += h; hp += h; if (Number.isFinite(x.guts)) x.guts = Math.min(BEAT_QUEST_GUTS_MAX, x.guts + Math.round(BEAT_QUEST_GUTS_MAX * I.guts)); });
+      st.log.push({ k: 'idle', v: hp, g: Math.round(BEAT_QUEST_GUTS_MAX * I.guts) }); pre = 'idle';
+    } else if (act && Number.isInteger(act.i) && st.members[act.i] && st.members[act.i].hp > 0) {
+      const am = st.members[act.i], at = beatQuestTechById(am.sp, act.techId, am);
+      if (at && beatQuestSupportOf(at) && (!Number.isFinite(am.guts) || am.guts >= beatQuestTechCost(at))) {
+        if (Number.isFinite(am.guts)) am.guts = Math.max(0, am.guts - beatQuestTechCost(at));
+        beatQuestSupportApply(st, act.i, at, p); pre = 'sup';
+      }
+    }
+    const wall = Number(st.wall) > 1 ? Number(st.wall) : 1; st.wall = 0; // 守りの構えは次に受ける1回で使い切る
+    const guard = (pre ? beatQuestGuardMul(0) : beatQuestGuardMul(beatQuestGuardEff(p.rate, beatQuestStarsOf(t)))) * wall;
     const lesson = beatQuestLessonOf(st);
     const hurtOn = (m) => Math.round(beatQuestAtkValue(fa) * beatQuestDefFrac(m, kind, guard) * ((t ? t.power : 15) / 20) * BEAT_QUEST_FORMULA.foeK * (drained ? 0.75 : 1) * (1 + foeHurt) * lesson.foeAtk);
     let aim = -1, hurt = 0;
     // 全体の技: 1体ぶんの 1/3 ずつ(記録の v は3体ぶんの合計の形のまま・今までと同じ読み方)
     if (target === 'all') { const each = []; st.members.forEach((m) => { if (m.hp > 0) { const e = Math.round(hurtOn(m) / 3); each.push(e); m.hp = Math.max(lesson.hpFloor, m.hp - e); } }); hurt = each.length ? Math.round((each.reduce((n, v) => n + v, 0) / each.length) * 3) : 0; }
     if (target !== 'all') { aim = beatQuestFoeAim(st); hurt = hurtOn(st.members[aim]); st.members[aim].hp = Math.max(lesson.hpFloor, st.members[aim].hp - hurt); }
-    st.log.push({ k: 'foe', tech: t ? t.name : '', target, aim, rate: Math.round(r * 100), /* 敵の番は「〜% 防いだ」と出すので効き目 */ v: hurt, ...(p.jc ? { jc: p.jc } : {}), ...(drained ? { drained: true } : {}) });
+    st.log.push({ k: 'foe', tech: t ? t.name : '', target, aim, rate: pre ? 0 : Math.round(r * 100), /* 敵の番は「〜% 防いだ」と出すので効き目 */ v: hurt, ...(p.jc && !pre ? { jc: p.jc } : {}), ...(drained ? { drained: true } : {}), ...(pre ? { pre } : {}), ...(wall > 1 ? { wall: true } : {}) });
   }
   st.queue.shift();
   // ボス戦は4ラウンドの勝負(社長の決め・バランス): 体力が0になったら撃破の印を付け、4ラウンド目の終わりまで追い打ちで数え続ける
@@ -48522,8 +48600,9 @@ const BeatQuestBattleView = ({ b, pred, live, showLog = true, panel = null }) =>
           {showLog && last ? (
             <p data-beat-quest-log className={`mhqb-log ${last.k}`}>
               {last.k === 'rest' ? `${nameOf(b.members[last.i])}はガッツをためた(+${last.v})`
-                : last.k === 'heal' ? `「${last.tech}」 成績 ${last.rate}% → 全員の体力 +${last.v}`
+                : last.k === 'heal' ? `「${last.tech}」 成績 ${last.rate}% → ${beatQuestSupportLogText(last)}`
                 : last.k === 'ally' ? `${last.crit ? '会心! ' : ''}「${last.tech}」 成績 ${last.rate}% → ${last.v.toLocaleString()} ダメージ${last.drain ? '・敵を弱らせた' : ''}${last.streak ? `・連打 ${last.streak}` : ''}`
+                  : last.pre ? `${beatQuestPreLogText(b.log)}・防御せずに「${last.tech}」で ${last.v} ダメージを受けた`
                   : `${last.drained ? '弱った' : ''}「${last.tech}」を ${last.rate}% 防いだ → ${last.v} ダメージを受けた`}
             </p>
           ) : null}
@@ -48717,6 +48796,17 @@ const beatQuestWeaponFresh = (st, id) => { const d = beatQuestWeaponDropOf(id); 
 // 字は攻める番 = 選んだわざの名前だけ・防ぐ番 =「防御」。板の色と紋章の絵はわざの種類で替える(攻撃 赤〜橙と剣・回復 緑・強化 / 弱体 紫・防御 青と盾)
 // 種類: 役目(role・武器のわざ)を先に見て、無ければ型(habit)。弱体の型(drain)は弱体
 const BEAT_QUEST_ACT_TONE = Object.freeze({ heal: 'heal', cheer: 'buff', guts: 'buff', guard: 'buff', drain: 'debuff', stall: 'debuff' });
+// 支援・回復のわざの記録の文(k: 'heal'・sup が無いのは癒しの花)
+const beatQuestSupportLogText = (l) => (l.sup === 'guts' ? `全員のガッツ +${l.v}` : l.sup === 'cheer' ? `全員の次の攻撃 +${l.v}%` : l.sup === 'guard' ? `次に受ける攻撃の防御 +${l.v}%` : `全員の体力 +${l.v}`);
+// 防ぐ番の別の行動(敵の記録の1つ前)の文
+const beatQuestPreLogText = (log) => {
+  const p = Array.isArray(log) && log.length >= 2 ? log[log.length - 2] : null;
+  if (p && p.k === 'idle') return `何もしない → 全員の体力 +${p.v}・ガッツ +${p.g}`;
+  if (p && p.k === 'heal') return `「${p.tech}」 成績 ${p.rate}% → ${beatQuestSupportLogText(p)}`;
+  return '';
+};
+// 支援・回復のわざの札の説明(数字は BEAT_QUEST_SUPPORT・満点の時)
+const BEAT_QUEST_SUPPORT_TEXT = Object.freeze({ heal: '全員の体力 最大+30%', guts: '全員のガッツ 最大+40', cheer: '全員の次の攻撃 最大+30%', guard: '次に受ける攻撃の防御 最大×2' });
 const beatQuestActTone = (t) => (t && (BEAT_QUEST_ACT_TONE[t.role] || (t.habit === 'drain' ? 'debuff' : ''))) || 'atk';
 const BQB_INK = { stroke: '#1b0f05', strokeWidth: 1.6, strokeLinejoin: 'round' };
 const BEAT_QUEST_ACT_ICON = Object.freeze({
@@ -48901,28 +48991,31 @@ const BeatQuestBattle = ({ st, onBack, onPlay }) => {
   const run = b.run || null;
   const now = beatQuestTurnNow(b);
   const [pick, setPick] = React.useState(0);
+  const [gPick, setGPick] = React.useState('guard'); // 防ぐ番の行動: 'guard'(防御)/ 'idle'(何もしない)/ 'i:わざの id'(支援・回復のわざ)
   const mem0 = now && now.who === 'ally' ? b.members[now.i] : null;
   const gutsOf = (m) => (Number.isFinite(m.guts) ? m.guts : BEAT_QUEST_GUTS_MAX);
   const canUse = (m, t) => !!t && beatQuestTechCost(t) <= gutsOf(m);
   React.useEffect(() => {
     const list = mem0 ? mem0.techs.map((id) => beatQuestTechById(mem0.sp, id, mem0)).filter(Boolean) : [];
     const k = list.findIndex((t) => canUse(mem0, t)); setPick(k >= 0 ? k : list.length); // 使える技が無ければ「ガッツをためる」
+    setGPick('guard');
   }, [now && now.who, now && now.i, b.round, b.log.length]);
   const diffId = BEAT_QUEST_TIER_DIFF[b.tier] || 'HARD';
   const difficulty = typeof RHYTHM_PLAY_DIFFICULTIES !== 'undefined' ? RHYTHM_PLAY_DIFFICULTIES.find((d) => d.id === diffId) : null; // HELL は5難易度の外の表
   const nameOf = (m) => m.name || beatQuestMonName(m.sp);
-  const play = (tech, foe) => {
+  // actI … 防ぐ番に支援・回復のわざを使う子(そのわざの譜面を叩く・敵の攻撃は防御なしで受ける)
+  const play = (tech, foe, actI = null) => {
     const ts = beatQuestTechSong(tech, boss, b.tier, foe, diffId, !!(foe && b.foe.drained));
     if (!ts || !difficulty) return;
-    const who = foe ? b.foe : b.members[now.i];
-    const label = foe ? `${b.foe.name}の「${tech.name}」 叩いて防ぐ` : `${nameOf(who)}の「${tech.name}」 叩いて攻撃`;
+    const who = foe ? b.foe : b.members[actI !== null ? actI : now.i];
+    const label = foe ? `${b.foe.name}の「${tech.name}」 叩いて防ぐ` : actI !== null ? `${nameOf(who)}の「${tech.name}」` : `${nameOf(who)}の「${tech.name}」 叩いて攻撃`;
     // ノーツ1つ(MARVELOUS)のダメージ = 基礎 ÷ ノーツの数(賭けの指輪は外れの側で数え、出しすぎない)。合計 = 基礎 × (0.5 + 効き目)なので残りがフィニッシュ
     const n = ts.chart && Array.isArray(ts.chart.notes) ? ts.chart.notes.length : 0;
     let unit = 0;
-    if (!foe) { const l = beatQuestTry(b, 'ally', now.i, { rate: 1, base: 0, crit: false, marv: 0, full: false }, tech.id); if (l && l.k === 'ally') unit = (l.v / 1.5) / Math.max(1, n); }
+    if (!foe && actI === null) { const l = beatQuestTry(b, 'ally', now.i, { rate: 1, base: 0, crit: false, marv: 0, full: false }, tech.id); if (l && l.k === 'ally') unit = (l.v / 1.5) / Math.max(1, n); }
     // firstAt … 最初のノーツの曲の時刻(遊び方の案内が「最初のノーツの2拍前」に吹き出しを出すのに読む)
     const firstAt = n ? Math.min(...ts.chart.notes.map((x) => Number(x.timeMs) || 0)) : 0;
-    const quest = { turn: true, atMs: ts.atMs, firstAt, beatMs: ts.chart.section ? ts.chart.section.beatMs : 0, techId: foe ? null : tech.id, techName: tech.name, habit: tech.habit || '', stars: beatQuestTechStars(tech), unit, label, foe: !!foe, face: beatQuestFaceSrc(who.sp) };
+    const quest = { turn: true, atMs: ts.atMs, firstAt, beatMs: ts.chart.section ? ts.chart.section.beatMs : 0, techId: foe ? null : tech.id, ...(actI !== null ? { act: { i: actI, techId: tech.id }, techId: null } : {}), techName: tech.name, habit: tech.habit || '', stars: beatQuestTechStars(tech), unit, label, foe: !!foe, face: beatQuestFaceSrc(who.sp) };
     beatQuestTurnLiveStart(quest, b.log.length);
     // 押した操作の中で演奏を始める(iPhone は押した操作の中でないと曲を鳴らせない)。つなぎ目は、演奏の奥に敷く戦いの画面が「くっきり → 薄く」動いて作る
     onPlay(ts.song, difficulty, { damageScale: 1, quest });
@@ -48937,6 +49030,9 @@ const BeatQuestBattle = ({ st, onBack, onPlay }) => {
   const pred = mem && picked ? beatQuestPredictAlly(b, now.i, picked) : null;
   const foeTech = now && now.who === 'foe' ? beatQuestFoeTechNow(b) : null;
   const fp = foeTech ? beatQuestPredictFoe(b) : null;
+  // 防ぐ番に選べる支援・回復のわざ(社長 12/14)。選んだ物が使えなくなっていたら防御に戻す
+  const gActs = foeTech ? beatQuestGuardActs(b) : [];
+  const gAct = gPick !== 'guard' && gPick !== 'idle' ? gActs.find(({ i, t }) => `${i}:${t.id}` === gPick) || null : null;
   // フィニッシュの専用画面(r1211-036 の攻撃の場面を、画面いっぱいのフィニッシュにした)→ 合計ダメージの札。新しいターンの記録があれば1回だけ
   const sceneKey = beatQuestSceneKey(b);
   const sceneLog = b.log.length ? b.log[b.log.length - 1] : null;
@@ -48999,8 +49095,29 @@ const BeatQuestBattle = ({ st, onBack, onPlay }) => {
               : <PlateButton data-beat-quest-attack disabled>技を選ぶ</PlateButton>}
         </>) : foeTech ? (<>
           <div className="head"><h3>{b.foe.name}の「{foeTech.name}」</h3></div>
-          <p className="warn">{fp ? `${fp.target === 'all' ? '全員' : nameOf(b.members[fp.aim])}に −${fp.lo < fp.v ? `${fp.lo}〜${fp.v}` : fp.v}${fp.target === 'all' ? 'ずつ' : ''}` : ''}・叩いた成績で防ぐ{b.foe.drained ? '(弱って短い)' : ''}</p>
-          <BeatQuestActButton data-beat-quest-guard tone="def" label="防御" onClick={() => play(foeTech, true)} />
+          <p className="warn">{fp ? `${fp.target === 'all' ? '全員' : nameOf(b.members[fp.aim])}に −${fp.lo < fp.v ? `${fp.lo}〜${fp.v}` : fp.v}${fp.target === 'all' ? 'ずつ' : ''}` : ''}・{gPick === 'guard' ? `叩いた成績で防ぐ${b.foe.drained ? '(弱って短い)' : ''}` : '防御しない'}</p>
+          <div data-beat-quest-guard-acts className="bqv-techs">
+            <button type="button" data-beat-quest-guard-pick className="bqv-tech" aria-pressed={gPick === 'guard'} onClick={() => setGPick('guard')}>
+              <b><em>防御</em></b>
+              <small>叩いた成績で防ぐ</small>
+              <small className="ds">受けるダメージが減る</small>
+            </button>
+            {gActs.map(({ i, t }) => (
+              <button key={`${i}:${t.id}`} type="button" data-beat-quest-guard-tech={t.id} className="bqv-tech" aria-pressed={gPick === `${i}:${t.id}`} onClick={() => setGPick(`${i}:${t.id}`)}>
+                <b><em>{t.name}</em><i>{'★'.repeat(beatQuestTechStars(t))}</i></b>
+                <small>{nameOf(b.members[i])}・<em>ガッツ {beatQuestTechCost(t)}</em></small>
+                <small className="ds">{BEAT_QUEST_SUPPORT_TEXT[beatQuestSupportOf(t)] || ''}</small>
+              </button>
+            ))}
+            <button type="button" data-beat-quest-idle-pick className="bqv-tech rest" aria-pressed={gPick === 'idle'} onClick={() => setGPick('idle')}>
+              <b><em>何もしない</em></b>
+              <small><em>演奏なし</em></small>
+              <small className="ds">全員の体力とガッツ +10%</small>
+            </button>
+          </div>
+          {gPick === 'idle' ? <PlateButton data-beat-quest-idle onClick={() => { void beatQuestTurnIdle(); }}>何もしない</PlateButton>
+            : gAct ? <BeatQuestActButton data-beat-quest-guard-act tone={beatQuestActTone(gAct.t)} label={gAct.t.name} onClick={() => play(gAct.t, false, gAct.i)} />
+              : <BeatQuestActButton data-beat-quest-guard tone="def" label="防御" onClick={() => play(foeTech, true)} />}
         </>) : null}
     </div>
   );
@@ -50906,7 +51023,7 @@ const beatQuestSubApply = (wield, sub, key, i, uid, s) => {
 const beatQuestWeaponsAddFromLog = (weapons, logs) => {
   let items = (weapons && weapons.items) || []; const ups = [];
   for (const x of Array.isArray(logs) ? logs : []) {
-    if (!x || x.k !== 'ally' || typeof x.id !== 'string') continue;
+    if (!x || (x.k !== 'ally' && x.k !== 'heal') || typeof x.id !== 'string') continue; // 支援・回復のわざ(k: 'heal')も熟練がたまる
     const mm = BEAT_QUEST_WEAPON_TECH_RE.exec(x.id); if (!mm) continue;
     const gain = beatQuestMasteryGain((Number(x.rate) || 0) / 100, x.full === true); if (!gain) continue;
     const i = items.findIndex((w) => w.uid === mm[1]); if (i < 0) continue;
@@ -79873,6 +79990,18 @@ const beatQuestTurnRest = async () => {
   });
   if (acted) beatQuestTurnAfter();
 };
+// 防ぐ番の「何もしない」(社長 12/14・モンヒロバトルの緊急回復と同じ考え方)。譜面なしで、全員の体力とガッツを戻してから敵の攻撃を防御なしで受ける
+const beatQuestTurnIdle = async () => {
+  let acted = false;
+  await BEAT_QUEST_STORE.update((s) => {
+    if (!s.battle || s.battle.over) return null;
+    const now = beatQuestTurnNow(s.battle);
+    if (!now || now.who !== 'foe') return null;
+    acted = true;
+    return beatQuestTurnResolve(s, beatQuestRunSettle(beatQuestTurnApply(s.battle, 0, null, { idle: true })));
+  });
+  if (acted) beatQuestTurnAfter();
+};
 // 技の付け替え(②)。しまい場所(種族か m:元の id)ごとに4つまで覚える(パーティの保存値に techs を足す。ほかの項目はそのまま)
 const beatQuestSetTechs = (sp, ids) => BEAT_QUEST_STORE.update((s) => {
   const list = [...new Set((Array.isArray(ids) ? ids : []).filter((x) => typeof x === 'string'))].slice(0, BEAT_QUEST_TECH_MAX);
@@ -80011,10 +80140,13 @@ const beatQuestTurnDone = async (result, quest) => {
     if (!s.battle || s.battle.over) return null;
     // 成績は技の型で数え方が変わる(精密・会心)。敵の番はふつうの数え方
     const now = beatQuestTurnNow(s.battle);
-    const tech = now && now.who === 'ally' && quest.techId ? beatQuestTechById(s.battle.members[now.i].sp, quest.techId, s.battle.members[now.i]) : null;
-    const mem = now && now.who === 'ally' ? s.battle.members[now.i] : null;
+    // 防ぐ番に支援・回復のわざを使った時(quest.act)は、そのわざを使った子の成績で数える
+    const act = now && now.who === 'foe' && quest.act && Number.isInteger(quest.act.i) && s.battle.members[quest.act.i] ? quest.act : null;
+    const mem = act ? s.battle.members[act.i] : now && now.who === 'ally' ? s.battle.members[now.i] : null;
+    const techId = act ? act.techId : now && now.who === 'ally' ? quest.techId : null;
+    const tech = mem && techId ? beatQuestTechById(mem.sp, techId, mem) : null;
     const perf = beatQuestGearPerf(beatQuestPerfOf(result, tech ? tech.habit : null), mem && mem.fx, result && result.questNotes, tech ? tech.habit : null);
-    const nb = beatQuestTurnApply(s.battle, perf, quest.techId || null);
+    const nb = beatQuestTurnApply(s.battle, perf, act ? null : quest.techId || null, act ? { i: act.i, techId: act.techId } : null);
     // 叩いている途中にノーツの光で見せた分(フィニッシュと合計の札が読む・39-beat-quest-battle.jsx)。合計は今の式のまま
     const lg = nb.log.length > s.battle.log.length ? nb.log[nb.log.length - 1] : null;
     const L = typeof BEAT_QUEST_TURN_LIVE === 'object' ? BEAT_QUEST_TURN_LIVE : null;

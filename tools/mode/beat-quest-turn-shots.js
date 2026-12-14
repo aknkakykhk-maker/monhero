@@ -16,6 +16,7 @@ const SIZES = String(argOf('--sizes', '390x844')).split(',').map((s) => s.split(
 const SCENE = args.includes('--scene'); // 戻ってからの攻撃の場面を動画に入れる(演出の前後を比べる)
 const RANK = args.includes('--rank'); // ランキングの窓を撮る(見本の順位を返す)
 const DROPFULL = args.includes('--drop-full'); // 持ち物60個で落とし物の画面を撮る(いっぱいのときの扱い)
+const GACTS = args.includes('--guard-acts'); // 防ぐ番の行動(支援・回復のわざ・何もしない・社長 12/14)を撮る: 撮るブラウザの中だけで、杖(回復)と鈴(ガッツ)のわざを2体に持たせる
 const DROPWPN = args.includes('--drop-weapon'); // 倒した敵の専用武器が候補に入った落とし物の画面(段4)を撮り、受け取る
 const FOE = argOf('--foe', ''); // 1戦目の敵の種族(例 Eiki)。手下戦の曲を撮るとき
 // --mock <file.js> … 「選ぶ/予告」の止め絵を撮る直前に、その JS をページで走らせる(ボタンの見た目の案を並べるため。ゲームの中身は変えない)
@@ -221,6 +222,16 @@ const HANDS = ([from, notesIn]) => {
         console.log(`  受け取った: ${await page.evaluate(() => BEAT_QUEST_STORE.get().battle.run.dropTaken)}・持ち物: ${await page.evaluate(() => BEAT_QUEST_STORE.get().gear.items.length)}`);
         await shot(page, 'drop-full-after', 0);
       }
+      if (!state && GACTS) {
+        await page.waitForSelector('[data-beat-quest-battle]', { timeout: 15000 });
+        await page.evaluate(() => {
+          const s = BEAT_QUEST_STORE.get(); const b = JSON.parse(JSON.stringify(s.battle));
+          const give = (i, form, uid) => { const w = beatQuestWeaponMake({ uid, sp: b.members[i].sp, form, rarity: 'U' }, () => 0); const t = beatQuestWeaponTechOf(w, 'f'); if (!t) return; b.members[i].wt = { ...(b.members[i].wt || {}), [t.id]: t }; b.members[i].techs = [t.id, ...b.members[i].techs.slice(0, 3)]; };
+          give(2, 'staff', 'shotstaff'); give(1, 'bell', 'shotbell');
+          return BEAT_QUEST_STORE.update(() => ({ battle: b }));
+        });
+        await page.waitForTimeout(500);
+      }
       if (!state && DROPWPN) { // 倒した敵の専用武器が候補に入った落とし物の画面(段4)。戦いの途中と、クエストの最後(結果の画面)
         await page.waitForSelector('[data-beat-quest-battle]', { timeout: 15000 });
         const drop = ['twin_bell', 'gamble_ring', 'w:Pixie:bow:R:guard'];
@@ -263,6 +274,12 @@ const HANDS = ([from, notesIn]) => {
       const keepPre = !RUN || tib < 2; tib++;
       const ally = await page.evaluate(() => !!document.querySelector('[data-beat-quest-attack]'));
       await shot(page, `turn${k + 1}-${ally ? 'pick' : 'foe'}`, keepPre ? 1.8 : 0);
+      if (GACTS && !ally) { // 防ぐ番の別の行動を選んだ画面(支援・回復のわざ / 何もしない)。撮ったら防御に戻す
+        for (const [sel, nm] of [['[data-beat-quest-guard-tech]', 'sup'], ['[data-beat-quest-idle-pick]', 'idle']]) {
+          if (await page.evaluate((q) => { const e = document.querySelector(q); if (e) e.click(); return !!e; }, sel)) { await page.waitForTimeout(300); await shot(page, `turn${k + 1}-foe-${nm}`, 0, true); }
+        }
+        await page.evaluate(() => { const e = document.querySelector('[data-beat-quest-guard-pick]'); if (e) e.click(); }); await page.waitForTimeout(200);
+      }
       // 払う向き(flickDir)は読み取り口 rhythmNotes の控えに無いので、技の譜面から補う(向きのあるフリックを上へ払って MISS にしない)
       const dirs = await page.evaluate(() => {
         const st = BEAT_QUEST_STORE.get().battle; const now = beatQuestTurnNow(st); if (!now) return [];

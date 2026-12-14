@@ -4177,7 +4177,7 @@ const beatQuestWeaponsAddFromLog = (weapons, logs) => {
   let items = weapons && weapons.items || [];
   const ups = [];
   for (const x of Array.isArray(logs) ? logs : []) {
-    if (!x || x.k !== 'ally' || typeof x.id !== 'string') continue;
+    if (!x || x.k !== 'ally' && x.k !== 'heal' || typeof x.id !== 'string') continue;
     const mm = BEAT_QUEST_WEAPON_TECH_RE.exec(x.id);
     if (!mm) continue;
     const gain = beatQuestMasteryGain((Number(x.rate) || 0) / 100, x.full === true);
