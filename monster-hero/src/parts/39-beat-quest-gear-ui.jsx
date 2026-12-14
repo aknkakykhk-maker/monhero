@@ -139,7 +139,7 @@ const BEAT_QUEST_GEAR_CSS = `
 .mhqg-hero .mon img,.mhqg-hero .mon canvas{max-width:100%;max-height:100%;object-fit:contain;object-position:center bottom}
 .mhqg-hero .type{position:absolute;right:8px;top:8px;height:32px;padding:0 10px;line-height:32px;border-radius:8px;background:rgba(5,7,15,.8);border:1px solid #343e66;font-size:11px;white-space:nowrap}
 .mhqg-hero .type b{font-size:13px;font-weight:900;margin-left:6px}
-.mhqg-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;padding:6px var(--g) 0;flex:none}
+.mhqg-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding:6px var(--g) 0;flex:none}
 .mhqg-stats div{border:1px solid #343e66;border-radius:12px;background:#161d38;padding:3px 0 2px;text-align:center;white-space:nowrap}
 .mhqg-stats span{display:block;font-size:10px;color:#9aa6c8;line-height:13px}
 .mhqg-stats b{display:block;font-size:20px;font-weight:900;line-height:24px}
@@ -982,11 +982,11 @@ const BeatQuestGearScreen = ({ st, onBack }) => {
         {pick ? null : <BeatQuestAwakePips aw={m.aw || 0} />}
         {pick ? null : <ChipButton className="go" data-beat-quest-awake-open onClick={() => { setDiff(null); setView('awake'); }}>覚醒</ChipButton>}
       </div>
+      {/* 「防ぎ +%」は出さない(台帳 r1214-001・段③で防御の数値に替える) */}
       <div className="mhqg-stats" data-beat-quest-gear-stats>
         <div><span>攻撃</span><b className="num">{stats.atk.toLocaleString()}</b>{dnum(diff && diff.atk)}</div>
         <div><span>体力</span><b className="num">{stats.hp.toLocaleString()}</b>{dnum(diff && diff.hp)}</div>
         <div><span>素早さ</span><b className="num">{stats.speed}</b>{dnum(diff && diff.speed)}</div>
-        <div><span>防ぎ</span><b className="num">+{stats.guard}%</b>{dnum(diff && diff.guard, '%')}</div>
       </div>
       <div className={`mhqg-slots${gc ? ' five' : ''}`} data-beat-quest-gear-slots>
         {slotDefs.map((g) => {

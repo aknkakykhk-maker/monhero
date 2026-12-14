@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: fba3ae86eef9c8ee
+// source-sha256: 82be2814d7d2e02d
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -82734,7 +82734,7 @@ const BEAT_QUEST_GEAR_CSS = `
 .mhqg-hero .mon img,.mhqg-hero .mon canvas{max-width:100%;max-height:100%;object-fit:contain;object-position:center bottom}
 .mhqg-hero .type{position:absolute;right:8px;top:8px;height:32px;padding:0 10px;line-height:32px;border-radius:8px;background:rgba(5,7,15,.8);border:1px solid #343e66;font-size:11px;white-space:nowrap}
 .mhqg-hero .type b{font-size:13px;font-weight:900;margin-left:6px}
-.mhqg-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;padding:6px var(--g) 0;flex:none}
+.mhqg-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding:6px var(--g) 0;flex:none}
 .mhqg-stats div{border:1px solid #343e66;border-radius:12px;background:#161d38;padding:3px 0 2px;text-align:center;white-space:nowrap}
 .mhqg-stats span{display:block;font-size:10px;color:#9aa6c8;line-height:13px}
 .mhqg-stats b{display:block;font-size:20px;font-weight:900;line-height:24px}
@@ -84637,9 +84637,7 @@ const BeatQuestGearScreen = ({
     className: "num"
   }, stats.hp.toLocaleString()), dnum(diff && diff.hp)), React.createElement("div", null, React.createElement("span", null, "素早さ"), React.createElement("b", {
     className: "num"
-  }, stats.speed), dnum(diff && diff.speed)), React.createElement("div", null, React.createElement("span", null, "防ぎ"), React.createElement("b", {
-    className: "num"
-  }, "+", stats.guard, "%"), dnum(diff && diff.guard, '%'))), React.createElement("div", {
+  }, stats.speed), dnum(diff && diff.speed))), React.createElement("div", {
     className: `mhqg-slots${gc ? ' five' : ''}`,
     "data-beat-quest-gear-slots": true
   }, slotDefs.map(g => {
