@@ -272,3 +272,40 @@ const beatQuestWieldOf = (wield, weapons, memberKey, sp) => {
   const w = ((weapons && weapons.items) || []).find((x) => x.uid === uid) || null;
   return w && (!sp || w.sp === sp) ? w : null;
 };
+
+// ── サブ武器(社長 12/14 案A・LEVEL-AND-TECH-PLAN.md §16-3) ──
+// メインの1本のほかに3本まで。サブ1本につき、その武器の ①通常 か ②固有 のどちらか選んだ方のわざを1つ(威力 ×0.85)。
+// 攻撃の上乗せは、サブ1本につきその武器の攻撃の 30%。熟練はサブで使ったわざにもたまる(わざの id がメインと同じ形なので段3の書き方がそのまま効く)。
+// 新しいキー(読み書きは段3から): mh_beat_quest_wield_sub_v1 { 隊員の鍵: [{ u: 武器の uid, s: 'n'|'u' }] }。メインの持ち方 mh_beat_quest_wield_v1 は変えない
+const BEAT_QUEST_WIELD_SUB_KEY = 'mh_beat_quest_wield_sub_v1';
+const BEAT_QUEST_SUB = Object.freeze({ max: 3, power: 0.85, atk: 0.3, slots: Object.freeze(['n', 'u']) });
+// 持ち物に無い・その子が持てない・メインと同じ・ほかの子が持っている武器は読まない。並びは先の物を残す
+const beatQuestNormalizeWieldSub = (raw, weapons, wield = {}, spOf = null) => {
+  const out = {}; if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return out;
+  const byUid = new Map(((weapons && weapons.items) || []).map((w) => [w.uid, w]));
+  const used = new Set(Object.values(wield && typeof wield === 'object' ? wield : {}).filter((u) => typeof u === 'string'));
+  for (const [k, list] of Object.entries(raw)) {
+    if (typeof k !== 'string' || !k || k.length > 70 || !Array.isArray(list)) continue;
+    const sp = typeof spOf === 'function' ? spOf(k) : null;
+    const main = wield && typeof wield[k] === 'string' ? byUid.get(wield[k]) : null;
+    const mine = [];
+    for (const x of list) {
+      if (mine.length >= BEAT_QUEST_SUB.max || !x || typeof x !== 'object' || typeof x.u !== 'string') continue;
+      const w = byUid.get(x.u); if (!w || used.has(w.uid)) continue;
+      if ((sp && sp !== w.sp) || (main && main.sp !== w.sp)) continue;
+      used.add(w.uid); mine.push({ u: w.uid, s: BEAT_QUEST_SUB.slots.includes(x.s) ? x.s : 'n' });
+    }
+    if (mine.length) out[k] = mine;
+  }
+  return out;
+};
+// その隊員のサブ武器 [{ w, s }](持ち物に無い物・ほかの種族の物は飛ばす)
+const beatQuestSubOf = (sub, weapons, memberKey, sp) => {
+  const list = sub && typeof sub === 'object' && Array.isArray(sub[memberKey]) ? sub[memberKey] : [];
+  const byUid = new Map(((weapons && weapons.items) || []).map((w) => [w.uid, w]));
+  return list.slice(0, BEAT_QUEST_SUB.max).map((x) => ({ w: x && byUid.get(x.u), s: x && BEAT_QUEST_SUB.slots.includes(x.s) ? x.s : 'n' })).filter((x) => x.w && (!sp || x.w.sp === sp));
+};
+// サブのわざ(威力 ×0.85・sub の印)。譜面の段・ガッツはメインで持つときと同じ(強いわざは難しいまま)
+const beatQuestSubTech = (w, s) => { const t = beatQuestWeaponTechOf(w, s); return t ? { ...t, power: Math.max(1, Math.round(t.power * BEAT_QUEST_SUB.power)), sub: true } : null; };
+// サブの攻撃の上乗せ(足し算の割合)。メインと同じ系統として装備の上限の中に入る
+const beatQuestSubAtk = (subs) => Math.round(subs.reduce((n, x) => n + (beatQuestWeaponFx(x.w).atk || 0) * BEAT_QUEST_SUB.atk, 0) * 1000) / 1000;

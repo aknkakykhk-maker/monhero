@@ -256,14 +256,21 @@ const BEAT_QUEST_TIER_DIFF = Object.freeze({
   4: 'MASTER',
   5: 'HELL'
 });
-const beatQuestEquipOf = s => beatQuestNoGear() ? {
-  gear: {
-    items: []
-  },
-  loadout: {}
-} : {
-  gear: s.gear,
-  loadout: s.loadout
+const beatQuestEquipOf = s => {
+  if (beatQuestNoGear()) return {
+    gear: {
+      items: []
+    },
+    loadout: {}
+  };
+  const c = typeof BEAT_GEAR_COMMON !== 'undefined' ? BEAT_GEAR_COMMON.get() : null;
+  return {
+    gear: s.gear,
+    loadout: s.loadout,
+    ...(c && c.gear && c.loadout ? {
+      common: c
+    } : {})
+  };
 };
 const beatQuestTurnBegin = tier => BEAT_QUEST_STORE.update(s => {
   const now = Date.now();
