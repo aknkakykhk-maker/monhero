@@ -16,13 +16,15 @@ const SIZES = String(argOf('--sizes', '390x844')).split(',').map((s) => s.split(
 const SCENE = args.includes('--scene'); // 戻ってからの攻撃の場面を動画に入れる(演出の前後を比べる)
 const RANK = args.includes('--rank'); // ランキングの窓を撮る(見本の順位を返す)
 const DROPFULL = args.includes('--drop-full'); // 持ち物60個で落とし物の画面を撮る(いっぱいのときの扱い)
-const SHEETW = args.includes('--sheet-weapon'); // --sheet と一緒に: 撮るブラウザの中だけで1体目に武器を持たせ、技セットの窓に武器のわざが出るのを撮る
+const SHEETW = args.includes('--sheet-weapon');
+// --sheet-weapons … --sheet の技セットの窓を、武器なし / メイン武器だけ / サブ武器あり の3枚で撮る(撮るブラウザの中だけで1体目に武器を持たせる・#9985 から)
+const SHEETWS = args.includes('--sheet-weapons'); // --sheet と一緒に: 撮るブラウザの中だけで1体目に武器を持たせ、技セットの窓に武器のわざが出るのを撮る
 const GACTS = args.includes('--guard-acts'); // 防ぐ番の行動(支援・回復のわざ・何もしない・社長 12/14)を撮る: 撮るブラウザの中だけで、杖(回復)と鈴(ガッツ)のわざを2体に持たせる
 const DROPWPN = args.includes('--drop-weapon'); // 倒した敵の専用武器が候補に入った落とし物の画面(段4)を撮り、受け取る
 const FOE = argOf('--foe', ''); // 1戦目の敵の種族(例 Eiki)。手下戦の曲を撮るとき
 // --mock <file.js> … 「選ぶ/予告」の止め絵を撮る直前に、その JS をページで走らせる(ボタンの見た目の案を並べるため。ゲームの中身は変えない)
 const MOCK = argOf('--mock', '') ? fs.readFileSync(path.resolve(argOf('--mock', '')), 'utf8') : '';
-const SHEET = args.includes('--sheet'), MASU = args.includes('--masu'), GEAR = args.includes('--gear'); // --gear … 見本の装備を置き、装備の窓を撮る // --masu … 撮るブラウザに育てたマスモン2体を置き、選ぶ窓で連れてくる // クエストの画面と技の付け替えの窓も撮る
+const SHEET = args.includes('--sheet') || args.includes('--sheet-weapons'), MASU = args.includes('--masu'), GEAR = args.includes('--gear'); // --gear … 見本の装備を置き、装備の窓を撮る // --masu … 撮るブラウザに育てたマスモン2体を置き、選ぶ窓で連れてくる // クエストの画面と技の付け替えの窓も撮る
 const RUN = args.includes('--run'), TURNS = Number(argOf('--turns', RUN ? 80 : 4)), VIDEO = args.includes('--video');
 const PARTY = String(argOf('--party', '')).split(',').filter(Boolean); // 例 Jack,Pandora,Mocchi(撮るブラウザの中だけの隊員)
 // --boss … いきなり今週のボス戦(遠征なし)。--tier N … 段(1〜3)。--habits crit,heavy,drain … 3体それぞれ、その型のいちばん強い技を先頭に付ける(技の譜面と演出を見せる・r1211-037)
@@ -119,6 +121,7 @@ const HANDS = ([from, notesIn]) => {
       await page.route(/supabase\.co/, (r) => r.abort());
       if (RANK) await page.route(/beat_quest_rank_boss/, (r) => r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify([['ゆうき', ['Mocchi', 'Tiger', 'Pixie'], 15513], ['みお', ['Jack', 'Pandora', 'Kyubi'], 12387], ['テスト', ['Golem', 'Suezo', 'Ham'], 9870], ['名前がとても長いブリーダーさん', ['Mocchi', 'Pixie', 'Golem'], 6420], ['', ['Tiger'], 3012]].map(([n, p, sc], k) => ({ place: k + 1, user_name: n, party: p, score: sc, boss_id: 'undine' }))) })); // 見本の順位(撮るブラウザの中だけ・後から足した経路が先に効く)
       await page.addInitScript(INIT);
+      if (SHEETWS) await page.addInitScript(() => { localStorage.setItem('mh_beat_quest_tutorial_v1', JSON.stringify({ v: 1, seen: ['tech-wpn'] })); }); // 窓の見た目だけを撮る(案内の吹き出しは beat-quest-guide-shots.js で撮る)
       if (GEAR) await page.addInitScript(() => { localStorage.setItem('mh_beat_quest_gear_v1', JSON.stringify({ items: [{ uid: 'gs1', base: 'twin_bell' }, { uid: 'gs2', base: 'plain_sword' }, { uid: 'gs3', base: 'heavy_shield' }, { uid: 'gs4', base: 'mu_horn' }, { uid: 'gs5', base: 'hold_staff' }] })); localStorage.setItem('mh_beat_quest_loadout_v1', JSON.stringify({ Mocchi: { weapon: 'gs1', charm: 'gs3' }, Tiger: { weapon: 'gs2' } })); });
       if (DROPFULL) await page.addInitScript(() => { const ids = ['plain_sword', 'plain_charm', 'twin_bell', 'heavy_shield', 'mu_horn']; localStorage.setItem('mh_beat_quest_gear_v1', JSON.stringify({ items: Array.from({ length: 60 }, (_, k) => ({ uid: `full${k}`, base: ids[k % ids.length] })) })); localStorage.setItem('mh_beat_quest_loadout_v1', JSON.stringify({ Mocchi: { weapon: 'full0' } })); });
       if (MASU) await page.addInitScript(() => { localStorage.setItem('mh_masu_mons', JSON.stringify([{ id: 'mm-shot-1', baseId: 'Golem', name: 'ゴロすけ', colors: ['#ff6b9d', '#ffd166', null], createdAt: 2 }, { id: 'mm-shot-2', baseId: 'Kyubi', name: 'こんこん', colors: ['#7dd3fc'], createdAt: 1 }])); });
@@ -161,6 +164,20 @@ const HANDS = ([from, notesIn]) => {
         await page.evaluate(() => document.querySelector('[data-beat-quest-techs-open]').click());
         await page.waitForSelector('[data-beat-quest-tech-sheet]', { timeout: 15000 });
         await shot(page, 'tech-sheet', 0, true);
+        if (SHEETWS) {
+          const put = (mode) => page.evaluate((md) => {
+            const s0 = BEAT_QUEST_STORE.get(); const m0 = s0.party.members[0]; const key = beatQuestMemberKey(m0);
+            const w1 = beatQuestWeaponMake({ uid: 'shotmain', sp: m0.sp, form: 'bow', rarity: 'R' }, () => 0), w2 = beatQuestWeaponMake({ uid: 'shotsub', sp: m0.sp, form: 'staff', rarity: 'U' }, () => 0);
+            const items = [...((s0.weapons && s0.weapons.items) || []).filter((w) => !/^shot/.test(w.uid)), w1, w2];
+            return BEAT_QUEST_STORE.update(() => ({ weapons: { ...(s0.weapons || {}), items }, wield: { ...(s0.wield || {}), [key]: w1.uid }, wsub: { ...(s0.wsub || {}), [key]: md === 'sub' ? [{ u: w2.uid, s: 'u' }] : [] } }));
+          }, mode);
+          const toEnd = () => page.evaluate(() => { const t = document.querySelector('[data-beat-quest-tech-sheet] .mhqb-techs'); let el = t; while (el && !(el.scrollHeight > el.clientHeight + 4 && /auto|scroll/.test(getComputedStyle(el).overflowY))) el = el.parentElement; if (el) el.scrollTop = el.scrollHeight; });
+          await put('main'); await page.waitForTimeout(500); await shot(page, 'tech-sheet-wmain', 0, true);
+          await toEnd(); await page.waitForTimeout(300); await shot(page, 'tech-sheet-wmain-end', 0, true);
+          await put('sub'); await page.waitForTimeout(500); await shot(page, 'tech-sheet-wsub', 0, true);
+          await toEnd(); await page.waitForTimeout(300); await shot(page, 'tech-sheet-wsub-end', 0, true);
+          console.log(`  技セットの窓の候補: ${await page.evaluate(() => [...document.querySelectorAll('[data-beat-quest-tech-sheet] .mhqb-tech')].map((b) => (b.innerText || '').replace(/\s+/g, ' ')).join(' / '))}`);
+        }
         await page.evaluate(() => { const x = [...document.querySelectorAll('[data-beat-quest-tech-sheet] .who button')][2]; if (x) x.click(); });
         await shot(page, 'tech-sheet-3', 0, true);
         await page.evaluate(() => { const b = [...document.querySelectorAll('[role="dialog"] button')].find((x) => /^閉じる$/.test((x.innerText || '').trim())); if (b) b.click(); });
