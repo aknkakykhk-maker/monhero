@@ -140,7 +140,10 @@ let failed = 0, n = 0, worst = { hard: 0, name: '' };
 //   これらの絵は原本と比べる tools/assistant/art-edge-check.js が見張る(原本より白い縁取り・線の消え・ギザギザ・ぼやけが悪ければ落ちる)
 // 2026-11-29 r1126-095 追記3: 汚れを取った写しから作り直した土台6枚(atsu・kiki・kiki_halloween・momosuke・momosuke_halloween・erubin_sekiyuou)と
 //   ももすけの8表情も足した(えるびん石油王の縁の白は、原本に描かれた布・頭巾の白。前の作りは縁を内側の色で塗って消していた)
-const EDGE_KEEP = /^([a-z]+_(santa|winter)(__[a-z]+)?|atsu|kiki|kiki_halloween|momosuke|momosuke_halloween|erubin_sekiyuou|momosuke__[a-z]+)\.(png|webp)$/;
+// 2026-12-14 社長 OK(窓口経由・案A): 社長が完成品を直接入れた全身3組(kyuko ふだん 11-22・kiki_twintail 11-25・sorashido_hosei)も足した。
+//   正本が「ゲームで使っているファイルそのもの」(各キャラの CATALOG.md・art_source.refuse が作り直しを断る)なので、この検査の
+//   「段の硬さ」「縁の半透明5割」「縁の白」に合わせるには縁をぼかす・削るしかなく、縁を原本のままにする決まりに反する。入った時から同じ値(WebP 化の前の PNG でも同じ)
+const EDGE_KEEP = /^([a-z]+_(santa|winter)(__[a-z]+)?|atsu|kiki|kiki_halloween|momosuke|momosuke_halloween|erubin_sekiyuou|momosuke__[a-z]+|kyuko(__[a-z]+)?|kiki_twintail(__[a-z]+)?|sorashido_hosei(__[a-z]+)?)\.(png|webp)$/;
 let skipped = 0;
 for (const f of fs.readdirSync(DIR).filter((x) => /\.(png|webp)$/i.test(x)).sort()) {
   if (EDGE_KEEP.test(f)) { skipped++; continue; }
