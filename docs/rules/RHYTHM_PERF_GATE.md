@@ -57,3 +57,16 @@ node tools/mode/rhythm-perf-gate.js --base <ref> --head <ref>         2つの版
 
 - 道具の数字を飛ばさない。重くなった曲を `--songs <曲>:HELL` で測り直し、直してからもう一度 ship
 - ぶれだと思うときも勝手に飛ばさず、数字を付けて窓口へ(`【報告】判断待ち`)
+
+## ビートクエストの戦いの道順(2026-12-13 足した)
+
+夜の比べ(`compiled-check.yml` の `nightly-perf`)は、上の6曲の比べのあとに **ビートクエストの戦いの道順** も比べる
+(`tools/mode/beat-quest-perf-nightly.js`)。24時間前の main と今の main で、ビートクエスト・演奏の部品・音・描き方の
+プログラム(`39-beat-quest*`・`80-screen-rhythm-quest*`・`28/29/30/33-rhythm-*`・`14-audio`・`D/rhythm-mode.js`・`index.html`)が
+変わった晩だけ回す。
+
+- 道順: `tools/mode/beat-quest-route-measure.js`(公開の印を測るブラウザの中だけ入れる・iPhone の形・CPU 4倍に絞る・遠征1回・番30まで)
+- 測る物: 描画−buf(いちばん高い所・演奏中の中央・終わり)・技を押した直後の長い仕事(中央)・演奏中の長い仕事(1番あたり)
+- NG: 描画−buf の最高が元 +10MB を超えた / 押した直後の長い仕事が元の1.25倍かつ +40ms を超えた /
+  演奏中の長い仕事(1番あたり)が元の1.25倍かつ +30ms を超えた / 先の版でページが落ちた・エラー・番が0
+- 結果: Artifacts の `nightly-perf` の `nightly-perf-quest.json`。手元で: `node tools/mode/beat-quest-perf-nightly.js --base origin/main`
