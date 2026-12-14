@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: 8a1af59ac21a19fc
+// generated-sha256: 8c43d7cfb4cf7340
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -21793,14 +21793,16 @@ const CRASH_HB = (() => {
   }
   const net = () => { try { const n = typeof navigator !== 'undefined' ? navigator : null; if (!n) return ''; if (n.onLine === false) return 'off'; const c = n.connection; return (c && typeof c.effectiveType === 'string' ? c.effectiveType : 'on').slice(0, 8); } catch (e) { return ''; } };
   // 心拍のたびに呼ぶ: タイマーの遅れを測り、次のコマが描かれたら時刻を残す(描画が止まっていると frame が古いまま)。Worker へ時刻を渡す
-  const tick = () => {
+  // open が false(裏へ回った・閉じた)の間は、Worker へ 0 を送って書き込みを止める(電池のため・2026-12-14 ミハリの気がかり)。前に戻れば次の心拍で再開する
+  const tick = (open) => {
     const t = now();
     if (st.prevTick) st.gaps.push([t, Math.max(0, t - st.prevTick - CRASH_HB_MS)]);
     if (st.gaps.length > 30) st.gaps.shift();
     st.prevTick = t;
     try { if (typeof requestAnimationFrame === 'function') requestAnimationFrame(() => { st.frame = now(); }); } catch (e) {}
-    try { if (st.worker) st.worker.postMessage(t); } catch (e) {}
+    try { if (st.worker) st.worker.postMessage(open === false ? 0 : t); } catch (e) {}
   };
+  const pause = () => { try { if (st.worker) st.worker.postMessage(0); } catch (e) {} };
   // save に足す小さな値(時刻はそのまま・ほかは数)
   const snap = () => {
     const g = recent(st.gaps).reduce((m, x) => Math.max(m, x[1]), 0);
@@ -21835,7 +21837,7 @@ const CRASH_HB = (() => {
       st.worker.onerror = () => { try { st.worker.terminate(); } catch (e) {} st.worker = null; };
     } catch (e) { st.worker = null; }
   };
-  return { tick, snap, endText, readWorker, startWorker };
+  return { tick, pause, snap, endText, readWorker, startWorker };
 })();
 // 足あとの最後に1つ足す(頭の画面の大きさは残し、長すぎれば頭のすぐ後ろの古い行から外す)
 const crashTrailAppend = (trail, text) => {
@@ -21884,19 +21886,19 @@ const CRASH_WATCH = (() => {
   state.open = visible();
   save();
   if (typeof document !== 'undefined') {
-    const sync = () => { state.open = visible(); save(); };
+    const sync = () => { state.open = visible(); if (!state.open) CRASH_HB.pause(); save(); };
     document.addEventListener('visibilitychange', sync);
-    document.addEventListener('freeze', () => { state.open = false; save(); });
+    document.addEventListener('freeze', () => { state.open = false; CRASH_HB.pause(); save(); });
     document.addEventListener('resume', sync);
   }
   if (typeof window !== 'undefined') {
-    window.addEventListener('pagehide', () => { state.open = false; save(); });
+    window.addEventListener('pagehide', () => { state.open = false; CRASH_HB.pause(); save(); });
     window.addEventListener('pageshow', () => { state.open = visible(); save(); });
     const beat = setInterval(() => { if (!state.open) return; state.mem = crashWatchMem(); stepNow(); save(); }, CRASH_WATCH_BEAT_MS);
     // 検査の中(node)では、この繰り返しがプロセスを抜けさせないので unref する(10-core.jsx と同じ扱い)
     if (beat && typeof beat.unref === 'function') beat.unref();
     // 心拍(CRASH_HB_MS ごと・前に出ている間だけ書く)。書くのは save の1回だけ(足あとの行は増やさない)
-    const hb = setInterval(() => { CRASH_HB.tick(); if (state.open) save(); }, CRASH_HB_MS);
+    const hb = setInterval(() => { CRASH_HB.tick(state.open); if (state.open) save(); }, CRASH_HB_MS);
     if (hb && typeof hb.unref === 'function') hb.unref();
     // 前回の Worker の値を読んでから、今回の Worker を立てる。落ちた記録があれば、足あとの最後に wk<固まっていた秒>(Worker が前回のものでなければ wk?)を足す
     CRASH_HB.readWorker().then((w) => {

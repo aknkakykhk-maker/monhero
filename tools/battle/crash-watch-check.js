@@ -7,7 +7,7 @@
 //   ⑤ 既存のキーを書き換えない(このしくみが書くのは mh_crash_watch_v1・mh_crash_log_v1 だけ)
 //   ⑨ タブ破棄のあとの読み直し(document.wasDiscarded)は、記録を捨てずに足あとの頭へ discarded の印を付けて残し、知らせは出さない
 //   ⑩ 途切れ方を見分ける心拍(2026-12-14): 前に出ている間は2秒ごとに hb(最後のコマ・操作・遅れ・長い仕事・見えていたか・回線)を書く。
-//      落ちた記録の足あとの最後に end …、裏の作業(Worker)が見た固まっていた秒 wk<秒> が付く
+//      落ちた記録の足あとの最後に end …、裏の作業(Worker)が見た固まっていた秒 wk<秒> が付く。裏へ回ったら Worker は書かない(電池)
 //   node tools/battle/crash-watch-check.js   最後の行に OK/NG
 'use strict';
 const http = require('http'), path = require('path'), fs = require('fs');
@@ -176,6 +176,14 @@ const ok = (cond, msg) => { console.log(`${cond ? 'OK' : 'NG'}: ${msg}`); if (!c
       ok(w && w.hb && Number.isFinite(w.hb.f) && w.hb.f > 0 && Date.now() - w.beat < 4000 && ['v', 'h'].includes(w.hb.v), `⑩ 前に出ている間は2秒ごとに心拍(hb)を書く(${JSON.stringify(w && w.hb)})`);
       const db = await page.evaluate(() => new Promise((res) => { const r = indexedDB.open('mh_crash_hb_v1', 1); r.onsuccess = () => { const q = r.result.transaction('hb').objectStore('hb').get('k'); q.onsuccess = () => res(q.result || null); }; r.onerror = () => res(null); }));
       ok(db && Date.now() - db.w < 6000 && Date.now() - db.m < 6000, `⑩ 今回の Worker が主の処理の心拍を書いている(${JSON.stringify(db)})`);
+      // 裏へ回ったら Worker の書き込みを止め(電池のため)、前に戻ったら再開する
+      const readDb = () => page.evaluate(() => new Promise((res) => { const r = indexedDB.open('mh_crash_hb_v1', 1); r.onsuccess = () => { const q = r.result.transaction('hb').objectStore('hb').get('k'); q.onsuccess = () => res(q.result || null); }; r.onerror = () => res(null); }));
+      await page.evaluate(() => { Object.defineProperty(document, 'visibilityState', { get: () => 'hidden', configurable: true }); document.dispatchEvent(new Event('visibilitychange')); });
+      await page.waitForTimeout(3500); const h1 = await readDb(); await page.waitForTimeout(4000); const h2 = await readDb();
+      ok(h1 && h2 && h1.w === h2.w, `⑩ 裏へ回ったら Worker は書かない(${h1 && h1.w} → ${h2 && h2.w})`);
+      await page.evaluate(() => { Object.defineProperty(document, 'visibilityState', { get: () => 'visible', configurable: true }); document.dispatchEvent(new Event('visibilitychange')); });
+      await page.waitForTimeout(6500); const h3 = await readDb();
+      ok(h3 && h2 && h3.w > h2.w && Date.now() - h3.m < 6000, `⑩ 前に戻ったら Worker がまた書く(${h2 && h2.w} → ${h3 && h3.w})`);
       ok(await page.evaluate(() => localStorage.getItem('mh_crash_check_marker')) === 'keep', '⑩ ほかのキーは書き換えない');
       ok(!errors.length, `⑩ 実行時エラーなし${errors.length ? `(${errors[0].slice(0, 120)})` : ''}`);
       await ctx.close();

@@ -938,7 +938,7 @@ const CRASH_HB = (() => {
       return '';
     }
   };
-  const tick = () => {
+  const tick = open => {
     const t = now();
     if (st.prevTick) st.gaps.push([t, Math.max(0, t - st.prevTick - CRASH_HB_MS)]);
     if (st.gaps.length > 30) st.gaps.shift();
@@ -949,7 +949,12 @@ const CRASH_HB = (() => {
       });
     } catch (e) {}
     try {
-      if (st.worker) st.worker.postMessage(t);
+      if (st.worker) st.worker.postMessage(open === false ? 0 : t);
+    } catch (e) {}
+  };
+  const pause = () => {
+    try {
+      if (st.worker) st.worker.postMessage(0);
     } catch (e) {}
   };
   const snap = () => {
@@ -1026,6 +1031,7 @@ const CRASH_HB = (() => {
   };
   return {
     tick,
+    pause,
     snap,
     endText,
     readWorker,
@@ -1113,11 +1119,13 @@ const CRASH_WATCH = (() => {
   if (typeof document !== 'undefined') {
     const sync = () => {
       state.open = visible();
+      if (!state.open) CRASH_HB.pause();
       save();
     };
     document.addEventListener('visibilitychange', sync);
     document.addEventListener('freeze', () => {
       state.open = false;
+      CRASH_HB.pause();
       save();
     });
     document.addEventListener('resume', sync);
@@ -1125,6 +1133,7 @@ const CRASH_WATCH = (() => {
   if (typeof window !== 'undefined') {
     window.addEventListener('pagehide', () => {
       state.open = false;
+      CRASH_HB.pause();
       save();
     });
     window.addEventListener('pageshow', () => {
@@ -1139,7 +1148,7 @@ const CRASH_WATCH = (() => {
     }, CRASH_WATCH_BEAT_MS);
     if (beat && typeof beat.unref === 'function') beat.unref();
     const hb = setInterval(() => {
-      CRASH_HB.tick();
+      CRASH_HB.tick(state.open);
       if (state.open) save();
     }, CRASH_HB_MS);
     if (hb && typeof hb.unref === 'function') hb.unref();
