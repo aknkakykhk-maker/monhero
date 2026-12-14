@@ -3148,7 +3148,8 @@ const beatQuestRunSettle = st => {
   if (drop.length && typeof beatQuestWeaponDropRoll === 'function') {
     const wd = beatQuestWeaponDropRoll({
       foe: st.foe,
-      won: st.over === 'win'
+      won: st.over === 'win',
+      weekFirst: !!st.run.weekFirst
     }, beatQuestRng(((st.run.seed || 1) ^ (st.run.step + 7) * 2246822519) >>> 0));
     if (wd) drop[drop.length - 1] = wd;
   }
