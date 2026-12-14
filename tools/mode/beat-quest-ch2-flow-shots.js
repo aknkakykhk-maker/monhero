@@ -39,6 +39,8 @@ const serve = () => new Promise((r) => { const s = http.createServer((req, res) 
       // 第1章を全部クリアした端末(話の番号は通し・第2章は 11〜20)
       put('mh_beat_quest_story_v1', { v: 1, started: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10], cleared: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10] });
     });
+    // 体験版は第2章を閉じている(BEAT_QUEST_TRIAL_LAST_CHAPTER)。この道具だけ全部の章を開ける
+    await page.addInitScript(() => { window.__mhBeatQuestAllChapters = true; });
     await page.addInitScript(seeds.eventStorySeed()); await page.addInitScript(seeds.updateNoticeSeed());
     await page.addInitScript(seeds.loginBonusDoneSeed()); await page.addInitScript(seeds.oneTimeNoticeSeed());
     await page.addInitScript(() => { sessionStorage.setItem('mh_check_seeded', '1'); });
