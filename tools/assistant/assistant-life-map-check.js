@@ -95,6 +95,8 @@ const ALL_HOME = { groups: [], solo: Object.fromEntries(['mua', 'kiki', 'momosuk
   await eachPage(SIZES.filter(x => !process.env.MAP_ONLY || process.env.MAP_ONLY.split(',').includes(x.id)), async (v) => { // MAP_ONLY=t320,y568 で一部だけ
     const T = `[${v.name}] `;
     const page = await browser.newPage({ viewport: { width: v.w, height: v.h }, deviceScaleFactor: 1 });
+    // LIFE_CLOCK=2026-12-14T09:21:00+09:00 … 時刻を決めて開く(「いつもの」の顔ぶれと地図の絵はその時刻の様子で決まる。CI と手元で時刻が違うと結果が変わるのを再現するため)
+    if (process.env.LIFE_CLOCK) await page.clock.install({ time: new Date(process.env.LIFE_CLOCK) });
     page.on('pageerror', e => errors.push(`${v.name}: ${e.message}`));
     await page.addInitScript(() => { window.__mhSupabaseStubbed = true; });
     await page.addInitScript(quietBootSeed()); await page.addInitScript(updateNoticeSeed()); await page.addInitScript(oneTimeNoticeSeed());
