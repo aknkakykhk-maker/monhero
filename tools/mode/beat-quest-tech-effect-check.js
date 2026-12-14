@@ -254,6 +254,9 @@ const draft = JSON.parse(read('docs/progress/beat-quest-tech-effects-2026-12-14/
   const up = Z.beatQuestWeaponAddMastery(w0, 'n', 999).weapon;
   ok('上手に叩いて進化すると熟練も上がる(保存する techs の形は変わらない)', Z.beatQuestWeaponTechOf(up, 'n').fxMastery >= 1 && Object.keys(up.techs.find((t) => t.slot === 'n')).sort().join() === Object.keys(w0.techs.find((t) => t.slot === 'n')).sort().join());
   const sw = Z.beatQuestWeaponMake({ uid: 'm2', sp: 'Mocchi', form: 'sword', rarity: 'N' }, () => 0.2);
+  // 使うガッツ(beatQuestTechCost)は種族なしで効果を数え、戦いは sp: m.sp で引く。自身のわざはどちらも同じ並び(種族で決まるのは3つ目だけ・ミハリ 12/14)
+  { const bad = []; for (const sp of Object.keys(Z.ASSISTANT_MASMON_TECHS.species).concat(['Jack'])) for (const t of Z.beatQuestTechsOf(sp)) if (Z.beatQuestTechEffects(t).map((e) => e.id).join() !== Z.beatQuestTechEffects(t, { sp }).map((e) => e.id).join()) bad.push(`${sp}:${t.name}`);
+    ok('自身のわざは 種族なし と 種族あり で効果が同じ(使うガッツと戦いがずれない)', !bad.length, bad.slice(0, 3).join(' / ')); }
   ok('上限の段が始まりと同じ武器(ふつうの剣)は熟練0のまま', Z.beatQuestWeaponTechOf(Z.beatQuestWeaponAddMastery(sw, 'n', 999).weapon, 'n').fxMastery === 0);
 }
 
