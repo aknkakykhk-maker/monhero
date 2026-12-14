@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 3b979cabdd85254f
+// source-sha256: 5097f2c807986862
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -77783,9 +77783,10 @@ const BEAT_QUEST_RANK_LV = Object.freeze({
   4: 22,
   5: 35
 });
-const beatQuestLearnedTechs = (sp, lv) => beatQuestTechsOf(sp).filter(t => (Number(lv) || 1) >= (BEAT_QUEST_RANK_LV[t.rank] || 99));
-const beatQuestAutoTechs = (sp, lv) => {
-  const list = [...beatQuestLearnedTechs(sp, lv)].sort((a, b) => b.power - a.power);
+const beatQuestLearnedTechs = (sp, lv, extra = null) => [...beatQuestTechsOf(sp), ...(Array.isArray(extra) ? extra.filter(Boolean) : [])];
+const beatQuestAutoTechs = (sp, lv, extra = null) => {
+  const fits = t => t.from === 'weapon' || (Number(lv) || 1) >= (BEAT_QUEST_RANK_LV[t.rank] || 99);
+  const list = beatQuestLearnedTechs(sp, lv, extra).filter(fits).sort((a, b) => b.power - a.power);
   const out = [];
   const habits = new Set();
   for (const t of list) {
@@ -77801,10 +77802,10 @@ const beatQuestAutoTechs = (sp, lv) => {
   }
   return out;
 };
-const beatQuestLoadout = (sp, lv, saved) => {
-  const learned = beatQuestLearnedTechs(sp, lv);
+const beatQuestLoadout = (sp, lv, saved, extra = null) => {
+  const learned = beatQuestLearnedTechs(sp, lv, extra);
   const picked = Array.isArray(saved) ? saved.map(id => learned.find(t => t.id === id)).filter(Boolean).slice(0, BEAT_QUEST_TECH_MAX) : [];
-  return picked.length ? picked : beatQuestAutoTechs(sp, lv);
+  return picked.length ? picked : beatQuestAutoTechs(sp, lv, extra);
 };
 const BEAT_QUEST_GUTS_MAX = 100;
 const BEAT_QUEST_GUTS_REGEN = 20;
@@ -77816,7 +77817,7 @@ const beatQuestTechCost = t => {
   const g = Math.max(8, Math.round((Number(t && t.guts) || 20) * 1.5));
   return t && t.habit === 'eco' ? Math.round(g / 2) : g;
 };
-const beatQuestTechStars = t => Math.max(1, Math.min(3, Math.round(((Number(t.power) || 10) / 15 + (Number(t.rank) || 1) / 2) / 1.4)));
+const beatQuestTechStars = t => t && Number.isFinite(t.stars) ? Math.max(1, Math.min(3, Math.round(t.stars))) : Math.max(1, Math.min(3, Math.round(((Number(t.power) || 10) / 15 + (Number(t.rank) || 1) / 2) / 1.4)));
 const BEAT_QUEST_HABIT_NAME = Object.freeze({
   sure: '精密',
   crit: '会心',
@@ -78492,7 +78493,7 @@ const beatQuestPickTechFor = (m, rate) => {
   let best = null,
     bv = -1;
   for (const id of m.techs) {
-    const t = beatQuestTechById(m.sp, id);
+    const t = beatQuestTechById(m.sp, id, m);
     if (!t || beatQuestTechCost(t) > g) continue;
     const v = (Number(t.power) || 0) * beatQuestTechMul(rate, beatQuestStarsOf(t));
     if (v > bv) {
@@ -78593,7 +78594,22 @@ const beatQuestTurnStart = ({
       hp: 100
     };
     const key = typeof beatQuestMemberKey === 'function' ? beatQuestMemberKey(m) : m.sp;
-    const fx = equip ? beatQuestGearFx(equip.loadout, equip.gear, key) : {};
+    const wpn = equip && typeof beatQuestWieldOf === 'function' ? beatQuestWieldOf(equip.wield, equip.weapons, key, m.sp) : null;
+    const lo = wpn && equip.loadout && equip.loadout[key] ? {
+      ...equip.loadout,
+      [key]: {
+        ...equip.loadout[key],
+        weapon: ''
+      }
+    } : equip && equip.loadout;
+    const fx = equip ? {
+      ...beatQuestGearFx(lo, equip.gear, key)
+    } : {};
+    if (wpn) {
+      const wf = beatQuestWeaponFx(wpn);
+      if (wf.atk) fx.atk = (fx.atk || 0) + wf.atk;
+    }
+    const wt = wpn ? beatQuestWeaponTechs(wpn) : [];
     const atk = Math.max(1, Math.round(st.atk * beatQuestGearAtkMul(fx))),
       hpMax = Math.max(1, Math.round(st.hp * (1 + (fx.hp || 0))));
     const c = Array.isArray(carry) && carry[i] && Number.isFinite(carry[i].hp) ? Math.max(0, Math.min(hpMax, Math.round(carry[i].hp))) : hpMax;
@@ -78616,7 +78632,11 @@ const beatQuestTurnStart = ({
       hp: c,
       guts: BEAT_QUEST_GUTS_MAX,
       speed: Number.isFinite(st.spd) ? st.spd : beatQuestSpeedOf(m.sp, st.lv),
-      techs: beatQuestLoadout(m.sp, st.lv, saved).map(t => t.id)
+      techs: beatQuestLoadout(m.sp, st.lv, saved, wt).map(t => t.id),
+      ...(wpn ? {
+        wuid: wpn.uid,
+        wt: Object.fromEntries(wt.map(t => [t.id, t]))
+      } : {})
     };
   });
   const kind = boss.kind || 'boss';
@@ -78669,7 +78689,7 @@ const beatQuestTurnOrder = st => {
     i
   }));
 };
-const beatQuestTechById = (sp, id) => beatQuestTechsOf(sp).find(t => t.id === id) || null;
+const beatQuestTechById = (sp, id, m = null) => typeof id === 'string' && id.startsWith('wq:') ? m && m.wt && m.wt[id] || null : beatQuestTechsOf(sp).find(t => t.id === id) || null;
 const beatQuestTurnNow = st => st && !st.over && st.queue.length ? st.queue[0] : null;
 const beatQuestFoeTechNow = st => {
   const ids = st.foe.techs;
@@ -78716,7 +78736,7 @@ const beatQuestTurnApply = (st0, perf, techId) => {
     });
   } else if (now.who === 'ally') {
     const m = st.members[now.i];
-    const t = beatQuestTechById(m.sp, techId);
+    const t = beatQuestTechById(m.sp, techId, m);
     const fx = m.fx || {};
     if (Number.isFinite(m.guts) && t) m.guts = Math.max(0, m.guts - beatQuestTechCost(t));
     const GC = BEAT_QUEST_GEAR_CAP;
@@ -78773,6 +78793,9 @@ const beatQuestTurnApply = (st0, perf, techId) => {
         } : {}),
         ...(streak ? {
           streak
+        } : {}),
+        ...(p.full === true ? {
+          full: true
         } : {})
       });
     }
@@ -81326,7 +81349,7 @@ const BeatQuestPlayBack = ({
   const now = beatQuestTurnNow(b) || {
     i: 0
   };
-  const pred = !quest.foe && quest.techId && b.members[now.i] ? beatQuestPredictAlly(b, now.i, beatQuestTechById(b.members[now.i].sp, quest.techId)) : null;
+  const pred = !quest.foe && quest.techId && b.members[now.i] ? beatQuestPredictAlly(b, now.i, beatQuestTechById(b.members[now.i].sp, quest.techId, b.members[now.i])) : null;
   const wide = useBeatQuestWideView();
   const fp = quest.foe ? beatQuestPredictFoe(b) : null;
   const heroes = !quest.foe ? [now.i] : fp && fp.target === 'one' ? [fp.aim] : b.members.map((m, i) => m.hp > 0 ? i : -1).filter(i => i >= 0);
@@ -81818,11 +81841,9 @@ const BeatQuestTechInfo = ({
   full,
   onToggle
 }) => {
-  const need = BEAT_QUEST_RANK_LV[t.rank] || 99,
-    learned = lv >= need,
-    sel = on.includes(t.id),
+  const sel = on.includes(t.id),
     stars = beatQuestTechStars(t);
-  const label = !learned ? `Lv.${need} で覚える` : sel ? on.length > 1 ? '外す' : '最後の1つ' : full ? '外してから付ける' : '付ける';
+  const label = sel ? on.length > 1 ? '外す' : '最後の1つ' : full ? '外してから付ける' : '付ける';
   return React.createElement("div", {
     "data-beat-quest-tech-info": true,
     className: "info"
@@ -81835,7 +81856,7 @@ const BeatQuestTechInfo = ({
   }, beatQuestTechCost(t)), beatQuestGutsText()), React.createElement("dt", null, '★'.repeat(stars)), React.createElement("dd", null, BEAT_QUEST_STARS_TEXT[stars] || '')), React.createElement(PlateButton, {
     thin: true,
     "data-beat-quest-tech-toggle": true,
-    disabled: !learned || sel && on.length <= 1 || !sel && full,
+    disabled: sel && on.length <= 1 || !sel && full,
     onClick: () => onToggle(t)
   }, label));
 };
@@ -81892,16 +81913,14 @@ const BeatQuestTechSheet = ({
   }, "付けた技 ", on.length, " / ", BEAT_QUEST_TECH_MAX), React.createElement("div", {
     className: "mhqb-techs"
   }, all.map(t => {
-    const need = BEAT_QUEST_RANK_LV[t.rank] || 99,
-      learned = lv >= need,
-      sel = on.includes(t.id);
+    const sel = on.includes(t.id);
     return React.createElement("button", {
       key: t.id,
       type: "button",
-      className: `mhqb-tech${learned ? '' : ' locked'}${focus && focus.id === t.id ? ' look' : ''}`,
+      className: `mhqb-tech${focus && focus.id === t.id ? ' look' : ''}`,
       "aria-pressed": sel,
       onClick: () => setFocusId(t.id)
-    }, React.createElement("b", null, t.name), React.createElement("small", null, React.createElement("i", null, '★'.repeat(beatQuestTechStars(t))), learned ? React.createElement(React.Fragment, null, "威力 ", t.power, "・", BEAT_QUEST_HABIT_NAME[t.habit] || '') : `Lv.${need} で覚える`));
+    }, React.createElement("b", null, t.name), React.createElement("small", null, React.createElement("i", null, '★'.repeat(beatQuestTechStars(t))), React.createElement(React.Fragment, null, "威力 ", t.power, "・", BEAT_QUEST_HABIT_NAME[t.habit] || '')));
   }))));
 };
 const BeatQuestBattle = ({
@@ -81922,7 +81941,7 @@ const BeatQuestBattle = ({
   const gutsOf = m => Number.isFinite(m.guts) ? m.guts : BEAT_QUEST_GUTS_MAX;
   const canUse = (m, t) => !!t && beatQuestTechCost(t) <= gutsOf(m);
   React.useEffect(() => {
-    const list = mem0 ? mem0.techs.map(id => beatQuestTechById(mem0.sp, id)).filter(Boolean) : [];
+    const list = mem0 ? mem0.techs.map(id => beatQuestTechById(mem0.sp, id, mem0)).filter(Boolean) : [];
     const k = list.findIndex(t => canUse(mem0, t));
     setPick(k >= 0 ? k : list.length);
   }, [now && now.who, now && now.i, b.round, b.log.length]);
@@ -81975,7 +81994,7 @@ const BeatQuestBattle = ({
   const mem = now && now.who === 'ally' ? b.members[now.i] : null;
   const full = !!(st.gear && st.gear.items.length >= BEAT_QUEST_GEAR_MAX);
   const [gearOpen, setGearOpen] = React.useState(false);
-  const techs = mem ? mem.techs.map(id => beatQuestTechById(mem.sp, id)).filter(Boolean) : [];
+  const techs = mem ? mem.techs.map(id => beatQuestTechById(mem.sp, id, mem)).filter(Boolean) : [];
   const restK = techs.length,
     resting = !!mem && pick === restK,
     picked = mem && !resting ? techs[pick] || null : null;
@@ -84925,6 +84944,666 @@ const beatGearMigrate = async (io, now = Date.now()) => {
   } catch (_) {
     return 'fail';
   }
+};
+const BEAT_QUEST_WEAPONS_KEY = 'mh_beat_quest_weapons_v1';
+const BEAT_QUEST_WIELD_KEY = 'mh_beat_quest_wield_v1';
+const BEAT_QUEST_WEAPON_BAG_MAX = 120;
+const BEAT_QUEST_WEAPON_STAGE_MAX = 9;
+const BEAT_QUEST_WEAPON_ROLE_LV_MAX = 5;
+const BEAT_QUEST_WEAPON_FORMS = Object.freeze([Object.freeze({
+  id: 'sword',
+  name: '剣',
+  n: 1,
+  u: 1,
+  freq: 'common',
+  f: Object.freeze({
+    name: '切り返し',
+    habit: 'sure',
+    role: 'sure'
+  })
+}), Object.freeze({
+  id: 'dagger',
+  name: '短剣',
+  n: 2,
+  u: 1,
+  freq: 'common',
+  f: Object.freeze({
+    name: '二段突き',
+    habit: 'eco',
+    role: 'eco'
+  })
+}), Object.freeze({
+  id: 'stick',
+  name: 'ばち',
+  n: 1,
+  u: 2,
+  freq: 'common',
+  f: Object.freeze({
+    name: '連打',
+    habit: 'eco',
+    role: 'tap'
+  })
+}), Object.freeze({
+  id: 'bell',
+  name: '鈴',
+  n: 2,
+  u: 2,
+  freq: 'common',
+  f: Object.freeze({
+    name: '鈴の音',
+    habit: 'eco',
+    role: 'guts'
+  })
+}), Object.freeze({
+  id: 'staff',
+  name: '杖',
+  n: 3,
+  u: 2,
+  freq: 'common',
+  f: Object.freeze({
+    name: '癒しの光',
+    habit: 'sure',
+    role: 'heal'
+  })
+}), Object.freeze({
+  id: 'bow',
+  name: '弓',
+  n: 3,
+  u: 3,
+  freq: 'common',
+  f: Object.freeze({
+    name: '狙い撃ち',
+    habit: 'sure',
+    role: 'outer'
+  })
+}), Object.freeze({
+  id: 'gauntlet',
+  name: '手甲',
+  n: 4,
+  u: 3,
+  freq: 'normal',
+  f: Object.freeze({
+    name: '連撃',
+    habit: 'crit',
+    role: 'streak'
+  })
+}), Object.freeze({
+  id: 'spear',
+  name: '槍',
+  n: 4,
+  u: 4,
+  freq: 'normal',
+  f: Object.freeze({
+    name: '突進',
+    habit: 'crit',
+    role: 'first'
+  })
+}), Object.freeze({
+  id: 'flute',
+  name: '笛',
+  n: 5,
+  u: 4,
+  freq: 'normal',
+  f: Object.freeze({
+    name: '調べ',
+    habit: 'sure',
+    role: 'hold'
+  })
+}), Object.freeze({
+  id: 'axe',
+  name: '斧',
+  n: 5,
+  u: 5,
+  freq: 'normal',
+  f: Object.freeze({
+    name: '叩き割り',
+    habit: 'heavy',
+    role: 'heavy'
+  })
+}), Object.freeze({
+  id: 'fan',
+  name: '扇',
+  n: 6,
+  u: 5,
+  freq: 'normal',
+  f: Object.freeze({
+    name: '風払い',
+    habit: 'sure',
+    role: 'all'
+  })
+}), Object.freeze({
+  id: 'whip',
+  name: '鞭',
+  n: 6,
+  u: 6,
+  freq: 'normal',
+  f: Object.freeze({
+    name: '絡め取り',
+    habit: 'drain',
+    role: 'stall'
+  })
+}), Object.freeze({
+  id: 'baton',
+  name: 'タクト',
+  n: 7,
+  u: 6,
+  freq: 'rare',
+  f: Object.freeze({
+    name: '指揮',
+    habit: 'sure',
+    role: 'cheer'
+  })
+}), Object.freeze({
+  id: 'claw',
+  name: '爪',
+  n: 7,
+  u: 7,
+  freq: 'rare',
+  f: Object.freeze({
+    name: '引き裂き',
+    habit: 'crit',
+    role: 'crit'
+  })
+}), Object.freeze({
+  id: 'hammer',
+  name: '大槌',
+  n: 8,
+  u: 7,
+  freq: 'rare',
+  f: Object.freeze({
+    name: '地鳴り',
+    habit: 'heavy',
+    role: 'all'
+  })
+}), Object.freeze({
+  id: 'katana',
+  name: '刀',
+  n: 8,
+  u: 8,
+  freq: 'rare',
+  f: Object.freeze({
+    name: '居合',
+    habit: 'crit',
+    role: 'flick'
+  })
+}), Object.freeze({
+  id: 'chakram',
+  name: '投げ輪',
+  n: 9,
+  u: 8,
+  freq: 'rare',
+  f: Object.freeze({
+    name: '返し刃',
+    habit: 'heavy',
+    role: 'twice'
+  })
+}), Object.freeze({
+  id: 'greatsword',
+  name: '大剣',
+  n: 9,
+  u: 9,
+  freq: 'vrare',
+  f: Object.freeze({
+    name: '断ち切り',
+    habit: 'heavy',
+    role: 'heavy'
+  })
+}), Object.freeze({
+  id: 'tome',
+  name: '魔導書',
+  n: 7,
+  u: 9,
+  freq: 'vrare',
+  f: Object.freeze({
+    name: '詠唱',
+    habit: 'heavy',
+    role: 'element'
+  })
+}), Object.freeze({
+  id: 'scythe',
+  name: '鎌',
+  n: 9,
+  u: 7,
+  freq: 'vrare',
+  f: Object.freeze({
+    name: '刈り取り',
+    habit: 'drain',
+    role: 'drain'
+  })
+})]);
+const BEAT_QUEST_WEAPON_FORM_BY_ID = Object.freeze(Object.fromEntries(BEAT_QUEST_WEAPON_FORMS.map(f => [f.id, f])));
+const BEAT_QUEST_WEAPON_FREQ_W = Object.freeze({
+  common: 10,
+  normal: 5,
+  rare: 2,
+  vrare: 1
+});
+const BEAT_QUEST_WEAPON_EXTRAS = Object.freeze([Object.freeze({
+  id: 'el',
+  name: '属性の一撃',
+  habit: 'heavy',
+  role: 'element'
+}), Object.freeze({
+  id: 'all',
+  name: '総攻撃',
+  habit: 'sure',
+  role: 'all'
+}), Object.freeze({
+  id: 'guts',
+  name: '気合いの拍',
+  habit: 'eco',
+  role: 'guts'
+}), Object.freeze({
+  id: 'guard',
+  name: '守りの構え',
+  habit: 'sure',
+  role: 'guard'
+})]);
+const BEAT_QUEST_WEAPON_EXTRA_BY_ID = Object.freeze(Object.fromEntries(BEAT_QUEST_WEAPON_EXTRAS.map(x => [x.id, x])));
+const BEAT_QUEST_WEAPON_RARITY = Object.freeze({
+  N: Object.freeze({
+    atk: 0.06,
+    slots: Object.freeze(['n', 'u']),
+    off: -2,
+    cap: 0,
+    add: 2,
+    insc: Object.freeze([0, 1]),
+    w: 55
+  }),
+  U: Object.freeze({
+    atk: 0.10,
+    slots: Object.freeze(['n', 'u', 'f']),
+    off: -1,
+    cap: 1,
+    add: 1,
+    insc: Object.freeze([1, 2]),
+    w: 30
+  }),
+  R: Object.freeze({
+    atk: 0.14,
+    slots: Object.freeze(['n', 'u', 'f', 'x']),
+    off: 0,
+    cap: 2,
+    add: 0,
+    insc: Object.freeze([2, 3]),
+    w: 12
+  }),
+  L: Object.freeze({
+    atk: 0.18,
+    slots: Object.freeze(['n', 'u', 'f', 'x', 'L']),
+    off: 0,
+    cap: 3,
+    add: 0,
+    insc: Object.freeze([3, 3]),
+    w: 3
+  })
+});
+const BEAT_QUEST_WEAPON_SLOTS = Object.freeze(['n', 'u', 'f', 'x', 'L']);
+const BEAT_QUEST_WEAPON_SLOT_NAME = Object.freeze({
+  n: '通常',
+  u: '固有',
+  f: '形の技',
+  x: '添えの技',
+  L: '伝説の技'
+});
+const beatQuestWeaponDanOf = (flow, stage) => {
+  const s = Math.max(1, Math.min(BEAT_QUEST_WEAPON_STAGE_MAX, Math.floor(Number(stage)) || 1));
+  return flow === 'u' || flow === 'L' ? s <= 3 ? 3 : s <= 6 ? 4 : 5 : Math.min(5, Math.ceil(s / 2));
+};
+const BEAT_QUEST_WEAPON_DAN_POWER = Object.freeze([0, 8, 14, 24, 36, 53]);
+const BEAT_QUEST_WEAPON_DAN_GUTS = Object.freeze([0, 14, 20, 26, 34, 44]);
+const beatQuestWeaponFirstStageOf = (flow, dan) => {
+  for (let s = 1; s <= BEAT_QUEST_WEAPON_STAGE_MAX; s++) if (beatQuestWeaponDanOf(flow, s) === dan) return s;
+  return 1;
+};
+const beatQuestWeaponPowerOf = (flow, stage) => {
+  const dan = beatQuestWeaponDanOf(flow, stage);
+  const up = Math.max(0, Math.floor(Number(stage) || 1) - beatQuestWeaponFirstStageOf(flow, dan));
+  return Math.round(BEAT_QUEST_WEAPON_DAN_POWER[dan] * (1 + 0.1 * up));
+};
+const beatQuestWeaponStarsOf = dan => dan <= 1 ? 1 : dan <= 3 ? 2 : 3;
+const beatQuestWeaponNamesOf = sp => {
+  const n = typeof HERO_ATK_NAMES === 'object' && HERO_ATK_NAMES && Array.isArray(HERO_ATK_NAMES[sp]) ? HERO_ATK_NAMES[sp] : null;
+  const m = typeof ALL_PLAYER_MONSTERS === 'object' && ALL_PLAYER_MONSTERS ? ALL_PLAYER_MONSTERS[sp] : null;
+  const u = m && m.unique && Array.isArray(m.unique.names) ? m.unique.names : null;
+  return n && n.length >= 9 && u && u.length >= 9 ? {
+    n,
+    u
+  } : null;
+};
+const beatQuestWeaponSpecies = () => typeof HERO_ATK_NAMES === 'object' && HERO_ATK_NAMES ? Object.keys(HERO_ATK_NAMES).filter(sp => !!beatQuestWeaponNamesOf(sp)) : [];
+const beatQuestWeaponMonName = sp => {
+  const m = typeof beatQuestMonOf === 'function' ? beatQuestMonOf(sp) : typeof ALL_PLAYER_MONSTERS === 'object' && ALL_PLAYER_MONSTERS ? ALL_PLAYER_MONSTERS[sp] : null;
+  return m && m.name || sp;
+};
+const beatQuestWeaponName = w => {
+  const f = w && BEAT_QUEST_WEAPON_FORM_BY_ID[w.form];
+  return f ? `${beatQuestWeaponMonName(w.sp)}の${f.name}` : '';
+};
+const beatQuestWeaponClampStage = s => Math.max(1, Math.min(BEAT_QUEST_WEAPON_STAGE_MAX, Math.floor(Number(s)) || 1));
+const beatQuestWeaponStartStage = (form, rarity, slot) => {
+  const f = BEAT_QUEST_WEAPON_FORM_BY_ID[form],
+    R = BEAT_QUEST_WEAPON_RARITY[rarity];
+  if (!f || !R) return 1;
+  if (slot === 'L') return beatQuestWeaponClampStage(f.u + 1);
+  return beatQuestWeaponClampStage((slot === 'u' ? f.u : f.n) + R.off);
+};
+const beatQuestWeaponCapStage = (w, slot) => {
+  if (slot === 'f' || slot === 'x') return BEAT_QUEST_WEAPON_ROLE_LV_MAX;
+  const f = w && BEAT_QUEST_WEAPON_FORM_BY_ID[w.form],
+    R = w && BEAT_QUEST_WEAPON_RARITY[w.rarity];
+  if (!f || !R) return 1;
+  const star = Math.max(0, Math.min(2, (Math.floor(Number(w.star)) || 1) - 1));
+  if (slot === 'L') return beatQuestWeaponClampStage(f.u + 1 + R.cap + star);
+  return beatQuestWeaponClampStage((slot === 'u' ? f.u : f.n) + R.cap + star);
+};
+const beatQuestMasteryGain = (rate, full = false) => {
+  const r = Math.max(0, Math.min(1, Number(rate) || 0));
+  const g = r < 0.6 ? 0 : r < 0.8 ? 1 : r < 0.9 ? 2 : r < 0.95 ? 3 : 4;
+  return g + (g > 0 && full === true ? 1 : 0);
+};
+const beatQuestMasteryNeed = stage => 20 * Math.max(1, Math.floor(Number(stage)) || 1);
+const beatQuestWeaponAddMastery = (w0, slot, gain) => {
+  const g = Math.max(0, Math.floor(Number(gain)) || 0);
+  if (!w0 || !Array.isArray(w0.techs) || !g) return {
+    weapon: w0,
+    up: null
+  };
+  const w = {
+    ...w0,
+    techs: w0.techs.map(t => ({
+      ...t
+    }))
+  };
+  const t = w.techs.find(x => x.slot === slot);
+  if (!t) return {
+    weapon: w0,
+    up: null
+  };
+  const role = slot === 'f' || slot === 'x';
+  const cap = beatQuestWeaponCapStage(w, slot);
+  let lv = role ? t.lv || 0 : t.stage,
+    m = (t.mastery || 0) + g;
+  const from = lv;
+  while (lv < cap && m >= beatQuestMasteryNeed(role ? lv + 1 : lv)) {
+    m -= beatQuestMasteryNeed(role ? lv + 1 : lv);
+    lv += 1;
+  }
+  if (lv >= cap) m = 0;
+  if (role) t.lv = lv;else {
+    if (!Number.isFinite(t.pick) || t.pick >= t.stage) t.pick = lv;
+    t.stage = lv;
+  }
+  t.mastery = m;
+  return {
+    weapon: w,
+    up: lv > from ? {
+      slot,
+      from,
+      to: lv
+    } : null
+  };
+};
+const beatQuestWeaponPick = (w0, slot, stage) => {
+  if (!w0 || !Array.isArray(w0.techs) || slot === 'f' || slot === 'x') return w0;
+  const t0 = w0.techs.find(x => x.slot === slot);
+  if (!t0) return w0;
+  const lo = beatQuestWeaponStartStage(w0.form, w0.rarity, slot);
+  const s = Math.max(lo, Math.min(t0.stage, Math.floor(Number(stage)) || t0.stage));
+  return {
+    ...w0,
+    techs: w0.techs.map(t => t.slot === slot ? {
+      ...t,
+      pick: s
+    } : t)
+  };
+};
+const BEAT_QUEST_WEAPON_TECH_RE = /^wq:([\w-]{1,40}):(n|u|f|x|L)$/;
+const beatQuestWeaponTechId = (uid, slot) => `wq:${uid}:${slot}`;
+const beatQuestWeaponTechOf = (w, slot) => {
+  if (!w || !Array.isArray(w.techs)) return null;
+  const t = w.techs.find(x => x.slot === slot);
+  if (!t) return null;
+  const f = BEAT_QUEST_WEAPON_FORM_BY_ID[w.form];
+  const names = beatQuestWeaponNamesOf(w.sp);
+  if (!f || !names) return null;
+  const id = beatQuestWeaponTechId(w.uid, slot);
+  if (slot === 'n' || slot === 'u' || slot === 'L') {
+    const flow = slot === 'n' ? 'n' : 'u';
+    const s = beatQuestWeaponClampStage(Number.isFinite(t.pick) ? t.pick : t.stage);
+    const dan = beatQuestWeaponDanOf(flow, s);
+    return {
+      id,
+      name: (flow === 'n' ? names.n : names.u)[s - 1],
+      kind: flow === 'n' ? 'pow' : 'wise',
+      dist: [1],
+      power: Math.round(beatQuestWeaponPowerOf(flow, s) * (slot === 'L' ? 1.1 : 1)),
+      guts: BEAT_QUEST_WEAPON_DAN_GUTS[dan],
+      rank: dan,
+      habit: flow === 'n' ? f.f.habit : 'crit',
+      dan,
+      stars: beatQuestWeaponStarsOf(dan),
+      slot,
+      stage: s,
+      from: 'weapon'
+    };
+  }
+  const base = slot === 'f' ? f.f : BEAT_QUEST_WEAPON_EXTRA_BY_ID[t.id];
+  if (!base) return null;
+  const dan = Math.max(1, Math.min(5, beatQuestWeaponDanOf('n', f.n)));
+  const lv = Math.max(0, Math.min(BEAT_QUEST_WEAPON_ROLE_LV_MAX, Math.floor(Number(t.lv)) || 0));
+  return {
+    id,
+    name: base.name,
+    kind: base.role === 'all' ? 'wise' : 'pow',
+    dist: base.role === 'all' ? [3] : [1],
+    power: Math.round(BEAT_QUEST_WEAPON_DAN_POWER[dan] * 1.05 * (1 + 0.05 * lv)),
+    guts: BEAT_QUEST_WEAPON_DAN_GUTS[dan],
+    rank: dan,
+    habit: base.habit,
+    role: base.role,
+    dan,
+    stars: beatQuestWeaponStarsOf(dan),
+    slot,
+    lv,
+    from: 'weapon'
+  };
+};
+const beatQuestWeaponTechs = w => w && Array.isArray(w.techs) ? BEAT_QUEST_WEAPON_SLOTS.map(s => beatQuestWeaponTechOf(w, s)).filter(Boolean) : [];
+const beatQuestWeaponFx = w => {
+  const R = w && BEAT_QUEST_WEAPON_RARITY[w.rarity];
+  if (!R) return {};
+  const F = typeof BEAT_QUEST_FORGE === 'object' && BEAT_QUEST_FORGE ? BEAT_QUEST_FORGE : {
+    stepUp: 0.08,
+    starUp: 0.3,
+    plusMax: 10
+  };
+  const plus = Math.max(0, Math.min(F.plusMax, Math.floor(Number(w.plus)) || 0)),
+    star = Math.max(1, Math.min(3, Math.floor(Number(w.star)) || 1));
+  return {
+    atk: Math.round(R.atk * (1 + F.stepUp * plus) * (1 + F.starUp * (star - 1)) * 1000) / 1000
+  };
+};
+const beatQuestWeaponPickW = (list, rnd) => {
+  const sum = list.reduce((n, x) => n + x.w, 0);
+  let r = rnd() * sum;
+  for (const x of list) {
+    r -= x.w;
+    if (r < 0) return x.v;
+  }
+  return list[list.length - 1].v;
+};
+const beatQuestWeaponRollForm = (rnd = Math.random, freqs = null) => beatQuestWeaponPickW(BEAT_QUEST_WEAPON_FORMS.filter(f => !freqs || freqs.includes(f.freq)).map(f => ({
+  v: f.id,
+  w: BEAT_QUEST_WEAPON_FREQ_W[f.freq]
+})), rnd);
+const beatQuestWeaponRollRarity = (rnd = Math.random, min = 'N') => {
+  const lo = ['N', 'U', 'R', 'L'].indexOf(min);
+  return beatQuestWeaponPickW(['N', 'U', 'R', 'L'].filter((_, i) => i >= Math.max(0, lo)).map(id => ({
+    v: id,
+    w: BEAT_QUEST_WEAPON_RARITY[id].w
+  })), rnd);
+};
+const beatQuestWeaponMake = ({
+  uid,
+  sp,
+  form,
+  rarity
+}, rnd = Math.random) => {
+  const R = BEAT_QUEST_WEAPON_RARITY[rarity];
+  if (!R || !BEAT_QUEST_WEAPON_FORM_BY_ID[form] || !beatQuestWeaponNamesOf(sp)) return null;
+  const techs = R.slots.map(slot => {
+    if (slot === 'f') return {
+      slot,
+      lv: 0,
+      mastery: 0
+    };
+    if (slot === 'x') return {
+      slot,
+      id: BEAT_QUEST_WEAPON_EXTRAS[Math.floor(rnd() * BEAT_QUEST_WEAPON_EXTRAS.length) % BEAT_QUEST_WEAPON_EXTRAS.length].id,
+      lv: 0,
+      mastery: 0
+    };
+    const s = beatQuestWeaponStartStage(form, rarity, slot);
+    return {
+      slot,
+      stage: s,
+      pick: s,
+      mastery: 0
+    };
+  });
+  return {
+    uid: String(uid),
+    sp,
+    form,
+    rarity,
+    plus: 0,
+    star: 1,
+    insc: [],
+    lock: false,
+    isNew: true,
+    techs
+  };
+};
+const beatQuestWeaponNum = (v, lo, hi, d) => Number.isFinite(Number(v)) && v !== null && v !== '' && typeof v !== 'boolean' ? Math.max(lo, Math.min(hi, Math.floor(Number(v)))) : d;
+const beatQuestNormalizeWeapon = raw => {
+  if (!raw || typeof raw !== 'object') return null;
+  const uid = typeof raw.uid === 'string' && /^[\w-]{1,40}$/.test(raw.uid) ? raw.uid : null;
+  const sp = typeof raw.sp === 'string' && beatQuestWeaponNamesOf(raw.sp) ? raw.sp : null;
+  const form = typeof raw.form === 'string' && BEAT_QUEST_WEAPON_FORM_BY_ID[raw.form] ? raw.form : null;
+  const rarity = typeof raw.rarity === 'string' && BEAT_QUEST_WEAPON_RARITY[raw.rarity] ? raw.rarity : null;
+  if (!uid || !sp || !form || !rarity) return null;
+  const w = {
+    uid,
+    sp,
+    form,
+    rarity,
+    plus: beatQuestWeaponNum(raw.plus, 0, 10, 0),
+    star: beatQuestWeaponNum(raw.star, 1, 3, 1),
+    insc: Array.isArray(raw.insc) ? typeof beatQuestNormalizeInsc === 'function' ? beatQuestNormalizeInsc(raw.insc) : [] : [],
+    lock: raw.lock === true,
+    isNew: raw.isNew === true,
+    techs: []
+  };
+  const R = BEAT_QUEST_WEAPON_RARITY[rarity],
+    seen = new Set();
+  const allowed = new Set([...R.slots, ...(R.add >= 1 ? ['x'] : []), ...(R.add >= 2 ? ['f'] : [])]);
+  for (const t of Array.isArray(raw.techs) ? raw.techs : []) {
+    if (!t || typeof t !== 'object' || !allowed.has(t.slot) || seen.has(t.slot)) continue;
+    if (t.slot === 'x' && !BEAT_QUEST_WEAPON_EXTRA_BY_ID[t.id]) continue;
+    seen.add(t.slot);
+    if (t.slot === 'f' || t.slot === 'x') {
+      const lv = beatQuestWeaponNum(t.lv, 0, BEAT_QUEST_WEAPON_ROLE_LV_MAX, 0);
+      w.techs.push({
+        slot: t.slot,
+        ...(t.slot === 'x' ? {
+          id: t.id
+        } : {}),
+        lv,
+        mastery: lv >= BEAT_QUEST_WEAPON_ROLE_LV_MAX ? 0 : beatQuestWeaponNum(t.mastery, 0, 9999, 0)
+      });
+      continue;
+    }
+    const lo = beatQuestWeaponStartStage(form, rarity, t.slot),
+      cap = beatQuestWeaponCapStage(w, t.slot);
+    const stage = Math.max(lo, Math.min(cap, beatQuestWeaponNum(t.stage, 1, 9, lo)));
+    const pick = Math.max(lo, Math.min(stage, beatQuestWeaponNum(t.pick, 1, 9, stage)));
+    w.techs.push({
+      slot: t.slot,
+      stage,
+      pick,
+      mastery: stage >= cap ? 0 : beatQuestWeaponNum(t.mastery, 0, 9999, 0)
+    });
+  }
+  for (const slot of R.slots) if (!seen.has(slot) && slot !== 'f' && slot !== 'x') {
+    const s = beatQuestWeaponStartStage(form, rarity, slot);
+    w.techs.push({
+      slot,
+      stage: s,
+      pick: s,
+      mastery: 0
+    });
+  }
+  w.techs.sort((a, b) => BEAT_QUEST_WEAPON_SLOTS.indexOf(a.slot) - BEAT_QUEST_WEAPON_SLOTS.indexOf(b.slot));
+  return w;
+};
+const BEAT_QUEST_PLAIN_WEAPON = Object.freeze({
+  start: 1,
+  cap: 3
+});
+const beatQuestNormalizePlainMastery = raw => {
+  const stage = beatQuestWeaponNum(raw && raw.stage, BEAT_QUEST_PLAIN_WEAPON.start, BEAT_QUEST_PLAIN_WEAPON.cap, BEAT_QUEST_PLAIN_WEAPON.start);
+  return {
+    stage,
+    pick: Math.max(1, Math.min(stage, beatQuestWeaponNum(raw && raw.pick, 1, 9, stage))),
+    mastery: stage >= BEAT_QUEST_PLAIN_WEAPON.cap ? 0 : beatQuestWeaponNum(raw && raw.mastery, 0, 9999, 0)
+  };
+};
+const beatQuestNormalizeWeapons = raw => {
+  const src = raw && typeof raw === 'object' ? raw : {};
+  const items = [],
+    seen = new Set();
+  for (const x of Array.isArray(src.items) ? src.items : []) {
+    const w = beatQuestNormalizeWeapon(x);
+    if (w && !seen.has(w.uid) && items.length < BEAT_QUEST_WEAPON_BAG_MAX) {
+      seen.add(w.uid);
+      items.push(w);
+    }
+  }
+  const scores = {};
+  if (src.scores && typeof src.scores === 'object') for (const [k, v] of Object.entries(src.scores)) if ((BEAT_QUEST_WEAPON_FORM_BY_ID[k] || BEAT_QUEST_WEAPON_EXTRA_BY_ID[k]) && beatQuestWeaponNum(v, 0, 9999, 0) > 0) scores[k] = beatQuestWeaponNum(v, 0, 9999, 0);
+  const plain = {};
+  if (src.plain && typeof src.plain === 'object') for (const [k, v] of Object.entries(src.plain)) if (/^[\w-]{1,40}$/.test(k) && v && typeof v === 'object') plain[k] = beatQuestNormalizePlainMastery(v);
+  return {
+    v: 1,
+    items,
+    scores,
+    plain
+  };
+};
+const beatQuestNormalizeWield = (raw, weapons, spOf = null) => {
+  const out = {};
+  if (!raw || typeof raw !== 'object') return out;
+  const byUid = new Map((weapons && weapons.items || []).map(w => [w.uid, w]));
+  for (const [k, uid] of Object.entries(raw)) {
+    if (typeof k !== 'string' || !k || k.length > 70 || typeof uid !== 'string') continue;
+    const w = byUid.get(uid);
+    if (!w) continue;
+    const sp = typeof spOf === 'function' ? spOf(k) : null;
+    if (sp && sp !== w.sp) continue;
+    out[k] = uid;
+  }
+  const used = new Set();
+  for (const k of Object.keys(out)) {
+    if (used.has(out[k])) delete out[k];else used.add(out[k]);
+  }
+  return out;
+};
+const beatQuestWieldOf = (wield, weapons, memberKey, sp) => {
+  const uid = wield && typeof wield === 'object' ? wield[memberKey] : null;
+  if (!uid) return null;
+  const w = (weapons && weapons.items || []).find(x => x.uid === uid) || null;
+  return w && (!sp || w.sp === sp) ? w : null;
 };
 const MULTI_STAMP_KEY = 'mh_multi_stamps_v1';
 const MULTI_STAMP_PREFS_KEY = 'mh_multi_stamp_prefs_v1';
@@ -136370,7 +137049,7 @@ const beatQuestTurnDone = async (result, quest) => {
   await BEAT_QUEST_STORE.update(s => {
     if (!s.battle || s.battle.over) return null;
     const now = beatQuestTurnNow(s.battle);
-    const tech = now && now.who === 'ally' && quest.techId ? beatQuestTechById(s.battle.members[now.i].sp, quest.techId) : null;
+    const tech = now && now.who === 'ally' && quest.techId ? beatQuestTechById(s.battle.members[now.i].sp, quest.techId, s.battle.members[now.i]) : null;
     const mem = now && now.who === 'ally' ? s.battle.members[now.i] : null;
     const perf = beatQuestGearPerf(beatQuestPerfOf(result, tech ? tech.habit : null), mem && mem.fx, result && result.questNotes, tech ? tech.habit : null);
     const nb = beatQuestTurnApply(s.battle, perf, quest.techId || null);

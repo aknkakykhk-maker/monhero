@@ -1,3 +1,1296 @@
+function ItemInventoryScreen({
+  ownedItems,
+  onBack,
+  onUseItem
+}) {
+  const inventoryItems = [...BREEDER_MARKET_ITEMS.filter(item => item.type === 'item' && (ownedItems[item.id] || 0) > 0), ...((ownedItems[HERO_PROOF_ITEM_ID] || 0) > 0 ? [HERO_PROOF_ITEM] : []), ...((ownedItems[HERO_PROOF_SHARD_ITEM_ID] || 0) > 0 ? [HERO_PROOF_SHARD_ITEM] : []), ...((ownedItems[SOUL_CRYSTAL_ITEM_ID] || 0) > 0 ? [SOUL_CRYSTAL_ITEM] : []), ...Object.values(speciesTranscendFruitItems()).filter(item => (ownedItems[item.id] || 0) > 0)];
+  const usageNoteClass = 'shrink-0 w-[84px] text-center text-[10px] font-black leading-tight text-slate-400';
+  return React.createElement("div", {
+    "data-mh-screen": true,
+    className: SCREEN_SHELL_CLASS
+  }, React.createElement(ScreenHead, {
+    title: "アイテム",
+    icon: React.createElement(Package, {
+      size: 20
+    }),
+    accent: "text-teal-300",
+    onBack: onBack
+  }), React.createElement("div", {
+    className: "shrink-0 w-full max-w-md mx-auto mb-2"
+  }, React.createElement(AssistantBubble, {
+    scene: "inventory",
+    compact: true
+  })), React.createElement(ScreenLead, null, "所持しているアイテムです。使う場所が決まっているアイテムは右側に表示します。"), React.createElement("div", {
+    className: SCREEN_LIST_CLASS
+  }, inventoryItems.length === 0 ? React.createElement(ScreenEmpty, {
+    emoji: "🎒",
+    lines: ['まだアイテムを持っていません。', 'マーケットの「アイテム」タブから購入できます。']
+  }) : React.createElement("div", {
+    className: "flex flex-col gap-2 pb-4"
+  }, inventoryItems.map(item => React.createElement("div", {
+    key: item.id,
+    className: "rounded-2xl border border-teal-500/30 bg-slate-900 p-3 flex items-center gap-3 min-h-[76px]"
+  }, React.createElement("div", {
+    className: "w-12 h-12 rounded-full overflow-hidden border-2 border-white/10 shrink-0 flex items-center justify-center bg-black/30"
+  }, item.icon ? React.createElement("img", {
+    src: item.icon,
+    alt: item.name,
+    className: "w-full h-full object-cover"
+  }) : React.createElement("span", {
+    className: "text-2xl"
+  }, item.emoji)), React.createElement("div", {
+    className: "flex-1 min-w-0"
+  }, React.createElement("div", {
+    className: "flex items-start gap-2"
+  }, React.createElement("div", {
+    className: "flex-1 min-w-0 text-[13px] leading-snug font-black text-white"
+  }, item.name), React.createElement("span", {
+    className: "shrink-0 rounded-full bg-slate-950/60 px-2.5 py-0.5 text-[11px] font-black tabular-nums text-teal-300"
+  }, "所持数: ", ownedItems[item.id])), React.createElement("div", {
+    className: "text-[10px] text-slate-400 leading-relaxed mt-1"
+  }, helpWrap(typeof assistantLifeItemDesc === 'function' ? assistantLifeItemDesc(item) : item.desc))), item.usage === 'battleSkip' ? React.createElement("div", {
+    className: usageNoteClass
+  }, "バトルの", React.createElement("br", null), DIFFICULTY_SETTINGS[item.skipDifficulty]?.label, React.createElement("br", null), "スキップで使用") : item.usage === 'breakthrough' ? React.createElement("div", {
+    className: usageNoteClass
+  }, "神殿の", React.createElement("br", null), "限界突破で", React.createElement("br", null), "使用") : item.usage === 'uniqueSkillReset' ? React.createElement("div", {
+    className: usageNoteClass
+  }, "マスモン詳細の", React.createElement("br", null), "固有技強化で", React.createElement("br", null), "使用") : item.usage === 'transcendReset' ? React.createElement("div", {
+    className: usageNoteClass
+  }, "マスモン詳細の", React.createElement("br", null), "超越強化で", React.createElement("br", null), "使用") : item.usage === 'transcendFruit' ? React.createElement("div", {
+    className: usageNoteClass
+  }, "マスモン詳細の", React.createElement("br", null), "超越強化で", React.createElement("br", null), "使用") : item.usage === 'soulRank' ? React.createElement("div", {
+    className: usageNoteClass
+  }, "神殿の", React.createElement("br", null), "魂格進化で", React.createElement("br", null), "使用") : item.usage === 'heroProofShard' ? React.createElement("div", {
+    className: usageNoteClass
+  }, "マーケットで", React.createElement("br", null), HERO_PROOF_SHARD_PER_PROOF, "個→", React.createElement("br", null), "勇者の証1個") : item.usage === 'rhythmBuddy' ? React.createElement("div", {
+    className: usageNoteClass
+  }, "モンヒロビートの", React.createElement("br", null), "マルチで", React.createElement("br", null), "マスモンを呼ぶ") : item.usage === 'assistantPeer' && typeof assistantLifeEnabled === 'function' && assistantLifeEnabled() ? React.createElement("button", {
+    type: "button",
+    "data-assistant-life-item-use": item.id,
+    onClick: () => assistantLifeOpenScreen(),
+    className: "shrink-0 w-[84px] min-h-[44px] rounded-xl border border-amber-300/60 bg-amber-400/15 text-[12px] font-black text-amber-100 active:scale-95"
+  }, "使う ▸") : item.usage === 'assistantPeer' ? React.createElement("div", {
+    className: usageNoteClass
+  }, "プロフィールの", React.createElement("br", null), "助手どうしの", React.createElement("br", null), "関係図で使う") : item.usage === 'soulRankRespec' || item.usage === 'soulCrystal' ? React.createElement("div", {
+    className: usageNoteClass
+  }, "マスモン詳細の", React.createElement("br", null), "魂格特性で", React.createElement("br", null), "使用") : React.createElement("button", {
+    onClick: () => onUseItem(item.id),
+    className: "shrink-0 w-[84px] min-h-[44px] rounded-xl bg-teal-600 text-[12px] font-black text-white active:scale-95"
+  }, "使う"))))));
+}
+const marketPartnerRibbon = cardId => cardId && typeof assistantPartnerLockedNow === 'function' && assistantPartnerLockedNow(cardId) && typeof ASSISTANTS !== 'undefined' && ASSISTANTS.some(a => a && a.id === cardId) ? '🤝 使うと助手になります' : null;
+const CARD_SHOP_ROW_ATTRS = ['data-card-shop-pack', 'data-card-shop-starter', 'data-card-shop-disc', 'data-card-shop-assist'];
+const cardShopScrollMemo = {
+  pending: false,
+  tab: null,
+  top: 0,
+  row: null
+};
+function BreederMarketScreen({
+  gold,
+  breederPoints,
+  ownedItems,
+  marketTab,
+  marketExchangeError,
+  purchaseProcessing,
+  isItemOwned,
+  previewIcon = null,
+  onBack,
+  onSelectTab,
+  onZoomIcon,
+  onBuy,
+  onOpenDetail,
+  onOpenItemDetail,
+  onExchangeSoulRankRespec,
+  onExchangeHeroProof,
+  eventPoints = 0,
+  onExchangeEventPoints,
+  legendPassActive = false,
+  legendPassLetterAvailable = false,
+  onReadLegendPassLetter = null,
+  onOpenUpcomingDetail,
+  frameConditionOf = null,
+  cardShop = null,
+  initialSection = null,
+  initialTab = null
+}) {
+  const [marketSection, setMarketSection] = useState(initialSection);
+  const [cardShopLine] = useState(() => typeof MUA_CARD_SHOP_LINES !== 'undefined' && MUA_CARD_SHOP_LINES.length ? MUA_CARD_SHOP_LINES[Math.floor(Math.random() * MUA_CARD_SHOP_LINES.length)] : {
+    e: 'normal',
+    t: ''
+  });
+  const [sheet, setSheet] = useState(null);
+  const shortLandscapeQuery = '(orientation: landscape) and (max-height: 600px)';
+  const [shortLandscape, setShortLandscape] = useState(() => typeof window !== 'undefined' && typeof window.matchMedia === 'function' && window.matchMedia(shortLandscapeQuery).matches);
+  React.useEffect(() => {
+    if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return undefined;
+    const mql = window.matchMedia(shortLandscapeQuery);
+    const on = () => setShortLandscape(mql.matches);
+    on();
+    if (mql.addEventListener) {
+      mql.addEventListener('change', on);
+      return () => mql.removeEventListener('change', on);
+    }
+    mql.addListener(on);
+    return () => mql.removeListener(on);
+  }, []);
+  const [sheetQuantity, setSheetQuantity] = useState(1);
+  const [sheetPending, setSheetPending] = useState(false);
+  const [perkTick, setPerkTick] = useState(0);
+  React.useEffect(() => {
+    let alive = true;
+    Promise.resolve(assistantMarketPerkLoad()).then(() => {
+      if (alive) setPerkTick(n => n + 1);
+    });
+    return () => {
+      alive = false;
+    };
+  }, []);
+  const perkToday = (() => {
+    void perkTick;
+    const p = assistantMarketPerkToday();
+    return p && !p.used ? p : null;
+  })();
+  const [rebirth, setRebirth] = useState(null);
+  const [sectionTabs, setSectionTabs] = useState(() => initialSection === 'card' && cardShopScrollMemo.pending && cardShopScrollMemo.tab ? {
+    card: cardShopScrollMemo.tab
+  } : initialSection && initialTab ? {
+    [initialSection]: initialTab
+  } : {});
+  const cardListRef = React.useRef(null);
+  React.useEffect(() => {
+    if (!(initialSection === 'event' && initialTab === 'item')) return;
+    let n = 0;
+    const t = setInterval(() => {
+      const el = document.querySelector('[data-event-point-life-gift]');
+      n++;
+      if (el) {
+        clearInterval(t);
+        let box = el.parentElement;
+        while (box && !(/(auto|scroll)/.test(getComputedStyle(box).overflowY) && box.scrollHeight > box.clientHeight)) box = box.parentElement;
+        if (box) {
+          const r = el.getBoundingClientRect(),
+            b = box.getBoundingClientRect();
+          box.scrollTop += r.top - b.top - Math.max(0, (b.height - r.height) / 2);
+        }
+      } else if (n > 40) clearInterval(t);
+    }, 50);
+    return () => clearInterval(t);
+  }, []);
+  const cardPressedRowRef = React.useRef(null);
+  const mountedRef = React.useRef(true);
+  React.useEffect(() => () => {
+    mountedRef.current = false;
+  }, []);
+  React.useLayoutEffect(() => {
+    const memo = cardShopScrollMemo;
+    if (!(initialSection === 'card' && memo.pending)) return;
+    memo.pending = false;
+    let tries = 0,
+      raf = 0;
+    const apply = () => {
+      const box = cardListRef.current;
+      const row = box && memo.row ? box.querySelector(`[${memo.row.attr}="${String(memo.row.value).replace(/"/g, '')}"]`) : null;
+      const ready = box && (row || !memo.row && box.scrollHeight - box.clientHeight >= memo.top);
+      if (box && (ready || tries >= 40)) {
+        box.scrollTop = memo.top;
+        if (row) {
+          const b = box.getBoundingClientRect(),
+            r = row.getBoundingClientRect();
+          if (r.top < b.top || r.bottom > b.bottom) box.scrollTop += r.top - b.top - (b.height - r.height) / 2;
+        }
+        return;
+      }
+      tries++;
+      raf = requestAnimationFrame(apply);
+    };
+    apply();
+    return () => cancelAnimationFrame(raf);
+  }, []);
+  const rememberCardShop = tab => {
+    const box = cardListRef.current;
+    Object.assign(cardShopScrollMemo, {
+      pending: true,
+      tab,
+      top: box ? box.scrollTop : 0,
+      row: cardPressedRowRef.current
+    });
+  };
+  const withCardShopMemo = (tab, fn) => fn ? async (...args) => {
+    rememberCardShop(tab);
+    let r;
+    try {
+      r = await fn(...args);
+    } catch (e) {
+      cardShopScrollMemo.pending = false;
+      throw e;
+    }
+    if (!(r && (r === true || r.ok))) cardShopScrollMemo.pending = false;else setTimeout(() => {
+      if (mountedRef.current) cardShopScrollMemo.pending = false;
+    }, 1500);
+    return r;
+  } : fn;
+  const safeEventPoints = normalizeRhythmEventPoints(eventPoints);
+  const psycheHave = ownedItemCount(ownedItems, BREAKTHROUGH_ITEM_ID);
+  const shardHave = ownedItemCount(ownedItems, HERO_PROOF_SHARD_ITEM_ID);
+  const proofHave = ownedItemCount(ownedItems, HERO_PROOF_ITEM_ID);
+  const marketItems = BREEDER_MARKET_ITEMS.filter(item => item.shop !== false).map(item => perkToday && item.id === perkToday.itemId ? {
+    ...item,
+    cost: perkToday.discountedCost,
+    perk: true,
+    perkBaseCost: item.cost
+  } : item);
+  const costumeItems = marketItems.filter(item => item.type === 'costume');
+  const diamondTabs = [{
+    key: 'disc',
+    label: '円盤石'
+  }, {
+    key: 'assist',
+    label: 'アシスト'
+  }, {
+    key: 'item',
+    label: 'アイテム'
+  }, ...(costumeItems.length ? [{
+    key: 'costume',
+    label: '着替え'
+  }] : [])];
+  const activeDiamondTab = diamondTabs.some(tab => tab.key === marketTab) ? marketTab : 'disc';
+  const diamondItems = marketItems.filter(item => item.type === activeDiamondTab && item.type !== 'icon' && item.currency !== 'psyche');
+  const breederPointItems = (() => {
+    const icons = marketItems.filter(item => item.type === 'icon');
+    const seen = new Set();
+    const out = [];
+    icons.forEach(item => {
+      const group = breederIconGroupOf(item.id);
+      if (!group) {
+        out.push(item);
+        return;
+      }
+      if (seen.has(group.id)) return;
+      seen.add(group.id);
+      const members = group.memberIds.map(id => icons.find(m => m.id === id)).filter(Boolean);
+      out.push({
+        ...members[0],
+        name: `${group.name}のアイコン`,
+        groupMembers: members,
+        groupId: group.id
+      });
+    });
+    return out;
+  })();
+  const hasDiscIconCards = breederPointItems.some(item => /_disc_icon$/.test(item.id));
+  const giftFrameItems = (typeof releasedProfileFrames === 'function' ? releasedProfileFrames() : []).filter(frame => profileFrameGift(frame)).map(frame => ({
+    id: frame.id,
+    name: `${frame.name}のフレーム`,
+    emoji: '🖼️',
+    type: 'frame',
+    currency: 'breederPoint',
+    cost: 0,
+    desc: frame.desc || '',
+    giftOnly: true,
+    giftHow: PROFILE_FRAME_GIFT_LABELS[profileFrameGift(frame)] || 'プレゼントで届きます'
+  }));
+  const breederFrameItems = [...marketItems.filter(item => item.type === 'frame'), ...giftFrameItems];
+  const itemExchangeItems = marketItems.filter(item => item.currency === 'psyche');
+  const SECTION_TABS = {
+    breeder: {
+      color: '#d97706',
+      tabs: [{
+        key: 'face',
+        label: 'アイコン'
+      }, ...(hasDiscIconCards ? [{
+        key: 'disc',
+        label: '円盤石アイコン'
+      }] : []), ...(breederFrameItems.length ? [{
+        key: 'frame',
+        label: 'フレーム'
+      }] : [])]
+    },
+    exchange: {
+      color: '#059669',
+      tabs: [{
+        key: 'psyche',
+        label: 'プシュケー'
+      }, {
+        key: 'proof',
+        label: '勇者の証'
+      }]
+    },
+    card: {
+      color: '#ea580c',
+      tabs: [{
+        key: 'pack',
+        label: 'パック'
+      }, {
+        key: 'tactics',
+        label: '戦術カード'
+      }, {
+        key: 'starter',
+        label: 'スターター'
+      }, {
+        key: 'disc',
+        label: '円盤石'
+      }, {
+        key: 'assist',
+        label: 'アシスト'
+      }]
+    },
+    event: {
+      color: '#7c3aed',
+      tabs: [{
+        key: 'disc',
+        label: '円盤石'
+      }, {
+        key: 'assist',
+        label: 'アシスト'
+      }, ...(RHYTHM_EVENT_POINT_SHOP_FRAME_OFFERS.length ? [{
+        key: 'frame',
+        label: 'フレーム'
+      }] : []), ...(RHYTHM_EVENT_POINT_SHOP_COSTUME_OFFERS.some(offer => offer.available !== false) ? [{
+        key: 'costume',
+        label: '着替え'
+      }] : []), ...(RHYTHM_EVENT_POINT_SHOP_ICON_OFFERS.some(offer => offer.available !== false) ? [{
+        key: 'icon',
+        label: 'アイコン'
+      }] : []), {
+        key: 'item',
+        label: 'アイテム'
+      }, ...(typeof monsucShopOpen === 'function' && monsucShopOpen() ? [{
+        key: 'monsuc',
+        label: 'モンサク'
+      }] : []), {
+        key: 'stamp',
+        label: 'スタンプ'
+      }, ...(typeof rhythmPaidSongList === 'function' && rhythmPaidSongList().length ? [{
+        key: 'song',
+        label: '曲'
+      }] : []), ...(typeof RELEASE_FLAGS !== 'undefined' && RELEASE_FLAGS.assistantLife === true && RELEASE_FLAGS.assistantLifeFurniture === true ? [{
+        key: 'furniture',
+        label: '家具'
+      }] : []), {
+        key: 'material',
+        label: '強化素材'
+      }]
+    }
+  };
+  const activeSectionTab = section => {
+    const tabs = SECTION_TABS[section]?.tabs || [];
+    return tabs.some(tab => tab.key === sectionTabs[section]) ? sectionTabs[section] : tabs[0]?.key || null;
+  };
+  const selectSectionTab = (section, key) => setSectionTabs(prev => ({
+    ...prev,
+    [section]: key
+  }));
+  const breederTab = activeSectionTab('breeder');
+  const breederTabItems = breederTab === 'frame' ? breederFrameItems : breederPointItems.filter(item => breederTab === 'disc' === /_disc_icon$/.test(item.id));
+  const exchangeTab = activeSectionTab('exchange');
+  const eventTab = activeSectionTab('event');
+  const BEAT_POINT_MATERIAL_ITEM_IDS = ['rainbow_psyche', 'hero_proof_shard', 'transcend_fruit_rainbow', 'hero_proof'];
+  const eventItemOffers = RHYTHM_EVENT_POINT_SHOP_OFFERS.filter(offer => !offer.releaseFlag || typeof RELEASE_FLAGS !== 'undefined' && RELEASE_FLAGS[offer.releaseFlag] === true).filter(offer => {
+    const furn = String(offer.itemId || '').startsWith('furn_');
+    if (eventTab === 'furniture') return furn;
+    if (furn) return false;
+    return eventTab === 'material' === BEAT_POINT_MATERIAL_ITEM_IDS.includes(offer.itemId);
+  }).map(offer => rhythmEventPointShopOfferWithPass(offer, legendPassActive === true));
+  const legendPassSlot = eventItemOffers.some(offer => offer.legendPass === true);
+  const lifeNoteOf = offer => typeof assistantLifeShopNoteOf === 'function' ? assistantLifeShopNoteOf(offer.itemId) : null;
+  const noteSlotOn = legendPassSlot || eventItemOffers.some(offer => !!lifeNoteOf(offer));
+  const renderSectionTabs = (section, scroll = false) => {
+    const items = SECTION_TABS[section].tabs.map(tab => ({
+      id: tab.key,
+      label: tab.label,
+      color: SECTION_TABS[section].color
+    }));
+    const value = activeSectionTab(section);
+    const tight = section === 'card' || section === 'event';
+    if (section === 'event' && items.length >= 6) return React.createElement("div", {
+      role: "tablist",
+      "data-market-tabs-grid": section,
+      className: `mb-2 grid w-full min-w-0 max-w-full shrink-0 gap-1 ${items.length <= 6 ? 'grid-cols-3' : 'grid-cols-4'}`
+    }, items.map(tab => {
+      const on = tab.id === value;
+      return React.createElement("button", {
+        key: tab.id,
+        type: "button",
+        role: "tab",
+        "aria-selected": on,
+        onClick: () => selectSectionTab(section, tab.id),
+        className: `mh-tab relative min-h-[40px] min-w-0 rounded-xl px-0 text-[10.5px] font-black leading-tight whitespace-nowrap active:scale-95 ${on ? 'text-white' : 'border border-white/10 bg-slate-900 text-slate-400'}`,
+        style: on ? {
+          background: tab.color
+        } : undefined
+      }, tab.label);
+    }));
+    if (!scroll || items.length < (tight ? 5 : 6)) return React.createElement(ScreenTabs, {
+      value: value,
+      onChange: key => selectSectionTab(section, key),
+      items: items
+    });
+    return React.createElement("div", {
+      role: "tablist",
+      "data-market-tabs-scroll": section,
+      className: `mb-2 flex shrink-0 overflow-x-auto pb-0.5 ${tight ? 'gap-1.5' : 'gap-2'}`
+    }, items.map(tab => {
+      const on = tab.id === value;
+      return React.createElement("button", {
+        key: tab.id,
+        type: "button",
+        role: "tab",
+        "aria-selected": on,
+        onClick: () => selectSectionTab(section, tab.id),
+        className: `mh-tab relative min-h-[44px] shrink-0 rounded-xl text-[11px] ${tight ? 'min-w-[56px] flex-auto whitespace-nowrap px-1.5' : 'min-w-[68px] px-2.5'} font-black leading-tight active:scale-95 ${on ? 'text-white' : 'border border-white/10 bg-slate-900 text-slate-400'}`,
+        style: on ? {
+          background: tab.color
+        } : undefined
+      }, tab.label);
+    }));
+  };
+  const soulRankRespecItem = marketItems.find(item => item.id === SOUL_RANK_RESPEC_ITEM_ID) || null;
+  const sectionMeta = {
+    diamond: {
+      label: 'ダイヤショップ',
+      emoji: '💎'
+    },
+    breeder: {
+      label: 'ブリーダーP交換所',
+      emoji: '🪙'
+    },
+    exchange: {
+      label: 'アイテム交換所',
+      emoji: '🔄'
+    },
+    event: {
+      label: 'ビートP交換所',
+      emoji: '🎟️'
+    },
+    card: {
+      label: 'MFバトルカード',
+      emoji: '🃏'
+    }
+  };
+  const balanceOf = currency => currency === 'psyche' ? psycheHave : currency === 'heroProofShard' ? shardHave : currency === 'heroProof' ? proofHave : currency === 'beatPoint' ? safeEventPoints : currency === 'cardPoint' ? cardShop ? cardShop.point : 0 : currency === 'breederPoint' ? breederPoints : gold;
+  const busy = purchaseProcessing || sheetPending;
+  const openSheet = next => {
+    setSheetQuantity(1);
+    setSheet(next);
+  };
+  const closeSheet = () => {
+    if (!sheetPending) setSheet(null);
+  };
+  const sheetBusyRef = React.useRef(false);
+  const confirmSheet = async count => {
+    if (!sheet || sheetPending || sheetBusyRef.current) return;
+    sheetBusyRef.current = true;
+    setSheetPending(true);
+    try {
+      const result = await sheet.confirm(count);
+      if (result === true || result?.ok) {
+        if (sheet.rebirth && ALL_PLAYER_MONSTERS[sheet.rebirth.monsterId]) setRebirth(sheet.rebirth);
+        if (sheet.item && sheet.item.perk) {
+          await assistantMarketPerkMarkUsed();
+          setPerkTick(n => n + 1);
+        }
+        setSheet(null);
+      }
+    } finally {
+      sheetBusyRef.current = false;
+      setSheetPending(false);
+    }
+  };
+  const ownedMiddle = (count, detailItem, extraDetail = null) => React.createElement(React.Fragment, null, React.createElement("span", {
+    className: `text-[11px] font-black ${count > 0 ? 'text-cyan-300' : 'text-slate-400'}`
+  }, "×", count), detailItem?.desc && React.createElement(MarketDetailChip, {
+    label: `${detailItem.name}の効果を見る`,
+    onClick: () => onOpenItemDetail(extraDetail ? {
+      ...detailItem,
+      ...extraDetail
+    } : detailItem)
+  }));
+  const renderMarketItem = (item, {
+    showBase = true,
+    showHeroProofExchange = false,
+    row = false
+  } = {}) => {
+    const comingSoon = item.available === false;
+    const owned = !comingSoon && isItemOwned(item);
+    const frameCondition = item.type === 'frame' && frameConditionOf ? frameConditionOf(item.id, 'breederPoint') : null;
+    const frameLocked = !!frameCondition && !frameCondition.met && !owned;
+    const giftLocked = !!item.giftOnly && !owned;
+    const balance = balanceOf(marketCurrencyOf(item));
+    const canBuy = !comingSoon && !frameLocked && !owned && !item.giftOnly && balance >= item.cost && !busy;
+    const detailMon = item.type === 'disc' ? ALL_PLAYER_MONSTERS[item.id] || (comingSoon && typeof UPCOMING_MONSTER_DRAFTS !== 'undefined' ? UPCOMING_MONSTER_DRAFTS[item.id] : null) || null : null;
+    const detailTeaching = item.type === 'assist' ? TEACHING_CARDS.find(t => t.id === item.id) : null;
+    const isSoulRankRespec = item.id === SOUL_RANK_RESPEC_ITEM_ID;
+    const exchangeItem = isSoulRankRespec ? {
+      ...item,
+      currency: 'heroProof',
+      cost: 1
+    } : null;
+    const rowCard = !row ? null : item.groupMembers || item.type === 'icon' || item.giftOnly || item.type === 'item' && item.desc || item.type === 'costume' ? () => onOpenItemDetail(item) : item.type === 'frame' && frameCondition ? () => onOpenItemDetail({
+      ...item,
+      frameCondition
+    }) : detailMon || detailTeaching ? () => detailMon?.draft && onOpenUpcomingDetail ? onOpenUpcomingDetail(item) : onOpenDetail(item, detailMon, detailTeaching) : null;
+    return React.createElement(React.Fragment, {
+      key: item.id
+    }, showBase && React.createElement(MarketProductCard, {
+      row: row,
+      onCard: rowCard,
+      rowNote: row && item.type === 'item' ? `所持 ${ownedItems[item.id] || 0}` : null,
+      previewIcon: previewIcon,
+      ribbon: item.perk ? '🛍 助手のおすすめ 1割引き' : marketPartnerRibbon(item.type === 'assist' ? item.id : null),
+      item: item,
+      owned: owned,
+      comingSoon: comingSoon || frameLocked || giftLocked,
+      comingSoonLabel: giftLocked ? String(item.giftHow || 'プレゼントで届きます').split(/(?<=を)/) : item.type === 'costume' && comingSoon ? marketCostumeSoonLabel(item) : frameLocked ? profileFrameConditionShort(profileFrameById(item.id), 'breederPoint') || '条件を達成すると買えます' : undefined,
+      canBuy: canBuy,
+      onZoom: () => onZoomIcon(item),
+      onBuy: () => openSheet({
+        item,
+        stackable: item.type === 'item' && !item.perk,
+        confirm: count => onBuy(item, count),
+        rebirth: item.type === 'disc' ? {
+          monsterId: item.id,
+          discIcon: item.icon
+        } : null
+      }),
+      detail: detailMon || detailTeaching,
+      onDetail: () => detailMon?.draft && onOpenUpcomingDetail ? onOpenUpcomingDetail(item) : onOpenDetail(item, detailMon, detailTeaching),
+      middle: item.groupMembers ? React.createElement(MarketDetailChip, {
+        label: `${item.name}の中身を見る`,
+        onClick: () => onOpenItemDetail(item)
+      }) : item.type === 'icon' ? React.createElement(MarketDetailChip, {
+        label: `${item.name}の詳細を見る`,
+        onClick: () => onOpenItemDetail(item)
+      }) : item.giftOnly ? React.createElement(MarketDetailChip, {
+        label: `${item.name}の手に入れ方を見る`,
+        onClick: () => onOpenItemDetail(item)
+      }) : item.type === 'frame' && frameCondition ? React.createElement(MarketDetailChip, {
+        label: `${item.name}の買える条件を見る`,
+        onClick: () => onOpenItemDetail({
+          ...item,
+          frameCondition
+        })
+      }) : item.type === 'item' ? React.createElement(React.Fragment, null, React.createElement("span", {
+        className: `whitespace-nowrap text-[11px] font-black ${(ownedItems[item.id] || 0) > 0 ? 'text-cyan-300' : 'text-slate-400'}`
+      }, "所持 ", ownedItems[item.id] || 0), item.desc && React.createElement(MarketDetailChip, {
+        label: `${item.name}の効果を見る`,
+        onClick: () => onOpenItemDetail(item)
+      })) : item.type === 'costume' ? React.createElement(MarketDetailChip, {
+        label: `${item.name}の詳細を見る`,
+        onClick: () => onOpenItemDetail(item)
+      }) : null
+    }), showHeroProofExchange && exchangeItem && React.createElement(MarketProductCard, {
+      item: exchangeItem,
+      owned: false,
+      comingSoon: false,
+      canBuy: proofHave > 0 && !busy,
+      disabled: purchaseProcessing,
+      onZoom: () => onZoomIcon(item),
+      onBuy: () => openSheet({
+        item: exchangeItem,
+        stackable: true,
+        confirm: count => onExchangeSoulRankRespec(count)
+      }),
+      middle: ownedMiddle(ownedItemCount(ownedItems, SOUL_RANK_RESPEC_ITEM_ID), item)
+    }));
+  };
+  const beatPointItemOf = offer => {
+    const base = offer.itemId ? BREEDER_MARKET_ITEMS.find(item => item.id === offer.itemId) || [HERO_PROOF_ITEM, HERO_PROOF_SHARD_ITEM].find(item => item.id === offer.itemId) || null : null;
+    return {
+      id: offer.id,
+      name: offer.grantAmount > 1 ? `${offer.name} ×${offer.grantAmount.toLocaleString()}` : offer.name,
+      emoji: offer.emoji,
+      icon: base?.icon,
+      type: 'item',
+      currency: 'beatPoint',
+      cost: offer.cost,
+      desc: (typeof assistantLifeItemDesc === 'function' ? assistantLifeItemDesc(base) : base?.desc) || '',
+      base
+    };
+  };
+  const headerTitle = marketSection ? sectionMeta[marketSection].label : 'マーケット';
+  const handleBack = () => {
+    if (marketSection && !(initialSection && marketSection === initialSection)) {
+      setMarketSection(null);
+      return;
+    }
+    onBack();
+  };
+  const eventFlow = marketSection === 'event' && !shortLandscape;
+  const [eventBubbleCollapsed, setEventBubbleCollapsed] = useBubbleCollapse('market:event');
+  const eventTopEl = React.createElement(React.Fragment, null, !eventBubbleCollapsed && React.createElement("div", {
+    className: "w-full max-w-md mx-auto mb-2"
+  }, React.createElement(AssistantBubble, {
+    key: "market-event",
+    scene: "market",
+    compact: true,
+    collapseKey: "market:event",
+    collapseHidden: true,
+    condition: "shopEvent"
+  })), React.createElement("div", {
+    "data-market-balances": true,
+    "data-market-event-balance-line": true,
+    className: "mb-1 flex min-h-[44px] w-full items-center gap-2 rounded-xl border border-white/10 bg-slate-900/70 pl-3 pr-1"
+  }, React.createElement("span", {
+    "data-market-balance": "beatPoint",
+    className: "flex min-w-0 flex-1 items-center gap-1.5 whitespace-nowrap"
+  }, React.createElement("span", {
+    className: "text-[11px] font-bold text-slate-400"
+  }, MARKET_CURRENCY_META.beatPoint.have), React.createElement("span", {
+    "aria-hidden": "true",
+    className: "text-[13px]"
+  }, MARKET_CURRENCY_META.beatPoint.emoji), React.createElement("b", {
+    className: "text-[16px] font-black tabular-nums text-violet-100"
+  }, safeEventPoints.toLocaleString())), typeof BubbleFoldButton === 'function' && React.createElement(BubbleFoldButton, {
+    open: !eventBubbleCollapsed,
+    onToggle: () => setEventBubbleCollapsed(!eventBubbleCollapsed),
+    size: "sm",
+    "data-bubble-collapse": eventBubbleCollapsed ? undefined : ''
+  })));
+  const eventListRef = React.useRef(null);
+  const eventTabsRef = React.useRef(null);
+  React.useEffect(() => {
+    const list = eventListRef.current;
+    if (!list) return;
+    const tabsTop = eventFlow && eventTabsRef.current ? eventTabsRef.current.offsetTop : 0;
+    if (list.scrollTop > tabsTop) list.scrollTop = tabsTop;
+  }, [eventTab]);
+  const assistantBubbleEl = React.createElement("div", {
+    className: "shrink-0 w-full max-w-md mx-auto mb-2"
+  }, marketSection === 'card' ? React.createElement(AssistantBubble, {
+    key: "card-shop",
+    assistantId: "mua",
+    line: cardShopLine.t,
+    expression: cardShopLine.e,
+    compact: true,
+    collapseKey: "market:card"
+  }) : React.createElement(AssistantBubble, {
+    key: `market-${marketSection || 'top'}`,
+    scene: "market",
+    compact: true,
+    collapseKey: `market:${marketSection || 'top'}`,
+    condition: {
+      breeder: 'shopBreeder',
+      exchange: 'shopExchange',
+      event: 'shopEvent'
+    }[marketSection] || (Number.isFinite(CHEAPEST_GOLD_ITEM_COST) && gold < CHEAPEST_GOLD_ITEM_COST ? 'lowGold' : null)
+  }));
+  const balanceBarEl = marketSection && marketSection !== 'card' ? React.createElement(MarketBalanceBar, {
+    balances: marketSection === 'diamond' ? [{
+      currency: 'diamond',
+      value: gold
+    }] : marketSection === 'breeder' ? [{
+      currency: 'breederPoint',
+      value: breederPoints
+    }] : marketSection === 'exchange' ? [{
+      currency: 'psyche',
+      value: psycheHave
+    }, {
+      currency: 'heroProofShard',
+      value: shardHave
+    }, {
+      currency: 'heroProof',
+      value: proofHave
+    }] : [{
+      currency: 'beatPoint',
+      value: safeEventPoints
+    }]
+  }) : null;
+  return React.createElement("div", {
+    "data-mh-screen": true,
+    className: SCREEN_SHELL_CLASS
+  }, React.createElement(ScreenHead, {
+    title: headerTitle,
+    accent: "text-amber-400",
+    onBack: handleBack,
+    icon: marketSection ? React.createElement("span", {
+      "aria-hidden": "true"
+    }, sectionMeta[marketSection].emoji) : null
+  }), marketSection !== 'event' && assistantBubbleEl, !marketSection && React.createElement(PlaceHero, {
+    src: "images/home/market-scene.webp",
+    pos: "50% 42%",
+    className: "short w-full max-w-md mx-auto",
+    "data-market-hero": true
+  }), !marketSection && (() => {
+    const shops = [{
+      key: 'breeder',
+      label: 'ブリーダーP交換所',
+      short: 'ブリーダーP',
+      sub: `所持 ${compactCount(breederPoints)}`
+    }, {
+      key: 'exchange',
+      label: 'アイテム交換所',
+      short: 'アイテム交換',
+      sub: `プシュケー ${compactCount(ownedItemCount(ownedItems, BREAKTHROUGH_ITEM_ID))}`
+    }, {
+      key: 'event',
+      label: 'ビートP交換所',
+      short: 'ビートP',
+      sub: `所持 ${compactCount(safeEventPoints)}`
+    }, ...(cardShop ? [{
+      key: 'card',
+      label: 'MFバトルカード',
+      short: 'MFバトルカード',
+      sub: `ビートP ${compactCount(cardShop.point)}`
+    }] : [])];
+    const tile = (x, shape, pic = null) => React.createElement(PlaceTile, {
+      key: x.key,
+      tone: "wood",
+      shape: shape,
+      pic: pic,
+      label: x.short,
+      sub: x.sub,
+      "aria-label": x.label,
+      "data-market-section": x.key,
+      onClick: () => setMarketSection(x.key)
+    });
+    return React.createElement("div", {
+      "data-market-top": true,
+      className: `w-full max-w-md mx-auto ${SCREEN_LIST_CLASS} flex-initial`
+    }, React.createElement("div", {
+      "data-market-top-list": true
+    }, React.createElement(PlaceRow, {
+      cols: 1
+    }, tile({
+      key: 'diamond',
+      label: 'ダイヤショップ',
+      short: 'ダイヤショップ',
+      sub: `所持 ${compactCount(gold)}`
+    }, 'big', React.createElement("span", {
+      "aria-hidden": "true",
+      style: {
+        fontSize: 'clamp(26px,9vw,34px)',
+        lineHeight: 1
+      }
+    }, MARKET_CURRENCY_META.diamond.emoji))), React.createElement(PlaceRow, {
+      cols: shops.length <= 3 ? shops.length : 2
+    }, shops.map(x => tile(x, 'small')))));
+  })(), marketSection && React.createElement(React.Fragment, null, marketSection !== 'event' && balanceBarEl, marketSection === 'event' && !eventFlow && React.createElement("div", {
+    className: "mb-1 w-full max-w-md mx-auto shrink-0"
+  }, eventTopEl), !eventFlow && marketExchangeError && !sheet && React.createElement(MarketNotice, null, marketExchangeError)), marketSection === 'diamond' && React.createElement(React.Fragment, null, React.createElement(ScreenTabs, {
+    value: activeDiamondTab,
+    onChange: onSelectTab,
+    items: diamondTabs.map(tab => ({
+      id: tab.key,
+      label: tab.label,
+      color: '#0891b2'
+    }))
+  }), React.createElement("div", {
+    className: SCREEN_LIST_CLASS
+  }, diamondItems.length === 0 ? React.createElement(ScreenEmpty, {
+    emoji: "🛒",
+    lines: ['まだ商品がありません']
+  }) : React.createElement(React.Fragment, null, React.createElement("div", {
+    "data-market-row-grid": true,
+    className: "grid grid-cols-2 gap-2 pb-4 max-[359px]:grid-cols-1 min-[900px]:grid-cols-3 [@media(orientation:landscape)_and_(max-width:760px)]:grid-cols-1"
+  }, diamondItems.map(item => renderMarketItem(item, {
+    row: true
+  })))))), marketSection === 'breeder' && React.createElement(React.Fragment, null, renderSectionTabs('breeder'), React.createElement("div", {
+    className: SCREEN_LIST_CLASS
+  }, breederTabItems.length === 0 ? React.createElement(ScreenEmpty, {
+    emoji: "🛒",
+    lines: ['まだ商品がありません']
+  }) : React.createElement("div", {
+    className: MARKET_GRID_CLASS
+  }, breederTabItems.map(item => renderMarketItem(item))))), marketSection === 'exchange' && React.createElement(React.Fragment, null, renderSectionTabs('exchange'), React.createElement("div", {
+    className: SCREEN_LIST_CLASS
+  }, React.createElement("div", {
+    className: MARKET_GRID_CLASS
+  }, exchangeTab === 'psyche' && itemExchangeItems.map(item => renderMarketItem(item)), exchangeTab === 'proof' && soulRankRespecItem && renderMarketItem(soulRankRespecItem, {
+    showBase: false,
+    showHeroProofExchange: true
+  }), exchangeTab === 'proof' && (() => {
+    const shardExchange = {
+      ...HERO_PROOF_ITEM,
+      type: 'item',
+      currency: 'heroProofShard',
+      cost: HERO_PROOF_SHARD_PER_PROOF
+    };
+    return React.createElement(MarketProductCard, {
+      item: shardExchange,
+      owned: false,
+      comingSoon: false,
+      canBuy: shardHave >= HERO_PROOF_SHARD_PER_PROOF && !busy,
+      disabled: purchaseProcessing,
+      onZoom: () => onZoomIcon(HERO_PROOF_ITEM),
+      onBuy: () => openSheet({
+        item: shardExchange,
+        stackable: true,
+        confirm: count => onExchangeHeroProof(count)
+      }),
+      middle: ownedMiddle(proofHave, HERO_PROOF_ITEM)
+    });
+  })()))), marketSection === 'card' && cardShop && (() => {
+    const tab = activeSectionTab('card');
+    const cp = cardShop.point;
+    return React.createElement(React.Fragment, null, renderSectionTabs('card', true), tab === 'pack' && cardShop.onExchangeCatalog && typeof CardShopGachaBand === 'function' ? React.createElement(CardShopGachaBand, {
+      db: CARD_BATTLE_DATA,
+      point: cp,
+      gacha: cardShop.gacha,
+      catalogs: cardShop.catalogs,
+      collection: cardShop.collection,
+      busy: busy || cardShop.busy,
+      onExchangeCatalog: cardShop.onExchangeCatalog,
+      onUseCatalog: cardShop.onUseCatalog
+    }) : tab === 'tactics' && typeof CardTacticsBand === 'function' ? React.createElement(CardTacticsBand, {
+      point: cp,
+      busy: busy || cardShop.busy,
+      onBuy: cardShop.onBuyTactics,
+      onExchange: cardShop.onExchangeTactics
+    }) : React.createElement(MarketBalanceBar, {
+      balances: [{
+        currency: 'cardPoint',
+        value: cp
+      }]
+    }), React.createElement("div", {
+      ref: cardListRef,
+      className: SCREEN_LIST_CLASS,
+      "data-card-shop": true,
+      "data-card-shop-tab": tab,
+      onClickCapture: e => {
+        const el = e.target && e.target.closest ? e.target.closest(CARD_SHOP_ROW_ATTRS.map(k => `[${k}]`).join(',')) : null;
+        const attr = el && CARD_SHOP_ROW_ATTRS.find(k => el.hasAttribute(k));
+        if (attr) cardPressedRowRef.current = {
+          attr,
+          value: el.getAttribute(attr)
+        };
+      }
+    }, tab === 'pack' && React.createElement(CardShopPacks, {
+      db: CARD_BATTLE_DATA,
+      point: cp,
+      busy: busy || cardShop.busy,
+      collection: cardShop.collection,
+      onBuyPack: withCardShopMemo('pack', cardShop.onBuyPack)
+    }), tab === 'tactics' && typeof CardTacticsShop === 'function' && React.createElement(CardTacticsShop, {
+      point: cp,
+      busy: busy || cardShop.busy,
+      onBuy: cardShop.onBuyTactics
+    }), tab === 'starter' && React.createElement(CardShopStarters, {
+      db: CARD_BATTLE_DATA,
+      point: cp,
+      collection: cardShop.collection,
+      busy: busy || cardShop.busy,
+      starter: cardShop.starter,
+      shop: cardShop.shop,
+      onBuyStarter: withCardShopMemo('starter', cardShop.onBuyStarter)
+    }), (tab === 'disc' || tab === 'assist') && React.createElement("div", {
+      className: MARKET_GRID_CLASS
+    }, tab === 'disc' && RHYTHM_EVENT_POINT_SHOP_DISC_OFFERS.map(offer => {
+      const disc = BREEDER_MARKET_ITEMS.find(item => item.id === offer.monsterId && item.type === 'disc');
+      const mon = ALL_PLAYER_MONSTERS[offer.monsterId] || null;
+      const item = {
+        id: offer.id,
+        name: offer.name,
+        emoji: '💿',
+        icon: disc?.icon,
+        type: 'disc',
+        currency: 'cardPoint',
+        cost: offer.cost
+      };
+      const soon = offer.available === false;
+      const owned = isItemOwned({
+        id: offer.monsterId,
+        type: 'disc'
+      });
+      return React.createElement(MarketProductCard, {
+        key: offer.id,
+        dataAttrs: {
+          'data-card-shop-disc': offer.id
+        },
+        item: item,
+        owned: owned,
+        comingSoon: soon,
+        canBuy: !soon && !owned && cp >= offer.cost && !busy,
+        disabled: purchaseProcessing,
+        onZoom: () => onZoomIcon(disc || item),
+        onBuy: () => openSheet({
+          item,
+          confirm: () => cardShop.onExchange(offer),
+          rebirth: {
+            monsterId: offer.monsterId,
+            discIcon: disc?.icon || item.icon
+          }
+        }),
+        detail: mon,
+        onDetail: () => mon && onOpenDetail(disc || item, mon, null)
+      });
+    }), tab === 'assist' && RHYTHM_EVENT_POINT_SHOP_ASSIST_OFFERS.map(offer => {
+      const card = BREEDER_MARKET_ITEMS.find(item => item.id === offer.cardId && item.type === 'assist');
+      const teaching = TEACHING_CARDS.find(t => t.id === offer.cardId) || null;
+      const item = {
+        id: offer.id,
+        name: offer.name,
+        emoji: '🃏',
+        icon: card?.icon,
+        type: 'assist',
+        currency: 'cardPoint',
+        cost: offer.cost
+      };
+      const owned = isItemOwned({
+        id: offer.cardId,
+        type: 'assist'
+      });
+      return React.createElement(MarketProductCard, {
+        key: offer.id,
+        dataAttrs: {
+          'data-card-shop-assist': offer.id
+        },
+        ribbon: marketPartnerRibbon(offer.cardId),
+        item: item,
+        owned: owned,
+        comingSoon: false,
+        canBuy: !owned && cp >= offer.cost && !busy,
+        disabled: purchaseProcessing,
+        onZoom: () => onZoomIcon(card ? {
+          ...card,
+          name: offer.name
+        } : item),
+        onBuy: () => openSheet({
+          item,
+          confirm: () => cardShop.onExchange(offer)
+        }),
+        detail: teaching,
+        onDetail: () => teaching && onOpenDetail(card || item, null, teaching)
+      });
+    }))));
+  })(), marketSection === 'event' && React.createElement(React.Fragment, null, !eventFlow && renderSectionTabs('event', true), React.createElement("div", {
+    ref: eventListRef,
+    className: `${SCREEN_LIST_CLASS} relative`,
+    "data-market-event-flow": eventFlow ? '' : undefined
+  }, eventFlow && React.createElement(React.Fragment, null, eventTopEl, marketExchangeError && !sheet && React.createElement(MarketNotice, null, marketExchangeError), React.createElement("div", {
+    ref: eventTabsRef,
+    "aria-hidden": "true",
+    className: "h-0"
+  }), React.createElement("div", {
+    "data-market-event-tabs-sticky": true,
+    className: "sticky top-0 z-10 pt-1",
+    style: {
+      background: 'var(--mh-bg, #0b1020)'
+    }
+  }, renderSectionTabs('event', true))), (() => {
+    const campaign = typeof rhythmEventPointCampaignAt === 'function' && !rhythmLimitedEventAt(Date.now()) ? rhythmEventPointCampaignAt(Date.now()) : null;
+    return campaign ? React.createElement(MarketNotice, {
+      tone: "info",
+      "data-event-point-campaign": true
+    }, jaWrap(`🎟️ ${campaign.name}中：公開曲のビートPが${campaign.boost}倍${Number(campaign.targetBoost) > 0 ? `(イベント曲は${campaign.targetBoost}倍)` : ''}${Number(campaign.loopBoost) > 0 ? `・演奏のクイック周回も${campaign.loopBoost}倍` : ''}（${rhythmEventJstText(Date.parse(campaign.displayEndAt || campaign.endAt))}まで）`)) : null;
+  })(), legendPassLetterAvailable && typeof onReadLegendPassLetter === 'function' && (eventTab === 'item' || eventTab === 'material') && React.createElement("button", {
+    type: "button",
+    "data-legend-pass-letter": true,
+    onClick: onReadLegendPassLetter,
+    className: "mh-button mb-2 w-full rounded-xl border border-amber-300/70 bg-amber-400/15 px-3 py-2.5 text-[13px] font-black text-amber-100 active:scale-95"
+  }, "🎫 優待パスの手紙を読む"), React.createElement("div", {
+    "data-event-point-shop": true,
+    "data-event-point-tab": eventTab,
+    className: MARKET_GRID_CLASS
+  }, (eventTab === 'item' || eventTab === 'material' || eventTab === 'furniture') && eventItemOffers.map(offer => {
+    const item = beatPointItemOf(offer);
+    const grantText = `${offer.grantAmount.toLocaleString()}${offer.unit}`;
+    const middle = offer.kind === 'diamond' ? null : ownedMiddle(ownedItemCount(ownedItems, offer.itemId), item.base ? {
+      ...item.base,
+      cost: offer.cost,
+      currency: 'beatPoint'
+    } : null, {
+      grantText
+    });
+    const passNote = offer.legendPass ? React.createElement(React.Fragment, null, React.createElement("span", {
+      "data-legend-pass-ribbon": true,
+      className: "whitespace-nowrap rounded-full bg-amber-400 px-1.5 text-[9px] font-black leading-[14px] text-slate-900"
+    }, "優待パス還元"), React.createElement("span", {
+      "data-legend-pass-offer": true,
+      className: "whitespace-nowrap text-[9px] font-bold text-slate-400 line-through tabular-nums"
+    }, offer.baseCost.toLocaleString(), "P→", offer.baseGrantAmount.toLocaleString(), offer.unit), React.createElement("span", {
+      className: "whitespace-nowrap text-[10px] max-[359px]:text-[9px] font-black text-amber-200 tabular-nums"
+    }, offer.cost.toLocaleString(), "P→", offer.grantAmount.toLocaleString(), offer.unit)) : null;
+    const lifeNoteDef = offer.legendPass ? null : lifeNoteOf(offer);
+    const lifeNote = lifeNoteDef ? React.createElement(React.Fragment, null, React.createElement("span", {
+      "data-market-life-mark": true,
+      className: `whitespace-nowrap rounded-full px-1.5 text-[9px] font-black leading-[14px] ${lifeNoteDef.tone === 'f' ? 'bg-emerald-200 text-emerald-950' : lifeNoteDef.tone === 'p' ? 'bg-pink-300 text-pink-950' : 'bg-amber-400 text-slate-900'}`
+    }, lifeNoteDef.mark), lifeNoteDef.lines.map((t, i) => React.createElement("span", {
+      key: i,
+      className: `whitespace-nowrap text-[10px] max-[359px]:text-[9px] font-bold tabular-nums ${i === 1 && lifeNoteDef.tone !== 'a' ? 'text-slate-400' : 'text-amber-200'}`
+    }, t))) : null;
+    return React.createElement(MarketProductCard, {
+      key: offer.id,
+      dataAttrs: {
+        'data-event-point-offer': offer.id,
+        ...(/^peer_/.test(String(offer.itemId || '')) ? {
+          'data-event-point-life-gift': offer.itemId
+        } : {})
+      },
+      item: item,
+      owned: false,
+      comingSoon: false,
+      noteSlot: noteSlotOn,
+      note: passNote || lifeNote,
+      canBuy: safeEventPoints >= offer.cost && !busy,
+      disabled: purchaseProcessing,
+      onZoom: () => onZoomIcon(item),
+      onBuy: () => openSheet({
+        item,
+        stackable: true,
+        countUnit: '回',
+        grantAmount: offer.grantAmount,
+        grantUnit: offer.unit,
+        confirm: count => onExchangeEventPoints ? onExchangeEventPoints(offer, count) : false
+      }),
+      middle: middle
+    });
+  }), eventTab === 'disc' && RHYTHM_EVENT_POINT_SHOP_DISC_OFFERS.map(offer => {
+    const disc = BREEDER_MARKET_ITEMS.find(item => item.id === offer.monsterId && item.type === 'disc');
+    const mon = ALL_PLAYER_MONSTERS[offer.monsterId] || null;
+    const item = {
+      id: offer.id,
+      name: offer.name,
+      emoji: '💿',
+      icon: disc?.icon,
+      type: 'disc',
+      currency: 'beatPoint',
+      cost: offer.cost
+    };
+    const soon = offer.available === false;
+    const owned = isItemOwned({
+      id: offer.monsterId,
+      type: 'disc'
+    });
+    return React.createElement(MarketProductCard, {
+      key: offer.id,
+      dataAttrs: {
+        'data-event-point-disc': offer.id
+      },
+      item: item,
+      owned: owned,
+      comingSoon: soon,
+      canBuy: !soon && !owned && safeEventPoints >= offer.cost && !busy,
+      disabled: purchaseProcessing,
+      onZoom: () => onZoomIcon(disc || item),
+      onBuy: () => openSheet({
+        item,
+        confirm: () => onExchangeEventPoints ? onExchangeEventPoints(offer, 1) : false,
+        rebirth: {
+          monsterId: offer.monsterId,
+          discIcon: disc?.icon || item.icon
+        }
+      }),
+      detail: mon,
+      onDetail: () => mon && onOpenDetail(disc || item, mon, null)
+    });
+  }), eventTab === 'assist' && RHYTHM_EVENT_POINT_SHOP_ASSIST_OFFERS.map(offer => {
+    const card = BREEDER_MARKET_ITEMS.find(item => item.id === offer.cardId && item.type === 'assist');
+    const teaching = TEACHING_CARDS.find(t => t.id === offer.cardId) || null;
+    const item = {
+      id: offer.id,
+      name: offer.name,
+      emoji: '🃏',
+      icon: card?.icon,
+      type: 'assist',
+      currency: 'beatPoint',
+      cost: offer.cost
+    };
+    const owned = isItemOwned({
+      id: offer.cardId,
+      type: 'assist'
+    });
+    return React.createElement(MarketProductCard, {
+      key: offer.id,
+      dataAttrs: {
+        'data-event-point-assist': offer.id
+      },
+      ribbon: marketPartnerRibbon(offer.cardId),
+      item: item,
+      owned: owned,
+      comingSoon: false,
+      canBuy: !owned && safeEventPoints >= offer.cost && !busy,
+      disabled: purchaseProcessing,
+      onZoom: () => onZoomIcon(card ? {
+        ...card,
+        name: offer.name
+      } : item),
+      onBuy: () => openSheet({
+        item,
+        confirm: () => onExchangeEventPoints ? onExchangeEventPoints(offer, 1) : false
+      }),
+      detail: teaching,
+      onDetail: () => teaching && onOpenDetail(card || item, null, teaching)
+    });
+  }), eventTab === 'song' && React.createElement(RhythmSongShopList, {
+    points: safeEventPoints,
+    busy: busy,
+    disabled: purchaseProcessing,
+    openSheet: openSheet,
+    onExchange: onExchangeEventPoints,
+    onZoomIcon: onZoomIcon
+  }), eventTab === 'monsuc' && typeof MonsucShopList === 'function' && React.createElement(MonsucShopList, {
+    points: safeEventPoints,
+    busy: busy,
+    disabled: purchaseProcessing,
+    openSheet: openSheet,
+    onExchange: onExchangeEventPoints
+  }), eventTab === 'stamp' && React.createElement(MultiStampShopList, {
+    points: safeEventPoints,
+    busy: busy,
+    disabled: purchaseProcessing,
+    openSheet: openSheet,
+    onExchange: onExchangeEventPoints,
+    onZoomIcon: onZoomIcon
+  }), eventTab === 'costume' && RHYTHM_EVENT_POINT_SHOP_COSTUME_OFFERS.filter(offer => offer.available !== false).map(offer => {
+    const costume = assistantCostumeById(offer.costumeId);
+    const who = assistantById(offer.assistantId);
+    const item = {
+      id: offer.costumeId,
+      name: offer.name,
+      emoji: '👗',
+      icon: costume?.icon,
+      type: 'costume',
+      currency: 'beatPoint',
+      cost: offer.cost,
+      desc: `${who?.name || ''}の着替え。${costume?.desc || ''}`
+    };
+    const owned = isItemOwned({
+      id: offer.costumeId,
+      type: 'costume'
+    });
+    return React.createElement(MarketProductCard, {
+      key: offer.id,
+      dataAttrs: {
+        'data-event-point-costume': offer.id
+      },
+      previewIcon: previewIcon,
+      item: item,
+      owned: owned,
+      comingSoon: false,
+      canBuy: !owned && safeEventPoints >= offer.cost && !busy,
+      disabled: purchaseProcessing,
+      onZoom: () => onZoomIcon(item),
+      onBuy: () => openSheet({
+        item,
+        confirm: () => onExchangeEventPoints ? onExchangeEventPoints(offer, 1) : false
+      }),
+      middle: item.desc ? React.createElement(MarketDetailChip, {
+        label: `${offer.name}の説明を見る`,
+        onClick: () => onOpenItemDetail(item)
+      }) : null
+    });
+  }), eventTab === 'icon' && RHYTHM_EVENT_POINT_SHOP_ICON_OFFERS.filter(offer => offer.available !== false).map(offer => {
+    const members = offer.memberIds.map(id => BREEDER_MARKET_ITEMS.find(m => m.id === id)).filter(Boolean);
+    const item = {
+      ...members[0],
+      name: offer.name,
+      groupMembers: members,
+      groupId: offer.groupId,
+      type: 'icon',
+      currency: 'beatPoint',
+      cost: offer.cost
+    };
+    const owned = isItemOwned({
+      id: members[0]?.id,
+      type: 'icon'
+    });
+    return React.createElement(MarketProductCard, {
+      key: offer.id,
+      dataAttrs: {
+        'data-event-point-icon': offer.id
+      },
+      previewIcon: previewIcon,
+      item: item,
+      owned: owned,
+      comingSoon: false,
+      canBuy: !owned && safeEventPoints >= offer.cost && !busy,
+      disabled: purchaseProcessing,
+      onZoom: () => onZoomIcon(item),
+      onBuy: () => openSheet({
+        item,
+        confirm: () => onExchangeEventPoints ? onExchangeEventPoints(offer, 1) : false
+      }),
+      middle: React.createElement(MarketDetailChip, {
+        label: `${item.name}の中身を見る`,
+        onClick: () => onOpenItemDetail(item)
+      })
+    });
+  }), eventTab === 'frame' && RHYTHM_EVENT_POINT_SHOP_FRAME_OFFERS.map(offer => {
+    const frame = profileFrameById(offer.frameId);
+    const item = {
+      id: offer.frameId,
+      name: offer.name,
+      emoji: '🖼️',
+      type: 'frame',
+      currency: 'beatPoint',
+      cost: offer.cost,
+      desc: frame?.desc || ''
+    };
+    const owned = isItemOwned({
+      id: offer.frameId,
+      type: 'frame'
+    });
+    const frameCondition = frameConditionOf ? frameConditionOf(offer.frameId, 'beatPoint') : null;
+    const frameLocked = !!frameCondition && !frameCondition.met && !owned;
+    const detailItem = frameCondition ? {
+      ...item,
+      frameCondition
+    } : item;
+    return React.createElement(MarketProductCard, {
+      key: offer.id,
+      dataAttrs: {
+        'data-event-point-frame': offer.id
+      },
+      previewIcon: previewIcon,
+      item: item,
+      owned: owned,
+      comingSoon: frameLocked,
+      comingSoonLabel: frameLocked ? profileFrameConditionShort(frame, 'beatPoint') || '条件を達成すると買えます' : undefined,
+      canBuy: !owned && !frameLocked && safeEventPoints >= offer.cost && !busy,
+      disabled: purchaseProcessing,
+      onZoom: () => onZoomIcon(item),
+      onBuy: () => openSheet({
+        item,
+        confirm: () => onExchangeEventPoints ? onExchangeEventPoints(offer, 1) : false
+      }),
+      middle: item.desc || frameCondition ? React.createElement(MarketDetailChip, {
+        label: `${offer.name}の説明を見る`,
+        onClick: () => onOpenItemDetail(detailItem)
+      }) : null
+    });
+  }), eventTab === 'disc' && RHYTHM_EVENT_POINT_SHOP_COMING_SOON.map(offer => {
+    const disc = BREEDER_MARKET_ITEMS.find(item => item.id === offer.monsterId && item.type === 'disc');
+    const item = {
+      id: offer.id,
+      name: offer.name,
+      emoji: '💿',
+      icon: disc?.icon,
+      type: 'disc',
+      currency: 'beatPoint',
+      cost: offer.cost
+    };
+    return React.createElement(MarketProductCard, {
+      key: offer.id,
+      dataAttrs: {
+        'data-event-point-coming-soon': offer.id
+      },
+      item: item,
+      comingSoon: true,
+      comingSoonLabel: "先行公開予定",
+      onZoom: () => onZoomIcon(disc || item),
+      detail: disc && onOpenUpcomingDetail ? disc : null,
+      onDetail: () => disc && onOpenUpcomingDetail && onOpenUpcomingDetail(disc)
+    });
+  })))), sheet && React.createElement(MarketPurchaseSheet, {
+    item: sheet.item,
+    balance: balanceOf(marketCurrencyOf(sheet.item)),
+    stackable: !!sheet.stackable,
+    countUnit: sheet.countUnit || '個',
+    grantAmount: sheet.grantAmount || 0,
+    grantUnit: sheet.grantUnit || '',
+    quantity: sheetQuantity,
+    onQuantity: setSheetQuantity,
+    pending: sheetPending || purchaseProcessing,
+    error: marketExchangeError,
+    onConfirm: confirmSheet,
+    onCancel: closeSheet
+  }), rebirth && React.createElement(DiscRebirthFx, {
+    mon: ALL_PLAYER_MONSTERS[rebirth.monsterId],
+    discIcon: rebirth.discIcon,
+    onClose: () => setRebirth(null)
+  }));
+}
 function RhythmAchievementPanel({
   rows,
   who = 'self'

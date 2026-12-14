@@ -876,7 +876,7 @@ const BeatQuestPlayBack = ({ quest }) => {
   const b = st && st.battle;
   if (!b) return null;
   const now = beatQuestTurnNow(b) || { i: 0 };
-  const pred = !quest.foe && quest.techId && b.members[now.i] ? beatQuestPredictAlly(b, now.i, beatQuestTechById(b.members[now.i].sp, quest.techId)) : null;
+  const pred = !quest.foe && quest.techId && b.members[now.i] ? beatQuestPredictAlly(b, now.i, beatQuestTechById(b.members[now.i].sp, quest.techId, b.members[now.i])) : null;
   const wide = useBeatQuestWideView();
   const fp = quest.foe ? beatQuestPredictFoe(b) : null;
   const heroes = !quest.foe ? [now.i] : fp && fp.target === 'one' ? [fp.aim] : b.members.map((m, i) => (m.hp > 0 ? i : -1)).filter((i) => i >= 0);
@@ -1128,8 +1128,8 @@ const beatQuestHabitText = (habit) => ({
 const beatQuestGutsText = () => `使うと減り、ターンごとに${BEAT_QUEST_GUTS_REGEN}戻る`;
 const BEAT_QUEST_STARS_TEXT = Object.freeze(['', '技の譜面がやさしめ', '技の譜面がふつう', '技の譜面が1番難しい']);
 const BeatQuestTechInfo = ({ t, lv, on, full, onToggle }) => {
-  const need = BEAT_QUEST_RANK_LV[t.rank] || 99, learned = lv >= need, sel = on.includes(t.id), stars = beatQuestTechStars(t);
-  const label = !learned ? `Lv.${need} で覚える` : sel ? (on.length > 1 ? '外す' : '最後の1つ') : full ? '外してから付ける' : '付ける';
+  const sel = on.includes(t.id), stars = beatQuestTechStars(t); // 技はレベルで覚えない(r1213-001 追記1・2)
+  const label = sel ? (on.length > 1 ? '外す' : '最後の1つ') : full ? '外してから付ける' : '付ける';
   return (
     <div data-beat-quest-tech-info className="info">
       <p className="nm"><b>{t.name}</b><i>{'★'.repeat(stars)}</i></p>
@@ -1139,7 +1139,7 @@ const BeatQuestTechInfo = ({ t, lv, on, full, onToggle }) => {
         <dt>ガッツ</dt><dd><b className="num">{beatQuestTechCost(t)}</b>{beatQuestGutsText()}</dd>
         <dt>{'★'.repeat(stars)}</dt><dd>{BEAT_QUEST_STARS_TEXT[stars] || ''}</dd>
       </dl>
-      <PlateButton thin data-beat-quest-tech-toggle disabled={!learned || (sel && on.length <= 1) || (!sel && full)} onClick={() => onToggle(t)}>{label}</PlateButton>
+      <PlateButton thin data-beat-quest-tech-toggle disabled={(sel && on.length <= 1) || (!sel && full)} onClick={() => onToggle(t)}>{label}</PlateButton>
     </div>
   );
 };
@@ -1172,11 +1172,11 @@ const BeatQuestTechSheet = ({ party, onClose }) => {
         <p className="cnt">付けた技 {on.length} / {BEAT_QUEST_TECH_MAX}</p>
         <div className="mhqb-techs">
           {all.map((t) => {
-            const need = BEAT_QUEST_RANK_LV[t.rank] || 99, learned = lv >= need, sel = on.includes(t.id);
+            const sel = on.includes(t.id);
             return (
-              <button key={t.id} type="button" className={`mhqb-tech${learned ? '' : ' locked'}${focus && focus.id === t.id ? ' look' : ''}`} aria-pressed={sel} onClick={() => setFocusId(t.id)}>
+              <button key={t.id} type="button" className={`mhqb-tech${focus && focus.id === t.id ? ' look' : ''}`} aria-pressed={sel} onClick={() => setFocusId(t.id)}>
                 <b>{t.name}</b>
-                <small><i>{'★'.repeat(beatQuestTechStars(t))}</i>{learned ? <>威力 {t.power}・{BEAT_QUEST_HABIT_NAME[t.habit] || ''}</> : `Lv.${need} で覚える`}</small>
+                <small><i>{'★'.repeat(beatQuestTechStars(t))}</i><>威力 {t.power}・{BEAT_QUEST_HABIT_NAME[t.habit] || ''}</></small>
               </button>
             );
           })}
@@ -1197,7 +1197,7 @@ const BeatQuestBattle = ({ st, onBack, onPlay }) => {
   const gutsOf = (m) => (Number.isFinite(m.guts) ? m.guts : BEAT_QUEST_GUTS_MAX);
   const canUse = (m, t) => !!t && beatQuestTechCost(t) <= gutsOf(m);
   React.useEffect(() => {
-    const list = mem0 ? mem0.techs.map((id) => beatQuestTechById(mem0.sp, id)).filter(Boolean) : [];
+    const list = mem0 ? mem0.techs.map((id) => beatQuestTechById(mem0.sp, id, mem0)).filter(Boolean) : [];
     const k = list.findIndex((t) => canUse(mem0, t)); setPick(k >= 0 ? k : list.length); // 使える技が無ければ「ガッツをためる」
   }, [now && now.who, now && now.i, b.round, b.log.length]);
   const diffId = BEAT_QUEST_TIER_DIFF[b.tier] || 'HARD';
@@ -1223,7 +1223,7 @@ const BeatQuestBattle = ({ st, onBack, onPlay }) => {
   const mem = now && now.who === 'ally' ? b.members[now.i] : null;
   const full = !!(st.gear && st.gear.items.length >= BEAT_QUEST_GEAR_MAX);
   const [gearOpen, setGearOpen] = React.useState(false);
-  const techs = mem ? mem.techs.map((id) => beatQuestTechById(mem.sp, id)).filter(Boolean) : [];
+  const techs = mem ? mem.techs.map((id) => beatQuestTechById(mem.sp, id, mem)).filter(Boolean) : [];
   const restK = techs.length, resting = !!mem && pick === restK, picked = mem && !resting ? techs[pick] || null : null;
   const pred = mem && picked ? beatQuestPredictAlly(b, now.i, picked) : null;
   const foeTech = now && now.who === 'foe' ? beatQuestFoeTechNow(b) : null;
