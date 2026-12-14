@@ -877,7 +877,7 @@ const crashTrailSample = () => {
 };
 const CRASH_TRAIL_CHARS = 1500;
 try {
-  if (typeof window !== 'undefined' && Array.isArray(window.__mhMemHeldLate)) for (const [name, f] of window.__mhMemHeldLate) MEM_HELD.add(name, f);
+  if (typeof window !== 'undefined' && Array.isArray(window.__mhMemHeldLate)) for (const [name, f, opts] of window.__mhMemHeldLate) MEM_HELD.add(name, f, opts);
 } catch (e) {}
 const crashTrailText = v => typeof v === 'string' ? v.slice(0, CRASH_TRAIL_CHARS) : '';
 const crashWatchBuild = () => {
@@ -986,11 +986,18 @@ const CRASH_WATCH = (() => {
       const s = String(screen || ''),
         m = String(mode || '');
       if (s === state.screen && m === state.mode) return;
+      const screenChanged = s !== state.screen;
       state.screen = s;
       state.mode = m;
       state.mem = crashWatchMem();
       stepNow();
       if (state.open) save();
+      if (screenChanged && typeof setTimeout === 'function' && typeof MEM_HELD !== 'undefined') {
+        const t = setTimeout(() => {
+          if (state.screen === s) MEM_HELD.enter(s);
+        }, 1500);
+        if (t && typeof t.unref === 'function') t.unref();
+      }
     },
     song: id => {
       const s = String(id || '').slice(0, 60);

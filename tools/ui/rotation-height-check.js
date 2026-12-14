@@ -61,7 +61,6 @@ const REVIEWED = {
   ...Object.fromEntries([9, 10, 11, 12, 13, 14].map((i) => [`71-screen-battle.jsx|portal|${i}`, 'outside バトル'])),
   '56-assistant-life-friend.jsx|portal|1': 'outside フレンドのプロフィールの「🏘 家へ遊びに行く」(75-screen-friends.jsx。gameState が FRIENDS のときだけ。#5037・2026-11-08 レフェリーくんが確かめた)',
   '77-screen-rhythm-multi.jsx|portal|1': 'outside HOME の招待の帯(RhythmInviteHomeBar。gameState が HOME のときだけ出す。回すのはモンヒロビートの中だけ・2026-11-07 テンポが確かめた)',
-  // ビートクエストの遊び方の案内で、最初のノーツの所に出す吹き出し(#9923 で足した・document.body へ直に出す)。演奏の中で出るので、横向きボタンで回したときの置き方がまだ無い
   '84-screen-card-battle.jsx|portal|1': 'outside MFバトルカード', '84-screen-card-battle.jsx|portal|2': 'outside MFバトルカード', '84-screen-card-battle.jsx|portal|3': 'outside MFバトルカード',
 };
 

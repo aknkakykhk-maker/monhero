@@ -572,5 +572,40 @@
   "w": 240,
   "h": 240,
   "where": "ビートクエストの地図の修行の場(40〜56px で出す)"
+ },
+ "images/story-bg/bq2_map_harbor.jpg": {
+  "src": "48551dca3a843eeb",
+  "out": "images/small-art/story-bg/bq2_map_harbor.jpg",
+  "w": 720,
+  "h": 720,
+  "where": "ビートクエスト第2章の物語の地図の地・クエストの画面の物語の札"
+ },
+ "images/story-bg/bq2_spot_breakwater.jpg": {
+  "src": "2ddb12d592a5aa2b",
+  "out": "images/small-art/story-bg/bq2_spot_breakwater.jpg",
+  "w": 240,
+  "h": 240,
+  "where": "ビートクエスト第2章の地図の修行の場(40〜56px で出す)"
+ },
+ "images/story-bg/bq2_spot_pier_back.jpg": {
+  "src": "f01b75111e5ccd02",
+  "out": "images/small-art/story-bg/bq2_spot_pier_back.jpg",
+  "w": 240,
+  "h": 240,
+  "where": "ビートクエスト第2章の地図の修行の場(40〜56px で出す)"
+ },
+ "images/story-bg/bq2_spot_night_reef.jpg": {
+  "src": "499d16bcaa982eca",
+  "out": "images/small-art/story-bg/bq2_spot_night_reef.jpg",
+  "w": 240,
+  "h": 240,
+  "where": "ビートクエスト第2章の地図の修行の場(40〜56px で出す)"
+ },
+ "images/story-bg/bq2_spot_undersea_cave.jpg": {
+  "src": "3a9f7f0c2c40cea1",
+  "out": "images/small-art/story-bg/bq2_spot_undersea_cave.jpg",
+  "w": 240,
+  "h": 240,
+  "where": "ビートクエスト第2章の地図の修行の場(40〜56px で出す)"
  }
 }
