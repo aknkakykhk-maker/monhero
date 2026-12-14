@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: 309e618418f6ebab
+// generated-sha256: 476cc318a66fe90c
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -75943,6 +75943,8 @@ function RhythmMultiScreenBody({ profile, songs, difficultiesOf, difficultyList,
               </section>
             )}
             <div className={`grid gap-2 ${ms.multi ? 'grid-cols-2' : 'grid-cols-1'}`}>
+              {/* ビートクエスト(見る印の端末だけ・本体が onHub を渡す): ボタンの並びの先頭(社長 12/13)。印が無い端末は今の並びのまま */}
+              {ms.multi && ms.onDungeon && ms.onHub && typeof RhythmBeatHubTile === 'function' ? <RhythmBeatHubTile onHub={ms.onHub} /> : null}
               {/* ソロ: いつもの曲えらびへ */}
               <button data-rhythm-mode-solo type="button" onClick={ms.onSolo}
                 className="mhms-card mhms-in flex min-h-[58px] min-w-0 flex-col items-start justify-center gap-1 bg-gradient-to-br from-yellow-200 via-amber-300 to-orange-400 px-3 text-left text-slate-950 active:scale-[.97] landscape:min-h-[76px] landscape:flex-row landscape:items-center landscape:gap-2" style={{ animationDelay: '.05s' }}>
@@ -75966,7 +75968,8 @@ function RhythmMultiScreenBody({ profile, songs, difficultiesOf, difficultyList,
               </button>}
               {/* ビートダンジョン(2026-12-10): ダンジョンと無限回廊の2枚。公開の印かデバッグの見る印のときだけ(本体が onDungeon を渡す) */}
               {/* ビートクエスト(2026-12-11 段1・r1211-022): 見る印の端末だけ、2枚を「ビートダンジョン」1枚にまとめる(本体が onHub を渡す) */}
-              {ms.multi && ms.onDungeon && ms.onHub && typeof RhythmBeatHubTile === 'function' ? <RhythmBeatHubTile onHub={ms.onHub} />
+              {/* 見る印の端末は、ビートクエストの帯をいちばん上に出す(社長 12/13「ビートクエストを1番上にして、その下にソロライブとか」)ので、ここには出さない */}
+              {ms.multi && ms.onDungeon && ms.onHub && typeof RhythmBeatHubTile === 'function' ? null
                 : ms.multi && ms.onDungeon && typeof RhythmDungeonModeTiles === 'function' && <RhythmDungeonModeTiles onDungeon={ms.onDungeon} onEndless={ms.onEndless} />}
               {/* プライベートルーム: 友だちと遊ぶ。作成と、コードを入れての入室は、押すと開くシートへ(2026-10-07・「ダサいので一新して」) */}
               {ms.multi && <button data-rhythm-mode-private data-rhythm-mode-private-open type="button" onClick={() => { setMessage(''); setPrivateOpen(true); }}
