@@ -2236,7 +2236,7 @@ const beatQuestFxRarityName = t => ({
   R: 'エピック',
   L: '伝説'
 })[t && t.rarity] || 'ふつう';
-const beatQuestFxNumText = e => `${Number.isInteger(e.v) ? e.v : e.v.toFixed(1)}${e.u}`;
+const beatQuestFxNumText = e => `${Math.round(e.v)}${e.u}`;
 const BeatQuestFxChips = ({
   fx
 }) => React.createElement("span", {
@@ -2558,7 +2558,11 @@ const BeatQuestBattle = ({
   }, React.createElement(BeatQuestFlames, {
     n: beatQuestHateFlames(mem.sp, t),
     size: 9
-  }))), React.createElement("small", {
+  }))), React.createElement(BeatQuestFxChips, {
+    fx: beatQuestTechEffects(t, {
+      sp: mem.sp
+    })
+  }), React.createElement("small", {
     className: "ds"
   }, beatQuestHabitText(t.habit)))), React.createElement("button", {
     type: "button",

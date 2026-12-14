@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: be4dfa7de1a1ee7e
+// source-sha256: ef4280a8d4c3688a
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -83440,7 +83440,7 @@ const beatQuestFxRarityName = t => ({
   R: 'エピック',
   L: '伝説'
 })[t && t.rarity] || 'ふつう';
-const beatQuestFxNumText = e => `${Number.isInteger(e.v) ? e.v : e.v.toFixed(1)}${e.u}`;
+const beatQuestFxNumText = e => `${Math.round(e.v)}${e.u}`;
 const BeatQuestFxChips = ({
   fx
 }) => React.createElement("span", {
@@ -83762,7 +83762,11 @@ const BeatQuestBattle = ({
   }, React.createElement(BeatQuestFlames, {
     n: beatQuestHateFlames(mem.sp, t),
     size: 9
-  }))), React.createElement("small", {
+  }))), React.createElement(BeatQuestFxChips, {
+    fx: beatQuestTechEffects(t, {
+      sp: mem.sp
+    })
+  }), React.createElement("small", {
     className: "ds"
   }, beatQuestHabitText(t.habit)))), React.createElement("button", {
     type: "button",
