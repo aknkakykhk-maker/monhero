@@ -24,6 +24,9 @@ const DROPWPN = args.includes('--drop-weapon'); // 倒した敵の専用武器�
 const FOE = argOf('--foe', ''); // 1戦目の敵の種族(例 Eiki)。手下戦の曲を撮るとき
 // --mock <file.js> … 「選ぶ/予告」の止め絵を撮る直前に、その JS をページで走らせる(ボタンの見た目の案を並べるため。ゲームの中身は変えない)
 const MOCK = argOf('--mock', '') ? fs.readFileSync(path.resolve(argOf('--mock', '')), 'utf8') : '';
+// --sheet-mock a.js,b.js … --sheet-weapons と一緒に: 武器ありの技セットの窓を、その JS を走らせてから案ごとに撮る(tech-sheet-wmain-<名前>)。--sheet-rarity N|U|R|L … メイン武器のレア度(既定 R)
+const SHEET_MOCKS = String(argOf('--sheet-mock', '')).split(',').filter(Boolean).map((f) => [path.basename(f, '.js'), fs.readFileSync(path.resolve(f), 'utf8')]);
+const SHEET_RARITY = argOf('--sheet-rarity', 'R');
 const SHEET = args.includes('--sheet') || args.includes('--sheet-weapons'), MASU = args.includes('--masu'), GEAR = args.includes('--gear'); // --gear … 見本の装備を置き、装備の窓を撮る // --masu … 撮るブラウザに育てたマスモン2体を置き、選ぶ窓で連れてくる // クエストの画面と技の付け替えの窓も撮る
 const RUN = args.includes('--run'), TURNS = Number(argOf('--turns', RUN ? 80 : 4)), VIDEO = args.includes('--video');
 const PARTY = String(argOf('--party', '')).split(',').filter(Boolean); // 例 Jack,Pandora,Mocchi(撮るブラウザの中だけの隊員)
@@ -167,12 +170,13 @@ const HANDS = ([from, notesIn]) => {
         if (SHEETWS) {
           const put = (mode) => page.evaluate((md) => {
             const s0 = BEAT_QUEST_STORE.get(); const m0 = s0.party.members[0]; const key = beatQuestMemberKey(m0);
-            const w1 = beatQuestWeaponMake({ uid: 'shotmain', sp: m0.sp, form: 'bow', rarity: 'R' }, () => 0), w2 = beatQuestWeaponMake({ uid: 'shotsub', sp: m0.sp, form: 'staff', rarity: 'U' }, () => 0);
+            const w1 = beatQuestWeaponMake({ uid: 'shotmain', sp: m0.sp, form: 'bow', rarity: md.r }, () => 0), w2 = beatQuestWeaponMake({ uid: 'shotsub', sp: m0.sp, form: 'staff', rarity: 'U' }, () => 0);
             const items = [...((s0.weapons && s0.weapons.items) || []).filter((w) => !/^shot/.test(w.uid)), w1, w2];
-            return BEAT_QUEST_STORE.update(() => ({ weapons: { ...(s0.weapons || {}), items }, wield: { ...(s0.wield || {}), [key]: w1.uid }, wsub: { ...(s0.wsub || {}), [key]: md === 'sub' ? [{ u: w2.uid, s: 'u' }] : [] } }));
-          }, mode);
+            return BEAT_QUEST_STORE.update(() => ({ weapons: { ...(s0.weapons || {}), items }, wield: { ...(s0.wield || {}), [key]: w1.uid }, wsub: { ...(s0.wsub || {}), [key]: md.m === 'sub' ? [{ u: w2.uid, s: 'u' }] : [] } }));
+          }, { m: mode, r: SHEET_RARITY });
           const toEnd = () => page.evaluate(() => { const t = document.querySelector('[data-beat-quest-tech-sheet] .mhqb-techs'); let el = t; while (el && !(el.scrollHeight > el.clientHeight + 4 && /auto|scroll/.test(getComputedStyle(el).overflowY))) el = el.parentElement; if (el) el.scrollTop = el.scrollHeight; });
           await put('main'); await page.waitForTimeout(500); await shot(page, 'tech-sheet-wmain', 0, true);
+          for (const [nm, js] of SHEET_MOCKS) { await page.evaluate(js); await page.waitForTimeout(400); await shot(page, `tech-sheet-wmain-${nm}`, 0, true); await page.evaluate(() => { const c = document.querySelector('[data-beat-quest-tech-sheet] .cnt'); if (c) c.scrollIntoView({ block: 'start' }); }); await page.waitForTimeout(300); await shot(page, `tech-sheet-wmain-${nm}-cards`, 0, true); }
           await toEnd(); await page.waitForTimeout(300); await shot(page, 'tech-sheet-wmain-end', 0, true);
           await put('sub'); await page.waitForTimeout(500); await shot(page, 'tech-sheet-wsub', 0, true);
           await toEnd(); await page.waitForTimeout(300); await shot(page, 'tech-sheet-wsub-end', 0, true);
