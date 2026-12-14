@@ -14672,9 +14672,9 @@ const BEAT_QUEST_STORY_BGM = Object.freeze({
   boss: 'melo_against_my_own_shadow', // ボスの前
   farewell: 'melo_matane_no_atode', // 別れ・さみしい
   festival: 'melo_coconatsu', // 祭り
-  sea: 'kaze_ga_soyogu', // 第2章第10話 歌が戻る行「海の旋律」(社長「今ある素材でつくって」→ 今ある曲から、やわらかく海風の合う曲)
+  sea: 'kaze_ga_soyogu', // 第2章第10話 歌が戻る行「海の旋律」= 風がそよぐ場所(正式・2026-12-14 社長「曲は新規で作らないで、ありもので雰囲気に合うやつを」。霧が晴れて海風に乗って歌が港じゅうに届く場面に、やわらかな海風のオリジナル曲)
 });
-// '<海の旋律・仮>' … 第2章第10話の歌が戻る行。今ある曲「風がそよぐ場所」を鳴らす
+// '<海の旋律・仮>' … 第2章第10話の歌が戻る行(台本の書き方のまま)。正式に今ある曲「風がそよぐ場所」を鳴らす(物語の曲は新しく作らない・社長 12/14)
 const BEAT_QUEST_STORY_BGM_HOLD = Object.freeze({ default: 'plaza', '<静かな曲・仮>': 'calm', '<祭りの曲・仮>': 'festival', '<海の旋律・仮>': 'sea' });
 // 話ごとの [始まりの色, 終わりの色]
 // 話の番号は章をまたいだ通し番号(第1章 1〜10・第2章 11〜20。物語の進み具合 mh_beat_quest_story_v1 の番号と同じ)
