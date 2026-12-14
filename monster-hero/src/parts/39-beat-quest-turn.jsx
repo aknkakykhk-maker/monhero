@@ -905,7 +905,7 @@ const beatQuestLessonOf = (st) => {
 //   cheer … 生きている全員の次の攻撃 ×(1 + 0.3 × 効き目)/ guard … 次に受ける攻撃の防御 ×(1 + 効き目)
 const BEAT_QUEST_SUPPORT = Object.freeze({ heal: 0.3, guts: 40, cheer: 0.3, guard: 1 });
 const beatQuestSupportOf = (t) => (t && ({ heal: 'heal', guts: 'guts', buff: 'cheer', guard: 'guard' })[beatQuestTechSort(t)]) || ''; // 種類の表(BEAT_QUEST_TECH_KINDS)から
-// 防ぐ番の「何もしない」(モンヒロバトルの緊急回復と同じ考え方): 倒れた子も入れて全員の体力とガッツを最大の10%ずつ戻す。敵の攻撃は防御なし(×0.3)で受ける
+// 防ぐ番の「何もしない」(モンヒロバトルの緊急回復と同じ考え方): 生きている子の体力とガッツを最大の10%ずつ戻す(倒れた子は起き上がらない・社長 12/14)。敵の攻撃は防御なし(×0.3)で受ける
 const BEAT_QUEST_IDLE = Object.freeze({ hp: 0.1, guts: 0.1 });
 // 支援・回復のわざを1つ使う(st を書き換える)。記録は k: 'heal'(sup に種類)で残す(熟練もたまる)
 const beatQuestSupportApply = (st, i, t, p) => {
@@ -996,7 +996,7 @@ const beatQuestTurnApply = (st0, perf, techId, act = null) => {
     let pre = '';
     if (act && act.idle) {
       const I = BEAT_QUEST_IDLE; let hp = 0;
-      st.members.forEach((x) => { const h = Math.min(x.hpMax - x.hp, Math.round(x.hpMax * I.hp)); x.hp += h; hp += h; if (Number.isFinite(x.guts)) x.guts = Math.min(BEAT_QUEST_GUTS_MAX, x.guts + Math.round(BEAT_QUEST_GUTS_MAX * I.guts)); });
+      st.members.forEach((x) => { if (!(x.hp > 0)) return; const h = Math.min(x.hpMax - x.hp, Math.round(x.hpMax * I.hp)); x.hp += h; hp += h; if (Number.isFinite(x.guts)) x.guts = Math.min(BEAT_QUEST_GUTS_MAX, x.guts + Math.round(BEAT_QUEST_GUTS_MAX * I.guts)); });
       st.log.push({ k: 'idle', v: hp, g: Math.round(BEAT_QUEST_GUTS_MAX * I.guts) }); pre = 'idle';
     } else if (act && Number.isInteger(act.i) && st.members[act.i] && st.members[act.i].hp > 0) {
       const am = st.members[act.i], at = beatQuestTechById(am.sp, act.techId, am);

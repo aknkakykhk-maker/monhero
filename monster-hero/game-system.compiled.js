@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 24777fd27719e39c
+// source-sha256: 286085b665b32b27
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -79546,6 +79546,7 @@ const beatQuestTurnApply = (st0, perf, techId, act = null) => {
       const I = BEAT_QUEST_IDLE;
       let hp = 0;
       st.members.forEach(x => {
+        if (!(x.hp > 0)) return;
         const h = Math.min(x.hpMax - x.hp, Math.round(x.hpMax * I.hp));
         x.hp += h;
         hp += h;

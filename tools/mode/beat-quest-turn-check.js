@@ -558,7 +558,7 @@ ok('計算の部品は保存に触れない', !/storeSet|storeGet|localStorage/.
   const a = Q.beatQuestTurnApply(st, 0, null, { idle: true }), b0 = Q.beatQuestTurnApply(st, 0, null);
   const li = a.log[a.log.length - 2], lf = a.log[a.log.length - 1];
   ok('何もしない: 記録は idle → 敵の攻撃(pre: idle・防いだ 0%)', li && li.k === 'idle' && lf.k === 'foe' && lf.pre === 'idle' && lf.rate === 0);
-  ok('何もしない: 倒れた子も入れて全員の体力が最大の10%ずつ戻る(そのあと敵の攻撃)', li.v === Math.round(st.members[0].hpMax * 0.1) + Math.round(st.members[1].hpMax * 0.1) + Math.min(st.members[2].hpMax - st.members[2].hp, Math.round(st.members[2].hpMax * 0.1)), `${li.v}`);
+  ok('何もしない: 生きている子の体力が最大の10%ずつ戻る・倒れた子は起き上がらない', li.v === Math.round(st.members[0].hpMax * 0.1) + Math.min(st.members[2].hpMax - st.members[2].hp, Math.round(st.members[2].hpMax * 0.1)) && a.members[1].hp === 0, `${li.v}`);
   ok('何もしない: ガッツは +10(最大の10%)', a.members[2].guts >= 60);
   // 全体の技は生きている子の平均で記録するので、起き上がった子のぶん数がずれる(1〜2 の差)。1体ぶんの受け方は同じ
   ok('何もしない: 受けるダメージは叩かなかった時(成績0%の防御)と同じ', Math.abs(lf.v - b0.log[b0.log.length - 1].v) <= 3, `${lf.v} / ${b0.log[b0.log.length - 1].v}`);
