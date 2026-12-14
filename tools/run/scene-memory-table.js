@@ -41,7 +41,7 @@ const writeMd = (outPath, files) => {
       const a = s.before || {}, b = s.inside || {}, c = s.after || {}, p = s.peak || {};
       const name = SCENE_NAMES[s.key] || s.key;
       if (s.error && !s.inside) { L.push(`| ${name} | 測れなかった: ${String(s.error).slice(0, 80)} | | | | | | | | | | |`); continue; }
-      L.push(`| ${name}${s.crashed ? ' ★落ちた' : ''} | ${v(a.rendNoBuf)} → **${v(b.rendNoBuf)}** (${v(p.rendNoBuf)}) → ${v(c.rendNoBuf)}(残り ${d(a.rendNoBuf, c.rendNoBuf)}) | ${v(b.all)} (${v(p.all)}) | ${v(b.js)} | ${v(b.nodes)} (${v(p.nodes)}) | ${v(b.img)} (${v(p.img)}) | ${v(b.tile)} | ${v(b.gpuP)} | ${v(b.abN)}本 ${v(b.abMB)} | ${v(b.imgN)} / ${v(b.imLive)} | ${v(b.canvas)}・${v(b.canvasMP)} | ${v(b.heldMB)} (${v(p.heldMB)}) |`);
+      L.push(`| ${name}${s.crashed ? ' ★落ちた' : ''} | ${v(a.rendNoBuf)} → **${v(b.rendNoBuf)}** (${v(p.rendNoBuf)}) → ${v(c.rendNoBuf)}(残り ${d(a.rendNoBuf, c.rendNoBuf)}${s.afterAtHome === false ? '・※HOME へ戻れず' : ''}) | ${v(b.all)} (${v(p.all)}) | ${v(b.js)} | ${v(b.nodes)} (${v(p.nodes)}) | ${v(b.img)} (${v(p.img)}) | ${v(b.tile)} | ${v(b.gpuP)} | ${v(b.abN)}本 ${v(b.abMB)} | ${v(b.imgN)} / ${v(b.imLive)} | ${v(b.canvas)}・${v(b.canvasMP)} | ${v(b.heldMB)} (${v(p.heldMB)}) |`);
     }
     L.push('', '### 持ち物(MEM_HELD)の内訳(MB・場面の終わり → 戻った後)', '');
     const names = [...new Set(run.scenes.flatMap((s) => [...((s.inside || {}).held || []), ...((s.after || {}).held || [])].map((x) => x.name)))];
@@ -358,8 +358,11 @@ const measureScene = async (key, server) => {
     if (FX) out.fx = await page.evaluate(`(${FX_SURVEY})()`).catch((e) => ({ error: String(e.message).slice(0, 100) }));
     out.inside = key === 'quest' && out.battle ? out.battle : await sample(true);
     out.peak = { ...peak };
+    // 演奏は「やめる」で曲えらびへ抜けてから HOME へ(goHome の押し方では演奏の画面から出られなかった・2026-12-14 に気づいた)
+    if (key === 'play') { for (let k = 0; k < 5; k++) { await clickSel('[data-rhythm-pause]'); if (await waitSel('[data-rhythm-pause-menu]', 1500)) break; } await clickSel('[data-rhythm-pause-exit]'); await page.waitForTimeout(2500); await closeAll(); }
     await goHome(); await page.waitForTimeout(5000);
     out.after = await sample(true);
+    out.afterAtHome = await atHome(); // HOME へ戻れたか(戻れていなければ「戻った後」は場面の中の値)
   } catch (e) { out.error = String(e.message).split('\n')[0].slice(0, 200); await stopTicks(); if (!out.inside && !crashed) out.inside = await sample(true).catch(() => null); out.peak = { ...peak }; }
   out.crashed = crashed;
   await browser.close().catch(() => {});
