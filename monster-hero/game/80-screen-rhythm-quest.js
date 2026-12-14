@@ -113,7 +113,8 @@ const BEAT_QUEST_STORE = (() => {
     weekly: null,
     forge: null,
     last: null,
-    battle: null
+    battle: null,
+    ...beatQuestWeaponState(null, null, null, null)
   };
   let loaded = false;
   let chain = Promise.resolve();
@@ -144,6 +145,8 @@ const BEAT_QUEST_STORE = (() => {
     const [party, best, gearRaw, loadoutRaw, uiRaw, codexRaw, matsRaw, rankRaw, weeklyRaw] = await Promise.all([storeGet(BEAT_QUEST_PARTY_KEY, null).catch(() => null), storeGet(BEAT_QUEST_BEST_KEY, null).catch(() => null), storeGet(BEAT_QUEST_GEAR_KEY, null).catch(() => null), storeGet(BEAT_QUEST_LOADOUT_KEY, null).catch(() => null), storeGet(BEAT_QUEST_UI_KEY, null).catch(() => null), storeGet(BEAT_QUEST_CODEX_KEY, null).catch(() => null), storeGet(BEAT_QUEST_MATS_KEY, null).catch(() => null), storeGet(BEAT_QUEST_RANK_KEY, null).catch(() => null), storeGet(BEAT_QUEST_WEEKLY_KEY, null).catch(() => ({
       unreadable: true
     }))]);
+    const [wRaw, wieldRaw, subRaw] = await Promise.all([BEAT_QUEST_WEAPONS_KEY, BEAT_QUEST_WIELD_KEY, BEAT_QUEST_WIELD_SUB_KEY].map(k => storeGet(k, null).catch(() => null)));
+    const wst = beatQuestWeaponState(wRaw, wieldRaw, subRaw, beatQuestNormalizeParty(party));
     const gc = typeof BEAT_GEAR_COMMON !== 'undefined' ? await BEAT_GEAR_COMMON.ready() : null;
     if (gc) {
       const v = beatGearQuestView(gc);
@@ -157,7 +160,8 @@ const BEAT_QUEST_STORE = (() => {
         weekly: weeklyRaw,
         forge: state.forge,
         last: state.last,
-        battle: state.battle
+        battle: state.battle,
+        ...wst
       };
     }
     common = null;
@@ -174,7 +178,8 @@ const BEAT_QUEST_STORE = (() => {
       weekly: weeklyRaw,
       forge: state.forge,
       last: state.last,
-      battle: state.battle
+      battle: state.battle,
+      ...wst
     };
   };
   return {
@@ -267,6 +272,9 @@ const beatQuestEquipOf = s => {
   return {
     gear: s.gear,
     loadout: s.loadout,
+    weapons: s.weapons,
+    wield: s.wield,
+    sub: s.wsub,
     ...(c && c.gear && c.loadout ? {
       common: c
     } : {})
@@ -390,6 +398,20 @@ const beatQuestEquip = (key, slot, uid) => BEAT_QUEST_STORE.update(s => {
   };
   return {
     loadout: beatQuestNormalizeLoadout(raw, s.gear)
+  };
+});
+const beatQuestEquip5 = (key, slot, uid) => BEAT_QUEST_STORE.update(() => {
+  const c = typeof BEAT_GEAR_COMMON !== 'undefined' ? BEAT_GEAR_COMMON.get() : null;
+  if (!c) return null;
+  return {
+    loadout: beatGearQuestEquip5(c, key, slot, uid)
+  };
+});
+const beatQuestEquipAuto5 = key => BEAT_QUEST_STORE.update(() => {
+  const c = typeof BEAT_GEAR_COMMON !== 'undefined' ? BEAT_GEAR_COMMON.get() : null;
+  if (!c) return null;
+  return {
+    loadout: beatGearQuestAuto5(c, key)
   };
 });
 const beatQuestEnhanceGear = uid => BEAT_QUEST_STORE.update(s => {

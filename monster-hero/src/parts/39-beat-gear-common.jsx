@@ -129,6 +129,42 @@ const beatGearPassiveOf = (it) => {
   const p = BEAT_GEAR_PASSIVES.find((x) => Number.isFinite(b.fx[x.fx]) && b.fx[x.fx] > 0); if (!p) return null;
   return { id: p.id, name: p.name, text: `${b.gain}${b.cost ? `・${b.cost}` : ''}` };
 };
+// ── 装備の画面の5枠(段2後半の画面)。付け替えは BEAT_QUEST_STORE の loadout の書き換えとして返す(beatGearQuestApply が5枠へ振り分ける) ──
+// 返す形: { 隊員の鍵: { 枠: uid } }(ビートクエスト生まれの物だけ・全員分)。ダンジョン生まれの物は beatGearQuestApply がそのまま残す
+const beatGearQuestLoadoutOf = (c) => {
+  const byUid = new Map((c && c.gear && Array.isArray(c.gear.items) ? c.gear.items : []).map((it) => [it.uid, it]));
+  const out = {};
+  for (const [k, v] of Object.entries((c && c.loadout && c.loadout.quest) || {})) {
+    const slots = Object.fromEntries(Object.entries(v || {}).filter(([, u]) => byUid.get(u) && byUid.get(u).from === 'quest'));
+    if (Object.keys(slots).length) out[k] = slots;
+  }
+  return out;
+};
+// 1つの枠を付ける・外す(uid が null なら外す)。同じ物を別の子が付けていたら、そちらは外れる
+const beatGearQuestEquip5 = (c, memberKey, slot, uid) => {
+  const lo = {};
+  for (const [k, v] of Object.entries(beatGearQuestLoadoutOf(c))) {
+    const slots = Object.fromEntries(Object.entries(v).filter(([s, u]) => !(uid && u === uid) && !(k === memberKey && s === slot)));
+    if (Object.keys(slots).length) lo[k] = slots;
+  }
+  if (uid) lo[memberKey] = { ...(lo[memberKey] || {}), [slot]: uid };
+  return lo;
+};
+// おすすめで付ける(その子の5枠)。ほかの子が付けている物は取らない。点は今のおすすめと同じ(beatQuestItemScore)
+const beatGearQuestAuto5 = (c, memberKey) => {
+  const lo = beatGearQuestLoadoutOf(c);
+  const items = (c && c.gear && Array.isArray(c.gear.items) ? c.gear.items : []).filter((it) => it.from === 'quest');
+  const byUid = new Map(items.map((it) => [it.uid, it]));
+  const others = new Set(Object.entries(lo).filter(([k]) => k !== memberKey).flatMap(([, v]) => Object.values(v)));
+  const score = (it) => (typeof beatQuestItemScore === 'function' ? beatQuestItemScore(it) : 0);
+  const mine = { ...(lo[memberKey] || {}) };
+  for (const s of BEAT_GEAR_SLOT_IDS) {
+    const cur = byUid.get(mine[s]); let best = cur || null, bs = cur ? score(cur) : -1;
+    for (const it of items) { if (others.has(it.uid) || beatGearSlotOf(it) !== s) continue; const sc = score(it); if (sc > bs) { best = it; bs = sc; } }
+    if (best) mine[s] = best.uid;
+  }
+  return { ...lo, [memberKey]: mine };
+};
 // 1品の演奏の顔(ダンジョンの効き目の形 { life, heal, score, ... })。武器・楽器は空
 const beatGearPlayFx = (it) => {
   const b = beatGearBaseOf(it); if (!b) return {};
