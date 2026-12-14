@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: 5193b9bacff953fd
+// generated-sha256: 769fd4a61f891476
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -47636,12 +47636,26 @@ const beatQuestDropChoices = ({ won = true, mimic = false, extra = 0, tier = 2 }
 // クエストの画面(80-screen-rhythm-quest.jsx の BeatQuestScreen)の中で、戦いの途中だけ出す部品。画面そのものではないので 39 番台に置く
 // 計算は 39-beat-quest-turn.jsx、戦いの状態(保存しない)は 80-screen-rhythm-quest.jsx の BEAT_QUEST_STORE.battle。台帳 r1211-023・r1211-026。
 // 画面: 上に敵(実装済みのマスモンの全身の絵・体力)・番の順(素早さ順・敵も含む)・3体のパーティ・下の板
-//   味方の番 … 技を4つから選んで「この技で攻撃 ▶」→ 技の短い譜面(演奏画面)
+//   味方の番 … 技を4つから選んで下の大きいボタン(わざの名前)→ 技の短い譜面(演奏画面)
 //   敵の番   … 敵の技の予告(全体に少しずつ / 1体に大きく)→「防ぐ ▶」→ 敵の技の短い譜面
 //   終わり   … 勝ち負け・与えたダメージ・経験値 →「戻る」
 // 技を叩き終えて戻ると、直前の番の結果(成績・ダメージ / 防いだ割合・傷)と当たりの動きを出す。
 
 const BEAT_QUEST_BATTLE_CSS = `
+.bqb{position:relative;width:100%;min-height:54px;margin:4px 0 5px;padding:0 12px 0 60px;display:flex;align-items:center;justify-content:center;border-radius:12px;border:2px solid var(--e);color:#fff;font-size:20px;font-weight:900;line-height:1;white-space:nowrap;
+  background:linear-gradient(180deg,var(--f1) 0 54%,var(--f2) 54% 100%);box-shadow:0 4px 0 var(--u);text-shadow:0 2px 0 var(--u),0 0 1px var(--u);transition:transform 60ms ease-out,box-shadow 60ms ease-out;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.bqb::before{content:'';position:absolute;left:66px;right:10px;top:3px;height:2px;border-radius:2px;background:#fff;opacity:.45;pointer-events:none}
+.bqb:enabled:active{transform:translateY(3px);box-shadow:0 1px 0 var(--u)}
+.bqb .md{position:absolute;left:-4px;top:50%;transform:translateY(-52%);width:58px;height:58px;border-radius:999px;display:flex;align-items:center;justify-content:center;border:3px solid var(--e);background:radial-gradient(circle at 50% 38%,var(--f1),var(--f2) 70%);box-shadow:0 3px 0 var(--u)}
+.bqb .md svg{width:38px;height:38px;filter:drop-shadow(0 2px 0 rgba(0,0,0,.35))}
+.bqb span{min-width:0;overflow:hidden;text-overflow:ellipsis;letter-spacing:.12em;margin-left:-24px}
+.bqb.long span{font-size:16px;letter-spacing:0;margin-left:0}
+.bqb.def span{letter-spacing:.3em}
+.bqb.atk{--f1:#ff8a4c;--f2:#e2361c;--e:#ffd2b8;--u:#6e1408}
+.bqb.heal{--f1:#4ade80;--f2:#15803d;--e:#c9f7d9;--u:#073d1d}
+.bqb.buff{--f1:#d779f0;--f2:#9333ea;--e:#f3d5ff;--u:#3b0c63}
+.bqb.debuff{--f1:#a78bfa;--f2:#6d28d9;--e:#e2d7ff;--u:#2a1068}
+.bqb.def{--f1:#6aa8ff;--f2:#2457d6;--e:#cfe2ff;--u:#0d2463}
 .mhqb-foe{position:relative;flex:1 0 200px;min-height:200px;border-radius:16px;border:1px solid #3b3566;background:radial-gradient(90% 70% at 50% 60%,#2a1650,#140f2a);overflow:hidden}
 .mhqb-foe img.art{position:absolute;left:50%;bottom:0;height:92%;max-width:80%;transform:translateX(-50%);object-fit:contain}
 .mhqb-foe img.art.hit{animation:mhqbHit .6s ease-out}
@@ -48673,6 +48687,27 @@ const BeatQuestGearCard = ({ base, on = false, owner = '', drop = false, off = f
     </button>
   );
 };
+// ── 戦いの下の大きいボタン(社長 12/14 案B「紋章つきの板」) ──
+// 字は攻める番 = 選んだわざの名前だけ・防ぐ番 =「防御」。板の色と紋章の絵はわざの種類で替える(攻撃 赤〜橙と剣・回復 緑・強化 / 弱体 紫・防御 青と盾)
+// 種類: 役目(role・武器のわざ)を先に見て、無ければ型(habit)。弱体の型(drain)は弱体
+const BEAT_QUEST_ACT_TONE = Object.freeze({ heal: 'heal', cheer: 'buff', guts: 'buff', guard: 'buff', drain: 'debuff', stall: 'debuff' });
+const beatQuestActTone = (t) => (t && (BEAT_QUEST_ACT_TONE[t.role] || (t.habit === 'drain' ? 'debuff' : ''))) || 'atk';
+const BQB_INK = { stroke: '#1b0f05', strokeWidth: 1.6, strokeLinejoin: 'round' };
+const BEAT_QUEST_ACT_ICON = Object.freeze({
+  atk: <g {...BQB_INK}><path d="M25.5 3.5 28.5 6.5 14 21 11 18Z" fill="#e8eef7" /><path d="M25.5 3.5 28.5 6.5 20 15Z" fill="#aab6c8" stroke="none" /><path d="M8 15.5 16.5 24 14.5 26 6 17.5Z" fill="#f6c445" /><path d="M10.5 21.5 5.5 26.5" strokeWidth="4.6" strokeLinecap="round" /><path d="M10.5 21.5 5.5 26.5" stroke="#8a4b1c" strokeWidth="2.4" strokeLinecap="round" /><circle cx="4.6" cy="27.4" r="2.2" fill="#f6c445" /></g>,
+  def: <g {...BQB_INK} stroke="#0a1633"><path d="M16 2.5 27.5 6.5V15c0 7-5 11.5-11.5 14.5C9.5 26.5 4.5 22 4.5 15V6.5Z" fill="#dfe6f2" /><path d="M16 5.5 24.8 8.6V15c0 5.4-3.7 9-8.8 11.6-5.1-2.6-8.8-6.2-8.8-11.6V8.6Z" fill="#2f6fe0" /><path d="M16 5.5 24.8 8.6V15c0 5.4-3.7 9-8.8 11.6Z" fill="#1d4fb0" stroke="none" /><path d="M16 9.5v13M10.5 14h11" stroke="#f6c445" strokeWidth="2.6" strokeLinecap="round" /></g>,
+  heal: <g {...BQB_INK} stroke="#053b1c"><path d="M16 3C11 10 7 14.5 7 19.5a9 9 0 0 0 18 0C25 14.5 21 10 16 3Z" fill="#bbf7d0" /><path d="M16 6.5c3.6 5 6.5 8.6 6.5 13a6.5 6.5 0 0 1-6.5 6.5Z" fill="#4ade80" stroke="none" /><path d="M16 13.5v10M11 18.5h10" stroke="#fff" strokeWidth="3" strokeLinecap="round" /></g>,
+  buff: <g {...BQB_INK} stroke="#2a0b4a"><path d="M16 3 27 14h-6.5v6h-9v-6H5Z" fill="#f0abfc" /><path d="M16 3 27 14h-6.5v6H16Z" fill="#c026d3" stroke="none" /><path d="M11.5 23.5h9M12.5 27.5h7" stroke="#f6c445" strokeWidth="2.6" strokeLinecap="round" /></g>,
+  debuff: <g {...BQB_INK} stroke="#2a0b4a"><path d="M16 29 27 18h-6.5v-6h-9v6H5Z" fill="#d8b4fe" /><path d="M16 29 27 18h-6.5v-6H16Z" fill="#7e22ce" stroke="none" /><path d="M11.5 8.5h9M12.5 4.5h7" stroke="#a5b4fc" strokeWidth="2.6" strokeLinecap="round" /></g>,
+});
+// tone … atk / heal / buff / debuff / def。長い名前(8字から)は字を1段下げる
+const BeatQuestActButton = ({ tone = 'atk', label, ...rest }) => (
+  <button type="button" {...rest} className={`bqb ${tone}${String(label || '').length >= 8 ? ' long' : ''}`}>
+    <i className="md" aria-hidden="true"><svg viewBox="0 0 32 32" focusable="false">{BEAT_QUEST_ACT_ICON[tone] || BEAT_QUEST_ACT_ICON.atk}</svg></i>
+    <span>{label}</span>
+  </button>
+);
+
 // 装備の窓(③)。上で3体を選び、枠を選び、持ち物から付ける(もう一度押すと外す)
 const BeatQuestGearSheet = ({ st, onClose }) => {
   const [slot, setSlot] = React.useState(0);
@@ -48931,11 +48966,12 @@ const BeatQuestBattle = ({ st, onBack, onPlay }) => {
             </button>
           </div>
           {resting ? <PlateButton data-beat-quest-rest onClick={() => { void beatQuestTurnRest(); }}>ガッツをためる +{BEAT_QUEST_GUTS_REST} ▶</PlateButton>
-            : <PlateButton data-beat-quest-attack disabled={!picked || !canUse(mem, picked)} onClick={() => play(picked, false)}>{picked ? `${picked.name}で攻撃 ▶` : '技を選ぶ'}</PlateButton>}
+            : picked && canUse(mem, picked) ? <BeatQuestActButton data-beat-quest-attack tone={beatQuestActTone(picked)} label={picked.name} onClick={() => play(picked, false)} />
+              : <PlateButton data-beat-quest-attack disabled>技を選ぶ</PlateButton>}
         </>) : foeTech ? (<>
           <div className="head"><h3>{b.foe.name}の「{foeTech.name}」</h3></div>
           <p className="warn">{fp ? `${fp.target === 'all' ? '全員' : nameOf(b.members[fp.aim])}に −${fp.lo < fp.v ? `${fp.lo}〜${fp.v}` : fp.v}${fp.target === 'all' ? 'ずつ' : ''}` : ''}・叩いた成績で防ぐ{b.foe.drained ? '(弱って短い)' : ''}</p>
-          <PlateButton data-beat-quest-guard onClick={() => play(foeTech, true)}>叩いて防ぐ ▶</PlateButton>
+          <BeatQuestActButton data-beat-quest-guard tone="def" label="防御" onClick={() => play(foeTech, true)} />
         </>) : null}
     </div>
   );
