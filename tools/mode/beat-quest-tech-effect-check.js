@@ -2,7 +2,7 @@
 // ビートクエストのわざの追加の効果(段1: 表と数字の計算・2026-12-14・台帳 r1213-001 追記43・46)を確かめる。
 //   node tools/mode/beat-quest-tech-effect-check.js
 // 本体の部品 39-beat-quest-turn.jsx・39-beat-quest-weapon.jsx を読み込んで回す。本物の保存・Supabase には触れない。
-// 見張る事: 効果16の表の形・社長 OK の下書き(docs/progress/beat-quest-tech-effects-2026-12-14/effects.json)と同じ並びが出る・
+// 見張る事: 効果17の表の形・社長 OK の下書き(docs/progress/beat-quest-tech-effects-2026-12-14/effects.json)と同じ並びが出る・
 //   レア度ごとの数(ふつう1・レア2・エピック2 ×1.25・伝説3 ×1.25)・自身のわざは1つで熟練0に固定・熟練0〜5 の数字・
 //   どの子のどの武器のどのレア度でも、付く効果が重ならず表にある物だけ
 'use strict';
@@ -21,11 +21,11 @@ const same = (x, y) => JSON.stringify(x) === JSON.stringify(y);
 
 // 1. 表の形
 const ids = Object.keys(FX);
-ok('効果は16', ids.length === 16, ids.length);
+ok('効果は17(下書きの16 + 属性の弱み・窓口の判断 12/14 案A)', ids.length === 17, ids.length);
 ok('どの効果も 名前・札の字・かかる先・熟練0→5 の数字・続く長さ・ガッツの重み がある', ids.every((k) => { const f = FX[k]; return f.name && f.s && ['foe', 'ally', 'self'].includes(f.side) && Array.isArray(f.v) && f.v.length === 2 && f.v[1] > f.v[0] && Number.isInteger(f.turns) && f.w > 0 && f.text; }));
 ok('札の字は3字まで(札の1行に入る)', ids.every((k) => [...FX[k].s].length <= 3), ids.filter((k) => [...FX[k].s].length > 3).join());
 ok('画面の名前は「麻痺」「火傷」の漢字(追記46)', FX.para.name === '麻痺' && FX.burn.name === '火傷');
-ok('ガッツの重みは下書き(GUTS.md)のとおり', same(Object.fromEntries(ids.map((k) => [k, FX[k].w])), { atkDown: 6, defDown: 6, burn: 7, para: 6, slow: 4, pierce: 5, multi: 6, crit: 4, drain: 5, first: 3, atkUp: 8, defUp: 7, guts: 4, regen: 8, taunt: 2, stealth: 2 }));
+ok('ガッツの重みは下書き(GUTS.md)のとおり', same(Object.fromEntries(ids.map((k) => [k, FX[k].w])), { atkDown: 6, defDown: 6, burn: 7, para: 6, slow: 4, pierce: 5, multi: 6, crit: 4, drain: 5, first: 3, atkUp: 8, defUp: 7, guts: 4, regen: 8, taunt: 2, stealth: 2, elWeak: 6 }));
 const SP = Z.beatQuestWeaponSpecies();
 ok('武器を持てる30種とも個性(3つ目)がある', SP.length === 30 && SP.every((sp) => Array.isArray(Z.BEAT_QUEST_FX_SPECIES[sp]) && FX[Z.BEAT_QUEST_FX_SPECIES[sp][0]] && FX[Z.BEAT_QUEST_FX_SPECIES[sp][2]]), SP.filter((sp) => !Z.BEAT_QUEST_FX_SPECIES[sp]).join());
 
