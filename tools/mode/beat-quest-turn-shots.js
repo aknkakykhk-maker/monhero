@@ -18,6 +18,8 @@ const RANK = args.includes('--rank'); // ランキングの窓を撮る(見本�
 const DROPFULL = args.includes('--drop-full'); // 持ち物60個で落とし物の画面を撮る(いっぱいのときの扱い)
 const DROPWPN = args.includes('--drop-weapon'); // 倒した敵の専用武器が候補に入った落とし物の画面(段4)を撮り、受け取る
 const FOE = argOf('--foe', ''); // 1戦目の敵の種族(例 Eiki)。手下戦の曲を撮るとき
+// --mock <file.js> … 「選ぶ/予告」の止め絵を撮る直前に、その JS をページで走らせる(ボタンの見た目の案を並べるため。ゲームの中身は変えない)
+const MOCK = argOf('--mock', '') ? fs.readFileSync(path.resolve(argOf('--mock', '')), 'utf8') : '';
 const SHEET = args.includes('--sheet'), MASU = args.includes('--masu'), GEAR = args.includes('--gear'); // --gear … 見本の装備を置き、装備の窓を撮る // --masu … 撮るブラウザに育てたマスモン2体を置き、選ぶ窓で連れてくる // クエストの画面と技の付け替えの窓も撮る
 const RUN = args.includes('--run'), TURNS = Number(argOf('--turns', RUN ? 80 : 4)), VIDEO = args.includes('--video');
 const PARTY = String(argOf('--party', '')).split(',').filter(Boolean); // 例 Jack,Pandora,Mocchi(撮るブラウザの中だけの隊員)
@@ -246,6 +248,7 @@ const HANDS = ([from, notesIn]) => {
     };
     const shot = async (page, name, sec = 0, keep = false) => {
       if (!keep) await page.closeOverlays(); await page.waitForTimeout(450);
+      if (MOCK && /-(pick|foe)$/.test(name)) { await page.evaluate(MOCK); await page.waitForTimeout(150); }
       const png = path.join(TMP, `${tag}-${name}.png`); await page.screenshot({ path: png });
       ff(['-i', png, '-quality', '82', path.join(OUT, `${name}-${tag}.webp`)]); console.log(`  ${name}-${tag}`);
       if (VIDEO && first && sec > 0) { const mp4 = path.join(TMP, `c${String(clipNo++).padStart(3, '0')}.mp4`); ff(['-loop', '1', '-framerate', String(FPS), '-t', String(sec), '-i', png, '-f', 'lavfi', '-t', String(sec), '-i', 'anullsrc=r=44100:cl=stereo', '-map', '0:v', '-map', '1:a', ...VOUT, '-shortest', mp4]); clips.push(mp4); }

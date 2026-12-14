@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 0f01b3e8c741547a
+// source-sha256: a30d914d7aaac308
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -80313,6 +80313,20 @@ const beatQuestDropChoices = ({
   return out;
 };
 const BEAT_QUEST_BATTLE_CSS = `
+.bqb{position:relative;width:100%;min-height:54px;margin:4px 0 5px;padding:0 12px 0 60px;display:flex;align-items:center;justify-content:center;border-radius:12px;border:2px solid var(--e);color:#fff;font-size:20px;font-weight:900;line-height:1;white-space:nowrap;
+  background:linear-gradient(180deg,var(--f1) 0 54%,var(--f2) 54% 100%);box-shadow:0 4px 0 var(--u);text-shadow:0 2px 0 var(--u),0 0 1px var(--u);transition:transform 60ms ease-out,box-shadow 60ms ease-out;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.bqb::before{content:'';position:absolute;left:66px;right:10px;top:3px;height:2px;border-radius:2px;background:#fff;opacity:.45;pointer-events:none}
+.bqb:enabled:active{transform:translateY(3px);box-shadow:0 1px 0 var(--u)}
+.bqb .md{position:absolute;left:-4px;top:50%;transform:translateY(-52%);width:58px;height:58px;border-radius:999px;display:flex;align-items:center;justify-content:center;border:3px solid var(--e);background:radial-gradient(circle at 50% 38%,var(--f1),var(--f2) 70%);box-shadow:0 3px 0 var(--u)}
+.bqb .md svg{width:38px;height:38px;filter:drop-shadow(0 2px 0 rgba(0,0,0,.35))}
+.bqb span{min-width:0;overflow:hidden;text-overflow:ellipsis;letter-spacing:.12em;margin-left:-24px}
+.bqb.long span{font-size:16px;letter-spacing:0;margin-left:0}
+.bqb.def span{letter-spacing:.3em}
+.bqb.atk{--f1:#ff8a4c;--f2:#e2361c;--e:#ffd2b8;--u:#6e1408}
+.bqb.heal{--f1:#4ade80;--f2:#15803d;--e:#c9f7d9;--u:#073d1d}
+.bqb.buff{--f1:#d779f0;--f2:#9333ea;--e:#f3d5ff;--u:#3b0c63}
+.bqb.debuff{--f1:#a78bfa;--f2:#6d28d9;--e:#e2d7ff;--u:#2a1068}
+.bqb.def{--f1:#6aa8ff;--f2:#2457d6;--e:#cfe2ff;--u:#0d2463}
 .mhqb-foe{position:relative;flex:1 0 200px;min-height:200px;border-radius:16px;border:1px solid #3b3566;background:radial-gradient(90% 70% at 50% 60%,#2a1650,#140f2a);overflow:hidden}
 .mhqb-foe img.art{position:absolute;left:50%;bottom:0;height:92%;max-width:80%;transform:translateX(-50%);object-fit:contain}
 .mhqb-foe img.art.hit{animation:mhqbHit .6s ease-out}
@@ -82241,6 +82255,125 @@ const beatQuestWeaponFresh = (st, id) => {
   const d = beatQuestWeaponDropOf(id);
   return !!d && !(st.weapons && st.weapons.items || []).some(w => w.sp === d.sp);
 };
+const BEAT_QUEST_ACT_TONE = Object.freeze({
+  heal: 'heal',
+  cheer: 'buff',
+  guts: 'buff',
+  guard: 'buff',
+  drain: 'debuff',
+  stall: 'debuff'
+});
+const beatQuestActTone = t => t && (BEAT_QUEST_ACT_TONE[t.role] || (t.habit === 'drain' ? 'debuff' : '')) || 'atk';
+const BQB_INK = {
+  stroke: '#1b0f05',
+  strokeWidth: 1.6,
+  strokeLinejoin: 'round'
+};
+const BEAT_QUEST_ACT_ICON = Object.freeze({
+  atk: React.createElement("g", BQB_INK, React.createElement("path", {
+    d: "M25.5 3.5 28.5 6.5 14 21 11 18Z",
+    fill: "#e8eef7"
+  }), React.createElement("path", {
+    d: "M25.5 3.5 28.5 6.5 20 15Z",
+    fill: "#aab6c8",
+    stroke: "none"
+  }), React.createElement("path", {
+    d: "M8 15.5 16.5 24 14.5 26 6 17.5Z",
+    fill: "#f6c445"
+  }), React.createElement("path", {
+    d: "M10.5 21.5 5.5 26.5",
+    strokeWidth: "4.6",
+    strokeLinecap: "round"
+  }), React.createElement("path", {
+    d: "M10.5 21.5 5.5 26.5",
+    stroke: "#8a4b1c",
+    strokeWidth: "2.4",
+    strokeLinecap: "round"
+  }), React.createElement("circle", {
+    cx: "4.6",
+    cy: "27.4",
+    r: "2.2",
+    fill: "#f6c445"
+  })),
+  def: React.createElement("g", _extends({}, BQB_INK, {
+    stroke: "#0a1633"
+  }), React.createElement("path", {
+    d: "M16 2.5 27.5 6.5V15c0 7-5 11.5-11.5 14.5C9.5 26.5 4.5 22 4.5 15V6.5Z",
+    fill: "#dfe6f2"
+  }), React.createElement("path", {
+    d: "M16 5.5 24.8 8.6V15c0 5.4-3.7 9-8.8 11.6-5.1-2.6-8.8-6.2-8.8-11.6V8.6Z",
+    fill: "#2f6fe0"
+  }), React.createElement("path", {
+    d: "M16 5.5 24.8 8.6V15c0 5.4-3.7 9-8.8 11.6Z",
+    fill: "#1d4fb0",
+    stroke: "none"
+  }), React.createElement("path", {
+    d: "M16 9.5v13M10.5 14h11",
+    stroke: "#f6c445",
+    strokeWidth: "2.6",
+    strokeLinecap: "round"
+  })),
+  heal: React.createElement("g", _extends({}, BQB_INK, {
+    stroke: "#053b1c"
+  }), React.createElement("path", {
+    d: "M16 3C11 10 7 14.5 7 19.5a9 9 0 0 0 18 0C25 14.5 21 10 16 3Z",
+    fill: "#bbf7d0"
+  }), React.createElement("path", {
+    d: "M16 6.5c3.6 5 6.5 8.6 6.5 13a6.5 6.5 0 0 1-6.5 6.5Z",
+    fill: "#4ade80",
+    stroke: "none"
+  }), React.createElement("path", {
+    d: "M16 13.5v10M11 18.5h10",
+    stroke: "#fff",
+    strokeWidth: "3",
+    strokeLinecap: "round"
+  })),
+  buff: React.createElement("g", _extends({}, BQB_INK, {
+    stroke: "#2a0b4a"
+  }), React.createElement("path", {
+    d: "M16 3 27 14h-6.5v6h-9v-6H5Z",
+    fill: "#f0abfc"
+  }), React.createElement("path", {
+    d: "M16 3 27 14h-6.5v6H16Z",
+    fill: "#c026d3",
+    stroke: "none"
+  }), React.createElement("path", {
+    d: "M11.5 23.5h9M12.5 27.5h7",
+    stroke: "#f6c445",
+    strokeWidth: "2.6",
+    strokeLinecap: "round"
+  })),
+  debuff: React.createElement("g", _extends({}, BQB_INK, {
+    stroke: "#2a0b4a"
+  }), React.createElement("path", {
+    d: "M16 29 27 18h-6.5v-6h-9v6H5Z",
+    fill: "#d8b4fe"
+  }), React.createElement("path", {
+    d: "M16 29 27 18h-6.5v-6H16Z",
+    fill: "#7e22ce",
+    stroke: "none"
+  }), React.createElement("path", {
+    d: "M11.5 8.5h9M12.5 4.5h7",
+    stroke: "#a5b4fc",
+    strokeWidth: "2.6",
+    strokeLinecap: "round"
+  }))
+});
+const BeatQuestActButton = ({
+  tone = 'atk',
+  label,
+  ...rest
+}) => React.createElement("button", _extends({
+  type: "button"
+}, rest, {
+  className: `bqb ${tone}${String(label || '').length >= 8 ? ' long' : ''}`
+}), React.createElement("i", {
+  className: "md",
+  "aria-hidden": "true"
+}, React.createElement("svg", {
+  viewBox: "0 0 32 32",
+  focusable: "false"
+}, BEAT_QUEST_ACT_ICON[tone] || BEAT_QUEST_ACT_ICON.atk)), React.createElement("span", null, label));
 const BeatQuestGearSheet = ({
   st,
   onClose
@@ -82678,18 +82811,24 @@ const BeatQuestBattle = ({
     onClick: () => {
       void beatQuestTurnRest();
     }
-  }, "ガッツをためる +", BEAT_QUEST_GUTS_REST, " ▶") : React.createElement(PlateButton, {
+  }, "ガッツをためる +", BEAT_QUEST_GUTS_REST, " ▶") : picked && canUse(mem, picked) ? React.createElement(BeatQuestActButton, {
     "data-beat-quest-attack": true,
-    disabled: !picked || !canUse(mem, picked),
+    tone: beatQuestActTone(picked),
+    label: picked.name,
     onClick: () => play(picked, false)
-  }, picked ? `${picked.name}で攻撃 ▶` : '技を選ぶ')) : foeTech ? React.createElement(React.Fragment, null, React.createElement("div", {
+  }) : React.createElement(PlateButton, {
+    "data-beat-quest-attack": true,
+    disabled: true
+  }, "技を選ぶ")) : foeTech ? React.createElement(React.Fragment, null, React.createElement("div", {
     className: "head"
   }, React.createElement("h3", null, b.foe.name, "の「", foeTech.name, "」")), React.createElement("p", {
     className: "warn"
-  }, fp ? `${fp.target === 'all' ? '全員' : nameOf(b.members[fp.aim])}に −${fp.lo < fp.v ? `${fp.lo}〜${fp.v}` : fp.v}${fp.target === 'all' ? 'ずつ' : ''}` : '', "・叩いた成績で防ぐ", b.foe.drained ? '(弱って短い)' : ''), React.createElement(PlateButton, {
+  }, fp ? `${fp.target === 'all' ? '全員' : nameOf(b.members[fp.aim])}に −${fp.lo < fp.v ? `${fp.lo}〜${fp.v}` : fp.v}${fp.target === 'all' ? 'ずつ' : ''}` : '', "・叩いた成績で防ぐ", b.foe.drained ? '(弱って短い)' : ''), React.createElement(BeatQuestActButton, {
     "data-beat-quest-guard": true,
+    tone: "def",
+    label: "防御",
     onClick: () => play(foeTech, true)
-  }, "叩いて防ぐ ▶")) : null);
+  })) : null);
   return React.createElement("div", {
     "data-mh-screen": true,
     "data-beat-quest": true,

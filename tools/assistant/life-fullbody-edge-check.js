@@ -144,6 +144,51 @@ let failed = 0, n = 0, worst = { hard: 0, name: '' };
 //   正本が「ゲームで使っているファイルそのもの」(各キャラの CATALOG.md・art_source.refuse が作り直しを断る)なので、この検査の
 //   「段の硬さ」「縁の半透明5割」「縁の白」に合わせるには縁をぼかす・削るしかなく、縁を原本のままにする決まりに反する。入った時から同じ値(WebP 化の前の PNG でも同じ)
 const EDGE_KEEP = /^([a-z]+_(santa|winter)(__[a-z]+)?|atsu|kiki|kiki_halloween|momosuke|momosuke_halloween|erubin_sekiyuou|momosuke__[a-z]+|kyuko(__[a-z]+)?|kiki_twintail(__[a-z]+)?|sorashido_hosei(__[a-z]+)?)\.(png|webp)$/;
+// 完成品3組は中身を sha256 で固定して見張る(2026-12-14 社長 OK・窓口経由)。正本が今のファイルそのもので、原本と比べる検査(art-edge-check)には
+//   比べる相手が無いため。1枚でも中身が変わる・消える・同じ組に固定していない絵が増えると NG。
+//   絵を変えるときは社長の OK を取ってから、ここの値も新しい sha256 に書き直す(値だけ直して通すのは禁止)
+const COMPLETE = /^(kyuko|kiki_twintail|sorashido_hosei)(__[a-z]+)?\.(png|webp)$/;
+const COMPLETE_SHA256 = {
+  'kiki_twintail.webp': '36d80d58bc160d005c1d74122bf50fd09894dc272ba7360261dc5f79fca31ceb',
+  'kiki_twintail__angry.webp': '5ea9d8f87db5e4a707a84393a192a79e9522ac214360be979979c54b808d8b58',
+  'kiki_twintail__crying.webp': '51472681d2bfc1a96a3c2de8f44339269eba2d3962bd267a8b87a2e0b9c8f975',
+  'kiki_twintail__excited.webp': '4413d303b153ae14368eb704ed59053e9953f2618956a817b00b9beb3cbde2bc',
+  'kiki_twintail__happy.webp': '0eb3b40517b0ad8f5602c42e0f9dfef0024353d6646e0769bb0e8cc988f901f3',
+  'kiki_twintail__normal.webp': '36d80d58bc160d005c1d74122bf50fd09894dc272ba7360261dc5f79fca31ceb',
+  'kiki_twintail__sleep.webp': '3d6495aaf6f26f5c0e968b04405903f1e03601eadd7c1d6fa96ef025f9652629',
+  'kiki_twintail__surprise.webp': '1ddd404d8a1e275502412e977bf324cd6318e77fdb5fa2ae4ff66f7e62753a9d',
+  'kiki_twintail__troubled.webp': '5ecb398384460552addbcd6947e9c42c7da62520c3dda303df1262f6b96b7c5e',
+  'kiki_twintail__wink.webp': '1aeb641199b151d9b372cf3a9922f2b5ddbdb8eeffe8b3c9401beca84e84d7f0',
+  'kyuko.webp': 'e9c7fed89ae4d89c43f7ffe47ba9cc3497e550a7d1d67f5e390b8ce6be33e61b',
+  'kyuko__angry.webp': '360eaebaba61e595de554f0903585e5cbabe8318273a588d6cc8bc531a5232f3',
+  'kyuko__crying.webp': 'bd4633835b2a9f558bf69e203782a65399349fec2aa0cdc0dd1ba02b2320e5df',
+  'kyuko__excited.webp': '8cbf9e54ec3606646441dbce0870b1071a32b30857b18a0d502d7dc8e680a223',
+  'kyuko__happy.webp': '5f88fcb92b8d5a4d4853d28e16a251af695300654673f1a7b676d47822856f83',
+  'kyuko__normal.webp': 'e9c7fed89ae4d89c43f7ffe47ba9cc3497e550a7d1d67f5e390b8ce6be33e61b',
+  'kyuko__surprise.webp': '0815fb6bb7cea3b42be2d5a01b108dd87bb86514e09666e5c06309c640b6fd3d',
+  'kyuko__troubled.webp': '04e28c8da5a2064fe74b9c34029321d98563824aa497db477c7e190b28488d95',
+  'kyuko__wink.webp': '32684031a18efbd2f978a18d4c41342eb1c9bbf5f834e44e6b555d7c794db4df',
+  'sorashido_hosei.webp': 'eacfa6247e2cec5f05a28428f97d646c31ce480d895c9ffe40ec6b28696439f3',
+  'sorashido_hosei__angry.webp': 'd856d1aa7f361564be2e9cec6b0c8e393b4f2abdbb0b2d88b870904bfcdb4a90',
+  'sorashido_hosei__crying.webp': '06c4d0d30563cafda9c03dbf6b1e5558c2bd5b787770eef07e13e3236b3ea756',
+  'sorashido_hosei__excited.webp': '5e5626648e9cde179c4b5bc060aeaf7f11a660efbc6b71d148dc9a7200c22e9e',
+  'sorashido_hosei__happy.webp': 'e832f9a4be2b3c71bf59f09d26dab0a5ad28e8fc5a9ca017d7f86a67a3481cf2',
+  'sorashido_hosei__normal.webp': 'e319059c7627798b3755084198c2b146f0509d5ece1df972d8fb278f9683617c',
+  'sorashido_hosei__surprise.webp': 'a6ec0e0b963f82a8dcd460f24a19fa79d8605dbdfc401595a16e2eda5705fd1b',
+  'sorashido_hosei__troubled.webp': '08bb78d106358840864effd87cc049d6671ab56667fe4c48c6805d8d2e858316',
+  'sorashido_hosei__wink.webp': '5e599ecba44d6a809189eaead689ff17bdda815dc7f484a381c650b012c4575e',
+};
+{
+  const crypto = require('crypto');
+  const have = fs.readdirSync(DIR).filter((x) => COMPLETE.test(x));
+  for (const f of have) {
+    const want = COMPLETE_SHA256[f];
+    if (!want) { failed++; console.log(`NG ${f}: 完成品の組に、固定していない絵が増えた。社長の OK を取ってから COMPLETE_SHA256 に足す`); continue; }
+    const got = crypto.createHash('sha256').update(fs.readFileSync(path.join(DIR, f))).digest('hex');
+    if (got !== want) { failed++; console.log(`NG ${f}: 完成品の絵の中身が変わった(sha256 ${got.slice(0, 12)}…・固定 ${want.slice(0, 12)}…)。社長の OK を取ってから COMPLETE_SHA256 を書き直す`); }
+  }
+  for (const f of Object.keys(COMPLETE_SHA256)) if (!have.includes(f)) { failed++; console.log(`NG ${f}: 固定した完成品の絵が無い`); }
+}
 let skipped = 0;
 for (const f of fs.readdirSync(DIR).filter((x) => /\.(png|webp)$/i.test(x)).sort()) {
   if (EDGE_KEEP.test(f)) { skipped++; continue; }
@@ -165,7 +210,7 @@ for (const f of fs.readdirSync(DIR).filter((x) => /\.(png|webp)$/i.test(x)).sort
     console.log(`NG ${f}: ふちの段の硬さ ${m.hard.toFixed(3)}(上限 ${MAX_HARD})・ふちの半透明 ${m.mid.toFixed(2)}(下限 ${MIN_MID}) — tools/assistant/life-fullbody-art.py で作り直す`);
   }
 }
-if (skipped) console.log(`縁を削らない口で作った ${skipped} 枚は art-edge-check.js が見る`);
+if (skipped) { const c = Object.keys(COMPLETE_SHA256).length; console.log(`縁を削らない口で作った ${skipped - c} 枚は art-edge-check.js が見る・完成品 ${c} 枚は中身を sha256 で固定して見る`); }
 console.log(failed ? `全身画のふち: ${failed}件 NG(上の行)` : `全身画のふちの透過・白マット: OK(${n}枚・いちばん硬いのは ${worst.name} の ${worst.hard.toFixed(3)})`);
 process.exitCode = failed ? 1 : 0;
 }
