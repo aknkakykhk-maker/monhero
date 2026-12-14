@@ -18,6 +18,8 @@ const DEVICE = opt('--device', 'android');
 const SECS = Number(opt('--secs', '60'));
 const CPU = Number(opt('--cpu', '4'));
 const SHRINK = args.includes('--shrink');
+// --small-art … 立ち絵などの取り寄せを、Android の軽い表示が使う小さい版(images/small-art/ の同じ名前)へ差し替える(iPhone でも小さい版を使ったときの効き)
+const SMALL_ART = args.includes('--small-art');
 const JSON_OUT = opt('--json', '');
 let playwright, sharp;
 try { playwright = require('playwright'); } catch (e) { playwright = require(path.join(REPO, 'tools', 'node_modules', 'playwright')); }
@@ -42,6 +44,10 @@ const server = http.createServer(async (req, res) => {
   const file = path.join(REPO, rel);
   if (!file.startsWith(REPO) || !fs.existsSync(file) || fs.statSync(file).isDirectory()) { res.writeHead(404); res.end(); return; }
   const ext = path.extname(file).toLowerCase();
+  if (SMALL_ART && /^monster-hero\/images\//.test(rel) && !/\/small-art\//.test(rel)) {
+    const alt = path.join(REPO, rel.replace(/^monster-hero\/images\//, 'monster-hero/images/small-art/'));
+    if (fs.existsSync(alt)) { shrunk[rel] = { small: true }; res.writeHead(200, { 'Content-Type': MIME[ext] || 'application/octet-stream' }); fs.createReadStream(alt).pipe(res); return; }
+  }
   if (SHRINK && /\.(png|webp|jpg)$/.test(ext) && /^monster-hero\/images\//.test(rel)) {
     try {
       sharp = sharp || require(path.join(REPO, 'tools', 'node_modules', 'sharp'));
@@ -127,7 +133,7 @@ const server = http.createServer(async (req, res) => {
   console.log(`  絵の置き場の増え(HOME → 終わり) ${last.img - first.img}MB(出た絵の合計との差 ${(last.img - first.img - natMB).toFixed(1)}MB = 広げ直し・縮小版などの分)`);
   console.log('  大きい順:');
   for (const [k, e] of nov.sort((a, b) => mb(b[1].nat[0], b[1].nat[1]) - mb(a[1].nat[0], a[1].nat[1])).slice(0, 12)) console.log(`    ${mb(e.nat[0], e.nat[1]).toFixed(1).padStart(5)}MB 元 ${e.nat.join('x')} 画面 ${e.need.join('x')} ${e.kind} ×${e.n} ${k}`);
-  if (SHRINK) console.log(`縮めて返した絵 ${Object.keys(shrunk).length} 枚`);
-  if (JSON_OUT) fs.writeFileSync(JSON_OUT, JSON.stringify({ device: DEVICE, secs: SECS, cpu: CPU, shrink: SHRINK, longPx: LONG_PX, rows, seen: Object.fromEntries(nov), natMB, capMB, needMB, shrunk, crashed }, null, 1));
+  if (SHRINK || SMALL_ART) console.log(`縮めて・小さい版で返した絵 ${Object.keys(shrunk).length} 枚`);
+  if (JSON_OUT) fs.writeFileSync(JSON_OUT, JSON.stringify({ device: DEVICE, secs: SECS, cpu: CPU, shrink: SHRINK, smallArt: SMALL_ART, longPx: LONG_PX, rows, seen: Object.fromEntries(nov), natMB, capMB, needMB, shrunk, crashed }, null, 1));
   await browser.close(); server.close();
 })().catch((e) => { console.error(e); process.exit(1); });
