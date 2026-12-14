@@ -887,6 +887,156 @@ const crashWatchBuild = () => {
     return '';
   }
 };
+const CRASH_HB_MS = 2000;
+const CRASH_HB_WORKER_MS = 3000;
+const CRASH_HB_WINDOW_MS = 30000;
+const CRASH_HB_DB = 'mh_crash_hb_v1';
+const CRASH_HB = (() => {
+  const st = {
+    input: 0,
+    frame: 0,
+    prevTick: 0,
+    gaps: [],
+    longs: [],
+    worker: null
+  };
+  const now = () => Date.now();
+  const recent = arr => {
+    const t = now() - CRASH_HB_WINDOW_MS;
+    while (arr.length && arr[0][0] < t) arr.shift();
+    return arr;
+  };
+  if (typeof window !== 'undefined' && typeof document !== 'undefined') {
+    const onInput = () => {
+      st.input = now();
+    };
+    try {
+      for (const k of ['pointerdown', 'keydown', 'touchstart']) window.addEventListener(k, onInput, {
+        capture: true,
+        passive: true
+      });
+    } catch (e) {}
+    try {
+      if (typeof PerformanceObserver === 'function' && (PerformanceObserver.supportedEntryTypes || []).includes('longtask')) new PerformanceObserver(l => {
+        for (const e of l.getEntries()) {
+          st.longs.push([now(), Math.round(e.duration)]);
+          if (st.longs.length > 60) st.longs.shift();
+        }
+      }).observe({
+        type: 'longtask'
+      });
+    } catch (e) {}
+  }
+  const net = () => {
+    try {
+      const n = typeof navigator !== 'undefined' ? navigator : null;
+      if (!n) return '';
+      if (n.onLine === false) return 'off';
+      const c = n.connection;
+      return (c && typeof c.effectiveType === 'string' ? c.effectiveType : 'on').slice(0, 8);
+    } catch (e) {
+      return '';
+    }
+  };
+  const tick = () => {
+    const t = now();
+    if (st.prevTick) st.gaps.push([t, Math.max(0, t - st.prevTick - CRASH_HB_MS)]);
+    if (st.gaps.length > 30) st.gaps.shift();
+    st.prevTick = t;
+    try {
+      if (typeof requestAnimationFrame === 'function') requestAnimationFrame(() => {
+        st.frame = now();
+      });
+    } catch (e) {}
+    try {
+      if (st.worker) st.worker.postMessage(t);
+    } catch (e) {}
+  };
+  const snap = () => {
+    const g = recent(st.gaps).reduce((m, x) => Math.max(m, x[1]), 0);
+    const ls = recent(st.longs);
+    return {
+      f: st.frame,
+      i: st.input,
+      g,
+      lt: ls.reduce((m, x) => Math.max(m, x[1]), 0),
+      ln: ls.length,
+      v: typeof document !== 'undefined' ? String(document.visibilityState || '').slice(0, 1) : '',
+      n: net()
+    };
+  };
+  const endText = (hb, beat) => {
+    const h = hb && typeof hb === 'object' ? hb : {};
+    const ago = x => Number.isFinite(Number(x)) && Number(x) > 0 && Number.isFinite(beat) ? Math.max(0, Math.round((beat - Number(x)) / 1000)) : '?';
+    const num = x => Number.isFinite(Number(x)) ? Math.round(Number(x)) : '?';
+    return `end f${ago(h.f)} i${ago(h.i)} g${num(h.g)} lt${num(h.lt)}/${num(h.ln)} v${typeof h.v === 'string' && h.v ? h.v.slice(0, 1) : '?'} n${typeof h.n === 'string' && h.n ? h.n.slice(0, 8) : '?'}`;
+  };
+  const readWorker = () => new Promise(resolve => {
+    try {
+      const idb = typeof window !== 'undefined' ? window.indexedDB : null;
+      if (!idb) {
+        resolve(null);
+        return;
+      }
+      const r = idb.open(CRASH_HB_DB, 1);
+      r.onupgradeneeded = () => {
+        try {
+          r.result.createObjectStore('hb');
+        } catch (e) {}
+      };
+      r.onerror = () => resolve(null);
+      r.onsuccess = () => {
+        try {
+          const db = r.result;
+          const q = db.transaction('hb', 'readonly').objectStore('hb').get('k');
+          q.onsuccess = () => {
+            resolve(q.result || null);
+            db.close();
+          };
+          q.onerror = () => {
+            resolve(null);
+            db.close();
+          };
+        } catch (e) {
+          resolve(null);
+        }
+      };
+    } catch (e) {
+      resolve(null);
+    }
+  });
+  const WORKER_SRC = `let m=0,db=null;const r=indexedDB.open(${JSON.stringify(CRASH_HB_DB)},1);r.onupgradeneeded=()=>{try{r.result.createObjectStore('hb')}catch(e){}};r.onsuccess=()=>{db=r.result};onmessage=(e)=>{m=e.data};setInterval(()=>{if(!db||!m)return;try{db.transaction('hb','readwrite').objectStore('hb').put({w:Date.now(),m:m},'k')}catch(e){}},${CRASH_HB_WORKER_MS});`;
+  const startWorker = () => {
+    try {
+      const W = typeof window !== 'undefined' ? window.Worker : null;
+      if (st.worker || typeof W !== 'function' || typeof Blob !== 'function' || typeof URL === 'undefined' || !window.indexedDB) return;
+      const url = URL.createObjectURL(new Blob([WORKER_SRC], {
+        type: 'text/javascript'
+      }));
+      st.worker = new W(url);
+      st.worker.onerror = () => {
+        try {
+          st.worker.terminate();
+        } catch (e) {}
+        st.worker = null;
+      };
+    } catch (e) {
+      st.worker = null;
+    }
+  };
+  return {
+    tick,
+    snap,
+    endText,
+    readWorker,
+    startWorker
+  };
+})();
+const crashTrailAppend = (trail, text) => {
+  const parts = String(trail || '').split(';');
+  while (parts.length > 1 && (parts.join(';') + ';' + text).length > CRASH_TRAIL_CHARS) parts.splice(1, 1);
+  return (parts.join(';') + ';' + text).slice(0, CRASH_TRAIL_CHARS);
+};
 const CRASH_WATCH = (() => {
   const state = {
     screen: '',
@@ -911,6 +1061,7 @@ const CRASH_WATCH = (() => {
     const sc = recScreen();
     step(`${sec()} ${(sc + (state.over && sc === state.over && state.overTab ? ':' + state.overTab : '') + (state.mode ? '/' + state.mode : '')).slice(0, 36) || '-'} m${state.mem == null ? '?' : state.mem} n${x.n == null ? '?' : x.n} i${x.i == null ? '?' : x.i} c${x.c == null ? '?' : x.c}${x.layer ? ' ' + x.layer : ''}${x.g == null ? '' : ' g' + x.g}${x.a == null ? '' : ' a' + x.a}${x.h == null ? '' : ' h' + x.h}${x.dl ? ' dl' : ''}`);
   };
+  let crashAt = null;
   try {
     const prev = crashWatchRead(CRASH_WATCH_KEY, null);
     const beat = prev && Number(prev.beat);
@@ -931,8 +1082,9 @@ const CRASH_WATCH = (() => {
         heap: crashWatchHeapLimit(),
         ver: typeof prev.ver === 'string' ? prev.ver : '',
         sent: false,
-        trail: crashTrailText(discarded ? `discarded;${typeof prev.trail === 'string' ? prev.trail : ''}` : prev.trail)
+        trail: crashTrailAppend(crashTrailText(discarded ? `discarded;${typeof prev.trail === 'string' ? prev.trail : ''}` : prev.trail), CRASH_HB.endText(prev.hb, beat))
       });
+      crashAt = beat;
       crashWatchWrite(CRASH_LOG_KEY, crashLogNormalize(log));
     }
   } catch (e) {}
@@ -952,7 +1104,8 @@ const CRASH_WATCH = (() => {
     mem: state.mem,
     song: state.song,
     ver: state.ver,
-    trail: trailText()
+    trail: trailText(),
+    hb: CRASH_HB.snap()
   });
   const visible = () => typeof document === 'undefined' || document.visibilityState !== 'hidden';
   state.open = visible();
@@ -985,6 +1138,26 @@ const CRASH_WATCH = (() => {
       save();
     }, CRASH_WATCH_BEAT_MS);
     if (beat && typeof beat.unref === 'function') beat.unref();
+    const hb = setInterval(() => {
+      CRASH_HB.tick();
+      if (state.open) save();
+    }, CRASH_HB_MS);
+    if (hb && typeof hb.unref === 'function') hb.unref();
+    CRASH_HB.readWorker().then(w => {
+      try {
+        if (crashAt != null) {
+          const wv = w && Number(w.w),
+            mv = w && Number(w.m);
+          const ok = Number.isFinite(wv) && Number.isFinite(mv) && wv >= crashAt - 10000 && wv - crashAt < CRASH_WATCH_STALE_MS;
+          const text = ok ? `wk${Math.max(0, Math.round((wv - mv) / 1000))} wb${Math.round((wv - crashAt) / 1000)}` : 'wk?';
+          crashWatchWrite(CRASH_LOG_KEY, crashLogNormalize(crashWatchRead(CRASH_LOG_KEY, [])).map(e => e.at === crashAt && !e.sent ? {
+            ...e,
+            trail: crashTrailAppend(e.trail, text)
+          } : e));
+        }
+      } catch (e) {}
+      CRASH_HB.startWorker();
+    });
   }
   return {
     note: (screen, mode) => {
