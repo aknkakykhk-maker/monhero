@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: 6f099a128b83c915
+// generated-sha256: af13382406654393
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -107101,6 +107101,11 @@ function AssistantLifeTownMap({ life, ids, onPick, onView = null, onBeat = null,
   const small = home.h < 500;
   const figH = home.h < 360 ? 30 : small ? 34 : 42; // 背の低い横(568×320)はもう一回り小さく
   const keepPeople = home.h < 360; // 背の低い横は、人の並びを縮めない(札の方を小さくする・2026-11-28 社長 r1126-079 追記)
+  // 背の低い横で、3〜4人の並びが横一列では入らなかった場所(重ねて並べる「5人以上の形」で描き直す・人の大きさは変えない)。
+  //   2026-12-14 窓口(横 568×320 でカード部屋に4人いると、どこに置いても札や人と重なっていた)。顔ぶれ・画面の大きさが変わったら空に戻す
+  const packSig = `${home.w}x${home.h}:${Object.entries(at).map(([p, list]) => `${p}=${list.join('.')}`).join(';')}`;
+  const [packed, setPacked] = React.useState({ sig: '', places: [] });
+  const packedNow = packed.sig === packSig ? packed.places : [];
   // 札と人の置き場所を決める(描いたあとに測る。DOM に直接書くので、描き直しは起きない)
   React.useLayoutEffect(() => {
     const S = sceneRef.current; if (!S) return undefined;
@@ -107137,7 +107142,13 @@ function AssistantLifeTownMap({ life, ids, onPick, onView = null, onBeat = null,
       if (ib) for (const el of S.querySelectorAll('[data-assistant-life-map-town]')) { const pos = (ASSISTANT_LIFE_MAP_TOWN[art] || ASSISTANT_LIFE_MAP_TOWN.classic)[el.getAttribute('data-assistant-life-map-place')]; if (!pos) continue;
         const x = ib.x + ib.w * pos[0], y = ib.y + ib.h * pos[1], w = el.offsetWidth / 2 + 4, h = el.offsetHeight / 2 + 4; soft.push({ left: x - w, right: x + w, top: y - h, bottom: y + h }); }
       // ① HOME の札(動かない)の人の並び: 札の上 → 下 → 横。どこにも入らないときは、並びを小さくして(0.8 → 0.66 倍)置き直す
-      for (const c of S.querySelectorAll('[data-assistant-life-map-crowd]')) {
+      //   置く順は2通り試し、重なりの少ない方を使う(a 地図の並びの順 / b 人数の多い並びから先に。同じなら a・2026-12-14 横 568×320 の大勢)
+      const crowdEls = [...S.querySelectorAll('[data-assistant-life-map-crowd]')];
+      const byMany = crowdEls.map((el, i) => ({ el, i })).sort((x, y) => (y.el.children.length - x.el.children.length) || (x.i - y.i)).map((x) => x.el);
+      const obsBase = obs.slice();
+      let packNow = [];
+      const layCrowds = (list) => { obs.length = 0; obs.push(...obsBase); packNow = []; let bad = 0;
+      for (const c of list) {
         const k = c.getAttribute('data-assistant-life-map-crowd');
         const anchor = S.querySelector(`[data-assistant-life-map-place="${k}"]`); if (!anchor || anchor.hasAttribute('data-assistant-life-map-town')) continue;
         const a = rel(tagOf(anchor).getBoundingClientRect());
@@ -107148,13 +107159,22 @@ function AssistantLifeTownMap({ life, ids, onPick, onView = null, onBeat = null,
           const box = (l, t) => ({ left: l, top: t, right: l + w, bottom: t + h, width: w, height: h });
           const clampX = (l) => Math.max(3, Math.min(W - 3 - w, l));
           const cands = [];
-          for (const s of [0, -24, 24, -48, 48, -72, 72, -96, 96]) { cands.push(box(clampX(cx - w / 2 + s), a.top - h - 1)); cands.push(box(clampX(cx - w / 2 + s), a.bottom + 1)); }
+          // 左右のずらしは近い順に 24px 刻みで ±96px、その先は 8px 刻みで ±144px まで(横 568×320 の大勢の並びが、得の印や札をよけて入る所まで届くように・2026-12-14)
+          const shifts = [0, -24, 24, -48, 48, -72, 72, -96, 96]; for (let d = 104; d <= 144; d += 8) shifts.push(-d, d);
+          for (const s of shifts) { cands.push(box(clampX(cx - w / 2 + s), a.top - h - 1)); cands.push(box(clampX(cx - w / 2 + s), a.bottom + 1)); }
           for (const s of [0, -16, 16, -32, 32, -48, 48]) { cands.push(box(a.right + 2, cy - h / 2 + s)); cands.push(box(a.left - w - 2, cy - h / 2 + s)); }
           q = cands.find(x => free(x) && soft.every(o => !hit(x, o))) || best(cands); setScale(c, sc);
           if (free(q)) break;
         }
+        // 背の低い横で、横一列の3〜4人が入らなかった → 重ねて並べる形で描き直す(この場所は次の描き直しで細い並びになる)
+        if (keepPeople && !free(q) && c.children.length >= 3 && c.children.length <= 4) packNow.push(k);
+        if (!free(q)) bad++;
         put(c, q.left, q.top); obs.push(q);
       }
+      return bad; };
+      const badA = layCrowds(crowdEls);
+      if (badA > 0) { const badB = layCrowds(byMany); if (badB >= badA) layCrowds(crowdEls); } // b が良くなければ a で置き直す
+      if (packNow.length) setPacked((prev) => { const base = prev.sig === packSig ? prev.places : []; const add = packNow.filter((x) => !base.includes(x)); return add.length ? { sig: packSig, places: [...base, ...add] } : prev; });
       // ② 町だけの場所: 絵の中の建物の上に、札と人の並び(札の上)をひとまとめにして、いちばん近い空いている所へ。人のいる場所から先に。入りきらない札が出たら、だれもいない場所の札から先に置く順も試し、入りきらない札の少ないほうを使う(2026-12-08)
       const towns = [...S.querySelectorAll('[data-assistant-life-map-town]')].map(el => ({ el, k: el.getAttribute('data-assistant-life-map-place') }))
         .map(t => ({ ...t, c: S.querySelector(`[data-assistant-life-map-crowd="${t.k}"]`) })).sort((x, y) => (y.c ? 1 : 0) - (x.c ? 1 : 0));
@@ -107243,7 +107263,7 @@ function AssistantLifeTownMap({ life, ids, onPick, onView = null, onBeat = null,
   const spentOf = (id, place) => !ro && place === 'cardroom' && typeof assistantLifeCardSpent === 'function' && !!assistantLifeCardSpent(id);
   const crowd = (place) => {
     const who = at[place] || []; if (!who.length) return null;
-    const many = who.length > 4;
+    const many = who.length > 4 || (keepPeople && who.length >= 3 && packedNow.includes(place));
     return (
       <div key={`c-${place}`} className="absolute z-[6] flex items-end" style={{ visibility: 'hidden', left: 0, top: 0 }} data-assistant-life-map-crowd={place}>
         {many ? (
