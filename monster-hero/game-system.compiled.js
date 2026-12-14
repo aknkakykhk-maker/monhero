@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: b6ea43eb5ccd3898
+// source-sha256: 0f01b3e8c741547a
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -82175,11 +82175,12 @@ const BeatQuestGearCard = ({
   owner = '',
   drop = false,
   off = false,
+  five = false,
   onClick
 }) => {
   if (!base) return null;
   const r = BEAT_QUEST_RARITY_BY_ID[base.rarity] || BEAT_QUEST_RARITIES[0];
-  const slot = BEAT_QUEST_GEAR_SLOTS.find(x => x.id === base.slot);
+  const slot = five && typeof BEAT_GEAR_SLOTS !== 'undefined' ? BEAT_GEAR_SLOTS.find(x => x.id === (typeof BEAT_GEAR_QUEST_SLOT_MOVE !== 'undefined' && BEAT_GEAR_QUEST_SLOT_MOVE[base.id] || base.slot)) : BEAT_QUEST_GEAR_SLOTS.find(x => x.id === base.slot);
   return React.createElement("button", {
     type: "button",
     className: `mhqb-gear${drop ? ' drop' : ''}`,
@@ -82229,7 +82230,7 @@ const BeatQuestWeaponDropCard = ({
     }
   }, r.name)), React.createElement("small", {
     className: "slot"
-  }, fresh ? '初めての専用武器' : '専用武器'), React.createElement("small", {
+  }, fresh ? '初めての武器' : '武器'), React.createElement("small", {
     className: "tech"
   }, beatQuestWeaponDropTech(w, 'n')), React.createElement("small", {
     className: "tech"
@@ -82607,6 +82608,7 @@ const BeatQuestBattle = ({
     }
   }) : React.createElement(BeatQuestGearCard, {
     key: id,
+    five: true,
     base: BEAT_QUEST_GEAR_BY_ID[id],
     off: full,
     onClick: () => {
@@ -85221,7 +85223,7 @@ const BeatQuestGearScreen = ({
     }), React.createElement("p", null, wpn ? beatQuestWeaponName(wpn) : b ? b.name : db ? db.name : 'なし'), gc ? React.createElement("b", {
       className: "pv",
       "data-beat-quest-gear-passive": pv ? pv.id : ''
-    }, wpn ? '専用武器' : pv ? pv.name : '') : null), g.id === 'weapon' && !wide ? subsNode : null);
+    }, wpn ? '武器' : pv ? pv.name : '') : null), g.id === 'weapon' && !wide ? subsNode : null);
   }), wide && pick && subsNode ? subsNode : null, setsOn.length ? React.createElement("div", {
     className: "mhqg-set",
     "data-beat-quest-gear-set": true
@@ -85269,7 +85271,7 @@ const BeatQuestGearScreen = ({
     onClick: () => subTo(w.uid, subCur ? subCur.s : 'n')
   }))) : React.createElement("p", {
     className: "mhqg-none"
-  }, "このモンスターの専用武器はまだ無い。クエストの落とし物で手に入る")) : pick && pickSlotDef ? React.createElement("div", {
+  }, "このモンスターの武器はまだ無い。クエストの落とし物で手に入る")) : pick && pickSlotDef ? React.createElement("div", {
     className: "mhqg-pick",
     "data-beat-quest-gear-pick": pick
   }, React.createElement("div", {
@@ -140765,7 +140767,7 @@ const BeatQuestDropFlip = ({
   const base = BEAT_QUEST_GEAR_BY_ID[baseId] || (w ? {
     rarity: w.rarity,
     name: beatQuestWeaponName(w),
-    gain: '専用武器'
+    gain: '武器'
   } : null);
   if (!base) return null;
   const r = BEAT_QUEST_RARITY_BY_ID[base.rarity] || BEAT_QUEST_RARITIES[0];

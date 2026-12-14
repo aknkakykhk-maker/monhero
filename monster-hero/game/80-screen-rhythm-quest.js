@@ -2725,7 +2725,7 @@ const BeatQuestDropFlip = ({
   const base = BEAT_QUEST_GEAR_BY_ID[baseId] || (w ? {
     rarity: w.rarity,
     name: beatQuestWeaponName(w),
-    gain: '専用武器'
+    gain: '武器'
   } : null);
   if (!base) return null;
   const r = BEAT_QUEST_RARITY_BY_ID[base.rarity] || BEAT_QUEST_RARITIES[0];

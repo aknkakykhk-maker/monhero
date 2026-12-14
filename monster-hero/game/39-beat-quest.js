@@ -5801,11 +5801,12 @@ const BeatQuestGearCard = ({
   owner = '',
   drop = false,
   off = false,
+  five = false,
   onClick
 }) => {
   if (!base) return null;
   const r = BEAT_QUEST_RARITY_BY_ID[base.rarity] || BEAT_QUEST_RARITIES[0];
-  const slot = BEAT_QUEST_GEAR_SLOTS.find(x => x.id === base.slot);
+  const slot = five && typeof BEAT_GEAR_SLOTS !== 'undefined' ? BEAT_GEAR_SLOTS.find(x => x.id === (typeof BEAT_GEAR_QUEST_SLOT_MOVE !== 'undefined' && BEAT_GEAR_QUEST_SLOT_MOVE[base.id] || base.slot)) : BEAT_QUEST_GEAR_SLOTS.find(x => x.id === base.slot);
   return React.createElement("button", {
     type: "button",
     className: `mhqb-gear${drop ? ' drop' : ''}`,
@@ -5855,7 +5856,7 @@ const BeatQuestWeaponDropCard = ({
     }
   }, r.name)), React.createElement("small", {
     className: "slot"
-  }, fresh ? '初めての専用武器' : '専用武器'), React.createElement("small", {
+  }, fresh ? '初めての武器' : '武器'), React.createElement("small", {
     className: "tech"
   }, beatQuestWeaponDropTech(w, 'n')), React.createElement("small", {
     className: "tech"
@@ -6233,6 +6234,7 @@ const BeatQuestBattle = ({
     }
   }) : React.createElement(BeatQuestGearCard, {
     key: id,
+    five: true,
     base: BEAT_QUEST_GEAR_BY_ID[id],
     off: full,
     onClick: () => {

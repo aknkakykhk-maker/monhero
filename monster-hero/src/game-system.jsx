@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: cf71330f73d99d53
+// generated-sha256: 83ec1ccb87a2d58e
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -48666,10 +48666,13 @@ const BEAT_QUEST_TOTAL_CSS = `
 const beatQuestMonImg = (sp) => { const m = beatQuestMonOf(sp); return m ? m.imgUrl || '' : ''; };
 
 // ── 装備の札(③)。名前・レア度・枠・得・引き換え(無ければ「—」)の同じ4行。左の色の帯がレア度 ──
-const BeatQuestGearCard = ({ base, on = false, owner = '', drop = false, off = false, onClick }) => {
+// five … 共通の5枠(武器・腕・胸・お守り・楽器)の名前で出す(落とし物の札。今の4枠の「飾り」は腕・胸・お守りへ分かれる・BEAT_GEAR_QUEST_SLOT_MOVE)
+const BeatQuestGearCard = ({ base, on = false, owner = '', drop = false, off = false, five = false, onClick }) => {
   if (!base) return null;
   const r = BEAT_QUEST_RARITY_BY_ID[base.rarity] || BEAT_QUEST_RARITIES[0];
-  const slot = BEAT_QUEST_GEAR_SLOTS.find((x) => x.id === base.slot);
+  const slot = five && typeof BEAT_GEAR_SLOTS !== 'undefined'
+    ? BEAT_GEAR_SLOTS.find((x) => x.id === ((typeof BEAT_GEAR_QUEST_SLOT_MOVE !== 'undefined' && BEAT_GEAR_QUEST_SLOT_MOVE[base.id]) || base.slot))
+    : BEAT_QUEST_GEAR_SLOTS.find((x) => x.id === base.slot);
   return (
     <button type="button" className={`mhqb-gear${drop ? ' drop' : ''}`} aria-pressed={on} disabled={off} style={{ borderLeftColor: r.color }} onClick={onClick}>
       <b><em>{base.name}</em><i style={{ color: r.color }}>{r.name}</i></b>
@@ -48687,13 +48690,13 @@ const BeatQuestWeaponDropCard = ({ id, fresh = false, off = false, onClick }) =>
   return (
     <button type="button" data-beat-quest-drop-weapon={id} className="mhqb-gear drop wpn" disabled={off} style={{ borderLeftColor: r.color }} onClick={onClick}>
       <b><em>{beatQuestWeaponName(w)}</em><i style={{ color: r.color }}>{r.name}</i></b>
-      <small className="slot">{fresh ? '初めての専用武器' : '専用武器'}</small>
+      <small className="slot">{fresh ? '初めての武器' : '武器'}</small>
       <small className="tech">{beatQuestWeaponDropTech(w, 'n')}</small>
       <small className="tech">{beatQuestWeaponDropTech(w, 'u')}</small>
     </button>
   );
 };
-// その子の専用武器をまだ1本も持っていないか(札に「初めての専用武器」を出す)
+// その子の専用武器をまだ1本も持っていないか(札に「初めての武器」を出す)
 const beatQuestDropName = (id) => (BEAT_QUEST_GEAR_BY_ID[id] ? BEAT_QUEST_GEAR_BY_ID[id].name : beatQuestWeaponName(beatQuestWeaponFromDrop(id)));
 const beatQuestWeaponFresh = (st, id) => { const d = beatQuestWeaponDropOf(id); return !!d && !((st.weapons && st.weapons.items) || []).some((w) => w.sp === d.sp); };
 // 装備の窓(③)。上で3体を選び、枠を選び、持ち物から付ける(もう一度押すと外す)
@@ -48926,7 +48929,7 @@ const BeatQuestBattle = ({ st, onBack, onPlay }) => {
           <div data-beat-quest-drops className="mhqb-drops">
             {run.drop.map((id) => (beatQuestIsWeaponDrop(id)
               ? <BeatQuestWeaponDropCard key={id} id={id} fresh={beatQuestWeaponFresh(st, id)} off={wFull} onClick={() => { if (!wFull) void beatQuestTakeDrop(id); }} />
-              : <BeatQuestGearCard key={id} base={BEAT_QUEST_GEAR_BY_ID[id]} off={full} onClick={() => { if (!full) void beatQuestTakeDrop(id); }} />))}
+              : <BeatQuestGearCard key={id} five base={BEAT_QUEST_GEAR_BY_ID[id]} off={full} onClick={() => { if (!full) void beatQuestTakeDrop(id); }} />))}
           </div>
           {full ? <div className="mhqb-acts">
             <PlateButton thin data-beat-quest-drop-skip onClick={() => { void beatQuestSkipDrop(); }}>受け取らない</PlateButton>
@@ -49985,7 +49988,7 @@ const BeatQuestGearScreen = ({ st, onBack }) => {
                     : dIt ? <button type="button" data-beat-quest-gear-slot={g.id} className={`mhqg-tile r${dIt.rarity}`} aria-pressed={pick === g.id} aria-label={db ? db.name : g.name} onClick={() => pickSlot(g.id)}><BeatQuestGearIcon baseId="" /></button>
                       : <button type="button" data-beat-quest-gear-slot={g.id} className="mhqg-tile empty" aria-pressed={pick === g.id} aria-label={`${g.name}を選ぶ`} onClick={() => pickSlot(g.id)} />}
                 <p>{wpn ? beatQuestWeaponName(wpn) : b ? b.name : db ? db.name : 'なし'}</p>
-                {gc ? <b className="pv" data-beat-quest-gear-passive={pv ? pv.id : ''}>{wpn ? '専用武器' : pv ? pv.name : ''}</b> : null}
+                {gc ? <b className="pv" data-beat-quest-gear-passive={pv ? pv.id : ''}>{wpn ? '武器' : pv ? pv.name : ''}</b> : null}
               </figure>
               {g.id === 'weapon' && !wide ? subsNode : null}
             </React.Fragment>
@@ -50008,7 +50011,7 @@ const BeatQuestGearScreen = ({ st, onBack }) => {
             <div className="mhqg-grid">
               {myW.filter((w) => !eq.wpn || w.uid !== eq.wpn.uid).map((w) => <BeatQuestWeaponTile key={w.uid} data-beat-quest-gear-weapon={w.uid} w={w} on={!!subCur && subCur.w.uid === w.uid} onClick={() => subTo(w.uid, subCur ? subCur.s : 'n')} />)}
             </div>
-          ) : <p className="mhqg-none">このモンスターの専用武器はまだ無い。クエストの落とし物で手に入る</p>}
+          ) : <p className="mhqg-none">このモンスターの武器はまだ無い。クエストの落とし物で手に入る</p>}
         </div>
       ) : pick && pickSlotDef ? (
         <div className="mhqg-pick" data-beat-quest-gear-pick={pick}>
@@ -81057,7 +81060,7 @@ const BeatQuestExpRow = ({ m, gained, delay }) => {
 const BeatQuestDropFlip = ({ baseId, i, taken = false, off = false, onPick }) => {
   // 倒した敵の専用武器(段4)は、名前と「専用武器」(技の名前は戦いの画面の札で見せる・この札は狭く、長い技の名前が途中で折れる)
   const w = !BEAT_QUEST_GEAR_BY_ID[baseId] && typeof beatQuestWeaponFromDrop === 'function' ? beatQuestWeaponFromDrop(baseId) : null;
-  const base = BEAT_QUEST_GEAR_BY_ID[baseId] || (w ? { rarity: w.rarity, name: beatQuestWeaponName(w), gain: '専用武器' } : null); if (!base) return null;
+  const base = BEAT_QUEST_GEAR_BY_ID[baseId] || (w ? { rarity: w.rarity, name: beatQuestWeaponName(w), gain: '武器' } : null); if (!base) return null;
   const r = BEAT_QUEST_RARITY_BY_ID[base.rarity] || BEAT_QUEST_RARITIES[0];
   return (
     <button type="button" data-beat-quest-result-drop={baseId} data-rarity={base.rarity} disabled={off || taken || !onPick}
