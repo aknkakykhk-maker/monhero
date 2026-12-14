@@ -268,8 +268,9 @@ const BEAT_QUEST_BOSS_ROUNDS = 4; // ボス戦のラウンド数(社長の決め
 // (敵の技の倍率 BEAT_QUEST_FOE_HURT ×1.6 は 12/14 案A の式・敵のステータスに置き換えた。釣り合いは BEAT_QUEST_FORMULA.foeK)
 const BEAT_QUEST_REST_ID = '__rest';
 // 使うガッツは威力と追加の効果を合わせた強さで決める(社長 12/14「効果も含めてバランス取ったほうがいい」・台帳 r1213-001 追記45・46 Q7・下書き GUTS.md)。
-//   威力の分 max(6, 技表の guts × 1.2) + 効果の分 Σ(効果の重み × (1 + 0.1 × 熟練) × レア度の倍率)。省エネは全部を半分・上限 95(満タンからなら必ず撃てる)
-const BEAT_QUEST_TECH_COST = Object.freeze({ min: 6, mul: 1.2, cap: 95, mastery: 0.1 });
+//   威力の分 max(6, 技表の guts × 1.0) + 効果の分 Σ(効果の重み × (1 + 0.1 × 熟練) × レア度の倍率)。省エネは全部を半分・上限 95(満タンからなら必ず撃てる)。
+//   威力の分の倍率は下書きの ×1.2 から ×1.0 へ直した(第10話の山場を成績50%で遊ぶと勝つ割合が 13% → 53%・窓口の判断 12/14 案A・r1213-001 追記48)
+const BEAT_QUEST_TECH_COST = Object.freeze({ min: 6, mul: 1.0, cap: 95, mastery: 0.1 });
 const beatQuestTechCost = (t) => {
   const C = BEAT_QUEST_TECH_COST;
   let g = Math.max(C.min, Math.round((Number(t && t.guts) || 20) * C.mul));

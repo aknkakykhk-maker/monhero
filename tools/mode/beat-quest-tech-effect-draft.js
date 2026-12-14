@@ -18,7 +18,7 @@ const imgs = [...new Set(ally.match(/\b[A-Z][A-Z0-9_]*_(?:IMG|ICON|FACE_ICON|URL
 vm.runInContext(`${imgs.map((n) => `var ${n}='${n}';`).join('\n')}\n${ally}\n${read('monster-hero/data/assistant-masmon-techs.js')}\nthis.H=HERO_ATK_NAMES;this.A=ALL_PLAYER_MONSTERS;this.T=ASSISTANT_MASMON_TECHS;`, ctx);
 // 効果の表・付け方・種類の表は本体(39-beat-quest-turn.jsx の BEAT_QUEST_TECH_FX など)から読む(二重に持たない・社長 12/14 r1213-001 追記46)
 vm.runInContext(`${read('monster-hero/src/parts/39-beat-quest-turn.jsx')}
-this.B = { BEAT_QUEST_TECH_KINDS, BEAT_QUEST_TECH_FX, BEAT_QUEST_FX_SPECIES, BEAT_QUEST_FX_BY_ROLE, BEAT_QUEST_FX_BY_SORT, BEAT_QUEST_FX_RARITY, BEAT_QUEST_NEW_TECHS, beatQuestFxOfNamed, beatQuestFxOfRole };`, ctx);
+this.B = { BEAT_QUEST_TECH_COST, BEAT_QUEST_TECH_KINDS, BEAT_QUEST_TECH_FX, BEAT_QUEST_FX_SPECIES, BEAT_QUEST_FX_BY_ROLE, BEAT_QUEST_FX_BY_SORT, BEAT_QUEST_FX_RARITY, BEAT_QUEST_NEW_TECHS, beatQuestFxOfNamed, beatQuestFxOfRole };`, ctx);
 const B = ctx.B;
 const KIND = B.BEAT_QUEST_TECH_KINDS;
 const KIND_NAME = { atk: '攻撃', heal: '回復', buff: '強化', debuff: '弱体', guard: '守り', guts: 'ガッツ' };
@@ -101,11 +101,12 @@ console.error(Object.keys(FX).map((k) => `${FX[k].name} ${cnt1[k] || 0}`).join('
 
 // ── 使うガッツ(社長 12/14・台帳 r1213-001 追記45「消費ガッツのバランスは威力もそうなんだけど効果も含めて」・追記44 で戻りは5) ──
 //   今: max(8, 技表 guts × 1.5)・省エネは半分
-//   案: 威力の分 max(6, guts × 1.2) + 効果の分 Σ(重み × (1 + 0.1 × 熟練) × レア度の倍率)・省エネは全部を半分・上限 95(満タンからなら必ず撃てる)
+//   案: 威力の分 max(6, guts × 本体の BEAT_QUEST_TECH_COST.mul) + 効果の分 Σ(重み × (1 + 0.1 × 熟練) × レア度の倍率)・省エネは全部を半分・上限 95(満タンからなら必ず撃てる)
 const GW = Object.fromEntries(Object.entries(FX).map(([k, f]) => [k, f.w])); // 本体の BEAT_QUEST_TECH_FX の w
 const G = { max: 100, regen: 5, rest: 45, rounds: 4, cap: 95, filler: 10 };
 const costNow = (guts, habit) => { const g = Math.max(8, Math.round(guts * 1.5)); return habit === 'eco' ? Math.round(g / 2) : g; };
-const costNew = (guts, habit, fx, mastery = 0, mul = 1) => { let g = Math.max(6, Math.round(guts * 1.2)) + fx.reduce((n, f) => n + GW[f] * (1 + 0.1 * mastery) * mul, 0); g = Math.min(G.cap, Math.round(g)); return habit === 'eco' ? Math.round(g / 2) : g; };
+const TC = B.BEAT_QUEST_TECH_COST;
+const costNew = (guts, habit, fx, mastery = 0, mul = 1) => { let g = Math.max(TC.min, Math.round(guts * TC.mul)) + fx.reduce((n, f) => n + GW[f] * (1 + 0.1 * mastery) * mul, 0); g = Math.min(G.cap, Math.round(g)); return habit === 'eco' ? Math.round(g / 2) : g; };
 // ボス戦(4ラウンド・1ラウンドに1回動く)で、そのわざを何回撃てるか。rest … ためるを使う(使わない時は、撃てない番は安いわざ filler を使う)
 const usesIn = (c, rest) => { const go = (k, g) => { if (k >= G.rounds) return 0; const nx = (v) => Math.min(G.max, v + (k < G.rounds - 1 ? G.regen : 0)); let best = 0;
   if (g >= c) best = Math.max(best, 1 + go(k + 1, nx(g - c)));
@@ -128,8 +129,9 @@ gl.push('# 使うガッツの案(効果も含めて・下書き・2026-12-14)', 
   '## 前提', '', `- ガッツは最大 ${G.max}・戦いの始めは満タン・ラウンドごとに +${G.regen}・「ためる」で +${G.rest}(その番は攻撃しない)・ボス戦は ${G.rounds} ラウンド(1ラウンドに1回動く)`,
   '- 「撃てる回数」はボス戦の4回の番で、そのわざを最大何回撃てるか(ためるを使う = 撃たない番はためる / 使わない = 撃たない番はガッツ10の安いわざ)', '',
   '## 式', '', '- 今: 使うガッツ = max(8, 技表の guts × 1.5)。省エネは半分',
-  `- 案: 使うガッツ = **威力の分** max(6, guts × 1.2) + **効果の分** Σ(効果の重み × (1 + 0.1 × 熟練) × レア度の倍率)。省エネは全部を半分。**上限 ${G.cap}**(満タンからなら必ず撃てる)`,
-  '- 威力の分を ×1.5 → ×1.2 に下げた分を、効果の分に回した形(効果1つの自身のわざは今とほぼ同じ・効果3つの伝説は重くなる)', '',
+  `- 案: 使うガッツ = **威力の分** max(${TC.min}, guts × ${TC.mul.toFixed(1)}) + **効果の分** Σ(効果の重み × (1 + 0.1 × 熟練) × レア度の倍率)。省エネは全部を半分。**上限 ${G.cap}**(満タンからなら必ず撃てる)`,
+  '- 威力の分を ×1.5 → ×1.2 に下げた分を、効果の分に回した形(効果1つの自身のわざは今とほぼ同じ・効果3つの伝説は重くなる)',
+  '- **12/14 直し**: 威力の分を ×1.2 → ×1.0(第10話の山場を成績50%で遊ぶと勝つ割合が 13% → 53%・窓口の判断 案A・台帳 r1213-001 追記48)。下の数字は ×1.0 で作り直した物', '',
   '## 効果ごとのガッツの重み(熟練0・熟練5 は ×1.5)', '', '| 効果 | 重み | 考え方 |', '| --- | --- | --- |',
   ...Object.keys(GW).map((k) => `| ${FX[k].name} | ${GW[k]} | ${{ atkUp: '味方全員・2ラウンドで一番大きい', regen: '味方全員・3ラウンド', defUp: '味方全員', burn: '3ラウンド続くダメージ', guts: '戻る量より軽く(差し引きで得)', taunt: 'かばう役の小さな手当て', stealth: '小さな手当て', first: '番の順だけ', slow: '番の順だけ・ボスに効かない', crit: '会心が出やすいだけ' }[k] || 'ダメージか敵の弱りに直接効く'} |`), '');
 const sample = ['Mocchi:モッチ砲', 'Mocchi:超モッチ砲', 'Mitarashi:超蒼炎モッチ砲', 'Golem:合掌', 'Golem:隕石落とし', 'Ham:おなら', 'Ham:デンプシーロール', 'Pixie:ギガサンダー', 'Mia:ヒールソング', 'Suezo:テレポート',

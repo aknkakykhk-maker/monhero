@@ -221,19 +221,20 @@ const draft = JSON.parse(read('docs/progress/beat-quest-tech-effects-2026-12-14/
 
 // 7. 使うガッツの式(その4・追記45・46 Q7)。GUTS.md の「自身のわざ(効果1) 新」の列と同じ数字
 {
-  const want = { Mocchi: { モッチ砲: 36, 超モッチ砲: 66 }, Golem: { 合掌: 38 }, Ham: { おなら: 20 }, Pixie: { ギガサンダー: 52 }, Suezo: { テレポート: 24 }, Monol: { 'トリオビーム∞': 60 }, Plant: { 捕食: 51 },
-    Zan: { ミラージュシフト: 26 }, Eiki: { 絶影桜華乱舞: 61 }, KenshiMocchi: { 'スターバースト・ストリーム': 64 }, Ark: { 神光よ汚れを祓え: 17 }, Snegurochka: { アイスコフィン: 14 }, Kyubi: { 狐火: 25 },
-    Kuromy: { 夢くいウィング: 20 }, Ghost: { スリーセブン: 53 }, Orihime: { 求愛: 24 } };
+  // 威力の分は ×1.0(12/14 窓口の判断 案A・追記48。GUTS.md は ×1.0 で作り直した)
+  const want = { Mocchi: { モッチ砲: 31, 超モッチ砲: 56 }, Golem: { 合掌: 33 }, Ham: { おなら: 18 }, Pixie: { ギガサンダー: 44 }, Suezo: { テレポート: 20 }, Monol: { 'トリオビーム∞': 51 }, Plant: { 捕食: 43 },
+    Zan: { ミラージュシフト: 22 }, Eiki: { 絶影桜華乱舞: 52 }, KenshiMocchi: { 'スターバースト・ストリーム': 54 }, Ark: { 神光よ汚れを祓え: 15 }, Snegurochka: { アイスコフィン: 12 }, Kyubi: { 狐火: 22 },
+    Kuromy: { 夢くいウィング: 17 }, Ghost: { スリーセブン: 45 }, Orihime: { 求愛: 20 } };
   const bad = [];
   for (const [sp, l] of Object.entries(want)) for (const [n, v] of Object.entries(l)) { const t = Z.beatQuestTechsOf(sp).find((x) => x.name === n); const c = t ? Z.beatQuestTechCost(t) : null; if (c !== v) bad.push(`${sp}:${n} ${v}→${c}`); }
   ok('自身のわざの使うガッツが下書き(GUTS.md)の代表17本と同じ', !bad.length, bad.join(' / '));
   const W = (extra) => ({ id: 'wq:g:n', name: 'ためし', kind: 'pow', dist: [1], power: 30, guts: 34, rank: 4, habit: 'sure', slot: 'n', from: 'weapon', sp: 'Mocchi', rarity: 'L', ...extra });
-  const l0 = W(), e0 = Z.beatQuestTechEffects(l0), want0 = Math.round(Math.max(6, Math.round(34 * 1.2)) + e0.reduce((n, e) => n + e.w * 1.25, 0));
-  ok('武器 伝説・熟練0: 威力の分 + 効果3つの重み × 1.25', Z.beatQuestTechCost(l0) === Math.min(95, want0), `${Z.beatQuestTechCost(l0)} / ${want0}`);
-  const l5 = W({ fxMastery: 5 }), want5 = Math.round(Math.max(6, Math.round(34 * 1.2)) + e0.reduce((n, e) => n + e.w * 1.5 * 1.25, 0));
+  const l0 = W(), e0 = Z.beatQuestTechEffects(l0), want0 = Math.round(Math.max(6, Math.round(34 * 1.0)) + e0.reduce((n, e) => n + e.w * 1.25, 0));
+  ok('武器 伝説・熟練0: 威力の分(×1.0)+ 効果3つの重み × 1.25', Z.beatQuestTechCost(l0) === Math.min(95, want0), `${Z.beatQuestTechCost(l0)} / ${want0}`);
+  const l5 = W({ fxMastery: 5 }), want5 = Math.round(Math.max(6, Math.round(34 * 1.0)) + e0.reduce((n, e) => n + e.w * 1.5 * 1.25, 0));
   ok('熟練5 は効果の分 ×1.5', Z.beatQuestTechCost(l5) === Math.min(95, want5), `${Z.beatQuestTechCost(l5)} / ${want5}`);
   ok('上限は95(満タンからなら必ず撃てる)', Z.beatQuestTechCost(W({ guts: 200, fxMastery: 5 })) === 95);
-  ok('省エネは全部を半分', Z.beatQuestTechCost(W({ habit: 'eco' })) === Math.round(Z.beatQuestTechCost(W({ habit: 'eco', id: 'x' , fxMastery: 0 })) ) && Z.beatQuestTechCost(W({ habit: 'eco' })) === Math.round(Math.min(95, Math.round(Math.max(6, Math.round(34 * 1.2)) + Z.beatQuestTechEffects(W({ habit: 'eco' })).reduce((n, e) => n + e.w * 1.25, 0))) / 2));
+  ok('省エネは全部を半分', Z.beatQuestTechCost(W({ habit: 'eco' })) === Math.round(Z.beatQuestTechCost(W({ habit: 'eco', id: 'x' , fxMastery: 0 })) ) && Z.beatQuestTechCost(W({ habit: 'eco' })) === Math.round(Math.min(95, Math.round(Math.max(6, Math.round(34 * 1.0)) + Z.beatQuestTechEffects(W({ habit: 'eco' })).reduce((n, e) => n + e.w * 1.25, 0))) / 2));
   ok('効果の多い伝説は ふつうより重い', Z.beatQuestTechCost(W()) > Z.beatQuestTechCost(W({ rarity: 'N' })));
 }
 

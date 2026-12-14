@@ -850,7 +850,7 @@ const BEAT_QUEST_BOSS_ROUNDS = 4;
 const BEAT_QUEST_REST_ID = '__rest';
 const BEAT_QUEST_TECH_COST = Object.freeze({
   min: 6,
-  mul: 1.2,
+  mul: 1.0,
   cap: 95,
   mastery: 0.1
 });
