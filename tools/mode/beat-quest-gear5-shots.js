@@ -21,7 +21,7 @@ const INIT = () => {
   put('mh_rhythm_dungeon_intro_seen_v1', true);
   localStorage.setItem('mh_beat_quest_preview_proto', '1');
   // 遊び方の案内(mh_beat_quest_tutorial_v1)は全部見たことにする(止め絵に吹き出しを重ねない。案内そのものは beat-quest-tutorial-shots.js で撮る)
-  if (!localStorage.getItem('mh_beat_quest_tutorial_v1')) localStorage.setItem('mh_beat_quest_tutorial_v1', JSON.stringify({ v: 1, seen: ['ep1-pick','ep1-notes','ep1-finish','ep1-guard','ep1-exp','ep2-guts','ep2-order','ep2-map','ep3-techs','drops','gear','element','train','weekly'] }));
+  if (!localStorage.getItem('mh_beat_quest_tutorial_v1')) localStorage.setItem('mh_beat_quest_tutorial_v1', JSON.stringify({ v: 1, seen: ['ep1-pick','ep1-notes','ep1-finish','ep1-guard','ep1-exp','ep2-guts','ep2-order','ep2-map','ep3-techs','drops','gear','element','train','weekly','wpn-drop','gear-slots','gear-sub','tech-wpn','wpn-up','forge'] }));
 };
 // 見本の持ち物: 11品ぜんぶ + かぶり。付け方には、楽器の枠を足す前の形(武器の枠に二刀の鈴)も混ぜて、読み直しで楽器へ寄るのを確かめる
 const SEED = () => {
@@ -114,6 +114,15 @@ const MEASURE = () => {
     const saved = await page.evaluate(() => ({ sub: localStorage.getItem('mh_beat_quest_wield_sub_v1'), wield: localStorage.getItem('mh_beat_quest_wield_v1') }));
     console.log(`  保存: サブ ${saved.sub} / メイン ${saved.wield}`);
     if (saved.sub !== JSON.stringify({ Mocchi: [{ u: 'w2', s: 'u' }, { u: 'w3', s: 'u' }, { u: 'w4', s: 'n' }] }) || saved.wield !== JSON.stringify({ Mocchi: 'w1' })) { bad += 1; console.log('  NG サブ・メインの保存が違う'); }
+    await click('[data-beat-quest-gear-pick] .tools button:last-child'); await page.waitForTimeout(300);
+    // タイガー: 前の保存で武器の枠に付けていた連打の手甲は、腕の枠として読む(台帳 r1213-001・誰でも持てる武器3品は腕へ)
+    await click('[data-beat-quest-gear-who] button:nth-child(2)'); await page.waitForTimeout(300); await shot('10-tiger-arm');
+    { const t = await page.evaluate(() => ({ arm: (document.querySelector('[data-beat-quest-gear-slot="arm"]') || {}).getAttribute ? document.querySelector('[data-beat-quest-gear-slot="arm"]').getAttribute('aria-label') || '' : '', lo: JSON.stringify(BEAT_GEAR_COMMON.get().loadout.quest.Tiger || {}) }));
+      console.log(`  共通の付け方(タイガー): ${t.lo}`);
+      if (!/"arm":"gs4"/.test(t.lo) || /"weapon"/.test(t.lo)) { bad += 1; console.log('  NG 連打の手甲が腕の枠に読まれていない'); } }
+    await click('[data-beat-quest-gear-slot="arm"]'); await page.waitForSelector('[data-beat-quest-gear-pick="arm"]'); await shot('11-pick-arm');
+    { const n = await page.evaluate(() => ['plain_sword', 'combo_gauntlet', 'drum_stick'].filter((b) => document.querySelector(`[data-beat-quest-gear-pick] [data-beat-quest-gear-item="${b}"]`)).length);
+      if (n !== 3) { bad += 1; console.log(`  NG 腕の候補に3品がそろっていない(${n})`); } }
     await click('[data-beat-quest-gear-pick] .tools button:last-child'); await page.waitForTimeout(300);
     // ピクシー(ばち・癒しの花・ムーの角笛・メトロノーム)を見る → 胸の枠に重い盾を付ける(4枠ではお守りで癒しの花とぶつかっていた)
     await click('[data-beat-quest-gear-who] button:nth-child(3)'); await page.waitForTimeout(300); await shot('02-pixie');

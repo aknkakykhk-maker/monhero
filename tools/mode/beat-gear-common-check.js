@@ -15,7 +15,7 @@ vm.runInContext(`${read('monster-hero/data/assistant-masmon-techs.js')}\n${read(
 this.Z = { RHYTHM_DUNGEON_GEAR_KEY, RHYTHM_DUNGEON_LOADOUT_KEY, RHYTHM_DUNGEON_CODEX_KEY, RHYTHM_DUNGEON_RUN_KEY, BEAT_QUEST_GEAR_KEY, BEAT_QUEST_LOADOUT_KEY, BEAT_QUEST_CODEX_KEY, BEAT_QUEST_MATS_KEY,
   BEAT_GEAR_OLD_KEYS, BEAT_GEAR_COMMON_KEY, BEAT_GEAR_COMMON_LOADOUT_KEY, BEAT_GEAR_COMMON_CODEX_KEY, BEAT_GEAR_COMMON_MIGRATED_KEY, BEAT_GEAR_SLOTS,
   beatGearMigrate, beatGearMigrateValues, beatGearNormalize, beatGearNormalizeLoadout, beatGearSlotOf, beatGearPlayFx, beatGearBattleFx, beatGearPlayStats,
-  rhythmDungeonGearStats, RHYTHM_DUNGEON_GEAR_BASES, BEAT_QUEST_GEAR_BASES, rhythmDungeonNormalizeGear,
+  rhythmDungeonGearStats, RHYTHM_DUNGEON_GEAR_BASES, BEAT_QUEST_GEAR_BASES, BEAT_QUEST_GEAR_BY_ID, rhythmDungeonNormalizeGear,
   beatGearQuestView, beatGearQuestApply, beatGearDungeonView, beatGearDungeonApply, beatGearCommonFx, beatGearPassiveOf, beatQuestGearFx, beatQuestTurnStart };`, ctx);
 const Z = ctx.Z, K = Z.BEAT_GEAR_OLD_KEYS;
 const same = (x, y) => JSON.stringify(x) === JSON.stringify(y), clone = (v) => JSON.parse(JSON.stringify(v));
@@ -73,7 +73,7 @@ const mkIo = (init = {}, { fail = () => false, throwOn = '' } = {}) => {
   ok('持ち物: uid がぶつかった時だけビートクエスト側に q を足す(ほかは変えない)', renamed.uid === 'abc123q' && g.items.filter((x) => x.from === 'quest' && x.base !== 'plain_sword').every((x) => qGear.items.some((y) => y.uid === x.uid)) && new Set(g.items.map((x) => x.uid)).size === g.items.length);
   ok('素材: かけらは足し合わせ(123 + 40)・石と魂と番人の石はそのまま', same(g.mats, { shard: 163, stone: 2, soul: 1, keeper: 0 }));
   ok('付け方: ダンジョンの3枠はそのまま', same(lo.dungeon, dLoadout));
-  ok('付け方: ビートクエストの4枠 → 5枠(飾りの指輪は腕・ぶつかった uid は付け直し)', same(lo.quest.Mocchi, { weapon: 'abc123q', arm: 'gq2', charm: 'gq5' }));
+  ok('付け方: ビートクエストの4枠 → 5枠(武器の枠の木の剣は腕・ぶつかった uid は付け直し・同じ腕へ行く飾りの指輪は外れて持ち物に残る)', same(lo.quest.Mocchi, { arm: 'abc123q', charm: 'gq5' }) && g.items.some((x) => x.uid === 'gq2'));
   ok('付け方: 行き先がぶつかったら先の枠の物を残す(盾と仮面はどちらも胸 → 先の「お守り」の枠の盾)', same(lo.quest.Suezo, { chest: 'gq4' }) && g.items.some((x) => x.uid === 'gq3'));
   ok('図鑑: 両方の数を足し合わせる(知らない土台は落とす)', cx.seen['d:mochi_band'] === 4 && cx.seen['d:tiger_claw'] === 3 && cx.seen['q:plain_sword'] === 2 && cx.seen['q:gamble_ring'] === 1 && !('q:nope_future' in cx.seen) && cx.seen['q:cursed_mask'] === 1);
   ok('読み直しても同じ形(整える関数を通しても変わらない)', same(Z.beatGearNormalize(g), g) && same(Z.beatGearNormalizeLoadout(lo, g), lo));
@@ -115,7 +115,7 @@ const mkIo = (init = {}, { fail = () => false, throwOn = '' } = {}) => {
   ok('演奏の顔: 写したダンジョンの物の強さは今と同じ(+p → +2p で伸びが同じ)', ['life', 'heal', 'score', 'boss', 'shield', 'drop'].every((k) => before[k] === after[k]), `今 life ${before.life} heal ${before.heal} score ${before.score} / 後 life ${after.life} heal ${after.heal} score ${after.score}`);
   ok('演奏の顔: ビートクエストの物(腕 エピック・胸 伝説・お守り ふつう)', Z.beatGearPlayFx({ from: 'quest', base: 'gamble_ring', rarity: 'R' }).score === 2 && Z.beatGearPlayFx({ from: 'quest', base: 'cursed_mask', rarity: 'L' }).life === 80 && Z.beatGearPlayFx({ from: 'quest', base: 'plain_charm', rarity: 'N' }).heal === 10
     && Z.beatGearPlayFx({ from: 'quest', base: 'cursed_mask', rarity: 'L', plus: 10 }).life === 120);
-  ok('演奏の顔: 武器と楽器は持たない', same(Z.beatGearPlayFx({ from: 'quest', base: 'plain_sword', rarity: 'N' }), {}) && same(Z.beatGearPlayFx({ from: 'quest', base: 'twin_bell', rarity: 'U' }), {}));
+  ok('演奏の顔: 楽器は持たない・腕へ読み替えた木の剣は腕の顔', same(Z.beatGearPlayFx({ from: 'quest', base: 'twin_bell', rarity: 'U' }), {}) && Z.beatGearPlayFx({ from: 'quest', base: 'plain_sword', rarity: 'N' }).score === 1);
   ok('戦いの顔: ダンジョンの物(腕 ふつう 攻撃4%・胸 エピック 体力10%・お守り 伝説 守り8%)', Z.beatGearBattleFx({ from: 'dungeon', base: 'mochi_band', rarity: 'N' }).atk === 0.04 && Z.beatGearBattleFx({ from: 'dungeon', base: 'golem_plate', rarity: 'R' }).hp === 0.1 && Z.beatGearBattleFx({ from: 'dungeon', base: 'charm_mua', rarity: 'L' }).guardUp === 0.08
     && Z.beatGearBattleFx({ from: 'dungeon', base: 'mochi_band', rarity: 'N', plus: 10 }).atk === 0.072);
   ok('戦いの顔: ビートクエストの物は今の効き目のまま', Z.beatGearBattleFx(renamed).atk > 0.08);
@@ -133,7 +133,7 @@ const mkIo = (init = {}, { fail = () => false, throwOn = '' } = {}) => {
     const qv = Z.beatGearQuestView(C), dv = Z.beatGearDungeonView(C);
     ok('見え方: ビートクエストにはビートクエスト生まれの物だけ・ダンジョンにはダンジョン生まれの物だけ', qv.gear.items.length === g.items.filter((x) => x.from === 'quest').length && dv.gear.items.length === g.items.filter((x) => x.from === 'dungeon').length);
     ok('見え方: ダンジョンの鍛えは今の +0〜5(+10 → +5)・かけらは共通の数', dv.gear.items.find((x) => x.uid === 'abc123').plus === 5 && dv.gear.shards === 163);
-    ok('見え方: ビートクエストの付け方は今の4枠(腕へ写した指輪は飾りの枠)', same(qv.loadout.Mocchi, { weapon: 'abc123q', charm: 'gq5', deco: 'gq2' }) || same(Object.keys(qv.loadout.Mocchi).sort(), ['charm', 'deco', 'weapon']));
+    ok('見え方: ビートクエストの付け方は今の4枠(腕へ読み替えた木の剣は土台の武器の枠)', same(qv.loadout.Mocchi, { weapon: 'abc123q', charm: 'gq5' }) || same(Object.keys(qv.loadout.Mocchi).sort(), ['charm', 'weapon']));
     ok('見え方: 図鑑・素材', qv.codex.got.plain_sword === 2 && dv.codex.seen.tiger_claw === 3 && qv.mats.shard === 163);
     const nq = toC(Z.beatGearQuestApply(C, qv, { gear: qv.gear, loadout: qv.loadout, codex: qv.codex, mats: qv.mats }));
     ok('書き戻し: そのまま書き戻しても変わらない(ビートクエスト)', same(new Set(nq.gear.items.map((x) => JSON.stringify(x))).size, g.items.length) && nq.gear.items.every((x) => g.items.some((y) => same(x, y))) && same(nq.loadout, lo) && same(Object.entries(nq.codex.seen).sort(), Object.entries(cx.seen).sort()) && same(nq.mats, g.mats));
@@ -194,16 +194,29 @@ const mkIo = (init = {}, { fail = () => false, throwOn = '' } = {}) => {
       { uid: 'q_shield', base: 'heavy_shield', from: 'quest', rarity: 'R' }, { uid: 'd_band', base: 'mochi_band', from: 'dungeon', rarity: 'N', affixes: [], plus: 0 },
       { uid: 'q_flower', base: 'heal_flower', from: 'quest', rarity: 'R' }, { uid: 'q_wing', base: 'flick_wing', from: 'quest', rarity: 'U' }];
     const slotOf = (u) => Z.beatGearSlotOf(items.find((x) => x.uid === u));
-    const c = { gear: { items }, loadout: { dungeon: {}, quest: { Mocchi: { weapon: 'q_w', arm: 'q_ring', chest: 'q_shield', charm: 'q_flower', inst: 'q_wing' }, Pixie: { arm: 'd_band' } } } };
+    const c = { gear: { items }, loadout: { dungeon: {}, quest: { Mocchi: { arm: 'q_w', chest: 'q_shield', charm: 'q_flower', inst: 'q_wing' }, Suezo: { arm: 'q_ring' }, Pixie: { arm: 'd_band' } } } };
     ok('賭けの指輪は腕・重い盾は胸へ', slotOf('q_ring') === 'arm' && slotOf('q_shield') === 'chest');
+    ok('誰でも持てる武器3品(木の剣・連打の手甲・太鼓のばち)は腕へ。武器の枠へ行くビートクエストの土台は無い', ['plain_sword', 'combo_gauntlet', 'drum_stick'].every((b) => Z.beatGearSlotOf({ from: 'quest', base: b }) === 'arm')
+      && Z.BEAT_QUEST_GEAR_BASES.every((b) => Z.beatGearSlotOf({ from: 'quest', base: b.id }) !== 'weapon'));
+    ok('土台の表の枠は変えない(今の4枠の保存はそのまま読める)', ['plain_sword', 'combo_gauntlet', 'drum_stick'].every((b) => Z.BEAT_QUEST_GEAR_BY_ID[b].slot === 'weapon'));
     const fx = Z.beatGearCommonFx(c, 'Mocchi');
-    ok('5枠すべてが効く(武器の攻撃・腕の賭け・胸の守りと引き換え・お守りの癒し・楽器のフリック)', Math.abs(fx.atk - (0.08 - 0.2)) < 1e-9 && fx.gamble === 1 && fx.guardUp === 0.4 && fx.healer === 1 && fx.flick === 1, JSON.stringify(fx));
-    ok('専用武器を持つと武器の枠は効かない', Math.abs(Z.beatGearCommonFx(c, 'Mocchi', true).atk - -0.2) < 1e-9);
+    ok('4枠が効く(腕の木の剣の攻撃・胸の守りと引き換え・お守りの癒し・楽器のフリック)', Math.abs(fx.atk - (0.08 - 0.2)) < 1e-9 && fx.guardUp === 0.4 && fx.healer === 1 && fx.flick === 1, JSON.stringify(fx));
+    ok('腕の賭けの指輪が効く', Z.beatGearCommonFx(c, 'Suezo').gamble === 1);
+    ok('武器を持っても腕の木の剣は効く(武器の枠の物ではない)', Math.abs(Z.beatGearCommonFx(c, 'Mocchi', true).atk - (0.08 - 0.2)) < 1e-9);
+    // 読み替え: 前の保存で武器の枠に付けていた3品は、腕が空いていれば腕として読む。空いていなければ外れて持ち物に残る。保存の値は書き換えない
+    { const g3 = { items: [{ uid: 'p1', base: 'plain_sword', from: 'quest', rarity: 'N' }, { uid: 'p2', base: 'combo_gauntlet', from: 'quest', rarity: 'U' }, { uid: 'p3', base: 'drum_stick', from: 'quest', rarity: 'U' },
+        { uid: 'r1', base: 'gamble_ring', from: 'quest', rarity: 'R' }, { uid: 's2', base: 'stone_pendant', from: 'quest', rarity: 'U' }, { uid: 'm3', base: 'metronome', from: 'quest', rarity: 'U' }] };
+      const raw = { dungeon: {}, quest: { Mocchi: { weapon: 'p1' }, Suezo: { weapon: 'p2', arm: 'r1' }, Golem: { weapon: 'p3', chest: 's2', inst: 'm3' } } };
+      const keep = clone(raw), L = Z.beatGearNormalizeLoadout(raw, g3);
+      ok('読み替え: 武器の枠の木の剣は腕として読む', same(L.quest.Mocchi, { arm: 'p1' }));
+      ok('読み替え: 腕がふさがっていれば今の腕のまま(手甲は外れて持ち物に残る)', same(L.quest.Suezo, { arm: 'r1' }));
+      ok('読み替え: 太鼓のばちが腕へ来ても打楽器の組はそろったまま', same(L.quest.Golem, { arm: 'p3', chest: 's2', inst: 'm3' }) && Z.beatGearCommonFx({ gear: g3, loadout: L }, 'Golem').chain === 1, JSON.stringify(Z.beatGearCommonFx({ gear: g3, loadout: L }, 'Golem')));
+      ok('読み替え: 保存の値は書き換えない・読み直しても同じ形', same(raw, keep) && same(Z.beatGearNormalizeLoadout(L, g3), L)); }
     const fd = Z.beatGearCommonFx(c, 'Pixie');
     ok('ダンジョン生まれの物は戦いの顔で効く', fd.atk > 0 && JSON.stringify(fd) === JSON.stringify(Z.beatGearBattleFx(items[3])), JSON.stringify(fd));
     ok('付けていない子は何も効かない・壊れた値でも落ちない', JSON.stringify(Z.beatGearCommonFx(c, 'Golem')) === '{}' && JSON.stringify(Z.beatGearCommonFx(null, 'x')) === '{}');
     const st = Z.beatQuestTurnStart({ party: { members: [{ sp: 'Mocchi' }, { sp: 'Pixie' }, { sp: 'Golem' }] }, boss: { id: 'x', sp: 'Golem', name: 'g', hp: 100, atk: 1, speed: 1, kind: 'minion' }, tier: 2, equip: { gear: { items: [] }, loadout: {}, common: c } });
-    ok('戦いの始まりが共通の5枠を読む', st.members[0].fx && st.members[0].fx.gamble === 1 && st.members[1].fx && st.members[1].fx.atk > 0);
+    ok('戦いの始まりが共通の5枠を読む', st.members[0].fx && st.members[0].fx.healer === 1 && st.members[1].fx && st.members[1].fx.atk > 0);
     const pn = (u) => { const r = Z.beatGearPassiveOf(items.find((x) => x.uid === u)); return r ? r.name : null; };
     ok('付けているだけで効く力: 賭け・守り・癒し・成績の数え方。武器とダンジョン生まれは無し', pn('q_ring') === '賭け' && pn('q_shield') === '守り' && pn('q_flower') === '癒し' && pn('q_wing') === '成績の数え方' && pn('q_w') === null && pn('d_band') === null);
     ok('力の説明は今の得と引き換えの字', /95%/.test(Z.beatGearPassiveOf(items[1]).text) && /半分/.test(Z.beatGearPassiveOf(items[1]).text)); }

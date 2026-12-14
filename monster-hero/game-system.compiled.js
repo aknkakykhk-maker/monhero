@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 919507627520932b
+// source-sha256: 0dd995d22be7707e
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -86527,7 +86527,10 @@ const BEAT_GEAR_QUEST_SLOT_MOVE = Object.freeze({
   mu_horn: 'charm',
   cursed_mask: 'chest',
   heavy_shield: 'chest',
-  stone_pendant: 'chest'
+  stone_pendant: 'chest',
+  plain_sword: 'arm',
+  combo_gauntlet: 'arm',
+  drum_stick: 'arm'
 });
 const BEAT_GEAR_RARITIES = Object.freeze([Object.freeze({
   id: 'N',
@@ -86873,7 +86876,17 @@ const beatGearNormalizeLoadout = (raw, gear) => {
       slots[s] = v[s];
       used.add(v[s]);
     }
-    if (Object.keys(slots).length) quest[k] = slots;
+    for (const s of BEAT_GEAR_SLOT_IDS) {
+      const u = v[s];
+      if (typeof u !== 'string' || used.has(u) || !byUid.get(u)) continue;
+      const to = beatGearSlotOf(byUid.get(u));
+      if (to && to !== s && !slots[to]) {
+        slots[to] = u;
+        used.add(u);
+      }
+    }
+    const ordered = Object.fromEntries(BEAT_GEAR_SLOT_IDS.filter(s => slots[s]).map(s => [s, slots[s]]));
+    if (Object.keys(ordered).length) quest[k] = ordered;
   }
   return {
     dungeon,

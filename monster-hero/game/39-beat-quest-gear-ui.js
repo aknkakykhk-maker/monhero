@@ -2653,7 +2653,10 @@ const BEAT_GEAR_QUEST_SLOT_MOVE = Object.freeze({
   mu_horn: 'charm',
   cursed_mask: 'chest',
   heavy_shield: 'chest',
-  stone_pendant: 'chest'
+  stone_pendant: 'chest',
+  plain_sword: 'arm',
+  combo_gauntlet: 'arm',
+  drum_stick: 'arm'
 });
 const BEAT_GEAR_RARITIES = Object.freeze([Object.freeze({
   id: 'N',
@@ -2999,7 +3002,17 @@ const beatGearNormalizeLoadout = (raw, gear) => {
       slots[s] = v[s];
       used.add(v[s]);
     }
-    if (Object.keys(slots).length) quest[k] = slots;
+    for (const s of BEAT_GEAR_SLOT_IDS) {
+      const u = v[s];
+      if (typeof u !== 'string' || used.has(u) || !byUid.get(u)) continue;
+      const to = beatGearSlotOf(byUid.get(u));
+      if (to && to !== s && !slots[to]) {
+        slots[to] = u;
+        used.add(u);
+      }
+    }
+    const ordered = Object.fromEntries(BEAT_GEAR_SLOT_IDS.filter(s => slots[s]).map(s => [s, slots[s]]));
+    if (Object.keys(ordered).length) quest[k] = ordered;
   }
   return {
     dungeon,
