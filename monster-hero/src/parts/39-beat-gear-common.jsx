@@ -30,7 +30,11 @@ const BEAT_GEAR_SLOTS = Object.freeze([
 const BEAT_GEAR_SLOT_IDS = Object.freeze(BEAT_GEAR_SLOTS.map((s) => s.id));
 const BEAT_GEAR_PLAY_SLOTS = Object.freeze(['arm', 'chest', 'charm']);
 // ビートクエストの土台の行き先(今の4枠の「飾り」を腕・胸・お守りへ分ける・盾と胸飾りは胸へ)。書いていない物は今の枠のまま
-const BEAT_GEAR_QUEST_SLOT_MOVE = Object.freeze({ gamble_ring: 'arm', mu_horn: 'charm', cursed_mask: 'chest', heavy_shield: 'chest', stone_pendant: 'chest' });
+//   誰でも持てる武器3品(木の剣・連打の手甲・太鼓のばち)は腕へ(台帳 r1213-001・武器は全部血統の物)。土台の表の slot と保存は変えない(読み替えだけ)
+const BEAT_GEAR_QUEST_SLOT_MOVE = Object.freeze({
+  gamble_ring: 'arm', mu_horn: 'charm', cursed_mask: 'chest', heavy_shield: 'chest', stone_pendant: 'chest',
+  plain_sword: 'arm', combo_gauntlet: 'arm', drum_stick: 'arm',
+});
 // レア度(§2・Q5): id は今のまま(保存を壊さない)。名前と色はビートクエストの4段にそろえる(ダンジョンの「めずらしい」は「レア」、「レア」は「エピック」と出る)
 const BEAT_GEAR_RARITIES = Object.freeze([
   Object.freeze({ id: 'N', name: 'ふつう', color: '#e2e8f0' }), Object.freeze({ id: 'U', name: 'レア', color: '#60a5fa' }),
@@ -237,7 +241,13 @@ const beatGearNormalizeLoadout = (raw, gear) => {
     if (!keyOk || !v || typeof v !== 'object') continue;
     const slots = {};
     for (const s of BEAT_GEAR_SLOT_IDS) if (typeof v[s] === 'string' && !used.has(v[s]) && fits(v[s], s)) { slots[s] = v[s]; used.add(v[s]); }
-    if (Object.keys(slots).length) quest[k] = slots;
+    // 枠が読み替わった物(前の保存で武器の枠にある木の剣など)は、行き先の枠が空いていればそこに付けて読む。空いていなければ外れて持ち物に残る(保存の値は読むときだけ読み替える)
+    for (const s of BEAT_GEAR_SLOT_IDS) {
+      const u = v[s]; if (typeof u !== 'string' || used.has(u) || !byUid.get(u)) continue;
+      const to = beatGearSlotOf(byUid.get(u)); if (to && to !== s && !slots[to]) { slots[to] = u; used.add(u); }
+    }
+    const ordered = Object.fromEntries(BEAT_GEAR_SLOT_IDS.filter((s) => slots[s]).map((s) => [s, slots[s]])); // 枠の並びにそろえる(読み直しても同じ形)
+    if (Object.keys(ordered).length) quest[k] = ordered;
   }
   return { dungeon, quest };
 };
