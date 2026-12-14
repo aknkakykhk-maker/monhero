@@ -415,6 +415,666 @@ const beatGearMigrate = async (io, now = Date.now()) => {
     return 'fail';
   }
 };
+const BEAT_QUEST_WEAPONS_KEY = 'mh_beat_quest_weapons_v1';
+const BEAT_QUEST_WIELD_KEY = 'mh_beat_quest_wield_v1';
+const BEAT_QUEST_WEAPON_BAG_MAX = 120;
+const BEAT_QUEST_WEAPON_STAGE_MAX = 9;
+const BEAT_QUEST_WEAPON_ROLE_LV_MAX = 5;
+const BEAT_QUEST_WEAPON_FORMS = Object.freeze([Object.freeze({
+  id: 'sword',
+  name: '剣',
+  n: 1,
+  u: 1,
+  freq: 'common',
+  f: Object.freeze({
+    name: '切り返し',
+    habit: 'sure',
+    role: 'sure'
+  })
+}), Object.freeze({
+  id: 'dagger',
+  name: '短剣',
+  n: 2,
+  u: 1,
+  freq: 'common',
+  f: Object.freeze({
+    name: '二段突き',
+    habit: 'eco',
+    role: 'eco'
+  })
+}), Object.freeze({
+  id: 'stick',
+  name: 'ばち',
+  n: 1,
+  u: 2,
+  freq: 'common',
+  f: Object.freeze({
+    name: '連打',
+    habit: 'eco',
+    role: 'tap'
+  })
+}), Object.freeze({
+  id: 'bell',
+  name: '鈴',
+  n: 2,
+  u: 2,
+  freq: 'common',
+  f: Object.freeze({
+    name: '鈴の音',
+    habit: 'eco',
+    role: 'guts'
+  })
+}), Object.freeze({
+  id: 'staff',
+  name: '杖',
+  n: 3,
+  u: 2,
+  freq: 'common',
+  f: Object.freeze({
+    name: '癒しの光',
+    habit: 'sure',
+    role: 'heal'
+  })
+}), Object.freeze({
+  id: 'bow',
+  name: '弓',
+  n: 3,
+  u: 3,
+  freq: 'common',
+  f: Object.freeze({
+    name: '狙い撃ち',
+    habit: 'sure',
+    role: 'outer'
+  })
+}), Object.freeze({
+  id: 'gauntlet',
+  name: '手甲',
+  n: 4,
+  u: 3,
+  freq: 'normal',
+  f: Object.freeze({
+    name: '連撃',
+    habit: 'crit',
+    role: 'streak'
+  })
+}), Object.freeze({
+  id: 'spear',
+  name: '槍',
+  n: 4,
+  u: 4,
+  freq: 'normal',
+  f: Object.freeze({
+    name: '突進',
+    habit: 'crit',
+    role: 'first'
+  })
+}), Object.freeze({
+  id: 'flute',
+  name: '笛',
+  n: 5,
+  u: 4,
+  freq: 'normal',
+  f: Object.freeze({
+    name: '調べ',
+    habit: 'sure',
+    role: 'hold'
+  })
+}), Object.freeze({
+  id: 'axe',
+  name: '斧',
+  n: 5,
+  u: 5,
+  freq: 'normal',
+  f: Object.freeze({
+    name: '叩き割り',
+    habit: 'heavy',
+    role: 'heavy'
+  })
+}), Object.freeze({
+  id: 'fan',
+  name: '扇',
+  n: 6,
+  u: 5,
+  freq: 'normal',
+  f: Object.freeze({
+    name: '風払い',
+    habit: 'sure',
+    role: 'all'
+  })
+}), Object.freeze({
+  id: 'whip',
+  name: '鞭',
+  n: 6,
+  u: 6,
+  freq: 'normal',
+  f: Object.freeze({
+    name: '絡め取り',
+    habit: 'drain',
+    role: 'stall'
+  })
+}), Object.freeze({
+  id: 'baton',
+  name: 'タクト',
+  n: 7,
+  u: 6,
+  freq: 'rare',
+  f: Object.freeze({
+    name: '指揮',
+    habit: 'sure',
+    role: 'cheer'
+  })
+}), Object.freeze({
+  id: 'claw',
+  name: '爪',
+  n: 7,
+  u: 7,
+  freq: 'rare',
+  f: Object.freeze({
+    name: '引き裂き',
+    habit: 'crit',
+    role: 'crit'
+  })
+}), Object.freeze({
+  id: 'hammer',
+  name: '大槌',
+  n: 8,
+  u: 7,
+  freq: 'rare',
+  f: Object.freeze({
+    name: '地鳴り',
+    habit: 'heavy',
+    role: 'all'
+  })
+}), Object.freeze({
+  id: 'katana',
+  name: '刀',
+  n: 8,
+  u: 8,
+  freq: 'rare',
+  f: Object.freeze({
+    name: '居合',
+    habit: 'crit',
+    role: 'flick'
+  })
+}), Object.freeze({
+  id: 'chakram',
+  name: '投げ輪',
+  n: 9,
+  u: 8,
+  freq: 'rare',
+  f: Object.freeze({
+    name: '返し刃',
+    habit: 'heavy',
+    role: 'twice'
+  })
+}), Object.freeze({
+  id: 'greatsword',
+  name: '大剣',
+  n: 9,
+  u: 9,
+  freq: 'vrare',
+  f: Object.freeze({
+    name: '断ち切り',
+    habit: 'heavy',
+    role: 'heavy'
+  })
+}), Object.freeze({
+  id: 'tome',
+  name: '魔導書',
+  n: 7,
+  u: 9,
+  freq: 'vrare',
+  f: Object.freeze({
+    name: '詠唱',
+    habit: 'heavy',
+    role: 'element'
+  })
+}), Object.freeze({
+  id: 'scythe',
+  name: '鎌',
+  n: 9,
+  u: 7,
+  freq: 'vrare',
+  f: Object.freeze({
+    name: '刈り取り',
+    habit: 'drain',
+    role: 'drain'
+  })
+})]);
+const BEAT_QUEST_WEAPON_FORM_BY_ID = Object.freeze(Object.fromEntries(BEAT_QUEST_WEAPON_FORMS.map(f => [f.id, f])));
+const BEAT_QUEST_WEAPON_FREQ_W = Object.freeze({
+  common: 10,
+  normal: 5,
+  rare: 2,
+  vrare: 1
+});
+const BEAT_QUEST_WEAPON_EXTRAS = Object.freeze([Object.freeze({
+  id: 'el',
+  name: '属性の一撃',
+  habit: 'heavy',
+  role: 'element'
+}), Object.freeze({
+  id: 'all',
+  name: '総攻撃',
+  habit: 'sure',
+  role: 'all'
+}), Object.freeze({
+  id: 'guts',
+  name: '気合いの拍',
+  habit: 'eco',
+  role: 'guts'
+}), Object.freeze({
+  id: 'guard',
+  name: '守りの構え',
+  habit: 'sure',
+  role: 'guard'
+})]);
+const BEAT_QUEST_WEAPON_EXTRA_BY_ID = Object.freeze(Object.fromEntries(BEAT_QUEST_WEAPON_EXTRAS.map(x => [x.id, x])));
+const BEAT_QUEST_WEAPON_RARITY = Object.freeze({
+  N: Object.freeze({
+    atk: 0.06,
+    slots: Object.freeze(['n', 'u']),
+    off: -2,
+    cap: 0,
+    add: 2,
+    insc: Object.freeze([0, 1]),
+    w: 55
+  }),
+  U: Object.freeze({
+    atk: 0.10,
+    slots: Object.freeze(['n', 'u', 'f']),
+    off: -1,
+    cap: 1,
+    add: 1,
+    insc: Object.freeze([1, 2]),
+    w: 30
+  }),
+  R: Object.freeze({
+    atk: 0.14,
+    slots: Object.freeze(['n', 'u', 'f', 'x']),
+    off: 0,
+    cap: 2,
+    add: 0,
+    insc: Object.freeze([2, 3]),
+    w: 12
+  }),
+  L: Object.freeze({
+    atk: 0.18,
+    slots: Object.freeze(['n', 'u', 'f', 'x', 'L']),
+    off: 0,
+    cap: 3,
+    add: 0,
+    insc: Object.freeze([3, 3]),
+    w: 3
+  })
+});
+const BEAT_QUEST_WEAPON_SLOTS = Object.freeze(['n', 'u', 'f', 'x', 'L']);
+const BEAT_QUEST_WEAPON_SLOT_NAME = Object.freeze({
+  n: '通常',
+  u: '固有',
+  f: '形の技',
+  x: '添えの技',
+  L: '伝説の技'
+});
+const beatQuestWeaponDanOf = (flow, stage) => {
+  const s = Math.max(1, Math.min(BEAT_QUEST_WEAPON_STAGE_MAX, Math.floor(Number(stage)) || 1));
+  return flow === 'u' || flow === 'L' ? s <= 3 ? 3 : s <= 6 ? 4 : 5 : Math.min(5, Math.ceil(s / 2));
+};
+const BEAT_QUEST_WEAPON_DAN_POWER = Object.freeze([0, 8, 14, 24, 36, 53]);
+const BEAT_QUEST_WEAPON_DAN_GUTS = Object.freeze([0, 14, 20, 26, 34, 44]);
+const beatQuestWeaponFirstStageOf = (flow, dan) => {
+  for (let s = 1; s <= BEAT_QUEST_WEAPON_STAGE_MAX; s++) if (beatQuestWeaponDanOf(flow, s) === dan) return s;
+  return 1;
+};
+const beatQuestWeaponPowerOf = (flow, stage) => {
+  const dan = beatQuestWeaponDanOf(flow, stage);
+  const up = Math.max(0, Math.floor(Number(stage) || 1) - beatQuestWeaponFirstStageOf(flow, dan));
+  return Math.round(BEAT_QUEST_WEAPON_DAN_POWER[dan] * (1 + 0.1 * up));
+};
+const beatQuestWeaponStarsOf = dan => dan <= 1 ? 1 : dan <= 3 ? 2 : 3;
+const beatQuestWeaponNamesOf = sp => {
+  const n = typeof HERO_ATK_NAMES === 'object' && HERO_ATK_NAMES && Array.isArray(HERO_ATK_NAMES[sp]) ? HERO_ATK_NAMES[sp] : null;
+  const m = typeof ALL_PLAYER_MONSTERS === 'object' && ALL_PLAYER_MONSTERS ? ALL_PLAYER_MONSTERS[sp] : null;
+  const u = m && m.unique && Array.isArray(m.unique.names) ? m.unique.names : null;
+  return n && n.length >= 9 && u && u.length >= 9 ? {
+    n,
+    u
+  } : null;
+};
+const beatQuestWeaponSpecies = () => typeof HERO_ATK_NAMES === 'object' && HERO_ATK_NAMES ? Object.keys(HERO_ATK_NAMES).filter(sp => !!beatQuestWeaponNamesOf(sp)) : [];
+const beatQuestWeaponMonName = sp => {
+  const m = typeof beatQuestMonOf === 'function' ? beatQuestMonOf(sp) : typeof ALL_PLAYER_MONSTERS === 'object' && ALL_PLAYER_MONSTERS ? ALL_PLAYER_MONSTERS[sp] : null;
+  return m && m.name || sp;
+};
+const beatQuestWeaponName = w => {
+  const f = w && BEAT_QUEST_WEAPON_FORM_BY_ID[w.form];
+  return f ? `${beatQuestWeaponMonName(w.sp)}の${f.name}` : '';
+};
+const beatQuestWeaponClampStage = s => Math.max(1, Math.min(BEAT_QUEST_WEAPON_STAGE_MAX, Math.floor(Number(s)) || 1));
+const beatQuestWeaponStartStage = (form, rarity, slot) => {
+  const f = BEAT_QUEST_WEAPON_FORM_BY_ID[form],
+    R = BEAT_QUEST_WEAPON_RARITY[rarity];
+  if (!f || !R) return 1;
+  if (slot === 'L') return beatQuestWeaponClampStage(f.u + 1);
+  return beatQuestWeaponClampStage((slot === 'u' ? f.u : f.n) + R.off);
+};
+const beatQuestWeaponCapStage = (w, slot) => {
+  if (slot === 'f' || slot === 'x') return BEAT_QUEST_WEAPON_ROLE_LV_MAX;
+  const f = w && BEAT_QUEST_WEAPON_FORM_BY_ID[w.form],
+    R = w && BEAT_QUEST_WEAPON_RARITY[w.rarity];
+  if (!f || !R) return 1;
+  const star = Math.max(0, Math.min(2, (Math.floor(Number(w.star)) || 1) - 1));
+  if (slot === 'L') return beatQuestWeaponClampStage(f.u + 1 + R.cap + star);
+  return beatQuestWeaponClampStage((slot === 'u' ? f.u : f.n) + R.cap + star);
+};
+const beatQuestMasteryGain = (rate, full = false) => {
+  const r = Math.max(0, Math.min(1, Number(rate) || 0));
+  const g = r < 0.6 ? 0 : r < 0.8 ? 1 : r < 0.9 ? 2 : r < 0.95 ? 3 : 4;
+  return g + (g > 0 && full === true ? 1 : 0);
+};
+const beatQuestMasteryNeed = stage => 20 * Math.max(1, Math.floor(Number(stage)) || 1);
+const beatQuestWeaponAddMastery = (w0, slot, gain) => {
+  const g = Math.max(0, Math.floor(Number(gain)) || 0);
+  if (!w0 || !Array.isArray(w0.techs) || !g) return {
+    weapon: w0,
+    up: null
+  };
+  const w = {
+    ...w0,
+    techs: w0.techs.map(t => ({
+      ...t
+    }))
+  };
+  const t = w.techs.find(x => x.slot === slot);
+  if (!t) return {
+    weapon: w0,
+    up: null
+  };
+  const role = slot === 'f' || slot === 'x';
+  const cap = beatQuestWeaponCapStage(w, slot);
+  let lv = role ? t.lv || 0 : t.stage,
+    m = (t.mastery || 0) + g;
+  const from = lv;
+  while (lv < cap && m >= beatQuestMasteryNeed(role ? lv + 1 : lv)) {
+    m -= beatQuestMasteryNeed(role ? lv + 1 : lv);
+    lv += 1;
+  }
+  if (lv >= cap) m = 0;
+  if (role) t.lv = lv;else {
+    if (!Number.isFinite(t.pick) || t.pick >= t.stage) t.pick = lv;
+    t.stage = lv;
+  }
+  t.mastery = m;
+  return {
+    weapon: w,
+    up: lv > from ? {
+      slot,
+      from,
+      to: lv
+    } : null
+  };
+};
+const beatQuestWeaponPick = (w0, slot, stage) => {
+  if (!w0 || !Array.isArray(w0.techs) || slot === 'f' || slot === 'x') return w0;
+  const t0 = w0.techs.find(x => x.slot === slot);
+  if (!t0) return w0;
+  const lo = beatQuestWeaponStartStage(w0.form, w0.rarity, slot);
+  const s = Math.max(lo, Math.min(t0.stage, Math.floor(Number(stage)) || t0.stage));
+  return {
+    ...w0,
+    techs: w0.techs.map(t => t.slot === slot ? {
+      ...t,
+      pick: s
+    } : t)
+  };
+};
+const BEAT_QUEST_WEAPON_TECH_RE = /^wq:([\w-]{1,40}):(n|u|f|x|L)$/;
+const beatQuestWeaponTechId = (uid, slot) => `wq:${uid}:${slot}`;
+const beatQuestWeaponTechOf = (w, slot) => {
+  if (!w || !Array.isArray(w.techs)) return null;
+  const t = w.techs.find(x => x.slot === slot);
+  if (!t) return null;
+  const f = BEAT_QUEST_WEAPON_FORM_BY_ID[w.form];
+  const names = beatQuestWeaponNamesOf(w.sp);
+  if (!f || !names) return null;
+  const id = beatQuestWeaponTechId(w.uid, slot);
+  if (slot === 'n' || slot === 'u' || slot === 'L') {
+    const flow = slot === 'n' ? 'n' : 'u';
+    const s = beatQuestWeaponClampStage(Number.isFinite(t.pick) ? t.pick : t.stage);
+    const dan = beatQuestWeaponDanOf(flow, s);
+    return {
+      id,
+      name: (flow === 'n' ? names.n : names.u)[s - 1],
+      kind: flow === 'n' ? 'pow' : 'wise',
+      dist: [1],
+      power: Math.round(beatQuestWeaponPowerOf(flow, s) * (slot === 'L' ? 1.1 : 1)),
+      guts: BEAT_QUEST_WEAPON_DAN_GUTS[dan],
+      rank: dan,
+      habit: flow === 'n' ? f.f.habit : 'crit',
+      dan,
+      stars: beatQuestWeaponStarsOf(dan),
+      slot,
+      stage: s,
+      from: 'weapon'
+    };
+  }
+  const base = slot === 'f' ? f.f : BEAT_QUEST_WEAPON_EXTRA_BY_ID[t.id];
+  if (!base) return null;
+  const dan = Math.max(1, Math.min(5, beatQuestWeaponDanOf('n', f.n)));
+  const lv = Math.max(0, Math.min(BEAT_QUEST_WEAPON_ROLE_LV_MAX, Math.floor(Number(t.lv)) || 0));
+  return {
+    id,
+    name: base.name,
+    kind: base.role === 'all' ? 'wise' : 'pow',
+    dist: base.role === 'all' ? [3] : [1],
+    power: Math.round(BEAT_QUEST_WEAPON_DAN_POWER[dan] * 1.05 * (1 + 0.05 * lv)),
+    guts: BEAT_QUEST_WEAPON_DAN_GUTS[dan],
+    rank: dan,
+    habit: base.habit,
+    role: base.role,
+    dan,
+    stars: beatQuestWeaponStarsOf(dan),
+    slot,
+    lv,
+    from: 'weapon'
+  };
+};
+const beatQuestWeaponTechs = w => w && Array.isArray(w.techs) ? BEAT_QUEST_WEAPON_SLOTS.map(s => beatQuestWeaponTechOf(w, s)).filter(Boolean) : [];
+const beatQuestWeaponFx = w => {
+  const R = w && BEAT_QUEST_WEAPON_RARITY[w.rarity];
+  if (!R) return {};
+  const F = typeof BEAT_QUEST_FORGE === 'object' && BEAT_QUEST_FORGE ? BEAT_QUEST_FORGE : {
+    stepUp: 0.08,
+    starUp: 0.3,
+    plusMax: 10
+  };
+  const plus = Math.max(0, Math.min(F.plusMax, Math.floor(Number(w.plus)) || 0)),
+    star = Math.max(1, Math.min(3, Math.floor(Number(w.star)) || 1));
+  return {
+    atk: Math.round(R.atk * (1 + F.stepUp * plus) * (1 + F.starUp * (star - 1)) * 1000) / 1000
+  };
+};
+const beatQuestWeaponPickW = (list, rnd) => {
+  const sum = list.reduce((n, x) => n + x.w, 0);
+  let r = rnd() * sum;
+  for (const x of list) {
+    r -= x.w;
+    if (r < 0) return x.v;
+  }
+  return list[list.length - 1].v;
+};
+const beatQuestWeaponRollForm = (rnd = Math.random, freqs = null) => beatQuestWeaponPickW(BEAT_QUEST_WEAPON_FORMS.filter(f => !freqs || freqs.includes(f.freq)).map(f => ({
+  v: f.id,
+  w: BEAT_QUEST_WEAPON_FREQ_W[f.freq]
+})), rnd);
+const beatQuestWeaponRollRarity = (rnd = Math.random, min = 'N') => {
+  const lo = ['N', 'U', 'R', 'L'].indexOf(min);
+  return beatQuestWeaponPickW(['N', 'U', 'R', 'L'].filter((_, i) => i >= Math.max(0, lo)).map(id => ({
+    v: id,
+    w: BEAT_QUEST_WEAPON_RARITY[id].w
+  })), rnd);
+};
+const beatQuestWeaponMake = ({
+  uid,
+  sp,
+  form,
+  rarity
+}, rnd = Math.random) => {
+  const R = BEAT_QUEST_WEAPON_RARITY[rarity];
+  if (!R || !BEAT_QUEST_WEAPON_FORM_BY_ID[form] || !beatQuestWeaponNamesOf(sp)) return null;
+  const techs = R.slots.map(slot => {
+    if (slot === 'f') return {
+      slot,
+      lv: 0,
+      mastery: 0
+    };
+    if (slot === 'x') return {
+      slot,
+      id: BEAT_QUEST_WEAPON_EXTRAS[Math.floor(rnd() * BEAT_QUEST_WEAPON_EXTRAS.length) % BEAT_QUEST_WEAPON_EXTRAS.length].id,
+      lv: 0,
+      mastery: 0
+    };
+    const s = beatQuestWeaponStartStage(form, rarity, slot);
+    return {
+      slot,
+      stage: s,
+      pick: s,
+      mastery: 0
+    };
+  });
+  return {
+    uid: String(uid),
+    sp,
+    form,
+    rarity,
+    plus: 0,
+    star: 1,
+    insc: [],
+    lock: false,
+    isNew: true,
+    techs
+  };
+};
+const beatQuestWeaponNum = (v, lo, hi, d) => Number.isFinite(Number(v)) && v !== null && v !== '' && typeof v !== 'boolean' ? Math.max(lo, Math.min(hi, Math.floor(Number(v)))) : d;
+const beatQuestNormalizeWeapon = raw => {
+  if (!raw || typeof raw !== 'object') return null;
+  const uid = typeof raw.uid === 'string' && /^[\w-]{1,40}$/.test(raw.uid) ? raw.uid : null;
+  const sp = typeof raw.sp === 'string' && beatQuestWeaponNamesOf(raw.sp) ? raw.sp : null;
+  const form = typeof raw.form === 'string' && BEAT_QUEST_WEAPON_FORM_BY_ID[raw.form] ? raw.form : null;
+  const rarity = typeof raw.rarity === 'string' && BEAT_QUEST_WEAPON_RARITY[raw.rarity] ? raw.rarity : null;
+  if (!uid || !sp || !form || !rarity) return null;
+  const w = {
+    uid,
+    sp,
+    form,
+    rarity,
+    plus: beatQuestWeaponNum(raw.plus, 0, 10, 0),
+    star: beatQuestWeaponNum(raw.star, 1, 3, 1),
+    insc: Array.isArray(raw.insc) ? typeof beatQuestNormalizeInsc === 'function' ? beatQuestNormalizeInsc(raw.insc) : [] : [],
+    lock: raw.lock === true,
+    isNew: raw.isNew === true,
+    techs: []
+  };
+  const R = BEAT_QUEST_WEAPON_RARITY[rarity],
+    seen = new Set();
+  const allowed = new Set([...R.slots, ...(R.add >= 1 ? ['x'] : []), ...(R.add >= 2 ? ['f'] : [])]);
+  for (const t of Array.isArray(raw.techs) ? raw.techs : []) {
+    if (!t || typeof t !== 'object' || !allowed.has(t.slot) || seen.has(t.slot)) continue;
+    if (t.slot === 'x' && !BEAT_QUEST_WEAPON_EXTRA_BY_ID[t.id]) continue;
+    seen.add(t.slot);
+    if (t.slot === 'f' || t.slot === 'x') {
+      const lv = beatQuestWeaponNum(t.lv, 0, BEAT_QUEST_WEAPON_ROLE_LV_MAX, 0);
+      w.techs.push({
+        slot: t.slot,
+        ...(t.slot === 'x' ? {
+          id: t.id
+        } : {}),
+        lv,
+        mastery: lv >= BEAT_QUEST_WEAPON_ROLE_LV_MAX ? 0 : beatQuestWeaponNum(t.mastery, 0, 9999, 0)
+      });
+      continue;
+    }
+    const lo = beatQuestWeaponStartStage(form, rarity, t.slot),
+      cap = beatQuestWeaponCapStage(w, t.slot);
+    const stage = Math.max(lo, Math.min(cap, beatQuestWeaponNum(t.stage, 1, 9, lo)));
+    const pick = Math.max(lo, Math.min(stage, beatQuestWeaponNum(t.pick, 1, 9, stage)));
+    w.techs.push({
+      slot: t.slot,
+      stage,
+      pick,
+      mastery: stage >= cap ? 0 : beatQuestWeaponNum(t.mastery, 0, 9999, 0)
+    });
+  }
+  for (const slot of R.slots) if (!seen.has(slot) && slot !== 'f' && slot !== 'x') {
+    const s = beatQuestWeaponStartStage(form, rarity, slot);
+    w.techs.push({
+      slot,
+      stage: s,
+      pick: s,
+      mastery: 0
+    });
+  }
+  w.techs.sort((a, b) => BEAT_QUEST_WEAPON_SLOTS.indexOf(a.slot) - BEAT_QUEST_WEAPON_SLOTS.indexOf(b.slot));
+  return w;
+};
+const BEAT_QUEST_PLAIN_WEAPON = Object.freeze({
+  start: 1,
+  cap: 3
+});
+const beatQuestNormalizePlainMastery = raw => {
+  const stage = beatQuestWeaponNum(raw && raw.stage, BEAT_QUEST_PLAIN_WEAPON.start, BEAT_QUEST_PLAIN_WEAPON.cap, BEAT_QUEST_PLAIN_WEAPON.start);
+  return {
+    stage,
+    pick: Math.max(1, Math.min(stage, beatQuestWeaponNum(raw && raw.pick, 1, 9, stage))),
+    mastery: stage >= BEAT_QUEST_PLAIN_WEAPON.cap ? 0 : beatQuestWeaponNum(raw && raw.mastery, 0, 9999, 0)
+  };
+};
+const beatQuestNormalizeWeapons = raw => {
+  const src = raw && typeof raw === 'object' ? raw : {};
+  const items = [],
+    seen = new Set();
+  for (const x of Array.isArray(src.items) ? src.items : []) {
+    const w = beatQuestNormalizeWeapon(x);
+    if (w && !seen.has(w.uid) && items.length < BEAT_QUEST_WEAPON_BAG_MAX) {
+      seen.add(w.uid);
+      items.push(w);
+    }
+  }
+  const scores = {};
+  if (src.scores && typeof src.scores === 'object') for (const [k, v] of Object.entries(src.scores)) if ((BEAT_QUEST_WEAPON_FORM_BY_ID[k] || BEAT_QUEST_WEAPON_EXTRA_BY_ID[k]) && beatQuestWeaponNum(v, 0, 9999, 0) > 0) scores[k] = beatQuestWeaponNum(v, 0, 9999, 0);
+  const plain = {};
+  if (src.plain && typeof src.plain === 'object') for (const [k, v] of Object.entries(src.plain)) if (/^[\w-]{1,40}$/.test(k) && v && typeof v === 'object') plain[k] = beatQuestNormalizePlainMastery(v);
+  return {
+    v: 1,
+    items,
+    scores,
+    plain
+  };
+};
+const beatQuestNormalizeWield = (raw, weapons, spOf = null) => {
+  const out = {};
+  if (!raw || typeof raw !== 'object') return out;
+  const byUid = new Map((weapons && weapons.items || []).map(w => [w.uid, w]));
+  for (const [k, uid] of Object.entries(raw)) {
+    if (typeof k !== 'string' || !k || k.length > 70 || typeof uid !== 'string') continue;
+    const w = byUid.get(uid);
+    if (!w) continue;
+    const sp = typeof spOf === 'function' ? spOf(k) : null;
+    if (sp && sp !== w.sp) continue;
+    out[k] = uid;
+  }
+  const used = new Set();
+  for (const k of Object.keys(out)) {
+    if (used.has(out[k])) delete out[k];else used.add(out[k]);
+  }
+  return out;
+};
+const beatQuestWieldOf = (wield, weapons, memberKey, sp) => {
+  const uid = wield && typeof wield === 'object' ? wield[memberKey] : null;
+  if (!uid) return null;
+  const w = (weapons && weapons.items || []).find(x => x.uid === uid) || null;
+  return w && (!sp || w.sp === sp) ? w : null;
+};
 const MULTI_STAMP_KEY = 'mh_multi_stamps_v1';
 const MULTI_STAMP_PREFS_KEY = 'mh_multi_stamp_prefs_v1';
 const MULTI_STAMP_SEND_GAP_MS = 2000;
@@ -4809,247 +5469,3 @@ function CloudLinkAssistantTip({
     }
   }, typeof bubbleWrap === 'function' ? bubbleWrap(line) : line)));
 }
-const ATSUTOOL_URL = 'atsutool/index.html';
-const atsutoolSrc = () => {
-  try {
-    return `${ATSUTOOL_URL}?v=${encodeURIComponent(String(typeof BUILD_DATE !== 'undefined' ? BUILD_DATE : ''))}`;
-  } catch (_) {
-    return ATSUTOOL_URL;
-  }
-};
-const atsutoolHoldSound = on => {
-  try {
-    if (typeof Audio_ !== 'undefined' && Audio_ && typeof Audio_.setToolHold === 'function') Audio_.setToolHold(on);
-  } catch (_) {}
-};
-function AtsutoolOverlay({
-  onClose
-}) {
-  useEffect(() => {
-    atsutoolHoldSound(true);
-    const html = document.documentElement;
-    const body = document.body;
-    const prev = {
-      html: html.style.overflow,
-      body: body.style.overflow
-    };
-    html.style.overflow = 'hidden';
-    body.style.overflow = 'hidden';
-    const onKey = e => {
-      if (e.key === 'Escape') onClose();
-    };
-    window.addEventListener('keydown', onKey);
-    return () => {
-      window.removeEventListener('keydown', onKey);
-      html.style.overflow = prev.html;
-      body.style.overflow = prev.body;
-      atsutoolHoldSound(false);
-    };
-  }, []);
-  const stop = e => e.stopPropagation();
-  const node = React.createElement("div", {
-    "data-atsutool-overlay": true,
-    role: "dialog",
-    "aria-modal": "true",
-    "aria-label": "あつ～る",
-    onPointerDown: stop,
-    onClick: stop,
-    style: {
-      position: 'fixed',
-      inset: 0,
-      zIndex: 2147483000,
-      display: 'flex',
-      flexDirection: 'column',
-      background: '#0b1224'
-    }
-  }, React.createElement("div", {
-    style: {
-      flex: '0 0 auto',
-      paddingTop: 'env(safe-area-inset-top)',
-      paddingLeft: 'env(safe-area-inset-left)',
-      paddingRight: 'env(safe-area-inset-right)',
-      background: '#15213a',
-      borderBottom: '1px solid #354660'
-    }
-  }, React.createElement("div", {
-    style: {
-      height: 44,
-      display: 'flex',
-      alignItems: 'center',
-      gap: 8,
-      padding: '0 8px 0 16px'
-    }
-  }, React.createElement("b", {
-    style: {
-      flex: '1 1 auto',
-      minWidth: 0,
-      fontSize: 16,
-      fontWeight: 900,
-      color: '#edf2fa',
-      whiteSpace: 'nowrap'
-    }
-  }, "あつ～る"), React.createElement("button", {
-    type: "button",
-    "data-atsutool-close": true,
-    onClick: onClose,
-    style: {
-      flex: '0 0 auto',
-      minHeight: 44,
-      minWidth: 72,
-      padding: '0 12px',
-      borderRadius: 12,
-      border: '1px solid #55618a',
-      background: '#2a3350',
-      color: '#eef2ff',
-      fontSize: 13,
-      fontWeight: 900
-    }
-  }, "閉じる"))), React.createElement("iframe", {
-    "data-atsutool-frame": true,
-    title: "あつ～る",
-    src: atsutoolSrc(),
-    style: {
-      flex: '1 1 auto',
-      width: '100%',
-      minHeight: 0,
-      border: 0,
-      background: '#ffffff'
-    }
-  }));
-  const target = typeof rotationAwarePortalTarget === 'function' ? rotationAwarePortalTarget() : null;
-  return target && typeof ReactDOM !== 'undefined' && ReactDOM.createPortal ? ReactDOM.createPortal(node, target) : node;
-}
-function AtsutoolEntry() {
-  const [open, setOpen] = useState(false);
-  const stop = e => e.stopPropagation();
-  return React.createElement(React.Fragment, null, React.createElement("button", {
-    type: "button",
-    "data-atsutool-entry": true,
-    "aria-label": "あつ～るを開く",
-    onPointerDown: stop,
-    onClick: e => {
-      e.stopPropagation();
-      setOpen(true);
-    },
-    style: {
-      position: 'absolute',
-      zIndex: 40,
-      right: 'calc(8px + env(safe-area-inset-right))',
-      bottom: 'calc(8px + env(safe-area-inset-bottom))',
-      minWidth: 44,
-      minHeight: 44,
-      padding: '0 10px',
-      borderRadius: 12,
-      border: '1px solid rgba(255,255,255,0.16)',
-      background: 'rgba(11,18,36,0.38)',
-      color: 'rgba(237,242,250,0.6)',
-      fontSize: 11,
-      fontWeight: 700,
-      whiteSpace: 'nowrap'
-    }
-  }, "あつ～る"), open && React.createElement(AtsutoolOverlay, {
-    onClose: () => setOpen(false)
-  }));
-}
-const PickerSheet = ({
-  title,
-  note = '',
-  preview = null,
-  search = '',
-  onSearch = null,
-  searchPlaceholder = '名前で探す',
-  chips = null,
-  chip = null,
-  onChip = null,
-  footerExtra = null,
-  onClose,
-  accent = 'border-indigo-500',
-  dataPicker = '',
-  children
-}) => React.createElement("div", _extends({}, dataPicker ? {
-  'data-picker-sheet': dataPicker
-} : {}, {
-  className: "fixed inset-0 flex items-end justify-center",
-  role: "dialog",
-  "aria-modal": "true",
-  "aria-label": title,
-  onClick: onClose,
-  style: {
-    position: 'fixed',
-    inset: 0,
-    backgroundColor: 'rgba(0,0,0,0.92)',
-    zIndex: 90000
-  }
-}), React.createElement("div", {
-  onClick: event => event.stopPropagation(),
-  className: `flex w-full max-w-md flex-col rounded-t-3xl border-2 border-b-0 ${accent} bg-slate-900 shadow-2xl`,
-  style: {
-    maxHeight: '94%',
-    paddingBottom: 'max(12px, env(safe-area-inset-bottom))'
-  }
-}, React.createElement("div", {
-  className: "shrink-0 px-4 pb-2 pt-4"
-}, React.createElement("h3", {
-  className: "text-center text-lg font-black text-white"
-}, title), note ? React.createElement("p", {
-  className: "mt-0.5 text-center text-[10px] font-bold leading-tight text-slate-400"
-}, note) : null, preview ? React.createElement("div", {
-  "data-picker-preview": true,
-  className: "mt-3 flex items-center justify-center gap-3 rounded-2xl border border-white/10 bg-black/30 px-3 py-2"
-}, preview) : null, onSearch ? React.createElement("input", {
-  type: "search",
-  value: search,
-  onChange: event => onSearch(event.target.value.slice(0, 20)),
-  "data-picker-search": true,
-  placeholder: searchPlaceholder,
-  "aria-label": searchPlaceholder,
-  autoComplete: "off",
-  spellCheck: false,
-  className: "mt-3 min-h-[44px] w-full rounded-xl border border-white/15 bg-black/40 px-3 text-[13px] font-bold text-white placeholder:text-slate-500"
-}) : null, Array.isArray(chips) && chips.length > 0 ? React.createElement("div", {
-  role: "tablist",
-  className: "mt-2 flex gap-1.5 overflow-x-auto pb-0.5 mh-scroll"
-}, chips.map(c => {
-  const on = c.id === chip;
-  return React.createElement("button", {
-    key: c.id,
-    type: "button",
-    role: "tab",
-    "aria-selected": on,
-    "data-picker-chip": c.id,
-    onClick: () => onChip && onChip(c.id),
-    className: `min-h-[36px] shrink-0 whitespace-nowrap rounded-full border px-3 text-[11px] font-black active:scale-95 ${on ? 'border-amber-300 bg-amber-400 text-slate-950' : 'border-white/15 bg-slate-800 text-slate-300'}`
-  }, c.label, typeof c.count === 'number' ? React.createElement("span", {
-    className: `ml-1 text-[10px] ${on ? 'text-slate-800' : 'text-slate-500'}`
-  }, c.count) : null);
-})) : null), React.createElement("div", {
-  className: "min-h-0 flex-1 overflow-y-auto px-4 pb-2 mh-scroll",
-  "data-picker-body": true
-}, children), footerExtra ? React.createElement("div", {
-  className: "shrink-0 px-4 pt-1"
-}, footerExtra) : null, React.createElement("div", {
-  className: "shrink-0 px-4 pt-2"
-}, React.createElement("button", {
-  type: "button",
-  onClick: onClose,
-  className: "min-h-[48px] w-full rounded-xl bg-slate-800 py-3 text-xs font-bold text-slate-300 active:scale-[.98]"
-}, "閉じる"))));
-const PickerGroupLabel = ({
-  children,
-  count = null
-}) => React.createElement("div", {
-  className: "col-span-full flex items-baseline gap-2 px-0.5 pt-2 first:pt-0"
-}, React.createElement("h4", {
-  className: "text-[11px] font-black tracking-wider text-amber-300"
-}, children), typeof count === 'number' ? React.createElement("span", {
-  className: "text-[10px] font-bold text-slate-500"
-}, count) : null, React.createElement("span", {
-  className: "h-px flex-1 bg-white/10",
-  "aria-hidden": "true"
-}));
-const PickerCheckMark = () => React.createElement("span", {
-  "aria-hidden": "true",
-  className: "absolute -right-1 -top-1 flex h-5 w-5 items-center justify-center rounded-full bg-amber-400 text-slate-950 shadow"
-}, React.createElement(Check, {
-  size: 12
-}));
