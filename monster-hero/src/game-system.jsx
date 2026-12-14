@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: 0e1a30587b3435bc
+// generated-sha256: be1460772c6ffa30
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -46809,9 +46809,9 @@ const beatQuestTurnStart = ({ party, boss, tier = 2, carry = null, equip = null 
     // まとめた形(共通の5枠・equip.common)のときは、武器・腕・胸・お守り・楽器の5枠から数える(ダンジョン生まれの物は戦いの顔で効く)
     const fx = equip && equip.common && typeof beatGearCommonFx === 'function' ? { ...beatGearCommonFx(equip.common, key, !!wpn) } : equip ? { ...beatQuestGearFx(lo, equip.gear, key) } : {};
     if (wpn) { const wf = beatQuestWeaponFx(wpn); if (wf.atk) fx.atk = (fx.atk || 0) + wf.atk; }
-    // サブ武器(社長 12/14 案A): 1本につき選んだわざ1つ(威力 ×0.85)と攻撃の上乗せ(その武器の 30%)
+    // サブ武器(社長 12/14 案A・直し): 1本につき選んだわざ1つ(威力はメインと同じ)と、その武器の数字の 30% の上乗せ
     const subs = equip && typeof beatQuestSubOf === 'function' ? beatQuestSubOf(equip.sub, equip.weapons, key, m.sp).filter((x) => !wpn || x.w.uid !== wpn.uid) : [];
-    if (subs.length) { const sa = beatQuestSubAtk(subs); if (sa) fx.atk = (fx.atk || 0) + sa; }
+    if (subs.length) for (const [k, v] of Object.entries(beatQuestSubFx(subs))) if (v) fx[k] = (fx[k] || 0) + v;
     const wt = [...(wpn ? beatQuestWeaponTechs(wpn) : []), ...subs.map((x) => beatQuestSubTech(x.w, x.s)).filter(Boolean)];
     const atk = Math.max(1, Math.round(st.atk * beatQuestGearAtkMul(fx))), hpMax = Math.max(1, Math.round(st.hp * (1 + (fx.hp || 0))));
     const c = Array.isArray(carry) && carry[i] && Number.isFinite(carry[i].hp) ? Math.max(0, Math.min(hpMax, Math.round(carry[i].hp))) : hpMax;
@@ -50287,11 +50287,12 @@ const beatQuestWieldOf = (wield, weapons, memberKey, sp) => {
 };
 
 // ── サブ武器(社長 12/14 案A・LEVEL-AND-TECH-PLAN.md §16-3) ──
-// メインの1本のほかに3本まで。サブ1本につき、その武器の ①通常 か ②固有 のどちらか選んだ方のわざを1つ(威力 ×0.85)。
-// 攻撃の上乗せは、サブ1本につきその武器の攻撃の 30%。熟練はサブで使ったわざにもたまる(わざの id がメインと同じ形なので段3の書き方がそのまま効く)。
+// メインの1本のほかに3本まで。サブ1本につき、その武器の ①通常 か ②固有 のどちらか選んだ方のわざを1つ(威力はメインと同じ)。
+// 社長 12/14「サブのわざの威力は変えずに、装備したときのステータスへの影響を変えたほうが良さそう」: 差はステータスの上乗せで付ける。
+// サブ1本の数字(攻撃・あとで足す体力や刻印の数字も)は、その武器の数字の 30% だけ効く(stat)。熟練はサブで使ったわざにもたまる(わざの id がメインと同じ形なので段3の書き方がそのまま効く)。
 // 新しいキー(読み書きは段3から): mh_beat_quest_wield_sub_v1 { 隊員の鍵: [{ u: 武器の uid, s: 'n'|'u' }] }。メインの持ち方 mh_beat_quest_wield_v1 は変えない
 const BEAT_QUEST_WIELD_SUB_KEY = 'mh_beat_quest_wield_sub_v1';
-const BEAT_QUEST_SUB = Object.freeze({ max: 3, power: 0.85, atk: 0.3, slots: Object.freeze(['n', 'u']) });
+const BEAT_QUEST_SUB = Object.freeze({ max: 3, stat: 0.3, slots: Object.freeze(['n', 'u']) });
 // 持ち物に無い・その子が持てない・メインと同じ・ほかの子が持っている武器は読まない。並びは先の物を残す
 const beatQuestNormalizeWieldSub = (raw, weapons, wield = {}, spOf = null) => {
   const out = {}; if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return out;
@@ -50318,10 +50319,15 @@ const beatQuestSubOf = (sub, weapons, memberKey, sp) => {
   const byUid = new Map(((weapons && weapons.items) || []).map((w) => [w.uid, w]));
   return list.slice(0, BEAT_QUEST_SUB.max).map((x) => ({ w: x && byUid.get(x.u), s: x && BEAT_QUEST_SUB.slots.includes(x.s) ? x.s : 'n' })).filter((x) => x.w && (!sp || x.w.sp === sp));
 };
-// サブのわざ(威力 ×0.85・sub の印)。譜面の段・ガッツはメインで持つときと同じ(強いわざは難しいまま)
-const beatQuestSubTech = (w, s) => { const t = beatQuestWeaponTechOf(w, s); return t ? { ...t, power: Math.max(1, Math.round(t.power * BEAT_QUEST_SUB.power)), sub: true } : null; };
-// サブの攻撃の上乗せ(足し算の割合)。メインと同じ系統として装備の上限の中に入る
-const beatQuestSubAtk = (subs) => Math.round(subs.reduce((n, x) => n + (beatQuestWeaponFx(x.w).atk || 0) * BEAT_QUEST_SUB.atk, 0) * 1000) / 1000;
+// サブのわざ(sub の印だけ)。威力・譜面の段・ガッツはメインで持つときと同じ(強いわざは難しいまま)
+const beatQuestSubTech = (w, s) => { const t = beatQuestWeaponTechOf(w, s); return t ? { ...t, sub: true } : null; };
+// サブの数字の上乗せ { atk, … }(その武器の数字 × 30% の合計)。メインと同じ系統として装備の上限の中に入る
+const beatQuestSubFx = (subs) => {
+  const out = {};
+  for (const x of subs) for (const [k, v] of Object.entries(beatQuestWeaponFx(x.w))) if (Number.isFinite(v)) out[k] = (out[k] || 0) + v * BEAT_QUEST_SUB.stat;
+  for (const k of Object.keys(out)) out[k] = Math.round(out[k] * 1000) / 1000;
+  return out;
+};
 
 // ---- part: 39-multi-stamp.jsx ----
 // ---- マルチのスタンプ(モンヒロビートのマルチ・MFバトルカードのマルチ。2026-11-11 社長「チャットのほかにスタンプがほしい」) ----

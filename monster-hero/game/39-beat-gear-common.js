@@ -1333,8 +1333,7 @@ const beatQuestWieldOf = (wield, weapons, memberKey, sp) => {
 const BEAT_QUEST_WIELD_SUB_KEY = 'mh_beat_quest_wield_sub_v1';
 const BEAT_QUEST_SUB = Object.freeze({
   max: 3,
-  power: 0.85,
-  atk: 0.3,
+  stat: 0.3,
   slots: Object.freeze(['n', 'u'])
 });
 const beatQuestNormalizeWieldSub = (raw, weapons, wield = {}, spOf = null) => {
@@ -1374,11 +1373,15 @@ const beatQuestSubTech = (w, s) => {
   const t = beatQuestWeaponTechOf(w, s);
   return t ? {
     ...t,
-    power: Math.max(1, Math.round(t.power * BEAT_QUEST_SUB.power)),
     sub: true
   } : null;
 };
-const beatQuestSubAtk = subs => Math.round(subs.reduce((n, x) => n + (beatQuestWeaponFx(x.w).atk || 0) * BEAT_QUEST_SUB.atk, 0) * 1000) / 1000;
+const beatQuestSubFx = subs => {
+  const out = {};
+  for (const x of subs) for (const [k, v] of Object.entries(beatQuestWeaponFx(x.w))) if (Number.isFinite(v)) out[k] = (out[k] || 0) + v * BEAT_QUEST_SUB.stat;
+  for (const k of Object.keys(out)) out[k] = Math.round(out[k] * 1000) / 1000;
+  return out;
+};
 const MULTI_STAMP_KEY = 'mh_multi_stamps_v1';
 const MULTI_STAMP_PREFS_KEY = 'mh_multi_stamp_prefs_v1';
 const MULTI_STAMP_SEND_GAP_MS = 2000;

@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 770f06ecf18dae6c
+// source-sha256: 410c4f8f43f5f0ea
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -78612,10 +78612,7 @@ const beatQuestTurnStart = ({
       if (wf.atk) fx.atk = (fx.atk || 0) + wf.atk;
     }
     const subs = equip && typeof beatQuestSubOf === 'function' ? beatQuestSubOf(equip.sub, equip.weapons, key, m.sp).filter(x => !wpn || x.w.uid !== wpn.uid) : [];
-    if (subs.length) {
-      const sa = beatQuestSubAtk(subs);
-      if (sa) fx.atk = (fx.atk || 0) + sa;
-    }
+    if (subs.length) for (const [k, v] of Object.entries(beatQuestSubFx(subs))) if (v) fx[k] = (fx[k] || 0) + v;
     const wt = [...(wpn ? beatQuestWeaponTechs(wpn) : []), ...subs.map(x => beatQuestSubTech(x.w, x.s)).filter(Boolean)];
     const atk = Math.max(1, Math.round(st.atk * beatQuestGearAtkMul(fx))),
       hpMax = Math.max(1, Math.round(st.hp * (1 + (fx.hp || 0))));
@@ -85876,8 +85873,7 @@ const beatQuestWieldOf = (wield, weapons, memberKey, sp) => {
 const BEAT_QUEST_WIELD_SUB_KEY = 'mh_beat_quest_wield_sub_v1';
 const BEAT_QUEST_SUB = Object.freeze({
   max: 3,
-  power: 0.85,
-  atk: 0.3,
+  stat: 0.3,
   slots: Object.freeze(['n', 'u'])
 });
 const beatQuestNormalizeWieldSub = (raw, weapons, wield = {}, spOf = null) => {
@@ -85917,11 +85913,15 @@ const beatQuestSubTech = (w, s) => {
   const t = beatQuestWeaponTechOf(w, s);
   return t ? {
     ...t,
-    power: Math.max(1, Math.round(t.power * BEAT_QUEST_SUB.power)),
     sub: true
   } : null;
 };
-const beatQuestSubAtk = subs => Math.round(subs.reduce((n, x) => n + (beatQuestWeaponFx(x.w).atk || 0) * BEAT_QUEST_SUB.atk, 0) * 1000) / 1000;
+const beatQuestSubFx = subs => {
+  const out = {};
+  for (const x of subs) for (const [k, v] of Object.entries(beatQuestWeaponFx(x.w))) if (Number.isFinite(v)) out[k] = (out[k] || 0) + v * BEAT_QUEST_SUB.stat;
+  for (const k of Object.keys(out)) out[k] = Math.round(out[k] * 1000) / 1000;
+  return out;
+};
 const MULTI_STAMP_KEY = 'mh_multi_stamps_v1';
 const MULTI_STAMP_PREFS_KEY = 'mh_multi_stamp_prefs_v1';
 const MULTI_STAMP_SEND_GAP_MS = 2000;
