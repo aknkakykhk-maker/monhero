@@ -508,21 +508,35 @@ const BQG_WEAPON_RARITY_LOOK = Object.freeze({
   L: ['gold', 'red']
 });
 const bqgWeaponLook = w => [BQG_WEAPON_FORM_LOOK[w.form] || 'sword', ...(BQG_WEAPON_RARITY_LOOK[w.rarity] || BQG_WEAPON_RARITY_LOOK.N)];
+const BQG_W_RANK = Object.freeze({
+  L: 4,
+  R: 3,
+  U: 2,
+  N: 1
+});
+const bqgWeaponsSorted = ws => ws.slice().sort((a, b) => (BQG_W_RANK[b.rarity] || 0) - (BQG_W_RANK[a.rarity] || 0) || (b.star || 0) - (a.star || 0) || (b.plus || 0) - (a.plus || 0) || String(a.sp).localeCompare(String(b.sp)));
 const BeatQuestWeaponTile = ({
   w,
   on = false,
+  who = false,
+  dim = false,
   onClick,
   ...rest
 }) => React.createElement("button", _extends({
   type: "button"
 }, rest, {
-  className: `mhqg-tile r${w.rarity}`,
+  className: `mhqg-tile r${w.rarity}${dim ? ' dim' : ''}`,
   "aria-pressed": on,
   "aria-label": beatQuestWeaponName(w),
   onClick: onClick
 }), React.createElement(BeatQuestGearIcon, {
   look: bqgWeaponLook(w)
-}), w.plus ? React.createElement("i", {
+}), who ? React.createElement("img", {
+  className: "own sp",
+  src: beatQuestFaceSrc(w.sp),
+  alt: "",
+  draggable: false
+}) : null, w.plus ? React.createElement("i", {
   className: "pl num"
 }, "+", w.plus) : null, w.star > 1 ? React.createElement("i", {
   className: "st num"
@@ -577,6 +591,7 @@ const BEAT_QUEST_GEAR_CSS = `
 .mhqg-tile[aria-pressed="true"]{outline:3px solid #fde047;outline-offset:1px}
 .mhqg-tile.dim{opacity:.4}
 .mhqg-tile .own{position:absolute;left:2px;bottom:2px;width:20px;height:20px;border-radius:999px;border:1px solid #fff;background:#1b2340;object-fit:cover}
+.mhqg-tile .own.sp{width:24px;height:24px;border-radius:8px;border-color:#e8bc62}
 .mhqg-tile .cmp{position:absolute;right:2px;bottom:2px;font-style:normal;font-size:11px;font-weight:900;line-height:14px;padding:0 3px;border-radius:6px;background:rgba(5,7,15,.85)}
 .mhqg-tile .lk{position:absolute;left:50%;bottom:2px;width:14px;height:14px;margin-left:-7px}
 .mhqg-tile .dot{position:absolute;left:-5px;top:-5px;width:12px;height:12px;border-radius:999px;background:#ef4444;border:2px solid #0b1024}
@@ -2160,7 +2175,8 @@ const BeatQuestGearScreen = ({
   });
   if (view === 'inv') {
     const newIn = id => st.gear.items.filter(it => !seen.has(it.uid) && (id === 'all' || slotOf(it) === id)).length;
-    const cntIn = id => st.gear.items.filter(it => id === 'all' || slotOf(it) === id).length;
+    const allW = gc ? st.weapons && st.weapons.items || [] : [];
+    const cntIn = id => st.gear.items.filter(it => id === 'all' || slotOf(it) === id).length + (id === 'weapon' ? allW.length : 0);
     const worn = new Set(Object.values(loQ).flatMap(v => Object.values(v)));
     const inTab = it => tab === 'all' || slotOf(it) === tab;
     const hitCount = f => st.gear.items.filter(it => inTab(it) && bqgFilterHit(f, it, worn, seen)).length;
@@ -2289,7 +2305,33 @@ const BeatQuestGearScreen = ({
       className: "cnt num"
     }, list.length, "個")) : null), React.createElement("div", {
       className: "mhqg-list"
-    }, list.length ? React.createElement("div", {
+    }, tab === 'weapon' && allW.length && !salv ? React.createElement("div", {
+      className: "mhqg-grid",
+      "data-beat-quest-gear-inv-weapons": true
+    }, bqgWeaponsSorted(allW).map(w => {
+      const at = party.members.findIndex(x => x.sp === w.sp);
+      return React.createElement(BeatQuestWeaponTile, {
+        key: w.uid,
+        "data-beat-quest-gear-inv-weapon": w.uid,
+        w: w,
+        who: true,
+        dim: at < 0,
+        on: !!eq.wpn && eq.wpn.uid === w.uid,
+        onClick: () => {
+          if (at < 0) return;
+          void beatQuestUiPatch({
+            seen: st.gear.items.map(it => it.uid)
+          });
+          setSlot(at);
+          setDiff(null);
+          setPick('weapon');
+          setView('loadout');
+        }
+      });
+    })) : null, tab === 'weapon' && allW.length && !salv ? React.createElement("p", {
+      className: "mhqg-none",
+      "data-beat-quest-gear-inv-weapon-note": true
+    }, "押すと、そのモンスターの武器の枠へ(暗いのは隊にいないモンスター)") : null, list.length ? React.createElement("div", {
       className: "mhqg-grid"
     }, list.map(it => React.createElement(BeatQuestGearTile, {
       key: it.uid,
@@ -2311,7 +2353,7 @@ const BeatQuestGearScreen = ({
           seen: [it.uid]
         });
       }
-    }))) : React.createElement("p", {
+    }))) : tab === 'weapon' && allW.length ? null : React.createElement("p", {
       className: "mhqg-none"
     }, fCount ? '当てはまる装備が無い' : 'まだ無い。クエストの落とし物で手に入る')), salv ? React.createElement("div", {
       className: "mhqg-ft two",
