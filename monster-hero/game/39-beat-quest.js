@@ -3045,6 +3045,7 @@ const beatQuestTurnApply = (st0, perf, techId, act = null) => {
       const I = BEAT_QUEST_IDLE;
       let hp = 0;
       st.members.forEach(x => {
+        if (!(x.hp > 0)) return;
         const h = Math.min(x.hpMax - x.hp, Math.round(x.hpMax * I.hp));
         x.hp += h;
         hp += h;
