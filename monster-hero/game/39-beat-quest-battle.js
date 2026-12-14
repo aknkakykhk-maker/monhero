@@ -4660,7 +4660,7 @@ const BeatQuestAwakeScreen = ({
     className: "mhqg-rows"
   }, React.createElement("div", null, React.createElement("span", null, "今の Lv"), React.createElement("b", {
     className: "num"
-  }, c.cost ? `${c.lv} / ${c.need}` : c.lv)), React.createElement("div", null, React.createElement("span", null, "攻撃"), React.createElement("b", {
+  }, c.cost ? `${c.lv}(覚醒は Lv${c.need} から)` : c.lv)), React.createElement("div", null, React.createElement("span", null, "攻撃"), React.createElement("b", {
     className: "num"
   }, now.atk.toLocaleString(), next ? React.createElement("em", {
     className: "up"

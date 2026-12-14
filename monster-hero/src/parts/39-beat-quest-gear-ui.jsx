@@ -806,7 +806,7 @@ const BeatQuestAwakeScreen = ({ st, m, who, onBack }) => {
       <div className="mhqg-awake">
         <div className="mhqg-step" data-beat-quest-awake-step><small>全部の能力</small><span className="num">+{pct(c.aw)}%</span>{c.cost ? <><span>▶</span><span className="to num">+{pct(c.aw + 1)}%</span></> : <span className="to">これ以上は覚醒しない</span>}</div>
         <div className="mhqg-rows">
-          <div><span>今の Lv</span><b className="num">{c.cost ? `${c.lv} / ${c.need}` : c.lv}</b></div>
+          <div><span>今の Lv</span><b className="num">{c.cost ? `${c.lv}(覚醒は Lv${c.need} から)` : c.lv}</b></div>
           <div><span>攻撃</span><b className="num">{now.atk.toLocaleString()}{next ? <em className="up"> ▶ {next.atk.toLocaleString()}</em> : null}</b></div>
           <div><span>体力</span><b className="num">{now.hp.toLocaleString()}{next ? <em className="up"> ▶ {next.hp.toLocaleString()}</em> : null}</b></div>
         </div>
