@@ -279,14 +279,16 @@ const rhythmDungeonBuddyLane = (state) => {
   if (!state || !state.v2 || !(state.buddyNext || rhythmDungeonBoonCount(state.boons, 'buddy') > 0)) return null;
   return RHYTHM_DUNGEON_BUDDY_LANES[Math.max(0, Math.floor(Number(state.floor) || 0)) % RHYTHM_DUNGEON_BUDDY_LANES.length];
 };
-// 助手が叩くノーツ: そのレーンの中だけにある地上のタップ・フリック・ホールド(形の変わるホールド・スライド・空中は叩かない)
+// 助手が叩くノーツ: 真ん中がそのレーンにある地上のタップ・フリック・ホールド(形の変わるホールド・スライド・空中は叩かない)
+//   ★レーンの中に収まるノーツだけにすると、細いレーン(12本・幅1〜4)の譜面ではほとんどのノーツが隣へはみ出していて、
+//   助手が何も叩かず、そのレーンを任せた人が MISS になった(12/14 遊んだ人の報告)。真ん中で決めると、どのノーツもちょうど1本のレーンに入る
 const rhythmDungeonBuddyNotes = (notes, lane) => {
   if (!Array.isArray(notes) || !Number.isInteger(lane)) return [];
   return notes.filter((n) => {
     if (!n || !['TAP', 'FLICK', 'HOLD'].includes(n.type) || Array.isArray(n.holdPoints) || Number(n.skyHeight) > 0) return false;
     const w = Number(n.subLaneWidth) > 0 ? Number(n.subLaneWidth) : 2;
     const sub = Number(n.subLane);
-    if (Number.isFinite(sub)) return sub >= lane * 2 && sub + w <= lane * 2 + 2;
+    if (Number.isFinite(sub)) { const c = (sub + w / 2) / 2; return c >= lane && c < lane + 1; }
     return Number(n.lane) === lane;
   });
 };
