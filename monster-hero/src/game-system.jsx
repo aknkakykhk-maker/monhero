@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: a93a240e7d01a062
+// generated-sha256: e46d57fd8418abd6
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -47687,7 +47687,8 @@ const beatQuestRunSettle = (st) => {
   const drop = (typeof beatQuestNoGear === 'function' ? beatQuestNoGear() : (typeof BEAT_QUEST_TRIAL_NO_GEAR !== 'undefined' && BEAT_QUEST_TRIAL_NO_GEAR)) ? [] : beatQuestDropChoices({ won: st.over === 'win', mimic: st.over === 'win' && st.foe.kind === 'mimic', extra, tier: st.tier }, beatQuestRng(((st.run.seed || 1) ^ (st.run.step + 1) * 2654435761) >>> 0));
   // 倒した敵の専用武器(段4)。候補のいちばん後ろと入れ替える(装備の候補の並びは今と同じ乱数で決まる)
   if (drop.length && typeof beatQuestWeaponDropRoll === 'function') {
-    const wd = beatQuestWeaponDropRoll({ foe: st.foe, won: st.over === 'win' }, beatQuestRng(((st.run.seed || 1) ^ (st.run.step + 7) * 2246822519) >>> 0));
+    // 今週のボスを週に初めて倒した遠征(run.weekFirst・始めた時に決める)は、ボスの武器がエピック以上
+    const wd = beatQuestWeaponDropRoll({ foe: st.foe, won: st.over === 'win', weekFirst: !!st.run.weekFirst }, beatQuestRng(((st.run.seed || 1) ^ (st.run.step + 7) * 2246822519) >>> 0));
     if (wd) drop[drop.length - 1] = wd;
   }
   const run = { ...st.run, exp: st.run.exp + gained, gained, bossDealt: st.run.bossDealt + (st.foe.kind === 'boss' ? st.dealt : 0), ended: st.over === 'lose' || last, settled: st.run.step, drop, dropTaken: '' };
