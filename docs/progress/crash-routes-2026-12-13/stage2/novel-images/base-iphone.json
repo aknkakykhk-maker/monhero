@@ -1,0 +1,372 @@
+{
+ "device": "iphone",
+ "secs": 60,
+ "cpu": 4,
+ "shrink": false,
+ "longPx": 2532,
+ "rows": [
+  {
+   "t": 15,
+   "label": "HOME",
+   "img": 41,
+   "rendNoBuf": 141,
+   "held": 12.9
+  },
+  {
+   "t": 30,
+   "label": "事件簿",
+   "img": 142,
+   "rendNoBuf": 169,
+   "held": 69.4
+  },
+  {
+   "t": 40,
+   "label": "事件簿",
+   "img": 210,
+   "rendNoBuf": 157,
+   "held": 116.3
+  },
+  {
+   "t": 50,
+   "label": "事件簿",
+   "img": 226,
+   "rendNoBuf": 158,
+   "held": 151.5
+  },
+  {
+   "t": 60,
+   "label": "事件簿",
+   "img": 266,
+   "rendNoBuf": 162,
+   "held": 172.3
+  },
+  {
+   "t": 70,
+   "label": "事件簿",
+   "img": 297,
+   "rendNoBuf": 159,
+   "held": 205.9
+  },
+  {
+   "t": 81,
+   "label": "事件簿",
+   "img": 324,
+   "rendNoBuf": 168,
+   "held": 223.7
+  },
+  {
+   "t": 83,
+   "label": "終わり",
+   "img": 324,
+   "rendNoBuf": 168,
+   "held": 223.7
+  }
+ ],
+ "seen": {
+  "images/assistant/stand-santa/myua_excited.webp": {
+   "nat": [
+    1622,
+    2000
+   ],
+   "need": [
+    1230,
+    1518
+   ],
+   "kind": "img",
+   "n": 1
+  },
+  "images/assistant/stand-santa/myua_surprise.webp": {
+   "nat": [
+    1622,
+    2000
+   ],
+   "need": [
+    1230,
+    1518
+   ],
+   "kind": "img",
+   "n": 1
+  },
+  "images/assistant/stand-santa/myua_normal.webp": {
+   "nat": [
+    1622,
+    2000
+   ],
+   "need": [
+    1230,
+    1518
+   ],
+   "kind": "img",
+   "n": 1
+  },
+  "images/assistant/stand-santa/myua_wink.webp": {
+   "nat": [
+    1622,
+    2000
+   ],
+   "need": [
+    1230,
+    1518
+   ],
+   "kind": "img",
+   "n": 1
+  },
+  "images/assistant/stand-santa/momosuke_troubled.webp": {
+   "nat": [
+    1707,
+    1805
+   ],
+   "need": [
+    1374,
+    1455
+   ],
+   "kind": "img",
+   "n": 1
+  },
+  "images/assistant/stand-santa/momosuke_excited.webp": {
+   "nat": [
+    1707,
+    1805
+   ],
+   "need": [
+    1368,
+    1446
+   ],
+   "kind": "img",
+   "n": 1
+  },
+  "images/assistant/stand-santa/momosuke_angry.webp": {
+   "nat": [
+    1707,
+    1805
+   ],
+   "need": [
+    1374,
+    1455
+   ],
+   "kind": "img",
+   "n": 2
+  },
+  "images/assistant/stand-santa/kiki_troubled.webp": {
+   "nat": [
+    1187,
+    2000
+   ],
+   "need": [
+    864,
+    1455
+   ],
+   "kind": "img",
+   "n": 2
+  },
+  "images/assistant/stand-santa/kiki_surprise.webp": {
+   "nat": [
+    1187,
+    2000
+   ],
+   "need": [
+    864,
+    1455
+   ],
+   "kind": "img",
+   "n": 1
+  },
+  "images/assistant/stand-santa/kyuko_normal.webp": {
+   "nat": [
+    1727,
+    1372
+   ],
+   "need": [
+    1722,
+    1368
+   ],
+   "kind": "img",
+   "n": 2
+  },
+  "images/assistant/stand-santa/kyuko_happy.webp": {
+   "nat": [
+    1727,
+    1372
+   ],
+   "need": [
+    1722,
+    1368
+   ],
+   "kind": "img",
+   "n": 1
+  },
+  "images/assistant/stand-santa/sorashido_normal.webp": {
+   "nat": [
+    1547,
+    1520
+   ],
+   "need": [
+    969,
+    954
+   ],
+   "kind": "img",
+   "n": 6
+  },
+  "images/assistant/stand-santa/erubin_normal.webp": {
+   "nat": [
+    1749,
+    1165
+   ],
+   "need": [
+    1491,
+    993
+   ],
+   "kind": "img",
+   "n": 2
+  },
+  "images/assistant/stand-santa/erubin_troubled.webp": {
+   "nat": [
+    1749,
+    1165
+   ],
+   "need": [
+    1491,
+    993
+   ],
+   "kind": "img",
+   "n": 2
+  },
+  "images/assistant/stand-santa/erubin_happy.webp": {
+   "nat": [
+    1749,
+    1165
+   ],
+   "need": [
+    1491,
+    993
+   ],
+   "kind": "img",
+   "n": 1
+  },
+  "images/assistant/stand-santa/atsu_happy.webp": {
+   "nat": [
+    1363,
+    1260
+   ],
+   "need": [
+    1236,
+    1143
+   ],
+   "kind": "img",
+   "n": 1
+  },
+  "images/assistant/stand-santa/atsu_normal.webp": {
+   "nat": [
+    1363,
+    1260
+   ],
+   "need": [
+    1236,
+    1143
+   ],
+   "kind": "img",
+   "n": 2
+  },
+  "images/assistant/santa/dra_excited.webp": {
+   "nat": [
+    1254,
+    1254
+   ],
+   "need": [
+    1362,
+    1362
+   ],
+   "kind": "img",
+   "n": 2
+  },
+  "images/assistant/santa/dra_surprise.webp": {
+   "nat": [
+    1254,
+    1254
+   ],
+   "need": [
+    1362,
+    1362
+   ],
+   "kind": "img",
+   "n": 1
+  },
+  "images/assistant/santa/dra_troubled.webp": {
+   "nat": [
+    1254,
+    1254
+   ],
+   "need": [
+    1362,
+    1362
+   ],
+   "kind": "img",
+   "n": 1
+  },
+  "images/story-bg/monhero_plaza.jpg": {
+   "nat": [
+    1080,
+    1080
+   ],
+   "need": [
+    1210,
+    2620
+   ],
+   "kind": "bg",
+   "n": 22
+  },
+  "images/story-bg/monhero_plaza_evening.jpg": {
+   "nat": [
+    1080,
+    1080
+   ],
+   "need": [
+    1201,
+    2598
+   ],
+   "kind": "bg",
+   "n": 16
+  },
+  "images/story-bg/monhero_town.jpg": {
+   "nat": [
+    1080,
+    1080
+   ],
+   "need": [
+    1200,
+    2597
+   ],
+   "kind": "bg",
+   "n": 13
+  },
+  "images/story-guests/watson_thinking.png": {
+   "nat": [
+    1024,
+    1024
+   ],
+   "need": [
+    1365,
+    1365
+   ],
+   "kind": "img",
+   "n": 1
+  },
+  "images/story-guests/watson_glitch.png": {
+   "nat": [
+    1024,
+    1024
+   ],
+   "need": [
+    1365,
+    1365
+   ],
+   "kind": "img",
+   "n": 1
+  }
+ },
+ "natMB": 205.6852264404297,
+ "capMB": 205.6852264404297,
+ "needMB": 149.51454911089982,
+ "shrunk": {},
+ "crashed": null
+}
