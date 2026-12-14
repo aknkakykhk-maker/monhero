@@ -3121,14 +3121,15 @@ const beatQuestRunPlan = ({
     const k = BEAT_QUEST_RUN_KINDS[kind];
     const m = beatQuestMonOf(sp);
     const songId = beatQuestMinionSongOf(sp);
+    const c = boss.crowd && Number.isFinite(boss.crowd.hp) && Number.isFinite(boss.crowd.atk) ? boss.crowd : boss;
     return {
       kind,
       id: `${kind}-${sp}`,
       sp,
       name: m && m.name || sp,
       songId,
-      hp: Math.round(boss.hp * k.hp),
-      atk: Math.round(boss.atk * k.atk * 100) / 100,
+      hp: Math.round(c.hp * k.hp),
+      atk: Math.round(c.atk * k.atk * 100) / 100,
       speed: beatQuestSpeedOf(sp, 1) + k.speed
     };
   };
