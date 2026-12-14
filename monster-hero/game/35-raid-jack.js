@@ -3591,7 +3591,10 @@ const rhythmDungeonBuddyNotes = (notes, lane) => {
     if (!n || !['TAP', 'FLICK', 'HOLD'].includes(n.type) || Array.isArray(n.holdPoints) || Number(n.skyHeight) > 0) return false;
     const w = Number(n.subLaneWidth) > 0 ? Number(n.subLaneWidth) : 2;
     const sub = Number(n.subLane);
-    if (Number.isFinite(sub)) return sub >= lane * 2 && sub + w <= lane * 2 + 2;
+    if (Number.isFinite(sub)) {
+      const c = (sub + w / 2) / 2;
+      return c >= lane && c < lane + 1;
+    }
     return Number(n.lane) === lane;
   });
 };
