@@ -173,3 +173,55 @@ if (args.includes('--sample') || !OUT) {
 }
 console.error(`わざ ${rows.length}・名前 ${seenName.size} 種・1つ目の決め方 名前 ${howCnt.名前}/種類 ${howCnt.種類}/型 ${howCnt.型}`);
 console.error(Object.keys(FX).map((k) => `${FX[k].name} ${cnt1[k] || 0}`).join('・'));
+
+// ── 使うガッツ(社長 12/14・台帳 r1213-001 追記45「消費ガッツのバランスは威力もそうなんだけど効果も含めて」・追記44 で戻りは5) ──
+//   今: max(8, 技表 guts × 1.5)・省エネは半分
+//   案: 威力の分 max(6, guts × 1.2) + 効果の分 Σ(重み × (1 + 0.1 × 熟練) × レア度の倍率)・省エネは全部を半分・上限 95(満タンからなら必ず撃てる)
+const GW = { atkDown: 6, defDown: 6, burn: 7, para: 6, slow: 4, pierce: 5, multi: 6, crit: 4, drain: 5, first: 3, atkUp: 8, defUp: 7, guts: 4, regen: 8, taunt: 2, stealth: 2 };
+const G = { max: 100, regen: 5, rest: 45, rounds: 4, cap: 95, filler: 10 };
+const costNow = (guts, habit) => { const g = Math.max(8, Math.round(guts * 1.5)); return habit === 'eco' ? Math.round(g / 2) : g; };
+const costNew = (guts, habit, fx, mastery = 0, mul = 1) => { let g = Math.max(6, Math.round(guts * 1.2)) + fx.reduce((n, f) => n + GW[f] * (1 + 0.1 * mastery) * mul, 0); g = Math.min(G.cap, Math.round(g)); return habit === 'eco' ? Math.round(g / 2) : g; };
+// ボス戦(4ラウンド・1ラウンドに1回動く)で、そのわざを何回撃てるか。rest … ためるを使う(使わない時は、撃てない番は安いわざ filler を使う)
+const usesIn = (c, rest) => { const go = (k, g) => { if (k >= G.rounds) return 0; const nx = (v) => Math.min(G.max, v + (k < G.rounds - 1 ? G.regen : 0)); let best = 0;
+  if (g >= c) best = Math.max(best, 1 + go(k + 1, nx(g - c)));
+  best = Math.max(best, rest ? go(k + 1, nx(Math.min(G.max, g + G.rest))) : go(k + 1, nx(Math.max(0, g - G.filler)))); return best; }; return go(0, G.max); };
+const W_POWER = [0, 8, 14, 24, 36, 53], W_GUTS = [0, 14, 20, 26, 34, 44];
+const wDan = (flow, s) => (flow === '固有' ? (s <= 3 ? 3 : s <= 6 ? 4 : 5) : Math.min(5, Math.ceil(s / 2)));
+const wFirst = (flow, dan) => { for (let s = 1; s <= 9; s++) if (wDan(flow, s) === dan) return s; return 1; };
+const gutsRows = [];
+for (const r of rows) {
+  if (!r.from.startsWith('武器')) continue;
+  const m = /武器 (通常|固有)(\d)/.exec(r.from); const flow = m[1], s = Number(m[2]), dan = wDan(flow, s);
+  const wPow = Math.round(W_POWER[dan] * (1 + 0.1 * (s - wFirst(flow, dan))));
+  const own = (ctx.T.species[r.sp] || []).find((t) => t.name === r.name);
+  const useOwn = own && own.power > wPow; // 追記42: 自身版の威力を使うときはガッツも自身版
+  const guts = useOwn ? own.guts : W_GUTS[dan], habit = useOwn ? own.habit : (flow === '固有' ? 'crit' : r.habit);
+  gutsRows.push({ sp: r.sp, mon: r.mon, name: r.name, power: useOwn ? own.power : wPow, guts, habit, fx: r.fx.map((f) => f[0]), selfGuts: own ? own.guts : null, selfHabit: own ? own.habit : null });
+}
+const gl = [];
+gl.push('# 使うガッツの案(効果も含めて・下書き・2026-12-14)', '', '社長「消費ガッツのバランスは威力もそうなんだけど効果も含めてバランス取ったほうがいいよ」(台帳 r1213-001 追記45)。戻りは追記44 の5の前提。作り直しは DRAFT.md と同じ命令。', '',
+  '## 前提', '', `- ガッツは最大 ${G.max}・戦いの始めは満タン・ラウンドごとに +${G.regen}・「ためる」で +${G.rest}(その番は攻撃しない)・ボス戦は ${G.rounds} ラウンド(1ラウンドに1回動く)`,
+  '- 「撃てる回数」はボス戦の4回の番で、そのわざを最大何回撃てるか(ためるを使う = 撃たない番はためる / 使わない = 撃たない番はガッツ10の安いわざ)', '',
+  '## 式', '', '- 今: 使うガッツ = max(8, 技表の guts × 1.5)。省エネは半分',
+  `- 案: 使うガッツ = **威力の分** max(6, guts × 1.2) + **効果の分** Σ(効果の重み × (1 + 0.1 × 熟練) × レア度の倍率)。省エネは全部を半分。**上限 ${G.cap}**(満タンからなら必ず撃てる)`,
+  '- 威力の分を ×1.5 → ×1.2 に下げた分を、効果の分に回した形(効果1つの自身のわざは今とほぼ同じ・効果3つの伝説は重くなる)', '',
+  '## 効果ごとのガッツの重み(熟練0・熟練5 は ×1.5)', '', '| 効果 | 重み | 考え方 |', '| --- | --- | --- |',
+  ...Object.keys(GW).map((k) => `| ${FX[k].name} | ${GW[k]} | ${{ atkUp: '味方全員・2ラウンドで一番大きい', regen: '味方全員・3ラウンド', defUp: '味方全員', burn: '3ラウンド続くダメージ', guts: '戻る量より軽く(差し引きで得)', taunt: 'かばう役の小さな手当て', stealth: '小さな手当て', first: '番の順だけ', slow: '番の順だけ・ボスに効かない', crit: '会心が出やすいだけ' }[k] || 'ダメージか敵の弱りに直接効く'} |`), '');
+const sample = ['Mocchi:モッチ砲', 'Mocchi:超モッチ砲', 'Mitarashi:超蒼炎モッチ砲', 'Golem:合掌', 'Golem:隕石落とし', 'Ham:おなら', 'Ham:デンプシーロール', 'Pixie:ギガサンダー', 'Mia:ヒールソング', 'Suezo:テレポート',
+  'Tiger:氷雷突殺', 'Monol:トリオビーム∞', 'Plant:捕食', 'Zan:ミラージュシフト', 'Eiki:絶影桜華乱舞', 'KenshiMocchi:スターバースト・ストリーム', 'Ark:神光よ汚れを祓え', 'Snegurochka:アイスコフィン', 'Kyubi:狐火', 'Kuromy:夢くいウィング', 'Ghost:スリーセブン', 'Orihime:求愛'];
+const sampleLines = ['| モンスター | わざ | 威力 | 今のガッツ(撃てる回数 ためる有/無) | 自身のわざ(効果1) 新 | 武器 ふつう(効果1) 新 | 武器 伝説(効果3・熟練0) 新(撃てる回数) | 武器 伝説 熟練5 新 |', '| --- | --- | --- | --- | --- | --- | --- | --- |'];
+for (const w of sample) { const [sp, n] = w.split(':'); const g = gutsRows.find((x) => x.sp === sp && x.name === n); if (!g) continue;
+  const now = costNow(g.guts, g.habit), self = g.selfGuts != null ? costNew(g.selfGuts, g.selfHabit, g.fx.slice(0, 1)) : null;
+  const n1 = costNew(g.guts, g.habit, g.fx.slice(0, 1)), l0 = costNew(g.guts, g.habit, g.fx, 0, 1.25), l5 = costNew(g.guts, g.habit, g.fx, 5, 1.25);
+  sampleLines.push(`| ${g.mon} | ${g.name} | ${g.power} | ${now}(${usesIn(now, true)}/${usesIn(now, false)}) | ${self == null ? '—' : self} | ${n1} | ${l0}(${usesIn(l0, true)}/${usesIn(l0, false)}) | ${l5} |`); }
+gl.push('## 代表の「今 → 新しい」', '', '武器のわざの数字(同じ名前の自身のわざの方が強いときは自身版の威力とガッツ・追記42)。「自身のわざ」は同じ名前の自身のわざを効果1つで付けたとき', '', ...sampleLines, '');
+// 撃てる回数の目安(ガッツごと)
+gl.push('## ボス戦で撃てる回数の目安(4ラウンド・戻り5)', '', '| 使うガッツ | ためるを使う | 使わない(撃たない番は安いわざ) |', '| --- | --- | --- |', ...[20, 30, 40, 50, 60, 70, 80, 95].map((c) => `| ${c} | ${usesIn(c, true)}回 | ${usesIn(c, false)}回 |`), '',
+  '- 戻りが20のときは、70 のわざでも ためる無しで2回撃てた。戻り5では 60 以上のわざはボス戦で ためる無しだと1回・ためるを挟んで2回。「大技はここぞの1回」になる', '');
+// 全体の分布
+const dist = (arr) => { const s = [...arr].sort((a, b) => a - b); const q = (p) => s[Math.min(s.length - 1, Math.floor(p * s.length))]; return `最小 ${s[0]}・1/4 ${q(0.25)}・中 ${q(0.5)}・3/4 ${q(0.75)}・最大 ${s[s.length - 1]}`; };
+gl.push('## 武器のわざ 540 の分布', '', `- 今: ${dist(gutsRows.map((g) => costNow(g.guts, g.habit)))}`, `- 案 ふつう(効果1): ${dist(gutsRows.map((g) => costNew(g.guts, g.habit, g.fx.slice(0, 1))))}`,
+  `- 案 伝説(効果3・熟練0): ${dist(gutsRows.map((g) => costNew(g.guts, g.habit, g.fx, 0, 1.25)))}`, `- 案 伝説(効果3・熟練5): ${dist(gutsRows.map((g) => costNew(g.guts, g.habit, g.fx, 5, 1.25)))}`,
+  `- 上限 ${G.cap} で止まるわざ(伝説・熟練5): ${gutsRows.filter((g) => costNew(g.guts, g.habit, g.fx, 5, 1.25) >= G.cap).length}`, '');
+if (OUT) fs.writeFileSync(path.resolve(ROOT, OUT, 'GUTS.md'), `${gl.join('\n')}\n`);
+if (args.includes('--guts')) console.log(gl.join('\n'));
