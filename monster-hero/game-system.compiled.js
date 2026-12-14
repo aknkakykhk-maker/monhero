@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 0a8b9b41e4ee80bb
+// source-sha256: 991f5f50ce1b13e3
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -76798,7 +76798,8 @@ const beatQuestWeeklyBoss = (week = beatQuestWeekKey()) => {
   return BEAT_QUEST_BOSSES[h % BEAT_QUEST_BOSSES.length];
 };
 const BEAT_QUEST_AWAKE = Object.freeze({
-  caps: Object.freeze([50, 60, 70]),
+  need: Object.freeze([30, 50]),
+  up: 0.05,
   cost: Object.freeze([Object.freeze({
     soul: 3,
     keeper: 1
@@ -76807,17 +76808,25 @@ const BEAT_QUEST_AWAKE = Object.freeze({
     keeper: 2
   })])
 });
-const BEAT_QUEST_AWAKE_MAX = BEAT_QUEST_AWAKE.caps.length - 1;
+const BEAT_QUEST_AWAKE_MAX = BEAT_QUEST_AWAKE.need.length;
 const beatQuestAwakeNum = v => Number.isFinite(Number(v)) ? Math.max(0, Math.min(BEAT_QUEST_AWAKE_MAX, Math.floor(Number(v)))) : 0;
-const beatQuestLevelCap = aw => BEAT_QUEST_AWAKE.caps[beatQuestAwakeNum(aw)];
-const BEAT_QUEST_LEVEL_MAX = beatQuestLevelCap(0);
-const beatQuestExpToNext = lv => Math.round(40 + 18 * Math.pow(Math.max(1, lv), 1.35));
+const beatQuestAwakeMul = aw => 1 + BEAT_QUEST_AWAKE.up * beatQuestAwakeNum(aw);
+const BEAT_QUEST_EXP_HEAVY = Object.freeze({
+  from: 50,
+  step: 0.04
+});
+const beatQuestExpToNext = lv => {
+  const L = Math.max(1, Math.floor(Number(lv) || 1)),
+    b = Math.round(40 + 18 * Math.pow(L, 1.35));
+  return L > BEAT_QUEST_EXP_HEAVY.from ? Math.round(b * (1 + BEAT_QUEST_EXP_HEAVY.step * (L - BEAT_QUEST_EXP_HEAVY.from))) : b;
+};
+const BEAT_QUEST_LEVEL_LOOP = 100000;
 const beatQuestLevelOf = (exp, aw = 0) => {
-  const cap = beatQuestLevelCap(aw);
+  void aw;
   let lv = 1,
     need = beatQuestExpToNext(1),
     left = Math.max(0, Math.floor(Number(exp) || 0));
-  while (lv < cap && left >= need) {
+  while (left >= need && lv < BEAT_QUEST_LEVEL_LOOP) {
     left -= need;
     lv += 1;
     need = beatQuestExpToNext(lv);
@@ -76825,8 +76834,7 @@ const beatQuestLevelOf = (exp, aw = 0) => {
   return {
     lv,
     into: left,
-    need: lv >= cap ? 0 : need,
-    cap
+    need
   };
 };
 const beatQuestStatAt = (base, lv) => Math.round(base * (1 + 0.04 * (Math.max(1, lv) - 1)));
@@ -76894,19 +76902,19 @@ const beatQuestAwakenCheck = (party, mats, key) => {
   const m = party && Array.isArray(party.members) ? party.members.find(x => beatQuestMemberKey(x) === key) : null;
   const exp = m ? m.exp : party && party.bank && party.bank[key] || 0;
   const {
-    lv,
-    cap
+    lv
   } = beatQuestLevelOf(exp, aw);
   const cost = aw >= BEAT_QUEST_AWAKE_MAX ? null : BEAT_QUEST_AWAKE.cost[aw];
+  const need = cost ? BEAT_QUEST_AWAKE.need[aw] : 0;
   const have = k => mats && Number.isFinite(mats[k]) ? mats[k] : 0;
-  const why = !beatQuestKeyOk(key) ? 'key' : !cost ? 'max' : lv < cap ? 'lv' : have('soul') < cost.soul || have('keeper') < cost.keeper ? 'mats' : '';
+  const why = !beatQuestKeyOk(key) ? 'key' : !cost ? 'max' : lv < need ? 'lv' : have('soul') < cost.soul || have('keeper') < cost.keeper ? 'mats' : '';
   return {
     ok: !why,
     why,
     aw,
     cost,
     lv,
-    cap
+    need
   };
 };
 const beatQuestAwaken = (party, mats, key) => {
@@ -76947,7 +76955,7 @@ const beatQuestMemberStats = m => {
     sp: sp.id,
     el: sp.el,
     lv,
-    ...beatQuestStatsAt(sp.id, lv),
+    ...beatQuestAwakeStats(beatQuestStatsAt(sp.id, lv), m && m.aw),
     skill: sp.skill,
     skillName: sp.skillName
   };
@@ -79600,6 +79608,24 @@ const beatQuestGrowStats = (b, lv) => {
   };
 };
 const beatQuestStatsAt = (sp, lv) => beatQuestGrowStats(beatQuestBaseStats(sp), lv);
+const beatQuestAwakeStats = (s, aw) => {
+  const k = typeof beatQuestAwakeMul === 'function' ? beatQuestAwakeMul(aw) : 1;
+  if (!s || k === 1) return s;
+  const out = {
+    life: Math.round(s.life * k),
+    pow: Math.round(s.pow * k),
+    wise: Math.round(s.wise * k),
+    tough: Math.round(s.tough * k),
+    spd: Math.round(s.spd * k)
+  };
+  return {
+    ...s,
+    ...out,
+    hp: beatQuestHpOfLife(out.life),
+    atk: Math.max(out.pow, out.wise),
+    def: out.tough
+  };
+};
 const beatQuestStatsWithFx = (s, fx = {}) => {
   const am = beatQuestGearAtkMul(fx),
     dm = 1 + Math.min(BEAT_QUEST_GEAR_CAP.defUp, Math.max(0, Number.isFinite(fx && fx.guardUp) ? fx.guardUp : 0));
@@ -85849,7 +85875,15 @@ const BeatQuestAwakeScreen = ({
     setShown(st.awake && st.awake.n || 0);
   }, []);
   const done = !!(st.awake && st.awake.key === key && st.awake.n > shown);
-  const nextCap = c.cost ? beatQuestLevelCap(c.aw + 1) : c.cap;
+  const now = beatQuestMemberStats({
+      ...m,
+      aw: c.aw
+    }),
+    next = c.cost ? beatQuestMemberStats({
+      ...m,
+      aw: c.aw + 1
+    }) : null;
+  const pct = aw => Math.round(BEAT_QUEST_AWAKE.up * aw * 100);
   const go = () => {
     if (!c.ok) return;
     if (!sure) {
@@ -85869,7 +85903,6 @@ const BeatQuestAwakeScreen = ({
     className: "wk",
     "data-beat-quest-awake-week": k
   }, left(k) > 0 ? `今週あと${left(k)}(${from})` : '今週の分は受け取り済み')));
-  const at = (base, cap) => beatQuestStatAt(base, cap).toLocaleString();
   return React.createElement("div", {
     "data-mh-screen": true,
     "data-beat-quest-gear": "awake",
@@ -85908,31 +85941,31 @@ const BeatQuestAwakeScreen = ({
   }, React.createElement("div", {
     className: "mhqg-step",
     "data-beat-quest-awake-step": true
-  }, React.createElement("small", null, "Lv 上限"), React.createElement("span", {
+  }, React.createElement("small", null, "全部の能力"), React.createElement("span", {
     className: "num"
-  }, c.cap), c.cost ? React.createElement(React.Fragment, null, React.createElement("span", null, "▶"), React.createElement("span", {
+  }, "+", pct(c.aw), "%"), c.cost ? React.createElement(React.Fragment, null, React.createElement("span", null, "▶"), React.createElement("span", {
     className: "to num"
-  }, nextCap)) : React.createElement("span", {
+  }, "+", pct(c.aw + 1), "%")) : React.createElement("span", {
     className: "to"
   }, "これ以上は覚醒しない")), React.createElement("div", {
     className: "mhqg-rows"
   }, React.createElement("div", null, React.createElement("span", null, "今の Lv"), React.createElement("b", {
     className: "num"
-  }, c.lv, " / ", c.cap)), React.createElement("div", null, React.createElement("span", null, "攻撃(上限の時)"), React.createElement("b", {
+  }, c.cost ? `${c.lv}(覚醒は Lv${c.need} から)` : c.lv)), React.createElement("div", null, React.createElement("span", null, "攻撃"), React.createElement("b", {
     className: "num"
-  }, at(sp.atk, c.cap), c.cost ? React.createElement("em", {
+  }, now.atk.toLocaleString(), next ? React.createElement("em", {
     className: "up"
-  }, " ▶ ", at(sp.atk, nextCap)) : null)), React.createElement("div", null, React.createElement("span", null, "体力(上限の時)"), React.createElement("b", {
+  }, " ▶ ", next.atk.toLocaleString()) : null)), React.createElement("div", null, React.createElement("span", null, "体力"), React.createElement("b", {
     className: "num"
-  }, at(sp.hp, c.cap), c.cost ? React.createElement("em", {
+  }, now.hp.toLocaleString(), next ? React.createElement("em", {
     className: "up"
-  }, " ▶ ", at(sp.hp, nextCap)) : null))), c.cost ? React.createElement("div", {
+  }, " ▶ ", next.hp.toLocaleString()) : null))), c.cost ? React.createElement("div", {
     className: "mhqg-mats",
     "data-beat-quest-awake-mats": true
   }, mat(BQG_SOUL, '覚醒の魂', st.mats.soul, c.cost.soul, 'soul', 'ボス'), mat(BQG_KEEPER, '番人の石', st.mats.keeper, c.cost.keeper, 'keeper', '回廊')) : null, React.createElement("p", {
     className: c.why === 'lv' || c.why === 'mats' ? 'mhqg-warn' : 'mhqg-note',
     "data-beat-quest-awake-why": c.why
-  }, c.why === 'max' ? '覚醒の段はここまで' : c.why === 'lv' ? `Lv.${c.cap} になると覚醒できる` : c.why === 'mats' ? '素材が足りない(魂は今週のボス・石は無限回廊の20階)' : sure ? '素材は戻らない。もう一度押すと覚醒する' : '素材を使って Lv の上限を上げる')), React.createElement("div", {
+  }, c.why === 'max' ? '覚醒の段はここまで' : c.why === 'lv' ? `Lv.${c.need} になると覚醒できる` : c.why === 'mats' ? '素材が足りない(魂は今週のボス・石は無限回廊の20階)' : sure ? '素材は戻らない。もう一度押すと覚醒する' : '素材を使って全部の能力を上げる')), React.createElement("div", {
     className: "mhqg-ft"
   }, React.createElement(PlateButton, {
     "data-beat-quest-awake-go": true,

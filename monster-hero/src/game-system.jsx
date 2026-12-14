@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: 24fc2dbb9624d624
+// generated-sha256: 733b6bf613e031cd
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -46054,24 +46054,31 @@ const beatQuestWeeklyBoss = (week = beatQuestWeekKey()) => {
 };
 
 // ── レベル(このモードだけ)と覚醒 ──
-// 覚醒の表(レベルの上限はここだけから読む)。caps[覚醒の段] … その段の Lv 上限(設計書 PLAN.md §A-6: 50 → 60 → 70)。
-//   cost[n] … 段 n → n+1 に要る素材(soul 週替わりボスの魂・keeper 深層の番人の石)。設計書は素材の種類だけ決めている。数は仮の値
-//   上限の設計(上限100・覚醒 110・120・第1章は10)が本体に入ったら、この表だけ差し替える
+// 覚醒の表(r1213-003 の続き・窓口の判断 12/15 案A)。レベルに上限は無い(青天井・r1213-003)。覚醒は段ごとに全部の能力を +5% する役目。
+//   need[n] … 段 n → n+1 に要る Lv(30・50)/ up … 1段あたりの能力の上乗せ / cost[n] … 段 n → n+1 に要る素材(soul 今週のボスの魂・keeper 無限回廊の番人の石)
+//   保存は今のまま(party.awake の段 0〜2・新しいキーは無い)。前の形(Lv 上限 50 → 60 → 70)で覚醒した子は、同じ段のまま能力の上乗せとして読む
 const BEAT_QUEST_AWAKE = Object.freeze({
-  caps: Object.freeze([50, 60, 70]),
+  need: Object.freeze([30, 50]),
+  up: 0.05,
   cost: Object.freeze([Object.freeze({ soul: 3, keeper: 1 }), Object.freeze({ soul: 6, keeper: 2 })]),
 });
-const BEAT_QUEST_AWAKE_MAX = BEAT_QUEST_AWAKE.caps.length - 1;
+const BEAT_QUEST_AWAKE_MAX = BEAT_QUEST_AWAKE.need.length;
 const beatQuestAwakeNum = (v) => (Number.isFinite(Number(v)) ? Math.max(0, Math.min(BEAT_QUEST_AWAKE_MAX, Math.floor(Number(v)))) : 0);
-const beatQuestLevelCap = (aw) => BEAT_QUEST_AWAKE.caps[beatQuestAwakeNum(aw)];
-const BEAT_QUEST_LEVEL_MAX = beatQuestLevelCap(0); // 覚醒していない子の上限
-const beatQuestExpToNext = (lv) => Math.round(40 + 18 * Math.pow(Math.max(1, lv), 1.35));
-// aw … 覚醒の段(0〜2・省くと 0)。上限に着いた後の経験値は into に貯まり、覚醒すると先へ進む
+// 覚醒の段の能力の倍率(段0 = 1・段2 = 1.1)
+const beatQuestAwakeMul = (aw) => 1 + BEAT_QUEST_AWAKE.up * beatQuestAwakeNum(aw);
+// 次の Lv に要る経験値。Lv50 までは前のまま(第1章の釣り合いはこの数で合わせた)・Lv51 から1Lvごとに +4% ずつ重くする(上へ行くほど伸びをゆるやかに・r1213-003)
+const BEAT_QUEST_EXP_HEAVY = Object.freeze({ from: 50, step: 0.04 });
+const beatQuestExpToNext = (lv) => {
+  const L = Math.max(1, Math.floor(Number(lv) || 1)), b = Math.round(40 + 18 * Math.pow(L, 1.35));
+  return L > BEAT_QUEST_EXP_HEAVY.from ? Math.round(b * (1 + BEAT_QUEST_EXP_HEAVY.step * (L - BEAT_QUEST_EXP_HEAVY.from))) : b;
+};
+// 経験値 → Lv(上限なし)。aw は前の形の呼び方に合わせて受け取るだけ(Lv には効かない)。into … 今の Lv で貯まった分 / need … 次までに要る分
+const BEAT_QUEST_LEVEL_LOOP = 100000; // 壊れた大きな値でも止まる回数の上限(この Lv には届かない)
 const beatQuestLevelOf = (exp, aw = 0) => {
-  const cap = beatQuestLevelCap(aw);
+  void aw;
   let lv = 1, need = beatQuestExpToNext(1), left = Math.max(0, Math.floor(Number(exp) || 0));
-  while (lv < cap && left >= need) { left -= need; lv += 1; need = beatQuestExpToNext(lv); }
-  return { lv, into: left, need: lv >= cap ? 0 : need, cap };
+  while (left >= need && lv < BEAT_QUEST_LEVEL_LOOP) { left -= need; lv += 1; need = beatQuestExpToNext(lv); }
+  return { lv, into: left, need };
 };
 // レベルで伸びる攻撃・体力(1レベルで約 4%)
 const beatQuestStatAt = (base, lv) => Math.round(base * (1 + 0.04 * (Math.max(1, lv) - 1)));
@@ -46114,16 +46121,17 @@ const beatQuestNormalizeParty = (raw) => {
 };
 // 隊員の覚醒の段(表が正)
 const beatQuestAwakeOf = (party, key) => beatQuestAwakeNum(party && party.awake && party.awake[key]);
-// 覚醒できるか。{ ok, why, aw, cost, lv, cap }。why … max(もう上まで)・lv(Lv が上限に届いていない)・mats(素材が足りない)
+// 覚醒できるか。{ ok, why, aw, cost, lv, need }。why … max(もう上まで)・lv(Lv が覚醒できる Lv に届いていない)・mats(素材が足りない)
 const beatQuestAwakenCheck = (party, mats, key) => {
   const aw = beatQuestAwakeOf(party, key);
   const m = party && Array.isArray(party.members) ? party.members.find((x) => beatQuestMemberKey(x) === key) : null;
   const exp = m ? m.exp : (party && party.bank && party.bank[key]) || 0;
-  const { lv, cap } = beatQuestLevelOf(exp, aw);
+  const { lv } = beatQuestLevelOf(exp, aw);
   const cost = aw >= BEAT_QUEST_AWAKE_MAX ? null : BEAT_QUEST_AWAKE.cost[aw];
+  const need = cost ? BEAT_QUEST_AWAKE.need[aw] : 0; // 覚醒できる Lv
   const have = (k) => (mats && Number.isFinite(mats[k]) ? mats[k] : 0);
-  const why = !beatQuestKeyOk(key) ? 'key' : !cost ? 'max' : lv < cap ? 'lv' : have('soul') < cost.soul || have('keeper') < cost.keeper ? 'mats' : '';
-  return { ok: !why, why, aw, cost, lv, cap };
+  const why = !beatQuestKeyOk(key) ? 'key' : !cost ? 'max' : lv < need ? 'lv' : have('soul') < cost.soul || have('keeper') < cost.keeper ? 'mats' : '';
+  return { ok: !why, why, aw, cost, lv, need };
 };
 // 覚醒する(素材を払って段を1つ上げる)。できない時は null(何も減らない)
 const beatQuestAwaken = (party, mats, key) => {
@@ -46143,7 +46151,8 @@ const beatQuestNormalizeBest = (raw, week = beatQuestWeekKey()) => {
 const beatQuestMemberStats = (m) => {
   const sp = beatQuestSpeciesOf(m && m.sp) || BEAT_QUEST_SPECIES.Mocchi;
   const lv = beatQuestLevelOf(m && m.exp, m && m.aw).lv;
-  return { sp: sp.id, el: sp.el, lv, ...beatQuestStatsAt(sp.id, lv), skill: sp.skill, skillName: sp.skillName };
+  // 覚醒の段で全部の能力を上乗せ(案A・39-beat-quest-turn.jsx の beatQuestAwakeStats)
+  return { sp: sp.id, el: sp.el, lv, ...beatQuestAwakeStats(beatQuestStatsAt(sp.id, lv), m && m.aw), skill: sp.skill, skillName: sp.skillName };
 };
 
 // ── 1回の戦いの組み立て(曲の譜面から。譜面は読むだけ) ──
@@ -47286,6 +47295,12 @@ const beatQuestGrowStats = (b, lv) => {
   return { ...out, hp: beatQuestHpOfLife(out.life), atk: Math.max(out.pow, out.wise), def: out.tough };
 };
 const beatQuestStatsAt = (sp, lv) => beatQuestGrowStats(beatQuestBaseStats(sp), lv);
+// 覚醒の段の上乗せ(案A・段ごとに全部の能力 +5%)。ライフ・ちから・かしこさ・丈夫さ・素早さにかけ、体力・攻撃・防御を作り直す。段0 はそのまま
+const beatQuestAwakeStats = (s, aw) => {
+  const k = typeof beatQuestAwakeMul === 'function' ? beatQuestAwakeMul(aw) : 1; if (!s || k === 1) return s;
+  const out = { life: Math.round(s.life * k), pow: Math.round(s.pow * k), wise: Math.round(s.wise * k), tough: Math.round(s.tough * k), spd: Math.round(s.spd * k) };
+  return { ...s, ...out, hp: beatQuestHpOfLife(out.life), atk: Math.max(out.pow, out.wise), def: out.tough };
+};
 // 装備をかける(攻撃の数字 → ちから・かしこさ / 体力 → 体力 / 守り(guardUp)→ 防御 = 丈夫さ。重い盾なども防御の数への上乗せ・r1214-001)
 const beatQuestStatsWithFx = (s, fx = {}) => {
   const am = beatQuestGearAtkMul(fx), dm = 1 + Math.min(BEAT_QUEST_GEAR_CAP.defUp, Math.max(0, Number.isFinite(fx && fx.guardUp) ? fx.guardUp : 0));
@@ -50302,7 +50317,7 @@ const BeatQuestGearFuse = ({ st, onBack }) => {
   );
 };
 
-// ── 覚醒の画面(マスモンの Lv 上限を上げる)。主役は全身の絵。数字は表 BEAT_QUEST_AWAKE から読む ──
+// ── 覚醒の画面(段ごとに全部の能力 +5%・案A)。主役は全身の絵。数字は表 BEAT_QUEST_AWAKE と、今の能力(beatQuestMemberStats)から読む ──
 const BeatQuestAwakePips = ({ aw }) => <p className="awk" data-beat-quest-awake-pips={aw}>覚醒{Array.from({ length: BEAT_QUEST_AWAKE_MAX }, (_, i) => <i key={i} className={i < aw ? 'on' : ''} />)}</p>;
 const BeatQuestMonArt = ({ m }) => {
   // 染めた子も1枚の絵に焼いて出す(80-screen-rhythm-quest.jsx の BeatQuestBody・出す大きさで焼く)
@@ -50315,13 +50330,14 @@ const BeatQuestAwakeScreen = ({ st, m, who, onBack }) => {
   const [shown, setShown] = React.useState(0); // 見せ終えた結果の通し番号(画面を開いた時の古い結果は出さない)
   React.useEffect(() => { setShown((st.awake && st.awake.n) || 0); }, []);
   const done = !!(st.awake && st.awake.key === key && st.awake.n > shown);
-  const nextCap = c.cost ? beatQuestLevelCap(c.aw + 1) : c.cap;
+  // 今の段と次の段の能力(Lv は同じまま・段だけ替えて数える)
+  const now = beatQuestMemberStats({ ...m, aw: c.aw }), next = c.cost ? beatQuestMemberStats({ ...m, aw: c.aw + 1 }) : null;
+  const pct = (aw) => Math.round(BEAT_QUEST_AWAKE.up * aw * 100);
   const go = () => { if (!c.ok) return; if (!sure) { setSure(true); return; } setSure(false); void beatQuestAwakenMember(key); };
   // 今週あと何個受け取れるか(魂は今週のボスを倒すたび・石は無限回廊で演奏した階20。週の数は mh_beat_quest_weekly_v1)
   const wk = beatQuestNormalizeWeekly(st.weekly, beatQuestWeekKey());
   const left = (k) => Math.max(0, BEAT_QUEST_AWAKE_WEEKLY[k] - wk[k]);
   const mat = (icon, name, have, need, k, from) => <div>{icon}<span>{name}<small className="num"><b className={have < need ? 'down' : ''}>{have.toLocaleString()}</b> / {need}</small><small className="wk" data-beat-quest-awake-week={k}>{left(k) > 0 ? `今週あと${left(k)}(${from})` : '今週の分は受け取り済み'}</small></span></div>;
-  const at = (base, cap) => beatQuestStatAt(base, cap).toLocaleString();
   return (
     <div data-mh-screen data-beat-quest-gear="awake" className="mhqg"><BeatQuestGearStyle />
       <div className="mhqg-hd"><ScreenHead title="覚醒" onBack={onBack} backLabel="装備へ" compact /></div>
@@ -50334,14 +50350,14 @@ const BeatQuestAwakeScreen = ({ st, m, who, onBack }) => {
         {done ? <i className="res" data-beat-quest-awake-result>覚醒</i> : null}
       </div>
       <div className="mhqg-awake">
-        <div className="mhqg-step" data-beat-quest-awake-step><small>Lv 上限</small><span className="num">{c.cap}</span>{c.cost ? <><span>▶</span><span className="to num">{nextCap}</span></> : <span className="to">これ以上は覚醒しない</span>}</div>
+        <div className="mhqg-step" data-beat-quest-awake-step><small>全部の能力</small><span className="num">+{pct(c.aw)}%</span>{c.cost ? <><span>▶</span><span className="to num">+{pct(c.aw + 1)}%</span></> : <span className="to">これ以上は覚醒しない</span>}</div>
         <div className="mhqg-rows">
-          <div><span>今の Lv</span><b className="num">{c.lv} / {c.cap}</b></div>
-          <div><span>攻撃(上限の時)</span><b className="num">{at(sp.atk, c.cap)}{c.cost ? <em className="up"> ▶ {at(sp.atk, nextCap)}</em> : null}</b></div>
-          <div><span>体力(上限の時)</span><b className="num">{at(sp.hp, c.cap)}{c.cost ? <em className="up"> ▶ {at(sp.hp, nextCap)}</em> : null}</b></div>
+          <div><span>今の Lv</span><b className="num">{c.cost ? `${c.lv}(覚醒は Lv${c.need} から)` : c.lv}</b></div>
+          <div><span>攻撃</span><b className="num">{now.atk.toLocaleString()}{next ? <em className="up"> ▶ {next.atk.toLocaleString()}</em> : null}</b></div>
+          <div><span>体力</span><b className="num">{now.hp.toLocaleString()}{next ? <em className="up"> ▶ {next.hp.toLocaleString()}</em> : null}</b></div>
         </div>
         {c.cost ? <div className="mhqg-mats" data-beat-quest-awake-mats>{mat(BQG_SOUL, '覚醒の魂', st.mats.soul, c.cost.soul, 'soul', 'ボス')}{mat(BQG_KEEPER, '番人の石', st.mats.keeper, c.cost.keeper, 'keeper', '回廊')}</div> : null}
-        <p className={c.why === 'lv' || c.why === 'mats' ? 'mhqg-warn' : 'mhqg-note'} data-beat-quest-awake-why={c.why}>{c.why === 'max' ? '覚醒の段はここまで' : c.why === 'lv' ? `Lv.${c.cap} になると覚醒できる` : c.why === 'mats' ? '素材が足りない(魂は今週のボス・石は無限回廊の20階)' : sure ? '素材は戻らない。もう一度押すと覚醒する' : '素材を使って Lv の上限を上げる'}</p>
+        <p className={c.why === 'lv' || c.why === 'mats' ? 'mhqg-warn' : 'mhqg-note'} data-beat-quest-awake-why={c.why}>{c.why === 'max' ? '覚醒の段はここまで' : c.why === 'lv' ? `Lv.${c.need} になると覚醒できる` : c.why === 'mats' ? '素材が足りない(魂は今週のボス・石は無限回廊の20階)' : sure ? '素材は戻らない。もう一度押すと覚醒する' : '素材を使って全部の能力を上げる'}</p>
       </div>
       <div className="mhqg-ft"><PlateButton data-beat-quest-awake-go disabled={!c.ok} onClick={go}>{sure && c.ok ? '本当に覚醒する' : '覚醒する'}</PlateButton></div>
     </div>
@@ -80544,7 +80560,7 @@ const beatQuestEvolveGear = (uid) => BEAT_QUEST_STORE.update((s) => {
   const r = beatQuestEvolve(s.gear, s.mats, uid); if (!r) return null;
   return { gear: beatQuestNormalizeGear(r.gear), mats: beatQuestNormalizeMats(r.mats), forge: { uid, result: 'evolve', n: ((s.forge && s.forge.n) || 0) + 1 } };
 });
-// 覚醒(素材を払って Lv の上限を上げる)。awake … 画面が結果を1回だけ見せるための通し番号
+// 覚醒(素材を払って全部の能力を上げる・案A)。awake … 画面が結果を1回だけ見せるための通し番号
 const beatQuestAwakenMember = (key) => BEAT_QUEST_STORE.update((s) => {
   const r = beatQuestAwaken(s.party, s.mats, key); if (!r) return null;
   return { party: r.party, mats: beatQuestNormalizeMats(r.mats), awake: { key, aw: r.aw, n: ((s.awake && s.awake.n) || 0) + 1 } };
