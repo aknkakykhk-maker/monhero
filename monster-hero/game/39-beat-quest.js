@@ -2460,14 +2460,18 @@ const beatQuestTurnStart = ({
         weapon: ''
       }
     } : equip && equip.loadout;
-    const fx = equip ? {
+    const fx = equip && equip.common && typeof beatGearCommonFx === 'function' ? {
+      ...beatGearCommonFx(equip.common, key, !!wpn)
+    } : equip ? {
       ...beatQuestGearFx(lo, equip.gear, key)
     } : {};
     if (wpn) {
       const wf = beatQuestWeaponFx(wpn);
       if (wf.atk) fx.atk = (fx.atk || 0) + wf.atk;
     }
-    const wt = wpn ? beatQuestWeaponTechs(wpn) : [];
+    const subs = equip && typeof beatQuestSubOf === 'function' ? beatQuestSubOf(equip.sub, equip.weapons, key, m.sp).filter(x => !wpn || x.w.uid !== wpn.uid) : [];
+    if (subs.length) for (const [k, v] of Object.entries(beatQuestSubFx(subs))) if (v) fx[k] = (fx[k] || 0) + v;
+    const wt = [...(wpn ? beatQuestWeaponTechs(wpn) : []), ...subs.map(x => beatQuestSubTech(x.w, x.s)).filter(Boolean)];
     const atk = Math.max(1, Math.round(st.atk * beatQuestGearAtkMul(fx))),
       hpMax = Math.max(1, Math.round(st.hp * (1 + (fx.hp || 0))));
     const c = Array.isArray(carry) && carry[i] && Number.isFinite(carry[i].hp) ? Math.max(0, Math.min(hpMax, Math.round(carry[i].hp))) : hpMax;
@@ -2492,7 +2496,12 @@ const beatQuestTurnStart = ({
       speed: Number.isFinite(st.spd) ? st.spd : beatQuestSpeedOf(m.sp, st.lv),
       techs: beatQuestLoadout(m.sp, st.lv, saved, wt).map(t => t.id),
       ...(wpn ? {
-        wuid: wpn.uid,
+        wuid: wpn.uid
+      } : {}),
+      ...(subs.length ? {
+        subs: subs.map(x => x.w.uid)
+      } : {}),
+      ...(wt.length ? {
         wt: Object.fromEntries(wt.map(t => [t.id, t]))
       } : {})
     };
@@ -3587,12 +3596,13 @@ const beatQuestSetsOn = (loadout, gear, memberKey) => {
     max: x.bases.length
   }));
 };
+const BEAT_QUEST_FX_SUM_KEYS = Object.freeze(['atk', 'hp', 'drop', 'foeHurt', 'guardUp', 'holdUp', 'flickUp', 'outerUp', 'marvUp', 'fullUp', 'greatUp', 'tapUp']);
 const beatQuestGearFx = (loadout, gear, memberKey) => {
   const slots = loadout && loadout[memberKey] || {};
   const byUid = new Map((gear && gear.items ? gear.items : []).map(it => [it.uid, it]));
   const fx = {};
   const add = (k, v) => {
-    fx[k] = ['atk', 'hp', 'drop', 'foeHurt', 'guardUp', 'holdUp', 'flickUp', 'outerUp', 'marvUp', 'fullUp', 'greatUp', 'tapUp'].includes(k) ? (fx[k] || 0) + v : v;
+    fx[k] = BEAT_QUEST_FX_SUM_KEYS.includes(k) ? (fx[k] || 0) + v : v;
   };
   for (const s of BEAT_QUEST_GEAR_SLOTS) {
     const it = byUid.get(slots[s.id]);
@@ -5612,7 +5622,7 @@ const BeatQuestGearSheet = ({
     });
   })) : React.createElement("p", {
     className: "cnt"
-  }, React.createElement("small", null, "この枠の装備はまだ無い。遠征の落とし物で手に入る")), React.createElement("p", {
+  }, React.createElement("small", null, "この枠の装備はまだ無い。クエストの落とし物で手に入る")), React.createElement("p", {
     className: "cnt"
   }, "持ち物 ", st.gear.items.length, " / ", BEAT_QUEST_GEAR_MAX, React.createElement("small", null, discard ? '押すと捨てる(付けている物は捨てない)' : '')), React.createElement(PlateButton, {
     thin: true,
@@ -5927,7 +5937,7 @@ const BeatQuestBattle = ({
     }
   }, "次の戦いへ ▶")) : b.over ? React.createElement(React.Fragment, null, React.createElement("h3", {
     "data-beat-quest-over": true
-  }, b.over === 'win' ? `${b.foe.name} 撃破! ${run && run.train ? '修行完了' : '遠征成功'}` : b.over === 'time' ? `${b.foe.name}に逃げられた(${BEAT_QUEST_BOSS_ROUNDS}ターン)` : `パーティが倒れた(${run ? run.step + 1 : 1}戦目)`), React.createElement("p", {
+  }, b.over === 'win' ? `${b.foe.name} 撃破! ${run && run.train ? '修行完了' : 'クエストクリア'}` : b.over === 'time' ? `${b.foe.name}に逃げられた(${BEAT_QUEST_BOSS_ROUNDS}ターン)` : `パーティが倒れた(${run ? run.step + 1 : 1}戦目)`), React.createElement("p", {
     className: "mhqb-num"
   }, run && run.dropTaken && BEAT_QUEST_GEAR_BY_ID[run.dropTaken] ? `${BEAT_QUEST_GEAR_BY_ID[run.dropTaken].name}を手に入れた・` : '', run && run.train ? '' : `ボスへのダメージ ${(st.last ? st.last.dealt : b.dealt).toLocaleString()}${st.last && st.last.newBest ? '(今週の最大を更新)' : ''}・`, "経験値 +", st.last ? st.last.exp : 0, st.last && st.last.soul ? `・覚醒の魂 +1(今週 ${st.last.soul}/${BEAT_QUEST_AWAKE_WEEKLY.soul})` : ''), React.createElement(PlateButton, {
     "data-beat-quest-close": true,
@@ -8202,7 +8212,7 @@ const BeatQuestGearScreen = ({
       }
     }))) : React.createElement("p", {
       className: "mhqg-none"
-    }, fCount ? '当てはまる装備が無い' : 'まだ無い。遠征の落とし物で手に入る')), salv ? React.createElement("div", {
+    }, fCount ? '当てはまる装備が無い' : 'まだ無い。クエストの落とし物で手に入る')), salv ? React.createElement("div", {
       className: "mhqg-ft two",
       "data-beat-quest-gear-salv-ft": true
     }, React.createElement("span", {
@@ -8372,7 +8382,7 @@ const BeatQuestGearScreen = ({
     onClick: () => equip(it.uid)
   }))) : React.createElement("p", {
     className: "mhqg-none"
-  }, "この枠の装備はまだ無い。遠征の落とし物で手に入る")) : React.createElement("div", {
+  }, "この枠の装備はまだ無い。クエストの落とし物で手に入る")) : React.createElement("div", {
     className: "mhqg-ft"
   }, React.createElement(PlateButton, {
     "data-beat-quest-gear-auto": true,
