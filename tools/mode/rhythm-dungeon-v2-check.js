@@ -322,8 +322,13 @@ ok('本体: 装備ありの回は endlessGear を装備ありの表へ送る', /
   const bn = D.rhythmDungeonBuddyNotes([
     { type: 'TAP', timeMs: 1, lane: 2, subLane: 4, subLaneWidth: 2 }, { type: 'TAP', timeMs: 2, lane: 2, subLane: 5, subLaneWidth: 2 },
     { type: 'HOLD', timeMs: 3, endTimeMs: 9, lane: 2, subLane: 4, subLaneWidth: 2 }, { type: 'HOLD', timeMs: 3, endTimeMs: 9, lane: 2, subLane: 4, subLaneWidth: 2, holdPoints: [] },
-    { type: 'SLIDE', timeMs: 4, lane: 2, endLane: 2, slidePoints: [] }, { type: 'TAP', timeMs: 5, lane: 2, subLane: 4, subLaneWidth: 2, skyHeight: 0.5 }, { type: 'FLICK', timeMs: 6, lane: 3, subLane: 6, subLaneWidth: 2 }], 2);
-  ok('段5 助手が叩くノーツ: そのレーンの中だけの地上のタップ・フリック・ホールド', bn.length === 2 && bn.every((n) => n.subLane === 4 && !n.holdPoints));
+    { type: 'SLIDE', timeMs: 4, lane: 2, endLane: 2, slidePoints: [] }, { type: 'TAP', timeMs: 5, lane: 2, subLane: 4, subLaneWidth: 2, skyHeight: 0.5 }, { type: 'FLICK', timeMs: 6, lane: 3, subLane: 6, subLaneWidth: 2 },
+    { type: 'TAP', timeMs: 7, lane: 2, subLane: 3, subLaneWidth: 3 }, { type: 'TAP', timeMs: 8, lane: 2, subLane: 4, subLaneWidth: 3 }, { type: 'TAP', timeMs: 9, lane: 1, subLane: 1, subLaneWidth: 4 }], 2);
+  ok('段5 助手が叩くノーツ: 真ん中がそのレーンにある地上のタップ・フリック・ホールド(はみ出すノーツも叩く)', bn.length === 4 && bn.every((n) => !n.holdPoints && !(n.skyHeight > 0)) && bn.filter((n) => n.subLaneWidth === 3).length === 2);
+  // 細いレーンの譜面でも、どのノーツもちょうど1本のレーンに入る(12/14 助手が何も叩かず MISS になった)
+  const sweep = []; for (let sub = 0; sub < 12; sub++) for (let w = 1; w <= 4 && sub + w <= 12; w++) sweep.push({ type: 'TAP', timeMs: sub * 10 + w, subLane: sub, subLaneWidth: w });
+  const owners = sweep.map((n) => [0, 1, 2, 3, 4, 5].filter((ln) => D.rhythmDungeonBuddyNotes([n], ln).length === 1).length);
+  ok('段5 助手が叩くノーツ: 幅1〜4のどのノーツもちょうど1本のレーンが受け持つ', owners.every((k) => k === 1), owners.join(''));
   ok('段5 点数: 助手が叩いた割合の半分だけ下がる', D.rhythmDungeonFloorScore(r5, { score: 1000, dungeonBuddyShare: 0.2 }) === 900 && D.rhythmDungeonFloorScore(r5, { score: 1000 }) === 1000);
   // 譜面の作り変え
   const ch5 = { totalNotes: 5, notes: [
@@ -349,5 +354,9 @@ ok('保存: 扉が4つ(緑の影のかけら)でも読み直して4つ(ミハリ
 ok('演奏: ライフの数字と減った量は整数で出す(ダンジョンの倍率で端数が出るため・中の値は変えない)', /const life=useRhythmHudPick\(hud,h=>Math\.ceil\(Number\(h\.life\)\|\|0\)\)/.test(play) && /rhythmSetText\(lifeDamage,String\(Math\.min\(-1,Math\.round\(lifeDelta\)\)\)\)/.test(play));
 ok('店の値段は社長の「高め」(100/150/250・r1211-006)', D.RHYTHM_DUNGEON_SHOP_PRICES.heal === 100 && D.RHYTHM_DUNGEON_SHOP_PRICES.boon === 150 && D.RHYTHM_DUNGEON_SHOP_PRICES.item === 250);
 ok('始まりをまたいだ回は送らない・結果に理由を出す', /!patch\.last\.crossed && submitter/.test(screen) && /last\.crossed \? '週の区切り/.test(screen));
+// 保存の順番待ち: 1回の例外で以後の書き込みが全部止まらない(12/14 B5 突破後の強化を選ぶ画面で止まった)
+{ const store = screen.slice(screen.indexOf('const RHYTHM_DUNGEON_STORE = (() => {'), screen.indexOf('const useRhythmDungeonStore'));
+  ok('保存の順番待ち: 失敗しても次が進む(chain を失敗のまま残さない)・失敗は記録へ', store.length > 0 && !/chain = chain\.then/.test(store) && /chain = p\.catch\(/.test(store) && /CRASH_WATCH\.fault\(/.test(store)
+    && (store.match(/enqueue\('(load|update|buy)'/g) || []).length === 3); }
 console.log(ng ? `NG ${ng} 件` : '全部 OK');
 process.exit(ng ? 1 : 0);

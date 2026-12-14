@@ -46,7 +46,10 @@ const BEAT_QUEST_SAVE_KEYS = Object.freeze({
   ui: BEAT_QUEST_UI_KEY,
   codex: BEAT_QUEST_CODEX_KEY,
   mats: BEAT_QUEST_MATS_KEY,
-  weekly: BEAT_QUEST_WEEKLY_KEY
+  weekly: BEAT_QUEST_WEEKLY_KEY,
+  weapons: BEAT_QUEST_WEAPONS_KEY,
+  wield: BEAT_QUEST_WIELD_KEY,
+  wsub: BEAT_QUEST_WIELD_SUB_KEY
 });
 const beatQuestSaveOne = async (io, k, v) => {
   try {
@@ -145,8 +148,13 @@ const BEAT_QUEST_STORE = (() => {
     const [party, best, gearRaw, loadoutRaw, uiRaw, codexRaw, matsRaw, rankRaw, weeklyRaw] = await Promise.all([storeGet(BEAT_QUEST_PARTY_KEY, null).catch(() => null), storeGet(BEAT_QUEST_BEST_KEY, null).catch(() => null), storeGet(BEAT_QUEST_GEAR_KEY, null).catch(() => null), storeGet(BEAT_QUEST_LOADOUT_KEY, null).catch(() => null), storeGet(BEAT_QUEST_UI_KEY, null).catch(() => null), storeGet(BEAT_QUEST_CODEX_KEY, null).catch(() => null), storeGet(BEAT_QUEST_MATS_KEY, null).catch(() => null), storeGet(BEAT_QUEST_RANK_KEY, null).catch(() => null), storeGet(BEAT_QUEST_WEEKLY_KEY, null).catch(() => ({
       unreadable: true
     }))]);
-    const [wRaw, wieldRaw, subRaw] = await Promise.all([BEAT_QUEST_WEAPONS_KEY, BEAT_QUEST_WIELD_KEY, BEAT_QUEST_WIELD_SUB_KEY].map(k => storeGet(k, null).catch(() => null)));
-    const wst = beatQuestWeaponState(wRaw, wieldRaw, subRaw, beatQuestNormalizeParty(party));
+    let wReadOk = true;
+    const wFail = () => {
+      wReadOk = false;
+      return null;
+    };
+    const [wRaw, wieldRaw, subRaw] = await Promise.all([beatGearStrictGet(BEAT_QUEST_WEAPONS_KEY, null).catch(wFail), beatGearStrictGet(BEAT_QUEST_WIELD_KEY, null).catch(wFail), beatGearStrictGet(BEAT_QUEST_WIELD_SUB_KEY, null).catch(wFail)]);
+    const wst = beatQuestWeaponState(wRaw, wieldRaw, subRaw, beatQuestNormalizeParty(party), wReadOk);
     const gc = typeof BEAT_GEAR_COMMON !== 'undefined' ? await BEAT_GEAR_COMMON.ready() : null;
     if (gc) {
       const v = beatGearQuestView(gc);
@@ -216,7 +224,12 @@ const BEAT_QUEST_STORE = (() => {
             return false;
           }
         }
-        const writes = Object.entries(BEAT_QUEST_SAVE_KEYS).filter(([f]) => f in patch && !(gcPatch && f in gcPatch)).map(([f, k]) => [k, patch[f], state[f]]);
+        if (!state.wok && ['weapons', 'wield', 'wsub'].some(f => f in patch)) {
+          emit();
+          return false;
+        }
+        const saveVal = (f, v) => f === 'weapons' ? beatQuestWeaponsForSave(v, state.wkeep) : v;
+        const writes = Object.entries(BEAT_QUEST_SAVE_KEYS).filter(([f]) => f in patch && !(gcPatch && f in gcPatch)).map(([f, k]) => [k, saveVal(f, patch[f]), saveVal(f, state[f])]);
         if (!(await beatQuestSaveKeys(writes, io))) {
           if (gcPrev) await BEAT_GEAR_COMMON.restore(gcPrev);
           emit();
@@ -414,6 +427,20 @@ const beatQuestEquipAuto5 = key => BEAT_QUEST_STORE.update(() => {
     loadout: beatGearQuestAuto5(c, key)
   };
 });
+const beatQuestWieldSpOf = s => k => {
+  const m = s.party.members.find(x => beatQuestMemberKey(x) === k);
+  return m ? m.sp : null;
+};
+const beatQuestWieldPatch = (s, r) => {
+  if (!r || !s.wok) return null;
+  const wield = beatQuestNormalizeWield(r.wield, s.weapons, beatQuestWieldSpOf(s));
+  return {
+    wield,
+    wsub: beatQuestNormalizeWieldSub(r.sub, s.weapons, wield, beatQuestWieldSpOf(s))
+  };
+};
+const beatQuestWield = (key, uid) => BEAT_QUEST_STORE.update(s => beatQuestWieldPatch(s, beatQuestWieldApply(s.wield, s.wsub, key, uid || null)));
+const beatQuestWieldSub = (key, i, uid, flow) => BEAT_QUEST_STORE.update(s => beatQuestWieldPatch(s, beatQuestSubApply(s.wield, s.wsub, key, i, uid || null, flow)));
 const beatQuestEnhanceGear = uid => BEAT_QUEST_STORE.update(s => {
   const r = beatQuestEnhance(s.gear, s.mats, uid);
   if (!r) return null;
@@ -575,7 +602,18 @@ const beatQuestTurnDone = async (result, quest) => {
       lg.nn = L.n;
       if (lg.k === 'ally') lg.nd = Math.max(0, Math.min(lg.v, Math.round(L.dealt)));
     }
-    return beatQuestTurnResolve(s, beatQuestRunSettle(nb));
+    const wm = s.wok ? beatQuestWeaponsAddFromLog(s.weapons, nb.log.slice(s.battle.log.length)) : null;
+    const res = beatQuestTurnResolve(s, beatQuestRunSettle(nb));
+    return wm && wm.weapons !== s.weapons ? {
+      ...res,
+      weapons: wm.weapons,
+      ...(wm.ups.length ? {
+        wup: {
+          n: (s.wup && s.wup.n || 0) + 1,
+          ups: wm.ups
+        }
+      } : {})
+    } : res;
   });
   beatQuestTurnAfter();
 };
@@ -2221,7 +2259,9 @@ const BeatQuestMemberArt = ({
 }));
 const BEAT_QUEST_STAT_ROW_STYLE = Object.freeze({
   display: 'grid',
-  gridTemplateColumns: 'repeat(3,minmax(0,1fr))',
+  gridTemplateColumns: 'repeat(2,minmax(0,1fr))',
+  columnGap: 4,
+  rowGap: 1,
   width: '100%',
   maxWidth: 120,
   textAlign: 'center',
@@ -2246,11 +2286,7 @@ const BEAT_QUEST_STAT_NUM_STYLE = Object.freeze({
 });
 const beatQuestStatsAtLv = (spId, lv) => {
   const sp = beatQuestSpeciesOf(spId) || BEAT_QUEST_SPECIES.Mocchi;
-  return {
-    atk: beatQuestStatAt(sp.atk, lv),
-    hp: beatQuestStatAt(sp.hp, lv),
-    spd: beatQuestSpeedAt(sp.spd, lv)
-  };
+  return beatQuestStatsAt(sp.id, lv);
 };
 const BeatQuestStatRow = ({
   s
@@ -2261,7 +2297,13 @@ const BeatQuestStatRow = ({
   style: BEAT_QUEST_STAT_KEY_STYLE
 }, "攻撃"), React.createElement("em", {
   style: BEAT_QUEST_STAT_NUM_STYLE
-}, s.atk)), React.createElement("span", null, React.createElement("i", {
+}, s.atk)), React.createElement("span", {
+  "data-beat-quest-def": true
+}, React.createElement("i", {
+  style: BEAT_QUEST_STAT_KEY_STYLE
+}, "防御"), React.createElement("em", {
+  style: BEAT_QUEST_STAT_NUM_STYLE
+}, s.def)), React.createElement("span", null, React.createElement("i", {
   style: BEAT_QUEST_STAT_KEY_STYLE
 }, "体力"), React.createElement("em", {
   style: BEAT_QUEST_STAT_NUM_STYLE
@@ -2269,7 +2311,7 @@ const BeatQuestStatRow = ({
   "data-beat-quest-spd": true
 }, React.createElement("i", {
   style: BEAT_QUEST_STAT_KEY_STYLE
-}, "速さ"), React.createElement("em", {
+}, "素早さ"), React.createElement("em", {
   style: BEAT_QUEST_STAT_NUM_STYLE
 }, s.spd)));
 const BeatQuestPickCard = ({

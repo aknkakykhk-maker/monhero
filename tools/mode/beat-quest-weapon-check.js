@@ -19,7 +19,8 @@ this.Z = { BEAT_QUEST_WEAPONS_KEY, BEAT_QUEST_WIELD_KEY, BEAT_QUEST_WEAPON_FORMS
   beatQuestWeaponSpecies, beatQuestWeaponNamesOf, beatQuestWeaponDanOf, beatQuestWeaponPowerOf, beatQuestWeaponStartStage, beatQuestWeaponCapStage, beatQuestMasteryGain, beatQuestMasteryNeed,
   beatQuestWeaponAddMastery, beatQuestWeaponPick, beatQuestWeaponTechOf, beatQuestWeaponTechs, beatQuestWeaponFx, beatQuestWeaponMake, beatQuestWeaponRollForm, beatQuestWeaponRollRarity,
   beatQuestNormalizeWeapon, beatQuestNormalizeWeapons, beatQuestNormalizeWield, beatQuestWieldOf, beatQuestWeaponName, beatQuestTechDan, beatQuestTechCost,
-  beatQuestTurnStart, beatQuestTurnApply, BEAT_QUEST_WIELD_SUB_KEY, BEAT_QUEST_SUB, beatQuestNormalizeWieldSub, beatQuestSubOf, beatQuestSubTech, beatQuestSubFx, beatQuestTechById, beatQuestLoadout, beatQuestTechsOf, beatQuestTechStars, BEAT_QUEST_TECH_MAX };`, ctx);
+  beatQuestTurnStart, beatQuestTurnApply, BEAT_QUEST_WIELD_SUB_KEY, BEAT_QUEST_SUB, beatQuestNormalizeWieldSub, beatQuestSubOf, beatQuestSubTech, beatQuestSubFx, beatQuestTechById, beatQuestLoadout, beatQuestTechsOf, beatQuestTechStars, BEAT_QUEST_TECH_MAX,
+  beatQuestWeaponState, beatQuestWeaponsForSave, beatQuestWieldApply, beatQuestSubApply, beatQuestWeaponsAddFromLog, BEAT_QUEST_WEAPON_TECH_RE };`, ctx);
 const Z = ctx.Z;
 const same = (x, y) => JSON.stringify(x) === JSON.stringify(y);
 const rng = (seed) => { let a = seed >>> 0; return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; };
@@ -146,6 +147,35 @@ ok('次の段まで 20 × いまの段', Z.beatQuestMasteryNeed(1) === 20 && Z.b
   let s2 = st; while (s2.queue.length && !(s2.queue[0].who === 'ally' && s2.queue[0].i === 0)) s2 = Z.beatQuestTurnApply(s2, 0.9, s2.queue[0].who === 'ally' ? s2.members[s2.queue[0].i].techs[0] : null);
   if (s2.queue[0]) { const s3 = Z.beatQuestTurnApply(s2, { rate: 0.95 }, 'wq:s1:u'); const l = s3.log[s3.log.length - 1];
     ok('サブのわざで攻撃でき、記録にわざの id が残る(熟練に使う)', l.k === 'ally' && l.id === 'wq:s1:u' && l.v > 0, JSON.stringify(l)); } }
+
+// 段3: 持たせる・サブ・熟練の保存(2026-12-14)
+{ globalThis.beatQuestMemberKey = undefined;
+  ctx.beatQuestMemberKey = (m) => m.sp;
+  const raw = { v: 1, items: [{ uid: 'a', sp: 'Mocchi', form: 'sword', rarity: 'N' }, { uid: 'b', sp: 'Mocchi', form: 'bell', rarity: 'U' }, { uid: 'c', sp: 'Mocchi', form: 'staff', rarity: 'R' }, { uid: 'z', sp: 'FutureMon', form: 'sword', rarity: 'N', note: 'あとの版' }] };
+  const party = { members: [{ sp: 'Mocchi' }, { sp: 'Tiger' }] };
+  const st = vm.runInContext('beatQuestWeaponState', ctx)(raw, { Mocchi: 'a', Tiger: 'a' }, { Mocchi: [{ u: 'b', s: 'u' }, { u: 'a' }] }, party);
+  ok('段3 読む: 今は読めない武器は wkeep に残し、書くときに後ろへ戻す', st.weapons.items.length === 3 && st.wkeep.length === 1 && Z.beatQuestWeaponsForSave(st.weapons, st.wkeep).items.length === 4 && Z.beatQuestWeaponsForSave(st.weapons, st.wkeep).items[3].note === 'あとの版');
+  ok('段3 読む: 持てない子(ライガーに剣)・メインと同じサブは落とす', same(st.wield, { Mocchi: 'a' }) && same(st.wsub, { Mocchi: [{ u: 'b', s: 'u' }] }), JSON.stringify([st.wield, st.wsub]));
+  ok('段3 読む: 形の違う保存値は書かない印(wok=false)・無い時は書いてよい', st.wok === true && Z.beatQuestWeaponState('壊れた', null, null, party).wok === false && Z.beatQuestWeaponState({ items: 'x' }, null, null, party).wok === false && Z.beatQuestWeaponState(null, null, null, party).wok === true && Z.beatQuestWeaponState(null, null, null, party, false).wok === false);
+  const w1 = Z.beatQuestWieldApply({ Mocchi: 'a' }, { Mocchi: [{ u: 'b', s: 'u' }] }, 'Mocchi', 'b');
+  ok('段3 持たせる: サブにあった1本をメインにすると、サブから外れる', same(w1, { wield: { Mocchi: 'b' }, sub: {} }), JSON.stringify(w1));
+  const w2 = Z.beatQuestSubApply({ Mocchi: 'a' }, {}, 'Mocchi', 0, 'c', 'u');
+  ok('段3 サブ: 空いた所へ足す・メインと同じ1本は断る', same(w2, { wield: { Mocchi: 'a' }, sub: { Mocchi: [{ u: 'c', s: 'u' }] } }) && Z.beatQuestSubApply({ Mocchi: 'a' }, {}, 'Mocchi', 0, 'a', 'n') === null);
+  const w3 = Z.beatQuestSubApply({ Mocchi: 'a' }, { Mocchi: [{ u: 'c', s: 'u' }, { u: 'b', s: 'n' }] }, 'Mocchi', 0, null, 'n');
+  const w4 = Z.beatQuestSubApply({ Mocchi: 'a' }, { Mocchi: [{ u: 'c', s: 'n' }, { u: 'b', s: 'n' }] }, 'Mocchi', 1, 'c', 'u');
+  ok('段3 サブ: ①②を替えても、ほかのサブは消えない・並びはそのまま', same(w4.sub, { Mocchi: [{ u: 'c', s: 'u' }, { u: 'b', s: 'n' }] }), JSON.stringify(w4.sub));
+  ok('段3 サブ: 外すと詰める', same(w3.sub, { Mocchi: [{ u: 'b', s: 'n' }] }));
+  const ws = { v: 1, items: st.weapons.items };
+  const g = Z.beatQuestWeaponsAddFromLog(ws, [{ k: 'ally', id: 'wq:c:n', rate: 96, full: true }, { k: 'foe', id: 'wq:c:n', rate: 100 }, { k: 'ally', id: 'sword1', rate: 100 }, { k: 'ally', id: 'wq:nai:n', rate: 100 }]);
+  const tn = g.weapons.items.find((w) => w.uid === 'c').techs.find((t) => t.slot === 'n');
+  ok('段3 熟練: 味方の武器のわざの手だけ数える(95%以上 4 + フルコンボ 1)', tn.mastery === 5, JSON.stringify(tn));
+  ok('段3 熟練: 段の上限に着いた技(ふつうの剣 ★1)は足さない', Z.beatQuestWeaponsAddFromLog(ws, [{ k: 'ally', id: 'wq:a:n', rate: 100 }]).weapons.items[0].techs[0].mastery === 0);
+  ok('段3 熟練: 足す物が無ければ同じ物を返す(書かない)', Z.beatQuestWeaponsAddFromLog(ws, [{ k: 'ally', id: 'wq:c:n', rate: 50 }]).weapons === ws);
+  let big = ws; let ups = [];
+  for (let i = 0; i < 40; i++) { const r = Z.beatQuestWeaponsAddFromLog(big, [{ k: 'ally', id: 'wq:c:n', rate: 100, full: true }]); big = r.weapons; ups = ups.concat(r.ups); }
+  ok('段3 熟練: たまると段が上がり、上がった事を返す', ups.length >= 1 && ups[0].uid === 'c' && ups[0].to === ups[0].from + 1, JSON.stringify(ups[0]));
+  const longId = 'wq:' + 'u'.repeat(36) + ':n';
+  ok('段3 技セット: 武器のわざの id は24字を超えても形が合えば残す(39-beat-quest.jsx)', Z.BEAT_QUEST_WEAPON_TECH_RE.test(longId) && /y\.length <= 24 \|\| \(typeof BEAT_QUEST_WEAPON_TECH_RE !== 'undefined' && BEAT_QUEST_WEAPON_TECH_RE\.test\(y\)\)/.test(read(P + '39-beat-quest.jsx'))); }
 
 console.log(ng ? `\nNG ${ng} 件` : '\nすべて OK');
 process.exit(ng ? 1 : 0);
