@@ -130,6 +130,13 @@ ok('次の段まで 20 × いまの段', Z.beatQuestMasteryNeed(1) === 20 && Z.b
   ok('技セットの窓: 付けて見える4つが戦いと同じ', same(Z.beatQuestLoadout('Mocchi', m.lv, party.techs.Mocchi, sheetWt).map((t) => t.id), m.techs));
   const wu = sheetWt.find((t) => t.id === 'wq:wb1:u'), ownU = Z.beatQuestTechsOf('Mocchi').find((t) => t.name === wu.name);
   ok('技セットの窓: 同じ名前の武器のわざは自身のわざの id で残す(武器を外すと自身のわざに戻る)', Z.beatQuestTechSaveId('Mocchi', sheetWt, wu) === ownU.id && Z.beatQuestTechSaveId('Mocchi', sheetWt, sheetWt.find((t) => t.id === 'wq:wb1:f')) === 'wq:wb1:f');
+  // まとめたわざの威力は高い方(r1213-001 追記42・案A)。ガッツ・ランク・譜面は武器版のまま。窓と戦いで同じ数字
+  { const raw = Z.beatQuestWeaponTechOf(w, 'u'), own = Z.beatQuestTechsOf('Mocchi').find((t) => t.name === raw.name), bt = m.wt['wq:wb1:u'], sw = sheetWt.find((t) => t.id === 'wq:wb1:u');
+    ok('まとめたわざ: 戦いの威力は武器版と自身版の高い方', bt.power === Math.max(raw.power, own.power) && own.power > raw.power, `${raw.name} 武器${raw.power}・自身${own.power}→${bt.power}`);
+    ok('まとめたわざ: 技セットの窓の威力も戦いと同じ', sw.power === bt.power);
+    ok('まとめたわざ: ガッツ・ランク・譜面は武器版のまま', bt.guts === raw.guts && bt.rank === raw.rank && bt.stars === raw.stars && bt.dan === raw.dan);
+    const rf = Z.beatQuestWeaponTechOf(w, 'f');
+    ok('まとめていない武器のわざの威力は変わらない', m.wt['wq:wb1:f'].power === rf.power); }
   const lv1 = Z.beatQuestLoadout('Mocchi', 1, null), big = Z.beatQuestTechsOf('Mocchi').find((t) => t.rank === 5);
   ok('自動で付くのは今までどおりの強さ(遠征の釣り合いを変えない)', lv1.length >= 1 && lv1.every((t) => t.rank === 1), lv1.map((t) => t.name).join());
   ok('自分で選べば Lv.1 でも大技を付けられる', Z.beatQuestLoadout('Mocchi', 1, [big.id]).map((t) => t.id)[0] === big.id); }
